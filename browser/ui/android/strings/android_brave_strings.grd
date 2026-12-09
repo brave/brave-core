@@ -925,7 +925,7 @@ This file contains all "about" strings.  It is set to NOT be translated, in tran
       <message name="IDS_APPEARANCE_CUSTOMIZER_SHOW_BOTTOM_TOOLBAR" desc="Title of the switch in the onboarding appearance customization that shows or hides the bottom toolbar (a bar at the bottom of the screen with buttons such as new tab, tab switcher and menu)">
         Show bottom toolbar
       </message>
-      <message name="IDS_APPEARANCE_CUSTOMIZER_SHOW_TOOLBAR_SHORTCUT" desc="Title of the switch in the onboarding appearance customization that shows or hides the toolbar shortcut (a button next to the address bar that opens a feature of the user's choice, such as a new tab or bookmarks)">
+      <message name="IDS_APPEARANCE_CUSTOMIZER_SHOW_TOOLBAR_SHORTCUT" desc="Title of the switch in the onboarding appearance customization that shows or hides the toolbar shortcut">
         Show toolbar shortcut
       </message>
       <message name="IDS_SURE_ILL_HELP_ONBOARDING" desc="Text for Sure i'll help button onboarding">
