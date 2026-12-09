@@ -7,10 +7,9 @@ substitutions:
   - description: |
       Declare Brave's OmniboxAction::Client additions on the delegator
 
-      The delegator forwards Client to its delegate but omits Brave's injected
+      The delegator forwards Client to its delegate but omits Brave's added
       methods, leaving subclasses abstract. They are defined in the chromium_src
-      .cc override. Plaster is used instead of a #define because the header pulls
-      in the Brave-overridden omnibox_action.h, which undefs the macro names.
+      .cc override.
     regex:
       re_pattern: '(~OmniboxActionClientDelegator\(\) override;)'
       replace: |-

@@ -1,0 +1,39 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Add Brave's capabilities to OmniboxAction::Client
+
+      Commander and Leo omnibox actions reach them through the client, like
+      upstream's pedals reach theirs.
+    regex:
+      re_pattern: '(struct Client \{\s*virtual ~Client\(\) = default;)'
+      replace: |-
+        \1
+
+        #if BUILDFLAG(ENABLE_COMMANDER)
+            virtual commander::CommanderFrontendDelegate* GetCommanderDelegate() = 0;
+        #endif  // BUILDFLAG(ENABLE_COMMANDER)
+
+        #if BUILDFLAG(ENABLE_AI_CHAT)
+            virtual void OpenLeo(const std::u16string& query) = 0;
+            virtual bool IsLeoProviderEnabled() = 0;
+        #endif  // BUILDFLAG(ENABLE_AI_CHAT)
+
+  - description: |-
+      Include what the substitutions above use
+    add_include:
+      header:
+        - brave/components/ai_chat/core/common/buildflags/buildflags.h
+        - brave/components/commander/common/buildflags/buildflags.h
+
+  - description: |-
+      Include what the substitutions above use in `ENABLE_COMMANDER` builds
+    add_after_includes:
+      code: |-
+        #if BUILDFLAG(ENABLE_COMMANDER)
+        #include "brave/components/commander/browser/commander_frontend_delegate.h"
+        #endif  // BUILDFLAG(ENABLE_COMMANDER)
