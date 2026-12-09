@@ -50,28 +50,10 @@ const ROW_STATES: Partial<Record<Mojom.ConversationGenerationState, RowState>> =
     },
   }
 
-// Only the agent profile runs the content agent, so each of its generating
-// conversations is AI browsing.
-const AGENT_GENERATING_ROW_STATE: RowState = {
-  className: styles.isAgentGenerating,
-  icon: 'leo-cursor-filled',
-  label: S.AI_CHAT_CONVERSATION_LIST_AGENT_GENERATING,
-}
-
 function getRowState(
   state: Mojom.ConversationGenerationState | undefined,
-  isAgentProfile: boolean,
 ): RowState | undefined {
-  if (state === undefined) {
-    return undefined
-  }
-  if (
-    isAgentProfile
-    && state === Mojom.ConversationGenerationState.kGenerating
-  ) {
-    return AGENT_GENERATING_ROW_STATE
-  }
-  return ROW_STATES[state]
+  return state === undefined ? undefined : ROW_STATES[state]
 }
 
 // Two classes running the same bloom under different animation names, so a
@@ -249,21 +231,12 @@ function ConversationItem(props: ConversationItemProps) {
     isActive && !itemState.coversConversation
       ? undefined
       : itemState.generationStates?.[uuid]
-  const rowState = getRowState(
-    shownGenerationState,
-    aiChatContext.isAIChatAgentProfile,
-  )
+  const rowState = getRowState(shownGenerationState)
   const { bloomClass, onAnimationEnd } = useRowStateBloom(
-    getRowState(
-      itemState.generationStates?.[uuid],
-      aiChatContext.isAIChatAgentProfile,
-    ),
+    getRowState(itemState.generationStates?.[uuid]),
     itemState.generationStates !== undefined,
     isActive,
   )
-  const showSpinner =
-    !rowState
-    && shownGenerationState === Mojom.ConversationGenerationState.kGenerating
 
   return (
     <li>
@@ -299,7 +272,8 @@ function ConversationItem(props: ConversationItemProps) {
             </div>
           </div>
 
-          {showSpinner && (
+          {shownGenerationState
+            === Mojom.ConversationGenerationState.kGenerating && (
             <span
               className={styles.generatingIndicator}
               data-testid='generating-indicator'
