@@ -164,6 +164,7 @@ source_set("browser_tests") {
     "//brave/app:command_ids",
     "//brave/browser/ui",
     "//brave/browser/ui:brave_tab_prefs",
+    "//brave/browser/ui:browser_commands",
     "//brave/browser/ui/tabs:tab_menu",
     "//brave/browser/ui/tabs:tabs_public",
     "//brave/browser/ui/views:layout_provider",

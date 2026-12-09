@@ -69,6 +69,7 @@ source_set("browser_tests") {
     "//base/test:test_support",
     "//brave/browser/ui",
     "//brave/browser/ui:brave_tab_prefs",
+    "//brave/browser/ui:browser_commands",
     "//brave/browser/ui/tabs:tabs_public",
     "//brave/browser/ui/views/frame/vertical_tabs",
     "//chrome:resources",

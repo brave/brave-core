@@ -51,7 +51,7 @@ if (!is_android) {
     deps = [
       "//base",
       "//brave/app:brave_generated_resources_grit",
-      "//brave/browser/ui",
+      "//brave/browser/ui:brave_pages",
       "//brave/browser/ui/views/infobars",
       "//brave/common",
       "//brave/components/brave_sync:features",

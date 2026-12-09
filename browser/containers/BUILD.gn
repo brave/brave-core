@@ -68,6 +68,7 @@ source_set("browser_tests") {
     "//brave/browser/browsing_data:clear_browsing_data",
     "//brave/browser/ui",
     "//brave/browser/ui:brave_tab_prefs",
+    "//brave/browser/ui:browser_commands",
     "//brave/components/containers/content/browser",
     "//brave/components/containers/core/browser",
     "//brave/components/containers/core/browser:test_support",

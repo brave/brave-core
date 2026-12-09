@@ -135,6 +135,7 @@ source_set("browser_tests") {
     "//brave/browser/infobars",
     "//brave/browser/ui",
     "//brave/browser/ui:brave_tab_prefs",
+    "//brave/browser/ui:browser_commands",
     "//brave/browser/ui/bookmark:bookmark_helper",
     "//brave/browser/ui/focus_mode",
     "//brave/browser/ui/screenshot",

@@ -262,6 +262,7 @@ if (!is_android) {
 
     deps = [
       "//base",
+      "//brave/browser/ui:browser_commands",
       "//brave/browser/ui/tabs:tabs_public",
       "//brave/components/containers/buildflags",
       "//chrome/browser/ui/browser_window",

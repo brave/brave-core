@@ -437,6 +437,8 @@ if (is_win || is_mac || is_linux) {
 if (!is_android) {
   brave_chrome_browser_deps += [
     "//brave/browser/hid",
+    "//brave/browser/ui:brave_pages",
+    "//brave/browser/ui:browser_commands",
     "//brave/browser/ui/commands",
     "//brave/browser/ui/commands:impl",
     "//brave/browser/ui/omnibox:omnibox_client",

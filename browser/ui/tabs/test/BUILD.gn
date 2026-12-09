@@ -18,6 +18,7 @@ source_set("browser_tests") {
 
   deps = [
     "//brave/browser/ui:brave_tab_prefs",
+    "//brave/browser/ui:browser_commands",
     "//brave/components/constants",
     "//brave/components/tabs",
     "//chrome/app:command_ids",
