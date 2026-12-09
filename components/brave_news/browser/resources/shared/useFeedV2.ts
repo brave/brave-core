@@ -17,7 +17,7 @@ const DEFAULT_FEED_VIEW: FeedView = 'following'
 const MAX_AGE_FOR_CACHED_FEED = 1000 * 60 * 60
 
 // Returns undefined for feed types which are no longer shown (i.e. the removed
-// "For You" feed).
+// "For You" feed, which may still be in a feed cached by an older version).
 const feedTypeToFeedView = (type: FeedV2Type | undefined): FeedView | undefined => {
   if (type?.channel) return `channels/${type.channel.channel}`
   if (type?.publisher) return `publishers/${type.publisher.publisherId}`

@@ -90,46 +90,21 @@ TEST(BraveNewsFeedGenerationInfoTest, CanCreateFeedGenerationInfo) {
   feed_items.push_back(MakeArticleItem(kPublisher2));
   feed_items.push_back(MakeArticleItem(kPublisherDisabled));
   FeedGenerationInfo info(SubscriptionsSnapshot(), "en_NZ", feed_items,
-                          publishers, {kTopNewsChannel, kFooChannel}, signals,
-                          {}, topics);
+                          publishers, signals, {}, topics);
 
   // Articles from disabled publisher should be removed
   EXPECT_EQ(2u, info.GetArticleInfos().size());
-
-  auto& content_groups = info.GetEligibleContentGroups();
-
-  // Content groups should include subscribed channels and publishers. Note:
-  // There are only 3 items because PublisherTwo is not explicitly subscribed.
-  EXPECT_EQ(3u, content_groups.size());
-
-  auto has_group = [&content_groups, &info](const std::string& name) {
-    auto name_id = info.name_table().Find(name);
-    if (!name_id) {
-      return false;
-    }
-    return std::ranges::contains(content_groups, name_id,
-                                 [](const auto& other) { return other.first; });
-  };
-  EXPECT_TRUE(has_group(kTopNewsChannel));
-  EXPECT_TRUE(has_group(kFooChannel));
-  EXPECT_TRUE(has_group(kPublisher1));
 }
 
-TEST(BraveNewsFeedGenerationInfoTest,
-     RemovingArticlesUpdatesEligibleContentGroups) {
+TEST(BraveNewsFeedGenerationInfoTest, PickAndConsumeRemovesArticle) {
   auto [locale, feed_items, publishers, signals, topics] = MockFetchedData();
   feed_items.push_back(MakeArticleItem(kPublisher1));
   feed_items.push_back(MakeArticleItem(kPublisher2));
-  feed_items.push_back(MakeArticleItem(kPublisherDisabled));
   FeedGenerationInfo info(SubscriptionsSnapshot(), "en_NZ", feed_items,
-                          publishers, {kTopNewsChannel, kFooChannel}, signals,
-                          {}, topics);
+                          publishers, signals, {}, topics);
+  ASSERT_EQ(2u, info.GetArticleInfos().size());
 
-  EXPECT_EQ(3u, info.GetEligibleContentGroups().size());
-
-  // Removing the article from publisher1 should remove everything from p1 and
-  // kTopNews.
-  auto pickP1 = [](const ArticleInfos& articles) -> std::optional<size_t> {
+  auto pick_p1 = [](const ArticleInfos& articles) -> std::optional<size_t> {
     for (size_t i = 0; i < articles.size(); ++i) {
       if (std::get<0>(articles[i])->publisher_id == kPublisher1) {
         return std::make_optional(i);
@@ -137,42 +112,15 @@ TEST(BraveNewsFeedGenerationInfoTest,
     }
     return std::nullopt;
   };
-  info.PickAndConsume(pickP1);
-  EXPECT_EQ(1u, info.GetEligibleContentGroups().size());
-}
+  auto picked = info.PickAndConsume(pick_p1);
+  ASSERT_TRUE(picked);
+  EXPECT_EQ(kPublisher1, picked->publisher_id);
 
-TEST(BraveNewsFeedGenerationInfoTest, RemovingArticlesUpdatesEligibleChannels) {
-  auto [locale, feed_items, publishers, signals, topics] = MockFetchedData();
-  feed_items.push_back(MakeArticleItem(kPublisher1));
-  feed_items.push_back(MakeArticleItem(kPublisher2));
-  feed_items.push_back(MakeArticleItem(kPublisherDisabled));
-  FeedGenerationInfo info(SubscriptionsSnapshot(), "en_NZ", feed_items,
-                          publishers, {kTopNewsChannel, kFooChannel}, signals,
-                          {}, topics);
-
-  EXPECT_EQ(3u, info.GetEligibleContentGroups().size());
-  EXPECT_EQ(2u, info.EligibleChannels().size());
-
-  // Pick top news
-  const NameId top_news_id = info.name_table().Find(kTopNewsChannel);
-  ASSERT_FALSE(top_news_id.is_null());
-  auto pick_top_news =
-      [top_news_id](const ArticleInfos& articles) -> std::optional<size_t> {
-    for (size_t i = 0; i < articles.size(); ++i) {
-      if (std::get<1>(articles[i]).channels.contains(top_news_id)) {
-        return std::make_optional(i);
-      }
-    }
-    return std::nullopt;
-  };
-  info.PickAndConsume(pick_top_news);
-  EXPECT_EQ(1u, info.GetEligibleContentGroups().size());
-
-  auto channels = info.EligibleChannels();
-  EXPECT_EQ(1u, channels.size());
-  const NameId foo_channel_id = info.name_table().Find(kFooChannel);
-  ASSERT_FALSE(foo_channel_id.is_null());
-  EXPECT_TRUE(std::ranges::contains(channels, foo_channel_id));
+  // The picked article should no longer be available.
+  ASSERT_EQ(1u, info.GetArticleInfos().size());
+  EXPECT_EQ(kPublisher2,
+            std::get<0>(info.GetArticleInfos().front())->publisher_id);
+  EXPECT_FALSE(info.PickAndConsume(pick_p1));
 }
 
 TEST(BraveNewsFeedSampling, GetArticleInfosSkipsNull) {

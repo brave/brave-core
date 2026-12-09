@@ -142,7 +142,6 @@ const feed: FeedV2 = {
   constructTime: jsDateToMojoTime(new Date()),
   sourceHash: 'storybook-mock',
   type: {
-    all: undefined,
     following: {},
     publisher: undefined,
     channel: undefined

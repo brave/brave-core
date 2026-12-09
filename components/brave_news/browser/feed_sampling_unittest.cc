@@ -10,7 +10,6 @@
 #include <vector>
 
 #include "base/containers/fixed_flat_set.h"
-#include "base/containers/flat_set.h"
 #include "brave/components/brave_news/common/brave_news.mojom.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
@@ -31,27 +30,6 @@ TEST(BraveNewsFeedSampling, CanPickRandomItem) {
   for (auto i = 0; i < iterations; ++i) {
     const auto& result = PickRandom(base::span(kStrings));
     EXPECT_TRUE(kStrings.contains(result));
-  }
-}
-
-TEST(BraveNewsFeedSampling, CanSampleContentGroupEmpty) {
-  std::vector<ContentGroup> groups;
-  const auto [id, is_channel] = SampleContentGroup(groups);
-  EXPECT_TRUE(id.is_null());
-  EXPECT_FALSE(is_channel);
-}
-
-TEST(BraveNewsFeedSampling, CanSampleContentGroup) {
-  constexpr int iterations = 100;
-  const auto groups = base::flat_set<ContentGroup>({{NameId(1), true},
-                                                    {NameId(2), true},
-                                                    {NameId(3), false},
-                                                    {NameId(4), false},
-                                                    {NameId(5), false}});
-
-  for (auto i = 0; i < iterations; ++i) {
-    const auto sample = SampleContentGroup(groups);
-    EXPECT_TRUE(groups.contains(sample));
   }
 }
 

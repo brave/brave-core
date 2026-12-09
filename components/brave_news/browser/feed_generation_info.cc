@@ -9,14 +9,13 @@
 #include <numeric>
 #include <optional>
 #include <string>
+#include <tuple>
 #include <utility>
 #include <vector>
 
 #include "base/check.h"
 #include "base/check_op.h"
 #include "base/containers/map_util.h"
-#include "base/logging.h"
-#include "brave/components/brave_news/browser/channels_controller.h"
 #include "brave/components/brave_news/browser/feed_sampling.h"
 #include "brave/components/brave_news/browser/publishers_controller.h"
 #include "brave/components/brave_news/browser/signal_calculator.h"
@@ -88,10 +87,7 @@ std::vector<mojom::Signal*> GetSignals(
 }
 
 ArticleMetadata GetArticleMetadata(const mojom::FeedItemMetadataPtr& article,
-                                   const std::vector<mojom::Signal*>& signals,
-                                   NameId publisher_id,
-                                   absl::flat_hash_set<NameId> channels,
-                                   bool discoverable) {
+                                   const std::vector<mojom::Signal*>& signals) {
   // We should have at least one |Signal| from the |Publisher| for this source.
   CHECK(!signals.empty());
 
@@ -102,43 +98,19 @@ ArticleMetadata GetArticleMetadata(const mojom::FeedItemMetadataPtr& article,
   const auto pop_recency = GetPopRecency(article);
 
   ArticleMetadata metadata;
-  metadata.pop_recency = pop_recency;
   metadata.weighting =
       (source_visits_projected + subscribed_weight) * pop_recency;
   metadata.visited = signals.at(0)->visit_weight != 0;
-  metadata.subscribed = subscribed_weight != 0,
-  metadata.discoverable = discoverable;
-  metadata.publisher_id = publisher_id;
-  metadata.channels = std::move(channels);
+  metadata.subscribed = subscribed_weight != 0;
   return metadata;
 }
 
 ArticleInfos GetArticleInfos(const std::string& locale,
                              const FeedItems& feed_items,
                              const Publishers& publishers,
-                             const Signals& signals,
-                             PublisherChannels& publisher_channels,
-                             NameTable& name_table) {
+                             const Signals& signals) {
   ArticleInfos articles;
   absl::flat_hash_set<std::string> seen_articles;
-  absl::flat_hash_set<std::string> non_discoverable_publishers;
-
-  for (const auto& [publisher_id, publisher] : publishers) {
-    // Populate the `publisher_channels` map, interning all publisher ID and
-    // channel ID strings for fast comparison.
-    const NameId publisher_name_id = name_table.Add(publisher_id);
-    auto& channel_name_ids = publisher_channels[publisher_name_id];
-    for (const auto& channel : GetChannelsForPublisher(locale, publisher)) {
-      channel_name_ids.insert(name_table.Add(channel));
-    }
-
-    if (std::ranges::any_of(
-            kSensitiveChannels, [&](const std::string& channel) {
-              return channel_name_ids.contains(name_table.Find(channel));
-            })) {
-      non_discoverable_publishers.insert(publisher_id);
-    }
-  }
 
   for (const auto& item : feed_items) {
     if (item.is_null()) {
@@ -166,14 +138,7 @@ ArticleInfos GetArticleInfos(const std::string& locale,
         continue;
       }
 
-      const std::string& publisher_id = article->data->publisher_id;
-      const NameId publisher_name_id = name_table.Add(publisher_id);
-      const auto& channels = publisher_channels[publisher_name_id];
-      const bool discoverable =
-          !non_discoverable_publishers.contains(publisher_id);
-
-      auto meta = GetArticleMetadata(article->data, article_signals,
-                                     publisher_name_id, channels, discoverable);
+      auto meta = GetArticleMetadata(article->data, article_signals);
 
       articles.push_back(std::tuple(article->data->Clone(), std::move(meta)));
     }
@@ -189,13 +154,11 @@ FeedGenerationInfo::FeedGenerationInfo(
     const std::string& locale,
     const FeedItems& feed_items,
     const Publishers& publishers,
-    std::vector<std::string> channels,
     const Signals& signals,
     const std::vector<std::string>& suggested_publisher_ids,
     const TopicsResult& topics)
     : subscriptions_(subscriptions),
       locale_(locale),
-      channels_(std::move(channels)),
       suggested_publisher_ids_(suggested_publisher_ids) {
   this->feed_items_.reserve(feed_items.size());
   for (const auto& item : feed_items) {
@@ -230,60 +193,10 @@ FeedGenerationInfo::~FeedGenerationInfo() = default;
 
 const ArticleInfos& FeedGenerationInfo::GetArticleInfos() {
   if (!article_infos_) {
-    article_infos_ =
-        brave_news::GetArticleInfos(locale_, feed_items_, publishers_, signals_,
-                                    publisher_channels_, name_table_);
+    article_infos_ = brave_news::GetArticleInfos(locale_, feed_items_,
+                                                 publishers_, signals_);
   }
   return article_infos_.value();
-}
-
-const std::vector<ContentGroup>&
-FeedGenerationInfo::GetEligibleContentGroups() {
-  if (!content_groups_) {
-    GenerateAvailableCounts();
-
-    std::vector<ContentGroup> content_groups;
-    for (const auto& channel_id : channels_) {
-      const NameId name_id = name_table_.Find(channel_id);
-      if (name_id && available_counts_.contains(name_id)) {
-        content_groups.emplace_back(name_id, true);
-        DVLOG(1) << "Subscribed to channel: " << channel_id;
-      } else {
-        DVLOG(1)
-            << "Subscribed to channel: " << channel_id
-            << " which contains no articles (and thus, is not eligible as a "
-               "group to pick content from)";
-      }
-    }
-
-    for (const auto& [publisher_id, publisher] : publishers_) {
-      if (publisher->user_enabled_status == mojom::UserEnabled::ENABLED ||
-          publisher->type == mojom::PublisherType::DIRECT_SOURCE) {
-        const NameId name_id = name_table_.Find(publisher_id);
-        if (name_id && available_counts_.contains(name_id)) {
-          content_groups.emplace_back(name_id, false);
-          DVLOG(1) << "Subscribed to publisher: " << publisher->publisher_name;
-        } else {
-          DVLOG(1) << "Subscribed to publisher: " << publisher->publisher_name
-                   << " which has not articles available (and thus, isn't an "
-                      "eligible content group)";
-        }
-      }
-    }
-    content_groups_ = std::move(content_groups);
-  }
-  return content_groups_.value();
-}
-
-std::vector<NameId> FeedGenerationInfo::EligibleChannels() {
-  std::vector<NameId> eligible_channels;
-  for (auto& [group, is_channel] : GetEligibleContentGroups()) {
-    if (!is_channel) {
-      continue;
-    }
-    eligible_channels.push_back(group);
-  }
-  return eligible_channels;
 }
 
 mojom::FeedItemMetadataPtr FeedGenerationInfo::PickAndConsume(
@@ -300,83 +213,17 @@ mojom::FeedItemMetadataPtr FeedGenerationInfo::PickAndConsume(
   auto index = maybe_index.value();
   CHECK_LT(index, articles.size());
 
-  auto [article, metadata] = std::move(articles[index]);
+  auto article = std::move(std::get<0>(articles[index]));
   articles.erase(articles.begin() + index);
 
-  ReduceCounts(article, metadata);
-
-  return std::move(article);
-}
-
-void FeedGenerationInfo::GenerateAvailableCounts() {
-  CHECK(available_counts_.empty());
-  for (auto& [article, metadata] : GetArticleInfos()) {
-    available_counts_[metadata.publisher_id]++;
-    for (const auto& channel : metadata.channels) {
-      available_counts_[channel]++;
-    }
-  }
-}
-
-void FeedGenerationInfo::ReduceCounts(const mojom::FeedItemMetadataPtr& article,
-                                      const ArticleMetadata& meta) {
-  // If we're not tracking content groups, we don't need to do this.
-  if (!content_groups_.has_value()) {
-    return;
-  }
-
-  // Decrease the publisher count for this article.
-  std::vector<NameId> remove_content_groups;
-  auto publisher_it = available_counts_.find(meta.publisher_id);
-  if (publisher_it != available_counts_.end()) {
-    if (publisher_it->second <= 1) {
-      remove_content_groups.push_back(meta.publisher_id);
-      available_counts_.erase(publisher_it);
-    } else {
-      publisher_it->second--;
-    }
-  }
-
-  // Decrease the channel counts for this article.
-  for (NameId channel : meta.channels) {
-    auto channel_it = available_counts_.find(channel);
-    if (channel_it != available_counts_.end()) {
-      if (channel_it->second <= 1) {
-        remove_content_groups.push_back(channel);
-        available_counts_.erase(channel_it);
-      } else {
-        channel_it->second--;
-      }
-    }
-  }
-
-  // Remove all the content groups that we've consumed all the articles from.
-  for (NameId to_remove : remove_content_groups) {
-    DVLOG(1) << "Consumed the last article from "
-             << name_table_.GetString(to_remove).value()
-             << ". Removing it from the list of eligible content groups.";
-    auto it = std::ranges::find_if(
-        content_groups_.value(),
-        [to_remove](const auto& group) { return group.first == to_remove; });
-
-    // We might not find a content_group for this entry because we might not be
-    // directly subscribed (i.e. via a channel).
-    if (it == content_groups_.value().end()) {
-      continue;
-    }
-
-    content_groups_.value().erase(it);
-  }
+  return article;
 }
 
 ArticleInfos GetArticleInfosForTesting(const std::string& locale,  // IN-TEST
                                        const FeedItems& feed_items,
                                        const Publishers& publishers,
                                        const Signals& signals) {
-  PublisherChannels publisher_channels;
-  NameTable name_table;
-  return GetArticleInfos(locale, feed_items, publishers, signals,
-                         publisher_channels, name_table);
+  return GetArticleInfos(locale, feed_items, publishers, signals);
 }
 
 }  // namespace brave_news

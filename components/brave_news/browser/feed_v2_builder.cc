@@ -20,12 +20,9 @@
 #include "base/functional/bind.h"
 #include "base/logging.h"
 #include "base/memory/weak_ptr.h"
-#include "base/notreached.h"
-#include "base/rand_util.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/time/time.h"
 #include "base/trace_event/trace_event.h"
-#include "brave/components/brave_news/api/topics.h"
 #include "brave/components/brave_news/browser/background_history_querier.h"
 #include "brave/components/brave_news/browser/channels_controller.h"
 #include "brave/components/brave_news/browser/feed_fetcher.h"
@@ -104,11 +101,10 @@ std::tuple<std::string, size_t> GetFeedHashAndSubscribedCount(
 
 // Generates a standard block:
 // 1. Hero Article
-// 2. 1 - 5 Inline Articles (a percentage of which might be discover cards).
+// 2. 1 - 5 Inline Articles
 std::vector<mojom::FeedItemV2Ptr> GenerateBlock(FeedGenerationInfo& info,
                                                 PickArticles hero_picker,
-                                                PickArticles article_picker,
-                                                double inline_discovery_ratio) {
+                                                PickArticles article_picker) {
   DVLOG(1) << __FUNCTION__;
   std::vector<mojom::FeedItemV2Ptr> result;
   if (info.GetArticleInfos().empty()) {
@@ -128,226 +124,16 @@ std::vector<mojom::FeedItemV2Ptr> GenerateBlock(FeedGenerationInfo& info,
   const int block_max_inline = features::kBraveNewsMaxBlockCards.Get();
   auto follow_count = GetNormal(block_min_inline, block_max_inline + 1);
   for (auto i = 0; i < follow_count; ++i) {
-    bool is_discover = base::RandDouble() < inline_discovery_ratio;
-    mojom::FeedItemMetadataPtr generated;
-
-    if (is_discover) {
-      // Picking a discovery article works the same way as as a normal roulette
-      // selection, but we only consider articles that:
-      // 1. The user hasn't subscribed to.
-      // 2. **AND** The user hasn't visited.
-      generated = info.PickAndConsume(&PickDiscoveryRoulette);
-    } else {
-      generated = info.PickAndConsume(article_picker);
-    }
-
+    auto generated = info.PickAndConsume(article_picker);
     if (!generated) {
-      DVLOG(1) << "Failed to generate article (is_discover=" << is_discover
-               << ")";
+      DVLOG(1) << "Failed to generate article";
       continue;
     }
     result.push_back(mojom::FeedItemV2::NewArticle(
-        mojom::Article::New(std::move(generated), is_discover)));
+        mojom::Article::New(std::move(generated), /*is_discover=*/false)));
   }
 
   return result;
-}
-
-// Generates a block from sampled content groups:
-// 1. Hero Article
-// 2. 1 - 5 Inline Articles (a percentage of which might be discover cards).
-std::vector<mojom::FeedItemV2Ptr> GenerateBlockFromContentGroups(
-    FeedGenerationInfo& info,
-    std::optional<PickArticles> pick_hero = std::nullopt) {
-  DVLOG(1) << __FUNCTION__;
-  // Ratio of inline articles to discovery articles.
-  // discover ratio % of the time, we should do a discover card here instead
-  // of a roulette card.
-  // https://docs.google.com/document/d/1bSVHunwmcHwyQTpa3ab4KRbGbgNQ3ym_GHvONnrBypg/edit#heading=h.4rkb0vecgekl
-  const double inline_discovery_ratio =
-      features::kBraveNewsInlineDiscoveryRatio.Get();
-
-  auto eligible_content_groups = info.GetEligibleContentGroups();
-  std::vector<mojom::FeedItemV2Ptr> result;
-  if (info.GetArticleInfos().empty() || eligible_content_groups.empty()) {
-    LOG(ERROR) << "Finished feed generation (no eligible content groups or no "
-                  "articles)";
-    return result;
-  }
-
-  auto default_hero_picker = [&](const ArticleInfos& articles) {
-    return PickContentGroupRoulette(articles,
-                                    SampleContentGroup(eligible_content_groups),
-                                    info.publisher_channels(),
-                                    /*require_image=*/true);
-  };
-
-  auto pick_article = [&](const ArticleInfos& articles) {
-    return PickContentGroupRoulette(articles,
-                                    SampleContentGroup(eligible_content_groups),
-                                    info.publisher_channels(),
-                                    /*require_image=*/false);
-  };
-
-  return GenerateBlock(info, pick_hero.value_or(default_hero_picker),
-                       pick_article, inline_discovery_ratio);
-}
-
-// Generates a Channel Block
-// 1 Hero Articles (from the channel)
-// 1 - 5 Inline Articles (from the channel)
-// This function is the same as GenerateBlock, except that the available
-// articles are filtered to only be from the specified channel.
-// https://docs.google.com/document/d/1bSVHunwmcHwyQTpa3ab4KRbGbgNQ3ym_GHvONnrBypg/edit#heading=h.kxe6xeqm2vfn
-std::vector<mojom::FeedItemV2Ptr> GenerateChannelBlock(FeedGenerationInfo& info,
-                                                       NameId channel_id) {
-  DVLOG(1) << __FUNCTION__;
-
-  auto channel_picker = [channel_id](const ArticleInfos& articles) {
-    return PickChannelRoulette(articles, channel_id);
-  };
-  auto block = GenerateBlock(info, channel_picker, channel_picker, 0);
-
-  // If we didn't manage to generate a block, don't return any elements.
-  if (block.empty()) {
-    return {};
-  }
-
-  std::vector<mojom::ArticleElementsPtr> article_elements;
-  for (const auto& item : block) {
-    if (item->is_hero()) {
-      article_elements.push_back(
-          mojom::ArticleElements::NewHero(std::move(item->get_hero())));
-    } else if (item->is_article()) {
-      article_elements.push_back(
-          mojom::ArticleElements::NewArticle(std::move(item->get_article())));
-    }
-  }
-
-  std::vector<mojom::FeedItemV2Ptr> result;
-  result.push_back(mojom::FeedItemV2::NewCluster(
-      mojom::Cluster::New(mojom::ClusterType::CHANNEL,
-                          info.name_table().GetString(channel_id).value(),
-                          std::move(article_elements))));
-  return result;
-}
-
-mojom::FeedItemMetadataPtr FromTopicArticle(
-    const Publishers& publishers,
-    const api::topics::TopicArticle& article) {
-  auto item = mojom::FeedItemMetadata::New();
-  auto id_it = std::ranges::find_if(publishers, [&article](const auto& p) {
-    return p.second->publisher_name == article.publisher_name;
-  });
-  if (id_it != publishers.end()) {
-    item->publisher_id = id_it->first;
-  }
-  item->publisher_name = article.publisher_name;
-  item->category_name = article.category;
-  item->description = article.description.value_or("");
-  item->title = article.title;
-  item->url = GURL(article.url);
-  item->publish_time = base::Time::Now();
-  item->image = mojom::Image::NewImageUrl(GURL(article.img.value_or("")));
-  return item;
-}
-
-// We use this for the Top News cluster, at the start of the feed, to match
-// (more or less) what Brave Search does.
-std::vector<mojom::FeedItemV2Ptr> GenerateTopTopicsBlock(
-    FeedGenerationInfo& info) {
-  auto topics = info.topics();
-  if (topics.empty()) {
-    return {};
-  }
-
-  std::vector<mojom::ArticleElementsPtr> items;
-  const auto max_block_size =
-      static_cast<size_t>(features::kBraveNewsMaxBlockCards.Get());
-  for (const auto& [topic, articles] : topics) {
-    if (articles.empty()) {
-      continue;
-    }
-
-    auto item = FromTopicArticle(info.publishers(), articles.at(0));
-    items.push_back(mojom::ArticleElements::NewArticle(
-        mojom::Article::New(std::move(item), false)));
-    if (items.size() >= max_block_size) {
-      break;
-    }
-  }
-  std::vector<mojom::FeedItemV2Ptr> result;
-  result.push_back(mojom::FeedItemV2::NewCluster(mojom::Cluster::New(
-      mojom::ClusterType::TOPIC, kTopNewsChannel, std::move(items))));
-  return result;
-}
-
-// Generate a Topic Cluster block
-// https://docs.google.com/document/d/1bSVHunwmcHwyQTpa3ab4KRbGbgNQ3ym_GHvONnrBypg/edit#heading=h.4vwmn4vmf2tq
-std::vector<mojom::FeedItemV2Ptr> GenerateTopicBlock(
-    FeedGenerationInfo& feed_generation_info) {
-  if (feed_generation_info.topics().empty()) {
-    return {};
-  }
-  DVLOG(1) << __FUNCTION__;
-  auto result = mojom::Cluster::New();
-  result->type = mojom::ClusterType::TOPIC;
-
-  auto& [topic, articles] = feed_generation_info.topics().front();
-  result->id = topic.claude_title_short;
-
-  uint64_t max_articles = features::kBraveNewsMaxBlockCards.Get();
-  for (const auto& article : articles) {
-    auto item = FromTopicArticle(feed_generation_info.publishers(), article);
-    result->articles.push_back(mojom::ArticleElements::NewArticle(
-        mojom::Article::New(std::move(item), false)));
-
-    // For now, we truncate at |max_articles|. In future we may want to include
-    // more articles here and have the option to show more in the front end.
-    if (result->articles.size() >= max_articles) {
-      break;
-    }
-  }
-
-  // Make sure we don't reuse the topic by excluding it from our span.
-  feed_generation_info.topics() =
-      base::span(feed_generation_info.topics()).subspan(1u);
-
-  std::vector<mojom::FeedItemV2Ptr> items;
-  items.push_back(mojom::FeedItemV2::NewCluster(std::move(result)));
-  return items;
-}
-
-// This function will generate a cluster block (if we have
-// articles/topics/channels available).
-// This could be either a Channel cluster or a Topic cluster, based on a ratio
-// configured through the |kBraveNewsCategoryTopicRatio| FeatureParam.
-// https://docs.google.com/document/d/1bSVHunwmcHwyQTpa3ab4KRbGbgNQ3ym_GHvONnrBypg/edit#heading=h.agyx2d7gifd9
-std::vector<mojom::FeedItemV2Ptr> GenerateClusterBlock(
-    FeedGenerationInfo& feed_generation_info) {
-  const auto channels = feed_generation_info.EligibleChannels();
-  // If we have no channels, and no topics there's nothing we can do here.
-  if (channels.empty() && feed_generation_info.topics().empty()) {
-    DVLOG(1) << "Nothing (no subscribed channels or unshown topics)";
-    return {};
-  }
-
-  // Determine whether we should generate a channel or topic cluster.
-  auto generate_channel =
-      (!channels.empty() &&
-       base::RandDouble() < features::kBraveNewsCategoryTopicRatio.Get()) ||
-      feed_generation_info.topics().empty();
-
-  if (generate_channel) {
-    const auto channel_id = PickRandom(base::span(channels));
-    DVLOG(1) << "Cluster Block (channel: "
-             << feed_generation_info.name_table().GetString(channel_id).value()
-             << ")";
-    return GenerateChannelBlock(feed_generation_info, channel_id);
-  } else {
-    DVLOG(1) << "Cluster Block (topic)";
-    return GenerateTopicBlock(feed_generation_info);
-  }
 }
 
 // Generates a "Special Block" this will be one of the following:
@@ -422,8 +208,7 @@ mojom::FeedV2Ptr FeedV2Builder::GenerateBasicFeed(FeedGenerationInfo info,
   size_t blocks = 0;
   while (!info.GetArticleInfos().empty()) {
     auto items = GenerateBlock(
-        info, feed->items.empty() ? pick_peeking : pick_hero, pick_article,
-        /*inline_discovery_ratio=*/0);
+        info, feed->items.empty() ? pick_peeking : pick_hero, pick_article);
     if (items.empty()) {
       break;
     }
@@ -435,92 +220,6 @@ mojom::FeedV2Ptr FeedV2Builder::GenerateBasicFeed(FeedGenerationInfo info,
 
     std::ranges::move(items, std::back_inserter(feed->items));
     blocks++;
-  }
-
-  return feed;
-}
-
-// static
-mojom::FeedV2Ptr FeedV2Builder::GenerateAllFeed(FeedGenerationInfo info) {
-  DVLOG(1) << __FUNCTION__;
-  auto feed = mojom::FeedV2::New();
-
-  auto add_items = [&feed](std::vector<mojom::FeedItemV2Ptr>& items) {
-    std::ranges::move(items, std::back_inserter(feed->items));
-  };
-
-  // If we aren't subscribed to anything, or we failed to fetch any articles
-  // from the internet, don't try and generate a feed.
-  if (info.GetEligibleContentGroups().size() == 0 ||
-      info.raw_feed_items().size() == 0) {
-    return feed;
-  }
-
-  // Step 1: Generate the initial block. We have a special algorithm for the
-  // first hero card
-  // (https://docs.google.com/document/d/1HH7pohTPp-8uqdccwK4phOrwqK0-NRo-kkBxTDuWUsM)
-  // https://docs.google.com/document/d/1bSVHunwmcHwyQTpa3ab4KRbGbgNQ3ym_GHvONnrBypg/edit#heading=h.rkq699fwps0
-  std::vector<mojom::FeedItemV2Ptr> initial_block =
-      GenerateBlockFromContentGroups(info, MakePeekingPicker(info));
-  DVLOG(1) << "Step 1: Standard Block (" << initial_block.size()
-           << " articles)";
-  add_items(initial_block);
-
-  // Step 2: Generate a top news block
-  // https://docs.google.com/document/d/1bSVHunwmcHwyQTpa3ab4KRbGbgNQ3ym_GHvONnrBypg/edit#heading=h.7z05nb4b269d
-  // This block is a bit special - we take the top articles from the top few
-  // topics and display them in a cluster. If there are no topics, we try and do
-  // the same thing, but with the Top News channel.
-  auto top_news_block = GenerateTopTopicsBlock(info);
-  if (top_news_block.empty()) {
-    top_news_block =
-        GenerateChannelBlock(info, info.name_table().Add(kTopNewsChannel));
-  }
-  DVLOG(1) << "Step 2: Top News Block";
-  add_items(top_news_block);
-
-  // Repeat step 3 - 5 until we don't have any more articles to add to the feed.
-  constexpr uint8_t kIterationTypes = 3;
-  uint32_t iteration = 0;
-  while (true) {
-    std::vector<mojom::FeedItemV2Ptr> items;
-
-    auto iteration_type = iteration % kIterationTypes;
-
-    // Step 3: Block Generation
-    // https://docs.google.com/document/d/1bSVHunwmcHwyQTpa3ab4KRbGbgNQ3ym_GHvONnrBypg/edit#heading=h.os2ze8cesd8v
-    if (iteration_type == 0) {
-      DVLOG(1) << "Step 3: Standard Block";
-      items = GenerateBlockFromContentGroups(info);
-    } else if (iteration_type == 1) {
-      // Step 4: Block or Cluster Generation
-      // https://docs.google.com/document/d/1bSVHunwmcHwyQTpa3ab4KRbGbgNQ3ym_GHvONnrBypg/edit#heading=h.tpvsjkq0lzmy
-      // Half the time, a normal block
-      if (TossCoin()) {
-        DVLOG(1) << "Step 4: Standard Block";
-        items = GenerateBlockFromContentGroups(info);
-      } else {
-        items = GenerateClusterBlock(info);
-      }
-    } else if (iteration_type == 2) {
-      // Step 5: Optional special card
-      // https://docs.google.com/document/d/1bSVHunwmcHwyQTpa3ab4KRbGbgNQ3ym_GHvONnrBypg/edit#heading=h.n1ipt86esc34
-      DVLOG(1) << "Step 5: Special Block";
-      items = GenerateSpecialBlock(info);
-    } else {
-      NOTREACHED();
-    }
-
-    // If we couldn't generate a normal block, break.
-    if (iteration_type == 0 && items.empty()) {
-      break;
-    }
-
-    DVLOG(1) << "Adding " << items.size() << " new articles (iteration type is "
-             << iteration_type << "). Currently have " << feed->items.size()
-             << " articles";
-    add_items(items);
-    ++iteration;
   }
 
   return feed;
@@ -559,9 +258,6 @@ void FeedV2Builder::AddListener(
 void FeedV2Builder::BuildFollowingFeed(
     const SubscriptionsSnapshot& subscriptions,
     BuildFeedCallback callback) {
-  FeedItems raw_feed_items;
-  std::ranges::transform(raw_feed_items_, std::back_inserter(raw_feed_items),
-                         [](const auto& item) { return item->Clone(); });
   GenerateFeed(
       subscriptions, {.signals = true},
       mojom::FeedV2Type::NewFollowing(mojom::FeedV2FollowingType::New()),
@@ -576,9 +272,6 @@ void FeedV2Builder::BuildFollowingFeed(
 void FeedV2Builder::BuildChannelFeed(const SubscriptionsSnapshot& subscriptions,
                                      const std::string& channel,
                                      BuildFeedCallback callback) {
-  FeedItems raw_feed_items;
-  std::ranges::transform(raw_feed_items_, std::back_inserter(raw_feed_items),
-                         [](const auto& item) { return item->Clone(); });
   GenerateFeed(
       subscriptions, {.signals = true},
       mojom::FeedV2Type::NewChannel(mojom::FeedV2ChannelType::New(channel)),
@@ -660,13 +353,6 @@ void FeedV2Builder::BuildPublisherFeed(
           },
           publisher_id),
       std::move(callback));
-}
-
-void FeedV2Builder::BuildAllFeed(const SubscriptionsSnapshot& subscriptions,
-                                 BuildFeedCallback callback) {
-  GenerateFeed(subscriptions, {.signals = true, .suggested_publishers = true},
-               mojom::FeedV2Type::NewAll(mojom::FeedV2AllType::New()),
-               base::BindOnce(&GenerateAllFeed), std::move(callback));
 }
 
 void FeedV2Builder::GetSignals(const SubscriptionsSnapshot& subscriptions,
@@ -932,19 +618,11 @@ void FeedV2Builder::GenerateFeed(const SubscriptionsSnapshot& subscriptions,
                 builder->publishers_controller_->last_publishers();
             const auto& locale =
                 builder->publishers_controller_->GetLastLocale();
-            std::vector<std::string> channels;
-            for (const auto& [channel_id, channel] :
-                 builder->channels_controller_->GetChannelsFromPublishers(
-                     publishers, builder->current_update_->subscriptions)) {
-              if (std::ranges::contains(channel->subscribed_locales, locale)) {
-                channels.push_back(channel_id);
-              }
-            }
 
             FeedGenerationInfo info(
                 subscriptions, locale, builder->raw_feed_items_, publishers,
-                std::move(channels), builder->signals_,
-                builder->suggested_publisher_ids_, builder->topics_);
+                builder->signals_, builder->suggested_publisher_ids_,
+                builder->topics_);
 
             auto feed = std::move(generate).Run(std::move(info));
             feed->construct_time = base::Time::Now();
