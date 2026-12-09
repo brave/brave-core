@@ -169,9 +169,6 @@
   <message name="IDS_IDC_OFFERS_AND_REWARDS_FOR_PAGE">
     Offers and rewards for page
   </message>
-  <message name="IDS_IDC_SHARING_HUB_SCREENSHOT">
-    Sharing hub screenshot
-  </message>
   <message name="IDS_IDC_SHOW_PASSWORD_MANAGER">
     Show password manager
   </message>
@@ -426,6 +423,9 @@
   </message>
   <message name="IDS_IDC_BLOCK_ELEMENTS" desc="Name of the command/shortcut that launches the element picker to block page elements">
     Block elements
+  </message>
+  <message name="IDS_IDC_SCREENSHOT" desc="Name of the command shown in the shortcuts page and command palette that shows the screenshot options">
+    Screenshot
   </message>
   <message name="IDS_IDC_SCREENSHOT_SELECTED_AREA" desc="Name of the command shown in the shortcuts page and command palette that captures an area of the page selected by the user">
     Screenshot selected area

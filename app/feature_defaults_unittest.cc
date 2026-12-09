@@ -90,7 +90,6 @@
 #include "chrome/browser/default_browser/default_browser_features.h"
 #include "chrome/browser/enterprise/data_protection/data_protection_features.h"
 #include "chrome/browser/password_manager/password_change/features.h"
-#include "chrome/browser/sharing_hub/sharing_hub_features.h"
 #include "chrome/browser/ui/toasts/toast_features.h"
 #include "chrome/browser/ui/views/desktop_capture/desktop_media_picker_views.h"
 #include "components/device_signals/core/common/signals_features.h"
@@ -354,9 +353,6 @@ TEST(FeatureDefaultsTest, EnabledFeatures) {
       &password_manager::features::kSkipUndecryptablePasswords,
 #endif
       &ntp_features::kNtpSimplificationBookmarkBar,
-#if !BUILDFLAG(IS_ANDROID)
-      &sharing_hub::kDesktopScreenshots,
-#endif
       &network::features::kLocalNetworkAccessChecksWebSockets,
   };
 

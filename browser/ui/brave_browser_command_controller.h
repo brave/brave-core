@@ -110,6 +110,7 @@ class BraveBrowserCommandController : public chrome::BrowserCommandController
   void UpdateCommandForBraveVPN();
   void UpdateCommandForPlaylist();
   void UpdateCommandForWaybackMachine();
+  void UpdateCommandsForScreenshot();
   // Captures the active tab for IDC_SCREENSHOT_* without showing the bubble.
   void ExecuteScreenshotCapture(int id);
   void UpdateCommandsForTabs();

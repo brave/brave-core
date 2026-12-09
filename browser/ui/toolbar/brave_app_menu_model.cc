@@ -365,25 +365,15 @@ void BraveAppMenuModel::BuildSaveAndShareSubmenu() {
           GetIndexOfCommandId(kSaveAndShareMenuPlaceholder).value()));
   CHECK(save_and_share_model);
 
-  // Find the Save Page As... menu item.
+  // Add the Screenshot menu item right after Save Page As...
   auto save_page_index =
       save_and_share_model->GetIndexOfCommandId(IDC_SAVE_PAGE);
   if (!save_page_index.has_value()) {
     return;
   }
 
-  // Calculate the new insert index - right after Save Page As...
-  // Note: screenshot_index might have changed after removal, so we recalculate.
-  auto new_save_page_index =
-      save_and_share_model->GetIndexOfCommandId(IDC_SAVE_PAGE);
-  size_t insert_index = new_save_page_index.value_or(0) + 1;
-
-  // Re-add the Screenshot menu item with the SAME command ID
-  // (IDC_SHARING_HUB_SCREENSHOT) but it will be handled by our new logic in
-  // IsCommandIdEnabled and ExecuteCommand
   save_and_share_model->InsertItemWithStringIdAt(
-      insert_index, IDC_SHARING_HUB_SCREENSHOT,
-      IDS_SHARING_HUB_SCREENSHOT_LABEL);
+      *save_page_index + 1, IDC_SCREENSHOT, IDS_BRAVE_SCREENSHOT_APP_MENU_ITEM);
 }
 
 void BraveAppMenuModel::RemoveUpstreamMenus() {
@@ -468,19 +458,6 @@ void BraveAppMenuModel::RemoveUpstreamMenus() {
   if (const auto index =
           GetIndexOfCommandId(IDC_CHROME_ENTERPRISE_RELEASE_NOTES)) {
     RemoveItemAt(*index);
-  }
-
-  // Remove upstream's Screenshot menu from Save and share menu. We'll move it
-  // to appear after "Save Page As..." menu item.
-  ui::SimpleMenuModel* save_and_share_model =
-      static_cast<ui::SimpleMenuModel*>(GetSubmenuModelAt(
-          GetIndexOfCommandId(kSaveAndShareMenuPlaceholder).value()));
-  CHECK(save_and_share_model);
-
-  // Find the Screenshot menu item in the Save and Share submenu.
-  if (auto screenshot_index = save_and_share_model->GetIndexOfCommandId(
-          IDC_SHARING_HUB_SCREENSHOT)) {
-    save_and_share_model->RemoveItemAt(*screenshot_index);
   }
 }
 
