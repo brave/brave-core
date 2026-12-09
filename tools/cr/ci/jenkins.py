@@ -42,7 +42,7 @@ from terminal import console, terminal
 JENKINS_CONFIG_FILE = Path.home() / '.jenkins.json'
 
 
-class JenkinsCredentialsError(BadOutcomeException):
+class JenkinsCredentialsError(BadOutcomeException, failures.CredentialsError):
     """Jenkins refused the credentials in `JENKINS_CONFIG_FILE`."""
 
 
@@ -322,6 +322,24 @@ class JenkinsCi:
         session = requests.Session()
         session.auth = (self._username, self._token)
         return session
+
+    def check_credentials(self, server: str) -> str:
+        """Asks the Jenkins at `server` who the credentials are.
+
+        Returns:
+            Why that couldn't be told for a reason other than the credentials,
+            or an empty string when they are accepted.
+
+        Raises:
+            JenkinsCredentialsError: If Jenkins refuses them.
+        """
+        url = f'{server}/me/api/json'
+        try:
+            response = self._session().get(url, timeout=15)
+            response.raise_for_status()
+        except requests.RequestException as e:
+            return _why_unread(e, url)
+        return ''
 
     @staticmethod
     def _server_root(job_urls: tuple[str, ...]) -> str:
