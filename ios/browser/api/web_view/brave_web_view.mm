@@ -43,6 +43,7 @@
 #include "brave/ios/browser/brave_wallet/cardano_provider_tab_helper.h"
 #include "brave/ios/browser/brave_wallet/ethereum_provider_tab_helper.h"
 #include "brave/ios/browser/favicon/brave_ios_web_favicon_driver.h"
+#include "brave/ios/browser/saved_tab_groups/brave_tab_group_sync_tab_helper.h"
 #include "brave/ios/browser/serp_metrics/serp_metrics_tab_helper.h"
 #include "brave/ios/browser/ui/web_view/features.h"
 #include "brave/ios/browser/ui/webui/brave_wallet/wallet_page_handler_bridge_holder.h"
@@ -384,6 +385,7 @@ class FaviconDriverObserver : public favicon::FaviconDriverObserver {
                  createdWebView:createdWebView];
 
   BraveWebViewHolder::CreateForWebState(self.webState, /*web_view=*/self);
+  BraveTabGroupSyncTabHelper::CreateForWebState(self.webState);
 
   _webStatePolicyDecider =
       std::make_unique<BraveWebViewWebStatePolicyDecider>(self.webState, self);
@@ -705,6 +707,21 @@ class FaviconDriverObserver : public favicon::FaviconDriverObserver {
           respondsToSelector:@selector(webView:frameDidBecomeAvailable:)]) {
     BraveWebFrame* frame = [[BraveWebFrame alloc] initWithWebFrame:webFrame];
     [self.navigationDelegate webView:self frameDidBecomeAvailable:frame];
+  }
+}
+
+@end
+
+@implementation BraveWebView (TabGroupSync)
+
+- (void)setTabGroupID:(NSUUID*)groupID syncTabID:(int32_t)syncTabID {
+  web::WebState* web_state = self.webState;
+  if (!web_state) {
+    return;
+  }
+  if (BraveTabGroupSyncTabHelper* helper =
+          BraveTabGroupSyncTabHelper::FromWebState(web_state)) {
+    helper->SetTabGroup(groupID, syncTabID);
   }
 }
 

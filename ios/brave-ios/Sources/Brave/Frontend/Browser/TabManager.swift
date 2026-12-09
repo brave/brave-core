@@ -12,7 +12,7 @@ import Foundation
 import Growth
 import Preferences
 import Shared
-import Web
+@_spi(ChromiumWebViewAccess) import Web
 import WebKit
 import os.log
 
@@ -85,6 +85,8 @@ class TabManager: NSObject {
   /// persisted group is left untouched, so tabs are shown ungrouped.
   var isTabGroupsEnabled = FeatureList.kTabGroupsEnabled.enabled
   private var groupIDsByTabID: [TabState.ID: TabGroup.ID] = [:]
+  /// Sync ids for regular tabs in this window. An id already recorded is left as it is.
+  private var syncTabIDsByTabID: [TabState.ID: Int32] = [:]
 
   private var _selectedIndex = -1
   private(set) var isRestoring = false
@@ -220,6 +222,22 @@ class TabManager: NSObject {
     return TabGroupSyncID.makeSyncTabID()
   }
 
+  /// The sync id to store for `tab`. A private tab stays at 0. An id already recorded, or already
+  /// saved on the `SessionTab`, is reused.
+  private func syncTabID(for tab: some TabState) -> Int32 {
+    guard !tab.isPrivate else { return 0 }
+    if let syncTabID = syncTabIDsByTabID[tab.id], syncTabID > 0 {
+      return syncTabID
+    }
+    if let saved = SessionTab.from(tabId: tab.id), !saved.isPrivate, saved.syncTabId > 0 {
+      syncTabIDsByTabID[tab.id] = saved.syncTabId
+      return saved.syncTabId
+    }
+    let created = syncTabID(isPrivate: false)
+    syncTabIDsByTabID[tab.id] = created
+    return created
+  }
+
   /// Tabs listed in the tab bar. The selected tab's group replaces the full list
   var tabsForTabBar: [any TabState] {
     guard isTabGroupsEnabled,
@@ -276,6 +294,25 @@ class TabManager: NSObject {
   @MainActor private static var tabManagersInConnectedWindows: [TabManager] {
     UIApplication.shared.connectedScenes
       .compactMap { ($0 as? UIWindowScene)?.browserViewController?.tabManager }
+  }
+
+  /// The foreground window when it can hold a group, otherwise the first regular window.
+  @MainActor static func tabManagerForRemoteGroup() -> TabManager? {
+    let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+    if let active = scenes.first(where: { $0.activationState == .foregroundActive })?
+      .browserViewController?.tabManager,
+      active.canGroupTabsForCurrentMode
+    {
+      return active
+    }
+    return tabManagersInConnectedWindows.first { $0.canGroupTabsForCurrentMode }
+  }
+
+  /// The connected window that already has this group.
+  @MainActor static func tabManager(containing groupID: UUID) -> TabManager? {
+    tabManagersInConnectedWindows.first { manager in
+      manager.tabGroups.contains { $0.id == groupID }
+    }
   }
 
   /// The ids of windows whose scene is dormant, e.g. a window on a now disconnected external
@@ -418,6 +455,11 @@ class TabManager: NSObject {
 
     if let t = selectedTab, !t.isWebViewCreated, t.opener == nil {
       selectedTab?.createWebView()
+    }
+    // The helper is created with the web view, so a restored tab has no group
+    // until this point. Set it before the page is realized.
+    if let selectedTab {
+      updateTabGroupSyncNavigation(for: selectedTab)
     }
 
     guard tab === selectedTab else {
@@ -611,6 +653,8 @@ class TabManager: NSObject {
       return
     }
 
+    let previousGroupOrder = syncedGroupOrders(containing: [tab])
+
     // Make sure to save the selected tab before updating the tabs list
     let previouslySelectedTab = selectedTab
 
@@ -624,6 +668,7 @@ class TabManager: NSObject {
     }
 
     saveTabOrder()
+    pushGroupReorders(from: previousGroupOrder)
   }
 
   func moveTabs(_ tabs: [TabState.ID], toIndex index: Int) {
@@ -635,6 +680,8 @@ class TabManager: NSObject {
     let isPrivate = tabsToMove.first?.isPrivate ?? false
 
     guard !tabsToMove.isEmpty, tabsToMove.allSatisfy({ $0.isPrivate == isPrivate }) else { return }
+
+    let previousGroupOrder = syncedGroupOrders(containing: tabsToMove)
 
     // Save the selected tab before updating the tabs list
     let previouslySelectedTab = selectedTab
@@ -674,6 +721,7 @@ class TabManager: NSObject {
     }
 
     saveTabOrder()
+    pushGroupReorders(from: previousGroupOrder)
   }
 
   private func saveTabOrder() {
@@ -718,7 +766,7 @@ class TabManager: NSObject {
         title: Strings.newTab,
         tabURL: request?.url ?? TabManager.ntpInteralURL,
         isPrivate: isPrivate,
-        syncTabId: syncTabID(isPrivate: isPrivate)
+        syncTabId: syncTabID(for: tab)
       )
     }
 
@@ -748,6 +796,7 @@ class TabManager: NSObject {
 
     if !zombie {
       tab.createWebView()
+      updateTabGroupSyncNavigation(for: tab)
 
       if let request = request {
         tab.loadRequest(request)
@@ -1438,7 +1487,10 @@ class TabManager: NSObject {
     self.isRestoring = false
     delegates.forEach { $0.get()?.tabManagerDidRestoreTabs(self) }
     self.tempTabs?.removeAll()
-    allTabs.first?.createWebView()
+    if let tab = allTabs.first {
+      tab.createWebView()
+      updateTabGroupSyncNavigation(for: tab)
+    }
   }
 
   func eraseUndoCache() {
@@ -1574,6 +1626,13 @@ class TabManager: NSObject {
 
     var tabToSelect: (any TabState)?
     for savedTab in savedTabs {
+      if !savedTab.isPrivate {
+        let assignedSyncTabID =
+          savedTab.syncTabId > 0 ? savedTab.syncTabId : (missingSyncTabIDs[savedTab.tabId] ?? 0)
+        if assignedSyncTabID > 0 {
+          syncTabIDsByTabID[savedTab.tabId] = assignedSyncTabID
+        }
+      }
       if let tabURL = savedTab.url {
         // Provide an empty request to prevent a new tab from loading the home screen
         let request =
@@ -1857,18 +1916,21 @@ extension TabManager {
   /// Creates a group out of the given tabs, moving them out of any group they are in.
   /// - Returns: The new group, or nil if none of the tabs can be grouped.
   @discardableResult
-  func createTabGroup(title: String, adding tabs: [any TabState]) -> TabGroup? {
+  func createTabGroup(title: String, adding tabs: [any TabState], color: Int16 = 0) -> TabGroup? {
     let tabs = groupableTabs(from: tabs)
     guard !tabs.isEmpty else { return nil }
 
     let group = TabGroup(id: UUID(), title: title)
     tabGroups.append(group)
-    assign(tabs, to: group)
+    let departures = assign(tabs, to: group)
+    pushDepartures(departures)
+    pushAddedGroup(group)
     SessionTabGroup.create(
       groupId: group.id,
       windowId: windowId,
       title: title,
-      tabIds: tabs.map(\.id)
+      tabIds: tabs.map(\.id),
+      color: color
     )
     delegates.forEach { $0.get()?.tabManagerDidChangeTabGroups(self) }
     return group
@@ -1879,7 +1941,13 @@ extension TabManager {
     let tabs = groupableTabs(from: tabs)
     guard !tabs.isEmpty, tabGroups.contains(group) else { return }
 
-    assign(tabs, to: group)
+    let newcomerIDs = Set(tabs.map(\.id)).subtracting(self.tabs(in: group).map(\.id))
+    let departures = assign(tabs, to: group)
+    pushDepartures(departures)
+    for (index, member) in syncMembers(of: group.id).enumerated()
+    where newcomerIDs.contains(member.tab.id) {
+      pushAddedTab(member, to: group.id, at: index)
+    }
     SessionTabGroup.add(tabIds: tabs.map(\.id), toGroup: group.id)
     delegates.forEach { $0.get()?.tabManagerDidChangeTabGroups(self) }
   }
@@ -1908,6 +1976,13 @@ extension TabManager {
 
     tabGroups[index].title = title
     SessionTabGroup.rename(groupId: group.id, title: title)
+    let visual = storedGroupVisualData(group.id)
+    TabGroupSyncPush.updateVisualData(
+      forGroupID: group.id,
+      title: title,
+      color: visual.color,
+      collapsed: visual.collapsed
+    )
     delegates.forEach { $0.get()?.tabManagerDidChangeTabGroups(self) }
   }
 
@@ -1920,6 +1995,10 @@ extension TabManager {
     let tabID = UUID()
     groupIDsByTabID[tabID] = group.id
     let tab = addTab(afterTab: tabs(in: group).last, id: tabID, isPrivate: false)
+    let members = syncMembers(of: group.id)
+    if let index = members.firstIndex(where: { $0.tab.id == tab.id }) {
+      pushAddedTab(members[index], to: group.id, at: index)
+    }
     SessionTabGroup.add(tabIds: [tab.id], toGroup: group.id)
     selectTab(tab)
     delegates.forEach { $0.get()?.tabManagerDidChangeTabGroups(self) }
@@ -1946,19 +2025,167 @@ extension TabManager {
   func ungroupTabs(in group: TabGroup) {
     guard tabGroups.contains(group) else { return }
 
+    let groupedTabs = tabs(in: group)
+    let members = syncMembers(of: group.id)
     groupIDsByTabID = groupIDsByTabID.filter { $0.value != group.id }
     tabGroups.removeAll(where: { $0.id == group.id })
+    for member in members {
+      TabGroupSyncPush.removeTab(withSyncTabID: member.syncTabID, groupID: group.id)
+    }
+    TabGroupSyncPush.removeGroup(with: group.id)
+    for tab in groupedTabs {
+      updateTabGroupSyncNavigation(for: tab)
+    }
     SessionTabGroup.delete(groupId: group.id)
     delegates.forEach { $0.get()?.tabManagerDidChangeTabGroups(self) }
   }
 
+  /// Opens a remote group as unloaded tabs at the end of this window. Writes each tab's sync id.
+  @MainActor func openRemoteGroup(
+    title: String,
+    color: Int16,
+    tabs remoteTabs: [TabGroupSyncRemoteTab]
+  ) -> UUID? {
+    guard canGroupTabsForCurrentMode, !remoteTabs.isEmpty else { return nil }
+
+    var created: [any TabState] = []
+    for remote in remoteTabs {
+      created.append(addRemoteTab(remote))
+    }
+    guard let group = createTabGroup(title: title, adding: created, color: color) else {
+      created.forEach { removeTab($0) }
+      return nil
+    }
+    return group.id
+  }
+
+  /// Applies a remote group's title, color, membership, order, and URLs.
+  @MainActor func updateRemoteGroup(
+    groupID: UUID,
+    title: String,
+    color: Int16,
+    tabs remoteTabs: [TabGroupSyncRemoteTab]
+  ) {
+    guard let group = tabGroups.first(where: { $0.id == groupID }) else { return }
+
+    renameTabGroup(group, to: title)
+    SessionTabGroup.setColor(groupId: groupID, color: color)
+
+    var desired: [any TabState] = []
+    var claimed = Set<UUID>()
+    var needsTab = false
+    for remote in remoteTabs {
+      if remote.syncTabID > 0,
+        let existing = syncMembers(of: groupID).first(where: {
+          $0.syncTabID == remote.syncTabID && !claimed.contains($0.tab.id)
+        })?.tab
+      {
+        applyRemoteURL(remote, to: existing)
+        remote.syncTabID = syncTabID(for: existing)
+        desired.append(existing)
+        claimed.insert(existing.id)
+        continue
+      }
+      guard canGroupTabsForCurrentMode else {
+        needsTab = true
+        continue
+      }
+      let tab = addRemoteTab(remote)
+      addTabs([tab], to: group)
+      desired.append(tab)
+    }
+
+    // A private window cannot take a new tab. Leave membership alone until it can.
+    if !needsTab {
+      let keep = Set(desired.map(\.id))
+      for tab in tabs(in: group) where !keep.contains(tab.id) {
+        removeTab(tab)
+      }
+      let current = tabs(in: group)
+      if current.count == desired.count, Set(current.map(\.id)) == Set(desired.map(\.id)) {
+        orderRemoteTabs(desired, in: groupID)
+      }
+    }
+    delegates.forEach { $0.get()?.tabManagerDidChangeTabGroups(self) }
+  }
+
+  /// Closes the group's tabs, or keeps them and deletes the group when `ungroup` is set.
+  @MainActor func closeRemoteGroup(groupID: UUID, ungroup: Bool) {
+    guard let group = tabGroups.first(where: { $0.id == groupID }) else { return }
+    if ungroup {
+      ungroupTabs(in: group)
+      return
+    }
+    for tab in tabs(in: group) {
+      removeTab(tab)
+    }
+  }
+
+  /// An unloaded tab for a saved row. Reuses `syncTabID` when this window does not already have it.
+  @MainActor private func addRemoteTab(_ remote: TabGroupSyncRemoteTab) -> any TabState {
+    let tabID = UUID()
+    if remote.syncTabID > 0, !syncTabIDsByTabID.values.contains(remote.syncTabID) {
+      syncTabIDsByTabID[tabID] = remote.syncTabID
+    }
+    let url = remote.url ?? TabManager.ntpInteralURL
+    let tab = addTab(URLRequest(url: url), zombie: true, id: tabID, isPrivate: false)
+    remote.syncTabID = syncTabID(for: tab)
+    SessionTab.update(
+      tabId: tab.id,
+      interactionState: tab.sessionData ?? Data(),
+      title: remote.title,
+      url: url
+    )
+    return tab
+  }
+
+  /// Navigates the selected tab. Every other tab keeps its web state and stores the new URL.
+  @MainActor private func applyRemoteURL(_ remote: TabGroupSyncRemoteTab, to tab: some TabState) {
+    guard let url = remote.url else { return }
+    if tab.visibleURL != url {
+      if tab === selectedTab, tab.isWebViewCreated {
+        tab.loadRequest(URLRequest(url: url))
+      } else {
+        tab.setVirtualURL(url)
+      }
+    }
+    SessionTab.update(
+      tabId: tab.id,
+      interactionState: tab.sessionData ?? Data(),
+      title: remote.title,
+      url: url
+    )
+  }
+
+  /// Places `desired` into the group's current window slots, left to right.
+  @MainActor private func orderRemoteTabs(_ desired: [any TabState], in groupID: UUID) {
+    guard let group = tabGroups.first(where: { $0.id == groupID }) else { return }
+    for index in desired.indices {
+      let current = tabs(in: group)
+      guard index < current.count, current[index] !== desired[index] else { continue }
+      guard
+        let target = tabs(isPrivate: false).firstIndex(where: { $0 === current[index] })
+      else { continue }
+      moveTab(desired[index], toIndex: target)
+    }
+  }
+
   /// Drops a closed tab's membership, and its group if it was the last tab. Persisted state is
-  /// handled when the `SessionTab` is deleted.
+  /// handled when the `SessionTab` is deleted. A tab that moves to another window leaves its group
+  /// through here as well.
   func removeFromTabGroup(_ tab: some TabState) {
     guard let groupID = groupIDsByTabID.removeValue(forKey: tab.id) else { return }
-    if !groupIDsByTabID.values.contains(groupID) {
+    let groupIsEmpty = !groupIDsByTabID.values.contains(groupID)
+    if groupIsEmpty {
       tabGroups.removeAll(where: { $0.id == groupID })
     }
+    if let syncTabID = syncTabIDsByTabID[tab.id], syncTabID > 0, !tab.isPrivate {
+      TabGroupSyncPush.removeTab(withSyncTabID: syncTabID, groupID: groupID)
+    }
+    if groupIsEmpty {
+      TabGroupSyncPush.removeGroup(with: groupID)
+    }
+    updateTabGroupSyncNavigation(for: tab)
   }
 
   /// Rebuilds groups from persisted state. Must be called once the saved tabs are restored.
@@ -1989,9 +2216,18 @@ extension TabManager {
     return tabs.filter { tab in !tab.isPrivate && allTabs.contains(where: { $0 === tab }) }
   }
 
-  private func assign(_ tabs: [any TabState], to group: TabGroup) {
+  private func assign(
+    _ tabs: [any TabState],
+    to group: TabGroup
+  ) -> [(
+    tab: any TabState, groupID: TabGroup.ID
+  )] {
     let previousGroupIDs = Set(tabs.compactMap { groupIDsByTabID[$0.id] })
+    var departures: [(tab: any TabState, groupID: TabGroup.ID)] = []
     for tab in tabs {
+      if let previous = groupIDsByTabID[tab.id], previous != group.id {
+        departures.append((tab, previous))
+      }
       groupIDsByTabID[tab.id] = group.id
     }
     // A group emptied by moving its tabs out goes away
@@ -1999,6 +2235,108 @@ extension TabManager {
     tabGroups.removeAll(where: {
       previousGroupIDs.contains($0.id) && !remainingGroupIDs.contains($0.id)
     })
+    for tab in tabs {
+      updateTabGroupSyncNavigation(for: tab)
+    }
+    return departures
+  }
+
+  func updateTabGroupSyncNavigation(for tab: some TabState) {
+    guard let webView = BraveWebView.from(tab: tab) else { return }
+    let syncTabID = syncTabIDsByTabID[tab.id] ?? 0
+    if let groupID = groupIDsByTabID[tab.id], syncTabID > 0, !tab.isPrivate {
+      webView.setTabGroupID(groupID, syncTabID: syncTabID)
+    } else {
+      webView.setTabGroupID(nil, syncTabID: 0)
+    }
+  }
+
+  /// Tabs with a sync id, in window order. Private tabs and `0` are omitted.
+  private func syncMembers(of groupID: TabGroup.ID) -> [(tab: any TabState, syncTabID: Int32)] {
+    allTabs.compactMap { tab in
+      guard groupIDsByTabID[tab.id] == groupID, !tab.isPrivate else { return nil }
+      let syncTabID = syncTabIDsByTabID[tab.id] ?? 0
+      guard syncTabID > 0 else { return nil }
+      return (tab, syncTabID)
+    }
+  }
+
+  private func storedGroupVisualData(_ groupID: TabGroup.ID) -> (color: Int16, collapsed: Bool) {
+    guard
+      let saved = SessionTabGroup.all(windowId: windowId).first(where: { $0.groupId == groupID })
+    else { return (0, false) }
+    return (saved.resolvedColor, saved.collapsed)
+  }
+
+  private func pushAddedGroup(_ group: TabGroup) {
+    let members = syncMembers(of: group.id)
+    guard !members.isEmpty else { return }
+    let visual = storedGroupVisualData(group.id)
+    let tabs = members.enumerated().map { index, member in
+      TabGroupSyncTab(
+        syncTabID: member.syncTabID,
+        title: member.tab.displayTitle,
+        url: member.tab.visibleURL ?? TabManager.ntpInteralURL,
+        index: index
+      )
+    }
+    TabGroupSyncPush.addGroup(with: group.id, title: group.title, color: visual.color, tabs: tabs)
+  }
+
+  private func pushAddedTab(
+    _ member: (tab: any TabState, syncTabID: Int32),
+    to groupID: TabGroup.ID,
+    at index: Int
+  ) {
+    TabGroupSyncPush.addTab(
+      withSyncTabID: member.syncTabID,
+      groupID: groupID,
+      title: member.tab.displayTitle,
+      url: member.tab.visibleURL ?? TabManager.ntpInteralURL,
+      index: index
+    )
+  }
+
+  /// `RemoveTab` for each tab that left a group, then `RemoveGroup` when that group has no tabs left.
+  /// Removing the last tab does not delete the saved group on its own.
+  private func pushDepartures(_ departures: [(tab: any TabState, groupID: TabGroup.ID)]) {
+    for departure in departures {
+      guard let syncTabID = syncTabIDsByTabID[departure.tab.id], syncTabID > 0,
+        !departure.tab.isPrivate
+      else { continue }
+      TabGroupSyncPush.removeTab(withSyncTabID: syncTabID, groupID: departure.groupID)
+    }
+    let emptied = Set(departures.map(\.groupID)).filter { groupID in
+      !groupIDsByTabID.values.contains(groupID)
+    }
+    for groupID in emptied {
+      TabGroupSyncPush.removeGroup(with: groupID)
+    }
+  }
+
+  private func syncedGroupOrders(containing tabs: [any TabState]) -> [TabGroup.ID: [Int32]] {
+    var orders: [TabGroup.ID: [Int32]] = [:]
+    for tab in tabs {
+      guard let groupID = groupIDsByTabID[tab.id], orders[groupID] == nil else { continue }
+      orders[groupID] = syncMembers(of: groupID).map(\.syncTabID)
+    }
+    return orders
+  }
+
+  private func pushGroupReorders(from previousOrders: [TabGroup.ID: [Int32]]) {
+    for (groupID, before) in previousOrders {
+      let after = syncMembers(of: groupID).map(\.syncTabID)
+      guard before.count == after.count, before != after else { continue }
+      var current = before
+      for index in after.indices {
+        if current[index] == after[index] { continue }
+        let syncTabID = after[index]
+        guard let from = current.firstIndex(of: syncTabID) else { continue }
+        current.remove(at: from)
+        current.insert(syncTabID, at: index)
+        TabGroupSyncPush.moveTab(withSyncTabID: syncTabID, groupID: groupID, to: index)
+      }
+    }
   }
 }
 

@@ -18,8 +18,8 @@ bool BraveTabGroupSyncServiceEnabled() {
   return base::FeatureList::IsEnabled(features::kTabGroupsEnabled);
 }
 
-void BraveInstallTabGroupSyncDelegate(
-    tab_groups::TabGroupSyncService* service) {
+void BraveInstallTabGroupSyncDelegate(tab_groups::TabGroupSyncService* service,
+                                      PrefService* prefs) {
   id<BraveTabGroupSyncLocalModel> model =
       [BraveTabGroupSyncLocalModels sharedModel];
   // The bridge is registered first. The service notifies observers in
@@ -27,7 +27,7 @@ void BraveInstallTabGroupSyncDelegate(
   // delegate's startup close.
   InstallTabGroupSyncBridge(service, model);
   service->SetTabGroupSyncDelegate(
-      std::make_unique<BraveTabGroupSyncDelegate>(model));
+      std::make_unique<BraveTabGroupSyncDelegate>(model, service, prefs));
 }
 
 }  // namespace brave

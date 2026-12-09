@@ -10,8 +10,28 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-// Local tab groups the sync delegate reads. Swift installs one before the
-// profile is created.
+// One saved tab in a remote group. `syncTabID` is this device's id when the
+// tab already exists here, and `0` when it does not. Swift writes the id it
+// kept or minted.
+NS_SWIFT_NAME(TabGroupSyncRemoteTab)
+OBJC_EXPORT
+@interface BraveTabGroupSyncRemoteTab : NSObject
+
+@property(nonatomic, readonly, copy) NSUUID* savedTabID;
+@property(nonatomic, readonly, copy) NSString* title;
+@property(nonatomic, readonly, copy, nullable) NSURL* URL;
+@property(nonatomic) int32_t syncTabID;
+
+- (instancetype)initWithSavedTabID:(NSUUID*)savedTabID
+                             title:(NSString*)title
+                               URL:(nullable NSURL*)URL
+                         syncTabID:(int32_t)syncTabID NS_DESIGNATED_INITIALIZER;
+- (instancetype)init NS_UNAVAILABLE;
+
+@end
+
+// Local tab groups the sync delegate reads, and the window changes it applies.
+// Swift installs one before the profile is created.
 NS_SWIFT_NAME(TabGroupSyncLocalModel)
 OBJC_EXPORT
 @protocol BraveTabGroupSyncLocalModel <NSObject>
@@ -36,6 +56,27 @@ OBJC_EXPORT
 - (void)setLocalObservationPaused:(BOOL)paused
     NS_SWIFT_NAME(setLocalObservationPaused(_:));
 - (BOOL)isLocalObservationPaused NS_SWIFT_NAME(isLocalObservationPaused());
+
+// The front regular window. Tabs are created unloaded, in `tabs` order.
+// Returns nil when no window can take the group. Writes each tab's sync id.
+- (nullable NSUUID*)
+    createRemoteGroupWithTitle:(NSString*)title
+                         color:(int16_t)color
+                          tabs:(NSArray<BraveTabGroupSyncRemoteTab*>*)tabs
+    NS_SWIFT_NAME(createRemoteGroup(title:color:tabs:));
+
+// The window that already has `groupID`. No-op when that window is not open.
+// Writes the sync id of a tab this call created.
+- (void)updateRemoteGroupWithID:(NSUUID*)groupID
+                          title:(NSString*)title
+                          color:(int16_t)color
+                           tabs:(NSArray<BraveTabGroupSyncRemoteTab*>*)tabs
+    NS_SWIFT_NAME(updateRemoteGroup(groupID:title:color:tabs:));
+
+// `ungroup` keeps the tabs. Otherwise the group's tabs are closed.
+- (void)closeRemoteGroupWithID:(NSUUID*)groupID
+                       ungroup:(BOOL)ungroup
+    NS_SWIFT_NAME(closeRemoteGroup(groupID:ungroup:));
 
 @end
 
