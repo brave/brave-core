@@ -1,8 +1,16 @@
 diff --git a/chrome/browser/hub/internal/BUILD.gn b/chrome/browser/hub/internal/BUILD.gn
-index acf9ecc698fd30fe153a6b2ea47acf13cea45962..f4f641512cc2f5e84cdc2d63f522022801507610 100644
+index 670eeaba18da9c6258f3b329af200b7f0b1d5552..626bca33d4b8168af13beb5be02689312f8985d9 100644
 --- a/chrome/browser/hub/internal/BUILD.gn
 +++ b/chrome/browser/hub/internal/BUILD.gn
-@@ -74,6 +74,7 @@ android_library("java") {
+@@ -17,6 +17,7 @@ android_library("java") {
+     "//chrome/browser/incognito:*",
+     "//chrome/test/android:*",
+   ]
++  visibility += [ "//brave/android/junit:*" ]
+   sources = [
+     "android/java/src/org/chromium/chrome/browser/hub/ApplyButtonData.java",
+     "android/java/src/org/chromium/chrome/browser/hub/BottomBarHubColorMixerAdapter.java",
+@@ -74,6 +75,7 @@ android_library("java") {
      "android/java/src/org/chromium/chrome/browser/hub/swipe/HubPaneSwipeCoordinator.java",
      "android/java/src/org/chromium/chrome/browser/hub/swipe/HubPaneSwipeGestureHandler.java",
    ]
@@ -10,7 +18,7 @@ index acf9ecc698fd30fe153a6b2ea47acf13cea45962..f4f641512cc2f5e84cdc2d63f5220228
    deps = [
      ":java_resources",
      "//base:base_java",
-@@ -113,6 +114,7 @@ android_library("java") {
+@@ -113,6 +115,7 @@ android_library("java") {
      "//ui/edge_to_edge:java",
      "//url:url_java",
    ]
