@@ -4,26 +4,40 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 #include <iostream>
+#include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
+#include <vector>
 
 #include "net/base/registry_controlled_domains/registry_controlled_domain.h"
 #include "url/origin.h"
 #include "url/third_party/mozilla/url_parse.h"
 #include "url/url_canon.h"
 #include "url/url_canon_ip.h"
+#include "url/url_constants.h"
 
 #include <net/base/url_util.cc>
 
 namespace net {
 
 namespace {
+
 constexpr char kOnionDomain[] = "onion";
+constexpr uint16_t kDefaultHttpsPort = 443;
+constexpr uint16_t kDefaultHttpPort = 80;
+
+// Returns the registrable domain of `url`, or an empty string when it has none
+// (an IP address, a host in no registry, or a non-standard scheme).
+std::string GetEphemeralStorageRegistrableDomain(const GURL& url) {
+  return registry_controlled_domains::GetDomainAndRegistry(
+      url, registry_controlled_domains::INCLUDE_PRIVATE_REGISTRIES);
+}
+
 }  // namespace
 
 std::string URLToEphemeralStorageDomain(const GURL& url) {
-  std::string domain = registry_controlled_domains::GetDomainAndRegistry(
-      url, registry_controlled_domains::INCLUDE_PRIVATE_REGISTRIES);
+  std::string domain = GetEphemeralStorageRegistrableDomain(url);
 
   // GetDomainAndRegistry might return an empty string if this host is an IP
   // address or a file URL.
@@ -32,6 +46,38 @@ std::string URLToEphemeralStorageDomain(const GURL& url) {
   }
 
   return domain;
+}
+
+std::optional<url::Origin> URLToEphemeralStorageOrigin(const GURL& url) {
+  if (std::string domain = GetEphemeralStorageRegistrableDomain(url);
+      !domain.empty()) {
+    return url::Origin::CreateFromNormalizedTuple(
+        url::kHttpsScheme, std::move(domain), kDefaultHttpsPort);
+  }
+
+  // The storage domain is the serialized origin in this case, so the origin
+  // already represents itself.
+  url::Origin origin = url::Origin::Create(url);
+  if (origin.opaque()) {
+    return std::nullopt;
+  }
+  return origin;
+}
+
+std::vector<url::Origin> EphemeralStorageDomainOrigins(const GURL& url) {
+  if (std::string domain = GetEphemeralStorageRegistrableDomain(url);
+      !domain.empty()) {
+    return {url::Origin::CreateFromNormalizedTuple(url::kHttpsScheme, domain,
+                                                   kDefaultHttpsPort),
+            url::Origin::CreateFromNormalizedTuple(
+                url::kHttpScheme, std::move(domain), kDefaultHttpPort)};
+  }
+
+  url::Origin origin = url::Origin::Create(url);
+  if (origin.opaque()) {
+    return {};
+  }
+  return {std::move(origin)};
 }
 
 bool IsOnion(const GURL& url) {

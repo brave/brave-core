@@ -16,6 +16,8 @@
 #include "components/content_settings/core/common/content_settings.h"
 #include "content/public/test/browser_test.h"
 #include "net/base/features.h"
+#include "net/base/url_util.h"
+#include "url/origin.h"
 
 namespace ephemeral_storage {
 
@@ -121,6 +123,36 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorageAutoShredBrowserTest,
   EXPECT_EQ("name=bcom",
             content::GetCookies(browser()->GetProfile(),
                                 https_server_.GetURL("b.com", "/")));
+}
+
+// A host without a registrable domain uses its serialized origin as the
+// ephemeral storage domain, which cannot be turned back into a URL by
+// prepending a scheme.
+IN_PROC_BROWSER_TEST_F(EphemeralStorageAutoShredBrowserTest,
+                       ShredHostWithoutRegistrableDomain) {
+  // No host name, so the URL addresses the test server by its IP.
+  const GURL ip_site_url = https_server_.GetURL("/ephemeral_storage.html");
+  ASSERT_EQ(url::Origin::Create(ip_site_url).Serialize(),
+            net::URLToEphemeralStorageDomain(ip_site_url));
+
+  brave_shields_settings_->SetAutoShredMode(
+      brave_shields::mojom::AutoShredMode::LAST_TAB_CLOSED, ip_site_url);
+
+  content::WebContents* first_party_tab = LoadURLInNewTab(ip_site_url);
+  SetValuesInFrames(first_party_tab, "ip value", "from=ip");
+  {
+    const auto values = GetValuesFromFrames(first_party_tab);
+    EXPECT_EQ("ip value", values.main_frame.local_storage);
+    EXPECT_EQ("from=ip", values.main_frame.cookies);
+  }
+
+  CloseWebContents(first_party_tab);
+  EXPECT_TRUE(WaitForCleanupAfterKeepAlive());
+
+  content::WebContents* reopened_tab = LoadURLInNewTab(ip_site_url);
+  const auto values = GetValuesFromFrames(reopened_tab);
+  EXPECT_EQ(base::Value(), values.main_frame.local_storage);
+  EXPECT_EQ("", values.main_frame.cookies);
 }
 
 }  // namespace ephemeral_storage

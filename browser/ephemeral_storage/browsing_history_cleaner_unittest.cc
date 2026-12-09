@@ -87,7 +87,7 @@ TEST_F(BrowsingHistoryCleanerTest, SimpleCleanup) {
   auto on_cleanup_finished_future = base::test::TestFuture<void>();
   SetOnQueryCompleteCallbackForTesting(
       on_cleanup_finished_future.GetCallback());
-  browsing_history_cleaner()->CleanupBrowsingHistoryForDomain("a.com");
+  browsing_history_cleaner()->CleanupBrowsingHistoryForArea("a.com", "a.com");
   ASSERT_TRUE(on_cleanup_finished_future.Wait());
 
   EXPECT_FALSE(HistoryContainsURL(url1));
@@ -112,13 +112,40 @@ TEST_F(BrowsingHistoryCleanerTest, RemoveOnlyFullyMatchedDomains) {
   auto on_cleanup_finished_future = base::test::TestFuture<void>();
   SetOnQueryCompleteCallbackForTesting(
       on_cleanup_finished_future.GetCallback());
-  browsing_history_cleaner()->CleanupBrowsingHistoryForDomain("a.com");
+  browsing_history_cleaner()->CleanupBrowsingHistoryForArea("a.com", "a.com");
   ASSERT_TRUE(on_cleanup_finished_future.Wait());
 
   EXPECT_FALSE(HistoryContainsURL(url1));
   EXPECT_TRUE(HistoryContainsURL(url2));
   EXPECT_TRUE(HistoryContainsURL(url3));
   EXPECT_FALSE(HistoryContainsURL(url4));
+}
+
+TEST_F(BrowsingHistoryCleanerTest, RemoveOnlyMatchedAreaOfHostWithoutDomain) {
+  GURL url1("http://localhost:9000/path");
+  GURL url2("http://localhost:9001/path");
+  GURL url3("https://localhost:9000/path");
+
+  AddHistory(url1);
+  AddHistory(url2);
+  AddHistory(url3);
+
+  EXPECT_TRUE(HistoryContainsURL(url1));
+  EXPECT_TRUE(HistoryContainsURL(url2));
+  EXPECT_TRUE(HistoryContainsURL(url3));
+
+  auto on_cleanup_finished_future = base::test::TestFuture<void>();
+  SetOnQueryCompleteCallbackForTesting(
+      on_cleanup_finished_future.GetCallback());
+  // The ephemeral storage domain of such a host is its serialized origin, while
+  // history is searched by host.
+  browsing_history_cleaner()->CleanupBrowsingHistoryForArea(
+      "http://localhost:9000", "localhost");
+  ASSERT_TRUE(on_cleanup_finished_future.Wait());
+
+  EXPECT_FALSE(HistoryContainsURL(url1));
+  EXPECT_TRUE(HistoryContainsURL(url2));
+  EXPECT_TRUE(HistoryContainsURL(url3));
 }
 
 TEST_F(BrowsingHistoryCleanerTest, MultipleRemoveRequests) {
@@ -137,10 +164,10 @@ TEST_F(BrowsingHistoryCleanerTest, MultipleRemoveRequests) {
   auto on_cleanup_finished_future = base::test::TestFuture<void>();
   SetOnQueryCompleteCallbackForTesting(
       on_cleanup_finished_future.GetCallback());
-  browsing_history_cleaner()->CleanupBrowsingHistoryForDomain("A.com");
-  browsing_history_cleaner()->CleanupBrowsingHistoryForDomain("b.com");
-  browsing_history_cleaner()->CleanupBrowsingHistoryForDomain("");
-  browsing_history_cleaner()->CleanupBrowsingHistoryForDomain("c.com");
+  browsing_history_cleaner()->CleanupBrowsingHistoryForArea("a.com", "A.com");
+  browsing_history_cleaner()->CleanupBrowsingHistoryForArea("b.com", "b.com");
+  browsing_history_cleaner()->CleanupBrowsingHistoryForArea("", "");
+  browsing_history_cleaner()->CleanupBrowsingHistoryForArea("c.com", "c.com");
   ASSERT_TRUE(on_cleanup_finished_future.Wait());
 
   EXPECT_FALSE(HistoryContainsURL(url1));

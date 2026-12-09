@@ -14,7 +14,7 @@
 #include "base/memory/scoped_refptr.h"
 #include "base/memory/weak_ptr.h"
 #include "brave/components/ephemeral_storage/ephemeral_storage_service.h"
-#include "content/public/browser/storage_partition_config.h"
+#include "brave/components/ephemeral_storage/ephemeral_storage_types.h"
 #include "third_party/abseil-cpp/absl/container/flat_hash_map.h"
 
 namespace content {
@@ -29,16 +29,17 @@ namespace ephemeral_storage {
 // security domain.
 struct TLDEphemeralLifetimeKey {
   raw_ptr<content::BrowserContext> browser_context;
-  std::string storage_domain;
-  content::StoragePartitionConfig storage_partition_config;
+  TLDEphemeralAreaKey area_key;
 
   auto operator<=>(const TLDEphemeralLifetimeKey& other) const {
     auto tie = [](const TLDEphemeralLifetimeKey& key) {
-      return std::tie(key.browser_context, key.storage_domain,
-                      key.storage_partition_config);
+      return std::tie(key.browser_context, key.area_key);
     };
     return tie(*this) <=> tie(other);
   }
+
+  friend bool operator==(const TLDEphemeralLifetimeKey&,
+                         const TLDEphemeralLifetimeKey&) = default;
 };
 
 // This class is responsible for managing the lifetime of ephemeral storage

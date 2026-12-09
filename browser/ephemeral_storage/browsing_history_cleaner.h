@@ -27,12 +27,18 @@ class BrowsingHistoryCleaner : public ProfileBasedBrowsingHistoryDriver {
   using HistoryEntryRequests =
       std::vector<history::BrowsingHistoryService::HistoryEntry>;
 
-  void CleanupBrowsingHistoryForDomain(const std::string& search_text);
+  // Removes the history entries belonging to the ephemeral storage area
+  // `ephemeral_domain`. `search_text` is what history is queried with: the bare
+  // host, because `ephemeral_domain` is a serialized origin for hosts without a
+  // registrable domain and would match no entry.
+  void CleanupBrowsingHistoryForArea(const std::string& ephemeral_domain,
+                                     const std::string& search_text);
 
  private:
   friend class BrowsingHistoryCleanerTest;
 
-  void CleanupQuery(const std::string& search_text);
+  void CleanupQuery(const std::string& ephemeral_domain,
+                    const std::string& search_text);
   void OnRemoveRequestCompleted();
 
   // BrowsingHistoryDriver implementation.
@@ -49,6 +55,9 @@ class BrowsingHistoryCleaner : public ProfileBasedBrowsingHistoryDriver {
   void SetOnQueryCompleteCallbackForTesting(base::OnceClosure callback);
 
   std::vector<base::OnceCallback<void()>> queries_;
+  // Ephemeral storage domain of the query currently in flight. Queries are run
+  // one at a time, see OnRemoveRequestCompleted().
+  std::string in_flight_ephemeral_domain_;
   std::unique_ptr<history::BrowsingHistoryService> browsing_history_service_;
   raw_ptr<Profile> profile_ = nullptr;
   base::OnceClosure on_query_complete_callback_for_testing_;

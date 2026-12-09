@@ -72,7 +72,7 @@ PermissionOriginLifetimeMonitorImpl::SubscribeToPermissionOriginDestruction(
 
 void PermissionOriginLifetimeMonitorImpl::OnCleanupTLDEphemeralArea(
     const ephemeral_storage::TLDEphemeralAreaKey& key) {
-  const auto& storage_domain = key.first;
+  const auto& storage_domain = key.storage_domain;
   auto subscription_it = active_subscriptions_.find(storage_domain);
   if (subscription_it == active_subscriptions_.end()) {
     return;

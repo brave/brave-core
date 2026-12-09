@@ -6,6 +6,7 @@
 #include "brave/browser/ephemeral_storage/ephemeral_storage_tab_helper.h"
 
 #include <algorithm>
+#include <utility>
 
 #include "base/feature_list.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
@@ -101,9 +102,7 @@ EphemeralStorageTabHelper::EphemeralStorageTabHelper(
   // The URL might not be empty if this is a restored WebContents, for instance.
   // In that case we want to make sure it has valid ephemeral storage.
   const GURL& url = web_contents->GetLastCommittedURL();
-  const std::string ephemeral_storage_domain =
-      net::URLToEphemeralStorageDomain(url);
-  CreateEphemeralStorageAreasForDomainAndURL(ephemeral_storage_domain, url);
+  CreateEphemeralStorageAreasForURL(url);
   UpdateShieldsState(url);
 }
 
@@ -174,20 +173,17 @@ void EphemeralStorageTabHelper::ReadyToCommitNavigation(
   const GURL& new_url = navigation_handle->GetURL();
   const GURL& last_committed_url = web_contents()->GetLastCommittedURL();
 
-  std::string new_domain = net::URLToEphemeralStorageDomain(new_url);
-  std::string previous_domain =
-      net::URLToEphemeralStorageDomain(last_committed_url);
-  if (new_domain != previous_domain) {
+  if (net::URLToEphemeralStorageDomain(new_url) !=
+      net::URLToEphemeralStorageDomain(last_committed_url)) {
     // Create new storage areas for new ephemeral storage domain.
-    CreateEphemeralStorageAreasForDomainAndURL(new_domain, new_url);
+    CreateEphemeralStorageAreasForURL(new_url);
   }
   UpdateShieldsState(new_url);
 }
 
-void EphemeralStorageTabHelper::CreateEphemeralStorageAreasForDomainAndURL(
-    const std::string& new_domain,
-    const GURL& new_url) {
-  if (new_url.is_empty()) {
+void EphemeralStorageTabHelper::CreateEphemeralStorageAreasForURL(
+    const GURL& url) {
+  if (url.is_empty()) {
     return;
   }
 
@@ -195,8 +191,10 @@ void EphemeralStorageTabHelper::CreateEphemeralStorageAreasForDomainAndURL(
   auto* site_instance = web_contents()->GetSiteInstance();
 
   tld_ephemeral_lifetime_ = TLDEphemeralLifetime::GetOrCreate(
-      {browser_context, new_domain,
-       site_instance->GetSecurityPrincipal().GetStoragePartitionConfig()},
+      {browser_context,
+       TLDEphemeralAreaKey::CreateForURL(
+           url,
+           site_instance->GetSecurityPrincipal().GetStoragePartitionConfig())},
       ephemeral_storage_service_);
 }
 
@@ -212,18 +210,17 @@ void EphemeralStorageTabHelper::CreateProvisionalTLDEphemeralLifetime(
     return;
   }
 
-  const std::string new_domain = net::URLToEphemeralStorageDomain(url);
-  if (new_domain.empty()) {
-    return;
-  }
-
   auto* browser_context = web_contents()->GetBrowserContext();
   auto* site_instance = web_contents()->GetSiteInstance();
 
+  auto area_key = TLDEphemeralAreaKey::CreateForURL(
+      url, site_instance->GetSecurityPrincipal().GetStoragePartitionConfig());
+  if (area_key.storage_domain.empty()) {
+    return;
+  }
+
   if (auto lifetime = TLDEphemeralLifetime::GetOrCreate(
-          {browser_context, new_domain,
-           site_instance->GetSecurityPrincipal().GetStoragePartitionConfig()},
-          ephemeral_storage_service_)) {
+          {browser_context, std::move(area_key)}, ephemeral_storage_service_)) {
     provisional_tld_ephemeral_lifetimes_.emplace(std::move(lifetime));
   }
 }
