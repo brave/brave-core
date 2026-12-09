@@ -21,10 +21,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && git --version \
     && dpkg --compare-versions "$(git --version | cut -d ' ' -f 3)" ge 2.46.0
 
-RUN if ! getent group "${BUILD_GID}" >/dev/null; then \
+# The base image's unused ubuntu account can hold BUILD_UID. OpenSSH looks up
+# the home directory by UID, so builder must be the only account with it.
+RUN userdel --remove ubuntu \
+    && if ! getent group "${BUILD_GID}" >/dev/null; then \
       groupadd --gid "${BUILD_GID}" builder; \
     fi \
-    && useradd --non-unique --uid "${BUILD_UID}" --gid "${BUILD_GID}" \
+    && useradd --uid "${BUILD_UID}" --gid "${BUILD_GID}" \
        --create-home --home-dir /home/builder --shell /bin/bash builder \
     && install -d -o "${BUILD_UID}" -g "${BUILD_GID}" /workspace
 
