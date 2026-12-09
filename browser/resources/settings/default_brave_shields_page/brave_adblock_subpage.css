@@ -179,8 +179,9 @@ mark {
   padding: 5px;
 }
 
-#search-box iron-icon {
-  --iron-icon-fill-color: var(--google-grey-500);
+#search-box leo-icon {
+  --leo-icon-color: var(--leo-color-icon-default);
+  --leo-icon-size: 20px;
 }
 
 #adblock-section .settings-box:first-child {
