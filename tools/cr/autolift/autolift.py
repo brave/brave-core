@@ -144,11 +144,12 @@ import shutil
 import subprocess
 import sys
 
-import requests
-
 import _boot  # noqa: F401  -- adds parent tools/cr to sys.path
+from ci import failures as ci_failures  # noqa: E402  -- after _boot
 from ci import github as ci_github  # noqa: E402  -- after _boot
 from ci import report as ci_report  # noqa: E402  -- after _boot
+from ci import systems as ci_systems  # noqa: E402  -- after _boot
+import chromiumdash  # noqa: E402  -- after _boot
 from exceptions import RebaseNeededException  # noqa: E402  -- after _boot
 import pinned_commits  # noqa: E402  -- after _boot
 import repository  # noqa: E402  -- after _boot
@@ -650,17 +651,24 @@ def _remote_branch_exists(branch: str) -> bool:
 
 
 def _brockit_show(option: str, prefix: str) -> Version | None:
-    """The version `brockit show <option>` prints after `prefix`, if any."""
-    output = subprocess.run(
+    """The version `brockit show <option>` prints after `prefix`, if any. When
+    there is none, the error is printed."""
+    result = subprocess.run(
         [_BROCKIT, 'show', option],
         cwd=repository.brave.root,
         check=False,
         capture_output=True,
         text=True,
-    ).stdout.strip()
-    if not output.startswith(prefix):
-        return None
-    return Version.from_value(output.rsplit(' ', 1)[-1])
+    )
+    output = result.stdout.strip()
+    if output.startswith(prefix):
+        return Version.from_value(output.rsplit(' ', 1)[-1])
+    error = (result.stderr.strip() or output).splitlines()
+    print(
+        f'`brockit show {option}` failed: '
+        f'{error[-1] if error else f"exit {result.returncode}"}'
+    )
+    return None
 
 
 def _chromium_version(label: str) -> Version | None:
@@ -831,11 +839,6 @@ def maintenance_target(
     )
 
 
-_CHROMIUMDASH_MILESTONE = (
-    'https://chromiumdash.appspot.com/fetch_milestones?mstone={milestone}'
-)
-
-
 class UnknownBranch(Exception):
     """ChromiumDash couldn't say whether a milestone has branched."""
 
@@ -843,14 +846,10 @@ class UnknownBranch(Exception):
 def milestone_branch(milestone: int) -> int | None:
     """The build number Chromium branched `milestone` at, per ChromiumDash,
     or None while it hasn't branched."""
-    url = _CHROMIUMDASH_MILESTONE.format(milestone=milestone)
     try:
-        response = requests.get(url, timeout=10)
-        response.raise_for_status()
-        branch = response.json()[0]['chromium_branch']
-    except (requests.RequestException, ValueError, LookupError) as e:
-        raise UnknownBranch(f'{url}: {e}') from e
-    return int(branch) if branch else None
+        return chromiumdash.milestone_branch(milestone)
+    except chromiumdash.ChromiumDashError as e:
+        raise UnknownBranch(str(e)) from e
 
 
 def lifts_branched_minor_bump(
@@ -1090,10 +1089,18 @@ class RunPlan:
         if maintenance:
             beta = _chromium_version('@latest-beta')
             stable = _chromium_version('@latest-stable')
-            if beta is None or stable is None:
+            failed = [
+                label
+                for label, version in (
+                    ('@latest-beta', beta),
+                    ('@latest-stable', stable),
+                )
+                if version is None
+            ]
+            if failed:
                 print(
-                    'Could not resolve @latest-beta and @latest-stable, so '
-                    f'whether {branch} needs a lift is unknown.'
+                    f'Could not resolve {" and ".join(failed)}, so whether '
+                    f'{branch} needs a lift is unknown.'
                 )
                 return False
             target = maintenance_target(self.milestone, current, [beta, stable])
@@ -1462,7 +1469,6 @@ class Publish:
             'rebuild-needed',
             'regen-needed',
             'presubmit-passed',
-            REVIEW,
         ):
             publish._state(name).unlink(missing_ok=True)
         publish._state('start').write_text(f'{commit}\n', encoding='utf-8')
@@ -1674,7 +1680,6 @@ class Publish:
                 f'Dry run: {self.branch} ({ready.head[:12]}) is ready to push '
                 f'({over}); nothing pushed, and no pull request opened.'
             )
-            self._note_for_review(ready.expected)
             return 0
         if ready.new:
             return self._push_new()
@@ -1683,7 +1688,6 @@ class Publish:
         # A later publish in the same run builds on this push.
         self._state('synced').write_text(f'{ready.head}\n', encoding='utf-8')
         self._note(f'Pushed {self.branch} over {ready.expected[:12]}.')
-        self._note_for_review(ready.expected)
         return 0
 
     def _presubmit(self, head: str) -> bool:
@@ -1823,6 +1827,48 @@ class Publish:
         self._brave.run_git('fetch', 'origin', branch)
         return output.split()[0]
 
+    def _landed_to_pick(
+        self, expected: str, remote: str
+    ) -> tuple[list[str], list[str]]:
+        """The commits that landed on `remote` since `expected`, oldest first:
+        those to pick, and those the branch already has.
+
+        A commit is already here when git sees another with the same change
+        on HEAD's side (`--cherry-pick`), which a pick of it earlier is, even
+        with a fixup on top. A commit without a change is always picked: git
+        takes all of those for the same, so one that rewords, reassigns or
+        marks a commit (`amend!`, `reassign!`, `drop!`) would count as here
+        whenever the branch has any other.
+        """
+        brave = self._brave
+        landed = brave.run_git(
+            'rev-list', '--reverse', f'{expected}..{remote}'
+        ).split()
+        new = set(
+            brave.run_git(
+                'rev-list',
+                '--cherry-pick',
+                '--right-only',
+                f'HEAD...{remote}',
+                f'^{expected}',
+            ).split()
+        )
+        picks, already = [], []
+        for commit in landed:
+            changes = brave.run_git(
+                'diff-tree', '--no-commit-id', '--name-only', '-r', commit
+            )
+            (picks if commit in new or not changes else already).append(commit)
+        return picks, already
+
+    def _describe(self, commits: list[str]) -> str:
+        """`<hash> <subject>` of each of `commits`, in their order."""
+        if not commits:
+            return ''
+        return self._brave.run_git(
+            'log', '--no-walk=unsorted', '--format=%h %s', *commits
+        )
+
     def _pick_landed(self, expected: str, remote: str) -> int | None:
         """Cherry-picks what landed on origin's branch since `expected`.
 
@@ -1840,19 +1886,23 @@ class Publish:
         # Recorded before picking: once the picks are done, `remote` is the
         # lease. Not before the check, or a rerun would push over a rewrite.
         self._state('synced').write_text(f'{remote}\n', encoding='utf-8')
-        landed = brave.run_git(
-            'log', '--reverse', '--format=%h %s', f'{expected}..{remote}'
-        )
+        picks, already = self._landed_to_pick(expected, remote)
         self._note(f'Picked what landed on GitHub since {expected[:12]}:')
-        self._notes += [f'  - `{line}`' for line in landed.splitlines()]
+        self._notes += [
+            f'  - `{line}`' for line in self._describe(picks).splitlines()
+        ]
+        if already:
+            self._note('Not picked, already on the branch:')
+            self._notes += [
+                f'  - `{line}`' for line in self._describe(already).splitlines()
+            ]
         try:
-            # Brockit's `reassign!`/`drop!` markers are empty to begin with.
-            brave.run_git(
-                'cherry-pick',
-                '--allow-empty',
-                '--empty=drop',
-                f'{expected}..{remote}',
-            )
+            if picks:
+                # Brockit's `reassign!`/`drop!` markers are empty to begin
+                # with, and `--empty=drop` only drops a pick that became so.
+                brave.run_git(
+                    'cherry-pick', '--allow-empty', '--empty=drop', *picks
+                )
         except subprocess.CalledProcessError:
             self._note(
                 'A cherry-pick conflicts. Resolve it, `git add` the files, '
@@ -1995,7 +2045,6 @@ class Publish:
             f'{self._brave.run_git("rev-parse", "HEAD")}\n', encoding='utf-8'
         )
         self._note(f'Pushed the new {self.branch}.')
-        self._note_for_review('')
         return self.open_pull_request()
 
     def open_pull_request(self) -> int:
@@ -2012,75 +2061,16 @@ class Publish:
     # resolutions.
     _BROCKIT_GROUPS = frozenset({'version', 'plaster_reruns', 'gnrt'})
 
-    def _note_for_review(self, pushed_over: str) -> None:
-        """Notes the pushed commits whose content the run changed, as URLs,
-        as `_to_review` finds them since the push's `pushed_over`, and
-        records them since the run's start for the `Outcome`.
-
-        A squashed-in fixup counts; a commit only rebased doesn't, nor does
-        a new one, which the Gerrit upload flags as a new CL.
-        """
-        url = self._commit_url_base()
-        review = [
-            f'  - [{subject}]({url}{sha})'
-            for sha, subject in self._to_review(pushed_over)
-        ]
-        if review:
-            self._notes.append(f'To review ({len(review)}):')
-            self._notes.extend(review)
-        else:
-            self._notes.append('Nothing to review: no commit changed.')
-        # Against the run's start, so that a later push in the same run keeps
-        # what an earlier one pushed.
-        start = self._state('start')
-        since = (
-            start.read_text(encoding='utf-8').strip() if start.exists() else ''
-        )
-        self._state(REVIEW).write_text(
-            json.dumps(
-                [
-                    {
-                        'branch': self.branch,
-                        'commit': {'sha': sha, 'subject': subject},
-                        'url': f'{url}{sha}',
-                    }
-                    for sha, subject in self._to_review(since)
-                ]
-            )
-            + '\n',
-            encoding='utf-8',
-        )
-
-    def _to_review(self, pushed_over: str) -> list[tuple[str, str]]:
-        """`(sha, subject)` of the commits since the upstream whose content
-        changed from `pushed_over`'s ('' for none), but those Brockit writes.
+    def session_commits(self, since: str = '') -> list[tuple[str, str, str]]:
+        """`(sha, subject, diff)` of the commits since the upstream that the
+        run made or changed since its start (or `since`), oldest first, but
+        those Brockit writes: what the run wrote.
 
         Commits pair up by Change-Id, which rebases keep, or by subject
         without one; a group sharing one (pinned commits left unsquashed)
         counts as one. Content is `content_fingerprint`'s, which a rebase
-        alone doesn't change. A commit with no counterpart is new, which the
-        Gerrit upload flags as a new CL.
+        alone doesn't change. A commit with no counterpart is new.
         """
-        if not pushed_over:
-            return []
-        upstream = self._brave.run_git(
-            'rev-parse', '--abbrev-ref', '@{upstream}'
-        )
-        before = self._diffs_by_change(f'{upstream}..{pushed_over}')
-        after = self._diffs_by_change(f'{upstream}..HEAD')
-        return [
-            (sha, subject)
-            for key, (sha, subject, diff) in after.items()
-            if key in before
-            and not self._written_by_brockit(subject)
-            and content_fingerprint(diff) != content_fingerprint(before[key][2])
-        ]
-
-    def session_commits(self, since: str = '') -> list[tuple[str, str, str]]:
-        """`(sha, subject, diff)` of the commits since the upstream that the
-        run made or changed since its start (or `since`), paired as
-        `_to_review` pairs them, oldest first, but those Brockit writes: what
-        the run wrote."""
         if not since:
             start = self._state('start')
             since = (
@@ -2140,13 +2130,6 @@ class Publish:
         return pinned_commits.get_pinned_group_for_subject(
             subject
         ) in cls._BROCKIT_GROUPS or pinned_commits.is_recyclable(subject)
-
-    def _commit_url_base(self) -> str:
-        """`https://github.com/<owner>/<repo>/commit/`, from the push URL."""
-        url = self._brave.run_git('remote', 'get-url', '--push', 'origin')
-        match = re.search(r'github\.com[:/]([^/]+/[^/]+?)(?:\.git)?/?$', url)
-        repo = match.group(1) if match else 'brave/brave-core'
-        return f'https://github.com/{repo}/commit/'
 
 
 @dataclass(frozen=True)
@@ -2690,9 +2673,10 @@ class ChannelBump:
                 statuses.append(status)
         finally:
             brave.run_git('checkout', start)
-        if CI_FAILED in statuses:
-            return CI_FAILED
-        return CI_PENDING if CI_PENDING in statuses else 0
+        for status in (CI_CREDENTIALS, CI_FAILED, CI_PENDING):
+            if status in statuses:
+                return status
+        return 0
 
     def publish(self, *, built: bool, rebase: bool, allow_new: bool) -> int:
         """`publish TAG`: brings every branch up to date and checks it, then
@@ -3136,6 +3120,8 @@ def squashes_into_branch(subject: str) -> bool:
 CI_FAILED = 2
 CI_PENDING = 3
 CI_NO_PULL_REQUEST = 4
+# A CI system rejected the credentials, so its checks can't be read.
+CI_CREDENTIALS = 5
 
 # A failed test's name as CI reports it: TeamCity prefixes the binary
 # (`unit_tests: Suite.Test`), and parameterised tests carry an instantiation
@@ -3593,6 +3579,65 @@ def _cmd_ci_failures(args: argparse.Namespace) -> int:
     return status
 
 
+# How many of the commits a pull request's checks ran on, which `origin` lacks,
+# a report names.
+_CHECKED_COMMITS = 10
+
+
+def _checked_commit_lines(
+    branch: str, checks: ci_github.PullRequestChecks
+) -> list[str]:
+    """What to say of the commit the checks of `branch`'s pull request ran on
+    when it isn't HEAD: whether this run's branch has it, and the commits it
+    adds over `origin/<branch>`, which the git cache can lag behind GitHub by
+    (teammates' pushes). It is fetched from the pull request when the checkout
+    lacks it."""
+    brave = repository.brave
+
+    def git_ok(*cmd: str) -> bool:
+        try:
+            brave.run_git(*cmd)
+        except subprocess.CalledProcessError:
+            return False
+        return True
+
+    head = brave.run_git('rev-parse', 'HEAD')
+    if head == checks.head:
+        return []
+    said = f'The checks ran on {checks.head[:12]}, not HEAD ({head[:12]})'
+    has_commit = f'{checks.head}^{{commit}}'
+    if not git_ok('cat-file', '-e', has_commit):
+        git_ok('fetch', '-q', 'origin', f'refs/pull/{checks.number}/head')
+        if not git_ok('cat-file', '-e', has_commit):
+            return [
+                f"- {said}, and the checkout doesn't have it: fetching "
+                f'refs/pull/{checks.number}/head did not bring it.'
+            ]
+    lines = [
+        f'- {said}: this run\'s branch '
+        + (
+            'has it.'
+            if git_ok('merge-base', '--is-ancestor', checks.head, 'HEAD')
+            else "doesn't have it."
+        )
+    ]
+    try:
+        added = brave.run_git(
+            'log',
+            '--format=%h %s',
+            f'--max-count={_CHECKED_COMMITS + 1}',
+            f'origin/{branch}..{checks.head}',
+        ).splitlines()
+    except subprocess.CalledProcessError:
+        return lines
+    if added:
+        lines.append(f'  - It adds over origin/{branch}:')
+        lines += [f'    - {commit}' for commit in added[:_CHECKED_COMMITS]]
+        if len(added) > _CHECKED_COMMITS:
+            lines.append('    - ...')
+    return lines
+
+
 class PullRequestFailures:
     """What failed in the CI of a run's pull request."""
 
@@ -3610,7 +3655,16 @@ class PullRequestFailures:
                 f'- {run.branch} has no pull request yet: there is no CI to '
                 'read.',
             )
-        found = ci_report.of(run.branch)
+        try:
+            found = ci_report.of(run.branch)
+        except ci_failures.CredentialsError as error:
+            return (
+                CI_CREDENTIALS,
+                f'- The CI rejected its credentials, so no check can be read: '
+                f'{error}\n'
+                '- Stop the run: nothing it does fixes this. Someone has to '
+                'replace the token.',
+            )
         checks = found.checks
         leads = _collect_leads(run.milestone, list(found.failed))
         text = found.markdown()
@@ -3621,12 +3675,7 @@ class PullRequestFailures:
             f'- PR {checks.number} at {checks.head[:12]}: {found.counts()} '
             f'Details in {output}.'
         ]
-        head = repository.brave.run_git('rev-parse', 'HEAD')
-        if head != checks.head:
-            lines.append(
-                f'- The checks ran on {checks.head[:12]}, not HEAD '
-                f'({head[:12]}).'
-            )
+        lines += _checked_commit_lines(run.branch, checks)
         lines += [f'- {line}' for line in found.summary()]
         if leads:
             named = [lead.name for lead in leads if lead.any]
@@ -3647,6 +3696,13 @@ def _cmd_advise(args: argparse.Namespace) -> int:
     if args.skip_channel and not isinstance(args.target, Version):
         print('--skip-channel is for a channel bump, given a tag.')
         return 1
+    # Before anything is decided, so that an expired token fails the run here
+    # whatever it would do, rather than in the middle of an agent's work.
+    try:
+        notes = ci_systems.check_credentials()
+    except ci_failures.CredentialsError as error:
+        print(f'The CI rejected its credentials: {error}', file=sys.stderr)
+        return CI_CREDENTIALS
     advice = Advice.of(
         args.target,
         autofix=args.autofix,
@@ -3655,6 +3711,9 @@ def _cmd_advise(args: argparse.Namespace) -> int:
     )
     if advice is None:
         return 1
+    advice = dataclasses.replace(
+        advice, reasons=(*advice.reasons, *(f'- {note}.' for note in notes))
+    )
     print('\n'.join([*advice.reasons, f'- Advice: {advice.action}.']))
     advice.write(args.json_output)
     return 0
@@ -4128,11 +4187,9 @@ def _cmd_step(args: argparse.Namespace) -> int:
     return 0
 
 
-# How the agent says the run ended, in the run's directory, for CI to read,
-# with each branch's commits to review, which `publish` writes in its state.
-# Both in the JSONPB form of the recipe's `Outcome` message.
+# How the agent says the run ended, in the run's directory, for CI to read, in
+# the JSONPB form of the recipe's `Outcome` message.
 OUTCOME = 'outcome.json'
-REVIEW = 'review.json'
 _NO_OUTCOME = 'The agent recorded no outcome: the run stopped before its end.'
 
 
@@ -4182,14 +4239,6 @@ def _cmd_outcome(args: argparse.Namespace) -> int:
             )
         except FileNotFoundError:
             outcome = {'complete': False, 'summary': _NO_OUTCOME}
-        # A channel bump keeps each branch's state in a directory of its own.
-        reviews = [directory / REVIEW, *sorted(directory.glob(f'*/{REVIEW}'))]
-        outcome['review'] = [
-            commit
-            for path in reviews
-            if path.exists()
-            for commit in json.loads(path.read_text(encoding='utf-8'))
-        ]
         args.json_output.write_text(json.dumps(outcome), encoding='utf-8')
         state = 'complete' if outcome['complete'] else 'incomplete'
         print(f'The run is {state}: {outcome["summary"]}')
@@ -4633,9 +4682,60 @@ def _cmd_build_summary(args: argparse.Namespace) -> int:
     return 0
 
 
+def _lacks_tag(revision: str) -> bool:
+    """Whether `revision` is a Chromium version the checkout has no tag of. The
+    git cache can lack the newest tag of a base."""
+    if Version.from_value(revision) is None:
+        return False
+    try:
+        repository.chromium.run_git(
+            'rev-parse', '--verify', '--quiet', f'refs/tags/{revision}^{{}}'
+        )
+    except subprocess.CalledProcessError:
+        return True
+    return False
+
+
+def _newest_tag_before(version: str) -> str | None:
+    """The newest Chromium tag older than `version` that the checkout has."""
+    limit = Version(version)
+    older = [
+        tag
+        for name in repository.chromium.run_git(
+            'tag', '--list', '[0-9]*.[0-9]*.[0-9]*.[0-9]*'
+        ).split()
+        if (tag := Version.from_value(name)) is not None and tag < limit
+    ]
+    return str(max(older)) if older else None
+
+
 def _cmd_culprits(args: argparse.Namespace) -> int:
-    _split_range(args.range)
-    cmd = ['log', '--format=%H %s', args.range]
+    old, new = _split_range(args.range)
+    revision_range = args.range
+    if _lacks_tag(new):
+        print(
+            f"culprits: the checkout has no tag {new}, so what it lists can't "
+            f'reach it. The newest older tag it has is '
+            f'{_newest_tag_before(new) or "none"}.',
+            file=sys.stderr,
+        )
+        return 1
+    if _lacks_tag(old):
+        fallback = _newest_tag_before(old)
+        if fallback is None:
+            print(
+                f'culprits: the checkout has no tag {old}, nor an older one.',
+                file=sys.stderr,
+            )
+            return 1
+        print(
+            f'culprits: the checkout has no tag {old}, so the range starts at '
+            f'{fallback}, the newest older tag it has. It may list commits '
+            f'of the bumps between them too.',
+            file=sys.stderr,
+        )
+        revision_range = f'{fallback}..{new}'
+    cmd = ['log', '--format=%H %s', revision_range]
     if args.symbol:
         cmd.append(f'-S{args.symbol}')
     if args.paths:
