@@ -196,7 +196,6 @@ source_set("unit_tests") {
     "//components/password_manager/core/common/remote_actor:features",
     "//components/performance_manager",
     "//components/permissions",
-    "//components/personal_context/core:features",
     "//components/privacy_sandbox",
     "//components/private_ai:features",
     "//components/private_insights",
