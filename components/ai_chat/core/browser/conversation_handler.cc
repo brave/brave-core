@@ -2916,7 +2916,7 @@ void ConversationHandler::OnReceiverDisconnected() {
   OnClientConnectionChanged();
 }
 
-void ConversationHandler::SetClientVisible(bool visible) {
+void ConversationHandler::ReportConversationIsVisible(bool visible) {
   SetReceiverVisible(receivers_.current_receiver(), visible);
 }
 

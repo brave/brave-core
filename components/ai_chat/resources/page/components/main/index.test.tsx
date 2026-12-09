@@ -34,7 +34,7 @@ jest.mock('../conversations_list', () => ({
 }))
 
 async function renderMain(isStandalone: boolean) {
-  const setClientVisible = jest.fn()
+  const reportConversationIsVisible = jest.fn()
   const conversationUIObserverRef: {
     current?: Mojom.ConversationUIInterface
   } = {}
@@ -46,7 +46,7 @@ async function renderMain(isStandalone: boolean) {
           isStandalone,
           serviceState: { hasAcceptedAgreement: true },
         }}
-        conversationHandler={{ setClientVisible }}
+        conversationHandler={{ reportConversationIsVisible }}
         conversationUIObserverRef={conversationUIObserverRef}
       >
         <Main />
@@ -57,7 +57,12 @@ async function renderMain(isStandalone: boolean) {
     act(async () => {
       fireEvent.click(result.getByText(text))
     })
-  return { result: result!, setClientVisible, click, conversationUIObserverRef }
+  return {
+    result: result!,
+    reportConversationIsVisible,
+    click,
+    conversationUIObserverRef,
+  }
 }
 
 describe('Main', () => {
@@ -80,16 +85,45 @@ describe('Main', () => {
   })
 
   it('reports not visible while the side panel list covers it', async () => {
-    const { setClientVisible, click } = await renderMain(false)
+    const { reportConversationIsVisible, click } = await renderMain(false)
     await click('open list')
     await click('close list')
-    expect(setClientVisible.mock.calls).toEqual([[true], [false], [true]])
+    expect(reportConversationIsVisible.mock.calls).toEqual([
+      [true],
+      [false],
+      [true],
+    ])
+  })
+
+  it('reports not visible while the page is hidden', async () => {
+    let visibilityState: DocumentVisibilityState = 'visible'
+    const visibility = jest
+      .spyOn(document, 'visibilityState', 'get')
+      .mockImplementation(() => visibilityState)
+    const setVisibility = (state: DocumentVisibilityState) => {
+      visibilityState = state
+      act(() => {
+        document.dispatchEvent(new Event('visibilitychange'))
+      })
+    }
+
+    const { reportConversationIsVisible } = await renderMain(true)
+    setVisibility('hidden')
+    setVisibility('visible')
+    expect(reportConversationIsVisible.mock.calls).toEqual([
+      [true],
+      [false],
+      [true],
+    ])
+
+    visibility.mockRestore()
   })
 
   it('stays visible in the full page, where the list is beside it', async () => {
-    const { result, setClientVisible, click } = await renderMain(true)
+    const { result, reportConversationIsVisible, click } =
+      await renderMain(true)
     await click('open list')
     expect(result.queryByText('close list')).toBeNull()
-    expect(setClientVisible.mock.calls).toEqual([[true]])
+    expect(reportConversationIsVisible.mock.calls).toEqual([[true]])
   })
 })

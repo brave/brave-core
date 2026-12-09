@@ -39,7 +39,7 @@ export default function createConversationApi(
         'setContentToolPermission',
         'respondToVisionModelSwitch',
         'setContentAgentChosen',
-        'setClientVisible',
+        'reportConversationIsVisible',
       ]),
     },
 

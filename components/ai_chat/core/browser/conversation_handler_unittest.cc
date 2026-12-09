@@ -151,7 +151,7 @@ class MockConversationHandlerClient : public mojom::ConversationUI {
 
   // Reports visibility as the WebUI does, waiting until it's handled.
   void SetVisible(bool visible) {
-    conversation_handler_->SetClientVisible(visible);
+    conversation_handler_->ReportConversationIsVisible(visible);
     conversation_handler_.FlushForTesting();
   }
 

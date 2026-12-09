@@ -232,7 +232,7 @@ class ConversationHandler : public mojom::ConversationHandler,
                                 mojom::ToolInfoPtr tool) override;
   void SetContentAgentChosen(bool chosen) override;
   // Identifies the client by its receiver, so it must arrive over mojo.
-  void SetClientVisible(bool visible) override;
+  void ReportConversationIsVisible(bool visible) override;
   void RateMessage(bool is_liked,
                    const std::string& turn_uuid,
                    const std::optional<std::string>& thread_uuid,

@@ -179,7 +179,7 @@ class MockConversationHandlerClient : public mojom::ConversationUI {
 
   // Reports visibility as the WebUI does, waiting until it's handled.
   void SetVisible(bool visible) {
-    conversation_handler_remote_->SetClientVisible(visible);
+    conversation_handler_remote_->ReportConversationIsVisible(visible);
     conversation_handler_remote_.FlushForTesting();
   }
 
@@ -3292,7 +3292,7 @@ TEST_P(AIChatServiceUnitTest, GenerationState_VisibleBindClearsNotViewed) {
     ai_chat_service_->BindConversation(
         uuid, handler_remote.BindNewPipeAndPassReceiver(),
         ui_receiver.InitWithNewPipeAndPassRemote());
-    handler_remote->SetClientVisible(true);
+    handler_remote->ReportConversationIsVisible(true);
   }));
   // Binding finishes asynchronously; wait so it doesn't outlive the test.
   ASSERT_TRUE(
@@ -3453,7 +3453,7 @@ TEST_P(AIChatServiceUnitTest, Notification_CloseOnVisibleBind) {
     ai_chat_service_->BindConversation(
         uuid, handler_remote.BindNewPipeAndPassReceiver(),
         ui_receiver.InitWithNewPipeAndPassRemote());
-    handler_remote->SetClientVisible(true);
+    handler_remote->ReportConversationIsVisible(true);
   }));
   ASSERT_TRUE(
       base::test::RunUntil([&] { return handler->IsAnyClientConnected(); }));
