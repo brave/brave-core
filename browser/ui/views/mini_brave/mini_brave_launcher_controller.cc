@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "brave/browser/ui/views/little_brave/little_brave_launcher_controller.h"
+#include "brave/browser/ui/views/mini_brave/mini_brave_launcher_controller.h"
 
 #include <algorithm>
 #include <string>
@@ -11,7 +11,7 @@
 
 #include "base/check.h"
 #include "base/types/to_address.h"
-#include "brave/browser/ui/little_brave/little_brave_prefs.h"
+#include "brave/browser/ui/mini_brave/mini_brave_prefs.h"
 #include "brave/browser/ui/views/toolbar/brave_toolbar_view.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_commands.h"
@@ -34,7 +34,7 @@
 #include "ui/views/view_utils.h"
 #include "ui/views/window/non_client_view.h"
 
-namespace little_brave {
+namespace mini_brave {
 
 namespace {
 
@@ -42,27 +42,27 @@ constexpr int kCollapsedWidth = 680;
 
 }  // namespace
 
-LittleBraveLauncherController::LittleBraveLauncherController(
+MiniBraveLauncherController::MiniBraveLauncherController(
     BrowserWindowInterface& browser)
-    : LittleBraveLauncher(browser),
+    : MiniBraveLauncher(browser),
       browser_(browser),
       browser_view_(BrowserView::GetBrowserViewForBrowser(&browser)),
       escape_(ui::VKEY_ESCAPE, ui::EF_NONE) {
   CHECK(browser_view_);
 }
 
-LittleBraveLauncherController::~LittleBraveLauncherController() {
+MiniBraveLauncherController::~MiniBraveLauncherController() {
   // The window is going away while still collapsed.
   Stop(/*window_closing=*/collapsed_);
 }
 
-BraveToolbarView* LittleBraveLauncherController::GetToolbar() const {
+BraveToolbarView* MiniBraveLauncherController::GetToolbar() const {
   return browser_view_
              ? views::AsViewClass<BraveToolbarView>(browser_view_->toolbar())
              : nullptr;
 }
 
-void LittleBraveLauncherController::ShowCollapsed() {
+void MiniBraveLauncherController::ShowCollapsed() {
   BraveToolbarView* toolbar = GetToolbar();
   content::WebContents* contents =
       browser_->GetTabStripModel()->GetActiveWebContents();
@@ -105,7 +105,7 @@ void LittleBraveLauncherController::ShowCollapsed() {
   FocusOmnibox(/*clear_text=*/true);
 }
 
-void LittleBraveLauncherController::Activate() {
+void MiniBraveLauncherController::Activate() {
   if (!collapsed_) {
     return;
   }
@@ -114,11 +114,11 @@ void LittleBraveLauncherController::Activate() {
   FocusOmnibox(/*clear_text=*/false);
 }
 
-bool LittleBraveLauncherController::IsCollapsed() const {
+bool MiniBraveLauncherController::IsCollapsed() const {
   return collapsed_;
 }
 
-void LittleBraveLauncherController::FocusOmnibox(bool clear_text) {
+void MiniBraveLauncherController::FocusOmnibox(bool clear_text) {
   chrome::FocusLocationBar(base::to_address(browser_));
   // The blank page's URL isn't useful as the starting text.
   if (OmniboxView* omnibox =
@@ -128,7 +128,7 @@ void LittleBraveLauncherController::FocusOmnibox(bool clear_text) {
   }
 }
 
-void LittleBraveLauncherController::Expand() {
+void MiniBraveLauncherController::Expand() {
   if (!collapsed_ || !browser_view_) {
     return;
   }
@@ -152,13 +152,13 @@ void LittleBraveLauncherController::Expand() {
   Stop(/*window_closing=*/false);
 }
 
-void LittleBraveLauncherController::CloseWindow() {
+void MiniBraveLauncherController::CloseWindow() {
   if (collapsed_) {
     browser_->GetWindow()->Close();
   }
 }
 
-void LittleBraveLauncherController::Stop(bool window_closing) {
+void MiniBraveLauncherController::Stop(bool window_closing) {
   if (window_closing) {
     // Don't let the collapsed bounds become the next window's size.
     PrefService* prefs = browser_->GetProfile()->GetPrefs();
@@ -180,7 +180,7 @@ void LittleBraveLauncherController::Stop(bool window_closing) {
   Observe(nullptr);
 }
 
-void LittleBraveLauncherController::DidStartNavigation(
+void MiniBraveLauncherController::DidStartNavigation(
     content::NavigationHandle* handle) {
   if (!handle->IsInPrimaryMainFrame() || handle->IsSameDocument() ||
       handle->GetURL().IsAboutBlank()) {
@@ -189,7 +189,7 @@ void LittleBraveLauncherController::DidStartNavigation(
   Expand();
 }
 
-void LittleBraveLauncherController::OnWidgetActivationChanged(
+void MiniBraveLauncherController::OnWidgetActivationChanged(
     views::Widget* widget,
     bool active) {
   if (active) {
@@ -203,13 +203,13 @@ void LittleBraveLauncherController::OnWidgetActivationChanged(
   }
 }
 
-void LittleBraveLauncherController::OnWidgetDestroying(views::Widget* widget) {
+void MiniBraveLauncherController::OnWidgetDestroying(views::Widget* widget) {
   Stop(/*window_closing=*/collapsed_);
   // The BrowserView goes away with its widget.
   browser_view_ = nullptr;
 }
 
-bool LittleBraveLauncherController::AcceleratorPressed(
+bool MiniBraveLauncherController::AcceleratorPressed(
     const ui::Accelerator& accelerator) {
   if (!collapsed_ || !browser_view_) {
     return false;
@@ -226,8 +226,8 @@ bool LittleBraveLauncherController::AcceleratorPressed(
   return true;
 }
 
-bool LittleBraveLauncherController::CanHandleAccelerators() const {
+bool MiniBraveLauncherController::CanHandleAccelerators() const {
   return collapsed_;
 }
 
-}  // namespace little_brave
+}  // namespace mini_brave

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/window_feature_controller/window_feature_controller.cc b/chrome/browser/ui/window_feature_controller/window_feature_controller.cc
-index 438022226545d544b4485dbb525b643b517cbefe..eaaedf277973543a231c07cac13de30d5b65115c 100644
+index 438022226545d544b4485dbb525b643b517cbefe..52d87fa1b393b664883ff4fe17e7458595801e9c 100644
 --- a/chrome/browser/ui/window_feature_controller/window_feature_controller.cc
 +++ b/chrome/browser/ui/window_feature_controller/window_feature_controller.cc
 @@ -22,7 +22,8 @@ WindowFeatureController::WindowFeatureController(
@@ -30,8 +30,8 @@ index 438022226545d544b4485dbb525b643b517cbefe..eaaedf277973543a231c07cac13de30d
      WindowFeature feature,
      bool check_can_support) const {
    switch (browser_type_) {
-+    case BrowserWindowInterface::Type::TYPE_LITTLE:
-+      return BraveLittleBrowserSupportsWindowFeature(
++    case BrowserWindowInterface::Type::TYPE_MINI:
++      return BraveMiniBrowserSupportsWindowFeature(
 +          feature, check_can_support, IsFullscreen());
      case BrowserWindowInterface::Type::TYPE_NORMAL:
        return NormalBrowserSupportsWindowFeature(feature, check_can_support);

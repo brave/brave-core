@@ -15,7 +15,7 @@
 #include "base/memory/raw_ptr.h"
 #include "base/notreached.h"
 #include "brave/app/brave_command_ids.h"
-#include "brave/browser/ui/little_brave/little_brave_utils.h"
+#include "brave/browser/ui/mini_brave/mini_brave_utils.h"
 #include "brave/browser/ui/toolbar/app_menu_icons.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/commander/common/buildflags/buildflags.h"
@@ -144,8 +144,8 @@ void BraveAppMenuModel::Build() {
   BuildHelpSubMenu();
   BuildSaveAndShareSubmenu();
 
-  if (little_brave::IsLittleBrowser(browser())) {
-    BuildForLittleBrave();
+  if (mini_brave::IsMiniBrowser(browser())) {
+    BuildForMiniBrave();
   }
 
   ApplyLeoIcons(this);
@@ -171,7 +171,7 @@ void BraveAppMenuModel::Build() {
   }
 }
 
-void BraveAppMenuModel::BuildForLittleBrave() {
+void BraveAppMenuModel::BuildForMiniBrave() {
   static constexpr auto kTopLevelCommands = base::MakeFixedFlatSet<int>({
       IDC_NEW_WINDOW,
       IDC_NEW_INCOGNITO_WINDOW,
@@ -198,8 +198,8 @@ void BraveAppMenuModel::BuildForLittleBrave() {
   }
   KeepOnlyCommands(this, kTopLevelCommands);
 
-  InsertItemWithStringIdAt(0, IDC_OPEN_LITTLE_BRAVE_IN_BRAVE,
-                           IDS_LITTLE_BRAVE_OPEN_IN_BRAVE);
+  InsertItemWithStringIdAt(0, IDC_OPEN_MINI_BRAVE_IN_BRAVE,
+                           IDS_MINI_BRAVE_OPEN_IN_BRAVE);
   InsertSeparatorAt(1, ui::NORMAL_SEPARATOR);
 }
 

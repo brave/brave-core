@@ -1754,26 +1754,26 @@
   <message name="IDS_SETTINGS_CLOSING_LAST_TAB_OPTION_LABEL" desc="The text for settings option">
     Close window when closing last tab
   </message>
-  <!-- Settings / Content / Little Brave -->
-  <message name="IDS_SETTINGS_LITTLE_BRAVE_SECTION_LABEL" desc="Title of the settings section for Little Brave, a small single-tab Brave window for links from other apps">
-    Little Brave
+  <!-- Settings / Content / Mini Brave -->
+  <message name="IDS_SETTINGS_MINI_BRAVE_SECTION_LABEL" desc="Title of the settings section for Mini Brave, a small single-tab Brave window for links from other apps">
+    Mini Brave
   </message>
-  <message name="IDS_SETTINGS_LITTLE_BRAVE_SECTION_DESCRIPTION" desc="Description at the top of the settings section for Little Brave, a small single-tab Brave window for links from other apps">
-    Little Brave is a small, single-tab window for quickly reading a page without seeing your other tabs. You can move the page to your Brave window at any time.
+  <message name="IDS_SETTINGS_MINI_BRAVE_SECTION_DESCRIPTION" desc="Description at the top of the settings section for Mini Brave, a small single-tab Brave window for links from other apps">
+    Mini Brave is a small, single-tab window for quickly reading a page without seeing your other tabs. You can move the page to your Brave window at any time.
   </message>
-  <message name="IDS_SETTINGS_LITTLE_BRAVE_ENABLED_LABEL" desc="Label of the setting that turns Little Brave, a small single-tab Brave window for links from other apps, on or off">
-    Enable Little Brave
+  <message name="IDS_SETTINGS_MINI_BRAVE_ENABLED_LABEL" desc="Label of the setting that turns Mini Brave, a small single-tab Brave window for links from other apps, on or off">
+    Enable Mini Brave
   </message>
-  <message name="IDS_SETTINGS_LITTLE_BRAVE_OPEN_EXTERNAL_LINKS_LABEL" desc="Label of the setting that opens links clicked in other apps in Little Brave, a small single-tab Brave window">
-    Open links from other apps in Little Brave
+  <message name="IDS_SETTINGS_MINI_BRAVE_OPEN_EXTERNAL_LINKS_LABEL" desc="Label of the setting that opens links clicked in other apps in Mini Brave, a small single-tab Brave window">
+    Open links from other apps in Mini Brave
   </message>
-  <message name="IDS_SETTINGS_LITTLE_BRAVE_OPEN_EXTERNAL_LINKS_SUB_LABEL" desc="Description of the setting that opens links clicked in other apps in Little Brave, a small single-tab Brave window">
-    Links you click in other apps open in Little Brave instead of a new tab
+  <message name="IDS_SETTINGS_MINI_BRAVE_OPEN_EXTERNAL_LINKS_SUB_LABEL" desc="Description of the setting that opens links clicked in other apps in Mini Brave, a small single-tab Brave window">
+    Links you click in other apps open in Mini Brave instead of a new tab
   </message>
-  <message name="IDS_SETTINGS_LITTLE_BRAVE_HOTKEY_LABEL" desc="Label of the setting that lets a system-wide keyboard shortcut open Little Brave, a small single-tab Brave window">
-    Open Little Brave with a keyboard shortcut
+  <message name="IDS_SETTINGS_MINI_BRAVE_HOTKEY_LABEL" desc="Label of the setting that lets a system-wide keyboard shortcut open Mini Brave, a small single-tab Brave window">
+    Open Mini Brave with a keyboard shortcut
   </message>
-  <message name="IDS_SETTINGS_LITTLE_BRAVE_HOTKEY_SUB_LABEL" desc="Description of the setting that lets a system-wide keyboard shortcut open Little Brave, a small single-tab Brave window">
+  <message name="IDS_SETTINGS_MINI_BRAVE_HOTKEY_SUB_LABEL" desc="Description of the setting that lets a system-wide keyboard shortcut open Mini Brave, a small single-tab Brave window">
     Press <ph name="SHORTCUT">$1<ex>Ctrl+Shift+Alt+N</ex></ph> in any app while Brave is running
   </message>
   <message name="IDS_SETTINGS_SHOW_FULLSCREEN_REMINDER_OPTION_LABEL" desc="The text for fullscreen reminder settings option">

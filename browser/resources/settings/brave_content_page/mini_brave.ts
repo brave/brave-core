@@ -7,19 +7,19 @@ import '../controls/settings_toggle_button.js'
 
 import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
 import { PrefServiceObserverMixin } from '../pref_service_observer_mixin.js'
-import { getTemplate } from './little_brave.html.js'
+import { getTemplate } from './mini_brave.html.js'
 
-const SettingsBraveContentLittleBraveElementBase =
+const SettingsBraveContentMiniBraveElementBase =
   PrefServiceObserverMixin(PolymerElement)
 
 /**
- * 'settings-brave-content-little-brave' is the settings section for Little
+ * 'settings-brave-content-mini-brave' is the settings section for Mini
  * Brave, a small single-tab window for links from other apps.
  */
-class SettingsBraveContentLittleBraveElement extends
-  SettingsBraveContentLittleBraveElementBase {
+class SettingsBraveContentMiniBraveElement extends
+  SettingsBraveContentMiniBraveElementBase {
   static get is() {
-    return 'settings-brave-content-little-brave'
+    return 'settings-brave-content-mini-brave'
   }
 
   static get template() {
@@ -28,20 +28,20 @@ class SettingsBraveContentLittleBraveElement extends
 
   static get properties() {
     return {
-      littleBraveEnabledPref_: Object,
+      miniBraveEnabledPref_: Object,
     }
   }
 
-  private declare littleBraveEnabledPref_:
+  private declare miniBraveEnabledPref_:
     chrome.settingsPrivate.PrefObject<boolean> | undefined
 
   override connectedCallback() {
     super.connectedCallback()
-    this.mirrorPref('brave.little_brave.enabled', 'littleBraveEnabledPref_')
+    this.mirrorPref('brave.mini_brave.enabled', 'miniBraveEnabledPref_')
   }
 }
 
 customElements.define(
-  SettingsBraveContentLittleBraveElement.is,
-  SettingsBraveContentLittleBraveElement,
+  SettingsBraveContentMiniBraveElement.is,
+  SettingsBraveContentMiniBraveElement,
 )

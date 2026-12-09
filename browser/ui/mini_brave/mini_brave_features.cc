@@ -3,10 +3,10 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "brave/browser/ui/little_brave/little_brave_features.h"
+#include "brave/browser/ui/mini_brave/mini_brave_features.h"
 
-namespace little_brave::features {
+namespace mini_brave::features {
 
-BASE_FEATURE(kLittleBrave, base::FEATURE_DISABLED_BY_DEFAULT);
+BASE_FEATURE(kMiniBrave, base::FEATURE_DISABLED_BY_DEFAULT);
 
-}  // namespace little_brave::features
+}  // namespace mini_brave::features

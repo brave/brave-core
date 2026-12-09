@@ -10,25 +10,25 @@ substitutions:
         - <optional>
 
   - description: |-
-      Declare the Brave hook for the Little Brave window title.
+      Declare the Brave hook for the Mini Brave window title.
 
-      Defined in //brave/browser/ui/little_brave/little_brave_utils.cc.
+      Defined in //brave/browser/ui/mini_brave/mini_brave_utils.cc.
     add_after_includes:
       code: |-
-        std::optional<std::u16string> BraveGetLittleBraveWindowTitle(
+        std::optional<std::u16string> BraveGetMiniBraveWindowTitle(
             const BrowserWindowInterface* browser,
             const std::string& user_title,
             content::WebContents* contents);
 
   - description: |-
-      Title an empty Little Brave window "Little Brave".
+      Title an empty Mini Brave window "Mini Brave".
 
-      Without it, a Little Brave window opened by the global hotkey shows the
+      Without it, a Mini Brave window opened by the global hotkey shows the
       blank page's URL as its title.
     preempt_function_impl:
       function_name: WindowMetadataController::GetWindowTitleFromWebContents
       code: |-
-        if (auto little_brave_title =
-                BraveGetLittleBraveWindowTitle(browser_, user_title_, contents)) {
-          return *little_brave_title;
+        if (auto mini_brave_title =
+                BraveGetMiniBraveWindowTitle(browser_, user_title_, contents)) {
+          return *mini_brave_title;
         }

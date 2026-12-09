@@ -1,13 +1,13 @@
-# Little Brave — Spec
+# Mini Brave — Spec
 
-Status: implemented behind the `brave-little-brave` flag · Plan:
+Status: implemented behind the `brave-mini-brave` flag · Plan:
 [plan.md](plan.md) · Platforms: macOS, Windows, Linux (desktop only)
 
 Inspired by Arc's "Little Arc".
 
 ## 1. Summary
 
-Little Brave is a small, single-tab Brave window. It opens when the user clicks
+Mini Brave is a small, single-tab Brave window. It opens when the user clicks
 a link in another app (Brave must be the default browser) or presses a
 system-wide hotkey. The user can read the page and handle it quickly without
 seeing their existing tabs. One click ("Open in Brave") moves the page into
@@ -17,19 +17,19 @@ their main window without reloading it.
 
 Goals
 
-- Open links coming from other apps in a Little Brave window instead of a new
+- Open links coming from other apps in a Mini Brave window instead of a new
   tab in the last active window.
-- A global hotkey opens an omnibox-only launcher that grows into a Little Brave
+- A global hotkey opens an omnibox-only launcher that grows into a Mini Brave
   window once the user navigates.
 - "Open in Brave" moves the tab, with its live state and no reload, into the
   last active normal window of the same profile.
-- Cold start from an external link shows only the Little Brave window. The
+- Cold start from an external link shows only the Mini Brave window. The
   user's previous session is kept and restored later.
 - Gated by a feature flag and a user-facing on/off setting.
 
 Non-goals (v1)
 
-- Opening links inside Brave in Little Brave (e.g. a modifier-click).
+- Opening links inside Brave in Mini Brave (e.g. a modifier-click).
 - Picking which window or profile to move to.
 - Android / iOS.
 - Linux handoff detection: Linux has no reliable signal, so external links keep
@@ -46,11 +46,11 @@ Non-goals (v1)
 | Global hotkey         | Yes   | Yes     | Yes (XDG portal; may prompt) |
 
 - The profile used is the one picked from the profile button (§3.9). Until one
-  is picked, it is the same one external links use today (last used). Little
+  is picked, it is the same one external links use today (last used). Mini
   Brave never opens in Private, Tor or Guest windows.
 - Links that a web app's protocol or file handler claims keep their current
   behavior, and so do anything other than `http(s)` links (e.g. files).
-- Turning Little Brave off in settings (§3.8) restores today's behavior for both
+- Turning Mini Brave off in settings (§3.8) restores today's behavior for both
   entry points.
 - The hotkey works only while the Brave process is running, on all platforms.
 
@@ -58,20 +58,20 @@ Non-goals (v1)
 
 - Smaller default size than a normal window: 1000×700, centered on the display
   new windows open on. Size and position are saved separately from normal and
-  popup windows, and new Little Brave windows don't copy the size of the last
+  popup windows, and new Mini Brave windows don't copy the size of the last
   active normal window.
-- Each Little Brave window has exactly one tab. Several Little Brave windows can
+- Each Mini Brave window has exactly one tab. Several Mini Brave windows can
   be open at once.
-- Little Brave windows are never saved anywhere: not in session restore, the
+- Mini Brave windows are never saved anywhere: not in session restore, the
   tab-restore window list or workspaces. They are lost on quit, crash or cold
   start, and that is intended.
 - Only the user's _normal_ session has to survive (§3.7).
 - Closing the tab closes the window.
-- A Little Brave window that hasn't loaded a page yet is titled "Little Brave".
+- A Mini Brave window that hasn't loaded a page yet is titled "Mini Brave".
 
-### 3.3 Feature matrix for `TYPE_LITTLE`
+### 3.3 Feature matrix for `TYPE_MINI`
 
-| Feature                                                          | Little Brave                              |
+| Feature                                                          | Mini Brave                              |
 | ---------------------------------------------------------------- | ----------------------------------------- |
 | Title bar (system/frame)                                         | Yes                                       |
 | Tab strip (horizontal/vertical/tree)                             | No                                        |
@@ -128,7 +128,7 @@ Triggers:
 - The app-menu item
 - "Show as tab" (e.g. from the window menu)
 - A keyboard shortcut: ⌘⇧O on macOS (free today); Ctrl+Shift+O on Windows/Linux.
-  Ctrl+Shift+O is the Bookmarks Manager, so it is remapped **only inside little
+  Ctrl+Shift+O is the Bookmarks Manager, so it is remapped **only inside mini
   windows**, which don't offer the Bookmarks Manager. Normal windows keep the
   Bookmarks Manager.
 
@@ -137,12 +137,12 @@ Behavior:
 1. Find the target: the last active `TYPE_NORMAL` window of the same profile,
    preferring one on the current workspace.
 2. If there's no such window, create one. If this is the first normal window
-   since a Little-only cold start, it restores the previous session, then the
+   since a Mini-only cold start, it restores the previous session, then the
    tab is added.
 3. Move the WebContents without reloading. Back/forward history, form state,
    scroll position, media and Shields settings all carry over.
 4. Make the moved tab active, show and focus the target window, and close the
-   little window.
+   mini window.
 
 ### 3.6 Global hotkey
 
@@ -159,7 +159,7 @@ Default shortcuts (all platforms use the same keys):
 On Linux, the hotkey goes through the XDG global shortcuts portal where
 available, so the desktop may ask the user to confirm it.
 
-**Launcher state (omnibox only).** Pressing the hotkey opens a Little Brave
+**Launcher state (omnibox only).** Pressing the hotkey opens a Mini Brave
 window in a collapsed "launcher" state:
 
 - 680pt wide, centered horizontally, a quarter of the way down the screen;
@@ -172,12 +172,12 @@ window in a collapsed "launcher" state:
 
 What happens next:
 
-- **Enter (or picking a suggestion):** the window expands to its regular Little
+- **Enter (or picking a suggestion):** the window expands to its regular Mini
   Brave size and loads the page in that window. A new-tab action such as
   Alt/Cmd+Enter opens the page in the normal window and closes the launcher.
 - **Esc** with an empty omnibox and no open suggestions, **clicking outside**
   (the window losing focus), or **closing the window:** closes the launcher. The
-  collapsed size is never saved as the Little Brave window size.
+  collapsed size is never saved as the Mini Brave window size.
 - **Pressing the hotkey again while the launcher is open:** brings the same
   launcher back, keeping what was typed.
 
@@ -186,10 +186,10 @@ Showing that in settings is a follow-up.
 
 ### 3.7 Cold start (Brave not running)
 
-- When an external link launches Brave, only the Little Brave window opens. No
+- When an external link launches Brave, only the Mini Brave window opens. No
   normal window, no session restore, no NTP.
-- A process run that only ever had little windows must **not** overwrite the
-  saved normal session. Little windows from that run are simply lost.
+- A process run that only ever had mini windows must **not** overwrite the
+  saved normal session. Mini windows from that run are simply lost.
 - The last session is kept and restored the next time a normal window opens:
   - Dock/taskbar reopen
   - New Window
@@ -201,15 +201,15 @@ Showing that in settings is a follow-up.
 
 ### 3.8 Settings
 
-- brave://settings › Content has a "Little Brave" section, shown while the flag
+- brave://settings › Content has a "Mini Brave" section, shown while the flag
   is enabled, with a short description of the feature and:
-  - Toggle: "Enable Little Brave" (default on) turns the whole feature on or
+  - Toggle: "Enable Mini Brave" (default on) turns the whole feature on or
     off.
-  - Toggle: "Open links from other apps in Little Brave" (default on), with a
-    short description. Disabled while Little Brave is off.
-- brave://settings › Get started, under "Default browser", shown while Little
+  - Toggle: "Open links from other apps in Mini Brave" (default on), with a
+    short description. Disabled while Mini Brave is off.
+- brave://settings › Get started, under "Default browser", shown while Mini
   Brave is on:
-  - Toggle: "Open Little Brave with a keyboard shortcut" (default on, all
+  - Toggle: "Open Mini Brave with a keyboard shortcut" (default on, all
     platforms), with the shortcut shown.
 - Customizing the shortcut in Get started: stretch goal.
 
@@ -219,19 +219,19 @@ Showing that in settings is a follow-up.
   like the regular profile button, and only while there are two or more profiles
   (not counting omitted or locked ones).
 - Clicking it opens a list of the profiles, with a check next to the window's.
-- Picking another profile reopens the page in a Little Brave window for that
+- Picking another profile reopens the page in a Mini Brave window for that
   profile, in the same place, and closes the current window. The page loads
   again, since pages (cookies, logins) can't move between profiles.
 - The picked profile is remembered: links from other apps and the hotkey open
-  Little Brave in it from then on. If it is deleted or can't load, Little Brave
+  Mini Brave in it from then on. If it is deleted or can't load, Mini Brave
   falls back to the profile it would have used otherwise.
 
 ### 3.10 Containers and Traffic Control
 
 - A Traffic Control rule that sends a site to a container (or a temporary
-  container, or out of one) applies in Little Brave windows too. Instead of
+  container, or out of one) applies in Mini Brave windows too. Instead of
   opening the page in a normal window, the page reloads in its container inside
-  the same Little Brave window, which keeps its single tab.
+  the same Mini Brave window, which keeps its single tab.
 - The location bar shows the container chip, as in normal windows.
 - "Open in Brave" moves the page with its container.
 - Moving the page into a container replaces the window's tab, so its
@@ -239,35 +239,35 @@ Showing that in settings is a follow-up.
 
 ## 4. Gating
 
-- `base::Feature kLittleBrave` (default disabled), exposed in brave://flags as
-  `brave-little-brave`. While it is disabled, none of the settings show.
+- `base::Feature kMiniBrave` (default disabled), exposed in brave://flags as
+  `brave-mini-brave`. While it is disabled, none of the settings show.
 - Local-state prefs, browser-wide, like the default-browser setting:
-  - `brave.little_brave.enabled` (bool, the Settings › Content toggle)
-  - `brave.little_brave.open_external_links` (bool)
-  - `brave.little_brave.hotkey_enabled` (bool)
-  - `brave.little_brave.hotkey` (string accelerator)
-  - `brave.little_brave.profile` (string, the profile picked from the profile
+  - `brave.mini_brave.enabled` (bool, the Settings › Content toggle)
+  - `brave.mini_brave.open_external_links` (bool)
+  - `brave.mini_brave.hotkey_enabled` (bool)
+  - `brave.mini_brave.hotkey` (string accelerator)
+  - `brave.mini_brave.profile` (string, the profile picked from the profile
     button, as its directory name)
-- Profile pref: `brave.little_brave.window_placement` (dict, the saved Little
+- Profile pref: `brave.mini_brave.window_placement` (dict, the saved Mini
   Brave window size and position)
-- Policy: none in v1. The feature is off whenever `kLittleBrave` is disabled.
+- Policy: none in v1. The feature is off whenever `kMiniBrave` is disabled.
 
 ## 5. Architecture decision
 
-- Add a new window type, `BrowserWindowInterface::TYPE_LITTLE`, inside
+- Add a new window type, `BrowserWindowInterface::TYPE_MINI`, inside
   `#if !BUILDFLAG(IS_ANDROID)`.
 - Rejected alternatives:
 
-  - **"Little mode" on `TYPE_NORMAL`:** about 250 places treat `TYPE_NORMAL` as
+  - **"Mini mode" on `TYPE_NORMAL`:** about 250 places treat `TYPE_NORMAL` as
     "tabbed main window". Among them:
 
-    - `FindTabbedBrowser` (it would send links into the little window)
+    - `FindTabbedBrowser` (it would send links into the mini window)
     - extensions
     - shared pinned tabs
     - session restore
     - sidebar, vertical tabs, workspaces
 
-    Each would quietly leak into the little window.
+    Each would quietly leak into the mini window.
 
   - **`TYPE_POPUP` + flag:** inherits popup meaning (web `window.open`,
     extension type "popup", shared window placement, the Mac popup frame).
@@ -281,32 +281,32 @@ Showing that in settings is a follow-up.
   moves the WebContents into another window; the window itself never changes
   type. This is the same model as `ConvertPopupToTabbedBrowser` and
   `OpenInChrome`.
-- The launcher is a per-window feature (`LittleBraveLauncher`) created only for
-  `TYPE_LITTLE` windows, with its views implementation in
-  `//brave/browser/ui/views/little_brave`.
+- The launcher is a per-window feature (`MiniBraveLauncher`) created only for
+  `TYPE_MINI` windows, with its views implementation in
+  `//brave/browser/ui/views/mini_brave`.
 
 ## 6. Edge cases
 
 - **Profile deleted or locked:** fall back to today's path (profile picker or a
   normal window).
-- **Little window fullscreen:** the toolbar hides as it does in a normal window.
+- **Mini window fullscreen:** the toolbar hides as it does in a normal window.
   Promotion still works.
-- **Brave quits while only little windows are open:** the session is not
+- **Brave quits while only mini windows are open:** the session is not
   overwritten (verified manually on macOS).
-- **Last little window closes on Windows/Linux:** the process exits as usual
+- **Last mini window closes on Windows/Linux:** the process exits as usual
   (unless background mode).
 - **Promotion when the target window is in another space or virtual desktop:**
   bring it to the front; macOS's standard space switch is acceptable.
 - **Extensions:** `chrome.windows` reports `type: "popup"`. `tabs.move` /
-  `tabs.create` with the little window's ID are rejected or redirected the same
+  `tabs.create` with the mini window's ID are rejected or redirected the same
   way as for popups.
 - **Enterprise:** `URLBlocklist` and the incognito-mode policy apply as usual.
-  If the profile is forced incognito, there is no Little Brave; use today's
+  If the profile is forced incognito, there is no Mini Brave; use today's
   path.
 
 ## 7. Success criteria
 
-- Links from Mail, Slack, etc. open in a little window on macOS and Windows,
+- Links from Mail, Slack, etc. open in a mini window on macOS and Windows,
   whether Brave is already running or cold-starting.
 - Promotion keeps the same `WebContents*` and does not start a new navigation.
 - No regressions:
@@ -319,14 +319,14 @@ Showing that in settings is a follow-up.
 
 Resolved:
 
-- Open in Brave: ⌘⇧O / Ctrl+Shift+O, remapped only inside little windows (§3.5).
+- Open in Brave: ⌘⇧O / Ctrl+Shift+O, remapped only inside mini windows (§3.5).
 - Hotkey UI: launcher state, omnibox only (§3.6).
 - Windows/Linux hotkey: Ctrl+Shift+Alt+N.
 - macOS hotkey: ⌘⌥⇧N.
 - The hotkey is on by default on all platforms.
-- Little Brave is turned on or off, and links from other apps routed to it, in
+- Mini Brave is turned on or off, and links from other apps routed to it, in
   its own section of Settings › Content; the hotkey toggle lives in Get started.
-- The hotkey never opens a Private, Tor or Guest little window. It always uses
+- The hotkey never opens a Private, Tor or Guest mini window. It always uses
   the last active (or last used) regular profile, even when the active window is
   private.
 

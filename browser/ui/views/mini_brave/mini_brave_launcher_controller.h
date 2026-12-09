@@ -3,8 +3,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#ifndef BRAVE_BROWSER_UI_VIEWS_LITTLE_BRAVE_LITTLE_BRAVE_LAUNCHER_CONTROLLER_H_
-#define BRAVE_BROWSER_UI_VIEWS_LITTLE_BRAVE_LITTLE_BRAVE_LAUNCHER_CONTROLLER_H_
+#ifndef BRAVE_BROWSER_UI_VIEWS_MINI_BRAVE_MINI_BRAVE_LAUNCHER_CONTROLLER_H_
+#define BRAVE_BROWSER_UI_VIEWS_MINI_BRAVE_MINI_BRAVE_LAUNCHER_CONTROLLER_H_
 
 #include <optional>
 
@@ -12,7 +12,7 @@
 #include "base/memory/raw_ref.h"
 #include "base/scoped_observation.h"
 #include "base/values.h"
-#include "brave/browser/ui/little_brave/little_brave_launcher.h"
+#include "brave/browser/ui/mini_brave/mini_brave_launcher.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "ui/base/accelerators/accelerator.h"
 #include "ui/gfx/geometry/rect.h"
@@ -23,22 +23,22 @@ class BraveToolbarView;
 class BrowserView;
 class BrowserWindowInterface;
 
-namespace little_brave {
+namespace mini_brave {
 
-// Views implementation of LittleBraveLauncher, owned by the window's
+// Views implementation of MiniBraveLauncher, owned by the window's
 // BraveBrowserWindowFeatures. While collapsed, the window only shows the
 // toolbar's location bar. Navigating the window's tab expands it to its
 // regular size; leaving the collapsed window, or pressing Esc in an empty
 // omnibox, closes it.
-class LittleBraveLauncherController : public LittleBraveLauncher,
-                                      public content::WebContentsObserver,
-                                      public views::WidgetObserver,
-                                      public ui::AcceleratorTarget {
+class MiniBraveLauncherController : public MiniBraveLauncher,
+                                    public content::WebContentsObserver,
+                                    public views::WidgetObserver,
+                                    public ui::AcceleratorTarget {
  public:
-  explicit LittleBraveLauncherController(BrowserWindowInterface& browser);
-  ~LittleBraveLauncherController() override;
+  explicit MiniBraveLauncherController(BrowserWindowInterface& browser);
+  ~MiniBraveLauncherController() override;
 
-  // LittleBraveLauncher:
+  // MiniBraveLauncher:
   void ShowCollapsed() override;
   void Activate() override;
   bool IsCollapsed() const override;
@@ -69,7 +69,7 @@ class LittleBraveLauncherController : public LittleBraveLauncher,
   // Null once the window's widget is destroyed.
   raw_ptr<BrowserView> browser_view_ = nullptr;
   gfx::Rect expanded_bounds_;
-  // The saved Little Brave window placement from before collapsing, restored
+  // The saved Mini Brave window placement from before collapsing, restored
   // if the window closes while collapsed so the next window isn't tiny.
   std::optional<base::DictValue> saved_placement_;
   bool collapsed_ = false;
@@ -80,6 +80,6 @@ class LittleBraveLauncherController : public LittleBraveLauncher,
       widget_observation_{this};
 };
 
-}  // namespace little_brave
+}  // namespace mini_brave
 
-#endif  // BRAVE_BROWSER_UI_VIEWS_LITTLE_BRAVE_LITTLE_BRAVE_LAUNCHER_CONTROLLER_H_
+#endif  // BRAVE_BROWSER_UI_VIEWS_MINI_BRAVE_MINI_BRAVE_LAUNCHER_CONTROLLER_H_

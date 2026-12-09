@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/layout/browser_view_layout.cc b/chrome/browser/ui/views/frame/layout/browser_view_layout.cc
-index 08df6d9f5521d2c36f1e25c15ee7f6f6054c74fb..0dc63cde443782368924ac87d8c5f20c9a70bd69 100644
+index 08df6d9f5521d2c36f1e25c15ee7f6f6054c74fb..e89b905edbabe6a710d6b2c6c3b5e9f3215ec51e 100644
 --- a/chrome/browser/ui/views/frame/layout/browser_view_layout.cc
 +++ b/chrome/browser/ui/views/frame/layout/browser_view_layout.cc
 @@ -10,11 +10,13 @@
@@ -29,7 +29,7 @@ index 08df6d9f5521d2c36f1e25c15ee7f6f6054c74fb..0dc63cde443782368924ac87d8c5f20c
              std::move(delegate), std::move(views), is_web_app);
        }
        case BrowserWindowInterface::Type::TYPE_POPUP:
-+      case BrowserWindowInterface::Type::TYPE_LITTLE:
++      case BrowserWindowInterface::Type::TYPE_MINI:
        case BrowserWindowInterface::Type::TYPE_DEVTOOLS:
        case BrowserWindowInterface::Type::TYPE_FLOATING:
          return std::make_unique<BrowserViewPopupLayoutImpl>(std::move(delegate),

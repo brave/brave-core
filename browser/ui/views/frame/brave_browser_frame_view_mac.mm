@@ -12,7 +12,7 @@
 
 #include "base/functional/bind.h"
 #include "brave/browser/ui/focus_mode/focus_mode_controller.h"
-#include "brave/browser/ui/little_brave/little_brave_launcher.h"
+#include "brave/browser/ui/mini_brave/mini_brave_launcher.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
@@ -286,10 +286,10 @@ void BraveBrowserFrameViewMac::UpdateWindowTitleAndControls() {
 }
 
 gfx::Size BraveBrowserFrameViewMac::GetMinimumSize() const {
-  // A Little Brave window collapsed to its omnibox is only as tall as its
+  // A Mini Brave window collapsed to its omnibox is only as tall as its
   // toolbar, so skip the usual minimum aspect ratio.
   if (auto* launcher =
-          little_brave::LittleBraveLauncher::From(GetBrowserView()->browser());
+          mini_brave::MiniBraveLauncher::From(GetBrowserView()->browser());
       launcher && launcher->IsCollapsed()) {
     auto size = browser_widget()->client_view()->GetMinimumSize();
     // Note that we can't set empty bounds on Mac.

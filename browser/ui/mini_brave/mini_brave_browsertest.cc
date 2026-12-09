@@ -10,16 +10,16 @@
 #include "base/test/scoped_feature_list.h"
 #include "base/values.h"
 #include "brave/app/brave_command_ids.h"
-#include "brave/browser/ui/little_brave/little_brave_features.h"
-#include "brave/browser/ui/little_brave/little_brave_hotkey_controller.h"
-#include "brave/browser/ui/little_brave/little_brave_launcher.h"
-#include "brave/browser/ui/little_brave/little_brave_prefs.h"
-#include "brave/browser/ui/little_brave/little_brave_profile.h"
-#include "brave/browser/ui/little_brave/little_brave_startup.h"
-#include "brave/browser/ui/little_brave/little_brave_utils.h"
-#include "brave/browser/ui/little_brave/little_brave_window.h"
+#include "brave/browser/ui/mini_brave/mini_brave_features.h"
+#include "brave/browser/ui/mini_brave/mini_brave_hotkey_controller.h"
+#include "brave/browser/ui/mini_brave/mini_brave_launcher.h"
+#include "brave/browser/ui/mini_brave/mini_brave_prefs.h"
+#include "brave/browser/ui/mini_brave/mini_brave_profile.h"
+#include "brave/browser/ui/mini_brave/mini_brave_startup.h"
+#include "brave/browser/ui/mini_brave/mini_brave_utils.h"
+#include "brave/browser/ui/mini_brave/mini_brave_window.h"
 #include "brave/browser/ui/toolbar/brave_app_menu_model.h"
-#include "brave/browser/ui/views/little_brave/little_brave_profile_button.h"
+#include "brave/browser/ui/views/mini_brave/mini_brave_profile_button.h"
 #include "brave/browser/ui/views/toolbar/brave_toolbar_view.h"
 #include "build/build_config.h"
 #include "chrome/app/chrome_command_ids.h"
@@ -54,7 +54,7 @@
 #include "ui/views/view_utils.h"
 #include "url/gurl.h"
 
-namespace little_brave {
+namespace mini_brave {
 
 namespace {
 
@@ -64,24 +64,24 @@ size_t GetBrowserCount() {
   return GlobalBrowserCollection::GetInstance()->GetSize();
 }
 
-BrowserWindowInterface* FindLittleBrowser() {
-  BrowserWindowInterface* little = nullptr;
+BrowserWindowInterface* FindMiniBrowser() {
+  BrowserWindowInterface* mini = nullptr;
   GlobalBrowserCollection::GetInstance()->ForEach(
-      [&little](BrowserWindowInterface* browser) {
-        if (IsLittleBrowser(browser)) {
-          little = browser;
+      [&mini](BrowserWindowInterface* browser) {
+        if (IsMiniBrowser(browser)) {
+          mini = browser;
           return false;
         }
         return true;
       });
-  return little;
+  return mini;
 }
 
-int CountLittleBrowsersForProfile(Profile* profile) {
+int CountMiniBrowsersForProfile(Profile* profile) {
   int count = 0;
   GlobalBrowserCollection::GetInstance()->ForEach(
       [profile, &count](BrowserWindowInterface* browser) {
-        if (IsLittleBrowser(browser) && browser->GetProfile() == profile &&
+        if (IsMiniBrowser(browser) && browser->GetProfile() == profile &&
             !browser->IsDeleteScheduled()) {
           ++count;
         }
@@ -96,7 +96,7 @@ Profile* CreateSecondProfile() {
       profile_manager, profile_manager->GenerateNextProfileDirectoryPath());
 }
 
-// Waits for the Little Brave section of Settings > Content and returns whether
+// Waits for the Mini Brave section of Settings > Content and returns whether
 // its external links toggle is disabled, or "missing" if there's no section.
 constexpr char kGetExternalLinksToggleDisabledScript[] = R"JS(
   (async () => {
@@ -117,9 +117,9 @@ constexpr char kGetExternalLinksToggleDisabledScript[] = R"JS(
     }
     for (let i = 0; i < 50; ++i) {
       const section =
-          deepQuerySelector(document, 'settings-brave-content-little-brave');
+          deepQuerySelector(document, 'settings-brave-content-mini-brave');
       const toggle = section?.shadowRoot.querySelector(
-          '#littleBraveOpenExternalLinks');
+          '#miniBraveOpenExternalLinks');
       if (toggle && toggle.disabled === $1) {
         return toggle.disabled;
       }
@@ -131,10 +131,10 @@ constexpr char kGetExternalLinksToggleDisabledScript[] = R"JS(
 
 }  // namespace
 
-class LittleBraveBrowserTest : public InProcessBrowserTest {
+class MiniBraveBrowserTest : public InProcessBrowserTest {
  public:
-  LittleBraveBrowserTest() {
-    feature_list_.InitAndEnableFeature(features::kLittleBrave);
+  MiniBraveBrowserTest() {
+    feature_list_.InitAndEnableFeature(features::kMiniBrave);
   }
 
   void SetUpOnMainThread() override {
@@ -146,33 +146,33 @@ class LittleBraveBrowserTest : public InProcessBrowserTest {
     return embedded_test_server()->GetURL("/title1.html");
   }
 
-  BrowserWindowInterface* OpenLittleBrowserAndWait(const GURL& url) {
-    BrowserWindowInterface* little =
-        OpenLittleBrowser(browser()->GetProfile(), url, {});
-    EXPECT_TRUE(little);
-    if (little) {
+  BrowserWindowInterface* OpenMiniBrowserAndWait(const GURL& url) {
+    BrowserWindowInterface* mini =
+        OpenMiniBrowser(browser()->GetProfile(), url, {});
+    EXPECT_TRUE(mini);
+    if (mini) {
       EXPECT_TRUE(content::WaitForLoadStop(
-          little->GetTabStripModel()->GetActiveWebContents()));
+          mini->GetTabStripModel()->GetActiveWebContents()));
     }
-    return little;
+    return mini;
   }
 
  private:
   base::test::ScopedFeatureList feature_list_;
 };
 
-IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, OpensSingleTabWindow) {
-  BrowserWindowInterface* little = OpenLittleBrowserAndWait(GetTestUrl());
-  ASSERT_TRUE(little);
+IN_PROC_BROWSER_TEST_F(MiniBraveBrowserTest, OpensSingleTabWindow) {
+  BrowserWindowInterface* mini = OpenMiniBrowserAndWait(GetTestUrl());
+  ASSERT_TRUE(mini);
 
-  EXPECT_TRUE(IsLittleBrowser(little));
-  EXPECT_FALSE(IsLittleBrowser(browser()));
-  EXPECT_EQ(1, little->GetTabStripModel()->count());
-  EXPECT_EQ(GetTestUrl(), little->GetTabStripModel()
-                              ->GetActiveWebContents()
-                              ->GetLastCommittedURL());
+  EXPECT_TRUE(IsMiniBrowser(mini));
+  EXPECT_FALSE(IsMiniBrowser(browser()));
+  EXPECT_EQ(1, mini->GetTabStripModel()->count());
+  EXPECT_EQ(
+      GetTestUrl(),
+      mini->GetTabStripModel()->GetActiveWebContents()->GetLastCommittedURL());
 
-  auto* features = WindowFeatureController::From(little);
+  auto* features = WindowFeatureController::From(mini);
   EXPECT_FALSE(
       features->CanSupportWindowFeature(WindowFeature::kFeatureTabStrip));
   EXPECT_FALSE(
@@ -183,12 +183,12 @@ IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, OpensSingleTabWindow) {
   EXPECT_TRUE(features->SupportsWindowFeature(WindowFeature::kFeatureTitleBar));
 }
 
-IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, UsesTrimmedNormalToolbar) {
-  BrowserWindowInterface* little = OpenLittleBrowserAndWait(GetTestUrl());
-  ASSERT_TRUE(little);
+IN_PROC_BROWSER_TEST_F(MiniBraveBrowserTest, UsesTrimmedNormalToolbar) {
+  BrowserWindowInterface* mini = OpenMiniBrowserAndWait(GetTestUrl());
+  ASSERT_TRUE(mini);
 
   auto* toolbar = views::AsViewClass<BraveToolbarView>(
-      BrowserView::GetBrowserViewForBrowser(little)->toolbar());
+      BrowserView::GetBrowserViewForBrowser(mini)->toolbar());
   EXPECT_EQ(ToolbarView::DisplayMode::kNormal, toolbar->display_mode());
   EXPECT_TRUE(toolbar->forward_button());
   EXPECT_TRUE(toolbar->reload_button());
@@ -207,55 +207,55 @@ IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, UsesTrimmedNormalToolbar) {
   EXPECT_TRUE(normal_toolbar->home_button());
 }
 
-IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest,
-                       ProfileNavigationsSkipLittleWindows) {
-  BrowserWindowInterface* little = OpenLittleBrowserAndWait(GetTestUrl());
-  ASSERT_TRUE(little);
+IN_PROC_BROWSER_TEST_F(MiniBraveBrowserTest,
+                       ProfileNavigationsSkipMiniWindows) {
+  BrowserWindowInterface* mini = OpenMiniBrowserAndWait(GetTestUrl());
+  ASSERT_TRUE(mini);
   const int normal_tab_count = browser()->GetTabStripModel()->count();
 
   // Navigations that only name a profile look for a tabbed window, which a
-  // Little Brave window never is, even when it was the last one opened.
+  // Mini Brave window never is, even when it was the last one opened.
   NavigateParams params(browser()->GetProfile(), GetTestUrl(),
                         ui::PAGE_TRANSITION_LINK);
   params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   Navigate(&params);
 
   EXPECT_EQ(browser(), params.browser);
-  EXPECT_EQ(1, little->GetTabStripModel()->count());
+  EXPECT_EQ(1, mini->GetTabStripModel()->count());
   EXPECT_EQ(normal_tab_count + 1, browser()->GetTabStripModel()->count());
 }
 
-IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, NewTabsOpenInNormalWindow) {
-  BrowserWindowInterface* little = OpenLittleBrowserAndWait(GetTestUrl());
-  ASSERT_TRUE(little);
+IN_PROC_BROWSER_TEST_F(MiniBraveBrowserTest, NewTabsOpenInNormalWindow) {
+  BrowserWindowInterface* mini = OpenMiniBrowserAndWait(GetTestUrl());
+  ASSERT_TRUE(mini);
   const int normal_tab_count = browser()->GetTabStripModel()->count();
 
-  chrome::ExecuteCommand(little, IDC_NEW_TAB);
-  EXPECT_EQ(1, little->GetTabStripModel()->count());
+  chrome::ExecuteCommand(mini, IDC_NEW_TAB);
+  EXPECT_EQ(1, mini->GetTabStripModel()->count());
   EXPECT_EQ(normal_tab_count + 1, browser()->GetTabStripModel()->count());
 
-  NavigateParams params(little, GetTestUrl(), ui::PAGE_TRANSITION_LINK);
+  NavigateParams params(mini, GetTestUrl(), ui::PAGE_TRANSITION_LINK);
   params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   Navigate(&params);
-  EXPECT_EQ(1, little->GetTabStripModel()->count());
+  EXPECT_EQ(1, mini->GetTabStripModel()->count());
   EXPECT_EQ(normal_tab_count + 2, browser()->GetTabStripModel()->count());
 }
 
-IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, PromoteMovesWebContents) {
-  BrowserWindowInterface* little = OpenLittleBrowserAndWait(GetTestUrl());
-  ASSERT_TRUE(little);
+IN_PROC_BROWSER_TEST_F(MiniBraveBrowserTest, PromoteMovesWebContents) {
+  BrowserWindowInterface* mini = OpenMiniBrowserAndWait(GetTestUrl());
+  ASSERT_TRUE(mini);
   content::WebContents* contents =
-      little->GetTabStripModel()->GetActiveWebContents();
+      mini->GetTabStripModel()->GetActiveWebContents();
   const int entry_count = contents->GetController().GetEntryCount();
   const int normal_tab_count = browser()->GetTabStripModel()->count();
   const size_t browser_count = GetBrowserCount();
 
-  EXPECT_TRUE(chrome::IsCommandEnabled(little, IDC_OPEN_LITTLE_BRAVE_IN_BRAVE));
+  EXPECT_TRUE(chrome::IsCommandEnabled(mini, IDC_OPEN_MINI_BRAVE_IN_BRAVE));
   EXPECT_FALSE(
-      chrome::IsCommandEnabled(browser(), IDC_OPEN_LITTLE_BRAVE_IN_BRAVE));
+      chrome::IsCommandEnabled(browser(), IDC_OPEN_MINI_BRAVE_IN_BRAVE));
 
-  chrome::ExecuteCommand(little, IDC_OPEN_LITTLE_BRAVE_IN_BRAVE);
-  ui_test_utils::WaitForBrowserToClose(little);
+  chrome::ExecuteCommand(mini, IDC_OPEN_MINI_BRAVE_IN_BRAVE);
+  ui_test_utils::WaitForBrowserToClose(mini);
 
   EXPECT_EQ(browser_count - 1, GetBrowserCount());
   EXPECT_EQ(normal_tab_count + 1, browser()->GetTabStripModel()->count());
@@ -265,47 +265,47 @@ IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, PromoteMovesWebContents) {
   EXPECT_FALSE(contents->IsLoading());
 }
 
-IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, ShowAsTabPromotes) {
-  BrowserWindowInterface* little = OpenLittleBrowserAndWait(GetTestUrl());
-  ASSERT_TRUE(little);
+IN_PROC_BROWSER_TEST_F(MiniBraveBrowserTest, ShowAsTabPromotes) {
+  BrowserWindowInterface* mini = OpenMiniBrowserAndWait(GetTestUrl());
+  ASSERT_TRUE(mini);
   content::WebContents* contents =
-      little->GetTabStripModel()->GetActiveWebContents();
+      mini->GetTabStripModel()->GetActiveWebContents();
   const size_t browser_count = GetBrowserCount();
 
-  chrome::ExecuteCommand(little, IDC_SHOW_AS_TAB);
-  ui_test_utils::WaitForBrowserToClose(little);
+  chrome::ExecuteCommand(mini, IDC_SHOW_AS_TAB);
+  ui_test_utils::WaitForBrowserToClose(mini);
 
   // The page moved into the existing window instead of a new one.
   EXPECT_EQ(browser_count - 1, GetBrowserCount());
   EXPECT_EQ(contents, browser()->GetTabStripModel()->GetActiveWebContents());
 }
 
-IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest,
+IN_PROC_BROWSER_TEST_F(MiniBraveBrowserTest,
                        PromoteCreatesNormalWindowIfNeeded) {
-  BrowserWindowInterface* little = OpenLittleBrowserAndWait(GetTestUrl());
-  ASSERT_TRUE(little);
+  BrowserWindowInterface* mini = OpenMiniBrowserAndWait(GetTestUrl());
+  ASSERT_TRUE(mini);
   content::WebContents* contents =
-      little->GetTabStripModel()->GetActiveWebContents();
+      mini->GetTabStripModel()->GetActiveWebContents();
 
   CloseBrowserSynchronously(browser());
   ASSERT_EQ(1u, GetBrowserCount());
 
-  BrowserWindowInterface* target = PromoteToNormalWindow(little);
+  BrowserWindowInterface* target = PromoteToNormalWindow(mini);
   ASSERT_TRUE(target);
-  ui_test_utils::WaitForBrowserToClose(little);
+  ui_test_utils::WaitForBrowserToClose(mini);
 
   EXPECT_EQ(BrowserWindowInterface::Type::TYPE_NORMAL, target->GetType());
   EXPECT_EQ(contents, target->GetTabStripModel()->GetActiveWebContents());
 }
 
-IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, ReducedAppMenu) {
-  BrowserWindowInterface* little = OpenLittleBrowserAndWait(GetTestUrl());
-  ASSERT_TRUE(little);
+IN_PROC_BROWSER_TEST_F(MiniBraveBrowserTest, ReducedAppMenu) {
+  BrowserWindowInterface* mini = OpenMiniBrowserAndWait(GetTestUrl());
+  ASSERT_TRUE(mini);
 
   BraveAppMenuModel model(
-      BrowserView::GetBrowserViewForBrowser(little)->toolbar(), little);
+      BrowserView::GetBrowserViewForBrowser(mini)->toolbar(), mini);
   model.Init();
-  EXPECT_EQ(0u, model.GetIndexOfCommandId(IDC_OPEN_LITTLE_BRAVE_IN_BRAVE));
+  EXPECT_EQ(0u, model.GetIndexOfCommandId(IDC_OPEN_MINI_BRAVE_IN_BRAVE));
   EXPECT_TRUE(model.GetIndexOfCommandId(IDC_NEW_WINDOW));
   EXPECT_TRUE(model.GetIndexOfCommandId(IDC_OPTIONS));
   EXPECT_FALSE(model.GetIndexOfCommandId(IDC_NEW_TAB));
@@ -316,63 +316,62 @@ IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, ReducedAppMenu) {
   BraveAppMenuModel normal_model(
       BrowserView::GetBrowserViewForBrowser(browser())->toolbar(), browser());
   normal_model.Init();
-  EXPECT_FALSE(
-      normal_model.GetIndexOfCommandId(IDC_OPEN_LITTLE_BRAVE_IN_BRAVE));
+  EXPECT_FALSE(normal_model.GetIndexOfCommandId(IDC_OPEN_MINI_BRAVE_IN_BRAVE));
   EXPECT_TRUE(normal_model.GetIndexOfCommandId(IDC_NEW_TAB));
 }
 
-IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest,
+IN_PROC_BROWSER_TEST_F(MiniBraveBrowserTest,
                        ExternalUrlsNeverOpenInPrivateWindows) {
   Profile* incognito =
       browser()->GetProfile()->GetPrimaryOTRProfile(/*create_if_needed=*/true);
   const size_t browser_count = GetBrowserCount();
 
-  OpenExternalUrlsInLittleBrave(incognito, {GetTestUrl()});
+  OpenExternalUrlsInMiniBrave(incognito, {GetTestUrl()});
 
   ASSERT_EQ(browser_count + 1, GetBrowserCount());
-  BrowserWindowInterface* little = FindLittleBrowser();
-  ASSERT_TRUE(little);
-  EXPECT_EQ(browser()->GetProfile(), little->GetProfile());
+  BrowserWindowInterface* mini = FindMiniBrowser();
+  ASSERT_TRUE(mini);
+  EXPECT_EQ(browser()->GetProfile(), mini->GetProfile());
 }
 
-IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, ExternalUrlFilter) {
+IN_PROC_BROWSER_TEST_F(MiniBraveBrowserTest, ExternalUrlFilter) {
   EXPECT_EQ(std::vector<GURL>({GetTestUrl()}),
-            GetExternalUrlsForLittleBrave({GetTestUrl()}));
+            GetExternalUrlsForMiniBrave({GetTestUrl()}));
   // Anything other than http(s) keeps opening the regular way.
   EXPECT_TRUE(
-      GetExternalUrlsForLittleBrave({GetTestUrl(), GURL("file:///tmp/a.html")})
+      GetExternalUrlsForMiniBrave({GetTestUrl(), GURL("file:///tmp/a.html")})
           .empty());
 
   g_browser_process->local_state()->SetBoolean(prefs::kOpenExternalLinks,
                                                false);
-  EXPECT_TRUE(GetExternalUrlsForLittleBrave({GetTestUrl()}).empty());
+  EXPECT_TRUE(GetExternalUrlsForMiniBrave({GetTestUrl()}).empty());
 
-  // Turning Little Brave off in settings also keeps links out of it.
+  // Turning Mini Brave off in settings also keeps links out of it.
   g_browser_process->local_state()->SetBoolean(prefs::kOpenExternalLinks, true);
-  EXPECT_FALSE(GetExternalUrlsForLittleBrave({GetTestUrl()}).empty());
+  EXPECT_FALSE(GetExternalUrlsForMiniBrave({GetTestUrl()}).empty());
   g_browser_process->local_state()->SetBoolean(prefs::kEnabled, false);
-  EXPECT_TRUE(GetExternalUrlsForLittleBrave({GetTestUrl()}).empty());
+  EXPECT_TRUE(GetExternalUrlsForMiniBrave({GetTestUrl()}).empty());
 }
 
-IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, HotkeyOpensCollapsedLauncher) {
+IN_PROC_BROWSER_TEST_F(MiniBraveBrowserTest, HotkeyOpensCollapsedLauncher) {
   const size_t browser_count = GetBrowserCount();
-  OpenLittleBraveFromHotkey();
+  OpenMiniBraveFromHotkey();
   ASSERT_EQ(browser_count + 1, GetBrowserCount());
 
-  BrowserWindowInterface* little = FindLittleBrowser();
-  ASSERT_TRUE(little);
-  EXPECT_EQ(browser()->GetProfile(), little->GetProfile());
+  BrowserWindowInterface* mini = FindMiniBrowser();
+  ASSERT_TRUE(mini);
+  EXPECT_EQ(browser()->GetProfile(), mini->GetProfile());
 
-  LittleBraveLauncher* launcher = LittleBraveLauncher::From(little);
+  MiniBraveLauncher* launcher = MiniBraveLauncher::From(mini);
   ASSERT_TRUE(launcher);
   EXPECT_TRUE(launcher->IsCollapsed());
-  EXPECT_FALSE(LittleBraveLauncher::From(browser()));
+  EXPECT_FALSE(MiniBraveLauncher::From(browser()));
   // The blank page's URL doesn't become the window title.
-  EXPECT_EQ(u"Little Brave",
-            WindowMetadataController::From(little)->GetWindowTitleForCurrentTab(
+  EXPECT_EQ(u"Mini Brave",
+            WindowMetadataController::From(mini)->GetWindowTitleForCurrentTab(
                 /*include_app_name=*/true));
 
-  BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(little);
+  BrowserView* browser_view = BrowserView::GetBrowserViewForBrowser(mini);
   auto* toolbar = views::AsViewClass<BraveToolbarView>(browser_view->toolbar());
   EXPECT_FALSE(toolbar->open_in_brave_button()->GetVisible());
   EXPECT_FALSE(toolbar->app_menu_button()->GetVisible());
@@ -382,12 +381,12 @@ IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, HotkeyOpensCollapsedLauncher) {
   EXPECT_LT(collapsed_height, 200);
 
   // Pressing the hotkey again goes back to the same launcher.
-  OpenLittleBraveFromHotkey();
+  OpenMiniBraveFromHotkey();
   EXPECT_EQ(browser_count + 1, GetBrowserCount());
 
   // Navigating expands the window and ends the launcher.
   content::WebContents* contents =
-      little->GetTabStripModel()->GetActiveWebContents();
+      mini->GetTabStripModel()->GetActiveWebContents();
   ASSERT_TRUE(content::NavigateToURL(contents, GetTestUrl()));
   EXPECT_FALSE(launcher->IsCollapsed());
   EXPECT_TRUE(toolbar->open_in_brave_button()->GetVisible());
@@ -396,11 +395,11 @@ IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, HotkeyOpensCollapsedLauncher) {
             collapsed_height);
 
   // Once expanded, the hotkey opens a new launcher.
-  OpenLittleBraveFromHotkey();
+  OpenMiniBraveFromHotkey();
   EXPECT_EQ(browser_count + 2, GetBrowserCount());
 }
 
-IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest,
+IN_PROC_BROWSER_TEST_F(MiniBraveBrowserTest,
                        ClosingCollapsedLauncherKeepsWindowPlacement) {
   PrefService* prefs = browser()->GetProfile()->GetPrefs();
   base::DictValue placement;
@@ -410,40 +409,39 @@ IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest,
   placement.Set("bottom", 720);
   prefs->SetDict(prefs::kWindowPlacement, placement.Clone());
 
-  OpenLittleBraveFromHotkey();
-  BrowserWindowInterface* little = FindLittleBrowser();
-  ASSERT_TRUE(little);
-  ASSERT_TRUE(LittleBraveLauncher::From(little)->IsCollapsed());
+  OpenMiniBraveFromHotkey();
+  BrowserWindowInterface* mini = FindMiniBrowser();
+  ASSERT_TRUE(mini);
+  ASSERT_TRUE(MiniBraveLauncher::From(mini)->IsCollapsed());
 
   // Closing the tab closes the collapsed window.
-  little->GetTabStripModel()->CloseAllTabs();
-  ui_test_utils::WaitForBrowserToClose(little);
+  mini->GetTabStripModel()->CloseAllTabs();
+  ui_test_utils::WaitForBrowserToClose(mini);
 
   EXPECT_EQ(placement, prefs->GetDict(prefs::kWindowPlacement));
 }
 
-IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest,
-                       HotkeyNeverOpensInPrivateWindows) {
+IN_PROC_BROWSER_TEST_F(MiniBraveBrowserTest, HotkeyNeverOpensInPrivateWindows) {
   BrowserWindowInterface* incognito_browser = CreateIncognitoBrowser();
   incognito_browser->GetWindow()->Activate();
   const size_t browser_count = GetBrowserCount();
 
-  OpenLittleBraveFromHotkey();
+  OpenMiniBraveFromHotkey();
   ASSERT_EQ(browser_count + 1, GetBrowserCount());
 
-  BrowserWindowInterface* little = FindLittleBrowser();
-  ASSERT_TRUE(little);
-  EXPECT_EQ(browser()->GetProfile(), little->GetProfile());
+  BrowserWindowInterface* mini = FindMiniBrowser();
+  ASSERT_TRUE(mini);
+  EXPECT_EQ(browser()->GetProfile(), mini->GetProfile());
 }
 
-IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest,
+IN_PROC_BROWSER_TEST_F(MiniBraveBrowserTest,
                        ProfileButtonShowsWithMultipleProfiles) {
-  BrowserWindowInterface* little = OpenLittleBrowserAndWait(GetTestUrl());
-  ASSERT_TRUE(little);
+  BrowserWindowInterface* mini = OpenMiniBrowserAndWait(GetTestUrl());
+  ASSERT_TRUE(mini);
 
   auto* toolbar = views::AsViewClass<BraveToolbarView>(
-      BrowserView::GetBrowserViewForBrowser(little)->toolbar());
-  LittleBraveProfileButton* button = toolbar->little_brave_profile_button();
+      BrowserView::GetBrowserViewForBrowser(mini)->toolbar());
+  MiniBraveProfileButton* button = toolbar->mini_brave_profile_button();
   ASSERT_TRUE(button);
   // Right before the app menu.
   EXPECT_EQ(*toolbar->GetIndexOf(button) + 1,
@@ -456,20 +454,20 @@ IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest,
 
   auto* normal_toolbar = views::AsViewClass<BraveToolbarView>(
       BrowserView::GetBrowserViewForBrowser(browser())->toolbar());
-  EXPECT_FALSE(normal_toolbar->little_brave_profile_button());
+  EXPECT_FALSE(normal_toolbar->mini_brave_profile_button());
 }
 
-IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest,
+IN_PROC_BROWSER_TEST_F(MiniBraveBrowserTest,
                        SwitchingProfileReopensPageAndIsRemembered) {
   Profile* second_profile = CreateSecondProfile();
-  BrowserWindowInterface* little = OpenLittleBrowserAndWait(GetTestUrl());
-  ASSERT_TRUE(little);
+  BrowserWindowInterface* mini = OpenMiniBrowserAndWait(GetTestUrl());
+  ASSERT_TRUE(mini);
   EXPECT_TRUE(GetChosenProfilePath().empty());
 
-  ReopenInProfile(little, second_profile->GetPath());
-  ui_test_utils::WaitForBrowserToClose(little);
+  ReopenInProfile(mini, second_profile->GetPath());
+  ui_test_utils::WaitForBrowserToClose(mini);
 
-  BrowserWindowInterface* reopened = FindLittleBrowser();
+  BrowserWindowInterface* reopened = FindMiniBrowser();
   ASSERT_TRUE(reopened);
   EXPECT_EQ(second_profile, reopened->GetProfile());
   EXPECT_EQ(
@@ -478,14 +476,14 @@ IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest,
   EXPECT_EQ(second_profile->GetPath(), GetChosenProfilePath());
 
   // Links from other apps and the hotkey now open in the picked profile.
-  OpenExternalUrlsInLittleBrave(browser()->GetProfile(), {GetTestUrl()});
-  EXPECT_EQ(2, CountLittleBrowsersForProfile(second_profile));
-  OpenLittleBraveFromHotkey();
-  EXPECT_EQ(3, CountLittleBrowsersForProfile(second_profile));
-  EXPECT_EQ(0, CountLittleBrowsersForProfile(browser()->GetProfile()));
+  OpenExternalUrlsInMiniBrave(browser()->GetProfile(), {GetTestUrl()});
+  EXPECT_EQ(2, CountMiniBrowsersForProfile(second_profile));
+  OpenMiniBraveFromHotkey();
+  EXPECT_EQ(3, CountMiniBrowsersForProfile(second_profile));
+  EXPECT_EQ(0, CountMiniBrowsersForProfile(browser()->GetProfile()));
 }
 
-IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, SettingsContentSection) {
+IN_PROC_BROWSER_TEST_F(MiniBraveBrowserTest, SettingsContentSection) {
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       browser(), chrome::GetSettingsUrl("braveContent")));
   content::WebContents* contents =
@@ -495,7 +493,7 @@ IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, SettingsContentSection) {
                             content::JsReplace(
                                 kGetExternalLinksToggleDisabledScript, false)));
 
-  // The external links toggle only applies while Little Brave is on.
+  // The external links toggle only applies while Mini Brave is on.
   g_browser_process->local_state()->SetBoolean(prefs::kEnabled, false);
   EXPECT_EQ(true,
             content::EvalJs(contents,
@@ -503,17 +501,17 @@ IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, SettingsContentSection) {
                                 kGetExternalLinksToggleDisabledScript, true)));
 }
 
-class LittleBraveDisabledBrowserTest : public InProcessBrowserTest {
+class MiniBraveDisabledBrowserTest : public InProcessBrowserTest {
  public:
-  LittleBraveDisabledBrowserTest() {
-    feature_list_.InitAndDisableFeature(features::kLittleBrave);
+  MiniBraveDisabledBrowserTest() {
+    feature_list_.InitAndDisableFeature(features::kMiniBrave);
   }
 
  private:
   base::test::ScopedFeatureList feature_list_;
 };
 
-IN_PROC_BROWSER_TEST_F(LittleBraveDisabledBrowserTest,
+IN_PROC_BROWSER_TEST_F(MiniBraveDisabledBrowserTest,
                        NoSettingsSectionWithoutFlag) {
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       browser(), chrome::GetSettingsUrl("braveContent")));
@@ -525,21 +523,21 @@ IN_PROC_BROWSER_TEST_F(LittleBraveDisabledBrowserTest,
 }
 
 #if BUILDFLAG(IS_WIN)
-IN_PROC_BROWSER_TEST_F(LittleBraveBrowserTest, WindowsShellLinkOpensLittle) {
+IN_PROC_BROWSER_TEST_F(MiniBraveBrowserTest, WindowsShellLinkOpensMini) {
   base::CommandLine command_line = base::CommandLine::FromString(
       L"brave.exe --single-argument " + base::UTF8ToWide(GetTestUrl().spec()));
   const size_t browser_count = GetBrowserCount();
 
-  EXPECT_TRUE(MaybeOpenCommandLineUrlInLittleBrave(browser()->GetProfile(),
-                                                   command_line));
+  EXPECT_TRUE(MaybeOpenCommandLineUrlInMiniBrave(browser()->GetProfile(),
+                                                 command_line));
   EXPECT_EQ(browser_count + 1, GetBrowserCount());
 
   // A URL typed in a terminal opens the regular way.
   base::CommandLine typed_url = base::CommandLine::FromString(
       L"brave.exe " + base::UTF8ToWide(GetTestUrl().spec()));
   EXPECT_FALSE(
-      MaybeOpenCommandLineUrlInLittleBrave(browser()->GetProfile(), typed_url));
+      MaybeOpenCommandLineUrlInMiniBrave(browser()->GetProfile(), typed_url));
 }
 #endif  // BUILDFLAG(IS_WIN)
 
-}  // namespace little_brave
+}  // namespace mini_brave

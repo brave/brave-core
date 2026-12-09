@@ -56,28 +56,28 @@ export class BraveSettingsGettingStarted extends
         type: Boolean,
         computed: 'computeIsLoggedOutWithoutVerification_(accountState_)',
       },
-      isLittleBraveEnabled_: {
+      isMiniBraveEnabled_: {
         type: Boolean,
-        value: () => loadTimeData.getBoolean('isLittleBraveEnabled'),
+        value: () => loadTimeData.getBoolean('isMiniBraveEnabled'),
       },
-      littleBraveEnabledPref_: Object,
+      miniBraveEnabledPref_: Object,
     }
   }
 
   declare private accountBrowserProxy_: BraveAccountRowBrowserProxy|null
   declare private accountState_: AccountState|null
   declare private isLoggedOutWithoutVerification_: boolean
-  declare private isLittleBraveEnabled_: boolean
-  declare private littleBraveEnabledPref_:
+  declare private isMiniBraveEnabled_: boolean
+  declare private miniBraveEnabledPref_:
       chrome.settingsPrivate.PrefObject<boolean>|undefined
   private accountStateListenerId_: number|null = null
 
   override connectedCallback() {
     super.connectedCallback()
 
-    if (this.isLittleBraveEnabled_) {
-      // Little Brave is turned on or off from Settings > Content.
-      this.mirrorPref('brave.little_brave.enabled', 'littleBraveEnabledPref_')
+    if (this.isMiniBraveEnabled_) {
+      // Mini Brave is turned on or off from Settings > Content.
+      this.mirrorPref('brave.mini_brave.enabled', 'miniBraveEnabledPref_')
     }
 
     if (!loadTimeData.getBoolean('isBraveAccountEnabled')) {
@@ -110,7 +110,7 @@ export class BraveSettingsGettingStarted extends
     this.accountBrowserProxy_.authenticationObserverCallbackRouter.$.close()
   }
 
-  private shouldShowLittleBraveRows_(
+  private shouldShowMiniBraveRows_(
       featureEnabled: boolean, turnedOn: boolean|undefined) {
     return featureEnabled && !!turnedOn
   }

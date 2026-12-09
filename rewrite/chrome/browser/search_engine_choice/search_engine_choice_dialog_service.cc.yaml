@@ -4,11 +4,11 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
-  - description: 'Never show the search engine choice dialog in Little Brave.'
+  - description: 'Never show the search engine choice dialog in Mini Brave.'
     regex:
       re_pattern: '(IsBrowserTypeSupported\([^)]*\)\s*\{\s*switch[^{]*\{)'
       re_flags: [DOTALL]
       replace: |-
         \1
-            case BrowserWindowInterface::Type::TYPE_LITTLE:
+            case BrowserWindowInterface::Type::TYPE_MINI:
               return false;

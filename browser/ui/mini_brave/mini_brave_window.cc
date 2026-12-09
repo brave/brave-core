@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "brave/browser/ui/little_brave/little_brave_window.h"
+#include "brave/browser/ui/mini_brave/mini_brave_window.h"
 
 #include <algorithm>
 #include <memory>
@@ -13,10 +13,10 @@
 #include "base/files/file_path.h"
 #include "base/functional/bind.h"
 #include "base/memory/weak_ptr.h"
-#include "brave/browser/ui/little_brave/little_brave_launcher.h"
-#include "brave/browser/ui/little_brave/little_brave_prefs.h"
-#include "brave/browser/ui/little_brave/little_brave_profile.h"
-#include "brave/browser/ui/little_brave/little_brave_utils.h"
+#include "brave/browser/ui/mini_brave/mini_brave_launcher.h"
+#include "brave/browser/ui/mini_brave/mini_brave_prefs.h"
+#include "brave/browser/ui/mini_brave/mini_brave_profile.h"
+#include "brave/browser/ui/mini_brave/mini_brave_utils.h"
 #include "brave/components/containers/buildflags/buildflags.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
@@ -44,7 +44,7 @@
 #include "url/origin.h"
 #include "url/url_constants.h"
 
-namespace little_brave {
+namespace mini_brave {
 
 namespace {
 
@@ -52,7 +52,7 @@ constexpr int kDefaultWidth = 1000;
 constexpr int kDefaultHeight = 700;
 
 // Returns centered default bounds on the display new windows open on, or an
-// empty rect when the user already has a saved Little Brave window placement.
+// empty rect when the user already has a saved Mini Brave window placement.
 gfx::Rect GetInitialBounds(Profile* profile) {
   if (!profile->GetPrefs()->GetDict(prefs::kWindowPlacement).empty()) {
     return gfx::Rect();
@@ -92,31 +92,31 @@ BrowserWindowInterface* FindTargetNormalBrowser(Profile* profile) {
   return on_current_workspace ? on_current_workspace : any;
 }
 
-void ReopenInLoadedProfile(base::WeakPtr<BrowserWindowInterface> little_browser,
+void ReopenInLoadedProfile(base::WeakPtr<BrowserWindowInterface> mini_browser,
                            const GURL& url,
                            Profile* profile) {
-  if (!little_browser || !CanOpenLittleBrowserForProfile(profile)) {
+  if (!mini_browser || !CanOpenMiniBrowserForProfile(profile)) {
     return;
   }
-  BrowserWindowInterface* reopened = OpenLittleBrowser(
+  BrowserWindowInterface* reopened = OpenMiniBrowser(
       profile, url,
       {.focus_omnibox = url.is_empty(),
-       .bounds = little_browser->GetWindow()->GetRestoredBounds()});
+       .bounds = mini_browser->GetWindow()->GetRestoredBounds()});
   if (!reopened) {
     return;
   }
   SetChosenProfilePath(profile->GetPath());
   // Closed only once the new window is open, so that the browser doesn't quit
   // in between for having no windows.
-  little_browser->GetWindow()->Close();
+  mini_browser->GetWindow()->Close();
 }
 
 }  // namespace
 
-BrowserWindowInterface* OpenLittleBrowser(Profile* profile,
-                                          const GURL& url,
-                                          const OpenParams& params) {
-  CHECK(CanOpenLittleBrowserForProfile(profile));
+BrowserWindowInterface* OpenMiniBrowser(Profile* profile,
+                                        const GURL& url,
+                                        const OpenParams& params) {
+  CHECK(CanOpenMiniBrowserForProfile(profile));
 
   if (GetBrowserWindowCreationStatusForProfile(*profile) !=
       BrowserWindowInterface::CreationStatus::kOk) {
@@ -124,9 +124,9 @@ BrowserWindowInterface* OpenLittleBrowser(Profile* profile,
   }
 
   BrowserWindowCreateParams create_params(
-      BrowserWindowInterface::Type::TYPE_LITTLE, profile,
+      BrowserWindowInterface::Type::TYPE_MINI, profile,
       /*from_user_gesture=*/true);
-  // Little Brave windows are never restored, and opening one must not restore
+  // Mini Brave windows are never restored, and opening one must not restore
   // the previous session either.
   create_params.omit_from_session_restore = true;
   create_params.should_trigger_session_restore = false;
@@ -155,7 +155,7 @@ BrowserWindowInterface* OpenLittleBrowser(Profile* profile,
   Navigate(&nav_params);
 
   if (params.launcher) {
-    if (LittleBraveLauncher* launcher = LittleBraveLauncher::From(browser)) {
+    if (MiniBraveLauncher* launcher = MiniBraveLauncher::From(browser)) {
       launcher->ShowCollapsed();
     } else {
       // No views UI (e.g. WebUI browser windows): show it like any other.
@@ -170,20 +170,20 @@ BrowserWindowInterface* OpenLittleBrowser(Profile* profile,
 }
 
 BrowserWindowInterface* PromoteToNormalWindow(
-    BrowserWindowInterface* little_browser) {
-  CHECK(IsLittleBrowser(little_browser));
+    BrowserWindowInterface* mini_browser) {
+  CHECK(IsMiniBrowser(mini_browser));
 
-  TabStripModel* source = little_browser->GetTabStripModel();
+  TabStripModel* source = mini_browser->GetTabStripModel();
   if (source->empty()) {
     return nullptr;
   }
 
-  Profile* profile = little_browser->GetProfile();
+  Profile* profile = mini_browser->GetProfile();
   BrowserWindowInterface* target = FindTargetNormalBrowser(profile);
   if (!target) {
     // Create the target before detaching the tab: closing the last window
     // could otherwise start shutting the browser down. This may be the first
-    // normal window since a cold start that only opened Little Brave, in which
+    // normal window since a cold start that only opened Mini Brave, in which
     // case the previous session is restored here.
     if (GetBrowserWindowCreationStatusForProfile(*profile) !=
         BrowserWindowInterface::CreationStatus::kOk) {
@@ -213,11 +213,11 @@ BrowserWindowInterface* PromoteToNormalWindow(
   return target;
 }
 
-void ReopenInProfile(BrowserWindowInterface* little_browser,
+void ReopenInProfile(BrowserWindowInterface* mini_browser,
                      const base::FilePath& profile_path) {
-  CHECK(IsLittleBrowser(little_browser));
+  CHECK(IsMiniBrowser(mini_browser));
 
-  if (little_browser->GetProfile()->GetPath() == profile_path) {
+  if (mini_browser->GetProfile()->GetPath() == profile_path) {
     SetChosenProfilePath(profile_path);
     return;
   }
@@ -229,7 +229,7 @@ void ReopenInProfile(BrowserWindowInterface* little_browser,
 
   GURL url;
   if (content::WebContents* contents =
-          little_browser->GetTabStripModel()->GetActiveWebContents()) {
+          mini_browser->GetTabStripModel()->GetActiveWebContents()) {
     url = contents->GetVisibleURL();
   }
   if (url.IsAboutBlank()) {
@@ -238,13 +238,12 @@ void ReopenInProfile(BrowserWindowInterface* little_browser,
 
   profile_manager->LoadProfileByPath(
       profile_path, /*incognito=*/false,
-      base::BindOnce(&ReopenInLoadedProfile, little_browser->GetWeakPtr(),
-                     url));
+      base::BindOnce(&ReopenInLoadedProfile, mini_browser->GetWeakPtr(), url));
 }
 
 void NavigateInReplacedTab(NavigateParams* params) {
   BrowserWindowInterface* browser = params->browser;
-  CHECK(IsLittleBrowser(browser));
+  CHECK(IsMiniBrowser(browser));
 
   TabStripModel* tab_strip = browser->GetTabStripModel();
   tabs::TabInterface* replaced_tab = tab_strip->GetActiveTab();
@@ -281,4 +280,4 @@ void NavigateInReplacedTab(NavigateParams* params) {
   }
 }
 
-}  // namespace little_brave
+}  // namespace mini_brave

@@ -36,9 +36,9 @@ class TabStripComboButton;
 class ToolbarButton;
 class WalletButton;
 
-namespace little_brave {
-class LittleBraveProfileButton;
-}  // namespace little_brave
+namespace mini_brave {
+class MiniBraveProfileButton;
+}  // namespace mini_brave
 
 class BraveToolbarView : public ToolbarView,
                          public ProfileAttributesStorage::Observer {
@@ -62,8 +62,8 @@ class BraveToolbarView : public ToolbarView,
   }
   TabStripComboButton* combo_button() const { return combo_button_; }
   ToolbarButton* open_in_brave_button() const { return open_in_brave_button_; }
-  little_brave::LittleBraveProfileButton* little_brave_profile_button() const {
-    return little_brave_profile_button_;
+  mini_brave::MiniBraveProfileButton* mini_brave_profile_button() const {
+    return mini_brave_profile_button_;
   }
 #if BUILDFLAG(ENABLE_AI_CHAT)
   AIChatButton* ai_chat_button() const { return ai_chat_button_; }
@@ -77,8 +77,8 @@ class BraveToolbarView : public ToolbarView,
 
   void UpdateHorizontalPadding();
 
-  // Hides everything but the location bar while a Little Brave window is
-  // collapsed to just its omnibox (see LittleBraveLauncher), and brings the
+  // Hides everything but the location bar while a Mini Brave window is
+  // collapsed to just its omnibox (see MiniBraveLauncher), and brings the
   // hidden views back when `collapsed` is false.
   void SetCollapsedToLocationBar(bool collapsed);
 
@@ -97,9 +97,9 @@ class BraveToolbarView : public ToolbarView,
   FRIEND_TEST_ALL_PREFIXES(BraveToolbarViewTest, ToolbarCornerRadiusTest);
   FRIEND_TEST_ALL_PREFIXES(BraveToolbarViewTest, ToolbarDividerNotShownTest);
 
-  // Sets up the toolbar of a Little Brave window: the upstream normal toolbar
+  // Sets up the toolbar of a Mini Brave window: the upstream normal toolbar
   // plus an "Open in Brave" button, without Brave's optional buttons.
-  void InitForLittleBrave();
+  void InitForMiniBrave();
 
   void ResetLocationBarBounds();
   void ResetBookmarkButtonBounds();
@@ -160,7 +160,7 @@ class BraveToolbarView : public ToolbarView,
 
   raw_ptr<ScreenshotButton> screenshot_button_ = nullptr;
   raw_ptr<ToolbarButton> open_in_brave_button_ = nullptr;
-  raw_ptr<little_brave::LittleBraveProfileButton> little_brave_profile_button_ =
+  raw_ptr<mini_brave::MiniBraveProfileButton> mini_brave_profile_button_ =
       nullptr;
   BooleanPrefMember show_screenshot_button_;
 

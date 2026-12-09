@@ -24,10 +24,10 @@ using LocationBarViewAlias = LocationBarView;
 
 namespace {
 
-// Little Brave windows use the normal toolbar, minus the buttons that don't
+// Mini Brave windows use the normal toolbar, minus the buttons that don't
 // apply to a single-tab window (see toolbar_view.cc.yaml).
-bool IsLittleBraveWindow(const BrowserWindowInterface* browser) {
-  return browser->GetType() == BrowserWindowInterface::Type::TYPE_LITTLE;
+bool IsMiniBraveWindow(const BrowserWindowInterface* browser) {
+  return browser->GetType() == BrowserWindowInterface::Type::TYPE_MINI;
 }
 
 }  // namespace
