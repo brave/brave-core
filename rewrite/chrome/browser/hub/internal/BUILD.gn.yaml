@@ -15,3 +15,12 @@ substitutions:
       target: java
       list_name: deps
       literal: brave_browser_hub_internal_java_deps
+
+  - description: |-
+      Let Brave's Robolectric tests depend on the hub internals.
+
+      They test the Brave hub classes the sources above add.
+    add_literal_to_list:
+      target: java
+      list_name: visibility
+      literal: '[ "//brave/android/junit:*" ]'
