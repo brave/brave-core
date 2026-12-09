@@ -637,6 +637,9 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
       <message name="IDS_BRAVE_NIGHT_MODE_TOOLBAR_BUTTON_TURN_OFF_FOR_SITE" desc="Tooltip for the Night Mode toolbar button while Night Mode applies to the current site. Clicking it turns Night Mode off for the site. Night Mode forces websites into a dark theme.">
         Turn off Night Mode for this site
       </message>
+      <message name="IDS_BRAVE_NIGHT_MODE_TOOLBAR_BUTTON_NEEDS_DARK_THEME" desc="Tooltip for the disabled Night Mode toolbar button while the browser uses a light theme, either the Light theme or the Device theme with a light OS theme. Night Mode only darkens websites while the browser uses a dark theme. Night Mode forces websites into a dark theme.">
+        Night Mode only works with a dark theme
+      </message>
       <message name="IDS_BRAVE_NIGHT_MODE_TOOLBAR_BUTTON_NOT_APPLICABLE" desc="Tooltip for the disabled Night Mode toolbar button while Night Mode is on but the current page is a built-in browser page, such as Settings, which Night Mode never darkens. Night Mode forces websites into a dark theme.">
         Night Mode doesn't apply to this page
       </message>
