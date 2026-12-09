@@ -25,7 +25,6 @@ TEST(BraveDownloadProtectionDelegateAndroidTest, ApkCheckOff) {
   item.browser_context = &profile;
 
   DownloadProtectionDelegateAndroid delegate;
-  delegate.SetNextShouldSampleForTesting(true);
   EXPECT_FALSE(delegate.MayCheckFileSystemAccessWrite(&item));
 }
 
