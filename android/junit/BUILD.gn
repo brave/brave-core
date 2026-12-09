@@ -240,6 +240,8 @@ if (is_android) {
       "//chrome/android/junit:chrome_junit_tests_helper",
       "//chrome/browser/settings:search_java",
       "//components/browser_ui/settings/android:java",
+      "//components/prefs/android:java",
+      "//components/user_prefs/android:java",
       "//third_party/androidx:androidx_slidingpanelayout_slidingpanelayout_java",
       "//ui/android:ui_no_recycler_view_java",
     ]
