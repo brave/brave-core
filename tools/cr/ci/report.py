@@ -63,7 +63,7 @@ def _collect(checks: github.PullRequestChecks) -> list[CheckFailures]:
         builds: list[FailedBuild] = []
         error = ''
         try:
-            builds = systems.failed_builds(check.url)
+            builds = systems.failed_builds(check.url, base=checks.base)
         except systems.Unsupported:
             error = f'{check.system or "unknown"} checks are not read'
         except CredentialsError:
