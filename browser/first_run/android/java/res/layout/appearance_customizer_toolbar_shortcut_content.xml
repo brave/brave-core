@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 The Brave Authors. All rights reserved.
+     This Source Code Form is subject to the terms of the Mozilla Public
+     License, v. 2.0. If a copy of the MPL was not distributed with this file,
+     You can obtain one at https://mozilla.org/MPL/2.0/. -->
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/appearance_customizer_scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:paddingVertical="16dp"
+    android:background="@drawable/onboarding_card_background"
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:scrollbars="vertical"
+    android:fadeScrollbars="false">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            style="@style/HeadingH4"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="16dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="24dp"
+            android:text="@string/toolbar_shortcut"
+            android:textColor="@color/schemes_primary"
+            android:accessibilityHeading="true" />
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/appearance_customizer_show_toolbar_shortcut"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:paddingHorizontal="16dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:text="@string/appearance_customizer_show_toolbar_shortcut"
+                style="@style/LargeRegular"
+                android:textColor="@color/appearance_customizer_text_color"
+                android:paddingVertical="12dp"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toStartOf="@+id/appearance_customizer_show_toolbar_shortcut_switch" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/appearance_customizer_show_toolbar_shortcut_switch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:background="@null"
+                android:clickable="false"
+                android:focusable="false"
+                android:importantForAccessibility="no"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                tools:ignore="RtlSymmetry" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
+            android:background="@color/schemes_surface_container" />
+
+        <org.chromium.components.browser_ui.widget.RadioButtonWithDescriptionLayout
+            android:id="@+id/appearance_customizer_toolbar_shortcut_options"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight
+                android:id="@+id/appearance_customizer_toolbar_shortcut_new_tab"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="12dp"
+                app:backgroundStyle="none"
+                app:primaryTextAppearance="@style/AppearanceCustomizerOptionText"
+                app:primaryText="@string/adaptive_toolbar_button_preference_new_tab" />
+
+            <org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight
+                android:id="@+id/appearance_customizer_toolbar_shortcut_bookmarks"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="12dp"
+                app:backgroundStyle="none"
+                app:primaryTextAppearance="@style/AppearanceCustomizerOptionText"
+                app:primaryText="@string/menu_bookmarks" />
+
+            <org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight
+                android:id="@+id/appearance_customizer_toolbar_shortcut_history"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="12dp"
+                app:backgroundStyle="none"
+                app:primaryTextAppearance="@style/AppearanceCustomizerOptionText"
+                app:primaryText="@string/menu_history" />
+
+            <org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight
+                android:id="@+id/appearance_customizer_toolbar_shortcut_downloads"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="12dp"
+                app:backgroundStyle="none"
+                app:primaryTextAppearance="@style/AppearanceCustomizerOptionText"
+                app:primaryText="@string/menu_downloads" />
+
+            <org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight
+                android:id="@+id/appearance_customizer_toolbar_shortcut_leo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="12dp"
+                app:backgroundStyle="none"
+                app:primaryTextAppearance="@style/AppearanceCustomizerOptionText"
+                app:primaryText="@string/menu_brave_leo" />
+
+            <org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight
+                android:id="@+id/appearance_customizer_toolbar_shortcut_wallet"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="12dp"
+                app:backgroundStyle="none"
+                app:primaryTextAppearance="@style/AppearanceCustomizerOptionText"
+                app:primaryText="@string/menu_brave_wallet" />
+
+            <org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight
+                android:id="@+id/appearance_customizer_toolbar_shortcut_share"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="12dp"
+                app:backgroundStyle="none"
+                app:primaryTextAppearance="@style/AppearanceCustomizerOptionText"
+                app:primaryText="@string/adaptive_toolbar_button_preference_share" />
+
+            <org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight
+                android:id="@+id/appearance_customizer_toolbar_shortcut_voice_search"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="12dp"
+                app:backgroundStyle="none"
+                app:primaryTextAppearance="@style/AppearanceCustomizerOptionText"
+                app:primaryText="@string/adaptive_toolbar_button_preference_voice_search" />
+
+            <org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight
+                android:id="@+id/appearance_customizer_toolbar_shortcut_translate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="12dp"
+                app:backgroundStyle="none"
+                app:primaryTextAppearance="@style/AppearanceCustomizerOptionText"
+                app:primaryText="@string/adaptive_toolbar_button_preference_translate" />
+
+            <org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight
+                android:id="@+id/appearance_customizer_toolbar_shortcut_add_to_bookmarks"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="12dp"
+                app:backgroundStyle="none"
+                app:primaryTextAppearance="@style/AppearanceCustomizerOptionText"
+                app:primaryText="@string/adaptive_toolbar_button_preference_add_to_bookmarks" />
+        </org.chromium.components.browser_ui.widget.RadioButtonWithDescriptionLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

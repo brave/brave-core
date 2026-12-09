@@ -45,6 +45,7 @@
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="16dp"
                 app:backgroundStyle="none"
+                app:primaryTextAppearance="@style/AppearanceCustomizerOptionText"
                 app:primaryText="@string/address_bar_settings_bottom" />
 
             <org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight
@@ -53,6 +54,7 @@
                 android:layout_height="wrap_content"
                 android:paddingHorizontal="16dp"
                 app:backgroundStyle="none"
+                app:primaryTextAppearance="@style/AppearanceCustomizerOptionText"
                 app:primaryText="@string/address_bar_settings_top" />
         </org.chromium.components.browser_ui.widget.RadioButtonWithDescriptionLayout>
 
@@ -75,6 +77,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/appearance_customizer_show_bottom_toolbar"
                 style="@style/LargeRegular"
+                android:textColor="@color/appearance_customizer_text_color"
                 app:layout_constraintVertical_chainStyle="packed"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintBottom_toTopOf="@+id/appearance_customizer_bottom_toolbar_summary"
@@ -87,6 +90,7 @@
                 android:layout_height="wrap_content"
                 android:text="@string/brave_bottom_navigation_toolbar_disabled_summary"
                 style="@style/DefaultRegular"
+                android:textColor="@color/appearance_customizer_secondary_text_color"
                 app:layout_constraintTop_toBottomOf="@+id/appearance_customizer_bottom_toolbar_title"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="@+id/appearance_customizer_bottom_toolbar_title"
