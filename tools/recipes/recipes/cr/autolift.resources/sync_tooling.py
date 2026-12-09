@@ -15,7 +15,9 @@ the CI recipes in `tools/recipes/`), leaving out those cr<N> already has
              upstream culprit is cherry-picked, always without the milestone
              trackers (`tools/cr/codehealth/M<NNN>.md`), which belong to their
              own branch; a fixup goes by its target's culprit, and one with
-             only a tracker is skipped
+             only a tracker is skipped, as is one whose change cr<N>
+             already has (its added lines in the files, or its removed ones
+             gone), which would apply twice
     pending  a commit that conflicts, one citing a culprit (tied to the newer
              branch's Chromium), one touching other paths, and a Brockit
              marker on a picked commit are left for an agent to judge and
@@ -111,6 +113,20 @@ and no cherry-pick may be in progress. Then run `{rerun}` again, which picks
 whatever these unblocked, and repeat until it lists nothing as pending, or only
 commits you decided not to take; say which, and why, in the run's report.
 """
+
+
+def _significant(block: list[str]) -> bool:
+    """Whether `block` is long enough that finding it in a file is no
+    coincidence."""
+    return sum(len(line.strip()) for line in block) >= 40
+
+
+def _has_block(lines: list[str], block: list[str]) -> bool:
+    """Whether `block` is in `lines` as consecutive lines."""
+    return any(
+        lines[i : i + len(block)] == block
+        for i in range(len(lines) - len(block) + 1)
+    )
 
 
 def _git(repo: Path, *args: str, check: bool = True) -> str:
@@ -354,6 +370,79 @@ class SyncTooling:
             commit,
         ).split()
 
+    def _already_here(self, commit: str, trackers: list[str]) -> bool:
+        """Whether HEAD already has the change of `commit` outside `trackers`:
+        every hunk's added lines are in the file as one block, or its removed
+        lines are gone. Picking one that is would apply its hunks again beside
+        the first, so one too short to tell from a coincidence counts as not
+        here."""
+        diff = _git(
+            self.repo,
+            'show',
+            '--format=',
+            '--no-color',
+            '--no-renames',
+            '--unified=0',
+            commit,
+            '--',
+            ':(exclude)tools/cr/codehealth/M*.md',
+        )
+        head_files: dict[str, list[str] | None] = {}
+        path = ''
+        block: dict[str, list[str]] = {'-': [], '+': []}
+        hunks: list[tuple[str, list[str], list[str]]] = []
+
+        def end_hunk() -> None:
+            if block['-'] or block['+']:
+                hunks.append((path, block['-'], block['+']))
+            block['-'], block['+'] = [], []
+
+        in_header = False
+        old_path = ''
+        for line in diff.splitlines():
+            if line.startswith('diff --git '):
+                end_hunk()
+                in_header = True
+            elif in_header and line.startswith('--- '):
+                old_path = line[4:].removeprefix('a/')
+            elif in_header and line.startswith('+++ '):
+                new_path = line[4:].removeprefix('b/')
+                path = old_path if new_path == '/dev/null' else new_path
+            elif line.startswith('@@'):
+                end_hunk()
+                in_header = False
+            elif in_header and line.startswith('Binary files'):
+                return False
+            elif not in_header and line[:1] in ('-', '+'):
+                block[line[0]].append(line[1:])
+        end_hunk()
+        if not hunks:
+            return False
+        for path, removed, added in hunks:
+            if path in trackers:
+                continue
+            if path not in head_files:
+                try:
+                    head_files[path] = _git(
+                        self.repo, 'show', f'HEAD:{path}'
+                    ).splitlines()
+                except subprocess.CalledProcessError:
+                    head_files[path] = None
+            lines = head_files[path]
+            if lines is None:
+                # A file HEAD lacks has applied a deletion, and nothing else.
+                if added:
+                    return False
+                continue
+            evidence = []
+            if _significant(added):
+                evidence.append(_has_block(lines, added))
+            if _significant(removed):
+                evidence.append(not _has_block(lines, removed))
+            if not evidence or not all(evidence):
+                return False
+        return True
+
     def _pick(self, commit: str, trackers: list[str]) -> str | None:
         """Cherry-picks `commit` without `trackers`, committed with its message
         and author. Returns why it couldn't, or None."""
@@ -461,6 +550,8 @@ class SyncTooling:
                     why = (
                         'cites a culprit, or touches paths outside the tooling'
                     )
+                elif self._already_here(commit, trackers):
+                    why = 'empty'
                 else:
                     why = self._pick(commit, trackers)
                 seen.setdefault(subject, (commit, why is None, culprit))
