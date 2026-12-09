@@ -62,3 +62,4 @@ with the most recently changed data, and removes the others.
 | Conversions between prefs and specifics | `brave_news_sync_conversions.{h,cc}`                                     |
 | Sync bridge                             | `brave_news_sync_bridge.{h,cc}`                                          |
 | Service owning the bridge, and factory  | `brave_news_sync_service.{h,cc}`, `brave/browser/brave_news/`            |
+| Registration with the sync service      | `brave/browser/sync/brave_sync_controllers.{h,cc}`                       |
