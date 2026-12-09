@@ -1134,6 +1134,77 @@ extension Strings {
       value: "Group Options",
       comment: "Accessibility label for a button that opens a menu of actions for a tab group"
     )
+    public static let groupColorAccessibilityLabel = NSLocalizedString(
+      "tabGrid.groupColorAccessibilityLabel",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Group Color",
+      comment:
+        "Accessibility label for a button that opens a list of colors to choose from for a tab group. The button's value is the group's current color"
+    )
+    public static let groupColorGrey = NSLocalizedString(
+      "tabGrid.groupColorGrey",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Grey",
+      comment: "The name of a color a tab group can have"
+    )
+    public static let groupColorBlue = NSLocalizedString(
+      "tabGrid.groupColorBlue",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Blue",
+      comment: "The name of a color a tab group can have"
+    )
+    public static let groupColorRed = NSLocalizedString(
+      "tabGrid.groupColorRed",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Red",
+      comment: "The name of a color a tab group can have"
+    )
+    public static let groupColorYellow = NSLocalizedString(
+      "tabGrid.groupColorYellow",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Yellow",
+      comment: "The name of a color a tab group can have"
+    )
+    public static let groupColorGreen = NSLocalizedString(
+      "tabGrid.groupColorGreen",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Green",
+      comment: "The name of a color a tab group can have"
+    )
+    public static let groupColorPink = NSLocalizedString(
+      "tabGrid.groupColorPink",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Pink",
+      comment: "The name of a color a tab group can have"
+    )
+    public static let groupColorPurple = NSLocalizedString(
+      "tabGrid.groupColorPurple",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Purple",
+      comment: "The name of a color a tab group can have"
+    )
+    public static let groupColorCyan = NSLocalizedString(
+      "tabGrid.groupColorCyan",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Cyan",
+      comment: "The name of a color a tab group can have"
+    )
+    public static let groupColorOrange = NSLocalizedString(
+      "tabGrid.groupColorOrange",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Orange",
+      comment: "The name of a color a tab group can have"
+    )
     public static let backToTabsAccessibilityLabel = NSLocalizedString(
       "tabGrid.backToTabsAccessibilityLabel",
       tableName: "BraveShared",

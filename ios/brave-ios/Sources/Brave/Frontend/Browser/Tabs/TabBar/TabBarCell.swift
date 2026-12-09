@@ -54,6 +54,14 @@ class TabBarCell: UICollectionViewCell {
     }
   }
   weak var tab: (any TabState)?
+  /// The color of the group the tab is in. A tab outside of a group keeps the default colors.
+  var groupColor: TabGroupColor? {
+    didSet {
+      if groupColor != oldValue {
+        updateColors()
+      }
+    }
+  }
   weak var tabManager: TabManager? {
     didSet {
       updateColors()
@@ -88,9 +96,14 @@ class TabBarCell: UICollectionViewCell {
   private func updateColors() {
     let browserColors: any BrowserColors =
       tabManager?.privateBrowsingManager.browserColors ?? .standard
-    backgroundColor = browserColors.tabBarTabBackground
+    let activeBackground = browserColors.tabBarTabActiveBackground
+    backgroundColor =
+      groupColor?.blended(over: browserColors.tabBarTabBackground, fraction: 0.2)
+      ?? browserColors.tabBarTabBackground
     separatorLine.backgroundColor = browserColors.dividerSubtle
-    highlightView.backgroundColor = isSelected ? browserColors.tabBarTabActiveBackground : .clear
+    highlightView.backgroundColor =
+      isSelected
+      ? (groupColor?.blended(over: activeBackground, fraction: 0.4) ?? activeBackground) : .clear
     highlightView.layer.shadowOpacity = isSelected ? 0.05 : 0.0
     highlightView.layer.shadowColor = UIColor.black.cgColor
     closeButton.tintColor = browserColors.iconDefault

@@ -21,6 +21,7 @@ class TabGridViewModel {
   private(set) var items: [TabGridItem] = []
   private(set) var openGroup: TabGroup?
   private(set) var openGroupTitle = ""
+  private(set) var openGroupColor: TabGroupColor = .grey
   private(set) var openGroupItems: [TabGridItem] = []
   private(set) var openGroupSourceFrame: CGRect?
   @ObservationIgnored
@@ -351,6 +352,10 @@ class TabGridViewModel {
     tabManager.renameTabGroup(group, to: title)
   }
 
+  func setGroupColor(_ group: TabGroup, to color: TabGroupColor) {
+    tabManager.setTabGroupColor(group, to: color)
+  }
+
   /// Adds a new tab to the end of the group and selects it
   func addTab(in group: TabGroup) {
     withAnimation {
@@ -392,6 +397,7 @@ class TabGridViewModel {
     isOpenGroupRestored = false
     openGroup = nil
     openGroupTitle = ""
+    openGroupColor = .grey
     openGroupItems = []
   }
 
@@ -415,9 +421,10 @@ class TabGridViewModel {
       closeOpenGroup()
       return
     }
-    // Pick up a new title
+    // Pick up a new title or color
     openGroup = currentGroup
     openGroupTitle = currentGroup.title
+    openGroupColor = currentGroup.color
     openGroupItems = tabManager.tabs(in: currentGroup).map { TabGridItem.tab($0) }
   }
 
