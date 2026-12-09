@@ -85,8 +85,6 @@ class ScreenshotPreviewDialogDelegate : public views::DialogDelegate {
                        IDS_BRAVE_SCREENSHOT_PREVIEW_DIALOG_COPY_BUTTON));
     SetShowCloseButton(true);
 
-    // Same content margins Chrome's own screenshot-captured bubble uses
-    // (chrome/browser/ui/views/sharing_hub/screenshot_captured_bubble.cc).
     set_margins(views::LayoutProvider::Get()->GetDialogInsetsForContentType(
         views::DialogContentType::kControl, views::DialogContentType::kText));
 

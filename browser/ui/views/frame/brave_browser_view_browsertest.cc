@@ -16,6 +16,7 @@
 #include "brave/browser/infobars/brave_confirm_infobar_creator.h"
 #include "brave/browser/ui/bookmark/bookmark_helper.h"
 #include "brave/browser/ui/browser_commands.h"
+#include "brave/browser/ui/screenshot/features.h"
 #include "brave/browser/ui/screenshot/screenshot_controller.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
@@ -334,10 +335,9 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserViewTest,
   EXPECT_FALSE(HasBraveConfirmInfoBarView(infobar_container()));
 }
 
-// Cmd/Ctrl+Shift+S (IDC_SHARING_HUB_SCREENSHOT) should open Brave's own
-// screenshot bubble instead of upstream's Sharing Hub one, and should
-// temporarily reveal the screenshot toolbar button when it's hidden by the
-// "show screenshot button" pref, hiding it again once the bubble closes.
+// Cmd/Ctrl+Shift+S (IDC_SCREENSHOT) should open Brave's screenshot bubble, and
+// should temporarily reveal the screenshot toolbar button when it's hidden by
+// the "show screenshot button" pref, hiding it again once the bubble closes.
 IN_PROC_BROWSER_TEST_F(BraveBrowserViewTest,
                        ScreenshotCommandShowsBubbleAndTogglesButton) {
   ASSERT_FALSE(
@@ -350,8 +350,7 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserViewTest,
   const ui::Accelerator screenshot_accelerator(
       ui::VKEY_S, ui::EF_PLATFORM_ACCELERATOR | ui::EF_SHIFT_DOWN);
 
-  // Pressing the accelerator is handled by Brave (not passed through to
-  // upstream), reveals the button, and shows the bubble.
+  // Pressing the accelerator reveals the button, and shows the bubble.
   EXPECT_TRUE(browser_view()->AcceleratorPressed(screenshot_accelerator));
   EXPECT_TRUE(button->GetVisible());
 
@@ -367,7 +366,7 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserViewTest,
   // Other paths that trigger the same command should also show the bubble and
   // reveal the button temporarily.
   chrome::BrowserCommandController::From(browser())->ExecuteCommand(
-      IDC_SHARING_HUB_SCREENSHOT);
+      IDC_SCREENSHOT);
   EXPECT_TRUE(button->GetVisible());
 }
 
@@ -428,7 +427,7 @@ IN_PROC_BROWSER_TEST_P(BraveBrowserViewScreenshotCommandTest,
                        EnabledStateMatchesScreenshotMenuItem) {
   auto expect_matches_menu_item = [](BrowserWindowInterface* window) {
     auto* command_controller = chrome::BrowserCommandController::From(window);
-    EXPECT_EQ(command_controller->IsCommandEnabled(IDC_SHARING_HUB_SCREENSHOT),
+    EXPECT_EQ(command_controller->IsCommandEnabled(IDC_SCREENSHOT),
               command_controller->IsCommandEnabled(GetParam()));
   };
   expect_matches_menu_item(browser());
@@ -450,6 +449,34 @@ INSTANTIATE_TEST_SUITE_P(All,
                                return "FullPage";
                            }
                          });
+
+class BraveBrowserViewNoScreenshotButtonTest : public BraveBrowserViewTest {
+ public:
+  BraveBrowserViewNoScreenshotButtonTest() {
+    feature_list_.InitAndDisableFeature(screenshot::features::kBraveScreenshot);
+  }
+
+ private:
+  base::test::ScopedFeatureList feature_list_;
+};
+
+// Without the toolbar button there's no bubble to show, so the screenshot
+// command starts a selected-area capture instead.
+IN_PROC_BROWSER_TEST_F(BraveBrowserViewNoScreenshotButtonTest,
+                       ScreenshotCommandCapturesSelectedArea) {
+  ASSERT_FALSE(screenshot_button());
+
+  auto* controller = screenshot::ScreenshotController::From(browser());
+  ASSERT_TRUE(controller);
+  auto* web_contents = browser()->tab_strip_model()->GetActiveWebContents();
+  ASSERT_TRUE(controller->CanCapture(web_contents).has_value());
+
+  chrome::BrowserCommandController::From(browser())->ExecuteCommand(
+      IDC_SCREENSHOT);
+  ASSERT_FALSE(controller->CanCapture(web_contents).has_value());
+  EXPECT_EQ(screenshot::ScreenshotController::Error::kBusy,
+            controller->CanCapture(web_contents).error());
+}
 
 // Regression test: BraveBrowserView's constructor unconditionally hides the
 // window icon for normal browser windows (SetShowIcon(false)), because brave
