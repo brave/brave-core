@@ -19,6 +19,10 @@ AIChatEnterprisePolicyChecker::Evaluate(const GURL& url) const {
   return reason_;
 }
 
+bool AIChatEnterprisePolicyChecker::HasUrlPolicy() const {
+  return false;
+}
+
 const actor::EnterprisePolicyChecker*
 AIChatEnterprisePolicyChecker::NoEnterprisePolicyChecker() {
   static base::NoDestructor<AIChatEnterprisePolicyChecker> checker(
