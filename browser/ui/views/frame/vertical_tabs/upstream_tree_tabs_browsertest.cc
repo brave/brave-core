@@ -142,10 +142,7 @@ class UpstreamTreeTabsBrowserTest : public InProcessBrowserTest {
     if (!unpinned) {
       return false;
     }
-    const auto* collection =
-        std::get<tabs::ConstDanglingUntriagedTabCollection>(
-            unpinned->GetNodeData())
-            .get();
+    const tabs::TabCollection* collection = unpinned->GetTabCollection();
     const auto expected =
         tree_tab_view_utils::GetUnwrappedChildren(*collection);
     if (expected.size() != unpinned->children().size()) {
@@ -187,10 +184,7 @@ class UpstreamTreeTabsBrowserTest : public InProcessBrowserTest {
     if (!unpinned) {
       return "no unpinned node";
     }
-    const auto* collection =
-        std::get<tabs::ConstDanglingUntriagedTabCollection>(
-            unpinned->GetNodeData())
-            .get();
+    const tabs::TabCollection* collection = unpinned->GetTabCollection();
     std::string result = "expected:";
     for (const auto& child :
          tree_tab_view_utils::GetUnwrappedChildren(*collection)) {

@@ -5,12 +5,12 @@
 
 substitutions:
   - description: |-
-      Map Brave's TREE_NODE collection type in GetTypeFromNode().
+      Map Brave's TREE_NODE collection type in GetTypeFromHandle().
 
       TREE_NODE is Brave-specific type and we need to map collection and node types
     regex:
       re_pattern: |-
-        (TabCollectionNode::Type GetTypeFromNode\([^)]*\)\s*\{.*?\n\s*switch[^{]*\{)
+        (TabCollectionNode::Type GetTypeFromHandle\([^)]*\)\s*\{.*?\n\s*switch[^{]*\{)
       re_flags: [DOTALL]
       replace: |-
         \1
