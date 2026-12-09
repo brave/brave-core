@@ -42,6 +42,8 @@ import org.chromium.chrome.R;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.settings.MultiColumnSettings;
 import org.chromium.chrome.browser.settings.SettingsContainmentHelper;
+import org.chromium.components.prefs.PrefService;
+import org.chromium.components.user_prefs.UserPrefs;
 import org.chromium.ui.modaldialog.ModalDialogManager;
 
 /** Tests for {@link BraveSettingsSearchCoordinator}. */
@@ -65,6 +67,7 @@ public class BraveSettingsSearchCoordinatorTest {
     @Before
     public void setUp() {
         when(mProfile.getOriginalProfile()).thenReturn(mProfile);
+        UserPrefs.setPrefServiceForTesting(mProfile, PrefService.createForTesting());
         mActivity = Robolectric.buildActivity(FragmentActivity.class).create().get();
         mActivity.setTheme(R.style.Theme_Chromium_Settings);
 
@@ -129,7 +132,7 @@ public class BraveSettingsSearchCoordinatorTest {
     @After
     public void tearDown() {
         SettingsIndexDataHolder.resetForTesting();
-        RecentSearchQueue.getInstance().clear();
+        RecentSearchQueue.getInstance(mProfile).clear();
         ShadowLooper.idleMainLooper();
     }
 
