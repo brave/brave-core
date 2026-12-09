@@ -40,6 +40,8 @@
 #include "chrome/browser/profiles/profile_test_util.h"
 #include "chrome/browser/profiles/profile_window.h"
 #include "chrome/browser/search_engines/template_url_service_factory.h"
+#include "chrome/browser/themes/theme_service.h"
+#include "chrome/browser/themes/theme_service_factory.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
@@ -75,6 +77,8 @@
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/events/event.h"
+#include "ui/native_theme/mock_os_settings_provider.h"
+#include "ui/native_theme/native_theme.h"
 #include "ui/views/test/button_test_api.h"
 #include "ui/views/view.h"
 
@@ -706,6 +710,8 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest, NightModeButtonTogglesSite) {
   auto* prefs = browser()->GetProfile()->GetPrefs();
   NightModeButton* button = toolbar_view_->night_mode_button();
   ASSERT_TRUE(button);
+  ThemeServiceFactory::GetForProfile(browser()->GetProfile())
+      ->SetBrowserColorScheme(ThemeService::BrowserColorScheme::kDark);
   prefs->SetBoolean(night_mode::prefs::kShowNightModeButton, true);
   prefs->SetBoolean(prefs::kWebKitForceDarkModeEnabled, false);
 
@@ -765,6 +771,72 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest, NightModeButtonTogglesSite) {
   click();
   EXPECT_EQ(button->state_for_testing(),
             NightModeButton::State::kActiveForSite);
+}
+
+// Night Mode only darkens pages while the browser uses a dark theme, so the
+// button is disabled otherwise, in regular and private windows.
+IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest, NightModeButtonNeedsDarkTheme) {
+  ui::MockOsSettingsProvider os_settings_provider;
+  os_settings_provider.SetPreferredColorScheme(
+      ui::NativeTheme::PreferredColorScheme::kLight);
+  ThemeService* theme_service =
+      ThemeServiceFactory::GetForProfile(browser()->GetProfile());
+  theme_service->SetBrowserColorScheme(ThemeService::BrowserColorScheme::kDark);
+  auto* prefs = browser()->GetProfile()->GetPrefs();
+  prefs->SetBoolean(night_mode::prefs::kShowNightModeButton, true);
+  prefs->SetBoolean(prefs::kWebKitForceDarkModeEnabled, true);
+  NightModeButton* button = toolbar_view_->night_mode_button();
+  ASSERT_TRUE(button);
+
+  // Theme changes may reach the button asynchronously.
+  auto wait_for_state = [](NightModeButton* button,
+                           NightModeButton::State state) {
+    return base::test::RunUntil([&] {
+      return button->state_for_testing() == state &&
+             button->GetEnabled() ==
+                 (state != NightModeButton::State::kNeedsDarkTheme);
+    });
+  };
+
+  embedded_test_server()->ServeFilesFromSourceDirectory("chrome/test/data");
+  ASSERT_TRUE(embedded_test_server()->Start());
+  const GURL url = embedded_test_server()->GetURL("/simple.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
+  ASSERT_TRUE(wait_for_state(button, NightModeButton::State::kActiveForSite));
+
+  theme_service->SetBrowserColorScheme(
+      ThemeService::BrowserColorScheme::kLight);
+  ASSERT_TRUE(wait_for_state(button, NightModeButton::State::kNeedsDarkTheme));
+  EXPECT_EQ(button->GetTooltipText(),
+            l10n_util::GetStringUTF16(
+                IDS_BRAVE_NIGHT_MODE_TOOLBAR_BUTTON_NEEDS_DARK_THEME));
+
+  // With the Device theme, the button follows the OS theme.
+  theme_service->SetBrowserColorScheme(
+      ThemeService::BrowserColorScheme::kSystem);
+  os_settings_provider.SetPreferredColorScheme(
+      ui::NativeTheme::PreferredColorScheme::kDark);
+  ASSERT_TRUE(wait_for_state(button, NightModeButton::State::kActiveForSite));
+
+  // Private windows follow the browser theme too.
+  auto* private_browser = CreateIncognitoBrowser(browser()->GetProfile());
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(private_browser, url));
+  NightModeButton* private_button =
+      static_cast<BraveToolbarView*>(
+          BrowserView::GetBrowserViewForBrowser(private_browser)->toolbar())
+          ->night_mode_button();
+  ASSERT_TRUE(private_button);
+  ASSERT_TRUE(
+      wait_for_state(private_button, NightModeButton::State::kActiveForSite));
+
+  os_settings_provider.SetPreferredColorScheme(
+      ui::NativeTheme::PreferredColorScheme::kLight);
+  ASSERT_TRUE(
+      wait_for_state(private_button, NightModeButton::State::kNeedsDarkTheme));
+
+  theme_service->SetBrowserColorScheme(ThemeService::BrowserColorScheme::kDark);
+  ASSERT_TRUE(
+      wait_for_state(private_button, NightModeButton::State::kActiveForSite));
 }
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)

@@ -14,19 +14,25 @@
 #include "components/content_settings/core/browser/host_content_settings_map.h"
 #include "components/prefs/pref_change_registrar.h"
 #include "ui/base/metadata/metadata_header_macros.h"
+#include "ui/native_theme/native_theme.h"
+#include "ui/native_theme/native_theme_observer.h"
 
 class BrowserWindowInterface;
 
 // Turns Night Mode off for the active tab's site, or back on. Shows the
 // "theme-dark" icon while Night Mode darkens the site, and "theme-light"
-// otherwise.
+// otherwise. Disabled while the browser uses a light theme, since Night Mode
+// doesn't darken any page then.
 class NightModeButton : public ToolbarButton,
                         public CommandObserver,
-                        public content_settings::Observer {
+                        public content_settings::Observer,
+                        public ui::NativeThemeObserver {
   METADATA_HEADER(NightModeButton, ToolbarButton)
  public:
   // What the button reflects about the active tab.
   enum class State {
+    // The browser uses a light theme, so Night Mode doesn't darken any page.
+    kNeedsDarkTheme,
     // Night Mode is off.
     kOff,
     // Night Mode darkens the active tab's site.
@@ -42,7 +48,7 @@ class NightModeButton : public ToolbarButton,
   NightModeButton& operator=(const NightModeButton&) = delete;
   ~NightModeButton() override;
 
-  // Refreshes the icon and tooltip for the active tab's site.
+  // Refreshes the icon, tooltip and enabled state for the active tab's site.
   void UpdateState();
 
   State state_for_testing() const { return state_; }
@@ -59,10 +65,19 @@ class NightModeButton : public ToolbarButton,
       const ContentSettingsPattern& secondary_pattern,
       ContentSettingsTypeSet content_type_set) override;
 
+  // ToolbarButton:
+  void OnThemeChanged() override;
+
+  // ui::NativeThemeObserver:
+  void OnNativeThemeUpdated(ui::NativeTheme* observed_theme) override;
+
   State state_ = State::kOff;
+  bool command_enabled_ = false;
   PrefChangeRegistrar pref_change_registrar_;
   base::ScopedObservation<HostContentSettingsMap, content_settings::Observer>
       content_settings_observation_{this};
+  base::ScopedObservation<ui::NativeTheme, ui::NativeThemeObserver>
+      native_theme_observation_{this};
   raw_ptr<BrowserWindowInterface> browser_window_interface_;
 };
 

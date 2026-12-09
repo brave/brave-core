@@ -21,6 +21,7 @@ source_set("night_mode") {
       "//components/content_settings/core/browser",
       "//components/prefs",
       "//ui/base",
+      "//ui/native_theme",
     ]
 
     deps = [

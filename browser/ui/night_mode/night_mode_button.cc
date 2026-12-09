@@ -40,11 +40,14 @@ NightModeButton::NightModeButton(
   if (auto* map = HostContentSettingsMapFactory::GetForProfile(profile)) {
     content_settings_observation_.Observe(map);
   }
+  // The Device theme follows the OS theme. The browser window doesn't always
+  // propagate OS theme changes to its views, e.g. in private windows.
+  native_theme_observation_.Observe(ui::NativeTheme::GetInstanceForNativeUi());
 
   chrome::AddCommandObserver(browser_window_interface_,
                              IDC_TOGGLE_NIGHT_MODE_FOR_SITE, this);
-  SetEnabled(chrome::IsCommandEnabled(browser_window_interface_,
-                                      IDC_TOGGLE_NIGHT_MODE_FOR_SITE));
+  command_enabled_ = chrome::IsCommandEnabled(browser_window_interface_,
+                                              IDC_TOGGLE_NIGHT_MODE_FOR_SITE);
   UpdateState();
 }
 
@@ -66,7 +69,9 @@ void NightModeButton::UpdateState() {
     is_webui = contents->GetWebUI() != nullptr;
   }
 
-  if (!night_mode::IsEnabled(prefs)) {
+  if (!night_mode::BrowserUsesDarkTheme(*profile)) {
+    state_ = State::kNeedsDarkTheme;
+  } else if (!night_mode::IsEnabled(prefs)) {
     state_ = State::kOff;
   } else if (is_webui) {
     // Like UpdateNightModeWebPreferences(), WebUI is never darkened.
@@ -81,6 +86,9 @@ void NightModeButton::UpdateState() {
                                                 : kLeoThemeLightIcon);
   int tooltip_id = 0;
   switch (state_) {
+    case State::kNeedsDarkTheme:
+      tooltip_id = IDS_BRAVE_NIGHT_MODE_TOOLBAR_BUTTON_NEEDS_DARK_THEME;
+      break;
     case State::kOff:
       tooltip_id = IDS_BRAVE_NIGHT_MODE_TOOLBAR_BUTTON_TURN_ON;
       break;
@@ -97,6 +105,7 @@ void NightModeButton::UpdateState() {
   const std::u16string tooltip = l10n_util::GetStringUTF16(tooltip_id);
   SetTooltipText(tooltip);
   GetViewAccessibility().SetName(tooltip);
+  SetEnabled(command_enabled_ && state_ != State::kNeedsDarkTheme);
 }
 
 void NightModeButton::ButtonPressed() {
@@ -105,7 +114,8 @@ void NightModeButton::ButtonPressed() {
 }
 
 void NightModeButton::EnabledStateChangedForCommand(int id, bool enabled) {
-  SetEnabled(enabled);
+  command_enabled_ = enabled;
+  UpdateState();
 }
 
 void NightModeButton::OnContentSettingChanged(
@@ -115,6 +125,16 @@ void NightModeButton::OnContentSettingChanged(
   if (content_type_set.Contains(ContentSettingsType::AUTO_DARK_WEB_CONTENT)) {
     UpdateState();
   }
+}
+
+void NightModeButton::OnThemeChanged() {
+  ToolbarButton::OnThemeChanged();
+  // Browser theme changes, e.g. from Light to Dark.
+  UpdateState();
+}
+
+void NightModeButton::OnNativeThemeUpdated(ui::NativeTheme* observed_theme) {
+  UpdateState();
 }
 
 BEGIN_METADATA(NightModeButton)
