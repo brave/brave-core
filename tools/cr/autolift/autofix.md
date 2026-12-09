@@ -22,14 +22,16 @@ with the differences it lists.
    0: every check passed. Exit 3: nothing failed, but some checks are still
    running, left to a later run. Either way there is nothing to do: end the run
    there, printing the report. Don't publish, rerun or wait for the pending
-   checks; the tooling the run picked is picked again by the next run. Exit 2:
-   some failed. It prints a line per failed check and writes the detail to
-   `.autolift/cr<N>/ci-failures.md`: the builds behind each check (a TeamCity
-   aggregate's failed dependencies, a Jenkins run's first failed stage and its
-   unstable test stages, or its first aborted stage and why it was aborted, a
-   GitHub Actions job's failed steps), with their problems, failed tests and the
-   end of the failed step's log. Read that file, not the CI logs, and the logs
-   only for what it cuts:
+   checks; the tooling the run picked is picked again by the next run. Exit 5:
+   the CI rejected its credentials (an expired TeamCity or Jenkins token), so
+   nothing can be read: stop the run as failed, publishing nothing, so that
+   someone replaces the token. Exit 2: some failed. It prints a line per failed
+   check and writes the detail to `.autolift/cr<N>/ci-failures.md`: the builds
+   behind each check (a TeamCity aggregate's failed dependencies, a Jenkins
+   run's first failed stage and its unstable test stages, or its first aborted
+   stage and why it was aborted, a GitHub Actions job's failed steps), with
+   their problems, failed tests and the end of the failed step's log. Read that
+   file, not the CI logs, and the logs only for what it cuts:
    `vpython3 tools/cr/ci/cli.py log <build URL> --no-timestamps --output .autolift/cr<N>/<name>.log`
    writes a build's whole log, to read with `grep` or `tail -n`, without the
    timestamp on each of its lines, which costs context and rarely tells
@@ -52,7 +54,9 @@ with the differences it lists.
      problem (stale generated files, a build that switched tools: cr159:
      Android's "Run gn clean before switching from ninja to siso"), add
      `--remove-src-out`; when the rest of the workspace is, `--wipe-workspace`,
-     which takes much longer.
+     which takes much longer. A macOS build on a Linux host failing at a `SWIFT`
+     step with "`GLIBC_2.38' not found" (cr162) is the host's glibc, too old for
+     the hermetic Swift toolchain: no rerun helps; report it.
    - **Tests**: a test failing on several platforms, on every retry (TeamCity's
      "2 of 2 runs"), or since earlier builds ("failing since build", "failing
      for N builds") is broken, not flaky: fix it, unless its "History" lines
@@ -119,7 +123,11 @@ with the differences it lists.
      `ScopedFindDomainGraphForTesting` can be the two processes' PSLs
      disagreeing: the frozen list is only the browser's, and the real one makes
      `brave.app` a private registry, so a request to `support.brave.app` fails
-     `IsolationInfo` validation (cr160: `#brave-help-center-psl`).
+     `IsolationInfo` validation (cr160: `#brave-help-center-psl`). A renderer
+     DCHECK `!HasContentSettingsRules()` in
+     `BraveContentSettingsAgentImpl::GetBraveShieldsSettings()` comes from a
+     test navigating a bare `WebContents::Create()`, which has no Brave tab
+     helpers to send Shields settings (cr162: `#no-shields-observer`).
    - **Tracked in `M<N>.md`**, whatever the label: fix it, as
      [Scope](SKILL.md#scope) says.
    - **Build** (a compile, `gn`, lint or storybook step): reproduce it with the
