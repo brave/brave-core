@@ -17,8 +17,8 @@ import {
 } from 'chrome://password-manager/password_manager.js'
 import type {PrefToggleButtonElement} from 'chrome://password-manager/password_manager.js'
 import {assertEquals, assertFalse, assertTrue} from 'chrome://webui-test/chai_assert.js'
-import {flushTasks} from 'chrome://webui-test/polymer_test_util.js'
 import {TestOpenWindowProxy} from 'chrome://webui-test/test_open_window_proxy.js'
+import {microtasksFinished} from 'chrome://webui-test/test_util.js'
 
 // <if expr="is_win or is_macosx">
 import {TestPasskeysBrowserProxy} from './test_passkeys_browser_proxy.js'
@@ -63,7 +63,7 @@ suite('BraveSettingsSection', () => {
   async function createSettingsSection(): Promise<SettingsSectionElement> {
     const settings = document.createElement('settings-section')
     document.body.appendChild(settings)
-    await flushTasks()
+    await microtasksFinished()
     return settings
   }
 
