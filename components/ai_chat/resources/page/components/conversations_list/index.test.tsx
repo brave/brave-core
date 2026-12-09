@@ -112,6 +112,7 @@ async function renderWithGeneration(
   activeUuid: string,
   generationStates: { [uuid: string]: Mojom.ConversationGenerationState },
   list: React.ReactNode = <ConversationsList />,
+  isAIChatAgentProfile = false,
 ) {
   await renderConversationsList(
     <MockContext
@@ -119,6 +120,7 @@ async function renderWithGeneration(
         getConversations: () =>
           Promise.resolve({ conversations: mockConversations }),
       }}
+      aiChatOverrides={{ isAIChatAgentProfile }}
       initialState={{
         serviceState: { isStoragePrefEnabled: true },
         conversationState: { conversationUuid: activeUuid },
@@ -131,6 +133,13 @@ async function renderWithGeneration(
   await waitFor(() => {
     expect(screen.getByText('How to use TypeScript')).toBeInTheDocument()
   })
+}
+
+// The icon name of a row state indicator. Nala's Icon sets `name` as a
+// property, so jsdom has no attribute to query.
+function getIconName(indicator: HTMLElement) {
+  const icon = indicator.querySelector('leo-icon')
+  return icon && 'name' in icon ? icon.name : undefined
 }
 
 async function expectIndicators(
@@ -146,7 +155,9 @@ async function expectIndicators(
       completed,
     )
     expect(
-      screen.queryAllByTestId('awaiting-user-input-indicator').length,
+      screen
+        .queryAllByTestId('row-state-indicator')
+        .filter((el) => getIconName(el) === 'warning-triangle-filled').length,
     ).toBe(awaitingUserInput)
   })
 }
@@ -638,35 +649,49 @@ describe('ConversationsList', () => {
     it.each([
       [
         CG.kAwaitingUserInput,
+        false,
         'isAwaitingUserInput',
-        'awaiting-user-input-indicator',
+        'warning-triangle-filled',
       ],
-      [
-        CG.kAwaitingUserReply,
-        'isAwaitingUserReply',
-        'awaiting-user-reply-indicator',
-      ],
-      [CG.kFailed, 'isFailed', 'failed-indicator'],
-      [CG.kAgentGenerating, 'isAgentGenerating', 'agent-generating-indicator'],
+      [CG.kAwaitingUserReply, false, 'isAwaitingUserReply', 'help-filled'],
+      [CG.kFailed, false, 'isFailed', 'warning-octagon-filled'],
+      [CG.kGenerating, true, 'isAgentGenerating', 'leo-cursor-filled'],
     ])(
-      'tints the row and shows the icon for state %s',
-      async (state, rowClass, testId) => {
-        await renderWithGeneration('uuid-2', { 'uuid-1': state })
+      'tints the row and shows the icon for state %s (agent profile: %s)',
+      async (state, isAgentProfile, rowClass, icon) => {
+        await renderWithGeneration(
+          'uuid-2',
+          { 'uuid-1': state },
+          <ConversationsList />,
+          isAgentProfile,
+        )
         const row = screen.getByTestId('conversation-item-uuid-1')
         await waitFor(() => {
           expect(row).toHaveClass(rowClass)
-          expect(within(row).getByTestId(testId)).toBeInTheDocument()
+          expect(
+            getIconName(within(row).getByTestId('row-state-indicator')),
+          ).toBe(icon)
         })
+        expect(within(row).queryByTestId('generating-indicator')).toBeNull()
         expect(screen.getByTestId('conversation-item-uuid-2')).not.toHaveClass(
           rowClass,
         )
       },
     )
 
-    it.each([CG.kAwaitingUserReply, CG.kFailed, CG.kAgentGenerating])(
-      'shows no state %s on the active row',
-      async (state) => {
-        await renderWithGeneration('uuid-1', { 'uuid-1': state })
+    it.each([
+      [CG.kAwaitingUserReply, false],
+      [CG.kFailed, false],
+      [CG.kGenerating, true],
+    ])(
+      'shows no state %s on the active row (agent profile: %s)',
+      async (state, isAgentProfile) => {
+        await renderWithGeneration(
+          'uuid-1',
+          { 'uuid-1': state },
+          <ConversationsList />,
+          isAgentProfile,
+        )
         const row = screen.getByTestId('conversation-item-uuid-1')
         expect(row.className).not.toMatch(/is(AwaitingUser|Failed|Agent)/)
         expect(within(row).queryByRole('img')).not.toBeInTheDocument()

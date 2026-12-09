@@ -28,7 +28,6 @@ interface RowState {
   className: string
   icon: string
   label: string
-  testId: string
 }
 
 // Background states that tint the row and show an icon.
@@ -38,27 +37,42 @@ const ROW_STATES: Partial<Record<Mojom.ConversationGenerationState, RowState>> =
       className: styles.isAwaitingUserInput,
       icon: 'warning-triangle-filled',
       label: S.AI_CHAT_CONVERSATION_LIST_NEEDS_APPROVAL,
-      testId: 'awaiting-user-input-indicator',
     },
     [Mojom.ConversationGenerationState.kAwaitingUserReply]: {
       className: styles.isAwaitingUserReply,
       icon: 'help-filled',
       label: S.AI_CHAT_CONVERSATION_LIST_NEEDS_REPLY,
-      testId: 'awaiting-user-reply-indicator',
     },
     [Mojom.ConversationGenerationState.kFailed]: {
       className: styles.isFailed,
       icon: 'warning-octagon-filled',
       label: S.AI_CHAT_CONVERSATION_LIST_FAILED,
-      testId: 'failed-indicator',
-    },
-    [Mojom.ConversationGenerationState.kAgentGenerating]: {
-      className: styles.isAgentGenerating,
-      icon: 'leo-cursor-filled',
-      label: S.AI_CHAT_CONVERSATION_LIST_AGENT_GENERATING,
-      testId: 'agent-generating-indicator',
     },
   }
+
+// Only the agent profile runs the content agent, so each of its generating
+// conversations is AI browsing.
+const AGENT_GENERATING_ROW_STATE: RowState = {
+  className: styles.isAgentGenerating,
+  icon: 'leo-cursor-filled',
+  label: S.AI_CHAT_CONVERSATION_LIST_AGENT_GENERATING,
+}
+
+function getRowState(
+  state: Mojom.ConversationGenerationState | undefined,
+  isAgentProfile: boolean,
+): RowState | undefined {
+  if (state === undefined) {
+    return undefined
+  }
+  if (
+    isAgentProfile
+    && state === Mojom.ConversationGenerationState.kGenerating
+  ) {
+    return AGENT_GENERATING_ROW_STATE
+  }
+  return ROW_STATES[state]
+}
 
 interface SimpleInputProps {
   text?: string
@@ -184,10 +198,13 @@ function ConversationItem(props: ConversationItemProps) {
   const shownGenerationState = isActive
     ? undefined
     : itemState.generationStates?.[uuid]
-  const rowState =
-    shownGenerationState === undefined
-      ? undefined
-      : ROW_STATES[shownGenerationState]
+  const rowState = getRowState(
+    shownGenerationState,
+    aiChatContext.isAIChatAgentProfile,
+  )
+  const showSpinner =
+    !rowState
+    && shownGenerationState === Mojom.ConversationGenerationState.kGenerating
 
   return (
     <li>
@@ -220,8 +237,7 @@ function ConversationItem(props: ConversationItemProps) {
             </div>
           </div>
 
-          {shownGenerationState
-            === Mojom.ConversationGenerationState.kGenerating && (
+          {showSpinner && (
             <span
               className={styles.generatingIndicator}
               data-testid='generating-indicator'
@@ -245,7 +261,7 @@ function ConversationItem(props: ConversationItemProps) {
           {rowState && (
             <span
               className={styles.rowStateIndicator}
-              data-testid={rowState.testId}
+              data-testid='row-state-indicator'
               aria-label={getLocale(rowState.label)}
               title={getLocale(rowState.label)}
               role='img'

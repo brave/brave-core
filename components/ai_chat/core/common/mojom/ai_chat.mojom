@@ -77,8 +77,6 @@ enum ConversationGenerationState {
   kAwaitingUserReply,
   // Stopped on an API error.
   kFailed,
-  // kGenerating, for a conversation using the content agent (AI browsing).
-  kAgentGenerating,
 };
 
 

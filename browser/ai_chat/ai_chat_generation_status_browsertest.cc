@@ -58,18 +58,18 @@ namespace {
 
 // What a row of the full page's conversation list shows: the data-testid of
 // its indicator in conversations_list/index.tsx, each of which ends in
-// "-indicator", or one of the first two values.
+// "-indicator", followed by its icon's name if it has one, or one of the first
+// two values.
 constexpr std::string_view kNoRow = "no row";
 constexpr std::string_view kNoIndicator = "no indicator";
 constexpr std::string_view kGeneratingIndicator = "generating-indicator";
 constexpr std::string_view kCompletedIndicator = "completed-indicator";
 constexpr std::string_view kAwaitingUserInputIndicator =
-    "awaiting-user-input-indicator";
+    "row-state-indicator warning-triangle-filled";
 constexpr std::string_view kAwaitingUserReplyIndicator =
-    "awaiting-user-reply-indicator";
-constexpr std::string_view kFailedIndicator = "failed-indicator";
-constexpr std::string_view kAgentGeneratingIndicator =
-    "agent-generating-indicator";
+    "row-state-indicator help-filled";
+constexpr std::string_view kFailedIndicator =
+    "row-state-indicator warning-octagon-filled";
 
 constexpr char kPermissionToolName[] = "permission_tool";
 
@@ -82,8 +82,13 @@ constexpr char kReadRowIndicatorFunction[] = R"(
     if (!row) {
       return $2
     }
-    return row.querySelector('[data-testid$$="-indicator"]')?.dataset.testid
-        ?? $3
+    const indicator = row.querySelector('[data-testid$$="-indicator"]')
+    if (!indicator) {
+      return $3
+    }
+    const icon = indicator.querySelector('leo-icon')?.getAttribute('name')
+    return icon ? indicator.dataset.testid + ' ' + icon
+                : indicator.dataset.testid
   }
 )";
 
@@ -131,7 +136,7 @@ constexpr char kRecordRowIndicatorsScript[] = R"(
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['data-testid'],
+      attributeFilter: ['data-testid', 'name'],
     })
     window.rowIndicators = recorded
     return recorded[0]
@@ -476,21 +481,6 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
   std::move(response.completed_callback)
       .Run(base::unexpected(mojom::APIError::RateLimitReached));
   EXPECT_TRUE(WaitForRowIndicator(page, uuid, kFailedIndicator));
-}
-
-// An AI browsing conversation shows the agent icon instead of the spinner
-// while it runs, and the dot once it finishes.
-IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
-                       AgentConversationShowsAgentGeneratingThenCompleted) {
-  service_->set_content_agent_tools_allowed(true);
-  content::RenderFrameHost* page = OpenFullPageOnNewChat();
-
-  MockGenerateCallbacks response = StartBackgroundGeneration();
-  const std::string uuid = conversation_handler_->get_conversation_uuid();
-  ASSERT_TRUE(WaitForRowIndicator(page, uuid, kAgentGeneratingIndicator));
-
-  CompleteResponse(std::move(response));
-  EXPECT_TRUE(WaitForRowIndicator(page, uuid, kCompletedIndicator));
 }
 
 // Approving the challenge from the conversation brings the spinner back while

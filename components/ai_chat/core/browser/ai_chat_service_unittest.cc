@@ -417,15 +417,13 @@ GenerationStates GetGenerationStatesOnBind(AIChatService* service) {
   return future.Get<1>();
 }
 
-// Gives |handler| a mock engine, submits a turn and waits for it to reach
-// |started_state|. Returns the callback that completes the response. If
+// Gives |handler| a mock engine, submits a turn and waits for it to start
+// generating. Returns the callback that completes the response. If
 // |data_event| is set, it is streamed into the response first.
 EngineConsumer::GenerationCompletedCallback StartGeneration(
     ConversationHandler* handler,
     MockServiceClient& observer,
-    mojom::ConversationEntryEventPtr data_event = nullptr,
-    mojom::ConversationGenerationState started_state =
-        mojom::ConversationGenerationState::kGenerating) {
+    mojom::ConversationEntryEventPtr data_event = nullptr) {
   handler->SetEngineForTesting(std::make_unique<MockEngineConsumer>());
   auto* engine =
       static_cast<MockEngineConsumer*>(handler->GetEngineForTesting());
@@ -445,7 +443,8 @@ EngineConsumer::GenerationCompletedCallback StartGeneration(
             done.SetValue(std::move(callback));
           });
   ExpectGenerationState(
-      observer, handler->get_conversation_uuid(), started_state,
+      observer, handler->get_conversation_uuid(),
+      mojom::ConversationGenerationState::kGenerating,
       base::BindLambdaForTesting([&] {
         handler->SubmitHumanConversationEntry(mojom::ConversationTurn::New());
       }));
@@ -3201,37 +3200,6 @@ TEST_P(AIChatServiceUnitTest, GenerationState_SuccessAfterFailureIsNotFailed) {
   ExpectGenerationState(
       *client_, uuid, mojom::ConversationGenerationState::kCompletedNotViewed,
       base::BindOnce(&CompleteGeneration, std::move(resolve)));
-}
-
-TEST_P(AIChatServiceUnitTest,
-       GenerationState_AgentGenerating_ThenCompletedNotViewed) {
-  ai_chat_service_->set_content_agent_tools_allowed(true);
-  ConversationHandler* handler = CreateConversation();
-  auto resolve =
-      StartGeneration(handler, *client_, nullptr,
-                      mojom::ConversationGenerationState::kAgentGenerating);
-
-  ExpectGenerationState(
-      *client_, handler->get_conversation_uuid(),
-      mojom::ConversationGenerationState::kCompletedNotViewed,
-      base::BindOnce(&CompleteGeneration, std::move(resolve)));
-}
-
-TEST_P(AIChatServiceUnitTest,
-       GenerationState_ViewingAgentGeneratingKeepsItUntilDone) {
-  ai_chat_service_->set_content_agent_tools_allowed(true);
-  ConversationHandler* handler = CreateConversation();
-  const std::string uuid = handler->get_conversation_uuid();
-  auto resolve =
-      StartGeneration(handler, *client_, nullptr,
-                      mojom::ConversationGenerationState::kAgentGenerating);
-
-  auto client = CreateConversationClient(handler);
-  EXPECT_EQ(GetGenerationStatesOnBind(ai_chat_service_.get()).at(uuid),
-            mojom::ConversationGenerationState::kAgentGenerating);
-
-  ExpectGenerationIdle(*client_, uuid,
-                       base::BindOnce(&CompleteGeneration, std::move(resolve)));
 }
 
 TEST_P(AIChatServiceUnitTest, GenerationState_ViewingClearsAwaitingUserInput) {
