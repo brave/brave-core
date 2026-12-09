@@ -22,14 +22,16 @@ with the differences it lists.
    0: every check passed. Exit 3: nothing failed, but some checks are still
    running, left to a later run. Either way there is nothing to do: end the run
    there, printing the report. Don't publish, rerun or wait for the pending
-   checks; the tooling the run picked is picked again by the next run. Exit 2:
-   some failed. It prints a line per failed check and writes the detail to
-   `.autolift/cr<N>/ci-failures.md`: the builds behind each check (a TeamCity
-   aggregate's failed dependencies, a Jenkins run's first failed stage and its
-   unstable test stages, or its first aborted stage and why it was aborted, a
-   GitHub Actions job's failed steps), with their problems, failed tests and the
-   end of the failed step's log. Read that file, not the CI logs, and the logs
-   only for what it cuts:
+   checks; the tooling the run picked is picked again by the next run. Exit 5:
+   the CI rejected its credentials (an expired TeamCity or Jenkins token), so
+   nothing can be read: stop the run as failed, publishing nothing, so that
+   someone replaces the token. Exit 2: some failed. It prints a line per failed
+   check and writes the detail to `.autolift/cr<N>/ci-failures.md`: the builds
+   behind each check (a TeamCity aggregate's failed dependencies, a Jenkins
+   run's first failed stage and its unstable test stages, or its first aborted
+   stage and why it was aborted, a GitHub Actions job's failed steps), with
+   their problems, failed tests and the end of the failed step's log. Read that
+   file, not the CI logs, and the logs only for what it cuts:
    `vpython3 tools/cr/ci/cli.py log <build URL> --no-timestamps --output .autolift/cr<N>/<name>.log`
    writes a build's whole log, to read with `grep` or `tail -n`, without the
    timestamp on each of its lines, which costs context and rarely tells
