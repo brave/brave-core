@@ -28,14 +28,15 @@ substitutions:
   - description: |-
       Show the metrics reporting toggle in Brave too.
 
-      Upstream only shows it in Google Chrome builds.
-    count: 4
+      Upstream only shows it, and imports what it uses, in Google Chrome builds.
+    count: 7
     regex:
       re_pattern:
         '// <if expr="_google_chrome and not
         is_chromeos">(\n\s*(?:metricsReporting_:|protected accessor
         metricsReporting_|const setMetricsReporting|protected
-        onMetricsReportingChange_))'
+        onMetricsReportingChange_|import type \{CrToggleElement\}|import type
+        \{MetricsReporting,|private browserProxy_:))'
       replace: '// <if expr="not is_chromeos">\1'
 
   - description: |-
