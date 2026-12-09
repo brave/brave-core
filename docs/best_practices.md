@@ -16,8 +16,8 @@ section links to a detailed document.
 - **[Network Interception](./best-practices/network-interception.md)** -
   Choosing Chromium hooks, throttles, and rulesets instead of Brave proxying
   classes
-- **[Security](./best-practices/security.md)** - Privileged operations exposed
-  to untrusted content
+- **[Security](./best-practices/security.md)** - Security-sensitive code: trust
+  boundaries, untrusted input and IPC, privileged operations
 - **[C++ Coding Standards](./best-practices/coding-standards.md)** - IWYU,
   naming conventions, CHECK vs DCHECK, style, comments, logging
 - **[C++ Memory, Lifetime & Threading](./best-practices/coding-standards-memory.md)** -
