@@ -2244,3 +2244,73 @@ Extension code should use
 `extensions::util::GetURLForExtensionPermissionCheck(rfh)`, the permission-check
 URL helper that Chromium directs higher-level layers, such as extensions, to
 use. It takes a `RenderFrameHost`.
+
+---
+
+<a id="ARCH-079"></a>
+
+## ❌ Never Use String Matching to Check a URL's Host, Domain, or Origin
+
+**NEVER decide which host, domain, site, or origin a URL belongs to with
+substring, prefix, suffix, or regex matching on the URL spec, host, or origin
+string. Parse the URL and compare its components with the URL APIs instead. This
+is mandatory for any security, privacy, or permission check, where a string
+match lets an attacker-controlled URL pass.**
+
+String matching cannot tell the parts of a URL apart. Each of these checks
+accepts an attacker URL:
+
+| Check                                                | Passes for                                                   |
+| ---------------------------------------------------- | ------------------------------------------------------------ |
+| `url.spec().contains("brave.com")`                   | `https://evil.com/?brave.com`                                |
+| `base::StartsWith(url.spec(), "https://brave.com")`  | `https://brave.com.evil.com/`, `https://brave.com@evil.com/` |
+| `base::EndsWith(url.host(), "brave.com")`            | `https://evilbrave.com/`                                     |
+| `url.host().find("brave") != std::string_view::npos` | `https://brave.evil.com/`                                    |
+
+```cpp
+// ❌ WRONG - matches evilbrave.com and brave.com.evil.com
+if (base::EndsWith(url.host(), "brave.com") ||
+    base::StartsWith(url.spec(), "https://brave.com")) {
+  GrantAccess();
+}
+
+// ✅ CORRECT - brave.com or a subdomain of it, over https only
+if (url.SchemeIs(url::kHttpsScheme) && url.DomainIs("brave.com")) {
+  GrantAccess();
+}
+```
+
+Use the API that matches the decision:
+
+- Exact origin: `url::Origin::IsSameOriginWith()`, or `==` between `url::Origin`
+  objects.
+- Exact host: `url.host() == "brave.com"`.
+- Host or any subdomain: `GURL::DomainIs()` or `url::Origin::DomainIs()`. It
+  matches on label boundaries, so `DomainIs("brave.com")` accepts
+  `search.brave.com` but not `evilbrave.com`. It expects a canonical (lowercase)
+  domain, and it does not check the scheme or port, so check `SchemeIs()`
+  separately when it matters.
+- Same site (eTLD+1): `net::SchemefulSite::IsSameSite()` (includes the scheme),
+  or `net::registry_controlled_domains::SameDomainOrHost()` (ignores the scheme)
+  with an explicit `PrivateRegistryFilter`. NEVER compare
+  `GetDomainAndRegistry()` results with `==`: it returns an empty string for IP
+  addresses and hosts without a registrable domain, so unrelated hosts compare
+  equal.
+- Scheme: `GURL::SchemeIs()`, `SchemeIsHTTPOrHTTPS()`, or
+  `SchemeIsCryptographic()`.
+
+Exact membership tests are fine: `kAllowedHosts.contains(url.host())` (or
+`std::ranges::contains(kAllowedHosts, url.host())` for an array) looks up the
+whole host and is not a substring match. Matching on `url.path()` is also fine
+once the scheme and host or origin have been checked with the APIs above. Match
+whole path segments, because `base::StartsWith(url.path(), "/admin")` also
+matches `/administrator`.
+
+Parse strings into a `GURL` and check `is_valid()` before comparing. The same
+rule applies in other languages: in TypeScript, compare `new URL(s).hostname` or
+`.origin` instead of calling `includes()` or `startsWith()` on the string; in
+Java, use `GURL` or `org.chromium.url.Origin`; in Swift, compare `URL.host` and
+`URL.scheme` instead of calling `absoluteString.contains()`.
+
+For a security decision about a frame, check that frame's committed origin
+(`RenderFrameHost::GetLastCommittedOrigin()`), not a URL.
