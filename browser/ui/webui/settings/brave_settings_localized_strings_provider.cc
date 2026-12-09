@@ -12,8 +12,8 @@
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "brave/browser/shell_integrations/buildflags/buildflags.h"
-#include "brave/browser/ui/little_brave/little_brave_prefs.h"
-#include "brave/browser/ui/little_brave/little_brave_utils.h"
+#include "brave/browser/ui/mini_brave/mini_brave_prefs.h"
+#include "brave/browser/ui/mini_brave/mini_brave_utils.h"
 #include "brave/browser/ui/webui/brave_settings_ui.h"
 #include "brave/browser/ui/webui/settings/brave_privacy_handler.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
@@ -1488,29 +1488,29 @@ void BraveAddLocalizedStrings(content::WebUIDataSource* html_source,
           brave_shields::IsAdblockOnlyModeSupportedForLocale(
               g_browser_process->GetApplicationLocale()));
 
-  // Little Brave settings, in their own section of Settings > Content, and the
+  // Mini Brave settings, in their own section of Settings > Content, and the
   // hotkey under "Default browser". The strings are always registered because
   // $i18n{} is expanded before the templates decide whether to show the rows.
-  html_source->AddBoolean("isLittleBraveEnabled",
-                          little_brave::IsLittleBraveEnabled());
-  static constexpr webui::LocalizedString kLittleBraveStrings[] = {
-      {"braveLittleBraveSectionLabel", IDS_SETTINGS_LITTLE_BRAVE_SECTION_LABEL},
-      {"braveLittleBraveSectionDescription",
-       IDS_SETTINGS_LITTLE_BRAVE_SECTION_DESCRIPTION},
-      {"braveLittleBraveEnabledLabel", IDS_SETTINGS_LITTLE_BRAVE_ENABLED_LABEL},
-      {"braveLittleBraveOpenExternalLinksLabel",
-       IDS_SETTINGS_LITTLE_BRAVE_OPEN_EXTERNAL_LINKS_LABEL},
-      {"braveLittleBraveOpenExternalLinksSubLabel",
-       IDS_SETTINGS_LITTLE_BRAVE_OPEN_EXTERNAL_LINKS_SUB_LABEL},
-      {"braveLittleBraveHotkeyLabel", IDS_SETTINGS_LITTLE_BRAVE_HOTKEY_LABEL},
+  html_source->AddBoolean("isMiniBraveEnabled",
+                          mini_brave::IsMiniBraveEnabled());
+  static constexpr webui::LocalizedString kMiniBraveStrings[] = {
+      {"braveMiniBraveSectionLabel", IDS_SETTINGS_MINI_BRAVE_SECTION_LABEL},
+      {"braveMiniBraveSectionDescription",
+       IDS_SETTINGS_MINI_BRAVE_SECTION_DESCRIPTION},
+      {"braveMiniBraveEnabledLabel", IDS_SETTINGS_MINI_BRAVE_ENABLED_LABEL},
+      {"braveMiniBraveOpenExternalLinksLabel",
+       IDS_SETTINGS_MINI_BRAVE_OPEN_EXTERNAL_LINKS_LABEL},
+      {"braveMiniBraveOpenExternalLinksSubLabel",
+       IDS_SETTINGS_MINI_BRAVE_OPEN_EXTERNAL_LINKS_SUB_LABEL},
+      {"braveMiniBraveHotkeyLabel", IDS_SETTINGS_MINI_BRAVE_HOTKEY_LABEL},
   };
-  html_source->AddLocalizedStrings(kLittleBraveStrings);
+  html_source->AddLocalizedStrings(kMiniBraveStrings);
   html_source->AddString(
-      "braveLittleBraveHotkeySubLabel",
+      "braveMiniBraveHotkeySubLabel",
       l10n_util::GetStringFUTF16(
-          IDS_SETTINGS_LITTLE_BRAVE_HOTKEY_SUB_LABEL,
+          IDS_SETTINGS_MINI_BRAVE_HOTKEY_SUB_LABEL,
           commands::FromCodesString(g_browser_process->local_state()->GetString(
-                                        little_brave::prefs::kHotkey))
+                                        mini_brave::prefs::kHotkey))
               .GetShortcutText()));
 
   // Always disable upstream's side panel align option.

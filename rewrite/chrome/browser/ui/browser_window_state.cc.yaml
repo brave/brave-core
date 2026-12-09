@@ -5,14 +5,14 @@
 
 substitutions:
   - description: |-
-      Give Little Brave windows their own window placement pref.
+      Give Mini Brave windows their own window placement pref.
 
-      Little Brave windows are smaller than regular windows, so their size and
+      Mini Brave windows are smaller than regular windows, so their size and
       position are remembered separately from normal and popup windows.
     regex:
       re_pattern: '(GetWindowName\([^)]*\)\s*\{\s*switch[^{]*\{)'
       re_flags: [DOTALL]
       replace: |-
         \1
-            case BrowserWindowInterface::Type::TYPE_LITTLE:
-              return "brave.little_brave.window_placement";
+            case BrowserWindowInterface::Type::TYPE_MINI:
+              return "brave.mini_brave.window_placement";

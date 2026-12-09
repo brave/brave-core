@@ -27,11 +27,11 @@ constexpr AcceleratorMapping kBraveAcceleratorMap[] = {
     // Command-Option-N
     {ui::VKEY_N, ui::EF_ALT_DOWN | ui::EF_PLATFORM_ACCELERATOR,
      IDC_NEW_OFFTHERECORD_WINDOW_TOR},
-    // Command-Shift-O. Only enabled in Little Brave windows. On Windows and
+    // Command-Shift-O. Only enabled in Mini Brave windows. On Windows and
     // Linux, Ctrl+Shift+O (Bookmarks Manager) is remapped in those windows by
     // BraveBrowserCommandController instead.
     {ui::VKEY_O, ui::EF_SHIFT_DOWN | ui::EF_PLATFORM_ACCELERATOR,
-     IDC_OPEN_LITTLE_BRAVE_IN_BRAVE},
+     IDC_OPEN_MINI_BRAVE_IN_BRAVE},
 #else
     // Alt-Shift-N
     {ui::VKEY_N, ui::EF_ALT_DOWN | ui::EF_SHIFT_DOWN,

@@ -16,9 +16,9 @@ bool BraveShouldShowTitlebar(const ui::UnownedUserDataHost& host);
 
 namespace {
 
-// Little Brave windows (TYPE_LITTLE) show a title bar and a full toolbar with
+// Mini Brave windows (TYPE_MINI) show a title bar and a full toolbar with
 // an editable location bar, but never a tab strip or bookmark bar.
-bool BraveLittleBrowserSupportsWindowFeature(
+bool BraveMiniBrowserSupportsWindowFeature(
     WindowFeatureController::WindowFeature feature,
     bool check_can_support,
     bool is_fullscreen) {

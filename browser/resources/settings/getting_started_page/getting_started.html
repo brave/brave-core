@@ -24,14 +24,14 @@
   <div route-path="default">
     <settings-default-browser-page></settings-default-browser-page>
     <template is="dom-if"
-        if="[[shouldShowLittleBraveRows_(isLittleBraveEnabled_,
-                                         littleBraveEnabledPref_.value)]]">
+        if="[[shouldShowMiniBraveRows_(isMiniBraveEnabled_,
+                                         miniBraveEnabledPref_.value)]]">
       <settings-toggle-button
-          id="littleBraveHotkey"
+          id="miniBraveHotkey"
           class="cr-row"
-          pref-key="brave.little_brave.hotkey_enabled"
-          label="$i18n{braveLittleBraveHotkeyLabel}"
-          sub-label="$i18n{braveLittleBraveHotkeySubLabel}">
+          pref-key="brave.mini_brave.hotkey_enabled"
+          label="$i18n{braveMiniBraveHotkeyLabel}"
+          sub-label="$i18n{braveMiniBraveHotkeySubLabel}">
       </settings-toggle-button>
     </template>
     <if expr="enable_pin_shortcut">

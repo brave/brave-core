@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "brave/browser/ui/little_brave/little_brave_profile.h"
+#include "brave/browser/ui/mini_brave/mini_brave_profile.h"
 
 #include <memory>
 #include <string>
@@ -11,7 +11,7 @@
 
 #include "base/functional/bind.h"
 #include "base/functional/callback.h"
-#include "brave/browser/ui/little_brave/little_brave_prefs.h"
+#include "brave/browser/ui/mini_brave/mini_brave_prefs.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_attributes_entry.h"
@@ -22,7 +22,7 @@
 #include "components/keep_alive_registry/scoped_keep_alive.h"
 #include "components/prefs/pref_service.h"
 
-namespace little_brave {
+namespace mini_brave {
 
 namespace {
 
@@ -57,7 +57,7 @@ void LoadProfile(const base::FilePath& path,
 
 }  // namespace
 
-std::vector<ProfileAttributesEntry*> GetProfilesForLittleBrave() {
+std::vector<ProfileAttributesEntry*> GetProfilesForMiniBrave() {
   std::vector<ProfileAttributesEntry*> profiles;
   ProfileManager* profile_manager = g_browser_process->profile_manager();
   if (!profile_manager) {
@@ -97,8 +97,8 @@ void SetChosenProfilePath(const base::FilePath& profile_path) {
   }
 }
 
-void LoadProfileForLittleBrave(const base::FilePath& fallback_path,
-                               base::OnceCallback<void(Profile*)> callback) {
+void LoadProfileForMiniBrave(const base::FilePath& fallback_path,
+                             base::OnceCallback<void(Profile*)> callback) {
   const base::FilePath chosen_path = GetChosenProfilePath();
   if (chosen_path.empty() || chosen_path == fallback_path) {
     LoadProfile(fallback_path, std::move(callback));
@@ -118,4 +118,4 @@ void LoadProfileForLittleBrave(const base::FilePath& fallback_path,
           fallback_path, std::move(callback)));
 }
 
-}  // namespace little_brave
+}  // namespace mini_brave

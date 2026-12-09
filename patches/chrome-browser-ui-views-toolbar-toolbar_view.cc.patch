@@ -1,12 +1,12 @@
 diff --git a/chrome/browser/ui/views/toolbar/toolbar_view.cc b/chrome/browser/ui/views/toolbar/toolbar_view.cc
-index 6c8c3d3fb1d2fe0a93961042fe65b1f1e6a941ec..3ceb76265a2025b87b132331112358a7c6a03dba 100644
+index 6c8c3d3fb1d2fe0a93961042fe65b1f1e6a941ec..29833e30a761983ff0153ccdb8e08013a868ab43 100644
 --- a/chrome/browser/ui/views/toolbar/toolbar_view.cc
 +++ b/chrome/browser/ui/views/toolbar/toolbar_view.cc
 @@ -190,6 +190,9 @@ namespace {
  
  // Gets the display mode for a given browser.
  ToolbarView::DisplayMode GetDisplayMode(BrowserWindowInterface* browser) {
-+  if (browser->GetType() == BrowserWindowInterface::Type::TYPE_LITTLE) {
++  if (browser->GetType() == BrowserWindowInterface::Type::TYPE_MINI) {
 +    return ToolbarView::DisplayMode::kNormal;
 +  }
    // Checked in this order because even tabbed PWAs use the CUSTOM_TAB
@@ -35,13 +35,13 @@ index 6c8c3d3fb1d2fe0a93961042fe65b1f1e6a941ec..3ceb76265a2025b87b132331112358a7
    }
  
 -  if (!features::IsWebUIHomeButtonEnabled()) {
-+  if (!features::IsWebUIHomeButtonEnabled() && !IsLittleBraveWindow(browser_)) {
++  if (!features::IsWebUIHomeButtonEnabled() && !IsMiniBraveWindow(browser_)) {
      home_ = AddChildView(std::make_unique<HomeButton>(
          browser_, base::BindRepeating(callback, browser_, IDC_HOME)));
    }
  
 -  if (!features::IsWebUISplitTabsButtonEnabled()) {
-+  if (!features::IsWebUISplitTabsButtonEnabled() && !IsLittleBraveWindow(browser_)) {
++  if (!features::IsWebUISplitTabsButtonEnabled() && !IsMiniBraveWindow(browser_)) {
      split_tabs_ =
          AddChildView(std::make_unique<SplitTabsToolbarButton>(browser_));
    }
@@ -51,7 +51,7 @@ index 6c8c3d3fb1d2fe0a93961042fe65b1f1e6a941ec..3ceb76265a2025b87b132331112358a7
  
 -  if (!features::IsWebUIAvatarButtonEnabled()) {
 -    avatar_ = AddChildView(std::make_unique<AvatarToolbarButton>(browser_));
-+  if (!features::IsWebUIAvatarButtonEnabled() && !IsLittleBraveWindow(browser_)) {
++  if (!features::IsWebUIAvatarButtonEnabled() && !IsMiniBraveWindow(browser_)) {
 +    avatar_ = AddChildView(std::make_unique<BraveAvatarToolbarButton>(browser_));
      bool show_avatar_toolbar_button =
          AvatarToolbarButtonInterface::CanShowForProfile(browser_->GetProfile());

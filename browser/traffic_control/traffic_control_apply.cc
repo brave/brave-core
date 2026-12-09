@@ -11,8 +11,8 @@
 #include "base/logging.h"
 #include "brave/browser/containers/containers_service_factory.h"
 #include "brave/browser/traffic_control/traffic_control_tab_utils.h"
-#include "brave/browser/ui/little_brave/little_brave_utils.h"
-#include "brave/browser/ui/little_brave/little_brave_window.h"
+#include "brave/browser/ui/mini_brave/mini_brave_utils.h"
+#include "brave/browser/ui/mini_brave/mini_brave_window.h"
 #include "brave/components/containers/content/browser/storage_partition_utils.h"
 #include "brave/components/containers/core/browser/containers_service.h"
 #include "brave/components/containers/core/browser/temporary_container.h"
@@ -204,10 +204,10 @@ void TrafficControlApplier::OpenUrl(
         profile_, containers::kContainersStoragePartitionDomain, container->id,
         profile_->IsOffTheRecord());
   }
-  if (little_brave::IsLittleBrowser(browser_window_)) {
-    // Little Brave windows hold a single tab, so the page replaces it rather
+  if (mini_brave::IsMiniBrowser(browser_window_)) {
+    // Mini Brave windows hold a single tab, so the page replaces it rather
     // than opening in a tab of a normal window.
-    little_brave::NavigateInReplacedTab(&params);
+    mini_brave::NavigateInReplacedTab(&params);
     close_source_after_ = false;
     return;
   }

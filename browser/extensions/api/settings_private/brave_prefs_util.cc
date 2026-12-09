@@ -68,7 +68,7 @@
 #endif
 
 #if defined(TOOLKIT_VIEWS)
-#include "brave/browser/ui/little_brave/little_brave_prefs.h"
+#include "brave/browser/ui/mini_brave/mini_brave_prefs.h"
 #include "brave/components/sidebar/browser/pref_names.h"
 #endif
 
@@ -207,12 +207,12 @@ const PrefsUtil::TypedPrefMap& BravePrefsUtil::GetAllowlistedKeys() {
 #if defined(TOOLKIT_VIEWS)
   (*s_brave_allowlist)[sidebar::kSidebarShowOption] =
       settings_api::PrefType::kNumber;
-  // Little Brave (local state)
-  (*s_brave_allowlist)[little_brave::prefs::kEnabled] =
+  // Mini Brave (local state)
+  (*s_brave_allowlist)[mini_brave::prefs::kEnabled] =
       settings_api::PrefType::kBoolean;
-  (*s_brave_allowlist)[little_brave::prefs::kOpenExternalLinks] =
+  (*s_brave_allowlist)[mini_brave::prefs::kOpenExternalLinks] =
       settings_api::PrefType::kBoolean;
-  (*s_brave_allowlist)[little_brave::prefs::kHotkeyEnabled] =
+  (*s_brave_allowlist)[mini_brave::prefs::kHotkeyEnabled] =
       settings_api::PrefType::kBoolean;
 #endif
 #if BUILDFLAG(ENABLE_SPEEDREADER)

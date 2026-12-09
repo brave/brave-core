@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "brave/browser/ui/little_brave/little_brave_startup.h"
+#include "brave/browser/ui/mini_brave/mini_brave_startup.h"
 
 #include <utility>
 
@@ -12,9 +12,9 @@
 #include "base/functional/bind.h"
 #include "base/functional/callback.h"
 #include "base/no_destructor.h"
-#include "brave/browser/ui/little_brave/little_brave_profile.h"
-#include "brave/browser/ui/little_brave/little_brave_utils.h"
-#include "brave/browser/ui/little_brave/little_brave_window.h"
+#include "brave/browser/ui/mini_brave/mini_brave_profile.h"
+#include "brave/browser/ui/mini_brave/mini_brave_utils.h"
+#include "brave/browser/ui/mini_brave/mini_brave_window.h"
 #include "build/build_config.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
@@ -33,7 +33,7 @@
 #include "base/strings/utf_string_conversions.h"
 #endif
 
-namespace little_brave {
+namespace mini_brave {
 
 namespace {
 
@@ -46,21 +46,21 @@ void OpenExternalUrlInNormalWindow(Profile* profile, const GURL& url) {
   Navigate(&params);
 }
 
-// Opens `urls` from another app in Little Brave windows for `profile`, or in a
-// normal window if `profile` can't host Little Brave.
+// Opens `urls` from another app in Mini Brave windows for `profile`, or in a
+// normal window if `profile` can't host Mini Brave.
 void OpenExternalUrlsInLoadedProfile(const std::vector<GURL>& urls,
                                      Profile* profile) {
   if (!profile) {
     return;
   }
-  if (!CanOpenLittleBrowserForProfile(profile)) {
+  if (!CanOpenMiniBrowserForProfile(profile)) {
     for (const GURL& url : urls) {
       OpenExternalUrlInNormalWindow(profile, url);
     }
     return;
   }
   for (const GURL& url : urls) {
-    if (!OpenLittleBrowser(profile, url, {.is_external_launch = true})) {
+    if (!OpenMiniBrowser(profile, url, {.is_external_launch = true})) {
       OpenExternalUrlInNormalWindow(profile, url);
     }
   }
@@ -75,9 +75,8 @@ base::OnceClosure& GetDeferredMacStartup() {
 
 }  // namespace
 
-bool MaybeOpenCommandLineUrlInLittleBrave(
-    Profile* profile,
-    const base::CommandLine& command_line) {
+bool MaybeOpenCommandLineUrlInMiniBrave(Profile* profile,
+                                        const base::CommandLine& command_line) {
 #if BUILDFLAG(IS_WIN)
   // The Windows shell launches the default browser for a link with
   // `--single-argument <url>`. Other ways of passing URLs (e.g. typing them in
@@ -86,8 +85,8 @@ bool MaybeOpenCommandLineUrlInLittleBrave(
       !command_line.HasSwitch(switches::kSourceSingleArgument)) {
     return false;
   }
-  if (!ShouldOpenExternalLinksInLittleBrave(g_browser_process->local_state()) ||
-      !CanOpenLittleBrowserForProfile(profile)) {
+  if (!ShouldOpenExternalLinksInMiniBrave(g_browser_process->local_state()) ||
+      !CanOpenMiniBrowserForProfile(profile)) {
     return false;
   }
 
@@ -100,16 +99,15 @@ bool MaybeOpenCommandLineUrlInLittleBrave(
     return false;
   }
 
-  // A profile picked from a Little Brave window may still have to load. If it
+  // A profile picked from a Mini Brave window may still have to load. If it
   // can't, the link opens for `profile` instead.
   const base::FilePath chosen_profile_path = GetChosenProfilePath();
   if (!chosen_profile_path.empty() &&
       chosen_profile_path != profile->GetPath()) {
-    OpenExternalUrlsInLittleBrave(profile, {url});
+    OpenExternalUrlsInMiniBrave(profile, {url});
     return true;
   }
-  return OpenLittleBrowser(profile, url, {.is_external_launch = true}) !=
-         nullptr;
+  return OpenMiniBrowser(profile, url, {.is_external_launch = true}) != nullptr;
 #else
   // macOS links arrive through the app controller instead. Linux doesn't tell
   // links from other apps apart from URLs typed in a terminal.
@@ -117,9 +115,9 @@ bool MaybeOpenCommandLineUrlInLittleBrave(
 #endif  // BUILDFLAG(IS_WIN)
 }
 
-std::vector<GURL> GetExternalUrlsForLittleBrave(const std::vector<GURL>& urls) {
+std::vector<GURL> GetExternalUrlsForMiniBrave(const std::vector<GURL>& urls) {
   if (urls.empty() ||
-      !ShouldOpenExternalLinksInLittleBrave(g_browser_process->local_state())) {
+      !ShouldOpenExternalLinksInMiniBrave(g_browser_process->local_state())) {
     return {};
   }
   for (const GURL& url : urls) {
@@ -130,23 +128,23 @@ std::vector<GURL> GetExternalUrlsForLittleBrave(const std::vector<GURL>& urls) {
   return urls;
 }
 
-void OpenExternalUrlsInLittleBrave(Profile* profile,
-                                   const std::vector<GURL>& urls) {
+void OpenExternalUrlsInMiniBrave(Profile* profile,
+                                 const std::vector<GURL>& urls) {
   if (!profile) {
     return;
   }
-  // Little Brave never opens in Private or Tor windows.
+  // Mini Brave never opens in Private or Tor windows.
   if (profile->IsOffTheRecord()) {
     profile = profile->GetOriginalProfile();
   }
-  LoadProfileForLittleBrave(
+  LoadProfileForMiniBrave(
       profile->GetPath(),
       base::BindOnce(&OpenExternalUrlsInLoadedProfile, urls));
 }
 
 #if BUILDFLAG(IS_MAC)
 bool MaybeDeferMacStartup(base::OnceClosure start) {
-  if (!ShouldOpenExternalLinksInLittleBrave(g_browser_process->local_state()) ||
+  if (!ShouldOpenExternalLinksInMiniBrave(g_browser_process->local_state()) ||
       base::CommandLine::ForCurrentProcess()->HasSwitch(switches::kTestType)) {
     return false;
   }
@@ -158,8 +156,8 @@ bool MaybeDeferMacStartup(base::OnceClosure start) {
   return true;
 }
 
-void FinishMacStartup(bool opening_little_brave) {
-  if (opening_little_brave) {
+void FinishMacStartup(bool opening_mini_brave) {
+  if (opening_mini_brave) {
     return;
   }
   if (base::OnceClosure start = std::move(GetDeferredMacStartup())) {
@@ -187,4 +185,4 @@ bool MaybeRunPendingMacStartup() {
 }
 #endif  // BUILDFLAG(IS_MAC)
 
-}  // namespace little_brave
+}  // namespace mini_brave

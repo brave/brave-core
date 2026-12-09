@@ -19,7 +19,7 @@
 #include "base/i18n/rtl.h"
 #include "brave/app/brave_command_ids.h"
 #include "brave/app/vector_icons/vector_icons.h"
-#include "brave/browser/ui/little_brave/little_brave_utils.h"
+#include "brave/browser/ui/mini_brave/mini_brave_utils.h"
 #include "brave/browser/ui/sidebar/sidebar_controller.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
@@ -28,8 +28,8 @@
 #include "brave/browser/ui/views/frame/focus_mode_top_overlay.h"
 #include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_container_view.h"
 #include "brave/browser/ui/views/frame/vertical_tabs/vertical_tab_strip_region_view.h"
-#include "brave/browser/ui/views/little_brave/little_brave_profile_button.h"
 #include "brave/browser/ui/views/location_bar/brave_location_bar_view.h"
+#include "brave/browser/ui/views/mini_brave/mini_brave_profile_button.h"
 #include "brave/browser/ui/views/tabs/vertical_tab_utils.h"
 #include "brave/browser/ui/views/toolbar/bookmark_button.h"
 #include "brave/browser/ui/views/toolbar/side_panel_button.h"
@@ -238,8 +238,8 @@ void BraveToolbarView::Init() {
     return;
   }
 
-  if (little_brave::IsLittleBrowser(browser_)) {
-    InitForLittleBrave();
+  if (mini_brave::IsMiniBrowser(browser_)) {
+    InitForMiniBrave();
     brave_initialized_ = true;
     return;
   }
@@ -471,7 +471,7 @@ void BraveToolbarView::Init() {
   UpdateHorizontalPadding();
 }
 
-void BraveToolbarView::InitForLittleBrave() {
+void BraveToolbarView::InitForMiniBrave() {
   // See the comment in Init() about `toolbar_divider_`.
   if (toolbar_divider_) {
     auto view = RemoveChildViewT(toolbar_divider_.get());
@@ -487,7 +487,7 @@ void BraveToolbarView::InitForLittleBrave() {
       std::make_unique<ToolbarButton>(base::BindRepeating(
           [](BrowserWindowInterface* browser, const ui::Event& event) {
             chrome::ExecuteCommandWithDisposition(
-                browser, IDC_OPEN_LITTLE_BRAVE_IN_BRAVE,
+                browser, IDC_OPEN_MINI_BRAVE_IN_BRAVE,
                 ui::DispositionFromEventFlags(event.flags()));
           },
           browser_)),
@@ -496,13 +496,13 @@ void BraveToolbarView::InitForLittleBrave() {
   // Show the label as a highlight so the button reads as the window's main
   // action.
   open_in_brave_button_->SetHighlight(
-      l10n_util::GetStringUTF16(IDS_LITTLE_BRAVE_OPEN_IN_BRAVE), std::nullopt);
+      l10n_util::GetStringUTF16(IDS_MINI_BRAVE_OPEN_IN_BRAVE), std::nullopt);
   open_in_brave_button_->SetTooltipText(
-      l10n_util::GetStringUTF16(IDS_LITTLE_BRAVE_OPEN_IN_BRAVE_TOOLTIP));
+      l10n_util::GetStringUTF16(IDS_MINI_BRAVE_OPEN_IN_BRAVE_TOOLTIP));
 
   // Switches the window to another profile, left of the app menu.
-  little_brave_profile_button_ = AddChildViewAt(
-      std::make_unique<little_brave::LittleBraveProfileButton>(browser_),
+  mini_brave_profile_button_ = AddChildViewAt(
+      std::make_unique<mini_brave::MiniBraveProfileButton>(browser_),
       *GetIndexOf(app_menu_button_));
 }
 

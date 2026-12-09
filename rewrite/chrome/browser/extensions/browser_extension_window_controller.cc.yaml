@@ -5,14 +5,14 @@
 
 substitutions:
   - description: |-
-      Report Little Brave windows to extensions as popups.
+      Report Mini Brave windows to extensions as popups.
 
-      A Little Brave window holds a single tab, so extensions must not treat
+      A Mini Brave window holds a single tab, so extensions must not treat
       it as a normal window they can add tabs to.
     regex:
       re_pattern: '(GetTabsWindowType\([^)]*\)\s*\{\s*switch[^{]*\{)'
       re_flags: [DOTALL]
       replace: |-
         \1
-            case BrowserWindowInterface::TYPE_LITTLE:
+            case BrowserWindowInterface::TYPE_MINI:
               return api::tabs::WindowType::kPopup;

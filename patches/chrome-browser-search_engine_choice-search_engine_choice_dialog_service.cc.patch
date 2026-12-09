@@ -1,12 +1,12 @@
 diff --git a/chrome/browser/search_engine_choice/search_engine_choice_dialog_service.cc b/chrome/browser/search_engine_choice/search_engine_choice_dialog_service.cc
-index 13be110def95ecb8406fdc8685b8b6bdc086b177..ce92c8e0490ecf6b436f5c6ef7b1585e54f1fabf 100644
+index 13be110def95ecb8406fdc8685b8b6bdc086b177..dd1d9118c778545233ec942391aade400040ca41 100644
 --- a/chrome/browser/search_engine_choice/search_engine_choice_dialog_service.cc
 +++ b/chrome/browser/search_engine_choice/search_engine_choice_dialog_service.cc
 @@ -56,6 +56,8 @@ bool g_dialog_disabled_for_testing = false;
  
  bool IsBrowserTypeSupported(const BrowserWindowInterface& browser) {
    switch (browser.GetType()) {
-+    case BrowserWindowInterface::Type::TYPE_LITTLE:
++    case BrowserWindowInterface::Type::TYPE_MINI:
 +      return false;
      case BrowserWindowInterface::Type::TYPE_NORMAL:
      case BrowserWindowInterface::Type::TYPE_POPUP:

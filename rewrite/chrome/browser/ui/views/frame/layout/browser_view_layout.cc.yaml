@@ -14,13 +14,13 @@ substitutions:
       rename: BraveBrowserViewTabbedLayoutImpl
 
   - description: |-
-      Use the popup layout for Little Brave windows.
+      Use the popup layout for Mini Brave windows.
 
-      A Little Brave window has a toolbar and contents, but no tab strip,
+      A Mini Brave window has a toolbar and contents, but no tab strip,
       bookmark bar or side panel, which is what the popup layout provides.
     add_after_line:
       line: 'case BrowserWindowInterface::Type::TYPE_POPUP:'
-      code: '      case BrowserWindowInterface::Type::TYPE_LITTLE:'
+      code: '      case BrowserWindowInterface::Type::TYPE_MINI:'
 
   - description: |-
       Include what the substitutions above use
