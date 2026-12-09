@@ -68,4 +68,6 @@ class BraveTestsTestApi(RecipeTestApi):
 
     def junit_xml_dir(self, path: str) -> TestData:
         """Write the suites' JUnit XML reports to *path*."""
-        return self.properties(**{'$brave_tests': {'junit_xml_dir': path}})
+        return self.properties(
+            **{'$browser/brave_tests': {'junit_xml_dir': path}}
+        )

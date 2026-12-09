@@ -191,6 +191,33 @@ _BASE_API_FIELDS: frozenset[str] = frozenset(
 )
 
 
+def check_module_property_keys(properties: Mapping[str, object]) -> None:
+    """Rejects a module's properties keyed by its bare name.
+
+    A module's block is `$<repo>/<module>`, so one keyed `$<module>` would be
+    read by no module, and the module would run on its defaults.
+
+    Args:
+        properties: The run's input properties.
+
+    Raises:
+        ValueError: A key is the bare name of a module of a known repository.
+    """
+    bare = [k for k in properties if k.startswith('$') and '/' not in k]
+    if not bare:
+        return
+    for key in bare:
+        qualified = [
+            f'${repo.name}/{key[1:]}'
+            for repo in recipes_repo.repos()
+            if key[1:] in repo.module_names()
+        ]
+        if qualified:
+            raise ValueError(
+                f'use {" or ".join(f"`{q}`" for q in qualified)}, not `{key}`'
+            )
+
+
 def parse_deps_spec(
     deps_spec: object, *, source: str, repo: str
 ) -> dict[str, ModuleId]:
@@ -474,8 +501,8 @@ class _Engine:
             ENV_PROPERTIES          -> API(env_properties)
 
         A module's `PROPERTIES` are namespaced: they are read from the
-        `$<module_name>` block of the input property JSON, so per-module input
-        is kept separate from the recipe's own top-level properties.
+        `$<repo>/<module>` block of the input property JSON, so per-module
+        input is kept separate from the recipe's own top-level properties.
         `ENV_PROPERTIES` are read from the environment with keys upper-cased.
         Both decode with unknown fields ignored.
         """
@@ -489,7 +516,7 @@ class _Engine:
                     f"module '{module_id.name}' PROPERTIES must be a protobuf "
                     f'message class; got {properties_def!r}'
                 )
-            block = self._properties.get(f'${module_id.name}', {})
+            block = self._properties.get(f'${module_id}', {})
             args.append(
                 jsonpb.ParseDict(
                     block, properties_def(), ignore_unknown_fields=True
@@ -602,6 +629,7 @@ class _Engine:
         # `_module_property_args`). In test mode ENV_PROPERTIES is sourced from
         # the simulated environment so expectations don't depend on host env.
         self._properties = properties or {}
+        check_module_property_keys(self._properties)
         self._environ = self._test.env if self._test is not None else os.environ
 
         run_steps = getattr(recipe, 'RunSteps', None)

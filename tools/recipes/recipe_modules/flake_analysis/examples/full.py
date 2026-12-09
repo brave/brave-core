@@ -205,7 +205,7 @@ def GenTests(api: TEST_DEPS):
     yield api.test(
         'rerun results missing',
         api.properties(
-            **{'$flake_analysis': {'chromium_builders': '^linux-rel$'}}
+            **{'$browser/flake_analysis': {'chromium_builders': '^linux-rel$'}}
         ),
         api.cas.configured(),
         api.flake_analysis.rerun_missing('browser_tests'),
