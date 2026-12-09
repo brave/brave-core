@@ -236,6 +236,10 @@ export function createAppStore(): AppStore {
         store.update({ diagnosticId })
       },
 
+      reExtractOrderForTab(tabId) {
+        API.reExtractOrderForTab(tabId)
+      },
+
       loadLog,
 
       async clearLog() {

@@ -223,6 +223,7 @@ interface AdsInternals {
   ClearAdsData() => (bool success);
   GetDiagnostics() => (string response);
   SetDiagnosticId(string diagnostic_id);
+  ReExtractOrderForTab(int32 tab_id);
   EvaluateConditionMatcher(string pref_path,
                        string condition,
                        string? test_value) =>

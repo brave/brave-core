@@ -229,6 +229,7 @@ export interface AppState {
     loadDiagnostics: () => void
     clearAdsData: () => Promise<boolean>
     setDiagnosticId: (diagnosticId: string) => void
+    reExtractOrderForTab: (tabId: number) => void
     loadLog: () => void
     clearLog: () => void
     fetchFullLog: () => Promise<string>
@@ -303,6 +304,7 @@ export function defaultAppStore() {
         return false
       },
       setDiagnosticId(diagnosticId) {},
+      reExtractOrderForTab(tabId) {},
       loadLog() {},
       clearLog() {},
       async fetchFullLog() {

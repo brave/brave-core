@@ -278,7 +278,7 @@ ExtractCampaignConversionMojomProperty(
           mojom_observation_window_property = FindNestedProperty(
               *mojom_data_entity,
               kCampaignConversionDataObservationWindowPropertyName)) {
-    const std::optional<int32_t> observation_window =
+    std::optional<int32_t> observation_window =
         MaybeGetIntValue(*mojom_observation_window_property);
     if (!observation_window) {
       // "observationWindow" must hold exactly one integer that fits in

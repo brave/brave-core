@@ -4,6 +4,7 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 import * as React from 'react'
+import Button from '@brave/nala/react/button'
 import Icon from '@brave/nala/react/icon'
 
 import { useAppState, useAppActions } from '../lib/app_context'
@@ -134,13 +135,14 @@ function ConversionUrlPatternTable({ data }: { data: ConversionUrlPattern[] }) {
   )
 }
 
-const ORDER_EXTRACTION_COLUMNS: Array<keyof OrderExtraction> = [
+const ORDER_EXTRACTION_COLUMNS: Array<keyof OrderExtraction | 'Re-extract'> = [
   'Tab ID',
   'URL',
   'Order ID',
   'Order Value',
   'Order Currency',
   'Matching Campaigns',
+  'Re-extract',
 ]
 
 // "URL" is a navigable link rather than click-to-copy, so it is truncated
@@ -165,7 +167,10 @@ const ORDER_EXTRACTION_WIDTH_CLASSES:
     'Matching Campaigns': 'value-column',
   }
 
-function orderExtractionClassName(header: keyof OrderExtraction) {
+function orderExtractionClassName(header: keyof OrderExtraction | 'Re-extract') {
+  if (header === 'Re-extract') {
+    return 'narrow-value-column'
+  }
   return [
     ORDER_EXTRACTION_TRUNCATED_COLUMNS.has(header) ? 'truncate-cell' : '',
     ORDER_EXTRACTION_WIDTH_CLASSES[header] ?? '',
@@ -231,6 +236,7 @@ function renderMatchingCampaigns(
 
 function OrderExtractionTable({ data }: { data: OrderExtraction[] }) {
   const copy = useCopyToClipboard()
+  const actions = useAppActions()
 
   return (
     <>
@@ -261,9 +267,20 @@ function OrderExtractionTable({ data }: { data: OrderExtraction[] }) {
                         {row[header]}
                       </a>
                     )
-                    : header === 'Matching Campaigns'
-                      ? renderMatchingCampaigns(row, copy)
-                      : renderOrderExtractionValue(header, row, copy)}
+                    : header === 'Re-extract'
+                      ? (
+                        <Button
+                          size='small'
+                          kind='plain-faint'
+                          onClick={() =>
+                            actions.reExtractOrderForTab(row['Tab ID'])}
+                        >
+                          Re-extract
+                        </Button>
+                      )
+                      : header === 'Matching Campaigns'
+                        ? renderMatchingCampaigns(row, copy)
+                        : renderOrderExtractionValue(header, row, copy)}
                 </td>
               ))}
             </tr>

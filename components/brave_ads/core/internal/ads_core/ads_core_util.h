@@ -10,6 +10,7 @@
 
 #include "brave/components/brave_ads/core/internal/account/account.h"
 #include "brave/components/brave_ads/core/internal/ad_units/ad_handler.h"
+#include "brave/components/brave_ads/core/internal/user_engagement/conversions/conversions.h"
 #include "brave/components/brave_ads/core/internal/user_engagement/reactions/reactions.h"
 
 namespace brave_ads {
@@ -31,6 +32,9 @@ AdHandler& GetAdHandler();
 // Provides methods for engaging with ads, such as liking, disliking, marking as
 // inappropriate, and saving ads.
 Reactions& GetReactions();
+
+// Provides methods for checking campaign conversions and extracting orders.
+Conversions& GetConversions();
 
 // Updates the reporting state for a creative instance ID, enabling or
 // disabling metrics reporting.

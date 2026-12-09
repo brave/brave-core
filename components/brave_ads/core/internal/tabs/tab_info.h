@@ -38,12 +38,12 @@ struct TabInfo final {
   std::vector<GURL> redirect_chain;
   bool is_playing_media = false;
 
-  // Each campaign's own extracted order, so a purchase for one campaign
+  // Each campaign's own extracted order, so a conversion for one campaign
   // never inherits or leaks details tied to another. A campaign's own entry
-  // is cleared only once that campaign's conversion succeeds; an abandoned
-  // purchase that never converts is not actively cleaned up, it is left
-  // until that campaign's next real extraction overwrites it, or a domain
-  // change or tab close clears it.
+  // is cleared only once that campaign's conversion succeeds; an entry that
+  // never converts is not actively cleaned up, it is left until that
+  // campaign's next real extraction overwrites it, or a domain change or
+  // tab close clears it.
   base::flat_map</*campaign_id*/ std::string, ExtractedOrderInfo>
       extracted_orders_by_campaign_id;
 };

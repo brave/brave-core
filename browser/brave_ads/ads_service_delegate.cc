@@ -8,6 +8,8 @@
 #include "base/strings/string_util.h"
 #include "base/types/to_address.h"
 #include "brave/browser/brave_ads/application_state/notification_helper/notification_helper.h"
+#include "brave/browser/brave_ads/tabs/ads_tab_helper.h"
+#include "brave/browser/brave_ads/tabs/tab_lookup.h"
 #include "brave/components/brave_adaptive_captcha/brave_adaptive_captcha_service.h"
 #include "build/build_config.h"
 #include "chrome/browser/browser_process.h"
@@ -15,6 +17,7 @@
 #include "chrome/browser/notifications/notification_display_service_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "components/prefs/pref_service.h"
+#include "components/tabs/public/tab_interface.h"
 #include "components/variations/service/variations_service.h"
 #include "components/variations/service/variations_service_utils.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
@@ -194,6 +197,17 @@ std::string AdsServiceDelegate::GetVariationsCountryCode() {
   // Convert the country code to an ISO 3166-1 alpha-2 format. This ensures the
   // country code is in uppercase, as required by the standard.
   return base::ToUpperASCII(country_code);
+}
+
+void AdsServiceDelegate::ReExtractOrderForTab(int32_t tab_id) {
+  tabs::TabInterface* const tab = FindTabById(*profile_, tab_id);
+  if (!tab) {
+    return;
+  }
+
+  if (AdsTabHelper* const ads_tab_helper = AdsTabHelper::From(tab)) {
+    ads_tab_helper->ReRequestOrderExtractionPatterns();
+  }
 }
 
 NotificationDisplayService*

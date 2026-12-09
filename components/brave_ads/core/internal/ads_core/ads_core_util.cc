@@ -38,6 +38,10 @@ Reactions& GetReactions() {
   return GetAdsCore().GetReactions();
 }
 
+Conversions& GetConversions() {
+  return GetAdHandler().GetConversions();
+}
+
 void UpdateReportMetricState(
     const std::string& creative_instance_id,
     mojom::NewTabPageAdMetricType mojom_ad_metric_type) {

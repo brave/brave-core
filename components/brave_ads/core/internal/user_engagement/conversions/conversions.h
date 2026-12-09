@@ -9,6 +9,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "base/containers/flat_map.h"
@@ -16,9 +17,12 @@
 #include "base/memory/weak_ptr.h"
 #include "base/observer_list.h"
 #include "base/scoped_observation.h"
+#include "base/types/optional_ref.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/campaign_conversion_database_table.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/campaign_conversion_info.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/campaign_conversion_util.h"
+#include "brave/components/brave_ads/core/internal/creatives/conversions/order/order_id_extraction_request_info.h"
+#include "brave/components/brave_ads/core/internal/creatives/conversions/order/order_value_extraction_request_info.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/resource/order_extraction_patterns_resource.h"
 #include "brave/components/brave_ads/core/internal/tabs/extracted_order_info.h"
 #include "brave/components/brave_ads/core/internal/tabs/tab_manager_observer.h"
@@ -26,15 +30,16 @@
 #include "brave/components/brave_ads/core/internal/user_engagement/ad_events/ad_events_database_table.h"
 #include "brave/components/brave_ads/core/internal/user_engagement/conversions/attempted_ad_event_key.h"
 #include "brave/components/brave_ads/core/internal/user_engagement/conversions/conversion_attempt_info.h"
+#include "brave/components/brave_ads/core/internal/user_engagement/conversions/pending_conversion_info.h"
 #include "brave/components/brave_ads/core/mojom/brave_ads.mojom-forward.h"
-
-class GURL;
+#include "url/gurl.h"
 
 namespace brave_ads {
 
 class ConversionsObserver;
 class TabManager;
 struct ConversionInfo;
+struct OrderExtractionInfo;
 
 class Conversions final : public TabManagerObserver {
  public:
@@ -48,20 +53,15 @@ class Conversions final : public TabManagerObserver {
   void AddObserver(ConversionsObserver* observer);
   void RemoveObserver(ConversionsObserver* observer);
 
-  // Examine potential view-through or click-through conversions by matching URL
-  // patterns in the redirect chain; an ad event converts at most once per
-  // tab_id until that tab navigates away from the matching URL or closes.
+  // Checks for view-through or click-through conversions against the
+  // redirect chain; an ad event converts once per tab until it changes URL.
   void MaybeConvert(int32_t tab_id, const std::vector<GURL>& redirect_chain);
 
-  // `should_extract_id`/`should_extract_value` are the campaign's own
-  // request. Each patterns struct is empty unless its flag is true.
-  // `campaign_ids` are every campaign requesting extraction for this page.
+  // Kept as two separate requests, so a campaign requesting one field is
+  // never credited with the other.
   using MaybeGetOrderPatternsCallback = base::OnceCallback<void(
-      bool should_extract_id,
-      mojom::OrderIdExtractionPatternsInfoPtr id_extraction_patterns,
-      bool should_extract_value,
-      mojom::OrderValueExtractionPatternsInfoPtr value_extraction_patterns,
-      std::vector<std::string> campaign_ids)>;
+      OrderIdExtractionRequestInfo order_id_extraction_request,
+      OrderValueExtractionRequestInfo order_value_extraction_request)>;
 
   // `detected_language` comes from Translate's page detection, supplied by
   // the caller; with no value, tries every language in schema order.
@@ -76,27 +76,57 @@ class Conversions final : public TabManagerObserver {
   }
 
  private:
-  void GetCampaignConversions(int32_t tab_id,
-                              const std::vector<GURL>& redirect_chain);
+  using CampaignConversionsAndAdEventsCallback =
+      base::OnceCallback<void(CampaignConversionList campaign_conversions,
+                              AdEventList ad_events)>;
+
+  // Fetches campaign conversions, then their ad events; called
+  // independently by each caller rather than sharing one cached fetch.
+  void GetCampaignConversionsAndAdEvents(
+      CampaignConversionsAndAdEventsCallback callback);
   void GetCampaignConversionsCallback(
-      int32_t tab_id,
-      const std::vector<GURL>& redirect_chain,
+      CampaignConversionsAndAdEventsCallback callback,
       bool success,
       const CampaignConversionList& campaign_conversions);
-
-  void GetAdEvents(int32_t tab_id,
-                   const std::vector<GURL>& redirect_chain,
-                   const CampaignConversionList& campaign_conversions);
-  void GetAdEventsCallback(int32_t tab_id,
-                           const std::vector<GURL>& redirect_chain,
-                           const CampaignConversionList& campaign_conversions,
+  void GetAdEventsCallback(CampaignConversionList campaign_conversions,
+                           CampaignConversionsAndAdEventsCallback callback,
                            bool success,
                            const AdEventList& ad_events);
 
-  void CheckForConversions(int32_t tab_id,
-                           const std::vector<GURL>& redirect_chain,
-                           const CampaignConversionList& campaign_conversions,
-                           const AdEventList& ad_events);
+  void GetCampaignConversionsAndAdEventsForConversionCheckCallback(
+      int32_t tab_id,
+      size_t conversion_check_sequence_number,
+      std::vector<GURL> redirect_chain,
+      CampaignConversionList campaign_conversions,
+      AdEventList ad_events);
+
+  void GetCampaignConversionsAndAdEventsForPatternsCallback(
+      int32_t tab_id,
+      const GURL& url,
+      base::optional_ref<const std::string> detected_language,
+      MaybeGetOrderPatternsCallback callback,
+      CampaignConversionList campaign_conversions,
+      AdEventList ad_events);
+
+  // Resumes a conversion held back pending order extraction. Safe even
+  // after the tab navigates away, since nothing newer can write first.
+  void FinishOrderExtraction(int32_t tab_id);
+
+  // Whether `conversion_check_sequence_number` is still the most recent
+  // `MaybeConvert` attempt for `tab_id`.
+  bool IsCurrentConversionCheckAttempt(
+      int32_t tab_id,
+      size_t conversion_check_sequence_number) const;
+
+  // Converts `ad_events` matching `campaign_conversion_buckets`, enforcing
+  // the cap; `is_page_still_current` guards extracted order access.
+  void ConvertMatchingAdEvents(
+      int32_t tab_id,
+      const AdEventList& ad_events,
+      CampaignConversionBucketMap campaign_conversion_buckets,
+      size_t campaign_conversion_cap,
+      CampaignConversionCountMap campaign_conversion_counts,
+      bool is_page_still_current);
 
   // `kSkipped` means the cap, allow-list, or observation window rejected
   // `ad_event` before it was even attempted, so an older ad event for the
@@ -109,53 +139,19 @@ class Conversions final : public TabManagerObserver {
     kConverted,
   };
 
-  // Converts or defers `ad_event` for `campaign_id` if it is still within
-  // the cap and allowed to convert.
+  // Converts `ad_event` for `campaign_id` if it is still within the cap and
+  // allowed to convert.
   AdEventConversionResult MaybeConvertAdEvent(
       int32_t tab_id,
-      const std::vector<GURL>& redirect_chain,
       const AdEventInfo& ad_event,
       const std::string& campaign_id,
       const CampaignConversionList& campaign_conversion_bucket,
       size_t campaign_conversion_cap,
-      CampaignConversionCountMap& campaign_conversion_counts);
-
-  void MaybeGetOrderPatternsForCampaignConversionsCallback(
-      int32_t tab_id,
-      const GURL& url,
-      std::optional<std::string> detected_language,
-      MaybeGetOrderPatternsCallback callback,
-      bool success,
-      const CampaignConversionList& campaign_conversions);
-  void MaybeGetOrderPatternsForAdEventsCallback(
-      int32_t tab_id,
-      const GURL& url,
-      std::optional<std::string> detected_language,
-      MaybeGetOrderPatternsCallback callback,
-      const CampaignConversionList& campaign_conversions,
-      bool success,
-      const AdEventList& ad_events);
-
-  // Remembers that this instance requested order id/value extraction for
-  // `tab_id`, so a conversion for that tab can wait for it to resolve.
-  void MarkOrderExtractionPending(int32_t tab_id,
-                                  bool should_extract_id,
-                                  bool should_extract_value);
-
-  // Whether `tab_id` must wait for a still-unresolved order id/value
-  // before converting, rather than racing ahead of that request.
-  bool ShouldDeferConversionForOrderExtraction(int32_t tab_id,
-                                               const GURL& url,
-                                               bool should_extract_id,
-                                               bool should_extract_value);
-
-  // Converts every conversion deferred for `tab_id` whose own requested
-  // field is no longer in the pending sets below; the caller decides how
-  // much that releases by clearing one field or both beforehand.
-  void FlushDeferredConversionsForTab(int32_t tab_id);
+      CampaignConversionCountMap& campaign_conversion_counts,
+      bool is_page_still_current);
 
   // Prunes attempted ad events for campaigns the tab no longer matches, so
-  // a later, distinct purchase under the same ad event can convert again.
+  // a later, distinct conversion under the same ad event can succeed again.
   void PruneAttemptedAdEventKeysForTab(
       int32_t tab_id,
       const CampaignConversionBucketMap& campaign_conversion_buckets);
@@ -164,13 +160,43 @@ class Conversions final : public TabManagerObserver {
       int32_t tab_id,
       const std::string& campaign_id);
 
-  // Reads `conversion_attempt`'s own extraction request once here, so the
-  // attached order reflects what was true now, not at the async write.
-  void Convert(int32_t tab_id, ConversionAttemptInfo conversion_attempt);
-  void ConvertCallback(int32_t tab_id,
-                       const ConversionAttemptInfo& conversion_attempt,
-                       ExtractedOrderInfo extracted_order,
-                       bool success);
+  // Mirrors the per-ad-event checks `MaybeConvertAdEvent` applies, without
+  // inserting into `attempted_ad_event_keys_by_tab_id_`, so checking never
+  // itself consumes an ad event. Used to skip requesting extraction for a
+  // campaign that could not convert from any currently known ad event.
+  bool CouldCampaignStillConvert(
+      int32_t tab_id,
+      const std::string& campaign_id,
+      const AdEventList& ad_events,
+      const CampaignConversionBucketMap& campaign_conversion_buckets,
+      size_t campaign_conversion_cap,
+      const CampaignConversionCountMap& campaign_conversion_counts);
+
+  // Used only by the extraction request itself; the conversion check
+  // decides deferral from `matching_campaign_conversion.should_extract_id`/
+  // `should_extract_value` directly, without resolving patterns, see
+  // `GetCampaignConversionsAndAdEventsForConversionCheckCallback`.
+  std::pair<mojom::OrderIdExtractionPatternsInfoPtr,
+            mojom::OrderValueExtractionPatternsInfoPtr>
+  BuildOrderExtractionPatterns(
+      const GURL& url,
+      const OrderExtractionInfo& order_extraction,
+      base::optional_ref<const std::string> detected_language) const;
+
+  // Reads the extraction request once here, not at the async write, so the
+  // attached order reflects what was true now, see `RecordAdEventCallback`.
+  void Convert(int32_t tab_id,
+               ConversionAttemptInfo conversion_attempt,
+               bool allow_reading_extracted_order);
+
+  // On successful conversion, clear the cached order only if it has not
+  // changed since it was read, preserving newer order details.
+  void RecordAdEventCallback(
+      int32_t tab_id,
+      const ConversionAttemptInfo& conversion_attempt,
+      ExtractedOrderInfo extracted_order,
+      std::optional<size_t> extracted_order_sequence_number,
+      bool success);
 
   void NotifyDidConvertAd(const ConversionInfo& conversion);
   void NotifyFailedToConvertAd(const std::string& creative_instance_id);
@@ -178,9 +204,7 @@ class Conversions final : public TabManagerObserver {
   // TabManagerObserver:
   void OnDidOpenNewTab(const TabInfo& tab) override;
   void OnTabDidChange(const TabInfo& tab) override;
-  void OnTabExtractedOrder(const TabInfo& tab,
-                           bool id_requested,
-                           bool value_requested) override;
+  void OnTabExtractedOrder(const TabInfo& tab) override;
   void OnDidCloseTab(int32_t tab_id) override;
   void OnTabOrderExtractionWillNotResolve(int32_t tab_id) override;
 
@@ -194,19 +218,24 @@ class Conversions final : public TabManagerObserver {
                      base::flat_set<AttemptedAdEventKey>>>
       attempted_ad_event_keys_by_tab_id_;
 
-  // Tabs with an order id/value extraction request that has not yet resolved
-  // or timed out.
-  base::flat_set<int32_t> tab_ids_awaiting_extracted_order_id_;
-  base::flat_set<int32_t> tab_ids_awaiting_extracted_order_value_;
+  // The most recent `MaybeConvert` attempt's sequence number for a tab, so a
+  // superseded attempt's callback can tell it is no longer the current one.
+  base::flat_map</*tab_id*/ int32_t, size_t>
+      conversion_check_sequence_number_by_tab_id_;
 
-  // Tabs where order id/value extraction has concluded for the current
-  // page (found or not), so a conversion check isn't fooled into thinking
-  // it must still wait, even on its first call for that page.
-  base::flat_set<int32_t> tab_ids_with_resolved_extracted_order_id_;
-  base::flat_set<int32_t> tab_ids_with_resolved_extracted_order_value_;
+  // Source of the values stored above, shared across all tabs so a value is
+  // never reissued even once a tab's own entry is erased and recreated.
+  size_t next_conversion_check_sequence_number_ = 0;
 
-  base::flat_map</*tab_id*/ int32_t, std::vector<ConversionAttemptInfo>>
-      deferred_ad_events_by_tab_id_;
+  // A tab's conversion check held back awaiting order extraction; absent
+  // once resumed by `FinishOrderExtraction`.
+  base::flat_map</*tab_id*/ int32_t, PendingConversionInfo>
+      pending_conversion_by_tab_id_;
+
+  // The URL order extraction last resolved for, per tab; cleared on every
+  // navigation so a stale entry can't match a later revisit to the same URL.
+  base::flat_map</*tab_id*/ int32_t, GURL>
+      order_extraction_resolved_url_by_tab_id_;
 
   const database::table::CampaignConversions
       campaign_conversions_database_table_;

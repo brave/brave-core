@@ -325,6 +325,10 @@ void AdsServiceImplIOS::MaybeGetOrderPatterns(
                               std::move(callback));
 }
 
+void AdsServiceImplIOS::ReExtractOrderForTab(int32_t /*tab_id*/) {
+  NOTIMPLEMENTED() << "Not used on iOS.";
+}
+
 void AdsServiceImplIOS::PurgeOrphanedAdEventsForType(
     mojom::AdType mojom_ad_type,
     ResultCallback callback) {

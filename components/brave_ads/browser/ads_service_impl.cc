@@ -1384,6 +1384,10 @@ void AdsServiceImpl::MaybeGetOrderPatterns(
                                                   nullptr));
 }
 
+void AdsServiceImpl::ReExtractOrderForTab(int32_t tab_id) {
+  delegate_->ReExtractOrderForTab(tab_id);
+}
+
 void AdsServiceImpl::PurgeOrphanedAdEventsForType(mojom::AdType mojom_ad_type,
                                                   ResultCallback callback) {
   CHECK(mojom::IsKnownEnumValue(mojom_ad_type));

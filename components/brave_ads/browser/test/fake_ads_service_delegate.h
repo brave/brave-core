@@ -6,6 +6,7 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_ADS_BROWSER_TEST_FAKE_ADS_SERVICE_DELEGATE_H_
 #define BRAVE_COMPONENTS_BRAVE_ADS_BROWSER_TEST_FAKE_ADS_SERVICE_DELEGATE_H_
 
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
@@ -46,6 +47,7 @@ class FakeAdsServiceDelegate : public AdsService::Delegate {
   void OpenNewTabWithUrl(const GURL& url) override;
   bool IsFullScreenMode() override;
   std::string GetVariationsCountryCode() override;
+  void ReExtractOrderForTab(int32_t tab_id) override;
 
   void set_can_show_notifications(bool can_show_notifications) {
     can_show_notifications_ = can_show_notifications;
@@ -73,6 +75,10 @@ class FakeAdsServiceDelegate : public AdsService::Delegate {
     return last_opened_url_;
   }
 
+  const std::optional<int32_t>& last_re_extract_order_tab_id() const {
+    return last_re_extract_order_tab_id_;
+  }
+
  private:
   bool can_show_notifications_ = false;
 
@@ -81,6 +87,7 @@ class FakeAdsServiceDelegate : public AdsService::Delegate {
   std::optional<std::u16string> last_shown_notification_ad_body_;
   std::vector<std::string> closed_notification_ad_ids_;
   std::optional<GURL> last_opened_url_;
+  std::optional<int32_t> last_re_extract_order_tab_id_;
 };
 
 }  // namespace brave_ads::test

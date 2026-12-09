@@ -1,4 +1,7 @@
 specific_include_rules = {
+  "ads_tab_helper\\.cc": [
+    "+components/language_detection/core/constants.h",
+  ],
   "language_detection(_unittest)?\\.cc": [
     "+components/language_detection/core/constants.h",
   ],

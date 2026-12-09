@@ -29,6 +29,7 @@
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/keep_alive_registry/keep_alive_types.h"
 #include "components/keep_alive_registry/scoped_keep_alive.h"
+#include "components/sessions/content/session_tab_helper.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
@@ -135,6 +136,26 @@ IN_PROC_BROWSER_TEST_F(BraveAdsServiceDelegateBrowserTest,
   ASSERT_TRUE(web_contents);
   EXPECT_TRUE(content::WaitForLoadStop(web_contents));
   EXPECT_EQ(url, web_contents->GetLastCommittedURL());
+}
+
+IN_PROC_BROWSER_TEST_F(BraveAdsServiceDelegateBrowserTest,
+                       ReExtractOrderForTabFindsTheTabWithoutCrashing) {
+  content::WebContents* const web_contents =
+      chrome_test_utils::GetActiveWebContents(this);
+  ASSERT_TRUE(web_contents);
+  const int32_t tab_id =
+      sessions::SessionTabHelper::IdForTab(web_contents).id();
+
+  // No `AdsService` is wired up in this fixture, so finding the real tab and
+  // calling into its `AdsTabHelper` without crashing is the only assertion.
+  delegate().ReExtractOrderForTab(tab_id);
+}
+
+IN_PROC_BROWSER_TEST_F(BraveAdsServiceDelegateBrowserTest,
+                       ReExtractOrderForTabWithUnknownTabIdIsNoOp) {
+  static constexpr int32_t kUnknownTabId = -1;
+
+  delegate().ReExtractOrderForTab(kUnknownTabId);
 }
 
 }  // namespace brave_ads

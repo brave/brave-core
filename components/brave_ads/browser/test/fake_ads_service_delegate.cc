@@ -62,4 +62,8 @@ std::string FakeAdsServiceDelegate::GetVariationsCountryCode() {
   return "US";
 }
 
+void FakeAdsServiceDelegate::ReExtractOrderForTab(int32_t tab_id) {
+  last_re_extract_order_tab_id_ = tab_id;
+}
+
 }  // namespace brave_ads::test

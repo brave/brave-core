@@ -69,7 +69,8 @@ class BraveAdsOrderExtractorRenderViewTest : public content::RenderViewTest {
     return test_future.Take();
   }
 
-  // Binds a real mojo pipe to `order_extractor_`, so a test can observe the
+  // Binds a real mojo pipe to `order_extractor_`, the same way the browser
+  // binds one per `OrderFetcher::FetchOrder` call, so a test can observe the
   // receiver's connection state rather than calling `ExtractOrder` directly.
   mojo::Remote<mojom::OrderExtractor> BindOrderExtractorRemote() {
     mojo::Remote<mojom::OrderExtractor> remote;
@@ -178,8 +179,10 @@ TEST_F(BraveAdsOrderExtractorRenderViewTest,
 
 TEST_F(BraveAdsOrderExtractorRenderViewTest,
        ExtractsSameValueRegardlessOfKeywordRegexOrder) {
-  // Arrange: all keyword regexes are combined into a single alternation
-  // before matching, so reordering them must not change which pair is picked.
+  // Arrange: two valid keyword/currency pairs, each matched by a different
+  // keyword regex. All keyword regexes are combined into a single
+  // alternation before matching, so reordering them must not change which
+  // pair is picked.
   LoadHTML(R"HTML(
     <div>
       <span>Gesamt</span>
@@ -594,8 +597,7 @@ TEST_F(BraveAdsOrderExtractorRenderViewTest,
 
 TEST_F(BraveAdsOrderExtractorRenderViewTest,
        ExtractIdFromOtherRegexWhenRegexOrderIsReversed) {
-  // Arrange: both regexes have a match in the DOM, so the first-listed
-  // regex's own match must take priority over the second's.
+  // Arrange: same DOM and regexes as above, reversed order.
   LoadHTML(R"HTML(
     <span>Bestellnummer: DEUTSCH12</span>
     <span>Order Number: ENGLISH99</span>)HTML");
@@ -679,6 +681,60 @@ TEST_F(BraveAdsOrderExtractorRenderViewTest,
   // Assert
   ASSERT_TRUE(mojom_extracted_order->id);
   EXPECT_EQ("ORD-48219", *mojom_extracted_order->id);
+}
+
+TEST_F(BraveAdsOrderExtractorRenderViewTest,
+       DoesNotExtractIdWhenSelectorOwnPatternIsLooserThanDomainPattern) {
+  // Arrange
+  LoadHTML(R"HTML(<div data-order-id="abc12">thank you</div>)HTML");
+
+  mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
+  mojom_order_patterns->id_validation_pattern = "^[A-Fa-f0-9]{24}$";
+  mojom::OrderSelectorInfoPtr mojom_order_selector =
+      BuildSelector("[data-order-id]", "data-order-id");
+  mojom_order_selector->validation_pattern = "^[A-Za-z0-9]{5,}$";
+  mojom_order_patterns->id_selectors.push_back(std::move(mojom_order_selector));
+
+  // Act
+  const mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+      ExtractOrder(std::move(mojom_order_patterns));
+  ASSERT_TRUE(mojom_extracted_order);
+
+  // Assert
+
+  // A selector's own validation pattern narrows further, but must never
+  // grant a looser check than the domain's own authoritative pattern.
+  EXPECT_FALSE(mojom_extracted_order->id);
+}
+
+TEST_F(BraveAdsOrderExtractorRenderViewTest,
+       ExtractIdFromSecondSelectorWhenFirstFailsDomainValidationPattern) {
+  // Arrange
+  LoadHTML(R"HTML(
+    <div data-order-id="abc12">thank you</div>
+    <div data-backup-id="ABCDEF0123456789ABCDEF01">thank you</div>)HTML");
+
+  mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
+  mojom_order_patterns->id_validation_pattern = "^[A-Fa-f0-9]{24}$";
+  mojom::OrderSelectorInfoPtr first_mojom_order_selector =
+      BuildSelector("[data-order-id]", "data-order-id");
+  first_mojom_order_selector->validation_pattern = "^[A-Za-z0-9]{5,}$";
+  mojom_order_patterns->id_selectors.push_back(
+      std::move(first_mojom_order_selector));
+  mojom_order_patterns->id_selectors.push_back(
+      BuildSelector("[data-backup-id]", "data-backup-id"));
+
+  // Act
+  const mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+      ExtractOrder(std::move(mojom_order_patterns));
+  ASSERT_TRUE(mojom_extracted_order);
+
+  // Assert
+
+  // The domain pattern rejecting the first selector's candidate does not
+  // stop the second selector from being tried.
+  ASSERT_TRUE(mojom_extracted_order->id);
+  EXPECT_EQ("ABCDEF0123456789ABCDEF01", *mojom_extracted_order->id);
 }
 
 TEST_F(BraveAdsOrderExtractorRenderViewTest,

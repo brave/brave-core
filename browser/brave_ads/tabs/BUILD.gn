@@ -13,6 +13,8 @@ source_set("tabs") {
     "ads_tab_helper.h",
     "language_detection.cc",
     "language_detection.h",
+    "tab_lookup.cc",
+    "tab_lookup.h",
   ]
 
   public_deps = [
@@ -47,7 +49,10 @@ source_set("browser_tests") {
   testonly = true
 
   if (!is_android) {
-    sources = [ "ads_tab_helper_browsertest.cc" ]
+    sources = [
+      "ads_tab_helper_browsertest.cc",
+      "tab_lookup_browsertest.cc",
+    ]
 
     deps = [
       ":tabs",

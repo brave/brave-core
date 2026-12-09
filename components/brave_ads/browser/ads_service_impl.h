@@ -309,6 +309,8 @@ class AdsServiceImpl
                              std::optional<std::string> detected_language,
                              MaybeGetOrderPatternsCallback callback) override;
 
+  void ReExtractOrderForTab(int32_t tab_id) override;
+
   void PurgeOrphanedAdEventsForType(mojom::AdType mojom_ad_type,
                                     ResultCallback callback) override;
 

@@ -482,6 +482,60 @@ TEST_F(BraveAdsInternalsHandlerTest, SetDiagnosticIdClearsPrefWithEmptyValue) {
   EXPECT_EQ("", profile_prefs_.GetString(prefs::kDiagnosticId));
 }
 
+TEST_F(BraveAdsInternalsHandlerTest,
+       ReExtractOrderForTabDelegatesToAdsService) {
+  // Arrange
+  AdsInternalsHandler handler(
+      &ads_service_mock_, profile_prefs_,
+      /*variations_service=*/nullptr,
+      /*get_ntp_sponsored_images_component_id_callback=*/
+      AdsInternalsHandler::GetComponentIdCallback(),
+      /*get_country_resource_component_id_callback=*/
+      AdsInternalsHandler::GetComponentIdCallback(),
+      /*get_language_resource_component_id_callback=*/
+      AdsInternalsHandler::GetComponentIdCallback(),
+      AdsInternalsHandler::GetIsSponsoredImagesLoadedCallback(),
+      /*get_ntp_sponsored_images_manifest_version_callback=*/
+      AdsInternalsHandler::GetComponentIdCallback(),
+      AdsInternalsHandler::GetIsSponsoredTilesShownCallback());
+
+  mojo::Remote<bat_ads::mojom::AdsInternals> ads_internals_remote;
+  handler.BindInterface(ads_internals_remote.BindNewPipeAndPassReceiver());
+
+  static constexpr int32_t kTabId = 7;
+  EXPECT_CALL(ads_service_mock_, ReExtractOrderForTab(kTabId));
+
+  // Act
+  ads_internals_remote->ReExtractOrderForTab(kTabId);
+  ads_internals_remote.FlushForTesting();
+}
+
+TEST_F(BraveAdsInternalsHandlerTest,
+       ReExtractOrderForTabWithNullAdsServiceIsNoOp) {
+  // Arrange
+  AdsInternalsHandler handler(
+      /*ads_service=*/nullptr, profile_prefs_,
+      /*variations_service=*/nullptr,
+      /*get_ntp_sponsored_images_component_id_callback=*/
+      AdsInternalsHandler::GetComponentIdCallback(),
+      /*get_country_resource_component_id_callback=*/
+      AdsInternalsHandler::GetComponentIdCallback(),
+      /*get_language_resource_component_id_callback=*/
+      AdsInternalsHandler::GetComponentIdCallback(),
+      AdsInternalsHandler::GetIsSponsoredImagesLoadedCallback(),
+      /*get_ntp_sponsored_images_manifest_version_callback=*/
+      AdsInternalsHandler::GetComponentIdCallback(),
+      AdsInternalsHandler::GetIsSponsoredTilesShownCallback());
+
+  mojo::Remote<bat_ads::mojom::AdsInternals> ads_internals_remote;
+  handler.BindInterface(ads_internals_remote.BindNewPipeAndPassReceiver());
+
+  // Act & assert: crashing on a null `AdsService` is the failure mode this
+  // guards against.
+  ads_internals_remote->ReExtractOrderForTab(/*tab_id=*/7);
+  ads_internals_remote.FlushForTesting();
+}
+
 namespace {
 
 class FakeAdsInternalsPage final : public bat_ads::mojom::AdsInternalsPage {

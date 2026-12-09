@@ -5,6 +5,8 @@
 
 #include "brave/browser/brave_ads/tabs/ads_tab_helper.h"
 
+#include <algorithm>
+
 #include "base/check.h"
 #include "base/check_is_test.h"
 #include "base/functional/bind.h"
@@ -74,6 +76,19 @@ bool IsHttpErrorStatusCode(int http_status_code) {
   const int http_status_code_class = http_status_code / 100;
   return http_status_code_class == kHttpClientErrorResponseStatusCodeClass ||
          http_status_code_class == kHttpServerErrorResponseStatusCodeClass;
+}
+
+// Whether a campaign in `requesting_campaign_ids` never had this field
+// extracted for it, meaning it is newly requesting it.
+bool HasNewRequestingCampaigns(
+    const std::vector<std::string>& requesting_campaign_ids,
+    const std::vector<std::string>& previous_requesting_campaign_ids) {
+  return std::ranges::any_of(
+      requesting_campaign_ids,
+      [&previous_requesting_campaign_ids](const std::string& campaign_id) {
+        return !std::ranges::contains(previous_requesting_campaign_ids,
+                                      campaign_id);
+      });
 }
 
 }  // namespace
@@ -184,7 +199,7 @@ void AdsTabHelper::ResetNavigationState() {
 
   is_order_extraction_allowed_ = false;
 
-  // Invalidate outstanding order extraction patterns requests, even when
+  // Invalidate a pending order extraction patterns request, even when
   // navigating to the same URL.
   ++order_extraction_patterns_request_id_;
 
@@ -193,6 +208,13 @@ void AdsTabHelper::ResetNavigationState() {
   order_fetch_retry_count_ = 0;
   order_fetch_retry_timer_.Stop();
   DiscardExtractedOrder();
+
+  // Stale values would otherwise attach to whichever page next interrupts.
+  should_extract_id_ = false;
+  should_extract_value_ = false;
+  id_extraction_campaign_ids_.clear();
+  value_extraction_campaign_ids_.clear();
+  order_extraction_has_resolved_ = false;
 
   // Clear player tracking on navigation because all players from the previous
   // document are torn down and their IDs become invalid.
@@ -210,6 +232,54 @@ void AdsTabHelper::DiscardExtractedOrder() {
   // Prevent pending order fetches from repopulating discarded order details.
   order_fetcher_.reset();
   ResetExtractedOrder();
+}
+
+void AdsTabHelper::MaybeNotifyOrderExtractionHasResolved() {
+  if (!order_extraction_has_resolved_ && !redirect_chain_.empty() &&
+      ShouldExtractOrder()) {
+    NotifyOrderExtractionHasResolved(redirect_chain_.back());
+  }
+}
+
+void AdsTabHelper::NotifyOrderExtractionHasResolved(
+    const GURL& order_extraction_url) {
+  if (ads_service_) {
+    // Not moved; the next response's duplicate-notification check still
+    // needs these as the previous campaign set.
+    ads_service_->NotifyOrderExtractionHasResolved(
+        /*tab_id=*/session_id_.id(), order_extraction_url,
+        id_extraction_campaign_ids_, value_extraction_campaign_ids_,
+        should_extract_id_, std::move(extracted_order_id_),
+        should_extract_value_, std::move(extracted_order_value_),
+        std::move(extracted_order_currency_));
+  }
+  order_extraction_has_resolved_ = true;
+}
+
+bool AdsTabHelper::ShouldExtractOrder() const {
+  return should_extract_id_ || should_extract_value_;
+}
+
+void AdsTabHelper::MaybeNotifyOrderExtractionWillNotResolve(
+    content::NavigationHandle* navigation_handle) {
+  // Mutually exclusive with the flush above: whichever of the two applies
+  // here is for the page being left, not the one being navigated to.
+  if (order_extraction_has_resolved_ || redirect_chain_.empty() ||
+      ShouldExtractOrder()) {
+    return;
+  }
+
+  // A same-document re-commit of the current URL is not a departure from
+  // it, e.g. a page's own `history.replaceState` on load.
+  if (navigation_handle->IsSameDocument() &&
+      navigation_handle->GetURL() == web_contents()->GetLastCommittedURL()) {
+    return;
+  }
+
+  if (ads_service_) {
+    ads_service_->NotifyOrderExtractionWillNotResolve(
+        /*tab_id=*/session_id_.id());
+  }
 }
 
 void AdsTabHelper::MaybeNotifyBrowserDidBecomeActive() {
@@ -325,6 +395,15 @@ void AdsTabHelper::OnMaybeNotifyTabTextContentDidChange(
   }
 }
 
+void AdsTabHelper::ReRequestOrderExtractionPatterns() {
+  if (ads_service_) {
+    order_extraction_patterns_requested_for_url_.reset();
+    order_fetch_retry_count_ = 0;
+    order_fetch_retry_timer_.Stop();
+    RequestOrderExtractionPatterns();
+  }
+}
+
 void AdsTabHelper::MaybeRequestOrderExtractionPatterns() {
   if (ShouldProcessOrderExtraction()) {
     RequestOrderExtractionPatterns();
@@ -364,12 +443,9 @@ void AdsTabHelper::RequestOrderExtractionPatterns() {
   }
   order_extraction_patterns_requested_for_url_ = redirect_chain_.back();
 
-  std::optional<std::string> detected_language =
-      DetectedLanguage(*web_contents());
-
   ads_service_->MaybeGetOrderPatterns(
       /*tab_id=*/session_id_.id(), redirect_chain_.back(),
-      std::move(detected_language),
+      DetectedLanguage(*web_contents()),
       base::BindOnce(&AdsTabHelper::MaybeGetOrderPatternsCallback,
                      weak_factory_.GetWeakPtr(), redirect_chain_.back(),
                      ++order_extraction_patterns_request_id_));
@@ -410,28 +486,91 @@ void AdsTabHelper::MaybeGetOrderPatternsCallback(
   if (!mojom_order_extraction_patterns ||
       (!mojom_order_extraction_patterns->should_extract_id &&
        !mojom_order_extraction_patterns->should_extract_value)) {
-    // Order extraction is no longer required.
+    // No campaign requested extraction, or every requesting campaign's
+    // patterns turned out unusable.
+    const bool had_requesting_campaigns =
+        mojom_order_extraction_patterns &&
+        (!mojom_order_extraction_patterns->id_extraction_campaign_ids.empty() ||
+         !mojom_order_extraction_patterns->value_extraction_campaign_ids
+              .empty());
+
+    // Compares against the previous response's requesting campaigns, still
+    // held in these members at this point, so a campaign newly eligible
+    // since the last unusable response is never mistaken for a duplicate.
+    const bool has_newly_requesting_campaigns =
+        had_requesting_campaigns &&
+        (HasNewRequestingCampaigns(
+             mojom_order_extraction_patterns->id_extraction_campaign_ids,
+             id_extraction_campaign_ids_) ||
+         HasNewRequestingCampaigns(
+             mojom_order_extraction_patterns->value_extraction_campaign_ids,
+             value_extraction_campaign_ids_));
+
+    should_extract_id_ = false;
+    should_extract_value_ = false;
+    ResetOrderFetchRetry();
     DiscardExtractedOrder();
+
+    if (!had_requesting_campaigns) {
+      id_extraction_campaign_ids_.clear();
+      value_extraction_campaign_ids_.clear();
+      return;
+    }
+
+    id_extraction_campaign_ids_ =
+        mojom_order_extraction_patterns->id_extraction_campaign_ids;
+    value_extraction_campaign_ids_ =
+        mojom_order_extraction_patterns->value_extraction_campaign_ids;
+
+    // A campaign did request extraction but has no usable pattern, so no
+    // fetch will ever be attempted; notify resolved with nothing extracted
+    // now, rather than leaving a conversion check held back on this page
+    // waiting for a fetch outcome that was never going to arrive. Guarded
+    // the same way as `MaybeNotifyOrderExtractionHasResolved`, except a
+    // newly eligible campaign still notifies even if this page already
+    // resolved for an earlier, narrower campaign set; a repeat for the same
+    // campaigns, or a narrowed set with nothing new, does not notify again.
+    if (!order_extraction_has_resolved_ || has_newly_requesting_campaigns) {
+      NotifyOrderExtractionHasResolved(order_extraction_url);
+    }
     return;
   }
+
+  // A newly requesting campaign never extracted for this field, so discard
+  // any retained value; `FetchOrder` below cancels in-flight ones.
+  if (HasNewRequestingCampaigns(
+          mojom_order_extraction_patterns->id_extraction_campaign_ids,
+          id_extraction_campaign_ids_)) {
+    extracted_order_id_.reset();
+  }
+  if (HasNewRequestingCampaigns(
+          mojom_order_extraction_patterns->value_extraction_campaign_ids,
+          value_extraction_campaign_ids_)) {
+    extracted_order_value_.reset();
+    extracted_order_currency_.reset();
+  }
+
+  // Retained so an interrupting navigation or tab close can still flush
+  // whatever resolved so far for this attempt.
+  should_extract_id_ = mojom_order_extraction_patterns->should_extract_id;
+  should_extract_value_ = mojom_order_extraction_patterns->should_extract_value;
+  id_extraction_campaign_ids_ =
+      mojom_order_extraction_patterns->id_extraction_campaign_ids;
+  value_extraction_campaign_ids_ =
+      mojom_order_extraction_patterns->value_extraction_campaign_ids;
+  order_extraction_has_resolved_ = false;
 
   if (!order_fetcher_) {
     order_fetcher_ = std::make_unique<OrderFetcher>(*web_contents());
   }
-
   order_fetcher_->FetchOrder(
       *mojom_order_extraction_patterns,
-      base::BindOnce(
-          &AdsTabHelper::FetchOrderCallback, weak_factory_.GetWeakPtr(),
-          order_extraction_url,
-          mojom_order_extraction_patterns->id_extraction_campaign_ids,
-          mojom_order_extraction_patterns->value_extraction_campaign_ids));
+      base::BindOnce(&AdsTabHelper::FetchOrderCallback,
+                     weak_factory_.GetWeakPtr(), order_extraction_url));
 }
 
 void AdsTabHelper::FetchOrderCallback(
     const GURL& order_extraction_url,
-    std::vector<std::string> id_extraction_campaign_ids,
-    std::vector<std::string> value_extraction_campaign_ids,
     bool should_extract_id,
     bool should_extract_value,
     mojom::ExtractedOrderInfoPtr mojom_extracted_order) {
@@ -441,8 +580,7 @@ void AdsTabHelper::FetchOrderCallback(
     return;
   }
 
-  // Merged rather than overwritten outright, so a later attempt re-extracting
-  // either field can never downgrade one an earlier attempt already found.
+  // Retain previously extracted order details across retries.
   if (mojom_extracted_order->id) {
     extracted_order_id_ = std::move(mojom_extracted_order->id);
   }
@@ -456,45 +594,30 @@ void AdsTabHelper::FetchOrderCallback(
   const bool is_still_on_extraction_page =
       !redirect_chain_.empty() &&
       redirect_chain_.back() == order_extraction_url;
+  if (is_still_on_extraction_page) {
+    const bool order_still_unresolved =
+        (should_extract_id && !extracted_order_id_) ||
+        (should_extract_value && !extracted_order_value_);
+    if (order_still_unresolved && MaybeRetryFetchingOrder()) {
+      // Retry extraction while order details remain unresolved.
+      return;
+    }
 
-  // Checked only when requested, since a campaign without an id pattern was
-  // never going to have one and that is not a missing result.
-  const bool order_id_still_unresolved =
-      should_extract_id && !extracted_order_id_;
+    // Either everything resolved, or retries are exhausted; notify with
+    // whatever resolved, leaving any still-unresolved field null.
+    NotifyOrderExtractionHasResolved(order_extraction_url);
 
-  // Checked only when requested, since a campaign without a value pattern
-  // was never going to have one and that is not a missing result.
-  const bool order_value_still_unresolved =
-      should_extract_value && !extracted_order_value_;
-
-  // The page may not have shown the missing field yet, even though it
-  // already showed the other one, so retry with backoff before giving up.
-  if (is_still_on_extraction_page &&
-      (order_id_still_unresolved || order_value_still_unresolved) &&
-      MaybeRetryFetchOrder()) {
-    return;
+    // A credit card focus bypass can resolve extraction before an earlier
+    // scheduled retry fires, so cancel it explicitly.
+    ResetOrderFetchRetry();
   }
 
-  if (!is_still_on_extraction_page) {
-    // The tab navigated away while this fetch was in flight; its result was
-    // extracted from the old page and must not be attributed to this one.
-    ResetExtractedOrder();
-    return;
-  }
-
-  ads_service_->NotifyOrderExtractionHasResolved(
-      /*tab_id=*/session_id_.id(), order_extraction_url,
-      std::move(id_extraction_campaign_ids),
-      std::move(value_extraction_campaign_ids), should_extract_id,
-      std::move(extracted_order_id_), should_extract_value,
-      std::move(extracted_order_value_), std::move(extracted_order_currency_));
-
-  // Cleared now that this page's order has been reported, so the next
-  // extraction attempt starts from a clean slate.
+  // Discard order details extracted from a previous page, or clear them
+  // after notifying for the current page.
   ResetExtractedOrder();
 }
 
-bool AdsTabHelper::MaybeRetryFetchOrder() {
+bool AdsTabHelper::MaybeRetryFetchingOrder() {
   if (order_fetch_retry_count_ >= kOrderFetchMaxRetries.Get()) {
     return false;
   }
@@ -513,6 +636,10 @@ bool AdsTabHelper::MaybeRetryFetchOrder() {
   return true;
 }
 
+void AdsTabHelper::ResetOrderFetchRetry() {
+  order_fetch_retry_timer_.Stop();
+  order_fetch_retry_count_ = 0;
+}
 bool AdsTabHelper::IsPlayingMediaWithAudio(const content::MediaPlayerId& id) {
   return media_players_with_audio_.contains(id);
 }
@@ -558,6 +685,10 @@ void AdsTabHelper::MaybeNotifyTabDidStopPlayingMedia() {
 }
 
 void AdsTabHelper::MaybeNotifyTabdidClose() {
+  // Must run before `NotifyDidCloseTab`, which erases this tab from
+  // `TabManager`; after that, a resolved order has nowhere to be recorded.
+  MaybeNotifyOrderExtractionHasResolved();
+
   if (ads_service_) {
     ads_service_->NotifyDidCloseTab(/*tab_id=*/session_id_.id());
   }
@@ -615,24 +746,18 @@ void AdsTabHelper::DidStartNavigation(
 
   is_new_navigation_ = IsNewNavigation(navigation_handle);
 
-  // For the page being left, not the one being navigated to. Fires on
-  // every navigation, including a reload or back/forward, which
-  // `MaybeNotifyTabDidChange` never does -- that's exactly the case
-  // nothing else would catch. Must run before `ResetNavigationState()`,
-  // which clears the fields a same-document check below would otherwise
-  // need.
-  if (!(navigation_handle->IsSameDocument() &&
-        navigation_handle->GetURL() == web_contents()->GetLastCommittedURL())) {
-    ads_service_->NotifyOrderExtractionWillNotResolve(
-        /*tab_id=*/session_id_.id());
-  }
+  // Must run before `ResetNavigationState`, which clears the fields this
+  // depends on to notify at all.
+  MaybeNotifyOrderExtractionHasResolved();
 
+  // Mutually exclusive with the above by its own guard; kept as a separate
+  // call since only the above also applies at tab close.
+  MaybeNotifyOrderExtractionWillNotResolve(navigation_handle);
   ResetNavigationState();
 }
 
-// This method is called when a navigation in the main frame or a subframe has
-// completed. It indicates that the navigation has finished, but the document
-// might still be loading resources.
+// Called when a main frame or subframe navigation has committed; the document
+// may still be loading resources.
 void AdsTabHelper::DidFinishNavigation(
     content::NavigationHandle* navigation_handle) {
   if (!ads_service_) {
@@ -695,8 +820,7 @@ void AdsTabHelper::DidFinishNavigation(
   }
 }
 
-// This method is called when the document's onload event has fired in the
-// primary main frame. This means that the document and all its subresources
+// Called once the primary main frame's document and all its subresources
 // have finished loading.
 void AdsTabHelper::DocumentOnLoadCompletedInPrimaryMainFrame() {
   if (!ads_service_) {

@@ -34,11 +34,8 @@ class TabManagerObserver : public base::CheckedObserver {
   // Invoked when the `tab` is updated.
   virtual void OnTabDidChange(const TabInfo& tab) {}
 
-  // Invoked when order extraction for the `tab` resolves; a requested
-  // field with no value was not found on this attempt.
-  virtual void OnTabExtractedOrder(const TabInfo& tab,
-                                   bool id_requested,
-                                   bool value_requested) {}
+  // Invoked when order extraction for the `tab` resolves.
+  virtual void OnTabExtractedOrder(const TabInfo& tab) {}
 
   // Invoked when the text content for the tab specified by `tab_id` did change.
   virtual void OnTextContentDidChange(int32_t tab_id,
@@ -48,9 +45,8 @@ class TabManagerObserver : public base::CheckedObserver {
   // Invoked when a tab is closed with the given `tab_id`.
   virtual void OnDidCloseTab(int32_t tab_id) {}
 
-  // Invoked when the tab specified by `tab_id` navigates away from, or
-  // closes, a page with an order id/value extraction request that will
-  // now never resolve.
+  // Invoked when `tab_id` starts navigating away from a page before its
+  // order extraction, whether requested or not, has resolved.
   virtual void OnTabOrderExtractionWillNotResolve(int32_t tab_id) {}
 
   // Invoked when media starts playing in a tab specified by `tab_id`.

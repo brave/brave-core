@@ -14,6 +14,8 @@
 #include "brave/components/brave_ads/core/internal/ads_internals/ads_internals_util.h"
 #include "brave/components/brave_ads/core/internal/ads_notifier_manager.h"
 #include "brave/components/brave_ads/core/internal/common/logging_util.h"
+#include "brave/components/brave_ads/core/internal/creatives/conversions/order/order_id_extraction_request_info.h"
+#include "brave/components/brave_ads/core/internal/creatives/conversions/order/order_value_extraction_request_info.h"
 #include "brave/components/brave_ads/core/internal/creatives/notification_ads/notification_ad_manager.h"
 #include "brave/components/brave_ads/core/internal/database/database_maintenance.h"
 #include "brave/components/brave_ads/core/internal/database/database_manager.h"
@@ -259,24 +261,23 @@ void AdsImpl::MaybeGetOrderPatterns(
   GetAdHandler().MaybeGetOrderPatterns(
       tab_id, url, std::move(detected_language),
       base::BindOnce(
-          [](MaybeGetOrderPatternsCallback callback, bool should_extract_id,
-             mojom::OrderIdExtractionPatternsInfoPtr id_extraction_patterns,
-             bool should_extract_value,
-             mojom::OrderValueExtractionPatternsInfoPtr
-                 value_extraction_patterns,
-             std::vector<std::string> campaign_ids) {
+          [](MaybeGetOrderPatternsCallback callback,
+             OrderIdExtractionRequestInfo order_id_extraction_request,
+             OrderValueExtractionRequestInfo order_value_extraction_request) {
             mojom::OrderExtractionPatternsInfoPtr order_extraction_patterns =
                 mojom::OrderExtractionPatternsInfo::New();
-            order_extraction_patterns->id = std::move(id_extraction_patterns);
-            order_extraction_patterns->should_extract_id = should_extract_id;
+            order_extraction_patterns->id =
+                std::move(order_id_extraction_request.extraction_patterns);
+            order_extraction_patterns->should_extract_id =
+                order_id_extraction_request.should_extract;
             order_extraction_patterns->value =
-                std::move(value_extraction_patterns);
+                std::move(order_value_extraction_request.extraction_patterns);
             order_extraction_patterns->should_extract_value =
-                should_extract_value;
+                order_value_extraction_request.should_extract;
             order_extraction_patterns->id_extraction_campaign_ids =
-                campaign_ids;
+                std::move(order_id_extraction_request.campaign_ids);
             order_extraction_patterns->value_extraction_campaign_ids =
-                std::move(campaign_ids);
+                std::move(order_value_extraction_request.campaign_ids);
             std::move(callback).Run(std::move(order_extraction_patterns));
           },
           std::move(callback)));

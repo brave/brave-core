@@ -173,13 +173,15 @@ std::optional<std::string> MaybeResolveIdSelector(
     base::optional_ref<const std::string> domain_validation_pattern) {
   for (OrderSelectorMatchInfo& match :
        CollectSelectorMatches(web_document, mojom_selectors)) {
-    // The selector's own `validation_pattern` takes precedence over the
-    // domain-level validation pattern when validating the extracted ID.
-    if (std::optional<std::string> id = MaybeValidateId(
-            std::move(match.value), match.validation_pattern
-                                        ? base::optional_ref<const std::string>(
-                                              match.validation_pattern)
-                                        : domain_validation_pattern)) {
+    // The domain-level pattern is the authoritative check, the same one the
+    // browser re-validates against; a selector's own `validation_pattern`,
+    // if set, only narrows further and can never grant a looser check.
+    std::optional<std::string> id =
+        MaybeValidateId(std::move(match.value), domain_validation_pattern);
+    if (id && match.validation_pattern) {
+      id = MaybeValidateId(std::move(*id), match.validation_pattern);
+    }
+    if (id) {
       return id;
     }
   }

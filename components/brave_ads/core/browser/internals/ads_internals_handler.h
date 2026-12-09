@@ -6,6 +6,7 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_ADS_CORE_BROWSER_INTERNALS_ADS_INTERNALS_HANDLER_H_
 #define BRAVE_COMPONENTS_BRAVE_ADS_CORE_BROWSER_INTERNALS_ADS_INTERNALS_HANDLER_H_
 
+#include <cstdint>
 #include <optional>
 #include <string>
 
@@ -81,6 +82,7 @@ class AdsInternalsHandler final : public bat_ads::mojom::AdsInternals,
   void ClearAdsData(brave_ads::ResultCallback callback) override;
   void GetDiagnostics(GetDiagnosticsCallback callback) override;
   void SetDiagnosticId(const std::string& diagnostic_id) override;
+  void ReExtractOrderForTab(int32_t tab_id) override;
   void EvaluateConditionMatcher(
       const std::string& pref_path,
       const std::string& condition,

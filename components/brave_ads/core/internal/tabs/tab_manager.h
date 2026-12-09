@@ -49,7 +49,7 @@ class TabManager final : public AdsClientNotifierObserver {
   bool IsPlayingMedia(int32_t tab_id) const;
 
   // Tabs with `HasOrderExtractionActivity`, surfaced on
-  // `brave://ads-internals` to confirm extraction without a real purchase.
+  // `brave://ads-internals` to confirm extraction without a real conversion.
   std::vector<TabInfo> GetOrderExtractions() const;
 
   // The sequence number of `campaign_id`'s own cache entry for `tab_id`, so
@@ -76,10 +76,7 @@ class TabManager final : public AdsClientNotifierObserver {
 
   void NotifyTabDidChangeFocus(int32_t tab_id);
   void NotifyTabDidChange(const TabInfo& tab);
-  void NotifyTabExtractedOrder(const TabInfo& tab,
-                               bool id_requested,
-                               bool value_requested);
-  void NotifyTabOrderExtractionWillNotResolve(int32_t tab_id);
+  void NotifyTabExtractedOrder(const TabInfo& tab);
   void NotifyTabDidLoad(const TabInfo& tab, int http_status_code);
   void NotifyTabDidFailToLoad(const TabInfo& tab);
   void NotifyDidOpenNewTab(const TabInfo& tab);
@@ -87,6 +84,7 @@ class TabManager final : public AdsClientNotifierObserver {
                                   base::span<const GURL> redirect_chain,
                                   const std::string& text);
   void NotifyDidCloseTab(int32_t tab_id);
+  void NotifyOrderExtractionWillNotResolve(int32_t tab_id);
   void NotifyTabDidStartPlayingMedia(int32_t tab_id);
   void NotifyTabDidStopPlayingMedia(int32_t tab_id);
 
@@ -104,6 +102,7 @@ class TabManager final : public AdsClientNotifierObserver {
   void OnNotifyTabDidLoad(int32_t tab_id, int http_status_code) override;
   void OnNotifyTabDidFailToLoad(int32_t tab_id) override;
   void OnNotifyDidCloseTab(int32_t tab_id) override;
+  void OnNotifyOrderExtractionWillNotResolve(int32_t tab_id) override;
   void OnNotifyOrderExtractionHasResolved(
       int32_t tab_id,
       const GURL& extracted_for_url,
@@ -114,7 +113,6 @@ class TabManager final : public AdsClientNotifierObserver {
       bool value_requested,
       base::optional_ref<const std::string> value,
       base::optional_ref<const std::string> currency) override;
-  void OnNotifyOrderExtractionWillNotResolve(int32_t tab_id) override;
 
   base::ObserverList<TabManagerObserver> observers_;
 

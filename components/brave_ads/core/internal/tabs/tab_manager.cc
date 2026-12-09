@@ -145,11 +145,8 @@ void TabManager::NotifyTabDidChange(const TabInfo& tab) {
   observers_.Notify(&TabManagerObserver::OnTabDidChange, tab);
 }
 
-void TabManager::NotifyTabExtractedOrder(const TabInfo& tab,
-                                         bool id_requested,
-                                         bool value_requested) {
-  observers_.Notify(&TabManagerObserver::OnTabExtractedOrder, tab, id_requested,
-                    value_requested);
+void TabManager::NotifyTabExtractedOrder(const TabInfo& tab) {
+  observers_.Notify(&TabManagerObserver::OnTabExtractedOrder, tab);
 }
 
 void TabManager::NotifyTextContentDidChange(
@@ -162,6 +159,11 @@ void TabManager::NotifyTextContentDidChange(
 
 void TabManager::NotifyDidCloseTab(int32_t tab_id) {
   observers_.Notify(&TabManagerObserver::OnDidCloseTab, tab_id);
+}
+
+void TabManager::NotifyOrderExtractionWillNotResolve(int32_t tab_id) {
+  observers_.Notify(&TabManagerObserver::OnTabOrderExtractionWillNotResolve,
+                    tab_id);
 }
 
 void TabManager::NotifyTabDidStartPlayingMedia(int32_t tab_id) {
@@ -302,13 +304,8 @@ void TabManager::OnNotifyDidCloseTab(int32_t tab_id) {
   RemoveForId(tab_id);
 }
 
-void TabManager::NotifyTabOrderExtractionWillNotResolve(int32_t tab_id) {
-  observers_.Notify(&TabManagerObserver::OnTabOrderExtractionWillNotResolve,
-                    tab_id);
-}
-
 void TabManager::OnNotifyOrderExtractionWillNotResolve(int32_t tab_id) {
-  NotifyTabOrderExtractionWillNotResolve(tab_id);
+  NotifyOrderExtractionWillNotResolve(tab_id);
 }
 
 void TabManager::OnNotifyOrderExtractionHasResolved(
@@ -376,7 +373,7 @@ void TabManager::OnNotifyOrderExtractionHasResolved(
         ++next_extracted_order_sequence_number_;
   }
 
-  NotifyTabExtractedOrder(*tab, id_requested, value_requested);
+  NotifyTabExtractedOrder(*tab);
 }
 
 std::optional<size_t>
@@ -406,7 +403,7 @@ void TabManager::ClearExtractedOrderForCampaignIfUnchanged(
   if (MaybeGetExtractedOrderSequenceNumberForCampaign(tab_id, campaign_id) !=
       expected_sequence_number) {
     // Something has written to this campaign's cache entry since it was
-    // read, so clearing now could destroy a different purchase's details.
+    // read, so clearing now could destroy newer order details.
     return;
   }
 

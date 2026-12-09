@@ -4,7 +4,9 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 #include "base/time/time.h"
+#include "brave/components/brave_ads/core/internal/account/tokens/test/token_generator_test_util.h"
 #include "brave/components/brave_ads/core/internal/ad_units/test/ad_test_util.h"
+#include "brave/components/brave_ads/core/internal/ads_core/ads_core_util.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/test/campaign_conversion_test_util.h"
 #include "brave/components/brave_ads/core/internal/settings/test/settings_test_util.h"
 #include "brave/components/brave_ads/core/internal/user_engagement/ad_events/ad_event_builder.h"
@@ -26,6 +28,9 @@ class BraveAdsConversionsNotificationAdTest
 TEST_F(BraveAdsConversionsNotificationAdTest,
        ConvertViewedAdIfNotificationAdsAreEnabled) {
   // Arrange
+
+  test::MockTokenGenerator(/*count=*/1);
+
   const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
                                   /*use_random_uuids=*/false);
   test::BuildAndSaveCampaignConversion(ad.campaign_id,
@@ -85,6 +90,9 @@ TEST_F(BraveAdsConversionsNotificationAdTest,
 TEST_F(BraveAdsConversionsNotificationAdTest,
        ConvertClickedAdIfNotificationAdsAreEnabled) {
   // Arrange
+
+  test::MockTokenGenerator(/*count=*/1);
+
   const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
                                   /*use_random_uuids=*/false);
   test::BuildAndSaveCampaignConversion(ad.campaign_id,

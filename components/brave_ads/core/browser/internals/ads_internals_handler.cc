@@ -176,6 +176,12 @@ void AdsInternalsHandler::SetDiagnosticId(const std::string& diagnostic_id) {
   prefs_->SetString(brave_ads::prefs::kDiagnosticId, diagnostic_id);
 }
 
+void AdsInternalsHandler::ReExtractOrderForTab(int32_t tab_id) {
+  if (ads_service_) {
+    ads_service_->ReExtractOrderForTab(tab_id);
+  }
+}
+
 void AdsInternalsHandler::GetInternalsCallback(
     GetAdsInternalsCallback callback,
     std::optional<base::DictValue> dict) {

@@ -6,6 +6,7 @@
 #ifndef BRAVE_BROWSER_BRAVE_ADS_ADS_SERVICE_DELEGATE_H_
 #define BRAVE_BROWSER_BRAVE_ADS_ADS_SERVICE_DELEGATE_H_
 
+#include <cstdint>
 #include <memory>
 #include <string>
 
@@ -56,6 +57,7 @@ class AdsServiceDelegate final : public AdsService::Delegate {
   void OpenNewTabWithUrl(const GURL& url) override;
   bool IsFullScreenMode() override;
   std::string GetVariationsCountryCode() override;
+  void ReExtractOrderForTab(int32_t tab_id) override;
 
  private:
   NotificationDisplayService* GetNotificationDisplayService();

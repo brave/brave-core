@@ -54,6 +54,10 @@ class AdsService : public KeyedService {
     virtual void OpenNewTabWithUrl(const GURL& url) = 0;
     virtual bool IsFullScreenMode() = 0;
     virtual std::string GetVariationsCountryCode() = 0;
+
+    // Re-runs order extraction for `tab_id`'s current page, bypassing the
+    // per-page guard that would otherwise skip an already-requested page.
+    virtual void ReExtractOrderForTab(int32_t tab_id) = 0;
   };
 
   explicit AdsService(std::unique_ptr<Delegate> delegate);
@@ -181,6 +185,10 @@ class AdsService : public KeyedService {
       const GURL& url,
       std::optional<std::string> detected_language,
       MaybeGetOrderPatternsCallback callback) = 0;
+
+  // Called from `brave://ads-internals` to retry order extraction for
+  // `tab_id` on demand, e.g. after a campaign's extraction pattern changed.
+  virtual void ReExtractOrderForTab(int32_t tab_id) = 0;
 
   // Called to purge orphaned served ad events for the specified `mojom_ad_type`
   // before calling `MaybeServe*Ad`. The callback takes one argument - `bool` is
