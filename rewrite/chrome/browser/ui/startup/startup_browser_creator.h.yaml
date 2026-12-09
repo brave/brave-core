@@ -1,0 +1,26 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Track whether Start() is being re-entered after the startup dialog.
+
+      For Brave Origin branded builds the startup dialog callback creates a new
+      StartupBrowserCreator and calls Start() on it to continue the normal
+      startup flow. This flag is set on that instance so its Start() doesn't
+      show the dialog again.
+    add_to_protected:
+      class_name: StartupBrowserCreator
+      code: |-
+        bool continuing_startup_after_dialog_ = false;
+
+  - description: |-
+      Setter for continuing_startup_after_dialog_.
+    add_to_public:
+      class_name: StartupBrowserCreator
+      code: |-
+        void set_continuing_startup_after_dialog() {
+          continuing_startup_after_dialog_ = true;
+        }
