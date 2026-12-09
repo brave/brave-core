@@ -20,6 +20,9 @@ class WorkspaceServiceFactory : public ProfileKeyedServiceFactory {
  public:
   static WorkspaceServiceFactory* GetInstance();
   static WorkspaceService* GetForProfile(Profile* profile);
+  // Null unless the service has already been built, so callers on the
+  // window-close path do not create one while a profile is going away.
+  static WorkspaceService* GetForProfileIfExists(Profile* profile);
 
   WorkspaceServiceFactory(const WorkspaceServiceFactory&) = delete;
   WorkspaceServiceFactory& operator=(const WorkspaceServiceFactory&) = delete;

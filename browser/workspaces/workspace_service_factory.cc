@@ -12,6 +12,7 @@
 #include "brave/browser/workspaces/workspace_service.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_selections.h"
+#include "chrome/browser/ui/browser_manager_service_factory.h"
 #include "components/pref_registry/pref_registry_syncable.h"
 
 // static
@@ -26,9 +27,21 @@ WorkspaceService* WorkspaceServiceFactory::GetForProfile(Profile* profile) {
       GetInstance()->GetServiceForBrowserContext(profile, /*create=*/true));
 }
 
+// static
+WorkspaceService* WorkspaceServiceFactory::GetForProfileIfExists(
+    Profile* profile) {
+  return static_cast<WorkspaceService*>(
+      GetInstance()->GetServiceForBrowserContext(profile, /*create=*/false));
+}
+
 WorkspaceServiceFactory::WorkspaceServiceFactory()
     : ProfileKeyedServiceFactory("WorkspaceService",
-                                 ProfileSelections::BuildForRegularProfile()) {}
+                                 ProfileSelections::BuildForRegularProfile()) {
+  // The service observes this profile's browser collection from construction
+  // until Shutdown(), so that collection must be built first and shut down
+  // last.
+  DependsOn(BrowserManagerServiceFactory::GetInstance());
+}
 
 WorkspaceServiceFactory::~WorkspaceServiceFactory() = default;
 
