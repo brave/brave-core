@@ -58,7 +58,7 @@ existing
 mechanism (id=33) rather than adding new fields to Chromium's `session_types.h`.
 
 The restore entry point for **both** browser-restart and close-tab-and-restore
-is the same: `MaybeRestoreTabTreeHierarchy` is injected into
+is the same: `MaybeRestoreBraveExtraData` is injected into
 `chrome/browser/ui/browser_tabrestore.cc` via a plaster rewrite
 (`rewrite/chrome/browser/ui/browser_tabrestore.cc.toml`). It is called at the
 tail of `AddRestoredTab` (session restore path) and `ReplaceRestoredTab`
@@ -145,7 +145,7 @@ traversal logic.
 │    tab inserted with a freshly generated TreeTabNodeTabCollection   │
 │              │                                                      │
 │              ▼ (tail of AddRestoredTab, plaster-injected)           │
-│  MaybeRestoreTabTreeHierarchy(browser, web_contents, extra_data)    │
+│  MaybeRestoreBraveExtraData(browser, web_contents, extra_data)      │
 │  → TreeTabSessionManager::MaybeRestoreTabTreeHierarchy              │
 │    1. Read kBraveTreeNodeIdKey → call SetNodeId on the collection   │
 │       (fires on_remove_ for generated ID, on_create_ for saved ID)  │
@@ -159,7 +159,7 @@ traversal logic.
 │                                                                     │
 │  BrowserLiveTabContext::GetExtraDataForTab                          │
 │  (BRAVE_GET_EXTRA_DATA_FOR_TAB chromium_src override)               │
-│    → BravePopulateTreeTabExtraData                                  │
+│    → MaybePopulateBraveExtraData                                    │
 │      writes brave_tree_node_id + brave_tree_parent_node_id          │
 │              │                                                      │
 │              ▼                                                      │
@@ -172,7 +172,7 @@ traversal logic.
 │  ReplaceRestoredTab (tab re-inserted into browser)                  │
 │              │                                                      │
 │              ▼ (tail of ReplaceRestoredTab, plaster-injected)       │
-│  MaybeRestoreTabTreeHierarchy(browser, web_contents, extra_data)    │
+│  MaybeRestoreBraveExtraData(browser, web_contents, extra_data)      │
 │  → TreeTabSessionManager::MaybeRestoreTabTreeHierarchy              │
 │    1. Read kBraveTreeNodeIdKey → SetNodeId on the collection        │
 │    2. Scan strip for parent collection by saved parent node ID      │

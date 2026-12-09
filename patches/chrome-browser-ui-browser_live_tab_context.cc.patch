@@ -1,12 +1,12 @@
 diff --git a/chrome/browser/ui/browser_live_tab_context.cc b/chrome/browser/ui/browser_live_tab_context.cc
-index 96d3d1acef115abea2b47408494c4e17cb82f1f2..7867670595b0cd4a61dd2650deabdecf1129bd5b 100644
+index 96d3d1acef115abea2b47408494c4e17cb82f1f2..8c7e35b364f2f09bd94bb212d061c1c9c0027e61 100644
 --- a/chrome/browser/ui/browser_live_tab_context.cc
 +++ b/chrome/browser/ui/browser_live_tab_context.cc
 @@ -200,6 +200,7 @@ sessions::LiveTab* BrowserLiveTabContext::GetActiveLiveTab() const {
  std::map<std::string, std::string> BrowserLiveTabContext::GetExtraDataForTab(
      int index) const {
    std::map<std::string, std::string> extra_data;
-+  MaybePopulateTreeTabExtraData(*browser_, index, extra_data);
++  MaybePopulateBraveExtraData(*browser_, index, extra_data);
    tabs::TabInterface* const tab = tab_strip_model_->GetTabAtIndex(index);
  
    glic::PopulateGlicExtraData(tab, &extra_data);
