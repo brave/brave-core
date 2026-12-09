@@ -82,6 +82,7 @@ public class BraveUndoBarControllerTest {
     @Test
     public void testUndoBarShownByDefault() {
         when(mSnackbarManageable.getSnackbarManager()).thenReturn(mSnackbarManager);
+        when(mSnackbarManager.canShowSnackbar()).thenReturn(true);
 
         mController.queueUndoBar(twoClosedTabs());
 
