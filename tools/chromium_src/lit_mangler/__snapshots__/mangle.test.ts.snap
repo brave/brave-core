@@ -2332,7 +2332,7 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
      <div id="category" ?hidden="\${this.shouldHideCategory_()}">
        <div class="cr-row first">
 -        <h3 id="listHeader" class="flex secondary" tabindex="-1">
-+        <div><h3 id="listHeader" class="flex secondary" tabindex="-1">
++        <div class="flex"><h3 id="listHeader" class="flex secondary" tabindex="-1">
            \${this.categoryHeader}
 -        </h3>
 -        <cr-button id="addSite" class="header-aligned-button"
