@@ -26,6 +26,9 @@ resources outside this repository, go to:
 
 ### Security and Privacy
 
+- [Security Best Practices](best-practices/security.md) - Guidelines for
+  security-sensitive code, such as trust boundaries, untrusted input, and
+  privileged operations.
 - [Premium Account Privacy](premium_account_privacy.md) - How blind tokens
   decouple payment identity from service usage.
 - [Cryptographic Features](cryptography.md) - Cryptographic features in Brave
