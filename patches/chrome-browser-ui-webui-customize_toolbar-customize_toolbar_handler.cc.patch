@@ -1,7 +1,7 @@
-diff --git a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_toolbar/customize_toolbar_handler.cc b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_toolbar/customize_toolbar_handler.cc
-index 3a10f1e5005bbd83062a14cf012f08d7b83fafa0..0767f41b163d684982a903ffc0464ca443aa2be7 100644
---- a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_toolbar/customize_toolbar_handler.cc
-+++ b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_toolbar/customize_toolbar_handler.cc
+diff --git a/chrome/browser/ui/webui/customize_toolbar/customize_toolbar_handler.cc b/chrome/browser/ui/webui/customize_toolbar/customize_toolbar_handler.cc
+index e86abb84e932517981172b3647e260d822d0f309..5416caab67933119aad7aeacd090ce62079ab311 100644
+--- a/chrome/browser/ui/webui/customize_toolbar/customize_toolbar_handler.cc
++++ b/chrome/browser/ui/webui/customize_toolbar/customize_toolbar_handler.cc
 @@ -246,6 +246,7 @@ CustomizeToolbarHandler::CustomizeToolbarHandler(
        base::BindRepeating(&CustomizeToolbarHandler::OnActionPinnedChanged,
                            base::Unretained(this), kActionSplitTab,
