@@ -2064,37 +2064,6 @@ TEST_F(AIChatDatabaseSyncTest,
   EXPECT_EQ(data->entries[0]->uuid, "entry-1");
 }
 
-TEST_F(AIChatDatabaseSyncTest,
-       ApplyRemoteConversationMetadata_PinsAndUnpinsExistingConversation) {
-  {
-    auto conversation = mojom::Conversation::New();
-    conversation->uuid = "conv";
-    conversation->title = "Title";
-    ASSERT_TRUE(db_->AddConversation(std::move(conversation), {},
-                                     CreateQueryEntry("entry-1")));
-  }
-
-  const base::Time pinned_time = base::Time::Now() - base::Hours(1);
-  auto pinned = mojom::Conversation::New();
-  pinned->uuid = "conv";
-  pinned->title = "Title";
-  pinned->pinned_time = pinned_time;
-  ASSERT_TRUE(
-      db_->ApplyRemoteConversationMetadata(std::move(pinned), base::Time()));
-  auto conversations = db_->GetAllConversations();
-  ASSERT_EQ(conversations.size(), 1u);
-  EXPECT_EQ(conversations[0]->pinned_time, pinned_time);
-
-  auto unpinned = mojom::Conversation::New();
-  unpinned->uuid = "conv";
-  unpinned->title = "Title";
-  ASSERT_TRUE(
-      db_->ApplyRemoteConversationMetadata(std::move(unpinned), base::Time()));
-  conversations = db_->GetAllConversations();
-  ASSERT_EQ(conversations.size(), 1u);
-  EXPECT_FALSE(conversations[0]->pinned_time.has_value());
-}
-
 TEST_F(AIChatDatabaseSyncTest, ApplyRemoteConversationMetadataTwice) {
   // Replaying this device's own record leaves the row unchanged, which must
   // still take the update path rather than insert a duplicate uuid.
@@ -2586,10 +2555,6 @@ TEST_F(AIChatDatabaseSyncTest, ConversationChangesSetModifiedTime) {
   ASSERT_TRUE(db_->UpdateConversationModelKey("conv", "model-x"));
   ASSERT_TRUE(db_->UpdateConversationTokenInfo("conv", 100, 10));
   EXPECT_EQ(db_->GetConversationModifiedTime("conv"), model_changed);
-
-  task_environment_.FastForwardBy(base::Minutes(1));
-  ASSERT_TRUE(db_->UpdateConversationPinnedTime("conv", base::Time::Now()));
-  EXPECT_EQ(db_->GetConversationModifiedTime("conv"), base::Time::Now());
 
   auto conversations = db_->GetAllConversations();
   ASSERT_EQ(conversations.size(), 1u);

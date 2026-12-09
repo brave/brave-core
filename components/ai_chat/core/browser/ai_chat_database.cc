@@ -1766,14 +1766,13 @@ bool AIChatDatabase::UpdateConversationPinnedTime(
   }
 
   static constexpr char kUpdateConversationPinnedTimeQuery[] =
-      "UPDATE conversation SET pinned_time=?, modified_time=? WHERE uuid=?";
+      "UPDATE conversation SET pinned_time=? WHERE uuid=?";
   sql::Statement statement(GetDB().GetCachedStatement(
       SQL_FROM_HERE, kUpdateConversationPinnedTimeQuery));
   CHECK(statement.is_valid());
 
   BindOptionalTime(statement, 0, pinned_time);
-  statement.BindTime(1, base::Time::Now());
-  statement.BindString(2, conversation_uuid);
+  statement.BindString(1, conversation_uuid);
 
   return statement.Run();
 }
@@ -2309,8 +2308,8 @@ bool AIChatDatabase::CreateSchema() {
       // Set while the row only holds synced entries whose conversation
       // metadata record hasn't arrived. GetAllConversations() skips these.
       "is_sync_stub INTEGER NOT NULL DEFAULT 0,"
-      // When the title, model or pin last changed, on whichever device changed
-      // it. NULL when unknown. See GetConversationModifiedTime().
+      // When the title or model last changed, on whichever device changed it.
+      // NULL when unknown. See GetConversationModifiedTime().
       "modified_time INTEGER,"
       // When the user pinned the conversation. NULL when it isn't pinned.
       "pinned_time INTEGER)";
@@ -2524,13 +2523,11 @@ bool AIChatDatabase::ApplyRemoteConversationMetadata(
   // created ahead of this record.
   static constexpr char kUpdateConversationQuery[] =
       "UPDATE conversation SET title=?, model_key=?, total_tokens=?,"
-      " trimmed_tokens=?, modified_time=?, pinned_time=?, is_sync_stub=0"
-      " WHERE uuid=?";
+      " trimmed_tokens=?, modified_time=?, is_sync_stub=0 WHERE uuid=?";
   static constexpr char kInsertConversationQuery[] =
       "INSERT INTO conversation"
-      "  (title, model_key, total_tokens, trimmed_tokens, modified_time,"
-      "   pinned_time, uuid)"
-      "  VALUES(?, ?, ?, ?, ?, ?, ?)";
+      "  (title, model_key, total_tokens, trimmed_tokens, modified_time, uuid)"
+      "  VALUES(?, ?, ?, ?, ?, ?)";
   // Both statements take the same parameters in the same order.
   auto bind = [&](sql::Statement& statement) {
     // Fail on an encryption error rather than bind NULL over the stored title.
@@ -2543,8 +2540,7 @@ bool AIChatDatabase::ApplyRemoteConversationMetadata(
     statement.BindInt64(2, conversation->total_tokens);
     statement.BindInt64(3, conversation->trimmed_tokens);
     BindModifiedTime(statement, 4, modified_time);
-    BindOptionalTime(statement, 5, conversation->pinned_time);
-    statement.BindString(6, conversation->uuid);
+    statement.BindString(5, conversation->uuid);
     return true;
   };
 

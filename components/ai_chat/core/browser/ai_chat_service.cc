@@ -1078,12 +1078,6 @@ void AIChatService::SetConversationPinned(const std::string& id, bool pinned) {
         .AsyncCall(
             base::IgnoreResult(&AIChatDatabase::UpdateConversationPinnedTime))
         .WithArgs(id, conversation->pinned_time);
-    if (sync_backend_) {
-      CHECK_DEREF(db_task_runner_)
-          .PostTask(FROM_HERE,
-                    base::BindOnce(&AIChatSyncBackend::OnConversationModified,
-                                   sync_backend_, id));
-    }
   }
 }
 
