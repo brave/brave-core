@@ -1313,6 +1313,9 @@ TEST_P(AIChatServiceUnitTest,
   }
   ASSERT_EQ(conversations.size(), 1u);
   EXPECT_EQ(conversations[0]->pinned_time, notified_pinned_time);
+  // Loading the conversations also notifies observers; take that first.
+  client_->FlushForTesting();
+  testing::Mock::VerifyAndClearExpectations(client_.get());
 
   EXPECT_CALL(*client_, OnConversationListChanged)
       .WillOnce([&](std::vector<mojom::ConversationPtr> conversations) {
