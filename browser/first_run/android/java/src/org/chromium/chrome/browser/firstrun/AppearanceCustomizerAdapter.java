@@ -6,10 +6,12 @@ package org.chromium.chrome.browser.firstrun;
 
 import static org.chromium.build.NullUtil.assumeNonNull;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.LayerDrawable;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -470,6 +472,7 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
         }
 
         /** Draws the selected icon on the highlighted button of the illustration. */
+        @SuppressLint("RtlHardcoded")
         private void updatePreview() {
             final Context context = itemView.getContext();
             // Tinted like the other toolbar icons of the illustration, as some icons are white.
@@ -483,7 +486,9 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
             final float density = context.getResources().getDisplayMetrics().density;
             final int iconSize = Math.round(PREVIEW_ICON_SIZE_DP * density);
             preview.setLayerSize(PREVIEW_ICON_LAYER, iconSize, iconSize);
-            // Left rather than start, as the illustration isn't mirrored in RTL.
+            // Left rather than start, for both the gravity and the inset, as the illustration isn't
+            // mirrored in RTL.
+            preview.setLayerGravity(PREVIEW_ICON_LAYER, Gravity.LEFT | Gravity.TOP);
             preview.setLayerInsetLeft(
                     PREVIEW_ICON_LAYER, Math.round(PREVIEW_ICON_LEFT_DP * density));
             preview.setLayerInsetTop(PREVIEW_ICON_LAYER, Math.round(PREVIEW_ICON_TOP_DP * density));
