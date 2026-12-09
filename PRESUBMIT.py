@@ -930,6 +930,21 @@ _BANNED_CPP_FUNCTIONS += (
         treat_as_error=False,
     ),
     BanRule(
+        r'/(\.|->)ExecuteJavaScript\(',
+        (
+            'Do not call RenderFrameHost::ExecuteJavaScript() or '
+            'RenderFrame::ExecuteJavaScript(). They run scripts in the page\'s '
+            'main world, where they share the page\'s JavaScript context. '
+            'Inject scripts with '
+            'script_injector::mojom::ScriptInjector::'
+            'RequestAsyncExecuteScript() '
+            'into an isolated world instead. This is a warning only for '
+            'existing usages, new usages are strictly banned.',
+        ),
+        treat_as_error=False,
+        excluded_paths=[r'ios/'],
+    ),
+    BanRule(
         pattern=r'//\s*nogncheck(\s|$)',
         explanation=(
             'Avoid suppressing gn checks with `nogncheck` comments, and only do '
