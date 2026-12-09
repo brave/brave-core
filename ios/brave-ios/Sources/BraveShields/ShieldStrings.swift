@@ -845,6 +845,12 @@ extension Strings.Shields {
 }
 
 extension Strings.Shields {
+  public static let shieldsPanelTitle = NSLocalizedString(
+    "BraveShieldsPanelTitle",
+    bundle: .module,
+    value: "Brave Shields",
+    comment: "Title for the Shields panel view"
+  )
   public static let toggleHint = NSLocalizedString(
     "BraveShieldsToggleHint",
     bundle: .module,
