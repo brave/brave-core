@@ -19,8 +19,8 @@ namespace {
 // URL with `source=newtab` so Brave Search can distinguish NTP searchbox
 // traffic. Plumbing the source through upstream's `{source}` replacement isn't
 // viable: it only works for Google Search, and it can't tell the NTP realbox
-// and the omnibox apart. The accompanying plaster wraps the `OpenUrlAsync()`
-// params in `OnAutocompleteAccept()` with this helper.
+// and the omnibox apart. The accompanying plaster wraps the params
+// `OnAutocompleteAccept()` opens with this helper.
 content::OpenURLParams MaybeOverrideURLParams(
     content::OpenURLParams params,
     const AutocompleteMatch& match,
