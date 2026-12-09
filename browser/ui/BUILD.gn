@@ -368,8 +368,6 @@ source_set("ui") {
       "brave_browser_actions.h",
       "brave_browser_command_controller.cc",
       "brave_browser_command_controller.h",
-      "brave_browser_content_setting_bubble_model_delegate.cc",
-      "brave_browser_content_setting_bubble_model_delegate.h",
       "brave_browser_web_contents_delegate.cc",
       "brave_browser_web_contents_delegate.h",
       "brave_file_select_utils.cc",
@@ -381,12 +379,6 @@ source_set("ui") {
       "browser_commands.cc",
       "browser_commands.h",
       "browser_dialogs.h",
-      "content_settings/brave_autoplay_blocked_image_model.cc",
-      "content_settings/brave_autoplay_blocked_image_model.h",
-      "content_settings/brave_autoplay_content_setting_bubble_model.cc",
-      "content_settings/brave_autoplay_content_setting_bubble_model.h",
-      "content_settings/brave_content_setting_image_models.cc",
-      "content_settings/brave_content_setting_image_models.h",
       "session_crashed_bubble_brave.cc",
       "startup/brave_startup_tab_provider_impl.cc",
       "startup/brave_startup_tab_provider_impl.h",
@@ -1320,7 +1312,9 @@ source_set("ui") {
 
   if (!is_android) {
     deps += [
+      "//brave/browser/ui:brave_browser_content_setting_bubble_model_delegate",
       "//brave/browser/ui/commands",
+      "//brave/browser/ui/content_settings",
       "//brave/components/commands/browser",
       "//brave/components/constants",
       "//brave/components/resources:strings_grit",
@@ -1468,6 +1462,26 @@ source_set("brave_tab_prefs") {
 
   if (!is_android) {
     deps += [ "//chrome/browser/ui/tabs:features" ]
+  }
+}
+
+if (!is_android) {
+  source_set("brave_browser_content_setting_bubble_model_delegate") {
+    public_deps = [
+      "//base",
+      "//chrome/browser/ui:browser_content_setting_bubble_model_delegate",
+    ]
+
+    sources = [
+      "brave_browser_content_setting_bubble_model_delegate.cc",
+      "brave_browser_content_setting_bubble_model_delegate.h",
+    ]
+
+    deps = [
+      "//brave/components/constants",
+      "//chrome/browser/ui:browser_tabstrip",
+      "//chrome/browser/ui/browser_window",
+    ]
   }
 }
 
