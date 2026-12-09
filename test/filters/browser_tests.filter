@@ -3035,7 +3035,6 @@
 # and the GPM passkey unlock/PIN-reset URL gets authuser=0 instead of the
 # expected index. The TestNavigationObserver waiting for authuser=1 then times
 # out.
-# to return an empty list.
 -ActorUiTabControllerNavigationConfirmLegacyContextualTasksTest.AiModeSearch_ConfirmsContextualTasksReload
 -AuthenticatorWindowTest.MultiAccountPinReset
 -AuthenticatorWindowTest.MultiAccountRecovery
