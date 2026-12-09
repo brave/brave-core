@@ -2125,9 +2125,52 @@ suite('BraveSearchableDropDownCros', () => {
     return queryAll(dropDown, '.list-item').map(i => i.textContent.trim())
   }
 
+  function isOpen(): boolean {
+    return dropDown.$.dropdown.matches(':popover-open')
+  }
+
+  function pressKey(key: string) {
+    dropDown.$.search.dispatchEvent(
+        new KeyboardEvent('keydown', {key, cancelable: true}))
+  }
+
   test('lists all the items', async () => {
     await createDropDown()
     assertDeepEquals(['Alpha', 'Beta', 'Alphabet'], listedItems())
+  })
+
+  test('typing opens the list, and choosing an item closes it', async () => {
+    await createDropDown()
+    assertFalse(isOpen())
+
+    typeInto(dropDown.$.search, 'alph')
+    await microtasksFinished()
+    assertTrue(isOpen())
+
+    queryAll(dropDown, '.list-item')[0]!.click()
+    await microtasksFinished()
+    assertFalse(isOpen())
+  })
+
+  test('the keyboard picks an item', async () => {
+    await createDropDown()
+    typeInto(dropDown.$.search, 'bet')
+    await microtasksFinished()
+
+    pressKey('ArrowDown')
+    pressKey('Enter')
+    assertEquals('Beta', dropDown.value)
+    assertFalse(isOpen())
+  })
+
+  test('tabbing away closes the list', async () => {
+    await createDropDown()
+    typeInto(dropDown.$.search, 'alph')
+    await microtasksFinished()
+    assertTrue(isOpen())
+
+    pressKey('Tab')
+    assertFalse(isOpen())
   })
 
   test('typing filters the items, ignoring case', async () => {
