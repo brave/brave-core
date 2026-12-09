@@ -484,6 +484,27 @@
 /* The title displayed on the screen to enter password to enable biometrics unlock from wallet settings. */
 "wallet.enterPasswordForBiometricsTitle" = "Унесите лозинку за новчаник да бисте активирали биометрију за новчаник (то ће вам бити затражено само једном)";
 
+/* The button title in warning/confirmation step for ERC721 Set approval for all Transaction for user to cancel this transaction. */
+"wallet.erc721SetApprovalForAllCancelButtonTitle" = "Откажи трансакцију";
+
+/* The description of a warning/confirmation step for ERC721 Set approval for all Transaction after user confirms in previous pending tx panel. */
+"wallet.erc721SetApprovalForAllConfirmationWarningDescription" = "Дозволићете да **%@** пренесе сваки **NFT** у овом новчанику, укључујући и све које касније примите.";
+
+/* The title of a warning/confirmation step for ERC721 Set approval for all Transaction after user confirms in previous pending tx panel. */
+"wallet.erc721SetApprovalForAllConfirmationWarningTitle" = "Дати овом сајту приступ свим вашим NFT-овима?";
+
+/* The button title in warning/confirmation step for ERC721 Set approval for all Transaction for user to confirm this transaction. */
+"wallet.erc721SetApprovalForAllConfirmButtonTitle" = "Ипак потврди";
+
+/* The navigation title in warning/confirmation step for ERC721 Set approval for all Transaction for user to confirm/cancel this transaction. */
+"wallet.erc721SetApprovalForAllNavTitle" = "Упозорење";
+
+/* The description of a warning banner for ERC721 Set approval for all Transaction that will be displayed in pending tx panel. */
+"wallet.erc721SetApprovalForAllWarningDescription" = "Ово омогућава доле наведеном кориснику одобрења да пренесе сваки NFT који поседујете у овој колекцији. То укључује и све NFT-ове које касније примите.";
+
+/* The title of a warning banner for ERC721 Set approval for all Transaction that will be displayed in pending tx panel. */
+"wallet.erc721SetApprovalForAllWarningTitle" = "Постави одобрење за све";
+
 /* A title displayed in an alert above the error message or description. */
 "wallet.errorAlertTitle" = "Грешка";
 
@@ -1251,6 +1272,9 @@
 
 /* Blockchain function name for ERC-20 token approvals. */
 "wallet.txFunctionTypeERC20Approve" = "Одобри";
+
+/* Blockchain function name for ERC721 Set Approval for All transactions. */
+"wallet.txFunctionTypeERC721SetApprovalForAllTransaction" = "Постави одобрење за све";
 
 /* Blockchain function name for moving FIL from an  Ethereum-based f4 address to a Filecoin address of a different type. Don't need to translate the symbol `FIL`. */
 "wallet.txFunctionTypeForwardFil" = "Прослеђивање FIL-а";

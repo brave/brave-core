@@ -1409,7 +1409,7 @@
 "privacyHub.clearAllDataAccessibility" = "Xóa dữ liệu của Trung tâm Quyền riêng tư";
 
 /* A prompt message we show to the user if they want to clear all data gathered by the Privacy Reports Feature */
-"privacyHub.clearAllDataPrompt" = "Xóa tất cả dữ liệu Lá chắn?";
+"privacyHub.clearAllDataPrompt" = "Xóa tất cả dữ liệu của Trung tâm Quyền riêng tư?";
 
 /* Hide Privacy Hub Alert Hide Button */
 "privacyHub.hidePrivacyHubWidgetActionButtonTitle" = "Ẩn";
@@ -1462,6 +1462,9 @@
 /* Title of a website that contained the most trackers per visit. */
 "privacyHub.riskiestWebsiteTitle" = "Trang web có nhiều trình theo dõi nhất";
 
+/* Button that lets user clear all blocked requests and vpn alerts data that Brave captured for them. */
+"privacyHub.settingsClearDataTitle" = "Xóa dữ liệu của Trung tâm Quyền riêng tư";
+
 /* This text explains a setting that lets Brave monitor blocked network requests */
 "privacyHub.settingsEnableShieldsFooter" = "Trung tâm Quyền riêng tư hiển thị số lượng những gì Lá chắn đã chặn. Cài đặt sẽ không ảnh hưởng đến bộ đếm Lá chắn trên thẻ mới. Dữ liệu Lá chắn không được tính trong cửa sổ riêng tư.";
 
@@ -1473,12 +1476,6 @@
 
 /* Title of a setting that lets Brave monitor blocked network requests captured by Brave VPN */
 "privacyHub.settingsEnableVPNAlertsTitle" = "Hiển thị cảnh báo VPN";
-
-/* This text explains what the button to clear datain the Privacy Hub is for. */
-"privacyHub.settingsSlearDataFooter" = "Đặt lại số lượng mọi thứ Lá chắn đã chặn.";
-
-/* Button that lets user clear all blocked requests and vpn alerts data that Brave captured for them. */
-"privacyHub.settingsSlearDataTitle" = "Xóa dữ liệu Lá chắn";
 
 /* This label says shields, as a source of by what a resource was blocked. Think of it in context of 'Blocked by Shields' */
 "privacyHub.shieldsLabel" = "Lá chắn";
@@ -1527,6 +1524,12 @@
 
 /* Default engine for private search. */
 "PrivateTabSearch" = "Thẻ Riêng tư";
+
+/* Accessibility title for a quick search button that performs Ask Leo with the input value */
+"quickSearchAskLeoAccessibility" = "Hỏi Leo";
+
+/* Accessibility title for button that opens edit screens for quick search engines. */
+"quickSearchEditAccessibility" = "Chỉnh sửa tìm kiếm nhanh";
 
 /* Title for quick-search engines settings section. */
 "QuickSearchEngines" = "Tìm nhanh công cụ tìm kiếm";
