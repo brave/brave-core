@@ -21,8 +21,9 @@ export function getHtml(this: SettingsBraveSyncSetupElement) {
         @click="${this.onStartSyncChainClick_}"
         ?disabled="${this.isGettingSyncCode_}"
       >
-        <paper-spinner-lite ?hidden="${!this.isGettingSyncCode_}">
-        </paper-spinner-lite>
+        ${this.isGettingSyncCode_ ? html`
+          <leo-progressring slot="prefix-icon"></leo-progressring>
+        ` : nothing}
         <span ?hidden="${this.isGettingSyncCode_}">$i18n{braveSyncStartNewChain}</span>
       </cr-button>
       <cr-button

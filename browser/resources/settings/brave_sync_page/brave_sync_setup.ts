@@ -4,6 +4,7 @@
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
 import './brave_sync_code_dialog.js';
+import 'chrome://resources/brave/leo.bundle.js'
 
 import {I18nMixinLit} from 'chrome://resources/cr_elements/i18n_mixin_lit.js'
 import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js'
