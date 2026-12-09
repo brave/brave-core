@@ -54,7 +54,7 @@ import java.util.Set;
 @NullMarked
 public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivity
         implements AppearanceCustomizerAdapter.AppearanceCustomizerListener {
-    private static final String KEY_PAGE_INDEX = "BraveAppearanceCustomizerActivity.PageIndex";
+    private static final String KEY_STEP = "BraveAppearanceCustomizerActivity.Step";
     private static final String KEY_ADDRESS_BAR_ON_TOP =
             "BraveAppearanceCustomizerActivity.AddressBarOnTop";
     private static final String KEY_BOTTOM_TOOLBAR_ENABLED =
@@ -112,7 +112,8 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
             mToolbarShortcutEnabled =
                     savedState.getBoolean(KEY_TOOLBAR_SHORTCUT_ENABLED, mToolbarShortcutEnabled);
             mToolbarShortcut = savedState.getInt(KEY_TOOLBAR_SHORTCUT, mToolbarShortcut);
-            mRestoredPageIndex = savedState.getInt(KEY_PAGE_INDEX, 0);
+            // Saved as a layout rather than an index, as the steps can change after a recreation.
+            mRestoredPageIndex = Math.max(0, mSteps.indexOf(savedState.getInt(KEY_STEP)));
         }
 
         mPager = findViewById(R.id.appearance_customizer_pager);
@@ -243,7 +244,7 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
         // the restored page instead of the empty pager's position.
         final int pageIndex =
                 mPager.getAdapter() != null ? mPager.getCurrentItem() : mRestoredPageIndex;
-        outState.putInt(KEY_PAGE_INDEX, pageIndex);
+        outState.putInt(KEY_STEP, mSteps.get(pageIndex));
         outState.putBoolean(KEY_ADDRESS_BAR_ON_TOP, mAddressBarOnTop);
         outState.putBoolean(KEY_BOTTOM_TOOLBAR_ENABLED, mBottomToolbarEnabled);
         outState.putBoolean(KEY_TOOLBAR_SHORTCUT_ENABLED, mToolbarShortcutEnabled);
