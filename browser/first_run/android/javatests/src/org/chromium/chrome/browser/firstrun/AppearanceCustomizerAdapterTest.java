@@ -294,6 +294,21 @@ public class AppearanceCustomizerAdapterTest {
     }
 
     @Test
+    public void testToolbarShortcutPreviewIconStaysLeftInRtl() {
+        final View page =
+                createToolbarShortcutPage(
+                        /* enabled= */ true, AdaptiveToolbarButtonVariant.NEW_TAB);
+        final ImageView preview = page.findViewById(R.id.appearance_customizer_preview);
+        final LayerDrawable layers = (LayerDrawable) preview.getDrawable();
+        final float density = page.getResources().getDisplayMetrics().density;
+
+        // The illustration, 160x280dp, isn't mirrored in RTL, so the icon keeps its left edge.
+        layers.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        layers.setBounds(0, 0, Math.round(160 * density), Math.round(280 * density));
+        assertEquals(Math.round(91 * density), layers.getDrawable(1).getBounds().left);
+    }
+
+    @Test
     public void testToolbarShortcutSwitchDisablesOptions() {
         final View page =
                 createToolbarShortcutPage(
@@ -386,7 +401,7 @@ public class AppearanceCustomizerAdapterTest {
     }
 
     @Test
-    public void testSmallWindowToolbarShortcutsAreEnabledOnPhones() {
+    public void testSmallWindowToolbarShortcutsOnPhones() {
         final View page =
                 createToolbarShortcutPage(
                         /* enabled= */ true, AdaptiveToolbarButtonVariant.ADD_TO_BOOKMARKS);
@@ -394,16 +409,19 @@ public class AppearanceCustomizerAdapterTest {
                 page.findViewById(R.id.appearance_customizer_toolbar_shortcut_new_tab);
         final RadioButtonWithDescription addToBookmarks =
                 page.findViewById(R.id.appearance_customizer_toolbar_shortcut_add_to_bookmarks);
+        final String smallWindowsOnly = getSmallWindowsOnlyDescription(page);
 
+        // Same as settings, they're enabled and labeled as shown only on small windows.
         assertTrue(newTab.isEnabled());
-        assertEquals("", newTab.getDescriptionText().toString());
+        assertEquals(smallWindowsOnly, newTab.getDescriptionText().toString());
         assertTrue(addToBookmarks.isEnabled());
         assertTrue(addToBookmarks.isChecked());
-        assertEquals("", addToBookmarks.getDescriptionText().toString());
+        assertEquals(smallWindowsOnly, addToBookmarks.getDescriptionText().toString());
+        assertEquals(AdaptiveToolbarButtonVariant.ADD_TO_BOOKMARKS, mToolbarShortcut);
     }
 
     @Test
-    public void testSmallWindowToolbarShortcutsAreDisabledOnTablets() {
+    public void testSmallWindowToolbarShortcutsOnTablets() {
         final View page =
                 createToolbarShortcutPage(
                         createAdapter(
@@ -413,49 +431,34 @@ public class AppearanceCustomizerAdapterTest {
                                 /* bottomToolbarEnabled= */ true,
                                 /* toolbarShortcutEnabled= */ true,
                                 AdaptiveToolbarButtonVariant.NEW_TAB));
-        final View row = page.findViewById(R.id.appearance_customizer_show_toolbar_shortcut);
         final RadioButtonWithDescription newTab =
                 page.findViewById(R.id.appearance_customizer_toolbar_shortcut_new_tab);
         final RadioButtonWithDescription addToBookmarks =
                 page.findViewById(R.id.appearance_customizer_toolbar_shortcut_add_to_bookmarks);
-        final RadioButtonWithDescription share =
-                page.findViewById(R.id.appearance_customizer_toolbar_shortcut_share);
-        final String smallWindowsOnly =
-                page.getContext()
-                        .getString(
-                                R.string
-                                        .adaptive_toolbar_button_preference_based_on_window_width_description);
+        final String smallWindowsOnly = getSmallWindowsOnlyDescription(page);
 
-        assertFalse(newTab.isEnabled());
+        // Same as settings, tablets can choose them too, for their small windows.
+        assertTrue(newTab.isEnabled());
+        assertTrue(newTab.isChecked());
         assertEquals(smallWindowsOnly, newTab.getDescriptionText().toString());
-        assertFalse(addToBookmarks.isEnabled());
+        assertTrue(addToBookmarks.isEnabled());
         assertEquals(smallWindowsOnly, addToBookmarks.getDescriptionText().toString());
-        assertTrue(share.isEnabled());
-
-        // New tab is disabled, so it falls back to Share, the settings default on tablets.
-        assertTrue(share.isChecked());
-        assertEquals(AdaptiveToolbarButtonVariant.SHARE, mToolbarShortcut);
-
-        // Turning the switch off and on again keeps them disabled.
-        row.performClick();
-        row.performClick();
-        assertFalse(newTab.isEnabled());
-        assertFalse(addToBookmarks.isEnabled());
-        assertTrue(share.isEnabled());
+        assertEquals(AdaptiveToolbarButtonVariant.NEW_TAB, mToolbarShortcut);
     }
 
     @Test
-    public void testAddToBookmarksOnTabletsFallsBackToShare() {
+    public void testUnavailableToolbarShortcutOnTabletsFallsBackToShare() {
         final View page =
                 createToolbarShortcutPage(
                         createAdapter(
                                 /* isTablet= */ true,
-                                /* unavailableToolbarShortcuts= */ Set.of(),
+                                Set.of(AdaptiveToolbarButtonVariant.LEO),
                                 /* addressBarOnTop= */ true,
                                 /* bottomToolbarEnabled= */ true,
                                 /* toolbarShortcutEnabled= */ true,
-                                AdaptiveToolbarButtonVariant.ADD_TO_BOOKMARKS));
+                                AdaptiveToolbarButtonVariant.LEO));
 
+        // Share is the settings default on tablets.
         assertTrue(
                 ((RadioButtonWithDescription)
                                 page.findViewById(
@@ -555,6 +558,14 @@ public class AppearanceCustomizerAdapterTest {
                         mParent, R.layout.appearance_customizer_toolbar_shortcut);
         adapter.onBindViewHolder(holder, TOOLBAR_SHORTCUT);
         return holder.itemView;
+    }
+
+    /** Returns the label of the toolbar shortcuts shown only on small windows. */
+    private static String getSmallWindowsOnlyDescription(final View page) {
+        return page.getContext()
+                .getString(
+                        R.string
+                                .adaptive_toolbar_button_preference_based_on_window_width_description);
     }
 
     /** Returns the icon drawn on the toolbar shortcut preview. */
