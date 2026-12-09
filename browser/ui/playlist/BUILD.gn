@@ -1,0 +1,20 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//brave/components/playlist/core/common/buildflags/buildflags.gni")
+import("//build/config/ui.gni")
+
+assert(enable_playlist_webui)
+
+# Explicit dependency on toolkit_views for additional clarity beyond what
+# enable_playlist_webui already includes implicitly.
+assert(toolkit_views)
+
+source_set("playlist") {
+  sources = [
+    "playlist_browser_finder.h",
+    "playlist_dialogs.h",
+  ]
+}
