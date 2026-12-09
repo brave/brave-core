@@ -18,6 +18,7 @@
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/features.h"
 #include "components/sessions/content/session_tab_helper.h"
+#include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_observer.h"
@@ -139,11 +140,6 @@ WEB_CONTENTS_USER_DATA_KEY_IMPL(PinnedTabUrlData);
 
 namespace pinned_tab_reset {
 
-bool IsUsablePinnedUrl(const GURL& url) {
-  return url.is_valid() && !url.is_empty() && !url.IsAboutBlank() &&
-         !url.SchemeIs(url::kJavaScriptScheme);
-}
-
 std::optional<GURL> GetPinnedUrl(const content::WebContents* contents) {
   if (!base::FeatureList::IsEnabled(tabs::kBravePinnedTabReset)) {
     return std::nullopt;
@@ -158,6 +154,11 @@ std::optional<GURL> GetPinnedUrl(const content::WebContents* contents) {
 void ExcludeFromPinnedTabReset(content::WebContents* contents,
                                content::WebContents* stands_in_for) {
   PinnedTabResetExcludedData::CreateForWebContents(contents, stands_in_for);
+}
+
+bool IsUsablePinnedUrl(const GURL& url) {
+  return url.is_valid() && !url.is_empty() && !url.IsAboutBlank() &&
+         !url.SchemeIs(url::kJavaScriptScheme);
 }
 
 bool IsExcluded(const content::WebContents* contents) {
