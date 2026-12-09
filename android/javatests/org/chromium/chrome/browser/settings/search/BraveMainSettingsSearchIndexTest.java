@@ -13,7 +13,6 @@ import android.content.Context;
 
 import androidx.test.filters.SmallTest;
 
-import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -53,14 +52,9 @@ public class BraveMainSettingsSearchIndexTest {
                 () -> {
                     mProfile = mActivityTestRule.getActivity().getActivityTab().getProfile();
                     assertNull(mProfile.getOtrProfileId());
-                    mIndexData = SettingsIndexData.createInstance();
+                    mIndexData = new SettingsIndexData();
                     SettingsSearchCoordinator.buildIndexInternal(mContext, mProfile, mIndexData);
                 });
-    }
-
-    @After
-    public void tearDown() {
-        ThreadUtils.runOnUiThreadBlocking(SettingsIndexData::reset);
     }
 
     @Test
