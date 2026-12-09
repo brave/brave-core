@@ -26,6 +26,7 @@ _CHECKS = PullRequestChecks(
     number=1,
     branch='cr159',
     head='a' * 40,
+    base='cr158',
     checks=(
         Check('tc', State.FAILURE, _TEAMCITY),
         Check('jenkins', State.FAILURE, _JENKINS),
@@ -38,7 +39,8 @@ _CHECKS = PullRequestChecks(
 
 class OfTest(unittest.TestCase):
     def test_reads_each_failed_check_from_its_system(self):
-        def failed_builds(url):
+        def failed_builds(url, base=''):
+            self.assertEqual('cr158', base)
             if url == _JENKINS:
                 raise RuntimeError('no access')
             if url == _TEAMCITY:
