@@ -29,7 +29,6 @@ import org.chromium.base.test.BaseRobolectricTestRunner;
 import org.chromium.chrome.browser.brave_news.models.FeedItemsCard;
 import org.chromium.chrome.browser.preferences.BravePref;
 import org.chromium.chrome.browser.profiles.Profile;
-import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.components.prefs.PrefService;
 import org.chromium.components.user_prefs.UserPrefs;
 import org.chromium.components.user_prefs.UserPrefsJni;
@@ -69,13 +68,13 @@ public class BraveNtpAdapterTopSitesToggleTest {
         when(mUserPrefsNatives.get(mProfile)).thenReturn(mPrefService);
         when(mPrefService.getBoolean(BravePref.NEW_TAB_PAGE_SHOW_BACKGROUND_IMAGE))
                 .thenReturn(false);
-        ProfileManager.setLastUsedProfileForTesting(mProfile);
 
         mActivity = Robolectric.buildActivity(Activity.class).setup().get();
 
         mAdapter =
                 new BraveNtpAdapter(
                         mActivity,
+                        mProfile,
                         /* onBraveNtpListener= */ null,
                         /* glide= */ null,
                         new CopyOnWriteArrayList<FeedItemsCard>(),

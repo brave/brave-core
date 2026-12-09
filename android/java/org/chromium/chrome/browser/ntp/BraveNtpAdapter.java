@@ -54,7 +54,7 @@ import org.chromium.chrome.browser.ntp_background_images.model.Wallpaper;
 import org.chromium.chrome.browser.ntp_background_images.util.NTPImageUtil;
 import org.chromium.chrome.browser.preferences.BravePref;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
-import org.chromium.chrome.browser.profiles.ProfileManager;
+import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.settings.BackgroundImagesPreferences;
 import org.chromium.chrome.browser.util.BraveTouchUtils;
 import org.chromium.chrome.browser.util.TabUtils;
@@ -77,6 +77,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 public class BraveNtpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private final Activity mActivity;
+    private final Profile mProfile;
     private final RequestManager mGlide;
     private BraveNewsController mBraveNewsController;
     private final View mMvTilesContainerLayout;
@@ -137,6 +138,7 @@ public class BraveNtpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
 
     public BraveNtpAdapter(
             Activity activity,
+            Profile profile,
             OnBraveNtpListener onBraveNtpListener,
             RequestManager glide,
             CopyOnWriteArrayList<FeedItemsCard> newsItems,
@@ -154,6 +156,7 @@ public class BraveNtpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             boolean isDisplayNewsFeed,
             boolean isDisplayNewsOptin) {
         mActivity = activity;
+        mProfile = profile;
         mOnBraveNtpListener = onBraveNtpListener;
         mGlide = glide;
         mNewsItems = newsItems;
@@ -287,8 +290,7 @@ public class BraveNtpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
         } else if (holder instanceof ImageCreditViewHolder) {
             ImageCreditViewHolder imageCreditViewHolder = (ImageCreditViewHolder) holder;
 
-            if (UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
-                            .getBoolean(BravePref.NEW_TAB_PAGE_SHOW_BACKGROUND_IMAGE)
+            if (UserPrefs.get(mProfile).getBoolean(BravePref.NEW_TAB_PAGE_SHOW_BACKGROUND_IMAGE)
                     && mSponsoredTab != null
                     && NTPImageUtil.shouldEnableNTPFeature()) {
                 if (mNtpImage instanceof BackgroundImage) {

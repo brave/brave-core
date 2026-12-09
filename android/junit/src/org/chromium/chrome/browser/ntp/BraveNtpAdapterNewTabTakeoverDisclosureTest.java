@@ -36,7 +36,6 @@ import org.chromium.chrome.R;
 import org.chromium.chrome.browser.brave_news.models.FeedItemsCard;
 import org.chromium.chrome.browser.preferences.BravePref;
 import org.chromium.chrome.browser.profiles.Profile;
-import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.components.prefs.PrefService;
 import org.chromium.components.user_prefs.UserPrefs;
 import org.chromium.components.user_prefs.UserPrefsJni;
@@ -65,7 +64,6 @@ public class BraveNtpAdapterNewTabTakeoverDisclosureTest {
         when(mUserPrefsNatives.get(mProfile)).thenReturn(mPrefService);
         when(mPrefService.getBoolean(BravePref.NEW_TAB_PAGE_SHOW_BACKGROUND_IMAGE))
                 .thenReturn(false);
-        ProfileManager.setLastUsedProfileForTesting(mProfile);
 
         mActivity = Robolectric.buildActivity(Activity.class).setup().get();
     }
@@ -78,6 +76,7 @@ public class BraveNtpAdapterNewTabTakeoverDisclosureTest {
         BraveNtpAdapter adapter =
                 new BraveNtpAdapter(
                         mActivity,
+                        mProfile,
                         mOnBraveNtpListener,
                         /* glide= */ null,
                         new CopyOnWriteArrayList<FeedItemsCard>(),
