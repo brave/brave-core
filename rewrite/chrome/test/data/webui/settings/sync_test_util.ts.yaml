@@ -5,10 +5,12 @@
 
 substitutions:
   - description: |-
-      Add the AI Chat flags to the getSyncAllPrefs() test fixture.
+      Add the AI Chat and Brave News flags to the getSyncAllPrefs() test
+      fixture.
 
-      Brave extends SyncPrefs with AI Chat fields, so this fixture must populate
-      them to remain a complete SyncPrefs for the settings sync tests.
+      Brave extends SyncPrefs with AI Chat and Brave News fields, so this
+      fixture must populate them to remain a complete SyncPrefs for the
+      settings sync tests.
     regex:
       re_pattern:
         '(getSyncAllPrefs\(\): SyncPrefs \{.*?\n)( *)(wifiConfigurationsSynced:
@@ -19,3 +21,6 @@ substitutions:
         \2aiChatManaged: false,
         \2aiChatRegistered: true,
         \2aiChatSynced: true,
+        \2braveNewsManaged: false,
+        \2braveNewsRegistered: true,
+        \2braveNewsSynced: true,

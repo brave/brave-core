@@ -47,6 +47,7 @@ public abstract class BraveFeatureList {
     public static final String EMAIL_ALIASES = "EmailAliases";
     public static final String BRAVE_CUSTOM_SEARCH_ENGINES = "BraveCustomSearchEngines";
     public static final String BRAVE_SYNC_AI_CHAT = "BraveSyncAIChat";
+    public static final String BRAVE_SYNC_BRAVE_NEWS = "BraveSyncBraveNews";
     public static final String BRAVE_ANDROID_TAB_GROUPS_SETTINGS = "BraveAndroidTabGroupsSettings";
     public static final String BRAVE_ANDROID_MERGE_INSTALL_PWA_AND_CREATE_SHORTCUT =
             "BraveAndroidMergeInstallPwaAndCreateShortcut";

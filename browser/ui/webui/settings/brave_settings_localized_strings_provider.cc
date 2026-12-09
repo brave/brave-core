@@ -84,6 +84,7 @@
 #endif
 
 #if BUILDFLAG(ENABLE_BRAVE_NEWS)
+#include "brave/components/brave_news/common/features.h"
 #include "brave/components/brave_news/common/pref_names.h"
 #endif
 
@@ -1392,6 +1393,14 @@ void BraveAddSyncStrings(content::WebUIDataSource* html_source) {
       IDS_BRAVE_SYNC_PASSPHRASE_DECRYPTION_ERROR_MESSAGE, kBraveSyncGuideUrl);
   html_source->AddString("braveSyncPassphraseDecryptionErrorMessage",
                          passphraseDecryptionErrorMessage);
+
+#if BUILDFLAG(ENABLE_BRAVE_NEWS)
+  html_source->AddLocalizedString("braveNewsSyncCheckboxLabel",
+                                  IDS_SETTINGS_BRAVE_NEWS_SYNC_CHECKBOX_LABEL);
+  html_source->AddBoolean(
+      "isBraveSyncBraveNewsEnabled",
+      base::FeatureList::IsEnabled(brave_news::features::kBraveSyncBraveNews));
+#endif  // BUILDFLAG(ENABLE_BRAVE_NEWS)
 }
 
 void BraveAddEmailAliasesStrings(content::WebUIDataSource* html_source) {
