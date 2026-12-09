@@ -8,7 +8,7 @@
 
 #include <vector>
 
-#include "chrome/browser/ui/webui/side_panel/customize_chrome/customize_toolbar/customize_toolbar.mojom.h"
+#include "chrome/browser/ui/webui/customize_toolbar/customize_toolbar.mojom.h"
 
 namespace content {
 class WebContents;

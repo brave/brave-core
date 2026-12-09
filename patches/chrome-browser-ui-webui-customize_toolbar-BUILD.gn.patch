@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/webui/customize_toolbar/BUILD.gn b/chrome/browser/ui/webui/customize_toolbar/BUILD.gn
+index 0e8fbc5ce416aa4c6b192860c467bf5476cc805c..fc4d5f7a51b448a3179c22f357ef418134528b6c 100644
+--- a/chrome/browser/ui/webui/customize_toolbar/BUILD.gn
++++ b/chrome/browser/ui/webui/customize_toolbar/BUILD.gn
+@@ -23,6 +23,7 @@ if (!is_android) {
+       "//mojo/public/cpp/bindings",
+     ]
+     deps = [
++      "//brave/browser/ui/webui/side_panel/customize_chrome",
+       "//chrome/app/vector_icons",
+       "//chrome/browser/profiles:profile",
+       "//chrome/browser/ui:browser_actions",
