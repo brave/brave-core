@@ -29,7 +29,7 @@
 #include "brave/browser/ui/sidebar/sidebar_web_panel_controller.h"
 #include "brave/browser/ui/tabs/brave_tab_menu_model.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
-#include "brave/browser/ui/tabs/public/pinned_tab_reset_controller.h"
+#include "brave/browser/ui/tabs/public/pinned_tab_reset_utils.h"
 #include "brave/browser/ui/views/animations/web_panel_animations.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
 #include "brave/browser/ui/views/frame/split_view/brave_multi_contents_view.h"

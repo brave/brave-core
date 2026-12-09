@@ -7,7 +7,6 @@
 #define BRAVE_BROWSER_UI_TABS_PUBLIC_PINNED_TAB_RESET_CONTROLLER_H_
 
 #include <map>
-#include <optional>
 #include <string>
 
 #include "base/memory/raw_ref.h"
@@ -21,10 +20,6 @@ class BrowserWindowInterface;
 namespace content {
 class WebContents;
 }  // namespace content
-
-namespace ui {
-class MouseEvent;
-}  // namespace ui
 
 // Remembers the URL each pinned tab was pinned with and resets the tab to it,
 // instead of closing the tab, when the user presses the close tab shortcut or
@@ -74,41 +69,9 @@ class PinnedTabResetController : public TabStripModelObserver {
       const TabStripSelectionChange& selection) override;
   void OnTabPinnedStateChanged(tabs::TabHandle handle) override;
 
-  void RecordPinnedUrl(content::WebContents* contents);
-  static void ResetToPinnedUrl(content::WebContents* contents);
-
   const raw_ref<BrowserWindowInterface> browser_;
 
   ui::ScopedUnownedUserData<PinnedTabResetController> scoped_unowned_user_data_;
 };
-
-namespace pinned_tab_reset {
-
-// The URL `contents` was pinned with, if it's a pinned tab that has one.
-std::optional<GURL> GetPinnedUrl(const content::WebContents* contents);
-
-// Keeps `contents` from ever getting a pinned URL. When `stands_in_for` is
-// non-null, `contents` only stands in for it, like a shared pinned tab
-// placeholder in an inactive window, and resetting `contents` resets
-// `stands_in_for` instead. When `stands_in_for` is null, `contents` is simply
-// excluded with no stand-in, e.g. the sidebar web panel's tab.
-void ExcludeFromPinnedTabReset(content::WebContents* contents,
-                               content::WebContents* stands_in_for);
-
-// Hooks for the tab views, and the session and recently closed tab code. All
-// are no-ops when the window has no controller.
-
-// Resets `tab` when `event` is a plain left double-click on a pinned tab.
-void MaybeResetOnMousePressed(tabs::TabInterface* tab,
-                              const ui::MouseEvent& event);
-void MaybePopulateExtraData(BrowserWindowInterface& browser,
-                            int index,
-                            std::map<std::string, std::string>& extra_data);
-void MaybeRestoreFromExtraData(
-    BrowserWindowInterface* browser,
-    content::WebContents* restored_contents,
-    const std::map<std::string, std::string>& extra_data);
-
-}  // namespace pinned_tab_reset
 
 #endif  // BRAVE_BROWSER_UI_TABS_PUBLIC_PINNED_TAB_RESET_CONTROLLER_H_
