@@ -3838,6 +3838,11 @@
 -WebAppInstallDialogClosedTest.InactiveBrowserStaysInactiveOnSuccess/*
 -WebAppInstallDialogIllustrationTest.CancelButtonUsesTonalStyle/*
 
+# #no-mic-camera-autoplay
+# Brave does not let a microphone or camera grant bypass the autoplay policy.
+-AutoplayPolicyBypassTest.AutoplayAllowedByCameraPermission
+-AutoplayPolicyBypassTest.AutoplayAllowedByMicrophonePermission
+
 # #brave-placeholder-avatar
 # Brave replaces the placeholder avatar with a fixed-colour resource bitmap, so
 # recoloured placeholder icons (forced colours, hovered) keep Brave's colours.
