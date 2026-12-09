@@ -81,6 +81,7 @@
 #include "ui/native_theme/native_theme.h"
 #include "ui/views/test/button_test_api.h"
 #include "ui/views/view.h"
+#include "ui/views/view_utils.h"
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
 #include "brave/browser/ui/views/toolbar/wallet_button.h"
@@ -821,10 +822,10 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest, NightModeButtonNeedsDarkTheme) {
   // Private windows follow the browser theme too.
   auto* private_browser = CreateIncognitoBrowser(browser()->GetProfile());
   ASSERT_TRUE(ui_test_utils::NavigateToURL(private_browser, url));
-  NightModeButton* private_button =
-      static_cast<BraveToolbarView*>(
-          BrowserView::GetBrowserViewForBrowser(private_browser)->toolbar())
-          ->night_mode_button();
+  auto* private_toolbar = views::AsViewClass<BraveToolbarView>(
+      BrowserView::GetBrowserViewForBrowser(private_browser)->toolbar());
+  ASSERT_TRUE(private_toolbar);
+  NightModeButton* private_button = private_toolbar->night_mode_button();
   ASSERT_TRUE(private_button);
   ASSERT_TRUE(
       wait_for_state(private_button, NightModeButton::State::kActiveForSite));
