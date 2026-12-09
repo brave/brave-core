@@ -254,12 +254,6 @@ the mangler still applies. To generate (or update the test) run
 If the test fails it indicates that upstream has changed and we should check the
 override still applies. If it does, then it is safe to update the snapshot.
 
-## Polymer Template Modifications
-
-Polymer templates are just HTML Template elements, so you can easily modify them
-with a `chromium_src` override (for the JS file) or more easily via the
-`polymer_overriding` utils in `//brave/ui/webui/resources/polymer_overriding.ts`
-
 ## Adding New Files
 
 Often, you won't only be changing upstream elements but will also need to add
