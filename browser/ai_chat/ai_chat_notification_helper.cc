@@ -38,7 +38,6 @@ namespace ai_chat {
 
 namespace {
 
-constexpr char kAIChatNotificationIdPrefix[] = "ai_chat.";
 constexpr char kAIChatNotifierId[] = "brave.ai_chat";
 
 // Every platform gets the logo padded to 36 of 48 DIPs. macOS scales the image
