@@ -203,7 +203,7 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
             return R.string.appearance_customizer_finish;
         }
 
-        assert false : String.format("Text not found for step %d.", step);
+        assert false : "Text not found for step " + step;
         return R.string.next;
     }
 
