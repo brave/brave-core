@@ -1,5 +1,5 @@
 diff --git a/services/network/restricted_cookie_manager.cc b/services/network/restricted_cookie_manager.cc
-index 071489be837c510331b3910e3cd47e9f48fb4f53..f27e4a1d1cef666755913c4490f6916c5b2d23b8 100644
+index 071489be837c510331b3910e3cd47e9f48fb4f53..6b8a2ec24d9b7c4bb37bfaff562f04a0234ad161 100644
 --- a/services/network/restricted_cookie_manager.cc
 +++ b/services/network/restricted_cookie_manager.cc
 @@ -30,6 +30,7 @@
@@ -10,6 +10,15 @@ index 071489be837c510331b3910e3cd47e9f48fb4f53..f27e4a1d1cef666755913c4490f6916c
  #include "net/base/isolation_info.h"
  #include "net/base/registry_controlled_domains/registry_controlled_domain.h"
  #include "net/cookies/canonical_cookie.h"
+@@ -271,7 +272,7 @@ class RestrictedCookieManager::Listener
+         mojo_listener_(std::move(mojo_listener)) {
+     // TODO(pwnall): add a constructor w/options to net::CookieChangeDispatcher.
+     cookie_store_subscription_ =
+-        cookie_store->GetChangeDispatcher().AddCallbackForUrl(
++        cookie_store->GetChangeDispatcherForOptions(options).AddCallbackForUrl(
+             url, cookie_partition_key,
+             base::BindRepeating(
+                 &Listener::OnCookieChange,
 @@ -322,7 +323,7 @@ class RestrictedCookieManager::Listener
      // site from observing their cookies being deleted at a later time, which
      // can happen due to eviction or due to the user explicitly deleting all

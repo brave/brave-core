@@ -33,6 +33,18 @@ substitutions:
       replace: 'IsEphemeralCookieAccessAllowed'
 
   - description: |-
+      Observe only the cookie jar that backs the listener's options.
+
+      A frame that uses Brave's ephemeral (separate) cookie jar must receive
+      change events from that jar alone. Subscribing to the default dispatcher
+      leaks the site's first-party cookie changes from the main jar to embedded
+      third-party frames (the per-cookie filter above allows them through for
+      ephemeral contexts).
+    regex:
+      pattern: 'cookie_store->GetChangeDispatcher().AddCallbackForUrl('
+      replace: 'cookie_store->GetChangeDispatcherForOptions(options).AddCallbackForUrl('
+
+  - description: |-
       Include the CookieJar shared-version kill switch.
     add_include:
       header:
