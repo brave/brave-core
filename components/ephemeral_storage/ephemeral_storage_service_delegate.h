@@ -39,8 +39,10 @@ class EphemeralStorageServiceDelegate {
   // std::nullopt.
   virtual std::optional<brave_shields::mojom::AutoShredMode> GetAutoShredMode(
       const GURL& url) = 0;
-  // Returns URLs that currently have an auto-shred mode requiring startup
-  // cleanup
+  // Returns the URL spec strings for sites whose auto-shred mode is
+  // AutoShredMode::APP_EXIT, excluding domains that still have open tabs.
+  // Returns std::nullopt when Forget First Party Storage or Shred is
+  // disabled.
   virtual std::optional<base::ListValue> GetCleanupOnStartupUrls() = 0;
 #if BUILDFLAG(IS_ANDROID)
   // Triggers notification of current app state on Android. We need to call it
