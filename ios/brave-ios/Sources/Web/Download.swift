@@ -65,6 +65,51 @@ open class Download: NSObject {
   public func pause() {}
   public func resume() {}
 
+  /// The root directory that in-progress downloads are written to before being moved to their
+  /// final location.
+  static var temporaryDownloadsDirectory: URL {
+    FileManager.default.temporaryDirectory.appending(
+      component: "Downloads",
+      directoryHint: .isDirectory
+    )
+  }
+
+  /// Creates a new uniquely named directory inside of the temporary downloads directory and
+  /// returns a path inside of it to write a download named `filename` to.
+  ///
+  /// Each download must be written to its own location so that concurrent downloads sharing the
+  /// same suggested file name cannot replace each other's contents.
+  public static func uniqueTemporaryDownloadPath(for filename: String) async throws -> URL {
+    let directory = temporaryDownloadsDirectory.appending(
+      component: UUID().uuidString,
+      directoryHint: .isDirectory
+    )
+    try await AsyncFileManager.default.createDirectory(
+      at: directory,
+      withIntermediateDirectories: true
+    )
+    // Path separators are replaced to ensure the file is always written directly inside of the
+    // unique directory
+    var sanitizedFilename = filename.replacing("/", with: "_")
+    if sanitizedFilename.isEmpty || sanitizedFilename == "." || sanitizedFilename == ".." {
+      sanitizedFilename = "download"
+    }
+    return directory.appending(component: sanitizedFilename, directoryHint: .notDirectory)
+  }
+
+  /// Removes the unique temporary directory created by `uniqueTemporaryDownloadPath(for:)` that
+  /// contains `url`. Does nothing if `url` is not located in a temporary download directory.
+  public static func removeTemporaryDownloadDirectory(containing url: URL) async {
+    let directory = url.deletingLastPathComponent()
+    guard
+      directory.deletingLastPathComponent().standardizedFileURL.path
+        == temporaryDownloadsDirectory.standardizedFileURL.path
+    else {
+      return
+    }
+    try? await AsyncFileManager.default.removeItem(at: directory)
+  }
+
   public static func uniqueDownloadPathForFilename(_ filename: String) async throws -> URL {
     let downloadsPath = try await AsyncFileManager.default.downloadsPath()
     let basePath = downloadsPath.appending(path: filename)
