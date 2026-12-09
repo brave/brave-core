@@ -293,6 +293,24 @@ class FilterFileTest(_FilterDirTest):
             file.text,
         )
 
+    def test_add_to_a_tag_other_files_word_differently_takes_the_shortest(self):
+        self._write('unit_tests.filter', _FILE)
+        self._write(
+            'components_unittests.filter',
+            '# #foo-disabled\n# These tests fail because we disable Foo, so\n'
+            '# the Foo-specific thing they check returns nothing at all.\n'
+            '-Specific.Test\n',
+        )
+        self._write('browser_tests.filter', '# #other\n-Other.Test\n')
+        file = test_filters.FilterFile.read('browser_tests')
+        file.add(['Foo.Test'], 'foo-disabled')
+        self.assertEqual(
+            '# #other\n-Other.Test\n\n'
+            '# #foo-disabled\n# These tests fail because we disable Foo.\n'
+            '-Foo.Test\n',
+            file.text,
+        )
+
     def test_add_with_a_new_tag_goes_before_the_undiagnosed(self):
         self._write('unit_tests.filter', _FILE)
         file = test_filters.FilterFile.read('unit_tests')
