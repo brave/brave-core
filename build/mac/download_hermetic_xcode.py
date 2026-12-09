@@ -114,6 +114,7 @@ def _install_xcode_binaries() -> int:
             'sha256sum': MAC_BINARIES_HASH,
             'size_bytes': MAC_BINARIES_SIZE,
         },
+        preserve_mtime=False,
     )
     try:
         installer.install()
