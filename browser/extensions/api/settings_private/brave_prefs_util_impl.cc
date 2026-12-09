@@ -17,7 +17,7 @@
 namespace extensions {
 
 std::optional<api::settings_private::PrefObject> BravePrefsUtil::GetPref(
-    const std::string& name) {
+    std::string_view name) {
   auto pref = PrefsUtil::GetPref(name);
   // Simulate "Enforced" mode for kCookieControlsMode pref when Cookies are
   // fully blocked via Shields. This will effectively disable the "Third-party
