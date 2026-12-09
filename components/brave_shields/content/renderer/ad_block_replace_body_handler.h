@@ -6,27 +6,38 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_SHIELDS_CONTENT_RENDERER_AD_BLOCK_REPLACE_BODY_HANDLER_H_
 #define BRAVE_COMPONENTS_BRAVE_SHIELDS_CONTENT_RENDERER_AD_BLOCK_REPLACE_BODY_HANDLER_H_
 
+#include <memory>
+#include <optional>
 #include <string>
+#include <vector>
 
-#include "base/functional/callback_forward.h"
-#include "base/memory/scoped_refptr.h"
-#include "base/task/sequenced_task_runner.h"
-#include "base/values.h"
+#include "base/functional/callback.h"
+#include "base/memory/weak_ptr.h"
+#include "base/types/optional_ref.h"
 #include "brave/components/body_sniffer/body_sniffer_url_loader.h"
+#include "brave/components/brave_shields/core/common/ad_block_replace_rules.mojom.h"
+#include "third_party/blink/public/common/loader/url_loader_throttle.h"
+#include "third_party/blink/public/common/tokens/tokens.h"
+#include "url/gurl.h"
+#include "url/origin.h"
 
-class GURL;
+namespace network {
+struct ResourceRequest;
+}  // namespace network
 
 namespace brave_shields {
 
-// Applies the `$replace` rules the browser process put in
-// URLResponseHead::brave_body_replace_rules to the response body. The handler
-// does not decide which responses are rewritten; it only executes the rules
-// it is given.
+// Rewrites the body of a subresource according to the `$replace` rules of the
+// adblock engine. The engine lives in the browser process, so the handler asks
+// it for the rules that apply to the request as soon as the request starts,
+// which is long before the response is received. The handler does not decide
+// which rules apply; it only executes the ones it is given.
+//
+// Lives on the main thread, like the frame whose browser connection it uses.
 class AdBlockReplaceBodyHandler final : public body_sniffer::BodyHandler {
  public:
-  // V8 is only available on the thread that owns an isolate.
   explicit AdBlockReplaceBodyHandler(
-      scoped_refptr<base::SequencedTaskRunner> main_thread_task_runner);
+      const blink::LocalFrameToken& local_frame_token);
   ~AdBlockReplaceBodyHandler() override;
 
   AdBlockReplaceBodyHandler(const AdBlockReplaceBodyHandler&) = delete;
@@ -48,10 +59,32 @@ class AdBlockReplaceBodyHandler final : public body_sniffer::BodyHandler {
       network::mojom::URLResponseHead* response_head) override;
 
  private:
-  scoped_refptr<base::SequencedTaskRunner> main_thread_task_runner_;
-  base::ListValue rules_;
+  void QueryReplaceRules(const GURL& url);
+  void OnReceiveReplaceRules(std::vector<mojom::ReplaceRulePtr> rules);
+
+  const blink::LocalFrameToken local_frame_token_;
+  int resource_type_ = 0;
+  std::string method_;
+  std::optional<url::Origin> request_initiator_;
+
+  // The URL |rules_| was asked for. It differs from the URL of the response
+  // if the request was redirected.
+  GURL queried_url_;
+  bool rules_received_ = false;
+  std::vector<mojom::ReplaceRulePtr> rules_;
+  // Set if the body was received before the rules.
+  base::OnceClosure on_rules_received_;
   bool body_too_large_ = false;
+
+  base::WeakPtrFactory<AdBlockReplaceBodyHandler> weak_factory_{this};
 };
+
+// Returns the throttle that rewrites the bodies of the subresources of a frame.
+// Returns null for any other request: documents are not rewritten, and the
+// frame's connection to the browser is only available on the main thread.
+std::unique_ptr<blink::URLLoaderThrottle> MaybeCreateAdBlockReplaceThrottle(
+    base::optional_ref<const blink::LocalFrameToken> local_frame_token,
+    const network::ResourceRequest& request);
 
 }  // namespace brave_shields
 

@@ -10,9 +10,9 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "base/strings/string_util.h"
-#include "base/values.h"
 #include "v8/include/v8-context.h"
 #include "v8/include/v8-exception.h"
 #include "v8/include/v8-function.h"
@@ -107,8 +107,9 @@ bool ApplyOneRule(v8::Isolate* isolate,
 }
 
 // Applies |rules| to |text| in a throwaway V8 context of the current isolate.
-std::optional<std::string> RunRules(const base::ListValue& rules,
-                                    std::string_view text) {
+std::optional<std::string> RunRules(
+    const std::vector<mojom::ReplaceRulePtr>& rules,
+    std::string_view text) {
   v8::Isolate* isolate = v8::Isolate::TryGetCurrent();
   if (!isolate) {
     return std::nullopt;
@@ -128,19 +129,9 @@ std::optional<std::string> RunRules(const base::ListValue& rules,
     return std::nullopt;
   }
 
-  for (const base::Value& rule_value : rules) {
-    const base::DictValue* rule = rule_value.GetIfDict();
-    if (!rule) {
-      continue;
-    }
-    const auto pattern = rule->FindStr("pattern");
-    const auto replacement = rule->FindStr("replacement");
-    const auto flags = rule->FindStr("flags");
-    if (!pattern || !replacement) {
-      continue;
-    }
-    if (!ApplyOneRule(isolate, context, *pattern, flags ? *flags : "",
-                      *replacement, subject)) {
+  for (const mojom::ReplaceRulePtr& rule : rules) {
+    if (!ApplyOneRule(isolate, context, rule->pattern, rule->flags,
+                      rule->replacement, subject)) {
       // A failed rule (e.g. backtrack limit exceeded) must not poison the next
       // one.
       try_catch.Reset();
@@ -156,8 +147,9 @@ std::optional<std::string> RunRules(const base::ListValue& rules,
 
 }  // namespace
 
-std::optional<std::string> RewriteResponseBody(const base::ListValue& rules,
-                                               std::string_view body) {
+std::optional<std::string> RewriteResponseBody(
+    const std::vector<mojom::ReplaceRulePtr>& rules,
+    std::string_view body) {
   if (!base::IsStringUTF8AllowingNoncharacters(body)) {
     return std::nullopt;
   }

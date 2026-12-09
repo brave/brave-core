@@ -3,6 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+#include <map>
 #include <memory>
 #include <string>
 
@@ -41,6 +42,7 @@ constexpr size_t kMultiChunkFillerSize = 1024 * 1024;
 std::unique_ptr<HttpResponse> HandleRequest(const HttpRequest& request) {
   std::string content_type = "text/plain";
   std::string content;
+  std::map<std::string, std::string> extra_headers;
   const std::string& path = request.relative_url;
   if (path == "/empty.html") {
     content_type = "text/html";
@@ -63,6 +65,12 @@ std::unique_ptr<HttpResponse> HandleRequest(const HttpRequest& request) {
     content = kText;
   } else if (path == "/replace-test/invalid_utf8.txt") {
     content = "foo \xE9";
+  } else if (path == "/replace-test/binary.bin") {
+    content_type = "application/octet-stream";
+    content = kText;
+  } else if (path == "/replace-test/attachment.txt") {
+    content = kText;
+    extra_headers["Content-Disposition"] = "attachment";
   } else if (path == "/replace-test/multi_chunk.txt") {
     content =
         base::StrCat({"foo", std::string(kMultiChunkFillerSize, 'x'), "foo"});
@@ -76,6 +84,9 @@ std::unique_ptr<HttpResponse> HandleRequest(const HttpRequest& request) {
   response->set_code(net::HTTP_OK);
   response->set_content_type(content_type);
   response->set_content(content);
+  for (const auto& [name, value] : extra_headers) {
+    response->AddCustomHeader(name, value);
+  }
   return response;
 }
 
@@ -174,6 +185,30 @@ IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest,
 IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest,
                        InvalidUtf8BodyIsNotRewritten) {
   EXPECT_EQ("foo \xEF\xBF\xBD", FetchText("/replace-test/invalid_utf8.txt"));
+}
+
+// Like uBlock Origin, only text responses are rewritten.
+IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest,
+                       NonTextMimeTypeIsNotRewritten) {
+  EXPECT_EQ(kText, FetchText("/replace-test/binary.bin"));
+}
+
+IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest, AttachmentIsNotRewritten) {
+  EXPECT_EQ(kText, FetchText("/replace-test/attachment.txt"));
+}
+
+// Like uBlock Origin, only GET and POST requests are rewritten.
+IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest, PostBodyIsRewritten) {
+  EXPECT_EQ(kRewrittenText,
+            content::EvalJs(web_contents(),
+                            "fetch('/replace-test/text.txt', {method: "
+                            "'POST'}).then(r => r.text())"));
+}
+
+IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest, PutBodyIsNotRewritten) {
+  EXPECT_EQ(kText, content::EvalJs(web_contents(),
+                                   "fetch('/replace-test/text.txt', {method: "
+                                   "'PUT'}).then(r => r.text())"));
 }
 
 IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest, MultiChunkBodyIsRewritten) {

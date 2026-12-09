@@ -9,21 +9,19 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
-namespace base {
-class ListValue;
-}  // namespace base
+#include "brave/components/brave_shields/core/common/ad_block_replace_rules.mojom.h"
 
 namespace brave_shields {
 
 // Applies |rules| to |body| in order, with V8's String.prototype.replace.
-// |rules| comes from network::mojom::URLResponseHead::brave_body_replace_rules
-// and is a list of dicts with the keys "pattern", "flags" and "replacement".
 //
 // Returns nullopt if the current thread has no V8 isolate. The caller then
 // keeps the original body. A rule that is invalid or fails to run is skipped.
-std::optional<std::string> RewriteResponseBody(const base::ListValue& rules,
-                                               std::string_view body);
+std::optional<std::string> RewriteResponseBody(
+    const std::vector<mojom::ReplaceRulePtr>& rules,
+    std::string_view body);
 
 }  // namespace brave_shields
 
