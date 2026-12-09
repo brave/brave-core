@@ -19,21 +19,17 @@
  * dropdown matches the previously saved dropdown value. This property can be
  * used to disable certain user actions when the dropdown is invalid.
  *
- * Note: Since this element uses iron-dropdown, it is not permitted on
- * non-CrOS platforms. DO NOT add new uses of this element in non-CrOS Print
- * Preview.
+ * The suggestions are a manual popover, positioned under the input with CSS
+ * anchor positioning.
  */
 import '//resources/cr_elements/cr_icon/cr_icon.js';
 import '//resources/cr_elements/cr_input/cr_input.js';
 import '//resources/cr_elements/icons.html.js';
 import '//resources/cr_elements/cr_shared_vars.css.js';
-import '//resources/polymer/v3_0/iron-dropdown/iron-dropdown.js';
-import '//resources/polymer/v3_0/paper-spinner/paper-spinner-lite.js';
 
 import type {CrInputElement} from '//resources/cr_elements/cr_input/cr_input.js';
 import {CrLitElement} from '//resources/lit/v3_0/lit.rollup.js';
 import type {PropertyValues} from '//resources/lit/v3_0/lit.rollup.js';
-import type {IronDropdownElement} from '//resources/polymer/v3_0/iron-dropdown/iron-dropdown.js';
 
 import {getCss} from './searchable_drop_down_cros.css.js';
 import {getHtml} from './searchable_drop_down_cros.html.js';
@@ -41,7 +37,7 @@ import {getHtml} from './searchable_drop_down_cros.html.js';
 export interface SearchableDropDownCrosElement {
   $: {
     search: CrInputElement,
-    dropdown: IronDropdownElement,
+    dropdown: HTMLElement,
   };
 }
 
@@ -85,11 +81,6 @@ export class SearchableDropDownCrosElement extends CrLitElement {
        */
       errorMessage: {type: String},
 
-      /**
-       * Message to display next to the loading spinner.
-       */
-      loadingMessage: {type: String},
-
       placeholder: {type: String},
 
       /**
@@ -114,7 +105,6 @@ export class SearchableDropDownCrosElement extends CrLitElement {
 
       label: {type: String},
       updateValueOnInput: {type: Boolean},
-      showLoading: {type: Boolean},
       searchTerm_: {type: String},
 
       /**
@@ -132,22 +122,15 @@ export class SearchableDropDownCrosElement extends CrLitElement {
   accessor readonly: boolean = false;
   accessor errorMessageAllowed: boolean = false;
   accessor errorMessage: string = '';
-  accessor loadingMessage: string = '';
   accessor placeholder: string = '';
   accessor invalid: boolean = false;
   accessor items: string[] = [];
   accessor value: string = '';
   accessor label: string = '';
   accessor updateValueOnInput: boolean = false;
-  accessor showLoading: boolean = false;
 
   private accessor searchTerm_: string = '';
   private accessor opened_: boolean = false;
-  private dropdownRefitPending_: boolean = false;
-  private openDropdownTimeoutId_: number = 0;
-  private resizeObserver_: ResizeObserver = new ResizeObserver(() => {
-    this.resizeDropdown_();
-  });
   private pointerDownListener_: (e: Event) => void =
       this.onPointerDown_.bind(this);
 
@@ -155,22 +138,17 @@ export class SearchableDropDownCrosElement extends CrLitElement {
     super.connectedCallback();
 
     document.addEventListener('pointerdown', this.pointerDownListener_);
-    if (this.hasUpdated) {
-      this.resizeObserver_.observe(this.$.search);
-    }
   }
 
   override disconnectedCallback() {
     super.disconnectedCallback();
 
     document.removeEventListener('pointerdown', this.pointerDownListener_);
-    this.resizeObserver_.unobserve(this.$.search);
   }
 
   override firstUpdated(changedProperties: PropertyValues<this>) {
     super.firstUpdated(changedProperties);
     this.addEventListener('mousemove', this.onMouseMove_.bind(this));
-    this.resizeObserver_.observe(this.$.search);
   }
 
   override updated(changedProperties: PropertyValues<this>) {
@@ -179,67 +157,16 @@ export class SearchableDropDownCrosElement extends CrLitElement {
     if (changedProperties.has('value')) {
       this.updateInvalid_();
     }
-
-    if (changedProperties.has('items')) {
-      // Refit the iron-dropdown so that it can expand as neccessary to
-      // accommodate new items. Refitting is done on a new task because the
-      // change notification might not yet have propagated to the iron-dropdown.
-      this.enqueueDropdownRefit_();
-    }
-  }
-
-  /**
-   * Enqueues a task to refit the iron-dropdown if it is open.
-   */
-  private enqueueDropdownRefit_() {
-    const dropdown = this.$.dropdown;
-    if (!this.dropdownRefitPending_ && dropdown.opened) {
-      this.dropdownRefitPending_ = true;
-      setTimeout(() => {
-        dropdown.refit();
-        this.dropdownRefitPending_ = false;
-      }, 0);
-    }
-  }
-
-  /**
-   * Keeps the dropdown from expanding beyond the width of the search input when
-   * its width is specified as a percentage.
-   */
-  private resizeDropdown_() {
-    const dropdown = this.$.dropdown.containedElement;
-    const dropdownWidth =
-        Math.max(dropdown.offsetWidth, this.$.search.offsetWidth);
-    dropdown.style.width = `${dropdownWidth}px`;
-    this.enqueueDropdownRefit_();
   }
 
   private openDropdown_() {
-    this.$.dropdown.open();
+    this.$.dropdown.togglePopover(true);
     this.opened_ = true;
   }
 
   private closeDropdown_() {
-    if (this.openDropdownTimeoutId_) {
-      clearTimeout(this.openDropdownTimeoutId_);
-    }
-
-    this.$.dropdown.close();
+    this.$.dropdown.togglePopover(false);
     this.opened_ = false;
-  }
-
-  /**
-   * Enqueues a task to open the iron-dropdown. Any pending task is canceled and
-   * a new task is enqueued.
-   */
-  private enqueueOpenDropdown_() {
-    if (this.opened_) {
-      return;
-    }
-    if (this.openDropdownTimeoutId_) {
-      clearTimeout(this.openDropdownTimeoutId_);
-    }
-    this.openDropdownTimeoutId_ = setTimeout(this.openDropdown_.bind(this));
   }
 
   protected onFocus_() {
@@ -288,12 +215,8 @@ export class SearchableDropDownCrosElement extends CrLitElement {
       // Prevent any other field from gaining focus due to this event.
       event.preventDefault();
     } else if (paths.includes(searchInput)) {
-      // A click on the search input should open the dropdown. Opening the
-      // dropdown is done on a new task because when the IronDropdown element is
-      // opened, it may capture and cancel the touch event, preventing the
-      // searchInput field from receiving focus. Replacing iron-dropdown
-      // (crbug.com/1013408) will eliminate the need for this work around.
-      this.enqueueOpenDropdown_();
+      // A click on the search input should open the dropdown.
+      this.openDropdown_();
     } else {
       // A click outside either the search input or dropdown should close the
       // dropdown. Implicitly, the search input has lost focus at this point.
@@ -302,8 +225,7 @@ export class SearchableDropDownCrosElement extends CrLitElement {
   }
 
   protected onKeydown_(event: KeyboardEvent) {
-    const dropdown = this.$.dropdown;
-    if (!dropdown.opened) {
+    if (!this.opened_) {
       if (this.readonly) {
         return;
       }
@@ -325,7 +247,8 @@ export class SearchableDropDownCrosElement extends CrLitElement {
       case 'ArrowUp':
       case 'ArrowDown': {
         const selected = this.findSelectedItemIndex_();
-        const items = dropdown.querySelectorAll<HTMLElement>('.list-item');
+        const items =
+            this.$.dropdown.querySelectorAll<HTMLElement>('.list-item');
         if (items.length === 0) {
           break;
         }
@@ -403,15 +326,6 @@ export class SearchableDropDownCrosElement extends CrLitElement {
     // However, focus remains on the input field. If the user makes a further
     // change, then the dropdown should be shown.
     this.openDropdown_();
-
-    // iron-dropdown sets its max-height when it is opened. If the current value
-    // results in no filtered items in the drop down list, the iron-dropdown
-    // will have a max-height for 0 items. If the user then clears the input
-    // field, a non-zero number of items might be displayed in the drop-down,
-    // but the height is still limited based on 0 items. This results in a tiny,
-    // but scollable dropdown. Refitting the dropdown allows it to expand to
-    // accommodate the new items.
-    this.enqueueDropdownRefit_();
 
     // Need check to if the input is valid when the user types.
     this.updateInvalid_();
