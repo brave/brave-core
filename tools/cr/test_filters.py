@@ -457,7 +457,8 @@ class FilterFile:
             patterns: The entries' patterns, a leading `-` optional.
             tag: The tag of the reason the entries are excluded for.
             reason: The reason as plain text, for a tag no file has yet; a new
-                group of a tag other files have takes their reason.
+                group of a tag other files have takes the shortest of their
+                reasons, the least specific to the file it is in.
 
         Returns:
             The group the entries are in.
@@ -477,14 +478,15 @@ class FilterFile:
                 'No entry joins the undiagnosed group: find its reason first.'
             )
         target = next((g for g in self._groups if g.tag == tag), None)
-        given = next(
+        given = min(
             (
                 g
                 for file in FilterFile.all()
                 for g in file.groups
                 if g.tag == tag
             ),
-            target,
+            key=lambda g: sum(len(line) for line in g.reason),
+            default=target,
         )
         if reason is not None and given is not None:
             raise FilterError(
