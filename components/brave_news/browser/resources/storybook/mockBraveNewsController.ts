@@ -131,7 +131,7 @@ const items: FeedItemV2[] = [
     }
   },
   article(
-    'Following feed, channel feed, all feed',
+    'Following feed, channel feed, publisher feed',
     'TechCrunch',
     'The sidebar reuses the same FeedV2 surface as the new tab page.',
     52
@@ -141,7 +141,12 @@ const items: FeedItemV2[] = [
 const feed: FeedV2 = {
   constructTime: jsDateToMojoTime(new Date()),
   sourceHash: 'storybook-mock',
-  type: undefined,
+  type: {
+    all: undefined,
+    following: {},
+    publisher: undefined,
+    channel: undefined
+  },
   items,
   error: undefined
 }
@@ -149,10 +154,6 @@ const feed: FeedV2 = {
 export const mockBraveNewsController: Partial<BraveNewsControllerRemote> = {
   async getLocale() {
     return { locale: 'en_US' }
-  },
-
-  async getFeedV2() {
-    return { feed }
   },
 
   async getFollowingFeed() {
