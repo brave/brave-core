@@ -250,8 +250,10 @@ async function removeStalePatchFiles(
  * @param plasterPathFilter Returns true for repo paths whose patch is owned by
  *   a plaster file. Those patches are not written here; their path is returned
  *   for each one that is different.
- * @returns Repo-relative paths of plaster-managed patches that are different
- *   and must be regenerated with plaster.
+ * @returns `outdatedPlasterPaths` lists the repo-relative paths of
+ *   plaster-managed patches that are different and must be regenerated with
+ *   plaster. `unmatchedFiles` lists the `onlyFiles` that are not modified paths
+ *   to write a patch for.
  */
 async function updatePatches(
   gitRepoPath: string,
@@ -260,11 +262,14 @@ async function updatePatches(
   repoPathFilter?: PathFilter,
   keepPatchFilenames: string[] = [],
   plasterPathFilter?: PathFilter,
-): Promise<string[]> {
+): Promise<{ outdatedPlasterPaths: string[]; unmatchedFiles: string[] }> {
   const { paths: modifiedPaths, binaryPaths } = await getModifiedPaths(
     gitRepoPath,
     repoPathFilter,
     onlyFiles,
+  )
+  const unmatchedFiles = (onlyFiles ?? []).filter(
+    (file) => !modifiedPaths.includes(file),
   )
   const { patchFilenames, outdatedPlasterPaths } = await writePatchFiles(
     modifiedPaths,
@@ -281,7 +286,7 @@ async function updatePatches(
       keepPatchFilenames,
     )
   }
-  return outdatedPlasterPaths
+  return { outdatedPlasterPaths, unmatchedFiles }
 }
 
 /**
