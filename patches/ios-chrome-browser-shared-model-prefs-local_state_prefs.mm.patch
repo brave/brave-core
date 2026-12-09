@@ -1,0 +1,17 @@
+diff --git a/ios/chrome/browser/shared/model/prefs/local_state_prefs.mm b/ios/chrome/browser/shared/model/prefs/local_state_prefs.mm
+index da08712c880245284ddeba6316f7287cff3a2786..a9afaeaae57101b911fb1992a3663f5dbeea4e2e 100644
+--- a/ios/chrome/browser/shared/model/prefs/local_state_prefs.mm
++++ b/ios/chrome/browser/shared/model/prefs/local_state_prefs.mm
+@@ -348,10 +348,12 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
+ 
+   // Register deprecated prefs.
+   RegisterDeprecatedPreferences(registry, kDeprecatedPreferences);
++  brave::RegisterLocalStatePrefs(registry);
+ }
+ 
+ void MigrateObsoleteLocalStatePrefs(PrefService* prefs) {
+   MigrateAndClearDeprecatedPreferences(prefs, kDeprecatedPreferences);
++  brave::MigrateObsoleteLocalStatePrefs(prefs);
+ }
+ 
+ void MigrateObsoleteUserDefault() {
