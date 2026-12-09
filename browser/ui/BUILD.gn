@@ -204,8 +204,6 @@ source_set("ui") {
   }
 
   sources = [
-    "brave_scheme_utils.cc",
-    "brave_scheme_utils.h",
     "toolbar/brave_location_bar_model_delegate.cc",
     "toolbar/brave_location_bar_model_delegate.h",
     "webui/brave_adblock_internals_ui.cc",
@@ -217,6 +215,7 @@ source_set("ui") {
     "webui/skus_internals_ui.cc",
     "webui/skus_internals_ui.h",
   ]
+  deps += [ ":brave_scheme_utils" ]
 
   if (enable_brave_wallet) {
     deps += [
@@ -1491,6 +1490,7 @@ source_set("unit_tests") {
       "views/side_panel/side_panel_web_ui_view_unittest.cc",
     ]
     deps = [
+      ":brave_scheme_utils",
       ":brave_tab_prefs",
       ":ui",
       ":ui_features",
@@ -1654,4 +1654,16 @@ source_set("browser_tests") {
       ]
     }
   }
+}
+
+source_set("brave_scheme_utils") {
+  sources = [
+    "brave_scheme_utils.cc",
+    "brave_scheme_utils.h",
+  ]
+
+  deps = [
+    "//base",
+    "//url",
+  ]
 }
