@@ -43,10 +43,9 @@
 ## Не сделано / риски
 - **Поведение в фоне на устройстве не проверено.** Как часто iOS приостанавливает или убивает WebContent и успевает ли остановка хоста по `DidEnterBackground` — это ручная проверка И6.
 - Desktop не собирался (iOS-checkout): затронуты `zcash_core_launcher.{h,cc}` и `zcash_core_client.cc`.
-- iOS-приложение целиком не собиралось. Собраны затронутые цели: `ios/browser/brave_wallet`, `ios/browser/brave_wallet/zcash_core`, `ios/browser/ui/webui`, `background_web_contents/ios`.
 
 ## Проверка
-- Сборка (iOS simulator) `ios_brave_web_inttests`, `brave_components_unittests` и целей выше — OK. `gn check` для `//brave/ios/*`, `//brave/components/background_web_contents/*`, `//brave/components/brave_wallet/*` — OK.
+- Полная сборка iOS (`pnpm run build Debug --target_os=ios --target_arch=arm64 --target_environment=simulator`, итог — `BraveCore.xcframework`), а также `ios_brave_web_inttests` и `brave_components_unittests` — OK. `gn check` для `//brave/ios/*`, `//brave/components/background_web_contents/*`, `//brave/components/brave_wallet/*` — OK.
 - iPhone 17 Pro / iOS 26.2, `ZCashCoreHostIOSTest.*` — 4/4:
   - `LaunchBindAndCall`: первый вызов запускает скрытую страницу, она биндит ядро, fee 10000 из wasm, `SupportsSyncStorage()` = false;
   - `RelaunchesAfterWebContentProcessDies`: `SimulateWKWebViewCrash` → хост уходит, клиент отвязан, следующий вызов перезапускает и проходит;
