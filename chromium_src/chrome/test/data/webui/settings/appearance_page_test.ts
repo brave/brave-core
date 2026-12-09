@@ -44,9 +44,33 @@ suite('BraveAppearancePage', () => {
   })
 
   test('night mode excluded sites row follows the toggle', async () => {
+    const kForceDarkModePref = 'webkit.webprefs.force_dark_mode_enabled'
     const prefs = PrefService.getInstance()
     await prefs.whenInitialized()
-    await prefs.setPrefValue('webkit.webprefs.force_dark_mode_enabled', false)
+
+    // PrefService updates its cache right away, but the browser's change
+    // notification can arrive after setPrefValue() resolves. Wait for it, so a
+    // late notification of the previous value can't flip the row back.
+    const setForceDarkMode = async (value: boolean) => {
+      if (prefs.getPref<boolean>(kForceDarkModePref).value === value) {
+        return
+      }
+      const notified = new Promise<void>((resolve) => {
+        const listener = (changed: chrome.settingsPrivate.PrefObject[]) => {
+          if (changed.some((pref) => pref.key === kForceDarkModePref &&
+                                     pref.value === value)) {
+            chrome.settingsPrivate.onPrefsChanged.removeListener(listener)
+            resolve()
+          }
+        }
+        chrome.settingsPrivate.onPrefsChanged.addListener(listener)
+      })
+      assertTrue(await prefs.setPrefValue(kForceDarkModePref, value))
+      await notified
+      await microtasksFinished()
+    }
+
+    await setForceDarkMode(false)
     document.body.replaceChildren()
     const page = document.createElement('settings-appearance-page')
     document.body.appendChild(page)
@@ -58,12 +82,10 @@ suite('BraveAppearancePage', () => {
     assertEquals('forceDarkMode', row.previousElementSibling?.id)
     assertTrue(row.hidden)
 
-    await prefs.setPrefValue('webkit.webprefs.force_dark_mode_enabled', true)
-    await microtasksFinished()
+    await setForceDarkMode(true)
     assertFalse(row.hidden)
 
-    await prefs.setPrefValue('webkit.webprefs.force_dark_mode_enabled', false)
-    await microtasksFinished()
+    await setForceDarkMode(false)
     assertTrue(row.hidden)
   })
 
