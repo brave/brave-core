@@ -11,6 +11,8 @@
 #include "base/containers/span.h"
 #include "base/functional/bind.h"
 #include "base/logging.h"
+#include "base/strings/strcat.h"
+#include "base/strings/string_number_conversions.h"
 #include "brave/components/brave_wallet/browser/internal/zcash_shard_store_impl.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_core_client.h"
 #include "brave/components/brave_wallet/common/common_utils.h"
@@ -30,6 +32,38 @@ constexpr char kInvalidWrites[] = "invalid tree writes";
 
 uint32_t ShardOf(uint32_t position) {
   return position >> ZCashShardStoreImpl::kShardLevel;
+}
+
+constexpr char kLogPrefix[] = "ZCash wasm core tree: ";
+
+const char* PoolName(OrchardPool pool) {
+  return pool == OrchardPool::kIronwood ? "ironwood" : "orchard";
+}
+
+// What a snapshot carries, for logging.
+std::string Describe(const mojom::ZCashCoreTreeSnapshot& snapshot) {
+  size_t bytes = snapshot.cap ? snapshot.cap->size() : 0;
+  for (const auto& shard : snapshot.shards) {
+    bytes += shard->data.size() + shard->hash.size();
+  }
+  return base::StrCat(
+      {base::NumberToString(snapshot.shards.size()), "/",
+       base::NumberToString(snapshot.shard_indices.size()), " shards, ",
+       base::NumberToString(snapshot.checkpoints.size()), " checkpoints, ",
+       base::NumberToString(bytes), " bytes"});
+}
+
+void LogReply(
+    const char* op,
+    OrchardPool pool,
+    const std::optional<std::vector<mojom::ZCashCoreTreeWritePtr>>& writes,
+    bool incomplete_snapshot,
+    const std::optional<std::string>& error) {
+  LOG(ERROR) << kLogPrefix << op << " " << PoolName(pool) << ": "
+             << (incomplete_snapshot ? "snapshot incomplete"
+                 : error ? "error " + *error
+                         : base::NumberToString(writes ? writes->size() : 0) +
+                               " writes");
 }
 
 }  // namespace
@@ -171,6 +205,9 @@ void ZCashCoreTreeRunner::ApplyNextPool(std::unique_ptr<Apply> op, bool begun) {
     return;
   }
   auto request = std::move(pool_result.core_insert_request);
+  LOG(ERROR) << kLogPrefix << "insert " << PoolName(pool) << " at "
+             << request->start_position << ", " << request->commitments.size()
+             << " commitments, " << (UseSnapshots() ? "snapshot" : "live");
   if (UseSnapshots()) {
     InsertWithSnapshot(std::move(op), pool, std::move(request),
                        /*all_shards=*/false);
@@ -219,6 +256,8 @@ void ZCashCoreTreeRunner::OnInsertSnapshot(
     Fail(std::move(op), kSnapshotFailed);
     return;
   }
+  LOG(ERROR) << kLogPrefix << "insert " << PoolName(pool) << " sends "
+             << Describe(*snapshot);
   auto call_request = request.Clone();
   core_->TreeInsertWithSnapshot(
       std::move(snapshot), std::move(call_request),
@@ -235,7 +274,9 @@ void ZCashCoreTreeRunner::OnInsertedWithSnapshot(
     std::optional<std::vector<mojom::ZCashCoreTreeWritePtr>> writes,
     bool incomplete_snapshot,
     const std::optional<std::string>& error) {
+  LogReply("insert", pool, writes, incomplete_snapshot, error);
   if (incomplete_snapshot && !all_shards) {
+    LOG(ERROR) << kLogPrefix << "insert retries with all shards";
     InsertWithSnapshot(std::move(op), pool, std::move(request),
                        /*all_shards=*/true);
     return;
@@ -313,6 +354,8 @@ void ZCashCoreTreeRunner::RewindNextPool(std::unique_ptr<RewindOp> op,
   }
   const OrchardPool pool = op->pools[op->next_pool++];
   const uint32_t height = op->height;
+  LOG(ERROR) << kLogPrefix << "truncate " << PoolName(pool) << " to " << height
+             << ", " << (UseSnapshots() ? "snapshot" : "live");
   if (UseSnapshots()) {
     // Truncation rewrites the tree's tail; load everything.
     ZCashShardStoreImpl::ShardSelection shards;
@@ -351,6 +394,8 @@ void ZCashCoreTreeRunner::OnTruncateSnapshot(
     Fail(std::move(op), kSnapshotFailed);
     return;
   }
+  LOG(ERROR) << kLogPrefix << "truncate " << PoolName(pool) << " sends "
+             << Describe(*snapshot);
   const uint32_t height = op->height;
   core_->TreeTruncateWithSnapshot(
       std::move(snapshot), height,
@@ -365,6 +410,7 @@ void ZCashCoreTreeRunner::OnTruncatedWithSnapshot(
     std::optional<std::vector<mojom::ZCashCoreTreeWritePtr>> writes,
     bool incomplete_snapshot,
     const std::optional<std::string>& error) {
+  LogReply("truncate", pool, writes, incomplete_snapshot, error);
   if (error || incomplete_snapshot || !writes) {
     Fail(std::move(op), error.value_or(kSnapshotIncomplete));
     return;
@@ -428,6 +474,10 @@ void ZCashCoreTreeRunner::WitnessNextNote(std::unique_ptr<Witness> op,
     Done();
     return;
   }
+  LOG(ERROR) << kLogPrefix << "witness " << PoolName(op->pool) << " note "
+             << op->next_note + 1 << "/" << op->notes.size()
+             << " at checkpoint " << op->checkpoint << ", "
+             << (UseSnapshots() ? "snapshot" : "live");
   if (UseSnapshots()) {
     WitnessWithSnapshot(std::move(op), /*all_shards=*/false);
     return;
@@ -490,6 +540,8 @@ void ZCashCoreTreeRunner::OnWitnessSnapshot(
     Fail(std::move(op), kSnapshotFailed);
     return;
   }
+  LOG(ERROR) << kLogPrefix << "witness " << PoolName(op->pool) << " sends "
+             << Describe(*snapshot);
   const uint32_t position =
       op->notes[op->next_note].note.orchard_commitment_tree_position;
   const uint32_t checkpoint = op->checkpoint;
@@ -506,7 +558,12 @@ void ZCashCoreTreeRunner::OnWitnessWithSnapshot(
     const std::optional<std::vector<std::vector<uint8_t>>>& path,
     bool incomplete_snapshot,
     const std::optional<std::string>& error) {
+  LOG(ERROR) << kLogPrefix << "witness " << PoolName(op->pool) << ": "
+             << (incomplete_snapshot ? "snapshot incomplete"
+                 : path              ? "path received"
+                                     : "error " + error.value_or("?"));
   if (incomplete_snapshot && !all_shards) {
+    LOG(ERROR) << kLogPrefix << "witness retries with all shards";
     WitnessWithSnapshot(std::move(op), /*all_shards=*/true);
     return;
   }

@@ -10,6 +10,7 @@
 #include <utility>
 
 #include "base/functional/bind.h"
+#include "base/logging.h"
 #include "base/task/sequenced_task_runner.h"
 #include "brave/components/background_web_contents/ios/background_web_state.h"
 #include "brave/components/brave_wallet/common/web_ui_constants.h"
@@ -18,6 +19,26 @@
 #include "url/gurl.h"
 
 namespace brave_wallet {
+
+namespace {
+
+constexpr char kLogPrefix[] = "ZCash wasm core host: ";
+
+const char* DescribeReason(
+    background_web_contents::BackgroundWebContents::DestroyReason reason) {
+  using Reason = background_web_contents::BackgroundWebContents::DestroyReason;
+  switch (reason) {
+    case Reason::kClose:
+      return "closed";
+    case Reason::kInvalidUrl:
+      return "left its URL";
+    case Reason::kRendererGone:
+      return "renderer gone";
+  }
+  return "?";
+}
+
+}  // namespace
 
 ZCashCoreHostControllerIOS::ZCashCoreHostControllerIOS(
     web::BrowserState* browser_state)
@@ -43,6 +64,8 @@ ZCashCoreHostControllerIOS::~ZCashCoreHostControllerIOS() {
 void ZCashCoreHostControllerIOS::Launch(BoundCallback on_bound) {
   Shutdown();
   ++launch_id_;
+  LOG(ERROR) << kLogPrefix << "launch " << launch_id_ << ": loading "
+             << kUntrustedZCashCoreURL << " in a hidden WebState";
   on_bound_ = std::move(on_bound);
   background_ = std::make_unique<background_web_contents::BackgroundWebState>(
       browser_state_, GURL(kUntrustedZCashCoreURL), this,
@@ -97,11 +120,14 @@ void ZCashCoreHostControllerIOS::BindCore(
     host_receiver_.ReportBadMessage("BindCore called twice");
     return;
   }
+  LOG(ERROR) << kLogPrefix << "launch " << launch_id_ << ": page bound";
   std::move(on_bound_).Run(std::move(core), std::move(shard_store));
 }
 
 void ZCashCoreHostControllerIOS::OnBackgroundContentsDestroyed(
     background_web_contents::BackgroundWebContents::DestroyReason reason) {
+  LOG(ERROR) << kLogPrefix << "launch " << launch_id_ << ": page "
+             << DescribeReason(reason);
   // Called from a WebState observer; tear down once it returns. The core's
   // pipes close with the page, which the client handles (it may relaunch
   // before this runs, hence the launch id).
@@ -118,6 +144,7 @@ void ZCashCoreHostControllerIOS::ShutdownLaunch(uint64_t launch_id) {
 
 void ZCashCoreHostControllerIOS::OnAppDidEnterBackground() {
   if (background_ && stop_if_idle_) {
+    LOG(ERROR) << kLogPrefix << "app backgrounded, stopping if idle";
     stop_if_idle_.Run();
   }
 }

@@ -130,6 +130,7 @@ class ZCashCoreClient {
   // (host lost) it runs with `defaults`.
   template <typename... Args, typename... Defaults>
   base::OnceCallback<void(Args...)> TrackCall(
+      const char* method,
       base::OnceCallback<void(Args...)> callback,
       Defaults&&... defaults);
 

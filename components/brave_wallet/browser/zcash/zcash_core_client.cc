@@ -19,6 +19,7 @@
 #include "base/memory/shared_memory_mapping.h"
 #include "base/memory/unsafe_shared_memory_region.h"
 #include "base/numerics/safe_conversions.h"
+#include "base/time/time.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_core_launcher.h"
 #include "build/build_config.h"
 #include "crypto/secure_util.h"
@@ -31,6 +32,18 @@ namespace {
 
 std::optional<std::string> UnavailableError() {
   return std::string(ZCashCoreClient::kCoreUnavailableError);
+}
+
+constexpr char kLogPrefix[] = "ZCash wasm core: ";
+
+// The `error` argument of a reply, for logging.
+template <typename T>
+const std::optional<std::string>* AsError(const T&) {
+  return nullptr;
+}
+const std::optional<std::string>* AsError(
+    const std::optional<std::string>& error) {
+  return &error;
 }
 
 // A secret for the core. With shared memory the region goes to the core and
@@ -171,19 +184,29 @@ void ZCashCoreClient::SetShardStoreBinder(ShardStoreBinder binder) {
 
 template <typename... Args, typename... Defaults>
 base::OnceCallback<void(Args...)> ZCashCoreClient::TrackCall(
+    const char* method,
     base::OnceCallback<void(Args...)> callback,
     Defaults&&... defaults) {
   ++pending_calls_;
   idle_timer_.Stop();
+  LOG(ERROR) << kLogPrefix << "-> " << method
+             << (core_.is_bound() ? "" : " (queued until the page binds)");
   auto tracked = base::BindOnce(
-      [](base::WeakPtr<ZCashCoreClient> client,
-         base::OnceCallback<void(Args...)> callback, Args... args) {
+      [](base::WeakPtr<ZCashCoreClient> client, const char* method,
+         base::TimeTicks start, base::OnceCallback<void(Args...)> callback,
+         Args... args) {
+        const std::optional<std::string>* error = nullptr;
+        ((error = AsError(args) ? AsError(args) : error), ...);
+        LOG(ERROR) << kLogPrefix << "<- " << method << " in "
+                   << (base::TimeTicks::Now() - start).InMilliseconds() << " ms"
+                   << (error && *error ? " error: " + **error : "");
         if (client) {
           client->OnCallDone();
         }
         std::move(callback).Run(std::forward<Args>(args)...);
       },
-      weak_ptr_factory_.GetWeakPtr(), std::move(callback));
+      weak_ptr_factory_.GetWeakPtr(), method, base::TimeTicks::Now(),
+      std::move(callback));
   return mojo::WrapCallbackWithDefaultInvokeIfNotRun(
       std::move(tracked), std::forward<Defaults>(defaults)...);
 }
@@ -203,6 +226,7 @@ void ZCashCoreClient::EnsureLaunched() {
     return;
   }
   launching_ = true;
+  LOG(ERROR) << kLogPrefix << "launching the host page";
   launch_timer_.Start(FROM_HERE, kLaunchTimeout,
                       base::BindOnce(&ZCashCoreClient::OnLaunchTimeout,
                                      weak_ptr_factory_.GetWeakPtr()));
@@ -216,6 +240,9 @@ void ZCashCoreClient::OnBound(
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   launching_ = false;
   launch_timer_.Stop();
+  LOG(ERROR) << kLogPrefix << "page bound the core, sync storage "
+             << (launcher_->SupportsSyncStorage() ? "on" : "off (snapshots)")
+             << ", " << queued_.size() << " queued calls";
   core_.Bind(std::move(core));
   core_.set_disconnect_handler(base::BindOnce(&ZCashCoreClient::OnDisconnected,
                                               weak_ptr_factory_.GetWeakPtr()));
@@ -235,12 +262,16 @@ void ZCashCoreClient::OnBound(
 }
 
 void ZCashCoreClient::OnLaunchTimeout() {
+  LOG(ERROR) << kLogPrefix << "launch timed out, failing " << queued_.size()
+             << " queued calls";
   // Fail what is waiting rather than retrying a host that does not come up.
   Stop();
   queued_.clear();
 }
 
 void ZCashCoreClient::OnDisconnected() {
+  LOG(ERROR) << kLogPrefix << "page disconnected, " << pending_calls_
+             << " calls in flight";
   // In-flight replies are dropped by mojo and answered with errors.
   core_.reset();
   launcher_->Shutdown();
@@ -260,6 +291,7 @@ void ZCashCoreClient::OnCallDone() {
 
 void ZCashCoreClient::OnIdle() {
   if (pending_calls_ == 0 && queued_.empty()) {
+    LOG(ERROR) << kLogPrefix << "idle, stopping the host";
     Stop();
   }
 }
@@ -282,7 +314,7 @@ void ZCashCoreClient::Warmup() {
       [](base::OnceClosure done, mojom::ZCashCore* core) {
         core->Warmup(std::move(done));
       },
-      TrackCall(base::OnceClosure(base::DoNothing()))));
+      TrackCall("Warmup", base::OnceClosure(base::DoNothing()))));
 }
 
 void ZCashCoreClient::CalculateFee(
@@ -295,7 +327,7 @@ void ZCashCoreClient::CalculateFee(
         core->CalculateFee(std::move(shape), std::move(callback));
       },
       std::move(shape),
-      TrackCall(std::move(callback), std::optional<uint64_t>(),
+      TrackCall("CalculateFee", std::move(callback), std::optional<uint64_t>(),
                 UnavailableError())));
 }
 
@@ -307,7 +339,7 @@ void ZCashCoreClient::Propose(mojom::ZCashCoreProposeRequestPtr request,
         core->Propose(std::move(request), std::move(callback));
       },
       std::move(request),
-      TrackCall(std::move(callback), mojom::ZCashCoreProposalPtr(),
+      TrackCall("Propose", std::move(callback), mojom::ZCashCoreProposalPtr(),
                 UnavailableError())));
 }
 
@@ -321,8 +353,8 @@ void ZCashCoreClient::CreateProvenTransaction(
         core->CreateProvenTransaction(std::move(request), std::move(callback));
       },
       std::move(request),
-      TrackCall(std::move(callback), mojom::ZCashCoreProvenTransactionPtr(),
-                UnavailableError())));
+      TrackCall("CreateProvenTransaction", std::move(callback),
+                mojom::ZCashCoreProvenTransactionPtr(), UnavailableError())));
 }
 
 void ZCashCoreClient::Finalize(
@@ -341,8 +373,8 @@ void ZCashCoreClient::Finalize(
   }
   auto reply = SecretReply<mojom::ZCashCoreExtractedTransactionPtr>::Wrap(
       std::move(secret.mapping),
-      TrackCall(std::move(callback), mojom::ZCashCoreExtractedTransactionPtr(),
-                UnavailableError()),
+      TrackCall("Finalize", std::move(callback),
+                mojom::ZCashCoreExtractedTransactionPtr(), UnavailableError()),
       base::BindOnce(&ZCashCoreClient::OnSecretNotWiped,
                      weak_ptr_factory_.GetWeakPtr()));
   Run(base::BindOnce(
@@ -371,7 +403,8 @@ void ZCashCoreClient::DeriveOrchardAccounts(
   }
   auto reply = SecretReply<Keys>::Wrap(
       std::move(secret->mapping),
-      TrackCall(std::move(callback), Keys(), UnavailableError()),
+      TrackCall("DeriveOrchardAccounts", std::move(callback), Keys(),
+                UnavailableError()),
       base::BindOnce(&ZCashCoreClient::OnSecretNotWiped,
                      weak_ptr_factory_.GetWeakPtr()));
   Run(base::BindOnce(
@@ -397,8 +430,8 @@ void ZCashCoreClient::DecodeActions(
         core->DecodeActions(std::move(request), std::move(callback));
       },
       std::move(request),
-      TrackCall(std::move(callback), mojom::ZCashCoreDecodeResultPtr(),
-                UnavailableError())));
+      TrackCall("DecodeActions", std::move(callback),
+                mojom::ZCashCoreDecodeResultPtr(), UnavailableError())));
 }
 
 void ZCashCoreClient::TreeInsert(
@@ -414,7 +447,7 @@ void ZCashCoreClient::TreeInsert(
                          std::move(callback));
       },
       std::move(tree), std::move(request),
-      TrackCall(std::move(callback), UnavailableError())));
+      TrackCall("TreeInsert", std::move(callback), UnavailableError())));
 }
 
 void ZCashCoreClient::TreeWitness(
@@ -430,7 +463,7 @@ void ZCashCoreClient::TreeWitness(
                           std::move(callback));
       },
       std::move(tree), position, checkpoint,
-      TrackCall(std::move(callback),
+      TrackCall("TreeWitness", std::move(callback),
                 std::optional<std::vector<std::vector<uint8_t>>>(),
                 UnavailableError())));
 }
@@ -446,7 +479,8 @@ void ZCashCoreClient::TreeTruncate(
         core->TreeTruncate(std::move(tree), checkpoint, std::move(callback));
       },
       std::move(tree), checkpoint,
-      TrackCall(std::move(callback), false, UnavailableError())));
+      TrackCall("TreeTruncate", std::move(callback), false,
+                UnavailableError())));
 }
 
 bool ZCashCoreClient::SupportsSyncStorage() const {
@@ -467,7 +501,8 @@ void ZCashCoreClient::TreeInsertWithSnapshot(
                                      std::move(callback));
       },
       std::move(snapshot), std::move(request),
-      TrackCall(std::move(callback), Writes(), false, UnavailableError())));
+      TrackCall("TreeInsertWithSnapshot", std::move(callback), Writes(), false,
+                UnavailableError())));
 }
 
 void ZCashCoreClient::TreeWitnessWithSnapshot(
@@ -484,7 +519,7 @@ void ZCashCoreClient::TreeWitnessWithSnapshot(
                                       std::move(callback));
       },
       std::move(snapshot), position, checkpoint,
-      TrackCall(std::move(callback),
+      TrackCall("TreeWitnessWithSnapshot", std::move(callback),
                 std::optional<std::vector<std::vector<uint8_t>>>(), false,
                 UnavailableError())));
 }
@@ -502,8 +537,8 @@ void ZCashCoreClient::TreeTruncateWithSnapshot(
                                        std::move(callback));
       },
       std::move(snapshot), checkpoint,
-      TrackCall(std::move(callback), false, Writes(), false,
-                UnavailableError())));
+      TrackCall("TreeTruncateWithSnapshot", std::move(callback), false,
+                Writes(), false, UnavailableError())));
 }
 
 }  // namespace brave_wallet

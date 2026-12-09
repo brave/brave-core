@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "base/functional/bind.h"
+#include "base/logging.h"
 #include "base/task/sequenced_task_runner.h"
 #include "brave/browser/brave_wallet/zcash_core/zcash_core_page_binding.h"
 #include "brave/components/background_web_contents/content/background_web_contents_impl.h"
@@ -21,7 +22,24 @@
 namespace brave_wallet {
 
 namespace {
+
 constexpr char kOtrProfileIdPrefix[] = "BraveWallet::ZCashCore";
+constexpr char kLogPrefix[] = "ZCash wasm core host: ";
+
+const char* DescribeReason(
+    background_web_contents::BackgroundWebContents::DestroyReason reason) {
+  using Reason = background_web_contents::BackgroundWebContents::DestroyReason;
+  switch (reason) {
+    case Reason::kClose:
+      return "closed";
+    case Reason::kInvalidUrl:
+      return "left its URL";
+    case Reason::kRendererGone:
+      return "renderer gone";
+  }
+  return "?";
+}
+
 }  // namespace
 
 ZCashCoreHostController::ZCashCoreHostController(
@@ -35,6 +53,8 @@ ZCashCoreHostController::~ZCashCoreHostController() {
 void ZCashCoreHostController::Launch(BoundCallback on_bound) {
   Shutdown();
   ++launch_id_;
+  LOG(ERROR) << kLogPrefix << "launch " << launch_id_ << ": loading "
+             << kUntrustedZCashCoreURL << " in a background WebContents";
   on_bound_ = std::move(on_bound);
 
   otr_profile_ = profile_->GetOffTheRecordProfile(
@@ -95,11 +115,14 @@ void ZCashCoreHostController::BindCore(
     host_receiver_.ReportBadMessage("BindCore called twice");
     return;
   }
+  LOG(ERROR) << kLogPrefix << "launch " << launch_id_ << ": page bound";
   std::move(on_bound_).Run(std::move(core), std::move(shard_store));
 }
 
 void ZCashCoreHostController::OnBackgroundContentsDestroyed(
     background_web_contents::BackgroundWebContents::DestroyReason reason) {
+  LOG(ERROR) << kLogPrefix << "launch " << launch_id_ << ": page "
+             << DescribeReason(reason);
   // The BackgroundWebContents is still notifying its observers; tear down
   // once it returns. The core's mojo pipes disconnect with the renderer, which
   // the client handles.
