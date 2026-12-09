@@ -16,7 +16,6 @@
 void GetSearchProvidersUsingKeywordResult(
     const WDKeywordsResult& keyword_result,
     KeywordWebDataService* service,
-    PrefService* prefs,
     const TemplateURLPrepopulateData::Resolver& template_url_data_resolver,
     TemplateURLService::OwnedTemplateURLVector* template_urls,
     TemplateURL* default_search_provider,
@@ -25,7 +24,7 @@ void GetSearchProvidersUsingKeywordResult(
     std::set<std::string>* removed_keyword_guids) {
   // Call the original implementation to get template_urls.
   GetSearchProvidersUsingKeywordResult_ChromiumImpl(
-      keyword_result, service, prefs, template_url_data_resolver, template_urls,
+      keyword_result, service, template_url_data_resolver, template_urls,
       default_search_provider, search_terms_data, out_updated_keywords_metadata,
       removed_keyword_guids);
   // Resort template_urls in the order of prepopulated search engines.
