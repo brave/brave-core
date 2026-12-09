@@ -132,25 +132,29 @@ BraveEphemeralStorageServiceDelegate::~BraveEphemeralStorageServiceDelegate() {
 
 void BraveEphemeralStorageServiceDelegate::CleanupTLDEphemeralArea(
     const TLDEphemeralAreaKey& key) {
-  DVLOG(1) << __func__ << " " << key.first << " " << key.second;
-  auto* storage_partition = context_->GetStoragePartition(key.second);
+  DVLOG(1) << __func__ << " " << key.storage_domain << " "
+           << key.storage_partition_config;
+  auto* storage_partition =
+      context_->GetStoragePartition(key.storage_partition_config);
   if (!storage_partition) {
     return;
   }
   auto filter = network::mojom::CookieDeletionFilter::New();
-  filter->ephemeral_storage_domain = key.first;
+  filter->ephemeral_storage_domain = key.storage_domain;
   storage_partition->GetCookieManagerForBrowserProcess()->DeleteCookies(
       std::move(filter), base::NullCallback());
 
-  const GURL https_url(base::StrCat({"https://", key.first}));
-  if (brave_shields::GetCookieControlType(host_content_settings_map_,
-                                          cookie_settings_.get(), https_url) ==
-      brave_shields::ControlType::ALLOW) {
-    // All cookies are allowed, Ephemeral Storage is effectively disabled.
+  if (!key.origin) {
+    // An opaque origin addresses no StorageKey-aware areas.
     return;
   }
 
-  const GURL http_url(base::StrCat({"http://", key.first}));
+  if (brave_shields::GetCookieControlType(
+          host_content_settings_map_, cookie_settings_.get(),
+          key.origin->GetURL()) == brave_shields::ControlType::ALLOW) {
+    // All cookies are allowed, Ephemeral Storage is effectively disabled.
+    return;
+  }
 
   // Only cleanup StorageKey-aware areas.
   content::BrowsingDataRemover::DataType data_to_remove =
@@ -167,9 +171,10 @@ void BraveEphemeralStorageServiceDelegate::CleanupTLDEphemeralArea(
       content::BrowsingDataFilterBuilder::Mode::kDelete,
       content::BrowsingDataFilterBuilder::OriginMatchingMode::
           kThirdPartiesOnly);
-  filter_builder->AddOrigin(url::Origin::Create(https_url));
-  filter_builder->AddOrigin(url::Origin::Create(http_url));
-  filter_builder->SetStoragePartitionConfig(key.second);
+  for (const auto& origin : key.GetAreaOrigins()) {
+    filter_builder->AddOrigin(origin);
+  }
+  filter_builder->SetStoragePartitionConfig(key.storage_partition_config);
 
   content::BrowsingDataRemover* remover = context_->GetBrowsingDataRemover();
   remover->RemoveWithFilter(base::Time(), base::Time::Max(), data_to_remove,
@@ -178,11 +183,19 @@ void BraveEphemeralStorageServiceDelegate::CleanupTLDEphemeralArea(
 
 void BraveEphemeralStorageServiceDelegate::CleanupFirstPartyStorageArea(
     const TLDEphemeralAreaKey& key) {
-  DVLOG(1) << __func__ << " " << key.first << " " << key.second;
+  DVLOG(1) << __func__ << " " << key.storage_domain << " "
+           << key.storage_partition_config;
   DCHECK(base::FeatureList::IsEnabled(
              net::features::kBraveForgetFirstPartyStorage) ||
          base::FeatureList::IsEnabled(
              net::features::kThirdPartyStoragePartitioning));
+
+  // `storage_domain` is a serialized origin for hosts without a registrable
+  // domain, so take the bare host from the area origin instead. Both forms are
+  // accepted by AddRegisterableDomain().
+  if (!key.origin || key.origin->host().empty()) {
+    return;
+  }
 
   content::BrowsingDataRemover::DataType data_to_remove =
       (content::BrowsingDataRemover::DATA_TYPE_ON_STORAGE_PARTITION &
@@ -194,8 +207,8 @@ void BraveEphemeralStorageServiceDelegate::CleanupFirstPartyStorageArea(
 
   auto filter_builder = content::BrowsingDataFilterBuilder::Create(
       content::BrowsingDataFilterBuilder::Mode::kDelete);
-  filter_builder->AddRegisterableDomain(key.first);
-  filter_builder->SetStoragePartitionConfig(key.second);
+  filter_builder->AddRegisterableDomain(key.origin->host());
+  filter_builder->SetStoragePartitionConfig(key.storage_partition_config);
 
   content::BrowsingDataRemover* remover = context_->GetBrowsingDataRemover();
   remover->RemoveWithFilter(base::Time(), base::Time::Max(), data_to_remove,
@@ -204,11 +217,15 @@ void BraveEphemeralStorageServiceDelegate::CleanupFirstPartyStorageArea(
 
 void BraveEphemeralStorageServiceDelegate::CleanupTLDBrowsingHistory(
     const TLDEphemeralAreaKey& key) {
-  DVLOG(1) << __func__ << " " << key.first << " " << key.second;
-  if (!browsing_history_cleaner_) {
+  DVLOG(1) << __func__ << " " << key.storage_domain << " "
+           << key.storage_partition_config;
+  if (!browsing_history_cleaner_ || !key.origin) {
     return;
   }
-  browsing_history_cleaner_->CleanupBrowsingHistoryForDomain(key.first);
+  // History is searched by host, because `storage_domain` is a serialized
+  // origin for hosts without a registrable domain and would match no entry.
+  browsing_history_cleaner_->CleanupBrowsingHistoryForArea(key.storage_domain,
+                                                           key.origin->host());
 }
 
 void BraveEphemeralStorageServiceDelegate::OnApplicationBecameActive() {

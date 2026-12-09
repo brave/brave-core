@@ -13,7 +13,6 @@
 #include "base/check.h"
 #include "base/functional/bind.h"
 #include "base/logging.h"
-#include "base/strings/strcat.h"
 #include "base/task/sequenced_task_runner.h"
 #include "base/time/time.h"
 #include "base/timer/timer.h"
@@ -31,15 +30,10 @@
 #include "net/base/schemeful_site.h"
 #include "net/base/url_util.h"
 #include "url/origin.h"
-#include "url/url_constants.h"
 
 namespace ephemeral_storage {
 
 namespace {
-
-GURL GetFirstPartyStorageURL(const std::string& ephemeral_domain) {
-  return GURL(base::StrCat({url::kHttpsScheme, "://", ephemeral_domain}));
-}
 
 base::Value GetFirstPartyStorageValueToCleanup(
     const GURL& url,
@@ -213,23 +207,20 @@ bool EphemeralStorageService::IsDefaultCookieSetting(const GURL& url) const {
 }
 
 void EphemeralStorageService::TLDEphemeralLifetimeCreated(
-    const std::string& ephemeral_domain,
-    const content::StoragePartitionConfig& storage_partition_config) {
-  DVLOG(1) << __func__ << " " << ephemeral_domain << " "
-           << storage_partition_config;
-  const TLDEphemeralAreaKey key(ephemeral_domain, storage_partition_config);
+    const TLDEphemeralAreaKey& key) {
+  DVLOG(1) << __func__ << " " << key.storage_domain << " "
+           << key.storage_partition_config;
   tld_ephemeral_areas_to_cleanup_.erase(key);
-  FirstPartyStorageAreaInUse(ephemeral_domain, storage_partition_config);
+  FirstPartyStorageAreaInUse(key);
 }
 
 void EphemeralStorageService::TLDEphemeralLifetimeDestroyed(
-    const std::string& ephemeral_domain,
-    const content::StoragePartitionConfig& storage_partition_config,
+    const TLDEphemeralAreaKey& key,
     bool shields_disabled_on_one_of_hosts,
     StorageCleanupMode cleanup_mode) {
-  DVLOG(1) << __func__ << " " << ephemeral_domain << " "
-           << storage_partition_config;
-  const GURL url(GetFirstPartyStorageURL(ephemeral_domain));
+  DVLOG(1) << __func__ << " " << key.storage_domain << " "
+           << key.storage_partition_config;
+  const GURL url = key.origin ? key.origin->GetURL() : GURL();
   const auto auto_shred_mode = delegate_->GetAutoShredMode(url);
 
   // We should clean up the browsing history only if shred for browsing history
@@ -242,13 +233,11 @@ void EphemeralStorageService::TLDEphemeralLifetimeDestroyed(
             brave_shields::mojom::AutoShredMode::NEVER)) &&
       delegate_->IsShredBrowsingHistoryEnabled();
 
-  const TLDEphemeralAreaKey key(ephemeral_domain, storage_partition_config);
   const bool cleanup_tld_ephemeral_area =
       !shields_disabled_on_one_of_hosts ||
       cleanup_mode != StorageCleanupMode::kDefault;
   const bool cleanup_first_party_storage_area =
-      FirstPartyStorageAreaNotInUse(ephemeral_domain, storage_partition_config,
-                                    shields_disabled_on_one_of_hosts,
+      FirstPartyStorageAreaNotInUse(key, shields_disabled_on_one_of_hosts,
                                     auto_shred_mode) ||
       cleanup_mode != StorageCleanupMode::kDefault;
 
@@ -361,7 +350,9 @@ bool EphemeralStorageService::IsScheduledForCleanup(
       continue;
     }
 
-    if (url == GetFirstPartyStorageURL(ephemeral_domain)) {
+    // Compare storage domains rather than URLs: the stored URL may address any
+    // origin of the area, and pre-existing entries may be malformed.
+    if (net::URLToEphemeralStorageDomain(url) == ephemeral_domain) {
       return true;
     }
   }
@@ -369,8 +360,7 @@ bool EphemeralStorageService::IsScheduledForCleanup(
 }
 
 void EphemeralStorageService::FirstPartyStorageAreaInUse(
-    const std::string& ephemeral_domain,
-    const content::StoragePartitionConfig& storage_partition_config) {
+    const TLDEphemeralAreaKey& key) {
   if (!base::FeatureList::IsEnabled(
           net::features::kBraveForgetFirstPartyStorage) &&
       !base::FeatureList::IsEnabled(
@@ -378,10 +368,15 @@ void EphemeralStorageService::FirstPartyStorageAreaInUse(
     return;
   }
 
+  if (!key.origin) {
+    // An opaque origin addresses no first party storage area.
+    return;
+  }
+
   if (!context_->IsOffTheRecord()) {
-    const GURL url(GetFirstPartyStorageURL(ephemeral_domain));
+    const GURL url = key.origin->GetURL();
     const base::Value value_to_cleanup =
-        GetFirstPartyStorageValueToCleanup(url, storage_partition_config);
+        GetFirstPartyStorageValueToCleanup(url, key.storage_partition_config);
     auto auto_shred_mode = delegate_->GetAutoShredMode(url);
     if (auto_shred_mode.has_value() &&
         auto_shred_mode.value() ==
@@ -399,8 +394,7 @@ void EphemeralStorageService::FirstPartyStorageAreaInUse(
 }
 
 bool EphemeralStorageService::FirstPartyStorageAreaNotInUse(
-    const std::string& ephemeral_domain,
-    const content::StoragePartitionConfig& storage_partition_config,
+    const TLDEphemeralAreaKey& key,
     bool shields_disabled_on_one_of_hosts,
     const std::optional<brave_shields::mojom::AutoShredMode>& auto_shred_mode) {
   if (!base::FeatureList::IsEnabled(
@@ -410,7 +404,12 @@ bool EphemeralStorageService::FirstPartyStorageAreaNotInUse(
     return false;
   }
 
-  const GURL url(GetFirstPartyStorageURL(ephemeral_domain));
+  if (!key.origin) {
+    // An opaque origin addresses no first party storage area.
+    return false;
+  }
+
+  const GURL url = key.origin->GetURL();
   if (base::FeatureList::IsEnabled(
           net::features::kThirdPartyStoragePartitioning) &&
       Is1PESEnabledForUrl(url)) {
@@ -444,7 +443,7 @@ bool EphemeralStorageService::FirstPartyStorageAreaNotInUse(
     ScopedListPrefUpdate pref_update(prefs_,
                                      kFirstPartyStorageOriginsToCleanup);
     pref_update->Append(
-        GetFirstPartyStorageValueToCleanup(url, storage_partition_config));
+        GetFirstPartyStorageValueToCleanup(url, key.storage_partition_config));
   }
   return true;
 }
@@ -454,7 +453,8 @@ void EphemeralStorageService::CleanupTLDEphemeralAreaByTimer(
     bool cleanup_tld_ephemeral_area,
     bool cleanup_first_party_storage_area,
     bool cleanup_browsing_history_for_tld) {
-  DVLOG(1) << __func__ << " " << key.first << " " << key.second;
+  DVLOG(1) << __func__ << " " << key.storage_domain << " "
+           << key.storage_partition_config;
   tld_ephemeral_areas_to_cleanup_.erase(key);
   CleanupTLDEphemeralArea(key, cleanup_tld_ephemeral_area,
                           cleanup_first_party_storage_area,
@@ -466,11 +466,12 @@ void EphemeralStorageService::CleanupTLDEphemeralArea(
     bool cleanup_tld_ephemeral_area,
     bool cleanup_first_party_storage_area,
     bool cleanup_browsing_history_for_tld) {
-  DVLOG(1) << __func__ << " " << key.first << " " << key.second;
+  DVLOG(1) << __func__ << " " << key.storage_domain << " "
+           << key.storage_partition_config;
   if (cleanup_tld_ephemeral_area) {
     delegate_->CleanupTLDEphemeralArea(key);
   }
-  fpes_tokens_.erase(key.first);
+  fpes_tokens_.erase(key.storage_domain);
   if (cleanup_first_party_storage_area) {
     CleanupFirstPartyStorageArea(key);
   }
@@ -484,11 +485,12 @@ void EphemeralStorageService::CleanupTLDEphemeralArea(
 
 void EphemeralStorageService::CleanupFirstPartyStorageArea(
     const TLDEphemeralAreaKey& key) {
-  DVLOG(1) << __func__ << " " << key.first << " " << key.second;
+  DVLOG(1) << __func__ << " " << key.storage_domain << " "
+           << key.storage_partition_config;
   delegate_->CleanupFirstPartyStorageArea(key);
-  if (!context_->IsOffTheRecord()) {
+  if (!context_->IsOffTheRecord() && key.origin) {
     const base::Value value_to_cleanup = GetFirstPartyStorageValueToCleanup(
-        GetFirstPartyStorageURL(key.first), key.second);
+        key.origin->GetURL(), key.storage_partition_config);
     ScopedListPrefUpdate pref_update(prefs_,
                                      kFirstPartyStorageOriginsToCleanup);
     pref_update->EraseValue(value_to_cleanup);
@@ -529,8 +531,11 @@ void EphemeralStorageService::CleanupOnStartup() {
       continue;
     }
 
-    auto key =
-        std::make_pair(std::string(url.host()), storage_partition_config);
+    // Entries written before TLDEphemeralAreaKey carried an origin may hold a
+    // malformed URL ("https://https//localhost:9000"). They are erased above
+    // regardless, and resolve to a domain that matches no live area.
+    const auto key =
+        TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config);
     delegate_->CleanupFirstPartyStorageArea(key);
 
     const auto auto_shred_mode = delegate_->GetAutoShredMode(url);

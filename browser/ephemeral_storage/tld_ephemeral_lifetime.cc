@@ -38,8 +38,7 @@ TLDEphemeralLifetime::TLDEphemeralLifetime(
   DCHECK(ActiveTLDStorageAreas().find(key_) == ActiveTLDStorageAreas().end());
   ActiveTLDStorageAreas().emplace(key_, weak_factory_.GetWeakPtr());
   DCHECK(ephemeral_storage_service_);
-  ephemeral_storage_service_->TLDEphemeralLifetimeCreated(
-      key.storage_domain, key.storage_partition_config);
+  ephemeral_storage_service_->TLDEphemeralLifetimeCreated(key.area_key);
 }
 
 TLDEphemeralLifetime::~TLDEphemeralLifetime() {
@@ -47,8 +46,7 @@ TLDEphemeralLifetime::~TLDEphemeralLifetime() {
     const bool shields_disabled_on_one_of_hosts = std::ranges::any_of(
         shields_state_on_hosts_, [](const auto& v) { return !v.second; });
     ephemeral_storage_service_->TLDEphemeralLifetimeDestroyed(
-        key_.storage_domain, key_.storage_partition_config,
-        shields_disabled_on_one_of_hosts, mode_);
+        key_.area_key, shields_disabled_on_one_of_hosts, mode_);
   }
 
   ActiveTLDStorageAreas().erase(key_);
