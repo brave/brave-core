@@ -216,8 +216,7 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
                             : ToolbarPositionAndSource.BOTTOM_SETTINGS);
 
             // Marks the bottom toolbar setting as set, otherwise BottomToolbarConfiguration
-            // replaces
-            // it with its default the first time it reads it.
+            // replaces it with its default the first time it reads it.
             ChromeSharedPreferences.getInstance()
                     .writeBoolean(BravePreferenceKeys.BRAVE_BOTTOM_TOOLBAR_SET_KEY, true);
             ChromeSharedPreferences.getInstance()
@@ -226,9 +225,8 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
                             mBottomToolbarEnabled);
         }
 
-        // Same as the switch and the options of the toolbar shortcut settings, saved only when
-        // changed like there, so an untouched step keeps the default shortcut, which depends on
-        // the window size.
+        // Like settings, save only on change, so an untouched step keeps the default shortcut,
+        // which depends on the window size.
         if (mToolbarShortcutEnabled
                 != BraveAdaptiveToolbarPrefs.isCustomizationPreferenceEnabled()) {
             AdaptiveToolbarPrefs.saveToolbarSettingsToggleState(mToolbarShortcutEnabled);
