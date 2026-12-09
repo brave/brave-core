@@ -720,7 +720,7 @@ TEST(AIChatSyncConversionsTest, ConversationMetadataRoundTrip) {
       false /* has_content (not synced) */, "claude-opus" /* model_key */,
       4096u /* total_tokens */, 256u /* trimmed_tokens */,
       false /* temporary (not synced) */,
-      base::Time::FromSecondsSinceUnixEpoch(1700000000) /* pinned_time */,
+      std::nullopt /* pinned_time (not synced) */,
       std::vector<mojom::AssociatedContentPtr>() /* associated_content */);
 
   auto rebuilt = SpecificsToConversationMetadata(
