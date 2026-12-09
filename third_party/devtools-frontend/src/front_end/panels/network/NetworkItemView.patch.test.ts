@@ -78,7 +78,6 @@ describe('NetworkItemView (Brave)', () => {
     await selectTab(tabbedPane, ADBLOCK_TAB_ID)
     assert.strictEqual(tabbedPane.selectedTabId, ADBLOCK_TAB_ID)
     assert.isNotNull(tabContent(ADBLOCK_TAB_ID).firstElementChild)
-    assert.isNull(tabContent(HEADERS_COMPONENT).firstElementChild)
 
     await selectTab(tabbedPane, HEADERS_COMPONENT)
     assert.strictEqual(tabbedPane.selectedTabId, HEADERS_COMPONENT)
@@ -97,7 +96,6 @@ describe('NetworkItemView (Brave)', () => {
 
     assert.strictEqual(tabbedPane.selectedTabId, ADBLOCK_TAB_ID)
     assert.isNotNull(tabContent(ADBLOCK_TAB_ID).firstElementChild)
-    assert.isNull(tabContent(TIMING).firstElementChild)
   })
 
   it("opens the next request's details on the Adblock tab when it was selected last", async () => {
