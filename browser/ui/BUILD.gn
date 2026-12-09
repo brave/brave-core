@@ -1394,6 +1394,7 @@ source_set("ui") {
       "//brave/browser/ui/webui/email_aliases",
       "//brave/components/email_aliases:features",
       "//brave/components/email_aliases:mojom",
+      "//brave/components/email_aliases/resources:email_aliases_popups_generated_resources",
     ]
 
     if (!is_android) {
