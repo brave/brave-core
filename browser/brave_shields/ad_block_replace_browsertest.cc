@@ -165,12 +165,14 @@ IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest, Utf8BodyIsRewritten) {
             FetchText("/replace-test/utf8.txt"));
 }
 
-IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest, NonUtf8CharsetIsNotRewritten) {
+IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest,
+                       NonUtf8CharsetIsNotRewritten) {
   EXPECT_EQ(kText, FetchText("/replace-test/latin1.txt"));
 }
 
 // fetch() decodes the body as UTF-8, so "\xE9" becomes U+FFFD.
-IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest, InvalidUtf8BodyIsNotRewritten) {
+IN_PROC_BROWSER_TEST_F(AdBlockReplaceBrowserTest,
+                       InvalidUtf8BodyIsNotRewritten) {
   EXPECT_EQ("foo \xEF\xBF\xBD", FetchText("/replace-test/invalid_utf8.txt"));
 }
 
