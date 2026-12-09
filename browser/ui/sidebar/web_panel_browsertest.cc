@@ -202,7 +202,7 @@ class WebPanelDisabledBrowserTest : public SidebarBrowserTest {
 class WebPanelPinnedTabResetBrowserTest : public WebPanelBrowserTest {
  public:
   WebPanelPinnedTabResetBrowserTest() {
-    scoped_features_.InitAndEnableFeature(tabs::kBraveSharedPinnedTabs);
+    scoped_features_.InitAndEnableFeature(tabs::kBravePinnedTabReset);
   }
   ~WebPanelPinnedTabResetBrowserTest() override = default;
 

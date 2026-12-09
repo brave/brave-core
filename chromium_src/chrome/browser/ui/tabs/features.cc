@@ -20,6 +20,11 @@ BASE_FEATURE(kBraveChangeActiveTabOnScrollEvent,
 
 BASE_FEATURE(kBraveSharedPinnedTabs, base::FEATURE_DISABLED_BY_DEFAULT);
 
+// Resets a pinned tab to the URL it was pinned with, instead of closing it,
+// on the close tab shortcut or double-click. Independent of
+// kBraveSharedPinnedTabs, which only mirrors pinned tabs across windows.
+BASE_FEATURE(kBravePinnedTabReset, base::FEATURE_DISABLED_BY_DEFAULT);
+
 BASE_FEATURE(kBraveVerticalTabScrollBar, base::FEATURE_DISABLED_BY_DEFAULT);
 
 BASE_FEATURE(kBraveVerticalTabHideCompletely, base::FEATURE_ENABLED_BY_DEFAULT);
