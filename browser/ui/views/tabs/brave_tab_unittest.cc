@@ -99,9 +99,9 @@ class BraveTabTest : public ChromeViewsTestBase {
     auto tab = std::make_unique<BraveTab>(tabs::TabHandle(tab_handle_id),
                                           &tab_slot_controller);
     if (is_pinned) {
-      tab_slot_controller.set_active_tab(nullptr);
+      tab_slot_controller.SetActiveTab(nullptr);
     } else {
-      tab_slot_controller.set_active_tab(tab.get());
+      tab_slot_controller.SetActiveTab(tab.get());
     }
     widget->SetContentsView(std::move(tab));
     auto* tab_ptr = static_cast<BraveTab*>(widget->GetContentsView());
@@ -239,7 +239,7 @@ TEST_F(BraveTabTest, SeparatorPaintedAtBraveBounds) {
 TEST_F(BraveTabTest, ShouldAlwaysHideTabCloseButton) {
   FakeTabSlotController tab_slot_controller;
   BraveTab tab(tabs::TabHandle(1), &tab_slot_controller);
-  tab_slot_controller.set_active_tab(&tab);
+  tab_slot_controller.SetActiveTab(&tab);
 
   ASSERT_FALSE(tab_slot_controller.ShouldAlwaysHideCloseButton());
   tab.SetBoundsRect({0, 0, 100, 50});
@@ -256,7 +256,7 @@ TEST_F(BraveTabTest, CanCloseTabViaMiddleButtonClick) {
   testing::NiceMock<MockTabSlotController> tab_slot_controller;
   auto tab =
       std::make_unique<BraveTab>(tabs::TabHandle(2), &tab_slot_controller);
-  tab_slot_controller.set_active_tab(tab.get());
+  tab_slot_controller.SetActiveTab(tab.get());
 
   // Create a widget to host the tab
   auto widget =
@@ -489,7 +489,7 @@ TEST_F(BraveTabTestWithTreeTab, TreeToggleButtonVisibleInsteadOfCloseButton) {
 
   BraveTab tab(tabs::TabHandle(1), &tab_slot_controller);
   tab.set_tree_tab_node(node_id);
-  tab_slot_controller.set_active_tab(&tab);
+  tab_slot_controller.SetActiveTab(&tab);
   ASSERT_TRUE(tab.GetTreeTabNode());
   ASSERT_EQ(tab.GetTreeTabNode()->id(), node_id);
   ASSERT_EQ(tab.GetTreeTabNode()->height(), 0);
@@ -628,7 +628,7 @@ TEST_P(BraveTabTestWithTreeTabToggleVisibility,
   EXPECT_TRUE(tab->showing_icon());
 
   // Once active, the toggle should reappear.
-  tab_slot_controller.set_active_tab(tab);
+  tab_slot_controller.SetActiveTab(tab);
   tab->UpdateIconVisibility();
   tab->LayoutTreeToggleButton();
 
