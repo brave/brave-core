@@ -14,6 +14,10 @@
 
 class BrowserWindowInterface;
 
+namespace base {
+class Value;
+}  // namespace base
+
 namespace content {
 class WebContents;
 }  // namespace content
@@ -38,6 +42,17 @@ std::optional<GURL> GetPinnedUrl(const content::WebContents* contents);
 // excluded with no stand-in, e.g. the sidebar web panel's tab.
 void ExcludeFromPinnedTabReset(content::WebContents* contents,
                                content::WebContents* stands_in_for);
+
+// Writes `contents`'s pinned URL into `value`, a PinnedTabCodec entry for the
+// startup pinned tabs pref, read back by MaybeDecodePinnedUrl(). No-op when
+// there's none.
+void MaybeEncodePinnedUrl(const content::WebContents* contents,
+                          base::Value& value);
+
+// Returns the pinned URL a PinnedTabCodec `value` was written with by
+// MaybeEncodePinnedUrl(), when the pinned tab reset feature is on and the URL
+// is present and usable.
+std::optional<GURL> MaybeDecodePinnedUrl(const base::Value& value);
 
 // Internal to pinned tab reset (IsUsablePinnedUrl() through
 // ClearPinnedUrl()): used only by PinnedTabResetController to record, restore

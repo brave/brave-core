@@ -6,10 +6,12 @@
 #include "brave/browser/ui/tabs/public/pinned_tab_reset_utils.h"
 
 #include <string>
+#include <string_view>
 
 #include "base/containers/map_util.h"
 #include "base/feature_list.h"
 #include "base/memory/weak_ptr.h"
+#include "base/values.h"
 #include "brave/browser/sessions/brave_session_keys.h"
 #include "brave/browser/ui/tabs/public/pinned_tab_reset_controller.h"
 #include "chrome/browser/profiles/profile.h"
@@ -27,6 +29,13 @@
 #include "url/url_constants.h"
 
 namespace {
+
+// The URL the tab was pinned with, stored in a PinnedTabCodec entry of the
+// startup pinned tabs pref. Kept apart from upstream's "url", the last
+// visited page, so turning the pinned tab reset feature off restores that
+// instead. Distinct from kBravePinnedTabUrlKey, the SessionTab::extra_data
+// key used for the close-tab/session-restore path.
+constexpr char kBravePinnedUrl[] = "brave_pinned_url";
 
 void PersistPinnedUrl(content::WebContents* contents,
                       const std::string& value) {
@@ -154,6 +163,26 @@ std::optional<GURL> GetPinnedUrl(const content::WebContents* contents) {
 void ExcludeFromPinnedTabReset(content::WebContents* contents,
                                content::WebContents* stands_in_for) {
   PinnedTabResetExcludedData::CreateForWebContents(contents, stands_in_for);
+}
+
+void MaybeEncodePinnedUrl(const content::WebContents* contents,
+                          base::Value& value) {
+  if (const auto url = GetPinnedUrl(contents)) {
+    value.GetDict().Set(kBravePinnedUrl, url->spec());
+  }
+}
+
+std::optional<GURL> MaybeDecodePinnedUrl(const base::Value& value) {
+  if (!base::FeatureList::IsEnabled(tabs::kBravePinnedTabReset)) {
+    return std::nullopt;
+  }
+  const std::optional<std::string_view> spec =
+      value.GetDict().FindStr(kBravePinnedUrl);
+  if (!spec) {
+    return std::nullopt;
+  }
+  const GURL url(*spec);
+  return IsUsablePinnedUrl(url) ? std::make_optional(url) : std::nullopt;
 }
 
 bool IsUsablePinnedUrl(const GURL& url) {
