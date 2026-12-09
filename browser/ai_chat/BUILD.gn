@@ -469,6 +469,7 @@ source_set("browser_tests") {
       "ai_chat_brave_search_throttle_browsertest.cc",
       "ai_chat_browsertest.cc",
       "ai_chat_conversation_entries_browsertest.cc",
+      "ai_chat_conversation_pinning_browsertest.cc",
       "ai_chat_conversation_task_browsertest.cc",
       "ai_chat_conversation_ui_browsertest.cc",
       "ai_chat_conversation_ui_browsertest_base.cc",
