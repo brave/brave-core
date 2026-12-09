@@ -325,9 +325,8 @@
 -URLDatabaseTest.EnumeratorForSignificant
 
 # #personal-context-disabled
-# These fail because we disable kPersonalContext feature, which prevents
-# PersonalContextService from being created and ContextHubService which depends
-# on PersonalContextService.
+# These fail because Brave never creates PersonalContextService, nor
+# ContextHubService, which depends on it.
 -PersonalContextFetcherTest.*
 
 # #unregistered-brave-pref
