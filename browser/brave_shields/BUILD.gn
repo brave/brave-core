@@ -122,6 +122,35 @@ source_set("test_support") {
   public_deps = [ "//brave/components/brave_shields/core/test:test_support" ]
 }
 
+source_set("browser_tests") {
+  testonly = true
+
+  sources = [ "shields_settings_origin_browsertest.cc" ]
+
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  deps = [
+    "//base",
+    "//base/test:test_support",
+    "//brave/components/brave_shields/content/browser",
+    "//brave/components/constants",
+    "//chrome/app:command_ids",
+    "//chrome/browser",
+    "//chrome/browser/prefs:util",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/test:test_support",
+    "//chrome/test/base:in_process_browser_test",
+    "//chrome/test/base:ui_test_utils",
+    "//components/sessions",
+    "//content/public/browser",
+    "//content/test:test_support",
+    "//net",
+    "//net:test_support",
+    "//url",
+  ]
+}
+
 source_set("unit_tests") {
   testonly = true
 

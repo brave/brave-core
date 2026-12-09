@@ -10,8 +10,10 @@
 #include <string_view>
 #include <utility>
 
+#include "base/containers/map_util.h"
 #include "base/files/file_path.h"
 #include "base/functional/callback_helpers.h"
+#include "base/location.h"
 #include "base/path_service.h"
 #include "base/test/bind.h"
 #include "base/test/run_until.h"
@@ -64,6 +66,25 @@ GURL KeyOf(content::WebContents* contents) {
   return KeyOf(contents->GetPrimaryMainFrame());
 }
 
+// Returns the session data that `entry` saves for its Shields settings origin,
+// after a round trip through session serialization.
+std::string RestoredSessionValue(content::NavigationEntry* entry,
+                                 content::BrowserContext* browser_context) {
+  const auto saved =
+      sessions::ContentSerializedNavigationBuilder::FromNavigationEntry(0,
+                                                                        entry);
+  const auto restore_context = content::NavigationEntryRestoreContext::Create();
+  const auto restored =
+      sessions::ContentSerializedNavigationBuilder::ToNavigationEntry(
+          &saved, browser_context, restore_context.get());
+  const auto resaved =
+      sessions::ContentSerializedNavigationBuilder::FromNavigationEntry(
+          0, restored.get());
+  const std::string* value = base::FindOrNull(resaved.extended_info_map(),
+                                              kShieldsSettingsOriginSessionKey);
+  return value ? *value : std::string();
+}
+
 }  // namespace
 
 class ShieldsSettingsOriginBrowserTest : public InProcessBrowserTest {
@@ -100,7 +121,9 @@ class ShieldsSettingsOriginBrowserTest : public InProcessBrowserTest {
   content::RenderFrameHost* AddFrameTo(
       const content::ToRenderFrameHost& parent,
       const GURL& url,
-      const std::string& sandbox = std::string()) {
+      const std::string& sandbox = std::string(),
+      base::Location location = base::Location::Current()) {
+    SCOPED_TRACE(location.ToString());
     content::RenderFrameHost* parent_frame = parent.render_frame_host();
     size_t index = 0;
     while (ChildFrameAt(parent_frame, index)) {
@@ -124,7 +147,9 @@ class ShieldsSettingsOriginBrowserTest : public InProcessBrowserTest {
   content::WebContents* OpenNewWindow(
       const content::ToRenderFrameHost& opener,
       const std::string& url,
-      const std::string& features = std::string()) {
+      const std::string& features = std::string(),
+      base::Location location = base::Location::Current()) {
+    SCOPED_TRACE(location.ToString());
     content::WebContentsAddedObserver new_window_observer;
     EXPECT_TRUE(ExecJs(
         opener,
@@ -136,7 +161,9 @@ class ShieldsSettingsOriginBrowserTest : public InProcessBrowserTest {
 
   // Opens an about:blank new window from a b.com frame in an a.com page. The
   // new window has the b.com origin.
-  content::WebContents* OpenAboutBlankNewWindowFromSubFrame() {
+  content::WebContents* OpenAboutBlankNewWindowFromSubFrame(
+      base::Location location = base::Location::Current()) {
+    SCOPED_TRACE(location.ToString());
     NavigateTo(Page("a.com"));
     content::RenderFrameHost* frame = AddFrameTo(web_contents(), Page("b.com"));
     EXPECT_TRUE(frame);
@@ -153,7 +180,9 @@ class ShieldsSettingsOriginBrowserTest : public InProcessBrowserTest {
   // Opens an about:blank new window from a sandboxed b.com frame in an a.com
   // page. The new window's security origin is opaque, derived from b.com.
   content::WebContents* OpenNewWindowFromSandboxedFrame(
-      const std::string& features = std::string()) {
+      const std::string& features = std::string(),
+      base::Location location = base::Location::Current()) {
+    SCOPED_TRACE(location.ToString());
     NavigateTo(Page("a.com"));
     content::RenderFrameHost* frame =
         AddFrameTo(web_contents(), Page("b.com"), "allow-scripts allow-popups");
@@ -841,26 +870,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(new_window));
 }
 
-// Returns the session data that `entry` saves for its Shields settings origin,
-// after a round trip through session serialization.
-std::string RestoredSessionValue(content::NavigationEntry* entry,
-                                 content::BrowserContext* browser_context) {
-  constexpr char kKey[] = "brave_shields_settings_origin";
-  const auto saved =
-      sessions::ContentSerializedNavigationBuilder::FromNavigationEntry(0,
-                                                                        entry);
-  const auto restore_context = content::NavigationEntryRestoreContext::Create();
-  const auto restored =
-      sessions::ContentSerializedNavigationBuilder::ToNavigationEntry(
-          &saved, browser_context, restore_context.get());
-  const auto resaved =
-      sessions::ContentSerializedNavigationBuilder::FromNavigationEntry(
-          0, restored.get());
-  const auto& map = resaved.extended_info_map();
-  const auto it = map.find(kKey);
-  return it == map.end() ? std::string() : it->second;
-}
-
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        SessionDataKeepsSiteKey) {
   NavigateTo(Page("a.com"));
@@ -908,7 +917,9 @@ class ShieldsSettingsOriginRestartBrowserTest
 
   // Besides the restored new window, the test browser opens about:blank at
   // launch.
-  content::WebContents* LoadRestoredNewWindow() {
+  content::WebContents* LoadRestoredNewWindow(
+      base::Location location = base::Location::Current()) {
+    SCOPED_TRACE(location.ToString());
     auto* new_window = browser()->tab_strip_model()->GetWebContentsAt(0);
     EXPECT_EQ(GURL("about:blank?restore"),
               new_window->GetController().GetVisibleEntry()->GetURL());

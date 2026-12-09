@@ -131,7 +131,7 @@ class ShieldsSettingsOrigin::SessionHandler
 
 void ShieldsSettingsOrigin::RegisterSessionHandler() {
   sessions::ContentSerializedNavigationDriver::GetInstance()
-      ->RegisterExtendedInfoHandler("brave_shields_settings_origin",
+      ->RegisterExtendedInfoHandler(kShieldsSettingsOriginSessionKey,
                                     std::make_unique<SessionHandler>());
 }
 

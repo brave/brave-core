@@ -23,6 +23,10 @@ namespace brave_shields {
 
 class BraveShieldsWebContentsObserver;
 
+// The session data key under which each NavigationEntry's key is saved.
+inline constexpr char kShieldsSettingsOriginSessionKey[] =
+    "brave_shields_settings_origin";
+
 // A snapshot of the site whose Shields settings apply. An empty settings URL
 // selects the profile defaults. Callers cannot supply a candidate origin.
 class ShieldsSettingsOrigin {
@@ -45,7 +49,7 @@ class ShieldsSettingsOrigin {
   // document never commits, so `ForCommit()` never runs for it. Called from
   // DidOpenRequestedURL.
   static void SetForNewWindow(ObserverPassKey,
-                              content::WebContents* contents,
+                              content::WebContents* new_contents,
                               content::RenderFrameHost* opener);
 
   // Captures `ForNavigationHandle()` when the navigation starts, while the
