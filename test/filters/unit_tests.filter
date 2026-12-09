@@ -38,10 +38,14 @@
 -TabUnderlineControllerTest.*
 
 # #personal-context-disabled
-# These tests fail because we disable the kPersonalContext feature, which
-# prevents PersonalContextService from being created, and LaunchpadService
-# depends on it.
+# These tests fail because Brave never creates PersonalContextService or its
+# eligibility service, which LaunchpadService and the Autofill AI access manager
+# depend on.
+-AutofillAiPersonalContextAccessManagerFactoryTest.CreatesService
 -LaunchpadServiceFactoryTest.CreatesServiceWithFlagEnabled
+-PersonalContextEligibilityServiceFactoryGeminiEnterpriseTest.GeminiEnterpriseProviderIsIneligible
+-PersonalContextEligibilityServiceFactoryTest.ConsumerProvider
+-PersonalContextServiceFactoryTest.CreatesService
 
 # #no-tpm
 # These tests won't work without TPM hardware
