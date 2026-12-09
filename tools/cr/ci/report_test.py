@@ -8,9 +8,10 @@ import unittest
 from unittest import mock
 
 import _boot  # noqa: F401  -- adds parent tools/cr to sys.path
-from ci import github, report, systems  # noqa: E402  -- after _boot
+from ci import github, jenkins, report, systems, teamcity  # noqa: E402
 from ci.failures import (  # noqa: E402  -- after _boot
     CheckFailures,
+    CredentialsError,
     FailedBuild,
     FailedTest,
 )
@@ -67,6 +68,23 @@ class OfTest(unittest.TestCase):
             ],
         )
         self.assertEqual([c.name for c in found.pending], ['running'])
+
+
+class CredentialsTest(unittest.TestCase):
+    def _of(self, error):
+        with (
+            mock.patch.object(github, 'pr_checks', return_value=_CHECKS),
+            mock.patch.object(systems, 'failed_builds', side_effect=error),
+        ):
+            return report.of('cr159')
+
+    def test_a_rejected_teamcity_token_stops_the_report(self):
+        with self.assertRaises(CredentialsError):
+            self._of(teamcity.TeamCityCredentialsError('expired'))
+
+    def test_a_rejected_jenkins_token_stops_the_report(self):
+        with self.assertRaises(CredentialsError):
+            self._of(jenkins.JenkinsCredentialsError('401'))
 
 
 def _markdown(*failed: CheckFailures) -> str:

@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from ci import github, systems
-from ci.failures import CheckFailures, FailedBuild, Kind
+from ci.failures import CheckFailures, CredentialsError, FailedBuild, Kind
 
 
 @dataclass(frozen=True)
@@ -66,6 +66,10 @@ def _collect(checks: github.PullRequestChecks) -> list[CheckFailures]:
             builds = systems.failed_builds(check.url)
         except systems.Unsupported:
             error = f'{check.system or "unknown"} checks are not read'
+        except CredentialsError:
+            # Every other check of that system fails the same, so the whole
+            # report would say nothing.
+            raise
         except Exception as e:  # pylint: disable=broad-exception-caught
             # One unreadable check shouldn't hide the others.
             error = f'{type(e).__name__}: {e}'

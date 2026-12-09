@@ -1336,6 +1336,27 @@ class UnreadableTest(unittest.TestCase):
                 ):
                     self._call(session, method, f'{_RUN}/')
 
+    def test_checking_credentials_asks_who_they_are(self):
+        session = self._session(MagicMock())
+        self.assertEqual(
+            '', self._call(session, 'check_credentials', 'https://ci.test')
+        )
+        session.get.assert_called_once_with(
+            'https://ci.test/me/api/json', timeout=15
+        )
+
+    def test_checking_refused_credentials_raises(self):
+        session = self._session(_failing_response(401, 'Unauthorized'))
+        with self.assertRaises(jenkins.JenkinsCredentialsError):
+            self._call(session, 'check_credentials', 'https://ci.test')
+
+    def test_checking_credentials_says_why_a_server_would_not_answer(self):
+        session = self._session(_failing_response(503, 'Service Unavailable'))
+        self.assertEqual(
+            'HTTP 503 Service Unavailable',
+            self._call(session, 'check_credentials', 'https://ci.test'),
+        )
+
     def test_forbidden_is_a_credentials_problem_too(self):
         session = self._session(_failing_response(403, 'Forbidden'))
         with self.assertRaisesRegex(

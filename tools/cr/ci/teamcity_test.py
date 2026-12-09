@@ -210,6 +210,57 @@ class CliTest(unittest.TestCase):
         ):
             teamcity.TeamCityCi(run=run).full_log(_url(7))
 
+    def test_a_rejected_token_is_a_credentials_error(self):
+        def run(cmd, **kwargs):
+            raise subprocess.CalledProcessError(
+                1,
+                cmd,
+                output='',
+                stderr='Error: Could not authenticate with provided token\n',
+            )
+
+        with self.assertRaisesRegex(
+            teamcity.TeamCityCredentialsError,
+            r'TEAMCITY_TOKEN.*expired',
+        ) as raised:
+            teamcity.TeamCityCi(run=run).full_log(_url(7))
+        self.assertIsInstance(raised.exception, failures.CredentialsError)
+        self.assertIsInstance(raised.exception, teamcity.TeamCityError)
+
+    def _check(self, error=None):
+        calls = []
+
+        def run(cmd, **_):
+            calls.append(cmd)
+            if error:
+                raise error(cmd)
+            return subprocess.CompletedProcess(cmd, 0, '{"username": "x"}', '')
+
+        return teamcity.TeamCityCi(run=run).check_credentials(), calls
+
+    def test_checking_the_token_asks_who_it_is(self):
+        why, calls = self._check()
+        self.assertEqual('', why)
+        self.assertIn('/app/rest/users/current', calls[0][-1])
+
+    def test_checking_a_rejected_token_raises(self):
+        def rejected(cmd):
+            return subprocess.CalledProcessError(
+                1, cmd, output='', stderr='Could not authenticate\n'
+            )
+
+        with self.assertRaises(teamcity.TeamCityCredentialsError):
+            self._check(rejected)
+
+    def test_checking_says_why_the_server_would_not_answer(self):
+        def down(cmd):
+            return subprocess.CalledProcessError(
+                1, cmd, output='', stderr='Error: 502 Bad Gateway\n'
+            )
+
+        why, _ = self._check(down)
+        self.assertIn('502 Bad Gateway', why)
+
     def test_calls_time_out(self):
         timeouts = []
 
