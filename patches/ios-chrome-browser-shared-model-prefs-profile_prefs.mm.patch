@@ -1,0 +1,18 @@
+diff --git a/ios/chrome/browser/shared/model/prefs/profile_prefs.mm b/ios/chrome/browser/shared/model/prefs/profile_prefs.mm
+index 6cd4d24ee634bdd2ce31288396bd76977f6f3e1f..66da627d6bba566d6d9634d64a7e598215fe4f75 100644
+--- a/ios/chrome/browser/shared/model/prefs/profile_prefs.mm
++++ b/ios/chrome/browser/shared/model/prefs/profile_prefs.mm
+@@ -614,6 +614,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
+ 
+   // Register deprecated prefs.
+   RegisterDeprecatedPreferences(registry, kDeprecatedPreferences);
++  brave::RegisterBrowserStatePrefs(registry);
+ }
+ 
+ void MigrateObsoleteProfilePrefs(PrefService* prefs) {
+@@ -625,4 +626,5 @@ void MigrateObsoleteProfilePrefs(PrefService* prefs) {
+   // Added 06/2026.
+   syncer::ClearAccountKeyedPrefValue(
+       prefs, autofill::prefs::kAutofillAiOptInStatus, {});
++  brave::MigrateObsoleteProfilePrefs(prefs);
+ }

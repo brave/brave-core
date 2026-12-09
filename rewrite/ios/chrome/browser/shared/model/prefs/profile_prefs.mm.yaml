@@ -5,18 +5,6 @@
 
 substitutions:
   - description: |
-      Register Brave local state prefs
-
-      Call into Brave's local state pref registration at the end of the
-      upstream `RegisterLocalStatePrefs`.
-    regex:
-      re_pattern: '(void RegisterLocalStatePrefs\([^)]*\) \{.+?\n)(\})'
-      re_flags: [DOTALL]
-      replace: |-
-        \1  brave::RegisterLocalStatePrefs(registry);
-        \2
-
-  - description: |
       Register Brave profile prefs
 
       Call into Brave's profile (browser state) pref registration at the end of
@@ -26,18 +14,6 @@ substitutions:
       re_flags: [DOTALL]
       replace: |-
         \1  brave::RegisterBrowserStatePrefs(registry);
-        \2
-
-  - description: |
-      Migrate obsolete Brave local state prefs
-
-      Call into Brave's local state migration as the last statement of the
-      upstream `MigrateObsoleteLocalStatePrefs`.
-    regex:
-      re_pattern: '(void MigrateObsoleteLocalStatePrefs\([^)]*\) \{.+?\n)(\})'
-      re_flags: [DOTALL]
-      replace: |-
-        \1  brave::MigrateObsoleteLocalStatePrefs(prefs);
         \2
 
   - description: |
