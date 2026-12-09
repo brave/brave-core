@@ -45,12 +45,9 @@ source_set("ui") {
     "//brave/browser/ai_chat:browser_tests",
     "//brave/browser/brave_adaptive_captcha:impl",
     "//brave/browser/brave_rewards/test:browser_tests",
-    "//brave/browser/brave_wallet:brave_wallet_delegate",
     "//brave/browser/brave_wallet:browser_tests",
-    "//brave/browser/brave_wallet/notifications",
     "//brave/browser/containers:browser_tests",
     "//brave/browser/email_aliases:browser_tests",
-    "//brave/browser/infobars:impl",
     "//brave/browser/playlist/test:browser_tests",
     "//brave/browser/prefs:unit_tests",
     "//brave/browser/psst:browser_tests",
@@ -374,12 +371,9 @@ source_set("ui") {
       "brave_browser_web_contents_delegate.h",
       "brave_file_select_utils.cc",
       "brave_file_select_utils.h",
-      "brave_pages.cc",
-      "brave_pages.h",
       "brave_tab_strip_model_delegate.cc",
       "brave_tab_strip_model_delegate.h",
       "browser_commands.cc",
-      "browser_commands.h",
       "browser_dialogs.h",
       "content_settings/brave_autoplay_blocked_image_model.cc",
       "content_settings/brave_autoplay_blocked_image_model.h",
@@ -449,6 +443,8 @@ source_set("ui") {
     }
 
     deps += [
+      ":brave_pages",
+      ":browser_commands",
       "//base",
       "//brave/browser/brave_account",
       "//brave/browser/debounce",
@@ -1462,6 +1458,63 @@ source_set("brave_view_ids") {
   sources = [ "brave_view_ids.h" ]
 }
 
+if (!is_android) {
+  source_set("brave_pages") {
+    sources = [
+      "brave_pages.cc",
+      "brave_pages.h",
+    ]
+
+    deps = [
+      "//base",
+      "//brave/browser/ui/webui/webcompat_reporter",
+      "//brave/components/ai_chat/core/common/buildflags",
+      "//brave/components/brave_talk/buildflags",
+      "//brave/components/brave_wallet/common/buildflags",
+      "//brave/components/constants",
+      "//brave/components/sidebar/browser",
+      "//chrome/browser/ui:chrome_pages",
+      "//chrome/browser/ui:singleton_tabs",
+      "//chrome/browser/ui/browser_window",
+      "//chrome/browser/ui/navigator",
+      "//chrome/browser/ui/tabs:tab_strip",
+    ]
+
+    if (enable_ai_chat) {
+      deps += [ "//brave/components/ai_chat/core/common" ]
+    }
+
+    if (enable_brave_wallet) {
+      deps += [ "//brave/components/brave_wallet/common:common_constants" ]
+    }
+  }
+
+  # browser_commands.cc is compiled into :ui.
+  source_set("browser_commands") {
+    sources = [ "browser_commands.h" ]
+
+    public_deps = [
+      "//base",
+      "//brave/components/brave_vpn/common/buildflags",
+      "//brave/components/brave_wallet/common/buildflags",
+      "//brave/components/commander/common/buildflags",
+      "//brave/components/containers/buildflags",
+      "//brave/components/containers/core/mojom",
+      "//brave/components/playlist/core/common/buildflags",
+      "//brave/components/psst/buildflags",
+      "//brave/components/text_recognition/common/buildflags",
+      "//brave/components/tor/buildflags",
+      "//chrome/browser/ui/side_panel",
+      "//chrome/browser/ui/tabs",
+      "//chrome/browser/ui/tabs:tab_model",
+      "//content/public/browser",
+      "//ui/base",
+      "//ui/events:events_base",
+      "//url",
+    ]
+  }
+}
+
 source_set("brave_tab_prefs") {
   sources = [
     "tabs/brave_tab_prefs.cc",
@@ -1557,6 +1610,7 @@ source_set("browser_tests") {
       ":brave_tab_prefs",
       ":ui",
       "//brave/app:command_ids",
+      "//brave/browser/ui:browser_commands",
       "//brave/browser/ui/sidebar",
       "//brave/browser/ui/views/overlay",
       "//brave/browser/ui/window_closing_confirm",

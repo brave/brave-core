@@ -79,6 +79,7 @@ source_set("browser_tests") {
     "//brave/browser:browser_process",
     "//brave/browser/tor",
     "//brave/browser/ui",
+    "//brave/browser/ui:browser_commands",
     "//brave/common",
     "//brave/components/brave_ads/buildflags",
     "//brave/components/brave_component_updater/browser",

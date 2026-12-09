@@ -1356,6 +1356,7 @@ test("brave_browser_tests") {
     deps += [
       "//brave/browser/profile_resetter",
       "//brave/browser/ui:brave_view_ids",
+      "//brave/browser/ui:browser_commands",
       "//brave/browser/ui/views/bookmarks",
       "//brave/browser/ui/webui/private_new_tab_page",
       "//brave/browser/workspaces",

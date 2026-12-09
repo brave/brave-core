@@ -144,6 +144,7 @@ source_set("browser_tests") {
     deps += [
       "//brave/app:brave_generated_resources_grit",
       "//brave/browser/ui",
+      "//brave/browser/ui:browser_commands",
       "//brave/browser/widevine",
       "//brave/components/tor/buildflags",
       "//brave/components/widevine:constants",

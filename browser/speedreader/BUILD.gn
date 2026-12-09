@@ -51,6 +51,7 @@ if (!is_android) {
       "//brave/browser:brave_browser_features",
       "//brave/browser/speedreader",
       "//brave/browser/ui",
+      "//brave/browser/ui:browser_commands",
       "//brave/browser/ui/speedreader",
       "//brave/browser/ui/views/frame/split_view",
       "//brave/browser/ui/views/speedreader",
