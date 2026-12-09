@@ -29,6 +29,23 @@ Direct feeds keep their random ids, so the same feed added on two devices gets
 two ids. `DeduplicateDirectFeeds()` merges such copies: it keeps the lowest id
 with the most recently changed data, and removes the others.
 
+## How it works
+
+- **The prefs stay the source of truth.** Brave News keeps reading and writing
+  its subscription prefs through `BraveNewsPrefManager`, unaware of sync. The
+  sync bridge observes them and sends what changed.
+- **Removals delete the entity.** Unsubscribing removes the entry from the
+  prefs, and the bridge deletes the matching sync entity.
+
+Changes from other devices aren't applied yet
+(https://github.com/brave/brave-browser/issues/23054).
+
+## Limitations
+
+- Resetting Brave News clears the prefs outright, which deletes those
+  subscriptions on every synced device.
+- Desktop and Android only. iOS has its own Brave News implementation.
+
 ## Where things live
 
 | Piece                                   | Location                                                                 |
@@ -37,3 +54,5 @@ with the most recently changed data, and removes the others.
 | Data type, toggle and pref              | `rewrite/components/sync/**` and `chromium_src/components/sync/**`       |
 | Settings toggle                         | `sync_controls` overrides (desktop), `BraveManageSyncSettings` (Android) |
 | Conversions between prefs and specifics | `brave_news_sync_conversions.{h,cc}`                                     |
+| Sync bridge                             | `brave_news_sync_bridge.{h,cc}`                                          |
+| Service owning the bridge, and factory  | `brave_news_sync_service.{h,cc}`, `brave/browser/brave_news/`            |
