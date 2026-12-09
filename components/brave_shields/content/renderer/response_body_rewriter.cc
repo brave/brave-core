@@ -7,8 +7,9 @@
 
 #include <stdint.h>
 
-#include <iterator>
+#include <optional>
 #include <string>
+#include <string_view>
 
 #include "base/strings/string_util.h"
 #include "base/values.h"
@@ -34,49 +35,53 @@ constexpr uint32_t kBacktrackLimit = 1000000;
 // flags are invalid, or if matching throws (e.g. hits the backtrack limit).
 bool ApplyOneRule(v8::Isolate* isolate,
                   v8::Local<v8::Context> context,
-                  const std::string& pattern_utf8,
-                  const std::string& flags_ascii,
-                  const std::string& replacement_utf8,
+                  std::string_view pattern,
+                  std::string_view flags,
+                  std::string_view replacement,
                   v8::Local<v8::String>& subject) {
-  int flags = v8::RegExp::kNone;
-  for (char c : flags_ascii) {
+  int flags_value = v8::RegExp::kNone;
+  for (char c : flags) {
     switch (c) {
       case 'g':
-        flags |= v8::RegExp::kGlobal;
+        flags_value |= v8::RegExp::kGlobal;
         break;
       case 'i':
-        flags |= v8::RegExp::kIgnoreCase;
+        flags_value |= v8::RegExp::kIgnoreCase;
         break;
       case 'm':
-        flags |= v8::RegExp::kMultiline;
+        flags_value |= v8::RegExp::kMultiline;
         break;
       case 's':
-        flags |= v8::RegExp::kDotAll;
+        flags_value |= v8::RegExp::kDotAll;
         break;
       case 'u':
-        flags |= v8::RegExp::kUnicode;
+        flags_value |= v8::RegExp::kUnicode;
         break;
       case 'y':
-        flags |= v8::RegExp::kSticky;
+        flags_value |= v8::RegExp::kSticky;
         break;
       default:
         return false;
     }
   }
 
-  v8::Local<v8::String> pattern;
-  v8::Local<v8::String> replacement;
-  if (!v8::String::NewFromUtf8(isolate, pattern_utf8.c_str())
-           .ToLocal(&pattern) ||
-      !v8::String::NewFromUtf8(isolate, replacement_utf8.c_str())
-           .ToLocal(&replacement)) {
+  v8::Local<v8::String> pattern_value;
+  v8::Local<v8::String> replacement_value;
+  if (!v8::String::NewFromUtf8(isolate, pattern.data(),
+                               v8::NewStringType::kNormal,
+                               static_cast<int>(pattern.size()))
+           .ToLocal(&pattern_value) ||
+      !v8::String::NewFromUtf8(isolate, replacement.data(),
+                               v8::NewStringType::kNormal,
+                               static_cast<int>(replacement.size()))
+           .ToLocal(&replacement_value)) {
     return false;
   }
 
   v8::Local<v8::RegExp> regexp;
-  if (!v8::RegExp::NewWithBacktrackLimit(context, pattern,
-                                         static_cast<v8::RegExp::Flags>(flags),
-                                         kBacktrackLimit)
+  if (!v8::RegExp::NewWithBacktrackLimit(
+           context, pattern_value, static_cast<v8::RegExp::Flags>(flags_value),
+           kBacktrackLimit)
            .ToLocal(&regexp)) {
     return false;
   }
@@ -88,7 +93,7 @@ bool ApplyOneRule(v8::Isolate* isolate,
     return false;
   }
 
-  v8::Local<v8::Value> args[] = {subject, replacement};
+  v8::Local<v8::Value> args[] = {subject, replacement_value};
   v8::Local<v8::Value> result;
   if (!replace_fn_value.As<v8::Function>()
            ->Call(context, regexp, static_cast<int>(std::size(args)), args)
@@ -128,9 +133,9 @@ std::optional<std::string> RunRules(const base::ListValue& rules,
     if (!rule) {
       continue;
     }
-    const std::string* pattern = rule->FindString("pattern");
-    const std::string* replacement = rule->FindString("replacement");
-    const std::string* flags = rule->FindString("flags");
+    const auto pattern = rule->FindStr("pattern");
+    const auto replacement = rule->FindStr("replacement");
+    const auto flags = rule->FindStr("flags");
     if (!pattern || !replacement) {
       continue;
     }
