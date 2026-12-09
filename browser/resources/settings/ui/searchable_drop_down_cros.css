@@ -10,18 +10,16 @@
  * #include=cr-shared-style-lit cr-hidden-style-lit
  * #css_wrapper_metadata_end */
 
+:host {
+  anchor-scope: --searchable-drop-down-input;
+}
+
 :host(:not([error-message-allowed])) cr-input {
   --cr-input-error-display: none;
 }
 
 :host([opened_]) cr-input {
   --cr-input-border-radius: 4px 4px 0 0;
-}
-
-iron-dropdown,
-cr-input {
-  /* 472px is the max width of the input field for a dialog. */
-  width: var(--cr-searchable-drop-down-width, 472px);
 }
 
 cr-input {
@@ -33,22 +31,37 @@ cr-input {
    * contexts.
    */
   isolation: auto;
+
+  /* 472px is the max width of the input field for a dialog. */
+  width: var(--cr-searchable-drop-down-width, 472px);
 }
 
-iron-dropdown {
-  max-height: 270px;
-}
-
-iron-dropdown [slot='dropdown-content'] {
-  background-color: var(--cr-searchable-drop-down-bg-color, white);
+#dropdown {
+  background-color: var(--cr-searchable-drop-down-bg-color,
+    var(--cr-menu-background-color));
+  border: none;
   border-radius: 0 0 4px 4px;
-  box-shadow: var(--cr-searchable-drop-down-shadow,
-    0 2px 6px var(--paper-grey-500));
+  box-shadow: var(--cr-searchable-drop-down-shadow, var(--cr-elevation-2));
+  box-sizing: border-box;
+  color: var(--cr-primary-text-color);
+  inset: auto;
+  inset-inline-start: anchor(start);
+  margin: 0;
+  max-height: 270px;
   min-width: 128px;
+  overflow-y: auto;
   padding: 8px 0;
+  /* The overlay it sits in ignores the pointer. */
+  pointer-events: auto;
+  position: fixed;
+  position-anchor: --searchable-drop-down-input;
+  position-try-fallbacks: flip-block;
+  top: anchor(bottom);
+  width: anchor-size(width);
 }
 
 #input-overlay {
+  anchor-name: --searchable-drop-down-input;
   border-radius: 4px;
   height: 100%;
   left: 0;
@@ -87,40 +100,12 @@ cr-input:focus-within #dropdown-icon {
   width: 100%;
 }
 
-#dropdown-box {
-  pointer-events: initial;
-  width: 100%;
-}
-
-#loading-box {
-  align-items: center;
-  box-sizing: border-box;
-  display: flex;
-  height: 32px;
-  padding: 0 8px;
-  text-align: start;
-  width: 100%;
-}
-
-#loading-box div {
-  font-size: 12px;
-  padding: 0 16px;
-}
-
-#loading-box paper-spinner-lite {
-  --paper-spinner-color: var(--cr-searchable-drop-down-spinner-color,
-    var(--google-blue-600));
-  --paper-spinner-stroke-width: 2px;
-  height: 16px;
-  width: 16px;
-}
-
 .list-item {
   background: none;
   border: none;
   box-sizing: border-box;
   color: var(--cr-searchable-drop-down-list-item-color,
-    var(--paper-grey-900));
+    var(--cr-primary-text-color));
   font: inherit;
   min-height: 32px;
   padding: 0 8px;
