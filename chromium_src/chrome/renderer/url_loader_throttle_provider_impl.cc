@@ -5,8 +5,16 @@
 
 #include "chrome/renderer/url_loader_throttle_provider_impl.h"
 
+#include <memory>
+#include <utility>
+
+#include "base/feature_list.h"
+#include "base/memory/scoped_refptr.h"
+#include "base/task/sequenced_task_runner.h"
 #include "brave/components/body_sniffer/body_sniffer_throttle.h"
 #include "brave/components/brave_search/renderer/backup_results_url_loader_throttle.h"
+#include "brave/components/brave_shields/content/renderer/ad_block_replace_body_handler.h"
+#include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/tor/buildflags/buildflags.h"
 #include "brave/renderer/brave_content_renderer_client.h"
 #include "services/network/public/cpp/resource_request.h"
@@ -28,6 +36,23 @@ std::unique_ptr<blink::URLLoaderThrottle> MaybeCreateOnionDomainThrottle(
   return nullptr;
 #endif
 }
+
+// Only subresources are supported, documents are not rewritten.
+std::unique_ptr<blink::URLLoaderThrottle> MaybeCreateAdBlockReplaceThrottle(
+    bool is_frame_resource,
+    scoped_refptr<base::SequencedTaskRunner> main_thread_task_runner) {
+  if (is_frame_resource ||
+      !base::FeatureList::IsEnabled(
+          brave_shields::features::kBraveAdblockReplaceRules)) {
+    return nullptr;
+  }
+  auto throttle = std::make_unique<body_sniffer::BodySnifferThrottle>(
+      base::SequencedTaskRunner::GetCurrentDefault());
+  throttle->AddHandler(
+      std::make_unique<brave_shields::AdBlockReplaceBodyHandler>(
+          std::move(main_thread_task_runner)));
+  return throttle;
+}
 }  // namespace
 
 #define IsRequestDestinationFrame                                          \
@@ -41,6 +66,10 @@ std::unique_ptr<blink::URLLoaderThrottle> MaybeCreateOnionDomainThrottle(
   if (brave_client->IsBackupResultsProcess()) {                            \
     throttles.emplace_back(                                                \
         std::make_unique<brave_search::BackupResultsURLLoaderThrottle>()); \
+  }                                                                        \
+  if (auto ad_block_replace_throttle = MaybeCreateAdBlockReplaceThrottle(  \
+          is_frame_resource, main_thread_task_runner_)) {                  \
+    throttles.emplace_back(std::move(ad_block_replace_throttle));          \
   }                                                                        \
   blink::IsRequestDestinationFrame
 
