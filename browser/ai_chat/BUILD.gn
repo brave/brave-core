@@ -206,6 +206,7 @@ if (enable_ai_chat_tab_management_tool) {
       "//chrome/browser/ui/browser_window",
       "//chrome/browser/ui/browser_window:create_browser_window",
       "//chrome/browser/ui/tabs:tab_strip",
+      "//chrome/browser/ui/waap:window_creation",
       "//components/keyed_service/core",
       "//components/tab_groups",
       "//components/tabs:public",

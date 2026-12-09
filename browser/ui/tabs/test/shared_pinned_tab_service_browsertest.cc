@@ -48,6 +48,7 @@
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #include "chrome/browser/ui/views/frame/contents_container_view.h"
 #include "chrome/browser/ui/views/frame/contents_web_view.h"
+#include "chrome/test/base/chrome_test_utils.h"
 #include "chrome/test/base/platform_browser_test.h"
 #include "components/prefs/pref_service.h"
 #include "components/sessions/core/serialized_navigation_entry.h"
@@ -642,8 +643,9 @@ IN_PROC_BROWSER_TEST_F(SharedPinnedTabServiceBrowserTest,
 
   // Restore a window like session restore does: tabs are added before the
   // window is shown and activated.
-  auto* browser_2 = CreateBrowserWindow(BrowserWindowCreateParams(
-      browser()->GetProfile(), /*from_user_gesture=*/true));
+  auto* browser_2 = chrome_test_utils::CreateBrowserWindowForTesting(
+      BrowserWindowCreateParams(browser()->GetProfile(),
+                                /*from_user_gesture=*/true));
   TrackBrowser(browser_2);
   sessions::SerializedNavigationEntry navigation;
   navigation.set_index(0);
