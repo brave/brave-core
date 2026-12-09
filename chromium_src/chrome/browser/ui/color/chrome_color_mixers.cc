@@ -5,6 +5,9 @@
 
 #include "chrome/browser/ui/color/chrome_color_mixers.h"
 
+#include "build/build_config.h"
+#include "chrome/browser/ui/color/material_chrome_color_mixer.h"
+
 namespace {
 
 // There are some new color mixers that we don't need to call here.
@@ -14,6 +17,15 @@ namespace {
 // colors.
 void EmptyColorMixer(ui::ColorProvider* provider,
                      const ui::ColorProviderKey& key) {}
+
+// On desktop AddMaterialChromeColorMixer() runs from
+// AddBravifiedChromeThemeColorMixer() instead; Android doesn't use that path.
+void MaybeAddMaterialChromeColorMixer(ui::ColorProvider* provider,
+                                      const ui::ColorProviderKey& key) {
+#if BUILDFLAG(IS_ANDROID)
+  AddMaterialChromeColorMixer(provider, key);
+#endif
+}
 
 }  // namespace
 
