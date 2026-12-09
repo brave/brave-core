@@ -229,9 +229,16 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
                             mBottomToolbarEnabled);
         }
 
-        // Same as the switch and the options of the toolbar shortcut settings.
-        AdaptiveToolbarPrefs.saveToolbarSettingsToggleState(mToolbarShortcutEnabled);
-        AdaptiveToolbarPrefs.saveToolbarButtonManualOverride(mToolbarShortcut);
+        // Same as the switch and the options of the toolbar shortcut settings, saved only when
+        // changed like there, so an untouched step keeps the default shortcut, which depends on
+        // the window size.
+        if (mToolbarShortcutEnabled
+                != BraveAdaptiveToolbarPrefs.isCustomizationPreferenceEnabled()) {
+            AdaptiveToolbarPrefs.saveToolbarSettingsToggleState(mToolbarShortcutEnabled);
+        }
+        if (mToolbarShortcut != BraveAdaptiveToolbarPrefs.getCustomizationSetting()) {
+            AdaptiveToolbarPrefs.saveToolbarButtonManualOverride(mToolbarShortcut);
+        }
     }
 
     @Override
