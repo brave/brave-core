@@ -9,6 +9,10 @@
 #include "base/component_export.h"
 #include "base/feature_list.h"
 
+namespace base {
+class FilePath;
+}  // namespace base
+
 namespace local_ai {
 
 COMPONENT_EXPORT(LOCAL_AI_FEATURES)
@@ -16,6 +20,17 @@ BASE_DECLARE_FEATURE(kBraveOnDeviceSpeechRecognition);
 
 COMPONENT_EXPORT(LOCAL_AI_FEATURES)
 BASE_DECLARE_FEATURE(kBraveOnDeviceSpeechMultilingual);
+
+// Prototype: on-device speech recognition runs natively on LiteRT, through
+// upstream's speech recognition service clients, when the command line names
+// the model folder with --brave-asr-litert-model-dir. The folder holds
+// mel.tflite, pre.tflite, conformer.tflite, decoder.tflite and tokens.txt,
+// and prompts.json for the multilingual model.
+COMPONENT_EXPORT(LOCAL_AI_FEATURES)
+base::FilePath GetOnDeviceSpeechLitertModelDir();
+
+COMPONENT_EXPORT(LOCAL_AI_FEATURES)
+bool IsOnDeviceSpeechLitertEnabled();
 
 }  // namespace local_ai
 

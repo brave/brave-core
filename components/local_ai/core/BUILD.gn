@@ -23,6 +23,22 @@ mojom_component("speech_recognition_mojom") {
   ]
 }
 
+# The native LiteRT speech recognition service (prototype). Separate from
+# speech_recognition_mojom, which the ORT-Web worker's JS bindings also use,
+# because a utility service needs the sandbox mojom.
+mojom_component("speech_recognition_litert_mojom") {
+  output_prefix = "on_device_speech_recognition_litert_mojom"
+  macro_prefix = "ON_DEVICE_SPEECH_RECOGNITION_LITERT_MOJOM"
+
+  sources = [ "on_device_speech_recognition_litert.mojom" ]
+
+  public_deps = [
+    "//media/mojo/mojom:speech_recognition",
+    "//mojo/public/mojom/base",
+    "//sandbox/policy/mojom",
+  ]
+}
+
 source_set("test_support") {
   testonly = true
 

@@ -5,6 +5,7 @@
 
 import("//brave/components/brave_rewards/core/buildflags/buildflags.gni")
 import("//brave/components/brave_wallet/common/buildflags/buildflags.gni")
+import("//brave/components/local_ai/buildflags/buildflags.gni")
 import("//brave/components/tor/buildflags/buildflags.gni")
 import("//brave/utility/importer/sources.gni")
 
@@ -18,6 +19,7 @@ brave_utility_sources += brave_utility_importer_sources
 brave_utility_deps = [
   "//brave/components/brave_rewards/core/buildflags",
   "//brave/components/brave_wallet/common/buildflags",
+  "//brave/components/local_ai/buildflags",
   "//brave/components/tor/buildflags",
   "//brave/services/passage_embeddings:chromium_impl",
   "//mojo/public/cpp/bindings",
@@ -50,6 +52,13 @@ if (enable_tor) {
   brave_utility_deps += [
     "//brave/components/services/tor",
     "//brave/components/services/tor/public/interfaces",
+  ]
+}
+
+if (enable_local_ai) {
+  brave_utility_deps += [
+    "//brave/components/local_ai/core:speech_recognition_litert_mojom",
+    "//brave/services/speech_recognition",
   ]
 }
 

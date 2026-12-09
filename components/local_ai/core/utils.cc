@@ -34,8 +34,13 @@ bool CanOfferOnDeviceSpeechModel(const PrefService* local_state,
   if (!CanOfferOnDeviceSpeech(local_state)) {
     return false;
   }
+  // Prototype: a multilingual LiteRT model folder serves its locales without
+  // `kBraveOnDeviceSpeechMultilingual`.
   return model != OnDeviceSpeechModel::kMultilingual ||
-         base::FeatureList::IsEnabled(kBraveOnDeviceSpeechMultilingual);
+         base::FeatureList::IsEnabled(kBraveOnDeviceSpeechMultilingual) ||
+         (IsOnDeviceSpeechLitertEnabled() &&
+          OnDeviceSpeechModelsState::GetInstance()->IsModelInstalled(
+              OnDeviceSpeechModel::kMultilingual));
 }
 
 std::optional<OnDeviceSpeechModel> GetEnabledOnDeviceSpeechModel(

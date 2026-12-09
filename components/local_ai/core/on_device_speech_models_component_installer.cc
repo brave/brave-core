@@ -24,9 +24,11 @@
 #include "base/notreached.h"
 #include "base/scoped_observation.h"
 #include "base/task/bind_post_task.h"
+#include "base/task/thread_pool.h"
 #include "base/values.h"
 #include "base/version.h"
 #include "brave/components/brave_component_updater/browser/brave_on_demand_updater.h"
+#include "brave/components/local_ai/core/features.h"
 #include "brave/components/local_ai/core/on_device_speech_models_state.h"
 #include "brave/components/local_ai/core/on_device_speech_recognition.mojom-shared.h"
 #include "brave/components/local_ai/core/pref_names.h"
@@ -332,6 +334,14 @@ class OnDeviceSpeechModelsComponentRegistrar {
   // Once per process, or once per `Shutdown`.
   void Start(component_updater::ComponentUpdateService* cus,
              PrefService* local_state) {
+    // Prototype: with --brave-asr-litert-model-dir, that folder is the model
+    // on disk. No model component is registered or downloaded, so `Register`
+    // answers false.
+    const base::FilePath litert_dir = GetOnDeviceSpeechLitertModelDir();
+    if (!litert_dir.empty()) {
+      PublishLitertModel(litert_dir);
+      return;
+    }
     english_.Start(cus, local_state);
     multilingual_.Start(cus, local_state);
   }
@@ -351,6 +361,25 @@ class OnDeviceSpeechModelsComponentRegistrar {
 
   OnDeviceSpeechModelsComponentRegistrar() = default;
   ~OnDeviceSpeechModelsComponentRegistrar() = default;
+
+  // The multilingual folder has the language prompts, prompts.json.
+  static void PublishLitertModel(const base::FilePath& dir) {
+    base::ThreadPool::PostTaskAndReplyWithResult(
+        FROM_HERE, {base::MayBlock()},
+        base::BindOnce(
+            [](const base::FilePath& dir) {
+              return base::PathExists(dir.AppendASCII("prompts.json"))
+                         ? OnDeviceSpeechModel::kMultilingual
+                         : OnDeviceSpeechModel::kEnglish;
+            },
+            dir),
+        base::BindOnce(
+            [](const base::FilePath& dir, OnDeviceSpeechModel model) {
+              OnDeviceSpeechModelsState::GetInstance()->SetLitertModelDir(model,
+                                                                          dir);
+            },
+            dir));
+  }
 
   ModelComponentRegistrar& GetRegistrar(OnDeviceSpeechModel model) {
     switch (model) {

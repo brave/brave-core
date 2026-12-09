@@ -5,6 +5,9 @@
 
 #include "brave/components/local_ai/core/features.h"
 
+#include "base/command_line.h"
+#include "base/files/file_path.h"
+
 namespace local_ai {
 
 BASE_FEATURE(kBraveOnDeviceSpeechRecognition,
@@ -14,5 +17,14 @@ BASE_FEATURE(kBraveOnDeviceSpeechRecognition,
 // effect only with `kBraveOnDeviceSpeechRecognition` enabled.
 BASE_FEATURE(kBraveOnDeviceSpeechMultilingual,
              base::FEATURE_DISABLED_BY_DEFAULT);
+
+base::FilePath GetOnDeviceSpeechLitertModelDir() {
+  return base::CommandLine::ForCurrentProcess()->GetSwitchValuePath(
+      "brave-asr-litert-model-dir");
+}
+
+bool IsOnDeviceSpeechLitertEnabled() {
+  return !GetOnDeviceSpeechLitertModelDir().empty();
+}
 
 }  // namespace local_ai

@@ -55,6 +55,11 @@ class OnDeviceSpeechModelsState {
   // `GetModelDir()` is derived from. An empty path clears it.
   void SetInstallDir(OnDeviceSpeechModel model,
                      const base::FilePath& install_dir);
+  // Prototype: publishes the LiteRT model folder of
+  // --brave-asr-litert-model-dir as the directory of `model`. The folder is
+  // its own model directory: it has no component subdirectory.
+  void SetLitertModelDir(OnDeviceSpeechModel model,
+                         const base::FilePath& model_dir);
 
   const base::FilePath& GetInstallDir(OnDeviceSpeechModel model) const;
 

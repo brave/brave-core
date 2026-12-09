@@ -1,0 +1,50 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//brave/components/local_ai/buildflags/buildflags.gni")
+import("//chrome/services/speech/buildflags/buildflags.gni")
+
+assert(enable_local_ai)
+
+# The context reuses upstream's Web Speech session from
+# //chrome/services/speech, which the desktop utility process already links.
+assert(enable_browser_speech_service)
+
+# On-device speech recognition (Nemotron EN on LiteRT with XNNPACK), a
+# prototype of the native replacement for the ORT-Web worker. Runs in a
+# sandboxed utility process.
+source_set("speech_recognition") {
+  sources = [
+    "litert_speech_recognition_context.cc",
+    "litert_speech_recognition_context.h",
+    "nemotron_litert_engine.cc",
+    "nemotron_litert_engine.h",
+    "speech_recognition_service.cc",
+    "speech_recognition_service.h",
+  ]
+
+  # The public headers include litert's CompiledModel, whose internal includes
+  # need litert's config, as in //brave/services/passage_embeddings.
+  public_deps = [
+    "//base",
+    "//brave/components/local_ai/core:speech_recognition_litert_mojom",
+    "//media/mojo/mojom:speech_recognition",
+    "//mojo/public/cpp/bindings",
+    "//third_party/litert",
+  ]
+
+  deps = [
+    # SodaSpeechRecognizerImpl, the Web Speech session for
+    # recognition.start(track). It has no SODA client code.
+    "//chrome/services/speech:lib",
+    "//media",
+    "//media/mojo/mojom",
+
+    # LiteRT is built with use_litert_tflite=false, so its runtime links
+    # TFLite's op resolver and C API from here.
+    "//third_party/tflite",
+    "//third_party/tflite:tflite_builtin_op_resolver",
+  ]
+}

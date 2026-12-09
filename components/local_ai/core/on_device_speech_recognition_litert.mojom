@@ -1,0 +1,56 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+module local_ai.mojom;
+
+import "media/mojo/mojom/speech_recognition.mojom";
+import "mojo/public/mojom/base/file.mojom";
+import "sandbox/policy/mojom/context.mojom";
+import "sandbox/policy/mojom/sandbox.mojom";
+
+// ---------- On-device speech recognition (native LiteRT Nemotron) ----------
+
+// The files of a Nemotron LiteRT model folder (English or multilingual), as
+// brave-experiments/brave-brain stt-litert-prototype/bootstrap.sh makes them
+// from NVIDIA's .nemo: NeMo's cache-aware streaming with 560 ms chunks, the
+// caches as graph inputs and outputs. The process maps each file; it does not
+// copy it.
+struct LitertAsrModelFiles {
+  // mel.tflite: signatures mel_first (7,880 samples -> 49 frames) and mel
+  // (9,256 samples -> 56 frames).
+  mojo_base.mojom.ReadOnlyFile mel;
+  // pre.tflite: NeMo's subsampling, signatures pre_first (49 mel frames) and
+  // pre (9 cached + 56 mel frames).
+  mojo_base.mojom.ReadOnlyFile pre;
+  // The 24-layer conformer for one chunk, signature conformer.
+  mojo_base.mojom.ReadOnlyFile conformer;
+  // The RNN-T decoder, signatures predict and joint.
+  mojo_base.mojom.ReadOnlyFile decoder;
+  // tokens.txt: "<piece> <id>" on each line.
+  mojo_base.mojom.ReadOnlyFile tokens;
+  // prompts.json: {"<locale>": <prompt id>, ...}. Only the multilingual
+  // model has it. Its conformer takes the prompt of the session's language.
+  mojo_base.mojom.ReadOnlyFile? prompts;
+};
+
+// Runs the speech recognition model in a sandboxed utility process, for the
+// clients of upstream's speech recognition service. The browser holds the
+// remote.
+[ServiceSandbox=sandbox.mojom.Sandbox.kOnDeviceModelExecution,
+    RequireContext=sandbox.mojom.Context.kBrowser]
+interface LitertSpeechRecognitionService {
+  // Loads the model once for the life of the process. `num_threads` sizes
+  // the conformer's CPU thread pool.
+  [AllowedContext=sandbox.mojom.Context.kBrowser]
+  Init(LitertAsrModelFiles files, uint32 num_threads) => (bool success);
+
+  // Binds a context for the clients of upstream's speech recognition
+  // service: the Web Speech engine (SodaSpeechRecognitionEngineImpl) and, with
+  // BindWebSpeechRecognizer, recognition.start(track). The context stays bound
+  // for as long as the client holds it. Call Init first.
+  [AllowedContext=sandbox.mojom.Context.kBrowser]
+  BindSpeechRecognitionContext(
+      pending_receiver<media.mojom.SpeechRecognitionContext> context);
+};

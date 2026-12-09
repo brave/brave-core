@@ -66,6 +66,16 @@ void OnDeviceSpeechModelsState::SetInstallDir(
   observers_.Notify(&Observer::OnSpeechModelDirChanged, model, dirs.model_dir);
 }
 
+void OnDeviceSpeechModelsState::SetLitertModelDir(
+    OnDeviceSpeechModel model,
+    const base::FilePath& model_dir) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  ModelDirs& dirs = GetDirs(model);
+  dirs.install_dir = model_dir;
+  dirs.model_dir = model_dir;
+  observers_.Notify(&Observer::OnSpeechModelDirChanged, model, dirs.model_dir);
+}
+
 const base::FilePath& OnDeviceSpeechModelsState::GetInstallDir(
     OnDeviceSpeechModel model) const {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);

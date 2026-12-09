@@ -1,0 +1,8 @@
+include_rules = [
+  "+brave/components/local_ai/core/on_device_speech_recognition_litert.mojom.h",
+  "+chrome/services/speech/soda_speech_recognizer_impl.h",
+  "+media/base",
+  "+media/mojo/mojom",
+  "+mojo/public/cpp/bindings",
+  "+third_party/litert",
+]

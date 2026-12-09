@@ -16,8 +16,13 @@ namespace content {
 
 // Whether to use Brave's engine for on-device speech recognition sessions.
 bool IsBraveOnDeviceSpeechRecognitionEnabled() {
+  // With the native LiteRT prototype, on-device sessions stay on upstream's
+  // path: SodaSpeechRecognitionEngineImpl, or for recognition.start(track) the
+  // speech recognition service process. Brave's model serves both through the
+  // SpeechRecognitionService that the browser binds them to.
   return base::FeatureList::IsEnabled(
-      local_ai::kBraveOnDeviceSpeechRecognition);
+             local_ai::kBraveOnDeviceSpeechRecognition) &&
+         !local_ai::IsOnDeviceSpeechLitertEnabled();
 }
 
 // Builds the engine for the on-device branch.

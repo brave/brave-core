@@ -1,12 +1,12 @@
 diff --git a/third_party/tflite/BUILD.gn b/third_party/tflite/BUILD.gn
-index 779be24c275bbf83fe57b825b947d5f4dab48dfa..615780533016c7266c63cf6fd3295f8244196142 100644
+index 779be24c275bbf83fe57b825b947d5f4dab48dfa..4e14b58312aad2c79fc1e341fbafbb5cfb94afc5 100644
 --- a/third_party/tflite/BUILD.gn
 +++ b/third_party/tflite/BUILD.gn
 @@ -401,6 +401,7 @@ if (!use_litert_tflite) {
        "//third_party/mediapipe/*",
        "//third_party/webrtc/modules/*",
      ]
-+    visibility += [ "//brave/services/passage_embeddings/*" ]
++    visibility += [ "//brave/services/passage_embeddings/*", "//brave/services/speech_recognition/*" ]
  
      conditional_deps = [ ":tflite" ]
      conditional_public_deps = [ ":tflite_c_api" ]
