@@ -23,25 +23,49 @@ WorkspaceDataDeleter::WorkspaceDataDeleter(AIChatService& service,
 WorkspaceDataDeleter::~WorkspaceDataDeleter() = default;
 
 void WorkspaceDataDeleter::DeleteIfUnreferenced(
-    base::flat_set<GURL> disassociated_workspace_urls) {
+    base::flat_set<GURL> disassociated_workspace_urls,
+    base::OnceClosure callback) {
   if (disassociated_workspace_urls.empty()) {
+    std::move(callback).Run();
     return;
   }
   service_->GetReferencedWorkspaceUrls(base::BindOnce(
       &WorkspaceDataDeleter::DeleteIfNotReferencedBy,
-      weak_ptr_factory_.GetWeakPtr(), std::move(disassociated_workspace_urls)));
+      weak_ptr_factory_.GetWeakPtr(), std::move(disassociated_workspace_urls),
+      std::move(callback)));
+}
+
+void WorkspaceDataDeleter::DeleteAllUnreferenced(base::OnceClosure callback) {
+  // The stored workspaces are found before the referenced ones are read, so a
+  // workspace created in the meantime is referenced by its conversation.
+  delegate_->GetStoredWorkspaceUrls(base::BindOnce(
+      [](base::WeakPtr<WorkspaceDataDeleter> deleter,
+         base::OnceClosure callback, base::flat_set<GURL> stored) {
+        if (deleter) {
+          deleter->DeleteIfUnreferenced(std::move(stored), std::move(callback));
+        }
+      },
+      weak_ptr_factory_.GetWeakPtr(), std::move(callback)));
 }
 
 void WorkspaceDataDeleter::DeleteIfNotReferencedBy(
     base::flat_set<GURL> candidates,
-    base::flat_set<GURL> referenced_workspace_urls) {
+    base::OnceClosure callback,
+    std::optional<base::flat_set<GURL>> referenced_workspace_urls) {
+  if (!referenced_workspace_urls) {
+    DVLOG(1) << "Keeping workspace data, as the referenced workspaces couldn't "
+                "be read";
+    std::move(callback).Run();
+    return;
+  }
   for (const GURL& url : candidates) {
-    if (referenced_workspace_urls.contains(url)) {
+    if (referenced_workspace_urls->contains(url)) {
       continue;
     }
     DVLOG(1) << "Deleting data for unreferenced workspace " << url.spec();
     delegate_->DeleteWorkspaceData(url);
   }
+  std::move(callback).Run();
 }
 
 }  // namespace ai_chat

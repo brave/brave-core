@@ -1841,10 +1841,10 @@ bool AIChatDatabase::DeleteEntryAndOwnedRows(
   return true;
 }
 
-base::flat_set<GURL> AIChatDatabase::GetWorkspaceUrls() {
+std::optional<base::flat_set<GURL>> AIChatDatabase::GetWorkspaceUrls() {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   if (!LazyInit()) {
-    return {};
+    return std::nullopt;
   }
 
   // The url is encrypted, so it can't be made distinct by the query.
@@ -1859,12 +1859,18 @@ base::flat_set<GURL> AIChatDatabase::GetWorkspaceUrls() {
   while (statement.Step()) {
     std::optional<std::string> url =
         DecryptOptionalColumnToString(statement, 0);
-    if (url.has_value()) {
-      GURL gurl(*url);
-      if (gurl.is_valid()) {
-        urls.push_back(std::move(gurl));
-      }
+    // A workspace whose url can't be read is still referenced, so the set
+    // would be incomplete.
+    if (!url.has_value()) {
+      return std::nullopt;
     }
+    GURL gurl(*url);
+    if (gurl.is_valid()) {
+      urls.push_back(std::move(gurl));
+    }
+  }
+  if (!statement.Succeeded()) {
+    return std::nullopt;
   }
   return base::flat_set<GURL>(std::move(urls));
 }
@@ -1890,12 +1896,14 @@ bool AIChatDatabase::DeleteAllData() {
 std::optional<base::flat_set<GURL>>
 AIChatDatabase::DeleteAllDataAndGetWorkspaceUrls() {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  // Collected first, as nothing references them once the data is gone.
-  base::flat_set<GURL> workspace_urls = GetWorkspaceUrls();
+  // Collected first, as nothing references them once the data is gone. Those
+  // that can't be read are left for the cleanup at startup, which finds the
+  // workspaces with stored data that nothing references.
+  std::optional<base::flat_set<GURL>> workspace_urls = GetWorkspaceUrls();
   if (!DeleteAllData()) {
     return std::nullopt;
   }
-  return workspace_urls;
+  return std::move(workspace_urls).value_or(base::flat_set<GURL>());
 }
 
 std::optional<std::vector<ClearedAssociatedContentEntry>>

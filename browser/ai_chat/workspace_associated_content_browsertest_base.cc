@@ -14,8 +14,11 @@
 #include "base/files/file_util.h"
 #include "base/functional/callback_helpers.h"
 #include "base/strings/strcat.h"
+#include "base/test/test_future.h"
 #include "base/threading/thread_restrictions.h"
+#include "brave/browser/ai_chat/ai_chat_service_factory.h"
 #include "brave/browser/ui/webui/ai_chat/leo_workspace_ui.h"
+#include "brave/components/ai_chat/core/browser/ai_chat_service.h"
 #include "brave/components/ai_chat/core/common/features.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/test/base/chrome_test_utils.h"
@@ -57,6 +60,17 @@ void WorkspaceAssociatedContentBrowserTestBase::SetUpOnMainThread() {
   PlatformBrowserTest::SetUpOnMainThread();
   base::ScopedAllowBlockingForTesting allow_blocking;
   ASSERT_TRUE(temp_dir_.CreateUniqueTempDir());
+
+  // The workspaces tests create aren't referenced by any conversation, so the
+  // data of any created before the service has looked for stored data nothing
+  // references would be deleted.
+  AIChatService* service = AIChatServiceFactory::GetForBrowserContext(
+      chrome_test_utils::GetProfile(this));
+  ASSERT_TRUE(service);
+  base::test::TestFuture<void> started;
+  service->unreferenced_stored_workspaces_deletion_started_for_testing().Post(
+      FROM_HERE, started.GetCallback());
+  ASSERT_TRUE(started.Wait());
 }
 
 void WorkspaceAssociatedContentBrowserTestBase::TearDownOnMainThread() {

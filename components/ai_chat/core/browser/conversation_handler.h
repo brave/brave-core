@@ -17,6 +17,7 @@
 #include <variant>
 #include <vector>
 
+#include "base/containers/flat_set.h"
 #include "base/containers/span.h"
 #include "base/functional/callback.h"
 #include "base/functional/callback_forward.h"
@@ -48,6 +49,7 @@
 #include "mojo/public/cpp/bindings/remote_set.h"
 #include "third_party/abseil-cpp/absl/container/flat_hash_map.h"
 #include "third_party/abseil-cpp/absl/container/flat_hash_set.h"
+#include "url/gurl.h"
 
 class AIChatUIBrowserTest;
 namespace mojo {
@@ -124,6 +126,11 @@ class ConversationHandler : public mojom::ConversationHandler,
         uint64_t total_tokens,
         uint64_t trimmed_tokens) {}
     virtual void OnAssociatedContentUpdated(ConversationHandler* handler) {}
+    // Called when the workspaces at |workspace_urls| have been removed from the
+    // conversation, other than by it being unloaded or deleted.
+    virtual void OnWorkspacesRemoved(
+        ConversationHandler* handler,
+        const base::flat_set<GURL>& workspace_urls) {}
   };
 
   struct Suggestion {
@@ -270,6 +277,9 @@ class ConversationHandler : public mojom::ConversationHandler,
                                   mojom::ActionType action_type,
                                   mojom::APIError error);
   void OnAssociatedContentUpdated();
+  // Called by the AssociatedContentManager after it has removed the workspaces
+  // at |workspace_urls|.
+  void OnWorkspacesRemoved(const base::flat_set<GURL>& workspace_urls);
   void OnContentToolsChanged(const std::string& content_uuid,
                              std::vector<mojom::ToolInfoPtr> tools);
 

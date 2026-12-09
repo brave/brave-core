@@ -1699,16 +1699,14 @@ TEST_P(AIChatDatabaseTest, GetWorkspaceUrls) {
 
   // Only workspaces are reported, each once, whatever conversation or entry
   // references them.
-  base::flat_set<GURL> urls = db_->GetWorkspaceUrls();
-  ASSERT_EQ(urls.size(), 2u);
-  EXPECT_TRUE(urls.contains(shared_workspace_url));
-  EXPECT_TRUE(urls.contains(other_workspace_url));
+  std::optional<base::flat_set<GURL>> urls = db_->GetWorkspaceUrls();
+  EXPECT_EQ(urls,
+            (base::flat_set<GURL>{shared_workspace_url, other_workspace_url}));
 
   // Deleting one referencing conversation keeps the still-referenced one.
   ASSERT_TRUE(db_->DeleteConversation("conv-2"));
   urls = db_->GetWorkspaceUrls();
-  ASSERT_EQ(urls.size(), 1u);
-  EXPECT_TRUE(urls.contains(shared_workspace_url));
+  EXPECT_EQ(urls, base::flat_set<GURL>{shared_workspace_url});
 }
 
 TEST_P(AIChatDatabaseTest, DeleteAllDataAndGetWorkspaceUrls) {
@@ -1734,7 +1732,28 @@ TEST_P(AIChatDatabaseTest, DeleteAllDataAndGetWorkspaceUrls) {
   ASSERT_TRUE(urls.has_value());
   EXPECT_EQ(*urls, base::flat_set<GURL>{workspace_url});
   EXPECT_TRUE(db_->GetAllConversations().empty());
-  EXPECT_TRUE(db_->GetWorkspaceUrls().empty());
+  EXPECT_EQ(db_->GetWorkspaceUrls(), base::flat_set<GURL>());
+}
+
+TEST_P(AIChatDatabaseTest, GetWorkspaceUrls_FailsIfAUrlCantBeDecrypted) {
+  auto history = CreateSampleChatHistory(1u, -1);
+  std::vector<mojom::AssociatedContentPtr> contents;
+  contents.push_back(mojom::AssociatedContent::New(
+      "workspace-content", mojom::ContentType::Workspace, "Workspace", 1,
+      GURL("workspace://11111111-1111-4111-8111-111111111111"), 100,
+      history[0]->uuid.value(), false));
+  mojom::ConversationPtr metadata = mojom::Conversation::New(
+      "conv-1", "title", base::Time::Now() - base::Hours(1), true, std::nullopt,
+      0, 0, false, std::move(contents));
+  ASSERT_TRUE(db_->AddConversation(std::move(metadata), {"workspace text"},
+                                   history[0]->Clone()));
+
+  // The workspace is still referenced, so reporting none would get its data
+  // deleted.
+  db_.reset();
+  db_ = std::make_unique<AIChatDatabase>(
+      db_file_path(), os_crypt_async::GetTestEncryptorWithoutKeysForTesting());
+  EXPECT_EQ(db_->GetWorkspaceUrls(), std::nullopt);
 }
 
 TEST_P(AIChatDatabaseTest, DeleteConversationEntryWithAssociatedContent) {

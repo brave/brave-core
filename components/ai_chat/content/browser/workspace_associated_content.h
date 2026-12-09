@@ -11,11 +11,13 @@
 #include <string>
 #include <string_view>
 
+#include "base/containers/flat_set.h"
 #include "base/files/file_path.h"
 #include "base/functional/callback.h"
-#include "base/functional/callback_helpers.h"
+#include "base/memory/raw_ref.h"
 #include "base/memory/weak_ptr.h"
 #include "brave/components/ai_chat/core/browser/associated_content_delegate.h"
+#include "brave/components/ai_chat/core/browser/workspace_data_deleter.h"
 #include "brave/components/ai_chat/core/common/mojom/page_content_extractor.mojom.h"
 #include "content/public/browser/weak_document_ptr.h"
 #include "content/public/browser/web_contents_observer.h"
@@ -76,18 +78,6 @@ class WorkspaceAssociatedContent : public AssociatedContentDelegate,
   // |file_path| is empty.
   static std::optional<GURL> GetFileUrl(const GURL& workspace_url,
                                         std::string_view file_path);
-
-  // Deletes everything the workspace identified by |workspace_url|
-  // (workspace://<uuid>) has stored in |browser_context|: the storage of its
-  // page and file viewer origins (IndexedDB, origin private file system,
-  // service workers, cookies, etc.) and their site settings, including the
-  // File System Access grants. Call only once no conversation references the
-  // workspace. |callback| runs once the storage has been cleared, or straight
-  // away if |workspace_url| is not a valid workspace URL.
-  static void DeleteWorkspaceData(
-      const GURL& workspace_url,
-      content::BrowserContext* browser_context,
-      base::OnceClosure callback = base::DoNothing());
 
   // AssociatedContentDelegate:
   void GetContent(GetPageContentCallback callback) override;
@@ -158,6 +148,42 @@ class WorkspaceAssociatedContent : public AssociatedContentDelegate,
   mojo::Receiver<mojom::ContentToolsListener> content_tools_listener_{this};
 
   base::WeakPtrFactory<WorkspaceAssociatedContent> weak_ptr_factory_{this};
+};
+
+// Finds and deletes the data workspaces have stored in a BrowserContext.
+class WorkspaceDataDeleterDelegate : public WorkspaceDataDeleter::Delegate {
+ public:
+  explicit WorkspaceDataDeleterDelegate(
+      content::BrowserContext& browser_context);
+  ~WorkspaceDataDeleterDelegate() override;
+  WorkspaceDataDeleterDelegate(const WorkspaceDataDeleterDelegate&) = delete;
+  WorkspaceDataDeleterDelegate& operator=(const WorkspaceDataDeleterDelegate&) =
+      delete;
+
+  // Deletes everything the workspace identified by |workspace_url|
+  // (workspace://<uuid>) has stored: the storage of its page and file viewer
+  // origins (IndexedDB, origin private file system, service workers, cookies,
+  // etc.) and their site settings, including the File System Access grants.
+  // Call only once no conversation references the workspace. |callback| runs
+  // once the storage has been cleared, or straight away if |workspace_url| is
+  // not a valid workspace URL.
+  void DeleteWorkspaceData(const GURL& workspace_url,
+                           base::OnceClosure callback);
+
+  // WorkspaceDataDeleter::Delegate:
+  void DeleteWorkspaceData(const GURL& workspace_url) override;
+
+  // Runs |callback| with the URLs (workspace://<uuid>) of the workspaces with
+  // anything that DeleteWorkspaceData() deletes stored: quota-managed storage
+  // (IndexedDB, origin private file system, service workers, etc.) or site
+  // settings.
+  void GetStoredWorkspaceUrls(
+      base::OnceCallback<void(base::flat_set<GURL>)> callback) override;
+
+ private:
+  // The AIChatService that owns this, through its WorkspaceDataDeleter, is
+  // shut down before |browser_context_| is destroyed.
+  const raw_ref<content::BrowserContext> browser_context_;
 };
 
 }  // namespace ai_chat
