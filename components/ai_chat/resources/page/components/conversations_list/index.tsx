@@ -138,6 +138,12 @@ function ConversationItem(props: ConversationItemProps) {
     aiChatContext.setDeletingConversationId(uuid)
   }
 
+  const isPinned = !!props.conversation.pinnedTime
+  const handleTogglePinned: EventListener = (e) => {
+    e.preventDefault()
+    aiChatContext.api.service.setConversationPinned(uuid, !isPinned)
+  }
+
   const isEditing =
     aiChatContext.editingConversationId === uuid
     && (itemState.editingItemKey ?? uuid) === itemKey
@@ -230,6 +236,18 @@ function ConversationItem(props: ConversationItemProps) {
               >
                 <Icon name='more-vertical' />
               </Button>
+              <leo-menu-item onClick={handleTogglePinned}>
+                <div className={styles.optionsMenuItemWithIcon}>
+                  <Icon name={isPinned ? 'pin-disable' : 'pin'} />
+                  <div>
+                    {getLocale(
+                      isPinned
+                        ? S.CHAT_UI_MENU_UNPIN_CONVERSATION
+                        : S.CHAT_UI_MENU_PIN_CONVERSATION,
+                    )}
+                  </div>
+                </div>
+              </leo-menu-item>
               <leo-menu-item onClick={handleEditTitle}>
                 <div className={styles.optionsMenuItemWithIcon}>
                   <Icon name='edit-pencil' />
@@ -292,6 +310,17 @@ function getRecentWorkspaces(
   return [...groups.values()].slice(0, MAX_RECENT_WORKSPACES)
 }
 
+// Most recently pinned first.
+function getPinnedConversations(
+  conversations: Mojom.Conversation[],
+): Mojom.Conversation[] {
+  return conversations
+    .filter((c) => c.pinnedTime)
+    .sort((a, b) =>
+      Number(b.pinnedTime!.internalValue - a.pinnedTime!.internalValue),
+    )
+}
+
 interface CollapsibleHeaderProps {
   className: string
   isExpanded: boolean
@@ -317,6 +346,38 @@ function CollapsibleHeader(props: CollapsibleHeaderProps) {
       />
       {props.children}
     </button>
+  )
+}
+
+interface CollapsibleSectionProps {
+  className?: string
+  title: string
+  testId: string
+  children: React.ReactNode
+}
+
+// A section of the list whose heading expands and collapses it. Starts
+// expanded.
+function CollapsibleSection(props: CollapsibleSectionProps) {
+  const [isExpanded, setIsExpanded] = React.useState(true)
+  const listId = React.useId()
+
+  return (
+    <section
+      className={classnames(styles.section, props.className)}
+      data-testid={props.testId}
+    >
+      <CollapsibleHeader
+        className={styles.sectionHeader}
+        isExpanded={isExpanded}
+        onToggle={() => setIsExpanded((expanded) => !expanded)}
+        controlsId={listId}
+        testId={`${props.testId}-toggle`}
+      >
+        {props.title}
+      </CollapsibleHeader>
+      {isExpanded && <ol id={listId}>{props.children}</ol>}
+    </section>
   )
 }
 
@@ -402,36 +463,21 @@ interface RecentWorkspacesProps extends ConversationsListProps {
 }
 
 function RecentWorkspaces(props: RecentWorkspacesProps) {
-  const [isExpanded, setIsExpanded] = React.useState(true)
-  const listId = React.useId()
-
   return (
-    <section
+    <CollapsibleSection
       className={styles.recentWorkspaces}
-      data-testid='recent-workspaces'
+      title={getLocale(S.AI_CHAT_CONVERSATION_LIST_RECENT_WORKSPACES)}
+      testId='recent-workspaces'
     >
-      <CollapsibleHeader
-        className={styles.sectionHeader}
-        isExpanded={isExpanded}
-        onToggle={() => setIsExpanded((expanded) => !expanded)}
-        controlsId={listId}
-        testId='recent-workspaces-toggle'
-      >
-        {getLocale(S.AI_CHAT_CONVERSATION_LIST_RECENT_WORKSPACES)}
-      </CollapsibleHeader>
-      {isExpanded && (
-        <ol id={listId}>
-          {props.workspaces.map((workspace) => (
-            <WorkspaceItem
-              key={workspace.url.url}
-              setIsConversationsListOpen={props.setIsConversationsListOpen}
-              workspace={workspace}
-              itemState={props.itemState}
-            />
-          ))}
-        </ol>
-      )}
-    </section>
+      {props.workspaces.map((workspace) => (
+        <WorkspaceItem
+          key={workspace.url.url}
+          setIsConversationsListOpen={props.setIsConversationsListOpen}
+          workspace={workspace}
+          itemState={props.itemState}
+        />
+      ))}
+    </CollapsibleSection>
   )
 }
 
@@ -469,6 +515,25 @@ export default function ConversationsList(props: ConversationsListProps) {
       return title.toLowerCase().includes(lower)
     })
   }, [startedNonTemporaryConversations, filterText])
+
+  // Sections are shown only once something is pinned, and not while
+  // filtering, which lists every match together.
+  const pinnedConversations = filterText
+    ? []
+    : getPinnedConversations(startedNonTemporaryConversations)
+  const unpinnedConversations = startedNonTemporaryConversations.filter(
+    (c) => !c.pinnedTime,
+  )
+
+  const renderConversationItems = (conversations: Mojom.Conversation[]) =>
+    conversations.map((conversation) => (
+      <ConversationItem
+        key={conversation.uuid}
+        setIsConversationsListOpen={props.setIsConversationsListOpen}
+        conversation={conversation}
+        itemState={itemState}
+      />
+    ))
 
   const recentWorkspaces = React.useMemo(
     () =>
@@ -569,17 +634,27 @@ export default function ConversationsList(props: ConversationsListProps) {
               </span>
             </div>
           )}
-          {filteredConversations.length > 0 && (
-            <ol>
-              {filteredConversations.map((conversation) => (
-                <ConversationItem
-                  key={conversation.uuid}
-                  setIsConversationsListOpen={props.setIsConversationsListOpen}
-                  conversation={conversation}
-                  itemState={itemState}
-                />
-              ))}
-            </ol>
+          {pinnedConversations.length > 0 ? (
+            <>
+              <CollapsibleSection
+                title={getLocale(S.AI_CHAT_CONVERSATION_LIST_PINNED)}
+                testId='pinned-conversations'
+              >
+                {renderConversationItems(pinnedConversations)}
+              </CollapsibleSection>
+              {unpinnedConversations.length > 0 && (
+                <CollapsibleSection
+                  title={getLocale(S.AI_CHAT_CONVERSATION_LIST_RECENTS)}
+                  testId='recent-conversations'
+                >
+                  {renderConversationItems(unpinnedConversations)}
+                </CollapsibleSection>
+              )}
+            </>
+          ) : (
+            filteredConversations.length > 0 && (
+              <ol>{renderConversationItems(filteredConversations)}</ol>
+            )
           )}
         </nav>
       </div>

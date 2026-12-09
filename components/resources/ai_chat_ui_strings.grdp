@@ -471,6 +471,12 @@
   <message name="IDS_CHAT_UI_SHARED_CONVERSATIONS_DELETE_ERROR" desc="An error message shown when a shared conversation could not be deleted" formatter_data="webui=AiChat">
     Couldn't delete the shared conversation. Check your connection and try again.
   </message>
+  <message name="IDS_CHAT_UI_MENU_PIN_CONVERSATION" desc="Menu entry for pinning a conversation, which keeps it in the Pinned section at the top of the conversation list" formatter_data="webui=AiChat">
+    Pin conversation
+  </message>
+  <message name="IDS_CHAT_UI_MENU_UNPIN_CONVERSATION" desc="Menu entry for unpinning a pinned conversation, which moves it from the Pinned section back to the Recents section of the conversation list" formatter_data="webui=AiChat">
+    Unpin conversation
+  </message>
   <message name="IDS_CHAT_UI_MENU_RENAME_CONVERSATION" desc="Menu entry for renaming a conversation" formatter_data="webui=AiChat">
     Rename conversation
   </message>
@@ -905,6 +911,12 @@
   </message>
   <message name="IDS_AI_CHAT_CONVERSATION_LIST_RECENT_WORKSPACES" desc="Heading for a collapsible section at the top of the conversation list showing the most recently used sets of files Leo has worked on (folders attached to conversations) and the conversations attached to each" formatter_data="webui=AiChat">
     Library
+  </message>
+  <message name="IDS_AI_CHAT_CONVERSATION_LIST_PINNED" desc="Heading for a collapsible section at the top of the conversation list showing the conversations the user has pinned" formatter_data="webui=AiChat">
+    Pinned
+  </message>
+  <message name="IDS_AI_CHAT_CONVERSATION_LIST_RECENTS" desc="Heading for a collapsible section of the conversation list, below the Pinned section, showing the conversations that aren't pinned, most recently updated first" formatter_data="webui=AiChat">
+    Recents
   </message>
   <message name="IDS_AI_CHAT_CONVERSATION_LIST_NEW_CONVERSATION_IN_WORKSPACE" desc="Tooltip and accessible label for a button on an item in the Library section of the conversation list (a folder of files attached to conversations), which starts a new conversation with that folder of files attached" formatter_data="webui=AiChat">
     New conversation with these files

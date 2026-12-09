@@ -841,6 +841,10 @@ sync_pb::AIChatConversationSpecifics ConversationMetadataToSpecifics(
     meta->set_modified_time_windows_epoch_micros(
         modified_time.ToDeltaSinceWindowsEpoch().InMicroseconds());
   }
+  if (conversation.pinned_time) {
+    meta->set_pinned_time_windows_epoch_micros(
+        conversation.pinned_time->ToDeltaSinceWindowsEpoch().InMicroseconds());
+  }
   return specifics;
 }
 
@@ -935,6 +939,10 @@ mojom::ConversationPtr SpecificsToConversationMetadata(
   }
   conversation->total_tokens = meta.total_tokens();
   conversation->trimmed_tokens = meta.trimmed_tokens();
+  if (meta.has_pinned_time_windows_epoch_micros()) {
+    conversation->pinned_time = base::Time::FromDeltaSinceWindowsEpoch(
+        base::Microseconds(meta.pinned_time_windows_epoch_micros()));
+  }
   conversation->has_content = true;
   return conversation;
 }

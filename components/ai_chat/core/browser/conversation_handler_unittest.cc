@@ -357,7 +357,7 @@ class ConversationHandlerUnitTest : public testing::Test {
 
     conversation_ = mojom::Conversation::New(
         "uuid", "title", base::Time::Now(), false, std::nullopt, 0, 0, false,
-        std::vector<mojom::AssociatedContentPtr>());
+        std::nullopt, std::vector<mojom::AssociatedContentPtr>());
 
     std::vector<std::unique_ptr<ToolProvider>> tool_providers;
     tool_providers.push_back(std::make_unique<NiceMock<MockToolProvider>>());
@@ -1368,7 +1368,7 @@ TEST_F(ConversationHandlerUnitTest, ThreadHistory) {
 
   auto conversation = mojom::Conversation::New(
       "uuid", "title", base::Time::Now(), true, std::nullopt, 0, 0, false,
-      std::vector<mojom::AssociatedContentPtr>());
+      std::nullopt, std::vector<mojom::AssociatedContentPtr>());
 
   std::vector<std::unique_ptr<ToolProvider>> tool_providers;
   tool_providers.push_back(std::make_unique<NiceMock<MockToolProvider>>());
@@ -10262,7 +10262,7 @@ TEST_F(ConversationHandlerUnitTest, ContentAgentChoiceIsNotPersisted) {
 TEST_F(ConversationHandlerUnitTest, FallsBackWhenModelKeyNoLongerExists) {
   auto conversation = mojom::Conversation::New(
       "stale-model-uuid", "title", base::Time::Now(), false,
-      "this-model-key-does-not-exist", 0, 0, false,
+      "this-model-key-does-not-exist", 0, 0, false, std::nullopt,
       std::vector<mojom::AssociatedContentPtr>());
 
   std::vector<std::unique_ptr<ToolProvider>> tool_providers;

@@ -32,6 +32,7 @@ VISIT(brave_fields);
     VISIT(total_tokens);                                                   \
     VISIT(trimmed_tokens);                                                 \
     VISIT(modified_time_windows_epoch_micros);                             \
+    VISIT(pinned_time_windows_epoch_micros);                               \
   }                                                                        \
   VISIT_PROTO_FIELDS(                                                      \
       const sync_pb::AIChatConversationSpecifics_Entry& proto) {           \
