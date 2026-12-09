@@ -457,6 +457,7 @@ source_set("ui") {
       "//brave/browser/gcm_driver",
       "//brave/browser/metrics",
       "//brave/browser/new_tab",
+      "//brave/browser/night_mode",
       "//brave/browser/ntp_background",
       "//brave/browser/profiles:util",
       "//brave/browser/search_engines",

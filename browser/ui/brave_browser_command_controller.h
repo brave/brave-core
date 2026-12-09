@@ -119,6 +119,9 @@ class BraveBrowserCommandController : public chrome::BrowserCommandController
   // Enables IDC_BLOCK_ELEMENTS only when the active tab is an http(s) page,
   // where the element picker can run.
   void UpdateCommandForBlockElements();
+  // Enables IDC_TOGGLE_NIGHT_MODE_FOR_SITE only when the active tab's site can
+  // be excluded from Night Mode.
+  void UpdateCommandForNightMode();
   void UpdateCommandsForPin();
   void UpdateCommandForFocusMode();
   void UpdateCommandForSplitView();
