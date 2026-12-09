@@ -78,6 +78,18 @@ class AIChatDatabase : public syncer::SyncMetadataStore {
   virtual std::optional<std::string> GetConversationUuidForEntry(
       std::string_view conversation_entry_uuid);
 
+  // Returns the uuid of the conversation owning the associated content
+  // |content_uuid|, or nullopt if there is no such content or the read failed.
+  virtual std::optional<std::string> GetConversationUuidForAssociatedContent(
+      std::string_view content_uuid);
+
+  // Returns the uuids of |conversation_uuid|'s entries that sync as records of
+  // their own. Edits are left out, since they sync within the entry they edit,
+  // and so are thread entries, which don't sync. Returns nullopt if the read
+  // failed.
+  virtual std::optional<std::vector<std::string>> GetConversationEntryUuids(
+      std::string_view conversation_uuid);
+
   // These return when a conversation's title or model, or an entry's content,
   // last changed. Sync sends the time with each record, so a receiver can tell
   // which of two copies is newer. Local writes set it to the current time, and
