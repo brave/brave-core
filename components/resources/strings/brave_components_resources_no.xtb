@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">Leseliste</translation>
 <translation id="4590997608186539865">Spilleliste</translation>
 <translation id="8027460023387054992">Chat-oppsummereren</translation>
-<translation id="8730621377337864115">Ferdig</translation>
-<translation id="730042046912793465">Dette er et</translation>
-<translation id="2055363275850890030">inkognitovindu</translation>
-<translation id="9133213713928851646">Brave husker ikke hva du gjør i et Privat vindu. Nettsteder du besøker vil ikke dukke opp i nettleserhistorien din, og informasjonskapsler forsvinner når du er ferdig. Men Private vinduer gjør deg ikke fullstendig anonym på nettet.</translation>
-<translation id="5280085559200511517">Brave husker ikke hva du gjør i private vinduer. Nettstedene du besøker dukker ikke opp i loggen din. Alle informasjonskapsler, skjemadata og sidedata forsvinner når du lukker det private vinduet. Vær oppmerksom på at aktiviteten din kan være synlig for internettleverandøren, passive nettverksobservatører og arbeidsgiveren din (hvis du bruker en jobb-PC eller et jobbnettverk).</translation>
-<translation id="2517912602053665378">Du kan åpne et privat vindu med Tor for å få enda bedre personvern.</translation>
-<translation id="8759753423332885148">Finn ut mer.</translation>
-<translation id="8611976753572844841">Privat vindu med Tor-tilkobling</translation>
-<translation id="1645589858096839236">Brave lagrer ikke nettleseraktivitet fra Private vinduer. Med Tor-tilkobling blir det vanskeligere for nettsider å se den faktiske IP-adressen din, og for nettverksobservatører å se hvilke sider du besøler. Hvis din personlige sikkerhet krever at du er helt anonym, bør du imidlertid bruke Tor-nettleseren i stedet.</translation>
-<translation id="7919374705736538787">Søk privat med</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">Med privat søk vil Brave bruke DuckDuckGo for søk i private vinduer. DuckDuckGo sporer ikke søkehistorien din, så du kan søke privat.</translation>
-<translation id="1925197199485958903">I privatvindu med Tor er DuckDuckGo den forhåndsinnstilte søkemotoren. Andre populære søkemotorer kan være vanskelig å bruke med Tor. DuckDuckGo doesn’t sporer ikke søkehistorikken din med Tor, de don’t vet heller ikke IP-adressen din.</translation>
-<translation id="4371533307685765155">Søk ved hjelp av DuckDuckGo</translation>
-<translation id="548478195417408221">Gjør private vinduer mer private</translation>
-<translation id="3294503279952534143">Dette private vinduet er mer privat</translation>
-<translation id="6126226144537295436">med Tor-tilkobling</translation>
-<translation id="8541421872680304667">Tor skjuler IP-adressen din for nettstedene du besøker, ved å dirigere surfingen din gjennom flere Tor-tjenere før den når destinasjonen. Tor kan gjøre surfingen tregere, og noen nettsteder fungerer kanskje ikke i det hele tatt.</translation>
-<translation id="8897548669448660973">Bruk av private vinduer endrer bare hva Brave gjør på enheten din — det endrer ikke andres oppførsel. Tor skjuler IP-adressen din fra nettstedene du besøker og gjør det noe vanskeligere, men ikke umulig, for din ISP eller arbeidsgiver å se hvilke nettsteder du besøker. Åpne et privat vindu med Tor fra menyen, eller med [[ key ]].</translation>
-<translation id="6975708438781948564">Lær mer om Tor i Brave</translation>
-<translation id="4712050378540986986">Tor-status</translation>
-<translation id="1939334281379458295">Tor er tilkoblet</translation>
+<translation id="1493864413507930903">Tor-tilkobling opprettet</translation>
 <translation id="8030169304546394654">Koblet fra</translation>
 <translation id="2701204441419443612">Prøver fortsatt å koble til …</translation>
 <translation id="8813986611396294203">Tor-nettverket er tregt akkurat nå</translation>
 <translation id="2795840524629682765">Tilkobling til Tor mislyktes</translation>
-<translation id="9102894004288640876">Kobler til Tor ... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">Har du tiloblingsproblemer? Prøv å <ph name="BEGIN_LINK"/>slå av<ph name="END_LINK"/> og på Privat vindu med Tor i innstillingene.</translation>
+<translation id="5156472750652749040">Initialiserer Tor-tjenesten <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">Åpne <ph name="BEGIN_LINK"/>Brave-innstillingene<ph name="END_LINK"/>, deaktiver Privat vindu med Tor og aktiver igjen.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>Har du fremdeles problemer?<ph name="END_BOLD"/> Prøv å bruke <ph name="BEGIN_BRIDGES_LINK"/>broer<ph name="END_BRIDGES_LINK"/> eller <ph name="BEGIN_SUPPORT_LINK"/>kontakt brukerstøtte<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">Kontakt brukerstøtten.</translation>
+<translation id="408336132633586393">Privat vindu</translation>
+<translation id="3536812033901548623">Tor-vindu</translation>
+<translation id="4005777494997050678">Skjul info</translation>
+<translation id="6907033119777296762">Vis info</translation>
+<translation id="944340256927461196">Uten et eneste spor på enheten</translation>
+<translation id="2063044449012253966">Nettsidene du besøker i private vinduer dukker ikke opp i loggen din. Alle informasjonskapsler, inndata og sidedata forsvinner når du lukker vinduet.</translation>
+<translation id="7395764193745523646">Synlig surfing</translation>
+<translation id="8435098045013317895">Vær oppmerksom på at – selv i private vinduer – kan nettleseraktiviteten din fortsatt være synlig for ISP-leverandøren din, nettverksobservatører eller arbeidsgiveren din (hvis du bruker en jobbmaskin/-nettverk).</translation>
+<translation id="809108739754887762">Sikkerhet og anonymitet</translation>
+<translation id="2517912602053665378">Du kan åpne et privat vindu med Tor for å få enda bedre personvern.</translation>
+<translation id="3084785415910541247">Om Tor-vinduer</translation>
+<translation id="3834838357000243521">Med Tor-tilkobling blir det vanskeligere for nettsteder å se din faktiske IP-adresse, og for nettverksobservatører å se hvilke nettsteder du besøker.</translation>
+<translation id="198090922595821447">Hvis din personlige sikkerhet avhenger av å forbli anonym, bør du bruke Tor Browser.</translation>
 <translation id="4272382368346338917">Tilleggsfiltre</translation>
 <translation id="8949292968394988358">Advarsel: For mange filtre vil redusere ytelsen</translation>
 <translation id="8686201964111147748">Totalt antall blokkerte annonser og sporingskapsler:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">Dette er en feilside. Den kan ikke rapporteres inn som en ødelagt nettside.</translation>
 <translation id="6367576083705149078">Dersom du angir kontaktinformasjon vil det lagres for rapportering i fremtiden.</translation>
 <translation id="6806248680442980382">Takk for at du hjelper til med å gjøre Brave bedre for alle. Denne rapporten inneholder kun informasjon som kreves for at vi skal kunne fikse dette nettstedet.</translation>
+<translation id="8759753423332885148">Finn ut mer.</translation>
 <translation id="8731661215617360873">Velg ett alternativ</translation>
 <translation id="2805770823691782631">Tilleggsinformasjon</translation>
 <translation id="8447940165862889275">(valgfritt)</translation>
@@ -350,6 +341,7 @@
 <translation id="3552003743293281224">Innskudd</translation>
 <translation id="3866249974567520381">Beskrivelse</translation>
 <translation id="8605272644314973683">Brave Rewards er</translation>
+<translation id="8730621377337864115">Ferdig</translation>
 <translation id="298067735430872465">Opptjente midler fra reklamer</translation>
 <translation id="1418534671788496616">Se innskuddshistorikken</translation>
 <translation id="3412655388715513818">Ekskluder denne siden</translation>
@@ -905,7 +897,7 @@
 <translation id="1939235910515558387">Kom i gang med Brave-lommeboken på få minutter.</translation>
 <translation id="5844138175312846408">Har du allerede en lommebok?</translation>
 <translation id="772643556080081594">Jeg trenger en lommebok bare for klokker</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave og Brave-logoen er registrerte varemerker som tilhører Brave Software, Inc. Andre produktnavn og -logoer kan være varemerker for deres respektive selskaper. Med enerett.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave og Brave-logoen er registrerte varemerker som tilhører Brave Software, Inc. Andre produktnavn og -logoer kan være varemerker for deres respektive selskaper. Med enerett.</translation>
 <translation id="7501957181231305652">eller</translation>
 <translation id="375882617301124395">Lag en sikkerhetskopi av kryptolommeboken din</translation>
 <translation id="5024543173656851695">Jeg forstår at hvis jeg mister ordene for gjenoppretting, mister jeg også tilgangen til kryptolommeboken min.</translation>
@@ -948,6 +940,11 @@
 <translation id="4362717653795263052">Gjenopprett primære kryptokontoer</translation>
 <translation id="3038077262567136741">Skriv inn sikkerhetsfrasen din for å gjenopprette kryptokontoen for Brave-lommeboken din</translation>
 <translation id="955918646509748368">Sikkerhetsfrasen er ugyldig.</translation>
+<translation id="7496330898672236908">Denne gjenopprettingsfrasen samsvarer ikke med lommeboken din. Kontroller frasen og prøv igjen.</translation>
+<translation id="3798792138617904098">Fjerne importerte kontoer?</translation>
+<translation id="2960631345291747230">Importerte kontoer er ikke sikkerhetskopiert av gjenopprettingsfrasen din. De fjernes fra Brave Wallet, og du kan miste tilgangen til midlene deres permanent med mindre du har sikkerhetskopiert de private nøklene.</translation>
+<translation id="8898583604592472741">Fjern kontoer</translation>
+<translation id="1577629163207045190">Skriv inn «<ph name="CONFIRMATION_PHRASE"/>» for å bekrefte.</translation>
 <translation id="8107437138787377150">Lim inn sikkerhetsfrasen fra utklippstavlen</translation>
 <translation id="4811736040444856406">Vis gjenopprettingsfrase</translation>
 <translation id="4359319875297001084">Vil du importere fra utrangerte Brave-kryptolommebøker?</translation>
@@ -1048,6 +1045,8 @@
 <translation id="42126664696688958">Eksportér</translation>
 <translation id="1366855498335432549">Innskudd</translation>
 <translation id="3852653589653889099">Skjul konto</translation>
+<translation id="7894551779794125350">Vis konto</translation>
+<translation id="4905092798795191201">Vis</translation>
 <translation id="790104325876206743">Kontoinnstillinger</translation>
 <translation id="8856844353253421399">Sist oppdatert <ph name="TIME_AGO"/> siden</translation>
 <translation id="6322030314101903925">Ingen tilgjengelige eiendeler</translation>
@@ -1085,13 +1084,6 @@
 <translation id="3586931643579894722">Skjul detaljer</translation>
 <translation id="7702907602086592255">Domene</translation>
 <translation id="3586752056660754651">Undertegn</translation>
-<translation id="4217653732094303705">Offentlig krypteringsnøkkel</translation>
-<translation id="3484981968509595506">En DApp ber om din offentlige krypteringsnøkkel</translation>
-<translation id="2300240008330189182"><ph name="URL"/> ber om den offentlige krypteringsnøkkelen til lommeboken din. Hvis du godtar å oppgi nøkkelen, vil siden kunne opprette krypterte meldinger til deg.</translation>
-<translation id="3340247553212049934">Lever</translation>
-<translation id="1619778919922494944">Denne DApp-en vil lese denne meldingen for å fullføre forespørselen din</translation>
-<translation id="714506544401754321">Dekrypter melding</translation>
-<translation id="5039804452771397117">Tillat</translation>
 <translation id="9032898664193335413">Tillat denne appen å bruke ditt <ph name="TOKEN_SYMBOL"/>?</translation>
 <translation id="854606191596163710">Ved å gi denne tillatelsen lar du denne appen ta ut <ph name="VALUE"/> og automatisere transaksjoner for deg.</translation>
 <translation id="8786100550345425552">Rediger tillatelser</translation>
@@ -1300,6 +1292,12 @@
 <translation id="4642769870132666012">Neste transaksjon</translation>
 <translation id="6917555475950364314">Forrige transaksjon</translation>
 <translation id="5305367377612487857">Avvis <ph name="QUEUE_LENGTH"/> transaksjoner</translation>
+<translation id="4710049353908799000">Angi godkjenning for alle</translation>
+<translation id="2796975414977418832">Dette lar mottakeren nedenfor overføre alle NFT-er du eier i denne samlingen. Dette inkluderer også NFT-er du mottar senere.</translation>
+<translation id="1056898198331236512">Advarsel</translation>
+<translation id="5152736799984934236">Gi dette nettstedet tilgang til alle NFT-ene dine?</translation>
+<translation id="8574800409133185056">Du er i ferd med å la <ph name="ADDRESS"/> overføre alle NFT-er i denne lommeboken, inkludert alle du mottar senere.</translation>
+<translation id="6303123556343351243">Bekreft likevel</translation>
 <translation id="4378475168089649292">Blockchain</translation>
 <translation id="1904295039023858291">Tokenstandard</translation>
 <translation id="9033453977881595182">Token-ID</translation>
@@ -1740,7 +1738,6 @@
 <translation id="9136462955850040542">Kompatibel med NFT-er på Solana (SPL) og Ethereum (ERC-721).</translation>
 <translation id="137671950541962857">Innkrevd</translation>
 <translation id="8849001918648564819">Skjult</translation>
-<translation id="4905092798795191201">Vis</translation>
 <translation id="6167809958646114660">Ikke vis i lommeboken</translation>
 <translation id="6948667383954749033">Merk som ikke spam</translation>
 <translation id="5810047320613496595">Spam</translation>
@@ -1898,6 +1895,19 @@
 <translation id="1591562245178063882">Denne måneden</translation>
 <translation id="2781977263564899470">Få fysisk kort</translation>
 <translation id="3388543273143324626">Bruk i butikker og minibanker</translation>
+<translation id="1985213995572254005">Verifiser kort</translation>
+<translation id="2337014485668045971">Før du kan se kortnumre eller bruke Brave Rewards-kortet ditt, må Brave bekrefte at det er deg. Dette tar omtrent 2 minutter.</translation>
+<translation id="2132090614799678284">Kreves for å utstede kortet</translation>
+<translation id="2354133342061642694">Samme identitetskontroll som for ethvert debetkort – slik at bare du kan bruke din Brave Rewards-saldo.</translation>
+<translation id="2340304584696196212">Legitimasjon med bilde og en selfie</translation>
+<translation id="7719863206024859058">Fyll inn noen opplysninger, ta bilde av passet eller førerkortet ditt, og ta en selfie.</translation>
+<translation id="7244819353903542664">Fortsetter i en ny fane</translation>
+<translation id="3250021779826199434">Fullfør der, og åpne deretter Brave Wallet på nytt. Godkjent verifisering låser opp kortnumre på dette kortet.</translation>
+<translation id="2605643000790781969">Din nettleser. Din lommebok. Dine penger.</translation>
+<translation id="1926189282107219647">Brave Wallet samler kortene dine, kryptovalutaen din og Rewards på ett sted. Brave Rewards-kortet ditt fungerer overalt hvor Mastercard godtas. En lommebok med egenforvaring støtter Ethereum, EVM-kjeder, Solana, Filecoin, Bitcoin med mer.</translation>
+<translation id="983684149370309991">Kom i gang med en ny konto</translation>
+<translation id="4607493634052853691">Sett opp Brave-lommeboken på få minutter.</translation>
+<translation id="7030074826345647106">Importer en gjenopprettingsfrase fra hvilken som helst lommebok.</translation>
 <translation id="3155170474926428993">Tor-starter</translation>
 <translation id="3745016858329272300">Generell informasjon</translation>
 <translation id="4045404575593562245">Tor-kontrollhendelser</translation>
@@ -2242,13 +2252,12 @@
 <translation id="3934503473603661122">Hei, jeg heter Leo og er en KI-assistent fra Brave. Jeg driftes av Grok 4.7, xAIs ledende resonneringsmodell på Amazon Bedrock. Grok 4.7 leveres via Braves sikre AWS-infrastruktur.<ph name="LINK_BEFORE"/>Les mer<ph name="LINK_AFTER"/></translation>
 <translation id="8983215701788462580">Hei, jeg heter Leo og er en KI-assistent fra Brave. Jeg driftes av GPT Luna, OpenAIs raske modell med lav ventetid på Amazon Bedrock. GPT Luna leveres via Braves sikre AWS-infrastruktur.<ph name="LINK_BEFORE"/>Les mer<ph name="LINK_AFTER"/></translation>
 <translation id="5278969721580944810">Hei, jeg heter Leo og er en KI-assistent fra Brave. Jeg driftes av GPT 5.6 Terra, OpenAIs balanserte produksjonsmodell på Amazon Bedrock Mantle. GPT 5.6 Terra leveres via Braves sikre AWS-infrastruktur.<ph name="LINK_BEFORE"/>Les mer<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">Hei, jeg heter Leo og er en KI-assistent fra Brave. Jeg driftes av Mistral Large, som er en ytelsesdyktig modell fra Mistral med mange ulike bruksområder. Brave er vert for Mistral Large via vår egen, sikre infrastruktur.<ph name="LINK_BEFORE"/>Les mer<ph name="LINK_AFTER"/>.</translation>
+<translation id="3789772321824682783">Hei, jeg heter Leo. Jeg er en KI-assistent fra Brave. Jeg driftes av Claude Haiku, en modell skapt av Anthropic for å drive samtale- og tekstbehandlingsoppgaver. Brave er vert for Claude Haiku via vår egen, sikre infrastruktur.<ph name="LINK_BEFORE"/>Les mer<ph name="LINK_AFTER"/>.</translation>
 <translation id="5475035333915581972">Hei, jeg heter Leo og er en KI-assistent fra Brave. Jeg driftes av Qwen 3.8 Flash Next, som er en ytelsesdyktig modell fra Alibaba Cloud med mange ulike bruksområder. Brave er vert for Qwen 3.8 Flash Next via vår egen, sikre infrastruktur.<ph name="LINK_BEFORE"/>Les mer<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">Hei, jeg heter Leo og er en KI-assistent fra Brave. Jeg driftes av Deepseek V3.2, som er en ytelsesdyktig modell fra Deepseek med mange ulike bruksområder. Brave er vert for Deepseek V3.2 via vår egen, sikre infrastruktur.<ph name="LINK_BEFORE"/>Les mer<ph name="LINK_AFTER"/>.</translation>
+<translation id="4193502496998779919">Hei, jeg heter Leo og er en KI-assistent fra Brave. Jeg driftes av GLM 5.3, som er en ytelsesdyktig modell fra Z.ai med mange ulike bruksområder. Brave er vert for GLM 5.3 via vår egen, sikre infrastruktur.<ph name="LINK_BEFORE"/>Les mer<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">Hei, jeg heter Leo. Jeg er en KI-assistent fra Brave. Jeg driftes av Claude Opus, en modell skapt av Anthropic for å drive samtale- og tekstbehandlingsoppgaver. Brave er vert for Claude Opus via vår egen, sikre infrastruktur.<ph name="LINK_BEFORE"/>Les mer<ph name="LINK_AFTER"/>.</translation>
 <translation id="7238858567393403597">Hei, jeg heter Leo og er en KI-assistent fra Brave. Jeg driftes av GLM-4-7-Flash, som er en ytelsesdyktig modell fra Zhipu AI med mange ulike bruksområder. GLM-4-7-Flash er vert for Brave via vår egen, sikre infrastruktur.<ph name="LINK_BEFORE"/>Les mer<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">Hei, jeg heter Leo og er en KI-assistent fra Brave. Jeg driftes av Kimi K2.5, som er en ytelsesdyktig modell fra Moonshot AI med mange ulike bruksområder. Kimi K2.5 er vert for Brave via vår egen, sikre infrastruktur.<ph name="LINK_BEFORE"/>Les mer<ph name="LINK_AFTER"/></translation>
-<translation id="3484076625906498634">Hei, jeg heter Leo og er en KI-assistent fra Brave. Jeg driftes av Nemotron Nano 3 30B, som er en ytelsesdyktig modell fra NVIDIA med mange ulike bruksområder. Brave er vert for Nemotron Nano 3 30B via vår egen, sikre infrastruktur.<ph name="LINK_BEFORE"/>Les mer<ph name="LINK_AFTER"/>.</translation>
 <translation id="2965634373697869601">Hei, jeg heter Leo og er en KI-assistent fra Brave. Jeg driftes av Brave Ocelot, som er en modell skapt av Brave for å oppsummere nettsider. Brave Ocelot er vert for Brave via vår egen, sikre infrastruktur.<ph name="LINK_BEFORE"/>Les mer<ph name="LINK_AFTER"/></translation>
 <translation id="963346402440669081">Premium</translation>
 <translation id="5807427080183870259">Lokal</translation>
@@ -2388,8 +2397,8 @@
 <translation id="7465032796278724624">Verifiserbart privat med NEAR AI TEE</translation>
 <translation id="8782867266498869301">Modellen endres dynamisk for å bruke den beste for oppgaven</translation>
 <translation id="7348809809749151120">Rask • Søk</translation>
+<translation id="7711013627639951065">Rask • Søk • Visjon • Verktøy</translation>
 <translation id="3213834013136637671">Søk • Visjon</translation>
-<translation id="2793458212460902934">Rask • Søk • Verktøy</translation>
 <translation id="5276681919620506371">Søk • Verktøy</translation>
 <translation id="7434375176361995333">Oppsummeringer • Rask</translation>
 <translation id="3965507912994218570">Innstillinger for Leo</translation>
@@ -2450,6 +2459,7 @@
 <translation id="6671495933530132209">Kopier bilde</translation>
 <translation id="6864459304226931083">Last ned bilde</translation>
 <translation id="6323406350879995440">Åpne i fane</translation>
+<translation id="7937103756031239024">Last ned alle filer</translation>
 <translation id="6332876390231524389">Innhold i gjeldende fane(r)</translation>
 <translation id="6397861830483632092">Åpne faner…</translation>
 <translation id="802080272588201037">Bokmerker…</translation>
@@ -2462,6 +2472,8 @@
 <translation id="6287023598025162715">Ny samtale</translation>
 <translation id="7230502562132448519">Filtrer samtaler</translation>
 <translation id="821070843380699990">Prøv en annen spørring</translation>
+<translation id="241415280196701326">Nylige arbeidsområder</translation>
+<translation id="5388053981690151266">Ny samtale i dette arbeidsområdet</translation>
 <translation id="7097822247923237815">Midlertidig chat</translation>
 <translation id="7481750859362986254">Denne chatten lagres ikke i loggen din, og tar ikke i bruk tilpasningene og minnet til Leo.</translation>
 <translation id="4238305333951712482">Minne oppdatert: <ph name="MEMORY_CONTENT"/></translation>
@@ -2486,7 +2498,9 @@
 <translation id="8266605059880650542">Noterer informasjon til senere om siden</translation>
 <translation id="5103625298494362646">Agentmodus fungerer med modeller som har verktøystøtte. Ikke-kompatible modeller er skjult fra denne listen.</translation>
 <translation id="3397808797783614750">Å aktivere KI for å bla automatisk for deg kan føre til skadelige, utilsiktede konsekvenser for personvernet ditt, økonomien din og kommunikasjon på nett. <ph name="LINK_BEFORE"/>Les mer<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Leo AI-surfing</translation>
 <translation id="4522025297473237294">Sikkerhetsadvarsel</translation>
+<translation id="717245811623757038">Forespørsel om verktøytillatelse</translation>
 <translation id="6077070599873946984">Brave KI trenger tillatelse for: <ph name="TOOL_LABEL"/></translation>
 <translation id="908175046303050847">Brave AI ønsker å utføre **<ph name="TOOL_NAME"/>** på **<ph name="SITE_ORIGIN"/>**</translation>
 <translation id="4163837693685963037">Handlingene ble vurdert som potensielt ikke i tråd med forespørselen din:</translation>
@@ -2619,6 +2633,8 @@
 <translation id="2910653812138226931">Annonser på ny fane-side bidrar til å holde Brave gratis. Hvis du bruker <ph name="SITE_NAME"/>, støtter du Braves misjon. Deaktiver dem når som helst. <ph name="LINK_BEGIN"/>Lær mer<ph name="LINK_END"/>.</translation>
 <translation id="5810241219736298115">Annonser på ny fane-side bidrar til å holde Brave gratis. Hvis du bruker dem, støtter du Braves misjon. <ph name="LINK_BEGIN"/>Lær mer<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">STATISTIKK</translation>
+<translation id="1368293912421988271">Sponset</translation>
+<translation id="149263073689134304">Bidra til å støtte Braves mål om å bygge et uavhengig, brukerorientert nett med sponsede annonser. Vi måler annonseytelse privat, uten å identifisere deg. <ph name="LINK_BEGIN"/>Les mer/Valg for å avstå<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Krypterte videosamtaler med Brave Talk</translation>
 <translation id="2671474274417808910">Samtaler der personvernet står i fokus</translation>
 <translation id="2100665198270190500">TALK</translation>
@@ -2671,6 +2687,7 @@
 <translation id="1896472873031845605">Globale innstillinger</translation>
 <translation id="7205939464631857223">Fjern alle blokkerte elementer</translation>
 <translation id="3440043456924990296">Innstillinger administrert av organisasjonen.</translation>
+<translation id="5039804452771397117">Tillat</translation>
 <translation id="7053983685419859001">Blokkér</translation>
 <translation id="5716230673298034837">Tillat alle</translation>
 <translation id="5279600392753459966">Blokker alle</translation>
@@ -2953,6 +2970,7 @@ eksisterende fanen</translation>
 <translation id="7858444547014304753">Ugyldig kjøps-ID</translation>
 <translation id="2016076837307423164">Kunne ikke hente legitimasjon</translation>
 <translation id="3890481923176188801">Fant ikke kjøpet</translation>
+<translation id="8025164445716957021">Brave-oppsummering</translation>
 <translation id="5713644099811900409">Brave-konto</translation>
 <translation id="2906576968270573525">Logg inn eller opprett en Brave-konto</translation>
 <translation id="6972754398087986839">Kom i gang</translation>

@@ -1,16 +1,19 @@
 diff --git a/components/sync/base/features.cc b/components/sync/base/features.cc
-index 47806c5968e2dd722301d37617189c95d718196a..833270df396854b38c68f9c24ff8bbb53f7ba52d 100644
+index 134b76777595b55e7af29b3f547687d3881082ad..6d3985e7d58b1d31d336510ab41d7218fd94471e 100644
 --- a/components/sync/base/features.cc
 +++ b/components/sync/base/features.cc
-@@ -68,6 +68,7 @@ BASE_FEATURE(kReplaceSyncPromosWithSignInPromos,
- );
+@@ -35,9 +35,7 @@ BASE_FEATURE(kSyncNotebook, base::FEATURE_DISABLED_BY_DEFAULT);
  
- bool IsReplaceSyncPromosWithSignInPromosEnabled() {
-+  if ((true)) return false;
- #if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
-   return true;
- #else
-@@ -99,7 +100,7 @@ DEFINE_SYNC_AUTOFILL_AI_FEATURE(kSyncAccountSettings);
+ BASE_FEATURE(kSyncJourney, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+-BASE_FEATURE_WITH_COUNTRY_RESTRICTIONS(kSyncAutofillEntitySuppression,
+-                                       base::FEATURE_ENABLED_FOR_COUNTRIES,
+-                                       "us");
++BASE_OVERRIDDEN_FEATURE(kSyncAutofillEntitySuppression, base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ #if !BUILDFLAG(IS_CHROMEOS) && !BUILDFLAG(IS_IOS)
+ BASE_FEATURE(kUnoPhase2FollowUp, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -84,7 +82,7 @@ DEFINE_SYNC_AUTOFILL_AI_FEATURE(kSyncAccountSettings);
  DEFINE_SYNC_AUTOFILL_AI_FEATURE(kSyncAutofillValuable);
  #endif
  

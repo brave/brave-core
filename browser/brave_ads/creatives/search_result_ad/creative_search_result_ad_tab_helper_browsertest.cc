@@ -17,6 +17,7 @@
 #include "brave/components/brave_ads/core/browser/service/ads_service.h"
 #include "brave/components/brave_ads/core/browser/service/test/ads_service_mock.h"
 #include "brave/components/brave_ads/core/mojom/brave_ads.mojom-forward.h"
+#include "brave/components/brave_ads/core/public/prefs/pref_names.h"
 #include "brave/components/constants/brave_paths.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ssl/cert_verifier_browser_test.h"
@@ -37,6 +38,7 @@
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "net/test/embedded_test_server/request_handler_util.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "url/gurl.h"
 
 // pnpm test brave_browser_tests --filter=BraveAds*
@@ -268,6 +270,21 @@ IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
   EXPECT_EQ(url, web_contents->GetVisibleURL());
 }
 
+IN_PROC_BROWSER_TEST_F(
+    BraveAdsCreativeSearchResultAdTabHelperTest,
+    DoesNotTriggerSearchResultAdEventWhenSponsoredAdsDisabled) {
+  ScopedTestingAdsServiceSetter scoped_setter(&ads_service());
+  GetPrefs()->SetBoolean(prefs::kSponsoredEnabled, false);
+
+  EXPECT_CALL(ads_service(), TriggerSearchResultAdEvent).Times(0);
+
+  const GURL url = GetSearchResultUrl();
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
+  content::WebContents* web_contents =
+      chrome_test_utils::GetActiveWebContents(this);
+  EXPECT_EQ(url, web_contents->GetVisibleURL());
+}
+
 IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
                        IncognitoBrowser) {
   const GURL url = GetURL(kAllowedDomain, kSearchResultUrlPath);
@@ -424,7 +441,7 @@ IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
   const GURL url =
       https_server().GetURL(kAllowedDomain, kSearchResultClickedUrlPath);
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url, WindowOpenDisposition::kNewBackgroundTab,
+      browser(), url, ui::mojom::WindowOpenDisposition::kNewBackgroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
 
   run_loop.Run();
@@ -464,7 +481,7 @@ IN_PROC_BROWSER_TEST_F(BraveAdsCreativeSearchResultAdTabHelperTest,
   const GURL url =
       https_server().GetURL(kAllowedDomain, kSearchResultClickedUrlPath);
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
-      browser(), url, WindowOpenDisposition::kNewWindow,
+      browser(), url, ui::mojom::WindowOpenDisposition::kNewWindow,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
 
   run_loop.Run();

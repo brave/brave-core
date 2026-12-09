@@ -1,0 +1,26 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Size popups shown in the phone popup sheet to the sheet.
+
+      The sheet fixes the popup's width to its own and caps the height to the
+      space left in it. Other popups keep upstream's bounds.
+    after_function_impl:
+      function_name: ExtensionActionPopupContents::SetUpNewMainFrame
+      code: |-
+        MaybeApplyBravePopupSheetBounds(render_frame_host);
+
+  - description: |-
+      Forward declare MaybeApplyBravePopupSheetBounds().
+
+      Defined in //brave/browser/ui/android/extensions:chromium_impl.
+    add_after_includes:
+      code: |-
+        namespace extensions {
+        void MaybeApplyBravePopupSheetBounds(
+            content::RenderFrameHost* render_frame_host);
+        }  // namespace extensions

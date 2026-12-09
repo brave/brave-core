@@ -1,0 +1,21 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description:
+      Copy the notarized app to `orig_paths.output` when packaging is disabled.
+    regex:
+      re_pattern: |-
+        (await asyncio\.wait_for\(\s*_package_and_maybe_notarize_distributions\(.*?\),\s*timeout=[^\n]*\n\s*\))
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+                elif 'dest_dir' in locals():
+                    # Copy the notarized app to the orig_paths.output dir where the user expects it.
+                    commands.copy_files(dest_dir, orig_paths.output)
+
+  - description: Load the Brave chromium_src override.
+    inline_chromium_src_override:
+      file: //brave/chromium_src/chrome/installer/mac/signing/pipeline.py

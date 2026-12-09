@@ -51,6 +51,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 To lahko spremenite tudi pozneje na <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Več o storitvi Widevine</translation>
+<translation id="3318169548229684688">Prenesti model za prepoznavanje govora (<ph name="DOWNLOAD_SIZE"/>) za obdelavo govora v tej napravi</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> vas prosi, da</translation>
 <translation id="3218385319396786393">Samodejno predvajanje je blokirano na tej strani</translation>
 <translation id="4988333904713528597">Vedno dovoli samodejno predvajanje na <ph name="HOST"/></translation>
@@ -92,6 +93,9 @@ To lahko spremenite tudi pozneje na <ph name="SETTINGS_EXTENIONS_LINK"/>.</trans
 <translation id="2638041073279639246">Odpri povezavo v zasebnem oknu z uporabo brskalnika Tor</translation>
 <translation id="3425600262621021599">Odpri povezave v zasebnem oknu Brave z uporabo brskalnika Tor</translation>
 <translation id="474217410105706308">Izklop zvoka zavihka</translation>
+<translation id="9157697743260533322">Nastavitev samodejnih posodobitev za vse uporabnike ni uspela (napaka pri zagonu predhodnega preverjanja: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">Nastavitev samodejnih posodobitev za vse uporabnike ni uspela (napaka pri izvajanju predhodnega preverjanja: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">Podrobnosti napake:</translation>
 <translation id="2804710924397009224">Skrij ikono storitve Brave Rewards</translation>
 <translation id="5029193871181468990">Skrij ikono Brave Rewards</translation>
 <translation id="2808103541110899519">Skrij ikono denarnice Brave Wallet</translation>
@@ -418,6 +422,8 @@ se lahko izteče. Ali ga želite obnoviti?</translation>
 <translation id="3718176486689879621">Vsebniki so barvno označeni zavihki brskalnika, ki vaše podatke o brskanju, kot so piškotki, predpomnilnik in shramba spletnega mesta, izolirajo v ločene kontekste. <ph name="BEGIN_LINK"/>Več o tem<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">Omogoči vsebnike</translation>
 <translation id="4858772568604670131">Za vsebnike vedno uporabi mini ikono</translation>
+<translation id="2150010384574112029">Odpri nove zavihke v</translation>
+<translation id="6240821072888636753">Vprašaj vsakič</translation>
 <translation id="7773735778926921278">Dodajte nov vsebnik</translation>
 <translation id="8900907990448657776">Uredite vsebnik</translation>
 <translation id="7900511996284443779">Izbrišite vsebnik</translation>
@@ -613,6 +619,8 @@ se lahko izteče. Ali ga želite obnoviti?</translation>
 <translation id="3540231253392253941">Za potisna sporočila uporabite Googlove storitve</translation>
 <translation id="2224032129673914306">Pomensko iskanje po zgodovini</translation>
 <translation id="6045998903985162478">Indeksirajte strani, ki jih obiščete, da jih boste lahko enostavno našli v zgodovini, odprtih zavihkih in Leo.</translation>
+<translation id="3962946446120925966">Prepoznavanje govora na napravi</translation>
+<translation id="6408242130028978631">Prenesite model za prepoznavanje govora (<ph name="DOWNLOAD_SIZE"/>), da bodo lahko spletna mesta obdelovala govor na tej napravi. Izklopite to nastavitev, če želite model odstraniti.</translation>
 <translation id="5813105074916486721">Lokalna hramba zgodovine</translation>
 <translation id="5671611745062206644">Kako dolgo Brave lokalno shranjuje vašo zgodovino brskanja</translation>
 <translation id="7184510058087008090">1 dan</translation>
@@ -626,7 +634,7 @@ se lahko izteče. Ali ga želite obnoviti?</translation>
 <translation id="933652931229970927">Samodejno pošiljanje diagnostičnih poročil</translation>
 <translation id="8868426106596092089">Pomagajte izboljšati stabilnost izdelka Brave s samodejnim pošiljanjem diagnostičnih poročil, ko se brskalnik Brave zruši ali zamrzne</translation>
 <translation id="4891600875049212418">Ko obiščete občutljiva spletna mesta, preklopite v Nezabeleženi način</translation>
-<translation id="1022603984240541480">Pokaži obvestilo o prilagajanju nastavitev zasebnosti na združljivih spletnih mestih</translation>
+<translation id="377654578483958889">Pokaži obvestilo o prilagajanju nastavitev zasebnosti na združljivih spletnih mestih</translation>
 <translation id="3528176629974273019">Omogoča Brave, da samodejno predlaga (in prilagodi) nastavitve zasebnosti, specifične za spletno mesto.</translation>
 <translation id="2740687181110647855">Orodje za prilagoditev nastavitev zasebnosti</translation>
 <translation id="509873765238158442">Blokiraj Microsoft Recall</translation>
@@ -794,8 +802,6 @@ ponovno uporabo sinhronizacije, boste morali ustvariti nov račun in posamično 
 <translation id="811745063252080651">Rešite CAPTCHA, da zahtevate most.</translation>
 <translation id="6936835573742749135">Ni mogoče zahtevati CAPTCHA. Poskusi znova kasneje.</translation>
 <translation id="2653659639078652383">Pošlji</translation>
-<translation id="1294350054292274934">Samo razreši naslove .onion v oknih Tor</translation>
-<translation id="4745128937437681681">Storitve Onion ne bodo na voljo zunaj oken Tor</translation>
 <translation id="6305528566126073902">Za ogled zaščitenega pretočnega videa in druge vsebine v brskalniku uporabite komponento Widevine za upravljanje digitalnih pravic (DRM).</translation>
 <translation id="1314131187310290315">Razširitve Manifest V2</translation>
 <translation id="2488433650767270565">Naslednje razširitve Manifest V2 bodo odstranjene iz spletne trgovine Chrome, vendar so še vedno podprte v Brave. Preklopite, da prenesete in namestite ali odstranite.</translation>
@@ -817,7 +823,6 @@ ponovno uporabo sinhronizacije, boste morali ustvariti nov račun in posamično 
 <translation id="6942354363301686374">Razširitve (brez nadomestne možnosti)</translation>
 <translation id="702381242110464396">Razširitve (nadomestna možnost za Brave Wallet)</translation>
 <translation id="4718664830805652430">Privzeta osnovna valuta</translation>
-<translation id="7992507032049865603">Privzeta osnovna kriptovaluta</translation>
 <translation id="3044369626313583722">Prikaži gumb denarnice Brave</translation>
 <translation id="7568430944629653319">Omogoči odkrivanje NFT</translation>
 <translation id="970496996377628529">Samodejno dodajte NFT-je, ki jih imate, v denarnico z uporabo API-jev tretjih oseb.</translation>
@@ -1022,4 +1027,9 @@ ponovno uporabo sinhronizacije, boste morali ustvariti nov račun in posamično 
 <translation id="6578040791557152233">Naloži sliko profila po meri</translation>
 <translation id="9222124079546967592">Odstrani sliko profila po meri</translation>
 <translation id="6058660912941570282">Brave ne more uporabiti te datoteke. Izberite drugo sliko in poskusite znova.</translation>
+<translation id="378611282717571199">Najboljša ujemanja za "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4785998536350006000">Iskanje: "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4445964943162061557">To je eksperimentalna funkcija, ki morda ne bo vedno delovala pravilno.</translation>
+<translation id="1755255740225670707">najboljše ujemanje</translation>
+<translation id="8445477278091207244">najboljša ujemanja</translation>
 </translationbundle>

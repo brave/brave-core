@@ -1,0 +1,30 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Add the use_brave_vertical_tab accessors.
+
+      The bubble should use a different border arrow per tab position: TOP_RIGHT
+      in horizontal tab and TOP_LEFT in vertical tab (see
+      TabSearchBubbleHost::ShowTabSearchBubble()). GetTabSearchPosition() is
+      not changed because it's called from many places and could add
+      unexpected regressions; one boolean flag is added instead.
+    add_to_public:
+      class_name: TabSearchBubbleHost
+      code: |-
+        void set_use_brave_vertical_tab() {
+          use_brave_vertical_tab_ = true;
+        }
+        bool use_brave_vertical_tab() const {
+          return use_brave_vertical_tab_;
+        }
+
+  - description: |-
+      Add the use_brave_vertical_tab_ flag.
+    add_to_protected:
+      class_name: TabSearchBubbleHost
+      code: |-
+        bool use_brave_vertical_tab_ = false;

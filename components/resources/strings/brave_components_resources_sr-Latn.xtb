@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">Lista za čitanje</translation>
 <translation id="4590997608186539865">Plejlista</translation>
 <translation id="8027460023387054992">Sažimanje ćaskanja</translation>
-<translation id="8730621377337864115">Gotovo</translation>
-<translation id="730042046912793465">Ovo je</translation>
-<translation id="2055363275850890030">Privatni prozor</translation>
-<translation id="9133213713928851646">Brave ne pamti šta radite u privatnom prozoru. Sajtovi koje posećujete neće se pojaviti u vašoj istoriji, a kolačići nestaju kada završite. Imajte u vidu da vas privatni prozori ne čine potpuno anonimnim onlajn.</translation>
-<translation id="5280085559200511517">Brave nikad ne pamti šta radite u privatnom prozoru. Saajtovi koje posećujete neće se pojaviti u vašoj istoriji. Kolačići, podaci sa formi i podaci sa sajtova nestaju čim zatvorite sve otvorene privatne prozore. Imajte na umu da vaša aktivnost i dalje može biti vidljiva vašem internet provajderu, pasivnim posmatračima mreže ili vašem poslodavcu (ako koristite radnu mašinu ili mrežu).</translation>
-<translation id="2517912602053665378">Za još veću privatnost, otvorite privatni prozor uz Tor.</translation>
-<translation id="8759753423332885148">Saznajte više.</translation>
-<translation id="8611976753572844841">Privatni prozor uz povezivanje sa Tor pregledačem</translation>
-<translation id="1645589858096839236">Brave ne čuva aktivnost pregledanja u privatnom proyoru. Uz povezivanje sa Tor pregledačem, sajtovima postaje teže da vide vašu pravu IP adresu, a posmatračima mreže da vide koje sajtove posećujete. Međutim, ako vaša lična bezbednost zavisi od toga da ostanete anonimni, umesto toga koristite Tor pregledač.</translation>
-<translation id="7919374705736538787">Pretražujte privatno pomoću pretraživača</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">Uz privatnu pretragu, Brave će koristiti DuckDuckGo za pretrage u privatnim prozorima. DuckDuckGo ne prati vašu istoriju pretrage, tako da možete da pretražujete privatno.</translation>
-<translation id="1925197199485958903">U privatnom prozoru pomoću Tor pregledača, DuckDuckGo je podrazumevani pretraživač. Neke druge popularne pretraživače teže je koristiti uz Tor. DuckDuckGo ne prati vašu istoriju pretrage – uz Tor, oni čak ne znaju ni vašu IP adresu.</translation>
-<translation id="4371533307685765155">Pretražujte pomoću pretraživača DuckDuckGo</translation>
-<translation id="548478195417408221">Neka privatni prozor bude još privatniji</translation>
-<translation id="3294503279952534143">Ovaj privatni prozor je još privatniji</translation>
-<translation id="6126226144537295436">uz povezivanje sa Tor pregledačem</translation>
-<translation id="8541421872680304667">Tor sakriva vašu IP adresu od sajtova koje posećujete tako što preusmerava vaše podatke pregledanja veba pomoću nekoliko Tor servera pre nego što stigne do vaše destinacije. Tor može da uspori pregledanje veba i neki sajtovi možda uopšte neće raditi.</translation>
-<translation id="8897548669448660973">Korišćenje privatnih prozora menja samo ono što Brave radi na vašem uređaju – ne menja ničije ponašanje. Tor skriva vašu IP adresu na sajtovima koje posećujete i donekle otežava, ali ne i onemogućava, da vaš pružalac internet usluga ili poslodavac vide koje sajtove posećujete. Otvorite privatni prozor pomoću Tor pregledača iz menija ili pomoću [[ key ]].</translation>
-<translation id="6975708438781948564">Saznajte više o Tor pregledatču u Brave-u</translation>
-<translation id="4712050378540986986">Status Tor pregledača</translation>
-<translation id="1939334281379458295">Tor je uspešno povezan</translation>
+<translation id="1493864413507930903">Tor veza je uspostavljena</translation>
 <translation id="8030169304546394654">Nije povezan</translation>
 <translation id="2701204441419443612">Još uvek se povezuje…</translation>
 <translation id="8813986611396294203">Tor mreža je trenutno malo sporija</translation>
 <translation id="2795840524629682765">Tor veza nije uspela</translation>
-<translation id="9102894004288640876">Tor se povezuje... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">Imate problema sa povezivanjem? Probajte <ph name="BEGIN_LINK"/>da isključite<ph name="END_LINK"/> privatni prozor pomoću Tor pregledača i ponovo ga uključite u podešavanjima.</translation>
+<translation id="5156472750652749040">Pokretanje Tor usluge <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">Otvorite <ph name="BEGIN_LINK"/>podešavanja Brave-a<ph name="END_LINK"/>, isključite privatni prozor pomoću Tor pregledača, a zatim ga ponovo uključite.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>Još uvek imate problema?<ph name="END_BOLD"/> Probajte da koristite <ph name="BEGIN_BRIDGES_LINK"/>mostove<ph name="END_BRIDGES_LINK"/> ili se <ph name="BEGIN_SUPPORT_LINK"/>obratite podršci<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">Obratite se podršci.</translation>
+<translation id="408336132633586393">Privatni prozor</translation>
+<translation id="3536812033901548623">Tor prozor</translation>
+<translation id="4005777494997050678">Sakrij informacije</translation>
+<translation id="6907033119777296762">Prikaži informacije</translation>
+<translation id="944340256927461196">Ne ostavljajte trag na svom uređaju</translation>
+<translation id="2063044449012253966">Sajtovi koje posećujete u privatnim prozorima neće se pojavljivati u vašoj istoriji. Kolačići, podaci iz obrasca i podaci sa sajtova nestaju kada se svi privatni prozori zatvore.</translation>
+<translation id="7395764193745523646">Vidljivost pregledanja veba</translation>
+<translation id="8435098045013317895">Imajte u vidu da — čak i u privatnim prozorima — vaša aktivnost pregledanja veba i dalje može biti vidljiva vašem ISP-u, posmatračima mreže ili vašem poslodavcu (ako koristite poslovni uređaj/mrežu).</translation>
+<translation id="809108739754887762">Bezbednost i anonimnost</translation>
+<translation id="2517912602053665378">Za još veću privatnost, otvorite privatni prozor uz Tor.</translation>
+<translation id="3084785415910541247">O Tor prozorima</translation>
+<translation id="3834838357000243521">Uz Tor povezivanje sajtovima je teže da vide vašu pravu IP adresu, a posmatračima mreže da vide koje sajtove posećujete.</translation>
+<translation id="198090922595821447">Ako vaša lična bezbednost zavisi od toga da ostanete anonimni, koristite Tor Browser.</translation>
 <translation id="4272382368346338917">Dodatni filteri</translation>
 <translation id="8949292968394988358">Upozorenje: Previše uključenih filtera smanjiće brzinu rada</translation>
 <translation id="8686201964111147748">Ukupno blokiranih oglasa i praćenja:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">Ova stranica je stranica sa greškom. Ona se ne može prijaviti kao sajt koji ne funkcioniše.</translation>
 <translation id="6367576083705149078">Ako date informacije za kontakt, one će biti sačuvane za buduće prijave.</translation>
 <translation id="6806248680442980382">Hvala što doprinosite tome da Brave bude bolji za sve. Ova prijava će sadržati samo informacije koje su neophodne da bismo ispravili problem na ovom sajtu.</translation>
+<translation id="8759753423332885148">Saznajte više.</translation>
 <translation id="8731661215617360873">Izaberite jednu opciju</translation>
 <translation id="2805770823691782631">Dodatni detalji</translation>
 <translation id="8447940165862889275">(opciono)</translation>
@@ -350,6 +341,7 @@
 <translation id="3552003743293281224">Depoziti</translation>
 <translation id="3866249974567520381">Opis</translation>
 <translation id="8605272644314973683">Brave nagrade su</translation>
+<translation id="8730621377337864115">Gotovo</translation>
 <translation id="298067735430872465">Zarade od oglasa</translation>
 <translation id="1418534671788496616">Prikaži istoriju depozita</translation>
 <translation id="3412655388715513818">Izuzmi ovaj sajt</translation>
@@ -905,7 +897,7 @@ other {Zarađujete gledajući <ph name="COUNT_BEGIN"/># oglasa<ph name="COUNT_EN
 <translation id="1939235910515558387">Podesite Brave novačanik za nekoliko minuta</translation>
 <translation id="5844138175312846408">Već imate novčanik?</translation>
 <translation id="772643556080081594">Treba mi novčanik samo za gledanje</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave i logotip Brave-a su registrovani žigovi kompanije Brave Software, Inc. Ostali nazivi proizvoda i logotipi mogu biti žigovi njihovih kompanija. Sva prava su zadržana.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave i logotip Brave-a su registrovani žigovi kompanije Brave Software, Inc. Ostali nazivi proizvoda i logotipi mogu biti žigovi njihovih kompanija. Sva prava su zadržana.</translation>
 <translation id="7501957181231305652">ili</translation>
 <translation id="375882617301124395">Napravite rezervnu kopiju svog kripto novčanika</translation>
 <translation id="5024543173656851695">Razumem da neću moći da pristupim svom kripto novčaniku ako izgubim reči za oporavak.</translation>
@@ -948,6 +940,11 @@ other {Zarađujete gledajući <ph name="COUNT_BEGIN"/># oglasa<ph name="COUNT_EN
 <translation id="4362717653795263052">Vrati primarne kripto naloge</translation>
 <translation id="3038077262567136741">Unesite frazu za oporavak da biste vratili svoj kripto nalog na Brave novčaniku.</translation>
 <translation id="955918646509748368">Uneta fraza za oporavak je nevažeća.</translation>
+<translation id="7496330898672236908">Ova fraza za oporavak ne odgovara vašem novčaniku. Proverite frazu i pokušajte ponovo.</translation>
+<translation id="3798792138617904098">Ukloniti uvezene naloge?</translation>
+<translation id="2960631345291747230">Vaša fraza za oporavak ne obuhvata rezervnu kopiju uvezenih naloga. Biće uklonjeni iz Brave novčanika, a možete trajno izgubiti pristup njihovim sredstvima ako niste sačuvali rezervnu kopiju njihovih privatnih ključeva.</translation>
+<translation id="8898583604592472741">Ukloni naloge</translation>
+<translation id="1577629163207045190">Ukucajte „<ph name="CONFIRMATION_PHRASE"/>“ da biste potvrdili.</translation>
 <translation id="8107437138787377150">Nalepi frazu za oporavak iz privremene memorije</translation>
 <translation id="4811736040444856406">Prikaži frazu za oporavak</translation>
 <translation id="4359319875297001084">Želite li da uvezete iz zastarelih Brave kripto novčanika?</translation>
@@ -1048,6 +1045,8 @@ other {Zarađujete gledajući <ph name="COUNT_BEGIN"/># oglasa<ph name="COUNT_EN
 <translation id="42126664696688958">Izvezi</translation>
 <translation id="1366855498335432549">Deponuj</translation>
 <translation id="3852653589653889099">Sakrij nalog</translation>
+<translation id="7894551779794125350">Prikaži nalog</translation>
+<translation id="4905092798795191201">Otkrij</translation>
 <translation id="790104325876206743">Podešavanja naloga</translation>
 <translation id="8856844353253421399">Poslednji put ažurirano <ph name="TIME_AGO"/> назад</translation>
 <translation id="6322030314101903925">Nema dostupnih sredstava</translation>
@@ -1085,13 +1084,6 @@ other {Zarađujete gledajući <ph name="COUNT_BEGIN"/># oglasa<ph name="COUNT_EN
 <translation id="3586931643579894722">Sakrij detalje</translation>
 <translation id="7702907602086592255">Domen</translation>
 <translation id="3586752056660754651">Potpišite</translation>
-<translation id="4217653732094303705">Javni enkripcioni ključ</translation>
-<translation id="3484981968509595506">Decentralizovana aplikacija traži vaš javni ključ za šifrovanje</translation>
-<translation id="2300240008330189182"><ph name="URL"/> traži vaš javni ključ za šifrovanje za novčanik. Ako ste saglasni da date ovaj ključ, sajt će moći da vam sastavlja šifrovane poruke.</translation>
-<translation id="3340247553212049934">Pruži</translation>
-<translation id="1619778919922494944">Ova decentralizovana aplikacija želi da pročita ovu poruku da bi dovršila vaš zahtev</translation>
-<translation id="714506544401754321">Dešifruj poruku</translation>
-<translation id="5039804452771397117">Dozvoli</translation>
 <translation id="9032898664193335413">Želite li da dozvolite ovoj aplikaciji da troši vaš <ph name="TOKEN_SYMBOL"/>?</translation>
 <translation id="854606191596163710">Ako date ovu dozvolu, dozvoljavate ovoj aplikaciji da povuče vaša sredstva (<ph name="VALUE"/>) i automatizuje transakcije umesto vas.</translation>
 <translation id="8786100550345425552">Izmeni dozvole</translation>
@@ -1300,6 +1292,12 @@ other {Zarađujete gledajući <ph name="COUNT_BEGIN"/># oglasa<ph name="COUNT_EN
 <translation id="4642769870132666012">Sledeća transakcija</translation>
 <translation id="6917555475950364314">Prethodna transakcija</translation>
 <translation id="5305367377612487857">Odbij <ph name="QUEUE_LENGTH"/> transakcije</translation>
+<translation id="4710049353908799000">Postavi odobrenje za sve</translation>
+<translation id="2796975414977418832">Ovo omogućava korisniku ispod da prenese svaki NFT koji posedujete u ovoj kolekciji. To uključuje i sve NFT-ove koje kasnije primite.</translation>
+<translation id="1056898198331236512">Upozorenje</translation>
+<translation id="5152736799984934236">Dati ovom sajtu pristup svim vašim NFT-ovima?</translation>
+<translation id="8574800409133185056">Upravo ćete dozvoliti adresi <ph name="ADDRESS"/> da prenese svaki NFT u ovom novčaniku, uključujući i sve koje kasnije primite.</translation>
+<translation id="6303123556343351243">Ipak potvrdi</translation>
 <translation id="4378475168089649292">Lanac blokova</translation>
 <translation id="1904295039023858291">Standard tokena</translation>
 <translation id="9033453977881595182">Identifikacioni broj tokena</translation>
@@ -1741,7 +1739,6 @@ other {Zarađujete gledajući <ph name="COUNT_BEGIN"/># oglasa<ph name="COUNT_EN
 <translation id="9136462955850040542">Kompatibilno je sa NFT-ovima na platformama Solana (SPL) i Ethereum (ERC-721).</translation>
 <translation id="137671950541962857">Sakupljeno</translation>
 <translation id="8849001918648564819">Skriveno</translation>
-<translation id="4905092798795191201">Otkrij</translation>
 <translation id="6167809958646114660">Ne prikazuj u novčaniku</translation>
 <translation id="6948667383954749033">Označi da nije nepoželjno</translation>
 <translation id="5810047320613496595">Nepoželjno</translation>
@@ -1899,6 +1896,19 @@ other {Zarađujete gledajući <ph name="COUNT_BEGIN"/># oglasa<ph name="COUNT_EN
 <translation id="1591562245178063882">Ovog meseca</translation>
 <translation id="2781977263564899470">Nabavite fizičku karticu</translation>
 <translation id="3388543273143324626">Koristite u prodavnicama i na bankomatima</translation>
+<translation id="1985213995572254005">Verifikuj karticu</translation>
+<translation id="2337014485668045971">Pre nego što možete da vidite brojeve kartice ili trošite pomoću Brave Rewards kartice, Brave mora da potvrdi da ste to vi. Ovo traje oko 2 minuta.</translation>
+<translation id="2132090614799678284">Neophodno za izdavanje kartice</translation>
+<translation id="2354133342061642694">Ista provera identiteta kao za svaku debitnu karticu — tako da samo vi možete da trošite sa svog Brave Rewards stanja.</translation>
+<translation id="2340304584696196212">Lična karta sa fotografijom i selfi</translation>
+<translation id="7719863206024859058">Unesite nekoliko podataka, fotografišite pasoš ili vozačku dozvolu i napravite selfi.</translation>
+<translation id="7244819353903542664">Nastavlja se u novoj kartici</translation>
+<translation id="3250021779826199434">Završite tamo, a zatim ponovo otvorite Brave novčanik. Odobrena verifikacija otključava brojeve kartice na ovoj kartici.</translation>
+<translation id="2605643000790781969">Vaš pregledač. Vaš novčanik. Vaš novac.</translation>
+<translation id="1926189282107219647">Brave novčanik drži vaše kartice, kripto i Rewards na jednom mestu. Vaša Brave Rewards kartica radi svuda gde se prihvata Mastercard. Novčanik sa samostalnim čuvanjem podržava Ethereum, EVM lance, Solanu, Filecoin, Bitcoin i drugo.</translation>
+<translation id="983684149370309991">Započnite sa novim nalogom</translation>
+<translation id="4607493634052853691">Podesite Brave novčanik za nekoliko minuta.</translation>
+<translation id="7030074826345647106">Uvezite frazu za oporavak iz bilo kog novčanika.</translation>
 <translation id="3155170474926428993">Tor pokretač</translation>
 <translation id="3745016858329272300">Opšte informacije</translation>
 <translation id="4045404575593562245">Kontrolni događaji Tor-a</translation>
@@ -2243,13 +2253,12 @@ other {Zarađujete gledajući <ph name="COUNT_BEGIN"/># oglasa<ph name="COUNT_EN
 <translation id="3934503473603661122">Zdravo, zovem se Leo. Ja sam asistent zasnovan na veštačkoj inteligenciji u potpunosti hostovan od strane kompanije Brave. Pokreće me Grok 4.7, xAI-jev vrhunski model rezonovanja na Amazon Bedrock-u. Grok 4.7 se poslužuje preko Brave-ove bezbedne AWS infrastrukture.<ph name="LINK_BEFORE"/>Saznajte više<ph name="LINK_AFTER"/></translation>
 <translation id="8983215701788462580">Zdravo, zovem se Leo. Ja sam asistent zasnovan na veštačkoj inteligenciji u potpunosti hostovan od strane kompanije Brave. Pokreće me GPT Luna, OpenAI-jev brz model sa niskom latencijom na Amazon Bedrock-u. GPT Luna se poslužuje preko Brave-ove bezbedne AWS infrastrukture.<ph name="LINK_BEFORE"/>Saznajte više<ph name="LINK_AFTER"/></translation>
 <translation id="5278969721580944810">Zdravo, zovem se Leo. Ja sam asistent zasnovan na veštačkoj inteligenciji u potpunosti hostovan od strane kompanije Brave. Pokreće me GPT 5.6 Terra, OpenAI-jev uravnoteženi produkcioni model na Amazon Bedrock Mantle. GPT 5.6 Terra se poslužuje preko Brave-ove bezbedne AWS infrastrukture.<ph name="LINK_BEFORE"/>Saznajte više<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">Zdravo, zovem se Leo. Ja sam asistent zasnovan na veštačkoj inteligenciji u potpunosti hostovan od strane kompanije Brave. Pokreće me Mistral Large, model koji je kreirala kompanija Mistral kako bih bio efikasan i primenljiv na mnoge slučajeve upotrebe. Mistral Large se hostuje na Brave-ovoj sopstvenoj bezbednoj infrastrukturi.<ph name="LINK_BEFORE"/>Saznajte više<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">Zdravo, zovem se Leo. Ja sam asistent zasnovan na veštačkoj inteligenciji u potpunosti hostovan od strane kompanije Brave. Pokreće me Claude Haiku, model koji je kreirala kompanija Anthropic kako bi omogućila razgovorne zadatke i zadatke obrade teksta. Claude Haiku se hostuje na Brave-ovoj sopstvenoj bezbednoj infrastrukturi.<ph name="LINK_BEFORE"/>Saznajte više<ph name="LINK_AFTER"/></translation>
 <translation id="5475035333915581972">Zdravo, zovem se Leo. Ja sam asistent zasnovan na veštačkoj inteligenciji u potpunosti hostovan od strane kompanije Brave. Pokreće me Qwen 3.8 Flash Next, model koji je kreirala kompanija Alibaba Cloud kako bih bio efikasan i primenljiv na mnoge slučajeve upotrebe. Qwen 3.8 Flash Next se hostuje na Brave-ovoj sopstvenoj bezbednoj infrastrukturi.<ph name="LINK_BEFORE"/>Saznajte više<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">Zdravo, zovem se Leo. Ja sam asistent zasnovan na veštačkoj inteligenciji u potpunosti hostovan od strane kompanije Brave. Pokreće me Deepseek V3.2, model koji je kreirala kompanija Deepseek kako bih bio efikasan i primenljiv na mnoge slučajeve upotrebe. Deepseek V3.2 se hostuje na Brave-ovoj sopstvenoj bezbednoj infrastrukturi.<ph name="LINK_BEFORE"/>Saznajte više<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">Zdravo, zovem se Leo. Ja sam asistent zasnovan na veštačkoj inteligenciji u potpunosti hostovan od strane kompanije Brave. Pokreće me GLM 5.3, model koji je kreirala kompanija Z.ai kako bi bio efikasan i primenljiv na mnoge slučajeve upotrebe. GLM 5.3 se hostuje na Brave-ovoj sopstvenoj bezbednoj infrastrukturi.<ph name="LINK_BEFORE"/>Saznajte više<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">Zdravo, zovem se Leo. Ja sam asistent zasnovan na veštačkoj inteligenciji u potpunosti hostovan od strane kompanije Brave. Pokreće me Claude Opus, model koji je kreirala kompanija Anthropic kako bi omogućila razgovorne zadatke i zadatke obrade teksta. Claude Opus se hostuje na Brave-ovoj sopstvenoj bezbednoj infrastrukturi.<ph name="LINK_BEFORE"/>Saznajte više<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">Zdravo, zovem se Leo. Ja sam asistent zasnovan na veštačkoj inteligenciji u potpunosti hostovan od strane kompanije Brave. Pokreće me GLM-4-7-Flash, model koji je kreirala kompanija Zhipu AI kako bih bio efikasan i primenljiv na mnoge slučajeve upotrebe. GLM-4-7-Flash se hostuje na Brave-ovoj sopstvenoj bezbednoj infrastrukturi.<ph name="LINK_BEFORE"/>Saznajte više<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">Zdravo, zovem se Leo. Ja sam asistent zasnovan na veštačkoj inteligenciji u potpunosti hostovan od strane kompanije Brave. Pokreće me Kimi K2.5, model koji je kreirala kompanija Moonshot AI kako bih bio efikasan i primenljiv na mnoge slučajeve upotrebe. Kimi K2.5 se hostuje na Brave-ovoj sopstvenoj bezbednoj infrastrukturi.<ph name="LINK_BEFORE"/>Saznajte više<ph name="LINK_AFTER"/></translation>
-<translation id="3484076625906498634">Zdravo, zovem se Leo. Ja sam asistent zasnovan na veštačkoj inteligenciji u potpunosti hostovan od strane kompanije Brave. Pokreće me Nemotron Nano 3 30B, model koji je kreirala kompanija NVIDIA kako bih bio efikasan i primenljiv na mnoge slučajeve upotrebe. Nemotron Nano 3 30B se hostuje na Brave-ovoj sopstvenoj bezbednoj infrastrukturi.<ph name="LINK_BEFORE"/>Saznajte više<ph name="LINK_AFTER"/></translation>
 <translation id="2965634373697869601">Zdravo, zovem se Leo. Ja sam asistent zasnovan na veštačkoj inteligenciji u potpunosti hostovan od strane kompanije Brave. Pokreće me Brave Ocelot, model koji je kreirala kompanija Brave kako bih rezimirao veb stranice. Brave Ocelot se hostuje na Brave-ovoj sopstvenoj bezbednoj infrastrukturi.<ph name="LINK_BEFORE"/>Saznajte više<ph name="LINK_AFTER"/></translation>
 <translation id="963346402440669081">Premijum</translation>
 <translation id="5807427080183870259">Lokalno</translation>
@@ -2389,8 +2398,8 @@ other {Zarađujete gledajući <ph name="COUNT_BEGIN"/># oglasa<ph name="COUNT_EN
 <translation id="7465032796278724624">Verifikovano privatno uz NEAR AI TEE</translation>
 <translation id="8782867266498869301">Model se dinamički menja kako bi koristio najbolji za zadatak</translation>
 <translation id="7348809809749151120">Brzo • Pretraga</translation>
+<translation id="7711013627639951065">Brzo • Pretraga • Vizija • Alatke</translation>
 <translation id="3213834013136637671">Pretraga • Vizija</translation>
-<translation id="2793458212460902934">Brzo • Pretraga • Alatke</translation>
 <translation id="5276681919620506371">Pretraga • Alatke</translation>
 <translation id="7434375176361995333">Rezimea • Brzo</translation>
 <translation id="3965507912994218570">Podešavanja asistenta Leo</translation>
@@ -2451,6 +2460,7 @@ other {Zarađujete gledajući <ph name="COUNT_BEGIN"/># oglasa<ph name="COUNT_EN
 <translation id="6671495933530132209">Kopiraj sliku</translation>
 <translation id="6864459304226931083">Preuzmi sliku</translation>
 <translation id="6323406350879995440">Otvori na kartici</translation>
+<translation id="7937103756031239024">Preuzmi sve datoteke</translation>
 <translation id="6332876390231524389">Sadržaj trenutne kartice</translation>
 <translation id="6397861830483632092">Otvorene kartice…</translation>
 <translation id="802080272588201037">Obeleživači…</translation>
@@ -2463,6 +2473,8 @@ other {Zarađujete gledajući <ph name="COUNT_BEGIN"/># oglasa<ph name="COUNT_EN
 <translation id="6287023598025162715">Novi razgovor</translation>
 <translation id="7230502562132448519">Filtriraj razgovore</translation>
 <translation id="821070843380699990">Pokušajte drugu pretragu</translation>
+<translation id="241415280196701326">Nedavni radni prostori</translation>
+<translation id="5388053981690151266">Nova konverzacija u ovom radnom prostoru</translation>
 <translation id="7097822247923237815">Privremeno ćaskanje</translation>
 <translation id="7481750859362986254">Ovaj ćaskanje neće biti sačuvano u vašoj istoriji niti će koristiti bilo kakva prilagođavanja ili memorije asistenta Leo.</translation>
 <translation id="4238305333951712482">Memorija ažurirana: <ph name="MEMORY_CONTENT"/></translation>
@@ -2487,7 +2499,9 @@ other {Zarađujete gledajući <ph name="COUNT_BEGIN"/># oglasa<ph name="COUNT_EN
 <translation id="8266605059880650542">Beleženje informacija o stranici za kasnije</translation>
 <translation id="5103625298494362646">Režim Agenta funkcioniše sa modelima koji podržavaju alate. Neodgovarajući modeli su skriveni sa ove liste.</translation>
 <translation id="3397808797783614750">Omogućavanje AI da automatski pretražuje umesto vas može izazvati štetne, nepredviđene posledice po vašu privatnost, finansije i onlajn komunikacije. <ph name="LINK_BEFORE"/>Saznajte više<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Pregledanje pomoću Leo AI</translation>
 <translation id="4522025297473237294">Bezbednosno upozorenje</translation>
+<translation id="717245811623757038">Zahtev za dozvolu za alatku</translation>
 <translation id="6077070599873946984">Brave AI zahteva vašu dozvolu za: <ph name="TOOL_LABEL"/></translation>
 <translation id="908175046303050847">Brave AI želi da izvrši **<ph name="TOOL_NAME"/>** na **<ph name="SITE_ORIGIN"/>**</translation>
 <translation id="4163837693685963037">Radnja je detektovana kao potencijalno nesaglasna sa vašim zahtevom:</translation>
@@ -2620,6 +2634,8 @@ other {Zarađujete gledajući <ph name="COUNT_BEGIN"/># oglasa<ph name="COUNT_EN
 <translation id="2910653812138226931">Oglasi na stranici nove kartice pomažu da Brave ostane besplatan. Ako koristite <ph name="SITE_NAME"/>, podržavate misiju Brave-a. Onemogućite ih bilo kada. <ph name="LINK_BEGIN"/>Saznajte više<ph name="LINK_END"/>.</translation>
 <translation id="5810241219736298115">Oglasi na stranici nove kartice pomažu da Brave ostane besplatan. Ako ih koristite, podržavate misiju Brave-a. <ph name="LINK_BEGIN"/>Saznajte više<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">STATISTIKA</translation>
+<translation id="1368293912421988271">Sponzorisano</translation>
+<translation id="149263073689134304">Pomozite u podršci Brave-ove misije za izgradnju nezavisnog Veba usmerenog na korisnika pomoću sponzorisanih oglasa. Merimo učinak oglasa privatno, bez identifikovanja vas. <ph name="LINK_BEGIN"/>Saznajte više/Opcije isključivanja<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Koristite Brave razgovor za šifrovane video pozive</translation>
 <translation id="2671474274417808910">Pozivi u kojima je prioritet privatnost</translation>
 <translation id="2100665198270190500">RAZGOVOR</translation>
@@ -2672,6 +2688,7 @@ other {Zarađujete gledajući <ph name="COUNT_BEGIN"/># oglasa<ph name="COUNT_EN
 <translation id="1896472873031845605">Opšta podešavanja</translation>
 <translation id="7205939464631857223">Izbriši sve blokirane elemente</translation>
 <translation id="3440043456924990296">Podešavanja kojima upravlja organizacija</translation>
+<translation id="5039804452771397117">Dozvoli</translation>
 <translation id="7053983685419859001">Blokiraj</translation>
 <translation id="5716230673298034837">Dozvoli sve</translation>
 <translation id="5279600392753459966">Blokiraj sve</translation>
@@ -2952,6 +2969,7 @@ Hajde da vas povežemo!</translation>
 <translation id="7858444547014304753">Nevažeći ID kupovine</translation>
 <translation id="2016076837307423164">Preuzimanje akreditiva nije uspelo</translation>
 <translation id="3890481923176188801">Kupovina nije pronađena</translation>
+<translation id="8025164445716957021">Brave rezime</translation>
 <translation id="5713644099811900409">Nalog na Brave-u</translation>
 <translation id="2906576968270573525">Prijavite se ili kreirajte nalog na Brave-u</translation>
 <translation id="6972754398087986839">Početak</translation>

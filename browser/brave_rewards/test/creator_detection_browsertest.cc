@@ -11,6 +11,7 @@
 #include "base/check.h"
 #include "base/memory/raw_ref.h"
 #include "base/test/bind.h"
+#include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/test/test_future.h"
 #include "base/timer/timer.h"
@@ -32,6 +33,7 @@
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_navigation_observer.h"
 #include "net/dns/mock_host_resolver.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 
 #if !BUILDFLAG(IS_ANDROID)
 #include "chrome/browser/resource_coordinator/lifecycle_unit_state.mojom.h"
@@ -363,15 +365,15 @@ IN_PROC_BROWSER_TEST_F(CreatorDetectionBrowserTest, YouTubeDetection) {
   }
 
   {
-    // Page reload.
-    TestFuture<std::string> future;
-    TabHelperObserver observer(GetRewardsTabHelper(), future.GetCallback());
+    // Page reload. The tab helper clears the creator on commit and then
+    // detects it again, so wait for the id to be re-detected.
     auto* web_contents = chrome_test_utils::GetActiveWebContents(this);
     web_contents->GetController().Reload(content::ReloadType::NORMAL, true);
     EXPECT_TRUE(WaitForLoadStop(web_contents));
-    WaitForTimeout();
-    EXPECT_EQ(GetRewardsTabHelper().GetPublisherIdForTab(),
-              "youtube#channel:987654321");
+    ASSERT_TRUE(base::test::RunUntil([&]() {
+      return GetRewardsTabHelper().GetPublisherIdForTab() ==
+             "youtube#channel:987654321";
+    }));
   }
 
   {
@@ -459,7 +461,7 @@ IN_PROC_BROWSER_TEST_F(CreatorDetectionBrowserTest, ClearsCreatorOnDiscard) {
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
       browser(),
       embedded_https_test_server().GetURL("example-creator.com", "/"),
-      WindowOpenDisposition::kNewBackgroundTab,
+      ui::mojom::WindowOpenDisposition::kNewBackgroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   TabStripModel* const tab_strip_model = browser()->tab_strip_model();
   tabs::TabInterface* const tab =

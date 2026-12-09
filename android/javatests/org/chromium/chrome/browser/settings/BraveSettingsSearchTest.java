@@ -19,7 +19,7 @@ import static androidx.test.espresso.matcher.ViewMatchers.withText;
 import static org.hamcrest.CoreMatchers.allOf;
 import static org.hamcrest.Matchers.equalToIgnoringCase;
 
-import static org.chromium.ui.test.util.ViewUtils.onViewWaiting;
+import static org.chromium.base.test.transit.ViewFinder.waitForView;
 
 import android.os.Bundle;
 import android.view.View;
@@ -46,6 +46,7 @@ import org.chromium.base.test.util.Restriction;
 import org.chromium.brave.browser.customize_menu.CustomizeBraveMenu;
 import org.chromium.brave.browser.customize_menu.MenuItemData;
 import org.chromium.chrome.browser.BraveRewardsPolicy;
+import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.flags.ChromeSwitches;
 import org.chromium.chrome.browser.tracing.settings.DeveloperSettings;
 import org.chromium.chrome.browser.widget.quickactionsearchandbookmark.utils.BraveSearchWidgetUtils;
@@ -191,9 +192,8 @@ public class BraveSettingsSearchTest {
 
         // Support section
 
-        // Disabled — see https://github.com/brave/brave-browser/issues/57196
-        // clearAndTypeIntoSearch("Rate Brave");
-        // assertSearchResult("Rate Brave");
+        clearAndTypeIntoSearch("Rate Brave");
+        assertSearchResult("Rate Brave", "Support");
 
         // About section
         // "Developer options" visibility depends on channel/pref, so it is covered separately by
@@ -249,6 +249,30 @@ public class BraveSettingsSearchTest {
         // Brave Shields & privacy => Lock Private tabs when you leave Brave
         // clearAndTypeIntoSearch("Lock Private tabs");
         // assertSearchResult("Lock Private tabs");
+    }
+
+    @Test
+    @SmallTest
+    @Feature({"Preferences"})
+    @EnableFeatures(ChromeFeatureList.HTTPS_FIRST_BALANCED_MODE)
+    @DisableFeatures(BraveFeatureList.HTTPS_BY_DEFAULT)
+    public void testHttpsFirstModeSearchable() {
+        mSettingsActivityTestRule.startSettingsActivity();
+
+        // Matches both the sub-page entry and the switch on that sub-page.
+        typeIntoSearch("Always use secure connections");
+        assertOneOfSearchResultsIs("Always use secure connections", "Brave Shields & privacy");
+    }
+
+    @Test
+    @SmallTest
+    @Feature({"Preferences"})
+    @EnableFeatures(BraveFeatureList.HTTPS_BY_DEFAULT)
+    public void testHttpsFirstModeNotSearchable_HttpsByDefaultEnabled() {
+        mSettingsActivityTestRule.startSettingsActivity();
+
+        typeIntoSearch("Always use secure connections");
+        assertSearchResultEmpty();
     }
 
     /**
@@ -1138,9 +1162,6 @@ public class BraveSettingsSearchTest {
         clearAndTypeIntoSearch("Preload pages");
         assertSearchResultEmpty();
 
-        clearAndTypeIntoSearch("Lock Private tabs");
-        assertSearchResultEmpty();
-
         clearAndTypeIntoSearch("password was compromised");
         assertSearchResultEmpty();
 
@@ -1385,7 +1406,7 @@ public class BraveSettingsSearchTest {
      * be active (search_query_container visible), then confirms no preference-title views exist.
      */
     private void assertSearchResultEmpty() {
-        onViewWaiting(withId(R.id.search_query_container)).check(matches(isDisplayed()));
+        waitForView(withId(R.id.search_query_container)).onView().check(matches(isDisplayed()));
         // Scope to the results (detail) pane: the main-list (header) pane always shows preference
         // titles, so an unscoped check would never observe an empty result set (151 two-pane).
         onView(allOf(withResourceEntryName("title"), inSearchResultsPane())).check(doesNotExist());
@@ -1393,7 +1414,8 @@ public class BraveSettingsSearchTest {
 
     private void assertSearchResultDoesNotContain(String text) {
         // Ensure the results RecyclerView is visible before asserting absence.
-        onViewWaiting(allOf(withId(R.id.recycler_view), inSearchResultsPane()))
+        waitForView(allOf(withId(R.id.recycler_view), inSearchResultsPane()))
+                .onView()
                 .check(matches(isDisplayed()));
         onView(allOf(withText(text), withResourceEntryName("title"), inSearchResultsPane()))
                 .check(doesNotExist());
@@ -1417,10 +1439,8 @@ public class BraveSettingsSearchTest {
         if (sectionHeader != null) {
             // Section headers have id=0 (invalid resource ID), so we match by text only, scoped to
             // the results (detail) pane so a same-named main-list item can't satisfy the check.
-            onViewWaiting(
-                            allOf(
-                                    withText(equalToIgnoringCase(sectionHeader)),
-                                    inSearchResultsPane()))
+            waitForView(allOf(withText(equalToIgnoringCase(sectionHeader)), inSearchResultsPane()))
+                    .onView()
                     .check(matches(isDisplayed()));
         }
         // Match specifically the preference title TextView (resource entry name "title").
@@ -1429,11 +1449,12 @@ public class BraveSettingsSearchTest {
         // works across package boundaries.
         // equalToIgnoringCase: settings search is case-insensitive, so callers may pass
         // lowercase search terms while the indexed title uses different capitalisation.
-        onViewWaiting(
+        waitForView(
                         allOf(
                                 withText(equalToIgnoringCase(text)),
                                 withResourceEntryName("title"),
                                 inSearchResultsPane()))
+                .onView()
                 .check(matches(isDisplayed()));
     }
 
@@ -1448,7 +1469,8 @@ public class BraveSettingsSearchTest {
      * the current section, and verifies the title appears in the correct one.
      */
     private void assertOneOfSearchResultsIs(String title, String sectionHeader) {
-        onViewWaiting(allOf(withId(R.id.recycler_view), inSearchResultsPane()))
+        waitForView(allOf(withId(R.id.recycler_view), inSearchResultsPane()))
+                .onView()
                 .check(
                         (view, e) -> {
                             if (e != null) throw e;
@@ -1492,7 +1514,8 @@ public class BraveSettingsSearchTest {
      * page and its sub-page land under one header. The summary is what distinguishes them.
      */
     private void assertSearchResultWithSummary(String title, String summary) {
-        onViewWaiting(allOf(withId(R.id.recycler_view), inSearchResultsPane()))
+        waitForView(allOf(withId(R.id.recycler_view), inSearchResultsPane()))
+                .onView()
                 .check(
                         (view, e) -> {
                             if (e != null) throw e;
@@ -1589,25 +1612,28 @@ public class BraveSettingsSearchTest {
      * text as an autocomplete suggestion.
      */
     private void clickSearchResult(String text) {
-        onViewWaiting(
+        waitForView(
                         allOf(
                                 withText(equalToIgnoringCase(text)),
                                 withResourceEntryName("title"),
                                 inSearchResultsPane()))
+                .onView()
                 .perform(click());
     }
 
     /** Asserts that a preference row with the given title is visible on the current screen. */
     private void assertPreferenceTitleDisplayed(String text) {
-        onViewWaiting(allOf(withText(equalToIgnoringCase(text)), withResourceEntryName("title")))
+        waitForView(allOf(withText(equalToIgnoringCase(text)), withResourceEntryName("title")))
+                .onView()
                 .check(matches(isDisplayed()));
     }
 
     private void typeIntoSearch(String query) {
         // search_box is the always-visible placeholder; clicking it calls enterSearchState()
         // which hides search_box and makes search_query_container + search_query visible.
-        onViewWaiting(withId(R.id.search_box)).perform(click());
-        onViewWaiting(withId(R.id.search_query))
+        waitForView(withId(R.id.search_box)).onView().perform(click());
+        waitForView(withId(R.id.search_query))
+                .onView()
                 .perform(click(), typeText(query), closeSoftKeyboard());
     }
 

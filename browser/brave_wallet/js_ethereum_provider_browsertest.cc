@@ -3,10 +3,14 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+#include "brave/components/brave_wallet/renderer/js_ethereum_provider.h"
+
 #include <memory>
 #include <optional>
+#include <string_view>
 
 #include "base/functional/callback_helpers.h"
+#include "base/memory/weak_ptr.h"
 #include "base/path_service.h"
 #include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
@@ -16,6 +20,7 @@
 #include "brave/components/brave_wallet/browser/test_utils.h"
 #include "brave/components/brave_wallet/browser/wallet_data_files_installer.h"
 #include "brave/components/brave_wallet/common/brave_wallet_types.h"
+#include "brave/components/brave_wallet/renderer/v8_helper.h"
 #include "brave/components/constants/brave_paths.h"
 #include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
@@ -25,13 +30,18 @@
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "content/public/browser/web_contents.h"
+#include "content/public/renderer/render_frame.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/content_mock_cert_verifier.h"
+#include "content/public/test/render_view_test.h"
 #include "extensions/buildflags/buildflags.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
+#include "third_party/blink/public/web/web_frame.h"
+#include "third_party/blink/public/web/web_local_frame.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "url/gurl.h"
 
 #if BUILDFLAG(ENABLE_EXTENSIONS)
@@ -68,6 +78,38 @@ std::string NonWriteableScriptProperty(const std::string& property) {
          !(window.ethereum.%s === "brave");)",
       property, property);
 }
+
+// Resolves with the provider's chain id once it equals `chain_id`. The check
+// and the listener registration run in one JS task, so a change cannot slip
+// between them. The event arguments are used because the provider updates its
+// cached chainId after firing the events. `connect` is needed too: until the
+// provider's first chain id lookup returns, chainId is empty, and that lookup
+// may already see the new chain, which fires `connect` and suppresses the
+// following `chainChanged`.
+std::string WaitForChainIdScript(const std::string& provider,
+                                 const std::string& chain_id) {
+  return absl::StrFormat(
+      R"(new Promise((resolve) => {
+           const expected = '%s';
+           const provider = window.%s;
+           if (provider.chainId === expected) {
+             resolve(expected);
+             return;
+           }
+           provider.on('chainChanged', (id) => {
+             if (id === expected) {
+               resolve(id);
+             }
+           });
+           provider.on('connect', (info) => {
+             if (info.chainId === expected) {
+               resolve(info.chainId);
+             }
+           });
+         }))",
+      chain_id, provider);
+}
+
 std::string NonWriteableScriptMethod(const std::string& provider,
                                      const std::string& method) {
   return absl::StrFormat(
@@ -129,7 +171,7 @@ class JSEthereumProviderBrowserTest : public InProcessBrowserTest {
   }
 
   void ReloadAndWaitForLoadStop() {
-    chrome::Reload(browser(), WindowOpenDisposition::kCurrentTab);
+    chrome::Reload(browser(), ui::mojom::WindowOpenDisposition::kCurrentTab);
     ASSERT_TRUE(content::WaitForLoadStop(web_contents()));
   }
 
@@ -524,13 +566,16 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, OnlyWriteOwnProperty) {
 
   const std::string get_chain_id = "window.ethereum.chainId";
 
-  ASSERT_EQ(content::EvalJs(primary_main_frame(), get_chain_id).ExtractString(),
+  ASSERT_EQ(content::EvalJs(primary_main_frame(),
+                            WaitForChainIdScript("ethereum", "0x1")),
             "0x1");
 
-  GetJsonRpcService()->SetNetwork(
-      "0xaa36a7", brave_wallet::mojom::CoinType::ETH, std::nullopt);
-  // Needed so ChainChangedEvent observers run
-  base::RunLoop().RunUntilIdle();
+  ASSERT_TRUE(GetJsonRpcService()->SetNetwork(
+      "0xaa36a7", brave_wallet::mojom::CoinType::ETH, std::nullopt));
+  // The chain change reaches the renderer asynchronously, so wait for it.
+  ASSERT_EQ(content::EvalJs(primary_main_frame(),
+                            WaitForChainIdScript("ethereum", "0xaa36a7")),
+            "0xaa36a7");
   EXPECT_EQ(content::EvalJs(primary_main_frame(), get_chain_id).ExtractString(),
             "0xaa36a7");
 
@@ -544,10 +589,14 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, OnlyWriteOwnProperty) {
                 .ExtractString(),
             "0x89");
 
-  GetJsonRpcService()->SetNetwork("0x4", brave_wallet::mojom::CoinType::ETH,
-                                  std::nullopt);
-  // Needed so ChainChangedEvent observers run
-  base::RunLoop().RunUntilIdle();
+  // 0x1 is used because 0x4 is not a known chain.
+  ASSERT_TRUE(GetJsonRpcService()->SetNetwork(
+      "0x1", brave_wallet::mojom::CoinType::ETH, std::nullopt));
+  // Wait for the Brave provider to receive the chain change, then check that
+  // the overwritten window.ethereum was left alone.
+  ASSERT_EQ(content::EvalJs(primary_main_frame(),
+                            WaitForChainIdScript("braveEthereum", "0x1")),
+            "0x1");
   EXPECT_EQ(content::EvalJs(primary_main_frame(), get_chain_id).ExtractString(),
             "0x89");
 }
@@ -622,6 +671,49 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, Iframe3P) {
   }
 }
 
+// Page script must not run while providers are installed: a getter on a
+// property only they use can remove the frame in the middle of the navigation
+// commit, which Blink doesn't expect and crashes the renderer. The getter is
+// defined on the window of a sandboxed iframe without allow-scripts, then a
+// same-origin navigation with allow-scripts reuses that window and installs the
+// providers. Resolves with the number of times the getter ran.
+IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest,
+                       PageScriptDoesNotRunDuringInstall) {
+  RestoreWallet();
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), https_server_.GetURL("/simple.html")));
+  // The providers touch these properties only if they get installed.
+  ASSERT_TRUE(content::EvalJs(primary_main_frame(),
+                              "!!window.braveEthereum && !!window.braveSolana")
+                  .ExtractBool());
+
+  for (const char* property : {"braveEthereum", "braveSolana"}) {
+    SCOPED_TRACE(property);
+    EXPECT_EQ(0,
+              content::EvalJs(primary_main_frame(), absl::StrFormat(R"(
+          new Promise((resolve) => {
+            let runs = 0;
+            const f = document.createElement('iframe');
+            f.sandbox = 'allow-same-origin';
+            f.src = location.href;
+            document.body.appendChild(f);
+            Object.defineProperty(f.contentWindow, '%s', {
+              get() {
+                ++runs;
+                f.remove();
+                return 1;
+              }
+            });
+            f.onload = () => resolve(runs);
+            f.sandbox = 'allow-same-origin allow-scripts';
+            f.src = location.href + '?2';
+          }))",
+                                                                    property)));
+    // The renderer must have survived the install.
+    EXPECT_EQ(2, content::EvalJs(primary_main_frame(), "1 + 1"));
+  }
+}
+
 IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, SecureContextOnly) {
   RestoreWallet();
   // Secure context HTTPS server
@@ -648,4 +740,78 @@ IN_PROC_BROWSER_TEST_F(JSEthereumProviderBrowserTest, SecureContextOnly) {
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
   EXPECT_TRUE(
       content::EvalJs(primary_main_frame(), kEvalEthereum).ExtractBool());
+}
+
+// The installer is called directly, not from DidClearWindowObject(), so that a
+// frame removed by the test doesn't also reach Blink code that doesn't expect
+// it.
+class EthereumFrameRemovalTest : public content::RenderViewTest {
+ public:
+  void SetUp() override {
+    content::RenderViewTest::SetUp();
+    LoadHTMLWithUrlOverride(
+        R"(<html><body><iframe id="child"></iframe></body></html>)",
+        "https://example.test");
+    blink::WebFrame* child = GetMainFrame()->FirstChild();
+    ASSERT_TRUE(child);
+    lifetime_observer_ =
+        std::make_unique<brave_wallet::RenderFrameLifetimeObserver>(
+            content::RenderFrame::FromWebFrame(child->ToWebLocalFrame()));
+  }
+
+  void TearDown() override {
+    lifetime_observer_.reset();
+    content::RenderViewTest::TearDown();
+  }
+
+ protected:
+  // Makes `property` of the child's window a getter that removes the child,
+  // installs, and checks that the getter didn't run.
+  void ExpectInstallDoesNotRunGetter(std::string_view property) {
+    ExecuteJavaScriptForTests(absl::StrFormat(
+        R"((() => {
+          const f = document.getElementById('child');
+          window.getterRuns = 0;
+          Object.defineProperty(f.contentWindow, '%s', {
+            get() { ++window.getterRuns; f.remove(); }
+          });
+        })())",
+        property));
+    base::WeakPtr<content::RenderFrame> frame =
+        lifetime_observer_->GetWeakPtr();
+    ASSERT_TRUE(frame.get());
+
+    brave_wallet::JSEthereumProvider::Install(
+        /*install_ethereum_provider=*/true,
+        /*allow_overwrite_window_ethereum_provider=*/false, frame);
+
+    EXPECT_NE(nullptr, frame.get());
+    int runs = -1;
+    ASSERT_TRUE(
+        ExecuteJavaScriptAndReturnIntValue(u"window.getterRuns", &runs));
+    EXPECT_EQ(0, runs);
+  }
+
+  std::unique_ptr<brave_wallet::RenderFrameLifetimeObserver> lifetime_observer_;
+};
+
+TEST_F(EthereumFrameRemovalTest, DoesNotRunBraveEthereumGetter) {
+  ExpectInstallDoesNotRunGetter("braveEthereum");
+}
+
+TEST_F(EthereumFrameRemovalTest, DoesNotRunEthereumGetter) {
+  ExpectInstallDoesNotRunGetter("ethereum");
+}
+
+// An installer that runs after another one that removed the frame is called
+// with a frame that is already gone.
+TEST_F(EthereumFrameRemovalTest, SkipsAFrameThatIsAlreadyGone) {
+  base::WeakPtr<content::RenderFrame> frame = lifetime_observer_->GetWeakPtr();
+  ASSERT_TRUE(frame.get());
+  ExecuteJavaScriptForTests("document.getElementById('child').remove()");
+  ASSERT_EQ(nullptr, frame.get());
+
+  brave_wallet::JSEthereumProvider::Install(
+      /*install_ethereum_provider=*/true,
+      /*allow_overwrite_window_ethereum_provider=*/false, frame);
 }

@@ -1,0 +1,19 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//build/config/ui.gni")
+
+assert(toolkit_views && use_aura)
+
+source_set("renderer_context_menu") {
+  sources = [
+    "brave_render_view_context_menu_views.cc",
+    "brave_render_view_context_menu_views.h",
+  ]
+
+  public_deps = [ "//chrome/browser/ui/views/renderer_context_menu" ]
+
+  deps = [ "//base" ]
+}

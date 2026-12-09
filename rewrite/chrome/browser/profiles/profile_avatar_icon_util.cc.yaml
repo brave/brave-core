@@ -1,0 +1,91 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Count Brave's avatars among the default ones on desktop.
+
+      Brave's avatar resources are numbered from 56 on, so a change in
+      upstream's count must be reviewed against them.
+    regex:
+      pattern: 'constexpr size_t kDefaultAvatarIconsCount = 56;'
+      replace:
+        'constexpr size_t kDefaultAvatarIconsCount = 56 +
+        kBraveDefaultAvatarIconsCount;'
+
+  - description: |-
+      Keep Brave's avatars out of the size of upstream's icon table.
+
+      Brave's avatars come from their own table, so upstream's holds only the
+      Chromium ones.
+    regex:
+      re_pattern:
+        '(constexpr size_t kDefaultAvatarIconResourcesCount
+        =\s+kDefaultAvatarIconsCount - kPlaceholderAvatarIndex);'
+      replace: |-
+        \1 -
+            kBraveDefaultAvatarIconsCount;
+
+  - description: "Start the modern avatars at Brave's own."
+    regex:
+      re_pattern:
+        '(size_t GetModernAvatarIconStartIndex\(\) \{\s*#if [^\n]*\n\s*return
+        )GetPlaceholderAvatarIndex\(\) \+ 1;'
+      replace: '\1GetBraveAvatarIconStartIndex();'
+
+  - description: "Look Brave's avatar indices up in Brave's table."
+    regex:
+      re_pattern:
+        '(GetDefaultAvatarIconResourceInfo\(size_t index\)
+        \{\s*CHECK\(IsDefaultAvatarIconIndex\(index\)\) << index;\n)'
+      replace: |
+        \1  if (const IconResourceInfo* brave_icon =
+                  GetBraveDefaultAvatarIconResourceInfo(index)) {
+            return brave_icon;
+          }
+
+  - description: "Use Brave's guest avatar icon."
+    preempt_function_impl:
+      function_name: GetGuestAvatar
+      return_if: 'true'
+      return_value:
+        'ui::ImageModel::FromVectorIcon(GetBraveGuestAvatarIcon(),
+        ui::kColorIcon, size)'
+
+  - description: "Use Brave's placeholder avatar image against any background."
+    preempt_function_impl:
+      function_name: GetPlaceholderAvatarIconVisibleAgainstBackground
+      return_if: 'true'
+      return_value: "ui::ResourceBundle::GetSharedInstance().GetImageNamed(\
+        GetPlaceholderAvatarIconResourceID())"
+
+  - description: "Use Brave's placeholder avatar image, whatever the colours."
+    preempt_function_impl:
+      function_name: GetPlaceholderAvatarIconWithColors
+      return_if: 'true'
+      return_value: "ui::ResourceBundle::GetSharedInstance().GetImageNamed(\
+        GetPlaceholderAvatarIconResourceID())"
+
+  - description: |-
+      Accept the placeholder avatar's URL as a default avatar.
+
+      Brave lets users pick the placeholder avatar, which Chromium doesn't.
+    preempt_function_impl:
+      function_name: IsDefaultAvatarIconUrl
+      code: |-
+        if (url == GetPlaceholderAvatarIconUrl()) {
+          *icon_index = GetPlaceholderAvatarIndex();
+          return true;
+        }
+
+  - description: |-
+      Label the generic avatar with Brave's placeholder avatar name.
+
+      The avatar selector shows it for signed-out profiles.
+    regex:
+      re_pattern:
+        '(base::DictValue
+        GetDefaultProfileAvatarIconAndLabel\([^}]*?l10n_util::GetStringUTF16\(\s*)profiles::GetDefaultAvatarLabelResourceIDAtIndex\(index\)'
+      replace: '\1IDS_BRAVE_AVATAR_LABEL_PLACEHOLDER'

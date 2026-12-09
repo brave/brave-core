@@ -9,6 +9,7 @@
 #include <string>
 #include <vector>
 
+#include "base/memory/weak_ptr.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "content/public/renderer/render_frame.h"
 #include "content/public/renderer/render_frame_observer.h"
@@ -17,6 +18,7 @@
 #include "gin/wrappable.h"
 #include "mojo/public/cpp/bindings/receiver.h"
 #include "mojo/public/cpp/bindings/remote.h"
+#include "v8/include/cppgc/prefinalizer.h"
 
 namespace brave_wallet {
 
@@ -24,6 +26,9 @@ namespace brave_wallet {
 // This class implements cardano.brave object.
 class JSCardanoProvider final : public gin::Wrappable<JSCardanoProvider>,
                                 public content::RenderFrameObserver {
+  // Stops observing the frame before the GC frees this object.
+  CPPGC_USING_PRE_FINALIZER(JSCardanoProvider, Cleanup);
+
  public:
   explicit JSCardanoProvider(content::RenderFrame* render_frame);
   ~JSCardanoProvider() override;
@@ -37,7 +42,7 @@ class JSCardanoProvider final : public gin::Wrappable<JSCardanoProvider>,
       v8::Isolate* isolate) override;
   const gin::WrapperInfo* wrapper_info() const override;
 
-  static void Install(content::RenderFrame* render_frame);
+  static void Install(base::WeakPtr<content::RenderFrame> weak_render_frame);
 
  private:
   bool EnsureConnected();

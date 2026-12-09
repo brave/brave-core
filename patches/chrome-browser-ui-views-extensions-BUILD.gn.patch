@@ -1,0 +1,20 @@
+diff --git a/chrome/browser/ui/views/extensions/BUILD.gn b/chrome/browser/ui/views/extensions/BUILD.gn
+index f08f178a775fbc3ba229e42260399d02cf2d707a..5923478d19b5e2abdf593acd20d7423323d393ed 100644
+--- a/chrome/browser/ui/views/extensions/BUILD.gn
++++ b/chrome/browser/ui/views/extensions/BUILD.gn
+@@ -109,6 +109,7 @@ source_set("extensions_menu_entry_view") {
+     "//url",
+   ]
+   deps = [
++    "//brave/components/vector_icons",
+     "//chrome/app:generated_resources",
+     "//chrome/browser/ui/browser_window",
+     "//chrome/browser/ui/color:color_headers",
+@@ -204,6 +205,7 @@ source_set("extensions_menu_item_view") {
+     "//ui/views",
+   ]
+   deps = [
++    "//brave/components/vector_icons",
+     "//chrome/app:generated_resources",
+     "//chrome/app/vector_icons",
+     "//chrome/browser/profiles:profile",

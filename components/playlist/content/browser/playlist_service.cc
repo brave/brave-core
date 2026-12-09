@@ -30,6 +30,7 @@
 #include "brave/components/playlist/content/browser/type_converter.h"
 #include "brave/components/playlist/core/common/features.h"
 #include "brave/components/playlist/core/common/pref_names.h"
+#include "components/prefs/pref_registry_simple.h"
 #include "components/prefs/pref_service.h"
 #include "components/prefs/scoped_user_pref_update.h"
 #include "components/tabs/public/tab_interface.h"
@@ -100,6 +101,26 @@ PlaylistService::PlaylistService(content::BrowserContext* context,
 }
 
 PlaylistService::~PlaylistService() = default;
+
+// static
+void PlaylistService::RegisterProfilePrefs(PrefRegistrySimple* registry) {
+  auto default_list = mojom::Playlist::New();
+  default_list->id = kDefaultPlaylistID;
+
+  base::DictValue playlists_value;
+  playlists_value.Set(kDefaultPlaylistID, ConvertPlaylistToValue(default_list));
+  registry->RegisterDictionaryPref(kPlaylistsPref, std::move(playlists_value));
+
+  auto order_list = base::ListValue();
+  order_list.Append(kDefaultPlaylistID);
+  registry->RegisterListPref(kPlaylistOrderPref, std::move(order_list));
+
+  registry->RegisterDictionaryPref(kPlaylistItemsPref);
+  registry->RegisterBooleanPref(kPlaylistEnabledPref, true);
+  registry->RegisterBooleanPref(kPlaylistCacheByDefault, true);
+  registry->RegisterStringPref(kPlaylistDefaultSaveTargetListID,
+                               kDefaultPlaylistID);
+}
 
 void PlaylistService::Shutdown() {
   observers_.Clear();
@@ -500,6 +521,19 @@ std::string PlaylistService::GetMediaDetectorScript(const GURL& url) const {
 
 void PlaylistService::SetUpForTesting() const {
   media_detector_component_manager_->SetUseLocalScript();
+}
+
+void PlaylistService::SetDownloadsPausedForTesting(bool paused) {
+  thumbnail_downloader_->SetPauseDownloadForTesting(paused);         // IN-TEST
+  media_file_download_manager_->SetPauseDownloadForTesting(paused);  // IN-TEST
+}
+
+bool PlaylistService::HasPendingThumbnailDownloadsForTesting() const {
+  return thumbnail_downloader_->has_download_requests();
+}
+
+bool PlaylistService::HasPendingMediaFileDownloadsForTesting() const {
+  return media_file_download_manager_->has_download_requests();
 }
 
 void PlaylistService::AddMediaFilesFromActiveTabToPlaylist(
@@ -1310,9 +1344,10 @@ void PlaylistService::CancelQuery(const std::string& query_id) {
   playlist_streaming_->CancelQuery(query_id);
 }
 
-void PlaylistService::OnResponseStarted(const std::string& url,
-                                        const int64_t content_length) {
-  streaming_observer_->OnResponseStarted(url, content_length);
+void PlaylistService::OnResponseStarted(
+    const api_request_helper::ResponseStartedInfo& info) {
+  streaming_observer_->OnResponseStarted(info.final_url.spec(),
+                                         info.content_length);
 }
 
 void PlaylistService::OnDataReceived(api_request_helper::ValueOrError result) {

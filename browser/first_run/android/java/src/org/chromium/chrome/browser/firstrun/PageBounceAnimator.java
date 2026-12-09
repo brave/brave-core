@@ -78,12 +78,15 @@ public class PageBounceAnimator {
                 });
     }
 
+    /** Returns whether a page transition, including its bounce, is in progress. */
+    public boolean isRunning() {
+        return (mPageAnimator != null && mPageAnimator.isRunning())
+                || (mBounceAnimator != null && mBounceAnimator.isRunning());
+    }
+
     /** Animates to the target adapter position with a bouncy overshoot. */
     public void animateToPosition(final int targetPosition) {
-        if (mPageAnimator != null && mPageAnimator.isRunning()) {
-            return;
-        }
-        if (mBounceAnimator != null && mBounceAnimator.isRunning()) {
+        if (isRunning()) {
             return;
         }
 
@@ -95,11 +98,16 @@ public class PageBounceAnimator {
         final int pageWidth =
                 mViewPager.getWidth() - mViewPager.getPaddingLeft() - mViewPager.getPaddingRight();
         final int startX = mRecyclerView.computeHorizontalScrollOffset();
-        final int targetX = targetPosition * pageWidth;
+        // The scroll offset grows towards the next page, except in RTL where it shrinks.
+        final int direction =
+                mRecyclerView.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? -1 : 1;
+        final int targetX = startX + direction * (targetPosition - current) * pageWidth;
         if (pageWidth == 0) {
             mViewPager.setCurrentItem(targetPosition, false);
             return;
         }
+        // The bounce nudges the page back the way it came.
+        final float bounce = Math.signum(targetX - startX) * mAmplitude;
 
         mPageAnimator = ValueAnimator.ofFloat(0f, 1f);
         mPageAnimator.setDuration(ANIMATION_DURATION_MS);
@@ -121,23 +129,23 @@ public class PageBounceAnimator {
                 new AnimatorListenerAdapter() {
                     @Override
                     public void onAnimationEnd(Animator animation) {
-                        playBounce(targetPosition);
+                        playBounce(targetPosition, bounce);
                     }
 
                     @Override
                     public void onAnimationCancel(Animator animation) {
-                        playBounce(targetPosition);
+                        playBounce(targetPosition, bounce);
                     }
                 });
 
         mPageAnimator.start();
     }
 
-    private void playBounce(final int targetPosition) {
+    private void playBounce(final int targetPosition, final float bounce) {
         if (mBounceAnimator != null && mBounceAnimator.isRunning()) {
             mBounceAnimator.cancel();
         }
-        mBounceAnimator = ValueAnimator.ofFloat(0f, mAmplitude, 0f);
+        mBounceAnimator = ValueAnimator.ofFloat(0f, bounce, 0f);
         mBounceAnimator.setDuration(BOUNCE_DURATION_MS);
         mBounceAnimator.addUpdateListener(
                 animation -> {

@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Немесе кейінде өзгертуді <ph name="SETTINGS_EXTENIONS_LINK"/> жасай аласыз.</translation>
 <translation id="6229752134959014186">Widevine туралы толығырақ біліңіз</translation>
+<translation id="3318169548229684688">Осы құрылғыда сөйлеуді өңдеу үшін сөйлеуді тану моделін (<ph name="DOWNLOAD_SIZE"/>) жүктеп алу</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> сізден сұрайды</translation>
 <translation id="3218385319396786393">Бұл бетте автоматты ойнату бұғатталған</translation>
 <translation id="4988333904713528597"><ph name="HOST"/> сайтында автоматты ойнатуға әрқашан рұқсат беру</translation>
@@ -90,6 +91,9 @@
 <translation id="2638041073279639246">Tor арқылы жеке терезеде сілтемені ашу</translation>
 <translation id="3425600262621021599">Open link in Brave жеке терезеде Tor-мен ашу</translation>
 <translation id="474217410105706308">Қойындыны үнсіздендіру</translation>
+<translation id="9157697743260533322">Барлық пайдаланушылар үшін автоматты жаңартуларды орнату мүмкін болмады (алдын ала іске қосу қатесі: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">Барлық пайдаланушылар үшін автоматты жаңартуларды орнату мүмкін болмады (алдын ала орындау қатесі: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">Қате мәліметтері:</translation>
 <translation id="2804710924397009224">Brave Марапаттары белгішесін жасыру</translation>
 <translation id="5029193871181468990">Brave Марапаттары белгішесін жасыру</translation>
 <translation id="2808103541110899519">Brave Әмиян белгішесін жасыру</translation>
@@ -414,6 +418,8 @@
 <translation id="3718176486689879621">Контейнерлер — шолу деректеріңізді, мысалы cookie файлдарын, кэшті және сайт қоймасын бөлек контексттерге оқшаулайтын түспен кодталған браузер қойындылары. <ph name="BEGIN_LINK"/>Көбірек білу<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">Контейнерлерді қосу</translation>
 <translation id="4858772568604670131">Контейнерлер үшін әрқашан шағын белгішені пайдалану</translation>
+<translation id="2150010384574112029">Жаңа қойындыларды ашу орны</translation>
+<translation id="6240821072888636753">Әр жолы сұрау</translation>
 <translation id="7773735778926921278">Жаңа контейнер қосу</translation>
 <translation id="8900907990448657776">Контейнерді өңдеу</translation>
 <translation id="7900511996284443779">Контейнерді жою</translation>
@@ -609,6 +615,8 @@
 <translation id="3540231253392253941">Пуш хабарламалары үшін Google қызметтерін пайдалану</translation>
 <translation id="2224032129673914306">Семантикалық тарих іздеу</translation>
 <translation id="6045998903985162478">Сіз кіретін беттерді индекстеңіз, сонда оларды тарихта, ашық қойындыларда және Лео-да оңай таба аласыз.</translation>
+<translation id="3962946446120925966">Құрылғыдағы сөйлеуді тану</translation>
+<translation id="6408242130028978631">Сайттар сөйлеуді осы құрылғыда өңдей алуы үшін сөйлеуді тану моделін (<ph name="DOWNLOAD_SIZE"/>) жүктеп алыңыз. Модельді жою үшін бұл параметрді өшіріңіз.</translation>
 <translation id="5813105074916486721">Жергілікті тарихты сақтау</translation>
 <translation id="5671611745062206644">Brave шолу тарихыңызды жергілікті түрде қанша уақыт сақтайды</translation>
 <translation id="7184510058087008090">1 күн</translation>
@@ -622,7 +630,7 @@
 <translation id="933652931229970927">Диагностикалық есептерді автоматты түрде жіберу</translation>
 <translation id="8868426106596092089">Brave браузері бұзылған жағдайда Brave өнімінің тұрақтылығын автоматты түрде диагностикалық есептерді жіберу арқылы жақсартуға көмектесіңіз</translation>
 <translation id="4891600875049212418">Сезімтал сайттарға кірген кезде Off-The-Record режиміне өту</translation>
-<translation id="1022603984240541480">Үйлесімді сайттарда Құпиялылық параметрлерін баптау хабарландыруын көрсету</translation>
+<translation id="377654578483958889">Үйлесімді сайттарда құпиялылық параметрлерін баптау хабарландыруын көрсету</translation>
 <translation id="3528176629974273019">Brave-ге сайтқа тән құпиялылық параметрлерін автоматты түрде ұсынуға (және реттеуге) мүмкіндік береді.</translation>
 <translation id="2740687181110647855">Құпиялылық параметрлерін реттеу құралы</translation>
 <translation id="509873765238158442">Microsoft Recall-ды блоктау</translation>
@@ -789,8 +797,6 @@
 <translation id="811745063252080651">Көпір сұрау үшін CAPTCHA шешіңіз.</translation>
 <translation id="6936835573742749135">CAPTCHA сұрау мүмкін емес. Кейінірек қайталап көріңіз.</translation>
 <translation id="2653659639078652383">Жіберу</translation>
-<translation id="1294350054292274934">.onion адресін тек Tor терезелерінде шешіңіз</translation>
-<translation id="4745128937437681681">Onion қызметтері Tor терезелерінен тыс қолжетімді болмайды</translation>
 <translation id="6305528566126073902">Қорғалған видео ағындары мен басқа да контентті браузерде қарау үшін Widevine цифрлық құқықтарды басқару (DRM) компонентін пайдаланыңыз</translation>
 <translation id="1314131187310290315">Manifest V2 кеңейтімдері</translation>
 <translation id="2488433650767270565">Төмендегі Manifest V2 кеңейтімдері Chrome Веб-дүкенінен жойылады, бірақ Brave браузерінде әлі де қолдау табады. Жүктеу, орнату немесе жою үшін ауыстырыңыз.</translation>
@@ -812,7 +818,6 @@
 <translation id="6942354363301686374">Кеңейтімдер (негізгі алмастырғыш жоқ)</translation>
 <translation id="702381242110464396">Кеңейтімдер (негізгі алмастырғыш ретінде Brave Әмияны)</translation>
 <translation id="4718664830805652430">Әдепкі негізгі валюта</translation>
-<translation id="7992507032049865603">Әдепкі негізгі криптовалюта</translation>
 <translation id="3044369626313583722">Brave Әмиян батырмасын көрсету</translation>
 <translation id="7568430944629653319">NFT іздеуді қосу</translation>
 <translation id="970496996377628529">Үшінші тарап API арқылы әмияндағы өзіңізге тиесілі NFT-ларды автоматты түрде қосыңыз.</translation>
@@ -1017,4 +1022,9 @@
 <translation id="6578040791557152233">Реттелетін профиль суретін жүктеу</translation>
 <translation id="9222124079546967592">Реттелетін профиль суретін жою</translation>
 <translation id="6058660912941570282">Brave бұл файлды пайдалана алмайды. Басқа сурет таңдап, қайталап көріңіз.</translation>
+<translation id="378611282717571199">"<ph name="SEARCH_QUERY"/>" сұранысы бойынша ең жақсы сәйкестіктер</translation>
+<translation id="4785998536350006000">"<ph name="SEARCH_QUERY"/>" ізделуде</translation>
+<translation id="4445964943162061557">Бұл эксперименттік функция, сондықтан әрдайым дұрыс жұмыс істей бермеуі мүмкін.</translation>
+<translation id="1755255740225670707">ең жақсы сәйкестік</translation>
+<translation id="8445477278091207244">ең жақсы сәйкестіктер</translation>
 </translationbundle>

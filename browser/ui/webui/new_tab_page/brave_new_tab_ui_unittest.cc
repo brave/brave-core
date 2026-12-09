@@ -4,7 +4,7 @@
  * You can obtain one at http://mozilla.org/MPL/2.0/. */
 
 #include "brave/browser/ui/webui/new_tab_page/brave_new_tab_ui_utils.h"
-#include "components/history/core/browser/top_sites_impl.h"
+#include "components/history/core/browser/top_sites_constants.h"
 #include "components/ntp_tiles/constants.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
@@ -12,7 +12,7 @@ TEST(BraveNewTabUITest, ConstantsTest) {
   // Make sure history/ntp_tiles module has proper constants for our NTP
   // requirements.
   constexpr size_t kBraveMaxNumMostVisited = 12;
-  constexpr size_t kBraveMaxNumCustomLinks = 48;
+  constexpr size_t kBraveMaxNumCustomLinks = 120;
   constexpr size_t kTopSitesNumber = history::kTopSitesNumber;
 
   EXPECT_EQ(kBraveMaxNumMostVisited, kTopSitesNumber);
@@ -38,7 +38,7 @@ TEST(BraveNewTabUITest, TopSiteURLValidation) {
   EXPECT_TRUE(GetValidURLStringForTopSite(&url));
   EXPECT_EQ("https://www.a.com", url);
 
-  // Check failed to make vaile url.
+  // Check failed to make valid url.
   url = "!@";
   EXPECT_FALSE(GetValidURLStringForTopSite(&url));
 

@@ -19,6 +19,10 @@ import { readFile, zipWorkspace } from './file_ops'
 
 export const kReadFileRequest = 'READ_FILE'
 export const kReadFileResponse = 'READ_FILE_RESULT'
+// Sent by the viewer to the workspace once the file it was asked to display
+// has loaded (or couldn't be), so the workspace knows when it can be printed.
+export const kFileDisplayed = 'FILE_DISPLAYED'
+export const kFileDisplayFailed = 'FILE_DISPLAY_FAILED'
 
 interface ReadFileResponse {
   type: typeof kReadFileResponse
@@ -37,6 +41,14 @@ const kScheme = 'chrome-untrusted://'
 export function viewOrigin(origin: string): string {
   return origin.startsWith(kScheme)
     ? origin.replace(kScheme, `${kScheme}view.`)
+    : ''
+}
+
+// chrome-untrusted://view.<uuid>.leo-workspace -> chrome-untrusted://<uuid>.leo-workspace
+export function workspaceOrigin(viewerOrigin: string): string {
+  const viewPrefix = `${kScheme}view.`
+  return viewerOrigin.startsWith(viewPrefix)
+    ? viewerOrigin.replace(viewPrefix, kScheme)
     : ''
 }
 

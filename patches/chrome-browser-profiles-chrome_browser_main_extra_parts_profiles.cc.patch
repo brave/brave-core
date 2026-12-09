@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc b/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
-index a03bb1d3555013e7f20d580be4acf6edf81c202a..86de8b5a51d2412eaf4f37792bc137ef4dd9fce3 100644
+index f22a092359b4d63e552142e7795b18781e19a03f..2cbc8f0869a0c65e15e32553ffd59bb01f705c79 100644
 --- a/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
 +++ b/chrome/browser/profiles/chrome_browser_main_extra_parts_profiles.cc
-@@ -700,7 +700,7 @@ void ChromeBrowserMainExtraPartsProfiles::
+@@ -715,7 +715,7 @@ void ChromeBrowserMainExtraPartsProfiles::
    chromeos_extensions::EnsureBrowserContextKeyedServiceFactoriesBuilt();
  #endif
    extensions::EnsureBrowserContextKeyedServiceFactoriesBuilt();

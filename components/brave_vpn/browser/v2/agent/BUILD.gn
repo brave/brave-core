@@ -16,8 +16,8 @@ static_library("agent") {
     "agent_launcher.cc",
     "agent_launcher.h",
     "agent_launcher_internal.h",
-    "browser_endpoint_impl.cc",
-    "browser_endpoint_impl.h",
+    "agent_setting.cc",
+    "agent_setting.h",
   ]
 
   if (is_mac) {
@@ -81,6 +81,7 @@ source_set("unit_tests") {
   sources = [
     "agent_client_unittest.cc",
     "agent_launcher_unittest.cc",
+    "agent_setting_unittest.cc",
   ]
 
   if (is_mac) {

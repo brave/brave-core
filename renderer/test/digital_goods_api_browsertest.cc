@@ -6,9 +6,8 @@
 #include "base/path_service.h"
 #include "brave/components/constants/brave_paths.h"
 #include "build/build_config.h"
-#include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/test/base/in_process_browser_test.h"
-#include "chrome/test/base/ui_test_utils.h"
+#include "chrome/test/base/chrome_test_utils.h"
+#include "chrome/test/base/platform_browser_test.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/common/content_switches.h"
@@ -18,23 +17,18 @@
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "url/gurl.h"
 
-class DigitalGoodsAPIBrowserTest : public InProcessBrowserTest,
+class DigitalGoodsAPIBrowserTest : public PlatformBrowserTest,
                                    public ::testing::WithParamInterface<bool> {
  public:
   DigitalGoodsAPIBrowserTest()
-      : https_server_(net::EmbeddedTestServer::TYPE_HTTPS) {
-    base::FilePath test_data_dir;
-    base::PathService::Get(brave::DIR_TEST_DATA, &test_data_dir);
-    https_server_.SetSSLConfig(net::EmbeddedTestServer::CERT_OK);
-    https_server_.ServeFilesFromDirectory(test_data_dir);
-  }
+      : https_server_(net::EmbeddedTestServer::TYPE_HTTPS) {}
 
   ~DigitalGoodsAPIBrowserTest() override = default;
 
   bool IsDigitalGoodsAPIEnabled() { return GetParam(); }
 
   void SetUpCommandLine(base::CommandLine* command_line) override {
-    InProcessBrowserTest::SetUpCommandLine(command_line);
+    PlatformBrowserTest::SetUpCommandLine(command_line);
     if (IsDigitalGoodsAPIEnabled()) {
 #if BUILDFLAG(IS_ANDROID)
       command_line->AppendSwitch(
@@ -46,15 +40,19 @@ class DigitalGoodsAPIBrowserTest : public InProcessBrowserTest,
   }
 
   void SetUpOnMainThread() override {
-    InProcessBrowserTest::SetUpOnMainThread();
+    PlatformBrowserTest::SetUpOnMainThread();
 
+    base::FilePath test_data_dir =
+        base::PathService::CheckedGet(brave::DIR_TEST_DATA);
+    https_server_.SetSSLConfig(net::EmbeddedTestServer::CERT_OK);
+    https_server_.ServeFilesFromDirectory(test_data_dir);
     EXPECT_TRUE(https_server_.Start());
     // Map all hosts to localhost.
     host_resolver()->AddRule("*", "127.0.0.1");
   }
 
   content::WebContents* web_contents() {
-    return browser()->tab_strip_model()->GetActiveWebContents();
+    return chrome_test_utils::GetActiveWebContents(this);
   }
 
   content::RenderFrameHost* primary_main_frame() {
@@ -65,11 +63,9 @@ class DigitalGoodsAPIBrowserTest : public InProcessBrowserTest,
   net::EmbeddedTestServer https_server_;
 };
 
-// The API is unavailable in /1 variation even though it should be available.
-// Disabling for now. TODO(https://github.com/brave/brave-browser/issues/37883)
-IN_PROC_BROWSER_TEST_P(DigitalGoodsAPIBrowserTest, DISABLED_DigitalGoods) {
+IN_PROC_BROWSER_TEST_P(DigitalGoodsAPIBrowserTest, DigitalGoods) {
   const GURL url = https_server_.GetURL("/simple.html");
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
+  ASSERT_TRUE(content::NavigateToURL(web_contents(), url));
 
   auto result =
       content::EvalJs(primary_main_frame(), "window.getDigitalGoodsService()");
@@ -87,4 +83,10 @@ IN_PROC_BROWSER_TEST_P(DigitalGoodsAPIBrowserTest, DISABLED_DigitalGoods) {
 
 INSTANTIATE_TEST_SUITE_P(DigitalGoodsAPIBrowserTest,
                          DigitalGoodsAPIBrowserTest,
-                         ::testing::Bool());
+                         ::testing::Values(false));
+
+// TODO(https://github.com/brave/brave-browser/issues/37883): The API remains
+// unavailable with the Blink switch enabled.
+INSTANTIATE_TEST_SUITE_P(DISABLED_WithBlinkSwitch,
+                         DigitalGoodsAPIBrowserTest,
+                         ::testing::Values(true));

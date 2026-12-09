@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/views/frame/browser_native_widget_aura_linux.h b/chrome/browser/ui/views/frame/browser_native_widget_aura_linux.h
+index dd9c65ec8afb9c04f70d650b5c702d6e1ddf82dd..e3ce24526118a5aec8a8ac7b635a7b7f08d1a05f 100644
+--- a/chrome/browser/ui/views/frame/browser_native_widget_aura_linux.h
++++ b/chrome/browser/ui/views/frame/browser_native_widget_aura_linux.h
+@@ -45,6 +45,7 @@ class BrowserNativeWidgetAuraLinux : public BrowserNativeWidgetAura {
+   void ClientDestroyedWidget() override;
+ 
+  private:
++  friend class BraveVideoOverlayWindowViews;
+   FRIEND_TEST_ALL_PREFIXES(BrowserNativeWidgetAuraLinuxTest, UseCustomFrame);
+ 
+   // The identity of the window for the window manager. See

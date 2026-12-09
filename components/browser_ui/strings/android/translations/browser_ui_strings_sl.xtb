@@ -39,7 +39,7 @@
 <translation id="1409338233051621926">Dotaknite se možnosti Aplikacije in nato možnosti Privzete aplikacije</translation>
 <translation id="1414315029670184034">Spletnim mestom ni dovoljena uporaba kamere.</translation>
 <translation id="1415402041810619267">URL je skrajšan</translation>
-<translation id="1741136041592162279">Brave naj deli vaše nedavne zavihke z napravo, da si jih boste lahko ogledali na seznamu aplikacij in v rezultatih iskanja naprave. To lahko kadar koli vklopite ali izklopite v nastavitvah Chroma.</translation>
+<translation id="1741136041592162279">Brave naj deli vaše nedavne zavihke z napravo, da si jih boste lahko ogledali na seznamu aplikacij in v rezultatih iskanja naprave. To lahko kadar koli vklopite ali izklopite v nastavitvah Brave.</translation>
 <translation id="1420688843103859429">Pomikajte se nazaj in naprej tako, da s prstoma povlečete po sledilni ploščici</translation>
 <translation id="1442081309487427303">Vklop povezav načina za branje</translation>
 <translation id="1448064542941920355">Zmanjšanje povečave/pomanjšave</translation>
@@ -151,7 +151,7 @@
 <translation id="2433507940547922241">Videz</translation>
 <translation id="2434158240863470628">Prenos je končan <ph name="SEPARATOR"/> <ph name="BYTES_DOWNLOADED"/></translation>
 <translation id="2442870161001914531">Vedno zahtevaj spletno mesto za namizne računalnike</translation>
-<translation id="1736696984974511795">Brave zdaj deli nedavne zavihke z napravo. Prikazani bodo na seznamu aplikacij in v rezultatih iskanja naprave. To lahko kadar koli izklopite v nastavitvah Chroma.</translation>
+<translation id="1736696984974511795">Brave zdaj deli nedavne zavihke z napravo. Prikazani bodo na seznamu aplikacij in v rezultatih iskanja naprave. To lahko kadar koli izklopite v nastavitvah Brave.</translation>
 <translation id="245322989586167203">Spletna mesta običajno vzpostavijo povezavo s serijskimi vrati zaradi funkcij prenosa podatkov, kot je nastavitev omrežja.</translation>
 <translation id="2469312991797799607">To dejanje bo izbrisalo vse podatke in piškotke za spletno mesto <ph name="ORIGIN"/> ter vsa njegova podrejena spletna mesta.</translation>
 <translation id="2482878487686419369">Obvestila</translation>
@@ -181,15 +181,13 @@
 <translation id="2710883118091822664">Prijavite se, če želite preprosto nadaljevati v vseh napravah</translation>
 <translation id="2713106313042589954">Izklopi kamero</translation>
 <translation id="2717722538473713889">E-poštni naslovi</translation>
-<translation id="8181634240306014548">Zaženite Brave z aktivno naslovno vrstico, da skrajšate čas zagona v napravah nižjega cenovnega razreda.</translation>
 <translation id="2750481671343847896">Spletna mesta lahko prikazujejo pozive za prijavo zunanjih ponudnikov.</translation>
-<translation id="2787357173144933081">Hiter začetek z naslovno vrstico</translation>
 <translation id="2789132527330338807">Spletna mesta lahko zahtevajo ustvarjanje 3D-zemljevida vaše okolice ali spremljanje položaja fotoaparata</translation>
 <translation id="2790501146643349491">Če je ta možnost vklopljena, nedavno zaprta spletna mesta lahko dokončajo pošiljanje in prejemanje podatkov. Če je ta možnost izklopljena, nedavno zaprta spletna mesta ne smejo dokončati pošiljanja ali prejemanja podatkov.</translation>
 <translation id="2795716239552913152">Spletna mesta običajno uporabljajo vašo lokacijo zaradi ustreznih funkcij ali informacij, kot so lokalne novice ali trgovine v bližini.</translation>
 <translation id="2800760947029405028">Naloži sliko</translation>
 <translation id="2802908157808345702">Spletnim mestom ni dovoljeno pošiljati pojavnih oken in uporabljati preusmeritev</translation>
-<translation id="5801312978029568377">Brave zdaj prikazuje nedavne zavihke na seznamu aplikacij in v rezultatih iskanja naprave. To lahko kadar koli izklopite v nastavitvah Chroma.</translation>
+<translation id="5801312978029568377">Brave zdaj prikazuje nedavne zavihke na seznamu aplikacij in v rezultatih iskanja naprave. To lahko kadar koli izklopite v nastavitvah Brave.</translation>
 <translation id="2822354292072154809">Ali ste prepričani, da želite ponastaviti vsa dovoljenja za spletna mesta za <ph name="CHOSEN_OBJECT_NAME"/>?</translation>
 <translation id="7298052657381934345">Zdaj boste lahko v napravi kar najbolje izkoristili Brave.</translation>
 <translation id="2850913818900871965">Zahtevanje pogleda za mobilno napravo</translation>
@@ -291,7 +289,6 @@
 <translation id="9046306654872718870">Prilagodite si Brave z barvami in slikami po meri za domačo stran</translation>
 <translation id="389521680295183045">Spletna mesta lahko zahtevajo, da izvejo, kdaj aktivno uporabljate napravo</translation>
 <translation id="3895926599014793903">Vsili povečavo</translation>
-<translation id="3905475044299942653">Ustavitev veliko obvestil</translation>
 <translation id="3922092564198021702">V telefonu odprite nastavitve</translation>
 <translation id="3924858949939391676">Prikaz povezav, ko je način za branje vklopljen</translation>
 <translation id="3933121352599513978">Strni neželene zahteve (priporočeno)</translation>
@@ -311,7 +308,7 @@
 <translation id="4046123991198612571">Naslednja skladba</translation>
 <translation id="4077310749977440510">Spletna mesta običajno preberejo odložišče zaradi funkcij, kot je ohranjanje oblike kopiranega besedila</translation>
 <translation id="4082080074595021446">Izjeme za določena spletna mesta niso dovoljene, ker naprava Android nima dovolj RAM-a.</translation>
-<translation id="6601032802262472844">Nekatere nastavitve Chroma so se spremenile</translation>
+<translation id="6601032802262472844">Nekatere nastavitve Brave so se spremenile</translation>
 <translation id="4149890623864272035">Ali ste prepričani, da želite izbrisati vse lokalne podatke, vključno s piškotki, in ponastaviti vsa dovoljenja za to spletno mesto?</translation>
 <translation id="4149994727733219643">Poenostavljen pogled za spletne strani</translation>
 <translation id="4151930093518524179">Privzeta stopnja povečave</translation>
@@ -338,13 +335,13 @@
 <translation id="4340799661701629185">Spletnim mestom ni dovoljeno pošiljati obvestil.</translation>
 <translation id="4341577178275615435">Če želite vklopiti ali izklopiti brskanje s kazalko, uporabite bližnjico F7</translation>
 <translation id="4402755511846832236">Preprečevanje, da bi spletna mesta vedela, kdaj aktivno uporabljate to napravo.</translation>
-<translation id="8382883799082236806">Razdelek na dnu zaslona z barvami Chroma je odprt pri polovični višini</translation>
+<translation id="8382883799082236806">Razdelek na dnu zaslona z barvami Brave je odprt pri polovični višini</translation>
 <translation id="4412992751769744546">Omogočanje piškotkov tretjih oseb</translation>
 <translation id="4425416282877905577">Pisava Serif</translation>
 <translation id="443121186588148776">Serijska vrata</translation>
 <translation id="4434045419905280838">Pojavna okna in preusmeritve</translation>
 <translation id="443552056913301231">To dejanje bo izbrisalo vse lokalne podatke, vključno s piškotki, in ponastavilo vsa dovoljenja za <ph name="ORIGIN"/></translation>
-<translation id="43076815069546662">Razdelek na dnu zaslona z barvami Chroma je odprt pri polni višini</translation>
+<translation id="43076815069546662">Razdelek na dnu zaslona z barvami Brave je odprt pri polni višini</translation>
 <translation id="4468959413250150279">Izklop zvoka za določeno spletno mesto.</translation>
 <translation id="4475912480633855319">{COOKIES,plural, =1{# piškotek}one{# piškotek}two{# piškotka}few{# piškotki}other{# piškotkov}}</translation>
 <translation id="4478158430052450698">Poenostavljeno nastavljanje povečave po meri za različna spletna mesta</translation>
@@ -385,9 +382,8 @@
 <translation id="4936863036653376783">Skupine najdete v razdelku skupine zavihkov v vseh napravah</translation>
 <translation id="4945443401464700059"><ph name="SITE"/> ne sme uporabljati vaših podatkov na</translation>
 <translation id="4953688446973710931">Če je ta možnost vklopljena, spletna mesta lahko zahtevajo samodejni prenos več datotek. Če je ta možnost izklopljena, spletna mesta ne smejo samodejno prenesti več datotek.</translation>
-<translation id="4962975101802056554">Umik vseh dovoljenj za napravo</translation>
 <translation id="4972737347717125191">Spletna mesta lahko zahtevajo uporabo naprav in podatkov za navidezno resničnost</translation>
-<translation id="1275242979020712923">Razdelek na dnu zaslona z barvami Chroma</translation>
+<translation id="1275242979020712923">Razdelek na dnu zaslona z barvami Brave</translation>
 <translation id="497421865427891073">Pojdi naprej</translation>
 <translation id="4976702386844183910">Nazadnje obiskano: <ph name="DATE"/></translation>
 <translation id="4978178243417029856">Preberite več o viru Odkrivanje</translation>
@@ -445,7 +441,7 @@
 <translation id="5668404140385795438">Preglasi zahtevo spletnega mesta za preprečevanje povečave</translation>
 <translation id="5668843533782548925">Spletna mesta delujejo počasneje, vendar varneje</translation>
 <translation id="5677928146339483299">Blokirano</translation>
-<translation id="98560749650104566">Brave vam lahko zdaj na podlagi podatkov brskanja, kot je nedavna zgodovina brskanja, prikazuje predloge v drugih aplikacijah. Ti podatki se varno obdelujejo v napravi. To lahko kadar koli izklopite v nastavitvah Chroma.</translation>
+<translation id="98560749650104566">Brave vam lahko zdaj na podlagi podatkov brskanja, kot je nedavna zgodovina brskanja, prikazuje predloge v drugih aplikacijah. Ti podatki se varno obdelujejo v napravi. To lahko kadar koli izklopite v nastavitvah Brave.</translation>
 <translation id="5689516760719285838">Lokacija</translation>
 <translation id="5690795753582697420">Fotoaparat je izklopljen v nastavitvah za Android</translation>
 <translation id="5700761515355162635">Piškotki tretjih oseb so dovoljeni</translation>
@@ -525,6 +521,7 @@
 <translation id="6439114592976064011">Spletnim mestom prepreči spremljanje naprave in podatkov za navidezno resničnost</translation>
 <translation id="6447842834002726250">Piškotki</translation>
 <translation id="6452138246455930388">Znižanje cene na odprtem zavihku s cene <ph name="OLD_PRICE"/> na <ph name="NEW_PRICE"/>, <ph name="PRODUCT_NAME"/>, <ph name="DOMAIN_NAME"/></translation>
+<translation id="6495608040096939405">Umik dovoljenj za napravo za <ph name="NAME"/></translation>
 <translation id="6500423977866688905">Če je okno omejeno, zahtevajte pogled za mobilno napravo</translation>
 <translation id="6527303717912515753">Skupna raba</translation>
 <translation id="6530703012083415527">Če je ta možnost vklopljena, spletna mesta lahko uporabljajo pojavna okna in preusmeritve. Če je ta možnost izklopljena, spletna mesta ne smejo uporabljati pojavnih oken in preusmeritev.</translation>
@@ -590,6 +587,7 @@
 <translation id="7188508872042490670">Podatki spletnih mest v napravi</translation>
 <translation id="7201549776650881587">To dejanje bo izbrisalo vse podatke in piškotke, ki so jih shranila vsa spletna mesta v skupini <ph name="ORIGIN"/> ali z njo povezana aplikacija na začetnem zaslonu.</translation>
 <translation id="7219254577985949841">Želite izbrisati podatke spletnega mesta?</translation>
+<translation id="7225256190577194089">Umik vseh dovoljenj za napravo <ph name="DEVICE_NAME"/></translation>
 <translation id="723171743924126238">Izberite slike</translation>
 <translation id="7243246278722455312">Prilagajanje razdelka na dnu zaslona strani »Nov zavihek«</translation>
 <translation id="7243308994586599757">Možnosti so na voljo pri dnu zaslona</translation>
@@ -702,7 +700,6 @@ Dodatna zaščita upravlja te nastavitve za Brave:</translation>
 <translation id="8428213095426709021">Nastavitve</translation>
 <translation id="8441146129660941386">Išči nazaj</translation>
 <translation id="8444433999583714703">Če želite aplikaciji <ph name="APP_NAME"/> omogočiti dostop do lokacije, lokacijo vklopite tudi v <ph name="BEGIN_LINK"/>nastavitvah za Android<ph name="END_LINK"/>.</translation>
-<translation id="8447861592752582886">Umik dovoljenja za dostop do naprave</translation>
 <translation id="8463843545738141778">Ta nastavitev je onemogočena, ker ste v nastavitvah za Android vklopili dodatno zaščito.</translation>
 <translation id="8467359479529706065">Razdelek na dnu zaslona za videz strani »Nov zavihek« je odprt pri polovični višini</translation>
 <translation id="8471525937465764768">Spletna mesta običajno vzpostavijo povezavo z napravami USB zaradi funkcij, kot sta tiskanje dokumenta ali shranjevanje podatkov v napravo za shranjevanje.</translation>
@@ -772,7 +769,7 @@ Dodatna zaščita upravlja te nastavitve za Brave:</translation>
 <translation id="913657688200966289">V <ph name="BEGIN_LINK"/>nastavitvah za Android<ph name="END_LINK"/> vklopite dovoljenja za aplikacijo <ph name="APP_NAME"/>.</translation>
 <translation id="9138037198177304356">Obvestila so dovoljena</translation>
 <translation id="9138217887606523162">Trenutna povečava/pomanjšava je <ph name="ZOOM_LEVEL"/> %%.</translation>
-<translation id="7359422048569205930">Brave naj prikaže vaše nedavne zavihke na seznamu aplikacij in v rezultatih iskanja naprave. To lahko kadar koli izklopite v nastavitvah Chroma.</translation>
+<translation id="7359422048569205930">Brave naj prikaže vaše nedavne zavihke na seznamu aplikacij in v rezultatih iskanja naprave. To lahko kadar koli izklopite v nastavitvah Brave.</translation>
 <translation id="9162462602695099906">Ta stran je nevarna.</translation>
 <translation id="9172068157980844189">V meniju Nastavitve &gt; Videz lahko vklopite vrstico z zaznamki</translation>
 <translation id="9182556968660520230">Spletnim mestom ni dovoljeno predvajanje zaščitene vsebine.</translation>

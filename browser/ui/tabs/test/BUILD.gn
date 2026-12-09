@@ -5,6 +5,7 @@
 
 import("//brave/components/ai_chat/core/common/buildflags/buildflags.gni")
 import("//brave/components/psst/buildflags/buildflags.gni")
+import("//build/config/ui.gni")
 
 source_set("browser_tests") {
   testonly = true
@@ -41,20 +42,41 @@ source_set("browser_tests") {
     ]
     deps += [
       "//brave/browser/ui",
+      "//brave/browser/ui/sidebar",
+      "//brave/browser/ui/sidebar:sidebar_impl",
       "//brave/browser/ui/tabs:tab_strip",
+      "//brave/browser/ui/tabs:tabs_public",
+      "//brave/browser/ui/views/frame/split_view",
       "//brave/components/resources:scaled_resources",
+      "//brave/components/sidebar/browser",
+      "//brave/components/sidebar/common",
+      "//chrome/browser/ui:browser_tabrestore",
       "//chrome/browser/ui:browser_tabstrip",
       "//chrome/browser/ui:browser_window_header",
+      "//chrome/browser/ui:recently_audible_helper",
+      "//chrome/browser/ui:tab_ui_helper",
       "//chrome/browser/ui:ui_features",
       "//chrome/browser/ui/browser_web_contents_delegate",
       "//chrome/browser/ui/browser_window",
+      "//chrome/browser/ui/browser_window:create_browser_window",
       "//chrome/browser/ui/tabs",
+      "//chrome/browser/ui/tabs:tab_enums",
+      "//chrome/browser/ui/tabs:utils",
       "//chrome/browser/ui/toasts",
       "//chrome/browser/ui/views/frame:browser_view_header",
+      "//chrome/browser/ui/views/frame:contents_container_view",
+      "//chrome/browser/ui/views/frame:contents_web_view",
       "//chrome/common",
       "//chrome/test:test_support",
-      "//chrome/test:test_support_ui",
+      "//chrome/test/base:in_process_browser_test",
+      "//chrome/test/base:interactive_test_utils",
+      "//chrome/test/base:platform_browser_test",
+      "//chrome/test/base:ui_test_utils",
+      "//components/sessions",
+      "//components/split_tabs",
       "//components/tab_groups",
+      "//components/tabs:enum",
+      "//components/tabs:public",
       "//net:test_support",
       "//ui/base",
       "//url",
@@ -105,9 +127,11 @@ source_set("unit_tests") {
       "vertical_tab_controller_unittest.cc",
     ]
     deps += [
+      "//base/test:test_support",
       "//brave/browser/ui/focus_mode",
       "//brave/browser/ui/tabs:tabs_public",
       "//brave/components/tabs",
+      "//chrome/browser/ui/tabs:features",
       "//chrome/browser/ui/tabs:tab_strip",
       "//chrome/browser/ui/tabs:test_support",
       "//chrome/test:test_support",
@@ -116,6 +140,34 @@ source_set("unit_tests") {
       "//content/test:test_support",
       "//testing/gmock",
       "//testing/gtest",
+    ]
+  }
+}
+
+if (use_aura) {
+  source_set("interactive_ui_tests") {
+    testonly = true
+    defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+    sources = [ "tab_cycling_controller_interactive_ui_test.cc" ]
+
+    deps = [
+      "//brave/browser/ui/tabs:tabs_public",
+      "//chrome/app:command_ids",
+      "//chrome/browser",
+      "//chrome/browser/profiles:profile",
+      "//chrome/browser/ui:browser_commands",
+      "//chrome/browser/ui/browser_window",
+      "//chrome/common",
+      "//chrome/test/base:in_process_browser_test",
+      "//chrome/test/base:interactive_test_utils",
+      "//components/prefs",
+      "//content/test:test_support",
+      "//testing/gtest",
+      "//ui/aura",
+      "//ui/base",
+      "//ui/events",
+      "//ui/events:test_support",
     ]
   }
 }

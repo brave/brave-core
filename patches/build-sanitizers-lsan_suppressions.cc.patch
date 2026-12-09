@@ -1,0 +1,24 @@
+diff --git a/build/sanitizers/lsan_suppressions.cc b/build/sanitizers/lsan_suppressions.cc
+index 1713757e8c31511cb9fad63cc50459e2fb8e705d..d1bc09bb1c82e5d0ee69b9e31202c4bb9511f6c5 100644
+--- a/build/sanitizers/lsan_suppressions.cc
++++ b/build/sanitizers/lsan_suppressions.cc
+@@ -116,6 +116,19 @@ char kLSanDefaultSuppressions[] =
+     "leak:cssmErrorString\n"
+ #endif
+ 
++    // ================ Brave ================
++
++    // https://github.com/brave/brave-browser/issues/52522
++    "leak:update_client::UpdateEngine\n"
++    "leak:update_client::TaskUpdate\n"
++
++    // https://github.com/brave/brave-browser/issues/52743
++    "leak:skus::initialize_sdk\n"
++
++    // Clipboard data can "leak" if the browser is closing whilst the
++    // clipboard data is processed. Also happens in Chromium test browsers.
++    "leak:ui::X11ClipboardOzone::RequestClipboardData\n"
++
+     // PLEASE READ ABOVE BEFORE ADDING NEW SUPPRESSIONS.
+ 
+     // End of suppressions.

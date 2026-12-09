@@ -20,7 +20,7 @@
 <translation id="8541922081612557424">Despre Brave</translation>
 <translation id="987734326276404793">Primește alerte de urmărire a prețurilor cu Brave pe telefon</translation>
 <translation id="1203500561924088507">Mulțumim pentru instalare. Înainte să folosești <ph name="BUNDLE_NAME"/> trebuie să repornești browserul.</translation>
-<translation id="1213674046343558619">O actualizare <ph name="IMPORTANT_UPDATE"/> este în așteptare. Pentru a-ți proteja navigarea, Brave se va actualiza data viitoare când vei fi în activitate timp de <ph name="IDLE_DURATION"/>.</translation>
+<translation id="1208896746806402915">Pictogramă nouă, aceeași comandă rapidă: dă clic pentru a pune întrebări în timp ce navighezi cu Căutarea în panoul lateral.</translation>
 <translation id="1232234696885483911">Când deschizi Căutarea de imagini, titlul paginii, adresa URL și conținutul, inclusiv PDF-urile, vor fi trimise automat la server. <ph name="LEARN_MORE"/></translation>
 <translation id="1934377710648094656">După ce te conectezi, poți folosi parolele și alte date din Contul Brave în Brave. Pentru a modifica această setare, accesează Contul tău în Brave.</translation>
 <translation id="583633806828413086">Afișează Gemini în Brave în bara de meniu Mac</translation>
@@ -30,6 +30,7 @@
 <translation id="3256289531845594061">Când te conectezi la Servicii Brave, cum ar fi Gmail sau YouTube, cu <ph name="USER_EMAIL"/>, te poți conecta automat la Brave cu același cont</translation>
 <translation id="8508169558526580571">Instalează Brave pe telefon</translation>
 <translation id="1290883685122687410">Eroare de configurare: <ph name="METAINSTALLER_EXIT_CODE"/>. <ph name="WINDOWS_ERROR"/></translation>
+<translation id="9058840494101020071">Butonul Caută în Brave din bara de instrumente are o pictogramă nouă. Dă clic pe acesta pentru a pune întrebări în timp ce navighezi cu Căutarea în Brave.</translation>
 <translation id="4798342026247191171">Configurează noul profil Brave</translation>
 <translation id="4291722755910963157">Încearcă cu Gemini în Brave</translation>
 <translation id="878572309106296578">Brave are nevoie de acces la Bluetooth pentru a explora 
@@ -50,11 +51,13 @@
 <translation id="721261350616678948">Conectează-te la Brave</translation>
 <translation id="1547469039832541117">Încheie activitatea evidențiată.</translation>
 <translation id="51545890371361355">Fixează Brave</translation>
+<translation id="1572572333538561328">Redeschide Modul AI în Căutare</translation>
 <translation id="6570689355868013775">Instrumentele de siguranță din Brave</translation>
 <translation id="1902837727299679178">Brave dorește să șteargă datele din Managerul de parole. Introdu parola Windows pentru a permite acest lucru.</translation>
 <translation id="1655849915812740665">Beneficiază de tot ce este mai bun la Brave cu aplicația Brave pe telefon</translation>
 <translation id="4449148723378534338">Examinează cele mai importante opțiuni de confidențialitate și de securitate din Brave</translation>
 <translation id="1640672724030957280">Se descarcă…</translation>
+<translation id="1648201623125974721">Pictogramă nouă, aceeași comandă rapidă: dă clic pentru a pune întrebări în timp ce navighezi cu Activități contextuale.</translation>
 <translation id="1665602916345474427">Te-ai conectat ca <ph name="USER_NAME"/>, <ph name="USER_EMAIL"/>, utilizatoare / utilizator cu abonament. Deschide meniul contului.</translation>
 <translation id="509363484780540563">Poți folosi Brave oricând dai clic pe linkuri în mesaje, documente și alte aplicații. Va fi fixat și în bara de activități.</translation>
 <translation id="1709772298389099340">Oferă privilegii de nivel superior pentru <ph name="BROWSER_NAME"/>.</translation>
@@ -72,10 +75,13 @@
 <translation id="1838374766361614909">Șterge căutarea</translation>
 <translation id="3541642064306182066">Pentru a șterge datele de navigare doar de pe acest dispozitiv, dar nu și din Contul Brave, <ph name="BEGIN_LINK"/>deconectează-te de la Brave<ph name="END_LINK"/>.</translation>
 <translation id="5679816001365584346">Descarcă Brave pe telefon pentru a deschide sau a crea grupuri de file noi din mers.</translation>
+<translation id="1858576284142106424">Închide Modul AI în Căutare</translation>
 <translation id="4559627161887338743">Îți poți gestiona Conturile Brave la care te-ai conectat. Conturile tale Brave sunt folosite pentru browserul Brave, pentru Magazinul Play, pentru Gmail și pentru multe altele. Dacă vrei să adaugi un cont pentru altcineva, de exemplu, pentru un membru al familiei, adaugă noua persoană pe <ph name="DEVICE_TYPE"/>. <ph name="LINK_BEGIN"/>Află mai multe<ph name="LINK_END"/></translation>
 <translation id="1862852878885210965">Caută folosind Căutarea de imagini</translation>
 <translation id="2963742289915075304"><ph name="EXISTING_USER"/> s-a conectat deja. Pentru a separa navigarea, conectează-te la Brave în propriul profil ca <ph name="USER_EMAIL_ADDRESS"/>. În plus, vei putea accesa marcajele și alte date de pe <ph name="DEVICE"/>.</translation>
+<translation id="1880495786739455486">Poți să redeschizi Căutarea în panoul lateral pentru a pune întrebări în timp ce navighezi</translation>
 <translation id="1880677175115548835">Selectează text</translation>
+<translation id="188102464690227119">Butonul Caută în panoul lateral din bara de instrumente are o pictogramă nouă. Dă clic pe acesta pentru a pune întrebări în timp ce navighezi cu Căutarea în panoul lateral.</translation>
 <translation id="4528406859989804913">Vă conectați cu un cont gestionat și îi permiteți administratorului acestuia controlul asupra profilului dvs. Brave. Datele Brave, cum ar fi aplicațiile, marcajele, istoricul, parolele și alte setări vor fi asociate definitiv cu <ph name="USER_NAME"/>. Veți putea să ștergeți aceste date prin intermediul Tabloului de bord pentru Conturi Brave, însă nu veți putea să asociați aceste date cu alt cont. Aveți opțiunea de a crea un profil nou, pentru a păstra separat datele Brave existente. <ph name="LEARN_MORE"/></translation>
 <translation id="2207454583030080759">Brave economisește energia bateriei limitând activitatea de fundal și efectele vizuale, cum ar fi derularea lină și ratele de cadre video. <ph name="BEGIN_LINK"/>Află mai multe despre Economisirea energiei<ph name="END_LINK"/></translation>
 <translation id="8643267611122541711">Brave Updater Service</translation>
@@ -111,7 +117,9 @@
 <translation id="8841019650931243995">Brave Origin – conectare la rețea – <ph name="PAGE_TITLE"/></translation>
 <translation id="2190166659037789668">Eroare de verificare a actualizării: <ph name="UPDATE_CHECK_ERROR"/>.</translation>
 <translation id="2058539073923004395">Elimină contul din Brave</translation>
+<translation id="2176281696309337819">Închide Căutarea în Brave</translation>
 <translation id="4022045673362955204">Folosește aplicația Brave pentru a profita din mers de cele mai bune instrumente de cumpărături</translation>
+<translation id="2762169539198217373">Izolează Brave de alte aplicații</translation>
 <translation id="5550942974310218641">Protejează-te mai bine în mișcare cu Navigarea sigură îmbunătățită în Brave pentru iOS</translation>
 <translation id="6677253423995557759">Site periculos. Brave a eliminat notificările.</translation>
 <translation id="2236949375853147973">Activitatea mea</translation>
@@ -122,6 +130,7 @@
 <translation id="8984404842684436004">{NUM_TABS,plural, =1{Brave recomandă să întrerupi fila care încetinește browserul}few{Brave recomandă să întrerupi filele care încetinesc browserul}other{Brave recomandă să întrerupi filele care încetinesc browserul}}</translation>
 <translation id="2307973900865360088">Păstrează în bara de andocare</translation>
 <translation id="7810992039564280750">Verifică adresele URL folosind o listă de site-uri nesigure, stocată în Brave. Dacă un site încearcă să îți fure parola sau descarci un fișier dăunător, Brave poate să trimită adresele URL, inclusiv fragmente din conținutul paginilor, către funcția Navigare sigură.</translation>
+<translation id="2350411688004301551">Treci la Gemini Enterprise</translation>
 <translation id="2356070529366658676">Întreabă-mă</translation>
 <translation id="2359808026110333948">Continuă</translation>
 <translation id="6485997157403727556">Extensia <ph name="EXTENSION_NAME"/> solicită să te conectezi la Brave</translation>
@@ -140,6 +149,7 @@
 <translation id="6078442581074612226">În Brave</translation>
 <translation id="2485422356828889247">Dezinstalează</translation>
 <translation id="2513154137948333830">Este necesară repornirea: <ph name="INSTALL_SUCCESS"/></translation>
+<translation id="251329670120169391">organizația ta</translation>
 <translation id="2542968102051442371">Selectează text cu Căutarea de imagini</translation>
 <translation id="70183448213529602">Brave încearcă să înlocuiască parolele existente. Introdu parola Windows pentru a permite acest lucru.</translation>
 <translation id="7798069806040634998">Pentru a descărca fișiere, Brave necesită acces la stocare</translation>
@@ -168,12 +178,14 @@
 <translation id="2799223571221894425">Repornește</translation>
 <translation id="5962774139606909656">Brave</translation>
 <translation id="2816462166102338036">Caută acest videoclip cu Căutarea de imagini</translation>
+<translation id="372311051619420953">Avertisment: Brave nu poate împiedica extensiile să înregistreze istoricul de navigare. Pentru a dezactiva această extensie în modul izolat, debifează această opțiune.</translation>
 <translation id="1992849613617207128">Descoperă produse cu camera foto, urmărește scăderile de prețuri și multe altele din mers cu Brave pe iOS.</translation>
 <translation id="2841525013647267359">Tradu din</translation>
 <translation id="2846251086934905009">Eroare la instalare: programul de instalare nu a finalizat procesul. Instalarea a fost anulată.</translation>
 <translation id="777113543093865885">Elimină din Brave...</translation>
 <translation id="5265419033369521352">Te protejează în Brave și poate fi folosită pentru a spori securitatea în alte aplicații Brave dacă te-ai conectat.</translation>
 <translation id="2885378588091291677">Manager de activități</translation>
+<translation id="2898830646167954300">Revino la asistentul Gemini negestionat</translation>
 <translation id="2176825726964012531">Despre &amp;Brave</translation>
 <translation id="2915996080311180594">Repornește mai târziu</translation>
 <translation id="2481553173340651149">Datele tale sunt criptate cu expresia de acces. Introdu-o pentru a folosi și a salva datele Brave în Contul Brave.</translation>
@@ -183,6 +195,7 @@
 <translation id="8208853227947884571">Brave este actualizat</translation>
 <translation id="5122472867956731189">Dacă un site încearcă să îți fure parola sau descarci un fișier dăunător, Brave poate să trimită adresele URL, inclusiv fragmente din conținutul paginilor, către funcția Navigare sigură</translation>
 <translation id="3963199983793987097">Pentru a fi mai în siguranță online cu alegerile părintelui, conectează-te la Brave</translation>
+<translation id="2899063771693709315">Protejează memoria Brave de alte aplicații de pe computer.</translation>
 <translation id="3003694935412297923">Toate activitățile</translation>
 <translation id="7611046016537686219">{count,plural, =1{Brave trebuie să-ți verifice identitatea pentru ca unele date să poată fi salvate în Contul Brave și folosite pe toate dispozitivele. Dacă te deconectezi acum, aceste date (un articol) vor fi șterse.}few{Brave trebuie să-ți verifice identitatea pentru ca unele date să poată fi salvate în Contul Brave și folosite pe toate dispozitivele. Dacă te deconectezi acum, aceste date ({count} articole) vor fi șterse.}other{Brave trebuie să-ți verifice identitatea pentru ca unele date să poată fi salvate în Contul Brave și folosite pe toate dispozitivele. Dacă te deconectezi acum, aceste date ({count} de articole) vor fi șterse.}}</translation>
 <translation id="4202995875619419215">Deschide <ph name="URL"/> într-o filă nouă în Brave.</translation>
@@ -211,6 +224,7 @@
 <translation id="5949068186379578553">Pentru a permite accesul la ecran, permite înregistrarea ecranului pentru Brave din Setări de sistem</translation>
 <translation id="4805806622840861220">Reporniți Brave</translation>
 <translation id="3161522574479303604">Toate limbile</translation>
+<translation id="3183555099201190073">Accesează Căutarea din orice filă</translation>
 <translation id="1742948938503172561">Personalizează noul profil Brave</translation>
 <translation id="2430807206104224491">Poți să conversezi în continuare prin chat cu Modul AI fără să schimbi filele. Pentru a începe, conectează-te la Brave. În plus, vei putea accesa parolele și multe altele pe toate dispozitivele.</translation>
 <translation id="4805865169608137960">Pentru a elimina Contul Brave din Brave, deconectează-te de la Brave din pagina Setări</translation>
@@ -220,10 +234,10 @@
 <ph name="USER_DATA_DIRECTORY"/></translation>
 <translation id="8414435293910785169">Folosește instrumentele tale Brave AI preferate din mers cu Brave pe iOS.</translation>
 <translation id="7474458067542595245">Pentru a accesa extensiile și alte date de pe <ph name="DEVICE"/>, conectează-te la Brave</translation>
+<translation id="5580012425135841547">{COUNT,plural, =1{Este disponibilă o nouă actualizare pentru Brave, iar aceasta va fi aplicată după ce îl relansezi. Fereastra izolată nu se va mai deschide.}few{Este disponibilă o nouă actualizare pentru Brave, iar aceasta va fi aplicată după ce îl relansezi. Cele # ferestre izolate nu se vor mai deschide.}other{Este disponibilă o nouă actualizare pentru Brave, iar aceasta va fi aplicată după ce îl relansezi. Cele # de ferestre izolate nu se vor mai deschide.}}</translation>
 <translation id="3286538390144397061">Repornește acum</translation>
 <translation id="2339258256897053758">Lipsesc chei pentru API-ul Brave. Unele funcționalități Brave vor fi dezactivate.</translation>
 <translation id="8926637909431618259">Rulați în continuare aplicații de fundal când Brave este închis</translation>
-<translation id="8245661393996028021">Brave se va actualiza când nu ești la computer</translation>
 <translation id="518125528057094977">Brave te va avertiza înainte de a încărca un site folosind o conexiune nesecurizată</translation>
 <translation id="8652321858775514885">Dacă te-ai conectat la Brave, când închizi toate ferestrele Brave fără să te deconectezi de la Contul Brave, te vei deconecta de pe majoritatea site-urilor. Pentru ca site-urile să te rețină, <ph name="SETTINGS_LINK"/>.</translation>
 <translation id="3352986031709923790">colțul din dreapta sus al zonei de căutare: dreapta <ph name="RIGHT"/> %, sus <ph name="TOP"/> %</translation>
@@ -232,7 +246,6 @@
 <translation id="2645435784669275700">Sistemul de operare Brave</translation>
 <translation id="2297290224191497273">Schimbi la profilul Brave existent?</translation>
 <translation id="3412460710772753638">În Managerul de parole, pe acest dispozitiv</translation>
-<translation id="172368702860945706">Brave dorește să se actualizeze</translation>
 <translation id="5079573433701109938">Pentru a accesa marcajele și alte date de pe <ph name="DEVICE"/>, conectează-te la Brave</translation>
 <translation id="3438772217992559640">Caută în această filă cu Căutarea de imagini</translation>
 <translation id="2491221873705777076">Extinde Navigarea sigură îmbunătățită cu Brave pe telefon</translation>
@@ -245,15 +258,16 @@
 <translation id="7624624622436403494">Cod QR pentru descărcarea browserului Brave pe dispozitive mobile</translation>
 <translation id="8478154085901340543">Memento: cele mai bune funcții de siguranță de la Brave la îndemână</translation>
 <translation id="8981774130895723211">Pentru a permite accesul la ecran, permite înregistrarea ecranului pentru Brave din Setări de sistem.</translation>
-<translation id="2981961446160697133">Protecția îmbunătățită dezactivează optimizarea JavaScript pentru site-urile pe care Brave nu le recunoaște</translation>
 <translation id="3597003331831379823">Nu s-a putut rula configurarea cu privilegii de nivel superior. <ph name="METAINSTALLER_ERROR"/></translation>
 <translation id="4167284810587724062">Conectează-te la Brave</translation>
+<translation id="36205707939705218"><ph name="USER_NAME"/>, <ph name="EMAIL"/>. Abonament.</translation>
 <translation id="3066805437003400520">Datele de navigare ale acestei persoane vor fi șterse de pe dispozitiv. Pentru a recupera datele, conectează-te la Brave ca <ph name="USER_EMAIL"/>.</translation>
 <translation id="3667616615096815454">Nu se poate instala. Aplicația nu este cunoscută de server.</translation>
 <translation id="1128485277465085828">Folosește <ph name="BEGIN_LINK"/>propria expresie de acces<ph name="END_LINK"/> pentru a cripta toate datele Brave din Contul Brave. Metodele de plată și adresele din Google Pay nu vor fi criptate. Istoricul de navigare din Brave nu se va sincroniza.</translation>
 <translation id="1807774211756215222">Deschide linkul într-o &amp;filă Brave nouă</translation>
 <translation id="387105482057676379">Conectează Brave și alte servicii Brave pentru personalizare și alte scopuri</translation>
 <translation id="3729187154190517324">Aprofundează căutarea adăugând mai multe file, fișiere și instrumente folosind butonul Adaugă o filă și altele.</translation>
+<translation id="3751920144677881410">Folosind butonul Panoul lateral de căutare din bara de instrumente, poți să redeschizi panoul lateral de căutare pentru a pune întrebări în timp ce navighezi</translation>
 <translation id="3867175562099983425">Gestionează profilurile Brave</translation>
 <translation id="308146532933302843">Află de ce Brave blochează unele descărcări</translation>
 <translation id="2189149060536531804">Brave te va anunța dacă trebuie să examinezi ceva</translation>
@@ -265,11 +279,13 @@
           **Sugerează întrebări:** generează o listă cu marcatori cu 3 – 5 întrebări care dau de gândit pe care un utilizator le-ar putea pune pentru a înțelege mai bine captura de ecran. Aceste întrebări trebuie să includă cel puțin una care să se refere în mod specific la un obiect vizual, la designul sau plasarea acestuia.</translation>
 <translation id="6899774208752247219"><ph name="PAGE_TITLE"/> - Brave Origin</translation>
 <translation id="2715414892112164725">Pentru a accesa marcajele și alte date pe toate dispozitivele, conectează-te la Brave</translation>
+<translation id="6824107100463167457">{COUNT,plural, =1{Administratorul solicită să relansezi Brave pentru a aplica această actualizare. Fereastra izolată nu se va mai deschide.}few{Administratorul solicită să relansezi Brave pentru a aplica această actualizare. Cele # ferestre izolate nu se vor mai deschide.}other{Administratorul solicită să relansezi Brave pentru a aplica această actualizare. Cele # de ferestre izolate nu se vor mai deschide.}}</translation>
 <translation id="3885770153807205175">Selector de limbă</translation>
 <translation id="6315734375101223238">Personalizează și controlează Brave. Ceva are nevoie de atenția ta – dă clic pentru detalii.</translation>
 <translation id="7130675370997202556">Dați clic pe numele dvs. pentru a deschide Brave și a începe să navigați.</translation>
 <translation id="3892148308691398805">Copiază textul</translation>
 <translation id="4920958997042285125"><ph name="EXISTING_USER"/> s-a conectat deja la acest profil Brave. Ca să separi navigarea, poți crea propriul profil în Brave.</translation>
+<translation id="3909954316701345612">Pictogramă nouă, aceeași comandă rapidă: dă clic pentru a pune întrebări în timp ce navighezi cu panoul Căutare.</translation>
 <translation id="3941890832296813527">Eroare la instalare: numele de fișier al programului de instalare nu este valid sau acceptat.</translation>
 <translation id="8090497651549769448">Brave încearcă să copieze parolele. Pentru a permite acest lucru, introdu parola pentru Windows.</translation>
 <translation id="794644331787250140">Pentru a accesa informațiile salvate și altele pe toate dispozitivele, conectează-te la Brave</translation>
@@ -280,7 +296,7 @@
 <translation id="1486377520191913768">Când introduci text în bara de adrese sau în caseta de căutare, Brave trimite ceea ce introduci către instrumentele de căutare, AI și de agent ale organizației tale pentru a primi sugestii.</translation>
 <translation id="1311808042904310985">Despre Brave for Testing</translation>
 <translation id="1152920704813762236">Despre sistemul de operare Brave</translation>
-<translation id="8282895427217902177">Când accesezi un site, Brave trimite la <ph name="BEGIN_LINK"/>Navigarea sigură Brave<ph name="END_LINK"/> o parte obscurizată a adresei URL printr-un server pentru confidențialitate care îți ascunde adresa IP. Dacă un site are un comportament suspect, sunt trimise și adresele URL complete și fragmente din conținutul paginilor.</translation>
+<translation id="399788104667917863">Fixează în bara de instrumente</translation>
 <translation id="4016217212818346953">Rămâi în siguranță cu Managerul de parole</translation>
 <translation id="3703994572283698466">Sistemul de operare Brave este posibil datorită unui <ph name="BEGIN_LINK_CROS_OSS"/>software open source<ph name="END_LINK_CROS_OSS"/> suplimentar, la fel cum este și <ph name="BEGIN_LINK_LINUX_OSS"/>mediul de dezvoltare Linux<ph name="END_LINK_LINUX_OSS"/>.</translation>
 <translation id="4022972681110646219">Tradu ecranul</translation>
@@ -289,11 +305,13 @@
 <translation id="6056473803837713617">Contribuie la îmbunătățirea browserului Brave raportând <ph name="BEGIN_LINK"/>setările actuale<ph name="END_LINK"/></translation>
 <translation id="4050175100176540509">În cea mai recentă versiune sunt disponibile îmbunătățiri de securitate și funcții noi importante.</translation>
 <translation id="4055805654398742145">M&amp;anager de parole</translation>
+<translation id="4062925381179797083">Butonul Panoul de căutare din bara de instrumente are o pictogramă nouă. Dă clic pe acesta pentru a pune întrebări în timp ce navighezi cu panoul Căutare.</translation>
 <translation id="6217792792122501564">{COUNT,plural, =1{Organizația ta închide automat Brave dacă nu este folosit timp de un minut. Datele de navigare sunt șterse. Aici pot fi incluse istoricul, completările automate și descărcările.}few{Organizația ta închide automat Brave dacă nu este folosit timp de # minute. Datele de navigare sunt șterse. Aici pot fi incluse istoricul, completările automate și descărcările.}other{Organizația ta închide automat Brave dacă nu este folosit timp de # de minute. Datele de navigare sunt șterse. Aici pot fi incluse istoricul, completările automate și descărcările.}}</translation>
 <translation id="5794951150713244901">Accesează pagina Despre Brave</translation>
 <translation id="10925962326134232">Personalizează Brave pentru a-i oferi browserului un aspect nou.</translation>
 <translation id="6596295505984504022">P&amp;ersonalizează Brave</translation>
 <translation id="4148957013307229264">Se instalează...</translation>
+<translation id="5632953719793114085">Actualizează Brave ca să rămâi în siguranță</translation>
 <translation id="5011704081781303429"><ph name="PAGE_TITLE"/> – conectare la rețea – Brave Origin</translation>
 <translation id="305023898453185745"><ph name="EXISTING_USER"/> s-a conectat deja. Pentru a separa navigarea, conectează-te la Brave în propriul profil ca <ph name="USER_EMAIL_ADDRESS"/>. În plus, vei putea accesa lista de lecturi și alte date de pe toate dispozitivele.</translation>
 <translation id="2871190378186459992">Descoperă aplicații, jocuri, extensii și teme extraordinare pentru Brave.</translation>
@@ -302,9 +320,11 @@
 <translation id="4222932583846282852">Se anulează…</translation>
 <translation id="4224210481850767180">Instalarea a fost anulată.</translation>
 <translation id="1853997773668795891">Vă conectați datele Brave cu acest cont?</translation>
+<translation id="4250620086255466556">Panou de căutare</translation>
 <translation id="4732930052828648898">Te avertizează cu privire la site-uri periculoase, chiar și cele pe care Brave nu le cunoștea înainte, analizând mai multe date din site-uri decât Protecția standard. Poți alege să omiți avertismentele din Brave.</translation>
 <translation id="2201661640076600072">Deconectează-te de la Brave</translation>
 <translation id="3262506503470845422">Obține ajutor privind Brave</translation>
+<translation id="4275788652681621337">Închide panoul lateral</translation>
 <translation id="4281844954008187215">Condiții de furnizare a serviciilor</translation>
 <translation id="7691786510374174420">Instalarea a eșuat din cauza unei erori necunoscute. Dacă Brave rulează în acest moment, închideți-l și încercați din nou.</translation>
 <translation id="6368144843345980623">Exportă parolele din Brave</translation>
@@ -336,6 +356,7 @@
 <translation id="4594305310729380060">Către Managerul de parole, pe acest dispozitiv</translation>
 <translation id="7776200949522126045">Aplicații Brave Origin</translation>
 <translation id="4598116752460667024">Caută orice proces din listă.</translation>
+<translation id="4602691126289526388">Pune cu ușurință întrebări în timp ce navighezi cu Căutarea</translation>
 <translation id="4970880042055371251">Versiunea sistemului de operare Brave</translation>
 <translation id="2182657378556811785">Aproape actualizat! Repornește Brave pentru a finaliza actualizarea.</translation>
 <translation id="6311668361877328515">Accelerează site-urile cu motorul V8 din Brave, dar reduce ușor rezistența Brave la atacuri</translation>
@@ -355,6 +376,7 @@
 <translation id="844451748565342664">Dacă Gemini în Brave este deschis, panoul lateral rămâne deschis când creezi file noi</translation>
 <translation id="215320507915280336">Folosește același verificator ortografic folosit în Căutarea Brave. Textul pe care îl introduci în browser este trimis la Brave. Poți schimba acest comportament în setări.</translation>
 <translation id="2899369907387169108">Folosește Brave fără un cont</translation>
+<translation id="4839733921943823254">Fixează comanda rapidă</translation>
 <translation id="1833893255023048385">Regula de intrare pentru Brave Origin pentru a permite traficul mDNS.</translation>
 <translation id="711601904575862069">Relansează pentru a actualiza &amp;Brave</translation>
 <translation id="4918086044614829423">Acceptă</translation>
@@ -369,6 +391,7 @@
 <translation id="504699503110800016">Deschide meniul suplimentar</translation>
 <translation id="4877750182157975795">Accesează toate preferatele tale de la Brave cu Brave pe <ph name="DEVICE_TYPE"/></translation>
 <translation id="1204184037023366446">Brave are nevoie de permisiune pentru a-ți urmări mâinile</translation>
+<translation id="4701039087188216885">Poți să treci la asistentul Gemini asociat inițial Contului tău Brave și care nu este gestionat de <ph name="DOMAIN"/>. Răspunsurile nu se vor mai baza pe fișierele sau serviciile gestionate de <ph name="DOMAIN"/>, iar istoricul chaturilor nu se va transfera. S-ar putea să nu fie adecvat pentru lucru. Pentru a comuta, trebuie să relansezi Brave.</translation>
 <translation id="5406591571925937375">Nu ai accesat recent site-ul. Brave a eliminat <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/>, <ph name="PERMISSION_3"/>.</translation>
 <translation id="3576895950897485019">Conectează-te la Brave</translation>
 <translation id="5174969993834422967">De obicei blochezi notificările. Ca să-i permiți acestui site să-ți trimită notificări, dă clic pe pictograma de notificare din colțul din dreapta al barei de locație.</translation>
@@ -377,9 +400,11 @@
 <translation id="758175943316138760">Reia activitatea de unde ai rămas cu Brave pe iOS.</translation>
 <translation id="6234515504547364178">Deconectează-te de la Brave</translation>
 <translation id="5234764350956374838">Închide</translation>
+<translation id="6447244728789517423">Poți să redeschizi Căutarea în Brave pentru a pune întrebări în timp ce navighezi</translation>
+<translation id="5251599664870628153">Butonul Panoul lateral de căutare din bara de instrumente are o pictogramă nouă. Dă clic pe el pentru a pune întrebări în timp ce navighezi cu panoul lateral Căutare.</translation>
+<translation id="5254294706894496832">Poți să fixezi panoul Căutare pentru a pune întrebări în timp ce navighezi</translation>
 <translation id="7690383309583926074">Descarcă aplicația Brave pentru a salva parole din mers</translation>
 <translation id="8586264863973514035">Pentru a aplica modificările, relansează Brave</translation>
-<translation id="8127050479140582768">Pentru a trimite această filă pe alt dispozitiv, conectează-te la Brave pe ambele dispozitive</translation>
 <translation id="5286907366254680517">Detectat</translation>
 <translation id="7264453786974905915">Descarcă browserul Brave.</translation>
 <translation id="7230006500876504868">Caută cu Brave</translation>
@@ -411,6 +436,7 @@
 <translation id="5524890928877629608">colțul din stânga sus al zonei de căutare: stânga <ph name="LEFT"/> %, sus <ph name="TOP"/> %</translation>
 <translation id="232381795826373334">Deschide fișierele PDF în Brave</translation>
 <translation id="5536164441519929134">Întreabă<ph name="LINE_BREAK"/>despre această filă</translation>
+<translation id="1560453867484809413">Funcția Căutare în Brave a fost fixată în bara de instrumente!</translation>
 <translation id="3940190010522469883">Din motive de securitate, Brave dezactivează optimizarea JavaScript când accesezi un site pentru prima dată.
 
 Dacă această pagină nu funcționează conform așteptărilor, încearcă să permiți optimizarea.</translation>
@@ -418,15 +444,19 @@ Dacă această pagină nu funcționează conform așteptărilor, încearcă să 
 <translation id="2938507901464407819"><ph name="EXISTING_USER"/> s-a conectat deja. Pentru a separa navigarea, conectează-te la Brave în propriul profil ca <ph name="USER_EMAIL_ADDRESS"/>. În plus, vei putea accesa informațiile salvate și alte date de pe <ph name="DEVICE"/>.</translation>
 <translation id="5579324208890605088">Eroare la pornire: rulează programul de instalare ca utilizator obișnuit, nu ca administrator.</translation>
 <translation id="3588973534877826647">Folosește Brave în mod prestabilit și fixează-l</translation>
+<translation id="3206111743734217439">{COUNT,plural, =1{Administratorul solicită să relansezi Brave pentru a aplica o actualizare. Fereastra izolată nu se va mai deschide.}few{Administratorul solicită să relansezi Brave pentru a aplica o actualizare. Cele # ferestre izolate nu se vor mai deschide.}other{Administratorul solicită să relansezi Brave pentru a aplica o actualizare. Cele # de ferestre izolate nu se vor mai deschide.}}</translation>
 <translation id="5596627076506792578">Mai multe opțiuni</translation>
 <translation id="5605834417512968703">Selectează orice vrei să cauți cu Căutarea de imagini sau apasă Escape pentru a ieși din Căutarea de imagini</translation>
+<translation id="1358293207214046774">O actualizare <ph name="IMPORTANT_UPDATE"/> este gata. Poți să relansezi acum sau să setezi Brave să se actualizeze data viitoare când ecranul rămâne aprins și nefolosit timp de <ph name="IDLE_DURATION"/>.</translation>
 <translation id="5618818588972826921">Selectează orice text sau imagine pentru a căuta folosind Căutarea de imagini sau apasă Escape pentru a ieși din Căutarea de imagini</translation>
 <translation id="1026406809507858026">{0,plural, =0{Este disponibilă o actualizare Brave}=1{Este disponibilă o actualizare Brave}few{O actualizare Brave este disponibilă de # zile}other{O actualizare Brave este disponibilă de # de zile}}</translation>
 <translation id="1023472437588692618">Șterge întotdeauna datele privind site-urile de pe dispozitiv când închizi Brave</translation>
 <translation id="5646769069113654257">Repornește Brave acum</translation>
+<translation id="5136537496897792028">Pentru a primi actualizările Brave viitoare, vei avea nevoie de Windows 10 versiunea 1809 sau o versiune ulterioară. Acest computer folosește o versiune mai veche de Windows 10.</translation>
 <translation id="3117204675033805491">Brave LLC</translation>
 <translation id="2335583906071111058">Afișează Brave în această limbă</translation>
 <translation id="569897634095159764">Nu se poate realiza conexiunea la internet. Pentru serverul proxy este necesară autentificarea.</translation>
+<translation id="5762954990778294910">Folosind butonul Panoul de căutare din bara de instrumente, poți să redeschizi panoul de căutare pentru a pune întrebări în timp ce navighezi</translation>
 <translation id="1834213228893578875">Brave eliberează memoria din filele inactive. Astfel, filele active și alte aplicații beneficiază de mai multe resurse ale computerului și Brave funcționează rapid. Filele inactive se reactivează automat când revii la ele. <ph name="BEGIN_LINK"/>Află mai multe despre Economisirea memoriei<ph name="END_LINK"/></translation>
 <translation id="899523323751802352">Dacă uiți expresia de acces sau dorești să modifici această setare, <ph name="SETTINGS_LINK"/> datele Brave din cont</translation>
 <translation id="82926023981336111">Personalizează și controlează Brave. Setează Brave ca prestabilit.</translation>
@@ -435,23 +465,26 @@ Dacă această pagină nu funcționează conform așteptărilor, încearcă să 
 <translation id="95980832839683236">Accelerează site-urile cu motorul V8 din Brave, dar reduce ușor rezistența Brave la atacuri. Setarea este dezactivată.</translation>
 <translation id="1224606669200461217">Pentru a folosi și a salva datele Brave în Contul Brave, actualizează Brave</translation>
 <translation id="5824893331272123205">Nu s-a putut încărca panoul. Încearcă din nou.</translation>
+<translation id="696904231778323756">Deschide Căutarea în Brave</translation>
+<translation id="5840880340010374616">Închide panoul de căutare</translation>
 <translation id="4467664627714200493">Bun venit la Brave Origin</translation>
-<translation id="4026807082142463673">Activează funcții suplimentare ca să oferi cele mai eficiente protecții din Brave</translation>
+<translation id="5862977913729030139">Caută în Modul AI</translation>
 <translation id="5871205389137001634">Dă clic pentru a ieși din Căutarea de imagini</translation>
 <translation id="8054200348483755053">Brave a descoperit că următoarele elemente conțin programe malware:</translation>
 <translation id="3955583201925082436">Brave verifică periodic dacă browserul are cele mai sigure setări. Te vom anunța dacă trebuie să examinezi ceva.</translation>
 <translation id="5895138241574237353">Reîncepe</translation>
 <translation id="5095041423280144434">Gemini Enterprise în Brave</translation>
+<translation id="240347841419137708">Ca să ofere funcții precum detectarea escrocheriilor, Brave poate să folosească modele AI care rulează direct pe dispozitivul tău. Când opțiunea este dezactivată, este posibil ca aceste funcții să nu fie disponibile. <ph name="BEGIN_LINK"/>Află mai multe despre AI pe dispozitiv<ph name="END_LINK"/></translation>
 <translation id="5903106910045431592"><ph name="PAGE_TITLE"/> – conectare la rețea</translation>
 <translation id="5924017743176219022">Se conectează la internet…</translation>
 <translation id="5941711191222866238">Minimizează</translation>
 <translation id="5768962901674164501">Pentru a accesa acest marcaj și altele pe toate dispozitivele, conectează-te la Brave</translation>
 <translation id="5101892358689285100">Personalizează Brave</translation>
 <translation id="5960071705175224773">Setările au fost modificate de o aplicație necunoscută</translation>
-<translation id="5977420883993828287">S-a fixat! Folosește din nou Activitățile contextuale din bara de instrumente</translation>
 <translation id="4357808717322635817">{COUNT,plural, =1{Organizația ta închide automat Brave dacă nu este folosit timp de un minut.}few{Organizația ta închide automat Brave dacă nu este folosit timp de # minute.}other{Organizația ta închide automat Brave dacă nu este folosit timp de # de minute.}}</translation>
 <translation id="3598551856834560515">Actualizează Brave pentru a începe sincronizarea</translation>
 <translation id="5990360079535151574">Folosind butonul Activități contextuale din bara de instrumente, poți să redeschizi Activitățile contextuale pentru a pune întrebări în timp ce navighezi</translation>
+<translation id="5996342273201332056">Poți să fixezi panoul lateral Căutare pentru a pune întrebări în timp ce navighezi</translation>
 <translation id="6003112304606738118">Se descarcă… Au rămas <ph name="HOURS"/> ore</translation>
 <translation id="6009821354356307391">Pune altă întrebare</translation>
 <translation id="6040143037577758943">Închide</translation>
@@ -460,9 +493,12 @@ Dacă această pagină nu funcționează conform așteptărilor, încearcă să 
 <translation id="9071554113102421877">&amp;Deschide în Brave</translation>
 <translation id="6069027071882229820">Copiază ca imagine</translation>
 <translation id="7861579472672677409">Extensia <ph name="EXTENSION_NAME"/> a fost adăugată la Brave</translation>
+<translation id="3284622809990846330">Folosind butonul Căutare în Brave din bara de instrumente, poți să redeschizi Căutarea în Brave pentru a pune întrebări în timp ce navighezi</translation>
+<translation id="6090632163254655665">Redeschide panoul lateral de căutare</translation>
 <translation id="5849446944780602366">Personalizează și controlează Brave. Este disponibilă o actualizare.</translation>
 <translation id="5711722515923392428">Activată • Brave nu poate verifica de unde provine această extensie</translation>
 <translation id="6355366566986893068">Contul tău în Brave</translation>
+<translation id="6114975763361458436">Închide căutarea în panoul lateral</translation>
 <translation id="7433698744896946664">Permite extensiei să afișeze solicitări de acces în bara de instrumente Brave</translation>
 <translation id="4168372721886011198"><ph name="FILE_NAME"/> este periculos, așadar Brave l-a blocat.</translation>
 <translation id="991182453936521413">În curând, Brave se va închide și va șterge datele</translation>
@@ -471,11 +507,14 @@ Dacă această pagină nu funcționează conform așteptărilor, încearcă să 
 <translation id="6165508094623778733">Află mai multe</translation>
 <translation id="5739368447874065758">Șterge datele Brave din cont</translation>
 <translation id="6685697979743742605">Fișierul poate fi periculos<ph name="LINE_BREAK"/>Brave poate verifica descărcarea dacă introduci parola. Informațiile despre fișier sunt trimise la Navigarea sigură Brave, dar conținutul și parola fișierului rămân pe dispozitiv.</translation>
+<translation id="644418935605751729">Caută în Brave</translation>
 <translation id="6182736845697986886">Nu s-a instalat, din cauza unei erori interne a serverului de actualizare.</translation>
 <translation id="4368341489795135329">Asigură-te că te-ai conectat la Brave pe <ph name="TARGET_DEVICE_NAME"/> și încearcă din nou să trimiți.</translation>
 <translation id="3044046743226566469">Caută și pune întrebări de oriunde, chiar dacă Brave este minimizat. Permite ca Brave să ruleze în fundal.</translation>
+<translation id="6210269448287455102">Redeschide Căutarea în panoul lateral</translation>
 <translation id="8320964054148936490">Acest computer are deja o versiune mai recentă de Brave. Dacă software-ul nu funcționează, dezinstalați Brave și încercați din nou.</translation>
 <translation id="3574823187131579180">{0,plural, =0{Brave se va relansa acum}=1{Brave se va relansa într-o secundă}few{Brave se va relansa în # secunde}other{Brave se va relansa în # de secunde}}</translation>
+<translation id="3425252093212812635">Brave se va actualiza când ecranul nu este folosit</translation>
 <translation id="5980269616827212166">Pentru a descărca fișiere, Brave necesită permisiunea de acces la stocare</translation>
 <translation id="7651600795135059130">Verifică adresele URL folosind o listă de site-uri nesigure, stocată în Brave</translation>
 <translation id="5019879183386042809">Setați Brave ca browser prestabilit</translation>
@@ -501,7 +540,9 @@ Dacă această pagină nu funcționează conform așteptărilor, încearcă să 
 <translation id="5880764554173582719">Brave Origin este un browser web care rulează pagini web și aplicații cu viteza fulgerului. Este rapid, stabil și ușor de utilizat. Navigați pe web în condiții de mai multă siguranță, beneficiind de o protecție sporită, încorporată în Brave Origin, împotriva programelor malware și a tentativelor de phishing.</translation>
 <translation id="4091049150278654573">Pentru a te asigura că poți folosi și salva oricând datele Brave în Contul Brave, confirmă-ți identitatea</translation>
 <translation id="2532326772258858491">Brave rulează mai rapid și funcțiile care folosesc JavaScript ar trebui să ruleze corespunzător</translation>
+<translation id="6434631832954028336">Redeschide panoul de căutare</translation>
 <translation id="6436260184216827876">Căutarea de imagini nu este disponibilă. Încearcă din nou mai târziu.</translation>
+<translation id="9035655917336817352">Pictogramă nouă, aceeași comandă rapidă: dă clic pentru a pune întrebări în timp ce navighezi cu Căutarea în Brave.</translation>
 <translation id="2139300032719313227">Repornește sistemul de operare Brave</translation>
 <translation id="638302211119176182">Brave preîncarcă și mai multe pagini pe care este posibil să le accesezi, astfel încât să se încarce mai rapid când le accesezi.</translation>
 <translation id="7167975344637731051">Descarcă Brave pe telefon pentru a urmări prețurile și a primi alerte atunci când scade prețul pe orice site</translation>
@@ -513,6 +554,7 @@ Dacă această pagină nu funcționează conform așteptărilor, încearcă să 
 <translation id="648319183876919572">Navigarea sigură îmbunătățită face mai multe pentru a te proteja împotriva site-urilor și a descărcărilor periculoase</translation>
 <translation id="5590013613412457132">Dezinstalați Brave</translation>
 <translation id="7185585387858242335">Comenzile rapide se deschid în Brave</translation>
+<translation id="6534946732446042463">Poți să redeschizi panoul lateral Căutare pentru a pune întrebări în timp ce navighezi</translation>
 <translation id="3617744907966785605">Organizația ta închide Brave dacă nu este folosit timp de <ph name="TIMEOUT_DURATION"/>. Datele de navigare au fost șterse. Aici pot fi incluse istoricul, completările automate și descărcările.</translation>
 <translation id="8646609321956191980">Fiecare profil conține propriile informații Brave, cum ar fi marcaje, istoric, parole și altele</translation>
 <translation id="6556755379298048869">Caută folosind o comandă rapidă de la tastatură.</translation>
@@ -540,10 +582,13 @@ Este posibil ca unele funcții să nu fie disponibile. Specificați un director 
 <translation id="1505112054322049777">Pentru a beneficia de personalizare și alte funcții, include Brave în Activitatea de pe web și din aplicații și în serviciile Brave conectate</translation>
 <translation id="6666624454809779082">Brave este instalat deja pentru toți utilizatorii de pe computerul tău.</translation>
 <translation id="5848830584656405219">Pentru a accesa marcajele și alte date pe toate dispozitivele, conectează-te la Brave. Marcajul se va salva în Contul Brave după ce te conectezi.</translation>
+<translation id="674891594898436429">Închide căutarea activă în această filă</translation>
 <translation id="4020203987234748583">Accelerează site-urile cu motorul V8 din Brave, dar reduce ușor rezistența Brave la atacuri. Setarea este activată.</translation>
 <translation id="3848421741245997269">{count,plural, =1{Unele date Brave nu au fost salvate încă în Contul Brave. Așteaptă câteva minute înainte să te deconectezi. Dacă te deconectezi acum, aceste date (un articol) vor fi șterse.}few{Unele date Brave nu au fost salvate încă în Contul Brave. Așteaptă câteva minute înainte să te deconectezi. Dacă te deconectezi acum, aceste date ({count} articole) vor fi șterse.}other{Unele date Brave nu au fost salvate încă în Contul Brave. Așteaptă câteva minute înainte să te deconectezi. Dacă te deconectezi acum, aceste date ({count} de articole) vor fi șterse.}}</translation>
 <translation id="3136039682492230890">Brave îți recomandă să scanezi acest fișier, deoarece ar putea fi periculos.</translation>
 <translation id="1547295885616600893">Sistemul de operare Brave este posibil datorită unui <ph name="BEGIN_LINK_CROS_OSS"/>software open source<ph name="END_LINK_CROS_OSS"/> suplimentar.</translation>
+<translation id="6804256634866838775">Închide căutarea activă</translation>
+<translation id="6818170431027022139"><ph name="USER_NAME_OR_EMAIL"/>. Abonament.</translation>
 <translation id="6831043979455480757">Tradu</translation>
 <translation id="8211837073776713955">Brave te anunță dacă parolele tale sunt compromise</translation>
 <translation id="684888714667046800">Nu se poate realiza conexiunea la internet. Dacă folosești un firewall, verifică dacă <ph name="PRODUCT_EXE_NAME"/> se află în lista cu acces permis.</translation>
@@ -568,6 +613,7 @@ Este posibil ca unele funcții să nu fie disponibile. Specificați un director 
             • va reinițializa comenzile rapide Brave.
             <ph name="LINE_BREAKS"/>
             Marcajele, istoricul și parolele salvate nu vor fi afectate.</translation>
+<translation id="6930607614725241390">Caută în panoul lateral</translation>
 <translation id="5529781826378237601">Ai atins limita de <ph name="BOOKMARK_LIMIT"/> marcaje pentru Brave, așadar unele dintre marcaje nu au fost salvate încă în Contul Brave.
 
 Nu poți salva marcaje noi în cont până când nu ștergi câteva. Dacă te deconectezi acum, marcajele nesalvate vor fi șterse.</translation>
@@ -576,8 +622,10 @@ Nu poți salva marcaje noi în cont până când nu ștergi câteva. Dacă te de
 <translation id="6643520655691573653">Introdu expresia de acces pentru a folosi și a salva datele Brave în contul <ph name="ACCOUNT_EMAIL"/></translation>
 <translation id="7011190694940573312">Nu s-a instalat deoarece această versiune a sistemului de operare nu este acceptată.</translation>
 <translation id="7024536598735240744">Eroare la despachetare: <ph name="UNPACK_ERROR"/>.</translation>
+<translation id="7752947075250444128">{COUNT,plural, =1{Protecția avansată necesită relansarea Brave pentru a aplica o actualizare. Fereastra izolată nu se va mai deschide.}few{Protecția avansată necesită relansarea Brave pentru a aplica o actualizare. Cele # ferestre izolate nu se vor mai deschide.}other{Protecția avansată necesită relansarea Brave pentru a aplica o actualizare. Cele # de ferestre izolate nu se vor mai deschide.}}</translation>
 <translation id="280382502853897110">Personalizează Brave</translation>
 <translation id="7047386856539490735">Sunt utile aceste rezultate?</translation>
+<translation id="7056949952597412593">Folosind butonul Caută în panoul lateral din bara de instrumente, poți să redeschizi funcția Caută în panoul lateral pentru a pune întrebări în timp ce navighezi</translation>
 <translation id="1705567146636171298">Actualizează Brave</translation>
 <translation id="5499063270485366718">Dacă o imagine nu are o descriere utilă, Brave va încerca să o completeze. Pentru a crea descrieri, imaginile sunt trimise la Brave.</translation>
 <translation id="1196733835766994012">Profită de AI când folosești aplicația Brave pe <ph name="DEVICE_TYPE"/></translation>
@@ -591,6 +639,7 @@ Nu poți salva marcaje noi în cont până când nu ștergi câteva. Dacă te de
 <translation id="5020151688261063547">Întreabă orice în locul în care te afli, cu Gemini în Brave</translation>
 <translation id="3625983487600668413">Păstrează Brave în bara de andocare pentru a-l accesa rapid oricând</translation>
 <translation id="5755581833598928580">Folosește Brave când dai clic pe linkuri în mesaje, documente și alte aplicații</translation>
+<translation id="2503604114553969437">Căutare Brave în Brave</translation>
 <translation id="7216228761061470870">Când folosești Căutarea de imagini pe computer, titlul paginii, adresa URL și conținutul, inclusiv PDF-urile, sunt trimise la server</translation>
 <translation id="5516268345616100622">Manager de activități - Brave</translation>
 <translation id="4366259698872849085">Întreabă despre conținut din afara Brave, cum ar fi alte aplicații sau fișiere</translation>
@@ -628,10 +677,14 @@ Brave nu poate recupera setările.</translation>
 <translation id="2619516027171717873">Nu se poate instala aceeași versiune de Brave care rulează în prezent. Închideți Brave și încercați din nou.</translation>
 <translation id="6607863494375614497">Memento: tot ce e mai bun de la Brave la îndemâna ta</translation>
 <translation id="5337027666828618338">Probabil că site-urile vor funcționa conform așteptărilor. Dacă te-ai conectat la Brave, când închizi toate ferestrele Brave fără să te deconectezi de la Contul Brave, te vei deconecta de pe majoritatea site-urilor.</translation>
+<translation id="7527373353833064142">Poți să redeschizi panoul Căutare pentru a pune întrebări în timp ce navighezi</translation>
 <translation id="3186363903915641692">{0,plural, =1{Brave se va relansa într-un minut}few{Brave se va relansa în # minute}other{Brave se va relansa în # de minute}}</translation>
 <translation id="552342471964912391">Pentru a-ți proteja datele, permite browserului Brave să elimine permisiunile de pe site-urile pe care nu le-ai accesat recent.</translation>
+<translation id="8534284064495617696">Redeschide Căutarea în Brave</translation>
 <translation id="3826701455067637694">Lansează automat Brave pentru a începe să navighezi instantaneu.</translation>
 <translation id="7583399374488819119">Program de instalare <ph name="COMPANY_NAME"/></translation>
+<translation id="7583487342282700781">Pictogramă nouă, aceeași comandă rapidă: dă clic pentru a pune întrebări în timp ce navighezi cu panoul lateral Căutare.</translation>
+<translation id="7603292664535326725">Succes! Acum poți să pui cu ușurință întrebări în timp ce navighezi cu panoul lateral Căutare</translation>
 <translation id="3293668930608086049">Brave utilizează camera foto și microfonul.</translation>
 <translation id="2827121003398607864">Brave a devenit și mai bun</translation>
 <translation id="3071313329776323836">Acum ai mai multe funcții disponibile în Brave</translation>
@@ -664,14 +717,18 @@ Brave nu poate recupera setările.</translation>
 <translation id="5545136190679883344">Dacă uiți expresia de acces sau dorești să modifici această setare, <ph name="BEGIN_LINK"/>șterge datele Brave din cont<ph name="END_LINK"/></translation>
 <translation id="9044562649276955255">Deschide rapid Gemini în Brave oricând ai nevoie</translation>
 <translation id="5687542525349822727">Setează Brave ca browser prestabilit</translation>
+<translation id="789179266956577884">Panou lateral de căutare</translation>
 <translation id="6396151137840491551">Brave face automat upgrade conexiunilor nesecurizate la HTTPS, dacă este posibil</translation>
 <translation id="2925193881330501265">Ai fost conectat(ă) la Brave ca <ph name="USER_EMAIL_ADDRESS"/>. Folosește același cont pentru a te conecta din nou.</translation>
 <translation id="3744141798014187630"><ph name="EXISTING_USER"/> s-a conectat deja. Pentru a separa navigarea, conectează-te la Brave în propriul profil ca <ph name="USER_EMAIL_ADDRESS"/>. În plus, vei putea accesa marcajele și alte date pe toate dispozitivele.</translation>
+<translation id="7947655529129620297">Poți să fixezi Căutarea în panoul lateral pentru a pune întrebări în timp ce navighezi</translation>
 <translation id="6915252145142862992">Aceasta este o instalare secundară a browserului Brave și nu poate fi setat ca browser prestabilit.</translation>
 <translation id="7766756101194440006">Beneficiază de tot ce este mai bun la Brave cu aplicația Brave pe <ph name="DEVICE_TYPE"/></translation>
 <translation id="8004582292198964060">Browser</translation>
+<translation id="8008233848513969696">Închide panoul lateral de căutare</translation>
 <translation id="8010081455002666927">Detectare automată</translation>
 <translation id="7685904775439037072">Odată ce Brave are acces, site-urile web îți vor putea solicita accesul.</translation>
+<translation id="8014387184082426885">Succes! Acum poți să pui cu ușurință întrebări în timp ce navighezi cu panoul Căutare</translation>
 <translation id="3230755314472063687">Fixează Brave în bara de activități pentru a-l accesa rapid oricând</translation>
 <translation id="80471789339884597">Mulțumim pentru instalare. Înainte să folosești <ph name="BUNDLE_NAME"/> trebuie să repornești toate browserele.</translation>
 <translation id="8054112667659782652">Afișează întotdeauna comanda rapidă pentru Căutarea de imagini</translation>
@@ -687,6 +744,7 @@ Brave nu poate recupera setările.</translation>
 <translation id="4449306641116952869">Personalizează Brave</translation>
 <translation id="5334309298019785904">Sistemul de operare Brave nu a putut sincroniza datele, deoarece sincronizarea nu este disponibilă pentru domeniu.</translation>
 <translation id="813913629614996137">Se inițializează...</translation>
+<translation id="7261206269142629538">Poți să fixezi Căutarea în Brave pentru a pune întrebări în timp ce navighezi</translation>
 <translation id="5775051495647233404">Deschide Gemini în Brave cu o comandă rapidă de la tastatură.</translation>
 <translation id="1081849497974110565">Termenii și condițiile suplimentare pentru Brave</translation>
 <translation id="9067428552314418522">Fișierul este periculos, așadar Brave l-a blocat.</translation>
@@ -713,6 +771,7 @@ Brave nu poate recupera setările.</translation>
 <translation id="2569754604093464025">Pentru a primi actualizările Brave viitoare, vei avea nevoie de Windows 10 sau o versiune ulterioară. Acest computer folosește Windows 8.</translation>
 <translation id="8362914115861174987">Tradu în</translation>
 <translation id="8367705492654390392">Întreabă orice</translation>
+<translation id="8121009781989288430">Drept de autor <ph name="YEAR"/> Brave LLC. Toate drepturile rezervate.</translation>
 <translation id="7296197595428914424">Pentru a accesa parolele și multe altele pe toate dispozitivele, conectează-te la Brave. Parola se va salva în Contul Brave după ce te conectezi.</translation>
 <translation id="9098234372282930719">Apoi va trebui să repornești Brave.</translation>
 <translation id="1327729221471951979">Brave recomandă să o elimini. <ph name="BEGIN_LINK"/>Află mai multe despre extensiile acceptate<ph name="END_LINK"/></translation>
@@ -722,24 +781,23 @@ Brave nu poate recupera setările.</translation>
 <translation id="8438543370129609977">Când folosești Căutarea de imagini, titlul paginii, adresa URL și conținutul, inclusiv PDF-urile, sunt trimise la server. <ph name="LEARN_MORE"/></translation>
 <translation id="2936579431423833666">Află mai multe despre Căutarea de imagini din Brave</translation>
 <translation id="6914496861676471566">Arhiva programului de instalare este deteriorată sau nevalidă. Descărcați din nou Brave.</translation>
-<translation id="4378573854226202617">Brave necesită Windows 10 sau o versiune ulterioară.</translation>
 <translation id="6431861494713261006">Opțional: contribuie la îmbunătățirea funcțiilor și a performanței sistemului de operare Brave, trimițând automat la Brave date de diagnosticare și de utilizare.</translation>
 <translation id="8691137711639873980">Pentru a folosi și a salva datele Brave în Contul Brave, confirmă-ți identitatea</translation>
+<translation id="623223661468907392">Relansează Brave pentru a comuta</translation>
 <translation id="3251012123600267109">Afișează solicitări pentru conectarea la Brave</translation>
 <translation id="2097604701283463988">Brave nu este actualizat</translation>
 <translation id="6080203201796279095">Mulțumim că ai ales Brave ca browser prestabilit!</translation>
 <translation id="871233388178581868">Brave îți poate verifica parolele dacă le salvezi</translation>
 <translation id="8525579356836940628">Instalare oprită</translation>
 <translation id="909104880763805392">Accesează parolele, filele și multe altele din mers cu aplicația Brave pe <ph name="DEVICE_TYPE"/></translation>
-<translation id="3667461919057407535">Primește avertismente dacă Brave găsește una dintre parolele tale într-o încălcare a securității datelor publice</translation>
 <translation id="8555465886620020932">Eroare de serviciu: <ph name="SERVICE_ERROR"/>.</translation>
 <translation id="7998982887712810347">Unele funcții și extensii Brave au comenzi rapide. Poți alege să le reactivezi.</translation>
 <translation id="8556420416730706394">Poți să fixezi Căutarea de imagini pentru acces ușor. Dă clic pe butonul Fixează din partea de sus a panoului lateral.</translation>
 <translation id="856656450041460113">Caută lista de limbi</translation>
 <translation id="839677568225616901">Mai multe organizații gestionează Brave</translation>
-<translation id="8121009781989288430">Copyright © <ph name="YEAR"/> Brave Software Inc. Toate drepturile rezervate.</translation>
 <translation id="3052349005266761501">Se lansează Brave...</translation>
 <translation id="8624541899164515475">Setări, se deschide într-o filă nouă.</translation>
+<translation id="8647316383949836607">Succes! Acum poți să pui cu ușurință întrebări în timp ce navighezi cu Căutarea în panoul lateral</translation>
 <translation id="5128665650717824082">Brave for Testing nu poate fi setat ca browser prestabilit.</translation>
 <translation id="3053208669360972929">Caută cu Brave de oriunde</translation>
 <translation id="2433912322225810055">Stabilește și ce pagină se afișează când porniți Brave sau când căutați din caseta polivalentă.</translation>
@@ -760,7 +818,10 @@ Brave nu poate recupera setările.</translation>
 <translation id="7289323009146924152">Adaugă un profil Brave</translation>
 <translation id="2922281028449999368">ChromeOS nu a putut salva datele Brave în Contul Brave din cauza unei erori la conectare</translation>
 <translation id="1150745254876977823">Organizația îți solicită să te conectezi la Brave</translation>
+<translation id="6845099034750798397">Brave necesită Windows 10 versiunea 1809 sau o versiune ulterioară.</translation>
 <translation id="8285294305439559616">Brave încearcă să afișeze parolele. Pentru a permite acest lucru, introduceți parola pentru Windows.</translation>
+<translation id="8910309838319708610">Succes! Acum poți să pui cu ușurință întrebări în timp ce navighezi cu Modul AI în Căutare</translation>
+<translation id="3439207057732627225">Acest browser gestionat poate folosi un asistent Gemini configurat pentru lucru de <ph name="DOMAIN"/>. Poate să găsească informații și să ofere răspunsuri bazate pe fișierele organizației și pe serviciile aprobate. Este posibil ca folosirea cu un profil personal să nu fie recomandată. Istoricul chaturilor nu va fi transferat. Pentru a comuta, trebuie să relansezi Brave.</translation>
 <translation id="4684884244620579559">Brave nu mai este browserul prestabilit. Setezi Brave ca browser prestabilit?</translation>
 <translation id="6389268239133412586">Brave nu se poate actualiza</translation>
 <translation id="8944232836376404813">Această acțiune:
@@ -794,10 +855,12 @@ Brave nu poate recupera setările.</translation>
 <translation id="5190991181158966940">Pentru a primi actualizările Brave viitoare, vei avea nevoie de Windows 10 sau o versiune ulterioară. Acest computer folosește Windows 8.1.</translation>
 <translation id="7863882214613921971">Deschide linkul într-o &amp;filă Brave nouă</translation>
 <translation id="911206726377975832">Ștergi și datele de navigare?</translation>
+<translation id="9118146721060781133">Butonul Activități contextuale din bara de instrumente are o pictogramă nouă. Dă clic pe el pentru a pune întrebări în timp ce navighezi cu Activități contextuale.</translation>
 <translation id="9134482777260927479">Ajutor pentru teme</translation>
 <translation id="9148058034647219655">Ieși</translation>
 <translation id="2792073155252170448">Continuă de unde ai rămas: Brave poate restabili filele de fiecare dată când repornești. Pentru a activa opțiunea, accesează</translation>
 <translation id="2444257125841652328">Administratorul de sistem a configurat Brave să deschidă un browser secundar pentru a accesa <ph name="TARGET_URL_HOSTNAME"/>.</translation>
+<translation id="6263852462900944892">Succes! Acum poți să pui cu ușurință întrebări în timp ce navighezi cu Căutarea în Brave</translation>
 <translation id="7902365066753170041">Relansează pentru a actualiza &amp;Brave</translation>
 <translation id="538146372587193686">Brave Origin (mDNS-In)</translation>
 <translation id="296137235951584143">Personalizează Brave</translation>
@@ -824,13 +887,33 @@ Brave nu poate recupera setările.</translation>
 <translation id="1069969567644851798">Deschide linkul în fereastra privată a browserului Brave &amp;</translation>
 <translation id="6554952862405000915">Deschide linkul într-o fereastră Brave inco&amp;gnito</translation>
 <translation id="8274659559228306809">{COUNT,plural, =0{Este disponibilă o nouă actualizare pentru Brave, iar aceasta va fi aplicată după ce îl relansezi.}=1{Este disponibilă o nouă actualizare pentru Brave, iar aceasta va fi aplicată după ce îl relansezi. Fereastra incognito nu se va mai deschide.}few{Este disponibilă o nouă actualizare pentru Brave, iar aceasta va fi aplicată după ce îl relansezi. Cele # ferestre incognito nu se vor mai deschide.}other{Este disponibilă o nouă actualizare pentru Brave, iar aceasta va fi aplicată după ce îl relansezi. Cele # de ferestre incognito nu se vor mai deschide.}}</translation>
+<translation id="6563151024449490316">{COUNT, plural,
+          =1 {O nouă actualizare pentru Brave este disponibilă și va fi aplicată imediat ce reporniți. Există o fereastră privată sau izolată deschisă. Aceasta nu se va redeschide după repornire.}
+          one {O nouă actualizare pentru Brave este disponibilă și va fi aplicată imediat ce reporniți. Există # fereastră privată și izolată deschisă în toate profilurile. Aceasta nu se va redeschide după repornire.}
+          few {O nouă actualizare pentru Brave este disponibilă și va fi aplicată imediat ce reporniți. Există # ferestre private și izolate deschise în toate profilurile. Acestea nu se vor redeschide după repornire.}
+          other {O nouă actualizare pentru Brave este disponibilă și va fi aplicată imediat ce reporniți. Există # de ferestre private și izolate deschise în toate profilurile. Acestea nu se vor redeschide după repornire.}}</translation>
 <translation id="7347727235538318126">Aceasta vă va permite să partajați conținut din Brave pe dispozitivele dvs. locale, cum ar fi un televizor sau un difuzor.</translation>
 <translation id="3829358914761176693">{COUNT,plural, =0{Administratorul solicită să relansezi Brave pentru a aplica această actualizare}=1{Administratorul solicită să relansezi Brave pentru a aplica această actualizare. Fereastra incognito nu se va mai deschide.}few{Administratorul solicită să relansezi Brave pentru a aplica această actualizare. Cele # ferestre incognito nu se vor mai deschide.}other{Administratorul solicită să relansezi Brave pentru a aplica această actualizare. Cele # de ferestre incognito nu se vor mai deschide.}}</translation>
+<translation id="309471904180192023">{COUNT, plural,
+              =1 {Administratorul dvs. vă cere să reporniți Brave pentru a aplica această actualizare. Există o fereastră privată sau izolată deschisă. Aceasta nu se va redeschide după repornire.}
+              one {Administratorul dvs. vă cere să reporniți Brave pentru a aplica această actualizare. Există # fereastră privată și izolată deschisă în toate profilurile. Aceasta nu se va redeschide după repornire.}
+              few {Administratorul dvs. vă cere să reporniți Brave pentru a aplica această actualizare. Există # ferestre private și izolate deschise în toate profilurile. Acestea nu se vor redeschide după repornire.}
+              other {Administratorul dvs. vă cere să reporniți Brave pentru a aplica această actualizare. Există # de ferestre private și izolate deschise în toate profilurile. Acestea nu se vor redeschide după repornire.}}</translation>
 <translation id="552349673358711446">{COUNT,plural, =0{Administratorul solicită să relansezi Brave pentru a aplica o actualizare}=1{Administratorul solicită să relansezi Brave pentru a aplica o actualizare. Fereastra incognito nu se va mai deschide.}few{Administratorul solicită să relansezi Brave pentru a aplica o actualizare. Cele # ferestre incognito nu se vor mai deschide.}other{Administratorul solicită să relansezi Brave pentru a aplica o actualizare. Cele # de ferestre incognito nu se vor mai deschide.}}</translation>
+<translation id="2001710624712041556">{COUNT, plural,
+              =1 {Administratorul dvs. solicită să reporniți Brave pentru a aplica o actualizare. Există o fereastră privată sau izolată deschisă. Aceasta nu se va redeschide după repornire.}
+              one {Administratorul dvs. solicită să reporniți Brave pentru a aplica o actualizare. Există # fereastră privată și izolată deschisă în toate profilurile. Aceasta nu se va redeschide după repornire.}
+              few {Administratorul dvs. solicită să reporniți Brave pentru a aplica o actualizare. Există # ferestre private și izolate deschise în toate profilurile. Acestea nu se vor redeschide după repornire.}
+              other {Administratorul dvs. solicită să reporniți Brave pentru a aplica o actualizare. Există # de ferestre private și izolate deschise în toate profilurile. Acestea nu se vor redeschide după repornire.}}</translation>
 <translation id="1400696845469684552">{COUNT, plural,
               =0 {Protecția avansată necesită relansarea Brave pentru a aplica o actualizare}
               =1 {Protecția avansată necesită relansarea Brave pentru a aplica o actualizare. Fereastra dvs. privată nu se redeschide.}
               other {Advanced Protection necesită să reluați Brave pentru a aplica o actualizare. Ferestrele dvs. private nu se vor redeschide.}}</translation>
+<translation id="497800257448479081">{COUNT, plural,
+              =1 {Protecția avansată necesită repornirea Brave pentru a aplica o actualizare. Există o fereastră privată sau izolată deschisă. Aceasta nu se va redeschide după repornire.}
+              one {Protecția avansată necesită repornirea Brave pentru a aplica o actualizare. Există # fereastră privată și izolată deschisă în toate profilurile. Aceasta nu se va redeschide după repornire.}
+              few {Protecția avansată necesită repornirea Brave pentru a aplica o actualizare. Există # ferestre private și izolate deschise în toate profilurile. Acestea nu se vor redeschide după repornire.}
+              other {Protecția avansată necesită repornirea Brave pentru a aplica o actualizare. Există # de ferestre private și izolate deschise în toate profilurile. Acestea nu se vor redeschide după repornire.}}</translation>
 <translation id="5749154344207139683">Ajută-ne să îmbunătățim confidențialitatea prin efectuarea acestui sondaj de 1 minut.</translation>
 <translation id="79269250264141507">Când tastați în bara de adrese sau în caseta de căutare, Brave trimite ceea ce tastați către motorul de căutare implicit pentru a obține sugestii mai bune. Acest lucru este dezactivat în privat.</translation>
 <translation id="2589970573128789862">Brave Private</translation>

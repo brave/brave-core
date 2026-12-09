@@ -3,12 +3,15 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+#include <optional>
 #include <string>
 #include <tuple>
 
 #include "base/files/file_util.h"
 #include "base/path_service.h"
+#include "base/test/scoped_feature_list.h"
 #include "base/test/test_future.h"
+#include "brave/browser/android/youtube_script_injector/features.h"
 #include "brave/components/constants/brave_paths.h"
 #include "chrome/test/base/android/android_browser_test.h"
 #include "chrome/test/base/chrome_test_utils.h"
@@ -23,6 +26,7 @@
 #include "net/base/url_util.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
+#include "third_party/blink/public/common/manifest/manifest.h"
 #include "third_party/blink/public/mojom/manifest/manifest.mojom.h"
 #include "url/url_constants.h"
 
@@ -34,7 +38,12 @@ constexpr char kReplaceCallCount[] = "window.getReplaceCallCount()";
 class AndroidYouTubeScriptInjectorBrowserTest : public PlatformBrowserTest {
  public:
   AndroidYouTubeScriptInjectorBrowserTest()
-      : https_server_(net::EmbeddedTestServer::TYPE_HTTPS) {}
+      : https_server_(net::EmbeddedTestServer::TYPE_HTTPS) {
+    // The injected flag-rewriting script is gated on this feature, so pin it
+    // instead of relying on its compiled-in default.
+    scoped_feature_list_.InitAndEnableFeature(
+        preferences::features::kBravePictureInPictureForYouTubeVideos);
+  }
 
   ~AndroidYouTubeScriptInjectorBrowserTest() override = default;
 
@@ -120,14 +129,14 @@ class AndroidYouTubeScriptInjectorBrowserTest : public PlatformBrowserTest {
 
   std::tuple<blink::mojom::ManifestRequestResult,
              GURL,
-             blink::mojom::ManifestPtr>
+             std::optional<blink::Manifest>>
   GetManifest() {
     base::test::TestFuture<blink::mojom::ManifestRequestResult, GURL,
-                           blink::mojom::ManifestPtr>
+                           std::optional<blink::Manifest>>
         future;
     web_contents()->GetPrimaryPage().GetManifest(
         future.GetCallback<blink::mojom::ManifestRequestResult, const GURL&,
-                           blink::mojom::ManifestPtr>());
+                           std::optional<blink::Manifest>>());
     return future.Take();
   }
 
@@ -136,6 +145,7 @@ class AndroidYouTubeScriptInjectorBrowserTest : public PlatformBrowserTest {
   net::EmbeddedTestServer https_server_;
 
  private:
+  base::test::ScopedFeatureList scoped_feature_list_;
   content::ContentMockCertVerifier mock_cert_verifier_;
 };
 
@@ -464,9 +474,9 @@ IN_PROC_BROWSER_TEST_F(AndroidYouTubeScriptInjectorBrowserTest,
   EXPECT_EQ(blink::mojom::ManifestRequestResult::kSuccess, result);
   EXPECT_TRUE(manifest_url.SchemeIs(url::kDataScheme));
   ASSERT_TRUE(manifest);
-  EXPECT_EQ(u"YouTube", manifest->name);
-  EXPECT_EQ(url.host(), manifest->start_url.host());
-  EXPECT_EQ(4u, manifest->icons.size());
+  EXPECT_EQ(u"YouTube", manifest->name());
+  EXPECT_EQ(url.host(), manifest->start_url().host());
+  EXPECT_EQ(4u, manifest->icons().size());
 }
 
 IN_PROC_BROWSER_TEST_F(AndroidYouTubeScriptInjectorBrowserTest,

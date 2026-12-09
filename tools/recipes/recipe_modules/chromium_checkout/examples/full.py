@@ -9,16 +9,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import post_process
-from PB.recipe_modules.brave.chromium_checkout.examples.full import (
+from PB.recipe_modules.browser.chromium_checkout.examples.full import (
     InputProperties,
 )
 from recipe_api import RecipeScriptApi
-from recipe_modules import (
-    chromium_checkout,
-    env,
-    platform,
-    step,
-)
+from recipe_modules.base import env, platform, step
+from recipe_modules.browser import chromium_checkout
 from recipe_test_api import RecipeTestApi
 
 

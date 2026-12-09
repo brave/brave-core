@@ -8,8 +8,11 @@ Recipes declare typed properties in a sibling `.proto` file and import the
 generated message from the `PB` namespace, e.g.
 
     # recipes/toolchains/rust/package_rust.proto  ->  package
-    # recipes.brave.toolchains.rust.package_rust
-    from PB.recipes.brave.toolchains.rust.package_rust import InputProperties
+    # recipes.browser.toolchains.rust.package_rust
+    from PB.recipes.browser.toolchains.rust.package_rust import InputProperties
+
+Protos the engine itself defines live in `recipe_engine/`, as
+`PB.recipe_engine`.
 
 `ensure_compiled` gathers every `.proto`, and, when their collective hash
 changes, runs `protoc` to (re)build the `PB` package, rewriting the generated
@@ -39,14 +42,9 @@ import google.protobuf  # pinned in vpython.toml
 import google.protobuf.message
 from google.protobuf import descriptor_pb2
 
-# Root of the recipes tree (this file's directory).
-RECIPES_ROOT = Path(__file__).resolve().parent
+import recipes_repo
 
 PROTOC_VERSION = google.protobuf.__version__.encode('utf-8')
-
-# Namespace name this single repo's protos live under, e.g. a recipe proto at
-# `recipes/foo/bar.proto` compiles to package `recipes.<REPO_NAME>.foo.bar`.
-REPO_NAME = 'brave'
 
 
 class BadProtoDefinitions(Exception):
@@ -99,7 +97,8 @@ class _ProtoInfo:
     # Native-slash-delimited path to the source file.
     src_abspath: str = field(compare=False)
 
-    # The fwd-slash-delimited path relative to `RECIPES_ROOT` of the proto file.
+    # The fwd-slash-delimited path relative to its repository's root of the
+    # proto file.
     relpath: str
 
     # The fwd-slash-delimited path relative to the output PB directory of where
@@ -111,7 +110,11 @@ class _ProtoInfo:
 
     @classmethod
     def create(
-        cls, scan_relpath: str, dest_namespace: str, relpath: str
+        cls,
+        root: str | Path,
+        scan_relpath: str,
+        dest_namespace: str,
+        relpath: str,
     ) -> _ProtoInfo:
         """Creates a _ProtoInfo.
 
@@ -119,12 +122,13 @@ class _ProtoInfo:
         according to the `dest_namespace`.
 
         Args:
+          * root - The root of the repository the proto is in.
           * scan_relpath - The fwd-slash-delimited base path we were scanning
-            (relative to `RECIPES_ROOT`), e.g. 'recipes/'.
+            (relative to `root`), e.g. 'recipes/'.
           * dest_namespace - The fwd-slash-delimited path prefix for the
-            destination proto, e.g. 'recipes/brave/'.
-          * relpath - The fwd-slash-delimited relative path from `RECIPES_ROOT`
-            to where we found the proto, e.g. 'recipes/subdir/something.proto'.
+            destination proto, e.g. 'recipes/browser/'.
+          * relpath - The fwd-slash-delimited relative path from `root` to
+            where we found the proto, e.g. 'recipes/subdir/something.proto'.
         """
         assert '\\' not in scan_relpath, (
             'scan_relpath must be fwd-slash-delimited: %r' % scan_relpath
@@ -138,28 +142,31 @@ class _ProtoInfo:
 
         subpath = relpath[len(scan_relpath) :]
         dest_relpath = dest_namespace + subpath
-        src_abspath = os.path.normpath(os.path.join(RECIPES_ROOT, relpath))
+        src_abspath = os.path.normpath(os.path.join(root, relpath))
         blobhash = _file_checksum(src_abspath)
 
         return cls(src_abspath, relpath, dest_relpath, blobhash)
 
 
 def _gather_proto_info() -> list[_ProtoInfo]:
-    """Gathers all protos from the repo, as a sorted list of _ProtoInfo."""
+    """Gathers all protos from every repository, and the engine's own, as a
+    sorted list of _ProtoInfo."""
     # Tuples of:
-    #   * fwd-slash path relative to RECIPES_ROOT of where to look for protos.
+    #   * the root the protos are under.
+    #   * fwd-slash path relative to the root of where to look for protos.
     #   * fwd-slash namespace prefix of where these protos should go in the
     #     global PB namespace.
     scan_path = [
-        ('recipes/', 'recipes/%s/' % REPO_NAME),
-        ('recipe_modules/', 'recipe_modules/%s/' % REPO_NAME),
+        (str(recipes_repo.ENGINE_ROOT), 'recipe_engine/', 'recipe_engine/')
     ]
-
+    for repo in recipes_repo.repos():
+        scan_path += [
+            (str(repo.root), 'recipes/', f'recipes/{repo.name}/'),
+            (str(repo.root), 'recipe_modules/', f'recipe_modules/{repo.name}/'),
+        ]
     ret = []
-    for scan_relpath, dest_namespace in scan_path:
-        for base, dirs, fnames in os.walk(
-            os.path.join(RECIPES_ROOT, scan_relpath)
-        ):
+    for root, scan_relpath, dest_namespace in scan_path:
+        for base, dirs, fnames in os.walk(os.path.join(root, scan_relpath)):
             base = str(base)
 
             # Skip all '.expected' directories.
@@ -167,15 +174,17 @@ def _gather_proto_info() -> list[_ProtoInfo]:
                 dname for dname in dirs if not dname.endswith('.expected')
             ]
 
-            # fwd-slash relative-to-RECIPES_ROOT version of `base`.
-            relbase = _to_posix(os.path.relpath(base, RECIPES_ROOT))
+            # fwd-slash relative-to-the-root version of `base`.
+            relbase = _to_posix(os.path.relpath(base, root))
 
             for fname in fnames:
                 fname = str(fname)
                 relpath = posixpath.join(relbase, fname)
                 if os.path.splitext(relpath)[1] == '.proto':
                     ret.append(
-                        _ProtoInfo.create(scan_relpath, dest_namespace, relpath)
+                        _ProtoInfo.create(
+                            root, scan_relpath, dest_namespace, relpath
+                        )
                     )
 
     return sorted(ret)
@@ -264,7 +273,7 @@ def _check_package(modulebody: str, relpath_base: str) -> str | None:
       * modulebody - The contents of the _pb2.py file.
       * relpath_base - The native-slash-delimited relative path to the
         destination `PB` folder of the generated proto file, minus the '.py'
-        extension, e.g. "recipes/brave/subpath".
+        extension, e.g. "recipes/browser/subpath".
 
     Returns None if there's no error, or an error string otherwise.
     """
@@ -627,11 +636,11 @@ def ensure_compiled() -> str:
     """Ensures protos are compiled.
 
     Gathers protos from the repo and compiles them into
-    `{RECIPES_ROOT}/.recipe_deps/_pb3/PB/*`.
+    `{main repository's root}/.recipe_deps/_pb3/PB/*`.
 
     Returns the path to the compiled proto package (the parent of `PB`).
     """
-    deps_dir = os.path.join(RECIPES_ROOT, '.recipe_deps')
+    deps_dir = os.path.join(recipes_repo.ENGINE_ROOT, '.recipe_deps')
     proto_package = os.path.join(deps_dir, '_pb3')
     _DirMaker()(proto_package)
 

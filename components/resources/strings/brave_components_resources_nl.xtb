@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">Leeslijst</translation>
 <translation id="4590997608186539865">Playlist</translation>
 <translation id="8027460023387054992">Chatsamenvatting</translation>
-<translation id="8730621377337864115">Gereed</translation>
-<translation id="730042046912793465">Dit is een</translation>
-<translation id="2055363275850890030">Privévenster</translation>
-<translation id="9133213713928851646">Brave onthoudt niet ’ wat je in een Privévenster doet. Websites die je bezoekt, worden niet in je geschiedenis weergegeven en cookies verdwijnen wanneer ’ je afsluit. Echter, door Privévensters te gebruiken ben je online niet ’ helemaal anoniem.</translation>
-<translation id="5280085559200511517">Brave onthoudt nooit wat je doet in een privévenster. Bezochte sites verschijnen niet in je geschiedenis. Cookies, formuliergegevens en sitegegevens verdwijnen zodra je alle openstaande privévensters sluit. Let op dat je activiteit nog steeds zichtbaar kan zijn voor je internet service provider, passieve netwerkwaarnemers of je werkgever (als je een werkmachine of netwerk gebruikt).</translation>
-<translation id="2517912602053665378">Voor meer privacy, open een privévenster met Tor.</translation>
-<translation id="8759753423332885148">Meer Leren</translation>
-<translation id="8611976753572844841">Privévenster met Tor-connectiviteit</translation>
-<translation id="1645589858096839236">Brave bewaart browse-activiteit van privévensters niet. Met Tor-activiteit wordt het moeilijker voor sites om uw echte IP-adres te zien en voor netwerkwaarnemers om te zien welke sites u bezoekt. Als uw persoonlijke veiligheid echter afhangt van uw anonimiteit, gebruikt u dan de Tor-browser.</translation>
-<translation id="7919374705736538787">Zoek Privé met</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">Voor privé-zoekopdrachten zal Brave DuckDuckGo gebruiken voor zoekopdrachten met het Privévenster. DuckDuckGo houdt’ je zoekgeschiedenis niet bij. Dus je kan privé zoeken.</translation>
-<translation id="1925197199485958903">In Privévensters met Tor is DuckDuckGo de standaardzoekmachine. Sommige van de andere populaire zoekmachines zijn moeilijker te gebruiken met Tor. DuckDuckGo houdt ’ je zoekgeschiedenis niet bij; met Tor weten ze niet eens wat je IP-adres is.</translation>
-<translation id="4371533307685765155">Zoek met DuckDuckGo.</translation>
-<translation id="548478195417408221">Maak privévensters meer privé</translation>
-<translation id="3294503279952534143">Dit privévenster is meer privé</translation>
-<translation id="6126226144537295436">met Tor-connectiviteit</translation>
-<translation id="8541421872680304667">Tor verbergt uw IP-adres voor de sites die u bezoekt, door uw handelen door verschillende Tor-servers te leiden voordat het uw bestemming bereikt. Tor kan het browsen vertragen en sommige sites werken mogelijk helemaal niet.</translation>
-<translation id="8897548669448660973">Het gebruik van privévensters verandert alleen wat Brave op jouw apparaat doet — het verandert het gedrag van iemand anders niet. Tor verbergt je IP-adres voor de sites die je bezoekt en maakt het iets moeilijker, maar niet onmogelijk, voor je internetprovider of werkgever om te zien welke sites je bezoekt. Open een privévenster met Tor vanuit het menu, of met [[ key ]].</translation>
-<translation id="6975708438781948564">Leer meer over Tor in Brave</translation>
-<translation id="4712050378540986986">Tor-status</translation>
-<translation id="1939334281379458295">Tor verbonden</translation>
+<translation id="1493864413507930903">Tor-verbinding tot stand gebracht</translation>
 <translation id="8030169304546394654">Verbinding verbroken</translation>
 <translation id="2701204441419443612">Bezig met verbinding maken...</translation>
 <translation id="8813986611396294203">Er zit enige vertraging in het Tor-netwerk</translation>
 <translation id="2795840524629682765">Tor-verbinding mislukt</translation>
-<translation id="9102894004288640876">Tor maakt verbinding... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">Ervaart u problemen met verbinden? <ph name="BEGIN_LINK"/>Schakel privévensters uit met Tor<ph name="END_LINK"/> en schakel deze vervolgens weer in in de instellingen.</translation>
+<translation id="5156472750652749040">Tor-service initialiseren <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">Open de <ph name="BEGIN_LINK"/>instellingen van Brave<ph name="END_LINK"/>, schakel privévenster met Tor uit, en vervolgens weer in.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>Ervaart u nog steeds problemen?<ph name="END_BOLD"/> Probeer het met <ph name="BEGIN_BRIDGES_LINK"/>bruggen<ph name="END_BRIDGES_LINK"/> of <ph name="BEGIN_SUPPORT_LINK"/>neem contact op met support<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">Neem contact op met de ondersteuning.</translation>
+<translation id="408336132633586393">Privévenster</translation>
+<translation id="3536812033901548623">Tor-venster</translation>
+<translation id="4005777494997050678">Info verbergen</translation>
+<translation id="6907033119777296762">Info tonen</translation>
+<translation id="944340256927461196">Laat geen sporen achter op je apparaat</translation>
+<translation id="2063044449012253966">Sites die je bezoekt in privévensters worden niet in je geschiedenis weergegeven. Cookies, formuliergegevens en sitegegevens verdwijnen zodra alle privévensters zijn gesloten.</translation>
+<translation id="7395764193745523646">Zichtbaarheid tijdens browsen</translation>
+<translation id="8435098045013317895">Merk op dat, zelfs in privévensters, uw surfactiviteiten nog steeds zichtbaar kunnen zijn voor uw ISP, netwerkwaarnemers of uw werkgever (als u een werkmachine/netwerk gebruikt).</translation>
+<translation id="809108739754887762">Veiligheid en anonimiteit</translation>
+<translation id="2517912602053665378">Voor meer privacy, open een privévenster met Tor.</translation>
+<translation id="3084785415910541247">Over Tor-vensters</translation>
+<translation id="3834838357000243521">Met Tor-connectiviteit wordt het voor sites moeilijker om je echte IP-adres te zien en voor netwerkwaarnemers om te zien welke sites je bezoekt.</translation>
+<translation id="198090922595821447">Als je persoonlijke veiligheid afhangt van anoniem blijven, gebruik dan de Tor Browser.</translation>
 <translation id="4272382368346338917">Extra filters</translation>
 <translation id="8949292968394988358">Waarschuwing: als u teveel filters instelt, heeft dit een negatieve uitwerking op de prestaties</translation>
 <translation id="8686201964111147748">Totaal aantal geblokkeerde advertenties en trackers:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">Dit is een foutpagina die niet als een defecte site kan worden gemeld.</translation>
 <translation id="6367576083705149078">Als je contactgegevens opgeeft, worden deze bewaard voor toekomstige rapporten.</translation>
 <translation id="6806248680442980382">Bedankt voor je hulp om Brave beter te maken voor iedereen. Dit rapport zal alleen informatie bevatten die we nodig hebben om deze site te herstellen.</translation>
+<translation id="8759753423332885148">Meer Leren</translation>
 <translation id="8731661215617360873">Selecteer een optie</translation>
 <translation id="2805770823691782631">Aanvullende details</translation>
 <translation id="8447940165862889275">(optioneel)</translation>
@@ -350,6 +341,7 @@
 <translation id="3552003743293281224">Stortingen</translation>
 <translation id="3866249974567520381">Beschrijving</translation>
 <translation id="8605272644314973683">Brave Rewards is</translation>
+<translation id="8730621377337864115">Gereed</translation>
 <translation id="298067735430872465">Inkomsten uit Advertenties</translation>
 <translation id="1418534671788496616">Stortingsgeschiedenis bekijken</translation>
 <translation id="3412655388715513818">Sluit deze website uit</translation>
@@ -904,7 +896,7 @@
 <translation id="1939235910515558387">Ga in een handomdraai aan de slag met Brave Wallet.</translation>
 <translation id="5844138175312846408">Hebt u al een wallet?</translation>
 <translation id="772643556080081594">Ik heb een watch-only wallet nodig</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave en het Brave-logo zijn gedeponeerde handelsmerken van Brave. Andere productnamen en logo's zijn mogelijk handelsmerken van hun respectieve bedrijven. Alle rechten voorbehouden.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave en het Brave-logo zijn gedeponeerde handelsmerken van Brave. Andere productnamen en logo's zijn mogelijk handelsmerken van hun respectieve bedrijven. Alle rechten voorbehouden.</translation>
 <translation id="7501957181231305652">of</translation>
 <translation id="375882617301124395">Back-up maken van je cryptowallet</translation>
 <translation id="5024543173656851695">Ik begrijp dat indien ik mijn herstelwoorden kwijtraak, ik geen toegang meer heb tot mijn cryptowallet.</translation>
@@ -947,6 +939,11 @@
 <translation id="4362717653795263052">Primaire cryptoaccounts herstellen</translation>
 <translation id="3038077262567136741">Voer je herstelzin in om je Brave-wallet-cryptoaccount te herstellen.</translation>
 <translation id="955918646509748368">De ingevoerde herstelzin is ongeldig.</translation>
+<translation id="7496330898672236908">Deze herstelzin komt niet overeen met je wallet. Controleer de zin en probeer het opnieuw.</translation>
+<translation id="3798792138617904098">Geïmporteerde accounts verwijderen?</translation>
+<translation id="2960631345291747230">Geïmporteerde accounts worden niet door je herstelzin beveiligd. Ze worden verwijderd uit Brave Wallet en je kunt permanent de toegang tot de bijbehorende tegoeden verliezen, tenzij je een back-up van hun privésleutels hebt gemaakt.</translation>
+<translation id="8898583604592472741">Accounts verwijderen</translation>
+<translation id="1577629163207045190">Typ "<ph name="CONFIRMATION_PHRASE"/>" om te bevestigen.</translation>
 <translation id="8107437138787377150">Herstelzin plakken van klembord</translation>
 <translation id="4811736040444856406">Herstelwoorden tonen</translation>
 <translation id="4359319875297001084">Importeren vanuit verouderde Brave-cryptowallets?</translation>
@@ -1047,6 +1044,8 @@
 <translation id="42126664696688958">Exporteren</translation>
 <translation id="1366855498335432549">Storting</translation>
 <translation id="3852653589653889099">Account verbergen</translation>
+<translation id="7894551779794125350">Account zichtbaar maken</translation>
+<translation id="4905092798795191201">Zichtbaar maken</translation>
 <translation id="790104325876206743">Accountinstellingen</translation>
 <translation id="8856844353253421399">Laatst bijgewerkt <ph name="TIME_AGO"/> geleden</translation>
 <translation id="6322030314101903925">Geen beschikbare assets</translation>
@@ -1084,13 +1083,6 @@
 <translation id="3586931643579894722">Details verbergen</translation>
 <translation id="7702907602086592255">Domein</translation>
 <translation id="3586752056660754651">Teken</translation>
-<translation id="4217653732094303705">Openbare encryptiesleutel</translation>
-<translation id="3484981968509595506">Een DApp vraagt uw openbare coderingssleutel aan</translation>
-<translation id="2300240008330189182"><ph name="URL"/> vraagt om de openbare encryptiesleutel van uw wallet. Als u deze sleutel deelt, kan de website versleutelde berichten aan u sturen.</translation>
-<translation id="3340247553212049934">Verlenen</translation>
-<translation id="1619778919922494944">Deze DApp wil dit bericht lezen om uw verzoek af te ronden</translation>
-<translation id="714506544401754321">Bericht decoderen</translation>
-<translation id="5039804452771397117">Toestaan</translation>
 <translation id="9032898664193335413">Deze app toestaan om <ph name="TOKEN_SYMBOL"/> uit te geven?</translation>
 <translation id="854606191596163710">Door dit toe te staan, geef je deze app toestemming om je <ph name="VALUE"/> op te nemen en automatisch transacties voor je uit te voeren.</translation>
 <translation id="8786100550345425552">Toestemmingen bewerken</translation>
@@ -1299,6 +1291,12 @@
 <translation id="4642769870132666012">Volgende transactie</translation>
 <translation id="6917555475950364314">Vorige transactie</translation>
 <translation id="5305367377612487857"><ph name="QUEUE_LENGTH"/> transacties weigeren</translation>
+<translation id="4710049353908799000">Goedkeuring voor alles instellen</translation>
+<translation id="2796975414977418832">Hiermee kan de onderstaande bestedende partij elke NFT die je in deze collectie bezit overdragen. Dit geldt ook voor NFT's die je later ontvangt.</translation>
+<translation id="1056898198331236512">Waarschuwing</translation>
+<translation id="5152736799984934236">Deze site toegang geven tot al je NFT's?</translation>
+<translation id="8574800409133185056">Je staat op het punt <ph name="ADDRESS"/> toe te staan elke NFT in deze wallet over te dragen, inclusief NFT's die je later ontvangt.</translation>
+<translation id="6303123556343351243">Toch bevestigen</translation>
 <translation id="4378475168089649292">Blockchain</translation>
 <translation id="1904295039023858291">Tokenstandaard</translation>
 <translation id="9033453977881595182">Token-ID</translation>
@@ -1739,7 +1737,6 @@
 <translation id="9136462955850040542">Compatibel met NFT's op Solana (SPL) en Ethereum (ERC-721).</translation>
 <translation id="137671950541962857">Verzameld</translation>
 <translation id="8849001918648564819">Verborgen</translation>
-<translation id="4905092798795191201">Zichtbaar maken</translation>
 <translation id="6167809958646114660">Niet in wallet tonen</translation>
 <translation id="6948667383954749033">Markeren als ongewenst ongedaan maken</translation>
 <translation id="5810047320613496595">Ongewenst</translation>
@@ -1897,6 +1894,19 @@
 <translation id="1591562245178063882">Deze maand</translation>
 <translation id="2781977263564899470">Fysieke kaart aanvragen</translation>
 <translation id="3388543273143324626">Gebruiken in winkels en bij geldautomaten</translation>
+<translation id="1985213995572254005">Kaart verifiëren</translation>
+<translation id="2337014485668045971">Voordat je kaartnummers kunt zien of kunt betalen met je Brave Rewards-kaart, moet Brave bevestigen dat jij het bent. Dit duurt ongeveer 2 minuten.</translation>
+<translation id="2132090614799678284">Vereist om de kaart uit te geven</translation>
+<translation id="2354133342061642694">Dezelfde identiteitscontrole als bij elke bankpas, zodat alleen jij kunt betalen met je Brave Rewards-saldo.</translation>
+<translation id="2340304584696196212">Foto-ID en een selfie</translation>
+<translation id="7719863206024859058">Vul een paar gegevens in, maak een foto van je paspoort of rijbewijs en maak een selfie.</translation>
+<translation id="7244819353903542664">Gaat verder in een nieuw tabblad</translation>
+<translation id="3250021779826199434">Rond het daar af en open daarna Brave Wallet opnieuw. Na goedgekeurde verificatie worden de kaartnummers van deze kaart ontgrendeld.</translation>
+<translation id="2605643000790781969">Jouw browser. Jouw wallet. Jouw geld.</translation>
+<translation id="1926189282107219647">Brave Wallet houdt je kaarten, crypto en Rewards bij elkaar. Je Brave Rewards-kaart werkt overal waar Mastercard wordt geaccepteerd. Een self-custody-wallet ondersteunt Ethereum, EVM-chains, Solana, Filecoin, bitcoin en meer.</translation>
+<translation id="983684149370309991">Ga aan de slag met een nieuw account</translation>
+<translation id="4607493634052853691">Stel Brave Wallet in een handomdraai in.</translation>
+<translation id="7030074826345647106">Importeer een herstelzin van een willekeurige wallet.</translation>
 <translation id="3155170474926428993">Tor Launcher</translation>
 <translation id="3745016858329272300">Algemene informatie</translation>
 <translation id="4045404575593562245">Tor-controlegebeurtenissen</translation>
@@ -2241,13 +2251,12 @@
 <translation id="3934503473603661122">Hallo, ik ben Leo. Ik ben een AI-assistent door Brave. Ik maak gebruik van Grok 4.7, het grensverleggende redeneermodel van xAI op Amazon Bedrock. Grok 4.7 wordt aangeboden via de veilige AWS-infrastructuur van Brave.<ph name="LINK_BEFORE"/>Meer informatie<ph name="LINK_AFTER"/></translation>
 <translation id="8983215701788462580">Hallo, ik ben Leo. Ik ben een AI-assistent door Brave. Ik maak gebruik van GPT Luna, het snelle model met lage latentie van OpenAI op Amazon Bedrock. GPT Luna wordt aangeboden via de veilige AWS-infrastructuur van Brave.<ph name="LINK_BEFORE"/>Meer informatie<ph name="LINK_AFTER"/></translation>
 <translation id="5278969721580944810">Hallo, ik ben Leo. Ik ben een AI-assistent door Brave. Ik maak gebruik van GPT 5.6 Terra, het uitgebalanceerde productiemodel van OpenAI op Amazon Bedrock Mantle. GPT 5.6 Terra wordt aangeboden via de veilige AWS-infrastructuur van Brave.<ph name="LINK_BEFORE"/>Meer informatie<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">Hallo, ik ben Leo. Ik ben een AI-assistent door Brave. Ik maak gebruik van Mistral Large, een model ontwikkeld door Mistral om in vele gebruikssituaties efficiënt te zijn. Mistral Large wordt door Brave gehost via onze eigen veilige infrastructuur.<ph name="LINK_BEFORE"/>Meer informatie<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">Hallo, ik ben Leo. Ik ben een AI-assistent door Brave. Ik maak gebruik van Claude Haiku, een model gecreëerd door Anthropic om gesprekstaken en tekstverwerking aan te sturen. Claude Haiku wordt door Brave gehost via onze eigen veilige infrastructuur.<ph name="LINK_BEFORE"/>Meer informatie<ph name="LINK_AFTER"/></translation>
 <translation id="5475035333915581972">Hallo, ik ben Leo. Ik ben een AI-assistent door Brave. Ik maak gebruik van Qwen 3.8 Flash Next, een model ontwikkeld door Alibaba Cloud om in vele gebruikssituaties efficiënt te zijn. Qwen 3.8 Flash Next wordt door Brave gehost via onze eigen veilige infrastructuur.<ph name="LINK_BEFORE"/>Meer informatie<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">Hallo, ik ben Leo. Ik ben een AI-assistent door Brave. Ik maak gebruik van Deepseek V3.2, een model ontwikkeld door Deepseek om in vele gebruikssituaties efficiënt te zijn. Deepseek V3.2 wordt door Brave gehost via onze eigen veilige infrastructuur.<ph name="LINK_BEFORE"/>Meer informatie<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">Hallo, ik ben Leo. Ik ben een AI-assistent van Brave. Ik maak gebruik van GLM 5.3, een model ontwikkeld door Z.ai om goed te presteren en in veel gebruikssituaties toepasbaar te zijn. GLM 5.3 wordt door Brave gehost via onze eigen veilige infrastructuur.<ph name="LINK_BEFORE"/>Meer informatie<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">Hallo, ik ben Leo. Ik ben een AI-assistent door Brave. Ik maak gebruik van Claude Opus, een model gecreëerd door Anthropic om gesprekstaken en tekstverwerking aan te sturen. Claude Opus wordt door Brave gehost via onze eigen veilige infrastructuur.<ph name="LINK_BEFORE"/>Meer informatie<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">Hallo, ik ben Leo. Ik ben een AI-assistent door Brave. Ik maak gebruik van GLM-4-7-Flash, een model ontwikkeld door Zhipu AI om in vele gebruikssituaties efficiënt te zijn. GLM-4-7-Flash wordt door Brave gehost via onze eigen veilige infrastructuur.<ph name="LINK_BEFORE"/>Meer informatie<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">Hallo, ik ben Leo. Ik ben een AI-assistent door Brave. Ik maak gebruik van Kimi K2.5, een model ontwikkeld door Moonshot AI om in vele gebruikssituaties efficiënt te zijn. Kimi K2.5 wordt door Brave gehost via onze eigen veilige infrastructuur.<ph name="LINK_BEFORE"/>Meer informatie<ph name="LINK_AFTER"/></translation>
-<translation id="3484076625906498634">Hallo, ik ben Leo. Ik ben een AI-assistent door Brave. Ik maak gebruik van Nemotron Nano 3 30B, een model ontwikkeld door NVIDIA om in vele gebruikssituaties efficiënt te zijn. Nemotron Nano 3 30B wordt door Brave gehost via onze eigen veilige infrastructuur.<ph name="LINK_BEFORE"/>Meer informatie<ph name="LINK_AFTER"/></translation>
 <translation id="2965634373697869601">Hallo, ik ben Leo. Ik ben een AI-assistent door Brave. Ik maak gebruik van Brave Ocelot, een model ontwikkeld door Brave om webpagina's samen te vatten. Brave Ocelot wordt door Brave gehost via onze eigen veilige infrastructuur.<ph name="LINK_BEFORE"/>Meer informatie<ph name="LINK_AFTER"/></translation>
 <translation id="963346402440669081">Premium</translation>
 <translation id="5807427080183870259">Lokaal</translation>
@@ -2387,8 +2396,8 @@
 <translation id="7465032796278724624">Verifieerbaar privé met NEAR AI TEE</translation>
 <translation id="8782867266498869301">Het model wordt dynamisch gewijzigd, zodat het beste model voor de taak wordt gebruikt</translation>
 <translation id="7348809809749151120">Snel • Zoek</translation>
+<translation id="7711013627639951065">Snel • Zoeken • Beeld • Tools</translation>
 <translation id="3213834013136637671">Zoek • Beeld</translation>
-<translation id="2793458212460902934">Snel • Zoek • Tools</translation>
 <translation id="5276681919620506371">Zoeken • Tools</translation>
 <translation id="7434375176361995333">Samenvattingen • Snel</translation>
 <translation id="3965507912994218570">Leo-instellingen</translation>
@@ -2449,6 +2458,7 @@
 <translation id="6671495933530132209">Kopieer afbeelding</translation>
 <translation id="6864459304226931083">Download afbeelding</translation>
 <translation id="6323406350879995440">Openen op tabblad</translation>
+<translation id="7937103756031239024">Alle bestanden downloaden</translation>
 <translation id="6332876390231524389">Huidige tabbladinhoud</translation>
 <translation id="6397861830483632092">Tabbladen openen…</translation>
 <translation id="802080272588201037">Bladwijzers…</translation>
@@ -2461,6 +2471,8 @@
 <translation id="6287023598025162715">Nieuw gesprek</translation>
 <translation id="7230502562132448519">Gesprekken filteren</translation>
 <translation id="821070843380699990">Probeer een ander zoekopdracht</translation>
+<translation id="241415280196701326">Recente werkruimtes</translation>
+<translation id="5388053981690151266">Nieuw gesprek in deze werkruimte</translation>
 <translation id="7097822247923237815">Tijdelijke chat</translation>
 <translation id="7481750859362986254">Deze chat wordt niet opgeslagen in je geschiedenis en maakt geen gebruik van Leo's aanpassingen of herinneringen.</translation>
 <translation id="4238305333951712482">Geheugen bijgewerkt: <ph name="MEMORY_CONTENT"/></translation>
@@ -2485,7 +2497,9 @@
 <translation id="8266605059880650542">Noteer wat informatie voor later over de pagina</translation>
 <translation id="5103625298494362646">Agentmodus werkt met modellen die ondersteuning voor tools bieden. Niet-compatibele modellen zijn verborgen in deze lijst.</translation>
 <translation id="3397808797783614750">AI automatisch voor jou laten browsen kan schadelijke, onbedoelde gevolgen hebben voor je privacy, financiën en online communicatie. <ph name="LINK_BEFORE"/>Meer informatie<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Leo AI-browsen</translation>
 <translation id="4522025297473237294">Beveiligingswaarschuwing</translation>
+<translation id="717245811623757038">Toestemmingsverzoek voor tool</translation>
 <translation id="6077070599873946984">Brave AI heeft jouw toestemming nodig voor: <ph name="TOOL_LABEL"/></translation>
 <translation id="908175046303050847">Brave AI wil **<ph name="TOOL_NAME"/>** uitvoeren op **<ph name="SITE_ORIGIN"/>**</translation>
 <translation id="4163837693685963037">Er is vastgesteld dat de bewerking mogelijk niet overeenkomt met jouw verzoek:</translation>
@@ -2618,6 +2632,8 @@
 <translation id="2910653812138226931">Advertenties op nieuwe tabbladen houden Brave gratis. Als je <ph name="SITE_NAME"/> gebruikt, ondersteun je de missie van Brave. Schakel ze op elk moment uit. <ph name="LINK_BEGIN"/>Meer informatie<ph name="LINK_END"/>.</translation>
 <translation id="5810241219736298115">Advertenties op nieuwe tabbladen houden Brave gratis. Als je ze gebruikt, ondersteun je de missie van Brave. <ph name="LINK_BEGIN"/>Meer informatie<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">STATISTIEKEN</translation>
+<translation id="1368293912421988271">Gesponsord</translation>
+<translation id="149263073689134304">Help Brave's missie ondersteunen om een onafhankelijk, gebruikersgericht web te bouwen met gesponsorde Ads. We meten advertentieprestaties privé, zonder je te identificeren. <ph name="LINK_BEGIN"/>Meer informatie/Opt-outkeuzes<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Versleutelde videogesprekken met Brave Talk</translation>
 <translation id="2671474274417808910">Privacygerichte gesprekken</translation>
 <translation id="2100665198270190500">TALK</translation>
@@ -2670,6 +2686,7 @@
 <translation id="1896472873031845605">Alle instellingen</translation>
 <translation id="7205939464631857223">Alle geblokkeerde elementen wissen</translation>
 <translation id="3440043456924990296">Instellingen die worden beheerd door de organisatie</translation>
+<translation id="5039804452771397117">Toestaan</translation>
 <translation id="7053983685419859001">Blokkeren</translation>
 <translation id="5716230673298034837">Alles toestaan</translation>
 <translation id="5279600392753459966">Alles blokkeren</translation>
@@ -2952,6 +2969,7 @@ Laten we je verbinding snel in orde brengen!</translation>
 <translation id="7858444547014304753">Ongeldige aankoopid</translation>
 <translation id="2016076837307423164">Inloggegevens ophalen mislukt</translation>
 <translation id="3890481923176188801">Aankoop niet gevonden</translation>
+<translation id="8025164445716957021">Brave Recap</translation>
 <translation id="5713644099811900409">Brave-account</translation>
 <translation id="2906576968270573525">Inloggen of een Brave-account maken</translation>
 <translation id="6972754398087986839">Aan de slag</translation>

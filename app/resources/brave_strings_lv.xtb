@@ -20,7 +20,7 @@
 <translation id="8541922081612557424">Par Brave</translation>
 <translation id="987734326276404793">Brīdinājumu saņemšana par cenu izsekošanu, izmantojot pārlūku Brave savā tālrunī</translation>
 <translation id="1203500561924088507">Pateicamies, ka veicāt instalēšanu. Pirms <ph name="BUNDLE_NAME"/> izmantošanas ir jārestartē pārlūkprogramma.</translation>
-<translation id="1213674046343558619">Tiek gaidīts <ph name="IMPORTANT_UPDATE"/>. Lai gādātu par drošu pārlūkošanu, pārlūks Brave tiks atjaunināts, kad nākamreiz būsiet neaktīvs vismaz <ph name="IDLE_DURATION"/>.</translation>
+<translation id="1208896746806402915">Jauna ikona, tā pati saīsne: noklikšķiniet, lai uzdotu jautājumus pārlūkošanas laikā, izmantojot meklēšanu sānu panelī.</translation>
 <translation id="1232234696885483911">Kad atvērsiet attēlu meklēšanu, serverim tiks automātiski nosūtīts lapas nosaukums, vietrādis URL un saturs, tostarp PDF faili. <ph name="LEARN_MORE"/></translation>
 <translation id="1934377710648094656">Kamēr esat pierakstījies, pārlūkā Brave varat izmantot savas paroles un citu saturu no Brave konta. Lai to mainītu, pārejiet uz sadaļu “Jūsu konts pārlūkā Brave”.</translation>
 <translation id="583633806828413086">Rādīt Gemini pārlūkā Brave Mac izvēļņu joslā</translation>
@@ -30,6 +30,7 @@
 <translation id="3256289531845594061">Ja pierakstāties Brave pakalpojumos, piemēram, Gmail vai YouTube, ar kontu <ph name="USER_EMAIL"/>, varat automātiski pierakstīties pārlūkā Brave ar to pašu kontu.</translation>
 <translation id="8508169558526580571">Iegūstiet pārlūku Brave savā tālrunī</translation>
 <translation id="1290883685122687410">Iestatīšanas kļūda: <ph name="METAINSTALLER_EXIT_CODE"/>. <ph name="WINDOWS_ERROR"/></translation>
+<translation id="9058840494101020071">Rīkjoslas pogai “Meklēšana pārlūkā Brave” ir jauna ikona. Noklikšķiniet uz tās, lai uzdotu jautājumus pārlūkošanas laikā, izmantojot meklēšanu pārlūkā Brave.</translation>
 <translation id="4798342026247191171">Jaunā Brave profila iestatīšana</translation>
 <translation id="4291722755910963157">Izmēģināt, izmantojot Gemini pārlūkā Brave</translation>
 <translation id="878572309106296578">Pārlūkam Brave ir nepieciešama Bluetooth piekļuve, lai atrastu Bluetooth ierīces. <ph name="IDS_SERIAL_DEVICE_CHOOSER_AUTHORIZE_BLUETOOTH_LINK"/></translation>
@@ -49,11 +50,13 @@
 <translation id="721261350616678948">Pierakstīties pārlūkā Brave</translation>
 <translation id="1547469039832541117">Tiek pabeigts atzīmētais uzdevums.</translation>
 <translation id="51545890371361355">Piespraust pārlūku Brave</translation>
+<translation id="1572572333538561328">Atkārtoti atvērt meklēšanas MI režīmu</translation>
 <translation id="6570689355868013775">Brave drošības rīki</translation>
 <translation id="1902837727299679178">Brave pieprasa dzēst jūsu paroļu pārvaldnieka datus. Lai to atļautu, ierakstiet savu Windows paroli.</translation>
 <translation id="1655849915812740665">Izmantojiet pārlūku Brave savā tālrunī, lai pilnvērtīgi izmantotu Brave piedāvātās iespējas</translation>
 <translation id="4449148723378534338">Pārskatiet svarīgākās konfidencialitātes un drošības vadīklas pārlūkā Brave.</translation>
 <translation id="1640672724030957280">Notiek lejupielāde...</translation>
+<translation id="1648201623125974721">Jauna ikona, tā pati saīsne: noklikšķiniet, lai uzdotu jautājumus pārlūkošanas laikā, izmantojot kontekstuālus uzdevumus.</translation>
 <translation id="1665602916345474427">Veikta pierakstīšanās kā lietotājam <ph name="USER_NAME"/> (<ph name="USER_EMAIL"/>), un jums ir abonements. Atvērt konta izvēlni</translation>
 <translation id="509363484780540563">Varat izmantot pārlūku Brave ikreiz, kad noklikšķināt uz saitēm ziņojumos, dokumentos un citās lietotnēs. Tas arī tiks piesprausts uzdevumu joslai.</translation>
 <translation id="1709772298389099340">Nodrošina augstas privilēģijas pārlūkam <ph name="BROWSER_NAME"/>.</translation>
@@ -71,10 +74,13 @@
 <translation id="1838374766361614909">Notīrīt meklēšanas vaicājumu</translation>
 <translation id="3541642064306182066">Lai dzēstu pārlūkošanas datus tikai no šīs ierīces un paturētu tos Brave kontā, <ph name="BEGIN_LINK"/>izrakstieties no Brave<ph name="END_LINK"/>.</translation>
 <translation id="5679816001365584346">Lejupielādējiet pārlūku Brave savā tālrunī, lai atvērtu vai izveidotu jaunas ciļņu grupas, atrodoties ceļā.</translation>
+<translation id="1858576284142106424">Aizvērt meklēšanas MI režīmu</translation>
 <translation id="4559627161887338743">Varat pārvaldīt Brave kontus, kuros esat pierakstījies. Jūsu Brave konti tiek izmantoti pārlūkā Brave, Play veikalā, pakalpojumā Gmail un citur. Ja vēlaties pievienot kontu kādam citam, piemēram, ģimenes loceklim, pievienojiet jaunu personu savai <ph name="DEVICE_TYPE"/> ierīcei. <ph name="LINK_BEGIN"/>Uzziniet vairāk<ph name="LINK_END"/>.</translation>
 <translation id="1862852878885210965">Meklēšana, izmantojot funkciju Attēlu meklēšana</translation>
 <translation id="2963742289915075304">Jau ir pierakstījies lietotājs <ph name="EXISTING_USER"/>. Lai atdalītu pārlūkošanu, pierakstieties pārlūkā Brave savā profilā, izmantojot e-pasta adresi <ph name="USER_EMAIL_ADDRESS"/>. Varēsiet arī piekļūt grāmatzīmēm un citiem datiem no <ph name="DEVICE"/>.</translation>
+<translation id="1880495786739455486">Varat atkārtoti atvērt meklēšanu sānu panelī, lai uzdotu jautājumus pārlūkošanas laikā.</translation>
 <translation id="1880677175115548835">Atlasīt tekstu</translation>
+<translation id="188102464690227119">Rīkjoslā pieejamajai pogai “Meklēšana sānu panelī” ir jauna ikona. Noklikšķiniet uz tās, lai uzdotu jautājumus pārlūkošanas laikā, izmantojot meklēšanu sānu panelī.</translation>
 <translation id="4528406859989804913">Jūs pierakstāties ar pārvaldītu kontu, kura administrators var kontrolēt jūsu profilu. Jūsu Brave dati, piemēram, lietotnes, grāmatzīmes, vēsture, paroles un citi iestatījumi, tiks neatgriezeniski saistīti ar lietotāju <ph name="USER_NAME"/>. Varēsiet dzēst šos datus, izmantojot Brave kontu informācijas paneli, taču nevarēsiet šos datus saistīt ar citu kontu. Ja vēlaties, varat izveidot jaunu profilu, lai atsevišķi glabātu Brave datus. <ph name="LEARN_MORE"/></translation>
 <translation id="2207454583030080759">Pārlūkā Brave tiek taupīta akumulatora enerģija, ierobežojot darbības fonā un vizuālos efektus, piemēram, vienmērīgu ritināšanu un video kadru nomaiņas ātrumu. Varat <ph name="BEGIN_LINK"/>uzzināt vairāk par enerģijas taupīšanas režīmu<ph name="END_LINK"/>.</translation>
 <translation id="8643267611122541711">Brave atjauninātāja pakalpojums</translation>
@@ -110,7 +116,9 @@
 <translation id="8745514854244955877">Brave — pierakstīšanās tīklā — <ph name="PAGE_TITLE"/></translation>
 <translation id="2190166659037789668">Atjauninājumu pārbaudes kļūda: <ph name="UPDATE_CHECK_ERROR"/>.</translation>
 <translation id="2058539073923004395">Noņemt kontu no pārlūka Brave</translation>
+<translation id="2176281696309337819">Aizvērt meklēšanu pārlūkā Brave</translation>
 <translation id="4022045673362955204">Izmantojiet lietotni Brave, lai piekļūtu vislabākajiem iepirkšanās rīkiem, atrodoties ceļā</translation>
+<translation id="2762169539198217373">Izolēt pārlūku Brave no citām lietotnēm</translation>
 <translation id="5550942974310218641">Saņemiet labāku aizsardzību, atrodoties ceļā, ar funkciju “Droša pārlūkošana ar papildu aizsardzību” pārlūkā Brave operētājsistēmai iOS.</translation>
 <translation id="6677253423995557759">Bīstama vietne. Pārlūkā Brave tika noņemti paziņojumi.</translation>
 <translation id="2236949375853147973">Manas darbības</translation>
@@ -121,6 +129,7 @@
 <translation id="8984404842684436004">{NUM_TABS,plural, =1{Brave iesaka pārtraukt tās cilnes darbību, kas palēnina pārlūka darbību}zero{Brave iesaka pārtraukt to ciļņu darbību, kas palēnina pārlūka darbību}one{Brave iesaka pārtraukt to ciļņu darbību, kas palēnina pārlūka darbību}other{Brave iesaka pārtraukt to ciļņu darbību, kas palēnina pārlūka darbību}}</translation>
 <translation id="2307973900865360088">Paturēt dokā</translation>
 <translation id="7810992039564280750">Vietrāži URL tiek pārbaudīti, salīdzinot ar nedrošo vietņu sarakstu, kas ir saglabāts pārlūkprogrammā Brave. Ja kādā vietnē tiek mēģināts nozagt jūsu paroli vai ja jūs lejupielādējat kaitīgu failu, Brave var arī nosūtīt attiecīgos URL, tostarp lapas satura fragmentus, uz funkciju Droša pārlūkošana.</translation>
+<translation id="2350411688004301551">Pārslēgšanās uz Gemini Enterprise</translation>
 <translation id="2356070529366658676">Vaicāt</translation>
 <translation id="2359808026110333948">Turpināt</translation>
 <translation id="6485997157403727556">Paplašinājums “<ph name="EXTENSION_NAME"/>” pieprasa, lai jūs pierakstītos pārlūkā Brave</translation>
@@ -139,6 +148,7 @@
 <translation id="6078442581074612226">Pārlūkā Brave</translation>
 <translation id="2485422356828889247">Atinstalēt</translation>
 <translation id="2513154137948333830">Nepieciešama atkārtota palaišana: <ph name="INSTALL_SUCCESS"/></translation>
+<translation id="251329670120169391">jūsu organizācija</translation>
 <translation id="2542968102051442371">Atlasiet tekstu, ko meklēt, izmantojot funkciju Attēlu meklēšana</translation>
 <translation id="70183448213529602">Pārlūkā Brave tiek mēģināts aizstāt esošās paroles. Lai to atļautu, ierakstiet savu Windows paroli.</translation>
 <translation id="7798069806040634998">Pārlūkam Brave ir nepieciešama piekļuve krātuvei, lai varētu lejupielādēt failus.</translation>
@@ -167,12 +177,14 @@
 <translation id="2799223571221894425">Restartēt</translation>
 <translation id="5962774139606909656">Jūsu Brave</translation>
 <translation id="2816462166102338036">Meklēt šo videoklipu, izmantojot attēlu meklēšanas funkciju</translation>
+<translation id="372311051619420953">Brīdinājums! Brave nevar novērst to, ka paplašinājumi ieraksta jūsu pārlūkošanas vēsturi. Lai atspējotu šo paplašinājumu izolētajā režīmā, noņemiet šīs opcijas atlasi.</translation>
 <translation id="1992849613617207128">Izmantojiet pārlūku Brave operētājsistēmā iOS, lai atklātu produktus, izmantojot kameru, izsekotu cenu samazinājumam un veiktu citas darbības, atrodoties ceļā</translation>
 <translation id="2841525013647267359">Tulkot no šādas valodas:</translation>
 <translation id="2846251086934905009">Instalēšanas kļūda: instalēšanas programma nepabeidza darbu. Instalēšana ir priekšlaikus pārtraukta.</translation>
 <translation id="777113543093865885">Noņemšana no pārlūka Brave...</translation>
 <translation id="5265419033369521352">Tiek nodrošināta jūsu aizsardzība pārlūkprogrammā Brave. Šis režīms var tikt izmantots jūsu drošības uzlabošanai citās Brave lietotnēs, kad esat pierakstījies.</translation>
 <translation id="2885378588091291677">Uzdevumu pārvaldnieks</translation>
+<translation id="2898830646167954300">Pārslēgšanās atpakaļ uz nepārvaldīto Gemini asistentu</translation>
 <translation id="2176825726964012531">Par &amp;Brave</translation>
 <translation id="2915996080311180594">Restartēt vēlāk</translation>
 <translation id="2481553173340651149">Jūsu dati ir šifrēti, izmantojot ieejas frāzi. Ievadiet ieejas frāzi, lai izmantotu un saglabātu Brave datus savā Brave kontā.</translation>
@@ -182,6 +194,7 @@
 <translation id="8208853227947884571">Brave ir atjaunināts</translation>
 <translation id="5122472867956731189">Ja kādā vietnē tiek mēģināts nozagt jūsu paroli vai ja jūs lejupielādējat kaitīgu failu, Brave var arī nosūtīt attiecīgos URL, tostarp lapas satura fragmentus, uz funkciju Droša pārlūkošana.</translation>
 <translation id="3963199983793987097">Lai tiktu lietoti jūsu vecāka izvēlētie iestatījumi un jūs tiešsaistē saņemtu labāku aizsardzību, pierakstieties pārlūkā Brave</translation>
+<translation id="2899063771693709315">Tiek aizsargāta Brave atmiņa no citām lietojumprogrammām jūsu datorā.</translation>
 <translation id="3003694935412297923">Visi uzdevumi</translation>
 <translation id="7611046016537686219">{count,plural, =1{Pārlūkā Brave ir jāverificē jūsu identitāte, lai noteiktus datus varētu saglabāt jūsu Brave kontā un izmantot visās jūsu ierīcēs. Ja izrakstīsieties tūlīt, šie dati (1 vienums) tiks dzēsti.}zero{Pārlūkā Brave ir jāverificē jūsu identitāte, lai noteiktus datus varētu saglabāt jūsu Brave kontā un izmantot visās jūsu ierīcēs. Ja izrakstīsieties tūlīt, šie dati ({count} vienumu) tiks dzēsti.}one{Pārlūkā Brave ir jāverificē jūsu identitāte, lai noteiktus datus varētu saglabāt jūsu Brave kontā un izmantot visās jūsu ierīcēs. Ja izrakstīsieties tūlīt, šie dati ({count} vienums) tiks dzēsti.}other{Pārlūkā Brave ir jāverificē jūsu identitāte, lai noteiktus datus varētu saglabāt jūsu Brave kontā un izmantot visās jūsu ierīcēs. Ja izrakstīsieties tūlīt, šie dati ({count} vienumi) tiks dzēsti.}}</translation>
 <translation id="4202995875619419215">Atveriet vietrādi <ph name="URL"/> jaunā cilnē pārlūkā Brave.</translation>
@@ -210,6 +223,7 @@
 <translation id="5949068186379578553">Lai kopīgotu ekrānu, sistēmas iestatījumos atļaujiet ekrāna ierakstīšanu pārlūkā Brave.</translation>
 <translation id="4805806622840861220">Restartēt Brave</translation>
 <translation id="3161522574479303604">Visas valodas</translation>
+<translation id="3183555099201190073">Piekļūstiet meklēšanai no jebkuras cilnes</translation>
 <translation id="1742948938503172561">Pielāgojiet savu jauno Brave profilu.</translation>
 <translation id="2430807206104224491">Varat turpināt tērzēšanu MI režīmā, nepārslēdzot cilnes. Lai sāktu darbu, pierakstieties pārlūkā Brave. Jūs arī varēsiet piekļūt parolēm un citiem datiem visās savās ierīcēs.</translation>
 <translation id="4805865169608137960">Lai noņemtu savu Brave kontu no pārlūka Brave, lapā “Iestatījumi” izrakstieties no pārlūka Brave.</translation>
@@ -219,10 +233,10 @@
 <ph name="USER_DATA_DIRECTORY"/></translation>
 <translation id="8414435293910785169">Izmantojiet pārlūku Brave operētājsistēmā iOS, lai piekļūtu saviem iecienītākajiem Brave MI rīkiem, atrodoties ceļā.</translation>
 <translation id="7474458067542595245">Lai piekļūtu paplašinājumiem un citiem datiem no ierīces <ph name="DEVICE"/>, pierakstieties pārlūkā Brave.</translation>
+<translation id="5580012425135841547">{COUNT,plural, =1{Pieejams Brave atjauninājums, un tas tiks lietots, tiklīdz atkārtoti palaidīsiet pārlūku. Izolētais logs netiks atkārtoti atvērts.}zero{Pieejams Brave atjauninājums, un tas tiks lietots, tiklīdz atkārtoti palaidīsiet pārlūku. # izolētie logi netiks atkārtoti atvērti.}one{Pieejams Brave atjauninājums, un tas tiks lietots, tiklīdz atkārtoti palaidīsiet pārlūku. # izolētais logs netiks atkārtoti atvērts.}other{Pieejams Brave atjauninājums, un tas tiks lietots, tiklīdz atkārtoti palaidīsiet pārlūku. # izolētie logi netiks atkārtoti atvērti.}}</translation>
 <translation id="3286538390144397061">Restartēt tūlīt</translation>
 <translation id="2339258256897053758">Trūkst Brave API atslēgu. Tiks atspējotas dažas Brave funkcijas.</translation>
 <translation id="8926637909431618259">Turpināt lietotņu izpildi fonā, kad Brave ir aizvērts</translation>
-<translation id="8245661393996028021">Pārlūks Brave tiks atjaunināts jūsu prombūtnes laikā</translation>
 <translation id="518125528057094977">Pārlūkā Brave tiks parādīts brīdinājums pirms jebkuras vietnes ielādes, izmantojot nedrošu savienojumu.</translation>
 <translation id="8652321858775514885">Aizverot visus Brave logus, automātiski izrakstīsieties no lielākās daļas vietņu, bet ne no Brave konta, ja esat pierakstījies pārlūkā Brave. Lai atļautu vietnēm jūs atcerēties, <ph name="SETTINGS_LINK"/>.</translation>
 <translation id="3352986031709923790">meklēšanas apgabala augšējais labais stūris: <ph name="RIGHT"/>% pa labi, <ph name="TOP"/>% augšdaļā</translation>
@@ -231,7 +245,6 @@
 <translation id="2645435784669275700">Brave OS</translation>
 <translation id="2297290224191497273">Vai pāriet uz esošo Brave profilu?</translation>
 <translation id="3412460710772753638">Tā tiks atjaunināta Paroļu pārvaldniekā šajā ierīcē</translation>
-<translation id="172368702860945706">Brave vēlas veikt atjaunināšanu</translation>
 <translation id="5079573433701109938">Lai piekļūtu grāmatzīmēm un citiem datiem no ierīces <ph name="DEVICE"/>, pierakstieties pārlūkā Brave.</translation>
 <translation id="3438772217992559640">Meklēt šajā cilnē, izmantojot attēlu meklēšanas funkciju</translation>
 <translation id="2491221873705777076">Izmantojiet funkciju “Droša pārlūkošana ar papildu aizsardzību” pārlūkā Brave savā tālrunī</translation>
@@ -244,15 +257,16 @@
 <translation id="7624624622436403494">Kvadrātkods pārlūka Brave lejupielādei mobilajās ierīcēs</translation>
 <translation id="8478154085901340543">Atgādinājums: Brave labākās drošības funkcijas vienmēr par rokai</translation>
 <translation id="8981774130895723211">Lai kopīgotu ekrānu, sistēmas iestatījumos atļaujiet ekrāna ierakstīšanu pārlūkā Brave.</translation>
-<translation id="2981961446160697133">Izmantojot uzlaboto aizsardzību, tiek izslēgta JavaScript optimizācija vietnēm, ko Brave neatpazīst.</translation>
 <translation id="3597003331831379823">Neizdevās izpildīt iestatīšanu ar augstām privilēģijām. <ph name="METAINSTALLER_ERROR"/></translation>
 <translation id="4167284810587724062">Pierakstīšanās pārlūkā Brave</translation>
+<translation id="36205707939705218"><ph name="USER_NAME"/>, <ph name="EMAIL"/>. Abonements.</translation>
 <translation id="3066805437003400520">Šī lietotāja pārlūkošanas dati tiks dzēsti no šīs ierīces. Lai atkoptu datus, pierakstieties pārlūkprogrammā Brave kā lietotājs <ph name="USER_EMAIL"/>.</translation>
 <translation id="3667616615096815454">Nevar instalēt. Lietojumprogramma serverim nav zināma.</translation>
 <translation id="1128485277465085828">Izmantot jūsu <ph name="BEGIN_LINK"/>ieejas frāzi<ph name="END_LINK"/> visu Brave datu šifrēšanai jūsu Brave kontā. Maksājumu veidi un adreses no pakalpojuma Brave Pay netiks šifrētas. Pārlūkā Brave saglabātā pārlūkošanas vēsture netiks sinhronizēta.</translation>
 <translation id="1807774211756215222">Atvērt saiti jaunā Brave &amp;cilnē</translation>
 <translation id="387105482057676379">Saistiet pārlūku Brave un citus Brave pakalpojumus personalizēšanai un citiem mērķiem</translation>
 <translation id="3729187154190517324">Padziļiniet meklēšanu, izmantojot pogu “Pievienot cilni un citu kontekstu”, lai pievienotu vairākas cilnes, failus un rīkus.</translation>
+<translation id="3751920144677881410">Izmantojot rīkjoslā pieejamo pogu “Meklēšanas sānu panelis”, varat atkārtoti atvērt meklēšanas sānu paneli, lai uzdotu jautājumus pārlūkošanas laikā.</translation>
 <translation id="3867175562099983425">Pārvaldīt Brave profilus</translation>
 <translation id="308146532933302843">Uzziniet, kāpēc Brave bloķē noteiktas lejupielādes</translation>
 <translation id="2189149060536531804">Ja kaut kas būs jāpārskata, saņemsiet Brave paziņojumu</translation>
@@ -264,11 +278,13 @@
           **Jautājumu ieteikšana:** ģenerējiet sarakstu ar aizzīmēm ar 3–5 jautājumiem, kas liek aizdomāties un kurus lietotājs varētu uzdot, lai labāk izprastu ekrānuzņēmumu. Šajos jautājumos ir jābūt vismaz vienam jautājumam, kas ir saistīts ar vizuālu objektu, tā dizainu vai izvietojumu.</translation>
 <translation id="5381622442243174305"><ph name="PAGE_TITLE"/> — Brave</translation>
 <translation id="2715414892112164725">Lai piekļūtu grāmatzīmēm un citiem datiem visās savās ierīcēs, pierakstieties pārlūkā Brave.</translation>
+<translation id="6824107100463167457">{COUNT,plural, =1{Lai lietotu šo atjauninājumu, administrators lūdz atkārtoti palaist pārlūku Brave. Izolētais logs netiks atkārtoti atvērts.}zero{Lai lietotu šo atjauninājumu, administrators lūdz atkārtoti palaist pārlūku Brave. # izolētie logi netiks atkārtoti atvērti.}one{Lai lietotu šo atjauninājumu, administrators lūdz atkārtoti palaist pārlūku Brave. # izolētais logs netiks atkārtoti atvērts.}other{Lai lietotu šo atjauninājumu, administrators lūdz atkārtoti palaist pārlūku Brave. # izolētie logi netiks atkārtoti atvērti.}}</translation>
 <translation id="3885770153807205175">Valodas atlasītājs</translation>
 <translation id="6315734375101223238">Pielāgojiet un kontrolējiet pārlūkprogrammu Brave. Ir nepieciešama jūsu uzmanība. Noklikšķiniet, lai skatītu plašāku informāciju.</translation>
 <translation id="7130675370997202556">Noklikšķiniet uz sava vārda, lai atvērtu Brave un sāktu pārlūkošanu.</translation>
 <translation id="3892148308691398805">Kopēt tekstu</translation>
 <translation id="4920958997042285125">Lietotājs <ph name="EXISTING_USER"/> jau ir pierakstījies šajā Brave profilā. Lai atdalītu pārlūkošanu, pārlūkā Brave varat sev izveidot atsevišķu profilu.</translation>
+<translation id="3909954316701345612">Jauna ikona, tā pati saīsne: noklikšķiniet, lai uzdotu jautājumus pārlūkošanas laikā, izmantojot meklēšanas paneli.</translation>
 <translation id="3941890832296813527">Instalēšanas kļūda: instalēšanas programmas faila nosaukums nav derīgs vai netiek atbalstīts.</translation>
 <translation id="8090497651549769448">Brave mēģina nokopēt paroles. Lai to atļautu, ierakstiet savu Windows paroli.</translation>
 <translation id="794644331787250140">Lai iegūtu saglabāto informāciju un citus datus visās savās ierīcēs, pierakstieties pārlūkā Brave.</translation>
@@ -279,7 +295,7 @@
 <translation id="1486377520191913768">Kad rakstāt adreses joslā vai meklēšanas lodziņā, pārlūks Brave nosūta rakstīto tekstu jūsu organizācijas meklēšanas, MI un starpnieku rīkiem, lai iegūtu ieteikumus.</translation>
 <translation id="1311808042904310985">Par Brave for Testing</translation>
 <translation id="1152920704813762236">Par Brave OS</translation>
-<translation id="8282895427217902177">Kad apmeklējat kādu vietni, pārlūks Brave nosūta funkcijai <ph name="BEGIN_LINK"/>Brave droša pārlūkošana<ph name="END_LINK"/> pieslēptu URL daļu, izmantojot konfidencialitātes serveri, kas slēpj jūsu IP adresi. Ja vietnē tiek veiktas aizdomīgas darbības, tiek nosūtīti arī pilni URL un lapas satura fragmenti.</translation>
+<translation id="399788104667917863">Piespraust rīkjoslai</translation>
 <translation id="4016217212818346953">Gādājiet par drošību, izmantojot paroļu pārvaldnieku</translation>
 <translation id="3703994572283698466">Brave OS, kā arī <ph name="BEGIN_LINK_LINUX_OSS"/>Linux izstrādes vides<ph name="END_LINK_LINUX_OSS"/> darbību nodrošina papildu <ph name="BEGIN_LINK_CROS_OSS"/>atklātā pirmkoda programmatūra<ph name="END_LINK_CROS_OSS"/>.</translation>
 <translation id="4022972681110646219">Tulkot ekrāna tekstu</translation>
@@ -288,11 +304,13 @@
 <translation id="6056473803837713617">Palīdziet uzlabot pārlūku Brave, ziņojot par <ph name="BEGIN_LINK"/>pašreizējiem iestatījumiem<ph name="END_LINK"/>.</translation>
 <translation id="4050175100176540509">Jaunākajā versijā ir pieejami svarīgi drošības uzlabojumi un jaunas funkcijas.</translation>
 <translation id="4055805654398742145">P&amp;aroļu pārvaldnieks</translation>
+<translation id="4062925381179797083">Rīkjoslā pieejamajai pogai “Meklēšanas panelis” ir jauna ikona. Noklikšķiniet uz tās, lai uzdotu jautājumus pārlūkošanas laikā, izmantojot meklēšanas paneli.</translation>
 <translation id="6217792792122501564">{COUNT,plural, =1{Jūsu organizācija automātiski aizver pārlūku Brave, ja tas nav izmantots vienu minūti. Pārlūkošanas dati tiek izdzēsti. Tie var ietvert vēsturi, automātiskās aizpildes datus un lejupielādes.}zero{Jūsu organizācija automātiski aizver pārlūku Brave, ja tas nav izmantots # minūtes. Pārlūkošanas dati tiek izdzēsti. Tie var ietvert vēsturi, automātiskās aizpildes datus un lejupielādes.}one{Jūsu organizācija automātiski aizver pārlūku Brave, ja tas nav izmantots # minūti. Pārlūkošanas dati tiek izdzēsti. Tie var ietvert vēsturi, automātiskās aizpildes datus un lejupielādes.}other{Jūsu organizācija automātiski aizver pārlūku Brave, ja tas nav izmantots # minūtes. Pārlūkošanas dati tiek izdzēsti. Tie var ietvert vēsturi, automātiskās aizpildes datus un lejupielādes.}}</translation>
 <translation id="5794951150713244901">Pāriet uz lapu “Par Brave”</translation>
 <translation id="10925962326134232">Pielāgojiet pārlūku Brave, lai piešķirtu tam jaunu izskatu.</translation>
 <translation id="6596295505984504022">P&amp;ielāgot pārlūku Brave</translation>
 <translation id="4148957013307229264">Notiek instalēšana...</translation>
+<translation id="5632953719793114085">Atjauniniet Brave, lai gādātu par savu drošību</translation>
 <translation id="4658486203392098459"><ph name="PAGE_TITLE"/> — pierakstīšanās tīklā — Brave</translation>
 <translation id="305023898453185745">Jau ir pierakstījies lietotājs <ph name="EXISTING_USER"/>. Lai atdalītu pārlūkošanu, pierakstieties pārlūkā Brave savā profilā, izmantojot e-pasta adresi <ph name="USER_EMAIL_ADDRESS"/>. Varēsiet arī piekļūt lasīšanas sarakstam un citiem datiem visās savās ierīcēs.</translation>
 <translation id="2871190378186459992">Atklājiet lieliskas lietotnes, spēles, paplašinājumus un motīvus, ko varat izmantot pārlūkā Brave.</translation>
@@ -301,9 +319,11 @@
 <translation id="4222932583846282852">Notiek atcelšana...</translation>
 <translation id="4224210481850767180">Instalēšana ir atcelta.</translation>
 <translation id="1853997773668795891">Vai saistīt Brave datus ar šo kontu?</translation>
+<translation id="4250620086255466556">Meklēšanas panelis</translation>
 <translation id="4732930052828648898">Tiek rādīts brīdinājums par bīstamām vietnēm (pat ja Brave par tām iepriekš nezināja), analizējot vairāk datu no vietnēm, nekā analizē standarta aizsardzība. Varat izlaist Brave brīdinājumus.</translation>
 <translation id="2201661640076600072">Izrakstīties no pārlūka Brave</translation>
 <translation id="3262506503470845422">Saņemt palīdzību par Brave</translation>
+<translation id="4275788652681621337">Aizvērt sānu paneli</translation>
 <translation id="4281844954008187215">Brave pakalpojumu noteikumi</translation>
 <translation id="7691786510374174420">Instalācija neizdevās nenoteiktas kļūdas dēļ. Ja Brave šobrīd darbojas, aizveriet to un mēģiniet vēlreiz.</translation>
 <translation id="6368144843345980623">Paroļu eksportēšana no pārlūka Brave</translation>
@@ -335,6 +355,7 @@
 <translation id="4594305310729380060">Tā tiks saglabāta Paroļu pārvaldniekā šajā ierīcē</translation>
 <translation id="3349475100979552835">Brave lietotnes</translation>
 <translation id="4598116752460667024">Sarakstā meklējiet jebkuru procesu.</translation>
+<translation id="4602691126289526388">Ērti uzdodiet jautājumus pārlūkošanas laikā, izmantojot meklēšanu.</translation>
 <translation id="4970880042055371251">Brave OS versija</translation>
 <translation id="2182657378556811785">Atjaunināšana ir gandrīz pabeigta. Lai pabeigtu atjaunināšanu, atkārtoti palaidiet pārlūku Brave.</translation>
 <translation id="6311668361877328515">Paātrina vietņu darbību, izmantojot Brave programmu V8, taču nedaudz samazina Brave izturību pret uzbrukumiem.</translation>
@@ -354,6 +375,7 @@
 <translation id="844451748565342664">Ja pakalpojums Gemini pārlūkā Brave ir atvērts, jaunu ciļņu izveidošanas laikā sānu panelis paliek atvērts.</translation>
 <translation id="215320507915280336">Šeit tiek izmantota tāds pats pareizrakstības pārbaudītājs, kāds tiek izmantots Brave meklēšanā. Pārlūkprogrammā ievadītais teksts tiek nosūtīts Brave serveriem. Jebkurā brīdī varat mainīt šo darbību iestatījumos.</translation>
 <translation id="2899369907387169108">Izmantot Brave, nepierakstoties kontā</translation>
+<translation id="4839733921943823254">Piespraust saīsni</translation>
 <translation id="1912973375560256099">Ienākošo savienojumu kārtula pārlūkam Brave, lai atļautu mDNS datplūsmu.</translation>
 <translation id="711601904575862069">Atkārtoti palaist, lai atjauninātu &amp;Brave</translation>
 <translation id="4918086044614829423">Pieņemt</translation>
@@ -368,6 +390,7 @@
 <translation id="504699503110800016">Atvērt pārpildes izvēlni</translation>
 <translation id="4877750182157975795">Piekļūstiet visām savām Brave izlases vietnēm, izmantojot pārlūku Brave savā ierīcē (<ph name="DEVICE_TYPE"/>)</translation>
 <translation id="1204184037023366446">Pārlūkam Brave ir nepieciešama atļauja izsekot jūsu roku kustības.</translation>
+<translation id="4701039087188216885">Varat pārslēgties uz Gemini asistentu, kas sākotnēji bija saistīts ar jūsu Brave kontu un ko nepārvalda <ph name="DOMAIN"/>. Atbildes vairs netiks balstītas uz failiem vai pakalpojumiem, ko pārvalda <ph name="DOMAIN"/>, un jūsu tērzēšanas vēsture netiks pārnesta. Iespējams, tas nav piemērots lietošanai darbā. Lai pārslēgtos, ir atkārtoti jāpalaiž pārlūks Brave.</translation>
 <translation id="5406591571925937375">Pēdējā laikā šī vietne nav apmeklēta. Pārlūkā Brave tika noņemtas šādas atļaujas: <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/>, <ph name="PERMISSION_3"/>.</translation>
 <translation id="3576895950897485019">Pierakstīšanās pārlūkprogrammā Brave</translation>
 <translation id="5174969993834422967">Parasti jūs bloķējat paziņojumus. Lai ļautu šai vietnei sūtīt jums paziņojumus, noklikšķiniet uz paziņojumu ikonas atrašanās vietas joslas labajā stūrī.</translation>
@@ -376,9 +399,11 @@
 <translation id="758175943316138760">Turpiniet iesākto, izmantojot pārlūku Brave operētājsistēmā iOS.</translation>
 <translation id="6234515504547364178">Izrakstīšanās no Brave</translation>
 <translation id="5234764350956374838">Nerādīt</translation>
+<translation id="6447244728789517423">Varat atkārtoti atvērt meklēšanu pārlūkā Brave, lai uzdotu jautājumus pārlūkošanas laikā.</translation>
+<translation id="5251599664870628153">Rīkjoslā pieejamajai pogai “Meklēšanas sānu panelis” ir jauna ikona. Noklikšķiniet uz tās, lai uzdotu jautājumus pārlūkošanas laikā, izmantojot meklēšanas sānu paneli.</translation>
+<translation id="5254294706894496832">Varat piespraust meklēšanas paneli, lai uzdotu jautājumus pārlūkošanas laikā.</translation>
 <translation id="7690383309583926074">Iegūstiet lietotni Brave, lai saglabātu paroles, atrodoties ceļā</translation>
 <translation id="8586264863973514035">Lai ieviestu veiktās izmaiņas, atkārtoti palaidiet pārlūku Brave.</translation>
-<translation id="8127050479140582768">Lai nosūtītu šo cilni uz citu ierīci, abās ierīcēs pierakstieties pārlūkā Brave.</translation>
 <translation id="5286907366254680517">Noteiktā valoda</translation>
 <translation id="7264453786974905915">Iegūt lietotni Brave</translation>
 <translation id="7230006500876504868">Meklēšana pārlūkā Brave</translation>
@@ -410,6 +435,7 @@
 <translation id="5524890928877629608">meklēšanas apgabala augšējais kreisais stūris: <ph name="LEFT"/>% pa kreisi, <ph name="TOP"/>% augšdaļā</translation>
 <translation id="232381795826373334">Atvērt PDF failus pārlūkā Brave</translation>
 <translation id="5536164441519929134">Jautājiet<ph name="LINE_BREAK"/>par šo cilni</translation>
+<translation id="1560453867484809413">Meklēšana ir piesprausta rīkjoslai pārlūkā Brave.</translation>
 <translation id="3940190010522469883">Drošības apsvērumu dēļ pārlūkā Brave tiek izslēgta JavaScript optimizācija, kad pirmoreiz apmeklējat kādu vietni.
 
 Ja šī lapa nedarbojas, kā paredzēts, mēģiniet atļaut optimizāciju.</translation>
@@ -417,15 +443,19 @@ Ja šī lapa nedarbojas, kā paredzēts, mēģiniet atļaut optimizāciju.</tran
 <translation id="2938507901464407819">Jau ir pierakstījies lietotājs <ph name="EXISTING_USER"/>. Lai atdalītu pārlūkošanu, pierakstieties pārlūkā Brave savā profilā, izmantojot e-pasta adresi <ph name="USER_EMAIL_ADDRESS"/>. Varēsiet arī piekļūt saglabātajai informācijai un citiem datiem no <ph name="DEVICE"/>.</translation>
 <translation id="5579324208890605088">Palaišanas kļūda: lūdzu, palaidiet instalēšanas programmu kā parasts lietotājs, nevis kā administrators.</translation>
 <translation id="3588973534877826647">Izmantojiet pārlūku Brave pēc noklusējuma un piespraudiet to</translation>
+<translation id="3206111743734217439">{COUNT,plural, =1{Lai lietotu atjauninājumu, administrators pieprasa atkārtoti palaist pārlūku Brave. Izolētais logs netiks atkārtoti atvērts.}zero{Lai lietotu atjauninājumu, administrators pieprasa atkārtoti palaist pārlūku Brave. # izolētie logi netiks atkārtoti atvērti.}one{Lai lietotu atjauninājumu, administrators pieprasa atkārtoti palaist pārlūku Brave. # izolētais logs netiks atkārtoti atvērts.}other{Lai lietotu atjauninājumu, administrators pieprasa atkārtoti palaist pārlūku Brave. # izolētie logi netiks atkārtoti atvērti.}}</translation>
 <translation id="5596627076506792578">Citas opcijas</translation>
 <translation id="5605834417512968703">Atlasiet jebko, ko vēlaties meklēt, izmantojot funkciju Attēlu meklēšana, vai nospiediet atsoļa taustiņu, lai izietu no funkcijas Attēlu meklēšana</translation>
+<translation id="1358293207214046774"><ph name="IMPORTANT_UPDATE"/> ir gatavs. Varat veikt atkārtotu palaišanu tūlīt vai iestatīt, lai pārlūks Brave tiktu atjaunināts, kad nākamreiz ekrāns būs ieslēgts un netiks izmantots vismaz <ph name="IDLE_DURATION"/>.</translation>
 <translation id="5618818588972826921">Atlasiet jebkuru tekstu vai attēlu, lai to meklētu, izmantojot funkciju Attēlu meklēšana, vai nospiediet atsoļa taustiņu, lai izietu no funkcijas Attēlu meklēšana</translation>
 <translation id="1026406809507858026">{0,plural, =0{Ir pieejams Brave atjauninājums}=1{Ir pieejams Brave atjauninājums}zero{Brave atjauninājums ir pieejams jau # dienu}one{Brave atjauninājums ir pieejams jau # dienu}other{Brave atjauninājums ir pieejams jau # dienas}}</translation>
 <translation id="1023472437588692618">Vienmēr notīrīt vietnes datus no ierīces, kad tiek aizvērts pārlūks Brave</translation>
 <translation id="5646769069113654257">Lūdzu, nekavējoties restartējiet pārlūku Brave</translation>
+<translation id="5136537496897792028">Lai saņemtu turpmākus Brave atjauninājumus, nepieciešama operētājsistēma Windows 10 versija 1809 vai jaunāka versija. Šajā datorā tiek izmantota vecāka Windows 10 versija.</translation>
 <translation id="3117204675033805491">Brave LLC</translation>
 <translation id="2335583906071111058">Rādīt Brave šajā valodā</translation>
 <translation id="569897634095159764">Nevar izveidot savienojumu ar internetu. Starpniekserverī ir nepieciešama autentifikācija.</translation>
+<translation id="5762954990778294910">Izmantojot rīkjoslā pieejamo pogu “Meklēšanas panelis”, varat atkārtoti atvērt meklēšanas paneli, lai uzdotu jautājumus pārlūkošanas laikā.</translation>
 <translation id="1834213228893578875">Pārlūkā Brave neaktīvās cilnēs tiek atbrīvota atmiņa. Tādējādi aktīvajām cilnēm un citām lietotnēm tiek nodrošināts vairāk datora resursu un tiek uzlabots Brave darbības ātrums. Neaktīvās cilnes atkal tiek automātiski aktivizētas, kad tās atverat. Varat <ph name="BEGIN_LINK"/>uzzināt vairāk par atmiņas taupīšanas režīmu<ph name="END_LINK"/>.</translation>
 <translation id="899523323751802352">Ja aizmirsāt ieejas frāzi vai vēlaties mainīt šo iestatījumu, varat <ph name="SETTINGS_LINK"/> Brave datus savā kontā.</translation>
 <translation id="82926023981336111">Pielāgojiet un kontrolējiet pārlūku Brave. Iestatiet Brave kā noklusējuma pārlūku.</translation>
@@ -434,23 +464,26 @@ Ja šī lapa nedarbojas, kā paredzēts, mēģiniet atļaut optimizāciju.</tran
 <translation id="95980832839683236">Paātrina vietņu darbību, izmantojot Brave programmu V8, bet nedaudz samazina Brave izturību pret uzbrukumiem. Šis iestatījums ir izslēgts.</translation>
 <translation id="1224606669200461217">Lai izmantotu un saglabātu Brave datus Brave kontā, atjauniniet pārlūku Brave.</translation>
 <translation id="5824893331272123205">Nevarēja ielādēt šo paneli. Mēģiniet vēlreiz.</translation>
+<translation id="696904231778323756">Atvērt meklēšanu pārlūkā Brave</translation>
+<translation id="5840880340010374616">Aizvērt meklēšanas paneli</translation>
 <translation id="7207456302801184289">Laipni lūdzam pārlūkā Brave!</translation>
-<translation id="4026807082142463673">Tiek ieslēgtas papildu funkcijas, lai nodrošinātu visefektīvāko Brave aizsardzību.</translation>
+<translation id="5862977913729030139">Meklēšanas MI režīms</translation>
 <translation id="5871205389137001634">Noklikšķiniet, lai izietu no funkcijas Attēlu meklēšana</translation>
 <translation id="8054200348483755053">Pārlūkā Brave tika konstatēts, ka tālāk norādītie vienumi satur ļaunprātīgu programmatūru:</translation>
 <translation id="3955583201925082436">Brave regulāri pārbauda, vai pārlūkā ir atlasīti visdrošākie iestatījumi. Ja kaut kas būs jāpārskata, saņemsiet paziņojumu.</translation>
 <translation id="5895138241574237353">Restartēt</translation>
 <translation id="5095041423280144434">Gemini Enterprise pārlūkā Brave</translation>
+<translation id="240347841419137708">Lai nodrošinātu tādas funkcijas kā krāpniecības noteikšana, pārlūkā Brave var tikt izmantoti MI modeļi, kas darbojas tieši jūsu ierīcē. Ja šī opcija ir izslēgta, šīs funkcijas var nedarboties. <ph name="BEGIN_LINK"/>Uzziniet vairāk par ierīcē iebūvētu MI<ph name="END_LINK"/>.</translation>
 <translation id="5903106910045431592"><ph name="PAGE_TITLE"/> — pierakstīšanās tīklā</translation>
 <translation id="5924017743176219022">Notiek savienojuma izveide ar internetu...</translation>
 <translation id="5941711191222866238">Minimizēt</translation>
 <translation id="5768962901674164501">Lai varētu izmantot šo grāmatzīmi un citus datus visās savās ierīcēs, pierakstieties pārlūkā Brave.</translation>
 <translation id="5101892358689285100">Brave personalizēšana</translation>
 <translation id="5960071705175224773">Jūsu iestatījumus mainīja nezināma lietotne</translation>
-<translation id="5977420883993828287">Piesprausta! Varat atkal piekļūt kontekstuālo uzdevumu funkcijai, izmantojot rīkjoslu.</translation>
 <translation id="4357808717322635817">{COUNT,plural, =1{Jūsu organizācija automātiski aizver pārlūku Brave, ja tas nav izmantots vienu minūti.}zero{Jūsu organizācija automātiski aizver pārlūku Brave, ja tas nav izmantots # minūtes.}one{Jūsu organizācija automātiski aizver pārlūku Brave, ja tas nav izmantots # minūti.}other{Jūsu organizācija automātiski aizver pārlūku Brave, ja tas nav izmantots # minūtes.}}</translation>
 <translation id="3598551856834560515">Lai sāktu sinhronizēšanu, atjauniniet Brave.</translation>
 <translation id="5990360079535151574">Izmantojot rīkjoslā pieejamo pogu “Kontekstuālie uzdevumi”, varat atkārtoti atvērt kontekstuālos uzdevumus, lai uzdotu jautājumus pārlūkošanas laikā.</translation>
+<translation id="5996342273201332056">Varat piespraust meklēšanas sānu paneli, lai uzdotu jautājumus pārlūkošanas laikā.</translation>
 <translation id="6003112304606738118">Notiek lejupielāde... Atlikušais laiks: <ph name="HOURS"/> stunda(-as).</translation>
 <translation id="6009821354356307391">Uzdot papildu jautājumu</translation>
 <translation id="6040143037577758943">Aizvērt</translation>
@@ -459,9 +492,12 @@ Ja šī lapa nedarbojas, kā paredzēts, mēģiniet atļaut optimizāciju.</tran
 <translation id="9071554113102421877">&amp;Atvērt pārlūkā Brave</translation>
 <translation id="6069027071882229820">Kopēt kā attēlu</translation>
 <translation id="7861579472672677409">Paplašinājums <ph name="EXTENSION_NAME"/> ir pievienots pārlūkam Brave</translation>
+<translation id="3284622809990846330">Izmantojot rīkjoslā pieejamo pogu “Meklēšana pārlūkā Brave”, varat atkārtoti atvērt meklēšanu pārlūkā Brave, lai uzdotu jautājumus pārlūkošanas laikā.</translation>
+<translation id="6090632163254655665">Atkārtoti atvērt meklēšanas sānu paneli</translation>
 <translation id="5849446944780602366">Pielāgojiet un pārvaldiet pārlūku Brave. Ir pieejams atjauninājums.</translation>
 <translation id="5711722515923392428">Ieslēgts • Brave nevar pārbaudīt šī paplašinājuma izcelsmi</translation>
 <translation id="6355366566986893068">Jūsu konts pārlūkā Brave</translation>
+<translation id="6114975763361458436">Aizvērt Meklēšanu sānu panelī</translation>
 <translation id="7433698744896946664">Atļaut paplašinājumam rādīt piekļuves pieprasījumus Brave rīkjoslā</translation>
 <translation id="4168372721886011198">Fails <ph name="FILE_NAME"/> ir bīstams, tādēļ Brave to bloķēja.</translation>
 <translation id="991182453936521413">Brave drīz tiks aizvērts, un dati tiks izdzēsti</translation>
@@ -470,11 +506,14 @@ Ja šī lapa nedarbojas, kā paredzēts, mēģiniet atļaut optimizāciju.</tran
 <translation id="6165508094623778733">Uzzināt vairāk</translation>
 <translation id="5739368447874065758">Notīrīt Brave datus savā kontā</translation>
 <translation id="6685697979743742605">Šis fails var būt bīstams.<ph name="LINE_BREAK"/>Brave var pārbaudīt šo lejupielādi, ja norādīsiet paroli. Informācija par failu tiek nosūtīta funkcijai “Brave droša pārlūkošana”, taču faila saturs un parole paliek jūsu ierīcē.</translation>
+<translation id="644418935605751729">Meklēšana pārlūkā Brave</translation>
 <translation id="6182736845697986886">Instalēšana neizdevās, jo radās atjauninājumu servera iekšēja kļūda.</translation>
 <translation id="4368341489795135329">Ierīcē <ph name="TARGET_DEVICE_NAME"/> pierakstieties pārlūkā Brave un pēc tam vēlreiz mēģiniet veikt sūtīšanu.</translation>
 <translation id="3044046743226566469">Meklējiet un uzdodiet jautājumus no jebkuras vietas, pat ja pārlūka Brave logs ir minimizēts. Pārlūks Brave var darboties fonā.</translation>
+<translation id="6210269448287455102">Atkārtoti atvērt Meklēšanu sānu panelī</translation>
 <translation id="8320964054148936490">Šim datoram jau ir jaunākā Brave versija. Ja programmatūra nedarbojas, atinstalējiet pārlūku Brave un mēģiniet vēlreiz.</translation>
 <translation id="3574823187131579180">{0,plural, =0{Pārlūks Brave tūlīt tiks restartēts}=1{Pārlūks Brave pēc 1 sekundes tiks restartēts}zero{Pārlūks Brave pēc # sekundēm tiks restartēts}one{Pārlūks Brave pēc # sekundes tiks restartēts}other{Pārlūks Brave pēc # sekundēm tiks restartēts}}</translation>
+<translation id="3425252093212812635">Pārlūks Brave tiks atjaunināts, kad ekrāns netiks izmantots.</translation>
 <translation id="5980269616827212166">Pārlūkam Brave ir nepieciešama atļauja piekļūt krātuvei, lai varētu lejupielādēt failus.</translation>
 <translation id="7651600795135059130">Vietrāži URL tiek pārbaudīti, salīdzinot ar nedrošo vietņu sarakstu, kas ir saglabāts pārlūkprogrammā Brave.</translation>
 <translation id="5019879183386042809">Padarīt Brave par noklusējuma pārlūku</translation>
@@ -500,7 +539,9 @@ Ja šī lapa nedarbojas, kā paredzēts, mēģiniet atļaut optimizāciju.</tran
 <translation id="6373767849825830651">Brave ir tīmekļa pārlūks, kas darbina tīmekļa lapas un lietojumprogrammas zibenīgā ātrumā. Tas ir ātrs, stabils un ērti lietojams. Pārlūkojiet tīmekli vēl drošāk ar aizsardzību pret ļaunprātīgu programmatūru un pikšķerēšanu, kas iebūvēta pārlūkā Brave.</translation>
 <translation id="4091049150278654573">Lai vienmēr varētu izmantot un saglabāt Brave datus savā Brave kontā, apstipriniet savu identitāti.</translation>
 <translation id="2532326772258858491">Brave darbojas ātrāk, un funkcijas, kurās tiek izmantota valoda JavaScript, darbojas paredzētajā veidā</translation>
+<translation id="6434631832954028336">Atkārtoti atvērt meklēšanas paneli</translation>
 <translation id="6436260184216827876">Funkcija Attēlu meklēšana nav pieejama. Vēlāk mēģiniet vēlreiz.</translation>
+<translation id="9035655917336817352">Jauna ikona, tā pati saīsne: noklikšķiniet, lai uzdotu jautājumus pārlūkošanas laikā, izmantojot meklēšanu pārlūkā Brave.</translation>
 <translation id="2139300032719313227">Brave OS restartēšana</translation>
 <translation id="638302211119176182">Pārlūkā Brave tiek iepriekš ielādēts vēl vairāk lapu, ko jūs, iespējams, apmeklēsiet. Tādējādi var tās ielādēt ātrāk tad, kad tās tiešām apmeklējat.</translation>
 <translation id="7167975344637731051">Lejupielādējiet pārlūku Brave savā tālrunī, lai izsekotu cenas un saņemtu brīdinājumus, kad kādā vietnē tiek konstatēts cenas samazinājums.</translation>
@@ -512,6 +553,7 @@ Ja šī lapa nedarbojas, kā paredzēts, mēģiniet atļaut optimizāciju.</tran
 <translation id="648319183876919572">Droša pārlūkošana ar papildu aizsardzību nodrošina efektīvāku aizsardzību pret bīstamām vietnēm un lejupielādēm</translation>
 <translation id="5590013613412457132">Atinstalēt Brave</translation>
 <translation id="7185585387858242335">Saīsnes tiek atvērtas pārlūkā Brave</translation>
+<translation id="6534946732446042463">Varat atkārtoti atvērt meklēšanas sānu paneli, lai uzdotu jautājumus pārlūkošanas laikā.</translation>
 <translation id="3617744907966785605">Jūsu organizācija aizver pārlūku Brave, ja tas <ph name="TIMEOUT_DURATION"/> netiek izmantots. Pārlūkošanas dati tika izdzēsti. Tie var ietvert vēsturi, automātiskās aizpildes datus un lejupielādes.</translation>
 <translation id="8646609321956191980">Katrā profilā tiek glabāta attiecīgā Brave profila informācija, piemēram, grāmatzīmes, vēsture, paroles un citi dati.</translation>
 <translation id="6556755379298048869">Veiciet meklēšanu, izmantojot īsinājumtaustiņu.</translation>
@@ -539,10 +581,13 @@ Dažas funkcijas var nebūt pieejamas. Norādiet citu profila direktoriju vai iz
 <translation id="1505112054322049777">Lai varētu izmantot personalizēšanu un citas funkcijas, iekļaujiet pārlūku Brave iestatījumos “Darbības tīmeklī un lietotnēs” un “Saistītie Brave pakalpojumi”.</translation>
 <translation id="6666624454809779082">Pārlūks Brave jau ir instalēts visiem lietotājiem jūsu datorā.</translation>
 <translation id="5848830584656405219">Pierakstieties pārlūkā Brave, lai varētu piekļūt grāmatzīmēm un citiem datiem visās savās ierīcēs. Šī grāmatzīme tiks saglabāta jūsu Brave kontā pēc pierakstīšanās.</translation>
+<translation id="674891594898436429">Nerādīt aktīvo meklēšanu šajā cilnē</translation>
 <translation id="4020203987234748583">Paātrina vietņu darbību, izmantojot Brave programmu V8, bet nedaudz samazina Brave izturību pret uzbrukumiem. Šis iestatījums ir ieslēgts.</translation>
 <translation id="3848421741245997269">{count,plural, =1{Noteikti jūsu Brave dati vēl nav saglabāti jūsu Brave kontā. Pirms izrakstāties, uzgaidiet dažas minūtes. Ja izrakstīsieties tūlīt, šie dati (1 vienums) tiks dzēsti.}zero{Noteikti jūsu Brave dati vēl nav saglabāti jūsu Brave kontā. Pirms izrakstāties, uzgaidiet dažas minūtes. Ja izrakstīsieties tūlīt, šie dati ({count} vienumu) tiks dzēsti.}one{Noteikti jūsu Brave dati vēl nav saglabāti jūsu Brave kontā. Pirms izrakstāties, uzgaidiet dažas minūtes. Ja izrakstīsieties tūlīt, šie dati ({count} vienumus) tiks dzēsti.}other{Noteikti jūsu Brave dati vēl nav saglabāti jūsu Brave kontā. Pirms izrakstāties, uzgaidiet dažas minūtes. Ja izrakstīsieties tūlīt, šie dati ({count} vienumi) tiks dzēsti.}}</translation>
 <translation id="3136039682492230890">Brave iesaka pārbaudīt šo failu, jo tas var būt bīstams.</translation>
 <translation id="1547295885616600893">Brave OS darbību nodrošina papildu <ph name="BEGIN_LINK_CROS_OSS"/>atklātā pirmkoda programmatūra<ph name="END_LINK_CROS_OSS"/>.</translation>
+<translation id="6804256634866838775">Nerādīt aktīvo meklēšanu</translation>
+<translation id="6818170431027022139"><ph name="USER_NAME_OR_EMAIL"/>. Abonements.</translation>
 <translation id="6831043979455480757">Tulkot</translation>
 <translation id="8211837073776713955">Ja jūsu paroles kādreiz tiks apdraudētas, pārlūkā Brave saņemsiet paziņojumu</translation>
 <translation id="684888714667046800">Nevar izveidot savienojumu ar internetu. Ja izmantojat ugunsmūri, failam <ph name="PRODUCT_EXE_NAME"/> noteikti ir jābūt iekļautam atļaušanas sarakstā.</translation>
@@ -567,6 +612,7 @@ Dažas funkcijas var nebūt pieejamas. Norādiet citu profila direktoriju vai iz
             • Tiks atiestatīti Brave īsinājumtaustiņi.
             <ph name="LINE_BREAKS"/>
             Grāmatzīmes, vēsture un saglabātās paroles netiks ietekmētas.</translation>
+<translation id="6930607614725241390">Meklēt sānu panelī</translation>
 <translation id="5529781826378237601">Ir sasniegts Brave grāmatzīmju skaita ierobežojums (<ph name="BOOKMARK_LIMIT"/>), tāpēc noteiktas jūsu grāmatzīmes vēl nav saglabātas jūsu Brave kontā.
 
 Jaunas grāmatzīmes nevar saglabāt jūsu kontā, kamēr neizdzēsīsiet dažas no tām. Ja izrakstīsieties tūlīt, nesaglabātās grāmatzīmes tiks dzēstas.</translation>
@@ -575,8 +621,10 @@ Jaunas grāmatzīmes nevar saglabāt jūsu kontā, kamēr neizdzēsīsiet dažas
 <translation id="6643520655691573653">Lai savā kontā (<ph name="ACCOUNT_EMAIL"/>) izmantotu un saglabātu Brave datus, ievadiet ieejas frāzi.</translation>
 <translation id="7011190694940573312">Instalēšana neizdevās, jo šī operētājsistēmas versija netiek atbalstīta.</translation>
 <translation id="7024536598735240744">Atpakošanas kļūda: <ph name="UNPACK_ERROR"/>.</translation>
+<translation id="7752947075250444128">{COUNT,plural, =1{Ja tiek izmantota papildu aizsardzība, pārlūkprogramma Brave ir atkārtoti jāpalaiž, lai atjauninājums tiktu lietots. Izolētais logs netiks atkārtoti atvērts.}zero{Ja tiek izmantota papildu aizsardzība, pārlūkprogramma Brave ir atkārtoti jāpalaiž, lai atjauninājums tiktu lietots. # izolētie logi netiks atkārtoti atvērti.}one{Ja tiek izmantota papildu aizsardzība, pārlūkprogramma Brave ir atkārtoti jāpalaiž, lai atjauninājums tiktu lietots. # izolētais logs netiks atkārtoti atvērts.}other{Ja tiek izmantota papildu aizsardzība, pārlūkprogramma Brave ir atkārtoti jāpalaiž, lai atjauninājums tiktu lietots. # izolētie logi netiks atkārtoti atvērti.}}</translation>
 <translation id="280382502853897110">Pielāgojiet pārlūku Brave savām vajadzībām</translation>
 <translation id="7047386856539490735">Vai šie rezultāti ir noderīgi?</translation>
+<translation id="7056949952597412593">Izmantojot rīkjoslā pieejamo pogu “Meklēšana sānu panelī”, varat atkārtoti atvērt meklēšanu sānu panelī, lai uzdotu jautājumus pārlūkošanas laikā.</translation>
 <translation id="1705567146636171298">Atjaunināt Brave</translation>
 <translation id="5499063270485366718">Ja attēlam nav vērtīga apraksta, pārlūks Brave mēģinās jums tādu nodrošināt. Lai izveidotu aprakstus, attēli tiek nosūtīti uzņēmumam Brave.</translation>
 <translation id="1196733835766994012">Piekļūstiet MI iespējām, izmantojot lietotni Brave savā ierīcē (<ph name="DEVICE_TYPE"/>)</translation>
@@ -590,6 +638,7 @@ Jaunas grāmatzīmes nevar saglabāt jūsu kontā, kamēr neizdzēsīsiet dažas
 <translation id="5020151688261063547">Atvērtajā ekrānā varat jautāt jebko Gemini pārlūkā Brave</translation>
 <translation id="3625983487600668413">Paturiet pārlūku Brave dokā, lai jebkurā laikā varētu tam ātri piekļūt.</translation>
 <translation id="5755581833598928580">Izmantojiet Brave ikreiz, kad noklikšķināt uz saitēm ziņojumos, dokumentos un citās lietotnēs</translation>
+<translation id="2503604114553969437">Brave meklēšana pārlūkā Brave</translation>
 <translation id="7216228761061470870">Kad izmantojat attēlu meklēšanu, serverim tiek nosūtīts lapas nosaukums, URL un saturs, tostarp PDF faili.</translation>
 <translation id="5516268345616100622">Uzdevumu pārvaldnieks — Brave</translation>
 <translation id="4366259698872849085">Uzdodiet jautājumus par saturu ārpus pārlūka Brave, piemēram, par citām lietotnēm vai failiem.</translation>
@@ -625,10 +674,14 @@ Jaunas grāmatzīmes nevar saglabāt jūsu kontā, kamēr neizdzēsīsiet dažas
 <translation id="2619516027171717873">Nevar instalēt to pašu Brave versiju, kas jau šobrīd darbojas. Aizveriet Brave un mēģiniet vēlreiz.</translation>
 <translation id="6607863494375614497">Atgādinājums: vislabākais Brave saturs vienmēr par rokai</translation>
 <translation id="5337027666828618338">Vietnes, visticamāk, darbosies, kā paredzēts. Aizverot visus Brave logus, automātiski izrakstīsieties no lielākās daļas vietņu, bet ne no Brave konta, ja esat pierakstījies pārlūkā Brave.</translation>
+<translation id="7527373353833064142">Varat atkārtoti atvērt meklēšanas paneli, lai uzdotu jautājumus pārlūkošanas laikā.</translation>
 <translation id="3186363903915641692">{0,plural, =1{Pārlūks Brave pēc 1 minūtes tiks restartēts}zero{Pārlūks Brave pēc # minūtēm tiks restartēts}one{Pārlūks Brave pēc # minūtes tiks restartēts}other{Pārlūks Brave pēc # minūtēm tiks restartēts}}</translation>
 <translation id="552342471964912391">Lai aizsargātu savus datus, ļaujiet pārlūkā Brave noņemt atļaujas vietnēm, ko pēdējā laikā neesat apmeklējis.</translation>
+<translation id="8534284064495617696">Atkārtoti atvērt meklēšanu pārlūkā Brave</translation>
 <translation id="3826701455067637694">Automātiski palaidiet pārlūku Brave, lai uzreiz sāktu pārlūkošanu.</translation>
 <translation id="7583399374488819119"><ph name="COMPANY_NAME"/> instalēšanas programma</translation>
+<translation id="7583487342282700781">Jauna ikona, tā pati saīsne: noklikšķiniet, lai uzdotu jautājumus pārlūkošanas laikā, izmantojot meklēšanas sānu paneli.</translation>
+<translation id="7603292664535326725">Gatavs! Tagad varat ērti uzdot jautājumus pārlūkošanas laikā, izmantojot meklēšanas sānu paneli.</translation>
 <translation id="3293668930608086049">Pārlūkā Brave tiek izmantota jūsu kamera un mikrofons.</translation>
 <translation id="2827121003398607864">Pārlūkā Brave ir veikti uzlabojumi</translation>
 <translation id="3071313329776323836">Tagad pārlūkā Brave ir pieejams vairāk funkciju.</translation>
@@ -661,14 +714,18 @@ Jaunas grāmatzīmes nevar saglabāt jūsu kontā, kamēr neizdzēsīsiet dažas
 <translation id="5545136190679883344">Ja aizmirstat ieejas frāzi vai vēlaties mainīt šo iestatījumu, <ph name="BEGIN_LINK"/>izdzēsiet Brave datus savā kontā<ph name="END_LINK"/>.</translation>
 <translation id="9044562649276955255">Ātri atveriet pakalpojumu Gemini pārlūkā Brave, kad tas ir nepieciešams.</translation>
 <translation id="5687542525349822727">Iestatīt Brave kā noklusējuma pārlūku</translation>
+<translation id="789179266956577884">Meklēšanas sānu panelis</translation>
 <translation id="6396151137840491551">Pārlūkā Brave nedrošie savienojumi tiek automātiski jaunināti uz HTTPS, ja iespējams.</translation>
 <translation id="2925193881330501265">Operētājsistēmā Brave iepriekš pierakstījāties kā lietotājs <ph name="USER_EMAIL_ADDRESS"/>. Lai pierakstītos vēlreiz, lūdzu, izmantojiet to pašu kontu.</translation>
 <translation id="3744141798014187630">Jau ir pierakstījies lietotājs <ph name="EXISTING_USER"/>. Lai atdalītu pārlūkošanu, pierakstieties pārlūkā Brave savā profilā, izmantojot e-pasta adresi <ph name="USER_EMAIL_ADDRESS"/>. Varēsiet arī piekļūt grāmatzīmēm un citiem datiem visās savās ierīcēs.</translation>
+<translation id="7947655529129620297">Varat piespraust meklēšanu sānu panelī, lai uzdotu jautājumus pārlūkošanas laikā.</translation>
 <translation id="6915252145142862992">Šī ir Brave papildu instalācija, un to nevar izmantot kā noklusējuma pārlūku.</translation>
 <translation id="7766756101194440006">Izmantojiet pārlūku Brave savā ierīcē (<ph name="DEVICE_TYPE"/>), lai pilnvērtīgi izmantotu Brave piedāvātās iespējas</translation>
 <translation id="8004582292198964060">Pārlūkprogramma</translation>
+<translation id="8008233848513969696">Aizvērt meklēšanas sānu paneli</translation>
 <translation id="8010081455002666927">Noteikt automātiski</translation>
 <translation id="7685904775439037072">Tiklīdz pārlūkam Brave tiks sniegta piekļuve, vietnes varēs lūgt jums piekļuvi.</translation>
+<translation id="8014387184082426885">Gatavs! Tagad varat ērti uzdot jautājumus pārlūkošanas laikā, izmantojot meklēšanas paneli.</translation>
 <translation id="3230755314472063687">Piespraudiet pārlūku Brave uzdevumu joslai, lai jebkurā laikā varētu tam ātri piekļūt.</translation>
 <translation id="80471789339884597">Pateicamies, ka veicāt instalēšanu. Pirms <ph name="BUNDLE_NAME"/> izmantošanas ir jārestartē visas pārlūkprogrammas.</translation>
 <translation id="8054112667659782652">Vienmēr rādīt funkcijas Attēlu meklēšana saīsni</translation>
@@ -684,6 +741,7 @@ Jaunas grāmatzīmes nevar saglabāt jūsu kontā, kamēr neizdzēsīsiet dažas
 <translation id="4449306641116952869">Brave personalizēšana</translation>
 <translation id="5334309298019785904">Brave OS nevarēja sinhronizēt jūsu datus, jo jūsu domēnā nav pieejama sinhronizācija.</translation>
 <translation id="813913629614996137">Notiek inicializēšana...</translation>
+<translation id="7261206269142629538">Varat piespraust meklēšanu pārlūkā Brave, lai uzdotu jautājumus pārlūkošanas laikā.</translation>
 <translation id="5775051495647233404">Atveriet pakalpojumu Gemini pārlūkā Brave, izmantojot īsinājumtaustiņu.</translation>
 <translation id="1081849497974110565">Brave pakalpojumu sniegšanas papildu noteikumi</translation>
 <translation id="9067428552314418522">Šis fails ir bīstams, tāpēc Brave to bloķēja.</translation>
@@ -710,6 +768,7 @@ Jaunas grāmatzīmes nevar saglabāt jūsu kontā, kamēr neizdzēsīsiet dažas
 <translation id="2569754604093464025">Lai saņemtu turpmākus Brave atjauninājumus, nepieciešama operētājsistēma Windows 10 vai jaunāka versija. Šajā datorā tiek izmantota operētājsistēma Windows 8.</translation>
 <translation id="8362914115861174987">Tulkot šādā valodā:</translation>
 <translation id="8367705492654390392">Uzdodiet jebkādu jautājumu</translation>
+<translation id="8121009781989288430">Autortiesības: <ph name="YEAR"/> Brave LLC. Visas tiesības paturētas.</translation>
 <translation id="7296197595428914424">Pierakstieties pārlūkā Brave, lai varētu piekļūt parolēm un citiem datiem visās savās ierīcēs. Šī parole tiks saglabāta jūsu Brave kontā pēc pierakstīšanās.</translation>
 <translation id="9098234372282930719">Pēc tam jums būs jārestartē pārlūks Brave.</translation>
 <translation id="1327729221471951979">Brave iesaka to noņemt. <ph name="BEGIN_LINK"/>Uzziniet vairāk par atbalstītajiem paplašinājumiem<ph name="END_LINK"/>.</translation>
@@ -719,24 +778,23 @@ Jaunas grāmatzīmes nevar saglabāt jūsu kontā, kamēr neizdzēsīsiet dažas
 <translation id="8438543370129609977">Kad izmantojat funkciju Attēlu meklēšana, serverim tiek nosūtīts lapas nosaukums, URL un saturs, tostarp PDF faili. <ph name="LEARN_MORE"/></translation>
 <translation id="2936579431423833666">Uzzināt vairāk par meklēšanu, izmantojot attēlu meklēšanu pārlūkā Brave</translation>
 <translation id="6914496861676471566">Instalēšanas programmas arhīvs ir bojāts vai nav derīgs. Lejupielādējiet Brave vēlreiz.</translation>
-<translation id="4378573854226202617">Pārlūka Brave izmantošanai nepieciešama operētājsistēma Windows 10 vai jaunāka versija.</translation>
 <translation id="6431861494713261006">Neobligāti: palīdziet uzlabot Brave OS funkcijas un veiktspēju, automātiski nosūtot Brave serveriem diagnostikas un lietojuma datus.</translation>
 <translation id="8691137711639873980">Lai izmantotu un saglabātu Brave datus savā Brave kontā, apstipriniet savu identitāti.</translation>
+<translation id="623223661468907392">Atkārtoti palaist Brave, lai pārslēgtos</translation>
 <translation id="3251012123600267109">Tiek rādīti aicinājumi pierakstīties pārlūkā Brave.</translation>
 <translation id="2097604701283463988">Brave versija ir novecojusi</translation>
 <translation id="6080203201796279095">Paldies, ka izvēlējāties Brave kā noklusējuma pārlūku!</translation>
 <translation id="871233388178581868">Pārlūkprogrammā Brave var pārbaudīt jūsu paroles, ja jūs tās saglabājat.</translation>
 <translation id="8525579356836940628">Instalēšana apturēta</translation>
 <translation id="909104880763805392">Izmantojiet lietotni Brave savā ierīcē (<ph name="DEVICE_TYPE"/>), lai piekļūtu savām parolēm, cilnēm un citiem datiem, atrodoties ceļā</translation>
-<translation id="3667461919057407535">Saņemiet brīdinājumu, ja pārlūkā Brave tiek konstatēts, ka kāda no jūsu parolēm ir iekļauta publiskā datu aizsardzības pārkāpumā.</translation>
 <translation id="8555465886620020932">Pakalpojuma kļūda: <ph name="SERVICE_ERROR"/>.</translation>
 <translation id="7998982887712810347">Dažām Brave funkcijām un paplašinājumiem ir pieejamas saīsnes. Varat izvēlēties tos atkal ieslēgt.</translation>
 <translation id="8556420416730706394">Varat piespraust funkciju Attēlu meklēšana, lai ērti tai piekļūtu. Sānu paneļa augšdaļā noklikšķiniet uz pogas “Piespraust”.</translation>
 <translation id="856656450041460113">Meklēt valodu sarakstā</translation>
 <translation id="839677568225616901">Pārlūku Brave pārvalda vairākas organizācijas</translation>
-<translation id="8121009781989288430">Autortiesības <ph name="YEAR"/> Brave autori. Visas tiesības paturētas.</translation>
 <translation id="3052349005266761501">Notiek Brave palaišana...</translation>
 <translation id="8624541899164515475">Iestatījumi; tiks atvērta jauna cilne.</translation>
+<translation id="8647316383949836607">Gatavs! Tagad varat ērti uzdot jautājumus pārlūkošanas laikā, izmantojot meklēšanu sānu panelī.</translation>
 <translation id="5128665650717824082">Brave for Testing nevar iestatīt kā noklusējuma pārlūku.</translation>
 <translation id="3053208669360972929">Meklēšana pārlūkā Brave no jebkuras vietas</translation>
 <translation id="2433912322225810055">Tas nosaka arī to, kāda lapa tiks rādīta, kad atvērsiet pārlūku Brave vai meklēsiet, izmantojot universālo lodziņu.</translation>
@@ -757,7 +815,10 @@ Jaunas grāmatzīmes nevar saglabāt jūsu kontā, kamēr neizdzēsīsiet dažas
 <translation id="7289323009146924152">Pievienot Brave profilu</translation>
 <translation id="2922281028449999368">ChromeOS nevarēja saglabāt Brave datus jūsu Brave kontā pierakstīšanās kļūdas dēļ.</translation>
 <translation id="1150745254876977823">Saskaņā ar jūsu organizācijas politiku jums ir jāpierakstās pārlūkā Brave.</translation>
+<translation id="6845099034750798397">Pārlūka Brave izmantošanai nepieciešama operētājsistēma Windows 10 (versija 1809) vai jaunāka versija.</translation>
 <translation id="8285294305439559616">Brave mēģina rādīt paroles. Lai to atļautu, ierakstiet savu Windows paroli.</translation>
+<translation id="8910309838319708610">Gatavs! Tagad varat ērti uzdot jautājumus pārlūkošanas laikā, izmantojot meklēšanas MI režīmu.</translation>
+<translation id="3439207057732627225">Šis pārvaldītais pārlūks var izmantot Gemini asistentu, ko darbam iestatīja <ph name="DOMAIN"/>. Tas var atrast informāciju un sniegt atbildes, pamatojoties uz organizācijas failiem un apstiprinātajiem pakalpojumiem. Nav ieteicams to izmantot ar personīgo profilu. Tērzēšanas vēsture netiks pārnesta. Lai pārslēgtos, ir atkārtoti jāpalaiž pārlūks Brave.</translation>
 <translation id="4684884244620579559">Brave vairs nav jūsu noklusējuma pārlūks. Vai iestatīt Brave par noklusējuma pārlūku?</translation>
 <translation id="6389268239133412586">Nevar atjaunināt Brave</translation>
 <translation id="8944232836376404813">Veicot šo darbību, tiks ieviestas tālāk norādītās izmaiņas.
@@ -791,10 +852,12 @@ Jaunas grāmatzīmes nevar saglabāt jūsu kontā, kamēr neizdzēsīsiet dažas
 <translation id="5190991181158966940">Lai saņemtu turpmākus Brave atjauninājumus, nepieciešama operētājsistēma Windows 10 vai jaunāka versija. Šajā datorā tiek izmantota operētājsistēma Windows 8.1.</translation>
 <translation id="7863882214613921971">Atvērt saiti jaunā Brave &amp;cilnē</translation>
 <translation id="911206726377975832">Vai dzēst arī pārlūkošanas datus?</translation>
+<translation id="9118146721060781133">Rīkjoslā pieejamajai pogai “Kontekstuāli uzdevumi” ir jauna ikona. Noklikšķiniet uz tās, lai uzdotu jautājumus pārlūkošanas laikā, izmantojot kontekstuālus uzdevumus.</translation>
 <translation id="9134482777260927479">Palīdzība mājasdarbos</translation>
 <translation id="9148058034647219655">Iziet</translation>
 <translation id="2792073155252170448">Turpiniet darbu no vietas, kur to pārtraucāt: pārlūkā Brave var tikt atjaunotas jūsu cilnes ikreiz, kad to restartējat. Lai to ieslēgtu, pārejiet uz lapu</translation>
 <translation id="2444257125841652328">Sistēmas administrators ir konfigurējis Brave, lai vietne <ph name="TARGET_URL_HOSTNAME"/> tiktu atvērta papildu pārlūkā.</translation>
+<translation id="6263852462900944892">Gatavs! Tagad varat ērti uzdot jautājumus pārlūkošanas laikā, izmantojot meklēšanu pārlūkā Brave.</translation>
 <translation id="7902365066753170041">Atkārtoti palaist, lai atjauninātu &amp;Brave</translation>
 <translation id="3350544518197210895">Brave (mDNS ienākošie savienojumi)</translation>
 <translation id="296137235951584143">Pielāgojiet pārlūku Brave savām vajadzībām</translation>
@@ -824,19 +887,39 @@ Jaunas grāmatzīmes nevar saglabāt jūsu kontā, kamēr neizdzēsīsiet dažas
 =0{Pieejams Brave atjauninājums, un tas tiks lietots, tiklīdz restartēsiet pārlūku.}
 =1{Pieejams Brave atjauninājums, un tas tiks lietots, tiklīdz restartēsiet pārlūku. Jūsu inkognito režīma logs netiks atkārtoti atvērts.}
 other{Pieejams Brave atjauninājums, un tas tiks lietots, tiklīdz restartēsiet pārlūku. Jūsu # inkognito režīma logi netiks atkārtoti atvērti.}}</translation>
+<translation id="6563151024449490316">{COUNT, plural,
+          =1 {Ir pieejams jauns Brave atjauninājums, kas tiks lietots, tiklīdz restartēsiet pārlūku. Ir atvērts viens privātais vai izolētais logs. Pēc restartēšanas tas netiks atvērts atkārtoti.}
+          zero {Ir pieejams jauns Brave atjauninājums, kas tiks lietots, tiklīdz restartēsiet pārlūku. Dažādos profilos ir atvērti # privātie un izolētie logi. Pēc restartēšanas tie netiks atvērti atkārtoti.}
+          one {Ir pieejams jauns Brave atjauninājums, kas tiks lietots, tiklīdz restartēsiet pārlūku. Dažādos profilos ir atvērts # privātais un izolētais logs. Pēc restartēšanas tie netiks atvērti atkārtoti.}
+          other {Ir pieejams jauns Brave atjauninājums, kas tiks lietots, tiklīdz restartēsiet pārlūku. Dažādos profilos ir atvērti # privātie un izolētie logi. Pēc restartēšanas tie netiks atvērti atkārtoti.}}</translation>
 <translation id="7347727235538318126">Tas ļaus jums kopīgot saturu no Brave uz jūsu lokālajām ierīcēm, piemēram, TV vai skaļruni.</translation>
 <translation id="3829358914761176693">{COUNT,plural, 
 =0{Lai lietotu šo atjauninājumu, administrators lūdz restartēt pārlūku Brave.}
 =1{Lai lietotu šo atjauninājumu, administrators lūdz restartēt pārlūku Brave. Jūsu inkognito režīma logs netiks atkārtoti atvērts.}
 other {Lai lietotu šo atjauninājumu, administrators lūdz restartēt pārlūku Brave. Jūsu # inkognito režīma logi netiks atkārtoti atvērti.}}</translation>
+<translation id="309471904180192023">{COUNT, plural,
+              =1 {Jūsu administrators lūdz restartēt Brave, lai lietotu šo atjauninājumu. Ir atvērts viens privātais vai izolētais logs. Pēc restartēšanas tas netiks atvērts atkārtoti.}
+              zero {Jūsu administrators lūdz restartēt Brave, lai lietotu šo atjauninājumu. Dažādos profilos ir atvērti # privātie un izolētie logi. Pēc restartēšanas tie netiks atvērti atkārtoti.}
+              one {Jūsu administrators lūdz restartēt Brave, lai lietotu šo atjauninājumu. Dažādos profilos ir atvērts # privātais un izolētais logs. Pēc restartēšanas tie netiks atvērti atkārtoti.}
+              other {Jūsu administrators lūdz restartēt Brave, lai lietotu šo atjauninājumu. Dažādos profilos ir atvērti # privātie un izolētie logi. Pēc restartēšanas tie netiks atvērti atkārtoti.}}</translation>
 <translation id="552349673358711446">{COUNT,plural,
  =0{Lai lietotu atjauninājumu, administrators pieprasa restartēt pārlūku Brave.}
 =1{Lai lietotu atjauninājumu, administrators pieprasa restartēt pārlūku Brave. Jūsu inkognito režīma logs netiks atkārtoti atvērts.}
 other {Lai lietotu atjauninājumu, administrators pieprasa restartēt pārlūku Brave. Jūsu # inkognito režīma logi netiks atkārtoti atvērti.}}</translation>
+<translation id="2001710624712041556">{COUNT, plural,
+              =1 {Jūsu administrators pieprasa restartēt Brave, lai lietotu atjauninājumu. Ir atvērts viens privātais vai izolētais logs. Pēc restartēšanas tas netiks atvērts atkārtoti.}
+              zero {Jūsu administrators pieprasa restartēt Brave, lai lietotu atjauninājumu. Dažādos profilos ir atvērti # privātie un izolētie logi. Pēc restartēšanas tie netiks atvērti atkārtoti.}
+              one {Jūsu administrators pieprasa restartēt Brave, lai lietotu atjauninājumu. Dažādos profilos ir atvērts # privātais un izolētais logs. Pēc restartēšanas tie netiks atvērti atkārtoti.}
+              other {Jūsu administrators pieprasa restartēt Brave, lai lietotu atjauninājumu. Dažādos profilos ir atvērti # privātie un izolētie logi. Pēc restartēšanas tie netiks atvērti atkārtoti.}}</translation>
 <translation id="1400696845469684552">{COUNT, plural,
               =0 {Lai piemērotu atjauninājumu, ir atkārtoti jāpalaiž Brave}
               =1 {Lai piemērotu atjauninājumu, ir atkārtoti jāpalaiž Brave. Jūsu privātais logs netiks atvērts no jauna.}
               other {Lai piemērotu atjauninājumu, uzlabotajai aizsardzībai ir atkārtoti jāpalaiž Brave. Jūsu # Privātie logi netiks atvērti no jauna.}}</translation>
+<translation id="497800257448479081">{COUNT, plural,
+              =1 {Uzlabotā aizsardzība pieprasa restartēt Brave, lai lietotu atjauninājumu. Ir atvērts viens privātais vai izolētais logs. Pēc restartēšanas tas netiks atvērts atkārtoti.}
+              zero {Uzlabotā aizsardzība pieprasa restartēt Brave, lai lietotu atjauninājumu. Dažādos profilos ir atvērti # privātie un izolētie logi. Pēc restartēšanas tie netiks atvērti atkārtoti.}
+              one {Uzlabotā aizsardzība pieprasa restartēt Brave, lai lietotu atjauninājumu. Dažādos profilos ir atvērts # privātais un izolētais logs. Pēc restartēšanas tie netiks atvērti atkārtoti.}
+              other {Uzlabotā aizsardzība pieprasa restartēt Brave, lai lietotu atjauninājumu. Dažādos profilos ir atvērti # privātie un izolētie logi. Pēc restartēšanas tie netiks atvērti atkārtoti.}}</translation>
 <translation id="5749154344207139683">Palīdziet mums uzlabot privāto režīmu, aizpildot šo aptauju (1 min.).</translation>
 <translation id="79269250264141507">Kad rakstāt adreses joslā vai meklēšanas lodziņā, to, ko rakstāt, Brave nosūta uz jūsu noklusējuma meklētājprogrammu, lai iegūtu labākus ieteikumus. Inkognito režīmā šī opcija ir izslēgta.</translation>
 <translation id="2589970573128789862">Brave inkognito</translation>

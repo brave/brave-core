@@ -1,0 +1,16 @@
+diff --git a/components/permissions/permission_manager.h b/components/permissions/permission_manager.h
+index eedc3dc6023a4227d73802d71bfd0ec3afcd1838..93f2c24ed2a492c4847e9e94c3602a952b692788 100644
+--- a/components/permissions/permission_manager.h
++++ b/components/permissions/permission_manager.h
+@@ -76,6 +76,11 @@ class PermissionManager : public KeyedService,
+     return permission_contexts_;
+   }
+ 
++  content::PermissionResult GetPermissionResultForEmbeddedRequester(
++      const blink::mojom::PermissionDescriptorPtr& permission_descriptor,
++      content::RenderFrameHost* render_frame_host,
++      const url::Origin& requesting_origin) override;
++
+  private:
+   friend class PermissionManagerTest;
+   friend class ::GeolocationPermissionContextDelegateTests;

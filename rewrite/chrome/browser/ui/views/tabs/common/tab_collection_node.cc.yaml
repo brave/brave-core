@@ -20,7 +20,8 @@ substitutions:
   - description: |-
       Never create a view for a TREE_NODE in CreateViewForNode().
 
-      We don't have speciali view for TREE_NODE yet.
+      Tree tab node collections are unwrapped in the view model, see
+      BraveTabStripCollection.
     regex:
       re_pattern: |-
         (TabCollectionNode::CreateViewForNode\([^)]*\)\s*\{.*?\n\s*switch[^{]*\{)
@@ -29,3 +30,14 @@ substitutions:
         \1
             case Type::TREE_NODE:
               NOTREACHED();
+
+  - description: |-
+      Walk the children without tree tab node collections in Initialize()
+
+      TabCollectionNode::Initialize() iterates the collection's children, but
+      the view model (TabCollectionNode) must not know about tree nodes, so it
+      iterates them with the tree nodes unwrapped.
+    regex:
+      pattern: 'const auto& child_data : collection->GetChildren()'
+      replace: |-
+        const tabs::Child& child_data : tree_tab_view_utils::GetUnwrappedChildren(*collection)

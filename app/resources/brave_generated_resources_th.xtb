@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>
 หรือเปลี่ยนแปลงภายหลังที่ <ph name="SETTINGS_EXTENIONS_LINK"/></translation>
 <translation id="6229752134959014186">เรียนรู้เพิ่มเติมเกี่ยวกับ Widevine</translation>
+<translation id="3318169548229684688">ดาวน์โหลดโมเดลการรู้จำเสียงพูด (<ph name="DOWNLOAD_SIZE"/>) เพื่อประมวลผลเสียงพูดบนอุปกรณ์นี้</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> ขอให้คุณ</translation>
 <translation id="3218385319396786393">การเล่นอัตโนมัติถูกบล็อกในหน้านี้</translation>
 <translation id="4988333904713528597">ยินยอมให้ทำการเล่นแบบอัตโนมัติบน <ph name="HOST"/> เสมอ</translation>
@@ -90,6 +91,9 @@
 <translation id="2638041073279639246">เปิดลิงก์ในหน้าต่างส่วนตัวด้วย Tor</translation>
 <translation id="3425600262621021599">เปิดลิงก์ในหน้าต่างส่วนตัวของ Brave ด้วย Tor</translation>
 <translation id="474217410105706308">ปิดเสียงแท็บ</translation>
+<translation id="9157697743260533322">ไม่สามารถตั้งค่าการอัปเดตอัตโนมัติสำหรับผู้ใช้ทั้งหมดได้ (ข้อผิดพลาดในการเปิดใช้งานก่อนการดำเนินการ: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">ไม่สามารถตั้งค่าการอัปเดตอัตโนมัติสำหรับผู้ใช้ทั้งหมดได้ (ข้อผิดพลาดในการดำเนินการก่อนเริ่มต้น: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">รายละเอียดข้อผิดพลาด:</translation>
 <translation id="2804710924397009224">ซ่อนไอคอน Brave Rewards</translation>
 <translation id="5029193871181468990">ซ่อนไอคอน Brave Rewards</translation>
 <translation id="2808103541110899519">ซ่อนไอคอน Brave Wallet</translation>
@@ -415,6 +419,8 @@
 <translation id="3718176486689879621">คอนเทนเนอร์คือแท็บเบราว์เซอร์ที่มีรหัสสีซึ่งแยกข้อมูลการเรียกดูของคุณ เช่น คุกกี้ แคช และ storage ของไซต์ออกเป็นบริบทแยกต่างหาก <ph name="BEGIN_LINK"/>เรียนรู้เพิ่มเติม<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">เปิดใช้งานคอนเทนเนอร์</translation>
 <translation id="4858772568604670131">ใช้ไอคอนขนาดเล็กสำหรับคอนเทนเนอร์เสมอ</translation>
+<translation id="2150010384574112029">เปิดแท็บใหม่ใน</translation>
+<translation id="6240821072888636753">ถามทุกครั้ง</translation>
 <translation id="7773735778926921278">เพิ่มคอนเทนเนอร์ใหม่</translation>
 <translation id="8900907990448657776">แก้ไขคอนเทนเนอร์</translation>
 <translation id="7900511996284443779">ลบคอนเทนเนอร์</translation>
@@ -610,6 +616,8 @@
 <translation id="3540231253392253941">ใช้บริการ Google ในการส่งข้อความแบบพุช</translation>
 <translation id="2224032129673914306">การค้นหาประวัติเชิงความหมาย</translation>
 <translation id="6045998903985162478">จัดทำดัชนีหน้าเว็บที่คุณเข้าชม เพื่อให้คุณค้นหาได้ง่ายในประวัติ แท็บที่เปิดอยู่ และ Leo</translation>
+<translation id="3962946446120925966">การรู้จำเสียงพูดบนอุปกรณ์</translation>
+<translation id="6408242130028978631">ดาวน์โหลดโมเดลการรู้จำเสียงพูด (<ph name="DOWNLOAD_SIZE"/>) เพื่อให้ไซต์ต่างๆ ประมวลผลเสียงพูดบนอุปกรณ์นี้ได้ ปิดตัวเลือกนี้เพื่อลบโมเดล</translation>
 <translation id="5813105074916486721">การเก็บรักษาประวัติในเครื่อง</translation>
 <translation id="5671611745062206644">ระยะเวลาที่ Brave จัดเก็บประวัติการเยี่ยมชมของคุณในเครื่อง</translation>
 <translation id="7184510058087008090">1 วัน</translation>
@@ -623,7 +631,7 @@
 <translation id="933652931229970927">ส่งรายงานข้อขัดข้องโดยอัตโนมัติ</translation>
 <translation id="8868426106596092089">ช่วยปรับปรุงความเสถียรของผลิตภัณฑ์ Brave โดยส่งรายงานการวินิจฉัยโดยอัตโนมัติเมื่อเบราว์เซอร์ Brave ขัดข้องหรือค้าง</translation>
 <translation id="4891600875049212418">ไปที่ Off-The-Record เมื่อเยี่ยมชมเว็บไซต์ที่สำคัญ</translation>
-<translation id="1022603984240541480">แสดงการแจ้งเตือนการปรับแต่งการตั้งค่าความเป็นส่วนตัวบนไซต์ที่รองรับ</translation>
+<translation id="377654578483958889">แสดงการแจ้งเตือนการปรับแต่งการตั้งค่าความเป็นส่วนตัวบนไซต์ที่รองรับ</translation>
 <translation id="3528176629974273019">อนุญาตให้ Brave แนะนำ (และปรับ) การตั้งค่าความเป็นส่วนตัวเฉพาะไซต์โดยอัตโนมัติ</translation>
 <translation id="2740687181110647855">เครื่องมือปรับการตั้งค่าความเป็นส่วนตัว</translation>
 <translation id="509873765238158442">บล็อก Microsoft Recall</translation>
@@ -791,8 +799,6 @@
 <translation id="811745063252080651">แก้ไข CAPTCHA เพื่อขอสะพาน</translation>
 <translation id="6936835573742749135">ไม่สามารถขอ CAPTCHA ได้ โปรดลองอีกครั้งภายหลัง</translation>
 <translation id="2653659639078652383">ส่ง</translation>
-<translation id="1294350054292274934">แปลงเฉพาะที่อยู่ .onion ในหน้าต่าง Tor</translation>
-<translation id="4745128937437681681">บริการ Onion จะไม่สามารถใช้งานได้นอกหน้าต่าง Tor</translation>
 <translation id="6305528566126073902">ใช้องค์ประกอบการจัดการสิทธิ์ทางดิจิทัล Widevine (DRM) เพื่อดูสตรีมมิ่งวิดีโอที่มีการป้องกันและเนื้อหาอื่น ๆ ในเบราว์เซอร์</translation>
 <translation id="1314131187310290315">ส่วนขยาย Manifest V2</translation>
 <translation id="2488433650767270565">ส่วนขยาย Manifest V2 ต่อไปนี้จะถูกลบออกจาก Chrome เว็บสโตร์ แต่ยังคงรองรับใน Brave สลับเพื่อดาวน์โหลดและติดตั้งหรือถอนการติดตั้ง</translation>
@@ -816,7 +822,6 @@
 <translation id="6942354363301686374">ส่วนขยาย (ไม่มีการสำรองข้อมูล)</translation>
 <translation id="702381242110464396">ส่วนขยาย (สำรองข้อมูล Brave วอลเล็ท)</translation>
 <translation id="4718664830805652430">สกุลเงินพื้นฐานเริ่มต้น</translation>
-<translation id="7992507032049865603">สกุลเงินคริปโตพื้นฐานเริ่มต้น</translation>
 <translation id="3044369626313583722">แสดงปุ่ม Brave Wallet</translation>
 <translation id="7568430944629653319">เปิดใช้งาน NFT discovery</translation>
 <translation id="970496996377628529">เพิ่ม NFT ของคุณไปยังวอลเล็ทโดยอัตโนมัติด้วย API ของบุคคลที่สาม</translation>
@@ -1021,4 +1026,9 @@
 <translation id="6578040791557152233">อัปโหลดรูปภาพโปรไฟล์แบบกำหนดเอง</translation>
 <translation id="9222124079546967592">ลบรูปภาพโปรไฟล์แบบกำหนดเอง</translation>
 <translation id="6058660912941570282">Brave ไม่สามารถใช้ไฟล์นี้ได้ เลือกรูปภาพอื่นแล้วลองอีกครั้ง</translation>
+<translation id="378611282717571199">ผลลัพธ์ที่ตรงที่สุดสำหรับ "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4785998536350006000">กำลังค้นหา "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4445964943162061557">นี่เป็นฟีเจอร์ทดลองและอาจไม่ถูกต้องเสมอไป</translation>
+<translation id="1755255740225670707">ผลลัพธ์ที่ตรงที่สุด</translation>
+<translation id="8445477278091207244">ผลลัพธ์ที่ตรงที่สุด</translation>
 </translationbundle>

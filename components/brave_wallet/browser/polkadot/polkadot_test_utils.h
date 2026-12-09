@@ -106,6 +106,7 @@ struct PolkadotMockRpc {
   void SetSenderPubKey(
       base::span<uint8_t, kPolkadotSubstrateAccountIdSize> pubkey);
   void SetExpectedExtrinsic(std::string extrinsic);
+  void SetExpectedMockExtrinsic(std::string extrinsic);
   void SetSubmittedExtrinsicHash(std::string extrinsic_hash);
   void SetFinalizedBlockHeader(std::string_view json_str);
 
@@ -146,6 +147,10 @@ struct PolkadotMockRpc {
   // Must be called last. Sets the interceptor for the TestURLLoaderFactory and
   // ensures that the configured request-response mapping is used.
   void FinalizeSetup();
+
+  // Number of JSON-RPC requests with the given `method` that the interceptor
+  // has served since construction.
+  size_t GetRequestCount(std::string_view method) const;
 
  private:
   void AddRuntimeVersionReqRes(std::string_view params_json,
@@ -190,6 +195,7 @@ struct PolkadotMockRpc {
   std::string paseo_asset_hub_url_;
   std::string polkadot_asset_hub_url_;
   std::optional<std::string> expected_extrinsic_;
+  std::optional<std::string> expected_mock_extrinsic_;
   std::string submitted_extrinsic_hash_;
   std::string account_info_response_json_;
   std::string finalized_block_hash_;  // Hex-encoded, no leading 0x.
@@ -199,6 +205,7 @@ struct PolkadotMockRpc {
   base::flat_map<std::string, PolkadotBlock> block_map_;
   std::string bad_block_map_key_;
   base::flat_map<std::string, std::string> events_map_;
+  base::flat_map<std::string, size_t> request_counts_;
 
   bool use_invalid_metadata_ = false;
   bool use_invalid_finalized_block_hash_ = false;

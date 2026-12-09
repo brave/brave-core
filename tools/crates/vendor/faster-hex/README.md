@@ -1,114 +1,69 @@
 # faster-hex
 
-[![License]](#license)
-[![crate-badge]](https://crates.io/crates/faster-hex)
+[![Crates.io](https://img.shields.io/crates/v/faster-hex.svg)](https://crates.io/crates/faster-hex)
+[![docs.rs](https://img.shields.io/docsrs/faster-hex?label=docs.rs)](https://docs.rs/faster-hex)
 
-[crate-badge]: https://img.shields.io/crates/v/faster-hex.svg
-[license]: https://img.shields.io/badge/License-MIT-green.svg
+Fast, checked hex encoding and decoding with SIMD on x86 and AArch64, a
+portable scalar fallback, and `no_std` support. Requires Rust 1.95 or later.
 
-This program implements hex encoding a slice into a predetermined
-destination using various different instruction sets.
+## Usage
 
-## Benchmark
-
-### Running
-Runs benchmark
+```toml
+[dependencies]
+faster-hex = "2.1"
 ```
-cargo bench
-```
-
-### Results
-Machine: MacBook Pro (Early 2015) (2.7 GHz Intel Core i5)
-
-Rust: rustc 1.31.0 (abe02cefd 2018-12-04)
-
-Compare with [hex](https://crates.io/crates/hex):
-
-* Encoding ~10x over
-* Decoding ~10x over
-
-Compare with [rustc-hex](https://crates.io/crates/rustc-hex):
-
-* Encoding ~2.5x over
-* Decoding ~7x over
-
-## Examples
-Encode to hex
 
 ```rust
-use faster_hex::hex_string;
+use faster_hex::{hex_decode, hex_encode};
 
-let result = hex_string(b"Hello world!");
-assert_eq!(result, "48656c6c6f20776f726c6421");
-```
-Encode to upper case hex
-```rust
-use faster_hex::hex_string_upper;
+fn main() -> Result<(), faster_hex::Error> {
+    let mut encoded = [0; 10];
+    let text = hex_encode(b"hello", &mut encoded)?;
+    assert_eq!(text, "68656c6c6f");
 
-let result = hex_string_upper(b"Hello world!");
-assert_eq!(result, "48656C6C6F20776F726C6421");
-```
-
-Decode
-```rust
-use faster_hex::hex_decode;
-
-let src = b"48656c6c6f20776f726c6421";
-let mut dst = vec![0; src.len() / 2];
-hex_decode(src, &mut dst).unwrap();
-assert_eq!(dst, b"Hello world!");
-```
-Decode with case check
-```rust
-use faster_hex::{hex_decode_with_case, CheckCase};
-
-let src = b"48656c6c6f20776f726c6421";
-let mut dst = vec![0; src.len() / 2];
-
-assert!(hex_decode_with_case(src, &mut dst, CheckCase::Lower).is_ok());
-assert_eq!(dst, b"Hello world!");
-
-assert!(hex_decode_with_case(src, &mut dst, CheckCase::None).is_ok());
-assert_eq!(dst, b"Hello world!");
-
-assert!(hex_decode_with_case(src, &mut dst, CheckCase::Upper).is_err());
-```
-
-Serde feature
-```rust
-
-use serde::{Deserialize, Serialize};
-
-#[derive(Debug, PartialEq, Eq, Serialize, Deserialize)]
-struct Simple {
-  #[serde(with = "faster_hex")]
-  foo: Vec<u8>,
-  #[serde(with = "faster_hex::nopfx_lowercase")]
-  bar: Vec<u8>,
+    let mut decoded = [0; 5];
+    assert_eq!(hex_decode(text.as_bytes(), &mut decoded)?, b"hello");
+    Ok(())
 }
 ```
 
+Both calls return the written slice and preserve the buffer on error.
+`hex_decode` accepts mixed-case ASCII hex and reports the first invalid digit's
+byte offset. Use `hex_validate` to check hex pairs without an output buffer, or
+`hex_decode_append` (with `alloc`) to extend an existing `Vec<u8>`.
 
-## Notice
+## Hash prefixes
 
-Major version zero (0.y.z) is for initial development. Anything MAY change at any time. The public API SHOULD NOT be considered stable.
+`let view = Hex::new(bytes).leading_digits(n)` selects up to `n` hex digits.
+Use the repository's abbreviation length for a Git object ID, or choose a width
+for a log. Zero selects an empty prefix. A count beyond the end selects the
+whole input.
 
-MINOR version when make incompatible API changes before 1.0.0.
+`view.encode_to(dst)` writes one lowercase ASCII byte per selected digit. For
+`deadbeef1234`, seven digits use four input bytes and write `deadbee`. All
+twelve digits use six input bytes. Use `write!(out, "{view:#X}")`
+for formatted output or `hex_encode` for a complete value in a byte buffer.
 
+Timings across prefix lengths are in the [2.1 benchmarks for SHA-1 and SHA-256](https://github.com/nervosnetwork/faster-hex/pull/77).
+
+## Features
+
+`std` and `serde` are enabled by default. Set `default-features = false` for a
+dependency-free `no_std` build. Enable `alloc` for owned strings and vectors,
+`heapless-09` for fixed-capacity strings, or `defmt` for defmt 1.x logging.
+
+## Security
+
+`faster-hex` is a throughput-oriented codec, **not** a constant-time
+implementation, and it does not zeroize temporary stack or spare heap buffers.
+Do not use it on secrets where timing side channels or memory residue matter,
+and enforce raw input size limits at the transport or parser boundary before
+calling allocating decoders (`hex_decode_vec`, `hex_decode_append`, or Serde
+adapters; `deserialize_bounded` only caps decoded output length) on untrusted
+data. See [SECURITY.md](SECURITY.md) for reporting vulnerabilities.
+
+[API documentation](https://docs.rs/faster-hex) · [Changelog](CHANGELOG.md) · [Migration guide](MIGRATION.md) · [Security](SECURITY.md)
 
 ## License
 
-This project is licensed under the [MIT license](LICENSE).
-
-### Third party software
-
-This product includes copies and modifications of software developed by third parties:
-
-* [src/encode.rs](src/encode.rs) is based on
-  [stdsimd](https://github.com/rust-lang-nursery/stdsimd), licensed
-  under the MIT license or the Apache License (Version 2.0).
-* [src/decode.rs](src/decode.rs) avx2 decode is modified from [fast-hex](https://github.com/zbjornson/fast-hex)
-
-See the source code files for more details.
-
-Copies of third party licenses can be found in [LICENSE-THIRD-PARTY](LICENSE-THIRD-PARTY).
+[MIT](LICENSE). See the [third-party notices](LICENSE-THIRD-PARTY).

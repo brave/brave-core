@@ -1,15 +1,20 @@
 diff --git a/chrome/browser/glic/public/features.cc b/chrome/browser/glic/public/features.cc
-index 8378f0375a637ee5149d69172e45f50e55d2b785..5c6e2f67916689c6338dc1742d4d4333d75cfa0b 100644
+index 211f7a5151a12c6dc580fa80c80f7578b7eb4e9c..21114151693dc717b36f450f09ba6ba7662aa2ed 100644
 --- a/chrome/browser/glic/public/features.cc
 +++ b/chrome/browser/glic/public/features.cc
-@@ -109,8 +109,8 @@ BASE_FEATURE(kGlicContextMenuBelowSearch, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -255,13 +255,8 @@ bool IsGlicNativeLoadingPlaceholderEnabled() {
+          !base::FeatureList::IsEnabled(kGlicNoWebUiLoader);
+ }
  
- BASE_FEATURE(kGlicDynamicChromeTools, base::FEATURE_DISABLED_BY_DEFAULT);
+-BASE_FEATURE(kGeic,
+-#if BUILDFLAG(IS_ANDROID)
+-             base::FEATURE_DISABLED_BY_DEFAULT
+-#else
+-             base::FEATURE_ENABLED_BY_DEFAULT
+-#endif
+-);
++BASE_OVERRIDDEN_FEATURE(kGeic,
++base::FEATURE_DISABLED_BY_DEFAULT);
  
--BASE_FEATURE(kGlicTextSelectionContextMenu,
--             FEATURE_ENABLED_BY_DEFAULT_NON_ANDROID);
-+BASE_OVERRIDDEN_FEATURE(kGlicTextSelectionContextMenu,
-+             base::FEATURE_DISABLED_BY_DEFAULT);
- const base::FeatureParam<bool> kGlicTextSelectionContextMenuMessageFirstFre{
-     &kGlicTextSelectionContextMenu, "message_first_fre", false};
- const base::FeatureParam<bool> kGlicTextSelectionContextMenuAutoSubmit{
+ const base::FeatureParam<bool> kGeicEnabledParam{&kGeic, "enabled", true};
+ 

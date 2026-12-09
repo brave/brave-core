@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Atau dapat mengubahnya nanti di <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Pelajari lebih lanjut tentang Widevine</translation>
+<translation id="3318169548229684688">Unduh model pengenalan ucapan (<ph name="DOWNLOAD_SIZE"/>) untuk memproses ucapan di perangkat ini</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> meminta Anda untuk</translation>
 <translation id="3218385319396786393">Putar otomatis pada laman ini diblokir</translation>
 <translation id="4988333904713528597">Selalu izinkan putar otomatis di <ph name="HOST"/></translation>
@@ -90,6 +91,9 @@ Atau dapat mengubahnya nanti di <ph name="SETTINGS_EXTENIONS_LINK"/>.</translati
 <translation id="2638041073279639246">Buka tautan di jendela pribadi dengan Tor</translation>
 <translation id="3425600262621021599">Buka tautan di jendela pribadi dengan Tor Brave</translation>
 <translation id="474217410105706308">Nonaktifkan Tab</translation>
+<translation id="9157697743260533322">Gagal menyiapkan pembaruan otomatis untuk semua pengguna (kesalahan peluncuran preflight: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">Gagal menyiapkan pembaruan otomatis untuk semua pengguna (kesalahan eksekusi preflight: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">Detail kesalahan:</translation>
 <translation id="2804710924397009224">Sembunyikan Ikon Imbalan Brave</translation>
 <translation id="5029193871181468990">Sembunyikan ikon Imbalan Brave</translation>
 <translation id="2808103541110899519">Sembunyikan Ikon Dompet Brave</translation>
@@ -415,6 +419,8 @@ Atau dapat mengubahnya nanti di <ph name="SETTINGS_EXTENIONS_LINK"/>.</translati
 <translation id="3718176486689879621">Kontainer adalah tab browser berkode warna yang mengisolasi data penjelajahan Anda, seperti cookie, cache, dan storage site ke dalam konteks terpisah. <ph name="BEGIN_LINK"/>Pelajari lebih lanjut<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">Aktifkan Kontainer</translation>
 <translation id="4858772568604670131">Selalu gunakan ikon mini untuk kontainer</translation>
+<translation id="2150010384574112029">Buka tab baru di</translation>
+<translation id="6240821072888636753">Tanya setiap kali</translation>
 <translation id="7773735778926921278">Tambahkan kontainer baru</translation>
 <translation id="8900907990448657776">Edit kontainer</translation>
 <translation id="7900511996284443779">Hapus kontainer</translation>
@@ -610,6 +616,8 @@ Atau dapat mengubahnya nanti di <ph name="SETTINGS_EXTENIONS_LINK"/>.</translati
 <translation id="3540231253392253941">Gunakan layanan Google untuk pesan push</translation>
 <translation id="2224032129673914306">Penelusuran riwayat semantik</translation>
 <translation id="6045998903985162478">Indeks halaman yang Anda kunjungi sehingga Anda dapat menemukannya dengan mudah di riwayat, tab yang terbuka, dan Leo.</translation>
+<translation id="3962946446120925966">Pengenalan ucapan di perangkat</translation>
+<translation id="6408242130028978631">Unduh model pengenalan ucapan (<ph name="DOWNLOAD_SIZE"/>) agar situs dapat memproses ucapan di perangkat ini. Nonaktifkan untuk menghapus model.</translation>
 <translation id="5813105074916486721">Retensi riwayat lokal</translation>
 <translation id="5671611745062206644">Berapa lama Brave menyimpan riwayat penjelajahan Anda secara lokal</translation>
 <translation id="7184510058087008090">1 day</translation>
@@ -623,7 +631,7 @@ Atau dapat mengubahnya nanti di <ph name="SETTINGS_EXTENIONS_LINK"/>.</translati
 <translation id="933652931229970927">Mengirim laporan diagnostik secara otomatis</translation>
 <translation id="8868426106596092089">Membantu meningkatkan stabilitas produk Brave dengan secara otomatis mengirim laporan diagnostik saat Peramban Brave bermasalah atau macet</translation>
 <translation id="4891600875049212418">Aktifkan Tanpa Catatan ketika mengunjungi situs sensitif</translation>
-<translation id="1022603984240541480">Tampilkan notifikasi penyetelan pengaturan Privasi di situs yang kompatibel</translation>
+<translation id="377654578483958889">Tampilkan notifikasi penyetelan pengaturan privasi di situs yang kompatibel</translation>
 <translation id="3528176629974273019">Memungkinkan Brave untuk secara otomatis menyarankan (dan menyesuaikan) pengaturan privasi khusus situs.</translation>
 <translation id="2740687181110647855">Alat Penyetelan Pengaturan Privasi</translation>
 <translation id="509873765238158442">Blokir Microsoft Recall</translation>
@@ -791,8 +799,6 @@ Atau dapat mengubahnya nanti di <ph name="SETTINGS_EXTENIONS_LINK"/>.</translati
 <translation id="811745063252080651">Pecahkan CAPTCHA untuk meminta jembatan.</translation>
 <translation id="6936835573742749135">Tidak dapat meminta CAPTCHA. Coba lagi nanti.</translation>
 <translation id="2653659639078652383">Kirim</translation>
-<translation id="1294350054292274934">Selesaikan alamat .onion hanya di jendela Tor</translation>
-<translation id="4745128937437681681">Layanan Onion tidak akan tersedia di luar jendela Tor</translation>
 <translation id="6305528566126073902">Gunakan komponen manajemen hak digital (DRM) Widevine untuk melihat siaran video yang dilindungi dan konten lainnya di peramban</translation>
 <translation id="1314131187310290315">Esktensi Manisfest V2</translation>
 <translation id="2488433650767270565">Ekstensi Manisfest V2 berikut ini akan dihapus dari Chrome Web Store, namun masih didukung di Brave. Tekan tombol untuk mengunduh dan menginstal, atau untuk membatalkan instalasi.</translation>
@@ -814,7 +820,6 @@ Atau dapat mengubahnya nanti di <ph name="SETTINGS_EXTENIONS_LINK"/>.</translati
 <translation id="6942354363301686374">Ekstensi (tanpa cadangan)</translation>
 <translation id="702381242110464396">Ekstensi (Cadangan Dompet Brave)</translation>
 <translation id="4718664830805652430">Mata uang dasar bawaan</translation>
-<translation id="7992507032049865603">Mata uang kripto dasar bawaan</translation>
 <translation id="3044369626313583722">Tampilkan tombol Dompet Brave</translation>
 <translation id="7568430944629653319">Aktifkan penemuan NFT</translation>
 <translation id="970496996377628529">Tambahkan sendiri NFT secara otomatis ke Dompet dengan menggunakan API pihak ketiga.</translation>
@@ -1019,4 +1024,9 @@ Atau dapat mengubahnya nanti di <ph name="SETTINGS_EXTENIONS_LINK"/>.</translati
 <translation id="6578040791557152233">Unggah gambar profil kustom</translation>
 <translation id="9222124079546967592">Hapus gambar profil kustom</translation>
 <translation id="6058660912941570282">Brave tidak dapat menggunakan file ini. Pilih gambar lain dan coba lagi.</translation>
+<translation id="378611282717571199">Hasil terbaik untuk "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4785998536350006000">Menelusuri "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4445964943162061557">Ini adalah fitur eksperimental dan hasilnya tidak selalu tepat.</translation>
+<translation id="1755255740225670707">hasil terbaik</translation>
+<translation id="8445477278091207244">hasil terbaik</translation>
 </translationbundle>

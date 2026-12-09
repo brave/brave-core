@@ -5,25 +5,47 @@
 ## why the filter is required and create an associated tracking issue.
 ##
 
+# #prerender2-disabled
 # These tests fail because we disable prerender
+# These tests fail because kPrerender2 feature is disabled.
 -All/PrerenderHostRegistryLimitGroupTest.*
+-All/PrerenderHostRegistryPendingPrerendersTest.*
+-AllGroupScalingCombinations/PrerenderHostRegistryStatefulPerGroupTest.CriticalMemoryPressure_SafetyNet/*
+-AudioOutputAuthorizationHandlerPrerenderFeatureDisabledTest.*
+-AudioOutputAuthorizationHandlerPrerenderTest.*
+-DeclarativePerformanceObserverPrerenderTest.*
 -PrerenderHandleImplTest.CallbackCalledOnFailure
 -PrerenderHandleImplTest.GetPrerenderHostId
 -PrerenderHandleImplTest.OnResponseHeadersReceived
+-PrerenderHostRegistryAsyncStartTest.*
+-PrerenderHostRegistryLegacyMemoryControlsTest.*
+-PrerenderHostRegistryStartOnVisibleTest.*
+-PrerenderHostRegistryTest.*
+-PrerenderHostTest.*
+-PrerendererTest.*
+-RenderFrameAudioOutputStreamFactoryPrerenderFeatureDisabledTest.*
+-RenderFrameAudioOutputStreamFactoryPrerenderTest.*
 
+# #fsa-move-restricted
 # These tests fail because we override FileSystemAccessHandleBase::DoMove to
 # only allow moving temp files.
 -All/FileSystemAccessFileHandleImplMoveWriteModeTest.RequestsCorrectPermissions/*
 -All/FileSystemAccessFileHandleImplRenameWriteModeTest.RequestsCorrectPermissions/*
+-FileSystemAccessDirectoryHandleImplRevokedMountTest.ChildOperations_ReturnNotFound
 -FileSystemAccessDirectoryHandleImplTest.MoveNoReadAccess
--FileSystemAccessFileHandleImplMoveTest.NoReadAccess
--FileSystemAccessFileHandleImplMoveTest.NoReadAccessWriteOnlyDest
+-FileSystemAccessDirectoryHandleImplTest.MoveSourceReplacedByFileFails
+-FileSystemAccessDirectoryHandleImplTest.RenameSourceReplacedByFileFails
 -FileSystemAccessFileHandleImplMoveTest.HasDestWriteAccess
 -FileSystemAccessFileHandleImplMoveTest.NoDestWriteAccess
+-FileSystemAccessFileHandleImplMoveTest.NoReadAccess
+-FileSystemAccessFileHandleImplMoveTest.NoReadAccessWriteOnlyDest
+-FileSystemAccessFileHandleImplMoveTest.SourceReplacedByDirectoryFails
 -FileSystemAccessFileHandleImplRenameOnlyInHomedirTest.InsideHomedirRequiresParentWrite
 -FileSystemAccessFileHandleImplRenameOnlyInHomedirTest.OutsideHomedirDoesNotRequireParentWrite
 -FileSystemAccessFileHandleImplRenameTest.HasWriteAccess
+-FileSystemAccessFileHandleImplRenameTest.SourceReplacedByDirectoryFails
 
+# #client-hints-blocked
 # These tests fail because we disable the client hints that the tests check.
 -ClientHintsTest.AddNavigationRequestClientHintsHeaders_MainFrame
 -ClientHintsTest.AddNavigationRequestClientHintsHeaders_Subframe
@@ -33,23 +55,25 @@
 -ClientHintsTest.IntegrationTestsOnParseLookUp
 -ClientHintsTest.NullNavigationRequest
 
+# #prefetch-disabled
 # These tests fail because we disable Prefetch/Preload
 -PrefetchContainerXClientDataTests/PrefetchContainerXClientDataHeaderTest.AddHeaderForEligibleRedirectUrlOnlyWhenNotInIncognito/0
+-PrefetchContainerXClientDataTests/PrefetchContainerXClientDataHeaderTest.AddHeaderForEligibleRedirectUrlOnlyWhenNotInIncognito/10
+-PrefetchContainerXClientDataTests/PrefetchContainerXClientDataHeaderTest.AddHeaderForEligibleRedirectUrlOnlyWhenNotInIncognito/12
 -PrefetchContainerXClientDataTests/PrefetchContainerXClientDataHeaderTest.AddHeaderForEligibleRedirectUrlOnlyWhenNotInIncognito/2
 -PrefetchContainerXClientDataTests/PrefetchContainerXClientDataHeaderTest.AddHeaderForEligibleRedirectUrlOnlyWhenNotInIncognito/4
 -PrefetchContainerXClientDataTests/PrefetchContainerXClientDataHeaderTest.AddHeaderForEligibleRedirectUrlOnlyWhenNotInIncognito/6
 -PrefetchContainerXClientDataTests/PrefetchContainerXClientDataHeaderTest.AddHeaderForEligibleRedirectUrlOnlyWhenNotInIncognito/8
--PrefetchContainerXClientDataTests/PrefetchContainerXClientDataHeaderTest.AddHeaderForEligibleRedirectUrlOnlyWhenNotInIncognito/10
--PrefetchContainerXClientDataTests/PrefetchContainerXClientDataHeaderTest.AddHeaderForEligibleRedirectUrlOnlyWhenNotInIncognito/12
 -PrefetchContainerXClientDataTests/PrefetchContainerXClientDataHeaderTest.AddHeaderForEligibleUrlOnlyWhenNotInIncognito/0
+-PrefetchContainerXClientDataTests/PrefetchContainerXClientDataHeaderTest.AddHeaderForEligibleUrlOnlyWhenNotInIncognito/10
+-PrefetchContainerXClientDataTests/PrefetchContainerXClientDataHeaderTest.AddHeaderForEligibleUrlOnlyWhenNotInIncognito/12
 -PrefetchContainerXClientDataTests/PrefetchContainerXClientDataHeaderTest.AddHeaderForEligibleUrlOnlyWhenNotInIncognito/2
 -PrefetchContainerXClientDataTests/PrefetchContainerXClientDataHeaderTest.AddHeaderForEligibleUrlOnlyWhenNotInIncognito/4
 -PrefetchContainerXClientDataTests/PrefetchContainerXClientDataHeaderTest.AddHeaderForEligibleUrlOnlyWhenNotInIncognito/6
 -PrefetchContainerXClientDataTests/PrefetchContainerXClientDataHeaderTest.AddHeaderForEligibleUrlOnlyWhenNotInIncognito/8
--PrefetchContainerXClientDataTests/PrefetchContainerXClientDataHeaderTest.AddHeaderForEligibleUrlOnlyWhenNotInIncognito/10
--PrefetchContainerXClientDataTests/PrefetchContainerXClientDataHeaderTest.AddHeaderForEligibleUrlOnlyWhenNotInIncognito/12
 -PrefetchServiceEventTest.*
 
+# #upstream-race-data-pipe
 # Intermittent Mojo data pipe race: response_body().ReadData() returns 0 bytes
 # after RunUntilComplete() because data hasn't been flushed through the pipe yet.
 # Variant /1 is stable upstream (0.0% flake rate) so it is not filtered.
@@ -59,18 +83,9 @@
 -WebUIURLLoaderFactoryTest.RangeRequest/3
 -WebUIURLLoaderFactoryTest.RangeRequest/4
 
-# These tests fail because kPrerender2 feature is disabled.
--AllGroupScalingCombinations/PrerenderHostRegistryStatefulPerGroupTest.CriticalMemoryPressure_SafetyNet/*
--PrerenderHostRegistryLegacyMemoryControlsTest.*
--PrerenderHostRegistryTest.*
--PrerenderHostRegistryTest.*
--PrerenderHostTest.*
--PrerenderHostTest.*
--PrerendererTest.*
-
+# #fenced-frames-disabled
 # These tests fail because we intentionally disable fenced frames via
 # blink::features::kFencedFrames
--_/SubCaptureTargetIdWebContentsHelperTest.GetRelevantWebContentsFencedFrameReturnsNull/*
 -EmailVerificationRequestTest.FencedFrameRejected
 -FencedFrameReporterTest.AttributionManagerShutDown_NoCrash
 -FencedFrameReporterTest.SendFledgeReportsBeforeMapsReceivedWithErrors
@@ -78,10 +93,13 @@
 -FileBackedBlobFactoryFrameImplTest.Register_FencedFrameWithScopedFileAccessDelegate
 -PictureInPictureServiceImplTest.Bind_BlockedForFencedFrame
 -RequestTest.DisconnectFromFencedFrame
+-_/SubCaptureTargetIdWebContentsHelperTest.GetRelevantWebContentsFencedFrameReturnsNull/*
 
+# #upstream-flake
 # Flaky upstream and on CI (passes locally)
 -FilePathWatcherTest.LinkedDirectoryPart1
 
+# #undiagnosed
 # Tests below this point have not been diagnosed or had issues created yet.
 -AdAuctionServiceImplPrivateAggregationEnabledTest.*
 -AggregatableAttributionUtilsTest.*
@@ -98,7 +116,6 @@
 -AttributionDebugReportTest.*
 -AttributionHostOriginTrustworthyChecksTest.*
 -AttributionHostTest.*
--AttributionHostTest.*
 -AttributionInteropTest.*
 -AttributionManagerImplNullAggregatableReportTest.*
 -AttributionManagerImplOnlineConnectionTypeTest.OnlineConnectionTypeChanges_ReportTimesNotAdjusted
@@ -112,7 +129,6 @@
 -AttributionReportTest.ReportURL
 -AttributionResolverTest.*
 -AttributionStorageSqlMigrationsTest.MigrateVersion56ToCurrent
--AttributionStorageSqlTest.*
 -AttributionStorageSqlTest.*
 -AttributionSuitableContextTest.*
 -AttributionSuitableContextTest.ConversionMeasurementDisabled_NonSuitable
@@ -142,5 +158,3 @@
 -SharedStorageLockManagerTransactionalBatchUpdateDisabledTest.*
 -StoragePartitionImplTest.AttributionManagerCreatedInIncognito
 -WebContentsImplTest.NavigateToViewSourceRendererDebugURL
--WebUILoadingUtilSendDataTest/WebUILoadingUtilSendDataTest.SendData/0
--WebUILoadingUtilSendDataTest/WebUILoadingUtilSendDataTest.SendData/1

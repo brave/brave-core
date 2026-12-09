@@ -8,11 +8,13 @@
 import os
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # pylint: disable=wrong-import-position
 import post_process as pp
+import recipes_repo
 import simulation
 from recipe_test_api import RecipeTestApi, StepTestData, TestData
 
@@ -122,11 +124,27 @@ class ExpectationTest(unittest.TestCase):
         self.assertEqual(simulation.stabilize('[HOME]/.cache'), '[HOME]/.cache')
         # RECIPES_ROOT is the one remaining real machine path: it's still
         # rewritten, since resource scripts genuinely live there on disk.
-        real_path = f'{simulation.RECIPES_ROOT}/recipe_modules/file'
+        real_path = f'{recipes_repo.BROWSER.root}/recipe_modules/file'
         self.assertEqual(
             simulation.stabilize(real_path),
             '[RECIPES_ROOT]/recipe_modules/file',
         )
+
+    def test_stabilize_keeps_a_repo_inside_another(self):
+        inner = recipes_repo.RecipesRepo(
+            'inner', recipes_repo.BROWSER.root / 'inner'
+        )
+        repos = {r.name: r for r in recipes_repo.repos()}
+        repos[inner.name] = inner
+        with mock.patch.object(recipes_repo, '_repos', repos):
+            self.assertEqual(
+                simulation.stabilize(f'{inner.root}/recipes/x'),
+                '[RECIPES_ROOT:inner]/recipes/x',
+            )
+            self.assertEqual(
+                simulation.stabilize(f'{recipes_repo.BROWSER.root}/y'),
+                '[RECIPES_ROOT]/y',
+            )
 
     def test_build_steps_success_result(self):
         runner = simulation.SimulationStepRunner()
@@ -136,10 +154,25 @@ class ExpectationTest(unittest.TestCase):
         # A successful run's $result carries no failure key.
         self.assertEqual(steps[pp.RESULT_STEP], {'name': '$result'})
 
+    def test_build_steps_records_output_properties_and_summary(self):
+        runner = simulation.SimulationStepRunner()
+        _run(runner, {'name': 'a', 'cmd': []})
+        _run(runner, {'name': 'b', 'cmd': []})
+        runner.record_output_properties('a', {'k': 'v'})
+        steps = simulation.build_steps(runner, None, 'done')
+        self.assertEqual(steps['a']['output_properties'], {'k': 'v'})
+        self.assertNotIn('output_properties', steps['b'])
+        self.assertEqual(
+            steps[pp.RESULT_STEP],
+            {'name': '$result', 'summaryMarkdown': 'done'},
+        )
+
     def test_build_steps_failure_result_stabilizes_reason(self):
         runner = simulation.SimulationStepRunner()
         failure = {
-            'humanReason': f'boom at {simulation.RECIPES_ROOT}/recipe_modules/file'
+            'humanReason': (
+                f'boom at {recipes_repo.BROWSER.root}/recipe_modules/file'
+            )
         }
         steps = simulation.build_steps(runner, failure)
         # An infra failure carries only humanReason (paths stabilized).

@@ -6,6 +6,7 @@ import BraveCore
 import BraveShared
 import BraveUI
 import Combine
+import Preferences
 import Shared
 import SwiftUI
 import UIKit
@@ -73,6 +74,9 @@ private class BraveRewardsSettingsViewModel: ObservableObject {
       }
       isWalletInitialized = rewardsAPI.isInitialized
       await rewards.clearAdsData()
+      // Also reset Rewards related preferences not stored with the service
+      Preferences.Rewards.rewardsToggledOnce.reset()
+      Preferences.Rewards.adaptiveCaptchaFailureCount.reset()
     }
   }
 }

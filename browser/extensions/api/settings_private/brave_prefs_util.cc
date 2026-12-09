@@ -163,6 +163,8 @@ const PrefsUtil::TypedPrefMap& BravePrefsUtil::GetAllowlistedKeys() {
   // autofill prefs
   (*s_brave_allowlist)[kBraveAutofillPrivateWindows] =
       settings_api::PrefType::kBoolean;
+  (*s_brave_allowlist)[kBravePasswordManagerFillEnabled] =
+      settings_api::PrefType::kBoolean;
 
   // appearance prefs
   (*s_brave_allowlist)[kShowBookmarksButton] = settings_api::PrefType::kBoolean;
@@ -267,6 +269,8 @@ const PrefsUtil::TypedPrefMap& BravePrefsUtil::GetAllowlistedKeys() {
   (*s_brave_allowlist)[kBraveWaybackMachineAutoCheckEnabled] =
       settings_api::PrefType::kBoolean;
 #endif
+  (*s_brave_allowlist)[prefs::kWebKitForceDarkModeEnabled] =
+      settings_api::PrefType::kBoolean;
   (*s_brave_allowlist)[kEnableWindowClosingConfirm] =
       settings_api::PrefType::kBoolean;
   (*s_brave_allowlist)[brave_tabs::kEnableClosingLastTab] =
@@ -331,13 +335,15 @@ const PrefsUtil::TypedPrefMap& BravePrefsUtil::GetAllowlistedKeys() {
       settings_api::PrefType::kBoolean;
   (*s_brave_allowlist)[ai_chat::prefs::kBraveAIChatOllamaFetchEnabled] =
       settings_api::PrefType::kBoolean;
+  (*s_brave_allowlist)[ai_chat::prefs::kBraveAIChatWorkspaceCreationEnabled] =
+      settings_api::PrefType::kBoolean;
 
 #if BUILDFLAG(ENABLE_LOCAL_AI)
   // On-device AI pref
   (*s_brave_allowlist)[local_ai::prefs::kBraveHistoryEmbeddingsEnabled] =
       settings_api::PrefType::kBoolean;
-  (*s_brave_allowlist)[local_ai::prefs::kOnDeviceSpeechEnglishModelEnabled] =
-      settings_api::PrefType::kBoolean;
+  (*s_brave_allowlist)[local_ai::prefs::kOnDeviceSpeechModel] =
+      settings_api::PrefType::kNumber;
 #endif
 
 #if !BUILDFLAG(USE_GCM_FROM_PLATFORM)

@@ -29,8 +29,10 @@ interface and enforces correctness guarantees through C++ `concept`s and
 
 ## Usage
 
-Request and response bodies are either JSON or Protobuf; an endpoint uses one
-format for both.
+Request and response bodies are either JSON or Protobuf, and each one chooses
+its format independently: an endpoint can, for example, send JSON and receive
+Protobuf, or receive Protobuf on success and JSON on error. A request or a
+response can also have no body.
 
 - JSON request bodies implement `ToValue()`, and JSON response bodies implement
   `FromValue()`. The JSON schema/IDL compiler generates such types; hand-written
@@ -38,8 +40,8 @@ format for both.
 - Protobuf request and response bodies are message types derived from
   `google::protobuf::MessageLite`.
 
-The examples below use JSON; Protobuf endpoints work the same way, with
-generated message types in place of the IDL ones.
+The examples below use JSON; Protobuf bodies work the same way, with generated
+message types in place of the IDL ones.
 
 ---
 
@@ -119,16 +121,21 @@ using LoginInit = BraveEndpoint<
 ```
 
 The `BraveEndpoint<>` `template` simplifies defining endpoints for Brave
-services. It uses `brave_domains::GetServicesDomain()` under the hood to
+services. It uses `brave_domains::GetServicesOrigin()` under the hood to
 automatically resolve the service domain to the correct environment. It lives in
 its own `//brave/components/endpoint_client:brave_endpoint` target, so only
-endpoints that use it depend on `//brave/brave_domains`.
+endpoints that use it depend on `//brave/components/brave_domains`.
 
 Non-official builds resolve to staging, so that local testing never writes to
 production. Official builds always resolve to production. Either way, the
 environment can be overridden per service domain prefix with
 `--env-<prefix>={dev,staging,prod}`, or globally with
 `--brave-services-env={dev,staging,prod}`.
+
+To point a service at an arbitrary host (e.g. a local server), use
+`--brave-services-override-<prefix>=http://localhost:8080`. Only `https` URLs,
+or `http` URLs pointing at localhost, are accepted, any path in the override is
+dropped, and it takes precedence over the environment switches.
 
 For non-Brave services, you can define an endpoint manually:
 
@@ -142,6 +149,29 @@ struct MyEndpoint {
   }
 };
 ```
+
+Each HTTP method has a request alias. Methods that allow a body take it as an
+optional `template` argument: `Post<MyRequestBody>` sends a body, and `Post<>`
+doesn't. `Get` and `Head` never take a body, since RFC 9110 gives one no defined
+meaning for them, so they're plain types rather than `template` aliases. A body
+is sent even if it serializes empty (`{}` or zero bytes), so a request without
+one should use an alias without a body rather than an empty body type.
+
+```cpp
+struct MyRequestWithoutBodyEndpoint {
+  using Request = Get;
+  using Response = Response<MySuccessBody, MyErrorBody>;
+
+  static GURL URL() {
+    return GURL("https://myservice.com/my_endpoint");
+  }
+};
+```
+
+Likewise, `Response<>` takes either both a success and an error body type, or
+neither. Without them, it's for endpoints whose response body you don't need: it
+exposes only `net_error` and `status_code`, and discards any body the server
+sends as it's received, so `max_body_size` doesn't apply.
 
 ---
 
@@ -198,7 +228,8 @@ Requests also have:
   to `SimpleURLLoader::kMaxBoundedStringDownloadSize` (5 MiB), which
   `DownloadToString()` `DCHECK`s it does not exceed. Larger responses fail with
   `net::ERR_INSUFFICIENT_RESOURCES`. `std::nullopt` lifts the limit via
-  `SimpleURLLoader::DownloadToStringOfUnboundedSizeUntilCrashAndDie()`.
+  `SimpleURLLoader::DownloadToStringOfUnboundedSizeUntilCrashAndDie()`. Doesn't
+  apply to `Response<>` without body types, whose body is discarded.
 - `redirect_mode`: forwarded to `network::ResourceRequest::redirect_mode`;
   defaults to `kError`, so the network service fails a redirect with
   `net::ERR_FAILED`. With `kFollow`, the headers set on the request (e.g. bearer
@@ -208,7 +239,7 @@ Requests also have:
   to no retries.
 - `timeout_duration`: forwarded to `SimpleURLLoader::SetTimeoutDuration()`;
   defaults to zero, i.e. no timeout.
-- `url_replacements`: overrides the host, path, and/or query of
+- `url_replacements`: overrides the scheme, host, port, path, and/or query of
   `Endpoint::URL()` for this request.
 
 ```cpp
@@ -338,8 +369,9 @@ Like `MockResponseFor<>()`, `MatchesEndpoint<>()` takes the request's
 
 Use the `ResponseEq()` gmock matcher to compare a received response against an
 expected one, without defining `operator==()` for your body types. It compares
-`net_error`, `status_code`, and the `body` field by field (and the `headers`,
-for `WithHeaders<>` responses), and reports which one differs on failure.
+`net_error`, `status_code`, and the `body` (if any) field by field (and the
+`headers`, for `WithHeaders<>` responses), and reports which one differs on
+failure.
 
 ```cpp
 base::test::TestFuture<LoginInit::Response> future;

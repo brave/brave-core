@@ -37,6 +37,7 @@ std::optional<bool> ShouldThemifyFaviconForEntryBraveImpl(
        virtual_url.host() == kWalletPageHost ||
 #endif
        virtual_url.host() == kAIChatUIHost ||
+       virtual_url.host() == kBraveWelcomePageHost ||
        virtual_url.host() == chrome::kChromeUINewTabHost)) {
     return false;
   }

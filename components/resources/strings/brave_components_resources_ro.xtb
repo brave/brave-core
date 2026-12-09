@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">Lista de lectură</translation>
 <translation id="4590997608186539865">Listă de redare</translation>
 <translation id="8027460023387054992">Rezumare chat</translation>
-<translation id="8730621377337864115">Efectuat</translation>
-<translation id="730042046912793465">Aceasta este o</translation>
-<translation id="2055363275850890030">Fereastră Privată</translation>
-<translation id="9133213713928851646">Brave nu reține ce faceți într-o fereastră confidențială. Site-urile pe care le vizitați nu vor fi afișate în istoricul dvs., iar modulele cookie dispar după ce terminați. Cu toate acestea, ferestrele confidențiale nu vă fac complet anonim online.</translation>
-<translation id="5280085559200511517">Brave nu reține niciodată ce faci într-o fereastră privată. Site-urile pe care le vizitezi nu vor apărea în istoricul tău. Cookie-urile, datele de formular și datele site-ului dispar odată ce închizi toate ferestrele private deschise. Reține că activitatea ta ar putea fi în continuare vizibilă pentru furnizorul tău de servicii de internet, observatorii pasivi ai rețelei sau pentru angajatorul tău (dacă utilizezi un computer sau o rețea de lucru).</translation>
-<translation id="2517912602053665378">Pentru mai multă intimitate, deschide o fereastră privată cu Tor.</translation>
-<translation id="8759753423332885148">Aflați mai multe.</translation>
-<translation id="8611976753572844841">Fereastră privată cu conectivitate Tor</translation>
-<translation id="1645589858096839236">Brave nu salvează niciodată activitatea de browsing din ferestrele private. Datorită conectivității Tor, e tot mai greu pentru site-uri să vă vadă adresa IP, iar pentru observatorii de pe rețea să vadă site-urile pe care le accesați. Cu toate acestea, dacă siguranța dvs. personală depinde de menținerea anonimatului, folosiți browserul Tor.</translation>
-<translation id="7919374705736538787">Căutare Privată cu</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">În timpul căutării confidențiale, Brave va utiliza DuckDuckGo pentru căutările în ferestrele confidențiale. DuckDuckGo nu vă urmărește istoricul de căutare, deci puteți căuta în mod confidențial.</translation>
-<translation id="1925197199485958903">În ferestrele confidențiale cu Tor, DuckDuckGo este motorul implicit de căutare. Unele dintre celelalte motoare populare de căutare sunt mai greu de utilizat cu Tor. DuckDuckGo nu vă urmărește istoricul de căutare; cu Tor, nici măcar nu vă cunoaște adresa IP.</translation>
-<translation id="4371533307685765155">Căutare cu DuckDuckGo</translation>
-<translation id="548478195417408221">Faceți ferestrele private și mai private</translation>
-<translation id="3294503279952534143">Această fereastră privată este mai privată</translation>
-<translation id="6126226144537295436">cu conectivitate Tor</translation>
-<translation id="8541421872680304667">Tor vă ascunde adresa IP față de site-urile pe care le accesați, rutându-vă navigarea prin câteva servere Tor înainte să ajungă la destinație. Tor poate încetini navigarea și este posibil ca unele site-uri să nu funcționeze deloc.</translation>
-<translation id="8897548669448660973">Folosirea ferestrelor incognito schimbă numai ceea ce face Brave pe dispozitivul dvs.; nu schimbă comportamentul nimănui. Tor ascunde adresa dvs. IP de site-urile pe care le accesați și face să fie mai dificil, însă nu imposibil, ca furnizorul dvs. de internet sau angajatorul să vadă ce site-uri accesați. Deschideți o fereastră privată cu Tor din meniu sau cu [[ key ]].</translation>
-<translation id="6975708438781948564">Aflați mai multe despre Tor în Brave</translation>
-<translation id="4712050378540986986">Statut Tor</translation>
-<translation id="1939334281379458295">Tor conectat cu succes</translation>
+<translation id="1493864413507930903">Conexiunea Tor a fost stabilită</translation>
 <translation id="8030169304546394654">Deconectat</translation>
 <translation id="2701204441419443612">Încă se conectează...</translation>
 <translation id="8813986611396294203">Rețeaua Tor este oarecum lentă</translation>
 <translation id="2795840524629682765">Conexiunea Tor nu a reușit</translation>
-<translation id="9102894004288640876">Tor se conectează... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">Nu reușiți să vă conectați? Încercați <ph name="BEGIN_LINK"/>să dezactivați<ph name="END_LINK"/> și apoi să reactivați fereastra privată cu Tor din setări.</translation>
+<translation id="5156472750652749040">Se inițializează serviciul Tor <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">Deschideți <ph name="BEGIN_LINK"/>Setări Brave<ph name="END_LINK"/>,  dezactivați Fereastra privată cu Tor, apoi reactivați.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>În continuare aveți probleme?<ph name="END_BOLD"/> Încercați să utilizați <ph name="BEGIN_BRIDGES_LINK"/>punțile<ph name="END_BRIDGES_LINK"/> sau <ph name="BEGIN_SUPPORT_LINK"/>să contactați asistența<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">Contactați departamentul de asistență.</translation>
+<translation id="408336132633586393">Fereastră Privată</translation>
+<translation id="3536812033901548623">Fereastră Tor</translation>
+<translation id="4005777494997050678">Ascunde informațiile</translation>
+<translation id="6907033119777296762">Afișează informațiile</translation>
+<translation id="944340256927461196">Nu lăsați nicio urmă pe dispozitivul dvs.</translation>
+<translation id="2063044449012253966">Site-urile pe care le vizitați în ferestre private nu vor apărea în istoricul dvs. Modulele cookie, datele din formulare și datele site-ului dispar odată ce toate ferestrele private sunt închise.</translation>
+<translation id="7395764193745523646">Vizibilitatea navigării</translation>
+<translation id="8435098045013317895">Reține că chiar și în ferestre private activitatea ta de navigare poate fi vizibilă pentru ISP, observatorii de rețea sau pentru angajatorul tău (dacă utilizezi un dispozitiv/rețea de lucru).</translation>
+<translation id="809108739754887762">Siguranță și anonimat</translation>
+<translation id="2517912602053665378">Pentru mai multă intimitate, deschide o fereastră privată cu Tor.</translation>
+<translation id="3084785415910541247">Despre ferestrele Tor</translation>
+<translation id="3834838357000243521">Cu conectivitatea Tor, le este mai greu site-urilor să vadă adresa ta IP reală și observatorilor de rețea să vadă ce site-uri vizitezi.</translation>
+<translation id="198090922595821447">Dacă siguranța ta personală depinde de păstrarea anonimatului, folosește Tor Browser.</translation>
 <translation id="4272382368346338917">Filtre suplimentare</translation>
 <translation id="8949292968394988358">Atenție: Activarea unui număr prea mare de filtre va afecta funcționarea</translation>
 <translation id="8686201964111147748">Numărul total de reclame și urmăriri blocate:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">Aceasta este o pagină de eroare. Ea nu poate fi raportată ca un site nefuncțional.</translation>
 <translation id="6367576083705149078">Dacă furnizezi informații de contact, acestea vor fi stocate pentru rapoarte viitoare.</translation>
 <translation id="6806248680442980382">Vă mulțumim pentru că ne ajutați să facem Brave mai bun pentru toți. Acest raport va conține doar informațiile necesare pentru a repara acest site.</translation>
+<translation id="8759753423332885148">Aflați mai multe.</translation>
 <translation id="8731661215617360873">Selectează o opțiune</translation>
 <translation id="2805770823691782631">Detalii adiționale</translation>
 <translation id="8447940165862889275">(opțional)</translation>
@@ -350,6 +341,7 @@
 <translation id="3552003743293281224">Depozite</translation>
 <translation id="3866249974567520381">Descriere</translation>
 <translation id="8605272644314973683">Brave Rewards reprezintă</translation>
+<translation id="8730621377337864115">Efectuat</translation>
 <translation id="298067735430872465">Câștiguri din Reclame</translation>
 <translation id="1418534671788496616">Vedeți istoricul depozitelor</translation>
 <translation id="3412655388715513818">Excludeți acest site</translation>
@@ -906,7 +898,7 @@
 <translation id="1939235910515558387">Începeți să folosiți Portofelul Brave în câteva minute.</translation>
 <translation id="5844138175312846408">Aveți deja un portofel?</translation>
 <translation id="772643556080081594">Am nevoie de un portofel doar pentru vizualizare</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave și logoul Brave sunt mărci comerciale înregistrate ale Brave Software, Inc. Alte nume de produse și logouri pot fi mărci comerciale ale companiilor respective. Toate drepturile sunt rezervate.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave și logoul Brave sunt mărci comerciale înregistrate ale Brave Software, Inc. Alte nume de produse și logouri pot fi mărci comerciale ale companiilor respective. Toate drepturile sunt rezervate.</translation>
 <translation id="7501957181231305652">sau</translation>
 <translation id="375882617301124395">Realizați o copie de rezervă după portofel</translation>
 <translation id="5024543173656851695">Înțeleg faptul că, dacă pierd cuvintele pentru recuperare, nu voi putea accesa portofelul meu cu criptomonede.</translation>
@@ -949,6 +941,11 @@
 <translation id="4362717653795263052">Restabiliți principalele conturi de criptomonede</translation>
 <translation id="3038077262567136741">Introduceți expresia de recuperare, pentru a restabili contul dvs. de criptomonede Brave Wallet.</translation>
 <translation id="955918646509748368">Expresia de recuperare introdusă este incorectă.</translation>
+<translation id="7496330898672236908">Această frază de recuperare nu se potrivește cu portofelul tău. Verifică fraza și încearcă din nou.</translation>
+<translation id="3798792138617904098">Elimini conturile importate?</translation>
+<translation id="2960631345291747230">Conturile importate nu au backup prin fraza ta de recuperare. Vor fi eliminate din Brave Wallet și este posibil să pierzi definitiv accesul la fondurile lor, cu excepția cazului în care ai făcut backup cheilor lor private.</translation>
+<translation id="8898583604592472741">Elimină conturile</translation>
+<translation id="1577629163207045190">Tastează „<ph name="CONFIRMATION_PHRASE"/>” pentru a confirma.</translation>
 <translation id="8107437138787377150">Inserați expresia de recuperare din clipboard</translation>
 <translation id="4811736040444856406">Afișați expresia pentru recuperare</translation>
 <translation id="4359319875297001084">Importați din vechile portofele de criptomonede Brave?</translation>
@@ -1049,6 +1046,8 @@
 <translation id="42126664696688958">Exportă</translation>
 <translation id="1366855498335432549">Depune</translation>
 <translation id="3852653589653889099">Ascunde contul</translation>
+<translation id="7894551779794125350">Reafișează contul</translation>
+<translation id="4905092798795191201">Afișați</translation>
 <translation id="790104325876206743">Setări cont</translation>
 <translation id="8856844353253421399">Ultima actualizare <ph name="TIME_AGO"/> în urmă</translation>
 <translation id="6322030314101903925">Nu există active disponibile</translation>
@@ -1086,13 +1085,6 @@
 <translation id="3586931643579894722">Ascunde detaliile</translation>
 <translation id="7702907602086592255">Domeniu</translation>
 <translation id="3586752056660754651">Semnați</translation>
-<translation id="4217653732094303705">Cheie publică de criptare</translation>
-<translation id="3484981968509595506">A DApp vă solicită cheia publică de criptare</translation>
-<translation id="2300240008330189182"><ph name="URL"/> vă solicită cheia publică de criptare. Dacă sunteți de acord să furnizați această cheie, site-ul vă va putea trimite mesaje criptate.</translation>
-<translation id="3340247553212049934">Indicați</translation>
-<translation id="1619778919922494944">Acest DApp vrea să citiți acest mesaj pentru a finaliza solictarea</translation>
-<translation id="714506544401754321">Decriptați mesajul</translation>
-<translation id="5039804452771397117">Permite</translation>
 <translation id="9032898664193335413">Permiteți acestei aplicații să cheltuiască token-urile dvs. <ph name="TOKEN_SYMBOL"/>?</translation>
 <translation id="854606191596163710">Prin acordarea acestei permisiuni, îi permiteți aplicației să retragă token-urile <ph name="VALUE"/> pe care le dețineți și să automatizeze tranzacțiile pentru dvs.</translation>
 <translation id="8786100550345425552">Editați permisiunile</translation>
@@ -1300,6 +1292,12 @@
 <translation id="5128068232340122017">În așteptare (<ph name="QUEUE_LENGTH"/>)</translation>
 <translation id="4642769870132666012">Următoarea tranzacție</translation>
 <translation id="6917555475950364314">Tranzacție anterioară</translation>
+<translation id="4710049353908799000">Setează aprobarea pentru toate</translation>
+<translation id="2796975414977418832">Astfel, beneficiarul de mai jos poate transfera toate NFT-urile pe care le deții în această colecție. Aceasta include orice NFT-uri pe care le primești ulterior.</translation>
+<translation id="1056898198331236512">Avertisment</translation>
+<translation id="5152736799984934236">Acorzi acestui site acces la toate NFT-urile tale?</translation>
+<translation id="8574800409133185056">Ești pe cale să permiți ca <ph name="ADDRESS"/> să transfere toate NFT-urile din acest portofel, inclusiv pe cele pe care le primești ulterior.</translation>
+<translation id="6303123556343351243">Confirmă oricum</translation>
 <translation id="4378475168089649292">Blockchain</translation>
 <translation id="1904295039023858291">Standard token</translation>
 <translation id="9033453977881595182">ID token</translation>
@@ -1741,7 +1739,6 @@
 <translation id="9136462955850040542">Compatibil cu NFT-uri pe Solana (SPL) și Ethereum (ERC-721).</translation>
 <translation id="137671950541962857">Colectat</translation>
 <translation id="8849001918648564819">Ascuns</translation>
-<translation id="4905092798795191201">Afișați</translation>
 <translation id="6167809958646114660">Nu afișați în portofel</translation>
 <translation id="6948667383954749033">Eliminați marcajul de spam</translation>
 <translation id="5810047320613496595">Spam</translation>
@@ -1899,6 +1896,19 @@
 <translation id="1591562245178063882">Luna aceasta</translation>
 <translation id="2781977263564899470">Obține card fizic</translation>
 <translation id="3388543273143324626">Folosește în magazine și la bancomate</translation>
+<translation id="1985213995572254005">Verifică cardul</translation>
+<translation id="2337014485668045971">Înainte de a putea vedea numerele cardului sau de a cheltui cu Brave Rewards Card, Brave trebuie să confirme că ești tu. Durează aproximativ 2 minute.</translation>
+<translation id="2132090614799678284">Necesar pentru emiterea cardului</translation>
+<translation id="2354133342061642694">Aceeași verificare a identității ca pentru orice card de debit, astfel încât doar tu să poți cheltui din soldul tău Brave Rewards.</translation>
+<translation id="2340304584696196212">Act de identitate cu fotografie și un selfie</translation>
+<translation id="7719863206024859058">Introdu câteva detalii, fotografiază-ți pașaportul sau permisul de conducere și fă un selfie.</translation>
+<translation id="7244819353903542664">Continuă într-o filă nouă</translation>
+<translation id="3250021779826199434">Finalizează acolo, apoi redeschide Brave Wallet. După aprobarea verificării, se deblochează numerele acestui card.</translation>
+<translation id="2605643000790781969">Browserul tău. Portofelul tău. Banii tăi.</translation>
+<translation id="1926189282107219647">Brave Wallet îți ține la un loc cardurile, crypto și Recompensele. Brave Rewards Card funcționează oriunde este acceptat Mastercard. Portofelul cu auto-custodie acceptă Ethereum, lanțuri EVM, Solana, Filecoin, bitcoin și multe altele.</translation>
+<translation id="983684149370309991">Începe cu un cont nou</translation>
+<translation id="4607493634052853691">Configurează Portofelul Brave în câteva minute.</translation>
+<translation id="7030074826345647106">Importă o frază de recuperare din orice portofel.</translation>
 <translation id="3155170474926428993">Lansatorul Tor</translation>
 <translation id="3745016858329272300">Informații generale</translation>
 <translation id="4045404575593562245">Evenimente control Tor</translation>
@@ -2243,13 +2253,12 @@ other {# surse}
 <translation id="3934503473603661122">Salut, eu sunt Leo. Sunt un asistent IA de la Brave. Sunt structurat pe baza Grok 4.7, modelul de raționament de ultimă generație al xAI de pe Amazon Bedrock. Grok 4.7 este furnizat prin infrastructura securizată AWS a Brave.<ph name="LINK_BEFORE"/>Află mai multe<ph name="LINK_AFTER"/></translation>
 <translation id="8983215701788462580">Salut, eu sunt Leo. Sunt un asistent IA de la Brave. Sunt structurat pe baza GPT Luna, modelul rapid, cu latență redusă al OpenAI de pe Amazon Bedrock. GPT Luna este furnizat prin infrastructura securizată AWS a Brave.<ph name="LINK_BEFORE"/>Află mai multe<ph name="LINK_AFTER"/></translation>
 <translation id="5278969721580944810">Salut, eu sunt Leo. Sunt un asistent IA de la Brave. Sunt structurat pe baza GPT 5.6 Terra, modelul de producție echilibrat al OpenAI de pe Amazon Bedrock Mantle. GPT 5.6 Terra este furnizat prin infrastructura securizată AWS a Brave.<ph name="LINK_BEFORE"/>Află mai multe<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">Salut, eu sunt Leo. Sunt un asistent IA complet găzduit de Brave. Sunt structurat pe baza Mistral Large, un model creat de Mistral pentru a fi performant și aplicabil la multe cazuri de utilizare. Mistral Large este găzduit de Brave prin intermediul propriei noastre infrastructuri securizate.<ph name="LINK_BEFORE"/>Află mai multe<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">Salut, eu sunt Leo. Sunt un asistent IA complet găzduit de Brave. Sunt structurat pe baza Claude Haiku, un model creat de Anthropic pentru sarcini conversaționale și de procesare de text. Claude Haiku este găzduit de Brave prin intermediul propriei noastre infrastructuri securizate.<ph name="LINK_BEFORE"/>Află mai multe<ph name="LINK_AFTER"/></translation>
 <translation id="5475035333915581972">Salut, eu sunt Leo. Sunt un asistent IA de la Brave. Sunt structurat pe baza Qwen 3.8 Flash Next, un model creat de Alibaba Cloud pentru a fi performant și aplicabil la multe cazuri de utilizare. Qwen 3.8 Flash Next este găzduit de Brave prin intermediul propriei noastre infrastructuri securizate.<ph name="LINK_BEFORE"/>Află mai multe<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">Salut, eu sunt Leo. Sunt un asistent IA complet găzduit de Brave. Sunt structurat pe baza Deepseek V3.2, un model creat de Deepseek pentru a fi performant și aplicabil la multe cazuri de utilizare. Deepseek V3.2 este găzduit de Brave prin intermediul propriei noastre infrastructuri securizate.<ph name="LINK_BEFORE"/>Află mai multe<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">Salut, eu sunt Leo. Sunt un asistent IA de la Brave. Funcționez pe baza GLM 5.3, un model creat de Z.ai pentru a fi performant și aplicabil la multe cazuri de utilizare. GLM 5.3 este găzduit de Brave prin intermediul propriei noastre infrastructuri securizate.<ph name="LINK_BEFORE"/>Află mai multe<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">Salut, eu sunt Leo. Sunt un asistent IA complet găzduit de Brave. Sunt structurat pe baza Claude Opus, un model creat de Anthropic pentru sarcini conversaționale și de procesare de text. Claude Opus este găzduit de Brave prin intermediul propriei noastre infrastructuri securizate.<ph name="LINK_BEFORE"/>Află mai multe<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">Salut, eu sunt Leo. Sunt un asistent IA complet găzduit de Brave. Sunt structurat pe baza GLM-4-7-Flash, un model creat de Zhipu AI pentru a fi performant și aplicabil la multe cazuri de utilizare. GLM-4-7-Flash este găzduit de Brave prin intermediul propriei noastre infrastructuri securizate.<ph name="LINK_BEFORE"/>Află mai multe<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">Salut, eu sunt Leo. Sunt un asistent IA complet găzduit de Brave. Sunt structurat pe baza Kimi K2.5, un model creat de Moonshot AI pentru a fi performant și aplicabil la multe cazuri de utilizare. Kimi K2.5 este găzduit de Brave prin intermediul propriei noastre infrastructuri securizate.<ph name="LINK_BEFORE"/>Află mai multe<ph name="LINK_AFTER"/></translation>
-<translation id="3484076625906498634">Salut, eu sunt Leo. Sunt un asistent IA complet găzduit de Brave. Sunt structurat pe baza Nemotron Nano 3 30B, un model creat de NVIDIA pentru a fi performant și aplicabil la multe cazuri de utilizare. Nemotron Nano 3 30B este găzduit de Brave prin intermediul propriei noastre infrastructuri securizate.<ph name="LINK_BEFORE"/>Află mai multe<ph name="LINK_AFTER"/></translation>
 <translation id="2965634373697869601">Salut, eu sunt Leo. Sunt un asistent IA complet găzduit de Brave. Sunt structurat pe baza Brave Ocelot, un model creat de Brave pentru a rezuma paginile web. Brave Ocelot este găzduit de Brave prin intermediul propriei noastre infrastructuri securizate.<ph name="LINK_BEFORE"/>Află mai multe<ph name="LINK_AFTER"/></translation>
 <translation id="963346402440669081">Premium</translation>
 <translation id="5807427080183870259">Local</translation>
@@ -2389,8 +2398,8 @@ other {# surse}
 <translation id="7465032796278724624">Privacy verificabilă cu NEAR AI TEE</translation>
 <translation id="8782867266498869301">Modelul se schimbă dinamic pentru a folosi cel mai bun pentru sarcină</translation>
 <translation id="7348809809749151120">Rapid • Căutare</translation>
+<translation id="7711013627639951065">Rapid • Căutare • Viziune • Instrumente</translation>
 <translation id="3213834013136637671">Căutare • Viziune</translation>
-<translation id="2793458212460902934">Rapid • Căutare • Instrumente</translation>
 <translation id="5276681919620506371">Căutare • Instrumente</translation>
 <translation id="7434375176361995333">Rezumate • Rapid</translation>
 <translation id="3965507912994218570">Setări Leo</translation>
@@ -2451,6 +2460,7 @@ other {# surse}
 <translation id="6671495933530132209">Copiază imagine</translation>
 <translation id="6864459304226931083">Descarcă imaginea</translation>
 <translation id="6323406350879995440">Deschide în filă</translation>
+<translation id="7937103756031239024">Descarcă toate fișierele</translation>
 <translation id="6332876390231524389">Conținutul filei curente</translation>
 <translation id="6397861830483632092">File deschise…</translation>
 <translation id="802080272588201037">Marcaje…</translation>
@@ -2463,6 +2473,8 @@ other {# surse}
 <translation id="6287023598025162715">Conversație nouă</translation>
 <translation id="7230502562132448519">Filtrați conversațiile</translation>
 <translation id="821070843380699990">Încercați o altă interogare</translation>
+<translation id="241415280196701326">Spații de lucru recente</translation>
+<translation id="5388053981690151266">Conversație nouă în acest spațiu de lucru</translation>
 <translation id="7097822247923237815">Chat temporar</translation>
 <translation id="7481750859362986254">Acest chat nu va fi salvat în istoricul tău sau nu va folosi nici o personalizare sau memorie a lui Leo.</translation>
 <translation id="4238305333951712482">Memoria a fost actualizată: <ph name="MEMORY_CONTENT"/></translation>
@@ -2487,7 +2499,9 @@ other {# surse}
 <translation id="8266605059880650542">Notarea unor informații despre pagină pentru mai târziu</translation>
 <translation id="5103625298494362646">Modul Agent funcționează cu modele care au suport pentru instrumente. Modelele non-compatibile sunt ascunse din această listă.</translation>
 <translation id="3397808797783614750">Activarea navigării automate AI poate duce la consecințe dăunătoare, neintenționate pentru confidențialitatea, finanțele și comunicările dvs. online. <ph name="LINK_BEFORE"/>Află mai multe<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Navigare Leo IA</translation>
 <translation id="4522025297473237294">Avertisment de securitate</translation>
+<translation id="717245811623757038">Solicitare de permisiune pentru instrument</translation>
 <translation id="6077070599873946984">Brave IA are nevoie de permisiunea ta pentru: <ph name="TOOL_LABEL"/></translation>
 <translation id="908175046303050847">Brave AI dorește să execute **<ph name="TOOL_NAME"/>** pe **<ph name="SITE_ORIGIN"/>**</translation>
 <translation id="4163837693685963037">Operațiunea a fost detectată ca fiind potențial aliniată greșit cu cererea ta:</translation>
@@ -2620,6 +2634,8 @@ other {# surse}
 <translation id="2910653812138226931">Reclamele de pe pagina cu file noi ajută la menținerea gratuită a Brave. Dacă folosești <ph name="SITE_NAME"/>, susții misiunea Brave. Le poți dezactiva oricând. <ph name="LINK_BEGIN"/>Află mai multe<ph name="LINK_END"/>.</translation>
 <translation id="5810241219736298115">Reclamele de pe pagina cu file noi ajută la menținerea gratuită a Brave. Dacă le folosești, susții misiunea Brave. <ph name="LINK_BEGIN"/>Află mai multe<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">STATISTICI</translation>
+<translation id="1368293912421988271">Sponsorizat</translation>
+<translation id="149263073689134304">Ajută la susținerea misiunii Brave de a construi un Web independent, centrat pe utilizator, cu Reclame sponsorizate. Măsurăm performanța reclamelor în mod privat, fără a te identifica. <ph name="LINK_BEGIN"/>Află mai multe/Opțiuni de renunțare<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Apeluri video criptate cu Brave Talk</translation>
 <translation id="2671474274417808910">Apeluri prioritare privind confidențialitatea</translation>
 <translation id="2100665198270190500">VORBEȘTE</translation>
@@ -2672,6 +2688,7 @@ other {# surse}
 <translation id="1896472873031845605">Setări globale</translation>
 <translation id="7205939464631857223">Șterge toate elementele blocate</translation>
 <translation id="3440043456924990296">Setări gestionate de organizație</translation>
+<translation id="5039804452771397117">Permite</translation>
 <translation id="7053983685419859001">Blochează</translation>
 <translation id="5716230673298034837">Permite tot</translation>
 <translation id="5279600392753459966">Blocare toate</translation>
@@ -2954,6 +2971,7 @@ Permiteți-ne să vă conectăm!</translation>
 <translation id="7858444547014304753">ID de achiziție nevalid</translation>
 <translation id="2016076837307423164">Nu s-au putut prelua datele de conectare</translation>
 <translation id="3890481923176188801">Achiziția nu a fost găsită</translation>
+<translation id="8025164445716957021">Rezumat Brave</translation>
 <translation id="5713644099811900409">Contul Brave</translation>
 <translation id="2906576968270573525">Autentifică-te sau creează un cont Brave</translation>
 <translation id="6972754398087986839">Începe</translation>

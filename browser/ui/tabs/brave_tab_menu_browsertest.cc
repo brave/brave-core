@@ -61,7 +61,8 @@ class BraveTabMenuBrowserTest : public InProcessBrowserTest {
       int tab_index) {
     auto model = std::make_unique<BraveTabMenuModel>(
         context_menu_controller, TabMenuModelDelegate::From(browser()),
-        browser()->tab_strip_model(), tab_index);
+        browser()->tab_strip_model(),
+        browser()->tab_strip_model()->GetTabAtIndex(tab_index)->GetHandle());
 
     auto* model_ptr = model.get();
     context_menu_controller->LoadModel(std::move(model));
@@ -275,7 +276,7 @@ IN_PROC_BROWSER_TEST_F(BraveTabMenuBrowserTest,
     auto* menu_model = CreateMenuModelAt(menu.get(), 0);
     auto index =
         menu_model->GetIndexOfCommandId(TabStripModel::CommandAddToSplit);
-    EXPECT_TRUE(index.has_value());
+    ASSERT_TRUE(index.has_value());
     EXPECT_FALSE(menu_model->IsNewFeatureAt(*index));
   }
 
@@ -300,7 +301,7 @@ IN_PROC_BROWSER_TEST_F(BraveTabMenuBrowserTest,
     auto* menu_model = CreateMenuModelAt(menu.get(), 2);
     auto index =
         menu_model->GetIndexOfCommandId(TabStripModel::CommandArrangeSplit);
-    EXPECT_TRUE(index.has_value());
+    ASSERT_TRUE(index.has_value());
     EXPECT_FALSE(menu_model->IsNewFeatureAt(*index));
 
     // Execute close tab menu on tab at 2 and check only that active tab is
@@ -420,7 +421,7 @@ IN_PROC_BROWSER_TEST_F(BraveTabMenuBrowserTest,
     auto* menu_model = CreateMenuModelAt(menu.get(), 0);
     auto index = menu_model->GetIndexOfCommandId(
         TabStripModel::CommandSwapWithActiveSplit);
-    EXPECT_TRUE(index.has_value());
+    ASSERT_TRUE(index.has_value());
     EXPECT_FALSE(menu_model->IsNewFeatureAt(*index));
   }
 }

@@ -6,6 +6,7 @@
 #include "brave/components/tor/tor_utils.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -15,15 +16,20 @@
 #include "base/files/file_path.h"
 #include "base/logging.h"
 #include "base/no_destructor.h"
+#include "base/numerics/safe_conversions.h"
 #include "base/strings/string_split.h"
 #include "base/strings/string_util.h"
 #include "base/values.h"
+#include "brave/components/tor/pref_names.h"
 #include "brave/components/tor/tor_constants.h"
 #include "chrome/common/chrome_constants.h"
 #include "chrome/common/pref_names.h"
 #include "components/prefs/pref_service.h"
 #include "net/base/ip_address.h"
+#include "net/base/ip_endpoint.h"
 #include "net/base/url_util.h"
+#include "services/network/public/cpp/ip_address_space_util.h"
+#include "services/network/public/mojom/ip_address_space.mojom.h"
 
 namespace {
 constexpr const char kUseBridgesKey[] = "use_bridges";
@@ -365,12 +371,57 @@ void MigrateLastUsedProfileFromLocalStatePrefs(PrefService* local_state) {
   // Do this for legacy tor profile migration because tor profile might be
   // last active profile before upgrading
   std::string last_used_profile_name =
-      local_state->GetString(prefs::kProfileLastUsed);
+      local_state->GetString(::prefs::kProfileLastUsed);
   if (!last_used_profile_name.empty() &&
       last_used_profile_name ==
           base::FilePath(tor::kTorProfileDir).AsUTF8Unsafe()) {
-    local_state->SetString(prefs::kProfileLastUsed, chrome::kInitialProfile);
+    local_state->SetString(::prefs::kProfileLastUsed, chrome::kInitialProfile);
   }
+}
+
+std::optional<net::IPEndPoint> ParseCustomProxy(std::string_view address,
+                                                uint16_t port) {
+  // Port 0 can't be connected to.
+  if (port == 0) {
+    return std::nullopt;
+  }
+  // Only an IP address, so reaching the proxy needs no DNS lookup.
+  std::optional<net::IPAddress> ip_address =
+      net::IPAddress::FromIPLiteral(address);
+  if (!ip_address) {
+    return std::nullopt;
+  }
+  if (ip_address->IsIPv4MappedIPv6()) {
+    ip_address = net::ConvertIPv4MappedIPv6ToIPv4(*ip_address);
+  }
+  // An IPv6 link-local address is only reachable with an interface (zone) ID,
+  // which an IP address alone can't carry.
+  if (ip_address->IsIPv6() && ip_address->IsLinkLocal()) {
+    return std::nullopt;
+  }
+  // SOCKS5 is unencrypted, so only accept a proxy on loopback or the local
+  // network.
+  if (network::IPAddressToIPAddressSpace(*ip_address) ==
+      network::mojom::IPAddressSpace::kPublic) {
+    return std::nullopt;
+  }
+  return net::IPEndPoint(*ip_address, port);
+}
+
+uint16_t GetCustomProxyPort(const PrefService& local_state) {
+  const int port = local_state.GetInteger(tor::prefs::kCustomProxyPort);
+  return base::IsValueInRangeForNumericType<uint16_t>(port)
+             ? base::checked_cast<uint16_t>(port)
+             : 0;
+}
+
+std::optional<net::IPEndPoint> GetCustomProxy(const PrefService& local_state) {
+  const std::string& address =
+      local_state.GetString(tor::prefs::kCustomProxyAddress);
+  if (address.empty()) {
+    return std::nullopt;
+  }
+  return ParseCustomProxy(address, GetCustomProxyPort(local_state));
 }
 
 }  // namespace tor

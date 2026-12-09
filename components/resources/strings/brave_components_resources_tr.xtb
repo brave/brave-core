@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">Okuma Listesi</translation>
 <translation id="4590997608186539865">Oynatma listesi</translation>
 <translation id="8027460023387054992">Sohbet Özetleyici</translation>
-<translation id="8730621377337864115">Bitti</translation>
-<translation id="730042046912793465">Bu bir</translation>
-<translation id="2055363275850890030">Özel Pencere</translation>
-<translation id="9133213713928851646">Brave, Özel bir Pencerede ne yaptığınızı hatırlamaz. Ziyaret ettiğiniz siteler geçmişinizde gözükmez ve işiniz bittiğinde çerezler ortadan kaybolur. Yine de Özel Pencere sizi çevrimiçi olarak tamamen kimliği belirsiz yapmaz.</translation>
-<translation id="5280085559200511517">Brave, Gizli Pencere'de ne yaptığınızı asla hatırlamaz. Ziyaret ettiğiniz siteler geçmişinizde görünmez. Tüm açık özel pencereleri kapattığınızda çerezler, form verileri ve site verileri kaybolur. Etkinliğinizin internet servis sağlayıcınız, pasif ağ gözlemcileri veya işvereniniz (bir iş makinesi veya ağı kullanıyorsanız) tarafından hala görülebileceğini unutmayın.</translation>
-<translation id="2517912602053665378">Daha fazla gizlilik için Tor ile özel bir pencere açın.</translation>
-<translation id="8759753423332885148">Learn more.</translation>
-<translation id="8611976753572844841">Tor bağlantısına sahip Gizli Pencere</translation>
-<translation id="1645589858096839236">Brave, Gizli Pencerelerdeki gezinme etkinliklerini depolamaz. Tor bağlantısıyla sitelerin gerçek IP adresinizi, ağ gözlemcilerinin de hangi siteleri ziyaret ettiğinizi görmesi daha zor hale gelir. Bununla birlikte, kişisel güvenliğiniz anonim kalmanıza bağlıysa Tor Tarayıcısını kullanın.</translation>
-<translation id="7919374705736538787">Şununla Gizli arayın:</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">Brave, özel aramayla Özel Pencerelerdeki aramalar için DuckDuckGo'yu kullanır. DuckDuckGo arama geçmişinizi izlemez, böylece gizli biçimde arama yapabilirsiniz.</translation>
-<translation id="1925197199485958903">Tor ile Özel Pencere için DuckDuckGo varsayılan arama motorudur. Diğer bazı popüler arama motorlarının Tor ile kullanımları daha zordur. DuckDuckGo arama geçmişinizi izlemez; Tor ile IP adresinizi bile bilemezler.</translation>
-<translation id="4371533307685765155">DuckDuckGo ile Ara</translation>
-<translation id="548478195417408221">Gizli Pencereleri daha gizli yapın</translation>
-<translation id="3294503279952534143">Bu Gizli Pencere daha gizli</translation>
-<translation id="6126226144537295436">Tor Bağlantısı ile</translation>
-<translation id="8541421872680304667">Tor, gözatmanızı hedefinize ulaşmadan önce birçok Tor sunucusundan yönlendirerek IP adresinizi ziyaret ettiğiniz sitelerden gizler. Tor gözatmayı yavaşlatabilir ve bazı siteler hiç çalışmayabilir.</translation>
-<translation id="8897548669448660973">Gizli Pencereler kullanmak yalnızca Brave'in cihazınız üzerinde yaptıklarını değiştirir; başka bir kimsenin davranışını değiştirmez. Tor, IP adresinizi ziyaret ettiğiniz sitelerden gizler ve İSS'nizin veya işvereninizin ziyaret ettiğiniz siteleri görmesini imkansız olmasa da biraz daha zor hale getirir. Menüden veya [[ key ]] kullanarak Tor ile Gizli Pencere açın.</translation>
-<translation id="6975708438781948564">Brave'deki Tor hakkında daha fazla bilgi edin</translation>
-<translation id="4712050378540986986">Tor Durumu</translation>
-<translation id="1939334281379458295">Tor başarıyla bağlandı</translation>
+<translation id="1493864413507930903">Tor bağlantısı kuruldu</translation>
 <translation id="8030169304546394654">Bağlantı kesildi</translation>
 <translation id="2701204441419443612">Hala bağlanılıyor...</translation>
 <translation id="8813986611396294203">Tor ağında bir yavaşlık söz konusu</translation>
 <translation id="2795840524629682765">Tor bağlantısı başarısız oldu</translation>
-<translation id="9102894004288640876">Tor bağlanıyor... %<ph name="PERCENTAGE"/></translation>
-<translation id="3651192084771403430">Bağlantı sorunu mu yaşıyorsunuz? Ayarlardan Tor ile Gizli Pencereyi <ph name="BEGIN_LINK"/>kapatıp<ph name="END_LINK"/> tekrar açmayı deneyin.</translation>
+<translation id="5156472750652749040">Tor hizmeti başlatılıyor <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380"><ph name="BEGIN_LINK"/>Brave Ayarlar<ph name="END_LINK"/> kısmını açın, Tor içeren Gizli Pencereyi devre dışı bırakın ve ardından yeniden etkinleştirin.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>Hala sorun mu yaşıyorsunuz?<ph name="END_BOLD"/> <ph name="BEGIN_BRIDGES_LINK"/>köprüler<ph name="END_BRIDGES_LINK"/> veya <ph name="BEGIN_SUPPORT_LINK"/>destek bölümüyle iletişim<ph name="END_SUPPORT_LINK"/> öğelerini kullanmayı deneyin.</translation>
-<translation id="8388043004918289671">Destek birimine ulaşın.</translation>
+<translation id="408336132633586393">Gizli pencere</translation>
+<translation id="3536812033901548623">Tor penceresi</translation>
+<translation id="4005777494997050678">Bilgileri gizle</translation>
+<translation id="6907033119777296762">Bilgileri göster</translation>
+<translation id="944340256927461196">Cihazınızda iz bırakmayın</translation>
+<translation id="2063044449012253966">Gizli pencerelerde ziyaret ettiğiniz siteler geçmişinizde görünmez. Çerezler, form verileri ve site verileri, tüm gizli pencereler kapatıldığında silinir.</translation>
+<translation id="7395764193745523646">Gezinme görünürlüğü</translation>
+<translation id="8435098045013317895">Unutmayın ki tarama etkinliğiniz, gizli pencerelerde bile İSS'niz, ağ gözlemcileri veya işvereniniz (bir iş cihazı/ağ kullanıyorsanız) tarafından görülebilir.</translation>
+<translation id="809108739754887762">Güvenlik ve anonimlik</translation>
+<translation id="2517912602053665378">Daha fazla gizlilik için Tor ile özel bir pencere açın.</translation>
+<translation id="3084785415910541247">Tor pencereleri hakkında</translation>
+<translation id="3834838357000243521">Tor bağlantısıyla, sitelerin gerçek IP adresinizi görmesi ve ağ gözlemcilerinin hangi sitelere girdiğinizi görmesi daha zor hale gelir.</translation>
+<translation id="198090922595821447">Kişisel güvenliğiniz anonim kalmanıza bağlıysa Tor Tarayıcı'yı kullanın.</translation>
 <translation id="4272382368346338917">Ek Filtreler</translation>
 <translation id="8949292968394988358">Uyarı: Çok fazla filtre açmak performansı düşürecektir</translation>
 <translation id="8686201964111147748">Engellenen toplam reklam ve izleyici:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">Bu bir hata sayfasıdır. Bozuk bir site olarak rapor edilemez.</translation>
 <translation id="6367576083705149078">İletişim bilgilerinizi verirseniz, gelecekteki raporlar için saklanacaktır.</translation>
 <translation id="6806248680442980382">Brave'in herkes için daha iyi olmasına yardımcı olduğunuz için teşekkürler. Bu rapor sadece bu siteyi düzeltmemiz için gereken bilgileri içerecektir.</translation>
+<translation id="8759753423332885148">Learn more.</translation>
 <translation id="8731661215617360873">Bir seçenek seçin</translation>
 <translation id="2805770823691782631">Ek detaylar</translation>
 <translation id="8447940165862889275">(i̇steğe bağlı)</translation>
@@ -350,6 +341,7 @@
 <translation id="3552003743293281224">Para yatırmalar</translation>
 <translation id="3866249974567520381">Açıklama</translation>
 <translation id="8605272644314973683">Brave Rewards</translation>
+<translation id="8730621377337864115">Bitti</translation>
 <translation id="298067735430872465">Reklam Kazançları</translation>
 <translation id="1418534671788496616">Yatırma geçmişini görüntüle</translation>
 <translation id="3412655388715513818">Bu siteyi hariç tut</translation>
@@ -904,7 +896,7 @@
 <translation id="1939235910515558387">Brave Cüzdanı'nı kullanmaya dakikalar içinde başlayın.</translation>
 <translation id="5844138175312846408">Zaten bir cüzdanınız var mı?</translation>
 <translation id="772643556080081594">Sadece izleme cüzdanına ihtiyacım var</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave ve Brave logosu, Brave Software, Inc.'in tescilli markalarıdır. Diğer ürün isimleri ve logoları, ilgili şirketlerin tescilli markaları olabilir. Tüm hakları saklıdır.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave ve Brave logosu, Brave Software, Inc.'in tescilli markalarıdır. Diğer ürün isimleri ve logoları, ilgili şirketlerin tescilli markaları olabilir. Tüm hakları saklıdır.</translation>
 <translation id="7501957181231305652">veya</translation>
 <translation id="375882617301124395">Kripto cüzdanınızı yedekleyin</translation>
 <translation id="5024543173656851695">Kurtarma sözcüklerimi kaybedersem kripto cüzdanıma erişemeyeceğimi anlıyorum.</translation>
@@ -947,6 +939,11 @@
 <translation id="4362717653795263052">Ana kripto hesaplarını geri yükle</translation>
 <translation id="3038077262567136741">Brave cüzdanı kripto hesabınızı geri yüklemek için kurtarma cümlenizi girin.</translation>
 <translation id="955918646509748368">Girilen kurtarma cümlesi geçersiz.</translation>
+<translation id="7496330898672236908">Bu kurtarma ifadesi cüzdanınızla eşleşmiyor. İfadeyi kontrol edip tekrar deneyin.</translation>
+<translation id="3798792138617904098">İçe aktarılan hesaplar kaldırılsın mı?</translation>
+<translation id="2960631345291747230">İçe aktarılan hesaplar kurtarma ifadenizle yedeklenmez. Bu hesaplar Brave Cüzdan'dan kaldırılacaktır ve özel anahtarlarını yedeklemediyseniz fonlarına erişiminizi kalıcı olarak kaybedebilirsiniz.</translation>
+<translation id="8898583604592472741">Hesapları kaldır</translation>
+<translation id="1577629163207045190">Onaylamak için "<ph name="CONFIRMATION_PHRASE"/>" yazın.</translation>
 <translation id="8107437138787377150">Kurtarma cümlesini panodan yapıştır</translation>
 <translation id="4811736040444856406">Kurtarma ifadesini göster</translation>
 <translation id="4359319875297001084">Eski Brave kripto cüzdanlarından içe aktarılsın mı?</translation>
@@ -1047,6 +1044,8 @@
 <translation id="42126664696688958">Dışarı Aktar</translation>
 <translation id="1366855498335432549">Para Yatır</translation>
 <translation id="3852653589653889099">Hesabı gizle</translation>
+<translation id="7894551779794125350">Hesabı göster</translation>
+<translation id="4905092798795191201">Göster</translation>
 <translation id="790104325876206743">Hesap ayarları</translation>
 <translation id="8856844353253421399">Son güncelleme: <ph name="TIME_AGO"/> önce</translation>
 <translation id="6322030314101903925">Kullanılabilir varlık yok</translation>
@@ -1084,13 +1083,6 @@
 <translation id="3586931643579894722">Ayrıntıları gizle</translation>
 <translation id="7702907602086592255">Alan adı</translation>
 <translation id="3586752056660754651">İmza</translation>
-<translation id="4217653732094303705">Herkese açık şifreleme anahtarı</translation>
-<translation id="3484981968509595506">Bir DApp, açık şifreleme anahtarınızı istiyor</translation>
-<translation id="2300240008330189182"><ph name="URL"/> cüzdanınızın herkese açık şifreleme anahtarını istiyor. Bu anahtarı vermeyi kabul ederseniz, site size şifreli mesajlar yazabilir.</translation>
-<translation id="3340247553212049934">Ver</translation>
-<translation id="1619778919922494944">Bu DApp talebinizi tamamlamak için bu mesajı okumak istiyor</translation>
-<translation id="714506544401754321">Mesajı çöz</translation>
-<translation id="5039804452771397117">İzin ver</translation>
 <translation id="9032898664193335413">Bu uygulamanın size ait <ph name="TOKEN_SYMBOL"/> parasını harcamasına izin vermek istiyor musunuz?</translation>
 <translation id="854606191596163710">Bu izni vererek, bu uygulamanın hesabınızdaki <ph name="VALUE"/> parasını çekmesine ve sizin için işlemleri otomatikleştirmesine izin vermiş olursunuz.</translation>
 <translation id="8786100550345425552">İzinleri düzenle</translation>
@@ -1299,6 +1291,12 @@
 <translation id="4642769870132666012">Sonraki işlem</translation>
 <translation id="6917555475950364314">Önceki işlem</translation>
 <translation id="5305367377612487857"><ph name="QUEUE_LENGTH"/> işlemi reddet</translation>
+<translation id="4710049353908799000">Tümü için onay ver</translation>
+<translation id="2796975414977418832">Bu, aşağıdaki harcayıcının bu koleksiyondaki sahip olduğunuz tüm NFT'leri aktarmasına izin verir. Buna daha sonra alacağınız NFT'ler de dahildir.</translation>
+<translation id="1056898198331236512">Uyarı</translation>
+<translation id="5152736799984934236">Bu siteye tüm NFT'lerinize erişim verilsin mi?</translation>
+<translation id="8574800409133185056"><ph name="ADDRESS"/> adresinin bu cüzdandaki, daha sonra alacaklarınız dahil tüm NFT'leri aktarmasına izin vermek üzeresiniz.</translation>
+<translation id="6303123556343351243">Yine de onayla</translation>
 <translation id="4378475168089649292">Blok zinciri</translation>
 <translation id="1904295039023858291">Token standardı</translation>
 <translation id="9033453977881595182">Token Kimliği</translation>
@@ -1739,7 +1737,6 @@
 <translation id="9136462955850040542">Solana (SPL) ve Ethereum (ERC-721) üzerinden NFT'lerle uyumludur</translation>
 <translation id="137671950541962857">Toplanan</translation>
 <translation id="8849001918648564819">Gizli</translation>
-<translation id="4905092798795191201">Göster</translation>
 <translation id="6167809958646114660">Cüzdanda gösterme</translation>
 <translation id="6948667383954749033">Gereksiz değil olarak işaretle</translation>
 <translation id="5810047320613496595">Gereksiz</translation>
@@ -1897,6 +1894,19 @@
 <translation id="1591562245178063882">Bu ay</translation>
 <translation id="2781977263564899470">Fiziksel kart edinin</translation>
 <translation id="3388543273143324626">Mağazalarda ve ATM'lerde kullanın</translation>
+<translation id="1985213995572254005">Kartı doğrula</translation>
+<translation id="2337014485668045971">Kart numaralarını görmeden veya Brave Ödüller Kartınızla harcama yapmadan önce Brave'in kimliğinizi doğrulaması gerekir. Bu yaklaşık 2 dakika sürer.</translation>
+<translation id="2132090614799678284">Kartın verilmesi için gerekli</translation>
+<translation id="2354133342061642694">Tüm banka kartlarındakiyle aynı kimlik doğrulaması; böylece Brave Ödüller bakiyenizden yalnızca siz harcama yapabilirsiniz.</translation>
+<translation id="2340304584696196212">Fotoğraflı kimlik ve selfie</translation>
+<translation id="7719863206024859058">Birkaç bilgi girin, pasaportunuzun veya ehliyetinizin fotoğrafını çekin ve bir selfie çekin.</translation>
+<translation id="7244819353903542664">Yeni bir sekmede devam eder</translation>
+<translation id="3250021779826199434">İşlemi orada tamamlayın, ardından Brave Cüzdan'ı yeniden açın. Onaylanan doğrulama, bu karttaki kart numaralarının kilidini açar.</translation>
+<translation id="2605643000790781969">Tarayıcınız. Cüzdanınız. Paranız.</translation>
+<translation id="1926189282107219647">Brave Cüzdan; kartlarınızı, kriptonuzu ve Ödüllerinizi bir arada tutar. Brave Ödüller Kartınız, Mastercard'ın kabul edildiği her yerde çalışır. Kendi saklamalı bir cüzdan olarak Ethereum, EVM zincirleri, Solana, Filecoin, Bitcoin ve daha fazlasını destekler.</translation>
+<translation id="983684149370309991">Yeni bir hesapla başlayın</translation>
+<translation id="4607493634052853691">Brave Cüzdan'ı dakikalar içinde kurun.</translation>
+<translation id="7030074826345647106">Herhangi bir cüzdandan kurtarma cümlesini içe aktarın.</translation>
 <translation id="3155170474926428993">Tor Launcher</translation>
 <translation id="3745016858329272300">Genel Bilgi</translation>
 <translation id="4045404575593562245">Tor Denetimi Olayları</translation>
@@ -2241,13 +2251,12 @@
 <translation id="3934503473603661122">Merhaba, ben Leo. Brave tarafından geliştirilen bir yapay zeka asistanıyım. Amazon Bedrock üzerinde çalışan, xAI'nin öncü akıl yürütme modeli Grok 4.7 ile çalışıyorum. Grok 4.7, Brave'in güvenli AWS altyapısı üzerinden sunulmaktadır.<ph name="LINK_BEFORE"/>Daha fazla bilgi<ph name="LINK_AFTER"/></translation>
 <translation id="8983215701788462580">Merhaba, ben Leo. Brave tarafından geliştirilen bir yapay zeka asistanıyım. Amazon Bedrock üzerinde çalışan, OpenAI'nin hızlı ve düşük gecikmeli modeli GPT Luna ile çalışıyorum. GPT Luna, Brave'in güvenli AWS altyapısı üzerinden sunulmaktadır.<ph name="LINK_BEFORE"/>Daha fazla bilgi<ph name="LINK_AFTER"/></translation>
 <translation id="5278969721580944810">Merhaba, ben Leo. Brave tarafından geliştirilen bir yapay zeka asistanıyım. Amazon Bedrock Mantle üzerinde çalışan, OpenAI'nin dengeli üretim modeli GPT 5.6 Terra ile çalışıyorum. GPT 5.6 Terra, Brave'in güvenli AWS altyapısı üzerinden sunulmaktadır.<ph name="LINK_BEFORE"/>Daha fazla bilgi<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">Merhaba, ben Leo. Brave tarafından tamamen yerel olarak barındırılan bir yapay zeka asistanıyım. Mistral tarafından birçok alanda yüksek performans göstermesi ve uygulanabilir olması için geliştirilen Mistral Large modeliyle çalışıyorum. Mistral Large, Brave'in kendi güvenli altyapısı üzerinde barındırılmaktadır.<ph name="LINK_BEFORE"/>Daha fazla bilgi<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">Merhaba, ben Leo. Brave tarafından tamamen yerel olarak barındırılan bir yapay zeka asistanıyım. Anthropic'in sohbet ve metin işleme görevleri için geliştirdiği Claude Haiku modeliyle çalışıyorum. Claude Haiku, Brave'in kendi güvenli altyapısı üzerinde barındırılmaktadır.<ph name="LINK_BEFORE"/>Daha fazla bilgi<ph name="LINK_AFTER"/></translation>
 <translation id="5475035333915581972">Merhaba, ben Leo. Brave tarafından geliştirilen bir yapay zeka asistanıyım. Alibaba Cloud tarafından birçok alanda yüksek performans göstermesi ve uygulanabilir olması için geliştirilen Qwen 3.8 Flash Next modeliyle çalışıyorum. Qwen 3.8 Flash Next, Brave'in kendi güvenli altyapısı üzerinde barındırılmaktadır.<ph name="LINK_BEFORE"/>Daha fazla bilgi<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">Merhaba, ben Leo. Brave tarafından tamamen yerel olarak barındırılan bir yapay zeka asistanıyım. Deepseek tarafından birçok alanda yüksek performans göstermesi ve uygulanabilir olması için geliştirilen Deepseek V3.2 modeliyle çalışıyorum. Deepseek V3.2, Brave'in kendi güvenli altyapısı üzerinde barındırılmaktadır.<ph name="LINK_BEFORE"/>Daha fazla bilgi<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">Merhaba, ben Leo. Brave tarafından geliştirilen bir yapay zeka asistanıyım. Z.ai tarafından birçok kullanım senaryosunda yüksek performans göstermesi ve uygulanabilir olması için oluşturulan GLM 5.3 modeliyle çalışıyorum. GLM 5.3, Brave'in kendi güvenli altyapısı üzerinde barındırılmaktadır.<ph name="LINK_BEFORE"/>Daha fazla bilgi<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">Merhaba, ben Leo. Brave tarafından tamamen yerel olarak barındırılan bir yapay zeka asistanıyım. Anthropic'in sohbet ve metin işleme görevleri için geliştirdiği Claude Opus modeliyle çalışıyorum. Claude Opus, Brave'in kendi güvenli altyapısı üzerinde barındırılmaktadır.<ph name="LINK_BEFORE"/>Daha fazla bilgi<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">Merhaba, ben Leo. Brave tarafından tamamen yerel olarak barındırılan bir yapay zeka asistanıyım. Zhipu AI tarafından birçok alanda yüksek performans göstermesi ve uygulanabilir olması için geliştirilen GLM-4-7-Flash modeliyle çalışıyorum. GLM-4-7-Flash, Brave'in kendi güvenli altyapısı üzerinde barındırılmaktadır.<ph name="LINK_BEFORE"/>Daha fazla bilgi<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">Merhaba, ben Leo. Brave tarafından tamamen yerel olarak barındırılan bir yapay zeka asistanıyım. Moonshot AI tarafından birçok alanda yüksek performans göstermesi ve uygulanabilir olması için geliştirilen Kimi K2.5 modeliyle çalışıyorum. Kimi K2.5, Brave'in kendi güvenli altyapısı üzerinde barındırılmaktadır.<ph name="LINK_BEFORE"/>Daha fazla bilgi<ph name="LINK_AFTER"/></translation>
-<translation id="3484076625906498634">Merhaba, ben Leo. Brave tarafından tamamen yerel olarak barındırılan bir yapay zeka asistanıyım. NVIDIA tarafından birçok alanda yüksek performans göstermesi ve uygulanabilir olması için geliştirilen Nemotron Nano 3 30B modeliyle çalışıyorum. Nemotron Nano 3 30B, Brave'in kendi güvenli altyapısı üzerinde barındırılmaktadır.<ph name="LINK_BEFORE"/>Daha fazla bilgi<ph name="LINK_AFTER"/></translation>
 <translation id="2965634373697869601">Merhaba, ben Leo. Brave tarafından tamamen yerel olarak barındırılan bir yapay zeka asistanıyım. Brave tarafından web sayfalarını özetlemek üzere geliştirilen Brave Ocelot modeliyle çalışıyorum. Brave Ocelot, Brave'in kendi güvenli altyapısı üzerinde barındırılmaktadır.<ph name="LINK_BEFORE"/>Daha fazla bilgi<ph name="LINK_AFTER"/></translation>
 <translation id="963346402440669081">Premium</translation>
 <translation id="5807427080183870259">Yerel</translation>
@@ -2387,8 +2396,8 @@
 <translation id="7465032796278724624">NEAR AI TEE ile Doğrulanabilir Gizlilik</translation>
 <translation id="8782867266498869301">Görev için en iyi olanı kullanmak üzere model dinamik olarak değişir</translation>
 <translation id="7348809809749151120">Hızlı • Arama</translation>
+<translation id="7711013627639951065">Hızlı • Arama • Görüntü • Araçlar</translation>
 <translation id="3213834013136637671">Arama • Görüntü</translation>
-<translation id="2793458212460902934">Hızlı • Arama • Araçlar</translation>
 <translation id="5276681919620506371">Arama • Araçlar</translation>
 <translation id="7434375176361995333">Özetler • Hızlı</translation>
 <translation id="3965507912994218570">Leo ayarları</translation>
@@ -2449,6 +2458,7 @@
 <translation id="6671495933530132209">Resmi kopyala</translation>
 <translation id="6864459304226931083">Resmi indir</translation>
 <translation id="6323406350879995440">Sekmede aç</translation>
+<translation id="7937103756031239024">Tüm dosyaları indir</translation>
 <translation id="6332876390231524389">Mevcut sekme içerikleri</translation>
 <translation id="6397861830483632092">Açık sekmeler…</translation>
 <translation id="802080272588201037">Yer İmleri…</translation>
@@ -2461,6 +2471,8 @@
 <translation id="6287023598025162715">Yeni sohbet</translation>
 <translation id="7230502562132448519">Sohbetleri filtrele</translation>
 <translation id="821070843380699990">Lütfen farklı bir sorgu deneyin</translation>
+<translation id="241415280196701326">Son çalışma alanları</translation>
+<translation id="5388053981690151266">Bu çalışma alanında yeni sohbet</translation>
 <translation id="7097822247923237815">Geçici sohbet</translation>
 <translation id="7481750859362986254">Bu sohbet, geçmişinize kaydedilmeyecek veya Leo'nun herhangi bir özelleştirme veya anısını kullanmayacaktır.</translation>
 <translation id="4238305333951712482">Bellek güncellendi: <ph name="MEMORY_CONTENT"/></translation>
@@ -2485,7 +2497,9 @@
 <translation id="8266605059880650542">Sayfa hakkında daha sonra kullanmak üzere bazı bilgileri not etme</translation>
 <translation id="5103625298494362646">Aracı modu, araç desteğine sahip modellerle çalışır. Uyumlu olmayan modeller bu listede gizlenmiştir.</translation>
 <translation id="3397808797783614750">AI'nin sizin için otomatik olarak gezinmesine izin vermek, gizliliğiniz, mali durumunuz ve çevrimiçi iletişimleriniz açısından zararlı, istenmeyen sonuçlara neden olabilir. <ph name="LINK_BEFORE"/>Daha fazla bilgi<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Leo AI tarama</translation>
 <translation id="4522025297473237294">Güvenlik uyarısı</translation>
+<translation id="717245811623757038">Araç izni isteği</translation>
 <translation id="6077070599873946984">Brave AI aşağıdakiler için izninize ihtiyaç duyuyor: <ph name="TOOL_LABEL"/></translation>
 <translation id="908175046303050847">Brave AI, **<ph name="SITE_ORIGIN"/>** üzerinde **<ph name="TOOL_NAME"/>** çalıştırmak istiyor</translation>
 <translation id="4163837693685963037">İşlem, talebinizle potansiyel olarak uyumsuz olarak algılandı:</translation>
@@ -2618,6 +2632,8 @@
 <translation id="2910653812138226931">Yeni sekme sayfası reklamları Brave'in ücretsiz kalmasına yardımcı olur. <ph name="SITE_NAME"/> kullanıyorsanız, Brave'in misyonunu destekliyorsunuz. İstediğiniz zaman devre dışı bırakabilirsiniz. <ph name="LINK_BEGIN"/>Daha fazla bilgi edinin<ph name="LINK_END"/>.</translation>
 <translation id="5810241219736298115">Yeni sekme sayfası reklamları Brave'in ücretsiz kalmasına yardımcı olur. Bunları kullanıyorsanız, Brave'in misyonunu destekliyorsunuz. <ph name="LINK_BEGIN"/>Daha fazla bilgi edinin<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">İSTATİSTİKLER</translation>
+<translation id="1368293912421988271">Sponsorlu</translation>
+<translation id="149263073689134304">Brave'in bağımsız, kullanıcı öncelikli bir Web oluşturma misyonunu Sponsorlu Reklamlarla destekleyin. Reklam performansını sizi tanımlamadan, gizli bir şekilde ölçüyoruz. <ph name="LINK_BEGIN"/>Daha fazla bilgi/Vazgeçme seçenekleri<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Brave Talk ile şifreli video görüşmeleri</translation>
 <translation id="2671474274417808910">Gizlilik Öncelikli Aramalar</translation>
 <translation id="2100665198270190500">TALK</translation>
@@ -2670,6 +2686,7 @@
 <translation id="1896472873031845605">Genel Ayarlar</translation>
 <translation id="7205939464631857223">Engellenen tüm öğeleri temizle</translation>
 <translation id="3440043456924990296">Kuruluş tarafından yönetilen ayarlar</translation>
+<translation id="5039804452771397117">İzin ver</translation>
 <translation id="7053983685419859001">Engelle</translation>
 <translation id="5716230673298034837">Hepsine izin ver</translation>
 <translation id="5279600392753459966">Tümünü engelle</translation>
@@ -2952,6 +2969,7 @@ Hadi sizi bağlayalım!</translation>
 <translation id="7858444547014304753">Geçersiz satın alma kimliği</translation>
 <translation id="2016076837307423164">Kimlik bilgileri alınamadı</translation>
 <translation id="3890481923176188801">Satın alma bulunamadı</translation>
+<translation id="8025164445716957021">Brave Özeti</translation>
 <translation id="5713644099811900409">Brave Hesabı</translation>
 <translation id="2906576968270573525">Giriş yapın veya bir Brave hesabı oluşturun</translation>
 <translation id="6972754398087986839">Başlayın</translation>

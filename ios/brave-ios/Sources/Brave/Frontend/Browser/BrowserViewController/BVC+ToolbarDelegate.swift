@@ -463,7 +463,9 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
   }
 
   func presentBraveShieldsView() {
-    guard let selectedTab = tabManager.selectedTab, var url = selectedTab.visibleURL else { return }
+    guard let selectedTab = tabManager.selectedTab, var url = selectedTab.lastCommittedURL else {
+      return
+    }
     if let internalURL = InternalURL(url) {
       guard let orignalURL = internalURL.url.strippedInternalURL else { return }
       url = orignalURL
@@ -473,6 +475,7 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
     }
 
     weak var weakShieldsPanelVC: UIViewController?
+    weak var weakShieldsPanelViewModel: ShieldsPanelViewModel?
     let shieldsPanelActionHandler: (ShieldsPanelAction) -> Void = {
       [weak self, weak selectedTab] action in
       guard let self, let selectedTab else { return }
@@ -491,6 +494,26 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
         weakShieldsPanelVC?.dismiss(animated: true) {
           self.shredData(for: url, in: selectedTab)
         }
+      case .blockElement:
+        weakShieldsPanelVC?.dismiss(animated: true) {
+          selectedTab.elementPickerTabHelper?.showPicker()
+        }
+      case .clearBlockedElements:
+        Task {
+          weakShieldsPanelViewModel?.isClearingBlockedElements = true
+          defer {
+            weakShieldsPanelViewModel?.isClearingBlockedElements = false
+          }
+          let storage = CustomFilterListStorage.shared
+          do {
+            try await storage.clearBlockedElements(for: url)
+          } catch {
+            Logger.module.error("Failed to clear blocked elements: \(error.localizedDescription)")
+          }
+          weakShieldsPanelViewModel?.hasBlockedElements = await storage.hasBlockedElements(for: url)
+          weakShieldsPanelVC?.dismiss(animated: true)
+          selectedTab.reload()
+        }
       case .openURLInNewTab(let url):
         weakShieldsPanelVC?.dismiss(animated: true) {
           self.tabManager.addTabAndSelect(
@@ -502,32 +525,29 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
       }
     }
     if FeatureList.kShowUpdatedShieldsPanel.enabled {
+      let viewModel = ShieldsPanelViewModel(
+        tab: selectedTab,
+        stats: selectedTab.contentBlocker?.$stats.eraseToAnyPublisher()
+          ?? Just(.init()).eraseToAnyPublisher(),
+        blockedRequests: selectedTab.contentBlocker?.$blockedRequests.map(Array.init)
+          .eraseToAnyPublisher() ?? Just([]).eraseToAnyPublisher(),
+        isShredEnabled: FeatureList.kBraveShredFeature.enabled
+      )
+      weakShieldsPanelViewModel = viewModel
+      Task { [weak viewModel] in
+        let hasBlockedElements = await CustomFilterListStorage.shared.hasBlockedElements(for: url)
+        viewModel?.hasBlockedElements = hasBlockedElements
+      }
       let shieldsPanelViewController = ShieldsPanelViewController(
         url: url,
-        viewModel: ShieldsPanelViewModel(
-          tab: selectedTab,
-          stats: selectedTab.contentBlocker?.$stats.eraseToAnyPublisher()
-            ?? Just(.init()).eraseToAnyPublisher(),
-          blockedRequests: selectedTab.contentBlocker?.$blockedRequests.map(Array.init)
-            .eraseToAnyPublisher() ?? Just([]).eraseToAnyPublisher(),
-          isShredEnabled: FeatureList.kBraveShredFeature.enabled
-        ),
+        viewModel: viewModel,
         action: shieldsPanelActionHandler
       )
       weakShieldsPanelVC = shieldsPanelViewController
-      if UIDevice.current.userInterfaceIdiom == .pad {
-        shieldsPanelViewController.modalPresentationStyle = .popover
-      }
       shieldsPanelViewController.popoverPresentationController?.sourceView =
         topToolbar.shieldsButton
       shieldsPanelViewController.popoverPresentationController?.sourceRect =
         topToolbar.shieldsButton.bounds
-      shieldsPanelViewController.popoverPresentationController?.popoverLayoutMargins = .init(
-        equalInset: 4
-      )
-      shieldsPanelViewController.popoverPresentationController?.permittedArrowDirections = [
-        .up, .down,
-      ]
       self.present(shieldsPanelViewController, animated: true)
     } else {
       let popover = PopoverController(
@@ -556,7 +576,8 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
     case .shareStats:
       let activityController =
         ShieldsActivityItemSourceProvider.shared.setupGlobalShieldsActivityController(
-          isPrivateBrowsing: tab.isPrivate
+          isPrivateBrowsing: tab.isPrivate,
+          shieldStats: shieldStats
         )
       activityController.popoverPresentationController?.sourceView = topToolbar.shieldsButton
       presentingViewController.present(activityController, animated: true, completion: nil)
@@ -652,6 +673,13 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
       action: #selector(SettingsNavigationController.done)
     )
     self.present(container, animated: true)
+  }
+
+  func showCustomFilterListEditor() {
+    let controller = UIHostingController(rootView: CustomFilterListEditor())
+    controller.modalPresentationStyle =
+      UIDevice.current.userInterfaceIdiom == .phone ? .pageSheet : .formSheet
+    present(controller, animated: true)
   }
 
   func shredData(for url: URL, in tab: some TabState) {
@@ -1088,7 +1116,7 @@ extension BrowserViewController: ToolbarDelegate {
   }
 
   func tabToolbarDidSelectShredSiteData(_ tabToolbar: ToolbarProtocol) {
-    guard let tab = tabManager.selectedTab, let url = tab.visibleURL else { return }
+    guard let tab = tabManager.selectedTab, let url = tab.lastCommittedURL else { return }
     let alert = UIAlertController.shredDataAlert(url: url) { [weak self] _ in
       self?.shredData(for: url, in: tab)
     }
@@ -1187,8 +1215,6 @@ extension BrowserViewController: ToolbarDelegate {
 
     if let popoverPresentation = alert.popoverPresentationController {
       popoverPresentation.sourceView = sourceView
-      popoverPresentation.sourceRect =
-        .init(x: sourceView.frame.width / 2, y: sourceView.frame.height, width: 1, height: 1)
     }
 
     present(alert, animated: true)
@@ -1213,6 +1239,7 @@ extension BrowserViewController: ToolbarDelegate {
     _ tabToolbar: ToolbarProtocol,
     direction: UISwipeGestureRecognizer.Direction
   ) {
+    if !Preferences.General.toolbarGesturesEnabled.value { return }
     let tabs = tabManager.tabsForCurrentMode
     guard let selectedTab = tabManager.selectedTab,
       let index = tabs.firstIndex(where: { $0 === selectedTab })

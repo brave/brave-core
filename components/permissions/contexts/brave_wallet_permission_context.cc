@@ -12,6 +12,7 @@
 #include "base/barrier_callback.h"
 #include "base/check.h"
 #include "base/strings/string_util.h"
+#include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/permission_utils.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/permissions/permission_lifetime_utils.h"
@@ -72,24 +73,8 @@ void AggregatePermissionResults(
   std::move(callback).Run(std::move(allowed_accounts));
 }
 
-std::optional<RequestType> GetWalletRequestType(
-    ContentSettingsType content_settings_type) {
-  switch (content_settings_type) {
-    case ContentSettingsType::BRAVE_ETHEREUM:
-      return RequestType::kBraveEthereum;
-    case ContentSettingsType::BRAVE_SOLANA:
-      return RequestType::kBraveSolana;
-    case ContentSettingsType::BRAVE_CARDANO:
-      return RequestType::kBraveCardano;
-    case ContentSettingsType::BRAVE_POLKADOT:
-      return RequestType::kBravePolkadot;
-    default:
-      return std::nullopt;
-  }
-}
-
 bool IsWalletPermissionForAccount(const ContentSettingsPattern& pattern,
-                                  RequestType request_type,
+                                  ContentSettingsType type,
                                   const std::string& account) {
   if (!pattern.MatchesSingleOrigin()) {
     return false;
@@ -102,7 +87,7 @@ bool IsWalletPermissionForAccount(const ContentSettingsPattern& pattern,
 
   std::string stored_account;
   return brave_wallet::ParseRequestingOriginFromSubRequest(
-             request_type, url::Origin::Create(representative_url), nullptr,
+             type, url::Origin::Create(representative_url), nullptr,
              &stored_account) &&
          base::EqualsCaseInsensitiveASCII(stored_account, account);
 }
@@ -211,13 +196,11 @@ void BraveWalletPermissionContext::RequestWalletPermissions(
     return;
   }
 
-  RequestType request_type = ContentSettingsTypeToRequestType(
-      PermissionUtil::PermissionTypeToContentSettingsTypeSafe(permission));
-
   std::vector<url::Origin> addresses_with_origin;
   for (auto& address : addresses) {
     if (auto origin_with_address = brave_wallet::GetSubRequestOrigin(
-            request_type, requesting_origin, address)) {
+            PermissionUtil::PermissionTypeToContentSettingsTypeSafe(permission),
+            requesting_origin, address)) {
       addresses_with_origin.push_back(std::move(*origin_with_address));
     }
   }
@@ -235,7 +218,8 @@ void BraveWalletPermissionContext::RequestWalletPermissions(
     content::PermissionRequestDescription desc(
         content::PermissionDescriptorUtil::
             CreatePermissionDescriptorForPermissionTypes({permission}),
-        rfh->HasTransientUserActivation(), origin_with_address.GetURL());
+        rfh->HasTransientUserActivation());
+    desc.requesting_origin = origin_with_address.GetURL();
 
     // This gives high priority to request and avoids reordering.
     desc.embedded_permission_request_descriptor =
@@ -249,36 +233,47 @@ void BraveWalletPermissionContext::RequestWalletPermissions(
 }
 
 // static
-std::optional<std::vector<std::string>>
+std::vector<brave_wallet::mojom::AccountIdPtr>
 BraveWalletPermissionContext::GetAllowedAccounts(
-    blink::PermissionType permission,
     content::RenderFrameHost* rfh,
-    const std::vector<std::string>& addresses) {
+    const std::vector<brave_wallet::mojom::AccountIdPtr>& accounts) {
   if (!rfh) {
-    return std::nullopt;
+    return {};
   }
 
   // Fail if there is no last committed URL yet
   auto* web_contents = content::WebContents::FromRenderFrameHost(rfh);
   if (web_contents->GetPrimaryMainFrame()->GetLastCommittedURL().is_empty()) {
-    return std::vector<std::string>();
+    return {};
   }
 
   content::PermissionControllerDelegate* delegate =
       web_contents->GetBrowserContext()->GetPermissionControllerDelegate();
   if (!delegate) {
-    return std::nullopt;
+    return {};
   }
 
-  const ContentSettingsType content_settings_type =
-      PermissionUtil::PermissionTypeToContentSettingsTypeSafe(permission);
-
-  std::vector<std::string> allowed_accounts;
+  std::vector<brave_wallet::mojom::AccountIdPtr> allowed_accounts;
   url::Origin origin = url::Origin::Create(rfh->GetLastCommittedURL());
-  for (const auto& address : addresses) {
+  for (const auto& account : accounts) {
+    auto content_settings_type =
+        brave_wallet::CoinTypeToContentSettingsType(account->coin);
+    if (!content_settings_type) {
+      continue;
+    }
+    const blink::PermissionType permission =
+        PermissionUtil::ContentSettingsTypeToPermissionType(
+            *content_settings_type);
+    // Per-account grants live on a separate sub-request origin, so a block on
+    // the origin or a global block must be checked explicitly.
+    if (IsPermissionDenied(permission, web_contents->GetBrowserContext(),
+                           origin)) {
+      continue;
+    }
+
     auto sub_request_origin = brave_wallet::GetSubRequestOrigin(
-        ContentSettingsTypeToRequestType(content_settings_type), origin,
-        address);
+        *content_settings_type, origin,
+        brave_wallet::GetAccountPermissionIdentifier(account));
     if (sub_request_origin) {
       // `GetPermissionResultForEmbeddedRequester` allows us to specify
       // `requesting_origin` instead of obtaining it from `rfh`.
@@ -291,7 +286,7 @@ BraveWalletPermissionContext::GetAllowedAccounts(
               .status;
 
       if (status == blink::mojom::PermissionStatus::GRANTED) {
-        allowed_accounts.push_back(address);
+        allowed_accounts.push_back(account.Clone());
       }
     }
   }
@@ -335,8 +330,8 @@ bool BraveWalletPermissionContext::AddPermission(
   const ContentSettingsType content_settings_type =
       PermissionUtil::PermissionTypeToContentSettingsTypeSafe(permission);
 
-  auto origin_wallet_address = brave_wallet::GetSubRequestOrigin(
-      ContentSettingsTypeToRequestType(content_settings_type), origin, account);
+  auto origin_wallet_address =
+      brave_wallet::GetSubRequestOrigin(content_settings_type, origin, account);
   if (!origin_wallet_address) {
     return false;
   }
@@ -372,8 +367,8 @@ bool BraveWalletPermissionContext::HasPermission(
   const ContentSettingsType content_settings_type =
       PermissionUtil::PermissionTypeToContentSettingsTypeSafe(permission);
 
-  auto origin_wallet_address = brave_wallet::GetSubRequestOrigin(
-      ContentSettingsTypeToRequestType(content_settings_type), origin, account);
+  auto origin_wallet_address =
+      brave_wallet::GetSubRequestOrigin(content_settings_type, origin, account);
   if (!origin_wallet_address) {
     return false;
   }
@@ -402,8 +397,8 @@ bool BraveWalletPermissionContext::ResetPermission(
   const ContentSettingsType content_settings_type =
       PermissionUtil::PermissionTypeToContentSettingsTypeSafe(permission);
 
-  auto origin_wallet_address = brave_wallet::GetSubRequestOrigin(
-      ContentSettingsTypeToRequestType(content_settings_type), origin, account);
+  auto origin_wallet_address =
+      brave_wallet::GetSubRequestOrigin(content_settings_type, origin, account);
   if (!origin_wallet_address) {
     return false;
   }
@@ -458,18 +453,17 @@ void BraveWalletPermissionContext::ResetPermissionsForAccount(
     content::BrowserContext* context,
     ContentSettingsType content_settings_type,
     const std::string& account) {
-  auto request_type = GetWalletRequestType(content_settings_type);
-  if (!request_type || account.empty()) {
+  if (account.empty()) {
     return;
   }
 
   HostContentSettingsMap* map =
       PermissionsClient::Get()->GetSettingsMap(context);
   map->ClearSettingsForOneTypeWithPredicate(
-      content_settings_type, [request_type = *request_type, &account](
+      content_settings_type, [content_settings_type, &account](
                                  const ContentSettingPatternSource& setting) {
         return IsWalletPermissionForAccount(setting.primary_pattern,
-                                            request_type, account);
+                                            content_settings_type, account);
       });
 }
 

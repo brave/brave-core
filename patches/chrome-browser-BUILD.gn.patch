@@ -1,16 +1,32 @@
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
-index f0f529901a3fcde87402a508a627cdfc2419be42..18d28c041cf4f08eef35d03ea069f4a086996310 100644
+index 6685f31e8e4bc327e44c63faf04cfaa298826edc..53f965ce697caaf0c8d110cfdf221bfb6c411cf3 100644
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -2212,6 +2212,7 @@ source_set("browser") {
-   public_deps = [
+@@ -1088,6 +1088,7 @@ source_set("core") {
+     ":unexpire_flags",
+     ":universal_web_contents_observers",
+     "//base/allocator:buildflags",
++    "//brave/browser:brave_global_features",
+     "//build/config/linux/dbus:buildflags",
+     "//chrome/browser/accessibility",
+     "//chrome/browser/accessibility/accessibility_prefs",
+@@ -1462,6 +1463,7 @@ source_set("core") {
+     "//ui/webui/resources/cr_components/color_change_listener:mojom",
+     "//ui/webui/tracked_element",
+   ]
++  deps += [ "//brave/components/v8/buildflags" ]
+ 
+   if (enable_webui_ntp) {
+     deps += [
+@@ -2236,6 +2238,7 @@ source_set("browser") {
      ":browser_features",
      ":buildflags",
+     ":primitives",
 +    "//brave/browser:core",
      "//chrome/browser/accessibility/accessibility_prefs",
      "//chrome/browser/browsing_data",
      "//chrome/browser/download",
-@@ -4119,7 +4120,7 @@ source_set("browser") {
+@@ -4144,7 +4147,7 @@ source_set("browser") {
  
    # TODO(https://crbug.com/356905053): Add more dependencies here and merge this
    # block with the `enable_extensions` block above.

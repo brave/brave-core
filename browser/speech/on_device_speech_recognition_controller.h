@@ -15,8 +15,9 @@
 #include "base/scoped_observation.h"
 #include "base/time/time.h"
 #include "base/timer/timer.h"
-#include "brave/browser/local_ai/background_web_contents_factory.h"
-#include "brave/components/local_ai/core/background_web_contents.h"
+#include "brave/browser/background_web_contents/background_web_contents_factory.h"
+#include "brave/components/background_web_contents/core/background_web_contents.h"
+#include "brave/components/local_ai/core/on_device_speech_models_state.h"
 #include "brave/components/local_ai/core/on_device_speech_recognition.mojom.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/profiles/profile_manager_observer.h"
@@ -48,20 +49,27 @@ namespace speech {
 // crash, factory/session disconnect, or profile/contents destruction; the
 // next Start() restarts the pipeline. A Start() that arrives before kReady is
 // queued in pending_sessions_ and forwarded once Ready.
+//
+// The worker holds one model, the model on disk that serves the language of its
+// first session. The worker changes model only after the model on disk changes.
+// A Start() for the other model is refused while another session is connected.
+// When none is, StopWorker() returns to kIdle, so that the model leaves memory,
+// and a new worker starts with the other model.
 class OnDeviceSpeechRecognitionController
     : public local_ai::mojom::SpeechRecognitionFactoryHost,
       public local_ai::mojom::AsrSession,
-      public local_ai::BackgroundWebContents::Delegate,
+      public background_web_contents::BackgroundWebContents::Delegate,
       public ProfileObserver,
       public ProfileManagerObserver {
  public:
   // Creates the BackgroundWebContents that hosts the worker. Production binds
-  // this to local_ai::CreateBackgroundWebContents; tests inject a fake so the
-  // state machine can be driven without a renderer or profile. The delegate is
-  // passed weakly to match the factory's contract.
+  // this to background_web_contents::CreateBackgroundWebContents; tests inject
+  // a fake so the state machine can be driven without a renderer or profile.
+  // The delegate is passed weakly to match the factory's contract.
   using CreateBackgroundWebContentsCallback = base::RepeatingCallback<void(
-      base::WeakPtr<local_ai::BackgroundWebContents::Delegate> delegate,
-      local_ai::BackgroundWebContentsCreatedCallback created)>;
+      base::WeakPtr<background_web_contents::BackgroundWebContents::Delegate>
+          delegate,
+      background_web_contents::BackgroundWebContentsCreatedCallback created)>;
 
   static OnDeviceSpeechRecognitionController* Get();
 
@@ -83,6 +91,10 @@ class OnDeviceSpeechRecognitionController
   // the session.
   mojo::PendingRemote<local_ai::mojom::AsrSession> GetAsrSession();
 
+  size_t asr_session_count_for_testing() const {
+    return asr_session_receivers_.size();
+  }
+
   // Binds the FactoryHost receiver for the ORT worker WebUI.
   void BindFactoryHost(
       mojo::PendingReceiver<local_ai::mojom::SpeechRecognitionFactoryHost>
@@ -100,9 +112,10 @@ class OnDeviceSpeechRecognitionController
       mojo::PendingRemote<on_device_model::mojom::AsrStreamResponder> responder)
       override;
 
-  // local_ai::BackgroundWebContents::Delegate:
+  // background_web_contents::BackgroundWebContents::Delegate:
   void OnBackgroundContentsDestroyed(
-      local_ai::BackgroundWebContents::DestroyReason reason) override;
+      background_web_contents::BackgroundWebContents::DestroyReason reason)
+      override;
 
   // ProfileObserver:
   void OnProfileWillBeDestroyed(Profile* profile) override;
@@ -139,7 +152,8 @@ class OnDeviceSpeechRecognitionController
 
   void StartWorker();
   void OnBackgroundContentsCreated(
-      std::unique_ptr<local_ai::BackgroundWebContents> background_web_contents,
+      std::unique_ptr<background_web_contents::BackgroundWebContents>
+          background_web_contents,
       Profile* otr_profile);
   void OnStartupTimeout();
 
@@ -161,11 +175,19 @@ class OnDeviceSpeechRecognitionController
 
   void OnFactoryDisconnected();
   void OnAsrSessionDisconnected();
+  // Stops the worker and returns to kIdle. The AsrSessions stay connected.
+  void StopWorker();
+  // Stops the worker and drops every AsrSession, which the engines report as
+  // a recognition failure.
   void TearDown();
 
   CreateBackgroundWebContentsCallback create_background_web_contents_;
 
   State state_ = State::kIdle;
+
+  // The model the worker holds, or is starting with.
+  local_ai::OnDeviceSpeechModel model_ =
+      local_ai::OnDeviceSpeechModel::kEnglish;
 
   // Set once the profile manager is gone. TearDown() returns state_ to kIdle,
   // so this is what keeps a later Start() from booting a worker that has no
@@ -179,7 +201,8 @@ class OnDeviceSpeechRecognitionController
   base::ScopedObservation<ProfileManager, ProfileManagerObserver>
       profile_manager_observation_{this};
 
-  std::unique_ptr<local_ai::BackgroundWebContents> background_web_contents_;
+  std::unique_ptr<background_web_contents::BackgroundWebContents>
+      background_web_contents_;
 
   mojo::Receiver<local_ai::mojom::SpeechRecognitionFactoryHost>
       factory_host_receiver_{this};

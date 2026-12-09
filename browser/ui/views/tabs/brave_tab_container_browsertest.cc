@@ -8,8 +8,6 @@
 #include <algorithm>
 
 #include "base/location.h"
-#include "base/run_loop.h"
-#include "base/task/sequenced_task_runner.h"
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "brave/browser/ui/browser_commands.h"
@@ -45,7 +43,6 @@
 #include "ui/events/test/event_generator.h"
 #include "ui/views/accessibility/view_accessibility.h"
 #include "ui/views/animation/ink_drop.h"
-#include "ui/views/repeat_controller.h"
 #include "ui/views/view_utils.h"
 #include "ui/views/widget/widget_utils.h"
 #include "url/url_constants.h"
@@ -616,12 +613,10 @@ IN_PROC_BROWSER_TEST_F(
       browser_view()->GetNativeWindow());
   event_generator.MoveMouseTo(back->GetBoundsInScreen().CenterPoint());
   event_generator.PressLeftButton();
-  base::RunLoop run_loop;
-  base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
-      FROM_HERE, run_loop.QuitClosure(),
-      views::RepeatController::GetInitialWaitForTesting() +
-          views::RepeatController::GetRepeatingWaitForTesting() * 2);
-  run_loop.Run();
+  // The press scrolls one step; wait until the repeat timer scrolls further.
+  ASSERT_TRUE(base::test::RunUntil([&]() {
+    return before - container->GetScrollOffsetForTesting() > step;
+  }));
   event_generator.ReleaseLeftButton();
   StopAnimatingAndLayout();
 

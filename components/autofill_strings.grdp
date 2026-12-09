@@ -496,6 +496,9 @@
   <message name="IDS_AUTOFILL_ONE_TIME_PASSWORD_VOICE_OVER_A11Y_LABEL" desc="Voice over label for the one time password field.">
     Verification code: <ph name="OTP">$1<ex>123456</ex></ph>
   </message>
+  <message name="IDS_AUTOFILL_GMAIL_ONE_TIME_PASSWORD_VOICE_OVER_A11Y_LABEL" is_accessibility_with_no_ui="true" desc="Voice over label for a one-time password verification code retrieved from Gmail. $1 is the OTP verification code (e.g. 123456), and $2 is the sender email address (e.g. login@service.com).">
+    Verification code: <ph name="OTP">$1<ex>123456</ex></ph> from <ph name="EMAIL">$2<ex>login@service.com</ex></ph>
+  </message>
   <message name="IDS_AUTOFILL_A11Y_ANNOUNCE_FILLED_ONE_TIME_PASSWORD" desc="Accessibility announcement for when a one time password is autofilled.">
     Autofilled code
   </message>
@@ -733,6 +736,12 @@
   <message name="IDS_AUTOFILL_SHOPPING_TITLE" desc="Title for the Your saved info settings sub page that allows user to manage their list of saved shopping items. Sentence-Cased." formatter_data="android_java" translateable="false">
     Shopping
   </message>
+  <message name="IDS_AUTOFILL_OFFERS_AND_LOYALTY_CARDS_TITLE" desc="Title for the Your saved info settings sub page that allows user to manage their saved offers and loyalty cards from Google Wallet. Sentence-Cased.">
+    Offers and loyalty cards
+  </message>
+  <message name="IDS_AUTOFILL_OFFERS_TITLE" desc="The title of a chip on the Your saved info settings page that shows how many offers, such as promo codes, the user has saved in Google Wallet. Also the header of the list of these offers on the 'Offers and loyalty cards' settings page. Sentence-Cased.">
+    Offers
+  </message>
   <message name="IDS_AUTOFILL_TRAVEL_TITLE" desc="Title for the Your saved info settings sub page that allows user to manage their list of saved travel info. Sentence-Cased." formatter_data="android_java">
     Travel
   </message>
@@ -747,6 +756,12 @@
   </message>
   <message name="IDS_AUTOFILL_IDENTITY_DOCS_OPT_IN_TOGGLE_SUB_LABEL" desc="Sub-label for a toggle allowing users to opt into Autofill AI for identity docs. Sentence-Cased." formatter_data="android_java">
     Includes information such as passports and driver's licenses
+  </message>
+  <message name="IDS_AUTOFILL_OFFERS_AND_LOYALTY_CARDS_OPT_IN_TOGGLE_LABEL" desc="Label for a toggle allowing users to enable filling of their Google Wallet offers and loyalty cards. Sentence-Cased.">
+    Fill offers and loyalty cards
+  </message>
+  <message name="IDS_AUTOFILL_OFFERS_AND_LOYALTY_CARDS_OPT_IN_TOGGLE_SUB_LABEL" desc="Sub-label for a toggle allowing users to enable filling of their Google Wallet offers and loyalty cards. Sentence-Cased.">
+    Includes information such as promo codes and loyalty cards
   </message>
 
   <!-- TODO(crbug.com/498115758): Make this string translateable. -->
@@ -852,9 +867,6 @@
     <message name="IDS_AUTOFILL_POPUP_SEARCH_BAR_PASSWORDS_INPUT_PLACEHOLDER" desc="The placeholder of the autofill popup search bar input for passwords.">
       Search passwords
     </message>
-    <message name="IDS_AUTOFILL_AT_MEMORY_POPUP_SEARCH_BAR_PLACEHOLDER" desc="Main action pattern for enhanced autofill. It functions as a concise command or header explaining that Brave will locate relevant information and insert it into a form.">
-      Find and fill
-    </message>
 
     <message name="IDS_AUTOFILL_POPUP_SEARCH_BAR_PASSWORDS_NOT_FOUND" desc="On the autofill popup for paswords, the label to be used when no passwords matching user's request were found.">
       No passwords found
@@ -890,41 +902,17 @@
   <message name="IDS_AUTOFILL_AT_MEMORY_NO_DATA" desc="Message shown when no data is found in AtMemory search." translateable="false">
     Couldn't find this info
   </message>
-  <message name="IDS_AUTOFILL_AT_MEMORY_AI_DISCLOSURE" desc="The text shown at the bottom of the AtMemory search popup to set user expectations regarding potential incorrect suggestions. $1 is the link text." translateable="false">
-    Gemini is AI and can make mistakes. <ph name="LEARN_MORE">$1</ph>
-  </message>
-  <message name="IDS_AUTOFILL_AT_MEMORY_AI_DISCLOSURE_LINK" desc="Link text for the AI disclosure that points to a settings page." translateable="false">
-    More about relevant data sent to Brave
-  </message>
-  <message name="IDS_AUTOFILL_AT_MEMORY_SHORTCUT_SETTINGS_PROMO" desc="The text shown at the bottom of the AtMemory search popup to inform the user that the keyboard shortcut for enhanced autofill can be changed in settings. $1 is the link text." translateable="false">
-    You can change keyboard shortcut for enhanced autofill in <ph name="SETTINGS_LINK">$1</ph>
-  </message>
-  <message name="IDS_AUTOFILL_AT_MEMORY_SHORTCUT_SETTINGS_PROMO_LINK" desc="Link text for the AtMemory shortcut promo that points to a settings page." translateable="false">
-    settings
-  </message>
   <message name="IDS_AUTOFILL_AT_MEMORY_NO_CONNECTION" desc="Message shown when AtMemory search fails to connect to the server." translateable="false">
     Couldn't connect
   </message>
   <message name="IDS_AUTOFILL_AT_MEMORY_GENERIC_ERROR" desc="Message shown when AtMemory search fails due to a generic or internal error." translateable="false">
     Something went wrong
   </message>
-  <message name="IDS_AUTOFILL_AT_MEMORY_FETCH_ERROR_NOTIFICATION" desc="A toast message appearing at the top of the screen when fetching AtMemory information fails." translateable="false">
-    Something went wrong. Try again
-  </message>
-  <message name="IDS_AUTOFILL_AT_MEMORY_REAUTH_IN_PROGRESS_ERROR_NOTIFICATION" desc="A toast message appearing at the top of the screen when fetching AtMemory information fails due to reauth already in progress." translateable="false">
-    Another verification is in progress. Try again later.
-  </message>
-  <message name="IDS_AUTOFILL_AT_MEMORY_SEARCH_AFFORDANCE_TITLE" desc="Title of the AtMemory search trigger affordance." translateable="false">
-    Try searching in Brave Memory
-  </message>
   <message name="IDS_AUTOFILL_AT_MEMORY_SEARCH_AFFORDANCE_SUBTITLE" desc="Descriptor under the query for enhanced autofill. 'Gemini' is a brand name and should match standard branding guidelines across languages.">
     Find and fill with Gemini
   </message>
   <message name="IDS_AUTOFILL_AT_MEMORY_SEARCH_RESULTS_A11Y_ANNOUNCEMENT" is_accessibility_with_no_ui="true" desc="Screen reader announcement when AtMemory search results are presented to the user." translateable="false">
     Search results available. Use up and down arrow keys to navigate.
-  </message>
-  <message name="IDS_AUTOFILL_AT_MEMORY_FETCHING" desc="Descriptor for the loading state when enhanced autofill is fetching results. 'Gemini' is a brand name and should match standard branding guidelines across languages.">
-    Find and fill with Gemini
   </message>
   <message name="IDS_AUTOFILL_AT_MEMORY_FETCHING_FINDING_INFO_WITH_GEMINI" desc="Loading message shown while finding info with Gemini during enhanced autofill search." translateable="false">
     Finding info with Gemini...
@@ -950,45 +938,7 @@
   <message name="IDS_AUTOFILL_AT_MEMORY_YOUR_SAVED_INFO" desc="Title shown in the AtMemory suggestions above Autofill-sourced suggestions." translateable="false">
     Your saved info
   </message>
-  <message name="IDS_AT_MEMORY_NOTICE_TEXT" desc="Body text of an informational notice introducing a new enhanced autofill feature. 'Personal Intelligence' and 'Gemini' are proper branding names and should remain unlocalized and match standard guidelines across languages. 'Manage settings' is a hyperlink that navigates the user to the Brave settings page to adjust their preferences." formatter_data="android_java">
-    Powered by Gemini with Personal Intelligence. Your requests, page titles, and URLs may be reviewed to improve enhanced autofill. <ph name="BEGIN_LINK">&lt;link&gt;</ph>Manage settings<ph name="END_LINK">&lt;/link&gt;</ph>
-  </message>
-  <message name="IDS_AT_MEMORY_NOTICE_TEXT_NO_LOGGING" desc="Body text of an informational notice introducing a new enhanced autofill feature. 'Personal Intelligence' and 'Gemini' are proper branding names and should remain unlocalized and match standard guidelines across languages. 'Manage settings' is a hyperlink that navigates the user to the Brave settings page to adjust their preferences." formatter_data="android_java">
-    Powered by Gemini with Personal Intelligence. <ph name="BEGIN_LINK">&lt;link&gt;</ph>Manage settings<ph name="END_LINK">&lt;/link&gt;</ph>
-  </message>
-  <message name="IDS_AT_MEMORY_NOTICE_TITLE" desc="Headline of an informational notice introducing a new enhanced autofill feature. 'Gmail' is a proper branding name and should remain unlocalized and match standard guidelines across languages." formatter_data="android_java">
-    Now you can find and fill info from Gmail and more
-  </message>
-  <message name="IDS_AUTOFILL_AT_MEMORY_ZERO_STATE_SUBTITLE_ORDER_NUMBER" desc="Example search query shown in the AtMemory zero state for finding an order number." formatter_data="android_java" translateable="false">
-    Try "running shoes order number"
-  </message>
-  <message name="IDS_AUTOFILL_AT_MEMORY_ZERO_STATE_SUBTITLE_FLIGHT_CONFIRMATION_CODE" desc="Example search query shown in the AtMemory zero state for finding a flight confirmation code." formatter_data="android_java" translateable="false">
-    Try "confirmation code for LAX flight"
-  </message>
-  <message name="IDS_AUTOFILL_AT_MEMORY_ZERO_STATE_SUBTITLE_TRACKING_NUMBER" desc="Example search query shown in the AtMemory zero state for finding a shipment tracking number." formatter_data="android_java" translateable="false">
-    Try "running shoes tracking number"
-  </message>
-  <message name="IDS_AUTOFILL_AT_MEMORY_ZERO_STATE_SUBTITLE_HOTEL_ADDRESS" desc="Example search query shown in the AtMemory zero state for finding a hotel address." formatter_data="android_java" translateable="false">
-    Try "address for my hotel in Tokyo"
-  </message>
-  <if expr="is_android">
-    <message name="IDS_AT_MEMORY_SEARCH_HINT" desc="Hint text for the search bar in the AtMemory bottom sheet." formatter_data="android_java" translateable="false">
-      Find and fill
-    </message>
-    <message name="IDS_AT_MEMORY_OPEN_FLYOUT" desc="Content description for the button that opens the details page for a suggestion." formatter_data="android_java" translateable="false">
-      Show more for <ph name="DATA_TYPE">%1$s<ex>Flight</ex></ph> <ph name="PRIMARY_ATTRIBUTION">%2$s<ex>XYZ</ex></ph>
-    </message>
-    <message name="IDS_AUTOFILL_AT_MEMORY_ZERO_STATE_TITLE" desc="Title text shown in zero state when there are no autofill suggestions in the bottom sheet." formatter_data="android_java" translateable="false">
-      You’ll find your autofill suggestions here
-    </message>
-    <message name="IDS_AT_MEMORY_AI_DISCLOSURE" desc="The text shown at the bottom of the AtMemory bottom sheet to set user expectations regarding potential incorrect suggestions." formatter_data="android_java" translateable="false">
-      Gemini is AI and can make mistakes. <ph name="BEGIN_LINK">&lt;link&gt;</ph>More about relevant data sent to Brave<ph name="END_LINK">&lt;/link&gt;</ph>
-    </message>
-  </if>
-   <message name="IDS_AUTOFILL_AT_MEMORY_SUGGESTION_SOURCE_TEXT" desc="The label for a text in the At Memory flyout that shows the source of the autofill suggestion." formatter_data="android_java" translateable="false">
-    From Gemini and connected apps
-  </message>
-  <message name="IDS_AUTOFILL_AI_SUGGESTED_BY_GEMINI" desc="Sublabel text indicating that a suggestion is sourced from Gemini." translateable="false">
+  <message name="IDS_AUTOFILL_AI_SUGGESTED_BY_GEMINI" desc="Sublabel text or accessibility description indicating that a suggestion is sourced from Gemini." formatter_data="android_java" translateable="false">
     Suggested by Gemini
   </message>
   <message name="IDS_AUTOFILL_AI_SUGGESTED_BY_GEMINI_WITH_SOURCES" desc="Header for Autofill AI personal context child menu attributing the information to source applications. $1 is the formatted list of sources with citation badges (e.g. Gmail [1] [2] · Photos [1])." translateable="false">
@@ -999,6 +949,14 @@
      =1 {+ 1 other source}
      other {+ # other sources}}
   </message>
+  <if expr="not is_android and not is_ios">
+    <message name="IDS_AUTOFILL_AI_SOURCE_ATTRIBUTION_LINK_A11Y_LABEL" is_accessibility_with_no_ui="true" desc="Accessibility label for a numbered source citation link in the Autofill AI source attribution row in the desktop popup. $1 is the source application name and $2 is the 1-based index of the source within that application.">
+      <ph name="APP_NAME">$1<ex>Gmail</ex></ph> source <ph name="SOURCE_INDEX">$2<ex>1</ex></ph>
+    </message>
+    <message name="IDS_AUTOFILL_AI_SOURCE_ATTRIBUTION_A11Y_INSTRUCTIONS" is_accessibility_with_no_ui="true" desc="Accessibility instructions for navigating the citation links in the Autofill AI source attribution row in the desktop popup using left or right arrow keys.">
+      Use left or right arrow keys to navigate the source links.
+    </message>
+  </if>
   <message name="IDS_AUTOFILL_AI_SOURCE_APP_PHOTOS" desc="App name for Google Photos." formatter_data="android_java">
     Photos
   </message>
@@ -1008,20 +966,6 @@
   <message name="IDS_AUTOFILL_AI_REMOVE_INFO" desc="Text for a child menu option to remove an Autofill AI suggestion.">
     Remove this info
   </message>
-  <message name="IDS_AUTOFILL_AT_MEMORY_MANAGE_CONTACT_INFO" desc="The text displayed at the bottom of the AtMemory popup to allow the user to manage their Autofill preferences for contact information. When the user clicks on it, opens the Contact info settings page." translateable="false">
-    Manage contact info
-  </message>
-  <if expr="is_android or is_ios">
-    <message name="IDS_AUTOFILL_AT_MEMORY_ZERO_STATE_SUBTITLE" desc="Subtitle text shown in zero state when there are no autofill suggestions in the bottom sheet." formatter_data="android_java" translateable="false">
-      Type what you need to find and fill info from your Connected Apps
-    </message>
-    <message name="IDS_AT_MEMORY_NOTICE_OK_BUTTON" desc="Standard acknowledgment button label to dismiss the informational notice." formatter_data="android_java">
-      OK
-    </message>
-    <message name="IDS_AT_MEMORY_NOTICE_OK_BUTTON_A11Y_LABEL" translateable="false" is_accessibility_with_no_ui="true" desc="Accessibility label for a standard acknowledgment button label to dismiss the informational notice. Clicking the button will close only the notice row, but not the whole bottom sheet." formatter_data="android_java">
-      OK, close notice
-    </message>
-  </if>
 
   <!-- Autofill Address Edit Dialog -->
   <!-- Common on all platforms -->
@@ -1262,9 +1206,6 @@
   <message name="IDS_AUTOFILL_AI_ORDER_PRODUCT_NAMES_ATTRIBUTE_NAME" desc="Used as a general label for the order product names attribute.">
     Product names
   </message>
-  <message name="IDS_AUTOFILL_AI_ORDER_GRAND_TOTAL_ATTRIBUTE_NAME" desc="Used as a general label for the total amount of money paid for an order, including taxes and shipping costs.">
-    Total
-  </message>
 
   <!-- Attributes of the shipment entity -->
   <message name="IDS_AUTOFILL_AI_SHIPMENT_TRACKING_NUMBER_ATTRIBUTE_NAME" desc="Used as a general label for the shipment tracking number attribute.">
@@ -1288,15 +1229,6 @@
   <message name="IDS_AUTOFILL_AI_SHIPMENT_PRODUCT_NAMES_ATTRIBUTE_NAME" desc="Used as a general label for the shipment product names attribute.">
     Product names
   </message>
-  <message name="IDS_AUTOFILL_AI_SHIPMENT_DELIVERY_ADDRESS_ATTRIBUTE_NAME" desc="Used as a general label for the address a shipment is delivered to.">
-    Delivery address
-  </message>
-  <message name="IDS_AUTOFILL_AI_SHIPMENT_ESTIMATED_DELIVERY_DATE_ATTRIBUTE_NAME" desc="Used as a general label for the date a shipment is expected to be delivered on.">
-    Estimated delivery date
-  </message>
-  <message name="IDS_AUTOFILL_AI_SHIPMENT_ASSOCIATED_ORDER_ID_ATTRIBUTE_NAME" desc="Used as a general label for the id of the order that a shipment belongs to. The id of the order itself is IDS_AUTOFILL_AI_ORDER_ID_ATTRIBUTE_NAME.">
-    Order ID
-  </message>
 
   <!-- Attributes of the flight reservation entity -->
   <message name="IDS_AUTOFILL_AI_FLIGHT_RESERVATION_FLIGHT_NUMBER_ATTRIBUTE_NAME" desc="Used as a general label for the flight reservation flight number attribute.">
@@ -1319,9 +1251,6 @@
   </message>
   <message name="IDS_AUTOFILL_AI_FLIGHT_RESERVATION_DEPARTURE_DATE_ATTRIBUTE_NAME" desc="Used as a general label for the flight reservation departure date attribute.">
     Departure date
-  </message>
-  <message name="IDS_AUTOFILL_AI_FLIGHT_RESERVATION_ARRIVAL_DATE_ATTRIBUTE_NAME" desc="Used as a general label for the flight reservation arrival date attribute.">
-    Arrival date
   </message>
 
   <!-- Attributes of the driver's license entity -->
@@ -1453,18 +1382,6 @@
   </message>
 
   <!-- Iph -->
-  <message name="IDS_AUTOFILL_AI_OPT_IN_IPH_TITLE" desc="The title of a promotional bubble that is likely the user's first engagement with enhanced autofill. Many users are familiar with Brave Autofill and use it to automatically fill in things like passwords and credit cards. This service promoted on this screen frames the new service as the autofill that users are familiar with but better, because it's powered by AI and can do more for you.">
-    Autofill just got better
-  </message>
-  <message name="IDS_AUTOFILL_AI_OPT_IN_IPH_BODY" desc="The body text in a promotional bubble that appears beneath the title: “Autofill just got better”. * “Turn on”: This new feature is opt in, so we want to encourage users to click “Go to settings” and turn the feature on. “enhanced autofill” is what we're calling this new feature. We want users to associate the new feature with the familiar autofill functionality they're already used to but want to convey how it's different (AI). * “automatically” should feel valuable to users as the autofill service is making tasks for them simpler. * “more fields”: the existing autofill functionality in Brave covers things like passwords, credit cards, and building addresses. With this new service, we can also cover 1) passports, 2) vehicles, and 3) driver's licenses.">
-    Turn on enhanced autofill to automatically fill more fields
-  </message>
-  <message name="IDS_AUTOFILL_AI_OPT_IN_IPH_TURN_ON" desc="The right of two buttons that’s the user’s path learning more and turning on enhanced autofill. This button label should pair with the title (in other words, assume the user doesn’t read the body text. Does the title and primary button label make sense together)?">
-    Turn on
-  </message>
-  <message name="IDS_AUTOFILL_AI_OPT_IN_IPH_MAYBE_LATER" desc="The left of two buttons that’s essentially the user’s path to not learning more or turning on enhanced autofill. “Maybe later” conveys that the user won’t do it now but that they’ll have the choice to do it later. Localizer has existing translations of this button label.">
-    Maybe later
-  </message>
   <message name="IDS_AUTOFILL_AI_VALUABLES_IPH_TITLE" desc="IPH toast for a suggestion item with an item from Google Wallet.">
     Now you can autofill more info from Google Wallet
   </message>
@@ -1485,8 +1402,20 @@
   <message name="IDS_AUTOFILL_AI_UPDATE_ENTITY_TO_WALLET_DIALOG_SUBTITLE" desc="A description that appears beneath the Update title prompt asking users whether they want to update their data stored in Google Wallet. For example, the user previously saved information related to their passport. Now, the user is filling out a new form either with additional details associated with the passport or with different values than what was previously saved. The interface shows new or modified values at the top with blue dots to indicate they’re new. Existing information associated with the passport that isn’t changing appears at the bottom without blue dots. Depending on the form and what Brave recognizes, there might be just one or several pieces of data updated at this moment. This is a similar moment to updating a password or credit card with Brave.">
     Your info is saved in <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE">$1<ex>Google Wallet</ex></ph> for <ph name="ACCOUNT">$2<ex>alexpark@gmail.com</ex></ph>
   </message>
-  <message name="IDS_AUTOFILL_AI_SAVE_ENTITY_TO_WALLET_DIALOG_SUBTITLE_NEW" desc="A description that appears beneath the Save title prompt asking users whether they want to save their data to Google Wallet. This sentence essentially defines Autofill in Brave. We prompt the user to save their information with Google Wallet with the promise that Brave can then help the user fill out forms across devices more quickly using their saved info.">
+  <message name="IDS_AUTOFILL_AI_SAVE_ENTITY_TO_WALLET_DIALOG_SUBTITLE_NEW" desc="A description that appears beneath the Save title prompt asking users whether they want to save their public pass data to Google Wallet. Public passes is the product name for non-sensitive data such as Vehicle, Flight Reservation, Order, and Shipment. This sentence essentially defines Autofill in Brave. We prompt the user to save their information with Google Wallet with the promise that Brave can then help the user fill out forms across devices more quickly using their saved info.">
     Save your info in <ph name="GOOGLE_WALLET_TITLE_1">$1<ex>Google Wallet</ex></ph> and get things done faster, like filling forms across Brave products. You can <ph name="MANAGE_INFO_LINK">$2<ex>manage your info</ex></ph> in <ph name="GOOGLE_WALLET_TITLE_2">$3<ex>Google Wallet</ex></ph> for <ph name="ACCOUNT">$4<ex>alexpark@gmail.com</ex></ph>.
+  </message>
+  <message name="IDS_AUTOFILL_AI_SAVE_ENTITY_TO_WALLET_DIALOG_SUBTITLE_PRIVATE_PASS" desc="A description that appears beneath the Save title prompt asking users whether they want to save their private pass data to Google Wallet. Private passes is the product name for sensitive data such as Passport, Driver's License, ID card, Known Traveler Number, and Redress Number. It informs the user that saving to Google Wallet helps fill forms across Brave products and links to private pass settings to control how the info is used across Brave. A link to the Privacy Policy is shown separately below this description.">
+    Save your info in <ph name="GOOGLE_WALLET_TITLE">$1<ex>Google Wallet</ex></ph> and get things done faster, like filling forms across Brave products. You can control <ph name="HOW_INFO_IS_USED_LINK">$2<ex>how this info is used across Brave</ex></ph> in your private pass settings for <ph name="ACCOUNT">$3<ex>alexpark@gmail.com</ex></ph>.
+  </message>
+  <message name="IDS_AUTOFILL_HOW_THIS_INFO_IS_USED_ACROSS_GOOGLE_LINK" desc="Clickable link text that replaces HOW_INFO_IS_USED_LINK inside the middle of the sentence: 'Save your info in Google Wallet and get things done faster, like filling forms across Brave products. You can control HOW_INFO_IS_USED_LINK in your private pass settings for alexpark@gmail.com.'. The capitalization, punctuation and grammar must fit into the full sentence after insertion.">
+    how this info is used across Brave
+  </message>
+  <message name="IDS_AUTOFILL_PRIVACY_POLICY_LINK" desc="Clickable link text to the Brave Privacy Policy that is shown as a separate paragraph below the notice: 'Save your info in Google Wallet and get things done faster, like filling forms across Brave products. You can control how this info is used across Brave in your private pass settings for alexpark@gmail.com.'. Because it stands on its own as a separate paragraph, it has standard capitalization and no trailing period.">
+    Privacy Policy
+  </message>
+  <message name="IDS_AUTOFILL_MANAGE_YOUR_INFO_LINK" desc="Clickable link text that replaces MANAGE_INFO_LINK inside the middle of the sentence: 'Save your info in Google Wallet and get things done faster, like filling forms across Brave products. You can MANAGE_INFO_LINK in Google Wallet for alexpark@gmail.com.'. The capitalization, punctuation and grammar must fit into the full sentence after insertion.">
+    manage your info
   </message>
   <!-- Prompt strings used on Desktop -->
   <if expr="not is_android">
@@ -1649,12 +1578,6 @@
     </message>
     <message name="IDS_AUTOFILL_AI_SAVE_ENTITY_DIALOG_SUBTITLE" desc="A description that appears beneath the Save title prompt. This sentence essentially defines Autofill in Brave. We prompt the user to save their information with Brave with the promise that Brave can then help the user fill out forms more quickly using their saved info.">
       Save your information and fill out forms faster. Saves to your device.
-    </message>
-    <message name="IDS_AUTOFILL_AI_SAVE_ENTITY_TO_WALLET_DIALOG_SUBTITLE" desc="A description that appears beneath the Save title prompt asking users whether they want to save their data to Google Wallet. This sentence essentially defines Autofill in Brave. We prompt the user to save their information with Google Wallet with the promise that Brave can then help the user fill out forms across devices more quickly using their saved info.">
-      Save your info to get things done faster, across Brave products. Your info is saved to <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE">$1<ex>Google Wallet</ex></ph> for <ph name="ACCOUNT">$2<ex>alexpark@gmail.com</ex></ph>.
-    </message>
-    <message name="IDS_AUTOFILL_MANAGE_YOUR_INFO_LINK" desc="Link text prompting users to manage their autofill information.">
-      manage your info
     </message>
     <message name="IDS_AUTOFILL_AI_UPDATE_ENTITY_DIALOG_UPDATED_ATTRIBUTE_ACCESSIBLE_NAME" desc="Used in entity update dialogs, as the accessible names for rows with updated attributes">
       <ph name="ATTRIBUTE_NAME">$1<ex>Passport number</ex></ph> updated
@@ -1893,9 +1816,6 @@
     <message name="IDS_AUTOFILL_AI_SAVE_OR_UPDATE_LOCAL_ENTITY_SOURCE_NOTICE" desc="A description that appears beneath the entity details notifying the user that their data is going to be stored locally on device." formatter_data="android_java">
       Your info is saved to your device
     </message>
-    <message name="IDS_AUTOFILL_AI_SAVE_OR_UPDATE_ENTITY_IN_WALLET_SOURCE_NOTICE" desc="A description that appears beneath the entity details notifying the user that their data is going to be stored in Google Wallet." formatter_data="android_java">
-      Save your info in <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE_1">$1<ex>Google Wallet</ex></ph> and get things done faster, like filling forms across Brave products. You can <ph name="BEGIN_LINK">&lt;link&gt;</ph>manage your info<ph name="END_LINK">&lt;/link&gt;</ph> in <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE_2">$2<ex>Google Wallet</ex></ph> for <ph name="ACCOUNT">$3<ex>alexpark@gmail.com</ex></ph>
-    </message>
     <message name="IDS_AUTOFILL_AI_SAVE_OR_UPDATE_ENTITY_NEW_ATTRIBUTE_ACCESSIBILITY_NAME" desc="Used in entity update dialogs, as the accessible names for rows with new attributes" formatter_data="android_java">
       <ph name="ATTRIBUTE_NAME">$1<ex>Passport number</ex></ph>, new
     </message>
@@ -1957,6 +1877,16 @@ You can remove this suggestion from Brave. Your original source won't be deleted
     <message name="IDS_AUTOFILL_AI_ATTRIBUTION_OPEN_SOURCE_DESCRIPTION" desc="Content description for TalkBack on an Autofill AI source card row. $1 is the app name (e.g. Gmail) and $2 is the source record title (e.g. Flight to San Francisco)." formatter_data="android_java" is_accessibility_with_no_ui="true">
       Open <ph name="APP_NAME">%1$s<ex>Gmail</ex></ph> source: <ph name="TITLE">%2$s<ex>Flight to San Francisco</ex></ph>
     </message>
+    <!-- TODO(crbug.com/578938007): Revise and translate these strings. -->
+    <message name="IDS_AUTOFILL_AI_ATTRIBUTION_VERIFICATION_SHEET_FULL_HEIGHT" desc="Accessibility announcement read by TalkBack when the Autofill AI attribution verification bottom sheet opens at full height." formatter_data="android_java" is_accessibility_with_no_ui="true" translateable="false">
+      Sheet to verify autofilled info opened at full height
+    </message>
+    <message name="IDS_AUTOFILL_AI_ATTRIBUTION_VERIFICATION_SHEET_CLOSED" desc="Accessibility announcement read by TalkBack when the Autofill AI attribution verification bottom sheet collapses to peek height." formatter_data="android_java" is_accessibility_with_no_ui="true" translateable="false">
+      Sheet to verify autofilled info minimized
+    </message>
+    <message name="IDS_AUTOFILL_AI_ATTRIBUTION_VERIFICATION_SHEET_HIDDEN" desc="Accessibility announcement read by TalkBack when the Autofill AI attribution verification bottom sheet is dismissed." formatter_data="android_java" is_accessibility_with_no_ui="true" translateable="false">
+      Sheet to verify autofilled info closed
+    </message>
   </if>
 
   <!-- Autofill AI Suppression Snackbar Strings (Android) -->
@@ -2000,41 +1930,8 @@ You can remove this suggestion from Brave. Your original source won't be deleted
     </message>
   </if>
 
-  <!-- FFR Dialog -->
-  <!-- TODO: crbug.com/440488776 - Remove FFR strings once default availability is launched. -->
-  <message name="IDS_AUTOFILL_AI_FFR_WHEN_ON_TITLE" desc="A sub title that highlights the benefits of using ‘enhanced autofill’. ‘More fields’ is referring to values in online forms. The user can fill more fields faster because ‘enhanced autofill’ supports more data types than standard autofill, including passports, driver’s licenses, and vehicles.">
-    Fill more fields faster
-  </message>
-  <message name="IDS_AUTOFILL_AI_FFR_WHEN_ON_DESCRIPTION" desc="Body text beneath the “Fill more fields faster” sub title. This conveys the value of using ‘enhanced autofill’.">
-    Enhanced autofill understands forms better and can autofill them faster for you
-  </message>
-  <message name="IDS_AUTOFILL_AI_FFR_CONSIDER_DESCRIPTION" desc="Body text beneath the “Things to consider” sub title. This describes to users things they might want to weigh before using this feature. Ideally, we lead with ‘To offer suggestions’, because it redefines the value of ‘enhanced autofill’ and offers a rationale for the data use that immediately follows. The data used includes 1) the URL of a page visited and 2) the content of that page. Both are shared from Brave to a Brave service that generates autofill suggestions. Inludes a placeholder for a learn more link, $1 = IDS_AUTOFILL_AI_FFR_CONSIDER_LEARN_MORE">
-    To offer suggestions and improve this feature, the page’s URL and content are shared with Brave. Change your mind anytime and <ph name="LEARN_MORE">$1<ex>learn more about enhanced autofill in settings</ex></ph>.
-  </message>
-  <message name="IDS_AUTOFILL_AI_FFR_CONSIDER_LEARN_MORE" desc="Link for the enhanced autofill settings page to learn more about this feature.">
-    learn more about enhanced autofill in settings
-  </message>
   <message name="IDS_SETTINGS_AUTOFILL_AI_AUTHENTICATION_TOGGLE_TITLE" desc="The title of the toggle shown in the settings page that allows managing the authentication requirement before seeings smarter form understanding settings sensitive fields, such as passport number and national id card number." formatter_data="android_java">
     Verify it’s you to autofill sensitive info
-  </message>
-  <if expr="is_macosx">
-    <message name="IDS_AT_MEMORY_PROMO_TITLE" desc="Title of the AtMemory promo bubble on macOS.">
-      Autofill works in more places — press ⌘ twice to find and fill info
-    </message>
-  </if>
-  <if expr="not is_macosx">
-    <message name="IDS_AT_MEMORY_PROMO_TITLE" desc="Title of the AtMemory promo bubble.">
-      Autofill works in more places — press Ctrl twice to find and fill info
-    </message>
-  </if>
-  <message name="IDS_AT_MEMORY_PROMO_DESCRIPTION" desc="Body text of the AtMemory promo bubble detailing the new autofill capabilities and data sources.">
-    Enhanced autofill can now find and fill info — like order numbers and flight confirmation codes — from apps like Gmail and Photos
-  </message>
-  <message name="IDS_AT_MEMORY_PROMO_LEARN_MORE_BUTTON" desc="Label of the 'Learn more' button in the at-memory promo bubble.">
-    Learn more
-  </message>
-  <message name="IDS_AT_MEMORY_PROMO_GOT_IT_BUTTON" desc="Label of the 'Got it' button in the at-memory promo bubble.">
-    Got it
   </message>
   <message name="IDS_SETTINGS_AUTOFILL_AI_AUTHENTICATION_TOGGLE_SUBTITLE" desc="The subtitle of the toggle shown in the settings page that allows managing the authentication requirement before seeings smarter form understanding settings sensitive fields, such as passport number and natinal id card number." formatter_data="android_java">
     For added protection, always use your fingerprint, face, or other screen lock when you use sensitive info like travel and identity docs

@@ -44,6 +44,7 @@ import androidx.recyclerview.widget.SimpleItemAnimator;
 
 import com.bumptech.glide.Glide;
 
+import org.chromium.base.BraveFeatureList;
 import org.chromium.base.BravePreferenceKeys;
 import org.chromium.base.ContextUtils;
 import org.chromium.base.Log;
@@ -62,6 +63,7 @@ import org.chromium.build.annotations.Initializer;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
+import org.chromium.chrome.browser.BraveRewardsHelper;
 import org.chromium.chrome.browser.app.BraveActivity;
 import org.chromium.chrome.browser.brave_news.BraveNewsControllerFactory;
 import org.chromium.chrome.browser.brave_news.BraveNewsUtils;
@@ -71,6 +73,7 @@ import org.chromium.chrome.browser.brave_news.models.FeedItemCard;
 import org.chromium.chrome.browser.brave_news.models.FeedItemsCard;
 import org.chromium.chrome.browser.brave_stats.BraveStatsUtil;
 import org.chromium.chrome.browser.custom_layout.popup_window_tooltip.PopupWindowTooltip;
+import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.ntp_background_images.NTPBackgroundImagesBridge;
 import org.chromium.chrome.browser.ntp_background_images.model.NTPImage;
 import org.chromium.chrome.browser.ntp_background_images.model.SponsoredTab;
@@ -141,7 +144,8 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
     private @Nullable Bitmap mSponsoredLogo;
     private @Nullable Wallpaper mWallpaper;
 
-    private @Nullable BraveNewTabTakeoverInfobar mNewTabTakeoverInfobar;
+    private @Nullable NewTabTakeoverDisclosureTooltipController mDisclosureTooltipController;
+    private boolean mShouldAutoDisplayNewTabTakeoverDisclosureTooltip;
 
     private @Nullable PopupWindowTooltip mTopSitesTooltip;
     private boolean mTopSitesTooltipScrolledAway;
@@ -293,6 +297,12 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                 .writeBoolean(BravePreferenceKeys.BRAVE_NTP_TOP_SITES_TOOLTIP_DISMISSED, true);
     }
 
+    private static boolean shouldDisplayRecapBanner() {
+        return ChromeFeatureList.isEnabled(BraveFeatureList.BRAVE_RECAP)
+                && !ChromeSharedPreferences.getInstance()
+                        .readBoolean(BravePreferenceKeys.BRAVE_NTP_RECAP_BANNER_DISMISSED, false);
+    }
+
     private void maybeShowTopSitesTooltip() {
         assumeNonNull(mMvTilesContainerLayout);
         if ((mTopSitesTooltip != null && mTopSitesTooltip.isShowing())
@@ -365,7 +375,9 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
         setNtpViews();
 
         // Show recent tabs dialog for variants B, C, and D if NTP was shown after inactivity
-        maybeShowRecentTabsDialog();
+        if (shouldShowRecentTabsSnackbar()) {
+            showRecentTabsSnackbar();
+        }
 
         if (mMvTilesContainerLayout != null) {
             scheduleTopSitesTooltipCheck();
@@ -459,13 +471,29 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
 
         if (mNtpAdapter == null) {
             if (mActivity != null && !mActivity.isDestroyed() && !mActivity.isFinishing()) {
-                mNtpAdapter = new BraveNtpAdapter(mActivity, this, Glide.with(mActivity),
-                        mNewsItemsFeedCard, mBraveNewsController, mMvTilesContainerLayout,
-                        mNtpImageGlobal, mSponsoredTab, mWallpaper, mSponsoredLogo,
-                        mNTPBackgroundImagesBridge, false, mRecyclerView.getHeight(),
-                        mIsTopSitesEnabled, mIsBraveStatsEnabled, mIsDisplayNewsFeed,
-                        mIsDisplayNewsOptin);
-
+                mNtpAdapter =
+                        new BraveNtpAdapter(
+                                mActivity,
+                                this,
+                                Glide.with(mActivity),
+                                mNewsItemsFeedCard,
+                                mBraveNewsController,
+                                mMvTilesContainerLayout,
+                                mNtpImageGlobal,
+                                mSponsoredTab,
+                                mWallpaper,
+                                mSponsoredLogo,
+                                mNTPBackgroundImagesBridge,
+                                false,
+                                mRecyclerView.getHeight(),
+                                mIsTopSitesEnabled,
+                                mIsBraveStatsEnabled,
+                                mIsDisplayNewsFeed,
+                                mIsDisplayNewsOptin);
+                if (mDisclosureTooltipController != null) {
+                    mNtpAdapter.setNewTabTakeoverDisclosureVisible(true);
+                }
+                mNtpAdapter.setRecapBannerVisible(shouldDisplayRecapBanner());
                 mRecyclerView.setAdapter(mNtpAdapter);
 
                 if (mRecyclerView.getItemAnimator() != null) {
@@ -480,6 +508,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
             mNtpAdapter.setRecyclerViewHeight(mRecyclerView.getHeight());
             mNtpAdapter.setTopSitesEnabled(mIsTopSitesEnabled);
             mNtpAdapter.setBraveStatsEnabled(mIsBraveStatsEnabled);
+            mNtpAdapter.setRecapBannerVisible(shouldDisplayRecapBanner());
             mNtpAdapter.setDisplayNewsFeed(mIsDisplayNewsFeed);
         }
 
@@ -544,7 +573,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                     keepPosition();
                 }
             } catch (BraveActivity.BraveActivityNotFoundException e) {
-                Log.e(TAG, "setNtpRecyclerView " + e);
+                Log.e(TAG, "setNtpRecyclerView", e);
             }
         } else {
             keepPosition();
@@ -588,7 +617,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                             Tab tab = BraveActivity.getBraveActivity().getActivityTab();
                             tabId = tab != null ? tab.getId() : -1;
                         } catch (BraveActivity.BraveActivityNotFoundException e) {
-                            Log.e(TAG, "onScrollStateChanged " + e);
+                            Log.e(TAG, "onScrollStateChanged", e);
                         }
                         if (newState == RecyclerView.SCROLL_STATE_IDLE) {
                             assertNonNull(mRecyclerView);
@@ -752,6 +781,9 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                         // jumps like keepPosition()'s scrollToPositionWithOffset() never enter
                         // the dragging state, so they correctly don't trigger this.
                         if (newState != RecyclerView.SCROLL_STATE_DRAGGING) return;
+                        if (mDisclosureTooltipController != null) {
+                            mDisclosureTooltipController.dismiss();
+                        }
                         mTopSitesTooltipScrolledAway = true;
                         if (mTopSitesTooltip != null && mTopSitesTooltip.isShowing()) {
                             mTopSitesTooltip.fadeOutAndDismiss(TOOLTIP_FADE_OUT_DURATION_MS);
@@ -808,7 +840,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                                 10);
             }
         } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "keepPosition " + e);
+            Log.e(TAG, "keepPosition", e);
         }
     }
 
@@ -882,6 +914,12 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                         // tooltip's anchor view - dismiss since PopupWindowTooltip can't reposition
                         // itself once shown.
                         dismissTopSitesTooltip();
+                    } else if (TextUtils.equals(
+                            key, BravePreferenceKeys.BRAVE_NTP_RECAP_BANNER_DISMISSED)) {
+                        assertNonNull(mNtpAdapter);
+                        mNtpAdapter.setRecapBannerVisible(shouldDisplayRecapBanner());
+                        // Shares the stats row's slot, see above.
+                        dismissTopSitesTooltip();
                     }
                 };
     }
@@ -906,6 +944,10 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                     .getViewTreeObserver()
                     .removeOnGlobalLayoutListener(mTopSitesTooltipCheckListener);
             mTopSitesTooltipCheckListener = null;
+        }
+
+        if (mDisclosureTooltipController != null) {
+            mDisclosureTooltipController.dismiss();
         }
 
         if (mWorkerTask != null && mWorkerTask.getStatus() == AsyncTask.Status.RUNNING) {
@@ -934,7 +976,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
             try {
                 BraveActivity.getBraveActivity().setNewsItemsFeedCards(mNewsItemsFeedCard);
             } catch (BraveActivity.BraveActivityNotFoundException e) {
-                Log.e(TAG, "onDetachedFromWindow " + e);
+                Log.e(TAG, "onDetachedFromWindow", e);
             }
         }
 
@@ -957,6 +999,11 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+
+        if (mDisclosureTooltipController != null) {
+            mDisclosureTooltipController.dismiss();
+        }
+
         if (mActivity != null && (mActivity.isFinishing() || mActivity.isDestroyed())) {
             return;
         }
@@ -1108,7 +1155,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
             BraveActivity.getBraveActivity().setNewsItemsFeedCards(mNewsItemsFeedCard);
             BraveActivity.getBraveActivity().setLoadedFeed(true);
         } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "getFeed " + e);
+            Log.e(TAG, "getFeed", e);
         }
     }
 
@@ -1175,7 +1222,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                             try {
                                 BraveActivity.getBraveActivity().setComesFromNewTab(false);
                             } catch (BraveActivity.BraveActivityNotFoundException e) {
-                                Log.e(TAG, "processFeed " + e);
+                                Log.e(TAG, "processFeed", e);
                             }
                         });
     }
@@ -1224,6 +1271,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
 
         mNTPBackgroundImagesBridge = NTPBackgroundImagesBridge.getInstance(mProfile);
         mWindowAndroid = windowAndroid;
+        mShouldAutoDisplayNewTabTakeoverDisclosureTooltip = !shouldShowRecentTabsSnackbar();
 
         assert mMvTilesContainerLayout != null : "Something has changed in the upstream!";
 
@@ -1292,14 +1340,63 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
             }
         }
 
-        assertNonNull(mProfile);
-        if (wasWallpaperShown
-                && mNtpImageGlobal instanceof Wallpaper
-                && getTab() != null
-                && mNewTabTakeoverInfobar == null) {
-            mNewTabTakeoverInfobar = new BraveNewTabTakeoverInfobar(mProfile);
-            mNewTabTakeoverInfobar.maybeDisplayAndIncrementCounter(mActivity, getTab());
+        updateNewTabTakeoverDisclosure(wasWallpaperShown);
+    }
+
+    private void updateNewTabTakeoverDisclosure(boolean wasWallpaperShown) {
+        boolean shouldDisplayDisclosure =
+                wasWallpaperShown
+                        && mNtpImageGlobal instanceof Wallpaper
+                        && ((Wallpaper) mNtpImageGlobal).shouldDisplayNewTabTakeoverDisclosure();
+        if (mNtpAdapter != null) {
+            mNtpAdapter.setNewTabTakeoverDisclosureVisible(shouldDisplayDisclosure);
         }
+        if (shouldDisplayDisclosure && mDisclosureTooltipController == null) {
+            assertNonNull(mProfile);
+            mDisclosureTooltipController =
+                    new NewTabTakeoverDisclosureTooltipController(
+                            this,
+                            UserPrefs.get(mProfile),
+                            BraveRewardsHelper::isRewardsEnabled,
+                            NewTabTakeoverDisclosureTooltip::new,
+                            this::runWhenRecyclerViewSettles,
+                            mShouldAutoDisplayNewTabTakeoverDisclosureTooltip);
+        } else if (!shouldDisplayDisclosure && mDisclosureTooltipController != null) {
+            mDisclosureTooltipController.dismiss();
+            mDisclosureTooltipController = null;
+        }
+    }
+
+    private void runWhenRecyclerViewSettles(Runnable onRecyclerViewSettled) {
+        RecyclerView recyclerView = mRecyclerView;
+        if (recyclerView == null) {
+            post(onRecyclerViewSettled);
+            return;
+        }
+
+        recyclerView.post(
+                () -> {
+                    if (recyclerView.isShown() && !isRecyclerViewSettled(recyclerView)) {
+                        recyclerView.postOnAnimation(
+                                () -> runWhenRecyclerViewSettles(onRecyclerViewSettled));
+                        return;
+                    }
+                    onRecyclerViewSettled.run();
+                });
+    }
+
+    private boolean isRecyclerViewSettled(RecyclerView recyclerView) {
+        return !recyclerView.isLayoutRequested()
+                && recyclerView.getScrollState() == RecyclerView.SCROLL_STATE_IDLE
+                && !recyclerView.isAnimating();
+    }
+
+    @Override
+    public void onDisclosureLabelClicked(View disclosureLabel) {
+        if (mDisclosureTooltipController == null) {
+            return;
+        }
+        mDisclosureTooltipController.onDisclosureLabelClicked(disclosureLabel);
     }
 
     private void setupSponsoredBackgroundContent(Wallpaper wallpaper) {
@@ -1513,13 +1610,14 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
     }
 
     /**
-     * Shows the recent tabs snackbar if variant B is active, and either OPTION_NEW_TAB or
-     * OPTION_NEW_TAB_AFTER_INACTIVITY is selected. For OPTION_NEW_TAB_AFTER_INACTIVITY, only shows
-     * when app was returned from background after inactivity threshold.
+     * Returns whether the recent tabs snackbar should be shown, which is when variant B is active,
+     * and either OPTION_NEW_TAB or OPTION_NEW_TAB_AFTER_INACTIVITY is selected. For
+     * OPTION_NEW_TAB_AFTER_INACTIVITY, only when app was returned from background after inactivity
+     * threshold.
      */
-    private void maybeShowRecentTabsDialog() {
+    private boolean shouldShowRecentTabsSnackbar() {
         if (!BraveFreshNtpHelper.isEnabled() || !BraveFreshNtpHelper.getVariant().equals("B")) {
-            return;
+            return false;
         }
 
         // Check if OPTION_NEW_TAB or OPTION_NEW_TAB_AFTER_INACTIVITY is selected
@@ -1529,19 +1627,17 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
         if (openingScreenOption
                         != BravePreferenceKeys.BRAVE_OPENING_SCREEN_OPTION_NEW_TAB_AFTER_INACTIVITY
                 && openingScreenOption != BravePreferenceKeys.BRAVE_OPENING_SCREEN_OPTION_NEW_TAB) {
-            return;
+            return false;
         }
 
         // Check the flag set by BraveReturnToChromeUtil when NTP was shown
         // For OPTION_NEW_TAB_AFTER_INACTIVITY, flag is set only after inactivity threshold
         // For OPTION_NEW_TAB, flag is set whenever NTP is shown at startup
-        boolean shouldShowSnackbar =
-                ChromeSharedPreferences.getInstance()
-                        .readBoolean(BravePreferenceKeys.BRAVE_SHOW_RECENT_TABS_SNACKBAR, false);
-        if (!shouldShowSnackbar) {
-            return;
-        }
+        return ChromeSharedPreferences.getInstance()
+                .readBoolean(BravePreferenceKeys.BRAVE_SHOW_RECENT_TABS_SNACKBAR, false);
+    }
 
+    private void showRecentTabsSnackbar() {
         // Clear the flag so snackbar is only shown once
         ChromeSharedPreferences.getInstance()
                 .writeBoolean(BravePreferenceKeys.BRAVE_SHOW_RECENT_TABS_SNACKBAR, false);

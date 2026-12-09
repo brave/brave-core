@@ -208,6 +208,42 @@ public struct ShieldsPanelView: View {
       }
     }
 
+    // The element picker is driven by a Chromium JavaScriptFeature, which is
+    // only wired up under the profile web view configuration.
+    if FeatureList.kUseProfileWebViewConfiguration.enabled,
+      FeatureList.kBraveShieldsElementPicker.enabled,
+      !viewModel.isPrivateBrowsing
+    {
+      Button {
+        action(.blockElement)
+      } label: {
+        Text(Strings.Shields.blockElementButtonTitle)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .multilineTextAlignment(.leading)
+          .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+    }
+
+    if viewModel.hasBlockedElements {
+      Button {
+        action(.clearBlockedElements)
+      } label: {
+        HStack {
+          Text(Strings.Shields.clearBlockedElementsButtonTitle)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .multilineTextAlignment(.leading)
+            .contentShape(Rectangle())
+          Spacer()
+          if viewModel.isClearingBlockedElements {
+            ProgressView()
+          }
+        }
+      }
+      .buttonStyle(.plain)
+      .disabled(viewModel.isClearingBlockedElements)
+    }
+
     if FeatureList.kBraveIOSDebugAdblock.enabled {
       NavigationLink {
         AdblockBlockedRequestsView(
@@ -300,6 +336,27 @@ public class ShieldsPanelViewController: UIHostingController<ShieldsPanelView> {
     rootView.onContentHeightChanged = { [weak self] height in
       self?.updateContentHeight(height)
     }
+
+    // Presented as a popover in regular width environments, adapting to a sheet in compact width.
+    // The adaptive sheet must be configured prior to presentation for its detents to be respected.
+    modalPresentationStyle = .popover
+    if let popover = popoverPresentationController {
+      popover.popoverLayoutMargins = .init(equalInset: 4)
+      popover.permittedArrowDirections = [.up, .down]
+
+      let sheet = popover.adaptiveSheetPresentationController
+      sheet.detents = [
+        .custom(identifier: .fitsContent) { [weak self] context in
+          guard let height = self?.contentHeight, height > 0 else {
+            return context.maximumDetentValue
+          }
+          return min(context.maximumDetentValue, height)
+        },
+        .large(),
+      ]
+      sheet.prefersGrabberVisible = true
+      sheet.prefersEdgeAttachedInCompactHeight = true
+    }
   }
 
   @MainActor required dynamic init?(coder aDecoder: NSCoder) {
@@ -329,24 +386,6 @@ public class ShieldsPanelViewController: UIHostingController<ShieldsPanelView> {
       sheetController.animateChanges {
         sheetController.invalidateDetents()
       }
-    }
-  }
-
-  public override func viewIsAppearing(_ animated: Bool) {
-    super.viewIsAppearing(animated)
-
-    if let sheetController {
-      sheetController.detents = [
-        .custom(identifier: .fitsContent) { [weak self] context in
-          guard let height = self?.contentHeight, height > 0 else {
-            return context.maximumDetentValue
-          }
-          return min(context.maximumDetentValue, height)
-        },
-        .large(),
-      ]
-      sheetController.prefersGrabberVisible = true
-      sheetController.prefersEdgeAttachedInCompactHeight = true
     }
   }
 }

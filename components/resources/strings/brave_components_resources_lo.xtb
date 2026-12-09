@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">ລາຍຊື່ອ່ານ</translation>
 <translation id="4590997608186539865">Playlist</translation>
 <translation id="8027460023387054992">Chat Summarizer</translation>
-<translation id="8730621377337864115">ພ້ອມ</translation>
-<translation id="730042046912793465">ນີ່ແມ່ນ</translation>
-<translation id="2055363275850890030">ໜ້າສ່ວນຕົວ</translation>
-<translation id="9133213713928851646">Brave ບໍ່ຈົດຈຳຂໍ້ມູນທີ່ທ່ານໄດ້ໃນຫ້ອງສ່ວນຕົວ. Sites you visit won'камວາຫວ່າທ່ານປິດໃຫ້ຂໍມູນ new content</translation>
-<translation id="5280085559200511517">Brave ຈະບໍ່ຈື່ຈຳສິ່ງທີ່ທ່ານເຮັດໃນໜ້າສ່ວນຕົວ. ເວັບໄຊສ໌ທີ່ທ່ານເຂົ້າເບິ່ງຈະບໍ່ປາກົດໃນປະຫວັດການເຂົ້າເບິ່ງຂອງທ່ານ. ຄຸກກີ້, ຂໍ້ມູນແບບ ແລະ ຂໍ້ມູນເວັບໄຊສ໌ຈະຫາຍໄປ ເມື່ອທ່ານປິດໜ້າສ່ວນຕົວທີ່ເປີດຢູ່ທັງໝົດ. ກະລຸນາຮັບຊາບວ່າກິດຈະກຳຂອງທ່ານອາດຈະຍັງຄົງປາກົດໃຫ້ຜູ້ໃຫ້ບໍລິການທາງດ້ານອິນເຕີເນັດ, ຜູ້ສັງເກດການເຄືອຂ່າຍແບບພາສຊິບ ຫຼື ເຈົ້າຂອງ ຂອງທຸລະກິດຂອງທ່ານເຫັນ (ຖ້າຫາກທ່ານໃຊ້ເຄື່ອງ ຫຼື ເຄືອຂ່າຍບ່ອນເຮັດວຽກ).</translation>
-<translation id="2517912602053665378">ເພື່ອຄວາມເປັນສ່ວນຕົວເພີ່ມຂື້ນ, ໃຫ້ເປີດໜ້າສ່ວນຕົວດ້ວຍ Tor.</translation>
-<translation id="8759753423332885148">ຮຽນຮູ້ເພີ່ມເຕີມ.</translation>
-<translation id="8611976753572844841">ຫ້ອງພັບສ່ວນຕົວກັບການເຊື່ອມຕໍາແລ້ວ</translation>
-<translation id="1645589858096839236">Brave ແມ່ນບໍ່ໄດ້ເຂົ້າເກັບຖວາມຈຳຈາກຫ້ອງວຫ້ອງຄາວອາມາເປັນอາຫານເຊື່ອມຕຳມືສັດເລິນຕິກຊັ້ນຢຶນຂາ. However, if your personal safety depends on remaining anonymous, use the Tor Browser instead.</translation>
-<translation id="7919374705736538787">ການຄົ້ນຟາຍສ່ວນຕົວກັບ</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">ດ້ວຍເຄື່ອງຄົນຟາຍສອກ, Brave ຈະໃຊ້ DuckDuckGo ສໍາລັບການຄົ້ນຫາໃນປະກອບຫ້ອງສ່ວນຕົວ. DuckDuckGo ບໍ່ໄດ້ຕິດຕາມປະຕິບັດຮອງຊອກຂໍ້ມູນ, ລັອກຄລິບເຜີຍ</translation>
-<translation id="1925197199485958903">ໃນຫ້ອງພັບສ່ວນຕົວກັບ Tor, DuckDuckGo ແມ່ນປົກກະຕິລດໃຊ້ໃນເາ້ນການຄົ້ນຟາຍສ່ວນຕົວ. Some of the other popular search engines are harder to use with Tor. DuckDuckGo doesn’t track your search history; with Tor, they don’t even know your IP address.</translation>
-<translation id="4371533307685765155">Search with DuckDuckGo</translation>
-<translation id="548478195417408221">Make Private Windows more private</translation>
-<translation id="3294503279952534143">This Private Window is more private</translation>
-<translation id="6126226144537295436">with Tor connectivity</translation>
-<translation id="8541421872680304667">Tor ເຊື່ອມຖານຂອງຊິມຄົນທາງຂອງເວບເຟັຟຕາມຫອຍ 2 ສູງ 2 3າງກ</translation>
-<translation id="8897548669448660973">ການໃຊ້ງານຫ້ອງພັບສ່ວນຕົວເປີ່ນປຽບທຽບບໍ່ມີຄໍາຄາຊອດງານຂອງຫ້ອງຄາບ</translation>
-<translation id="6975708438781948564">Learn more about Tor in Brave</translation>
-<translation id="4712050378540986986">Tor Status</translation>
-<translation id="1939334281379458295">Tor connected successfully</translation>
+<translation id="1493864413507930903">ສ້າງການເຊື່ອມຕໍ່ Tor ສຳເລັດແລ້ວ</translation>
 <translation id="8030169304546394654">ຕັດການເຊື່ອມຕໍ່ສຳເລັດ</translation>
 <translation id="2701204441419443612">Still connecting...</translation>
 <translation id="8813986611396294203">There's some slowness in the Tor network</translation>
 <translation id="2795840524629682765">Tor connection failed</translation>
-<translation id="9102894004288640876">Tor ກໍາລັງເຊື່ອມຕໍ່... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">ມີບັນຫາໃນການເຊື່ອມຕໍ່ບໍ? ລອງ <ph name="BEGIN_LINK"/>ປິດ<ph name="END_LINK"/> ໜ້າຕ່າງສ່ວນຕົວທີ່ມີ Tor ແລະເປີດຄືນໃໝ່ໃນການຕັ້ງຄ່າ.</translation>
+<translation id="5156472750652749040">ກຳລັງເລີ່ມຕົ້ນບໍລິການ Tor <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">ເປີດ <ph name="BEGIN_LINK"/>Brave Settings<ph name="END_LINK"/>, ປິດການໃຊ້ແທບສ່ວນຕົວກັບ Tor ແລ້ວເປີດໃໝ່.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>ຍັງມີບັນຫາບໍ? <ph name="END_BOLD"/> ລອງນຳໃຊ້ <ph name="BEGIN_BRIDGES_LINK"/>bridges<ph name="END_BRIDGES_LINK"/> ຫຼື <ph name="BEGIN_SUPPORT_LINK"/>ຕິດຕໍ່ການສະຫນອງສະໜອງ<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">ຕິດຕໍ່ການສະໜອງ.</translation>
+<translation id="408336132633586393">ໜ້າສ່ວນຕົວ</translation>
+<translation id="3536812033901548623">ໜ້າຕ່າງ Tor</translation>
+<translation id="4005777494997050678">ເຊື່ອງຂໍ້ມູນ</translation>
+<translation id="6907033119777296762">ສະແດງຂໍ້ມູນ</translation>
+<translation id="944340256927461196">ບໍ່ຖິ້ມຂໍ້ມູນໃດໆໄວ້ໃນອຸປະກອນຂອງທ່ານ</translation>
+<translation id="2063044449012253966">ເວັບໄຊທ໌ທີ່ທ່ານເຂົ້າເບິ່ງໃນໂໝດສ່ວນຕົວຈະບໍ່ປະກົດໃນປະຫວັດ. ຄຸກກີ້, ຂໍ້ມູນແບບຟອມ ແລະ ຂໍ້ມູນເວັບໄຊທ໌ຈະຖືກລົບໂດຍອັດຕະໂນມັດເມື່ອປິດໜ້າຕ່າງສ່ວນຕົວທັງໝົດ.</translation>
+<translation id="7395764193745523646">ຄວາມເປັນສ່ວນຕົວໃນການທ່ອງເວັບ</translation>
+<translation id="8435098045013317895">ກະລຸນາຮັບຮູ້ວ່າເຖິງແມ່ນວ່າໃຊ້ງານໃນໂໝດສ່ວນຕົວ, ກິດຈະກຳອອນລາຍຂອງທ່ານອາດຍັງຖືກກວດສອບໄດ້ໂດຍຜູ້ໃຫ້ບໍລິການອິນເຕີເນັດ, ຜູ້ດູແລລະບົບເຄືອຂ່າຍ ຫຼື ບໍລິສັດຂອງທ່ານ (ຖ້າໃຊ້ອຸປະກອນ ຫຼື ເຄືອຂ່າຍຂອງບ່ອນເຮັດວຽກ).</translation>
+<translation id="809108739754887762">ຄວາມປອດໄພ ແລະ ການບໍ່ເປີດເຜີຍຕົວຕົນ</translation>
+<translation id="2517912602053665378">ເພື່ອຄວາມເປັນສ່ວນຕົວເພີ່ມຂື້ນ, ໃຫ້ເປີດໜ້າສ່ວນຕົວດ້ວຍ Tor.</translation>
+<translation id="3084785415910541247">ກ່ຽວກັບໜ້າຕ່າງ Tor</translation>
+<translation id="3834838357000243521">ດ້ວຍການເຊື່ອມຕໍ່ Tor, ໄຊທ໌ຕ່າງໆຈະເຫັນທີ່ຢູ່ IP ທີ່ແທ້ຈິງຂອງທ່ານໄດ້ຍາກຂຶ້ນ ແລະ ຜູ້ສັງເກດການເຄືອຂ່າຍກໍຈະເຫັນໄດ້ຍາກຂຶ້ນວ່າທ່ານເຂົ້າເບິ່ງໄຊທ໌ໃດແດ່.</translation>
+<translation id="198090922595821447">ຖ້າຄວາມປອດໄພສ່ວນຕົວຂອງທ່ານຂຶ້ນກັບການບໍ່ເປີດເຜີຍຕົວຕົນ, ໃຫ້ໃຊ້ Tor Browser.</translation>
 <translation id="4272382368346338917">ການກອງກັນເພີ່ມເຕີມ</translation>
 <translation id="8949292968394988358">ຄຳເຕືອນ: ການເປີດໃຊ້ການກອງກັນຫຼາຍໆຈະທຳໃຫ້ປະສິດທິພາບຂອງການຳາໃຊ້ລົດລົງ.</translation>
 <translation id="8686201964111147748">ລວມຈໍານວນ ໂຄສະນາ ແລະຕົວຕິດຕາມທີ່ຖືກບລັອກ:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">ນີ້ເປັນຫນ້າຂໍ້ຜິດພາດ. ເຊິ່ງລາຍງານເປັນເວັບໄຊຕ໌ທີ່ໂດດຝະເຫີີນເບິ່ງ</translation>
 <translation id="6367576083705149078">If you provide contact info it will be stored for future reports.</translation>
 <translation id="6806248680442980382">ຂອບໃຈທີ່ຊ່ວຍພັດທະນາ Brave. ການລາຍງານນີ້ຈະປະກອບດ້ວຍຂໍ້ມູນທີ່ຈຳເປັນສຳລັບແກ້ໄຂເວັບໄຊຕ໌ນີ້ເທົ່ານັ້ນ.</translation>
+<translation id="8759753423332885148">ຮຽນຮູ້ເພີ່ມເຕີມ.</translation>
 <translation id="8731661215617360873">ເລືອກໜຶ່ງຕົວເລືອກ</translation>
 <translation id="2805770823691782631">ລາຍລະອຽດພິເສດ</translation>
 <translation id="8447940165862889275">(ຕາມທາງເລືອກ)</translation>
@@ -350,6 +341,7 @@
 <translation id="3552003743293281224">Deposits</translation>
 <translation id="3866249974567520381">ຄຳອະທິບາຍ</translation>
 <translation id="8605272644314973683">Brave Rewards</translation>
+<translation id="8730621377337864115">ແລ້ວ</translation>
 <translation id="298067735430872465">ລາຍຮັບຈາກ ໂຄສະນາ</translation>
 <translation id="1418534671788496616">ເບິ່ງປະຫວັດການຝາກເງິນ</translation>
 <translation id="3412655388715513818">ເອົາເວັບໄຊນີ້ອອກ</translation>
@@ -894,7 +886,7 @@
 <translation id="1939235910515558387">ແລ່ນໄພໄລ Brave Wallet</translation>
 <translation id="5844138175312846408">ມີທີ່ຢູ່ຈິງບໍ?</translation>
 <translation id="772643556080081594">ຂ້ອຍຕ້ອງການກະແລກອັງເຍວທີ່ເຫຼວສິນຄ້າ</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave ແລະ​ສັນ​ຍາ​ລັກ Brave ແມ່ນ​ຈົດ​ທະ​ບຽນ​ສິນ​ຄ້າ​ຂອງ Brave Software, Inc. ຊື່ຜະລິດຕະພັນແລະສັນຍາລັກອື່ນອາດຈະແມ່ນສິນຄ້າຈົດທະບຽນຂອງບໍລິສັດຂອງຕົນເອງ.ສິດຂອງທັງໝົດຖືກສົມບູນ.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave ແລະ​ສັນ​ຍາ​ລັກ Brave ແມ່ນ​ຈົດ​ທະ​ບຽນ​ສິນ​ຄ້າ​ຂອງ Brave Software, Inc. ຊື່ຜະລິດຕະພັນແລະສັນຍາລັກອື່ນອາດຈະແມ່ນສິນຄ້າຈົດທະບຽນຂອງບໍລິສັດຂອງຕົນເອງ.ສິດຂອງທັງໝົດຖືກສົມບູນ.</translation>
 <translation id="7501957181231305652">ຫຼື</translation>
 <translation id="375882617301124395">ສຳຮອງກະເປົາສຕາງ crypto ຂອງທ່ານ</translation>
 <translation id="5024543173656851695">ຂ້ອຍເຂົ້າໃຈວ່າຖ້າຂ້ອຍສູນເສຍຄຳຟື້ນຟູຂອງຂ້ອຍ, ຂ້ອຍຈະບໍ່ສາມາດເເອດເຊັດກະເປົາ crypto ຂອງຂ້ອຍໄດ້.</translation>
@@ -937,6 +929,11 @@
 <translation id="4362717653795263052">ຟື້ນຟູການປ້ອງມູນຜຜາສາສະເເນໂວເວກເປັນທຸລະກລາດ.</translation>
 <translation id="3038077262567136741">ໃສ່ຄ່າຄື້ນຟູເພື່ອຫາສາງ Brave Wallet crypto account.</translation>
 <translation id="955918646509748368">ໃສ່ຄ່າຄື້ນຟູບໍ່ຖືກຕ້ອງ.</translation>
+<translation id="7496330898672236908">ປະໂຫຍກກູ້ຄືນນີ້ບໍ່ກົງກັບກະເປົາເງິນຂອງທ່ານ. ກວດສອບປະໂຫຍກແລ້ວລອງໃໝ່ອີກຄັ້ງ.</translation>
+<translation id="3798792138617904098">ເອົາບັນຊີທີ່ນຳເຂົ້າອອກບໍ?</translation>
+<translation id="2960631345291747230">ບັນຊີທີ່ນຳເຂົ້າບໍ່ໄດ້ຖືກສຳຮອງໄວ້ດ້ວຍປະໂຫຍກກູ້ຄືນຂອງທ່ານ. ບັນຊີເຫຼົ່ານັ້ນຈະຖືກເອົາອອກຈາກ Brave Wallet ແລະ ທ່ານອາດຈະສູນເສຍການເຂົ້າເຖິງເງິນໃນບັນຊີດັ່ງກ່າວຖາວອນ ເວັ້ນເສຍແຕ່ທ່ານໄດ້ສຳຮອງຄີສ່ວນຕົວຂອງບັນຊີເຫຼົ່ານັ້ນໄວ້.</translation>
+<translation id="8898583604592472741">ເອົາບັນຊີອອກ</translation>
+<translation id="1577629163207045190">ພິມ "<ph name="CONFIRMATION_PHRASE"/>" ເພື່ອຢືນຢັນ.</translation>
 <translation id="8107437138787377150">ຕົກມື້ກັບຄຳສັບຄືນມາຈາກ clipboard</translation>
 <translation id="4811736040444856406">ເບີ່ງຄຳສັບກູ່ຄືນ</translation>
 <translation id="4359319875297001084">ນຳເຂົ້າຈາກກະເປົາ Brave ເກົ່າ?</translation>
@@ -1037,6 +1034,8 @@
 <translation id="42126664696688958">ດາວນ໌ໂຫລດ</translation>
 <translation id="1366855498335432549">ຝາກເງິນເຂົ້າ</translation>
 <translation id="3852653589653889099">ເຊື່ອງ account</translation>
+<translation id="7894551779794125350">ສະແດງບັນຊີຄືນ</translation>
+<translation id="4905092798795191201">ປົດເຊື່ອງ</translation>
 <translation id="790104325876206743">ຕັ້ງຄ່າບັນຊີ</translation>
 <translation id="8856844353253421399">ອັບເດດລ່າສຸດ <ph name="TIME_AGO"/> ມາແລ້ວ</translation>
 <translation id="6322030314101903925">ບໍ່ມີຊັບສິນທີ່ມີຢູ່</translation>
@@ -1074,13 +1073,6 @@
 <translation id="3586931643579894722">ເຊື່ອງລາຍລະອຽດ</translation>
 <translation id="7702907602086592255">ໂດເເມນ</translation>
 <translation id="3586752056660754651">ລາຍເຊັນ</translation>
-<translation id="4217653732094303705">ລະຫັດການເຂົ້າລະຫັດສາທາລະນະ</translation>
-<translation id="3484981968509595506">'ແອບ'ຕ້ອນການຂໍຫະດປາ</translation>
-<translation id="2300240008330189182"><ph name="URL"/> ກໍາລັງຮ້ອງຂອ້ນກະແຈເຂົ້າລຫັດສາທາລະນະຂອງກະເປົາເງິນຂອງທ່ານ. ຖ້າທ່ານຍິນຍອມ ການນີ້ຈະເຮັດໃຫ້ເວັບໄຊສາມາດສ້າງຂໍ້ຄວາມທີ່ເຂົ້າລະຫັດໄດ້.</translation>
-<translation id="3340247553212049934">ສະໜອງ</translation>
-<translation id="1619778919922494944">ແອບພລິເຄຊັນສະຕ໌ຕອງການເຊິ່ງຂໍ້ຄວາມນີ້ເພື່ອສະຖານະການທີ່ທ່ານຮ້ອງຂໍ</translation>
-<translation id="714506544401754321">ເປີດຂໍ້ຄວາມ</translation>
-<translation id="5039804452771397117">ອະນຸຍາດ</translation>
 <translation id="9032898664193335413">ອະນຸຍາດໃຫ້ແອບນີ້ໃຊ້ເງິນຢູ່ໃນ <ph name="TOKEN_SYMBOL"/>?</translation>
 <translation id="854606191596163710">ໂດຍການອະນຸຍາດສິດນີ້, ທ່ານອະນຸຍາດໃຫ້ແອບນີ້ຂໍເງິນຂອງທ່ານ <ph name="VALUE"/> ແລະຈະຄວບຄຸມລາຍການທຸລະກໍາເພື່ອທ່ານ.</translation>
 <translation id="8786100550345425552">ແກ້ໄຂສິດການອະນຸຍາດ</translation>
@@ -1289,6 +1281,12 @@
 <translation id="4642769870132666012">ການເຮັດທຸລະກຳຄັ້ງຕໍ່ໄປ</translation>
 <translation id="6917555475950364314">ທຸລະກຳກ່ອນໜ້ານີ້</translation>
 <translation id="5305367377612487857">ປະຕິເສດທຸລະກຳ <ph name="QUEUE_LENGTH"/></translation>
+<translation id="4710049353908799000">ຕັ້ງຄ່າການອະນຸມັດສຳລັບທັງໝົດ</translation>
+<translation id="2796975414977418832">ນີ້ຈະອະນຸຍາດໃຫ້ຜູ້ໃຊ້ຈ່າຍດ້ານລຸ່ມໂອນ NFT ທຸກລາຍການທີ່ທ່ານເປັນເຈົ້າຂອງໃນຄໍເລັກຊັນນີ້ ລວມທັງ NFT ທີ່ທ່ານໄດ້ຮັບໃນພາຍຫຼັງ.</translation>
+<translation id="1056898198331236512">ອຸປະກອນ</translation>
+<translation id="5152736799984934236">ໃຫ້ໄຊທ໌ນີ້ເຂົ້າເຖິງ NFT ທັງໝົດຂອງທ່ານບໍ?</translation>
+<translation id="8574800409133185056">ທ່ານກຳລັງຈະອະນຸຍາດໃຫ້ <ph name="ADDRESS"/> ໂອນ NFT ທຸກລາຍການໃນກະເປົາເງິນນີ້ ລວມທັງລາຍການທີ່ທ່ານຈະໄດ້ຮັບໃນພາຍຫຼັງ.</translation>
+<translation id="6303123556343351243">ຢືນຢັນຢູ່ດີ</translation>
 <translation id="4378475168089649292">blockchain</translation>
 <translation id="1904295039023858291">ມາດຕານໂທເພັນ</translation>
 <translation id="9033453977881595182">ລະຫັດໂທເພັນ</translation>
@@ -1722,7 +1720,6 @@
 <translation id="9136462955850040542">ຮອງຮັບກັບ NFTs ໃນ Solana (SPL) ແລະ Ethereum (ERC-721).</translation>
 <translation id="137671950541962857">ການລວບລວມ</translation>
 <translation id="8849001918648564819">ເຊື່ອງ</translation>
-<translation id="4905092798795191201">ປົດເຊື່ອງ</translation>
 <translation id="6167809958646114660">ເຊື່ອງໃນ wallet</translation>
 <translation id="6948667383954749033">ໝາຍເປັນບໍ່ໃຊ່ຂີ້ເວືອ</translation>
 <translation id="5810047320613496595">ຂີ້ເວືອ</translation>
@@ -1880,6 +1877,19 @@
 <translation id="1591562245178063882">ເດືອນນີ້</translation>
 <translation id="2781977263564899470">ຮັບບັດທາງກາຍ</translation>
 <translation id="3388543273143324626">ໃຊ້ໃນຮ້ານ ແລະ ATM</translation>
+<translation id="1985213995572254005">ຢັ້ງຢືນບັດ</translation>
+<translation id="2337014485668045971">ກ່ອນທີ່ທ່ານຈະເຫັນເລກບັດ ຫຼື ໃຊ້ຈ່າຍດ້ວຍບັດ Brave Rewards ຂອງທ່ານໄດ້, Brave ຕ້ອງຢືນຢັນວ່າແມ່ນທ່ານ. ໃຊ້ເວລາປະມານ 2 ນາທີ.</translation>
+<translation id="2132090614799678284">ຈຳເປັນເພື່ອອອກບັດ</translation>
+<translation id="2354133342061642694">ການກວດສອບຕົວຕົນແບບດຽວກັບບັດເດບິດທົ່ວໄປ—ເພື່ອໃຫ້ມີແຕ່ທ່ານເທົ່ານັ້ນທີ່ໃຊ້ຈ່າຍຈາກຍອດ Brave Rewards ຂອງທ່ານໄດ້.</translation>
+<translation id="2340304584696196212">ບັດປະຈຳຕົວທີ່ມີຮູບ ແລະ ຮູບເຊວຟີ</translation>
+<translation id="7719863206024859058">ປ້ອນລາຍລະອຽດບາງຢ່າງ, ຖ່າຍຮູບໜັງສືຜ່ານແດນ ຫຼື ໃບຂັບຂີ່ຂອງທ່ານ, ແລ້ວຖ່າຍຮູບເຊວຟີ.</translation>
+<translation id="7244819353903542664">ດຳເນີນການຕໍ່ໃນແຖບໃໝ່</translation>
+<translation id="3250021779826199434">ເຮັດໃຫ້ສຳເລັດຢູ່ບ່ອນນັ້ນ, ແລ້ວເປີດ Brave Wallet ຄືນໃໝ່. ເມື່ອການຢັ້ງຢືນໄດ້ຮັບການອະນຸມັດ ຈະປົດລັອກເລກບັດຂອງບັດນີ້.</translation>
+<translation id="2605643000790781969">ບຣາວເຊີຂອງທ່ານ. ກະເປົາເງິນຂອງທ່ານ. ເງິນຂອງທ່ານ.</translation>
+<translation id="1926189282107219647">Brave Wallet ເກັບບັດ, ຄຣິບໂຕ ແລະ Rewards ຂອງທ່ານໄວ້ຢູ່ບ່ອນດຽວກັນ. ບັດ Brave Rewards ຂອງທ່ານໃຊ້ໄດ້ທຸກບ່ອນທີ່ຮັບ Mastercard. ກະເປົາເງິນແບບເກັບຮັກສາເອງຮອງຮັບ Ethereum, ເຄືອຂ່າຍ EVM, Solana, Filecoin, Bitcoin ແລະ ອື່ນໆ.</translation>
+<translation id="983684149370309991">ເລີ່ມຕົ້ນກັບບັນຊີໃໝ່</translation>
+<translation id="4607493634052853691">ຕັ້ງຄ່າ Brave Wallet ພາຍໃນບໍ່ເທົ່າໃດນາທີ.</translation>
+<translation id="7030074826345647106">ນໍາເຂົ້າປະໂຫຍກກູ້ຄືນຈາກກະເປົາເງິນໃດກໍໄດ້.</translation>
 <translation id="3155170474926428993">Tor Launcher</translation>
 <translation id="3745016858329272300">ຂໍ້ມູນທົ່ວໄປ</translation>
 <translation id="4045404575593562245">ເຫດການຄວົມຄຸມ Tor</translation>
@@ -2224,13 +2234,12 @@
 <translation id="3934503473603661122">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ Grok 4.7, ໂມເດລ frontier reasoning ຂອງ xAI ເທິງ Amazon Bedrock. Grok 4.7 ຖືກໃຫ້ບໍລິການຜ່ານໂຄງສ້າງ AWS ທີ່ປອດໄພຂອງ Brave.<ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
 <translation id="8983215701788462580">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ GPT Luna, ໂມເດລທີ່ໄວ, latency ຕ່ຳ ຂອງ OpenAI ເທິງ Amazon Bedrock. GPT Luna ຖືກໃຫ້ບໍລິການຜ່ານໂຄງສ້າງ AWS ທີ່ປອດໄພຂອງ Brave.<ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
 <translation id="5278969721580944810">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ GPT 5.6 Terra, ໂມເດລ production ທີ່ສົມດຸນ ຂອງ OpenAI ເທິງ Amazon Bedrock Mantle. GPT 5.6 Terra ຖືກໃຫ້ບໍລິການຜ່ານໂຄງສ້າງ AWS ທີ່ປອດໄພຂອງ Brave.<ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ Mistral Large, ນາມິໄບໂດຍ Mistral ເພື່ອໃຫ້ເປັນເລື່ອງແລະໃຫ້ເປັນທີ່ນີ້ໃນຫຼາຍກຽດ. Mistral Large ຖືກຖືໂດຍ Brave ຜ່ານໂຄງສ້າງປອດໄພຂອງພວກເຮົາ.<ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ Claude Haiku, ນາມິໄບໂດຍ Anthropic ເພື່ອເປັນພິທີການມືນຣືທີ່ແລະລຸງນີ້ສ່ອງອັກຮີກຳມານອາການແລະການດຳລັດຄວາມ. Claude Haiku ຖືກຖືໂດຍ Brave ໂດຍຜ່ານໂຄງສ້າງປອດໄພຂອງພວກເຮົາ. <ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
 <translation id="5475035333915581972">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ Qwen 3.8 Flash Next, ໂມເດລທີ່ສ້າງໂດຍ Alibaba Cloud ເພື່ອໃຫ້ມີປະສິດທິພາບ ແລະໃຊ້ງານໄດ້ໃນຫຼາຍກໍລະນີ. Qwen 3.8 Flash Next ໄດ້ຖືກໂຮສໂດຍ Brave ຜ່ານໂຄງສ້າງຄວາມປອດໄພຂອງພວກເຮົາ.<ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ Deepseek V3.2, ໂມເດລທີ່ສ້າງໂດຍ Deepseek ເພື່ອໃຫ້ມີປະສິດທິພາບ ແລະໃຊ້ງານໄດ້ໃນຫຼາຍກໍລະນີ. Deepseek V3.2 ໄດ້ຖືກໂຮສໂດຍ Brave ຜ່ານໂຄງສ້າງຄວາມປອດໄພຂອງພວກເຮົາ.<ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ GLM 5.3, ໂມເດລທີ່ສ້າງໂດຍ Z.ai ເພື່ອໃຫ້ມີປະສິດທິພາບ ແລະໃຊ້ງານໄດ້ໃນຫຼາຍກໍລະນີ. GLM 5.3 ໄດ້ຖືກໂຮສໂດຍ Brave ຜ່ານໂຄງສ້າງຄວາມປອດໄພຂອງພວກເຮົາ.<ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ Claude Opus, ທີ່ຖືກພັດທະນາໂດຍ Anthropic ເພື່ອຂັບເຄື່ອນພາລະກິດການສົນທະນາແລະການແປຂໍ້ຄວາມ. Claude Opus ໄດ້ຮັບການໂຮສໂດຍ Brave ໂດຍຜ່ານໂຄງຮ່າງທີ່ປອດໄພຂອງຕົນເອງ.<ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ GLM-4-7-Flash, ໂມເດລທີ່ສ້າງໂດຍ Zhipu AI ເພື່ອໃຫ້ມີປະສິດທິພາບ ແລະໃຊ້ງານໄດ້ໃນຫຼາຍກໍລະນີ. GLM-4-7-Flash ໄດ້ຖືກໂຮສໂດຍ Brave ຜ່ານໂຄງສ້າງປອດໄພຂອງພວກເຮົາ. <ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ Kimi K2.5, ໂມເດລທີ່ສ້າງໂດຍ Moonshot AI ເພື່ອໃຫ້ມີປະສິດທິພາບ ແລະໃຊ້ງານໄດ້ໃນຫຼາຍກໍລະນີ. Kimi K2.5 ໄດ້ຖືກໂຮສໂດຍ Brave ຜ່ານໂຄງສ້າງປອດໄພຂອງພວກເຮົາ. <ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
-<translation id="3484076625906498634">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ Nemotron Nano 3 30B, ໂມເດລທີ່ສ້າງໂດຍ NVIDIA ເພື່ອໃຫ້ມີປະສິດທິພາບ ແລະໃຊ້ງານໄດ້ໃນຫຼາຍກໍລະນີ. Nemotron Nano 3 30B ໄດ້ຖືກໂຮສໂດຍ Brave ຜ່ານໂຄງສ້າງຄວາມປອດໄພຂອງພວກເຮົາ.<ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
 <translation id="2965634373697869601">ສະບາຍດີ, ຂ້ອຍແມ່ນ Leo. ຂ້ອຍແມ່ນ AI assistant ຂອງ Brave. ຂ້ອຍໄດ້ຮັບກຳລັງໂດຍ Brave Ocelot, ໂມເດລທີ່ສ້າງໂດຍ Brave ເພື່ອສະຫຼຸບຫນ້າເວບ. Brave Ocelot ໄດ້ຖືກໂຮສໂດຍ Brave ຜ່ານໂຄງສ້າງປອດໄພຂອງພວກເຮົາ. <ph name="LINK_BEFORE"/>ຮຽນຮູ້ເພີ່ມເຕີມ<ph name="LINK_AFTER"/></translation>
 <translation id="963346402440669081">Premium</translation>
 <translation id="5807427080183870259">ທ້ອງຖິ່ນ</translation>
@@ -2370,8 +2379,8 @@
 <translation id="7465032796278724624">ເປັນຄວາມລັບ ກັບ NEAR AI TEE</translation>
 <translation id="8782867266498869301">ແບບລຸ່ນປ່ຽນແປງເພື່ອໃຊ້ລຸ່ນທີ່ດີທີ່ສຸດສໍາຫຼັບວຽກງານ</translation>
 <translation id="7348809809749151120">ໄວ • ຊອກຫາ</translation>
+<translation id="7711013627639951065">ໄວ • ຊອກຫາ • ການເຫັນເປັນຮູບ • ເຄື່ອງມື</translation>
 <translation id="3213834013136637671">ຊອກຫາ • ການເຫັນເປັນຮູບ</translation>
-<translation id="2793458212460902934">ໄວ • ຊອກຫາ • ເຄື່ອງມື</translation>
 <translation id="5276681919620506371">ຊອກຫາ • ເຄື່ອງມື</translation>
 <translation id="7434375176361995333">ສະຫຼຸບ • ໄວ</translation>
 <translation id="3965507912994218570">ຕັ້ງຄ່າ Leo</translation>
@@ -2432,6 +2441,7 @@
 <translation id="6671495933530132209">ຄັດລອກຮູບ</translation>
 <translation id="6864459304226931083">ດາວໂຫລດຮູບ</translation>
 <translation id="6323406350879995440">ເປີດໃນແທບ</translation>
+<translation id="7937103756031239024">ດາວໂຫຼດໄຟລ໌ທັງໝົດ</translation>
 <translation id="6332876390231524389">ເນື້ອໃນແທັບປັດຈຸບັນ</translation>
 <translation id="6397861830483632092">ແທບທີ່ເປີດ…</translation>
 <translation id="802080272588201037">ບຸກມາກ…</translation>
@@ -2444,6 +2454,8 @@
 <translation id="6287023598025162715">ການສົນທະນາໃຕ້ໃໝ່</translation>
 <translation id="7230502562132448519">ກັ່ນຕອງການສົນທະນາ</translation>
 <translation id="821070843380699990">ກະລຸນາລອງຊອກຫາດ້ວຍຄຳອື່ນ</translation>
+<translation id="241415280196701326">ພື້ນທີ່ເຮັດວຽກຫຼ້າສຸດ</translation>
+<translation id="5388053981690151266">ການສົນທະນາໃໝ່ໃນພື້ນທີ່ເຮັດວຽກນີ້</translation>
 <translation id="7097822247923237815">ການສົນທະນາຊົ່ວຄາວ</translation>
 <translation id="7481750859362986254">ການ​ສົນ​ທະ​ນາ​ນີ້​ຈະ​ບໍ່​ຖືກ​ບັນ​ທຶກໄວ້ໃນປະ​ຫວັດ​ຂອງ​ທ່ານ​ຫລື​ໃຊ້ງານການປັບແຕ່ງຂອງ Leo ຫລືຄວາມຈໍາຂອງ.</translation>
 <translation id="4238305333951712482">ໜ່ວຍຄວາມຈຳອັບເດດ: <ph name="MEMORY_CONTENT"/></translation>
@@ -2468,7 +2480,9 @@
 <translation id="8266605059880650542">ບັນທຶກຂໍ້ມູນກ່ຽວກັບໜ້ານີ້ໄວ້ສຳລັບພາຍຫຼັງ</translation>
 <translation id="5103625298494362646">ໂໝດ Agent ເຮັດວຽກກັບໂມເດລທີ່ຮອງຮັບຄື່ງມື. ໂມເດລທີ່ບໍ່ສາມາດໃຊ້ໄດ້ຈະຖືກເຊື່ອງອອກຈາກລາຍຊື່ນີ້.</translation>
 <translation id="3397808797783614750">ການໃຫ້ AI ເບິ່ງເວັບໃຫ້ອັດຕະໂນມັດອາດຈະເຮັດໃຫ້ເກີດຜົນກະທົບຕໍ່ຄວາມສ່ຽງ, ການເງິນ, ແລະການສື່ສານອອນໄລນ໌ຂອງທ່ານ. <ph name="LINK_BEFORE"/>ຮຽນຮູ້ຕື່ມເຕີມ<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">ການຄົ້ນຫາຂໍ້ມູນ Leo AI</translation>
 <translation id="4522025297473237294">ຄຳເຕືອນຄວາມປອດໄພ</translation>
+<translation id="717245811623757038">ຄຳຂໍອະນຸຍາດເຄື່ອງມື</translation>
 <translation id="6077070599873946984">Brave AI ຕ້ອງການຄວາມຍິນຍອມຂອງທ່ານສຳລັບ: <ph name="TOOL_LABEL"/></translation>
 <translation id="908175046303050847">Brave AI ຢາກຈະປະຕິບັດ **<ph name="TOOL_NAME"/>** ໃນ **<ph name="SITE_ORIGIN"/>**</translation>
 <translation id="4163837693685963037">ການປະຕິບັດຖືກກວດພົບວ່າອາດເຂົ້າຍ້າງຕໍ່ຄໍາຂໍຂອງທ່ານ:</translation>
@@ -2601,6 +2615,8 @@
 <translation id="2910653812138226931">ໂຄສະນາແທບໃໝ່ຊ່ວຍໃຫ້ Brave ຟຣີ. ຖ້າທ່ານໃຊ້ <ph name="SITE_NAME"/>, ທ່ານກຳລັງສະໜັບສະໜູນພາລະກິດຂອງ Brave. ປິດການໃຊ້ງານພວກມັນໄດ້ຕະຫຼອດເວລາ. <ph name="LINK_BEGIN"/>ສຶກສາເພີ່ມເຕີມ<ph name="LINK_END"/>.</translation>
 <translation id="5810241219736298115">ໂຄສະນາແທບໃໝ່ຊ່ວຍໃຫ້ Brave ຟຣີ. ຖ້າທ່ານໃຊ້ພວກມັນ, ທ່ານກຳລັງສະໜັບສະໜູນພາລະກິດຂອງ Brave. <ph name="LINK_BEGIN"/>ສຶກສາເພີ່ມເຕີມ<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">ໂມເຄລາ</translation>
+<translation id="1368293912421988271">ໄດ້ຮັບການສະໜັບສະໜູນ</translation>
+<translation id="149263073689134304">ຊ່ວຍສະໜັບສະໜູນພາລະກິດຂອງ Brave ໃນການສ້າງເວັບທີ່ເປັນອິດສະຫຼະ, ໃຫ້ຄວາມສໍາຄັນກັບຜູ້ໃຊ້ເປັນອັນດັບໜຶ່ງດ້ວຍ Sponsored Ads. ພວກເຮົາວັດແທກປະສິດທິພາບຂອງ ad ຢ່າງເປັນສ່ວນຕົວ, ໂດຍບໍ່ໄດ້ລະບຸຕົວທ່ານ. <ph name="LINK_BEGIN"/>ສຶກສາເພີ່ມເຕີມ/ທາງເລືອກໃນການເລືອກບໍ່ຮັບ<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">ວີດີໂອຄອລແບບເຂົ້າລະຫັດດ້ວຍ Brave Talk</translation>
 <translation id="2671474274417808910">ການໂທດ້ວຍຄວາມຮ້ອນ</translation>
 <translation id="2100665198270190500">ຂ້ອນສູ່</translation>
@@ -2653,6 +2669,7 @@
 <translation id="1896472873031845605">ການຕັ້ງຄ່າທົ່ວໄປ</translation>
 <translation id="7205939464631857223">ລ້າງທຸກອັນທີ່ຖືກບລ໋ອກ</translation>
 <translation id="3440043456924990296">ການຕັ້ງຄ່າທີ່ຈັດການໂດຍອົງການ</translation>
+<translation id="5039804452771397117">ອະນຸຍາດ</translation>
 <translation id="7053983685419859001">ປິດ</translation>
 <translation id="5716230673298034837">ອະນຸຍາດທັງຫມົດ</translation>
 <translation id="5279600392753459966">ບລັອກທັງຫມົດ</translation>
@@ -2924,6 +2941,7 @@
 <translation id="7858444547014304753">ລະຫັດການຊື້ບໍ່ຖືກຕ້ອງ</translation>
 <translation id="2016076837307423164">ບໍ່ສາມາດດຶງຂໍ້ມູນຮັບຮອງ</translation>
 <translation id="3890481923176188801">ບໍ່ພົບການຊື້</translation>
+<translation id="8025164445716957021">Brave Recap</translation>
 <translation id="5713644099811900409">ບັນຊີ Brave</translation>
 <translation id="2906576968270573525">ເຂົ້າສູ່ລະບົບ ຫຼື ສ້າງບັນຊີ Brave</translation>
 <translation id="6972754398087986839">ເລີ່ມຕົ້ນໃຊ້ງານ</translation>

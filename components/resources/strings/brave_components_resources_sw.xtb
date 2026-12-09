@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">Orodha ya Kusoma</translation>
 <translation id="4590997608186539865">Orodha ya kucheza</translation>
 <translation id="8027460023387054992">Kifanya Muhtasari wa Gumzo</translation>
-<translation id="8730621377337864115">Imekamilika</translation>
-<translation id="730042046912793465">Hili ni</translation>
-<translation id="2055363275850890030">Dirisha Binafsi</translation>
-<translation id="9133213713928851646">Brave hai’kumbuki kile unachofanya kwenye Dirisha Binafsi. Tovuti unazozitembelea hazitaonekana kwenye historia yako, na vidakuzi vinapotea unapokuwa ume’maliza. Madirisha Binafsi hata hivyo haya’kufanyi usitambulike kabisa mtandaoni.</translation>
-<translation id="5280085559200511517">Brave kamwe haikumbuki kile unachofanya kwenye Dirisha la Faragha. Tovuti unazotembelea haziwezi kuonekana kwenye historia yako. Vidakuzi, data za fomu, na data za tovuti hupotea mara tu unapofunga madirisha yote ya faragha. Kumbuka kuwa shughuli zako bado zinaweza kuonekana na mtoa huduma wako wa mtandao, waangalizi wapita njia, au mwajiri wako (ikiwa unatumia kompyuta au mtandao wa kazini).</translation>
-<translation id="2517912602053665378">Kwa faragha zaidi, fungua dirisha la faragha na Tor.</translation>
-<translation id="8759753423332885148">Jifunze zaidi.</translation>
-<translation id="8611976753572844841">Dirisha la Faragha lenye muunganisho wa Tor</translation>
-<translation id="1645589858096839236">Brave haihifadhi shughuli ya kuvinjari kutoka kwa Madirisha ya Faragha. Unapokuwa na muunganisho wa Tor, inakuwa vigumu zaidi kwa tovuti kuona anwani yako ya kweli ya IP na kwa wafuatiliaji wa mtandao kuona tovuti unazotembelea. Hata hivyo, ikiwa usalama wako wa kibinafsi unategemea kutojulikana, tumia Kivinjari cha Tor badala yake.</translation>
-<translation id="7919374705736538787">Vinjari kwa Usiri na</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">Kwa kuvinjari kwa faragha, Brave itatumia DuckDuckGo kwa vivinjari katika Dirisha Binafsi. DuckDuckGo hakifuatilii historia yako ya kuvinjari, hivyo unaweza kuvinjari kwa faragha.</translation>
-<translation id="1925197199485958903">Katika Dirisha Binafsi na Tor, DuckDuckGo ni kivinjari chaguo msingi. Badhi ya vivinjari maarufu ni vigumu kutumia ukiwa na Tor. DuckDuckGo haifuatilii historia yako ya kuvinjari; na Tor, havijui hata anwani yako ya IP.</translation>
-<translation id="4371533307685765155">Vinjari na DuckDuckGo</translation>
-<translation id="548478195417408221">Fanya Madirisha ya Faragha kuwa ya faragha zaidi</translation>
-<translation id="3294503279952534143">Dirisha hili la Faragha ni la faragha zaidi</translation>
-<translation id="6126226144537295436">with Tor connectivity</translation>
-<translation id="8541421872680304667">Tor huficha anwani yako ya IP isifikiwe na tovuti unazotembelea, kwa kupeleka uvinjari wako kupitia seva mbalimbali kabla haijafikia eneo lako. Tor inaweza kupunguza kasi ya uvinjari wako na baadhi ya tovuti huenda zisifanye kazi kabisa.</translation>
-<translation id="8897548669448660973">Kutumia Madirisha ya Faragha hubadilisha tu kile ambacho Brave inafanya kwenye kifaa chako — hakubadilishi tabia ya mtu yeyote. Tor huficha anwani yako ya IP dhidi ya tovuti nyingine unazotembelea na kwa kiasi fulani hufanya kuwa vigumu zaidi, lakini si kutowezekana, kwa ISP au mwajiri wako kuona tovuti unazotembelea. Fungua Dirisha la Faragha lenye Tor kutoka kwenye menyu, au kwa [[ key ]].</translation>
-<translation id="6975708438781948564">Jifunze zaidi kuhusu Tor kwenye Brave</translation>
-<translation id="4712050378540986986">Hali ya Tor</translation>
-<translation id="1939334281379458295">Tor imeunganishwa kwa ufanisi</translation>
+<translation id="1493864413507930903">Muunganisho wa Tor umeanzishwa</translation>
 <translation id="8030169304546394654">Imeondolewa</translation>
 <translation id="2701204441419443612">Bado inaunganisha...</translation>
 <translation id="8813986611396294203">Kuna kupungua fulani kwa kasi katika mtandao wa Tor</translation>
 <translation id="2795840524629682765">Muunganisho wa Tor umekatika</translation>
-<translation id="9102894004288640876">Tor inaunganisha... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">Unakumbana na tatizo la kuunganisha? Jaribu<ph name="BEGIN_LINK"/>kuzima<ph name="END_LINK"/> Dirisha la Faragha kwenye Tor na kuliwasha tena katika mipangilio.</translation>
+<translation id="5156472750652749040">Inaanzisha huduma ya Tor <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">Fungua <ph name="BEGIN_LINK"/>Mipangilio ya Brave<ph name="END_LINK"/>, zima Dirisha la Faragha kwa Tor, kisha uwashe tena.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>Bado unatatizika?<ph name="END_BOLD"/> Jaribu kutumia <ph name="BEGIN_BRIDGES_LINK"/>madaraja ya<ph name="END_BRIDGES_LINK"/> au <ph name="BEGIN_SUPPORT_LINK"/>wasiliana na wasaidizi<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">Wasiliana na wasaidizi.</translation>
+<translation id="408336132633586393">Dirisha la binafsi</translation>
+<translation id="3536812033901548623">Dirisha la Tor</translation>
+<translation id="4005777494997050678">Ficha maelezo</translation>
+<translation id="6907033119777296762">Onyesha maelezo</translation>
+<translation id="944340256927461196">Usiachi athari yoyote kwenye kifaa chako</translation>
+<translation id="2063044449012253966">Tovuti unazotembelea kwenye dirisha la faragha hazitaonekana kwenye historia yako. Vidakuzi, data ya fomu, na data ya tovuti vitatoweka mara tu madirisha yote ya faragha yatakapofungwa.</translation>
+<translation id="7395764193745523646">Mwonekano wa kuvinjari</translation>
+<translation id="8435098045013317895">Tambua kuwa—hata katika madirisha ya faragha—shughuli yako ya kuvinjari bado inaweza kuonekana kwa ISP wako, wachunguzi wa mtandao, au mwajiri wako (ikiwa unatumia kifaa/mtandao wa kazi).</translation>
+<translation id="809108739754887762">Usalama na kutotambulika</translation>
+<translation id="2517912602053665378">Kwa faragha zaidi, fungua dirisha la faragha na Tor.</translation>
+<translation id="3084785415910541247">Kuhusu madirisha ya Tor</translation>
+<translation id="3834838357000243521">Kwa muunganisho wa Tor, inakuwa vigumu zaidi kwa tovuti kuona anwani yako halisi ya IP na kwa waangalizi wa mtandao kuona tovuti unazotembelea.</translation>
+<translation id="198090922595821447">Ikiwa usalama wako binafsi unategemea kubaki bila kutambulika, tumia Tor Browser.</translation>
 <translation id="4272382368346338917">Vichujio vya Ziada</translation>
 <translation id="8949292968394988358">Onyo: Kuwasha vichujio vingi sana kutahafifisha ufanisi</translation>
 <translation id="8686201964111147748">Jumla ya matangazo na vifuatiliaji vilivyozuiwa:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">Huu ni ukurasa wa hitilafu. Hauwezi kuripotiwa kama tovuti iliyo na kasoro.</translation>
 <translation id="6367576083705149078">Ikiwa utatoa maelezo ya mawasiliano yatahifadhiwa kwa ripoti za baadaye.</translation>
 <translation id="6806248680442980382">Asante kwa kusaidia kuboresha Brave kwa wote. Ripoti hii itakuwa tu na taarifa zinazohitajika ili kutuwezesha kurekebisha tovuti hii.</translation>
+<translation id="8759753423332885148">Jifunze zaidi.</translation>
 <translation id="8731661215617360873">Chagua chaguo moja</translation>
 <translation id="2805770823691782631">Maelezo ya ziada</translation>
 <translation id="8447940165862889275">(si Lazima)</translation>
@@ -350,6 +341,7 @@
 <translation id="3552003743293281224">Fedha zilizopo kwenye akaunti</translation>
 <translation id="3866249974567520381">Maelezo</translation>
 <translation id="8605272644314973683">Zawadi za Brave ni</translation>
+<translation id="8730621377337864115">Imekamilika</translation>
 <translation id="298067735430872465">Mapato kutokana na Matangazo</translation>
 <translation id="1418534671788496616">Tazama historia amana</translation>
 <translation id="3412655388715513818">Ondoa tovuti hii</translation>
@@ -904,7 +896,7 @@
 <translation id="1939235910515558387">Anza kutumia Pochi ya Brave baada ya dakika chache.</translation>
 <translation id="5844138175312846408">Je, tayari una pochi?</translation>
 <translation id="772643556080081594">Ninahitaji pochi ya ufuatiliaji tu</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Nembo ya Brave na Brave ni rajamu zilizosajiliwa za Brave Software, Inc. Majina ya bidhaa na nembo zingine zinaweza kuwa rajamu za kampuni zao husika. Haki zote zinamilikiwa.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Nembo ya Brave na Brave ni rajamu zilizosajiliwa za Brave Software, Inc. Majina ya bidhaa na nembo zingine zinaweza kuwa rajamu za kampuni zao husika. Haki zote zinamilikiwa.</translation>
 <translation id="7501957181231305652">au</translation>
 <translation id="375882617301124395">Cheleza pochi yako ya crypto</translation>
 <translation id="5024543173656851695">Ninaelewa kuwa nikipoteza maneno yangu ya urejeshaji, sitaweza kufikia pochi yangu ya crypto.</translation>
@@ -947,6 +939,11 @@
 <translation id="4362717653795263052">Rejesha akaunti za crypto za msingi</translation>
 <translation id="3038077262567136741">Weka kauli yako ya urejeshaji ili urejeshe akaunti yako ya Brave wallet crypto.</translation>
 <translation id="955918646509748368">Kauli ya urejeshaji iliyowekwa si sahihi.</translation>
+<translation id="7496330898672236908">Kifungu hiki cha kurejesha hakilingani na pochi yako. Kagua kifungu na ujaribu tena.</translation>
+<translation id="3798792138617904098">Ondoa akaunti zilizohamishwa?</translation>
+<translation id="2960631345291747230">Akaunti zilizohamishwa hazijahifadhiwa nakala na kifungu chako cha kurejesha. Zitaondolewa kutoka Brave Wallet, na huenda ukapoteza ufikiaji wa fedha zake kabisa isipokuwa umehifadhi nakala ya funguo zake za faragha.</translation>
+<translation id="8898583604592472741">Ondoa akaunti</translation>
+<translation id="1577629163207045190">Andika "<ph name="CONFIRMATION_PHRASE"/>" ili kuthibitisha.</translation>
 <translation id="8107437138787377150">Bandika kauli ya urejeshaji kutoka kwenye ubao nakili</translation>
 <translation id="4811736040444856406">Onyesha kaulisiri ya urejeshaji</translation>
 <translation id="4359319875297001084">Leta kutoka kwenye pochi za jadi za crypto ya Brave?</translation>
@@ -1047,6 +1044,8 @@
 <translation id="42126664696688958">Hamisha</translation>
 <translation id="1366855498335432549">Weka Pesa</translation>
 <translation id="3852653589653889099">Ficha akaunti</translation>
+<translation id="7894551779794125350">Acha kuficha akaunti</translation>
+<translation id="4905092798795191201">Fichua</translation>
 <translation id="790104325876206743">Mipangilio ya akaunti</translation>
 <translation id="8856844353253421399">Mara ya mwisho ilisasishwa <ph name="TIME_AGO"/> iliyopita</translation>
 <translation id="6322030314101903925">Hakuna mali zinazopatikana</translation>
@@ -1084,13 +1083,6 @@
 <translation id="3586931643579894722">Ficha maelezo</translation>
 <translation id="7702907602086592255">Kikoa</translation>
 <translation id="3586752056660754651">Ingia kwenye akaunti</translation>
-<translation id="4217653732094303705">Ufunguo wa umma wa usimbaji</translation>
-<translation id="3484981968509595506">DApp inaomba ufunguo wako wa usimbaji fiche wa umma</translation>
-<translation id="2300240008330189182"><ph name="URL"/> inaomba ufunguo wa pochi yako wa usimbaji fiche wa umma. Ukikubali kutoa ufunguo huu, tovuti hiyo itaweza kukuandikia ujumbe uliosimbwa.</translation>
-<translation id="3340247553212049934">Kutoa</translation>
-<translation id="1619778919922494944">DApp ingependa kusoma ujumbe huu ili kukamilisha ombi lako</translation>
-<translation id="714506544401754321">Ficha ujumbe</translation>
-<translation id="5039804452771397117">Ruhusu</translation>
 <translation id="9032898664193335413">Ruhusu programu hii kutumia <ph name="TOKEN_SYMBOL"/> yako?</translation>
 <translation id="854606191596163710">Kwa kutoa ruhusa hii, unaruhusu programu hii kutoa <ph name="VALUE"/> yako na kufanya miamala yako kuwa otomatiki.</translation>
 <translation id="8786100550345425552">Hariri ruhusa</translation>
@@ -1299,6 +1291,12 @@
 <translation id="4642769870132666012">Muamala unaofuata</translation>
 <translation id="6917555475950364314">Muamala uliopita</translation>
 <translation id="5305367377612487857">Kataa <ph name="QUEUE_LENGTH"/> miamala</translation>
+<translation id="4710049353908799000">Weka idhini kwa zote</translation>
+<translation id="2796975414977418832">Hii inamruhusu mtumiaji aliye hapa chini kuhamisha kila NFT unayomiliki katika mkusanyiko huu. Hii inajumuisha NFT zozote utakazopokea baadaye.</translation>
+<translation id="1056898198331236512">Ilani</translation>
+<translation id="5152736799984934236">Ungependa kuipa tovuti hii ufikiaji wa NFT zako zote?</translation>
+<translation id="8574800409133185056">Unakaribia kumruhusu <ph name="ADDRESS"/> kuhamisha kila NFT katika pochi hii, ikiwa ni pamoja na zozote utakazopokea baadaye.</translation>
+<translation id="6303123556343351243">Thibitisha hata hivyo</translation>
 <translation id="4378475168089649292">Mtungo wa rekodi</translation>
 <translation id="1904295039023858291">Kiwango cha tokeni</translation>
 <translation id="9033453977881595182">Kitambulisho cha Tokeni</translation>
@@ -1739,7 +1737,6 @@
 <translation id="9136462955850040542">Zinaweza Kuchukuana na NFT kwenye Solana (SPL) na Ethereum (ERC-721).</translation>
 <translation id="137671950541962857">Imekusanywa</translation>
 <translation id="8849001918648564819">Imefichwa</translation>
-<translation id="4905092798795191201">Fichua</translation>
 <translation id="6167809958646114660">Usionyeshe katika pochi</translation>
 <translation id="6948667383954749033">Tia alama kuwa si taka</translation>
 <translation id="5810047320613496595">Taka</translation>
@@ -1897,6 +1894,19 @@
 <translation id="1591562245178063882">Mwezi huu</translation>
 <translation id="2781977263564899470">Pata kadi halisi</translation>
 <translation id="3388543273143324626">Tumia katika maduka na ATM</translation>
+<translation id="1985213995572254005">Thibitisha kadi</translation>
+<translation id="2337014485668045971">Kabla ya kuona nambari za kadi au kutumia Kadi yako ya Brave Rewards, Brave inahitaji kuthibitisha kuwa ni wewe. Hii inachukua takriban dakika 2.</translation>
+<translation id="2132090614799678284">Inahitajika ili kutoa kadi</translation>
+<translation id="2354133342061642694">Uthibitishaji wa utambulisho sawa na kadi yoyote ya malipo—ili wewe pekee uweze kutumia salio lako la Brave Rewards.</translation>
+<translation id="2340304584696196212">Kitambulisho chenye picha na selfie</translation>
+<translation id="7719863206024859058">Weka maelezo machache, piga picha ya pasipoti au leseni yako, na upige selfie.</translation>
+<translation id="7244819353903542664">Inaendelea kwenye kichupo kipya</translation>
+<translation id="3250021779826199434">Kamilisha huko, kisha ufungue tena Brave Wallet. Uthibitishaji ulioidhinishwa hufungua nambari za kadi kwenye kadi hii.</translation>
+<translation id="2605643000790781969">Kivinjari chako. Pochi yako. Pesa zako.</translation>
+<translation id="1926189282107219647">Brave Wallet huweka kadi zako, crypto, na Rewards pamoja. Kadi yako ya Brave Rewards inafanya kazi popote Mastercard inapokubaliwa. Pochi ya kujihifadhia inasaidia Ethereum, mitandao ya EVM, Solana, Filecoin, Bitcoin na zaidi.</translation>
+<translation id="983684149370309991">Anza na akaunti mpya</translation>
+<translation id="4607493634052853691">Sanidi Pochi ya Brave baada ya dakika chache.</translation>
+<translation id="7030074826345647106">Leta kaulisiri ya kurejesha kutoka kwa pochi yoyote.</translation>
 <translation id="3155170474926428993">Kifungua Tor</translation>
 <translation id="3745016858329272300">Maelezo ya Jumla</translation>
 <translation id="4045404575593562245">Matukio ya Udhibiti wa Tor</translation>
@@ -2235,13 +2245,12 @@
 <translation id="3934503473603661122">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na Grok 4.7, muundo bora wa kutafakari wa xAI kwenye Amazon Bedrock. Grok 4.7 inahudumiwa kupitia miundombinu salama ya AWS ya Brave.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
 <translation id="8983215701788462580">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na GPT Luna, muundo wa haraka na wenye ucheleweshaji mdogo wa OpenAI kwenye Amazon Bedrock. GPT Luna inahudumiwa kupitia miundombinu salama ya AWS ya Brave.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
 <translation id="5278969721580944810">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na GPT 5.6 Terra, muundo wa uzalishaji uliosawazishwa wa OpenAI kwenye Amazon Bedrock Mantle. GPT 5.6 Terra inahudumiwa kupitia miundombinu salama ya AWS ya Brave.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na Mistral Large, muundo ulioundwa na Mistral kufanya kazi na kutumika katika hali nyingi za matumizi. Mistral Large inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na Claude Haiku, muundo ulioundwa na Anthropic kuwezesha mazungumzo na kazi za kuchakata maandishi. Claude Haiku inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
 <translation id="5475035333915581972">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na Qwen 3.8 Flash Next, muundo ulioundwa na Alibaba Cloud kufanya kazi na kutumika katika hali nyingi za matumizi. Qwen 3.8 Flash Next inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na Deepseek V3.2, muundo ulioundwa na Deepseek kufanya kazi na kutumika katika hali nyingi za matumizi. Deepseek V3.2 inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na GLM 5.3, muundo ulioundwa na Z.ai kufanya kazi na kutumika katika hali nyingi za matumizi. GLM 5.3 inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na Claude Opus, muundo ulioundwa na Anthropic kuwezesha mazungumzo na kazi za kuchakata maandishi. Claude Opus inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na GLM-4-7-Flash, muundo ulioundwa na Zhipu AI kufanya kazi na kutumika katika hali nyingi za matumizi. GLM-4-7-Flash inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na Kimi K2.5, muundo ulioundwa na Moonshot AI kufanya kazi na kutumika katika hali nyingi za matumizi. Kimi K2.5 inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
-<translation id="3484076625906498634">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na Nemotron Nano 3 30B, muundo ulioundwa na NVIDIA kufanya kazi na kutumika katika hali nyingi za matumizi. Nemotron Nano 3 30B inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
 <translation id="2965634373697869601">Hujambo, mimi ni Leo. Mimi ni msaidizi wa AI na Brave. Naendeshwa na Brave Ocelot, muundo ulioundwa na Brave kupunguza muhtasari wa kurasa za wavuti. Brave Ocelot inaendeshwa na Brave kupitia miundombinu yetu salama.<ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
 <translation id="963346402440669081">Toleo la Kulipia</translation>
 <translation id="5807427080183870259">Ndani</translation>
@@ -2381,8 +2390,8 @@
 <translation id="7465032796278724624">Faragha Iliyothibitishwa kwa NEAR AI TEE</translation>
 <translation id="8782867266498869301">Mfano hubadilika kwa nguvu ili kutumia bora zaidi kwa kazi</translation>
 <translation id="7348809809749151120">Haraka • Tafuta</translation>
+<translation id="7711013627639951065">Haraka • Tafuta • Maono • Zana</translation>
 <translation id="3213834013136637671">Tafuta • Maono</translation>
-<translation id="2793458212460902934">Haraka • Tafuta • Zana</translation>
 <translation id="5276681919620506371">Tafuta • Zana</translation>
 <translation id="7434375176361995333">Muhtasari • Haraka</translation>
 <translation id="3965507912994218570">Mipangilio ya Leo</translation>
@@ -2443,6 +2452,7 @@
 <translation id="6671495933530132209">Nakili picha</translation>
 <translation id="6864459304226931083">Pakua picha</translation>
 <translation id="6323406350879995440">Fungua katika kichupo</translation>
+<translation id="7937103756031239024">Pakua faili zote</translation>
 <translation id="6332876390231524389">Maudhui ya kichupo cha sasa</translation>
 <translation id="6397861830483632092">Fungua vichupo…</translation>
 <translation id="802080272588201037">Vialamisho…</translation>
@@ -2455,6 +2465,8 @@
 <translation id="6287023598025162715">Mazungumzo mapya</translation>
 <translation id="7230502562132448519">Chuja mazungumzo</translation>
 <translation id="821070843380699990">Tafadhali jaribu hoja tofauti</translation>
+<translation id="241415280196701326">Maeneo ya kazi ya hivi karibuni</translation>
+<translation id="5388053981690151266">Mazungumzo mapya katika eneo hili la kazi</translation>
 <translation id="7097822247923237815">Gumzo la muda</translation>
 <translation id="7481750859362986254">Gumzo hili halitawekwa kwenye historia yako wala kutumia marekebisho yoyote ya Leo.</translation>
 <translation id="4238305333951712482">Kumbukumbu imesasishwa: <ph name="MEMORY_CONTENT"/></translation>
@@ -2479,7 +2491,9 @@
 <translation id="8266605059880650542">Kuweka taarifa fulani kwa ajili ya baadaye kuhusu ukurasa</translation>
 <translation id="5103625298494362646">Njia ya wakala inafanya kazi na miundo yenye msaada wa zana. Miundo isiyooana haionyeshwi katika orodha hii.</translation>
 <translation id="3397808797783614750">Kuwezesha AI kufuatilia moja kwa moja kwa niaba yako kunaweza kusababisha madhara, matokeo yasiyotarajiwa kwa faragha yako, fedha zako, na mawasiliano ya mtandaoni. <ph name="LINK_BEFORE"/>Pata maelezo zaidi<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Kuvinjari kwa Leo AI</translation>
 <translation id="4522025297473237294">Tahadhari ya usalama</translation>
+<translation id="717245811623757038">Ombi la ruhusa ya zana</translation>
 <translation id="6077070599873946984">Brave AI inahitaji ruhusa yako kwa: <ph name="TOOL_LABEL"/></translation>
 <translation id="908175046303050847">Brave AI ingependa kutekeleza **<ph name="TOOL_NAME"/>** kwenye **<ph name="SITE_ORIGIN"/>**</translation>
 <translation id="4163837693685963037">Hatua hii imegunduliwa ikiwa inaweza kuwa si sawa na ombi lako:</translation>
@@ -2612,6 +2626,8 @@
 <translation id="2910653812138226931">Matangazo ya ukurasa mpya wa tab husaidia kuweka Brave bila malipo. Ukitumia <ph name="SITE_NAME"/>, unaunga mkono dhamira ya Brave. Yalemaze wakati wowote. <ph name="LINK_BEGIN"/>Jifunze zaidi<ph name="LINK_END"/>.</translation>
 <translation id="5810241219736298115">Matangazo ya ukurasa mpya wa tab husaidia kuweka Brave bila malipo. Ukiyatumia, unaunga mkono dhamira ya Brave. <ph name="LINK_BEGIN"/>Jifunze zaidi<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">STATS</translation>
+<translation id="1368293912421988271">Imefadhiliwa</translation>
+<translation id="149263073689134304">Saidia dhamira ya Brave ya kujenga Wavuti huru inayoweka mtumiaji kwanza kwa Matangazo Yaliyofadhiliwa. Tunapima utendaji wa matangazo kwa faragha, bila kukutambua. <ph name="LINK_BEGIN"/>Pata maelezo zaidi/Chaguo za kujiondoa<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Mikutano ya video iliyosimbwa kwa siri na Brave Talk</translation>
 <translation id="2671474274417808910">Simu za Kwanza-Zaidi za Faragha</translation>
 <translation id="2100665198270190500">TALK</translation>
@@ -2664,6 +2680,7 @@
 <translation id="1896472873031845605">Mipangilio ya Kimataifa</translation>
 <translation id="7205939464631857223">Futa vipengee vyote vilivyofungiwa</translation>
 <translation id="3440043456924990296">Mipangilio inayodhibitiwa na shirika</translation>
+<translation id="5039804452771397117">Ruhusu</translation>
 <translation id="7053983685419859001">Zuia</translation>
 <translation id="5716230673298034837">Ruhusu yote</translation>
 <translation id="5279600392753459966">Zuia vyote</translation>
@@ -2946,6 +2963,7 @@ Turuhusu tukuunganishe!</translation>
 <translation id="7858444547014304753">Kitambulisho cha ununuzi si sahihi</translation>
 <translation id="2016076837307423164">Imeshindwa kupata maelezo ya utambulisho</translation>
 <translation id="3890481923176188801">Ununuzi haujapatikana</translation>
+<translation id="8025164445716957021">Muhtasari wa Brave</translation>
 <translation id="5713644099811900409">Akaunti ya Brave</translation>
 <translation id="2906576968270573525">Ingia au tengeneza akaunti ya Brave</translation>
 <translation id="6972754398087986839">Anza</translation>

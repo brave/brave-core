@@ -80,6 +80,7 @@
 <translation id="8982438328166986164">Yer imlerinize ve tarayıcı geçmişinize göre web sitesi önerileri gösterir.</translation>
 <translation id="924029461438529367">Arama önerilerini göster</translation>
 <translation id="9148058034647219655">Çıkış</translation>
+<translation id="2139186145475833000">Ana ekrana ekle</translation>
 <translation id="7534079972563542000">Unstoppable Domains</translation>
 <translation id="6486983549008741930">İçerik Filtreleme</translation>
 <translation id="2398817776566547893">Bölge ve dile özgü izleyicileri ve Rahatsızlık verici şeyleri engelleyen özel filtreleri etkinleştirin</translation>
@@ -221,6 +222,7 @@
 <translation id="6333347122924254968">Adres çubuğunda Brave Ödülleri simgesini göster</translation>
 <translation id="4393974575368329991">Alt gezinme araç çubuğu</translation>
 <translation id="1834226716203076292">Ana sayfa, yer imleri ve aramaya hızlı erişim için bir alt çubuk göster</translation>
+<translation id="4710427589850912983">Alt araç çubuğu</translation>
 <translation id="1422686363939271829">Alt adres çubuğu konumu seçildiğinde bu ayar devre dışı bırakılır</translation>
 <translation id="6587448235155023666">Yaptığınız değişiklikler cihazı yeniden başlattığınızda etkinleşecektir.</translation>
 <translation id="8701563696941209024">ŞİMDİ YENİDEN BAŞLAT</translation>
@@ -231,10 +233,11 @@
 <translation id="7198716519700700181">İzlerken kesintileri engelle</translation>
 <translation id="7095369065154683007">Web Keşif Projesi’ne katılarak dizinimizin genişlemesine ve arama sonuçlarının iyileştirilmesine katkıda bulunun. <ph name="LEARN_MORE_START"/>Daha fazla bilgi edinin<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Brave logosu</translation>
-<translation id="4767173360729868049">Brave Arama'yı yardımcı olun görseli</translation>
-<translation id="8241918461631453498">Kesintileri engelle görseli</translation>
-<translation id="8213310572767907663">Brave'i daha iyi hale getir görseli</translation>
 <translation id="2427917529469438577">En sevdiğiniz video sitelerinde kesintisiz bir izleme deneyimi yaşayın.</translation>
+<translation id="4449306641116952869">Brave'i kendinize göre ayarlayın</translation>
+<translation id="6277590914988156928">Tarayıcıyı zevkinize göre özelleştirin: Tema, adres çubuğu konumu, kısayollar ve daha fazlası.</translation>
+<translation id="7180865173735832675">Özelleştir</translation>
+<translation id="4485415417734000333">Varsayılanları kullan</translation>
 <translation id="7818938154803162778">Tabii, yardım ederim</translation>
 <translation id="5298784657468199167">Çökme raporları gönder</translation>
 <translation id="6188781052835527980">Kilitlenme veya çökme yaşarsanız anonim tanı raporu gönderin.</translation>
@@ -398,9 +401,10 @@ Bunu yapmak istediğinizden emin misiniz?</translation>
 <translation id="4546260624932151782">Favorileri göster</translation>
 <translation id="5313967007315987356">Site ekle</translation>
 <translation id="1773147648972887693">Sık ziyaret edilenleri göster</translation>
+<translation id="7241895942170201367">Favorileriniz ile sık ziyaret ettiğiniz siteler arasında geçiş yapmak için bir simgeye uzun basın</translation>
 <translation id="7134741506051403308">Öğeyi gizle</translation>
 <translation id="1247759249260562308">Sık kullanılanı düzenle</translation>
-<translation id="6387214885349500492">Bu favoriyi sabitle</translation>
+<translation id="7461924472993315131">Sabitle</translation>
 <translation id="7462178177755090262">Açılış Ekranı</translation>
 <translation id="5365434987337264071">Son açık sekme</translation>
 <translation id="6019856124237323989">{HOURS, plural, =1 {<ph name="HOURS_ONE"/> saatlik hareketsizlikten sonra yeni sekme} other {<ph name="HOURS_MANY"/> saatlik hareketsizlikten sonra yeni sekme}}</translation>
@@ -839,9 +843,6 @@ Bu talebi kabul etmezseniz VPN yeniden bağlanmaz ve internet bağlantınız gü
 <translation id="4305817255990598646">Değiştir</translation>
 <translation id="4804818685124855865">Bağlantıyı Kes</translation>
 <translation id="8009571545960303544">İmzanız isteniyor</translation>
-<translation id="3484981968509595506">Bir DApp, açık şifreleme anahtarınızı istiyor</translation>
-<translation id="2300240008330189182"><ph name="URL"/> cüzdanınızın herkese açık şifreleme anahtarını istiyor. Bu anahtarı vermeyi kabul ederseniz, site size şifreli mesajlar yazabilir.</translation>
-<translation id="3340247553212049934">Ver</translation>
 <translation id="1982257600591932657">Ağ adı</translation>
 <translation id="5052727830821470769">Ağ URL'si</translation>
 <translation id="4822132585477111396">Chain ID</translation>
@@ -849,9 +850,6 @@ Bu talebi kabul etmezseniz VPN yeniden bağlanmaz ve internet bağlantınız gü
 <translation id="7982789257301363584">Ağ</translation>
 <translation id="6936860995365507185">Bu, bu ağın Brave Wallet içinde kullanılmasına izin verecektir. <ph name="CLICK_START"/>Daha fazla bilgi edin<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">Bu sitenin bir ağ eklemesine izin verilsin mi?</translation>
-<translation id="4857321293515555666">Bu DApp, talebinizi tamamlamadan önce bu mesajı okumak istiyor.</translation>
-<translation id="714506544401754321">Mesajı çöz</translation>
-<translation id="5039804452771397117">İzin ver</translation>
 <translation id="3378339846292573874">Önerilen token'ı ekle</translation>
 <translation id="2322227405137827074">Bu token'ı içe aktarmak ister misiniz?</translation>
 <translation id="1324417023773393937">Brave Tarayıcı</translation>

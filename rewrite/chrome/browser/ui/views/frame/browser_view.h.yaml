@@ -4,15 +4,6 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
-  - description: |-
-      Derive BrowserView from BraveBrowserWindow.
-
-      BraveBrowserWindow extends the BrowserWindow interface with the methods
-      Brave features call on the browser window.
-    rename_class:
-      class_name: BrowserWindow
-      rename: BraveBrowserWindow
-
   - description: 'Let BraveBrowserView reach private members.'
     add_friend:
       class_name: BrowserView
@@ -59,10 +50,10 @@ substitutions:
       method_name: HideSplitView
 
   - description: |-
-      Make ReparentTopContainerForEndOfImmersive virtual for BraveBrowserView.
+      Make ReparentTopContainerToBrowserView virtual for BraveBrowserView.
     make_virtual:
       class_name: BrowserView
-      method_name: ReparentTopContainerForEndOfImmersive
+      method_name: ReparentTopContainerToBrowserView
 
   - description: 'Make ShouldDrawTabStrokes virtual for BraveBrowserView.'
     make_virtual:

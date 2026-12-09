@@ -8,7 +8,10 @@ import { render, act, waitFor } from '@testing-library/react'
 import * as Mojom from '../../../common/mojom'
 import { BRAVE_SUMMARY_MODEL_KEY } from '../../../common/constants'
 import ContextActionsAssistant from '.'
-import MockContext from '../../mock_untrusted_conversation_context'
+import MockContext, {
+  MockContextRef,
+} from '../../mock_untrusted_conversation_context'
+import { UntrustedConversationContext } from '../../untrusted_conversation_context'
 import '@testing-library/jest-dom'
 
 const mockModels: Mojom.Model[] = [
@@ -118,7 +121,11 @@ const assistantSummaryTurn: Mojom.ConversationTurn = {
   nearVerificationStatus: undefined,
 }
 
-function renderAssistant(isSummaryResponse: boolean) {
+function renderAssistant(
+  isSummaryResponse: boolean,
+  overrides?: Partial<UntrustedConversationContext>,
+  childThreadCount?: number,
+) {
   const conversationHistory: Mojom.ConversationTurn[] = isSummaryResponse
     ? [humanSummarizeTurn, assistantSummaryTurn]
     : [
@@ -129,10 +136,12 @@ function renderAssistant(isSummaryResponse: boolean) {
         },
         { ...assistantSummaryTurn, uuid: 'turn-uuid' },
       ]
-  return render(
+  const mockRef = React.createRef<MockContextRef>()
+  const renderResult = render(
     <MockContext
+      ref={mockRef}
       conversationHandler={{
-        getConversationHistory() {
+        getConversationHistory(_threadUuid: string | null) {
           return Promise.resolve({ conversationHistory })
         },
       }}
@@ -142,13 +151,18 @@ function renderAssistant(isSummaryResponse: boolean) {
           isPremiumUser: false,
         },
       }}
+      overrides={overrides}
     >
       <ContextActionsAssistant
-        turnUuid='turn-uuid'
-        turnModelKey='model-one'
+        firstTurnUuid='turn-uuid'
+        lastTurnUuid='turn-uuid'
+        firstTurnModelKey='model-one'
+        onEditAnswerClicked={jest.fn()}
+        childThreadCount={childThreadCount}
       />
     </MockContext>,
   )
+  return { ...renderResult, mockRef }
 }
 
 describe('ContextActionsAssistant', () => {
@@ -171,5 +185,102 @@ describe('ContextActionsAssistant', () => {
     await getOpenMenu()
 
     await renderResult.findByTestId(BRAVE_SUMMARY_MODEL_KEY)
+  })
+
+  it('disables the edit and regenerate actions while a request is in progress', async () => {
+    const renderResult = renderAssistant(false, { isGenerating: true })
+
+    const editButton = renderResult.getByTitle(S.CHAT_UI_EDIT_BUTTON_LABEL)
+    expect(editButton.getAttribute('isdisabled')).toBe('true')
+
+    const anchorButton = await getRegenerateAnchorButton()
+    expect(anchorButton.getAttribute('isdisabled')).toBe('true')
+  })
+
+  it('enables the edit and regenerate actions when no request is in progress', async () => {
+    const renderResult = renderAssistant(false, { isGenerating: false })
+
+    const editButton = renderResult.getByTitle(S.CHAT_UI_EDIT_BUTTON_LABEL)
+    expect(editButton.getAttribute('isdisabled')).not.toBe('true')
+
+    const anchorButton = await getRegenerateAnchorButton()
+    expect(anchorButton.getAttribute('isdisabled')).not.toBe('true')
+  })
+
+  it('does not open the regenerate menu while a request is in progress', async () => {
+    renderAssistant(false, { isGenerating: true })
+
+    const anchorButton = await getRegenerateAnchorButton()
+    await clickRegenerateAnchor(anchorButton)
+
+    const menu = document.querySelector('leo-buttonmenu')
+    expect(menu).toHaveAttribute('isOpen', 'false')
+  })
+
+  it('closes the regenerate menu when a request starts', async () => {
+    const { mockRef } = renderAssistant(false)
+
+    const anchorButton = await getRegenerateAnchorButton()
+    await clickRegenerateAnchor(anchorButton)
+    await getOpenMenu()
+
+    await act(async () => {
+      mockRef.current!.api.state.update({ isGenerating: true })
+    })
+
+    await waitFor(() => {
+      expect(document.querySelector('leo-buttonmenu')).toHaveAttribute(
+        'isOpen',
+        'false',
+      )
+    })
+  })
+
+  it('hides thread button when threads feature is disabled', () => {
+    const renderResult = renderAssistant(false, {
+      isThreadsFeatureEnabled: false,
+    })
+
+    expect(
+      renderResult.queryByTitle(S.CHAT_UI_CREATE_THREAD_BUTTON_LABEL),
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows thread button when threads feature is enabled', () => {
+    const renderResult = renderAssistant(false, {
+      isThreadsFeatureEnabled: true,
+    })
+
+    expect(
+      renderResult.getByTitle(S.CHAT_UI_CREATE_THREAD_BUTTON_LABEL),
+    ).toBeInTheDocument()
+  })
+
+  it('disables thread button when the max number of threads is reached', () => {
+    const renderResult = renderAssistant(
+      false,
+      { isThreadsFeatureEnabled: true, maxThreadsPerOriginEntry: 2 },
+      2,
+    )
+
+    expect(
+      renderResult
+        .getByTitle(S.CHAT_UI_CREATE_THREAD_BUTTON_LABEL)
+        .getAttribute('isdisabled'),
+    ).toBe('true')
+  })
+
+  it('enables thread button when below the max number of threads', () => {
+    const renderResult = renderAssistant(
+      false,
+      { isThreadsFeatureEnabled: true, maxThreadsPerOriginEntry: 2 },
+      1,
+    )
+
+    expect(
+      renderResult
+        .getByTitle(S.CHAT_UI_CREATE_THREAD_BUTTON_LABEL)
+        .getAttribute('isdisabled'),
+    ).not.toBe('true')
   })
 })

@@ -5,19 +5,21 @@
 
 #include "brave/browser/brave_wallet/brave_wallet_provider_delegate_impl.h"
 
-#include <memory>
-#include <optional>
+#include <algorithm>
 #include <string>
 #include <utility>
 #include <vector>
 
 #include "base/check.h"
 #include "base/functional/bind.h"
-#include "base/strings/string_util.h"
 #include "brave/browser/brave_wallet/brave_wallet_provider_delegate_impl_helper.h"
 #include "brave/browser/brave_wallet/brave_wallet_tab_helper.h"
+#include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/permission_utils.h"
+#include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/permissions/contexts/brave_wallet_permission_context.h"
+#include "components/permissions/permission_util.h"
+#include "components/permissions/request_type.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/visibility.h"
@@ -27,21 +29,19 @@ namespace brave_wallet {
 
 namespace {
 
-bool IsAccountInAllowedList(const std::vector<std::string>& allowed_accounts,
-                            const std::string& account) {
-  for (const auto& allowed_account : allowed_accounts) {
-    if (base::CompareCaseInsensitiveASCII(account, allowed_account) == 0) {
-      return true;
-    }
-  }
-  return false;
-}
-
 void OnRequestPermissions(
     BraveWalletProviderDelegate::RequestPermissionsCallback callback,
-    std::vector<std::string> allowed_addresses) {
+    std::vector<mojom::AccountIdPtr> queried_accounts,
+    std::vector<std::string> allowed_identifiers) {
+  std::vector<mojom::AccountIdPtr> allowed_accounts;
+  for (auto& account : queried_accounts) {
+    if (std::ranges::contains(allowed_identifiers,
+                              GetAccountPermissionIdentifier(account))) {
+      allowed_accounts.push_back(std::move(account));
+    }
+  }
   std::move(callback).Run(mojom::RequestPermissionsError::kNone,
-                          std::move(allowed_addresses));
+                          std::move(allowed_accounts));
 }
 
 }  // namespace
@@ -82,72 +82,66 @@ void BraveWalletProviderDelegateImpl::ShowAccountCreation(
   ::brave_wallet::ShowAccountCreation(web_contents(), type);
 }
 
-std::optional<std::vector<std::string>>
+std::vector<mojom::AccountIdPtr>
 BraveWalletProviderDelegateImpl::GetAllowedAccounts(
-    mojom::CoinType type,
-    const std::vector<std::string>& accounts) {
-  if (IsPermissionDenied(type)) {
-    return std::vector<std::string>();
-  }
-
-  auto permission = CoinTypeToPermissionType(type);
-  if (!permission) {
-    return std::nullopt;
-  }
-
+    const std::vector<mojom::AccountIdPtr>& accounts) {
   return permissions::BraveWalletPermissionContext::GetAllowedAccounts(
-      *permission, content::RenderFrameHost::FromID(host_id_), accounts);
+      content::RenderFrameHost::FromID(host_id_), accounts);
 }
 
 void BraveWalletProviderDelegateImpl::RequestPermissions(
-    mojom::CoinType type,
-    const std::vector<std::string>& accounts,
+    const std::vector<mojom::AccountIdPtr>& accounts,
     const url::Origin& origin,
     RequestPermissionsCallback callback) {
   if (!IsWeb3NotificationAllowed()) {
-    std::move(callback).Run(mojom::RequestPermissionsError::kNone,
-                            std::vector<std::string>());
+    std::move(callback).Run(mojom::RequestPermissionsError::kNone, {});
     return;
   }
-  auto request_type = CoinTypeToPermissionRequestType(type);
-  auto permission = CoinTypeToPermissionType(type);
-  if (!request_type || !permission) {
-    std::move(callback).Run(mojom::RequestPermissionsError::kInternal,
-                            std::nullopt);
+  auto type = GetAccountsCoinType(accounts);
+  if (!type) {
+    std::move(callback).Run(mojom::RequestPermissionsError::kInternal, {});
+    return;
+  }
+
+  auto content_settings_type = CoinTypeToContentSettingsType(*type);
+  if (!content_settings_type) {
+    std::move(callback).Run(mojom::RequestPermissionsError::kInternal, {});
     return;
   }
   // Check if there's already a permission request in progress
   auto* rfh = content::RenderFrameHost::FromID(host_id_);
   if (rfh && permissions::BraveWalletPermissionContext::HasRequestsInProgress(
-                 rfh, *request_type)) {
+                 rfh, permissions::ContentSettingsTypeToRequestType(
+                          *content_settings_type))) {
     std::move(callback).Run(mojom::RequestPermissionsError::kRequestInProgress,
-                            std::nullopt);
+                            {});
     return;
   }
 
   permissions::BraveWalletPermissionContext::RequestWalletPermissions(
-      accounts, *permission, origin, content::RenderFrameHost::FromID(host_id_),
-      base::BindOnce(&OnRequestPermissions, std::move(callback)));
+      GetAccountPermissionIdentifiers(accounts),
+      permissions::PermissionUtil::ContentSettingsTypeToPermissionType(
+          *content_settings_type),
+      origin, content::RenderFrameHost::FromID(host_id_),
+      base::BindOnce(&OnRequestPermissions, std::move(callback),
+                     mojo::Clone(accounts)));
 }
 
 bool BraveWalletProviderDelegateImpl::IsAccountAllowed(
-    mojom::CoinType type,
-    const std::string& account) {
-  auto permission = CoinTypeToPermissionType(type);
-  if (!permission) {
-    return false;
-  }
-
+    const mojom::AccountIdPtr& account) {
+  std::vector<mojom::AccountIdPtr> accounts;
+  accounts.push_back(account.Clone());
   const auto allowed_accounts =
       permissions::BraveWalletPermissionContext::GetAllowedAccounts(
-          *permission, content::RenderFrameHost::FromID(host_id_), {account});
+          content::RenderFrameHost::FromID(host_id_), accounts);
 
-  return allowed_accounts && IsAccountInAllowedList(*allowed_accounts, account);
+  return std::ranges::contains(allowed_accounts, account);
 }
 
 bool BraveWalletProviderDelegateImpl::IsPermissionDenied(mojom::CoinType type) {
-  auto permission = CoinTypeToPermissionType(type);
-  if (!permission) {
+  auto content_settings_type =
+      brave_wallet::CoinTypeToContentSettingsType(type);
+  if (!content_settings_type) {
     return false;
   }
 
@@ -159,59 +153,10 @@ bool BraveWalletProviderDelegateImpl::IsPermissionDenied(mojom::CoinType type) {
   auto* web_contents = content::WebContents::FromRenderFrameHost(rfh);
 
   return permissions::BraveWalletPermissionContext::IsPermissionDenied(
-      *permission, web_contents->GetBrowserContext(),
+      permissions::PermissionUtil::ContentSettingsTypeToPermissionType(
+          *content_settings_type),
+      web_contents->GetBrowserContext(),
       url::Origin::Create(rfh->GetLastCommittedURL()));
-}
-
-void BraveWalletProviderDelegateImpl::AddSolanaConnectedAccount(
-    const std::string& account) {
-  CHECK(web_contents());
-  if (auto* tab_helper = BraveWalletTabHelper::From(
-          tabs::TabInterface::MaybeGetFromContents(web_contents()))) {
-    tab_helper->AddSolanaConnectedAccount(host_id_, account);
-  }
-}
-
-void BraveWalletProviderDelegateImpl::RemoveSolanaConnectedAccount(
-    const std::string& account) {
-  CHECK(web_contents());
-  if (auto* tab_helper = BraveWalletTabHelper::From(
-          tabs::TabInterface::MaybeGetFromContents(web_contents()))) {
-    tab_helper->RemoveSolanaConnectedAccount(host_id_, account);
-  }
-}
-
-bool BraveWalletProviderDelegateImpl::IsSolanaAccountConnected(
-    const std::string& account) {
-  CHECK(web_contents());
-  if (auto* tab_helper = BraveWalletTabHelper::From(
-          tabs::TabInterface::MaybeGetFromContents(web_contents()))) {
-    return tab_helper->IsSolanaAccountConnected(host_id_, account);
-  }
-  return false;
-}
-
-// This is for dapp inside iframe navigates away.
-void BraveWalletProviderDelegateImpl::RenderFrameHostChanged(
-    content::RenderFrameHost* old_host,
-    content::RenderFrameHost* new_host) {
-  if (!old_host || old_host != content::RenderFrameHost::FromID(host_id_)) {
-    return;
-  }
-
-  CHECK(web_contents());
-  if (auto* tab_helper = BraveWalletTabHelper::From(
-          tabs::TabInterface::MaybeGetFromContents(web_contents()))) {
-    tab_helper->ClearSolanaConnectedAccounts(host_id_);
-  }
-}
-
-void BraveWalletProviderDelegateImpl::PrimaryPageChanged(content::Page& page) {
-  CHECK(web_contents());
-  if (auto* tab_helper = BraveWalletTabHelper::From(
-          tabs::TabInterface::MaybeGetFromContents(web_contents()))) {
-    tab_helper->ClearSolanaConnectedAccounts(host_id_);
-  }
 }
 
 }  // namespace brave_wallet

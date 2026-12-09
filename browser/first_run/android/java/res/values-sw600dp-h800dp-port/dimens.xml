@@ -6,4 +6,5 @@
 <resources>
     <dimen name="onboarding_tablet_portrait_card_vertical_margin">32dp</dimen>
     <dimen name="onboarding_tablet_portrait_card_horizontal_margin">80dp</dimen>
+    <dimen name="appearance_customizer_step_horizontal_padding">80dp</dimen>
 </resources>

@@ -80,6 +80,7 @@
 <translation id="8982438328166986164">በእርስዎ ዕልባቶች እና የአሰሳ ታሪክ ላይ በመመስረት የድር ጣቢያ ጥቆማዎችን ያሳያል።</translation>
 <translation id="924029461438529367">የፍለጋ ምክሮችን አሳይ</translation>
 <translation id="9148058034647219655">ውጣ</translation>
+<translation id="2139186145475833000">ወደ መነሻ ማያ ገጽ ያክሉ</translation>
 <translation id="7534079972563542000">የማይቆሙ ጎራዎች</translation>
 <translation id="6486983549008741930">ይዘት ማጣራት</translation>
 <translation id="2398817776566547893">ክልላዊ እና ቋንቋ-ተኮር መከታተያዎችን እና ብስጭቶችን የሚከለክሉ ብጁ ማጣሪያዎችን ያንቁ</translation>
@@ -221,6 +222,7 @@
 <translation id="6333347122924254968">የ Brave ሽልማት አዶን በአድራሻ መጻፍያ ውስጥ አሳይ</translation>
 <translation id="4393974575368329991">የታች የአሰሳ መሣሪያ አሞሌ</translation>
 <translation id="1834226716203076292">ወደ መነሻ፣ ዕልባቶች እና ፍለጋ ፈጣን መዳረሻ የታች አሞሌ አሳይ</translation>
+<translation id="4710427589850912983">የታች መሳሪያ አሞሌ</translation>
 <translation id="1422686363939271829">በታች ያለውን አስገቢያ አሞሌ ሲነቆሉ እንዳልተፈቀደ ፕሮግራም እንዲሆን አታደርግም</translation>
 <translation id="6587448235155023666">ለውጦችዎ Brave በሚያስጀምሩበት ቀጣዩ ጊዜ ላይ ይተገበራሉ</translation>
 <translation id="8701563696941209024">አሁን እንደገና ያስጀምሩ</translation>
@@ -231,10 +233,11 @@
 <translation id="7198716519700700181">ሲስተም እንዳያቋርጥ ይከላከሉ።</translation>
 <translation id="7095369065154683007">ማኅበረሰብ የመግኛ ፕሮጀክት ውስጥ ገባችሁ የማህበረሰቡን ዝርዝር ለመስፋት እና የፍለጋን ውጤቶች እንዲሻሻል ያግዙ። <ph name="LEARN_MORE_START"/>ተጨማሪ ተማሩ.<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Brave ምልክት</translation>
-<translation id="4767173360729868049">Brave ፍለጋን ይርዱ ምስል</translation>
-<translation id="8241918461631453498">ስርጭትን ይከላከሉ ምስል</translation>
-<translation id="8213310572767907663">Brave ማሻሻል ምስል</translation>
 <translation id="2427917529469438577">በተወደደዎ ስትሪሚንግ ጣቢያዎች ላይ አሰልቺ ስርጭትን ይከላከሉ።</translation>
+<translation id="4449306641116952869">Braveን የእርስዎ ያድርጉት</translation>
+<translation id="6277590914988156928">አሳሹን እንደ ፍላጎትዎ ያብጁ፦ ገጽታ፣ የአድራሻ አሞሌ ቦታ፣ አቋራጮች እና ሌሎችም።</translation>
+<translation id="7180865173735832675">አብጅ</translation>
+<translation id="4485415417734000333">ነባሮችን ተጠቀም</translation>
 <translation id="7818938154803162778">እሺ፣ እርዳታ እሰጣለሁ</translation>
 <translation id="5298784657468199167">ብልሽት ሪፖርትን ይላኩ</translation>
 <translation id="6188781052835527980">ብልሽት ወይም የማንቀሳቀስ ችግሮች ካጋጠምዎ፣ የምርመራ ሪፖርቶችን ይላኩ።</translation>
@@ -397,9 +400,10 @@
 <translation id="4546260624932151782">ተወዳጆችን አሳይ</translation>
 <translation id="5313967007315987356">ጣቢያ አክል</translation>
 <translation id="1773147648972887693">በተደጋጋሚ የተጎበኙን አሳይ</translation>
+<translation id="7241895942170201367">በተወዳጆችዎ እና በተደጋጋሚ በሚጎበኟቸው ጣቢያዎች መካከል ለመቀያየር አዶን በረጅሙ ይጫኑ</translation>
 <translation id="7134741506051403308">መግብሩን ደብቅ</translation>
 <translation id="1247759249260562308">ተወዳጅ ያስተካክሉ</translation>
-<translation id="6387214885349500492">ይህን ተወዳጅ ይሰኩ</translation>
+<translation id="7461924472993315131">ሰካ</translation>
 <translation id="7462178177755090262">መከፈቻ ማብሪያ ማያ</translation>
 <translation id="5365434987337264071">መጨረሻ የተከፈተ ታብ</translation>
 <translation id="6019856124237323989">{HOURS, plural, =1 {ከ<ph name="HOURS_ONE"/> ሰአት ዝምታ በኋላ አዲስ ታብ} other {ከ<ph name="HOURS_MANY"/> ሰአታት ዝምታ በኋላ አዲስ ታብ}}</translation>
@@ -828,9 +832,6 @@
 <translation id="4305817255990598646">ቀይር</translation>
 <translation id="4804818685124855865">ግንኙነት አቋርጥ</translation>
 <translation id="8009571545960303544">ፊርማዎ እየተጠየቀ ነው</translation>
-<translation id="3484981968509595506">DApp ይፋዊ ምስጠራ ቁልፍዎን እየጠየቀ ነው።</translation>
-<translation id="2300240008330189182"><ph name="URL"/> የዋሌትዎን ይፋዊ ምስጠራዊ ቁልፍ እየጠየቀ ነው። ይህን ቁልፍ ለማቅረብ ፍቃደኛ ከሆኑ፣ ድረገፁ የተመሰጠሩ መልእክቶችን ለእርስዎ መፃፍ ይችላል።</translation>
-<translation id="3340247553212049934">ያቅርቡ</translation>
 <translation id="1982257600591932657">የአውታረ መረብ ስም</translation>
 <translation id="5052727830821470769">የአውታር URL</translation>
 <translation id="4822132585477111396">የሰንሰለት መታወቂያ</translation>
@@ -838,9 +839,6 @@
 <translation id="7982789257301363584">አውታረ መረብ</translation>
 <translation id="6936860995365507185">ይህ ይህ አውታረ መረብ በ Brave ዋሌት ውስጥ ጥቅም ላይ እንዲውል ያስችለዋል። <ph name="CLICK_START"/>የበለጠ ይወቁ<ph name="CLICK_END"/>።</translation>
 <translation id="4717431746210146708">ይህ ጣቢያ አውታረ መረብ እንዲያክል ይፈቀድለት?</translation>
-<translation id="4857321293515555666">ይህ DApp ጥያቄዎን ለማጠናቀቅ ይህን መልእክት ማንበብ ይፈልጋል።</translation>
-<translation id="714506544401754321">ዲክሪፕት መልእክት</translation>
-<translation id="5039804452771397117">ፍቀድ</translation>
 <translation id="3378339846292573874">የተጠቆመ ማስመሰያ ያክሉ</translation>
 <translation id="2322227405137827074">ይህን ማስመሰያ ማስመጣት ይፈልጋሉ?</translation>
 <translation id="1324417023773393937">Brave አሳሽ</translation>

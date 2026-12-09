@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/sync/test/integration/sync_test.cc b/chrome/browser/sync/test/integration/sync_test.cc
-index e30b528722e070a0b8d6546e103b6971e1fdd304..bd69f66621f36b1adac9fad288693b637f4b418c 100644
+index d9b399789511ad4e379d2b18457d47aa252bd91d..4a64f861bb6c1981e5a4afd992fc2c975c79ee0c 100644
 --- a/chrome/browser/sync/test/integration/sync_test.cc
 +++ b/chrome/browser/sync/test/integration/sync_test.cc
-@@ -1314,7 +1314,7 @@ std::string SetupSyncModeAsString(SyncTest::SetupSyncMode sync_test_mode) {
+@@ -1284,7 +1284,7 @@ std::string SetupSyncModeAsString(SyncTest::SetupSyncMode sync_test_mode) {
  // enabled by default, e.g. HISTORY requires a dedicated opt-in via
  // SyncUserSettings::SetSelectedTypes().
  syncer::DataTypeSet AllowedTypesInStandaloneTransportMode() {
@@ -10,4 +10,4 @@ index e30b528722e070a0b8d6546e103b6971e1fdd304..bd69f66621f36b1adac9fad288693b63
 +  static_assert(64 + 1 == syncer::GetNumDataTypes(),
                  "Add new types below if they can run in transport mode");
  
- #if BUILDFLAG(IS_ANDROID)
+   // Only some types will run by default in transport mode (i.e. without their

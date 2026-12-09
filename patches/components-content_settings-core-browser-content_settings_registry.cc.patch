@@ -1,8 +1,8 @@
 diff --git a/components/content_settings/core/browser/content_settings_registry.cc b/components/content_settings/core/browser/content_settings_registry.cc
-index fe3eded783d8fb287ca49eb55576456e3adc5fb3..741d683ee3032e031cb9c4e58a79ece5d8a1f18d 100644
+index a49200fbeb99a4c86caa0d5370a3858e5a9e268c..e72a513b8a06ccfac20bad011a645465f07a75e1 100644
 --- a/components/content_settings/core/browser/content_settings_registry.cc
 +++ b/components/content_settings/core/browser/content_settings_registry.cc
-@@ -119,6 +119,7 @@ void ContentSettingsRegistry::Init() {
+@@ -123,6 +123,7 @@ void ContentSettingsRegistry::Init() {
             WebsiteSettingsInfo::TOP_ORIGIN_ONLY_SCOPE,
             WebsiteSettingsRegistry::DESKTOP |
                 WebsiteSettingsRegistry::PLATFORM_ANDROID
@@ -10,11 +10,11 @@ index fe3eded783d8fb287ca49eb55576456e3adc5fb3..741d683ee3032e031cb9c4e58a79ece5
  #if BUILDFLAG(USE_BLINK)
                 | WebsiteSettingsRegistry::PLATFORM_IOS
  #endif
-@@ -830,6 +831,7 @@ void ContentSettingsRegistry::Init() {
+@@ -845,6 +846,7 @@ void ContentSettingsRegistry::Init() {
             WebsiteSettingsRegistry::DESKTOP,
-            ContentSettingsInfo::INHERIT_IN_INCOGNITO,
-            PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_AND_INSECURE_ORIGINS);
-+  BRAVE_INIT
+            ContentSettingsInfo::INHERIT_IF_LESS_PERMISSIVE,
+            PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
++  BraveInit();
  }
  
  void ContentSettingsRegistry::Register(

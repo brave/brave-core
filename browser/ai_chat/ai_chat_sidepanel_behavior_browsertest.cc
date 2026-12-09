@@ -3,6 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
+#include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -11,6 +12,8 @@
 #include <vector>
 
 #include "base/containers/span.h"
+#include "base/functional/bind.h"
+#include "base/functional/callback.h"
 #include "base/location.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/strings/strcat.h"
@@ -36,6 +39,7 @@
 #include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
 #include "brave/components/constants/webui_url_constants.h"
+#include "chrome/browser/media/webrtc/media_capture_devices_dispatcher.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/animation/browser_animation_controller.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_features.h"
@@ -50,7 +54,9 @@
 #include "chrome/common/chrome_isolated_world_ids.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "content/public/browser/media_stream_request.h"
 #include "content/public/browser/render_frame_host.h"
+#include "content/public/browser/render_process_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_delegate.h"
 #include "content/public/browser/web_ui.h"
@@ -64,6 +70,9 @@
 #include "printing/buildflags/buildflags.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "third_party/blink/public/common/mediastream/media_stream_request.h"
+#include "third_party/blink/public/mojom/mediastream/media_stream.mojom.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/gfx/animation/animation_container.h"
 #include "ui/gfx/animation/animation_test_api.h"
 #include "ui/views/controls/webview/webview.h"
@@ -144,7 +153,7 @@ class AIChatGlobalSidePanelBrowserTest
     // Create a new tab
     GURL test_url("chrome://version/");
     ui_test_utils::NavigateToURLWithDisposition(
-        browser, test_url, WindowOpenDisposition::kNewForegroundTab,
+        browser, test_url, ui::mojom::WindowOpenDisposition::kNewForegroundTab,
         ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
 
     // Wait for tab to be active
@@ -183,6 +192,18 @@ class AIChatGlobalSidePanelBrowserTest
       return std::string();
     }
     return conversation->get_conversation_uuid();
+  }
+
+  // Returns the uuid of the conversation shown by the AI Chat UI whose main
+  // frame is |conversation_rfh_|, or an empty string until it shows one. The
+  // UI loads its conversation entries frame from a URL ending in that uuid.
+  std::string ShownConversationUuid() {
+    content::RenderFrameHost* entries_frame = GetConversationEntriesFrame();
+    if (!entries_frame) {
+      return std::string();
+    }
+    std::string path(entries_frame->GetLastCommittedURL().path());
+    return path.empty() ? path : path.substr(1);
   }
 
   base::test::ScopedFeatureList scoped_feature_list_;
@@ -305,15 +326,14 @@ IN_PROC_BROWSER_TEST_P(AIChatGlobalSidePanelBrowserTest,
   // Open the full-page AI Chat conversation in a new tab, keeping the original
   // tab so the tab strip stays valid after AI Chat is detached.
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
-      browser(), GURL(kAIChatUIURL), WindowOpenDisposition::kNewForegroundTab,
+      browser(), GURL(kAIChatUIURL),
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   content::WebContents* leo_contents = tab_strip->GetActiveWebContents();
   ASSERT_TRUE(leo_contents);
 
-  ASSERT_TRUE(base::test::RunUntil([&]() {
-    return VerifyElementState("standalone-main", true,
-                              leo_contents->GetPrimaryMainFrame(), FROM_HERE);
-  }));
+  ASSERT_TRUE(VerifyElementState(
+      "standalone-main", true, leo_contents->GetPrimaryMainFrame(), FROM_HERE));
 
   const int initial_tab_count = tab_strip->count();
 
@@ -342,14 +362,14 @@ IN_PROC_BROWSER_TEST_P(AIChatGlobalSidePanelBrowserTest,
 
   // The AI Chat side panel now shows and hosts the *same* live WebContents (no
   // reload / no fresh contents).
+  ASSERT_TRUE(
+      base::test::RunUntil([&]() { return IsSidePanelOpen(browser()); }));
   content::WebContents* side_panel_contents =
       ai_chat::GetSidePanelWebContents(browser());
-  ASSERT_TRUE(base::test::RunUntil([&]() {
-    return IsSidePanelOpen(browser()) &&
-           VerifyElementState("sidepanel-main", true,
-                              side_panel_contents->GetPrimaryMainFrame(),
-                              FROM_HERE);
-  }));
+  ASSERT_TRUE(side_panel_contents);
+  ASSERT_TRUE(VerifyElementState("sidepanel-main", true,
+                                 side_panel_contents->GetPrimaryMainFrame(),
+                                 FROM_HERE));
   EXPECT_EQ(side_panel_contents, leo_contents);
 }
 
@@ -388,7 +408,8 @@ IN_PROC_BROWSER_TEST_P(AIChatGlobalSidePanelBrowserTest,
   // tab so the tab strip stays valid after AI Chat is detached.
   auto* tab_strip = browser()->tab_strip_model();
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
-      browser(), GURL(kAIChatUIURL), WindowOpenDisposition::kNewForegroundTab,
+      browser(), GURL(kAIChatUIURL),
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   content::WebContents* leo_contents = tab_strip->GetActiveWebContents();
   ASSERT_TRUE(leo_contents);
@@ -431,7 +452,8 @@ IN_PROC_BROWSER_TEST_P(AIChatGlobalSidePanelBrowserTest,
   // Open the full-page AI Chat conversation in a new tab, keeping the original
   // tab so the tab strip stays valid after AI Chat is detached.
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
-      browser(), GURL(kAIChatUIURL), WindowOpenDisposition::kNewForegroundTab,
+      browser(), GURL(kAIChatUIURL),
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   content::WebContents* ai_chat_contents = tab_strip->GetActiveWebContents();
   ASSERT_TRUE(ai_chat_contents);
@@ -514,7 +536,8 @@ IN_PROC_BROWSER_TEST_P(AIChatGlobalSidePanelBrowserTest,
 
   // Open a separate full-page AI Chat conversation in a new tab.
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
-      browser(), GURL(kAIChatUIURL), WindowOpenDisposition::kNewForegroundTab,
+      browser(), GURL(kAIChatUIURL),
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   content::WebContents* full_page_contents = tab_strip->GetActiveWebContents();
   ASSERT_TRUE(full_page_contents);
@@ -556,7 +579,8 @@ IN_PROC_BROWSER_TEST_P(AIChatGlobalSidePanelBrowserTest,
 
   auto* tab_strip = browser()->tab_strip_model();
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
-      browser(), GURL(kAIChatUIURL), WindowOpenDisposition::kNewForegroundTab,
+      browser(), GURL(kAIChatUIURL),
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   content::WebContents* leo_contents = tab_strip->GetActiveWebContents();
   ASSERT_TRUE(leo_contents);
@@ -573,7 +597,7 @@ IN_PROC_BROWSER_TEST_P(AIChatGlobalSidePanelBrowserTest,
   // the conversation: it survives as a full-page tab.
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
       browser(), GURL("chrome://version/"),
-      WindowOpenDisposition::kNewForegroundTab,
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   EXPECT_NE(tab_strip->GetIndexOfWebContents(leo_contents),
             TabStripModel::kNoTab);
@@ -628,6 +652,52 @@ IN_PROC_BROWSER_TEST_P(AIChatGlobalSidePanelBrowserTest,
   // Leaving the link (empty URL) clears the status bubble.
   delegate->UpdateTargetURL(side_panel_web_contents, GURL());
   EXPECT_TRUE(status_bubble_url().is_empty());
+}
+
+// Dictation asks the panel's WebContents delegate for the microphone.
+IN_PROC_BROWSER_TEST_P(AIChatGlobalSidePanelBrowserTest,
+                       MovableSidePanelGrantsMicrophone) {
+  if (!IsMoveToSidePanelEnabled()) {
+    GTEST_SKIP() << "Only the movable side panel handles media access.";
+  }
+  // `OK` needs a microphone.
+  MediaCaptureDevicesDispatcher::GetInstance()->SetTestAudioCaptureDevices(
+      {blink::MediaStreamDevice(
+          blink::mojom::MediaStreamType::DEVICE_AUDIO_CAPTURE, "mic", "Mic")});
+
+  SidePanelCoordinator::From(browser())->Show(SidePanelEntry::Id::kChatUI);
+  content::WebContents* contents = ai_chat::GetSidePanelWebContents(browser());
+  ASSERT_TRUE(contents);
+  ASSERT_TRUE(content::WaitForLoadStop(contents));
+
+  // The request that `SpeechRecognitionManagerImpl` makes.
+  content::RenderFrameHost* frame = contents->GetPrimaryMainFrame();
+  const content::MediaStreamRequest request(
+      frame->GetProcess()->GetDeprecatedID(), frame->GetRoutingID(),
+      /*page_request_id=*/0, frame->GetLastCommittedOrigin(),
+      /*user_gesture=*/false, blink::MEDIA_DEVICE_ACCESS,
+      /*requested_audio_device_ids=*/{},
+      /*requested_video_device_ids=*/{},
+      blink::mojom::MediaStreamType::DEVICE_AUDIO_CAPTURE,
+      blink::mojom::MediaStreamType::NO_SERVICE,
+      /*disable_local_echo=*/false,
+      /*request_pan_tilt_zoom_permission=*/false,
+      /*captured_surface_control_active=*/false);
+
+  ASSERT_TRUE(contents->GetDelegate());
+  base::test::TestFuture<blink::mojom::MediaStreamRequestResult> result;
+  contents->GetDelegate()->RequestMediaAccessPermission(
+      contents, request,
+      base::BindOnce(
+          [](base::OnceCallback<void(blink::mojom::MediaStreamRequestResult)>
+                 done,
+             const blink::mojom::StreamDevicesSet&,
+             blink::mojom::MediaStreamRequestResult result,
+             std::unique_ptr<content::MediaStreamUI>) {
+            std::move(done).Run(result);
+          },
+          result.GetCallback()));
+  EXPECT_EQ(blink::mojom::MediaStreamRequestResult::OK, result.Get());
 }
 
 // The reverse move takes the live AI Chat conversation hosted in the (global)
@@ -704,16 +774,14 @@ IN_PROC_BROWSER_TEST_P(AIChatGlobalSidePanelBrowserTest,
             TabStripModel::kNoTab);
 
   // The side panel has closed to avoid showing the same conversation twice.
-  // Unlike the wait above, the element check belongs inside the poll here: the
-  // conversation's contents is not renavigated by the move, it only swaps the
-  // `data-testid` on its existing root element, and `VerifyElementState`
-  // observes childList mutations rather than attribute changes. Re-running it
-  // is what re-queries for the new id.
-  ASSERT_TRUE(base::test::RunUntil([&]() {
-    return !IsSidePanelOpen(browser()) &&
-           VerifyElementState("standalone-main", true,
-                              panel_contents->GetPrimaryMainFrame(), FROM_HERE);
-  }));
+  // The conversation's contents is not renavigated by the move, it only swaps
+  // the `data-testid` on its existing root element, which `VerifyElementState`
+  // observes as an attribute mutation.
+  ASSERT_TRUE(
+      base::test::RunUntil([&]() { return !IsSidePanelOpen(browser()); }));
+  ASSERT_TRUE(VerifyElementState("standalone-main", true,
+                                 panel_contents->GetPrimaryMainFrame(),
+                                 FROM_HERE));
 }
 
 // The reverse move only applies to a side-panel-hosted conversation. A
@@ -724,7 +792,8 @@ IN_PROC_BROWSER_TEST_P(AIChatGlobalSidePanelBrowserTest,
                        ReverseMoveIsNoOpForFullPageChat) {
   auto* tab_strip = browser()->tab_strip_model();
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
-      browser(), GURL(kAIChatUIURL), WindowOpenDisposition::kNewForegroundTab,
+      browser(), GURL(kAIChatUIURL),
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   content::WebContents* leo_contents = tab_strip->GetActiveWebContents();
   ASSERT_TRUE(leo_contents);
@@ -749,7 +818,8 @@ IN_PROC_BROWSER_TEST_P(AIChatGlobalSidePanelBrowserTest,
 
   auto* tab_strip = browser()->tab_strip_model();
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
-      browser(), GURL(kAIChatUIURL), WindowOpenDisposition::kNewForegroundTab,
+      browser(), GURL(kAIChatUIURL),
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   content::WebContents* leo_contents = tab_strip->GetActiveWebContents();
   ASSERT_TRUE(leo_contents);
@@ -908,6 +978,54 @@ IN_PROC_BROWSER_TEST_P(AIChatGlobalSidePanelBrowserTest,
   EXPECT_FALSE(ai_chat::GetSidePanelWebContents(browser()));
 }
 
+// The side panel's main conversation isn't selected by id, whether the panel
+// is global or tied to the tab, so the UI only learns of its deletion from the
+// conversation itself. It then moves to a new conversation.
+IN_PROC_BROWSER_TEST_P(AIChatGlobalSidePanelBrowserTest,
+                       DeletingShownConversationShowsNewOne) {
+  auto* coordinator = SidePanelCoordinator::From(browser());
+  ASSERT_TRUE(coordinator);
+  coordinator->Show(SidePanelEntry::Id::kChatUI);
+
+  content::WebContents* panel_contents = nullptr;
+  ASSERT_TRUE(base::test::RunUntil([&]() {
+    panel_contents = ai_chat::GetSidePanelWebContents(browser());
+    return IsSidePanelOpen(browser()) && panel_contents != nullptr &&
+           panel_contents->GetWebUI() != nullptr &&
+           !panel_contents->IsLoading();
+  }));
+  conversation_rfh_ = panel_contents->GetPrimaryMainFrame();
+
+  std::string deleted_uuid;
+  ASSERT_TRUE(base::test::RunUntil([&]() {
+    deleted_uuid = ShownConversationUuid();
+    return !deleted_uuid.empty();
+  }));
+
+  ai_chat::AIChatService* service =
+      ai_chat::AIChatServiceFactory::GetForBrowserContext(
+          browser()->GetProfile());
+  ASSERT_TRUE(service);
+  // Check the panel is still on that conversation, or deleting it would show
+  // nothing about the panel.
+  ai_chat::ConversationHandler* shown_conversation =
+      service->GetConversation(deleted_uuid);
+  ASSERT_TRUE(shown_conversation);
+  ASSERT_TRUE(shown_conversation->IsAnyClientConnected());
+  shown_conversation = nullptr;
+  service->DeleteConversation(deleted_uuid);
+
+  std::string new_uuid;
+  ASSERT_TRUE(base::test::RunUntil([&]() {
+    new_uuid = ShownConversationUuid();
+    return !new_uuid.empty() && new_uuid != deleted_uuid;
+  }));
+  ai_chat::ConversationHandler* new_conversation =
+      service->GetConversation(new_uuid);
+  ASSERT_TRUE(new_conversation);
+  EXPECT_TRUE(new_conversation->IsAnyClientConnected());
+}
+
 INSTANTIATE_TEST_SUITE_P(
     ,
     AIChatGlobalSidePanelBrowserTest,
@@ -952,6 +1070,12 @@ class AIChatSidePanelLinkBrowserTest : public AIChatGlobalSidePanelBrowserTest {
   GURL GetSiteBEchoURL() {
     return embedded_https_test_server().GetURL(
         "b.com", "/echoheader?Cookie&Sec-Fetch-Site");
+  }
+
+  // Site C: redirects to `url`.
+  GURL GetRedirectURL(const GURL& url) {
+    return embedded_https_test_server().GetURL(
+        "c.com", base::StrCat({"/server-redirect?", url.spec()}));
   }
 
   void SetSameSiteCookies(const GURL& url) {
@@ -1007,18 +1131,37 @@ class AIChatSidePanelLinkBrowserTest : public AIChatGlobalSidePanelBrowserTest {
     EXPECT_TRUE(content::NavigateToURL(
         panel_contents, ai_chat::ConversationUrl(
                             conversation_handler_->get_conversation_uuid())));
+    return WaitForEntriesFrame(panel_contents);
+  }
 
+  // Shows a mock-engine conversation as a full page in a tab after site A and
+  // returns its conversation entries frame.
+  content::RenderFrameHost* ShowConversationFullPage() {
+    EXPECT_TRUE(ui_test_utils::NavigateToURL(browser(), GetSiteAURL()));
+
+    CreateConversationWithMockEngine();
+    EXPECT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
+        browser(),
+        ai_chat::ConversationUrl(
+            conversation_handler_->get_conversation_uuid()),
+        ui::mojom::WindowOpenDisposition::kNewForegroundTab,
+        ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
+    return WaitForEntriesFrame(
+        browser()->tab_strip_model()->GetActiveWebContents());
+  }
+
+  // Waits for `contents` to embed the conversation entries frame.
+  static content::RenderFrameHost* WaitForEntriesFrame(
+      content::WebContents* contents) {
     content::RenderFrameHost* entries_frame = nullptr;
     EXPECT_TRUE(base::test::RunUntil([&]() {
-      panel_contents->ForEachRenderFrameHost(
-          [&](content::RenderFrameHost* frame) {
-            if (frame->GetWebUI() &&
-                frame->GetWebUI()
-                    ->GetController()
-                    ->GetAs<AIChatUntrustedConversationUI>()) {
-              entries_frame = frame;
-            }
-          });
+      contents->ForEachRenderFrameHost([&](content::RenderFrameHost* frame) {
+        if (frame->GetWebUI() && frame->GetWebUI()
+                                     ->GetController()
+                                     ->GetAs<AIChatUntrustedConversationUI>()) {
+          entries_frame = frame;
+        }
+      });
       return entries_frame != nullptr;
     }));
     return entries_frame;
@@ -1088,19 +1231,22 @@ class AIChatSidePanelLinkBrowserTest : public AIChatGlobalSidePanelBrowserTest {
     return result == true;
   }
 
-  // Clicks the link and returns the tab it loaded in.
+  // Clicks the link and returns the tab it loaded in, once it reaches
+  // `final_url` (the link's own URL unless it redirects).
   content::WebContents* FollowLink(
       content::RenderFrameHost* frame,
       const GURL& url,
       std::string_view text,
+      std::optional<GURL> final_url = std::nullopt,
       base::Location location = base::Location::Current()) {
     SCOPED_TRACE(location.ToString());
+    const GURL& expected_url = final_url.value_or(url);
     constexpr char kClickLinkScript[] = R"(
       [...document.querySelectorAll('a[target=_blank]')]
           .find((a) => a.href === $1 && a.textContent.trim() === $2)
           .click()
     )";
-    content::TestNavigationObserver observer(url);
+    content::TestNavigationObserver observer(expected_url);
     observer.StartWatchingNewWebContents();
     observer.WatchExistingWebContents();
     EXPECT_TRUE(content::ExecJs(frame,
@@ -1110,7 +1256,7 @@ class AIChatSidePanelLinkBrowserTest : public AIChatGlobalSidePanelBrowserTest {
     observer.Wait();
     content::WebContents* active =
         browser()->tab_strip_model()->GetActiveWebContents();
-    EXPECT_EQ(active->GetLastCommittedURL(), url);
+    EXPECT_EQ(active->GetLastCommittedURL(), expected_url);
     return active;
   }
 
@@ -1130,7 +1276,14 @@ class AIChatSidePanelLinkBrowserTest : public AIChatGlobalSidePanelBrowserTest {
       EXPECT_NE(opened, site_a_tab);
       EXPECT_EQ(tab_strip->count(), initial_tab_count + 1);
     }
+    ExpectCrossSiteHeaders(opened);
+  }
 
+  // Checks that B saw a cross-site request in `opened`.
+  void ExpectCrossSiteHeaders(
+      content::WebContents* opened,
+      base::Location location = base::Location::Current()) {
+    SCOPED_TRACE(location.ToString());
     const EchoedHeaders headers = GetEchoedHeaders(opened);
     const std::string context =
         base::StrCat({"Cookie: ", headers.cookie,
@@ -1195,6 +1348,53 @@ IN_PROC_BROWSER_TEST_P(AIChatSidePanelLinkBrowserTest,
 
   ExpectCrossSiteNavigation(site_a_tab, initial_tab_count,
                             FollowLink(entries_frame, echo_url, "1"));
+}
+
+// Web sources are links too, and must reach B as a cross-site navigation even
+// via a redirect.
+IN_PROC_BROWSER_TEST_P(AIChatSidePanelLinkBrowserTest,
+                       CrossSiteSourceLinkRedirectKeepsInitiator) {
+  const GURL echo_url = GetSiteBEchoURL();
+  SetSameSiteCookies(echo_url);
+
+  content::RenderFrameHost* entries_frame = ShowConversationInSidePanel();
+  ASSERT_TRUE(entries_frame);
+  content::WebContents* site_a_tab =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  const int initial_tab_count = browser()->tab_strip_model()->count();
+
+  // No citation in the text, so the source is only reachable via its link.
+  const GURL source_url = GetRedirectURL(echo_url);
+  constexpr char kSourceText[] = "1 - c.com";
+  Respond("An answer.", /*sources=*/{source_url});
+  ASSERT_TRUE(WaitForLink(entries_frame, source_url, kSourceText));
+
+  ExpectCrossSiteNavigation(
+      site_a_tab, initial_tab_count,
+      FollowLink(entries_frame, source_url, kSourceText, echo_url));
+}
+
+IN_PROC_BROWSER_TEST_P(AIChatSidePanelLinkBrowserTest,
+                       CrossSiteSourceLinkRedirectKeepsInitiatorFullPage) {
+  const GURL echo_url = GetSiteBEchoURL();
+  SetSameSiteCookies(echo_url);
+
+  content::RenderFrameHost* entries_frame = ShowConversationFullPage();
+  ASSERT_TRUE(entries_frame);
+  content::WebContents* ai_chat_tab =
+      browser()->tab_strip_model()->GetActiveWebContents();
+
+  const GURL source_url = GetRedirectURL(echo_url);
+  constexpr char kSourceText[] = "1 - c.com";
+  Respond("An answer.", /*sources=*/{source_url});
+  ASSERT_TRUE(WaitForLink(entries_frame, source_url, kSourceText));
+
+  // The source opens in a tab of its own, which the conversation may then
+  // move out of the way of (with the move-to-side-panel feature).
+  content::WebContents* opened =
+      FollowLink(entries_frame, source_url, kSourceText, echo_url);
+  EXPECT_NE(opened, ai_chat_tab);
+  ExpectCrossSiteHeaders(opened);
 }
 
 INSTANTIATE_TEST_SUITE_P(

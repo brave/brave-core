@@ -1,3 +1,36 @@
+# 1.6.0 (December 1, 2026)
+
+- Add `HeaderMap::retain()` to keep header values that match a predicate.
+- Fix `HeaderValue` string conversions to reject non-ASCII characters.
+- Fix validation of long header names passed to `HeaderMap` as strings.
+- Fix `HeaderName::from_lowercase()` and `from_static()` to reject double quotes.
+- Fix `HeaderMap` iterators that could overestimate their remaining length in `size_hint()`.
+- Fix `header::OccupiedEntry::insert_mult()` panicking when replacing three or more values.
+- Fix `Uri` parsing to recognize `http` and `https` regardless of case.
+- Fix `Uri` formatting to omit the `*` path when a scheme and authority are present.
+- Fix `Authority::from_static()` to reject trailing bytes left over after parsing.
+- Reduce the size of `HeaderMap`.
+- Reduce integer conversions to `HeaderValue` to one allocation.
+- Speed up URI parsing by optimizing authority scanning and scheme detection.
+
+# 1.5.0 (July 29, 2026)
+
+- Add `Method::QUERY` constant for the new QUERY method defined in RFC 10008.
+- Fix `uri::Builder::path_and_query()` to allow empty strings to mean no path.
+- Fix `uri::PathAndQuery` parsing to enforce URI max length.
+
+# 1.4.2 (June 8, 2026)
+
+- Fix `uri::Builder` to allow `"*"` as the path when scheme and authority are also set, used in HTTP/2 requests.
+- Fix `Uri` to properly reject `DEL` characters.
+
+# 1.4.1 (May 25, 2026)
+
+- Fix `PathAndQuery::from_static()` and `from_shared()` to reject inputs that do not start with `/`.
+- Fix `Extend` for `HeaderMap` to clamp max size hint and not overflow.
+- Fix `header::IntoIter` that could use-after-free if the generic value type could panic on drop.
+- Fix `header::{IterMut, ValuesIterMut}` to not violate stacked borrows.
+
 # 1.4.0 (November 24, 2025)
 
 - Add `StatusCode::EARLY_HINTS` constant for 103 Early Hints.

@@ -1,0 +1,36 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Include <optional> for icon_size_.
+    add_include:
+      header:
+        - <optional>
+
+  - description: |-
+      Add icon override and icon size setters.
+    add_to_public:
+      class_name: SimpleOverlayWindowImageButton
+      code: |-
+        void override_icon(const gfx::VectorIcon& icon) {
+          *const_cast<raw_ref<const gfx::VectorIcon>*>(&icon_) = icon;
+        }
+        void set_icon_size(int size) {
+          icon_size_ = size;
+        }
+
+  - description: |-
+      Add the optional icon size used in UpdateImage().
+    add_to_protected:
+      class_name: SimpleOverlayWindowImageButton
+      code: |-
+        std::optional<int> icon_size_;
+
+  - description: |-
+      Let BraveVideoOverlayWindowViews access the icon members.
+    add_friend:
+      class_name: SimpleOverlayWindowImageButton
+      friend_type: class BraveVideoOverlayWindowViews

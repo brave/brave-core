@@ -27,7 +27,6 @@ source_set("android_browser_process") {
 
   deps = [
     "//base",
-    "//brave/brave_domains/android:jni_headers",
     "//brave/browser:browser_process",
     "//brave/browser/android/browsing_data",
     "//brave/browser/android/preferences",
@@ -38,6 +37,7 @@ source_set("android_browser_process") {
     "//brave/browser/skus/android:jni_headers",
     "//brave/build/android:jni_headers",
     "//brave/components/brave_ads/buildflags",
+    "//brave/components/brave_domains/android:jni_headers",
     "//brave/components/brave_shields/content/browser",
     "//brave/components/brave_shields/core/browser",
     "//brave/components/brave_shields/core/common",

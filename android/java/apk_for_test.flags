@@ -116,10 +116,12 @@
 
 -keep class org.chromium.chrome.browser.ntp_customization.NtpCustomizationUtils {
     *** isNtpThemeCustomizationEnabled(...);
+    *** isNtpThemeCustomizationEnabledByPolicy(...);
 }
 
 -keep class org.chromium.chrome.browser.ntp_customization.BraveNtpCustomizationUtils {
     *** isNtpThemeCustomizationEnabled(...);
+    *** isNtpThemeCustomizationEnabledByPolicy(...);
 }
 
 -keep class org.chromium.chrome.browser.ntp_customization.theme.NtpCustomizationPromoManager {
@@ -646,10 +648,6 @@
     <init>(...);
 }
 
--keep class org.chromium.chrome.browser.ui.default_browser_promo.DefaultBrowserPromoUtils {
-    *** prepareLaunchPromoIfNeeded(...);
-}
-
 -keep class org.chromium.components.variations.firstrun.VariationsSeedFetcher {
     *** sLock;
     *** DEFAULT_VARIATIONS_SERVER_URL;
@@ -678,13 +676,13 @@
 
 -keep class org.chromium.chrome.browser.BraveApplicationImplBase
 
--keep class org.chromium.chrome.browser.dom_distiller.ReaderModeManager {
+-keep class org.chromium.chrome.browser.reader_mode.ReaderModeManager {
     *** mTab;
     <init>(...);
     *** shouldUseReaderModeMessages(...);
 }
 
--keep class org.chromium.chrome.browser.dom_distiller.BraveReaderModeManager {
+-keep class org.chromium.chrome.browser.reader_mode.BraveReaderModeManager {
     <init>(...);
     *** shouldUseReaderModeMessages(...);
 }
@@ -720,10 +718,6 @@
 
 -keep class org.chromium.chrome.browser.BraveAppHooks {
     public <init>(...);
-}
-
--keep class org.chromium.chrome.browser.tab.TabBrowserControlsConstraintsHelper {
-    *** getObservableConstraints(...);
 }
 
 -keep class org.chromium.components.cached_flags.CachedFlag {
@@ -871,15 +865,6 @@
     public <init>(...);
 }
 
--keep class org.chromium.chrome.browser.identity_disc.IdentityDiscController {
-    public <init>(...);
-    *** calculateButtonData(...);
-}
-
--keep class org.chromium.chrome.browser.identity_disc.BraveIdentityDiscController {
-    public <init>(...);
-}
-
 -keep class org.chromium.chrome.browser.password_manager.settings.PasswordsPreference {
     *** setUpPostDeprecationWarning(...);
 }
@@ -945,9 +930,13 @@
 
 -keep class org.chromium.chrome.browser.omnibox.suggestions.editurl.BraveEditUrlSuggestionProcessorBase
 
--keep class org.chromium.chrome.browser.suggestions.tile.MostVisitedTilesLayout
+-keep class org.chromium.chrome.browser.suggestions.tile.MostVisitedTilesLayout {
+    *** triggerCustomizationIph(...);
+}
 
--keep class org.chromium.chrome.browser.suggestions.tile.BraveMostVisitedTilesLayoutBase
+-keep class org.chromium.chrome.browser.suggestions.tile.BraveMostVisitedTilesLayoutBase {
+    *** triggerCustomizationIph(...);
+}
 
 -keep class org.chromium.chrome.browser.hub.HubManagerImpl {
     public <init>(...);
@@ -1143,17 +1132,6 @@
     *** mAutoButton;
     *** mNewTabButton;
     *** mShareButton;
-}
-
--keep class org.chromium.chrome.browser.ui.appmenu.AppMenuHandlerImpl {
-    public <init>(...);
-    *** mAppMenu;
-    *** mAppMenuDragHelper;
-    *** showAppMenu(...);
-}
-
--keep class org.chromium.chrome.browser.ui.appmenu.BraveAppMenuHandlerImpl {
-    public <init>(...);
 }
 
 -keep class org.chromium.chrome.browser.ui.AdaptiveToolbarUiCoordinator {

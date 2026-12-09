@@ -1,9 +1,10 @@
 diff --git a/telemetry/telemetry/internal/backends/chrome/desktop_browser_finder.py b/telemetry/telemetry/internal/backends/chrome/desktop_browser_finder.py
-index 629ff0ff71eaa57623d6a993ab45849e305ee619..fcafeecb53d33a1861a89474771730720715c138 100644
+index 629ff0ff71eaa57623d6a993ab45849e305ee619..3c07b344332d0795678351787d280b2857782536 100644
 --- a/telemetry/telemetry/internal/backends/chrome/desktop_browser_finder.py
 +++ b/telemetry/telemetry/internal/backends/chrome/desktop_browser_finder.py
-@@ -506,3 +506,4 @@ def FindAllAvailableBrowsers(finder_options, device):
+@@ -506,3 +506,5 @@ def FindAllAvailableBrowsers(finder_options, device):
      return []
  
    return browsers
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
 +from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())

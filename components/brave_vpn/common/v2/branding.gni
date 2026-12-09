@@ -9,7 +9,14 @@ vpn_agent_executable_name = "brave_vpn_agent_app"
 vpn_agent_ipc_name =
     string_replace(chrome_product_full_name, " ", ".") + ".vpn.agent"
 
+vpn_helper_executable_name = "brave_vpn_helper_app"
+vpn_helper_ipc_name =
+    string_replace(chrome_product_full_name, " ", ".") + ".vpn.helper"
+
 if (is_mac) {
   vpn_agent_product_full_name = "$chrome_product_full_name VPN Agent"
   vpn_agent_bundle_id = "$chrome_mac_bundle_id.vpn.agent"
+
+  vpn_helper_product_full_name = "$chrome_product_full_name VPN Helper"
+  vpn_helper_bundle_id = "$chrome_mac_bundle_id.vpn.helper"
 }

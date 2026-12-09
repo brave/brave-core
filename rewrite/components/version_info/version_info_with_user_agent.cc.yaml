@@ -11,3 +11,9 @@ substitutions:
     regex:
       pattern: 'GetVersionNumber()'
       replace: 'BRAVE_CHROMIUM_VERSION'
+
+  - description: |-
+      Include what the substitutions above use
+    add_include:
+      header:
+        - brave/components/version_info/version_info_values.h

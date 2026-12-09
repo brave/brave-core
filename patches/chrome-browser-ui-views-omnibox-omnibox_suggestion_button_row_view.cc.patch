@@ -1,0 +1,14 @@
+diff --git a/chrome/browser/ui/views/omnibox/omnibox_suggestion_button_row_view.cc b/chrome/browser/ui/views/omnibox/omnibox_suggestion_button_row_view.cc
+index 76731eb48ac0c2e6a19bc7b66f218a3e2e4ee38f..3713ed8d6340e6922a5fbac5af81a7423bf5dcab 100644
+--- a/chrome/browser/ui/views/omnibox/omnibox_suggestion_button_row_view.cc
++++ b/chrome/browser/ui/views/omnibox/omnibox_suggestion_button_row_view.cc
+@@ -274,7 +274,8 @@ class OmniboxSuggestionRowButton : public views::MdTextButton {
+     SetImageLabelSpacing(8);
+     SetCustomPadding(ChromeLayoutProvider::Get()->GetInsetsMetric(
+         INSETS_OMNIBOX_PILL_BUTTON));
+-    SetCornerRadius(GetLayoutConstant(LayoutConstant::kToolbarCornerRadius));
++    constexpr int kBraveSuggestionButtonRadius = 8;
++    SetCornerRadius(kBraveSuggestionButtonRadius);
+ 
+     auto* const ink_drop = views::InkDrop::Get(this);
+     SetAnimationDuration(base::TimeDelta());

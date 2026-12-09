@@ -37,7 +37,6 @@
 <translation id="2327492829706409234">Aktivera app</translation>
 <translation id="2350172092385603347">Lokalisering används, men default_locale specificeras inte i manifestet.</translation>
 <translation id="2576842806987913196">Det finns redan en CRX-fil med det här namnet.</translation>
-<translation id="8808478386290700967">Brave webbshop</translation>
 <translation id="2678063897982469759">Aktivera igen</translation>
 <translation id="2743583586211388067">Åtkomst till detta tillägg blockeras enligt organisationens policy för tilläggsrisker.</translation>
 <translation id="2766161002040448006">Fråga en förälder</translation>
@@ -136,4 +135,5 @@
 <translation id="9102610709270966160">Aktivera tillägget</translation>
 <translation id="93766956588638423">Reparera tillägg</translation>
 <translation id="941543339607623937">Ogiltig privat nyckel.</translation>
+<translation id="8808478386290700967">Web Store</translation>
 </translationbundle>

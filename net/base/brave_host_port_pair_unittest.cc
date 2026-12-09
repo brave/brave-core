@@ -4,6 +4,8 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 #include <optional>
+#include <string>
+#include <vector>
 
 #include "net/base/host_port_pair.h"
 #include "net/test/gtest_util.h"
@@ -39,6 +41,27 @@ TEST(BraveHostPortPairTest, Parsing) {
   EXPECT_EQ(bar.password(), "pass");
 
   EXPECT_TRUE(foo == bar) << bar.ToString();
+}
+
+TEST(BraveHostPortPairTest, ParsingUserInfoVariants) {
+  struct {
+    const char* input;
+    const char* username;
+    const char* password;
+  } constexpr kCases[] = {
+      {"user@foo.com:10", "user", ""},
+      {":pass@foo.com:10", "", "pass"},
+      {"user:@foo.com:10", "user", ""},
+      {"user:pa:ss@foo.com:10", "user", "pa:ss"},
+  };
+  for (const auto& test_case : kCases) {
+    SCOPED_TRACE(test_case.input);
+    const HostPortPair parsed = HostPortPair::FromString(test_case.input);
+    EXPECT_EQ(parsed.host(), "foo.com");
+    EXPECT_EQ(parsed.port(), 10);
+    EXPECT_EQ(parsed.username(), test_case.username);
+    EXPECT_EQ(parsed.password(), test_case.password);
+  }
 }
 
 TEST(BraveHostPortPairTest, Compare) {

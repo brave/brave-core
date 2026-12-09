@@ -1,8 +1,8 @@
 diff --git a/chrome/app/BUILD.gn b/chrome/app/BUILD.gn
-index fec2772c4eef8ff197bfe930910593278a3e6883..1af3234d8f58105cce0f4f32d5602e93425182c2 100644
+index 0f12df6a7045342f85c94a79d5365715754409a1..2d9a6bedf483dde5e5853132a105ec132cad6d81 100644
 --- a/chrome/app/BUILD.gn
 +++ b/chrome/app/BUILD.gn
-@@ -61,6 +61,7 @@ source_set("chrome_dll_resources") {
+@@ -72,6 +72,7 @@ source_set("chrome_dll_resources") {
        "//build:branding_buildflags",
        "//printing/buildflags",
      ]
@@ -10,7 +10,7 @@ index fec2772c4eef8ff197bfe930910593278a3e6883..1af3234d8f58105cce0f4f32d5602e93
    }
  }
  
-@@ -111,6 +112,7 @@ grit_strings("generated_resources") {
+@@ -134,6 +135,7 @@ grit_strings("generated_resources") {
    if (is_android) {
      create_android_resources = true
    }

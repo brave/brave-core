@@ -5,6 +5,27 @@
 
 assert(!is_android)
 
+source_set("whats_new") {
+  sources = [
+    "pref_names.h",
+    "whats_new_util.cc",
+    "whats_new_util.h",
+  ]
+
+  public_deps = [ "//base" ]
+
+  deps = [
+    "//brave/components/l10n/common",
+    "//chrome/browser/profiles:profile_manager",
+    "//chrome/browser/ui:browser_tabstrip",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/common:channel_info",
+    "//components/prefs",
+    "//components/version_info",
+    "//url",
+  ]
+}
+
 source_set("browser_test") {
   testonly = true
   defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
@@ -12,13 +33,15 @@ source_set("browser_test") {
   sources = [ "whats_new_browsertest.cc" ]
 
   deps = [
+    ":whats_new",
     "//brave/browser/ui",
     "//brave/components/l10n/common:test_support",
     "//chrome/browser",
     "//chrome/browser:browser_process",
     "//chrome/browser/profiles:profile",
-    "//chrome/test:test_support_ui",
+    "//chrome/test/base:in_process_browser_test",
     "//components/prefs",
+    "//content/test:test_support",
   ]
 }
 
@@ -28,6 +51,7 @@ source_set("unit_test") {
   sources = [ "whats_new_unittest.cc" ]
 
   deps = [
+    ":whats_new",
     "//base",
     "//brave/browser/ui",
     "//brave/components/l10n/common:test_support",

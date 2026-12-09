@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">Lista e Leximeve</translation>
 <translation id="4590997608186539865">Listë</translation>
 <translation id="8027460023387054992">Përmbledhësi i Bisedës</translation>
-<translation id="8730621377337864115">U bë</translation>
-<translation id="730042046912793465">Kjo është një</translation>
-<translation id="2055363275850890030">Dritare Private</translation>
-<translation id="9133213713928851646">Brave-i nuk mban mend se çbëni në një Dritare Private. Sajtet që vizitoni s’do të shfaqen te historiku juaj dhe cookie-t avullojnë kur të keni mbaruar. Por Dritaret Private sdo tju bëjnë plotësisht anonimë në internet.</translation>
-<translation id="5280085559200511517">Brave nuk mban mend çfarë bën në një Dritare Privat. Sitet që viziton nuk do të shfaqen në historinë tënde. Cookie-t, të dhënat e formave dhe të dhënat e site-ve zhduken sapo të mbyllësh të gjitha dritaret private. Vini re se aktiviteti juaj mund të jetë ende i dukshëm për ofruesin tuaj të shërbimit të internetit, vëzhguesit pasiv të rrjetit ose punëdhënësin tuaj (nëse jeni duke përdorur një makinë ose rrjet pune).</translation>
-<translation id="2517912602053665378">Për më shumë privatësi, hap një dritare private me Tor.</translation>
-<translation id="8759753423332885148">Mësoni më tepër.</translation>
-<translation id="8611976753572844841">Dritare Private me lidhje Tor</translation>
-<translation id="1645589858096839236">Brave nuk ruan aktivitetin e shfletimit nga Dritaret Private. Me lidhje Tor, bëhet më e vështirë për faqet të shohin adresën tuaj të vërtetë IP dhe për vëzhguesit e rrjetit të shohin cilat faqe vizitoni. Megjithatë, nëse siguria juaj personale varet nga anonimati, përdorni shfletuesin Tor në vend të tij.</translation>
-<translation id="7919374705736538787">Kërkoni Privatisht me</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">Me kërkimin privat, Brave do të përdorë DuckDuckGo për kërkime në Dritaret Private. DuckDuckGo nuk ndjek historikun tuaj të kërkimit, kështu që mund të kërkoni privatisht.</translation>
-<translation id="1925197199485958903">Në Dritaret Private me Tor, DuckDuckGo është makina kërkimore e paracaktuar. Disa nga makinat e tjera të njohura të kërkimit janë më të vështira për t'u përdorur me Tor. DuckDuckGo nuk ndjek historikun tuaj të kërkimit; me Tor, ata as që e dinë adresën tuaj IP.</translation>
-<translation id="4371533307685765155">Kërkoni me DuckDuckGo</translation>
-<translation id="548478195417408221">Bëj Dritaret Private më private</translation>
-<translation id="3294503279952534143">Kjo Dritare Private është më private</translation>
-<translation id="6126226144537295436">me lidhje Tor</translation>
-<translation id="8541421872680304667">Tor fsheh adresën tuaj IP nga faqet që vizitoni, duke kanalizuar shfletimin tuaj përmes disa serverëve Tor para se të arrijë në destinacionin tuaj. Tor mund të ngadalësojë shfletimin dhe disa faqe mund të mos funksionojnë fare.</translation>
-<translation id="8897548669448660973">Përdorimi i Dritareve Private ndryshon vetëm atë që Brave bën në pajisjen tuaj — nuk ndryshon sjelljen e të tjerëve. Tor fsheh adresën tuaj IP nga faqet që vizitoni dhe e bën më të vështirë, por jo të pamundur, për ISP-në ose punëdhënësin tuaj që të shohë cilat faqe po vizitoni. Hapni një Dritare Private me Tor nga menuja ose me [[ key ]].</translation>
-<translation id="6975708438781948564">Mësoni më tepër rreth Tor-it në Brave</translation>
-<translation id="4712050378540986986">Statusi i Tor</translation>
-<translation id="1939334281379458295">Tor u lidh me sukses</translation>
+<translation id="1493864413507930903">Lidhja e Tor u vendos</translation>
 <translation id="8030169304546394654">Jo e lidhur</translation>
 <translation id="2701204441419443612">Po lidhet ende...</translation>
 <translation id="8813986611396294203">Ka një ngadalësim në rrjetin Tor</translation>
 <translation id="2795840524629682765">Lidhja e Tor dështoi</translation>
-<translation id="9102894004288640876">Tor po lidhet... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">Po keni probleme me lidhjen? Provo <ph name="BEGIN_LINK"/>të fikni dhe rindizni<ph name="END_LINK"/> Dritaren Private me Tor në cilësimet.</translation>
+<translation id="5156472750652749040">Po inicializohet shërbimi Tor <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">Hap <ph name="BEGIN_LINK"/>Cilësimet e Brave<ph name="END_LINK"/>, çaktivizo Dritaren Private me Tor, më pas riaktivizo.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>Ende ke probleme?<ph name="END_BOLD"/> Provo përdorimin e <ph name="BEGIN_BRIDGES_LINK"/>urave<ph name="END_BRIDGES_LINK"/> ose <ph name="BEGIN_SUPPORT_LINK"/>kontakto mbështetjen<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">Kontakto mbështetjen.</translation>
+<translation id="408336132633586393">Dritare private</translation>
+<translation id="3536812033901548623">Dritare Tor</translation>
+<translation id="4005777494997050678">Fshih informacionin</translation>
+<translation id="6907033119777296762">Shfaq informacionin</translation>
+<translation id="944340256927461196">Mos lër gjurmë në pajisje</translation>
+<translation id="2063044449012253966">Faqet që viziton në dritare private nuk do të të shfaqen në historik. Kukit, të dhënat e formularit dhe të dhënat e faqes zhduken pasi të mbyllen të gjitha dritaret private.</translation>
+<translation id="7395764193745523646">Dukshmëria e shfletimit</translation>
+<translation id="8435098045013317895">Vërej se—edhe në dritaret private—aktiviteti yt i shfletimit mund të jetë ende i dukshëm për ISP-në tënde, për vëzhguesit e rrjetit ose punëdhënësin tënd (nëse po përdor pajisje/rrjet pune).</translation>
+<translation id="809108739754887762">Siguria dhe anonimiteti</translation>
+<translation id="2517912602053665378">Për më shumë privatësi, hap një dritare private me Tor.</translation>
+<translation id="3084785415910541247">Rreth dritareve Tor</translation>
+<translation id="3834838357000243521">Me lidhjen Tor, bëhet më e vështirë për faqet të shohin adresën tënde të vërtetë IP dhe për vëzhguesit e rrjetit të shohin cilat faqe viziton.</translation>
+<translation id="198090922595821447">Nëse siguria jote personale varet nga ruajtja e anonimitetit, përdor Shfletuesin Tor.</translation>
 <translation id="4272382368346338917">Filtra Shtesë</translation>
 <translation id="8949292968394988358">Kujdes: Aktivizimi i shumë filtrave do të degradojë funksionimin</translation>
 <translation id="8686201964111147748">Reklama dhe gjurmues të bllokuar gjithsej:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">Kjo është një faqe gabimi. Nuk mund të raportohet si faqe e prishur.</translation>
 <translation id="6367576083705149078">Nëse jepni informacion kontakti, ai do të ruhet për raportet e ardhshme.</translation>
 <translation id="6806248680442980382">Faleminderit që ndihmuat Brave të bëhet më mirë për të gjithë. Ky raport do të përmbajë vetëm informacionin e nevojshëm për të rregulluar këtë faqe.</translation>
+<translation id="8759753423332885148">Mësoni më tepër.</translation>
 <translation id="8731661215617360873">Zgjidh një opsion</translation>
 <translation id="2805770823691782631">Detaje shtesë</translation>
 <translation id="8447940165862889275">(opsionale)</translation>
@@ -350,6 +341,7 @@
 <translation id="3552003743293281224">Depozita</translation>
 <translation id="3866249974567520381">Përshkrim</translation>
 <translation id="8605272644314973683">Shpërblimet Brave është</translation>
+<translation id="8730621377337864115">U bë</translation>
 <translation id="298067735430872465">Fitime nga Reklama</translation>
 <translation id="1418534671788496616">Shiko historinë e depozitave</translation>
 <translation id="3412655388715513818">Përjashtoje këtë sajt</translation>
@@ -894,7 +886,7 @@
 <translation id="1939235910515558387">Filloni me Portofolin Brave brenda pak minutash.</translation>
 <translation id="5844138175312846408">Tashmë keni një portofol?</translation>
 <translation id="772643556080081594">Kam nevojë për një portofol vetëm për lexim</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave dhe logoja Brave janë marka tregtare të regjistruara të Brave Software, Inc. Emrat dhe logot e tjera të produkteve mund të jenë marka tregtare të kompanive përkatëse të tyre. Të gjitha të drejtat e rezervuara.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave dhe logoja Brave janë marka tregtare të regjistruara të Brave Software, Inc. Emrat dhe logot e tjera të produkteve mund të jenë marka tregtare të kompanive përkatëse të tyre. Të gjitha të drejtat e rezervuara.</translation>
 <translation id="7501957181231305652">ose</translation>
 <translation id="375882617301124395">Rikuperoni portofolin tuaj të kriptos</translation>
 <translation id="5024543173656851695">E kuptoj që nëse humbas fjalët e rikuperimit, nuk do të jem në gjendje të kem qasje në portofolin tim të kriptos.</translation>
@@ -937,6 +929,11 @@
 <translation id="4362717653795263052">Riktheni llogaritë kryesore kripto</translation>
 <translation id="3038077262567136741">Shkruani frazën tuaj të rikuperimit për të rikthyer llogarinë tuaj të kriptos portofolit Brave.</translation>
 <translation id="955918646509748368">Fjalëkalimi i rikuperimit i dhënë është i pavlefshëm.</translation>
+<translation id="7496330898672236908">Kjo frazë rikuperimi nuk përputhet me portofolin tuaj. Kontrolloni frazën dhe provoni përsëri.</translation>
+<translation id="3798792138617904098">Të hiqen llogaritë e importuara?</translation>
+<translation id="2960631345291747230">Llogaritë e importuara nuk kanë kopje rezervë nga fraza juaj e rikuperimit. Ato do të hiqen nga Brave Wallet dhe mund të humbni përgjithmonë qasjen te fondet e tyre, përveç nëse keni bërë kopje rezervë të çelësave të tyre privatë.</translation>
+<translation id="8898583604592472741">Hiq llogaritë</translation>
+<translation id="1577629163207045190">Shkruani "<ph name="CONFIRMATION_PHRASE"/>" për të konfirmuar.</translation>
 <translation id="8107437138787377150">Ngjisni kodin e rikuperimit nga bordi i kujtesës</translation>
 <translation id="4811736040444856406">Shfaq frazën e rikuperimit</translation>
 <translation id="4359319875297001084">Import nga portofoli të trashëguara Brave kripto?</translation>
@@ -1037,6 +1034,8 @@
 <translation id="42126664696688958">Eksporto</translation>
 <translation id="1366855498335432549">Depozitë</translation>
 <translation id="3852653589653889099">Fshih llogarinë</translation>
+<translation id="7894551779794125350">Shfshih llogarinë</translation>
+<translation id="4905092798795191201">Zbulo</translation>
 <translation id="790104325876206743">Cilësimet e llogarisë</translation>
 <translation id="8856844353253421399">Përditësuar për herë të fundit <ph name="TIME_AGO"/> më parë</translation>
 <translation id="6322030314101903925">Nuk ka asete të disponueshme</translation>
@@ -1074,13 +1073,6 @@
 <translation id="3586931643579894722">Fshih detajet</translation>
 <translation id="7702907602086592255">Domain</translation>
 <translation id="3586752056660754651">Nënshkruaj</translation>
-<translation id="4217653732094303705">Çelës publik i enkriptimit</translation>
-<translation id="3484981968509595506">Një DApp po kërkon çelësin tuaj publik të enkriptimit</translation>
-<translation id="2300240008330189182"><ph name="URL"/> po kërkon çelësin tuaj publik të enkriptimit të kuletës suaj. Nëse pranoni t'i jepni këtë çelës, sajti do të jetë në gjendje të krijojë mesazhe të enkriptuara për ju.</translation>
-<translation id="3340247553212049934">Furnizo</translation>
-<translation id="1619778919922494944">Kjo DApp do të lexojë këtë mesazh për të përfunduar kërkesën tuaj</translation>
-<translation id="714506544401754321">Dekriptoni mesazhin</translation>
-<translation id="5039804452771397117">Lejoje</translation>
 <translation id="9032898664193335413">Lejoni këtë aplikacion të shpenzojë <ph name="TOKEN_SYMBOL"/>-in tuaj?</translation>
 <translation id="854606191596163710">Duke dhënë këtë leje, ju po i lejoni këtij aplikacioni të tërheqë <ph name="VALUE"/>-in tuaj dhe të automatizojë transaksionet për ju.</translation>
 <translation id="8786100550345425552">Modifikoni lejet</translation>
@@ -1289,6 +1281,12 @@
 <translation id="4642769870132666012">Transaksioni tjetër</translation>
 <translation id="6917555475950364314">Transaksioni i mëparshëm</translation>
 <translation id="5305367377612487857">Refuzo <ph name="QUEUE_LENGTH"/> transaksione</translation>
+<translation id="4710049353908799000">Cakto miratimin për të gjitha</translation>
+<translation id="2796975414977418832">Kjo i lejon shpenzuesit më poshtë të transferojë çdo NFT që zotëron në këtë koleksion. Kjo përfshin çdo NFT që merr më vonë.</translation>
+<translation id="1056898198331236512">Paralajmërim</translation>
+<translation id="5152736799984934236">T'i jepet kësaj faqeje qasje në të gjitha NFT-të e tua?</translation>
+<translation id="8574800409133185056">Je gati të lejosh <ph name="ADDRESS"/> të transferojë çdo NFT në këtë portofol, përfshirë çdo NFT që merr më vonë.</translation>
+<translation id="6303123556343351243">Konfirmo megjithatë</translation>
 <translation id="4378475168089649292">Blockchain</translation>
 <translation id="1904295039023858291">Standardi i tokenit</translation>
 <translation id="9033453977881595182">ID e tokenit</translation>
@@ -1729,7 +1727,6 @@
 <translation id="9136462955850040542">I përshtatshëm me NFT-të në Solana (SPL) dhe Ethereum (ERC-721).</translation>
 <translation id="137671950541962857">Të mbledhura</translation>
 <translation id="8849001918648564819">Të fshehura</translation>
-<translation id="4905092798795191201">Zbulo</translation>
 <translation id="6167809958646114660">Mos e shfaq në portofol</translation>
 <translation id="6948667383954749033">Shënojë si jo junk</translation>
 <translation id="5810047320613496595">Junk</translation>
@@ -1887,6 +1884,19 @@
 <translation id="1591562245178063882">Këtë muaj</translation>
 <translation id="2781977263564899470">Merr kartën fizike</translation>
 <translation id="3388543273143324626">Përdore në dyqane dhe ATM</translation>
+<translation id="1985213995572254005">Verifiko kartën</translation>
+<translation id="2337014485668045971">Para se të mund të shohësh numrat e kartës ose të shpenzosh me Kartën tënde të Shpërblimeve Brave, Brave duhet të konfirmojë se je ti. Kjo zgjat rreth 2 minuta.</translation>
+<translation id="2132090614799678284">E nevojshme për lëshimin e kartës</translation>
+<translation id="2354133342061642694">I njëjti kontroll identiteti si për çdo kartë debiti, që vetëm ti të mund të shpenzosh nga bilanci yt i Shpërblimeve Brave.</translation>
+<translation id="2340304584696196212">Dokument identiteti me foto dhe një selfie</translation>
+<translation id="7719863206024859058">Fut disa të dhëna, fotografo pasaportën ose patentën tënde dhe bëj një selfie.</translation>
+<translation id="7244819353903542664">Vazhdon në një skedë të re</translation>
+<translation id="3250021779826199434">Përfundo atje, pastaj hap sërish Portofolin Brave. Verifikimi i miratuar zhbllokon numrat e kartës në këtë kartë.</translation>
+<translation id="2605643000790781969">Shfletuesi yt. Portofoli yt. Paratë e tua.</translation>
+<translation id="1926189282107219647">Portofoli Brave i mban së bashku kartat, kriptomonedhat dhe Shpërblimet e tua. Karta jote e Shpërblimeve Brave funksionon kudo ku pranohet Mastercard. Një portofol me vetëruajtje mbështet Ethereum, rrjetet EVM, Solana, Filecoin, bitcoin e më shumë.</translation>
+<translation id="983684149370309991">Fillo me një llogari të re</translation>
+<translation id="4607493634052853691">Konfiguro Portofolin Brave brenda pak minutash.</translation>
+<translation id="7030074826345647106">Importo një frazë rikuperimi nga çdo portofol.</translation>
 <translation id="3155170474926428993">Nisës Tor-i</translation>
 <translation id="3745016858329272300">Informacione të Përgjithshme</translation>
 <translation id="4045404575593562245">Ngjarjet e Kontrollit të Torit</translation>
@@ -2231,13 +2241,12 @@
 <translation id="3934503473603661122">Përshëndetje, jam Leo. Jam një asistent AI nga Brave. Jam fuqizuar nga Grok 4.7, modeli frontier i arsyetimit i xAI në Amazon Bedrock. Grok 4.7 shërbehet përmes infrastrukturës së sigurt AWS të Brave.<ph name="LINK_BEFORE"/>Mëso më shumë<ph name="LINK_AFTER"/></translation>
 <translation id="8983215701788462580">Përshëndetje, jam Leo. Jam një asistent AI nga Brave. Jam fuqizuar nga GPT Luna, modeli i shpejtë dhe me vonesë të ulët i OpenAI në Amazon Bedrock. GPT Luna shërbehet përmes infrastrukturës së sigurt AWS të Brave.<ph name="LINK_BEFORE"/>Mëso më shumë<ph name="LINK_AFTER"/></translation>
 <translation id="5278969721580944810">Përshëndetje, jam Leo. Jam një asistent AI nga Brave. Jam fuqizuar nga GPT 5.6 Terra, modeli i balancuar i prodhimit i OpenAI në Amazon Bedrock Mantle. GPT 5.6 Terra shërbehet përmes infrastrukturës së sigurt AWS të Brave.<ph name="LINK_BEFORE"/>Mëso më shumë<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">Përshëndetje, jam Leo. Jam një asistent AI nga Brave. Jam fuqizuar nga Mistral Large, një model i krijuar nga Mistral për të qenë performues dhe i aplikueshëm për shumë raste përdorimi. Mistral Large është i mbajtur nga Brave përmes infrastrukturës tonë të sigurt. <ph name="LINK_BEFORE"/>Mëso më shumë<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">Përshëndetje, jam Leo. Jam një asistent AI nga Brave. Jam fuqizuar nga Claude Haiku, një model i krijuar nga Anthropic për të fuqizuar detyrat e bisedave dhe përpunimit të teksteve. Claude Haiku është i mbajtur nga Brave përmes infrastrukturës tonë të sigurt. <ph name="LINK_BEFORE"/>Mëso më shumë<ph name="LINK_AFTER"/></translation>
 <translation id="5475035333915581972">Përshëndetje, jam Leo. Jam një asistent AI nga Brave. Jam fuqizuar nga Qwen 3.8 Flash Next, një model i krijuar nga Alibaba Cloud për të qenë performues dhe i aplikueshëm për shumë raste përdorimi. Qwen 3.8 Flash Next është i mbajtur nga Brave përmes infrastrukturës tonë të sigurt.<ph name="LINK_BEFORE"/>Mëso më shumë<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">Përshëndetje, jam Leo. Jam një asistent AI nga Brave. Jam fuqizuar nga Deepseek V3.2, një model i krijuar nga Deepseek për të qenë performues dhe i aplikueshëm për shumë raste përdorimi. Deepseek V3.2 është i mbajtur nga Brave përmes infrastrukturës tonë të sigurt. <ph name="LINK_BEFORE"/>Mëso më shumë<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">Përshëndetje, jam Leo. Jam një asistent AI nga Brave. Jam fuqizuar nga GLM 5.3, një model i krijuar nga Z.ai për të qenë performues dhe i aplikueshëm për shumë raste përdorimi. GLM 5.3 është i mbajtur nga Brave përmes infrastrukturës sonë të sigurt.<ph name="LINK_BEFORE"/>Mëso më shumë<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">Përshëndetje, jam Leo. Jam një asistent AI nga Brave. Jam fuqizuar nga Claude Opus, një model i krijuar nga Anthropic për të fuqizuar detyrat e bisedave dhe përpunimit të teksteve. Claude Opus është i mbajtur nga Brave përmes infrastrukturës tonë të sigurt. <ph name="LINK_BEFORE"/>Mëso më shumë<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">Përshëndetje, jam Leo. Jam një asistent AI nga Brave. Jam fuqizuar nga GLM-4-7-Flash, një model i krijuar nga Zhipu AI për të qenë performues dhe i aplikueshëm për shumë raste përdorimi. GLM-4-7-Flash është i mbajtur nga Brave përmes infrastrukturës tonë të sigurt. <ph name="LINK_BEFORE"/>Mëso më shumë<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">Përshëndetje, jam Leo. Jam një asistent AI nga Brave. Jam fuqizuar nga Kimi K2.5, një model i krijuar nga Moonshot AI për të qenë performues dhe i aplikueshëm për shumë raste përdorimi. Kimi K2.5 është i mbajtur nga Brave përmes infrastrukturës tonë të sigurt. <ph name="LINK_BEFORE"/>Mëso më shumë<ph name="LINK_AFTER"/></translation>
-<translation id="3484076625906498634">Përshëndetje, jam Leo. Jam një asistent AI nga Brave. Jam fuqizuar nga Nemotron Nano 3 30B, një model i krijuar nga NVIDIA për të qenë performues dhe i aplikueshëm për shumë raste përdorimi. Nemotron Nano 3 30B është i mbajtur nga Brave përmes infrastrukturës tonë të sigurt. <ph name="LINK_BEFORE"/>Mëso më shumë<ph name="LINK_AFTER"/></translation>
 <translation id="2965634373697869601">Përshëndetje, jam Leo. Jam një asistent AI nga Brave. Jam fuqizuar nga Brave Ocelot, një model i krijuar nga Brave për të përmbledhur faqet e internetit. Brave Ocelot është i mbajtur nga Brave përmes infrastrukturës tonë të sigurt. <ph name="LINK_BEFORE"/>Mëso më shumë<ph name="LINK_AFTER"/></translation>
 <translation id="963346402440669081">Premium</translation>
 <translation id="5807427080183870259">Lokal</translation>
@@ -2377,8 +2386,8 @@
 <translation id="7465032796278724624">Verifikuar si Privat nga NEAR AI TEE</translation>
 <translation id="8782867266498869301">Modeli ndryshon dinamikisht për të përdorur më të mirën për detyrën</translation>
 <translation id="7348809809749151120">I shpejtë • Kërkim</translation>
+<translation id="7711013627639951065">I shpejtë • Kërkim • Vision • Mjete</translation>
 <translation id="3213834013136637671">Kërkim • Vision</translation>
-<translation id="2793458212460902934">I shpejtë • Kërkim • Mjete</translation>
 <translation id="5276681919620506371">Kërkim • Mjete</translation>
 <translation id="7434375176361995333">Përmbledhje • I shpejtë</translation>
 <translation id="3965507912994218570">Parametrat e Leo</translation>
@@ -2439,6 +2448,7 @@
 <translation id="6671495933530132209">Kopjo imazhin</translation>
 <translation id="6864459304226931083">Shkarko imazhin</translation>
 <translation id="6323406350879995440">Hape në skedë</translation>
+<translation id="7937103756031239024">Shkarko të gjithë skedarët</translation>
 <translation id="6332876390231524389">Përmbajtja e skedës aktuale</translation>
 <translation id="6397861830483632092">Hap skedat…</translation>
 <translation id="802080272588201037">Faqeshënuesit…</translation>
@@ -2451,6 +2461,8 @@
 <translation id="6287023598025162715">Bisedë e re</translation>
 <translation id="7230502562132448519">Filtro bisedën</translation>
 <translation id="821070843380699990">Ju lutem provoni një kërkesë tjetër</translation>
+<translation id="241415280196701326">Hapësirat e fundit të punës</translation>
+<translation id="5388053981690151266">Bisedë e re në këtë hapësirë pune</translation>
 <translation id="7097822247923237815">Bisedë e përkohshme</translation>
 <translation id="7481750859362986254">Kjo bisedë nuk do të ruhet në historik dhe nuk do të përdorë asnjë nga personalizimet ose memoriet e Leos.</translation>
 <translation id="4238305333951712482">Memoria u përditësua: <ph name="MEMORY_CONTENT"/></translation>
@@ -2475,7 +2487,9 @@
 <translation id="8266605059880650542">Shënim i disa informatave për më vonë rreth faqes</translation>
 <translation id="5103625298494362646">Modaliteti i shfletimit me AI funksionon me modele që mbështesin mjete. Modelet që nuk janë të pajtueshme janë fshehur nga kjo listë.</translation>
 <translation id="3397808797783614750">Aktivizimi i AI për të shfletuar automatikisht për ju mund të shkaktojë pasoja të dëmshme dhe të padëshiruara për privatësinë, financat dhe komunikimet tuaja në internet. <ph name="LINK_BEFORE"/>Mëso më shumë<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Shfletim me Leo AI</translation>
 <translation id="4522025297473237294">Paralajmërim sigurie</translation>
+<translation id="717245811623757038">Kërkesë për autorizim të mjetit</translation>
 <translation id="6077070599873946984">Brave AI ka nevojë për lejen tuaj për: <ph name="TOOL_LABEL"/></translation>
 <translation id="908175046303050847">Brave AI dëshiron të ekzekutojë **<ph name="TOOL_NAME"/>** në **<ph name="SITE_ORIGIN"/>**</translation>
 <translation id="4163837693685963037">Operacioni është detektuar si potencialisht jo në përputhje me kërkesën tuaj:</translation>
@@ -2608,6 +2622,8 @@
 <translation id="2910653812138226931">Reklamat e faqes së re të skedës ndihmojnë ta mbajnë Brave falas. Nëse përdor <ph name="SITE_NAME"/>, po mbështet misionin e Brave. Çaktivizoji ato në çdo kohë. <ph name="LINK_BEGIN"/>Mëso më shumë<ph name="LINK_END"/>.</translation>
 <translation id="5810241219736298115">Reklamat e faqes së re të skedës ndihmojnë ta mbajnë Brave falas. Nëse i përdor ato, po mbështet misionin e Brave. <ph name="LINK_BEGIN"/>Mëso më shumë<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">STATS</translation>
+<translation id="1368293912421988271">Sponsorizuar</translation>
+<translation id="149263073689134304">Ndihmo në mbështetjen e misionit të Brave për ndërtimin e një Ueb-i të pavarur, që i vë përdoruesit të parët, me Reklama të Sponsorizuara. Ne matim performancën e reklamave në mënyrë private, pa të identifikuar ty. <ph name="LINK_BEGIN"/>Mëso më shumë/Zgjedhjet për çaktivizim<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Thirrjet video të enkriptuara me Bisedën Brave</translation>
 <translation id="2671474274417808910">Thirrje me Privatësi të Parë</translation>
 <translation id="2100665198270190500">BISD</translation>
@@ -2660,6 +2676,7 @@
 <translation id="1896472873031845605">Cilësimet globale</translation>
 <translation id="7205939464631857223">Hiq të gjitha elementet e bllokuara</translation>
 <translation id="3440043456924990296">Cilësimet e menaxhuara nga organizata</translation>
+<translation id="5039804452771397117">Lejoje</translation>
 <translation id="7053983685419859001">Bllokoje</translation>
 <translation id="5716230673298034837">Lejoji të gjithë</translation>
 <translation id="5279600392753459966">Bllokoji të gjithë</translation>
@@ -2940,6 +2957,7 @@ Le të ju lidhim!</translation>
 <translation id="7858444547014304753">ID e blerjes e pavlefshme</translation>
 <translation id="2016076837307423164">Marrja e kredencialeve dështoi</translation>
 <translation id="3890481923176188801">Blerja nuk u gjet</translation>
+<translation id="8025164445716957021">Përmbledhja Brave</translation>
 <translation id="5713644099811900409">Llogari Brave</translation>
 <translation id="2906576968270573525">Hyr ose krijo një llogari Brave</translation>
 <translation id="6972754398087986839">Fillo</translation>

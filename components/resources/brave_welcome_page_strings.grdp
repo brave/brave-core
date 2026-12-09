@@ -13,6 +13,14 @@
     Experience the web without being watched. Brave shields you from trackers, ads, and fingerprinting, all automatically.
   </message>
 
+  <message name="IDS_WELCOME_PAGE_DEFAULT_BROWSER_STEP_TITLE" desc="Title for welcome step when prompting the user to set Brave as the default browser" formatter_data="webui=BraveWelcomePage">
+    Block ads &amp; trackers on the sites you visit
+  </message>
+
+  <message name="IDS_WELCOME_PAGE_DEFAULT_BROWSER_STEP_TEXT" desc="Text on welcome step when prompting the user to set Brave as the default browser" formatter_data="webui=BraveWelcomePage">
+    Set Brave as your default browser to block ads and trackers across the web.
+  </message>
+
   <message name="IDS_WELCOME_PAGE_CONTINUE_BUTTON_LABEL" desc="Label for continue-to-next-step button" formatter_data="webui=BraveWelcomePage">
     Continue
   </message>
@@ -26,7 +34,7 @@
   </message>
 
   <message name="IDS_WELCOME_PAGE_SET_AS_DEFAULT_BUTTON_LABEL" desc="Label for button that makes Brave the default browser" formatter_data="webui=BraveWelcomePage">
-    Set Brave as default
+    Set as default browser
   </message>
 
   <message name="IDS_WELCOME_PAGE_SKIP_IMPORT_BUTTON_LABEL" desc="Label for button that skips profile import" formatter_data="webui=BraveWelcomePage">
@@ -37,12 +45,8 @@
     Import
   </message>
 
-  <message name="IDS_WELCOME_PAGE_IMPORT_STEP_TEXT1" desc="First paragraph text on import step" formatter_data="webui=BraveWelcomePage">
-    Import everything from your old browser and make the transition seamless.
-  </message>
-
-  <message name="IDS_WELCOME_PAGE_IMPORT_STEP_TEXT2" desc="Second paragraph text on import step" formatter_data="webui=BraveWelcomePage">
-    You can also do this later in Brave's settings.
+  <message name="IDS_WELCOME_PAGE_IMPORT_STEP_TEXT" desc="Text on import step" formatter_data="webui=BraveWelcomePage">
+    Import bookmarks, open tabs, even saved passwords. You can always do this later in Settings.
   </message>
 
   <message name="IDS_WELCOME_PAGE_IMPORT_STEP_TITLE" desc="Title for import step" formatter_data="webui=BraveWelcomePage">
@@ -58,7 +62,7 @@
   </message>
 
   <message name="IDS_WELCOME_PAGE_APPEARANCE_STEP_TEXT" desc="Text on appearance step" formatter_data="webui=BraveWelcomePage">
-    Personalize your browsing experience with the tab layout and color modes you prefer.
+    Personalize your browser with custom tab layouts, themes, and colors.
   </message>
 
   <message name="IDS_WELCOME_PAGE_PREVIEW_ADDRESS_BAR_TEXT" desc="Placeholder text shown in the address bar of the mock browser window that previews the selected appearance settings" formatter_data="webui=BraveWelcomePage">
@@ -138,11 +142,11 @@
   </message>
 
   <message name="IDS_WELCOME_PAGE_FEATURES_STEP_TITLE" desc="Title for the feature selection step" formatter_data="webui=BraveWelcomePage">
-    Customize Brave
+    Customize toolbar
   </message>
 
   <message name="IDS_WELCOME_PAGE_FEATURES_STEP_TEXT" desc="Text on the feature selection step" formatter_data="webui=BraveWelcomePage">
-    Select the features you would like displayed by default in the main toolbar. You can always show or hide these later in Settings.
+    Choose which features you want to see in the Brave toolbar. You can always adjust these later in Settings.
   </message>
 
   <message name="IDS_WELCOME_PAGE_PRODUCT_LEO_AI_TITLE" desc="Title of the Leo AI product card" formatter_data="webui=BraveWelcomePage">
@@ -178,7 +182,7 @@
   </message>
 
   <message name="IDS_WELCOME_PAGE_METRICS_STEP_TITLE" desc="Title for the metrics opt-in step" formatter_data="webui=BraveWelcomePage">
-    Build a better web with us
+    Build a better Brave
   </message>
 
   <message name="IDS_WELCOME_PAGE_PRODUCT_WDP_TITLE" desc="Title of the Web Discovery Project opt-in card" formatter_data="webui=BraveWelcomePage">
@@ -205,12 +209,8 @@
     Send diagnostic reports if you experience a crash or freeze.
   </message>
 
-  <message name="IDS_WELCOME_PAGE_METRICS_STEP_TEXT1" desc="First paragraph on the metrics opt-in step" formatter_data="webui=BraveWelcomePage">
-    Help Brave be better and create better products by enabling these private metrics.
-  </message>
-
-  <message name="IDS_WELCOME_PAGE_METRICS_STEP_TEXT2" desc="Second paragraph on the metrics opt-in step. $1 wraps a link to the privacy settings page and $2 wraps a link to the privacy policy." formatter_data="webui=BraveWelcomePage">
-    You can change these choices at any time in Brave at <ph name="SETTINGS_LINK">$1</ph>. Read our full <ph name="PRIVACY_POLICY_LINK_BEGIN">$2</ph>Privacy Policy<ph name="PRIVACY_POLICY_LINK_END">/$2</ph>.
+  <message name="IDS_WELCOME_PAGE_METRICS_STEP_TEXT" desc="Text on the metrics opt-in step. $1 wraps a link to the privacy policy." formatter_data="webui=BraveWelcomePage">
+    Help improve Brave by enabling these privacy-preserving metrics. You can always change these later in Settings. (Read our full <ph name="PRIVACY_POLICY_LINK_BEGIN">$1</ph>Privacy Policy<ph name="PRIVACY_POLICY_LINK_END">/$1</ph> to learn more.)
   </message>
 
   <message name="IDS_WELCOME_PAGE_START_BROWSING_BUTTON_LABEL" desc="Label for the button that completes onboarding and starts browsing" formatter_data="webui=BraveWelcomePage">

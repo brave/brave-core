@@ -194,6 +194,7 @@ impl<T> From<T> for SyncWrapper<T> {
 /// let fut = async { 1 };
 /// let fut = SyncFuture::new(fut);
 /// ```
+#[must_use = "futures do nothing unless you `.await` or poll them"]
 pub struct SyncFuture<F> {
     inner: SyncWrapper<F>
 }
@@ -230,6 +231,7 @@ impl<T> Debug for SyncFuture<T> {
 /// let st = SyncStream::new(st);
 /// ```
 #[cfg(feature = "futures")]
+#[must_use = "streams do nothing unless polled"]
 pub struct SyncStream<S> {
     inner: SyncWrapper<S>
 }

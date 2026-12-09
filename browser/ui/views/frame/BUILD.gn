@@ -16,9 +16,11 @@ source_set("frame") {
 
   public_deps = [
     "//base",
+    "//brave/browser/ui/views:view_shadow",
     "//brave/browser/ui/views/frame/edge_reveal",
     "//chrome/browser/ui/views/frame:browser_view_header",
     "//components/tabs:public",
+    "//ui/base/unowned_user_data",
     "//ui/views",
   ]
 
@@ -26,6 +28,7 @@ source_set("frame") {
     "//brave/browser/ui:brave_tab_prefs",
     "//brave/browser/ui/tabs:tabs_public",
     "//brave/browser/ui/views:layout_provider",
+    "//brave/browser/ui/views/infobars",
     "//brave/browser/ui/views/sidebar",
     "//chrome/browser/ui/exclusive_access",
     "//chrome/browser/ui/views/bookmarks",
@@ -72,20 +75,24 @@ source_set("unit_tests") {
   sources = [
     "focus_mode_title_bar_view_unittest.cc",
     "layout/brave_browser_view_tabbed_layout_impl_unittest.cc",
+    "split_view/brave_multi_contents_view_unittest.cc",
   ]
 
   deps = [
     ":frame",
     ":frame_impl",
     "//base",
+    "//base/i18n:test_support",
     "//base/test:test_support",
     "//brave/browser/ui/views:layout_provider",
+    "//brave/browser/ui/views/frame/split_view",
     "//chrome/browser/ui:tab_ui_helper",
     "//chrome/browser/ui/views:layout_provider",
     "//chrome/browser/ui/views/frame:browser_view_layout_delegate",
     "//chrome/browser/ui/views/frame:opaque_browser_frame_view_layout_delegate",
     "//chrome/browser/ui/views/tabs/organizer:organizer_panel_host",
     "//chrome/test:test_support",
+    "//components/split_tabs",
     "//components/tabs:test_support",
     "//content/test:test_support",
     "//testing/gmock",
@@ -123,15 +130,19 @@ source_set("browser_tests") {
     ":frame_impl",
     "//base",
     "//base/test:test_support",
+    "//brave/app:command_ids",
     "//brave/browser/infobars",
     "//brave/browser/ui",
     "//brave/browser/ui:brave_tab_prefs",
+    "//brave/browser/ui/bookmark:bookmark_helper",
     "//brave/browser/ui/focus_mode",
+    "//brave/browser/ui/screenshot",
     "//brave/browser/ui/sidebar:sidebar_impl",
     "//brave/browser/ui/tabs:tabs_public",
     "//brave/browser/ui/views:layout_provider",
     "//brave/browser/ui/views/frame/split_view",
     "//brave/browser/ui/views/frame/vertical_tabs",
+    "//brave/browser/ui/views/infobars",
     "//brave/browser/ui/views/sidebar",
     "//brave/browser/ui/views/toolbar:screenshot",
     "//brave/components/brave_origin/buildflags",
@@ -147,6 +158,7 @@ source_set("browser_tests") {
     "//chrome/browser/ui/immersive:immersive_mode_controller",
     "//chrome/browser/ui/side_panel:side_panel_views_dependent",
     "//chrome/browser/ui/tabs:features",
+    "//chrome/browser/ui/test:dialog",
     "//chrome/browser/ui/views:tab_search_bubble_host",
     "//chrome/browser/ui/views/frame:browser_frame_view",
     "//chrome/browser/ui/views/frame:browser_view_header",
@@ -154,10 +166,13 @@ source_set("browser_tests") {
     "//chrome/browser/ui/views/frame:scrim_view",
     "//chrome/browser/ui/views/frame:top_container_view",
     "//chrome/browser/ui/views/infobars",
+    "//chrome/browser/ui/views/side_panel",
     "//chrome/browser/ui/views/tabs/shared",
     "//chrome/browser/ui/window_feature_controller",
     "//chrome/test:test_support",
-    "//chrome/test:test_support_ui",
+    "//chrome/test/base:chrome_test_utils",
+    "//chrome/test/base:in_process_browser_test",
+    "//chrome/test/base:ui_test_utils",
     "//components/infobars/content",
     "//components/prefs",
     "//content/test:test_support",
@@ -197,6 +212,8 @@ source_set("browser_tests") {
   }
 
   if (is_mac) {
+    sources += [ "//brave/browser/ui/views/frame/brave_browser_frame_view_mac_browsertest.mm" ]
+
     deps += [
       "//chrome/browser/ui:fullscreen_util_mac",
       "//ui/base:test_support",

@@ -51,6 +51,18 @@
   <message name="IDS_CHAT_UI_SUGGEST_QUESTIONS_LABEL" desc="Button label to ask the AI Chat to suggest some related questions" formatter_data="webui=AiChat">
     Suggest questions…
   </message>
+  <message name="IDS_CHAT_UI_THREAD_REPLIES_LABEL" desc="Label for a button that opens a conversation thread, showing the number of replies in the thread [ICU Syntax]" formatter_data="webui=AiChat">
+    {REPLY_COUNT, plural,
+      =1 {Thread (1 reply)}
+      other {Thread (# replies)}
+    }
+  </message>
+  <message name="IDS_CHAT_UI_THREAD_EMPTY_LABEL" desc="Label for a button that opens a conversation thread that has no replies yet" formatter_data="webui=AiChat">
+    New thread
+  </message>
+  <message name="IDS_CHAT_UI_CREATE_THREAD_BUTTON_LABEL" desc="Button title to start a new conversation thread branching from an answer" formatter_data="webui=AiChat">
+    Start thread
+  </message>
   <message name="IDS_CHAT_UI_SUMMARIZE_VIDEO" desc="Button to summarize the video on the current page" formatter_data="webui=AiChat">
     Summarize this video
   </message>
@@ -825,6 +837,9 @@
   <message name="IDS_CHAT_UI_WORKSPACE_FILE_LIGHTBOX_DOWNLOAD_BUTTON_LABEL" desc="Button label in the workspace file viewer to download every file in the workspace as a zip archive" formatter_data="webui=AiChat">
     Download all files
   </message>
+  <message name="IDS_CHAT_UI_WORKSPACE_FILE_EXPAND_BUTTON_LABEL" desc="Button label on a workspace file shown inline in the conversation, which opens the file in a larger viewer" formatter_data="webui=AiChat">
+    Expand
+  </message>
   <message name="IDS_AI_CHAT_CURRENT_TAB_CONTENTS_BUTTON_LABEL" desc="The button label for current tab contents" formatter_data="webui=AiChat">
     Current tab contents
   </message>
@@ -837,11 +852,35 @@
   <message name="IDS_AI_CHAT_ATTACH_OPEN_HISTORY_BUTTON_LABEL" desc="The button label for attaching history" formatter_data="webui=AiChat">
     History…
   </message>
-  <message name="IDS_AI_CHAT_WORKSPACE_FOLDER_BUTTON_LABEL" desc="The button label for selecting a local workspace folder for Leo's experimental workspace tools" formatter_data="webui=AiChat">
-    Workspace folder
+  <message name="IDS_AI_CHAT_WORKSPACE_FOLDER_BUTTON_LABEL" desc="The button label for selecting a local folder on the user's device whose files Leo can view and edit" formatter_data="webui=AiChat">
+    Local folder
   </message>
   <message name="IDS_AI_CHAT_USE_MICROPHONE_BUTTON_LABEL" desc="The button label for Leo's microphone feature" formatter_data="webui=AiChat">
     Use microphone
+  </message>
+  <message name="IDS_AI_CHAT_DICTATION_DONE_BUTTON_LABEL" desc="The tooltip and accessible name of the icon-only button that stops recording speech in Leo's message box and keeps the transcribed text in the message box" formatter_data="webui=AiChat">
+    Done
+  </message>
+  <message name="IDS_AI_CHAT_DICTATION_UNAVAILABLE" desc="The message shown below Leo's message box when on-device speech recognition is not available, for example because it is turned off or does not support the user's language" formatter_data="webui=AiChat">
+    Dictation isn't available right now.
+  </message>
+  <message name="IDS_AI_CHAT_DICTATION_MIC_UNAVAILABLE" desc="The message shown below Leo's message box when dictation cannot use the microphone, because the permission is blocked or no microphone works" formatter_data="webui=AiChat">
+    Leo can't use your microphone. Check that it's connected and allowed in Settings.
+  </message>
+  <message name="IDS_AI_CHAT_DICTATION_NO_SPEECH" desc="The message shown below Leo's message box when dictation stopped because it did not hear any speech" formatter_data="webui=AiChat">
+    Leo didn't hear any speech. Try again.
+  </message>
+  <message name="IDS_AI_CHAT_DICTATION_ERROR" desc="The message shown below Leo's message box when dictation stops because of an unexpected problem" formatter_data="webui=AiChat">
+    Dictation stopped because of a problem. Try again.
+  </message>
+  <message name="IDS_AI_CHAT_DICTATION_SET_UP_LABEL" desc="The menu item that opens when the user clicks the microphone in Leo's message box while no speech recognition model is on the device. The item opens the settings, where the user chooses the model to download." formatter_data="webui=AiChat">
+    Set up voice dictation
+  </message>
+  <message name="IDS_AI_CHAT_DICTATION_LANGUAGE_BUTTON_LABEL" desc="The label for the button next to the microphone in Leo's message box. The button opens a menu of the languages that dictation can use, and the user selects the language that they speak." formatter_data="webui=AiChat">
+    Dictation language
+  </message>
+  <message name="IDS_AI_CHAT_DICTATION_MORE_LANGUAGES_LABEL" desc="The last item in the menu of dictation languages in Leo's message box. It opens the settings, where the user can choose the speech recognition model that serves more languages." formatter_data="webui=AiChat">
+    More languages…
   </message>
   <message name="IDS_AI_CHAT_MENU_TITLE_CUSTOM_MODELS" desc="The menu section label for custom models added by the user" formatter_data="webui=AiChat">
     Custom models
@@ -864,11 +903,29 @@
   <message name="IDS_AI_CHAT_CONVERSATION_LIST_FILTER_NO_RESULTS_SUBTITLE" desc="Subtitle shown when no conversations match the filter query" formatter_data="webui=AiChat">
     Please try a different query
   </message>
-  <message name="IDS_AI_CHAT_CONVERSATION_LIST_RECENT_WORKSPACES" desc="Heading for a collapsible section at the top of the conversation list showing the most recently used workspaces (local folders attached to conversations) and the conversations attached to each" formatter_data="webui=AiChat">
-    Recent workspaces
+  <message name="IDS_AI_CHAT_CONVERSATION_LIST_RECENT_WORKSPACES" desc="Heading for a collapsible section at the top of the conversation list showing the most recently used sets of files Leo has worked on (folders attached to conversations) and the conversations attached to each" formatter_data="webui=AiChat">
+    Library
   </message>
-  <message name="IDS_AI_CHAT_CONVERSATION_LIST_NEW_CONVERSATION_IN_WORKSPACE" desc="Tooltip and accessible label for a button on a workspace (a local folder attached to conversations) in the conversation list, which starts a new conversation with that workspace attached" formatter_data="webui=AiChat">
-    New conversation in this workspace
+  <message name="IDS_AI_CHAT_CONVERSATION_LIST_NEW_CONVERSATION_IN_WORKSPACE" desc="Tooltip and accessible label for a button on an item in the Library section of the conversation list (a folder of files attached to conversations), which starts a new conversation with that folder of files attached" formatter_data="webui=AiChat">
+    New conversation with these files
+  </message>
+  <message name="IDS_AI_CHAT_CONVERSATION_LIST_GENERATING" desc="Accessibility label and tooltip for a conversation that is currently generating a response in the background" formatter_data="webui=AiChat">
+    Generating
+  </message>
+  <message name="IDS_AI_CHAT_CONVERSATION_LIST_RESPONSE_READY" desc="Accessibility label and tooltip for the dot shown on a conversation whose response finished generating while it wasn't open, and that hasn't been opened since" formatter_data="webui=AiChat">
+    Response ready
+  </message>
+  <message name="IDS_AI_CHAT_CONVERSATION_LIST_NEEDS_APPROVAL" desc="Accessibility label and tooltip for the warning icon shown on a conversation that stopped while it wasn't open, because Leo needs the user to answer a request (e.g. permission to use a tool) before it can continue" formatter_data="webui=AiChat">
+    Waiting for your approval
+  </message>
+  <message name="IDS_AI_CHAT_NOTIFICATION_TITLE" desc="Title of the system notification shown when an AI Chat response finishes generating in a conversation that is not being viewed">
+    Leo AI - <ph name="CONVERSATION_TITLE">$1<ex>Planning a trip</ex></ph>
+  </message>
+  <message name="IDS_AI_CHAT_NOTIFICATION_BODY" desc="Body of the system notification shown when an AI Chat response finishes generating in a conversation that is not being viewed">
+    Your response is ready
+  </message>
+  <message name="IDS_AI_CHAT_NOTIFICATION_BODY_NEEDS_APPROVAL" desc="Body of the system notification shown when AI Chat stops in a conversation that is not being viewed, because it needs the user to answer a request (e.g. permission to use a tool) before it can continue">
+    Waiting for your approval
   </message>
   <message name="IDS_AI_CHAT_TEMPORARY_CHAT_LABEL" desc="Label for the temporary chat toggle in the feature menu" formatter_data="webui=AiChat">
     Temporary chat
@@ -993,6 +1050,9 @@
   <message name="IDS_CHAT_UI_TASK_STATE_STOPPED_LABEL" desc="Label for the stopped task state" formatter_data="webui=AiChat">
     Stopped
   </message>
+  <message name="IDS_CHAT_UI_TASK_STATE_AWAITING_APPROVAL_LABEL" desc="Label for a task that has stopped to ask the user for permission before it can continue" formatter_data="webui=AiChat">
+    Waiting for your approval
+  </message>
   <message name="IDS_CHAT_UI_TOOL_LABEL_THINKING" desc="Label for when the assistant is thinking" formatter_data="webui=AiChat">
     Thinking
   </message>
@@ -1011,11 +1071,8 @@
   <message name="IDS_CHAT_UI_TOOL_LABEL_SEMANTIC_HISTORY_SEARCH_GENERIC" desc="Label shown while the assistant is searching the user's local browsing history when the query is not yet known." formatter_data="webui=AiChat">
     Searching your browser history
   </message>
-  <message name="IDS_CHAT_UI_TOOL_LABEL_ATTACH_WORKSPACE" desc="Label shown when the assistant creates a new, empty workspace (a private folder of files it can work on) for the conversation." formatter_data="webui=AiChat">
-    Creating a workspace
-  </message>
-  <message name="IDS_CHAT_UI_WORKSPACE_FILE_LOCATION" desc="Subtitle shown under a file name in the conversation, indicating the file lives in the conversation's workspace (a private folder of files the assistant can work on). Clicking it opens the file." formatter_data="webui=AiChat">
-    Workspace
+  <message name="IDS_CHAT_UI_TOOL_LABEL_ATTACH_WORKSPACE" desc="Label shown when the assistant creates a new, empty private folder of files it can work on for the conversation. The folder appears in the Library section of the conversation list." formatter_data="webui=AiChat">
+    Creating a library item
   </message>
   <message name="IDS_CHAT_UI_TOOL_SEMANTIC_HISTORY_SEARCH_PERMISSION_IMPLICATIONS" desc="Explanation shown in the permission prompt when the assistant wants to search the user's local browsing history. Calls out that the search itself is on-device and only the matched pages flow to Brave AI." formatter_data="webui=AiChat">
     Brave AI wants to search your browsing history. The search runs locally on your device, so your full history isn't sent anywhere. Only the matching pages' titles, URLs, and indexed text passages will be sent to Brave AI as part of this conversation.

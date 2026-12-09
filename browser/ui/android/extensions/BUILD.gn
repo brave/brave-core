@@ -1,0 +1,121 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//build/config/android/rules.gni")
+import("//third_party/jni_zero/jni_zero.gni")
+
+android_library("java") {
+  sources = [
+    "java/src/org/chromium/brave/browser/extensions/BraveExtensionPopupBounds.java",
+    "java/src/org/chromium/brave/browser/extensions/BraveExtensionPopupSheet.java",
+    "java/src/org/chromium/brave/browser/extensions/BraveExtensionsMenuCoordinator.java",
+    "java/src/org/chromium/brave/browser/extensions/BraveExtensionsSheetUtils.java",
+    "java/src/org/chromium/brave/browser/extensions/ExtensionsSettingsBridge.java",
+  ]
+
+  deps = [
+    ":java_resources",
+    "//base:base_java",
+    "//base/version_info/android:version_constants_java",
+    "//brave/browser/ui/android/theme:dynamic_colors_java",
+    "//build/android:build_java",
+    "//chrome/browser/profiles/android:java",
+    "//chrome/browser/tab:java",
+    "//chrome/browser/ui/android/extensions:java",
+    "//chrome/browser/ui/browser_window/public/android:java",
+    "//chrome/browser/ui/messages/android:java",
+    "//components/browser_ui/bottomsheet/android:java",
+    "//components/embedder_support/android:content_view_java",
+    "//components/embedder_support/android:util_java",
+    "//components/thin_webview:factory_java",
+    "//components/thin_webview:java",
+    "//content/public/android:content_java",
+    "//third_party/android_deps:material_design_java",
+    "//third_party/androidx:androidx_annotation_annotation_java",
+    "//third_party/androidx:androidx_core_core_java",
+    "//third_party/jni_zero:jni_zero_java",
+    "//ui/android:ui_no_recycler_view_java",
+    "//ui/android:ui_utils_java",
+  ]
+
+  srcjar_deps = [ ":jni_headers" ]
+  resources_package = "org.chromium.brave.browser.extensions"
+}
+
+robolectric_library("junit") {
+  testonly = true
+  resources_package = "org.chromium.brave.browser.extensions"
+  sources = [
+    "junit/src/org/chromium/brave/browser/extensions/BraveExtensionsMenuCoordinatorTest.java",
+    "junit/src/org/chromium/brave/browser/extensions/BraveExtensionsSheetUtilsTest.java",
+  ]
+
+  deps = [
+    ":java",
+    ":java_resources",
+    "//chrome/android/junit:chrome_junit_tests_helper",
+  ]
+}
+
+generate_jni("jni_headers") {
+  sources = [
+    "java/src/org/chromium/brave/browser/extensions/BraveExtensionPopupBounds.java",
+    "java/src/org/chromium/brave/browser/extensions/ExtensionsSettingsBridge.java",
+  ]
+}
+
+# Natives of BraveExtensionPopupBounds and ExtensionsSettingsBridge, plus
+# the hook for the extension_action_popup_contents.cc plaster in rewrite/.
+source_set("chromium_impl") {
+  visibility = [ "//brave/browser:core" ]
+  sources = [
+    "brave_extension_popup_bounds.cc",
+    "extensions_settings_bridge.cc",
+    "extensions_settings_bridge.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//chrome/browser/extensions",
+    "//components/prefs",
+    "//extensions/browser",
+    "//extensions/common",
+  ]
+
+  deps = [
+    ":jni_headers",
+    "//chrome/browser/prefs",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/android/extensions:public",
+    "//chrome/browser/ui/toolbar",
+    "//content/public/browser",
+    "//skia",
+    "//third_party/blink/public/common",
+    "//third_party/jni_zero",
+    "//ui/android",
+    "//ui/gfx",
+    "//ui/gfx/geometry",
+    "//url",
+  ]
+}
+
+android_resources("java_resources") {
+  sources = [
+    "java/res/color/brave_extensions_menu_sheet_item_disabled_text.xml",
+    "java/res/drawable/brave_extensions_menu_sheet_container.xml",
+    "java/res/drawable/brave_extensions_menu_sheet_divider.xml",
+    "java/res/layout/brave_extensions_menu_sheet.xml",
+    "java/res/layout/brave_extensions_menu_sheet_item.xml",
+    "java/res/layout/brave_extensions_popup_sheet.xml",
+    "java/res/values/dimens.xml",
+    "java/res/values/styles.xml",
+  ]
+
+  # Strings, Nala colors and icons, and the brave_styles.xml typography.
+  deps = [
+    "//chrome/android:chrome_app_java_resources",
+    "//third_party/android_deps:material_design_java",
+  ]
+}

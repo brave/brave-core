@@ -1,0 +1,20 @@
+diff --git a/chrome/browser/ui/android/extensions/BUILD.gn b/chrome/browser/ui/android/extensions/BUILD.gn
+index 4f83bb27f776c2d5e6b36e1e6ad6f12afaee6ea1..059fbdeef2b75870b77eddd878280326fbcc82f8 100644
+--- a/chrome/browser/ui/android/extensions/BUILD.gn
++++ b/chrome/browser/ui/android/extensions/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//brave/build/android/config.gni")
+ import("//build/config/android/config.gni")
+ import("//build/config/android/rules.gni")
+ import("//extensions/buildflags/buildflags.gni")
+@@ -148,6 +149,7 @@ android_library("java") {
+       "//extensions/common:java_features_srcjar",
+     ]
+     resources_package = "org.chromium.chrome.browser.ui.extensions"
++    sources += brave_browser_ui_extensions_java_sources
+   }
+ }
+ 

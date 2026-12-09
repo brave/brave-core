@@ -195,7 +195,7 @@ void AssetDiscoveryTask::DiscoverAnkrTokens(
         base::BindOnce(&AssetDiscoveryTask::OnAnkrGetAccountBalances,
                        weak_ptr_factory_.GetWeakPtr(), barrier_callback);
     json_rpc_service_->AnkrGetAccountBalances(account_id->address,
-                                              CloneVector(chain_ids),
+                                              mojo::Clone(chain_ids),
                                               std::move(internal_callback));
   }
 }
@@ -587,7 +587,7 @@ void AssetDiscoveryTask::OnGetPolkadotTokenRegistry(
         account_id.Clone(), asset_ids, chain_id,
         base::BindOnce(&AssetDiscoveryTask::OnGetPolkadotAssetAccountBalances,
                        weak_ptr_factory_.GetWeakPtr(), barrier_callback,
-                       CloneVector(candidates)));
+                       mojo::Clone(candidates)));
   }
 }
 

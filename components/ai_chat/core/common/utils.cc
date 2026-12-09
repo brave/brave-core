@@ -7,8 +7,8 @@
 
 #include <string_view>
 
-#include "brave/brave_domains/service_domains.h"
 #include "brave/components/ai_chat/core/common/constants.h"
+#include "brave/components/brave_domains/service_domains.h"
 #include "url/gurl.h"
 #include "url/url_constants.h"
 

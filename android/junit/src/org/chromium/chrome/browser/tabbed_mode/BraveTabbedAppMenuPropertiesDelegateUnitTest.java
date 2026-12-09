@@ -9,15 +9,21 @@ import static androidx.test.espresso.matcher.ViewMatchers.assertThat;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import android.content.Context;
+import android.graphics.Bitmap;
+import android.os.Bundle;
 import android.view.ContextThemeWrapper;
 import android.view.View;
 
@@ -27,6 +33,8 @@ import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnit;
@@ -37,6 +45,7 @@ import org.robolectric.shadows.ShadowPackageManager;
 
 import org.chromium.base.BraveFeatureList;
 import org.chromium.base.BravePreferenceKeys;
+import org.chromium.base.Callback;
 import org.chromium.base.ContextUtils;
 import org.chromium.base.TriState;
 import org.chromium.base.supplier.ObservableSuppliers;
@@ -47,9 +56,12 @@ import org.chromium.base.test.BaseRobolectricTestRule;
 import org.chromium.base.test.BaseRobolectricTestRunner;
 import org.chromium.base.test.util.Features.DisableFeatures;
 import org.chromium.base.test.util.Features.EnableFeatures;
+import org.chromium.brave.browser.extensions.BraveExtensionsMenuCoordinator;
+import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.ActivityTabProvider;
 import org.chromium.chrome.browser.app.appmenu.AppMenuPropertiesDelegateImpl.MenuGroup;
+import org.chromium.chrome.browser.app.appmenu.BraveExtensionsMenuItemViewBinder;
 import org.chromium.chrome.browser.bookmarks.BookmarkModel;
 import org.chromium.chrome.browser.bookmarks.PowerBookmarkUtils;
 import org.chromium.chrome.browser.commerce.ShoppingServiceFactory;
@@ -101,7 +113,6 @@ import org.chromium.components.commerce.core.CommerceFeatureUtils;
 import org.chromium.components.commerce.core.CommerceFeatureUtilsJni;
 import org.chromium.components.commerce.core.ShoppingService;
 import org.chromium.components.content_settings.ContentSetting;
-import org.chromium.components.power_bookmarks.PowerBookmarkMeta;
 import org.chromium.components.prefs.PrefService;
 import org.chromium.components.signin.identitymanager.IdentityManager;
 import org.chromium.components.sync.SyncService;
@@ -116,10 +127,12 @@ import org.chromium.google_apis.gaia.GoogleServiceAuthErrorState;
 import org.chromium.ui.accessibility.AccessibilityStateTestHelper;
 import org.chromium.ui.modaldialog.ModalDialogManager;
 import org.chromium.ui.modelutil.MVCListAdapter;
+import org.chromium.ui.modelutil.PropertyModel;
 import org.chromium.url.JUnitTestGURLs;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /** Unit tests for {@link BraveTabbedAppMenuPropertiesDelegate}. */
 @RunWith(BaseRobolectricTestRunner.class)
@@ -131,6 +144,7 @@ import java.util.List;
     ChromeFeatureList.SUBMENUS_IN_APP_MENU,
     ChromeFeatureList.SUBMENUS_IN_APP_MENU_LFF,
     ChromeFeatureList.TTC,
+    BraveFeatureList.BRAVE_ANDROID_EXTENSIONS,
     BraveFeatureList.BRAVE_SHRED,
     BraveFeatureList.BRAVE_ANDROID_MERGE_INSTALL_PWA_AND_CREATE_SHORTCUT,
 })
@@ -139,6 +153,12 @@ import java.util.List;
     ChromeFeatureList.IN_APP_WINDOW_MANAGER_DEPRECATION,
 })
 public class BraveTabbedAppMenuPropertiesDelegateUnitTest {
+    private static final String EXTENSIONS_ITEM_VISIBILITY_KEY =
+            String.format(
+                    Locale.ENGLISH,
+                    BravePreferenceKeys.CUSTOMIZABLE_BRAVE_MENU_ITEM_ID_FORMAT,
+                    "brave_extensions_menu_id");
+
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
 
     @Mock private Tab mTab;
@@ -179,6 +199,11 @@ public class BraveTabbedAppMenuPropertiesDelegateUnitTest {
     @Mock private RecentlyClosedEntriesManager mRecentlyClosedEntriesManager;
     @Mock private SideUiStateProvider mSideUiStateProvider;
     @Mock private GlicEnabling.Natives mGlicEnablingJniMock;
+    @Mock private BraveExtensionsMenuCoordinator mExtensionsMenuCoordinator;
+    @Captor private ArgumentCaptor<Callback<String>> mActionUpdatedListenerCaptor;
+
+    // Null unless a test pins extensions.
+    private @Nullable BraveExtensionsMenuCoordinator mProvidedExtensionsMenuCoordinator;
 
     private ShadowPackageManager mShadowPackageManager;
 
@@ -210,9 +235,7 @@ public class BraveTabbedAppMenuPropertiesDelegateUnitTest {
 
     @Before
     public void setUp() {
-        Context context =
-                new ContextThemeWrapper(
-                        ContextUtils.getApplicationContext(), R.style.Theme_BrowserUI_DayNight);
+        Context context = new ExtensionsProviderContext();
 
         mShadowPackageManager = Shadows.shadowOf(context.getPackageManager());
 
@@ -273,7 +296,6 @@ public class BraveTabbedAppMenuPropertiesDelegateUnitTest {
         when(mPane.getPaneId()).thenReturn(PaneId.TAB_SWITCHER);
 
         PowerBookmarkUtils.setPriceTrackingEligibleForTesting(false);
-        PowerBookmarkUtils.setPowerBookmarkMetaForTesting(PowerBookmarkMeta.newBuilder().build());
         BraveTabbedAppMenuPropertiesDelegate delegate =
                 new BraveTabbedAppMenuPropertiesDelegate(
                         context,
@@ -322,6 +344,7 @@ public class BraveTabbedAppMenuPropertiesDelegateUnitTest {
         // other tests in the run.
         ChromeSharedPreferences.getInstance()
                 .writeBoolean(BravePreferenceKeys.BRAVE_TAB_GROUPS_FEATURE_ENABLED, true);
+        ChromeSharedPreferences.getInstance().removeKey(EXTENSIONS_ITEM_VISIBILITY_KEY);
     }
 
     private void assertMenuItemsAreEqual(
@@ -446,6 +469,263 @@ public class BraveTabbedAppMenuPropertiesDelegateUnitTest {
         assertFalse(menuContainsId(modelList, R.id.add_to_group_menu_id));
     }
 
+    @Test
+    @Config(qualifiers = "sw320dp")
+    @EnableFeatures(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS)
+    public void testExtensionsItem_RegularPage_EnabledInOwnSection() {
+        setUpMocksForPageMenu();
+        setMenuOptions(new MenuOptions());
+        when(mWebContents.getLastCommittedUrl()).thenReturn(JUnitTestGURLs.SEARCH_URL);
+
+        MVCListAdapter.ModelList modelList = mTabbedAppMenuPropertiesDelegate.getMenuItems();
+
+        int index = indexOfMenuId(modelList, R.id.brave_extensions_menu_id);
+        assertTrue("Extensions item missing:" + getMenuTitles(modelList), index > 0);
+        assertEquals(
+                R.id.divider_line_id,
+                modelList.get(index - 1).model.get(AppMenuItemProperties.MENU_ITEM_ID));
+        assertEquals(
+                R.id.divider_line_id,
+                modelList.get(index + 1).model.get(AppMenuItemProperties.MENU_ITEM_ID));
+        PropertyModel model = modelList.get(index).model;
+        assertTrue(model.get(AppMenuItemProperties.ENABLED));
+        assertNull(model.get(BraveExtensionsMenuItemViewBinder.SUBTITLE));
+    }
+
+    @Test
+    @Config(qualifiers = "sw320dp")
+    @EnableFeatures(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS)
+    public void testExtensionsItem_InternalPage_DisabledWithSubtitle() {
+        setUpMocksForPageMenu();
+        setMenuOptions(new MenuOptions());
+        // The visible URL is a regular site, but the committed page is internal.
+        when(mWebContents.getLastCommittedUrl()).thenReturn(JUnitTestGURLs.CHROME_ABOUT);
+
+        MVCListAdapter.ModelList modelList = mTabbedAppMenuPropertiesDelegate.getMenuItems();
+
+        int index = indexOfMenuId(modelList, R.id.brave_extensions_menu_id);
+        assertTrue("Extensions item missing:" + getMenuTitles(modelList), index >= 0);
+        PropertyModel model = modelList.get(index).model;
+        assertFalse(model.get(AppMenuItemProperties.ENABLED));
+        assertEquals(
+                ContextUtils.getApplicationContext()
+                        .getString(R.string.brave_menu_extensions_unavailable_on_internal_pages),
+                model.get(BraveExtensionsMenuItemViewBinder.SUBTITLE));
+    }
+
+    @Test
+    @Config(qualifiers = "sw600dp")
+    @EnableFeatures(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS)
+    public void testExtensionsItem_Tablet_NotShown() {
+        // Tablets use the toolbar's extensions entry point instead.
+        setUpMocksForPageMenu();
+        setMenuOptions(new MenuOptions());
+
+        assertFalse(
+                menuContainsId(
+                        mTabbedAppMenuPropertiesDelegate.getMenuItems(),
+                        R.id.brave_extensions_menu_id));
+        assertFalse(
+                menuContainsId(
+                        mTabbedAppMenuPropertiesDelegate.buildMainMenuModelListWithPolicy(),
+                        R.id.brave_extensions_menu_id));
+    }
+
+    @Test
+    @Config(qualifiers = "sw320dp")
+    public void testExtensionsItem_FeatureDisabled_NotShown() {
+        setUpMocksForPageMenu();
+        setMenuOptions(new MenuOptions());
+
+        assertFalse(
+                menuContainsId(
+                        mTabbedAppMenuPropertiesDelegate.getMenuItems(),
+                        R.id.brave_extensions_menu_id));
+    }
+
+    @Test
+    @Config(qualifiers = "sw320dp")
+    @EnableFeatures(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS)
+    public void testCustomizeMenu_IncludesExtensions() {
+        MVCListAdapter.ModelList modelList =
+                mTabbedAppMenuPropertiesDelegate.buildMainMenuModelListWithPolicy();
+        assertTrue(menuContainsId(modelList, R.id.brave_extensions_menu_id));
+    }
+
+    @Test
+    @Config(qualifiers = "sw320dp")
+    @EnableFeatures(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS)
+    public void testPinnedExtensions_AddedAfterExtensionsInOrder() {
+        setUpMocksForPageMenu();
+        setMenuOptions(new MenuOptions());
+        when(mWebContents.getLastCommittedUrl()).thenReturn(JUnitTestGURLs.SEARCH_URL);
+        setUpPinnedExtensions("Alpha", "Beta");
+
+        MVCListAdapter.ModelList modelList = mTabbedAppMenuPropertiesDelegate.getMenuItems();
+
+        int index = indexOfMenuId(modelList, R.id.brave_extensions_menu_id);
+        assertTrue("Extensions item missing:" + getMenuTitles(modelList), index >= 0);
+        assertPinnedExtensionItem(modelList.get(index + 1).model, "action0", "Alpha");
+        assertPinnedExtensionItem(modelList.get(index + 2).model, "action1", "Beta");
+        assertEquals(
+                R.id.divider_line_id,
+                modelList.get(index + 3).model.get(AppMenuItemProperties.MENU_ITEM_ID));
+    }
+
+    @Test
+    @Config(qualifiers = "sw320dp")
+    @EnableFeatures(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS)
+    public void testPinnedExtensions_InternalPage_Disabled() {
+        setUpMocksForPageMenu();
+        setMenuOptions(new MenuOptions());
+        when(mWebContents.getLastCommittedUrl()).thenReturn(JUnitTestGURLs.CHROME_ABOUT);
+        setUpPinnedExtensions("Alpha");
+
+        MVCListAdapter.ModelList modelList = mTabbedAppMenuPropertiesDelegate.getMenuItems();
+
+        int index = indexOfMenuId(modelList, R.id.brave_pinned_extension_menu_id);
+        assertTrue("Pinned item missing:" + getMenuTitles(modelList), index >= 0);
+        assertFalse(modelList.get(index).model.get(AppMenuItemProperties.ENABLED));
+    }
+
+    @Test
+    @Config(qualifiers = "sw320dp")
+    @EnableFeatures(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS)
+    public void testPinnedExtensions_HiddenWithExtensionsItemByCustomizeMenu() {
+        setUpMocksForPageMenu();
+        setMenuOptions(new MenuOptions());
+        when(mWebContents.getLastCommittedUrl()).thenReturn(JUnitTestGURLs.SEARCH_URL);
+        setUpPinnedExtensions("Alpha");
+        ChromeSharedPreferences.getInstance().writeBoolean(EXTENSIONS_ITEM_VISIBILITY_KEY, false);
+
+        MVCListAdapter.ModelList modelList = mTabbedAppMenuPropertiesDelegate.getMenuItems();
+
+        assertFalse(menuContainsId(modelList, R.id.brave_extensions_menu_id));
+        assertFalse(menuContainsId(modelList, R.id.brave_pinned_extension_menu_id));
+    }
+
+    @Test
+    @Config(qualifiers = "sw320dp")
+    public void testPinnedExtensions_FeatureDisabled_CoordinatorUntouched() {
+        setUpMocksForPageMenu();
+        setMenuOptions(new MenuOptions());
+        mProvidedExtensionsMenuCoordinator = mExtensionsMenuCoordinator;
+
+        MVCListAdapter.ModelList modelList = mTabbedAppMenuPropertiesDelegate.getMenuItems();
+
+        assertFalse(menuContainsId(modelList, R.id.brave_pinned_extension_menu_id));
+        verifyNoInteractions(mExtensionsMenuCoordinator);
+    }
+
+    @Test
+    @Config(qualifiers = "sw320dp")
+    @EnableFeatures(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS)
+    public void testPinnedExtensions_LongNameEllipsized() {
+        setUpMocksForPageMenu();
+        setMenuOptions(new MenuOptions());
+        when(mWebContents.getLastCommittedUrl()).thenReturn(JUnitTestGURLs.SEARCH_URL);
+        String longName = "Extension".repeat(100);
+        setUpPinnedExtensions(longName);
+
+        MVCListAdapter.ModelList modelList = mTabbedAppMenuPropertiesDelegate.getMenuItems();
+
+        PropertyModel model =
+                modelList.get(indexOfMenuId(modelList, R.id.brave_pinned_extension_menu_id)).model;
+        String title = model.get(AppMenuItemProperties.TITLE).toString();
+        // Robolectric's ellipsize cuts the text without adding the ellipsis.
+        assertTrue("Title not ellipsized: " + title, title.length() < longName.length());
+        assertEquals(longName, model.get(AppMenuItemProperties.TITLE_CONDENSED).toString());
+    }
+
+    @Test
+    @Config(qualifiers = "sw320dp")
+    @EnableFeatures(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS)
+    public void testPinnedExtensions_IconSetOnceLoaded() {
+        setUpMocksForPageMenu();
+        setMenuOptions(new MenuOptions());
+        when(mWebContents.getLastCommittedUrl()).thenReturn(JUnitTestGURLs.SEARCH_URL);
+        setUpPinnedExtensions("Alpha");
+
+        MVCListAdapter.ModelList modelList = mTabbedAppMenuPropertiesDelegate.getMenuItems();
+
+        PropertyModel model =
+                modelList.get(indexOfMenuId(modelList, R.id.brave_pinned_extension_menu_id)).model;
+        assertNull(model.get(AppMenuItemProperties.ICON));
+        verify(mExtensionsMenuCoordinator)
+                .setActionUpdatedListener(mActionUpdatedListenerCaptor.capture());
+        when(mExtensionsMenuCoordinator.getActionIcon("action0"))
+                .thenReturn(Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888));
+        mActionUpdatedListenerCaptor.getValue().onResult("action0");
+        assertNotNull(model.get(AppMenuItemProperties.ICON));
+    }
+
+    @Test
+    @Config(qualifiers = "sw320dp")
+    @EnableFeatures(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS)
+    public void testPinnedExtensions_ActionIdKeptAfterDismiss() {
+        setUpMocksForPageMenu();
+        setMenuOptions(new MenuOptions());
+        when(mWebContents.getLastCommittedUrl()).thenReturn(JUnitTestGURLs.SEARCH_URL);
+        setUpPinnedExtensions("Alpha");
+
+        MVCListAdapter.ModelList modelList = mTabbedAppMenuPropertiesDelegate.getMenuItems();
+        // The menu is dismissed before the click is handled.
+        mTabbedAppMenuPropertiesDelegate.onMenuDismissed();
+
+        verify(mExtensionsMenuCoordinator).setActionUpdatedListener(null);
+        assertPinnedExtensionItem(
+                modelList.get(indexOfMenuId(modelList, R.id.brave_pinned_extension_menu_id)).model,
+                "action0",
+                "Alpha");
+    }
+
+    private class ExtensionsProviderContext extends ContextThemeWrapper
+            implements BraveExtensionsMenuCoordinator.Provider {
+        ExtensionsProviderContext() {
+            super(ContextUtils.getApplicationContext(), R.style.Theme_BrowserUI_DayNight);
+        }
+
+        @Override
+        public @Nullable BraveExtensionsMenuCoordinator getExtensionsMenuCoordinator() {
+            return mProvidedExtensionsMenuCoordinator;
+        }
+    }
+
+    // Pins actions "action0", "action1", ... with the given names.
+    private void setUpPinnedExtensions(String... names) {
+        mProvidedExtensionsMenuCoordinator = mExtensionsMenuCoordinator;
+        String[] actionIds = new String[names.length];
+        for (int i = 0; i < names.length; i++) {
+            actionIds[i] = "action" + i;
+            when(mExtensionsMenuCoordinator.getActionName(actionIds[i])).thenReturn(names[i]);
+        }
+        when(mExtensionsMenuCoordinator.getPinnedActionIds()).thenReturn(actionIds);
+    }
+
+    private void assertPinnedExtensionItem(PropertyModel model, String actionId, String name) {
+        assertEquals(
+                R.id.brave_pinned_extension_menu_id,
+                (int) model.get(AppMenuItemProperties.MENU_ITEM_ID));
+        assertEquals(name, model.get(AppMenuItemProperties.TITLE).toString());
+        Bundle bundle = mTabbedAppMenuPropertiesDelegate.getBundleForMenuItem(model);
+        assertNotNull(bundle);
+        assertEquals(
+                actionId,
+                bundle.getString(
+                        BraveTabbedAppMenuPropertiesDelegate.EXTENSION_ACTION_ID_BUNDLE_KEY));
+    }
+
+    private static int indexOfMenuId(MVCListAdapter.ModelList modelList, int menuItemId) {
+        for (int i = 0; i < modelList.size(); i++) {
+            PropertyModel model = modelList.get(i).model;
+            if (model.containsKey(AppMenuItemProperties.MENU_ITEM_ID)
+                    && model.get(AppMenuItemProperties.MENU_ITEM_ID) == menuItemId) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     private static boolean menuContainsId(MVCListAdapter.ModelList modelList, int menuItemId) {
         for (MVCListAdapter.ListItem item : modelList) {
             if (item.model.containsKey(AppMenuItemProperties.MENU_ITEM_ID)
@@ -506,7 +786,6 @@ public class BraveTabbedAppMenuPropertiesDelegateUnitTest {
 
     @Test
     @Config(qualifiers = "sw320dp")
-    @DisableFeatures(ChromeFeatureList.ENABLE_DOWNLOAD_SAVE_AS_CONTEXT_MENU)
     public void testBraveIconRowItems() {
         setUpMocksForPageMenu();
         setMenuOptions(new MenuOptions());

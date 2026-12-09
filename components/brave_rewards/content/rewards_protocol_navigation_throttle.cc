@@ -17,7 +17,7 @@
 #include "base/strings/strcat.h"
 #include "base/strings/string_split.h"
 #include "base/strings/string_util.h"
-#include "brave/brave_domains/urls.h"
+#include "brave/components/brave_domains/urls.h"
 #include "brave/components/brave_rewards/core/buildflags/endpoint_buildflags.h"
 #include "brave/components/brave_rewards/core/pref_names.h"
 #include "components/prefs/pref_service.h"
@@ -43,7 +43,12 @@ namespace brave_rewards {
 
 // static
 void RewardsProtocolNavigationThrottle::MaybeCreateAndAdd(
-    content::NavigationThrottleRegistry& registry) {
+    content::NavigationThrottleRegistry& registry,
+    RewardsService* rewards_service) {
+  if (!rewards_service) {
+    return;
+  }
+
   auto* pref_service = user_prefs::UserPrefs::Get(
       registry.GetNavigationHandle().GetWebContents()->GetBrowserContext());
   if (!pref_service->GetBoolean(brave_rewards::prefs::kEnabled)) {

@@ -23,17 +23,24 @@ import org.chromium.chrome.R;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.preferences.website.BraveShieldsContentSettings;
 import org.chromium.chrome.browser.privacy.settings.BravePrivacySettings;
-import org.chromium.chrome.browser.profiles.ProfileManager;
+import org.chromium.chrome.browser.profiles.Profile;
 
-public class BravePreferenceDialogFragment extends PreferenceDialogFragmentCompat {
+public class BravePreferenceDialogFragment extends PreferenceDialogFragmentCompat
+        implements ProfileDependentSetting {
     public static final String TAG = "BravePreferenceDialogFragment";
     private RadioGroup mRadioGroup;
 
     private BraveDialogPreference mDialogPreference;
     private Preference.OnPreferenceChangeListener mOnPreferenceChangeListener;
     private int mNewValue;
+    private Profile mProfile;
 
     private static String sCurrentPreference;
+
+    @Override
+    public void setProfile(Profile profile) {
+        mProfile = profile;
+    }
 
     public void setPreferenceDialogListener(Preference.OnPreferenceChangeListener listener) {
         this.mOnPreferenceChangeListener = listener;
@@ -64,14 +71,14 @@ public class BravePreferenceDialogFragment extends PreferenceDialogFragmentCompa
                 mOnPreferenceChangeListener.onPreferenceChange(
                         mDialogPreference,
                         BraveShieldsContentSettings.getShieldsValue(
-                                ProfileManager.getLastUsedRegularProfile(),
+                                mProfile,
                                 "",
                                 BraveShieldsContentSettings.RESOURCE_IDENTIFIER_FINGERPRINTING));
             } else if (sCurrentPreference.equals(BravePrivacySettings.PREF_BLOCK_TRACKERS_ADS)) {
                 mOnPreferenceChangeListener.onPreferenceChange(
                         mDialogPreference,
                         BraveShieldsContentSettings.getShieldsValue(
-                                ProfileManager.getLastUsedRegularProfile(),
+                                mProfile,
                                 "",
                                 BraveShieldsContentSettings.RESOURCE_IDENTIFIER_TRACKERS));
             } else {
@@ -97,7 +104,7 @@ public class BravePreferenceDialogFragment extends PreferenceDialogFragmentCompa
                                     BravePrivacySettings.PREF_FINGERPRINTING_PROTECTION)) {
                                 if ((int) mNewValue == 0) {
                                     BraveShieldsContentSettings.setShieldsValue(
-                                            ProfileManager.getLastUsedRegularProfile(),
+                                            mProfile,
                                             "",
                                             BraveShieldsContentSettings
                                                     .RESOURCE_IDENTIFIER_FINGERPRINTING,
@@ -105,7 +112,7 @@ public class BravePreferenceDialogFragment extends PreferenceDialogFragmentCompa
                                             false);
                                 } else if ((int) mNewValue == 1) {
                                     BraveShieldsContentSettings.setShieldsValue(
-                                            ProfileManager.getLastUsedRegularProfile(),
+                                            mProfile,
                                             "",
                                             BraveShieldsContentSettings
                                                     .RESOURCE_IDENTIFIER_FINGERPRINTING,
@@ -113,7 +120,7 @@ public class BravePreferenceDialogFragment extends PreferenceDialogFragmentCompa
                                             false);
                                 } else {
                                     BraveShieldsContentSettings.setShieldsValue(
-                                            ProfileManager.getLastUsedRegularProfile(),
+                                            mProfile,
                                             "",
                                             BraveShieldsContentSettings
                                                     .RESOURCE_IDENTIFIER_FINGERPRINTING,
@@ -125,7 +132,7 @@ public class BravePreferenceDialogFragment extends PreferenceDialogFragmentCompa
                                 switch ((int) mNewValue) {
                                     case 0:
                                         BraveShieldsContentSettings.setShieldsValue(
-                                                ProfileManager.getLastUsedRegularProfile(),
+                                                mProfile,
                                                 "",
                                                 BraveShieldsContentSettings
                                                         .RESOURCE_IDENTIFIER_TRACKERS,
@@ -134,7 +141,7 @@ public class BravePreferenceDialogFragment extends PreferenceDialogFragmentCompa
                                         break;
                                     case 1:
                                         BraveShieldsContentSettings.setShieldsValue(
-                                                ProfileManager.getLastUsedRegularProfile(),
+                                                mProfile,
                                                 "",
                                                 BraveShieldsContentSettings
                                                         .RESOURCE_IDENTIFIER_TRACKERS,
@@ -143,7 +150,7 @@ public class BravePreferenceDialogFragment extends PreferenceDialogFragmentCompa
                                         break;
                                     default:
                                         BraveShieldsContentSettings.setShieldsValue(
-                                                ProfileManager.getLastUsedRegularProfile(),
+                                                mProfile,
                                                 "",
                                                 BraveShieldsContentSettings
                                                         .RESOURCE_IDENTIFIER_TRACKERS,

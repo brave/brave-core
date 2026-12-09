@@ -13,6 +13,9 @@ scripts accept `--verbose` to switch logging to `DEBUG`.
 > Before adding or editing Python in this directory, read
 > [Python dos and donts](python_dos_and_donts.md).
 
+Commit messages follow [`commit_messages.md`](commit_messages.md), committed
+with `git cr commit --format`.
+
 ## Entry points
 
 These are the user-facing scripts in this directory:
@@ -27,13 +30,17 @@ These are the user-facing scripts in this directory:
   `oldest..newest` git commit range.
 - `prune_test_filters.py` — Detects and (optionally) removes obsolete entries
   from the current platform's test-filter files.
+- `test_filters.py` — Finds, adds, removes, retargets and checks the entries of
+  the test filter files, keeping each sorted under the reason for it.
 - `autolift/autolift.py` — Helpers for the autonomous lift in
   [autolift/SKILL.md](autolift/SKILL.md): build log summaries, culprit lookup,
   culprit hash verification, the autofix run's CI report and fixup push, and
   channel bumps: a minor bump's branch and pull request for each release channel
   on its milestone.
 - `ci/cli.py` — Lists a pull request's checks, reports what failed behind them
-  on Jenkins and TeamCity, and reruns a check's build.
+  on Jenkins and TeamCity, and reruns a check's build. For a Jenkins job, it
+  also lists the recent runs, times the commands in a run's log, and follows how
+  long a command took across runs.
 
 ## Library modules
 
@@ -47,6 +54,8 @@ Shared abstractions used by the entry points and tests:
 - `patchfile.py` — Patch file abstraction handling patches that failed to apply.
 - `conflict_resolution.py` — The fixed answers `brockit rebase` gives to the
   conflicts it stops on.
+- `pinned_commits.py` — The commit subjects `brockit rebase` groups or discards.
+  Standard library only, as the `commit-msg` hook imports it.
 - `git_status.py` — Parser for `git status --porcelain` output.
 - `versioning.py` — Chromium version number parsing.
 - `vscode.py` — IPC for opening files in VS Code in the integrated terminal.

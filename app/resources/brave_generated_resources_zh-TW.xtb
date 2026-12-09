@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>。
 或稍後在 <ph name="SETTINGS_EXTENIONS_LINK"/> 變更。</translation>
 <translation id="6229752134959014186">深入瞭解 Widevine</translation>
+<translation id="3318169548229684688">下載語音辨識模型 (<ph name="DOWNLOAD_SIZE"/>),以便在此裝置上處理語音</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> 正要求您</translation>
 <translation id="3218385319396786393">此頁面已禁止自動播放</translation>
 <translation id="4988333904713528597">永遠允許自動播放 <ph name="HOST"/></translation>
@@ -90,6 +91,9 @@
 <translation id="2638041073279639246">在使用 Tor 的隱私視窗中開啟連結</translation>
 <translation id="3425600262621021599">在使用 Tor 的 Brave 隱私視窗中開啟連結</translation>
 <translation id="474217410105706308">關閉分頁音訊</translation>
+<translation id="9157697743260533322">無法為所有使用者設定自動更新 (預檢啟動錯誤:<ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">無法為所有使用者設定自動更新 (預檢執行錯誤:<ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">錯誤詳細資訊：</translation>
 <translation id="2804710924397009224">隱藏 Brave 獎賞圖標</translation>
 <translation id="5029193871181468990">隱藏 Brave 獎勵圖示</translation>
 <translation id="2808103541110899519">隱藏 Brave 錢包圖示</translation>
@@ -415,6 +419,8 @@
 <translation id="3718176486689879621">容器是以顏色區分的瀏覽器分頁，可將您的瀏覽資料（例如 cookie、快取和網站儲存空間）隔離至各自獨立的環境中。<ph name="BEGIN_LINK"/>瞭解詳情<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">啟用容器</translation>
 <translation id="4858772568604670131">容器一律使用迷你圖示</translation>
+<translation id="2150010384574112029">在以下容器中開啟新分頁</translation>
+<translation id="6240821072888636753">每次都詢問</translation>
 <translation id="7773735778926921278">新增容器</translation>
 <translation id="8900907990448657776">編輯容器</translation>
 <translation id="7900511996284443779">刪除容器</translation>
@@ -610,6 +616,8 @@
 <translation id="3540231253392253941">使用 Google 服務來推播訊息</translation>
 <translation id="2224032129673914306">語意式歷史記錄搜尋</translation>
 <translation id="6045998903985162478">為您造訪的頁面建立索引，讓您可以在歷史記錄、開啟的分頁和 Leo 中輕鬆找到它們。</translation>
+<translation id="3962946446120925966">裝置端語音辨識</translation>
+<translation id="6408242130028978631">下載語音辨識模型 (<ph name="DOWNLOAD_SIZE"/>)，讓網站可以在此裝置上處理語音。關閉此選項即可移除該模型。</translation>
 <translation id="5813105074916486721">本機記錄保留期限</translation>
 <translation id="5671611745062206644">Brave 在本機儲存您的瀏覽記錄的時間長度</translation>
 <translation id="7184510058087008090">1 天</translation>
@@ -623,7 +631,7 @@
 <translation id="933652931229970927">自動傳送診斷報告</translation>
 <translation id="8868426106596092089">在 Brave 瀏覽器當機或凍結時自動傳送診斷報告，協助改善 Brave 的產品穩定性。</translation>
 <translation id="4891600875049212418">造訪敏感網站時停止記錄</translation>
-<translation id="1022603984240541480">在相容的網站上顯示隱私設定調整通知</translation>
+<translation id="377654578483958889">在相容的網站上顯示隱私設定調整通知</translation>
 <translation id="3528176629974273019">允許 Brave 自動建議（並調整）特定網站的隱私設定。</translation>
 <translation id="2740687181110647855">隱私設定調整工具</translation>
 <translation id="509873765238158442">阻止 Microsoft 召回</translation>
@@ -792,8 +800,6 @@
 <translation id="811745063252080651">解決 CAPTCHA 以申請橋接器。</translation>
 <translation id="6936835573742749135">無法申請 CAPTCHA，請稍後再試。</translation>
 <translation id="2653659639078652383">提交</translation>
-<translation id="1294350054292274934">只在 Tor 視窗中解析 .onion 位址</translation>
-<translation id="4745128937437681681">Onion 服務無法在 Tor 視窗外使用</translation>
 <translation id="6305528566126073902">使用 Widevine 數位版權管理 (DRM) 元件以在瀏覽器中檢視受保護的串流影片與其他內容。</translation>
 <translation id="1314131187310290315">Manifest V2 擴充功能</translation>
 <translation id="2488433650767270565">下列 Manifest V2 擴充功能將從 Chrome 線上應用程式商店中移除，但在 Brave 中仍受到支援。請切換以下載並安裝此擴充功能，或解除安裝。</translation>
@@ -815,7 +821,6 @@
 <translation id="6942354363301686374">擴充功能 (無後援)</translation>
 <translation id="702381242110464396">擴充功能 (Brave 錢包後援)</translation>
 <translation id="4718664830805652430">預設基礎貨幣</translation>
-<translation id="7992507032049865603">預設基礎加密貨幣</translation>
 <translation id="3044369626313583722">顯示 Brave 錢包按鈕</translation>
 <translation id="7568430944629653319">啟用 NFT 探索</translation>
 <translation id="970496996377628529">使用第三方 API 將您擁有的 NFT 自動新增至「錢包」。</translation>
@@ -1020,4 +1025,9 @@
 <translation id="6578040791557152233">上傳自訂個人檔案圖片</translation>
 <translation id="9222124079546967592">移除自訂個人檔案圖片</translation>
 <translation id="6058660912941570282">Brave 無法使用此檔案。請選擇其他圖片後再試一次。</translation>
+<translation id="378611282717571199">「<ph name="SEARCH_QUERY"/>」的最佳相符結果</translation>
+<translation id="4785998536350006000">正在搜尋「<ph name="SEARCH_QUERY"/>」</translation>
+<translation id="4445964943162061557">這是實驗性功能，結果不一定準確。</translation>
+<translation id="1755255740225670707">最佳相符結果</translation>
+<translation id="8445477278091207244">最佳相符結果</translation>
 </translationbundle>

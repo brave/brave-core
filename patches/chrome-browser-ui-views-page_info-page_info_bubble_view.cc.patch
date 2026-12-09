@@ -1,8 +1,16 @@
 diff --git a/chrome/browser/ui/views/page_info/page_info_bubble_view.cc b/chrome/browser/ui/views/page_info/page_info_bubble_view.cc
-index 9cdc71aec47acd790b937335cbd93c9df074b876..46729545e8e249a5fec1ec0ce85da4e32b2bed2a 100644
+index 9711ed59ceeb46d86641e3fd1d0d25f97ad1364b..1e398b9a534607d32716fbc4a0685599eccae9f5 100644
 --- a/chrome/browser/ui/views/page_info/page_info_bubble_view.cc
 +++ b/chrome/browser/ui/views/page_info/page_info_bubble_view.cc
-@@ -258,7 +258,7 @@ views::BubbleDialogDelegateView* PageInfoBubbleView::CreatePageInfoBubble(
+@@ -6,6 +6,7 @@
+ 
+ #include <memory>
+ 
++#include "brave/browser/ui/views/page_info/brave_page_info_bubble_view.h"
+ #include "chrome/browser/page_info/page_info_features.h"
+ #include "chrome/browser/platform_util.h"
+ #include "chrome/browser/ui/browser_window.h"
+@@ -261,7 +262,7 @@ views::BubbleDialogDelegateView* PageInfoBubbleView::CreatePageInfoBubble(
    }
  
    PageInfoBubbleView* const bubble =

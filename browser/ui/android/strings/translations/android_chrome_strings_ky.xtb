@@ -7,7 +7,6 @@
 <translation id="1014083013111769343">Окуу режиминин параметрлери толук экранда ачылды</translation>
 <translation id="1014147525163127655">Бул түзмөктө <ph name="ORIGIN"/> үчүн киргизүүчү ачкычтар жок</translation>
 <translation id="1016498331642356377">Оозеки ыкчам издеңиз. Бул ыкчам баскычты түзөтүү үчүн коё бербей басып туруңуз.</translation>
-<translation id="1028699632127661925"><ph name="DEVICE_NAME"/> түзмөгүнө жөнөтүлүүдө...</translation>
 <translation id="103269572468856066">Маалымат бул сайттар менен колдонмолордон да өчүрүлсүнбү?</translation>
 <translation id="1035113036584565771">Кеңештер камтылган жарнамалык билдирме жабылды</translation>
 <translation id="1036348656032585052">Өчүрүү</translation>
@@ -42,6 +41,7 @@
 <translation id="1142732900304639782">Төмөнкү сайттарды которуу сунушталбасын</translation>
 <translation id="1143193470214071120">Терезени жаап же терезелерди тескеңиз</translation>
 <translation id="1143486892058798649">Шилтемени төмөнкүдөй сактоо…</translation>
+<translation id="738393714577080438">Сырсөздөрдү Brave'до сактоо</translation>
 <translation id="1149725087019908252"><ph name="FILE_NAME"/> скандалууда</translation>
 <translation id="7083341910267693582"><ph name="APP_NAME"/> Brave'до ачылат. Улантуу менен, <ph name="BEGIN_LINK1"/>Brave'дун Тейлөө шарттарына<ph name="END_LINK1"/> жана <ph name="BEGIN_LINK2"/>Brave менен ChromeOS'тун Кошумча Тейлөө шарттарына<ph name="END_LINK2"/> макул болосуз.</translation>
 <translation id="7443574521624544928">Сырсөздөрдү башкаргычта сакталган сырсөздөр жок.</translation>
@@ -51,6 +51,7 @@
 <translation id="1165109137568919258">Издөө үчүн сүрөткө тартыңыз же сүрөт галереяңыздан сүрөт кошуңуз</translation>
 <translation id="1173894706177603556">Атын өзгөртүү</translation>
 <translation id="7947699437047020219">Экран тар болгондо Brave мобилдик түзмөктөгү сайтты колдонууну сурайт</translation>
+<translation id="4077881064206141073">Brave'го өтүү</translation>
 <translation id="3336989427111006280">Администратор профилиңизге жана серепчиге алыстан өзгөртүүлөрдү киргизип, отчёттор аркылуу серепчи тууралуу маалыматты талдап жана башка тапшырмаларды аткара алат. Бул түзмөктө аткарылган аракеттер Brave'дон тышкары да башкарылышы мүмкүн.</translation>
 <translation id="1177863135347784049">Өзгөчөлөштүрүлгөн</translation>
 <translation id="1181037720776840403">Алып салуу</translation>
@@ -63,6 +64,7 @@
 <translation id="1197761954713363183">Киргизүүчү ачкычты ырастоо бети жабылды</translation>
 <translation id="1197933394627598677">Окуу режимин көрсөтүү</translation>
 <translation id="1197935538609051549">Өчүрүп коюу</translation>
+<translation id="119944043368869598">Баарын тазалоо</translation>
 <translation id="1201402288615127009">Кийинки</translation>
 <translation id="1202892408424955784">Көз салынган товарлар</translation>
 <translation id="1204037785786432551">Жүктөп алуу шилтемеси</translation>
@@ -91,7 +93,6 @@
 <translation id="6773423637732432200">Brave жаңырбай жатат. Кошумча параметрлер</translation>
 <translation id="3169981355900570544">Brave функциясынын кыска жолдору</translation>
 <translation id="1333491156693005331">Жакында текшерилди</translation>
-<translation id="1336996151357442890"><ph name="SITE_NAME"/> подкастына жазылуу токтотулду. Кийинки жолу баш бакканыңызда сизден кайра суралат.</translation>
 <translation id="1340839264183302272">Топтон чыгуу</translation>
 <translation id="873343310451048603">Уурдалган сырсөздөрдү көрүү үчүн Сырсөздөрдү башкаргычка өтүңүз</translation>
 <translation id="4167284810587724062">Brave'го кириңиз</translation>
@@ -99,8 +100,8 @@
 <translation id="1355088659320425659">Таржымал жана өтмөктөр</translation>
 <translation id="1363028406613469049">Трек</translation>
 <translation id="1366525380420346469">Күйүп турганда</translation>
-<translation id="1372840539168747818">{NUM_SITES,plural, =1{Бул сайттын билдирмелерди жөнөтүү аракетин бөгөттөй аласыз}other{Бул сайттардын билдирмелерди жөнөтүү аракеттерин бөгөттөй аласыз}}</translation>
 <translation id="137496472437646183">"Мыктылап коргоо" дегенди тандаңыз</translation>
+<translation id="1375217160772234287">Кайра которулуу</translation>
 <translation id="1376578503827013741">Эсептелүүдө…</translation>
 <translation id="138181280295369883">Бардык түзмөктөрүңүздө сакталган маалыматты жана башка нерселерди алуу үчүн аккаунтуңузга кириңиз</translation>
 <translation id="1381838868249179644">Коопсуздугуңузду камсыздоо үчүн айрым сайттардан уруксаттар өчүрүлдү</translation>
@@ -128,6 +129,7 @@ Brave'дун ишин жакшыртуу үчүн маалыматтарды к�
 <translation id="1460751212339734034">Азыраак терип, убакыт үнөмдөңүз</translation>
 <translation id="146522654774760805">Сырсөздөр жана автокиргизүү</translation>
 <translation id="5598889255595678761">Brave’дун тилин тандаңыз</translation>
+<translation id="1473344277210704336">Gemini жана негизги куралдар жаңы ылдыйкы куралдар тилкесинде</translation>
 <translation id="1477626028522505441">Сервердеги маселелерден улам <ph name="FILE_NAME"/> жүктөлүп алынган жок.</translation>
 <translation id="147982357559798527">Өзгөрдү</translation>
 <translation id="5970766554644855317">Айрым изделген нерселер бул жерде көрсөтүлбөшү мүмкүн. Brave'до көрүлгөн бардык вебсайттарды көрүү үчүн Brave'до көрүлгөн вебсайттардын толук тизмесин ачыңыз.</translation>
@@ -153,6 +155,7 @@ Brave'дун ишин жакшыртуу үчүн маалыматтарды к�
 <translation id="1705567146636171298">Brave'ду жаңыртуу</translation>
 <translation id="1554352084785952638">"<ph name="SEARCH_TERMS"/>" сурамы боюнча <ph name="SEARCH_ENGINE"/></translation>
 <translation id="2509230690562869141">Brave'ду пайдаланган адамдар үчүн аны жакшыртууга жардам бериңиз</translation>
+<translation id="1557806604681757705">компьютериңизден</translation>
 <translation id="1568636008098739136">Бул баракты угуңуз. Бул ыкчам баскычты түзөтүү үчүн коё бербей басып туруңуз.</translation>
 <translation id="1571041387761170095">Начар же кайра колдонулган сырсөздөр жок</translation>
 <translation id="1574831985137643109">360°</translation>
@@ -164,6 +167,7 @@ Brave'дун ишин жакшыртуу үчүн маалыматтарды к�
 <translation id="1600756129506222718"><ph name="TAB_TITLE"/> өтмөгүндө контент бөлүшүлүүдө</translation>
 <translation id="1601378265092360672">Серептөө маалыматына көрүлгөн вебсайттар, cookie файлдары жана сайттагы башка маалымат, кештелген сүрөттөр жана файлдар жана ачык өтмөктөр кирет</translation>
 <translation id="1851107663393500801">Параметр күйүп турганда, маалыматты колдонуп, Brave аккаунтуңузга сактоого болот. Параметр өчүп турганда, маалымат ушул түзмөккө гана сакталат.</translation>
+<translation id="7206159703314941733">Дүйнөдөгү эң коопсуз серепчи Brave'го кош келиңиз!</translation>
 <translation id="1628019612362412531">{NUM_SELECTED,plural, =1{Тандалган 1 нерсени алып салуу}other{Тандалган # нерсени алып салуу}}</translation>
 <translation id="1639239467298939599">Жүктөлүүдө</translation>
 <translation id="1641113438599504367">Коопсуз серептөө</translation>
@@ -184,10 +188,10 @@ Brave'дун ишин жакшыртуу үчүн маалыматтарды к�
 <translation id="5129323533070334129">Киргизүүчү ачкыч Жашыруун режимден сырткары сакталсынбы?</translation>
 <translation id="1732514748744806741">Эгер сырсөздөрүңүз уурдалса, биз сизге кабарлап коёбуз</translation>
 <translation id="2514812079175971391">Brave\u2019дун эң күчтүү коопсуздук тутумун орнотуп алыңыз</translation>
-<translation id="1747593111377567311">{NUM_SITES,plural, =1{1 сайт жакында көп билдирмелерди жөнөттү}other{# сайт көп билдирмелерди жөнөттү}}</translation>
 <translation id="1749561566933687563">Кыстармаларыңызды шайкештириңиз</translation>
 <translation id="12433225238423439">Brave аккаунтуңуздагы сырсөздөрдү колдоно бериңиз</translation>
 <translation id="1753744496844366747">Аа</translation>
+<translation id="1760139219747062315"><ph name="TITLE_OF_WINDOW"/> терезесин калыбына келтирүү.</translation>
 <translation id="1760873718737761808">{FILE_COUNT,plural, =1{Беттер, тизмеде 1 бет}other{Беттер, тизмеде # бет}}</translation>
 <translation id="9142246815232811613">Brave'дун колдонулушу жөнүндө маалымат Brave'га жөнөтүлөт, бирок ал сиз менен байланыштырылбайт\n\nЭгер Brave бузулса, ал бузулуунун чоо-жайында жеке маалымат камтылышы мүмкүн\n\nЭгер шайкештирүү күйгүзүлсө, көрсөткүчтөрдө сиз баш баккан URL даректери да камтылышы ыктымал</translation>
 <translation id="1778457539567749232">Окула элек деп белгилөө</translation>
@@ -203,6 +207,7 @@ Brave'дун ишин жакшыртуу үчүн маалыматтарды к�
 <translation id="1807709131360304325">Жаңы терезе ачуу</translation>
 <translation id="1812027881030482584"><ph name="SITE_ETLD_PLUS_ONE"/> <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> аркылуу уланта албайт</translation>
 <translation id="1815975907734103433"><ph name="TAB_TITLE"/> өтмөгүндө медиа жаздырылууда</translation>
+<translation id="1817594121551034302">Дарек тилкесиндеги ыкчам баскычтар</translation>
 <translation id="7206817092936005164">Баарын жашыруун терезеде ачуу</translation>
 <translation id="1820408774134375111">Кирүү процессинин ылдыйкы экраны</translation>
 <translation id="1824902652744048041">Серептөө дайындарын өчүрүү баскычын басыңыз</translation>
@@ -250,6 +255,7 @@ Brave'дун ишин жакшыртуу үчүн маалыматтарды к�
 <translation id="1984417487208496350">Корголбойт (сунушталбайт)</translation>
 <translation id="1986685561493779662">Мындай аталыш мурунтан эле бар</translation>
 <translation id="1992244793717364584">Колдонмо чыгарылып салынды</translation>
+<translation id="1999115740519098545">Ишти баштаганда</translation>
 <translation id="6968892567705775281">Brave'да издегенде көбүрөөк текст камтылсынбы?</translation>
 <translation id="7242369884658477171">Кадалган <ph name="TAB_TITLE"/> өтмөгүндө үн басылган жана ал жашыруун өтмөк</translation>
 <translation id="2021896219286479412">Сайтты толук экран режиминде көзөмөлдөө</translation>
@@ -264,7 +270,6 @@ Brave'дун ишин жакшыртуу үчүн маалыматтарды к�
 <translation id="2056878612599315956">Сайт тындырылды</translation>
 <translation id="2063047797624276601">Уюмуңуз Өркүндөтүлгөн коопсуз серептөөнү күйгүздү</translation>
 <translation id="2065944887543506430">{FILE_COUNT,plural, =1{1 файл жүктөлүп алынбай калды}other{# файл жүктөлүп алынбай калды}}</translation>
-<translation id="2066690553719545730">ЖИ режими ар дайым көрсөтүлсүн</translation>
 <translation id="2067805253194386918">текст</translation>
 <translation id="2079545284768500474">Кайтаруу</translation>
 <translation id="2082238445998314030"><ph name="TOTAL_RESULTS"/> ичинен <ph name="RESULT_NUMBER"/> натыйжа</translation>
@@ -292,17 +297,20 @@ Brave'дун ишин жакшыртуу үчүн маалыматтарды к�
 <translation id="2172905120685242547">Терезе жабылсынбы?</translation>
 <translation id="2173302385160625112">Интернет байланышыңызды текшериңиз</translation>
 <translation id="2175927920773552910">QR код</translation>
+<translation id="21762520333561690">Бардык өтмөктөрүңүздү көрүңүз</translation>
 <translation id="2184272387334793084">Бардык түзмөктөрүңүздө сырсөздөрдү жана башка нерселерди алуу үчүн аккаунтуңузга кириңиз</translation>
 <translation id="218608176142494674">Бөлүшүү</translation>
 <translation id="9047236051556228042">Brave аккаунтуңузда кайсы маалымат сакталарын тандай аласыз.\nБул маалыматты кыстармалардан, окуу тизмесинен же сырсөздөрдү башкаргычтан көрүп, тескесеңиз болот.</translation>
 <translation id="2190355936436201913">(бош)</translation>
 <translation id="219283042927675668">Топтогу өтмөктөр</translation>
 <translation id="2194856509914051091">Эске ала турган нерселер</translation>
+<translation id="3842811252050200766">Brave'дун эң күчтүү коопсуздук системасын колдонуңуз</translation>
 <translation id="2196695604589508993">Таржымалды ачуу</translation>
 <translation id="2205701497928406883">Кадалган <ph name="TAB_TITLE"/> өтмөгүндө контент бөлүшүлүүдө</translation>
 <translation id="22091350895006575">Колдонуучунун атын кошуу</translation>
 <translation id="2211043920024403606">Профиль маалыматы</translation>
 <translation id="4075202346699640887">Brave профиль кулпусу жок ачылса, сакталган сырсөздөрүңүз жана төлөм ыкмаларыңыз унаадан өчүрүлөт. Профиль кулпусун колдонуу менен бул маалымат коопсуз сакталат.</translation>
+<translation id="2220529011494928058">Маселе жөнүндө кабар берүү</translation>
 <translation id="2226826835915474236">Жигерсиз ыкчам баскычтар</translation>
 <translation id="2227179592712503583">Сунушту өчүрүү</translation>
 <translation id="2227444325776770048"><ph name="USER_FULL_NAME"/> катары улантуу</translation>
@@ -337,6 +345,7 @@ Brave'дун ишин жакшыртуу үчүн маалыматтарды к�
 <translation id="2332515770639153015">Өркүндөтүлгөн коопсуз серептөө күйүк</translation>
 <translation id="233375395665273385">Өчүрүү жана аккаунттан чыгуу</translation>
 <translation id="1241732115914452718">Brave'дун ЖИ менен иштеген коопсуздук тутуму Интернеттеги коркунучтардан коргоп, серептөө учурунда коопсуздукту камсыздайт</translation>
+<translation id="2335758110242123814">Топту ачуу</translation>
 <translation id="2341410551640223969"><ph name="WEBAPK_NAME"/> орнотулган жок.</translation>
 <translation id="3587672679800759167">Brave пайдаланган жалпы дайындардын, анын ичинде каттоо эсептери, кыстармалар жана сакталган параметрлердин жалпы өлчөмү</translation>
 <translation id="2354001756790975382">Башка кыстармалар</translation>
@@ -348,7 +357,6 @@ Brave'дун ишин жакшыртуу үчүн маалыматтарды к�
 <translation id="2367818124433749493">Иштеп чыгуучунун ыкчам баскычтары</translation>
 <translation id="2369058545741334020">Окуу режиминде ачуу</translation>
 <translation id="2235826960717515993">Колдонуучуларды интернеттеги коркунучтардан эң жогорку деңгээлде коргоо</translation>
-<translation id="2385605401818128172">Көп билдирмелерди жөнөткөн сайттарды карап чыгып, алардын келечекте андан да көп билдирме жөнөтүүсүн токтото аласыз</translation>
 <translation id="2386938421315164605">Темаларды жашыруу жана көрсөтүү</translation>
 <translation id="2390510615457643724"><ph name="FILE_NAME"/> файлы (<ph name="FILE_SIZE"/>) кайрадан жүктөлүп алынсынбы?</translation>
 <translation id="2391579633712104609">180°</translation>
@@ -391,7 +399,6 @@ Brave'дун ишин жакшыртуу үчүн маалыматтарды к�
 <translation id="2532336938189706096">Желе көрүнүшү</translation>
 <translation id="2535807170289627159">Бардык өтмөктөр</translation>
 <translation id="2536728043171574184">Бул барактын оффлайндагы көчүрмөсү көрсөтүлүүдө</translation>
-<translation id="2537574774089209541">Серептеп жатканда Gemini'ды оңой колдонуу үчүн айрым куралдар жылдырылды</translation>
 <translation id="2539002604555291451">Sans serif</translation>
 <translation id="5421681861743605980"><ph name="TAB_TITLE"/>, тандалган жана кадалган жашыруун өтмөктө үн басылган</translation>
 <translation id="2542548955756682219"><ph name="TAB_TITLE"/>, өтмөк</translation>
@@ -450,11 +457,11 @@ Brave'дун ишин жакшыртуу үчүн маалыматтарды к�
 <translation id="1708222144403389505">Brave'дун бардык мүмкүнчүлүктөрүн колдонуу боюнча пайдалуу кеңештерди алып турасыз.</translation>
 <translation id="2798977804328097977">Ишиңизди каалаган түзмөктө улантыңыз</translation>
 <translation id="2805210243313393104">Бардык түзмөктөрүңүздө кыстармаларды жана башка нерселерди алыңыз</translation>
-<translation id="2819849308549746319">Бардык жазылуулардан баш тартуу</translation>
 <translation id="5702802474992520892">Brave аккаунтуңузда (<ph name="ACCOUNT_EMAIL"/>) кайсы маалымат сакталарын тандай аласыз.\nБул маалыматты кыстармалардан, окуу тизмесинен же сырсөздөрдү башкаргычтан көрүп, тескесеңиз болот.</translation>
 <translation id="2826576843404243001">Коопсуз байланышты колдонбогон сайттарга өтүүдөн мурда эскертүү алыңыз. Күчөтүлгөн коргоо иштетилгендиктен, бул параметрди өзгөртө албайсыз.</translation>
 <translation id="2827278682606527653">Түрмөктөгү меню экрандын жарымына чейин ачылды</translation>
 <translation id="2830783625999891985">Алмашуу буфериндеги мазмундар жашырылган</translation>
+<translation id="2832220615205666541">Негизги нерселерди оңой колдонуу үчүн жаңы көрүнүш</translation>
 <translation id="9087158967432747643">Параметрлер, Brave аккаунтундагы ката</translation>
 <translation id="2838367486340230368">Купуялык жетектемесинин түшүндүрмөсүнүн жарымы ачылды</translation>
 <translation id="2839604041336226596"><ph name="TAB_TITLE"/>, Көп жолу тандалган кадалган өтмөк</translation>
@@ -469,6 +476,7 @@ Brave'дун ишин жакшыртуу үчүн маалыматтарды к�
 <translation id="2876136027428473467"><ph name="CHILD_NAME"/> төмөндөгү вебсайтты ырастоону суранып жатат:</translation>
 <translation id="2876556152483133018">Сайттан издөө</translation>
 <translation id="6756656512757374876"><ph name="BEGIN_LINK"/>Brave маалыматыңызды кантип купуя сактаары тууралуу<ph name="END_LINK"/> көбүрөөк билип алыңыз</translation>
+<translation id="2877922074420892347">Gemini'дан барактагы каалаган нерсе тууралуу сураңыз</translation>
 <translation id="6170315821493413320"><ph name="TAB_TITLE"/>, көп жолу тандалган жашыруун өтмөктө контент бөлүшүлүүдө</translation>
 <translation id="2885355868600171871">Дарек тилкесине өтүү</translation>
 <translation id="8541922081612557424">Brave тууралуу</translation>
@@ -558,6 +566,7 @@ Brave'дун ишин жакшыртуу үчүн маалыматтарды к�
 <translation id="3189635831478931757"><ph name="GROUP_TITLE"/> өтмөктөр тобу</translation>
 <translation id="3200536777393523575">Учурдагы терезе жабылсынбы?</translation>
 <translation id="3207960819495026254">Кыстармаланды</translation>
+<translation id="3208321278970793882">Колдонмо</translation>
 <translation id="3208584281581115441">Азыр текшерүү</translation>
 <translation id="3211426585530211793"><ph name="ITEM_TITLE"/> өчүрүлдү</translation>
 <translation id="3232293466644486101">Серептөө дайындарын өчүрүү…</translation>
@@ -610,6 +619,7 @@ Brave'дун ишин жакшыртуу үчүн маалыматтарды к�
 <translation id="7384339501748168186">Купуялыгыңызды коргоо максатында, Brave бул талаага сырсөзүңүздү автоматтык түрдө киргизбейт.</translation>
 <translation id="3474624961160222204"><ph name="NAME"/> катары улантуу</translation>
 <translation id="3478363558367712427">Өзүңүз каалаган издөө куралын тандай аласыз</translation>
+<translation id="3479552764303398839">Азыр эмес</translation>
 <translation id="5270319788820204019">Баскычтоп, Жашыруун, камера аркылуу же оозеки издеңиз</translation>
 <translation id="6165882953768534820">Экспорттолгон файлды башкалар, анын ичинде колдонмолор пайдалана алышы мүмкүн. Экспорттолгондон кийин сырсөздөрүңүз Brave'дон өчүрүлөт.</translation>
 <translation id="3488199663160411179">аты-жөнүңүздү</translation>
@@ -666,6 +676,7 @@ Brave'дун ишин жакшыртуу үчүн маалыматтарды к�
 <translation id="2064782115955508856">{BOOKMARKS_COUNT,plural, =1{1 кыстарма ушул түзмөккө гана сакталды. Аны башка түзмөктөрдө колдонуу үчүн Brave аккаунтуңузда сактаңыз.}other{# кыстарма ушул түзмөккө гана сакталды. Аларды башка түзмөктөрдө колдонуу үчүн Brave аккаунтуңузда сактаңыз.}}</translation>
 <translation id="3692944402865947621">Сактагыч жеткиликсиз болгондугуна байланыштуу, <ph name="FILE_NAME"/> жүктөлбөй калды.</translation>
 <translation id="3699022356773522638">Файлды жүктөп аласызбы?</translation>
+<translation id="3701167022068948696">Азыр оңдоо</translation>
 <translation id="3701515417135397388">Cырсөздү кимдир бирөө билип алса, сизге эскертүү</translation>
 <translation id="3703166520839776970">Эгер бул маселе кайталана берсе,<ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> камсыздоочусунан көбүрөөк маалымат алуу үчүн төмөндөгү "Толук маалымат" параметрин тандаңыз.</translation>
 <translation id="3708100450779900829">Дарек тилкесинин ордун өзгөртүү үчүн аны коё бербей басып туруп же варианттардын бирин тандасаңыз болот. Бул түзмөгүңүз бүктөлүп турганда иштейт</translation>
@@ -761,7 +772,6 @@ Brave'дун ишин жакшыртуу үчүн маалыматтарды к�
 <translation id="405399507749852140">Кандайдыр бир сайтта баасы төмөндөсө, эскертүүлөрдү алыңыз</translation>
 <translation id="4056223980640387499">Sepia</translation>
 <translation id="4062305924942672200">Юридикалык маалымат</translation>
-<translation id="4070897657850712662">{NUM_SITES,plural, =1{Күнүнө 1 билдирме}other{Күнүнө # билдирме}}</translation>
 <translation id="4072805772816336153">Бир аздан кийин кайталап көрүңүз</translation>
 <translation id="4084682180776658562">Кыстарма</translation>
 <translation id="4521874409998847950"><ph name="PUBLISHER_ORIGIN"/> веб сайтынан – <ph name="BEGIN_DEEMPHASIZED"/>Brave аркылуу жеткирилген<ph name="END_DEEMPHASIZED"/></translation>
@@ -771,6 +781,7 @@ Brave'дун ишин жакшыртуу үчүн маалыматтарды к�
 <translation id="2967753255515860650">Brave'догу жумушуңузду коргоо үчүн уюмуңуз Brave'го кирип турганыңызда белгилүү бир маалыматты көрүп же тескей алат</translation>
 <translation id="1523634703470981382">Сырсөздөрдү башкаргычты жаңыртуу ачылды</translation>
 <translation id="4107207375883769436">Уюмуңуз жумуш профилиңиздеги серептөө маалыматын (мисалы, көрүлгөн вебсайттарды жана сырсөздөрдү) көрүп, тескей алат</translation>
+<translation id="1773869214902782076">Brave Workspace'ти Издөө кызматтарына байланыштырууга макулдук берүү</translation>
 <translation id="4113030288477039509">Администраторуңуз башкарат</translation>
 <translation id="4116038641877404294">Оффлайн режиминде колдонуу үчүн барактарды жүктөп алуу</translation>
 <translation id="37459938731864814">Бул сырсөздү эстеп калуунун кереги жок. Ал <ph name="USERNAME"/> аккаунту үчүн Brave'дун Сырсөздөрдү башкаргыч кызматында сакталат.</translation>
@@ -780,6 +791,7 @@ Brave'дун ишин жакшыртуу үчүн маалыматтарды к�
 <translation id="4137746084635924146">Түзмөктүн учурдагы тили</translation>
 <translation id="414128724510021958">Демейки шартта суралган компьютердик версиялар</translation>
 <translation id="4150837143272125910">Жаңыртуу жүктөлүп алынды</translation>
+<translation id="1420403815227361031">Brave'дун ыңгайлуулук үчүн иштелип чыккан жаңы көрүнүшүн алдын ала көрүңүз</translation>
 <translation id="4162867837470729563">Бөлүшүү параметрлеринин тизмеси толук экранда ачылды.</translation>
 <translation id="4164642020717536140">Тез жана коопсуз серепчини колдонуңуз</translation>
 <translation id="4165077084524712774">Көбүрөөк куралдар</translation>
@@ -795,6 +807,7 @@ Brave'дун ишин жакшыртуу үчүн маалыматтарды к�
 <translation id="4188638484665452040">Gemini бошотулду</translation>
 <translation id="6423270958351890725">{NUM_REVOKED_PERMISSIONS,plural, =1{Спам же жалган материалдан улам Brave бул сайттын билдирмелерди жөнөтүү мүмкүнчүлүгүн бөгөттөдү}other{Спам же жалган материалдан улам Brave бул сайттардын билдирмелерди жөнөтүү мүмкүнчүлүгүн бөгөттөдү}}</translation>
 <translation id="4195643157523330669">Жаңы өтмөктө ачуу</translation>
+<translation id="4195814663415092787">Чыгып кеткен жерден улантыңыз</translation>
 <translation id="4197828496439691735">{NUM_TABS,plural, =1{Ушул түзмөктөгү 1 өтмөк}other{Ушул түзмөктөгү # өтмөк}}</translation>
 <translation id="4198268995694216131">Кошумча сайттар</translation>
 <translation id="4198423547019359126">Жүктөп алуу үчүн жеткиликтүү орун жок</translation>
@@ -804,8 +817,8 @@ Brave'дун ишин жакшыртуу үчүн маалыматтарды к�
 <translation id="421590277191613555"><ph name="GROUP_DESCRIPTION"/>, <ph name="COLLAPSED_STATE"/></translation>
 <translation id="4216511743389425832">Бул баракты угуу</translation>
 <translation id="4055078452671856759"><ph name="TAB_TITLE"/>, Тандалган жана кадалган жашыруун өтмөктө сүрөттөгү сүрөт режими</translation>
+<translation id="421881184879612737">Башкы бетти <ph name="BEGIN_LINK"/>параметрлерден<ph name="END_LINK"/> ыңгайлаштыра аласыз. Эгер эч нерсе коюлбаса, демейки шартта Жаңы өтмөк бети ачылат.</translation>
 <translation id="4225895483398857530">Куралдар тилкесинин ыкчам баскычы</translation>
-<translation id="4232376164796433044">Сырсөздөр жана автотолтуруу</translation>
 <translation id="4242533952199664413">Параметрлерди ачуу</translation>
 <translation id="7445061995866044926">Brave каттоо эсебинен чыгасызбы?</translation>
 <translation id="425582637250725228">Киргизген өзгөртүүлөрүңүз сакталбай калышы мүмкүн.</translation>
@@ -819,6 +832,7 @@ Brave'дун ишин жакшыртуу үчүн маалыматтарды к�
 <translation id="2228077448589249209"><ph name="TAB_TITLE"/>, Жашыруун өтмөктө сүрөттөгү сүрөт</translation>
 <translation id="4285498937028063278">Бошотуу</translation>
 <translation id="4285846616383034558">Cookie файлдары, кештер жана сайттагы маалымат</translation>
+<translation id="1221676301856788957">Сиз тандаган издөө куралы Brave'до демейки катары колдонулат</translation>
 <translation id="4291407919474070700"><ph name="BEGIN_LINK"/>Android'дин параметрлеринен экранды кулпулоону күйгүзүңүз<ph name="END_LINK"/></translation>
 <translation id="4293154608148215505">телефонуңуз</translation>
 <translation id="6832281010376434074">Кеңейтүүлөрүңүз Brave аккаунтуңузда сакталат, бирок бул түзмөктө гана сакталган бардык дайындар жок кылынышы мүмкүн</translation>
@@ -848,6 +862,7 @@ Brave'дун ишин жакшыртуу үчүн маалыматтарды к�
 <translation id="4374192654218566997">\n\nОшондой эле бул маалыматты ушул түзмөктөн өчүрө аласыз:</translation>
 <translation id="4378154925671717803">Телефон</translation>
 <translation id="4380055775103003110">Эгер бул маселе кайталана берсе, <ph name="SITE_ETLD_PLUS_ONE"/> аркылуу башка жолдор менен улантып көрүңүз.</translation>
+<translation id="4381351546374507910">Бардык түзмөктөрүңүздө кыстармаларды, сырсөздөрдү жана автотолтуруу маалыматын алуу үчүн аккаунтуңузга кириңиз.</translation>
 <translation id="4384468725000734951">Издөө үчүн Sogou колдонулууда</translation>
 <translation id="4387647248986092471">Унаа профилинин кулпусун түзүү</translation>
 <translation id="4387817230000841154">Жүктөлүп алынгандарды ачуу</translation>
@@ -893,12 +908,15 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="4537987892902330164"><ph name="NAME_OR_EMAIL"/> аккаунтуна кирип турасыз.</translation>
 <translation id="40716919553748435">{TAB_COUNT,plural, =1{<ph name="TAB_COUNT_ONE"/> өтмөк}other{<ph name="TAB_COUNT_MANY"/> өтмөк, <ph name="TAB_COUNT_INCOGNITO"/> жашыруун}}</translation>
 <translation id="4558311620361989323">Веб баракчасынын кыска жолдору</translation>
+<translation id="4558547432122102499"><ph name="USER_NAME"/>, <ph name="EMAIL"/>. <ph name="SUBSCRIPTION_NAME"/> жазылуусу.</translation>
 <translation id="4572422548854449519">Башкарылган аккаунтка кириңиз</translation>
 <translation id="4577115723294378384">А-Я тартибинде иргөө</translation>
 <translation id="4578289292431526768">Кеттик!</translation>
 <translation id="4583164079174244168">{MINUTES,plural, =1{# мүнөт мурун}other{# мүнөт мурун}}</translation>
 <translation id="4585751637295612750">Cурооңузга кошуу үчүн жаңы өтмөк ачыңыз</translation>
+<translation id="4585793705637313973">Баракты түзөтүү</translation>
 <translation id="4587589328781138893">Сайттар</translation>
+<translation id="248909535888660225">Brave'до ыңгайлуулук үчүн жасалган жаңы төмөнкү куралдар тилкеси бар. Каалаган убакта <ph name="BEGIN_LINK"/>параметрлерден<ph name="END_LINK"/> кайра которула аласыз.</translation>
 <translation id="4594952190837476234">Бул оффлайн режиминдеги баракча <ph name="CREATION_TIME"/> сакталган жана онлайн версиясынан айырмаланышы мүмкүн.</translation>
 <translation id="4595237294768457124">Жаңы өтмөк бетин ачуу</translation>
 <translation id="4595276580892809760">Галереядан сүрөттөрдү тиркөө</translation>
@@ -965,10 +983,13 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="4807098396393229769">Картадагы ысым</translation>
 <translation id="2417506209221736982">Сакталган маалыматты жана башкаларды бардык түзмөктөрүңүздө колдонуу үчүн ушул сайтка жана Brave'го кириңиз</translation>
 <translation id="480990236307250886">Башкы бетти ачуу</translation>
+<translation id="4812684235631257312">Хост</translation>
 <translation id="4816492930507672669">Баракка чактоо</translation>
+<translation id="4819558594335204796">Башкы бетти ачуу</translation>
 <translation id="4822710610088666676"><ph name="TAB_GROUP_TITLE"/> өтмөктөр тобу жабылды жана сакталды</translation>
 <translation id="2593289874938379417">Суралган булакка Brave’дун кирүү мүмкүнчүлүгү жок.</translation>
 <translation id="483742037940503070">{TAB_COUNT,plural, =1{<ph name="TAB_COUNT_ONE"/> өтмөктөн турган өтмөктөр тобун, <ph name="COLOR_NAME"/> түсүн фондогу жаңы өтмөктөр тобу катары калыбына келтирүү.}other{<ph name="TAB_COUNT_MANY"/> өтмөктөн турган өтмөктөр тобун, <ph name="COLOR_NAME"/> түсүн фондогу жаңы өтмөктөр тобу катары калыбына келтирүү.}}</translation>
+<translation id="48431900345921167">Айрым кызматтар <ph name="ACCOUNT_EMAIL"/> үчүн жеткиликсиз</translation>
 <translation id="4849731766219625109"><ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> аккаунтуңузду колдонуу</translation>
 <translation id="4850886885716139402">Көрүнүш</translation>
 <translation id="4860895144060829044">Чалуу</translation>
@@ -1027,6 +1048,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="5052017727857614804">{WINDOW_COUNT,plural, =1{<ph name="WINDOW_COUNT_ONE"/> терезе тандалды}other{<ph name="WINDOW_COUNT_NORMAL"/> терезе тандалды}}</translation>
 <translation id="5058506215037547387">Бетти алдын ала көрүү</translation>
 <translation id="506254248375231072">Өтмөктөр жок</translation>
+<translation id="5065494736868031814">Куралдар тилкесинде</translation>
 <translation id="5075939510584558547">Шифрлебей сактоо</translation>
 <translation id="5078638979202084724">Бардык өтмөктөрдү кыстарып коюу</translation>
 <translation id="6518666204737985156">Кыстармаларды жана башкаларды бардык түзмөктөрүңүздө колдонуу үчүн ушул сайтка жана Brave'го кириңиз</translation>
@@ -1034,6 +1056,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="5096775069898886423">Коопсуз байланышты колдонбогон сайттарга өтүүдөн мурда эскертүү алыңыз</translation>
 <translation id="510275257476243843">1 саат калды</translation>
 <translation id="1006701764546698765">Brave аккаунтундагы башка дайын-даректерди тескөө</translation>
+<translation id="5111326646107464148">Топту жаңы терезеде ачуу</translation>
 <translation id="5114895953710637392">Колдонмолорду чыпкалоо барагы жабылды.</translation>
 <translation id="5115811374190515607"><ph name="PRODUCT_NAME"/></translation>
 <translation id="7143053178237996319">Билдирүүлөрдөгү шилтемелерди, документтерди жана башка колдонмолорду Brave'до ача аласыз.</translation>
@@ -1078,7 +1101,6 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="5284295735376057059">Документтин мүнөздөмөлөрү</translation>
 <translation id="5286907366254680517">Аныкталды</translation>
 <translation id="5290322819358431297">Сырсөздөрдү автотолтуруңуз</translation>
-<translation id="5292796745632149097">Кимге</translation>
 <translation id="1078957913029848404"><ph name="EMAIL"/> катары кирдиңиз. Шайкештирүүнү параметрлерден каалаган убакта токтото аласыз. Brave таржымалыңыздын негизинде Издөөнү жана башка кызматтарды жекелештириши мүмкүн.</translation>
 <translation id="5304593522240415983">Бул талаа бош болбошу керек</translation>
 <translation id="5306014156308790439">"Жыйнакка кошуу" баскычы өчүрүлгөн</translation>
@@ -1098,9 +1120,9 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="7586033733961176770"><ph name="TAB_TITLE"/>, кадалган жашыруун өтмөктө контент бөлүшүлүүдө</translation>
 <translation id="5375374982898812658">Сиз дароо "<ph name="GROUP_NAME"/>" өтмөктөр тобуна кирүү мүмкүнчүлүгүн жоготуп, ал бардык түзмөктөрүңүздөн жок кылынат</translation>
 <translation id="537865165090710757">Сактап, бөлүшүү</translation>
-<translation id="5385892579392932755">ноутбугуңуз</translation>
 <translation id="5390367025924544771"><ph name="WEBSITE_ORIGIN"/> электрондук капчыгыңыздагы жеке маалыматтарыңызды колдонгону жатат. Бул сайтка ишенсеңиз гана улантыңыз. Кооптуу сайттар толук аты-жөнүңүздү же паспорттун номерин алууга аракет кылышат.</translation>
 <translation id="4799771635362945886">Brave аккаунтуңуздагы Brave маалыматын каалаган убакта колдоно аларыңызды текшериңиз</translation>
+<translation id="5397794290049113714">Сиз</translation>
 <translation id="539881862970320163">Татаал сырсөз сунушталды. Баскычтоп жашырылган.</translation>
 <translation id="5404274604891474619">PDF түзөтүлбөй жатат</translation>
 <translation id="5409881200985013443"><ph name="CLIENT_NAME"/> түзмөгүнө <ph name="ONE_TIME_CODE"/> тапшырылсынбы?</translation>
@@ -1144,6 +1166,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="5568069709869097550">Аккаунтка кирбей жатат</translation>
 <translation id="557018954714092179">Жаңы папка түзүү</translation>
 <translation id="5578795271662203820"><ph name="SEARCH_ENGINE"/> бул сүрөттү издөө</translation>
+<translation id="558563010977877295">Белгилүү бир баракты же барактар топтомун ачуу</translation>
 <translation id="5596627076506792578">Дагы параметрлер</translation>
 <translation id="4968908871398201967">Жашыруун режим</translation>
 <translation id="6894318537270274409">Brave'дун ишин жакшыртуу үчүн маалыматтарды колдоно турган кошумча параметрлерди <ph name="BEGIN_LINK"/>Brave кызматтары<ph name="END_LINK"/> бөлүмүнөн көрө аласыз.</translation>
@@ -1174,6 +1197,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="5715150588940290235">Сакталган коопсуздук коддору өчүрүлсүнбү?</translation>
 <translation id="572328651809341494">Акыркы өтмөктөр</translation>
 <translation id="2628630689312565278">Байланыштырылган Brave кызматтары</translation>
+<translation id="5733447028358645932">Ким карап чыкты</translation>
 <translation id="2992277330597269179"><ph name="TAB_TITLE"/>, кадалган жашыруун өтмөктө үн иштетилген</translation>
 <translation id="5744751019568455640">Веб беттерди төмөнкү тилдердин биринде окуп берүүнү тандай аласыз. Эгер бул үн жагып, ал колдонула берсин десеңиз, үндүн аталышын таптап коюңуз.</translation>
 <translation id="574845902699630049"><ph name="OWNER_FULL_NAME"/> катары бөлүшүү</translation>
@@ -1216,6 +1240,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="6538479075382111079">Колдонуу статистикасын жана каталар жөнүндө кабарларды Brave'га автоматтык түрдө жөнөтүп турат</translation>
 <translation id="5869522115854928033">Сакталган сырсөздөр</translation>
 <translation id="5870416898561279542">Окшош өтмөктөр жана топтор же <ph name="DAYS_INACTIVE"/> күндөн бери колдонулбагандар бул жерге жылдырылат<ph name="AUTODELETE_SECTION"/>. Бул параметрди өзгөрткүңүз келсе, бул жерге өтүңүз:<ph name="DECLUTTER_SETTINGS_TITLE"/>.</translation>
+<translation id="5882488054564514114">Маалыматыңызды бардык түзмөктөрүңүздө көрүү жана кызматты жекелештирүү үчүн аккаунтуңузга кириңиз.</translation>
 <translation id="2496394743292988533">Билдирмелер <ph name="SEPARATOR"/> Бул сайт кооптуу болгондуктан, Brave бул уруксаттарды өчүрдү</translation>
 <translation id="5895138241574237353">Өчүрүп күйгүзүү</translation>
 <translation id="5896944002928653773">Ишкана сигналдарынын эскертүүсү камтылган ылдыйкы экран жабылды</translation>
@@ -1238,12 +1263,14 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="2373832261299530145"><ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/> <ph name="SEPARATOR"/> Акыркы убакта сайтка кирбегениңизден улам, Brave бул уруксаттарды өчүрдү</translation>
 <translation id="5995726099713306770">Барак кайрадан жүктөлүп алынсынбы?</translation>
 <translation id="6456271171669383967">Brave калсын</translation>
+<translation id="6000860861660592745">Тандоо сакталды</translation>
 <translation id="6002122790816966947">Түзмөктөрүңүз</translation>
 <translation id="6011308810877101166">Издөө сунуштарын жакшыртуу</translation>
 <translation id="6013305291643746595">Эскилери боюнча иреттелүүдө</translation>
 <translation id="296137235951584143">Brave'ду каалагандай ыңгайлаштырып алыңыз</translation>
 <translation id="6023820583797130428">Артка кайтуу үчүн менюну ачыңыз</translation>
 <translation id="6026538407078977628">Толук экранга жайып көрсөтүү</translation>
+<translation id="6027619584715411062">Бардык түзмөктөрүңүздө кыстармаларды, сырсөздөрдү жана башка нерселерди алуу үчүн аккаунтуңузга кириңиз.</translation>
 <translation id="6039379616847168523">Кийинки өтмөккө секирүү</translation>
 <translation id="6040143037577758943">Жабуу</translation>
 <translation id="604124094241169006">Автоматтык</translation>
@@ -1263,6 +1290,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="4726571606794511368">Эгер Brave демейки издөө куралыңыз да болсо, сизге жакшыраак жана ылайыктуу сунуштар көрсөтүлөт</translation>
 <translation id="6104768972315313991">Түзүлгөн QR коду</translation>
 <translation id="610630277578876674">Билдирүүлөрдөгү шилтемелерди жана башкаларды ыкчам ачыңыз</translation>
+<translation id="1938645193923819024">Сиз жашаган аймактын мыйзамдарына ылайык Brave'до издөө куралын тандап алышыңыз керек</translation>
 <translation id="6112702117600201073">Баракты жаңыртуу</translation>
 <translation id="612221930823678863">Сурамдын ордуна <ph name="QUERY"/> белгиси бар URL көрсөтүлүшү керек</translation>
 <translation id="6122831415929794347">Коопсуз серептөө өчүрүлсүнбү?</translation>
@@ -1280,14 +1308,12 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="6140948187512243695">Чоо-жайын көрсөтүү</translation>
 <translation id="6142183503755612900">Демейки издөө каражатын параметрлерден каалаган убакта өзгөртө аласыз</translation>
 <translation id="6146563240635539929">Видеолор</translation>
-<translation id="614890671148262506">Бул сайттын бардык билдирмелерине уруксат берилсин</translation>
 <translation id="6150320133806434356">Кыстарма сакталды</translation>
 <translation id="1224606669200461217">Brave аккаунтуңузга Brave маалыматын сактоо жана колдонуу үчүн Brave'ду жаңыртыңыз</translation>
 <translation id="6154478581116148741">Параметрлерге өтүп, экрандын кулпусун коюңуз да, ушул түзмөктөгү сырсөздөрүңүздү экспорттоңуз</translation>
 <translation id="6156323911414505561">Кыстармалар тилкеси көрүнсүн</translation>
 <translation id="7087658909840709934">Brave сизди баш багат деп болжолдогон барактарды алдын ала жүктөйт.</translation>
 <translation id="6165508094623778733">Кошумча маалымат</translation>
-<translation id="6170675927290506430">Билдирмелердин параметрлерине өтүү</translation>
 <translation id="1680640928700916313"><ph name="TAB_TITLE"/>, үнү басылган жашыруун өтмөк</translation>
 <translation id="6186394685773237175">Билинип калган сырсөздөр аныкталган жок</translation>
 <translation id="6192907950379606605">Сүрөттөмөлөрдү алуу</translation>
@@ -1306,6 +1332,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="6246073558347462570">Контексттик калкып чыгуучу терезе</translation>
 <translation id="8883879481897424949">Brave Сырсөздөрдү башкаргыч</translation>
 <translation id="6248988683584659830">Издөө жөндөөлөрү</translation>
+<translation id="6250046936554288508">ЖИ режиминин ыкчам баскычы</translation>
 <translation id="8511632746183549739"><ph name="TAB_TITLE"/>, Көп жолу тандалган кадалган жашыруун өтмөк</translation>
 <translation id="2715956954609894918">Brave'до көрүлгөн вебсайттарды бул жерден көрүңүз</translation>
 <translation id="6254139308321626268">PDF файлын көрүп жатасыз</translation>
@@ -1410,6 +1437,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="6573096386450695060">Дайым уруксат берүү</translation>
 <translation id="1571495184426713852">Brave'дун жаңы версиясы жеткиликтүү</translation>
 <translation id="658099107946526506">Жекече серептөөнү PIN код менен коргоп, башкалардын киришине жол бербеңиз</translation>
+<translation id="65829135876155327">Убакыт аралыгы</translation>
 <translation id="6583199322650523874">Учурдагы баракчаны кыстарып коюу</translation>
 <translation id="6588043302623806746">Коопсуз DNS'ти колдонуу</translation>
 <translation id="6590471736817333463">60% чейин трафик үнөмдөңүз</translation>
@@ -1418,18 +1446,19 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="2466982615210189224">Сүрөттөмөлөрдү жакшыртуу үчүн сүрөттөр Brave'га жөнөтүлөт.</translation>
 <translation id="6602173570135186741">Автотолтуруу жана сырсөздөр</translation>
 <translation id="661266467055912436">Сиз жана башкалар үчүн Интернеттеги коопсуздукту арттырат.</translation>
-<translation id="6615455863669487791">Көрсөтчү гана</translation>
 <translation id="8127050479140582768">Бул өтмөктү башка түзмөккө жөнөтүү үчүн эки түзмөктөн тең Brave'го кириңиз</translation>
 <translation id="6627583120233659107">Куржунду түзөтүү</translation>
 <translation id="4660964651149493586">Жашыруун режимдин кулпусун ачуу</translation>
 <translation id="6636623428211296678">Төмөндө көбүрөөк параметрлерди изилдеңиз же азыр бүтүрүңүз</translation>
 <translation id="7939692063031538305">Колдонмону жакшыртууга жардам берүү үчүн Brave колдонулушу жана ката тууралуу маалыматты Brave'га жөнөтөт. <ph name="BEGIN_UMA_LINK"/>Башкаруу<ph name="END_UMA_LINK"/></translation>
+<translation id="6640259500074236510">Керектүү нерселериңиз төмөнкү куралдар тилкесинде. Каалаган убакта <ph name="BEGIN_LINK"/>параметрлерден<ph name="END_LINK"/> кайра которула аласыз.</translation>
 <translation id="6642299196749785472">Өтмөктөрдү тиркөө</translation>
 <translation id="7556503430569358637">Кийин кайсы сайттарга кирериңизди болжолдоо үчүн сиз баш баккан URL даректери Brave'га жөнөтүлүп турат</translation>
 <translation id="6648977384226967773">{CONTACT,plural, =1{<ph name="CONTACT_PREVIEW"/>\u2026 жана дагы <ph name="NUMBER_OF_ADDITIONAL_CONTACTS"/>}other{<ph name="CONTACT_PREVIEW"/>\u2026 жана дагы <ph name="NUMBER_OF_ADDITIONAL_CONTACTS"/>}}</translation>
 <translation id="6659594942844771486">Өтмөк</translation>
 <translation id="666731172850799929">Төмөнкүдө ачуу <ph name="APP_NAME"/></translation>
 <translation id="6669390930482049506">Мага кабарлансын</translation>
+<translation id="6670742294143102726">Издөө сурамыңызга кошуу үчүн бир же бир нече өтмөктү тандаңыз</translation>
 <translation id="6671495933530132209">Сүрөттү көчүрүү</translation>
 <translation id="6672697278890207089">Сыр сүйлөмүңүздү жазыңыз</translation>
 <translation id="6675622031235530028">Чыгуу үчүн Ctrl+Q баскычтарын басып туруңуз</translation>
@@ -1444,6 +1473,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="671481426037969117"><ph name="FQDN"/> таймериңиздин убакыты бүттү. Ал эртең кайра башталат.</translation>
 <translation id="6716434912087331834">Жаңы терезени калыбына келтирүү үчүн ачык терезелердин саны <ph name="MAX_WINDOW_COUNT_MINUS_ONE"/> же андан азыраак болушу керек. Жабык терезелер 6 айдан кийин өчүрүлөт.</translation>
 <translation id="7499197548870160669">Brave аккаунтуңузда</translation>
+<translation id="6725340821578440069">Түзмөк боюнча чыпкалоо</translation>
 <translation id="6734310707649923383">Кирген барактарыңызды көрүп же аларды таржымалдан өчүрө аласыз</translation>
 <translation id="4874829852890191285"><ph name="TAB_TITLE"/>, кадалган жашыруун өтмөктө медиа жаздырылууда</translation>
 <translation id="6738867403308150051">Жүктөлүп алынууда…</translation>
@@ -1463,7 +1493,6 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="679845623837196966">Окуу тизмесин көрсөтүү</translation>
 <translation id="679956319013005046">Тандаган кызматыңызды автотолтурууга коюу үчүн адегенде аны <ph name="BEGIN_LINK"/>Android Параметрлеринде<ph name="END_LINK"/> кошуңуз.</translation>
 <translation id="6802555630140434547">Терезе жабылат</translation>
-<translation id="6803791793483522764">Билдирмелерди карап чыгуу</translation>
 <translation id="5556722972306334687">Жашыруун терезеде ачуу</translation>
 <translation id="6811034713472274749">Барак карап чыгууга даяр</translation>
 <translation id="6813359536773993594">{FILE_COUNT,plural, =1{Сүрөттөр, тизмеде 1 сүрөт}other{Сүрөттөр, тизмеде # сүрөт}}</translation>
@@ -1495,9 +1524,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="6880903702195291049">Уруксаттар жайында</translation>
 <translation id="6883204995689174413">Бөлүшүү</translation>
 <translation id="8975140877370364494">{ITEMS_COUNT,plural, =1{1 нерсе ушул түзмөккө гана сакталды. Аны башка түзмөктөрдө колдонуу үчүн Brave аккаунтуңузда сактаңыз.}other{# нерсе ушул түзмөккө гана сакталды. Аларды башка түзмөктөрдө колдонуу үчүн Brave аккаунтуңузда сактаңыз.}}</translation>
-<translation id="6883906387682976294">Бул сайттын билдирмелерине жазылууну токтотуу</translation>
 <translation id="688398477366397178">Вебсайттар сиз тандаган тилдерди көрө алса, ошол тилдердеги мазмунду көрсөтөт.</translation>
-<translation id="6885933993535178919">{NUM_SITES,plural, =1{1 сайтка жазылуу токтотулду}other{# сайтка жазылуу токтотулду}}</translation>
 <translation id="6886500155621657325">{ITEMS_COUNT,plural, =1{1 сырсөз}other{# сырсөз}}</translation>
 <translation id="5241784838196645561">Бул кеңейтүүнү колдонуу үчүн Brave'го кириңиз. Ошондой эле Brave аккаунтуңуздагы сырсөздөрүңүздү жана башкаларды колдонуп, сактай аласыз.</translation>
 <translation id="6896758677409633944">Көчүрүү</translation>
@@ -1505,7 +1532,6 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="6900532703269623216">Жакшыртылган коргоо</translation>
 <translation id="6900654715912436255">Ушул издөө куралын чын эле өчүрөсүзбү?</translation>
 <translation id="748044163560741026">Brave аккаунтуңуздагы сырсөздөрдү каалаган убакта колдоно аларыңызды текшериңиз</translation>
-<translation id="6908230663105268638"><ph name="SITE_NAME"/> үчүн билдирмелерге уруксат берилген</translation>
 <translation id="6908998565271542516">Вебсайтты ырастоо же ырастабоо параметри толук экранда ачылды</translation>
 <translation id="6909589135458168665">Барактарды алдын ала жүктөө</translation>
 <translation id="6910211073230771657">Жок кылынды</translation>
@@ -1526,6 +1552,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="6964300328304469089">Учурда <ph name="NAME"/>, <ph name="EMAIL"/> тандалды. Аккаунт тандаңыз.</translation>
 <translation id="6484416399492735324">Жашыруун режимден чыгуу</translation>
 <translation id="6965382102122355670">OK</translation>
+<translation id="6965978654500191972">Түзмөк</translation>
 <translation id="6968350777423863208">{NUMBER_OF_TABS,plural, =1{Бөлүшүлгөн өтмөк топторундагы жаңы аракет менен <ph name="TABS_COUNT_ONE"/> өтмөктү көрүү}other{Бөлүшүлгөн өтмөк топторундагы жаңы аракет менен <ph name="TABS_COUNT_MANY"/> өтмөктү көрүү}}</translation>
 <translation id="6971555615916967190">Окуу режиминин параметрлери жарым экранда ачылды</translation>
 <translation id="6971862865055170158">Ырасталбасын</translation>
@@ -1538,6 +1565,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="6996145122199359148">Бул баракты жүктөп алуу</translation>
 <translation id="7007648447224463482">Баарын жаңы терезеде ачуу</translation>
 <translation id="7013762323294215682">Бул киргизүүчү ачкыч сырсөздөрдү башкаргычка сакталат. Ага кире алгандардын баары бул киргизүүчү ачкычты колдоно алышат.</translation>
+<translation id="7017219178341817193">Жаңы бет кошуу</translation>
 <translation id="7022756207310403729">Серепчиден ачуу</translation>
 <translation id="7029809446516969842">Сырсөздөр</translation>
 <translation id="8400061599399680870">Brave'ду демейки серепчи кылуу</translation>
@@ -1562,6 +1590,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="7119984597597798764">Жабуу: <ph name="INSTANCE_TITLE"/></translation>
 <translation id="721261350616678948">Brave'го кирүү</translation>
 <translation id="7130633106249192408">Бул түзмөктөн серептөө дайындарын өчүрүү</translation>
+<translation id="7134511521562699550">Дарек тилкесинде</translation>
 <translation id="7136694880210472378">Демейки кылуу</translation>
 <translation id="7136902389402789299">{NUM_SITES,plural, =1{1 сайт үчүн уруксаттар өчүрүлдү}other{# сайт үчүн уруксаттар өчүрүлдү}}</translation>
 <translation id="7138678301420049075">Башка</translation>
@@ -1589,10 +1618,12 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="7190921792980745354"><ph name="MEMBER_FULL_NAME"/> бөгөттөлсүнбү?</translation>
 <translation id="7191430249889272776">Өтмөк фондо ачылды.</translation>
 <translation id="7192397795254933433">{NUM_PASSWORDS,plural, =1{Муну азыр өзгөртүшүңүз керек}other{Буларды азыр өзгөртүшүңүз керек}}</translation>
+<translation id="7192569620455808130">{TAB_COUNT,plural, =1{<ph name="TAB_COUNT_ONE"/> өтмөктүн терезесин калыбына келтирүү.}other{<ph name="TAB_COUNT_MANY"/> өтмөктүн терезесин калыбына келтирүү.}}</translation>
 <translation id="7196215469483532480">Купуялык жетектемесинин түшүндүрмөсү толугу менен ачылды</translation>
 <translation id="7196455519852483601">Таржымалыңыздын, cookie файлдарыңыздын, сайттагы маалыматыңыздын айрымдарын же баарын өчүрө аласыз</translation>
 <translation id="7197682514647286393">Серептөө дайындарын тез өчүрүңүз</translation>
 <translation id="719791532916917144">Ыкчам баскыч</translation>
+<translation id="7198747540865146057">Демейки издөө куралын тандаңыз</translation>
 <translation id="7203150201908454328">Жайылып көрсөтүлгөн</translation>
 <translation id="7207760545532569765"><ph name="TAB_COUNT"/> өтмөктү фондогу жаңы өтмөктөр катары калыбына келтирүү.</translation>
 <translation id="6302653771627628530">Brave'дон чыкканыңызда жашыруун өтмөктөр кулпуланат</translation>
@@ -1604,6 +1635,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="72415438529550637">Сырсөздү сунуштоо жабылды.</translation>
 <translation id="724510009481365878">Бул бетти басып чыгарууга болбойт</translation>
 <translation id="7248671827512403053">Колдонмо</translation>
+<translation id="7253205084599155458">Оңой кирүү үчүн төмөнкү куралдар тилкесинде чабыттоо жана куралдарды көрсөтүү</translation>
 <translation id="7253951228444156601">Сырсөздөр текшерилүүдө…</translation>
 <translation id="7265857422443387781">Өтмөктү Google Lens аркылуу издөө <ph name="BEGIN_NEW"/>Жаңы<ph name="END_NEW"/></translation>
 <translation id="727288900855680735"><ph name="ONE_TIME_CODE"/> коду <ph name="ORIGIN"/> сайтына тапшырылсынбы?</translation>
@@ -1616,13 +1648,12 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="7291910923717764901">Сүрөттүн бул баракка кошулган сүрөттөмөлөрү</translation>
 <translation id="7293429513719260019">Тил тандоо</translation>
 <translation id="7298319215489933099"><ph name="TAB_TITLE"/>, тандалган жана кадалган өтмөктө контент бөлүшүлүүдө</translation>
-<translation id="7304003340539141201">Gemini'дан өтмөктөр жана тапшырмалар боюнча жардам берүүнү сураныңыз</translation>
 <translation id="7311244614769792472">Эч нерсе табылган жок</translation>
 <translation id="7314734791127433392">Сырсөздөрдү текшерүү мүмкүн болбой жатат</translation>
+<translation id="4772371993855445159">Brave'дун көрүнүшү жаңыртылып, ыңгайлуу болуп калды. Каалаган убакта <ph name="BEGIN_LINK"/>параметрлерден<ph name="END_LINK"/> кайра которула аласыз.</translation>
 <translation id="7324354302972299151">"Do Not Track" сурамын жөнөтүңүз</translation>
 <translation id="7333041109965360609">Билдирмелерге жазылуу токтотулду</translation>
 <translation id="7335766481146072567">"Улантуу" баскычын басыңыз</translation>
-<translation id="7336259382292148213">Билдирмелер жайында</translation>
 <translation id="7339898014177206373">Жаңы терезе</translation>
 <translation id="2756680520962912541">Жеке өтмөктөрдүн ордуна веб беттер Brave'до ачылсын</translation>
 <translation id="7352339641508007922">Узун скриншот тартып алуу үчүн сүйрөңүз</translation>
@@ -1670,6 +1701,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="7499065150275272675">Кадалган <ph name="TAB_TITLE"/> өтмөгүндө үн басылган</translation>
 <translation id="7500851014030446046">PDF жүктөлүп алынууда</translation>
 <translation id="7501135638693251872">Бардык кыстармалар</translation>
+<translation id="7504076214066136798">Түзөтүүлөр сакталган жок</translation>
 <translation id="7507207699631365376">Бул кызмат көрсөтүүчүнүн <ph name="BEGIN_LINK"/>купуялык эрежелерин<ph name="END_LINK"/> көрүңүз</translation>
 <translation id="750886945254958667">Өтмөктөрдү кийинчерээк кошуу үчүн бул топту калтырып, же ага кирүүнү каалабасаңыз, андан чыгыңыз</translation>
 <translation id="7514365320538308">Жүктөп алуу</translation>
@@ -1721,6 +1753,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="7697383401610880082">Сүйрөө маркери</translation>
 <translation id="7698359219371678927"><ph name="APP_NAME"/> колдонмосунан электрондук почта түзүңүз</translation>
 <translation id="7702420606070050505">Акыркы аракеттердин ылдыйкы экраны толук ачылды</translation>
+<translation id="7706590516064393665"><ph name="USER_NAME_OR_EMAIL"/>. <ph name="SUBSCRIPTION_NAME"/> жазылуусу.</translation>
 <translation id="7707922173985738739">Мобилдик Интернетти колдонуу</translation>
 <translation id="7708994397325774423">Бардык сырсөздөрдү алыңыз</translation>
 <translation id="1864444014110998467">Brave менюсун ачуу</translation>
@@ -1753,6 +1786,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="7821130663268546430">Бардык ачык өтмөктөрдү которуштургучтан таба аласыз</translation>
 <translation id="8439902729344548970">Бул маалымат сиз кирип турган Brave аккаунту менен байланыштырылат. Бул сизди Brave кызматтарында коргоого, мисалы, коопсуздук тутумундагы бузулуулардан кийин Gmail'де кошумча чараларды көрүүгө жардам берет.</translation>
 <translation id="7824665136384946951">Уюмуңуз Коопсуз серептөөнү өчүрүп койду</translation>
+<translation id="782590969421016895">Учурдагы беттерди колдонуу</translation>
 <translation id="7825973332242257878">Өтмөктөр тобу</translation>
 <translation id="7845155831233417403"><ph name="MAX_INSTANCE_COUNT"/> терезеге чейин ачсаңыз болот. Улантуу үчүн терезени жабыңыз.</translation>
 <translation id="7846161022626028328">Ката кетти. Кайра аракет кылыңыз.</translation>
@@ -1782,6 +1816,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="7956713633345437162">Мобилдик кыстармалар</translation>
 <translation id="7957413488482743710">Шылуундуктан коргоого жардам берүү үчүн виртуалдык карта чыныгы картаңыздын маалыматын жашырат. <ph name="BEGIN_LINK1"/>Виртуалдык карталар жөнүндө кеңири маалымат алыңыз<ph name="END_LINK1"/></translation>
 <translation id="7959485987650214982">Ушул түзмөктөгү өтмөктөр</translation>
+<translation id="7959802829514004148">PDF жүктөлүп алынган жок</translation>
 <translation id="7961926449547174351">Сактагычты колдонуу мүмкүнчүлүгүн өчүрүп койдуңуз. Параметрлерге өтүп, аны иштетиңиз.</translation>
 <translation id="2939504940637874963">Cакталган сырсөздөрдү каалаган түзмөктө колдоно аласыз. Алар <ph name="ACCOUNT"/> аккаунту үчүн Сырсөздөрдү башкаргычка сакталат.</translation>
 <translation id="7968014550143838305">Окуу тизмесине кошулду</translation>
@@ -1792,6 +1827,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="799576009106109668">Мазмун учурда ачылып турган веб-баракчанын негизинде жүктөлгөндүктөн, барактарды тезирээк карап чыгасыз</translation>
 <translation id="7997875520309653083">Артка кайтуу үчүн экранды оңдон солго карай сүрүңүз</translation>
 <translation id="7998918019931843664">Жабылган кыстырманы кайра ачуу</translation>
+<translation id="8000020256436988724">Куралдар тилкеси</translation>
 <translation id="8001245658307297681">Жергиликтүү файлды көрүп жатасыз</translation>
 <translation id="800155843932969169">Сырсөздөрдү коопсуз түзүп жана сактаңыз, аккаунттарыңызга ылдамыраак кириңиз жана коопсуздугуңузду бекемдөө үчүн сырсөздөргө байланыштуу коопсуздук көйгөйлөрүн аныктаңыз.</translation>
 <translation id="8004582292198964060">Серепчи</translation>
@@ -1805,6 +1841,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="637056629897848211">Айрым кеңейтүүлөр Brave'го издөө куралдарын кошо алат.</translation>
 <translation id="8037750541064988519"><ph name="DAYS"/> күн калды</translation>
 <translation id="8037801708772278989">Жаңы эле текшерилди</translation>
+<translation id="8038975372993801438">Убакыт аралыгы боюнча чыпкалоо</translation>
 <translation id="804335162455518893">SD-карта табылган жок</translation>
 <translation id="5048396920203761159">{TAB_COUNT,plural, =1{<ph name="TAB_COUNT_ONE"/> жашыруун өтмөк}other{<ph name="TAB_COUNT_NORMAL"/> жашыруун өтмөк}}</translation>
 <translation id="8051695050440594747"><ph name="MEGABYTES"/>Мб жеткиликтүү</translation>
@@ -1839,6 +1876,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="8135406045838672858">Жүктөлүп алынган PDF файлдары <ph name="APP_NAME"/> колдонмосу менен автоматтык түрдө ачылат</translation>
 <translation id="8136382224326893">{NUM_TABS,plural, =1{Шилтеме алынды}other{# шилтеме алынды}}</translation>
 <translation id="6337533477704327362">Бул сырсөздү эстеп калуунун кереги жок. Ал Brave'дун Сырсөздөрдү башкаргыч кызматында сакталат.</translation>
+<translation id="424731118689975449">Жашыруун өтмөктөрдү коопсуздандырыңыз</translation>
 <translation id="8151185429379586178">Иштеп чыгуучунун куралдары</translation>
 <translation id="8152331954420209374">Lens'ке өтүү</translation>
 <translation id="8153206878708357851">Caret серептөөсүн өчүрүү/күйгүзүү</translation>
@@ -1867,6 +1905,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="8244387390464017490">Жаңы өтмөктү тууралоо бети</translation>
 <translation id="8244444485683708655">Камера менен тартылган сүрөттү тиркөө</translation>
 <translation id="8250920743982581267">Документтер</translation>
+<translation id="8254205582828322729">Кийинки жолу киргенде сырсөздү оңой колдонуу үчүн "Сактоо" баскычын таптап коюңуз</translation>
 <translation id="8257429805444572809"><ph name="DOMAIN"/> сайтына катталуу токтотулду</translation>
 <translation id="8258999165172757081">Кошулду</translation>
 <translation id="2876689296031086375">Алдын ала жүктөлгөн барактар шифрленгендиктен, Brave алардын мазмунун окуй албайт. Brave'дун серверлери кайсы сайттар алдын ала жүктөлгөнүн аныктайт. Бул маалымат барактарды алдын ала жүктөө үчүн гана колдонулат, ошондой эле Brave аккаунтуңуздагы башка маалыматка байланыштырылбайт.</translation>
@@ -1889,7 +1928,6 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="8322452989119079156"><ph name="NATIVE_APP_NAME"/> колдонмосунда ачуу - <ph name="DEVICE_NAME"/> түзмөгүнөн жөнөтүлдү</translation>
 <translation id="832514020744584629"><ph name="PREF_TITLE"/>  <ph name="BEGIN_NEW"/>Жаңылык<ph name="END_NEW"/></translation>
 <translation id="8333026248928723981">Кыстармалар жана тизмелер</translation>
-<translation id="7174809333940729365">Brave сизге өтө көп билдирмелерди жөнөтүп жаткан сайттар жөнүндө кабарлап турат</translation>
 <translation id="834313815369870491">Сайттар эч качан которулбасын</translation>
 <translation id="775526076620536890"><ph name="TAB_TITLE"/>, көп жолу тандалган жана кадалган жашыруун өтмөктө медиа жаздырылууда</translation>
 <translation id="8348430946834215779">HTTPS кеңейтүүсүн мүмкүн болгон учурларда колдонуп, аны колдоого албаган сайттарды жүктөөдөн мурда эскертүү алыңыз</translation>
@@ -1899,8 +1937,10 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="8368001212524806591">Баага көз салуу</translation>
 <translation id="8368772330826888223">{TAB_GROUP_COUNT,plural, =1{<ph name="TAB_GROUPS_ONE"/> өтмөктөр тобу}other{<ph name="TAB_GROUPS_MANY"/> өтмөктөр тобу}}</translation>
 <translation id="8387617938027387193">Өзүңүздү ырастаңыз</translation>
+<translation id="8392241619862061825">Gemini'дын тез баскычын көрсөтүү</translation>
 <translation id="8393700583063109961">Билдирүү жөнөтүү</translation>
 <translation id="1393515642387718683">Жашыруун режимге өтүү үчүн эки жолу басып, коё бербей кармап туруңуз</translation>
+<translation id="8401904657382223224">Хост боюнча чыпкалоо</translation>
 <translation id="3629742817163747481">Brave'догу жумушуңузду коргоо үчүн уюмуңуз Brave'го кирип турганыңызда айрым маалыматты көрүп же тескей алат. <ph name="BEGIN_LINK"/>Кеңири маалымат<ph name="END_LINK"/></translation>
 <translation id="8413126021676339697">Таржымалды толугу менен көрсөтүү</translation>
 <translation id="5348884013239264115">Кооптуу деп таанылган сайттардан, жүктөлүп алынган файлдардан жана кеңейтүүлөрдөн коргойт. Сайтка киргениңизде, Brave Brave'га IP дарегиңизди жашырган купуялык сервери аркылуу URL'дин обфускацияланган бөлүгүн жөнөтөт. Эгер сайтта шектүү аракет болсо, анын толук URL даректери жана барак мазмунунун үлгүлөрү да жөнөтүлөт.</translation>
@@ -1945,6 +1985,8 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="8512053371384421952">Эми <ph name="DOMAIN"/> доменинен билдирмелерди албайсыз.</translation>
 <translation id="8516012719330875537">Сүрөттү түзөткүч</translation>
 <translation id="8517759303731677493">Түзөтүү…</translation>
+<translation id="852336920923080209">Бардык куралдарыңызды ылдый жактагы тилкеге жайгаштыргыңыз келеби? Жылдыруу үчүн дарек тилкесин коё бербей басып туруңуз</translation>
+<translation id="8533411848724153701">Gemini</translation>
 <translation id="8533670235862049797">Коопсуз серептөө күйүк</translation>
 <translation id="8538291624121505885"><ph name="TAB_TITLE"/>, Көп жолу тандалган кадалган сүрөттөгү сүрөт өтмөгү</translation>
 <translation id="8540136935098276800">Туура форматталган URL дарегин киргизиңиз</translation>
@@ -1954,9 +1996,11 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="8560602726703398413">Окуу тизмеңизди кыстармалардан табыңыз</translation>
 <translation id="85618473456579127">Жогорку оң жактагы профилди таптаңыз</translation>
 <translation id="8565021320663436446"><ph name="MEMBER_FULL_NAME"/> өчүрүлсүнбү?</translation>
+<translation id="8567433453247478023">Купуялык жана коопсуздукту таптап коюңуз</translation>
 <translation id="8570677896027847510">Файлды коопсуз жүктөп алуу мүмкүн эмес</translation>
 <translation id="8571213806525832805">Акыркы 4 апта</translation>
 <translation id="8580435650274205305">Мөөнөтү аяктоочу күн, талап кылынат</translation>
+<translation id="4225342398716799895">Brave ар дайым сиз менен</translation>
 <translation id="8585103689515290060">Автотолтуруу кызматтары</translation>
 <translation id="3154071202318585486">Brave'догу серептөө дайындарын өчүрүү үчүн таптаңыз</translation>
 <translation id="859046281437143747">Баасына "Дагы параметрлер" баскычы аркылуу көз сала аласыз</translation>
@@ -1973,6 +2017,9 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="8635399646025169806">Өтмөктөр тобун калтырасызбы?</translation>
 <translation id="8636825310635137004">Өтмөктөрүңүздү башка түзмөктөрүңүздөн алуу үчүн шайкештирүүнү күйгүзүңүз.</translation>
 <translation id="8639963783467694461">Автотолтуруу параметрлери</translation>
+<translation id="7835353451378309821">Brave'дон чыкканда жашыруун өтмөктөрдү кулпулоону күйгүзүңүз</translation>
+<translation id="49676264367716663">Gemini'га Brave'ду колдонууга уруксат керек</translation>
+<translation id="8653883575875371543">Gemini'ды төмөнкү жакта көрсөтүү</translation>
 <translation id="8662474268934425487"><ph name="SITE_ETLD_PLUS_ONE"/> түзмөгүнө кириңиз</translation>
 <translation id="8664979001105139458">Мындай аталыштагы файл бар</translation>
 <translation id="8676276370198826499"><ph name="SITE_ETLD_PLUS_ONE"/> сайтында <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> аккаунту менен катталыңыз</translation>
@@ -1983,13 +2030,13 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="8694622119922491927">Бул сайтта иштөө үчүн <ph name="APP_NAME"/> адам менен аракеттешүүчү түзмөктөрдү (HID) колдонушу керек. Бул параметрди кийинчерээк Параметрлер &gt; Колдонмолор &gt; Колдонмого атайын мүмкүнчүлүк алуу бөлүмүнөн өзгөртө аласыз.</translation>
 <translation id="8696297579102085705">Түзмөгүңүзгө жөнөтүү</translation>
 <translation id="8699120352855309748">Төмөнкү тилдерди которуу сунушталбасын</translation>
-<translation id="5476013012452516872">Brave'догу Gemini'га кош келиңиз</translation>
 <translation id="8712637175834984815">Түшүндүм</translation>
 <translation id="6146670726156522332">Brave аккаунтуңуздагы сырсөздөрүңүздү бекемдеңиз</translation>
 <translation id="8715300232952757586"><ph name="TAB_TITLE"/> жабылат</translation>
 <translation id="8723453889042591629">Бул бетти ыкчам которуңуз. Бул ыкчам баскычты түзөтүү үчүн коё бербей басып туруңуз.</translation>
 <translation id="8725066075913043281">Кайра аракет кылып көрүү</translation>
 <translation id="6614332522102257453">Brave'дун бардык мүмкүнчүлүктөрүн колдонуңуз</translation>
+<translation id="8728810647305130936">Жаңы өтмөктөрдү ачуу</translation>
 <translation id="8731268612289859741">Коопсуздук коду</translation>
 <translation id="8738163682604285902">Окуу режимин көрөсүзбү?</translation>
 <translation id="8746155870861185046">Бөлүп көрсөтүлгөн нерселерди бөлүшүү</translation>
@@ -2008,6 +2055,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="8803526663383843427">Күйүп турганда</translation>
 <translation id="2508649107031454563">{ITEMS_COUNT,plural, =1{Нерсе Brave аккаунтуңузга (<ph name="ACCOUNT_EMAIL"/>) сакталды.}other{Нерселер Brave аккаунтуңузга (<ph name="ACCOUNT_EMAIL"/>) сакталды.}}</translation>
 <translation id="8804742093141782941">Топту калтыруу</translation>
+<translation id="6178101000321348499">Brave параметрлерине өтүү</translation>
 <translation id="8812260976093120287">Айрым вебсайттарда, товарлардын акысын жогоруда көрсөтүлгөн төлөм колдонмолору аркылуу түзмөгүңүздөн төлөй аласыз.</translation>
 <translation id="8816556050903368450">Төмөнкү шилтеме камтылган: <ph name="ORIGIN"/></translation>
 <translation id="881688628773363275">Алдын ала көрүү өтмөгүнүн мазмуну жеткиликсиз.</translation>
@@ -2023,6 +2071,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="8863714995118816041"><ph name="SITE_NAME"/> сайтына уруксаттар кайра берилди</translation>
 <translation id="8864055848767439877"><ph name="TAB_NAME"/> <ph name="APP_NAME"/> колдонмосу менен бөлүшүлүүдө</translation>
 <translation id="7261356974224431851">Аккаунтуңуздагы Brave дайын-даректери</translation>
+<translation id="886968456388055613">Карап чыккан адам боюнча чыпкалоо</translation>
 <translation id="8872506776304248286">Колдонмосунда ачуу</translation>
 <translation id="8880275451109933094">Эки бет көрүнүшү</translation>
 <translation id="4325212706000356062">Жашыруун өтмөктөрдөн издеңиз</translation>
@@ -2032,6 +2081,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="8903921497873541725">Чоңойтуу</translation>
 <translation id="8909135823018751308">Бөлүшүү…</translation>
 <translation id="8918299437379122615"><ph name="SEARCH_QUERY"/> боюнча табылган нерселердин бетине шилтемени бөлүшүңүз. Булагы: <ph name="PAGE_URL"/></translation>
+<translation id="8919911527569629802">Каалаган вебсайтка кириңиз</translation>
 <translation id="8922289737868596582">"Дагы параметрлер" баскычын басып, оффлайн режиминде иштөө үчүн барактарды жүктөп алуу</translation>
 <translation id="8924575305646776101"><ph name="BEGIN_LINK"/>Кеңири маалымат<ph name="END_LINK"/></translation>
 <translation id="892496902842311796">Тил (<ph name="LANG"/>) жүктөлүп алынды</translation>
@@ -2107,6 +2157,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="916607977885256133">Сүрөт ичиндеги сүрөт</translation>
 <translation id="9168847423516963845">Дарек тилкесин төмөн жылдыруу</translation>
 <translation id="9169507124922466868">Чабыттоо таржымалынын жарымы жабык</translation>
+<translation id="4876494427160062352">Тапшырмаларыңызды аткаруу үчүн Gemini'га бул түзмөктө Brave'дун авто серептөө функциясын колдонууга уруксат бериңиз</translation>
 <translation id="2743549002031851533">Brave'го кирүү үчүн QR кодун скандадыңыз. Бул аккаунттагы сырсөздөрдү, кыстармаларды жана башкаларды ала аласыз.</translation>
 <translation id="9189607089796819144">"<ph name="FILE_NAME"/>" (<ph name="FILE_SIZE"/>) файлын баары бир жүктөп аласызбы?</translation>
 <translation id="9190276265094487094">Бардык шайкештирилген түзмөктөрүңүздө таржымал күйгүзүлөт, андыктан ишиңизди токтогон жериңизден уланта аласыз</translation>
@@ -2119,6 +2170,7 @@ Brave аккаунтуңуздун башка Brave кызматтарынан �
 <translation id="9205933215779845960">Ал бет табылбай жатат. Ал туура жазылганын текшериңиз же <ph name="SEARCH_ENGINE"/> аркылуу издеп көрүңүз.</translation>
 <translation id="9206873250291191720">А</translation>
 <translation id="9212845824145208577">Ылдыйраак өтүү мүмкүн эмес. Барактын ылдый жагынан баштап көрүңүз.</translation>
+<translation id="9213433120051936369">Көрүнүшүн ыңгайлаштыруу</translation>
 <translation id="9218430445555521422">Демейки катары коюу</translation>
 <translation id="9219103736887031265">Сүрөттөр</translation>
 <translation id="142389341645668510">Brave'ду ыңгайлаштыруу</translation>

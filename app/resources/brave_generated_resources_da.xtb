@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Eller skift senere på<ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Få mere at vide om Widevine</translation>
+<translation id="3318169548229684688">Hent en model til talegenkendelse (<ph name="DOWNLOAD_SIZE"/>) for at behandle tale på denne enhed</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> beder dig om at</translation>
 <translation id="3218385319396786393">Autoplay er blevet blokeret på denne side</translation>
 <translation id="4988333904713528597">Slå altid autoplay til <ph name="HOST"/></translation>
@@ -91,6 +92,9 @@ Eller skift senere på<ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 vindue med Tor</translation>
 <translation id="3425600262621021599">Åbn link i Brave privat vindue med Tor</translation>
 <translation id="474217410105706308">Slå fanens lyd fra</translation>
+<translation id="9157697743260533322">Kunne ikke konfigurere automatiske opdateringer for alle brugere (fejl ved start af forhåndskontrol: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">Kunne ikke konfigurere automatiske opdateringer for alle brugere (fejl ved udførelse af forhåndskontrol: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">Fejldetaljer:</translation>
 <translation id="2804710924397009224">Skjul Braves Belønningsikon</translation>
 <translation id="5029193871181468990">Skjul Braves Belønningsikon</translation>
 <translation id="2808103541110899519">Skjul Brave Wallet-ikon</translation>
@@ -416,6 +420,8 @@ DU kan læse <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instruktioner om hvordan 
 <translation id="3718176486689879621">Beholdere er farvekodede browserfaner, der isolerer dine browserdata, såsom cookies, cache og webstedslagring, i separate kontekster. <ph name="BEGIN_LINK"/>Læs mere<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">Aktivér beholdere</translation>
 <translation id="4858772568604670131">Brug altid miniikon for containere</translation>
+<translation id="2150010384574112029">Åbn nye faner i</translation>
+<translation id="6240821072888636753">Spørg hver gang</translation>
 <translation id="7773735778926921278">Tilføj ny beholder</translation>
 <translation id="8900907990448657776">Rediger beholder</translation>
 <translation id="7900511996284443779">Slet beholder</translation>
@@ -611,6 +617,8 @@ DU kan læse <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instruktioner om hvordan 
 <translation id="3540231253392253941">Brug Google-tjenester til push-beskeder</translation>
 <translation id="2224032129673914306">Semantisk historiksøgning</translation>
 <translation id="6045998903985162478">Indeksér de sider, du besøger, så du nemt kan finde dem i historikken, åbne faner og Leo.</translation>
+<translation id="3962946446120925966">Talegenkendelse på enheden</translation>
+<translation id="6408242130028978631">Download en talegenkendelsesmodel (<ph name="DOWNLOAD_SIZE"/>), så websteder kan behandle tale på denne enhed. Slå dette fra for at fjerne modellen.</translation>
 <translation id="5813105074916486721">Lokal historikopbevaring</translation>
 <translation id="5671611745062206644">Hvor længe Brave gemmer din browserhistorik lokalt</translation>
 <translation id="7184510058087008090">1 dag</translation>
@@ -624,7 +632,7 @@ DU kan læse <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instruktioner om hvordan 
 <translation id="933652931229970927">Send automatiske diagnosticeringsrapporter</translation>
 <translation id="8868426106596092089">Hjælp med at forbedre Braves produktstabilitet ved automatisk at sende diagnostioceringsrapporter, Brave Browser bryder sammen eller fryser</translation>
 <translation id="4891600875049212418">Forbliv anonym, imens du besøger følsomme sider</translation>
-<translation id="1022603984240541480">Vis notifikation om justering af privatlivsindstillinger på kompatible sider</translation>
+<translation id="377654578483958889">Vis notifikation om justering af privatlivsindstillinger på kompatible sider</translation>
 <translation id="3528176629974273019">Tillader Brave automatisk at foreslå (og justere) sidespecifikke privatlivsindstillinger.</translation>
 <translation id="2740687181110647855">Justeringsværktøj til privatlivsindstillinger</translation>
 <translation id="509873765238158442">Bloker Microsoft Recall-funktionen</translation>
@@ -792,8 +800,6 @@ DU kan læse <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instruktioner om hvordan 
 <translation id="811745063252080651">Løs CAPTCHA for at anmode om en bro.</translation>
 <translation id="6936835573742749135">Kan ikke anmode om en CAPTCHA. Prøv igen senere.</translation>
 <translation id="2653659639078652383">Indsend</translation>
-<translation id="1294350054292274934">Løs kun .onion-adresser i Tor-vinduer</translation>
-<translation id="4745128937437681681">Onion-tjenester vil ikke være tilgængelige uden for Tor-vinduer</translation>
 <translation id="6305528566126073902">Brug Widevine Digital Rights Management (DRM) komponentet til at vise beskyttet streaming af video og andet indhold i browseren</translation>
 <translation id="1314131187310290315">Udvidelser til Manifest V2</translation>
 <translation id="2488433650767270565">Følgende Manifest V2-udvidelser fjernes fra Chromes webshop, men understøttes stadig i Brave. Slå til/fra for at downloade og installere eller for at afinstallere.</translation>
@@ -815,7 +821,6 @@ DU kan læse <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instruktioner om hvordan 
 <translation id="6942354363301686374">Udvidelser (ingen backup)</translation>
 <translation id="702381242110464396">Udvidelser (tilbagefald af Brave-tegnebog)</translation>
 <translation id="4718664830805652430">Standard basisvaluta</translation>
-<translation id="7992507032049865603">Standardbasis for cryptovaluta</translation>
 <translation id="3044369626313583722">Vis knappen Brave Wallet</translation>
 <translation id="7568430944629653319">Aktivér NFT-opdagelse</translation>
 <translation id="970496996377628529">Tilføj automatisk NFT'er, du ejer, til Tegnebogen ved hjælp af API'er fra tredjeparter</translation>
@@ -1020,4 +1025,9 @@ DU kan læse <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instruktioner om hvordan 
 <translation id="6578040791557152233">Upload et brugerdefineret profilbillede</translation>
 <translation id="9222124079546967592">Fjern brugerdefineret profilbillede</translation>
 <translation id="6058660912941570282">Brave kan ikke bruge denne fil. Vælg et andet billede, og prøv igen.</translation>
+<translation id="378611282717571199">Bedste match for "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4785998536350006000">Søger efter "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4445964943162061557">Dette er en eksperimentel funktion, og den rammer ikke altid rigtigt.</translation>
+<translation id="1755255740225670707">bedste match</translation>
+<translation id="8445477278091207244">bedste match</translation>
 </translationbundle>

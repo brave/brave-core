@@ -137,10 +137,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var shouldPerformAdditionalDelegateHandling = true
     AdblockEngine.setDomainResolver()
 
-    if Preferences.Rewards.isUsingBAP.value == nil {
-      Preferences.Rewards.isUsingBAP.value = Locale.current.region?.identifier == "JP"
-    }
-
     // If a shortcut was launched, display its information and take the appropriate action
     if let shortcutItem = launchOptions?[UIApplication.LaunchOptionsKey.shortcutItem]
       as? UIApplicationShortcutItem
@@ -197,6 +193,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
     if isFirstLaunch {
       Preferences.PrivacyReports.ntpOnboardingCompleted.value = false
+      // Brave Search 5 verticals only available for new install users
+      Preferences.BraveSearch.braveSearchVerticalsEligible.value = true
     }
 
     if Preferences.Search.defaultEngineName.value != nil

@@ -1,8 +1,8 @@
 diff --git a/components/optimization_guide/core/optimization_guide_features.cc b/components/optimization_guide/core/optimization_guide_features.cc
-index e3c4e6e900020c5ad7b1073a260210d33395eb45..bf8b52bcf052fcf5e29f49ab38347071d1756990 100644
+index cffb99d3e6a80cba76d355496703676e62aad87c..964d4bfccf7da5b69edd5e40fbe6a295cfe866c7 100644
 --- a/components/optimization_guide/core/optimization_guide_features.cc
 +++ b/components/optimization_guide/core/optimization_guide_features.cc
-@@ -57,7 +57,7 @@ constexpr auto enabled_by_default_mobile_only =
+@@ -45,7 +45,7 @@ constexpr auto enabled_by_default_mobile_only =
  
  // Enables the syncing of the Optimization Hints component, which provides
  // hints for what optimizations can be applied on a page load.
@@ -11,7 +11,7 @@ index e3c4e6e900020c5ad7b1073a260210d33395eb45..bf8b52bcf052fcf5e29f49ab38347071
  
  // Enables the prediction of optimization targets.
  BASE_FEATURE(kOptimizationTargetPrediction, base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -82,9 +82,9 @@ BASE_FEATURE(kBuildTFLiteModelExecutionTaskOnLoadingThread,
+@@ -70,9 +70,9 @@ BASE_FEATURE(kBuildTFLiteModelExecutionTaskOnLoadingThread,
  
  // Killswitch for fetching on search results from a remote Optimization Guide
  // Service.
@@ -23,7 +23,7 @@ index e3c4e6e900020c5ad7b1073a260210d33395eb45..bf8b52bcf052fcf5e29f49ab38347071
  
  // Kill switch for disabling model quality logging.
  BASE_FEATURE(kModelQualityLogging, base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -97,8 +97,8 @@ BASE_FEATURE(kOptimizationGuidePredictionModelKillswitch,
+@@ -85,8 +85,8 @@ BASE_FEATURE(kOptimizationGuidePredictionModelKillswitch,
               base::FEATURE_DISABLED_BY_DEFAULT);
  
  // Whether to enable model execution.
@@ -32,5 +32,5 @@ index e3c4e6e900020c5ad7b1073a260210d33395eb45..bf8b52bcf052fcf5e29f49ab38347071
 +BASE_OVERRIDDEN_FEATURE(kOptimizationGuideModelExecution,
 +             base::FEATURE_DISABLED_BY_DEFAULT);
  
- // Whether the on device service is launched after a delay on startup to log
- // metrics.
+ // Force show the AI page and all AI feature sub-pages in settings, even if they
+ // would be unavailable otherwise. This is meant for development and test

@@ -256,3 +256,45 @@ records the `privacy_types` passed to
 negative case).
 
 ---
+
+<a id="UV-008"></a>
+
+## ❌ Don't Add New GN Targets Under `ui/views/<feature>`
+
+**Do not add a new GN target in `//brave/browser/ui/views/<feature>` (or
+`//chrome/browser/ui/views/<feature>`) for a new feature.** Upstream's
+[Chrome Browser Design Principles](https://chromium.googlesource.com/chromium/src/+/main/docs/chrome_browser_design_principles.md)
+say most features' code belongs in `//components/<feature>` and
+`//chrome/browser/<feature>` (or `//chrome/browser/ui/<feature>`), not under
+`ui/views`. For Brave that is `//brave/components/<feature>` and
+`//brave/browser/ui/<feature>`. Put the views sources in the feature's own
+target and guard them with `toolkit_views`, instead of splitting them into a
+views-only target. Deviate only with a strong reason, such as a dependency cycle
+that can't be removed.
+
+```gn
+# ❌ WRONG - a separate views-only target for the feature
+# //brave/browser/ui/views/peek/BUILD.gn
+assert(toolkit_views)
+source_set("peek") {
+  sources = [ "peek_view.cc", "peek_view.h" ]
+}
+
+# ✅ CORRECT - one feature target; views sources only on toolkit_views platforms
+# //brave/browser/ui/peek/BUILD.gn
+source_set("peek") {
+  sources = [ "peek_utils.cc", "peek_utils.h" ]
+  public_deps = [ "//base" ]
+
+  if (toolkit_views) {
+    sources += [ "peek_view.cc", "peek_view.h" ]
+    public_deps += [ "//ui/views" ]
+  }
+}
+```
+
+Views-only deps go inside the `if (toolkit_views)` block. This rule covers new
+feature targets; it does not require moving existing `ui/views/<feature>`
+directories.
+
+---

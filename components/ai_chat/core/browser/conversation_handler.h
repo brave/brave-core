@@ -20,6 +20,7 @@
 #include "base/containers/span.h"
 #include "base/functional/callback.h"
 #include "base/functional/callback_forward.h"
+#include "base/functional/callback_helpers.h"
 #include "base/gtest_prod_util.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/scoped_refptr.h"
@@ -85,7 +86,8 @@ class ConversationHandler : public mojom::ConversationHandler,
 
   class Observer : public base::CheckedObserver {
    public:
-    // Called when the conversation history changess
+    // |in_progress| and IsToolUseInProgress() are both false only once the
+    // tool loop has stopped.
     virtual void OnRequestInProgressChanged(ConversationHandler* handler,
                                             bool in_progress) {}
     virtual void OnConversationEntryAdded(
@@ -104,6 +106,12 @@ class ConversationHandler : public mojom::ConversationHandler,
                                       const std::string& entry_uuid,
                                       size_t event_order,
                                       mojom::ToolUseEventPtr tool_use) {}
+
+    // Called when the uploaded files of an entry already in the conversation
+    // change, e.g. screenshots are added once the entry was sent.
+    virtual void OnConversationEntryUploadedFilesChanged(
+        ConversationHandler* handler,
+        const mojom::ConversationTurn& entry) {}
 
     // Called when a mojo client connects or disconnects
     virtual void OnClientConnectionChanged(ConversationHandler* handler) {}
@@ -184,6 +192,10 @@ class ConversationHandler : public mojom::ConversationHandler,
   bool IsAnyClientConnected();
   bool HasAnyHistory();
   bool IsRequestInProgress();
+  // Whether a tool use loop is running, between generation requests.
+  bool IsToolUseInProgress() const;
+  // Whether the last response has an unanswered permission challenge.
+  bool IsAwaitingUserInput() const;
 
   const mojom::Model& GetCurrentModel();
   const std::vector<mojom::ConversationTurnPtr>& GetConversationHistory() const;
@@ -206,11 +218,11 @@ class ConversationHandler : public mojom::ConversationHandler,
   void GetContentTools(const std::string& content_uuid,
                        GetContentToolsCallback callback) override;
   void SetContentToolPermission(const std::string& content_uuid,
-                                const std::string& tool_name,
-                                mojom::ToolPermission permission) override;
+                                mojom::ToolInfoPtr tool) override;
   void SetContentAgentChosen(bool chosen) override;
   void RateMessage(bool is_liked,
                    const std::string& turn_uuid,
+                   const std::optional<std::string>& thread_uuid,
                    RateMessageCallback callback) override;
   void SendFeedback(const std::string& category,
                     const std::string& feedback,
@@ -280,7 +292,8 @@ class ConversationHandler : public mojom::ConversationHandler,
           callback) override;
   void SwitchToNonPremiumModel() override;
   void RegenerateAnswer(const std::string& turn_uuid,
-                        const std::string& model_key) override;
+                        const std::string& model_key,
+                        const std::optional<std::string>& thread_uuid) override;
   void GenerateQuestions() override;
   void RetryAPIRequest(const std::optional<std::string>& thread_uuid) override;
   void CreateConversationThread(
@@ -291,7 +304,8 @@ class ConversationHandler : public mojom::ConversationHandler,
   void ModifyConversation(
       const std::string& entry_uuid,
       const std::string& new_text,
-      const std::optional<std::string>& skill_shortcut) override;
+      const std::optional<std::string>& skill_shortcut,
+      const std::optional<std::string>& thread_uuid) override;
   void RespondToToolUseRequest(
       const std::string& entry_uuid,
       const std::string& tool_id,
@@ -363,6 +377,11 @@ class ConversationHandler : public mojom::ConversationHandler,
     }
   }
 
+  void OnAutoScreenshotsTakenForTesting(
+      AssociatedContentManager::ContentScreenshots content_screenshots) {
+    OnAutoScreenshotsTaken(base::DoNothing(), std::move(content_screenshots));
+  }
+
   AssociatedContentManager* associated_content_manager() {
     return associated_content_manager_.get();
   }
@@ -402,7 +421,6 @@ class ConversationHandler : public mojom::ConversationHandler,
 
  private:
   friend class ::AIChatUIBrowserTest;
-  FRIEND_TEST_ALL_PREFIXES(AIChatServiceUnitTest, DeleteAssociatedWebContent);
   FRIEND_TEST_ALL_PREFIXES(ConversationHandlerUnitTest,
                            UpdateOrCreateLastAssistantEntry_Delta);
   FRIEND_TEST_ALL_PREFIXES(ConversationHandlerUnitTest,
@@ -446,11 +464,16 @@ class ConversationHandler : public mojom::ConversationHandler,
       GetTools_MemoryToolFilteredForTemporaryConversations);
   FRIEND_TEST_ALL_PREFIXES(ConversationHandlerUnitTest, ThreadHistory);
   FRIEND_TEST_ALL_PREFIXES(ConversationHandlerUnitTest,
-                           CreateConversationThread_SubmitEntry);
+                           ModifyConversation_Thread);
   FRIEND_TEST_ALL_PREFIXES(ConversationHandlerUnitTest,
-                           CreateConversationThread_EmptyExistingThread);
+                           ModifyConversation_ThreadAssistantEdit);
   FRIEND_TEST_ALL_PREFIXES(ConversationHandlerUnitTest,
-                           CreateConversationThread_MaxThreads);
+                           ModifyConversation_RemovesOriginatingThreads);
+  FRIEND_TEST_ALL_PREFIXES(ConversationHandlerUnitTest,
+                           RegenerateAnswer_Thread);
+  FRIEND_TEST_ALL_PREFIXES(ConversationHandlerUnitTest,
+                           RegenerateAnswer_RemovesOriginatingThreads);
+  FRIEND_TEST_ALL_PREFIXES(ConversationHandlerUnitTest, RateMessage_Thread);
 
   struct ThreadContainer {
     explicit ThreadContainer(mojom::ThreadPtr thread);
@@ -484,6 +507,9 @@ class ConversationHandler : public mojom::ConversationHandler,
   // thread's first entry, observers also learn the thread now exists before its
   // first entry is reported. A no-op otherwise.
   void MaybeHandleNewThreadEntry(const std::optional<std::string>& thread_uuid);
+  void MaybeHandleRemovedThreadEntries(
+      const std::optional<std::string>& thread_uuid,
+      size_t removed_entry_count);
   // Builds the conversation history to send to the engine for a generation in
   // the given thread (or the root conversation). For a thread, this prepends
   // the root conversation entries up to and including the thread's origin
@@ -501,6 +527,12 @@ class ConversationHandler : public mojom::ConversationHandler,
   // to.
   std::vector<mojom::ConversationTurnPtr>& GetMutableConversationHistory(
       std::optional<std::string_view> thread_uuid);
+
+  // If |thread_uuid| is provided, checks that the thread is valid and that the
+  // threads feature is enabled. Returns true if no thread (i.e. the root
+  // conversation) is provided.
+  bool MaybeCheckValidThread(
+      const std::optional<std::string>& thread_uuid) const;
 
   // When the current batch of tool use requests has been completed, we can
   // send the results to the engine and wait for the next response for the loop.
@@ -576,16 +608,17 @@ class ConversationHandler : public mojom::ConversationHandler,
   void OnConversationDeleted();
   void OnHistoryUpdate(mojom::ConversationTurnPtr entry);
   void OnConversationThreadUpdate(const mojom::Thread& thread);
+  void OnConversationThreadRemoved(const std::string& thread_uuid);
   void OnToolUseEventOutput(mojom::ConversationTurn* entry,
                             mojom::ToolUseEvent* tool_use);
   void OnConversationEntryAdded(mojom::ConversationTurnPtr& entry);
   void OnConversationEntryRemoved(std::optional<std::string> turn_id);
-  // Removes content associated with any of the assistant entries in |turns|,
-  // which are about to be removed. Only content a tool added during an
-  // assistant entry is associated with one, so it goes with the entry, letting
-  // a regenerated answer add it again. Content associated with human entries is
-  // kept, as those entries are resubmitted.
-  void RemoveContentAssociatedWithAssistantEntries(
+  // Removes content and threads associated with any of the assistant entries
+  // in |turns|, which are about to be removed. Only content a tool added
+  // during an assistant entry is associated with one, so it goes with the
+  // entry, letting a regenerated answer add it again. Content associated with
+  // human entries is kept, as those entries are resubmitted.
+  void RemoveItemsAssociatedWithEntries(
       base::span<const mojom::ConversationTurnPtr> turns);
   void OnSuggestedQuestionsChanged();
   void OnClientConnectionChanged();
@@ -603,12 +636,12 @@ class ConversationHandler : public mojom::ConversationHandler,
       std::pair<raw_ptr<mojom::ToolUseEvent>, std::optional<std::string>>;
 
   // If |tool_id| is provided, finds the matching tool use event. Otherwise,
-  // finds the latest tool use event (pending or completed) across all
-  // histories.
+  // finds the latest pending tool use event across all histories.
   ToolUseEventAndThreadUUID FindLatestToolUseEvent(
       std::optional<std::string_view> tool_id = std::nullopt);
 
-  // Returns true if there are any more tool use requests to handle
+  // Returns true if there are any more tool use requests to handle. Reports
+  // the conversation idle if neither a tool nor a generation is left running.
   bool MaybeRespondToNextToolUseRequest(
       const std::optional<std::string>& thread_uuid);
 

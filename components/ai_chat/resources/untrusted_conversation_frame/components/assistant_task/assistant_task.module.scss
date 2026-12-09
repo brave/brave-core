@@ -124,6 +124,28 @@
   gap: var(--leo-spacing-m);
 }
 
+// A card waiting on the user sits right under the task header, in line with
+// its label: up by the turn's top padding and the card's own top margin, and
+// in by the header's -10px margin, 1px border, padding, status icon and gap.
+.pendingTool:first-child {
+  margin-top: calc(-1 * (var(--leo-spacing-2xl) + var(--leo-spacing-m)));
+  margin-left: calc(
+    var(--leo-spacing-l) + var(--leo-icon-s) + var(--leo-spacing-m) - 9px
+  );
+}
+
+// A tool that renders nothing takes no space or gap.
+.pendingTool:empty {
+  display: none;
+}
+
+// When narrow, the thumbnail sits between the header and the card.
+@container (width < 500px) {
+  .taskContent:has(> .taskImage) .pendingTool:first-child {
+    margin: 0;
+  }
+}
+
 .progressText {
   font: var(--leo-font-default-regular);
   color: var(--leo-color-text-primary);

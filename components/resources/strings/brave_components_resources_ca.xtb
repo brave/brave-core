@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">Llista de lectura</translation>
 <translation id="4590997608186539865">Llista de reproducció</translation>
 <translation id="8027460023387054992">Creador de resums del xat</translation>
-<translation id="8730621377337864115">Fet</translation>
-<translation id="730042046912793465">Això és un</translation>
-<translation id="2055363275850890030">Finestra privada</translation>
-<translation id="9133213713928851646">Brave no recorda el que fas en una Finestra Privada. Els llocs que visites no es mostraran al teu historial i les galetes desapareixeran quan hagis acabat. Les Finestres Privades no et fan completament anònim en línia.</translation>
-<translation id="5280085559200511517">Brave mai recorda què fas en una Finestra d'incògnit. Els llocs que visitis no apareixeran al teu historial. Les cookies, les dades dels formularis i les dades dels llocs desapareixeran un cop tanquis totes les finestres d'incògnit que tinguis obertes. Tingues en compte que la teva activitat encara podria ser visible per al teu proveïdor de serveis d'Internet, observadors passius de la xarxa o la teva empresa (si estàs fent servir un ordinador o xarxa de feina).</translation>
-<translation id="2517912602053665378">Per més privacitat, obre una finestra d'incògnit amb Tor.</translation>
-<translation id="8759753423332885148">Més informació.</translation>
-<translation id="8611976753572844841">Finestra privada amb connectivitat Tor</translation>
-<translation id="1645589858096839236">Brave no emmagatzema l'activitat de navegació d'una finestra privada. Amb la connectivitat Tor, és més difícil per als llocs veure la teva adreça IP veritable i per als observadors de xarxa veure quins llocs visites. Tot i això, si la teva seguretat personal depèn de mantenir l'anonimat, utilitza el navegador Tor.</translation>
-<translation id="7919374705736538787">Cerca Privadament amb</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">Amb la cerca privada, Brave utilitzarà DuckDuckGo per a cerques en Finestres Privades. DuckDuckGo no fa un seguiment del teu historial de cerca, de manera que pots cercar de manera privada.</translation>
-<translation id="1925197199485958903">En finestres privades amb Tor, DuckDuckGo és el motor de cerca predeterminat. Alguns dels altres cercadors populars són més difícils d'utilitzar amb Tor. DuckDuckGo no fa un seguiment de l'historial de cerca; amb Tor, ni tan sols saben la teva adreça IP.</translation>
-<translation id="4371533307685765155">Cerca amb DuckDuckGo</translation>
-<translation id="548478195417408221">Fes que les finestres privades siguin més privades</translation>
-<translation id="3294503279952534143">Aquesta finestra privada és més privada</translation>
-<translation id="6126226144537295436">amb Connectivitat Tor</translation>
-<translation id="8541421872680304667">Tor amaga la teva adreça IP dels llocs que visites, encaminant la teva navegació per diversos servidors Tor abans d'arribar a la teva destinació. Tor pot frenar la navegació i és possible que alguns llocs web no funcionin gens.</translation>
-<translation id="8897548669448660973">L'ús de finestres privades només canvia el que Brave fa al teu dispositiu; no canvia el comportament de ningú més. Tor amaga la teva adreça IP dels llocs que visites i fa que sigui més difícil, però no impossible, que el teu proveïdor d'Internet o el teu cap pugui veure els llocs que visites. Obre una finestra privada amb Tor des del menú o amb [[ key ]].</translation>
-<translation id="6975708438781948564">Saber més sobre Tor a Brave</translation>
-<translation id="4712050378540986986">Estat de Tor</translation>
-<translation id="1939334281379458295">Tor s'ha connectat correctament</translation>
+<translation id="1493864413507930903">Connexió Tor establerta</translation>
 <translation id="8030169304546394654">Sense connexió</translation>
 <translation id="2701204441419443612">Encara s'està connectant...</translation>
 <translation id="8813986611396294203">La xarxa Tor va una mica lenta</translation>
 <translation id="2795840524629682765">La connexió Tor ha fallat</translation>
-<translation id="9102894004288640876">Tor s'està connectant... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">Tens problemes per connectar-t'hi? Prova de <ph name="BEGIN_LINK"/>deshabilitar<ph name="END_LINK"/> la finestra d'incògnit a Tor i tornar-la a obrir a la configuració.</translation>
+<translation id="5156472750652749040">S'està inicialitzant el servei Tor <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">Obriu <ph name="BEGIN_LINK"/>Configuració Brave<ph name="END_LINK"/>, desactiveu la finestra privada amb Tor i torneu a activar-la.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>Encara teniu problemes?<ph name="END_BOLD"/> Probeu d'utilitzar <ph name="BEGIN_BRIDGES_LINK"/>ponts<ph name="END_BRIDGES_LINK"/> o <ph name="BEGIN_SUPPORT_LINK"/>contacteu amb el servei d'assistència<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">Contacta amb l'equip de suport.</translation>
+<translation id="408336132633586393">Finestra d'incògnit</translation>
+<translation id="3536812033901548623">Finestra Tor</translation>
+<translation id="4005777494997050678">Amaga la informació</translation>
+<translation id="6907033119777296762">Mostra la informació</translation>
+<translation id="944340256927461196">No deixa cap rastre al teu dispositiu</translation>
+<translation id="2063044449012253966">Els llocs que visitis en finestres d'incògnit no apareixeran al teu hostorial. Les cookies, les dades de forma i les dades del lloc desapareieran un cop es tanquin totes les finestres d'incògnit.</translation>
+<translation id="7395764193745523646">Visibilitat de navegació</translation>
+<translation id="8435098045013317895">Tingues en compte que, fins i tot si estàs en una finestra d'incògnit, la teva activitat en línia pot ser visible per al teu proveïdor d'internet, observadors de xarxa o la teva companyia (si utilitzes una màquina/xarxa de l'empresa).</translation>
+<translation id="809108739754887762">Seguretat i anonimat</translation>
+<translation id="2517912602053665378">Per més privacitat, obre una finestra d'incògnit amb Tor.</translation>
+<translation id="3084785415910541247">Sobre les finestres Tor</translation>
+<translation id="3834838357000243521">Amb la connectivitat Tor, és més difícil que els llocs vegin la teva adreça IP real i que els observadors de la xarxa vegin quins llocs visites.</translation>
+<translation id="198090922595821447">Si la teva seguretat personal depèn de mantenir l'anonimat, utilitza el navegador Tor.</translation>
 <translation id="4272382368346338917">Filtres addicionals</translation>
 <translation id="8949292968394988358">Advertiment: Si actives massa filtres, es degradarà el rendiment</translation>
 <translation id="8686201964111147748">Total d'anuncis i rastrejadors blocats:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">Això és una pàgina d'error. No es pot informar com a lloc trencat.</translation>
 <translation id="6367576083705149078">Si introdueixes la teva informació de contacte, aquesta serà emmagatzemada per a futurs informes.</translation>
 <translation id="6806248680442980382">Gràcies per ajudar a fer Brave millor per a tothom. Aquest informe només contindrà la informació necessària perquè puguem corregir aquest lloc.</translation>
+<translation id="8759753423332885148">Més informació.</translation>
 <translation id="8731661215617360873">Selecciona una opció</translation>
 <translation id="2805770823691782631">Detalls addicionals</translation>
 <translation id="8447940165862889275">(opcional)</translation>
@@ -350,6 +341,7 @@
 <translation id="3552003743293281224">Depòsits</translation>
 <translation id="3866249974567520381">Descripció</translation>
 <translation id="8605272644314973683">Recompenses de Brave és</translation>
+<translation id="8730621377337864115">Fet</translation>
 <translation id="298067735430872465">Guanys dels anuncis</translation>
 <translation id="1418534671788496616">Veure l'historial de dipòsits</translation>
 <translation id="3412655388715513818">Exclou aquest lloc</translation>
@@ -905,7 +897,7 @@ condicions d'ús <ph name="END_PROVIDER_TOU_LINK"/> i <ph name="BEGIN_PROVIDER_P
 <translation id="1939235910515558387">Comenceu amb la Cartera de Brave en qüestió de minuts.</translation>
 <translation id="5844138175312846408">Ja tens una cartera?</translation>
 <translation id="772643556080081594">Necessito una cartera només de vigilància</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave i el logotip de Brave són marques registrades de Brave Software, Inc. Altres noms de productes i logotips poden ser marques comercials de les seves respectives empreses. Tots els drets reservats.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave i el logotip de Brave són marques registrades de Brave Software, Inc. Altres noms de productes i logotips poden ser marques comercials de les seves respectives empreses. Tots els drets reservats.</translation>
 <translation id="7501957181231305652">o</translation>
 <translation id="375882617301124395">Fes una còpia de seguretat de la teva cartera de criptomoneda</translation>
 <translation id="5024543173656851695">Entenc que si perdo les meves paraules de recuperació, no podré accedir al meu criptomoneder</translation>
@@ -948,6 +940,11 @@ condicions d'ús <ph name="END_PROVIDER_TOU_LINK"/> i <ph name="BEGIN_PROVIDER_P
 <translation id="4362717653795263052">Restaura els principals comptes de criptomoneda</translation>
 <translation id="3038077262567136741">Introdueix la frase de recuperació per restaurar el teu compte de criptomonedes de la cartera de Brave.</translation>
 <translation id="955918646509748368">La frase de recuperació que has introduït no és vàlida.</translation>
+<translation id="7496330898672236908">Aquesta frase de recuperació no coincideix amb la teva cartera. Comprova la frase i torna-ho a provar.</translation>
+<translation id="3798792138617904098">Vols suprimir els comptes importats?</translation>
+<translation id="2960631345291747230">Els comptes importats no tenen cap còpia de seguretat amb la teva frase de recuperació. S'eliminaran de Brave Wallet i és possible que perdis l'accés als seus fons de manera permanent, tret que hagis fet una còpia de seguretat de les seves claus privades.</translation>
+<translation id="8898583604592472741">Suprimeix els comptes</translation>
+<translation id="1577629163207045190">Escriu "<ph name="CONFIRMATION_PHRASE"/>" per confirmar.</translation>
 <translation id="8107437138787377150">Enganxa la frase de recuperació del porta-retalls</translation>
 <translation id="4811736040444856406">Mostra la frase de recuperació</translation>
 <translation id="4359319875297001084">Vols importar del llegat de carteres de criptomoneda de Brave?</translation>
@@ -1048,6 +1045,8 @@ condicions d'ús <ph name="END_PROVIDER_TOU_LINK"/> i <ph name="BEGIN_PROVIDER_P
 <translation id="42126664696688958">Exporta</translation>
 <translation id="1366855498335432549">Diposita</translation>
 <translation id="3852653589653889099">Amaga el compte</translation>
+<translation id="7894551779794125350">Mostra el compte</translation>
+<translation id="4905092798795191201">Mostra</translation>
 <translation id="790104325876206743">Configuracions del compte</translation>
 <translation id="8856844353253421399">Última actualització fa <ph name="TIME_AGO"/></translation>
 <translation id="6322030314101903925">No hi ha cap actiu disponible</translation>
@@ -1085,13 +1084,6 @@ condicions d'ús <ph name="END_PROVIDER_TOU_LINK"/> i <ph name="BEGIN_PROVIDER_P
 <translation id="3586931643579894722">Oculta els detalls</translation>
 <translation id="7702907602086592255">Domini</translation>
 <translation id="3586752056660754651">Signa</translation>
-<translation id="4217653732094303705">Clau pública de xifratge</translation>
-<translation id="3484981968509595506">Una DApp està sol·licitant la teva clau pública de xifratge</translation>
-<translation id="2300240008330189182"><ph name="URL"/> sol·licita la clau de xifratge pública de la teva cartera. Si accedeixes a proporcionar aquesta clau, el lloc podrà compondre missatges xifrats per a tu.</translation>
-<translation id="3340247553212049934">Proporciona</translation>
-<translation id="1619778919922494944">Aquesta DApp voldria llegir aquest missatge per poder completar la teva sol·licitud</translation>
-<translation id="714506544401754321">Desencripta el missatge</translation>
-<translation id="5039804452771397117">Permet</translation>
 <translation id="9032898664193335413">Permets que aquesta aplicació gasti els teus <ph name="TOKEN_SYMBOL"/>?</translation>
 <translation id="854606191596163710">Concedint aquest permís estàs permetent que aquesta aplicació retiri els teus <ph name="VALUE"/> i automatitzi transaccions per tu.</translation>
 <translation id="8786100550345425552">Edita els permisos</translation>
@@ -1300,6 +1292,12 @@ condicions d'ús <ph name="END_PROVIDER_TOU_LINK"/> i <ph name="BEGIN_PROVIDER_P
 <translation id="4642769870132666012">Pròxima transacció</translation>
 <translation id="6917555475950364314">Transacció anterior</translation>
 <translation id="5305367377612487857">Rebutjar <ph name="QUEUE_LENGTH"/> transaccions</translation>
+<translation id="4710049353908799000">Estableix l'aprovació per a tots</translation>
+<translation id="2796975414977418832">Això permet que el gastador següent transfereixi tots els NFT que tens en aquesta col·lecció, inclosos els que rebis més endavant.</translation>
+<translation id="1056898198331236512">Advertiment</translation>
+<translation id="5152736799984934236">Vols donar a aquest lloc accés a tots els teus NFT?</translation>
+<translation id="8574800409133185056">Estàs a punt de permetre que <ph name="ADDRESS"/> transfereixi tots els NFT d'aquesta cartera, inclosos els que rebis més endavant.</translation>
+<translation id="6303123556343351243">Confirma igualment</translation>
 <translation id="4378475168089649292">Cadena de blocs</translation>
 <translation id="1904295039023858291">Token estàndard</translation>
 <translation id="9033453977881595182">ID del token</translation>
@@ -1739,7 +1737,6 @@ condicions d'ús <ph name="END_PROVIDER_TOU_LINK"/> i <ph name="BEGIN_PROVIDER_P
 <translation id="9136462955850040542">Compatible amb les NFT a Solana (SPL) i Ethereum (ERC-721).</translation>
 <translation id="137671950541962857">Recopilat</translation>
 <translation id="8849001918648564819">Amagat</translation>
-<translation id="4905092798795191201">Mostra</translation>
 <translation id="6167809958646114660">No ho mostris a la cartera</translation>
 <translation id="6948667383954749033">Marca com no brossa</translation>
 <translation id="5810047320613496595">Brossa</translation>
@@ -1897,6 +1894,19 @@ condicions d'ús <ph name="END_PROVIDER_TOU_LINK"/> i <ph name="BEGIN_PROVIDER_P
 <translation id="1591562245178063882">Aquest mes</translation>
 <translation id="2781977263564899470">Obtén la targeta física</translation>
 <translation id="3388543273143324626">Utilitza-la en botigues i caixers automàtics</translation>
+<translation id="1985213995572254005">Verifica la targeta</translation>
+<translation id="2337014485668045971">Abans que puguis veure els números de la targeta o gastar amb la teva targeta de Recompenses de Brave, Brave ha de confirmar la teva identitat. Això porta uns 2 minuts.</translation>
+<translation id="2132090614799678284">Necessari per emetre la targeta</translation>
+<translation id="2354133342061642694">La mateixa verificació d'identitat que per a qualsevol targeta de dèbit, perquè només tu puguis gastar el saldo de Recompenses de Brave.</translation>
+<translation id="2340304584696196212">Document d'identitat amb foto i un selfie</translation>
+<translation id="7719863206024859058">Introdueix algunes dades, fes una foto del passaport o del carnet de conduir i fes-te un selfie.</translation>
+<translation id="7244819353903542664">Continua en una pestanya nova</translation>
+<translation id="3250021779826199434">Acaba el procés allà i, després, torna a obrir la Cartera de Brave. Quan la verificació s'aprovi, es desbloquejaran els números d'aquesta targeta.</translation>
+<translation id="2605643000790781969">El teu navegador. La teva cartera. Els teus diners.</translation>
+<translation id="1926189282107219647">La Cartera de Brave reuneix les teves targetes, cripto i Recompenses. La teva targeta de Recompenses de Brave funciona a qualsevol lloc on s'accepti Mastercard. La cartera d'autocustòdia és compatible amb Ethereum, cadenes EVM, Solana, Filecoin, bitcoin i més.</translation>
+<translation id="983684149370309991">Comença amb un compte nou</translation>
+<translation id="4607493634052853691">Configura la Cartera de Brave en qüestió de minuts.</translation>
+<translation id="7030074826345647106">Importa una frase de recuperació de qualsevol cartera.</translation>
 <translation id="3155170474926428993">Llançador de Tor</translation>
 <translation id="3745016858329272300">Informació general</translation>
 <translation id="4045404575593562245">Esdeveniments de control de Tor</translation>
@@ -2241,13 +2251,12 @@ condicions d'ús <ph name="END_PROVIDER_TOU_LINK"/> i <ph name="BEGIN_PROVIDER_P
 <translation id="3934503473603661122">Hola, soc en Leo, un assistent d'IA de Brave. Tinc la tecnologia Grok 4.7, el model de raonament d'avantguarda de xAI a Amazon Bedrock. Grok 4.7 es proporciona mitjançant la infraestructura segura d'AWS de Brave.<ph name="LINK_BEFORE"/>Més informació<ph name="LINK_AFTER"/></translation>
 <translation id="8983215701788462580">Hola, soc en Leo, un assistent d'IA de Brave. Tinc la tecnologia GPT Luna, el model ràpid i de baixa latència d'OpenAI a Amazon Bedrock. GPT Luna es proporciona mitjançant la infraestructura segura d'AWS de Brave.<ph name="LINK_BEFORE"/>Més informació<ph name="LINK_AFTER"/></translation>
 <translation id="5278969721580944810">Hola, soc en Leo, un assistent d'IA de Brave. Tinc la tecnologia GPT 5.6 Terra, el model de producció equilibrat d'OpenAI a Amazon Bedrock Mantle. GPT 5.6 Terra es proporciona mitjançant la infraestructura segura d'AWS de Brave.<ph name="LINK_BEFORE"/>Més informació<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">Hola, soc en Leo, un assistent d'IA de Brave. Tinc la tecnologia Mistral Large, un model creat per Mistral per ser eficient i aplicable a molts casos d'ús. Mistral Large s'allotja als servidors de Brave mitjançant la nostra pròpia infraestructura segura.<ph name="LINK_BEFORE"/>Més informació<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">Hola, soc en Leo. Estic en un servidor intermedi de Brave i funciono amb Claude Haiku, un model creat per Anthropic per permetre tasques de conversa i de processament de textos. Claude Haiku s'allotja als servidors de Brave mitjançant la nostra pròpia infraestructura segura.<ph name="LINK_BEFORE"/>Per a més informació<ph name="LINK_AFTER"/></translation>
 <translation id="5475035333915581972">Hola, soc en Leo, un assistent d'IA de Brave. Tinc la tecnologia Qwen 3.8 Flash Next, un model creat per Alibaba Cloud per ser eficient i aplicable a molts casos d'ús. Qwen 3.8 Flash Next s'allotja als servidors de Brave mitjançant la nostra pròpia infraestructura segura.<ph name="LINK_BEFORE"/>Més informació<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">Hola, soc en Leo, un assistent d'IA de Brave. Tinc la tecnologia Deepseek V3.2, un model creat per Deepseek per ser eficient i aplicable a molts casos d'ús. Deepseek V3.2 s'allotja als servidors de Brave mitjançant la nostra pròpia infraestructura segura.<ph name="LINK_BEFORE"/>Més informació<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">Hola, soc en Leo, un assistent d'IA de Brave. Tinc la tecnologia GLM 5.3, un model creat per Z.ai per ser eficient i aplicable a molts casos d'ús. GLM 5.3 s'allotja als servidors de Brave mitjançant la nostra pròpia infraestructura segura.<ph name="LINK_BEFORE"/>Més informació<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">Hola, soc en Leo. Estic en un servidor intermedi de Brave i funciono amb Claude Opus, un model creat per Anthropic per permetre tasques de conversa i de processament de textos. Claude Opus s'allotja als servidors de Brave mitjançant la nostra pròpia infraestructura segura.<ph name="LINK_BEFORE"/>Per a més informació<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">Hola, soc en Leo, un assistent d'IA de Brave. Tinc la tecnologia GPT OSS 120B, un model creat per OpenAI per ser eficient i aplicable a molts casos d'ús. GPT OSS 120B s'allotja als servidors de Brave mitjançant la nostra pròpia infraestructura segura.<ph name="LINK_BEFORE"/>Més informació<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">Hola, soc en Leo, un assistent d'IA de Brave. Tinc la tecnologia Kimi K2.5, un model creat per Moonshot AI per ser eficient i aplicable a molts casos d'ús. Kimi K2.5 s'allotja als servidors de Brave mitjançant la nostra pròpia infraestructura segura.<ph name="LINK_BEFORE"/>Més informació<ph name="LINK_AFTER"/></translation>
-<translation id="3484076625906498634">Hola, soc en Leo, un assistent d'IA de Brave. Tinc la tecnologia Nemotron Nano 3 30B, un model creat per NVIDIA per ser eficient i aplicable a molts casos d'ús. Nemotron Nano 3 30B s'allotja als servidors de Brave mitjançant la nostra pròpia infraestructura segura.<ph name="LINK_BEFORE"/>Més informació<ph name="LINK_AFTER"/></translation>
 <translation id="2965634373697869601">Hola, soc en Leo, un assistent d'IA de Brave. Tinc la tecnologia Brave Ocelot, un model creat per Brave per resumir pàgines web. Brave Ocelot s'allotja als servidors de Brave mitjançant la nostra pròpia infraestructura segura.<ph name="LINK_BEFORE"/>Més informació<ph name="LINK_AFTER"/></translation>
 <translation id="963346402440669081">Premium</translation>
 <translation id="5807427080183870259">Local</translation>
@@ -2387,8 +2396,8 @@ condicions d'ús <ph name="END_PROVIDER_TOU_LINK"/> i <ph name="BEGIN_PROVIDER_P
 <translation id="7465032796278724624">Verificadament privat amb NEAR AI TEE</translation>
 <translation id="8782867266498869301">El model canvia dinàmicament per utilitzar el més adequat per a la tasca</translation>
 <translation id="7348809809749151120">Ràpid • Cercador</translation>
+<translation id="7711013627639951065">Ràpid • Cercador • Visió • Eines</translation>
 <translation id="3213834013136637671">Cercador • Visió</translation>
-<translation id="2793458212460902934">Ràpid • Cercador • Eines</translation>
 <translation id="5276681919620506371">Cercador • Eines</translation>
 <translation id="7434375176361995333">Resums • Ràpid</translation>
 <translation id="3965507912994218570">Configuració de Leo</translation>
@@ -2449,6 +2458,7 @@ condicions d'ús <ph name="END_PROVIDER_TOU_LINK"/> i <ph name="BEGIN_PROVIDER_P
 <translation id="6671495933530132209">Copia la imatge</translation>
 <translation id="6864459304226931083">Descarrega la imatge</translation>
 <translation id="6323406350879995440">Obre en una pestanya</translation>
+<translation id="7937103756031239024">Baixa tots els fitxers</translation>
 <translation id="6332876390231524389">Contingut de la pestanya actual</translation>
 <translation id="6397861830483632092">Obrir pestanyes…</translation>
 <translation id="802080272588201037">Adreces d'interès…</translation>
@@ -2461,6 +2471,8 @@ condicions d'ús <ph name="END_PROVIDER_TOU_LINK"/> i <ph name="BEGIN_PROVIDER_P
 <translation id="6287023598025162715">Nova conversa</translation>
 <translation id="7230502562132448519">Filtra les converses</translation>
 <translation id="821070843380699990">Prova una altra consulta</translation>
+<translation id="241415280196701326">Espais de treball recents</translation>
+<translation id="5388053981690151266">Nova conversa en aquest espai de treball</translation>
 <translation id="7097822247923237815">Xat temporal</translation>
 <translation id="7481750859362986254">Aquest xat no es guardarà al teu historial ni utilitzarà cap de les personalitzacions o records de Leo.</translation>
 <translation id="4238305333951712482">Memòria actualitzada: <ph name="MEMORY_CONTENT"/></translation>
@@ -2485,7 +2497,9 @@ condicions d'ús <ph name="END_PROVIDER_TOU_LINK"/> i <ph name="BEGIN_PROVIDER_P
 <translation id="8266605059880650542">Anotant informació sobre la pàgina per a més tard</translation>
 <translation id="5103625298494362646">El mode agent funciona amb models que admeten eines. Els models no compatibles s’amaguen d’aquesta llista.</translation>
 <translation id="3397808797783614750">Habilitar la navegació automàtica mitjançant IA pot causar conseqüències perjudicials i no desitjades per a la vostra privadesa, finances i comunicacions en línia. <ph name="LINK_BEFORE"/>Més informació<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Navegació de Leo IA</translation>
 <translation id="4522025297473237294">Avís de seguretat</translation>
+<translation id="717245811623757038">Sol·licitud de permís per a l'eina</translation>
 <translation id="6077070599873946984">Brave IA necessita el teu permís per a: <ph name="TOOL_LABEL"/></translation>
 <translation id="908175046303050847">Brave AI vol executar **<ph name="TOOL_NAME"/>** a **<ph name="SITE_ORIGIN"/>**</translation>
 <translation id="4163837693685963037">S'ha detectat que l'operació podria no coincidir amb la vostra sol·licitud:</translation>
@@ -2618,6 +2632,8 @@ condicions d'ús <ph name="END_PROVIDER_TOU_LINK"/> i <ph name="BEGIN_PROVIDER_P
 <translation id="2910653812138226931">La publicitat de la pàgina de nova pestanya ajuda a mantenir Brave gratuït. Si utilitzes <ph name="SITE_NAME"/>, estàs donant suport a la missió de Brave. Desactiva-la en qualsevol moment. <ph name="LINK_BEGIN"/>Més informació<ph name="LINK_END"/>.</translation>
 <translation id="5810241219736298115">La publicitat de la pàgina de nova pestanya ajuda a mantenir Brave gratuït. Si la utilitzes, estàs donant suport a la missió de Brave. <ph name="LINK_BEGIN"/>Més informació<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">ESTADÍSTIQUES</translation>
+<translation id="1368293912421988271">Patrocinat</translation>
+<translation id="149263073689134304">Ajuda a donar suport a la missió de Brave de construir una web independent i centrada en l'usuari amb els anuncis patrocinats. Mesurem el rendiment dels anuncis de manera privada, sense identificar-te. <ph name="LINK_BEGIN"/>Més informació/Opcions per desactivar-ho<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Videotrucades xifrades amb Converses de Brave</translation>
 <translation id="2671474274417808910">Trucades on la privacitat és la prioritat</translation>
 <translation id="2100665198270190500">PARLA</translation>
@@ -2670,6 +2686,7 @@ condicions d'ús <ph name="END_PROVIDER_TOU_LINK"/> i <ph name="BEGIN_PROVIDER_P
 <translation id="1896472873031845605">Configuració global</translation>
 <translation id="7205939464631857223">Esborrar tots els elements bloquejats</translation>
 <translation id="3440043456924990296">Paràmetres gestionats per l'organització</translation>
+<translation id="5039804452771397117">Permet</translation>
 <translation id="7053983685419859001">Bloqueja</translation>
 <translation id="5716230673298034837">Permet tot</translation>
 <translation id="5279600392753459966">Bloqueja-ho tot</translation>
@@ -2952,6 +2969,7 @@ Connecteu-vos-hi ara mateix!</translation>
 <translation id="7858444547014304753">ID de compra no vàlid</translation>
 <translation id="2016076837307423164">No s'han pogut obtenir les credencials</translation>
 <translation id="3890481923176188801">No s'ha trobat la compra</translation>
+<translation id="8025164445716957021">Resum de Brave</translation>
 <translation id="5713644099811900409">Compte de Brave</translation>
 <translation id="2906576968270573525">Inicia sessió o crea un compte de Brave</translation>
 <translation id="6972754398087986839">Comença</translation>

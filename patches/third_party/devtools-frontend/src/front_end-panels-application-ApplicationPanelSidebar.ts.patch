@@ -1,12 +1,13 @@
 diff --git a/front_end/panels/application/ApplicationPanelSidebar.ts b/front_end/panels/application/ApplicationPanelSidebar.ts
-index 0ea24130128e2093af7ab77d2e392e0931868c40..8a17cc431777e833bde93b0db0d57141677e32f7 100644
+index 7a412f766d4ee27751a01c4f8b4963f9e7bf520c..2dd3b67348ec5cb26f467d609097db2e4f0e9414 100644
 --- a/front_end/panels/application/ApplicationPanelSidebar.ts
 +++ b/front_end/panels/application/ApplicationPanelSidebar.ts
-@@ -562,6 +562,7 @@ export class ApplicationPanelSidebar extends UI.Widget.VBox implements SDK.Targe
-         },
-         {scoped: true});
-     this.contentElement.style.contain = 'layout style';
-+    storageTreeElement.removeChild(this.trustTokensTreeElement); [this.backgroundFetchTreeElement, this.backgroundSyncTreeElement, this.periodicBackgroundSyncTreeElement, this.reportingApiTreeElement].forEach(e => backgroundServiceTreeElement.removeChild(e));
-   }
+@@ -576,6 +576,8 @@ export class ApplicationPanelSidebar extends UI.Widget.VBox implements SDK.Targe
  
-   private addSidebarSection(title: string, jslogContext: string): UI.TreeOutline.TreeElement {
+     // Render synchronously so that `<devtools-tree>` queues its mutation observer callback to attach
+     // the section tree items and their children before our post-attach microtask below runs.
++    const braveHidden = new Set<UI.TreeOutline.TreeElement>([this.trustTokensTreeElement, this.backgroundFetchTreeElement, this.backgroundSyncTreeElement, this.periodicBackgroundSyncTreeElement]);
++    [this.#storageChildren, this.#backgroundServiceChildren].forEach(c => c.splice(0, c.length, ...c.filter(e => !braveHidden.has(e))));
+     this.performUpdate();
+ 
+     const selection = this.panel.lastSelectedItemPath();

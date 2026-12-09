@@ -10,6 +10,8 @@
 
 #include "base/values.h"
 #include "brave/components/brave_shields/core/common/brave_shield_utils.h"
+#include "brave/components/psst/buildflags/buildflags.h"
+#include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/ui/webui/settings/site_settings_helper.h"
 #include "chrome/test/base/testing_browser_process.h"
 #include "chrome/test/base/testing_profile.h"
@@ -82,6 +84,14 @@ class BraveSiteSettingsHandlerTest : public testing::Test {
                                                        pattern_string);
   }
 
+  void RemoveNonModelData(const std::vector<url::Origin>& origins) {
+    handler_->RemoveNonModelData(origins);
+  }
+
+  HostContentSettingsMap* settings_map() {
+    return HostContentSettingsMapFactory::GetForProfile(profile_.get());
+  }
+
  private:
   std::unique_ptr<BraveSiteSettingsHandler> handler_;
   content::BrowserTaskEnvironment browser_task_environment;
@@ -151,4 +161,28 @@ TEST_F(BraveSiteSettingsHandlerTest, IsPatternValidForBraveContentType) {
   EXPECT_TRUE(IsPatternValidForBraveContentType(ContentSettingsType::COOKIES,
                                                 "[*.].nytimes.com"));
 }
+
+#if BUILDFLAG(ENABLE_PSST)
+TEST_F(BraveSiteSettingsHandlerTest, RemoveNonModelDataClearsPsstSettings) {
+  const GURL kRemoved("https://brave.com");
+  const GURL kKept("https://nytimes.com");
+
+  for (const auto& url : {kRemoved, kKept}) {
+    settings_map()->SetWebsiteSettingDefaultScope(
+        url, url, ContentSettingsType::BRAVE_PSST,
+        base::Value(base::DictValue().Set("infobar_shown_counter", 1)));
+  }
+
+  RemoveNonModelData({url::Origin::Create(kRemoved)});
+
+  EXPECT_FALSE(settings_map()
+                   ->GetWebsiteSetting(kRemoved, kRemoved,
+                                       ContentSettingsType::BRAVE_PSST)
+                   .is_dict());
+  EXPECT_TRUE(
+      settings_map()
+          ->GetWebsiteSetting(kKept, kKept, ContentSettingsType::BRAVE_PSST)
+          .is_dict());
+}
+#endif  // BUILDFLAG(ENABLE_PSST)
 }  // namespace settings

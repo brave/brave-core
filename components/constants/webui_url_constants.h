@@ -29,6 +29,7 @@ inline constexpr char kRewardsInternalsHost[] = "rewards-internals";
 inline constexpr char kWelcomeHost[] = "welcome";
 inline constexpr char kWelcomeURL[] = "chrome://welcome/";
 inline constexpr char kWelcomeJS[] = "brave_welcome.js";
+inline constexpr char kBraveWelcomePageHost[] = "welcome-new";
 inline constexpr char kBraveNewTabJS[] = "brave_new_tab.js";
 inline constexpr char kBraveNewsHost[] = "news";
 inline constexpr char kBraveNewsURL[] = "chrome-untrusted://news/";

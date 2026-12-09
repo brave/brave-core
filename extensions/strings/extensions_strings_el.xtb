@@ -37,7 +37,6 @@
 <translation id="2327492829706409234">Ενεργοποίηση εφαρμογής</translation>
 <translation id="2350172092385603347">Χρησιμοποιήθηκε τοπική προσαρμογή, όμως δεν καθορίστηκε η τιμή "default_locale" στη δήλωση.</translation>
 <translation id="2576842806987913196">Υπάρχει ήδη ένα αρχείο CRX με αυτό το όνομα.</translation>
-<translation id="8808478386290700967">Brave Web Store</translation>
 <translation id="2678063897982469759">Εκ νέου ενεργοποίηση</translation>
 <translation id="2743583586211388067">Η πρόσβαση σε αυτή την επέκταση έχει αποκλειστεί σύμφωνα με την πολιτική κινδύνου του οργανισμού σας για τις επεκτάσεις.</translation>
 <translation id="2766161002040448006">Άδεια γονέα</translation>
@@ -136,4 +135,5 @@
 <translation id="9102610709270966160">Ενεργοποίηση επέκτασης</translation>
 <translation id="93766956588638423">Επιδιόρθωση επέκτασης</translation>
 <translation id="941543339607623937">Μη έγκυρο ιδιωτικό κλειδί.</translation>
+<translation id="8808478386290700967">Διαδικτυακό κατάστημα</translation>
 </translationbundle>

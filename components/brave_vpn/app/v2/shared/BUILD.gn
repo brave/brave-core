@@ -9,15 +9,61 @@ assert(enable_brave_vpn_v2_apps)
 
 static_library("shared") {
   sources = [
+    "app_base.cc",
+    "app_base.h",
     "app_utils.cc",
     "app_utils.h",
+    "client_process_identity.cc",
+    "client_process_identity.h",
+    "client_registry_base.cc",
+    "client_registry_base.h",
+    "client_session_base.cc",
+    "client_session_base.h",
+    "helper_utils.cc",
+    "helper_utils.h",
+    "shutdown_handlers.cc",
+    "shutdown_handlers.h",
     "switches.h",
   ]
 
-  deps = [ "//base" ]
+  public_deps = [
+    "//base",
+    "//brave/components/brave_vpn/common/mojom:handshake",
+    "//components/named_mojo_ipc_server",
+    "//mojo/public/cpp/bindings",
+    "//mojo/public/cpp/platform",
+  ]
+
+  deps = [ "//brave/components/brave_vpn/common/v2:branding_buildflags" ]
 
   if (is_mac) {
-    sources += [ "app_utils_mac.cc" ]
+    sources += [
+      "mac/app_utils_mac.cc",
+      "mac/client_process_identity_mac.cc",
+    ]
+
+    deps += [ "//brave/components/brave_vpn/common/v2:common" ]
+
+    libs = [ "bsm" ]
+  }
+
+  if (is_win) {
+    sources += [
+      "win/client_process_identity_win.cc",
+      "win/shutdown_handlers_win.cc",
+    ]
+  }
+
+  if (is_posix) {
+    sources += [ "posix/shutdown_handlers_posix.cc" ]
+  }
+
+  if (is_linux) {
+    sources += [
+      "linux/client_process_identity_linux.cc",
+      "linux/client_process_identity_linux_internal.cc",
+      "linux/client_process_identity_linux_internal.h",
+    ]
   }
 }
 
@@ -36,7 +82,7 @@ static_library("crashrpt") {
   ]
 
   if (is_win) {
-    sources += [ "crash_reporter_client_win.cc" ]
+    sources += [ "win/crash_reporter_client_win.cc" ]
 
     deps += [
       "//components/crash/core/app:crash_export_thunks",
@@ -45,23 +91,59 @@ static_library("crashrpt") {
   }
 
   if (is_posix) {
-    sources += [ "crash_reporter_client_posix.cc" ]
+    sources += [ "posix/crash_reporter_client_posix.cc" ]
     data_deps = [ "//components/crash/core/app:chrome_crashpad_handler" ]
   }
+}
+
+source_set("test_support") {
+  testonly = true
+
+  sources = [
+    "test/client_registry_test_environment.cc",
+    "test/client_registry_test_environment.h",
+    "test/fake_client_peer.h",
+    "test/fake_client_process_identity.cc",
+    "test/fake_client_process_identity.h",
+  ]
+
+  public_deps = [
+    ":shared",
+    "//base",
+    "//base/test:test_support",
+    "//brave/components/brave_vpn/common/mojom:handshake",
+    "//components/named_mojo_ipc_server:test_support",
+    "//mojo/public/cpp/bindings",
+    "//mojo/public/cpp/platform",
+  ]
+
+  deps = [ "//testing/gtest" ]
 }
 
 source_set("unit_tests") {
   testonly = true
   sources = [
+    "app_base_unittest.cc",
     "app_utils_unittest.cc",
+    "client_process_identity_unittest.cc",
+    "client_registry_base_unittest.cc",
+    "client_session_base_unittest.cc",
     "crash_reporter_client_unittest.cc",
+    "helper_utils_unittest.cc",
+    "shutdown_handlers_unittest.cc",
   ]
+
+  if (is_linux) {
+    sources += [ "linux/client_process_identity_linux_internal_unittest.cc" ]
+  }
 
   deps = [
     ":crashrpt",
     ":shared",
+    ":test_support",
     "//base",
     "//base/test:test_support",
+    "//mojo/public/cpp/platform",
     "//testing/gtest",
   ]
 }

@@ -1,8 +1,16 @@
 diff --git a/chrome/browser/ui/views/extensions/extensions_menu_item_view.cc b/chrome/browser/ui/views/extensions/extensions_menu_item_view.cc
-index 1a2736bc3f4a824ee4fbb7c2bcf1f557d6ffac93..b40a08b454f1fce087c103a1a4be89fdd41a5a43 100644
+index b0873f82fce4580c734e50bc42141a176b847d97..9fdc771b5aebe80f13a95d4a716da65d067aecec 100644
 --- a/chrome/browser/ui/views/extensions/extensions_menu_item_view.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_menu_item_view.cc
-@@ -151,14 +151,14 @@ ExtensionMenuItemView::ExtensionMenuItemView(
+@@ -11,6 +11,7 @@
+ #include "base/functional/bind.h"
+ #include "base/metrics/user_metrics.h"
+ #include "base/metrics/user_metrics_action.h"
++#include "brave/components/vector_icons/vector_icons.h"
+ #include "build/build_config.h"
+ #include "chrome/app/vector_icons/vector_icons.h"
+ #include "chrome/browser/profiles/profile.h"
+@@ -153,14 +154,14 @@ ExtensionMenuItemView::ExtensionMenuItemView(
                                   ui::ImageModel::FromVectorIcon(
                                       features::IsRoundedIconsEnabled()
                                           ? kMoreVertIcon

@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>。
 または後で<ph name="SETTINGS_EXTENIONS_LINK"/>から変更できます。</translation>
 <translation id="6229752134959014186">Widevineの詳細について</translation>
+<translation id="3318169548229684688">このデバイスで音声を処理するために、音声認識モデル(<ph name="DOWNLOAD_SIZE"/>)をダウンロードする</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/>が次の許可を求めています:</translation>
 <translation id="3218385319396786393">このページで自動再生がブロックされました</translation>
 <translation id="4988333904713528597"><ph name="HOST"/> で自動再生を常に許可する。</translation>
@@ -90,6 +91,9 @@
 <translation id="2638041073279639246">Torのプライベートウィンドウでリンクを開きます</translation>
 <translation id="3425600262621021599">Torのプライベートウィンドウで Brave内のリンクを開く</translation>
 <translation id="474217410105706308">タブをミュート</translation>
+<translation id="9157697743260533322">すべてのユーザーの自動更新を設定できませんでした(事前チェックの起動エラー: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">すべてのユーザーの自動更新を設定できませんでした(事前チェックの実行エラー: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">エラーの詳細:</translation>
 <translation id="2804710924397009224">Brave Rewards アイコンを非表示にします</translation>
 <translation id="5029193871181468990">Brave Rewardsアイコンを非表示にする</translation>
 <translation id="2808103541110899519">Braveウォレットのアイコンを非表示</translation>
@@ -415,6 +419,8 @@
 <translation id="3718176486689879621">コンテナは、Cookie、キャッシュ、サイトストレージなどの閲覧データを別々のコンテキストに分離する、色分けされたブラウザタブです。<ph name="BEGIN_LINK"/>詳細<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">コンテナを有効にする</translation>
 <translation id="4858772568604670131">コンテナに常にミニアイコンを使用する</translation>
+<translation id="2150010384574112029">新しいタブを開くコンテナ</translation>
+<translation id="6240821072888636753">毎回確認</translation>
 <translation id="7773735778926921278">新しいコンテナを追加</translation>
 <translation id="8900907990448657776">コンテナを編集</translation>
 <translation id="7900511996284443779">コンテナを削除</translation>
@@ -610,6 +616,8 @@
 <translation id="3540231253392253941">プッシュメッセージングにGoogleサービスを使用</translation>
 <translation id="2224032129673914306">セマンティック履歴検索</translation>
 <translation id="6045998903985162478">アクセスしたページにインデックスを付けて、履歴、開いているタブ、Leoで簡単に見つけられるようにします。</translation>
+<translation id="3962946446120925966">デバイス上の音声認識</translation>
+<translation id="6408242130028978631">音声認識モデル(<ph name="DOWNLOAD_SIZE"/>)をダウンロードして、サイトがこのデバイス上で音声を処理できるようにします。モデルを削除するには、この設定をオフにしてください。</translation>
 <translation id="5813105074916486721">ローカル履歴の保持期間</translation>
 <translation id="5671611745062206644">Braveが閲覧履歴をローカルに保存する期間</translation>
 <translation id="7184510058087008090">1日</translation>
@@ -623,7 +631,7 @@
 <translation id="933652931229970927">診断レポートを自動送信する</translation>
 <translation id="8868426106596092089">Braveブラウザのクラッシュやフリーズ時に診断レポートを自動送信し、Brave製品の安定性向上に貢献します。</translation>
 <translation id="4891600875049212418">機密性の高いサイトを訪問する場合はOTRモードに切り替える</translation>
-<translation id="1022603984240541480">対応サイトでプライバシー設定チューニングの通知を表示</translation>
+<translation id="377654578483958889">対応サイトでプライバシー設定チューニングの通知を表示</translation>
 <translation id="3528176629974273019">Braveがサイト固有のプライバシー設定を自動的に提案（および調整）できるようにします。</translation>
 <translation id="2740687181110647855">プライバシー設定調整ツール</translation>
 <translation id="509873765238158442">Microsoft Recallをブロック</translation>
@@ -791,8 +799,6 @@
 <translation id="811745063252080651">CAPTCHAを解いて、ブリッジをリクエストしてください。</translation>
 <translation id="6936835573742749135">CAPTCHAを要求できません。後で再試行してください。</translation>
 <translation id="2653659639078652383">送信</translation>
-<translation id="1294350054292274934">Torウィンドウで.onionアドレスのみを解決</translation>
-<translation id="4745128937437681681">OnionサービスはTorウィンドウの外では利用できません。</translation>
 <translation id="6305528566126073902">Widevineデジタル著作権管理 (DRM) コンポーネントを使用して、保護されたストリーミング動画と他のコンテンツをブラウザで表示しましょう。</translation>
 <translation id="1314131187310290315">Manifest V2拡張機能</translation>
 <translation id="2488433650767270565">以下のManifest V2拡張機能はChrome Web Storeから削除されますが、Braveでは引き続きサポートされています。ダウンロードとインストール、またはアンインストールするには、トグルします。</translation>
@@ -814,7 +820,6 @@
 <translation id="6942354363301686374">拡張機能（フォールバックなし）</translation>
 <translation id="702381242110464396">拡張機能（Braveウォレットのフォールバック）</translation>
 <translation id="4718664830805652430">デフォルトのベース通貨</translation>
-<translation id="7992507032049865603">デフォルトのベース暗号資産通貨</translation>
 <translation id="3044369626313583722">Braveウォレットボタンを表示する</translation>
 <translation id="7568430944629653319">NFTディスカバリーを有効にする</translation>
 <translation id="970496996377628529">サードパーティーAPIを使用し、所有するNFTを自動的にウォレットに表示します。</translation>
@@ -1020,4 +1025,9 @@
 <translation id="6578040791557152233">カスタムプロフィール画像をアップロード</translation>
 <translation id="9222124079546967592">カスタムプロフィール画像を削除</translation>
 <translation id="6058660912941570282">Braveはこのファイルを使用できません。別の画像を選択して再度お試しください。</translation>
+<translation id="378611282717571199">"<ph name="SEARCH_QUERY"/>" に最も一致する結果</translation>
+<translation id="4785998536350006000">"<ph name="SEARCH_QUERY"/>" を検索中</translation>
+<translation id="4445964943162061557">これは試験運用中の機能であり、常に正しい結果が得られるとは限りません。</translation>
+<translation id="1755255740225670707">最も一致する結果</translation>
+<translation id="8445477278091207244">最も一致する結果</translation>
 </translationbundle>

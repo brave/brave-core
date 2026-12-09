@@ -1,48 +1,28 @@
 diff --git a/chrome/browser/ui/views/tabs/common/tab_group_style.cc b/chrome/browser/ui/views/tabs/common/tab_group_style.cc
-index 9edd4733056efa86f83583f2b47a99d40e4dbd59..9529683b9ebe385a8daec8d5f9fbee5c80dffffd 100644
+index 4dad7420c3eeaaa31fab52f2266e95420d09e9b2..bf407b0350895872d0b5084a3907379029326c59 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_group_style.cc
 +++ b/chrome/browser/ui/views/tabs/common/tab_group_style.cc
-@@ -36,6 +36,10 @@ int TabGroupStyle::GetTabGroupOverlapAdjustment() {
+@@ -8,6 +8,7 @@
+ 
+ #include "base/i18n/rtl.h"
+ #include "chrome/browser/ui/layout_constants.h"
++#include "chrome/browser/ui/tabs/features.h"
+ #include "chrome/browser/ui/tabs/tab_style.h"
+ #include "chrome/browser/ui/ui_features.h"
+ #include "chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.h"
+@@ -102,11 +103,15 @@ int TabGroupStyle::GetHeaderHeight(bool in_focused_state) {
  
  // static
- int TabGroupStyle::GetChipCornerRadius(TabStripOrientation orientation) {
-+  if (tabs::HorizontalTabsUpdateEnabled() &&
-+      orientation == TabStripOrientation::kHorizontal) {
-+    return tabs::kTabBorderRadius;
-+  }
-   return orientation == TabStripOrientation::kHorizontal
-              ? kCornerRadius
-              : kVerticalCornerRadius;
-@@ -50,6 +54,9 @@ int TabGroupStyle::GetFocusedChipCornerRadius(TabStripOrientation orientation) {
- 
- // static
- int TabGroupStyle::GetEmptyChipSize() {
-+  if (tabs::HorizontalTabsUpdateEnabled()) {
-+    return tabs::GetHorizontalTabHeight();
-+  }
-   return kEmptyChipSize;
- }
- 
-@@ -60,6 +67,10 @@ int TabGroupStyle::GetFocusedChipHeight() {
- 
- // static
- gfx::Point TabGroupStyle::GetTitleChipOffset(std::optional<int> chip_height) {
-+  if (tabs::HorizontalTabsUpdateEnabled()) {
-+    return gfx::Point(tabs::kHorizontalTabInset,
-+                      tabs::GetHorizontalTabVerticalSpacing());
-+  }
+ gfx::Point TabGroupStyle::GetHeaderOffset(std::optional<int> header_height) {
++  gfx::Point offset = [&]() -> gfx::Point {
    const int total_space =
        GetLayoutConstant(LayoutConstant::kTabStripHeight) -
-       chip_height.value_or(GetEmptyChipSize()) -
-@@ -70,6 +81,11 @@ gfx::Point TabGroupStyle::GetTitleChipOffset(std::optional<int> chip_height) {
+       header_height.value_or(GetHeaderHeight(/*in_focused_state=*/false)) -
+       GetLayoutConstant(LayoutConstant::kTabstripToolbarOverlap);
+   return gfx::Point(GetLeadingGroupHeaderPadding(), total_space / 2);
++  }();
++  offset.set_x(tabs::GetHorizontalTabInset());
++  return offset;
+ }
+ 
  // static
- gfx::Insets TabGroupStyle::GetInsetsForHeaderChip(
-     TabStripOrientation orientation) {
-+  if (tabs::HorizontalTabsUpdateEnabled() &&
-+      orientation == TabStripOrientation::kHorizontal) {
-+    return gfx::Insets::VH(tabs::GetTabGroupTitleVerticalInset(),
-+                           tabs::GetTabGroupTitleHorizontalInset());
-+  }
-   return orientation == TabStripOrientation::kHorizontal
-              ? gfx::Insets::VH(kHeaderChipVerticalInset, kCornerRadius)
-              : gfx::Insets::VH(0, kVerticalHeaderChipHorizontalInset);

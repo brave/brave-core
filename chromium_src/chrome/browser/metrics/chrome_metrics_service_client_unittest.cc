@@ -3,16 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-
-// Disable the original tests we're going to override.
-#define TestRegisterUKMProviders DISABLED_TestRegisterUKMProviders
-#define TestRegisterMetricsServiceProviders \
-  DISABLED_TestRegisterMetricsServiceProviders
-
 #include <chrome/browser/metrics/chrome_metrics_service_client_unittest.cc>
-
-#undef TestRegisterMetricsServiceProviders
-#undef TestRegisterUKMProviders
 
 TEST_F(ChromeMetricsServiceClientTest, BraveTestRegisterUKMProviders) {
   std::unique_ptr<ChromeMetricsServiceClient> chrome_metrics_service_client =

@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/views/tabs/tab_strip_unittest.cc b/chrome/browser/ui/views/tabs/tab_strip_unittest.cc
+index 09f9bc3a0ef8e25624741972b35ff22faee44b4d..4716aa289a7dc5ba0246e4ea0bbf33a95e5e259b 100644
+--- a/chrome/browser/ui/views/tabs/tab_strip_unittest.cc
++++ b/chrome/browser/ui/views/tabs/tab_strip_unittest.cc
+@@ -118,7 +118,7 @@ class TabStripTestBase : public ChromeViewsTestBase {
+     controller_ = new FakeBaseTabStripController;
+     tab_strip_ =
+         new TabStrip(std::unique_ptr<TabStripController>(controller_),
+-                     std::unique_ptr<NiceMock<TabHoverCardController>>());
++                     std::unique_ptr<NiceMock<BraveTabHoverCardController>>());
+     tab_strip_->Initialize();
+     controller_->set_tab_strip(tab_strip_);
+     // Do this to force TabStrip to create the buttons.

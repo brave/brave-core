@@ -720,6 +720,21 @@ This file contains all "about" strings.  It is set to NOT be translated, in tran
       <message name="IDS_CLOSE_TABS_ON_EXIT_SUMMARY" desc="Summary for closing tabs on exit.">
         Don't persist tabs between browsing sessions
       </message>
+      <message name="IDS_BRAVE_BROWSER_LOCK_TITLE" desc="Title for the browser biometrics lock setting.">
+        Browser lock
+      </message>
+      <message name="IDS_BRAVE_PRIVATE_TABS_LOCKED" desc="Status label shown on the private tabs lock screen.">
+        Private tabs locked
+      </message>
+      <message name="IDS_BRAVE_UNLOCK_PRIVATE_TABS" desc="Button label to unlock private tabs via biometrics.">
+        Unlock private tabs
+      </message>
+      <message name="IDS_BRAVE_OPEN_NORMAL_TABS" desc="Button label on the private tabs lock screen to navigate to regular tabs instead.">
+        Open normal tabs
+      </message>
+      <message name="IDS_BRAVE_BROWSER_LOCK_SCREEN_DESCRIPTION" desc="Description at the top of the Browser Lock settings screen.">
+        Lock private tabs or the entire Brave app with your device's screen lock
+      </message>
       <message name="IDS_SEND_P3A_ANALYTICS_TITLE" desc="Title for checkbox of send p3a analytics.">
         Allow privacy-preserving product analytics (P3A)
       </message>
@@ -839,6 +854,9 @@ This file contains all "about" strings.  It is set to NOT be translated, in tran
       <message name="IDS_BOTTOM_TOOLBAR_SUMMARY" desc="Summary for preference that enables the bottom navigation toolbar.">
         Show a bottom bar for quick access to home, bookmarks, and search
       </message>
+      <message name="IDS_BRAVE_BOTTOM_BAR_SETTING_TITLE" desc="Title of the switch in the Appearance settings page that shows or hides the bottom toolbar (a bar at the bottom of the screen with buttons such as new tab, tab switcher and menu). [CHAR_LIMIT=32]">
+        Bottom toolbar
+      </message>
       <message name="IDS_BRAVE_BOTTOM_NAVIGATION_TOOLBAR_DISABLED_SUMMARY" desc="Summary for disabled state of the bottom navigation toolbar.">
         This setting is disabled when the bottom address bar position is selected
       </message>
@@ -885,6 +903,27 @@ This file contains all "about" strings.  It is set to NOT be translated, in tran
       </message>
       <message name="IDS_USE_DEFAULTS_ONBOARDING" desc="Text for Use defaults button onboarding">
         Use defaults
+      </message>
+      <message name="IDS_APPEARANCE_CUSTOMIZER_TITLE" desc="Title of the onboarding screen where the user customizes the appearance of Brave">
+        Customize Brave
+      </message>
+      <message name="IDS_APPEARANCE_CUSTOMIZER_NEXT_TOOLBAR_SHORTCUT" desc="Button that moves the onboarding appearance customization to the toolbar shortcut step">
+        Next: Toolbar shortcut
+      </message>
+      <message name="IDS_APPEARANCE_CUSTOMIZER_NEXT_MENU" desc="Button that moves the onboarding appearance customization to the menu step">
+        Next: Customize menu
+      </message>
+      <message name="IDS_APPEARANCE_CUSTOMIZER_NEXT_THEME" desc="Button that moves the onboarding appearance customization to the theme step">
+        Next: Theme
+      </message>
+      <message name="IDS_APPEARANCE_CUSTOMIZER_FINISH" desc="Button that completes the onboarding appearance customization">
+        Finish
+      </message>
+      <message name="IDS_APPEARANCE_CUSTOMIZER_ADDRESS_BAR_POSITION" desc="Title of the onboarding appearance customization section where the user picks whether the address bar is shown at the top or at the bottom of the screen">
+        Address bar position
+      </message>
+      <message name="IDS_APPEARANCE_CUSTOMIZER_SHOW_BOTTOM_TOOLBAR" desc="Title of the switch in the onboarding appearance customization that shows or hides the bottom toolbar (a bar at the bottom of the screen with buttons such as new tab, tab switcher and menu)">
+        Show bottom toolbar
       </message>
       <message name="IDS_SURE_ILL_HELP_ONBOARDING" desc="Text for Sure i'll help button onboarding">
         Sure, I'll help
@@ -1150,6 +1189,9 @@ This file contains all "about" strings.  It is set to NOT be translated, in tran
       <message name="IDS_SETTINGS_EXIT" desc="Text for Settings exit.">
         Settings exit
       </message>
+      <message name="IDS_SETTINGS_EMAIL_ALIASES_ROW_TITLE" desc="Label for the settings row that opens the Email Aliases page and title of that page">
+        Email Aliases
+      </message>
       <message name="IDS_BRAVE_ADS_NEW_USER_OFFER_TITLE" desc="Title for Brave Ads offer.">
         Enable Brave Rewards
       </message>
@@ -1317,11 +1359,11 @@ Are you sure you want to do this?
       <message name="IDS_PREFS_NEW_TAB_PAGE" desc="Title of New Tab Page settings.">
         New Tab Page
       </message>
-      <message name="IDS_NEW_TAB_TAKEOVER_INFOBAR_MESSAGE" desc="The text of new tab takeover infobar message.">
-        Sponsored background images support Brave's mission to build an independent, user-first Web. And unlike Big Tech, we measure ad performance anonymously to preserve your privacy.
+      <message name="IDS_NEW_TAB_TAKEOVER_DISCLOSURE_LABEL" desc="Label shown on the new tab page when a New Tab Takeover is displayed.">
+        Sponsored
       </message>
-      <message name="IDS_NEW_TAB_TAKEOVER_INFOBAR_LEARN_MORE_OPT_OUT_CHOICES" desc="Button label on the new tab takeover notice. When pressed, a support page with opt-out choices opens.">
-        Learn more
+      <message name="IDS_NEW_TAB_TAKEOVER_DISCLOSURE_TOOLTIP_TEXT" desc="Tooltip text shown for the New Tab Takeover disclosure label. The text between the link tags opens a support page with opt-out choices.">
+        Help support Brave's mission to build an independent, user-first Web with Sponsored Ads. We measure ad performance privately, without identifying you. <ph name="BEGIN_LINK">&lt;link&gt;</ph>Learn more/Opt-out choices<ph name="END_LINK">&lt;/link&gt;</ph>.
       </message>
       <message name="IDS_BACKGROUND_IMAGES" desc= "Category title of background images option.">
         Background Images
@@ -1614,9 +1656,6 @@ Are you sure you want to do this?
       <message name="IDS_TURN_ON_PRIVACY_STATS" desc="Button text for onboading bottomsheet.">
         Turn on privacy reports
       </message>
-      <message name="IDS_VISIBILITY" desc="Text for visibility.">
-        Visibility
-      </message>
       <message name="IDS_WEEK" desc="Tab title text">
         Week
       </message>
@@ -1733,6 +1772,24 @@ Are you sure you want to do this?
       </message>
       <message name="IDS_PRIVACY_STATS" desc="Private stats title text.">
         Privacy Stats
+      </message>
+      <message name="IDS_NTP_STATS_MENU_MORE_OPTIONS" desc="Accessibility label of the button that opens the options menu of the privacy stats widget on the new tab page.">
+        More options
+      </message>
+      <message name="IDS_NTP_STATS_MENU_PRIVACY_REPORT" desc="Privacy stats widget menu item that opens the privacy report.">
+        Privacy report
+      </message>
+      <message name="IDS_NTP_STATS_MENU_LAUNCH_RECAP" desc="Privacy stats widget menu item that opens the Brave Recap page, a summary of what Shields has blocked.">
+        Launch Brave recap
+      </message>
+      <message name="IDS_NTP_STATS_MENU_HIDE" desc="Privacy stats widget menu item that hides the widget from the new tab page.">
+        Hide privacy stats
+      </message>
+      <message name="IDS_NTP_RECAP_BANNER_TITLE" desc="Title of the new tab page banner announcing that the Shields recap page is available.">
+        Your Shields recap is ready
+      </message>
+      <message name="IDS_NTP_RECAP_BANNER_TEXT" desc="Body of the new tab page banner announcing the Shields recap page. The text between the link tags is underlined; tapping the banner opens the recap.">
+        Brave has been busy blocking the bad stuff for you! <ph name="BEGIN_LINK">&lt;link&gt;</ph>See your recap<ph name="END_LINK">&lt;/link&gt;</ph>
       </message>
       <message name="IDS_PRIVACY_POLICY" desc="Brave rewards tos text">
         Privacy Policy
@@ -2622,15 +2679,6 @@ If you don't accept this request, VPN will not reconnect and your internet conne
     <message name="IDS_DAPP_WALLET_PANEL_CONNECTIVITY_STATUS" desc="Brave wallet Dapp wallet connectivity status">
       Connect
     </message>
-    <message name="IDS_DAPP_WALLET_PANEL_DISCONNECT_STATUS" desc="Brave wallet Dapp wallet disconnect status">
-      Disconnected
-    </message>
-    <message name="IDS_BRAVE_WALLET_SITE_PERMISSIONS_TRUST" desc="Site Permissions panel trust account for connected site">
-      Trust
-    </message>
-    <message name="IDS_BRAVE_WALLET_SITE_PERMISSIONS_REVOKE" desc="Site Permissions panel revoke account for connected site">
-      Revoke
-    </message>
     <message name="IDS_DAPP_WALLET_PANEL_CONNECTIVITY_STATUS_CONNECTED" desc="Brave wallet Dapp wallet connectivity status">
       Connected
     </message>
@@ -3177,8 +3225,8 @@ If you don't accept this request, VPN will not reconnect and your internet conne
     <message name="IDS_USE_BRAVE_TRANSLATE" desc="The label of the check-box that enables the prompt to translate a page.">
       Use Brave Translate
     </message>
-    <message name="IDS_WALLET_NON_ASCII_CHARACTERS" desc="A warning about Non-ASCII characters detected in a message">
-      NON-ASCII characters detected!
+    <message name="IDS_WALLET_SIGN_MESSAGE_UNEXPECTED_CHARACTERS" desc="Warning title when a wallet sign message contains null bytes, newlines, other non-printable characters, or non-ASCII characters">
+      Unexpected characters detected
     </message>
     <message name="IDS_WALLET_NON_ASCII_CHARACTERS_ORIGINAL" desc="A title to view an original message if Unicode characters detected">
       View original message
@@ -3736,6 +3784,51 @@ If you don't accept this request, VPN will not reconnect and your internet conne
     <message name="IDS_BRAVE_MENU_SHRED_TEXT" desc="Shred menu item text to delete browsing data securely.">
       Shred site data
     </message>
+    <message name="IDS_BRAVE_MENU_EXTENSIONS_UNAVAILABLE_ON_INTERNAL_PAGES" desc="Subtitle shown under the Extensions menu item when the current page is an internal browser page.">
+      Extensions are not available on internal pages
+    </message>
+    <message name="IDS_BRAVE_EXTENSIONS_MENU_INSTALLED_EXTENSIONS" desc="Header of the list of installed extensions in the extensions menu sheet and in the extensions settings.">
+      Installed extensions
+    </message>
+    <message name="IDS_BRAVE_EXTENSIONS_MENU_SETTINGS" desc="Row in the extensions menu sheet that opens the extensions settings.">
+      Extensions settings
+    </message>
+    <message name="IDS_BRAVE_EXTENSIONS_POPUP_SETTINGS" desc="Content description of the button in an extension's popup sheet that opens the extension's settings page.">
+      Extension settings
+    </message>
+    <message name="IDS_BRAVE_EXTENSIONS_POPUP_CANT_RUN" desc="Snackbar shown when the user taps an extension in the extensions menu sheet that can't run on the current page.">
+      <ph name="EXTENSION_NAME">%1$s<ex>Dark Reader</ex></ph> can't run on this page
+    </message>
+    <message name="IDS_BRAVE_EXTENSIONS_SETTINGS_DISCOVER" desc="Row in the extensions settings that opens the Chrome Web Store.">
+      Discover extensions
+    </message>
+    <message name="IDS_BRAVE_EXTENSIONS_SETTINGS_EXPERIMENTAL_NOTE" desc="Note in the extensions settings that extension support is experimental.">
+      Extension support is still experimental. Some extensions aren't built for mobile, so they may not work as expected.
+    </message>
+    <message name="IDS_BRAVE_EXTENSIONS_SETTINGS_MORE_OPTIONS" desc="Content description of the more options button next to an extension in the extensions settings.">
+      More options for <ph name="EXTENSION_NAME">%1$s<ex>Dark Reader</ex></ph>
+    </message>
+    <message name="IDS_BRAVE_EXTENSIONS_SETTINGS_PINNED" desc="Content description of the icon shown next to an extension in the extensions settings when the extension is pinned.">
+      Pinned
+    </message>
+    <message name="IDS_BRAVE_EXTENSIONS_SETTINGS_MENU_PIN" desc="Switch in the menu of an extension in the extensions settings that pins the extension to the extensions menu.">
+      Pin to menu
+    </message>
+    <message name="IDS_BRAVE_EXTENSIONS_SETTINGS_MENU_ALLOW_IN_PRIVATE" desc="Switch in the menu of an extension in the extensions settings that allows the extension to run in Private tabs.">
+      Allow in Private tabs
+    </message>
+    <message name="IDS_BRAVE_EXTENSIONS_SETTINGS_MENU_SITE_PERMISSIONS" desc="Item in the menu of an extension in the extensions settings that opens the page to choose which sites the extension can access.">
+      Manage site permissions
+    </message>
+    <message name="IDS_BRAVE_EXTENSIONS_SETTINGS_MENU_WEB_PERMISSIONS" desc="Item in the menu of an extension in the extensions settings that opens the site settings of the extension, e.g. its notifications or camera permissions.">
+      View web permissions
+    </message>
+    <message name="IDS_BRAVE_EXTENSIONS_SETTINGS_MENU_OPTIONS" desc="Item in the menu of an extension in the extensions settings that opens the extension's options page in a tab.">
+      Extension options
+    </message>
+    <message name="IDS_BRAVE_EXTENSIONS_SETTINGS_MENU_REMOVE" desc="Item in the menu of an extension in the extensions settings that uninstalls the extension.">
+      Remove extension
+    </message>
     <message name="IDS_BRAVE_SHRED_DATA_DIALOG_OK_BUTTON_TEXT" desc="Shred data confirmation dialog OK button text">
       Shred data
     </message>
@@ -3747,12 +3840,6 @@ If you don't accept this request, VPN will not reconnect and your internet conne
     </message>
     <message name="IDS_SAFEBROWSING_ERRORS_PREF" desc="A preferences to show Safe Browsing errors">
       Show Safe Browsing errors
-    </message>
-    <message name="IDS_PRIVATE_TAB_SCREENSHOT_TITLE" desc="A title to show private tab screenshot">
-      Allow screenshots in private tabs
-    </message>
-    <message name="IDS_PRIVATE_TAB_SCREENSHOT_SUMMARY" desc="A summary to show private tab screenshot">
-      If allowed, private tabs will also be visible when multiple apps are open.
     </message>
     <message name="IDS_BRAVE_HOMEPAGE_MOBILE_BOOKMARKS_TEXT" desc="Text for `Mobile bookmarks` setting in `Homepage` settings">
       Mobile bookmarks

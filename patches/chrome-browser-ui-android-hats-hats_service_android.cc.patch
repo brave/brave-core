@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/android/hats/hats_service_android.cc b/chrome/browser/ui/android/hats/hats_service_android.cc
+index 27a2c95581bc36d2b323ccf7257979927e79b253..c5d51fea1e7e28ee9d5df9e38483cbeaf3f8a397 100644
+--- a/chrome/browser/ui/android/hats/hats_service_android.cc
++++ b/chrome/browser/ui/android/hats/hats_service_android.cc
+@@ -272,6 +272,7 @@ bool HatsServiceAndroid::CanShowAnySurvey(bool user_prompted) const {
+ }
+ 
+ bool HatsServiceAndroid::CanShowSurvey(const std::string& trigger) const {
++  if ((true)) return false;
+   NOTIMPLEMENTED();  // Survey throttling happens on the clank side
+   return false;
+ }

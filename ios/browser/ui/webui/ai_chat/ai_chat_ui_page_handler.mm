@@ -104,9 +104,7 @@ AIChatUIPageHandler::AIChatUIPageHandler(
     mojo::PendingReceiver<ai_chat::mojom::AIChatUIHandler> receiver)
     : owner_web_state_(owner_web_state),
       profile_(profile),
-      receiver_(this, std::move(receiver)),
-      conversations_are_content_associated_(
-          !features::IsAIChatGlobalSidePanelEverywhereEnabled()) {
+      receiver_(this, std::move(receiver)) {
   // Standalone mode means Chat is opened as its own tab in the tab strip and
   // not a side panel. chat_context_web_state is nullptr in that case
   const bool is_standalone = chat_context_web_state == nullptr;
@@ -336,8 +334,7 @@ void AIChatUIPageHandler::SetChatUI(mojo::PendingRemote<mojom::ChatUI> chat_ui,
 void AIChatUIPageHandler::BindRelatedConversation(
     mojo::PendingReceiver<mojom::ConversationHandler> receiver,
     mojo::PendingRemote<mojom::ConversationUI> conversation_ui_handler) {
-  // For global panel, don't recall conversations by their associated tab
-  if (!ai_chat_tab_helper_ || !conversations_are_content_associated_) {
+  if (!ai_chat_tab_helper_) {
     ConversationHandler* conversation =
         AIChatServiceFactory::GetForProfile(profile_)->CreateConversation();
     conversation->Bind(std::move(receiver), std::move(conversation_ui_handler));
@@ -420,9 +417,8 @@ void AIChatUIPageHandler::NewConversation(
     mojo::PendingRemote<mojom::ConversationUI> conversation_ui_handler,
     const std::optional<GURL>& workspace_url) {
   ConversationHandler* conversation;
-  // For standalone or global panel, don't recall conversations by their
-  // associated tab.
-  if (ai_chat_tab_helper_ && conversations_are_content_associated_) {
+  // Without an associated tab (standalone), create a plain conversation.
+  if (ai_chat_tab_helper_) {
     conversation = AIChatServiceFactory::GetForProfile(profile_)
                        ->CreateConversationHandlerForContent(
                            ai_chat_tab_helper_->content_id(),

@@ -131,6 +131,7 @@ import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.tab.TabObscuringHandler;
 import org.chromium.chrome.browser.tab_ui.TabContentManager;
 import org.chromium.chrome.browser.tab_ui.TabListFaviconProvider;
+import org.chromium.chrome.browser.tab_ui.undo_tab_close_snackbar.UndoBarThrottle;
 import org.chromium.chrome.browser.tabmodel.AsyncTabParamsManager;
 import org.chromium.chrome.browser.tabmodel.IncognitoStateProvider;
 import org.chromium.chrome.browser.tabmodel.TabCreator;
@@ -138,6 +139,7 @@ import org.chromium.chrome.browser.tabmodel.TabCreatorManager;
 import org.chromium.chrome.browser.tabmodel.TabModel;
 import org.chromium.chrome.browser.tabmodel.TabModelSelector;
 import org.chromium.chrome.browser.tasks.HomeSurfaceTracker;
+import org.chromium.chrome.browser.tasks.tab_management.TabSwitcherBackPressHandlerManager;
 import org.chromium.chrome.browser.tasks.tab_management.vertical_tabs.VerticalTabsActionDelegate;
 import org.chromium.chrome.browser.theme.BottomUiThemeColorProvider;
 import org.chromium.chrome.browser.theme.ThemeColorProvider;
@@ -159,10 +161,10 @@ import org.chromium.chrome.browser.toolbar.top.ToolbarActionModeCallback;
 import org.chromium.chrome.browser.toolbar.top.ToolbarControlContainer;
 import org.chromium.chrome.browser.toolbar.top.ToolbarLayout;
 import org.chromium.chrome.browser.toolbar.top.tab_strip.TabStripTransitionCoordinator.TabStripTransitionHandler;
+import org.chromium.chrome.browser.ttc.TtcEntryPoint;
 import org.chromium.chrome.browser.ui.actions.ActionRegistry;
 import org.chromium.chrome.browser.ui.appmenu.AppMenuBlocker;
 import org.chromium.chrome.browser.ui.appmenu.AppMenuDelegate;
-import org.chromium.chrome.browser.ui.appmenu.AppMenuPropertiesDelegate;
 import org.chromium.chrome.browser.ui.appmenu.BraveAppMenu;
 import org.chromium.chrome.browser.ui.bottombar.BottomBarHostManager;
 import org.chromium.chrome.browser.ui.desktop_windowing.AppHeaderCoordinator;
@@ -174,7 +176,6 @@ import org.chromium.chrome.browser.ui.searchactivityutils.SearchActivityClient;
 import org.chromium.chrome.browser.ui.signin.SigninAndHistorySyncActivityLauncher;
 import org.chromium.chrome.browser.ui.system.StatusBarColorController;
 import org.chromium.chrome.browser.ui.system.StatusBarColorController.StatusBarColorProvider;
-import org.chromium.chrome.browser.undo_tab_close_snackbar.UndoBarThrottle;
 import org.chromium.chrome.browser.user_education.UserEducationHelper;
 import org.chromium.chrome.test.ChromeJUnit4ClassRunner;
 import org.chromium.components.bookmarks.BookmarkItem;
@@ -207,7 +208,6 @@ import org.chromium.components.embedder_support.contextmenu.ContextMenuItemDeleg
 import org.chromium.components.embedder_support.contextmenu.ContextMenuNativeDelegate;
 import org.chromium.components.embedder_support.contextmenu.ContextMenuParams;
 import org.chromium.components.external_intents.ExternalNavigationDelegate;
-import org.chromium.components.feature_engagement.Tracker;
 import org.chromium.components.messages.ManagedMessageDispatcher;
 import org.chromium.components.offline_items_collection.OfflineItem;
 import org.chromium.components.omnibox.AutocompleteMatch;
@@ -249,6 +249,7 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.IntSupplier;
 import java.util.function.Supplier;
 
 /**
@@ -373,8 +374,7 @@ public class BytecodeTest {
         Assert.assertTrue(
                 classExists(
                         "org/chromium/chrome/browser/share/send_tab_to_self/ManageAccountDevicesLinkView")); // presubmit: ignore-long-line
-        Assert.assertTrue(
-                classExists("org/chromium/chrome/browser/dom_distiller/ReaderModeManager"));
+        Assert.assertTrue(classExists("org/chromium/chrome/browser/reader_mode/ReaderModeManager"));
         Assert.assertTrue(
                 classExists(
                         "org/chromium/chrome/browser/download/dialogs/DownloadLocationDialogCoordinator")); // presubmit: ignore-long-line
@@ -419,8 +419,6 @@ public class BytecodeTest {
         Assert.assertTrue(
                 classExists("org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator"));
         Assert.assertTrue(
-                classExists("org/chromium/chrome/browser/tab/TabBrowserControlsConstraintsHelper"));
-        Assert.assertTrue(
                 classExists(
                         "org/chromium/chrome/browser/incognito/reauth/TabSwitcherIncognitoReauthCoordinator")); // presubmit: ignore-long-line
         Assert.assertTrue(
@@ -437,8 +435,6 @@ public class BytecodeTest {
                 classExists("org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator"));
         Assert.assertTrue(
                 classExists("org/chromium/chrome/browser/tabmodel/TabCollectionTabModelImpl"));
-        Assert.assertTrue(
-                classExists("org/chromium/chrome/browser/identity_disc/IdentityDiscController"));
         Assert.assertTrue(
                 classExists(
                         "org/chromium/chrome/browser/password_manager/settings/PasswordsPreference")); // presubmit: ignore-long-line
@@ -549,7 +545,7 @@ public class BytecodeTest {
         Assert.assertTrue(
                 methodExists(
                         "org/chromium/chrome/browser/ntp_customization/NtpCustomizationUtils",
-                        "isNtpThemeCustomizationEnabled",
+                        "isNtpThemeCustomizationEnabledByPolicy",
                         MethodModifier.STATIC,
                         boolean.class));
         Assert.assertTrue(
@@ -635,21 +631,11 @@ public class BytecodeTest {
                         void.class));
         Assert.assertTrue(
                 methodExists(
-                        "org/chromium/chrome/browser/dom_distiller/ReaderModeManager",
+                        "org/chromium/chrome/browser/reader_mode/ReaderModeManager",
                         "shouldUseReaderModeMessages",
                         MethodModifier.STATIC,
                         boolean.class,
                         Tab.class));
-        Assert.assertTrue(
-                methodExists(
-                        "org/chromium/chrome/browser/ui/default_browser_promo/DefaultBrowserPromoUtils", // presubmit: ignore-long-line
-                        "prepareLaunchPromoIfNeeded",
-                        MethodModifier.REGULAR,
-                        boolean.class,
-                        Activity.class,
-                        WindowAndroid.class,
-                        Tracker.class,
-                        int.class));
         Assert.assertTrue(
                 methodExists(
                         "org/chromium/chrome/browser/toolbar/ToolbarManager",
@@ -699,7 +685,8 @@ public class BytecodeTest {
                         boolean.class,
                         BookmarkManagerOpener.class,
                         PriceDropNotificationManager.class,
-                        boolean.class));
+                        boolean.class,
+                        View.class));
         Assert.assertTrue(
                 methodExists(
                         "org/chromium/components/permissions/PermissionDialogModelFactory",
@@ -916,12 +903,6 @@ public class BytecodeTest {
                         MethodModifier.REGULAR,
                         boolean.class,
                         String.class));
-        Assert.assertTrue(
-                methodExists(
-                        "org/chromium/chrome/browser/identity_disc/IdentityDiscController",
-                        "calculateButtonData",
-                        MethodModifier.REGULAR,
-                        void.class));
         Assert.assertTrue(
                 methodExists(
                         "org/chromium/chrome/browser/password_manager/settings/PasswordsPreference",
@@ -1244,6 +1225,20 @@ public class BytecodeTest {
                         Intent.class,
                         boolean.class,
                         String.class));
+        Assert.assertFalse(
+                methodExists(
+                        "org/chromium/chrome/browser/suggestions/tile/MostVisitedTilesLayout",
+                        "triggerCustomizationIph",
+                        MethodModifier.REGULAR,
+                        void.class,
+                        UserEducationHelper.class));
+        Assert.assertTrue(
+                methodExists(
+                        "org/chromium/chrome/browser/suggestions/tile/BraveMostVisitedTilesLayoutBase", // presubmit: ignore-long-line
+                        "triggerCustomizationIph",
+                        MethodModifier.REGULAR,
+                        void.class,
+                        UserEducationHelper.class));
     }
 
     @Test
@@ -1263,14 +1258,6 @@ public class BytecodeTest {
                         MethodModifier.REGULAR,
                         boolean.class,
                         Intent.class));
-        Assert.assertTrue(
-                methodExists(
-                        "org/chromium/chrome/browser/ui/appmenu/AppMenuHandlerImpl",
-                        "showAppMenu",
-                        MethodModifier.REGULAR,
-                        boolean.class,
-                        View.class,
-                        boolean.class));
 
         // Check for method type declaration changes here
         Assert.assertTrue(
@@ -1411,13 +1398,6 @@ public class BytecodeTest {
                         MethodModifier.STATIC,
                         int.class,
                         int.class));
-        Assert.assertTrue(
-                methodExists(
-                        "org/chromium/chrome/browser/tab/TabBrowserControlsConstraintsHelper",
-                        "getObservableConstraints",
-                        MethodModifier.STATIC,
-                        MonotonicObservableSupplier.class,
-                        Tab.class));
         // NOTE: Add new checks above. For each new check in this method add proguard exception in
         // `brave/android/java/proguard.flags` file under `Add methods for invocation below`
         // section. Both test and regular apks should have the same exceptions.
@@ -1577,6 +1557,7 @@ public class BytecodeTest {
                         "org/chromium/chrome/browser/tasks/tab_management/TabGroupUiCoordinator",
                         "org/chromium/chrome/browser/tasks/tab_management/BraveTabGroupUiCoordinator", // presubmit: ignore-long-line
                         Activity.class,
+                        WindowAndroid.class,
                         ViewGroup.class,
                         BrowserControlsStateProvider.class,
                         ScrimManager.class,
@@ -1720,8 +1701,9 @@ public class BytecodeTest {
                         SnackbarManager.class,
                         Runnable.class,
                         NonNullObservableSupplier.class,
-                        Runnable.class,
-                        boolean.class));
+                        Callback.class,
+                        boolean.class,
+                        OmniboxResourceProvider.class));
         Assert.assertTrue(
                 constructorsMatch(
                         "org/chromium/chrome/browser/toolbar/menu_button/MenuButtonCoordinator", // presubmit: ignore-long-line
@@ -1834,8 +1816,8 @@ public class BytecodeTest {
                         Runnable.class));
         Assert.assertTrue(
                 constructorsMatch(
-                        "org/chromium/chrome/browser/dom_distiller/ReaderModeManager",
-                        "org/chromium/chrome/browser/dom_distiller/BraveReaderModeManager",
+                        "org/chromium/chrome/browser/reader_mode/ReaderModeManager",
+                        "org/chromium/chrome/browser/reader_mode/BraveReaderModeManager",
                         Tab.class,
                         Supplier.class));
         Assert.assertTrue(
@@ -1885,6 +1867,7 @@ public class BytecodeTest {
                         OmniboxSuggestionsDropdownScrollListener.class,
                         MonotonicObservableSupplier.class,
                         TopInsetProvider.class,
+                        MonotonicObservableSupplier.class,
                         LocationBarEmbedder.class,
                         LocationBarEmbedderUiOverrides.class,
                         View.class,
@@ -1921,6 +1904,7 @@ public class BytecodeTest {
                         Supplier.class,
                         PageZoomIndicatorCoordinator.class,
                         FuseboxCoordinator.class,
+                        BraveLocationBarMediator.getFuseboxGuidedTourControllerClass(),
                         LocationBarEmbedder.class,
                         OmniboxChipManager.class,
                         LocationBarFocusScrimHandler.class,
@@ -1933,20 +1917,6 @@ public class BytecodeTest {
                 constructorsMatch(
                         "org/chromium/chrome/browser/app/flags/ChromeCachedFlags",
                         "org/chromium/chrome/browser/app/flags/BraveCachedFlags"));
-        Assert.assertTrue(
-                constructorsMatch(
-                        "org/chromium/chrome/browser/ui/appmenu/AppMenuHandlerImpl",
-                        "org/chromium/chrome/browser/ui/appmenu/BraveAppMenuHandlerImpl",
-                        Context.class,
-                        AppMenuPropertiesDelegate.class,
-                        AppMenuDelegate.class,
-                        View.class,
-                        ActivityLifecycleDispatcher.class,
-                        View.class,
-                        Supplier.class,
-                        WindowAndroid.class,
-                        BrowserControlsStateProvider.class,
-                        int.class));
         Assert.assertTrue(
                 constructorsMatch(
                         "org/chromium/components/cached_flags/CachedFlag",
@@ -2033,6 +2003,7 @@ public class BytecodeTest {
                         SettableMonotonicObservableSupplier.class,
                         TopInsetProvider.class,
                         OneshotSupplierImpl.class,
+                        OneshotSupplierImpl.class,
                         int.class,
                         Supplier.class,
                         AppMenuDelegate.class,
@@ -2044,6 +2015,7 @@ public class BytecodeTest {
                         Callback.class,
                         boolean.class,
                         BackPressManager.class,
+                        TabSwitcherBackPressHandlerManager.class,
                         Bundle.class,
                         PersistableBundle.class,
                         MultiInstanceManager.class,
@@ -2055,7 +2027,9 @@ public class BytecodeTest {
                         BottomBarHostManager.class,
                         VerticalTabsActionDelegate.class,
                         Supplier.class,
-                        Runnable.class));
+                        Runnable.class,
+                        BooleanSupplier.class,
+                        IntSupplier.class));
         Assert.assertTrue(
                 constructorsMatch(
                         "org/chromium/chrome/browser/bookmarks/BookmarkToolbar",
@@ -2212,19 +2186,6 @@ public class BytecodeTest {
                         PreferenceKeyRegistry.class));
         Assert.assertTrue(
                 constructorsMatch(
-                        "org/chromium/chrome/browser/identity_disc/IdentityDiscController",
-                        "org/chromium/chrome/browser/identity_disc/BraveIdentityDiscController",
-                        Activity.class,
-                        WindowAndroid.class,
-                        ActivityResultTracker.class,
-                        DeviceLockActivityLauncher.class,
-                        MonotonicObservableSupplier.class,
-                        BottomSheetController.class,
-                        ModalDialogManager.class,
-                        SnackbarManager.class,
-                        Runnable.class));
-        Assert.assertTrue(
-                constructorsMatch(
                         "org/chromium/chrome/browser/bookmarks/BookmarkUiPrefs",
                         "org/chromium/chrome/browser/bookmarks/BraveBookmarkUiPrefs",
                         SharedPreferencesManager.class));
@@ -2376,7 +2337,8 @@ public class BytecodeTest {
                         Supplier.class,
                         BrowserControlsVisibilityManager.class,
                         NonNullObservableSupplier.class,
-                        NonNullObservableSupplier.class));
+                        NonNullObservableSupplier.class,
+                        TtcEntryPoint.class));
         Assert.assertTrue(
                 constructorsMatch(
                         "org/chromium/chrome/browser/SwipeRefreshHandler",
@@ -2650,7 +2612,7 @@ public class BytecodeTest {
                         "org/chromium/chrome/browser/multiwindow/MultiInstanceManagerApi31",
                         "mInstanceId"));
         Assert.assertTrue(
-                fieldExists("org/chromium/chrome/browser/dom_distiller/ReaderModeManager", "mTab"));
+                fieldExists("org/chromium/chrome/browser/reader_mode/ReaderModeManager", "mTab"));
         Assert.assertTrue(
                 fieldExists(
                         "org/chromium/chrome/browser/download/dialogs/DownloadLocationDialogCoordinator", // presubmit: ignore-long-line
@@ -2703,10 +2665,6 @@ public class BytecodeTest {
                         "mIsLocationBarFocusedFromNtpScroll"));
         Assert.assertTrue(
                 fieldExists("org/chromium/chrome/browser/omnibox/LocationBarMediator", "mContext"));
-        Assert.assertTrue(
-                fieldExists(
-                        "org/chromium/chrome/browser/omnibox/LocationBarMediator",
-                        "mBrandedColorScheme"));
         Assert.assertTrue(
                 fieldExists(
                         "org/chromium/chrome/browser/omnibox/LocationBarMediator",
@@ -2879,13 +2837,6 @@ public class BytecodeTest {
                 fieldExists(
                         "org/chromium/chrome/browser/ui/AdaptiveToolbarUiCoordinator",
                         "mAdaptiveToolbarButtonController"));
-        Assert.assertTrue(
-                fieldExists(
-                        "org/chromium/chrome/browser/ui/appmenu/AppMenuHandlerImpl", "mAppMenu"));
-        Assert.assertTrue(
-                fieldExists(
-                        "org/chromium/chrome/browser/ui/appmenu/AppMenuHandlerImpl",
-                        "mAppMenuDragHelper"));
         Assert.assertTrue(
                 fieldExists(
                         "org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator",

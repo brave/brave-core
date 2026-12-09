@@ -6,12 +6,20 @@
 package org.chromium.chrome.browser.tabbed_mode;
 
 import android.content.Context;
+import android.content.res.Resources;
+import android.content.res.TypedArray;
+import android.graphics.Bitmap;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.os.Bundle;
 import android.text.SpannableString;
 import android.text.Spanned;
+import android.text.TextPaint;
 import android.text.TextUtils;
+import android.util.SparseArray;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.VisibleForTesting;
@@ -29,6 +37,7 @@ import org.chromium.base.supplier.NonNullObservableSupplier;
 import org.chromium.base.supplier.NullableObservableSupplier;
 import org.chromium.base.supplier.OneshotSupplier;
 import org.chromium.brave.browser.customize_menu.CustomizeBraveMenu;
+import org.chromium.brave.browser.extensions.BraveExtensionsMenuCoordinator;
 import org.chromium.brave_vpn.mojom.BraveVpnConstants;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
@@ -38,6 +47,7 @@ import org.chromium.chrome.browser.BraveRewardsNativeWorker;
 import org.chromium.chrome.browser.BraveRewardsPolicy;
 import org.chromium.chrome.browser.app.appmenu.AppMenuIconRowFooter;
 import org.chromium.chrome.browser.app.appmenu.AppMenuItemUtils;
+import org.chromium.chrome.browser.app.appmenu.BraveExtensionsMenuItemViewBinder;
 import org.chromium.chrome.browser.bookmarks.BookmarkModel;
 import org.chromium.chrome.browser.brave_leo.BraveLeoPrefUtils;
 import org.chromium.chrome.browser.brave_news.BraveNewsPolicy;
@@ -78,23 +88,38 @@ import org.chromium.components.browser_ui.accessibility.PageZoomManager;
 import org.chromium.components.embedder_support.util.UrlConstants;
 import org.chromium.components.embedder_support.util.UrlUtilities;
 import org.chromium.components.webapps.WebappsUtils;
+import org.chromium.content_public.browser.WebContents;
 import org.chromium.ui.modaldialog.ModalDialogManager;
+import org.chromium.ui.modelutil.LayoutViewBuilder;
 import org.chromium.ui.modelutil.MVCListAdapter;
+import org.chromium.ui.modelutil.ModelListAdapter;
 import org.chromium.ui.modelutil.PropertyModel;
 import org.chromium.url.GURL;
 
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BiFunction;
 import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 
 /** Brave's extension for TabbedAppMenuPropertiesDelegate */
 @NullMarked
 public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertiesDelegate {
+    // The menu's ListView needs contiguous view types, so this follows upstream's last one.
+    private static final int BRAVE_EXTENSIONS_ITEM = TabbedAppMenuItemType.NEW_INCOGNITO + 1;
+    private static final String BRAVE_SCHEME = "brave";
+    public static final String EXTENSION_ACTION_ID_BUNDLE_KEY = "extension_action_id";
+
     private final AppMenuDelegate mBraveAppMenuDelegate;
     private final Context mBraveContext;
+    // Not a model key: the menu recycles item views across models and compares their keys, so
+    // every standard item must have the same ones.
+    private final IdentityHashMap<PropertyModel, String> mPinnedExtensionActionIds =
+            new IdentityHashMap<>();
+    private @Nullable BraveExtensionsMenuCoordinator mPinnedExtensionsCoordinator;
     private boolean mJunitIsTesting;
 
     /**
@@ -741,6 +766,20 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
                                 0,
                                 isMenuIconAtStart())));
 
+        // Extensions
+        if (shouldShowBraveExtensionsItem()) {
+            modelList.add(
+                    new MVCListAdapter.ListItem(
+                            AppMenuHandler.AppMenuItemType.STANDARD,
+                            AppMenuItemUtils.buildModelForStandardMenuItem(
+                                    mContext,
+                                    mAppMenuItemTheme,
+                                    R.id.brave_extensions_menu_id,
+                                    R.string.menu_extensions,
+                                    0,
+                                    isMenuIconAtStart())));
+        }
+
         // Add Brave specific items (Wallet is handled by policy-controlled mechanism).
         if (ChromeFeatureList.isEnabled(BraveFeatureList.BRAVE_PLAYLIST)) {
             modelList.add(buildBravePlaylistItem());
@@ -1004,6 +1043,7 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
     @Override
     public MVCListAdapter.ModelList buildMenuModelList() {
         MVCListAdapter.ModelList modelList = super.buildMenuModelList();
+        mPinnedExtensionActionIds.clear();
 
         int menuGroup = getMenuGroup();
         if (menuGroup == MenuGroup.PAGE_MENU) {
@@ -1030,6 +1070,8 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
 
         // Customize menu item visibility.
         CustomizeBraveMenu.applyCustomization(mContext.getResources(), modelList);
+
+        fitPinnedExtensionTitles(modelList);
 
         return modelList;
     }
@@ -1062,6 +1104,21 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
                             Arrays.asList(R.id.request_desktop_site_id));
                 }
             }
+        }
+
+        if (shouldShowBraveExtensionsItem()) {
+            // Recent tabs is followed by a divider, so adding another one before the item wraps it
+            // into its own section.
+            List<Integer> previousItemIds =
+                    Arrays.asList(R.id.recent_tabs_menu_id, R.id.all_bookmarks_menu_id);
+            addMenuItemAfter(modelList, buildBraveExtensionsItem(), previousItemIds);
+            addMenuItemAfter(
+                    modelList,
+                    new MVCListAdapter.ListItem(
+                            AppMenuItemType.DIVIDER,
+                            AppMenuItemUtils.buildModelForDivider(R.id.divider_line_id)),
+                    previousItemIds);
+            addPinnedExtensionItems(modelList);
         }
 
         // Add Brave specific items (Wallet is handled by policy-controlled mechanism).
@@ -1301,6 +1358,182 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
                         R.string.brave_menu_shred_text,
                         shouldShowIconBeforeItem() ? R.drawable.ic_shred_data : 0,
                         isMenuIconAtStart()));
+    }
+
+    /**
+     * Phones get their own Extensions item, as upstream's extensions menu entry points need the
+     * tablet toolbar.
+     */
+    private boolean shouldShowBraveExtensionsItem() {
+        return !mIsTablet && ChromeFeatureList.isEnabled(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS);
+    }
+
+    private MVCListAdapter.ListItem buildBraveExtensionsItem() {
+        PropertyModel model =
+                AppMenuItemUtils.populateBaseModelForTextItem(
+                                new PropertyModel.Builder(
+                                        BraveExtensionsMenuItemViewBinder.ALL_KEYS),
+                                mAppMenuItemTheme,
+                                R.id.brave_extensions_menu_id,
+                                isMenuIconAtStart())
+                        .with(
+                                AppMenuItemProperties.TITLE,
+                                mContext.getString(R.string.menu_extensions))
+                        .with(
+                                AppMenuItemProperties.ICON,
+                                AppCompatResources.getDrawable(
+                                        mContext, R.drawable.ic_browser_extensions))
+                        .build();
+        if (!canRunExtensionsOnCurrentPage()) {
+            model.set(
+                    BraveExtensionsMenuItemViewBinder.SUBTITLE,
+                    mContext.getString(
+                            R.string.brave_menu_extensions_unavailable_on_internal_pages));
+            model.set(AppMenuItemProperties.ENABLED, false);
+        }
+        return new MVCListAdapter.ListItem(BRAVE_EXTENSIONS_ITEM, model);
+    }
+
+    // Customize menu hides them along with the Extensions item they follow.
+    private void addPinnedExtensionItems(MVCListAdapter.ModelList modelList) {
+        if (!CustomizeBraveMenu.isVisible(mContext.getResources(), R.id.brave_extensions_menu_id)
+                || !(mBraveContext instanceof BraveExtensionsMenuCoordinator.Provider provider)) {
+            return;
+        }
+        BraveExtensionsMenuCoordinator coordinator = provider.getExtensionsMenuCoordinator();
+        if (coordinator == null) return;
+        // Icons load asynchronously, so some arrive after the menu is shown.
+        mPinnedExtensionsCoordinator = coordinator;
+        coordinator.setActionUpdatedListener(this::updatePinnedExtensionIcon);
+
+        boolean enabled = canRunExtensionsOnCurrentPage();
+        List<Integer> previousItemIds =
+                Arrays.asList(R.id.brave_extensions_menu_id, R.id.brave_pinned_extension_menu_id);
+        for (String actionId : coordinator.getPinnedActionIds()) {
+            String name = coordinator.getActionName(actionId);
+            if (name == null) continue;
+            PropertyModel model =
+                    AppMenuItemUtils.populateBaseModelForTextItem(
+                                    new PropertyModel.Builder(AppMenuItemProperties.ALL_KEYS),
+                                    mAppMenuItemTheme,
+                                    R.id.brave_pinned_extension_menu_id,
+                                    isMenuIconAtStart())
+                            .with(AppMenuItemProperties.TITLE, name)
+                            // Read out in full when the title is ellipsized.
+                            .with(AppMenuItemProperties.TITLE_CONDENSED, name)
+                            // The extension's own icon.
+                            .with(AppMenuItemProperties.ICON_NO_TINT, true)
+                            .with(AppMenuItemProperties.ENABLED, enabled)
+                            .build();
+            mPinnedExtensionActionIds.put(model, actionId);
+            setPinnedExtensionIcon(model, coordinator.getActionIcon(actionId));
+            addMenuItemAfter(
+                    modelList,
+                    new MVCListAdapter.ListItem(AppMenuHandler.AppMenuItemType.STANDARD, model),
+                    previousItemIds);
+        }
+    }
+
+    // The menu widens to fit its widest item, so names are cut to the room the other items give.
+    private void fitPinnedExtensionTitles(MVCListAdapter.ModelList modelList) {
+        if (mPinnedExtensionActionIds.isEmpty()) return;
+        TextView titleView = new TextView(mContext);
+        titleView.setTextAppearance(R.style.TextAppearance_DensityAdaptive_TextLarge_Primary);
+        TextPaint titlePaint = titleView.getPaint();
+        float maxWidth = getMaxTitleWidth(modelList, titlePaint);
+        for (PropertyModel model : mPinnedExtensionActionIds.keySet()) {
+            CharSequence title = model.get(AppMenuItemProperties.TITLE);
+            if (title == null) continue;
+            model.set(
+                    AppMenuItemProperties.TITLE,
+                    TextUtils.ellipsize(title, titlePaint, maxWidth, TextUtils.TruncateAt.END));
+        }
+    }
+
+    private float getMaxTitleWidth(MVCListAdapter.ModelList modelList, TextPaint titlePaint) {
+        Resources resources = mContext.getResources();
+        TypedArray attrs = mContext.obtainStyledAttributes(new int[] {R.attr.listItemIconSize});
+        int iconSize = attrs.getDimensionPixelSize(0, 0);
+        attrs.recycle();
+        float maxWidth =
+                resources.getDimensionPixelSize(R.dimen.menu_width_min)
+                        - 2
+                                * resources.getDimensionPixelSize(
+                                        R.dimen.overflow_menu_item_lateral_padding)
+                        - iconSize
+                        - resources.getDimensionPixelSize(
+                                R.dimen.brave_app_menu_item_text_padding_start);
+        for (MVCListAdapter.ListItem item : modelList) {
+            if (item.type != AppMenuHandler.AppMenuItemType.STANDARD
+                    || item.model.get(AppMenuItemProperties.MENU_ITEM_ID)
+                            == R.id.brave_pinned_extension_menu_id) {
+                continue;
+            }
+            CharSequence title = item.model.get(AppMenuItemProperties.TITLE);
+            if (title != null) {
+                maxWidth = Math.max(maxWidth, titlePaint.measureText(title, 0, title.length()));
+            }
+        }
+        return maxWidth;
+    }
+
+    private void updatePinnedExtensionIcon(String actionId) {
+        if (mPinnedExtensionsCoordinator == null) return;
+        for (Map.Entry<PropertyModel, String> entry : mPinnedExtensionActionIds.entrySet()) {
+            if (entry.getValue().equals(actionId)) {
+                setPinnedExtensionIcon(
+                        entry.getKey(), mPinnedExtensionsCoordinator.getActionIcon(actionId));
+            }
+        }
+    }
+
+    private void setPinnedExtensionIcon(PropertyModel model, @Nullable Bitmap icon) {
+        if (icon == null) return;
+        model.set(AppMenuItemProperties.ICON, new BitmapDrawable(mContext.getResources(), icon));
+    }
+
+    @Override
+    public void onMenuDismissed() {
+        super.onMenuDismissed();
+        if (mPinnedExtensionsCoordinator != null) {
+            mPinnedExtensionsCoordinator.setActionUpdatedListener(null);
+            mPinnedExtensionsCoordinator = null;
+        }
+        // The ids stay until the next build: the click is handled after the menu is dismissed.
+    }
+
+    private boolean canRunExtensionsOnCurrentPage() {
+        Tab tab = mActivityTabProvider.get();
+        WebContents webContents = tab != null ? tab.getWebContents() : null;
+        return webContents != null && !isInternalPage(webContents.getLastCommittedUrl());
+    }
+
+    @Override
+    public @Nullable Bundle getBundleForMenuItem(PropertyModel model) {
+        String actionId = mPinnedExtensionActionIds.get(model);
+        if (actionId != null) {
+            Bundle bundle = new Bundle();
+            bundle.putString(EXTENSION_ACTION_ID_BUNDLE_KEY, actionId);
+            return bundle;
+        }
+        return super.getBundleForMenuItem(model);
+    }
+
+    private static boolean isInternalPage(GURL url) {
+        return UrlUtilities.isInternalScheme(url) || BRAVE_SCHEME.equals(url.getScheme());
+    }
+
+    @Override
+    public void registerCustomViewBinders(
+            ModelListAdapter modelListAdapter,
+            SparseArray<BiFunction<Context, PropertyModel, Integer>> customSizingSuppliers) {
+        super.registerCustomViewBinders(modelListAdapter, customSizingSuppliers);
+        modelListAdapter.registerType(
+                BRAVE_EXTENSIONS_ITEM,
+                new LayoutViewBuilder<>(R.layout.brave_extensions_menu_item),
+                BraveExtensionsMenuItemViewBinder::bind);
+        customSizingSuppliers.append(
+                BRAVE_EXTENSIONS_ITEM, BraveExtensionsMenuItemViewBinder::getPixelHeight);
     }
 
     private MVCListAdapter.ListItem buildBraveVpnItem() {

@@ -6,27 +6,21 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_VPN_APP_V2_HELPER_HELPER_APP_H_
 #define BRAVE_COMPONENTS_BRAVE_VPN_APP_V2_HELPER_HELPER_APP_H_
 
-namespace brave_vpn {
-namespace v2 {
+#include "base/functional/callback.h"
+#include "brave/components/brave_vpn/app/v2/shared/app_base.h"
 
-// The HelperApp class encapsulates the main application logic for the
-// privileged Brave VPN helper process. It provides a stub method for running
-// the main event loop.
+namespace brave_vpn::v2 {
 
-class HelperApp final {
+// Main application logic for the privileged Brave VPN helper process.
+class HelperApp final : public AppBase {
  public:
   HelperApp();
-  ~HelperApp();
+  ~HelperApp() override;
 
-  HelperApp(const HelperApp&) = delete;
-  HelperApp& operator=(const HelperApp&) = delete;
-
-  // Runs the main event loop of the application. The return value is the exit
-  // code of the application.
-  int Run();
+ private:
+  int RunMainLoop(base::OnceClosure run_until_shutdown) override;
 };
 
-}  // namespace v2
-}  // namespace brave_vpn
+}  // namespace brave_vpn::v2
 
 #endif  // BRAVE_COMPONENTS_BRAVE_VPN_APP_V2_HELPER_HELPER_APP_H_

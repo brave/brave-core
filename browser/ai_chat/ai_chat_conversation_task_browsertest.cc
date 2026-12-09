@@ -515,6 +515,8 @@ IN_PROC_BROWSER_TEST_F(AIChatConversationTaskBrowserTest, TaskUI) {
   EXPECT_TRUE(VerifyConversationFrameElementState("assistant-task"));
   EXPECT_TRUE(VerifyConversationFrameElementText("progress-bubble-description",
                                                  "mock_tool"));
+  EXPECT_TRUE(VerifyConversationFrameElementBackground(
+      "progress-bubble-status", "--leo-color-container-background"));
   // Handle the tool execution response with another tool use request.
   {
     auto generate_future = SetupMockGenerateAssistantResponse(&tool_call_seq);
@@ -598,6 +600,8 @@ IN_PROC_BROWSER_TEST_F(AIChatConversationTaskBrowserTest, TaskUI) {
   // The task's progress bubble should now read "Paused"
   EXPECT_TRUE(VerifyConversationFrameElementText("progress-bubble-description",
                                                  paused_label));
+  EXPECT_TRUE(VerifyConversationFrameElementBackground(
+      "progress-bubble-status", "--leo-color-systemfeedback-error-background"));
 
   // When we submit a new message, the task is no longer active. It should still
   // exist but should not have its "paused" label.
@@ -627,6 +631,9 @@ IN_PROC_BROWSER_TEST_F(AIChatConversationTaskBrowserTest, TaskUI) {
   // bubble no longer reads "Paused".
   EXPECT_TRUE(VerifyConversationFrameElementText("progress-bubble-description",
                                                  complete_label));
+  EXPECT_TRUE(VerifyConversationFrameElementBackground(
+      "progress-bubble-status",
+      "--leo-color-systemfeedback-success-background"));
 }
 
 // Verify that the upstream GlicAndActorButtonsContainer is not constructed in
@@ -671,11 +678,11 @@ IN_PROC_BROWSER_TEST_F(AIChatConversationTaskBrowserTest,
            mojom::TaskState::kRunning;
   }));
 
-  // The toolbar must not contain the upstream glic actor task icon.
+  // The toolbar must not contain the upstream glic secondary button.
   BrowserView* agent_browser_view =
       BrowserView::GetBrowserViewForBrowser(agent_browser_window_);
   ASSERT_TRUE(agent_browser_view);
-  EXPECT_EQ(agent_browser_view->toolbar()->glic_actor_task_icon(), nullptr);
+  EXPECT_EQ(agent_browser_view->toolbar()->glic_secondary_button(), nullptr);
 
   // The tab strip's action container must not contain the upstream glic actor
   // button container. The container itself may be absent depending on the

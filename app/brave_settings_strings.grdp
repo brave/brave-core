@@ -25,6 +25,9 @@
   <message name="IDS_SETTINGS_BRAVE_GET_STARTED_TITLE" desc="The title for the Get Started section in settings">
     Get started
   </message>
+  <message name="IDS_SETTINGS_BRAVE_CUSTOMIZE_BRAVE_TITLE" desc="The title for the settings Get started page section that holds the general browser customization settings">
+    Customize Brave
+  </message>
 
   <!-- Settings / Get started / Profile name and icon -->
   <message name="IDS_SETTINGS_BRAVE_EDIT_PROFILE" desc="Title to edit the profile user name and picture">
@@ -73,6 +76,12 @@
       Always show toolbar in full screen
     </message>
   </if>
+  <message name="IDS_SETTINGS_BRAVE_FORCE_DARK_MODE_LABEL" desc="The label for the toggle that forces web content to render in dark mode">
+    Night Mode
+  </message>
+  <message name="IDS_SETTINGS_BRAVE_FORCE_DARK_MODE_SUB_LABEL" desc="The sub-label for the toggle that forces web content to render in dark mode">
+    Force dark mode for web content when you're using dark mode in the browser
+  </message>
   <message name="IDS_SETTINGS_APPEARANCE_SETTINGS_THEMES_GALLERY_URL" translateable="false">
     https://chrome.google.com/webstore?hl=[GRITLANGCODE]&amp;category=theme
   </message>
@@ -273,7 +282,10 @@
     Use scrollable tab strip
   </message>
   <message name="IDS_SETTINGS_APPEARANCE_SETTINGS_BRAVE_SHARED_PINNED_TAB" desc="The label name of a toggle button for Shared Pinned Tab feature">
-    Show pinned tabs in all windows
+    Shared pinned tabs
+  </message>
+  <message name="IDS_SETTINGS_APPEARANCE_SETTINGS_BRAVE_SHARED_PINNED_TAB_SUBLABEL" desc="The sub-label of a toggle button for Shared Pinned Tab feature">
+    Pinned tabs will be shared across all windows in the same profile
   </message>
   <message name="IDS_SETTINGS_APPEARANCE_SETTINGS_SHOW_BOOKMARKS_BUTTON" desc="The label for whether the bookmarks button should be shown or not">
     Show bookmarks button
@@ -843,11 +855,20 @@
     Index pages you visit so you can find them easily in history, open tabs and Leo.
   </message>
   <!-- On-device speech recognition -->
-  <message name="IDS_SETTINGS_ON_DEVICE_SPEECH_MODEL_LABEL" desc="Label for the setting that downloads Brave's on-device speech recognition model, so that sites can process speech on this device">
+  <message name="IDS_SETTINGS_ON_DEVICE_SPEECH_MODEL_LABEL" desc="Label for the setting that selects Brave's on-device speech recognition model, so that sites can process speech on this device">
     On-device speech recognition
   </message>
-  <message name="IDS_SETTINGS_ON_DEVICE_SPEECH_MODEL_SUB_LABEL" desc="Description for the setting that downloads Brave's on-device speech recognition model. Turning the setting off removes the model.">
-    Download a speech recognition model (<ph name="DOWNLOAD_SIZE">$1<ex>636 MB</ex></ph>) so sites can process speech on this device. Turn this off to remove the model.
+  <message name="IDS_SETTINGS_ON_DEVICE_SPEECH_MODEL_SUB_LABEL" desc="Description for the setting that selects Brave's on-device speech recognition model. The size is the approximate download size of the model. Choosing Off removes the model.">
+    Download a speech recognition model (about 700 MB) so sites can process speech on this device. Choose "Off" to remove the model.
+  </message>
+  <message name="IDS_SETTINGS_ON_DEVICE_SPEECH_MODEL_OFF" desc="Option of the on-device speech recognition setting that removes the speech recognition model">
+    Off
+  </message>
+  <message name="IDS_SETTINGS_ON_DEVICE_SPEECH_MODEL_ENGLISH" desc="Option of the on-device speech recognition setting that downloads the model that recognizes only English speech">
+    English
+  </message>
+  <message name="IDS_SETTINGS_ON_DEVICE_SPEECH_MODEL_MULTILINGUAL" desc="Option of the on-device speech recognition setting that downloads the multilingual model, which recognizes English and other languages">
+    English and other languages
   </message>
   <!-- History retention -->
   <message name="IDS_SETTINGS_HISTORY_RETENTION_LABEL" desc="Label for the setting that controls how long browsing history is retained">
@@ -1039,6 +1060,9 @@
   </message>
   <message name="IDS_SETTINGS_BRAVE_SAFEBROWSING_STANDARD_DESC" desc="Description for safe browsing standard protection mode">
     Protects against sites, downloads, and extensions that are known to be dangerous.
+  </message>
+  <message name="IDS_SETTINGS_BRAVE_SAFEBROWSING_STANDARD_EXTENSION_MALWARE_BLOCKLIST_DESC" desc="Shown below the safe browsing standard protection mode description when Brave also blocks extensions on its malicious-extension list, which is sourced from Socket. Followed by a 'Learn more' link.">
+    Also blocks extensions flagged as malware by Socket.
   </message>
 
   <!-- Settings / Privacy and security / Site and Shields Settings -->
@@ -1747,6 +1771,9 @@
   <message name="IDS_SETTINGS_LEO_ASSISTANT_SHOW_IN_CONTEXT_MENU_DESC" desc="The description for settings option to show Leo in context menu">
     Leo will appear in the context menu when you right-click on a website. This will send context from the current web page to Leo.
   </message>
+  <message name="IDS_SETTINGS_LEO_ASSISTANT_WORKSPACE_CREATION_LABEL" desc="The text for the settings option that lets Leo create a new, empty workspace of files for a conversation. The files are only stored on the user's device, in a sandbox, and are private to the conversation.">
+    Leo can create private and isolated virtual files in a local sandbox
+  </message>
   <message name="IDS_SETTINGS_LEO_ASSISTANT_TAB_ORGANIZATION_LABEL" desc="The text for settings option to enable tab focus mode">
     Tab Focus Mode
   </message>
@@ -1782,6 +1809,12 @@
   </message>
   <message name="IDS_SETTINGS_LEO_ASSISTANT_AUTOCOMPLETE_LINK" desc="A label for a link to settings page to adjust autocomplete suggestion based on Leo">
     Adjust autocomplete suggestions
+  </message>
+  <message name="IDS_SETTINGS_LEO_ASSISTANT_DICTATION_LABEL" desc="Label for a link row in Leo settings. The row opens the privacy settings page, where the user chooses the languages of the on-device speech recognition that voice dictation in Leo needs.">
+    Voice dictation
+  </message>
+  <message name="IDS_SETTINGS_LEO_ASSISTANT_DICTATION_DESC" desc="Description below the Voice dictation link row in Leo settings. Voice dictation types the user's speech into Leo's message box. The placeholder is the name of the on-device speech recognition setting on the privacy settings page, which the row opens. In that setting, the user chooses the languages that dictation can use.">
+    Type with your voice. Choose the languages in <ph name="ON_DEVICE_SPEECH_RECOGNITION">$1<ex>On-device speech recognition</ex></ph>.
   </message>
   <message name="IDS_SETTINGS_AI_CHAT_CLEAR_HISTORY_DATA_LABEL" desc="Label for checkbox to select AI assistant conversations for deletion when deleting browser data">
     Leo AI

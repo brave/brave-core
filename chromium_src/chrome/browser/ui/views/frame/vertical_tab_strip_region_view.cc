@@ -10,12 +10,14 @@
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/actions/chrome_action_id.h"
 #include "chrome/browser/ui/tabs/features.h"
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state.h"
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
 #include "chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h"
 #include "chrome/common/pref_names.h"
 #include "components/prefs/pref_service.h"
+#include "ui/actions/actions.h"
 #include "ui/compositor/layer.h"
 #include "ui/display/screen.h"
 #include "ui/gfx/geometry/rect_f.h"
@@ -24,6 +26,21 @@
 bool BraveIsInVerticalTabHotCorner(const gfx::PointF& point_in_screen,
                                    BrowserView* browser_view,
                                    bool is_on_right);
+
+// Defined in //brave/browser/ui/views/tabs/vertical_tab_utils.cc.
+namespace tabs::utils {
+bool BraveIsVerticalTabFloatingModeForced(BrowserWindowInterface* browser);
+}  // namespace tabs::utils
+
+// Defined in //brave/browser/ui/views/tabs/vertical_tab_utils.cc.
+base::CallbackListSubscription BraveObserveVerticalTabFloatingMode(
+    BrowserWindowInterface* browser,
+    base::RepeatingClosure closure);
+
+// Defined in //brave/browser/ui/views/tabs/vertical_tab_utils.cc.
+base::CallbackListSubscription BraveObserveVerticalTabFullscreen(
+    BrowserWindowInterface* browser,
+    base::RepeatingClosure closure);
 
 namespace {
 
@@ -55,9 +72,49 @@ VerticalTabStripRegionView::VerticalTabStripRegionView(
                                               browser_view) {
   ObserveHideCompletelyPref();
   ObserveVerticalTabOnRightPref();
+  ObserveShowToggleButtonPref();
+  ObserveFloatingMode();
 }
 
-VerticalTabStripRegionView::~VerticalTabStripRegionView() {}
+VerticalTabStripRegionView::~VerticalTabStripRegionView() = default;
+
+void VerticalTabStripRegionView::ObserveFloatingMode() {
+  BrowserWindowInterface* browser = browser_view()->browser();
+  focus_mode_subscription_ = BraveObserveVerticalTabFloatingMode(
+      browser,
+      base::BindRepeating(&VerticalTabStripRegionView::UpdateForcedFloatingMode,
+                          base::Unretained(this)));
+  // The fullscreen controller doesn't exist yet at this point, so observe the
+  // relay that's connected once the window is constructed.
+  fullscreen_subscription_ = BraveObserveVerticalTabFullscreen(
+      browser,
+      base::BindRepeating(&VerticalTabStripRegionView::UpdateForcedFloatingMode,
+                          base::Unretained(this)));
+  UpdateForcedFloatingMode();
+}
+
+// In focus mode and browser fullscreen the strip floats: it's collapsed and
+// hidden completely, and revealed on hover. The state controller doesn't
+// persist the collapsed state meanwhile, so other windows aren't affected.
+void VerticalTabStripRegionView::UpdateForcedFloatingMode() {
+  const bool floating = tabs::utils::BraveIsVerticalTabFloatingModeForced(
+      browser_view()->browser());
+  if (floating == collapsed_before_floating_.has_value()) {
+    return;
+  }
+  if (floating) {
+    collapsed_before_floating_ = state_controller_->IsCollapsed();
+    RequestCollapse(true);
+  } else {
+    const bool collapsed = *collapsed_before_floating_;
+    collapsed_before_floating_.reset();
+    RequestCollapse(collapsed);
+  }
+  OnExpandOnHoverEnabledChanged(state_controller_->IsExpandOnHoverEnabled());
+  MaybeUpdateVisibility(state_controller_, this);
+  InvalidateLayout();
+  PreferredSizeChanged();
+}
 
 int VerticalTabStripRegionView_ChromiumImpl::GetCollapsedWidth() const {
   return state_controller_->ShouldHideCompletelyWhenCollapsed()
@@ -83,6 +140,8 @@ void VerticalTabStripRegionView::OnAnimationProgressed(
 }
 
 void VerticalTabStripRegionView::Layout(PassKey pass_key) {
+  // Collapsed state could have changed without an animation callback.
+  MaybeUpdateVisibility(state_controller_, this);
   LayoutSuperclass<VerticalTabStripRegionView_ChromiumImpl>(this);
 
   // Put resize area leading position when the vertical tab strip is not
@@ -185,6 +244,38 @@ void VerticalTabStripRegionView::ObserveVerticalTabOnRightPref() {
 // Relayouts the region, as the strip moves to the other side when the pref
 // changes.
 void VerticalTabStripRegionView::OnVerticalTabOnRightPrefChanged() {
+  InvalidateLayout();
+  PreferredSizeChanged();
+}
+
+// Upstream always shows the collapse button. Hide its action item when the user
+// turns off kVerticalTabsShowToggleButton. The state controller forces expand
+// on hover in that case, as there's no other way to expand the strip.
+void VerticalTabStripRegionView::ObserveShowToggleButtonPref() {
+  show_toggle_button_pref_registrar_.Init(
+      browser_view()->GetProfile()->GetPrefs());
+  show_toggle_button_pref_registrar_.Add(
+      brave_tabs::kVerticalTabsShowToggleButton,
+      base::BindRepeating(
+          &VerticalTabStripRegionView::OnShowToggleButtonPrefChanged,
+          base::Unretained(this)));
+  OnShowToggleButtonPrefChanged();
+}
+
+void VerticalTabStripRegionView::OnShowToggleButtonPrefChanged() {
+  const bool show_toggle_button =
+      browser_view()->GetProfile()->GetPrefs()->GetBoolean(
+          brave_tabs::kVerticalTabsShowToggleButton);
+  if (auto* collapse_action = actions::ActionManager::Get().FindAction(
+          kActionToggleCollapseVertical, root_action_item())) {
+    collapse_action->SetVisible(show_toggle_button);
+  }
+  // Start the automatic hide/expand mode: collapse the strip, so that it's
+  // expanded on hover from now on.
+  if (!show_toggle_button && !state_controller_->IsCollapsed()) {
+    RequestCollapse(true);
+  }
+  OnExpandOnHoverEnabledChanged(state_controller_->IsExpandOnHoverEnabled());
   InvalidateLayout();
   PreferredSizeChanged();
 }

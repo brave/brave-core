@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 O canvia més tard a <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Més informació sobre Widevine</translation>
+<translation id="3318169548229684688">Baixar un model de reconeixement de veu (<ph name="DOWNLOAD_SIZE"/>) per processar la parla en aquest aparell</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> et demana que</translation>
 <translation id="3218385319396786393">Reproducció automàtica bloquejada en aquesta pàgina</translation>
 <translation id="4988333904713528597">Permet sempre la reproducció automàtica a <ph name="HOST"/></translation>
@@ -90,6 +91,9 @@ O canvia més tard a <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="2638041073279639246">Obre l'enllaç a una finestra d'incògnit amb Tor</translation>
 <translation id="3425600262621021599">Obre l'enllaç a una finestra d'incògnit de Brave amb Tor</translation>
 <translation id="474217410105706308">Silencia la pestanya</translation>
+<translation id="9157697743260533322">No s'han pogut configurar les actualitzacions automàtiques per a tots els usuaris (error d'inici de la comprovació prèvia: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">No s'han pogut configurar les actualitzacions automàtiques per a tots els usuaris (error d'execució de la comprovació prèvia: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">Detalls de l'error:</translation>
 <translation id="2804710924397009224">Amaga la icona Recompenses de Brave</translation>
 <translation id="5029193871181468990">Amaga la icona Recompenses de Brave</translation>
 <translation id="2808103541110899519">Amaga la icona Cartera de Brave</translation>
@@ -415,6 +419,8 @@ Pots llegir <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instruccions de com descar
 <translation id="3718176486689879621">Els contenidors són pestanyes del navegador amb codis de color que aïllen les vostres dades de navegació, com ara galetes, memòria cau i emmagatzematge del lloc en contextos separats. <ph name="BEGIN_LINK"/>Més informació<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">Activa els contenidors</translation>
 <translation id="4858772568604670131">Utilitza sempre la icona mini per als contenidors</translation>
+<translation id="2150010384574112029">Obre les pestanyes noves a</translation>
+<translation id="6240821072888636753">Pregunta cada vegada</translation>
 <translation id="7773735778926921278">Afegir nou espai de treball</translation>
 <translation id="8900907990448657776">Editar espai de treball</translation>
 <translation id="7900511996284443779">Eliminar espai de treball</translation>
@@ -610,6 +616,8 @@ Pots llegir <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instruccions de com descar
 <translation id="3540231253392253941">Utilitza els serveis de Google per a la missatgeria push</translation>
 <translation id="2224032129673914306">Cerca semàntica a l'historial</translation>
 <translation id="6045998903985162478">Indexa les pàgines que visites perquè les puguis trobar fàcilment a l'historial, a les pestanyes obertes i a Leo.</translation>
+<translation id="3962946446120925966">Reconeixement de veu a l'aparell</translation>
+<translation id="6408242130028978631">Baixeu un model de reconeixement de veu (<ph name="DOWNLOAD_SIZE"/>) perquè els llocs puguin processar la veu en aquest aparell. Desactiveu aquesta opció per eliminar el model.</translation>
 <translation id="5813105074916486721">Retenció de l'historial local</translation>
 <translation id="5671611745062206644">Durant quant de temps Brave emmagatzema el teu historial de navegació localment</translation>
 <translation id="7184510058087008090">1 dia</translation>
@@ -623,7 +631,7 @@ Pots llegir <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instruccions de com descar
 <translation id="933652931229970927">Envia informes de diagnòstic automàticament</translation>
 <translation id="8868426106596092089">Ajuda a millorar l'estabilitat del producte de Brave enviant automàticament informes de diagnòstic quan el navegador de Brave falla o es congela</translation>
 <translation id="4891600875049212418">Navega en mode Off-The-Record quan visitis llocs de naturalesa confidencial</translation>
-<translation id="1022603984240541480">Mostra la notificació d'ajust de la configuració de privadesa en llocs compatibles</translation>
+<translation id="377654578483958889">Mostra la notificació d'ajust de la configuració de privadesa en llocs compatibles</translation>
 <translation id="3528176629974273019">Permet que Brave suggereixi (i ajusti) automàticament la configuració de privadesa específica de cada lloc.</translation>
 <translation id="2740687181110647855">Eina d'ajust de la configuració de privadesa</translation>
 <translation id="509873765238158442">Bloquejar Microsoft Recall</translation>
@@ -791,8 +799,6 @@ Segur que vols continuar?</translation>
 <translation id="811745063252080651">Resol el CAPTCHA per sol·licitar un pont.</translation>
 <translation id="6936835573742749135">No es pot sol·licitar un CAPTCHA. Torna-ho a provar més tard.</translation>
 <translation id="2653659639078652383">Envia</translation>
-<translation id="1294350054292274934">Resol només direccions .onion a finestres Tor</translation>
-<translation id="4745128937437681681">Els serveis Onion no estaran disponibles fora de les finestres de Tor</translation>
 <translation id="6305528566126073902">Utilitza el component Widevine de gestió de drets digitals (DRM) per visualitzar vídeo en streaming protegit i altres continguts al navegador</translation>
 <translation id="1314131187310290315">Extensions Manifest V2</translation>
 <translation id="2488433650767270565">Les següents extensions del Manifest V2 s'eliminaran de la Botiga Web Chrome, però encara són compatibles amb Brave. Commuta per baixar i instal·lar, o per desinstal·lar.</translation>
@@ -814,7 +820,6 @@ Segur que vols continuar?</translation>
 <translation id="6942354363301686374">Extensions (sense reserva)</translation>
 <translation id="702381242110464396">Extensions (reserva de la cartera de Brave)</translation>
 <translation id="4718664830805652430">Moneda base predeterminada</translation>
-<translation id="7992507032049865603">Criptomoneda base predeterminada</translation>
 <translation id="3044369626313583722">Mostra el botó de la cartera de Brave</translation>
 <translation id="7568430944629653319">Activa NFT discovery</translation>
 <translation id="970496996377628529">Afegeix automàticament els teu NFT a la cartera usant les API de tercers.</translation>
@@ -1019,4 +1024,9 @@ Segur que vols continuar?</translation>
 <translation id="6578040791557152233">Puja una imatge de perfil personalitzada</translation>
 <translation id="9222124079546967592">Elimina la imatge de perfil personalitzada</translation>
 <translation id="6058660912941570282">Brave no pot utilitzar aquest fitxer. Tria una altra imatge i torna-ho a provar.</translation>
+<translation id="378611282717571199">Millors coincidències per a "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4785998536350006000">Cercant "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4445964943162061557">Aquesta és una funcionalitat experimental i no sempre encertarà.</translation>
+<translation id="1755255740225670707">millor coincidència</translation>
+<translation id="8445477278091207244">millors coincidències</translation>
 </translationbundle>

@@ -5,7 +5,7 @@
 #[macro_use]
 mod auxiliary;
 
-use core::{
+use std::{
     marker::{PhantomData, PhantomPinned},
     pin::Pin,
 };
@@ -450,7 +450,7 @@ fn dst() {
 
     let mut x = Struct1 { f: 0_u8 };
     let x: Pin<&mut Struct1<dyn core::fmt::Debug>> = Pin::new(&mut x);
-    let _: &mut (dyn core::fmt::Debug) = x.project().f;
+    let _: &mut dyn core::fmt::Debug = x.project().f;
 
     pin_project! {
         pub struct Struct2<T: ?Sized> {
@@ -696,4 +696,44 @@ fn pinned_drop() {
             }
         }
     }
+}
+
+#[test]
+fn pinned_drop_cfg() {
+    pin_project! {
+        #[derive(Clone, Copy)]
+        struct Disabled {
+            #[pin]
+            field: u8,
+        }
+
+        #[cfg_attr(all(), cfg_attr(all(), cfg(any())))]
+        impl PinnedDrop for Disabled {
+            fn drop(_this: Pin<&mut Self>) {
+                compile_error!("disabled PinnedDrop");
+            }
+        }
+    }
+
+    type Alias<'a, T> = Enabled<'a, T>;
+    pin_project! {
+        struct Enabled<'a, T> {
+            dropped: &'a mut bool,
+            #[pin]
+            field: T,
+        }
+
+        #[cfg_attr(all(), cfg(all()))]
+        impl<U> PinnedDrop for Alias<'_, U> {
+            fn drop(this: Pin<&mut Self>) {
+                **this.project().dropped = true;
+            }
+        }
+    }
+
+    assert!(!std::mem::needs_drop::<Disabled>());
+
+    let mut dropped = false;
+    drop(Enabled { dropped: &mut dropped, field: 0_u8 });
+    assert!(dropped);
 }

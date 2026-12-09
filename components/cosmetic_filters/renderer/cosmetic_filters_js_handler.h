@@ -9,6 +9,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "base/memory/raw_ptr.h"
@@ -44,6 +45,10 @@ class CosmeticFiltersJSHandler : public mojom::CosmeticFiltersAgent {
   bool ProcessURL(const GURL& url, std::optional<base::OnceClosure> callback);
   void ApplyRules(bool de_amp_enabled);
 
+  // If this returns false, the frame was detached during script execution.
+  // Do not continue using the class if that happens.
+  [[nodiscard]] bool RunJS(std::string_view script);
+
  private:
   void BindFunctionsToObject(v8::Isolate* isolate,
                              v8::Local<v8::Object> javascript_object);
@@ -66,7 +71,9 @@ class CosmeticFiltersJSHandler : public mojom::CosmeticFiltersAgent {
   void LaunchContentPicker() override;
 
   // Injects content_cosmetic bundle (if needed) and calls the entry point.
-  void ExecuteObservingBundleEntryPoint();
+  //
+  // Like `RunJS`, do not continue using the class if this returns false.
+  [[nodiscard]] bool ExecuteObservingBundleEntryPoint();
 
   void CreateWorkerObject(v8::Isolate* isolate, v8::Local<v8::Context> context);
 

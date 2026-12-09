@@ -8,3 +8,7 @@ substitutions:
     make_virtual:
       class_name: ApplicationContextImpl
       method_name: PreMainMessageLoopRun
+  - description: 'Make StartTearDown virtual'
+    make_virtual:
+      class_name: ApplicationContextImpl
+      method_name: StartTearDown

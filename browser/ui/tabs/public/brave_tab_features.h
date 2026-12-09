@@ -16,6 +16,7 @@
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/brave_wayback_machine/buildflags/buildflags.h"
 #include "brave/components/containers/buildflags/buildflags.h"
+#include "brave/components/local_ai/buildflags/buildflags.h"
 #include "brave/components/playlist/core/common/buildflags/buildflags.h"
 #include "brave/components/psst/buildflags/buildflags.h"
 #include "brave/components/request_otr/common/buildflags/buildflags.h"
@@ -107,57 +108,6 @@ class BraveTabFeatures : public TabFeatures {
 
   void Init(TabInterface& tab, Profile* profile) override;
 
-#if BUILDFLAG(ENABLE_PSST)
-  psst::PsstTabWebContentsObserver* psst_web_contents_observer() {
-    return psst_web_contents_observer_.get();
-  }
-  page_actions::PsstActionController* psst_page_action_controller() {
-    return psst_action_controller_.get();
-  }
-#endif
-
-#if BUILDFLAG(ENABLE_CONTAINERS)
-  page_actions::PartitionedStoragePageActionController*
-  partitioned_storage_page_action_controller() {
-    return partitioned_storage_page_action_controller_.get();
-  }
-#endif
-
-#if BUILDFLAG(ENABLE_SPEEDREADER)
-  page_actions::SpeedreaderPageActionController*
-  speedreader_page_action_controller() {
-    return speedreader_page_action_controller_.get();
-  }
-#endif
-
-#if BUILDFLAG(ENABLE_BRAVE_WAYBACK_MACHINE)
-  page_actions::WaybackMachinePageActionController*
-  wayback_machine_page_action_controller() {
-    return wayback_machine_page_action_controller_.get();
-  }
-#endif
-
-#if BUILDFLAG(ENABLE_PLAYLIST_WEBUI)
-  page_actions::PlaylistPageActionController*
-  playlist_page_action_controller() {
-    return playlist_page_action_controller_.get();
-  }
-#endif
-
-#if BUILDFLAG(ENABLE_TOR)
-  page_actions::OnionLocationPageActionController*
-  onion_location_page_action_controller() {
-    return onion_location_page_action_controller_.get();
-  }
-#endif
-
-#if BUILDFLAG(ENABLE_BRAVE_NEWS)
-  page_actions::BraveNewsPageActionController*
-  brave_news_page_action_controller() {
-    return brave_news_page_action_controller_.get();
-  }
-#endif
-
  private:
   void OnWillDiscardContents(TabInterface* tab,
                              content::WebContents* old_contents,
@@ -194,6 +144,11 @@ class BraveTabFeatures : public TabFeatures {
 
   // Records searches. Null when SERP metrics are disabled or off the record.
   std::unique_ptr<ContentsObservingTabFeature> serp_metrics_tab_helper_;
+#if BUILDFLAG(ENABLE_LOCAL_AI)
+  // Hands history visits to the semantic history search index. Null when the
+  // profile has no index.
+  std::unique_ptr<ContentsObservingTabFeature> history_embeddings_tab_helper_;
+#endif  // BUILDFLAG(ENABLE_LOCAL_AI)
 #if BUILDFLAG(ENABLE_BRAVE_ADS)
   // Notifies the ads service of tab events.
   std::unique_ptr<ContentsObservingTabFeature> ads_tab_helper_;

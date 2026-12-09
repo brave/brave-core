@@ -122,7 +122,15 @@ void CardanoTxManager::ApproveTransaction(const std::string& tx_meta_id,
     return;
   }
 
-  meta->set_status(mojom::TransactionStatus::Approved);
+  if (!MarkTransactionApproved(*meta)) {
+    std::move(callback).Run(
+        false,
+        mojom::ProviderErrorUnion::NewCardanoProviderError(
+            mojom::CardanoProviderError::kInternalError),
+        l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
+    return;
+  }
+
   if (!tx_state_manager().AddOrUpdateTx(*meta)) {
     std::move(callback).Run(false,
                             mojom::ProviderErrorUnion::NewCardanoProviderError(

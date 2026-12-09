@@ -6,7 +6,7 @@
 import './privacy_page_test-chromium.js'
 
 import {ClearBrowsingDataBrowserProxyImpl} from 'chrome://settings/lazy_load.js'
-import type {SettingsPrivacyPageElement, SettingsToggleButtonElement} from 'chrome://settings/settings.js'
+import type {SettingsDropdownMenuElement, SettingsPrivacyPageElement} from 'chrome://settings/settings.js'
 import {
   loadTimeData,
   MetricsBrowserProxyImpl,
@@ -14,7 +14,7 @@ import {
   PrefsBrowserProxy,
   resetRouterForTesting,
 } from 'chrome://settings/settings.js'
-import {assertEquals, assertFalse, assertTrue} from 'chrome://webui-test/chai_assert.js'
+import {assertDeepEquals, assertEquals, assertFalse, assertTrue} from 'chrome://webui-test/chai_assert.js'
 import {isChildVisible, microtasksFinished} from 'chrome://webui-test/test_util.js'
 
 import {getInitialPrivacyGuideTestPrefs} from './privacy_guide_test_util.js'
@@ -42,7 +42,7 @@ function getBravePrefs(): chrome.settingsPrivate.PrefObject[] {
     pref('brave.request_otr.request_otr_action_option', NUMBER, 0),
     pref('brave.psst.settings.enable_psst', BOOLEAN, true),
     pref('enable_do_not_track', BOOLEAN, false),
-    pref('brave.local_ai.on_device_speech_model_enabled', BOOLEAN, false),
+    pref('brave.local_ai.on_device_speech_model', NUMBER, 0),
   ]
 }
 
@@ -120,32 +120,64 @@ suite('BravePrivacyPage', () => {
     assertFalse(isChildVisible(page, '#privacyGuideLinkRow'))
   })
 
-  test('the on-device speech model toggle reflects and saves its pref',
-       async function() {
-    const key = 'brave.local_ai.on_device_speech_model_enabled'
-    loadTimeData.overrideValues({isOnDeviceSpeechModelAvailable: true})
-
+  // Creates Brave's personalization options, and returns their on-device
+  // speech model menu. Returns null when the build has no local AI.
+  async function createSpeechModelMenu(multilingualAvailable: boolean) {
+    loadTimeData.overrideValues({
+      isOnDeviceSpeechModelAvailable: true,
+      isOnDeviceSpeechMultilingualModelAvailable: multilingualAvailable,
+    })
     document.body.replaceChildren()
     const options =
         document.createElement('settings-brave-personalization-options')
     document.body.appendChild(options)
     await microtasksFinished()
+    return options.shadowRoot!.querySelector<SettingsDropdownMenuElement>(
+        '#onDeviceSpeechModel')
+  }
 
-    const toggle = options.shadowRoot!.querySelector<
-        SettingsToggleButtonElement>('#onDeviceSpeechModelEnabled')
+  // The menu stores the values of `local_ai::OnDeviceSpeechModel`, and 0 for
+  // no model.
+  test('the on-device speech model menu reflects and saves its pref',
+       async function() {
+    const key = 'brave.local_ai.on_device_speech_model'
+    const menu = await createSpeechModelMenu(/*multilingualAvailable=*/ true)
     // Only built with local AI.
-    if (!toggle) {
+    if (!menu) {
       this.skip()
     }
-    assertFalse(toggle.checked)
+    const select = menu.$.dropdownMenu
+    assertEquals('0', select.value)
 
-    toggle.click()
-    await microtasksFinished()
-    assertTrue(toggle.checked)
-    assertTrue((await prefsProxy.getPref(key)).value as boolean)
+    for (const value of [1, 2]) {
+      select.value = String(value)
+      select.dispatchEvent(new CustomEvent('change'))
+      await microtasksFinished()
+      assertEquals(value, (await prefsProxy.getPref(key)).value)
+    }
 
-    prefsProxy.fakeApi.sendPrefChanges([{key, value: false}])
+    prefsProxy.fakeApi.sendPrefChanges([{key, value: 0}])
     await microtasksFinished()
-    assertFalse(toggle.checked)
+    assertEquals('0', select.value)
+  })
+
+  // The menu offers the multilingual model, 2, only while Brave can offer it.
+  test('the on-device speech model menu offers the multilingual model ' +
+           'only while it is available',
+       async function() {
+    const unavailable =
+        await createSpeechModelMenu(/*multilingualAvailable=*/ false)
+    // Only built with local AI.
+    if (!unavailable) {
+      this.skip()
+    }
+    assertDeepEquals(
+        [0, 1], unavailable.menuOptions.map(option => option.value))
+
+    const available =
+        await createSpeechModelMenu(/*multilingualAvailable=*/ true)
+    assertTrue(!!available)
+    assertDeepEquals(
+        [0, 1, 2], available.menuOptions.map(option => option.value))
   })
 })

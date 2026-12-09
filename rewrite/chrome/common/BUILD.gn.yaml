@@ -45,3 +45,14 @@ substitutions:
       list_name: deps
       literal: brave_chrome_constants_deps
       import: //brave/common/sources.gni
+
+  - description: |-
+      Depend on the Brave WebUI URL constants.
+
+      The deps are a variable list, as the Brave Wallet ones are only there
+      when the wallet is enabled.
+    add_literal_to_list:
+      target: url_constants
+      list_name: deps
+      literal: brave_chrome_url_constants_deps
+      import: //brave/common/sources.gni

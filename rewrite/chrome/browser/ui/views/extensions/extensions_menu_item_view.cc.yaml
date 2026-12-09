@@ -10,3 +10,9 @@ substitutions:
     regex:
       pattern: 'kBrowserToolsChromeRefreshOldIcon'
       replace: 'kLeoMoreVerticalIcon'
+
+  - description: |-
+      Include what the substitutions above use
+    add_include:
+      header:
+        - brave/components/vector_icons/vector_icons.h

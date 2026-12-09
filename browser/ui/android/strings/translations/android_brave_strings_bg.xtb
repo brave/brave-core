@@ -80,6 +80,7 @@
 <translation id="8982438328166986164">Показва предложения на уебсайта въз основа на отметките и историята на сърфиране.</translation>
 <translation id="924029461438529367">Показване на предложения за търсене</translation>
 <translation id="9148058034647219655">Изход</translation>
+<translation id="2139186145475833000">Добавяне към началния екран</translation>
 <translation id="7534079972563542000">Unstoppable Domains</translation>
 <translation id="6486983549008741930">Филтриране на съдържанието</translation>
 <translation id="2398817776566547893">Активирайте потребителски филтри, които блокират регионални и специфични за даден език проследяващи и дразнещи елементи.</translation>
@@ -221,6 +222,7 @@
 <translation id="6333347122924254968">Показване на иконата с награди в Brave в адресната лента</translation>
 <translation id="4393974575368329991">Долна навигационна лента с инструменти</translation>
 <translation id="1834226716203076292">Показване на долна лента за бърз достъп до началния екран, отметките и търсенето</translation>
+<translation id="4710427589850912983">Долна лента с инструменти</translation>
 <translation id="1422686363939271829">Тази настройка е деактивирана, когато е избрана долната позиция за адресната лента</translation>
 <translation id="6587448235155023666">Промените ви ще влязат в сила следващия път, когато рестартирате Brave</translation>
 <translation id="8701563696941209024">РЕСТАРТИРАЙТЕ СЕГА</translation>
@@ -231,10 +233,11 @@
 <translation id="7198716519700700181">Блокирай прекъсванията при потоци на живо</translation>
 <translation id="7095369065154683007">Присъединете се към проекта „Web Discovery“, за да помогнете за разширяването на индекса и подобряването на резултатите от търсенето. <ph name="LEARN_MORE_START"/>Научете повече<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Лого на Brave</translation>
-<translation id="4767173360729868049">Илюстрация на помощ на Brave търсене</translation>
-<translation id="8241918461631453498">Илюстрация на блокиране на прекъсвания</translation>
-<translation id="8213310572767907663">Илюстрация на подобряване на Brave</translation>
 <translation id="2427917529469438577">Блокирай досадните прекъсвания в любимите си сайтове за поточно видео.</translation>
+<translation id="4449306641116952869">Направете Brave свой</translation>
+<translation id="6277590914988156928">Персонализирайте браузъра по свой вкус: тема, позиция на адресната лента, преки пътища и още.</translation>
+<translation id="7180865173735832675">Персонализиране</translation>
+<translation id="4485415417734000333">Използване по подразбиране</translation>
 <translation id="7818938154803162778">Разбира се, ще помогна</translation>
 <translation id="5298784657468199167">Изпраща ли отчети за срив</translation>
 <translation id="6188781052835527980">Изпращайте отчети с диагностика при срив или замръзване.</translation>
@@ -397,9 +400,10 @@
 <translation id="4546260624932151782">Показване на любими</translation>
 <translation id="5313967007315987356">Добавяне на сайт</translation>
 <translation id="1773147648972887693">Показване на често посещавани</translation>
+<translation id="7241895942170201367">Натиснете продължително икона, за да превключвате между любимите си и често посещаваните сайтове</translation>
 <translation id="7134741506051403308">Скриване на изпълнимия модул</translation>
 <translation id="1247759249260562308">Редактиране на любим</translation>
-<translation id="6387214885349500492">Закачи този любим елемент</translation>
+<translation id="7461924472993315131">Фиксиране</translation>
 <translation id="7462178177755090262">Начален екран</translation>
 <translation id="5365434987337264071">Последен отворен раздел</translation>
 <translation id="6019856124237323989">{HOURS, plural, =1 {Нов раздел след <ph name="HOURS_ONE"/> час на неактивност} other {Нов раздел след <ph name="HOURS_MANY"/> часа на неактивност}}</translation>
@@ -838,9 +842,6 @@
 <translation id="4305817255990598646">Превключване</translation>
 <translation id="4804818685124855865">Прекъсване на връзката</translation>
 <translation id="8009571545960303544">Изисква се вашият подпис</translation>
-<translation id="3484981968509595506">DApp изисква Вашия публичен ключ за криптиране</translation>
-<translation id="2300240008330189182"><ph name="URL"/> иска вашия публичен ключ за криптиране на портфейл. Ако се съгласите да предоставите този ключ, сайтът ще може да ви съставя криптирани съобщения.</translation>
-<translation id="3340247553212049934">Осигуряване</translation>
 <translation id="1982257600591932657">Име на мрежата</translation>
 <translation id="5052727830821470769">URL адрес на мрежата</translation>
 <translation id="4822132585477111396">Идентификатор на веригата</translation>
@@ -848,9 +849,6 @@
 <translation id="7982789257301363584">Мрежа</translation>
 <translation id="6936860995365507185">Това ще позволи тази мрежа да се използва в Brave Wallet. <ph name="CLICK_START"/>Научете повече<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">Разрешаване на този сайт да добави мрежа?</translation>
-<translation id="4857321293515555666">DApp иска да прочете това съобщение, за да изпълни заявката ви.</translation>
-<translation id="714506544401754321">Дешифриране на съобщението</translation>
-<translation id="5039804452771397117">Позволи</translation>
 <translation id="3378339846292573874">Добавяне на препоръчан маркер</translation>
 <translation id="2322227405137827074">Искате ли да импортирате този токен?</translation>
 <translation id="1324417023773393937">Браузър Brave</translation>

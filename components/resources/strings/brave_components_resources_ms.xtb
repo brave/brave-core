@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">Senarai Bacaan</translation>
 <translation id="4590997608186539865">Senarai Main</translation>
 <translation id="8027460023387054992">Peringkas sembang</translation>
-<translation id="8730621377337864115">Selesai</translation>
-<translation id="730042046912793465">Ini adalah</translation>
-<translation id="2055363275850890030">Tetingkap Peribadi</translation>
-<translation id="9133213713928851646">Brave tidak ingat apa yang anda lakukan dalam Tetingkap Peribadi. Laman yang anda lawati tidak akan muncul dalam sejarah anda, dan kuki akan hilang apabila anda siap. Walaubagaimanapun, Tetingkap Peribadi tidak membuat anda tanpa nama secara keseluruhan atas talian.</translation>
-<translation id="5280085559200511517">Brave tidak pernah mengingati apa yang anda lakukan dalam Tetingkap Privet. Laman yang anda lawati tidak akan tertera dalam sejarah anda. Kuki, data borang, dan data laman hilang sejurus anda menutup semua tetingkap privet yang terbuka. Harap maklum bahawa aktiviti anda masih boleh dilihat oleh penyedia perkhidmatan Internet anda, pemerhati rangkaian pasif, atau majikan anda (jika anda menggunakan mesin atau rangkaian kerja).</translation>
-<translation id="2517912602053665378">Untuk lebih privasi, buka tetingkap peribadi dengan Tor.</translation>
-<translation id="8759753423332885148">Ketahui lebih lanjut.</translation>
-<translation id="8611976753572844841">Window Peribadi dengan sambungan Tor</translation>
-<translation id="1645589858096839236">Brave tidak menyimpan aktiviti semak imbas daripada Windows Peribadi. Dengan sambungan Tor, proses menjadi lebih sukar untuk laman melihat alamat IP sebenar anda dan untuk pemerhati rangkaian melihat jenis laman yang anda lawati. Bagaimanapun, jika keselamatan diri anda bergantung pada kekal sebagai awanama, gunakan Pelayar Tor sebagai ganti.</translation>
-<translation id="7919374705736538787">Cari secara sulit dengan</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">Dengan pencarian sulit, Brave akan menggunakan DuckDuckGo untuk carian dalam Tetingkap Sulit. DuckDuckGo tidak menjejaki sejarah carian anda, jadi anda boleh mencari secara sulit.</translation>
-<translation id="1925197199485958903">Dalam Tetingkap Sulit dengan Tor, DuckDuckGo adalah enjin carian lalai. Sesetengah enjin carian popular yang lain sukar digunakan dengan Tor. DuckDuckGo tidak menjejaki sejarah carian anda; dengan Tor, ia tidak tahu alamat IP anda.</translation>
-<translation id="4371533307685765155">Cari dengan DuckDuckGo</translation>
-<translation id="548478195417408221">Jadikan Window Peribadi lebih peribadi</translation>
-<translation id="3294503279952534143">Window Peribadi ini adalah lebih peribadi</translation>
-<translation id="6126226144537295436">dengan sambungan Tor</translation>
-<translation id="8541421872680304667">Tor menyembunyikan alamat IP anda daripada laman web yang anda lawati, dengan menghalakan pelayaran anda melalui beberapa pelayan Tor sebelum ia sampai ke destinasi anda. Tor boleh melambatkan pelayaran dan beberapa laman web mungkin tidak berfungsi langsung.</translation>
-<translation id="8897548669448660973">Penggunaan Window Peribadi hanya membuat perubahan kepada perkara yang dilakukan oleh Brave terhadap — peranti anda; ia tidak akan mengubah tetapan yang lain. Tor menyembunyikan alamat IP anda daripada laman web yang anda layari dan menjadikannya lebih sukar untuk ISP atau majikan anda untuk melihat laman web yang anda layari, tetapi tidak mustahil untuk melihat. Buka Window peribadi dengan Tor dari menu, atau dengan  [[ key ]]..</translation>
-<translation id="6975708438781948564">Pelajari lebih lanjut tentang Tor dalam Brave</translation>
-<translation id="4712050378540986986">Status Tor</translation>
-<translation id="1939334281379458295">Tor berjaya disambungkan</translation>
+<translation id="1493864413507930903">Sambungan Tor telah diwujudkan</translation>
 <translation id="8030169304546394654">Sambungan Terputus</translation>
 <translation id="2701204441419443612">Masih menyambung...</translation>
 <translation id="8813986611396294203">Rangkaian Tor agak perlahan</translation>
 <translation id="2795840524629682765">Sambungan Tor gagal</translation>
-<translation id="9102894004288640876">Tor sedang menyambung... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">Mengalami masalah mendapatkan sambungan? Cuba <ph name="BEGIN_LINK"/>matikan<ph name="END_LINK"/> Tetingkap Private dengan Tor dan hidupkan kembali dalam tetapan.</translation>
+<translation id="5156472750652749040">Memulakan perkhidmatan Tor <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">Buka <ph name="BEGIN_LINK"/>Tetapan Brave<ph name="END_LINK"/>, lumpuhkan Tetingkap Peribadi dengan Tor, kemudian dayakan semula.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>Masih menghadapi masalah?<ph name="END_BOLD"/> Cuba gunakan <ph name="BEGIN_BRIDGES_LINK"/>jambatan<ph name="END_BRIDGES_LINK"/> atau <ph name="BEGIN_SUPPORT_LINK"/>hubungi sokongan<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">Hubungi sokongan.</translation>
+<translation id="408336132633586393">Tetingkap privet</translation>
+<translation id="3536812033901548623">Tingkap Tor</translation>
+<translation id="4005777494997050678">Sembunyikan maklumat</translation>
+<translation id="6907033119777296762">Tunjukkan maklumat</translation>
+<translation id="944340256927461196">Tiada jejak ditinggalkan pada peranti anda</translation>
+<translation id="2063044449012253966">Laman yang anda lawati dalam tetingkap peribadi tidak akan muncul dalam sejarah pelayaran anda. Kuki, data borang, dan data laman akan hilang selepas semua tetingkap peribadi ditutup.</translation>
+<translation id="7395764193745523646">Keterlihatan pelayaran</translation>
+<translation id="8435098045013317895">Harap maklum—walaupun dalam tetingkap peribadi—aktiviti pelayaran anda mungkin masih dapat dilihat oleh ISP, pemerhati rangkaian, atau majikan anda (jika anda menggunakan komputer/rangkaian kerja).</translation>
+<translation id="809108739754887762">Keselamatan dan kerahsiaan identiti</translation>
+<translation id="2517912602053665378">Untuk lebih privasi, buka tetingkap peribadi dengan Tor.</translation>
+<translation id="3084785415910541247">Perihal tingkap Tor</translation>
+<translation id="3834838357000243521">Dengan sambungan Tor, lebih sukar bagi tapak untuk melihat alamat IP sebenar anda dan bagi pemerhati rangkaian untuk melihat tapak yang anda lawati.</translation>
+<translation id="198090922595821447">Jika keselamatan peribadi anda bergantung pada kekal tanpa nama, gunakan Pelayar Tor.</translation>
 <translation id="4272382368346338917">Penapis Tambahan</translation>
 <translation id="8949292968394988358">Amaran: Menghidupkan terlalu banyak penapis akan menjejaskan prestasi</translation>
 <translation id="8686201964111147748">Jumlah iklan dan penjejak yang disekat:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">Ini ialah halaman ralat. Keadaan ini tidak boleh dilaporkan sebagai laman rosak.</translation>
 <translation id="6367576083705149078">Jika anda memberikan maklumat hubungan, ia akan disimpan untuk laporan akan datang.</translation>
 <translation id="6806248680442980382">Terima kasih kerana membantu dalam menambah baik Brave untuk semua pengguna. Laporan ini hanya akan mengandungi maklumat yang diperlukan untuk kami selesaikan isu pada laman ini.</translation>
+<translation id="8759753423332885148">Ketahui lebih lanjut.</translation>
 <translation id="8731661215617360873">Pilih satu pilihan</translation>
 <translation id="2805770823691782631">Butiran tambahan</translation>
 <translation id="8447940165862889275">(pilihan)</translation>
@@ -350,6 +341,7 @@
 <translation id="3552003743293281224">Deposit</translation>
 <translation id="3866249974567520381">Huraian</translation>
 <translation id="8605272644314973683">Ganjaran Brave ialah</translation>
+<translation id="8730621377337864115">Selesai</translation>
 <translation id="298067735430872465">Pendapatan daripada Iklan</translation>
 <translation id="1418534671788496616">Lihat sejarah deposit</translation>
 <translation id="3412655388715513818">Kecualikan laman ini</translation>
@@ -904,7 +896,7 @@
 <translation id="1939235910515558387">Mulakan dengan Dompet Brave dalam masa beberapa minit.</translation>
 <translation id="5844138175312846408">Sudah memiliki dompet?</translation>
 <translation id="772643556080081594">Saya memerlukan dompet 'lihat sahaja'</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave dan logo Brave ialah tanda dagangan berdaftar Brave Software, Inc. Nama dan logo produk lain mungkin merupakan tanda dagangan syarikat masing-masing. Hak cipta terpelihara.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave dan logo Brave ialah tanda dagangan berdaftar Brave Software, Inc. Nama dan logo produk lain mungkin merupakan tanda dagangan syarikat masing-masing. Hak cipta terpelihara.</translation>
 <translation id="7501957181231305652">atau</translation>
 <translation id="375882617301124395">Sandarkan dompet kripto anda</translation>
 <translation id="5024543173656851695">Saya faham bahawa jika saya kehilangan perkataan pemulihan, saya tidak akan dapat mengakses dompet kripto saya.</translation>
@@ -947,6 +939,11 @@
 <translation id="4362717653795263052">Pulihkan akaun kripto utama</translation>
 <translation id="3038077262567136741">Masukkan frasa pemulihan anda untuk memulihkan akaun kripto dompet Brave anda.</translation>
 <translation id="955918646509748368">Frasa pemulihan yang anda masukkan tidak sah.</translation>
+<translation id="7496330898672236908">Frasa pemulihan ini tidak sepadan dengan dompet anda. Semak frasa tersebut dan cuba lagi.</translation>
+<translation id="3798792138617904098">Alih keluar akaun yang diimport?</translation>
+<translation id="2960631345291747230">Akaun yang diimport tidak disandarkan oleh frasa pemulihan anda. Akaun tersebut akan dialih keluar daripada Brave Wallet, dan anda mungkin kehilangan akses kepada dana di dalamnya secara kekal melainkan anda telah menyandarkan kunci peribadinya.</translation>
+<translation id="8898583604592472741">Alih keluar akaun</translation>
+<translation id="1577629163207045190">Taip "<ph name="CONFIRMATION_PHRASE"/>" untuk mengesahkan.</translation>
 <translation id="8107437138787377150">Tampal frasa pemulihan daripada papan klip</translation>
 <translation id="4811736040444856406">Tunjukkan frasa pemulihan</translation>
 <translation id="4359319875297001084">Import daripada legasi dompet kripto Brave?</translation>
@@ -1047,6 +1044,8 @@
 <translation id="42126664696688958">Eksport</translation>
 <translation id="1366855498335432549">Deposit</translation>
 <translation id="3852653589653889099">Sembunyikan akaun</translation>
+<translation id="7894551779794125350">Nyahsembunyikan akaun</translation>
+<translation id="4905092798795191201">Nyahsembunyikan</translation>
 <translation id="790104325876206743">Tetapan akaun</translation>
 <translation id="8856844353253421399">Kali terakhir dikemaskinikan <ph name="TIME_AGO"/> yang lalu</translation>
 <translation id="6322030314101903925">Tiada aset yang tersedia</translation>
@@ -1084,13 +1083,6 @@
 <translation id="3586931643579894722">Sembunyikan butiran</translation>
 <translation id="7702907602086592255">Domain</translation>
 <translation id="3586752056660754651">Tandatangan</translation>
-<translation id="4217653732094303705">Kunci penyulitan awam</translation>
-<translation id="3484981968509595506">DApp meminta kekunci penyulitan awam anda</translation>
-<translation id="2300240008330189182"><ph name="URL"/> meminta kekunci penyulitan awam dompet anda. Jika anda bersetuju memberikan kunci ini, tapak tersebut akan boleh mengarang mesej disulitkan kepada anda.</translation>
-<translation id="3340247553212049934">Sediakan</translation>
-<translation id="1619778919922494944">DApp ini mahu membaca mesej ini untuk melengkapkan permintaan anda</translation>
-<translation id="714506544401754321">Nyahsulitkan mesej</translation>
-<translation id="5039804452771397117">Benarkan</translation>
 <translation id="9032898664193335413">Benarkan aplikasi ini untuk membelanjakan <ph name="TOKEN_SYMBOL"/> anda?</translation>
 <translation id="854606191596163710">Dengan memberikan kebenaran ini, anda membenarkan aplikasi ini mengeluarkan <ph name="VALUE"/> anda dan mengautomatikkan transaksi untuk anda.</translation>
 <translation id="8786100550345425552">Edit kebenaran</translation>
@@ -1299,6 +1291,12 @@
 <translation id="4642769870132666012">Transaksi seterusnya</translation>
 <translation id="6917555475950364314">Transaksi sebelumnya</translation>
 <translation id="5305367377612487857">Tolak transaksi <ph name="QUEUE_LENGTH"/></translation>
+<translation id="4710049353908799000">Tetapkan kelulusan untuk semua</translation>
+<translation id="2796975414977418832">Ini membolehkan pembelanja di bawah memindahkan setiap NFT yang anda miliki dalam koleksi ini. Ini termasuk sebarang NFT yang anda terima kemudian.</translation>
+<translation id="1056898198331236512">Amaran</translation>
+<translation id="5152736799984934236">Berikan tapak ini akses kepada semua NFT anda?</translation>
+<translation id="8574800409133185056">Anda akan membenarkan <ph name="ADDRESS"/> memindahkan setiap NFT dalam dompet ini, termasuk sebarang NFT yang anda terima kemudian.</translation>
+<translation id="6303123556343351243">Sahkan juga</translation>
 <translation id="4378475168089649292">Blok rantai</translation>
 <translation id="1904295039023858291">Standard token</translation>
 <translation id="9033453977881595182">ID Token</translation>
@@ -1739,7 +1737,6 @@
 <translation id="9136462955850040542">Serasi dengan NFT di Solana (SPL) dan Ethereum (ERC-721).</translation>
 <translation id="137671950541962857">Dikumpulkan</translation>
 <translation id="8849001918648564819">Tersembunyi</translation>
-<translation id="4905092798795191201">Nyahsembunyikan</translation>
 <translation id="6167809958646114660">Jangan tunjukkan dalam dompet</translation>
 <translation id="6948667383954749033">Tandakan sebagai bukan sarap</translation>
 <translation id="5810047320613496595">Sarap</translation>
@@ -1897,6 +1894,19 @@
 <translation id="1591562245178063882">Bulan ini</translation>
 <translation id="2781977263564899470">Dapatkan kad fizikal</translation>
 <translation id="3388543273143324626">Guna di kedai dan ATM</translation>
+<translation id="1985213995572254005">Sahkan kad</translation>
+<translation id="2337014485668045971">Sebelum anda dapat melihat nombor kad atau berbelanja dengan Kad Ganjaran Brave anda, Brave perlu mengesahkan identiti anda. Ini mengambil masa kira-kira 2 minit.</translation>
+<translation id="2132090614799678284">Diperlukan untuk mengeluarkan kad</translation>
+<translation id="2354133342061642694">Semakan identiti yang sama seperti mana-mana kad debit—supaya hanya anda yang boleh berbelanja daripada baki Ganjaran Brave anda.</translation>
+<translation id="2340304584696196212">ID bergambar dan swafoto</translation>
+<translation id="7719863206024859058">Masukkan beberapa butiran, ambil gambar pasport atau lesen anda, dan ambil swafoto.</translation>
+<translation id="7244819353903542664">Diteruskan dalam tab baharu</translation>
+<translation id="3250021779826199434">Selesaikan di sana, kemudian buka semula Dompet Brave. Pengesahan yang diluluskan akan membuka kunci nombor kad pada kad ini.</translation>
+<translation id="2605643000790781969">Pelayar anda. Dompet anda. Wang anda.</translation>
+<translation id="1926189282107219647">Dompet Brave menyatukan kad, kripto dan Ganjaran anda di satu tempat. Kad Ganjaran Brave anda boleh digunakan di mana-mana sahaja Mastercard diterima. Dompet jagaan sendiri menyokong Ethereum, rantaian EVM, Solana, Filecoin, Bitcoin dan banyak lagi.</translation>
+<translation id="983684149370309991">Mulakan dengan akaun baharu</translation>
+<translation id="4607493634052853691">Sediakan Dompet Brave dalam masa beberapa minit.</translation>
+<translation id="7030074826345647106">Import frasa pemulihan daripada mana-mana dompet.</translation>
 <translation id="3155170474926428993">Pelancar Tor</translation>
 <translation id="3745016858329272300">Maklumat Umum</translation>
 <translation id="4045404575593562245">Acara Kawalan Tor</translation>
@@ -2241,13 +2251,12 @@
 <translation id="3934503473603661122">Hai, saya Leo. Saya pembantu AI oleh Brave. Saya dikuasakan oleh Grok 4.7, model penaakulan terkini xAI pada Amazon Bedrock. Grok 4.7 disediakan melalui infrastruktur AWS selamat Brave.<ph name="LINK_BEFORE"/>Ketahui lebih lanjut<ph name="LINK_AFTER"/></translation>
 <translation id="8983215701788462580">Hai, saya Leo. Saya pembantu AI oleh Brave. Saya dikuasakan oleh GPT Luna, model pantas dan rendah-latensi OpenAI pada Amazon Bedrock. GPT Luna disediakan melalui infrastruktur AWS selamat Brave.<ph name="LINK_BEFORE"/>Ketahui lebih lanjut<ph name="LINK_AFTER"/></translation>
 <translation id="5278969721580944810">Hai, saya Leo. Saya pembantu AI oleh Brave. Saya dikuasakan oleh GPT 5.6 Terra, model pengeluaran seimbang OpenAI pada Amazon Bedrock Mantle. GPT 5.6 Terra disediakan melalui infrastruktur AWS selamat Brave.<ph name="LINK_BEFORE"/>Ketahui lebih lanjut<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">Hai, saya Leo. Saya pembantu AI yang dihoskan sepenuhnya oleh Brave. Saya dikuasakan oleh Mistral Large, model ciptaan Mistral yang berprestasi tinggi dan sesuai untuk pelbagai kegunaan. Mistral Large dihoskan secara selamat oleh Brave melalui infrastruktur kami sendiri.<ph name="LINK_BEFORE"/>Ketahui lebih lanjut<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">Hai, saya Leo. Saya pembantu AI yang dihoskan sepenuhnya oleh Brave. Saya dikuasakan oleh Claude Haiku, model ciptaan Anthropic untuk menjalankan tugasan perbualan dan pemprosesan teks. Claude Haiku dihoskan secara selamat oleh Brave melalui infrastruktur kami sendiri.<ph name="LINK_BEFORE"/>Ketahui lebih lanjut<ph name="LINK_AFTER"/></translation>
 <translation id="5475035333915581972">Hai, saya Leo. Saya pembantu AI oleh Brave. Saya dikuasakan oleh Qwen 3.8 Flash Next, model ciptaan Alibaba Cloud yang berprestasi tinggi dan sesuai untuk pelbagai kegunaan. Qwen 3.8 Flash Next dihoskan secara selamat oleh Brave melalui infrastruktur kami sendiri.<ph name="LINK_BEFORE"/>Ketahui lebih lanjut<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">Hai, saya Leo. Saya pembantu AI yang dihoskan sepenuhnya oleh Brave. Saya dikuasakan oleh Deepseek V3.2, model ciptaan Deepseek yang berprestasi tinggi dan sesuai untuk pelbagai kegunaan. Deepseek V3.2 dihoskan secara selamat oleh Brave melalui infrastruktur kami sendiri.<ph name="LINK_BEFORE"/>Ketahui lebih lanjut<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">Hai, saya Leo. Saya pembantu AI daripada Brave. Saya dikuasakan oleh GLM 5.3, model ciptaan Z.ai yang berprestasi tinggi dan sesuai untuk pelbagai kegunaan. GLM 5.3 dihoskan oleh Brave melalui infrastruktur selamat kami sendiri.<ph name="LINK_BEFORE"/>Ketahui lebih lanjut<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">Hai, saya Leo. Saya pembantu AI yang dihoskan sepenuhnya oleh Brave. Saya dikuasakan oleh Claude Opus, model ciptaan Anthropic untuk menjalankan tugasan perbualan dan pemprosesan teks. Claude Opus dihoskan secara selamat oleh Brave melalui infrastruktur kami sendiri.<ph name="LINK_BEFORE"/>Ketahui lebih lanjut<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">Hai, saya Leo. Saya pembantu AI yang dihoskan sepenuhnya oleh Brave. Saya dikuasakan oleh GLM-4-7-Flash, model ciptaan Zhipu AI yang berprestasi tinggi dan sesuai untuk pelbagai kegunaan. GLM-4-7-Flash dihoskan secara selamat oleh Brave melalui infrastruktur kami sendiri.<ph name="LINK_BEFORE"/>Ketahui lebih lanjut<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">Hai, saya Leo. Saya pembantu AI yang dihoskan sepenuhnya oleh Brave. Saya dikuasakan oleh Kimi K2.5, model ciptaan Moonshot AI yang berprestasi tinggi dan sesuai untuk pelbagai kegunaan. Kimi K2.5 dihoskan secara selamat oleh Brave melalui infrastruktur kami sendiri.<ph name="LINK_BEFORE"/>Ketahui lebih lanjut<ph name="LINK_AFTER"/></translation>
-<translation id="3484076625906498634">Hai, saya Leo. Saya pembantu AI yang dihoskan sepenuhnya oleh Brave. Saya dikuasakan oleh Nemotron Nano 3 30B, model ciptaan NVIDIA yang berprestasi tinggi dan sesuai untuk pelbagai kegunaan. Nemotron Nano 3 30B dihoskan secara selamat oleh Brave melalui infrastruktur kami sendiri.<ph name="LINK_BEFORE"/>Ketahui lebih lanjut<ph name="LINK_AFTER"/></translation>
 <translation id="2965634373697869601">Hai, saya Leo. Saya pembantu AI yang dihoskan sepenuhnya oleh Brave. Saya dikuasakan oleh Brave Ocelot, model ciptaan Brave untuk meringkaskan halaman web. Brave Ocelot dihoskan secara selamat oleh Brave melalui infrastruktur kami sendiri.<ph name="LINK_BEFORE"/>Ketahui lebih lanjut<ph name="LINK_AFTER"/></translation>
 <translation id="963346402440669081">Premium</translation>
 <translation id="5807427080183870259">Tempatan</translation>
@@ -2387,8 +2396,8 @@
 <translation id="7465032796278724624">Disahkan Secara Peribadi Dengan NEAR AI TEE</translation>
 <translation id="8782867266498869301">Model berubah secara dinamik untuk menggunakan yang terbaik bagi tugasan tersebut</translation>
 <translation id="7348809809749151120">Pantas • Carian</translation>
+<translation id="7711013627639951065">Pantas • Carian • Visi • Alat</translation>
 <translation id="3213834013136637671">Carian • Visi</translation>
-<translation id="2793458212460902934">Pantas • Carian • Alat</translation>
 <translation id="5276681919620506371">Carian • Alat</translation>
 <translation id="7434375176361995333">Ringkasan • Pantas</translation>
 <translation id="3965507912994218570">Tetapan Leo</translation>
@@ -2449,6 +2458,7 @@
 <translation id="6671495933530132209">Salin imej</translation>
 <translation id="6864459304226931083">Muat turun imej</translation>
 <translation id="6323406350879995440">Buka dalam tab</translation>
+<translation id="7937103756031239024">Muat turun semua fail</translation>
 <translation id="6332876390231524389">Kandungan tab semasa</translation>
 <translation id="6397861830483632092">Buka tab…</translation>
 <translation id="802080272588201037">Penanda Buku…</translation>
@@ -2461,6 +2471,8 @@
 <translation id="6287023598025162715">Perbualan baru</translation>
 <translation id="7230502562132448519">Tapisan perbualan</translation>
 <translation id="821070843380699990">Sila cuba pertanyaan lain</translation>
+<translation id="241415280196701326">Ruang kerja terkini</translation>
+<translation id="5388053981690151266">Perbualan baharu dalam ruang kerja ini</translation>
 <translation id="7097822247923237815">Perbualan sementara</translation>
 <translation id="7481750859362986254">Sembang ini tidak akan disimpan dalam sejarah anda dan tidak akan menggunakan sebarang penyesuaian atau ingatan Leo.</translation>
 <translation id="4238305333951712482">Memori dikemas kini: <ph name="MEMORY_CONTENT"/></translation>
@@ -2485,7 +2497,9 @@
 <translation id="8266605059880650542">Mencatatkan beberapa maklumat tentang halaman untuk kemudian hari</translation>
 <translation id="5103625298494362646">Mod penyemakan imbas AI berfungsi dengan model yang menyokong alat. Model yang tidak serasi akan tersembunyi daripada senarai ini.</translation>
 <translation id="3397808797783614750">Membenarkan AI melayari secara automatik untuk anda boleh menyebabkan akibat berbahaya dan tidak diingini terhadap privasi anda, kewangan anda dan komunikasi dalam talian anda. <ph name="LINK_BEFORE"/>Ketahui lebih lanjut<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Pelayaran Leo AI</translation>
 <translation id="4522025297473237294">Amaran keselamatan</translation>
+<translation id="717245811623757038">Permintaan kebenaran alat</translation>
 <translation id="6077070599873946984">Brave AI memerlukan kebenaran anda untuk: <ph name="TOOL_LABEL"/></translation>
 <translation id="908175046303050847">Brave AI ingin melaksanakan **<ph name="TOOL_NAME"/>** pada **<ph name="SITE_ORIGIN"/>**</translation>
 <translation id="4163837693685963037">Operasi ini dikesan berkemungkinan tidak sejajar dengan permintaan anda:</translation>
@@ -2618,6 +2632,8 @@
 <translation id="2910653812138226931">Iklan halaman tab baharu membantu memastikan Brave kekal percuma. Jika anda menggunakan <ph name="SITE_NAME"/>, anda menyokong misi Brave. Nyahdayakannya pada bila-bila masa. <ph name="LINK_BEGIN"/>Ketahui lebih lanjut<ph name="LINK_END"/>.</translation>
 <translation id="5810241219736298115">Iklan halaman tab baharu membantu memastikan Brave kekal percuma. Jika anda menggunakannya, anda menyokong misi Brave. <ph name="LINK_BEGIN"/>Ketahui lebih lanjut<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">STATS</translation>
+<translation id="1368293912421988271">Ditaja</translation>
+<translation id="149263073689134304">Bantu menyokong misi Brave untuk membina Web yang bebas dan mengutamakan pengguna dengan Iklan Ditaja. Kami mengukur prestasi iklan secara peribadi, tanpa mengenal pasti anda. <ph name="LINK_BEGIN"/>Ketahui lebih lanjut/Pilihan menyahserta<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Panggilan video yang disulitkan dengan Brave Talk</translation>
 <translation id="2671474274417808910">Panggilan Privasi Diutamakan</translation>
 <translation id="2100665198270190500">CAKAP</translation>
@@ -2670,6 +2686,7 @@
 <translation id="1896472873031845605">Tetapan Global</translation>
 <translation id="7205939464631857223">Kosongkan semua elemen yang disekat</translation>
 <translation id="3440043456924990296">Tetapan yang diurus oleh organisasi</translation>
+<translation id="5039804452771397117">Benarkan</translation>
 <translation id="7053983685419859001">Halang</translation>
 <translation id="5716230673298034837">Benarkan semua</translation>
 <translation id="5279600392753459966">Halang semua</translation>
@@ -2952,6 +2969,7 @@ Mari sambungkan anda!</translation>
 <translation id="7858444547014304753">ID pembelian tidak sah</translation>
 <translation id="2016076837307423164">Gagal mendapatkan bukti kelayakan</translation>
 <translation id="3890481923176188801">Pembelian tidak ditemukan</translation>
+<translation id="8025164445716957021">Ringkasan Brave</translation>
 <translation id="5713644099811900409">Akaun Brave</translation>
 <translation id="2906576968270573525">Log masuk atau cipta akaun Brave</translation>
 <translation id="6972754398087986839">Mulakan</translation>

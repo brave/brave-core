@@ -17,14 +17,16 @@
 #include <utility>
 #include <vector>
 
+#include "base/containers/flat_map.h"
+#include "base/containers/flat_set.h"
 #include "base/functional/callback.h"
 #include "base/functional/callback_forward.h"
 #include "base/functional/callback_helpers.h"
-#include "base/gtest_prod_util.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/scoped_multi_source_observation.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/threading/sequence_bound.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_credential_manager.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_database.h"
@@ -48,6 +50,7 @@
 #include "mojo/public/cpp/bindings/receiver_set.h"
 #include "mojo/public/cpp/bindings/remote_set.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
+#include "url/gurl.h"
 
 namespace syncer {
 class DataTypeControllerDelegate;
@@ -70,6 +73,7 @@ class ModelService;
 class TabTrackerService;
 class AIChatMetrics;
 class MemoryStorageTool;
+class WorkspaceDataDeleter;
 
 bool CanAssociateContent(AssociatedContentDelegate* delegate);
 
@@ -86,6 +90,23 @@ class AIChatService : public KeyedService,
       base::expected<std::vector<std::string>, mojom::APIError>)>;
   using GetFocusTabsCallback = base::OnceCallback<void(
       base::expected<std::vector<std::string>, mojom::APIError>)>;
+
+  // Tells the user when a response finishes in the background.
+  class NotificationDelegate {
+   public:
+    virtual ~NotificationDelegate() = default;
+
+    // |needs_approval| if it stopped on a tool use permission request rather
+    // than finishing. |conversation_title| is empty if it has none.
+    virtual void ShowCompletionNotification(
+        const std::string& conversation_uuid,
+        const std::u16string& conversation_title,
+        bool needs_approval) = 0;
+
+    // The conversation was viewed or removed.
+    virtual void CloseCompletionNotification(
+        const std::string& conversation_uuid) = 0;
+  };
 
   AIChatService(
       ModelService* model_service,
@@ -132,6 +153,9 @@ class AIChatService : public KeyedService,
                             const std::string& entry_uuid,
                             size_t event_order,
                             mojom::ToolUseEventPtr tool_use) override;
+  void OnConversationEntryUploadedFilesChanged(
+      ConversationHandler* handler,
+      const mojom::ConversationTurn& entry) override;
   void OnClientConnectionChanged(ConversationHandler* handler) override;
   void OnConversationTitleChanged(const std::string& conversation_uuid,
                                   const std::string& title) override;
@@ -274,6 +298,8 @@ class AIChatService : public KeyedService,
   RestoreWorkspaceAssociatedContentFromUrl(const GURL& url,
                                            const std::string& content_uuid);
 
+  void SetNotificationDelegate(std::unique_ptr<NotificationDelegate> delegate);
+
   std::unique_ptr<EngineConsumer> GetDefaultAIEngine();
   std::unique_ptr<EngineConsumer> GetEngineForModel(
       const std::string& model_key);
@@ -315,6 +341,12 @@ class AIChatService : public KeyedService,
   void SetDatabaseForTesting(base::SequenceBound<AIChatDatabase> db) {
     ai_chat_db_ = std::move(db);
   }
+  bool HasDatabaseForTesting() const { return !ai_chat_db_.is_null(); }
+  // Null until storage has been initialized.
+  scoped_refptr<base::SequencedTaskRunner> GetDatabaseTaskRunnerForTesting()
+      const {
+    return db_task_runner_;
+  }
 
   void SetWorkspaceContentRestorer(
       base::RepeatingCallback<
@@ -323,11 +355,18 @@ class AIChatService : public KeyedService,
     workspace_content_restorer_ = std::move(workspace_content_restorer);
   }
 
- private:
-  friend class AIChatServiceUnitTest;
-  FRIEND_TEST_ALL_PREFIXES(AIChatServiceUnitTest,
-                           CreateTabOrganizationEngineIfNeeded_InvalidModelKey);
+  // Takes ownership of the deleter of workspaces' stored data, which is told
+  // whenever conversations stop referencing workspaces.
+  void SetWorkspaceDataDeleter(std::unique_ptr<WorkspaceDataDeleter> deleter);
 
+  // Runs |callback| with the workspace URLs referenced by any conversation:
+  // those persisted, read after every database write already requested, and
+  // those in memory when the read completes. Without a database, it runs
+  // straight away with the in-memory ones.
+  void GetReferencedWorkspaceUrls(
+      base::OnceCallback<void(base::flat_set<GURL>)> callback);
+
+ private:
   // Key is uuid
   using ConversationMap =
       std::map<std::string, mojom::ConversationPtr, std::less<>>;
@@ -417,7 +456,10 @@ class AIChatService : public KeyedService,
   void OnPremiumStatusReceived(GetPremiumStatusCallback callback,
                                mojom::PremiumStatus status,
                                mojom::PremiumInfoPtr info);
-  void OnDataDeletedForDisabledStorage(bool success);
+  // |deleted_workspace_urls| are those the deleted data referenced, or
+  // std::nullopt if the deletion failed.
+  void OnDataDeletedForDisabledStorage(
+      std::optional<base::flat_set<GURL>> deleted_workspace_urls);
   mojom::ServiceStatePtr BuildState();
   void OnStateChanged();
   void OnSkillsChanged();
@@ -437,6 +479,40 @@ class AIChatService : public KeyedService,
       base::expected<std::vector<std::string>, mojom::APIError> result);
   // Creates the tool providers for |conversation| and adds them to it.
   void AddToolProvidersToConversation(ConversationHandler* conversation);
+  // Sends |conversation_generation_state_| to all |observer_remotes_| and
+  // closes out-of-date notifications.
+  void NotifyConversationGenerationStateChanged();
+  // Marks |handler|'s conversation as no longer generating now that it is
+  // neither generating nor running tools: idle if a client is connected,
+  // otherwise kAwaitingUserInput if it stopped on a permission challenge, or
+  // else kCompletedNotViewed.
+  void MaybeMarkGenerationComplete(ConversationHandler* handler);
+  // DeleteConversation() without OnConversationListChanged(), for callers that
+  // delete several conversations and then send the list once. Returns the
+  // workspace URLs the deleted conversation referenced.
+  base::flat_set<GURL> DeleteConversationWithoutNotifyingList(
+      const std::string& id);
+
+  // Returns the workspace URLs referenced by conversation |id|, from both its
+  // metadata and, if loaded, its live associated content.
+  base::flat_set<GURL> GetWorkspaceUrlsForConversation(
+      const std::string& id) const;
+  // Returns the workspace URLs referenced by any in-memory conversation.
+  base::flat_set<GURL> GetInMemoryWorkspaceUrls() const;
+  // Has the WorkspaceDataDeleter, if any, delete the data of every workspace
+  // in |disassociated_workspace_urls| that no conversation references any
+  // more. Call once any database deletion the removal of the conversations
+  // that referenced them needs has been requested.
+  void DeleteWorkspacesIfUnreferenced(
+      base::flat_set<GURL> disassociated_workspace_urls);
+  // Called once every persisted conversation was deleted.
+  // |disassociated_workspace_urls| are those of the in-memory conversations
+  // deleted along with them, and |deleted_workspace_urls| those the deleted
+  // data referenced, or std::nullopt if the deletion failed.
+  void OnAllConversationsDeleted(
+      base::flat_set<GURL> disassociated_workspace_urls,
+      std::optional<base::flat_set<GURL>> deleted_workspace_urls);
+  void ShowCompletionNotification(const std::string& uuid, bool needs_approval);
 
   raw_ptr<ModelService> model_service_;
   raw_ptr<TabTrackerService> tab_tracker_service_;
@@ -513,6 +589,11 @@ class AIChatService : public KeyedService,
   mojo::RemoteSet<mojom::UntrustedServiceObserver>
       untrusted_service_observer_remotes_;
 
+  // Session-only generation state per conversation uuid. A conversation with
+  // no entry is idle.
+  base::flat_map<std::string, mojom::ConversationGenerationState>
+      conversation_generation_state_;
+
   mojo::Receiver<mojom::TabDataObserver> tab_data_observer_receiver_{this};
 
   // AIChatCredentialManager / Skus does not provide an event when
@@ -548,6 +629,12 @@ class AIChatService : public KeyedService,
   // can hand out a proxy delegate before the bridge itself exists; the bridge
   // is owned, accessed, and destroyed only on |db_task_runner_|.
   scoped_refptr<AIChatSyncBackend> sync_backend_;
+
+  std::unique_ptr<NotificationDelegate> notification_delegate_;
+  // Conversations we've shown a notification for.
+  base::flat_set<std::string> notified_conversations_;
+
+  std::unique_ptr<WorkspaceDataDeleter> workspace_data_deleter_;
 
   base::WeakPtrFactory<AIChatService> weak_ptr_factory_{this};
 };

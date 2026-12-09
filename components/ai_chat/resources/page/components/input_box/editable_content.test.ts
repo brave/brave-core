@@ -3,7 +3,15 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { stringifyContent, ContentNode, makeEdit } from './editable_content'
+import {
+  appendTranscript,
+  stringifyContent,
+  Content,
+  ContentNode,
+  createContentFromDOMNodes,
+  focusAtEnd,
+  makeEdit,
+} from './editable_content'
 
 function createSkillNode(id: string, text: string): ContentNode {
   return {
@@ -55,6 +63,123 @@ describe('editable_content utilities', () => {
       ).toBe('Hello Alice!')
       expect(stringifyContent([])).toBe('')
       expect(stringifyContent(['', 'Hi', '', 'there', ''])).toBe('Hithere')
+    })
+
+    it('trims leading and trailing whitespace', () => {
+      expect(stringifyContent([' ', '\n', ''])).toBe('')
+      expect(stringifyContent([' Hi', '\n', 'there\n '])).toBe('Hi\nthere')
+      expect(
+        stringifyContent([createSkillNode('1', 'Alice'), ' ', 'a\n\nb', ' ']),
+      ).toBe('Alice a\n\nb')
+    })
+  })
+
+  describe('appendTranscript', () => {
+    it.each<[Content, Content]>([
+      [['Hello'], ['Hello', ' world']],
+      [['Hello '], ['Hello ', 'world']],
+      [['Hello\n'], ['Hello\n', 'world']],
+      [
+        [createSkillNode('1', 'Alice')],
+        [createSkillNode('1', 'Alice'), ' world'],
+      ],
+      [[], ['world']],
+    ])(
+      'puts a space before the transcript only after text: %j',
+      (base, expected) => {
+        expect(appendTranscript(base, 'world', 'en-US')).toEqual(expected)
+      },
+    )
+
+    it('puts no space before Japanese text', () => {
+      expect(
+        appendTranscript(['Hello'], '\u3053\u3093\u306b\u3061\u306f', 'ja-JP'),
+      ).toEqual(['Hello', '\u3053\u3093\u306b\u3061\u306f'])
+    })
+  })
+
+  describe('focusAtEnd', () => {
+    it('focuses the element with the caret after its last character', () => {
+      const { editable } = setupEditableWithText('Hello')
+      editable.tabIndex = 0
+      editable.appendChild(document.createTextNode(' world'))
+
+      focusAtEnd(editable)
+
+      const selection = window.getSelection()!
+      expect(document.activeElement).toBe(editable)
+      expect(selection.isCollapsed).toBe(true)
+      expect([selection.anchorNode, selection.anchorOffset]).toEqual([
+        editable,
+        editable.childNodes.length,
+      ])
+    })
+  })
+
+  describe('createContentFromDOMNodes', () => {
+    const parseHTML = (html: string) => {
+      const editable = new DOMParser().parseFromString(html, 'text/html').body
+      return createContentFromDOMNodes(editable)
+    }
+    const parseText = (html: string) => stringifyContent(parseHTML(html))
+
+    it('parses plain text', () => {
+      expect(parseHTML('Hello world')).toEqual(['Hello world'])
+    })
+
+    it('parses content nodes', () => {
+      expect(
+        parseHTML(
+          'Hi <span data-type="skill" data-id="1" data-text="/s">/s</span>!',
+        ),
+      ).toEqual(['Hi ', { type: 'skill', id: '1', text: '/s' }, '!'])
+    })
+
+    it('converts <br> to newlines', () => {
+      expect(parseText('a<br>b')).toBe('a\nb')
+      expect(parseText('a<br><br>b')).toBe('a\n\nb')
+    })
+
+    it('keeps an empty last line', () => {
+      expect(parseHTML('a<br><br>')).toEqual(['a', '\n'])
+    })
+
+    it('reads text inside block elements', () => {
+      // WebKit wraps each line in a block when pasting multi-line text.
+      expect(parseText('<div>a</div><div>b</div>')).toBe('a\nb')
+      expect(parseText('a<div>b</div>')).toBe('a\nb')
+      expect(parseText('<div>a</div>b')).toBe('a\nb')
+      expect(parseText('<p>a</p><p>b</p>')).toBe('a\nb')
+    })
+
+    it('treats placeholder <br> in blocks as empty lines', () => {
+      expect(parseText('<div>a</div><div><br></div><div>b</div>')).toBe(
+        'a\n\nb',
+      )
+      expect(parseText('<div>a<br></div><div>b</div>')).toBe('a\nb')
+    })
+
+    it('collapses nested blocks', () => {
+      expect(parseText('<div><div>a</div></div><div>b</div>')).toBe('a\nb')
+    })
+
+    it('ignores empty text nodes after the last block', () => {
+      const editable = document.createElement('div')
+      editable.innerHTML = '<div>a</div><div>b</div>'
+      editable.appendChild(document.createTextNode(''))
+      expect(stringifyContent(createContentFromDOMNodes(editable))).toBe('a\nb')
+    })
+
+    it('reads content nodes inside blocks', () => {
+      expect(
+        parseHTML(
+          '<div>a</div><div><span data-type="skill" data-id="1" data-text="/s">/s</span> b</div>',
+        ),
+      ).toEqual(['a', '\n', { type: 'skill', id: '1', text: '/s' }, ' b'])
+    })
+
+    it('reads text inside unknown inline elements', () => {
+      expect(parseText('a<span>b</span>c')).toBe('abc')
     })
   })
 

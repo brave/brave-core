@@ -1,0 +1,129 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//brave/components/containers/buildflags/buildflags.gni")
+import("//build/config/ui.gni")
+
+assert(!is_android)
+
+# The interfaces other targets use to talk to Peek.
+source_set("public") {
+  sources = [
+    "public/peek_controller.cc",
+    "public/peek_controller.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//ui/base/unowned_user_data",
+  ]
+
+  deps = [
+    "//chrome/browser/ui/browser_window",
+    "//content/public/browser",
+  ]
+}
+
+source_set("peek") {
+  sources = [
+    "peek_contents.cc",
+    "peek_contents.h",
+    "peek_contents_features.cc",
+    "peek_contents_features.h",
+    "peek_features.cc",
+    "peek_features.h",
+    "peek_utils.cc",
+    "peek_utils.h",
+  ]
+
+  public_deps = [
+    ":public",
+    "//base",
+    "//content/public/browser",
+    "//url",
+  ]
+
+  deps = [
+    "//brave/browser:tab_helpers_header",
+    "//components/prefs",
+    "//content/public/common",
+    "//ui/base",
+  ]
+
+  if (toolkit_views) {
+    sources += [
+      "peek_view.cc",
+      "peek_view.h",
+    ]
+
+    public_deps += [
+      "//ui/base/interaction",
+      "//ui/gfx",
+      "//ui/views",
+    ]
+
+    deps += [
+      "//brave/app:brave_generated_resources_grit",
+      "//brave/browser/ui/sidebar",
+      "//brave/browser/ui/views:view_shadow",
+      "//brave/components/containers/buildflags",
+      "//brave/components/resources:strings",
+      "//brave/components/vector_icons",
+      "//brave/ui/color:nala_color_id",
+      "//chrome/app:command_ids",
+      "//chrome/app:generated_resources",
+      "//chrome/browser/favicon",
+      "//chrome/browser/history",
+      "//chrome/browser/profiles:profile",
+      "//chrome/browser/tab_contents",
+      "//chrome/browser/ui:browser_commands",
+      "//chrome/browser/ui/browser_web_contents_delegate",
+      "//chrome/browser/ui/browser_window",
+      "//chrome/browser/ui/color:color_headers",
+      "//chrome/browser/ui/tabs",
+      "//chrome/browser/ui/tabs:tab_enums",
+      "//chrome/browser/ui/tabs:tab_strip",
+      "//chrome/browser/ui/views/frame:browser_view_header",
+      "//chrome/browser/ui/views/toolbar",
+      "//components/favicon/content",
+      "//components/input",
+      "//components/split_tabs",
+      "//components/tabs:public",
+      "//components/url_formatter",
+      "//third_party/blink/public/common",
+      "//ui/accessibility",
+      "//ui/base/cursor",
+      "//ui/base/cursor/mojom:cursor_type",
+      "//ui/color",
+      "//ui/compositor",
+      "//ui/content_accelerators",
+      "//ui/events",
+      "//ui/strings",
+      "//ui/views/controls/webview",
+    ]
+
+    if (enable_containers) {
+      deps += [
+        "//brave/components/containers/content/browser",
+        "//brave/components/containers/core/common:features",
+      ]
+    }
+  }
+}
+
+source_set("unit_tests") {
+  testonly = true
+
+  sources = [ "peek_utils_unittest.cc" ]
+
+  deps = [
+    ":peek",
+    "//content/public/browser",
+    "//content/public/common",
+    "//testing/gtest",
+    "//ui/base",
+    "//url",
+  ]
+}

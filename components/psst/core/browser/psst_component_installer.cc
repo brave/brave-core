@@ -24,7 +24,7 @@ using brave_component_updater::BraveOnDemandUpdater;
 namespace psst {
 
 // Directory structure of PSST component:
-// lhhcaamjbmbijmjbnnodjaknblkiagon/<component version>/
+// bchfnigamfmpeanhekjggkphjfobpipo/<component version>/
 //  |_ manifest.json
 //  |_ psst.json
 //  |_ scripts/

@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">Lugemisnimekiri</translation>
 <translation id="4590997608186539865">Esitusloend</translation>
 <translation id="8027460023387054992">Vestluse kokkuvõtja</translation>
-<translation id="8730621377337864115">Valmis</translation>
-<translation id="730042046912793465">See on</translation>
-<translation id="2055363275850890030">privaatne aken</translation>
-<translation id="9133213713928851646">Brave ei jäta meelde, mida privaatses aknas teete. Külastatud saidid ei ilmu ajaloos ning kõik küpsised kaovad pärast lõpetamist. Samas ei muuda privaatne aken teid veebis täiesti anonüümseks.</translation>
-<translation id="5280085559200511517">Brave ei jäta kunagi meelde, mida privaatses aknas tehakse. Külastatud saite ei kuvata teie ajaloos. Küpsised, vormiandmed ja saidi andmed kaovad, kui kõik avatud privaatsed aknad suletakse. Pange tähele, et teie tegevus võib endiselt olla nähtav teie internetiteenuse pakkujale, passiivsetele võrguvaatlejatele või teie tööandjale (kui kasutate töömasinat või -võrku).</translation>
-<translation id="2517912602053665378">Privaatsuse suurendamiseks avage Tori abil privaatne aken.</translation>
-<translation id="8759753423332885148">Lisateave.</translation>
-<translation id="8611976753572844841">Tori ühenduvusega privaatne aken</translation>
-<translation id="1645589858096839236">Brave ei säilita privaatsetes akendes toimuvat sirvimistegevust. Tori ühenduvus muudab teie tegeliku IP-aadressi nägemise veebisaitide jaoks raskemaks ja võrguvaatlejatel on keerulisem teada saada, milliseid veebisaite külastate. Kui aga anonüümseks jäämisest sõltub teie isiklik ohutus, kasutage hoopis Tori brauserit.</translation>
-<translation id="7919374705736538787">Otsi privaatselt</translation>
-<translation id="3135655280958284640">DuckDuckGo-ga</translation>
-<translation id="218839872518145456">Privaatse otsingu korral kasutab Brave privaatsetes akendes DuckDuckGo otsingumootorit. DuckDuckGo ei jälgi otsinguajalugu, seega saab otsida privaatselt.</translation>
-<translation id="1925197199485958903">Tor'iga privaatsetes akendes on vaikimisi otsingumootoriks DuckDuckGo. Mõnda teist populaarset otsingumootorit on Tor'iga raskem kasutada. DuckDuckGo ei jälgi otsinguajalugu, Tor'iga ei tea keegi isegi IP-aadressi.</translation>
-<translation id="4371533307685765155">Otsi DuckDuckGo-ga</translation>
-<translation id="548478195417408221">Muutke privaatsed aknad privaatsemaks</translation>
-<translation id="3294503279952534143">See privaatne aken on privaatsem</translation>
-<translation id="6126226144537295436">Tori ühenduvusega</translation>
-<translation id="8541421872680304667">Tor peidab teie IP-aadressi külastatavate saitide eest, suunates teie sirvimise enne sihtkohta jõudmist läbi mitme Tori serveri. Tor võib sirvimist aeglustada ja mõni sait ei pruugi üldse töötada.</translation>
-<translation id="8897548669448660973">Privaatsete akende kasutamine muudab ainult seda, mida Brave teeb teie seadmes, see ei muuda kellegi teise käitumist. Tor peidab teie IP-aadressi külastatavate saitide eest ja teeb teie külastatud saitide nägemise internetiteenuse osutajale või tööandjale veidi raskemaks, kuid mitte võimatuks. Avage Toriga privaatne aken menüüst või nupuga [[ key ]].</translation>
-<translation id="6975708438781948564">Lisateave Tor'i kohta Brave'is</translation>
-<translation id="4712050378540986986">Tor-i olek</translation>
-<translation id="1939334281379458295">Tori ühendamine õnnestus</translation>
+<translation id="1493864413507930903">Tori ühendus loodud</translation>
 <translation id="8030169304546394654">Ühendus katkestatud</translation>
 <translation id="2701204441419443612">Ikka veel ühendatakse...</translation>
 <translation id="8813986611396294203">Tori võrk on veidi aeglane</translation>
 <translation id="2795840524629682765">Tori ühendus nurjus</translation>
-<translation id="9102894004288640876">Toriga luuakse ühendust... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">Kas ühendamisega esineb probleeme? Proovige Toriga privaatne aken seadetes <ph name="BEGIN_LINK"/>välja lülitada<ph name="END_LINK"/> ja seejärel tagasi sisse lülitada.</translation>
+<translation id="5156472750652749040">Tori teenuse käivitamine <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">Avage <ph name="BEGIN_LINK"/>Brave'i seaded<ph name="END_LINK"/>, keelake Toriga privaatne aken ja lubage seejärel uuesti.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>Kas teil on endiselt probleeme?<ph name="END_BOLD"/> Proovige kasutada <ph name="BEGIN_BRIDGES_LINK"/>sildu<ph name="END_BRIDGES_LINK"/> või <ph name="BEGIN_SUPPORT_LINK"/>võtke ühendust klienditoega<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">Võtke ühendust klienditoega.</translation>
+<translation id="408336132633586393">Privaatne aken</translation>
+<translation id="3536812033901548623">Tori aken</translation>
+<translation id="4005777494997050678">Peida teave</translation>
+<translation id="6907033119777296762">Näita teavet</translation>
+<translation id="944340256927461196">Ära jäta seadmesse jälgi</translation>
+<translation id="2063044449012253966">Privaatsetes akendes külastatud veebisaite ei kuvata teie ajaloos. Küpsised ning vormide ja veebisaitide andmed kaovad kõigi privaatsete akende sulgemisel.</translation>
+<translation id="7395764193745523646">Sirvimise nähtavus</translation>
+<translation id="8435098045013317895">Pange tähele, et isegi privaatsetes akendes võib teie sirvimisaktiivsus olla nähtav teie internetiteenuse pakkujale, võrgu vaatlejatele või tööandjale (kui kasutate tööseadet/-võrku).</translation>
+<translation id="809108739754887762">Turvalisus ja anonüümsus</translation>
+<translation id="2517912602053665378">Privaatsuse suurendamiseks avage Tori abil privaatne aken.</translation>
+<translation id="3084785415910541247">Teave Tori akende kohta</translation>
+<translation id="3834838357000243521">Tori ühenduse korral on saitidel raskem näha teie tegelikku IP-aadressi ja võrgu jälgijatel näha, milliseid saite te külastate.</translation>
+<translation id="198090922595821447">Kui teie isiklik turvalisus sõltub anonüümsena püsimisest, kasutage Tor Browserit.</translation>
 <translation id="4272382368346338917">Lisafiltrid</translation>
 <translation id="8949292968394988358">Hoiatus: kui lubatud on liiga palju filtreid, siis langeb jõudlus</translation>
 <translation id="8686201964111147748">Reklaame ja jälitajaid kokku blokeeritud:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">See on tõrkeleht. Sellest ei saa katkise veebisaidina teada anda.</translation>
 <translation id="6367576083705149078">Kui lisate kontaktandmed, salvestatakse need tulevaste aruannete jaoks.</translation>
 <translation id="6806248680442980382">Aitäh, et aitate teha Brave'i kõigi jaoks paremaks. See teade sisaldab üksnes veebisaidi parandamiseks vajalikku teavet.</translation>
+<translation id="8759753423332885148">Lisateave.</translation>
 <translation id="8731661215617360873">Valige üks võimalus</translation>
 <translation id="2805770823691782631">Lisateave</translation>
 <translation id="8447940165862889275">(valikuline)</translation>
@@ -350,6 +341,7 @@
 <translation id="3552003743293281224">Sissemaksed</translation>
 <translation id="3866249974567520381">Kirjeldus</translation>
 <translation id="8605272644314973683">Brave Rewards on</translation>
+<translation id="8730621377337864115">Valmis</translation>
 <translation id="298067735430872465">Reklaamidest saadud tulu</translation>
 <translation id="1418534671788496616">Kuva sissemaksete ajalugu</translation>
 <translation id="3412655388715513818">Jäta see veebisait välja</translation>
@@ -904,7 +896,7 @@
 <translation id="1939235910515558387">Brave'i Rahakoti kasutamist saate alustada mõne minutiga.</translation>
 <translation id="5844138175312846408">Teil on juba rahakott?</translation>
 <translation id="772643556080081594">Vajan ainult jälgimisfunktsiooniga rahakotti</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave ja Brave'i logo on ettevõtte Brave Software, Inc. registreeritud kaubamärgid. Muud tootenimed ja logod võivad olla vastavate ettevõtete kaubamärgid. Kõik õigused on kaitstud.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave ja Brave'i logo on ettevõtte Brave Software, Inc. registreeritud kaubamärgid. Muud tootenimed ja logod võivad olla vastavate ettevõtete kaubamärgid. Kõik õigused on kaitstud.</translation>
 <translation id="7501957181231305652">või</translation>
 <translation id="375882617301124395">Varundage oma krüptorahakott</translation>
 <translation id="5024543173656851695">Mõistan, et kui ma kaotan oma taastamise sõnad, ei pääse ma oma krüptorahakotile ligi.</translation>
@@ -947,6 +939,11 @@
 <translation id="4362717653795263052">Põhikrüptokontode taastamine</translation>
 <translation id="3038077262567136741">Brave'i rahakoti krüptokonto taastamiseks sisestage oma taastefraas.</translation>
 <translation id="955918646509748368">Sisestatud taastefraas on kehtetu.</translation>
+<translation id="7496330898672236908">See taastefraas ei ühti sinu rahakotiga. Kontrolli fraasi ja proovi uuesti.</translation>
+<translation id="3798792138617904098">Kas eemaldada imporditud kontod?</translation>
+<translation id="2960631345291747230">Imporditud kontodest ei ole sinu taastefraasiga varukoopiat tehtud. Need eemaldatakse Brave'i rahakotist ja sa võid nende vahenditele juurdepääsu jäädavalt kaotada, kui sa pole nende privaatvõtmetest varukoopiat teinud.</translation>
+<translation id="8898583604592472741">Eemalda kontod</translation>
+<translation id="1577629163207045190">Kinnitamiseks sisesta „<ph name="CONFIRMATION_PHRASE"/>“.</translation>
 <translation id="8107437138787377150">Kleepige lõikelaualt võetud taastefraas</translation>
 <translation id="4811736040444856406">Näita taastamise lauset</translation>
 <translation id="4359319875297001084">Kas importida Brave'i pärand-krüptokontodelt?</translation>
@@ -1047,6 +1044,8 @@
 <translation id="42126664696688958">Ekspordi</translation>
 <translation id="1366855498335432549">Deposiit</translation>
 <translation id="3852653589653889099">Peida konto</translation>
+<translation id="7894551779794125350">Too konto nähtavale</translation>
+<translation id="4905092798795191201">Too peidust välja</translation>
 <translation id="790104325876206743">Konto seaded</translation>
 <translation id="8856844353253421399">Viimati värskendatud <ph name="TIME_AGO"/> aega tagasi</translation>
 <translation id="6322030314101903925">Varasid ei ole saadaval</translation>
@@ -1084,13 +1083,6 @@
 <translation id="3586931643579894722">Peida üksikasjad</translation>
 <translation id="7702907602086592255">Domeen</translation>
 <translation id="3586752056660754651">Allkirjasta</translation>
-<translation id="4217653732094303705">Avalik krüpteerimisvõti</translation>
-<translation id="3484981968509595506">Detsentraliseeritud rakendus küsib teie avalikku krüptovõtit</translation>
-<translation id="2300240008330189182"><ph name="URL"/> küsib teie rahakoti avalikku krüptovõtit. Kui nõustute selle võtme andmisega, saab see veebisait koostada teile krüptitud sõnumeid.</translation>
-<translation id="3340247553212049934">Pakkuda</translation>
-<translation id="1619778919922494944">See detsentraliseeritud rakendus soovib lugeda seda sõnumit, et täita teie päring</translation>
-<translation id="714506544401754321">Sõnumi dekrüpteerimine</translation>
-<translation id="5039804452771397117">Luba</translation>
 <translation id="9032898664193335413">Kas lubada sellel rakendusel kulutada teie <ph name="TOKEN_SYMBOL"/>-tokeneid?</translation>
 <translation id="854606191596163710">Selle loa andmisega lubate sellel rakendusel võtta välja teie <ph name="VALUE"/>-tokeneid ja automatiseerida teie eest tehinguid.</translation>
 <translation id="8786100550345425552">Muuda lube</translation>
@@ -1299,6 +1291,12 @@
 <translation id="4642769870132666012">Järgmine tehing</translation>
 <translation id="6917555475950364314">Eelmine tehing</translation>
 <translation id="5305367377612487857">Lükka tagasi <ph name="QUEUE_LENGTH"/> tehingut</translation>
+<translation id="4710049353908799000">Määra kõigile kinnitus</translation>
+<translation id="2796975414977418832">See võimaldab allolevale kulutajale üle kanda kõik teie selle kollektsiooni NFT-d. See hõlmab ka NFT-sid, mille hiljem saate.</translation>
+<translation id="1056898198331236512">Hoiatus</translation>
+<translation id="5152736799984934236">Kas anda sellele saidile juurdepääs kõigile teie NFT-dele?</translation>
+<translation id="8574800409133185056">Olete andmas aadressile <ph name="ADDRESS"/> õiguse üle kanda kõik selle rahakoti NFT-d, sealhulgas need, mille hiljem saate.</translation>
+<translation id="6303123556343351243">Kinnita ikkagi</translation>
 <translation id="4378475168089649292">Plokiahel</translation>
 <translation id="1904295039023858291">Tokeni standard</translation>
 <translation id="9033453977881595182">Tokeni ID</translation>
@@ -1739,7 +1737,6 @@
 <translation id="9136462955850040542">Ühildub NFT-dega Solanas (SPL) ja Ethereumis (ERC-721).</translation>
 <translation id="137671950541962857">Kogutud</translation>
 <translation id="8849001918648564819">Peidetud</translation>
-<translation id="4905092798795191201">Too peidust välja</translation>
 <translation id="6167809958646114660">Ära rahakotis kuva</translation>
 <translation id="6948667383954749033">Märgi mitterämpsuks</translation>
 <translation id="5810047320613496595">Rämps</translation>
@@ -1897,6 +1894,19 @@
 <translation id="1591562245178063882">Sel kuul</translation>
 <translation id="2781977263564899470">Hangi füüsiline kaart</translation>
 <translation id="3388543273143324626">Kasuta poodides ja sularahaautomaatides</translation>
+<translation id="1985213995572254005">Kinnita kaart</translation>
+<translation id="2337014485668045971">Enne kui saate näha kaardinumbreid või oma Brave'i preemiakaardiga kulutada, peab Brave kinnitama, et see olete teie. See võtab umbes 2 minutit.</translation>
+<translation id="2132090614799678284">Vajalik kaardi väljastamiseks</translation>
+<translation id="2354133342061642694">Sama isikukontroll nagu mis tahes deebetkaardi puhul – nii saab teie Brave'i preemiate saldot kulutada ainult teie.</translation>
+<translation id="2340304584696196212">Fotoga isikut tõendav dokument ja selfi</translation>
+<translation id="7719863206024859058">Sisestage mõned andmed, pildistage oma pass või juhiluba ja tehke selfi.</translation>
+<translation id="7244819353903542664">Jätkub uuel vahelehel</translation>
+<translation id="3250021779826199434">Lõpetage seal ja avage seejärel Brave Wallet uuesti. Kinnitatud verifitseerimine avab sellel kaardil kaardinumbrid.</translation>
+<translation id="2605643000790781969">Teie brauser. Teie rahakott. Teie raha.</translation>
+<translation id="1926189282107219647">Brave Wallet hoiab teie kaardid, krüpto ja preemiad ühes kohas. Teie Brave'i preemiakaart töötab kõikjal, kus Mastercard on aktsepteeritud. Isehoiustusega rahakott toetab Ethereumi, EVM-kette, Solanat, FileCoini, bitcoini ja palju muud.</translation>
+<translation id="983684149370309991">Alusta uue kontoga</translation>
+<translation id="4607493634052853691">Seadistage Brave'i Rahakott mõne minutiga.</translation>
+<translation id="7030074826345647106">Importige taastefraas mis tahes rahakotist.</translation>
 <translation id="3155170474926428993">Tor'i käivitaja</translation>
 <translation id="3745016858329272300">Üldine teave</translation>
 <translation id="4045404575593562245">Tori juhtelemendid</translation>
@@ -2241,13 +2251,12 @@
 <translation id="3934503473603661122">Tere, olen Leo. Olen tehisintellektist abiline, täielikult Brave'i majutatud. Põhinen platvormil Grok 4.7, xAI tipptasemel arutlusmudelil Amazon Bedrockis. Grok 4.7 teenindatakse Brave'i turvalise AWS-i infrastruktuuri kaudu.<ph name="LINK_BEFORE"/>Lisateave<ph name="LINK_AFTER"/></translation>
 <translation id="8983215701788462580">Tere, olen Leo. Olen tehisintellektist abiline, täielikult Brave'i majutatud. Põhinen platvormil GPT Luna, OpenAI kiirel, madala latentsusega mudelil Amazon Bedrockis. GPT Luna teenindatakse Brave'i turvalise AWS-i infrastruktuuri kaudu.<ph name="LINK_BEFORE"/>Lisateave<ph name="LINK_AFTER"/></translation>
 <translation id="5278969721580944810">Tere, olen Leo. Olen tehisintellektist abiline, täielikult Brave'i majutatud. Põhinen platvormil GPT 5.6 Terra, OpenAI tasakaalustatud tootmismudel Amazon Bedrock Mantle'il. GPT 5.6 Terra teenindatakse Brave'i turvalise AWS-infrastruktuuri kaudu.<ph name="LINK_BEFORE"/>Lisateave<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">Tere, olen Leo. Olen tehisintellektist abiline, täielikult Brave'i majutatud. Põhinen platvormil Mistral Large. See on Mistral'i loodud mudel, mis võimaldab toimimist ja kohaldamist paljude kasutusmallide korral. Mistral Large on Brave'i poolt majutatud meie enda turvalise infrastruktuuri kaudu.<ph name="LINK_BEFORE"/>Lisateave<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">Tere, ma olen Leo. Olen Brave'i poolt proxy'd ja kasutan Claude Haiku'd, mis on Anthropic'i poolt loodud mudel, mis on loodud vestlus- ja tekstitöötlusülesannete täitmiseks. Claude Haiku on Brave'i majutatud meie enda turvalise infrastruktuuri kaudu.<ph name="LINK_BEFORE"/>Lisateave<ph name="LINK_AFTER"/></translation>
 <translation id="5475035333915581972">Tere, olen Leo. Olen tehisintellektist abiline, täielikult Brave'i majutatud. Põhinen platvormil Qwen 3.8 Flash Next. See on Alibaba Cloud'i loodud mudel, mis võimaldab toimimist ja kohaldamist paljude kasutusmallide korral. Qwen 3.8 Flash Next on Brave'i poolt majutatud meie enda turvalise infrastruktuuri kaudu.<ph name="LINK_BEFORE"/>Lisateave<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">Tere, olen Leo. Olen tehisintellektist abiline, täielikult Brave'i majutatud. Põhinen Deepseek V3.2 mudelil, mis on Deepseek'i loodud, mõeldud toimima paljude kasutusmallide korral. Deepseek V3.2 on Brave'i poolt majutatud meie enda turvalise infrastruktuuri kaudu.<ph name="LINK_BEFORE"/>Lisateave<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">Tere, olen Leo. Olen Brave'i tehisintellektist abiline. Põhinen mudelil GLM 5.3, mille on loonud Z.ai ning mis on jõudlusrikas ja sobib paljudeks kasutusjuhtudeks. GLM 5.3 on Brave'i poolt majutatud meie enda turvalise infrastruktuuri kaudu.<ph name="LINK_BEFORE"/>Lisateave<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">Tere, ma olen Leo. Olen Brave'i poolt proxy'd ja kasutan Claude Opus'e mudelit, mis on Anthropic'i loodud vestlus- ja tekstitöötluste ülesannete täitmiseks. Claude Opus on Brave'i majutatud meie enda turvalise infrastruktuuri kaudu.<ph name="LINK_BEFORE"/>Lisateave<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">Tere, olen Leo. Olen tehisintellektist abiline, täielikult Brave'i majutatud. Põhinen platvormil GLM-4-7-Flash. See on Zhipu AI loodud mudel, mis võimaldab toimimist ja kohaldamist paljude kasutusmallide korral. GLM-4-7-Flash on Brave'i poolt majutatud meie enda turvalise infrastruktuuri kaudu.<ph name="LINK_BEFORE"/>Lisateave<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">Tere, olen Leo. Olen tehisintellektist abiline, täielikult Brave'i majutatud. Põhinen platvormil Kimi K2.5. See on Moonshot AI loodud mudel, mis võimaldab toimimist ja kohaldamist paljude kasutusmallide korral. Kimi K2.5 on Brave'i poolt majutatud meie enda turvalise infrastruktuuri kaudu.<ph name="LINK_BEFORE"/>Lisateave<ph name="LINK_AFTER"/></translation>
-<translation id="3484076625906498634">Tere, olen Leo. Olen tehisintellektist abiline, täielikult Brave'i majutatud. Põhinen platvormil Nemotron Nano 3 30B. See on NVIDIA loodud mudel, mis võimaldab toimimist ja kohaldamist paljude kasutusmallide korral. Nemotron Nano 3 30B on Brave'i poolt majutatud meie enda turvalise infrastruktuuri kaudu.<ph name="LINK_BEFORE"/>Lisateave<ph name="LINK_AFTER"/></translation>
 <translation id="2965634373697869601">Tere, olen Leo. Olen tehisintellektist abiline, täielikult Brave'i majutatud. Põhinen Brave Ocelot mudelil, mis on loodud Brave'i poolt veebilehtede kokkuvõtete tegemiseks. Brave Ocelot on Brave'i majutatud meie enda turvalise infrastruktuuri kaudu.<ph name="LINK_BEFORE"/>Lisateave<ph name="LINK_AFTER"/></translation>
 <translation id="963346402440669081">Premium</translation>
 <translation id="5807427080183870259">Kohalik</translation>
@@ -2387,8 +2396,8 @@
 <translation id="7465032796278724624">NEAR AI TEE abil eraelu puutumatust säilitav</translation>
 <translation id="8782867266498869301">Mudel muutub dünaamiliselt, et kasutada ülesande jaoks sobivaimat</translation>
 <translation id="7348809809749151120">Kiire • Otsing</translation>
+<translation id="7711013627639951065">Kiire • Otsing • Nägemine • Tööriistad</translation>
 <translation id="3213834013136637671">Otsing • Nägemine</translation>
-<translation id="2793458212460902934">Kiire • Otsing • Tööriistad</translation>
 <translation id="5276681919620506371">Otsing • Tööriistad</translation>
 <translation id="7434375176361995333">Kokkuvõtted • Kiire</translation>
 <translation id="3965507912994218570">Leo seaded</translation>
@@ -2449,6 +2458,7 @@
 <translation id="6671495933530132209">Kopeeri pilt</translation>
 <translation id="6864459304226931083">Laadi pilt alla</translation>
 <translation id="6323406350879995440">Ava vahelehel</translation>
+<translation id="7937103756031239024">Laadi kõik failid alla</translation>
 <translation id="6332876390231524389">Praeguse vahekaardi sisu</translation>
 <translation id="6397861830483632092">Avatud vahekaardid…</translation>
 <translation id="802080272588201037">Järjehoidjad…</translation>
@@ -2461,6 +2471,8 @@
 <translation id="6287023598025162715">Uus vestlus</translation>
 <translation id="7230502562132448519">Filtreeri vestlusi</translation>
 <translation id="821070843380699990">Proovige muud otsingut</translation>
+<translation id="241415280196701326">Hiljutised tööruumid</translation>
+<translation id="5388053981690151266">Uus vestlus selles tööruumis</translation>
 <translation id="7097822247923237815">Ajutine vestlus</translation>
 <translation id="7481750859362986254">Seda vestlust ei salvestata teie ajalukku ega kasutata ühtegi Leo kohandamist või mälestust.</translation>
 <translation id="4238305333951712482">Mälu värskendatud: <ph name="MEMORY_CONTENT"/></translation>
@@ -2485,7 +2497,9 @@
 <translation id="8266605059880650542">Märkides üles mõned andmed hilisemaks lehe kohta</translation>
 <translation id="5103625298494362646">Agentrežiim töötab mudelitega, millel on tööriistatoe võimalus. Mitteühilduvad mudelid on sellest loendist peidetud.</translation>
 <translation id="3397808797783614750">AI automaatne sirvimine sinu eest võib tuua kahjulikke, soovimatuid tagajärgi sinu privaatsusele, rahalistele vahenditele ja veebisuhtlusele. <ph name="LINK_BEFORE"/>Lisateave<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Leo AI sirvimine</translation>
 <translation id="4522025297473237294">Turvahoiatus</translation>
+<translation id="717245811623757038">Tööriista loa taotlus</translation>
 <translation id="6077070599873946984">Brave AI vajab sinu luba järgmiseks toiminguks: <ph name="TOOL_LABEL"/></translation>
 <translation id="908175046303050847">Brave AI soovib käivitada tööriista **<ph name="TOOL_NAME"/>** saidil **<ph name="SITE_ORIGIN"/>**</translation>
 <translation id="4163837693685963037">Toiming tuvastati kui võimalik, et ei vasta sinu soovile:</translation>
@@ -2618,6 +2632,8 @@
 <translation id="2910653812138226931">Uue vahelehe reklaamid aitavad hoida Brave'i tasuta. Kui kasutate teenust <ph name="SITE_NAME"/>, toetate Brave'i missiooni. Keelake need igal ajal. <ph name="LINK_BEGIN"/>Lisateave<ph name="LINK_END"/>.</translation>
 <translation id="5810241219736298115">Uue vahelehe reklaamid aitavad hoida Brave'i tasuta. Kui neid kasutate, toetate Brave'i missiooni. <ph name="LINK_BEGIN"/>Lisateave<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">STATS</translation>
+<translation id="1368293912421988271">Sponsoreeritud</translation>
+<translation id="149263073689134304">Aita toetada Brave'i missiooni luua sõltumatu, kasutajakeskne veeb sponsoreeritud reklaamidega. Me mõõdame reklaamide toimivust privaatselt, sind tuvastamata. <ph name="LINK_BEGIN"/>Lisateave/loobumisvalikud<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Krüpteeritud videokõned Brave Talkiga</translation>
 <translation id="2671474274417808910">Privaatsus eelkõige-kõned</translation>
 <translation id="2100665198270190500">TALK</translation>
@@ -2670,6 +2686,7 @@
 <translation id="1896472873031845605">Globaalse kaitse seaded</translation>
 <translation id="7205939464631857223">Tühjendage kõik blokeeritud elemendid</translation>
 <translation id="3440043456924990296">Seadistust haldab organisatsioon</translation>
+<translation id="5039804452771397117">Luba</translation>
 <translation id="7053983685419859001">Blokeeri</translation>
 <translation id="5716230673298034837">Luba kõik</translation>
 <translation id="5279600392753459966">Blokeeri kõik</translation>
@@ -2952,6 +2969,7 @@ olemasoleval vahelehel</translation>
 <translation id="7858444547014304753">Kehtetu ostu ID</translation>
 <translation id="2016076837307423164">Kasutajatunnuste hankimine ebaõnnestus</translation>
 <translation id="3890481923176188801">Ostu ei leitud</translation>
+<translation id="8025164445716957021">Brave'i kokkuvõte</translation>
 <translation id="5713644099811900409">Brave'i konto</translation>
 <translation id="2906576968270573525">Logige sisse või looge Brave'i konto</translation>
 <translation id="6972754398087986839">Alustamine</translation>

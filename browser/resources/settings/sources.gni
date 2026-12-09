@@ -83,14 +83,12 @@ brave_settings_ts_files = [
   "ad_block_only_mode_page/ad_block_only_mode_mixin.ts",
   "br/all_sites.ts",
   "br/about_page.ts",
-  "br/autofill_section.ts",
   "br/basic_page.ts",
   "br/config.ts",
   "br/cookies_page.ts",
   "br/import_data_dialog.ts",
   "br/index.ts",
   "br/page_visibility.ts",
-  "br/passwords_section.ts",
   "br/privacy_page_index.ts",
   "br/safety_hub_page.ts",
   "br/settings_manage_profile.ts",
@@ -117,6 +115,8 @@ brave_settings_ts_files = [
   "brave_window.ts",
   "default_brave_shields_page/brave_adblock_browser_proxy.ts",
   "default_brave_shields_page/default_brave_shields_browser_proxy.ts",
+  "getting_started_page/brave_account_page.html.ts",
+  "getting_started_page/brave_account_page.ts",
   "shortcuts_page/shortcuts_page.ts",
 ]
 
@@ -132,6 +132,8 @@ brave_account_settings_ts_files = [
   "brave_account_compact_row_browser_proxy.ts",
   "brave_account_details.html.ts",
   "brave_account_details.ts",
+  "brave_account_features.html.ts",
+  "brave_account_features.ts",
   "brave_account_link_row.html.ts",
   "brave_account_link_row.ts",
   "brave_account_logged_out_row.html.ts",
@@ -147,6 +149,7 @@ brave_account_settings_ts_files = [
 brave_account_settings_css_files = [
   "brave_account_compact_row.css",
   "brave_account_details.css",
+  "brave_account_features.css",
   "brave_account_link_row.css",
   "brave_account_row_common.css",
 ]
@@ -229,6 +232,7 @@ brave_settings_mojo_files = [
   "$root_gen_dir/brave/components/brave_account/mojom/brave_account.mojom-webui.ts",
   "$root_gen_dir/brave/components/brave_account/mojom/change_password.mojom-webui.ts",
   "$root_gen_dir/brave/components/brave_account/mojom/delete_account.mojom-webui.ts",
+  "$root_gen_dir/brave/components/brave_account/mojom/dependent_services.mojom-webui.ts",
   "$root_gen_dir/brave/components/brave_account/mojom/get_service_token.mojom-webui.ts",
   "$root_gen_dir/brave/components/brave_account/mojom/login.mojom-webui.ts",
   "$root_gen_dir/brave/components/brave_account/mojom/register.mojom-webui.ts",

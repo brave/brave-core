@@ -49,7 +49,6 @@
 #include "ui/views/controls/highlight_path_generator.h"
 
 #if BUILDFLAG(ENABLE_PLAYLIST_WEBUI)
-#include "brave/browser/ui/tabs/public/brave_tab_features.h"
 #include "brave/browser/ui/views/page_action/playlist_page_action_controller.h"
 #include "components/tabs/public/tab_interface.h"
 #endif
@@ -153,8 +152,7 @@ void BraveLocationBarView::ShowPlaylistBubble(
     return;
   }
   page_actions::PlaylistPageActionController* const controller =
-      tabs::BraveTabFeatures::FromTabFeatures(tab->GetTabFeatures())
-          ->playlist_page_action_controller();
+      page_actions::PlaylistPageActionController::From(tab);
   if (!controller) {
     return;
   }
@@ -205,10 +203,9 @@ void BraveLocationBarView::OnVisibleBoundsChanged() {
   LocationBarView::OnVisibleBoundsChanged();
 }
 
-void BraveLocationBarView::OnChanged() {
-  auto hide_page_actions = ShouldHidePageActionIcons();
+void BraveLocationBarView::OnChangedImpl(bool suppress_animations) {
   if (brave_actions_) {
-    brave_actions_->SetShouldHide(hide_page_actions);
+    brave_actions_->SetShouldHide(ShouldHidePageActionIcons());
   }
 
   if (promotion_controller_) {
@@ -218,8 +215,8 @@ void BraveLocationBarView::OnChanged() {
     promotion_controller_->Show(show_button);
   }
 
-  // OnChanged calls Layout
-  LocationBarView::OnChanged();
+  // Invalidates the layout, so it picks up the visibility changes above.
+  LocationBarView::OnChangedImpl(suppress_animations);
 }
 
 std::vector<views::View*> BraveLocationBarView::GetRightMostTrailingViews() {

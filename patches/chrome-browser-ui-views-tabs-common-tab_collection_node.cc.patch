@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/common/tab_collection_node.cc b/chrome/browser/ui/views/tabs/common/tab_collection_node.cc
-index 30479cd6255027baeb168f2c07e277f1f3d4eedb..be6e39d1c1aaadf2ab6e0ecf39af60ece52ae11f 100644
+index 9f29b17ece788d45f86594f20dd76ca17c344cf1..16941ef6bf766c4d12f3772169ed375c0404bd21 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_collection_node.cc
 +++ b/chrome/browser/ui/views/tabs/common/tab_collection_node.cc
-@@ -27,6 +27,8 @@ TabCollectionNode::Type GetTypeFromNode(tabs::ConstChildPtr node_data_) {
+@@ -30,6 +30,8 @@ TabCollectionNode::Type GetTypeFromNode(tabs::ConstChildPtr node_data_) {
            node_data_)) {
      switch (std::get<tabs::ConstDanglingUntriagedTabCollection>(node_data_)
                  ->type()) {
@@ -11,12 +11,21 @@ index 30479cd6255027baeb168f2c07e277f1f3d4eedb..be6e39d1c1aaadf2ab6e0ecf39af60ec
        case tabs::TabCollection::Type::TABSTRIP:
          return TabCollectionNode::Type::TABSTRIP;
        case tabs::TabCollection::Type::PINNED:
-@@ -98,6 +100,8 @@ void TabCollectionNode::SetController(
+@@ -78,6 +80,8 @@ tabs::TabCollectionNodeHandle GetHandleFromNode(tabs::ConstChildPtr node_data) {
  std::unique_ptr<views::View> TabCollectionNode::CreateViewForNode(
      TabCollectionNode* node_for_view) {
    switch (node_for_view->type()) {
 +    case Type::TREE_NODE:
 +      NOTREACHED();
      case Type::TABSTRIP:
-       return std::make_unique<TabStripView>(node_for_view);
-     case Type::PINNED:
+       return std::make_unique<TabStripView>(
+           static_cast<RootTabCollectionNode*>(node_for_view));
+@@ -118,7 +122,7 @@ std::unique_ptr<views::View> TabCollectionNode::Initialize() {
+           node_data_)) {
+     const tabs::TabCollection* collection =
+         std::get<tabs::ConstDanglingUntriagedTabCollection>(node_data_);
+-    for (const auto& child_data : collection->GetChildren()) {
++    for (const tabs::Child& child_data : tree_tab_view_utils::GetUnwrappedChildren(*collection)) {
+       tabs::ConstChildPtr child_ptr;
+       if (std::holds_alternative<std::unique_ptr<tabs::TabCollection>>(
+               child_data)) {

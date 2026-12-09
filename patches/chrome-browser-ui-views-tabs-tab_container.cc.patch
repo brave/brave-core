@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/tab_container.cc b/chrome/browser/ui/views/tabs/tab_container.cc
-index 77a9f492c7e996e0081e98e49c0998d66f67331c..d44882bbee54d7911c16ca109d25d41c6018051f 100644
+index 7d556bae654ef3941f1b28fa5da983e257eccffd..605b5933861cea4b64ee0a4475b1f7f5a756e17d 100644
 --- a/chrome/browser/ui/views/tabs/tab_container.cc
 +++ b/chrome/browser/ui/views/tabs/tab_container.cc
-@@ -601,7 +601,7 @@ bool TabContainer::IsRectInContentArea(const gfx::Rect& rect) {
+@@ -611,7 +611,7 @@ bool TabContainer::IsRectInContentArea(const gfx::Rect& rect) {
      if (tab_index.has_value() && IsValidModelIndex(tab_index.value())) {
        Tab* tab = GetTabAtModelIndex(tab_index.value());
        gfx::Rect tab_drag_handle = tab->GetMirroredBounds();

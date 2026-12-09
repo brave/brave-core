@@ -23,7 +23,6 @@
 #include "brave/browser/permissions/permission_lifetime_manager_factory.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/ephemeral_storage/ephemeral_storage_service.h"
-#include "brave/components/permissions/contexts/brave_wallet_permission_context.h"
 #include "brave/components/permissions/permission_lifetime_pref_names.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/permissions/permission_manager_factory.h"
@@ -52,6 +51,7 @@
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
 #include "brave/components/brave_wallet/browser/permission_utils.h"
+#include "brave/components/permissions/contexts/brave_wallet_permission_context.h"
 #endif
 
 using testing::_;
@@ -219,8 +219,7 @@ class PermissionLifetimeManagerBrowserTest : public InProcessBrowserTest {
           active_web_contents()->GetPrimaryMainFrame(), base::DoNothing());
 
       auto sub_request_origin = brave_wallet::GetSubRequestOrigin(
-          ContentSettingsTypeToRequestType(entry.type), last_committed_origin,
-          entry.address);
+          entry.type, last_committed_origin, entry.address);
       EXPECT_TRUE(sub_request_origin);
       return sub_request_origin->GetURL();
     }

@@ -150,12 +150,13 @@
     _otrDownloadManager = std::make_unique<BraveWebViewDownloadManager>(
         _profile->GetOffTheRecordProfile());
 
+    BraveApplicationContextImpl* braveApplicationContext =
+        static_cast<BraveApplicationContextImpl*>(GetApplicationContext());
     _backgroundImagesService = [[NTPBackgroundImagesService alloc]
         initWithBackgroundImagesService:
             std::make_unique<ntp_background_images::NTPBackgroundImagesService>(
-                GetApplicationContext()->GetVariationsService(),
                 GetApplicationContext()->GetComponentUpdateService(),
-                GetApplicationContext()->GetLocalState())
+                *braveApplicationContext->sponsored_content_service())
                             ads_service:brave_ads::AdsServiceFactoryIOS::
                                             GetForProfile(_profile)];
   }
@@ -319,17 +320,6 @@
         [[DefaultHostContentSettings alloc] initWithSettingsMap:map];
   }
   return _defaultHostContentSettings;
-}
-
-- (BraveWebViewConfiguration*)defaultWebViewConfiguration {
-  return BraveWebViewConfigurationProvider::FromBrowserState(_profile)
-      .GetConfiguration();
-}
-
-- (BraveWebViewConfiguration*)nonPersistentWebViewConfiguration {
-  return BraveWebViewConfigurationProvider::FromBrowserState(
-             _profile->GetOffTheRecordProfile())
-      .GetConfiguration();
 }
 
 #pragma mark - Handling of destroying the incognito BrowserState

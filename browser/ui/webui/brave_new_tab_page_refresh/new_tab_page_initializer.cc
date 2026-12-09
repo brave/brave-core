@@ -262,6 +262,7 @@ void NewTabPageInitializer::AddLoadTimeValues() {
   // Required by Brave AI Chat UI.
   source_->AddBoolean("isMobile", false);
   source_->AddBoolean("isHistoryEnabled", false);
+  source_->AddBoolean("isThreadsEnabled", false);
   source_->AddBoolean("isAIChatAgentProfileFeatureEnabled",
                       ai_chat::features::IsAIChatAgentProfileEnabled());
   source_->AddBoolean("isAIChatAgentProfile", profile->IsAIChatAgent());

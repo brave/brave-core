@@ -1,5 +1,5 @@
 diff --git a/components/content_settings/core/browser/BUILD.gn b/components/content_settings/core/browser/BUILD.gn
-index a04bf7fe605b5332940e87e16283de80d4514b41..3ce48da498e033de42fee5657230117c43104891 100644
+index cda811460dcc5647bb8c2506633b3a07450d9f63..d64429be7408f930d2be01c71acc7dd84f8570f9 100644
 --- a/components/content_settings/core/browser/BUILD.gn
 +++ b/components/content_settings/core/browser/BUILD.gn
 @@ -52,6 +52,7 @@ static_library("browser") {
@@ -10,7 +10,15 @@ index a04bf7fe605b5332940e87e16283de80d4514b41..3ce48da498e033de42fee5657230117c
  
    public_deps = [
      "//base",
-@@ -72,6 +73,7 @@ static_library("browser") {
+@@ -59,6 +60,7 @@ static_library("browser") {
+   ]
+ 
+   deps = [
++    "//brave/components/constants",
+     "//build:blink_buildflags",
+     "//components/content_settings/core/common",
+     "//components/keyed_service/core",
+@@ -72,6 +74,7 @@ static_library("browser") {
      "//services/preferences/public/cpp",
      "//services/tracing/public/cpp",
    ]

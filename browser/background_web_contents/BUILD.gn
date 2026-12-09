@@ -1,0 +1,48 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+assert(!is_android)
+
+source_set("background_web_contents") {
+  sources = [
+    "background_web_contents_factory.cc",
+    "background_web_contents_factory.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//brave/components/background_web_contents/core",
+    "//services/network/public/mojom",
+  ]
+
+  deps = [
+    "//brave/components/background_web_contents/content",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/profiles",
+    "//chrome/browser/task_manager",
+    "//content/public/browser",
+    "//url",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+  sources = [ "background_web_contents_factory_unittest.cc" ]
+
+  deps = [
+    ":background_web_contents",
+    "//base",
+    "//base/test:test_support",
+    "//brave/components/background_web_contents/core",
+    "//chrome/app:generated_resources",
+    "//chrome/browser/profiles",
+    "//chrome/test:test_support",
+    "//chrome/test/base:testing_browser_process",
+    "//content/public/browser",
+    "//content/test:test_support",
+    "//testing/gtest",
+    "//url",
+  ]
+}

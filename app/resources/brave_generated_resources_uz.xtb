@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Yoki so'ng o'zgartirib qo'ying <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Widevine haqida batafsil</translation>
+<translation id="3318169548229684688">Ushbu qurilmada nutqni qayta ishlash uchun nutqni aniqlash modelini (<ph name="DOWNLOAD_SIZE"/>) yuklab olish</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> sizdan so'rayapti</translation>
 <translation id="3218385319396786393">Bu sahifada avtomatik o'ynatish bloklandi</translation>
 <translation id="4988333904713528597">Autoplay imkonini doimo <ph name="HOST"/> da berish</translation>
@@ -90,6 +91,9 @@ Yoki so'ng o'zgartirib qo'ying <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="2638041073279639246">Havolani Tor bilan maxfiy oynada ochish</translation>
 <translation id="3425600262621021599">Havolani Brave maxfiy oynasida Tor orqali ochish</translation>
 <translation id="474217410105706308">Varaqlarni ovozsizlantirish</translation>
+<translation id="9157697743260533322">Barcha foydalanuvchilar uchun avtomatik yangilanishlarni sozlab bo‘lmadi (dastlabki ishga tushirish xatosi: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">Barcha foydalanuvchilar uchun avtomatik yangilanishlarni sozlab bo‘lmadi (dastlabki bajarish xatosi: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">Xato tafsilotlari:</translation>
 <translation id="2804710924397009224">Brave Mukofotlar Ikonasini yashirish</translation>
 <translation id="5029193871181468990">Brave Mukofotlar ikonasini yashirish</translation>
 <translation id="2808103541110899519">Brave Hamyon Ikonasini yashirish</translation>
@@ -415,6 +419,8 @@ Yoki so'ng o'zgartirib qo'ying <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="3718176486689879621">Konteynerlar — bu cookie-fayllar, kesh va sayt xotirasi kabi brauzer ma'lumotlaringizni alohida kontekstlarga ajratuvchi rangli brauzer yorliqlari. <ph name="BEGIN_LINK"/>Batafsil<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">Konteynerlarni yoqish</translation>
 <translation id="4858772568604670131">Konteynerlar uchun har doim mini belgidan foydalaning</translation>
+<translation id="2150010384574112029">Yangi varaqlarni quyidagida ochish</translation>
+<translation id="6240821072888636753">Har safar soʻrash</translation>
 <translation id="7773735778926921278">Yangi konteyner qo‘shish</translation>
 <translation id="8900907990448657776">Konteynerni tahrirlash</translation>
 <translation id="7900511996284443779">Konteynerni oʻchirish</translation>
@@ -610,6 +616,8 @@ Yoki so'ng o'zgartirib qo'ying <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="3540231253392253941">Push xabarnomalari uchun Google xizmatlaridan foydalanish</translation>
 <translation id="2224032129673914306">Semantik tarix qidiruvi</translation>
 <translation id="6045998903985162478">Siz tashrif buyurgan sahifalarni indekslang, shunda ularni tarix, ochiq varaqlar va Leoda osongina topishingiz mumkin.</translation>
+<translation id="3962946446120925966">Qurilmadagi nutqni aniqlash</translation>
+<translation id="6408242130028978631">Saytlar nutqni shu qurilmada qayta ishlashi uchun nutqni aniqlash modelini (<ph name="DOWNLOAD_SIZE"/>) yuklab oling. Modelni olib tashlash uchun bu sozlamani o‘chiring.</translation>
 <translation id="5813105074916486721">Lokal tarixni saqlash</translation>
 <translation id="5671611745062206644">Brave koʻrish tarixingizni lokal ravishda qancha muddat saqlaydi</translation>
 <translation id="7184510058087008090">1 kun</translation>
@@ -623,7 +631,7 @@ Yoki so'ng o'zgartirib qo'ying <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="933652931229970927">Diagnostika hisobotlarini avtomatik yuborish</translation>
 <translation id="8868426106596092089">Brave Brauzer ishlamay qolganda yoki muzlaganda diagnostika hisobotlarini avtomatik yuborish orqali Brave mahsulotining barqarorligini oshirishga yordam bering</translation>
 <translation id="4891600875049212418">Qaltis saytlarga tashrif buyurganingizda, anonim rejimga oʻting</translation>
-<translation id="1022603984240541480">Mos saytlarda Maxfiylik sozlamalarini sozlash bildirishnomasini koʻrsatish</translation>
+<translation id="377654578483958889">Mos saytlarda maxfiylik sozlamalarini sozlash bildirishnomasini koʻrsatish</translation>
 <translation id="3528176629974273019">Brave saytga xos maxfiylik sozlamalarini avtomatik taklif qilishi (va sozlashi) mumkin.</translation>
 <translation id="2740687181110647855">Maxfiylik sozlamalarini sozlash vositasi</translation>
 <translation id="509873765238158442">Microsoft Recall'ni bloklash</translation>
@@ -790,8 +798,6 @@ Buni amalga oshirishni xohlaysizmi?</translation>
 <translation id="811745063252080651">Ko'prik so'rash uchun CAPTCHA ni hal qiling.</translation>
 <translation id="6936835573742749135">CAPTCHA ni so'rab bo'lmadi. Keyinroq qayta urinib ko'ring.</translation>
 <translation id="2653659639078652383">Yuborish</translation>
-<translation id="1294350054292274934">Faqat .onion manzillarini Tor oynalarida hal qiling</translation>
-<translation id="4745128937437681681">Tor oynalaridan tashqarida onlayn xizmatlar mavjud boʻlmaydi</translation>
 <translation id="6305528566126073902">Himoyalangan video translatsiyasi va boshqa kontentni brauzerda koʻrish uchun Widevine raqamli huquqlarni boshqarish (DRM) tarkibiy qismidan foydalanish</translation>
 <translation id="1314131187310290315">Manifest V2 kengaytmalari</translation>
 <translation id="2488433650767270565">Quyidagi Manifest V2 kengaytmalari Chrome Web Store do'konidan olib tashlanadi, lekin Brave'da ko'maklanadi. Yuklab olish va o'rnatish yoki olib tashlash uchun oʻzgartirish.</translation>
@@ -813,7 +819,6 @@ Buni amalga oshirishni xohlaysizmi?</translation>
 <translation id="6942354363301686374">Kengaytmalar (fallbacksiz)</translation>
 <translation id="702381242110464396">Kengaytmalar (Brave Wallet fallback bilan)</translation>
 <translation id="4718664830805652430">Standart asosiy valyuta</translation>
-<translation id="7992507032049865603">Standart asosiy kriptovalyuta</translation>
 <translation id="3044369626313583722">Brave Wallet tugmasi koʻrsatilishi</translation>
 <translation id="7568430944629653319">NFT topishni yoqish</translation>
 <translation id="970496996377628529">Uchinchi tomon API'larini ishlatib, sizning Wallet'iga egallagan NFT'laringizni avtomatik qo'shadi.</translation>
@@ -1018,4 +1023,9 @@ Buni amalga oshirishni xohlaysizmi?</translation>
 <translation id="6578040791557152233">Maxsus profil rasmini yuklash</translation>
 <translation id="9222124079546967592">Maxsus profil rasmini olib tashlash</translation>
 <translation id="6058660912941570282">Brave bu fayldan foydalana olmaydi. Boshqa rasm tanlab, qayta urinib ko'ring.</translation>
+<translation id="378611282717571199">"<ph name="SEARCH_QUERY"/>" uchun eng mos natijalar</translation>
+<translation id="4785998536350006000">"<ph name="SEARCH_QUERY"/>" qidirilmoqda</translation>
+<translation id="4445964943162061557">Bu eksperimental funksiya va u har doim ham toʻgʻri ishlamasligi mumkin.</translation>
+<translation id="1755255740225670707">eng mos natija</translation>
+<translation id="8445477278091207244">eng mos natijalar</translation>
 </translationbundle>

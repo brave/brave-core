@@ -1,10 +1,10 @@
 diff --git a/components/gcm_driver/gcm_driver.h b/components/gcm_driver/gcm_driver.h
-index a3dbc5f3753347efebcae3a7b9a0c18e2bce4ace..4e82e584d2add07373f5f657058538c1af795318 100644
+index 05bcefd1f08aeb95a383b01c8c4054ee14793ae1..61fd3cf277d1c3062a6d04f4b2449c3fca27c97a 100644
 --- a/components/gcm_driver/gcm_driver.h
 +++ b/components/gcm_driver/gcm_driver.h
-@@ -280,6 +280,8 @@ class GCMDriver {
-                                     int interval_ms) = 0;
-   virtual void RemoveHeartbeatInterval(const std::string& scope) = 0;
+@@ -260,6 +260,8 @@ class GCMDriver {
+   // Allows the InstanceID system to integrate with GCM encryption storage.
+   GCMEncryptionProvider* GetEncryptionProviderInternal();
  
 +  virtual void SetEnabled(bool enabled) {}
 +

@@ -1,15 +1,24 @@
 diff --git a/chrome/browser/ui/views/frame/browser_frame_view_win.cc b/chrome/browser/ui/views/frame/browser_frame_view_win.cc
-index 8bcc77c6b9a6e0926fa220831cd32773f010d0ae..adbf3c35630b5b9e24514314af53ddaa05251db8 100644
+index 8bcc77c6b9a6e0926fa220831cd32773f010d0ae..efeed5bb46ae2ad8e81dfaaeb2a230a2acebf4fd 100644
 --- a/chrome/browser/ui/views/frame/browser_frame_view_win.cc
 +++ b/chrome/browser/ui/views/frame/browser_frame_view_win.cc
-@@ -96,7 +96,9 @@ BrowserFrameViewWin::BrowserFrameViewWin(BrowserWidget* widget,
+@@ -14,6 +14,7 @@
+ #include "base/scoped_observation.h"
+ #include "base/trace_event/common/trace_event_common.h"
+ #include "base/trace_event/trace_event.h"
++#include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
+ #include "chrome/app/chrome_command_ids.h"
+ #include "chrome/app/chrome_dll_resource.h"
+ #include "chrome/browser/themes/theme_properties.h"
+@@ -96,7 +97,10 @@ BrowserFrameViewWin::BrowserFrameViewWin(BrowserWidget* widget,
    BrowserWindowInterface* browser = browser_view->browser();
    bool supports_title_bar =
        WindowFeatureController::From(browser)->SupportsWindowFeature(
 -          WindowFeatureController::WindowFeature::kFeatureTitleBar);
 +          WindowFeatureController::WindowFeature::kFeatureTitleBar) ||
 +        (VerticalTabController::From(browser) &&
-+         VerticalTabController::From(browser)->SupportsBraveVerticalTabs());
++         VerticalTabController::From(browser)
++             ->SupportsWindowTitleForVerticalTabs());
  
    // Only show icons if the browser supports title bars.
    if (supports_title_bar) {

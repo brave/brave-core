@@ -7,6 +7,8 @@ import("//build/config/android/rules.gni")
 
 android_library("java") {
   sources = [
+    "java/src/org/chromium/chrome/browser/firstrun/AppearanceCustomizerAdapter.java",
+    "java/src/org/chromium/chrome/browser/firstrun/AppearanceCustomizerBackground.java",
     "java/src/org/chromium/chrome/browser/firstrun/OnboardingStepAdapter.java",
     "java/src/org/chromium/chrome/browser/firstrun/PageBounceAnimator.java",
   ]
@@ -16,6 +18,8 @@ android_library("java") {
     "//base:base_java",
     "//brave/android/java/org/chromium/chrome/browser/day_zero:java",
     "//brave/build/android:android_brave_strings_grd",
+    "//brave/components/browser_ui/widget/android:java",
+    "//components/browser_ui/widget/android:java",
     "//third_party/android_deps:com_airbnb_android_lottie_java",
     "//third_party/android_deps:material_design_java",
     "//third_party/androidx:androidx_annotation_annotation_java",
@@ -29,6 +33,9 @@ android_library("java") {
 android_resources("java_resources") {
   sources = [
     "java/res/animator/ic_brave_splash_scale.xml",
+    "java/res/drawable/appearance_customizer_background.xml",
+    "java/res/drawable/appearance_customizer_divider.xml",
+    "java/res/drawable/bottom_toolbar_illustration.xml",
     "java/res/drawable/ic_brave_brand.xml",
     "java/res/drawable/ic_brave_splash.xml",
     "java/res/drawable/ic_brave_splash_animated.xml",
@@ -39,6 +46,12 @@ android_resources("java_resources") {
     "java/res/drawable/onboarding_p3a_illustration.xml",
     "java/res/drawable/onboarding_rounded_corners.xml",
     "java/res/drawable/onboarding_top_rounded_corners.xml",
+    "java/res/drawable/top_toolbar_illustration.xml",
+    "java/res/drawable/top_toolbar_without_bottom_bar_illustration.xml",
+    "java/res/layout-land/appearance_customizer_address_bar.xml",
+    "java/res/layout-land/appearance_customizer_menu.xml",
+    "java/res/layout-land/appearance_customizer_theme.xml",
+    "java/res/layout-land/appearance_customizer_toolbar_shortcut.xml",
     "java/res/layout-land/block_interruptions.xml",
     "java/res/layout-land/customize_brave.xml",
     "java/res/layout-land/help_brave_search.xml",
@@ -51,6 +64,11 @@ android_resources("java_resources") {
     "java/res/layout-sw600dp-port/customize_brave.xml",
     "java/res/layout-sw600dp-port/help_brave_search.xml",
     "java/res/layout-sw600dp-port/make_brave_better.xml",
+    "java/res/layout/appearance_customizer_address_bar.xml",
+    "java/res/layout/appearance_customizer_address_bar_content.xml",
+    "java/res/layout/appearance_customizer_menu.xml",
+    "java/res/layout/appearance_customizer_theme.xml",
+    "java/res/layout/appearance_customizer_toolbar_shortcut.xml",
     "java/res/layout/block_interruptions.xml",
     "java/res/layout/block_interruptions_landscape_content.xml",
     "java/res/layout/customize_brave.xml",
@@ -67,6 +85,7 @@ android_resources("java_resources") {
     "java/res/values-sw600dp-h700dp-port/dimens.xml",
     "java/res/values-sw600dp-h800dp-port/dimens.xml",
     "java/res/values-sw600dp-h900dp-port/dimens.xml",
+    "java/res/values-sw600dp-port/dimens.xml",
     "java/res/values/colors.xml",
     "java/res/values/dimens.xml",
   ]
@@ -74,12 +93,16 @@ android_resources("java_resources") {
 
 robolectric_library("junit") {
   resources_package = "org.chromium.brave.browser.firstrun"
-  sources = [ "javatests/src/org/chromium/chrome/browser/firstrun/OnboardingStepAdapterTest.java" ]
+  sources = [
+    "javatests/src/org/chromium/chrome/browser/firstrun/AppearanceCustomizerAdapterTest.java",
+    "javatests/src/org/chromium/chrome/browser/firstrun/OnboardingStepAdapterTest.java",
+  ]
 
   deps = [
     ":java",
     "//brave/android/java/org/chromium/chrome/browser/day_zero:java",
     "//chrome/android/junit:chrome_junit_tests_helper",
+    "//components/browser_ui/widget/android:java",
     "//third_party/androidx:androidx_recyclerview_recyclerview_java",
     "//third_party/androidx:androidx_viewpager2_viewpager2_java",
   ]

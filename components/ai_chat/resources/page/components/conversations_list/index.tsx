@@ -19,6 +19,7 @@ import { useConversation } from '../../state/conversation_context'
 import Alert from '@brave/nala/react/alert'
 import Button from '@brave/nala/react/button'
 import { Link } from '$web-common/useRoute'
+import ProgressRing from '@brave/nala/react/progressRing'
 
 // The maximum number of workspaces shown in the recent workspaces section.
 const MAX_RECENT_WORKSPACES = 5
@@ -79,6 +80,10 @@ interface ItemState {
   // was started from outside the list), the main list item is used.
   editingItemKey: string | undefined
   setEditingItemKey: (key: string | undefined) => void
+  activeUuid: string | undefined
+  generationStates:
+    | { [uuid: string]: Mojom.ConversationGenerationState }
+    | undefined
 }
 
 interface ConversationsListProps {
@@ -95,7 +100,6 @@ interface ConversationItemProps extends ConversationsListProps {
 
 function ConversationItem(props: ConversationItemProps) {
   const aiChatContext = useAIChat()
-  const conversationContext = useConversation()
   const { itemState } = props
 
   const { uuid } = props.conversation
@@ -137,7 +141,13 @@ function ConversationItem(props: ConversationItemProps) {
   const isEditing =
     aiChatContext.editingConversationId === uuid
     && (itemState.editingItemKey ?? uuid) === itemKey
-  const isActive = uuid === conversationContext.conversationUuid
+
+  const isActive = uuid === itemState.activeUuid
+
+  // The open conversation shows its own progress, so it gets no indicator.
+  const shownGenerationState = isActive
+    ? undefined
+    : itemState.generationStates?.[uuid]
 
   return (
     <li>
@@ -156,6 +166,7 @@ function ConversationItem(props: ConversationItemProps) {
         }}
         onDoubleClick={startEditing}
         href={`/${uuid}`}
+        data-testid={`conversation-item-${uuid}`}
       >
         <div className={styles.displayTitle}>
           <div className={styles.displayTitleContent}>
@@ -167,6 +178,42 @@ function ConversationItem(props: ConversationItemProps) {
               {title}
             </div>
           </div>
+
+          {shownGenerationState
+            === Mojom.ConversationGenerationState.kGenerating && (
+            <span
+              className={styles.generatingIndicator}
+              data-testid='generating-indicator'
+              aria-label={getLocale(S.AI_CHAT_CONVERSATION_LIST_GENERATING)}
+              title={getLocale(S.AI_CHAT_CONVERSATION_LIST_GENERATING)}
+              role='img'
+            >
+              <ProgressRing mode='indeterminate' />
+            </span>
+          )}
+          {shownGenerationState
+            === Mojom.ConversationGenerationState.kCompletedNotViewed && (
+            <span
+              className={styles.completedIndicator}
+              data-testid='completed-indicator'
+              aria-label={getLocale(S.AI_CHAT_CONVERSATION_LIST_RESPONSE_READY)}
+              title={getLocale(S.AI_CHAT_CONVERSATION_LIST_RESPONSE_READY)}
+              role='img'
+            />
+          )}
+          {shownGenerationState
+            === Mojom.ConversationGenerationState.kAwaitingUserInput && (
+            <span
+              className={styles.awaitingUserInputIndicator}
+              data-testid='awaiting-user-input-indicator'
+              aria-label={getLocale(S.AI_CHAT_CONVERSATION_LIST_NEEDS_APPROVAL)}
+              title={getLocale(S.AI_CHAT_CONVERSATION_LIST_NEEDS_APPROVAL)}
+              role='img'
+            >
+              <Icon name='warning-triangle-filled' />
+            </span>
+          )}
+
           {/* Stop propagation so clicks don't bubble to the Link and close the sidebar */}
           <div onClick={(e) => e.stopPropagation()}>
             <ButtonMenu
@@ -394,11 +441,20 @@ export default function ConversationsList(props: ConversationsListProps) {
   const [openOptionsMenuKey, setOpenOptionsMenuKey] = React.useState<string>()
   const [editingItemKey, setEditingItemKey] = React.useState<string>()
 
+  const generationStates =
+    aiChatContext.api.useCurrentOnConversationGenerationStateChanged().data?.[0]
+  // The route id can be the tab-associated placeholder, so use the conversation
+  // that is actually bound.
+  const { conversationUuid: activeUuid } =
+    useConversation().api.useGetStateData()
+
   const itemState: ItemState = {
     openOptionsMenuKey,
     setOpenOptionsMenuKey,
     editingItemKey,
     setEditingItemKey,
+    activeUuid,
+    generationStates,
   }
 
   const startedNonTemporaryConversations = aiChatContext.conversations.filter(

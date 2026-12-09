@@ -31,6 +31,9 @@ export function ImportStep(props: StepComponentProps) {
   const [selectedProfile, setSelectedProfile] =
     React.useState<BrowserProfile | null>(null)
   const [dataTypes, setDataTypes] = React.useState<ImportDataType[]>([])
+  // The step transition already animates the initial view in, so only
+  // subsequent view changes are animated.
+  const [animateViewChanges, setAnimateViewChanges] = React.useState(false)
 
   const profiles = useImportableProfiles()
   const importStatus = api.useImportDataStatus().data
@@ -59,6 +62,7 @@ export function ImportStep(props: StepComponentProps) {
   const canSkip = canNavigate && importStatus !== 'succeeded'
 
   function onSelectProfile(profile: BrowserProfile | null) {
+    setAnimateViewChanges(true)
     setSelectedProfile(profile)
     setDataTypes(getProfileDataTypes(profile))
   }
@@ -75,6 +79,7 @@ export function ImportStep(props: StepComponentProps) {
 
   function startImport() {
     if (selectedProfile && !importStatus) {
+      setAnimateViewChanges(true)
       api.importData(selectedProfile.index, new Set(dataTypes))
     }
   }
@@ -118,10 +123,14 @@ export function ImportStep(props: StepComponentProps) {
         <div className='step-text'>
           <StepHeader />
           <h1>{getString('WELCOME_PAGE_IMPORT_STEP_TITLE')}</h1>
-          <p>{getString('WELCOME_PAGE_IMPORT_STEP_TEXT1')}</p>
-          <p>{getString('WELCOME_PAGE_IMPORT_STEP_TEXT2')}</p>
+          <p>{getString('WELCOME_PAGE_IMPORT_STEP_TEXT')}</p>
         </div>
-        <div className='step-ui'>{renderUI()}</div>
+        <div
+          className='step-ui'
+          data-animate-view-changes={animateViewChanges || undefined}
+        >
+          {renderUI()}
+        </div>
       </div>
       <footer>
         <div className='back'>

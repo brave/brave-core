@@ -23,9 +23,13 @@ import recipe_test_runner as runner  # pylint: disable=wrong-import-position
 
 class DiscoveryTest(unittest.TestCase):
     def test_iter_recipe_ids_includes_recipes_and_examples(self):
-        ids = runner._iter_recipe_ids()
-        self.assertIn('toolchains/rust/package_rust', ids)
-        self.assertIn('platform/examples/full', ids)
+        ids = {
+            recipe_id: repo.name
+            for recipe_id, repo in runner._iter_recipe_ids()
+        }
+        self.assertEqual(ids['toolchains/rust/package_rust'], 'browser')
+        self.assertEqual(ids['platform/examples/full'], 'base')
+        self.assertEqual(ids['cas/examples/full'], 'browser')
 
     def test_testable_recipes_have_gentests(self):
         recipes = dict(runner._testable_recipes())

@@ -68,9 +68,6 @@ public class WalletPanelHostingController: UIHostingController<WalletPanelContai
           }
         }
       )
-      if UIDevice.current.userInterfaceIdiom == .pad {
-        panelActionsSheet.modalPresentationStyle = .popover
-      }
       panelActionsSheet.popoverPresentationController?.sourceView =
         self.rootView.buySendSwapBackground.uiView
       panelActionsSheet.popoverPresentationController?.sourceRect =

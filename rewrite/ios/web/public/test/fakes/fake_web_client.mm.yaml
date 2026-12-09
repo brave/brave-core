@@ -17,3 +17,9 @@ substitutions:
       function_name: FakeWebClient::AddAdditionalSchemes
       code: |-
         schemes->standard_schemes.push_back(kChromeUIUntrustedScheme);
+
+  - description: |-
+      Include what the substitutions above use
+    add_include:
+      header:
+        - ios/components/webui/web_ui_url_constants.h

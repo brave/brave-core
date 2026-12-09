@@ -71,6 +71,7 @@ from gevent import monkey
 monkey.patch_all()
 
 # pylint: disable=wrong-import-position
+# ruff: noqa: E402
 import argparse
 import os
 import sys
@@ -111,6 +112,9 @@ from luci_analysis import (
     TestVariant,
     Window,
 )
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "cr"))
+import test_filters  # noqa: E402  -- after its path
 
 # The item a batch of parallel work is applied to, and what it yields.
 T = TypeVar("T")
@@ -806,7 +810,7 @@ class SuiteUpdater:
             config: Brave test config name, e.g. "linux" or "linux-asan".
             entries: The (gtest_name, flakiness) pairs to exclude.
         """
-        lines = [
+        header = [
             "## AUTO-GENERATED FILE -- DO NOT EDIT.",
             "##",
             f"## Upstream {self._suite} tests with a flake rate >="
@@ -817,18 +821,22 @@ class SuiteUpdater:
             "##   vpython3 tools/chromium_tests_analysis/"
             "update-upstream-flake-filters.py",
         ]
-        for gtest_name, flakiness in sorted(entries, key=lambda e: e[0]):
-            counts = flakiness.counts
-            lines.append("")
-            lines.append(
-                f"# {flakiness.flake_rate:.1%} flake rate over"
-                f" {self._days} days per LUCI Analysis"
-                f" ({counts.passed} passed,"
-                f" {counts.failed} failed,"
-                f" {counts.flaky} flaky)."
+        groups = [
+            test_filters.Group(
+                [
+                    f"# {flakiness.flake_rate:.1%} flake rate over"
+                    f" {self._days} days per LUCI Analysis"
+                    f" ({flakiness.counts.passed} passed,"
+                    f" {flakiness.counts.failed} failed,"
+                    f" {flakiness.counts.flaky} flaky)."
+                ],
+                [test_filters.Entry(gtest_name)],
             )
-            lines.append(f"-{gtest_name}")
-        return "\n".join(lines) + "\n"
+            for gtest_name, flakiness in sorted(entries, key=lambda e: e[0])
+        ]
+        return test_filters.FilterFile(
+            f"generated/{self._suite}-{config}.filter", [header], groups
+        ).text
 
 
 def handle_interrupt(client: LuciAnalysis) -> NoReturn:

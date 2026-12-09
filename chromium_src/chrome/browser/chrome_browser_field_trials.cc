@@ -5,15 +5,14 @@
 
 #include "chrome/browser/chrome_browser_field_trials.h"
 
-#define ChromeBrowserFieldTrials ChromeBrowserFieldTrialsChromium
+#include "build/build_config.h"
+#include "extensions/buildflags/buildflags.h"
+
+#if BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+// Implemented in
+// brave/browser/extensions/android/brave_extension_field_trials.cc, which
+// owns the kBraveAndroidExtensions check and the Brave feature deps.
+void BraveRegisterFeatureOverrides(base::FeatureList* feature_list);
+#endif  // BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_EXTENSIONS_CORE)
 
 #include <chrome/browser/chrome_browser_field_trials.cc>
-
-#undef ChromeBrowserFieldTrials
-
-void ChromeBrowserFieldTrials::SetUpClientSideFieldTrials(
-    bool has_seed,
-    const variations::EntropyProviders& entropy_providers,
-    base::FeatureList* feature_list) {
-  // Don't setup upstream's client-side field trials.
-}

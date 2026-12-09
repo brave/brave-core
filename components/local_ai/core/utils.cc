@@ -5,14 +5,20 @@
 
 #include "brave/components/local_ai/core/utils.h"
 
+#include <algorithm>
+#include <string>
+#include <utility>
+#include <vector>
+
 #include "base/containers/span.h"
 #include "base/feature_list.h"
 #include "base/files/file.h"
 #include "base/files/file_path.h"
 #include "base/logging.h"
-#include "base/notreached.h"
 #include "brave/components/local_ai/core/features.h"
+#include "brave/components/local_ai/core/on_device_speech_locales.h"
 #include "brave/components/local_ai/core/on_device_speech_models_state.h"
+#include "brave/components/local_ai/core/on_device_speech_recognition.mojom-shared.h"
 #include "brave/components/local_ai/core/pref_names.h"
 #include "components/prefs/pref_service.h"
 
@@ -23,26 +29,71 @@ bool CanOfferOnDeviceSpeech(const PrefService* local_state) {
          (!local_state || local_state->GetBoolean(prefs::kBraveLocalAIEnabled));
 }
 
-std::string_view GetOnDeviceSpeechModelEnabledPref(OnDeviceSpeechModel model) {
+bool CanOfferOnDeviceSpeechModel(const PrefService* local_state,
+                                 OnDeviceSpeechModel model) {
+  if (!CanOfferOnDeviceSpeech(local_state)) {
+    return false;
+  }
+  return model != OnDeviceSpeechModel::kMultilingual ||
+         base::FeatureList::IsEnabled(kBraveOnDeviceSpeechMultilingual);
+}
+
+std::optional<OnDeviceSpeechModel> GetEnabledOnDeviceSpeechModel(
+    const PrefService* local_state) {
+  if (!local_state) {
+    return std::nullopt;
+  }
+  const auto model = static_cast<OnDeviceSpeechModel>(
+      local_state->GetInteger(prefs::kOnDeviceSpeechModel));
   switch (model) {
     case OnDeviceSpeechModel::kEnglish:
-      return prefs::kOnDeviceSpeechEnglishModelEnabled;
     case OnDeviceSpeechModel::kMultilingual:
-      return prefs::kOnDeviceSpeechMultilingualModelEnabled;
+      return model;
   }
-  NOTREACHED();
+  // 0 for no model, or a value that no model has, such as one from a later
+  // version.
+  return std::nullopt;
+}
+
+void EnableOnDeviceSpeechModel(PrefService& local_state,
+                               OnDeviceSpeechModel model) {
+  local_state.SetInteger(prefs::kOnDeviceSpeechModel,
+                         std::to_underlying(model));
 }
 
 bool ShouldInstallOnDeviceSpeechModel(const PrefService* local_state,
                                       OnDeviceSpeechModel model) {
-  if (!local_state || !CanOfferOnDeviceSpeech(local_state)) {
-    return false;
+  return CanOfferOnDeviceSpeechModel(local_state, model) &&
+         GetEnabledOnDeviceSpeechModel(local_state) == model;
+}
+
+std::optional<OnDeviceSpeechModel> GetInstalledOnDeviceSpeechModelForLocale(
+    const OnDeviceSpeechLocale& locale) {
+  const std::optional<OnDeviceSpeechModel> model =
+      OnDeviceSpeechModelsState::GetInstance()->GetInstalledModel();
+  if (!model || !OnDeviceSpeechModelServesLocale(*model, locale)) {
+    return std::nullopt;
   }
-  if (model == OnDeviceSpeechModel::kMultilingual &&
-      !base::FeatureList::IsEnabled(kBraveOnDeviceSpeechMultilingual)) {
-    return false;
+  return model;
+}
+
+std::vector<std::string> GetInstalledOnDeviceSpeechLocales() {
+  std::vector<std::string> tags;
+  for (const OnDeviceSpeechLocale& locale : GetOnDeviceSpeechLocales()) {
+    if (GetInstalledOnDeviceSpeechModelForLocale(locale)) {
+      tags.emplace_back(locale.tag);
+    }
   }
-  return local_state->GetBoolean(GetOnDeviceSpeechModelEnabledPref(model));
+  return tags;
+}
+
+bool CanDownloadMoreOnDeviceSpeechLocales(const PrefService* local_state) {
+  return std::ranges::any_of(
+      GetOnDeviceSpeechLocales(),
+      [local_state](const OnDeviceSpeechLocale& locale) {
+        return !GetInstalledOnDeviceSpeechModelForLocale(locale) &&
+               CanOfferOnDeviceSpeechModel(local_state, locale.model);
+      });
 }
 
 std::optional<mojo_base::BigBuffer> ReadFileToBigBuffer(

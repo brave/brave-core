@@ -32,15 +32,13 @@ export function WelcomeStep(props: StepComponentProps) {
   function renderActions() {
     if (!canSetAsDefault) {
       return (
-        <>
-          <Button
-            kind='filled'
-            size='large'
-            onClick={props.onNext}
-          >
-            {getString('WELCOME_PAGE_CONTINUE_BUTTON_LABEL')}
-          </Button>
-        </>
+        <Button
+          kind='filled'
+          size='large'
+          onClick={props.onNext}
+        >
+          {getString('WELCOME_PAGE_CONTINUE_BUTTON_LABEL')}
+        </Button>
       )
     }
     return (
@@ -74,11 +72,17 @@ export function WelcomeStep(props: StepComponentProps) {
       <div className='step-content'>
         <div className='step-text'>
           <StepHeader />
-          <h1>{getString('WELCOME_PAGE_WELCOME_STEP_TITLE')}</h1>
-          <p>{getString('WELCOME_PAGE_WELCOME_STEP_TEXT')}</p>
-        </div>
-        <div className='step-ui'>
-          <div className='graphic' />
+          {canSetAsDefault ? (
+            <>
+              <h1>{getString('WELCOME_PAGE_DEFAULT_BROWSER_STEP_TITLE')}</h1>
+              <p>{getString('WELCOME_PAGE_DEFAULT_BROWSER_STEP_TEXT')}</p>
+            </>
+          ) : (
+            <>
+              <h1>{getString('WELCOME_PAGE_WELCOME_STEP_TITLE')}</h1>
+              <p>{getString('WELCOME_PAGE_WELCOME_STEP_TEXT')}</p>
+            </>
+          )}
         </div>
       </div>
       <footer>

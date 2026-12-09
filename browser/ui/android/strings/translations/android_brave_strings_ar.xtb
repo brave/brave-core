@@ -80,6 +80,7 @@
 <translation id="8982438328166986164">يعرض اقتراحات مواقع الويب بناءً على الإشارات المرجعية وسجل التصفح.</translation>
 <translation id="924029461438529367">إظهار اقتراحات ميزة البحث</translation>
 <translation id="9148058034647219655">إنهاء</translation>
+<translation id="2139186145475833000">إضافة إلى الشاشة الرئيسية</translation>
 <translation id="7534079972563542000">النطاقات التي لا يمكن إيقافها</translation>
 <translation id="6486983549008741930">تصفية المحتوى</translation>
 <translation id="2398817776566547893">قم بتمكين التصفية المتخصصة التي تمنع أدوات التتبع اللغوية والإقليمية ومضايقات</translation>
@@ -222,6 +223,7 @@
 <translation id="6333347122924254968">إظهار رمز "مكافآت متصفح Brave" في شريط العنواين</translation>
 <translation id="4393974575368329991">شريط أدوات التنقل السفلي</translation>
 <translation id="1834226716203076292">إظهار شريط سفلي للوصول السريع إلى الصفحة الرئيسية والإشارات المرجعية والبحث</translation>
+<translation id="4710427589850912983">شريط الأدوات السفلي</translation>
 <translation id="1422686363939271829">يتم تعطيل هذا الإعداد عند تحديد موضع شريط العنوان السفلي</translation>
 <translation id="6587448235155023666">ستسري التغييرات في المرة التالية التي تعيد فيها تشغيل متصفح Brave</translation>
 <translation id="8701563696941209024">إعادة بدء التشغيل الآن</translation>
@@ -232,10 +234,11 @@
 <translation id="7198716519700700181">منع الانقطاعات عند البث</translation>
 <translation id="7095369065154683007">انضم إلى مشروع «Web Discovery» للمساعدة في توسيع نطاق الفهرس وتحسين نتائج البحث. <ph name="LEARN_MORE_START"/>اعرف المزيد<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">شعار Brave</translation>
-<translation id="4767173360729868049">توضيح مساعدة Brave Search</translation>
-<translation id="8241918461631453498">توضيح منع الانقطاعات</translation>
-<translation id="8213310572767907663">توضيح جعل Brave أفضل</translation>
 <translation id="2427917529469438577">حظر الانقطاعات المزعجة على مواقع البث المفضلة لديك.</translation>
+<translation id="4449306641116952869">اجعل Brave على ذوقك</translation>
+<translation id="6277590914988156928">خصّص المتصفح كما يناسبك: المظهر، وموضع شريط العناوين، والاختصارات، والمزيد.</translation>
+<translation id="7180865173735832675">تخصيص</translation>
+<translation id="4485415417734000333">استخدام الإعدادات الافتراضية</translation>
 <translation id="7818938154803162778">بالتأكيد، سأقدم المساعدة.</translation>
 <translation id="5298784657468199167">إرسال تقارير الأعطال</translation>
 <translation id="6188781052835527980">أرسل تقارير التشخيص المجهولة إذا واجهت حالة عطل أو توقف.</translation>
@@ -394,9 +397,10 @@
 <translation id="4546260624932151782">عرض قائمة التفضيلات</translation>
 <translation id="5313967007315987356">إضافة موقع ويب</translation>
 <translation id="1773147648972887693">عرض المواقع التي تمت زيارتها بشكل متكرر</translation>
+<translation id="7241895942170201367">اضغط مطولًا على أيقونة للتبديل بين المفضلات والمواقع التي تزورها كثيرًا</translation>
 <translation id="7134741506051403308">إخفاء عنصر واجهة المستخدم</translation>
 <translation id="1247759249260562308">تحرير قائمة المفضلات</translation>
-<translation id="6387214885349500492">تثبيت هذه المفضلة</translation>
+<translation id="7461924472993315131">تثبيت</translation>
 <translation id="7462178177755090262">شاشة البدء</translation>
 <translation id="5365434987337264071">علامة التبويب الأخيرة المفتوحة</translation>
 <translation id="6019856124237323989">{HOURS, plural,
@@ -838,9 +842,6 @@
 <translation id="4305817255990598646">تبديل</translation>
 <translation id="4804818685124855865">قطع الاتصال</translation>
 <translation id="8009571545960303544">جاري طلب توقيعك</translation>
-<translation id="3484981968509595506">يطلب DApp مفتاح التشفير العام الخاص بك</translation>
-<translation id="2300240008330189182">يطلب <ph name="URL"/> مفتاح التشفير العام الخاص بمحفظتك. إذا وافقت على منح المفتاح لهذا الموقع، فسيكون قادرًا على إنشاء رسائل مشفرة لك.</translation>
-<translation id="3340247553212049934">تزويد</translation>
 <translation id="1982257600591932657">اسم الشبكة</translation>
 <translation id="5052727830821470769">عنوان URL للشبكة</translation>
 <translation id="4822132585477111396">معرّف السلسلة</translation>
@@ -848,9 +849,6 @@
 <translation id="7982789257301363584">الشبكة</translation>
 <translation id="6936860995365507185">سيسمح هذا باستخدام هذه الشبكة داخل محفظة Brave. <ph name="CLICK_START"/>لمعرفة المزيد<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">هل تسمح لهذا الموقع بإضافة شبكة؟</translation>
-<translation id="4857321293515555666">يود DApp هذا قراءة هذه الرسالة لإكمال طلبك.</translation>
-<translation id="714506544401754321">فك تشفير الرسالة</translation>
-<translation id="5039804452771397117">سماح</translation>
 <translation id="3378339846292573874">إضافة عملة رمزية مقترحة</translation>
 <translation id="2322227405137827074">هل ترغب في استيراد هذه العملة الرمزية؟</translation>
 <translation id="1324417023773393937">متصفح Brave</translation>

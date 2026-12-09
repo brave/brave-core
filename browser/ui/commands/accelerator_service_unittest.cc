@@ -100,6 +100,7 @@ TEST_F(AcceleratorServiceUnitTest, PictureInPictureShortcutCanBeCustomized) {
   {
     AcceleratorService service(profile().GetPrefs(), GetDefaultAccelerators());
     auto command = service.GetCommandForTesting(IDC_TOGGLE_PICTURE_IN_PICTURE);
+    ASSERT_TRUE(command);
     ASSERT_EQ(1u, command->accelerators.size());
     EXPECT_FALSE(command->accelerators[0]->unmodifiable);
     EXPECT_THAT(service.GetAcceleratorsForCommand(IDC_TOGGLE_PICTURE_IN_PICTURE),

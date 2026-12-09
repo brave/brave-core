@@ -115,10 +115,7 @@ group("brave_all_unit_tests") {
              "json")
 }
 
-brave_network_tests_deps = []
-if (!is_ios) {
-  brave_network_tests_deps += [ "//brave/net:brave_cert_pinning_tests" ]
-}
+brave_network_tests_deps = [ "//brave/net:brave_cert_pinning_tests" ]
 if (!is_android && !is_ios) {
   brave_network_tests_deps += [ "//brave/test:brave_network_audit_tests" ]
 }
@@ -129,6 +126,51 @@ group("brave_network_tests") {
   write_file("$root_out_dir/brave_network_tests.json",
              brave_network_tests_deps,
              "json")
+}
+
+# Brave tests that run on CI, e.g. in test isolates (see
+# //brave/build/isolate/README.md).
+brave_all_tests_deps = [ ":brave_all_unit_tests" ]
+if (!is_ios) {
+  brave_all_tests_deps += [ "//brave/test:brave_browser_tests" ]
+}
+
+if (!is_ios && !is_android) {
+  brave_all_tests_deps += [ "//brave/test:brave_interactive_ui_tests" ]
+}
+
+group("brave_all_tests") {
+  testonly = true
+  data_deps = brave_all_tests_deps
+  write_file("$root_out_dir/brave_all_tests.json", brave_all_tests_deps, "json")
+}
+
+# Upstream tests that run on CI, with Brave's filters applied.
+chromium_all_tests_deps = [ ":chromium_unit_tests" ]
+if (!is_android && !is_ios) {
+  chromium_all_tests_deps += [ "//chrome/test:browser_tests" ]
+}
+
+group("chromium_all_tests") {
+  testonly = true
+  data_deps = chromium_all_tests_deps
+  write_file("$root_out_dir/chromium_all_tests.json",
+             chromium_all_tests_deps,
+             "json")
+}
+
+if (!is_android && !is_ios) {
+  # Upstream's DevTools frontend test runner, with the browser it runs the tests
+  # in. See //brave/docs/devtools_frontend_patching.md.
+  group("devtools_frontend_unittests") {
+    testonly = true
+    data_deps = [
+      "//brave",
+      "//third_party/devtools-frontend/src/test:run",
+      "//third_party/devtools-frontend/src/test:unittests",
+      "//third_party/devtools-frontend/src/test/api:devtools_api_tests",
+    ]
+  }
 }
 
 # This target serves as a canonical place to define all code that has to be
@@ -144,6 +186,7 @@ group("all") {
 
   if (!is_android && !is_ios) {
     deps += [
+      ":devtools_frontend_unittests",
       "//brave/test:brave_interactive_ui_tests",
       "//brave/test:brave_network_audit_tests",
       "//chrome/test:browser_tests",

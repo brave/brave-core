@@ -223,6 +223,14 @@ void Insert(const mojom::DBTransactionInfoPtr& mojom_db_transaction,
   mojom_db_transaction->actions.push_back(std::move(mojom_db_action));
 }
 
+void MigrateToV63(const mojom::DBTransactionInfoPtr& mojom_db_transaction) {
+  CHECK(mojom_db_transaction);
+
+  // Optimize database query for `PurgeExpired`.
+  CreateTableIndex(mojom_db_transaction, /*table_name=*/"confirmation_queue",
+                   /*columns=*/{"created_at"});
+}
+
 }  // namespace
 
 ConfirmationQueue::ConfirmationQueue() : batch_size_(kDefaultBatchSize) {}
@@ -280,6 +288,22 @@ void ConfirmationQueue::Delete(const std::string& transaction_id,
                 transaction_id = '$2';
             )",
           {kTableName, transaction_id});
+
+  RunTransaction(FROM_HERE, std::move(mojom_db_transaction),
+                 std::move(callback));
+}
+
+void ConfirmationQueue::PurgeExpired(ResultCallback callback) const {
+  mojom::DBTransactionInfoPtr mojom_db_transaction =
+      mojom::DBTransactionInfo::New();
+  Execute(
+      mojom_db_transaction, R"(
+              DELETE FROM
+                $1
+              WHERE
+                created_at <= $2)",
+      {kTableName, TimeToSqlValueAsString(base::Time::Now() -
+                                          kRetainQueuedConfirmationFor.Get())});
 
   RunTransaction(FROM_HERE, std::move(mojom_db_transaction),
                  std::move(callback));
@@ -427,6 +451,10 @@ void ConfirmationQueue::Create(
   // Optimize database query for `Delete`, and `Retry` from schema 43.
   CreateTableIndex(mojom_db_transaction, /*table_name=*/"confirmation_queue",
                    /*columns=*/{"transaction_id"});
+
+  // Optimize database query for `PurgeExpired` from schema 63.
+  CreateTableIndex(mojom_db_transaction, /*table_name=*/"confirmation_queue",
+                   /*columns=*/{"created_at"});
 }
 
 void ConfirmationQueue::Migrate(
@@ -435,6 +463,11 @@ void ConfirmationQueue::Migrate(
   CHECK(mojom_db_transaction);
 
   switch (to_version) {
+    case 63: {
+      MigrateToV63(mojom_db_transaction);
+      break;
+    }
+
     default: {
       // No migration needed.
       break;

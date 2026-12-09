@@ -331,6 +331,10 @@
         <item name="android:windowAnimationStyle">@style/BottomSheetAnimation</item>
     </style>
 
+    <style name="EmailAliasesTheme" parent="Theme.Chromium.Activity.Fullscreen">
+        <item name="android:windowAnimationStyle">@style/BottomSheetAnimation</item>
+    </style>
+
     <style name="BottomSheetActivityTheme" parent="Theme.Chromium.Activity.FakeTranslucent">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowAnimationStyle">@style/BottomSheetAnimation</item>
@@ -476,6 +480,14 @@
         <item name="fontWeight">600</item>
     </style>
 
+    <style name="ComponentsLabel">
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.008</item>
+        <item name="lineHeight">12sp</item>
+        <item name="fontStyle">normal</item>
+        <item name="fontWeight">400</item>
+    </style>
+
     <style name="DefaultSemibold">
         <!-- Default Brave UI size -->
         <item name="android:textSize">@dimen/default_semibold</item>
@@ -530,6 +542,13 @@
         <item name="android:fontWeight">600</item>
         <item name="lineHeight">48sp</item>
         <item name="fontStyle">normal</item>
+    </style>
+
+    <style name="TopAppBarDefault">
+        <item name="android:textSize">@dimen/top_app_bar_default</item>
+        <item name="lineHeight">26sp</item>
+        <item name="fontStyle">normal</item>
+        <item name="fontWeight">400</item>
     </style>
 
     <style name="IncognitoNtpTitle" parent="HeadingH1"/>
@@ -738,5 +757,50 @@
         <item name="android:textSize">16sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@android:color/white</item>
+    </style>
+
+    <!-- Rows of the extension menu in Settings > Extensions. -->
+    <style name="BraveExtensionMenuItem" parent="LargeRegular">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingHorizontal">16dp</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="BraveExtensionMenuTitle" parent="ComponentsLabel">
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="BraveExtensionMenuSwitchRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">16dp</item>
+        <!-- The switch is scaled down within its bounds, so this lines it up with the 16dp of
+             the other rows. -->
+        <item name="android:paddingEnd">12dp</item>
+    </style>
+
+    <style name="BraveExtensionMenuSwitchLabel" parent="LargeRegular">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginEnd">16dp</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="BraveExtensionMenuSwitch" parent="Widget.BrowserUI.Switch">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@null</item>
+        <item name="android:clickable">false</item>
+        <item name="android:focusable">false</item>
+        <item name="android:importantForAccessibility">no</item>
     </style>
 </resources>

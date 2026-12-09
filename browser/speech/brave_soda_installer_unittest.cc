@@ -18,7 +18,9 @@
 #include "brave/components/local_ai/core/features.h"
 #include "brave/components/local_ai/core/on_device_speech_models_component_installer.h"
 #include "brave/components/local_ai/core/on_device_speech_models_state.h"
+#include "brave/components/local_ai/core/on_device_speech_recognition.mojom-shared.h"
 #include "brave/components/local_ai/core/pref_names.h"
+#include "brave/components/local_ai/core/utils.h"
 #include "chrome/test/base/testing_browser_process.h"
 #include "components/component_updater/component_updater_paths.h"
 #include "components/component_updater/component_updater_service.h"
@@ -40,6 +42,12 @@ constexpr OnDeviceSpeechModel kEnglish = OnDeviceSpeechModel::kEnglish;
 constexpr OnDeviceSpeechModel kMultilingual =
     OnDeviceSpeechModel::kMultilingual;
 
+std::string ComponentIdOf(OnDeviceSpeechModel model) {
+  return model == kEnglish
+             ? local_ai::kOnDeviceSpeechEnglishModelComponentId
+             : local_ai::kOnDeviceSpeechMultilingualModelComponentId;
+}
+
 // OnDeviceSpeechRecognitionImpl is the real observer, and settles the reply
 // parked by SpeechRecognition.install() from exactly these notifications.
 class MockSodaObserver : public SodaInstaller::Observer {
@@ -57,11 +65,13 @@ class MockSodaObserver : public SodaInstaller::Observer {
 
 }  // namespace
 
-class BraveSodaInstallerUnitTest : public testing::Test {
+class BraveSodaInstallerTestBase : public testing::Test {
  public:
-  BraveSodaInstallerUnitTest() {
-    feature_list_.InitAndEnableFeature(
-        local_ai::kBraveOnDeviceSpeechRecognition);
+  explicit BraveSodaInstallerTestBase(OnDeviceSpeechModel enabled_model)
+      : enabled_model_(enabled_model) {
+    feature_list_.InitWithFeatures({local_ai::kBraveOnDeviceSpeechRecognition,
+                                    local_ai::kBraveOnDeviceSpeechMultilingual},
+                                   {});
   }
 
   // Starts the registrar the way startup does, so every test runs with one.
@@ -70,18 +80,15 @@ class BraveSodaInstallerUnitTest : public testing::Test {
   void SetUp() override {
     ON_CALL(cus_, RegisterComponent).WillByDefault(testing::Return(true));
     // An enabled model, so the registrar registers it and the installer's
-    // requests reach the download.
-    local_state()->SetBoolean(
-        local_ai::prefs::kOnDeviceSpeechEnglishModelEnabled, true);
+    // requests for it reach the download.
+    local_ai::EnableOnDeviceSpeechModel(*local_state(), enabled_model_);
 
     // Starting the registrar asks for a download of its own. Waiting for it
     // means a test's own request starts a registration rather than joining
     // this one.
     base::test::TestFuture<void> started;
-    EXPECT_CALL(
-        on_demand_updater_,
-        EnsureInstalled(local_ai::kOnDeviceSpeechEnglishModelComponentId,
-                        testing::_))
+    EXPECT_CALL(on_demand_updater_,
+                EnsureInstalled(ComponentIdOf(enabled_model_), testing::_))
         .WillOnce([&started](const std::string& id,
                              component_updater::Callback callback) {
           std::move(callback).Run(update_client::Error::UPDATE_CHECK_ERROR);
@@ -97,6 +104,7 @@ class BraveSodaInstallerUnitTest : public testing::Test {
     // Both singletons outlive the fixture: the registrar holds this test's
     // update service, and a model left behind leaks into the next test.
     local_ai::ShutdownOnDeviceSpeechModelsComponentRegistration();
+    local_state()->ClearPref(local_ai::prefs::kOnDeviceSpeechModel);
     RemoveModel(kEnglish);
     RemoveModel(kMultilingual);
   }
@@ -114,33 +122,33 @@ class BraveSodaInstallerUnitTest : public testing::Test {
   }
 
   // What ComponentReady publishes once a model is on disk.
-  void InstallModel(OnDeviceSpeechModel model = kEnglish) {
+  void InstallModel(OnDeviceSpeechModel model) {
     local_ai::OnDeviceSpeechModelsState::GetInstance()->SetInstallDir(
         model, base::FilePath(FILE_PATH_LITERAL("/brave/speech/models")));
   }
 
-  void RemoveModel(OnDeviceSpeechModel model = kEnglish) {
+  void RemoveModel(OnDeviceSpeechModel model) {
     local_ai::OnDeviceSpeechModelsState::GetInstance()->SetInstallDir(
         model, base::FilePath());
   }
 
-  // Answers the next download request, and expects to be asked once. A success
-  // publishes the model first, as a real download does before the request it
-  // answers is settled.
-  void AnswerDownloadWith(update_client::Error error) {
-    EXPECT_CALL(
-        on_demand_updater_,
-        EnsureInstalled(local_ai::kOnDeviceSpeechEnglishModelComponentId,
-                        testing::_))
-        .WillOnce([this, error](const std::string& id,
-                                component_updater::Callback callback) {
+  // Answers the next download request for `model`, and expects to be asked
+  // once. A success publishes the model first, as a real download does before
+  // the request it answers is settled.
+  void AnswerDownloadWith(OnDeviceSpeechModel model,
+                          update_client::Error error) {
+    EXPECT_CALL(on_demand_updater_,
+                EnsureInstalled(ComponentIdOf(model), testing::_))
+        .WillOnce([this, model, error](const std::string& id,
+                                       component_updater::Callback callback) {
           if (error == update_client::Error::NONE) {
-            InstallModel();
+            InstallModel(model);
           }
           std::move(callback).Run(error);
         });
   }
 
+  const OnDeviceSpeechModel enabled_model_;
   base::test::ScopedFeatureList feature_list_;
   // `ComponentInstaller::Register` creates the directory the component would
   // install into. Without this it creates one in the real component directory.
@@ -155,14 +163,33 @@ class BraveSodaInstallerUnitTest : public testing::Test {
   base::test::TaskEnvironment task_environment_;
 };
 
+class BraveSodaInstallerUnitTest : public BraveSodaInstallerTestBase {
+ public:
+  BraveSodaInstallerUnitTest() : BraveSodaInstallerTestBase(kEnglish) {}
+};
+
+class BraveSodaInstallerMultilingualUnitTest
+    : public BraveSodaInstallerTestBase {
+ public:
+  BraveSodaInstallerMultilingualUnitTest()
+      : BraveSodaInstallerTestBase(kMultilingual) {}
+};
+
 // The list `IsLanguageInstallable` gates `install()` on, and that
-// `InstallLanguage` refuses anything outside.
-TEST_F(BraveSodaInstallerUnitTest, OffersEnglishOnly) {
+// `InstallLanguage` refuses anything outside: the locales whose model Brave can
+// offer. While `kBraveOnDeviceSpeechMultilingual` is off, that is only en-US.
+TEST_F(BraveSodaInstallerUnitTest, OffersTheLocalesWhoseModelBraveCanOffer) {
   CreateInstaller();
   EXPECT_THAT(installer_->GetLiveCaptionEnabledLanguages(),
-              testing::ElementsAre(GetLanguageName(LanguageCode::kEnUs)));
+              testing::IsSupersetOf({"en-US", "uk-UA"}));
   EXPECT_EQ(installer_->GetLiveCaptionEnabledLanguages(),
             installer_->GetAvailableLanguages());
+
+  base::test::ScopedFeatureList multilingual_off;
+  multilingual_off.InitAndDisableFeature(
+      local_ai::kBraveOnDeviceSpeechMultilingual);
+  EXPECT_THAT(installer_->GetLiveCaptionEnabledLanguages(),
+              testing::ElementsAre("en-US"));
 }
 
 TEST_F(BraveSodaInstallerUnitTest, OffersNothingWithLocalAIOff) {
@@ -187,27 +214,36 @@ TEST_F(BraveSodaInstallerUnitTest, ModelArrivingReportsInstalled) {
   ASSERT_FALSE(installer_->IsSodaInstalled(LanguageCode::kEnUs));
 
   EXPECT_CALL(observer_, OnSodaInstalled(LanguageCode::kEnUs));
-  InstallModel();
+  InstallModel(kEnglish);
 
   EXPECT_TRUE(installer_->IsSodaInstalled(LanguageCode::kEnUs));
+  // The English model serves only en-US.
+  EXPECT_FALSE(installer_->IsSodaInstalled(LanguageCode::kUkUa));
 }
 
-// Only the English model serves a language for now, so the multilingual
-// model installs none.
-TEST_F(BraveSodaInstallerUnitTest, MultilingualModelInstallsNoLanguage) {
+// The multilingual model serves all locales, en-US too. en-US is reported once,
+// also after an update of the model to a new directory.
+TEST_F(BraveSodaInstallerUnitTest, MultilingualModelInstallsAllLocales) {
   CreateInstaller();
 
+  EXPECT_CALL(observer_, OnSodaInstalled(testing::_))
+      .Times(testing::AnyNumber());
+  EXPECT_CALL(observer_, OnSodaInstalled(LanguageCode::kEnUs));
   InstallModel(kMultilingual);
 
-  EXPECT_FALSE(installer_->IsSodaInstalled(LanguageCode::kEnUs));
+  EXPECT_TRUE(installer_->IsSodaInstalled(LanguageCode::kEnUs));
+  EXPECT_TRUE(installer_->IsSodaInstalled(LanguageCode::kUkUa));
+
+  local_ai::OnDeviceSpeechModelsState::GetInstance()->SetInstallDir(
+      kMultilingual, base::FilePath(FILE_PATH_LITERAL("/brave/speech/v2")));
 }
 
 TEST_F(BraveSodaInstallerUnitTest, ModelRemovalClearsInstalled) {
-  InstallModel();
+  InstallModel(kEnglish);
   CreateInstaller();
   ASSERT_TRUE(installer_->IsSodaInstalled(LanguageCode::kEnUs));
 
-  RemoveModel();
+  RemoveModel(kEnglish);
 
   EXPECT_FALSE(installer_->IsSodaInstalled(LanguageCode::kEnUs));
 }
@@ -220,13 +256,27 @@ TEST_F(BraveSodaInstallerUnitTest, ModelRemovalClearsInstalled) {
 // and the test fails.
 TEST_F(BraveSodaInstallerUnitTest, InstallLanguageIgnoresOtherLanguages) {
   CreateInstaller();
-  installer_->InstallLanguage("fr-FR", local_state());
+  installer_->InstallLanguage("th-TH", local_state());
 
-  AnswerDownloadWith(update_client::Error::UPDATE_CHECK_ERROR);
+  AnswerDownloadWith(kEnglish, update_client::Error::UPDATE_CHECK_ERROR);
   base::test::TestFuture<bool> answered;
   local_ai::MaybeRegisterOnDeviceSpeechModelsComponent(kEnglish,
                                                        answered.GetCallback());
   EXPECT_FALSE(answered.Get());
+}
+
+// The enabled English model does not serve uk-UA. Thus `InstallLanguage`
+// reports an error for uk-UA at once.
+TEST_F(BraveSodaInstallerUnitTest,
+       InstallLanguageReportsAnErrorWhenTheEnabledModelDoesNotServeIt) {
+  CreateInstaller();
+  EXPECT_CALL(observer_,
+              OnSodaInstallError(LanguageCode::kUkUa,
+                                 SodaInstaller::ErrorCode::kUnspecifiedError));
+
+  installer_->InstallLanguage("uk-UA", local_state());
+
+  EXPECT_TRUE(testing::Mock::VerifyAndClearExpectations(&observer_));
 }
 
 // A model already on disk must stop `InstallLanguage` from starting a
@@ -236,35 +286,39 @@ TEST_F(BraveSodaInstallerUnitTest, InstallLanguageIgnoresOtherLanguages) {
 // of its own, which joins any registration still pending. If `InstallLanguage`
 // started that registration, the installer calls `OnSodaInstallError` on
 // `observer_`, a strict mock that expects no calls, and the test fails.
-TEST_F(BraveSodaInstallerUnitTest, InstallLanguageWithAModelDoesNothing) {
-  InstallModel();
+TEST_F(BraveSodaInstallerMultilingualUnitTest,
+       InstallLanguageWithAModelDoesNothing) {
+  // The multilingual model serves en-US. The English model is not on disk.
+  InstallModel(kMultilingual);
   CreateInstaller();
   ASSERT_TRUE(installer_->IsSodaInstalled(LanguageCode::kEnUs));
   installer_->InstallLanguage("en-US", local_state());
-  RemoveModel();
+  RemoveModel(kMultilingual);
 
   // Any answer but `UPDATE_IN_PROGRESS` settles the request, and the
   // `RemoveModel()` above is what makes it `false`, not the error. The answer
   // is a failure only because a success would publish the model again.
-  AnswerDownloadWith(update_client::Error::UPDATE_CHECK_ERROR);
+  AnswerDownloadWith(kMultilingual, update_client::Error::UPDATE_CHECK_ERROR);
   base::test::TestFuture<bool> answered;
-  local_ai::MaybeRegisterOnDeviceSpeechModelsComponent(kEnglish,
+  local_ai::MaybeRegisterOnDeviceSpeechModelsComponent(kMultilingual,
                                                        answered.GetCallback());
   EXPECT_FALSE(answered.Get());
 }
 
-// A request that ends without a model is reported as a failure rather than
-// left to hang, since install() has already parked its reply.
-TEST_F(BraveSodaInstallerUnitTest, InstallLanguageWithoutAModelReportsAnError) {
+// A request that ends without a model is reported as a failure of its locale,
+// rather than left to hang, since install() has already parked its reply. The
+// error has the code of the locale, here a code that Brave adds to SODA's.
+TEST_F(BraveSodaInstallerMultilingualUnitTest,
+       InstallLanguageWithoutAModelReportsAnError) {
   CreateInstaller();
-  AnswerDownloadWith(update_client::Error::UPDATE_CHECK_ERROR);
+  AnswerDownloadWith(kMultilingual, update_client::Error::UPDATE_CHECK_ERROR);
   base::test::TestFuture<void> reported;
   EXPECT_CALL(observer_,
-              OnSodaInstallError(LanguageCode::kEnUs,
+              OnSodaInstallError(LanguageCode::kUkUa,
                                  SodaInstaller::ErrorCode::kUnspecifiedError))
       .WillOnce([&] { reported.SetValue(); });
 
-  installer_->InstallLanguage("en-US", local_state());
+  installer_->InstallLanguage("uk-UA", local_state());
 
   EXPECT_TRUE(reported.Wait());
 }
@@ -275,7 +329,7 @@ TEST_F(BraveSodaInstallerUnitTest, InstallLanguageWithoutAModelReportsAnError) {
 TEST_F(BraveSodaInstallerUnitTest, InstallLanguageReportsInstalledOnce) {
   CreateInstaller();
   EXPECT_CALL(observer_, OnSodaInstalled(LanguageCode::kEnUs));
-  AnswerDownloadWith(update_client::Error::NONE);
+  AnswerDownloadWith(kEnglish, update_client::Error::NONE);
 
   installer_->InstallLanguage("en-US", local_state());
 

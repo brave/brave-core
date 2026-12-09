@@ -15,3 +15,10 @@ substitutions:
       target: browser
       list_name: deps
       literal: brave_components_content_settings_core_browser_deps
+
+  - description: Depend on the Brave pref names the policy provider uses.
+    insert_into_list:
+      target: browser
+      list_name: deps
+      values:
+        - //brave/components/constants

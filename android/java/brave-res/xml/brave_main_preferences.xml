@@ -12,6 +12,9 @@
         android:order="1"
         android:icon="@drawable/ic_social_brave_release_favicon_fullheight_color"
         android:title="@string/settings_brave_account_row_title"/>
+    <org.chromium.components.browser_ui.settings.ChromeBasePreference
+        android:key="email_aliases"
+        android:title="@string/settings_email_aliases_row_title"/>
     <PreferenceCategory
         android:key="features_section"
         android:order="2"
@@ -75,12 +78,27 @@
         android:order="9"
         android:icon="@drawable/ic_bar_chart_search"
         android:title="@string/brave_stats"/>
+    <org.chromium.components.browser_ui.settings.ChromeBasePreference
+        android:fragment="org.chromium.chrome.browser.settings.BraveExtensionsPreferences"
+        android:key="brave_extensions"
+        android:order="10"
+        android:icon="@drawable/ic_browser_extensions"
+        android:title="@string/menu_extensions"/>
     <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
         android:key="closing_all_tabs_closes_brave"
         android:order="13"
         android:defaultValue="false"
         android:icon="@drawable/ic_window_tab_close"
         android:title="@string/prefs_closing_all_tabs_closes_brave"
+        app:isPreferenceVisible="false"/>
+    <org.chromium.components.browser_ui.settings.ChromeBasePreference
+        android:fragment="org.chromium.chrome.browser.privacy.settings.BraveBrowserLockSettingsFragment"
+        android:key="brave_browser_lock"
+        android:order="13"
+        android:icon="@drawable/ic_biometric_login"
+        android:title="@string/brave_browser_lock_title"
+        android:summary="@string/brave_browser_lock_screen_description"
+        android:persistent="false"
         app:isPreferenceVisible="false"/>
     <org.chromium.components.browser_ui.settings.ChromeBasePreference
         android:key="brave_origin"

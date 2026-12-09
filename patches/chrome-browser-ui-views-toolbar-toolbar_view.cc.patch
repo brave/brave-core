@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/toolbar/toolbar_view.cc b/chrome/browser/ui/views/toolbar/toolbar_view.cc
-index 7f404c6864ec9434f14400daddbd571ae18c617c..21a13404013ac286931e1dbfc5062309776dd6da 100644
+index 6c8c3d3fb1d2fe0a93961042fe65b1f1e6a941ec..991c27b39cea7c23c96ee931aa3d806baccbb23a 100644
 --- a/chrome/browser/ui/views/toolbar/toolbar_view.cc
 +++ b/chrome/browser/ui/views/toolbar/toolbar_view.cc
 @@ -338,7 +338,7 @@ void ToolbarView::Init() {
@@ -20,7 +20,7 @@ index 7f404c6864ec9434f14400daddbd571ae18c617c..21a13404013ac286931e1dbfc5062309
          browser_, browser_->GetProfile(),
          chrome::BrowserCommandController::From(browser_), this,
          display_mode_ != DisplayMode::kNormal);
-@@ -604,7 +604,7 @@ void ToolbarView::Init() {
+@@ -603,7 +603,7 @@ void ToolbarView::Init() {
    }
  
    if (!features::IsWebUIAvatarButtonEnabled()) {
@@ -29,7 +29,7 @@ index 7f404c6864ec9434f14400daddbd571ae18c617c..21a13404013ac286931e1dbfc5062309
      bool show_avatar_toolbar_button =
          AvatarToolbarButtonInterface::CanShowForProfile(browser_->GetProfile());
      avatar_->SetVisible(show_avatar_toolbar_button);
-@@ -621,7 +621,7 @@ void ToolbarView::Init() {
+@@ -620,7 +620,7 @@ void ToolbarView::Init() {
    // WebUI app menu button handles these internally, so no need to set these
    // properties here, and the control is added as part of the WebUI toolbar.
    if (!features::IsWebUIAppMenuButtonEnabled()) {

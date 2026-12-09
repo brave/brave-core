@@ -39,7 +39,7 @@ class PageZoomHandler: ObservableObject {
 
     if let tab {
       // Fetch the current value for zoom
-      if let url = tab.visibleURL, let domain = Domain.getPersistedDomain(for: url) {
+      if let url = tab.lastCommittedURL, let domain = Domain.getPersistedDomain(for: url) {
         currentValue =
           domain.zoom_level?.doubleValue ?? Preferences.General.defaultPageZoomLevel.value
       } else {
@@ -73,7 +73,7 @@ class PageZoomHandler: ObservableObject {
   }
 
   private func storeChanges() {
-    guard let tab, let url = tab.visibleURL else { return }
+    guard let tab, let url = tab.lastCommittedURL else { return }
     tab.viewScale = currentValue
 
     // Do NOT store the changes in the Domain

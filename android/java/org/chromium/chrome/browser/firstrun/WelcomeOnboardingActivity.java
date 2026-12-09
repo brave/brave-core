@@ -14,6 +14,7 @@ import static org.chromium.chrome.browser.set_default_browser.BraveSetDefaultBro
 import android.animation.Animator;
 import android.animation.AnimatorInflater;
 import android.app.Activity;
+import android.content.Intent;
 import android.graphics.drawable.Animatable2;
 import android.graphics.drawable.AnimatedVectorDrawable;
 import android.graphics.drawable.Drawable;
@@ -25,6 +26,8 @@ import android.view.animation.OvershootInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.constraintlayout.widget.Guideline;
@@ -109,7 +112,22 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
     private Guideline mSplashGuideline;
     private ViewPager2 mOnboardingPager;
 
+    @Nullable private OnboardingStepAdapter mStepAdapter;
+
     private PageBounceAnimator mPageBounceAnimator;
+
+    // Blocks a second launch from a quick double tap on Customize.
+    private boolean mAppearanceCustomizerOpen;
+
+    private final ActivityResultLauncher<Intent> mAppearanceCustomizerLauncher =
+            registerForActivityResult(
+                    new ActivityResultContracts.StartActivityForResult(),
+                    result -> {
+                        mAppearanceCustomizerOpen = false;
+                        if (result.getResultCode() == RESULT_OK) {
+                            showStepAfterAppearanceCustomizer();
+                        }
+                    });
 
     private SpannableString mWdpLearnMore;
 
@@ -302,8 +320,6 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
 
     @Override
     public void finishNativeInitialization() {
-        super.finishNativeInitialization();
-
         final String dayZeroVariant = getDayZeroVariant();
 
         mIsP3aManaged = BraveLocalState.get().isManagedPreference(BravePref.P3A_ENABLED);
@@ -320,6 +336,7 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
                         skipMakeBraveBetter,
                         mPageBounceAnimator,
                         this);
+        mStepAdapter = stepAdapter;
         mOnboardingPager.setAdapter(stepAdapter);
 
         if (!mIsCrashReportingManaged) {
@@ -352,6 +369,8 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
         } else {
             playAnimatedVectorDrawable();
         }
+
+        super.finishNativeInitialization();
     }
 
     @Override
@@ -605,6 +624,31 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
     @Override
     public void onDismiss() {
         finalStep();
+    }
+
+    @Override
+    public void onOpenAppearanceCustomizer() {
+        if (mAppearanceCustomizerOpen || mPageBounceAnimator.isRunning()) {
+            return;
+        }
+        mAppearanceCustomizerOpen = true;
+        mAppearanceCustomizerLauncher.launch(
+                new Intent(this, BraveAppearanceCustomizerActivity.class));
+    }
+
+    /** Moves past the customize step without animating, as it is hidden behind the customizer. */
+    private void showStepAfterAppearanceCustomizer() {
+        if (mStepAdapter == null) {
+            return;
+        }
+        // Not the current page plus one, as Use defaults may have moved the pager while the
+        // customizer was opening.
+        final int nextPosition = mStepAdapter.getPositionAfterCustomizeStep();
+        if (nextPosition == -1) {
+            finalStep();
+        } else {
+            mOnboardingPager.setCurrentItem(nextPosition, false);
+        }
     }
 
     @Override

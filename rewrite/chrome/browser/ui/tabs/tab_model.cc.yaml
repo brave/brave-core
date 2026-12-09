@@ -28,3 +28,9 @@ substitutions:
         tab_features_ = std::make_unique<TabFeatures>();
       replace: |-
         tab_features_ = std::make_unique<BraveTabFeatures>();
+
+  - description: |-
+      Include what the substitutions above use
+    add_include:
+      header:
+        - brave/browser/ui/tabs/public/brave_tab_features.h

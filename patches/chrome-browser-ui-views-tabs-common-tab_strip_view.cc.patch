@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/common/tab_strip_view.cc b/chrome/browser/ui/views/tabs/common/tab_strip_view.cc
-index 50da31fe97cf843b61498fa9ed2e78ef95c42e50..7438237d5c5ca655a5e757edeb56bbf788c5431f 100644
+index 2a6bbf6fe41f18b5b6c99ed584108459827b4bb0..d802ff4c77cb59d335c5059228bce9d1de6b5834 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_strip_view.cc
 +++ b/chrome/browser/ui/views/tabs/common/tab_strip_view.cc
-@@ -303,6 +303,8 @@ void TabStripView::OnChildMoved(TabCollectionNode* moved_node) {
+@@ -448,6 +448,8 @@ void TabStripView::OnChildMoved(TabCollectionNode* moved_node) {
  
    if (is_active_tab || has_focus) {
      switch (moved_node->type()) {
@@ -11,3 +11,29 @@ index 50da31fe97cf843b61498fa9ed2e78ef95c42e50..7438237d5c5ca655a5e757edeb56bbf7
        case TabCollectionNode::Type::TAB: {
          const tabs::TabInterface* tab =
              std::get<tabs::ConstDanglingUntriagedTabInterface>(
+@@ -822,8 +824,14 @@ void TabStripView::SetScrollViewProperties(views::ScrollView* scroll_view) {
+     scroll_view->SetOverflowGradientMask(
+         views::ScrollView::GradientDirection::kVertical);
+     scroll_view->SetVerticalScrollBar(
+-        std::make_unique<VerticalTabStripScrollBar>(
+-            collection_node_->GetController()->GetStateController()));
++        CreateBraveVerticalTabStripScrollBar(
++        collection_node_->GetController()->GetStateController(),
++        collection_node_->GetController()
++            ->GetBrowserView()
++            ->GetProfile()
++            ->GetPrefs()));
++    scroll_view->SetVerticalScrollBarMode(
++        GetBraveVerticalTabStripScrollBarMode(scroll_view));
+   } else {
+     scroll_view->SetHorizontalScrollBarMode(
+         views::ScrollView::ScrollBarMode::kHiddenButEnabled);
+@@ -1019,7 +1027,7 @@ void TabStripView::EnableOverflowVisuals(views::ScrollView* scroll_view) {
+   if (orientation_ == TabStripOrientation::kVertical) {
+     scroll_view->SetDrawOverflowIndicator(true);
+     scroll_view->SetVerticalScrollBarMode(
+-        views::ScrollView::ScrollBarMode::kEnabled);
++        GetBraveVerticalTabStripScrollBarMode(scroll_view));
+ 
+     // Restore normal VerticalTabStripScrollBar scrollbar behavior.
+     if (auto* scroll_bar = views::AsViewClass<VerticalTabStripScrollBar>(

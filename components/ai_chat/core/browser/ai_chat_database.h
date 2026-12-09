@@ -11,7 +11,8 @@
 #include <string_view>
 #include <vector>
 
-#include "base/gtest_prod_util.h"
+#include "base/containers/flat_set.h"
+#include "base/containers/span.h"
 #include "base/sequence_checker.h"
 #include "base/thread_annotations.h"
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom-forward.h"
@@ -20,6 +21,7 @@
 #include "components/sync/model/sync_metadata_store.h"
 #include "sql/database.h"
 #include "sql/init_status.h"
+#include "url/gurl.h"
 
 namespace sql {
 class Statement;
@@ -100,6 +102,12 @@ class AIChatDatabase : public syncer::SyncMetadataStore {
                                   size_t event_order,
                                   mojom::ToolUseEventPtr tool_use_event);
 
+  // Replaces the uploaded files of the entry with |entry_uuid|, e.g. after
+  // screenshots were added to it once it was persisted.
+  virtual bool UpdateUploadedFiles(
+      std::string_view entry_uuid,
+      std::vector<mojom::UploadedFilePtr> uploaded_files);
+
   // Updates the title of the conversation with the provided UUID
   virtual bool UpdateConversationTitle(std::string_view conversation_uuid,
                                        std::string_view title);
@@ -122,17 +130,28 @@ class AIChatDatabase : public syncer::SyncMetadataStore {
   virtual bool DeleteConversation(std::string_view conversation_uuid);
 
   // Deletes the conversation entry with the provided ID and all associated
-  // edits and events.
+  // edits and events, along with any threads originating from it and those
+  // threads' entries.
   virtual bool DeleteConversationEntry(
       std::string_view conversation_entry_uuid);
+
+  // Returns the distinct workspace://<uuid> URLs referenced by any
+  // conversation's associated content.
+  virtual base::flat_set<GURL> GetWorkspaceUrls();
 
   // Drops all data and tables in the database, and re-creates empty tables
   virtual bool DeleteAllData();
 
+  // DeleteAllData(), returning the GetWorkspaceUrls() the deleted data
+  // referenced so their data can be deleted too, or std::nullopt if the
+  // deletion failed (in which case the data may still reference them).
+  std::optional<base::flat_set<GURL>> DeleteAllDataAndGetWorkspaceUrls();
+
   // Clears (sets to NULL) the url/title/last_contents of associated content for
   // every conversation that has an entry dated within [begin_time, end_time].
-  // Returns the entries whose content was actually cleared, so callers can
-  // propagate the change; returns std::nullopt if the operation failed.
+  // Workspace content is not web content and is left untouched. Returns the
+  // entries whose content was actually cleared, so callers can propagate the
+  // change; returns std::nullopt if the operation failed.
   virtual std::optional<std::vector<ClearedAssociatedContentEntry>>
   DeleteAssociatedWebContent(std::optional<base::Time> begin_time,
                              std::optional<base::Time> end_time);
@@ -186,7 +205,6 @@ class AIChatDatabase : public syncer::SyncMetadataStore {
  private:
   friend class AIChatDatabaseTest;
   friend class AIChatDatabaseMigrationTest;
-  FRIEND_TEST_ALL_PREFIXES(AIChatDatabaseTest, ConversationThreadEntries);
 
   sql::Database& GetDB();
 
@@ -219,12 +237,22 @@ class AIChatDatabase : public syncer::SyncMetadataStore {
 
   bool CreateSchema();
 
-  // Deletes a conversation entry, everything that belongs to it, and
-  // transitively each of its edits. With |keep_workspace_content|, the
-  // entry's Workspace associated content rows are left in place. Must be
+  // Inserts |uploaded_files| for the entry with |entry_uuid|, in order. Must be
   // called within a transaction.
+  bool AddUploadedFiles(
+      std::string_view entry_uuid,
+      base::span<const mojom::UploadedFilePtr> uploaded_files);
+
+  // Deletes a conversation entry, everything that belongs to it, and
+  // transitively each of its edits. Also deletes each thread which originates
+  // from a deleted entry, along with all of its entries. With
+  // |keep_workspace_content|, the entry's Workspace associated content rows
+  // are left in place, and with |keep_threads|, those threads are, for
+  // callers which replace rather than remove an entry. Must be called within
+  // a transaction.
   bool DeleteEntryAndOwnedRows(std::string_view conversation_entry_uuid,
-                               bool keep_workspace_content);
+                               bool keep_workspace_content,
+                               bool keep_threads);
 
   // The directory storing the database.
   const base::FilePath db_file_path_;

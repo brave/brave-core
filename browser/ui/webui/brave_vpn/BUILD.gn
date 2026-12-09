@@ -1,0 +1,43 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//brave/components/brave_vpn/common/buildflags/buildflags.gni")
+
+assert(enable_brave_vpn && !is_android)
+
+source_set("brave_vpn") {
+  sources = [
+    "vpn_panel_handler.cc",
+    "vpn_panel_handler.h",
+    "vpn_panel_ui.cc",
+    "vpn_panel_ui.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//brave/components/brave_vpn/browser",
+    "//brave/components/brave_vpn/common/mojom",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui/webui/top_chrome",
+    "//content/public/browser",
+    "//mojo/public/cpp/bindings",
+    "//ui/webui",
+  ]
+
+  deps = [
+    "//brave/browser/brave_vpn",
+    "//brave/components/brave_vpn/common",
+    "//brave/components/brave_vpn/resources/panel:brave_vpn_panel_generated",
+    "//brave/components/constants",
+    "//brave/components/resources:static_resources",
+    "//brave/components/resources:strings",
+    "//chrome/browser/ui:browser_tabstrip",
+    "//chrome/browser/ui:singleton_tabs",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/browser/ui/webui:favicon_source",
+    "//chrome/browser/ui/webui:theme_source",
+    "//components/favicon_base",
+  ]
+}

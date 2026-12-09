@@ -80,6 +80,7 @@
 <translation id="8982438328166986164">Bukmarklar va ko‘rish tarixingiz asosida sayt tavsiyalarini ko‘rsatadi.</translation>
 <translation id="924029461438529367">Qidiruv tavsiyalarini ko‘rsatish</translation>
 <translation id="9148058034647219655">Chiqish</translation>
+<translation id="2139186145475833000">Bosh ekranga qo‘shish</translation>
 <translation id="7534079972563542000">Toʻxtatilmaydigan domenlar</translation>
 <translation id="6486983549008741930">Kontent Filtrlash</translation>
 <translation id="2398817776566547893">Hududiy va tilga xos kuzatuvchilar va bezovtalanishlarni bloklaydigan moslashtirilgan filtrlardan foydalanish</translation>
@@ -221,6 +222,7 @@
 <translation id="6333347122924254968">Manzil satrida Brave Rewards belgisini ko‘rsatish</translation>
 <translation id="4393974575368329991">Pastki navigatsion panel</translation>
 <translation id="1834226716203076292">Bosh sahifa, xatcho'plar va qidiruvga tez kirish uchun pastki panelni ko'rsatish</translation>
+<translation id="4710427589850912983">Pastki asboblar paneli</translation>
 <translation id="1422686363939271829">Bu sozlama pastki manzil paneli tanlanganda o‘chiriladi</translation>
 <translation id="6587448235155023666">O‘zgartirishlaringiz Brave qayta ishga tushirilgandan keyin kuchga kiradi</translation>
 <translation id="8701563696941209024">HOZIR QAYTA ISHGA TUSHIRISH</translation>
@@ -231,10 +233,11 @@
 <translation id="7198716519700700181">Oqim vaqtida to'siqlarni blokirovka qiling</translation>
 <translation id="7095369065154683007">Indeksni kengaytirish va qidiruv natijalarini yaxshilashga yordam berish uchun Web Discovery Projectga qo'shiling. <ph name="LEARN_MORE_START"/>Batafsil ma'lumot<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Brave logotipi</translation>
-<translation id="4767173360729868049">Brave Qidiruviga yordam berishdagi illyustrasiya</translation>
-<translation id="8241918461631453498">To'siqlarni blokirovka qilish illyustratsiyasi</translation>
-<translation id="8213310572767907663">Brave-ni yaxshiroq qilish illyustratsiyasi</translation>
 <translation id="2427917529469438577">Sevimli oqim saytlarida zerikarli to'siqlarni blokirovka qiling.</translation>
+<translation id="4449306641116952869">Brave’ni o‘zingizga moslang</translation>
+<translation id="6277590914988156928">Brauzerni o‘zingizga moslang: mavzu, manzil paneli joylashuvi, tezkor tugmalar va boshqalar.</translation>
+<translation id="7180865173735832675">Sozlash</translation>
+<translation id="4485415417734000333">Birlamchi sozlamalardan foydalanish</translation>
 <translation id="7818938154803162778">Albatta, yordam beraman</translation>
 <translation id="5298784657468199167">Xira hisobotlarini yuboring</translation>
 <translation id="6188781052835527980">Ilova ishdan chiqqan yoki qotib qolganida diagnostika hisobotlarini yuborish.</translation>
@@ -404,9 +407,10 @@ Buni qilishga ishonchingiz komilmi?</translation>
 <translation id="4546260624932151782">Sevimlilarni koʻrsatish</translation>
 <translation id="5313967007315987356">Sayt qoʻshish</translation>
 <translation id="1773147648972887693">Tez-tez tashrif buyuriladiganlarni koʻrsatish</translation>
+<translation id="7241895942170201367">Sevimli va tez-tez ochiladigan saytlar o‘rtasida almashish uchun belgini uzoq bosib turing</translation>
 <translation id="7134741506051403308">Vidjetni yashirish</translation>
 <translation id="1247759249260562308">Sevimlini tahrirlash</translation>
-<translation id="6387214885349500492">Bu sevimlini mahkamlash</translation>
+<translation id="7461924472993315131">Tirkash</translation>
 <translation id="7462178177755090262">Ochilish ekrani</translation>
 <translation id="5365434987337264071">Oxirgi ochilgan tab</translation>
 <translation id="6019856124237323989">{HOURS, plural, =1 {Faolliksiz <ph name="HOURS_ONE"/> soatdan so‘ng yangi tab ochiladi} other {Faolliksiz <ph name="HOURS_MANY"/> soatdan so‘ng yangi tab ochiladi}}</translation>
@@ -853,9 +857,6 @@ Dastlab yanada koʻproq maʼlumot baham koʻrsangiz, bizning yordam xizmatimiz m
 <translation id="4305817255990598646">Almashtirish</translation>
 <translation id="4804818685124855865">Uzish</translation>
 <translation id="8009571545960303544">Sizning imzongiz talab qilinmoqda</translation>
-<translation id="3484981968509595506">DApp sizning ochiq shifrlash kalitingizni talab qilmoqda</translation>
-<translation id="2300240008330189182"><ph name="URL"/> sizning hamyoningizning umumiy shifrlash kalitini so'ramoqda. Agar siz bu kalitni taqdim etishga rozi bo'lsangiz, sayt siz uchun shifrlangan xabarlar tuza oladi.</translation>
-<translation id="3340247553212049934">Taqdim etish</translation>
 <translation id="1982257600591932657">Tarmoq nomi</translation>
 <translation id="5052727830821470769">Tarmoq URL manzili</translation>
 <translation id="4822132585477111396">Zanjir ID</translation>
@@ -863,9 +864,6 @@ Dastlab yanada koʻproq maʼlumot baham koʻrsangiz, bizning yordam xizmatimiz m
 <translation id="7982789257301363584">Tarmoq</translation>
 <translation id="6936860995365507185">Bu tarmoqni Brave Hamyonida ishlatishga ruxsat beradi. <ph name="CLICK_START"/>Batafsil ma'lumot<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">Bu saytga tarmoq qoʻshishga ruxsat berilsinmi?</translation>
-<translation id="4857321293515555666">Bu DApp sizning so'rovingizni bajarish uchun bu xabarni o'qishni xohlaydi.</translation>
-<translation id="714506544401754321">Xabarni rasshifrovka qilish</translation>
-<translation id="5039804452771397117">Ruxsat</translation>
 <translation id="3378339846292573874">Tavsiya etilgan token kiritish</translation>
 <translation id="2322227405137827074">Bu tokenni import qilmoqchimisiz?</translation>
 <translation id="1324417023773393937">Brave brauzer</translation>

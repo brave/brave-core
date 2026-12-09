@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/notifications/BUILD.gn b/chrome/browser/notifications/BUILD.gn
-index a6430a89209499c857ffb462dd056bc282c61ecc..41a2e25afdf678241aed748769b86933a4bbf5ec 100644
+index 7406a8e4bf995ad5c53b99a2272dc09288b489d1..e420e18d39c2f6cd555ae568cbde9687c19f0e2c 100644
 --- a/chrome/browser/notifications/BUILD.gn
 +++ b/chrome/browser/notifications/BUILD.gn
-@@ -663,6 +663,7 @@ if (is_android) {
+@@ -683,6 +683,7 @@ if (is_android) {
      deps = [
        ":java_resources",
        "//base:base_java",

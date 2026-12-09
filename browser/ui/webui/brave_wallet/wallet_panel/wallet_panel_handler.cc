@@ -8,20 +8,32 @@
 #include <utility>
 
 #include "base/check.h"
+#include "base/functional/bind.h"
 #include "base/functional/callback.h"
+#include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
 #include "brave/browser/brave_wallet/brave_wallet_tab_helper.h"
+#include "brave/browser/ui/webui/brave_wallet/wallet_panel/wallet_panel_ui.h"
+#include "brave/components/brave_wallet/browser/brave_wallet_service.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/permission_utils.h"
+#include "brave/components/brave_wallet/browser/polkadot/polkadot_dapp_utils.h"
+#include "brave/components/brave_wallet/browser/polkadot/polkadot_substrate_rpc.h"
+#include "brave/components/brave_wallet/browser/polkadot/polkadot_wallet_service.h"
+#include "brave/components/brave_wallet/common/polkadot_bridge.mojom.h"
 #include "brave/components/permissions/contexts/brave_wallet_permission_context.h"
+#include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/side_panel/side_panel_entry_id.h"
 #include "chrome/browser/ui/side_panel/side_panel_ui.h"
 #include "chrome/browser/ui/webui/webui_embedding_context.h"
+#include "components/permissions/permission_util.h"
+#include "components/permissions/request_type.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/page.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui.h"
+#include "mojo/public/cpp/bindings/callback_helpers.h"
 #include "url/origin.h"
 
 // It's safe to bind the active webcontents when panel is created because
@@ -117,27 +129,6 @@ void WalletPanelHandler::Focus() {
   webui_controller_->web_ui()->GetWebContents()->Focus();
 }
 
-void WalletPanelHandler::IsSolanaAccountConnected(
-    const std::string& account,
-    IsSolanaAccountConnectedCallback callback) {
-  if (!web_contents()) {
-    std::move(callback).Run(false);
-    return;
-  }
-
-  content::RenderFrameHost* rfh = web_contents()->GetPrimaryMainFrame();
-
-  auto* tab_helper = brave_wallet::BraveWalletTabHelper::From(
-      tabs::TabInterface::MaybeGetFromContents(web_contents()));
-  if (!tab_helper) {
-    std::move(callback).Run(false);
-    return;
-  }
-
-  std::move(callback).Run(
-      tab_helper->IsSolanaAccountConnected(rfh->GetGlobalId(), account));
-}
-
 void WalletPanelHandler::RequestPermission(
     brave_wallet::mojom::AccountIdPtr account_id,
     RequestPermissionCallback callback) {
@@ -148,16 +139,16 @@ void WalletPanelHandler::RequestPermission(
 
   content::RenderFrameHost* rfh = web_contents()->GetPrimaryMainFrame();
 
-  auto request_type =
-      brave_wallet::CoinTypeToPermissionRequestType(account_id->coin);
-  auto permission = brave_wallet::CoinTypeToPermissionType(account_id->coin);
-  if (!request_type || !permission) {
+  auto content_settings_type =
+      brave_wallet::CoinTypeToContentSettingsType(account_id->coin);
+  if (!content_settings_type) {
     std::move(callback).Run(false);
     return;
   }
 
   if (permissions::BraveWalletPermissionContext::HasRequestsInProgress(
-          rfh, *request_type)) {
+          rfh, permissions::ContentSettingsTypeToRequestType(
+                   *content_settings_type))) {
     std::move(callback).Run(false);
     return;
   }
@@ -165,7 +156,10 @@ void WalletPanelHandler::RequestPermission(
   auto address = brave_wallet::GetAccountPermissionIdentifier(account_id);
 
   permissions::BraveWalletPermissionContext::RequestWalletPermissions(
-      {address}, *permission, rfh->GetLastCommittedOrigin(), rfh,
+      {address},
+      permissions::PermissionUtil::ContentSettingsTypeToPermissionType(
+          *content_settings_type),
+      rfh->GetLastCommittedOrigin(), rfh,
       base::BindOnce(
           [](RequestPermissionCallback cb, std::string address,
              std::vector<std::string> allowed_addresses) {
@@ -173,4 +167,121 @@ void WalletPanelHandler::RequestPermission(
                               allowed_addresses.front() == address);
           },
           std::move(callback), address));
+}
+
+void WalletPanelHandler::GetPolkadotSignRequestDetails(
+    int32_t request_id,
+    GetPolkadotSignRequestDetailsCallback callback) {
+  auto* panel =
+      webui_controller_ ? webui_controller_->GetAs<WalletPanelUI>() : nullptr;
+  if (!panel) {
+    std::move(callback).Run(nullptr);
+    return;
+  }
+
+  panel->WaitForPolkadotBridge(base::BindOnce(
+      &WalletPanelHandler::DescribePolkadotSignRequest,
+      weak_ptr_factory_.GetWeakPtr(), request_id, std::move(callback)));
+}
+
+brave_wallet::PolkadotWalletService*
+WalletPanelHandler::GetPolkadotWalletService() {
+  if (!webui_controller_) {
+    return nullptr;
+  }
+
+  auto* profile = Profile::FromWebUI(webui_controller_->web_ui());
+  if (!profile) {
+    return nullptr;
+  }
+
+  auto* wallet_service =
+      brave_wallet::BraveWalletServiceFactory::GetServiceForContext(profile);
+  return wallet_service ? wallet_service->GetPolkadotWalletService() : nullptr;
+}
+
+void WalletPanelHandler::DescribePolkadotSignRequest(
+    int32_t request_id,
+    GetPolkadotSignRequestDetailsCallback callback,
+    bool bridge_ready) {
+  auto* panel =
+      webui_controller_ ? webui_controller_->GetAs<WalletPanelUI>() : nullptr;
+  auto* bridge = panel ? panel->GetPolkadotBridge() : nullptr;
+  auto* polkadot_service = GetPolkadotWalletService();
+  if (!bridge_ready || !bridge || !polkadot_service) {
+    std::move(callback).Run(nullptr);
+    return;
+  }
+
+  auto request =
+      polkadot_service->GetPendingSignPolkadotTransactionRequest(request_id);
+  if (!request) {
+    std::move(callback).Run(nullptr);
+    return;
+  }
+
+  bridge->Decode(
+      request->metadata_bytes, request->chain_properties.Clone(),
+      request->raw_payload_json,
+      mojo::WrapCallbackWithDefaultInvokeIfNotRun(
+          base::BindOnce(&WalletPanelHandler::OnPolkadotPayloadDecoded,
+                         weak_ptr_factory_.GetWeakPtr(), request_id,
+                         std::move(callback)),
+          nullptr, brave_wallet::WalletInternalErrorMessage()));
+}
+
+void WalletPanelHandler::OnPolkadotPayloadDecoded(
+    int32_t request_id,
+    GetPolkadotSignRequestDetailsCallback callback,
+    brave_wallet::mojom::PolkadotDecodedPayloadPtr decoded,
+    const std::optional<std::string>& error) {
+  if (error.has_value() || !decoded) {
+    std::move(callback).Run(nullptr);
+    return;
+  }
+
+  auto* polkadot_service = GetPolkadotWalletService();
+  auto request =
+      polkadot_service
+          ? polkadot_service->GetPendingSignPolkadotTransactionRequest(
+                request_id)
+          : nullptr;
+
+  // If the request is now missing, we end early.
+  if (!request) {
+    std::move(callback).Run(nullptr);
+    return;
+  }
+
+  // Simple sanity check that's meant to catch bugs more on our end. Proves that
+  // the generated signature payload is roughly what we expect it to be:
+  // method-prefixed before the transaction extensions are written.
+  if (!brave_wallet::PolkadotSignaturePayloadMatchesCall(
+          decoded->signature_payload, request->raw_payload_json)) {
+    std::move(callback).Run(nullptr);
+    return;
+  }
+
+  polkadot_service->SetSignPolkadotTransactionRequestSignaturePayload(
+      request_id, std::move(decoded->signature_payload));
+
+  auto as_human = std::move(decoded->as_human);
+  polkadot_service->GetPolkadotRpc()->GetPaymentInfo(
+      request->chain_id->chain_id, decoded->mock_signed_extrinsic,
+      base::BindOnce(&WalletPanelHandler::OnPolkadotFeeEstimated,
+                     weak_ptr_factory_.GetWeakPtr(), std::move(as_human),
+                     std::move(callback)));
+}
+
+void WalletPanelHandler::OnPolkadotFeeEstimated(
+    std::string as_human,
+    GetPolkadotSignRequestDetailsCallback callback,
+    base::expected<brave_wallet::uint128_t, std::string> partial_fee) {
+  auto details = brave_wallet::mojom::PolkadotSignRequestDetails::New();
+  details->as_human = std::move(as_human);
+  if (partial_fee.has_value()) {
+    details->fee = brave_wallet::mojom::PolkadotFeeEstimate::New(
+        brave_wallet::Uint128ToMojom(partial_fee.value()));
+  }
+  std::move(callback).Run(std::move(details));
 }

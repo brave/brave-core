@@ -1,0 +1,38 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//build/config/ui.gni")
+
+assert(toolkit_views)
+
+source_set("overlay") {
+  sources = [
+    "brave_video_overlay_window_views.cc",
+    "brave_video_overlay_window_views.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//chrome/browser/ui/views/overlay",
+    "//services/media_session/public/cpp",
+    "//ui/views",
+  ]
+
+  deps = [
+    "//brave/components/vector_icons",
+    "//chrome/app/vector_icons",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/color:color_headers",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//chrome/browser/ui/views/frame:browser_widget",
+  ]
+
+  if (is_linux) {
+    deps += [
+      "//chrome/browser:shell_integration_linux",
+      "//chrome/browser/ui/views/frame:browser_native_widget_aura_linux",
+    ]
+  }
+}

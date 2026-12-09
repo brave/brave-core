@@ -3,6 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+#include <memory>
 #include <optional>
 #include <string>
 #include <utility>
@@ -17,28 +18,38 @@
 #include "base/test/scoped_feature_list.h"
 #include "brave/browser/brave_content_browser_client.h"
 #include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
+#include "brave/browser/brave_wallet/brave_wallet_tab_helper.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
 #include "brave/components/brave_wallet/browser/keyring_service.h"
 #include "brave/components/brave_wallet/browser/test_utils.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/brave_wallet/common/features.h"
+#include "brave/components/brave_wallet/renderer/js_polkadot_provider.h"
+#include "brave/components/brave_wallet/renderer/v8_helper.h"
 #include "brave/components/constants/brave_paths.h"
 #include "chrome/browser/profiles/profile.h"  // IWYU pragma: keep
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "content/public/browser/render_frame_host.h"
 #include "content/public/common/content_client.h"
+#include "content/public/renderer/render_frame.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/content_mock_cert_verifier.h"
+#include "content/public/test/render_view_test.h"
 #include "mojo/public/cpp/bindings/binder_map.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
 #include "mojo/public/cpp/bindings/receiver_set.h"
+#include "mojo/public/cpp/bindings/remote.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "testing/gmock/include/gmock/gmock.h"
+#include "third_party/blink/public/web/web_frame.h"
+#include "third_party/blink/public/web/web_local_frame.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "url/gurl.h"
 
 namespace brave_wallet {
@@ -47,6 +58,32 @@ namespace {
 
 constexpr char kCheckPolkadotProviderScript[] =
     "!!window.injectedWeb3 && !!window.injectedWeb3['brave-wallet']";
+
+// Defines a getter for `property` on the window of a sandboxed iframe without
+// allow-scripts. A same-origin navigation with allow-scripts then reuses that
+// window and installs the providers, which touch the property. The getter
+// removes the iframe, which installing must never let it do. Resolves with the
+// number of times the getter ran, once the navigation has loaded.
+std::string CountGetterRunsScript(std::string_view property) {
+  return absl::StrFormat(
+      R"(new Promise((resolve) => {
+           let runs = 0;
+           const f = document.createElement('iframe');
+           f.sandbox = 'allow-same-origin';
+           f.src = location.href;
+           document.body.appendChild(f);
+           Object.defineProperty(f.contentWindow, '%s', {
+             get() {
+               ++runs;
+               f.remove();
+             }
+           });
+           f.onload = () => resolve(runs);
+           f.sandbox = 'allow-same-origin allow-scripts';
+           f.src = location.href + '?2';
+         }))",
+      property);
+}
 
 class TestPolkadotApi : public mojom::PolkadotApi {
  public:
@@ -177,6 +214,7 @@ class PolkadotProviderRendererTest : public InProcessBrowserTest {
 
   void TearDownOnMainThread() override {
     content::SetBrowserClientForTesting(old_client_);
+    InProcessBrowserTest::TearDownOnMainThread();
   }
 
   content::WebContents* web_contents(BrowserWindowInterface* browser) const {
@@ -184,7 +222,7 @@ class PolkadotProviderRendererTest : public InProcessBrowserTest {
   }
 
   void ReloadAndWaitForLoadStop(BrowserWindowInterface* browser) {
-    chrome::Reload(browser, WindowOpenDisposition::kCurrentTab);
+    chrome::Reload(browser, ui::mojom::WindowOpenDisposition::kCurrentTab);
     ASSERT_TRUE(content::WaitForLoadStop(web_contents(browser)));
   }
 
@@ -207,6 +245,23 @@ class PolkadotProviderRendererTest : public InProcessBrowserTest {
           api()->BindReceiver(remote.InitWithNewPipeAndPassReceiver());
           std::move(callback).Run(std::move(remote), nullptr);
         });
+  }
+
+  void ExpectEnableGrantedRepeated() {
+    EXPECT_CALL(*provider(), Enable(testing::_))
+        .WillRepeatedly([&](mojom::PolkadotProvider::EnableCallback callback) {
+          mojo::PendingRemote<mojom::PolkadotApi> remote;
+          api()->BindReceiver(remote.InitWithNewPipeAndPassReceiver());
+          std::move(callback).Run(std::move(remote), nullptr);
+        });
+  }
+
+  bool BindsPolkadotProvider(content::RenderFrameHost* frame_host) {
+    mojo::Remote<mojom::PolkadotProvider> polkadot_provider;
+    BraveWalletTabHelper::BindPolkadotProvider(
+        frame_host, polkadot_provider.BindNewPipeAndPassReceiver());
+    polkadot_provider.FlushForTesting();
+    return polkadot_provider.is_bound() && polkadot_provider.is_connected();
   }
 
  protected:
@@ -238,6 +293,21 @@ IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest, AttachIfWalletCreated) {
   auto result =
       content::EvalJs(web_contents(browser()), kCheckPolkadotProviderScript);
   EXPECT_EQ(base::Value(true), result);
+}
+
+// Installing providers reads the page's window. The page's getters must not run
+// then: they could remove the frame, which Blink doesn't expect and crashes the
+// renderer.
+IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest,
+                       PageScriptDoesNotRunDuringInstall) {
+  // The installer touches the property only if the provider is installed.
+  ASSERT_EQ(base::Value(true), content::EvalJs(web_contents(browser()),
+                                               kCheckPolkadotProviderScript));
+
+  EXPECT_EQ(0, content::EvalJs(web_contents(browser()),
+                               CountGetterRunsScript("injectedWeb3")));
+  // The renderer must have survived the install.
+  EXPECT_EQ(2, content::EvalJs(web_contents(browser()), "1 + 1").ExtractInt());
 }
 
 IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest, Version) {
@@ -523,6 +593,73 @@ IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest, SecureContextOnly) {
       content::EvalJs(main_frame, kCheckPolkadotProviderScript).ExtractBool());
 }
 
+IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest, BinderAcceptsDappOrigin) {
+  // Prove that our tab helper binds a PolkadotProvider for valid dapp origins.
+
+  GURL url = https_server_.GetURL("a.com", "/simple.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
+
+  content::RenderFrameHost* main_frame =
+      web_contents(browser())->GetPrimaryMainFrame();
+  ASSERT_FALSE(main_frame->GetLastCommittedOrigin().opaque());
+
+  EXPECT_TRUE(BindsPolkadotProvider(main_frame));
+}
+
+IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest,
+                       BinderRejectsOpaqueOrigin) {
+  // Prove that an opaque origin via a sandboxed iframe is rejected by our
+  // TabHelper's BindPolkadotProvider.
+
+  GURL top_url(https_server_.GetURL("a.com", "/iframe.html"));
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), top_url));
+
+  content::RenderFrameHost* main_frame =
+      web_contents(browser())->GetPrimaryMainFrame();
+  ASSERT_TRUE(content::ExecJs(main_frame, R"(
+      document.querySelector('iframe').setAttribute('sandbox', 'allow-scripts');
+  )"));
+  ASSERT_TRUE(
+      NavigateIframeToURL(web_contents(browser()), "test",
+                          https_server_.GetURL("a.com", "/simple.html")));
+
+  content::RenderFrameHost* sandboxed_frame = ChildFrameAt(main_frame, 0);
+  ASSERT_TRUE(sandboxed_frame);
+  ASSERT_TRUE(sandboxed_frame->GetLastCommittedOrigin().opaque());
+
+  EXPECT_FALSE(BindsPolkadotProvider(sandboxed_frame));
+}
+
+IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest,
+                       BinderRejectsNonHttpOrigin) {
+  // Prove that our TabHelper doesn't bind a PolkadotProvider for data URLs and
+  // internal URLs that direct to WebUI pages.
+
+  const GURL non_dapp_urls[] = {
+      GURL("data:text/html;,<html><body></body></html>"),
+      GURL("brave://settings"),
+  };
+
+  for (const auto& url : non_dapp_urls) {
+    SCOPED_TRACE(testing::Message() << "url: " << url);
+    ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
+    EXPECT_FALSE(
+        BindsPolkadotProvider(web_contents(browser())->GetPrimaryMainFrame()));
+  }
+}
+
+IN_PROC_BROWSER_TEST_F(PolkadotProviderDisabledRendererTest,
+                       BinderRejectsWhenFeatureDisabled) {
+  // Prove that when Polkadot dapp support is disabled that our TabHelper
+  // doesn't install a PolkadotProvider.
+
+  GURL url = https_server_.GetURL("a.com", "/simple.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
+
+  EXPECT_FALSE(
+      BindsPolkadotProvider(web_contents(browser())->GetPrimaryMainFrame()));
+}
+
 IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest, EnableShape) {
   ExpectEnableGranted();
 
@@ -648,6 +785,150 @@ IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest, SignerRejects) {
        })())");
   EXPECT_EQ(base::Value("Signing is not implemented by this extension yet"),
             result);
+}
+
+IN_PROC_BROWSER_TEST_F(PolkadotProviderRendererTest, SealedSubObjects) {
+  ExpectEnableGrantedRepeated();
+
+  EXPECT_TRUE(content::EvalJs(web_contents(browser()), R"((
+    async function() {
+      'use strict';
+
+      const hijackProperty = (obj, property) => {
+        let assignThrew = false;
+        try {
+          obj[property] = 'spoofed!';
+        } catch(e) {
+          assignThrew = true;
+        }
+
+        let deleteThrew = false;
+        try {
+          delete obj[property];
+        } catch(e) {
+          deleteThrew = true;
+        }
+
+        let defineThrew = false;
+        try {
+          Object.defineProperty(obj, property, { value: {} });
+        } catch(e) {
+          defineThrew = true;
+        }
+
+        return assignThrew && deleteThrew && defineThrew;
+      };
+
+      const methods = ['enable', 'connect'];
+      return (await Promise.all(
+        methods.map(async (method) => {
+          const injectedProps =
+            method === 'connect'
+            ? ['name', 'version', 'accounts', 'signer']
+            : ['accounts', 'signer'];
+
+          const accountsProps = ['get', 'subscribe'];
+          const signerProps = ['signPayload', 'signRaw'];
+
+          const injected = await window.injectedWeb3['brave-wallet'][method](
+            'test dapp');
+
+          const { accounts, signer } = injected;
+
+          const topLevelPropsValidated = injectedProps.every(
+            (prop) => hijackProperty(injected, prop));
+
+          const accountsPropsValidated = accountsProps.every(
+            (prop) => hijackProperty(accounts, prop));
+
+          const signerPropsValidated = signerProps.every(
+            (prop) => hijackProperty(signer, prop));
+
+          return topLevelPropsValidated
+            && accountsPropsValidated
+            && signerPropsValidated;
+        })
+      )).every((x) => x);
+    })())")
+                  .ExtractBool());
+}
+
+// The installer is called directly, not from DidClearWindowObject(), so that a
+// frame removed by the test doesn't also reach Blink code that doesn't expect
+// it.
+class PolkadotFrameRemovalTest : public content::RenderViewTest {
+ public:
+  void SetUp() override {
+    content::RenderViewTest::SetUp();
+    LoadHTMLWithUrlOverride(
+        R"(<html><body><iframe id="child"></iframe></body></html>)",
+        "https://example.test");
+    blink::WebFrame* child = GetMainFrame()->FirstChild();
+    ASSERT_TRUE(child);
+    lifetime_observer_ = std::make_unique<RenderFrameLifetimeObserver>(
+        content::RenderFrame::FromWebFrame(child->ToWebLocalFrame()));
+  }
+
+  void TearDown() override {
+    lifetime_observer_.reset();
+    content::RenderViewTest::TearDown();
+  }
+
+ protected:
+  std::unique_ptr<RenderFrameLifetimeObserver> lifetime_observer_;
+};
+
+// An installer that runs after another one that removed the frame is called
+// with a frame that is already gone.
+TEST_F(PolkadotFrameRemovalTest, SkipsAFrameThatIsAlreadyGone) {
+  base::WeakPtr<content::RenderFrame> frame = lifetime_observer_->GetWeakPtr();
+  ASSERT_TRUE(frame.get());
+  ExecuteJavaScriptForTests("document.getElementById('child').remove()");
+  ASSERT_EQ(nullptr, frame.get());
+
+  JSPolkadotProvider::Install(frame);
+}
+
+// A page's accessor on window.injectedWeb3 must not run: it could remove the
+// frame.
+TEST_F(PolkadotFrameRemovalTest, DoesNotRunPageScript) {
+  ExecuteJavaScriptForTests(R"((() => {
+    const f = document.getElementById('child');
+    window.getterRuns = 0;
+    Object.defineProperty(f.contentWindow, 'injectedWeb3', {
+      get() { ++window.getterRuns; f.remove(); }
+    });
+  })())");
+  base::WeakPtr<content::RenderFrame> frame = lifetime_observer_->GetWeakPtr();
+  ASSERT_TRUE(frame.get());
+
+  JSPolkadotProvider::Install(frame);
+
+  EXPECT_NE(nullptr, frame.get());
+  int runs = -1;
+  ASSERT_TRUE(ExecuteJavaScriptAndReturnIntValue(u"window.getterRuns", &runs));
+  EXPECT_EQ(0, runs);
+}
+
+// window.injectedWeb3 can be a page's Proxy. Its trap must not run when the
+// installer registers the provider on it.
+TEST_F(PolkadotFrameRemovalTest, DoesNotRunPageProxyTrap) {
+  ExecuteJavaScriptForTests(R"((() => {
+    const f = document.getElementById('child');
+    window.trapRuns = 0;
+    f.contentWindow.injectedWeb3 = new Proxy({}, {
+      defineProperty() { ++window.trapRuns; f.remove(); return true; }
+    });
+  })())");
+  base::WeakPtr<content::RenderFrame> frame = lifetime_observer_->GetWeakPtr();
+  ASSERT_TRUE(frame.get());
+
+  JSPolkadotProvider::Install(frame);
+
+  EXPECT_NE(nullptr, frame.get());
+  int runs = -1;
+  ASSERT_TRUE(ExecuteJavaScriptAndReturnIntValue(u"window.trapRuns", &runs));
+  EXPECT_EQ(0, runs);
 }
 
 }  // namespace brave_wallet

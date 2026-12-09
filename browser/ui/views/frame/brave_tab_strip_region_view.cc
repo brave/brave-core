@@ -262,9 +262,9 @@ void BraveHorizontalTabStripRegionView::CreateScrollButtonsIfNeeded() {
   tab_scroll_next_button_->SetFlipCanvasOnPaintForRTLUI(true);
 
   tab_scroll_previous_button_->SetTooltipText(
-      l10n_util::GetStringUTF16(IDS_TOOLTIP_TAB_SCROLL_LEADING));
+      l10n_util::GetStringUTF16(IDS_ACCNAME_TAB_SCROLL_LEADING));
   tab_scroll_next_button_->SetTooltipText(
-      l10n_util::GetStringUTF16(IDS_TOOLTIP_TAB_SCROLL_TRAILING));
+      l10n_util::GetStringUTF16(IDS_ACCNAME_TAB_SCROLL_TRAILING));
   tab_scroll_previous_button_->GetViewAccessibility().SetName(
       l10n_util::GetStringUTF16(IDS_ACCNAME_TAB_SCROLL_LEADING));
   tab_scroll_next_button_->GetViewAccessibility().SetName(
@@ -528,18 +528,16 @@ void BraveHorizontalTabStripRegionView::UpdateTabStripMargin() {
   // When we are in a fullscreen/condensed mode, we want the tabstrip to meet
   // the frame edge so that the leftmost tab can be selected at the edge of the
   // screen.
-  if (tabs::HorizontalTabsUpdateEnabled()) {
-    BrowserView* browser_view =
-        BrowserView::GetBrowserViewForBrowser(browser_window_interface);
-    BrowserFrameView* browser_frame_view =
-        browser_view ? browser_view->browser_widget()->GetFrameView() : nullptr;
-    bool is_frame_condensed =
-        browser_frame_view && browser_frame_view->IsFrameCondensed();
-    if (!is_frame_condensed && !vertical_tabs) {
-      margins.set_left(tabs::kHorizontalTabStripLeftMargin);
-    } else {
-      margins.set_left(0);
-    }
+  BrowserView* browser_view =
+      BrowserView::GetBrowserViewForBrowser(browser_window_interface);
+  BrowserFrameView* browser_frame_view =
+      browser_view ? browser_view->browser_widget()->GetFrameView() : nullptr;
+  bool is_frame_condensed =
+      browser_frame_view && browser_frame_view->IsFrameCondensed();
+  if (!is_frame_condensed && !vertical_tabs) {
+    margins.set_left(tabs::GetHorizontalTabStripLeftMargin());
+  } else {
+    margins.set_left(0);
   }
 
   // Keep the invalidation inside the tab strip. This runs from Layout(), and an

@@ -6,6 +6,7 @@
 #include "brave/browser/ui/screenshot/screenshot_controller.h"
 
 #include <memory>
+#include <optional>
 #include <utility>
 
 #include "base/files/file_path.h"
@@ -30,6 +31,7 @@
 #include "ui/gfx/image/image.h"
 #include "ui/gfx/native_ui_types.h"
 #include "ui/shell_dialogs/fake_select_file_dialog.h"
+#include "ui/shell_dialogs/select_file_dialog.h"
 
 namespace screenshot {
 
@@ -71,8 +73,11 @@ class ScreenshotControllerTest : public ChromeRenderViewHostTestHarness {
     ui::TestClipboard::CreateForCurrentThread();
 
     // Install the fake select-file-dialog factory.  It intercepts every
-    // SelectFileDialog::Create() call for the lifetime of this test.
-    dialog_factory_ = ui::FakeSelectFileDialog::RegisterFactory();
+    // SelectFileDialog::Create() call for the lifetime of this test; the
+    // previous factory is restored in TearDown().
+    auto dialog_factory = std::make_unique<ui::FakeSelectFileDialog::Factory>();
+    dialog_factory_ = dialog_factory.get();
+    scoped_dialog_factory_.emplace(std::move(dialog_factory));
 
     // Inject a simple download-dir getter so the controller never touches
     // DownloadPrefs (which requires a full download-service stack).
@@ -88,6 +93,9 @@ class ScreenshotControllerTest : public ChromeRenderViewHostTestHarness {
     // Destroy the test clipboard created in SetUp
     ui::TestClipboard::DestroyClipboardForCurrentThread();
     controller_.reset();
+    // Restoring the previous factory destroys the fake one.
+    dialog_factory_ = nullptr;
+    scoped_dialog_factory_.reset();
     ChromeRenderViewHostTestHarness::TearDown();
   }
 
@@ -116,10 +124,6 @@ class ScreenshotControllerTest : public ChromeRenderViewHostTestHarness {
     controller_->OnFullPageChunks(std::move(chunks));
   }
 #endif  // BUILDFLAG(ENABLE_PRINT_PREVIEW)
-
-  void SetPendingCallback(ScreenshotController::ResultCallback cb) {
-    controller_->pending_callback_ = std::move(cb);
-  }
 
   // Like InjectBitmap(), but for a caller-owned controller instance (used to
   // exercise a controller built with a custom PreviewDialogShower).
@@ -167,6 +171,7 @@ class ScreenshotControllerTest : public ChromeRenderViewHostTestHarness {
   }
 
   base::ScopedTempDir temp_dir_;
+  std::optional<ui::ScopedSetSelectFileDialogFactory> scoped_dialog_factory_;
   raw_ptr<ui::FakeSelectFileDialog::Factory> dialog_factory_ = nullptr;
   ui::UnownedUserDataHost user_data_host_;
   std::unique_ptr<ScreenshotController> controller_;
@@ -184,12 +189,13 @@ TEST_F(ScreenshotControllerTest, CanCapture_ReturnsTrueWhenViewExists) {
   EXPECT_TRUE(controller_->CanCapture(web_contents()).has_value());
 }
 
-TEST_F(ScreenshotControllerTest, CanCapture_ReturnsBusyWhenPendingCallbackSet) {
-  base::test::TestFuture<Result> pending_callback_future;
-  SetPendingCallback(pending_callback_future.GetCallback());
+TEST_F(ScreenshotControllerTest, CanCapture_ReturnsBusyDuringCapture) {
+  base::test::TestFuture<Result> first_capture;
+  controller_->CaptureVisibleArea(web_contents(), first_capture.GetCallback());
 
   auto result = controller_->CanCapture(web_contents());
   EXPECT_EQ(result, base::unexpected(Error::kBusy));
+  EXPECT_EQ(first_capture.Get(), base::unexpected(Error::kCaptureFailed));
 }
 
 TEST_F(ScreenshotControllerTest,
@@ -645,12 +651,13 @@ TEST_F(ScreenshotControllerTest, CaptureFullPage_NullWebContents_ReturnsNoTab) {
 }
 
 TEST_F(ScreenshotControllerTest, CaptureFullPage_AlreadyBusy_ReturnsBusy) {
-  base::test::TestFuture<Result> pending_callback_future;
-  SetPendingCallback(pending_callback_future.GetCallback());
+  base::test::TestFuture<Result> first_capture;
+  controller_->CaptureVisibleArea(web_contents(), first_capture.GetCallback());
 
   base::test::TestFuture<Result> future;
   controller_->CaptureFullPage(web_contents(), future.GetCallback());
   EXPECT_EQ(future.Get(), base::unexpected(Error::kBusy));
+  EXPECT_EQ(first_capture.Get(), base::unexpected(Error::kCaptureFailed));
 }
 
 TEST_F(ScreenshotControllerTest, FullPage_DevToolsError_ReturnsCaptureFailed) {
@@ -712,12 +719,13 @@ TEST_F(ScreenshotControllerTest,
 }
 
 TEST_F(ScreenshotControllerTest, CaptureSelectedArea_AlreadyBusy_ReturnsBusy) {
-  base::test::TestFuture<Result> pending_callback_future;
-  SetPendingCallback(pending_callback_future.GetCallback());
+  base::test::TestFuture<Result> first_capture;
+  controller_->CaptureVisibleArea(web_contents(), first_capture.GetCallback());
 
   base::test::TestFuture<Result> future;
   controller_->CaptureSelectedArea(web_contents(), future.GetCallback());
   EXPECT_EQ(future.Get(), base::unexpected(Error::kBusy));
+  EXPECT_EQ(first_capture.Get(), base::unexpected(Error::kCaptureFailed));
 }
 
 TEST_F(ScreenshotControllerTest, SelectedArea_EscapeExit_ReturnsCaptureFailed) {

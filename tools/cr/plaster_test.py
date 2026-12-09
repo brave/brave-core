@@ -15,6 +15,7 @@ import hashlib
 import io
 import json
 import os
+import textwrap
 import time
 
 import plaster
@@ -1713,6 +1714,75 @@ class RewriterFormsTest(unittest.TestCase):
                 '      class_name: C\n'
                 '      method_name: Foo\n',
             )
+
+    # The overloads upstream's HorizontalTabStyleViews declares (cr160).
+    _STATIC_OVERLOADS = (
+        'class C {\n'
+        ' public:\n'
+        '  static void PaintSeparators(gfx::Canvas* canvas,\n'
+        '                              const gfx::Rect& bounds);\n'
+        ' protected:\n'
+        '  void PaintSeparators(gfx::Canvas* canvas) const;\n'
+        '};\n'
+    )
+
+    def test_make_virtual_skips_static_overloads(self):
+        result = self._apply(
+            'static_overload.h',
+            self._STATIC_OVERLOADS,
+            'substitutions:\n'
+            '  - description: the static overload is no change\n'
+            '    make_virtual:\n'
+            '      class_name: C\n'
+            '      method_name: PaintSeparators\n',
+        )
+        self.assertEqual(
+            result,
+            self._STATIC_OVERLOADS.replace(
+                '  void PaintSeparators(gfx::Canvas* canvas) const;',
+                '  virtual void PaintSeparators(gfx::Canvas* canvas) const;',
+            ),
+        )
+
+    def test_make_virtual_fails_when_the_only_method_is_static(self):
+        # A static method can't be virtual, so it isn't a match: with no other
+        # method of the name there is nothing to change, and the substitution
+        # fails instead of making the static method virtual.
+        source = (
+            'class C {\n'
+            ' public:\n'
+            '  static void PaintSeparators(gfx::Canvas* canvas);\n'
+            '};\n'
+        )
+        for file, count, error in (
+            ('only_static.h', '', 'Unexpected number of matches (0 vs 1)'),
+            (
+                'only_static_any.h',
+                '    count: 0\n',
+                'Expected at least one match but found none',
+            ),
+        ):
+            with self.subTest(file):
+                with self.assertRaises(plaster.PlasterApplyError) as cm:
+                    self._apply(
+                        file,
+                        source,
+                        'substitutions:\n'
+                        '  - description: nothing here can be virtual\n'
+                        + count
+                        + '    make_virtual:\n'
+                        '      class_name: C\n'
+                        '      method_name: PaintSeparators\n',
+                    )
+                self.assertIn(error, str(cm.exception))
+                self.assertEqual(
+                    (
+                        self.fake_chromium_src.chromium
+                        / 'chrome/common/extensions/api'
+                        / file
+                    ).read_text(),
+                    source,
+                )
 
     def test_make_virtual_skips_defined_function_template_overload(self):
         # Real-world overload set: a plain overload plus a function-template
@@ -6609,6 +6679,1255 @@ class RewriterFormsTest(unittest.TestCase):
         )
 
 
+def _cxx_source(body: str) -> str:
+    """`body`, dedented, under an upstream copyright notice."""
+    return (
+        '// Copyright 2026 The Chromium Authors\n'
+        '// Use of this source code is governed by a BSD-style license that '
+        'can be\n'
+        '// found in the LICENSE file.\n'
+        '\n' + textwrap.dedent(body).lstrip('\n')
+    )
+
+
+class CxxAddIncludeTest(unittest.TestCase):
+    """`add_include` placing headers as Chromium's clang-format sorts them."""
+
+    def _add_include(self, source: str, *headers: str) -> str:
+        rewriter = plaster.CxxAddIncludeRewriter(headers=list(headers))
+        result, errors = rewriter.apply(source, count=1, description='test')
+        self.assertEqual(errors, [])
+        return result
+
+    def _errors(self, source: str, *headers: str) -> list[str]:
+        rewriter = plaster.CxxAddIncludeRewriter(headers=list(headers))
+        result, errors = rewriter.apply(source, count=1, description='test')
+        self.assertEqual(result, source)
+        return errors
+
+    # A `.cc` laid out the way the style guide orders includes: the main
+    # include, C system, C++ standard library, then other libraries, followed
+    # by platform includes and the code.
+    _SOURCE = _cxx_source("""
+        #include "chrome/browser/ui/tabs/tab_strip_model.h"
+
+        #include <stddef.h>
+
+        #include <memory>
+        #include <utility>
+
+        #include "base/check.h"
+        #include "chrome/browser/profiles/profile.h"
+        #include "content/public/browser/web_contents.h"
+
+        #if BUILDFLAG(IS_WIN)
+        #include "chrome/browser/win/tab_helper.h"
+        #endif
+
+        namespace {
+        """)
+
+    def test_user_header_sorts_into_the_user_group(self):
+        self.assertEqual(
+            self._add_include(self._SOURCE, '"brave/browser/brave_tabs.h"'),
+            self._SOURCE.replace(
+                '#include "base/check.h"\n',
+                '#include "base/check.h"\n'
+                '#include "brave/browser/brave_tabs.h"\n',
+            ),
+        )
+
+    def test_user_header_sorting_first_lands_at_the_top_of_its_group(self):
+        self.assertEqual(
+            self._add_include(self._SOURCE, '"apps/app_window.h"'),
+            self._SOURCE.replace(
+                '#include "base/check.h"\n',
+                '#include "apps/app_window.h"\n#include "base/check.h"\n',
+            ),
+        )
+
+    def test_user_header_sorting_last_lands_at_the_end_of_its_group(self):
+        # Never inside the conditional block that follows.
+        self.assertEqual(
+            self._add_include(self._SOURCE, '"ui/views/view.h"'),
+            self._SOURCE.replace(
+                '#include "content/public/browser/web_contents.h"\n',
+                '#include "content/public/browser/web_contents.h"\n'
+                '#include "ui/views/view.h"\n',
+            ),
+        )
+
+    def test_header_sorting_before_the_main_include_skips_its_group(self):
+        # The main include keeps its group to itself, even for a header
+        # sorting before it.
+        self.assertEqual(
+            self._add_include(self._SOURCE, '"base/memory/raw_ptr.h"'),
+            self._SOURCE.replace(
+                '#include "base/check.h"\n',
+                '#include "base/check.h"\n#include "base/memory/raw_ptr.h"\n',
+            ),
+        )
+
+    def test_cxx_standard_header_sorts_into_its_group(self):
+        self.assertEqual(
+            self._add_include(self._SOURCE, '<string>'),
+            self._SOURCE.replace(
+                '#include <memory>\n',
+                '#include <memory>\n#include <string>\n',
+            ),
+        )
+
+    def test_c_system_header_sorts_into_its_group(self):
+        self.assertEqual(
+            self._add_include(self._SOURCE, '<stdint.h>'),
+            self._SOURCE.replace(
+                '#include <stddef.h>\n',
+                '#include <stddef.h>\n#include <stdint.h>\n',
+            ),
+        )
+
+    def test_c_system_header_opens_a_group_after_the_main_include(self):
+        source = _cxx_source("""
+            #include "base/strings/string_util.h"
+
+            #include <string>
+
+            #include "base/check.h"
+            """)
+        self.assertEqual(
+            self._add_include(source, '<stddef.h>'),
+            source.replace(
+                '#include <string>\n',
+                '#include <stddef.h>\n\n#include <string>\n',
+            ),
+        )
+
+    def test_cxx_standard_header_opens_a_group_before_the_user_one(self):
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+
+            #include "base/check.h"
+            """)
+        self.assertEqual(
+            self._add_include(source, '<vector>'),
+            source.replace(
+                '#include "base/check.h"\n',
+                '#include <vector>\n\n#include "base/check.h"\n',
+            ),
+        )
+
+    def test_user_header_opens_a_group_after_the_system_ones(self):
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+
+            #include <vector>
+
+            namespace foo {
+            """)
+        self.assertEqual(
+            self._add_include(source, '"brave/browser/foo.h"'),
+            source.replace(
+                '#include <vector>\n',
+                '#include <vector>\n\n#include "brave/browser/foo.h"\n',
+            ),
+        )
+
+    def test_header_opens_a_group_after_a_lone_main_include(self):
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+
+            namespace foo {
+            """)
+        self.assertEqual(
+            self._add_include(source, '"base/check.h"'),
+            source.replace(
+                '#include "chrome/browser/foo.h"\n',
+                '#include "chrome/browser/foo.h"\n\n#include "base/check.h"\n',
+            ),
+        )
+
+    def test_lone_main_include_followed_by_code(self):
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+            namespace foo {
+            """)
+        self.assertEqual(
+            self._add_include(source, '"base/check.h"'),
+            source.replace(
+                '#include "chrome/browser/foo.h"\n',
+                '#include "chrome/browser/foo.h"\n\n'
+                '#include "base/check.h"\n\n',
+            ),
+        )
+
+    def test_unsafe_buffers_opt_out_before_the_main_include(self):
+        # Many upstream sources open with this block, which is not part of
+        # the includes and leaves the main include first among them.
+        source = _cxx_source("""
+            #ifdef UNSAFE_BUFFERS_BUILD
+            // Remove this and convert code to safer constructs.
+            #pragma allow_unsafe_buffers
+            #endif
+
+            #include "net/base/foo.h"
+
+            #include "base/check.h"
+            """)
+        self.assertEqual(
+            self._add_include(source, '"base/bits.h"'),
+            source.replace(
+                '#include "base/check.h"\n',
+                '#include "base/bits.h"\n#include "base/check.h"\n',
+            ),
+        )
+
+    # -- headers ------------------------------------------------------------
+
+    _HEADER = _cxx_source("""
+        #ifndef CHROME_BROWSER_UI_BROWSER_WINDOW_H_
+        #define CHROME_BROWSER_UI_BROWSER_WINDOW_H_
+
+        #include <memory>
+        #include <vector>
+
+        #include "base/functional/callback_forward.h"
+        #include "build/build_config.h"
+        #include "ui/base/base_window.h"
+
+        #if BUILDFLAG(IS_ANDROID)
+        #error This file should only be included on desktop.
+        #endif
+
+        class BrowserView;
+
+        #endif  // CHROME_BROWSER_UI_BROWSER_WINDOW_H_
+        """)
+
+    def test_header_include_sorts_into_its_group(self):
+        self.assertEqual(
+            self._add_include(
+                self._HEADER, '"brave/browser/ui/brave_window.h"'
+            ),
+            self._HEADER.replace(
+                '#include "build/build_config.h"\n',
+                '#include "brave/browser/ui/brave_window.h"\n'
+                '#include "build/build_config.h"\n',
+            ),
+        )
+
+    def test_header_has_no_main_include(self):
+        # A lone quoted include opening a header is an ordinary one, so a
+        # header sorting before it joins its group.
+        source = _cxx_source("""
+            #ifndef CHROME_FOO_H_
+            #define CHROME_FOO_H_
+
+            #include "chrome/browser/bar.h"
+
+            #endif  // CHROME_FOO_H_
+            """)
+        self.assertEqual(
+            self._add_include(source, '"base/check.h"'),
+            source.replace(
+                '#include "chrome/browser/bar.h"\n',
+                '#include "base/check.h"\n#include "chrome/browser/bar.h"\n',
+            ),
+        )
+
+    def test_header_without_includes_gets_one_after_the_guard(self):
+        source = _cxx_source("""
+            #ifndef CHROME_FOO_H_
+            #define CHROME_FOO_H_
+
+            class Foo;
+
+            #endif  // CHROME_FOO_H_
+            """)
+        self.assertEqual(
+            self._add_include(source, '"base/check.h"'),
+            source.replace(
+                '#define CHROME_FOO_H_\n',
+                '#define CHROME_FOO_H_\n\n#include "base/check.h"\n',
+            ),
+        )
+
+    def test_header_with_unsafe_buffers_opt_out_before_its_guard(self):
+        source = _cxx_source("""
+            #ifdef UNSAFE_BUFFERS_BUILD
+            #pragma allow_unsafe_buffers
+            #endif
+
+            #ifndef CHROME_FOO_H_
+            #define CHROME_FOO_H_
+
+            #include "chrome/browser/bar.h"
+
+            #endif  // CHROME_FOO_H_
+            """)
+        self.assertEqual(
+            self._add_include(source, '"base/check.h"'),
+            source.replace(
+                '#include "chrome/browser/bar.h"\n',
+                '#include "base/check.h"\n#include "chrome/browser/bar.h"\n',
+            ),
+        )
+
+    def test_forwarding_header_with_only_includes(self):
+        source = _cxx_source("""
+            #ifndef CHROME_FOO_H_
+            #define CHROME_FOO_H_
+
+            #include "components/foo/foo.h"
+
+            #endif  // CHROME_FOO_H_
+            """)
+        self.assertEqual(
+            self._add_include(source, '"components/foo/foo_utils.h"'),
+            source.replace(
+                '#include "components/foo/foo.h"\n',
+                '#include "components/foo/foo.h"\n'
+                '#include "components/foo/foo_utils.h"\n',
+            ),
+        )
+
+    # -- Windows and special categories -------------------------------------
+
+    _WINDOWS_SOURCE = _cxx_source("""
+        #include "chrome/installer/util/shell_util.h"
+
+        #include <windows.h>
+
+        #include <shellapi.h>
+        #include <shlobj.h>
+
+        #include <string>
+
+        #include "base/check.h"
+        """)
+
+    def test_windows_header_joins_its_own_group(self):
+        # `<windows.h>` and the like have a category of their own, ahead of
+        # the other C system headers, which they must precede.
+        self.assertEqual(
+            self._add_include(self._WINDOWS_SOURCE, '<winsock2.h>'),
+            self._WINDOWS_SOURCE.replace(
+                '#include <windows.h>\n',
+                '#include <windows.h>\n#include <winsock2.h>\n',
+            ),
+        )
+
+    def test_c_system_header_sorts_after_the_windows_group(self):
+        self.assertEqual(
+            self._add_include(self._WINDOWS_SOURCE, '<propkey.h>'),
+            self._WINDOWS_SOURCE.replace(
+                '#include <shellapi.h>\n',
+                '#include <propkey.h>\n#include <shellapi.h>\n',
+            ),
+        )
+
+    def test_shobjidl_belongs_with_the_windows_headers(self):
+        self.assertEqual(
+            self._add_include(self._WINDOWS_SOURCE, '<shobjidl.h>'),
+            self._WINDOWS_SOURCE.replace(
+                '#include <windows.h>\n',
+                '#include <shobjidl.h>\n#include <windows.h>\n',
+            ),
+        )
+
+    def test_windows_header_opens_a_group_before_other_c_headers(self):
+        source = _cxx_source("""
+            #include "chrome/installer/util/shell_util.h"
+
+            #include <shlobj.h>
+
+            #include "base/check.h"
+            """)
+        self.assertEqual(
+            self._add_include(source, '<windows.h>'),
+            source.replace(
+                '#include <shlobj.h>\n',
+                '#include <windows.h>\n\n#include <shlobj.h>\n',
+            ),
+        )
+
+    def test_objbase_opens_a_group_before_initguid(self):
+        source = _cxx_source("""
+            #include "chrome/updater/win/foo.h"
+
+            #include <initguid.h>
+
+            #include "base/check.h"
+            """)
+        self.assertEqual(
+            self._add_include(source, '<objbase.h>'),
+            source.replace(
+                '#include <initguid.h>\n',
+                '#include <objbase.h>\n\n#include <initguid.h>\n',
+            ),
+        )
+
+    def test_windows_category_ignores_case(self):
+        self.assertEqual(
+            self._add_include(self._WINDOWS_SOURCE, '<Windows.h>'),
+            self._WINDOWS_SOURCE.replace(
+                '#include <windows.h>\n',
+                '#include <Windows.h>\n#include <windows.h>\n',
+            ),
+        )
+
+    def test_user_header_sorts_ahead_of_windows_h_disallowed(self):
+        # `windows_h_disallowed.h` closes the includes in a group of its own.
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+
+            #include "base/check.h"
+
+            #include "base/win/windows_h_disallowed.h"
+            """)
+        self.assertEqual(
+            self._add_include(source, '"content/public/browser/foo.h"'),
+            source.replace(
+                '#include "base/check.h"\n',
+                '#include "base/check.h"\n'
+                '#include "content/public/browser/foo.h"\n',
+            ),
+        )
+
+    def test_user_header_opens_a_group_ahead_of_windows_h_disallowed(self):
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+
+            #include <string>
+
+            #include "base/win/windows_h_disallowed.h"
+            """)
+        self.assertEqual(
+            self._add_include(source, '"base/check.h"'),
+            source.replace(
+                '#include "base/win/windows_h_disallowed.h"\n',
+                '#include "base/check.h"\n\n'
+                '#include "base/win/windows_h_disallowed.h"\n',
+            ),
+        )
+
+    def test_uiautomation_header_opens_a_group_after_the_user_one(self):
+        source = _cxx_source("""
+            #include "ui/accessibility/platform/foo_win.h"
+
+            #include "base/win/atl.h"
+            """)
+        self.assertEqual(
+            self._add_include(source, '<UIAutomationCore.h>'),
+            source.replace(
+                '#include "base/win/atl.h"\n',
+                '#include "base/win/atl.h"\n\n#include <UIAutomationCore.h>\n',
+            ),
+        )
+
+    # -- sorting ------------------------------------------------------------
+
+    def test_sorting_is_case_sensitive(self):
+        # As in clang-format, upper case sorts ahead of lower case.
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+
+            #include "third_party/blink/public/common/a.h"
+            #include "third_party/blink/public/common/c.h"
+            """)
+        self.assertEqual(
+            self._add_include(source, '"third_party/blink/public/common/Z.h"'),
+            source.replace(
+                '#include "third_party/blink/public/common/a.h"\n',
+                '#include "third_party/blink/public/common/Z.h"\n'
+                '#include "third_party/blink/public/common/a.h"\n',
+            ),
+        )
+
+    def test_file_sorts_ahead_of_the_directory_sharing_its_name(self):
+        # `.` sorts ahead of `/`, so `foo.h` precedes `foo/bar.h`.
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+
+            #include "base/strings/string_util.h"
+            """)
+        self.assertEqual(
+            self._add_include(source, '"base/strings.h"'),
+            source.replace(
+                '#include "base/strings/string_util.h"\n',
+                '#include "base/strings.h"\n'
+                '#include "base/strings/string_util.h"\n',
+            ),
+        )
+
+    def test_unsorted_group_takes_the_header_before_the_first_greater_one(self):
+        # A group upstream left unsorted is not reordered, so the header goes
+        # ahead of the first include that sorts after it.
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+
+            #include "content/public/browser/a.h"
+            #include "base/check.h"
+            """)
+        self.assertEqual(
+            self._add_include(source, '"brave/foo.h"'),
+            source.replace(
+                '#include "content/public/browser/a.h"\n',
+                '#include "brave/foo.h"\n'
+                '#include "content/public/browser/a.h"\n',
+            ),
+        )
+
+    def test_inline_comments_are_kept(self):
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+
+            #include "base/check.h"  // IWYU pragma: keep
+            #include "chrome/browser/ui/views/foo_view.h"  // nogncheck
+            """)
+        self.assertEqual(
+            self._add_include(source, '"brave/foo.h"'),
+            source.replace(
+                '#include "chrome/browser/ui/views/foo_view.h"',
+                '#include "brave/foo.h"\n'
+                '#include "chrome/browser/ui/views/foo_view.h"',
+            ),
+        )
+
+    def test_several_headers_are_each_sorted(self):
+        self.assertEqual(
+            self._add_include(
+                self._SOURCE, '"brave/browser/b.h"', '<vector>', '"brave/a.h"'
+            ),
+            self._SOURCE.replace(
+                '#include <utility>\n',
+                '#include <utility>\n#include <vector>\n',
+            ).replace(
+                '#include "base/check.h"\n',
+                '#include "base/check.h"\n'
+                '#include "brave/a.h"\n'
+                '#include "brave/browser/b.h"\n',
+            ),
+        )
+
+    # -- regions ------------------------------------------------------------
+
+    def test_header_joins_the_region_holding_its_kind(self):
+        # A comment splits the includes into regions clang-format sorts
+        # separately; the header goes where its kind already is.
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+
+            #include <string>
+
+            // Needs to come after <string>.
+            #include "base/check.h"
+            #include "content/public/browser/foo.h"
+            """)
+        self.assertEqual(
+            self._add_include(source, '"brave/foo.h"'),
+            source.replace(
+                '#include "base/check.h"\n',
+                '#include "base/check.h"\n#include "brave/foo.h"\n',
+            ),
+        )
+
+    def test_conditional_includes_split_the_regions(self):
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+
+            #include <string>
+
+            #if BUILDFLAG(IS_WIN)
+            #include <windows.h>
+            #endif
+
+            #include "base/check.h"
+            """)
+        self.assertEqual(
+            self._add_include(source, '<vector>'),
+            source.replace(
+                '#include <string>\n',
+                '#include <string>\n#include <vector>\n',
+            ),
+        )
+        self.assertEqual(
+            self._add_include(source, '"brave/foo.h"'),
+            source.replace(
+                '#include "base/check.h"\n',
+                '#include "base/check.h"\n#include "brave/foo.h"\n',
+            ),
+        )
+
+    def test_header_of_a_new_kind_joins_the_first_region(self):
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+
+            #include <string>
+
+            #if BUILDFLAG(IS_WIN)
+            #include <windows.h>
+            #endif
+
+            #include <vector>
+            """)
+        self.assertEqual(
+            self._add_include(source, '"base/check.h"'),
+            source.replace(
+                '#include <string>\n',
+                '#include <string>\n\n#include "base/check.h"\n',
+            ),
+        )
+
+    def test_includes_after_the_code_are_ignored(self):
+        # An X-macro list included mid-file is not one of the includes.
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+
+            #include "base/check.h"
+
+            enum class Foo {
+            #include "chrome/browser/foo_list.inc"
+            };
+            """)
+        self.assertEqual(
+            self._add_include(source, '"content/foo.h"'),
+            source.replace(
+                '#include "base/check.h"\n',
+                '#include "base/check.h"\n#include "content/foo.h"\n',
+            ),
+        )
+
+    def test_objective_cxx_imports_are_includes(self):
+        source = _cxx_source("""
+            #import "chrome/browser/app_controller_mac.h"
+
+            #import <Cocoa/Cocoa.h>
+            #include <stddef.h>
+
+            #include <memory>
+
+            #include "base/apple/foundation_util.h"
+            #import "chrome/browser/ui/cocoa/foo.h"
+            """)
+        self.assertEqual(
+            self._add_include(source, '<CoreFoundation/CoreFoundation.h>'),
+            source.replace(
+                '#include <stddef.h>\n',
+                '#include <CoreFoundation/CoreFoundation.h>\n'
+                '#include <stddef.h>\n',
+            ),
+        )
+        self.assertEqual(
+            self._add_include(source, '"brave/foo.h"'),
+            source.replace(
+                '#import "chrome/browser/ui/cocoa/foo.h"\n',
+                '#include "brave/foo.h"\n'
+                '#import "chrome/browser/ui/cocoa/foo.h"\n',
+            ),
+        )
+
+    # -- macros -------------------------------------------------------------
+
+    def test_macros_after_the_includes_do_not_get_in_the_way(self):
+        # tree-sitter stumbles over macros like these, but only below the
+        # includes.
+        source = _cxx_source("""
+            #ifndef CONTENT_PUBLIC_BROWSER_FOO_H_
+            #define CONTENT_PUBLIC_BROWSER_FOO_H_
+
+            #include "base/feature_list.h"
+            #include "content/common/content_export.h"
+
+            namespace content {
+
+            CONTENT_EXPORT BASE_DECLARE_FEATURE(kFoo);
+
+            class CONTENT_EXPORT Foo : public views::View {
+              METADATA_HEADER(Foo, views::View)
+            };
+
+            }  // namespace content
+
+            #endif  // CONTENT_PUBLIC_BROWSER_FOO_H_
+            """)
+        self.assertEqual(
+            self._add_include(source, '"base/memory/raw_ptr.h"'),
+            source.replace(
+                '#include "base/feature_list.h"\n',
+                '#include "base/feature_list.h"\n'
+                '#include "base/memory/raw_ptr.h"\n',
+            ),
+        )
+
+    def test_unparsable_macros_below_the_includes(self):
+        source = _cxx_source("""
+            #include "chrome/browser/ui/views/foo_view.h"
+
+            #include "ui/base/metadata/metadata_impl_macros.h"
+
+            BEGIN_METADATA(FooView)
+            ADD_PROPERTY_METADATA(int, Bar)
+            END_METADATA
+            """)
+        self.assertEqual(
+            self._add_include(source, '"brave/foo.h"'),
+            source.replace(
+                '#include "ui/base/metadata/metadata_impl_macros.h"\n',
+                '#include "brave/foo.h"\n'
+                '#include "ui/base/metadata/metadata_impl_macros.h"\n',
+            ),
+        )
+
+    def test_blanking_macros_for_parsing_is_ignored(self):
+        # Blanking the conditionals would make the platform include look
+        # unconditional, and the header would join its group.
+        rewriter = plaster.CxxAddIncludeRewriter(headers=['"ui/views/view.h"'])
+        result, errors = rewriter.apply(
+            self._SOURCE,
+            count=1,
+            description='test',
+            blank_for_parse=plaster.BlankForParseOptions(macros=True),
+        )
+        self.assertEqual(errors, [])
+        self.assertEqual(
+            result, self._add_include(self._SOURCE, '"ui/views/view.h"')
+        )
+
+    def test_macro_include_splits_the_regions(self):
+        # An include naming its header through a macro has nothing to sort by.
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+
+            #include "base/check.h"
+            #include FOO_PLATFORM_HEADER
+            #include "ui/views/view.h"
+            """)
+        self.assertEqual(
+            self._add_include(source, '"brave/foo.h"'),
+            source.replace(
+                '#include "base/check.h"\n',
+                '#include "base/check.h"\n#include "brave/foo.h"\n',
+            ),
+        )
+
+    def test_macro_given_a_default_is_not_an_include_guard(self):
+        # So the source keeps its main include.
+        source = _cxx_source("""
+            #ifndef FOO_ENABLED
+            #define FOO_ENABLED
+            #endif
+
+            #include "chrome/browser/foo.h"
+
+            namespace foo {
+            """)
+        self.assertEqual(
+            self._add_include(source, '"base/check.h"'),
+            source.replace(
+                '#include "chrome/browser/foo.h"\n',
+                '#include "chrome/browser/foo.h"\n\n#include "base/check.h"\n',
+            ),
+        )
+
+    def test_header_with_regex_metacharacters(self):
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+
+            #include "base/check.h"
+            #include "ui/base/mojom/window_show_state.mojom-forward.h"
+            """)
+        self.assertEqual(
+            self._add_include(source, '"third_party/c++/foo.h"'),
+            source.replace(
+                '#include "ui/base/mojom/window_show_state.mojom-forward.h"\n',
+                '#include "third_party/c++/foo.h"\n'
+                '#include "ui/base/mojom/window_show_state.mojom-forward.h"\n',
+            ),
+        )
+        self.assertEqual(
+            self._add_include(source, '"zzz/foo.h"'),
+            source.replace(
+                '#include "ui/base/mojom/window_show_state.mojom-forward.h"\n',
+                '#include "ui/base/mojom/window_show_state.mojom-forward.h"\n'
+                '#include "zzz/foo.h"\n',
+            ),
+        )
+
+    # -- failures -----------------------------------------------------------
+
+    def test_header_already_included_fails(self):
+        errors = self._errors(self._SOURCE, '"base/check.h"')
+        self.assertEqual(
+            errors,
+            ['add_include found "base/check.h" already included (in "test")'],
+        )
+
+    def test_header_already_included_conditionally_fails(self):
+        errors = self._errors(self._SOURCE, '"chrome/browser/win/tab_helper.h"')
+        self.assertEqual(len(errors), 1)
+        self.assertIn('already included', errors[0])
+
+    def test_header_already_imported_fails(self):
+        source = _cxx_source("""
+            #import "chrome/browser/app_controller_mac.h"
+
+            #import <Cocoa/Cocoa.h>
+            """)
+        self.assertIn(
+            'already included', self._errors(source, '<Cocoa/Cocoa.h>')[0]
+        )
+
+    def test_one_header_of_a_list_already_included_fails(self):
+        rewriter = plaster.CxxAddIncludeRewriter(
+            headers=['"brave/foo.h"', '"base/check.h"']
+        )
+        result, errors = rewriter.apply(
+            self._SOURCE, count=1, description='test'
+        )
+        self.assertEqual(len(errors), 1)
+        self.assertIn('"base/check.h" already included', errors[0])
+        self.assertIn('#include "brave/foo.h"\n', result)
+
+    def test_source_opening_with_code_fails(self):
+        errors = self._errors('namespace foo {}\n', '"base/check.h"')
+        self.assertEqual(len(errors), 1)
+        self.assertIn('found no includes or include guard', errors[0])
+
+    # -- parsing ------------------------------------------------------------
+
+    def _parse_error(self, body: object) -> str:
+        with self.assertRaises(ValueError) as ctx:
+            plaster.CxxAddIncludeRewriter.parse(body, description='test')
+        return str(ctx.exception)
+
+    def test_parse_includes_a_path_in_quotes(self):
+        # System headers keep their angle brackets; any other header is its
+        # bare path, which YAML leaves bare even when written in quotes.
+        self.assertEqual(
+            plaster.CxxAddIncludeRewriter.parse(
+                {'header': ['<vector>', 'base/check.h']}, description='test'
+            )._headers,
+            ['<vector>', '"base/check.h"'],
+        )
+
+    def test_parse_rejects_a_decorated_or_malformed_header(self):
+        message = 'must be a path, e.g. base/check.h, or a system header'
+        self.assertIn(
+            message, self._parse_error({'header': ['"base/check.h"']})
+        )
+        self.assertIn(
+            message, self._parse_error({'header': ['#include "base/check.h"']})
+        )
+        self.assertIn(message, self._parse_error({'header': ['<vector']}))
+
+    def test_parse_rejects_a_header_listed_twice(self):
+        self.assertIn(
+            'more than once',
+            self._parse_error({'header': ['<vector>', '<vector>']}),
+        )
+
+    def test_parse_rejects_anything_but_a_non_empty_list(self):
+        message = 'must be a non-empty list of strings'
+        self.assertIn(message, self._parse_error({}))
+        self.assertIn(message, self._parse_error({'header': []}))
+        self.assertIn(message, self._parse_error({'header': '<vector>'}))
+        self.assertIn(message, self._parse_error({'header': [42]}))
+
+    def test_parse_rejects_unknown_args(self):
+        self.assertIn(
+            "Unrecognised add_include arg(s): 'include'",
+            self._parse_error({'header': ['<vector>'], 'include': '<map>'}),
+        )
+
+    def test_count_other_than_one_rejected(self):
+        with self.assertRaises(ValueError) as ctx:
+            plaster.Substitution.from_yaml(
+                'substitutions:\n'
+                '  - description: bogus count\n'
+                '    count: 2\n'
+                '    add_include:\n'
+                '      header:\n'
+                '        - <vector>\n',
+                namespace='cxx',
+            )
+        self.assertIn(
+            'does not accept a count other than 1', str(ctx.exception)
+        )
+
+    def test_unavailable_outside_cxx(self):
+        with self.assertRaises(ValueError) as ctx:
+            plaster.Substitution.from_yaml(
+                'substitutions:\n'
+                '  - description: wrong language\n'
+                '    add_include:\n'
+                '      header:\n'
+                '        - <vector>\n',
+                namespace='gn',
+            )
+        self.assertIn('not available for this source', str(ctx.exception))
+
+    def test_yaml_dispatches_to_the_rewriter(self):
+        spec = plaster.Substitution.from_yaml(
+            'substitutions:\n'
+            '  - description: include Brave\n'
+            '    add_include:\n'
+            '      header:\n'
+            '        - "brave/foo.h"\n'
+            '        - <vector>\n',
+            namespace='cxx',
+        )
+        rewriter = spec.substitutions[0].rewriter
+        self.assertIsInstance(rewriter, plaster.CxxAddIncludeRewriter)
+        self.assertEqual(rewriter._headers, ['"brave/foo.h"', '<vector>'])
+
+
+class CxxAddAfterIncludesTest(unittest.TestCase):
+    """`add_after_includes` inserting code ahead of a source's declarations."""
+
+    _CODE = 'namespace brave {\nclass BraveFoo;\n}  // namespace brave'
+
+    def _add(self, source: str, code: str = _CODE) -> str:
+        rewriter = plaster.CxxAddAfterIncludesRewriter(code=code)
+        result, errors = rewriter.apply(source, count=1, description='test')
+        self.assertEqual(errors, [])
+        return result
+
+    def test_header_gets_it_ahead_of_its_forward_declarations(self):
+        source = _cxx_source("""
+            #ifndef CHROME_BROWSER_UI_TABS_TAB_STRIP_MODEL_H_
+            #define CHROME_BROWSER_UI_TABS_TAB_STRIP_MODEL_H_
+
+            #include <memory>
+
+            #include "base/check.h"
+
+            class Profile;
+
+            namespace content {
+            class WebContents;
+            }
+
+            #endif  // CHROME_BROWSER_UI_TABS_TAB_STRIP_MODEL_H_
+            """)
+        self.assertEqual(
+            self._add(source),
+            source.replace(
+                '#include "base/check.h"\n\n',
+                '#include "base/check.h"\n\n' + self._CODE + '\n\n',
+            ),
+        )
+
+    def test_source_gets_it_ahead_of_its_namespace(self):
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+
+            #include "base/check.h"
+
+            namespace {
+            """)
+        self.assertEqual(
+            self._add(source),
+            source.replace(
+                '#include "base/check.h"\n\n',
+                '#include "base/check.h"\n\n' + self._CODE + '\n\n',
+            ),
+        )
+
+    def test_lands_below_conditional_includes(self):
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+
+            #include "build/build_config.h"
+
+            #if BUILDFLAG(IS_WIN)
+            #include "base/win/windows_types.h"
+            #elif BUILDFLAG(IS_MAC)
+            #include "base/apple/foo.h"
+            #endif
+
+            namespace foo {
+            """)
+        self.assertEqual(
+            self._add(source),
+            source.replace('#endif\n\n', '#endif\n\n' + self._CODE + '\n\n'),
+        )
+
+    def test_lands_below_nested_conditional_includes(self):
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+
+            #if BUILDFLAG(IS_CHROMEOS)
+            #include "chromeos/foo.h"
+            #if BUILDFLAG(USE_CUPS)
+            #include "chromeos/printing/foo.h"
+            #endif  // BUILDFLAG(USE_CUPS)
+            #endif  // BUILDFLAG(IS_CHROMEOS)
+
+            namespace foo {
+            """)
+        self.assertEqual(
+            self._add(source),
+            source.replace(
+                '#endif  // BUILDFLAG(IS_CHROMEOS)\n\n',
+                '#endif  // BUILDFLAG(IS_CHROMEOS)\n\n' + self._CODE + '\n\n',
+            ),
+        )
+
+    def test_lands_below_a_platform_error(self):
+        # `browser_window.h` upstream refuses Android builds below its
+        # includes, ahead of its forward declarations.
+        source = _cxx_source("""
+            #ifndef CHROME_BROWSER_UI_BROWSER_WINDOW_H_
+            #define CHROME_BROWSER_UI_BROWSER_WINDOW_H_
+
+            #include "build/build_config.h"
+
+            #if BUILDFLAG(IS_ANDROID)
+            #error This file should only be included on desktop.
+            #endif
+
+            class BrowserView;
+
+            #endif  // CHROME_BROWSER_UI_BROWSER_WINDOW_H_
+            """)
+        self.assertEqual(
+            self._add(source),
+            source.replace(
+                '#endif\n\nclass BrowserView;',
+                '#endif\n\n' + self._CODE + '\n\nclass BrowserView;',
+            ),
+        )
+
+    def test_lands_above_a_conditional_block_holding_code(self):
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+
+            #include "build/build_config.h"
+
+            #if BUILDFLAG(IS_ANDROID)
+            #include "chrome/browser/android/foo.h"
+            using FooImpl = FooAndroid;
+            #endif
+
+            namespace foo {
+            """)
+        self.assertEqual(
+            self._add(source),
+            source.replace(
+                '#include "build/build_config.h"\n\n',
+                '#include "build/build_config.h"\n\n' + self._CODE + '\n\n',
+            ),
+        )
+
+    def test_lands_below_macro_definitions(self):
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+
+            #include "base/logging.h"
+
+            #define FOO_LOG(severity) \\
+              LOG(severity) << "Foo: "
+
+            namespace foo {
+            """)
+        self.assertEqual(
+            self._add(source),
+            source.replace('"Foo: "\n\n', '"Foo: "\n\n' + self._CODE + '\n\n'),
+        )
+
+    def test_leaves_the_comment_of_the_first_declaration_attached(self):
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+
+            // Does the foo.
+            class Foo {
+            """)
+        self.assertEqual(
+            self._add(source),
+            source.replace(
+                '#include "chrome/browser/foo.h"\n\n',
+                '#include "chrome/browser/foo.h"\n\n' + self._CODE + '\n\n',
+            ),
+        )
+
+    def test_header_without_includes_gets_it_after_the_guard(self):
+        source = _cxx_source("""
+            #ifndef CHROME_FOO_H_
+            #define CHROME_FOO_H_
+
+            class Foo;
+
+            #endif  // CHROME_FOO_H_
+            """)
+        self.assertEqual(
+            self._add(source),
+            source.replace(
+                '#define CHROME_FOO_H_\n\n',
+                '#define CHROME_FOO_H_\n\n' + self._CODE + '\n\n',
+            ),
+        )
+
+    def test_header_of_only_includes_gets_it_ahead_of_the_guard_end(self):
+        source = _cxx_source("""
+            #ifndef CHROME_FOO_H_
+            #define CHROME_FOO_H_
+
+            #include "components/foo/foo.h"
+
+            #endif  // CHROME_FOO_H_
+            """)
+        self.assertEqual(
+            self._add(source),
+            source.replace(
+                '#include "components/foo/foo.h"\n\n',
+                '#include "components/foo/foo.h"\n\n' + self._CODE + '\n\n',
+            ),
+        )
+
+    def test_blank_lines_are_added_where_missing(self):
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+            namespace foo {
+            """)
+        self.assertEqual(
+            self._add(source, 'class Bar;'),
+            source.replace(
+                '#include "chrome/browser/foo.h"\n',
+                '#include "chrome/browser/foo.h"\n\nclass Bar;\n\n',
+            ),
+        )
+
+    def test_block_comment_notice(self):
+        # Some third-party sources open with a block comment.
+        source = (
+            '/*\n'
+            ' * Copyright (C) 2026 The Foo Authors.\n'
+            ' */\n'
+            '\n'
+            '#include "third_party/foo/foo.h"\n'
+            '\n'
+            'namespace foo {\n'
+        )
+        self.assertEqual(
+            self._add(source, 'class Bar;'),
+            source.replace(
+                '#include "third_party/foo/foo.h"\n\n',
+                '#include "third_party/foo/foo.h"\n\nclass Bar;\n\n',
+            ),
+        )
+
+    def test_lands_above_macro_declarations(self):
+        # A feature declared through a macro is code, and tree-sitter's
+        # trouble with `BEGIN_METADATA` stays below it.
+        source = _cxx_source("""
+            #include "chrome/browser/ui/views/foo_view.h"
+
+            #include "base/feature_list.h"
+
+            BASE_FEATURE(kFoo, "Foo", base::FEATURE_ENABLED_BY_DEFAULT);
+
+            BEGIN_METADATA(FooView)
+            ADD_PROPERTY_METADATA(int, Bar)
+            END_METADATA
+            """)
+        self.assertEqual(
+            self._add(source, 'class Bar;'),
+            source.replace(
+                '#include "base/feature_list.h"\n\n',
+                '#include "base/feature_list.h"\n\nclass Bar;\n\n',
+            ),
+        )
+
+    def test_lands_below_a_macro_given_a_default(self):
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+
+            #ifndef FOO_ENABLED
+            #define FOO_ENABLED 1
+            #endif  // FOO_ENABLED
+
+            namespace foo {
+            """)
+        self.assertEqual(
+            self._add(source, 'class Bar;'),
+            source.replace(
+                '#endif  // FOO_ENABLED\n\n',
+                '#endif  // FOO_ENABLED\n\nclass Bar;\n\n',
+            ),
+        )
+
+    def test_backslashes_in_the_code_are_kept(self):
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+
+            namespace foo {
+            """)
+        code = '#define BRAVE_FOO(x) \\\n  x'
+        self.assertEqual(
+            self._add(source, code),
+            source.replace(
+                '#include "chrome/browser/foo.h"\n\n',
+                '#include "chrome/browser/foo.h"\n\n' + code + '\n\n',
+            ),
+        )
+
+    def test_trailing_newlines_of_the_code_are_dropped(self):
+        # As a YAML `|` block scalar leaves them.
+        source = _cxx_source("""
+            #include "chrome/browser/foo.h"
+
+            namespace foo {
+            """)
+        self.assertEqual(
+            self._add(source, 'class Bar;\n'), self._add(source, 'class Bar;')
+        )
+
+    def test_source_opening_with_code_fails(self):
+        rewriter = plaster.CxxAddAfterIncludesRewriter(code='class Bar;')
+        source = _cxx_source('namespace foo {}\n')
+        result, errors = rewriter.apply(source, count=1, description='test')
+        self.assertEqual(result, source)
+        self.assertEqual(
+            errors,
+            [
+                'add_after_includes found no includes or include guard to '
+                'insert after (in "test")'
+            ],
+        )
+
+    def test_parse_rejects_bad_bodies(self):
+        for body, message in (
+            ({}, 'must be a non-empty string'),
+            ({'code': ''}, 'must be a non-empty string'),
+            ({'code': ['class Bar;']}, 'must be a non-empty string'),
+            (
+                {'code': 'class Bar;', 'line': 'x'},
+                "Unrecognised add_after_includes arg(s): 'line'",
+            ),
+            ('class Bar;', 'must be a mapping'),
+        ):
+            with self.subTest(body=body):
+                with self.assertRaises(ValueError) as ctx:
+                    plaster.CxxAddAfterIncludesRewriter.parse(
+                        body, description='test'
+                    )
+                self.assertIn(message, str(ctx.exception))
+
+    def test_count_other_than_one_rejected(self):
+        with self.assertRaises(ValueError) as ctx:
+            plaster.Substitution.from_yaml(
+                'substitutions:\n'
+                '  - description: bogus count\n'
+                '    count: 0\n'
+                '    add_after_includes:\n'
+                '      code: class Bar;\n',
+                namespace='cxx',
+            )
+        self.assertIn(
+            'does not accept a count other than 1', str(ctx.exception)
+        )
+
+
 class RegexMacroDispatchTest(unittest.TestCase):
     """End-to-end tests for dispatching a `regex_macro:`-style substitution
     key (e.g. `set_feature_flag_default_state:`) to `RegexMacro`.
@@ -6935,6 +8254,12 @@ class RewriterNamespaceTest(unittest.TestCase):
                 'ts',
                 name,
             )
+
+    def test_py_targets_resolve_to_the_py_namespace(self):
+        self.assertEqual(
+            plaster._namespace_of_source(Path('rewrite/dir/foo.py.yaml')),
+            'py',
+        )
 
     def test_unclaimed_suffix_resolves_to_no_namespace(self):
         self.assertIsNone(
@@ -7273,8 +8598,12 @@ class RewritersEvalTest(unittest.TestCase):
             plaster.RewritersEval.language_of('cxx.find_class_method_decl'),
             'cpp',
         )
+        self.assertEqual(
+            plaster.RewritersEval.language_of('py.find_main_guard'),
+            'python',
+        )
         with self.assertRaises(plaster.RewritersSchemaError):
-            plaster.RewritersEval.language_of('py.find_class_method_decl')
+            plaster.RewritersEval.language_of('unknown.find_class_method_decl')
 
     def test_exposed_mappings_are_read_only(self):
         rewriters = self._eval_valid()
@@ -7332,7 +8661,7 @@ class RewritersEvalTest(unittest.TestCase):
     def test_op_id_unknown_prefix(self):
 
         def mutate(s):
-            s['ast.matcher']['py.find_class_method_decl'] = s[
+            s['ast.matcher']['unknown.find_class_method_decl'] = s[
                 'ast.matcher'
             ].pop('cxx.find_class_method_decl')
 
@@ -7527,6 +8856,47 @@ class RewritersEvalTest(unittest.TestCase):
             lambda spec: spec['ast.rewriter']['cxx.make_virtual'].update(
                 {'first_match': 'yes'}
             )
+        )
+
+    def test_rewriter_last_match_is_optional_bool(self):
+        spec = self._valid_spec()
+        spec['ast.rewriter']['cxx.make_virtual']['last_match'] = True
+        rewriters = plaster.RewritersEval(repr(spec))
+        self.assertIs(
+            rewriters.rewriter('cxx.make_virtual')['last_match'], True
+        )
+
+    def test_rewriter_last_match_must_be_bool(self):
+        self._assert_invalid(
+            lambda spec: spec['ast.rewriter']['cxx.make_virtual'].update(
+                {'last_match': 'yes'}
+            )
+        )
+
+    def test_rewriter_first_and_last_match_are_exclusive(self):
+        self._assert_invalid(
+            lambda spec: spec['ast.rewriter']['cxx.make_virtual'].update(
+                {'first_match': True, 'last_match': True}
+            ),
+            'sets both `first_match` and `last_match`',
+        )
+
+    def test_matcher_utils_are_optional_rule_bodies(self):
+        spec = self._valid_spec()
+        spec['ast.matcher']['cxx.find_class_method_decl']['utils'] = {
+            'method': 'kind: field_declaration\n'
+        }
+        rewriters = plaster.RewritersEval(repr(spec))
+        self.assertEqual(
+            rewriters.matcher('cxx.find_class_method_decl')['utils'],
+            {'method': 'kind: field_declaration\n'},
+        )
+
+    def test_matcher_utils_must_map_names_to_strings(self):
+        self._assert_invalid(
+            lambda spec: spec['ast.matcher'][
+                'cxx.find_class_method_decl'
+            ].update({'utils': {'method': {'kind': 'field_declaration'}}})
         )
 
     # -- matcher captures ---------------------------------------------------
@@ -8381,6 +9751,33 @@ class AstRewriterTest(unittest.TestCase):
             rewriter.content,
             'class C {\n  virtual void Foo();\n'
             '  virtual void Foo(int x);\n};\n',
+        )
+
+    def test_utils_and_last_match(self):
+        # A matcher's utils reach ast-grep alongside its rule, and a
+        # `last_match` op rewrites only the last of the matches.
+        spec = copy.deepcopy(_SYNTHETIC_SPEC)
+        spec['ast.matcher']['cxx.find_methods'] = {
+            'template': 'matches: method\n',
+            'utils': {'method': 'kind: field_declaration\n'},
+            'result': {'node': 'field_declaration'},
+        }
+        spec['ast.rewriter']['cxx.make_last_virtual'] = {
+            'matcher': 'cxx.find_methods',
+            'inputs': [],
+            'last_match': True,
+            'replace': {'re_pattern': '^', 'replace': 'virtual '},
+            'result': {'node': 'field_declaration'},
+        }
+        rewriter = plaster.AstRewriter(
+            plaster.RewritersEval(repr(spec)), self._SRC
+        )
+        op = plaster.Operation('cxx.make_last_virtual', {})
+        self.assertEqual(len(rewriter.matches(op)), 2)
+        self.assertEqual(rewriter.run(op), 1)
+        self.assertEqual(
+            rewriter.content,
+            'class C {\n  void Foo();\n  virtual void Bar();\n};\n',
         )
 
     def test_no_match_leaves_content_unchanged(self):
@@ -9306,7 +10703,7 @@ class RegexMacroSchemaTest(unittest.TestCase):
     def test_op_id_unknown_prefix_rejected(self):
 
         def mutate(s):
-            s['regex_macro']['py.rename_constant'] = s['regex_macro'].pop(
+            s['regex_macro']['unknown.rename_constant'] = s['regex_macro'].pop(
                 'cxx.rename_constant'
             )
 
@@ -10649,6 +12046,62 @@ class GnEditSandboxTest(unittest.TestCase):
         self.assertTrue(outcome.changed)
         self.assertIn('"//brave/a"', outcome.contents)
 
+    @staticmethod
+    def _add(contents: str, value: str) -> plaster.GnEditOutcome:
+        """An additive `add deps <value>` to target `t`."""
+        with plaster.GnEditSandbox(contents) as sandbox:
+            return sandbox.run(
+                command=f'add deps {value}', pattern='//:t', additive=True
+            )
+
+    def test_an_additive_edit_refuses_a_value_moved_out_of_a_condition(self):
+        with self.assertRaises(plaster.GnEditError) as cm:
+            self._add(
+                'source_set("t") {\n'
+                '  deps = [ "//base" ]\n'
+                '  if (enable_ntp) {\n'
+                '    deps += [ "//components/search" ]\n'
+                '  }\n'
+                '}\n',
+                '//components/search',
+            )
+        self.assertIn('"//components/search"', str(cm.exception))
+        self.assertIn('add_literal_to_list', str(cm.exception))
+
+    def test_an_additive_edit_refuses_a_move_that_leaves_other_values(self):
+        with self.assertRaises(plaster.GnEditError):
+            self._add(
+                'source_set("t") {\n'
+                '  deps = [\n    "//base",\n  ]\n'
+                '  if (enable_ntp) {\n'
+                '    deps += [\n      "//components/search",\n      "//other",\n    ]\n'
+                '  }\n'
+                '}\n',
+                '//components/search',
+            )
+
+    def test_an_additive_edit_allows_what_gn_format_would_change(self):
+        for name, contents in (
+            ('unsorted', 'source_set("t") {\n  deps = [ "//z", "//a" ]\n}\n'),
+            ('one line', 'source_set("t") {\n  deps = [ "//a" ]\n}\n'),
+            (
+                'multiple lines',
+                'source_set("t") {\n  deps = [\n    "//z",\n    "//a",\n  ]\n}\n',
+            ),
+            ('no list yet', 'source_set("t") {\n  sources = [ "a.cc" ]\n}\n'),
+        ):
+            with self.subTest(name):
+                outcome = self._add(contents, '//m')
+                self.assertTrue(outcome.changed)
+                self.assertIn('"//m"', outcome.contents)
+
+    def test_an_edit_that_is_not_additive_may_remove(self):
+        with plaster.GnEditSandbox(
+            'source_set("t") {\n  deps = [\n    "//a",\n    "//b",\n  ]\n}\n'
+        ) as sandbox:
+            outcome = sandbox.run(command='remove deps //a', pattern='//:t')
+        self.assertNotIn('"//a"', outcome.contents)
+
 
 class GnEditEngineTest(unittest.TestCase):
     """Behavioural tests for `GnEditEngine.run`, against synthetic specs."""
@@ -11107,8 +12560,9 @@ class GnEditRewriterTest(unittest.TestCase):
                 count=1,
                 description='d',
             )
-        self.assertEqual(len(calls), 1)
-        self.assertIn('add deps //brave/a //brave/b', calls[0])
+        edits = [call for call in calls if 'edit' in call]
+        self.assertEqual(len(edits), 1)
+        self.assertIn('add deps //brave/a //brave/b', edits[0])
 
     def test_apply_quotes_a_value_needing_it(self):
         calls = []
@@ -11409,6 +12863,25 @@ class GnEditDispatchTest(unittest.TestCase):
                 '      values: //brave/a\n',
             )
         self.assertIn('Target(s) not found', str(cm.exception))
+
+    def test_a_value_the_target_adds_under_a_condition_fails_the_apply(self):
+        with self.assertRaises(plaster.PlasterApplyError) as cm:
+            self._apply(
+                'BUILD.gn',
+                'source_set("browser") {\n'
+                '  deps = [ "//base" ]\n'
+                '  if (enable_ntp) {\n'
+                '    deps += [ "//components/search" ]\n'
+                '  }\n'
+                '}\n',
+                'substitutions:\n'
+                '  - description: Depend on search.\n'
+                '    insert_into_list:\n'
+                '      target: browser\n'
+                '      list_name: deps\n'
+                '      values: //components/search\n',
+            )
+        self.assertIn('add_literal_to_list', str(cm.exception))
 
     def test_a_count_is_rejected_for_a_gn_target(self):
         with self.assertRaises(ValueError) as cm:
@@ -11859,6 +13332,112 @@ class PlasterForPatchTest(unittest.TestCase):
                 self.assertIsNone(plaster.plaster_for_patch(PurePath(path)))
 
 
+class UpdatePatchesExclusionsTest(unittest.TestCase):
+    """Tests for reading `build/update_patches_exclusions.cfg`."""
+
+    def test_a_plus_line_excludes_by_path_prefix_or_suffix(self):
+        exclusions = plaster.UpdatePatchesExclusions(
+            '+chrome/VERSION\n+chrome/app/theme/default/*\n+*.png\n'
+        )
+        self.assertTrue(exclusions.excludes(PurePath('chrome/VERSION')))
+        self.assertTrue(
+            exclusions.excludes(PurePath('chrome/app/theme/default/x.svg'))
+        )
+        self.assertTrue(exclusions.excludes(PurePath('ui/icon.png')))
+        self.assertFalse(exclusions.excludes(PurePath('chrome/VERSION.txt')))
+        self.assertFalse(exclusions.excludes(PurePath('chrome/browser/a.cc')))
+
+    def test_a_minus_line_keeps_a_path_wherever_the_plus_line_is(self):
+        lines = ['-chrome/app/theme/theme_resources.grd', '+*.grd']
+        for content in ('\n'.join(lines), '\n'.join(reversed(lines))):
+            exclusions = plaster.UpdatePatchesExclusions(content)
+            self.assertFalse(
+                exclusions.excludes(
+                    PurePath('chrome/app/theme/theme_resources.grd')
+                )
+            )
+            self.assertTrue(
+                exclusions.excludes(PurePath('chrome/app/chromium_strings.grd'))
+            )
+
+    def test_comments_and_blank_lines_are_ignored(self):
+        exclusions = plaster.UpdatePatchesExclusions(
+            '# A comment\n\n+*.xtb  # trailing comment\n   \n'
+        )
+        self.assertTrue(exclusions.excludes(PurePath('a/x.xtb')))
+        self.assertFalse(exclusions.excludes(PurePath('a/x.grd')))
+
+    def test_a_line_without_a_sign_is_refused(self):
+        with self.assertRaisesRegex(
+            plaster.PlasterError, 'line 2 must start with \\+ or -: \\*.svg'
+        ):
+            plaster.UpdatePatchesExclusions('+*.png\n*.svg\n')
+
+    def test_reads_braves_exclusions_file(self):
+        exclusions = plaster.UpdatePatchesExclusions(
+            (
+                BRAVE_ROOT_FROM_FILE / 'build' / 'update_patches_exclusions.cfg'
+            ).read_text(encoding='utf-8')
+        )
+        self.assertFalse(
+            exclusions.excludes(
+                PurePath('chrome/app/theme/theme_resources.grd')
+            )
+        )
+        self.assertTrue(
+            exclusions.excludes(PurePath('chrome/app/chromium_strings.grd'))
+        )
+
+
+class ExcludedPlasterTest(unittest.TestCase):
+    """Tests for refusing plaster files on paths update_patches excludes."""
+
+    def setUp(self):
+        self.fake_chromium_src = FakeChromiumRepo()
+        self.fake_chromium_src.setup()
+        self.addCleanup(self.fake_chromium_src.cleanup)
+        _forget_loaded_repositories(self)
+        self.fake_chromium_src.set_patched_repositories('v8')
+        plaster.UpdatePatchesExclusions._instance = (
+            plaster.UpdatePatchesExclusions('+*.grd\n-chrome/app/keep.grd\n')
+        )
+        self.addCleanup(
+            setattr, plaster.UpdatePatchesExclusions, '_instance', None
+        )
+
+    def _write_plaster(self, source: str) -> Path:
+        plaster_path = plaster.PLASTER_FILES_PATH / f'{source}.yaml'
+        plaster_path.parent.mkdir(parents=True, exist_ok=True)
+        plaster_path.write_text('substitutions: []\n')
+        return plaster_path
+
+    def test_refuses_every_plaster_on_an_excluded_path(self):
+        self._write_plaster('chrome/app/foo.grd')
+        self._write_plaster('ui/bar.grd')
+        with self.assertRaises(plaster.ExcludedPlasterError) as raised:
+            plaster.get_plaster_files()
+        message = str(raised.exception)
+        self.assertIn('targets chrome/app/foo.grd', message)
+        self.assertIn('targets ui/bar.grd', message)
+
+    def test_refuses_a_plaster_passed_by_path(self):
+        self._write_plaster('chrome/app/foo.grd')
+        with self.assertRaises(plaster.ExcludedPlasterError):
+            plaster.get_plaster_files(['rewrite/chrome/app/foo.grd.yaml'])
+
+    def test_accepts_a_plaster_on_a_kept_path(self):
+        plaster_path = self._write_plaster('chrome/app/keep.grd')
+        self.assertEqual(
+            [p.path for p in plaster.get_plaster_files()], [plaster_path]
+        )
+
+    def test_the_exclusions_only_apply_to_chromium(self):
+        plaster_path = self._write_plaster('v8/src/strings.grd')
+        self.assertEqual(
+            [p.path for p in plaster.get_plaster_files()], [plaster_path]
+        )
+
+
 class SubrepositoryPlasterTest(unittest.TestCase):
     """End-to-end tests for a plaster targeting a source outside `src`."""
 
@@ -11996,6 +13575,353 @@ class SubrepositoryPlasterTest(unittest.TestCase):
         """Changing which repository a prefix names affects every plaster."""
         found = plaster.get_plaster_files(['patches/.repositories.cfg'])
         self.assertEqual([file.path for file in found], [self.plaster_path])
+
+
+class ApplyCommandTest(unittest.TestCase):
+    """`plaster apply`'s `--rev`, `--commit` and `--amend`."""
+
+    def setUp(self):
+        self.fake_chromium_src = FakeChromiumRepo()
+        self.fake_chromium_src.setup()
+        self.addCleanup(self.fake_chromium_src.cleanup)
+
+    def _add_source(self, name: str) -> str:
+        """Commits a Chromium source, and returns its plaster's path in
+        brave."""
+        source = f'chrome/browser/{name}.cc'
+        self.fake_chromium_src.write_and_stage_file(
+            source, f'Initial {name} content.', self.fake_chromium_src.chromium
+        )
+        self.fake_chromium_src.commit(
+            f'Add {source}', self.fake_chromium_src.chromium
+        )
+        return f'rewrite/{source}.yaml'
+
+    def _commit_plaster(self, plaster_path: str, replace: str) -> str:
+        name = Path(plaster_path).name.removesuffix('.cc.yaml')
+        self.fake_chromium_src.write_and_stage_file(
+            plaster_path,
+            textwrap.dedent(f'''\
+                substitutions:
+                  - description: Replace {name}
+                    regex:
+                      re_pattern: '{name}'
+                      replace: '{replace}'
+            '''),
+            self.fake_chromium_src.brave,
+        )
+        return self.fake_chromium_src.commit(
+            f'Plaster {name}', self.fake_chromium_src.brave
+        )
+
+    def _patch(self, plaster_path: str) -> Path:
+        return plaster.PlasterTarget.resolve(
+            plaster.PLASTER_FILES_PATH.parent / plaster_path
+        ).patch
+
+    def _apply(
+        self,
+        rev: str | None = None,
+        filepaths: list[str] | None = None,
+        commit: str | None = None,
+        amend: bool = False,
+    ) -> int:
+        return plaster.apply(
+            argparse.Namespace(
+                rev=rev,
+                all=False,
+                filepaths=filepaths or [],
+                commit=commit,
+                amend=amend,
+            )
+        )
+
+    def _git(self, *args: str) -> str:
+        return self.fake_chromium_src._run_git_command(
+            list(args), self.fake_chromium_src.brave
+        )
+
+    def _committed_files(self, rev: str = 'HEAD') -> list[str]:
+        return self._git(
+            'diff-tree', '--no-commit-id', '--name-only', '-r', rev
+        ).split()
+
+    def test_a_single_commit_applies_only_its_plasters(self):
+        first = self._add_source('foo')
+        second = self._add_source('bar')
+        self._commit_plaster(first, 'FOO')
+        commit = self._commit_plaster(second, 'BAR')
+
+        self.assertEqual(self._apply(commit), 0)
+
+        self.assertTrue(self._patch(second).exists())
+        self.assertFalse(self._patch(first).exists())
+
+    def test_a_range_applies_the_plasters_after_its_start(self):
+        first = self._add_source('foo')
+        second = self._add_source('bar')
+        third = self._add_source('baz')
+        start = self._commit_plaster(first, 'FOO')
+        self._commit_plaster(second, 'BAR')
+        end = self._commit_plaster(third, 'BAZ')
+
+        self.assertEqual(self._apply(f'{start}..{end}'), 0)
+
+        self.assertFalse(self._patch(first).exists())
+        self.assertTrue(self._patch(second).exists())
+        self.assertTrue(self._patch(third).exists())
+
+    def test_a_range_ignores_plasters_it_deletes(self):
+        first = self._add_source('foo')
+        second = self._add_source('bar')
+        start = self._commit_plaster(first, 'FOO')
+        self._commit_plaster(second, 'BAR')
+        self._commit_plaster(first, 'FOO2')
+        self.fake_chromium_src.delete_file(first, self.fake_chromium_src.brave)
+        self.fake_chromium_src.delete_file(second, self.fake_chromium_src.brave)
+        end = self.fake_chromium_src.commit(
+            'Delete the plasters', self.fake_chromium_src.brave
+        )
+
+        self.assertEqual(self._apply(f'{start}..{end}'), 0)
+
+        self.assertFalse(self._patch(first).exists())
+        self.assertFalse(self._patch(second).exists())
+
+    def test_applies_plasters_that_are_up_to_date(self):
+        plaster_path = self._add_source('foo')
+        commit = self._commit_plaster(plaster_path, 'FOO')
+
+        with mock.patch.object(
+            plaster.PlasterFile, 'needs_apply', return_value=False
+        ):
+            self.assertEqual(self._apply(commit), 0)
+
+        self.assertTrue(self._patch(plaster_path).exists())
+
+    def test_a_commit_without_plasters_applies_nothing(self):
+        plaster_path = self._add_source('foo')
+        self._commit_plaster(plaster_path, 'FOO')
+        commit = self.fake_chromium_src.commit_empty(
+            'Nothing', self.fake_chromium_src.brave
+        )
+
+        self.assertEqual(self._apply(commit), 0)
+
+        self.assertFalse(self._patch(plaster_path).exists())
+
+    def test_commit_commits_the_changed_patches(self):
+        plaster_path = self._add_source('foo')
+        plastered = self._commit_plaster(plaster_path, 'FOO')
+
+        self.assertEqual(
+            self._apply(filepaths=[plaster_path], commit='Patch foo'), 0
+        )
+
+        self.assertEqual(self._git('rev-parse', 'HEAD~1'), plastered)
+        self.assertEqual(self._git('log', '-1', '--format=%s'), 'Patch foo')
+        self.assertEqual(
+            self._committed_files(), ['patches/chrome-browser-foo.cc.patch']
+        )
+
+    def test_amend_amends_the_changed_patches_into_head(self):
+        plaster_path = self._add_source('foo')
+        plastered = self._commit_plaster(plaster_path, 'FOO')
+        parent = self._git('rev-parse', 'HEAD~1')
+
+        self.assertEqual(self._apply(rev=plastered, amend=True), 0)
+
+        self.assertEqual(self._git('rev-parse', 'HEAD~1'), parent)
+        self.assertEqual(self._git('log', '-1', '--format=%s'), 'Plaster foo')
+        self.assertEqual(
+            self._committed_files(),
+            ['patches/chrome-browser-foo.cc.patch', plaster_path],
+        )
+
+    def test_commit_leaves_other_staged_changes_staged(self):
+        plaster_path = self._add_source('foo')
+        self._commit_plaster(plaster_path, 'FOO')
+        self.fake_chromium_src.write_and_stage_file(
+            'other.txt', 'other\n', self.fake_chromium_src.brave
+        )
+
+        self.assertEqual(
+            self._apply(filepaths=[plaster_path], commit='Patch foo'), 0
+        )
+
+        self.assertNotIn('other.txt', self._committed_files())
+        self.assertEqual(
+            self._git('diff', '--cached', '--name-only'), 'other.txt'
+        )
+
+    def test_commit_without_patch_changes_makes_no_commit(self):
+        plaster_path = self._add_source('foo')
+        self._commit_plaster(plaster_path, 'FOO')
+        self._apply(filepaths=[plaster_path], commit='Patch foo')
+        head = self._git('rev-parse', 'HEAD')
+
+        self.assertEqual(
+            self._apply(filepaths=[plaster_path], commit='Again'), 0
+        )
+        self.assertEqual(self._apply(filepaths=[plaster_path], amend=True), 0)
+
+        self.assertEqual(self._git('rev-parse', 'HEAD'), head)
+
+
+class PyInlineChromiumSrcOverrideTest(unittest.TestCase):
+    """`py.inline_chromium_src_override` rewriter behaviour and validation."""
+
+    _SYS_PATH = plaster.PyInlineChromiumSrcOverrideRewriter._SYS_PATH_SNIPPET
+    _INLINE = (
+        'from brave_chromium_utils import inline_chromium_src_override; '
+        'inline_chromium_src_override(globals(), locals())'
+    )
+    _SNIPPET = f'{_SYS_PATH}\n{_INLINE}'
+
+    def _apply(
+        self, contents: str, yaml_body: str = 'inline_chromium_src_override: {}'
+    ) -> tuple[str, list[str]]:
+        indented_body = '\n'.join(
+            '    ' + line if i else line
+            for i, line in enumerate(yaml_body.splitlines())
+        )
+        spec = plaster.Substitution.from_yaml(
+            'substitutions:\n'
+            '  - description: Inline override\n'
+            f'    {indented_body}\n',
+            namespace='py',
+        )
+        return spec.substitutions[0].apply(contents)
+
+    def test_inserts_before_main_guard_variants(self):
+        guards = [
+            "if __name__ == '__main__':",
+            'if __name__ == "__main__":',
+            "if '__main__' == __name__:",
+            'if "__main__" == __name__:',
+            "if (__name__ == '__main__'):",
+        ]
+        for guard in guards:
+            with self.subTest(guard=guard):
+                src = f'def main():\n  pass\n\n\n{guard}\n  main()\n'
+                out, errors = self._apply(src)
+                self.assertEqual(errors, [])
+                self.assertEqual(
+                    out,
+                    f'def main():\n  pass\n\n\n{self._SNIPPET}\n'
+                    f'{guard}\n  main()\n',
+                )
+
+    def test_skips_compound_main_guard_and_matches_real_one(self):
+        src = (
+            "if __name__ == '__main__' and sys.platform == 'darwin':\n"
+            "  multiprocessing.set_start_method('fork')\n"
+            '\n'
+            'def main():\n'
+            '  pass\n'
+            '\n'
+            "if __name__ == '__main__':\n"
+            '  main()\n'
+        )
+        out, errors = self._apply(src)
+        self.assertEqual(errors, [])
+        self.assertEqual(
+            out,
+            "if __name__ == '__main__' and sys.platform == 'darwin':\n"
+            "  multiprocessing.set_start_method('fork')\n"
+            '\n'
+            'def main():\n'
+            '  pass\n'
+            '\n'
+            f'{self._SNIPPET}\n'
+            "if __name__ == '__main__':\n"
+            '  main()\n',
+        )
+
+    def test_appends_at_eof_without_main_guard(self):
+        src = 'def helper(value):\n  return value + 1\n'
+        out, errors = self._apply(src)
+        self.assertEqual(errors, [])
+        self.assertEqual(out, f'{src}{self._SNIPPET}\n')
+
+    def test_appends_at_eof_when_no_top_level_main_guard(self):
+        src = (
+            "# if __name__ == '__main__':\n"
+            'def helper():\n'
+            "  if __name__ == '__main__':\n"
+            '    return 1\n'
+            '  return 2\n'
+        )
+        out, errors = self._apply(src)
+        self.assertEqual(errors, [])
+        self.assertEqual(out, f'{src}{self._SNIPPET}\n')
+
+    def test_appends_at_eof_without_trailing_newline(self):
+        src = 'def helper():\n  return 1'
+        out, errors = self._apply(src)
+        self.assertEqual(errors, [])
+        self.assertEqual(out, f'{src}\n{self._SNIPPET}\n')
+
+    def test_accepts_empty_yaml_body(self):
+        src = 'x = 1\n'
+        out, errors = self._apply(src, 'inline_chromium_src_override:')
+        self.assertEqual(errors, [])
+        self.assertEqual(out, f'{src}{self._SNIPPET}\n')
+
+    def test_supports_explicit_override_file(self):
+        src = 'def run():\n  pass\n'
+        out, errors = self._apply(
+            src,
+            'inline_chromium_src_override:\n'
+            '  file: //brave/chromium_src/foo/bar.py',
+        )
+        self.assertEqual(errors, [])
+        expected_inline = (
+            'from brave_chromium_utils import inline_file; '
+            'inline_file("//brave/chromium_src/foo/bar.py", '
+            'globals(), locals())'
+        )
+        self.assertEqual(out, f'{src}{self._SYS_PATH}\n{expected_inline}\n')
+
+    def test_errors_when_override_already_present(self):
+        src = f'x = 1\n{self._INLINE}\n'
+        out, errors = self._apply(src)
+        self.assertEqual(out, src)
+        self.assertEqual(len(errors), 1)
+        self.assertIn('already present', errors[0])
+
+    def test_validation_errors(self):
+        with self.assertRaises(ValueError):
+            plaster.Substitution.from_yaml(
+                'substitutions:\n'
+                '  - description: bad count\n'
+                '    count: 2\n'
+                '    inline_chromium_src_override: {}\n',
+                namespace='py',
+            )
+        with self.assertRaises(ValueError):
+            plaster.Substitution.from_yaml(
+                'substitutions:\n'
+                '  - description: bad namespace\n'
+                '    inline_chromium_src_override: {}\n',
+                namespace='cxx',
+            )
+        with self.assertRaises(ValueError):
+            plaster.Substitution.from_yaml(
+                'substitutions:\n'
+                '  - description: unknown arg\n'
+                '    inline_chromium_src_override:\n'
+                '      bogus: true\n',
+                namespace='py',
+            )
+        with self.assertRaises(ValueError):
+            plaster.Substitution.from_yaml(
+                'substitutions:\n'
+                '  - description: empty file\n'
+                '    inline_chromium_src_override:\n'
+                '      file: ""\n',
+                namespace='py',
+            )
 
 
 if __name__ == '__main__':

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/omnibox/omnibox_next_features.cc b/chrome/browser/ui/omnibox/omnibox_next_features.cc
-index 72af2d4c1e337fcea3ce4b1abdce2c90de4244ae..c58a76bc0369b3af02af44eea70cf38764b47e12 100644
+index ab9dfae46c093640884946eed198c1fb5f077494..6daab3ecf3daef5dec67856ed6d02b11ffdb6b85 100644
 --- a/chrome/browser/ui/omnibox/omnibox_next_features.cc
 +++ b/chrome/browser/ui/omnibox/omnibox_next_features.cc
-@@ -46,11 +46,11 @@ namespace omnibox {
+@@ -47,11 +47,11 @@ namespace omnibox {
  namespace internal {
  
  // If enabled, shows the omnibox suggestions in the popup in WebUI.

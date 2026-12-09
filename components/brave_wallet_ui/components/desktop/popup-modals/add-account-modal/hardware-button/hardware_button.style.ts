@@ -5,7 +5,10 @@
 
 import styled from 'styled-components'
 import Icon from '@brave/nala/react/icon'
-import * as leo from '@brave/nala/tokens/css/variables'
+import * as nala from '@brave/nala/tokens/css/variables'
+
+// Shared Styles
+import { Text } from '../../../../shared/style'
 
 export const Container = styled.button`
   display: flex;
@@ -19,29 +22,33 @@ export const Container = styled.button`
   cursor: pointer;
 `
 
-export const Title = styled.p`
-  color: ${leo.color.text.primary};
-  font: ${leo.font.heading.h3};
-  padding: 0;
-  margin: 0;
-`
-
-export const Description = styled.p`
+export const Description = styled(Text)`
   width: 90%;
-  color: ${leo.color.text.primary};
-  font: ${leo.font.default.regular};
-  padding: 0;
-  margin: 0;
-  text-align: left;
 `
 
 export const ArrowIcon = styled(Icon).attrs({ name: 'arrow-right' })`
   --leo-icon-size: 24px;
-  color: ${leo.color.icon.interactive};
+  color: ${nala.color.icon.interactive};
 `
 
 export const Divider = styled.div`
   width: 100%;
   height: 1px;
-  background: ${leo.color.divider.subtle};
+  background: ${nala.color.divider.subtle};
+`
+
+export const ArrowIconWrapper = styled.div`
+  --leo-icon-size: 18px;
+  --leo-icon-color: ${nala.color.primitive.brands.rorange2};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  min-height: 28px;
+  background-color: color-mix(
+    in srgb,
+    ${nala.color.primitive.brands.rorange2} 10%,
+    transparent
+  );
+  border-radius: ${nala.radius.full};
 `

@@ -5,11 +5,13 @@
 ## why the filter is required and create an associated tracking issue if needed.
 ##
 
+# #litert-embeddings
 # Brave runs EmbeddingGemma through LiteRT, which returns before the upstream
 # TFLite model load that records these histograms. See
 # chromium_src/services/passage_embeddings/passage_embedder_impl.cc.
 -PassageEmbedderImplTest.RecordsGemmaHistograms
 
+# #same-site-top-frame-cookies
 # These tests fail because Brave treats a request that is same-site with its
 # top frame origin as first-party, even when its SiteForCookies is null. When
 # upstream blocks such a request, IsFullCookieAccessAllowed() falls back to
@@ -22,11 +24,13 @@
 -All/RestrictedCookieManagerTest.CookiesEnabledFor/*
 -All/RestrictedCookieManagerTest.GetAllForUrlPolicy/*
 -All/RestrictedCookieManagerTest.SetCanonicalCookiePolicy/*
--All/RestrictedCookieManagerTest.SetCookieFromStringCrossOrigin/NETWORK_00010
--All/RestrictedCookieManagerTest.SetCookieFromStringCrossOrigin/SCRIPT_00010
+-All/RestrictedCookieManagerTest.SetCookieFromStringCrossOrigin/NETWORK_0000010
+-All/RestrictedCookieManagerTest.SetCookieFromStringCrossOrigin/SCRIPT_0000010
 -CookieManagerTest.BlockThirdPartyCookies
+-NetworkServiceNetworkDelegateTest.ClearSiteDataForRestrictedAndRecursivePrefetch
 -NetworkServiceNetworkDelegateTest.ClearSiteDataPartitionedStateOnlyForCrossSiteSubframe
 
+# #ephemeral-storage-allowed
 # These tests fail because Brave gives a cross-site context ephemeral storage
 # when the cookie settings would block its cookies.
 # IsEphemeralCookieAccessAllowed() and IsEphemeralPrivacyModeEnabled() report
@@ -37,14 +41,18 @@
 # This is intended: ephemeral storage replaces third-party cookie blocking.
 -All/RestrictedCookieManagerTest.CookiesEnabledFor_WithStorageAccess/*
 -All/RestrictedCookieManagerTest.GetAllForUrlEqualsMatch_WithStorageAccess/*
--All/RestrictedCookieManagerTest.PreferBoundCookieContextForCookiesEnabledFor/*
 -All/RestrictedCookieManagerTest.PreferBoundCookieContextForCookieStoreSet/*
+-All/RestrictedCookieManagerTest.PreferBoundCookieContextForCookiesEnabledFor/*
 -All/RestrictedCookieManagerTest.PreferBoundCookieContextForScriptGet/*
 -All/RestrictedCookieManagerTest.PreferBoundCookieContextForTopFrameOrigin/*
 -All/RestrictedCookieManagerTest.SetCanonicalCookie_WithStorageAccess/*
+-All/RestrictedCookieManagerTest.StorageAccessNotPotentiallyAllowed_RejectsCookiesEnabledFor/*
+-All/RestrictedCookieManagerTest.StorageAccessNotPotentiallyAllowed_RejectsGetAllForUrl/*
+-All/RestrictedCookieManagerTest.StorageAccessNotPotentiallyAllowed_RejectsGetCookiesString/*
 -NetworkContextTest.PrivacyModeEnabledIfCookiesBlocked
 -NetworkContextTest.PrivacyModeEnabledIfThirdPartyCookiesBlocked
 
+# #ephemeral-storage-no-warning
 # These tests fail because IsEphemeralCookieAccessible() and
 # AnnotateAndMoveUserBlockedEphemeralCookies() return true as soon as access is
 # allowed, without the upstream calls that add the WARN_THIRD_PARTY_PHASEOUT
@@ -56,6 +64,7 @@
 -All/RestrictedCookieManagerTest.FilteredCookieAccessEvents/*
 -NetworkContextTest.CanSetCookieTrueIfCookiesAllowed
 
+# #ephemeral-storage-access-grant
 # These tests fail because CookieSettingsBase::ShouldUseEphemeralStorage()
 # decides on ephemeral storage without the request's cookie setting overrides,
 # so a storage access grant does not keep a cross-site request out of
@@ -68,5 +77,4 @@
 -StorageAccessHeaderNetworkContextParameterizedTest.RetryABAWithResourceRequestOptIn/*
 -StorageAccessHeaderNetworkContextParameterizedTest.RetryAfterInactive/1
 -StorageAccessHeaderNetworkContextTest.OptedInViaResourceRequest
--StorageAccessHeaderNetworkContextTest.RequestHeader_Active_TopLevelStorageAccess
 -StorageAccessHeaderRedirectNetworkContextTest.RetryThenRedirect/*

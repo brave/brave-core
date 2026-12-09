@@ -244,6 +244,7 @@ public class BrowserViewController: UIViewController {
   private var cancellables: Set<AnyCancellable> = []
 
   let rewards: BraveRewards
+  let shieldStats: BraveGlobalShieldStats
   var rewardsObserver: RewardsObserver?
   var promotionFetchTimer: Timer?
   private var notificationsHandler: AdsNotificationHandler?
@@ -260,8 +261,7 @@ public class BrowserViewController: UIViewController {
   /// Used to determine when to present benchmark pop-overs
   /// Current session ad count is compared with live ad count
   /// So user will not be introduced with a pop-over directly
-  let benchmarkCurrentSessionAdCount =
-    BraveGlobalShieldStats.shared.adblock + BraveGlobalShieldStats.shared.trackingProtection
+  let benchmarkCurrentSessionAdCount: Int
 
   /// Navigation Helper used for Brave Widgets
   private(set) lazy var navigationHelper = BrowserNavigationHelper(self)
@@ -311,6 +311,7 @@ public class BrowserViewController: UIViewController {
     braveCore: BraveCoreMain,
     profileController: BraveProfileController,
     rewards: BraveRewards,
+    shieldStats: BraveGlobalShieldStats,
     crashedLastSession: Bool,
     newsFeedDataSource: FeedDataSource,
     privateBrowsingManager: PrivateBrowsingManager,
@@ -323,6 +324,8 @@ public class BrowserViewController: UIViewController {
     self.profileController = profileController
     self.bookmarkManager = BookmarkManager(bookmarksAPI: profileController.bookmarksAPI)
     self.rewards = rewards
+    self.shieldStats = shieldStats
+    self.benchmarkCurrentSessionAdCount = shieldStats.adsAndTrackersBlocked
     self.crashedLastSession = crashedLastSession
     self.privateBrowsingManager = privateBrowsingManager
     self.feedDataSource = newsFeedDataSource
@@ -466,6 +469,9 @@ public class BrowserViewController: UIViewController {
     coordinator.animate(
       alongsideTransition: { context in
         self.braveTalkJitsiCoordinator.resetPictureInPictureBounds(.init(size: size))
+        if #available(iOS 27.1, *) {
+          self.setNeedsUpdateOfVerticalBarConfiguration()
+        }
       }
     )
   }
@@ -712,7 +718,7 @@ public class BrowserViewController: UIViewController {
     if #unavailable(iOS 26.0) {
       return view.safeAreaInsets.top.isZero
     }
-    return isUsingBottomBar || view.safeAreaInsets.top.isZero
+    return true
   }
 
   @available(iOS 26.0, *)
@@ -730,8 +736,10 @@ public class BrowserViewController: UIViewController {
       minViewportInset.bottom = footer.bounds.height + collapsedURLBarView.bounds.height
       maxViewportInset.bottom = footer.bounds.height + header.expandedBarStackView.bounds.height
     } else {
-      minViewportInset.top = view.safeAreaInsets.top + collapsedURLBarView.bounds.height
-      maxViewportInset.top = view.safeAreaInsets.top + header.expandedBarStackView.bounds.height
+      // The header extends to the top edge of the screen and insets its own contents, which may not
+      // match the top safe area inset
+      minViewportInset.top = header.contentInsets.top + collapsedURLBarView.bounds.height
+      maxViewportInset.top = header.contentInsets.top + header.expandedBarStackView.bounds.height
       minViewportInset.bottom = footer.bounds.height
       maxViewportInset.bottom = footer.bounds.height
     }
@@ -787,6 +795,21 @@ public class BrowserViewController: UIViewController {
 
     // But we still need to update the scroll indicator insets manually
     webViewProxy.scrollView?.scrollIndicatorInsets = scrollIndicatorInsets
+
+    if FeatureList.kOverrideWebViewLayoutParameters.enabled {
+      // WebKit always resolves default viewport units (vw/vh) against the full web view bounds, so
+      // override the layout parameters to ensure they account for the obscured insets & horizontal
+      // safe area insets.
+      minViewportInset.left = view.safeAreaInsets.left
+      minViewportInset.right = view.safeAreaInsets.right
+      maxViewportInset.left = view.safeAreaInsets.left
+      maxViewportInset.right = view.safeAreaInsets.right
+      webViewProxy.overrideLayoutParameters(
+        obscuredInsets: obscuredInsets,
+        minimumViewportInset: minViewportInset,
+        maximumViewportInset: maxViewportInset
+      )
+    }
   }
 
   fileprivate func updateToolbarStateForTraitCollection(
@@ -839,6 +862,9 @@ public class BrowserViewController: UIViewController {
           self.bottomBarKeyboardBackground.backgroundColor =
             self.privateBrowsingManager.browserColors.chromeBackground
           self.setNeedsStatusBarAppearanceUpdate()
+          if #available(iOS 27.1, *) {
+            self.setNeedsUpdateOfVerticalBarConfiguration()
+          }
         }
       }
     )
@@ -1046,6 +1072,19 @@ public class BrowserViewController: UIViewController {
     }
   }
 
+  @available(iOS 27.1, *)
+  public override var preferredVerticalBarBehavior: UIVerticalBarBehavior {
+    guard let effectiveGeometry = view.window?.windowScene?.effectiveGeometry else {
+      return .automatic
+    }
+    if view.traitCollection.horizontalSizeClass == .regular
+      || effectiveGeometry.interfaceOrientation.isLandscape
+    {
+      return .disabled
+    }
+    return .automatic
+  }
+
   override public func viewDidLoad() {
     super.viewDidLoad()
     view.backgroundColor = UIColor(braveSystemName: .containerBackground)
@@ -1058,7 +1097,7 @@ public class BrowserViewController: UIViewController {
     // Add views
     view.addSubview(webViewContainerBackdrop)
     view.addSubview(webViewContainer)
-    header.expandedBarStackView.addArrangedSubview(topToolbar)
+    header.barContentView = topToolbar
     header.collapsedBarContainerView.addSubview(collapsedURLBarView)
 
     addChild(tabsBar)
@@ -1144,7 +1183,7 @@ public class BrowserViewController: UIViewController {
     }
 
     func observeAdblockChangeForDataSavedP3A(from oldValue: Int) {
-      let stats = BraveGlobalShieldStats.shared
+      let stats = shieldStats
       withObservationTracking {
         let newValue = stats.adblock
         let change = newValue - oldValue
@@ -1159,7 +1198,7 @@ public class BrowserViewController: UIViewController {
       }
     }
 
-    observeAdblockChangeForDataSavedP3A(from: BraveGlobalShieldStats.shared.adblock)
+    observeAdblockChangeForDataSavedP3A(from: shieldStats.adblock)
 
     KeyboardHelper.defaultHelper.addDelegate(self)
     UNUserNotificationCenter.current().delegate = self
@@ -1399,7 +1438,7 @@ public class BrowserViewController: UIViewController {
 
   private func setupConstraints() {
     toolbarLayoutGuide.snp.makeConstraints {
-      self.toolbarTopConstraint = $0.top.equalTo(view.safeArea.top).constraint
+      self.toolbarTopConstraint = $0.top.equalTo(view).constraint
       self.toolbarBottomConstraint = $0.bottom.equalTo(view).constraint
       $0.leading.trailing.equalTo(view)
     }
@@ -1456,6 +1495,12 @@ public class BrowserViewController: UIViewController {
       )
     }
 
+    // The header is moved upwards while collapsing which alters its safe area and layout regions, so
+    // only update the insets of its contents while it is fully expanded
+    if !isUsingBottomBar, header.frame.minY == view.bounds.minY {
+      header.updateContentInsets()
+    }
+
     toolbarVisibilityViewModel.transitionDistance =
       header.expandedBarStackView.bounds.height - header.collapsedBarContainerView.bounds.height
     // Since the height of the WKWebView changes while collapsing we need to use a stable value to determine
@@ -1463,8 +1508,11 @@ public class BrowserViewController: UIViewController {
     // that safe area
     toolbarVisibilityViewModel.minimumCollapsableContentHeight =
       view.bounds.height - view.safeAreaInsets.top
+    // When using a top bar the header extends to the top edge of the screen, so exclude the space
+    // above its contents
     toolbarVisibilityViewModel.minimumCollapsableTransitionDistance =
-      header.bounds.height + footer.bounds.height
+      header.bounds.height - (isUsingBottomBar ? 0 : header.contentInsets.top)
+      + footer.bounds.height
 
     if #available(iOS 26.0, *) {
       updateWebViewObscuredInsets()
@@ -1637,7 +1685,7 @@ public class BrowserViewController: UIViewController {
         make.left.right.equalTo(self.view)
 
         if self.isUsingBottomBar {
-          make.top.equalTo(self.readerModeBar?.snp.bottom ?? self.toolbarLayoutGuide.snp.top)
+          make.top.equalTo(self.readerModeBar?.snp.bottom ?? self.view.safeArea.top)
         } else {
           make.top.equalTo(self.readerModeBar?.snp.bottom ?? self.header.snp.bottom)
         }
@@ -1704,7 +1752,7 @@ public class BrowserViewController: UIViewController {
     // The home controller may change sizes if we tap the URL bar while on about:home.
     pageOverlayLayoutGuide.snp.remakeConstraints { make in
       if self.isUsingBottomBar {
-        make.top.equalTo(readerModeBar?.snp.bottom ?? self.toolbarLayoutGuide)
+        make.top.equalTo(readerModeBar?.snp.bottom ?? self.view.safeArea.top)
       } else {
         make.top.equalTo(readerModeBar?.snp.bottom ?? self.header.snp.bottom)
       }
@@ -1757,6 +1805,7 @@ public class BrowserViewController: UIViewController {
         dataSource: backgroundDataSource,
         feedDataSource: feedDataSource,
         rewards: rewards,
+        shieldStats: shieldStats,
         privateBrowsingManager: privateBrowsingManager
       )
       // Donate NewTabPage Activity For Custom Suggestions
@@ -3282,7 +3331,7 @@ extension BrowserViewController: UIScreenshotServiceDelegate {
     rect.origin.y = scrollView.contentSize.height - rect.height - scrollView.contentOffset.y
 
     do {
-      let data = try await tab.createFullPagePDF()
+      let data = try await tab.createPDF(rect: .null)
       return (data, 0, data != nil ? rect : .zero)
     } catch {
       return (nil, 0, .zero)

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/color/chrome_color_provider_utils.cc b/chrome/browser/ui/color/chrome_color_provider_utils.cc
-index e9cebbea216a51872a7a830f555580619a36d053..a7919be71567ae3293879b4513a8f4fe8863c4fc 100644
+index f71a33d1902483f76eb145d4fba48cd4406a6f43..98dc051f70f6273721d0073ad7a3f91a13986a7c 100644
 --- a/chrome/browser/ui/color/chrome_color_provider_utils.cc
 +++ b/chrome/browser/ui/color/chrome_color_provider_utils.cc
-@@ -145,6 +145,7 @@ bool ShouldApplyHighContrastColors(const ui::ColorProviderKey& key) {
+@@ -156,6 +156,7 @@ bool ShouldApplyHighContrastColors(const ui::ColorProviderKey& key) {
  }
  
  bool ShouldApplyChromeMaterialOverrides(const ui::ColorProviderKey& key) {

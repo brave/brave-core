@@ -44,11 +44,13 @@
 #include "brave/browser/ai_chat/tab_tracker_service_factory.h"
 #include "brave/browser/brave_stats/first_run_util.h"
 #include "brave/browser/ui/webui/ai_chat/ai_chat_ui_page_handler.h"
+#include "brave/browser/ui/webui/ai_chat/dictation_handler.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_service.h"
 #include "brave/components/ai_chat/core/browser/bookmarks_page_handler.h"
 #include "brave/components/ai_chat/core/browser/history_ui_handler.h"
 #include "brave/components/ai_chat/core/browser/tab_tracker_service.h"
 #include "brave/components/ai_chat/core/common/features.h"
+#include "brave/components/ai_chat/core/common/mojom/dictation.mojom.h"
 #include "chrome/browser/bookmarks/bookmark_model_factory.h"
 #endif
 
@@ -292,6 +294,13 @@ void BraveNewTabPageUI::BindInterface(
       HistoryServiceFactory::GetForProfile(profile,
                                            ServiceAccessType::EXPLICIT_ACCESS));
   CHECK(history_ui_handler_);
+}
+
+void BraveNewTabPageUI::BindInterface(
+    mojo::PendingReceiver<ai_chat::mojom::DictationHandler> pending_receiver) {
+  dictation_handler_ = std::make_unique<ai_chat::DictationHandler>(
+      *Profile::FromWebUI(web_ui()), *g_browser_process->local_state(),
+      std::move(pending_receiver));
 }
 #endif  // BUILDFLAG(ENABLE_AI_CHAT)
 

@@ -29,7 +29,7 @@ class FaviconTabHelper: TabObserver {
 
   var displayFavicon: Favicon? {
     guard let tab else { return nil }
-    if let url = tab.visibleURL, url.isNewTabURL {
+    if let url = tab.visibleURL, url.isBraveApplicationURL {
       return Favicon(
         image: UIImage(sharedNamed: "brave.logo"),
         isMonogramImage: false,

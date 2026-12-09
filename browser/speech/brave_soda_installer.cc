@@ -5,12 +5,15 @@
 
 #include "brave/browser/speech/brave_soda_installer.h"
 
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include "base/check.h"
 #include "base/files/file_path.h"
 #include "base/functional/bind.h"
+#include "brave/components/local_ai/core/on_device_speech_locales.h"
 #include "brave/components/local_ai/core/on_device_speech_models_component_installer.h"
 #include "brave/components/local_ai/core/utils.h"
 #include "chrome/browser/browser_process.h"
@@ -29,28 +32,47 @@ BraveSodaInstaller::~BraveSodaInstaller() {
 void BraveSodaInstaller::InstallLanguage(std::string_view language,
                                          PrefService* global_prefs) {
   // Safe to return early in both cases. The only caller that waits on a reply,
-  // `OnDeviceSpeechRecognitionImpl::Install`, never calls in for either.
-  if (!IsLanguageEnabled(language) ||
-      local_ai::OnDeviceSpeechModelsState::GetInstance()->IsModelInstalled(
-          local_ai::OnDeviceSpeechModel::kEnglish)) {
+  // `OnDeviceSpeechRecognitionImpl::Install`, waits for neither: it refuses a
+  // language that is not enabled, and it does not wait for an installed one.
+  if (!IsLanguageEnabled(language)) {
     return;
   }
-
+  const local_ai::OnDeviceSpeechLocale* locale =
+      local_ai::ResolveOnDeviceSpeechLocale(language);
+  // Safe: `IsLanguageEnabled` is true only for the tag of a locale.
+  CHECK(locale);
+  if (local_ai::GetInstalledOnDeviceSpeechModelForLocale(*locale)) {
+    return;
+  }
+  const std::optional<local_ai::OnDeviceSpeechModel> enabled =
+      local_ai::GetEnabledOnDeviceSpeechModel(g_browser_process->local_state());
+  // Fail when no model is enabled, or when the enabled model does not serve
+  // `locale`.
+  if (!enabled ||
+      !local_ai::OnDeviceSpeechModelServesLocale(*enabled, *locale)) {
+    NotifyOnSodaInstallError(GetLanguageCode(locale->tag),
+                             ErrorCode::kUnspecifiedError);
+    return;
+  }
   local_ai::MaybeRegisterOnDeviceSpeechModelsComponent(
-      local_ai::OnDeviceSpeechModel::kEnglish,
+      *enabled,
       base::BindOnce(&BraveSodaInstaller::OnSpeechModelInstallFinished,
-                     weak_factory_.GetWeakPtr()));
+                     weak_factory_.GetWeakPtr(), *locale));
 }
 
 std::vector<std::string> BraveSodaInstaller::GetLiveCaptionEnabledLanguages()
     const {
-  // Brave's model serves English only, and only while Brave may install it.
-  // `SpeechRecognition.install()` rejects anything outside this list before it
-  // reaches `InstallLanguage`.
-  if (!local_ai::CanOfferOnDeviceSpeech(g_browser_process->local_state())) {
-    return {};
+  // The locales whose model Brave can offer. `SpeechRecognition.install()`
+  // refuses the other languages before it calls `InstallLanguage`.
+  std::vector<std::string> names;
+  for (const local_ai::OnDeviceSpeechLocale& locale :
+       local_ai::GetOnDeviceSpeechLocales()) {
+    if (local_ai::CanOfferOnDeviceSpeechModel(g_browser_process->local_state(),
+                                              locale.model)) {
+      names.emplace_back(locale.tag);
+    }
   }
-  return {GetLanguageName(LanguageCode::kEnUs)};
+  return names;
 }
 
 std::vector<std::string> BraveSodaInstaller::GetAvailableLanguages() const {
@@ -66,31 +88,39 @@ base::FilePath BraveSodaInstaller::GetLanguagePath(
   return base::FilePath();
 }
 
-void BraveSodaInstaller::OnSpeechModelInstallFinished(bool success) {
+void BraveSodaInstaller::OnSpeechModelInstallFinished(
+    const local_ai::OnDeviceSpeechLocale& locale,
+    bool success) {
   // A model arriving is reported from `OnSpeechModelDirChanged`, whether or
   // not a request of ours brought it.
   if (!success) {
-    NotifyOnSodaInstallError(LanguageCode::kEnUs, ErrorCode::kUnspecifiedError);
+    NotifyOnSodaInstallError(GetLanguageCode(locale.tag),
+                             ErrorCode::kUnspecifiedError);
   }
 }
 
 void BraveSodaInstaller::OnSpeechModelDirChanged(
     local_ai::OnDeviceSpeechModel model,
     const base::FilePath& model_dir) {
-  // Only the English model serves a language for now.
-  if (model != local_ai::OnDeviceSpeechModel::kEnglish) {
-    return;
-  }
+  // Brave ships no SODA binary. A model on disk takes its place, because
+  // `install()` also waits for the binary.
+  soda_binary_installed_ = local_ai::OnDeviceSpeechModelsState::GetInstance()
+                               ->GetInstalledModel()
+                               .has_value();
 
-  if (model_dir.empty()) {
-    soda_binary_installed_ = false;
-    installed_languages_.erase(LanguageCode::kEnUs);
-    return;
+  // Updates the locales that the model on disk serves, and reports each locale
+  // that becomes installed.
+  for (const local_ai::OnDeviceSpeechLocale& locale :
+       local_ai::GetOnDeviceSpeechLocales()) {
+    const LanguageCode language_code = GetLanguageCode(locale.tag);
+    if (!local_ai::GetInstalledOnDeviceSpeechModelForLocale(locale)) {
+      installed_languages_.erase(language_code);
+      continue;
+    }
+    if (installed_languages_.insert(language_code).second) {
+      NotifyOnSodaInstalled(language_code);
+    }
   }
-
-  soda_binary_installed_ = true;
-  installed_languages_.insert(LanguageCode::kEnUs);
-  NotifyOnSodaInstalled(LanguageCode::kEnUs);
 }
 
 }  // namespace speech

@@ -12,7 +12,7 @@
 [package]
 edition = "2018"
 name = "ipnet"
-version = "2.11.0"
+version = "2.12.3"
 authors = ["Kris Price <kris@krisprice.nz>"]
 build = false
 autolib = false
@@ -34,17 +34,55 @@ categories = ["network-programming"]
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/krisprice/ipnet"
 
+[features]
+alloc = []
+default = ["std"]
+heapless = [
+    "dep:heapless",
+    "serde",
+]
+json = [
+    "schemars08",
+    "serde",
+]
+schemars = ["schemars08"]
+schemars08 = ["dep:schemars08"]
+schemars1 = ["dep:schemars1"]
+ser_as_str = ["dep:heapless"]
+serde = ["dep:serde"]
+std = ["alloc"]
+
 [lib]
 name = "ipnet"
 path = "src/lib.rs"
+
+[[test]]
+name = "heapless"
+path = "tests/heapless.rs"
+
+[[test]]
+name = "ipv6_compression"
+path = "tests/ipv6_compression.rs"
+
+[[test]]
+name = "schemars"
+path = "tests/schemars.rs"
 
 [dependencies.heapless]
 version = "0"
 optional = true
 
-[dependencies.schemars]
+[dependencies.schemars08]
 version = "0.8"
 optional = true
+default-features = false
+package = "schemars"
+
+[dependencies.schemars1]
+version = "1"
+optional = true
+default-features = false
+package = "schemars"
 
 [dependencies.serde]
 version = "1"
@@ -53,17 +91,15 @@ optional = true
 default-features = false
 package = "serde"
 
-[dev-dependencies.serde_test]
+[dev-dependencies.allocation-counter]
+version = "0.8"
+
+[dev-dependencies.jsonschema]
+version = "0.33"
+default-features = false
+
+[dev-dependencies.serde_json]
 version = "1"
 
-[features]
-default = ["std"]
-json = [
-    "serde",
-    "schemars",
-]
-ser_as_str = ["heapless"]
-std = []
-
-[badges.travis-ci]
-repository = "krisprice/ipnet"
+[dev-dependencies.serde_test]
+version = "1"

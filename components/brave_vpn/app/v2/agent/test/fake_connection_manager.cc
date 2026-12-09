@@ -5,14 +5,22 @@
 
 #include "brave/components/brave_vpn/app/v2/agent/test/fake_connection_manager.h"
 
+#include <memory>
+
 #include "base/functional/bind.h"
 #include "base/location.h"
+#include "base/notreached.h"
 #include "base/task/sequenced_task_runner.h"
+#include "brave/components/brave_vpn/app/v2/agent/connection_api.h"
 #include "mojo/public/cpp/bindings/clone_traits.h"
 
 namespace brave_vpn::v2 {
 
-FakeConnectionManager::FakeConnectionManager() = default;
+FakeConnectionManager::FakeConnectionManager()
+    : ConnectionManager(base::BindRepeating(
+          [](ConnectionApi::Delegate*) -> std::unique_ptr<ConnectionApi> {
+            NOTREACHED();
+          })) {}
 
 FakeConnectionManager::~FakeConnectionManager() = default;
 
@@ -33,8 +41,12 @@ void FakeConnectionManager::GetAllRegions(GetAllRegionsCallback callback) {
       FROM_HERE, base::BindOnce(std::move(callback), mojo::Clone(regions_)));
 }
 
-void FakeConnectionManager::SetSelectedRegion(mojom::VpnRegionPtr region) {
-  last_selected_region_ = std::move(region);
+void FakeConnectionManager::SelectRegion(const std::string& name) {
+  last_selected_region_name_ = name;
+}
+
+void FakeConnectionManager::SelectRegionAutomatically() {
+  ++select_region_automatically_calls_;
 }
 
 void FakeConnectionManager::SetAutoReconnectState(bool enable) {

@@ -7,22 +7,29 @@
 
 #include <memory>
 #include <optional>
+#include <string>
 #include <utility>
+#include <vector>
 
+#include "base/containers/span.h"
 #include "base/files/file_path.h"
 #include "base/files/file_util.h"
 #include "base/files/scoped_temp_dir.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback.h"
+#include "base/location.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/weak_ptr.h"
 #include "base/run_loop.h"
+#include "base/strings/string_view_util.h"
 #include "base/task/sequenced_task_runner.h"
+#include "base/task/thread_pool/thread_pool_instance.h"
 #include "base/test/bind.h"
+#include "base/test/run_until.h"
 #include "base/test/task_environment.h"
 #include "base/test/test_future.h"
 #include "base/time/time.h"
-#include "brave/components/local_ai/core/background_web_contents.h"
+#include "brave/components/background_web_contents/core/background_web_contents.h"
 #include "brave/components/local_ai/core/on_device_speech_models_state.h"
 #include "brave/components/local_ai/core/on_device_speech_recognition.mojom.h"
 #include "chrome/browser/profiles/profile.h"
@@ -35,6 +42,7 @@
 #include "mojo/public/cpp/bindings/receiver.h"
 #include "mojo/public/cpp/bindings/remote.h"
 #include "services/on_device_model/public/mojom/on_device_model.mojom.h"
+#include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
 namespace speech {
@@ -54,6 +62,8 @@ class FakeSpeechRecognitionFactory
   void Init(local_ai::mojom::OrtModelFilesPtr files,
             InitCallback callback) override {
     ++init_count_;
+    last_tokens_ = std::string(base::as_string_view(base::span(files->tokens)));
+    last_model_ = files->model;
     if (on_call_) {
       on_call_.Run();
     }
@@ -65,6 +75,7 @@ class FakeSpeechRecognitionFactory
       mojo::PendingRemote<on_device_model::mojom::AsrStreamResponder> responder)
       override {
     ++created_asr_stream_count_;
+    languages_.push_back(options->language.value_or(""));
     if (on_call_) {
       on_call_.Run();
     }
@@ -78,6 +89,15 @@ class FakeSpeechRecognitionFactory
   void set_init_success(bool success) { init_success_ = success; }
   int init_count() const { return init_count_; }
   int created_asr_stream_count() const { return created_asr_stream_count_; }
+  // The tokens file of the last model loaded, which the fixture fills with the
+  // model's directory name.
+  const std::string& last_tokens() const { return last_tokens_; }
+  // The model that the controller said the last files are.
+  std::optional<local_ai::OnDeviceSpeechModel> last_model() const {
+    return last_model_;
+  }
+  // The language of each stream, in order.
+  const std::vector<std::string>& languages() const { return languages_; }
 
   // Runs on every Init/CreateAsrStream so a test can quit a RunLoop once the
   // counts reach what it is waiting for.
@@ -89,6 +109,9 @@ class FakeSpeechRecognitionFactory
   bool init_success_ = true;
   int init_count_ = 0;
   int created_asr_stream_count_ = 0;
+  std::string last_tokens_;
+  std::optional<local_ai::OnDeviceSpeechModel> last_model_;
+  std::vector<std::string> languages_;
   base::RepeatingClosure on_call_;
   mojo::Receiver<local_ai::mojom::SpeechRecognitionFactory> receiver_{this};
 };
@@ -96,7 +119,8 @@ class FakeSpeechRecognitionFactory
 // Stand-in for the worker's BackgroundWebContents. Needs no renderer; runs an
 // on-destroyed closure so the fixture can observe teardown, and can simulate an
 // unexpected renderer loss.
-class FakeBackgroundWebContents : public local_ai::BackgroundWebContents {
+class FakeBackgroundWebContents
+    : public background_web_contents::BackgroundWebContents {
  public:
   FakeBackgroundWebContents(Delegate* delegate, base::OnceClosure on_destroyed)
       : delegate_(delegate), on_destroyed_(std::move(on_destroyed)) {}
@@ -111,6 +135,9 @@ class FakeBackgroundWebContents : public local_ai::BackgroundWebContents {
   base::OnceClosure on_destroyed_;
 };
 
+// The same value as the private `kIdleTimeout` of the controller.
+constexpr base::TimeDelta kIdleTimeout = base::Seconds(60);
+
 }  // namespace
 
 class OnDeviceSpeechRecognitionControllerTest : public testing::Test {
@@ -124,6 +151,13 @@ class OnDeviceSpeechRecognitionControllerTest : public testing::Test {
     Session(Session&&) = default;
     Session& operator=(Session&&) = default;
     ~Session() = default;
+
+    // Closes all the pipes, as the engine does at the end of a recognition.
+    void Reset() {
+      session.reset();
+      input.reset();
+      responder_receiver.reset();
+    }
 
     mojo::Remote<local_ai::mojom::AsrSession> session;
     mojo::Remote<on_device_model::mojom::AsrStreamInput> input;
@@ -147,16 +181,20 @@ class OnDeviceSpeechRecognitionControllerTest : public testing::Test {
     controller_.reset();
     // The models state is a process-wide singleton, so clear it to avoid
     // polluting other suites.
-    local_ai::OnDeviceSpeechModelsState::GetInstance()->SetInstallDir(
-        local_ai::OnDeviceSpeechModel::kEnglish, base::FilePath());
+    auto* state = local_ai::OnDeviceSpeechModelsState::GetInstance();
+    state->SetInstallDir(local_ai::OnDeviceSpeechModel::kEnglish,
+                         base::FilePath());
+    state->SetInstallDir(local_ai::OnDeviceSpeechModel::kMultilingual,
+                         base::FilePath());
   }
 
   // Injected BackgroundWebContents factory. Three modes drive the states the
   // production async pipeline produces: synchronous success, an async creation
   // failure, and a captured (deferred) reply for stale-reply tests.
   void CreateFakeBwc(
-      base::WeakPtr<local_ai::BackgroundWebContents::Delegate> delegate,
-      local_ai::BackgroundWebContentsCreatedCallback created) {
+      base::WeakPtr<background_web_contents::BackgroundWebContents::Delegate>
+          delegate,
+      background_web_contents::BackgroundWebContentsCreatedCallback created) {
     ++bwc_created_count_;
     if (capture_created_) {
       // Hold the reply plus delegate so a test can deliver a stale reply after
@@ -171,9 +209,10 @@ class OnDeviceSpeechRecognitionControllerTest : public testing::Test {
       // Start() finishes queuing before the teardown happens.
       base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
           FROM_HERE,
-          base::BindOnce(std::move(created),
-                         std::unique_ptr<local_ai::BackgroundWebContents>(),
-                         nullptr));
+          base::BindOnce(
+              std::move(created),
+              std::unique_ptr<background_web_contents::BackgroundWebContents>(),
+              nullptr));
       return;
     }
     std::move(created).Run(MakeFakeBwc(delegate, &last_bwc_), &otr_profile_);
@@ -182,36 +221,51 @@ class OnDeviceSpeechRecognitionControllerTest : public testing::Test {
   // Builds a fake worker BackgroundWebContents that nulls `*tracker` when the
   // controller drops it, so a test can observe teardown.
   std::unique_ptr<FakeBackgroundWebContents> MakeFakeBwc(
-      base::WeakPtr<local_ai::BackgroundWebContents::Delegate> delegate,
+      base::WeakPtr<background_web_contents::BackgroundWebContents::Delegate>
+          delegate,
       raw_ptr<FakeBackgroundWebContents>* tracker) {
     auto bwc = std::make_unique<FakeBackgroundWebContents>(
         delegate.get(),
         base::BindOnce(
-            [](raw_ptr<FakeBackgroundWebContents>* ref) { *ref = nullptr; },
-            tracker));
+            [](raw_ptr<FakeBackgroundWebContents>* ref, int* destroyed_count) {
+              *ref = nullptr;
+              ++*destroyed_count;
+            },
+            tracker, &bwc_destroyed_count_));
     *tracker = bwc.get();
     return bwc;
   }
 
-  void SetInstalled(bool installed) {
+  void SetInstalled(bool installed,
+                    local_ai::OnDeviceSpeechModel model =
+                        local_ai::OnDeviceSpeechModel::kEnglish) {
     auto* state = local_ai::OnDeviceSpeechModelsState::GetInstance();
     if (!installed) {
-      state->SetInstallDir(local_ai::OnDeviceSpeechModel::kEnglish,
-                           base::FilePath());
+      state->SetInstallDir(model, base::FilePath());
       return;
     }
-    state->SetInstallDir(local_ai::OnDeviceSpeechModel::kEnglish,
-                         temp_dir_.GetPath());
-    base::FilePath model_dir =
-        state->GetModelDir(local_ai::OnDeviceSpeechModel::kEnglish);
+    // The registrars keep at most one model on disk. Thus `model` replaces the
+    // model on disk before it.
+    for (local_ai::OnDeviceSpeechModel other :
+         {local_ai::OnDeviceSpeechModel::kEnglish,
+          local_ai::OnDeviceSpeechModel::kMultilingual}) {
+      if (other != model) {
+        state->SetInstallDir(other, base::FilePath());
+      }
+    }
+    state->SetInstallDir(model, temp_dir_.GetPath());
+    base::FilePath model_dir = state->GetModelDir(model);
     ASSERT_TRUE(base::CreateDirectory(model_dir));
     // ReadNemotronOrtFiles only needs these to exist and be non-empty; the
     // contents are ignored by the fake factory's Init.
     for (const char* name :
          {"encoder.onnx", "encoder.onnx.data", "decoder_joint.onnx",
-          "decoder_joint.onnx.data", "filterbank.bin", "tokens.txt"}) {
+          "decoder_joint.onnx.data", "filterbank.bin"}) {
       ASSERT_TRUE(base::WriteFile(model_dir.AppendASCII(name), "x"));
     }
+    // Tells the fake factory which model it loaded.
+    ASSERT_TRUE(base::WriteFile(model_dir.AppendASCII("tokens.txt"),
+                                local_ai::GetModelDirName(model)));
   }
 
   // Acts as the worker WebUI: registers the given factory so the browser can
@@ -271,14 +325,29 @@ class OnDeviceSpeechRecognitionControllerTest : public testing::Test {
     return s;
   }
 
+  // Registers `factory` as the new worker. Expects it to load `model` and to
+  // get only the stream in `language`.
+  void ExpectNewWorker(FakeSpeechRecognitionFactory& factory,
+                       local_ai::OnDeviceSpeechModel model,
+                       const std::string& language,
+                       const base::Location& location = FROM_HERE) {
+    SCOPED_TRACE(location.ToString());
+    RegisterFactoryWith(factory);
+    WaitForCreatedAsrStreams(factory, 1);
+    EXPECT_EQ(local_ai::GetModelDirName(model), factory.last_tokens());
+    EXPECT_EQ(model, factory.last_model());
+    EXPECT_THAT(factory.languages(), testing::ElementsAre(language));
+  }
+
   // Acts as the engine: takes an AsrSession and starts one recognition.
-  Session StartSession() {
+  Session StartSession(std::optional<std::string> language = std::nullopt) {
     Session s;
     s.session.Bind(controller_->GetAsrSession());
     mojo::PendingRemote<on_device_model::mojom::AsrStreamResponder> responder;
     s.responder_receiver = responder.InitWithNewPipeAndPassReceiver();
-    s.session->Start(on_device_model::mojom::AsrStreamOptions::New(),
-                     s.input.BindNewPipeAndPassReceiver(),
+    auto options = on_device_model::mojom::AsrStreamOptions::New();
+    options->language = std::move(language);
+    s.session->Start(std::move(options), s.input.BindNewPipeAndPassReceiver(),
                      std::move(responder));
     s.session.FlushForTesting();
     return s;
@@ -314,9 +383,12 @@ class OnDeviceSpeechRecognitionControllerTest : public testing::Test {
   // When set, CreateFakeBwc captures the reply plus delegate instead of
   // completing creation, so a test can deliver a stale reply later.
   bool capture_created_ = false;
-  base::WeakPtr<local_ai::BackgroundWebContents::Delegate> captured_delegate_;
-  local_ai::BackgroundWebContentsCreatedCallback captured_created_;
+  base::WeakPtr<background_web_contents::BackgroundWebContents::Delegate>
+      captured_delegate_;
+  background_web_contents::BackgroundWebContentsCreatedCallback
+      captured_created_;
   int bwc_created_count_ = 0;
+  int bwc_destroyed_count_ = 0;
   std::unique_ptr<OnDeviceSpeechRecognitionController> controller_;
 };
 
@@ -337,6 +409,8 @@ TEST_F(OnDeviceSpeechRecognitionControllerTest,
   RegisterFactory();
   WaitForCreatedAsrStreams(fake_factory_, 2);
   EXPECT_EQ(1, fake_factory_.init_count());
+  EXPECT_EQ(local_ai::OnDeviceSpeechModel::kEnglish,
+            fake_factory_.last_model());
   EXPECT_EQ(2, fake_factory_.created_asr_stream_count());
 
   // A session started on the now-ready worker is forwarded immediately, with
@@ -344,6 +418,120 @@ TEST_F(OnDeviceSpeechRecognitionControllerTest,
   Session s3 = StartSession();
   WaitForCreatedAsrStreams(fake_factory_, 3);
   EXPECT_EQ(1, bwc_created_count_);
+}
+
+// The worker starts with the model of the first session's locale, and gets the
+// locale's tag, not the page's tag.
+TEST_F(OnDeviceSpeechRecognitionControllerTest,
+       StartsWithTheModelAndTagOfTheSessionsLocale) {
+  SetInstalled(true, local_ai::OnDeviceSpeechModel::kMultilingual);
+  Session s = StartSession("de-AT");
+  ExpectNewWorker(fake_factory_, local_ai::OnDeviceSpeechModel::kMultilingual,
+                  "de-DE");
+}
+
+// While another session is connected, a session for the other model is
+// refused. The worker keeps its model, and gets no stream for the refused
+// session.
+TEST_F(OnDeviceSpeechRecognitionControllerTest,
+       SessionForTheOtherModelIsRefusedWhileAnotherIsConnected) {
+  Session english = DriveToReady();
+  SetInstalled(true, local_ai::OnDeviceSpeechModel::kMultilingual);
+
+  Session multilingual = StartSession("es-ES");
+  WaitForDisconnect(multilingual.input);
+  EXPECT_EQ(0, bwc_destroyed_count_);
+  EXPECT_THAT(fake_factory_.languages(), testing::ElementsAre("en-US"));
+}
+
+// An English session uses the multilingual model when it is the model on disk,
+// and the worker gets the tag of the English locale.
+TEST_F(OnDeviceSpeechRecognitionControllerTest,
+       EnglishSessionUsesTheMultilingualModelOnDisk) {
+  SetInstalled(true, local_ai::OnDeviceSpeechModel::kMultilingual);
+  Session s = StartSession("en-GB");
+  // The session has a model, so it starts a worker.
+  ASSERT_EQ(1, bwc_created_count_);
+  ExpectNewWorker(fake_factory_, local_ai::OnDeviceSpeechModel::kMultilingual,
+                  "en-US");
+}
+
+// Once the sessions of the first model ended, a session for the other model
+// stops the worker, so that its model leaves memory, and gets a new worker with
+// the other model. That worker idles out after the session ends.
+TEST_F(OnDeviceSpeechRecognitionControllerTest,
+       SessionForTheOtherModelGetsANewWorkerUntilItEnds) {
+  Session english = DriveToReady();
+  SetInstalled(true, local_ai::OnDeviceSpeechModel::kMultilingual);
+  english.Reset();
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return controller_->asr_session_count_for_testing() == 0; }));
+
+  Session multilingual = StartSession("es-ES");
+  ASSERT_EQ(1, bwc_destroyed_count_);
+  FakeSpeechRecognitionFactory multilingual_factory;
+  ExpectNewWorker(multilingual_factory,
+                  local_ai::OnDeviceSpeechModel::kMultilingual, "es-ES");
+
+  multilingual.Reset();
+  task_environment_.FastForwardBy(kIdleTimeout + base::Seconds(1));
+  EXPECT_EQ(nullptr, last_bwc_.get());
+}
+
+// An English session ends while the controller waits for the read of the
+// English model files. Then a Spanish session stops worker 1 and gets worker 2.
+// The English `OnOrtFilesRead()` is dropped, so worker 2 loads only the
+// multilingual model.
+TEST_F(OnDeviceSpeechRecognitionControllerTest,
+       SessionForTheOtherModelStopsTheWorkerBeforeTheReadResult) {
+  SetInstalled(true);
+
+  // Worker 1 starts. The English session ends before worker 1 is ready.
+  Session english = StartSession();
+  english.Reset();
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return controller_->asr_session_count_for_testing() == 0; }));
+
+  // Worker 1 registers its factory, and the controller posts the English read.
+  // From here until worker 2's factory is bound, the test runs no loop, because
+  // a loop can run the English `OnOrtFilesRead()`. Thus it calls the controller
+  // directly.
+  controller_->RegisterFactory(fake_factory_.BindRemote());
+  // The multilingual model arrives. It also serves English, so it arrives only
+  // now, after worker 1 started with the English model.
+  SetInstalled(true, local_ai::OnDeviceSpeechModel::kMultilingual);
+
+  // Start the Spanish session directly, not with StartSession(). It is the only
+  // connected session, so Start() stops worker 1, and StopWorker() makes the
+  // weak pointer of the English `OnOrtFilesRead()` invalid.
+  Session spanish;
+  spanish.session.Bind(controller_->GetAsrSession());
+  mojo::PendingRemote<on_device_model::mojom::AsrStreamResponder> responder;
+  spanish.responder_receiver = responder.InitWithNewPipeAndPassReceiver();
+  auto options = on_device_model::mojom::AsrStreamOptions::New();
+  options->language = "es-ES";
+  controller_->Start(std::move(options),
+                     spanish.input.BindNewPipeAndPassReceiver(),
+                     std::move(responder));
+  ASSERT_EQ(1, bwc_destroyed_count_)
+      << "Start() for the other model must stop worker 1 while the controller "
+         "waits for the English read result.";
+
+  // Let the English read end on the thread pool. FlushForTesting() only waits
+  // for the thread pool, so the English `OnOrtFilesRead()` stays first in the
+  // main-thread queue. Then bind worker 2's factory, so that the
+  // `factory_.is_bound()` check in `OnOrtFilesRead()` passes. The loop then
+  // runs the English `OnOrtFilesRead()` before worker 2 gets the Spanish
+  // stream, and only the invalid weak pointer can drop it.
+  base::ThreadPoolInstance::Get()->FlushForTesting();
+  FakeSpeechRecognitionFactory multilingual_factory;
+  controller_->RegisterFactory(multilingual_factory.BindRemote());
+  WaitForCreatedAsrStreams(multilingual_factory, 1);
+  EXPECT_EQ(1, multilingual_factory.init_count());
+  EXPECT_EQ(
+      local_ai::GetModelDirName(local_ai::OnDeviceSpeechModel::kMultilingual),
+      multilingual_factory.last_tokens());
+  EXPECT_THAT(multilingual_factory.languages(), testing::ElementsAre("es-ES"));
 }
 
 // ---------- Error and edge handling ----------
@@ -358,6 +546,18 @@ TEST_F(OnDeviceSpeechRecognitionControllerTest,
   // The session's audio pipe is dropped, surfacing as a failure to the engine.
   WaitForDisconnect(s.input);
   EXPECT_FALSE(s.input.is_connected());
+}
+
+// A session in a language that no model serves, or whose model is not
+// installed, starts no worker, and its pipes are dropped.
+TEST_F(OnDeviceSpeechRecognitionControllerTest,
+       StartWithoutAModelForItsLanguageDropsSessionNoBoot) {
+  SetInstalled(true);
+  Session unserved = StartSession("pl-PL");
+  Session not_installed = StartSession("es-ES");
+  EXPECT_EQ(0, bwc_created_count_);
+  WaitForDisconnect(unserved.input);
+  WaitForDisconnect(not_installed.input);
 }
 
 // A worker whose environment fails to come up tears down, drops the queued
@@ -496,8 +696,8 @@ TEST_F(OnDeviceSpeechRecognitionControllerTest, StartupTimeoutTearsDown) {
 }
 
 // A creation reply from a torn-down cycle must not land in a later cycle and
-// adopt a stale worker. TearDown()'s InvalidateWeakPtrs() drops the reply; the
-// state check alone is insufficient because the later cycle is also
+// adopt a stale worker. StopWorker()'s InvalidateWeakPtrs() drops the reply;
+// the state check alone is insufficient because the later cycle is also
 // kRendererStarting.
 TEST_F(OnDeviceSpeechRecognitionControllerTest, StaleBwcCreationReplyDropped) {
   SetInstalled(true);
@@ -678,10 +878,14 @@ TEST_F(OnDeviceSpeechRecognitionControllerTest,
   ASSERT_NE(nullptr, last_bwc_.get());
 
   // Dropping the last AsrSession arms the idle timer. FastForwardBy runs the
-  // immediate disconnect task first, arming the timer, then advances past the
-  // 60s idle timeout so it fires.
+  // immediate disconnect task first, arming the timer. The worker stays up
+  // until the idle timeout fires.
   s.session.reset();
-  task_environment_.FastForwardBy(base::Seconds(61));
+  // At kIdleTimeout - 1s, the worker is still up.
+  task_environment_.FastForwardBy(kIdleTimeout - base::Seconds(1));
+  EXPECT_NE(nullptr, last_bwc_.get());
+  // At kIdleTimeout + 1s, the worker is gone.
+  task_environment_.FastForwardBy(base::Seconds(2));
   EXPECT_EQ(nullptr, last_bwc_.get());
 }
 
@@ -698,7 +902,7 @@ TEST_F(OnDeviceSpeechRecognitionControllerTest, NewSessionCancelsIdleTimeout) {
   mojo::Remote<local_ai::mojom::AsrSession> reconnect(
       controller_->GetAsrSession());
 
-  task_environment_.FastForwardBy(base::Seconds(61));
+  task_environment_.FastForwardBy(kIdleTimeout + base::Seconds(1));
   EXPECT_NE(nullptr, last_bwc_.get());
 }
 
@@ -713,12 +917,12 @@ TEST_F(OnDeviceSpeechRecognitionControllerTest,
 
   // Dropping one of two sessions does not arm the timer.
   s1.session.reset();
-  task_environment_.FastForwardBy(base::Seconds(61));
+  task_environment_.FastForwardBy(kIdleTimeout + base::Seconds(1));
   EXPECT_NE(nullptr, last_bwc_.get());
 
   // Dropping the last session arms it, and the worker tears down.
   s2.session.reset();
-  task_environment_.FastForwardBy(base::Seconds(61));
+  task_environment_.FastForwardBy(kIdleTimeout + base::Seconds(1));
   EXPECT_EQ(nullptr, last_bwc_.get());
 }
 

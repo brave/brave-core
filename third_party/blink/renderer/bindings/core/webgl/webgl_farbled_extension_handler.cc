@@ -7,11 +7,8 @@
 
 #include <array>
 
-#include "base/check.h"
 #include "base/check_is_test.h"
-#include "base/feature_list.h"
 #include "base/no_destructor.h"
-#include "third_party/blink/public/common/features.h"
 
 namespace blink {
 
@@ -71,9 +68,6 @@ WebGLFarbledExtensionHandler::~WebGLFarbledExtensionHandler() = default;
 // static
 std::unique_ptr<WebGLFarbledExtensionHandler>
 WebGLFarbledExtensionHandler::CreateHandler(const uint64_t seed) {
-  DCHECK(base::FeatureList::IsEnabled(
-      blink::features::kWebGLBalancedFingerprintingProtection));
-
   const auto& fake_extension_list = GetFakeSupportedExtensions();
   const size_t fake_index =
       static_cast<size_t>(seed % fake_extension_list.size());

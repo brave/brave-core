@@ -1,0 +1,9 @@
+<html><head><title>cross-site iframe test</title></head>
+<body>
+<!--
+  The iframe is served from a different site (b.com) than the parent page
+  (a.com). This only works if the CrossSiteRedirector is running on the
+  embedded test server and the host_resolver is set up to handle those hosts.
+-->
+<iframe src="/cross-site/b.com/simple.html" id="test"></iframe>
+</body></html>

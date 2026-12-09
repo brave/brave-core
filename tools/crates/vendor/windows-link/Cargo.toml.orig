@@ -1,9 +1,9 @@
 
 [package]
 name = "windows-link"
-version = "0.2.1"
-edition = "2021"
-rust-version = "1.71"
+version = "0.101.0"
+edition = "2024"
+rust-version = "1.85"
 license = "MIT OR Apache-2.0"
 description = "Linking for Windows"
 repository = "https://github.com/microsoft/windows-rs"

@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 The Brave Authors. All rights reserved.
+     This Source Code Form is subject to the terms of the Mozilla Public
+     License, v. 2.0. If a copy of the MPL was not distributed with this file,
+     You can obtain one at https://mozilla.org/MPL/2.0/. -->
+
+<!-- Phone extension popup sheet: a header with the extension's icon, name, settings and close
+     buttons, followed by the popup's web contents. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/extensions_popup_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="56dp"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="4dp">
+
+        <ImageView
+            android:id="@+id/extensions_popup_icon"
+            android:layout_width="@dimen/brave_extensions_menu_sheet_icon_canvas_size"
+            android:layout_height="@dimen/brave_extensions_menu_sheet_icon_canvas_size"
+            android:contentDescription="@null"
+            android:importantForAccessibility="no" />
+
+        <TextView
+            android:id="@+id/extensions_popup_title"
+            style="@style/LargeSemibold"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="?attr/colorOnSurface" />
+
+        <ImageButton
+            android:id="@+id/extensions_popup_settings"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/brave_extensions_popup_settings"
+            android:src="@drawable/ic_settings"
+            android:tint="?attr/colorOnSurfaceVariant" />
+
+        <ImageButton
+            android:id="@+id/extensions_popup_close"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/close"
+            android:src="@drawable/ic_close"
+            android:tint="?attr/colorOnSurfaceVariant" />
+    </LinearLayout>
+
+    <!-- Holds the popup's web contents. Its height follows the popup's size. -->
+    <FrameLayout
+        android:id="@+id/extensions_popup_content"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/brave_extensions_popup_min_height" />
+</LinearLayout>

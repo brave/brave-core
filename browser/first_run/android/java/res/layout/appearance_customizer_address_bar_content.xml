@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 The Brave Authors. All rights reserved.
+     This Source Code Form is subject to the terms of the Mozilla Public
+     License, v. 2.0. If a copy of the MPL was not distributed with this file,
+     You can obtain one at https://mozilla.org/MPL/2.0/. -->
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/appearance_customizer_scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:paddingVertical="16dp"
+    android:background="@drawable/onboarding_card_background"
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:scrollbars="vertical"
+    android:fadeScrollbars="false">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            style="@style/HeadingH4"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp"
+            android:text="@string/appearance_customizer_address_bar_position"
+            android:textColor="@color/schemes_primary"
+            android:accessibilityHeading="true" />
+
+        <org.chromium.components.browser_ui.widget.RadioButtonWithDescriptionLayout
+            android:id="@+id/appearance_customizer_address_bar_position"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:divider="@drawable/appearance_customizer_divider"
+            android:showDividers="middle">
+
+            <org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight
+                android:id="@+id/appearance_customizer_address_bar_bottom"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp"
+                app:backgroundStyle="none"
+                app:primaryText="@string/address_bar_settings_bottom" />
+
+            <org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight
+                android:id="@+id/appearance_customizer_address_bar_top"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="16dp"
+                app:backgroundStyle="none"
+                app:primaryText="@string/address_bar_settings_top" />
+        </org.chromium.components.browser_ui.widget.RadioButtonWithDescriptionLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="2dp"
+            android:background="@color/schemes_surface_container" />
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/appearance_customizer_bottom_toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:paddingHorizontal="16dp"
+            android:paddingVertical="12dp">
+
+            <TextView
+                android:id="@+id/appearance_customizer_bottom_toolbar_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:text="@string/appearance_customizer_show_bottom_toolbar"
+                style="@style/LargeRegular"
+                app:layout_constraintVertical_chainStyle="packed"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toTopOf="@+id/appearance_customizer_bottom_toolbar_summary"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toStartOf="@+id/appearance_customizer_bottom_toolbar_switch" />
+
+            <TextView
+                android:id="@+id/appearance_customizer_bottom_toolbar_summary"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:text="@string/brave_bottom_navigation_toolbar_disabled_summary"
+                style="@style/DefaultRegular"
+                app:layout_constraintTop_toBottomOf="@+id/appearance_customizer_bottom_toolbar_title"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="@+id/appearance_customizer_bottom_toolbar_title"
+                app:layout_constraintEnd_toEndOf="@+id/appearance_customizer_bottom_toolbar_title" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/appearance_customizer_bottom_toolbar_switch"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingStart="16dp"
+                android:background="@null"
+                android:clickable="false"
+                android:focusable="false"
+                android:importantForAccessibility="no"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                tools:ignore="RtlSymmetry" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

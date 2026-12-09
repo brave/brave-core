@@ -72,7 +72,7 @@ source_set("data_sources") {
   ]
 
   deps = [
-    "//brave/brave_domains",
+    "//brave/components/brave_domains",
     "//brave/components/brave_private_cdn",
     "//brave/ios/browser/favicon",
     "//components/favicon/core",

@@ -30,21 +30,50 @@ import json
 import logging
 from pathlib import Path
 import re
-import subprocess
 import sys
 import time
 from typing import TYPE_CHECKING
 
 import gevent
+from google.protobuf import json_format as jsonpb
 
 import config_types
 import engine
 from engine_types import PerGreenletStateRegistry
 import simulation
 from recipe_test_api import TestData
+import recipes_repo
 
 if TYPE_CHECKING:
     import coverage
+
+
+def _local_repos() -> tuple[recipes_repo.RecipesRepo, ...]:
+    """The repositories whose recipes and modules are tested: every one
+    checked out with the engine."""
+    return tuple(recipes_repo.repos())
+
+
+def _module_repos() -> dict[str, recipes_repo.RecipesRepo]:
+    """The repository each module is in, by module name.
+
+    A test id names a module's example by the module's name alone, so module
+    names are unique across the repositories tested together.
+
+    Raises:
+        ValueError: Two repositories have a module of the same name.
+    """
+    found: dict[str, recipes_repo.RecipesRepo] = {}
+    for repo in _local_repos():
+        for module in repo.module_names():
+            if module in found:
+                raise ValueError(
+                    f'recipe module {module!r} is in both the '
+                    f'{found[module].name} and {repo.name} repositories'
+                )
+            found[module] = repo
+    return found
+
 
 # -- Recipe discovery ---------------------------------------------------------
 
@@ -59,19 +88,25 @@ def _is_resource(path: Path) -> bool:
     return any(part.endswith('.resources') for part in path.parts)
 
 
-def _iter_recipe_ids() -> list[str]:
-    """Every candidate recipe id, from `recipes/` and module examples/tests."""
-    root = engine.RECIPES_ROOT
-    ids: list[str] = []
+def _iter_recipe_ids() -> list[tuple[str, recipes_repo.RecipesRepo]]:
+    """Every candidate recipe id, from `recipes/` and module examples/tests,
+    with the repository it is in."""
+    ids: list[tuple[str, recipes_repo.RecipesRepo]] = []
 
-    recipes_root = root / engine.RECIPES_PKG
-    for path in sorted(recipes_root.rglob('*.py')):
-        if path.name == '__init__.py' or _is_resource(path):
-            continue
-        ids.append(path.relative_to(recipes_root).with_suffix('').as_posix())
+    for repo in _local_repos():
+        recipes_root = repo.recipes_dir
+        for path in sorted(recipes_root.rglob('*.py')):
+            if path.name == '__init__.py' or _is_resource(path):
+                continue
+            ids.append(
+                (
+                    path.relative_to(recipes_root).with_suffix('').as_posix(),
+                    repo,
+                )
+            )
 
-    modules_root = root / engine.MODULES_PKG
-    for module in sorted(engine._module_names()):  # pylint: disable=protected-access
+    for module, repo in sorted(_module_repos().items()):
+        modules_root = repo.modules_dir
         for sub in ('examples', 'tests'):
             directory = modules_root / module / sub
             if not directory.is_dir():
@@ -80,7 +115,12 @@ def _iter_recipe_ids() -> list[str]:
                 if path.name == '__init__.py' or _is_resource(path):
                     continue
                 ids.append(
-                    path.relative_to(modules_root).with_suffix('').as_posix()
+                    (
+                        path.relative_to(modules_root)
+                        .with_suffix('')
+                        .as_posix(),
+                        repo,
+                    )
                 )
     return ids
 
@@ -88,8 +128,9 @@ def _iter_recipe_ids() -> list[str]:
 def _testable_recipes() -> list[tuple[str, object]]:
     """(id, module) for every recipe defining both RunSteps and GenTests."""
     recipes = []
-    for recipe_id in _iter_recipe_ids():
-        recipe = engine._import_recipe(recipe_id)  # pylint: disable=protected-access
+    for recipe_id, repo in _iter_recipe_ids():
+        # pylint: disable-next=protected-access
+        recipe = engine._import_recipe(recipe_id, repo)
         if hasattr(recipe, 'RunSteps') and hasattr(recipe, 'GenTests'):
             recipes.append((recipe_id, recipe))
     return recipes
@@ -126,7 +167,7 @@ def _write_expectation(path: Path, text: str) -> None:
 
 def _rel(path: Path) -> str:
     try:
-        return str(path.relative_to(engine.RECIPES_ROOT))
+        return str(path.relative_to(recipes_repo.ENGINE_ROOT))
     except ValueError:
         return str(path)
 
@@ -183,22 +224,21 @@ def _simulate(
     eng = engine._Engine(  # pylint: disable=protected-access
         test=ctx
     )
-    # `failure` becomes the `$result` payload: None on success; a non-infra
-    # failure carries an inner `{'failure': {}}`; an infra failure/exception
-    # carries only `humanReason`.
-    failure: dict | None = None
-    try:
-        eng.run_loaded_recipe(recipe, recipe_id, test_data.properties)
-    except subprocess.CalledProcessError:
-        # A checked step returned non-zero: the recipe failed as designed. The
-        # failing step is the last one the runner recorded before it raised.
-        recorded = ctx.step_runner.recorded_steps
-        name = recorded[-1]['name'] if recorded else '<unknown>'
-        failure = {'failure': {}, 'humanReason': f'Step({name!r}) failed'}
-    except Exception as exc:  # pylint: disable=broad-except
-        # Any other exception is an infra/logic error (bad input, missing dep).
-        failure = {'humanReason': str(exc)}
-    steps = simulation.build_steps(ctx.step_runner, failure)
+    raw_result = eng.run_loaded_recipe(recipe, recipe_id, test_data.properties)
+    import legacy  # Late proto import: `PB` is compiled by the run above.
+
+    # `failure` becomes the `$result` payload, in its legacy `Result` form:
+    # None on success; a non-infra failure carries an inner `{'failure': {}}`;
+    # an infra failure carries only `humanReason`.
+    result = legacy.to_legacy_result(raw_result)
+    failure = (
+        jsonpb.MessageToDict(result.failure)
+        if result.HasField('failure')
+        else None
+    )
+    steps = simulation.build_steps(
+        ctx.step_runner, failure, raw_result.summary_markdown
+    )
     return steps, ctx
 
 
@@ -312,7 +352,6 @@ def _start_coverage() -> coverage.Coverage:
     """
     import coverage  # Local import: only the full-run path needs the wheel.
 
-    root = engine.RECIPES_ROOT
     cov = coverage.Coverage(
         config_file=False,
         data_file=None,
@@ -323,8 +362,9 @@ def _start_coverage() -> coverage.Coverage:
         # recipes-py's own `runner.py`.
         concurrency='gevent',
         include=[
-            str(root / engine.RECIPES_PKG / '*'),
-            str(root / engine.MODULES_PKG / '*'),
+            str(directory / '*')
+            for repo in _local_repos()
+            for directory in (repo.recipes_dir, repo.modules_dir)
         ],
     )
     # `if TYPE_CHECKING:` blocks never execute at runtime; the default
@@ -357,10 +397,9 @@ def _report_coverage(cov: coverage.Coverage) -> bool:
 
 def _uncovered_modules() -> list[str]:
     """Modules with no test coverage at all (no examples/tests, not exempt)."""
-    modules_root = engine.RECIPES_ROOT / engine.MODULES_PKG
     uncovered: list[str] = []
-    for module in sorted(engine._module_names()):  # pylint: disable=protected-access
-        mod_dir = modules_root / module
+    for module, repo in sorted(_module_repos().items()):
+        mod_dir = repo.modules_dir / module
         has_tests = any(
             (mod_dir / sub).is_dir()
             and any(
@@ -370,7 +409,9 @@ def _uncovered_modules() -> list[str]:
         )
         if has_tests:
             continue
-        package = importlib.import_module(f'{engine.MODULES_PKG}.{module}')
+        package = importlib.import_module(
+            recipes_repo.ModuleId(repo.name, module).package
+        )
         if getattr(package, 'DISABLE_STRICT_COVERAGE', False):
             continue
         uncovered.append(module)
@@ -378,12 +419,12 @@ def _uncovered_modules() -> list[str]:
 
 
 def _all_expectation_files() -> list[Path]:
-    root = engine.RECIPES_ROOT
     files: list[Path] = []
-    for base in (engine.RECIPES_PKG, engine.MODULES_PKG):
-        for expect_dir in (root / base).rglob('*.expected'):
-            if expect_dir.is_dir():
-                files.extend(expect_dir.glob('*.json'))
+    for repo in _local_repos():
+        for base in (repo.recipes_dir, repo.modules_dir):
+            for expect_dir in base.rglob('*.expected'):
+                if expect_dir.is_dir():
+                    files.extend(expect_dir.glob('*.json'))
     return files
 
 

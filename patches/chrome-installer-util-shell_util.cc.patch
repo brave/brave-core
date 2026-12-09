@@ -1,5 +1,5 @@
 diff --git a/chrome/installer/util/shell_util.cc b/chrome/installer/util/shell_util.cc
-index 3710cb78f57047096c2f2651739a089f060cd6f8..0b23552e2d22b81f3539684186dae17f22205799 100644
+index c9a4a701a7e69861aa258c1ec3c863d4c48cc421..3efb9658b906dc26b085efa9ebfaf2578dccda79 100644
 --- a/chrome/installer/util/shell_util.cc
 +++ b/chrome/installer/util/shell_util.cc
 @@ -302,6 +302,7 @@ void GetChromeProgIdEntries(

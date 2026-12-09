@@ -22,7 +22,7 @@ Disa funksione mund të mos ofrohen dhe ndryshimet në preferenca nuk do të ruh
 <translation id="8541922081612557424">Rreth Brave</translation>
 <translation id="987734326276404793">Merr sinjalizime për monitorimin e çmimeve me Brave në telefonin tënd</translation>
 <translation id="1203500561924088507">Faleminderit që e instalove. Duhet të rinisësh shfletuesin përpara se të përdorësh <ph name="BUNDLE_NAME"/>.</translation>
-<translation id="1213674046343558619">Një <ph name="IMPORTANT_UPDATE"/> është në pritje. Për ta mbajtur të sigurt shfletimin tënd, Brave do të përditësohet herën tjetër që do të jesh joaktiv për <ph name="IDLE_DURATION"/>.</translation>
+<translation id="1208896746806402915">Ikonë e re, e njëjta shkurtore: Kliko për të bërë pyetje ndërkohë që shfleton me "Kërko" në panelin anësor.</translation>
 <translation id="1232234696885483911">Kur hap "Kërkimin e imazheve", titulli i faqes, URL-ja dhe përmbajtja, duke përfshirë skedarët PDF, do të dërgohen automatikisht te serveri. <ph name="LEARN_MORE"/></translation>
 <translation id="1934377710648094656">Kur je i identifikuar, mund të përdorësh fjalëkalimet dhe më shumë nga "Llogaria jote e Brave" në Brave. Për ta ndryshuar këtë, shko te "Llogaria jote në Brave".</translation>
 <translation id="583633806828413086">Shfaq Gemini në Brave në shiritin e menysë së Mac</translation>
@@ -32,6 +32,7 @@ Disa funksione mund të mos ofrohen dhe ndryshimet në preferenca nuk do të ruh
 <translation id="3256289531845594061">Kur identifikohesh me <ph name="USER_EMAIL"/> në shërbimet e Brave, si p.sh. Gmail ose YouTube, mund të identifikohesh automatikisht në Brave me të njëjtën llogari</translation>
 <translation id="8508169558526580571">Merr Brave në telefonin tënd</translation>
 <translation id="1290883685122687410">Gabim në konfigurim: <ph name="METAINSTALLER_EXIT_CODE"/>. <ph name="WINDOWS_ERROR"/></translation>
+<translation id="9058840494101020071">Butoni "'Kërko' në Brave" në shiritin e veglave ka një ikonë të re. Kliko tek ai për të bërë pyetje ndërkohë që shfleton me "Kërko" në Brave.</translation>
 <translation id="4798342026247191171">Konfiguro profilin tënd të ri të Brave</translation>
 <translation id="4291722755910963157">Provo me Gemini në Brave</translation>
 <translation id="878572309106296578">Brave ka nevojë për qasje te Bluetooth-i për të eksploruar pajisjet me Bluetooth. <ph name="IDS_SERIAL_DEVICE_CHOOSER_AUTHORIZE_BLUETOOTH_LINK"/></translation>
@@ -51,11 +52,13 @@ Disa funksione mund të mos ofrohen dhe ndryshimet në preferenca nuk do të ruh
 <translation id="721261350616678948">Identifikohu në Brave</translation>
 <translation id="1547469039832541117">Përfundon detyrën e theksuar.</translation>
 <translation id="51545890371361355">Gozhdo Brave</translation>
+<translation id="1572572333538561328">Rihap "Modalitetin e IA-së" të "Kërko"</translation>
 <translation id="6570689355868013775">Veglat e sigurisë të Brave</translation>
 <translation id="1902837727299679178">Brave dëshiron të fshijë të dhënat e tua të "Menaxherit të fjalëkalimeve". Shkruaj fjalëkalimin tënd të Windows për ta lejuar këtë.</translation>
 <translation id="1655849915812740665">Merr më të mirën e Brave me aplikacionin e Brave në telefonin tënd</translation>
 <translation id="4449148723378534338">Shqyrto kontrollet kryesore të sigurisë dhe privatësisë në Brave</translation>
 <translation id="1640672724030957280">Po shkarkohet...</translation>
+<translation id="1648201623125974721">Ikonë e re, e njëjta shkurtore: Kliko për të bërë pyetje ndërkohë që shfleton me "Detyrat kontekstuale".</translation>
 <translation id="1665602916345474427">Identifikuar si <ph name="USER_NAME"/>, <ph name="USER_EMAIL"/>, anëtarësim. Hap menynë e llogarisë</translation>
 <translation id="509363484780540563">Mund të përdorësh Brave sa herë që klikon te lidhjet në mesazhe, dokumente dhe aplikacione të tjera. Ai do të gozhdohet gjithashtu te shiriti i detyrave.</translation>
 <translation id="1709772298389099340">Ofron privilegje të larta për <ph name="BROWSER_NAME"/>.</translation>
@@ -73,10 +76,13 @@ Disa funksione mund të mos ofrohen dhe ndryshimet në preferenca nuk do të ruh
 <translation id="1838374766361614909">Fshi kërkimin</translation>
 <translation id="3541642064306182066">Për t'i fshirë të dhënat e shfletimit vetëm nga kjo pajisje, ndërkohë që i mban ato në "Llogarinë tënde të Brave", <ph name="BEGIN_LINK"/>dil nga llogaria në Brave<ph name="END_LINK"/>.</translation>
 <translation id="5679816001365584346">Shkarko Brave në telefon për të hapur ose krijuar grupe të reja skedash kur je në lëvizje.</translation>
+<translation id="1858576284142106424">Mbyll "Modalitetin e IA-së" të "Kërko"</translation>
 <translation id="4559627161887338743">Mund t'i menaxhosh "Llogaritë e Brave" ku je identifikuar. "Llogaritë e tua të Brave" përdoren për shfletuesin Brave, Play Store, Gmail etj. Nëse do të shtosh një llogari për dikë tjetër, si p.sh. anëtar të familjes, shto më mirë një person të ri te <ph name="DEVICE_TYPE"/> yt. <ph name="LINK_BEGIN"/>Mëso më shumë<ph name="LINK_END"/></translation>
 <translation id="1862852878885210965">Kërko me "Kërkimin nëpërmjet imazheve"</translation>
 <translation id="2963742289915075304"><ph name="EXISTING_USER"/> është identifikuar tashmë. Për ta mbajtur shfletimin tënd të ndarë, identifikohu në Brave në profilin tënd si <ph name="USER_EMAIL_ADDRESS"/>. Do të marrësh gjithashtu faqeshënuesit e tu etj. nga <ph name="DEVICE"/>.</translation>
+<translation id="1880495786739455486">Mund ta rihapësh "Kërko" në panelin anësor për të bërë pyetje ndërkohë që shfleton</translation>
 <translation id="1880677175115548835">Përzgjidh tekstin</translation>
+<translation id="188102464690227119">Butoni "'Kërko' në panelin anësor" në shiritin e veglave ka një ikonë të re. Kliko tek ai për të bërë pyetje ndërkohë që shfleton me "Kërko" në panelin anësor.</translation>
 <translation id="4528406859989804913">Po identifikohesh me një llogari të menaxhuar dhe po i jep administratorit të saj kontrollin mbi profilin tënd të Brave. Të dhënat e tua të Brave, si aplikacionet, faqeshënuesit, historiku, fjalëkalimet dhe cilësimet e tjera do të bëhen të lidhura përgjithmonë me <ph name="USER_NAME"/>. Do të mund t'i fshish këto të dhëna nëpërmjet "Panelit të llogarive të Brave", por nuk do të mund t'i lidhësh këto të dhëna me një llogari tjetër. Mund të krijosh si opsion një profil të ri për t'i mbajtur më vete të dhënat ekzistuese të Brave. <ph name="LEARN_MORE"/></translation>
 <translation id="2207454583030080759">Brave kursen energjinë e baterisë duke kufizuar aktivitetin në sfond dhe efektet vizuale, si p.sh. lëvizjen e butë dhe shpejtësitë e kuadrove të videove. <ph name="BEGIN_LINK"/>Mëso më shumë për "Kursyesin e energjisë"<ph name="END_LINK"/></translation>
 <translation id="8643267611122541711">Brave Updater Service</translation>
@@ -112,7 +118,9 @@ Disa funksione mund të mos ofrohen dhe ndryshimet në preferenca nuk do të ruh
 <translation id="8745514854244955877">Brave - identifikimi në rrjet - <ph name="PAGE_TITLE"/></translation>
 <translation id="2190166659037789668">Gabim në kontrollin e përditësimeve: <ph name="UPDATE_CHECK_ERROR"/>.</translation>
 <translation id="2058539073923004395">Hiqe llogarinë nga Brave</translation>
+<translation id="2176281696309337819">Mbyll "Kërko" në Brave</translation>
 <translation id="4022045673362955204">Përdor aplikacionin e Brave për të marrë veglat më të mira të blerjeve kur je në lëvizje</translation>
+<translation id="2762169539198217373">Izolo Brave nga aplikacionet e tjera</translation>
 <translation id="5550942974310218641">Qëndro më i sigurt në lëvizje me "Shfletimin e sigurt të përmirësuar" në Brave për iOS</translation>
 <translation id="6677253423995557759">Sajt i rrezikshëm. Brave ka hequr njoftimet.</translation>
 <translation id="2236949375853147973">Aktiviteti im</translation>
@@ -123,6 +131,7 @@ Disa funksione mund të mos ofrohen dhe ndryshimet në preferenca nuk do të ruh
 <translation id="8984404842684436004">{NUM_TABS,plural, =1{Brave rekomandon vendosjen në pauzë të skedës që ngadalëson shfletuesin}other{Brave rekomandon vendosjen në pauzë të skedave që ngadalësojnë shfletuesin}}</translation>
 <translation id="2307973900865360088">Mbaje në "Stacion"</translation>
 <translation id="7810992039564280750">Kontrollon URL-të kundrejt një liste sajtesh të pasigurta të ruajtur në Brave. Nëse një sajt përpiqet të vjedhë fjalëkalimin tënd ose kur shkarkon një skedar të dëmshëm, Brave mund t'i dërgojë gjithashtu URL-të, duke përfshirë pjesë të përmbajtjes së faqes, te "Shfletimi i sigurt".</translation>
+<translation id="2350411688004301551">Kalo te Gemini Enterprise</translation>
 <translation id="2356070529366658676">Pyet</translation>
 <translation id="2359808026110333948">Vazhdo</translation>
 <translation id="6485997157403727556">Shtesa "<ph name="EXTENSION_NAME"/>" kërkon që të identifikohesh në Brave</translation>
@@ -141,6 +150,7 @@ Disa funksione mund të mos ofrohen dhe ndryshimet në preferenca nuk do të ruh
 <translation id="6078442581074612226">Në Brave</translation>
 <translation id="2485422356828889247">Çinstalo</translation>
 <translation id="2513154137948333830">Nevojitet rindezja: <ph name="INSTALL_SUCCESS"/></translation>
+<translation id="251329670120169391">organizata jote</translation>
 <translation id="2542968102051442371">Zgjidh tekstin nga "Kërkimi nëpërmjet imazheve"</translation>
 <translation id="70183448213529602">Brave po përpiqet të zëvendësojë fjalëkalimet ekzistuese. Shkruaj fjalëkalimin tënd të Windows për ta lejuar këtë.</translation>
 <translation id="7798069806040634998">Brave ka nevojë për qasje te hapësira ruajtëse për të shkarkuar skedarë</translation>
@@ -169,12 +179,14 @@ Disa funksione mund të mos ofrohen dhe ndryshimet në preferenca nuk do të ruh
 <translation id="2799223571221894425">Nis sërish</translation>
 <translation id="5962774139606909656">Shfletuesi yt Brave</translation>
 <translation id="2816462166102338036">Kërkoje këtë video me "Kërkimin e imazheve"</translation>
+<translation id="372311051619420953">Paralajmërim: Brave nuk mund të parandalojë regjistrimin e historikut tënd të shfletimit nga shtesat. Për ta çaktivizuar këtë shtesë në "Modalitetin e izoluar", anulo zgjedhjen e këtij opsioni.</translation>
 <translation id="1992849613617207128">Zbulo produkte me kamerën tënde, monitoro uljet e çmimeve etj. kur je në lëvizje me Brave në iOS.</translation>
 <translation id="2841525013647267359">Përkthe nga</translation>
 <translation id="2846251086934905009">Gabim gjatë instalimit: Instaluesi nuk përfundoi. Instalimi është ndërprerë.</translation>
 <translation id="777113543093865885">Hiqe nga Brave...</translation>
 <translation id="5265419033369521352">Të mban të sigurt në Brave dhe mund të përdoret për të përmirësuar sigurinë tënde në aplikacionet e tjera të Brave kur je i identifikuar</translation>
 <translation id="2885378588091291677">Menaxheri i detyrave</translation>
+<translation id="2898830646167954300">Kalo përsëri tek asistenti yt i pamenaxhuar i Gemini</translation>
 <translation id="2176825726964012531">Rreth &amp;Brave</translation>
 <translation id="2915996080311180594">Rinise më vonë</translation>
 <translation id="2481553173340651149">Të dhënat e tua janë të enkriptuara me frazën tënde të kalimit. Fute atë për të përdorur dhe ruajtur të dhënat e Brave në "Llogarinë tënde të Brave".</translation>
@@ -184,6 +196,7 @@ Disa funksione mund të mos ofrohen dhe ndryshimet në preferenca nuk do të ruh
 <translation id="8208853227947884571">Brave është i përditësuar</translation>
 <translation id="5122472867956731189">Nëse një sajt përpiqet të vjedhë fjalëkalimin tënd ose kur shkarkon një skedar të dëmshëm, Brave mund t'i dërgojë gjithashtu URL-të, duke përfshirë pjesë të përmbajtjes së faqeve, te "Shfletimi i sigurt".</translation>
 <translation id="3963199983793987097">Për të qëndruar më i sigurt online me zgjedhjet e prindit tënd, identifikohu në Brave</translation>
+<translation id="2899063771693709315">Mbron memorien e Brave nga aplikacionet e tjera në kompjuterin tënd.</translation>
 <translation id="3003694935412297923">Të gjitha detyrat</translation>
 <translation id="7611046016537686219">{count,plural, =1{Brave duhet të verifikojë që je ti përpara se të mund të ruhen disa të dhëna në "Llogarinë tënde të Brave" dhe të përdoren në të gjitha pajisjet e tua. Nëse del tani, këto të dhëna (1 artikull) do të fshihen.}other{Brave duhet të verifikojë që je ti përpara se të mund të ruhen disa të dhëna në "Llogarinë tënde të Brave" dhe të përdoren në të gjitha pajisjet e tua. Nëse del tani, këto të dhëna ({count} artikuj) do të fshihen.}}</translation>
 <translation id="4202995875619419215">Hap <ph name="URL"/> në një skedë të re në Brave.</translation>
@@ -212,6 +225,7 @@ Disa funksione mund të mos ofrohen dhe ndryshimet në preferenca nuk do të ruh
 <translation id="5949068186379578553">Për të ndarë ekranin, lejo regjistrimin e ekranit për Brave te "Cilësimet e sistemit"</translation>
 <translation id="4805806622840861220">Rinis Brave</translation>
 <translation id="3161522574479303604">Të gjitha gjuhët</translation>
+<translation id="3183555099201190073">Qasu te "Kërko" nga çdo skedë</translation>
 <translation id="1742948938503172561">Personalizo profilin tënd të ri të Brave</translation>
 <translation id="2430807206104224491">Mund të vazhdosh të bisedosh me "Modalitetin e IA-së" pa ndërruar skedat. Për të filluar, identifikohu në Brave. Do të marrësh gjithashtu fjalëkalimet dhe më shumë në të gjitha pajisjet e tua.</translation>
 <translation id="4805865169608137960">Për ta hequr "Llogarinë tënde të Brave" nga Brave, dil nga llogaria në Brave te faqja e "Cilësimeve"</translation>
@@ -221,10 +235,10 @@ Disa funksione mund të mos ofrohen dhe ndryshimet në preferenca nuk do të ruh
 <ph name="USER_DATA_DIRECTORY"/></translation>
 <translation id="8414435293910785169">Merr veglat e tua të preferuara të IA-së së Brave kur je në lëvizje me Brave në iOS.</translation>
 <translation id="7474458067542595245">Për të marrë shtesat e tua etj. nga <ph name="DEVICE"/>, identifikohu në Brave</translation>
+<translation id="5580012425135841547">{COUNT,plural, =1{Ofrohet një përditësim i ri për Brave dhe do të zbatohet sapo ta nisësh sërish. "Dritarja jote e izoluar" nuk do të rihapet.}other{Ofrohet një përditësim i ri për Brave dhe do të zbatohet sapo ta nisësh sërish. # "Dritaret e tua të izoluara" nuk do të rihapen.}}</translation>
 <translation id="3286538390144397061">Rindiz tani</translation>
 <translation id="2339258256897053758">Çelësat API të Brave mungojnë. Disa funksione të Brave do të çaktivizohen.</translation>
 <translation id="8926637909431618259">Vazhdo funksionimin e aplikacioneve në sfond kur Brave është i mbyllur</translation>
-<translation id="8245661393996028021">Brave do të përditësohet kur të jesh larg</translation>
 <translation id="518125528057094977">Brave do të të paralajmërojë para se të ngarkojë një sajt duke përdorur një lidhje të pasigurt</translation>
 <translation id="8652321858775514885">Do të dalësh nga shumica e sajteve kur të mbyllësh të gjitha dritaret e Brave, përveçse nga "Llogaria jote e Brave" nëse je i identifikuar në Brave. Për t'i lejuar sajtet që të të kujtojnë, <ph name="SETTINGS_LINK"/>.</translation>
 <translation id="3352986031709923790">këndi lart djathtas i zonës së kërkimit: djathtas <ph name="RIGHT"/>%, lart<ph name="TOP"/>%</translation>
@@ -233,7 +247,6 @@ Disa funksione mund të mos ofrohen dhe ndryshimet në preferenca nuk do të ruh
 <translation id="2645435784669275700">ChromeOS</translation>
 <translation id="2297290224191497273">Të kalohet te profili ekzistues i Brave?</translation>
 <translation id="3412460710772753638">Në "Menaxherin e fjalëkalimeve" në këtë pajisje</translation>
-<translation id="172368702860945706">Brave dëshiron të përditësohet</translation>
 <translation id="5079573433701109938">Për të marrë faqeshënuesit etj. nga <ph name="DEVICE"/>, identifikohu në Brave</translation>
 <translation id="3438772217992559640">Kërkoje këtë skedë me "Kërkimin e imazheve"</translation>
 <translation id="2491221873705777076">Zgjero "Shfletimin e sigurt të përmirësuar" me Brave në telefonin tënd</translation>
@@ -246,15 +259,16 @@ Disa funksione mund të mos ofrohen dhe ndryshimet në preferenca nuk do të ruh
 <translation id="7624624622436403494">Kodi QR për të shkarkuar shfletuesin Brave në pajisjet celulare</translation>
 <translation id="8478154085901340543">Rikujtesë: Veçoritë më të mira të sigurisë të Brave në xhepin tënd</translation>
 <translation id="8981774130895723211">Për të ndarë ekranin, lejo regjistrimin e ekranit për Brave te "Cilësimet e sistemit".</translation>
-<translation id="2981961446160697133">Mbrojtja e përmirësuar e çaktivizon optimizimin e JavaScript për sajtet që Brave nuk i njeh</translation>
 <translation id="3597003331831379823">Ekzekutimi i konfigurimit me privilegje të larta dështoi. <ph name="METAINSTALLER_ERROR"/></translation>
 <translation id="4167284810587724062">Identifikohu në Brave</translation>
+<translation id="36205707939705218"><ph name="USER_NAME"/>, <ph name="EMAIL"/>. Anëtarësim.</translation>
 <translation id="3066805437003400520">Të dhënat e shfletimit të këtij personi do të fshihen nga kjo pajisje. Për të rikuperuar të dhënat, identifikohu në Brave si <ph name="USER_EMAIL"/>.</translation>
 <translation id="3667616615096815454">Instalimi nuk mund të kryhej. Aplikacioni është i panjohur për serverin.</translation>
 <translation id="1128485277465085828">Përdor <ph name="BEGIN_LINK"/>frazën tënde të kalimit<ph name="END_LINK"/> për të enkriptuar të gjitha të dhënat e Brave në "Llogarinë tënde të Brave". Mënyrat e pagesës dhe adresat nga Brave Pay nuk do të enkriptohen. Historiku i shfletimit nga Brave nuk do të sinkronizohet.</translation>
 <translation id="1807774211756215222">Hape lidhjen në një &amp;skedë të re të Brave</translation>
 <translation id="387105482057676379">Lidh Brave dhe shërbimet e tjera të Brave për personalizimin dhe qëllime të tjera</translation>
 <translation id="3729187154190517324">Thelloje kërkimin duke shtuar disa skeda, skedarë dhe vegla duke përdorur butonin "Shto një skedë dhe më shumë".</translation>
+<translation id="3751920144677881410">Nga butoni "Paneli anësor i 'Kërko'" në shiritin e veglave, mund të rihapësh panelin anësor të "Kërko" për të bërë pyetje ndërkohë që shfleton</translation>
 <translation id="3867175562099983425">Menaxho profilet e Brave</translation>
 <translation id="308146532933302843">Mëso se pse Brave i bllokon disa shkarkime</translation>
 <translation id="2189149060536531804">Brave do të të informojë nëse duhet të rishikosh diçka</translation>
@@ -266,11 +280,13 @@ Disa funksione mund të mos ofrohen dhe ndryshimet në preferenca nuk do të ruh
           **Sugjero pyetje:** Gjenero një listë me pika prej 3 deri në 5 pyetje që nxisin të menduarit dhe që mund të bëhen nga një përdorues për të kuptuar më mirë pamjen e ekranit. Këto pyetje duhet të përfshijnë të paktën një pyetje që ka të bëjë në mënyrë specifike me një objekt vizual, dizajnin ose vendosjen e tij.</translation>
 <translation id="5381622442243174305"><ph name="PAGE_TITLE"/> - Brave</translation>
 <translation id="2715414892112164725">Për të marrë faqeshënuesit etj. në të gjitha pajisjet e tua, identifikohu në Brave</translation>
+<translation id="6824107100463167457">{COUNT,plural, =1{Administratori yt kërkon që të nisësh sërish Brave për të zbatuar këtë përditësim. "Dritarja jote e izoluar" nuk do të rihapet.}other{Administratori yt kërkon që të nisësh sërish Brave për të zbatuar këtë përditësim. # "Dritaret e tua të izoluara" nuk do të rihapen.}}</translation>
 <translation id="3885770153807205175">Zgjedhësi i gjuhës</translation>
 <translation id="6315734375101223238">Personalizo dhe kontrollo Brave. Diçka ka nevojë për vëmendjen tënde - kliko për detaje.</translation>
 <translation id="7130675370997202556">Kliko emrin tënd për të hapur Brave dhe fillo shfletimin.</translation>
 <translation id="3892148308691398805">Kopjo tekstin</translation>
 <translation id="4920958997042285125"><ph name="EXISTING_USER"/> është i identifikuar tashmë në këtë profil të Brave. Për ta mbajtur shfletimin tënd të ndarë, Brave mund të krijojë profilin tënd personal për ty.</translation>
+<translation id="3909954316701345612">Ikonë e re, e njëjta shkurtore: Kliko për të bërë pyetje ndërkohë që shfleton me panelin e "Kërko".</translation>
 <translation id="3941890832296813527">Gabim gjatë instalimit: Emri i skedarit të instaluesit është i pavlefshëm ose nuk mbështetet.</translation>
 <translation id="8090497651549769448">Brave po përpiqet të kopjojë fjalëkalimet. Shkruaj fjalëkalimin tënd të Windows për ta lejuar këtë.</translation>
 <translation id="794644331787250140">Për të marrë informacionet e tua të ruajtura etj. në të gjitha pajisjet e tua, identifikohu në Brave</translation>
@@ -281,7 +297,7 @@ Disa funksione mund të mos ofrohen dhe ndryshimet në preferenca nuk do të ruh
 <translation id="1486377520191913768">Kur shkruan në shiritin e adresave ose kutinë e kërkimit, Brave i dërgon ato që ti shkruan te veglat e kërkimit, IA-së dhe agjentit të organizatës sate për të marrë sugjerime.</translation>
 <translation id="1311808042904310985">Rreth &amp;Brave for Testing</translation>
 <translation id="1152920704813762236">Rreth ChromeOS</translation>
-<translation id="8282895427217902177">Kur ti viziton një sajt, Brave dërgon një pjesë të pakuptueshme të URL-së te <ph name="BEGIN_LINK"/>"Shfletimi i sigurt" i Brave<ph name="END_LINK"/> nëpërmjet një serveri të privatësisë që e fsheh adresën tënde IP. Nëse një sajt bën diçka të dyshimtë, dërgohen edhe URL-të e plota dhe pjesët e përmbajtjeve të faqeve.</translation>
+<translation id="399788104667917863">Gozhdo te shiriti i veglave</translation>
 <translation id="4016217212818346953">Qëndro i sigurt me "Menaxherin e fjalëkalimeve"</translation>
 <translation id="3703994572283698466">ChromeOS mundësohet nga <ph name="BEGIN_LINK_CROS_OSS"/>softuerë shtesë me burim të hapur<ph name="END_LINK_CROS_OSS"/>, si p.sh. <ph name="BEGIN_LINK_LINUX_OSS"/>mjedisi i zhvillimit të Linux<ph name="END_LINK_LINUX_OSS"/>.</translation>
 <translation id="4022972681110646219">Përkthe ekranin</translation>
@@ -290,11 +306,13 @@ Disa funksione mund të mos ofrohen dhe ndryshimet në preferenca nuk do të ruh
 <translation id="6056473803837713617">Ndihmo në përmirësimin e Brave duke raportuar <ph name="BEGIN_LINK"/>cilësimet aktuale<ph name="END_LINK"/></translation>
 <translation id="4050175100176540509">Përmirësime të rëndësishme sigurie dhe funksione të reja ofrohen në versionin e fundit.</translation>
 <translation id="4055805654398742145">Men&amp;axheri i fjalëkalimeve</translation>
+<translation id="4062925381179797083">Butoni "Paneli i 'Kërko'" në shiritin e veglave ka një ikonë të re. Kliko tek ai për të bërë pyetje ndërkohë që shfleton me panelin e "Kërko".</translation>
 <translation id="6217792792122501564">{COUNT,plural, =1{Organizata jote e mbyll automatikisht Brave kur ai nuk përdoret për 1 minutë. Të dhënat e shfletimit do të fshihen. Kjo mund të përfshijë historikun, plotësimin automatik dhe shkarkimet.}other{Organizata jote e mbyll automatikisht Brave kur ai nuk përdoret për # minuta. Të dhënat e shfletimit do të fshihen. Kjo mund të përfshijë historikun, plotësimin automatik dhe shkarkimet.}}</translation>
 <translation id="5794951150713244901">Shko te faqja "Rreth Brave"</translation>
 <translation id="10925962326134232">Personalizo Brave për t'i dhënë një pamje të re shfletuesit tënd</translation>
 <translation id="6596295505984504022">Personalizo Brave</translation>
 <translation id="4148957013307229264">Po instalohet...</translation>
+<translation id="5632953719793114085">Përditëso Brave për të qëndruar i sigurt</translation>
 <translation id="4658486203392098459"><ph name="PAGE_TITLE"/> - identifikimi në rrjet - Brave</translation>
 <translation id="305023898453185745"><ph name="EXISTING_USER"/> është identifikuar tashmë. Për ta mbajtur shfletimin tënd të ndarë, identifikohu në Brave në profilin tënd si <ph name="USER_EMAIL_ADDRESS"/>. Do të marrësh gjithashtu listën tënde të leximit etj. në të gjitha pajisjet e tua.</translation>
 <translation id="2871190378186459992">Zbulo aplikacione, lojëra, shtesa dhe tema të mrekullueshme për Brave.</translation>
@@ -303,9 +321,11 @@ Disa funksione mund të mos ofrohen dhe ndryshimet në preferenca nuk do të ruh
 <translation id="4222932583846282852">Po e anulon...</translation>
 <translation id="4224210481850767180">Instalimi është anuluar.</translation>
 <translation id="1853997773668795891">Të lidhen të dhënat e tua të Brave me këtë llogari?</translation>
+<translation id="4250620086255466556">Paneli i "Kërko"</translation>
 <translation id="4732930052828648898">Të paralajmëron për sajtet e rrezikshme, edhe ato që Brave nuk i ka njohur më parë, duke analizuar më shumë të dhëna nga sajtet sesa nga mbrojtja standarde. Mund të zgjedhësh që t'i kapërcesh paralajmërimet e Brave.</translation>
 <translation id="2201661640076600072">Dil nga Brave</translation>
 <translation id="3262506503470845422">Merr ndihmë me Brave</translation>
+<translation id="4275788652681621337">Mbyll panelin anësor</translation>
 <translation id="4281844954008187215">Kushtet e shërbimit</translation>
 <translation id="7691786510374174420">Instalimi dështoi për shkak të një gabimi të paspecifikuar. Nëse Brave është aktualisht në ekzekutim, mbylle dhe provo përsëri.</translation>
 <translation id="6368144843345980623">Eksporto fjalëkalimet nga Brave</translation>
@@ -337,6 +357,7 @@ Disa funksione mund të mos ofrohen dhe ndryshimet në preferenca nuk do të ruh
 <translation id="4594305310729380060">Te "Menaxheri i Fjalëkalimeve" në këtë pajisje</translation>
 <translation id="3349475100979552835">Aplikacionet Brave</translation>
 <translation id="4598116752460667024">Kërko për çdo proces nga lista.</translation>
+<translation id="4602691126289526388">Bëj me lehtësi pyetje ndërkohë që shfleton me "Kërko"</translation>
 <translation id="4970880042055371251">Versioni i ChromeOS</translation>
 <translation id="2182657378556811785">Pothuajse i përditësuar! Hape përsëri Brave për të përfunduar përditësimin.</translation>
 <translation id="6311668361877328515">Shpejton sajtet me motorin V8 të Brave, por e bën Brave disi më pak rezistent ndaj sulmeve</translation>
@@ -356,6 +377,7 @@ Disa funksione mund të mos ofrohen dhe ndryshimet në preferenca nuk do të ruh
 <translation id="844451748565342664">Nëse Gemini në Brave është i hapur, paneli anësor qëndron i hapur kur krijohen skeda të reja</translation>
 <translation id="215320507915280336">Kjo përdor të njëjtin kontrollues drejtshkrimor që përdoret në kërkimin e Brave. Teksti që shkruan në shfletues dërgohet te Brave. Mund ta ndryshosh këtë sjellje gjithmonë te cilësimet.</translation>
 <translation id="2899369907387169108">Përdor Brave pa pasur llogari</translation>
+<translation id="4839733921943823254">Gozhdo shkurtoren</translation>
 <translation id="1912973375560256099">Rregulli hyrës për Brave për të lejuar trafikun mDNS.</translation>
 <translation id="711601904575862069">Nise përsëri për të përditësuar &amp;Brave</translation>
 <translation id="4918086044614829423">Prano</translation>
@@ -370,6 +392,7 @@ Disa funksione mund të mos ofrohen dhe ndryshimet në preferenca nuk do të ruh
 <translation id="504699503110800016">Hap menynë e tejkalimit</translation>
 <translation id="4877750182157975795">Qasu te të gjitha të preferuarat e tua të Brave me Brave në <ph name="DEVICE_TYPE"/></translation>
 <translation id="1204184037023366446">Brave ka nevojë për leje për të gjurmuar duart e tua</translation>
+<translation id="4701039087188216885">Mund të kalosh tek asistenti i Gemini i lidhur fillimisht me "Llogarinë tënde të Brave" dhe që nuk menaxhohet nga <ph name="DOMAIN"/>. Përgjigjet nuk do të bazohen më në skedarët ose shërbimet e menaxhuara nga <ph name="DOMAIN"/> dhe historiku i bisedave nuk do të transferohet. Mund të mos jetë i përshtatshëm për t'u përdorur për punë. Ndërrimi kërkon nisjen sërish të Brave.</translation>
 <translation id="5406591571925937375">Nuk ke vizituar së fundi. Brave ka hequr lejen "<ph name="PERMISSION_1"/>", "<ph name="PERMISSION_2"/>", "<ph name="PERMISSION_3"/>".</translation>
 <translation id="3576895950897485019">Identifikohu në Brave</translation>
 <translation id="5174969993834422967">Ti i bllokon zakonisht njoftimet. Për ta lejuar këtë sajt që të të njoftojë, kliko tek ikona e njoftimit në këndin e djathtë të shiritit të vendndodhjes.</translation>
@@ -378,9 +401,11 @@ Disa funksione mund të mos ofrohen dhe ndryshimet në preferenca nuk do të ruh
 <translation id="758175943316138760">Vazhdo pikërisht aty ku e ke lënë me Brave në iOS.</translation>
 <translation id="6234515504547364178">Dil nga Brave</translation>
 <translation id="5234764350956374838">Hiq</translation>
+<translation id="6447244728789517423">Mund ta rihapësh "Kërko" në Brave për të bërë pyetje ndërkohë që shfleton</translation>
+<translation id="5251599664870628153">Butoni "Paneli anësor i 'Kërko'" në shiritin e veglave ka një ikonë të re. Kliko tek ai për të bërë pyetje ndërkohë që shfleton me panelin anësor të "Kërko".</translation>
+<translation id="5254294706894496832">Mund ta gozhdosh panelin e "Kërko" për të bërë pyetje ndërkohë që shfleton</translation>
 <translation id="7690383309583926074">Merr aplikacionin e Brave për t'i ruajtur fjalëkalimet kur je në lëvizje</translation>
 <translation id="8586264863973514035">Për të zbatuar ndryshimet, rinis Brave</translation>
-<translation id="8127050479140582768">Për ta dërguar këtë skedë te një pajisje tjetër, identifikohu në Brave në të dyja pajisjet</translation>
 <translation id="5286907366254680517">Zbuluar</translation>
 <translation id="7264453786974905915">Merr aplikacionin e Brave</translation>
 <translation id="7230006500876504868">Kërko me Brave</translation>
@@ -412,6 +437,7 @@ Disa funksione mund të mos ofrohen dhe ndryshimet në preferenca nuk do të ruh
 <translation id="5524890928877629608">këndi lart majtas i zonës së kërkimit: majtas <ph name="LEFT"/>%, lart <ph name="TOP"/>%</translation>
 <translation id="232381795826373334">Hap PDF-të në Brave</translation>
 <translation id="5536164441519929134">Pyet<ph name="LINE_BREAK"/>për këtë skedë</translation>
+<translation id="1560453867484809413">"Kërko" në Brave u gozhdua te shiriti i veglave!</translation>
 <translation id="3940190010522469883">Për arsye sigurie, Brave e çaktivizon optimizimin e JavaScript kur ti viziton një sajt për herë të parë.
 
 Nëse kjo faqe nuk funksionon siç pritet, provo të lejosh optimizimin.</translation>
@@ -419,15 +445,19 @@ Nëse kjo faqe nuk funksionon siç pritet, provo të lejosh optimizimin.</transl
 <translation id="2938507901464407819"><ph name="EXISTING_USER"/> është identifikuar tashmë. Për ta mbajtur shfletimin tënd të ndarë, identifikohu në Brave në profilin tënd si <ph name="USER_EMAIL_ADDRESS"/>. Do të marrësh gjithashtu informacionet e tua të ruajtura etj. nga <ph name="DEVICE"/>.</translation>
 <translation id="5579324208890605088">Gabim në nisje: ekzekuto instaluesin si përdorues i rregullt, jo si administrator.</translation>
 <translation id="3588973534877826647">Përdor Brave si parazgjedhje dhe gozhdoje</translation>
+<translation id="3206111743734217439">{COUNT,plural, =1{Administratori yt kërkon që të nisësh sërish Brave për të zbatuar këtë përditësim. "Dritarja jote e izoluar" nuk do të rihapet.}other{Administratori yt kërkon që të nisësh sërish Brave për të zbatuar këtë përditësim. # "Dritaret e tua të izoluara" nuk do të rihapen.}}</translation>
 <translation id="5596627076506792578">Më shumë opsione</translation>
 <translation id="5605834417512968703">Zgjidh çdo gjë për të kërkuar me "Kërkimin nëpërmjet imazheve" ose shtyp tastin "Escape" për të dalë nga "Kërkimi nëpërmjet imazheve"</translation>
+<translation id="1358293207214046774">Një <ph name="IMPORTANT_UPDATE"/> është gati. Mund ta nisësh sërish tani ose caktoje Brave që të përditësohet herën tjetër kur ekrani të mbetet i ndezur dhe i papërdorur për <ph name="IDLE_DURATION"/>.</translation>
 <translation id="5618818588972826921">Zgjidh një tekst ose imazh çfarëdo për të kërkuar me "Kërkimin i imazheve" ose shtyp tastin "Escape" për të dalë nga "Kërkimi i imazheve"</translation>
 <translation id="1026406809507858026">{0,plural, =0{Ofrohet një përditësim i Brave}=1{Ofrohet një përditësim i Brave}other{Një përditësim i Brave ofrohet prej # ditësh}}</translation>
 <translation id="1023472437588692618">Fshi gjithmonë të dhënat e sajteve nga pajisja jote kur të mbyllësh Brave</translation>
 <translation id="5646769069113654257">Rinise Brave tani</translation>
+<translation id="5136537496897792028">Për të marrë përditësimet e ardhshme të Brave, do të të duhet Windows 10, versioni 1809 ose një version i mëvonshëm. Ky kompjuter përdor një version më të vjetër të Windows 10.</translation>
 <translation id="3117204675033805491">Brave LLC</translation>
 <translation id="2335583906071111058">Shfaqe Brave në këtë gjuhë</translation>
 <translation id="569897634095159764">Lidhja me internetin nuk mund të kryhej. Serveri proxy kërkon vërtetim.</translation>
+<translation id="5762954990778294910">Nga butoni "Paneli i 'Kërko'" në shiritin e veglave, mund të rihapësh panelin e "Kërko" për të bërë pyetje ndërkohë që shfleton</translation>
 <translation id="1834213228893578875">Brave liron memorien nga skedat joaktive. Kjo u jep më shumë burime kompjuterike skedave aktive dhe aplikacioneve të tjera dhe bën që Brave të jetë i shpejtë. Skedat e tua joaktive bëhen përsëri aktive në mënyrë automatike kur kthehesh tek ato. <ph name="BEGIN_LINK"/>Mëso më shumë për "Kursyesin e memories"<ph name="END_LINK"/></translation>
 <translation id="899523323751802352">Nëse ke harruar frazën tënde të kalimit apo dëshiron ta ndryshosh këtë cilësim, <ph name="SETTINGS_LINK"/> të dhënat e Brave në llogarinë tënde</translation>
 <translation id="82926023981336111">Personalizo dhe kontrollo Brave. Cakto Brave si parazgjedhje.</translation>
@@ -436,23 +466,26 @@ Nëse kjo faqe nuk funksionon siç pritet, provo të lejosh optimizimin.</transl
 <translation id="95980832839683236">Shpejton sajtet me motorin V8 të Brave, por e bën Brave disi më pak rezistent ndaj sulmeve. Ky cilësim është joaktiv.</translation>
 <translation id="1224606669200461217">Për të përdorur dhe ruajtur të dhënat e Brave te "Llogaria jote e Brave", përditëso Brave</translation>
 <translation id="5824893331272123205">Ky panel nuk mund të ngarkohej. Provo përsëri</translation>
+<translation id="696904231778323756">Hap "Kërko" në Brave</translation>
+<translation id="5840880340010374616">Mbyll panelin e "Kërko"</translation>
 <translation id="7207456302801184289">Mirë se vjen në Brave</translation>
-<translation id="4026807082142463673">Aktivizon veçori shtesë për të ofruar mbrojtjet më të forta të Brave</translation>
+<translation id="5862977913729030139">"Modaliteti i IA-së" i "Kërko"</translation>
 <translation id="5871205389137001634">Kliko për të dalë nga "Kërkimi nëpërmjet imazheve"</translation>
 <translation id="8054200348483755053">Brave vuri re se këta artikuj përmbajnë softuer keqdashës:</translation>
 <translation id="3955583201925082436">Brave kontrollon rregullisht për t'u siguruar që shfletuesi yt ka cilësimet më të sigurta. Do të të informojmë nëse ka nevojë të rishikosh diçka.</translation>
 <translation id="5895138241574237353">Rinis</translation>
 <translation id="5095041423280144434">Gemini Enterprise në Brave</translation>
+<translation id="240347841419137708">Për të mundësuar veçori si "Zbulimi i mashtrimeve", Brave mund të përdorë modele të IA-së që ekzekutohen drejtpërdrejt në pajisjen tënde. Kur ky cilësim është joaktiv, këto veçori mund të mos funksionojnë. <ph name="BEGIN_LINK"/>Mëso më shumë rreth IA-së në pajisje<ph name="END_LINK"/></translation>
 <translation id="5903106910045431592"><ph name="PAGE_TITLE"/> - identifikimi në rrjet</translation>
 <translation id="5924017743176219022">Po lidhet me internetin...</translation>
 <translation id="5941711191222866238">Minimizo</translation>
 <translation id="5768962901674164501">Për të marrë këtë faqeshënues dhe më shumë në të gjitha pajisjet e tua, identifikohu në Brave</translation>
 <translation id="5101892358689285100">Personalizo Brave sipas dëshirës</translation>
 <translation id="5960071705175224773">Cilësimet e tua u ndryshuan nga një aplikacion i panjohur</translation>
-<translation id="5977420883993828287">Gozhduar! Përdor përsëri "Detyrat kontekstuale" nga shiriti i veglave</translation>
 <translation id="4357808717322635817">{COUNT,plural, =1{Organizata jote e mbyll automatikisht Brave kur ai nuk përdoret për 1 minutë.}other{Organizata jote e mbyll automatikisht Brave kur ai nuk përdoret për # minuta.}}</translation>
 <translation id="3598551856834560515">Përditëso Brave për të nisur sinkronizimin</translation>
 <translation id="5990360079535151574">Nga butoni "Detyrat kontekstuale" në shiritin e veglave, mund t'i rihapësh "Detyrat kontekstuale" për të bërë pyetje ndërkohë që shfleton</translation>
+<translation id="5996342273201332056">Mund ta gozhdosh panelin anësor të "Kërko" për të bërë pyetje ndërkohë që shfleton</translation>
 <translation id="6003112304606738118">Po shkarkohet... Kanë mbetur edhe <ph name="HOURS"/> orë</translation>
 <translation id="6009821354356307391">Kërko një përgjigje vijuese</translation>
 <translation id="6040143037577758943">Mbyll</translation>
@@ -461,9 +494,12 @@ Nëse kjo faqe nuk funksionon siç pritet, provo të lejosh optimizimin.</transl
 <translation id="9071554113102421877">&amp;Hape në Brave</translation>
 <translation id="6069027071882229820">Kopjo si imazh</translation>
 <translation id="7861579472672677409"><ph name="EXTENSION_NAME"/> është shtuar te Brave</translation>
+<translation id="3284622809990846330">Nga butoni "'Kërko' në Brave" në shiritin e veglave, mund të rihapësh "Kërko" në Brave për të bërë pyetje ndërkohë që shfleton</translation>
+<translation id="6090632163254655665">Rihap panelin anësor të "Kërko"</translation>
 <translation id="5849446944780602366">Personalizo dhe kontrollo Brave. Ofrohet përditësim.</translation>
 <translation id="5711722515923392428">Aktive • Brave nuk mund të verifikojë se nga vjen kjo shtesë</translation>
 <translation id="6355366566986893068">Llogaria jote në Brave</translation>
+<translation id="6114975763361458436">Mbyll "Kërko" në panelin anësor</translation>
 <translation id="7433698744896946664">Lejo që shtesat të shfaqin kërkesat për qasje në shiritin e veglave të Brave</translation>
 <translation id="4168372721886011198"><ph name="FILE_NAME"/> është i rrezikshëm, prandaj Brave e ka bllokuar.</translation>
 <translation id="991182453936521413">Brave do të mbyllet dhe do t'i fshijë të dhënat së shpejti</translation>
@@ -472,11 +508,14 @@ Nëse kjo faqe nuk funksionon siç pritet, provo të lejosh optimizimin.</transl
 <translation id="6165508094623778733">Mëso më shumë</translation>
 <translation id="5739368447874065758">Pastro të dhënat e Brave në llogarinë tënde</translation>
 <translation id="6685697979743742605">Ky skedar mund të jetë i rrezikshëm<ph name="LINE_BREAK"/>Brave mund ta kontrollojë këtë shkarkim për ty nëse ti jep fjalëkalimin. Informacionet për skedarin dërgohen te "Shfletimi i sigurt i Brave", por përmbajtjet dhe fjalëkalimi i skedarit qëndrojnë në pajisjen tënde.</translation>
+<translation id="644418935605751729">Kërko në Brave</translation>
 <translation id="6182736845697986886">Instalimi dështoi për shkak të një gabimi të brendshëm të serverit të përditësimit.</translation>
 <translation id="4368341489795135329">Sigurohu që të jesh i identifikuar në Brave në pajisjen tënde <ph name="TARGET_DEVICE_NAME"/> dhe më pas provo ta dërgosh përsëri.</translation>
 <translation id="3044046743226566469">Kërko dhe bëj pyetje nga kudo, edhe nëse Brave është minimizuar. Lejon që Brave të ekzekutohet në sfond.</translation>
+<translation id="6210269448287455102">Rihap "Kërko" në panelin anësor</translation>
 <translation id="8320964054148936490">Ky kompjuter e ka tashmë një version më të ri të Brave. Nëse softueri nuk punon, çinstaloje Brave dhe provo përsëri.</translation>
 <translation id="3574823187131579180">{0,plural, =0{Brave do të hapet përsëri tani}=1{Brave do të hapet përsëri për 1 sekondë}other{Brave do të hapet përsëri për # sekonda}}</translation>
+<translation id="3425252093212812635">Brave do të përditësohet kur ekrani yt të mos përdoret</translation>
 <translation id="5980269616827212166">Brave ka nevojë për leje qasjeje te hapësira ruajtëse për të shkarkuar skedarë</translation>
 <translation id="7651600795135059130">Kontrollon URL-të kundrejt një liste sajtesh të pasigurta të ruajtur në Brave.</translation>
 <translation id="5019879183386042809">Bëje Brave, shfletuesin tënd të parazgjedhur</translation>
@@ -502,7 +541,9 @@ Nëse kjo faqe nuk funksionon siç pritet, provo të lejosh optimizimin.</transl
 <translation id="6373767849825830651">Brave është një shfletues uebi që ekzekuton faqe uebi dhe aplikacione me një shpejtësi jashtëzakonisht të lartë. Është i shpejtë, i qëndrueshëm dhe i lehtë në përdorim. Shfleto në ueb në mënyrë më të sigurt, me mbrojtje të integruar në Brave kundër mashtrimeve dhe softuerëve keqdashës.</translation>
 <translation id="4091049150278654573">Për t'u siguruar që mund t'i përdorësh dhe t'i ruash gjithmonë të dhënat e Brave në "Llogarinë tënde të Brave", verifiko që je ti</translation>
 <translation id="2532326772258858491">Brave funksionon më shpejt dhe veçoritë që përdorin JavaScript do të punojnë siç pritet</translation>
+<translation id="6434631832954028336">Rihap panelin e "Kërko"</translation>
 <translation id="6436260184216827876">"Kërkimi nëpërmjet imazheve" nuk ofrohet. Provo përsëri më vonë.</translation>
+<translation id="9035655917336817352">Ikonë e re, e njëjta shkurtore: Kliko për të bërë pyetje ndërkohë që shfleton me "Kërko" në Brave.</translation>
 <translation id="2139300032719313227">Rinis ChromeOS</translation>
 <translation id="638302211119176182">Brave ngarkon paraprakisht edhe faqe të tjera që mund t'i vizitosh që ato të ngarkohen më shpejt kur t'i vizitosh.</translation>
 <translation id="7167975344637731051">Shkarko Brave në telefon për të monitoruar çmimet dhe për të marrë sinjalizime kur ka rënie çmimi në ndonjë sajt</translation>
@@ -514,6 +555,7 @@ Nëse kjo faqe nuk funksionon siç pritet, provo të lejosh optimizimin.</transl
 <translation id="648319183876919572">"Shfletimi i sigurt i përmirësuar" bën më shumë për të të mbrojtur nga uebsajtet dhe shkarkimet e rrezikshme</translation>
 <translation id="5590013613412457132">Çinstaloje Brave</translation>
 <translation id="7185585387858242335">Shkurtoret janë hapur në Brave</translation>
+<translation id="6534946732446042463">Mund ta rihapësh panelin anësor të "Kërko" për të bërë pyetje ndërkohë që shfleton</translation>
 <translation id="3617744907966785605">Organizata jote e mbyll Brave kur ai nuk përdoret për <ph name="TIMEOUT_DURATION"/>. Të dhënat e shfletimit u fshinë. Kjo mund të përfshijë historikun, plotësimin automatik dhe shkarkimet.</translation>
 <translation id="8646609321956191980">Secili profil duhet të zotërojë informacionin e vet të Brave, si: faqeshënuesit, historikun, fjalëkalimet etj.</translation>
 <translation id="6556755379298048869">Kërko me një shkurtore tastiere.</translation>
@@ -541,10 +583,13 @@ Disa funksione mund të mos ofrohen. Specifiko një direktori tjetër profili os
 <translation id="1505112054322049777">Për të marrë personalizimin dhe veçoritë e tjera, përfshi Brave në "Aktivitetin e uebit dhe të aplikacioneve" dhe në shërbimet e lidhura të Brave</translation>
 <translation id="6666624454809779082">Brave është i instaluar tashmë për të gjithë përdoruesit në kompjuterin tënd.</translation>
 <translation id="5848830584656405219">Për të marrë fjalëkalimet, faqeshënuesit etj. në të gjitha pajisjet e tua, identifikohu në Brave. Ky faqeshënues do të ruhet në "Llogarinë tënde të Brave" pasi të identifikohesh.</translation>
+<translation id="674891594898436429">Hiq kërkimin aktiv në këtë skedë</translation>
 <translation id="4020203987234748583">Shpejton sajtet me motorin V8 të Brave, por e bën Brave disi më pak rezistent ndaj sulmeve. Ky cilësim është aktiv.</translation>
 <translation id="3848421741245997269">{count,plural, =1{Disa nga të dhënat e tua të Brave nuk janë ruajtur ende në "Llogarinë tënde të Brave". Provo të presësh për disa minuta para se të dalësh nga ajo. Nëse del tani, këto të dhëna (1 artikull) do të fshihen.}other{Disa nga të dhënat e tua të Brave nuk janë ruajtur ende në "Llogarinë tënde të Brave". Provo të presësh për disa minuta para se të dalësh nga ajo. Nëse del tani, këto të dhëna ({count} artikuj) do të fshihen.}}</translation>
 <translation id="3136039682492230890">Brave rekomandon ta skanosh këtë skedar, sepse ai mund të jetë i rrezikshëm.</translation>
 <translation id="1547295885616600893">ChromeOS mundësohet nga <ph name="BEGIN_LINK_CROS_OSS"/>softuerë shtesë me burim të hapur<ph name="END_LINK_CROS_OSS"/>.</translation>
+<translation id="6804256634866838775">Hiq kërkimin aktiv</translation>
+<translation id="6818170431027022139"><ph name="USER_NAME_OR_EMAIL"/>. Anëtarësim.</translation>
 <translation id="6831043979455480757">Përkthe</translation>
 <translation id="8211837073776713955">Brave të informon nëse fjalëkalimet e tua komprometohen ndonjëherë</translation>
 <translation id="684888714667046800">Lidhja me internetin nuk mund të kryhej. Nëse përdor një mur mbrojtës, sigurohu që <ph name="PRODUCT_EXE_NAME"/> të jetë në listën e lejimeve.</translation>
@@ -569,6 +614,7 @@ Disa funksione mund të mos ofrohen. Specifiko një direktori tjetër profili os
             • Do të rivendosë shkurtoret e Brave
             <ph name="LINE_BREAKS"/>
             Faqeshënuesit, historiku dhe fjalëkalimet e ruajtura nuk do të preken.</translation>
+<translation id="6930607614725241390">Kërko në panelin anësor</translation>
 <translation id="5529781826378237601">Ke arritur kufirin e Brave prej <ph name="BOOKMARK_LIMIT"/> faqeshënuesish, prandaj disa nga faqeshënuesit e tu nuk janë ruajtur ende në "Llogarinë tënde të Brave".
 
 Faqeshënuesit e rinj nuk mund të ruhen në llogarinë tënde derisa të fshish disa. Nëse del tani, faqeshënuesit e paruajtur do të fshihen.</translation>
@@ -577,8 +623,10 @@ Faqeshënuesit e rinj nuk mund të ruhen në llogarinë tënde derisa të fshish
 <translation id="6643520655691573653">Fut frazën e kalimit për të përdorur dhe ruajtur të dhënat e Brave në llogarinë tënde <ph name="ACCOUNT_EMAIL"/></translation>
 <translation id="7011190694940573312">Instalimi dështoi sepse ky version i sistemit operativ nuk mbështetet.</translation>
 <translation id="7024536598735240744">Gabim shpaketimi: <ph name="UNPACK_ERROR"/>.</translation>
+<translation id="7752947075250444128">{COUNT,plural, =1{"Mbrojtja e përparuar" kërkon që të nisësh sërish Brave për të zbatuar një përditësim. "Dritarja jote e izoluar" nuk do të rihapet.}other{"Mbrojtja e përparuar" kërkon që të nisësh sërish Brave për të zbatuar një përditësim. # "Dritaret e tua të izoluara" nuk do të rihapen.}}</translation>
 <translation id="280382502853897110">Bëje Brave tëndin</translation>
 <translation id="7047386856539490735">A janë të dobishme këto rezultate?</translation>
+<translation id="7056949952597412593">Nga butoni "'Kërko' në panelin anësor" në shiritin e veglave, mund të rihapësh "Kërko" në panelin anësor për të bërë pyetje ndërkohë që shfleton</translation>
 <translation id="1705567146636171298">Përditëso Brave</translation>
 <translation id="5499063270485366718">Nëse një imazh nuk ka një përshkrim të dobishëm, Brave do të përpiqet të të japë një përshkrim. Për të krijuar përshkrime, imazhet dërgohen te Brave.</translation>
 <translation id="1196733835766994012">Merr fuqinë e IA-së kur përdor aplikacionin e Brave në <ph name="DEVICE_TYPE"/></translation>
@@ -592,6 +640,7 @@ Faqeshënuesit e rinj nuk mund të ruhen në llogarinë tënde derisa të fshish
 <translation id="5020151688261063547">Pyet për çdo gjë, pikërisht aty ku je, me Gemini në Brave</translation>
 <translation id="3625983487600668413">Mbaje Brave në "Stacion" për ta hapur atë me shpejtësi në çdo kohë</translation>
 <translation id="5755581833598928580">Përdor Brave sa herë që klikon te lidhjet në mesazhe, dokumente dhe aplikacione të tjera</translation>
+<translation id="2503604114553969437">"Kërko në Brave" në Brave</translation>
 <translation id="7216228761061470870">Kur përdor "Kërkimin e imazheve" në desktop, titulli i faqes, URL-ja dhe përmbajtja, duke përfshirë skedarët PDF, dërgohen te serveri</translation>
 <translation id="5516268345616100622">Menaxheri i detyrave - Brave</translation>
 <translation id="4366259698872849085">Pyet për përmbajtjet jashtë Brave, si p.sh. aplikacione ose skedarë të tjerë</translation>
@@ -627,10 +676,14 @@ Brave nuk është në gjendje të rikuperojë cilësimet e tua.</translation>
 <translation id="2619516027171717873">Nuk mund të instalohet i njëjti version i Brave që po ekzekutohet aktualisht. Mbylle Brave dhe provo përsëri.</translation>
 <translation id="6607863494375614497">Rikujtesë: Më të mirën e Brave në xhepin tënd</translation>
 <translation id="5337027666828618338">Sajtet ndoshta do të punojnë siç pritet. Do të dalësh nga shumica e sajteve kur të mbyllësh të gjitha dritaret e Brave, përveçse nga "Llogaria jote e Brave" nëse je i identifikuar në Brave.</translation>
+<translation id="7527373353833064142">Mund të rihapësh panelin e "Kërko" për të bërë pyetje ndërkohë që shfleton</translation>
 <translation id="3186363903915641692">{0,plural, =1{Brave do të hapet përsëri për 1 minutë}other{Brave do të hapet përsëri për # minuta}}</translation>
 <translation id="552342471964912391">Për të mbrojtur të dhënat e tua, lejo që Brave të heqë lejet nga sajtet që nuk i ke vizituar së fundi.</translation>
+<translation id="8534284064495617696">Rihap "Kërko" në Brave</translation>
 <translation id="3826701455067637694">Nis Brave automatikisht për të filluar të shfletosh menjëherë.</translation>
 <translation id="7583399374488819119">Instaluesi i <ph name="COMPANY_NAME"/></translation>
+<translation id="7583487342282700781">Ikonë e re, e njëjta shkurtore: Kliko për të bërë pyetje ndërkohë që shfleton me panelin anësor të "Kërko".</translation>
+<translation id="7603292664535326725">Me sukses! Tani mund të bësh me lehtësi pyetje ndërkohë që shfleton me panelin anësor të "Kërko"</translation>
 <translation id="3293668930608086049">Brave po përdor kamerën dhe mikrofonin tënd.</translation>
 <translation id="2827121003398607864">Brave sapo është përmirësuar</translation>
 <translation id="3071313329776323836">Tani ke më shumë veçori të disponueshme në Brave</translation>
@@ -663,14 +716,18 @@ Brave nuk është në gjendje të rikuperojë cilësimet e tua.</translation>
 <translation id="5545136190679883344">Nëse ke harruar frazën tënde të kalimit apo dëshiron ta ndryshosh këtë cilësim, <ph name="BEGIN_LINK"/>fshi të dhënat e Brave në llogarinë tënde<ph name="END_LINK"/></translation>
 <translation id="9044562649276955255">Hap me shpejtësi Gemini në Brave sa herë që të nevojitet</translation>
 <translation id="5687542525349822727">Cakto Brave si parazgjedhje</translation>
+<translation id="789179266956577884">Paneli anësor i "Kërko"</translation>
 <translation id="6396151137840491551">Brave i përmirëson lidhjet e pasigurta automatikisht në HTTPS kur është e mundur</translation>
 <translation id="2925193881330501265">Je i identifikuar në Brave si <ph name="USER_EMAIL_ADDRESS"/>. Përdor të njëjtën llogari për t'u identifikuar sërish.</translation>
 <translation id="3744141798014187630"><ph name="EXISTING_USER"/> është identifikuar tashmë. Për ta mbajtur shfletimin tënd të ndarë, identifikohu në Brave në profilin tënd si <ph name="USER_EMAIL_ADDRESS"/>. Do të marrësh gjithashtu faqeshënuesit etj. në të gjitha pajisjet e tua.</translation>
+<translation id="7947655529129620297">Mund ta gozhdosh "Kërko" në panelin anësor për të bërë pyetje ndërkohë që shfleton</translation>
 <translation id="6915252145142862992">Ky është instalim dytësor i Brave dhe nuk mund të bëhet shfletuesi yt i parazgjedhur.</translation>
 <translation id="7766756101194440006">Merr më të mirën e Brave me aplikacionin e Brave në <ph name="DEVICE_TYPE"/></translation>
 <translation id="8004582292198964060">Shfletuesi</translation>
+<translation id="8008233848513969696">Mbyll panelin anësor të "Kërko"</translation>
 <translation id="8010081455002666927">Zbulo automatikisht</translation>
 <translation id="7685904775439037072">Pasi Brave të ketë qasje, uebsajtet do të jenë në gjendje të kërkojnë prej teje qasje.</translation>
+<translation id="8014387184082426885">Me sukses! Tani mund të bësh me lehtësi pyetje ndërkohë që shfleton me panelin e "Kërko"</translation>
 <translation id="3230755314472063687">Gozhdo Brave te shiriti i veglave për të shkuar tek ai me shpejtësi në çdo kohë</translation>
 <translation id="80471789339884597">Faleminderit që e instalove. Duhet të rinisësh të gjithë shfletuesit e tu përpara se të përdorësh <ph name="BUNDLE_NAME"/>.</translation>
 <translation id="8054112667659782652">Shfaq gjithmonë shkurtoren e "Kërkimit nëpërmjet imazheve"</translation>
@@ -686,6 +743,7 @@ Brave nuk është në gjendje të rikuperojë cilësimet e tua.</translation>
 <translation id="4449306641116952869">Personalizo Brave sipas dëshirës</translation>
 <translation id="5334309298019785904">ChromeOS nuk mund t'i sinkronizonte të dhënat e tua sepse "Sinkronizimi" nuk ofrohet për domenin tënd.</translation>
 <translation id="813913629614996137">Po fillon...</translation>
+<translation id="7261206269142629538">Mund ta gozhdosh "Kërko" në Brave për të bërë pyetje ndërkohë që shfleton</translation>
 <translation id="5775051495647233404">Hap Gemini në Brave me një shkurtore të tastierës.</translation>
 <translation id="1081849497974110565">"Kushtet shtesë të shërbimit" të Brave</translation>
 <translation id="9067428552314418522">Ky skedar është i rrezikshëm, prandaj Brave e ka bllokuar.</translation>
@@ -712,6 +770,7 @@ Brave nuk është në gjendje të rikuperojë cilësimet e tua.</translation>
 <translation id="2569754604093464025">Për të marrë përditësimet e ardhshme të Brave, do të të duhet Windows 10 ose një version i mëvonshëm. Ky kompjuter përdor Windows 8.</translation>
 <translation id="8362914115861174987">Përkthe në</translation>
 <translation id="8367705492654390392">Pyet për çdo gjë</translation>
+<translation id="8121009781989288430">Të drejtat e autorit <ph name="YEAR"/> Brave LLC. Të gjitha të drejtat e rezervuara.</translation>
 <translation id="7296197595428914424">Për të marrë fjalëkalimet etj. në të gjitha pajisjet e tua, identifikohu në Brave. Ky fjalëkalim do të ruhet në "Llogarinë tënde të Brave" pasi të identifikohesh.</translation>
 <translation id="9098234372282930719">Më pas do të të duhet të rinisësh Brave.</translation>
 <translation id="1327729221471951979">Brave rekomandon që ta heqësh atë. <ph name="BEGIN_LINK"/>Mëso më shumë rreth shtesave të mbështetura<ph name="END_LINK"/></translation>
@@ -721,24 +780,23 @@ Brave nuk është në gjendje të rikuperojë cilësimet e tua.</translation>
 <translation id="8438543370129609977">Kur përdor "Kërkimin nëpërmjet imazheve", titulli i faqes, URL-ja dhe përmbajtja, duke përfshirë skedarët PDF, dërgohen te serveri. <ph name="LEARN_MORE"/></translation>
 <translation id="2936579431423833666">Mëso më shumë rreth kërkimit me "Kërkimin e imazheve" në Brave</translation>
 <translation id="6914496861676471566">Arkivi i instaluesit është i dëmtuar ose i pavlefshëm. Shkarkoje Brave përsëri.</translation>
-<translation id="4378573854226202617">Brave kërkon Windows 10 ose një version më të lartë.</translation>
 <translation id="6431861494713261006">Opsionale: Ndihmo në përmirësimin e veçorive dhe performancës së ChromeOS duke dërguar automatikisht te Brave të dhëna diagnostikuese dhe përdorimi.</translation>
 <translation id="8691137711639873980">Për të përdorur dhe për të ruajtur të dhënat e Brave në "Llogarinë tënde të Brave", verifiko që je ti</translation>
+<translation id="623223661468907392">Nis sërish Brave për të bërë ndërrimin</translation>
 <translation id="3251012123600267109">Shfaq kërkesat për t'u identifikuar në Brave</translation>
 <translation id="2097604701283463988">Brave nuk është i përditësuar</translation>
 <translation id="6080203201796279095">Faleminderit që zgjodhe Brave si shfletuesin tënd të parazgjedhur!</translation>
 <translation id="871233388178581868">Brave mund t'i kontrollojë fjalëkalimet e tua kur ti i ruan ato</translation>
 <translation id="8525579356836940628">Instalimi ndaloi</translation>
 <translation id="909104880763805392">Merr fjalëkalimet, skedat etj. kur je në lëvizje me aplikacionin e Brave në pajisjen tënde <ph name="DEVICE_TYPE"/></translation>
-<translation id="3667461919057407535">Merr paralajmërim nëse Brave gjen një nga fjalëkalimet e tua në një nxjerrje publike të paautorizuar të të dhënave</translation>
 <translation id="8555465886620020932">Gabim shërbimi: <ph name="SERVICE_ERROR"/>.</translation>
 <translation id="7998982887712810347">Disa veçori dhe shtesa të Brave vijnë me shkurtore. Mund të zgjedhësh që t'i aktivizosh përsëri.</translation>
 <translation id="8556420416730706394">Mund të gozhdosh "Kërkimin nëpërmjet imazheve" për qasje të lehtë; kliko te butoni "Gozhdo" në krye të panelit anësor</translation>
 <translation id="856656450041460113">Kërko në listën e gjuhëve</translation>
 <translation id="839677568225616901">Disa organizata menaxhojnë Brave</translation>
-<translation id="8121009781989288430">Të drejtat e autorit <ph name="YEAR"/> Autorët e Brave. Të gjitha të drejtat të rezervuara.</translation>
 <translation id="3052349005266761501">Po hapet Brave...</translation>
 <translation id="8624541899164515475">Cilësimet, hapet në një skedë të re.</translation>
+<translation id="8647316383949836607">Me sukses! Tani mund të bësh me lehtësi pyetje ndërkohë që shfleton me "Kërko" në panelin anësor</translation>
 <translation id="5128665650717824082">Brave for Testing nuk mund të bëhet shfletuesi yt i parazgjedhur.</translation>
 <translation id="3053208669360972929">Kërko me Brave nga kudo</translation>
 <translation id="2433912322225810055">Kontrollon po ashtu se cila faqe shfaqet kur nis Brave ose kur kërkon nga Omnibox.</translation>
@@ -759,7 +817,10 @@ Brave nuk është në gjendje të rikuperojë cilësimet e tua.</translation>
 <translation id="7289323009146924152">Shto profilin e Brave</translation>
 <translation id="2922281028449999368">ChromeOS nuk mund t'i ruante të dhënat e Brave në "Llogarinë tënde të Brave" për shkak të një gabimi gjatë identifikimit</translation>
 <translation id="1150745254876977823">Organizata jote kërkon që të identifikohesh në Brave</translation>
+<translation id="6845099034750798397">Brave kërkon Windows 10, versioni 1809 ose një version më të lartë.</translation>
 <translation id="8285294305439559616">Brave po përpiqet të shfaqë fjalëkalime. Shkruaj fjalëkalimin tënd të Windows për ta lejuar këtë.</translation>
+<translation id="8910309838319708610">Me sukses! Tani mund të bësh me lehtësi pyetje ndërkohë që shfleton me "Modalitetin e IA-së" të "Kërko"</translation>
+<translation id="3439207057732627225">Ky shfletues i menaxhuar mund të përdorë një asistent të Gemini të konfiguruar për punë nga <ph name="DOMAIN"/>. Ai mund të gjejë informacione dhe të japë përgjigje të bazuara në skedarët e organizatës dhe shërbimet e miratuara. Përdorimi i tij me një profil personal mund të mos rekomandohet. Historiku i bisedës nuk do të transferohet. Ndërrimi kërkon nisjen sërish të Brave.</translation>
 <translation id="4684884244620579559">Brave nuk është më shfletuesi yt i parazgjedhur. Të bëhet Brave shfletuesi yt i parazgjedhur?</translation>
 <translation id="6389268239133412586">Brave nuk mund të përditësohet</translation>
 <translation id="8944232836376404813">Ky veprim:
@@ -793,10 +854,12 @@ Brave nuk është në gjendje të rikuperojë cilësimet e tua.</translation>
 <translation id="5190991181158966940">Për të marrë përditësimet e ardhshme të Brave, do të të duhet Windows 10 ose një version i mëvonshëm. Ky kompjuter përdor Windows 8.1.</translation>
 <translation id="7863882214613921971">Hape lidhjen në një &amp;skedë të re të Brave</translation>
 <translation id="911206726377975832">Të fshihen po ashtu të dhënat e shfletimit?</translation>
+<translation id="9118146721060781133">Butoni "Detyrat kontekstuale" në shiritin e veglave ka një ikonë të re. Kliko tek ai për të bërë pyetje ndërkohë që shfleton me "Detyrat kontekstuale".</translation>
 <translation id="9134482777260927479">Ndihma për detyrat e shtëpisë</translation>
 <translation id="9148058034647219655">Dil</translation>
 <translation id="2792073155252170448">Vazhdo aty ku e ke lënë: Brave mund t'i restaurojë skedat e tua sa herë që e rinis. Për ta aktivizuar këtë, shko te</translation>
 <translation id="2444257125841652328">Administratori i sistemit ka konfiguruar Brave që të hapë një shfletues alternativ për të pasur qasje te <ph name="TARGET_URL_HOSTNAME"/>.</translation>
+<translation id="6263852462900944892">Me sukses! Tani mund të bësh me lehtësi pyetje ndërkohë që shfleton me "Kërko" në Brave</translation>
 <translation id="7902365066753170041">Nise përsëri për të përditësuar &amp;Brave</translation>
 <translation id="3350544518197210895">Brave (mDNS-In)</translation>
 <translation id="296137235951584143">Personalizoje Brave</translation>
@@ -823,13 +886,25 @@ Brave nuk është në gjendje të rikuperojë cilësimet e tua.</translation>
 <translation id="1069969567644851798">Hape lidhjen në Brave &amp;dritare private</translation>
 <translation id="6554952862405000915">Hap Lidhjen në Dritare &amp;Private Brave</translation>
 <translation id="8274659559228306809">{COUNT,plural, =0{Ka një përditësim të ri për Brave dhe do të zbatohet sapo ta rinisësh.}=1{Ka një përditësim të ri për Brave dhe do të zbatohet sapo ta rinisësh. Dritarja jote "e fshehtë" nuk do të rihapet.}other{Ka një përditësim të ri për Brave dhe do të zbatohet sapo ta rinisësh. # dritaret e tua "të fshehta" nuk do të rihapen.}}</translation>
+<translation id="6563151024449490316">{COUNT, plural,
+          =1 {Ka një përditësim të ri për Brave dhe do të zbatohet sapo ta rinisni. Ka një dritare Private ose të Izoluar të hapur. Ajo nuk do të rihapet pasi ta rinisni.}
+          other {Ka një përditësim të ri për Brave dhe do të zbatohet sapo ta rinisni. Ka # dritare Private dhe të Izoluara të hapura nëpër profile. Ato nuk do të rihapen pasi ta rinisni.}}</translation>
 <translation id="7347727235538318126">Kjo do t'ju lejojë të ndani përmbajtje nga Brave në pajisjet tuaja lokale, si një televizor ose altoparlant.</translation>
 <translation id="3829358914761176693">{COUNT,plural, =0{Administratori yt kërkon që të hapësh përsëri Brave për të zbatuar këtë përditësim}=1{Administratori yt kërkon që të hapësh përsëri Brave për të zbatuar këtë përditësim Dritarja jote "e fshehtë" nuk do të rihapet.}other{Administratori yt kërkon që të hapësh përsëri Brave për të zbatuar këtë përditësim # dritaret e tua "të fshehta" nuk do të rihapen.}}</translation>
+<translation id="309471904180192023">{COUNT, plural,
+              =1 {Administratori juaj kërkon që ta rinisni Brave për të zbatuar këtë përditësim. Ka një dritare Private ose të Izoluar të hapur. Ajo nuk do të rihapet pasi ta rinisni.}
+              other {Administratori juaj kërkon që ta rinisni Brave për të zbatuar këtë përditësim. Ka # dritare Private dhe të Izoluara të hapura nëpër profile. Ato nuk do të rihapen pasi ta rinisni.}}</translation>
 <translation id="552349673358711446">{COUNT,plural, =0{Administratori yt kërkon që të hapësh përsëri Brave për të zbatuar këtë përditësim}=1{Administratori yt kërkon që të hapësh përsëri Brave për të zbatuar këtë përditësim Dritarja jote "e fshehtë" nuk do të rihapet.}other{Administratori yt kërkon që të hapësh përsëri Brave për të zbatuar këtë përditësim # dritaret e tua "të fshehta" nuk do të rihapen.}}</translation>
+<translation id="2001710624712041556">{COUNT, plural,
+              =1 {Administratori juaj kërkon që ta rinisni Brave për të zbatuar një përditësim. Ka një dritare Private ose të Izoluar të hapur. Ajo nuk do të rihapet pasi ta rinisni.}
+              other {Administratori juaj kërkon që ta rinisni Brave për të zbatuar një përditësim. Ka # dritare Private dhe të Izoluara të hapura nëpër profile. Ato nuk do të rihapen pasi ta rinisni.}}</translation>
 <translation id="1400696845469684552">{COUNT, plural,
               =0 {Mbrojtja e Avancuar kërkon që të rindizni Brave për të aplikuar një përditësim}
               =1 {Mbrojtja e Avancuar kërkon që të rindizni Brave për të aplikuar një përditësim. Dritarja juaj Private nuk do të rihapet.}
               other {Mbrojtja e Avancuar kërkon që të rindizni Brave për të aplikuar një përditësim. # dritare Private nuk do të rihapen.}}</translation>
+<translation id="497800257448479081">{COUNT, plural,
+              =1 {Mbrojtja e Avancuar kërkon që ta rinisni Brave për të zbatuar një përditësim. Ka një dritare Private ose të Izoluar të hapur. Ajo nuk do të rihapet pasi ta rinisni.}
+              other {Mbrojtja e Avancuar kërkon që ta rinisni Brave për të zbatuar një përditësim. Ka # dritare Private dhe të Izoluara të hapura nëpër profile. Ato nuk do të rihapen pasi ta rinisni.}}</translation>
 <translation id="5749154344207139683">Na ndihmoni të përmirësojmë Private duke marrë këtë anketë që zgjat 1 minutë.</translation>
 <translation id="79269250264141507">Kur shkruani në shiritin e adresave apo kutinë e kërkimit, Brave dërgon atë që shkruani tek motori juaj i paracaktuar i kërkimit për të marrë sugjerime më të mira. Kjo është e çaktivizuar në Private.</translation>
 <translation id="2589970573128789862">Brave Private</translation>

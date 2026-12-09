@@ -1,8 +1,30 @@
 diff --git a/chrome/browser/bookmarks/android/bookmark_bridge.h b/chrome/browser/bookmarks/android/bookmark_bridge.h
-index 7b7395043de2a9833ed66505f268b7428edeac74..ff7f2624e3d7e34873c2d171d824ae5368551fb8 100644
+index 4aef16fe95b0168ccc950efbf17d527b39b4b5da..b52acd04fc445fba7083c9fcb1c1694946d5747d 100644
 --- a/chrome/browser/bookmarks/android/bookmark_bridge.h
 +++ b/chrome/browser/bookmarks/android/bookmark_bridge.h
-@@ -278,6 +278,21 @@ class BookmarkBridge : public ProfileObserver,
+@@ -18,6 +18,7 @@
+ #include "base/scoped_observation.h"
+ #include "base/strings/utf_string_conversions.h"
+ #include "base/supports_user_data.h"
++#include "base/threading/sequence_bound.h"
+ #include "chrome/browser/partnerbookmarks/partner_bookmarks_shim.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/profiles/profile_observer.h"
+@@ -34,8 +35,13 @@
+ #include "components/reading_list/core/reading_list_model.h"
+ #include "components/reading_list/core/reading_list_model_observer.h"
+ #include "components/signin/public/identity_manager/identity_manager.h"
++#include "components/user_data_importer/utility/bookmark_parser.h"
+ #include "url/android/gurl_android.h"
+ 
++namespace user_data_importer {
++class ContentBookmarkParser;
++}  // namespace user_data_importer
++
+ class BookmarkBridgeTest;
+ 
+ // Values for a bitmask used to refer to a collection of bookmark nodes.
+@@ -292,6 +298,21 @@ class BookmarkBridge : public ProfileObserver,
    reading_list::ReadingListManager*
    GetAccountReadingListManagerIfAvailableForTesting();
  

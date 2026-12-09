@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Alebo môžete zmeny vykonať neskôr na <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Ďalšie informácie o Widevine</translation>
+<translation id="3318169548229684688">stiahnuť model rozpoznávania reči (<ph name="DOWNLOAD_SIZE"/>) na spracovanie reči v tomto zariadení</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> vás žiada o</translation>
 <translation id="3218385319396786393">Funkcia autoplay bola na tejto stránke zakázaná</translation>
 <translation id="4988333904713528597">Vždy povoliť automatické prehrávanie na <ph name="HOST"/></translation>
@@ -90,6 +91,9 @@ Alebo môžete zmeny vykonať neskôr na <ph name="SETTINGS_EXTENIONS_LINK"/>.</
 <translation id="2638041073279639246">Otvoriť odkaz v súkromnom okne s Torom</translation>
 <translation id="3425600262621021599">Otvoriť odkaz v súkromnom okne Brave s Torom</translation>
 <translation id="474217410105706308">Stlmiť kartu</translation>
+<translation id="9157697743260533322">Nepodarilo sa nastaviť automatické aktualizácie pre všetkých používateľov (chyba pri spustení predbežnej kontroly: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">Nepodarilo sa nastaviť automatické aktualizácie pre všetkých používateľov (chyba pri vykonávaní predbežnej kontroly: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">Podrobnosti o chybe:</translation>
 <translation id="2804710924397009224">Skryť ikonu Brave odmeny</translation>
 <translation id="5029193871181468990">Skryť ikonu Brave Rewards</translation>
 <translation id="2808103541110899519">Skryť ikonu Brave Wallet</translation>
@@ -415,6 +419,8 @@ Alebo môžete zmeny vykonať neskôr na <ph name="SETTINGS_EXTENIONS_LINK"/>.</
 <translation id="3718176486689879621">Kontajnery sú farebne odlíšené karty prehliadača, ktoré izolujú vaše údaje o prehliadaní, ako sú cookies, vyrovnávacia pamäť a úložisko stránok, do samostatných kontextov. <ph name="BEGIN_LINK"/>Ďalšie informácie<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">Povoliť kontajnery</translation>
 <translation id="4858772568604670131">Vždy použiť mini ikonu pre kontajnery</translation>
+<translation id="2150010384574112029">Otvárať nové karty v</translation>
+<translation id="6240821072888636753">Opýtať sa vždy</translation>
 <translation id="7773735778926921278">Pridať nový kontajner</translation>
 <translation id="8900907990448657776">Upraviť kontajner</translation>
 <translation id="7900511996284443779">Odstrániť kontajner</translation>
@@ -610,6 +616,8 @@ Alebo môžete zmeny vykonať neskôr na <ph name="SETTINGS_EXTENIONS_LINK"/>.</
 <translation id="3540231253392253941">Pre správy s upozorneniami používajte služby Google</translation>
 <translation id="2224032129673914306">Sémantické vyhľadávanie v histórii</translation>
 <translation id="6045998903985162478">Indexujte stránky, ktoré navštívite, aby ste ich ľahko našli v histórii, otvorených kartách a nástroji Leo.</translation>
+<translation id="3962946446120925966">Rozpoznávanie reči v zariadení</translation>
+<translation id="6408242130028978631">Stiahnite si model rozpoznávania reči (<ph name="DOWNLOAD_SIZE"/>), aby weby mohli spracovávať reč v tomto zariadení. Ak túto možnosť vypnete, model sa odstráni.</translation>
 <translation id="5813105074916486721">Uchovávanie lokálnej histórie</translation>
 <translation id="5671611745062206644">Ako dlho Brave uchováva vašu históriu prehliadania lokálne</translation>
 <translation id="7184510058087008090">1 deň</translation>
@@ -623,7 +631,7 @@ Alebo môžete zmeny vykonať neskôr na <ph name="SETTINGS_EXTENIONS_LINK"/>.</
 <translation id="933652931229970927">Automaticky odosielať diagnostické správy</translation>
 <translation id="8868426106596092089">Pomôžte zlepšiť stabilitu produktu Brave automatickým odosielaním diagnostických správ, keď prehliadač Brave spadne alebo zamrzne</translation>
 <translation id="4891600875049212418">Pri návšteve citlivých lokalít postupovať bez oficiálneho zápisu</translation>
-<translation id="1022603984240541480">Zobraziť upozornenie na ladenie nastavení súkromia na kompatibilných lokalitách</translation>
+<translation id="377654578483958889">Zobraziť upozornenie na ladenie nastavení súkromia na kompatibilných lokalitách</translation>
 <translation id="3528176629974273019">Umožňuje prehliadaču Brave automaticky navrhovať (a upravovať) nastavenia súkromia špecifické pre lokalitu.</translation>
 <translation id="2740687181110647855">Nástroj na ladenie nastavení súkromia</translation>
 <translation id="509873765238158442">Blokovať Microsoft Recall</translation>
@@ -790,8 +798,6 @@ Alebo môžete zmeny vykonať neskôr na <ph name="SETTINGS_EXTENIONS_LINK"/>.</
 <translation id="811745063252080651">Vyriešte CAPTCHA a požiadajte o most.</translation>
 <translation id="6936835573742749135">Nie je možné požiadať o CAPTCHA. Skúste to znova neskôr.</translation>
 <translation id="2653659639078652383">Odeslat</translation>
-<translation id="1294350054292274934">Riešiť adresy .onion iba v oknách Tor</translation>
-<translation id="4745128937437681681">Služby Onion nebudú dostupné mimo okien Tor</translation>
 <translation id="6305528566126073902">Na prehliadanie chráneného streamovaného videa a ďalšieho obsahu v prehliadači použite komponent Widevine na správu digitálnych práv (DRM)</translation>
 <translation id="1314131187310290315">Rozšírenia manifestu V2</translation>
 <translation id="2488433650767270565">Nasledujúce rozšírenia manifestu V2 sa odstránia z internetového obchodu Chrome, ale v prehliadači Brave sú stále podporované. Prepnutím ich môžete prevziať a nainštalovať alebo odinštalovať.</translation>
@@ -813,7 +819,6 @@ Alebo môžete zmeny vykonať neskôr na <ph name="SETTINGS_EXTENIONS_LINK"/>.</
 <translation id="6942354363301686374">Rozšírenia (bez záložného riešenia)</translation>
 <translation id="702381242110464396">Rozšírenia (záložné riešenie Brave Wallet)</translation>
 <translation id="4718664830805652430">Predvolená základná mena</translation>
-<translation id="7992507032049865603">Predvolená základná kryptomena</translation>
 <translation id="3044369626313583722">Zobraziť tlačidlo peňaženky Brave</translation>
 <translation id="7568430944629653319">Zapnúť vyhľadávanie NFT</translation>
 <translation id="970496996377628529">Automatické pridávanie NFT, ktoré vlastníte, do peňaženky pomocou rozhraní API tretích strán.</translation>
@@ -1021,4 +1026,9 @@ Leo AI. Túto akciu nie je možné vrátiť späť.</translation>
 <translation id="6578040791557152233">Nahrať vlastný obrázok profilu</translation>
 <translation id="9222124079546967592">Odstrániť vlastný obrázok profilu</translation>
 <translation id="6058660912941570282">Brave nemôže použiť tento súbor. Vyberte iný obrázok a skúste to znova.</translation>
+<translation id="378611282717571199">Najlepšie zhody pre "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4785998536350006000">Hľadanie: "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4445964943162061557">Toto je experimentálna funkcia, ktorá nemusí vždy poskytnúť správne výsledky.</translation>
+<translation id="1755255740225670707">najlepšia zhoda</translation>
+<translation id="8445477278091207244">najlepšie zhody</translation>
 </translationbundle>

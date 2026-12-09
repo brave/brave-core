@@ -6,6 +6,7 @@
 #ifndef BRAVE_RENDERER_BRAVE_WALLET_BRAVE_WALLET_RENDER_FRAME_OBSERVER_H_
 #define BRAVE_RENDERER_BRAVE_WALLET_BRAVE_WALLET_RENDER_FRAME_OBSERVER_H_
 
+#include "base/memory/weak_ptr.h"
 #include "brave/common/brave_renderer_configuration.mojom.h"
 #include "content/public/renderer/render_frame.h"
 #include "content/public/renderer/render_frame_observer.h"
@@ -30,6 +31,12 @@ class BraveWalletRenderFrameObserver : public content::RenderFrameObserver {
   void OnDestruct() override;
 
   bool CanCreateProviders();
+
+  // Static, and owns |dynamic_params|, because installing must keep working if
+  // the frame removal deletes the observer.
+  static void InstallProviders(
+      base::WeakPtr<content::RenderFrame> weak_render_frame,
+      brave::mojom::DynamicParams dynamic_params);
 
   GetDynamicParamsCallback get_dynamic_params_callback_;
 };

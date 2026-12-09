@@ -12,5 +12,7 @@ if (enable_extensions) {
   brave_extensions_resources += [
     "//brave/browser/extensions/api:generated_api_registration",
     "//brave/browser/extensions:resources",
+    "//brave/components/brave_extension:generated_resources",
+    "//brave/components/brave_extension:static_resources",
   ]
 }

@@ -3,6 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+import { isWorkspaceContent } from '../../../common/conversation_history_utils'
 import { type ConversationData } from '../../../common/conversation_serialization'
 import * as Mojom from '../../../common/mojom'
 
@@ -59,6 +60,17 @@ async function getFaviconDataUrl(
 /**
  * Builds the data for a shared conversation from the conversation on display.
  *
+ * Only the associated content attached to a turn of the shared history, or to
+ * one of its edits, is included, because that is all the viewer displays.
+ * Anything else, such as a tab staged in the input box for a message that
+ * hasn't been sent, would otherwise be shared, with its URL and title, without
+ * ever being shown.
+ *
+ * Workspace content is left out even when it's attached to a shared turn. The
+ * payload would carry only its metadata, never its files, so the
+ * `::workspace[path]` file chips it enables in the viewer couldn't open
+ * anything. Without it, the viewer doesn't render those chips.
+ *
  * Attached tabs are rendered with the page's favicon, which the local UI gets
  * from the browser's favicon service. The shared conversation viewer is a
  * regular website with no access to that service, so each favicon is resolved
@@ -70,9 +82,26 @@ export async function createSharedConversationPayload(
   conversationTitle: string,
 ): Promise<ConversationData> {
   const { api } = conversationContext
+  const messages = api.getConversationHistory.current()
+
+  const sharedTurnUuids = new Set(
+    messages.flatMap((turn) => [
+      turn.uuid,
+      ...(turn.edits?.map((edit) => edit.uuid) ?? []),
+    ]),
+  )
+
+  const sharedContent = api.getState.current().associatedContent.filter(
+    // Staged content has no turn uuid, so it must not match a turn that
+    // lacks one either.
+    (content) =>
+      !!content.conversationTurnUuid
+      && sharedTurnUuids.has(content.conversationTurnUuid)
+      && !isWorkspaceContent(content),
+  )
 
   const associatedContent = await Promise.all(
-    api.getState.current().associatedContent.map(
+    sharedContent.map(
       async (content): Promise<Mojom.AssociatedContentWithFavicon> => ({
         ...content,
         faviconUrl: await getFaviconDataUrl(faviconContext, content.url.url),
@@ -81,7 +110,7 @@ export async function createSharedConversationPayload(
   )
 
   return {
-    messages: api.getConversationHistory.current(),
+    messages,
     associatedContent,
     title: conversationTitle,
   }

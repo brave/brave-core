@@ -9,15 +9,12 @@ assert(enable_local_ai)
 
 static_library("content") {
   sources = [
-    "background_web_contents_impl.cc",
-    "background_web_contents_impl.h",
     "no_network_connection_allowlist_throttle.cc",
     "no_network_connection_allowlist_throttle.h",
   ]
 
   public_deps = [
     "//base",
-    "//brave/components/restricted_web_contents_delegate",
     "//services/network/public/mojom",
     "//third_party/blink/public/common",
   ]
@@ -35,10 +32,7 @@ static_library("content") {
 
 source_set("unit_tests") {
   testonly = true
-  sources = [
-    "background_web_contents_impl_unittest.cc",
-    "no_network_connection_allowlist_throttle_unittest.cc",
-  ]
+  sources = [ "no_network_connection_allowlist_throttle_unittest.cc" ]
 
   deps = [
     ":content",

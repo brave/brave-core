@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>।
 অথবা <ph name="SETTINGS_EXTENIONS_LINK"/>-এ পরে পরিবর্তন করুন।</translation>
 <translation id="6229752134959014186">Widevine সম্পর্কে আরও জানুন</translation>
+<translation id="3318169548229684688">এই ডিভাইসে কথা প্রক্রিয়া করার জন্য একটি স্পিচ রিকগনিশন মডেল (<ph name="DOWNLOAD_SIZE"/>) ডাউনলোড করতে</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> আপনাকে অ্যাড্রেস বারে</translation>
 <translation id="3218385319396786393">এই পৃষ্ঠাতে স্বয়ংক্রিয়ভাবে চালানো  ব্লক করা হয়েছে</translation>
 <translation id="4988333904713528597">সর্বদা <ph name="HOST"/> এ স্বতঃ চলার অনুমতি দিন</translation>
@@ -90,6 +91,9 @@
 <translation id="2638041073279639246">Tor এর সাথে ব্যক্তিগত উইন্ডোতে লিঙ্ক খুলুন</translation>
 <translation id="3425600262621021599">Tor এর সাথে Brave ব্যক্তিগত উইন্ডোতে লিঙ্ক খুলুন</translation>
 <translation id="474217410105706308">ট্যাব মিউট করুন</translation>
+<translation id="9157697743260533322">সব ব্যবহারকারীর জন্য স্বয়ংক্রিয় আপডেট সেট আপ করা যায়নি (প্রিফ্লাইট লঞ্চ ত্রুটি: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">সব ব্যবহারকারীর জন্য স্বয়ংক্রিয় আপডেট সেট আপ করা যায়নি (প্রিফ্লাইট সম্পাদন ত্রুটি: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">ত্রুটির বিবরণ:</translation>
 <translation id="2804710924397009224">ব্রেভ রিওয়ার্ড আইকন লুকান</translation>
 <translation id="5029193871181468990">Brave রিওয়ার্ড আইকন লুকান</translation>
 <translation id="2808103541110899519">Brave ওয়ালেট আইকন লুকান</translation>
@@ -415,6 +419,8 @@
 <translation id="3718176486689879621">কন্টেইনার হলো রঙ-কোডেড browser ট্যাব যা আপনার ব্রাউজিং ডেটা, যেমন cookie, cache, এবং site storage আলাদা প্রসঙ্গে বিচ্ছিন্ন করে রাখে। <ph name="BEGIN_LINK"/>আরও জানুন<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">কন্টেইনার সক্ষম করুন</translation>
 <translation id="4858772568604670131">কন্টেইনারের জন্য সর্বদা মিনি আইকন ব্যবহার করুন</translation>
+<translation id="2150010384574112029">নতুন ট্যাব যেখানে খুলবে</translation>
+<translation id="6240821072888636753">প্রতিবার জিজ্ঞাসা করুন</translation>
 <translation id="7773735778926921278">নতুন কন্টেনার যোগ করুন</translation>
 <translation id="8900907990448657776">কন্টেনার সম্পাদনা করুন</translation>
 <translation id="7900511996284443779">কন্টেনার মুছুন</translation>
@@ -610,6 +616,8 @@
 <translation id="3540231253392253941">পুশ মেসেজিংয়ের জন্য Google পরিষেবাগুলি ব্যবহার করুন</translation>
 <translation id="2224032129673914306">শব্দার্থিক ইতিহাস অনুসন্ধান</translation>
 <translation id="6045998903985162478">আপনি যেসব পৃষ্ঠা পরিদর্শন করেন তা সূচিবদ্ধ করুন যাতে আপনি সেগুলো ইতিহাস, খোলা ট্যাব এবং Leo-তে সহজে খুঁজে পেতে পারেন।</translation>
+<translation id="3962946446120925966">ডিভাইসে স্পিচ রিকগনিশন</translation>
+<translation id="6408242130028978631">একটি স্পিচ রিকগনিশন মডেল (<ph name="DOWNLOAD_SIZE"/>) ডাউনলোড করুন, যাতে সাইটগুলো এই ডিভাইসে স্পিচ প্রসেস করতে পারে। মডেলটি সরাতে এটি বন্ধ করুন।</translation>
 <translation id="5813105074916486721">স্থানীয় ইতিহাস ধারণ</translation>
 <translation id="5671611745062206644">Brave আপনার ব্রাউজিং ইতিহাস স্থানীয়ভাবে কতক্ষণ সংরক্ষণ করে</translation>
 <translation id="7184510058087008090">1 দিন</translation>
@@ -623,7 +631,7 @@
 <translation id="933652931229970927">স্বয়ংক্রিয়ভাবে ক্র্যাশ রিপোর্টগুলো পাঠায়</translation>
 <translation id="8868426106596092089">Brave ব্রাউজার ক্র্যাশ করলে বা আটকে গেলে স্বয়ংক্রিয়ভাবে সমস্যা নির্ণয়ের রিপোর্টগুলো পাঠিয়ে Brave এর পণ্যের স্থিতিশীলতা উন্নত করতে সহায়তা করুন।</translation>
 <translation id="4891600875049212418">সংবেদনশীল সাইট ভিজিট করার সময় অফ-দ্য-রেকর্ড হিসাবে যান</translation>
-<translation id="1022603984240541480">সামঞ্জস্যপূর্ণ সাইটে গোপনীয়তা সেটিংস টিউনিং বিজ্ঞপ্তি দেখান</translation>
+<translation id="377654578483958889">সামঞ্জস্যপূর্ণ সাইটে গোপনীয়তা সেটিংস টিউনিং বিজ্ঞপ্তি দেখান</translation>
 <translation id="3528176629974273019">Brave-কে স্বয়ংক্রিয়ভাবে সাইট-নির্দিষ্ট গোপনীয়তা সেটিংস প্রস্তাব করতে (এবং সামঞ্জস্য করতে) অনুমতি দেয়।</translation>
 <translation id="2740687181110647855">গোপনীয়তা সেটিংস টিউনিং টুল</translation>
 <translation id="509873765238158442">Microsoft Recall ব্লক করুন</translation>
@@ -791,8 +799,6 @@
 <translation id="811745063252080651">একটি সেতু অনুরোধ করতে CAPTCHA সমাধান করুন।</translation>
 <translation id="6936835573742749135">একটি CAPTCHA অনুরোধ করতে পারবেন না। পরে আবার চেষ্টা করুন।</translation>
 <translation id="2653659639078652383">জমা দিন</translation>
-<translation id="1294350054292274934">Tor উইন্ডোতে শুধুমাত্র .onion ঠিকানাগুলি সমাধান করুন</translation>
-<translation id="4745128937437681681">Tor উইন্ডোগুলির বাইরে Onion পরিষেবা উপলভ্য নয়</translation>
 <translation id="6305528566126073902">ব্রাউজারে সুরক্ষিত ভিডিও স্ট্রিমিং এবং অন্যান্য সামগ্রী দেখতে ওয়াইডওয়াইন ডিজিটাল রাইটস ম্যানেজমেন্ট (ডিআরএম) উপাদান ব্যবহার করুন।</translation>
 <translation id="1314131187310290315">ম্যানিফেস্ট V2 এক্সটেনশন</translation>
 <translation id="2488433650767270565">নিম্নলিখিত ম্যানিফেস্ট V2 এক্সটেনশন Chrome ওয়েব স্টোর থেকে সরিয়ে দেওয়া হবে কিন্তু তখনও Brave-এ সমর্থিত থাকবে। ডাউনলোড করে ইনস্টল করতে অথবা আনইনস্টল করতে টগল করুন।</translation>
@@ -814,7 +820,6 @@
 <translation id="6942354363301686374">এক্সটেনশন (কোনও পিছিয়ে যাওয়ার সুযোগ নেই)</translation>
 <translation id="702381242110464396">এক্সটেনশন (Brave ওয়ালেটে পিছিয়ে যাওয়ার সুযোগ)</translation>
 <translation id="4718664830805652430">ডিফল্ট বেস মুদ্রা</translation>
-<translation id="7992507032049865603">ডিফল্ট বেস ক্রিপ্টোকারেন্সি</translation>
 <translation id="3044369626313583722">Brave ওয়ালেট বোতাম দেখান</translation>
 <translation id="7568430944629653319">NFT আবিষ্কার সক্রিয় করুন</translation>
 <translation id="970496996377628529">তৃতীয় পক্ষের APIগুলো ব্যবহার করে স্বয়ংক্রিয়ভাবে ওয়ালেটে NFTগুলো আপনার যোগ করুন।</translation>
@@ -1020,4 +1025,9 @@ Leo AI বেছে নিতে হবে এবং সেইসাথে আ�
 <translation id="6578040791557152233">একটি কাস্টম প্রোফাইল চিত্র আপলোড করুন</translation>
 <translation id="9222124079546967592">কাস্টম প্রোফাইল চিত্র সরান</translation>
 <translation id="6058660912941570282">Brave এই ফাইলটি ব্যবহার করতে পারছে না। অন্য একটি চিত্র বেছে নিন এবং আবার চেষ্টা করুন।</translation>
+<translation id="378611282717571199">"<ph name="SEARCH_QUERY"/>"-এর জন্য সেরা মিল</translation>
+<translation id="4785998536350006000">"<ph name="SEARCH_QUERY"/>" অনুসন্ধান করা হচ্ছে</translation>
+<translation id="4445964943162061557">এটি একটি পরীক্ষামূলক বৈশিষ্ট্য এবং সবসময় সঠিক ফলাফল নাও দিতে পারে।</translation>
+<translation id="1755255740225670707">সেরা মিল</translation>
+<translation id="8445477278091207244">সেরা মিলগুলো</translation>
 </translationbundle>

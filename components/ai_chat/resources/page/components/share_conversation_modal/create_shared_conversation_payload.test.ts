@@ -21,6 +21,7 @@ const SampleConversation = parseConversationData(
 function createAssociatedContent(
   contentId: number,
   url: string,
+  conversationTurnUuid: string | null = SampleConversation[0].uuid,
 ): Mojom.AssociatedContent {
   return {
     uuid: `associated-content-${contentId}`,
@@ -29,17 +30,18 @@ function createAssociatedContent(
     title: `Page ${contentId}`,
     url: { url },
     contentUsedPercentage: 100,
-    conversationTurnUuid: SampleConversation[0].uuid,
+    conversationTurnUuid,
     toolsAttached: false,
   }
 }
 
 function createConversationContext(
   associatedContent: Mojom.AssociatedContent[],
+  conversationHistory: Mojom.ConversationTurn[] = SampleConversation,
 ): ShareableConversationContext {
   return {
     api: {
-      getConversationHistory: { current: () => SampleConversation },
+      getConversationHistory: { current: () => conversationHistory },
       getState: { current: () => ({ associatedContent }) },
     },
   }
@@ -123,6 +125,115 @@ describe('createSharedConversationPayload', () => {
       { ...contents[1], faviconUrl: undefined },
       { ...contents[2], faviconUrl: faviconDataUrl },
     ])
+  })
+
+  it('omits content staged for a message that has not been sent', async () => {
+    getFaviconDataURL.mockResolvedValue(faviconDataUrl)
+    const sentContent = createAssociatedContent(1, 'https://example.com/1')
+    // Content in the input box is not attached to a turn yet.
+    const stagedContent = createAssociatedContent(
+      2,
+      'https://example.com/staged',
+      null,
+    )
+
+    const payload = await createSharedConversationPayload(
+      createConversationContext([sentContent, stagedContent]),
+      faviconContext,
+      'A shared conversation',
+    )
+
+    expect(payload.associatedContent).toEqual([
+      { ...sentContent, faviconUrl: faviconDataUrl },
+    ])
+    expect(getFaviconDataURL.mock.calls.map(([pageUrl]) => pageUrl)).toEqual([
+      { url: 'https://example.com/1' },
+    ])
+  })
+
+  it('includes content attached to an edit of a shared turn', async () => {
+    getFaviconDataURL.mockResolvedValue(faviconDataUrl)
+    const [firstTurn, ...otherTurns] = SampleConversation
+    const edit: Mojom.ConversationTurn = {
+      ...firstTurn,
+      uuid: 'edited-turn',
+      edits: null,
+    }
+    const history = [{ ...firstTurn, edits: [edit] }, ...otherTurns]
+    const content = createAssociatedContent(
+      1,
+      'https://example.com/1',
+      edit.uuid,
+    )
+
+    const payload = await createSharedConversationPayload(
+      createConversationContext([content], history),
+      faviconContext,
+      'A shared conversation',
+    )
+
+    expect(payload.associatedContent).toEqual([
+      { ...content, faviconUrl: faviconDataUrl },
+    ])
+  })
+
+  it('omits staged content when a shared turn has no uuid', async () => {
+    const [firstTurn, ...otherTurns] = SampleConversation
+    const history = [{ ...firstTurn, uuid: null }, ...otherTurns]
+    const stagedContent = createAssociatedContent(
+      1,
+      'https://example.com/staged',
+      null,
+    )
+
+    const payload = await createSharedConversationPayload(
+      createConversationContext([stagedContent], history),
+      faviconContext,
+      'A shared conversation',
+    )
+
+    expect(payload.associatedContent).toEqual([])
+    expect(getFaviconDataURL).not.toHaveBeenCalled()
+  })
+
+  it('omits a workspace even when it is attached to a shared turn', async () => {
+    // A tool attaches the workspace to the assistant turn that used it.
+    const assistantTurn = SampleConversation[1]
+    expect(assistantTurn.characterType).toBe(Mojom.CharacterType.ASSISTANT)
+    const workspace: Mojom.AssociatedContent = {
+      ...createAssociatedContent(
+        1,
+        'workspace://example-workspace',
+        assistantTurn.uuid,
+      ),
+      contentType: Mojom.ContentType.Workspace,
+    }
+
+    const payload = await createSharedConversationPayload(
+      createConversationContext([workspace]),
+      faviconContext,
+      'A shared conversation',
+    )
+
+    expect(payload.associatedContent).toEqual([])
+    expect(getFaviconDataURL).not.toHaveBeenCalled()
+  })
+
+  it('omits content attached to a turn that is not in the shared history', async () => {
+    const content = createAssociatedContent(
+      1,
+      'https://example.com/1',
+      'turn-not-in-history',
+    )
+
+    const payload = await createSharedConversationPayload(
+      createConversationContext([content]),
+      faviconContext,
+      'A shared conversation',
+    )
+
+    expect(payload.associatedContent).toEqual([])
+    expect(getFaviconDataURL).not.toHaveBeenCalled()
   })
 
   it('does not request favicons when there is no associated content', async () => {

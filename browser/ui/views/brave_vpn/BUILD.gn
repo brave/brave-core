@@ -1,0 +1,38 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//brave/components/brave_vpn/common/buildflags/buildflags.gni")
+import("//build/config/ui.gni")
+
+assert(is_win && enable_brave_vpn && toolkit_views)
+
+source_set("brave_vpn") {
+  sources = [
+    "brave_vpn_dns_settings_notificiation_dialog_view.cc",
+    "brave_vpn_dns_settings_notificiation_dialog_view.h",
+    "brave_vpn_fallback_dialog_view.cc",
+    "brave_vpn_fallback_dialog_view.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//ui/views",
+  ]
+
+  deps = [
+    "//brave/components/brave_vpn/common",
+    "//brave/components/resources:strings",
+    "//chrome/browser:browser_process",
+    "//chrome/browser:flags",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui:browser_tabstrip",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//components/constrained_window",
+    "//components/prefs",
+    "//ui/base",
+    "//ui/base/metadata",
+    "//ui/base/mojom:ui_base_types",
+  ]
+}

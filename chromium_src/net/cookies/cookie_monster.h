@@ -51,6 +51,12 @@ class NET_EXPORT CookieMonster : public CookieMonster_ChromiumImpl {
       const CookiePartitionKeyCollection& cookie_partition_key_collection,
       GetCookieListCallback callback) override;
 
+  // Routes change-event subscriptions to the same ephemeral store that backs
+  // reads and writes for `options`, so a frame using the ephemeral jar only
+  // observes that jar instead of the main (persistent) one.
+  CookieChangeDispatcher& GetChangeDispatcherForOptions(
+      const CookieOptions& options) override;
+
  private:
   NetLogWithSource net_log_;
   std::map<std::string, std::unique_ptr<CookieMonster_ChromiumImpl>>

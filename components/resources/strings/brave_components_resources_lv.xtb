@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">Lasīšanas saraksts</translation>
 <translation id="4590997608186539865">Atskaņošanas saraksts</translation>
 <translation id="8027460023387054992">Čata kopsavilcējs</translation>
-<translation id="8730621377337864115">Pabeigts</translation>
-<translation id="730042046912793465">Šis ir</translation>
-<translation id="2055363275850890030">Inkognito logs</translation>
-<translation id="9133213713928851646">Brave nesaglabā informāciju par to, ko jūs darāt inkognito logā. Vietnes, ko apmeklējat, neparādīsies jūsu pārlūkošanas vēsturē, un sīkfaili pazudīs, kad iziesiet no pārlūka. Taču inkognito logi nepadara jūs pilnīgi anonīmu tiešsaistē.</translation>
-<translation id="5280085559200511517">Brave nekad neiegaumē jūsu darbības inkognito logā. Jūsu apmeklētās vietnes neparādīsies vēsturē. Sīkfaili, veidlapu dati un vietņu dati pazūd, tiklīdz aizverat visus atvērtos privātos logus. Ņemiet vērā, ka jūsu darbības joprojām var būt redzamas jūsu interneta pakalpojumu sniedzējam, pasīviem tīkla novērotājiem vai jūsu darba devējam (ja izmantojat darba datoru vai tīklu).</translation>
-<translation id="2517912602053665378">Lai iegūtu lielāku privātumu, atveriet privāto logu ar Tor.</translation>
-<translation id="8759753423332885148">Uzzināt vairāk.</translation>
-<translation id="8611976753572844841">Privāts logs ar Tor savienojamību</translation>
-<translation id="1645589858096839236">Brave neglabā pārlūkošanas darbības no privātajiem logiem. Pateicoties Tor savienojamībai, vietnēm ir daudz sarežģītāk skatīt jūsu IP adresi, un tīkla pārlūkiem ir sarežģīti redzēt, kādas vietnes jūs apmeklējat. Taču, ja jūsu personīgā drošība ir atkarīga no jūsu anonimitātes, iesakām tā vietā izmantot Tor pārlūku.</translation>
-<translation id="7919374705736538787">Meklēt privāti ar</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">Privātā meklēšanā Brave izmantos DuckDuckGo, lai meklētu inkognito logos. DuckDuckGo nesaglabā jūsu meklēšanas vēsturi, tāpēc jūs varat meklēt privāti.</translation>
-<translation id="1925197199485958903">Inkognito logā ar Tor DuckDuckGo ir noklusējuma meklētājprogramma. Dažas no populārākajām meklētājprogrammām ir sarežģītāk izmantot ar Tor. DuckDuckGo nesaglabā jūsu meklēšanas vēsturi, ar Tor šī programma pat nezina jūsu IP adresi.</translation>
-<translation id="4371533307685765155">Meklēt ar DuckDuckGo</translation>
-<translation id="548478195417408221">Padariet privātos logus vēl privātākus</translation>
-<translation id="3294503279952534143">Šis privātais logs ir vēl privātāks</translation>
-<translation id="6126226144537295436">ar Tor savienojamību</translation>
-<translation id="8541421872680304667">Tor paslēpj jūsu IP adresi no vietnēm, ko apmeklējat, pārsūtot jūsu pārlūkošanas datus caur vairākiem Tor serveriem, pirms tie sasniedz galamērķi. Tor var palēnināt pārlūkošanu, un atsevišķas vietnes var nedarboties vispār.</translation>
-<translation id="8897548669448660973">Privāto logu izmantošana maina tikai to, ko Brave dara jūsu ierīcē, bet nemaina citu uzvedību. Tor slēpj jūsu IP adresi no vietnēm, ko apmeklējat, tādēļ jūsu ISP vai darba devējam ir grūtāk, bet ne neiespējami redzēt vietnes, ko apmeklējat. Atveriet privātu logu ar Tor izvēlnē vai ar [[ key ]].</translation>
-<translation id="6975708438781948564">Uzzināt vairāk par Tor vietnē Brave</translation>
-<translation id="4712050378540986986">Tor statuss</translation>
-<translation id="1939334281379458295">Savienojums ar Tor bija veiksmīgs</translation>
+<translation id="1493864413507930903">Tor savienojums izveidots</translation>
 <translation id="8030169304546394654">Atvienots</translation>
 <translation id="2701204441419443612">Pievienošanās turpinās...</translation>
 <translation id="8813986611396294203">Tor tīkls ir lēns</translation>
 <translation id="2795840524629682765">Tor savienojums neizdevās</translation>
-<translation id="9102894004288640876">Tor veido savienojumu... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">Vai jums ir savienojuma problēmas? Mēģiniet <ph name="BEGIN_LINK"/>izslēgt<ph name="END_LINK"/> inkognito logu ar Tor un ieslēdziet to atpakaļ iestatījumos.</translation>
+<translation id="5156472750652749040">Notiek Tor pakalpojuma inicializēšana <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">Atveriet <ph name="BEGIN_LINK"/>Brave Settings<ph name="END_LINK"/>, atspējojiet inkognito logu ar Tor un pēc tam atkārtoti iespējojiet.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>Vai problēmas joprojām pastāv?<ph name="END_BOLD"/> Mēģiniet izmantot <ph name="BEGIN_BRIDGES_LINK"/>tiltus<ph name="END_BRIDGES_LINK"/> vai <ph name="BEGIN_SUPPORT_LINK"/>sazinieties ar atbalsta dienestu<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">Sazināties ar atbalsta dienestu.</translation>
+<translation id="408336132633586393">Inkognito logs</translation>
+<translation id="3536812033901548623">Tor logs</translation>
+<translation id="4005777494997050678">Paslēpt informāciju</translation>
+<translation id="6907033119777296762">Rādīt informāciju</translation>
+<translation id="944340256927461196">Neatstājiet pārlūkošanas pēdas savā ierīcē</translation>
+<translation id="2063044449012253966">Inkognito logos apmeklētās vietnes neparādās jūsu pārlūkošanas vēsturē. Pēc inkognito logu aizvēršanas sīkfaili, ievadītie dati veidlapās un vietņu dati tiek dzēsti.</translation>
+<translation id="7395764193745523646">Pārlūkošanas redzamība</translation>
+<translation id="8435098045013317895">Ņemiet vērā, ka pat inkognito režīmā jūsu pārlūkošanas darbības var vēl aizvien būt redzamas jūsu ISP, tīkla novērotājiem vai jūsu darba devējam (ja lietojat darba ierīci/tīklu).</translation>
+<translation id="809108739754887762">Drošība un anonimitāte</translation>
+<translation id="2517912602053665378">Lai iegūtu lielāku privātumu, atveriet privāto logu ar Tor.</translation>
+<translation id="3084785415910541247">Par Tor logiem</translation>
+<translation id="3834838357000243521">Izmantojot Tor savienojumu, vietnēm kļūst grūtāk redzēt jūsu patieso IP adresi, bet tīkla novērotājiem — redzēt, kurās vietnēs jūs ieejat.</translation>
+<translation id="198090922595821447">Ja jūsu personiskā drošība ir atkarīga no anonimitātes saglabāšanas, izmantojiet Tor Browser.</translation>
 <translation id="4272382368346338917">Papildu filtri</translation>
 <translation id="8949292968394988358">Brīdinājums. Pārāk daudzu filtru iespējošana samazinās veiktspēju.</translation>
 <translation id="8686201964111147748">Kopējais bloķēto reklāmu un izsekotāju skaits:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">Šī ir kļūdas lapa. To nevar norādīt bojātas vietnes ziņojumā.</translation>
 <translation id="6367576083705149078">Ja sniegsiet savu kontaktinformāciju, tā tiks saglabāta turpmāku ziņojumu sniegšanas nolūkiem.</translation>
 <translation id="6806248680442980382">Paldies, ka palīdzat padarīt Brave labāku. Šajā ziņojumā būs tikai tā informācija, kas nepieciešama, lai mēs šo vietni salabotu.</translation>
+<translation id="8759753423332885148">Uzzināt vairāk.</translation>
 <translation id="8731661215617360873">Izvēlieties vienu variantu</translation>
 <translation id="2805770823691782631">Papildu informācija</translation>
 <translation id="8447940165862889275">(pēc izvēles)</translation>
@@ -350,6 +341,7 @@
 <translation id="3552003743293281224">Iemaksas</translation>
 <translation id="3866249974567520381">Apraksts</translation>
 <translation id="8605272644314973683">Brave balvas ir</translation>
+<translation id="8730621377337864115">Pabeigts</translation>
 <translation id="298067735430872465">Peļņa no reklāmām</translation>
 <translation id="1418534671788496616">Skatīt iemaksu vēsturi</translation>
 <translation id="3412655388715513818">Izslēgt šo vietni</translation>
@@ -904,7 +896,7 @@
 <translation id="1939235910515558387">Sāciet izmantot Brave maku pāris minūšu laikā.</translation>
 <translation id="5844138175312846408">Jums jau ir maks?</translation>
 <translation id="772643556080081594">Man vajag tikai skatāmo maku</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc., Brave un Brave logotips ir Brave Software, Inc. reģistrētas prečzīmes. Citi produktu nosaukumi un logotipi var būt to attiecīgo uzņēmumu prečzīmes. Visas tiesības aizsargātas.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc., Brave un Brave logotips ir Brave Software, Inc. reģistrētas prečzīmes. Citi produktu nosaukumi un logotipi var būt to attiecīgo uzņēmumu prečzīmes. Visas tiesības aizsargātas.</translation>
 <translation id="7501957181231305652">vai</translation>
 <translation id="375882617301124395">Dublējiet kripto maku</translation>
 <translation id="5024543173656851695">Es apzinos, ka gadījumā, ja pazaudēšu savus atkopšanas vārdus, nevarēšu piekļūt kriptovalūtas makam.</translation>
@@ -947,6 +939,11 @@
 <translation id="4362717653795263052">Atjaunojiet primāros kriptovalūtas kontus</translation>
 <translation id="3038077262567136741">Ievadiet atkopšanas frāzi, lai atjaunotu Brave maka kriptovalūtas kontu.</translation>
 <translation id="955918646509748368">Ievadītā atkopšanas frāze nav derīga.</translation>
+<translation id="7496330898672236908">Šī atkopšanas frāze neatbilst jūsu makam. Pārbaudiet frāzi un mēģiniet vēlreiz.</translation>
+<translation id="3798792138617904098">Vai noņemt importētos kontus?</translation>
+<translation id="2960631345291747230">Importētie konti nav dublēti ar jūsu atkopšanas frāzi. Tie tiks noņemti no Brave maka, un jūs varat neatgriezeniski zaudēt piekļuvi to līdzekļiem, ja neesat dublējis to privātās atslēgas.</translation>
+<translation id="8898583604592472741">Noņemt kontus</translation>
+<translation id="1577629163207045190">Ierakstiet "<ph name="CONFIRMATION_PHRASE"/>", lai apstiprinātu.</translation>
 <translation id="8107437138787377150">Ielīmējiet atkopšanas frāzi no starpliktuves.</translation>
 <translation id="4811736040444856406">Rādīt atkopšanas frāzi</translation>
 <translation id="4359319875297001084">Vai importēt no mantotajiem Brave kriptovalūtas makiem?</translation>
@@ -1047,6 +1044,8 @@
 <translation id="42126664696688958">Eksportēt</translation>
 <translation id="1366855498335432549">Iemaksa</translation>
 <translation id="3852653589653889099">Slēpt kontu</translation>
+<translation id="7894551779794125350">Rādīt kontu</translation>
+<translation id="4905092798795191201">Parādīt</translation>
 <translation id="790104325876206743">Konta iestatījumi</translation>
 <translation id="8856844353253421399">Pēdējoreiz atjaunināts <ph name="TIME_AGO"/> atpakaļ</translation>
 <translation id="6322030314101903925">Nav pieejamu aktīvu</translation>
@@ -1084,13 +1083,6 @@
 <translation id="3586931643579894722">Slēpt detaļas</translation>
 <translation id="7702907602086592255">Domēns</translation>
 <translation id="3586752056660754651">Parakstīt</translation>
-<translation id="4217653732094303705">Publiskā šifrēšanas atslēga</translation>
-<translation id="3484981968509595506">DApp pieprasa jūsu publisko šifrēšanas atslēgu</translation>
-<translation id="2300240008330189182"><ph name="URL"/> pieprasa jūsu maka publisko šifrēšanas atslēgu. Ja piekrītat sniegt šo atslēgu, vietne varēs sastādīt šifrētus ziņojumus jums.</translation>
-<translation id="3340247553212049934">Iesniegt</translation>
-<translation id="1619778919922494944">Šī DApp vēlas lasīt šo ziņojumu, lai pabeigtu jūsu pieprasījumu</translation>
-<translation id="714506544401754321">Atšifrēt ziņojumu</translation>
-<translation id="5039804452771397117">Atļaut</translation>
 <translation id="9032898664193335413">Ļaut šai lietotnei iztērēt jūsu <ph name="TOKEN_SYMBOL"/>?</translation>
 <translation id="854606191596163710">Piešķirot šo atļauju, jūs ļaujat šai lietotnei izņemt jūsu <ph name="VALUE"/> un automātiski slēgt darījumus jūsu vārdā.</translation>
 <translation id="8786100550345425552">Rediģēt atļaujas</translation>
@@ -1299,6 +1291,12 @@
 <translation id="4642769870132666012">Nākamais darījums</translation>
 <translation id="6917555475950364314">Iepriekšējais darījums</translation>
 <translation id="5305367377612487857">Noraidīt <ph name="QUEUE_LENGTH"/> darījumus</translation>
+<translation id="4710049353908799000">Iestatīt apstiprinājumu visiem</translation>
+<translation id="2796975414977418832">Tas ļauj tālāk norādītajam izdevumu veicējam pārsūtīt visus jūsu NFT šajā kolekcijā. Tas ietver arī visus NFT, ko saņemsiet vēlāk.</translation>
+<translation id="1056898198331236512">Brīdinājums</translation>
+<translation id="5152736799984934236">Vai piešķirt šai vietnei piekļuvi visiem jūsu NFT?</translation>
+<translation id="8574800409133185056">Jūs gatavojaties atļaut <ph name="ADDRESS"/> pārsūtīt visus šajā makā esošos NFT, tostarp visus, ko saņemsiet vēlāk.</translation>
+<translation id="6303123556343351243">Tomēr apstiprināt</translation>
 <translation id="4378475168089649292">Blokķēde</translation>
 <translation id="1904295039023858291">Marķiera standarts</translation>
 <translation id="9033453977881595182">Marķiera ID</translation>
@@ -1739,7 +1737,6 @@
 <translation id="9136462955850040542">Saderīgs ar Solana (SPL) un Ethereum (ERC-721) esošajiem NFT.</translation>
 <translation id="137671950541962857">Savākts</translation>
 <translation id="8849001918648564819">Paslēpts</translation>
-<translation id="4905092798795191201">Parādīt</translation>
 <translation id="6167809958646114660">Nerādīt makā</translation>
 <translation id="6948667383954749033">Atzīmēt, ka nav lieks</translation>
 <translation id="5810047320613496595">Lieks</translation>
@@ -1897,6 +1894,19 @@
 <translation id="1591562245178063882">Šomēnes</translation>
 <translation id="2781977263564899470">Saņemt fizisko karti</translation>
 <translation id="3388543273143324626">Lietojiet veikalos un bankomātos</translation>
+<translation id="1985213995572254005">Verificēt karti</translation>
+<translation id="2337014485668045971">Pirms varat redzēt kartes numurus vai tērēt ar savu Brave atlīdzību karti, Brave ir jāapstiprina, ka tas esat jūs. Tas aizņem apmēram 2 minūtes.</translation>
+<translation id="2132090614799678284">Nepieciešams kartes izsniegšanai</translation>
+<translation id="2354133342061642694">Tāda pati identitātes pārbaude kā jebkurai debetkartei — lai tikai jūs varētu tērēt savu Brave atlīdzību atlikumu.</translation>
+<translation id="2340304584696196212">Fotoattēla apliecība un pašportrets</translation>
+<translation id="7719863206024859058">Ievadiet dažas ziņas, nofotografējiet savu pasi vai autovadītāja apliecību un uzņemiet pašportretu.</translation>
+<translation id="7244819353903542664">Turpinās jaunā cilnē</translation>
+<translation id="3250021779826199434">Pabeidziet tur, pēc tam atkārtoti atveriet Brave Wallet. Apstiprināta verifikācija atbloķē kartes numurus šajai kartei.</translation>
+<translation id="2605643000790781969">Jūsu pārlūks. Jūsu maks. Jūsu nauda.</translation>
+<translation id="1926189282107219647">Brave Wallet apvieno jūsu kartes, kriptovalūtu un atlīdzības vienuviet. Jūsu Brave atlīdzību karte darbojas visur, kur pieņem Mastercard. Pašuzglabāšanas maks atbalsta Ethereum, EVM ķēdes, Solana, Filecoin, bitcoin un citus.</translation>
+<translation id="983684149370309991">Sāciet darbu ar jaunu kontu</translation>
+<translation id="4607493634052853691">Iestatiet Brave maku pāris minūšu laikā.</translation>
+<translation id="7030074826345647106">Importējiet atjaunošanas frāzi no jebkura maka.</translation>
 <translation id="3155170474926428993">Tor palaidējs</translation>
 <translation id="3745016858329272300">Vispārīga informācija</translation>
 <translation id="4045404575593562245">Tor kontroles notikumi</translation>
@@ -2241,13 +2251,12 @@
 <translation id="3934503473603661122">Sveiki! Mani sauc Leo. Es esmu Brave mākslīgā intelekta asistents. Mani darbina Grok 4.7 – xAI progresīvais spriešanas modelis platformā Amazon Bedrock. Grok 4.7 tiek piedāvāts, izmantojot Brave drošo AWS infrastruktūru.<ph name="LINK_BEFORE"/>Uzzināt vairāk<ph name="LINK_AFTER"/></translation>
 <translation id="8983215701788462580">Sveiki! Mani sauc Leo. Es esmu Brave mākslīgā intelekta asistents. Mani darbina GPT Luna – OpenAI ātrais, zemas aizkaves modelis platformā Amazon Bedrock. GPT Luna tiek piedāvāts, izmantojot Brave drošo AWS infrastruktūru.<ph name="LINK_BEFORE"/>Uzzināt vairāk<ph name="LINK_AFTER"/></translation>
 <translation id="5278969721580944810">Sveiki! Mani sauc Leo. Es esmu Brave mākslīgā intelekta asistents. Mani darbina GPT 5.6 Terra – OpenAI līdzsvarotais ražošanas modelis platformā Amazon Bedrock Mantle. GPT 5.6 Terra tiek piedāvāts, izmantojot Brave drošo AWS infrastruktūru.<ph name="LINK_BEFORE"/>Uzzināt vairāk<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">Sveiki! Mani sauc Leo. Es esmu pilnībā mitināts Brave mākslīgā intelekta asistents. Mani darbina Mistral Large – Mistral izstrādāts modelis dažādu uzdevumu risināšanai. Brave mitina Mistral Large modeli savā, drošā infrastruktūrā.<ph name="LINK_BEFORE"/>Uzzināt vairāk<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">Sveiki! Mani sauc Leo. Es esmu pilnībā mitināts Brave mākslīgā intelekta asistents. Mani darbina Anthropic izstrādātais modelis "Claude Haiku" sarunu un teksta apstrādes uzdevumu risināšanai. Brave mitina modeli "Claude Haiku" savā, drošā infrastruktūrā.<ph name="LINK_BEFORE"/>Uzzināt vairāk<ph name="LINK_AFTER"/></translation>
 <translation id="5475035333915581972">Sveiki! Mani sauc Leo. Es esmu Brave mākslīgā intelekta asistents. Mani darbina Alibaba Cloud izstrādātais modelis "Qwen 3.8 Flash Next" dažādu uzdevumu risināšanai. Brave mitina modeli "Qwen 3.8 Flash Next" savā, drošā infrastruktūrā.<ph name="LINK_BEFORE"/>Uzzināt vairāk<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">Sveiki! Mani sauc Leo. Es esmu pilnībā mitināts Brave mākslīgā intelekta asistents. Mani darbina Deepseek V3.2 – Deepseek izstrādāts modelis dažādu uzdevumu risināšanai. Brave mitina Deepseek V3.2 modeli savā, drošā infrastruktūrā.<ph name="LINK_BEFORE"/>Uzzināt vairāk<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">Sveiki! Mani sauc Leo. Es esmu Brave mākslīgā intelekta asistents. Mani darbina GLM 5.3 – Z.ai izstrādāts modelis, kas ir veiktspējīgs un piemērots daudziem lietojuma gadījumiem. Brave mitina GLM 5.3 savā drošā infrastruktūrā.<ph name="LINK_BEFORE"/>Uzzināt vairāk<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">Sveiki! Mani sauc Leo. Es esmu pilnībā mitināts Brave mākslīgā intelekta asistents. Mani darbina Anthropic izstrādātais modelis "Claude Opus" sarunu un teksta apstrādes uzdevumu risināšanai. Brave mitina modeli "Claude Opus" savā, drošā infrastruktūrā.<ph name="LINK_BEFORE"/>Uzzināt vairāk<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">Sveiki! Mani sauc Leo. Es esmu pilnībā mitināts Brave mākslīgā intelekta asistents. Mani darbina GLM-4-7-Flash – Zhipu AI izstrādāts modelis dažādu uzdevumu risināšanai. Brave mitina GLM-4-7-Flash modeli savā, drošā infrastruktūrā.<ph name="LINK_BEFORE"/>Uzzināt vairāk<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">Sveiki! Mani sauc Leo. Es esmu pilnībā mitināts Brave mākslīgā intelekta asistents. Mani darbina Kimi K2.5 – Moonshot AI izstrādāts modelis dažādu uzdevumu risināšanai. Brave mitina Kimi K2.5 modeli savā, drošā infrastruktūrā.<ph name="LINK_BEFORE"/>Uzzināt vairāk<ph name="LINK_AFTER"/></translation>
-<translation id="3484076625906498634">Sveiki! Mani sauc Leo. Es esmu pilnībā mitināts Brave mākslīgā intelekta asistents. Mani darbina Nemotron Nano 3 30B – NVIDIA izstrādāts modelis dažādu uzdevumu risināšanai. Brave mitina Nemotron Nano 3 30B modeli savā, drošā infrastruktūrā.<ph name="LINK_BEFORE"/>Uzzināt vairāk<ph name="LINK_AFTER"/></translation>
 <translation id="2965634373697869601">Sveiki! Mani sauc Leo. Es esmu pilnībā mitināts Brave mākslīgā intelekta asistents. Mani darbina Brave Ocelot – Brave izstrādāts modelis tīmekļa lapu kopsavilkumam. Brave mitina Brave Ocelot modeli savā, drošā infrastruktūrā.<ph name="LINK_BEFORE"/>Uzzināt vairāk<ph name="LINK_AFTER"/></translation>
 <translation id="963346402440669081">Premium</translation>
 <translation id="5807427080183870259">Lokāls</translation>
@@ -2387,8 +2396,8 @@
 <translation id="7465032796278724624">Pārbaudīta konfidencialitāte ar NEAR AI TEE</translation>
 <translation id="8782867266498869301">Modelis dinamiski mainās, lai izmantotu labāko modeli uzdevumam</translation>
 <translation id="7348809809749151120">Ātri • Meklēt</translation>
+<translation id="7711013627639951065">Ātrais • Meklēšana • Redze • Rīki</translation>
 <translation id="3213834013136637671">Meklēšana • Redze</translation>
-<translation id="2793458212460902934">Ātri • Meklēt • Rīki</translation>
 <translation id="5276681919620506371">Meklēt • Rīki</translation>
 <translation id="7434375176361995333">Kopsavilkumi • Ātri</translation>
 <translation id="3965507912994218570">Leo iestatījumi</translation>
@@ -2449,6 +2458,7 @@
 <translation id="6671495933530132209">Kopēt attēlu</translation>
 <translation id="6864459304226931083">Lejupielādēt attēlu</translation>
 <translation id="6323406350879995440">Atvērt cilnē</translation>
+<translation id="7937103756031239024">Lejupielādēt visus failus</translation>
 <translation id="6332876390231524389">Pašreizējās cilnes saturs</translation>
 <translation id="6397861830483632092">Atvērt cilnes…</translation>
 <translation id="802080272588201037">Grāmatzīmes…</translation>
@@ -2461,6 +2471,8 @@
 <translation id="6287023598025162715">Jauna saruna</translation>
 <translation id="7230502562132448519">Filtrēt sarunas</translation>
 <translation id="821070843380699990">Lūdzu, mēģiniet citu vaicājumu</translation>
+<translation id="241415280196701326">Nesenās darbvietas</translation>
+<translation id="5388053981690151266">Jauna saruna šajā darbvietā</translation>
 <translation id="7097822247923237815">Pagaidu tērzēšana</translation>
 <translation id="7481750859362986254">Šī saruna netiks saglabāta jūsu vēsturē un neizmantos Leo pielāgojumus vai atmiņu.</translation>
 <translation id="4238305333951712482">Atmiņa atjaunināta: <ph name="MEMORY_CONTENT"/></translation>
@@ -2485,7 +2497,9 @@
 <translation id="8266605059880650542">Dažas informācijas pierakstīšana par lapu, lai vēlāk to varētu izmantot.</translation>
 <translation id="5103625298494362646">MI pārlūkošanas režīms darbojas ar modeļiem, kas atbalsta rīku izmantošanu. Ar šo režīmu nesavietojamie modeļi šeit netiks parādīti.</translation>
 <translation id="3397808797783614750">Automātiska pārlūkošana ar AI var radīt neparedzētas un kaitīgas sekas jūsu privātumam, finanšu drošībai un tiešsaistes saziņai. <ph name="LINK_BEFORE"/>Uzzināt vairāk<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Leo AI pārlūkošana</translation>
 <translation id="4522025297473237294">Drošības brīdinājums</translation>
+<translation id="717245811623757038">Rīka atļaujas pieprasījums</translation>
 <translation id="6077070599873946984">Brave AI nepieciešama jūsu atļauja darbībai: <ph name="TOOL_LABEL"/></translation>
 <translation id="908175046303050847">Brave AI vēlas izpildīt **<ph name="TOOL_NAME"/>** vietnē **<ph name="SITE_ORIGIN"/>**</translation>
 <translation id="4163837693685963037">Šī darbība tika atzīta kā iespējami neatbilstoša jūsu pieprasījumam:</translation>
@@ -2618,6 +2632,8 @@
 <translation id="2910653812138226931">Reklāmas Jaunas cilnes lapā palīdz Brave saglabāt bezmaksas. Ja izmantojat <ph name="SITE_NAME"/>, jūs atbalstāt Brave misiju. Atspējojiet tās jebkurā laikā. <ph name="LINK_BEGIN"/>Uzzināt vairāk<ph name="LINK_END"/>.</translation>
 <translation id="5810241219736298115">Reklāmas Jaunas cilnes lapā palīdz Brave saglabāt bezmaksas. Ja tās izmantojat, jūs atbalstāt Brave misiju. <ph name="LINK_BEGIN"/>Uzzināt vairāk<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">STATISTIKA</translation>
+<translation id="1368293912421988271">Sponsorēts</translation>
+<translation id="149263073689134304">Atbalstiet Brave misiju veidot neatkarīgu, uz lietotāju orientētu tīmekli, izmantojot sponsorētās reklāmas. Reklāmu veiktspēju mēra privāti, jūs neidentificējot. <ph name="LINK_BEGIN"/>Uzzināt vairāk/atteikšanās iespējas<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Šifrēti videozvani ar Brave Talk</translation>
 <translation id="2671474274417808910">Privāti un droši zvani</translation>
 <translation id="2100665198270190500">TALK</translation>
@@ -2670,6 +2686,7 @@
 <translation id="1896472873031845605">Globālie iestatījumi</translation>
 <translation id="7205939464631857223">Notīrīt visus bloķētos elementus</translation>
 <translation id="3440043456924990296">Organizācijas pārvaldītie iestatījumi</translation>
+<translation id="5039804452771397117">Atļaut</translation>
 <translation id="7053983685419859001">Bloķēt</translation>
 <translation id="5716230673298034837">Atļaut visus</translation>
 <translation id="5279600392753459966">Bloķēt visus</translation>
@@ -2952,6 +2969,7 @@ esošo cilni.</translation>
 <translation id="7858444547014304753">Nederīgs iegādes ID</translation>
 <translation id="2016076837307423164">Neizdevās iegūt akreditācijas datus</translation>
 <translation id="3890481923176188801">Iegāde nav atrasta</translation>
+<translation id="8025164445716957021">Brave pārskats</translation>
 <translation id="5713644099811900409">Brave konts</translation>
 <translation id="2906576968270573525">Piesakieties vai izveidojiet Brave kontu</translation>
 <translation id="6972754398087986839">Sākt darbu</translation>

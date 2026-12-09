@@ -351,7 +351,15 @@ void SolanaTxManager::OnGetLatestBlockhash(std::unique_ptr<SolanaTxMeta> meta,
     return;
   }
 
-  meta->set_status(mojom::TransactionStatus::Approved);
+  if (!MarkTransactionApproved(*meta)) {
+    std::move(callback).Run(
+        false,
+        mojom::ProviderErrorUnion::NewSolanaProviderError(
+            mojom::SolanaProviderError::kInternalError),
+        l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
+    return;
+  }
+
   meta->tx()->message()->set_recent_blockhash(latest_blockhash);
   meta->tx()->message()->set_last_valid_block_height(last_valid_block_height);
   auto signed_transaction = meta->tx()->GetSignedTransactionBytes(
@@ -389,6 +397,11 @@ void SolanaTxManager::OnGetLatestBlockhashHardware(
     uint64_t last_valid_block_height,
     mojom::SolanaProviderError error,
     const std::string& error_message) {
+  if (!RevalidateTransactionForApproval(meta->id())) {
+    std::move(callback).Run(std::nullopt);
+    return;
+  }
+
   if (error != mojom::SolanaProviderError::kSuccess) {
     std::move(callback).Run(std::nullopt);
     return;
@@ -1290,6 +1303,15 @@ void SolanaTxManager::ProcessSolanaHardwareSignature(
         l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
     return;
   }
+
+  if (!MarkTransactionApproved(*meta)) {
+    std::move(callback).Run(
+        false,
+        mojom::ProviderErrorUnion::NewSolanaProviderError(
+            mojom::SolanaProviderError::kInternalError),
+        l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
+    return;
+  }
   std::optional<std::vector<std::uint8_t>> transaction_bytes =
       meta->tx()->GetSignedTransactionBytes(&keyring_service(), meta->from(),
                                             hw_signature);
@@ -1302,7 +1324,6 @@ void SolanaTxManager::ProcessSolanaHardwareSignature(
     return;
   }
 
-  meta->set_status(mojom::TransactionStatus::Approved);
   meta->tx()->set_wired_tx(base::Base64Encode(*transaction_bytes));
 
   if (!tx_state_manager().AddOrUpdateTx(*meta)) {

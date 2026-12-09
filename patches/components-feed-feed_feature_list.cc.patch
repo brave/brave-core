@@ -1,8 +1,8 @@
 diff --git a/components/feed/feed_feature_list.cc b/components/feed/feed_feature_list.cc
-index 1a91713c7efddcb89fba8f2202c4bd5821be14b8..0905da1b00dc255d2fb2b5b557cc7a7af867eb57 100644
+index f06b59362785fd60bb6e54bfebce330b4fc54528..ae4bf71cce7264d2e867c93784ede89b9d1ce221 100644
 --- a/components/feed/feed_feature_list.cc
 +++ b/components/feed/feed_feature_list.cc
-@@ -21,7 +21,13 @@ namespace feed {
+@@ -17,7 +17,13 @@ namespace feed {
  // InterestFeedV2 takes precedence over InterestFeedContentSuggestions.
  // InterestFeedV2 is cached in ChromeCachedFlags. If the default value here is
  // changed, please update the cached one's default value in CachedFeatureFlags.
@@ -17,7 +17,7 @@ index 1a91713c7efddcb89fba8f2202c4bd5821be14b8..0905da1b00dc255d2fb2b5b557cc7a7a
  
  BASE_FEATURE(kDiscoFeedEndpoint, base::FEATURE_ENABLED_BY_DEFAULT);
  BASE_FEATURE(kXsurfaceMetricsReporting, base::FEATURE_DISABLED_BY_DEFAULT);
-@@ -48,7 +54,13 @@ BASE_FEATURE(kFeedSignedOutViewDemotion, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -44,7 +50,13 @@ BASE_FEATURE(kFeedSignedOutViewDemotion, base::FEATURE_DISABLED_BY_DEFAULT);
  
  BASE_FEATURE(kRefreshFeedOnRestart, base::FEATURE_DISABLED_BY_DEFAULT);
  
@@ -30,9 +30,9 @@ index 1a91713c7efddcb89fba8f2202c4bd5821be14b8..0905da1b00dc255d2fb2b5b557cc7a7a
 +#endif
 +);
  
- BASE_FEATURE(kFeedRecyclerBinderUnmountOnDetach,
-              base::FEATURE_DISABLED_BY_DEFAULT);
-@@ -57,7 +69,13 @@ BASE_FEATURE(kFeedStreaming, base::FEATURE_DISABLED_BY_DEFAULT);
+ // See b/577835384.
+ BASE_FEATURE(kFeedContainmentClipFirstCard, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -56,7 +68,13 @@ BASE_FEATURE(kFeedStreaming, base::FEATURE_DISABLED_BY_DEFAULT);
  
  BASE_FEATURE(kFeedAudioOverviews, base::FEATURE_DISABLED_BY_DEFAULT);
  

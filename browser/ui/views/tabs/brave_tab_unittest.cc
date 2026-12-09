@@ -6,6 +6,7 @@
 #include "brave/browser/ui/views/tabs/brave_tab.h"
 
 #include <algorithm>
+#include <vector>
 
 #include "base/test/scoped_feature_list.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
@@ -15,6 +16,7 @@
 #include "brave/components/tabs/public/tree_tab_node_id.h"
 #include "brave/components/tabs/public/tree_tab_node_tab_collection.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/color/chrome_color_id.h"
 #include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/tabs/features.h"
 #include "chrome/browser/ui/tabs/tab_style.h"
@@ -29,13 +31,18 @@
 #include "components/tabs/public/mock_tab_interface.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "third_party/skia/include/core/SkBitmap.h"
 #include "third_party/skia/include/core/SkPath.h"
 #include "third_party/skia/include/core/SkRegion.h"
+#include "ui/color/color_provider.h"
+#include "ui/display/screen.h"
+#include "ui/gfx/canvas.h"
 #include "ui/gfx/color_utils.h"
 #include "ui/gfx/favicon_size.h"
 #include "ui/gfx/geometry/insets.h"
 #include "ui/gfx/geometry/rect.h"
 #include "ui/gfx/geometry/skia_conversions.h"
+#include "ui/gfx/geometry/vector2d.h"
 #include "ui/views/bubble/bubble_border.h"
 #include "ui/views/test/views_test_utils.h"
 
@@ -186,40 +193,47 @@ TEST_F(BraveTabTest, TabStyleTest) {
 // GetBottomCornerRadius() on each side, so the layout width must leave a usable
 // content region (including a favicon) after that inset.
 
-// With kBraveHorizontalTabsUpdate off, GetPinnedWidth() and GetContentsInsets()
-// follow Chromium: pinned width is kTabPinnedContentWidth plus the horizontal
-// content insets (see TabStyle::GetPinnedWidth() in tab_style.cc).
-TEST_F(BraveTabTest, PinnedTabWidthDelegatesUpstreamWhenHorizontalUpdateOff) {
-  base::test::ScopedFeatureList feature_list;
-  feature_list.InitAndDisableFeature(tabs::kBraveHorizontalTabsUpdate);
-
-  const auto* tab_style = TabStyle::Get();
-
-  constexpr int kTabPinnedContentWidth = 24;
-  const auto insets = tab_style->GetContentsInsets();
-  const int expected_unsplit =
-      kTabPinnedContentWidth + insets.left() + insets.right();
-  EXPECT_EQ(expected_unsplit, tab_style->GetPinnedWidth(/*is_split=*/false));
-
-  EXPECT_EQ(expected_unsplit - tab_style->GetTabOverlap() / 2,
-            tab_style->GetPinnedWidth(/*is_split=*/true));
-
-  EXPECT_GE(tab_style->GetPinnedWidth(/*is_split=*/false) -
-                2 * tab_style->GetBottomCornerRadius(),
-            gfx::kFaviconSize);
-}
-
-// With kBraveHorizontalTabsUpdate on, Brave uses its horizontal tab layout for
-// pinned width (see BraveTabStyle::GetPinnedWidth in tab_style.cc).
-TEST_F(BraveTabTest, PinnedTabWidthMatchesBraveLayoutWhenHorizontalUpdateOn) {
-  base::test::ScopedFeatureList feature_list;
-  feature_list.InitAndEnableFeature(tabs::kBraveHorizontalTabsUpdate);
-
+// Brave uses its horizontal tab layout for pinned width (see
+// BraveTabStyle::GetPinnedWidth in tab_style.cc).
+TEST_F(BraveTabTest, PinnedTabWidthMatchesBraveLayout) {
   const auto* tab_style = TabStyle::Get();
   const int expected =
-      tabs::GetHorizontalTabHeight() + tabs::kHorizontalTabInset * 2;
+      tabs::GetHorizontalTabHeight() + tabs::GetHorizontalTabInset() * 2;
   EXPECT_EQ(expected, tab_style->GetPinnedWidth(/*is_split=*/false));
   EXPECT_EQ(expected, tab_style->GetPinnedWidth(/*is_split=*/true));
+}
+
+// The trailing separator of the last tab is painted at Brave's separator
+// bounds, on the tab's rightmost column, not at upstream's position further in.
+TEST_F(BraveTabTest, SeparatorPaintedAtBraveBounds) {
+  FakeTabSlotController tab_slot_controller;
+  auto widget = CreateTestWidget(views::Widget::InitParams::CLIENT_OWNS_WIDGET);
+  auto* tab = widget->SetContentsView(
+      std::make_unique<BraveTab>(tabs::TabHandle(1), &tab_slot_controller));
+  constexpr gfx::Size kTabSize(200, 40);
+  // A hovered tab paints no separator, and `IsMouseHovered()` follows the real
+  // cursor on macOS, so keep the tab clear of it.
+  const gfx::Point cursor = display::Screen::Get()->GetCursorScreenPoint();
+  widget->SetBounds(gfx::Rect(cursor + gfx::Vector2d(1, 1), kTabSize));
+  tab->SetBoundsRect(gfx::Rect(kTabSize));
+  views::test::RunScheduledLayout(tab);
+
+  gfx::Canvas canvas(kTabSize, /*image_scale=*/1.0f, /*is_opaque=*/false);
+  tab->tab_style_views()->PaintTab(&canvas);
+  const SkBitmap bitmap = canvas.GetBitmap();
+
+  const int separator_x =
+      kTabSize.width() - TabStyle::Get()->GetSeparatorSize().width();
+  const SkColor separator_color = widget->GetColorProvider()->GetColor(
+      widget->ShouldPaintAsActive() ? kColorTabDividerFrameActive
+                                    : kColorTabDividerFrameInactive);
+  std::vector<int> separator_columns;
+  for (int x = 0; x < kTabSize.width(); ++x) {
+    if (bitmap.getColor(x, kTabSize.height() / 2) == separator_color) {
+      separator_columns.push_back(x);
+    }
+  }
+  EXPECT_THAT(separator_columns, testing::ElementsAre(separator_x));
 }
 
 TEST_F(BraveTabTest, ShouldAlwaysHideTabCloseButton) {
@@ -308,8 +322,10 @@ TEST_F(BraveTabTest, CanCloseTabViaMiddleButtonClick) {
 // See: UpdateIconVisibility() in brave_tab.cc
 TEST_F(BraveTabTest,
        PinnedTabIconCenteredWhenFloatingFromCompletelyHiddenMode) {
-  // kBraveVerticalTabHideCompletely is FEATURE_ENABLED_BY_DEFAULT, so
-  // kVerticalTabsHideCompletelyWhenCollapsed is already registered.
+  // Must be enabled before the profile is created so that
+  // kVerticalTabsHideCompletelyWhenCollapsed gets registered.
+  base::test::ScopedFeatureList feature_list{
+      tabs::kBraveVerticalTabHideCompletely};
   TestingProfile profile;
   profile.GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
   profile.GetPrefs()->SetBoolean(

@@ -5,6 +5,7 @@
 
 #include <string>
 
+#include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "content/public/test/browser_test.h"
@@ -18,13 +19,6 @@
 using sandbox::policy::features::kModuleFileNamePatch;
 
 namespace {
-
-void NonBlockingDelay(base::TimeDelta delay) {
-  base::RunLoop run_loop(base::RunLoop::Type::kNestableTasksAllowed);
-  base::SingleThreadTaskRunner::GetCurrentDefault()->PostDelayedTask(
-      FROM_HERE, run_loop.QuitWhenIdleClosure(), delay);
-  run_loop.Run();
-}
 
 size_t GetSubStringsCount(const std::string& s, const std::string& ss) {
   size_t result = 0;
@@ -56,11 +50,14 @@ INSTANTIATE_TEST_SUITE_P(, ModuleFileNameBrowserTest, ::testing::Bool());
 
 IN_PROC_BROWSER_TEST_P(ModuleFileNameBrowserTest, CheckPath) {
   std::string path;
-  while (path.empty()) {
-    NonBlockingDelay(base::Milliseconds(10));
-    ASSERT_NE(nullptr, content::GpuProcessHost::Get());
-    path = content::GpuProcessHost::Get()->executable_path();
-  }
+  ASSERT_TRUE(base::test::RunUntil([&path] {
+    content::GpuProcessHost* host = content::GpuProcessHost::Get();
+    if (!host) {
+      return false;
+    }
+    path = host->executable_path();
+    return !path.empty();
+  }));
 
   SCOPED_TRACE(path);
 

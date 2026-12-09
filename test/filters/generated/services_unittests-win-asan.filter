@@ -7,6 +7,4 @@
 
 # 2.1% flake rate over 30 days per LUCI Analysis (276 passed, 0 failed, 6 flaky).
 -AudioServiceOutputDeviceTest.VerifyDataFlow
-
-# 2.1% flake rate over 30 days per LUCI Analysis (276 passed, 0 failed, 6 flaky).
 -SoundsManagerTest.Play

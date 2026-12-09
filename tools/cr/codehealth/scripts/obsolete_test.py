@@ -9,12 +9,14 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+import os
 from pathlib import Path
 import subprocess
 import tempfile
 import unittest
 from unittest import mock
 
+import obsolete
 from obsolete import (
     CitedBugs,
     Git,
@@ -22,9 +24,21 @@ from obsolete import (
     PatchAdoptions,
     RangeCommit,
     RemovedNames,
+    ShadowedTests,
     TestFilters,
     TestIndex,
 )
+import test_filters  # noqa: E402  -- after obsolete's _boot
+
+
+def _git_env() -> dict[str, str]:
+    """Isolates git from the user's config, e.g. `tag.gpgsign` opening an
+    editor that hangs the test."""
+    return {
+        **os.environ,
+        'GIT_CONFIG_GLOBAL': os.devnull,
+        'GIT_CONFIG_NOSYSTEM': '1',
+    }
 
 
 class FakeGit:
@@ -257,6 +271,44 @@ class PatchAdoptionsTest(unittest.TestCase):
             lines[-2:],
         )
 
+    def test_a_moved_file_is_read_at_its_old_path(self):
+        """A patch that moved with its file had its lines before the range,
+        under the file's old path."""
+        brave = FakeGit(
+            {
+                (
+                    None,
+                    'patches/a.patch',
+                ): 'diff --git a/new/x.cc b/new/x.cc\n+Lines(argument);\n'
+            }
+        )
+        chromium = FakeGit(
+            {
+                ('old', 'old/x.cc'): 'Lines(argument);\n',
+                ('new', 'new/x.cc'): 'Lines(argument);\nLines(argument);\n',
+            },
+            log='R100\told/x.cc\tnew/x.cc\n',
+        )
+        self.assertEqual(
+            [
+                'adopted (1 -> 2)\tpatches/a.patch\tnew/x.cc\t'
+                '+Lines(argument);',
+                '0 patched files outside chromium/src skipped',
+                '1 patched files already upstream',
+                '    (list them with --debt)',
+            ],
+            PatchAdoptions(FakeRange(brave, chromium)).run(),
+        )
+        chromium.files_at[('new', 'new/x.cc')] = 'Lines(argument);\n'
+        self.assertEqual(
+            [
+                '0 patched files outside chromium/src skipped',
+                '1 patched files already upstream',
+                '    (list them with --debt)',
+            ],
+            PatchAdoptions(FakeRange(brave, chromium)).run(),
+        )
+
     def test_subdirectories_and_missing_files(self):
         brave = FakeGit(
             {
@@ -287,6 +339,9 @@ INSTANTIATE_TEST_SUITE_P(
 TEST_F(FlakyTest, DISABLED_Flaky) {
 TEST_F(OldSuite, PreloadedProductionPins) {
 FRIEND_TEST_ALL_PREFIXES(FriendOnly, Test);
+TEST_P(KeepsParam, Case) {
+INSTANTIATE_TEST_SUITE_P(Captured, KeepsParam, testing::Values(1));
+INSTANTIATE_TEST_SUITE_P(Kept, KeepsParam, testing::Values(1));
 """.splitlines()
 
 _NEW_TESTS = """\
@@ -299,6 +354,8 @@ TEST_F(LosesParam, Case) {
 TEST_F(FlakyTest, Flaky) {
 TEST_F(OldSuite, PreloadedProductionPins) {
 TEST_F(KeyPinningState, PreloadedProductionPins) {
+TEST_P(KeepsParam, Case) {
+INSTANTIATE_TEST_SUITE_P(Kept, KeepsParam, testing::Values(1));
 """.splitlines()
 
 
@@ -309,7 +366,7 @@ class TestFiltersTest(unittest.TestCase):
         )
 
     def _check(self, text: str) -> list[str]:
-        return self.filters.check(TestFilters.parse('f:1', text))
+        return self.filters.check(test_filters.Entry.parse(text, 'f:1'))
 
     def test_index(self):
         index = TestIndex(_OLD_TESTS)
@@ -355,16 +412,26 @@ class TestFiltersTest(unittest.TestCase):
             index = TestIndex.at(Git(root), 't')
         self.assertEqual({('F', False)}, index.suites['FooTest']['Bar'])
 
-    def test_parse(self):
-        entry = TestFilters.parse('f:1', '-All/Suite.Test/0  # comment')
-        self.assertEqual(
-            ('Suite', 'Test', True), (entry.suite, entry.test, entry.prefixed)
+    def test_entries_name_a_suite(self):
+        brave = FakeGit(
+            files={
+                (None, 'test/filters/unit_tests.filter'): (
+                    '# Why.\n-All/Suite.Test/0 # note\n-*.Test\n-*Glic*\n'
+                ),
+                (None, 'test/filters/README.md'): '-Not.AFilter\n',
+            }
         )
-        entry = TestFilters.parse('f:1', 'Typed/1.Test')
-        self.assertEqual(('Typed', False), (entry.suite, entry.prefixed))
-        self.assertIsNone(TestFilters.parse('f:1', '# -Suite.Test'))
-        self.assertIsNone(TestFilters.parse('f:1', '-*.Test'))
-        self.assertIsNone(TestFilters.parse('f:1', ''))
+        filters = TestFilters(
+            FakeRange(brave=brave), TestIndex(_OLD_TESTS), TestIndex(_NEW_TESTS)
+        )
+        self.assertEqual(
+            [('test/filters/unit_tests.filter:2', 'Suite', 'Test', True)],
+            [(e.where, e.suite, e.test, e.prefixed) for e in filters.entries()],
+        )
+        self.assertEqual(
+            ['Suite', '*'],
+            [e.suite for e in filters.entries(wildcards=True)],
+        )
 
     def test_checks(self):
         self.assertEqual(
@@ -385,6 +452,12 @@ class TestFiltersTest(unittest.TestCase):
             self._check('-LosesParam.Case/WithSyncToSignin'),
         )
         self.assertEqual([], self._check('-LosesParam.Case'))
+        # The suite stays parameterized, but loses one instantiation.
+        self.assertEqual(
+            ['instantiation Captured gone in range'],
+            self._check('-Captured/KeepsParam.Case/*'),
+        )
+        self.assertEqual([], self._check('-Kept/KeepsParam.Case/*'))
         self.assertEqual(
             ['DISABLED_ dropped upstream'], self._check('-FlakyTest.Flaky')
         )
@@ -396,6 +469,59 @@ class TestFiltersTest(unittest.TestCase):
             ['matches nothing at either tag'], self._check('-Gone.Test')
         )
         self.assertEqual([], self._check('-FooTest.*'))
+
+    def test_copies_only_into_suites_the_filters_binary_can_hold(self):
+        filters = TestFilters(
+            FakeRange(),
+            TestIndex(['IN_PROC_BROWSER_TEST_F(GlicTest, AccountMismatch) {']),
+            TestIndex(
+                [
+                    'IN_PROC_BROWSER_TEST_F(GlicTest, AccountMismatch) {',
+                    'TEST(DrivePickerUtilTest, AccountMismatch) {',
+                    'IN_PROC_BROWSER_TEST_F(GlicNewTest, AccountMismatch) {',
+                ]
+            ),
+        )
+
+        def check(where: str) -> list[str]:
+            return filters.check(
+                test_filters.Entry.parse('-GlicTest.AccountMismatch', where)
+            )
+
+        self.assertEqual(
+            ['copied into new GlicNewTest'],
+            check('test/filters/browser_tests.filter:1'),
+        )
+        self.assertEqual(
+            ['copied into new DrivePickerUtilTest'],
+            check('test/filters/unit_tests.filter:1'),
+        )
+        self.assertEqual(
+            ['copied into new DrivePickerUtilTest, GlicNewTest'], check('f:1')
+        )
+
+    def test_names_many_suites_define_are_not_followed_into_copies(self):
+        shared = [
+            f'IN_PROC_BROWSER_TEST_F(Dialog{i}Test, InvokeUi_default) {{'
+            for i in range(5)
+        ]
+        filters = TestFilters(
+            FakeRange(),
+            TestIndex(shared),
+            TestIndex(
+                shared
+                + ['IN_PROC_BROWSER_TEST_F(NewDialogTest, InvokeUi_default) {']
+            ),
+        )
+        self.assertEqual(
+            [],
+            filters.check(
+                test_filters.Entry.parse(
+                    '-Dialog0Test.InvokeUi_default',
+                    'test/filters/browser_tests.filter:1',
+                )
+            ),
+        )
 
     def test_new_subclass_suite_of_a_filtered_fixture(self):
         brave = FakeGit({(None, 'test/filters/a.filter'): '-FooTest.*\n'})
@@ -440,7 +566,7 @@ class TestFiltersTest(unittest.TestCase):
         )
         self.assertEqual(
             ['1 tests moved to BaseRegionTest: MovesToTheBaseSuite'],
-            filters.check(TestFilters.parse('f:1', '-RegionTest.*')),
+            filters.check(test_filters.Entry.parse('-RegionTest.*', 'f:1')),
         )
 
     def test_wildcard_entry_gone_names_where_its_tests_went(self):
@@ -451,7 +577,7 @@ class TestFiltersTest(unittest.TestCase):
         )
         self.assertEqual(
             ['gone in range; now in BaseRegionTest'],
-            filters.check(TestFilters.parse('f:1', '-RegionTest.*')),
+            filters.check(test_filters.Entry.parse('-RegionTest.*', 'f:1')),
         )
 
     def test_subclass_of_a_new_subclass_of_a_filtered_fixture(self):
@@ -522,6 +648,65 @@ class TestFiltersTest(unittest.TestCase):
             [line for line in filters.run() if 'new subclass suite' in line],
         )
 
+    def test_new_subclass_suite_in_another_binary_is_not_reported(self):
+        """A filter of one binary doesn't run a subclass that the source's
+        name puts in another."""
+        brave = FakeGit(
+            {
+                (None, 'test/filters/unit_tests.filter'): '-FooTest.*\n',
+                (None, 'test/filters/interactive_ui_tests-linux.filter'): (
+                    '-FooTest.*\n'
+                ),
+            }
+        )
+        log = (
+            '@@@ 18d83271faee\n'
+            '+++ b/foo_interactive_uitest.cc\n'
+            '+class NewVisualTest : public FooTest {\n'
+        )
+        filters = TestFilters(
+            FakeRange(brave, FakeGit(log=log)),
+            TestIndex(_OLD_TESTS),
+            TestIndex(_NEW_TESTS + ['TEST_F(NewVisualTest, Case) {']),
+        )
+        self.assertEqual(
+            [
+                'test/filters/interactive_ui_tests-linux.filter:1\t-FooTest.*'
+                '\tnew subclass suite NewVisualTest (18d83271faee)'
+            ],
+            [line for line in filters.run() if 'new subclass suite' in line],
+        )
+
+    def test_new_content_subclass_suite_skips_chrome_filters(self):
+        """A `//content` suite builds only into `content_*` binaries, so a
+        `browser_tests` entry for a chrome fixture of the same name doesn't
+        cover it."""
+        brave = FakeGit(
+            {
+                (None, 'test/filters/browser_tests.filter'): '-FooTest.*\n',
+                (None, 'test/filters/content_browsertests.filter'): (
+                    '-FooTest.*\n'
+                ),
+            }
+        )
+        log = (
+            '@@@ 2f797208620a\n'
+            '+++ b/content/browser/foo_browsertest.cc\n'
+            '+class NewTracingTest : public FooTest {\n'
+        )
+        filters = TestFilters(
+            FakeRange(brave, FakeGit(log=log)),
+            TestIndex(_OLD_TESTS),
+            TestIndex(_NEW_TESTS + ['TEST_F(NewTracingTest, Case) {']),
+        )
+        self.assertEqual(
+            [
+                'test/filters/content_browsertests.filter:1\t-FooTest.*'
+                '\tnew subclass suite NewTracingTest (2f797208620a)'
+            ],
+            [line for line in filters.run() if 'new subclass suite' in line],
+        )
+
     def test_new_subclass_suite_needs_the_filtered_test(self):
         log = (
             '@@@ 18d83271faee\n'
@@ -575,11 +760,13 @@ class RemovedNamesTest(unittest.TestCase):
             'OriginalProfileSupplier',
             'kChromeUntrustedPrefix',
             'TreatAsPublicAddress',
+            'IDS_UPGRADE_ERROR_DETAILS',
         ):
             self.assertTrue(api.fullmatch(name), name)
         for name in (
             'has_initialized',
             'REMOVING',
+            'IDR_BRAVE_LOGO',
             'Bluetooth',
             'mOnResetListener',
         ):
@@ -603,6 +790,7 @@ class RemovedNamesTest(unittest.TestCase):
                     ],
                     check=True,
                     capture_output=True,
+                    env=_git_env(),
                 )
 
             for repo in (chromium, brave):
@@ -610,17 +798,33 @@ class RemovedNamesTest(unittest.TestCase):
                 git(repo, 'init', '-q', '-b', 'main')
             (chromium / 'ios').mkdir()
             (chromium / 'ios/a.mm').write_text('void SetUpHTTPSServer();\n')
+            (chromium / 'chrome').mkdir()
+            (chromium / 'chrome/a.grd').write_text(
+                '<message name="IDS_UPGRADE_ERROR_DETAILS">x</message>\n'
+                '<message name="IDS_KEPT_MESSAGE">y</message>\n'
+            )
             git(chromium, 'add', '.')
             git(chromium, 'commit', '-q', '-m', 'old')
             git(chromium, 'tag', 'old')
             (chromium / 'ios/a.mm').write_text('void Other();\n')
+            (chromium / 'chrome/a.grd').write_text(
+                '<message name="IDS_KEPT_MESSAGE">y</message>\n'
+            )
             git(chromium, 'commit', '-q', '-am', 'new')
             git(chromium, 'tag', 'new')
             (brave / 'b.cc').write_text('void SetUpHTTPSServer() override;\n')
+            (brave / 'c.mm').write_text(
+                'GetStringUTF16(IDS_UPGRADE_ERROR_DETAILS);\n'
+                'GetStringUTF16(IDS_KEPT_MESSAGE);\n'
+            )
             git(brave, 'add', '.')
             names = RemovedNames(FakeRange(Git(brave), Git(chromium))).names()
         self.assertEqual(
-            ['name\tSetUpHTTPSServer\tupstream: ios/a.mm\tbrave: b.cc:1'],
+            [
+                'name\tIDS_UPGRADE_ERROR_DETAILS\tupstream: chrome/a.grd'
+                '\tbrave: c.mm:1',
+                'name\tSetUpHTTPSServer\tupstream: ios/a.mm\tbrave: b.cc:1',
+            ],
             names,
         )
 
@@ -676,6 +880,58 @@ class RemovedNamesTest(unittest.TestCase):
             RemovedNames(FakeRange(brave, chromium)).headers(),
         )
 
+    def test_features_generated_from_json5_are_upstream(self) -> None:
+        with tempfile.TemporaryDirectory() as root:
+            chromium, brave = Path(root, 'src'), Path(root, 'brave')
+
+            def git(cwd: Path, *args: str) -> None:
+                subprocess.run(
+                    [
+                        'git',
+                        '-C',
+                        str(cwd),
+                        '-c',
+                        'user.name=t',
+                        '-c',
+                        'user.email=t@t',
+                        *args,
+                    ],
+                    check=True,
+                    capture_output=True,
+                    env=_git_env(),
+                )
+
+            for repo in (chromium, brave):
+                repo.mkdir()
+                git(repo, 'init', '-q', '-b', 'main')
+            (chromium / 'a.json5').write_text('{ name: "ProfilerAPI" }\n')
+            git(chromium, 'add', '.')
+            git(chromium, 'commit', '-q', '-m', 'old')
+            git(chromium, 'tag', 'old')
+            git(chromium, 'tag', 'new')
+            (brave / 'base').mkdir()
+            (brave / 'base/compile_overridden_features.inc').write_text(
+                'X("ProfilerAPI")\nX("BravePlastered")\nX("Gone")\n'
+            )
+            plaster = brave / (
+                'rewrite/third_party/blink/renderer/platform/'
+                'runtime_enabled_features.json5.yaml'
+            )
+            plaster.parent.mkdir(parents=True)
+            plaster.write_text("replace: 'base_feature: \"BravePlastered\",'\n")
+            git(brave, 'add', '.')
+            git(brave, 'commit', '-q', '-m', 'brave')
+            features = RemovedNames(
+                FakeRange(Git(brave), Git(chromium))
+            ).features()
+        self.assertEqual(
+            [
+                'feature\tbase/compile_overridden_features.inc\tGone'
+                '\tmissing at both'
+            ],
+            features,
+        )
+
     def test_rows_predating_the_range_are_counted(self):
         removed = RemovedNames(FakeRange())
         with (
@@ -706,6 +962,15 @@ class RemovedNamesTest(unittest.TestCase):
 
 
 class LiftOverridesTest(unittest.TestCase):
+    def setUp(self):
+        self.start = self.enterContext(
+            mock.patch.object(
+                obsolete.versioning,
+                'branch_start',
+                side_effect=lambda ref, on: f'start-on-{on}',
+            )
+        )
+
     def test_overrides_the_range_does_not_touch_are_counted(self):
         brave = FakeGit(log='chromium_src/a.cc\nchromium_src/b.cc\n')
         overrides = LiftOverrides(FakeRange(brave))
@@ -724,7 +989,7 @@ class LiftOverridesTest(unittest.TestCase):
                 overrides.run(),
             )
 
-    def test_diffs_from_the_branch_upstream(self):
+    def test_diffs_from_where_the_branch_starts_on_its_upstream(self):
         class UpstreamGit(FakeGit):
             def __init__(self, upstream):
                 super().__init__()
@@ -736,7 +1001,7 @@ class LiftOverridesTest(unittest.TestCase):
                     if self.upstream is None:
                         raise subprocess.CalledProcessError(128, args)
                     return f'{self.upstream}\n'
-                self.spans += [a for a in args if '...' in a]
+                self.spans += [a for a in args if '..' in a]
                 return ''
 
         for upstream, base in (
@@ -745,7 +1010,78 @@ class LiftOverridesTest(unittest.TestCase):
         ):
             brave = UpstreamGit(upstream)
             LiftOverrides(FakeRange(brave)).run()
-            self.assertEqual([f'{base}...HEAD'] * 2, brave.spans)
+            self.start.assert_called_with('HEAD', base)
+            self.assertEqual([f'start-on-{base}..HEAD'] * 2, brave.spans)
+
+
+class ShadowedTestsTest(unittest.TestCase):
+    _UPSTREAM = 'components/omnibox/browser/autocomplete_match_unittest.cc'
+
+    def _run(self, brave_files, chromium_files, log='', debt=False):
+        brave = FakeGit({(None, p): text for p, text in brave_files.items()})
+        chromium = FakeGit(
+            {('new', p): text for p, text in chromium_files.items()}, log=log
+        )
+        return ShadowedTests(FakeRange(brave, chromium, debt=debt)).run()
+
+    def test_a_test_not_including_its_upstream_namesake_is_listed(self):
+        self.assertEqual(
+            [
+                f'shadowed\tchromium_src/{self._UPSTREAM}\n'
+                '    ebb1d796c461 [AIM] Translate notes_spark_old.icon',
+                "0 shadowed upstream tests the range didn't change",
+            ],
+            self._run(
+                {f'chromium_src/{self._UPSTREAM}': 'TEST(BraveFoo, Bar) {}\n'},
+                {self._UPSTREAM: 'TEST(AutocompleteMatchTest, X) {}\n'},
+                log='ebb1d796c461 [AIM] Translate notes_spark_old.icon\n',
+            ),
+        )
+
+    def test_a_test_including_its_upstream_namesake_is_not_listed(self):
+        self.assertEqual(
+            ["0 shadowed upstream tests the range didn't change"],
+            self._run(
+                {
+                    f'chromium_src/{self._UPSTREAM}': (
+                        f'#include <{self._UPSTREAM}>\n'
+                    )
+                },
+                {self._UPSTREAM: ''},
+                log='ebb1d796c461 [AIM] Translate notes_spark_old.icon\n',
+            ),
+        )
+
+    def test_brave_only_tests_and_non_tests_are_not_listed(self):
+        self.assertEqual(
+            ["0 shadowed upstream tests the range didn't change"],
+            self._run(
+                {
+                    'chromium_src/components/foo/brave_foo_unittest.cc': '',
+                    'chromium_src/components/foo/foo.cc': '',
+                },
+                {'components/foo/foo.cc': ''},
+                log='0123456789ab Touch foo\n',
+            ),
+        )
+
+    def test_a_shadowed_test_the_range_left_alone_is_debt(self):
+        files = {f'chromium_src/{self._UPSTREAM}': ''}
+        chromium = {self._UPSTREAM: ''}
+        self.assertEqual(
+            [
+                "1 shadowed upstream tests the range didn't change",
+                '    (list them with --debt)',
+            ],
+            self._run(files, chromium),
+        )
+        self.assertEqual(
+            [
+                "1 shadowed upstream tests the range didn't change",
+                f'shadowed\tchromium_src/{self._UPSTREAM}',
+            ],
+            self._run(files, chromium, debt=True),
+        )
 
 
 if __name__ == '__main__':

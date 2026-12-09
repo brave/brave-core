@@ -1,8 +1,16 @@
 diff --git a/chrome/common/extensions/chrome_extensions_client.cc b/chrome/common/extensions/chrome_extensions_client.cc
-index e94ba34f9a9090591ee5f466d04c5df10e294c8f..26d6f7d304dfce7d543612cb5fb8fd85fcb714fa 100644
+index f975b35dfaba1aaac504fea82f4ac8245fe8f43f..d45eb2ab5424e997f54f10142908bb5349369aed 100644
 --- a/chrome/common/extensions/chrome_extensions_client.cc
 +++ b/chrome/common/extensions/chrome_extensions_client.cc
-@@ -61,6 +61,7 @@ const char kExtensionBlocklistHttpsUrlPrefix[] =
+@@ -14,6 +14,7 @@
+ #include "base/files/file_path.h"
+ #include "base/strings/string_util.h"
+ #include "base/values.h"
++#include "brave/common/extensions/brave_extensions_api_provider.h"
+ #include "build/build_config.h"
+ #include "chrome/common/chrome_resource_request_blocked_reason.h"
+ #include "chrome/common/chrome_switches.h"
+@@ -73,6 +74,7 @@ network::mojom::CorsOriginPatternPtr CreateCorsOriginPattern(
  ChromeExtensionsClient::ChromeExtensionsClient() {
    AddAPIProvider(std::make_unique<CoreExtensionsAPIProvider>());
    AddAPIProvider(std::make_unique<ChromeExtensionsAPIProvider>());

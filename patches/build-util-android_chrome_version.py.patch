@@ -1,21 +1,29 @@
 diff --git a/build/util/android_chrome_version.py b/build/util/android_chrome_version.py
-index 3dde8dffb3a8b7dc42f42d1b45eee18690b9e7ea..ddb2c5d614c4ea1560d40421fba479547db62674 100755
+index 45026ec4138d50a0b152968ad417579f0a5ff34b..3f4eafde0f194147d2f4968af82e6e588d119914 100755
 --- a/build/util/android_chrome_version.py
 +++ b/build/util/android_chrome_version.py
-@@ -236,6 +236,7 @@ def _GetAbisToDigitMask(build_number, patch_number):
+@@ -241,6 +241,7 @@ def _GetAbisToDigitMask(build_number, patch_number):
        mapped to version code suffix.
      """
      # Scheme change was made directly to M113 and M114 branches.
-+    from brave_version_utils import remap_build_number; build_number = remap_build_number(build_number)
++    build_number = brave_remap_build_number(build_number)
      use_new_scheme = (
          build_number >= 5750
          or (build_number == 5672 and patch_number >= 176)
-@@ -381,7 +382,7 @@ def GenerateVersionCodes(build_number, patch_number, arch):
+@@ -386,7 +387,7 @@ def GenerateVersionCodes(build_number, patch_number, arch):
  
      Thus, this method is responsible for the final two digits of versionCode.
      """
 -    base_version_code = (build_number * 1000 + patch_number) * 100
-+    from brave_version_utils import generate_base_version_code; base_version_code = generate_base_version_code(build_number, patch_number)
++    base_version_code = brave_generate_base_version_code(build_number, patch_number)
  
      mfg, bitness = _ARCH_TO_MFG_AND_BITNESS[arch]
  
+@@ -436,5 +437,7 @@ def main():
+         parser.print_help()
+ 
+ 
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
++from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
+ if __name__ == '__main__':
+     main()

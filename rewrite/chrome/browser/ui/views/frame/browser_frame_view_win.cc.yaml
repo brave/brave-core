@@ -9,7 +9,8 @@ substitutions:
 
       Override the invocation of WindowFeatureController::SupportsWindowFeature()
       in the constructor in order to create the `window_title_` label when the
-      browser supports the vertical tab strip. Even though
+      browser supports the window title for vertical tab strip (Brave's or
+      upstream's). Even though
       BraveBrowser::SupportsWindowFeature() is overridden, we still need to
       inline the check because the BrowserWindow is created inside Browser's
       constructor, so BraveBrowser is not created yet. Also, `window_title_`
@@ -21,4 +22,11 @@ substitutions:
       replace: |-
         \1 ||
                 (VerticalTabController::From(browser) &&
-                 VerticalTabController::From(browser)->SupportsBraveVerticalTabs())
+                 VerticalTabController::From(browser)
+                     ->SupportsWindowTitleForVerticalTabs())
+
+  - description: |-
+      Include what the substitutions above use
+    add_include:
+      header:
+        - brave/browser/ui/tabs/public/vertical_tab_controller.h

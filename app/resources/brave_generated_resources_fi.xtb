@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Tai muuta myöhemmin kohdassa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Lue lisää Widevinestä</translation>
+<translation id="3318169548229684688">Ladata puheentunnistusmallin (<ph name="DOWNLOAD_SIZE"/>) puheen käsittelemiseksi tällä laitteella</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> pyytää sinua</translation>
 <translation id="3218385319396786393">Automaattinen toisto on estetty tällä sivulla</translation>
 <translation id="4988333904713528597">Salli aina automaattinen toisto <ph name="HOST"/></translation>
@@ -90,6 +91,9 @@ Tai muuta myöhemmin kohdassa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation
 <translation id="2638041073279639246">Avaa linkki yksityisessä ikkunassa käyttäen Tor-verkkoa</translation>
 <translation id="3425600262621021599">Avaa linkki Braven yksityisikkunassa käyttäen Tor-verkkoa</translation>
 <translation id="474217410105706308">Mykistä välilehti</translation>
+<translation id="9157697743260533322">Automaattisten päivitysten käyttöönotto kaikille käyttäjille epäonnistui (esitarkistuksen käynnistysvirhe: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">Automaattisten päivitysten käyttöönotto kaikille käyttäjille epäonnistui (esitarkistuksen suoritusvirhe: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">Virheen tiedot:</translation>
 <translation id="2804710924397009224">Piilota Brave Rewards -kuvake</translation>
 <translation id="5029193871181468990">Piilota Brave-palkinnot-kuvake</translation>
 <translation id="2808103541110899519">Piilota Brave-lompakon kuvake</translation>
@@ -415,6 +419,8 @@ Tai muuta myöhemmin kohdassa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation
 <translation id="3718176486689879621">Säilöt ovat värikoodattuja selaimen välilehtiä, jotka eristävät selaustietosi, kuten evästeet, välimuistin ja sivustojen tallennustilan, erillisiin konteksteihin. <ph name="BEGIN_LINK"/>Lue lisää<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">Ota säilöt käyttöön</translation>
 <translation id="4858772568604670131">Käytä säilöille aina minikuvaketta</translation>
+<translation id="2150010384574112029">Avaa uudet välilehdet kontissa</translation>
+<translation id="6240821072888636753">Kysy joka kerta</translation>
 <translation id="7773735778926921278">Lisää uusi säilö</translation>
 <translation id="8900907990448657776">Muokkaa säilöä</translation>
 <translation id="7900511996284443779">Poista säilö</translation>
@@ -610,6 +616,8 @@ Tai muuta myöhemmin kohdassa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation
 <translation id="3540231253392253941">Käytä Google-palveluja push-viesteille</translation>
 <translation id="2224032129673914306">Semanttinen historiahaku</translation>
 <translation id="6045998903985162478">Indeksoi vierailemasi sivut, jotta löydät ne helposti historiasta, avoimista välilehdistä ja Leosta.</translation>
+<translation id="3962946446120925966">Laitteessa suoritettava puheentunnistus</translation>
+<translation id="6408242130028978631">Lataa puheentunnistusmalli (<ph name="DOWNLOAD_SIZE"/>), jotta sivustot voivat käsitellä puhetta tällä laitteella. Poista malli poistamalla tämä asetus käytöstä.</translation>
 <translation id="5813105074916486721">Paikallisen historian säilytys</translation>
 <translation id="5671611745062206644">Kuinka kauan Brave tallentaa selaushistoriasi paikallisesti</translation>
 <translation id="7184510058087008090">1 päivä</translation>
@@ -623,7 +631,7 @@ Tai muuta myöhemmin kohdassa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation
 <translation id="933652931229970927">Lähetä diagnostiikkaraportit automaattisesti</translation>
 <translation id="8868426106596092089">Auta parantamaan Brave-tuotteen stabiilisuutta lähettämällä diagnostiikkaraportit automaattisesti, kun Brave-selain kaatuu tai jäätyy</translation>
 <translation id="4891600875049212418">Siirry luottamukselliseen tilaan, kun vierailet arkaluontoisissa sivustoissa</translation>
-<translation id="1022603984240541480">Näytä yksityisyysasetusten säätöilmoitus yhteensopivilla sivustoilla</translation>
+<translation id="377654578483958889">Näytä yksityisyysasetusten säätöilmoitus yhteensopivilla sivustoilla</translation>
 <translation id="3528176629974273019">Sallii Braven ehdottaa (ja säätää) sivustokohtaisia yksityisyysasetuksia automaattisesti.</translation>
 <translation id="2740687181110647855">Yksityisyysasetusten viritystyökalu</translation>
 <translation id="509873765238158442">Estä Microsoft Recall</translation>
@@ -791,8 +799,6 @@ Tai muuta myöhemmin kohdassa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation
 <translation id="811745063252080651">Ratkaise CAPTCHA pyytääksesi siltaa.</translation>
 <translation id="6936835573742749135">CAPTCHAa ei voi pyytää. Yritä myöhemmin uudelleen.</translation>
 <translation id="2653659639078652383">Lähetä</translation>
-<translation id="1294350054292274934">Selvitä onion-osoitteet vain Tor-ikkunoissa</translation>
-<translation id="4745128937437681681">Onion-palvelut eivät ole käytettävissä Tor-ikkunoiden ulkopuolella</translation>
 <translation id="6305528566126073902">Käytä Widevinen digitaalisten oikeuksien hallinnoinnin (DRM) komponenttia suojattujen suoratoistovideoiden sekä muun sisällön katsomiseen selaimella</translation>
 <translation id="1314131187310290315">Manifest V2 -laajennukset</translation>
 <translation id="2488433650767270565">Seuraavat Manifest V2 -laajennukset poistetaan Chrome-verkkokaupasta, mutta niitä tuetaan edelleen Bravessa. Vaihda ladataksesi ja asentaaksesi tai poistaaksesi asennuksen.</translation>
@@ -814,7 +820,6 @@ Tai muuta myöhemmin kohdassa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation
 <translation id="6942354363301686374">Laajennukset (ei varmuuskopiota)</translation>
 <translation id="702381242110464396">Laajennukset (Brave-lompakko-varmuuskopio)</translation>
 <translation id="4718664830805652430">Oletusarvoinen perusvaluutta</translation>
-<translation id="7992507032049865603">Oletusarvoinen peruskryptovaluutta</translation>
 <translation id="3044369626313583722">Näytä Brave-lompakko-painike</translation>
 <translation id="7568430944629653319">Ota NFT:n löytäminen käyttöön</translation>
 <translation id="970496996377628529">Lisää automaattisesti omistamiasi NFT:itä lompakkoon käyttämällä kolmannen osapuolen sovellusliittymiä.</translation>
@@ -1019,4 +1024,9 @@ Tai muuta myöhemmin kohdassa <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation
 <translation id="6578040791557152233">Lataa mukautettu profiilikuva</translation>
 <translation id="9222124079546967592">Poista mukautettu profiilikuva</translation>
 <translation id="6058660912941570282">Brave ei voi käyttää tätä tiedostoa. Valitse toinen kuva ja yritä uudelleen.</translation>
+<translation id="378611282717571199">Parhaat osumat haulle "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4785998536350006000">Haetaan: "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4445964943162061557">Tämä on kokeellinen ominaisuus, eikä se aina toimi oikein.</translation>
+<translation id="1755255740225670707">paras osuma</translation>
+<translation id="8445477278091207244">parhaat osumat</translation>
 </translationbundle>

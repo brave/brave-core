@@ -80,6 +80,7 @@
 <translation id="8982438328166986164">Memaparkan cadangan tapak web berdasarkan penanda halaman dan sejarah penyemakan imbas anda.</translation>
 <translation id="924029461438529367">Tunjukkan cadangan carian</translation>
 <translation id="9148058034647219655">Keluar</translation>
+<translation id="2139186145475833000">Tambah ke skrin Utama</translation>
 <translation id="7534079972563542000">Domain yang tidak dapat Dihentikan</translation>
 <translation id="6486983549008741930">Penapisan Kandungan</translation>
 <translation id="2398817776566547893">Dayakan penapis tersuai yang menyekat penjejak khusus rantau dan Gangguan.</translation>
@@ -221,6 +222,7 @@
 <translation id="6333347122924254968">Tunjukkan ikon Ganjaran Brave dalam bar alamat</translation>
 <translation id="4393974575368329991">Bar alat navigasi bawah</translation>
 <translation id="1834226716203076292">Tunjukkan bar bawah untuk akses pantas ke laman utama, penanda halaman dan carian</translation>
+<translation id="4710427589850912983">Bar alat bawah</translation>
 <translation id="1422686363939271829">Tetapan ini dimatikan apabila kedudukan bar alamat bawah dipilih</translation>
 <translation id="6587448235155023666">Perubahan anda akan kelihatan apabila anda melancarkan semula Brave</translation>
 <translation id="8701563696941209024">LANCARKAN SEMULA SEKARANG</translation>
@@ -231,10 +233,11 @@
 <translation id="7198716519700700181">Sekat gangguan semasa anda menstrim</translation>
 <translation id="7095369065154683007">Sertailah Projek Penemuan Web untuk membantu mengembangkan indeks dan meningkatkan keputusan carian. <ph name="LEARN_MORE_START"/>Ketahui lebih lanjut<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Logo Brave</translation>
-<translation id="4767173360729868049">Ilustrasi Bantu Carian Brave berkembang</translation>
-<translation id="8241918461631453498">Ilustrasi sekat gangguan</translation>
-<translation id="8213310572767907663">Buat ilustrasi Brave lebih baik</translation>
 <translation id="2427917529469438577">Sekat gangguan yang menjengkelkan di laman penstriman kegemaran anda.</translation>
+<translation id="4449306641116952869">Jadikan Brave milik anda</translation>
+<translation id="6277590914988156928">Sesuaikan pelayar mengikut citarasa anda: Tema, kedudukan bar alamat, pintasan dan banyak lagi.</translation>
+<translation id="7180865173735832675">Suaikan</translation>
+<translation id="4485415417734000333">Gunakan lalai</translation>
 <translation id="7818938154803162778">Sudah tentu, saya akan membantu</translation>
 <translation id="5298784657468199167">Hantar laporan ranap</translation>
 <translation id="6188781052835527980">Hantar laporan diagnostik tanpa nama jika anda mengalami ranap atau beku.</translation>
@@ -397,9 +400,10 @@ Anda pasti anda ingin melakukan tindakan ini?</translation>
 <translation id="4546260624932151782">Paparkan keutamaan</translation>
 <translation id="5313967007315987356">Tambahkan tapak</translation>
 <translation id="1773147648972887693">Paparkan laman web yang kerap dilawati</translation>
+<translation id="7241895942170201367">Tekan lama pada ikon untuk bertukar antara kegemaran anda dan tapak yang kerap dilawati</translation>
 <translation id="7134741506051403308">Sembunyikan widget</translation>
 <translation id="1247759249260562308">Edit kegemaran</translation>
-<translation id="6387214885349500492">Semat kegemaran ini</translation>
+<translation id="7461924472993315131">Pin</translation>
 <translation id="7462178177755090262">Skrin Pembukaan</translation>
 <translation id="5365434987337264071">Tab terakhir dibuka</translation>
 <translation id="6019856124237323989">{HOURS, plural,
@@ -841,9 +845,6 @@ Jika anda tidak menerima permintaan ini, VPN tidak akan bersambung semula dan sa
 <translation id="4305817255990598646">Tukar</translation>
 <translation id="4804818685124855865">Putuskan sambungan</translation>
 <translation id="8009571545960303544">Tandatangan anda sedang diminta</translation>
-<translation id="3484981968509595506">DApp meminta kekunci penyulitan awam anda</translation>
-<translation id="2300240008330189182"><ph name="URL"/> meminta kekunci penyulitan awam dompet anda. Jika anda bersetuju memberikan kunci ini, tapak tersebut akan boleh mengarang mesej disulitkan kepada anda.</translation>
-<translation id="3340247553212049934">Sediakan</translation>
 <translation id="1982257600591932657">Nama rangkaian</translation>
 <translation id="5052727830821470769">URL Rangkaian</translation>
 <translation id="4822132585477111396">ID Rantaian</translation>
@@ -851,9 +852,6 @@ Jika anda tidak menerima permintaan ini, VPN tidak akan bersambung semula dan sa
 <translation id="7982789257301363584">Rangkaian</translation>
 <translation id="6936860995365507185">Hal ini akan membolehkan rangkaian ini digunakan dalam Dompet Brave. <ph name="CLICK_START"/> Ketahui lebih lanjut <ph name="CLICK_END"/></translation>
 <translation id="4717431746210146708">Benarkan laman ini untuk menambah rangkaian?</translation>
-<translation id="4857321293515555666">DApp ini mahu membaca mesej ini untuk melengkapkan permintaan anda.</translation>
-<translation id="714506544401754321">Nyahsulitkan mesej</translation>
-<translation id="5039804452771397117">Benarkan</translation>
 <translation id="3378339846292573874">Tambah token yang disyorkan</translation>
 <translation id="2322227405137827074">Adakah anda ingin mengimport token ini?</translation>
 <translation id="1324417023773393937">Pelayar Brave</translation>

@@ -37,7 +37,6 @@
 <translation id="2327492829706409234">Attiva applicazione</translation>
 <translation id="2350172092385603347">Localizzazione utilizzata, ma default_locale non era specificato nel file manifest.</translation>
 <translation id="2576842806987913196">Esiste già un file CRX con questo nome.</translation>
-<translation id="8808478386290700967">Brave Web Store</translation>
 <translation id="2678063897982469759">Riattiva</translation>
 <translation id="2743583586211388067">L'accesso a questa estensione è bloccato in base alla policy sui rischi delle estensioni della tua organizzazione.</translation>
 <translation id="2766161002040448006">Rivolgiti a un genitore</translation>
@@ -136,4 +135,5 @@
 <translation id="9102610709270966160">Attiva estensione</translation>
 <translation id="93766956588638423">Ripara estensione</translation>
 <translation id="941543339607623937">Chiave privata non valida.</translation>
+<translation id="8808478386290700967">Web Store</translation>
 </translationbundle>

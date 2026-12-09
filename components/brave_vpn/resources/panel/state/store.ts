@@ -25,8 +25,16 @@ const observer = {
     store.dispatch(Actions.selectedRegionChanged({ region }))
   },
 
+  onAutoReconnectStateChanged: (enabled: boolean) => {
+    store.dispatch(Actions.autoReconnectStateChanged(enabled))
+  },
+
   onSmartProxyRoutingStateChanged: (enabled: boolean) => {
     store.dispatch(Actions.smartProxyRoutingStateChanged(enabled))
+  },
+
+  onAllowLanTrafficStateChanged: (enabled: boolean) => {
+    store.dispatch(Actions.allowLanTrafficStateChanged(enabled))
   },
 
   onPurchasedStateChanged: (state: PurchasedState, description: string) => {

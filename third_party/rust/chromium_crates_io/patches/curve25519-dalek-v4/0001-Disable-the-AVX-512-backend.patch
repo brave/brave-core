@@ -1,0 +1,26 @@
+From: Brave <noreply@brave.com>
+Subject: [PATCH] Disable the AVX-512 backend
+
+Chromium's rustc reports a nightly channel, which enables the AVX-512
+backend affected by RUSTSEC-2026-0620. Drop until curve25519-dalek >= 5.1.0.
+---
+diff --git a/brave/third_party/rust/chromium_crates_io/vendor/curve25519-dalek-v4/build.rs b/brave/third_party/rust/chromium_crates_io/vendor/curve25519-dalek-v4/build.rs
+index 97fa2852493..73e86f68eac 100644
+--- a/brave/third_party/rust/chromium_crates_io/vendor/curve25519-dalek-v4/build.rs
++++ b/brave/third_party/rust/chromium_crates_io/vendor/curve25519-dalek-v4/build.rs
+@@ -35,13 +35,8 @@ fn main() {
+ 
+     println!("cargo:rustc-cfg=curve25519_dalek_bits=\"{curve25519_dalek_bits}\"");
+ 
+-    if rustc_version::version_meta()
+-        .expect("failed to detect rustc version")
+-        .channel
+-        == rustc_version::Channel::Nightly
+-    {
+-        println!("cargo:rustc-cfg=nightly");
+-    }
++    // Brave: Chromium's rustc reports a nightly channel, which would enable the
++    // AVX-512 backend affected by RUSTSEC-2026-0620. Never emit `nightly`.
+ 
+     let rustc_version = rustc_version::version().expect("failed to detect rustc version");
+     if rustc_version.major == 1 && rustc_version.minor <= 64 {

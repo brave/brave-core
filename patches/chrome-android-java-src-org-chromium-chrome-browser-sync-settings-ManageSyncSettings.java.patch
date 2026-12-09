@@ -1,13 +1,13 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/sync/settings/ManageSyncSettings.java b/chrome/android/java/src/org/chromium/chrome/browser/sync/settings/ManageSyncSettings.java
-index 2eee4b992490386e93c4f34772468102b775e927..a8beabbccc9117e0d6e95fb3c118fcc7d8bfea86 100644
+index cd3db2fc4409d91fdddd4892e1016435e11c4531..4993cb24ef29a60f8e802e7a3297e1e0ef9dcb51 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/sync/settings/ManageSyncSettings.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/sync/settings/ManageSyncSettings.java
 @@ -209,10 +209,10 @@ public class ManageSyncSettings extends ChromeBaseSettingsFragment
      private boolean mShouldUpdatePrefs;
  
      /** Maps {@link UserSelectableType} to the corresponding preference. */
--    private Map<Integer, ChromeSwitchPreference> mSyncTypeSwitchPreferencesMap = new HashMap<>();
-+    protected Map<Integer, ChromeSwitchPreference> mSyncTypeSwitchPreferencesMap = new HashMap<>();
+-    private SparseArray<ChromeSwitchPreference> mSyncTypeSwitchPreferencesMap = new SparseArray<>();
++    protected SparseArray<ChromeSwitchPreference> mSyncTypeSwitchPreferencesMap = new SparseArray<>();
  
 -    private Preference mGoogleActivityControls;
 -    private Preference mSyncEncryption;
@@ -24,17 +24,17 @@ index 2eee4b992490386e93c4f34772468102b775e927..a8beabbccc9117e0d6e95fb3c118fcc7
          if (mSyncService.isUsingExplicitPassphrase()
                  && preference
                          .getKey()
-@@ -402,6 +403,9 @@ public class ManageSyncSettings extends ChromeBaseSettingsFragment
+@@ -399,6 +400,9 @@ public class ManageSyncSettings extends ChromeBaseSettingsFragment
+     }
+ 
+     private void setupCentralAccountCardPreference(Profile profile) {
++        if (getIdentityManager(profile).getPrimaryAccountInfo() == null) {
++            return;
++        }
          CentralAccountCardPreference centralAccountCardPreference =
                  findPreference(PREF_CENTRAL_ACCOUNT_CARD_PREFERENCE);
          IdentityManager identityManager = getIdentityManager(profile);
-+        if (identityManager.getPrimaryAccountInfo() == null) {
-+            return;
-+        }
-         centralAccountCardPreference.initialize(
-                 assumeNonNull(identityManager.getPrimaryAccountInfo()),
-                 ProfileDataCache.createWithDefaultImageSizeAndNoBadge(
-@@ -594,7 +598,7 @@ public class ManageSyncSettings extends ChromeBaseSettingsFragment
+@@ -610,7 +614,7 @@ public class ManageSyncSettings extends ChromeBaseSettingsFragment
       * this state.
       */
      private void updateSyncPreferences() {
@@ -43,7 +43,7 @@ index 2eee4b992490386e93c4f34772468102b775e927..a8beabbccc9117e0d6e95fb3c118fcc7
          // May happen if account is removed from the device while this screen is shown.
          if (primaryAccount == null) {
              finishCurrentSettings();
-@@ -1030,6 +1034,7 @@ public class ManageSyncSettings extends ChromeBaseSettingsFragment
+@@ -1050,6 +1054,7 @@ public class ManageSyncSettings extends ChromeBaseSettingsFragment
  
      /** Whether there is no primary account, leaving this page with nothing to describe. */
      private boolean isSignedOut() {

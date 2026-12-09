@@ -1,0 +1,64 @@
+diff --git a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_page_handler.h b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_page_handler.h
+index 0d11cd71237effba69f5d715c03afa74a836d073..ce0ae28370fa93a5239adae08a1cd88be8eb7290 100644
+--- a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_page_handler.h
++++ b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_page_handler.h
+@@ -67,8 +67,8 @@ enum class NtpChromeWebStoreOpen {
+   kMaxValue = kHomePage,
+ };
+ 
+-class CustomizeChromePageHandler
+-    : public side_panel::mojom::CustomizeChromePageHandler,
++class CustomizeChromePageHandler_ChromiumImpl
++    : public side_panel::mojom::CustomizeChromePageHandler_ChromiumImpl,
+       public NtpBackgroundServiceObserver,
+       public ui::NativeThemeObserver,
+       public ThemeServiceObserver,
+@@ -90,8 +90,8 @@ class CustomizeChromePageHandler
+       NtpCustomBackgroundService* ntp_custom_background_service,
+       Profile* profile);
+ 
+-  CustomizeChromePageHandler(
+-      mojo::PendingReceiver<side_panel::mojom::CustomizeChromePageHandler>
++  CustomizeChromePageHandler_ChromiumImpl(
++      mojo::PendingReceiver<side_panel::mojom::CustomizeChromePageHandler_ChromiumImpl>
+           pending_page_handler,
+       mojo::PendingRemote<side_panel::mojom::CustomizeChromePage> pending_page,
+       NtpCustomBackgroundService* ntp_custom_background_service,
+@@ -100,11 +100,11 @@ class CustomizeChromePageHandler
+       std::optional<base::RepeatingCallback<void(const GURL&)>>
+           open_url_callback = std::nullopt);
+ 
+-  CustomizeChromePageHandler(const CustomizeChromePageHandler&) = delete;
+-  CustomizeChromePageHandler& operator=(const CustomizeChromePageHandler&) =
++  CustomizeChromePageHandler_ChromiumImpl(const CustomizeChromePageHandler_ChromiumImpl&) = delete;
++  CustomizeChromePageHandler_ChromiumImpl& operator=(const CustomizeChromePageHandler_ChromiumImpl&) =
+       delete;
+ 
+-  ~CustomizeChromePageHandler() override;
++  ~CustomizeChromePageHandler_ChromiumImpl() override;
+ 
+   // Passes ScrollToSection calls to the CustomizeChromePage.
+   void ScrollToSection(CustomizeChromeSection section);
+@@ -162,6 +162,7 @@ class CustomizeChromePageHandler
+   void UpdateNtpManagedByName() override;
+ 
+  private:
++  friend class ::CustomizeChromePageHandler;
+   void MaybeDisableExtensionOverridingNtp();
+   void LogEvent(NTPLoggingEventType event);
+   void UpdatePrefAndLogEvent(const char* pref_name,
+@@ -267,12 +268,12 @@ class CustomizeChromePageHandler
+ #endif  // BUILDFLAG(IS_ANDROID)
+ 
+   mojo::Remote<side_panel::mojom::CustomizeChromePage> page_;
+-  mojo::Receiver<side_panel::mojom::CustomizeChromePageHandler> receiver_;
++  mojo::Receiver<side_panel::mojom::CustomizeChromePageHandler_ChromiumImpl> receiver_;
+ 
+   // Callback used to open a URL.
+   base::RepeatingCallback<void(const GURL&)> open_url_callback_;
+ 
+-  base::WeakPtrFactory<CustomizeChromePageHandler> weak_ptr_factory_{this};
++  base::WeakPtrFactory<CustomizeChromePageHandler_ChromiumImpl> weak_ptr_factory_{this};
+ };
+ 
+ #endif  // CHROME_BROWSER_UI_WEBUI_SIDE_PANEL_CUSTOMIZE_CHROME_CUSTOMIZE_CHROME_PAGE_HANDLER_H_

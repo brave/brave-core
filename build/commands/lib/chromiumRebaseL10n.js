@@ -7,9 +7,10 @@ import path from 'node:path'
 import fs from 'node:fs'
 import config from './config.ts'
 import util from './util.ts'
-import l10nUtil from './l10nUtil.js'
+import l10nUtil from './l10nUtil.ts'
+import rootDir from './rootDir.cjs'
 
-const srcDir = config.srcDir
+const srcDir = path.join(rootDir, 'src')
 
 const resetChromeStringFiles = () => {
   // Revert to originals before string replacement because original grd(p)s are
@@ -142,6 +143,9 @@ const chromiumRebaseL10n = async () => {
   l10nUtil.logRemovedGRDParts(removed)
   copyBraveStringsToOrigin()
   checkCoverage()
+  // The reset undid the patches on grd(p) files too, and nothing else reapplies
+  // them before a build.
+  await util.applyPatches()
 }
 
 export default chromiumRebaseL10n

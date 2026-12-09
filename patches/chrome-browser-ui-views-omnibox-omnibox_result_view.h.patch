@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/omnibox/omnibox_result_view.h b/chrome/browser/ui/views/omnibox/omnibox_result_view.h
-index a1bbc2173c14a4e42c416e13fcc83549b31765d2..be0e5a3bb6f86a585c7d9f0f53910e18f7443c49 100644
+index 09e8d77bd0589ade004f7982b3e95f835d12ea5f..0cc9f295b820ea6953c470133ae1f5bcdf56424e 100644
 --- a/chrome/browser/ui/views/omnibox/omnibox_result_view.h
 +++ b/chrome/browser/ui/views/omnibox/omnibox_result_view.h
-@@ -60,14 +60,14 @@ class OmniboxResultView : public views::View {
+@@ -59,14 +59,14 @@ class OmniboxResultView : public views::View {
    // Updates the match used to paint the contents of this result view. We copy
    // the match so that we can continue to paint the last result even after the
    // model has changed.
@@ -19,7 +19,7 @@ index a1bbc2173c14a4e42c416e13fcc83549b31765d2..be0e5a3bb6f86a585c7d9f0f53910e18
  
    // Whether this result view should be considered 'selected'. This returns
    // false if this line's header is selected (instead of the match itself).
-@@ -101,12 +101,13 @@ class OmniboxResultView : public views::View {
+@@ -104,12 +104,13 @@ class OmniboxResultView : public views::View {
    void OnThemeChanged() override;
  
   private:

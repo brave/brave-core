@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
-index fd98066d266e83f031cc9051a1f72ffe4f9d23a9..0c487bade4a37751e82c615ebb3a7a545bcd0e6b 100644
+index 0ff82a394de7859b348e7d3ecc46bd0c20f26b58..7b0e5fee1f3ed9e4ad118b4725d2d8ac421b2358 100644
 --- a/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
 +++ b/chrome/browser/ui/android/toolbar/java/src/org/chromium/chrome/browser/toolbar/top/ToolbarPhone.java
 @@ -284,8 +284,8 @@ public class ToolbarPhone extends ToolbarLayout
@@ -22,7 +22,7 @@ index fd98066d266e83f031cc9051a1f72ffe4f9d23a9..0c487bade4a37751e82c615ebb3a7a54
          mIsToolbarUiRefactorEnabled = ToolbarVariationUtils.isToolbarUiRefactorEnabled(context);
          mBackgroundHeightIncreaseWhenFocus =
                  getResources()
-@@ -583,6 +583,7 @@ public class ToolbarPhone extends ToolbarLayout
+@@ -585,6 +585,7 @@ public class ToolbarPhone extends ToolbarLayout
  
      /** Set the background color of the location bar to appropriately match the theme color. */
      private void updateModernLocationBarColor(@ColorInt int color) {
@@ -30,7 +30,7 @@ index fd98066d266e83f031cc9051a1f72ffe4f9d23a9..0c487bade4a37751e82c615ebb3a7a54
          if (mCurrentLocationBarColor == color) return;
          mCurrentLocationBarColor = color;
          mLocationBarBackground.setBackgroundColor(color);
-@@ -1298,6 +1299,7 @@ public class ToolbarPhone extends ToolbarLayout
+@@ -1289,6 +1290,7 @@ public class ToolbarPhone extends ToolbarLayout
       * Tab Page.
       */
      private void updateLocationBarLayoutForExpansionAnimation() {
@@ -38,7 +38,7 @@ index fd98066d266e83f031cc9051a1f72ffe4f9d23a9..0c487bade4a37751e82c615ebb3a7a54
          TraceEvent.begin("ToolbarPhone.updateLocationBarLayoutForExpansionAnimation");
          if (isInTabSwitcherMode()) return;
  
-@@ -1714,6 +1716,7 @@ public class ToolbarPhone extends ToolbarLayout
+@@ -1705,6 +1707,7 @@ public class ToolbarPhone extends ToolbarLayout
              }
          }
  
@@ -46,7 +46,7 @@ index fd98066d266e83f031cc9051a1f72ffe4f9d23a9..0c487bade4a37751e82c615ebb3a7a54
          // Draw the tab stack button and associated text if necessary.
          ToggleTabStackButtonCoordinator tabSwitcherButtonCoordinator =
                  getTabSwitcherButtonCoordinator();
-@@ -2106,7 +2109,7 @@ public class ToolbarPhone extends ToolbarLayout
+@@ -2097,7 +2100,7 @@ public class ToolbarPhone extends ToolbarLayout
  
      @Override
      public void onHomeButtonIsEnabledUpdate(boolean homeButtonEnabled) {
@@ -55,7 +55,7 @@ index fd98066d266e83f031cc9051a1f72ffe4f9d23a9..0c487bade4a37751e82c615ebb3a7a54
          updateButtonVisibility();
      }
  
-@@ -2504,6 +2507,7 @@ public class ToolbarPhone extends ToolbarLayout
+@@ -2482,6 +2485,7 @@ public class ToolbarPhone extends ToolbarLayout
      }
  
      private void createAndRunFocusAnimatorLegacy(boolean hasFocus, boolean shouldShowKeyboard) {
@@ -63,11 +63,11 @@ index fd98066d266e83f031cc9051a1f72ffe4f9d23a9..0c487bade4a37751e82c615ebb3a7a54
          List<Animator> animators = new ArrayList<>();
          if (hasFocus) {
              populateUrlExpansionAnimatorSet(animators);
-@@ -3663,6 +3667,7 @@ public class ToolbarPhone extends ToolbarLayout
-      * @return The offset for the location bar when showing the dse icon.
-      */
-     int getLocationBarOffsetForFocusAnimation(boolean hasFocus) {
-+        if (!urlHasFocus()) return 0;
-         StatusCoordinator statusCoordinator = mLocationBar.getStatusCoordinator();
-         if (statusCoordinator == null) return 0;
- 
+@@ -3818,6 +3822,6 @@ public class ToolbarPhone extends ToolbarLayout
+     private boolean shouldShowOptionalButtonInToolbar() {
+         // The NTP uses the dedicated signin button, so the optional button is never shown in the
+         // toolbar on the NTP. In the new IA, the optional button lives in the location bar.
+-        return !mIsToolbarUiRefactorEnabled && !isNtpVisualState(mVisualState);
++        return !mIsToolbarUiRefactorEnabled;
+     }
+ }

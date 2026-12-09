@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">Oxuma Siyahısı</translation>
 <translation id="4590997608186539865">Pleylist</translation>
 <translation id="8027460023387054992">İcmalçı</translation>
-<translation id="8730621377337864115">Tamamlandı</translation>
-<translation id="730042046912793465">Bu bir</translation>
-<translation id="2055363275850890030">Gizli Pəncərə</translation>
-<translation id="9133213713928851646">Brave Gizli Pəncərədə etdiklərinizi yadda saxlamır. Ziyarət etdiyiniz saytlar tarixçənizdə görünməyəcək və işiniz bitdikdə kukilər yoxa çıxır. Gizli Pəncərələr sizi tamamilə anonim etmir.</translation>
-<translation id="5280085559200511517">Brave gizli pəncərədə etdiklərinizi heç vaxt yadda saxlamır. Ziyarət etdiyiniz saytlar tarixçənizdə görünməyəcək. Çərəzlər, forma məlumatları və sayt məlumatları bütün açıq gizli pəncərələri bağladıqda yoxa çıxır. Nəzərə alın ki, fəaliyyətiniz internet xidmət təminatçınız, passiv şəbəkə müşahidəçiləri və ya işəgötürəniniz (əgər iş kompüteri və ya şəbəkəsindən istifadə edirsinizsə) tərəfindən görünə bilər.</translation>
-<translation id="2517912602053665378">Daha çox məxfilik üçün Tor ilə gizli pəncərə açın.</translation>
-<translation id="8759753423332885148">Ətraflı məlumat.</translation>
-<translation id="8611976753572844841">Tor qoşulması ilə Gizli Pəncərə</translation>
-<translation id="1645589858096839236">Brave Gizli Pəncərədə baxış fəaliyyətinizi yadda saxlamır. Tor qoşulması ilə saytlara doğru IP ünvanınızı və şəbəkə müşahidəçilərinizin ziyarət etdiyiniz saytı görməyi daha çətinləşdirir. Lakin, şəxsi təhlükəsizliyiniz anonim qalmağa bağlıdırsa, bunun yerinə Tor Browser istifadə edin.</translation>
-<translation id="7919374705736538787">Gizli şəkildə axtarış edin ilə</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">Məxfi axtarışla, Brave yalnız Məxfi Pəncərələrdəki axtarışlar üçün DuckDuckGo-dan istifadə edəcək. DuckDuckGo axtarış tarixçənizi izləmir, beləliklə, məxfi şəkildə axtarış edə bilərsiniz.</translation>
-<translation id="1925197199485958903">Tor ilə Məxfi Pəncərələrdə, əsas axtarış mühərriki DuckDuckGo-dur. Digər məşhur axtarış mühərrikləri Tor ilə istifadə etmək daha çətindir. DuckDuckGo axtarış tarixçənizi izləmir; Tor ilə isə hətta sizin IP ünvanınızı belə bilmir.</translation>
-<translation id="4371533307685765155">DuckDuckGo ilə Axtar</translation>
-<translation id="548478195417408221">Gizli Pəncərələri daha məxfi et</translation>
-<translation id="3294503279952534143">Bu Gizli Pəncərə daha məxfidir</translation>
-<translation id="6126226144537295436">Tor qoşulması ilə</translation>
-<translation id="8541421872680304667">Tor IP ünvanınızı ziyarət etdiyiniz saytlardan gizlədir, baxışınızı hədəfə çatmadan əvvəl birdən çox Tor serverindən yönləndirir. Tor baxış sürətini yavaşlada bilər və bəzi saytlar ümumiyyətlə işləməyə bilər.</translation>
-<translation id="8897548669448660973">Gizli Pəncərələr yalnız cihazınızda Brave-in etdiklərini dəyişdirir — başqalarının davranışlarını dəyişdirmir. Tor IP ünvanınızı ziyarət etdiyiniz saytlardan gizlədir və ISP və ya işəgötürənin ziyarət etdiyiniz saytları görməsini qismən daha çətinləşdirir. Menyudan və ya [[ key ]] ilə məxfi pəncərəni Tor ilə açın.</translation>
-<translation id="6975708438781948564">Tor ilə Brave haqqında daha çox öyrən</translation>
-<translation id="4712050378540986986">Tor Statusu</translation>
-<translation id="1939334281379458295">Tor uğurla qoşuldu</translation>
+<translation id="1493864413507930903">Tor qoşulması quruldu</translation>
 <translation id="8030169304546394654">Bağlandı</translation>
 <translation id="2701204441419443612">Hələ də qoşulur...</translation>
 <translation id="8813986611396294203">Tor şəbəkəsində bir qədər yavaşlıq var</translation>
 <translation id="2795840524629682765">Tor qoşulması uğursuz oldu</translation>
-<translation id="9102894004288640876">Tor qoşulur... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">Bağlantı ilə bağlı problemləriniz var? Parametrlərdə Tor ilə Gizli Pəncərəni <ph name="BEGIN_LINK"/>söndürüb<ph name="END_LINK"/> yenidən yandırmağa çalışın.</translation>
+<translation id="5156472750652749040">Tor xidməti işə salınır <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380"><ph name="BEGIN_LINK"/>Brave Parametrləri<ph name="END_LINK"/> açın, Tor ilə Gizli Pəncərəni söndürün və sonra yenidən aktivləşdirin.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>Hələ də çətinlik çəkirsiniz?<ph name="END_BOLD"/> <ph name="BEGIN_BRIDGES_LINK"/>körpülərdən<ph name="END_BRIDGES_LINK"/> istifadə etməyi və ya <ph name="BEGIN_SUPPORT_LINK"/>dəstəklə əlaqə saxlamayı<ph name="END_SUPPORT_LINK"/> cəhd edin.</translation>
-<translation id="8388043004918289671">Dəstəklə əlaqə saxlayın.</translation>
+<translation id="408336132633586393">Gizli pəncərə</translation>
+<translation id="3536812033901548623">Tor pəncərəsi</translation>
+<translation id="4005777494997050678">Məlumatı gizlət</translation>
+<translation id="6907033119777296762">Məlumatı göstər</translation>
+<translation id="944340256927461196">Cihazınızda iz qalmasın</translation>
+<translation id="2063044449012253966">Məxfi pəncərələrdə daxil olduğunuz saytlar axtarış tarixçəsində görünməyəcək. Bütün məxfi pəncərələr bağlandıqdan sonra kukilər, forma məlumatları və sayt məlumatları yox olur.</translation>
+<translation id="7395764193745523646">Brauzerdəki hərkətin görünmə səviyyəsi</translation>
+<translation id="8435098045013317895">Nəzərə alın ki, hətta məxfi pəncərələrdə belə, ISP, şəbəkə müşahidəçiləri və ya işəgötürəniniz brauzerdəki hərəkətinizi görə bilər (əgər siz iş cihazından/şəbəkədən istifadə edirsinizsə).</translation>
+<translation id="809108739754887762">Təhlükəsizlik və anonimlik</translation>
+<translation id="2517912602053665378">Daha çox məxfilik üçün Tor ilə gizli pəncərə açın.</translation>
+<translation id="3084785415910541247">Tor pəncərələri haqqında</translation>
+<translation id="3834838357000243521">Tor qoşulması ilə saytların həqiqi IP ünvanınızı görməsi və şəbəkə müşahidəçilərinin hansı saytlara daxil olduğunuzu görməsi çətinləşir.</translation>
+<translation id="198090922595821447">Şəxsi təhlükəsizliyiniz anonim qalmağınızdan asılıdırsa, Tor Brauzerindən istifadə edin.</translation>
 <translation id="4272382368346338917">Əlavə Filtrlər</translation>
 <translation id="8949292968394988358">Xəbərdarlıq: Çox sayda filtri yandırmaq performansı zəiflədəcək</translation>
 <translation id="8686201964111147748">Bloklanmış reklamlara və izləyicilərə ümumi baxış:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">Bu səhifə bir səhv səhifəsidir. Bu səhifə qismən qırıq site kimi bildirilməyə uyğun deyil.</translation>
 <translation id="6367576083705149078">Əgər əlaqə məlumatları təqdim edirsinizsə, onlar gələcək hesabatlar üçün saxlanılacaq.</translation>
 <translation id="6806248680442980382">Brave'i hər kəs üçün daha yaxşı etməkdə kömək etdiyiniz üçün təşəkkür edirəm. Bu hesabatın tərkibində yalnız bu saytı düzəltməyimiz üçün lazım olan məlumatlar olacaq.</translation>
+<translation id="8759753423332885148">Ətraflı məlumat.</translation>
 <translation id="8731661215617360873">Bir seçim seçin</translation>
 <translation id="2805770823691782631">Əlavə təfərrüatlar</translation>
 <translation id="8447940165862889275">(istəyə bağlı)</translation>
@@ -350,6 +341,7 @@
 <translation id="3552003743293281224">Əmanətlər</translation>
 <translation id="3866249974567520381">Təsvir</translation>
 <translation id="8605272644314973683">Brave Mükafatları</translation>
+<translation id="8730621377337864115">Hazırdır</translation>
 <translation id="298067735430872465">Reklamlardan gəlirlər</translation>
 <translation id="1418534671788496616">Depositor tarixinə bax</translation>
 <translation id="3412655388715513818">Bu saytı xaric et</translation>
@@ -901,7 +893,7 @@
 <translation id="1939235910515558387">Brave Wallet ilə bir neçə dəqiqəyə başlayın.</translation>
 <translation id="5844138175312846408">Artıq balansınız var?</translation>
 <translation id="772643556080081594">Yalnız baxmaq üçün balansa ehtiyacım var</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave və Brave loqosu Brave Software, Inc.-in qeydiyyatdan keçmiş ticarət nişanlarıdır. Digər məhsul adları və loqolar müvafiq şirkətlərinin ticarət nişanları ola bilər. Bütün hüquqlar qorunur.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave və Brave loqosu Brave Software, Inc.-in qeydiyyatdan keçmiş ticarət nişanlarıdır. Digər məhsul adları və loqolar müvafiq şirkətlərinin ticarət nişanları ola bilər. Bütün hüquqlar qorunur.</translation>
 <translation id="7501957181231305652">və ya</translation>
 <translation id="375882617301124395">Kripto pulqabınızı yedəkləyin</translation>
 <translation id="5024543173656851695">Bərpa sözlərimi itirsəm, kripto pulqabıma daxil ola bilməyəcəyimi başa düşürəm.</translation>
@@ -944,6 +936,11 @@
 <translation id="4362717653795263052">Əsas kripto hesablarını bərpa edin.</translation>
 <translation id="3038077262567136741">Brave balans kripto hesabınızı bərpa etmək üçün bərpa ifadənizi daxil edin.</translation>
 <translation id="955918646509748368">Daxil edilmiş bərpa ifadəsi yanlışdır.</translation>
+<translation id="7496330898672236908">Bu bərpa ifadəsi cüzdanınızla uyğun gəlmir. İfadəni yoxlayın və yenidən cəhd edin.</translation>
+<translation id="3798792138617904098">İdxal edilmiş hesablar çıxarılsın?</translation>
+<translation id="2960631345291747230">İdxal edilmiş hesablar bərpa ifadəniz tərəfindən ehtiyat nüsxəyə alınmır. Onlar Brave Cüzdandan çıxarılacaq və şəxsi açarlarının ehtiyat nüsxəsini çıxarmamısınızsa, vəsaitlərinə həmişəlik çıxışı itirə bilərsiniz.</translation>
+<translation id="8898583604592472741">Hesabları çıxarın</translation>
+<translation id="1577629163207045190">Təsdiq etmək üçün "<ph name="CONFIRMATION_PHRASE"/>" yazın.</translation>
 <translation id="8107437138787377150">Bərpa ifadəsini panodan yapışdırın.</translation>
 <translation id="4811736040444856406">Bərpa ifadəsini göstər</translation>
 <translation id="4359319875297001084">Köhnə Brave kripto cüzdanlarından idxal etmək?</translation>
@@ -1044,6 +1041,8 @@
 <translation id="42126664696688958">İxrac et</translation>
 <translation id="1366855498335432549">Depozit</translation>
 <translation id="3852653589653889099">Hesabı gizlət</translation>
+<translation id="7894551779794125350">Hesabı göstər</translation>
+<translation id="4905092798795191201">Göstər</translation>
 <translation id="790104325876206743">Hesab parametrləri</translation>
 <translation id="8856844353253421399">Son yenilənmə <ph name="TIME_AGO"/> əvvəl</translation>
 <translation id="6322030314101903925">Mövcud aktivlər yoxdur</translation>
@@ -1081,13 +1080,6 @@
 <translation id="3586931643579894722">Ətraflı məlumatı gizlədin</translation>
 <translation id="7702907602086592255">Domain</translation>
 <translation id="3586752056660754651">İmzala</translation>
-<translation id="4217653732094303705">İctimai şifrələmə açarı</translation>
-<translation id="3484981968509595506">Bir DApp ümumi şifrələmə açarınızı tələb edir</translation>
-<translation id="2300240008330189182"><ph name="URL"/> pul kisənizin açıq şifrələmə açarını tələb edir. Bu açarın təqdim olunmasına razılıq versəniz, sayt sizə şifrəli mesajlar göndərə biləcək.</translation>
-<translation id="3340247553212049934">Təmin et</translation>
-<translation id="1619778919922494944">Bu DApp ərizənizi tamamlamaq üçün bu mesajı oxumaq istəyir</translation>
-<translation id="714506544401754321">Mesajı deşifrə et</translation>
-<translation id="5039804452771397117">İcazə ver</translation>
 <translation id="9032898664193335413">Bu tətbiqin <ph name="TOKEN_SYMBOL"/> xərcləməsinə icazə verilsin?</translation>
 <translation id="854606191596163710">Bu icazəni verərək, siz bu tətbiqə <ph name="VALUE"/> çıxarmağa və sizin üçün əməliyyatları avtomatlaşdırmağa icazə verirsiniz.</translation>
 <translation id="8786100550345425552">İcazələri redaktə et</translation>
@@ -1296,6 +1288,12 @@
 <translation id="4642769870132666012">Növbəti tranzaksiya</translation>
 <translation id="6917555475950364314">Əvvəlki tranzaksiya</translation>
 <translation id="5305367377612487857">Tranzaksiyaları rədd edin <ph name="QUEUE_LENGTH"/></translation>
+<translation id="4710049353908799000">Hamısı üçün icazə ver</translation>
+<translation id="2796975414977418832">Bu, aşağıdakı xərcləyiciyə bu kolleksiyada sahib olduğunuz bütün NFT-ləri köçürməyə icazə verir. Buraya sonradan aldığınız NFT-lər də daxildir.</translation>
+<translation id="1056898198331236512">Xəbərdarlıq</translation>
+<translation id="5152736799984934236">Bu sayta bütün NFT-lərinizə giriş icazəsi verilsin?</translation>
+<translation id="8574800409133185056">Siz <ph name="ADDRESS"/> ünvanına bu cüzdandakı bütün NFT-ləri, o cümlədən sonradan alacaqlarınızı köçürməyə icazə verməyə hazırlaşırsınız.</translation>
+<translation id="6303123556343351243">Yenə də təsdiqlə</translation>
 <translation id="4378475168089649292">Blokçeyn</translation>
 <translation id="1904295039023858291">Token standartı</translation>
 <translation id="9033453977881595182">Token ID</translation>
@@ -1736,7 +1734,6 @@
 <translation id="9136462955850040542">Solana (SPL) və Ethereum (ERC-721) üzərindəki NFT-lərlə uyğun gəlir.</translation>
 <translation id="137671950541962857">Toplanmış</translation>
 <translation id="8849001918648564819">Gizlədilmiş</translation>
-<translation id="4905092798795191201">Göstər</translation>
 <translation id="6167809958646114660">Cüzdanda göstərməyin</translation>
 <translation id="6948667383954749033">Junk kimi qeyd et</translation>
 <translation id="5810047320613496595">Lazımsız</translation>
@@ -1894,6 +1891,19 @@
 <translation id="1591562245178063882">Bu ay</translation>
 <translation id="2781977263564899470">Fiziki kart al</translation>
 <translation id="3388543273143324626">Mağazalarda və bankomatlarda istifadə et</translation>
+<translation id="1985213995572254005">Kartı doğrula</translation>
+<translation id="2337014485668045971">Kart nömrələrini görmək və ya Brave Mükafatları Kartınızla xərcləmək üçün Brave sizin şəxsiyyətinizi təsdiqləməlidir. Bu, təxminən 2 dəqiqə çəkir.</translation>
+<translation id="2132090614799678284">Kartın verilməsi üçün tələb olunur</translation>
+<translation id="2354133342061642694">Hər hansı debet kartı ilə eyni şəxsiyyət yoxlaması — yalnız siz Brave Mükafatları balansınızdan xərcləyə bilərsiniz.</translation>
+<translation id="2340304584696196212">Şəxsiyyət vəsiqəsi və selfi</translation>
+<translation id="7719863206024859058">Bir neçə məlumatı daxil edin, pasportunuzu və ya sürücülük vəsiqənizi çəkin və selfi çəkin.</translation>
+<translation id="7244819353903542664">Yeni tabda davam edir</translation>
+<translation id="3250021779826199434">Prosesi orada tamamlayın, sonra Brave Cüzdanı yenidən açın. Təsdiqlənmiş doğrulama bu kartdakı kart nömrələrinin kilidini açır.</translation>
+<translation id="2605643000790781969">Sizin brauzeriniz. Sizin cüzdanınız. Sizin pulunuz.</translation>
+<translation id="1926189282107219647">Brave Cüzdan kartlarınızı, kriptonuzu və Mükafatlarınızı bir yerdə saxlayır. Brave Mükafatları Kartınız Mastercard qəbul edilən hər yerdə işləyir. Şəxsi nəzarətli cüzdan Ethereum, EVM şəbəkələri, Solana, Filecoin, bitcoin və daha çoxunu dəstəkləyir.</translation>
+<translation id="983684149370309991">Yeni hesabla başlayın</translation>
+<translation id="4607493634052853691">Brave Wallet-i bir neçə dəqiqəyə qurun.</translation>
+<translation id="7030074826345647106">İstənilən cüzdandan bərpa ifadəsini idxal edin.</translation>
 <translation id="3155170474926428993">Tor Başlatıcı</translation>
 <translation id="3745016858329272300">Ümumi Məlumat</translation>
 <translation id="4045404575593562245">Tor Nəzarət Hadisələri</translation>
@@ -2238,13 +2248,12 @@
 <translation id="3934503473603661122">Salam, mən Leo. Mən Brave tərəfindən yaradılmış AI köməkçisiyəm. Mən Amazon Bedrock üzərində xAI-nin qabaqcıl əsaslandırma modeli olan Grok 4.7 ilə işləyirəm. Grok 4.7 Brave-in təhlükəsiz AWS infrastrukturu vasitəsilə təqdim edilir.<ph name="LINK_BEFORE"/>Ətraflı öyrən<ph name="LINK_AFTER"/></translation>
 <translation id="8983215701788462580">Salam, mən Leo. Mən Brave tərəfindən yaradılmış AI köməkçisiyəm. Mən Amazon Bedrock üzərində OpenAI-nin sürətli, aşağı gecikməli modeli olan GPT Luna ilə işləyirəm. GPT Luna Brave-in təhlükəsiz AWS infrastrukturu vasitəsilə təqdim edilir.<ph name="LINK_BEFORE"/>Ətraflı öyrən<ph name="LINK_AFTER"/></translation>
 <translation id="5278969721580944810">Salam, mən Leo. Mən Brave tərəfindən yaradılmış AI köməkçisiyəm. Mən Amazon Bedrock Mantle üzərində OpenAI-nin balanslaşdırılmış istehsal modeli olan GPT 5.6 Terra ilə işləyirəm. GPT 5.6 Terra Brave-in təhlükəsiz AWS infrastrukturu vasitəsilə təqdim edilir.<ph name="LINK_BEFORE"/>Ətraflı öyrən<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">Salam, mən Leo. Mən Brave tərəfindən yaradılmış AI köməkçisiyəm. Mən Mistral tərəfindən performant olmaq və bir çox istifadə hallarına tətbiq olunmaq üçün yaradılmış Mistral Large modeli ilə işləyirəm. Mistral Large modeli Brave-in öz təhlükəsiz infrastrukturu vasitəsilə host edilir.<ph name="LINK_BEFORE"/>Ətraflı öyrən<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">Salam, mən Leo. Mən Brave tərəfindən yaradılmış AI köməkçisiyəm. Mən Anthropic tərəfindən söhbət və mətn emalı vəzifələrini yerinə yetirmək üçün yaradılmış Claude Haiku modeli ilə işləyirəm. Claude Haiku modeli Brave-in öz təhlükəsiz infrastrukturu vasitəsilə host edilir.<ph name="LINK_BEFORE"/>Ətraflı öyrən<ph name="LINK_AFTER"/></translation>
 <translation id="5475035333915581972">Salam, mən Leo. Mən Brave tərəfindən yaradılmış AI köməkçisiyəm. Mən Alibaba Cloud tərəfindən performant olmaq və bir çox istifadə hallarına tətbiq olunmaq üçün yaradılmış Qwen 3.8 Flash Next modeli ilə işləyirəm. Qwen 3.8 Flash Next modeli Brave-in öz təhlükəsiz infrastrukturu vasitəsilə host edilir.<ph name="LINK_BEFORE"/>Ətraflı öyrən<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">Salam, mən Leo. Mən Brave tərəfindən yaradılmış AI köməkçisiyəm. Mən Deepseek tərəfindən performant olmaq və bir çox istifadə hallarına tətbiq olunmaq üçün yaradılmış Deepseek V3.2 modeli ilə işləyirəm. Deepseek V3.2 modeli Brave-in öz təhlükəsiz infrastrukturu vasitəsilə host edilir.<ph name="LINK_BEFORE"/>Ətraflı öyrən<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">Salam, mən Leo. Mən Brave tərəfindən yaradılmış AI köməkçisiyəm. Mən Z.ai tərəfindən performanslı olmaq və bir çox istifadə hallarına tətbiq olunmaq üçün yaradılmış GLM 5.3 modeli ilə işləyirəm. GLM 5.3 modeli Brave-in öz təhlükəsiz infrastrukturu vasitəsilə host edilir.<ph name="LINK_BEFORE"/>Ətraflı öyrən<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">Salam, mən Leo. Mən Brave tərəfindən yaradılmış AI köməkçisiyəm. Mən Anthropic tərəfindən söhbət və mətn emalı vəzifələrini yerinə yetirmək üçün yaradılmış Claude Opus modeli ilə işləyirəm. Claude Opus modeli Brave-in öz təhlükəsiz infrastrukturu vasitəsilə host edilir.<ph name="LINK_BEFORE"/>Ətraflı öyrən<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">Salam, mən Leo. Mən Brave tərəfindən yaradılmış AI köməkçisiyəm. Mən GLM-4-7-Flash modeli ilə işləyirəm, Zhipu AI tərəfindən performant olmaq və bir çox istifadə hallarına tətbiq olunmaq üçün yaradılmışdır. GLM-4-7-Flash modeli Brave-in öz təhlükəsiz infrastrukturu vasitəsilə host edilir.<ph name="LINK_BEFORE"/>Ətraflı öyrən<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">Salam, mən Leo. Mən Brave tərəfindən yaradılmış AI köməkçisiyəm. Mən Kimi K2.5 modeli ilə işləyirəm, Moonshot AI tərəfindən performant olmaq və bir çox istifadə hallarına tətbiq olunmaq üçün yaradılmışdır. Kimi K2.5 modeli Brave-in öz təhlükəsiz infrastrukturu vasitəsilə host edilir.<ph name="LINK_BEFORE"/>Ətraflı öyrən<ph name="LINK_AFTER"/></translation>
-<translation id="3484076625906498634">Salam, mən Leo. Mən Brave tərəfindən yaradılmış AI köməkçisiyəm. Mən NVIDIA tərəfindən performant olmaq və bir çox istifadə hallarına tətbiq olunmaq üçün yaradılmış Nemotron Nano 3 30B modeli ilə işləyirəm. Nemotron Nano 3 30B modeli Brave-in öz təhlükəsiz infrastrukturu vasitəsilə host edilir.<ph name="LINK_BEFORE"/>Ətraflı öyrən<ph name="LINK_AFTER"/></translation>
 <translation id="2965634373697869601">Salam, mən Leo. Mən Brave tərəfindən yaradılmış AI köməkçisiyəm. Mən Brave Ocelot modeli ilə işləyirəm, Brave tərəfindən veb səhifələri xülasə etmək üçün yaradılmışdır. Brave Ocelot modeli Brave-in öz təhlükəsiz infrastrukturu vasitəsilə host edilir.<ph name="LINK_BEFORE"/>Ətraflı öyrən<ph name="LINK_AFTER"/></translation>
 <translation id="963346402440669081">Premium</translation>
 <translation id="5807427080183870259">Yerli</translation>
@@ -2384,8 +2393,8 @@
 <translation id="7465032796278724624">NEAR AI TEE ilə Təstiqlənmiş Məxfilik</translation>
 <translation id="8782867266498869301">Model vəzifəni ən yaxşı yerinə yetirmək üçün dinamik olaraq dəyişir</translation>
 <translation id="7348809809749151120">Sürətli • Axtarış</translation>
+<translation id="7711013627639951065">Sürətli • Axtarış • Görmə • Alətlər</translation>
 <translation id="3213834013136637671">Axtarış • Görmə</translation>
-<translation id="2793458212460902934">Sürətli • Axtarış • Alətlər</translation>
 <translation id="5276681919620506371">Axtarış • Alətlər</translation>
 <translation id="7434375176361995333">Xülasələr • Sürətli</translation>
 <translation id="3965507912994218570">Leo parametrləri</translation>
@@ -2446,6 +2455,7 @@
 <translation id="6671495933530132209">Şəkli kopyala</translation>
 <translation id="6864459304226931083">Şəkli yüklə</translation>
 <translation id="6323406350879995440">Tabda aç</translation>
+<translation id="7937103756031239024">Bütün faylları endir</translation>
 <translation id="6332876390231524389">Cari tabın məzmunu</translation>
 <translation id="6397861830483632092">Tab-vərəqələri aç…</translation>
 <translation id="802080272588201037">Əlfəcinlər…</translation>
@@ -2458,6 +2468,8 @@
 <translation id="6287023598025162715">Yeni söhbət</translation>
 <translation id="7230502562132448519">Söhbətləri filter edin</translation>
 <translation id="821070843380699990">Zəhmət olmasa fərqli sorğu cəhd edin</translation>
+<translation id="241415280196701326">Son iş sahələri</translation>
+<translation id="5388053981690151266">Bu iş sahəsində yeni söhbət</translation>
 <translation id="7097822247923237815">Müvəqqəti söhbət</translation>
 <translation id="7481750859362986254">Bu söhbət tarixçənin yaddaşında saxlanılmayacaq və ya Leo-nun hər hansı xüsusi mesaj və ya yaddaşından istifadə edilməyəcək.</translation>
 <translation id="4238305333951712482">Yaddaş yeniləndi: <ph name="MEMORY_CONTENT"/></translation>
@@ -2482,7 +2494,9 @@
 <translation id="8266605059880650542">Səhifə haqqında bəzi məlumatları sonradan istifadə üçün qeyd etmək</translation>
 <translation id="5103625298494362646">Agent rejimi alətlə dəstəklənən modellərlə işləyir. Uyğun olmayan modellər bu siyahıda gizlədilib.</translation>
 <translation id="3397808797783614750">Leo-nun sizin əvəzinizə avtomatik olaraq vebi nəzərdən keçirməsi məxfiliyiniz, maliyyə vəziyyətiniz və onlayn ünsiyyətiniz üçün zərərli, arzuolunmaz nəticələrə səbəb ola bilər. <ph name="LINK_BEFORE"/>Ətraflı öyrən<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Leo AI gəzmə</translation>
 <translation id="4522025297473237294">Təhlükəsizlik xəbərdarlığı</translation>
+<translation id="717245811623757038">Alət icazəsi sorğusu</translation>
 <translation id="6077070599873946984">Brave AI icazə istəyir: <ph name="TOOL_LABEL"/></translation>
 <translation id="908175046303050847">Brave AI **<ph name="SITE_ORIGIN"/>** üzərində **<ph name="TOOL_NAME"/>** icra etmək istəyir</translation>
 <translation id="4163837693685963037">Əməliyyatınızla uyğun olmayan bir fəaliyyət aşkarlandı:</translation>
@@ -2618,6 +2632,8 @@
 <translation id="2910653812138226931">Yeni tab səhifə reklamları Brave-i pulsuz saxlamağa kömək edir. Əgər <ph name="SITE_NAME"/> istifadə edirsinizsə, Brave-in missiyasını dəstəkləyirsiniz. Onları istənilən vaxt söndürə bilərsiniz. <ph name="LINK_BEGIN"/>Ətraflı<ph name="LINK_END"/>.</translation>
 <translation id="5810241219736298115">Yeni tab səhifə reklamları Brave-i pulsuz saxlamağa kömək edir. Əgər onlardan istifadə edirsinizsə, Brave-in missiyasını dəstəkləyirsiniz. <ph name="LINK_BEGIN"/>Ətraflı<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">STATİSTİKA</translation>
+<translation id="1368293912421988271">Sponsorlu</translation>
+<translation id="149263073689134304">Brave-in müstəqil, istifadəçi mərkəzli Veb qurmaq missiyasını Sponsorlu Reklamlarla dəstəkləyin. Reklam performansını sizi tanımadan, məxfi şəkildə ölçürük. <ph name="LINK_BEGIN"/>Ətraflı məlumat/İmtina seçimləri<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Şifrələnmiş video zəngləri Brave Söhbət ilə</translation>
 <translation id="2671474274417808910">Məxfilik-İlk Zənglər</translation>
 <translation id="2100665198270190500">SÖHBƏT</translation>
@@ -2670,6 +2686,7 @@
 <translation id="1896472873031845605">Qlobal Parametrlər</translation>
 <translation id="7205939464631857223">Bloklanan bütün elementləri təmizlə</translation>
 <translation id="3440043456924990296">Təşkilat tərəfindən idarə olunan parametrlər</translation>
+<translation id="5039804452771397117">İcazə ver</translation>
 <translation id="7053983685419859001">Blokla</translation>
 <translation id="5716230673298034837">Hamısına icazə ver</translation>
 <translation id="5279600392753459966">Hamısını blokla</translation>
@@ -2951,6 +2968,7 @@ Gəlin sizi bağlayaq!</translation>
 <translation id="7858444547014304753">Etibarsız Alış Kimliyi</translation>
 <translation id="2016076837307423164">Etibarnamələri əldə etmək alınmadı</translation>
 <translation id="3890481923176188801">Alış tapılmadı</translation>
+<translation id="8025164445716957021">Brave Yekunu</translation>
 <translation id="5713644099811900409">Brave Hesabı</translation>
 <translation id="2906576968270573525">Brave hesabına daxil olun və ya yaradın</translation>
 <translation id="6972754398087986839">Başla</translation>

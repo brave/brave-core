@@ -621,7 +621,6 @@ extension BrowserViewController {
     proposedCredential credential: URLCredential?
   ) async -> URLCredential? {
     let host = protectionSpace.host
-    let origin = "\(host):\(protectionSpace.port)"
 
     // The challenge may come from a background tab, so ensure it's the one visible.
     tabManager.selectTab(tab)
@@ -648,14 +647,6 @@ extension BrowserViewController {
         credential: credential,
         protectionSpace: protectionSpace
       ).credentials
-
-      if BasicAuthCredentialsManager.validDomains.contains(host) {
-        BasicAuthCredentialsManager.setCredential(
-          origin: origin,
-          credential: resolvedCredential
-        )
-      }
-
       return resolvedCredential
     } catch {
       return nil
@@ -685,8 +676,9 @@ extension BrowserViewController {
     createNewTabWithRequest request: URLRequest,
     isUserInitiated: Bool
   ) -> (any TabState)? {
-    guard !request.isInternalUnprivileged,
-      let navigationURL = request.url,
+    // Chromium already drops invalid non-empty URLs so this should only be nil if the URL is empty
+    // Treat a nil URL (e.g. `window.open("")`) as about:blank
+    guard let navigationURL = request.url ?? URL(string: "about:blank"),
       isUserInitiated || profileController.defaultHostContentSettings.popupsAllowed,
       navigationURL.shouldRequestBeOpenedAsPopup()
     else {

@@ -1,10 +1,10 @@
 diff --git a/third_party/blink/renderer/bindings/scripts/bind_gen/interface.py b/third_party/blink/renderer/bindings/scripts/bind_gen/interface.py
-index 8e338e315876a54ff52544ae07684b1c393fc224..5dff85ea03cf65618e01cb8376e733813c549497 100644
+index c1c4806d759fa65d5ef5375d75953cbe01a230a8..227c73ee3cdf8d850c526a0e4ba81108af322aab 100644
 --- a/third_party/blink/renderer/bindings/scripts/bind_gen/interface.py
 +++ b/third_party/blink/renderer/bindings/scripts/bind_gen/interface.py
-@@ -9662,3 +9662,4 @@ def generate_interfaces(task_queue):
+@@ -9743,3 +9743,5 @@ def generate_interfaces(task_queue):
          "init_idl_interfaces_for_testing",
          for_testing=True,
      )
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
 +from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
-\ No newline at end of file

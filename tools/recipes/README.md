@@ -17,9 +17,12 @@ vpython3 tools/recipes/engine.py toolchains/rust/package_rust \
     --properties '{ "brave_subrevision": 2, "chromium_ref": "refs/tags/151.0.7917.1" }'
 ```
 
-The recipe name is a `/`-separated path under `recipes/`. `--properties` is a
-JSON object decoded into the recipe's `PROPERTIES` message (see
-[Properties](#properties)).
+The recipe name is a `/`-separated path under `recipes/` of the main
+[repository](#repositories). `--properties` is a JSON object decoded into the
+recipe's `PROPERTIES` message (see [Properties](#properties));
+`--properties-file` reads the same object from a file, or from stdin given `-`.
+`--output` and `--output-result-json` write what the recipe produced (see
+[Results and output properties](#results)).
 
 To run straight from a pipeline without a checkout, `engine_bootstrap.py`
 shallow-clones the engine from brave-core and forwards to `engine.py`:
@@ -42,13 +45,13 @@ inherits from `RecipeScriptApi`, with one field per module, annotated with that
 module's `API`. It may also declare a `@dataclass` named `TEST_DEPS` that
 inherits from `RecipeTestApi`, naming the module `TEST_API`s its `GenTests` uses
 (without it, `GenTests` gets every module in `DEPS`). This is ordinary Python,
-so IDEs and type checkers see what `api` holds:
+so the recipe shows what `api` holds:
 
 ```python
 from dataclasses import dataclass
 
 from recipe_api import RecipeScriptApi
-from recipe_modules import path, platform, step
+from recipe_modules.base import path, platform, step
 from recipe_test_api import RecipeTestApi
 
 
@@ -77,6 +80,39 @@ local name `api` uses and may differ from the module's. The classes only
 describe `api`: the engine instantiates them, so they may not define methods. A
 recipe module declares its own `DEPS` in its `__init__.py` the same way.
 
+## Repositories
+
+Recipes and recipe modules belong to a repository, and are identified by the
+repository and their name. brave-core has two:
+
+- `base`, rooted at `tools/recipes/base`, holds the recipe modules with uses
+  outside brave-core, such as `step`, `path`, `git` and `depot_tools`. It
+  depends on no other repository.
+- `browser`, rooted at `tools/recipes`, holds brave-core's own recipes and
+  recipe modules, and depends on `base`.
+
+A recipe or module may only use the modules of its own repository and of the
+repositories its repository depends on, so nothing in `base` uses `browser`.
+
+A module is imported as `recipe_modules.<repo>.<module>` and a recipe as
+`recipes.<repo>.<recipe>`, which the engine maps to `recipe_modules/<module>/`
+and `recipes/<recipe>.py` under the repository's root. The repository is in the
+name only, not in the directory layout; the repositories are registered in
+`recipes_repo.py`.
+
+In a `DEPS` dataclass, a module of another repository is imported from that
+repository's package, `from recipe_modules.<repo> import <module>`. In the list
+form, as `DEPS = ['cas', 'base/step']` in `browser`, a bare name is a module of
+the repository the recipe or module is in, and `<repo>/<module>` one of another.
+
+Proto packages name the repository too, as `recipes.<repo>.<recipe>` and
+`recipe_modules.<repo>.<module>`, and a `.proto` imports another by that path,
+e.g. `import "recipe_modules/browser/artefacts/artefacts.proto";`.
+
+The mapping exists only once the engine has installed it, so code that imports
+recipe modules outside the engine, such as a unit test, calls
+`recipes_repo.install()` first. Static analysers do not see it.
+
 ## Properties
 
 A recipe observes its input by defining protobuf messages and setting them as
@@ -86,7 +122,7 @@ sibling `.proto` file:
 ```proto
 // recipes/toolchains/rust/package_rust.proto
 syntax = "proto3";
-package recipes.brave.toolchains.rust.package_rust;
+package recipes.browser.toolchains.rust.package_rust;
 
 message InputProperties {
   int32 brave_subrevision = 1;
@@ -98,7 +134,7 @@ Then import the generated message from the `PB` namespace and assign it:
 
 ```python
 # recipes/toolchains/rust/package_rust.py
-from PB.recipes.brave.toolchains.rust.package_rust import InputProperties
+from PB.recipes.browser.toolchains.rust.package_rust import InputProperties
 
 PROPERTIES = InputProperties
 
@@ -111,9 +147,9 @@ An `ENV_PROPERTIES` is very similar to a regular property. An example of a an
 `ENV_PROPERTIES` being used can be found in the `git_cache` recipe module.
 
 ```proto
-// recipe_modules/git_cache/properties.proto
+// base/recipe_modules/git_cache/properties.proto
 syntax = "proto3";
-package recipe_modules.brave.git_cache;
+package recipe_modules.base.git_cache;
 
 message EnvProperties {
   string GIT_CACHE_PATH = 1;  // All envvar keys must be capitalized.
@@ -131,10 +167,10 @@ def RunSteps(api, env_properties):               # ENV_PROPERTIES only
 ```
 
 `PROPERTIES` is populated by taking the input property JSON object (from
-`--properties`), removing all keys beginning with `$`, and decoding the rest as
-JSONPB into the `PROPERTIES` message. Keys beginning with `$` are reserved: a
-`$<module>` key carries that module's own properties (see
-[Per-module properties](#per-module-properties)).
+`--properties` or `--properties-file`), removing all keys beginning with `$`,
+and decoding the rest as JSONPB into the `PROPERTIES` message. Keys beginning
+with `$` are reserved: a `$<module>` key carries that module's own properties
+(see [Per-module properties](#per-module-properties)).
 
 `ENV_PROPERTIES` is populated by taking the current environment variables,
 capitalizing all keys (`key.upper()`), and decoding that into the
@@ -160,13 +196,12 @@ def GenTests(api):
 A recipe _module_ can declare its own `PROPERTIES` (and optionally
 `ENV_PROPERTIES`) too, so it observes typed input without threading it through
 every recipe. Declare the messages in a sibling `.proto`, with the package set
-to the module's namespace (the file name is dropped -- the single-repo analogue
-of upstream's `$repo/module`):
+to the module's, `recipe_modules.<repo>.<module>` (the file name is dropped):
 
 ```proto
-// recipe_modules/hello/properties.proto
+// base/recipe_modules/hello/properties.proto
 syntax = "proto3";
-package recipe_modules.brave.hello;
+package recipe_modules.base.hello;
 
 message InputProperties {
   string target = 1;
@@ -177,8 +212,8 @@ Assign the message as `PROPERTIES` in the module's `__init__.py` (next to
 `DEPS`) and accept it in the api's constructor:
 
 ```python
-# recipe_modules/hello/__init__.py
-from PB.recipe_modules.brave.hello.properties import InputProperties
+# base/recipe_modules/hello/__init__.py
+from PB.recipe_modules.base.hello.properties import InputProperties
 
 @dataclass
 class DEPS(RecipeScriptApi):
@@ -189,7 +224,7 @@ PROPERTIES = InputProperties
 ```
 
 ```python
-# recipe_modules/hello/api.py
+# base/recipe_modules/hello/api.py
 class HelloApi(RecipeApi):
     def __init__(self, properties):
         super().__init__()
@@ -245,8 +280,8 @@ on. There are many combinations but only a relatively small number of _valid_
 ones. Configs let a module represent the valid states as named recipes to
 follow, rather than leaving every recipe to assemble raw values correctly.
 
-The `hello` recipe module (`recipe_modules/hello/`) is a small, fully worked
-example of everything below; the snippets here are drawn from it.
+The `hello` recipe module (`base/recipe_modules/hello/`) is a small, fully
+worked example of everything below; the snippets here are drawn from it.
 
 ### Declaring a schema
 
@@ -255,7 +290,7 @@ A module opts into the config system by adding a `config.py` next to its
 describes the "config blob" the module deals with.
 
 ```python
-# recipe_modules/hello/config.py
+# base/recipe_modules/hello/config.py
 from config import BadConf, ConfigGroup, Single, Static, config_item_context
 
 def BaseConfig(TARGET='Bob'):
@@ -302,7 +337,7 @@ A _config item_ is a function decorated with `config_ctx` that takes a config
 blob `c` and mutates it in place (it must not return a value).
 
 ```python
-# recipe_modules/hello/config.py (continued)
+# base/recipe_modules/hello/config.py (continued)
 
 # is_root means every config item applies this one first. At most one per module.
 @config_ctx(is_root=True)
@@ -343,7 +378,7 @@ Any violation (double application, group conflict, unmet `deps`, a failing
 `self.c`, and a recipe reaches it directly as `api.<module>.c`.
 
 ```python
-# recipe_modules/hello/api.py
+# base/recipe_modules/hello/api.py
 from recipe_api import RecipeApi
 
 class HelloApi(RecipeApi):
@@ -357,7 +392,7 @@ class HelloApi(RecipeApi):
 A recipe (or another module) selects a config with `set_config`:
 
 ```python
-# recipe_modules/hello/examples/simple.py
+# base/recipe_modules/hello/examples/simple.py
 @dataclass
 class DEPS(RecipeScriptApi):
     hello: hello.API
@@ -406,7 +441,7 @@ example/test recipes. A config item that raises `BadConf` surfaces as an
 `EXCEPTION`-status run, which a `tests/` recipe can assert:
 
 ```python
-# recipe_modules/hello/tests/badconf.py
+# base/recipe_modules/hello/tests/badconf.py
 from post_process import DropExpectation, StatusException
 
 @dataclass
@@ -464,8 +499,7 @@ def GenTests(api):
 ```
 
 The `check=False` is what makes reacting to a retcode possible at all: by
-default any non-zero exit raises `subprocess.CalledProcessError` and the recipe
-is over.
+default any non-zero exit raises `api.step.StepFailure` and the recipe is over.
 
 See how `result` carries the outcome of the step that just ran? What you get
 back is a `step_data.StepData`, and these members are always there:
@@ -474,6 +508,8 @@ back is a `step_data.StepData`, and these members are always there:
 - **`retcode`** -- pretty much what you think.
 - **`stdout`** / **`stderr`** -- the result of the step's `stdout`/`stderr`
   placeholder, or `None` when the step didn't redirect that handle (see below).
+- **`presentation`** -- where the step exports output properties (see
+  [Results and output properties](#results)).
 
 This is pretty neat... but it turns out retcodes are a miserable way to
 communicate anything more than "did it work". `api.json.output()` to the rescue:
@@ -520,7 +556,7 @@ _rendered_ into some strings (here, something like `/tmp/some392ra8`). When the
 step finishes, the placeholder reads that file back and adds the parsed data to
 the step's `StepData`, filed under the module and method that produced it -- so
 the `json` module's `output` method lands at `result.json.output`. Do take a
-peek at `recipe_modules/json/api.py`; it is short.
+peek at `base/recipe_modules/json/api.py`; it is short.
 
 ### Example: read a step's standard output as JSON
 
@@ -536,7 +572,7 @@ result = api.step(..., stdout=api.raw_io.output_text())
 mirror_dir = result.stdout.strip()
 ```
 
-Also see [`raw_io`'s example](recipe_modules/raw_io/examples/full.py).
+Also see [`raw_io`'s example](base/recipe_modules/raw_io/examples/full.py).
 
 ### Example: write to a step's standard input
 
@@ -550,7 +586,7 @@ api.step(..., stdin=api.raw_io.input_text('test input'))
 api.step(..., stdin=api.json.input({'value': 1}))
 ```
 
-Also see [`json`'s example](recipe_modules/json/examples/full.py).
+Also see [`json`'s example](base/recipe_modules/json/examples/full.py).
 
 ### Example: several outputs from one step
 
@@ -713,6 +749,103 @@ placeholder. The `file` module is a worked example of using them: reading a file
 is a step that copies it _into_ an output placeholder, and writing one is a step
 that copies _from_ an input placeholder.
 
+## <a name="results"></a>Results and output properties
+
+A recipe produces two things for whatever runs it: a _result_, saying how it
+went, and _output properties_, the structured data it exports. Together they
+make up the final build.
+
+### The result
+
+`RunSteps` returning `None` is a `SUCCESS`. To set the status and summary
+itself, a recipe returns a `RawResult`:
+
+```python
+from PB.recipe_engine import result as result_pb
+
+def RunSteps(api: DEPS) -> result_pb.RawResult:
+    ...
+    return result_pb.RawResult(
+        status=result_pb.FAILURE,
+        summary_markdown=f'{failed} of {total} tests failed',
+    )
+```
+
+A `StepFailure` escaping `RunSteps`, whether raised by a failing step or by the
+recipe itself (`raise api.step.StepFailure('reason')`), is a `FAILURE` with its
+reason as the summary. Any other exception is an `INFRA_FAILURE`. The summary is
+limited to 4000 bytes.
+
+### Output properties
+
+A step exports output properties through its presentation. Each key is a
+top-level key of the build's output properties, and the step finalised last wins
+a key; a step is finalised when the next step in its greenlet starts, or when
+the nest or greenlet it ran in ends. They are write-only: once finalised,
+changes are ignored, and a recipe cannot read back what it exported.
+
+A value is anything JSON-serialisable, or a protobuf message, exported in its
+JSONPB form. A message keeps the property typed end to end: a recipe that
+declares a field of the same message type in its `PROPERTIES` reads the value
+back as that message.
+
+```proto
+// recipe_modules/artefacts/artefacts.proto
+syntax = "proto3";
+package recipe_modules.browser.artefacts;
+
+message Artefact {
+  string url = 1;
+  string sha256 = 2;
+}
+```
+
+```python
+# recipes/build.py, the producer
+def RunSteps(api: DEPS) -> None:
+    result = api.step('upload', [...])
+    result.presentation.properties['got_revision'] = revision
+    result.presentation.properties['artefact'] = Artefact(url=url, sha256=digest)
+```
+
+```proto
+// recipes/test.proto, the consumer
+syntax = "proto3";
+package recipes.browser.test;
+
+import "recipe_modules/browser/artefacts/artefacts.proto";
+
+message InputProperties {
+  string got_revision = 1;
+  recipe_modules.browser.artefacts.Artefact artefact = 2;
+}
+```
+
+Keep output properties small; large outputs belong in storage, with only their
+URL or digest exported.
+
+### Handing over between pipeline stages
+
+`--output <path>` writes the final build: its status, summary and output
+properties. The extension picks the encoding (`.json`, `.pb` or `.textpb`).
+`--output-result-json <path>` writes the legacy result instead. The exit code is
+0 only when the recipe succeeded.
+
+One stage's output properties become the next stage's input, so in a Jenkins
+pipeline running a different recipe in each stage:
+
+```sh
+# Stage 1
+vpython3 tools/recipes/engine.py build --output build.json
+jq .output.properties build.json > build_properties.json
+
+# Stage 2
+vpython3 tools/recipes/engine.py test --properties-file build_properties.json
+```
+
+Here the second recipe's `PROPERTIES` receives `got_revision` and `artefact`
+from the first.
+
 ## Testing
 
 Recipes and recipe modules are tested by _simulation_: a recipe declares
@@ -727,11 +860,16 @@ vpython3 tools/recipes/engine.py test list     # list all test case ids
 vpython3 tools/recipes/engine.py test run --filter package_rust
 ```
 
+The tests are those of every repository in brave-core, `base` and `browser`. A
+test id names a module's example by the module's name alone, so module names are
+unique across them.
+
 On a full (unfiltered) `run` or `train`, the runner also enforces 100% line
-coverage of all `recipes/` and `recipe_modules/` source, reports any module with
-no test coverage at all, and (on `run`) flags orphaned expectation files -- any
-of which fails the run. Production-only I/O backends (the `_Real*` seams, never
-exercised by simulation) are marked `# pragma: no cover`.
+coverage of every repository's `recipes/` and `recipe_modules/` source, reports
+any module with no test coverage at all, and (on `run`) flags orphaned
+expectation files -- any of which fails the run. Production-only I/O backends
+(the `_Real*` seams, never exercised by simulation) are marked
+`# pragma: no cover`.
 
 Simulation is possible because the seam modules, such as `step`, `path`, `env`,
 `platform`, are the only ones that touch the outside world, and in test mode
@@ -783,21 +921,28 @@ values of its sub-expressions (AST-introspected), and fails the test. A check
 may also return a filtered `steps` mapping to narrow the written expectation.
 The available checks:
 
-| Check                 | Arguments             | Passes when                                                                        |
-| --------------------- | --------------------- | ---------------------------------------------------------------------------------- |
-| `MustRun`             | `step_name...`        | every named step ran                                                               |
-| `DoesNotRun`          | `step_name...`        | none of the named steps ran                                                        |
-| `MustRunRE`           | `pattern`             | some step name matches the regex                                                   |
-| `DoesNotRunRE`        | `pattern...`          | no step name matches any regex                                                     |
-| `StepCommandContains` | `step_name, args`     | the step ran and its command contains `args` as an in-order subsequence            |
-| `StepCommandRE`       | `step_name, patterns` | the step ran, each `patterns[i]` fully matches `cmd[i]`, with no surplus of either |
-| `StepSuccess`         | `step_name`           | the step ran with retcode `0`                                                      |
-| `StepFailure`         | `step_name`           | the step ran with a non-zero retcode                                               |
-| `StatusSuccess`       | _(none)_              | the run succeeded (`$result` has no `failure`)                                     |
-| `StatusFailure`       | _(none)_              | the run had a non-infra failure (a checked step failed)                            |
-| `StatusException`     | _(none)_              | the run had an infra failure (the recipe raised)                                   |
-| `StatusAnyFailure`    | _(none)_              | the run failed, infra or non-infra                                                 |
-| `DropExpectation`     | _(none)_              | always; suppresses writing this test's expectation file                            |
+| Check                     | Arguments             | Passes when                                                                        |
+| ------------------------- | --------------------- | ---------------------------------------------------------------------------------- |
+| `MustRun`                 | `step_name...`        | every named step ran                                                               |
+| `DoesNotRun`              | `step_name...`        | none of the named steps ran                                                        |
+| `MustRunRE`               | `pattern`             | some step name matches the regex                                                   |
+| `DoesNotRunRE`            | `pattern...`          | no step name matches any regex                                                     |
+| `StepCommandContains`     | `step_name, args`     | the step ran and its command contains `args` as an in-order subsequence            |
+| `StepCommandRE`           | `step_name, patterns` | the step ran, each `patterns[i]` fully matches `cmd[i]`, with no surplus of either |
+| `StepSuccess`             | `step_name`           | the step ran with retcode `0`                                                      |
+| `StepFailure`             | `step_name`           | the step ran with a non-zero retcode                                               |
+| `StatusSuccess`           | _(none)_              | the run succeeded (`$result` has no `failure`)                                     |
+| `StatusFailure`           | _(none)_              | the run had a non-infra failure (a `StepFailure` or a `FAILURE` result)            |
+| `StatusException`         | _(none)_              | the run had an infra failure (any other exception, or an `INFRA_FAILURE` result)   |
+| `StatusAnyFailure`        | _(none)_              | the run failed, infra or non-infra                                                 |
+| `SummaryMarkdown`         | `summary`             | the run's summary (or failure reason) equals `summary`                             |
+| `SummaryMarkdownRE`       | `pattern`             | the run's summary (or failure reason) matches the regex                            |
+| `PropertyEquals`          | `key, value`          | the output property `key` equals `value`                                           |
+| `PropertyMatchesRE`       | `key, pattern`        | the output property `key` is a string matching the regex                           |
+| `PropertyMatchesCallable` | `key, matcher`        | `matcher(check, value)` passes for the output property `key`                       |
+| `PropertiesContain`       | `key`                 | the run exported the output property `key`                                         |
+| `PropertiesDoNotContain`  | `key`                 | the run did not export the output property `key`                                   |
+| `DropExpectation`         | _(none)_              | always; suppresses writing this test's expectation file                            |
 
 `DropExpectation` is filter-only (it writes/keeps no golden), and should be
 considered for cases where there are too many permutations.

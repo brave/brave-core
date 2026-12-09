@@ -8,13 +8,12 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <variant>
 #include <vector>
 
-#include "base/command_line.h"
 #include "base/files/file_path.h"
 #include "base/files/file_util.h"
-#include "base/files/scoped_temp_dir.h"
 #include "base/functional/callback_helpers.h"
 #include "base/location.h"
 #include "base/strings/strcat.h"
@@ -24,10 +23,15 @@
 #include "base/test/test_future.h"
 #include "base/threading/thread_restrictions.h"
 #include "base/uuid.h"
+#include "brave/browser/ai_chat/ai_chat_service_factory.h"
+#include "brave/browser/ai_chat/workspace_associated_content_browsertest_base.h"
+#include "brave/components/ai_chat/core/browser/ai_chat_service.h"
 #include "brave/components/ai_chat/core/browser/associated_content_delegate.h"
+#include "brave/components/ai_chat/core/browser/conversation_handler.h"
 #include "brave/components/ai_chat/core/browser/tools/tool.h"
 #include "brave/components/ai_chat/core/common/constants.h"
 #include "brave/components/ai_chat/core/common/features.h"
+#include "brave/components/constants/webui_url_constants.h"
 #include "build/build_config.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/profiles/profile.h"
@@ -45,9 +49,9 @@
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_navigation_observer.h"
+#include "printing/buildflags/buildflags.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
-#include "third_party/blink/public/common/features.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 #include "url/url_constants.h"
@@ -61,91 +65,17 @@ namespace ai_chat {
 // the delegate reports itself as a tool host. The page's own tool registration
 // (WebMCP) is covered separately by the workspace tools browser test, which
 // needs the workspace bundle.
-class WorkspaceAssociatedContentBrowserTest : public InProcessBrowserTest {
+class WorkspaceAssociatedContentBrowserTest
+    : public WorkspaceAssociatedContentBrowserTestBase {
  public:
-  WorkspaceAssociatedContentBrowserTest() {
-    scoped_feature_list_.InitAndEnableFeature(features::kAIChatWorkspaceTools);
-  }
+  explicit WorkspaceAssociatedContentBrowserTest(bool enable_web_mcp = false)
+      : WorkspaceAssociatedContentBrowserTestBase(enable_web_mcp) {}
   ~WorkspaceAssociatedContentBrowserTest() override = default;
 
  protected:
-  void SetUpOnMainThread() override {
-    InProcessBrowserTest::SetUpOnMainThread();
-    base::ScopedAllowBlockingForTesting allow_blocking;
-    ASSERT_TRUE(temp_dir_.CreateUniqueTempDir());
-  }
-
-  void TearDownOnMainThread() override {
-    // Each page saves the handle it's given to IndexedDB, which serializes it
-    // asynchronously while committing. Tearing the transaction down mid-commit
-    // trips the dangling pointer detector in IndexedDB's BackingStore (it binds
-    // the external object Unretained, guarded only by a WeakPtr checked inside
-    // the callback), so let every write land before destroying anything.
-    for (const auto& content : contents_) {
-      EXPECT_TRUE(WaitForStoredHandle(content.get()))
-          << "workspace " << content->uuid();
-    }
-    contents_.clear();
-    InProcessBrowserTest::TearDownOnMainThread();
-  }
-
-  // Returns a fresh folder, with a file in it, for a workspace to be pointed
-  // at. Tests which create more than one workspace need a folder each.
-  base::FilePath CreateWorkspaceFolder() {
-    base::ScopedAllowBlockingForTesting allow_blocking;
-    base::FilePath folder;
-    EXPECT_TRUE(base::CreateTemporaryDirInDir(
-        temp_dir_.GetPath(), FILE_PATH_LITERAL("workspace"), &folder));
-    EXPECT_TRUE(
-        base::WriteFile(folder.AppendASCII("hello.txt"), "hello world"));
-    return folder;
-  }
-
-  // Creates a workspace for |folder|, owned by the fixture so that it outlives
-  // its page's IndexedDB write (see TearDownOnMainThread()).
-  WorkspaceAssociatedContent* CreateContent(const base::FilePath& folder) {
-    return contents_
-        .emplace_back(std::make_unique<WorkspaceAssociatedContent>(
-            folder, browser()->GetProfile(), base::DoNothing()))
-        .get();
-  }
-
-  // Evaluates to the directory handle |content|'s page has committed to
-  // IndexedDB, waiting for the page to load and save it. A read transaction
-  // can't run until an earlier write to the same store has committed, so once
-  // this sees the handle the write is complete.
-  static constexpr char kGetStoredHandleJs[] = R"JS(
-      (async () => {
-        const getHandle = () => new Promise((resolve, reject) => {
-          const open = indexedDB.open('leo-workspace', 1);
-          open.onerror = () => reject(open.error);
-          open.onupgradeneeded = () => open.result.createObjectStore('handles');
-          open.onsuccess = () => {
-            const db = open.result;
-            const request =
-                db.transaction('handles').objectStore('handles').get('root');
-            request.onerror = () => reject(request.error);
-            request.onsuccess = () => {
-              db.close();
-              resolve(request.result);
-            };
-          };
-        });
-        let handle;
-        while (!(handle = await getHandle())) {
-          await new Promise(resolve => setTimeout(resolve, 10));
-        }
-        return handle;
-      })()
-  )JS";
-
-  [[nodiscard]] static bool WaitForStoredHandle(
-      WorkspaceAssociatedContent* content) {
-    content::WebContents* web_contents = content->GetWebContentsForTesting();
-    return content::WaitForLoadStop(web_contents) &&
-           content::EvalJs(web_contents, base::StrCat({kGetStoredHandleJs,
-                                                       ".then(h => h.kind)"}))
-                   .ExtractString() == "directory";
+  // Where a PRE_ test leaves what the test after the restart needs.
+  base::FilePath GetRestoreStatePath(std::string_view name) {
+    return browser()->GetProfile()->GetPath().AppendASCII(name);
   }
 
   ContentSetting GetSetting(const GURL& url, ContentSettingsType type) {
@@ -153,37 +83,20 @@ class WorkspaceAssociatedContentBrowserTest : public InProcessBrowserTest {
         ->GetContentSetting(url, url, type);
   }
 
-  static GURL ViewerURL(const GURL& workspace_url) {
-    const std::string host = base::StrCat(
-        {kAIChatLeoWorkspaceViewUIHostPrefix, workspace_url.host()});
-    GURL::Replacements replacements;
-    replacements.SetHostStr(host);
-    return workspace_url.ReplaceComponents(replacements);
-  }
-
-  // Makes `url` the sole iframe of `web_contents`' main document and returns
-  // whether it ended up showing that URL's document. Blocked and permitted
-  // frames alike fire `load`, so the outcome is read off the committed
-  // document: frame-src leaves the frame on its initial empty document,
-  // frame-ancestors commits an error document at the URL.
-  static bool FrameLoads(content::WebContents* web_contents,
-                         const GURL& url,
-                         base::Location location = base::Location::Current()) {
-    SCOPED_TRACE(base::StrCat({location.ToString(), " framing ", url.spec()}));
-    EXPECT_TRUE(content::ExecJs(web_contents, content::JsReplace(R"JS(
-        new Promise(resolve => {
-          document.querySelectorAll('iframe').forEach(frame => frame.remove());
-          const frame = document.createElement('iframe');
-          frame.addEventListener('load', () => resolve());
-          frame.src = $1;
-          document.body.appendChild(frame);
-        })
-    )JS",
-                                                                 url)));
-    content::RenderFrameHost* child =
-        content::ChildFrameAt(web_contents->GetPrimaryMainFrame(), 0);
-    return child && child->GetLastCommittedURL() == url &&
-           !child->IsErrorDocument();
+  // The user-set setting for `url`, without the session's `WebUIAllowlist`
+  // grant, which outlives the workspace's data until restart.
+  ContentSetting GetPersistedSetting(const GURL& url,
+                                     ContentSettingsType type) {
+    for (const ContentSettingPatternSource& setting :
+         HostContentSettingsMapFactory::GetForProfile(browser()->GetProfile())
+             ->GetSettingsForOneType(type)) {
+      if (setting.source == content_settings::ProviderType::kPrefProvider &&
+          setting.primary_pattern.Matches(url) &&
+          setting.secondary_pattern.Matches(url)) {
+        return setting.GetContentSetting();
+      }
+    }
+    return CONTENT_SETTING_ASK;
   }
 
   // Navigates the active tab to `url`, returning whether a document at that URL
@@ -201,12 +114,6 @@ class WorkspaceAssociatedContentBrowserTest : public InProcessBrowserTest {
     observer.Wait();
     return observer.last_navigation_succeeded();
   }
-
-  base::ScopedTempDir temp_dir_;
-
- private:
-  std::vector<std::unique_ptr<WorkspaceAssociatedContent>> contents_;
-  base::test::ScopedFeatureList scoped_feature_list_;
 };
 
 IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
@@ -414,6 +321,160 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
   EXPECT_TRUE(base::test::RunUntil([&] { return content->tools_attached(); }));
 }
 
+// Deleting a workspace removes what its origin stored, so that restoring it
+// finds neither the folder handle nor the grants to use it.
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
+                       DeleteWorkspaceDataClearsStorageAndGrants) {
+  auto* content = CreateContent(CreateWorkspaceFolder());
+  const GURL workspace_url = content->url();
+  const GURL page_url = content->page_url();
+  ASSERT_TRUE(WaitForStoredHandle(content));
+  ASSERT_EQ(CONTENT_SETTING_ALLOW,
+            GetPersistedSetting(page_url,
+                                ContentSettingsType::FILE_SYSTEM_READ_GUARD));
+  ASSERT_EQ(CONTENT_SETTING_ALLOW,
+            GetPersistedSetting(page_url,
+                                ContentSettingsType::FILE_SYSTEM_WRITE_GUARD));
+  DestroyContents();
+
+  // A second workspace must be left alone.
+  auto* other = CreateContent(CreateWorkspaceFolder());
+  ASSERT_TRUE(WaitForStoredHandle(other));
+
+  base::test::TestFuture<void> deleted;
+  WorkspaceAssociatedContent::DeleteWorkspaceData(
+      workspace_url, browser()->GetProfile(), deleted.GetCallback());
+  ASSERT_TRUE(deleted.Wait());
+
+  EXPECT_EQ(CONTENT_SETTING_ASK,
+            GetPersistedSetting(page_url,
+                                ContentSettingsType::FILE_SYSTEM_READ_GUARD));
+  EXPECT_EQ(CONTENT_SETTING_ASK,
+            GetPersistedSetting(page_url,
+                                ContentSettingsType::FILE_SYSTEM_WRITE_GUARD));
+  EXPECT_EQ(CONTENT_SETTING_ALLOW,
+            GetPersistedSetting(other->page_url(),
+                                ContentSettingsType::FILE_SYSTEM_READ_GUARD));
+
+  // The restored page finds no saved handle.
+  auto restored = WorkspaceAssociatedContent::CreateFromUrl(
+      workspace_url, std::nullopt, browser()->GetProfile(), base::DoNothing());
+  ASSERT_TRUE(restored);
+  content::WebContents* web_contents = restored->GetWebContentsForTesting();
+  ASSERT_TRUE(content::WaitForLoadStop(web_contents));
+  EXPECT_EQ(false, content::EvalJs(web_contents, R"JS(
+      new Promise((resolve, reject) => {
+        const open = indexedDB.open('leo-workspace', 1);
+        open.onerror = () => reject(open.error);
+        open.onupgradeneeded = () => open.result.createObjectStore('handles');
+        open.onsuccess = () => {
+          const db = open.result;
+          const request =
+              db.transaction('handles').objectStore('handles').get('root');
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => {
+            db.close();
+            resolve(!!request.result);
+          };
+        };
+      })
+  )JS"));
+}
+
+// Deleting the conversation that attached a workspace deletes the workspace's
+// data through the remover AIChatServiceFactory wires to AIChatService, so the
+// wiring between the two halves holds.
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
+                       DeleteLastConversationDeletesWorkspaceData) {
+  auto* service =
+      AIChatServiceFactory::GetForBrowserContext(browser()->GetProfile());
+  ConversationHandler* conversation = service->CreateConversation();
+  const std::string conversation_uuid = conversation->get_conversation_uuid();
+
+  // The conversation owns the workspace, as it does in production, so the
+  // workspace's page is destroyed along with the conversation. (The fixture
+  // can't own it: its teardown waits for a stored handle the deletion clears.)
+  auto content = std::make_unique<WorkspaceAssociatedContent>(
+      CreateWorkspaceFolder(), browser()->GetProfile(), base::DoNothing());
+  const GURL page_url = content->page_url();
+  ASSERT_TRUE(WaitForStoredHandle(content.get()));
+  ASSERT_EQ(CONTENT_SETTING_ALLOW,
+            GetPersistedSetting(page_url,
+                                ContentSettingsType::FILE_SYSTEM_READ_GUARD));
+  service->AssociateOwnedContent(std::move(content), conversation_uuid);
+
+  service->DeleteConversation(conversation_uuid);
+
+  // Deleting the conversation and clearing the workspace's data are both
+  // asynchronous.
+  EXPECT_TRUE(base::test::RunUntil([&] {
+    return GetPersistedSetting(page_url,
+                               ContentSettingsType::FILE_SYSTEM_READ_GUARD) ==
+           CONTENT_SETTING_ASK;
+  }));
+  EXPECT_EQ(CONTENT_SETTING_ASK,
+            GetPersistedSetting(page_url,
+                                ContentSettingsType::FILE_SYSTEM_WRITE_GUARD));
+}
+
+// The folder a PRE_ test leaves for the restart has to be under the system temp
+// directory, which on Windows is inside one File System Access blocks, and it
+// checks that blocklist when it reads a stored handle back.
+class WorkspaceAssociatedContentRestoreBrowserTest
+    : public WorkspaceAssociatedContentBrowserTest {
+ public:
+  WorkspaceAssociatedContentRestoreBrowserTest() {
+    deserialize_blocklist_feature_list_.InitFromCommandLine(
+        /*enable_features=*/"",
+        /*disable_features=*/"FileSystemAccessDeserializeBlocklistCheck");
+  }
+
+ private:
+  base::test::ScopedFeatureList deserialize_blocklist_feature_list_;
+};
+
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentRestoreBrowserTest,
+                       PRE_RestoredWorkspaceKeepsFolderAccess) {
+  base::ScopedAllowBlockingForTesting allow_blocking;
+  // The folder must outlive this test, so it can't be in |temp_dir_|, and File
+  // System Access blocks the profile directory.
+  base::FilePath folder;
+  ASSERT_TRUE(
+      base::CreateNewTempDirectory(FILE_PATH_LITERAL("workspace"), &folder));
+  auto* content = CreateContent(folder);
+  ASSERT_TRUE(WaitForStoredHandle(content));
+  ASSERT_TRUE(base::WriteFile(GetRestoreStatePath("workspace_url"),
+                              content->url().spec()));
+  ASSERT_TRUE(base::WriteFile(GetRestoreStatePath("workspace_folder"),
+                              folder.AsUTF8Unsafe()));
+}
+
+// After a restart, the restored page reopens its folder from the handle it
+// saved, with the access it was granted when the workspace was created.
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentRestoreBrowserTest,
+                       RestoredWorkspaceKeepsFolderAccess) {
+  base::ScopedAllowBlockingForTesting allow_blocking;
+  std::string workspace_url;
+  std::string folder;
+  ASSERT_TRUE(base::ReadFileToString(GetRestoreStatePath("workspace_url"),
+                                     &workspace_url));
+  ASSERT_TRUE(
+      base::ReadFileToString(GetRestoreStatePath("workspace_folder"), &folder));
+
+  auto content = WorkspaceAssociatedContent::CreateFromUrl(
+      GURL(workspace_url), /*content_uuid=*/std::nullopt,
+      browser()->GetProfile(), base::DoNothing());
+  ASSERT_TRUE(content);
+  ASSERT_TRUE(content::WaitForLoadStop(content->GetWebContentsForTesting()));
+  EXPECT_EQ("granted", content::EvalJs(content->GetWebContentsForTesting(),
+                                       base::StrCat({kGetStoredHandleJs, R"JS(
+          .then(handle => handle.queryPermission({mode: 'readwrite'}))
+      )JS"})));
+
+  EXPECT_TRUE(
+      base::DeletePathRecursively(base::FilePath::FromUTF8Unsafe(folder)));
+}
+
 // Stored URLs are read back from the database, so anything that isn't exactly
 // workspace://<uuid> is rejected (returning nullptr, rather than crashing). The
 // uuid becomes a subdomain of the page's origin, so it must be a real one.
@@ -553,6 +614,60 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
   EXPECT_FALSE(first_contents->IsCrashed());
 }
 
+// `::workspace[path]{inline}` embeds a workspace file in the conversation, so
+// the conversation frame (itself framed by the AI Chat page) must be able to
+// frame the workspace page, which in turn frames its viewer.
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
+                       ConversationFrameCanFrameWorkspaceFile) {
+  auto* content = CreateContent(CreateWorkspaceFolder());
+  // Let the hidden page save its handle before another copy of it loads.
+  ASSERT_TRUE(WaitForStoredHandle(content));
+
+  // Appends an iframe for `url` to `parent` and returns it once it's loaded.
+  auto add_frame = [](content::RenderFrameHost* parent,
+                      const GURL& url) -> content::RenderFrameHost* {
+    EXPECT_TRUE(content::ExecJs(parent, content::JsReplace(R"JS(
+        new Promise(resolve => {
+          const frame = document.createElement('iframe');
+          frame.addEventListener('load', () => resolve());
+          frame.src = $1;
+          document.body.appendChild(frame);
+        })
+    )JS",
+                                                           url)));
+    return content::ChildFrameAt(parent, 0);
+  };
+
+  content::WebContents* web_contents =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  ASSERT_TRUE(NavigateActiveTabAndGetSuccess(GURL(kAIChatUIURL)));
+
+  const GURL conversation_url(kAIChatUntrustedConversationUIURL);
+  content::RenderFrameHost* conversation =
+      add_frame(web_contents->GetPrimaryMainFrame(), conversation_url);
+  ASSERT_TRUE(conversation);
+  ASSERT_EQ(conversation_url, conversation->GetLastCommittedURL());
+  ASSERT_FALSE(conversation->IsErrorDocument());
+
+  const std::optional<GURL> file_url =
+      WorkspaceAssociatedContent::GetFileUrl(content->url(), "hello.txt");
+  ASSERT_TRUE(file_url);
+  content::RenderFrameHost* workspace = add_frame(conversation, *file_url);
+  ASSERT_TRUE(workspace);
+  EXPECT_EQ(*file_url, workspace->GetLastCommittedURL());
+  EXPECT_FALSE(workspace->IsErrorDocument());
+
+  // The workspace page frames its viewer itself on seeing #file=.
+  const GURL viewer_url = ViewerURL(content->page_url());
+  content::RenderFrameHost* viewer = nullptr;
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    viewer = content::ChildFrameAt(workspace, 0);
+    return viewer &&
+           viewer->GetLastCommittedOrigin() == url::Origin::Create(viewer_url);
+  }));
+  EXPECT_FALSE(viewer->IsErrorDocument());
+}
+
 // Opting into subdomains hands the workspace config every otherwise unclaimed
 // host under its own, so it has to turn down the shapes it does not serve
 // rather than serving a workspace for them.
@@ -603,20 +718,8 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
 class WorkspaceAssociatedContentWebMcpBrowserTest
     : public WorkspaceAssociatedContentBrowserTest {
  public:
-  WorkspaceAssociatedContentWebMcpBrowserTest() {
-    web_mcp_feature_list_.InitAndEnableFeature(blink::features::kWebMCP);
-  }
-
-  void SetUpCommandLine(base::CommandLine* command_line) override {
-    WorkspaceAssociatedContentBrowserTest::SetUpCommandLine(command_line);
-    // The runtime-enabled feature gating document.modelContext is marked
-    // "experimental", so the base::Feature toggle alone isn't enough to turn it
-    // on in the renderer.
-    command_line->AppendSwitchASCII("enable-blink-features", "WebMCP");
-  }
-
- private:
-  base::test::ScopedFeatureList web_mcp_feature_list_;
+  WorkspaceAssociatedContentWebMcpBrowserTest()
+      : WorkspaceAssociatedContentBrowserTest(/*enable_web_mcp=*/true) {}
 };
 
 // The workspace page registers its file tools via WebMCP from the
@@ -662,9 +765,15 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentWebMcpBrowserTest,
   for (const auto& tool : tools.Get()) {
     names.emplace_back(tool->Name());
   }
-  EXPECT_THAT(names, ::testing::UnorderedElementsAre(
-                         "view", "str_replace_based_edit_tool", "grep", "glob",
-                         "append_file"));
+  std::vector<std::string> expected = {
+      "view",        "str_replace_based_edit_tool",
+      "grep",        "glob",
+      "append_file", "delete_file"};
+#if BUILDFLAG(ENABLE_PRINTING)
+  // Only offered where the browser can print.
+  expected.push_back("html_to_pdf");
+#endif
+  EXPECT_THAT(names, ::testing::UnorderedElementsAreArray(expected));
 }
 
 // An empty workspace can only reach its own OPFS, so its tools run without

@@ -166,7 +166,23 @@
 // acceleratable so users can assign it a custom keyboard shortcut.
 #define IDC_BLOCK_ELEMENTS 56470
 
-#define IDC_TOGGLE_PICTURE_IN_PICTURE 56471
+// Brave Containers: Open a new tab directly in the nth container.
+#define IDC_NEW_TAB_IN_CONTAINER_1 56471
+#define IDC_NEW_TAB_IN_CONTAINER_2 56472
+#define IDC_NEW_TAB_IN_CONTAINER_3 56473
+#define IDC_NEW_TAB_IN_CONTAINER_4 56474
+#define IDC_NEW_TAB_IN_CONTAINER_5 56475
+#define IDC_NEW_TAB_IN_CONTAINER_6 56476
+#define IDC_NEW_TAB_IN_CONTAINER_7 56477
+#define IDC_NEW_TAB_IN_CONTAINER_8 56478
+#define IDC_NEW_TAB_IN_CONTAINER_9 56479
+
+// Captures the active tab without showing the screenshot options bubble.
+#define IDC_SCREENSHOT_SELECTED_AREA 56480
+#define IDC_SCREENSHOT_VISIBLE_AREA 56481
+#define IDC_SCREENSHOT_FULL_PAGE 56482
+
+#define IDC_TOGGLE_PICTURE_IN_PICTURE 56483
 
 #define IDC_BRAVE_COMMANDS_LAST 57000
 

@@ -7,6 +7,8 @@
 #define BRAVE_BROWSER_UI_TABS_BRAVE_TAB_STRIP_MODEL_H_
 
 #include <cstdint>
+#include <optional>
+#include <utility>
 #include <vector>
 
 #include "base/callback_list.h"
@@ -49,6 +51,15 @@ class BraveTabStripModel : public TabStripModel {
   // Exposes a |TabStripModel| api to |BraveTabMenuModel|.
   std::vector<int> GetTabIndicesForCommandAt(int tab_index);
 
+  // Determines the tab that should become active if |tab| closes, skipping
+  // |excluded_contents|. For use when a tab closes behind a mode that
+  // redirects TabStripModel's real activation elsewhere (e.g. Brave's web
+  // panel), so the redirect target must be excluded from being picked as
+  // the replacement for an unrelated closing tab.
+  std::optional<int> DetermineNewSelectedIndexExcluding(
+      tabs::TabInterface* tab,
+      content::WebContents* excluded_contents) const;
+
   // Returns true if all tabs at the specified indices are muted.
   bool GetAllTabsMuted(const std::vector<int>& indices) const;
 
@@ -88,7 +99,15 @@ class BraveTabStripModel : public TabStripModel {
   // split tabs.
   bool IsOnlyActiveTabAndTreeDescendantsSelected();
 
+  // The tab whose subtree was selected by the mouse press that is being
+  // handled, so that the paired mouse release doesn't treat it as a second
+  // click. See tree_tab_view_utils::ActivateTabAndSelectTreeTabSubtree().
+  // TakeTreeTabSubtreeSelectedOnPress() returns the value and clears it.
+  void SetTreeTabSubtreeSelectedOnPress(tabs::TabHandle handle);
+  std::optional<tabs::TabHandle> TakeTreeTabSubtreeSelectedOnPress();
+
   // TabStripModel:
+  using TabStripModel::DetachTabsAndCollectionsForInsertion;
   std::vector<std::variant<std::unique_ptr<DetachedTab>,
                            std::unique_ptr<DetachedTabCollection>>>
   DetachTabsAndCollectionsForInsertion(
@@ -121,8 +140,13 @@ class BraveTabStripModel : public TabStripModel {
   // List of tab indexes sorted by most recently used
   std::vector<int> mru_cycle_list_;
 
+  std::optional<tabs::TabHandle> tree_tab_subtree_selected_on_press_;
+
   BooleanPrefMember tree_tabs_enabled_;
-  BooleanPrefMember vertical_tabs_enabled_;
+
+  BooleanPrefMember brave_vertical_tabs_enabled_;
+  // Chromium's vertical tabs pref (prefs::kVerticalTabsEnabled).
+  BooleanPrefMember upstream_vertical_tabs_enabled_;
 
   // The model for tree tabs hosted within this TabStripModel. When the feature
   // flag is disabled or the feature is turned off via related preferences,

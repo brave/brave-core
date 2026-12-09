@@ -1,9 +1,9 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="ko">
-<translation id="1003222766972176318">알림: 저장된 혜택 사용 가능</translation>
 <translation id="1008557486741366299">나중에 하기</translation>
 <translation id="100957008357583611">위치를 사용하시겠습니까?</translation>
+<translation id="4219442846556500284">Brave 계정의 내 활동(<ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/>)에 방문 기록이 다른 형식(<ph name="BEGIN_LINK_GAA"/>Gemini 기록<ph name="END_LINK_GAA"/>)으로 남아 있을 수도 있습니다.</translation>
 <translation id="1010200102790553230">페이지 나중에 로드하기</translation>
 <translation id="1010225406377140704">발신자에게 새 링크를 요청하세요.</translation>
 <translation id="1011206368273183593">파일 준비 중</translation>
@@ -11,6 +11,7 @@
 <translation id="1015730422737071372">추가 세부정보 제공</translation>
 <translation id="1016671033299705843">안전하게 운전면허증 추가</translation>
 <translation id="1019413721762100891">꺼짐</translation>
+<translation id="3898257577441589237">나 또는 다른 사용자가 기기에 설치한 인증서로 인해 이 문제가 발생할 수 있습니다. 이 인증서는 네트워크를 모니터링하고 가로막는 데 사용되는 것으로 알려졌으며, Brave에서 신뢰하지 않습니다. 학교나 회사 네트워크에서 발생하는 합법적인 모니터링도 존재합니다. 사용자가 멈출 수는 없더라도 모니터링이 이뤄지고 있다는 사실을 Brave에서는 알립니다. 모니터링은 웹에 액세스하는 모든 브라우저 또는 애플리케이션에서 이뤄집니다.</translation>
 <translation id="1024111578869940408">어떤 공격자는 웹 주소를 알아채기 어렵게 변경하는 방법으로 다른 사이트를 모방합니다.</translation>
 <translation id="102916930470544692">패스키</translation>
 <translation id="1030706264415084469"><ph name="URL"/>에서 내 기기에 대용량 데이터를 영구 저장하려고 합니다</translation>
@@ -52,6 +53,7 @@
 <translation id="1080116354587839789">너비에 맞춤</translation>
 <translation id="1081061862829655580">트레이 19</translation>
 <translation id="1082026381988252344">공유한 탭의 콘텐츠 스크롤 및 확대/축소</translation>
+<translation id="1083351079082239441">Gemini가 나를 대신해 탐색하는 동안 완료한 주요 작업을 확인하세요.</translation>
 <translation id="108859316315249327">다시 시도하세요.</translation>
 <translation id="1089439967362294234">비밀번호 변경</translation>
 <translation id="1090629319939036170">VR 메뉴</translation>
@@ -95,7 +97,6 @@
 <translation id="1165174597379888365">페이지를 방문함</translation>
 <translation id="7108524493226474140">{COUNT,plural, =0{없음}=1{사이트 1개(Brave 계정에 로그인된 상태가 유지됨)}other{사이트 #개(Brave 계정에 로그인된 상태가 유지됨)}}</translation>
 <translation id="1167877250265821930"><ph name="LANGUAGE"/>를 다운로드할 수 없습니다</translation>
-<translation id="1171306609584863516"><ph name="IDP_ORIGIN"/>에서 인증함</translation>
 <translation id="1174644974616730562">봉투 Chinese #1</translation>
 <translation id="1174723505405632867"><ph name="EMBEDDED_URL"/>에서 <ph name="TOP_LEVEL_URL"/>의 쿠키와 사이트 데이터를 사용하도록 허용할까요?
 
@@ -117,6 +118,7 @@
 <translation id="1195558154361252544">허용한 사이트를 제외한 모든 사이트의 알림이 자동으로 차단됩니다.</translation>
 <translation id="1197088940767939838">주황색</translation>
 <translation id="1198412233443148072"><ph name="MEMBER_FIRST_NAME"/>님이 “<ph name="WEBSITE_TITLE"/>” 탭을 삭제했습니다.</translation>
+<translation id="119944043368869598">모두 삭제</translation>
 <translation id="1201402288615127009">다음</translation>
 <translation id="1201895884277373915">이 사이트에서 더보기</translation>
 <translation id="1204184165594298176">{0,plural, =1{파일 복사 차단됨}other{파일 <ph name="FILE_COUNT"/>개 복사 차단됨}}</translation>
@@ -149,7 +151,6 @@
 <translation id="1247030632403369975">알루미늄</translation>
 <translation id="1249643768796040660">이 정보 삭제</translation>
 <translation id="1253846494229886276">스크린샷 저장 중</translation>
-<translation id="1253921432148366685"><ph name="TYPE_1"/>, <ph name="TYPE_2"/>(동기화됨)</translation>
 <translation id="1255931290436977164">여권</translation>
 <translation id="1256368399071562588">&lt;p&gt;웹사이트를 방문하려고 하는데 열리지 않으면 우선 이 문제해결 단계에 따라 오류를 해결해 보세요.&lt;/p&gt;
     &lt;ol&gt;
@@ -212,6 +213,7 @@
 <translation id="1353546633704510580">선택한 영역</translation>
 <translation id="1357195169723583938">최근에 기기를 사용한 사용자와 사용 시간</translation>
 <translation id="1358187717814494928">시트 만들기</translation>
+<translation id="5035989418943891979">Brave의 검색엔진</translation>
 <translation id="1361528602584216624">Pix당 한도 R$ <ph name="TRANSACTION_LIMIT"/></translation>
 <translation id="1363015776076529485">결제를 진행하기 위해 선택할 수 있는 결제 수단이 전체 높이로 열렸습니다.</translation>
 <translation id="1363028406613469049">추적</translation>
@@ -236,6 +238,7 @@
 <translation id="3057197202055415269">방문하려고 한 사이트의 공격자가 속임수를 써서 소프트웨어를 설치하거나 비밀번호, 전화번호, 신용카드 번호 등을 공개하도록 유도할 수 있습니다. Brave에서는 안전한 위치로 돌아갈 것을 적극 권장합니다. <ph name="BEGIN_LEARN_MORE_LINK"/>이 경고에 대해 자세히 알아보기<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="1397342126322860141">Brave 월렛에 안전하게 신분증 추가</translation>
 <translation id="1398743098754840707">여기에 추가한 사이트는 탭이 열려 있어도 대답의 참조로 사용되지 않습니다. 추가한 사이트가 현재 대화목록에서 사용 중인 경우 대화목록에서 해당 사이트를 참조하지 않게 되는 데 최대 30분이 걸릴 수 있습니다.</translation>
+<translation id="1403359480263156644">카드 소지자 이름 업데이트됨</translation>
 <translation id="1405567553485452995">연한 녹색</translation>
 <translation id="1406370515365284486">결제 수단은 그대로 저장됩니다.</translation>
 <translation id="1406500794671479665">확인 중...</translation>
@@ -453,6 +456,7 @@
 <translation id="1746531169546376413">0도</translation>
 <translation id="1747777564644667857">항공편</translation>
 <translation id="1748225549612934682">작성 지원 기능을 이용하려면 텍스트 길이를 줄이세요.</translation>
+<translation id="1748985883817578907"><ph name="FULL_NAME"/> - <ph name="EMAIL"/></translation>
 <translation id="1752021286346845558">메일박스 8</translation>
 <translation id="1753706481035618306">페이지 번호</translation>
 <translation id="1756026472674246267">새 탭에서 링크 열기</translation>
@@ -537,6 +541,7 @@
 <translation id="1913037223029790376">이 가상 카드의 CVC 사용</translation>
 <translation id="191374271204266022">JSON으로 복사</translation>
 <translation id="1914326953223720820">압축 해제 서비스</translation>
+<translation id="1915335901851260370">지금은 카드 소지자 이름을 저장할 수 없습니다.</translation>
 <translation id="1919367280705858090">특정 오류 메시지에 관한 도움말 보기</translation>
 <translation id="1919526244108283799">400x600mm</translation>
 <translation id="192020519938775529">{COUNT,plural, =0{없음}=1{사이트 1개}other{사이트 #개}}</translation>
@@ -554,6 +559,7 @@
 <translation id="1940441167050915935">저장된 보안 코드 삭제</translation>
 <translation id="1940937679128415504">오늘 밤에 식사할 수 있는 식당이 주변에 있어?</translation>
 <translation id="194174710521904357">이 사이트에서 서드 파티 쿠키가 일시적으로 허용되었습니다. 보안 수준이 낮아졌지만 사이트 기능이 예상대로 작동할 가능성은 높아졌습니다.</translation>
+<translation id="8515152881111950319">조직의 계정에 액세스할 수 없게 되거나 신원 도용이 발생할 수도 있습니다. 지금 비밀번호를 변경하는 것이 좋습니다.</translation>
 <translation id="1946849748901605102">12x15인치</translation>
 <translation id="1947454675006758438">오른쪽 상단 스테이플</translation>
 <translation id="1954847915560574887">A3x3</translation>
@@ -574,10 +580,10 @@
 <translation id="1978555033938440688">펌웨어 버전</translation>
 <translation id="1979156660928743046">미디어 정보</translation>
 <translation id="1980625250417123895">같이 브레인스토밍해 줘</translation>
-<translation id="8152900367508796729">검색어, 가장 일치하는 결과, 페이지 콘텐츠가 Brave로 전송됩니다. 이러한 데이터는 인적 검토자가 AI를 개선하는 데 사용되지 않습니다. 조직에서 언제든지 이 설정을 변경할 수 있습니다.</translation>
 <translation id="1988881251331415125">철자가 올바르다면 <ph name="BEGIN_LINK"/>연결 진단을 실행<ph name="END_LINK"/>해 보세요.</translation>
 <translation id="1991370806334788445">서드 파티 쿠키를 허용해 보세요. 브라우징 보호 수준은 낮아지지만, 사이트 기능이 예상대로 작동할 가능성은 높아집니다.</translation>
 <translation id="1992331125980284532">JIS B3</translation>
+<translation id="1996557034791506430">권한을 삭제하시겠습니까?</translation>
 <translation id="1997484222658892567"><ph name="URL"/>에서 로컬 컴퓨터에 대용량 데이터를 영구 저장하려고 합니다</translation>
 <translation id="1997774360448418989">용지(경량)</translation>
 <translation id="2001146170449793414">{COUNT,plural, =1{외 1개}other{외 #개}}</translation>
@@ -610,10 +616,10 @@
 <translation id="2048261947532620704">페이지 번역 중</translation>
 <translation id="2055016614992422886">대화</translation>
 <translation id="2057654338925604102">운송업체 도메인</translation>
+<translation id="4272901805803707638">언제든지 Brave 설정에서 검색엔진을 변경할 수 있습니다. 원하는 검색엔진이 표시되지 않으면 해당 사이트에서 검색을 수행할 수 있습니다. Brave 설정에서 최근 방문한 검색엔진으로 표시되며 기본 검색엔진으로 설정할 수 있습니다.</translation>
 <translation id="2059166748188874810">지방 자치제</translation>
 <translation id="2059202684901022309">22x34인치</translation>
 <translation id="2063929825539050431">이 페이지를 다른 기기로 빠르게 보내려면 주소 표시줄을 길게 터치하세요.</translation>
-<translation id="2064691555167957331">{COUNT,plural, =1{제안 1개}other{제안 #개}}</translation>
 <translation id="2066969741541525119">조직에서 차단한 사이트입니다</translation>
 <translation id="2071156619270205202">이 카드로는 가상 카드 번호를 사용할 수 없습니다.</translation>
 <translation id="2071852865256799872">조직에서 브라우저를 관리하고 <ph name="PROFILE_DOMAIN"/>에서 프로필을 관리합니다</translation>
@@ -642,7 +648,6 @@
 <translation id="2102134110707549001">강력한 비밀번호 추천...</translation>
 <translation id="2102495993840063010">Android 앱</translation>
 <translation id="2103210856015238101">터치하여 입력할 수 있는 포인트 카드가 전체 높이로 열렸습니다.</translation>
-<translation id="2104739941682874393">향상된 자동 완성 기능은 양식을 정확하게 파악한 후, 빠르고 정확하게 자동 입력해 줍니다.</translation>
 <translation id="2105237910269166838">이 페이지에 대해 질문하기</translation>
 <translation id="2107021941795971877">인쇄 지지대</translation>
 <translation id="2108755909498034140">컴퓨터 다시 시작</translation>
@@ -654,13 +659,14 @@
 <translation id="2118132148597630479">봉투 C5</translation>
 <translation id="2119505898009119320">발급 대상: <ph name="ORGANIZATION"/>[<ph name="JURISDICTION"/>]</translation>
 <translation id="2119867082804433120">오른쪽 하단 펀칭</translation>
+<translation id="7981967357122559040">Brave 브라우저 클라우드 관리가 사용 중지되어 무시되었습니다.</translation>
 <translation id="2122214041802369259">가격이 비쌈</translation>
 <translation id="2122719317867821810">이 정책은 정상 작동 중이나 다른 곳에 충돌하는 값이 설정되어 있어 이 정책에 의해 재정의되었습니다.</translation>
 <translation id="2124081665399116863">Brave 월렛에 저장된 차량 업데이트</translation>
 <translation id="2126374524350484896">PDF 변환 프로그램:</translation>
 <translation id="2127090458081644412">비밀번호가 이 기기에 저장됨</translation>
 <translation id="2127747486437921899">기울임꼴</translation>
-<translation id="2129163794581571479">개인 인텔리전스가 적용된 Gemini에 기반합니다. 향상된 자동 완성을 개선하기 위해 요청, 페이지 제목, URL이 검토될 수 있습니다. <ph name="BEGIN_LINK"/>설정 관리<ph name="END_LINK"/></translation>
+<translation id="2129163794581571479">개인 인텔리전스가 적용된 Gemini에 기반합니다. 향상된 자동 완성 기능을 개선하기 위해 사용자 요청, 페이지 제목, URL이 검토될 수 있습니다. <ph name="BEGIN_LINK"/>설정 관리<ph name="END_LINK"/></translation>
 <translation id="2130448033692577677">DnsOverHttpsMode 정책이 설정되지 않았기 때문에 지정한 템플릿이 적용되지 않을 수 있습니다.</translation>
 <translation id="2130699163006053678">A3x7</translation>
 <translation id="2131006834960167560">결제 자동 완성 사용 설정 창이 전체 높이로 열렸습니다.</translation>
@@ -683,6 +689,7 @@
 <translation id="2155260325161282517">5x7인치</translation>
 <translation id="8044375818484186220">Brave 제품 전반에서 저장된 주소를 사용할 수 있습니다. 기존 직장 주소는 변경되지 않으며, 이러한 주소는 Brave 계정(<ph name="ACCOUNT"/>)에 저장됩니다.</translation>
 <translation id="2157640075051554492">가격 추적 알림</translation>
+<translation id="2158964559178498011">더 많은 곳에서 지원되는 자동 완성 기능 - Ctrl 키를 두 번 눌러 정보를 검색하고 입력해 보세요</translation>
 <translation id="2161656808144014275">텍스트</translation>
 <translation id="2162435186600002085">기본 헤더 로고</translation>
 <translation id="2162535140284745414">AI로 새로운 탐색 방법을 찾을 수 있는 실시간 추천을 받습니다.</translation>
@@ -706,7 +713,6 @@
 <translation id="2188375229972301266">하단 다공 펀칭</translation>
 <translation id="218940509700321686">쉼표로 구분된 값</translation>
 <translation id="2190094353033916816">이 정책은 머신 및 사용자 수준에서 서로 다른 값을 적용합니다. 정책이 의도한 대로 작동하고 있습니다.</translation>
-<translation id="219061769324072544">신용,카드,체크</translation>
 <translation id="2191980191135734720">다음 단계에서는 일반적으로 지문을 사용하여 화면을 잠금 해제합니다. <ph name="LINK_TEXT"/>도 가능합니다.</translation>
 <translation id="2194856509914051091">고려사항</translation>
 <translation id="2195729137168608510">이메일 보호</translation>
@@ -739,6 +745,7 @@
 <translation id="2236949375853147973">내 활동</translation>
 <translation id="2239100178324503013">지금 보내기</translation>
 <translation id="223921069122391343">자동 완성을 사용하면 결제 시 저장된 혜택을 사용할 수 있습니다. <ph name="BEGIN_LINK"/>이용약관 보기<ph name="END_LINK"/></translation>
+<translation id="2241152885794021133">google.com에서 로그아웃</translation>
 <translation id="224130779555573777">리드레스 넘버 추가</translation>
 <translation id="2241693394036365668">파일 다운로드됨</translation>
 <translation id="2242389809734574253">IBAN 저장이 닫혔습니다.</translation>
@@ -790,6 +797,7 @@
 <translation id="2318594867107319532">마지막 정책 타임스탬프:</translation>
 <translation id="2321291402658100099">정보 관리</translation>
 <translation id="2322254345061973671">{COUNT,plural, =1{창 1개}other{창 #개}}</translation>
+<translation id="8100082401435090746">Google Pay에서 사용하도록 저장하면 Brave에서 구매 시 이 카드를 자동 완성합니다.</translation>
 <translation id="2325722389016720813">자동 완성을 사용하려면 위쪽 또는 아래쪽 화살표를 누르세요. 자동 완성하려면 입력하세요.</translation>
 <translation id="2326283484705860548">이제 Brave 월렛에서 더 많은 정보를 자동 완성할 수 있습니다</translation>
 <translation id="2326747055382936979">향상된 자동 완성 관리</translation>
@@ -805,12 +813,14 @@
 <translation id="2348509731468399833">가격 추적이 중지됨</translation>
 <translation id="2348836501965732644">설정에서 정보를 관리하거나 이러한 추천을 사용 중지하세요.</translation>
 <translation id="2350796302381711542"><ph name="HANDLER_HOSTNAME"/>에서 <ph name="REPLACED_HANDLER_TITLE"/> 대신 모든 <ph name="PROTOCOL"/> 링크를 열도록 허용하시겠습니까?</translation>
+<translation id="6484547507342500969">이 서버가 Brave이나 웹 트래픽 암호화를 위한 시스템 구성에서 신뢰하지 않는 보안 인증서를 사용하고 있기 때문에 <ph name="DOMAIN"/>임을 입증할 수 없습니다. 설정이 잘못되었거나 공격자가 연결을 가로채고 있기 때문일 수 있습니다.</translation>
 <translation id="2353297238722298836">카메라 및 마이크 허용됨</translation>
 <translation id="2354001756790975382">기타 북마크</translation>
 <translation id="2355395290879513365">공격자는 사용자가 이 사이트에서 보고 있는 이미지를 볼 수 있으며 이미지를 수정하여 사용자를 속일 수 있습니다.</translation>
 <translation id="2356941001189392209">기존 기술 이벤트가 발생하는 페이지의 제한된 URL 목록</translation>
 <translation id="2357312461142072202">{NUM_TABS,plural, =1{탭 1개 공유 예정}other{탭 {NUM_TABS}개 공유 예정}}</translation>
 <translation id="2357481397660644965">내 기기는 <ph name="DEVICE_MANAGER"/>에서 관리하며 내 계정은 <ph name="ACCOUNT_MANAGER"/>에서 관리합니다.</translation>
+<translation id="3873386935291974050">이 탭에서 Brave AI 검색 대답을 확인하세요.</translation>
 <translation id="2359629602545592467">복수</translation>
 <translation id="2359808026110333948">계속</translation>
 <translation id="236000571258713023">차량</translation>
@@ -822,9 +832,9 @@
 <translation id="2367025302166767427">정보를 입력하는 중에 문제 발생</translation>
 <translation id="2367567093518048410">수준</translation>
 <translation id="2370368710215137370">파일 업로드</translation>
-<translation id="2370739752330685659">나중에</translation>
 <translation id="2371084566192454134">탭 및 탭 그룹</translation>
 <translation id="237379235388498999">동영상이 OneDrive에 저장됨</translation>
+<translation id="776356972507701422">거주 지역의 법률에 따라 사용자에게 기본 검색엔진을 선택하도록 요청하는 메시지가 Brave에 표시됩니다. 거주 지역에서 인기 있는 검색엔진이 임의의 순서로 표시됩니다.</translation>
 <translation id="2378084239755710604">저장 카드가 닫혔습니다.</translation>
 <translation id="2380886658946992094">Legal</translation>
 <translation id="5475992123321966556">Brave 설정에서 접근성 도구 맞춤설정</translation>
@@ -836,6 +846,7 @@
 <translation id="239429038616798445">사용할 수 없는 배송 방법입니다. 다른 방법을 선택하세요.</translation>
 <translation id="2396249848217231973">삭제 실행 취소(&amp;U)</translation>
 <translation id="4124760202519850347">이 IBAN은 Brave 계정에 저장되므로 다양한 Brave 서비스에서 사용할 수 있습니다.</translation>
+<translation id="336808635693308470">Brave에서 결제 수단을 수정하려고 합니다.</translation>
 <translation id="2400263725572336749">여권 추가</translation>
 <translation id="2400271059665846158">Brave 월렛에서 포인트 카드 관리</translation>
 <translation id="2400600116338235695">직렬 포트에 연결하도록 요청할 수 있음</translation>
@@ -853,6 +864,12 @@
 <translation id="4819123264415400027">이 카드는 Brave 계정에 저장할 수 없습니다. 대신 이 기기의 Brave에 저장됩니다.</translation>
 <translation id="2438874542388153331">오른쪽 4공 펀칭</translation>
 <translation id="2442033148418774391">더욱 스마트한 자동 완성, 비공개로 보호되는 개인 정보 알림 닫힘</translation>
+<translation id="8517215617486022589">Brave에 <ph name="BEGIN_EMPHASIS"/>저장되지 않는 항목<ph name="END_EMPHASIS"/>:
+          <ph name="BEGIN_LIST"/>
+            <ph name="LIST_ITEM"/>방문 기록
+            <ph name="LIST_ITEM"/>쿠키 및 사이트 데이터
+            <ph name="LIST_ITEM"/>양식에 입력된 정보
+          <ph name="END_LIST"/></translation>
 <translation id="2448295565072560657">로그인되어 있는 동안 이 기기에 연결된 주변기기</translation>
 <translation id="2450019289047528273">Brave 월렛의 결제 수단 및 기타 정보</translation>
 <translation id="2451201933352935301"><ph name="URL"/>에서 모든 디스플레이의 창을 관리하려고 합니다.</translation>
@@ -892,6 +909,7 @@
 <translation id="2498091847651709837">새 카드 스캔</translation>
 <translation id="2501270939904835585">라벨(새틴)</translation>
 <translation id="2501278716633472235">뒤로 이동</translation>
+<translation id="250307989715832083">서명 추가</translation>
 <translation id="250346157641628208">용지(잉크젯)</translation>
 <translation id="2505063700931618106">카드 정보 저장됨</translation>
 <translation id="2505268675989099013">계정 보호</translation>
@@ -912,6 +930,7 @@
 <translation id="2530042584066815841">마우스 잠금 및 사용</translation>
 <translation id="2535659140340599600">{COUNT,plural, =1{외 1개}other{외 #개}}</translation>
 <translation id="2536110899380797252">주소 추가</translation>
+<translation id="2536852576044236667">이전 외부 뷰</translation>
 <translation id="3140033400151786080">이 기기를 사용하는 다른 사용자가 내 활동을 볼 수 없으므로 비공개로 탐색할 수 있습니다. 방문하는 웹사이트와 Brave을 비롯하여 해당 웹사이트에서 사용하는 서비스에서 데이터를 수집하는 방식은 변경되지 않습니다. 다운로드 및 북마크 항목은 계속해서 저장됩니다</translation>
 <translation id="775913688704272900">다른 기기에서 방문 기록을 가져오려면 본인 인증을 진행하세요. 언제든지 설정에서 동기화를 중지할 수 있습니다. Brave에서는 사용자의 방문 기록을 기반으로 Brave 검색 및 기타 서비스를 맞춤설정할 수 있습니다.</translation>
 <translation id="2543236854123609690"><ph name="ORIGIN"/> - 전체 화면을 종료하려면 |<ph name="ACCELERATOR"/>| 키를 길게 누르세요.</translation>
@@ -949,8 +968,8 @@
 <translation id="2593272815202181319">고정폭</translation>
 <translation id="2594318783181750337">빠른 웹 보기:</translation>
 <translation id="2595719060046994702">회사 또는 다른 조직에서 관리하지 않는 기기 및 계정입니다.</translation>
+<translation id="6326805297893828864">보안 연결을 설정하려면 시계가 올바로 설정되어 있어야 합니다. 웹사이트가 자신을 식별하는 데 사용하는 인증서는 특정 기간에만 유효하기 때문입니다. 기기의 시계가 잘못 설정되어 Brave에서 이 인증서를 확인할 수 없습니다.</translation>
 <translation id="2597378329261239068">문서가 비밀번호로 보호되고 있습니다. 비밀번호를 입력하세요.</translation>
-<translation id="8100082401435090746">Google Pay에서 사용하도록 저장하면 Brave에서 구매 시 이 카드를 자동 완성합니다.</translation>
 <translation id="2602283642570832995">이 작업은 <ph name="DOMAIN"/>의 정책을 위반할 수 있습니다.</translation>
 <translation id="2605979593348332811">이름(소리나는 대로)</translation>
 <translation id="2606760465469169465">자동 인증</translation>
@@ -966,7 +985,6 @@
 <translation id="2625385379895617796">시간이 너무 먼 미래로 설정되어 있습니다.</translation>
 <translation id="262745152991669301">USB 기기에 연결하도록 요청할 수 있음</translation>
 <translation id="2627847595568876492">PDF에서 텍스트를 추출하는 중…</translation>
-<translation id="6484547507342500969">이 서버가 Brave이나 웹 트래픽 암호화를 위한 시스템 구성에서 신뢰하지 않는 보안 인증서를 사용하고 있기 때문에 <ph name="DOMAIN"/>임을 입증할 수 없습니다. 설정이 잘못되었거나 공격자가 연결을 가로채고 있기 때문일 수 있습니다.</translation>
 <translation id="2628224721443278970">Microsoft OneDrive에 로그인</translation>
 <translation id="2631059741268498165">이 기기가 사용 중지된 상태에서 관리자가 이 기기를 찾았습니다. 기기가 다시 사용 설정되었으며, 사용할 준비가 되었습니다.</translation>
 <translation id="2634124572758952069"><ph name="HOST_NAME"/>의 서버 IP 주소를 찾을 수 없습니다.</translation>
@@ -1000,7 +1018,6 @@
 <translation id="2687555958734450033">자동 맞춤</translation>
 <translation id="2688186765492306706">500x760mm</translation>
 <translation id="2688969097326701645">예, 계속 진행합니다</translation>
-<translation id="2690699652723742414">지난 30일</translation>
 <translation id="2691385045260836588">모델</translation>
 <translation id="2691924980723297736">안전 경고</translation>
 <translation id="8451337154958182027">Brave Enterprise Core를 사용하면 클라우드에서 브라우저 정책, 앱, 확장 프로그램을 관리할 수 있습니다.</translation>
@@ -1031,6 +1048,7 @@
 <translation id="2728127805433021124">서버의 인증서가 안전성이 낮은 서명 알고리즘을 사용하여 서명되어 있습니다.</translation>
 <translation id="272937284275742856">안전하게 결제 세부정보 확인 중…</translation>
 <translation id="2730326759066348565"><ph name="BEGIN_LINK"/>연결 진단 프로그램 실행<ph name="END_LINK"/></translation>
+<translation id="5887670611153282204">Brave의 검색엔진에 관해 자세히 알아보기</translation>
 <translation id="2731382536835015353">44x68인치</translation>
 <translation id="2734797989819862638">복사 안함</translation>
 <translation id="2738771556149464852">만료:</translation>
@@ -1046,6 +1064,7 @@
 <translation id="277133753123645258">배송 방법</translation>
 <translation id="277499241957683684">기기 기록 없음</translation>
 <translation id="2775884851269838147">첫 인쇄 페이지</translation>
+<translation id="3173824377856109157">Brave은 일반적인 자동 완성에서 놓치기 쉬운 복잡한 필드도 자동으로 완성해 줍니다</translation>
 <translation id="2781692009645368755">Google Pay</translation>
 <translation id="2781799097551205934">결제 준비 중</translation>
 <translation id="2784474685437057136">B5 Extra</translation>
@@ -1059,16 +1078,19 @@
 <translation id="2807052079800581569">이미지 Y 위치</translation>
 <translation id="2808278141522721006"><ph name="SETTINGS"/>에서 Windows Hello를 사용 또는 사용 중지할 수 있습니다.</translation>
 <translation id="2820957248982571256">검색 중...</translation>
+<translation id="282457273878278063">연락처 정보 관리</translation>
 <translation id="2824775600643448204">주소창 및 검색창</translation>
 <translation id="2826760142808435982">이 연결은 <ph name="CIPHER"/>을(를) 사용하여 암호화되고 인증되며 <ph name="KX"/>을(를) 키 교환 매커니즘으로 사용합니다.</translation>
 <translation id="2828797285817981634">현재 움직임 감지 센서가 허용되어 있습니다</translation>
 <translation id="2835907903001172712">브라우저 개요</translation>
+<translation id="2836653778330912701">다음 외부 뷰</translation>
 <translation id="2837891525090413132">키보드 잠금 및 사용을 요청할 수 있음</translation>
 <translation id="2839032553903800133">알림 차단됨</translation>
 <translation id="2839501879576190149">가짜 사이트 주의</translation>
 <translation id="844810198869599189">이러한 옵션을 제공하기 위해 결제 페이지의 콘텐츠가 Brave과 공유됩니다. 요금제는 자격 요건을 충족해야 이용할 수 있습니다. 자동 완성에서 후불 결제 옵션을 숨기려면 <ph name="IDS_AUTOFILL_CARD_BNPL_SELECT_PROVIDER_FOOTNOTE_HIDE_OPTION_PAYMENT_SETTINGS_LINK_TEXT"/>(으)로 이동하세요.</translation>
 <translation id="2843623755398178332">공유한 탭을 스크롤하고 확대/축소하시겠습니까?</translation>
 <translation id="2849936225196189499">중요</translation>
+<translation id="2850376380414956858">모든 계정에서 로그아웃</translation>
 <translation id="2851291081585704741">오프라인 상태입니다</translation>
 <translation id="7250620099767663516">Brave 계정에 저장할 Brave 정보 관리</translation>
 <translation id="2858134430383535011">200x300mm</translation>
@@ -1085,6 +1107,7 @@
 <translation id="2881276955470682203">카드를 저장하시겠습니까?</translation>
 <translation id="2882280148032777436">KTN(Known Traveler Number) 삭제</translation>
 <translation id="2882949212241984732">더블 게이트 폴드</translation>
+<translation id="5539282829066374332">Brave의 검색엔진</translation>
 <translation id="2893773853358652045">4번째 롤</translation>
 <translation id="2894137550885451583"><ph name="PRODUCT"/> 제품의 <ph name="CURRENCY"/> 가격입니다</translation>
 <translation id="2895244606836384727">알림: 탭 그룹</translation>
@@ -1100,7 +1123,9 @@
 <translation id="2910062169995917863">세션 시간이 초과되었습니다.</translation>
 <translation id="7165817952874613339">Brave 월렛 설정은 Brave에서 저장된 정보에 적용됩니다</translation>
 <translation id="2911973620368911614">작업 계정 사용자 ID</translation>
+<translation id="6373940988468425649"><ph name="SITE"/>에서는 사용자 정보를 보호하기 위해 일반적으로 암호화를 사용합니다. 이번에 Brave에서 <ph name="SITE"/>에 연결을 시도했을 때 웹사이트에서 비정상적이고 잘못된 사용자 인증 정보를 반환했습니다. 이는 공격자가 <ph name="SITE"/>인 것처럼 가장하려고 하거나 Wi-Fi 로그인 화면이 연결을 방해했기 때문일 수 있습니다. 데이터 교환이 발생하기 전에 Brave에서 연결을 중단했으므로 사용자 정보는 안전합니다.</translation>
 <translation id="2915068235268646559"><ph name="CRASH_TIME"/>에 비정상 종료 발생</translation>
+<translation id="291568339791418558">모든 기기</translation>
 <translation id="2916038427272391327">다른 프로그램 닫기</translation>
 <translation id="2917630513638801879">청록색 1</translation>
 <translation id="2922350208395188000">서버 인증서를 확인할 수 없습니다.</translation>
@@ -1108,6 +1133,7 @@
 <translation id="2925032407415783182">월렛에 이벤트 티켓을 저장하세요</translation>
 <translation id="2039679058572892861">문서 만들기 버튼, 새 Brave 문서를 빠르게 만들려면 활성화하세요.</translation>
 <translation id="2925673989565098301">배달 방법</translation>
+<translation id="2927328994673424423">2주 전</translation>
 <translation id="2928426578619531300">연결된 사용자</translation>
 <translation id="2929525460561903222">{SHIPPING_ADDRESS,plural, =0{<ph name="SHIPPING_ADDRESS_PREVIEW"/>}=1{<ph name="SHIPPING_ADDRESS_PREVIEW"/> 외 <ph name="NUMBER_OF_ADDITIONAL_ADDRESSES"/>개}other{<ph name="SHIPPING_ADDRESS_PREVIEW"/> 외 <ph name="NUMBER_OF_ADDITIONAL_ADDRESSES"/>개}}</translation>
 <translation id="2930531075747147366">다른 기기의 탭</translation>
@@ -1141,12 +1167,14 @@
 <translation id="2977665033722899841"><ph name="ROW_NAME"/>이(가) 현재 선택되어 있습니다. <ph name="ROW_CONTENT"/></translation>
 <translation id="6172169316494799304">더 빠른 결제를 위해 이 카드의 CVC가 암호화되고 Brave 계정에 저장됩니다.</translation>
 <translation id="2985398929374701810">올바른 주소를 입력하세요.</translation>
+<translation id="2985848978986605722">왼쪽 또는 오른쪽 화살표 키를 사용하여 소스 링크를 탐색하세요.</translation>
 <translation id="2986485254770343131">카메라 파일 저장 중</translation>
 <translation id="2987034854559945715">일치하는 기능 없음</translation>
 <translation id="2989742184762224133">상단 듀얼 스테이플</translation>
 <translation id="2991174974383378012">웹사이트와 공유</translation>
 <translation id="299122504639061328">기본 검색엔진 및 사이트 검색 관리</translation>
 <translation id="2991571918955627853">웹사이트에서 HSTS를 사용하므로 지금은 <ph name="SITE"/>에 방문할 수 없습니다. 네트워크 오류와 공격은 대체로 일시적인 문제이기 때문에 나중에 이 페이지가 정상적으로 작동할 수 있습니다.</translation>
+<translation id="288933326661929857">Brave에서 결제 정보를 입력할 수 있도록 본인임을 인증하세요.</translation>
 <translation id="2995121550202354573">모든 게스트 프로필에 사용</translation>
 <translation id="2995517112308048736">파일 크기:</translation>
 <translation id="3001783404098700732">저장된 결제 수단을 사용하여 자동 완성하려면 자동 완성 결제 버튼을 선택하세요.</translation>
@@ -1170,6 +1198,7 @@
 <translation id="3030331669969285614">이 플래그는 브레이킹 체인지를 방지하거나 되돌리며 제한된 기간 동안만 사용할 수 있습니다.</translation>
 <translation id="5877261609750575671">집 주소를 입력하면 더 관련성 높은 Brave 검색 결과를 확인하고 Brave 지도에서 경로 안내를 받는 등 Brave 서비스 전반에서 작업을 처리하는 데 도움이 됩니다. <ph name="BEGIN_LINK"/>Brave 계정(<ph name="ACCOUNT"/>)에서<ph name="END_LINK"/> 주소를 수정하거나 삭제할 수 있습니다.</translation>
 <translation id="3033777742142108756">현재 움직임 감지 센서 및 조도 센서가 허용되어 있습니다</translation>
+<translation id="2503604114553969437">Brave에서 Brave 검색</translation>
 <translation id="3034526003882782781">스크롤 및 확대/축소가 허용됨</translation>
 <translation id="3037177537145227281">가격 추적</translation>
 <translation id="3037605927509011580">앗, 이런!</translation>
@@ -1225,7 +1254,6 @@
 <translation id="31207688938192855"><ph name="BEGIN_LINK"/>연결 진단 프로그램을 실행<ph name="END_LINK"/>해 보세요.</translation>
 <translation id="3120807611504813890">봉투(경량)</translation>
 <translation id="3121994479408824897"><ph name="DOMAIN"/>(으)로 이동</translation>
-<translation id="3122696783148405307">지난 30일 동안의 결과 표시</translation>
 <translation id="3126023634486644099">라벨(영구)</translation>
 <translation id="3131746543143948171">이 사이트는 피싱, 멀웨어, 사기와 관련된 기타 사이트와 유사해 보입니다. <ph name="BEGIN_LEARN_MORE_LINK"/>자세히 알아보기<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="3132345256151444894">리드레스 넘버 저장</translation>
@@ -1238,11 +1266,13 @@
 <translation id="3141337053413339205">이 탭으로 전환합니다.</translation>
 <translation id="3144458715650412431">테스트 정책이 적용되었습니다. chrome://policy/test에서 정책을 검토하고 재설정하세요. 관리자 정책은 적용되지 않습니다.</translation>
 <translation id="3145945101586104090">응답 디코딩 실패</translation>
+<translation id="479428530563775053">정보를 <ph name="GOOGLE_WALLET_TITLE"/>에 저장해 두면 Brave 제품 전반에서 양식 작성과 같은 작업을 더 빠르게 완료할 수 있습니다. <ph name="ACCOUNT"/>의 비공개 패스 설정에서 <ph name="HOW_INFO_IS_USED_LINK"/>을(를) 관리할 수 있습니다. <ph name="PRIVACY_POLICY_LINK"/></translation>
 <translation id="3150653042067488994">일시적인 서버 오류</translation>
 <translation id="6312561205154152917">시트 만들기 버튼, 새 Brave 시트를 빠르게 만들려면 활성화하세요.</translation>
 <translation id="3154506275960390542">이 페이지에 포함된 양식은 안전하게 제출되지 않을 수 있습니다. 전송되는 데이터는 전송 중에 다른 사람이 볼 수 있으며 서버에서 수신하는 데이터를 변경하기 위해 공격자가 수정할 수 있습니다.</translation>
 <translation id="3154987252551138431">Nearby Share를 사용하는 중에 문제가 발생했습니다.</translation>
 <translation id="315504272643575312">내 계정은 <ph name="MANAGER"/>에서 관리합니다.</translation>
+<translation id="4805806622840861220">Brave 다시 시작</translation>
 <translation id="3156511682997763015">10초 앞으로 이동</translation>
 <translation id="3157931365184549694">복구</translation>
 <translation id="3158539265159265653">디스크</translation>
@@ -1307,6 +1337,7 @@
 <translation id="3248329428895535435">이 사이트에서 표시하지 않음</translation>
 <translation id="3249102948665905108"><ph name="CLOUD_PROVIDER"/>에 파일을 업로드하는 중에 오류가 발생했습니다</translation>
 <translation id="3254301855501243548">18x22인치</translation>
+<translation id="907470742420136113">Brave에서 결제 수단 입력 설정을 수정하려고 합니다.</translation>
 <translation id="6900454207575412115"><ph name="CREATE_GOOGLE_CALENDAR_EVENT_FOCUSED_FRIENDLY_MATCH_TEXT"/>, Tab을 누른 다음 Enter를 눌러 Brave Calendar에서 빠르게 새 일정 만들기</translation>
 <translation id="3261180263071638338">Gmail 등의 자동 완성 알림 닫힘</translation>
 <translation id="3261488570342242926">가상 카드 자세히 알아보기</translation>
@@ -1329,6 +1360,7 @@
 <translation id="3282085321714087552"><ph name="ENROLLMENT_DOMAIN"/> 조직에서 다음 웹사이트로 설정 또는 정책과 같은 정보를 전송했습니다.</translation>
 <translation id="3286372614333682499">세로 모드</translation>
 <translation id="3287510313208355388">온라인 상태일 때 다운로드</translation>
+<translation id="3288416906300127968">Gemini 채팅으로 이동</translation>
 <translation id="3289578402369490638">웹의 다른 스토어에서 찾은 구매 옵션</translation>
 <translation id="3293642807462928945"><ph name="POLICY_NAME"/> 정책에 관해 자세히 알아보기</translation>
 <translation id="5894665462526421022">Brave 설정에서 비밀번호를 확인하고 관리하세요.</translation>
@@ -1343,11 +1375,13 @@
 <translation id="33073482541490531">방금 사용한 비밀번호가 정보 유출로 인해 노출된 것으로 확인됩니다. 비밀번호 관리자에서 지금 바로 비밀번호를 변경하시기를 바랍니다.</translation>
 <translation id="4731386748664539266">Brave 맞춤설정 버튼, 브라우저 테마를 맞춤설정하려면 활성화하세요.</translation>
 <translation id="3308006649705061278">조직 구성 단위(OU)</translation>
+<translation id="2679746641101586196">Brave이 <ph name="APP_NAME"/>에서 민감한 정보를 입력하려고 합니다.</translation>
 <translation id="3312952471765023168">업로드 완료</translation>
 <translation id="3323135197619890621">자동 완성을 사용 설정하여 더 쉽게 쇼핑하세요</translation>
 <translation id="3324687287337751929">4x6인치</translation>
 <translation id="3325568918769906282">내림차순</translation>
 <translation id="3325662270238538525">파일 이름, 파일 콘텐츠의 디지털 지문, 다운로드 소스, 메타데이터 등 최근 파일 액세스 및 수정 내역</translation>
+<translation id="3326857361043236066">Gemini 주요 탐색 작업</translation>
 <translation id="3329013043687509092">채도</translation>
 <translation id="3333762389743153920">가상 카드로 사용할 수 없음</translation>
 <translation id="3338095232262050444">보안 연결</translation>
@@ -1398,6 +1432,7 @@
 <translation id="3423742043356668186">시스템 지정 값</translation>
 <translation id="3426672782316020729">Brave 월렛에 저장된 여권 업데이트</translation>
 <translation id="3427342743765426898">수정 다시 실행(&amp;R)</translation>
+<translation id="3006790309890592320">다른 사이트에서 비밀번호를 재사용했다면 비밀번호를 재설정하는 것이 좋습니다.</translation>
 <translation id="3428151540071562330">하나 이상의 DnsOverHttpsTemplates 서버 템플릿 URI가 유효하지 않아 앞으로 사용되지 않습니다.</translation>
 <translation id="3432601291244612633">페이지 닫기</translation>
 <translation id="3044702330949941099">Brave 비밀번호 관리자에 추가 액세스 권한 필요</translation>
@@ -1426,7 +1461,7 @@
 <translation id="3478033058537426179">그룹별</translation>
 <translation id="3479552764303398839">나중에</translation>
 <translation id="3481315707647070701">시각화 및 수정</translation>
-<translation id="3484861421501147767">알림: 저장된 프로모션 코드 사용 가능</translation>
+<translation id="7486559383537872796">Brave 계정에 액세스하지 못할 수 있습니다. 따라서 지금 비밀번호를 변경하는 것이 좋습니다. 로그인하라는 메시지가 표시됩니다.</translation>
 <translation id="3569096371291033687">Brave 계정에 저장된 비밀번호 등을 사용하려면 본인 인증을 완료하세요.</translation>
 <translation id="3487845404393360112">트레이 4</translation>
 <translation id="3493881266323043047">유효성</translation>
@@ -1525,6 +1560,7 @@
 <translation id="3632503704576938756">화면 공유 재개됨</translation>
 <translation id="3632892046558972264">화면 공유 일시중지됨</translation>
 <translation id="3634530185120165534">트레이 5</translation>
+<translation id="1015173303159845845">사기성 사이트에 비밀번호를 입력했습니다. 계정을 안전하게 보호하려면 저장된 비밀번호를 확인해 보시기 바랍니다.</translation>
 <translation id="3638102297696182302">작성 지원 기능을 재개합니다. 탭하고 Enter를 눌러 여세요</translation>
 <translation id="5164471176749888807">이 IBAN은 다양한 Brave 제품에서 사용할 수 있도록 Brave 월렛에 저장됩니다.</translation>
 <translation id="3642196846309122856">파일을 다시 다운로드해 보세요.</translation>
@@ -1548,6 +1584,7 @@
 <translation id="3671540257457995106">크기 조절을 허용하시겠습니까?</translation>
 <translation id="3672568546897166916"><ph name="ERROR_PATH"/> 오류: <ph name="ERROR_MESSAGE"/></translation>
 <translation id="3675563144891642599">3번째 롤</translation>
+<translation id="3675778643732456976"><ph name="SUGGESTION_TEXT"/>, 측면 패널에서 열림</translation>
 <translation id="3676592649209844519">기기 ID:</translation>
 <translation id="3677008721441257057">&lt;a href="#" id="dont-proceed-link"&gt;<ph name="DOMAIN"/>&lt;/a&gt;을(를) 찾으셨나요?</translation>
 <translation id="3678029195006412963">요청을 서명할 수 없음</translation>
@@ -1559,7 +1596,6 @@
 <translation id="3693516565203081475">결제 수단 선택</translation>
 <translation id="3698353241727597930">관리자가 엔터프라이즈 관리 <ph name="CLOUD_STORAGE"/> 스토리지에 <ph name="FILES"/>을(를) 저장하도록 구성했습니다. 이러한 파일은 삭제 시 모니터링, 감사, 보관될 수 있습니다.</translation>
 <translation id="974818914962304978">사이트 만들기 버튼, Brave Sites에서 빠르게 새 사이트를 만들려면 활성화하세요.</translation>
-<translation id="3698708128812719147">더 많은 정보를 찾아서 입력하려면 웹 어디서나 Ctrl 키를 두 번 누르세요</translation>
 <translation id="3700094625653511150">후불 결제 옵션을 숨기려면 <ph name="IDS_AUTOFILL_CARD_BNPL_SELECT_PROVIDER_FOOTNOTE_HIDE_OPTION_PAYMENT_SETTINGS_LINK_TEXT"/> 페이지로 이동하세요.</translation>
 <translation id="3700966190175650601">비밀번호 입력 시 지문 사용 중</translation>
 <translation id="3701427423622901115">재설정이 확인되었습니다.</translation>
@@ -1595,14 +1631,17 @@
 <translation id="3738166223076830879">관리자가 관리하는 브라우저입니다.</translation>
 <translation id="3739842843727261045">좋아요를 누르면 이러한 결과가 마음에 든다는 의견이 제출됩니다</translation>
 <translation id="3740447166056383374">복사하기 전에 검토 필요</translation>
+<translation id="6357650538613458024">Brave 서버에서 데이터를 안전하게 처리하여 Brave이 복잡한 양식을 더 잘 이해하고 작성할 수 있도록 지원합니다. 사용자 정보는 비공개로 유지되며 누구도 검토하지 않습니다.</translation>
 <translation id="3744111561329211289">백그라운드 동기화</translation>
 <translation id="3744212718085287312">다음번에는 가상 카드로 보안을 강화하시겠어요?</translation>
+<translation id="8896585555528145662">웹사이트가 Brave이 처리할 수 없는 암호화된 사용자 인증 정보를 전송하였으므로 지금은 <ph name="SITE"/>에 방문할 수 없습니다. 네트워크 오류와 공격은 대체로 일시적인 문제이기 때문에 이후에는 이 페이지가 제대로 작동할 가능성이 높습니다.</translation>
 <translation id="8500803517201014627">텍스트와 작성 중인 페이지의 콘텐츠 및 URL이 Brave로 전송되어 담당자가 검토한 후 이 기능을 개선하는 데 사용됩니다. 의료 또는 금융 정보와 같은 개인 정보를 입력하거나 비공개 정보 또는 민감한 정보가 포함된 사이트에서는 이 도구를 사용하지 마세요.</translation>
 <translation id="3748009735914587286">금속(고광택)</translation>
 <translation id="3748647055058832337">이 판매자에서 사용할 수 없음</translation>
 <translation id="4084353961109487742">저장된 자동 결제 수단이 이 결제에 사용될 수 있습니다. Brave에서 전자 지갑 또는 결제 앱을 사용 중지하려면 <ph name="BEGIN_LINK1"/>결제 설정<ph name="END_LINK1"/>으로 이동하세요.</translation>
 <translation id="3752181611900535304">계정에 주소를 저장하시겠어요?</translation>
 <translation id="3752543821772132562"><ph name="POLICY_NAME"/>가 설정되지 않아 무시되었습니다.</translation>
+<translation id="3753412199586870466">측면 패널 열기</translation>
 <translation id="3754210790023674521">PIP 모드 종료</translation>
 <translation id="3757511311058373406">자동 탐색 필터</translation>
 <translation id="3759461132968374835">최근에 보고된 비정상 종료가 없습니다. 비정상 종료 보고를 사용 중지했을 때 발생한 비정상 종료는 여기에 표시되지 않습니다.</translation>
@@ -1616,12 +1655,10 @@
 <translation id="3769584711865378220"><ph name="URL"/>에서 위치 액세스 권한을 대략적인 위치에서 정확한 위치로 변경하려고 합니다.</translation>
 <translation id="3772211998634047851">용지(본드)</translation>
 <translation id="8247912309816231326"><ph name="CREATE_GOOGLE_KEEP_NOTE_FOCUSED_FRIENDLY_MATCH_TEXT"/>, Tab을 누른 다음 Enter를 눌러 Brave Keep에서 빠르게 새 메모 만들기</translation>
-<translation id="5647245195700278791">Pix 계정이 <ph name="ACCOUNT_EMAIL"/>에 연결됩니다. Pix 코드 감지를 사용 중지하려면 <ph name="BEGIN_LINK1"/>Brave 설정<ph name="END_LINK1"/>으로 이동하세요.</translation>
 <translation id="3780694243617746492">출력함</translation>
 <translation id="3783418713923659662">Mastercard</translation>
 <translation id="3784372983762739446">블루투스 장치</translation>
 <translation id="3243782951628874989">일반적으로 사이트에 안전하게 연결되지만, 이번에는 Brave에서 보안 연결을 사용할 수 없습니다. 공격자가 네트워크 연결을 도청하거나 수정하려고 시도하는 것일 수 있습니다. <ph name="LEARN_MORE"/></translation>
-<translation id="378611282717571199">‘<ph name="SEARCH_QUERY"/>’의 최적 일치 항목</translation>
 <translation id="3787429331139352881">직장 환경에 맞게 전문적이고 정중하며 명확한 어조로 다음 텍스트를 다시 작성해 줘. 원래 핵심 메시지를 유지하되 경영진을 대상으로 하기에 적절한 어조로 다듬어 줘. [여기에 텍스트 삽입]</translation>
 <translation id="3787887386289385215"><ph name="ISSUER_1_NAME"/>, <ph name="ISSUER_2_NAME"/> 또는 <ph name="ISSUER_3_NAME"/></translation>
 <translation id="3789841737615482174">설치</translation>
@@ -1663,8 +1700,6 @@
 <translation id="3831915413245941253"><ph name="ENROLLMENT_DOMAIN"/>에서 추가 기능을 위한 확장 프로그램을 설치했습니다. 확장 프로그램에는 내 데이터 중 일부에 액세스할 권한이 있습니다.</translation>
 <translation id="3832522519263485449">왼쪽 다공 펀칭</translation>
 <translation id="3835233591525155343">기기 사용 여부</translation>
-<translation id="383710924053593293">더 많은 필드를 더 빠르게 채우세요</translation>
-<translation id="3841356782900714251">스마트 카드 리더기</translation>
 <translation id="3843447501960446468">포인트 카드 관리…</translation>
 <translation id="3844725157150297127">RA1</translation>
 <translation id="5749930378398424146"><ph name="CREATE_GOOGLE_DOC_FOCUSED_FRIENDLY_MATCH_TEXT"/>, Tab을 누른 다음 Enter를 눌러 빠르게 새 Brave 문서 만들기</translation>
@@ -1771,7 +1806,6 @@
 <translation id="4047351652147966654">18x24인치</translation>
 <translation id="404831776305217138">ID가 "<ph name="EXTENSION_ID"/>"인 확장 프로그램의 업데이트 URL이 잘못되었거나 지원되지 않는 스키마를 사용합니다. 지원되는 스키마는 <ph name="HTTP_SCHEME"/>, <ph name="HTTPS_SCHEME"/>, <ph name="FILE_SCHEME"/>입니다.</translation>
 <translation id="2635033286761217583">Brave 제품에서 사용할 수 있습니다.</translation>
-<translation id="336808635693308470">Brave에서 결제 수단을 수정하려고 합니다.</translation>
 <translation id="4051369790469504434">저장된 결제 수단을 사용하여 자동 완성</translation>
 <translation id="4052683751389375539">수정, 새 창에서 열기</translation>
 <translation id="4056223980640387499">세피아</translation>
@@ -1782,6 +1816,7 @@
 <translation id="4067774859633143413">전체 화면을 종료하고 다운로드를 보려면 |<ph name="ACCELERATOR"/>| 키를 길게 누르세요.</translation>
 <translation id="4067947977115446013">유효한 주소 추가</translation>
 <translation id="4072486802667267160">주문을 처리하는 중에 오류가 발생했습니다. 다시 시도하세요.</translation>
+<translation id="4073293290376142777">로그인하시겠습니까?</translation>
 <translation id="4073376909608563327">기기 잠금 해제를 사용할 수 없음</translation>
 <translation id="4073797364926776829">카드 보기</translation>
 <translation id="4075732493274867456">클라이언트와 서버가 일반적인 SSL 프로토콜 버전 또는 암호화 제품군을 지원하지 않습니다.</translation>
@@ -1814,6 +1849,7 @@
 <translation id="4107047499377819067">VPN 백그라운드 서비스 설치가 시작되었습니다. 몇 분 정도 걸릴 수 있습니다.</translation>
 <translation id="4110642094637545339">Google Pay, AfterPay 로고</translation>
 <translation id="4110652170750985508">결제 검토</translation>
+<translation id="411071007970303441">모든 행위자</translation>
 <translation id="4112140312785995938">뒤로 탐색</translation>
 <translation id="270198531912208609">이 카드를 Brave 계정과 이 기기에 저장하시겠습니까?</translation>
 <translation id="4114146879518089587">사이트로 이동</translation>
@@ -1821,11 +1857,9 @@
 <translation id="4116701314593212016">JIS B7</translation>
 <translation id="4116798170070772848">RA2</translation>
 <translation id="4117700440116928470">지원되지 않는 정책 범위입니다.</translation>
-<translation id="411918202192379658">더욱 향상된 자동 완성</translation>
 <translation id="4121428309786185360">만료일:</translation>
 <translation id="4123572138124678573">하단 3공 펀칭</translation>
 <translation id="412601465078863288">업로드 시간 초과</translation>
-<translation id="4129401438321186435">{COUNT,plural, =1{외 1개}other{외 #개}}</translation>
 <translation id="4129810348470013900">문제가 발생했습니다. 인터넷 연결을 확인하고 다시 시도해 보세요</translation>
 <translation id="4130226655945681476">네트워크 케이블, 모뎀, 라우터 확인</translation>
 <translation id="4132448310531350254">앱 "<ph name="POLICY_IDS_LIST"/>"에서 참조하는 파일 확장자(file_extension) "<ph name="FILE_EXTENSION"/>"의 핸들러가 중복됩니다.</translation>
@@ -1861,7 +1895,6 @@
 <translation id="4185037616931963178">안전하게 리드레스 번호 업데이트하기</translation>
 <translation id="4186035307311647330">가격 추적 취소</translation>
 <translation id="4191334393248735295">길이</translation>
-<translation id="4192770747482479191">더 많은 정보를 찾아서 입력하려면 웹 어디서나 ⌘를 두 번 누르세요</translation>
 <translation id="9150836098508392713">Brave 도움말 보기 버튼, Brave 기능에 관해 자세히 알아보려면 활성화하세요.</translation>
 <translation id="4195643157523330669">새 탭에서 열기</translation>
 <translation id="4196861286325780578">이동 다시 실행(&amp;R)</translation>
@@ -1879,6 +1912,7 @@
 <translation id="4218327733815631046">대략적인 위치 계속 사용</translation>
 <translation id="4219596572397833317">가격 변동 내역 등을 확인하여 더 현명하게 쇼핑하세요.</translation>
 <translation id="4220128509585149162">비정상 종료</translation>
+<translation id="4220745762102459826">더보기</translation>
 <translation id="4223404254440398437">마이크가 허용되지 않음</translation>
 <translation id="4226937834893929579"><ph name="BEGIN_LINK"/>네트워크 진단 프로그램을 실행<ph name="END_LINK"/>해 보세요.</translation>
 <translation id="4230204356098880324">카메라 사용 및 이동을 요청할 수 있음</translation>
@@ -1931,6 +1965,7 @@
 <translation id="4297937944457164390"><ph name="ATTRIBUTE_NAME"/> 업데이트됨</translation>
 <translation id="4298148761711700950">QR 업로드 없이 즉시 결제</translation>
 <translation id="4298925811540301889">이 사이트의 쿠키가 ChromeOS 기기 간에 동기화됩니다. 동기화 항목을 관리하려면 <ph name="SYNC_SETTINGS"/> 설정으로 이동하세요.</translation>
+<translation id="4299360487321267760"><ph name="APP_NAME"/> 출처 <ph name="SOURCE_INDEX"/></translation>
 <translation id="4299919199185766032">바로가기 이름이 최대 허용 길이인 <ph name="MAX_LENGTH"/>자(영문 기준)를 초과합니다.</translation>
 <translation id="4300272766492248925">앱 열기</translation>
 <translation id="4300675098767811073">오른쪽 다공 펀칭</translation>
@@ -1961,6 +1996,7 @@
 <translation id="4333561522337981382">모든 디스플레이의 창 관리</translation>
 <translation id="4333854382783149454">PKCS #1 SHA-1(RSA 암호화 사용)</translation>
 <translation id="4336913590841287350">이 정책은 iOS에서 아직 사용자 정책으로 지원되지 않습니다.</translation>
+<translation id="1509594448174161374">Brave 방문 기록에서 Gemini가 나를 대신해 탐색하는 동안 완료한 주요 작업을 확인할 수 있습니다.</translation>
 <translation id="5792122559159836842">이 광고는 기기에서 너무 많은 리소스를 사용했기 때문에 Brave에서 삭제했습니다.</translation>
 <translation id="4340810192899866471">JSON에서 가져오기</translation>
 <translation id="6116812392674177288">이 컴퓨터는 기업에서 관리하는 기기가 아닌 것으로 파악되므로, Brave 웹 스토어에 호스팅된 확장 프로그램만 정책을 통해 자동으로 설치할 수 있습니다. Brave 웹 스토어의 업데이트 URL은 '<ph name="CWS_UPDATE_URL"/>'입니다.</translation>
@@ -1974,6 +2010,7 @@
 <translation id="4357577888320640139">모든 대화목록에서 관련 탭을 자동으로 공유하시겠습니까?</translation>
 <translation id="4358059973562876591">지정한 템플릿이 DnsOverHttpsMode 정책 오류로 인해 적용되지 않을 수 있습니다.</translation>
 <translation id="4358461427845829800">결제 수단 관리...</translation>
+<translation id="5442778523450464826">사기성 사이트에 비밀번호를 입력했습니다. Brave이 계정 보호를 도와드립니다. 비밀번호를 변경하고 계정 보안 위험에 관해 Brave에 알리려면 계정 보호를 클릭하세요.</translation>
 <translation id="4366943895537458493">플레이트</translation>
 <translation id="4369179505195332608">운전면허증 수정</translation>
 <translation id="437040971055499437">보안 관련 활동 발생</translation>
@@ -1989,6 +2026,7 @@
 <translation id="4387362115623213806">만나자는 제안을 거절하는 내용의 정중한 답장 초안 작성을 도와줘.</translation>
 <translation id="4387692837058041921">Microsoft OneDrive에 대한 파일 업로드가 일시중지됨</translation>
 <translation id="4390472908992056574">브림</translation>
+<translation id="4394980935660306080">이번 주 초</translation>
 <translation id="4395550503472021297">이 정책은 <ph name="POLICIES"/> 정책의 기본 동작을 제어합니다.</translation>
 <translation id="4396554829965096368">운전면허증</translation>
 <translation id="4397978002248035985">은행 웹사이트에서 인증하라는 팝업이 열립니다.</translation>
@@ -2003,10 +2041,12 @@
 <translation id="4412377069090572315">다른 사람들의 의견</translation>
 <translation id="4414515549596849729">쿠키 및 사이트 데이터</translation>
 <translation id="4415156962929755728">플라스틱(고광택)</translation>
+<translation id="5749788945734786627">Brave 계정 관리</translation>
 <translation id="4415426530740016218">픽업 주소</translation>
 <translation id="4415748029120993980">SECG 타원 곡선 secp384r1(또는 NIST P-384)</translation>
 <translation id="4418150423720608641">ML-DSA-87</translation>
 <translation id="4419287616181386201">관리 설정에서 비밀번호를 삭제할 수 있습니다.</translation>
+<translation id="4906192414477726331">이 서버가 <ph name="DOMAIN"/>임을 입증할 수 없으며 Brave에서 신뢰하는 보안 인증서가 아닙니다. 서버를 잘못 설정했거나 불법 사용자가 연결을 가로채고 있기 때문일 수 있습니다.</translation>
 <translation id="4425137053900958839">Pix에서 제공하는 모든 편의성과 보안 혜택 누리기</translation>
 <translation id="443121186588148776">직렬 포트</translation>
 <translation id="6820946380501615505">Brave에서 삭제하시겠습니까?</translation>
@@ -2019,7 +2059,6 @@
 <translation id="4439665841041786039">문제를 해결하기 위해 브레인스토밍하는 걸 도와줄래?</translation>
 <translation id="4441832193888514600">클라우드 사용자 정책으로만 설정할 수 있는 정책이므로 무시되었습니다.</translation>
 <translation id="3741072729587003870">이미 <ph name="DEVICE_NAME"/>의 Brave으로 전송되었습니다.</translation>
-<translation id="4445964943162061557">실험용 기능이므로 정확하지 않을 수 있습니다.</translation>
 <translation id="7615139038297294584">사이트 설정 관리 버튼, Brave 설정에서 사이트 전반에 저장된 권한 및 데이터를 관리하려면 활성화하세요.</translation>
 <translation id="4451135742916150903">HID 기기에 연결하도록 요청할 수 있음</translation>
 <translation id="8416018650396907203">방금 사용한 비밀번호가 정보 유출로 인해 노출된 것으로 확인됩니다. 계정을 보호하기 위해 Brave 비밀번호 관리자에서 저장된 비밀번호를 확인하시기 바랍니다.</translation>
@@ -2042,6 +2081,7 @@
 <translation id="4497843134750481377">혜택 관리</translation>
 <translation id="4500587658229086076">안전하지 않은 콘텐츠</translation>
 <translation id="4501939680615452918">인기 음식점의 예약 가능 여부를 확인해 줘</translation>
+<translation id="4503437956670248875">직장 계정에 가입됨</translation>
 <translation id="4503459574136856756">더 전문적인 어조로 자기소개를 다시 작성해 줘.</translation>
 <translation id="4504850595255879616"><ph name="ENGINE"/> 사용자</translation>
 <translation id="4506176782989081258">유효성 검사 오류 <ph name="VALIDATION_ERROR"/></translation>
@@ -2052,6 +2092,7 @@
 <translation id="4510703642214459906">장소</translation>
 <translation id="4892470328555495647">카드와 주소는 Brave 및 Brave 계정(<ph name="ACCOUNT_EMAIL"/>)에서 가져왔습니다. 이 정보는 <ph name="BEGIN_LINK"/>설정<ph name="END_LINK"/>에서 관리할 수 있습니다.</translation>
 <translation id="451601984112574365">초록색 3</translation>
+<translation id="4519245852815730903">각 이메일 주소를 별도로 허용하라는 메시지가 표시됩니다.</translation>
 <translation id="4520048001084013693">관리자 정책에 의해 이 파일의 다운로드가 차단되었습니다.</translation>
 <translation id="4521157617044179198"><ph name="WIDTH"/>×<ph name="HEIGHT"/>mm(<ph name="ORIENTATION"/>)</translation>
 <translation id="4521280267704259211">봉투 Monarch</translation>
@@ -2062,6 +2103,7 @@
 <translation id="4528888973346221791">직장 프로필 정보(예: 사용자 이름)</translation>
 <translation id="4530347922939905757">SMS</translation>
 <translation id="4531477351494678589">가상 카드 번호:</translation>
+<translation id="5917968343741192617">Brave이 양식을 더 잘 이해하고 더 빠르게 자동 완성할 수 있습니다.</translation>
 <translation id="4535523368173457420">거주 지역에서 인기 있는 검색엔진이 임의의 순서로 표시됩니다.</translation>
 <translation id="4535602490975885745">OneDrive에 사진을 저장할 수 없음</translation>
 <translation id="4539931187424170595">{NUM_YEARS,plural, =1{1년 전 생성됨}other{{NUM_YEARS}년 전 생성됨}}</translation>
@@ -2082,6 +2124,7 @@
 <translation id="4582595824823167856">문자 메시지 받기</translation>
 <translation id="376109232905238597">Brave 자동 완성에서 이 정보를 삭제하시겠습니까?</translation>
 <translation id="4586607503179159908">결제 수단 인증됨</translation>
+<translation id="8385639954311581596">Brave에서 주소를 삭제하시겠습니까?</translation>
 <translation id="459089498662672729"><ph name="ORIGIN_NAME"/>에서 이 위치로 붙여넣기는 관리자 정책에 따라 권장되지 않습니다.</translation>
 <translation id="4592951414987517459"><ph name="DOMAIN"/>에 대한 연결은 최신 암호화 기술을 사용하여 암호화됩니다.</translation>
 <translation id="4594403342090139922">삭제 실행 취소(&amp;U)</translation>
@@ -2105,7 +2148,6 @@
 <translation id="462989688138616749"><ph name="HOURS"/>시간 후 <ph name="CLOUD_PROVIDER"/>에 파일이 업로드되기 시작합니다</translation>
 <translation id="4635278307999235413">관리 콘솔로 데이터 전송 중</translation>
 <translation id="4636930964841734540">정보</translation>
-<translation id="4640225694041297329">지난 7일 동안의 결과 표시</translation>
 <translation id="1603927605650766014">이 탭 그룹에 참여하려면 Brave을 업데이트하세요.</translation>
 <translation id="464342062220857295">검색 기능</translation>
 <translation id="4644567637638438744">Microsoft OneDrive에 로그인한 경우에만 파일을 업로드할 수 있습니다.</translation>
@@ -2131,6 +2173,7 @@
 <translation id="4678379207584374453"><ph name="BEGIN_LINK"/>자세히 알아보기<ph name="END_LINK"/></translation>
 <translation id="4682496302933121474">페이지를 번역하시겠습니까?</translation>
 <translation id="468314109939257734">가상 카드 번호 보기</translation>
+<translation id="4684818564800397688">더 많은 곳에서 지원되는 자동 완성 기능 - ⌘ 키를 두 번 눌러 정보를 검색하고 입력해 보세요</translation>
 <translation id="4686942373615810936">방금 생성됨</translation>
 <translation id="4690205240253392065">후불 결제 제공업체 선택</translation>
 <translation id="4692623383562244444">검색엔진</translation>
@@ -2156,13 +2199,14 @@
 <translation id="4725766358270333890">Microsoft OneDrive에 파일 <ph name="COUNT"/>개 업로드 중</translation>
 <translation id="4726672564094551039">정책 새로고침</translation>
 <translation id="4728558894243024398">플랫폼</translation>
-<translation id="4730773064303503917">월렛을 사용하여 친구 및 비즈니스에 Pix 송금</translation>
 <translation id="4730977633786878901">리뷰</translation>
 <translation id="4731638775147756694">관리자가 애플리케이션을 차단했습니다.</translation>
 <translation id="4732860731866514038"><ph name="LANGUAGE"/> 언어 팩 다운로드 중…<ph name="PERCENT"/>%</translation>
 <translation id="4733082559415072992"><ph name="URL"/>에서 기기의 위치에 액세스하려고 합니다.</translation>
 <translation id="473414950835101501">카메라 사용</translation>
+<translation id="4735688073239574197">아래로 이동</translation>
 <translation id="4736089601076994090">만료일: <ph name="EXPIRATION_DATE"/></translation>
+<translation id="3960299545138990065">Brave 다시 시작</translation>
 <translation id="4736934858538408121">가상 카드</translation>
 <translation id="473775607612524610">업데이트</translation>
 <translation id="4738601419177586157"><ph name="TEXT"/> 추천 검색어</translation>
@@ -2180,7 +2224,6 @@
 <translation id="4756501505996488486">PRC 16K</translation>
 <translation id="4757119894147311267">프로모션 코드 입력란을 선택하여 저장된 혜택을 확인하고 입력하세요</translation>
 <translation id="4757740693289347881">코드가 잘못되었습니다.</translation>
-<translation id="1015173303159845845">사기성 사이트에 비밀번호를 입력했습니다. 계정을 안전하게 보호하려면 저장된 비밀번호를 확인해 보시기 바랍니다.</translation>
 <translation id="4758311279753947758">연락처 정보 추가</translation>
 <translation id="4761326898079498987">추가 세부정보를 검토하세요</translation>
 <translation id="1980929286541331105">Brave 안전 확인 실행</translation>
@@ -2199,7 +2242,6 @@
 <translation id="4785273477715803444">필터 로그</translation>
 <translation id="752757955979594126">Brave 계정 관리</translation>
 <translation id="4785689107224900852">이 탭으로 전환</translation>
-<translation id="4785998536350006000">'<ph name="SEARCH_QUERY"/>' 검색 중</translation>
 <translation id="4787182171088676626">봉투(고운)</translation>
 <translation id="4791134497475588553">설치된 Linux 앱과 마지막 사용 시점</translation>
 <translation id="4792686369684665359">안전하지 않은 정보를 제출하려 함</translation>
@@ -2230,11 +2272,11 @@
 <translation id="483241715238664915">경고 켜기</translation>
 <translation id="4833567658337394628">붙여넣기는 권장되지 않습니다.</translation>
 <translation id="246176083348620700">Brave 방문 기록 보기</translation>
+<translation id="4842085418602350953">다음번에는 앱을 전환하지 않고 Pix로 결제하세요</translation>
 <translation id="4842365697443353018">후불 결제 옵션을 사용하려면 양식을 지우세요</translation>
 <translation id="484462545196658690">자동</translation>
 <translation id="4844937814014739139">공유 탭 스크롤 및 확대/축소</translation>
 <translation id="484988093836683706">기기 잠금 해제 사용</translation>
-<translation id="4850669014075537160">스크롤</translation>
 <translation id="4850886885716139402">보기</translation>
 <translation id="3418609161696289726">Brave Keep에서 빠르게 새 메모 만들기</translation>
 <translation id="4855395119669662878"><ph name="DATE_TIME"/>에 관리자가 파일을 <ph name="CLOUD_PROVIDER"/>에 업로드하기 시작합니다. 파일 업로드가 완료될 때까지 기기를 연결된 상태로 유지하세요. 업로드하는 동안에는 로컬 파일을 읽는 것만 가능합니다.</translation>
@@ -2246,6 +2288,7 @@
 <translation id="486459320933704969">부모님 또는 보호자가 이 웹사이트를 방문해도 괜찮다고 말해야 합니다.</translation>
 <translation id="4865063548323785458">비밀번호를 저장하고 자동 완성하여 사이트 및 앱에 간편하게 로그인하세요</translation>
 <translation id="4866506163384898554">커서를 표시하려면 |<ph name="ACCELERATOR1"/>| + |<ph name="ACCELERATOR2"/>| 키를 누르세요.</translation>
+<translation id="4867297348137739678">지난주</translation>
 <translation id="705866218143904293">공유 탭 그룹을 계속 사용하려면 Brave을 업데이트하세요.</translation>
 <translation id="4873312501243535625">미디어 파일 검사기</translation>
 <translation id="4873807733347502026">마우스를 잠그고 사용합니다</translation>
@@ -2317,6 +2360,7 @@
 <translation id="4969341057194253438">녹음 파일 삭제</translation>
 <translation id="4973922308112707173">상단 2공 펀칭</translation>
 <translation id="4976702386844183910">최근 방문: <ph name="DATE"/></translation>
+<translation id="4982928820514634045">연락처 정보로 이동</translation>
 <translation id="498323057460789381">스키마 유효성 검사 오류: <ph name="ERROR"/></translation>
 <translation id="4984088539114770594">마이크를 사용하시겠습니까?</translation>
 <translation id="4989542687859782284">사용할 수 없음</translation>
@@ -2326,6 +2370,7 @@
 <translation id="4994095017621319069">탭 그룹 1개를 더 이상 사용할 수 없음</translation>
 <translation id="4995474875135717171">수정:</translation>
 <translation id="4995749490935861684"><ph name="CUSTOMIZE_SEARCH_ENGINES_FOCUSED_FRIENDLY_MATCH_TEXT"/>, Tab을 누른 다음 Enter를 눌러 사이트 검색과 기본 검색엔진 관리</translation>
+<translation id="4996709766489151157">연락처 정보 입력됨</translation>
 <translation id="4998950033665438990">단면</translation>
 <translation id="2033688757301422080">Brave 검색 AI 모드</translation>
 <translation id="5001338033791319371">전체 화면을 종료하고 다운로드를 확인하려면 상단에서 드래그한 후 뒤로 버튼을 터치하세요.</translation>
@@ -2345,6 +2390,7 @@
 <translation id="2013297594801702701">Brave 제품 전반에서 저장된 주소를 사용할 수 있습니다. 이 주소는 Brave 계정(<ph name="USER_EMAIL"/>)에 저장됩니다.</translation>
 <translation id="5019819206251569004">움직임 감지 센서 및 조도 센서</translation>
 <translation id="5019952743397118625"><ph name="EXTENSION_DEVELOPER_MODE_SETTINGS_POLICY_NAME"/> 정책이 설정되었습니다. <ph name="DEVELOPER_TOOLS_AVAILABILITY_POLICY_NAME"/>로 확장 프로그램 페이지의 개발자 모드 사용 가능 여부를 제어할 수 없습니다.</translation>
+<translation id="502075697789439404">파일 다운로드됨</translation>
 <translation id="6910167971652631325">추천을 선택하거나 무시하면 Brave에서 사용자와 관련성이 높은 콘텐츠만 표시되도록 조정합니다</translation>
 <translation id="5021500396464456616">이 링크를 보낸 사용자에게 문의하세요.</translation>
 <translation id="6516968977334148048">Brave으로 가격 추적</translation>
@@ -2354,6 +2400,7 @@
 <translation id="5026121202864677765">자기소개서 작성해 줘</translation>
 <translation id="5030338702439866405">발급 기관</translation>
 <translation id="503069730517007720">'<ph name="SOFTWARE_NAME"/>'의 루트 인증서가 필요하지만 설치되어 있지 않습니다. IT 관리자가 '<ph name="SOFTWARE_NAME"/>'의 설정 안내에 따라 이 문제를 해결해야 합니다. <ph name="FURTHER_EXPLANATION"/></translation>
+<translation id="4823808348311910890"><ph name="ACTOR_NAME"/>에서 Brave 비밀번호 관리자를 사용하여 나를 대신해 로그인할 수 있습니다. <ph name="BEGIN_LINK"/><ph name="ACTOR_NAME"/>에서 데이터를 처리하는 방식 알아보기<ph name="END_LINK"/></translation>
 <translation id="5034488401832901795">Brave 월렛에 안전하게 KTN 저장하기</translation>
 <translation id="503498442187459473"><ph name="HOST"/>에서 카메라와 마이크를 사용하려고 합니다.</translation>
 <translation id="503574301575803523">SRA3</translation>
@@ -2367,8 +2414,9 @@
 <translation id="5052488928733955073">정보를 입력하는 중에 문제가 발생했습니다. 연결 상태를 확인하세요.</translation>
 <translation id="5053116470141135293">이 카드로 결제하면 실제 정보를 보호하기 위해 가상 카드 번호가 입력됩니다. Brave 월렛에서 관리하세요. <ph name="IDS_AUTOFILL_VIRTUAL_CARD_ENROLLMENT_LEARN_MORE_LINK_LABEL"/></translation>
 <translation id="5056425809654826431">{NUM_FILES,plural, =1{Nearby Share를 사용해 이 파일을 전송하려면 기기에서 여유 공간(<ph name="DISK_SPACE_SIZE"/>)을 확보하세요.}other{Nearby Share를 사용해 파일을 전송하려면 기기에서 여유 공간(<ph name="DISK_SPACE_SIZE"/>)을 확보하세요.}}</translation>
+<translation id="5056587122125565772">이미지 만들기</translation>
+<translation id="5056908537436373373">새 창에서 창 <ph name="WINDOW_INDEX"/>(탭 1개) 열기</translation>
 <translation id="505757197798929356">열려는 이유 입력(필수)</translation>
-<translation id="5058282932481719070">설정에서 향상된 자동 완성에 관해 자세히 알아보기</translation>
 <translation id="5061227663725596739"><ph name="LOOKALIKE_DOMAIN"/>을(를) 찾으셨나요?</translation>
 <translation id="5066056036849835175">인쇄 기록</translation>
 <translation id="5068524481479508725">A10</translation>
@@ -2386,7 +2434,6 @@
 <translation id="5089810972385038852">시/도</translation>
 <translation id="5093232627742069661">Z 폴드</translation>
 <translation id="5093417502834168387">로그인하는 데 문제가 있나요? 다른 방법 시도</translation>
-<translation id="4906192414477726331">이 서버가 <ph name="DOMAIN"/>임을 입증할 수 없으며 Brave에서 신뢰하는 보안 인증서가 아닙니다. 서버를 잘못 설정했거나 불법 사용자가 연결을 가로채고 있기 때문일 수 있습니다.</translation>
 <translation id="5096066272198024688">정보 저장 중...</translation>
 <translation id="5097099694988056070">CPU/RAM 사용 등의 기기 통계</translation>
 <translation id="5097468150760963273">27x39인치</translation>
@@ -2404,6 +2451,7 @@
 <translation id="5115232566827194440">제한된 관리 게스트 세션 재정의</translation>
 <translation id="5115563688576182185">(64비트)</translation>
 <translation id="5116015291385561204">본인 인증을 완료하여 민감한 정보 자동 완성</translation>
+<translation id="2995025030822668865">측면 패널의 Brave 검색</translation>
 <translation id="5122786942953798871">봉투(면)</translation>
 <translation id="5123063207673082822">주말</translation>
 <translation id="5124797626438336458">선구매 후지불 오류 화면이 절반 높이로 열렸습니다.</translation>
@@ -2426,7 +2474,6 @@
 <translation id="5147633291963801297">측면 패널에서 가격 인하 보기</translation>
 <translation id="5148809049217731050">인쇄면이 위로</translation>
 <translation id="5148889558173091794"><ph name="BEGIN_BOLD"/><ph name="DOMAIN"/><ph name="END_BOLD"/>에서 정책을 위반하여 조직에서 차단했습니다. <ph name="BEGIN_LEARN_MORE_LINK"/>이 경고에 대해 자세히 알아보기<ph name="END_LEARN_MORE_LINK"/></translation>
-<translation id="5153907427821264830"><ph name="STATUS"/> • <ph name="MESSAGE"/></translation>
 <translation id="5154702632169343078">대상</translation>
 <translation id="5156995531130738884">수업에 사용할 흥미로운 세션을 개략적으로 설명하는 수업 계획 초안을 작성해 줘.</translation>
 <translation id="5158275234811857234">표지</translation>
@@ -2437,7 +2484,6 @@
 <translation id="5164798890604758545">텍스트 입력됨</translation>
 <translation id="5507530832404660443">이 실험용 AI 도구가 항상 정확하지는 않습니다. 도구를 개선하기 위해 콘텐츠가 Brave로 전송됩니다.
     <ph name="BEGIN_LINK"/>자세히 알아보기<ph name="END_LINK"/></translation>
-<translation id="8515152881111950319">조직의 계정에 액세스할 수 없게 되거나 신원 도용이 발생할 수도 있습니다. 지금 비밀번호를 변경하는 것이 좋습니다.</translation>
 <translation id="5171045022955879922">검색 또는 URL 입력</translation>
 <translation id="5172758083709347301">컴퓨터</translation>
 <translation id="5177076414499237632">이 페이지의 출처 및 주제에 대해 알아보기</translation>
@@ -2461,6 +2507,7 @@
 <translation id="5216942107514965959">최근 방문: 오늘</translation>
 <translation id="5217759126664161410">프로토콜 형식이 잘못되었습니다.</translation>
 <translation id="5221377878828867877">비밀번호 재사용은 조직에서 모니터링합니다</translation>
+<translation id="5222676887888702881">로그아웃</translation>
 <translation id="5222812217790122047">이메일은 필수입니다.</translation>
 <translation id="5226979307236834587">정중하게 계획을 거절하려면 어떻게 해야 해?</translation>
 <translation id="5229844812197559338"><ph name="SELECT_PROVIDER_TITLE"/>. <ph name="LOGO_DESCRIPTION"/></translation>
@@ -2522,6 +2569,7 @@
 <translation id="5316812925700871227">반시계 방향으로 회전</translation>
 <translation id="5317780077021120954">저장</translation>
 <translation id="5318654747230250818">코드: <ph name="PROMO_CODE"/></translation>
+<translation id="6090573860187511325"><ph name="BEGIN_BOLD"/>기본 검색엔진을 사용하면 웹 검색 및 Brave 기능<ph name="END_BOLD"/>(예: 주소 표시줄 및 웹페이지의 이미지 검색)을 사용할 수 있습니다. 사용 중인 검색엔진에서 Brave 기능을 지원하지 않으면 Brave 기능이 제공되지 않을 수도 있습니다.</translation>
 <translation id="5323043727018853753">삽입된 콘텐츠가 허용됩니다.</translation>
 <translation id="5323105697514565458"><ph name="FRIENDLY_MATCH_TEXT"/>, <ph name="MATCH_POSITION"/>/<ph name="NUM_MATCHES"/></translation>
 <translation id="2334093076041322971">Brave 계정에서 관리</translation>
@@ -2585,12 +2633,6 @@
 <translation id="5431318178759467895">컬러</translation>
 <translation id="5433756542371550806">명령줄 변형</translation>
 <translation id="5434065355175441495">PKCS #1 RSA 암호화</translation>
-<translation id="8517215617486022589">Brave에 <ph name="BEGIN_EMPHASIS"/>저장되지 않는 항목<ph name="END_EMPHASIS"/>:
-          <ph name="BEGIN_LIST"/>
-            <ph name="LIST_ITEM"/>방문 기록
-            <ph name="LIST_ITEM"/>쿠키 및 사이트 데이터
-            <ph name="LIST_ITEM"/>양식에 입력된 정보
-          <ph name="END_LIST"/></translation>
 <translation id="5434803328547504573">더 빠르게 결제하려면 Brave 월렛(<ph name="ACCOUNT_EMAIL"/>)에 이 CVC를 저장하세요.</translation>
 <translation id="5436307623797390637">기기에 있는 앱</translation>
 <translation id="543656192084990644">움직임 감지 센서가 허용되지 않았습니다</translation>
@@ -2632,6 +2674,7 @@
     시스템 관리자에게 문의하세요.</translation>
 <translation id="5496804587179176046">보안 코드 저장, 현재 저장된 보안 코드 없음</translation>
 <translation id="5499229993630251170">이 대화목록을 계속하시겠습니까?</translation>
+<translation id="5500759546320582211">인증 코드: <ph name="OTP"/>(발신자: <ph name="EMAIL"/>)</translation>
 <translation id="5506286895894263601">목록에 유효한 바로가기가 없습니다.</translation>
 <translation id="5507756662695126555">부인 방지</translation>
 <translation id="5508515366054931524">이메일 인증 프롬프트가 전체 높이로 열림</translation>
@@ -2668,6 +2711,7 @@
 <translation id="555037537507405574">고급 프린터 기능</translation>
 <translation id="555146886889455303">JPEG 이미지</translation>
 <translation id="5551890439174915351">100x200mm</translation>
+<translation id="4362225295386962644">비밀번호를 사용하면 온라인에 비밀번호가 게시된 경우 Brave에서 경고를 표시합니다. 이렇게 하면 비밀번호 및 사용자 이름이 암호화되어 Brave을 포함해 누구도 읽을 수 없습니다.</translation>
 <translation id="5556459405103347317">새로고침</translation>
 <translation id="5559311991468302423">주소 삭제</translation>
 <translation id="5561747310506483298">신분증</translation>
@@ -2727,7 +2771,6 @@
 <translation id="5644128326840674462">프로모션 배너</translation>
 <translation id="5645132789250840550">플라스틱(반광택)</translation>
 <translation id="5645854190134202180">두 번째 시프트</translation>
-<translation id="5648166631817621825">지난 7일</translation>
 <translation id="5649053991847567735">자동 다운로드</translation>
 <translation id="5651323159439184939">트랙터 피드</translation>
 <translation id="5653681867130739344">Brave 월렛에서 안전하게 신분증 업데이트하기</translation>
@@ -2738,7 +2781,6 @@
 <translation id="5663955426505430495">이 기기의 관리자가 추가 기능을 위한 확장 프로그램을 설치했습니다. 확장 프로그램에는 내 데이터 중 일부에 액세스할 권한이 있습니다.</translation>
 <translation id="5664075349639500330">분리 모드에서 탐색하는 방법 자세히 알아보기</translation>
 <translation id="5675650730144413517">페이지가 작동하지 않습니다.</translation>
-<translation id="5675959228867414813">날짜별로 표시</translation>
 <translation id="567604591393105935">상거래 하단 시트가 절반 높이로 열림</translation>
 <translation id="5676124785522323481">연결된 앱 관리</translation>
 <translation id="5676641328629468296">Google Pay, Pix</translation>
@@ -2771,7 +2813,6 @@
 <translation id="5725297205162868298">단축어는 @ 문자로 시작할 수 없습니다. "<ph name="SHORTCUT_NAME"/>"</translation>
 <translation id="5725797473946373607">다음에 이 대화상자를 표시하지 않음</translation>
 <translation id="5728246486828755318">고급 프린터 기능 사용을 요청할 수 있음</translation>
-<translation id="3006790309890592320">다른 사이트에서 비밀번호를 재사용했다면 비밀번호를 재설정하는 것이 좋습니다.</translation>
 <translation id="5731983613206445054">향상된 자동 완성 기능을 개선하는 데 참여하고 있습니다</translation>
 <translation id="5735174108294025227">여기에 인증된 이메일 주소가 표시됩니다</translation>
 <translation id="5110141686029759199">양식 만들기 버튼, Brave Forms에서 새 양식을 빠르게 만들려면 활성화하세요.</translation>
@@ -2780,7 +2821,7 @@
 <translation id="573974402615125334">탭 그룹을 공유하고, 탭 그룹에 참여하고, 탭 그룹에서 공동작업하려면 방문 기록과 탭을 동기화하세요.</translation>
 <translation id="5740911612628596808">봉투 C9</translation>
 <translation id="574392208103952083">보통</translation>
-<translation id="5744350700955456407">향상된 자동 완성 기능으로 이제 Gmail, 포토 등의 앱에서 주문 번호, 항공편 예약 확인 코드 등의 정보를 찾아서 입력할 수 있습니다</translation>
+<translation id="5744350700955456407">향상된 자동 완성 기능으로 이제 Gmail, 포토 등의 앱에서 주문 번호, 항공편 예약 확인 코드 등의 정보를 찾아 입력할 수 있습니다.</translation>
 <translation id="932970570458196494">Brave은 페이지 제목과 URL을 클라우드에서 처리합니다.</translation>
 <translation id="5745733273847572235">위치를 요청할 수 있음</translation>
 <translation id="5750869797196646528">손 추적</translation>
@@ -2811,6 +2852,7 @@
 <translation id="5794065675298686371">가격 추적 알림 사용 설정</translation>
 <translation id="5794093550048860249">운송장 번호</translation>
 <translation id="7504725958983465699">“<ph name="BEGIN_LINK"/>다른 Brave 제품의 스마트 기능<ph name="LINK_END"/>”을 사용 설정합니다.</translation>
+<translation id="5797916798049571144">카드 정보와 함께 저장되므로 결제 시 자동으로 입력됩니다.</translation>
 <translation id="5797984091151707075">관리자 정책에 따라 차단됨</translation>
 <translation id="5804241973901381774">권한</translation>
 <translation id="5806871454498484178">스크롤 및 확대/축소 차단됨</translation>
@@ -2825,7 +2867,6 @@
 <translation id="5826507051599432481">일반 이름(CN)</translation>
 <translation id="5830698870816298009">카메라 사용 및 이동</translation>
 <translation id="5831217499016131155">Brave 월렛</translation>
-<translation id="5832976493438355584">잠김</translation>
 <translation id="5837220895135257862">다시 시도하기 전에 <ph name="CLOUD_PROVIDER"/>에서 여유 공간을 확보하세요.</translation>
 <translation id="5838278095973806738">이 사이트에 입력하는 비밀번호나 신용카드 번호 등의 정보가 공격자에 의해 도용될 수 있습니다.</translation>
 <translation id="5838732667866024867">왼쪽/오른쪽 화살표를 사용하여 그래프에서 가격 변경사항을 검토할 수 있습니다.</translation>
@@ -2834,6 +2875,7 @@
 <translation id="5843987376989109187">아직 지원되지 않는 언어입니다.
     <ph name="BEGIN_LINK"/>자세히 알아보기<ph name="END_LINK"/></translation>
 <translation id="5848445080378515710">주문을 검토한 후에는 <ph name="BNPL_ISSUER_NAME"/>에 로그인하거나 계정을 만들어야 합니다. 이 계정은 Brave 월렛에 자동으로 연결됩니다.</translation>
+<translation id="737051168359496611">Pix 계정이 <ph name="ACCOUNT_EMAIL"/>에 연결됩니다. Pix 코드 감지를 사용 중지하려면 <ph name="BEGIN_LINK1"/>Brave 설정<ph name="END_LINK1"/>으로 이동하세요.</translation>
 <translation id="5851548754964597211">탭 목록</translation>
 <translation id="5851868085455377790">발행기관</translation>
 <translation id="5852909432155870672">RA4</translation>
@@ -2865,7 +2907,6 @@
 <translation id="5902204772823742902">Brave 월렛에 안전하게 운전면허증 추가</translation>
 <translation id="5903264686717710770">직책:</translation>
 <translation id="3704860399319731107">직장 주소를 입력하면 더 관련성 높은 Brave 검색 결과를 확인하고 Brave 지도에서 경로 안내를 받는 등 Brave 서비스 전반에서 작업을 처리하는 데 도움이 됩니다. <ph name="BEGIN_LINK"/>Brave 계정(<ph name="ACCOUNT"/>)에서<ph name="END_LINK"/> 주소를 수정하거나 삭제할 수 있습니다.</translation>
-<translation id="5908541034548427511"><ph name="TYPE_1"/>(동기화됨)</translation>
 <translation id="5910140988253729859">자동 완성 실행취소</translation>
 <translation id="5911110632211230665">파일 열기 차단됨</translation>
 <translation id="5912796581727968237">Brave 월렛 열기</translation>
@@ -2884,6 +2925,7 @@
 <translation id="5927279462592128805">Microsoft Word</translation>
 <translation id="5930147475897662863">작성 지원 기능을 사용하려면 이 설정을 사용 설정하세요</translation>
 <translation id="5932224571077948991">사이트에서 방해가 되거나 사용자를 현혹하는 광고를 표시함</translation>
+<translation id="5933647156166686601">Gemini 활동 검토</translation>
 <translation id="5937560539988385583">페이지 번역됨</translation>
 <translation id="5938153366081463283">가상 카드 추가</translation>
 <translation id="5938793338444039872">Troy</translation>
@@ -2934,7 +2976,6 @@
 <translation id="818107217016701700">Brave 설정에서 방문 기록, 쿠키, 캐시 등을 삭제하세요.</translation>
 <translation id="4738711932360196351">Brave Apps Script</translation>
 <translation id="6023960830218262456">OneDrive에 동영상을 저장할 수 없음</translation>
-<translation id="6025416945513303461"><ph name="TYPE_1"/>, <ph name="TYPE_2"/>, <ph name="TYPE_3"/>(동기화됨)</translation>
 <translation id="6025471531651464742">파일 추가</translation>
 <translation id="6028591542479806248">모바일 및 이메일 알림 관리</translation>
 <translation id="6029805223627823735"><ph name="LAUNCH_ISOLATED_FOCUSED_FRIENDLY_MATCH_TEXT"/>, 새 보안 시크릿 창을 열어 비공개로 탐색하려면 Tab을 누른 다음 Enter를 누르세요</translation>
@@ -2961,6 +3002,7 @@
 <translation id="6051221802930200923">현재 <ph name="SITE"/>에서 인증서 고정을 사용하기 때문에 방문할 수 없습니다. 네트워크 오류와 공격은 대부분 일시적이므로 나중에 이 페이지가 정상적으로 작동할 수 있습니다.</translation>
 <translation id="6051898664905071243">페이지 수:</translation>
 <translation id="605237284704429106">IBAN 입력</translation>
+<translation id="6052557981901634648">계획 세우기</translation>
 <translation id="3284406940349582552">Brave 제품 전반에서 저장된 주소를 사용할 수 있습니다. Brave 계정(<ph name="ACCOUNT"/>)에 저장된 주소입니다.</translation>
 <translation id="6055392876709372977">PKCS #1 SHA-256(RSA 암호화 사용)</translation>
 <translation id="6055982527635883756">봉투(보관용)</translation>
@@ -2985,6 +3027,7 @@
 <translation id="6097297436119286254">결제 정보를 입력하려면 본인 인증을 진행하세요.</translation>
 <translation id="6099269767116481177">22x29.5인치</translation>
 <translation id="6104072995492677441">JIS B6</translation>
+<translation id="6104418023125705346">이 정책은 머신 수준에서 적용되도록 마련되었습니다. 사용자 정책으로 적용될 때의 동작은 공식적으로 지원되지 않으며 지원 중단될 예정입니다.</translation>
 <translation id="6105460996796456817">사이트 만들기</translation>
 <translation id="8265004733555123045">다음번에는 Brave에서 바로 Pix로 결제하세요</translation>
 <translation id="6105745639559695088">사이드바 펼치기/접기</translation>
@@ -2993,8 +3036,6 @@
 <translation id="6107864469867367783"><ph name="USER_DISPLAY_NAME"/>님이 그룹 이름을 변경했습니다.</translation>
 <translation id="6107924765192360631">몇 단어 또는 첫 번째 초안으로 시작하면 추천 단어를 받을 수 있습니다.</translation>
 <translation id="6108580855199168381">인증서 세부정보</translation>
-<translation id="5539282829066374332">Brave의 검색엔진</translation>
-<translation id="1715537866439612181">검색어, 최적 일치 항목, 페이지 콘텐츠가 Brave로 전송되며 이 기능을 개선하기 위해 인적 검토자가 이를 확인할 수 있습니다.</translation>
 <translation id="6111759749003439722">이 기기의 다른 앱 및 서비스에 대한 액세스 권한을 요청할 수 있음</translation>
 <translation id="6116338172782435947">클립보드에 복사된 텍스트 및 이미지를 확인합니다.</translation>
 <translation id="3877711530717370768">계정의 데이터 관리 버튼을 활성화하여 Brave 계정에 저장하는 Brave 정보 관리</translation>
@@ -3051,7 +3092,6 @@
 <translation id="6213685130162740188">KTN(Known Traveler Number)</translation>
 <translation id="6215936431492593050">금속(새틴)</translation>
 <translation id="6218305986815100395">가상 카드를 사용 설정할 수 없음</translation>
-<translation id="8385639954311581596">Brave에서 주소를 삭제하시겠습니까?</translation>
 <translation id="622039917539443112">평행 폴드</translation>
 <translation id="6221286101741304627">전체 화면을 종료하려면 |<ph name="ACCELERATOR"/>| 키를 누르세요.</translation>
 <translation id="5286511760116495417">이 카드를 Brave 계정에 저장하시겠습니까?</translation>
@@ -3071,6 +3111,7 @@
 <translation id="6246316216123107851"><ph name="NUM_DAYS"/>일 전</translation>
 <translation id="6246382863801034910">차량</translation>
 <translation id="6246868321321344665">조직에서 직장 프로필과 개인 프로필 모두의 비밀번호, 방문 기록과 같은 인터넷 사용 기록을 볼 수 있습니다.</translation>
+<translation id="6247135136978128662">기기 가입됨</translation>
 <translation id="6248479108671123143"><ph name="MEMBER_FIRST_NAME"/> 님이 <ph name="TAB_TITLE"/> 탭을 변경했습니다.</translation>
 <translation id="6248988683584659830">설정 검색</translation>
 <translation id="6251906504834538140">{0,plural, =1{파일 이동 차단됨}other{파일 <ph name="FILE_COUNT"/>개의 이동 차단됨}}</translation>
@@ -3096,9 +3137,9 @@
 <translation id="6284292079994426700">26x38인치</translation>
 <translation id="6284517535531159884">버전 시드 유형</translation>
 <translation id="6287197303017372967">내비게이션 기능을 사용하여 세부 경로 안내로 목적지까지 이동하세요</translation>
+<translation id="6287497864845330943">창 <ph name="WINDOW_NUMBER"/> · 탭 <ph name="NUM_TABS"/>개</translation>
 <translation id="628877850550444614">할인 제품 찾음</translation>
 <translation id="6289939620939689042">페이지 색상</translation>
-<translation id="5035989418943891979">Brave의 검색엔진</translation>
 <translation id="6293309776179964942">JIS B5</translation>
 <translation id="6295618774959045776">CVC:</translation>
 <translation id="629730747756840877">계정</translation>
@@ -3120,6 +3161,7 @@
 <translation id="6322182122604171028">Windows Hello를 사용할 수 없음</translation>
 <translation id="5267531627648004734">Brave에서 삭제</translation>
 <translation id="7962450223988560278">iOS 설정에서 Brave을 시스템 기본 브라우저로 설정합니다.</translation>
+<translation id="2003659438159182882">Brave 전반에서 이 정보가 사용되는 방식</translation>
 <translation id="6328639280570009161">네트워크 예측을 사용 중지해 보세요.</translation>
 <translation id="2992154309947281535">정보를 자동 완성하려면 월렛 설정에서 'Brave 서비스 전반에 패스 사용'을 사용 설정하세요</translation>
 <translation id="6329815962353376655">&lt;질문 입력&gt;</translation>
@@ -3133,6 +3175,7 @@
 <translation id="6341434961864773665">{0,plural, =1{관리자 정책에 따라 이 파일을 <ph name="DESTINATION_NAME"/>에 업로드하지 않는 것이 좋습니다.}other{관리자 정책에 따라 이 파일을 <ph name="DESTINATION_NAME"/>에 업로드하지 않는 것이 좋습니다.}}</translation>
 <translation id="6342069812937806050">방금</translation>
 <translation id="634500758737709758">경로</translation>
+<translation id="6345664705388712774">검색에 이미지 추가</translation>
 <translation id="6348220984832452017">활성 버전</translation>
 <translation id="6349101878882523185"><ph name="APP_NAME"/> 설치</translation>
 <translation id="6350739641326887427">Pix 코드를 복사하여 붙여넣을 필요 없이 결제할 수 있습니다. <ph name="BEGIN_LINK1"/>작동 방식 보기<ph name="END_LINK1"/></translation>
@@ -3141,6 +3184,7 @@
 <translation id="635394585025793320">누군가에게 좋은 인상을 주고 싶어. 지금 가장 화제가 되는 음식점에서 식사 가능한 2인석 자리를 찾아 줘.</translation>
 <translation id="6354918092619878358">SECG 타원 곡선 secp256r1(또는 ANSI X9.62 prime256v1, NIST P-256)</translation>
 <translation id="6355224247005550277"><ph name="CROSS_DEVICE_TAB_FOCUSED_FRIENDLY_MATCH_TEXT"/>님, 다른 기기의 탭을 더 보려면 Tab 키를 누른 다음 Enter 키를 누르세요</translation>
+<translation id="3582535072753734287">이 브라우저는 회사 또는 다른 조직에서 관리하지 않습니다. 이 기기의 활동은 Brave 외부에서도 관리할 수 있습니다. <ph name="BEGIN_LINK"/>자세히 알아보기<ph name="END_LINK"/></translation>
 <translation id="6357546827188504216">"<ph name="GROUP_TITLE_1"/>" 및 "<ph name="GROUP_TITLE_2"/>" 탭 그룹을 더 이상 사용할 수 없음</translation>
 <translation id="6358088212770985041">결제 수단을 수정합니다.</translation>
 <translation id="6358450015545214790">자세히 알아보기</translation>
@@ -3159,7 +3203,6 @@
 <translation id="638289054711715023">수축 호일</translation>
 <translation id="6383221683286411806">해당 사이트에서 비용이 청구될 수 있음</translation>
 <translation id="6384448607821972818">비밀번호 재설정 표시</translation>
-<translation id="6386120369904791316">{COUNT,plural, =1{그 외 제안 1건}other{그 외 제안 #건}}</translation>
 <translation id="6386565501269869892">봉투 You 4</translation>
 <translation id="6387645831795005740">일부 공격자는 사이트의 URL을 알아채기 어려울 정도로 약간만 변경하여 다른 사이트를 모방합니다.</translation>
 <translation id="6389470377220713856">카드 소유자 이름</translation>
@@ -3180,6 +3223,7 @@
 <translation id="6410264514553301377"><ph name="CREDIT_CARD"/>의 만료일과 CVC를 입력하세요.</translation>
 <translation id="6411107829285739505">A4x8</translation>
 <translation id="6412543105195503444">부모 승인 대화상자</translation>
+<translation id="1426902392270366682">Brave을 통해 Brave 계정을 보호하고 비밀번호를 변경할 수 있습니다.</translation>
 <translation id="6416877227920300343">EDP</translation>
 <translation id="6418199314628742460">중요한 비즈니스 정보와 개인 정보는 외부에 저장해야 합니다.</translation>
 <translation id="6422648598133086441">Brave 월렛에서 안전하게 차량 업데이트하기</translation>
@@ -3233,7 +3277,6 @@
 <translation id="6506936645890046535">쿠키 액세스를 요청할 수 있음</translation>
 <translation id="6506959208958864820">봉투</translation>
 <translation id="6507117483253822672">웹 어디에서나 더욱 자신 있게 작성하세요</translation>
-<translation id="3960299545138990065">Brave 다시 시작하기</translation>
 <translation id="6513005815064132016">카메라 위치 추적을 요청할 수 있음</translation>
 <translation id="8939259472484379612">은행 앱 없이 Brave에서 결제하세요.</translation>
 <translation id="6517596291481585650">경고: 이 정책은 목록이 아니므로 정책에 명시된 대로 목록으로 병합되지 않았습니다.</translation>
@@ -3267,7 +3310,6 @@
 <translation id="3720758671413152948">결제 수단 관리 버튼, Brave 설정에서 결제 및 신용카드 정보를 관리하려면 활성화하세요.</translation>
 <translation id="6569060085658103619">확장 프로그램 페이지를 보는 중</translation>
 <translation id="6573200754375280815">오른쪽 2공 펀칭</translation>
-<translation id="2679746641101586196">Brave이 <ph name="APP_NAME"/>에서 민감한 정보를 입력하려고 합니다.</translation>
 <translation id="6578434528542148658">확장 프로그램 ID가 잘못되었습니다.</translation>
 <translation id="3157702622633401823">방문하려고 한 사이트의 공격자가 비밀번호, 사진, 메시지, 신용카드 번호 등을 도용하거나 삭제하는 유해한 소프트웨어를 설치할 수도 있습니다. Brave에서는 안전한 위치로 돌아갈 것을 적극 권장합니다. <ph name="BEGIN_LEARN_MORE_LINK"/>이 경고에 대해 자세히 알아보기<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="6583309742916093092">Brave 월렛에 저장됨</translation>
@@ -3276,12 +3318,10 @@
 <translation id="6587923378399804057">복사한 링크</translation>
 <translation id="6591833882275308647"><ph name="DEVICE_TYPE"/> 기기는 관리 대상 기기가 아닙니다.</translation>
 <translation id="1981901003428052480">이 기기에서 Brave 쿠키를 삭제하려면 <ph name="BEGIN_LINK"/>Brave에서 로그아웃<ph name="END_LINK"/>하세요.</translation>
-<translation id="6596573334527383067">어제의 결과 표시</translation>
 <translation id="6596816719288285829">IP 주소</translation>
 <translation id="6597665340361269064">90도</translation>
 <translation id="6599642189720630047">추적 중인 제품</translation>
 <translation id="6613742613135780554">손 추적</translation>
-<translation id="5887670611153282204">Brave의 검색엔진에 관해 자세히 알아보기</translation>
 <translation id="6615297766614333076">스태커 2</translation>
 <translation id="6619496928666593220">IBAN이 입력되지 않음</translation>
 <translation id="662009501953240458">Brave 월렛에 안전하게 차량 추가</translation>
@@ -3315,6 +3355,7 @@
 <translation id="6668389483194953109">이름이 'custom'인 용지 크기를 찾았으나 'custom_size' 속성이 비어 있거나 유효하지 않습니다.</translation>
 <translation id="667044980437620424">자동 완성 사용 설정됨</translation>
 <translation id="6670729408462528018">갤러리</translation>
+<translation id="4670564340385807132">Brave에서 자동완성 항목 추천을 삭제하시겠습니까?</translation>
 <translation id="6675846980676550611">AR 허용되지 않음</translation>
 <translation id="6677738644213083042">이 탭으로 전환</translation>
 <translation id="7691784300114873847">Brave 브라우저가 <ph name="APP_NAME"/>에서 비밀번호를 입력하려고 합니다.</translation>
@@ -3335,6 +3376,7 @@
 <translation id="6698381487523150993">생성됨:</translation>
 <translation id="2705279181653063410">Brave에서 PIX를 사용 중지하려면 <ph name="BEGIN_LINK1"/>결제 설정<ph name="END_LINK1"/>으로 이동하세요.</translation>
 <translation id="67007264085648978">시간 슬라이더</translation>
+<translation id="67008498521868073">모든 google.com 계정에서 로그아웃</translation>
 <translation id="6702919718839027939">발표</translation>
 <translation id="6704458454638854812">'custom_size' 속성이 설정되어 있으므로 속성 이름이 'custom'이어야 합니다.</translation>
 <translation id="670477556876354552">다시 시작해야 함</translation>
@@ -3354,6 +3396,7 @@
 <translation id="6721164594124191969">라벨(유광)</translation>
 <translation id="6726832600570791992">(32비트 에뮬레이션됨)</translation>
 <translation id="6727094998759448074">SRA4</translation>
+<translation id="672853333773293432">계정으로 로그인함</translation>
 <translation id="6732087373923685049">카메라</translation>
 <translation id="6738516213925468394"><ph name="TIME"/>자로 <ph name="BEGIN_LINK"/>동기화 암호<ph name="END_LINK"/>를 통해 데이터가 암호화되었습니다. 동기화를 시작하려면 암호를 입력하세요.</translation>
 <translation id="6740851646645036700">현재 쓰기 지원 한도에 도달했습니다. 나중에 다시 시도해 주세요.</translation>
@@ -3368,6 +3411,7 @@
 <translation id="3557432974914530754">Brave에서 추천 항목이 삭제되었습니다.</translation>
 <translation id="6757797048963528358">기기가 절전 모드 상태입니다.</translation>
 <translation id="6758934187792712102"><ph name="URL"/>에서 움직임 감지 센서 및 조도 센서를 사용하려고 합니다</translation>
+<translation id="3829555700225710632">Brave 비밀번호 관리자로 이동</translation>
 <translation id="6770747695101757579">용지(면)</translation>
 <translation id="3576010969994131987">YouTube를 사용하려면 Brave 계정으로 계속 진행하세요.</translation>
 <translation id="6775759552199460396">JIS B2</translation>
@@ -3376,6 +3420,7 @@
 <translation id="4302311572898487420">Brave 비밀번호 관리자에 MacOS 키체인 액세스 권한 필요</translation>
 <translation id="4781898271970570523">일반적으로 이 사이트에 안전하게 연결되지만, 이번에는 Brave에서 보안 연결을 사용할 수 없습니다. 공격자가 네트워크 연결을 도청하거나 수정하려고 시도하는 것일 수 있습니다. <ph name="LEARN_MORE"/></translation>
 <translation id="6783857615096909676"><ph name="HANDLER_HOSTNAME"/>에서 항상 <ph name="PROTOCOL"/> 링크를 열도록 허용</translation>
+<translation id="8425450156395369987">언제든지 Brave 설정에서 검색엔진을 변경할 수 있습니다.</translation>
 <translation id="6786145470008421571">봉투 6 x 9 in</translation>
 <translation id="6786747875388722282">확장 프로그램</translation>
 <translation id="6789062271869667677">연속(긴)</translation>
@@ -3394,6 +3439,7 @@
 <translation id="6808579246645021886">공유된 탭 및 파일</translation>
 <translation id="681021252041861472">필수 입력란</translation>
 <translation id="6810899417690483278">맞춤설정 ID</translation>
+<translation id="6815861164669871832">이 탭에 관해 물어보기</translation>
 <translation id="681631578600400068">운전면허증 저장</translation>
 <translation id="6817217109584391709">자바스크립트</translation>
 <translation id="6820143000046097424">직렬 포트</translation>
@@ -3408,6 +3454,7 @@
 <translation id="6834757537110528125">이 사이트는 보안 연결을 지원하지 않습니다</translation>
 <translation id="6841864657731852591">그라비어 실린더</translation>
 <translation id="6842196666980060516">184x260mm</translation>
+<translation id="6843919992766261684">앞으로 <ph name="ISSUER"/>에서 이 이메일을 자동으로 확인하지 않습니다.</translation>
 <translation id="6844746916504777213">이 사이트 공유 안 함</translation>
 <translation id="6844998850832008753">이번에는 손 추적이 허용됨</translation>
 <translation id="976643339176907534">보안 설정 관리 버튼, Brave 설정에서 세이프 브라우징 등을 관리하려면 활성화하세요.</translation>
@@ -3415,6 +3462,7 @@
 <translation id="6852204201400771460">앱을 새로고침하시겠습니까?</translation>
 <translation id="6854691830678097752">더 빠르게 결제하려면 계정(<ph name="ACCOUNT_EMAIL"/>)에 이 CVC를 저장하세요.</translation>
 <translation id="6858034839887287663">A2x4</translation>
+<translation id="6858341433205161172"><ph name="DEVICE_NAME"/>(이 브라우저)</translation>
 <translation id="6860888819347870819">PIP 모드 입력을 요청할 수 있습니다</translation>
 <translation id="6864189428899665393">267x389mm</translation>
 <translation id="6865412394715372076">지금은 이 카드를 인증할 수 없습니다.</translation>
@@ -3459,13 +3507,13 @@
 <translation id="6924933062125062950">신분증 삭제</translation>
 <translation id="6925267999184670015">북미 B+</translation>
 <translation id="6927878187051807444">카메라 파일 및 스크린샷</translation>
-<translation id="6090573860187511325"><ph name="BEGIN_BOLD"/>기본 검색엔진을 사용하면 웹을 검색할 수 있으며 Brave 기능<ph name="END_BOLD"/>(예: 주소 표시줄 및 웹페이지의 이미지 검색)을 사용할 수 있습니다. 선택한 검색엔진에서 지원하지 않는 기능은 사용하지 못할 수도 있습니다.</translation>
 <translation id="6722453239914327220">Brave 계정에 등록된 이름입니다.</translation>
 <translation id="6935077351544118151">이제 Brave 월렛에서 포인트 카드를 자동 완성할 수 있습니다</translation>
 <translation id="6935179587384421592"><ph name="SIZE"/>입니다. 일부 사이트는 다음 방문 시 로드 속도가 느려질 수 있습니다.</translation>
 <translation id="6936976777388162184">번들 기기이므로 Kiosk &amp; Signage 업그레이드에 등록할 수 없습니다.</translation>
 <translation id="6942444979237658241">댓글 - <ph name="GROUP_NAME"/></translation>
 <translation id="6944692733090228304"><ph name="BEGIN_BOLD"/><ph name="ORG_NAME"/><ph name="END_BOLD"/>에서 관리하지 않는 사이트에 비밀번호를 입력했습니다. 계정을 안전하게 보호하려면 다른 앱과 사이트에서 동일한 비밀번호를 재사용하지 마세요.</translation>
+<translation id="6945116087771548601">다운로드로 이동</translation>
 <translation id="6948051842255602737">게임 종료, 점수는 <ph name="SCORE"/>점입니다.</translation>
 <translation id="4203796512947064623">Brave에서 구매할 때 Pix 옵션이 표시됩니다.</translation>
 <translation id="6948701128805548767">수령 방법과 요구사항을 확인하려면 주소를 선택하세요.</translation>
@@ -3475,7 +3523,6 @@
 <translation id="695140971690006676">모두 재설정</translation>
 <translation id="6954269228996542693">언어 패키지 다운로드 중... <ph name="PERCENT"/>%</translation>
 <translation id="695582302419398462">골판지(이중양면)</translation>
-<translation id="6957153644870901611">향상된 자동 완성을 사용 설정하여 더 많은 입력란을 자동으로 채우세요.</translation>
 <translation id="6957887021205513506">서버의 인증서가 위조된 것 같습니다.</translation>
 <translation id="774679539085757206">Brave 계정에서 Brave 개인 정보 보호 설정 관리</translation>
 <translation id="3446213142631997348">Brave 비밀번호 관리자가 Gmail(<ph name="EMAIL"/>)에서 이 코드를 가져올 수 있습니다. 언제든지 마음을 바꿀 수 있습니다. <ph name="IDS_AUTOFILL_GMAIL_OTP_OPT_IN_LEARN_MORE_LINK"/>.</translation>
@@ -3498,6 +3545,7 @@
 <translation id="6978236010531171013">무시하고 공유</translation>
 <translation id="6979158407327259162">Google Drive</translation>
 <translation id="6979440798594660689">음소거(기본값)</translation>
+<translation id="6979737339423435258">전체 기간</translation>
 <translation id="6983783921975806247">등록된 OID</translation>
 <translation id="6984095691972094111">새로운 언어를 배우려고 해. 어휘와 문법을 연습하는 데 도움이 되는 퀴즈를 만들어 줘.</translation>
 <translation id="698450079873764780">어려운 대화에 대비해서 역할극을 통해 대답을 연습할 수 있도록 도와줘.</translation>
@@ -3516,6 +3564,7 @@
 <translation id="7013835112918108252">마우스 잠금 및 사용을 요청할 수 있음</translation>
 <translation id="2871736177221289934">Brave에서 사용자가 기능을 사용하는 방식(예: 사용자의 요청 및 추천을 수락하거나 무시할 때의 동작)을 기록합니다.</translation>
 <translation id="7014741021609395734">확대/축소 수준</translation>
+<translation id="7016016144157344115">창 <ph name="WINDOW_NUMBER"/> · 탭 1개</translation>
 <translation id="7016992613359344582">이러한 금액 청구는 일회성이거나 반복적일 수 있으며 불분명한 방식으로 이루어질 수도 있습니다.</translation>
 <translation id="7020464868401003526">바로가기의 URL이 최대 허용 길이인 <ph name="MAX_LENGTH"/>자(영문 기준)를 초과합니다.</translation>
 <translation id="7020581144940000377">대략적인 위치 사용</translation>
@@ -3534,8 +3583,8 @@
 <translation id="7048095965575426564">European Fanfold</translation>
 <translation id="7050187094878475250"><ph name="DOMAIN"/>에 접속하려고 했지만 서버가 제시한 인증서의 유효 기간이 너무 길어서 신뢰할 수 없습니다.</translation>
 <translation id="7053983685419859001">차단</translation>
+<translation id="7054563057916451424"><ph name="DESTINATION"/>, 새 탭에서 열림</translation>
 <translation id="7054717457611655239">지금부터 파일을 <ph name="CLOUD_PROVIDER"/>에 저장하세요.</translation>
-<translation id="7057567173736333354">이미지 설명 작성</translation>
 <translation id="7058163556978339998"><ph name="BROWSER"/>에서 <ph name="ISSUER"/> 업체가 이 웹사이트 인증서를 발급했음을 확인했습니다.</translation>
 <translation id="7058774143982824355">CSV 비밀번호 파서 서비스</translation>
 <translation id="7059913660448028407">현재 사용할 수 없음</translation>
@@ -3555,6 +3604,7 @@
 <translation id="7083258188081898530">트레이 9</translation>
 <translation id="70846382339153529">OpenDocument 텍스트</translation>
 <translation id="7086090958708083563">사용자가 요청한 업로드</translation>
+<translation id="7087807086191250928">Gemini는 실수를 할 수 있습니다. 추천사항을 길게 눌러 원본 소스를 검토하고 이 정보가 정확한지 확인하세요.</translation>
 <translation id="7089745480771070611">측면 패널에서 열기</translation>
 <translation id="7090698782953528257">수학 방정식을 시각화하고 곡선의 모양을 볼 수 있도록 함수를 그래프로 나타내 줘.</translation>
 <translation id="7092087596499105699">관리자가 조직의 비공개 웹 애플리케이션에 대한 액세스를 보호하기 위해 보안 게이트웨이 커넥터를 구성했습니다. 액세스를 확인하기 위해 직장 프로필의 데이터를 사용할 수 있습니다.</translation>
@@ -3576,7 +3626,6 @@
 <translation id="7120588595737538743">다운로드 및 스크린샷</translation>
 <translation id="7124354851782353862">CVC 입력</translation>
 <translation id="7129409597930077180">이 주소로 배송할 수 없습니다. 다른 주소를 선택하세요.</translation>
-<translation id="7129809579943936035"><ph name="VALUE_PROP"/> <ph name="DETAILS"/></translation>
 <translation id="7130775116821607281">업로드 차단됨</translation>
 <translation id="7132939140423847331">관리자가 복사를 금지한 데이터입니다.</translation>
 <translation id="7134653428559514680">이 사이트에서 복사 기능은 사용하지 않는 것이 좋습니다.</translation>
@@ -3617,6 +3666,7 @@
 <translation id="7195432682252510959">결제 시 이 코드를 사용하세요. 만료일: <ph name="DATE"/></translation>
 <translation id="7195852673246414183">이 설정을 사용 설정한 후 이 탭으로 돌아와서 작성을 시작하세요</translation>
 <translation id="5870336551899264245">Brave에서 질문과 관련이 있을 수 있는 열린 탭의 페이지 콘텐츠와 URL을 Brave에 자동으로 전송하여 더욱 맞춤화된 대답을 제공합니다. Brave은 작업 중인 창의 탭만 공유합니다.</translation>
+<translation id="5858078029174489466">이 기기에 저장하면 Brave에서 구매 시 이 카드를 자동 완성합니다.</translation>
 <translation id="7199278868241956094">Oficio</translation>
 <translation id="2540471381262404386">Brave을 시스템 기본 브라우저로 설정</translation>
 <translation id="7210863904660874423"><ph name="HOST_NAME"/>에서 보안 기준을 준수하지 않습니다.</translation>
@@ -3639,7 +3689,6 @@
 <translation id="7240120331469437312">인증서 대상 대체 이름</translation>
 <translation id="7243010569062352439"><ph name="PASSWORDS"/>; <ph name="SIGNIN_DATA"/></translation>
 <translation id="7243771829620208687">RA0</translation>
-<translation id="7244061187185055290">무엇을 검색하고자 하는지 간단히 설명해 주세요.</translation>
 <translation id="7247459554233215758">카드 세부정보를 탭하여 결제에 추가합니다.</translation>
 <translation id="7250174481516136841">카드 혜택에 관해 <ph name="BEGIN_LINK"/>자세히 알아보기<ph name="END_LINK"/></translation>
 <translation id="7251437084390964440">네트워크 설정이 ONC 표준을 준수하지 않습니다. 일부 설정을 가져오지 못했을 수도 있습니다.
@@ -3708,7 +3757,6 @@
 <translation id="7372526636730851647">사진(유광)</translation>
 <translation id="7372973238305370288">검색결과</translation>
 <translation id="7374461526650987610">프로토콜 핸들러</translation>
-<translation id="3898257577441589237">나 또는 다른 사용자가 기기에 설치한 인증서로 인해 이 문제가 발생할 수 있습니다. 이 인증서는 네트워크를 모니터링하고 가로막는 데 사용되는 것으로 알려져 있으며, Brave에서 신뢰하지 않습니다. 학교나 회사 네트워크에서 발생하는 합법적인 모니터링도 존재합니다. 사용자가 멈출 수는 없더라도 모니터링이 이뤄지고 있다는 사실을 Brave에서는 알립니다. 모니터링은 웹에 액세스하는 모든 브라우저 또는 애플리케이션에서 이뤄집니다.</translation>
 <translation id="73750335798090836">보안을 강화하려면 여행 및 신원 확인 문서와 같은 민감한 정보를 사용할 때 항상 지문, 얼굴 인식 또는 기타 화면 잠금을 사용하세요</translation>
 <translation id="7375532151824574023">{NUM_COOKIES,plural, =0{허용된 사이트 없음}=1{허용된 사이트 1개}other{허용된 사이트 #개}}</translation>
 <translation id="7375818412732305729">파일 첨부됨</translation>
@@ -3716,7 +3764,6 @@
 <translation id="7377249249140280793"><ph name="RELATIVE_DATE"/> - <ph name="FULL_DATE"/></translation>
 <translation id="7378594059915113390">미디어 컨트롤</translation>
 <translation id="7378810950367401542">/</translation>
-<translation id="3173824377856109157">Brave은 일반적인 자동 완성에서 놓치기 쉬운 복잡한 필드도 자동으로 완성해 줍니다</translation>
 <translation id="7380398842872229465">10x15인치</translation>
 <translation id="7381551826960739226">양식에 보안 연결이 사용되지 않아 자동 결제 수단 채우기가 사용 중지되었습니다.</translation>
 <translation id="7382980704744807223">의심스러운 파일</translation>
@@ -3756,7 +3803,7 @@
 <translation id="7425037327577270384">글쓰기 도우미</translation>
 <translation id="7426745633088095666">공유된 탭</translation>
 <translation id="7429429656042611765">Executive</translation>
-<translation id="288933326661929857">Brave에서 결제 정보를 입력할 수 있도록 본인임을 인증하세요.</translation>
+<translation id="7430649113830485349">주요 작업 검토</translation>
 <translation id="7437289804838430631">연락처 정보 추가</translation>
 <translation id="7441627299479586546">잘못된 정책 주체</translation>
 <translation id="7442389976360981500">손 추적을 허용하시겠습니까?</translation>
@@ -3768,6 +3815,7 @@
 <translation id="7451311239929941790">이 문제를 <ph name="BEGIN_LINK"/>자세히 알아보기<ph name="END_LINK"/></translation>
 <translation id="745208957946308667">공룡 게임입니다, 스페이스바를 눌러 플레이하세요</translation>
 <translation id="7453032093368223821">기타 데이터 관리</translation>
+<translation id="4065553278464642148">이 서버가 Brave이나 웹 트래픽 암호화를 위한 시스템 구성에서 신뢰하지 않는 보안 인증서를 사용하고 있기 때문에 <ph name="DOMAIN"/>임을 입증할 수 없습니다. 설정이 잘못되었거나 공격자가 연결을 가로채고 있기 때문일 수 있습니다. <ph name="BEGIN_VIEW_CERTIFICATE_LINK"/>인증서 보기<ph name="END_VIEW_CERTIFICATE_LINK"/></translation>
 <translation id="7454377933424667109">Cloud 계정</translation>
 <translation id="745640750744109667">A0x3</translation>
 <translation id="7463068149674892185">이 작업은 권장되지 않습니다</translation>
@@ -3793,7 +3841,7 @@
 <translation id="7490622939531327327">스마트 양식 작성</translation>
 <translation id="7495528107193238112">이 콘텐츠는 차단되어 있습니다. 문제를 해결하려면 사이트 소유자에게 문의하세요.</translation>
 <translation id="1314010941893038514">Brave에서 구매할 때 전자 지갑 및 Pix 옵션이 표시됩니다.</translation>
-<translation id="7500917112031739411">그룹별로 표시</translation>
+<translation id="7499684925421947861"><ph name="ACTOR_NAME"/>에서 나를 대신하여 <ph name="DOMAIN"/>에 로그인하도록 허용하시겠습니까?</translation>
 <translation id="7501663406926337752">조직에서 신고한 사이트입니다</translation>
 <translation id="7502044688973049724">내 정보를 관리</translation>
 <translation id="7506748477220312995">추천 항목의 출처</translation>
@@ -3834,9 +3882,11 @@
 <translation id="7559278538486662777">이 앱은 크기를 조절할 수 없습니다.</translation>
 <translation id="7561202748196702434">분리 모드에서 탐색</translation>
 <translation id="7561784249784255101">디지털 다용도 디스크</translation>
+<translation id="5304100303568917877"><ph name="ORG_NAME"/> 계정에 액세스할 수 없게 되거나 신원 도용이 발생할 수도 있습니다. 따라서 지금 비밀번호를 변경하는 것이 좋습니다.</translation>
 <translation id="7567204685887185387">이 서버가 <ph name="DOMAIN"/>임을 입증할 수 없으며 서버의 보안 인증서가 부정한 방식으로 발행되었을 수 있습니다. 서버를 잘못 설정했거나 불법 사용자가 연결을 가로채고 있기 때문일 수 있습니다.</translation>
 <translation id="8661288256654172117">Brave이 <ph name="APP_NAME"/>에서 비밀번호를 입력하려고 합니다.</translation>
 <translation id="7569072768465750771">{COUNT,plural, =0{없음}=1{이 기기의 탭 1개}other{이 기기의 탭 #개}}</translation>
+<translation id="6386821459680628976">Brave에서 신용카드를 삭제하시겠습니까?</translation>
 <translation id="7569983096843329377">검정색</translation>
 <translation id="7570524564113479209">Brave 월렛에 저장된 신분증 업데이트</translation>
 <translation id="7570862164055912832">리드레스 번호</translation>
@@ -3851,7 +3901,6 @@
 <translation id="7584287158780898016">가격 추적 알림 사용 설정</translation>
 <translation id="7586676035079382730">알림이 허용되지 않음</translation>
 <translation id="7588707273764747927">전송</translation>
-<translation id="8492508688553753267">Brave 계정에 <ph name="BEGIN_LINK_GAA"/>Gemini 앱 활동<ph name="END_LINK_GAA"/>이 남아 있을 수도 있습니다.</translation>
 <translation id="7591288787774558753">기밀 콘텐츠를 공유하시겠습니까?</translation>
 <translation id="7591636454931265313"><ph name="EMBEDDED_URL"/>에서 <ph name="TOP_LEVEL_URL"/>의 쿠키 및 사이트 데이터를 사용하려고 합니다.</translation>
 <translation id="7592362899630581445">서버의 인증서가 이름 제약 조건을 위반합니다.</translation>
@@ -3880,9 +3929,9 @@
 <translation id="7631072086707140121">URL은 https여야 합니다.</translation>
 <translation id="7633909222644580952">성능 데이터 및 비정상 종료 보고서</translation>
 <translation id="7634963626477752453"><ph name="FOLDER_NAME"/> 폴더에 저장되었습니다.</translation>
-<translation id="6386821459680628976">Brave에서 신용카드를 삭제하시겠습니까?</translation>
 <translation id="7637586430889951925">{COUNT,plural, =0{없음}=1{계정에 비밀번호가 1개 저장되어 있음(<ph name="DOMAIN_LIST"/>)}other{계정에 비밀번호가 #개 저장되어 있음(<ph name="DOMAIN_LIST"/>)}}</translation>
 <translation id="7638605456503525968">직렬 포트</translation>
+<translation id="7644100755247241229">Brave 월렛을 사용하여 친구 및 비즈니스에 Pix 송금</translation>
 <translation id="8275603180424408640">방금 사용한 비밀번호가 정보 유출로 인해 노출된 것으로 확인됩니다. 지금 바로 비밀번호를 변경하는 것이 좋습니다.</translation>
 <translation id="7647206758853451655">인쇄 품질</translation>
 <translation id="7648133459447652947">커서를 표시하려면 앱을 전환하거나, 페이지를 새로고침하거나, 뒤로 돌아가세요.</translation>
@@ -3897,6 +3946,7 @@
 <translation id="7658239707568436148">취소</translation>
 <translation id="7659327900411729175">봉투 Kaku 8</translation>
 <translation id="766014026101194726">{0,plural, =1{관리자 정책에 의해 이 파일의 업로드가 차단되었습니다.}other{관리자 정책에 의해 파일 #개의 업로드가 차단되었습니다.}}</translation>
+<translation id="7660909719765799166">계정 로그인으로 이동</translation>
 <translation id="7661440329832413796">Python 코딩 방법을 배울 수 있게 도와줘.</translation>
 <translation id="7662298039739062396">확장 프로그램에서 관리되는 설정</translation>
 <translation id="7662911501613893058"><ph name="USER_DISPLAY_NAME"/>님이 그룹을 나갔습니다.</translation>
@@ -3911,6 +3961,7 @@
 <translation id="7675756033024037212">스크롤 및 확대/축소가 허용되지 않음</translation>
 <translation id="7676643023259824263">클립보드 텍스트 <ph name="TEXT"/> 검색</translation>
 <translation id="7676840398262504532">조직에서 복사 작업을 모니터링하고 있습니다.</translation>
+<translation id="767806704757698045">지원되는 사이트에서만 작동합니다.</translation>
 <translation id="7678730592635586336">동영상 다시 촬영</translation>
 <translation id="7679287273775285018">전자 지갑으로 결제</translation>
 <translation id="4628681623692678085">Brave 설정에서 방문 기록 보기 및 관리</translation>
@@ -3942,6 +3993,7 @@
 <translation id="7716147886133743102">관리자가 차단함</translation>
 <translation id="7716375162095500223">아직 업로드 또는 무시되지 않음</translation>
 <translation id="7716424297397655342">이 사이트를 캐시에서 로드할 수 없음</translation>
+<translation id="7717821180424994530">가입되지 않음</translation>
 <translation id="7718626066800460799">스캔 항목을 저장할 수 없음</translation>
 <translation id="772128550427553158">CVC는 카드 앞면에 있습니다.</translation>
 <translation id="7724603315864178912">잘라내기</translation>
@@ -3959,6 +4011,7 @@
 <translation id="921286857694606205">Brave의 글꼴 크기 및 서체 맞춤설정</translation>
 <translation id="7752995774971033316">관리되지 않음</translation>
 <translation id="7755624218968747854">기본 롤</translation>
+<translation id="3027500266970040515">Brave 월렛에 저장하면 Brave에서 구매 시 이 카드를 자동 완성합니다.</translation>
 <translation id="7758069387465995638">방화벽이나 바이러스 백신 소프트웨어가 연결을 차단했을 수 있습니다.</translation>
 <translation id="7759147511335618829">MIDI 기기 제어 및 다시 프로그래밍</translation>
 <translation id="7759809451544302770">선택사항</translation>
@@ -3970,6 +4023,7 @@
 <translation id="7765158879357617694">이동</translation>
 <translation id="7766518757692125295">스커트</translation>
 <translation id="776749070095465053">패브릭</translation>
+<translation id="7770247511810814330">권한 삭제</translation>
 <translation id="7772659560036894129">제품 이름</translation>
 <translation id="7773005668374414287">같은 순서로 인쇄면이 위를 향하게</translation>
 <translation id="7779418012194492374"><ph name="DEVICE_NAME"/>의 액세스 권한 취소</translation>
@@ -3984,6 +4038,7 @@
 <translation id="7791543448312431591">추가</translation>
 <translation id="7798389633136518089">클라우드 소스에서 정책을 설정하지 않아 무시되었습니다.</translation>
 <translation id="7800304661137206267">메시지 인증(<ph name="MAC"/>)과 키 교환 메커니즘(<ph name="KX"/>)을 설정하고 <ph name="CIPHER"/>을(를) 사용하여 연결이 암호화되어 있습니다.</translation>
+<translation id="780228007282527248">탭 또는 이미지를 추가하여 검색을 개선하세요.</translation>
 <translation id="7802523362929240268">정상적인 사이트</translation>
 <translation id="7802989406998618639">은행에서 본인 인증을 할 수 있도록 <ph name="SIDE_OF_CARD"/>의 <ph name="NUMBER_OF_DIGITS"/>자리 보안 코드를 입력하세요.</translation>
 <translation id="780301667611848630">나중에</translation>
@@ -3993,7 +4048,6 @@
 <translation id="780756914888723112">이 정책은 규칙당 최대 <ph name="MAX_HEADERS_PER_RULE_LIMIT"/>개 헤더를 허용합니다. 규칙당 첫 <ph name="MAX_HEADERS_PER_RULE_LIMIT"/>개 헤더만 사용됩니다.</translation>
 <translation id="7810410097247356677">다음번에 더 빠르게 결제할 수 있도록 기기에 카드와 암호화된 보안 코드를 저장하세요.</translation>
 <translation id="7812922009395017822">Mir</translation>
-<translation id="4670564340385807132">Brave에서 추천검색어를 삭제하시겠습니까?</translation>
 <translation id="781440967107097262">클립보드를 공유하시겠습니까?</translation>
 <translation id="7814857791038398352">Microsoft OneDrive</translation>
 <translation id="7815352264092918456">용지(일반)</translation>
@@ -4030,6 +4084,7 @@
 <translation id="7885670691503039914">사이트에서 가격이 인하되면 이메일 알림을 받게 됩니다. 페이지가 <ph name="LAST_BOOKMARKS_FOLDER"/> 북마크 폴더에 저장됩니다.</translation>
 <translation id="7887683347370398519">CVC를 확인한 후 다시 시도하세요.</translation>
 <translation id="7887885240995164102">PIP 모드 시작</translation>
+<translation id="7888219259712865185">google.com과 같은 이메일 제공업체에서 이메일 주소를 확인할 수 있으므로 내가 직접 받은편지함을 확인할 필요가 없습니다.</translation>
 <translation id="7888367499748383555">수수료 없음, 연이율 최저 0%(자격 요건에 따라 다름)</translation>
 <translation id="7888575728750733395">인쇄 렌더링 인텐트</translation>
 <translation id="7890748547282909375">스크린샷을 저장하려면 Microsoft OneDrive에 로그인하세요.</translation>
@@ -4038,7 +4093,6 @@
 <translation id="7892865709991296481">결제 설정</translation>
 <translation id="7894280532028510793">철자가 올바르다면 <ph name="BEGIN_LINK"/>네트워크 진단을 실행<ph name="END_LINK"/>해 보세요.</translation>
 <translation id="7901831439558593470">봉투 7 x 9 in</translation>
-<translation id="4362225295386962644">비밀번호를 사용하면 온라인에 비밀번호가 게시된 경우 Brave에서 경고를 표시합니다. 이렇게 하면 비밀번호 및 사용자 이름이 암호화되어 Brave을 포함해 누구도 읽을 수 없습니다.</translation>
 <translation id="7906177144646315659">{NUM_HOURS,plural, =1{1시간 전 생성됨}other{{NUM_HOURS}시간 전 생성됨}}</translation>
 <translation id="7908648876066812348">가상 카드 사용 설정 중</translation>
 <translation id="3733419689526948053"><ph name="RUN_CHROME_SAFETY_CHECK_FOCUSED_FRIENDLY_MATCH_TEXT"/>, Tab과 Enter를 차례로 눌러 설정의 Brave 안전 확인 페이지로 이동</translation>
@@ -4046,6 +4100,7 @@
 <translation id="7911651285409665023">닫고 '<ph name="TAB_TITLE"/>'(으)로 돌아가기</translation>
 <translation id="7912924955815015552">Safari에서 가져온 북마크</translation>
 <translation id="7916162853251942238">Flexo 베이스</translation>
+<translation id="7916802424606434188">새 창에서 창 <ph name="WINDOW_INDEX"/>(탭 <ph name="NUM_TABS"/>개) 열기</translation>
 <translation id="791698251820376781">조직에서 로그인을 허용하지 않음</translation>
 <translation id="4734500727862452300">입력한 양식뿐만 아니라 조회한 페이지에서 티켓, 이벤트, 기타 정보를 저장합니다. 그런 다음 이벤트 티켓, 포인트 카드와 같은 패스에 빠르게 액세스합니다. 저장된 정보는 내 기기 및 Brave 제품 전반에 표시될 수 있습니다.</translation>
 <translation id="7930282586031445870">선구매 후지불 서비스 약관 화면이 닫혔습니다.</translation>
@@ -4079,7 +4134,6 @@
 <translation id="7961015016161918242">사용하지 않음</translation>
 <translation id="7961493403319780137">이 기능 자세히 알아보기 - Gmail의 인증 코드 자동 완성</translation>
 <translation id="7962467575542381659">플랫폼 머신</translation>
-<translation id="5335890850142030688">Brave이 지원되는 사이트에서 더 이상 이 이메일을 자동으로 확인하지 않습니다.</translation>
 <translation id="7966803981046576691">작업 계정 유형</translation>
 <translation id="7967973398323409409">자동 완성된 정보는 누구에게도 공개되지 않습니다</translation>
 <translation id="79682505114836835">"<ph name="VALUE"/>" 값은 유효하지 않은 16진수 색상입니다.</translation>
@@ -4091,7 +4145,6 @@
 <translation id="7979463492896063081">{TIME_DIMENSION,plural, =0{<ph name="TIME_COUNT"/>분 전}=1{<ph name="TIME_COUNT"/>시간 전}other{<ph name="TIME_COUNT"/>일 전}}</translation>
 <translation id="798134797138789862">가상 현실 기기 및 데이터의 사용을 요청할 수 있음</translation>
 <translation id="7983569303268727247">정보 입력 중</translation>
-<translation id="8896585555528145662">현재 <ph name="SITE"/>에서 Brave이 처리할 수 없는 암호화된 자격증명 정보를 전송했기 때문에 방문할 수 없습니다. 네트워크 오류와 공격은 대부분 일시적이므로 잠시 후 페이지가 정상화될 것입니다.</translation>
 <translation id="7986319120639858961"><ph name="CARD_TITLE"/> <ph name="TIME"/> <ph name="BOOKMARKED"/> <ph name="TITLE"/> <ph name="DOMAIN"/></translation>
 <translation id="7987087088851949178">할부 결제를 지원하는 선구매 후지불 발급기관 목록이 전체 높이로 열렸습니다.</translation>
 <translation id="7990290316254726169">HTTPS를 지원하지 않는 사이트이며 현재 격리 모드를 사용하고 있기 때문에 이 경고가 표시되었습니다. <ph name="BEGIN_LEARN_MORE_LINK"/>이 경고에 대해 자세히 알아보기<ph name="END_LEARN_MORE_LINK"/></translation>
@@ -4101,7 +4154,6 @@
 <translation id="7995512525968007366">지정되지 않음</translation>
 <translation id="7997855386298213183">공유된 탭</translation>
 <translation id="7999482381722829925">방별로 우선순위를 정하고 놓치기 쉬운 부분을 명시해서 대청소 체크리스트를 만들어 줘.</translation>
-<translation id="4065553278464642148">이 서버가 Brave이나 웹 트래픽 암호화를 위한 시스템 구성에서 신뢰하지 않는 보안 인증서를 사용하고 있기 때문에 <ph name="DOMAIN"/>임을 입증할 수 없습니다. 설정이 잘못되었거나 공격자가 연결을 가로채고 있기 때문일 수 있습니다. <ph name="BEGIN_VIEW_CERTIFICATE_LINK"/>인증서 보기<ph name="END_VIEW_CERTIFICATE_LINK"/></translation>
 <translation id="800218591365569300">다른 탭이나 프로그램을 종료하여 메모리를 확보하세요.</translation>
 <translation id="8002230960325005199">새 탭에서 관련 사이트 보기</translation>
 <translation id="8003046808285812021">“<ph name="SEARCH_TERMS"/>”</translation>
@@ -4130,13 +4182,11 @@
 <translation id="8063875539456488183">가격 저장 및 추적</translation>
 <translation id="8065767681506419412">이 정책은 현재 플랫폼(<ph name="TYPE_LIST"/>)에서 지원되지 않는 데이터 유형을 지정합니다.</translation>
 <translation id="8066225060526005217">쿠키 설정에서 관리</translation>
-<translation id="5442778523450464826">사기성 사이트에 비밀번호를 입력했습니다. Brave이 계정 보호를 도와드립니다. 비밀번호를 변경하고 계정 보안 위험에 관해 Brave에 알리려면 계정 보호를 클릭하세요.</translation>
 <translation id="8070439594494267500">앱 아이콘</translation>
 <translation id="8075588646978457437">접착지</translation>
 <translation id="7738019368151747786">빠르게 새 Brave 시트 만들기</translation>
 <translation id="8075898834294118863">사이트 설정 관리</translation>
 <translation id="8076492880354921740">탭</translation>
-<translation id="546884209099464360">Brave 계정의 내 활동(<ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/>)에 방문 기록이 다른 형식(<ph name="BEGIN_LINK_GAA"/>Gemini 앱 활동<ph name="END_LINK_GAA"/>)으로 남아 있을 수도 있습니다.</translation>
 <translation id="8077465698530018904">선택한 영역 삭제</translation>
 <translation id="8077669823243888800">봉투 Chinese #8</translation>
 <translation id="8078006011486731853">{0,plural, =1{기밀 파일을 업로드하시겠습니까?}other{기밀 파일을 업로드하시겠습니까?}}</translation>
@@ -4188,6 +4238,7 @@
 <translation id="8163468049564974856">자동 완성을 사용 설정하여 온라인에서 안전하게 결제하세요. 카드 세부정보는 Brave 월렛에 암호화되어 저장됩니다.</translation>
 <translation id="8163866351304776260">왼쪽 4공 펀칭</translation>
 <translation id="8164078261547504572">가격이 인하되면 이메일을 받고 싶으신가요?</translation>
+<translation id="8421788092011022584">Brave 계정에 내 <ph name="BEGIN_LINK_GAA"/>Gemini 기록<ph name="END_LINK_GAA"/>이 남아 있을 수도 있습니다.</translation>
 <translation id="8169175551046720804">"<ph name="DATA_CONTROLS_KEYS"/>" 키는 동일한 사전에 설정할 수 없습니다.</translation>
 <translation id="8172809706700703589">여행 준비물 목록을 만들어 줘</translation>
 <translation id="8174047975335711832">기기 정보</translation>
@@ -4195,7 +4246,6 @@
 <translation id="4351627595884993315">로그인되어 있는 경우 Brave에서 Brave 계정에 카드를 저장할지 묻는 메시지가 표시됩니다. 설정에서 이 동작을 변경할 수 있습니다.</translation>
 <translation id="8176440868214972690">기기 관리자가 다음 웹사이트로 설정 또는 정책과 같은 정보를 전송했습니다.</translation>
 <translation id="818254048113802060">{0,plural, =1{콘텐츠로 인해 <ph name="FILE_NAME"/> 파일이 차단되었습니다}other{콘텐츠로 인해 파일 <ph name="FILE_COUNT"/>개가 차단되었습니다}}</translation>
-<translation id="4272901805803707638">언제든지 Brave 설정에서 검색엔진을 변경할 수 있습니다. 원하는 검색엔진이 표시되지 않으면 해당 사이트에서 검색을 수행할 수 있습니다. Brave 설정에서 최근 방문한 검색엔진으로 표시되며 기본 검색엔진으로 설정할 수 있습니다.</translation>
 <translation id="8188830160449823068">IBAN이 기기에만 저장됨</translation>
 <translation id="8189557652711717875">선택한 검색엔진은 주소 표시줄 및 웹페이지의 이미지 검색과 같은 기능에 사용됩니다.</translation>
 <translation id="8190193880870196235">확장 프로그램에서 관리</translation>
@@ -4205,10 +4255,12 @@
 <translation id="8199437620497683918">광디스크(유광)</translation>
 <translation id="8202097416529803614">주문 요약</translation>
 <translation id="8202370299023114387">충돌</translation>
+<translation id="912225951896594871">Brave 검색 패널</translation>
 <translation id="8208363704094329105">300x400mm</translation>
 <translation id="8208629719488976364">인쇄하는 페이지의 콘텐츠와 프린터 정보가 분석을 위해 Google Cloud 또는 서드 파티로 전송됩니다. 예를 들어, 민감한 정보를 찾기 위해 내용을 스캔할 수 있으며 회사 정책에 따라 보관되어 관리자가 볼 수도 있습니다.</translation>
 <translation id="8210490490377416373">정책 이름 선택</translation>
 <translation id="8211406090763984747">이 연결은 안전합니다.</translation>
+<translation id="8213803874191593803">{NUM_SOURCES,plural, =1{외 소스 1개}other{외 소스 #개}}</translation>
 <translation id="8213853114485953510">JIS Exec</translation>
 <translation id="8216640997712497593">14x18인치</translation>
 <translation id="8218327578424803826">지정된 위치:</translation>
@@ -4272,6 +4324,7 @@
 <translation id="8298399736867690281">카드가 기기에만 저장됨</translation>
 <translation id="8300302621078931927">Brave 월렛에 안전하게 신분증 저장하기</translation>
 <translation id="8301894345671534559">코드 입력</translation>
+<translation id="830342764194666561">사이트 설정 변경됨</translation>
 <translation id="830498451218851433">폴드 하프</translation>
 <translation id="830868413617744215">베타</translation>
 <translation id="8310477433309274098">수수료 없음, 연이율 최저 0%</translation>
@@ -4280,7 +4333,6 @@
 <translation id="8316555157357957253">지금 사용 중</translation>
 <translation id="8319414634934645341">확장된 키 사용</translation>
 <translation id="831997045666694187">저녁</translation>
-<translation id="8425450156395369987">언제든지 Brave 설정에서 검색엔진을 변경할 수 있습니다.</translation>
 <translation id="8321476692217554900">알림</translation>
 <translation id="8323505966575306467">비밀번호 보안 강화</translation>
 <translation id="832547548543012337">여권 삭제</translation>
@@ -4292,6 +4344,7 @@
 <translation id="833935588477667012"><ph name="FIELD_LABEL"/>, 필수</translation>
 <translation id="8339463238135163999"><ph name="DESCRIPTION"/><ph name="SEPARATOR"/><ph name="TIMESTMAP"/></translation>
 <translation id="8340095855084055290"><ph name="EXPIRATION_YEAR"/>/<ph name="EXPIRATION_MONTH"/></translation>
+<translation id="8340798050747465939">가입됨, 세부정보 없음</translation>
 <translation id="8344776605855290140">가상 카드 등록이 전체 높이로 열림</translation>
 <translation id="834805203690963649">공격자는 사용자가 사이트에서 보내거나 받는 정보를 보고 변경할 수 있습니다.</translation>
 <translation id="8349305172487531364">북마크바</translation>
@@ -4312,6 +4365,7 @@
 <translation id="8371841335382565017">전송 기기 목록 표시</translation>
 <translation id="8371889962595521444">맞춤 루트 인증서</translation>
 <translation id="8374636051559112948">다양함</translation>
+<translation id="2790916299775928255">Brave 검색 측면 패널</translation>
 <translation id="8377507422902936905">주문</translation>
 <translation id="837840316697671463">기기에서 파일을 찾을 수 없는 경우 <ph name="CLOUD_PROVIDER"/>에서 파일을 찾으세요.</translation>
 <translation id="8378714024927312812">조직에서 관리</translation>
@@ -4331,6 +4385,7 @@
 <translation id="15931837016421186">Brave 설정에서 내가 동기화하는 정보 관리</translation>
 <translation id="8405621913275228683">알 수 없는 오류로 인해 스캔 항목이 손실되었습니다.</translation>
 <translation id="8406071103346257942">비밀번호 입력 시 화면 잠금 사용 중지</translation>
+<translation id="8407618705357144341">Microsoft Entra 가입:</translation>
 <translation id="8409413588194360210">결제 핸들러</translation>
 <translation id="8410956920192583322">월별 또는 4회 할부</translation>
 <translation id="8412145213513410671">비정상 종료(<ph name="CRASH_COUNT"/>회)</translation>
@@ -4358,7 +4413,6 @@
 <translation id="8446884382197647889">자세히 알아보기</translation>
 <translation id="8449036207308062757">저장용량 관리</translation>
 <translation id="8449155699563577224">17x24인치</translation>
-<translation id="8449513475775663994">인증된 이메일을 삭제하시겠습니까?</translation>
 <translation id="8449836157089738489">새로운 탭 그룹에서 모두 열기</translation>
 <translation id="8451518040456311377">신원 확인 문서 저장 및 자동 완성</translation>
 <translation id="1785963607001474601">관리자는 프로필과 브라우저를 원격으로 변경하고, 보고를 통해 브라우저에 대한 정보를 분석하고, 기타 필요한 작업을 수행할 수 있습니다. 이 기기의 활동은 Brave 외부에서도 관리할 수 있습니다.  <ph name="BEGIN_LINK"/>자세히 알아보기<ph name="END_LINK"/></translation>
@@ -4390,7 +4444,6 @@
 <translation id="8513580896341796021">다운로드가 시작되었습니다. 확인하려면 |<ph name="ACCELERATOR"/>| 키를 누르세요.</translation>
 <translation id="8515544520486085367">결제 자동 완성</translation>
 <translation id="8519753333133776369">관리자가 허용한 HID 기기</translation>
-<translation id="1426902392270366682">Brave을 통해 Brave 계정을 보호하고 비밀번호를 변경할 수 있습니다.</translation>
 <translation id="8523574453888018351">새로운 언어 가르쳐 줘</translation>
 <translation id="852450791482410042">지금 결제</translation>
 <translation id="8533411848724153701">Gemini</translation>
@@ -4404,8 +4457,8 @@
 <translation id="8541579497401304453">전화를 걸어 비즈니스와 연결하세요</translation>
 <translation id="8542014550340843547">하단 트리플 스테이플</translation>
 <translation id="8542617028204211143">SRA0</translation>
-<translation id="907470742420136113">Brave에서 결제 수단 입력 설정을 수정하려고 합니다.</translation>
 <translation id="8544303911974837265">폴리에스테르</translation>
+<translation id="8545237556624168656">이 기능을 사용하려면 이메일 계정에 로그인해야 합니다.</translation>
 <translation id="854548366864113872">높은 가격 옵션</translation>
 <translation id="854583198371106098"><ph name="ATTRIBUTE_VALUE"/>  <ph name="BEGIN_NEW"/>New<ph name="END_NEW"/></translation>
 <translation id="8546254312340305428">업로드 사유 입력(필수)</translation>
@@ -4419,11 +4472,12 @@
 <translation id="8559762987265718583">기기의 날짜와 시간(<ph name="DATE_AND_TIME"/>)이 잘못되어 <ph name="BEGIN_BOLD"/><ph name="DOMAIN"/><ph name="END_BOLD"/>에 대한 비공개 연결을 설정할 수 없습니다.</translation>
 <translation id="8564182942834072828">별도 문서/모으지 않은 사본</translation>
 <translation id="8564466070529550495">현재 가상 카드를 사용할 수 없습니다. 나중에 다시 시도해 주세요.</translation>
-<translation id="6357650538613458024">Brave 서버에서 데이터를 안전하게 처리하여 Brave이 복잡한 양식을 더 잘 이해하고 작성할 수 있도록 지원합니다. 사용자 정보는 비공개로 유지되며 누구도 검토하지 않습니다.</translation>
+<translation id="4764754838347156633">다른 사이트에서 비밀번호를 재사용했다면 <ph name="BEGIN_BOLD"/><ph name="ORG_NAME"/><ph name="END_BOLD"/> 비밀번호를 재설정하는 것이 좋습니다.</translation>
 <translation id="8574570240981266561">항목이 삭제되었습니다.</translation>
 <translation id="8577192028579836704">모든 옵션은 일반적으로 <ph name="TYPICAL_PRICE"/>입니다</translation>
 <translation id="8577348305244205642">가상 카드 사용할 수 없음</translation>
 <translation id="8579000896558714521">키보드 재정의</translation>
+<translation id="531351359448899534">비밀번호 관리자와 같은 Brave 서비스를 사용하여 로그인함</translation>
 <translation id="8581064022803799721">페이지가 <ph name="LAST_BOOKMARKS_FOLDER"/>에 저장되어 있습니다.</translation>
 <translation id="858637041960032120">번호 추가</translation>
 <translation id="8587100480629037893">손 추적이 허용되지 않음</translation>
@@ -4499,7 +4553,6 @@
 <translation id="8734529307927223492">내 <ph name="DEVICE_TYPE"/>은(는) <ph name="MANAGER"/>에서 관리합니다</translation>
 <translation id="8736059027199600831">30x40인치</translation>
 <translation id="8737685506611670901"><ph name="REPLACED_HANDLER_TITLE"/> 대신 <ph name="PROTOCOL"/> 링크 열기</translation>
-<translation id="6326805297893828864">보안 연결을 설정하려면 시계가 올바로 설정되어 있어야 합니다. 웹사이트가 자신을 식별하는 데 사용하는 인증서가 특정 기간에만 유효하기 때문입니다. 기기의 시계가 잘못 설정되어 Brave에서 이 인증서를 확인할 수 없습니다.</translation>
 <translation id="8740359287975076522"><ph name="HOST_NAME"/>의 &lt;abbr id="dnsDefinition"&gt;DNS 주소&lt;/abbr&gt;를 찾을 수 없습니다. 문제를 진단하는 중입니다.</translation>
 <translation id="874918643257405732">현재 탭을 북마크에 추가</translation>
 <translation id="8749274696886550762">이 사이트는 안전하지 않은 것 같습니다</translation>
@@ -4512,6 +4565,7 @@
 <translation id="8759274551635299824">만료된 카드입니다.</translation>
 <translation id="87601671197631245">이 사이트에서는 오래된 보안 설정을 사용하므로 개인정보(예: 비밀번호, 메시지 또는 신용카드)를 이 사이트로 전송할 경우 정보가 유출될 수도 있습니다.</translation>
 <translation id="8762871163452985706">주석 실행취소됨</translation>
+<translation id="8762944800272172913">Gemini 채팅을 열 수 없습니다.</translation>
 <translation id="8763676559028782284">{COUNT,plural, =1{<ph name="DEVICE_NAME"/>에서 링크 전송됨}other{<ph name="DEVICE_NAME"/>에서 링크 #개 전송됨}}</translation>
 <translation id="8763927697961133303">USB 기기</translation>
 <translation id="8766943070169463815">보안 결제 사용자 인증 정보 승인 시트가 열림</translation>
@@ -4530,7 +4584,6 @@
 <translation id="8790007591277257123">삭제 다시 실행(&amp;R)</translation>
 <translation id="8790668801880409584">여행 정보 저장 및 자동 완성</translation>
 <translation id="8792272652220298572">플라스틱(유광)</translation>
-<translation id="5304100303568917877"><ph name="ORG_NAME"/> 계정에 액세스할 수 없게 되거나 신원 도용이 발생할 수도 있습니다. 따라서 지금 비밀번호를 변경하는 것이 좋습니다.</translation>
 <translation id="8792626944327216835">마이크</translation>
 <translation id="9156291179464624174"><ph name="ENROLLMENT_DOMAIN"/>에서 브라우저에 Brave Enterprise 커넥터를 사용 설정했습니다. 커넥터가 내 데이터 중 일부에 액세스할 수 있습니다.</translation>
 <translation id="8796062699363039080"><ph name="OPERATING_SYSTEM"/> 설정</translation>
@@ -4538,6 +4591,7 @@
 <translation id="8800034312320686233">사이트가 작동하지 않나요?</translation>
 <translation id="8803251172194676606">맞춤형 피트니스 루틴을 설계해 줘</translation>
 <translation id="8803526663383843427">켜졌을 때</translation>
+<translation id="8804164990146287819">개인정보처리방침</translation>
 <translation id="8805819170075074995">목록 항목 '<ph name="LANGUAGE_ID"/>': SpellcheckLanguage 정책에도 포함되었기 때문에 항목이 무시되었습니다.</translation>
 <translation id="8806696968588872703">플라스틱(새틴)</translation>
 <translation id="8807160976559152894">각 페이지 뒤에 트림</translation>
@@ -4559,14 +4613,12 @@
 <translation id="883848425547221593">기타 북마크</translation>
 <translation id="8842351563145134519">터치하여 입력할 수 있는 결제 수단이 절반 높이로 열렸습니다.</translation>
 <translation id="884264119367021077">배송지 주소</translation>
-<translation id="5917968343741192617">Brave이 양식을 더 잘 이해하고, 더 빠르게 자동 완성을 제공할 수 있습니다</translation>
 <translation id="8845586173202501576">포모도로 기법과 간격 반복을 사용해 곧 있을 시험에 대비하는 7일 공부 일정표를 만들어 줘. 시험 전날 벼락치기하고 싶지 않으니 전날에는 가볍게 복습하고 잠을 잘 수 있게 일정을 짜줘.</translation>
 <translation id="8849032795302265570">직원들의 웹 탐색 방식을 간편하게 관리하세요</translation>
 <translation id="8849231003559822746">130x180mm</translation>
 <translation id="884923133447025588">폐기 매커니즘을 찾을 수 없습니다.</translation>
 <translation id="8849262850971482943">보안 강화를 위해 가상 카드 사용하기</translation>
 <translation id="7487066225574140895">Brave과 공유</translation>
-<translation id="4764754838347156633">다른 사이트에서 비밀번호를 재사용했다면 <ph name="BEGIN_BOLD"/><ph name="ORG_NAME"/><ph name="END_BOLD"/> 비밀번호를 재설정하는 것이 좋습니다.</translation>
 <translation id="885906927438988819">철자가 올바르다면 <ph name="BEGIN_LINK"/>Windows 네트워크 진단을 실행<ph name="END_LINK"/>해 보세요.</translation>
 <translation id="7950428070992438240">이 정보를 Brave 월렛에 저장할 수 없습니다. 대신 이 기기의 Brave에 저장됩니다. 다음에 사용할 때 Brave에서 월렛에 저장할지 묻습니다.</translation>
 <translation id="8863218129525348270">다음번에 더 빠르게 결제할 수 있도록 기기에 카드를 저장하세요</translation>
@@ -4599,7 +4651,7 @@
 <translation id="8903998444169664879">결제 설정을 변경하려면 본인 인증을 진행하세요.</translation>
 <translation id="890493561996401738">추천 삭제 버튼, Enter 키를 눌러 삭제, <ph name="REMOVE_BUTTON_FOCUSED_FRIENDLY_MATCH_TEXT"/></translation>
 <translation id="8910898109640902752">8x10인치</translation>
-<translation id="4805806622840861220">Brave 다시 시작</translation>
+<translation id="2684652081942622950">Brave 계정</translation>
 <translation id="8918062451146297192">가상 카드용 CVC</translation>
 <translation id="8919895429178014996">모든 항목 숨기기</translation>
 <translation id="8919989290032064330">결제 수단 자동 완성을 위해 본인 인증을 하시겠습니까?</translation>
@@ -4690,27 +4742,23 @@
 <translation id="9073799351042754113">이 사이트의 보안 경고를 끄기로 설정했습니다.</translation>
 <translation id="907426083053157749"><ph name="MANUFACTURER"/> 휴대전화</translation>
 <translation id="9075717835386447447">황갈색 1</translation>
-<translation id="8582968438435503394">추천을 제공하고 이 기능을 개선하기 위해 페이지의 URL 및 콘텐츠가 Brave과 공유됩니다. 언제든지 변경하고 <ph name="LEARN_MORE"/>할 수 있습니다.</translation>
 <translation id="9078964945751709336">자세한 정보 필요</translation>
 <translation id="9080712759204168376">주문 요약</translation>
 <translation id="908365381820697818">이제 Gmail 등에서 정보를 찾고 자동으로 입력할 수 있습니다</translation>
 <translation id="9084304544887760521">사이트에서 추적 중인 상품의 가격이 인하되면 <ph name="EMAIL"/> 주소로 이메일이 전송됩니다.</translation>
 <translation id="9089260154716455634">제한 완화 시간 정책:</translation>
 <translation id="9090243919347147717">첨부파일</translation>
-<translation id="9090548458280093580">AI 기반 방문 기록 검색</translation>
 <translation id="9094424186948667194">이 기기의 다른 앱 및 서비스에 액세스</translation>
 <translation id="9094544726794842788">싫어요를 누르면 이러한 결과가 마음에 들지 않는 이유에 관해 자세한 의견을 제출할 수 있는 양식이 열립니다</translation>
 <translation id="9094809883254050729">다음에 자동 완성합니다. 카드는 저장 시 암호화됩니다.</translation>
 <translation id="7650489975492745604"><ph name="SET_CHROME_AS_DEFAULT_BROWSER_FOCUSED_FRIENDLY_MATCH_TEXT"/>, tab 키를 누른 다음 Enter 키를 눌러 iOS 설정에서 Brave을 시스템 기본 브라우저로 설정</translation>
 <translation id="9101450247048146228">카메라 사용 및 이동(<ph name="CAMERAS_COUNT"/>)</translation>
 <translation id="9101630580131696064">트레이 1</translation>
-<translation id="6373940988468425649"><ph name="SITE"/>에서는 사용자 정보를 보호하기 위해 일반적으로 암호화를 사용합니다. 이번에 Brave에서 <ph name="SITE"/>에 연결을 시도했을 때 웹사이트에서 비정상적이고 잘못된 사용자 인증 정보를 반환했습니다. 이는 공격자가 <ph name="SITE"/>인 것처럼 가장하려고 하거나 Wi-Fi 로그인 화면이 연결을 방해했기 때문일 수 있습니다. 데이터 교환이 발생하기 전에 Brave에서 연결을 중단했으므로 사용자 정보는 안전합니다.</translation>
 <translation id="9107199998619088551"><ph name="MANAGER"/>에서 프로필을 관리합니다.</translation>
 <translation id="9107467864910557787">내 브라우저는 <ph name="MANAGER"/>에서 관리합니다</translation>
 <translation id="91108059142052966">관리자 정책에 따라 기밀 콘텐츠가 보일 때 <ph name="APPLICATION_TITLE"/>과(와)의 화면 공유가 중지됩니다.</translation>
 <translation id="9114101423898634479">KTN(Known Traveler Number) 추가</translation>
 <translation id="9114524666733003316">카드 확인 중...</translation>
-<translation id="3582535072753734287">이 브라우저는 회사 또는 다른 조직에서 관리하지 않습니다. 이 기기의 활동은 Brave 외부에서도 관리할 수 있습니다. <ph name="BEGIN_LINK"/>자세히 알아보기<ph name="END_LINK"/></translation>
 <translation id="2628864952962474930"><ph name="HISTORY_CLUSTERS_SEARCH_FOCUSED_FRIENDLY_MATCH_TEXT"/>, 검색을 계속하고 Brave 방문 기록에서 관련 활동을 보려면 Tab과 Enter를 차례로 누르세요</translation>
 <translation id="9119042192571987207">업로드됨</translation>
 <translation id="9119764377203471454">첨부파일을 추가할 수 없습니다.</translation>
@@ -4744,7 +4792,6 @@
 <translation id="9168814207360376865">사이트에서 저장된 결제 수단이 있는지 확인하도록 허용</translation>
 <translation id="9169931577761441333">홈 화면에 <ph name="APP_NAME"/> 추가</translation>
 <translation id="9170848237812810038">실행 취소(&amp;U)</translation>
-<translation id="9170906125144697215">앱을 전환하지 않고 Pix로 결제</translation>
 <translation id="9171296965991013597">앱을 종료하시겠습니까?</translation>
 <translation id="9173282814238175921">단일 문서/새 시트</translation>
 <translation id="9173995187295789444">블루투스 기기 검색 중...</translation>
@@ -4786,13 +4833,11 @@
 <translation id="931598121743515856">구매 금액이 <ph name="CHECKOUT_AMOUNT_MINIMUM"/> 이상이어야 함</translation>
 <translation id="933712198907837967">Diners Club</translation>
 <translation id="934634059306213385"><ph name="APP_NAME"/> 앱이 Wi-Fi 네트워크를 설정하도록 허용하시겠습니까?</translation>
-<translation id="7486559383537872796">Brave 계정에 액세스하지 못할 수 있습니다. 따라서 지금 비밀번호를 변경하는 것이 좋습니다. 로그인하라는 메시지가 표시됩니다.</translation>
 <translation id="937885410143139026">관리 콘솔로 전송된 데이터</translation>
 <translation id="939736085109172342">새 폴더</translation>
 <translation id="940524522703752213"><ph name="MINUTES"/>분 후 <ph name="CLOUD_PROVIDER"/>에 파일이 업로드되기 시작합니다</translation>
 <translation id="943185096918807504">최대 구매액 <ph name="CHECKOUT_AMOUNT_MAXIMUM"/></translation>
 <translation id="944578681290094302">결제 과정에서 카드에 적용 가능한 리워드 및 혜택을 표시합니다. <ph name="CARD_BENEFIT_HELP_LINK_BEGIN"/>카드 혜택 자세히 알아보기<ph name="CARD_BENEFIT_HELP_LINK_END"/></translation>
-<translation id="5858078029174489466">이 기기에 저장하면 Brave에서 구매 시 이 카드를 자동 완성합니다.</translation>
 <translation id="1283739678317676574"><ph name="CREATE_GOOGLE_SITE_FOCUSED_FRIENDLY_MATCH_TEXT"/>, Tab을 누른 다음 Enter를 눌러 Brave Sites에서 빠르게 새 사이트 만들기</translation>
 <translation id="949026252328034572"><ph name="MEMBER_COUNT"/>명의 구성원이 "<ph name="GROUP_NAME"/>" 탭 그룹에 참여했습니다.</translation>
 <translation id="949314938206378263">이 사이트의 방문을 요청했습니다. 부모님은 Family Link에서 답장을 보낼 수 있습니다.</translation>
@@ -4810,7 +4855,6 @@
 <translation id="961856697154696964">인터넷 사용 기록 삭제</translation>
 <translation id="961930410699694996">현재 위치 허용됨</translation>
 <translation id="962484866189421427">이 콘텐츠에서 다른 앱인 것처럼 가장하거나 사용자를 추적하는 데 사용될 수 있는 데이터를 수집하는 사기성 앱을 설치할 수도 있습니다. <ph name="BEGIN_LINK"/>그래도 표시하기<ph name="END_LINK"/></translation>
-<translation id="776356972507701422">거주 지역의 법률에 따라 사용자에게 기본 검색엔진을 선택하도록 요청하는 메시지가 Brave에 표시됩니다. 거주 지역에서 인기 있는 검색엔진이 임의의 순서로 표시됩니다.</translation>
 <translation id="963988220224168636">Brave 월렛에 안전하게 리드레스 번호 추가</translation>
 <translation id="964050462028070434">비밀번호 및 패스키 관리…</translation>
 <translation id="964681140808832181">예, 취소하겠습니다.</translation>
@@ -4819,7 +4863,6 @@
 <translation id="973788791897303708">탭 그룹이 가득 참</translation>
 <translation id="975560348586398090">{COUNT,plural, =0{없음}=1{항목 1개}other{항목 #개}}</translation>
 <translation id="976522784004777030">5x8인치</translation>
-<translation id="3027500266970040515">Brave 월렛에 저장하면 Brave에서 구매 시 이 카드를 자동 완성합니다.</translation>
 <translation id="979107176848483472"><ph name="DOMAIN"/>에서 브라우저와 프로필을 관리합니다</translation>
 <translation id="981121421437150478">오프라인</translation>
 <translation id="98237783946365638">Brave 월렛에 안전하게 신분증 저장하기</translation>
@@ -4841,6 +4884,7 @@
     &lt;li&gt;'<ph name="SOFTWARE_NAME"/>'을(를) 제거하거나 사용 중지해 보세요.&lt;/li&gt;
     &lt;li&gt;다른 네트워크에 연결해 보세요.&lt;/li&gt;
     &lt;/ul&gt;</translation>
+<translation id="380608508438735510">Brave 계정의 내 활동(<ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/>)에 방문 기록이 다른 형식(<ph name="BEGIN_LINK_GAA"/>Gemini 기록<ph name="END_LINK_GAA"/>의 자동 탐색 방문 등)으로 남아 있을 수도 있습니다.</translation>
 <translation id="994346157028146140">JIS B1</translation>
 <translation id="995755448277384931">IBAN 추가</translation>
 <translation id="995782501881226248">YouTube</translation>

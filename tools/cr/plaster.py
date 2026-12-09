@@ -11,6 +11,7 @@ import argparse
 import ast
 from collections.abc import Iterator, KeysView, Mapping
 from dataclasses import dataclass, field
+import difflib
 import hashlib
 import itertools
 import logging
@@ -61,6 +62,11 @@ PLASTER_EXTENSION = '.yaml'
 # The file listing every repository brave-core patches.
 REPOSITORIES_FILE = PATCHES_PATH / '.repositories.cfg'
 
+# The chromium paths `update_patches` writes no patch for.
+UPDATE_PATCHES_EXCLUSIONS_FILE = (
+    repository.brave.root / 'build' / 'update_patches_exclusions.cfg'
+)
+
 # A particular gitattributes file that is used to ensure we get deterministic
 # patch output across platforms and git versions.
 PLASTER_GITATTRIBUTES_PATH = Path(__file__).parent / 'plaster_gitattributes'
@@ -103,6 +109,66 @@ class RewritersSchemaError(PlasterError):
 
 class RepositoriesFileError(PlasterError):
     """Raised when `patches/.repositories.cfg` is missing or malformed."""
+
+
+class ExcludedPlasterError(PlasterError):
+    """Raised for plaster files whose source `update_patches` excludes.
+
+    `update_patches` writes no patch for an excluded path, so an unscoped run
+    deletes the patch such a plaster writes.
+    """
+
+
+class UpdatePatchesExclusions:
+    """The chromium paths `update_patches` writes no patch for.
+
+    Read from `build/update_patches_exclusions.cfg` as `exclusionsFilter()` in
+    `build/commands/lib/updatePatches.ts` reads it: each line is `+<pattern>`,
+    excluding the paths it matches, or `-<pattern>`, keeping them whichever `+`
+    line also matches. A pattern is a path, a `<prefix>*` or a `*<suffix>`.
+    """
+
+    # Process-wide instance, loaded once by `load`.
+    _instance: ClassVar[UpdatePatchesExclusions | None] = None
+
+    def __init__(self, content: str):
+        self._excluded: list[str] = []
+        self._kept: list[str] = []
+        for number, line in enumerate(content.splitlines(), 1):
+            entry = line.split('#', 1)[0].strip()
+            if not entry:
+                continue
+            sign, pattern = entry[0], entry[1:].strip()
+            if sign not in ('+', '-'):
+                raise PlasterError(
+                    f'{UPDATE_PATCHES_EXCLUSIONS_FILE.name} line {number} '
+                    f'must start with + or -: {entry}'
+                )
+            (self._excluded if sign == '+' else self._kept).append(pattern)
+
+    @classmethod
+    def load(cls) -> UpdatePatchesExclusions:
+        """Return the process-wide exclusions, reading the file once."""
+        if cls._instance is None:
+            cls._instance = cls(
+                UPDATE_PATCHES_EXCLUSIONS_FILE.read_text(encoding='utf-8')
+            )
+        return cls._instance
+
+    @staticmethod
+    def _matches(pattern: str, path: str) -> bool:
+        if pattern.startswith('*'):
+            return path.endswith(pattern[1:])
+        if pattern.endswith('*'):
+            return path.startswith(pattern[:-1])
+        return path == pattern
+
+    def excludes(self, path: PurePath) -> bool:
+        """Whether `update_patches` writes no patch for chromium's `path`."""
+        posix = path.as_posix()
+        return not any(
+            self._matches(pattern, posix) for pattern in self._kept
+        ) and any(self._matches(pattern, posix) for pattern in self._excluded)
 
 
 class Repositories:
@@ -869,6 +935,9 @@ _NAMESPACES: Final = (
     RewriterNamespace(
         name='ts', ast_grep_language='ts', suffixes=frozenset({'.ts'})
     ),
+    RewriterNamespace(
+        name='py', ast_grep_language='python', suffixes=frozenset({'.py'})
+    ),
 )
 
 _NAMESPACE_BY_NAME: Final = MappingProxyType(
@@ -1504,7 +1573,8 @@ class CxxMakeVirtualRewriter(_AstGrepRewriter):
         - `method_name` — the method's name. Quote a destructor
           (`'~Foo'`), since a leading `~` is YAML null.
 
-        Each overload sharing the name is one change, so an overloaded method
+        Static declarations can't be virtual, and are never changed. Each
+        other overload sharing the name is one change, so an overloaded method
         needs a matching `count`.
 
         Example:
@@ -2618,6 +2688,466 @@ class CxxAddEnumEntriesRewriter(_AstGrepRewriter):
                     f'comma: {entry!r} (in "{description}")'
                 )
         return list(entries)
+
+
+# The header an include names, ahead of any comment an `#import`'s argument
+# carries after it.
+_CXX_DECORATED_HEADER_RE: Final = re.compile(r'<[^<>"\s]+>|"[^<>"\s]+"')
+
+# A header as `add_include` takes it: a system header in angle brackets, or the
+# path of any other, which is included in quotes.
+_CXX_HEADER_ARG_RE: Final = re.compile(r'<[^<>"\s]+>|[^<>"\s]+')
+
+# `selector`s for `cxx.find_preamble_directive`, picking out every directive,
+# or every include.
+_CXX_ANY_DIRECTIVE: Final = '^#'
+_CXX_ANY_INCLUDE: Final = '^#[ \\t]*(?:include|import)'
+
+# The `IncludeCategories` of Chromium's `//.clang-format`, in the order they
+# are tried: the first regex found in a decorated header name gives its
+# priority. Includes of one priority form one group, groups are ordered by
+# priority, and clang-format ignores case in these regexes.
+_CXX_INCLUDE_CATEGORIES: Final = tuple(
+    (re.compile(pattern, re.IGNORECASE), priority)
+    for pattern, priority in (
+        (r'^<objbase\.h>', 1),
+        (
+            r'^<(atlbase|initguid|mmdeviceapi|ocidl|ole2|shobjidl|tchar|'
+            r'unknwn|windows|winsock2|winternl|ws2tcpip)\.h>',
+            2,
+        ),
+        (r'^<UIAutomation.*\.h>', 6),
+        (r'^<.*\.h>', 3),
+        (r'^<.*>', 4),
+        (r'"(.*/)?windows_h_disallowed\.h"', 7),
+        (r'.*', 5),
+    )
+)
+
+
+def _cxx_include_sort_key(header: str) -> tuple[int, str]:
+    """The order clang-format sorts `header` in: priority, then name."""
+    priority = next(
+        priority
+        for regex, priority in _CXX_INCLUDE_CATEGORIES
+        if regex.search(header)
+    )
+    return (priority, header)
+
+
+def _rest_of_line(source: bytes, end: int) -> tuple[str, str]:
+    """What a paragraph inserted after the directive ending at `end` needs.
+
+    That is the remainder of the directive's line, for the op to re-emit, and
+    the blank line to close the paragraph with, unless one is there already.
+    """
+    newline = source.find(b'\n', end - 1)
+    after = len(source) if newline < 0 else newline + 1
+    rest = source[end:after].decode('utf-8')
+    blank_follows = after == len(source) or source[after : after + 1] == b'\n'
+    return rest, '' if blank_follows else '\n'
+
+
+@dataclass(frozen=True)
+class _CxxInclude:
+    """An unconditional include a C++ source opens with."""
+
+    # The include's directive, newline included.
+    match: AstMatch
+
+    # The header as included, e.g. `<vector>` or `"base/check.h"`.
+    header: str
+
+    @property
+    def sort_key(self) -> tuple[int, str]:
+        return _cxx_include_sort_key(self.header)
+
+    @property
+    def priority(self) -> int:
+        return self.sort_key[0]
+
+    @property
+    def selector(self) -> str:
+        return f'{_CXX_ANY_INCLUDE}[ \\t]*{re.escape(self.header)}'
+
+
+class CxxAddIncludeRewriter(_AstGrepRewriter):
+    """Include one or more headers in a C++ source, in order."""
+
+    NAME: Final = 'add_include'
+    OP_ID: Final = 'cxx.insert_before_preamble_directive'
+    SUMMARY: Final = 'Add `#include`(s), in order.'
+    # Authored in Markdown; `Help` renders it with rich.
+    HELP: Final = r"""
+        Adds an `#include` for each header, in order among the file's own.
+        A header the file already includes fails the substitution.
+
+        Fields:
+
+        - `header` — a list of the headers to include.
+
+        Example:
+
+        ```yaml
+        substitutions:
+          - description: Make the Brave browser process available.
+            add_include:
+              header:
+                - brave/browser/brave_browser_process.h
+                - <vector>
+        ```
+
+        ```diff
+         #include "chrome/browser/browser_process_impl.h"
+
+        +#include <vector>
+        +
+         #include "base/memory/ptr_util.h"
+        +#include "brave/browser/brave_browser_process.h"
+         #include "chrome/browser/browser_process.h"
+        ```
+    """
+
+    _INSERT_AFTER: Final = 'cxx.insert_after_preamble_directive'
+
+    def __init__(self, *, headers: list[str]):
+        super().__init__()
+        self._headers = headers
+
+    @classmethod
+    def validate_count(cls, count: int, description: str) -> None:
+        # Each header is included once, so no other count means anything here.
+        if count != 1:
+            raise ValueError(
+                f'{cls.NAME} adds each include exactly once and '
+                f'does not accept a count other than 1 '
+                f'(in "{description}")'
+            )
+
+    def apply(
+        self,
+        contents: str,
+        *,
+        count: int,
+        description: str,
+        blank_for_parse: BlankForParseOptions = BlankForParseOptions(),
+    ) -> tuple[str, list[str]]:
+        del count  # Rejected by `validate_count`; always applies once.
+        # Blanking macros would blank the conditionals the includes are told
+        # apart by, so the source is parsed as is.
+        del blank_for_parse
+        engine = AstRewriter(RewritersEval.load(), contents)
+        errors: list[str] = []
+        for header in self._headers:
+            if re.search(
+                rf'^[ \t]*#[ \t]*(?:include|import)[ \t]*{re.escape(header)}',
+                engine.content,
+                re.MULTILINE,
+            ):
+                errors.append(
+                    f'{self.NAME} found {header} already included '
+                    f'(in "{description}")'
+                )
+                continue
+            op = self._operation(engine, header)
+            if op is None or engine.run(op) != 1:
+                errors.append(
+                    f'{self.NAME} found no includes or include guard to add '
+                    f'{header} by (in "{description}")'
+                )
+        return engine.content, errors
+
+    def _operation(self, engine: AstRewriter, header: str) -> Operation | None:
+        """The op inserting `header` where clang-format would sort it.
+
+        None when the source opens with code, leaving nowhere to include it.
+        """
+        source = engine.content.encode('utf-8')
+        line = f'#include {header}\n'
+        sort_key = _cxx_include_sort_key(header)
+        priority = sort_key[0]
+        matches = engine.matches(
+            Operation(
+                self._INSERT_AFTER,
+                {'selector': _CXX_ANY_INCLUDE, 'rest': '', 'text': ''},
+            )
+        )
+        regions = self._regions(source, matches)
+        main_include = self._main_include(regions, matches)
+        if main_include:
+            regions[0] = regions[0][1:]
+        regions = [region for region in regions if region]
+
+        if not regions:
+            if main_include:
+                return self._paragraph_after(source, main_include, line)
+            directives = engine.matches(
+                Operation(
+                    'cxx.insert_after_preamble',
+                    {'selector': _CXX_ANY_DIRECTIVE, 'rest': '', 'text': ''},
+                )
+            )
+            if not directives:
+                return None
+            rest, trail = _rest_of_line(source, directives[-1].end)
+            return Operation(
+                'cxx.insert_after_preamble',
+                {
+                    'selector': _CXX_ANY_DIRECTIVE,
+                    'rest': rest,
+                    'text': f'\n{line}{trail}',
+                },
+            )
+
+        def has_priority(group: list[_CxxInclude]) -> bool:
+            return any(i.priority == priority for i in group)
+
+        # A conditional block or a comment splits the includes into regions,
+        # which clang-format sorts separately. The header joins the region
+        # already holding its kind of include, or else the first one.
+        region = next(
+            (r for r in regions if any(has_priority(g) for g in r)), regions[0]
+        )
+        same_priority = [group for group in region if has_priority(group)]
+        if same_priority:
+            group = next(
+                (g for g in same_priority if g[-1].sort_key > sort_key),
+                same_priority[-1],
+            )
+            successor = next((i for i in group if i.sort_key > sort_key), None)
+            if successor:
+                return self._before(successor, line)
+            return Operation(
+                self._INSERT_AFTER,
+                {'selector': group[-1].selector, 'rest': '', 'text': line},
+            )
+
+        # A new group, ordered among the others by its priority.
+        successor_group = next(
+            (
+                group
+                for group in region
+                if min(i.priority for i in group) > priority
+            ),
+            None,
+        )
+        if successor_group:
+            return self._before(successor_group[0], f'{line}\n')
+        return self._paragraph_after(source, region[-1][-1], line)
+
+    def _before(self, include: _CxxInclude, text: str) -> Operation:
+        return Operation(
+            self.OP_ID, {'selector': include.selector, 'text': text}
+        )
+
+    def _paragraph_after(
+        self, source: bytes, include: _CxxInclude, line: str
+    ) -> Operation:
+        rest, trail = _rest_of_line(source, include.match.end)
+        return Operation(
+            self._INSERT_AFTER,
+            {
+                'selector': include.selector,
+                'rest': rest,
+                'text': f'\n{line}{trail}',
+            },
+        )
+
+    @staticmethod
+    def _regions(
+        source: bytes, matches: list[AstMatch]
+    ) -> list[list[list[_CxxInclude]]]:
+        """The includes, split as clang-format sees them.
+
+        A region is a run of include and blank lines, which clang-format sorts
+        as a unit, and its groups are split by those blank lines. An include
+        naming its header through a macro has no header to sort by, and splits
+        the regions as any other directive does.
+        """
+        regions: list[list[list[_CxxInclude]]] = []
+        previous: AstMatch | None = None
+        for match in matches:
+            start, end = match.metavars['HEADER']
+            header = _CXX_DECORATED_HEADER_RE.match(
+                source[start:end].decode('utf-8')
+            )
+            if not header:
+                previous = None
+                continue
+            include = _CxxInclude(match=match, header=header[0])
+            between = source[previous.end : match.start] if previous else b''
+            if previous is None or between.strip():
+                regions.append([[include]])
+            elif between:
+                regions[-1].append([include])
+            else:
+                regions[-1][-1].append(include)
+            previous = match
+        return regions
+
+    @staticmethod
+    def _main_include(
+        regions: list[list[list[_CxxInclude]]], matches: list[AstMatch]
+    ) -> _CxxInclude | None:
+        """The include of the header a source implements, if it has one.
+
+        Plaster does not hand rewriters the target's path, so the main include
+        is told apart the way it is laid out: a source's first include, quoted
+        and alone in its group, as the style guide places it. A header, whose
+        includes sit in its include guard, has none.
+        """
+        if not regions or any('GUARD' in m.metavars for m in matches):
+            return None
+        first_group = regions[0][0]
+        if len(first_group) == 1 and first_group[0].header.startswith('"'):
+            return first_group[0]
+        return None
+
+    @classmethod
+    def parse(cls, body: object, *, description: str) -> CxxAddIncludeRewriter:
+        """Validate an `add_include:` body and its list of headers."""
+        if not isinstance(body, dict):
+            raise ValueError(
+                f'"{cls.NAME}" must be a mapping (in "{description}")'
+            )
+        unknown = sorted(set(body) - {'header'})
+        if unknown:
+            raise ValueError(
+                f'Unrecognised {cls.NAME} arg(s): '
+                f'{", ".join(repr(k) for k in unknown)} (in "{description}")'
+            )
+        headers = body.get('header')
+        if not (
+            isinstance(headers, list)
+            and headers
+            and all(isinstance(header, str) for header in headers)
+        ):
+            raise ValueError(
+                f'{cls.NAME} `header` must be a non-empty list of strings '
+                f'(in "{description}")'
+            )
+        for header in headers:
+            if not _CXX_HEADER_ARG_RE.fullmatch(header):
+                raise ValueError(
+                    f'{cls.NAME} `header` items must be a path, e.g. '
+                    f'base/check.h, or a system header in angle brackets, '
+                    f'e.g. <vector>: {header!r} (in "{description}")'
+                )
+        if len(set(headers)) != len(headers):
+            raise ValueError(
+                f'{cls.NAME} `header` lists a header more than once '
+                f'(in "{description}")'
+            )
+        return cls(
+            headers=[h if h.startswith('<') else f'"{h}"' for h in headers]
+        )
+
+
+class CxxAddAfterIncludesRewriter(_AstGrepRewriter):
+    """Insert code after a C++ source's includes, ahead of its declarations."""
+
+    NAME: Final = 'add_after_includes'
+    OP_ID: Final = 'cxx.insert_after_preamble'
+    SUMMARY: Final = 'Insert code after the includes, before any declaration.'
+    # Authored in Markdown; `Help` renders it with rich.
+    HELP: Final = r"""
+        Inserts code after a file's includes and before its first
+        declaration, e.g. forward declarations.
+
+        Fields:
+
+        - `code` — the line(s) to insert.
+
+        Example:
+
+        ```yaml
+        substitutions:
+          - description: Forward declare the Brave delegate.
+            add_after_includes:
+              code: |-
+                namespace brave {
+                class BraveTabStripModelDelegate;
+                }  // namespace brave
+        ```
+
+        ```diff
+         #include "ui/base/models/list_selection_model.h"
+
+        +namespace brave {
+        +class BraveTabStripModelDelegate;
+        +}  // namespace brave
+        +
+         class Profile;
+        ```
+    """
+
+    def __init__(self, *, code: str):
+        super().__init__()
+        self._code = code
+
+    @classmethod
+    def validate_count(cls, count: int, description: str) -> None:
+        # A file has a single place after its includes.
+        if count != 1:
+            raise ValueError(
+                f'{cls.NAME} inserts the code exactly once and '
+                f'does not accept a count other than 1 '
+                f'(in "{description}")'
+            )
+
+    def apply(
+        self,
+        contents: str,
+        *,
+        count: int,
+        description: str,
+        blank_for_parse: BlankForParseOptions = BlankForParseOptions(),
+    ) -> tuple[str, list[str]]:
+        del count  # Rejected by `validate_count`; always applies once.
+        # Blanking macros would blank the conditionals the preamble is told
+        # apart by, so the source is parsed as is.
+        del blank_for_parse
+        engine = AstRewriter(RewritersEval.load(), contents)
+        inputs = {'selector': _CXX_ANY_DIRECTIVE, 'rest': '', 'text': ''}
+        directives = engine.matches(Operation(self.OP_ID, inputs))
+        if not directives:
+            return contents, [
+                f'{self.NAME} found no includes or include guard to insert '
+                f'after (in "{description}")'
+            ]
+        source = contents.encode('utf-8')
+        rest, trail = _rest_of_line(source, directives[-1].end)
+        code = self._code.strip('\n').replace('\\', '\\\\')
+        engine.run(
+            Operation(
+                self.OP_ID,
+                inputs | {'rest': rest, 'text': f'\n{code}\n{trail}'},
+            )
+        )
+        return engine.content, []
+
+    @classmethod
+    def parse(
+        cls, body: object, *, description: str
+    ) -> CxxAddAfterIncludesRewriter:
+        """Validate an `add_after_includes:` body."""
+        if not isinstance(body, dict):
+            raise ValueError(
+                f'"{cls.NAME}" must be a mapping (in "{description}")'
+            )
+        unknown = sorted(set(body) - {'code'})
+        if unknown:
+            raise ValueError(
+                f'Unrecognised {cls.NAME} arg(s): '
+                f'{", ".join(repr(k) for k in unknown)} (in "{description}")'
+            )
+        code = body.get('code')
+        if not isinstance(code, str) or not code.strip():
+            raise ValueError(
+                f'{cls.NAME} `code` must be a non-empty string '
+                f'(in "{description}")'
+            )
+        return cls(code=code)
 
 
 class JsSetBlinkRuntimeEnabledFeatureStateRewriter(_AstGrepRewriter):
@@ -3935,6 +4465,152 @@ class TsDropCustomElementRegistrationRewriter(_AstGrepRewriter):
             )
 
 
+class PyInlineChromiumSrcOverrideRewriter(_AstGrepRewriter):
+    """Inject Brave's `sys.path` adjuster and `chromium_src` override loader."""
+
+    NAME: Final = 'inline_chromium_src_override'
+    OP_ID: Final = 'py.insert_before_main_guard'
+    SUMMARY: Final = (
+        "Inject Brave's `sys.path` adjuster and `chromium_src` override loader."
+    )
+    # Authored in Markdown; `Help` renders it with rich.
+    HELP: Final = r"""
+        Injects a `pathlib.Path`-based `sys.path` lookup for `brave/script`
+        together with a `brave_chromium_utils` call to load Brave's
+        `chromium_src` override for this `.py` file.
+
+        If the file has a top-level `if __name__ == '__main__':` guard (with
+        either quote style or operand order), the snippet is inserted right
+        before it so overrides take effect before `main()` runs; otherwise it
+        is appended at the end of the file.
+
+        Fields:
+
+        - `file` — optional workspace path (e.g.
+          `//brave/chromium_src/chrome/installer/mac/signing/pipeline.py`).
+          When omitted, calls `inline_chromium_src_override(globals(),
+          locals())`; when provided, calls `inline_file("<file>", globals(),
+          locals())` instead.
+
+        Example:
+
+        ```yaml
+        substitutions:
+          - description: Load the Brave chromium_src override.
+            inline_chromium_src_override: {}
+        ```
+
+        ```diff
+           return
+
+
+        +import pathlib, sys; sys.path.append(str(next(p / 'brave/script' ...)))
+        +from brave_chromium_utils import inline_chromium_src_override; ...
+         if __name__ == '__main__':
+           main(sys.argv[1:])
+        ```
+    """
+
+    _SYS_PATH_SNIPPET: Final = (
+        'import pathlib, sys; sys.path.append(str(next('
+        "p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents "
+        "if (p / 'brave/script').is_dir())))"
+    )
+
+    def __init__(self, *, override_file: str = ''):
+        super().__init__()
+        self._override_file = override_file
+
+    @classmethod
+    def validate_count(cls, count: int, description: str) -> None:
+        # The override loader is injected once, so no other count means
+        # anything here.
+        if count != 1:
+            raise ValueError(
+                f'{cls.NAME} injects the override exactly once and '
+                f'does not accept a count other than 1 '
+                f'(in "{description}")'
+            )
+
+    def _inline_call(self) -> str:
+        if self._override_file:
+            return (
+                'from brave_chromium_utils import inline_file; '
+                f'inline_file({json.dumps(self._override_file)}, '
+                'globals(), locals())'
+            )
+        return (
+            'from brave_chromium_utils import '
+            'inline_chromium_src_override; '
+            'inline_chromium_src_override(globals(), locals())'
+        )
+
+    def _snippet(self) -> str:
+        return f'{self._SYS_PATH_SNIPPET}\n{self._inline_call()}'
+
+    def apply(
+        self,
+        contents: str,
+        *,
+        count: int,
+        description: str,
+        blank_for_parse: BlankForParseOptions = BlankForParseOptions(),
+    ) -> tuple[str, list[str]]:
+        del count  # Rejected by `validate_count`; always applies once.
+        del blank_for_parse  # Python does not use C++ macro blanking.
+        marker = (
+            self._inline_call()
+            if self._override_file
+            else 'inline_chromium_src_override'
+        )
+        if marker in contents:
+            return contents, [
+                f'{self.NAME} found override call already present '
+                f'(in "{description}")'
+            ]
+        snippet = self._snippet()
+        engine = AstRewriter(RewritersEval.load(), contents)
+        op = Operation(
+            self.OP_ID,
+            {'code': snippet.replace('\\', '\\\\')},
+            MatchExpectation.exactly(1),
+        )
+        if engine.run(op):
+            return engine.content, []
+
+        if not contents:
+            return f'{snippet}\n', []
+        separator = '' if contents.endswith('\n') else '\n'
+        return f'{contents}{separator}{snippet}\n', []
+
+    @classmethod
+    def parse(
+        cls, body: object, *, description: str
+    ) -> PyInlineChromiumSrcOverrideRewriter:
+        """Validate an `inline_chromium_src_override:` body."""
+        if body is None:
+            return cls()
+        if not isinstance(body, dict):
+            raise ValueError(
+                f'"{cls.NAME}" must be a mapping or empty (in "{description}")'
+            )
+        unknown = sorted(set(body) - {'file'})
+        if unknown:
+            raise ValueError(
+                f'Unrecognised {cls.NAME} arg(s): '
+                f'{", ".join(repr(k) for k in unknown)} (in "{description}")'
+            )
+        override_file = body.get('file', '')
+        if 'file' in body and (
+            not isinstance(override_file, str) or not override_file
+        ):
+            raise ValueError(
+                f'{cls.NAME} `file` must be a non-empty string '
+                f'(in "{description}")'
+            )
+        return cls(override_file=override_file)
+
+
 # The hand-written rewriters. `_REWRITERS` is assembled from these plus the
 # ones generated from `rewriters.pyl` for `RegexMacro`.
 _DECLARED_REWRITERS: Final = (
@@ -3948,6 +4624,8 @@ _DECLARED_REWRITERS: Final = (
     CxxAddToProtectedRewriter,
     CxxAddToPublicRewriter,
     CxxAddEnumEntriesRewriter,
+    CxxAddIncludeRewriter,
+    CxxAddAfterIncludesRewriter,
     JsSetBlinkRuntimeEnabledFeatureStateRewriter,
     GnAddLiteralToListRewriter,
     GnAddLiteralToVariableRewriter,
@@ -3956,6 +4634,7 @@ _DECLARED_REWRITERS: Final = (
     GnAppendToTargetRewriter,
     TsAddImportRewriter,
     TsDropCustomElementRegistrationRewriter,
+    PyInlineChromiumSrcOverrideRewriter,
 )
 
 
@@ -4294,9 +4973,12 @@ _MATCHER_RESULT_SCHEMA = {
 }
 
 # A matcher op: a templated ast-grep query plus its result shape. Its inputs
-# are the template's `{placeholder}`s, inferred rather than declared.
+# are the template's `{placeholder}`s, inferred rather than declared. `utils`
+# are named ast-grep rule bodies the template refers to with `matches:`; they
+# are passed through as they are, unformatted.
 _MATCHER_SCHEMA = {
     'template': _NON_EMPTY_STR,
+    schema.Optional('utils'): {_NON_EMPTY_STR: _NON_EMPTY_STR},
     'result': _MATCHER_RESULT_SCHEMA,
 }
 
@@ -4305,16 +4987,18 @@ _MATCHER_SCHEMA = {
 # templates it feeds in `_check_cross_references`); `replace` may name adjacent
 # tokens to fold into each rewritten span, which are `{input}`-formatted like
 # `replace` itself. `first_match`, when true, rewrites only the first match (in
-# source order) and ignores any later ones. `capture_overrides` names matcher
-# captures the caller may supply directly, as an input of the same name: a set
-# one wins and the match is not read for it, an unset one leaves the capture to
-# resolve as usual. An input may not otherwise share a capture's name, so
-# listing it here is what makes that precedence visible at the spec.
+# source order) and ignores any later ones; `last_match` likewise rewrites only
+# the last one, and an op sets one or the other. `capture_overrides` names
+# matcher captures the caller may supply directly, as an input of the same
+# name: a set one wins and the match is not read for it, an unset one leaves
+# the capture to resolve as usual. An input may not otherwise share a capture's
+# name, so listing it here is what makes that precedence visible at the spec.
 _REWRITER_SCHEMA = {
     'matcher': _NON_EMPTY_STR,
     'inputs': [str],
     schema.Optional('capture_overrides'): [_CAPTURE_NAME],
     schema.Optional('first_match'): bool,
+    schema.Optional('last_match'): bool,
     schema.Optional('when_set'): {_NON_EMPTY_STR: _NON_EMPTY_STR},
     'replace': {
         schema.Optional('consume_before'): str,
@@ -4353,12 +5037,14 @@ _GN_EDIT_INPUT_SCHEMA = {
 }
 
 # A `gn edit` op: the two arguments `gn edit` takes, as templates over the op's
-# declared `inputs`.
+# declared `inputs`. `additive` marks an op that only adds to the build file,
+# so an edit that takes anything out of it is refused.
 _GN_EDIT_SCHEMA = {
     'description': _NON_EMPTY_STR,
     'inputs': [_GN_EDIT_INPUT_SCHEMA],
     'pattern': _NON_EMPTY_STR,
     'command': _NON_EMPTY_STR,
+    schema.Optional('additive'): bool,
 }
 
 # Top-level schema for rewriters.pyl.
@@ -4580,6 +5266,11 @@ class RewritersEval:
             raise RewritersSchemaError(
                 f'{self._source}: rewriter {op_id!r} references unknown '
                 f'matcher {ref!r}'
+            )
+        if spec.get('first_match') and spec.get('last_match'):
+            raise RewritersSchemaError(
+                f'{self._source}: rewriter {op_id!r} sets both `first_match` '
+                f'and `last_match`'
             )
         matcher = self._matchers[ref]
         matcher_node = matcher['result']['node']
@@ -4838,19 +5529,28 @@ def _leading_indent(source: bytes, pos: int) -> str:
 
 
 def run_ast_grep(
-    *, language: str, rule_body: str, source: str
+    *,
+    language: str,
+    rule_body: str,
+    source: str,
+    utils: Mapping[str, str] | None = None,
 ) -> list[AstMatch]:
     """Run an ast-grep rule against in-memory source and return its matches.
 
     This function is the main entrypoint for the ast-grep binary invocation.
 
-    `rule_body` is an ast-grep YAML rule body (the part under `rule:`). Source
-    is fed over stdin with an explicit `--lang`. The reported offsets are into
+    `rule_body` is an ast-grep YAML rule body (the part under `rule:`), and
+    `utils` the named rule bodies it may refer to with `matches:`. Source is fed
+    over stdin with an explicit `--lang`. The reported offsets are into
     `source`'s UTF-8 bytes, regardless of how stdin is encoded.
     """
-    doc = f'id: plaster\nlanguage: {language}\nrule:\n' + _indent_yaml(
-        rule_body
-    )
+    doc = f'id: plaster\nlanguage: {language}\n'
+    if utils:
+        doc += 'utils:\n' + ''.join(
+            f'  {name}:\n{_indent_yaml(body, 4)}\n'
+            for name, body in utils.items()
+        )
+    doc += 'rule:\n' + _indent_yaml(rule_body)
     # Route through terminal.run for consistent logging / infra keep-alive,
     # like the rest of plaster's subprocess use. It runs with check=True, so a
     # non-zero exit (e.g. a bad rule) raises CalledProcessError.
@@ -5112,7 +5812,10 @@ class AstRewriter:
         if self._macros_eraser is not None:
             source_for_parse = self._macros_eraser.erase(self._source)
         return run_ast_grep(
-            language=language, rule_body=rule_body, source=source_for_parse
+            language=language,
+            rule_body=rule_body,
+            source=source_for_parse,
+            utils=matcher.get('utils'),
         )
 
     def matches(self, op: Operation) -> list[AstMatch]:
@@ -5280,13 +5983,16 @@ class AstRewriter:
         kind stops short of an adjacent token (e.g. the `:` after an
         access_specifier, or the space before a `final` specifier). An op that
         sets `first_match` rewrites only the first match (in source order),
-        leaving any later matches untouched.
+        leaving any later matches untouched, and one that sets `last_match`
+        only the last.
         """
         rewriter = self._rewriters.rewriter(op.op_id)
         matcher = self._rewriters.matcher(rewriter['matcher'])
         matches = self._locate(op)
         if rewriter.get('first_match'):
             matches = matches[:1]
+        elif rewriter.get('last_match'):
+            matches = matches[-1:]
 
         replace = rewriter['replace']
         pattern = replace['re_pattern']
@@ -5578,13 +6284,52 @@ class GnEditSandbox:
         self._tempdir = None
         self._build_file = None
 
-    def run(self, *, command: str, pattern: str) -> GnEditOutcome:
+    # What a build file is made of, for telling whether an edit took anything
+    # out of it whatever the layout: a string, a comment, a name or number, or
+    # any other character on its own.
+    _TOKEN: Final = re.compile(
+        r'"(?:\\.|[^"\\])*"|#[^\n]*|[A-Za-z_][\w.]*|\d+|\S'
+    )
+
+    def _removed_by(self, contents: str) -> list[str]:
+        """The tokens the edit that produced `contents` took out of the file.
+
+        The edit is compared with the original as `gn format` writes it, which
+        sorts a list and spreads out a one-line one, as `gn edit` does when it
+        adds to either, so only a value that has gone from where it was counts.
+        Commas are left out: a list gains them as it grows.
+        """
+        try:
+            formatted = terminal.run(
+                [GN_BIN, 'format', '--stdin'],
+                cwd=_BRAVE_CORE_DIR,
+                stdin=self._contents,
+            ).stdout
+        except subprocess.CalledProcessError as e:
+            detail = ((e.stdout or '') + (e.stderr or '')).strip()
+            raise GnEditError(
+                f'gn format failed ({e.returncode}): {detail}'
+            ) from e
+        before = self._TOKEN.findall(formatted)
+        after = self._TOKEN.findall(contents)
+        removed = []
+        for tag, start, end, _, _ in difflib.SequenceMatcher(
+            None, before, after, autojunk=False
+        ).get_opcodes():
+            if tag in ('delete', 'replace'):
+                removed += [t for t in before[start:end] if t != ',']
+        return removed
+
+    def run(
+        self, *, command: str, pattern: str, additive: bool = False
+    ) -> GnEditOutcome:
         """Run `gn edit <command> <pattern>` and report what it did.
 
         Raises `GnEditError` when gn refuses the edit, which covers both a
         malformed command and a pattern matching no target, either way an error
-        in the plaster that named it, and when gn leaves a note in place of the
-        edit (see `_AMBIGUITY_NOTE`).
+        in the plaster that named it, when gn leaves a note in place of the
+        edit (see `_AMBIGUITY_NOTE`), and when an `additive` edit takes
+        something out of the file.
         """
         assert self._build_file is not None
         root = self._build_file.parent
@@ -5615,6 +6360,15 @@ class GnEditSandbox:
                 'gn edit left a note rather than editing, which it does where '
                 'the attribute is conditional; that edit has to be made by '
                 'hand'
+            )
+        removed = self._removed_by(contents) if additive else []
+        if removed:
+            raise GnEditError(
+                f'gn edit took {", ".join(removed)} out of the file instead of '
+                f'only adding, which it does for a value the target already '
+                f'adds under a condition, moving it out of that condition; add '
+                f'the value with `add_literal_to_list`, naming that condition '
+                f'with `conditional:`, or drop the entry'
             )
         return GnEditOutcome(
             contents=contents, changed=contents != self._contents
@@ -5654,6 +6408,7 @@ class GnEditEngine:
             outcome = sandbox.run(
                 command=spec['command'].format(**inputs),
                 pattern=spec['pattern'].format(**inputs),
+                additive=spec.get('additive', False),
             )
         self._source = outcome.contents
         return outcome
@@ -5871,7 +6626,43 @@ def get_plaster_files(filepaths: list[str] | None = None) -> list[PlasterFile]:
     every plaster targets, returns all of them.
 
     If no file paths are provided, all plaster files are returned.
+
+    Raises:
+        ExcludedPlasterError: if any of them targets a chromium path
+            `update_patches` excludes.
     """
+    plaster_files = _select_plaster_files(filepaths)
+    _refuse_excluded_sources(plaster_files)
+    return plaster_files
+
+
+def _refuse_excluded_sources(plaster_files: list[PlasterFile]) -> None:
+    """Raises for the plaster files whose chromium source `update_patches`
+    excludes, all of them at once."""
+    exclusions = UpdatePatchesExclusions.load()
+    excluded = []
+    for plaster_file in plaster_files:
+        target = PlasterTarget.resolve(plaster_file.path)
+        if target.repository.is_chromium and exclusions.excludes(target.source):
+            excluded.append(
+                f'  {plaster_file.path.relative_to(repository.brave.root)}'
+                f' targets {target.source.as_posix()}'
+            )
+    if excluded:
+        raise ExcludedPlasterError(
+            f'{UPDATE_PATCHES_EXCLUSIONS_FILE.name} excludes the sources of '
+            'these plaster files, so update_patches would delete their '
+            'patches:\n'
+            + '\n'.join(excluded)
+            + '\nRemove the plaster file, or keep its source in patches with '
+            'a `-<path>` line.'
+        )
+
+
+def _select_plaster_files(
+    filepaths: list[str] | None = None,
+) -> list[PlasterFile]:
+    """The plaster files `get_plaster_files` returns, before any check."""
     if not filepaths:
         return PlasterFile.find_all()
 
@@ -5923,6 +6714,27 @@ def get_plaster_files(filepaths: list[str] | None = None) -> list[PlasterFile]:
     return [PlasterFile(path) for path in candidate_paths if path.exists()]
 
 
+def _plasters_changed_in(rev: str) -> list[str]:
+    """The plaster files `rev` adds or modifies, brave-relative.
+
+    A single ref is diffed against its parent, and `A..B` is A against B.
+    """
+    revs = [rev] if '..' in rev else [f'{rev}~1', rev]
+    return [
+        path
+        for path in repository.brave.run_git(
+            'diff',
+            '--name-only',
+            '--no-renames',
+            '--diff-filter=AM',
+            *revs,
+            '--',
+            f'{PLASTER_FILES_PATH.name}/',
+        ).splitlines()
+        if path.endswith(PLASTER_EXTENSION)
+    ]
+
+
 def apply(args):
     """Applies plaster files to brave.
 
@@ -5933,11 +6745,24 @@ def apply(args):
     When `--all` is passed, this causes all plaster files to be reapplied. When
     specific plaster file paths or patch file paths are passed, only those are
     run.
+
+    When `--rev` is passed, only the plaster files that were added or modified
+    by the specified commit (or across a rev range, `A..B`) will be reapplied.
+
+    `--commit MSG` commits modified patches to HEAD. `--amend` amends HEAD with
+    modified patches. They are mutually exclusive.
     """
     filepaths = getattr(args, 'filepaths', None)
     apply_all = getattr(args, 'all', False)
+    rev = getattr(args, 'rev', None)
+    if rev:
+        filepaths = _plasters_changed_in(rev)
+        if not filepaths:
+            logging.info('No plaster files added or modified by: %s', rev)
+            return 0
     skip_up_to_date = not apply_all and not filepaths
 
+    patches: list[Path] = []
     with terminal.with_status('Applying plaster files'):
         plaster_files = get_plaster_files(filepaths)
         for plaster_file in plaster_files:
@@ -5946,7 +6771,36 @@ def apply(args):
                 continue
             logging.info('Applying plaster file: %s', plaster_file.path)
             plaster_file.apply()
+            patches.append(
+                PlasterTarget.resolve(plaster_file.path).patch.resolve()
+            )
+
+    commit_message = getattr(args, 'commit', None)
+    amend = getattr(args, 'amend', False)
+    if commit_message is not None or amend:
+        _commit_patches(patches, commit_message)
     return 0
+
+
+def _commit_patches(patches: list[Path], message: str | None) -> None:
+    """Commits the changes to `patches` with `message`, or amends them into
+    HEAD when `message` is None.
+
+    Only `patches` are committed; anything else staged stays staged.
+    """
+    if patches:
+        repository.brave.run_git('add', '--', *patches)
+    if not patches or not repository.brave.run_git(
+        'diff', '--cached', '--name-only', 'HEAD', '--', *patches
+    ):
+        logging.info('No patch changes to commit.')
+        return
+    if message is None:
+        repository.brave.run_git(
+            'commit', '--amend', '--no-edit', '--no-verify', '--', *patches
+        )
+    else:
+        repository.brave.run_git('commit', '-m', message, '--', *patches)
 
 
 def check(args):
@@ -6256,6 +7110,23 @@ def main():
         help='Re-apply every plaster file unconditionally, even if the '
         'patchinfo indicates it is already up-to-date.',
     )
+    apply_parser.add_argument(
+        '--rev',
+        metavar='REF_OR_RANGE',
+        help='Apply the plaster files added or modified by commit REF, or '
+        'from A to B for a range A..B.',
+    )
+    commit_group = apply_parser.add_mutually_exclusive_group()
+    commit_group.add_argument(
+        '--commit',
+        metavar='MSG',
+        help='Commit the changed patches to HEAD with MSG as the message.',
+    )
+    commit_group.add_argument(
+        '--amend',
+        action='store_true',
+        help='Amend the changed patches into HEAD.',
+    )
     apply_parser.add_argument('filepaths', nargs='*', help='Filepaths to apply')
     apply_parser.set_defaults(func=apply)
 
@@ -6277,6 +7148,8 @@ def main():
     parser.add_argument('-h', '--help', action=Help, commands=commands)
 
     args = parser.parse_args()
+    if getattr(args, 'rev', None) and (args.all or args.filepaths):
+        apply_parser.error('--rev cannot be combined with --all or file paths')
 
     if hasattr(args, 'infra_mode') and args.infra_mode:
         terminal.set_infra_mode()

@@ -1,0 +1,14 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Initialise `BraveThemeService`, the base the header gives the class.
+
+      `ThemeService` is no longer a direct base, so the initialiser can't name
+      it.
+    regex:
+      re_pattern: '(ThemeServiceAuraLinux::ThemeServiceAuraLinux\([^)]*\)\s*:\s*)ThemeService\('
+      replace: '\1BraveThemeService('

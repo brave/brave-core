@@ -42,6 +42,11 @@ namespace ai_chat {
 
 namespace {
 
+// Workspace content is not web content, so it is never cleared along with
+// browsing history.
+constexpr int kWorkspaceContentType =
+    std::to_underlying(mojom::ContentType::Workspace);
+
 constexpr char kSearchQueriesSeparator[] = "|||";
 
 // Tables whose rows are keyed by - and only reachable through - the uuid of a
@@ -1347,36 +1352,9 @@ bool AIChatDatabase::AddConversationEntry(
     }
   }
 
-  if (entry->uploaded_files.has_value()) {
-    for (size_t i = 0; i < entry->uploaded_files->size(); ++i) {
-      const mojom::UploadedFilePtr& uploaded_file =
-          entry->uploaded_files->at(i);
-      sql::Statement uploaded_file_statement(GetDB().GetCachedStatement(
-          SQL_FROM_HERE,
-          "INSERT INTO conversation_entry_uploaded_files"
-          "(file_order, filename, filesize, data, type,"
-          " extracted_text, conversation_entry_uuid)"
-          " VALUES(?, ?, ?, ?, ?, ?, ?)"));
-      CHECK(uploaded_file_statement.is_valid());
-      uploaded_file_statement.BindInt(0, static_cast<int>(i));
-      if (!BindAndEncryptString(uploaded_file_statement, 1,
-                                uploaded_file->filename)) {
-        return false;
-      }
-      uploaded_file_statement.BindInt64(2, uploaded_file->filesize);
-      if (!BindAndEncryptString(
-              uploaded_file_statement, 3,
-              base::as_string_view(base::span(uploaded_file->data)))) {
-        return false;
-      }
-      uploaded_file_statement.BindInt(4, static_cast<int>(uploaded_file->type));
-      BindAndEncryptOptionalString(uploaded_file_statement, 5,
-                                   uploaded_file->extracted_text);
-      uploaded_file_statement.BindString(6, entry->uuid.value());
-      if (!uploaded_file_statement.Run()) {
-        return false;
-      }
-    }
+  if (entry->uploaded_files.has_value() &&
+      !AddUploadedFiles(entry->uuid.value(), *entry->uploaded_files)) {
+    return false;
   }
 
   if (!transaction.Commit()) {
@@ -1385,6 +1363,70 @@ bool AIChatDatabase::AddConversationEntry(
     return false;
   }
 
+  return true;
+}
+
+bool AIChatDatabase::UpdateUploadedFiles(
+    std::string_view entry_uuid,
+    std::vector<mojom::UploadedFilePtr> uploaded_files) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  DVLOG(4) << __func__ << " for entry_uuid " << entry_uuid;
+  if (!LazyInit()) {
+    return false;
+  }
+
+  sql::Transaction transaction(&GetDB());
+  if (!transaction.Begin()) {
+    DVLOG(0) << "Transaction cannot begin";
+    return false;
+  }
+
+  static constexpr char kDeleteUploadedFilesQuery[] =
+      "DELETE FROM conversation_entry_uploaded_files"
+      " WHERE conversation_entry_uuid=?";
+  sql::Statement delete_statement(
+      GetDB().GetCachedStatement(SQL_FROM_HERE, kDeleteUploadedFilesQuery));
+  CHECK(delete_statement.is_valid());
+  delete_statement.BindString(0, entry_uuid);
+  if (!delete_statement.Run() ||
+      !AddUploadedFiles(entry_uuid, uploaded_files)) {
+    return false;
+  }
+
+  return transaction.Commit();
+}
+
+bool AIChatDatabase::AddUploadedFiles(
+    std::string_view entry_uuid,
+    base::span<const mojom::UploadedFilePtr> uploaded_files) {
+  for (size_t i = 0; i < uploaded_files.size(); ++i) {
+    const mojom::UploadedFilePtr& uploaded_file = uploaded_files[i];
+    sql::Statement uploaded_file_statement(GetDB().GetCachedStatement(
+        SQL_FROM_HERE,
+        "INSERT INTO conversation_entry_uploaded_files"
+        "(file_order, filename, filesize, data, type,"
+        " extracted_text, conversation_entry_uuid)"
+        " VALUES(?, ?, ?, ?, ?, ?, ?)"));
+    CHECK(uploaded_file_statement.is_valid());
+    uploaded_file_statement.BindInt(0, static_cast<int>(i));
+    if (!BindAndEncryptString(uploaded_file_statement, 1,
+                              uploaded_file->filename)) {
+      return false;
+    }
+    uploaded_file_statement.BindInt64(2, uploaded_file->filesize);
+    if (!BindAndEncryptString(
+            uploaded_file_statement, 3,
+            base::as_string_view(base::span(uploaded_file->data)))) {
+      return false;
+    }
+    uploaded_file_statement.BindInt(4, static_cast<int>(uploaded_file->type));
+    BindAndEncryptOptionalString(uploaded_file_statement, 5,
+                                 uploaded_file->extracted_text);
+    uploaded_file_statement.BindString(6, entry_uuid);
+    if (!uploaded_file_statement.Run()) {
+      return false;
+    }
+  }
   return true;
 }
 
@@ -1598,7 +1640,8 @@ bool AIChatDatabase::DeleteConversation(std::string_view conversation_uuid) {
 
   for (const auto& entry_uuid : entry_uuids) {
     if (!DeleteEntryAndOwnedRows(entry_uuid,
-                                 /*keep_workspace_content=*/false)) {
+                                 /*keep_workspace_content=*/false,
+                                 /*keep_threads=*/false)) {
       return false;
     }
   }
@@ -1657,7 +1700,8 @@ bool AIChatDatabase::DeleteConversationEntry(
   }
 
   if (!DeleteEntryAndOwnedRows(conversation_entry_uuid,
-                               /*keep_workspace_content=*/false)) {
+                               /*keep_workspace_content=*/false,
+                               /*keep_threads=*/false)) {
     return false;
   }
 
@@ -1671,7 +1715,8 @@ bool AIChatDatabase::DeleteConversationEntry(
 
 bool AIChatDatabase::DeleteEntryAndOwnedRows(
     std::string_view conversation_entry_uuid,
-    bool keep_workspace_content) {
+    bool keep_workspace_content,
+    bool keep_threads) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
 
   // An edit is a conversation_entry row of its own which owns its own child
@@ -1698,6 +1743,52 @@ bool AIChatDatabase::DeleteEntryAndOwnedRows(
       }
       if (!statement.Succeeded()) {
         return false;
+      }
+    }
+
+    // Unless |keep_threads|, threads originating from this entry are removed
+    // along with it, and so are their entries (which are processed through
+    // the same worklist, along with their own edits and owned rows). Thread
+    // uuids are collected before deleting so the statements aren't stepped
+    // while their rows are removed.
+    if (!keep_threads) {
+      static constexpr char kThreadUuidsQuery[] =
+          "SELECT uuid FROM thread WHERE origin_conversation_entry_uuid=?";
+      sql::Statement statement(GetDB().GetUniqueStatement(kThreadUuidsQuery));
+      CHECK(statement.is_valid());
+      statement.BindString(0, entry_uuid);
+      std::vector<std::string> thread_uuids;
+      while (statement.Step()) {
+        thread_uuids.push_back(statement.ColumnString(0));
+      }
+      if (!statement.Succeeded()) {
+        return false;
+      }
+
+      for (const std::string& thread_uuid : thread_uuids) {
+        static constexpr char kThreadEntryUuidsQuery[] =
+            "SELECT uuid FROM conversation_entry WHERE thread_uuid=?";
+        sql::Statement entry_statement(
+            GetDB().GetUniqueStatement(kThreadEntryUuidsQuery));
+        CHECK(entry_statement.is_valid());
+        entry_statement.BindString(0, thread_uuid);
+        while (entry_statement.Step()) {
+          pending.push_back(entry_statement.ColumnString(0));
+        }
+        if (!entry_statement.Succeeded()) {
+          return false;
+        }
+
+        static constexpr char kDeleteThreadQuery[] =
+            "DELETE FROM thread WHERE uuid=?";
+        sql::Statement delete_statement(
+            GetDB().GetUniqueStatement(kDeleteThreadQuery));
+        CHECK(delete_statement.is_valid());
+        delete_statement.BindString(0, thread_uuid);
+        if (!delete_statement.Run()) {
+          DVLOG(0) << "Failed to delete thread with uuid: " << thread_uuid;
+          return false;
+        }
       }
     }
 
@@ -1750,6 +1841,34 @@ bool AIChatDatabase::DeleteEntryAndOwnedRows(
   return true;
 }
 
+base::flat_set<GURL> AIChatDatabase::GetWorkspaceUrls() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (!LazyInit()) {
+    return {};
+  }
+
+  // The url is encrypted, so it can't be made distinct by the query.
+  static constexpr char kQuery[] =
+      "SELECT url FROM associated_content"
+      " WHERE content_type = ? AND url IS NOT NULL";
+  sql::Statement statement(GetDB().GetUniqueStatement(kQuery));
+  CHECK(statement.is_valid());
+  statement.BindInt(0, kWorkspaceContentType);
+
+  std::vector<GURL> urls;
+  while (statement.Step()) {
+    std::optional<std::string> url =
+        DecryptOptionalColumnToString(statement, 0);
+    if (url.has_value()) {
+      GURL gurl(*url);
+      if (gurl.is_valid()) {
+        urls.push_back(std::move(gurl));
+      }
+    }
+  }
+  return base::flat_set<GURL>(std::move(urls));
+}
+
 bool AIChatDatabase::DeleteAllData() {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   // Ignore init failure when deletion. We only need the database to be open.
@@ -1766,6 +1885,17 @@ bool AIChatDatabase::DeleteAllData() {
 
   // Re-init the database
   return LazyInit(true);
+}
+
+std::optional<base::flat_set<GURL>>
+AIChatDatabase::DeleteAllDataAndGetWorkspaceUrls() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  // Collected first, as nothing references them once the data is gone.
+  base::flat_set<GURL> workspace_urls = GetWorkspaceUrls();
+  if (!DeleteAllData()) {
+    return std::nullopt;
+  }
+  return workspace_urls;
 }
 
 std::optional<std::vector<ClearedAssociatedContentEntry>>
@@ -1788,14 +1918,16 @@ AIChatDatabase::DeleteAssociatedWebContent(std::optional<base::Time> begin_time,
       " FROM associated_content"
       " WHERE (url IS NOT NULL OR title IS NOT NULL OR last_contents IS NOT "
       "NULL)"
+      "  AND content_type != ?"
       "  AND conversation_uuid IN ("
       "   SELECT conversation_uuid"
       "   FROM conversation_entry"
       "   WHERE date >= ? AND date <= ?)";
   sql::Statement select_statement(GetDB().GetUniqueStatement(kSelectQuery));
   CHECK(select_statement.is_valid());
-  select_statement.BindTime(0, begin_time.value_or(base::Time()));
-  select_statement.BindTime(1, end_time.value_or(base::Time::Max()));
+  select_statement.BindInt(0, kWorkspaceContentType);
+  select_statement.BindTime(1, begin_time.value_or(base::Time()));
+  select_statement.BindTime(2, end_time.value_or(base::Time::Max()));
   while (select_statement.Step()) {
     cleared.emplace_back(select_statement.ColumnString(0),
                          select_statement.ColumnString(1));
@@ -1806,19 +1938,21 @@ AIChatDatabase::DeleteAssociatedWebContent(std::optional<base::Time> begin_time,
     return std::nullopt;
   }
 
-  // Set any associated content url, title and content to NULL where
-  // conversation had any entry between begin_time and end_time.
+  // Set any non-workspace associated content url, title and content to NULL
+  // where conversation had any entry between begin_time and end_time.
   static constexpr char kQuery[] =
       "UPDATE associated_content"
       " SET url=NULL, title=NULL, last_contents=NULL"
-      " WHERE conversation_uuid IN ("
+      " WHERE content_type != ?"
+      " AND conversation_uuid IN ("
       "  SELECT conversation_uuid"
       "  FROM conversation_entry"
       "  WHERE date >= ? AND date <= ?)";
   sql::Statement statement(GetDB().GetUniqueStatement(kQuery));
   CHECK(statement.is_valid());
-  statement.BindTime(0, begin_time.value_or(base::Time()));
-  statement.BindTime(1, end_time.value_or(base::Time::Max()));
+  statement.BindInt(0, kWorkspaceContentType);
+  statement.BindTime(1, begin_time.value_or(base::Time()));
+  statement.BindTime(2, end_time.value_or(base::Time::Max()));
   if (!statement.Run()) {
     DVLOG(0) << "Failed to execute 'associated_content' update statement for "
                 "DeleteAssociatedWebContent: "
@@ -2203,9 +2337,14 @@ bool AIChatDatabase::ApplyRemoteEntry(
   // uploaded file, associated content and edit rows, then re-insert. Sync does
   // not carry edit revisions, so the only ones written back are those the
   // caller passes in |entry->edits|. Workspace content is device-local and
-  // never synced, so its rows stay attached to the re-inserted entry.
+  // never synced, so its rows stay attached to the re-inserted entry. Threads
+  // originating from the entry are preserved as well: a trivial remote
+  // modification of the entry shouldn't clobber them, and when a
+  // clobber-worthy remote edit does, the remote deletes the thread sync
+  // entities, which removes them separately from this invocation.
   if (!DeleteEntryAndOwnedRows(*entry->uuid,
-                               /*keep_workspace_content=*/true)) {
+                               /*keep_workspace_content=*/true,
+                               /*keep_threads=*/true)) {
     return false;
   }
   if (!AddConversationEntry(conversation_uuid, std::move(entry))) {

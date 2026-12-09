@@ -19,7 +19,7 @@
 <translation id="1483493594462132177">Send</translation>
 <translation id="1485015260175968628">Den har allerede følgende tilgang:</translation>
 <translation id="1556537182262721003">Katalogen over utvidelser kan ikke flyttes til profilen.</translation>
-<translation id="3225882094369124157">Et annet program på datamaskinen la til et tema som kan endre måten Brave fungerer på.
+<translation id="3225882094369124157">Et annet program på datamaskinen la til et tema som kan endre måten Brave fungerer på. 
 
 <ph name="EXTENSION_NAME"/></translation>
 <translation id="1610570795592207282">Kunne ikke laste inn CSS-filen «<ph name="RELATIVE_PATH"/>» for skriptet.</translation>
@@ -37,7 +37,6 @@
 <translation id="2327492829706409234">Aktiver appen</translation>
 <translation id="2350172092385603347">Lokaliseringen er brukt, men default_locale var ikke spesifisert i manifestet.</translation>
 <translation id="2576842806987913196">Det fins allerede en .crx-fil med dette navnet.</translation>
-<translation id="8808478386290700967">Brave Nettmarked</translation>
 <translation id="2678063897982469759">Aktiver på nytt</translation>
 <translation id="2743583586211388067">Tilgangen til denne utvidelsen er blokkert i henhold til organisasjonens retningslinjer for utvidelsesrisiko.</translation>
 <translation id="2766161002040448006">Spør en forelder</translation>
@@ -136,4 +135,5 @@
 <translation id="9102610709270966160">Slå på utvidelsen</translation>
 <translation id="93766956588638423">Reparer utvidelsen</translation>
 <translation id="941543339607623937">Ugyldig privatnøkkel </translation>
+<translation id="8808478386290700967">Nettmarked</translation>
 </translationbundle>

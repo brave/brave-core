@@ -445,9 +445,6 @@ void AddBraveLightThemeColorMixer(ui::ColorProvider* provider,
   mixer[kColorFeaturePromoBubbleCloseButtonInkDrop] = {
       kColorToolbarInkDropHover};
 
-  mixer[kColorTabGroupBackgroundAlpha] = {
-      SkColorSetA(SK_ColorBLACK, 0.15 * 255)};
-
   mixer[ui::kColorMenuButtonBackground] = {SK_ColorTRANSPARENT};
 }
 
@@ -510,9 +507,6 @@ void AddBraveDarkThemeColorMixer(ui::ColorProvider* provider,
   mixer[kColorFeaturePromoBubbleForeground] = {nala::kColorTextSecondary};
   mixer[kColorFeaturePromoBubbleCloseButtonInkDrop] = {
       kColorToolbarInkDropHover};
-
-  mixer[kColorTabGroupBackgroundAlpha] = {
-      SkColorSetA(SK_ColorBLACK, 0.25 * 255)};
 
   mixer[ui::kColorMenuButtonBackground] = {SK_ColorTRANSPARENT};
 
@@ -715,7 +709,7 @@ void AddBraveOmniboxColorMixer(ui::ColorProvider* provider,
   const bool use_accent_tinted_omnibox = ShouldUseAccentTintedPalette(key);
   const bool is_dark = key.color_mode == ui::ColorProviderKey::ColorMode::kDark;
 
-  if (!key.custom_theme) {
+  if (!key.custom_theme && !ShouldApplyHighContrastColors(key)) {
     mixer[kColorToolbarContentAreaSeparator] = {nala::kColorDividerSubtle};
 
     if (use_accent_tinted_omnibox && is_dark) {

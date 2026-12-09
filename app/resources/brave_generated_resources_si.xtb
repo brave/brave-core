@@ -49,6 +49,7 @@
 <translation id="2200626478572277092">වයිඩ්වයින් සඳහා ඇතැම් විට පිටු වල මාධ්‍ය වාදනයට වුවමනා වේ. එය ගූගල් සේවාදායක වලින් පූරණය වන ගූගල් දිගුවක් නිසා Brave මගින් සෝදිසි කිරීමට නොහැකිය. ස්ථාපනයෙන්, ඔබ ගූගල් භාවිත නියම වලට එකඟ වේ.</translation>
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>. හෝ <ph name="SETTINGS_EXTENIONS_LINK"/> හි පසුව වෙනස් කරන්න.</translation>
 <translation id="6229752134959014186">වයිඩ්වයින් ගැන තව දැනගන්න</translation>
+<translation id="3318169548229684688">මෙම උපාංගයේම කථනය සැකසීමට කථන හඳුනාගැනීමේ ආකෘතියක් (<ph name="DOWNLOAD_SIZE"/>) බාගන්න</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> මෙය ඔබගෙන් අසයි:</translation>
 <translation id="3218385319396786393">මෙම පිටුවෙන් ස්වයං වාදනය අවහිරයි</translation>
 <translation id="4988333904713528597">සැමවිට <ph name="HOST"/> වෙත ස්වයං වාදනයට ඉඩ දෙන්න</translation>
@@ -89,6 +90,9 @@
 <translation id="2638041073279639246">ටෝර් සහිත පෞද්ගලික කවුළුවක සබැඳිය අරින්න</translation>
 <translation id="3425600262621021599">ටෝර් සහිත Brave පෞද්ගලික කවුළුවක සබැඳිය අරින්න</translation>
 <translation id="474217410105706308">පටිත්ත නිහඬ</translation>
+<translation id="9157697743260533322">සියලුම පරිශීලකයින් සඳහා ස්වයංක්‍රීය යාවත්කාලීන සැකසීමට අසමත් විය (පෙර-ධාවන ආරම්භ කිරීමේ දෝෂය: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">සියලුම පරිශීලකයින් සඳහා ස්වයංක්‍රීය යාවත්කාලීන සැකසීමට අසමත් විය (පෙර-ධාවන ක්‍රියාත්මක කිරීමේ දෝෂය: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">දෝෂ විස්තර:</translation>
 <translation id="2804710924397009224">Brave පාරිතෝෂික නිරූපකය සඟවන්න</translation>
 <translation id="5029193871181468990">Brave පාරිතෝෂික නිරූපකය සඟවන්න</translation>
 <translation id="2808103541110899519">Brave පසුම්බියේ නිරූපකය සඟවන්න</translation>
@@ -414,6 +418,8 @@
 <translation id="3718176486689879621">බහාලුම් යනු ඔබගේ බ්‍රවුස් කිරීමේ දත්ත, එනම් කුකී, කෑෂ්, සහ වෙබ් අඩවි ගබඩාව වැනි දේවල් වෙන වෙන සන්දර්භ වලට හුදකලා කරන වර්ණ-කේතගත කරන ලද බ්‍රවුසර ටැබ වේ. <ph name="BEGIN_LINK"/>තවත් දැනගන්න<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">බහාලුම් සක්‍රීය කරන්න</translation>
 <translation id="4858772568604670131">බහාලුම් සඳහා සැමවිටම කුඩා අයිකනය භාවිත කරන්න</translation>
+<translation id="2150010384574112029">නව ටැබ් විවෘත කළ යුත්තේ</translation>
+<translation id="6240821072888636753">සෑම විටම විමසන්න</translation>
 <translation id="7773735778926921278">නව අඩංගු එකතු කරන්න</translation>
 <translation id="8900907990448657776">අඩංගුව සංස්කරණය කරන්න</translation>
 <translation id="7900511996284443779">අඩංගුව මකන්න</translation>
@@ -609,6 +615,8 @@
 <translation id="3540231253392253941">තල්ලු පණිවිඩ සඳහා ගූගල් සේවා භාවිතා කරන්න</translation>
 <translation id="2224032129673914306">අර්ථමය ඉතිහාස සෙවීම</translation>
 <translation id="6045998903985162478">ඔබ පිවිසෙන පිටු සුචිගත කරන්න, එවිට ඔබට ඒවා ඉතිහාසයේ, විවෘත ටැබ් සහ Leo හි පහසුවෙන් සොයාගත හැක.</translation>
+<translation id="3962946446120925966">උපාංගය මත කථන හඳුනාගැනීම</translation>
+<translation id="6408242130028978631">අඩවිවලට මෙම උපාංගයේම කථනය සැකසීමට හැකි වන පරිදි කථන හඳුනාගැනීමේ ආකෘතියක් (<ph name="DOWNLOAD_SIZE"/>) බාගන්න. ආකෘතිය ඉවත් කිරීමට මෙය ක්‍රියාවිරහිත කරන්න.</translation>
 <translation id="5813105074916486721">ප්‍රාදේශීය ඉතිහාස රඳවා තබා ගැනීම</translation>
 <translation id="5671611745062206644">Brave ඔබේ බ්‍රවුසින් ඉතිහාසය ප්‍රාදේශීයව ගබඩා කරන කාලය</translation>
 <translation id="7184510058087008090">දවස් 1</translation>
@@ -622,7 +630,7 @@
 <translation id="933652931229970927">ස්වයංක්‍රීයව නිර්ණ වාර්තා යවන්න</translation>
 <translation id="8868426106596092089">බ්‍රේව් අතිරික්සුව බිඳ වැටුනු විට හෝ හිර වූ විට ස්වයංක්‍රියව නිදොස්කරණ වාර්තා යැවීමෙන් බ්‍රේව් නිෂ්පාදන ස්ථායිතාව වැඩිදියුණුවට උදව් කරන්න</translation>
 <translation id="4891600875049212418">සංවේදී අඩවි වලට පිවිසීමේදී වාර්තාගත නොවන ස්ථානයට යන්න</translation>
-<translation id="1022603984240541480">අනුකූල අඩවිවල පෞද්ගලිකත්ව සැකසුම් සුසර කිරීමේ දැනුම්දීම පෙන්වන්න</translation>
+<translation id="377654578483958889">අනුකූල අඩවිවල පෞද්ගලිකත්ව සැකසුම් සුසර කිරීමේ දැනුම්දීම පෙන්වන්න</translation>
 <translation id="3528176629974273019">අඩවියට විශේෂිත පෞද්ගලිකත්ව සැකසුම් ස්වයංක්‍රීයව යෝජනා කිරීමට (සහ සකසන්නට) Brave හට ඉඩ දෙයි.</translation>
 <translation id="2740687181110647855">පෞද්ගලිකත්ව සැකසුම් සකස් කිරීමේ මෙවලම</translation>
 <translation id="509873765238158442">Microsoft Recall අවහිර කරන්න</translation>
@@ -789,8 +797,6 @@
 <translation id="811745063252080651">පාලමක් ඉල්ලීමට අභියෝගය විසඳන්න.</translation>
 <translation id="6936835573742749135">අභියෝගයක් ඉල්ලීමට නොහැකිය. පසුව උත්සාහ කරන්න.</translation>
 <translation id="2653659639078652383">යොමන්න</translation>
-<translation id="1294350054292274934">ටෝර් කවුළු වල .onion ලිපින පමණක් විසඳන්න</translation>
-<translation id="4745128937437681681">ටෝර් කවුළු වලින් පිටත අනියන් සේවා නොතිබේ.</translation>
 <translation id="6305528566126073902">අතිරික්සුවෙන් ආරක්ෂිත ප්‍රචාර දෘශ්‍යක සහ වෙනත් අන්තර්ගත බැලීමට වයිඩ්වයින් සංඛ්‍යාංක හිමිකම් කළමනාකරණ (DRM) සංරචකය භාවිතා කරන්න</translation>
 <translation id="1314131187310290315">මැනිෆෙස්ට් V2 දිගු</translation>
 <translation id="2488433650767270565">පහත Manifest V2 දිගු Chrome Web Store වෙතින් ඉවත් කරනු ඇත, නමුත් තවමත් Brave හි සහය දක්වයි. බාගැනීමට සහ ස්ථාපනය කිරීමට හෝ අස්ථාපනය කිරීමට ටොගල් කරන්න.</translation>
@@ -812,7 +818,6 @@
 <translation id="6942354363301686374">දිගු (පසු හැරීමක් නැත)</translation>
 <translation id="702381242110464396">දිගු (Brave Wallet Fallback)</translation>
 <translation id="4718664830805652430">පෙරනිමි පාදක මුදල</translation>
-<translation id="7992507032049865603">පෙරනිමි පාදක ගුප්තකේතන මුදල්</translation>
 <translation id="3044369626313583722">Brave පසුම්බියේ බොත්තම සඟවන්න</translation>
 <translation id="7568430944629653319">NFT සොයාගැනීම සබල කරන්න</translation>
 <translation id="970496996377628529">තෙවන පාර්ශ්ව යෙ.ක්‍ර.මු. (API) භාවිතයෙන් ඔබට හිමි NFT ස්වයංක්‍රීයව පසුම්බිය වෙත එක් කරන්න.</translation>
@@ -1017,4 +1022,9 @@
 <translation id="6578040791557152233">අභිරුචි පැතිකඩ රූපයක් උඩුගත කරන්න</translation>
 <translation id="9222124079546967592">අභිරුචි පැතිකඩ රූපය ඉවත් කරන්න</translation>
 <translation id="6058660912941570282">Brave හට මෙම ගොනුව භාවිත කළ නොහැක. වෙනත් රූපයක් තෝරා නැවත උත්සාහ කරන්න.</translation>
+<translation id="378611282717571199">"<ph name="SEARCH_QUERY"/>" සඳහා හොඳම ගැලපීම්</translation>
+<translation id="4785998536350006000">"<ph name="SEARCH_QUERY"/>" සොයමින්</translation>
+<translation id="4445964943162061557">මෙය පර්යේෂණාත්මක අංගයකි; සෑම විටම නිවැරදි නොවිය හැක.</translation>
+<translation id="1755255740225670707">හොඳම ගැලපීම</translation>
+<translation id="8445477278091207244">හොඳම ගැලපීම්</translation>
 </translationbundle>

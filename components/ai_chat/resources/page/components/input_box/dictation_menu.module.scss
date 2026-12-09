@@ -1,0 +1,44 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+.anchor {
+  display: flex;
+}
+
+.anchorButtonIcon {
+  // A transform does not apply to an inline box, and the fab button keeps
+  // the icon inline.
+  display: block;
+  transform: rotate(0deg);
+  transition: transform 0.2s ease;
+}
+
+.anchorButtonIconOpen {
+  transform: rotate(180deg);
+  transition: transform 0.2s ease;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--leo-spacing-xl);
+  width: 100%;
+}
+
+.end {
+  display: flex;
+  align-items: center;
+  gap: var(--leo-spacing-m);
+}
+
+.nativeName {
+  color: var(--leo-color-text-secondary);
+}
+
+.check {
+  --leo-icon-size: 20px;
+  --leo-icon-color: var(--leo-color-icon-interactive);
+}

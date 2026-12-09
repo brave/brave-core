@@ -7,6 +7,7 @@
 #define BRAVE_COMPONENTS_TOR_TOR_UTILS_H_
 
 #include <cstddef>
+#include <cstdint>
 #include <map>
 #include <optional>
 #include <string>
@@ -15,6 +16,7 @@
 
 #include "base/containers/span.h"
 #include "base/values.h"
+#include "net/base/ip_endpoint.h"
 
 class PrefService;
 
@@ -79,6 +81,25 @@ struct BridgesConfig {
 };
 
 void MigrateLastUsedProfileFromLocalStatePrefs(PrefService* local_state);
+
+// Returns the endpoint of a custom Tor proxy at IP address `address`, e.g.
+// `192.168.1.2` or `::1`, and `port`. Returns nullopt unless `address` is an
+// IP literal that network::IPAddressToIPAddressSpace() puts on the loopback or
+// local network, and `port` is non-zero. IPv6 link-local addresses are
+// refused, since they need a zone ID.
+// SOCKS5 is unencrypted, so a proxy outside the local network would expose
+// every Tor window request on the way to it.
+std::optional<net::IPEndPoint> ParseCustomProxy(std::string_view address,
+                                                uint16_t port);
+
+// Returns the port stored in `tor.custom_proxy.port`, or 0 if `local_state`
+// holds one a uint16_t can't represent, e.g. from a hand-edited Local State
+// file.
+uint16_t GetCustomProxyPort(const PrefService& local_state);
+
+// Returns the custom Tor proxy stored in `local_state`, or nullopt if none is
+// set or the stored one is refused by ParseCustomProxy().
+std::optional<net::IPEndPoint> GetCustomProxy(const PrefService& local_state);
 
 }  // namespace tor
 

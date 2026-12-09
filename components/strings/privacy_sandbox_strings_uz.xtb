@@ -1,15 +1,12 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="uz">
-<translation id="5725339460980108526">Inkognito rejimda Brave saytlarning tashqi cookie fayllaridan foydalanishini bloklaydi</translation>
 <translation id="1365023215312302966">Saytlar tashqi cookie fayllari yordamida kontent va reklamani moslashi hamda boshqa saytlardagi harakatlaringizni oʻrganishi imkonsiz</translation>
-<translation id="7271018957317922139">Inkognito rejimida saytlar tashqi cookie fayllaridan foydalana olmaydi. Agar bunday cookie ishlatadigan sayt yaxshi ishlamasa, <ph name="BEGIN_LINK"/>bu saytga tashqi cookie fayllari ishlatishga vaqtincha ruxsat bering<ph name="END_LINK"/>.</translation>
 <translation id="2004697686368036666">Ayrim saytlardagi funksiyalar ishlamay qolishi mumkin</translation>
 <translation id="2183376768278472507">Sayt kutilganidek ishlamasa, ochilgan muayyan sayt uchun tashqi cookie fayllaridan foydalanishga ruxsat bering</translation>
 <translation id="2235344399760031203">Tashqi cookie fayllar bloklandi</translation>
 <translation id="2360633687155619995">Saytlar tashqi cookie fayllari yordamida kontent va reklamani moslashi hamda boshqa saytlardagi harakatlaringizni oʻrganishi imkonsiz. Ayrim sayt funksiyalari kutilganidek ishlamasligi mumkin.</translation>
 <translation id="2496115946829713659">Saytlar tashqi cookie fayllari yordamida kontent va reklamani moslashi hamda boshqa saytlardagi harakatlaringizni oʻrganishi mumkin</translation>
-<translation id="7220743783949410550">Inkognito rejimida saytlar tashqi cookie fayllaridan foydalana olmaydi. Agar bunday cookie ishlatadigan sayt yaxshi ishlamasa, <ph name="START_LINK"/>bu saytga tashqi cookie fayllari ishlatishga vaqtincha ruxsat bering<ph name="END_LINK"/>.</translation>
 <translation id="3425311689852411591">Tashqi cookie fayllariga tayanadigan saytlar kutilganidek ishlashi kerak</translation>
 <translation id="3624583033347146597">Tashqi cookie sozlamalarini tanlang</translation>
 <translation id="3918378745482005425">Ayrim funksiyalar ishlamasligi mumkin. Tegishli saytlar tashqi cookie fayllaridan foydalanishda davom etishi mumkin.</translation>
@@ -25,4 +22,7 @@
 <translation id="7538480403395139206">Tashqi cookie fayllariga ruxsat berish sozlamasi haqida batafsil</translation>
 <translation id="8200078544056087897">Tashqi cookie fayllariga tayanadigan sayt funksiyalari kutilganidek ishlashi kerak</translation>
 <translation id="839994149685752920">Saytlar tashqi cookie fayllari yordamida kontent va reklamani moslashi mumkin</translation>
+<translation id="5725339460980108526">Maxfiy rejimda Brave saytlarning uchinchi tomon cookie fayllaridan foydalanishini bloklaydi</translation>
+<translation id="7220743783949410550">Maxfiy rejimda saytlar uchinchi tomon cookie fayllaridan foydalana olmaydi. Agar shu cookie fayllarga tayanadigan sayt ishlamasa, <ph name="START_LINK"/>ushbu saytga uchinchi tomon cookie fayllaridan vaqtincha foydalanishga ruxsat berib ko‘rishingiz<ph name="END_LINK"/> mumkin.</translation>
+<translation id="7271018957317922139">Maxfiy rejimda saytlar uchinchi tomon cookie fayllaridan foydalana olmaydi. Agar shu cookie fayllarga tayanadigan sayt ishlamasa, <ph name="BEGIN_LINK"/>ushbu saytga uchinchi tomon cookie fayllaridan vaqtincha foydalanishga ruxsat berib ko‘rishingiz<ph name="END_LINK"/> mumkin.</translation>
 </translationbundle>

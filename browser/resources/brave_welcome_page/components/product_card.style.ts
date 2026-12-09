@@ -26,7 +26,12 @@ export const style = scoped.css`
     cursor: pointer;
     transition:
       opacity ${duration.s} ${easing.out},
-      filter ${duration.s} ${easing.out};
+      filter ${duration.s} ${easing.out},
+      transform 160ms ${easing.out};
+  }
+
+  &:active {
+    transform: scale(0.99);
   }
 
   &.unchecked {

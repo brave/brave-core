@@ -1,0 +1,41 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//build/config/ui.gni")
+
+assert(toolkit_views)
+
+source_set("bookmarks") {
+  sources = [
+    "bookmark_bar_instructions_view.cc",
+    "bookmark_bar_instructions_view.h",
+    "brave_bookmark_bar_view.cc",
+    "brave_bookmark_bar_view.h",
+    "saved_tab_groups/brave_saved_tab_group_button.cc",
+    "saved_tab_groups/brave_saved_tab_group_button.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//chrome/browser/ui/views/bookmarks",
+    "//chrome/browser/ui/views/bookmarks/saved_tab_groups",
+  ]
+
+  deps = [
+    "//brave/app:brave_generated_resources_grit",
+    "//brave/browser/ui:brave_view_ids",
+    "//brave/browser/ui/bookmark:brave_bookmark_prefs",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/themes",
+    "//chrome/browser/ui:chrome_pages",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/color:mixers",
+    "//chrome/browser/ui/tabs:tab_group",
+    "//components/bookmarks/browser",
+    "//components/browser_apis/ui_controllers/bookmark_bar",
+    "//ui/base/metadata",
+    "//ui/views",
+  ]
+}

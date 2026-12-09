@@ -13,9 +13,10 @@
 edition = "2018"
 rust-version = "1.51"
 name = "arrayvec"
-version = "0.7.6"
+version = "0.7.9"
 authors = ["bluss"]
 build = false
+autolib = false
 autobins = false
 autoexamples = false
 autotests = false
@@ -48,11 +49,9 @@ features = [
 no-dev-version = true
 tag-name = "{{version}}"
 
-[profile.bench]
-debug = 2
-
-[profile.release]
-debug = 2
+[features]
+default = ["std"]
+std = []
 
 [lib]
 name = "arrayvec"
@@ -73,6 +72,11 @@ path = "tests/tests.rs"
 [[bench]]
 name = "arraystring"
 path = "benches/arraystring.rs"
+harness = false
+
+[[bench]]
+name = "clone"
+path = "benches/clone.rs"
 harness = false
 
 [[bench]]
@@ -106,6 +110,11 @@ version = "1.0"
 
 [build-dependencies]
 
-[features]
-default = ["std"]
-std = []
+[lints.clippy]
+while_let_on_iterator = "allow"
+
+[profile.bench]
+debug = 2
+
+[profile.release]
+debug = 2

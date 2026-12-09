@@ -1,0 +1,21 @@
+diff --git a/chrome/browser/ui/views/tab_search_bubble_host.h b/chrome/browser/ui/views/tab_search_bubble_host.h
+index 3340182eb061ad857fc3e408a3ce1e0e69bece34..3b4c6ae43bb440274cb54ab616cc0da891ebacc6 100644
+--- a/chrome/browser/ui/views/tab_search_bubble_host.h
++++ b/chrome/browser/ui/views/tab_search_bubble_host.h
+@@ -66,6 +66,16 @@ class TabSearchBubbleHost : public views::WidgetObserver,
+     return bubble_created_time_;
+   }
+ 
++  void set_use_brave_vertical_tab() {
++    use_brave_vertical_tab_ = true;
++  }
++  bool use_brave_vertical_tab() const {
++    return use_brave_vertical_tab_;
++  }
++
++ protected:
++  bool use_brave_vertical_tab_ = false;
++
+  private:
+   void ButtonPressed(const ui::Event& event);
+ 

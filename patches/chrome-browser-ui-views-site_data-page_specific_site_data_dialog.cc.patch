@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/views/site_data/page_specific_site_data_dialog.cc b/chrome/browser/ui/views/site_data/page_specific_site_data_dialog.cc
+index 91cf69c7900aa101f6e74cb06c2560cc75d4e0ee..5e48725be7fbe3fefcb6c0a4830f886ac3c1bc6d 100644
+--- a/chrome/browser/ui/views/site_data/page_specific_site_data_dialog.cc
++++ b/chrome/browser/ui/views/site_data/page_specific_site_data_dialog.cc
+@@ -330,7 +330,7 @@ class PageSpecificSiteDataDialogModelDelegate : public ui::DialogModelDelegate {
+     }
+     chrome::ShowSettingsSubPageForProfile(
+         Profile::FromBrowserContext(web_contents_->GetBrowserContext()),
+-        chrome::kOnDeviceSiteDataSubpage);
++        chrome::kCookieSettingsSubPage);
+   }
+ 
+   void OnRelatedApplicationLinkToAppSettings(const webapps::AppId& app_id) {

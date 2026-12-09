@@ -12,19 +12,21 @@
 #include <utility>
 
 #include "base/base64.h"
+#include "base/callback_list.h"
 #include "base/files/scoped_temp_dir.h"
 #include "base/location.h"
-#include "base/run_loop.h"
 #include "base/scoped_observation.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
 #include "base/test/bind.h"
 #include "base/test/task_environment.h"
+#include "base/test/test_future.h"
 #include "base/test/values_test_util.h"
 #include "brave/components/brave_wallet/browser/blockchain_registry.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_constants.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/json_rpc_service.h"
+#include "brave/components/brave_wallet/browser/json_rpc_service_test_utils.h"
 #include "brave/components/brave_wallet/browser/keyring_service.h"
 #include "brave/components/brave_wallet/browser/network_manager.h"
 #include "brave/components/brave_wallet/browser/pref_names.h"
@@ -161,16 +163,16 @@ class SolanaTxManagerUnitTest : public testing::Test {
     url_loader_factory_.SetInterceptor(base::BindLambdaForTesting(
         [&, account_owner_map](const network::ResourceRequest& request) {
           url_loader_factory_.ClearResponses();
-          std::string_view request_string(request.request_body->elements()
-                                              ->at(0)
-                                              .As<network::DataElementBytes>()
-                                              .AsStringPiece());
+          std::string_view request_string = GetRpcRequestBody(request);
           base::DictValue request_root =
               base::test::ParseJsonDict(request_string);
           auto* params = request_root.FindList("params");
-          ASSERT_TRUE(params && !params->empty() && (*params)[0].is_string());
-          std::string account_address = (*params)[0].GetString();
-          ASSERT_TRUE(account_owner_map.contains(account_address));
+          if (!params || params->empty() || !params->front().is_string() ||
+              !account_owner_map.contains(params->front().GetString())) {
+            RejectUnexpectedRpcRequest(url_loader_factory_, request);
+            return;
+          }
+          const auto& account_address = params->front().GetString();
 
           if (account_owner_map.at(account_address).empty()) {
             url_loader_factory_.AddResponse(request.url.spec(), R"(
@@ -214,6 +216,8 @@ class SolanaTxManagerUnitTest : public testing::Test {
             std::string response = it->second;
             url_loader_factory_.ClearResponses();
             url_loader_factory_.AddResponse(request.url.spec(), response);
+          } else {
+            RejectUnexpectedRpcRequest(url_loader_factory_, request);
           }
         }));
   }
@@ -233,15 +237,15 @@ class SolanaTxManagerUnitTest : public testing::Test {
          last_valid_block_height, block_height, mock_signature_value,
          rpc_method_responses](const network::ResourceRequest& request) {
           url_loader_factory_.ClearResponses();
-          std::string_view request_string(request.request_body->elements()
-                                              ->at(0)
-                                              .As<network::DataElementBytes>()
-                                              .AsStringPiece());
+          std::string_view request_string = GetRpcRequestBody(request);
           base::DictValue request_root =
               base::test::ParseJsonDict(request_string);
 
           std::string* method = request_root.FindString("method");
-          ASSERT_TRUE(method);
+          if (!method) {
+            RejectUnexpectedRpcRequest(url_loader_factory_, request);
+            return;
+          }
 
           // Check if there's a custom response for the method
           if (rpc_method_responses && rpc_method_responses->contains(*method)) {
@@ -264,6 +268,7 @@ class SolanaTxManagerUnitTest : public testing::Test {
                                         "}");
           } else if (*method == "sendTransaction") {
             send_transaction_calls_++;
+            rpc_request_callbacks_.Notify();
             url_loader_factory_.AddResponse(
                 request.url.spec(),
                 "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"" + tx_hash +
@@ -294,6 +299,8 @@ class SolanaTxManagerUnitTest : public testing::Test {
                      *method == "getFeeForMessage") {
             url_loader_factory_.AddResponse(request.url.spec(), content);
           } else if (*method == "getSignatureStatuses") {
+            signature_statuses_calls_++;
+            rpc_request_callbacks_.Notify();
             if (!get_signature_statuses) {
               url_loader_factory_.AddResponse(request.url.spec(), "",
                                               net::HTTP_REQUEST_TIMEOUT);
@@ -311,15 +318,20 @@ class SolanaTxManagerUnitTest : public testing::Test {
 
             const base::ListValue* params_list =
                 request_root.FindList("params");
-            ASSERT_TRUE(params_list && (*params_list)[0].is_list());
-            const std::string* hash =
-                (*params_list)[0].GetList()[0].GetIfString();
-            ASSERT_TRUE(hash);
+            if (!params_list || params_list->empty() ||
+                !params_list->front().is_list() ||
+                params_list->front().GetList().empty() ||
+                !params_list->front().GetList().front().is_string()) {
+              RejectUnexpectedRpcRequest(url_loader_factory_, request);
+              return;
+            }
+            const auto& hash =
+                params_list->front().GetList().front().GetString();
             std::string json;
 
             // The tx is stored as dict, so we can't gurantee the sequence of
             // hash in the request to be the same as submissions.
-            if (*hash == tx_hash1_) {
+            if (hash == tx_hash1_) {
               json = R"(
                 {"jsonrpc":2.0, "id":1, "result":
                   {
@@ -384,6 +396,8 @@ class SolanaTxManagerUnitTest : public testing::Test {
               ],
               "id": 1
             })");
+          } else {
+            RejectUnexpectedRpcRequest(url_loader_factory_, request);
           }
         }));
   }
@@ -411,37 +425,92 @@ class SolanaTxManagerUnitTest : public testing::Test {
                                 const mojom::AccountIdPtr& from,
                                 const std::optional<url::Origin>& origin,
                                 std::string* meta_id) {
-    base::RunLoop run_loop;
+    base::test::TestFuture<bool, const std::string&, const std::string&> future;
     solana_tx_manager()->AddUnapprovedSolanaTransaction(
         chain_id, std::move(solana_tx_data), from, origin, nullptr,
-        base::BindLambdaForTesting([&](bool success, const std::string& id,
-                                       const std::string& err_message) {
-          ASSERT_TRUE(success);
-          ASSERT_FALSE(id.empty());
-          ASSERT_TRUE(err_message.empty());
-          *meta_id = id;
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+        future.GetCallback());
+    const auto& [success, id, err_message] = future.Take();
+    ASSERT_TRUE(success);
+    ASSERT_FALSE(id.empty());
+    ASSERT_TRUE(err_message.empty());
+    *meta_id = id;
   }
 
   void ApproveTransaction(const std::string& meta_id) {
-    base::RunLoop run_loop;
-    solana_tx_manager()->ApproveTransaction(
-        meta_id, base::BindLambdaForTesting(
-                     [&](bool success, mojom::ProviderErrorUnionPtr error_union,
-                         const std::string& err_message) {
-                       ASSERT_TRUE(success);
-                       ASSERT_TRUE(error_union->is_solana_provider_error());
-                       ASSERT_EQ(error_union->get_solana_provider_error(),
-                                 mojom::SolanaProviderError::kSuccess);
-                       ASSERT_TRUE(err_message.empty());
-                       run_loop.Quit();
-                     }));
-    run_loop.Run();
+    base::test::TestFuture<bool, mojom::ProviderErrorUnionPtr,
+                           const std::string&>
+        future;
+    solana_tx_manager()->ApproveTransaction(meta_id, future.GetCallback());
+    auto [success, error_union, err_message] = future.Take();
+    ASSERT_TRUE(success);
+    ASSERT_TRUE(error_union->is_solana_provider_error());
+    ASSERT_EQ(error_union->get_solana_provider_error(),
+              mojom::SolanaProviderError::kSuccess);
+    ASSERT_TRUE(err_message.empty());
   }
 
-  void WaitForUpdatePendingTransactions() { task_environment_.RunUntilIdle(); }
+  // Idle polling can fast-forward the block tracker while requests are in
+  // flight.
+  [[nodiscard]] bool WaitForRpcCalls(const size_t& calls, size_t count) {
+    if (calls >= count) {
+      return true;
+    }
+
+    base::test::TestFuture<void> request_received;
+    auto subscription =
+        rpc_request_callbacks_.Add(base::BindLambdaForTesting([&] {
+          if (calls >= count && !request_received.IsReady()) {
+            request_received.SetValue();
+          }
+        }));
+    return request_received.Wait();
+  }
+
+  // Waits until a getSignatureStatuses request has been served after
+  // `calls_before` was sampled.
+  [[nodiscard]] bool WaitForSignatureStatusesRequest(size_t calls_before) {
+    return WaitForRpcCalls(signature_statuses_calls_, calls_before + 1);
+  }
+
+  // Waits until at least `count` sendTransaction requests have been served.
+  [[nodiscard]] bool WaitForSendTransactionCalls(size_t count) {
+    return WaitForRpcCalls(send_transaction_calls_, count);
+  }
+
+  [[nodiscard]] bool WaitForTxStatus(const std::string& meta_id,
+                                     mojom::TransactionStatus status) {
+    auto meta = solana_tx_manager()->GetTxForTesting(meta_id);
+    if (meta && meta->status() == status) {
+      return true;
+    }
+
+    // Idle polling can advance mock time past the transaction's drop deadline.
+    base::test::TestFuture<void> status_changed;
+    testing::NiceMock<MockTxStateManagerObserver> observer(
+        &solana_tx_manager()->GetSolanaTxStateManager());
+    ON_CALL(observer, OnTransactionStatusChanged(testing::_))
+        .WillByDefault([&](mojom::TransactionInfoPtr tx_info) {
+          if (tx_info->id == meta_id && tx_info->tx_status == status &&
+              !status_changed.IsReady()) {
+            status_changed.SetValue();
+          }
+        });
+    return status_changed.Wait();
+  }
+
+  // Approves the tx and waits for the getSignatureStatuses request that the
+  // resulting pending tx update issues, then lets its response be processed,
+  // so the status check can't run against a later SetInterceptor().
+  void ApproveTransactionAndWaitForStatusCheck(const std::string& meta_id) {
+    const size_t calls_before = signature_statuses_calls_;
+    ApproveTransaction(meta_id);
+    ASSERT_TRUE(WaitForSignatureStatusesRequest(calls_before));
+    // The counter only shows the request was issued. The response is consumed
+    // inside SolanaTxManager::OnGetSignatureStatuses(), which has no test hook
+    // to wait on, so flush the already queued response delivery. No time is
+    // advanced (MOCK_TIME), so this can't run later block tracker polls.
+    task_environment_.RunUntilIdle();
+  }
 
   void TestMakeSystemProgramTransferTxData(
       const std::string& from,
@@ -451,22 +520,19 @@ class SolanaTxManagerUnitTest : public testing::Test {
       mojom::SolanaProviderError expected_error,
       const std::string& expected_err_message,
       mojom::SolanaTxDataPtr* tx_data_out = nullptr) {
-    base::RunLoop run_loop;
-    solana_tx_manager()->MakeSystemProgramTransferTxData(
-        from, to, lamports,
-        base::BindLambdaForTesting([&](mojom::SolanaTxDataPtr tx_data,
-                                       mojom::SolanaProviderError error,
-                                       const std::string& err_message) {
-          if (tx_data_out) {
-            *tx_data_out = std::move(tx_data);
-          } else {
-            EXPECT_EQ(expected_tx_data, tx_data);
-          }
-          EXPECT_EQ(expected_error, error);
-          EXPECT_EQ(expected_err_message, err_message);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+    base::test::TestFuture<mojom::SolanaTxDataPtr, mojom::SolanaProviderError,
+                           const std::string&>
+        future;
+    solana_tx_manager()->MakeSystemProgramTransferTxData(from, to, lamports,
+                                                         future.GetCallback());
+    auto [tx_data, error, err_message] = future.Take();
+    if (tx_data_out) {
+      *tx_data_out = std::move(tx_data);
+    } else {
+      EXPECT_EQ(expected_tx_data, tx_data);
+    }
+    EXPECT_EQ(expected_error, error);
+    EXPECT_EQ(expected_err_message, err_message);
   }
 
   void TestMakeSystemProgramTransferTxData(
@@ -491,18 +557,16 @@ class SolanaTxManagerUnitTest : public testing::Test {
       mojom::SolanaTxDataPtr expected_tx_data,
       mojom::SolanaProviderError expected_error,
       const std::string& expected_err_message) {
-    base::RunLoop run_loop;
+    base::test::TestFuture<mojom::SolanaTxDataPtr, mojom::SolanaProviderError,
+                           const std::string&>
+        future;
     solana_tx_manager()->MakeBubbleGumProgramTransferTxData(
         chain_id, token_address, from_wallet_address, to_wallet_address,
-        base::BindLambdaForTesting([&](mojom::SolanaTxDataPtr tx_data,
-                                       mojom::SolanaProviderError error,
-                                       const std::string& err_message) {
-          EXPECT_EQ(expected_tx_data, tx_data);
-          EXPECT_EQ(expected_error, error);
-          EXPECT_EQ(expected_err_message, err_message);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+        future.GetCallback());
+    auto [tx_data, error, err_message] = future.Take();
+    EXPECT_EQ(expected_tx_data, tx_data);
+    EXPECT_EQ(expected_error, error);
+    EXPECT_EQ(expected_err_message, err_message);
   }
 
   mojom::SolanaTxDataPtr GetSystemProgramTransferTxData(
@@ -526,28 +590,24 @@ class SolanaTxManagerUnitTest : public testing::Test {
       mojom::SolanaTxDataPtr expected_tx_data,
       mojom::SolanaProviderError expected_error,
       const std::string& expected_err_message) {
-    base::RunLoop run_loop;
     SCOPED_TRACE(testing::Message() << location.ToString());
+    base::test::TestFuture<mojom::SolanaTxDataPtr, mojom::SolanaProviderError,
+                           const std::string&>
+        future;
     solana_tx_manager()->MakeTokenProgramTransferTxData(
         chain_id, spl_token_mint_address, from_wallet_address,
-        to_wallet_address, amount, 8 /* decimals */,
-        base::BindLambdaForTesting([&](mojom::SolanaTxDataPtr tx_data,
-                                       mojom::SolanaProviderError error,
-                                       const std::string& err_message) {
-          EXPECT_EQ(expected_tx_data, tx_data);
-          if (expected_tx_data && tx_data) {
-            EXPECT_EQ(expected_tx_data->tx_type, tx_data->tx_type);
-            EXPECT_EQ(expected_tx_data->instructions, tx_data->instructions);
-            EXPECT_EQ(expected_tx_data->message_header,
-                      tx_data->message_header);
-            EXPECT_EQ(expected_tx_data->static_account_keys,
-                      tx_data->static_account_keys);
-          }
-          EXPECT_EQ(expected_error, error);
-          EXPECT_EQ(expected_err_message, err_message);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+        to_wallet_address, amount, 8 /* decimals */, future.GetCallback());
+    auto [tx_data, error, err_message] = future.Take();
+    EXPECT_EQ(expected_tx_data, tx_data);
+    if (expected_tx_data && tx_data) {
+      EXPECT_EQ(expected_tx_data->tx_type, tx_data->tx_type);
+      EXPECT_EQ(expected_tx_data->instructions, tx_data->instructions);
+      EXPECT_EQ(expected_tx_data->message_header, tx_data->message_header);
+      EXPECT_EQ(expected_tx_data->static_account_keys,
+                tx_data->static_account_keys);
+    }
+    EXPECT_EQ(expected_error, error);
+    EXPECT_EQ(expected_err_message, err_message);
   }
 
   void TestMakeTxDataFromBase64EncodedTransaction(
@@ -557,32 +617,25 @@ class SolanaTxManagerUnitTest : public testing::Test {
       mojom::SolanaTxDataPtr expected_tx_data,
       mojom::SolanaProviderError expected_error,
       const std::string& expected_err_message) {
-    base::RunLoop run_loop;
+    base::test::TestFuture<mojom::SolanaTxDataPtr, mojom::SolanaProviderError,
+                           const std::string&>
+        future;
     solana_tx_manager()->MakeTxDataFromBase64EncodedTransaction(
         encoded_transaction, tx_type, std::move(send_options),
-        base::BindLambdaForTesting([&](mojom::SolanaTxDataPtr tx_data,
-                                       mojom::SolanaProviderError error,
-                                       const std::string& err_message) {
-          EXPECT_EQ(expected_tx_data, tx_data);
-          EXPECT_EQ(expected_error, error);
-          EXPECT_EQ(expected_err_message, err_message);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+        future.GetCallback());
+    auto [tx_data, error, err_message] = future.Take();
+    EXPECT_EQ(expected_tx_data, tx_data);
+    EXPECT_EQ(expected_error, error);
+    EXPECT_EQ(expected_err_message, err_message);
   }
 
   void TestGetSolTransactionMessageToSign(
       const std::string& tx_meta_id,
       std::optional<std::vector<std::uint8_t>> expected_tx_message) {
-    base::RunLoop run_loop;
-    solana_tx_manager()->GetSolTransactionMessageToSign(
-        tx_meta_id,
-        base::BindLambdaForTesting(
-            [&](const std::optional<std::vector<uint8_t>>& tx_message) {
-              EXPECT_EQ(tx_message, expected_tx_message);
-              run_loop.Quit();
-            }));
-    run_loop.Run();
+    base::test::TestFuture<const std::optional<std::vector<uint8_t>>&> future;
+    solana_tx_manager()->GetSolTransactionMessageToSign(tx_meta_id,
+                                                        future.GetCallback());
+    EXPECT_EQ(future.Take(), expected_tx_message);
   }
 
   void TestProcessSolanaHardwareSignature(
@@ -591,19 +644,17 @@ class SolanaTxManagerUnitTest : public testing::Test {
       bool expected_result,
       mojom::SolanaProviderError expected_error,
       const std::string& expected_error_message) {
-    base::RunLoop run_loop;
+    base::test::TestFuture<bool, mojom::ProviderErrorUnionPtr,
+                           const std::string&>
+        future;
     solana_tx_manager()->ProcessSolanaHardwareSignature(
         tx_meta_id, mojom::SolanaSignature::New(signature),
-        base::BindLambdaForTesting([&](bool result,
-                                       mojom::ProviderErrorUnionPtr error_union,
-                                       const std::string& error_message) {
-          EXPECT_EQ(expected_result, result);
-          ASSERT_TRUE(error_union->is_solana_provider_error());
-          EXPECT_EQ(error_union->get_solana_provider_error(), expected_error);
-          EXPECT_EQ(expected_error_message, error_message);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+        future.GetCallback());
+    auto [result, error_union, error_message] = future.Take();
+    EXPECT_EQ(expected_result, result);
+    ASSERT_TRUE(error_union->is_solana_provider_error());
+    EXPECT_EQ(error_union->get_solana_provider_error(), expected_error);
+    EXPECT_EQ(expected_error_message, error_message);
   }
 
   void TestRetryTransaction(const base::Location& location,
@@ -618,31 +669,26 @@ class SolanaTxManagerUnitTest : public testing::Test {
       EXPECT_CALL(observer, OnNewUnapprovedTx(testing::_)).Times(1);
     }
 
-    base::RunLoop run_loop;
-    solana_tx_manager()->RetryTransaction(
-        tx_meta_id,
-        base::BindLambdaForTesting([&](bool success, const std::string& id,
-                                       const std::string& err_message) {
-          EXPECT_EQ(expected_err_message, err_message);
-          EXPECT_EQ(expected_result, success);
-          if (expected_result) {
-            EXPECT_NE(tx_meta_id, id);
-            EXPECT_FALSE(id.empty());
+    base::test::TestFuture<bool, const std::string&, const std::string&> future;
+    solana_tx_manager()->RetryTransaction(tx_meta_id, future.GetCallback());
+    const auto& [success, id, err_message] = future.Take();
+    EXPECT_EQ(expected_err_message, err_message);
+    EXPECT_EQ(expected_result, success);
+    if (expected_result) {
+      EXPECT_NE(tx_meta_id, id);
+      EXPECT_FALSE(id.empty());
 
-            // Get the new tx and check some fields.
-            auto tx_meta = solana_tx_manager()->GetTxForTesting(id);
-            ASSERT_TRUE(tx_meta);
-            EXPECT_EQ(tx_meta->status(), mojom::TransactionStatus::Unapproved);
-            EXPECT_TRUE(tx_meta->tx()->raw_signatures().empty());
-            EXPECT_EQ(tx_meta->tx()->message()->recent_blockhash(),
-                      expected_blockhash);
-            EXPECT_EQ(tx_meta->tx()->message()->last_valid_block_height(), 0u);
-          } else {
-            EXPECT_TRUE(id.empty());
-          }
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+      // Get the new tx and check some fields.
+      auto tx_meta = solana_tx_manager()->GetTxForTesting(id);
+      ASSERT_TRUE(tx_meta);
+      EXPECT_EQ(tx_meta->status(), mojom::TransactionStatus::Unapproved);
+      EXPECT_TRUE(tx_meta->tx()->raw_signatures().empty());
+      EXPECT_EQ(tx_meta->tx()->message()->recent_blockhash(),
+                expected_blockhash);
+      EXPECT_EQ(tx_meta->tx()->message()->last_valid_block_height(), 0u);
+    } else {
+      EXPECT_TRUE(id.empty());
+    }
     testing::Mock::VerifyAndClearExpectations(&observer);
   }
 
@@ -652,18 +698,15 @@ class SolanaTxManagerUnitTest : public testing::Test {
       mojom::SolanaFeeEstimationPtr expected_estimation,
       mojom::SolanaProviderError expected_error,
       const std::string& expected_error_message) {
-    base::RunLoop run_loop;
-    solana_tx_manager()->GetSolanaTxFeeEstimation(
-        chain_id, tx_meta_id,
-        base::BindLambdaForTesting([&](mojom::SolanaFeeEstimationPtr estimation,
-                                       mojom::SolanaProviderError error,
-                                       const std::string& error_message) {
-          EXPECT_EQ(expected_error, expected_error);
-          EXPECT_EQ(expected_error_message, error_message);
-          EXPECT_EQ(expected_estimation, estimation);
-          run_loop.Quit();
-        }));
-    run_loop.Run();
+    base::test::TestFuture<mojom::SolanaFeeEstimationPtr,
+                           mojom::SolanaProviderError, const std::string&>
+        future;
+    solana_tx_manager()->GetSolanaTxFeeEstimation(chain_id, tx_meta_id,
+                                                  future.GetCallback());
+    auto [estimation, error, error_message] = future.Take();
+    EXPECT_EQ(expected_error, error);
+    EXPECT_EQ(expected_error_message, error_message);
+    EXPECT_EQ(expected_estimation, estimation);
   }
 
  protected:
@@ -688,6 +731,8 @@ class SolanaTxManagerUnitTest : public testing::Test {
   uint64_t last_valid_block_height2_ = 0;
   uint64_t last_valid_block_height3_ = 0;
   size_t send_transaction_calls_ = 0;
+  size_t signature_statuses_calls_ = 0;
+  base::RepeatingClosureList rpc_request_callbacks_;
   mojom::SolanaFeeEstimationPtr fee_estimation1_;
 };
 
@@ -780,7 +825,7 @@ TEST_F(SolanaTxManagerUnitTest, AddAndApproveTransaction) {
                            from_account, &meta_id2);
   auto tx_meta2 = solana_tx_manager()->GetTxForTesting(meta_id2);
   ASSERT_TRUE(tx_meta2);
-  EXPECT_TRUE(tx_meta2->tx()->fee_estimation());
+  ASSERT_TRUE(tx_meta2->tx()->fee_estimation());
   EXPECT_EQ(tx_meta2->tx()->fee_estimation()->base_fee, 5000U);
   EXPECT_EQ(tx_meta2->tx()->fee_estimation()->compute_units, 0U);
   EXPECT_EQ(tx_meta2->tx()->fee_estimation()->fee_per_compute_unit, 0U);
@@ -799,7 +844,7 @@ TEST_F(SolanaTxManagerUnitTest, AddAndApproveTransaction) {
                            from_account, &meta_id3);
   auto tx_meta3 = solana_tx_manager()->GetTxForTesting(meta_id3);
   ASSERT_TRUE(tx_meta3);
-  EXPECT_TRUE(tx_meta3->tx()->fee_estimation());
+  ASSERT_TRUE(tx_meta3->tx()->fee_estimation());
   EXPECT_EQ(tx_meta3->tx()->fee_estimation()->base_fee, 5000U);
   EXPECT_EQ(tx_meta3->tx()->fee_estimation()->compute_units, 76249U);
   EXPECT_EQ(tx_meta3->tx()->fee_estimation()->fee_per_compute_unit, 1U);
@@ -837,13 +882,14 @@ TEST_F(SolanaTxManagerUnitTest, AddAndApproveTransaction) {
   EXPECT_EQ(tx_meta5->from(), from_account);
   EXPECT_EQ(tx_meta5->status(), mojom::TransactionStatus::Unapproved);
 
-  ApproveTransaction(meta_id4);
-  WaitForUpdatePendingTransactions();
+  ASSERT_NO_FATAL_FAILURE(ApproveTransactionAndWaitForStatusCheck(meta_id4));
 
   tx->message()->set_recent_blockhash(latest_blockhash1_);
   tx->message()->set_last_valid_block_height(last_valid_block_height1_);
-  tx->set_wired_tx(base::Base64Encode(*tx->GetSignedTransactionBytes(
-      keyring_service_.get(), from_account, nullptr)));
+  auto signed_bytes = tx->GetSignedTransactionBytes(keyring_service_.get(),
+                                                    from_account, nullptr);
+  ASSERT_TRUE(signed_bytes);
+  tx->set_wired_tx(base::Base64Encode(*signed_bytes));
 
   tx_meta4 = solana_tx_manager()->GetTxForTesting(meta_id4);
   ASSERT_TRUE(tx_meta4);
@@ -857,8 +903,7 @@ TEST_F(SolanaTxManagerUnitTest, AddAndApproveTransaction) {
   // Send another tx.
   SetInterceptor(latest_blockhash1_, last_valid_block_height1_, tx_hash2_, "",
                  false, last_valid_block_height1_);
-  ApproveTransaction(meta_id5);
-  WaitForUpdatePendingTransactions();
+  ASSERT_NO_FATAL_FAILURE(ApproveTransactionAndWaitForStatusCheck(meta_id5));
 
   tx_meta5 = solana_tx_manager()->GetTxForTesting(meta_id5);
   ASSERT_TRUE(tx_meta5);
@@ -1439,7 +1484,7 @@ TEST_F(SolanaTxManagerUnitTest, DropTxWithInvalidBlockhash) {
   AddUnapprovedTransaction(mojom::kSolanaMainnet, system_transfer_data.Clone(),
                            from, &meta_id1);
   ASSERT_FALSE(meta_id1.empty());
-  ApproveTransaction(meta_id1);
+  ASSERT_NO_FATAL_FAILURE(ApproveTransactionAndWaitForStatusCheck(meta_id1));
 
   SetInterceptor(latest_blockhash2_, last_valid_block_height2_, tx_hash2_, "",
                  false, last_valid_block_height1_);
@@ -1451,9 +1496,7 @@ TEST_F(SolanaTxManagerUnitTest, DropTxWithInvalidBlockhash) {
   AddUnapprovedTransaction(mojom::kSolanaMainnet, system_transfer_data.Clone(),
                            from, &meta_id2);
   ASSERT_FALSE(meta_id2.empty());
-  ApproveTransaction(meta_id2);
-
-  WaitForUpdatePendingTransactions();
+  ASSERT_NO_FATAL_FAILURE(ApproveTransactionAndWaitForStatusCheck(meta_id2));
 
   // Check two submitted tx.
   auto pending_transactions =
@@ -1482,7 +1525,7 @@ TEST_F(SolanaTxManagerUnitTest, DropTxWithInvalidBlockhash) {
   // Fast forward to have block tracker run with the new interceptor.
   task_environment_.FastForwardBy(
       base::Seconds(kSolanaBlockTrackerTimeInSeconds));
-  WaitForUpdatePendingTransactions();
+  ASSERT_TRUE(WaitForTxStatus(meta_id1, mojom::TransactionStatus::Dropped));
 
   // Check blockhash1 should be dropped, blockhash2 stay as submitted.
   auto dropped_transactions =
@@ -1514,7 +1557,7 @@ TEST_F(SolanaTxManagerUnitTest, DropTxWithInvalidBlockhash_DappBlockhash) {
   AddUnapprovedTransaction(mojom::kSolanaMainnet, system_transfer_data.Clone(),
                            sol_account(), &meta_id1);
   ASSERT_FALSE(meta_id1.empty());
-  ApproveTransaction(meta_id1);
+  ASSERT_NO_FATAL_FAILURE(ApproveTransactionAndWaitForStatusCheck(meta_id1));
 
   std::string meta_id2;
   auto system_transfer_data2 = system_transfer_data.Clone();
@@ -1524,7 +1567,7 @@ TEST_F(SolanaTxManagerUnitTest, DropTxWithInvalidBlockhash_DappBlockhash) {
                            std::move(system_transfer_data2), sol_account(),
                            &meta_id2);
   ASSERT_FALSE(meta_id2.empty());
-  ApproveTransaction(meta_id2);
+  ASSERT_NO_FATAL_FAILURE(ApproveTransactionAndWaitForStatusCheck(meta_id2));
 
   auto tx_meta2 = solana_tx_manager()->GetTxForTesting(meta_id2);
   ASSERT_TRUE(tx_meta2);
@@ -1534,8 +1577,6 @@ TEST_F(SolanaTxManagerUnitTest, DropTxWithInvalidBlockhash_DappBlockhash) {
       last_valid_block_height2_ + kSolanaValidBlockHeightThreshold);
   ASSERT_TRUE(
       solana_tx_manager()->GetSolanaTxStateManager().AddOrUpdateTx(*tx_meta2));
-
-  WaitForUpdatePendingTransactions();
 
   // Last valid block height should be set during ApproveTransaction.
   auto tx_meta = solana_tx_manager()->GetTxForTesting(meta_id1);
@@ -1559,7 +1600,10 @@ TEST_F(SolanaTxManagerUnitTest, DropTxWithInvalidBlockhash_DappBlockhash) {
   // Transaction stay as submitted.
   task_environment_.FastForwardBy(
       base::Seconds(kSolanaBlockTrackerTimeInSeconds));
-  WaitForUpdatePendingTransactions();
+  // Non-event: the blockhash is unchanged, so no pending tx update is
+  // triggered and there is nothing to wait for. RunUntilIdle() only flushes
+  // already queued work before asserting that nothing changed.
+  task_environment_.RunUntilIdle();
 
   tx_meta = solana_tx_manager()->GetTxForTesting(meta_id1);
   ASSERT_TRUE(tx_meta);
@@ -1579,7 +1623,7 @@ TEST_F(SolanaTxManagerUnitTest, DropTxWithInvalidBlockhash_DappBlockhash) {
                  last_valid_block_height1_ + 151, "[null, null]");
   task_environment_.FastForwardBy(
       base::Seconds(kSolanaBlockTrackerTimeInSeconds));
-  WaitForUpdatePendingTransactions();
+  ASSERT_TRUE(WaitForTxStatus(meta_id1, mojom::TransactionStatus::Dropped));
 
   tx_meta = solana_tx_manager()->GetTxForTesting(meta_id1);
   ASSERT_TRUE(tx_meta);
@@ -1608,8 +1652,7 @@ TEST_F(SolanaTxManagerUnitTest, DropTxAfterSafeDropThreshold) {
   ASSERT_FALSE(meta_id1.empty());
 
   send_transaction_calls_ = 0;
-  ApproveTransaction(meta_id1);
-  WaitForUpdatePendingTransactions();
+  ASSERT_NO_FATAL_FAILURE(ApproveTransactionAndWaitForStatusCheck(meta_id1));
   EXPECT_EQ(send_transaction_calls_, 1u);
 
   auto tx = solana_tx_manager()->GetTxForTesting(meta_id1);
@@ -1623,7 +1666,7 @@ TEST_F(SolanaTxManagerUnitTest, DropTxAfterSafeDropThreshold) {
                  true, last_valid_block_height1_, "[null]");
   task_environment_.FastForwardBy(
       base::Seconds(kSolanaBlockTrackerTimeInSeconds));
-  WaitForUpdatePendingTransactions();
+  ASSERT_TRUE(WaitForTxStatus(meta_id1, mojom::TransactionStatus::Dropped));
 
   EXPECT_EQ(send_transaction_calls_, 0u);
   tx = solana_tx_manager()->GetTxForTesting(meta_id1);
@@ -1805,6 +1848,7 @@ TEST_F(SolanaTxManagerUnitTest, ProcessSolanaHardwareSignature) {
   EXPECT_TRUE(Base58Decode(signature, &signature_bytes, kSolanaSignatureSize));
 
   auto meta = solana_tx_manager()->GetTxForTesting(system_transfer_meta_id);
+  ASSERT_TRUE(meta);
   meta->tx()->message()->set_recent_blockhash(latest_blockhash1_);
   meta->tx()->message()->set_last_valid_block_height(last_valid_block_height1_);
   ASSERT_TRUE(
@@ -1814,6 +1858,66 @@ TEST_F(SolanaTxManagerUnitTest, ProcessSolanaHardwareSignature) {
   TestProcessSolanaHardwareSignature(system_transfer_meta_id, signature_bytes,
                                      true, mojom::SolanaProviderError::kSuccess,
                                      "");
+}
+
+// Regression test: a hardware signature that arrives after the user has
+// already rejected the transaction must not resurrect and broadcast it.
+TEST_F(SolanaTxManagerUnitTest, ProcessSolanaHardwareSignatureAfterRejected) {
+  std::vector<mojom::HardwareWalletAccountPtr> hw_infos;
+  hw_infos.push_back(mojom::HardwareWalletAccount::New(
+      "89DzXVKJ79xf9MkzTxatQESh5fcvsqBo9fCsbAXkCaZE", "path", "name 1",
+      mojom::HardwareVendor::kLedger, "device1", mojom::KeyringId::kSolana));
+  auto from = keyring_service_->AddHardwareAccountsSync(std::move(hw_infos))[0]
+                  ->account_id.Clone();
+  const std::string to = "148FvZU6e67eSB12wv7fXCH5FsTDW8tsxXo3nFuZhfCF";
+  mojom::SolanaTxDataPtr system_transfer_data = nullptr;
+  TestMakeSystemProgramTransferTxData(from, to, 1, nullptr,
+                                      mojom::SolanaProviderError::kSuccess, "",
+                                      &system_transfer_data);
+  ASSERT_TRUE(system_transfer_data);
+  SetInterceptor(latest_blockhash1_, last_valid_block_height1_, tx_hash1_,
+                 kMockGetFeeForMessageResponse, false,
+                 last_valid_block_height1_);
+  std::string system_transfer_meta_id;
+  AddUnapprovedTransaction(mojom::kSolanaMainnet,
+                           std::move(system_transfer_data), from,
+                           &system_transfer_meta_id);
+  ASSERT_FALSE(system_transfer_meta_id.empty());
+
+  std::string signature =
+      "fJaHU9cDUoLsWLXJSPTgW3bAkhuZL319v2479igQtSp1ZyBjPi923jWkALg48uS75z5fp1JK"
+      "1T4vdWi2D35fFEj";
+  std::vector<uint8_t> signature_bytes;
+  EXPECT_TRUE(Base58Decode(signature, &signature_bytes, kSolanaSignatureSize));
+
+  auto meta = solana_tx_manager()->GetTxForTesting(system_transfer_meta_id);
+  ASSERT_TRUE(meta);
+  meta->tx()->message()->set_recent_blockhash(latest_blockhash1_);
+  meta->tx()->message()->set_last_valid_block_height(last_valid_block_height1_);
+  ASSERT_TRUE(
+      solana_tx_manager()->GetSolanaTxStateManager().AddOrUpdateTx(*meta));
+
+  // User rejects the transaction while the hardware device is still
+  // producing a signature for it.
+  base::test::TestFuture<bool> reject_future;
+  solana_tx_manager()->RejectTransaction(system_transfer_meta_id,
+                                         reject_future.GetCallback());
+  EXPECT_TRUE(reject_future.Get());
+  auto rejected_meta =
+      solana_tx_manager()->GetTxForTesting(system_transfer_meta_id);
+  ASSERT_TRUE(rejected_meta);
+  EXPECT_EQ(rejected_meta->status(), mojom::TransactionStatus::Rejected);
+
+  // The late-arriving hardware signature must be rejected and must not
+  // publish/broadcast the transaction or move it off Rejected.
+  TestProcessSolanaHardwareSignature(
+      system_transfer_meta_id, signature_bytes, false,
+      mojom::SolanaProviderError::kInternalError,
+      l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
+  auto final_meta =
+      solana_tx_manager()->GetTxForTesting(system_transfer_meta_id);
+  ASSERT_TRUE(final_meta);
+  EXPECT_EQ(final_meta->status(), mojom::TransactionStatus::Rejected);
 }
 
 TEST_F(SolanaTxManagerUnitTest, RebroadcastTransaction) {
@@ -1831,8 +1935,7 @@ TEST_F(SolanaTxManagerUnitTest, RebroadcastTransaction) {
   ASSERT_FALSE(meta_id1.empty());
 
   // No rebroadcast when first sending out the tx.
-  ApproveTransaction(meta_id1);
-  WaitForUpdatePendingTransactions();
+  ASSERT_NO_FATAL_FAILURE(ApproveTransactionAndWaitForStatusCheck(meta_id1));
   EXPECT_EQ(send_transaction_calls_, 1u);
 
   // Rebradcast should happen once for tx with null signature status.
@@ -1841,7 +1944,9 @@ TEST_F(SolanaTxManagerUnitTest, RebroadcastTransaction) {
                  last_valid_block_height1_, "[null]");
   task_environment_.FastForwardBy(
       base::Seconds(kSolanaBlockTrackerTimeInSeconds));
-  WaitForUpdatePendingTransactions();
+  ASSERT_TRUE(WaitForSendTransactionCalls(1u));
+  // Non-event: flush queued work so a spurious second send would be counted.
+  task_environment_.RunUntilIdle();
   EXPECT_EQ(send_transaction_calls_, 1u);
 
   // Rebroadcast should happen once when tx is not confirmed and latest
@@ -1854,7 +1959,9 @@ TEST_F(SolanaTxManagerUnitTest, RebroadcastTransaction) {
 
   task_environment_.FastForwardBy(
       base::Seconds(kSolanaBlockTrackerTimeInSeconds));
-  WaitForUpdatePendingTransactions();
+  ASSERT_TRUE(WaitForSendTransactionCalls(1u));
+  // Non-event: flush queued work so a spurious second send would be counted.
+  task_environment_.RunUntilIdle();
   EXPECT_EQ(send_transaction_calls_, 1u);
 
   // No rebroadcast when blockhash is expired.
@@ -1863,9 +1970,14 @@ TEST_F(SolanaTxManagerUnitTest, RebroadcastTransaction) {
                  kMockGetFeeForMessageResponse, true, last_valid_block_height2_,
                  R"([{"slot": 100, "confirmations": 100, "err": null,
                       "confirmationStatus": "processed"}])");
+  const size_t statuses_calls_before_expired = signature_statuses_calls_;
   task_environment_.FastForwardBy(
       base::Seconds(kSolanaBlockTrackerTimeInSeconds));
-  WaitForUpdatePendingTransactions();
+  ASSERT_TRUE(WaitForSignatureStatusesRequest(statuses_calls_before_expired));
+  // Non-event: an expired blockhash must not trigger a rebroadcast, so there
+  // is no condition to wait for. RunUntilIdle() only flushes the already
+  // queued status response before asserting that nothing was sent.
+  task_environment_.RunUntilIdle();
   EXPECT_EQ(send_transaction_calls_, 0u);
 
   SetInterceptor(latest_blockhash2_, last_valid_block_height2_, "",
@@ -1879,14 +1991,14 @@ TEST_F(SolanaTxManagerUnitTest, RebroadcastTransaction) {
   ASSERT_FALSE(meta_id2.empty());
 
   // Avoid cached blockhash being used when approve.
+  const size_t statuses_calls_before = signature_statuses_calls_;
   task_environment_.FastForwardBy(
       base::Seconds(kSolanaBlockTrackerTimeInSeconds));
-  WaitForUpdatePendingTransactions();
+  ASSERT_TRUE(WaitForSignatureStatusesRequest(statuses_calls_before));
 
   // No rebroadcast when first sending out the tx with customized MaxRetries.
   send_transaction_calls_ = 0;
-  ApproveTransaction(meta_id2);
-  WaitForUpdatePendingTransactions();
+  ASSERT_NO_FATAL_FAILURE(ApproveTransactionAndWaitForStatusCheck(meta_id2));
   EXPECT_EQ(send_transaction_calls_, 1u);
 
   // Rebroadcast when tx signature status is null with customized MaxRetries.
@@ -1895,7 +2007,7 @@ TEST_F(SolanaTxManagerUnitTest, RebroadcastTransaction) {
   send_transaction_calls_ = 0;
   task_environment_.FastForwardBy(
       base::Seconds(kSolanaBlockTrackerTimeInSeconds));
-  WaitForUpdatePendingTransactions();
+  ASSERT_TRUE(WaitForSendTransactionCalls(1u));
   EXPECT_EQ(send_transaction_calls_, 1u);
 }
 
@@ -1947,7 +2059,6 @@ TEST_F(SolanaTxManagerUnitTest, GetSolanaTxFeeEstimation) {
 
   ASSERT_TRUE(
       solana_tx_manager()->GetSolanaTxStateManager().AddOrUpdateTx(meta));
-  task_environment_.RunUntilIdle();
 
   // Call fetch fee estimation with appropriate interceptors. Verify median and
   // priority fees.
@@ -2307,6 +2418,142 @@ TEST_F(SolanaTxManagerUnitTest,
 
   EXPECT_EQ(solana_tx_manager()->GetTxForTesting(tx_meta_id)->status(),
             mojom::TransactionStatus::Rejected);
+}
+
+TEST_F(SolanaTxManagerUnitTest,
+       ApproveTransaction_PermissionRevokedDuringBlockHeightFetch) {
+  // Prove that revoking permission during an inflight blockhash fetch persists
+  // the rejected status of the rejection.
+
+  const auto& from_account = sol_account();
+  std::string to_account = "JDqrvDz8d8tFCADashbUKQDKfJZFobNy13ugN65t1wvV";
+  std::vector<mojom::SolanaAccountMetaPtr> account_metas;
+  account_metas.push_back(mojom::SolanaAccountMeta::New(from_account->address,
+                                                        nullptr, true, true));
+  account_metas.push_back(
+      mojom::SolanaAccountMeta::New(to_account, nullptr, false, true));
+
+  auto instruction = mojom::SolanaInstruction::New(
+      mojom::kSolanaSystemProgramId, std::move(account_metas),
+      std::vector<uint8_t>({2, 0, 0, 0, 128, 150, 152, 0, 0, 0, 0, 0}),
+      nullptr);
+  std::vector<mojom::SolanaInstructionPtr> instructions;
+  instructions.push_back(std::move(instruction));
+
+  auto solana_tx_data = mojom::SolanaTxData::New(
+      latest_blockhash1_, last_valid_block_height1_, from_account->address,
+      to_account, "", 10000000, 0, mojom::TransactionType::SolanaSystemTransfer,
+      std::move(instructions), mojom::SolanaMessageVersion::kLegacy,
+      mojom::SolanaMessageHeader::New(1, 0, 1),
+      std::vector<std::string>(
+          {from_account->address, to_account, mojom::kSolanaSystemProgramId}),
+      std::vector<mojom::SolanaMessageAddressTableLookupPtr>(), nullptr,
+      nullptr, nullptr);
+
+  SetInterceptor(latest_blockhash1_, last_valid_block_height1_, tx_hash1_, "",
+                 false, last_valid_block_height1_);
+  base::test::TestFuture<bool, const std::string&, const std::string&>
+      add_tx_future;
+  solana_tx_manager()->AddUnapprovedSolanaTransaction(
+      mojom::kSolanaMainnet, std::move(solana_tx_data), from_account,
+      GetOrigin(), nullptr, add_tx_future.GetCallback());
+  auto [added, tx_meta_id, add_error] = add_tx_future.Take();
+  ASSERT_FALSE(tx_meta_id.empty());
+
+  base::test::TestFuture<bool, mojom::ProviderErrorUnionPtr, const std::string&>
+      approve_future;
+  solana_tx_manager()->ApproveTransaction(tx_meta_id,
+                                          approve_future.GetCallback());
+
+  // Synthetic rejection of dapp origin permissions. Should be passively set
+  // when RejectUnapprovedTransactionsWithoutPermission() runs, but we use a
+  // mock here instead of instantiating a real OriginPermissionChecker.
+  // This is normally run by BraveWalletService::OnContentSettingChanged().
+  permission_granted_ = false;
+  tx_service_->RejectUnapprovedTransactionsWithoutPermission();
+  ASSERT_EQ(solana_tx_manager()->GetTxForTesting(tx_meta_id)->status(),
+            mojom::TransactionStatus::Rejected);
+
+  auto [approved, error, error_message] = approve_future.Take();
+  EXPECT_FALSE(approved);
+
+  auto tx_meta = solana_tx_manager()->GetTxForTesting(tx_meta_id);
+  ASSERT_TRUE(tx_meta);
+  EXPECT_EQ(tx_meta->status(), mojom::TransactionStatus::Rejected);
+  EXPECT_TRUE(tx_meta->tx()->wired_tx().empty());
+  EXPECT_TRUE(tx_meta->tx_hash().empty());
+}
+
+TEST_F(SolanaTxManagerUnitTest,
+       GetSolTransactionMessageToSign_RejectedDuringBlockHeightFetch) {
+  // Prove that rejecting the transaction explicitly via the panel persists the
+  // rejection when there's an inflight GetSolTransactionMessageToSign() call.
+
+  const auto& from_account = sol_account();
+  std::string to_account = "JDqrvDz8d8tFCADashbUKQDKfJZFobNy13ugN65t1wvV";
+  std::vector<mojom::SolanaAccountMetaPtr> account_metas;
+  account_metas.push_back(mojom::SolanaAccountMeta::New(from_account->address,
+                                                        nullptr, true, true));
+  account_metas.push_back(
+      mojom::SolanaAccountMeta::New(to_account, nullptr, false, true));
+
+  auto instruction = mojom::SolanaInstruction::New(
+      mojom::kSolanaSystemProgramId, std::move(account_metas),
+      std::vector<uint8_t>({2, 0, 0, 0, 128, 150, 152, 0, 0, 0, 0, 0}),
+      nullptr);
+  std::vector<mojom::SolanaInstructionPtr> instructions;
+  instructions.push_back(std::move(instruction));
+
+  auto solana_tx_data = mojom::SolanaTxData::New(
+      latest_blockhash1_, last_valid_block_height1_, from_account->address,
+      to_account, "", 10000000, 0, mojom::TransactionType::SolanaSystemTransfer,
+      std::move(instructions), mojom::SolanaMessageVersion::kLegacy,
+      mojom::SolanaMessageHeader::New(1, 0, 1),
+      std::vector<std::string>(
+          {from_account->address, to_account, mojom::kSolanaSystemProgramId}),
+      std::vector<mojom::SolanaMessageAddressTableLookupPtr>(), nullptr,
+      nullptr, nullptr);
+
+  SetInterceptor(latest_blockhash1_, last_valid_block_height1_, tx_hash1_, "",
+                 false, last_valid_block_height1_);
+  base::test::TestFuture<bool, const std::string&, const std::string&>
+      add_tx_future;
+  solana_tx_manager()->AddUnapprovedSolanaTransaction(
+      mojom::kSolanaMainnet, std::move(solana_tx_data), from_account,
+      GetOrigin(), nullptr, add_tx_future.GetCallback());
+  auto [added, tx_meta_id, add_error] = add_tx_future.Take();
+  ASSERT_FALSE(tx_meta_id.empty());
+
+  base::test::TestFuture<const std::optional<std::vector<uint8_t>>&>
+      message_future;
+  solana_tx_manager()->GetSolTransactionMessageToSign(
+      tx_meta_id, message_future.GetCallback());
+
+  // The getBlockHeight request is in flight; the user rejects in the panel.
+  base::test::TestFuture<bool> reject_future;
+  solana_tx_manager()->RejectTransaction(tx_meta_id,
+                                         reject_future.GetCallback());
+  ASSERT_TRUE(reject_future.Get());
+
+  // No message to sign should be handed to the device.
+  EXPECT_FALSE(message_future.Get().has_value());
+
+  auto tx_meta = solana_tx_manager()->GetTxForTesting(tx_meta_id);
+  ASSERT_TRUE(tx_meta);
+  EXPECT_EQ(tx_meta->status(), mojom::TransactionStatus::Rejected);
+
+  // Prove that ProcessSolanaHardwareSignature() validates the tx before doing
+  // anything. In this case, it should see that the transaction was explicitly
+  // rejected.
+  TestProcessSolanaHardwareSignature(
+      tx_meta_id, std::vector<uint8_t>(), false,
+      mojom::SolanaProviderError::kInternalError,
+      l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
+
+  auto final_meta = solana_tx_manager()->GetTxForTesting(tx_meta_id);
+  ASSERT_TRUE(final_meta);
+  EXPECT_EQ(final_meta->status(), mojom::TransactionStatus::Rejected);
+  EXPECT_TRUE(final_meta->tx_hash().empty());
 }
 
 }  // namespace brave_wallet

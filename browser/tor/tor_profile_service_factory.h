@@ -6,7 +6,10 @@
 #ifndef BRAVE_BROWSER_TOR_TOR_PROFILE_SERVICE_FACTORY_H_
 #define BRAVE_BROWSER_TOR_TOR_PROFILE_SERVICE_FACTORY_H_
 
+#include <cstdint>
 #include <memory>
+#include <string>
+#include <string_view>
 
 #include "brave/components/tor/tor_utils.h"
 #include "components/keyed_service/content/browser_context_keyed_service_factory.h"
@@ -36,6 +39,12 @@ class TorProfileServiceFactory : public BrowserContextKeyedServiceFactory {
   static bool IsTorDisabled(content::BrowserContext* context);
   static void SetTorBridgesConfig(const tor::BridgesConfig& config);
   static tor::BridgesConfig GetTorBridgesConfig();
+  // IP address and port of the user's own Tor proxy; an empty address means
+  // the bundled Tor. Setting a different proxy closes every Tor window, so the
+  // next one starts with it.
+  static void SetTorCustomProxy(std::string_view address, uint16_t port);
+  static std::string GetTorCustomProxyAddress();
+  static uint16_t GetTorCustomProxyPort();
 
  private:
   friend base::NoDestructor<TorProfileServiceFactory>;

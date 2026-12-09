@@ -15,3 +15,9 @@ substitutions:
             {90, brave_shields::prefs::kAdBlockDeveloperMode,
              EnforcementLevel::ENFORCE_ON_LOAD, PrefTrackingStrategy::ATOMIC,
              ValueType::IMPERSONAL},\2
+
+  - description: |-
+      Include what the substitutions above use
+    add_include:
+      header:
+        - brave/components/brave_shields/core/common/pref_names.h

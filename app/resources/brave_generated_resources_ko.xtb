@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 나중에 <ph name="SETTINGS_EXTENIONS_LINK"/>에서 변경해도 됩니다.</translation>
 <translation id="6229752134959014186">Widevine에 대해 자세히 알아보세요</translation>
+<translation id="3318169548229684688">이 기기에서 음성을 처리하기 위해 음성 인식 모델(<ph name="DOWNLOAD_SIZE"/>)을 다운로드</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/>에서 요청하는 권한:</translation>
 <translation id="3218385319396786393">이 페이지에서는 자동 재생이 차단되었습니다</translation>
 <translation id="4988333904713528597"><ph name="HOST"/>에서 자동 재생 항상 허용하기</translation>
@@ -90,6 +91,9 @@
 <translation id="2638041073279639246">Tor를 이용해 비공개 윈도우에서 링크 열기</translation>
 <translation id="3425600262621021599">Tor를 이용해 Brave 비공개 윈도우에서 링크 열기</translation>
 <translation id="474217410105706308">탭 음소거</translation>
+<translation id="9157697743260533322">모든 사용자에 대한 자동 업데이트를 설정하지 못했습니다(사전 점검 실행 오류: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">모든 사용자에 대한 자동 업데이트를 설정하지 못했습니다(사전 점검 스크립트 실행 오류: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">오류 세부 정보:</translation>
 <translation id="2804710924397009224">Brave 리워드 아이콘 숨기기</translation>
 <translation id="5029193871181468990">Brave 리워드 아이콘 숨기기</translation>
 <translation id="2808103541110899519">Brave 월렛 아이콘 숨기기</translation>
@@ -415,6 +419,8 @@
 <translation id="3718176486689879621">컨테이너는 쿠키, 캐시, 사이트 저장소와 같은 브라우징 데이터를 별도의 컨텍스트로 격리하는 색상으로 구분된 브라우저 탭입니다. <ph name="BEGIN_LINK"/>자세히 알아보기<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">컨테이너 활성화</translation>
 <translation id="4858772568604670131">컨테이너에 항상 미니 아이콘 사용</translation>
+<translation id="2150010384574112029">새 탭을 열 위치</translation>
+<translation id="6240821072888636753">매번 확인</translation>
 <translation id="7773735778926921278">새 컨테이너 추가</translation>
 <translation id="8900907990448657776">컨테이너 편집</translation>
 <translation id="7900511996284443779">컨테이너 삭제</translation>
@@ -610,6 +616,8 @@
 <translation id="3540231253392253941">푸시 메시지에 Google 서비스 사용</translation>
 <translation id="2224032129673914306">의미 기반 기록 검색</translation>
 <translation id="6045998903985162478">방문한 페이지를 색인화하여 기록, 열린 탭, 레오에서 쉽게 찾을 수 있습니다.</translation>
+<translation id="3962946446120925966">온디바이스 음성 인식</translation>
+<translation id="6408242130028978631">음성 인식 모델(<ph name="DOWNLOAD_SIZE"/>)을 다운로드하여 사이트에서 이 기기의 음성을 처리할 수 있도록 합니다. 모델을 삭제하려면 이 설정을 끄세요.</translation>
 <translation id="5813105074916486721">로컬 기록 보관</translation>
 <translation id="5671611745062206644">Brave가 브라우징 기록을 로컬에 저장하는 기간</translation>
 <translation id="7184510058087008090">1일</translation>
@@ -623,7 +631,7 @@
 <translation id="933652931229970927">진단 보고서 자동 전송</translation>
 <translation id="8868426106596092089">Brave 브라우저가 작동이 멎거나 프리징이 발생하면 진단 보고서를 자동 전송하여 Brave 제품 안정성 향상에 도움을 주세요</translation>
 <translation id="4891600875049212418">민감한 사이트 방문 시 오프더레코드 활성화</translation>
-<translation id="1022603984240541480">호환 사이트에서 개인정보 설정 조정 알림 표시</translation>
+<translation id="377654578483958889">호환 사이트에서 개인정보 설정 조정 알림 표시</translation>
 <translation id="3528176629974273019">Brave가 사이트별 개인정보 설정을 자동으로 제안(및 조정)할 수 있도록 허용합니다.</translation>
 <translation id="2740687181110647855">개인정보 보호 설정 조정 도구</translation>
 <translation id="509873765238158442">마이크로소프트 리콜 차단</translation>
@@ -791,8 +799,6 @@
 <translation id="811745063252080651">브리지를 요청하려면 CAPTCHA를 푸세요.</translation>
 <translation id="6936835573742749135">CAPTCHA를 요청할 수 없습니다. 다시 시도하세요.</translation>
 <translation id="2653659639078652383">제출</translation>
-<translation id="1294350054292274934">Tor 창에서만 .onion 주소 해석</translation>
-<translation id="4745128937437681681">Onion 서비스는 Tor 창 외부에서 사용할 수 없습니다</translation>
 <translation id="6305528566126073902">Widevine 디지털 권리 관리(DRM) 구성 요소 사용으로 브라우저에서 보호된 스트리밍 동영상 및 기타 콘텐츠를 볼 수 있습니다</translation>
 <translation id="1314131187310290315">Manifest V2 확장 프로그램</translation>
 <translation id="2488433650767270565">다음 Manifest V2 확장 프로그램이 Chrome 웹 스토어에서 제거될 예정이지만 Brave에서는 계속 지원됩니다. 다운로드하여 설치할지, 제거할지 토글하여 선택하세요.</translation>
@@ -814,7 +820,6 @@
 <translation id="6942354363301686374">확장 프로그램(대체 없음)</translation>
 <translation id="702381242110464396">확장 프로그램(Brave 월렛 대체)</translation>
 <translation id="4718664830805652430">기본 기준 통화</translation>
-<translation id="7992507032049865603">기본 기준 암호화폐</translation>
 <translation id="3044369626313583722">Brave 월렛 버튼 표시</translation>
 <translation id="7568430944629653319">NFT 디스커버리 활성화</translation>
 <translation id="970496996377628529">보유한 NFT를 제3자 API를 사용하여 자동으로 월렛에 추가합니다.</translation>
@@ -1019,4 +1024,9 @@
 <translation id="6578040791557152233">맞춤 프로필 이미지 업로드</translation>
 <translation id="9222124079546967592">맞춤 프로필 이미지 제거</translation>
 <translation id="6058660912941570282">Brave가 이 파일을 사용할 수 없습니다. 다른 이미지를 선택하고 다시 시도하세요.</translation>
+<translation id="378611282717571199">"<ph name="SEARCH_QUERY"/>"에 대한 최적 검색 결과</translation>
+<translation id="4785998536350006000">"<ph name="SEARCH_QUERY"/>" 검색 중</translation>
+<translation id="4445964943162061557">이 기능은 실험적인 기능이므로 항상 정확하지는 않을 수 있습니다.</translation>
+<translation id="1755255740225670707">가장 일치하는 결과</translation>
+<translation id="8445477278091207244">가장 일치하는 결과</translation>
 </translationbundle>

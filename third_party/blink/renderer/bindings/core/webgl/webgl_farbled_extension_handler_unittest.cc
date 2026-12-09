@@ -5,17 +5,11 @@
 
 #include "brave/third_party/blink/renderer/bindings/core/webgl/webgl_farbled_extension_handler.h"
 
-#include "base/test/scoped_feature_list.h"
 #include "testing/gtest/include/gtest/gtest.h"
-#include "third_party/blink/public/common/features.h"
 
 namespace blink {
 
 TEST(WebGLExtensionHandlerTest, SeedDeterminesInjectedExtension) {
-  base::test::ScopedFeatureList feature_list;
-  feature_list.InitAndEnableFeature(
-      blink::features::kWebGLBalancedFingerprintingProtection);
-
   auto fake = GetFakeSupportedExtensionsForTesting();
   auto handler0 = WebGLFarbledExtensionHandler::CreateHandler(
       /*seed=*/0);
@@ -34,10 +28,6 @@ TEST(WebGLExtensionHandlerTest, SeedDeterminesInjectedExtension) {
 }
 
 TEST(WebGLExtensionHandlerTest, SeedModuloWrapsAround) {
-  base::test::ScopedFeatureList feature_list;
-  feature_list.InitAndEnableFeature(
-      blink::features::kWebGLBalancedFingerprintingProtection);
-
   auto fake = GetFakeSupportedExtensionsForTesting();
 
   // seed=0 and seed=kFakeListSize both map to index 0.

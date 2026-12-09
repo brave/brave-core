@@ -34,6 +34,7 @@ class ConfirmationQueue final : public TableInterface {
 
   void DeleteAll(ResultCallback callback) const;
   void Delete(const std::string& transaction_id, ResultCallback callback) const;
+  void PurgeExpired(ResultCallback callback) const;
 
   void Retry(const std::string& transaction_id, ResultCallback callback) const;
 

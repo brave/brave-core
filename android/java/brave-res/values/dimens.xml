@@ -7,6 +7,7 @@
 
 <resources>
     <dimen name="brave_toolbar_button_height">40dp</dimen>
+    <dimen name="brave_extensions_menu_item_vertical_padding">8dp</dimen>
     <dimen name="onboarding_padding_top">4dp</dimen>
     <dimen name="onboarding_main_container_horizontal_margin">8dp</dimen>
     <dimen name="onboarding_buttons_vertical_margin">8dp</dimen>
@@ -16,4 +17,14 @@
     <dimen name="onboarding_subtitle_margin_top">8dp</dimen>
     <dimen name="mvt_container_top_margin">23dp</dimen>
     <dimen name="brave_bottom_toolbar_height">@dimen/min_touch_target_size</dimen>
+    <dimen name="brave_extension_icon_size">24dp</dimen>
+    <!-- Lines the more button's icon up with the row's end padding. -->
+    <dimen name="brave_extension_more_button_overhang">12dp</dimen>
+    <dimen name="brave_extension_menu_icon_size">18dp</dimen>
+    <dimen name="brave_extension_menu_min_width">280dp</dimen>
+    <!-- Nala radius-l, as Leo menus use. -->
+    <dimen name="brave_extension_menu_corner_radius">12dp</dimen>
+    <dimen name="brave_extension_menu_margin">8dp</dimen>
+    <!-- Upstream's menu_item_text_padding_start, which is internal to the app menu. -->
+    <dimen name="brave_app_menu_item_text_padding_start">12dp</dimen>
 </resources>

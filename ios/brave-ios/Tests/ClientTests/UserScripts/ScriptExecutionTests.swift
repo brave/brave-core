@@ -584,6 +584,7 @@ extension UserScriptType.ContentCosmeticSetup {
       aggressiveSelectors: cachedAggressiveSelectors
     )
     let (standardSelectors, aggressiveSelectors) = tabHelper.standardAndAggressiveSelectors(
+      for: mainFrameURL,
       from: modelTuples
     )
 

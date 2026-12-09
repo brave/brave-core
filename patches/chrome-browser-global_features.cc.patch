@@ -1,8 +1,16 @@
 diff --git a/chrome/browser/global_features.cc b/chrome/browser/global_features.cc
-index 5421a2ec047521fac469fd7c90fecd57b298e430..8fd9a1ea097f67876c4201cafe266010dac73871 100644
+index aad03374f70a72672bcc39762a919c305c78acc5..a2055bcc8344ce93cb02f5408e51303de6945224 100644
 --- a/chrome/browser/global_features.cc
 +++ b/chrome/browser/global_features.cc
-@@ -270,6 +270,7 @@ void GlobalFeatures::PostBrowserProcessInitCore() {
+@@ -11,6 +11,7 @@
+ #include "base/feature_list.h"
+ #include "base/memory/ptr_util.h"
+ #include "base/no_destructor.h"
++#include "brave/browser/brave_global_features.h"
+ #include "build/branding_buildflags.h"
+ #include "build/build_config.h"
+ #include "chrome/browser/browser_process.h"
+@@ -279,6 +280,7 @@ void GlobalFeatures::PostBrowserProcessInitCore() {
  }
  
  void GlobalFeatures::Init() {

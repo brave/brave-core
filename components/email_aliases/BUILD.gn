@@ -13,7 +13,6 @@ mojom_component("mojom") {
   output_prefix = "email_aliases_mojom"
   macro_prefix = "EMAIL_ALIASES_MOJOM"
 
-  generate_legacy_js_bindings = true
   webui_module_path = "/"
 
   sources = [ "email_aliases.mojom" ]
@@ -62,10 +61,10 @@ static_library("service") {
     ":mojom",
     ":pref_names",
     "//base",
-    "//brave/brave_domains",
     "//brave/components/brave_account",
     "//brave/components/brave_account:internal",
     "//brave/components/brave_account/mojom",
+    "//brave/components/brave_domains",
     "//brave/components/constants",
     "//brave/components/email_aliases:features",
     "//brave/components/endpoint_client",

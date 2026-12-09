@@ -1,8 +1,8 @@
 diff --git a/third_party/tflite/BUILD.gn b/third_party/tflite/BUILD.gn
-index 7f72afd7bb48222e71221bf2bc7626a834b68070..4a87b837700c62d29684b117883fa5e37c08206a 100644
+index 779be24c275bbf83fe57b825b947d5f4dab48dfa..615780533016c7266c63cf6fd3295f8244196142 100644
 --- a/third_party/tflite/BUILD.gn
 +++ b/third_party/tflite/BUILD.gn
-@@ -400,6 +400,7 @@ if (!use_litert_tflite) {
+@@ -401,6 +401,7 @@ if (!use_litert_tflite) {
        "//third_party/mediapipe/*",
        "//third_party/webrtc/modules/*",
      ]

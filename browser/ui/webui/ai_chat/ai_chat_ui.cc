@@ -5,7 +5,6 @@
 
 #include "brave/browser/ui/webui/ai_chat/ai_chat_ui.h"
 
-#include <algorithm>
 #include <memory>
 #include <utility>
 
@@ -28,11 +27,13 @@
 #include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
+#include "brave/components/ai_chat/core/common/mojom/dictation.mojom.h"
 #include "brave/components/ai_chat/core/common/pref_names.h"
 #include "brave/components/ai_chat/resources/grit/ai_chat_ui_generated_map.h"
 #include "brave/components/constants/webui_url_constants.h"
 #include "brave/components/version_info/version_info.h"
 #include "chrome/browser/bookmarks/bookmark_model_factory.h"
+#include "chrome/browser/browser_process.h"
 #include "chrome/browser/history/history_service_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/webui/favicon_source.h"
@@ -52,6 +53,7 @@
 #include "ui/webui/webui_util.h"
 
 #if !BUILDFLAG(IS_ANDROID)
+#include "brave/browser/ui/webui/ai_chat/dictation_handler.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/tab_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
@@ -63,14 +65,20 @@
 #if BUILDFLAG(IS_ANDROID)
 namespace {
 content::WebContents* GetActiveWebContents(content::BrowserContext* context) {
-  auto tab_models = TabModelList::models();
-  auto iter = std::ranges::find_if(
-      tab_models, [](const auto& model) { return model->IsActiveModel(); });
-  if (iter == tab_models.end()) {
+  TabModel* active_model = nullptr;
+  TabModelList::ForEach(Profile::FromBrowserContext(context),
+                        [&](TabModel* model) {
+                          if (!model->IsActiveModel()) {
+                            return true;
+                          }
+                          active_model = model;
+                          return false;
+                        });
+  if (!active_model) {
     return nullptr;
   }
 
-  auto* active_contents = (*iter)->GetActiveWebContents();
+  auto* active_contents = active_model->GetActiveWebContents();
   if (!active_contents) {
     return nullptr;
   }
@@ -101,6 +109,9 @@ AIChatUI::AIChatUI(content::WebUI* web_ui)
   source->AddBoolean("isMobile", kIsMobile);
   source->AddBoolean("isHistoryEnabled",
                      ai_chat::features::IsAIChatHistoryEnabled());
+  source->AddBoolean(
+      "isThreadsEnabled",
+      base::FeatureList::IsEnabled(ai_chat::features::kAIChatThreads));
   source->AddBoolean("isAIChatAgentProfileFeatureEnabled",
                      ai_chat::features::IsAIChatAgentProfileEnabled());
   source->AddBoolean("isAIChatAgentProfile", profile_->IsAIChatAgent());
@@ -244,6 +255,15 @@ void AIChatUI::BindInterface(
   CHECK(history_ui_handler_);
 }
 
+#if !BUILDFLAG(IS_ANDROID)
+void AIChatUI::BindInterface(
+    mojo::PendingReceiver<ai_chat::mojom::DictationHandler> pending_receiver) {
+  dictation_handler_ = std::make_unique<ai_chat::DictationHandler>(
+      *profile_, *g_browser_process->local_state(),
+      std::move(pending_receiver));
+}
+#endif  // !BUILDFLAG(IS_ANDROID)
+
 bool AIChatUIConfig::IsWebUIEnabled(content::BrowserContext* browser_context) {
   return ai_chat::IsAIChatEnabled(
              user_prefs::UserPrefs::Get(browser_context)) &&
@@ -260,7 +280,9 @@ std::unique_ptr<content::WebUIController> AIChatUIConfig::CreateWebUIController(
 
 #if !BUILDFLAG(IS_ANDROID)
 AIChatUIConfig::AIChatUIConfig()
-    : DefaultTopChromeWebUIConfig(content::kChromeUIScheme, kAIChatUIHost) {}
+    : DefaultTopChromeWebUIConfig(content::kChromeUIScheme,
+                                  kAIChatUIHost,
+                                  ProcessModel::kDedicatedProcess) {}
 #else
 AIChatUIConfig::AIChatUIConfig()
     : WebUIConfig(content::kChromeUIScheme, kAIChatUIHost) {}

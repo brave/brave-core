@@ -24,7 +24,9 @@ class QuickViewController: UIViewController {
   private let syncAPI: BraveSyncAPI
   private let sendTabAPI: BraveSendTabAPI
   private let historyAPI: BraveHistoryAPI
+  private let defaultHostContentSettings: DefaultHostContentSettings
   private let httpsUpgradeExceptionsService: HTTPSUpgradeExceptionsService
+  private let shieldStats: BraveGlobalShieldStats
   private let toolbarViewModel: QuickViewToolbarModel
   private lazy var toolbarHostingController = UIHostingController(
     rootView: QuickViewToolbarView(viewModel: toolbarViewModel)
@@ -66,7 +68,9 @@ class QuickViewController: UIViewController {
     syncAPI: BraveSyncAPI,
     sendTabAPI: BraveSendTabAPI,
     historyAPI: BraveHistoryAPI,
+    defaultHostContentSettings: DefaultHostContentSettings,
     httpsUpgradeExceptionsService: HTTPSUpgradeExceptionsService,
+    shieldStats: BraveGlobalShieldStats,
     onOpenInNewTab: ((URLRequest, Bool) -> Void)?,
     onOpenInNewWindow: ((URL, Bool) -> Void)?,
     onAttachTab: ((any TabState) -> Void)?,
@@ -77,7 +81,9 @@ class QuickViewController: UIViewController {
     self.syncAPI = syncAPI
     self.sendTabAPI = sendTabAPI
     self.historyAPI = historyAPI
+    self.defaultHostContentSettings = defaultHostContentSettings
     self.httpsUpgradeExceptionsService = httpsUpgradeExceptionsService
+    self.shieldStats = shieldStats
     self.toolbarViewModel = QuickViewToolbarModel(
       url: url,
       isPrivate: profile.isOffTheRecord
@@ -142,7 +148,7 @@ class QuickViewController: UIViewController {
       )
       tab.braveShieldsHelper = braveShieldsHelper
       tab.addPolicyDecider(braveShieldsHelper)
-      tab.requestBlockingTabHelper = .init(tab: tab)
+      tab.requestBlockingTabHelper = .init(tab: tab, shieldStats: shieldStats)
       tab.cosmeticFilteringTabHelper = .init(tab: tab)
       tab.scriptletsTabHelper = .init(tab: tab)
       tab.blockedDomainTabHelper = .init(tab: tab)
@@ -153,7 +159,7 @@ class QuickViewController: UIViewController {
         )
       }
     }
-    tab.protectionStats = .init(tab: tab)
+    tab.protectionStats = .init(tab: tab, shieldStats: shieldStats)
     tab.readerMode = .init(tab: tab, readerModeCache: ReaderModeScriptHandler.cache(for: tab))
     tab.readerMode?.onStateChanged = { [weak self, weak tab] in
       self?.toolbarViewModel.readerModeState = tab?.readerMode?.state ?? .unavailable
@@ -341,7 +347,7 @@ class QuickViewController: UIViewController {
   }
 
   private func presentBraveShieldsView() {
-    guard let tab = currentTab, var url = tab.visibleURL else { return }
+    guard let tab = currentTab, var url = tab.lastCommittedURL else { return }
     if let internalURL = InternalURL(url) {
       guard let originalURL = internalURL.url.strippedInternalURL else { return }
       url = originalURL
@@ -364,7 +370,8 @@ class QuickViewController: UIViewController {
           weakShieldsPanelVC?.dismiss(animated: true) {
             let activityController =
               ShieldsActivityItemSourceProvider.shared.setupGlobalShieldsActivityController(
-                isPrivateBrowsing: tab.isPrivate
+                isPrivateBrowsing: tab.isPrivate,
+                shieldStats: self.shieldStats
               )
             self.present(activityController, animated: true, completion: nil)
           }
@@ -374,6 +381,8 @@ class QuickViewController: UIViewController {
       case .changedShieldSettings:
         self.changedShieldSettings()
       case .shredSiteData:  // not available in quickview mode
+        break
+      case .blockElement, .clearBlockedElements:  // not available in quickview mode
         break
       case .openURLInNewTab(let url):
         self.openNewTab(with: URLRequest(url: url), inPrivateMode: currentTab?.isPrivate ?? false)
@@ -394,9 +403,7 @@ class QuickViewController: UIViewController {
         action: shieldsPanelActionHandler
       )
       weakShieldsPanelVC = shieldsPanelViewController
-      if UIDevice.current.userInterfaceIdiom == .pad {
-        shieldsPanelViewController.modalPresentationStyle = .popover
-      } else {
+      if traitCollection.horizontalSizeClass == .compact {
         // A sheet stacked on top of this one only nests behind it at the `.large` detent, otherwise
         // UIKit slides this one out of view for the duration of the presentation.
         expandToLargeDetentForStackedSheet()
@@ -405,12 +412,6 @@ class QuickViewController: UIViewController {
         toolbarHostingController.rootView.shieldBackgroundView.uiView
       shieldsPanelViewController.popoverPresentationController?.sourceRect =
         toolbarHostingController.rootView.shieldBackgroundView.uiView.bounds
-      shieldsPanelViewController.popoverPresentationController?.popoverLayoutMargins = .init(
-        equalInset: 4
-      )
-      shieldsPanelViewController.popoverPresentationController?.permittedArrowDirections = [
-        .up, .down,
-      ]
       self.present(shieldsPanelViewController, animated: true)
     } else {
       let popover = PopoverController(
@@ -674,6 +675,13 @@ extension QuickViewController: TabDelegate {
     createNewTabWithRequest request: URLRequest,
     isUserInitiated: Bool
   ) -> (any TabState)? {
+    guard let navigationURL = request.url ?? URL(string: "about:blank"),
+      isUserInitiated || defaultHostContentSettings.popupsAllowed,
+      navigationURL.shouldRequestBeOpenedAsPopup()
+    else {
+      return nil
+    }
+
     // window.open should open in a regular tab
     dismiss(animated: true) { [weak self] in
       guard let self, let currentTab = self.currentTab else { return }
@@ -870,7 +878,7 @@ extension QuickViewController: TabDelegate {
 extension QuickViewController: TabObserver {
   func tabDidCreateWebView(_ tab: some TabState) {
     if !FeatureList.kUseProfileWebViewConfiguration.enabled,
-      let detachedTabPrivacyHelper = DetachedTabPrivacyHelper(tab: tab)
+      let detachedTabPrivacyHelper = DetachedTabPrivacyHelper(tab: tab, shieldStats: shieldStats)
     {
       tab.detachedPrivacyHelper = detachedTabPrivacyHelper
       tab.blockedDomainTabHelper = .init(tab: tab)

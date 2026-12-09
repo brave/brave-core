@@ -1,0 +1,15 @@
+diff --git a/third_party/blink/renderer/modules/permissions/permission_utils.cc b/third_party/blink/renderer/modules/permissions/permission_utils.cc
+index 3aaabf3e9ca1e47d2447a408f41fcbe5821d4156..00d938fbb8f1e7e66ce05a36d2143cc67bdc838e 100644
+--- a/third_party/blink/renderer/modules/permissions/permission_utils.cc
++++ b/third_party/blink/renderer/modules/permissions/permission_utils.cc
+@@ -395,6 +395,10 @@ PermissionDescriptorPtr ParsePermissionDescriptor(
+       return CreatePermissionDescriptor(PermissionName::STORAGE_ACCESS);
+ 
+     case V8PermissionName::Enum::kWindowManagement:
++      if (!RuntimeEnabledFeatures::BraveWindowManagementEnabled()) {
++        exception_state.ThrowTypeError("Window Management is not enabled.");
++        return nullptr;
++      }
+       return CreatePermissionDescriptor(PermissionName::WINDOW_MANAGEMENT);
+ 
+     case V8PermissionName::Enum::kLocalFonts: {

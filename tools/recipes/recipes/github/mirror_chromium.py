@@ -10,15 +10,8 @@ from dataclasses import dataclass
 
 import post_process
 from recipe_api import RecipeScriptApi
-from recipe_modules import (
-    chromium_checkout,
-    depot_tools,
-    env,
-    git,
-    git_cache,
-    path,
-    raw_io,
-)
+from recipe_modules.base import depot_tools, env, git, git_cache, path, raw_io
+from recipe_modules.browser import chromium_checkout
 from recipe_test_api import RecipeTestApi
 
 GITHUB_URL = 'https://github.com/brave/chromium.git'

@@ -876,6 +876,15 @@ class SettingsViewController: TableViewController {
       tabs.rows.append(privateTabsRow)
     }
 
+    tabs.rows.append(
+      .boolRow(
+        title: Strings.TabsSettings.enableToolbarGesturesTitle,
+        detailText: Strings.TabsSettings.enableToolbarGesturesDescription,
+        option: Preferences.General.toolbarGesturesEnabled,
+        image: UIImage(braveSystemNamed: "leo.finger.swipe-left")
+      )
+    )
+
     if FeatureList.kQuickViewEnabled.enabled {
       var quickViewRow = Row(
         text: Strings.TabsSettings.openLinkInQuickViewModeTitle,
@@ -1176,7 +1185,8 @@ class SettingsViewController: TableViewController {
         Row(
           text: Strings.Autofill.managePasswordsTitle,
           selection: { [unowned self] in
-            if let autofillDataManager = braveCore.defaultWebViewConfiguration.autofillDataManager {
+            let configuration = BraveWebViewConfiguration(profile: braveCore.profile)
+            if let autofillDataManager = configuration.autofillDataManager {
               let viewModel = ManagePasswordsViewModel(autofillDataManager: autofillDataManager)
               let controller = UIHostingController(
                 rootView:

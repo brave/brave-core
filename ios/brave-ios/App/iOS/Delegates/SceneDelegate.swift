@@ -8,6 +8,7 @@ import Brave
 import BraveCore
 import BraveNews
 import BraveShared
+import BraveShields
 import BraveVPN
 import BraveWidgetsModels
 import BrowserIntentsModels
@@ -39,6 +40,7 @@ struct ProfileState {
   var migrations: BraveProfileMigrations
   var dau: DAU
   var attributionManager: AttributionManager
+  let shieldStats: BraveGlobalShieldStats
   let profile: any Profile
 
   init(profileController: BraveProfileController) {
@@ -67,6 +69,9 @@ struct ProfileState {
     // Setup BraveCore profile migrations
     migrations = BraveProfileMigrations(profileController: profileController)
     migrations.launchMigrations()
+
+    // Must be after migration so we read stats from prefs
+    shieldStats = BraveGlobalShieldStats(prefs: profileController.profile.prefs)
   }
 }
 
@@ -110,6 +115,9 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
   private static var profileState: ProfileState?
 
   private var cancellables: Set<AnyCancellable> = []
+
+  /// A control widget shortcut that arrived before this window had a browser to open it in.
+  private var pendingControlWidgetShortcut: WidgetShortcut?
 
   func scene(
     _ scene: UIScene,
@@ -361,6 +369,7 @@ extension SceneDelegate {
       profile: AppState.shared.profile,
       attributionManager: profileState.attributionManager,
       rewards: profileState.rewards,
+      shieldStats: profileState.shieldStats,
       newsFeedDataSource: AppState.shared.newsFeedDataSource,
       userActivity: sceneState.connectionOptions.userActivities.first,
       downloadBackgroundTaskModel: AppState.shared.downloadBackgroundTaskModel
@@ -475,11 +484,8 @@ extension SceneDelegate {
       handleCustomUserActivityActions(sceneState.windowScene, userActivity: currentActivity)
     }
 
-    if #available(iOS 26.0, *) {
-      handleControlWidgetIntentIfNeeded(
-        sceneState.connectionOptions.appIntent,
-        browserViewController: browserViewController
-      )
+    if #available(iOS 26.0, *), let intent = sceneState.connectionOptions.appIntent {
+      openControlWidgetShortcut(for: intent, in: browserViewController)
     }
 
     if sceneState.windowScene.activationState == .foregroundActive {
@@ -503,22 +509,21 @@ extension SceneDelegate {
   }
 
   @available(iOS 26.0, *)
-  private func handleControlWidgetIntentIfNeeded(
-    _ appIntent: (any UISceneAppIntent)?,
-    browserViewController: BrowserViewController
+  private func openControlWidgetShortcut(
+    for appIntent: any UISceneAppIntent,
+    in browserViewController: BrowserViewController
   ) {
-    let shortcut: WidgetShortcut?
-    if appIntent is OpenAskBraveControlIntent {
-      shortcut = .askBrave
-    } else if appIntent is OpenBraveSearchControlIntent {
-      shortcut = .search
-    } else if let intent = appIntent as? OpenControlWidgetShortcutIntent {
-      shortcut = intent.shortcut
-    } else {
-      shortcut = nil
+    let shortcut: WidgetShortcut? =
+      switch appIntent {
+      // The static controls carry no parameter, so the intent type alone identifies the shortcut.
+      case is OpenBraveSearchControlIntent: .search
+      case is OpenAskBraveControlIntent: .askBrave
+      case let intent as OpenControlWidgetShortcutIntent: intent.shortcutOption.widgetShortcut
+      default: nil
+      }
+    if let shortcut {
+      browserViewController.handleNavigationPath(path: .widgetShortcutURL(shortcut))
     }
-    guard let shortcut else { return }
-    browserViewController.handleNavigationPath(path: .widgetShortcutURL(shortcut))
   }
 
   private func sendDAUPingIfNeeded() {
@@ -744,6 +749,7 @@ extension SceneDelegate {
     profile: LegacyBrowserProfile,
     attributionManager: AttributionManager,
     rewards: Brave.BraveRewards,
+    shieldStats: BraveGlobalShieldStats,
     newsFeedDataSource: BraveNews.FeedDataSource,
     userActivity: NSUserActivity?,
     downloadBackgroundTaskModel: DownloadBackgroundTaskScheduler?
@@ -814,6 +820,7 @@ extension SceneDelegate {
       braveCore: braveCore,
       profileController: profileController,
       rewards: rewards,
+      shieldStats: shieldStats,
       crashedLastSession: crashedLastSession,
       newsFeedDataSource: newsFeedDataSource,
       privateBrowsingManager: privateBrowsingManager,
@@ -940,10 +947,8 @@ extension SceneDelegate {
 @available(iOS 26.0, *)
 extension SceneDelegate: AppIntentSceneDelegate {
   func scene(_ scene: UIScene, willPerformAppIntent appIntent: any UISceneAppIntent) {
-    guard let windowScene = scene as? UIWindowScene,
-      let browserViewController = windowScene.browserViewController
-    else { return }
-    handleControlWidgetIntentIfNeeded(appIntent, browserViewController: browserViewController)
+    guard let bvc = (scene as? UIWindowScene)?.browserViewController else { return }
+    openControlWidgetShortcut(for: appIntent, in: bvc)
   }
 }
 

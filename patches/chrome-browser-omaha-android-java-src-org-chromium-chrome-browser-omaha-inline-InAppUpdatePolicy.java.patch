@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/inline/InAppUpdatePolicy.java b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/inline/InAppUpdatePolicy.java
+index dacd49c33c26eba720a563b1fab7cf8ad9d725e8..fa146da8e9b37fe540e9b48688806ea510a607e3 100644
+--- a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/inline/InAppUpdatePolicy.java
++++ b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/inline/InAppUpdatePolicy.java
+@@ -422,7 +422,7 @@ public final class InAppUpdatePolicy {
+         if (sIsOfficialBuildForTesting != null) {
+             return sIsOfficialBuildForTesting;
+         }
+-        return BuildConfig.IS_CHROME_BRANDED && VersionInfo.isOfficialBuild();
++        return true && VersionInfo.isOfficialBuild();
+     }
+ 
+     /**
