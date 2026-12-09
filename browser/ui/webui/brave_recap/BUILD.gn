@@ -3,8 +3,6 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-assert(!is_android)
-
 source_set("brave_recap") {
   sources = [
     "brave_recap_ui.cc",
@@ -45,14 +43,17 @@ source_set("browser_tests") {
     "//chrome/browser/profiles:profile",
     "//chrome/test:test_support",
     "//chrome/test/base:chrome_test_utils",
-    "//chrome/test/base:in_process_browser_test",
-    "//chrome/test/base:ui_test_utils",
+    "//chrome/test/base:platform_browser_test",
     "//components/prefs",
     "//content/public/browser",
     "//content/test:test_support",
     "//testing/gtest",
     "//url",
   ]
+
+  if (!is_android) {
+    deps += [ "//chrome/test/base:ui_test_utils" ]
+  }
 
   defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
 }
