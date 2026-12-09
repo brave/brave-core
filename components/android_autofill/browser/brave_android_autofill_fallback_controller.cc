@@ -16,20 +16,30 @@
 
 namespace brave_autofill {
 
-void MaybeRelayAskForValuesToFillToPlatform(
-    autofill::AutofillManager& manager,
-    const autofill::FormData& form,
-    const autofill::FieldGlobalId& field_id) {
+namespace {
+
+// Returns `manager`'s AndroidAutofillProvider if the OS-fallback is active
+// for its WebContents, or null otherwise.
+autofill::AndroidAutofillProvider* GetFallbackProvider(
+    autofill::AutofillManager& manager) {
   content::WebContents* web_contents =
       content::WebContents::FromRenderFrameHost(
           static_cast<autofill::ContentAutofillDriver&>(manager.driver())
               .render_frame_host());
   if (!web_contents ||
       !BraveAndroidAutofillFallbackController::FromWebContents(web_contents)) {
-    return;
+    return nullptr;
   }
-  auto* provider =
-      autofill::AndroidAutofillProvider::FromWebContents(web_contents);
+  return autofill::AndroidAutofillProvider::FromWebContents(web_contents);
+}
+
+}  // namespace
+
+void MaybeRelayAskForValuesToFillToPlatform(
+    autofill::AutofillManager& manager,
+    const autofill::FormData& form,
+    const autofill::FieldGlobalId& field_id) {
+  auto* provider = GetFallbackProvider(manager);
   if (!provider) {
     return;
   }
@@ -40,6 +50,15 @@ void MaybeRelayAskForValuesToFillToPlatform(
   provider->OnAskForValuesToFill(
       &manager, form, *field,
       autofill::AutofillSuggestionTriggerSource::kUnspecified);
+}
+
+void MaybeRelayFormSubmittedToPlatform(
+    autofill::AutofillManager& manager,
+    const autofill::FormData& form,
+    autofill::mojom::SubmissionSource source) {
+  if (auto* provider = GetFallbackProvider(manager)) {
+    provider->OnFormSubmitted(&manager, form, source);
+  }
 }
 
 // static
@@ -92,7 +111,7 @@ void BraveAndroidAutofillFallbackController::OnAfterFocusOnFormField(
   // manager's cache, since OnFocusOnFormField() needs the full form/field.
   const autofill::FormStructure* form_structure =
       manager.FindCachedFormById(form);
-  if (!form_structure) {
+  if (!form_structure || !form_structure->GetFieldById(field)) {
     return;
   }
   autofill::FormData form_data = form_structure->ToFormData();

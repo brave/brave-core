@@ -5,6 +5,13 @@
 
 substitutions:
   - description: |-
+      Import the feature-flag kill switch checked below.
+    add_after_line:
+      line: 'import org.chromium.base.ApplicationStatus.ActivityStateListener;'
+      code: |-
+        import org.chromium.base.BraveFeatureList;
+
+  - description: |-
       Import the generated Brave pref constant used below.
     add_after_line:
       line: 'import org.chromium.chrome.browser.pdf.PdfUtils;'
@@ -15,9 +22,15 @@ substitutions:
       Also provide an autofill ViewStructure when the local password manager
       is active but the OS autofill fallback pref is on, so the platform
       autofill service gets a chance to offer suggestions too.
+
+      Checks the kill-switch feature too, matching the native-side gate in
+      IsAndroidAutofillOsFallbackEnabledForProfile(): otherwise disabling the
+      feature remotely, with the pref left at its PoC-default of true, would
+      leave this tab advertising a virtual ViewStructure that native never
+      populates.
     regex:
       pattern: "    boolean providesAutofillStructure() {\n        if (!mProfile.isNativeInitialized()) {\n            return false;\n        }\n        @Nullable PrefService prefs = UserPrefs.get(mProfile);\n        return prefs != null && prefs.getBoolean(AUTOFILL_PREF_USES_VIRTUAL_STRUCTURE);\n    }"
-      replace: "    boolean providesAutofillStructure() {\n        if (!mProfile.isNativeInitialized()) {\n            return false;\n        }\n        if (braveUsesOsAutofillAsFallback()) {\n            return true;\n        }\n        @Nullable PrefService prefs = UserPrefs.get(mProfile);\n        return prefs != null && prefs.getBoolean(AUTOFILL_PREF_USES_VIRTUAL_STRUCTURE);\n    }\n\n    private boolean braveUsesOsAutofillAsFallback() {\n        @Nullable PrefService prefs = UserPrefs.get(mProfile);\n        return prefs != null && prefs.getBoolean(BravePref.USE_OS_AUTOFILL_AS_FALLBACK);\n    }"
+      replace: "    boolean providesAutofillStructure() {\n        if (!mProfile.isNativeInitialized()) {\n            return false;\n        }\n        if (braveUsesOsAutofillAsFallback()) {\n            return true;\n        }\n        @Nullable PrefService prefs = UserPrefs.get(mProfile);\n        return prefs != null && prefs.getBoolean(AUTOFILL_PREF_USES_VIRTUAL_STRUCTURE);\n    }\n\n    private boolean braveUsesOsAutofillAsFallback() {\n        if (!ChromeFeatureList.isEnabled(BraveFeatureList.BRAVE_ANDROID_AUTOFILL_OS_FALLBACK)) {\n            return false;\n        }\n        @Nullable PrefService prefs = UserPrefs.get(mProfile);\n        return prefs != null && prefs.getBoolean(BravePref.USE_OS_AUTOFILL_AS_FALLBACK);\n    }"
 
   - description: |-
       Observe the new fallback pref too, so toggling it takes effect without

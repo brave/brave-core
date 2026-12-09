@@ -1,8 +1,16 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java
-index 31f8c30cc2a86d623532efd6b0e75847ea591d21..3fc848c07f9f6672db242f7e9d332476290d43c8 100644
+index 31f8c30cc2a86d623532efd6b0e75847ea591d21..1d07d90ed9c6a5d7b29f4fd4b572afe96c60493d 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tab/TabImpl.java
-@@ -78,6 +78,7 @@ import org.chromium.chrome.browser.offlinepages.OfflinePageUtils;
+@@ -39,6 +39,7 @@ import org.jni_zero.NativeMethods;
+ import org.chromium.base.ActivityState;
+ import org.chromium.base.ApplicationStatus;
+ import org.chromium.base.ApplicationStatus.ActivityStateListener;
++import org.chromium.base.BraveFeatureList;
+ import org.chromium.base.Callback;
+ import org.chromium.base.ContextUtils;
+ import org.chromium.base.Log;
+@@ -78,6 +79,7 @@ import org.chromium.chrome.browser.offlinepages.OfflinePageUtils;
  import org.chromium.chrome.browser.paint_preview.StartupPaintPreviewHelper;
  import org.chromium.chrome.browser.pdf.PdfInfo;
  import org.chromium.chrome.browser.pdf.PdfUtils;
@@ -10,7 +18,7 @@ index 31f8c30cc2a86d623532efd6b0e75847ea591d21..3fc848c07f9f6672db242f7e9d332476
  import org.chromium.chrome.browser.profiles.Profile;
  import org.chromium.chrome.browser.rlz.RevenueStats;
  import org.chromium.chrome.browser.selection.CompositeSelectionActionMenuDelegate;
-@@ -2017,10 +2018,18 @@ class TabImpl implements Tab {
+@@ -2017,10 +2019,21 @@ class TabImpl implements Tab {
          if (!mProfile.isNativeInitialized()) {
              return false;
          }
@@ -22,6 +30,9 @@ index 31f8c30cc2a86d623532efd6b0e75847ea591d21..3fc848c07f9f6672db242f7e9d332476
      }
  
 +    private boolean braveUsesOsAutofillAsFallback() {
++        if (!ChromeFeatureList.isEnabled(BraveFeatureList.BRAVE_ANDROID_AUTOFILL_OS_FALLBACK)) {
++            return false;
++        }
 +        @Nullable PrefService prefs = UserPrefs.get(mProfile);
 +        return prefs != null && prefs.getBoolean(BravePref.USE_OS_AUTOFILL_AS_FALLBACK);
 +    }
@@ -29,7 +40,7 @@ index 31f8c30cc2a86d623532efd6b0e75847ea591d21..3fc848c07f9f6672db242f7e9d332476
      // Forwarded from TabWebContentsDelegateAndroid.
  
      /**
-@@ -2935,6 +2944,8 @@ class TabImpl implements Tab {
+@@ -2935,6 +2948,8 @@ class TabImpl implements Tab {
          mPrefChangeRegistrar = new PrefChangeRegistrar(prefs);
          mPrefChangeRegistrar.addObserver(
                  AUTOFILL_PREF_USES_VIRTUAL_STRUCTURE, this::updateAutofillProviderState);

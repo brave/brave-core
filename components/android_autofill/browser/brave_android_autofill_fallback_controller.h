@@ -19,20 +19,29 @@ namespace brave_autofill {
 // Relays an ask-for-values-to-fill event to the platform autofill service,
 // if the OS-fallback is active for `manager`'s WebContents. No-op otherwise.
 //
-// This must be called from BrowserAutofillManager::OnAskForValuesToFillImpl(),
-// i.e. the same point AndroidAutofillManager::OnAskForValuesToFillImpl()
-// relays it in platform-autofill mode: strictly *after* AutofillManager has
-// notified its Observer::OnBeforeAskForValuesToFill() observers. Relaying any
-// earlier (e.g. from an observer of that same event) starts the provider's
-// session -- setting its `has_used_cached_form_` -- before
-// TouchToFillKeyboardSuppressor gets to evaluate IntendsToShowBottomSheet(),
-// which requires `!has_used_cached_form_`. That suppresses nothing, so the
-// keyboard wins the race and the platform shows inline keyboard suggestions
-// instead of its bottom sheet.
+// Must be called from BrowserAutofillManager::OnAskForValuesToFillImpl() --
+// strictly *after* AutofillManager has notified Observer::
+// OnBeforeAskForValuesToFill() -- not from an observer of that same event.
+// Relaying earlier would start the provider's session (setting
+// `has_used_cached_form_`) before TouchToFillKeyboardSuppressor evaluates
+// IntendsToShowBottomSheet() (which requires `!has_used_cached_form_`), so
+// the keyboard would win the race instead of the bottom sheet.
 void MaybeRelayAskForValuesToFillToPlatform(
     autofill::AutofillManager& manager,
     const autofill::FormData& form,
     const autofill::FieldGlobalId& field_id);
+
+// Relays a form-submission event to the platform autofill service, if the
+// OS-fallback is active for `manager`'s WebContents. No-op otherwise.
+//
+// Must be called from BrowserAutofillManager::OnFormSubmittedImpl(), the
+// same point AndroidAutofillManager::OnFormSubmittedImpl() relays it in
+// platform-autofill mode: without this, the OS fallback session never learns
+// a form was submitted, so its own save-password prompt never fires.
+void MaybeRelayFormSubmittedToPlatform(
+    autofill::AutofillManager& manager,
+    const autofill::FormData& form,
+    autofill::mojom::SubmissionSource source);
 
 // Lets the OS/platform autofill service also be offered as a fill
 // suggestion source while Brave's local (built-in) password manager is the
@@ -40,17 +49,11 @@ void MaybeRelayAskForValuesToFillToPlatform(
 // local-XOR-platform exclusivity. The local manager remains the system of
 // record for saving.
 //
-// Unlike an earlier version of this class, this does not run a parallel
-// "shadow" AndroidAutofillManager: AndroidAutofillProvider/AndroidAutofillManager
-// were widened (see the autofill_manager.h.yaml / android_autofill_*.yaml
-// plaster files) to accept any AutofillManager, so this simply relays the
-// real manager's own AutofillManager::Observer events into
-// AndroidAutofillProvider directly. This gets full behavioral parity with
-// Chrome's platform-autofill mode "for free" -- including the Android U+
-// prefill-request bottom sheet (via OnFieldTypesDetermined ->
-// OnServerPredictionsAvailable), which the shadow-manager version never saw
-// because it never received OnFormsSeen/crowdsourced predictions -- instead
-// of needing to keep adding forwards for every event one at a time.
+// Rather than running a parallel "shadow" AndroidAutofillManager,
+// AndroidAutofillProvider/AndroidAutofillManager were widened (see the
+// autofill_manager.h.yaml / android_autofill_*.yaml plaster files) to accept
+// any AutofillManager, so this relays the real manager's own
+// AutofillManager::Observer events into AndroidAutofillProvider directly.
 class BraveAndroidAutofillFallbackController
     : public content::WebContentsUserData<
           BraveAndroidAutofillFallbackController>,
