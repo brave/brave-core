@@ -30,9 +30,3 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-
-paper-spinner-lite
-{
-  width: 16px;
-  height: 16px;
-}
