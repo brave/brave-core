@@ -14,6 +14,8 @@
 // Completely override PrerendererManager as we don't want to use prerendering.
 class PrerenderManager : public content::WebContentsUserData<PrerenderManager> {
  public:
+  using PrewarmDecision = PrerenderManager_ChromiumImpl::PrewarmDecision;
+
   PrerenderManager(const PrerenderManager&) = delete;
   PrerenderManager& operator=(const PrerenderManager&) = delete;
 
