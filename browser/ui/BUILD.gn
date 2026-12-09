@@ -644,10 +644,6 @@ source_set("ui") {
 
   if (toolkit_views) {
     sources += [
-      "views/crash_report_permission_ask_dialog_view.cc",
-      "views/crash_report_permission_ask_dialog_view.h",
-      "views/dialog_footnote_utils.cc",
-      "views/dialog_footnote_utils.h",
       "views/frame/brave_browser_root_view.cc",
       "views/frame/brave_browser_root_view.h",
       "views/frame/brave_browser_view.cc",
@@ -867,10 +863,7 @@ source_set("ui") {
     ]
 
     if (toolkit_views) {
-      sources += [
-        "views/obsolete_system_confirm_dialog_view.cc",
-        "views/obsolete_system_confirm_dialog_view.h",
-      ]
+      deps += [ "//brave/browser/ui/views:obsolete_system_confirm_dialog_view" ]
     }
 
     deps += [
@@ -1055,12 +1048,8 @@ source_set("ui") {
   }
 
   if (is_linux) {
-    sources += [
-      "views/brave_views_delegate_linux.cc",
-      "views/brave_views_delegate_linux.h",
-    ]
-
     deps += [
+      "//brave/browser/ui/views:brave_views_delegate_linux",
       "//chrome/app/theme:chrome_unscaled_resources_grit",
       "//chrome/browser:shell_integration_linux",
       "//chrome/browser/ui/views:chrome_views_delegate",
@@ -1069,6 +1058,8 @@ source_set("ui") {
 
   if (toolkit_views) {
     deps += [
+      "//brave/browser/ui/views:crash_report_permission_ask_dialog_view",
+      "//brave/browser/ui/views:dialog_footnote_utils",
       "//brave/browser/ui/views/bookmarks",
       "//brave/browser/ui/views/brave_tooltips",
       "//brave/browser/ui/views/extensions",
@@ -1080,14 +1071,10 @@ source_set("ui") {
   }
 
   if (enable_text_recognition) {
-    sources += [
-      "views/text_recognition_dialog_tracker.cc",
-      "views/text_recognition_dialog_tracker.h",
-      "views/text_recognition_dialog_view.cc",
-      "views/text_recognition_dialog_view.h",
+    deps += [
+      "//brave/browser/ui/views:text_recognition_dialog",
+      "//brave/components/text_recognition/browser",
     ]
-
-    deps += [ "//brave/components/text_recognition/browser" ]
   }
 
   if (!is_android && !is_ios) {
@@ -1633,7 +1620,10 @@ source_set("browser_tests") {
     if (enable_text_recognition) {
       sources += [ "text_recognition_browsertest.cc" ]
 
-      deps += [ "//brave/ui/base/clipboard/test:test_support" ]
+      deps += [
+        "//brave/browser/ui/views:text_recognition_dialog",
+        "//brave/ui/base/clipboard/test:test_support",
+      ]
     }
 
     if (enable_brave_custom_profile_image_webui) {

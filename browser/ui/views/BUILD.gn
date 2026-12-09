@@ -3,6 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import("//brave/components/text_recognition/common/buildflags/buildflags.gni")
+
 source_set("layout_provider") {
   sources = [
     "brave_layout_provider.cc",
@@ -15,6 +17,119 @@ source_set("layout_provider") {
     "//base",
     "//ui/views",
   ]
+}
+
+source_set("crash_report_permission_ask_dialog_view") {
+  public_deps = [
+    "//base",
+    "//ui/base/metadata",
+    "//ui/views",
+  ]
+
+  sources = [
+    "crash_report_permission_ask_dialog_view.cc",
+    "crash_report_permission_ask_dialog_view.h",
+  ]
+
+  deps = [
+    "//brave/app:brave_generated_resources_grit",
+    "//brave/app/vector_icons",
+    "//brave/components/constants",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/metrics",
+    "//chrome/browser/ui:browser_window_header",
+    "//chrome/browser/ui:chrome_pages",
+    "//chrome/browser/ui:session_crashed_bubble",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/color:mixers",
+    "//chrome/common",
+    "//components/constrained_window",
+    "//components/prefs",
+  ]
+}
+
+source_set("dialog_footnote_utils") {
+  public_deps = [
+    "//ui/views",
+    "//url",
+  ]
+
+  sources = [
+    "dialog_footnote_utils.cc",
+    "dialog_footnote_utils.h",
+  ]
+
+  deps = [
+    "//base",
+    "//chrome/browser/ui:browser_tabstrip",
+    "//ui/base",
+  ]
+}
+
+if (is_win || is_mac) {
+  source_set("obsolete_system_confirm_dialog_view") {
+    public_deps = [
+      "//base",
+      "//ui/base/metadata",
+      "//ui/views",
+    ]
+
+    sources = [
+      "obsolete_system_confirm_dialog_view.cc",
+      "obsolete_system_confirm_dialog_view.h",
+    ]
+
+    deps = [
+      "//brave/app:brave_generated_resources_grit",
+      "//chrome/browser/ui:browser_window_header",
+      "//chrome/browser/ui/browser_window",
+      "//components/constrained_window",
+      "//ui/base",
+    ]
+  }
+}
+
+if (enable_text_recognition) {
+  source_set("text_recognition_dialog") {
+    public_deps = [ "//content/public/browser" ]
+
+    sources = [
+      "text_recognition_dialog_tracker.cc",
+      "text_recognition_dialog_tracker.h",
+      "text_recognition_dialog_view.cc",
+      "text_recognition_dialog_view.h",
+    ]
+
+    deps = [
+      "//base",
+      "//brave/app:brave_generated_resources_grit",
+      "//brave/components/text_recognition/browser",
+      "//components/constrained_window",
+      "//ui/base",
+      "//ui/base/clipboard",
+      "//ui/base/metadata",
+      "//ui/base/mojom:ui_base_types",
+      "//ui/gfx/geometry",
+      "//ui/views",
+    ]
+  }
+}
+
+if (is_linux) {
+  source_set("brave_views_delegate_linux") {
+    sources = [
+      "brave_views_delegate_linux.cc",
+      "brave_views_delegate_linux.h",
+    ]
+
+    deps = [
+      "//chrome/app/theme:chrome_unscaled_resources_grit",
+      "//chrome/browser:shell_integration_linux",
+      "//chrome/browser/ui/views:chrome_views_delegate",
+      "//chrome/common:channel_info",
+      "//components/version_info:channel",
+    ]
+  }
 }
 
 source_set("view_shadow") {
