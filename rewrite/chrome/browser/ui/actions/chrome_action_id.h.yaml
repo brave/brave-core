@@ -12,7 +12,8 @@ substitutions:
     regex:
       re_pattern: '(#define CHROME_COMMON_ACTION_IDS \\\n)'
       replace: |
-        \1  E(kActionToggleTabMute, IDC_TOGGLE_TAB_MUTE) \
+        \1  E(kActionScreenshot, IDC_SCREENSHOT) \
+          E(kActionToggleTabMute, IDC_TOGGLE_TAB_MUTE) \
           E(kActionToggleSidebar, IDC_TOGGLE_SIDEBAR) \
           E(kActionNewOffTheRecordWindowTor, IDC_NEW_OFFTHERECORD_WINDOW_TOR) \
           E(kActionCommander, IDC_COMMANDER) \
