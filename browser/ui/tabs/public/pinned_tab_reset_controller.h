@@ -87,10 +87,11 @@ namespace pinned_tab_reset {
 // The URL `contents` was pinned with, if it's a pinned tab that has one.
 std::optional<GURL> GetPinnedUrl(const content::WebContents* contents);
 
-// Keeps `contents` from ever getting a pinned URL, for contents that only
-// stand in for a pinned tab's `stands_in_for`, like shared pinned tab
-// placeholders in inactive windows. Resetting `contents` resets
-// `stands_in_for` instead.
+// Keeps `contents` from ever getting a pinned URL. When `stands_in_for` is
+// non-null, `contents` only stands in for it, like a shared pinned tab
+// placeholder in an inactive window, and resetting `contents` resets
+// `stands_in_for` instead. When `stands_in_for` is null, `contents` is simply
+// excluded with no stand-in, e.g. the sidebar web panel's tab.
 void ExcludeFromPinnedTabReset(content::WebContents* contents,
                                content::WebContents* stands_in_for);
 

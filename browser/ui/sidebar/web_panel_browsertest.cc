@@ -29,6 +29,7 @@
 #include "brave/browser/ui/sidebar/sidebar_web_panel_controller.h"
 #include "brave/browser/ui/tabs/brave_tab_menu_model.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
+#include "brave/browser/ui/tabs/public/pinned_tab_reset_controller.h"
 #include "brave/browser/ui/views/animations/web_panel_animations.h"
 #include "brave/browser/ui/views/frame/brave_browser_view.h"
 #include "brave/browser/ui/views/frame/split_view/brave_multi_contents_view.h"
@@ -58,6 +59,7 @@
 #include "chrome/browser/ui/side_panel/side_panel_entry_scope.h"
 #include "chrome/browser/ui/side_panel/side_panel_registry.h"
 #include "chrome/browser/ui/side_panel/side_panel_ui.h"
+#include "chrome/browser/ui/tabs/features.h"
 #include "chrome/browser/ui/tabs/split_tab_metrics.h"
 #include "chrome/browser/ui/tabs/tab_menu_model_delegate.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
@@ -195,6 +197,26 @@ class WebPanelDisabledBrowserTest : public SidebarBrowserTest {
  private:
   base::test::ScopedFeatureList scoped_features_;
 };
+
+class WebPanelPinnedTabResetBrowserTest : public WebPanelBrowserTest {
+ public:
+  WebPanelPinnedTabResetBrowserTest() {
+    scoped_features_.InitAndEnableFeature(tabs::kBraveSharedPinnedTabs);
+  }
+  ~WebPanelPinnedTabResetBrowserTest() override = default;
+
+ private:
+  base::test::ScopedFeatureList scoped_features_;
+};
+
+IN_PROC_BROWSER_TEST_F(WebPanelPinnedTabResetBrowserTest,
+                       OpeningWebPanelDoesNotRecordPinnedUrl) {
+  OpenWebPanel(GURL(kTestWebPanelURL));
+  auto* panel_contents = tab_model()->GetTabAtIndex(0)->GetContents();
+  ASSERT_TRUE(panel_contents);
+  content::WaitForLoadStopWithoutSuccessCheck(panel_contents);
+  EXPECT_FALSE(pinned_tab_reset::GetPinnedUrl(panel_contents));
+}
 
 // Setting the startup preference to LAST makes the relaunch in the non-PRE_
 // test restore the previous session.

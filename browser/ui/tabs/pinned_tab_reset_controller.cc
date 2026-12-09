@@ -17,7 +17,6 @@
 #include "base/time/time.h"
 #include "base/types/to_address.h"
 #include "brave/browser/sessions/brave_session_keys.h"
-#include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/sessions/session_service.h"
 #include "chrome/browser/sessions/session_service_factory.h"
@@ -60,8 +59,10 @@ void PersistPinnedUrl(content::WebContents* contents,
                                    kBravePinnedTabUrlKey, value);
 }
 
-// Marks contents that must never get a pinned URL, as they only stand in for
-// other contents.
+// Marks contents that must never get a pinned URL: either because they only
+// stand in for other contents, like a shared pinned tab placeholder, or
+// because they're simply excluded with no stand-in, like the sidebar web
+// panel's tab.
 class PinnedTabResetExcludedData
     : public content::WebContentsUserData<PinnedTabResetExcludedData> {
  public:
@@ -88,6 +89,15 @@ WEB_CONTENTS_USER_DATA_KEY_IMPL(PinnedTabResetExcludedData);
 
 bool IsExcluded(const content::WebContents* contents) {
   return !!PinnedTabResetExcludedData::FromWebContents(contents);
+}
+
+// True when `contents` is excluded from pinned tab reset and doesn't stand in
+// for any other contents, e.g. the sidebar web panel's tab. False for a
+// shared pinned tab placeholder, which is also excluded but stands in for the
+// real shared contents.
+bool IsExcludedWithoutStandIn(const content::WebContents* contents) {
+  const auto* excluded = PinnedTabResetExcludedData::FromWebContents(contents);
+  return excluded && !excluded->stands_in_for();
 }
 
 // Returns the contents that hold the pinned URL for `contents`: itself, or for
@@ -225,10 +235,10 @@ bool PinnedTabResetController::HandleCloseTabShortcut() {
   std::vector<content::WebContents*> contents_to_reset;
   std::vector<content::WebContents*> contents_to_close;
   for (tabs::TabInterface* tab : selected_tabs) {
-    if (sidebar::IsWebPanelTab(tab)) {
+    content::WebContents* contents = tab->GetContents();
+    if (IsExcludedWithoutStandIn(contents)) {
       return false;
     }
-    content::WebContents* contents = tab->GetContents();
     if (tab->IsPinned()) {
       if (content::WebContents* to_reset = GetContentsWithPinnedUrl(contents)) {
         contents_to_reset.push_back(to_reset);
@@ -285,8 +295,7 @@ void PinnedTabResetController::RestorePinnedUrl(content::WebContents* contents,
   TabStripModel* model = browser_->GetTabStripModel();
   const int index = model->GetIndexOfWebContents(contents);
   if (index == TabStripModel::kNoTab || !model->IsTabPinned(index) ||
-      !IsUsablePinnedUrl(url) ||
-      sidebar::IsWebPanelTab(base::to_address(browser_), contents)) {
+      !IsUsablePinnedUrl(url) || IsExcluded(contents)) {
     return;
   }
   PinnedTabUrlData::Set(contents, url);
@@ -351,7 +360,7 @@ void PinnedTabResetController::OnTabPinnedStateChanged(tabs::TabHandle handle) {
 }
 
 void PinnedTabResetController::RecordPinnedUrl(content::WebContents* contents) {
-  if (sidebar::IsWebPanelTab(base::to_address(browser_), contents)) {
+  if (IsExcluded(contents)) {
     return;
   }
   // A pending URL may never commit, so a tab without a committed page waits
