@@ -14,14 +14,21 @@
 class GURL;
 class HostContentSettingsMap;
 class PrefService;
+class Profile;
 
-// Night Mode forces web content into a dark theme. It's turned on with
-// prefs::kWebKitForceDarkModeEnabled, and individual hosts can be excluded.
+// Night Mode forces web content into a dark theme while the browser uses a
+// dark theme. It's turned on with prefs::kWebKitForceDarkModeEnabled, and
+// individual hosts can be excluded.
 // Exclusions are stored as ContentSettingsType::AUTO_DARK_WEB_CONTENT BLOCK
 // rules scoped to the exact host ("*://host/*").
 namespace night_mode {
 
 bool IsEnabled(const PrefService& prefs);
+
+// Whether the browser uses a dark theme: the Dark theme, or the Device theme
+// while the OS uses a dark theme. Night Mode only darkens pages then. Private
+// windows follow the same setting.
+bool BrowserUsesDarkTheme(Profile& profile);
 
 // Whether `url`'s host can be excluded, i.e. it's an http(s) URL with a host.
 bool CanExcludeURL(const GURL& url);
@@ -34,8 +41,8 @@ void SetExcludedForURL(HostContentSettingsMap& map,
                        const GURL& url,
                        bool excluded);
 
-// Whether Night Mode darkens `url`: it's enabled and `url`'s host isn't
-// excluded.
+// Whether Night Mode applies to `url`: it's enabled and `url`'s host isn't
+// excluded. It only darkens `url` while BrowserUsesDarkTheme().
 bool IsActiveForURL(const PrefService& prefs,
                     const HostContentSettingsMap& map,
                     const GURL& url);

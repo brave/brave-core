@@ -10,12 +10,16 @@
 #include <vector>
 
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
+#include "chrome/browser/themes/theme_service.h"
+#include "chrome/browser/themes/theme_service_factory.h"
 #include "chrome/common/pref_names.h"
 #include "chrome/test/base/testing_profile.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
 #include "components/prefs/pref_service.h"
 #include "content/public/test/browser_task_environment.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "ui/native_theme/mock_os_settings_provider.h"
+#include "ui/native_theme/native_theme.h"
 #include "url/gurl.h"
 
 namespace night_mode {
@@ -30,11 +34,41 @@ class NightModeUtilsTest : public testing::Test {
         profile_.GetPrimaryOTRProfile(/*create_if_needed=*/true));
   }
   PrefService& prefs() { return *profile_.GetPrefs(); }
+  TestingProfile& profile() { return profile_; }
+  ui::MockOsSettingsProvider& os_settings_provider() {
+    return os_settings_provider_;
+  }
 
  private:
   content::BrowserTaskEnvironment task_environment_;
+  ui::MockOsSettingsProvider os_settings_provider_;
   TestingProfile profile_;
 };
+
+TEST_F(NightModeUtilsTest, BrowserUsesDarkTheme) {
+  ThemeService* theme_service = ThemeServiceFactory::GetForProfile(&profile());
+  Profile* private_profile =
+      profile().GetPrimaryOTRProfile(/*create_if_needed=*/true);
+
+  theme_service->SetBrowserColorScheme(ThemeService::BrowserColorScheme::kDark);
+  EXPECT_TRUE(BrowserUsesDarkTheme(profile()));
+  EXPECT_TRUE(BrowserUsesDarkTheme(*private_profile));
+
+  theme_service->SetBrowserColorScheme(
+      ThemeService::BrowserColorScheme::kLight);
+  EXPECT_FALSE(BrowserUsesDarkTheme(profile()));
+  EXPECT_FALSE(BrowserUsesDarkTheme(*private_profile));
+
+  theme_service->SetBrowserColorScheme(
+      ThemeService::BrowserColorScheme::kSystem);
+  os_settings_provider().SetPreferredColorScheme(
+      ui::NativeTheme::PreferredColorScheme::kLight);
+  EXPECT_FALSE(BrowserUsesDarkTheme(profile()));
+  os_settings_provider().SetPreferredColorScheme(
+      ui::NativeTheme::PreferredColorScheme::kDark);
+  EXPECT_TRUE(BrowserUsesDarkTheme(profile()));
+  EXPECT_TRUE(BrowserUsesDarkTheme(*private_profile));
+}
 
 TEST_F(NightModeUtilsTest, CanExcludeURL) {
   EXPECT_TRUE(CanExcludeURL(GURL("https://example.com/page")));

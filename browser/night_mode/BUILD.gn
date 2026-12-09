@@ -13,8 +13,10 @@ source_set("night_mode") {
 
   public_deps = [
     "//base",
+    "//chrome/browser/themes",
     "//chrome/browser/ui/tabs:tabs_public",
     "//components/content_settings/core/browser",
+    "//ui/native_theme",
   ]
 }
 
@@ -31,6 +33,8 @@ source_set("impl") {
     "//base",
     "//brave/components/content_settings/core/common",
     "//chrome/browser/content_settings:content_settings_factory",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/themes",
     "//chrome/common:constants",
     "//components/content_settings/core/browser",
     "//components/content_settings/core/common",
@@ -38,6 +42,7 @@ source_set("impl") {
     "//components/tabs:public",
     "//components/url_formatter",
     "//content/public/browser",
+    "//ui/native_theme",
     "//url",
   ]
 }
@@ -51,6 +56,8 @@ source_set("unit_tests") {
     ":night_mode",
     "//base",
     "//chrome/browser/content_settings:content_settings_factory",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/themes",
     "//chrome/common:constants",
     "//chrome/test:test_support",
     "//components/content_settings/core/browser",
@@ -58,6 +65,8 @@ source_set("unit_tests") {
     "//components/prefs",
     "//content/test:test_support",
     "//testing/gtest",
+    "//ui/native_theme",
+    "//ui/native_theme:test_support",
     "//url",
   ]
 }

@@ -10,6 +10,9 @@
 #include "base/strings/strcat.h"
 #include "base/strings/string_util.h"
 #include "brave/components/content_settings/core/common/content_settings_util.h"
+#include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/themes/theme_service.h"
+#include "chrome/browser/themes/theme_service_factory.h"
 #include "chrome/common/pref_names.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
 #include "components/content_settings/core/common/content_settings.h"
@@ -31,6 +34,13 @@ constexpr ContentSettingsType kContentSettingsType =
 
 bool IsEnabled(const PrefService& prefs) {
   return prefs.GetBoolean(prefs::kWebKitForceDarkModeEnabled);
+}
+
+bool BrowserUsesDarkTheme(Profile& profile) {
+  // Private profiles share their regular profile's ThemeService.
+  const ThemeService* theme_service =
+      ThemeServiceFactory::GetForProfile(&profile);
+  return theme_service && theme_service->BrowserUsesDarkColors();
 }
 
 bool CanExcludeURL(const GURL& url) {
