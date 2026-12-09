@@ -11,6 +11,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
+import android.graphics.Rect;
 import android.graphics.drawable.LayerDrawable;
 import android.view.ContextThemeWrapper;
 import android.view.View;
@@ -306,6 +307,24 @@ public class AppearanceCustomizerAdapterTest {
         layers.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         layers.setBounds(0, 0, Math.round(160 * density), Math.round(280 * density));
         assertEquals(Math.round(91 * density), layers.getDrawable(1).getBounds().left);
+    }
+
+    @Test
+    @Config(qualifiers = "sw600dp")
+    public void testToolbarShortcutPreviewOnTablets() {
+        final View page =
+                createToolbarShortcutPage(
+                        /* enabled= */ true, AdaptiveToolbarButtonVariant.NEW_TAB);
+        final ImageView preview = page.findViewById(R.id.appearance_customizer_preview);
+        final LayerDrawable layers = (LayerDrawable) preview.getDrawable();
+        final float density = page.getResources().getDisplayMetrics().density;
+
+        // The tablet illustration, 435x248dp, has its highlight circle at x=372 and y=57.
+        assertEquals(Math.round(435 * density), layers.getDrawable(0).getIntrinsicWidth());
+        layers.setBounds(0, 0, Math.round(435 * density), Math.round(248 * density));
+        final Rect icon = layers.getDrawable(1).getBounds();
+        assertEquals(Math.round(366 * density), icon.left);
+        assertEquals(Math.round(51 * density), icon.top);
     }
 
     @Test
