@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenu.java b/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenu.java
-index 79809bdc07955f4ae70591b6fb3e3b38dab9a679..a2d6afe9b09b7c830831017e372f04d9adf624cd 100644
+index e731e50f197028a5c939029e83d4986a00958c75..24b37f70c92fd7b44835f7b911bfa33da5ca497d 100644
 --- a/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenu.java
 +++ b/chrome/browser/ui/android/appmenu/internal/java/src/org/chromium/chrome/browser/ui/appmenu/AppMenu.java
-@@ -560,6 +560,7 @@ class AppMenu implements OnKeyListener {
+@@ -565,6 +565,7 @@ class AppMenu implements OnKeyListener {
              }
          }
  

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/component_updater/BUILD.gn b/chrome/browser/component_updater/BUILD.gn
-index 72fd907c711b4d9fdeb9cec9135c9add7fad1bb5..b6b984fa12410ea3264478fdd8558497b9073585 100644
+index a22f62e0b78767ec8b92eafabecb5dc44a6f279f..9c3ca129ebaa79fa98fbf268fc84114993a796c7 100644
 --- a/chrome/browser/component_updater/BUILD.gn
 +++ b/chrome/browser/component_updater/BUILD.gn
 @@ -2,6 +2,7 @@

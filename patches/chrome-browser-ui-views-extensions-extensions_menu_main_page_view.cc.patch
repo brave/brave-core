@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/extensions/extensions_menu_main_page_view.cc b/chrome/browser/ui/views/extensions/extensions_menu_main_page_view.cc
-index 19d665e259b244a6f035120fec8ec57001a9c841..36c6f440e1683df77c559d0ddfe10bc053122814 100644
+index 1d71f14af48bed589333404cb8d16e09098efd54..aab6bbb1547cfb0918e351ff00d1650178820fcb 100644
 --- a/chrome/browser/ui/views/extensions/extensions_menu_main_page_view.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_menu_main_page_view.cc
-@@ -262,6 +262,11 @@ void ExtensionsMenuMainPageView::CreateAndInsertMenuEntry(
+@@ -269,6 +269,11 @@ void ExtensionsMenuMainPageView::CreateAndInsertMenuEntry(
      ExtensionActionViewModel* action_model,
      ExtensionsMenuViewModel::MenuEntryState entry_state,
      int index) {
