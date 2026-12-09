@@ -87,6 +87,10 @@ namespace commands {
 
 namespace {
 
+// Value of the `IDC_SHARING_HUB_SCREENSHOT` that upstream removed, which
+// `IDC_SCREENSHOT` replaces.
+constexpr int kRemovedSharingHubScreenshotCommandId = 35031;
+
 mojom::CommandPtr ToMojoCommand(
     int command_id,
     const std::vector<ui::Accelerator>& accelerators,
@@ -153,6 +157,10 @@ AcceleratorService::AcceleratorService(PrefService* pref_service,
 AcceleratorService::~AcceleratorService() = default;
 
 void AcceleratorService::Initialize() {
+  // Added 2026-12 (safe to remove after ~3 releases).
+  pref_manager_.MigrateCommandId(kRemovedSharingHubScreenshotCommandId,
+                                 IDC_SCREENSHOT);
+
   accelerators_ = pref_manager_.GetAccelerators();
   UpdateDefaultAccelerators();
 
