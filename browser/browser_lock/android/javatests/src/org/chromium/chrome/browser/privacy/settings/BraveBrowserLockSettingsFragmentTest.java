@@ -80,7 +80,7 @@ public class BraveBrowserLockSettingsFragmentTest {
 
     @Before
     public void setUp() {
-        UserPrefs.setPrefServiceForTesting(mPrefService);
+        UserPrefs.setPrefServiceForTesting(mProfile, mPrefService);
         doAnswer(invocation -> mIncognitoReauthPref[0])
                 .when(mPrefService)
                 .getBoolean(Pref.INCOGNITO_REAUTHENTICATION_FOR_ANDROID);
