@@ -1,8 +1,25 @@
 diff --git a/chrome/browser/resources/settings/privacy_page/personalization_options.ts b/chrome/browser/resources/settings/privacy_page/personalization_options.ts
-index ef0bc5a2750434f6d230bf663a3c0b4c6df7f87e..fd5cd57cd6595d14f07580a1a4a57679488a46fc 100644
+index ef0bc5a2750434f6d230bf663a3c0b4c6df7f87e..8ddc3aaa372829f2357029ac1395579adf816cce 100644
 --- a/chrome/browser/resources/settings/privacy_page/personalization_options.ts
 +++ b/chrome/browser/resources/settings/privacy_page/personalization_options.ts
-@@ -82,8 +82,10 @@ import {PrivacyPageBrowserProxyImpl} from './privacy_page_browser_proxy.js';
+@@ -29,7 +29,7 @@ import '../people_page/signout_dialog.js';
+ // <if expr="not is_chromeos">
+ import type {CrToastElement} from '//resources/cr_elements/cr_toast/cr_toast.js';
+ // </if>
+-// <if expr="_google_chrome and not is_chromeos">
++// <if expr="not is_chromeos">
+ import type {CrToggleElement} from '//resources/cr_elements/cr_toggle/cr_toggle.js';
+ // </if>
+ import {I18nMixinLit} from '//resources/cr_elements/i18n_mixin_lit.js';
+@@ -75,15 +75,17 @@ import {RelaunchMixinLit} from '../relaunch_mixin_lit.js';
+ 
+ import {getCss} from './personalization_options.css.js';
+ import {getHtml} from './personalization_options.html.js';
+-// <if expr="_google_chrome and not is_chromeos">
++// <if expr="not is_chromeos">
+ import type {MetricsReporting, PrivacyPageBrowserProxy} from './privacy_page_browser_proxy.js';
+ import {PrivacyPageBrowserProxyImpl} from './privacy_page_browser_proxy.js';
+ // </if>
  
  export interface SettingsPersonalizationOptionsElement {
    $: {
@@ -43,7 +60,7 @@ index ef0bc5a2750434f6d230bf663a3c0b4c6df7f87e..fd5cd57cd6595d14f07580a1a4a57679
    // <if expr="_google_chrome">
    protected readonly shouldUseMetricsConsentRestructure_: boolean =
        loadTimeData.getBoolean('shouldUseMetricsConsentRestructure');
-@@ -157,12 +159,12 @@ export class SettingsPersonalizationOptionsElement extends
+@@ -157,16 +159,16 @@ export class SettingsPersonalizationOptionsElement extends
    // </if>
  
    // <if expr="not is_chromeos">
@@ -59,6 +76,11 @@ index ef0bc5a2750434f6d230bf663a3c0b4c6df7f87e..fd5cd57cd6595d14f07580a1a4a57679
        undefined;
    // </if>
  
+-  // <if expr="_google_chrome and not is_chromeos">
++  // <if expr="not is_chromeos">
+   private browserProxy_: PrivacyPageBrowserProxy =
+       PrivacyPageBrowserProxyImpl.getInstance();
+   // </if>
 @@ -197,14 +199,14 @@ export class SettingsPersonalizationOptionsElement extends
    override firstUpdated(changedProperties: PropertyValues<this>) {
      super.firstUpdated(changedProperties);
