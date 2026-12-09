@@ -4,13 +4,13 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 import { assert } from 'chai'
-import { beforeEach, it } from 'mocha'
+import { describe, it } from 'mocha'
 
 import * as NetworkTimeCalculator from '../../models/network_time_calculator/network_time_calculator.js'
 import { renderElementIntoDOM } from '../../testing/DOMHelpers.js'
-import { describeWithEnvironment } from '../../testing/EnvironmentHelpers.js'
+import { setupGlobalTestUniverseHooks } from '../../testing/GlobalUniverseHelpers.js'
+import { setupLocaleHooks } from '../../testing/LocaleHelpers.js'
 import { createNetworkRequest } from '../../testing/NetworkRequestHelpers.js'
-import { setUpEnvironment } from '../../testing/OverridesHelpers.js'
 import * as UI from '../../ui/legacy/legacy.js'
 
 import * as NetworkForward from './forward/forward.js'
@@ -56,10 +56,9 @@ async function selectTab(tabbedPane: UI.TabbedPane.TabbedPane, id: string) {
   await UI.Widget.Widget.allUpdatesComplete
 }
 
-describeWithEnvironment('NetworkItemView (Brave)', () => {
-  beforeEach(() => {
-    setUpEnvironment()
-  })
+describe('NetworkItemView (Brave)', () => {
+  setupLocaleHooks()
+  setupGlobalTestUniverseHooks()
 
   it("adds the Adblock tab after upstream's tabs", async () => {
     const { tabbedPane } = await renderNetworkItemView(
