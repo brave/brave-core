@@ -307,6 +307,49 @@
   }
 }
 
+// Gentle bloom: the tint grows in, overshoots 7% toward the state's accent at
+// 40% (312ms) and settles.
+.bloomA,
+.bloomB {
+  animation-duration: 780ms;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: 1;
+}
+
+.bloomA {
+  animation-name: row-state-bloom-a;
+}
+
+.bloomB {
+  animation-name: row-state-bloom-b;
+}
+
+@mixin row-state-bloom {
+  0% {
+    background-color: transparent;
+  }
+
+  40% {
+    background-color: color-mix(
+      in srgb,
+      var(--row-state-background),
+      var(--row-state-icon) 7%
+    );
+  }
+
+  100% {
+    background-color: var(--row-state-background);
+  }
+}
+
+@keyframes row-state-bloom-a {
+  @include row-state-bloom;
+}
+
+@keyframes row-state-bloom-b {
+  @include row-state-bloom;
+}
+
 .rowStateIndicator {
   --leo-icon-size: 16px;
   --leo-icon-color: var(--row-state-icon);
