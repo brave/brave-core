@@ -95,6 +95,16 @@ const flags_ui::FeatureEntry::FeatureVariation
               kZCashFeatureVariations, "BraveWalletZCash"),                   \
       },                                                                      \
       {                                                                       \
+          "brave-wallet-zcash-wasm-core",                                     \
+          "Run BraveWallet ZCash core in wasm",                               \
+          "Runs Zcash key derivation, block decoding, the shard tree and "    \
+          "transaction proving in a hidden wasm page instead of the browser " \
+          "process. Restart and unlock the wallet after changing.",           \
+          flags_ui::kOsIos,                                                   \
+          FEATURE_VALUE_TYPE(                                                 \
+              brave_wallet::features::kBraveWalletZCashWasmCoreFeature),      \
+      },                                                                      \
+      {                                                                       \
           "brave-wallet-bitcoin",                                             \
           "Enable Brave Wallet Bitcoin support",                              \
           "Bitcoin support for native Brave Wallet",                          \
