@@ -10,7 +10,6 @@
 #include <optional>
 #include <string>
 
-#include "components/tabs/public/tab_interface.h"
 #include "url/gurl.h"
 
 class BrowserWindowInterface;
@@ -18,6 +17,10 @@ class BrowserWindowInterface;
 namespace content {
 class WebContents;
 }  // namespace content
+
+namespace tabs {
+class TabInterface;
+}  // namespace tabs
 
 namespace ui {
 class MouseEvent;
@@ -36,9 +39,10 @@ std::optional<GURL> GetPinnedUrl(const content::WebContents* contents);
 void ExcludeFromPinnedTabReset(content::WebContents* contents,
                                content::WebContents* stands_in_for);
 
-// Below: internal to pinned tab reset, used only by PinnedTabResetController
-// to record, restore and clear a pinned tab's URL and to drive the close-tab
-// shortcut. Not meant for use outside this component.
+// Internal to pinned tab reset (IsUsablePinnedUrl() through
+// ClearPinnedUrl()): used only by PinnedTabResetController to record, restore
+// and clear a pinned tab's URL and to drive the close-tab shortcut. Not meant
+// for use outside this component.
 
 bool IsUsablePinnedUrl(const GURL& url);
 bool IsExcluded(const content::WebContents* contents);
