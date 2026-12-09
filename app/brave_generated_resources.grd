@@ -643,6 +643,9 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
       <message name="IDS_BRAVE_SCREENSHOT_TOOLBAR_BUTTON_TOOLTIP" desc="Tooltip for the screenshot toolbar button">
         Take a screenshot
       </message>
+      <message name="IDS_BRAVE_SCREENSHOT_APP_MENU_ITEM" desc="The screenshot item in the app menu's Save and share submenu">
+        Screenshot
+      </message>
       <message name="IDS_BRAVE_SCREENSHOT_BUBBLE_TITLE" desc="Title of the screenshot capture bubble">
         Capture screenshot
       </message>
