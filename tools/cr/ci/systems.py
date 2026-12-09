@@ -94,9 +94,13 @@ def check_credentials() -> list[str]:
     return notes
 
 
-def failed_builds(url: str) -> list[FailedBuild]:
-    """What failed in the build at `url`."""
-    return _for(url).failed_builds(url)
+def failed_builds(url: str, base: str = '') -> list[FailedBuild]:
+    """What failed in the build at `url`. On TeamCity, with the history of
+    each failed test on the `base` branch too."""
+    client = _for(url)
+    if isinstance(client, TeamCityCi):
+        return client.failed_builds(url, base=base)
+    return client.failed_builds(url)
 
 
 def full_log(url: str, *, timestamps: bool = True) -> str:

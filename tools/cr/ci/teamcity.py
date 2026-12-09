@@ -238,16 +238,34 @@ class TeamCityCi:
     def failed_step_log(self, url: str) -> str:
         """The end of the failed step of the build at `url`, as a report has
         it: the part of the log that says why it failed. When no step failed
-        but tests did, each failed test's whole output instead."""
+        but tests did, each failed test's whole output instead. When both did,
+        the step's end is followed by the output of the first failed tests,
+        with their assertion lines, which a step that ran tests has far above
+        its end."""
         build = _build_id(url)
-        return self._failed_step_log(build) or '\n\n'.join(
-            f'{test.get("name", "")}:\n{test.get("details", "")}'.rstrip()
-            for test in self._failed_test_occurrences(
-                build, 'testOccurrence(name,details)'
-            )
+        step = self._failed_step_log(build)
+        tests = self._failed_test_occurrences(
+            build, 'testOccurrence(name,details)'
         )
+        if not step:
+            return '\n\n'.join(
+                f'{test.get("name", "")}:\n{test.get("details", "")}'.rstrip()
+                for test in tests
+            )
+        if not tests:
+            return step
+        listed = [
+            f'{test.get("name", "")}:\n'
+            f'{failures.test_output(test.get("details", ""))}'.rstrip()
+            for test in tests[:_HISTORY_TESTS]
+        ]
+        if len(tests) > _HISTORY_TESTS:
+            listed.append(
+                f'[... {len(tests) - _HISTORY_TESTS} more failed tests]'
+            )
+        return '\n\n'.join([step, 'Failed tests:', *listed])
 
-    def failed_builds(self, url: str) -> list[FailedBuild]:
+    def failed_builds(self, url: str, base: str = '') -> list[FailedBuild]:
         """The builds that failed in the chain of the aggregate at `url`, or
         the aggregate itself when it has no failed dependencies.
 
@@ -255,6 +273,10 @@ class TeamCityCi:
         the one it depends on says why. Builds that failed to start count
         too. When none is left, the aggregate itself is reported, with its
         own status and problems.
+
+        With a `base` branch, each failed test's history includes that
+        branch's runs, to tell a test the branch broke from one that fails
+        there too.
         """
         aggregate = _build_id(url)
         fields = (
@@ -270,16 +292,20 @@ class TeamCityCi:
         ).get('build', [])
         found = [
             failed
-            for failed in (self._failed_build(build) for build in builds)
+            for failed in (self._failed_build(build, base) for build in builds)
             if failed is not None
         ]
         if found:
             return found
         build = self._api(f'/app/rest/builds/id:{aggregate}?fields={fields}')
-        return [self._failed_build(build, keep_dependency_problems=True)]
+        return [self._failed_build(build, base, keep_dependency_problems=True)]
 
     def _failed_build(
-        self, build: dict, *, keep_dependency_problems: bool = False
+        self,
+        build: dict,
+        base: str = '',
+        *,
+        keep_dependency_problems: bool = False,
     ) -> FailedBuild | None:
         teamcity_id = build['id']
         problems = self._api(
@@ -300,7 +326,7 @@ class TeamCityCi:
             if not problem.get('type', '').startswith('TC_FAILED_TESTS')
         )
         branch = build.get('branchName', '')
-        tests = self._failed_tests(teamcity_id, branch)
+        tests = self._failed_tests(teamcity_id, branch, base)
         log_tail = ''
         # An aggregate's dependency problems have no step log of its own.
         if any(
@@ -359,7 +385,7 @@ class TeamCityCi:
         return f'{line} ({build.get("webUrl", "")})'
 
     def _failed_tests(
-        self, teamcity_id: int, branch: str
+        self, teamcity_id: int, branch: str, base: str = ''
     ) -> tuple[FailedTest, ...]:
         """The build's failed tests, leaving out muted ones, which TeamCity
         doesn't count against the build."""
@@ -388,6 +414,8 @@ class TeamCityCi:
             history = ()
             if branch and test_id and index < _HISTORY_TESTS:
                 history = self._history(test_id, branch)
+                if base and base != branch:
+                    history += self._history(test_id, base, say_none=True)
             tests.append(
                 FailedTest(
                     name=test.get('name', ''),
@@ -400,9 +428,12 @@ class TeamCityCi:
             )
         return tuple(tests)
 
-    def _history(self, test_id: str, branch: str) -> tuple[str, ...]:
+    def _history(
+        self, test_id: str, branch: str, *, say_none: bool = False
+    ) -> tuple[str, ...]:
         """The test's results in `branch`'s latest runs, a line per build
-        configuration: how many failed, and on which revisions."""
+        configuration: how many failed, and on which revisions. With
+        `say_none`, a line saying so when it has no runs there."""
         occurrences = self._api(
             f'/app/rest/testOccurrences?locator=test:(id:{test_id}),'
             f'{_branch_locator(branch)},count:{_HISTORY_RUNS}'
@@ -432,6 +463,8 @@ class TeamCityCi:
                 if len(failing) > _HISTORY_REVISIONS:
                     line += ', ...'
             lines.append(line)
+        if not lines and say_none:
+            lines.append(f'no runs on `{branch}`')
         return tuple(lines)
 
     def full_log(self, url: str, *, timestamps: bool = True) -> str:
