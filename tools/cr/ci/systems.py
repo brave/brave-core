@@ -14,12 +14,15 @@ from __future__ import annotations
 import functools
 import urllib.parse
 
+from ci import failures
 from ci.actions import ActionsCi
 from ci.failures import FailedBuild
 from ci.jenkins import JenkinsCi, JobBuild
 from ci.teamcity import TeamCityCi
+from exceptions import BadOutcomeException, InvalidInputException
 
 _JENKINS_HOST = 'ci.brave.com'
+_JENKINS_URL = f'https://{_JENKINS_HOST}'
 _TEAMCITY_HOST = 'teamcity.brave.com'
 
 _CLIENTS = {
@@ -57,6 +60,38 @@ def _for(url: str) -> JenkinsCi | TeamCityCi | ActionsCi:
             f'Not a Jenkins, TeamCity or GitHub Actions build: {url}'
         )
     return _client(system)
+
+
+def check_credentials() -> list[str]:
+    """Checks that Jenkins and TeamCity accept their credentials, which the
+    runs read their checks with.
+
+    Returns:
+        A line for each system whose credentials couldn't be checked for
+        another reason (no config, the CLI missing, the server down).
+
+    Raises:
+        failures.CredentialsError: If a system rejects its credentials.
+    """
+    notes = []
+    for system, check in (
+        ('Jenkins', lambda: _client('jenkins').check_credentials(_JENKINS_URL)),
+        ('TeamCity', lambda: _client('teamcity').check_credentials()),
+    ):
+        try:
+            why = check()
+        except failures.CredentialsError:
+            raise
+        except (
+            OSError,
+            ValueError,
+            BadOutcomeException,
+            InvalidInputException,
+        ) as e:
+            why = str(e)
+        if why:
+            notes.append(f'{system} credentials not checked: {why}')
+    return notes
 
 
 def failed_builds(url: str) -> list[FailedBuild]:
