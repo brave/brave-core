@@ -499,7 +499,7 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetSessionRestoreBrowserTest,
   ASSERT_NO_FATAL_FAILURE(SetUpPinnedTabNavigatedAway());
   // Also covers rewriting the pinned URL when the session file is rebuilt.
   SessionServiceFactory::GetForProfile(browser()->GetProfile())
-      ->ResetFromCurrentBrowsers();
+      ->ResetFromCurrentBrowsersForTesting();
 }
 
 IN_PROC_BROWSER_TEST_F(PinnedTabResetSessionRestoreBrowserTest,
