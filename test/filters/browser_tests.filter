@@ -2052,6 +2052,14 @@
 # https://github.com/brave/brave-browser/issues/35263
 -PictureInPicturePixelComparisonBrowserTest.VideoPlay
 
+# #brave-pip-top-scrim
+# Brave allows user-initiated PiP to fade the title and top scrim without
+# requiring high media engagement (which Brave does not preload); only auto-PiP
+# keeps them pinned until interaction.
+# https://github.com/brave/brave-browser/issues/62614
+-All/VideoPictureInPictureWindowControllerInteractionBrowserTest.TitleVisibility_UntrustedSite_HidesOnInteraction_InteractionAfterTimerEnds/*
+-All/VideoPictureInPictureWindowControllerInteractionBrowserTest.TitleVisibility_UntrustedSite_HidesOnInteraction_InteractionBeforeTimerEnds/*
+
 # #lens-standalone-disabled
 # These tests fail because we disable lens::features::kLensStandalone
 -All/ContextMenuBrowserTestMenuSimplification.ContextMenuForVideoWithReadableFrame/*
