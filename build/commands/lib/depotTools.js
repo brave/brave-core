@@ -68,6 +68,56 @@ function removeDepotTools() {
   }
 }
 
+// Creates a symlink (or junction on Windows) at brave/vendor/depot_tools
+// pointing to config.depotToolsDir when the depot_tools path is overridden.
+function ensureDepotToolsSymlink() {
+  const defaultDepotToolsDir = path.resolve(
+    config.braveCoreDir,
+    'vendor',
+    'depot_tools',
+  )
+  const depotToolsDir = path.resolve(config.depotToolsDir)
+  if (path.relative(defaultDepotToolsDir, depotToolsDir) === '') {
+    return
+  }
+
+  const stat = fs.lstatSync(defaultDepotToolsDir, { throwIfNoEntry: false })
+  if (stat) {
+    if (stat.isSymbolicLink()) {
+      const existingTarget = path.resolve(
+        path.dirname(defaultDepotToolsDir),
+        fs.readlinkSync(defaultDepotToolsDir),
+      )
+      if (path.relative(existingTarget, depotToolsDir) === '') {
+        return
+      }
+      fs.unlinkSync(defaultDepotToolsDir)
+    } else {
+      const rel = path.relative(defaultDepotToolsDir, depotToolsDir)
+      if (
+        rel !== '..'
+        && !rel.startsWith(`..${path.sep}`)
+        && !path.isAbsolute(rel)
+      ) {
+        Log.error(
+          `Overridden depot_tools path (${depotToolsDir}) cannot be inside `
+            + `${defaultDepotToolsDir}.`,
+        )
+        process.exit(1)
+      }
+      Log.status(
+        `Removing existing ${defaultDepotToolsDir} to link overridden `
+          + `depot_tools (${depotToolsDir}).`,
+      )
+      fs.rmSync(defaultDepotToolsDir, { recursive: true, force: true })
+    }
+  }
+
+  fs.mkdirSync(path.dirname(defaultDepotToolsDir), { recursive: true })
+  Log.status(`Linking ${defaultDepotToolsDir} -> ${depotToolsDir}`)
+  fs.symlinkSync(depotToolsDir, defaultDepotToolsDir, 'junction')
+}
+
 function installDepotTools(options = config.defaultOptions) {
   options.cwd = config.braveCoreDir
 
@@ -144,6 +194,8 @@ function installDepotTools(options = config.defaultOptions) {
       })
     }
   })
+
+  ensureDepotToolsSymlink()
 }
 
 // Opt-out of chromium build telemetry. See for details:
