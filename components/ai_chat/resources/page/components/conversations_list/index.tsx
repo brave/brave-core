@@ -74,6 +74,54 @@ function getRowState(
   return ROW_STATES[state]
 }
 
+// Two classes running the same bloom under different animation names, so a
+// second state change restarts it rather than continuing the first.
+const BLOOM_CLASSES = [styles.bloomA, styles.bloomB]
+
+// Blooms the row when its conversation enters a tinted state while the row is
+// shown. Not on mount, on the first states the page receives, when the row is
+// deselected or when the user prefers reduced motion. Returns the class to
+// apply and a handler that clears it once the bloom ends.
+function useRowStateBloom(
+  rowState: RowState | undefined,
+  hasGenerationStates: boolean,
+  isActive: boolean,
+) {
+  const previous = React.useRef<RowState | undefined>(undefined)
+  const hasBaseline = React.useRef(false)
+  const [bloom, setBloom] = React.useState<number>()
+
+  React.useLayoutEffect(() => {
+    if (!hasGenerationStates) {
+      return
+    }
+    const entered =
+      hasBaseline.current && !!rowState && rowState !== previous.current
+    hasBaseline.current = true
+    previous.current = rowState
+    if (
+      !entered
+      || isActive
+      || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      setBloom(undefined)
+      return
+    }
+    setBloom((current) => (current === 0 ? 1 : 0))
+  }, [rowState, hasGenerationStates, isActive])
+
+  const onAnimationEnd = (e: React.AnimationEvent) => {
+    if (e.target === e.currentTarget) {
+      setBloom(undefined)
+    }
+  }
+
+  return {
+    bloomClass: bloom === undefined ? undefined : BLOOM_CLASSES[bloom],
+    onAnimationEnd,
+  }
+}
+
 interface SimpleInputProps {
   text?: string
   onSubmit?: (value: string) => void
@@ -202,6 +250,14 @@ function ConversationItem(props: ConversationItemProps) {
     shownGenerationState,
     aiChatContext.isAIChatAgentProfile,
   )
+  const { bloomClass, onAnimationEnd } = useRowStateBloom(
+    getRowState(
+      itemState.generationStates?.[uuid],
+      aiChatContext.isAIChatAgentProfile,
+    ),
+    itemState.generationStates !== undefined,
+    isActive,
+  )
   const showSpinner =
     !rowState
     && shownGenerationState === Mojom.ConversationGenerationState.kGenerating
@@ -226,7 +282,10 @@ function ConversationItem(props: ConversationItemProps) {
         href={`/${uuid}`}
         data-testid={`conversation-item-${uuid}`}
       >
-        <div className={styles.displayTitle}>
+        <div
+          className={classnames(styles.displayTitle, bloomClass)}
+          onAnimationEnd={onAnimationEnd}
+        >
           <div className={styles.displayTitleContent}>
             <div
               className={styles.text}

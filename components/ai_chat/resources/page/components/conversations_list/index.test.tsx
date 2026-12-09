@@ -6,7 +6,14 @@
 import '$test-utils/disable_custom_elements'
 
 import * as React from 'react'
-import { render, screen, act, waitFor, within } from '@testing-library/react'
+import {
+  render,
+  screen,
+  act,
+  waitFor,
+  within,
+  fireEvent,
+} from '@testing-library/react'
 import { MockContext } from '../../state/mock_context'
 import { ActiveChatContext } from '../../state/active_chat_context'
 import { clearAllDataForTesting } from '$web-common/api'
@@ -133,6 +140,61 @@ async function renderWithGeneration(
   await waitFor(() => {
     expect(screen.getByText('How to use TypeScript')).toBeInTheDocument()
   })
+}
+
+interface BloomListProps {
+  activeUuid?: string
+  generationStates?: { [uuid: string]: Mojom.ConversationGenerationState }
+  isAIChatAgentProfile?: boolean
+}
+
+// The list as the page shows it once |generationStates| arrives; leave it
+// unset for the moment before the first states reach the page.
+function BloomList(props: BloomListProps) {
+  return (
+    <MockContext
+      service={{
+        getConversations: () =>
+          Promise.resolve({ conversations: mockConversations }),
+      }}
+      aiChatOverrides={{
+        isAIChatAgentProfile: props.isAIChatAgentProfile ?? false,
+      }}
+      initialState={{
+        serviceState: { isStoragePrefEnabled: true },
+        conversationState: { conversationUuid: props.activeUuid ?? 'uuid-2' },
+        conversationGenerationState: props.generationStates,
+      }}
+    >
+      <ConversationsList />
+    </MockContext>
+  )
+}
+
+// Renders |first|, then returns a function that rerenders with new props, as
+// a change from the service does.
+async function renderBloomList(first: BloomListProps) {
+  const result = await renderConversationsList(<BloomList {...first} />)
+  await waitFor(() => {
+    expect(screen.getByText('How to use TypeScript')).toBeInTheDocument()
+  })
+  return async (next: BloomListProps) => {
+    await act(async () => {
+      result.rerender(<BloomList {...next} />)
+    })
+  }
+}
+
+function getRowTitle(uuid: string) {
+  return screen
+    .getByTestId(`conversation-item-${uuid}`)
+    .querySelector<HTMLElement>('.displayTitle')!
+}
+
+// The bloom class on |uuid|'s row, if it is blooming.
+function getBloom(uuid: string) {
+  const { classList } = getRowTitle(uuid)
+  return ['bloomA', 'bloomB'].find((name) => classList.contains(name))
 }
 
 // The icon name of a row state indicator. Nala's Icon sets `name` as a
@@ -772,6 +834,117 @@ describe('ConversationsList', () => {
         expect(document.querySelectorAll('.navItemActive').length).toBe(1)
       })
       await expectIndicators(0, 0)
+    })
+  })
+
+  describe('Row state bloom', () => {
+    it('blooms when a shown row enters a tinted state', async () => {
+      const update = await renderBloomList({ generationStates: {} })
+      await update({ generationStates: { 'uuid-1': CG.kFailed } })
+      expect(getBloom('uuid-1')).toBe('bloomA')
+      expect(getBloom('uuid-3')).toBeUndefined()
+    })
+
+    it('restarts the bloom on the next tinted state', async () => {
+      const update = await renderBloomList({ generationStates: {} })
+      await update({ generationStates: { 'uuid-1': CG.kAwaitingUserReply } })
+      await update({ generationStates: { 'uuid-1': CG.kAwaitingUserInput } })
+      expect(getBloom('uuid-1')).toBe('bloomB')
+    })
+
+    it('blooms an AI browsing row when it starts in the agent profile', async () => {
+      const update = await renderBloomList({
+        generationStates: {},
+        isAIChatAgentProfile: true,
+      })
+      await update({
+        generationStates: { 'uuid-1': CG.kGenerating },
+        isAIChatAgentProfile: true,
+      })
+      expect(getBloom('uuid-1')).toBe('bloomA')
+    })
+
+    it('settles once the bloom ends and stays settled on rerender', async () => {
+      const update = await renderBloomList({ generationStates: {} })
+      await update({ generationStates: { 'uuid-1': CG.kFailed } })
+      fireEvent.animationEnd(getRowTitle('uuid-1'))
+      expect(getBloom('uuid-1')).toBeUndefined()
+
+      await update({ generationStates: { 'uuid-1': CG.kFailed } })
+      expect(getBloom('uuid-1')).toBeUndefined()
+      expect(screen.getByTestId('conversation-item-uuid-1')).toHaveClass(
+        'isFailed',
+      )
+    })
+
+    it('ignores the end of an animation inside the row', async () => {
+      const update = await renderBloomList({ generationStates: {} })
+      await update({ generationStates: { 'uuid-1': CG.kFailed } })
+      fireEvent.animationEnd(
+        within(getRowTitle('uuid-1')).getByTestId('row-state-indicator'),
+      )
+      expect(getBloom('uuid-1')).toBe('bloomA')
+    })
+
+    it('does not bloom rows that mount tinted', async () => {
+      await renderBloomList({ generationStates: { 'uuid-1': CG.kFailed } })
+      expect(getBloom('uuid-1')).toBeUndefined()
+    })
+
+    it('does not bloom the first states the page receives', async () => {
+      const update = await renderBloomList({})
+      await update({ generationStates: { 'uuid-1': CG.kAwaitingUserInput } })
+      expect(getBloom('uuid-1')).toBeUndefined()
+    })
+
+    it.each([CG.kGenerating, CG.kCompletedNotViewed])(
+      'does not bloom for untinted state %s',
+      async (state) => {
+        const update = await renderBloomList({ generationStates: {} })
+        await update({ generationStates: { 'uuid-1': state } })
+        expect(getBloom('uuid-1')).toBeUndefined()
+      },
+    )
+
+    it('does not bloom on selection', async () => {
+      const update = await renderBloomList({
+        activeUuid: 'uuid-1',
+        generationStates: {},
+      })
+      await update({
+        activeUuid: 'uuid-1',
+        generationStates: { 'uuid-1': CG.kAwaitingUserInput },
+      })
+      expect(getBloom('uuid-1')).toBeUndefined()
+
+      await update({
+        activeUuid: 'uuid-2',
+        generationStates: { 'uuid-1': CG.kAwaitingUserInput },
+      })
+      expect(screen.getByTestId('conversation-item-uuid-1')).toHaveClass(
+        'isAwaitingUserInput',
+      )
+      expect(getBloom('uuid-1')).toBeUndefined()
+    })
+
+    it('does not bloom when the user prefers reduced motion', async () => {
+      const matchMedia = window.matchMedia
+      const spy = jest
+        .spyOn(window, 'matchMedia')
+        .mockImplementation((query: string) => ({
+          ...matchMedia(query),
+          matches: query === '(prefers-reduced-motion: reduce)',
+        }))
+      try {
+        const update = await renderBloomList({ generationStates: {} })
+        await update({ generationStates: { 'uuid-1': CG.kFailed } })
+        expect(screen.getByTestId('conversation-item-uuid-1')).toHaveClass(
+          'isFailed',
+        )
+        expect(getBloom('uuid-1')).toBeUndefined()
+      } finally {
+        spy.mockRestore()
+      }
     })
   })
 })
