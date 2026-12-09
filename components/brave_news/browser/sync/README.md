@@ -10,16 +10,30 @@ Griffin, or locally with `--enable-features=BraveSyncBraveNews`.
 
 One sync entity per subscription, using the `BRAVE_NEWS` data type
 (`BraveNewsSpecifics`, field 10000002 in `EntitySpecifics`). Each
-entity is a channel (locale + channel name), a publisher (publisher id) or a
-direct feed (random id).
+entity is one of:
+
+| Kind        | Identified by         | Storage key / client tag     |
+| ----------- | --------------------- | ---------------------------- |
+| Channel     | locale + channel name | `channel:<locale>:<channel>` |
+| Publisher   | publisher id          | `publisher:<id>`             |
+| Direct feed | random id             | `direct_feed:<id>`           |
 
 Like every Brave type, entities are encrypted with the sync chain's keys. The
 server needs to know the specifics field to store them (brave/go-sync).
 
+Subscriptions are read from and written to the Brave News subscription prefs
+(`brave.news.channels`, `brave.today.sources`, `brave.today.userfeeds`), whose
+format is documented in `brave/components/brave_news/common/pref_names.h`.
+
+Direct feeds keep their random ids, so the same feed added on two devices gets
+two ids. `DeduplicateDirectFeeds()` merges such copies: it keeps the lowest id
+with the most recently changed data, and removes the others.
+
 ## Where things live
 
-| Piece                      | Location                                                                 |
-| -------------------------- | ------------------------------------------------------------------------ |
-| Proto                      | `brave/components/sync/protocol/brave_news_specifics.proto`              |
-| Data type, toggle and pref | `rewrite/components/sync/**` and `chromium_src/components/sync/**`       |
-| Settings toggle            | `sync_controls` overrides (desktop), `BraveManageSyncSettings` (Android) |
+| Piece                                   | Location                                                                 |
+| --------------------------------------- | ------------------------------------------------------------------------ |
+| Proto                                   | `brave/components/sync/protocol/brave_news_specifics.proto`              |
+| Data type, toggle and pref              | `rewrite/components/sync/**` and `chromium_src/components/sync/**`       |
+| Settings toggle                         | `sync_controls` overrides (desktop), `BraveManageSyncSettings` (Android) |
+| Conversions between prefs and specifics | `brave_news_sync_conversions.{h,cc}`                                     |
