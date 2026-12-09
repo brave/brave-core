@@ -333,6 +333,93 @@ export const mangleAll = (
   }
 }
 
+/**
+ * The bounds of the `${...}` block of `text` that wraps `placeholder`, found by
+ * counting braces, which doesn't know of braces in strings.
+ */
+const findBlock = (text: string, placeholder: string) => {
+  const at = text.indexOf(placeholder)
+  if (at < 0) {
+    return undefined
+  }
+
+  let start = -1
+  let depth = 0
+  for (let i = at - 1; i >= 0 && start < 0; i--) {
+    if (text[i] === '}') {
+      depth++
+    } else if (text[i] === '{') {
+      if (depth > 0) {
+        depth--
+      } else if (text[i - 1] === '$') {
+        start = i - 1
+      }
+    }
+  }
+  if (start < 0) {
+    return undefined
+  }
+
+  depth = 0
+  for (let i = start + 1; i < text.length; i++) {
+    if (text[i] === '{') {
+      depth++
+    } else if (text[i] === '}' && --depth === 0) {
+      return { start, end: i + 1 }
+    }
+  }
+  return undefined
+}
+
+/**
+ * Takes out of a fragment the `${...}` block that wraps a nested template, and
+ * returns it as a text node, to insert somewhere else or to drop.
+ *
+ * A nested template is a placeholder in the text of its parent, so a block like
+ * `${cond ? html`...` : ''}` is plain text between the parent's elements, which
+ * `mangle` can't move as an element.
+ *
+ * Example usage, moving the block last:
+ * mangle((root) => {
+ *   root.getElementById('views').append(
+ *     takeTemplateBlock(root, t => t.text.includes('id="safety-hub"')))
+ * }, t => t.text.includes('id="views"'))
+ *
+ * @param fragment The fragment of the parent template, as `mangle` gives it.
+ * @param nested The nested template, or a predicate to find it. The first one
+ *   the fragment has is taken.
+ * @throws If the fragment has no block wrapping such a template.
+ */
+export const takeTemplateBlock = (
+  fragment: DocumentFragment,
+  nested: HTMLTemplateTags | ((template: HTMLTemplateTags) => boolean),
+): Text => {
+  const candidates =
+    typeof nested === 'function' ? [...findTemplates(nested)] : [nested]
+  const walker = fragment.ownerDocument.createTreeWalker(
+    fragment,
+    4 /* NodeFilter.SHOW_TEXT */,
+  )
+  const nodes: Text[] = []
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    nodes.push(node as Text)
+  }
+
+  for (const node of nodes) {
+    for (const candidate of candidates) {
+      const block = findBlock(node.data, `$$lit_mangler_${candidate.id}$$`)
+      if (block) {
+        const taken = node.data.slice(block.start, block.end)
+        node.data = node.data.slice(0, block.start) + node.data.slice(block.end)
+        return fragment.ownerDocument.createTextNode(taken)
+      }
+    }
+  }
+  throw new Error(
+    `Failed to find a \${...} block wrapping a template matching ${nested}. If this was working before upstream may have changed.`,
+  )
+}
+
 // Note: This doesn't check the template param against the predicate, only its children.
 export function* findTemplates(
   predicate: (template: HTMLTemplateTags) => boolean,
@@ -362,6 +449,7 @@ export const utilsForTest = {
   findTemplates,
   mangle,
   mangleAll,
+  takeTemplateBlock,
   injectPlaceholders,
   replacePlaceholders,
   getTemplateLiterals,
