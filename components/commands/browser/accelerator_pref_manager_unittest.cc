@@ -114,3 +114,52 @@ TEST_F(AcceleratorPrefManagerTest, AcceleratorsAreNotDuplicated) {
   manager().AddAccelerator(1, accelerator2);
   EXPECT_EQ(2u, manager().GetAccelerators()[1].size());
 }
+
+TEST_F(AcceleratorPrefManagerTest, MigrateCommandIdMovesAccelerators) {
+  ui::Accelerator accelerator = commands::FromCodesString("Ctrl+KeyM");
+  ui::Accelerator default_accelerator =
+      commands::FromCodesString("Shift+Alt+KeyC");
+  manager().AddAccelerator(1, accelerator);
+  manager().SetDefaultAccelerators({{1, {default_accelerator}}});
+
+  manager().MigrateCommandId(1, 99);
+
+  auto accelerators = manager().GetAccelerators();
+  EXPECT_EQ(1u, accelerators.size());
+  EXPECT_FALSE(accelerators.contains(1));
+  ASSERT_EQ(1u, accelerators[99].size());
+  EXPECT_EQ(accelerator, accelerators[99][0]);
+
+  auto defaults = manager().GetDefaultAccelerators();
+  EXPECT_EQ(1u, defaults.size());
+  EXPECT_FALSE(defaults.contains(1));
+  ASSERT_EQ(1u, defaults[99].size());
+  EXPECT_EQ(default_accelerator, defaults[99][0]);
+}
+
+TEST_F(AcceleratorPrefManagerTest, MigrateCommandIdKeepsExistingTarget) {
+  ui::Accelerator old_accelerator = commands::FromCodesString("Ctrl+KeyM");
+  ui::Accelerator new_accelerator = commands::FromCodesString("Ctrl+KeyJ");
+  manager().AddAccelerator(1, old_accelerator);
+  manager().AddAccelerator(99, new_accelerator);
+
+  manager().MigrateCommandId(1, 99);
+
+  auto accelerators = manager().GetAccelerators();
+  EXPECT_EQ(1u, accelerators.size());
+  EXPECT_FALSE(accelerators.contains(1));
+  ASSERT_EQ(1u, accelerators[99].size());
+  EXPECT_EQ(new_accelerator, accelerators[99][0]);
+}
+
+TEST_F(AcceleratorPrefManagerTest, MigrateCommandIdIgnoresMissingSource) {
+  ui::Accelerator accelerator = commands::FromCodesString("Ctrl+KeyM");
+  manager().AddAccelerator(100, accelerator);
+
+  manager().MigrateCommandId(1, 99);
+
+  auto accelerators = manager().GetAccelerators();
+  EXPECT_EQ(1u, accelerators.size());
+  ASSERT_EQ(1u, accelerators[100].size());
+  EXPECT_EQ(accelerator, accelerators[100][0]);
+}
