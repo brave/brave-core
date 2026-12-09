@@ -6,12 +6,14 @@
 #include "brave/components/brave_shields/content/browser/shields_settings_origin.h"
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <utility>
 
 #include "base/supports_user_data.h"
 #include "components/sessions/content/content_serialized_navigation_driver.h"
 #include "components/sessions/content/extended_info_handler.h"
+#include "content/public/browser/child_process_security_policy.h"
 #include "content/public/browser/document_user_data.h"
 #include "content/public/browser/global_routing_id.h"
 #include "content/public/browser/navigation_controller.h"
@@ -25,60 +27,77 @@
 
 namespace brave_shields {
 
+struct ShieldsSettingsOrigin::DocumentValues {
+  ShieldsSettingsOrigin key;
+  ShieldsSettingsOrigin opener;
+};
+
 namespace {
 
 class DocumentSettingsOrigin
     : public content::DocumentUserData<DocumentSettingsOrigin> {
  public:
   const ShieldsSettingsOrigin value;
+  // Renderer-initiated navigations from this document copy it.
+  const ShieldsSettingsOrigin opener;
 
  private:
   // No public constructors to force going through static methods of
   // DocumentUserData (e.g. CreateForCurrentDocument).
   DocumentSettingsOrigin(content::RenderFrameHost* frame,
-                         ShieldsSettingsOrigin origin)
-      : DocumentUserData(frame), value(origin) {}
+                         ShieldsSettingsOrigin value,
+                         ShieldsSettingsOrigin opener)
+      : DocumentUserData(frame), value(value), opener(opener) {}
 
   friend content::DocumentUserData<DocumentSettingsOrigin>;
   DOCUMENT_USER_DATA_KEY_DECL();
 };
 DOCUMENT_USER_DATA_KEY_IMPL(DocumentSettingsOrigin);
 
-struct InitiatorSettingsOrigin
-    : content::NavigationHandleUserData<InitiatorSettingsOrigin> {
-  InitiatorSettingsOrigin(content::NavigationHandle&,
-                          ShieldsSettingsOrigin initiator)
-      : inherited(initiator) {}
-  const ShieldsSettingsOrigin inherited;
+struct NavigationOpenerSettingsOrigin
+    : content::NavigationHandleUserData<NavigationOpenerSettingsOrigin> {
+  NavigationOpenerSettingsOrigin(content::NavigationHandle&,
+                                 ShieldsSettingsOrigin opener)
+      : opener(opener) {}
+  const ShieldsSettingsOrigin opener;
   NAVIGATION_HANDLE_USER_DATA_KEY_DECL();
 };
-NAVIGATION_HANDLE_USER_DATA_KEY_IMPL(InitiatorSettingsOrigin);
+NAVIGATION_HANDLE_USER_DATA_KEY_IMPL(NavigationOpenerSettingsOrigin);
 
 // Navigation entries can outlive the document and the page it inherited from.
 struct NavigationEntrySettingsOrigin : base::SupportsUserData::Data {
   static constexpr char kKey = 0;
 
-  explicit NavigationEntrySettingsOrigin(ShieldsSettingsOrigin origin)
-      : value(origin) {}
-
   std::unique_ptr<Data> Clone() override {
-    return std::make_unique<NavigationEntrySettingsOrigin>(value);
+    auto clone = std::make_unique<NavigationEntrySettingsOrigin>();
+    clone->value = value;
+    clone->opener = opener;
+    return clone;
   }
 
-  const ShieldsSettingsOrigin value;
+  // Unset only while session restore has restored the opener value but not
+  // the key.
+  std::optional<ShieldsSettingsOrigin> value;
+  ShieldsSettingsOrigin opener;
 };
 
-const NavigationEntrySettingsOrigin* GetNavigationEntrySettingsOrigin(
-    content::NavigationHandle* handle) {
-  // A server redirect commits a different URL in the same entry, so the saved
-  // key belongs to the URL it redirected from.
-  if (handle->WasServerRedirect()) {
-    return nullptr;
-  }
-  const auto* entry = handle->GetNavigationEntry();
-  return entry ? static_cast<const NavigationEntrySettingsOrigin*>(
-                     entry->GetUserData(&NavigationEntrySettingsOrigin::kKey))
-               : nullptr;
+NavigationEntrySettingsOrigin* GetEntryData(content::NavigationEntry* entry) {
+  return static_cast<NavigationEntrySettingsOrigin*>(
+      entry->GetUserData(&NavigationEntrySettingsOrigin::kKey));
+}
+
+const NavigationEntrySettingsOrigin* GetSavedValues(
+    content::NavigationEntry* entry) {
+  const auto* data = entry ? GetEntryData(entry) : nullptr;
+  return data && data->value ? data : nullptr;
+}
+
+// An origin is a key when it is not opaque and a non-privileged renderer may
+// navigate to its scheme. That excludes, for example, chrome:// pages.
+bool IsKey(const url::Origin& origin) {
+  return !origin.opaque() &&
+         content::ChildProcessSecurityPolicy::GetInstance()->IsWebSafeScheme(
+             origin.scheme());
 }
 
 bool ShouldTrack(content::NavigationHandle* handle) {
@@ -86,17 +105,39 @@ bool ShouldTrack(content::NavigationHandle* handle) {
          !handle->IsPageActivation();
 }
 
+// Returns the opener value of the document `handle` replaces. Chromium can
+// replace a main frame's RenderFrameHost before its first navigation, for
+// example for a noopener window, or clear its document data after a crash. The
+// tab's last committed entry still has the values then.
+ShieldsSettingsOrigin OpenerOfReplacedDocument(
+    content::NavigationHandle* handle) {
+  auto* current =
+      content::RenderFrameHost::FromID(handle->GetPreviousRenderFrameHostId());
+  if (!current) {
+    return ShieldsSettingsOrigin();
+  }
+  if (const auto* data =
+          DocumentSettingsOrigin::GetForCurrentDocument(current)) {
+    return data->opener;
+  }
+  const auto* saved =
+      GetSavedValues(current->GetController().GetLastCommittedEntry());
+  return saved ? saved->opener : ShieldsSettingsOrigin();
+}
+
 void SetForDocument(content::RenderFrameHost* render_frame_host,
-                    ShieldsSettingsOrigin value) {
+                    ShieldsSettingsOrigin value,
+                    ShieldsSettingsOrigin opener) {
   if (DocumentSettingsOrigin::GetForCurrentDocument(render_frame_host)) {
     DocumentSettingsOrigin::DeleteForCurrentDocument(render_frame_host);
   }
-  DocumentSettingsOrigin::CreateForCurrentDocument(render_frame_host, value);
+  DocumentSettingsOrigin::CreateForCurrentDocument(render_frame_host, value,
+                                                   opener);
 }
 
 }  // namespace
 
-// Only the origin is session data: an origin URL for a site key, or the opaque
+// Each value is saved under its own key as an origin URL, or the opaque
 // origin's serialization for the profile defaults. The session builder drops
 // empty values, so the defaults need their own value to be restored. The format
 // is unversioned, and saved sessions outlive browser updates. If the format
@@ -104,14 +145,18 @@ void SetForDocument(content::RenderFrameHost* render_frame_host,
 class ShieldsSettingsOrigin::SessionHandler
     : public sessions::ExtendedInfoHandler {
  public:
+  using Member = ShieldsSettingsOrigin DocumentValues::*;
+
+  explicit SessionHandler(Member member) : member_(member) {}
+
   std::string GetExtendedInfo(content::NavigationEntry* entry) const override {
-    const auto* data = static_cast<const NavigationEntrySettingsOrigin*>(
-        entry->GetUserData(&NavigationEntrySettingsOrigin::kKey));
+    const auto* data = GetSavedValues(entry);
     if (!data) {
       return std::string();
     }
-    return data->value.GetURL().is_empty() ? url::Origin().Serialize()
-                                           : data->value.GetURL().spec();
+    DocumentValues values{*data->value, data->opener};
+    const GURL& url = (values.*member_).GetURL();
+    return url.is_empty() ? url::Origin().Serialize() : url.spec();
   }
 
   void RestoreExtendedInfo(const std::string& info,
@@ -119,28 +164,41 @@ class ShieldsSettingsOrigin::SessionHandler
     ShieldsSettingsOrigin value;
     if (info != url::Origin().Serialize()) {
       const auto origin = url::Origin::Create(GURL(info));
-      if (origin.opaque() || origin.GetURL().spec() != info) {
+      if (!IsKey(origin) || origin.GetURL().spec() != info) {
         return;
       }
       value = ShieldsSettingsOrigin(origin);
     }
-    entry->SetUserData(&NavigationEntrySettingsOrigin::kKey,
-                       std::make_unique<NavigationEntrySettingsOrigin>(value));
+    auto* data = GetEntryData(entry);
+    if (!data) {
+      auto created = std::make_unique<NavigationEntrySettingsOrigin>();
+      data = created.get();
+      entry->SetUserData(&NavigationEntrySettingsOrigin::kKey,
+                         std::move(created));
+    }
+    if (member_ == &DocumentValues::key) {
+      data->value = value;
+    } else {
+      data->opener = value;
+    }
   }
+
+ private:
+  const Member member_;
 };
 
 void ShieldsSettingsOrigin::RegisterSessionHandler() {
-  sessions::ContentSerializedNavigationDriver::GetInstance()
-      ->RegisterExtendedInfoHandler(kShieldsSettingsOriginSessionKey,
-                                    std::make_unique<SessionHandler>());
+  auto* driver = sessions::ContentSerializedNavigationDriver::GetInstance();
+  driver->RegisterExtendedInfoHandler(
+      kShieldsSettingsOriginSessionKey,
+      std::make_unique<SessionHandler>(&DocumentValues::key));
+  driver->RegisterExtendedInfoHandler(
+      kShieldsSettingsOriginOpenerSessionKey,
+      std::make_unique<SessionHandler>(&DocumentValues::opener));
 }
 
-ShieldsSettingsOrigin::ShieldsSettingsOrigin(const url::Origin& origin) {
-  GURL url = origin.GetURL();
-  if (url.SchemeIsHTTPOrHTTPS()) {
-    url_ = std::move(url);
-  }
-}
+ShieldsSettingsOrigin::ShieldsSettingsOrigin(const url::Origin& origin)
+    : url_(origin.GetURL()) {}
 
 // static
 ShieldsSettingsOrigin ShieldsSettingsOrigin::ForFrame(
@@ -153,61 +211,61 @@ ShieldsSettingsOrigin ShieldsSettingsOrigin::ForFrame(
   // window opened by an observed page has a stored key. Only a WebContents
   // without a BraveShieldsWebContentsObserver, or an initial empty document
   // that no observed page opened, gets here.
-  const auto origin = url::Origin::Create(main->GetLastCommittedURL());
-  return origin.opaque() ? ShieldsSettingsOrigin()
-                         : ShieldsSettingsOrigin(origin);
+  return ForUrl(main->GetLastCommittedURL(), ShieldsSettingsOrigin());
 }
 
 // static
-ShieldsSettingsOrigin ShieldsSettingsOrigin::ForNavigationHandle(
-    content::NavigationHandle& handle) {
-  const auto& frame_token = handle.GetInitiatorFrameToken();
-  // Navigations no document started, such as a URL typed in the address bar,
-  // have no initiator frame and use the profile defaults.
-  if (!frame_token) {
-    return ShieldsSettingsOrigin();
-  }
-  auto* initiator = content::RenderFrameHost::FromFrameToken(
-      content::GlobalRenderFrameHostToken(handle.GetInitiatorProcessId(),
-                                          *frame_token));
-  // The initiator frame can be gone by the time the navigation starts, for
-  // example when the window that started it closed. Its page is then unknown.
-  if (!initiator) {
-    return ShieldsSettingsOrigin();
-  }
-  return ForFrame(*initiator->GetOutermostMainFrame());
+ShieldsSettingsOrigin ShieldsSettingsOrigin::ForUrl(
+    const GURL& url,
+    const ShieldsSettingsOrigin& opener) {
+  const auto origin = url::Origin::Create(url);
+  return IsKey(origin) ? ShieldsSettingsOrigin(origin) : opener;
 }
 
 // static
-ShieldsSettingsOrigin ShieldsSettingsOrigin::ForCommit(
+ShieldsSettingsOrigin::DocumentValues ShieldsSettingsOrigin::ForCommit(
     content::NavigationHandle& handle) {
   // Back/Forward, reloads, and session restore return to an entry that already
-  // has the key its document used.
-  if (const auto* saved = GetNavigationEntrySettingsOrigin(&handle)) {
-    return saved->value;
+  // has its document's values. A server redirect commits a different URL in
+  // the same entry, so only the opener value still applies.
+  // The initial entry's values belong to the initial empty document, which
+  // never commits.
+  content::NavigationEntry* entry = handle.GetNavigationEntry();
+  const auto* saved =
+      entry && !entry->IsInitialEntry() ? GetSavedValues(entry) : nullptr;
+  if (saved) {
+    return {handle.WasServerRedirect() ? ForUrl(handle.GetURL(), saved->opener)
+                                       : *saved->value,
+            saved->opener};
   }
-  const auto origin = url::Origin::Create(handle.GetURL());
-  if (!origin.opaque()) {
-    return ShieldsSettingsOrigin(origin);
-  }
-  // A document whose URL origin is opaque, such as about:blank or data:, uses
-  // the key of the page that started its navigation. `OnNavigationStarted()`
-  // captures it for every tracked navigation, so it is missing only for
-  // navigations that started before the observer was attached.
-  const auto* data = InitiatorSettingsOrigin::GetForNavigationHandle(handle);
-  return data ? data->inherited : ShieldsSettingsOrigin();
+  // `OnNavigationStarted()` records the opener value for every tracked
+  // navigation, so it is missing only for navigations that started before the
+  // observer was attached.
+  const auto* data =
+      NavigationOpenerSettingsOrigin::GetForNavigationHandle(handle);
+  const ShieldsSettingsOrigin opener =
+      data ? data->opener : ShieldsSettingsOrigin();
+  return {ForUrl(handle.GetURL(), opener), opener};
 }
 
 // static
 void ShieldsSettingsOrigin::SetForNewWindow(ObserverPassKey,
                                             content::WebContents* new_contents,
-                                            content::RenderFrameHost* opener) {
-  // The initial empty document never commits, so it gets the opener's key
-  // here. Any document the window has already committed got its key at commit.
+                                            content::RenderFrameHost* opener,
+                                            bool renderer_initiated) {
+  // The initial empty document never commits, so it gets its values here. Any
+  // document the window has already committed got its values at commit.
   if (!new_contents->GetController().IsInitialBlankNavigation()) {
     return;
   }
-  SetForDocument(new_contents->GetPrimaryMainFrame(), ForFrame(*opener));
+  const ShieldsSettingsOrigin value =
+      renderer_initiated ? ForFrame(*opener) : ShieldsSettingsOrigin();
+  SetForDocument(new_contents->GetPrimaryMainFrame(), value, value);
+  auto data = std::make_unique<NavigationEntrySettingsOrigin>();
+  data->value = value;
+  data->opener = value;
+  new_contents->GetController().GetLastCommittedEntry()->SetUserData(
+      &NavigationEntrySettingsOrigin::kKey, std::move(data));
 }
 
 // static
@@ -217,8 +275,13 @@ void ShieldsSettingsOrigin::OnNavigationStarted(
   if (!ShouldTrack(handle)) {
     return;
   }
-  InitiatorSettingsOrigin::CreateForNavigationHandle(
-      *handle, ForNavigationHandle(*handle));
+  // A browser-initiated navigation, such as from the address bar or a context
+  // menu, has no opener value even if the tab had one. A renderer-initiated
+  // one, from whichever frame or tab, copies the value of the document it
+  // replaces.
+  NavigationOpenerSettingsOrigin::CreateForNavigationHandle(
+      *handle, handle->IsRendererInitiated() ? OpenerOfReplacedDocument(handle)
+                                             : ShieldsSettingsOrigin());
 }
 
 // static
@@ -229,14 +292,15 @@ void ShieldsSettingsOrigin::OnReadyToCommitNavigation(
     return;
   }
   // A new RenderFrameHost keeps document data set before it commits, so the
-  // new document has its value before it can make requests. A reused
+  // new document has its values before it can make requests. A reused
   // RenderFrameHost still hosts the current document, which keeps its own
-  // value until `OnNavigationFinished()`. From ReadyToCommit on, the previous
+  // values until `OnNavigationFinished()`. From ReadyToCommit on, the previous
   // RenderFrameHost id no longer changes.
   content::RenderFrameHost* render_frame_host = handle->GetRenderFrameHost();
   if (render_frame_host && render_frame_host->GetGlobalId() !=
                                handle->GetPreviousRenderFrameHostId()) {
-    SetForDocument(render_frame_host, ForCommit(*handle));
+    const DocumentValues values = ForCommit(*handle);
+    SetForDocument(render_frame_host, values.key, values.opener);
   }
 }
 
@@ -248,23 +312,26 @@ void ShieldsSettingsOrigin::OnNavigationFinished(
     return;
   }
   content::RenderFrameHost* render_frame_host = handle->GetRenderFrameHost();
-  // The document already has a value if it was set while pending commit, or
-  // if the commit kept the initial empty document of a new window.
+  // The document already has values if they were set while pending commit,
+  // or if the commit kept the initial empty document of a new window.
   if (!DocumentSettingsOrigin::GetForCurrentDocument(render_frame_host)) {
+    const DocumentValues values = ForCommit(*handle);
     DocumentSettingsOrigin::CreateForCurrentDocument(render_frame_host,
-                                                     ForCommit(*handle));
+                                                     values.key, values.opener);
   }
   auto& controller = render_frame_host->GetController();
   auto* entry = controller.GetLastCommittedEntry();
-  const auto& key =
-      DocumentSettingsOrigin::GetForCurrentDocument(render_frame_host)->value;
-  const auto* prior = static_cast<const NavigationEntrySettingsOrigin*>(
-      entry->GetUserData(&NavigationEntrySettingsOrigin::kKey));
-  // Every key, including the defaults, is session data.
+  const auto* document =
+      DocumentSettingsOrigin::GetForCurrentDocument(render_frame_host);
+  const auto* prior = GetSavedValues(entry);
+  // Every value, including the defaults, is session data.
   const bool session_data_changed =
-      !prior || prior->value.GetURL() != key.GetURL();
-  entry->SetUserData(&NavigationEntrySettingsOrigin::kKey,
-                     std::make_unique<NavigationEntrySettingsOrigin>(key));
+      !prior || prior->value->GetURL() != document->value.GetURL() ||
+      prior->opener.GetURL() != document->opener.GetURL();
+  auto data = std::make_unique<NavigationEntrySettingsOrigin>();
+  data->value = document->value;
+  data->opener = document->opener;
+  entry->SetUserData(&NavigationEntrySettingsOrigin::kKey, std::move(data));
   // The session service already serialized the entry at
   // NavigationEntryCommitted.
   if (session_data_changed) {

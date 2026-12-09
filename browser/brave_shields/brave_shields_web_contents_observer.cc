@@ -295,7 +295,7 @@ void BraveShieldsWebContentsObserver::DidOpenRequestedURL(
     bool renderer_initiated) {
   ShieldsSettingsOrigin::SetForNewWindow(
       base::PassKey<BraveShieldsWebContentsObserver>(), new_contents,
-      source_render_frame_host);
+      source_render_frame_host, renderer_initiated);
 }
 
 void BraveShieldsWebContentsObserver::ReadyToCommitNavigation(
