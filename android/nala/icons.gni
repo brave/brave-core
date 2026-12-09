@@ -346,6 +346,18 @@ nala_icon_raster_overrides = [
       "xxxhdpi",
     ]
   },
+  {
+    # Download button in the app menu icon row.
+    source = "ic_download.xml"
+    dest = "ic_file_download_white_24dp"
+    densities = [
+      "mdpi",
+      "hdpi",
+      "xhdpi",
+      "xxhdpi",
+      "xxxhdpi",
+    ]
+  },
 ]
 
 # Raster overrides for drawables under //chrome/android/java/res, shipped by the
@@ -357,18 +369,6 @@ nala_chrome_app_icon_raster_overrides = [
     # Screenshot / paint preview entry in the app menu.
     source = "ic_camera.xml"
     dest = "ic_photo_camera"
-    densities = [
-      "mdpi",
-      "hdpi",
-      "xhdpi",
-      "xxhdpi",
-      "xxxhdpi",
-    ]
-  },
-  {
-    # Download button in the app menu icon row.
-    source = "ic_download.xml"
-    dest = "ic_file_download_white_24dp"
     densities = [
       "mdpi",
       "hdpi",
