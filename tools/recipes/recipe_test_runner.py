@@ -48,23 +48,23 @@ if TYPE_CHECKING:
     import coverage
 
 
-def _local_repos() -> tuple[recipes_repo.RecipesRepo, ...]:
-    """The repositories whose recipes and modules are tested: every one
-    checked out with the engine."""
-    return tuple(recipes_repo.repos())
+Repos = tuple[recipes_repo.RecipesRepo, ...]
 
 
-def _module_repos() -> dict[str, recipes_repo.RecipesRepo]:
+def _module_repos(repos: Repos) -> dict[str, recipes_repo.RecipesRepo]:
     """The repository each module is in, by module name.
 
     A test id names a module's example by the module's name alone, so module
     names are unique across the repositories tested together.
 
+    Args:
+        repos: The repositories tested.
+
     Raises:
         ValueError: Two repositories have a module of the same name.
     """
     found: dict[str, recipes_repo.RecipesRepo] = {}
-    for repo in _local_repos():
+    for repo in repos:
         for module in repo.module_names():
             if module in found:
                 raise ValueError(
@@ -88,12 +88,14 @@ def _is_resource(path: Path) -> bool:
     return any(part.endswith('.resources') for part in path.parts)
 
 
-def _iter_recipe_ids() -> list[tuple[str, recipes_repo.RecipesRepo]]:
-    """Every candidate recipe id, from `recipes/` and module examples/tests,
-    with the repository it is in."""
+def _iter_recipe_ids(
+    repos: Repos,
+) -> list[tuple[str, recipes_repo.RecipesRepo]]:
+    """Every candidate recipe id of the repositories, from `recipes/` and
+    module examples/tests, with the repository it is in."""
     ids: list[tuple[str, recipes_repo.RecipesRepo]] = []
 
-    for repo in _local_repos():
+    for repo in repos:
         recipes_root = repo.recipes_dir
         for path in sorted(recipes_root.rglob('*.py')):
             if path.name == '__init__.py' or _is_resource(path):
@@ -105,7 +107,7 @@ def _iter_recipe_ids() -> list[tuple[str, recipes_repo.RecipesRepo]]:
                 )
             )
 
-    for module, repo in sorted(_module_repos().items()):
+    for module, repo in sorted(_module_repos(repos).items()):
         modules_root = repo.modules_dir
         for sub in ('examples', 'tests'):
             directory = modules_root / module / sub
@@ -125,10 +127,11 @@ def _iter_recipe_ids() -> list[tuple[str, recipes_repo.RecipesRepo]]:
     return ids
 
 
-def _testable_recipes() -> list[tuple[str, object]]:
-    """(id, module) for every recipe defining both RunSteps and GenTests."""
+def _testable_recipes(repos: Repos) -> list[tuple[str, object]]:
+    """(id, module) for every recipe of the repositories defining both
+    RunSteps and GenTests."""
     recipes = []
-    for recipe_id, repo in _iter_recipe_ids():
+    for recipe_id, repo in _iter_recipe_ids(repos):
         # pylint: disable-next=protected-access
         recipe = engine._import_recipe(recipe_id, repo)
         if hasattr(recipe, 'RunSteps') and hasattr(recipe, 'GenTests'):
@@ -344,8 +347,9 @@ def _run_case(
 # -- Coverage & structural gates ----------------------------------------------
 
 
-def _start_coverage() -> coverage.Coverage:
-    """Start a run-wide `coverage` session over recipe/module source.
+def _start_coverage(repos: Repos) -> coverage.Coverage:
+    """Start a run-wide `coverage` session over the repositories' recipe and
+    module source.
 
     Must be called before recipes/modules are imported so their import-time
     definitions count as covered. Returns the started `Coverage` object.
@@ -363,7 +367,7 @@ def _start_coverage() -> coverage.Coverage:
         concurrency='gevent',
         include=[
             str(directory / '*')
-            for repo in _local_repos()
+            for repo in repos
             for directory in (repo.recipes_dir, repo.modules_dir)
         ],
     )
@@ -395,10 +399,11 @@ def _report_coverage(cov: coverage.Coverage) -> bool:
     return False
 
 
-def _uncovered_modules() -> list[str]:
-    """Modules with no test coverage at all (no examples/tests, not exempt)."""
+def _uncovered_modules(repos: Repos) -> list[str]:
+    """Modules of the repositories with no test coverage at all (no
+    examples/tests, not exempt)."""
     uncovered: list[str] = []
-    for module, repo in sorted(_module_repos().items()):
+    for module, repo in sorted(_module_repos(repos).items()):
         mod_dir = repo.modules_dir / module
         has_tests = any(
             (mod_dir / sub).is_dir()
@@ -418,9 +423,9 @@ def _uncovered_modules() -> list[str]:
     return uncovered
 
 
-def _all_expectation_files() -> list[Path]:
+def _all_expectation_files(repos: Repos) -> list[Path]:
     files: list[Path] = []
-    for repo in _local_repos():
+    for repo in repos:
         for base in (repo.recipes_dir, repo.modules_dir):
             for expect_dir in base.rglob('*.expected'):
                 if expect_dir.is_dir():
@@ -436,8 +441,23 @@ def run_tests(
     filter_: str | None = None,
     list_only: bool = False,
     verbose: bool = False,
+    repos: Repos | None = None,
 ) -> int:
-    """Run (or train, or list) all recipe simulation tests; return an exit code."""
+    """Run (or train, or list) the recipe simulation tests of repositories.
+
+    Args:
+        train: Write the expectations rather than compare with them.
+        filter_: Only the cases whose id contains this.
+        list_only: Print the case ids.
+        verbose: Print a line for each case.
+        repos: The repositories to test, those that come with the engine
+            unless given. The modules of repositories they depend on are
+            loaded but neither tested nor measured.
+
+    Returns:
+        The exit code.
+    """
+    repos = recipes_repo.BUILT_IN if repos is None else repos
     engine._ensure_on_sys_path()  # pylint: disable=protected-access
     results = _Results(verbose=verbose)
 
@@ -445,11 +465,11 @@ def run_tests(
     # Start coverage before any recipe/module import so import-time definitions
     # are measured.
     gated = not filter_ and not list_only
-    cov = _start_coverage() if gated else None
+    cov = _start_coverage(repos) if gated else None
 
     start = time.monotonic()
     seen_all: set[Path] = set()
-    for recipe_id, recipe in _testable_recipes():
+    for recipe_id, recipe in _testable_recipes(repos):
         root_api = engine.build_root_test_api(recipe)
         seen: set[Path] = set()
         for test_data in recipe.GenTests(root_api):
@@ -485,13 +505,13 @@ def run_tests(
             []
             if train
             else sorted(
-                p for p in _all_expectation_files() if p not in seen_all
+                p for p in _all_expectation_files(repos) if p not in seen_all
             )
         )
         if gated
         else []
     )
-    uncovered = _uncovered_modules() if gated else []
+    uncovered = _uncovered_modules(repos) if gated else []
     return _report(results, train, duration, cov, uncovered, unused)
 
 
@@ -576,12 +596,29 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help='only cases whose "<recipe>.<test>" id contains this substring',
     )
+    engine.add_repo_arguments(parser)
+    parser.add_argument(
+        '--repo',
+        action='append',
+        default=[],
+        metavar='NAME',
+        help=(
+            'a repository to test, which may be one given with --recipes-repo '
+            '(default: the ones that come with the engine, '
+            f'{", ".join(r.name for r in recipes_repo.BUILT_IN)}). Repeatable.'
+        ),
+    )
     parser.add_argument(
         '--verbose',
         action='store_true',
         help='enable step/debug logging (noisy)',
     )
     args = parser.parse_args(argv)
+    engine.register_repos(parser, args.recipes_repo)
+    try:
+        repos = tuple(recipes_repo.get(name) for name in args.repo) or None
+    except recipes_repo.UnknownRepoError as e:
+        parser.error(str(e))
 
     # We disable gevent's exception stream because it prints tracebacks for
     # every exception thrown, when actually the exception is still caught and
@@ -597,6 +634,7 @@ def main(argv: list[str] | None = None) -> int:
         filter_=args.filter,
         list_only=args.subcommand == 'list',
         verbose=args.verbose,
+        repos=repos,
     )
 
 

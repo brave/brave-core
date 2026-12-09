@@ -568,10 +568,14 @@ class _Engine:
         os.environ[RECIPES_ENGINE_ENV_VAR] = '1'
 
     def run_recipe(
-        self, recipe_name: str, properties: dict[str, object] | None = None
+        self,
+        recipe_name: str,
+        properties: dict[str, object] | None = None,
+        repo: recipes_repo.RecipesRepo = recipes_repo.BROWSER,
     ) -> result_pb.RawResult:
+        """Runs a recipe of a repository, the main one unless told otherwise."""
         return self.run_loaded_recipe(
-            _import_recipe(recipe_name), recipe_name, properties
+            _import_recipe(recipe_name, repo), recipe_name, properties
         )
 
     def run_loaded_recipe(
@@ -763,6 +767,46 @@ def _run_steps(
     return run_steps(*args)
 
 
+def _repo_root_type(value: str) -> str:
+    # Absolute at once, as the engine moves into the workspace later.
+    return os.path.abspath(os.path.expanduser(value))
+
+
+def add_repo_arguments(parser: argparse.ArgumentParser) -> None:
+    """Adds `--recipes-repo`, which makes another repository known."""
+    parser.add_argument(
+        '--recipes-repo',
+        action='append',
+        default=[],
+        type=_repo_root_type,
+        metavar='PATH',
+        help=(
+            'The root of a recipes repository, which has a recipes.cfg; its '
+            'recipes and recipe modules can be run and tested, and it may '
+            'depend on the repositories the engine has or is given. '
+            'Repeatable.'
+        ),
+    )
+
+
+def register_repos(parser: argparse.ArgumentParser, roots: list[str]) -> None:
+    """Makes the repositories at `--recipes-repo` roots known.
+
+    This must run before anything imports a recipe module or compiles the
+    protos, which see the repositories known at the time.
+
+    Args:
+        parser: The command line's parser, to report a bad repository with.
+        roots: The roots given.
+    """
+    try:
+        recipes_repo.register(
+            recipes_repo.load_config(Path(root)) for root in roots
+        )
+    except recipes_repo.BadRepoError as e:
+        parser.error(str(e))
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else list(argv)
     # `engine.py test run|train|list [...]` dispatches to the simulation-test
@@ -777,7 +821,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description='Run a Brave recipe.')
     parser.add_argument(
         'recipe',
-        help='Recipe name under recipes/ (e.g. toolchains/rust/package_rust)',
+        help=(
+            'Recipe name under recipes/ of the main repository '
+            '(e.g. toolchains/rust/package_rust)'
+        ),
     )
     prop_group = parser.add_mutually_exclusive_group()
     prop_group.add_argument(
@@ -815,17 +862,32 @@ def main(argv: list[str] | None = None) -> int:
         '(b/src, out, ...) are relative to it; '
         'created if missing (default: current directory)',
     )
+    add_repo_arguments(parser)
+    parser.add_argument(
+        '--main-repo',
+        default=recipes_repo.BROWSER.name,
+        metavar='NAME',
+        help=(
+            'The repository the recipe is in (default: %(default)s), which '
+            'may be one given with --recipes-repo'
+        ),
+    )
     parser.add_argument(
         '--verbose', action='store_true', help='Enable verbose (debug) logging'
     )
     parser.set_defaults(properties={})
     args = parser.parse_args(argv)
+    register_repos(parser, args.recipes_repo)
+    try:
+        main_repo = recipes_repo.get(args.main_repo)
+    except recipes_repo.UnknownRepoError as e:
+        parser.error(str(e))
 
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO)
     job = _Engine(args.workspace)
     job.use_temp_dir()
     job.mark_environ()
-    raw_result = job.run_recipe(args.recipe, args.properties)
+    raw_result = job.run_recipe(args.recipe, args.properties, main_repo)
     _write_outputs(args, raw_result, job.output_properties)
 
     # Late proto import: the `PB` package is compiled on first use.
