@@ -35,7 +35,6 @@ class BravePrepopulatedEnginesTest : public testing::Test {
 
 TEST_F(BravePrepopulatedEnginesTest, ModifiedProviderTest) {
   auto data = TemplateURLPrepopulateData::GetPrepopulatedEngine(
-      search_engines_test_environment_.pref_service(),
       search_engines_test_environment_.regional_capabilities_service()
           .GetRegionalPrepopulatedEngines(),
       TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_BING);
@@ -50,7 +49,6 @@ TEST_F(BravePrepopulatedEnginesTest,
       country_codes::CountryId("JP").Serialize());
 
   auto data = TemplateURLPrepopulateData::GetPrepopulatedEngine(
-      search_engines_test_environment_.pref_service(),
       search_engines_test_environment_.regional_capabilities_service()
           .GetRegionalPrepopulatedEngines(),
       TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_YAHOO_JP);
