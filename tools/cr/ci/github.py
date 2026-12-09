@@ -55,6 +55,8 @@ class PullRequestChecks:
     # The commit the checks ran on.
     head: str
     checks: tuple[Check, ...]
+    # The branch the pull request merges into.
+    base: str = ''
 
     def in_state(self, state: State) -> list[Check]:
         return [check for check in self.checks if check.state == state]
@@ -91,11 +93,12 @@ def pr_checks(pr: int | str) -> PullRequestChecks:
     data = GhCli().view_pr(
         pr,
         repo=_BRAVE_CORE,
-        fields='number,headRefName,headRefOid,statusCheckRollup',
+        fields='number,headRefName,baseRefName,headRefOid,statusCheckRollup',
     )
     return PullRequestChecks(
         number=data['number'],
         branch=data['headRefName'],
         head=data['headRefOid'],
         checks=_parse_rollup(data.get('statusCheckRollup') or []),
+        base=data.get('baseRefName', ''),
     )
