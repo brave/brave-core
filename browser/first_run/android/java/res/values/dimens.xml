@@ -9,4 +9,8 @@
     <dimen name="onboarding_tablet_portrait_card_horizontal_margin">64dp</dimen>
     <dimen name="appearance_customizer_preview_height">308dp</dimen>
     <dimen name="appearance_customizer_step_horizontal_padding">16dp</dimen>
+
+    <dimen name="appearance_customizer_toolbar_shortcut_icon_left">91dp</dimen>
+    <dimen name="appearance_customizer_toolbar_shortcut_icon_top">33dp</dimen>
+    <dimen name="appearance_customizer_toolbar_shortcut_icon_size">12dp</dimen>
 </resources>

@@ -8,6 +8,7 @@ import static org.chromium.build.NullUtil.assumeNonNull;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.res.Resources;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.LayerDrawable;
@@ -274,22 +275,6 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
     }
 
     private static final class ToolbarShortcutViewHolder extends RecyclerView.ViewHolder {
-        // The preview draws the selected icon on top of toolbar_shortcut_illustration, inside the
-        // empty highlight circle of its toolbar. The position and size below are tailored to that
-        // illustration, in dp of its viewport.
-
-        /** The icon's left edge, which centers it on the highlight circle at x=97. */
-        private static final int PREVIEW_ICON_LEFT_DP = 91;
-
-        /** The icon's top edge, which centers it on the highlight circle at y=39. */
-        private static final int PREVIEW_ICON_TOP_DP = 33;
-
-        /**
-         * The icon's width and height, half the 24dp of real toolbar icons, like the other icons of
-         * the illustration.
-         */
-        private static final int PREVIEW_ICON_SIZE_DP = 12;
-
         /** The icon's index among the preview layers, above the illustration at index 0. */
         private static final int PREVIEW_ICON_LAYER = 1;
 
@@ -472,15 +457,23 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
                             new Drawable[] {
                                 getDrawable(context, R.drawable.toolbar_shortcut_illustration), icon
                             });
-            final float density = context.getResources().getDisplayMetrics().density;
-            final int iconSize = Math.round(PREVIEW_ICON_SIZE_DP * density);
+            // The icon dimens have the same qualifiers as the illustration, so they always match.
+            final Resources resources = context.getResources();
+            final int iconSize =
+                    resources.getDimensionPixelSize(
+                            R.dimen.appearance_customizer_toolbar_shortcut_icon_size);
             preview.setLayerSize(PREVIEW_ICON_LAYER, iconSize, iconSize);
             // Left rather than start, for both the gravity and the inset, as the illustration isn't
             // mirrored in RTL.
             preview.setLayerGravity(PREVIEW_ICON_LAYER, Gravity.LEFT | Gravity.TOP);
             preview.setLayerInsetLeft(
-                    PREVIEW_ICON_LAYER, Math.round(PREVIEW_ICON_LEFT_DP * density));
-            preview.setLayerInsetTop(PREVIEW_ICON_LAYER, Math.round(PREVIEW_ICON_TOP_DP * density));
+                    PREVIEW_ICON_LAYER,
+                    resources.getDimensionPixelSize(
+                            R.dimen.appearance_customizer_toolbar_shortcut_icon_left));
+            preview.setLayerInsetTop(
+                    PREVIEW_ICON_LAYER,
+                    resources.getDimensionPixelSize(
+                            R.dimen.appearance_customizer_toolbar_shortcut_icon_top));
             mPreview.setImageDrawable(preview);
         }
 
