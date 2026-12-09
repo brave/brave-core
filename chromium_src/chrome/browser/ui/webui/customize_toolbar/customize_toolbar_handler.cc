@@ -3,7 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-#include "chrome/browser/ui/webui/side_panel/customize_chrome/customize_toolbar/customize_toolbar_handler.h"
+#include "chrome/browser/ui/webui/customize_toolbar/customize_toolbar_handler.h"
 
 #include "base/containers/map_util.h"
 #include "base/memory/raw_ref.h"
@@ -106,4 +106,4 @@ void ResetBraveActionsToDefault(content::WebContents* web_contents) {
 
 }  // namespace
 
-#include <chrome/browser/ui/webui/side_panel/customize_chrome/customize_toolbar/customize_toolbar_handler.cc>
+#include <chrome/browser/ui/webui/customize_toolbar/customize_toolbar_handler.cc>
