@@ -54,7 +54,7 @@ void MaybeSetContainerSiteInstance(
 }
 #endif  // BUILDFLAG(ENABLE_CONTAINERS)
 
-content::WebContents* MaybeRestoreTabTreeHierarchy(
+content::WebContents* MaybeRestoreBraveExtraData(
     BrowserWindowInterface* browser,
     content::WebContents* restored_web_contents,
     const std::map<std::string, std::string>& extra_data) {

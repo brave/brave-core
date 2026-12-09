@@ -73,7 +73,7 @@ void BuildCommandsForTreeTab(
 
 // This will be called in SessionTabBase::BuildCommandsForBrowser(). Plaster
 // will insert this function there. It also covers the other Brave per-tab data.
-void BuildCommandsForTreeTab(
+void BuildCommandsForTabs(
     TabStripModel* tab_strip_model,
     sessions::CommandStorageManager* command_storage_manager) {
   for (const auto* tab : *tab_strip_model) {

@@ -25,7 +25,7 @@ namespace {
 // position of the tab being closed. Writes kBraveTreeNodeIdKey and
 // kBraveTreeParentNodeIdKey, and kBraveTreeNodeCollapsedKey into |extra_data|.
 // It also records the URL of a pinned tab.
-void MaybePopulateTreeTabExtraData(
+void MaybePopulateBraveExtraData(
     BrowserWindowInterface& browser,
     int index,
     std::map<std::string, std::string>& extra_data) {
