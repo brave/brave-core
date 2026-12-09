@@ -93,7 +93,7 @@ const skippedManglers = [
   'chromium_src/chrome/browser/resources/settings/autofill_page/autofill_page_index.html.ts.lit_mangler.ts',
   'chromium_src/chrome/browser/resources/settings/autofill_page/payments/payments_page.html.ts.lit_mangler.ts',
   'chromium_src/chrome/browser/resources/settings/on_startup_page/on_startup_page.html.ts.lit_mangler.ts',
-  'chromium_src/chrome/browser/resources/settings/site_settings/site_details.html.lit_mangler.ts',
+  'chromium_src/chrome/browser/resources/settings/site_settings/site_details.html.ts.lit_mangler.ts',
   'chromium_src/chrome/browser/resources/settings/system_page/system_page.html.ts.lit_mangler.ts',
 ]
 
