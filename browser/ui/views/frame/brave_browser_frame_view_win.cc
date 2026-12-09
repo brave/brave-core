@@ -39,7 +39,7 @@ BraveBrowserFrameViewWin::BraveBrowserFrameViewWin(
 
   auto* prefs = browser->GetProfile()->GetPrefs();
   using_vertical_tabs_.Init(
-      brave_tabs::kVerticalTabsEnabled, prefs,
+      prefs::kBraveVerticalTabsEnabled, prefs,
       base::BindRepeating(&BraveBrowserFrameViewWin::OnVerticalTabsPrefsChanged,
                           base::Unretained(this)));
   using_upstream_vertical_tabs_.Init(
@@ -47,7 +47,7 @@ BraveBrowserFrameViewWin::BraveBrowserFrameViewWin(
       base::BindRepeating(&BraveBrowserFrameViewWin::OnVerticalTabsPrefsChanged,
                           base::Unretained(this)));
   showing_window_title_for_vertical_tabs_.Init(
-      brave_tabs::kVerticalTabsShowTitleOnWindow, prefs,
+      prefs::kVerticalTabsShowTitleOnWindow, prefs,
       base::BindRepeating(&BraveBrowserFrameViewWin::OnVerticalTabsPrefsChanged,
                           base::Unretained(this)));
 

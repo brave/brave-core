@@ -80,7 +80,7 @@ bool VerticalTabController::ShouldShowBraveVerticalTabs() const {
     return false;
   }
 
-  return prefs_->GetBoolean(brave_tabs::kVerticalTabsEnabled);
+  return prefs_->GetBoolean(prefs::kBraveVerticalTabsEnabled);
 }
 
 bool VerticalTabController::SupportsWindowTitleForVerticalTabs() const {
@@ -104,7 +104,7 @@ bool VerticalTabController::ShouldShowWindowTitleForVerticalTabs() const {
     return false;
   }
 
-  return prefs_->GetBoolean(brave_tabs::kVerticalTabsShowTitleOnWindow);
+  return prefs_->GetBoolean(prefs::kVerticalTabsShowTitleOnWindow);
 }
 
 bool VerticalTabController::IsFloatingVerticalTabsEnabled() const {
@@ -125,18 +125,17 @@ bool VerticalTabController::IsFloatingVerticalTabsEnabled() const {
     return true;
   }
 
-  return prefs_->GetBoolean(brave_tabs::kVerticalTabsFloatingEnabled);
+  return prefs_->GetBoolean(prefs::kVerticalTabsFloatingEnabled);
 }
 
 bool VerticalTabController::IsVerticalTabOnRight() const {
-  return prefs_->GetBoolean(brave_tabs::kVerticalTabsOnRight);
+  return prefs_->GetBoolean(prefs::kVerticalTabsOnRight);
 }
 
 bool VerticalTabController::ShouldHideVerticalTabsCompletelyWhenCollapsed()
     const {
   return base::FeatureList::IsEnabled(tabs::kBraveVerticalTabHideCompletely) &&
-         prefs_->GetBoolean(
-             brave_tabs::kVerticalTabsHideCompletelyWhenCollapsed);
+         prefs_->GetBoolean(prefs::kVerticalTabsHideCompletelyWhenCollapsed);
 }
 
 bool VerticalTabController::ShouldShowVerticalTabToggleButton() const {
@@ -144,7 +143,7 @@ bool VerticalTabController::ShouldShowVerticalTabToggleButton() const {
     return false;
   }
 
-  return prefs_->GetBoolean(brave_tabs::kVerticalTabsShowToggleButton);
+  return prefs_->GetBoolean(prefs::kVerticalTabsShowToggleButton);
 }
 
 void VerticalTabController::ListenFullscreenChanges(

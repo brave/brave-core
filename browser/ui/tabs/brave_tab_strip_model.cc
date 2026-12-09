@@ -52,7 +52,7 @@ BraveTabStripModel::BraveTabStripModel(
                               base::Unretained(this)));
     } else {
       brave_vertical_tabs_enabled_.Init(
-          brave_tabs::kVerticalTabsEnabled, profile->GetPrefs(),
+          prefs::kBraveVerticalTabsEnabled, profile->GetPrefs(),
           base::BindRepeating(&BraveTabStripModel::OnTreeTabRelatedPrefChanged,
                               base::Unretained(this)));
     }

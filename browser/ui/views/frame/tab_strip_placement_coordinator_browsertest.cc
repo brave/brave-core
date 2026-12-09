@@ -38,7 +38,7 @@ class TabStripPlacementCoordinatorBrowserTest : public InProcessBrowserTest {
 
   void SetVerticalTabsEnabled(bool enabled) {
     browser()->GetProfile()->GetPrefs()->SetBoolean(
-        brave_tabs::kVerticalTabsEnabled, enabled);
+        prefs::kBraveVerticalTabsEnabled, enabled);
     RunScheduledLayouts();
   }
 };
@@ -66,7 +66,7 @@ IN_PROC_BROWSER_TEST_F(TabStripPlacementCoordinatorBrowserTest,
 IN_PROC_BROWSER_TEST_F(TabStripPlacementCoordinatorBrowserTest,
                        VerticalTabsTeardownDoesNotDangleTabStrip) {
   browser()->GetProfile()->GetPrefs()->SetBoolean(
-      brave_tabs::kVerticalTabsEnabled, true);
+      prefs::kBraveVerticalTabsEnabled, true);
 
   BrowserWindowInterface* second = CreateBrowser(browser()->GetProfile());
   ASSERT_TRUE(second);

@@ -193,7 +193,7 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserFrameViewTest,
   // kVerticalTabsShowTitleOnWindow defaults to true, so explicitly disable it.
   brave::ToggleVerticalTabStrip(gtk_browser);
   gtk_browser->GetProfile()->GetPrefs()->SetBoolean(
-      brave_tabs::kVerticalTabsShowTitleOnWindow, false);
+      prefs::kVerticalTabsShowTitleOnWindow, false);
 
   {
     gfx::Canvas canvas(native_frame->size(), 1.0f, false);
@@ -233,7 +233,7 @@ IN_PROC_BROWSER_TEST_F(
 
   // No title by default on linux.
   EXPECT_FALSE(browser()->GetProfile()->GetPrefs()->GetBoolean(
-      brave_tabs::kVerticalTabsShowTitleOnWindow));
+      prefs::kVerticalTabsShowTitleOnWindow));
   ToggleVerticalTabStrip();
 
   const auto window_corners = frame_view()->GetWindowRoundedCorners();

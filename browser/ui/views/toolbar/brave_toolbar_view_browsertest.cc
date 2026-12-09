@@ -726,24 +726,24 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest,
   ASSERT_TRUE(button);
 
   // By default, vertical tabs is disabled, so button is not visible.
-  EXPECT_FALSE(prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled));
+  EXPECT_FALSE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
   EXPECT_FALSE(button->GetVisible());
 
   // Enable vertical tabs - button should become visible.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
   EXPECT_TRUE(button->GetVisible());
 
   // Disable vertical tabs - button should be hidden again.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled, false);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled, false);
   EXPECT_FALSE(button->GetVisible());
 }
 
 IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest,
                        VerticalTabTogglePlacementRespectsTabsOnRight) {
   auto* prefs = browser()->GetProfile()->GetPrefs();
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
 
-  prefs->SetBoolean(brave_tabs::kVerticalTabsOnRight, false);
+  prefs->SetBoolean(prefs::kVerticalTabsOnRight, false);
   RunScheduledLayouts();
   auto* toggle = toolbar_view_->vertical_tab_toggle_button();
   ASSERT_TRUE(toggle) << "vertical tabs enabled, kVerticalTabsOnRight=false";
@@ -754,7 +754,7 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest,
       << "with kVerticalTabsOnRight=false, toggle should be pinned to child "
          "index 0 (leading toolbar edge), not derived from back button index";
 
-  prefs->SetBoolean(brave_tabs::kVerticalTabsOnRight, true);
+  prefs->SetBoolean(prefs::kVerticalTabsOnRight, true);
   RunScheduledLayouts();
   const auto ix_on_right = toolbar_view_->GetIndexOf(toggle);
   ASSERT_TRUE(ix_on_right.has_value())
@@ -795,13 +795,13 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewRTLTest,
       << "--force-ui-direction=rtl should make IsRTL() true";
 
   auto* prefs = browser()->GetProfile()->GetPrefs();
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
 
   // In RTL, the strip placed by kVerticalTabsOnRight=false is physically on
   // the left; the toolbar mirrors child indices, so a toggle that
   // should appear visually on the left needs to sit at the trailing logical
   // slot (just before the app menu).
-  prefs->SetBoolean(brave_tabs::kVerticalTabsOnRight, false);
+  prefs->SetBoolean(prefs::kVerticalTabsOnRight, false);
   RunScheduledLayouts();
   auto* toggle = toolbar_view_->vertical_tab_toggle_button();
   ASSERT_TRUE(toggle) << "vertical tabs enabled in RTL with on-left pref";
@@ -822,7 +822,7 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewRTLTest,
 
   // In RTL, the strip placed by kVerticalTabsOnRight=true is physically on the
   // right; logical child index 0 mirrors to the visual right edge.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsOnRight, true);
+  prefs->SetBoolean(prefs::kVerticalTabsOnRight, true);
   RunScheduledLayouts();
   const auto ix_rtl_on_right = toolbar_view_->GetIndexOf(toggle);
   ASSERT_TRUE(ix_rtl_on_right.has_value())
@@ -880,8 +880,8 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest,
       << "default state (vertical tabs disabled)";
 
   // Enable vertical tabs, hide title bar.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowTitleOnWindow, false);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
+  prefs->SetBoolean(prefs::kVerticalTabsShowTitleOnWindow, false);
   RunScheduledLayouts();
 
   auto [expected_left, expected_right] =
@@ -897,14 +897,14 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest,
       << "after enabling vertical tabs, hiding title bar";
 
   // Show title bar → padding cleared.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowTitleOnWindow, true);
+  prefs->SetBoolean(prefs::kVerticalTabsShowTitleOnWindow, true);
   RunScheduledLayouts();
   EXPECT_FALSE(toolbar_view_->GetBorder())
       << "after enabling vertical tabs, showing title bar";
 
   // Hide title bar again, then disable vertical tabs → padding cleared.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowTitleOnWindow, false);
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled, false);
+  prefs->SetBoolean(prefs::kVerticalTabsShowTitleOnWindow, false);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled, false);
   RunScheduledLayouts();
   EXPECT_FALSE(toolbar_view_->GetBorder()) << "after disabling vertical tabs";
 }
@@ -945,15 +945,15 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest_WorkspacesEnabled,
   ASSERT_TRUE(button);
 
   // Vertical tabs are off by default — button should be hidden.
-  EXPECT_FALSE(prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled));
+  EXPECT_FALSE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
   EXPECT_FALSE(button->GetVisible());
 
   // Enable vertical tabs — button should become visible.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
   EXPECT_TRUE(button->GetVisible());
 
   // Disable vertical tabs — button should hide again.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled, false);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled, false);
   EXPECT_FALSE(button->GetVisible());
 }
 
@@ -971,8 +971,8 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest_WorkspacesEnabled,
   ASSERT_TRUE(workspaces);
 
   // ---- Tabs on the left (default) ----
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
-  prefs->SetBoolean(brave_tabs::kVerticalTabsOnRight, false);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
+  prefs->SetBoolean(prefs::kVerticalTabsOnRight, false);
   RunScheduledLayouts();
 
   const auto toggle_ix_left = toolbar_view_->GetIndexOf(toggle);
@@ -985,7 +985,7 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest_WorkspacesEnabled,
       << "workspaces button should be immediately after toggle (tabs on left)";
 
   // ---- Tabs on the right ----
-  prefs->SetBoolean(brave_tabs::kVerticalTabsOnRight, true);
+  prefs->SetBoolean(prefs::kVerticalTabsOnRight, true);
   RunScheduledLayouts();
 
   const auto toggle_ix_right = toolbar_view_->GetIndexOf(toggle);
@@ -1000,7 +1000,7 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest_WorkspacesEnabled,
   // ---- Toggle hidden (vertical tabs disabled) ----
   // Both buttons become invisible, but they stay in the hierarchy. The child
   // order must still be maintained so re-enabling snaps back correctly.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled, false);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled, false);
   RunScheduledLayouts();
 
   EXPECT_FALSE(toggle->GetVisible()) << "toggle should be hidden";

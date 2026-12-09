@@ -442,10 +442,10 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, VisualState) {
 
   // Try Expanding / collapsing
   auto* prefs = browser()->GetProfile()->GetOriginalProfile()->GetPrefs();
-  prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed, true);
+  prefs->SetBoolean(prefs::kVerticalTabsCollapsed, true);
   EXPECT_EQ(State::kCollapsed, region_view->state());
   EXPECT_EQ(inset_for_expanded_collapsed, region_view->GetInsets().width());
-  prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed, false);
+  prefs->SetBoolean(prefs::kVerticalTabsCollapsed, false);
   EXPECT_EQ(State::kExpanded, region_view->state());
   EXPECT_EQ(inset_for_expanded_collapsed, region_view->GetInsets().width());
 }
@@ -461,23 +461,23 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest,
   ASSERT_TRUE(region_view);
 
   // Vertical tabs default to expanded. Explicitly turn off floating mode.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsFloatingEnabled, false);
+  prefs->SetBoolean(prefs::kVerticalTabsFloatingEnabled, false);
   ASSERT_EQ(BraveVerticalTabStripRegionView::State::kExpanded,
             region_view->state());
 
   // Hiding the toggle button should force the tab strip to collapse, since
   // there is no other way to expand/collapse it, and should force floating
   // mode on regardless of kVerticalTabsFloatingEnabled.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowToggleButton, false);
+  prefs->SetBoolean(prefs::kVerticalTabsShowToggleButton, false);
   // A hovered cursor may float the strip, so only check it isn't expanded.
   EXPECT_NE(BraveVerticalTabStripRegionView::State::kExpanded,
             region_view->state());
-  EXPECT_TRUE(prefs->GetBoolean(brave_tabs::kVerticalTabsCollapsed));
+  EXPECT_TRUE(prefs->GetBoolean(prefs::kVerticalTabsCollapsed));
   EXPECT_TRUE(
       VerticalTabController::From(browser())->IsFloatingVerticalTabsEnabled());
 
   // Re-showing the toggle button should restore normal floating behavior.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowToggleButton, true);
+  prefs->SetBoolean(prefs::kVerticalTabsShowToggleButton, true);
   EXPECT_FALSE(
       VerticalTabController::From(browser())->IsFloatingVerticalTabsEnabled());
 }
@@ -657,11 +657,11 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, ScrollBarMode) {
   ToggleVerticalTabStrip();
 
   auto* prefs = browser()->GetProfile()->GetPrefs();
-  auto* pref = prefs->FindPreference(brave_tabs::kVerticalTabsShowScrollbar);
+  auto* pref = prefs->FindPreference(prefs::kVerticalTabsShowScrollbar);
 
   // Check if the default value is false
   EXPECT_TRUE(pref && pref->IsDefaultValue());
-  EXPECT_FALSE(prefs->GetBoolean(brave_tabs::kVerticalTabsShowScrollbar));
+  EXPECT_FALSE(prefs->GetBoolean(prefs::kVerticalTabsShowScrollbar));
 
   auto* brave_tab_container = views::AsViewClass<BraveTabContainer>(
       views::AsViewClass<BraveTabStrip>(
@@ -673,7 +673,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, ScrollBarMode) {
             brave_tab_container->GetScrollBarMode());
 
   // Turn on the prefs and checks if scrollbar becomes visible
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowScrollbar, true);
+  prefs->SetBoolean(prefs::kVerticalTabsShowScrollbar, true);
   EXPECT_EQ(views::ScrollView::ScrollBarMode::kEnabled,
             brave_tab_container->GetScrollBarMode());
 
@@ -684,7 +684,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, ScrollBarMode) {
             brave_tab_container->GetScrollBarMode());
 
   // Checks if scrollbar is hidden when the pref is turned off.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowScrollbar, false);
+  prefs->SetBoolean(prefs::kVerticalTabsShowScrollbar, false);
   EXPECT_EQ(views::ScrollView::ScrollBarMode::kHiddenButEnabled,
             brave_tab_container->GetScrollBarMode());
 }
@@ -709,7 +709,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest,
   // Even if the pref is enabled, scrollbar should be disabled in horizontal
   // mode
   auto* prefs = browser()->GetProfile()->GetPrefs();
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowScrollbar, true);
+  prefs->SetBoolean(prefs::kVerticalTabsShowScrollbar, true);
   EXPECT_EQ(views::ScrollView::ScrollBarMode::kDisabled,
             brave_tab_container->GetScrollBarMode());
   EXPECT_FALSE(brave_tab_container->scroll_bar_->GetVisible());
@@ -720,7 +720,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest,
   ToggleVerticalTabStrip();
 
   auto* prefs = browser()->GetProfile()->GetPrefs();
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowScrollbar, true);
+  prefs->SetBoolean(prefs::kVerticalTabsShowScrollbar, true);
 
   auto* brave_tab_container = views::AsViewClass<BraveTabContainer>(
       views::AsViewClass<BraveTabStrip>(
@@ -757,7 +757,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest,
   ToggleVerticalTabStrip();
 
   auto* prefs = browser()->GetProfile()->GetPrefs();
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowScrollbar, true);
+  prefs->SetBoolean(prefs::kVerticalTabsShowScrollbar, true);
 
   auto* brave_tab_container = views::AsViewClass<BraveTabContainer>(
       views::AsViewClass<BraveTabStrip>(
@@ -846,7 +846,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest,
   ToggleVerticalTabStrip();
 
   auto* prefs = browser()->GetProfile()->GetPrefs();
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowScrollbar, true);
+  prefs->SetBoolean(prefs::kVerticalTabsShowScrollbar, true);
 
   auto* brave_tab_container = views::AsViewClass<BraveTabContainer>(
       views::AsViewClass<BraveTabStrip>(
@@ -1071,8 +1071,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest,
 IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, ExpandedState) {
   // Given that kVerticalTabsExpandedStatePerWindow is false,
   auto* prefs = browser()->GetProfile()->GetPrefs();
-  ASSERT_FALSE(
-      prefs->GetBoolean(brave_tabs::kVerticalTabsExpandedStatePerWindow));
+  ASSERT_FALSE(prefs->GetBoolean(prefs::kVerticalTabsExpandedStatePerWindow));
 
   // When clicking the toggle button,
   using State = BraveVerticalTabStripRegionView::State;
@@ -1087,7 +1086,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, ExpandedState) {
       ->button_controller()
       ->NotifyClick();
   EXPECT_EQ(State::kCollapsed, region_view_1->state());
-  EXPECT_TRUE(prefs->GetBoolean(brave_tabs::kVerticalTabsCollapsed));
+  EXPECT_TRUE(prefs->GetBoolean(prefs::kVerticalTabsCollapsed));
 
   // it affects all browsers.
   auto* region_view_2 = BraveBrowserView::GetBrowserViewForBrowser(
@@ -1098,7 +1097,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, ExpandedState) {
   EXPECT_EQ(State::kCollapsed, region_view_2->state());
 
   // Given that kVerticalTabsExpandedStatePerWindow is true,
-  prefs->SetBoolean(brave_tabs::kVerticalTabsExpandedStatePerWindow, true);
+  prefs->SetBoolean(prefs::kVerticalTabsExpandedStatePerWindow, true);
 
   // When clicking the toggle button,
   static_cast<BraveToolbarView*>(browser_view()->toolbar())
@@ -1108,7 +1107,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, ExpandedState) {
 
   // it affects only the browser
   EXPECT_EQ(State::kExpanded, region_view_1->state());
-  EXPECT_FALSE(prefs->GetBoolean(brave_tabs::kVerticalTabsCollapsed));
+  EXPECT_FALSE(prefs->GetBoolean(prefs::kVerticalTabsCollapsed));
   EXPECT_EQ(State::kCollapsed, region_view_2->state());
 
   // Check expanded state is toggled via command.
@@ -1119,7 +1118,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, ExpandedState) {
   EXPECT_EQ(State::kCollapsed, region_view_1->state());
 
   // And new browser should follow the preference.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed, true);
+  prefs->SetBoolean(prefs::kVerticalTabsCollapsed, true);
   auto* region_view_3 = BraveBrowserView::GetBrowserViewForBrowser(
                             CreateBrowserWindow(BrowserWindowCreateParams(
                                 browser()->GetProfile(), true)))
@@ -1131,8 +1130,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, ExpandedState) {
 IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, ExpandedWidth) {
   // Given that kVerticalTabsExpandedStatePerWindow is false,
   auto* prefs = browser()->GetProfile()->GetPrefs();
-  ASSERT_FALSE(
-      prefs->GetBoolean(brave_tabs::kVerticalTabsExpandedStatePerWindow));
+  ASSERT_FALSE(prefs->GetBoolean(prefs::kVerticalTabsExpandedStatePerWindow));
 
   // When setting the expanded width,
   using State = BraveVerticalTabStripRegionView::State;
@@ -1144,7 +1142,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, ExpandedWidth) {
 
   region_view_1->SetExpandedWidth(100);
   EXPECT_EQ(100, region_view_1->expanded_width_);
-  EXPECT_EQ(100, prefs->GetValue(brave_tabs::kVerticalTabsExpandedWidth));
+  EXPECT_EQ(100, prefs->GetValue(prefs::kVerticalTabsExpandedWidth));
 
   // it affects all browsers.
   auto* region_view_2 = BraveBrowserView::GetBrowserViewForBrowser(
@@ -1155,18 +1153,18 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, ExpandedWidth) {
   EXPECT_EQ(100, region_view_2->expanded_width_);
 
   // Given that kVerticalTabsExpandedStatePerWindow is true,
-  prefs->SetBoolean(brave_tabs::kVerticalTabsExpandedStatePerWindow, true);
+  prefs->SetBoolean(prefs::kVerticalTabsExpandedStatePerWindow, true);
 
   // When clicking the toggle button,
   region_view_1->SetExpandedWidth(200);
 
   // it affects only the browser
   EXPECT_EQ(200, region_view_1->expanded_width_);
-  EXPECT_EQ(200, prefs->GetValue(brave_tabs::kVerticalTabsExpandedWidth));
+  EXPECT_EQ(200, prefs->GetValue(prefs::kVerticalTabsExpandedWidth));
   EXPECT_EQ(100, region_view_2->expanded_width_);
 
   // And new browser should follow the preference.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed, true);
+  prefs->SetBoolean(prefs::kVerticalTabsCollapsed, true);
   auto* region_view_3 = BraveBrowserView::GetBrowserViewForBrowser(
                             CreateBrowserWindow(BrowserWindowCreateParams(
                                 browser()->GetProfile(), true)))
@@ -1918,13 +1916,13 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest,
   // collapsing only changes the tab strip width, so the max scroll offset
   // stays the same and no clamping should happen.
   auto* prefs = browser()->GetProfile()->GetPrefs();
-  prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed, true);
+  prefs->SetBoolean(prefs::kVerticalTabsCollapsed, true);
   browser_view()->horizontal_tab_strip_for_testing()->StopAnimating();
   InvalidateAndRunLayoutForVerticalTabStrip();
   EXPECT_EQ(scroll_offset, brave_tab_container->GetScrollOffsetForTesting());
 
   // Expanding the tab strip shouldn't reset the scroll offset either.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed, false);
+  prefs->SetBoolean(prefs::kVerticalTabsCollapsed, false);
   browser_view()->horizontal_tab_strip_for_testing()->StopAnimating();
   InvalidateAndRunLayoutForVerticalTabStrip();
   EXPECT_EQ(scroll_offset, brave_tab_container->GetScrollOffsetForTesting());
@@ -2121,14 +2119,14 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest,
     /* Manipulate size and state */                                          \
     auto* prefs = browser()->GetProfile()->GetOriginalProfile()->GetPrefs(); \
     browser_view()->Maximize();                                              \
-    prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed, true);             \
-    prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed, false);            \
-    prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed, true);             \
+    prefs->SetBoolean(prefs::kVerticalTabsCollapsed, true);                  \
+    prefs->SetBoolean(prefs::kVerticalTabsCollapsed, false);                 \
+    prefs->SetBoolean(prefs::kVerticalTabsCollapsed, true);                  \
                                                                              \
     browser_view()->Restore();                                               \
-    prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed, true);             \
-    prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed, false);            \
-    prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed, true);             \
+    prefs->SetBoolean(prefs::kVerticalTabsCollapsed, true);                  \
+    prefs->SetBoolean(prefs::kVerticalTabsCollapsed, false);                 \
+    prefs->SetBoolean(prefs::kVerticalTabsCollapsed, true);                  \
                                                                              \
     /* Get back to horizontal tab strip - there shouldn't be crash */        \
     ToggleVerticalTabStrip();                                                \
@@ -2213,12 +2211,12 @@ class VerticalTabStripScrollBarFlagTest : public VerticalTabStripBrowserTest {
 
 IN_PROC_BROWSER_TEST_F(VerticalTabStripScrollBarFlagTest, MigrationTest) {
   auto* prefs = browser()->GetProfile()->GetPrefs();
-  auto* pref = prefs->FindPreference(brave_tabs::kVerticalTabsShowScrollbar);
+  auto* pref = prefs->FindPreference(prefs::kVerticalTabsShowScrollbar);
   ASSERT_TRUE(pref);
 
   // Check if pref is set to true when user turned on the feature flag.
   EXPECT_FALSE(pref->IsDefaultValue());
-  EXPECT_TRUE(prefs->GetBoolean(brave_tabs::kVerticalTabsShowScrollbar));
+  EXPECT_TRUE(prefs->GetBoolean(prefs::kVerticalTabsShowScrollbar));
 }
 
 class VerticalTabStripHideCompletelyTest : public VerticalTabStripBrowserTest {
@@ -2230,7 +2228,7 @@ class VerticalTabStripHideCompletelyTest : public VerticalTabStripBrowserTest {
 
   void SetHideCompletelyWhenCollapsed(bool hide) {
     browser()->GetProfile()->GetPrefs()->SetBoolean(
-        brave_tabs::kVerticalTabsHideCompletelyWhenCollapsed, hide);
+        prefs::kVerticalTabsHideCompletelyWhenCollapsed, hide);
   }
 
   void SetUpOnMainThread() override {
@@ -2448,7 +2446,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, VerticalTabLayoutInRTL) {
   EXPECT_LE(vertical_tab_bounds.right(), contents_bounds_in_screen.x());
 
   // --- Tab strip on right (kVerticalTabsOnRight = true) ---
-  prefs->SetBoolean(brave_tabs::kVerticalTabsOnRight, true);
+  prefs->SetBoolean(prefs::kVerticalTabsOnRight, true);
   ASSERT_TRUE(VerticalTabController::From(browser())->IsVerticalTabOnRight());
 
   // Put sidebar on left to make vertical alone on right-side.
@@ -2494,7 +2492,7 @@ class UpstreamVerticalTabsTest : public InProcessBrowserTest {
 
   void SetHideCompletelyWhenCollapsed(bool hide) {
     browser()->GetProfile()->GetPrefs()->SetBoolean(
-        brave_tabs::kVerticalTabsHideCompletelyWhenCollapsed, hide);
+        prefs::kVerticalTabsHideCompletelyWhenCollapsed, hide);
   }
 
   void RequestCollapseAndLayout(bool collapse) {
@@ -2533,8 +2531,7 @@ IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsTest,
   auto* new_controller =
       tabs::VerticalTabStripStateController::From(new_browser);
   ASSERT_TRUE(new_controller);
-  ASSERT_FALSE(
-      prefs->GetBoolean(brave_tabs::kVerticalTabsExpandedStatePerWindow));
+  ASSERT_FALSE(prefs->GetBoolean(prefs::kVerticalTabsExpandedStatePerWindow));
   ASSERT_FALSE(state_controller()->IsCollapsed());
   ASSERT_FALSE(new_controller->IsCollapsed());
 
@@ -2549,7 +2546,7 @@ IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsTest,
   EXPECT_FALSE(state_controller()->IsCollapsed());
 
   // Per window: states are independent.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsExpandedStatePerWindow, true);
+  prefs->SetBoolean(prefs::kVerticalTabsExpandedStatePerWindow, true);
   state_controller()->RequestCollapse(true);
   EXPECT_TRUE(state_controller()->IsCollapsed());
   EXPECT_FALSE(new_controller->IsCollapsed());
@@ -2563,14 +2560,14 @@ IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsTest, ShowToggleButtonPref) {
   auto* collapse_button = region_view()->GetTopContainer()->GetCollapseButton();
   ASSERT_TRUE(collapse_button);
 
-  EXPECT_TRUE(prefs->GetBoolean(brave_tabs::kVerticalTabsShowToggleButton));
+  EXPECT_TRUE(prefs->GetBoolean(prefs::kVerticalTabsShowToggleButton));
   EXPECT_TRUE(collapse_button->GetVisible());
 
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowToggleButton, false);
+  prefs->SetBoolean(prefs::kVerticalTabsShowToggleButton, false);
   EXPECT_FALSE(collapse_button->GetVisible());
   EXPECT_TRUE(state_controller()->IsExpandOnHoverEnabled());
 
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowToggleButton, true);
+  prefs->SetBoolean(prefs::kVerticalTabsShowToggleButton, true);
   EXPECT_TRUE(collapse_button->GetVisible());
 }
 
@@ -2647,17 +2644,17 @@ IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsTest, ShowScrollBarPref) {
   using Mode = views::ScrollView::ScrollBarMode;
 
   // Hidden by default.
-  ASSERT_FALSE(prefs->GetBoolean(brave_tabs::kVerticalTabsShowScrollbar));
+  ASSERT_FALSE(prefs->GetBoolean(prefs::kVerticalTabsShowScrollbar));
   for (auto* scroll_view : scroll_views) {
     EXPECT_EQ(Mode::kHiddenButEnabled, scroll_view->GetVerticalScrollBarMode());
   }
 
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowScrollbar, true);
+  prefs->SetBoolean(prefs::kVerticalTabsShowScrollbar, true);
   for (auto* scroll_view : scroll_views) {
     EXPECT_EQ(Mode::kEnabled, scroll_view->GetVerticalScrollBarMode());
   }
 
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowScrollbar, false);
+  prefs->SetBoolean(prefs::kVerticalTabsShowScrollbar, false);
   for (auto* scroll_view : scroll_views) {
     EXPECT_EQ(Mode::kHiddenButEnabled, scroll_view->GetVerticalScrollBarMode());
   }
@@ -2673,7 +2670,7 @@ IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsTest, ShowTitleOnWindowPref) {
   auto* vtc = VerticalTabController::From(browser());
   ASSERT_FALSE(vtc->ShouldShowBraveVerticalTabs());
 
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowTitleOnWindow, true);
+  prefs->SetBoolean(prefs::kVerticalTabsShowTitleOnWindow, true);
   EXPECT_TRUE(vtc->ShouldShowWindowTitleForVerticalTabs());
   EXPECT_TRUE(browser_view->ShouldShowWindowTitle());
 #if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
@@ -2686,7 +2683,7 @@ IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsTest, ShowTitleOnWindowPref) {
   EXPECT_EQ(top_inset_with_title, widget->client_view()->y());
 #endif
 
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowTitleOnWindow, false);
+  prefs->SetBoolean(prefs::kVerticalTabsShowTitleOnWindow, false);
   EXPECT_FALSE(vtc->ShouldShowWindowTitleForVerticalTabs());
   EXPECT_FALSE(browser_view->ShouldShowWindowTitle());
 #if BUILDFLAG(IS_MAC) || BUILDFLAG(IS_WIN)
@@ -2699,7 +2696,7 @@ IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsTest, ShowTitleOnWindowPref) {
 #endif
 
   // Horizontal tabs never show the title area.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowTitleOnWindow, true);
+  prefs->SetBoolean(prefs::kVerticalTabsShowTitleOnWindow, true);
   state_controller()->SetVerticalTabsEnabled(false);
   EXPECT_FALSE(vtc->ShouldShowWindowTitleForVerticalTabs());
 }
@@ -2729,8 +2726,8 @@ class UpstreamVerticalTabsPositionTest : public UpstreamVerticalTabsTest {
   }
 
   void SetOnRight(bool on_right) {
-    browser()->GetProfile()->GetPrefs()->SetBoolean(
-        brave_tabs::kVerticalTabsOnRight, on_right);
+    browser()->GetProfile()->GetPrefs()->SetBoolean(prefs::kVerticalTabsOnRight,
+                                                    on_right);
     LayoutNow();
   }
 
@@ -2805,7 +2802,7 @@ IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsPositionTest,
     SCOPED_TRACE(on_right ? "right" : "left");
     SetOnRight(on_right);
 
-    prefs->SetBoolean(brave_tabs::kVerticalTabsShowTitleOnWindow, true);
+    prefs->SetBoolean(prefs::kVerticalTabsShowTitleOnWindow, true);
     LayoutNow();
     EXPECT_EQ(CustomCornersBackground::CornerType::kSquare,
               top_corner_type(on_right));
@@ -2832,7 +2829,7 @@ IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsPositionTest,
       EXPECT_GT(top_corner->bounds().right(), region->bounds().right());
     }
 
-    prefs->SetBoolean(brave_tabs::kVerticalTabsShowTitleOnWindow, false);
+    prefs->SetBoolean(prefs::kVerticalTabsShowTitleOnWindow, false);
     LayoutNow();
     // Without the title bar, the strip is at the window's top edge. Note that
     // a trailing strip below trailing caption buttons stays square.
@@ -2976,7 +2973,7 @@ class VerticalTabStripFocusModeTest : public VerticalTabStripBrowserTest {
 
   void SetCollapsedPref(bool collapsed) {
     browser()->GetProfile()->GetOriginalProfile()->GetPrefs()->SetBoolean(
-        brave_tabs::kVerticalTabsCollapsed, collapsed);
+        prefs::kVerticalTabsCollapsed, collapsed);
   }
 
  private:

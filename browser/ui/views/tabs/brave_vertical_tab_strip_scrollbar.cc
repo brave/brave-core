@@ -27,7 +27,7 @@ class BraveVerticalTabStripScrollBar : public VerticalTabStripScrollBar {
       PrefService* prefs)
       : VerticalTabStripScrollBar(state_controller) {
     show_scroll_bar_.Init(
-        brave_tabs::kVerticalTabsShowScrollbar, prefs,
+        prefs::kVerticalTabsShowScrollbar, prefs,
         base::BindRepeating(&BraveVerticalTabStripScrollBar::OnPrefChanged,
                             base::Unretained(this)));
   }

@@ -116,7 +116,7 @@ BraveTabContainer::BraveTabContainer(
   }
 
   show_vertical_tabs_.Init(
-      brave_tabs::kVerticalTabsEnabled, prefs,
+      prefs::kBraveVerticalTabsEnabled, prefs,
       base::BindRepeating(&BraveTabContainer::UpdateLayoutOrientation,
                           base::Unretained(this)));
   if (base::FeatureList::IsEnabled(tabs::kBraveTreeTab)) {
@@ -126,11 +126,11 @@ BraveTabContainer::BraveTabContainer(
                             base::Unretained(this)));
   }
   should_show_scroll_bar_.Init(
-      brave_tabs::kVerticalTabsShowScrollbar, prefs,
+      prefs::kVerticalTabsShowScrollbar, prefs,
       base::BindRepeating(&BraveTabContainer::UpdateScrollBarVisibility,
                           base::Unretained(this)));
   floating_mode_pref_.Init(
-      brave_tabs::kVerticalTabsFloatingEnabled, prefs,
+      prefs::kVerticalTabsFloatingEnabled, prefs,
       base::BindRepeating(&BraveTabContainer::UpdateScrollBarVisibility,
                           base::Unretained(this)));
 

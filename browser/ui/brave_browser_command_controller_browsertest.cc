@@ -963,7 +963,7 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
   EXPECT_TRUE(ImmersiveModeController::From(browser())->IsEnabled());
   command_controller->ExecuteCommand(IDC_TOGGLE_VERTICAL_TABS);
   EXPECT_TRUE(wait_for_toast(ToastId::kTabStripSwitchDelayedVertical));
-  EXPECT_FALSE(prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled));
+  EXPECT_FALSE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
   EXPECT_FALSE(vtc->ShouldShowBraveVerticalTabs());
 
   // Toggling again repeats the same request rather than cancelling it, as
@@ -971,11 +971,11 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
   command_controller->ExecuteCommand(IDC_TOGGLE_VERTICAL_TABS);
   EXPECT_EQ(ToastId::kTabStripSwitchDelayedVertical,
             toast_controller->GetCurrentToastId());
-  EXPECT_FALSE(prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled));
+  EXPECT_FALSE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
 
   // The pending switch is applied when the window leaves fullscreen.
   set_fullscreen(false);
-  EXPECT_TRUE(prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled));
+  EXPECT_TRUE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
   EXPECT_TRUE(vtc->ShouldShowBraveVerticalTabs());
 
   // Same the other way around. Immersive fullscreen isn't used with vertical
@@ -984,10 +984,10 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserCommandControllerTest,
   EXPECT_FALSE(ImmersiveModeController::From(browser())->IsEnabled());
   command_controller->ExecuteCommand(IDC_TOGGLE_VERTICAL_TABS);
   EXPECT_TRUE(wait_for_toast(ToastId::kTabStripSwitchDelayedHorizontal));
-  EXPECT_TRUE(prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled));
+  EXPECT_TRUE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
   EXPECT_TRUE(vtc->ShouldShowBraveVerticalTabs());
   set_fullscreen(false);
-  EXPECT_FALSE(prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled));
+  EXPECT_FALSE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
   EXPECT_FALSE(vtc->ShouldShowBraveVerticalTabs());
 }
 
@@ -1019,13 +1019,13 @@ IN_PROC_BROWSER_TEST_F(BraveAppearanceTabsFullscreenWebUITest,
     return toast_controller->GetCurrentToastId() ==
            ToastId::kTabStripSwitchDelayedVertical;
   }));
-  EXPECT_FALSE(prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled));
+  EXPECT_FALSE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
 
   // The switch is applied once the window leaves fullscreen.
   ui_test_utils::ToggleFullscreenModeAndWait(browser());
   ASSERT_FALSE(BrowserWindow::FromBrowser(browser())->IsFullscreen());
   EXPECT_TRUE(base::test::RunUntil(
-      [&] { return prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled); }));
+      [&] { return prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled); }));
 }
 #endif
 

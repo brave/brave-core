@@ -301,7 +301,7 @@ void BraveToolbarView::Init() {
                           base::Unretained(this)));
 
   if (SupportsBraveVerticalTabs(browser_)) {
-    show_vertical_tabs_.Init(brave_tabs::kVerticalTabsEnabled,
+    show_vertical_tabs_.Init(prefs::kBraveVerticalTabsEnabled,
                              profile->GetPrefs(),
                              base::BindRepeating(
                                  [](BraveToolbarView* self) {
@@ -313,20 +313,20 @@ void BraveToolbarView::Init() {
                                  },
                                  base::Unretained(this)));
     show_title_bar_on_vertical_tabs_.Init(
-        brave_tabs::kVerticalTabsShowTitleOnWindow,
+        prefs::kVerticalTabsShowTitleOnWindow,
         profile->GetOriginalProfile()->GetPrefs(),
         base::BindRepeating(&BraveToolbarView::UpdateHorizontalPadding,
                             base::Unretained(this)));
     vertical_tabs_collapsed_.Init(
-        brave_tabs::kVerticalTabsCollapsed, profile->GetPrefs(),
+        prefs::kVerticalTabsCollapsed, profile->GetPrefs(),
         base::BindRepeating(&BraveToolbarView::UpdateVerticalTabToggleState,
                             base::Unretained(this)));
     vertical_tabs_on_right_.Init(
-        brave_tabs::kVerticalTabsOnRight, profile->GetPrefs(),
+        prefs::kVerticalTabsOnRight, profile->GetPrefs(),
         base::BindRepeating(&BraveToolbarView::UpdateVerticalTabTogglePlacement,
                             base::Unretained(this)));
     show_vertical_tab_toggle_button_.Init(
-        brave_tabs::kVerticalTabsShowToggleButton, profile->GetPrefs(),
+        prefs::kVerticalTabsShowToggleButton, profile->GetPrefs(),
         base::BindRepeating(
             &BraveToolbarView::UpdateVerticalTabToggleVisibility,
             base::Unretained(this)));

@@ -23,12 +23,8 @@ inline constexpr char kPinShareMenuButton[] = "brave.pin_share_menu_button";
 // address bar.
 inline constexpr char kPinPwaInstallButton[] = "browser.pin_pwa_install_button";
 #endif  // defined(TOOLKIT_VIEWS)
-}  // namespace prefs
 
 #if !BUILDFLAG(IS_ANDROID)
-// TODO(https://github.com/brave/brave-browser/issues/58988)
-// Use namespace prefs for consistency with other vertical tab pref names
-namespace brave_tabs {
 // A boolean specifying whether vertical tabs should be hidden completely when
 // collapsed.
 inline constexpr char kVerticalTabsHideCompletelyWhenCollapsed[] =
@@ -43,7 +39,7 @@ inline constexpr char kVerticalTabsOnRight[] =
 inline constexpr char kVerticalTabsShowToggleButton[] =
     "brave.tabs.vertical_tabs_show_toggle_button";
 
-inline constexpr char kVerticalTabsEnabled[] =
+inline constexpr char kBraveVerticalTabsEnabled[] =
     "brave.tabs.vertical_tabs_enabled";
 
 inline constexpr char kVerticalTabsCollapsed[] =
@@ -63,9 +59,8 @@ inline constexpr char kVerticalTabsExpandedWidth[] =
 
 inline constexpr char kVerticalTabsShowScrollbar[] =
     "brave.tabs.vertical_tabs_show_scrollbar";
-
-}  // namespace brave_tabs
 #endif  // !BUILDFLAG(IS_ANDROID)
+}  // namespace prefs
 
 #include <chrome/common/pref_names.h>  // IWYU pragma: export
 

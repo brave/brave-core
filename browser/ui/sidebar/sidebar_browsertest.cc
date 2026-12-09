@@ -663,7 +663,7 @@ class SidebarBrowserTestWithVerticalTabs : public SidebarBrowserTest {
   }
 
   void SetVerticalTabOnRight(bool on_right) {
-    GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsOnRight, on_right);
+    GetPrefs()->SetBoolean(prefs::kVerticalTabsOnRight, on_right);
     RunScheduledLayouts();
   }
 
@@ -767,9 +767,8 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWithVerticalTabs,
   SetVerticalTabOnRight(false);
   SetSidebarOnRight(false);
 
-  GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsHideCompletelyWhenCollapsed,
-                         true);
-  GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsCollapsed, true);
+  GetPrefs()->SetBoolean(prefs::kVerticalTabsHideCompletelyWhenCollapsed, true);
+  GetPrefs()->SetBoolean(prefs::kVerticalTabsCollapsed, true);
   RunScheduledLayouts();
   ASSERT_EQ(0, GetVerticalTabStripWidth());
 
@@ -780,10 +779,10 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWithVerticalTabs,
 // width from them, so it covers where the sidebar's hot corner sits at rest.
 IN_PROC_BROWSER_TEST_F(SidebarBrowserTestWithVerticalTabs,
                        HotCornerYieldsToFloatedOpenVerticalTabStripTest) {
-  GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsFloatingEnabled, true);
-  GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsHideCompletelyWhenCollapsed,
+  GetPrefs()->SetBoolean(prefs::kVerticalTabsFloatingEnabled, true);
+  GetPrefs()->SetBoolean(prefs::kVerticalTabsHideCompletelyWhenCollapsed,
                          false);
-  GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsCollapsed, true);
+  GetPrefs()->SetBoolean(prefs::kVerticalTabsCollapsed, true);
 
   for (const bool on_right : {false, true}) {
     SCOPED_TRACE(on_right ? "both on right" : "both on left");
@@ -1720,7 +1719,7 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, PanelPositionTest) {
 
   // --- VT and sidebar on the same right side (VT right, sidebar right).
   prefs->SetBoolean(prefs::kSidePanelHorizontalAlignment, true);
-  prefs->SetBoolean(brave_tabs::kVerticalTabsOnRight, true);
+  prefs->SetBoolean(prefs::kVerticalTabsOnRight, true);
   ASSERT_TRUE(VerticalTabController::From(browser())->IsVerticalTabOnRight());
   RunScheduledLayouts();
 
@@ -2632,7 +2631,7 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, SidebarButtonsStayWithinClipBounds) {
                                    sidebar_on_left, vtab_on_right));
 
       prefs->SetBoolean(prefs::kSidePanelHorizontalAlignment, !sidebar_on_left);
-      prefs->SetBoolean(brave_tabs::kVerticalTabsOnRight, vtab_on_right);
+      prefs->SetBoolean(prefs::kVerticalTabsOnRight, vtab_on_right);
       RunScheduledLayouts();
       ASSERT_EQ(sidebar_on_left, IsSidebarUIOnLeft());
       ASSERT_TRUE(GetSidebarContainerView()->IsSidebarVisible());

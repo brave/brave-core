@@ -270,7 +270,7 @@ class SharedPinnedTreeTabServiceBrowserTest
 IN_PROC_BROWSER_TEST_F(SharedPinnedTreeTabServiceBrowserTest,
                        UnpinSharedTabViaContextMenu_KeepsTabAndRemovesDummy) {
   auto* prefs = browser()->GetProfile()->GetPrefs();
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
   prefs->SetBoolean(brave_tabs::kTreeTabsEnabled, true);
 
   auto* model = browser()->tab_strip_model();
@@ -306,7 +306,7 @@ IN_PROC_BROWSER_TEST_F(
     SharedPinnedTreeTabServiceBrowserTest,
     ActivateBrowserBeforeUnpinIsHandled_DoesNotAddStrayDummy) {
   auto* prefs = browser()->GetProfile()->GetPrefs();
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
   prefs->SetBoolean(brave_tabs::kTreeTabsEnabled, true);
 
   auto* model = browser()->tab_strip_model();
