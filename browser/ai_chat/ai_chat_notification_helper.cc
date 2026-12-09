@@ -41,7 +41,8 @@ namespace {
 constexpr char kAIChatNotificationIdPrefix[] = "ai_chat.";
 constexpr char kAIChatNotifierId[] = "brave.ai_chat";
 
-// macOS shows notification images at 32pt; padding draws the logo at 24pt.
+// Every platform gets the logo padded to 36 of 48 DIPs. macOS scales the image
+// into a 32pt slot, which draws the logo at 24pt.
 constexpr int kIconImageSize = 48;
 constexpr int kIconSize = 36;
 
