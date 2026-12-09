@@ -197,7 +197,7 @@ class AIChatDatabaseTest : public testing::Test,
         GURL("https://example.com/page"), 62, history[0]->uuid.value(), false));
     auto metadata = mojom::Conversation::New(
         conversation_uuid, "title", base::Time::Now(), true, std::nullopt, 0, 0,
-        false, std::move(associated_content));
+        false, std::nullopt, std::move(associated_content));
 
     CHECK(db_->AddConversation(std::move(metadata), {"Page contents"},
                                history[0]->Clone()));
@@ -286,7 +286,7 @@ TEST_P(AIChatDatabaseTest, AddAndGetConversationAndEntries) {
     }
     const mojom::ConversationPtr metadata = mojom::Conversation::New(
         uuid, "title", now - base::Hours(2), true, std::nullopt, 0, 0, false,
-        std::move(associated_content));
+        std::nullopt, std::move(associated_content));
 
     EXPECT_TRUE(db_->AddConversation(
         metadata->Clone(),
@@ -482,7 +482,7 @@ TEST_P(AIChatDatabaseTest, ConversationThreadEntries) {
   const std::string uuid = "thread_test";
   mojom::ConversationPtr metadata = mojom::Conversation::New(
       uuid, "thread test", base::Time::Now(), true, std::nullopt, 0, 0, false,
-      std::vector<mojom::AssociatedContentPtr>());
+      std::nullopt, std::vector<mojom::AssociatedContentPtr>());
 
   auto history = CreateSampleChatHistory(2u);
   EXPECT_TRUE(db_->AddConversation(metadata->Clone(), {}, history[0]->Clone()));
@@ -541,7 +541,7 @@ TEST_P(AIChatDatabaseTest, DeleteConversationEntryRemovesOriginatingThreads) {
   const std::string uuid = "thread_cascade_delete";
   mojom::ConversationPtr metadata = mojom::Conversation::New(
       uuid, "thread cascade delete", base::Time::Now(), true, std::nullopt, 0,
-      0, false, std::vector<mojom::AssociatedContentPtr>());
+      0, false, std::nullopt, std::vector<mojom::AssociatedContentPtr>());
 
   // Two root question/answer pairs, with a thread branching off each answer.
   auto root_history = CreateSampleChatHistory(2u);
@@ -618,7 +618,7 @@ TEST_P(AIChatDatabaseTest, WebSourcesEvent) {
   const GURL page_url = GURL("https://example.com/page");
   mojom::ConversationPtr metadata = mojom::Conversation::New(
       uuid, "title", base::Time::Now() - base::Hours(2), true, std::nullopt, 0,
-      0, false, std::vector<mojom::AssociatedContentPtr>());
+      0, false, std::nullopt, std::vector<mojom::AssociatedContentPtr>());
 
   // Test 2 entries to verify they are recorded against different entries
   auto history = CreateSampleChatHistory(2u);
@@ -669,7 +669,7 @@ TEST_P(AIChatDatabaseTest, WebSourcesEvent_Invalid) {
   const GURL page_url = GURL("https://example.com/page");
   mojom::ConversationPtr metadata = mojom::Conversation::New(
       uuid, "title", base::Time::Now() - base::Hours(2), true, std::nullopt, 0,
-      0, false, std::vector<mojom::AssociatedContentPtr>());
+      0, false, std::nullopt, std::vector<mojom::AssociatedContentPtr>());
 
   // Test 2 entries to verify they are recorded against different entries. Make
   // some entries invalid to verify they are not persisted.
@@ -731,7 +731,7 @@ TEST_P(AIChatDatabaseTest, ToolUseEvent) {
   const GURL page_url = GURL("https://example.com/page");
   mojom::ConversationPtr metadata = mojom::Conversation::New(
       uuid, "title", base::Time::Now() - base::Hours(2), true, std::nullopt, 0,
-      0, false, std::vector<mojom::AssociatedContentPtr>());
+      0, false, std::nullopt, std::vector<mojom::AssociatedContentPtr>());
 
   // Test 2 entries to verify they are recorded against different entries
   auto history = CreateSampleChatHistory(2u);
@@ -819,7 +819,7 @@ TEST_P(AIChatDatabaseTest, ToolUseEvent_Invalid) {
   const GURL page_url = GURL("https://example.com/page");
   mojom::ConversationPtr metadata = mojom::Conversation::New(
       uuid, "title", base::Time::Now() - base::Hours(2), true, std::nullopt, 0,
-      0, false, std::vector<mojom::AssociatedContentPtr>());
+      0, false, std::nullopt, std::vector<mojom::AssociatedContentPtr>());
 
   // Test 2 entries to verify they are recorded against different entries. Make
   // some entries invalid to verify they are not persisted.
@@ -902,7 +902,7 @@ TEST_P(AIChatDatabaseTest, InlineSearchEvent) {
   const std::string uuid = "first";
   mojom::ConversationPtr metadata = mojom::Conversation::New(
       uuid, "title", base::Time::Now() - base::Hours(2), true, std::nullopt, 0,
-      0, false, std::vector<mojom::AssociatedContentPtr>());
+      0, false, std::nullopt, std::vector<mojom::AssociatedContentPtr>());
 
   // Test 2 entries to verify they are recorded against different entries
   auto history = CreateSampleChatHistory(2u);
@@ -931,7 +931,7 @@ TEST_P(AIChatDatabaseTest, InlineSearchEvent_Invalid) {
   const std::string uuid = "first";
   mojom::ConversationPtr metadata = mojom::Conversation::New(
       uuid, "title", base::Time::Now() - base::Hours(2), true, std::nullopt, 0,
-      0, false, std::vector<mojom::AssociatedContentPtr>());
+      0, false, std::nullopt, std::vector<mojom::AssociatedContentPtr>());
 
   auto history = CreateSampleChatHistory(1u);
   // Invalid: empty query should not be persisted
@@ -957,7 +957,7 @@ TEST_P(AIChatDatabaseTest, MixedEvents) {
   const GURL page_url = GURL("https://example.com/page");
   mojom::ConversationPtr metadata = mojom::Conversation::New(
       uuid, "title", base::Time::Now() - base::Hours(2), true, std::nullopt, 0,
-      0, false, std::vector<mojom::AssociatedContentPtr>());
+      0, false, std::nullopt, std::vector<mojom::AssociatedContentPtr>());
 
   // Test a mix of completion, sources, and tool use events
   // and verify the order is
@@ -1069,7 +1069,7 @@ TEST_P(AIChatDatabaseTest, UploadFile) {
   constexpr char kUUID[] = "upload_file_uuid";
   mojom::ConversationPtr metadata = mojom::Conversation::New(
       kUUID, "title", base::Time::Now() - base::Hours(2), true, std::nullopt, 0,
-      0, false, std::vector<mojom::AssociatedContentPtr>());
+      0, false, std::nullopt, std::vector<mojom::AssociatedContentPtr>());
   auto history = CreateSampleChatHistory(2u, 0, 3u);
 
   EXPECT_TRUE(db_->AddConversation(metadata->Clone(), {}, history[0]->Clone()));
@@ -1116,7 +1116,7 @@ TEST_P(AIChatDatabaseTest, UpdateUploadedFiles) {
   constexpr char kUUID[] = "update_uploaded_files_uuid";
   mojom::ConversationPtr metadata = mojom::Conversation::New(
       kUUID, "title", base::Time::Now() - base::Hours(2), true, std::nullopt, 0,
-      0, false, std::vector<mojom::AssociatedContentPtr>());
+      0, false, std::nullopt, std::vector<mojom::AssociatedContentPtr>());
   // Two question and answer pairs, each question with one uploaded image.
   auto history = CreateSampleChatHistory(2u, 0, 1u);
   ASSERT_EQ(history.size(), 4u);
@@ -1147,7 +1147,7 @@ TEST_P(AIChatDatabaseTest, UpdateUploadedFilesEncryptionFailureKeepsFiles) {
   constexpr char kUUID[] = "update_uploaded_files_failure_uuid";
   mojom::ConversationPtr metadata = mojom::Conversation::New(
       kUUID, "title", base::Time::Now(), true, std::nullopt, 0, 0, false,
-      std::vector<mojom::AssociatedContentPtr>());
+      std::nullopt, std::vector<mojom::AssociatedContentPtr>());
   // One question and answer pair, the question with one uploaded image.
   const auto history = CreateSampleChatHistory(1u, 0, 1u);
   ASSERT_TRUE(db_->AddConversation(metadata->Clone(), {}, history[0]->Clone()));
@@ -1178,7 +1178,7 @@ TEST_P(AIChatDatabaseTest, UpdateConversationTitle) {
     const std::string updated_title = "updated title";
     mojom::ConversationPtr metadata = mojom::Conversation::New(
         uuid, initial_title, base::Time::Now(), true, std::nullopt, 0, 0, false,
-        std::vector<mojom::AssociatedContentPtr>());
+        std::nullopt, std::vector<mojom::AssociatedContentPtr>());
 
     // Persist the first entry (and get the response ready)
     const auto history = CreateSampleChatHistory(1u);
@@ -1219,7 +1219,7 @@ TEST_P(AIChatDatabaseTest, UpdateConversationModelKey) {
     }
     mojom::ConversationPtr metadata = mojom::Conversation::New(
         uuid, "title", base::Time::Now(), true, initial_model_key, 0, 0, false,
-        std::vector<mojom::AssociatedContentPtr>());
+        std::nullopt, std::vector<mojom::AssociatedContentPtr>());
 
     // Persist the first entry (and get the response ready)
     const auto history = CreateSampleChatHistory(1u);
@@ -1245,6 +1245,37 @@ TEST_P(AIChatDatabaseTest, UpdateConversationModelKey) {
   }
 }
 
+TEST_P(AIChatDatabaseTest, UpdateConversationPinnedTime_PersistsAcrossReopen) {
+  const std::string uuid = "for_conversation_pinned_time";
+  mojom::ConversationPtr metadata = mojom::Conversation::New();
+  metadata->uuid = uuid;
+  metadata->title = "title";
+  ASSERT_TRUE(db_->AddConversation(std::move(metadata), {},
+                                   CreateSampleChatHistory(1u)[0]->Clone()));
+  auto conversations = db_->GetAllConversations();
+  auto* conversation = GetConversation(FROM_HERE, conversations, uuid);
+  ASSERT_TRUE(conversation);
+  EXPECT_FALSE(conversation->pinned_time.has_value());
+
+  const base::Time pinned_time = base::Time::Now() - base::Hours(1);
+  EXPECT_TRUE(db_->UpdateConversationPinnedTime(uuid, pinned_time));
+
+  db_.reset();
+  base::test::TestFuture<scoped_refptr<os_crypt_async::Encryptor>> future;
+  os_crypt_->GetInstance(future.GetCallback());
+  db_ = std::make_unique<AIChatDatabase>(db_file_path(), future.Take());
+  conversations = db_->GetAllConversations();
+  conversation = GetConversation(FROM_HERE, conversations, uuid);
+  ASSERT_TRUE(conversation);
+  EXPECT_EQ(conversation->pinned_time, pinned_time);
+
+  EXPECT_TRUE(db_->UpdateConversationPinnedTime(uuid, std::nullopt));
+  conversations = db_->GetAllConversations();
+  conversation = GetConversation(FROM_HERE, conversations, uuid);
+  ASSERT_TRUE(conversation);
+  EXPECT_FALSE(conversation->pinned_time.has_value());
+}
+
 TEST_P(AIChatDatabaseTest, UpdateConversationTokenInfo) {
   uint64_t initial_total_tokens = 4000;
   uint64_t initial_trimmed_tokens = 800;
@@ -1253,7 +1284,7 @@ TEST_P(AIChatDatabaseTest, UpdateConversationTokenInfo) {
   uint64_t updated_trimmed_tokens = 1200;
   mojom::ConversationPtr metadata = mojom::Conversation::New(
       uuid, "title", base::Time::Now(), true, std::nullopt,
-      initial_total_tokens, initial_trimmed_tokens, false,
+      initial_total_tokens, initial_trimmed_tokens, false, std::nullopt,
       std::vector<mojom::AssociatedContentPtr>());
 
   // Persist the first entry (and get the response ready)
@@ -1285,7 +1316,7 @@ TEST_P(AIChatDatabaseTest, UpdateThreadTokenInfo) {
   const std::string uuid = "for_thread_token_info";
   mojom::ConversationPtr metadata = mojom::Conversation::New(
       uuid, "title", base::Time::Now(), true, std::nullopt, 0, 0, false,
-      std::vector<mojom::AssociatedContentPtr>());
+      std::nullopt, std::vector<mojom::AssociatedContentPtr>());
 
   const auto history = CreateSampleChatHistory(1u);
   ASSERT_TRUE(db_->AddConversation(metadata->Clone(), {}, history[0]->Clone()));
@@ -1333,7 +1364,7 @@ TEST_P(AIChatDatabaseTest, AddConversationThreadOrphanGuard) {
   const std::string uuid = "for_thread_guard";
   mojom::ConversationPtr metadata = mojom::Conversation::New(
       uuid, "title", base::Time::Now(), true, std::nullopt, 0, 0, false,
-      std::vector<mojom::AssociatedContentPtr>());
+      std::nullopt, std::vector<mojom::AssociatedContentPtr>());
 
   const auto history = CreateSampleChatHistory(1u);
   ASSERT_TRUE(db_->AddConversation(metadata->Clone(), {}, history[0]->Clone()));
@@ -1352,7 +1383,7 @@ TEST_P(AIChatDatabaseTest, AddConversationThreadOrphanGuard) {
   const std::string other_uuid = "for_thread_guard_other";
   mojom::ConversationPtr other_metadata = mojom::Conversation::New(
       other_uuid, "other title", base::Time::Now(), true, std::nullopt, 0, 0,
-      false, std::vector<mojom::AssociatedContentPtr>());
+      false, std::nullopt, std::vector<mojom::AssociatedContentPtr>());
   const auto other_history = CreateSampleChatHistory(1u);
   ASSERT_TRUE(db_->AddConversation(other_metadata->Clone(), {},
                                    other_history[0]->Clone()));
@@ -1389,7 +1420,7 @@ TEST_P(AIChatDatabaseTest, AddOrUpdateAssociatedContent) {
 
   mojom::ConversationPtr metadata = mojom::Conversation::New(
       uuid, "title", base::Time::Now() - base::Hours(2), true, std::nullopt, 0,
-      0, false, std::move(associated_content));
+      0, false, std::nullopt, std::move(associated_content));
 
   std::vector<std::string> expected_contents = {"First contents"};
   EXPECT_TRUE(db_->AddConversation(metadata->Clone(), expected_contents,
@@ -1443,7 +1474,7 @@ TEST_P(AIChatDatabaseTest, AddOrUpdateAssociatedContent_MultiContent) {
 
   mojom::ConversationPtr metadata = mojom::Conversation::New(
       uuid, "title", base::Time::Now() - base::Hours(2), true, std::nullopt, 0,
-      0, false, std::move(associated_content));
+      0, false, std::nullopt, std::move(associated_content));
 
   std::vector<std::string> expected_contents = {"First contents",
                                                 "Second contents"};
@@ -1511,7 +1542,7 @@ TEST_P(AIChatDatabaseTest, DeleteAllData) {
   const GURL page_url = GURL("https://example.com/page");
   mojom::ConversationPtr metadata = mojom::Conversation::New(
       uuid, "title", base::Time::Now() - base::Hours(2), true, std::nullopt, 0,
-      0, false, std::vector<mojom::AssociatedContentPtr>());
+      0, false, std::nullopt, std::vector<mojom::AssociatedContentPtr>());
 
   auto history = CreateSampleChatHistory(1u);
 
@@ -1558,7 +1589,7 @@ TEST_P(AIChatDatabaseTest, DeleteAssociatedWebContent) {
       page_url, 62, history_first.front()->uuid.value(), false));
   mojom::ConversationPtr metadata_first = mojom::Conversation::New(
       "first", "title", base::Time::Now() - base::Hours(2), true, std::nullopt,
-      0, 0, false, std::move(associated_content));
+      0, 0, false, std::nullopt, std::move(associated_content));
 
   auto history_second = CreateSampleChatHistory(1u, -1);
   associated_content.clear();
@@ -1567,7 +1598,7 @@ TEST_P(AIChatDatabaseTest, DeleteAssociatedWebContent) {
       page_url, 62, history_second.front()->uuid.value(), false));
   mojom::ConversationPtr metadata_second = mojom::Conversation::New(
       "second", "title", base::Time::Now() - base::Hours(1), true, "model-2", 0,
-      0, false, std::move(associated_content));
+      0, false, std::nullopt, std::move(associated_content));
 
   EXPECT_TRUE(db_->AddConversation(metadata_first->Clone(), expected_contents,
                                    history_first[0]->Clone()));
@@ -1641,7 +1672,7 @@ TEST_P(AIChatDatabaseTest, DeleteAssociatedWebContentKeepsWorkspaceContent) {
       GURL("workspace://abc"), 100, entry_uuid, false));
   mojom::ConversationPtr metadata = mojom::Conversation::New(
       "conv", "title", base::Time::Now() - base::Hours(1), true, std::nullopt,
-      0, 0, false, std::move(associated_content));
+      0, 0, false, std::nullopt, std::move(associated_content));
   ASSERT_TRUE(db_->AddConversation(
       metadata->Clone(), {"page text", "workspace text"}, history[0]->Clone()));
 
@@ -1694,7 +1725,7 @@ TEST_P(AIChatDatabaseTest, GetWorkspaceUrls) {
       GURL(), 62, history1[0]->uuid.value(), false));
   mojom::ConversationPtr metadata1 = mojom::Conversation::New(
       "conv-1", "title", base::Time::Now() - base::Hours(1), true, std::nullopt,
-      0, 0, false, std::move(contents1));
+      0, 0, false, std::nullopt, std::move(contents1));
   ASSERT_TRUE(db_->AddConversation(
       std::move(metadata1),
       {"workspace text", "workspace text", "page text", "urlless text"},
@@ -1711,7 +1742,7 @@ TEST_P(AIChatDatabaseTest, GetWorkspaceUrls) {
       other_workspace_url, 100, history2[0]->uuid.value(), false));
   mojom::ConversationPtr metadata2 = mojom::Conversation::New(
       "conv-2", "title", base::Time::Now() - base::Hours(2), true, std::nullopt,
-      0, 0, false, std::move(contents2));
+      0, 0, false, std::nullopt, std::move(contents2));
   ASSERT_TRUE(db_->AddConversation(std::move(metadata2),
                                    {"workspace text", "workspace text"},
                                    history2[0]->Clone()));
@@ -1740,7 +1771,7 @@ TEST_P(AIChatDatabaseTest, DeleteAllDataAndGetWorkspaceUrls) {
       GURL("https://example.com/page"), 62, history[0]->uuid.value(), false));
   mojom::ConversationPtr metadata = mojom::Conversation::New(
       "conv-1", "title", base::Time::Now() - base::Hours(1), true, std::nullopt,
-      0, 0, false, std::move(contents));
+      0, 0, false, std::nullopt, std::move(contents));
   ASSERT_TRUE(db_->AddConversation(std::move(metadata),
                                    {"workspace text", "page text"},
                                    history[0]->Clone()));
@@ -1763,7 +1794,7 @@ TEST_P(AIChatDatabaseTest, GetWorkspaceUrls_FailsIfAUrlCantBeDecrypted) {
       history[0]->uuid.value(), false));
   mojom::ConversationPtr metadata = mojom::Conversation::New(
       "conv-1", "title", base::Time::Now() - base::Hours(1), true, std::nullopt,
-      0, 0, false, std::move(contents));
+      0, 0, false, std::nullopt, std::move(contents));
   ASSERT_TRUE(db_->AddConversation(std::move(metadata), {"workspace text"},
                                    history[0]->Clone()));
 
@@ -1793,7 +1824,7 @@ TEST_P(AIChatDatabaseTest, DeleteConversationEntryWithAssociatedContent) {
 
   mojom::ConversationPtr metadata = mojom::Conversation::New(
       uuid, "title", base::Time::Now() - base::Hours(2), true, std::nullopt, 0,
-      0, false, std::move(associated_content));
+      0, false, std::nullopt, std::move(associated_content));
 
   std::vector<std::string> expected_contents = {"Content for turn 1",
                                                 "Content for turn 3"};
@@ -2031,6 +2062,37 @@ TEST_F(AIChatDatabaseSyncTest,
   ASSERT_TRUE(data);
   ASSERT_EQ(data->entries.size(), 1u);
   EXPECT_EQ(data->entries[0]->uuid, "entry-1");
+}
+
+TEST_F(AIChatDatabaseSyncTest,
+       ApplyRemoteConversationMetadata_PinsAndUnpinsExistingConversation) {
+  {
+    auto conversation = mojom::Conversation::New();
+    conversation->uuid = "conv";
+    conversation->title = "Title";
+    ASSERT_TRUE(db_->AddConversation(std::move(conversation), {},
+                                     CreateQueryEntry("entry-1")));
+  }
+
+  const base::Time pinned_time = base::Time::Now() - base::Hours(1);
+  auto pinned = mojom::Conversation::New();
+  pinned->uuid = "conv";
+  pinned->title = "Title";
+  pinned->pinned_time = pinned_time;
+  ASSERT_TRUE(
+      db_->ApplyRemoteConversationMetadata(std::move(pinned), base::Time()));
+  auto conversations = db_->GetAllConversations();
+  ASSERT_EQ(conversations.size(), 1u);
+  EXPECT_EQ(conversations[0]->pinned_time, pinned_time);
+
+  auto unpinned = mojom::Conversation::New();
+  unpinned->uuid = "conv";
+  unpinned->title = "Title";
+  ASSERT_TRUE(
+      db_->ApplyRemoteConversationMetadata(std::move(unpinned), base::Time()));
+  conversations = db_->GetAllConversations();
+  ASSERT_EQ(conversations.size(), 1u);
+  EXPECT_FALSE(conversations[0]->pinned_time.has_value());
 }
 
 TEST_F(AIChatDatabaseSyncTest, ApplyRemoteConversationMetadataTwice) {
@@ -2525,6 +2587,10 @@ TEST_F(AIChatDatabaseSyncTest, ConversationChangesSetModifiedTime) {
   ASSERT_TRUE(db_->UpdateConversationTokenInfo("conv", 100, 10));
   EXPECT_EQ(db_->GetConversationModifiedTime("conv"), model_changed);
 
+  task_environment_.FastForwardBy(base::Minutes(1));
+  ASSERT_TRUE(db_->UpdateConversationPinnedTime("conv", base::Time::Now()));
+  EXPECT_EQ(db_->GetConversationModifiedTime("conv"), base::Time::Now());
+
   auto conversations = db_->GetAllConversations();
   ASSERT_EQ(conversations.size(), 1u);
   EXPECT_EQ(conversations[0]->model_key, "model-x");
@@ -2796,7 +2862,7 @@ TEST_P(AIChatDatabaseMigrationTest, MigrationToVCurrent) {
     const std::string uuid = "migrationtest";
     const mojom::ConversationPtr metadata = mojom::Conversation::New(
         uuid, "title", now - base::Hours(2), true, std::nullopt, 0, 0, false,
-        std::vector<mojom::AssociatedContentPtr>());
+        std::nullopt, std::vector<mojom::AssociatedContentPtr>());
 
     // Persist the first entry (and get the response ready)
     auto history = CreateSampleChatHistory(1u);
@@ -2855,7 +2921,7 @@ TEST_P(AIChatDatabaseMigrationTest, MigrationToVCurrent) {
     uint64_t expected_trimmed_tokens = 100;
     auto metadata = mojom::Conversation::New(
         uuid, "title", base::Time::Now(), true, std::nullopt,
-        expected_total_tokens, expected_trimmed_tokens, false,
+        expected_total_tokens, expected_trimmed_tokens, false, std::nullopt,
         std::move(associated_content));
 
     // Add a conversation entry
@@ -2936,7 +3002,7 @@ TEST_P(AIChatDatabaseMigrationTest, MigrationToVCurrent) {
     const std::string conversation_model_key = "automatic";
     mojom::ConversationPtr metadata = mojom::Conversation::New(
         uuid, "title", base::Time::Now(), true, conversation_model_key, 0, 0,
-        false, std::vector<mojom::AssociatedContentPtr>());
+        false, std::nullopt, std::vector<mojom::AssociatedContentPtr>());
 
     auto history = CreateSampleChatHistory(1u);
     EXPECT_TRUE(db_->AddConversation(
@@ -2976,7 +3042,7 @@ TEST_P(AIChatDatabaseMigrationTest, MigrationToVCurrent) {
 
     mojom::ConversationPtr metadata = mojom::Conversation::New(
         uuid, "title", base::Time::Now(), true, std::nullopt, 0, 0, false,
-        std::vector<mojom::AssociatedContentPtr>());
+        std::nullopt, std::vector<mojom::AssociatedContentPtr>());
     auto history = CreateSampleChatHistory(1u);
 
     metadata->associated_content.push_back(mojom::AssociatedContent::New(
@@ -3042,7 +3108,7 @@ TEST_P(AIChatDatabaseMigrationTest, MigrationToVCurrent) {
     const std::string uuid = "extracted_text_test";
     mojom::ConversationPtr metadata = mojom::Conversation::New(
         uuid, "pdf extraction test", base::Time::Now(), true, std::nullopt, 0,
-        0, false, std::vector<mojom::AssociatedContentPtr>());
+        0, false, std::nullopt, std::vector<mojom::AssociatedContentPtr>());
 
     auto history = CreateSampleChatHistory(1u, 0, 2u);
     ASSERT_TRUE(history[0]->uploaded_files);
@@ -3087,7 +3153,7 @@ TEST_P(AIChatDatabaseMigrationTest, Migration_Version7To8_SkillColumn) {
   const std::string uuid = "migration_test_v7_to_v8";
   const mojom::ConversationPtr metadata = mojom::Conversation::New(
       uuid, "migration test title", base::Time::Now(), true, std::nullopt, 0, 0,
-      false, std::vector<mojom::AssociatedContentPtr>());
+      false, std::nullopt, std::vector<mojom::AssociatedContentPtr>());
 
   EXPECT_TRUE(db_->AddConversation(metadata->Clone(), {}, history[0]->Clone()));
 
@@ -3196,6 +3262,27 @@ TEST_P(AIChatDatabaseMigrationTest,
   ASSERT_TRUE(db_->AddConversationEntry(kConversationUuid,
                                         CreateQueryEntry("new-entry")));
   EXPECT_EQ(db_->GetEntryModifiedTime("new-entry"), base::Time::Now());
+}
+
+TEST_P(AIChatDatabaseMigrationTest, Migration_Version14To15_PinnedTimeColumn) {
+  constexpr char kConversationUuid[] = "1ae484fe-ab33-4f42-8813-14080e4addc1";
+
+  // Conversations from before the column existed aren't pinned.
+  auto conversations = db_->GetAllConversations();
+  ASSERT_GT(conversations.size(), 0u);
+  for (const auto& conversation : conversations) {
+    EXPECT_FALSE(conversation->pinned_time.has_value()) << conversation->uuid;
+  }
+
+  // The migrated column holds the pin.
+  const base::Time pinned_time = base::Time::Now();
+  ASSERT_TRUE(
+      db_->UpdateConversationPinnedTime(kConversationUuid, pinned_time));
+  conversations = db_->GetAllConversations();
+  auto* conversation =
+      GetConversation(FROM_HERE, conversations, kConversationUuid);
+  ASSERT_TRUE(conversation);
+  EXPECT_EQ(conversation->pinned_time, pinned_time);
 }
 
 }  // namespace ai_chat

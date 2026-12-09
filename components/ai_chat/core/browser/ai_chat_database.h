@@ -90,14 +90,14 @@ class AIChatDatabase : public syncer::SyncMetadataStore {
   virtual std::optional<std::vector<std::string>> GetConversationEntryUuids(
       std::string_view conversation_uuid);
 
-  // These return when a conversation's title or model, or an entry's content,
-  // last changed. Sync sends the time with each record, so a receiver can tell
-  // which of two copies is newer. Local writes set it to the current time, and
-  // ApplyRemoteConversationMetadata() and ApplyRemoteEntry() store the time
-  // the record carries. Token count updates don't move it. An edit moves the
-  // time of the entry it edits, which is the record sync sends. A null time,
-  // meaning the oldest, is returned when no time is recorded, as for rows
-  // saved before this was added, or when there is no such row. nullopt is
+  // These return when a conversation's title, model or pin, or an entry's
+  // content, last changed. Sync sends the time with each record, so a receiver
+  // can tell which of two copies is newer. Local writes set it to the current
+  // time, and ApplyRemoteConversationMetadata() and ApplyRemoteEntry() store
+  // the time the record carries. Token count updates don't move it. An edit
+  // moves the time of the entry it edits, which is the record sync sends. A
+  // null time, meaning the oldest, is returned when no time is recorded, as for
+  // rows saved before this was added, or when there is no such row. nullopt is
   // returned when the read fails, so that it can't be taken for a missing row
   // or time.
   virtual std::optional<base::Time> GetConversationModifiedTime(
@@ -139,6 +139,12 @@ class AIChatDatabase : public syncer::SyncMetadataStore {
   // Updates the title of the conversation with the provided UUID
   virtual bool UpdateConversationTitle(std::string_view conversation_uuid,
                                        std::string_view title);
+
+  // Pins the conversation with the provided UUID at |pinned_time|, or unpins
+  // it when |pinned_time| is nullopt.
+  virtual bool UpdateConversationPinnedTime(
+      std::string_view conversation_uuid,
+      std::optional<base::Time> pinned_time);
 
   // Updates the model of the conversation with the provided value
   virtual bool UpdateConversationModelKey(std::string_view conversation_uuid,

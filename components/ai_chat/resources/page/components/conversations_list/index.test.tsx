@@ -9,6 +9,7 @@ import * as React from 'react'
 import { render, screen, act, waitFor, within } from '@testing-library/react'
 import { MockContext } from '../../state/mock_context'
 import { ActiveChatContext } from '../../state/active_chat_context'
+import { useAIChat } from '../../state/ai_chat_context'
 import { clearAllDataForTesting } from '$web-common/api'
 import ConversationsList from './index'
 import * as Mojom from '../../../common/mojom'
@@ -24,6 +25,7 @@ const mockConversations: Mojom.Conversation[] = [
     totalTokens: BigInt(0),
     trimmedTokens: BigInt(0),
     temporary: false,
+    pinnedTime: undefined,
     associatedContent: [],
   },
   {
@@ -35,6 +37,7 @@ const mockConversations: Mojom.Conversation[] = [
     totalTokens: BigInt(0),
     trimmedTokens: BigInt(0),
     temporary: false,
+    pinnedTime: undefined,
     associatedContent: [],
   },
   {
@@ -46,6 +49,7 @@ const mockConversations: Mojom.Conversation[] = [
     totalTokens: BigInt(0),
     trimmedTokens: BigInt(0),
     temporary: false,
+    pinnedTime: undefined,
     associatedContent: [],
   },
 ]
@@ -64,6 +68,7 @@ function makeConversation(
   uuid: string,
   title: string,
   workspaceUuids: string[] = [],
+  pinnedTime?: number,
 ): Mojom.Conversation {
   return {
     uuid,
@@ -74,6 +79,10 @@ function makeConversation(
     totalTokens: BigInt(0),
     trimmedTokens: BigInt(0),
     temporary: false,
+    pinnedTime:
+      pinnedTime === undefined
+        ? undefined
+        : { internalValue: BigInt(pinnedTime) },
     associatedContent: workspaceUuids.map((workspaceUuid) => ({
       uuid: `${uuid}-${workspaceUuid}`,
       contentType: Mojom.ContentType.Workspace,
@@ -90,20 +99,37 @@ function makeConversation(
 function renderWithConversations(
   conversations: Mojom.Conversation[],
   isWorkspaceToolsEnabled = true,
+  {
+    service = {},
+    generationStates = {},
+    list = <ConversationsList />,
+  }: {
+    service?: Partial<Mojom.ServiceInterface>
+    generationStates?: { [uuid: string]: Mojom.ConversationGenerationState }
+    list?: React.ReactNode
+  } = {},
 ) {
   return renderConversationsList(
     <MockContext
       service={{
         getConversations: () => Promise.resolve({ conversations }),
+        ...service,
       }}
       initialState={{
         serviceState: { isStoragePrefEnabled: true },
+        conversationGenerationState: generationStates,
       }}
       aiChatOverrides={{ isWorkspaceToolsEnabled }}
     >
-      <ConversationsList />
+      {list}
     </MockContext>,
   )
+}
+
+function getTitles(container: HTMLElement) {
+  return within(container)
+    .getAllByTestId('conversation-title')
+    .map((el) => el.textContent)
 }
 
 // Renders |list| with |activeUuid| bound and the given generation states, and
@@ -597,6 +623,183 @@ describe('ConversationsList', () => {
           screen.queryByTestId('recent-workspaces'),
         ).not.toBeInTheDocument()
       })
+    })
+  })
+
+  describe('Pinning', () => {
+    // Sorted most recently updated first, as provided by the service.
+    const pinningConversations = [
+      makeConversation('c-1', 'Pinned first', [], 1),
+      makeConversation('c-2', 'Recent one'),
+      makeConversation('c-3', 'Pinned last', [], 2),
+      makeConversation('c-4', 'Recent two'),
+    ]
+
+    it('shows no section headings when nothing is pinned', async () => {
+      await renderWithConversations(mockConversations)
+
+      await waitFor(() => {
+        expect(screen.getAllByTestId('conversation-title')).toHaveLength(3)
+      })
+      expect(
+        screen.queryByTestId('pinned-conversations'),
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByTestId('recent-conversations'),
+      ).not.toBeInTheDocument()
+    })
+
+    it('lists pinned conversations, most recently pinned first, above the rest', async () => {
+      await renderWithConversations(pinningConversations)
+
+      const pinned = await screen.findByTestId('pinned-conversations')
+      const recents = screen.getByTestId('recent-conversations')
+      expect(getTitles(pinned)).toEqual(['Pinned last', 'Pinned first'])
+      expect(getTitles(recents)).toEqual(['Recent one', 'Recent two'])
+      expect(
+        pinned.compareDocumentPosition(recents)
+          & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
+    })
+
+    it('collapses Pinned and Recents independently', async () => {
+      await renderWithConversations(pinningConversations)
+
+      const pinnedToggle = await screen.findByTestId(
+        'pinned-conversations-toggle',
+      )
+      const recentsToggle = screen.getByTestId('recent-conversations-toggle')
+      expect(pinnedToggle.tagName).toBe('BUTTON')
+      expect(pinnedToggle).toHaveAttribute('aria-expanded', 'true')
+      expect(recentsToggle).toHaveAttribute('aria-expanded', 'true')
+      expect(
+        document.getElementById(pinnedToggle.getAttribute('aria-controls')!),
+      ).toBeInTheDocument()
+
+      act(() => pinnedToggle.click())
+      expect(pinnedToggle).toHaveAttribute('aria-expanded', 'false')
+      expect(screen.queryByText('Pinned last')).not.toBeInTheDocument()
+      expect(getTitles(screen.getByTestId('recent-conversations'))).toEqual([
+        'Recent one',
+        'Recent two',
+      ])
+
+      act(() => recentsToggle.click())
+      expect(recentsToggle).toHaveAttribute('aria-expanded', 'false')
+      expect(screen.queryAllByTestId('conversation-title')).toHaveLength(0)
+
+      act(() => pinnedToggle.click())
+      expect(getTitles(screen.getByTestId('pinned-conversations'))).toEqual([
+        'Pinned last',
+        'Pinned first',
+      ])
+    })
+
+    it('shows no Recents section when every conversation is pinned', async () => {
+      await renderWithConversations([
+        makeConversation('c-1', 'Pinned first', [], 1),
+      ])
+
+      await screen.findByTestId('pinned-conversations')
+      expect(
+        screen.queryByTestId('recent-conversations'),
+      ).not.toBeInTheDocument()
+    })
+
+    it('lists matches together while filtering', async () => {
+      const { container } = await renderWithConversations(pinningConversations)
+      await screen.findByTestId('pinned-conversations')
+
+      act(() => {
+        container.querySelector('leo-input')!.dispatchEvent(
+          Object.assign(new Event('input', { bubbles: true }), {
+            value: 'last',
+          }),
+        )
+      })
+
+      await waitFor(() => {
+        expect(
+          screen.queryByTestId('pinned-conversations'),
+        ).not.toBeInTheDocument()
+      })
+      expect(getTitles(container)).toEqual(['Pinned last'])
+    })
+
+    it.each([
+      ['pins an unpinned', 'c-2', 'CHAT_UI_MENU_PIN_CONVERSATION', 'pin', true],
+      [
+        'unpins a pinned',
+        'c-1',
+        'CHAT_UI_MENU_UNPIN_CONVERSATION',
+        'pin-disable',
+        false,
+      ],
+    ])(
+      'menu item %s conversation',
+      async (_, uuid, label, iconName, pinned) => {
+        const setConversationPinned = jest.fn()
+        await renderWithConversations(pinningConversations, true, {
+          service: { setConversationPinned },
+        })
+
+        const row = await screen.findByTestId(`conversation-item-${uuid}`)
+        const menuItem = within(row).getByText(label).closest('leo-menu-item')!
+        const icon = menuItem.querySelector('leo-icon')!
+        expect('name' in icon && icon.name).toBe(iconName)
+        act(() => (menuItem as HTMLElement).click())
+
+        expect(setConversationPinned).toHaveBeenCalledWith(uuid, pinned)
+      },
+    )
+
+    it('moves a row between sections when the list changes, keeping its indicator', async () => {
+      const apiRef: { current?: ReturnType<typeof useAIChat>['api'] } = {}
+      function CaptureApi() {
+        const { api } = useAIChat()
+        React.useEffect(() => {
+          apiRef.current = api
+        }, [api])
+        return null
+      }
+      await renderWithConversations(pinningConversations, true, {
+        generationStates: { 'c-2': CG.kGenerating },
+        list: (
+          <>
+            <CaptureApi />
+            <ConversationsList />
+          </>
+        ),
+      })
+
+      const recents = await screen.findByTestId('recent-conversations')
+      expect(
+        within(recents).getByTestId('generating-indicator'),
+      ).toBeInTheDocument()
+
+      // As another Leo instance pinning the conversation would update it.
+      act(() => {
+        apiRef.current!.getConversations.update(
+          pinningConversations.map((c) =>
+            c.uuid === 'c-2'
+              ? { ...c, pinnedTime: { internalValue: BigInt(3) } }
+              : c,
+          ),
+        )
+      })
+
+      const pinned = screen.getByTestId('pinned-conversations')
+      await waitFor(() => {
+        expect(getTitles(pinned)).toEqual([
+          'Recent one',
+          'Pinned last',
+          'Pinned first',
+        ])
+      })
+      expect(
+        within(pinned).getByTestId('generating-indicator'),
+      ).toBeInTheDocument()
+      expect(screen.getAllByTestId('generating-indicator')).toHaveLength(1)
     })
   })
 

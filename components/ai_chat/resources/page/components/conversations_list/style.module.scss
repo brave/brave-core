@@ -135,9 +135,12 @@
   padding: var(--leo-spacing-m) var(--leo-spacing-xl);
 }
 
-.recentWorkspaces {
+.section {
   display: flex;
   flex-direction: column;
+}
+
+.recentWorkspaces {
   padding-bottom: var(--leo-spacing-m);
   border-bottom: 1px solid var(--leo-color-divider-subtle);
 }

@@ -103,6 +103,10 @@ struct Conversation {
   // Indicates whether the conversation is temporary which would be in-memory
   // only and not persisted in database.
   bool temporary = false;
+  // When the user pinned the conversation, or null when it isn't pinned.
+  // Pinned conversations are listed before the rest, most recently pinned
+  // first.
+  mojo_base.mojom.Time? pinned_time;
 
   array<AssociatedContent> associated_content;
 };
@@ -196,6 +200,8 @@ interface Service {
 
   DeleteConversation(string id);
   RenameConversation(string id, string new_name);
+  // Pins or unpins a conversation. Does nothing for a temporary conversation.
+  SetConversationPinned(string id, bool pinned);
 
   // Determines whether a conversation exists - we need this so we can determine
   // whether a URL is bogus (i.e. made up) or if it corresponds to a
