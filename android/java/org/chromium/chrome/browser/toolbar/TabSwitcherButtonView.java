@@ -40,7 +40,7 @@ public class TabSwitcherButtonView extends ListMenuButton {
                 TabSwitcherDrawable.createTabSwitcherDrawable(
                         getContext(),
                         BrandedColorScheme.APP_DEFAULT,
-                        TabSwitcherDrawableLocation.TAB_SWITCHER_TOOLBAR);
+                        TabSwitcherDrawableLocation.HUB_TOOLBAR);
         setImageDrawable(mTabSwitcherButtonDrawable);
     }
 
