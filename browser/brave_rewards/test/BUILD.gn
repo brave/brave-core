@@ -19,6 +19,7 @@ source_set("browser_tests") {
     "//base/test:test_support",
     "//brave/browser/brave_rewards",
     "//brave/browser/brave_rewards:tab_helper",
+    "//brave/browser/ui/views/brave_actions",
     "//brave/components/brave_rewards/core",
     "//brave/components/brave_rewards/core:features",
     "//chrome/browser/profiles:profile",

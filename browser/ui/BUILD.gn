@@ -674,8 +674,6 @@ source_set("ui") {
       "views/omnibox/brave_rounded_omnibox_results_frame.h",
       "views/omnibox/brave_search_conversion_promotion_view.cc",
       "views/omnibox/brave_search_conversion_promotion_view.h",
-      "views/rounded_separator.cc",
-      "views/rounded_separator.h",
       "views/side_panel/brave_side_panel_coordinator.cc",
       "views/side_panel/brave_side_panel_coordinator.h",
       "views/side_panel/brave_side_panel_utils.cc",
@@ -1221,8 +1219,6 @@ source_set("ui") {
 
   if (enable_extensions && toolkit_views) {
     sources += [
-      "views/brave_actions/brave_actions_container.cc",
-      "views/brave_actions/brave_actions_container.h",
       "views/tabs/brave_new_tab_button.cc",
       "views/tabs/brave_new_tab_button.h",
       "views/toolbar/brave_toolbar_view.cc",
@@ -1238,10 +1234,6 @@ source_set("ui") {
     ]
 
     if (enable_brave_rewards) {
-      sources += [
-        "views/brave_actions/brave_rewards_action_view.cc",
-        "views/brave_actions/brave_rewards_action_view.h",
-      ]
       public_deps += [ "//brave/browser/ui/brave_rewards" ]
     }
 
