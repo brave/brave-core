@@ -3,7 +3,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import BraveCore
 import Favicon
+import Fuzi
 import Shared
 import UIKit
 import Web
@@ -19,6 +21,53 @@ public struct OpenSearchReference: Codable {
   private enum CodingKeys: String, CodingKey {
     case reference = "href"
     case title = "title"
+  }
+}
+
+/// A search engine described by an OpenSearch description document.
+struct OpenSearchDescription {
+  static let searchTermsPlaceholder = "{searchTerms}"
+  private static let searchType = "text/html"
+  private static let suggestType = "application/x-suggestions+json"
+
+  let shortName: String
+  let searchTemplate: String
+  let suggestTemplate: String?
+
+  init?(data: Data) {
+    guard let document = try? XMLDocument(data: data), let root = document.root else {
+      return nil
+    }
+
+    let shortNames = root.children(tag: "ShortName")
+    guard let shortName = shortNames.first?.stringValue, shortNames.count == 1,
+      !shortName.isEmpty
+    else {
+      return nil
+    }
+
+    var searchTemplate: String?
+    var suggestTemplate: String?
+    for url in root.children(tag: "Url") {
+      guard let template = url.attributes["template"],
+        template.contains(Self.searchTermsPlaceholder)
+      else {
+        continue
+      }
+      switch url.attributes["type"] {
+      case Self.searchType: searchTemplate = template
+      case Self.suggestType: suggestTemplate = template
+      default: continue
+      }
+    }
+
+    guard let searchTemplate else {
+      return nil
+    }
+
+    self.shortName = shortName
+    self.searchTemplate = searchTemplate
+    self.suggestTemplate = suggestTemplate
   }
 }
 
@@ -61,15 +110,20 @@ extension BrowserViewController {
     // We are checking referenceURL match to determine searchEngine is added or not
     // In addition we are also checking if there is another engine with same name
 
-    let searchEngineExists = profile.searchEngines.orderedEngines.contains(where: {
-      let nameExists = $0.shortName.lowercased() == referenceObject.title?.lowercased() ?? ""
+    let searchEngineExists: Bool
+    if FeatureList.kUseChromiumSearchEngines.enabled {
+      searchEngineExists = templateURLExistsForSelectedTab()
+    } else {
+      searchEngineExists = profile.searchEngines.orderedEngines.contains(where: {
+        let nameExists = $0.shortName.lowercased() == referenceObject.title?.lowercased() ?? ""
 
-      if let referenceURL = $0.referenceURL {
-        return referenceObject.reference.contains(referenceURL) || nameExists
-      }
+        if let referenceURL = $0.referenceURL {
+          return referenceObject.reference.contains(referenceURL) || nameExists
+        }
 
-      return nameExists
-    })
+        return nameExists
+      })
+    }
 
     if searchEngineExists {
       self.customSearchEngineButton.action = .disabled
@@ -178,6 +232,11 @@ extension BrowserViewController {
       switch result {
       case .success(let response):
         Task { @MainActor in
+          if FeatureList.kUseChromiumSearchEngines.enabled {
+            self.addTemplateURL(fromOpenSearchDescription: response.data)
+            return
+          }
+
           guard
             let openSearchEngine = await OpenSearchParser(pluginMode: true).parse(
               response.data,
@@ -197,6 +256,113 @@ extension BrowserViewController {
     }
   }
 
+  /// Whether a search engine already exists for the keyword generated from the selected tab's URL.
+  ///
+  /// The keyword an engine ends up with is generated from its search URL, which isn't known until
+  /// the description document has been parsed, so this is only an approximation used to decide
+  /// whether to offer the button. Adding the engine performs the authoritative check.
+  private func templateURLExistsForSelectedTab() -> Bool {
+    guard let templateURLService = searchTemplateURLService,
+      let url = tabManager.selectedTab?.lastCommittedURL
+    else {
+      return false
+    }
+    let keyword = TemplateURL.generateKeyword(url)
+    return templateURLService.templateURLs.contains { $0.keyword == keyword }
+  }
+
+  /// Whether a URL template points at a secure web page, ignoring the search terms placeholder
+  private func isSecureTemplate(_ template: String) -> Bool {
+    URL(
+      string: template.replacingOccurrences(
+        of: OpenSearchDescription.searchTermsPlaceholder,
+        with: ""
+      )
+    )?.isSecureWebPage() ?? false
+  }
+
+  @MainActor
+  private func addTemplateURL(fromOpenSearchDescription data: Data) {
+    guard let templateURLService = searchTemplateURLService,
+      let description = OpenSearchDescription(data: data),
+      // The search URL is also the basis for the engine's keyword and favicon
+      let searchURL = URL(
+        string: description.searchTemplate.replacingOccurrences(
+          of: OpenSearchDescription.searchTermsPlaceholder,
+          with: ""
+        )
+      )
+    else {
+      present(ThirdPartySearchAlerts.failedToAddThirdPartySearch(), animated: true)
+      customSearchEngineButton.action = .enabled
+      return
+    }
+
+    guard isSecureTemplate(description.searchTemplate) else {
+      present(
+        ThirdPartySearchAlerts.insecureSearchTemplateURL(
+          name: description.shortName,
+          searchTemplate: description.searchTemplate
+        ),
+        animated: true
+      )
+      return
+    }
+
+    if let suggestTemplate = description.suggestTemplate, !isSecureTemplate(suggestTemplate) {
+      present(
+        ThirdPartySearchAlerts.insecureSearchTemplateURL(
+          name: description.shortName,
+          searchTemplate: suggestTemplate
+        ),
+        animated: true
+      )
+      return
+    }
+
+    let keyword = TemplateURL.generateKeyword(searchURL)
+    guard !templateURLService.templateURLs.contains(where: { $0.keyword == keyword }) else {
+      present(
+        ThirdPartySearchAlerts.engineAlreadyExists(name: description.shortName),
+        animated: true
+      )
+      return
+    }
+
+    let alert = ThirdPartySearchAlerts.addThirdPartySearchEngine(
+      name: description.shortName,
+      searchTemplate: description.searchTemplate,
+      suggestTemplate: description.suggestTemplate
+    ) { [weak self] alertAction in
+      guard let self, alertAction.style != .cancel else { return }
+
+      guard
+        templateURLService.addTemplateURL(
+          shortName: description.shortName,
+          keyword: keyword,
+          url: description.searchTemplate,
+          suggestionsURL: description.suggestTemplate,
+          faviconURL: TemplateURL.generateFaviconURL(searchURL)
+        ) != nil
+      else {
+        self.present(ThirdPartySearchAlerts.failedToAddThirdPartySearch(), animated: true)
+        self.customSearchEngineButton.action = .enabled
+        return
+      }
+
+      self.view.endEditing(true)
+
+      let toast = SimpleToast()
+      toast.showAlertWithText(
+        Strings.CustomSearchEngine.thirdPartySearchEngineAddedToastTitle,
+        bottomContainer: self.webViewContainer
+      )
+
+      self.customSearchEngineButton.action = .disabled
+    }
+    present(alert, animated: true)
+  }
+
   private func addSearchEngine(_ engine: OpenSearchEngine) {
     var customEngineAlert: UIAlertController
 
@@ -204,7 +370,9 @@ extension BrowserViewController {
     if let existingEngine = profile.searchEngines.orderedEngines.first(where: {
       $0.shortName.lowercased() == engine.shortName.lowercased()
     }) {
-      customEngineAlert = ThirdPartySearchAlerts.engineAlreadyExists(existingEngine)
+      customEngineAlert = ThirdPartySearchAlerts.engineAlreadyExists(
+        name: existingEngine.displayName
+      )
       present(customEngineAlert, animated: true)
       return
     }
@@ -213,7 +381,10 @@ extension BrowserViewController {
     if let searchTemplateURL = URL(string: engine.searchTemplate),
       !searchTemplateURL.isSecureWebPage()
     {
-      customEngineAlert = ThirdPartySearchAlerts.insecureSearchTemplateURL(engine)
+      customEngineAlert = ThirdPartySearchAlerts.insecureSearchTemplateURL(
+        name: engine.displayName,
+        searchTemplate: engine.searchTemplate
+      )
       present(customEngineAlert, animated: true)
       return
     }
@@ -222,12 +393,19 @@ extension BrowserViewController {
     if let suggestTemplate = engine.suggestTemplate,
       let suggestTemplateURL = URL(string: suggestTemplate), !suggestTemplateURL.isSecureWebPage()
     {
-      customEngineAlert = ThirdPartySearchAlerts.insecureSearchTemplateURL(engine)
+      customEngineAlert = ThirdPartySearchAlerts.insecureSearchTemplateURL(
+        name: engine.displayName,
+        searchTemplate: suggestTemplate
+      )
       present(customEngineAlert, animated: true)
       return
     }
 
-    customEngineAlert = ThirdPartySearchAlerts.addThirdPartySearchEngine(engine) { alertAction in
+    customEngineAlert = ThirdPartySearchAlerts.addThirdPartySearchEngine(
+      name: engine.displayName,
+      searchTemplate: engine.searchTemplate,
+      suggestTemplate: engine.suggestTemplate
+    ) { alertAction in
       if alertAction.style == .cancel {
         return
       }

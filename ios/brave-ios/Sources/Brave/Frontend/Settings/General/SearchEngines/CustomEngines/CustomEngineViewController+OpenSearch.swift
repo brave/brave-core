@@ -81,7 +81,11 @@ extension CustomEngineViewController {
   }
 
   func addSearchEngine(_ engine: OpenSearchEngine) {
-    let alert = ThirdPartySearchAlerts.addThirdPartySearchEngine(engine) {
+    let alert = ThirdPartySearchAlerts.addThirdPartySearchEngine(
+      name: engine.displayName,
+      searchTemplate: engine.searchTemplate,
+      suggestTemplate: engine.suggestTemplate
+    ) {
       [weak self] alertAction in
       guard let self = self else { return }
 
