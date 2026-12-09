@@ -340,6 +340,10 @@ using extensions::ChromeContentBrowserClientExtensionsPart;
 #include "ui/base/resource/resource_bundle_android.h"
 #endif  // BUILDFLAG(IS_ANDROID)
 
+#if BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+#include "brave/browser/extensions/android/web_store_desktop_mode_tab_helper.h"
+#endif
+
 #if !BUILDFLAG(IS_ANDROID)
 #if BUILDFLAG(ENABLE_BRAVE_NEWS)
 #include "brave/browser/ui/webui/brave_news/brave_news_ui.h"
@@ -1869,6 +1873,9 @@ bool BraveContentBrowserClient::OverrideWebPreferencesAfterNavigation(
   changed |=
       UpdateForceDarkModeWebPreference(web_contents, main_frame_site, prefs);
 #endif
+#if BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+  changed |= extensions::UpdateViewportMetaForWebStore(web_contents, prefs);
+#endif
 
   return UpdateGlobalPrivacyControlWebPreference(web_contents, prefs) ||
          changed;
@@ -1883,6 +1890,9 @@ void BraveContentBrowserClient::OverrideWebPreferences(
   UpdateGlobalPrivacyControlWebPreference(web_contents, web_prefs);
 #if !BUILDFLAG(IS_ANDROID)
   UpdateForceDarkModeWebPreference(web_contents, main_frame_site, web_prefs);
+#endif
+#if BUILDFLAG(IS_ANDROID) && BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+  extensions::UpdateViewportMetaForWebStore(web_contents, web_prefs);
 #endif
 
   // WebPreferences are rebuilt from defaults on every recompute (theme, font

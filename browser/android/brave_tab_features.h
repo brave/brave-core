@@ -15,6 +15,7 @@
 #include "brave/components/playlist/core/common/buildflags/buildflags.h"
 #include "brave/components/web_discovery/buildflags/buildflags.h"
 #include "chrome/browser/android/tab_features.h"
+#include "extensions/buildflags/buildflags.h"
 #include "third_party/widevine/cdm/buildflags.h"
 
 class Profile;
@@ -100,6 +101,12 @@ class BraveTabFeatures : public TabFeatures_Chromium {
 #endif
   // Enters fullscreen and Picture-in-Picture for YouTube videos.
   std::unique_ptr<ContentsObservingTabFeature> youtube_script_injector_;
+#if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+  // Requests the Chrome Web Store in desktop mode. Null when Android
+  // extensions are not allowed.
+  std::unique_ptr<ContentsObservingTabFeature>
+      web_store_desktop_mode_tab_helper_;
+#endif  // BUILDFLAG(ENABLE_EXTENSIONS_CORE)
 
   // Provides the tab's content to AI Chat. Null when AI Chat is not allowed.
   std::unique_ptr<ai_chat::AIChatTabHelper> ai_chat_tab_helper_;

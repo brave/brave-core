@@ -8,13 +8,22 @@ assert(is_android)
 source_set("unit_tests") {
   testonly = true
 
-  sources = [ "brave_extension_management_unittest.cc" ]
+  sources = [
+    "brave_extension_management_unittest.cc",
+    "web_store_desktop_mode_tab_helper_unittest.cc",
+  ]
 
   deps = [
     "//brave/browser:brave_browser_features",
     "//brave/browser/extensions",
     "//chrome/browser/flags:flags_android",
     "//chrome/test:test_support",
+    "//chrome/test/base:chrome_render_view_host_test_harness",
+    "//content/public/browser",
+    "//content/public/common",
+    "//content/test:test_support",
     "//extensions:test_support",
+    "//third_party/blink/public/common",
+    "//url",
   ]
 }

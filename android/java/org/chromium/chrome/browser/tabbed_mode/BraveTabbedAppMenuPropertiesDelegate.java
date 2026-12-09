@@ -37,6 +37,7 @@ import org.chromium.base.supplier.NonNullObservableSupplier;
 import org.chromium.base.supplier.NullableObservableSupplier;
 import org.chromium.base.supplier.OneshotSupplier;
 import org.chromium.brave.browser.customize_menu.CustomizeBraveMenu;
+import org.chromium.brave.browser.extensions.BraveAndroidExtensions;
 import org.chromium.brave.browser.extensions.BraveExtensionsMenuCoordinator;
 import org.chromium.brave_vpn.mojom.BraveVpnConstants;
 import org.chromium.build.annotations.NullMarked;
@@ -548,6 +549,20 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
                     AppCompatResources.getDrawable(mBraveContext, R.drawable.ic_smartphone_home));
         }
         return item;
+    }
+
+    @Override
+    protected MVCListAdapter.@Nullable ListItem maybeBuildRequestDesktopSiteListItem(
+            @Nullable Tab currentTab, boolean isNativePage, boolean showIcon) {
+        // The store always gets a desktop User-Agent so that it offers installs.
+        WebContents webContents = currentTab != null ? currentTab.getWebContents() : null;
+        GURL url = webContents != null ? webContents.getLastCommittedUrl() : null;
+        if (url != null
+                && url.getOrigin().getSpec().equals(UrlConstants.CHROME_WEBSTORE_URL)
+                && BraveAndroidExtensions.areAllowed()) {
+            return null;
+        }
+        return super.maybeBuildRequestDesktopSiteListItem(currentTab, isNativePage, showIcon);
     }
 
     private static boolean isMergeInstallPwaAndCreateShortcutEnabled() {
