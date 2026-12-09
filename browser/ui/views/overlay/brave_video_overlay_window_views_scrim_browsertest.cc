@@ -21,6 +21,7 @@
 #include "ui/compositor/layer.h"
 #include "ui/events/base_event_utils.h"
 #include "ui/events/event.h"
+#include "ui/events/event_constants.h"
 #include "ui/events/types/event_type.h"
 #include "ui/gfx/geometry/point.h"
 #include "ui/views/view.h"
@@ -73,10 +74,13 @@ class BraveVideoOverlayWindowViewsScrimBrowserTest
   }
 
   static void WaitForTopScrimToFadeOut(VideoOverlayWindowViews* window) {
-    ASSERT_FALSE(window->AreTitleAndScrimVisibleForTesting());
     ASSERT_TRUE(base::test::RunUntil([window]() {
+      if (window->AreTitleAndScrimVisibleForTesting()) {
+        return false;
+      }
       views::View* scrim = window->controls_top_scrim_view_for_testing();
-      return scrim->layer()->opacity() == 0.0f && !scrim->GetVisible();
+      return scrim && scrim->layer() && scrim->layer()->opacity() == 0.0f &&
+             !scrim->GetVisible();
     }));
   }
 };
@@ -159,12 +163,19 @@ IN_PROC_BROWSER_TEST_F(BraveVideoOverlayWindowViewsScrimBrowserTest,
   window->FireEnableControlsAfterMoveTimerForTesting();
   window->initial_title_hide_timer_for_testing().FireNow();
   EXPECT_TRUE(window->AreTitleAndScrimVisibleForTesting());
-  EXPECT_GT(window->controls_top_scrim_view_for_testing()->layer()->opacity(),
-            0.0f);
+  views::View* scrim = window->controls_top_scrim_view_for_testing();
+  ASSERT_TRUE(scrim);
+  ASSERT_TRUE(scrim->layer());
+  EXPECT_GT(scrim->layer()->opacity(), 0.0f);
 
   ui::MouseEvent press(ui::EventType::kMousePressed, gfx::Point(), gfx::Point(),
-                       ui::EventTimeForNow(), 0, 0);
+                       ui::EventTimeForNow(), ui::EF_LEFT_MOUSE_BUTTON,
+                       ui::EF_LEFT_MOUSE_BUTTON);
   window->OnMouseEvent(&press);
+  ui::MouseEvent release(ui::EventType::kMouseReleased, gfx::Point(),
+                         gfx::Point(), ui::EventTimeForNow(),
+                         ui::EF_LEFT_MOUSE_BUTTON, ui::EF_LEFT_MOUSE_BUTTON);
+  window->OnMouseEvent(&release);
   ui::MouseEvent exit(ui::EventType::kMouseExited, gfx::Point(-1, -1),
                       gfx::Point(-1, -1), ui::EventTimeForNow(), 0, 0);
   window->OnMouseEvent(&exit);
