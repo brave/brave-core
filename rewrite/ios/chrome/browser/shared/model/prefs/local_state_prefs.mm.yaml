@@ -1,0 +1,29 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |
+      Register Brave local state prefs
+
+      Call into Brave's local state pref registration at the end of the
+      upstream `RegisterLocalStatePrefs`.
+    regex:
+      re_pattern: '(void RegisterLocalStatePrefs\([^)]*\) \{.+?\n)(\})'
+      re_flags: [DOTALL]
+      replace: |-
+        \1  brave::RegisterLocalStatePrefs(registry);
+        \2
+
+  - description: |
+      Migrate obsolete Brave local state prefs
+
+      Call into Brave's local state migration as the last statement of the
+      upstream `MigrateObsoleteLocalStatePrefs`.
+    regex:
+      re_pattern: '(void MigrateObsoleteLocalStatePrefs\([^)]*\) \{.+?\n)(\})'
+      re_flags: [DOTALL]
+      replace: |-
+        \1  brave::MigrateObsoleteLocalStatePrefs(prefs);
+        \2
