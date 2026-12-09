@@ -6997,9 +6997,6 @@ Keep your key file in a safe place. You will need it to create new versions of y
       <message name="IDS_NTP_CUSTOMIZE_FOOTER_HEADER" desc="The toggle for the Footer title in the customization menu on the New Tab Page." meaning="The footer which shows at the bottom of the New Tab page.">
         Footer
       </message>
-      <message name="IDS_NTP_CUSTOMIZE_TOOLS_HEADER" desc="The heading for the Brave Search tools section in the Customize Brave Side Panel." meaning="Setting controlling visibility of different Google Search tools. Search is a proper noun.">
-        Search tools
-      </message>
       <message name="IDS_NTP_MANAGED_BY_SEARCH_ENGINE" desc="The string that shows on the customize chrome UI when a 3rd party manages the new tab page.">
         Current search engine managing your new tab page
       </message>
@@ -7035,9 +7032,6 @@ Keep your key file in a safe place. You will need it to create new versions of y
       </message>
       <message name="IDS_NTP_CUSTOMIZE_SHOW_FOOTER_LABEL" desc="The label for the option to show footer in the customization menu on the New Tab Page">
         Show footer on new tab page
-      </message>
-      <message name="IDS_NTP_CUSTOMIZE_SHOW_SUGGESTIONS_CHIPS_LABEL" desc="The label for the option to show the Brave Search tool suggestions in the New Tab Page" meaning="Toggle to display/hide the Search tool suggestions in the New Tab Page.">
-        Show suggestions
       </message>
       <message name="IDS_NTP_CUSTOMIZE_SHOW_SHORTCUTS_LABEL" desc="The label for the option to show shortcuts in the customization menu on the New Tab Page">
         Show shortcuts
@@ -7821,9 +7815,6 @@ Keep your key file in a safe place. You will need it to create new versions of y
       <message name="IDS_NTP_COMPOSEBOX_TAB_PICKER_ADD_TABS_TITLE" desc="Title for the Composebox tab picker when no tabs are selected.">
         Add recent tabs
       </message>
-      <message name="IDS_NTP_COMPOSEBOX_RECENT_TAB_SUFFIX" desc="Suffix label appended after the title of the most recently active tab in the Share tabs flyout. Visual separation from the title is handled by CSS, not by leading white space in this string.">
-        Recent tab
-      </message>
       <message name="IDS_NTP_COMPOSE_ADD_IMAGE" desc="Text for a button label that opens a menu so users can add an image to their search.">
         Add image
       </message>
@@ -7916,12 +7907,6 @@ Keep your key file in a safe place. You will need it to create new versions of y
       </message>
       <message name="IDS_NTP_ACTION_CHIP_STARTER_BODY" desc="Body text in the conversation starter action chip describing the use of the chip.">
         Create, plan, summarize
-      </message>
-      <message name="IDS_NTP_ACTION_CHIP_DISABLE_TEXT" desc="Text for menu option to disable action chip feature.">
-        Disable suggestions
-      </message>
-      <message name="IDS_NTP_ACTION_CHIPS_UNDO_DISABLEMENT_TOAST_MESSAGE" desc="Text for the toast that appears when the user disables action chips from the NTP. Clicking on it re-enables the action chips.">
-        You won't see suggestions on this page again
       </message>
       <message name="IDS_COMPOSE_REMOVE_TOOL_CHIP_A11Y_LABEL" desc="A11y text for removing a tool in the composebox.">
         Remove <ph name="TOOL_NAME">$1<ex>Deep Search</ex></ph>
@@ -8270,6 +8255,43 @@ Keep your key file in a safe place. You will need it to create new versions of y
       </message>
       <message name="IDS_NTP_MODULES_LAUNCHPAD_ZERO_STATE_GREETING" translateable="false" desc="Greeting shown in the zero state Launchpad module on the New Tab Page when there are no tasks to display.">
         You're all caught up
+      </message>
+
+      <!-- NTP Widget Platform Preset Chip -->
+      <message name="IDS_NTP_PRESET_CHIP_ARIA_LABEL" translateable="false" desc="Accessibility label for a button on the New Tab Page that shows the active layout preset and opens a menu to switch presets. PRESET_NAME is the name of the active preset (for example, Classic).">
+        Preset: <ph name="PRESET_NAME">$1<ex>Classic</ex></ph>
+      </message>
+      <message name="IDS_NTP_PRESET_MENU_EDITED_LABEL" translateable="false" desc="Secondary status label shown next to a New Tab Page layout preset in the presets menu when the user has customized that preset.">
+        Edited
+      </message>
+      <message name="IDS_NTP_PRESET_MENU_MANAGE_ACTION" translateable="false" desc="Menu item label to open a dialog for managing New Tab Page layout presets.">
+        Manage presets…
+      </message>
+
+      <!-- NTP Widget Platform Onboarding -->
+      <message name="IDS_NTP_WIDGET_PLATFORM_ONBOARDING_EYEBROW" translateable="false" desc="Short label shown above the title of the onboarding banner on the New Tab Page. The banner introduces presets, which are predefined layouts of cards for the page.">
+        New on your New Tab
+      </message>
+      <message name="IDS_NTP_WIDGET_PLATFORM_ONBOARDING_TITLE" translateable="false" desc="Title of the onboarding banner on the New Tab Page that invites the user to try a preset, which is a predefined layout of cards for the page.">
+        Make this page yours
+      </message>
+      <message name="IDS_NTP_WIDGET_PLATFORM_ONBOARDING_DESCRIPTION" translateable="false" desc="Body text of the onboarding banner on the New Tab Page that invites the user to try a preset, which is a predefined layout of cards for the page. 'Widgets' refers to the cards that are shown right below the banner.">
+        New looks and cards for this page, in your theme. Your widgets stay right below, just as they are.
+      </message>
+      <message name="IDS_NTP_WIDGET_PLATFORM_ONBOARDING_TRY_PRESET_BUTTON" translateable="false" desc="Label of the button in the New Tab Page onboarding banner that switches the page to a preset so that the user can try it.">
+        Try <ph name="PRESET_NAME">$1<ex>Productivity</ex></ph> preset
+      </message>
+      <message name="IDS_NTP_WIDGET_PLATFORM_ONBOARDING_DISMISS_BUTTON" translateable="false" desc="Label of the button in the New Tab Page onboarding banner that dismisses the banner without changing the page.">
+        Keep my page as it is
+      </message>
+      <message name="IDS_NTP_WIDGET_PLATFORM_ONBOARDING_KEEP_PRESET_BUTTON" translateable="false" desc="Label of the button in the New Tab Page onboarding banner that keeps the preset the user is currently trying and dismisses the banner.">
+        Keep <ph name="PRESET_NAME">$1<ex>Productivity</ex></ph>
+      </message>
+      <message name="IDS_NTP_WIDGET_PLATFORM_ONBOARDING_SWITCH_BACK_BUTTON" translateable="false" desc="Label of the button in the New Tab Page onboarding banner that stops trying a preset and switches the page back to the preset it used before.">
+        Switch back to <ph name="PRESET_NAME">$1<ex>Classic</ex></ph>
+      </message>
+      <message name="IDS_NTP_WIDGET_PLATFORM_ONBOARDING_CURRENT_PRESET" translateable="false" desc="Text shown on a preset card in the New Tab Page onboarding banner to indicate that the page currently uses that preset.">
+        Current page
       </message>
 
       <!-- Mobile NTP Middle Slot Promo -->
@@ -17605,6 +17627,13 @@ Please help our engineers fix this problem. Tell us what happened right before y
     </message>
     <message name="IDS_OMNIBOX_EVERYWHERE_REGION_SELECT_ACCESSIBLE_NAME" desc="Accessible name for the region screenshot capture overlay." is_accessibility_with_no_ui="true">
       Region select screenshot
+    </message>
+    <!-- TODO(crbug.com/575410002): Replace these placeholder strings and remove translateable="false" once UX finalizes the copy. -->
+    <message name="IDS_OMNIBOX_EVERYWHERE_REGION_SELECT_SHARE_SCREEN_MESSAGE" desc="Text of a bubble that the region screenshot capture overlay shows on a screen that the user has not shared with the browser yet. The user cannot select a region of that screen until they share it." translateable="false">
+      To select from this screen, share it first.
+    </message>
+    <message name="IDS_OMNIBOX_EVERYWHERE_REGION_SELECT_SHARE_SCREEN_BUTTON" desc="Label of the button in a bubble that the region screenshot capture overlay shows on a screen that the user has not shared with the browser yet. Clicking the button lets the user share that screen." translateable="false">
+      Share this screen
     </message>
     <message name="IDS_OMNIBOX_EVERYWHERE_SCREENSHOT_DISCLOSURE_TITLE" desc="Title of the screenshot sharing disclosure dialog in Omnibox Everywhere.">
       How screenshot sharing works
