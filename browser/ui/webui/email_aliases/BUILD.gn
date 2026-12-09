@@ -36,6 +36,7 @@ source_set("email_aliases") {
     "//brave/components/email_aliases:features",
     "//brave/components/email_aliases:mojom",
     "//brave/components/email_aliases:service",
+    "//brave/components/email_aliases/resources:email_aliases_popups_generated_resources_grit",
     "//brave/components/resources:static_resources_grit",
     "//brave/components/resources:strings_grit",
     "//chrome/browser/profiles:profile",

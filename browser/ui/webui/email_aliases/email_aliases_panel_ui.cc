@@ -8,9 +8,9 @@
 #include "base/check_deref.h"
 #include "brave/browser/brave_account/brave_account_service_factory.h"
 #include "brave/browser/email_aliases/email_aliases_service_factory.h"
-#include "brave/browser/resources/settings/grit/brave_settings_resources.h"
 #include "brave/components/brave_account/brave_account_service.h"
 #include "brave/components/constants/webui_url_constants.h"
+#include "brave/components/email_aliases/resources/grit/email_aliases_popups_generated_map.h"
 #include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
 #include "components/grit/brave_components_resources.h"
@@ -27,11 +27,6 @@
 #endif
 
 namespace {
-
-constexpr webui::ResourcePath kEmailAliasesPanelResources[] = {
-    {"email_aliases_panel.bundle.js",
-     IDR_EMAIL_ALIASES_EMAIL_ALIASES_PANEL_BUNDLE_JS},
-};
 
 inline constexpr char kEmailAliasesPanelHost[] = "email-aliases.panel";
 
@@ -50,7 +45,7 @@ EmailAliasesPanelUI::EmailAliasesPanelUI(content::WebUI* web_ui)
 #if !BUILDFLAG(IS_ANDROID)
   email_aliases::AddWebUIThemeSource(profile);
 #endif
-  webui::SetupWebUIDataSource(source, kEmailAliasesPanelResources,
+  webui::SetupWebUIDataSource(source, kEmailAliasesPopupsGenerated,
                               IDR_EMAIL_ALIASES_PANEL_HTML);
 }
 
