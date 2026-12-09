@@ -439,6 +439,7 @@ if (!is_android) {
     "//brave/browser/hid",
     "//brave/browser/ui/commands",
     "//brave/browser/ui/commands:impl",
+    "//brave/browser/ui/omnibox:omnibox_client",
     "//brave/browser/ui/views/commands",
     "//brave/browser/ui/whats_new",
   ]

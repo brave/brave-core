@@ -3,6 +3,9 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import("//brave/components/ai_chat/core/common/buildflags/buildflags.gni")
+import("//brave/components/email_aliases/buildflags/buildflags.gni")
+
 assert(!is_android)
 
 source_set("clean_link") {
@@ -17,4 +20,44 @@ source_set("clean_link") {
     "//chrome/browser/ui/omnibox",
     "//ui/gfx/range",
   ]
+}
+
+source_set("omnibox_client") {
+  sources = [
+    "brave_omnibox_client_impl.cc",
+    "brave_omnibox_client_impl.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//brave/browser/autocomplete",
+    "//brave/components/email_aliases/buildflags",
+    "//brave/components/time_period_storage",
+    "//chrome/browser/ui/omnibox",
+    "//components/prefs",
+    "//ui/base/mojom:ui_base_types",
+  ]
+
+  deps = [
+    "//brave/browser/misc_metrics",
+    "//brave/browser/search_engines",
+    "//brave/components/ai_chat/core/common/buildflags",
+    "//brave/components/brave_rewards/core",
+    "//brave/components/brave_search_conversion",
+    "//brave/components/misc_metrics",
+    "//brave/components/p3a_utils",
+    "//chrome/browser:browser_process",
+  ]
+
+  if (enable_ai_chat) {
+    deps += [ "//brave/components/ai_chat/core/browser" ]
+  }
+
+  if (enable_email_aliases) {
+    deps += [
+      "//brave/browser/email_aliases",
+      "//brave/components/email_aliases:features",
+      "//brave/components/email_aliases:service",
+    ]
+  }
 }
