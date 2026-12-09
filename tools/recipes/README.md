@@ -113,6 +113,90 @@ The mapping exists only once the engine has installed it, so code that imports
 recipe modules outside the engine, such as a unit test, calls
 `recipes_repo.install()` first. Static analysers do not see it.
 
+### Repositories elsewhere
+
+A repository kept outside brave-core declares itself with a `recipes.cfg`, a
+JSON file at its root:
+
+```json
+{
+  "api_version": 2,
+  "repo_name": "great_infra",
+  "recipes_path": "infra/recipes",
+  "deps": ["base", "browser"]
+}
+```
+
+- `api_version` is `2`.
+- `repo_name` is the name its modules and recipes are imported under: lower-case
+  letters, digits and underscores, starting with a letter, and not the name of a
+  repository the engine already knows.
+- `recipes_path`, `.` unless given, is the directory under the repository's root
+  that holds its `recipe_modules/` and `recipes/`.
+- `deps` names the repositories its recipes and modules may use, which are
+  `base`, `browser` or another given to the same run. No url or revision pins
+  them: the engine and the repositories that come with it are one checkout of
+  brave-core.
+
+```
+great_infra/
+    recipes.cfg
+    infra/recipes/
+        recipe_modules/plugin_package/
+            __init__.py
+            api.py
+            examples/full.py
+        recipes/package_plugin.py
+        recipes/package_plugin.proto
+```
+
+A module there uses `base` as `from recipe_modules.base import step` and its own
+as `from recipe_modules.great_infra import plugin_package`; its proto's package
+is `recipes.great_infra.package_plugin`.
+
+`--recipes-repo PATH` gives a run a repository, and may be repeated.
+`--main-repo NAME` names the repository the recipe on the command line is in,
+`browser` unless given:
+
+```sh
+vpython3 tools/recipes/engine.py package_plugin \
+    --recipes-repo ~/dev/great_infra --main-repo great_infra \
+    --properties '{ "revision": "..." }'
+```
+
+A relative `PATH` is read from the directory the command runs in. The
+repositories are given in any order, and a dependency cycle, a repository
+without a `recipes.cfg`, an unknown dependency and a name already taken are
+errors.
+
+The protos of the repositories given compile together with the engine's, into a
+directory for that set of repositories under `.recipe_deps/`.
+
+`engine_bootstrap.py` takes the same options, and makes a relative `PATH`
+absolute before it launches the engine:
+
+```sh
+python3 recipes_engine_bootstrap/tools/recipes/engine_bootstrap.py \
+    package_plugin --recipes-repo . --main-repo great_infra \
+    --revision "${REVISION}"
+```
+
+`test run`, `train` and `list` take `--repo NAME`, repeatable, for the
+repositories to test, and `--recipes-repo` for the ones to make known:
+
+```sh
+vpython3 tools/recipes/engine.py test run \
+    --recipes-repo ~/dev/great_infra --repo great_infra
+```
+
+Without `--repo` the tests are those of `base` and `browser`. A test id names a
+module's example by the module's name, so a module name is unique among the
+repositories tested together. Coverage, the check for modules without tests and
+the check for expectation files nothing uses cover the repositories tested. The
+modules of the repositories they depend on are loaded, but neither tested nor
+measured. Each expectation sits next to its recipe, in its own repository, and
+`[RECIPES_ROOT:<repo>]` stands for the repository's root in them.
+
 ## Properties
 
 A recipe observes its input by defining protobuf messages and setting them as

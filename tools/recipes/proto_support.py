@@ -160,9 +160,10 @@ def _gather_proto_info() -> list[_ProtoInfo]:
         (str(recipes_repo.ENGINE_ROOT), 'recipe_engine/', 'recipe_engine/')
     ]
     for repo in recipes_repo.repos():
+        source_root = str(repo.source_root)
         scan_path += [
-            (str(repo.root), 'recipes/', f'recipes/{repo.name}/'),
-            (str(repo.root), 'recipe_modules/', f'recipe_modules/{repo.name}/'),
+            (source_root, 'recipes/', f'recipes/{repo.name}/'),
+            (source_root, 'recipe_modules/', f'recipe_modules/{repo.name}/'),
         ]
     ret = []
     for root, scan_relpath, dest_namespace in scan_path:
@@ -632,16 +633,36 @@ def _build_lock(deps_dir: str):
             fcntl.flock(lock_file, fcntl.LOCK_UN)
 
 
+def _package_dir_name() -> str:
+    """The name of the directory the registered repositories' protos compile
+    into.
+
+    The repositories that come with the engine compile into `_pb3`. Another
+    set of repositories, by their names, gets a directory of its own, so that
+    runs with different sets do not rewrite one another's protos. A set's
+    directory is rebuilt when the protos in it change, wherever they are.
+    """
+    external = sorted(
+        repo.name
+        for repo in recipes_repo.repos()
+        if repo not in recipes_repo.BUILT_IN
+    )
+    if not external:
+        return '_pb3'
+    key = hashlib.sha256(','.join(external).encode('utf-8')).hexdigest()
+    return f'_pb3_{key[:12]}'
+
+
 def ensure_compiled() -> str:
     """Ensures protos are compiled.
 
-    Gathers protos from the repo and compiles them into
-    `{main repository's root}/.recipe_deps/_pb3/PB/*`.
+    Gathers protos from every registered repository and compiles them into
+    `{engine root}/.recipe_deps/<_pb3...>/PB/*`.
 
     Returns the path to the compiled proto package (the parent of `PB`).
     """
     deps_dir = os.path.join(recipes_repo.ENGINE_ROOT, '.recipe_deps')
-    proto_package = os.path.join(deps_dir, '_pb3')
+    proto_package = os.path.join(deps_dir, _package_dir_name())
     _DirMaker()(proto_package)
 
     dgst, proto_files = _gather_protos()
