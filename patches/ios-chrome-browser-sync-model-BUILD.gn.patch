@@ -1,0 +1,12 @@
+diff --git a/ios/chrome/browser/sync/model/BUILD.gn b/ios/chrome/browser/sync/model/BUILD.gn
+index aed757d30399d4810007532d2542ed85334e2ce9..0b7cd8ac772c599feecda1adbf2556582f89289d 100644
+--- a/ios/chrome/browser/sync/model/BUILD.gn
++++ b/ios/chrome/browser/sync/model/BUILD.gn
+@@ -113,6 +113,7 @@ source_set("model") {
+     "//ui/base",
+     "//url",
+   ]
++  deps += [ "//brave/browser/sync" ]
+   allow_circular_includes_from = [
+     "//ios/chrome/browser/history/model",
+     "//ios/chrome/browser/passwords/model:store_factory",

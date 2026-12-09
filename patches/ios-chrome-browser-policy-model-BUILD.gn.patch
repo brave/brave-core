@@ -1,0 +1,12 @@
+diff --git a/ios/chrome/browser/policy/model/BUILD.gn b/ios/chrome/browser/policy/model/BUILD.gn
+index bf747a3efcc1c3499b6ccd87924ec77f69592627..05652d44d1c9a9f946973bd576a564e3f6a277fb 100644
+--- a/ios/chrome/browser/policy/model/BUILD.gn
++++ b/ios/chrome/browser/policy/model/BUILD.gn
+@@ -151,6 +151,7 @@ source_set("model") {
+     "//services/network/public/cpp",
+     "//url",
+   ]
++  deps += [ "//brave/components/brave_policy" ]
+ 
+   public_deps = [
+     "//components/policy/core/browser",

@@ -1,8 +1,16 @@
 diff --git a/ios/chrome/browser/profile/model/BUILD.gn b/ios/chrome/browser/profile/model/BUILD.gn
-index 414534f266852843f3ac570ccd339c0d0f443a3f..084218c67ddf65a0da4d2f14a42eacd7d548b0f7 100644
+index 414534f266852843f3ac570ccd339c0d0f443a3f..2ac1127071216a9ce9bba168abdb33fa0030fff8 100644
 --- a/ios/chrome/browser/profile/model/BUILD.gn
 +++ b/ios/chrome/browser/profile/model/BUILD.gn
-@@ -285,6 +285,7 @@ source_set("keyed_service_factories") {
+@@ -66,6 +66,7 @@ source_set("model") {
+     "//ios/web/public/thread",
+     "//net",
+   ]
++  deps += [ "//brave/components/brave_policy" ]
+ }
+ 
+ source_set("profile_ios_io_data") {
+@@ -285,6 +286,7 @@ source_set("keyed_service_factories") {
      "//ios/public/provider/chrome/browser/cobalt:cobalt_api",
      "//ios/web/common:features",
    ]

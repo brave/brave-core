@@ -1,0 +1,14 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |
+      Add the decentralized DNS sources used by the lookup_string_in_fixed_set.cc
+      override.
+    add_literal_to_list:
+      target: registry_controlled_domains
+      list_name: sources
+      literal: brave_net_registry_controlled_domains_sources
+      import: //brave/net/sources.gni

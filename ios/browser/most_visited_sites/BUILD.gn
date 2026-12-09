@@ -3,10 +3,16 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-source_set("most_visited_sites") {
+source_set("features") {
   sources = [
     "features.h",
     "features.mm",
+  ]
+  deps = [ "//base" ]
+}
+
+source_set("most_visited_sites") {
+  sources = [
     "most_visited_sites_bridge.h",
     "most_visited_sites_bridge_impl.h",
     "most_visited_sites_bridge_impl.mm",

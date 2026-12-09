@@ -4,12 +4,17 @@
 # You can obtain one at http://mozilla.org/MPL/2.0/.
 
 brave_net_sources = [
-  "//brave/net/decentralized_dns/constants.cc",
-  "//brave/net/decentralized_dns/constants.h",
   "//brave/net/http/partitioned_host_state_map.cc",
   "//brave/net/http/partitioned_host_state_map.h",
   "//brave/net/proxy_resolution/proxy_config_service_tor.cc",
   "//brave/net/proxy_resolution/proxy_config_service_tor.h",
+]
+
+# Sources for //net/base:registry_controlled_domains, which is linked without
+# //net by targets such as the iOS credential provider extension.
+brave_net_registry_controlled_domains_sources = [
+  "//brave/net/decentralized_dns/constants.cc",
+  "//brave/net/decentralized_dns/constants.h",
 ]
 
 brave_net_deps = [

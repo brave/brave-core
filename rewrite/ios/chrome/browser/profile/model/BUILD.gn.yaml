@@ -9,3 +9,10 @@ substitutions:
       target: keyed_service_factories
       list_name: deps
       literal: '[ "//brave/ios/browser/profile/model:keyed_service_factories" ]'
+  - description:
+      Depend on the Brave profile policy provider used by the
+      profile_ios_impl.mm override.
+    add_literal_to_list:
+      target: model
+      list_name: deps
+      literal: '[ "//brave/components/brave_policy" ]'

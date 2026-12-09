@@ -1,0 +1,20 @@
+diff --git a/net/base/BUILD.gn b/net/base/BUILD.gn
+index 1faabbfe583146a3a96d127b678e644c73636601..1a61d6bc01249cce5180a1d475e6271b90b38435 100644
+--- a/net/base/BUILD.gn
++++ b/net/base/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//brave/net/sources.gni")
+ import("//build/rust/rust_static_library.gni")
+ 
+ if (is_android) {
+@@ -73,6 +74,7 @@ source_set("registry_controlled_domains") {
+     "url_util.cc",
+     "url_util.h",
+   ]
++  sources += brave_net_registry_controlled_domains_sources
+   defines = [ "NET_IMPLEMENTATION" ]
+   public_deps = [
+     ":constants",
