@@ -458,6 +458,12 @@ if (!is_ios) {
       copy_data_to_bundle = true
     } else {
       output_dir = root_out_dir
+
+      # Android names the pak files in data directly. Mac uses
+      # copy_data_to_bundle above. Same as //chrome:packed_resources.
+      if (!is_android) {
+        mark_as_data = true
+      }
     }
   }
 }
