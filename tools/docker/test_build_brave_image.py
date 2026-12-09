@@ -24,7 +24,8 @@ import build_brave_image as builder
 
 class DockerSelectionTests(unittest.TestCase):
     def setUp(self):
-        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root)
         self.path_directory = self.root / "path"
         self.path_directory.mkdir()
         self.enterContext(
@@ -159,7 +160,8 @@ class ImageBuildTests(unittest.TestCase):
             builder.credential_mounts(self.image(), "/host/cert", "/host/key"),
             [
                 "--mount",
-                "type=bind,source=/host/cert,target=/custom/certificate,readonly",
+                "type=bind,source=/host/cert,"
+                "target=/custom/certificate,readonly",
                 "--mount",
                 "type=bind,source=/host/key,target=/custom/key,readonly",
             ],
@@ -185,7 +187,7 @@ class ImageBuildTests(unittest.TestCase):
             assert_owned()
             return next(objects)
 
-        def run(command, **kwargs):
+        def run(command, **_kwargs):
             assert_owned()
             commands.append(command)
             if failure and "/usr/local/bin/brave-build" in command:
@@ -220,9 +222,7 @@ class ImageBuildTests(unittest.TestCase):
                 builder.build_image("master")
         return commands
 
-    def test_image_build_installs_dependencies_once_before_compiling_and_publishing(
-        self,
-    ):
+    def test_build_installs_dependencies_once_before_compile_and_publish(self):
         commands = self.run_build()
         select = next(
             command for command in commands if "prepare-image" in command
@@ -345,7 +345,8 @@ class ImageBuildTests(unittest.TestCase):
 
 class ImageLoggingTests(unittest.TestCase):
     def setUp(self):
-        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root)
         self.portable = self.root / "portable"
         self.portable.mkdir()
         for name in (
@@ -379,7 +380,9 @@ def build_image(*args, **kwargs):
     print("python stdout")
     print("python stderr", file=sys.stderr)
     subprocess.run([sys.executable, "-c",
-                    "import os; os.write(1, b'child stdout' + bytes([10])); os.write(2, b'child stderr' + bytes([10]))"], check=True)
+                    "import os; "
+                    "os.write(1, b'child stdout' + bytes([10])); "
+                    "os.write(2, b'child stderr' + bytes([10]))"], check=True)
     if status:
         raise subprocess.CalledProcessError(status, ["fake-build"])
 builder.build_image = build_image
@@ -399,6 +402,7 @@ sys.exit(builder.main())
             env={**self.environment, "CODEX_CI": agent_value},
             text=True,
             capture_output=True,
+            check=False,
         )
 
     def test_agent_logs_python_and_child_output_in_cwd_and_preserves_status(
@@ -415,7 +419,7 @@ sys.exit(builder.main())
                 self.assertEqual(result.stderr, "")
                 path = Path(lines[0][len("Log: ") :])
                 self.assertEqual(path.parent.resolve(), self.cwd.resolve())
-                output = path.read_text()
+                output = path.read_text(encoding="utf-8")
                 for marker in (
                     "python stdout",
                     "python stderr",
@@ -472,7 +476,8 @@ sys.exit(builder.main())
 
 class ImageCommandTests(unittest.TestCase):
     def setUp(self):
-        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.root)
         self.dockerfile = (builder.SUPPORT / "Dockerfile").read_text()
         environment = re.search(
             r"^ENV LANG=.*?(?=\n\n)", self.dockerfile, re.M | re.S
@@ -509,11 +514,10 @@ class ImageCommandTests(unittest.TestCase):
             env={**self.environment, **overrides},
             text=True,
             capture_output=True,
+            check=False,
         )
 
-    def test_build_command_preserves_arguments_directory_credentials_and_exit_status(
-        self,
-    ):
+    def test_build_command_keeps_args_directory_credentials_and_status(self):
         arguments = ["Static", "--target_os", "win", "-C", "output with spaces"]
         result = self.command(*arguments, TEST_BUILD_EXIT="7")
         self.assertEqual(result.returncode, 7)
