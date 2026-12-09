@@ -3,8 +3,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#ifndef BRAVE_BROWSER_UI_VIEWS_LITTLE_BRAVE_LITTLE_BRAVE_PROFILE_BUTTON_H_
-#define BRAVE_BROWSER_UI_VIEWS_LITTLE_BRAVE_LITTLE_BRAVE_PROFILE_BUTTON_H_
+#ifndef BRAVE_BROWSER_UI_VIEWS_MINI_BRAVE_MINI_BRAVE_PROFILE_BUTTON_H_
+#define BRAVE_BROWSER_UI_VIEWS_MINI_BRAVE_MINI_BRAVE_PROFILE_BUTTON_H_
 
 #include <memory>
 #include <optional>
@@ -26,21 +26,21 @@ namespace views {
 class MenuRunner;
 }  // namespace views
 
-namespace little_brave {
+namespace mini_brave {
 
-// The profile button of a Little Brave window. It looks like the regular
+// The profile button of a Mini Brave window. It looks like the regular
 // profile button, but opens a list of profiles to switch the window to, and
 // only shows when there is more than one profile to pick from.
-class LittleBraveProfileButton : public BraveAvatarToolbarButton,
-                                 public ui::SimpleMenuModel::Delegate,
-                                 public ProfileAttributesStorage::Observer {
-  METADATA_HEADER(LittleBraveProfileButton, BraveAvatarToolbarButton)
+class MiniBraveProfileButton : public BraveAvatarToolbarButton,
+                               public ui::SimpleMenuModel::Delegate,
+                               public ProfileAttributesStorage::Observer {
+  METADATA_HEADER(MiniBraveProfileButton, BraveAvatarToolbarButton)
 
  public:
-  explicit LittleBraveProfileButton(BrowserWindowInterface* browser);
-  LittleBraveProfileButton(const LittleBraveProfileButton&) = delete;
-  LittleBraveProfileButton& operator=(const LittleBraveProfileButton&) = delete;
-  ~LittleBraveProfileButton() override;
+  explicit MiniBraveProfileButton(BrowserWindowInterface* browser);
+  MiniBraveProfileButton(const MiniBraveProfileButton&) = delete;
+  MiniBraveProfileButton& operator=(const MiniBraveProfileButton&) = delete;
+  ~MiniBraveProfileButton() override;
 
   // AvatarToolbarButton:
   void ButtonPressed(bool is_source_accelerator) override;
@@ -72,6 +72,6 @@ class LittleBraveProfileButton : public BraveAvatarToolbarButton,
       profile_storage_observation_{this};
 };
 
-}  // namespace little_brave
+}  // namespace mini_brave
 
-#endif  // BRAVE_BROWSER_UI_VIEWS_LITTLE_BRAVE_LITTLE_BRAVE_PROFILE_BUTTON_H_
+#endif  // BRAVE_BROWSER_UI_VIEWS_MINI_BRAVE_MINI_BRAVE_PROFILE_BUTTON_H_

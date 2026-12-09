@@ -5,9 +5,9 @@
 
 substitutions:
   - description: |-
-      Add TYPE_LITTLE for Little Brave windows.
+      Add TYPE_MINI for Mini Brave windows.
 
-      A Little Brave window is a single-tab window used for links opened from
+      A Mini Brave window is a single-tab window used for links opened from
       other apps. It is a separate type so that code looking for a tabbed
       browser (e.g. FindTabbedBrowser) never picks it. It is kept out of the
       Android build, which also keeps it out of the generated Java enum.
@@ -17,6 +17,6 @@ substitutions:
       replace: |-
         \1
         #if !BUILDFLAG(IS_ANDROID)
-        \2  // Brave: Little Brave window (see //brave/browser/ui/little_brave).
-        \2  TYPE_LITTLE,
+        \2  // Brave: Mini Brave window (see //brave/browser/ui/mini_brave).
+        \2  TYPE_MINI,
         #endif\3

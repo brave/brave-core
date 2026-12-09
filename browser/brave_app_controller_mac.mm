@@ -18,7 +18,7 @@
 #include "brave/app/brave_command_ids.h"
 #include "brave/browser/brave_browser_features.h"
 #include "brave/browser/ui/browser_commands.h"
-#include "brave/browser/ui/little_brave/little_brave_startup.h"
+#include "brave/browser/ui/mini_brave/mini_brave_startup.h"
 #include "brave/components/brave_origin/buildflags/buildflags.h"
 #include "brave/components/tor/buildflags/buildflags.h"
 #include "chrome/app/chrome_command_ids.h"
@@ -95,11 +95,11 @@ class TorPrefObserver : public BooleanPrefMember {
 
 @interface BraveAppController () {
   // Whether -applicationDidFinishLaunching: ran. Links from other apps that
-  // arrive earlier are opened in Little Brave once launching finishes.
-  BOOL _littleBraveStartupComplete;
+  // arrive earlier are opened in Mini Brave once launching finishes.
+  BOOL _miniBraveStartupComplete;
   // Whether -application:openURLs: was called since launch.
   BOOL _receivedURLs;
-  std::vector<GURL> _pendingLittleBraveURLs;
+  std::vector<GURL> _pendingMiniBraveURLs;
 
   NSMenuItem* _copyMenuItem;
   NSMenuItem* _copyCleanLinkMenuItem;
@@ -170,34 +170,34 @@ void BraveRestoreProfileMenu() {
   }
 #endif  // BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
 
-  // After a cold start that only opened Little Brave, clicking the Dock icon
+  // After a cold start that only opened Mini Brave, clicking the Dock icon
   // runs the regular startup, which restores the previous session.
-  if (little_brave::MaybeRunPendingMacStartup()) {
+  if (mini_brave::MaybeRunPendingMacStartup()) {
     return NO;
   }
 
-  // Little Brave windows don't stand in for the main window: if they are the
+  // Mini Brave windows don't stand in for the main window: if they are the
   // only visible browser windows, open a regular one.
-  if (hasVisibleWindows && [self onlyLittleBraveWindowsAreOpen]) {
+  if (hasVisibleWindows && [self onlyMiniBraveWindowsAreOpen]) {
     hasVisibleWindows = NO;
   }
   return [super applicationShouldHandleReopen:theApplication
                             hasVisibleWindows:hasVisibleWindows];
 }
 
-- (BOOL)onlyLittleBraveWindowsAreOpen {
-  bool has_little_window = false;
+- (BOOL)onlyMiniBraveWindowsAreOpen {
+  bool has_mini_window = false;
   bool has_other_window = false;
   GlobalBrowserCollection::GetInstance()->ForEach(
       [&](BrowserWindowInterface* browser) {
-        if (browser->GetType() == BrowserWindowInterface::Type::TYPE_LITTLE) {
-          has_little_window = true;
+        if (browser->GetType() == BrowserWindowInterface::Type::TYPE_MINI) {
+          has_mini_window = true;
         } else {
           has_other_window = true;
         }
         return true;
       });
-  return has_little_window && !has_other_window;
+  return has_mini_window && !has_other_window;
 }
 
 - (void)application:(NSApplication*)sender openURLs:(NSArray<NSURL*>*)urls {
@@ -207,61 +207,61 @@ void BraveRestoreProfileMenu() {
   }
 #endif  // BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)
 
-  // Links from other apps open in Little Brave when enabled.
+  // Links from other apps open in Mini Brave when enabled.
   std::vector<GURL> gurls;
   for (NSURL* url in urls) {
     gurls.push_back(net::GURLWithNSURL(url));
   }
-  gurls = little_brave::GetExternalUrlsForLittleBrave(gurls);
+  gurls = mini_brave::GetExternalUrlsForMiniBrave(gurls);
   _receivedURLs = YES;
   if (gurls.empty()) {
     // These open in a normal window, so run the regular startup first if
-    // Little Brave held it back.
-    little_brave::MaybeRunPendingMacStartup();
+    // Mini Brave held it back.
+    mini_brave::MaybeRunPendingMacStartup();
     [super application:sender openURLs:urls];
     return;
   }
 
-  if (!_littleBraveStartupComplete) {
-    _pendingLittleBraveURLs.insert(_pendingLittleBraveURLs.end(), gurls.begin(),
-                                   gurls.end());
+  if (!_miniBraveStartupComplete) {
+    _pendingMiniBraveURLs.insert(_pendingMiniBraveURLs.end(), gurls.begin(),
+                                 gurls.end());
     return;
   }
-  [self openURLsInLittleBrave:std::move(gurls)];
+  [self openURLsInMiniBrave:std::move(gurls)];
 }
 
 - (void)applicationDidFinishLaunching:(NSNotification*)notify {
   // When the app is launched to open links, they usually arrive right after
   // this. Hold the regular startup back for them, so that a link from another
-  // app only opens Little Brave.
+  // app only opens Mini Brave.
   NSNumber* isDefaultLaunch =
       notify.userInfo[NSApplicationLaunchIsDefaultLaunchKey];
   const bool launchedToOpenURLs = isDefaultLaunch && !isDefaultLaunch.boolValue;
-  little_brave::FinishMacStartup(launchedToOpenURLs ||
-                                 !_pendingLittleBraveURLs.empty());
+  mini_brave::FinishMacStartup(launchedToOpenURLs ||
+                               !_pendingMiniBraveURLs.empty());
   [super applicationDidFinishLaunching:notify];
 
-  _littleBraveStartupComplete = YES;
-  if (!_pendingLittleBraveURLs.empty()) {
-    [self openURLsInLittleBrave:std::move(_pendingLittleBraveURLs)];
-    _pendingLittleBraveURLs.clear();
+  _miniBraveStartupComplete = YES;
+  if (!_pendingMiniBraveURLs.empty()) {
+    [self openURLsInMiniBrave:std::move(_pendingMiniBraveURLs)];
+    _pendingMiniBraveURLs.clear();
   } else if (launchedToOpenURLs && !_receivedURLs) {
     // Don't wait for links forever: if none arrive, start up as usual.
     base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
         FROM_HERE, base::BindOnce(^{
           if (!self->_receivedURLs) {
-            little_brave::MaybeRunPendingMacStartup();
+            mini_brave::MaybeRunPendingMacStartup();
           }
         }),
         base::Seconds(2));
   }
 }
 
-- (void)openURLsInLittleBrave:(std::vector<GURL>)urls {
+- (void)openURLsInMiniBrave:(std::vector<GURL>)urls {
   app_controller_mac::RunInLastProfileSafely(
       base::BindOnce(
           [](std::vector<GURL> urls, Profile* profile) {
-            little_brave::OpenExternalUrlsInLittleBrave(profile, urls);
+            mini_brave::OpenExternalUrlsInMiniBrave(profile, urls);
           },
           std::move(urls)),
       app_controller_mac::kShowProfilePickerOnFailure);

@@ -30,12 +30,12 @@
     </settings-brave-content-traffic-control>
   </template>
 
-  <template is="dom-if" if="[[showPage_(pageVisibility_.littleBrave)]]">
-    <settings-brave-content-little-brave
-      id="littleBrave"
+  <template is="dom-if" if="[[showPage_(pageVisibility_.miniBrave)]]">
+    <settings-brave-content-mini-brave
+      id="miniBrave"
       slot="view"
       in-search-mode="[[inSearchMode_]]">
-    </settings-brave-content-little-brave>
+    </settings-brave-content-mini-brave>
   </template>
 
   <template is="dom-if" if="[[showPage_(pageVisibility_.playlist)]]">

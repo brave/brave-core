@@ -5,14 +5,14 @@
 
 substitutions:
   - description: |-
-      Handle TYPE_LITTLE in BrowserTypeToString.
+      Handle TYPE_MINI in BrowserTypeToString.
 
-      Brave adds the TYPE_LITTLE window type, and this switch has no default
+      Brave adds the TYPE_MINI window type, and this switch has no default
       case, so the test doesn't build without it.
     regex:
       re_pattern: '(BrowserTypeToString\([^)]*\)\s*\{\s*switch[^{]*\{)'
       re_flags: [DOTALL]
       replace: |-
         \1
-            case BrowserWindowInterface::Type::TYPE_LITTLE:
-              return "TYPE_LITTLE";
+            case BrowserWindowInterface::Type::TYPE_MINI:
+              return "TYPE_MINI";

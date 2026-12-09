@@ -23,8 +23,8 @@
 #include "brave/browser/ui/brave_pages.h"
 #include "brave/browser/ui/browser_commands.h"
 #include "brave/browser/ui/focus_mode/focus_mode_utils.h"
-#include "brave/browser/ui/little_brave/little_brave_utils.h"
-#include "brave/browser/ui/little_brave/little_brave_window.h"
+#include "brave/browser/ui/mini_brave/mini_brave_utils.h"
+#include "brave/browser/ui/mini_brave/mini_brave_window.h"
 #include "brave/browser/ui/screenshot/screenshot_controller.h"
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
@@ -288,16 +288,16 @@ bool BraveBrowserCommandController::ExecuteCommandWithDispositionAndContext(
     return true;
   }
 
-  // In Little Brave windows, "Show as tab" moves the page into a normal window
+  // In Mini Brave windows, "Show as tab" moves the page into a normal window
   // instead of a new one. On Windows and Linux, Ctrl+Shift+O (the Bookmarks
   // Manager shortcut, which isn't offered in these windows) does the same.
-  if (little_brave::IsLittleBrowser(base::to_address(browser_)) &&
+  if (mini_brave::IsMiniBrowser(base::to_address(browser_)) &&
       (id == IDC_SHOW_AS_TAB
 #if !BUILDFLAG(IS_MAC)
        || id == IDC_SHOW_BOOKMARK_MANAGER
 #endif
        )) {
-    id = IDC_OPEN_LITTLE_BRAVE_IN_BRAVE;
+    id = IDC_OPEN_MINI_BRAVE_IN_BRAVE;
   }
 
   return IsBraveCommands(id) || IsBraveOverrideCommands(
@@ -514,9 +514,8 @@ void BraveBrowserCommandController::InitBraveCommandState() {
 
   UpdateCommandForFocusMode();
 
-  UpdateCommandEnabled(
-      IDC_OPEN_LITTLE_BRAVE_IN_BRAVE,
-      little_brave::IsLittleBrowser(base::to_address(browser_)));
+  UpdateCommandEnabled(IDC_OPEN_MINI_BRAVE_IN_BRAVE,
+                       mini_brave::IsMiniBrowser(base::to_address(browser_)));
 }
 
 void BraveBrowserCommandController::UpdateCommandsForFullscreenMode() {
@@ -1146,8 +1145,8 @@ bool BraveBrowserCommandController::ExecuteBraveCommandWithDisposition(
     case IDC_TOGGLE_FOCUS_MODE:
       brave::ToggleFocusMode(base::to_address(browser_));
       break;
-    case IDC_OPEN_LITTLE_BRAVE_IN_BRAVE:
-      little_brave::PromoteToNormalWindow(base::to_address(browser_));
+    case IDC_OPEN_MINI_BRAVE_IN_BRAVE:
+      mini_brave::PromoteToNormalWindow(base::to_address(browser_));
       break;
     case IDC_CYCLE_TO_NEXT_TAB:
       base::RecordAction(base::UserMetricsAction("Accel_CycleToNextTab"));

@@ -22,7 +22,7 @@ source_set("traffic_control") {
   deps = [
     "//base",
     "//brave/browser/containers",
-    "//brave/browser/ui/little_brave",
+    "//brave/browser/ui/mini_brave",
     "//brave/components/containers/content/browser",
     "//brave/components/containers/core/browser",
     "//brave/components/containers/core/mojom",
@@ -52,7 +52,7 @@ source_set("browser_tests") {
   deps = [
     ":traffic_control",
     "//brave/browser/containers",
-    "//brave/browser/ui/little_brave",
+    "//brave/browser/ui/mini_brave",
     "//brave/components/containers/content/browser",
     "//brave/components/containers/core/browser",
     "//brave/components/containers/core/browser:test_support",

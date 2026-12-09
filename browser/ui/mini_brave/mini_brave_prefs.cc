@@ -3,14 +3,14 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "brave/browser/ui/little_brave/little_brave_prefs.h"
+#include "brave/browser/ui/mini_brave/mini_brave_prefs.h"
 
 #include <string>
 
 #include "build/build_config.h"
 #include "components/prefs/pref_registry_simple.h"
 
-namespace little_brave::prefs {
+namespace mini_brave::prefs {
 
 namespace {
 
@@ -37,4 +37,4 @@ void RegisterProfilePrefs(PrefRegistrySimple* registry) {
   registry->RegisterDictionaryPref(kWindowPlacement);
 }
 
-}  // namespace little_brave::prefs
+}  // namespace mini_brave::prefs

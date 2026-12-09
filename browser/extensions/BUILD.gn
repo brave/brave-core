@@ -201,7 +201,7 @@ source_set("extensions") {
 
     if (toolkit_views) {
       deps += [
-        "//brave/browser/ui/little_brave:prefs",
+        "//brave/browser/ui/mini_brave:prefs",
         "//brave/components/sidebar/browser",
       ]
     }

@@ -1,13 +1,13 @@
 diff --git a/chrome/browser/web_applications/web_app_navigation_capturing_parameterized_browsertest.cc b/chrome/browser/web_applications/web_app_navigation_capturing_parameterized_browsertest.cc
-index e1b154ff81723cd2f6b3a4952be987a5f28cbd35..3cc4492549e4cd1eba289e4301893e285098a83e 100644
+index e1b154ff81723cd2f6b3a4952be987a5f28cbd35..5c1f0ba50e961155602211ccc7d103a09db8d6a6 100644
 --- a/chrome/browser/web_applications/web_app_navigation_capturing_parameterized_browsertest.cc
 +++ b/chrome/browser/web_applications/web_app_navigation_capturing_parameterized_browsertest.cc
 @@ -652,6 +652,8 @@ std::string RemoveExpectationsFileConfigFromFullTestParams(
  
  std::string BrowserTypeToString(BrowserWindowInterface::Type type) {
    switch (type) {
-+    case BrowserWindowInterface::Type::TYPE_LITTLE:
-+      return "TYPE_LITTLE";
++    case BrowserWindowInterface::Type::TYPE_MINI:
++      return "TYPE_MINI";
      case BrowserWindowInterface::Type::TYPE_NORMAL:
        return "TYPE_NORMAL";
      case BrowserWindowInterface::Type::TYPE_POPUP:

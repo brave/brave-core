@@ -3,8 +3,8 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#ifndef BRAVE_BROWSER_UI_LITTLE_BRAVE_LITTLE_BRAVE_HOTKEY_CONTROLLER_H_
-#define BRAVE_BROWSER_UI_LITTLE_BRAVE_LITTLE_BRAVE_HOTKEY_CONTROLLER_H_
+#ifndef BRAVE_BROWSER_UI_MINI_BRAVE_MINI_BRAVE_HOTKEY_CONTROLLER_H_
+#define BRAVE_BROWSER_UI_MINI_BRAVE_MINI_BRAVE_HOTKEY_CONTROLLER_H_
 
 #include <string>
 
@@ -17,17 +17,17 @@
 
 class PrefService;
 
-namespace little_brave {
+namespace mini_brave {
 
-// Registers the system-wide Little Brave hotkey, which opens a Little Brave
+// Registers the system-wide Mini Brave hotkey, which opens a Mini Brave
 // window with the omnibox focused from any app, while Brave is running.
-class LittleBraveHotkeyController
+class MiniBraveHotkeyController
     : public ui::GlobalAcceleratorListener::Observer {
  public:
-  static LittleBraveHotkeyController* GetInstance();
+  static MiniBraveHotkeyController* GetInstance();
 
-  LittleBraveHotkeyController(const LittleBraveHotkeyController&) = delete;
-  LittleBraveHotkeyController& operator=(const LittleBraveHotkeyController&) =
+  MiniBraveHotkeyController(const MiniBraveHotkeyController&) = delete;
+  MiniBraveHotkeyController& operator=(const MiniBraveHotkeyController&) =
       delete;
 
   // Starts tracking the hotkey prefs in `local_state`. `listener` overrides
@@ -48,10 +48,10 @@ class LittleBraveHotkeyController
                       const std::string& command_id) override;
 
  private:
-  friend base::NoDestructor<LittleBraveHotkeyController>;
+  friend base::NoDestructor<MiniBraveHotkeyController>;
 
-  LittleBraveHotkeyController();
-  ~LittleBraveHotkeyController() override;
+  MiniBraveHotkeyController();
+  ~MiniBraveHotkeyController() override;
 
   void UpdateRegistration();
   // Publishes `hotkey` (or nothing, if empty) to listeners that handle
@@ -62,14 +62,14 @@ class LittleBraveHotkeyController
   raw_ptr<ui::GlobalAcceleratorListener> listener_ = nullptr;
   PrefChangeRegistrar pref_change_registrar_;
   ui::Accelerator registered_hotkey_;
-  base::WeakPtrFactory<LittleBraveHotkeyController> weak_ptr_factory_{this};
+  base::WeakPtrFactory<MiniBraveHotkeyController> weak_ptr_factory_{this};
 };
 
-// Opens a Little Brave window with the omnibox focused for the last active
+// Opens a Mini Brave window with the omnibox focused for the last active
 // regular profile, as the hotkey does. Never opens in Private, Tor or Guest
 // windows.
-void OpenLittleBraveFromHotkey();
+void OpenMiniBraveFromHotkey();
 
-}  // namespace little_brave
+}  // namespace mini_brave
 
-#endif  // BRAVE_BROWSER_UI_LITTLE_BRAVE_LITTLE_BRAVE_HOTKEY_CONTROLLER_H_
+#endif  // BRAVE_BROWSER_UI_MINI_BRAVE_MINI_BRAVE_HOTKEY_CONTROLLER_H_

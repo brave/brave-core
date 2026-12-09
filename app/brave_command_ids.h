@@ -182,8 +182,8 @@
 #define IDC_SCREENSHOT_VISIBLE_AREA 56481
 #define IDC_SCREENSHOT_FULL_PAGE 56482
 
-// Little Brave: moves the tab of a Little Brave window into a normal window.
-#define IDC_OPEN_LITTLE_BRAVE_IN_BRAVE 56483
+// Mini Brave: moves the tab of a Mini Brave window into a normal window.
+#define IDC_OPEN_MINI_BRAVE_IN_BRAVE 56483
 
 #define IDC_BRAVE_COMMANDS_LAST 57000
 

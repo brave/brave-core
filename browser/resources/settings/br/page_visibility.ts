@@ -28,7 +28,7 @@ declare module '../page_visibility.js' {
     leoAssistant?: boolean
     leoPersonalization?: boolean
     leoModels?: boolean
-    littleBrave?: boolean
+    miniBrave?: boolean
     newTab?: boolean
     origin?: boolean
     playlist?: boolean
@@ -68,7 +68,7 @@ function getPageVisibility () {
       leoAssistant: false,
       leoPersonalization: false,
       leoModels: false,
-      littleBrave: false,
+      miniBrave: false,
       newTab: false,
       origin: false,
       playlist: false,
@@ -122,7 +122,7 @@ function getPageVisibility () {
     trafficControl: loadTimeData.getBoolean('isTrafficControlEnabled'),
     // </if>
     content: alwaysTrueProxy,
-    littleBrave: loadTimeData.getBoolean('isLittleBraveEnabled'),
+    miniBrave: loadTimeData.getBoolean('isMiniBraveEnabled'),
     playlist: loadTimeData.getBoolean('isPlaylistFeatureEnabled') &&
               !loadTimeData.getBoolean('isPlaylistDisabledByPolicy'),
     // <if expr="enable_speedreader">

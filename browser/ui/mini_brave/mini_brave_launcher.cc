@@ -3,23 +3,22 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "brave/browser/ui/little_brave/little_brave_launcher.h"
+#include "brave/browser/ui/mini_brave/mini_brave_launcher.h"
 
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 
-namespace little_brave {
+namespace mini_brave {
 
-DEFINE_USER_DATA(LittleBraveLauncher);
+DEFINE_USER_DATA(MiniBraveLauncher);
 
-LittleBraveLauncher::LittleBraveLauncher(BrowserWindowInterface& browser)
+MiniBraveLauncher::MiniBraveLauncher(BrowserWindowInterface& browser)
     : scoped_unowned_user_data_(browser.GetUnownedUserDataHost(), *this) {}
 
-LittleBraveLauncher::~LittleBraveLauncher() = default;
+MiniBraveLauncher::~MiniBraveLauncher() = default;
 
 // static
-LittleBraveLauncher* LittleBraveLauncher::From(
-    BrowserWindowInterface* browser) {
+MiniBraveLauncher* MiniBraveLauncher::From(BrowserWindowInterface* browser) {
   return browser ? Get(browser->GetUnownedUserDataHost()) : nullptr;
 }
 
-}  // namespace little_brave
+}  // namespace mini_brave

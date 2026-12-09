@@ -7,29 +7,29 @@ assert(!is_android)
 
 source_set("prefs") {
   sources = [
-    "little_brave_prefs.cc",
-    "little_brave_prefs.h",
+    "mini_brave_prefs.cc",
+    "mini_brave_prefs.h",
   ]
 
   deps = [ "//components/prefs" ]
 }
 
-source_set("little_brave") {
+source_set("mini_brave") {
   sources = [
-    "little_brave_features.cc",
-    "little_brave_features.h",
-    "little_brave_hotkey_controller.cc",
-    "little_brave_hotkey_controller.h",
-    "little_brave_launcher.cc",
-    "little_brave_launcher.h",
-    "little_brave_profile.cc",
-    "little_brave_profile.h",
-    "little_brave_startup.cc",
-    "little_brave_startup.h",
-    "little_brave_utils.cc",
-    "little_brave_utils.h",
-    "little_brave_window.cc",
-    "little_brave_window.h",
+    "mini_brave_features.cc",
+    "mini_brave_features.h",
+    "mini_brave_hotkey_controller.cc",
+    "mini_brave_hotkey_controller.h",
+    "mini_brave_launcher.cc",
+    "mini_brave_launcher.h",
+    "mini_brave_profile.cc",
+    "mini_brave_profile.h",
+    "mini_brave_startup.cc",
+    "mini_brave_startup.h",
+    "mini_brave_utils.cc",
+    "mini_brave_utils.h",
+    "mini_brave_window.cc",
+    "mini_brave_window.h",
   ]
 
   public_deps = [
@@ -72,10 +72,10 @@ source_set("little_brave") {
 source_set("unit_tests") {
   testonly = true
 
-  sources = [ "little_brave_hotkey_controller_unittest.cc" ]
+  sources = [ "mini_brave_hotkey_controller_unittest.cc" ]
 
   deps = [
-    ":little_brave",
+    ":mini_brave",
     "//base/test:test_support",
     "//components/prefs:test_support",
     "//testing/gtest",
@@ -89,14 +89,14 @@ source_set("browser_tests") {
   testonly = true
   defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
 
-  sources = [ "little_brave_browsertest.cc" ]
+  sources = [ "mini_brave_browsertest.cc" ]
 
   deps = [
-    ":little_brave",
+    ":mini_brave",
     "//base/test:test_support",
     "//brave/app:command_ids",
     "//brave/browser/ui",
-    "//brave/browser/ui/views/little_brave",
+    "//brave/browser/ui/views/mini_brave",
     "//chrome/app:command_ids",
     "//chrome/browser",
     "//chrome/browser:browser_process",

@@ -3,14 +3,14 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "brave/browser/ui/little_brave/little_brave_hotkey_controller.h"
+#include "brave/browser/ui/mini_brave/mini_brave_hotkey_controller.h"
 
 #include <set>
 #include <string>
 
 #include "base/test/scoped_feature_list.h"
-#include "brave/browser/ui/little_brave/little_brave_features.h"
-#include "brave/browser/ui/little_brave/little_brave_prefs.h"
+#include "brave/browser/ui/mini_brave/mini_brave_features.h"
+#include "brave/browser/ui/mini_brave/mini_brave_prefs.h"
 #include "build/build_config.h"
 #include "components/prefs/testing_pref_service.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -20,7 +20,7 @@
 #include "ui/events/keycodes/keyboard_codes.h"
 #include "ui/gfx/native_ui_types.h"
 
-namespace little_brave {
+namespace mini_brave {
 
 namespace {
 
@@ -86,17 +86,17 @@ ui::Accelerator GetDefaultHotkey() {
 
 }  // namespace
 
-class LittleBraveHotkeyControllerTest : public testing::Test {
+class MiniBraveHotkeyControllerTest : public testing::Test {
  public:
-  LittleBraveHotkeyControllerTest() {
-    feature_list_.InitAndEnableFeature(features::kLittleBrave);
+  MiniBraveHotkeyControllerTest() {
+    feature_list_.InitAndEnableFeature(features::kMiniBrave);
     prefs::RegisterLocalStatePrefs(local_state_.registry());
   }
 
   void TearDown() override { controller()->Shutdown(); }
 
-  LittleBraveHotkeyController* controller() {
-    return LittleBraveHotkeyController::GetInstance();
+  MiniBraveHotkeyController* controller() {
+    return MiniBraveHotkeyController::GetInstance();
   }
 
  protected:
@@ -105,7 +105,7 @@ class LittleBraveHotkeyControllerTest : public testing::Test {
   FakeGlobalAcceleratorListener listener_;
 };
 
-TEST_F(LittleBraveHotkeyControllerTest, RegistersDefaultHotkey) {
+TEST_F(MiniBraveHotkeyControllerTest, RegistersDefaultHotkey) {
   controller()->Init(&local_state_, &listener_);
 
   EXPECT_EQ(GetDefaultHotkey(), controller()->registered_hotkey());
@@ -113,7 +113,7 @@ TEST_F(LittleBraveHotkeyControllerTest, RegistersDefaultHotkey) {
             listener_.listening());
 }
 
-TEST_F(LittleBraveHotkeyControllerTest, FollowsEnabledPref) {
+TEST_F(MiniBraveHotkeyControllerTest, FollowsEnabledPref) {
   controller()->Init(&local_state_, &listener_);
 
   local_state_.SetBoolean(prefs::kHotkeyEnabled, false);
@@ -124,10 +124,10 @@ TEST_F(LittleBraveHotkeyControllerTest, FollowsEnabledPref) {
   EXPECT_EQ(GetDefaultHotkey(), controller()->registered_hotkey());
 }
 
-TEST_F(LittleBraveHotkeyControllerTest, FollowsLittleBraveEnabledPref) {
+TEST_F(MiniBraveHotkeyControllerTest, FollowsMiniBraveEnabledPref) {
   controller()->Init(&local_state_, &listener_);
 
-  // Turning Little Brave off in settings drops the hotkey too.
+  // Turning Mini Brave off in settings drops the hotkey too.
   local_state_.SetBoolean(prefs::kEnabled, false);
   EXPECT_TRUE(controller()->registered_hotkey().IsEmpty());
   EXPECT_TRUE(listener_.listening().empty());
@@ -136,7 +136,7 @@ TEST_F(LittleBraveHotkeyControllerTest, FollowsLittleBraveEnabledPref) {
   EXPECT_EQ(GetDefaultHotkey(), controller()->registered_hotkey());
 }
 
-TEST_F(LittleBraveHotkeyControllerTest, FollowsHotkeyPref) {
+TEST_F(MiniBraveHotkeyControllerTest, FollowsHotkeyPref) {
   controller()->Init(&local_state_, &listener_);
 
   local_state_.SetString(prefs::kHotkey, "Control+Alt+KeyL");
@@ -146,16 +146,16 @@ TEST_F(LittleBraveHotkeyControllerTest, FollowsHotkeyPref) {
   EXPECT_EQ(std::set<ui::Accelerator>({expected}), listener_.listening());
 }
 
-TEST_F(LittleBraveHotkeyControllerTest, NothingRegisteredWhenFeatureOff) {
+TEST_F(MiniBraveHotkeyControllerTest, NothingRegisteredWhenFeatureOff) {
   base::test::ScopedFeatureList disabled;
-  disabled.InitAndDisableFeature(features::kLittleBrave);
+  disabled.InitAndDisableFeature(features::kMiniBrave);
 
   controller()->Init(&local_state_, &listener_);
   EXPECT_TRUE(controller()->registered_hotkey().IsEmpty());
   EXPECT_TRUE(listener_.listening().empty());
 }
 
-TEST_F(LittleBraveHotkeyControllerTest, OffersHotkeyToExternalListener) {
+TEST_F(MiniBraveHotkeyControllerTest, OffersHotkeyToExternalListener) {
   FakeExternalAcceleratorListener external;
   controller()->Init(&local_state_, &external);
 
@@ -177,7 +177,7 @@ TEST_F(LittleBraveHotkeyControllerTest, OffersHotkeyToExternalListener) {
   EXPECT_TRUE(external.commands().empty());
 }
 
-TEST_F(LittleBraveHotkeyControllerTest, ShutdownUnregisters) {
+TEST_F(MiniBraveHotkeyControllerTest, ShutdownUnregisters) {
   controller()->Init(&local_state_, &listener_);
   controller()->Shutdown();
 
@@ -185,4 +185,4 @@ TEST_F(LittleBraveHotkeyControllerTest, ShutdownUnregisters) {
   EXPECT_TRUE(listener_.listening().empty());
 }
 
-}  // namespace little_brave
+}  // namespace mini_brave

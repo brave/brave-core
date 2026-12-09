@@ -6,29 +6,29 @@ You can obtain one at https://mozilla.org/MPL/2.0/. -->
 <style include="cr-shared-style settings-shared"></style>
 
 <settings-section
-  id="littleBrave"
-  page-title="$i18n{braveLittleBraveSectionLabel}">
+  id="miniBrave"
+  page-title="$i18n{braveMiniBraveSectionLabel}">
 
   <div class="cr-row first two-line">
     <div class="flex cr-padded-text secondary">
-      $i18n{braveLittleBraveSectionDescription}
+      $i18n{braveMiniBraveSectionDescription}
     </div>
   </div>
 
   <settings-toggle-button
-    id="littleBraveEnabled"
+    id="miniBraveEnabled"
     class="hr"
-    pref-key="brave.little_brave.enabled"
-    label="$i18n{braveLittleBraveEnabledLabel}">
+    pref-key="brave.mini_brave.enabled"
+    label="$i18n{braveMiniBraveEnabledLabel}">
   </settings-toggle-button>
 
   <settings-toggle-button
-    id="littleBraveOpenExternalLinks"
+    id="miniBraveOpenExternalLinks"
     class="hr"
-    pref-key="brave.little_brave.open_external_links"
-    label="$i18n{braveLittleBraveOpenExternalLinksLabel}"
-    sub-label="$i18n{braveLittleBraveOpenExternalLinksSubLabel}"
-    disabled="[[!littleBraveEnabledPref_.value]]">
+    pref-key="brave.mini_brave.open_external_links"
+    label="$i18n{braveMiniBraveOpenExternalLinksLabel}"
+    sub-label="$i18n{braveMiniBraveOpenExternalLinksSubLabel}"
+    disabled="[[!miniBraveEnabledPref_.value]]">
   </settings-toggle-button>
 
 </settings-section>

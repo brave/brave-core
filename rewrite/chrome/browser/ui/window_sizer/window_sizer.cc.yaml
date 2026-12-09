@@ -5,9 +5,9 @@
 
 substitutions:
   - description: |-
-      Don't size Little Brave windows after the last active normal window.
+      Don't size Mini Brave windows after the last active normal window.
 
-      Little Brave windows are smaller than normal windows, so they use their
+      Mini Brave windows are smaller than normal windows, so they use their
       own saved placement (or their default bounds) instead.
     regex:
       re_pattern:
@@ -15,6 +15,6 @@ substitutions:
       replace: |-
         \1
             if (browser_ &&
-                browser_->GetType() == BrowserWindowInterface::Type::TYPE_LITTLE) {
+                browser_->GetType() == BrowserWindowInterface::Type::TYPE_MINI) {
               return false;
             }

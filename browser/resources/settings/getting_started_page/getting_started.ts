@@ -33,28 +33,28 @@ export class BraveSettingsGettingStarted extends
 
   static get properties() {
     return {
-      isLittleBraveEnabled_: {
+      isMiniBraveEnabled_: {
         type: Boolean,
-        value: () => loadTimeData.getBoolean('isLittleBraveEnabled'),
+        value: () => loadTimeData.getBoolean('isMiniBraveEnabled'),
       },
-      littleBraveEnabledPref_: Object,
+      miniBraveEnabledPref_: Object,
     }
   }
 
-  declare private isLittleBraveEnabled_: boolean
-  declare private littleBraveEnabledPref_:
+  declare private isMiniBraveEnabled_: boolean
+  declare private miniBraveEnabledPref_:
       chrome.settingsPrivate.PrefObject<boolean>|undefined
 
   override connectedCallback() {
     super.connectedCallback()
 
-    if (this.isLittleBraveEnabled_) {
-      // Little Brave is turned on or off from Settings > Content.
-      this.mirrorPref('brave.little_brave.enabled', 'littleBraveEnabledPref_')
+    if (this.isMiniBraveEnabled_) {
+      // Mini Brave is turned on or off from Settings > Content.
+      this.mirrorPref('brave.mini_brave.enabled', 'miniBraveEnabledPref_')
     }
   }
 
-  private shouldShowLittleBraveRows_(
+  private shouldShowMiniBraveRows_(
       featureEnabled: boolean, turnedOn: boolean|undefined) {
     return featureEnabled && !!turnedOn
   }

@@ -89,7 +89,7 @@
 #include "brave/browser/p3a/p3a_core_metrics.h"
 #include "brave/browser/search_engines/pref_names.h"
 #include "brave/browser/themes/brave_dark_mode_utils.h"
-#include "brave/browser/ui/little_brave/little_brave_prefs.h"
+#include "brave/browser/ui/mini_brave/mini_brave_prefs.h"
 #include "brave/browser/ui/whats_new/whats_new_util.h"
 #include "chrome/browser/first_run/first_run.h"
 #endif  // !BUILDFLAG(IS_ANDROID)
@@ -229,7 +229,7 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
   registry->RegisterBooleanPref(sidebar::kTargetUserForSidebarEnabledTest,
                                 false);
   brave_tabs::RegisterLocalStatePrefs(registry);
-  little_brave::prefs::RegisterLocalStatePrefs(registry);
+  mini_brave::prefs::RegisterLocalStatePrefs(registry);
 #endif
 
 #if BUILDFLAG(ENABLE_CRASH_DIALOG)

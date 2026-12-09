@@ -18,8 +18,8 @@
 #include "brave/browser/containers/containers_service_factory.h"
 #include "brave/browser/traffic_control/traffic_control_service_factory.h"
 #include "brave/browser/traffic_control/traffic_control_tab_utils.h"
-#include "brave/browser/ui/little_brave/little_brave_features.h"
-#include "brave/browser/ui/little_brave/little_brave_window.h"
+#include "brave/browser/ui/mini_brave/mini_brave_features.h"
+#include "brave/browser/ui/mini_brave/mini_brave_window.h"
 #include "brave/components/containers/content/browser/storage_partition_utils.h"
 #include "brave/components/containers/core/browser/containers_service.h"
 #include "brave/components/containers/core/browser/containers_test_utils.h"
@@ -419,88 +419,88 @@ IN_PROC_BROWSER_TEST_F(TrafficControlBrowserTest, OmniboxSameSiteDoesReroute) {
   EXPECT_EQ(containers::GetContainerIdForWebContents(new_tab), container_id_);
 }
 
-class TrafficControlLittleBraveBrowserTest : public TrafficControlBrowserTest {
+class TrafficControlMiniBraveBrowserTest : public TrafficControlBrowserTest {
  public:
-  TrafficControlLittleBraveBrowserTest() {
-    little_brave_feature_list_.InitAndEnableFeature(
-        little_brave::features::kLittleBrave);
+  TrafficControlMiniBraveBrowserTest() {
+    mini_brave_feature_list_.InitAndEnableFeature(
+        mini_brave::features::kMiniBrave);
   }
 
  protected:
-  // Waits until the only tab of `little` shows `host` in `container_id`, and
+  // Waits until the only tab of `mini` shows `host` in `container_id`, and
   // returns that tab's contents, or nullptr if the window closed.
-  content::WebContents* WaitForLittleBraveTab(
-      base::WeakPtr<BrowserWindowInterface> little,
+  content::WebContents* WaitForMiniBraveTab(
+      base::WeakPtr<BrowserWindowInterface> mini,
       std::string_view host,
       std::string_view container_id) {
     const bool loaded = base::test::RunUntil([&]() {
-      if (!little || little->IsDeleteScheduled()) {
+      if (!mini || mini->IsDeleteScheduled()) {
         return true;
       }
       content::WebContents* active =
-          little->GetTabStripModel()->GetActiveWebContents();
-      return little->GetTabStripModel()->count() == 1 && active &&
+          mini->GetTabStripModel()->GetActiveWebContents();
+      return mini->GetTabStripModel()->count() == 1 && active &&
              active->GetLastCommittedURL().host() == host &&
              !active->IsLoading() &&
              containers::GetContainerIdForWebContents(active) == container_id;
     });
-    if (!loaded || !little || little->IsDeleteScheduled()) {
+    if (!loaded || !mini || mini->IsDeleteScheduled()) {
       return nullptr;
     }
-    return little->GetTabStripModel()->GetActiveWebContents();
+    return mini->GetTabStripModel()->GetActiveWebContents();
   }
 
  private:
-  base::test::ScopedFeatureList little_brave_feature_list_;
+  base::test::ScopedFeatureList mini_brave_feature_list_;
 };
 
-// Little Brave windows hold a single tab, so a rule moves the page into its
+// Mini Brave windows hold a single tab, so a rule moves the page into its
 // container in place instead of opening it in a normal window.
-IN_PROC_BROWSER_TEST_F(TrafficControlLittleBraveBrowserTest,
-                       OpensInContainerInLittleBraveWindow) {
+IN_PROC_BROWSER_TEST_F(TrafficControlMiniBraveBrowserTest,
+                       OpensInContainerInMiniBraveWindow) {
   std::vector<mojom::TrafficRulePtr> rules;
   rules.push_back(MakeRule("r1", true, "example.com", container_id_));
   SetRules(std::move(rules));
   const int normal_tab_count = browser()->tab_strip_model()->count();
 
-  BrowserWindowInterface* little = little_brave::OpenLittleBrowser(
+  BrowserWindowInterface* mini = mini_brave::OpenMiniBrowser(
       browser()->GetProfile(), TestUrl(), {.is_external_launch = true});
-  ASSERT_TRUE(little);
-  ASSERT_TRUE(WaitForLittleBraveTab(little->GetWeakPtr(), "example.com",
-                                    container_id_));
+  ASSERT_TRUE(mini);
+  ASSERT_TRUE(
+      WaitForMiniBraveTab(mini->GetWeakPtr(), "example.com", container_id_));
   EXPECT_EQ(normal_tab_count, browser()->tab_strip_model()->count());
 
   // The location bar shows the container, as in normal windows.
   RunScheduledLayouts();
-  EXPECT_TRUE(page_actions::PageActionTestAccessor(
-                  little, kActionShowPartitionedStorage)
-                  .GetVisible());
+  EXPECT_TRUE(
+      page_actions::PageActionTestAccessor(mini, kActionShowPartitionedStorage)
+          .GetVisible());
 }
 
-IN_PROC_BROWSER_TEST_F(TrafficControlLittleBraveBrowserTest,
-                       OmniboxNavigationMovesLittleBraveTabToContainer) {
-  BrowserWindowInterface* little = little_brave::OpenLittleBrowser(
+IN_PROC_BROWSER_TEST_F(TrafficControlMiniBraveBrowserTest,
+                       OmniboxNavigationMovesMiniBraveTabToContainer) {
+  BrowserWindowInterface* mini = mini_brave::OpenMiniBrowser(
       browser()->GetProfile(), TestUrl("a.test"), {});
-  ASSERT_TRUE(little);
-  ASSERT_TRUE(WaitForLittleBraveTab(little->GetWeakPtr(), "a.test", ""));
+  ASSERT_TRUE(mini);
+  ASSERT_TRUE(WaitForMiniBraveTab(mini->GetWeakPtr(), "a.test", ""));
 
   std::vector<mojom::TrafficRulePtr> rules;
   rules.push_back(MakeRule("r1", true, "example.com", container_id_));
   SetRules(std::move(rules));
   const int normal_tab_count = browser()->tab_strip_model()->count();
 
-  NavigateParams params(little, TestUrl(), ui::PAGE_TRANSITION_TYPED);
+  NavigateParams params(mini, TestUrl(), ui::PAGE_TRANSITION_TYPED);
   params.disposition = ui::mojom::WindowOpenDisposition::kCurrentTab;
   Navigate(&params);
 
-  ASSERT_TRUE(WaitForLittleBraveTab(little->GetWeakPtr(), "example.com",
-                                    container_id_));
+  ASSERT_TRUE(
+      WaitForMiniBraveTab(mini->GetWeakPtr(), "example.com", container_id_));
   EXPECT_EQ(normal_tab_count, browser()->tab_strip_model()->count());
 
   // Moving the page into a normal window keeps its container.
   content::WebContents* contents =
-      little->GetTabStripModel()->GetActiveWebContents();
-  little_brave::PromoteToNormalWindow(little);
+      mini->GetTabStripModel()->GetActiveWebContents();
+  mini_brave::PromoteToNormalWindow(mini);
   EXPECT_EQ(contents, browser()->tab_strip_model()->GetActiveWebContents());
   EXPECT_EQ(containers::GetContainerIdForWebContents(contents), container_id_);
 }
