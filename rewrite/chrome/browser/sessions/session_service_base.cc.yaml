@@ -5,8 +5,7 @@
 
 substitutions:
   - description:
-      Call BuildCommandsForTabs at in
-      SessionTabBase::BuildCommandsForBrowser().
+      Call BuildCommandsForTabs at in SessionTabBase::BuildCommandsForBrowser().
     regex:
       re_pattern: |-
         (void SessionServiceBase::BuildCommandsForBrowser\([\s\S]*?\) {)
