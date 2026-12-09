@@ -159,7 +159,8 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
   // ApplyRemoteConversationMetadataRecord(), and any other record with
   // ApplyRemoteEntryRecord(). Returns what that function returns.
   [[nodiscard]] std::optional<std::string> ApplyRemoteChange(
-      const syncer::EntityChange& change);
+      const syncer::EntityChange& change,
+      syncer::MetadataChangeList& metadata_change_list);
 
   // Whether a local update to |storage_key| must not reach the processor,
   // because a batch failed; see |storage_keys_skipping_local_puts_|.
@@ -184,11 +185,14 @@ class AIChatSyncBridge : public syncer::DataTypeSyncBridge {
       const sync_pb::AIChatConversationSpecifics& specifics);
 
   // Deletes the record |storage_key| names, and returns the uuid of its
-  // conversation. Returns an empty string when that isn't known: the key holds
-  // no uuid, or names an entry this device doesn't have. Returns nullopt only
-  // when the database fails to delete.
+  // conversation. Deleting a conversation also deletes its entries from sync,
+  // through |metadata_change_list|: the device that deleted it sent tombstones
+  // only for the entries it had. Returns an empty string when the conversation
+  // isn't known: the key holds no uuid, or names an entry this device doesn't
+  // have. Returns nullopt only when the database fails to read or delete.
   [[nodiscard]] std::optional<std::string> ApplyRemoteTombstone(
-      std::string_view storage_key);
+      std::string_view storage_key,
+      syncer::MetadataChangeList& metadata_change_list);
 
   // Runs |on_remote_changes_applied_| when |affected_conversation_uuids| isn't
   // empty. Also called when a batch fails part-way, since the records written

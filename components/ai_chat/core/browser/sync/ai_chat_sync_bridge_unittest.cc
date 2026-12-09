@@ -8,6 +8,7 @@
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -110,6 +111,17 @@ class FailingAIChatDatabase : public AIChatDatabase {
   bool ConsumeWrite() { return writes_remaining_-- > 0; }
 
   int writes_remaining_;
+};
+
+// A database whose read of a conversation's entry uuids fails.
+class UnreadableEntryUuidsAIChatDatabase : public AIChatDatabase {
+ public:
+  using AIChatDatabase::AIChatDatabase;
+
+  std::optional<std::vector<std::string>> GetConversationEntryUuids(
+      std::string_view conversation_uuid) override {
+    return std::nullopt;
+  }
 };
 
 // A conversation metadata record, as another device would send it.
@@ -713,6 +725,62 @@ TEST_F(AIChatSyncBridgeTest, ApplyIncrementalSyncChangesDeleteConversation) {
                    .has_value());
 
   EXPECT_TRUE(db_->GetAllConversations().empty());
+}
+
+// The device that deleted a conversation sent tombstones only for the entries
+// it had, so this device deletes its own entries from sync, with the batch.
+TEST_F(AIChatSyncBridgeTest, ConversationTombstoneDeletesItsEntriesFromSync) {
+  const std::string first_entry_uuid = AddTestConversation("conv", "Title");
+  auto second_entry = mojom::ConversationTurn::New();
+  second_entry->uuid = "entry-2";
+  second_entry->character_type = mojom::CharacterType::ASSISTANT;
+  second_entry->action_type = mojom::ActionType::RESPONSE;
+  second_entry->text = "Hi";
+  second_entry->created_time = base::Time::Now();
+  ASSERT_TRUE(db_->AddConversationEntry("conv", std::move(second_entry)));
+  CreateBridge();
+
+  auto metadata_change_list = bridge_->CreateMetadataChangeList();
+  syncer::MetadataChangeList* batch_metadata = metadata_change_list.get();
+  // Nothing else is deleted, the conversation's own record included.
+  EXPECT_CALL(*mock_processor_, Delete(_, _, _)).Times(0);
+  EXPECT_CALL(*mock_processor_,
+              Delete("e:" + first_entry_uuid, _, batch_metadata));
+  EXPECT_CALL(*mock_processor_, Delete("e:entry-2", _, batch_metadata));
+
+  syncer::EntityChangeList changes;
+  changes.push_back(
+      syncer::EntityChange::CreateDelete("c:conv", syncer::EntityData()));
+  ASSERT_FALSE(bridge_
+                   ->ApplyIncrementalSyncChanges(
+                       std::move(metadata_change_list), std::move(changes))
+                   .has_value());
+
+  EXPECT_TRUE(db_->GetAllConversations().empty());
+}
+
+// Deleting the conversation without its entries' uuids would leave them on the
+// server, so a failed read fails the batch instead.
+TEST_F(AIChatSyncBridgeTest,
+       ConversationTombstoneFailsWhenItsEntriesCannotBeRead) {
+  db_.reset();
+  db_ = std::make_unique<UnreadableEntryUuidsAIChatDatabase>(
+      db_file_path(), os_crypt_async::GetTestEncryptorForTesting());
+  AddTestConversation("conv", "Title");
+  CreateBridge();
+
+  EXPECT_CALL(*mock_processor_, Delete(_, _, _)).Times(0);
+
+  syncer::EntityChangeList changes;
+  changes.push_back(
+      syncer::EntityChange::CreateDelete("c:conv", syncer::EntityData()));
+  auto error = bridge_->ApplyIncrementalSyncChanges(
+      bridge_->CreateMetadataChangeList(), std::move(changes));
+
+  ASSERT_TRUE(error.has_value());
+  EXPECT_EQ(error->type(),
+            syncer::ModelError::Type::kAIChatFailedToApplyRemoteChange);
+  EXPECT_EQ(db_->GetAllConversations().size(), 1u);
 }
 
 TEST_F(AIChatSyncBridgeTest, ApplyIncrementalSyncChangesDeleteEntry) {

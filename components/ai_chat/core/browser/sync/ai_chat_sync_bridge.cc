@@ -519,7 +519,7 @@ bool AIChatSyncBridge::ApplyRemoteChanges(
   // the same change, and this one writes to the database.
   const auto first_unapplied =
       std::find_if_not(changes.begin(), changes.end(), [&](const auto& change) {
-        return ApplyRemoteChange(*change)
+        return ApplyRemoteChange(*change, metadata_change_list)
             .transform([&](std::string uuid) {
               if (!uuid.empty()) {
                 affected_conversation_uuids.insert(std::move(uuid));
@@ -547,10 +547,11 @@ bool AIChatSyncBridge::ApplyRemoteChanges(
 }
 
 std::optional<std::string> AIChatSyncBridge::ApplyRemoteChange(
-    const syncer::EntityChange& change) {
+    const syncer::EntityChange& change,
+    syncer::MetadataChangeList& metadata_change_list) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   if (change.type() == syncer::EntityChange::ACTION_DELETE) {
-    return ApplyRemoteTombstone(change.storage_key());
+    return ApplyRemoteTombstone(change.storage_key(), metadata_change_list);
   }
   const auto& specifics = change.data().specifics.ai_chat_conversation();
   return specifics.has_conversation()
@@ -624,7 +625,8 @@ std::optional<std::string> AIChatSyncBridge::ApplyRemoteEntryRecord(
 }
 
 std::optional<std::string> AIChatSyncBridge::ApplyRemoteTombstone(
-    std::string_view storage_key) {
+    std::string_view storage_key,
+    syncer::MetadataChangeList& metadata_change_list) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   // Tombstones bypass IsEntityDataValid(), so the uuid taken from the storage
   // key isn't validated. Skip an empty one rather than pass it to the
@@ -634,8 +636,21 @@ std::optional<std::string> AIChatSyncBridge::ApplyRemoteTombstone(
     if (uuid->empty()) {
       return "";
     }
-    if (!database_->DeleteConversation(*uuid)) {
+    // The device that deleted the conversation sent tombstones only for the
+    // entries it had. An entry it never received would stay on the server and
+    // reach other devices as part of a hidden stub conversation, so delete
+    // this device's entries from sync too. The processor has already stopped
+    // tracking any entry whose tombstone is in this batch, and ignores its
+    // Delete(). The entries are read before the rows go, and the processor is
+    // told only once they're gone.
+    auto entry_uuids = database_->GetConversationEntryUuids(*uuid);
+    if (!entry_uuids || !database_->DeleteConversation(*uuid)) {
       return std::nullopt;
+    }
+    for (const auto& entry_uuid : *entry_uuids) {
+      change_processor()->Delete(
+          base::StrCat({kEntryStorageKeyPrefix, entry_uuid}),
+          syncer::DeletionOrigin::Unspecified(), &metadata_change_list);
     }
     return std::string(*uuid);
   }

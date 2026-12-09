@@ -2466,6 +2466,36 @@ TEST_F(AIChatDatabaseSyncTest, GetConversationUuidForAssociatedContent) {
             std::nullopt);
 }
 
+TEST_F(AIChatDatabaseSyncTest, GetConversationEntryUuids) {
+  auto edited_entry = CreateQueryEntry("entry-a1");
+  edited_entry->edits = std::vector<mojom::ConversationTurnPtr>();
+  edited_entry->edits->push_back(CreateQueryEntry("edit-a1"));
+  auto conv_a = mojom::Conversation::New();
+  conv_a->uuid = "conv-a";
+  ASSERT_TRUE(
+      db_->AddConversation(std::move(conv_a), {}, std::move(edited_entry)));
+  ASSERT_TRUE(
+      db_->AddConversationEntry("conv-a", CreateQueryEntry("entry-a2")));
+  ASSERT_TRUE(db_->AddConversationThread(
+      mojom::Thread::New("thread-a", "conv-a", "entry-a1", 0, 0, 0)));
+  auto thread_entry = CreateQueryEntry("thread-entry-a");
+  thread_entry->thread_uuid = "thread-a";
+  ASSERT_TRUE(db_->AddConversationEntry("conv-a", std::move(thread_entry)));
+
+  auto conv_b = mojom::Conversation::New();
+  conv_b->uuid = "conv-b";
+  ASSERT_TRUE(db_->AddConversation(std::move(conv_b), {},
+                                   CreateQueryEntry("entry-b1")));
+
+  // The edit and the thread entry aren't records of their own.
+  auto entry_uuids = db_->GetConversationEntryUuids("conv-a");
+  ASSERT_TRUE(entry_uuids);
+  std::ranges::sort(*entry_uuids);
+  EXPECT_EQ(*entry_uuids, (std::vector<std::string>{"entry-a1", "entry-a2"}));
+  EXPECT_EQ(db_->GetConversationEntryUuids("no-such-conversation"),
+            std::vector<std::string>());
+}
+
 // No such row reads as the null time, not as a failed read.
 TEST_F(AIChatDatabaseSyncTest, MissingRowHasNullModifiedTime) {
   EXPECT_EQ(db_->GetConversationModifiedTime("no-such-conv"), base::Time());
