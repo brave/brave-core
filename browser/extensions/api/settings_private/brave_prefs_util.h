@@ -6,7 +6,7 @@
 #ifndef BRAVE_BROWSER_EXTENSIONS_API_SETTINGS_PRIVATE_BRAVE_PREFS_UTIL_H_
 #define BRAVE_BROWSER_EXTENSIONS_API_SETTINGS_PRIVATE_BRAVE_PREFS_UTIL_H_
 
-#include <string>
+#include <string_view>
 
 #define IsPrefTypeURL(...)   \
   IsPrefTypeURL_NotUsed();   \
@@ -30,7 +30,7 @@ class BravePrefsUtil : public PrefsUtil {
   const PrefsUtil::TypedPrefMap& GetAllowlistedKeys() override;
 
   std::optional<api::settings_private::PrefObject> GetPref(
-      const std::string& name) override;
+      std::string_view name) override;
 };
 
 }  // namespace extensions
