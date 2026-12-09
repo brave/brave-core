@@ -46,7 +46,7 @@ BraveBrowserFrameViewMac::BraveBrowserFrameViewMac(
       tabs::IsUpstreamVerticalTabsForceEnabled()) {
     auto* prefs = browser->GetProfile()->GetOriginalProfile()->GetPrefs();
     show_vertical_tabs_.Init(
-        brave_tabs::kVerticalTabsEnabled, prefs,
+        prefs::kBraveVerticalTabsEnabled, prefs,
         base::BindRepeating(
             &BraveBrowserFrameViewMac::UpdateWindowTitleAndControls,
             base::Unretained(this)));
@@ -56,7 +56,7 @@ BraveBrowserFrameViewMac::BraveBrowserFrameViewMac(
             &BraveBrowserFrameViewMac::UpdateWindowTitleAndControls,
             base::Unretained(this)));
     show_title_bar_on_vertical_tabs_.Init(
-        brave_tabs::kVerticalTabsShowTitleOnWindow, prefs,
+        prefs::kVerticalTabsShowTitleOnWindow, prefs,
         base::BindRepeating(
             &BraveBrowserFrameViewMac::UpdateWindowTitleAndControls,
             base::Unretained(this)));

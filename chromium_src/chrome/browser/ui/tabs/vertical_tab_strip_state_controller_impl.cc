@@ -32,14 +32,14 @@ bool VerticalTabStripStateControllerImpl::ShouldHideCompletelyWhenCollapsed()
   }
   return base::FeatureList::IsEnabled(tabs::kBraveVerticalTabHideCompletely) &&
          pref_service_->FindPreference(
-             brave_tabs::kVerticalTabsHideCompletelyWhenCollapsed) &&
+             prefs::kVerticalTabsHideCompletelyWhenCollapsed) &&
          pref_service_->GetBoolean(
-             brave_tabs::kVerticalTabsHideCompletelyWhenCollapsed);
+             prefs::kVerticalTabsHideCompletelyWhenCollapsed);
 }
 
 bool VerticalTabStripStateControllerImpl::IsVerticalTabOnRight() const {
-  return pref_service_->FindPreference(brave_tabs::kVerticalTabsOnRight) &&
-         pref_service_->GetBoolean(brave_tabs::kVerticalTabsOnRight);
+  return pref_service_->FindPreference(prefs::kVerticalTabsOnRight) &&
+         pref_service_->GetBoolean(prefs::kVerticalTabsOnRight);
 }
 
 void VerticalTabStripStateControllerImpl::OnCollapsedStatePrefChanged() {
@@ -49,9 +49,8 @@ void VerticalTabStripStateControllerImpl::OnCollapsedStatePrefChanged() {
       tabs::utils::BraveIsVerticalTabFloatingModeForced(
           &browser_window_.get()) ||
       (pref_service_->FindPreference(
-           brave_tabs::kVerticalTabsExpandedStatePerWindow) &&
-       pref_service_->GetBoolean(
-           brave_tabs::kVerticalTabsExpandedStatePerWindow))) {
+           prefs::kVerticalTabsExpandedStatePerWindow) &&
+       pref_service_->GetBoolean(prefs::kVerticalTabsExpandedStatePerWindow))) {
     return;
   }
 
@@ -64,9 +63,8 @@ void VerticalTabStripStateControllerImpl::OnCollapsedStatePrefChanged() {
 }
 
 bool VerticalTabStripStateControllerImpl::IsToggleButtonHidden() const {
-  return pref_service_->FindPreference(
-             brave_tabs::kVerticalTabsShowToggleButton) &&
-         !pref_service_->GetBoolean(brave_tabs::kVerticalTabsShowToggleButton);
+  return pref_service_->FindPreference(prefs::kVerticalTabsShowToggleButton) &&
+         !pref_service_->GetBoolean(prefs::kVerticalTabsShowToggleButton);
 }
 
 }  // namespace tabs

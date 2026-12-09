@@ -318,7 +318,7 @@ bool BraveTabStrip::ShouldShowPinnedTabsInGrid() const {
         controller_->GetBrowserWindowInterface()
             ->GetProfile()
             ->GetPrefs()
-            ->GetBoolean(brave_tabs::kVerticalTabsHideCompletelyWhenCollapsed);
+            ->GetBoolean(prefs::kVerticalTabsHideCompletelyWhenCollapsed);
   }
 
   return should_layout_pinned_tabs_in_grid;

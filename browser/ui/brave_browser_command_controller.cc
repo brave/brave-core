@@ -531,7 +531,7 @@ void BraveBrowserCommandController::ToggleVerticalTabsWhileFullscreen() {
   // repeats the request instead of cancelling it.
   const bool target =
       !browser_->GetProfile()->GetOriginalProfile()->GetPrefs()->GetBoolean(
-          brave_tabs::kVerticalTabsEnabled);
+          prefs::kBraveVerticalTabsEnabled);
   pending_vertical_tabs_enabled_ = target;
   if (auto* toast_controller = ToastController::From(&*browser_)) {
     toast_controller->MaybeShowToast(
@@ -549,7 +549,7 @@ void BraveBrowserCommandController::ApplyPendingVerticalTabsToggle() {
   const bool target = *pending_vertical_tabs_enabled_;
   pending_vertical_tabs_enabled_.reset();
   if (browser_->GetProfile()->GetOriginalProfile()->GetPrefs()->GetBoolean(
-          brave_tabs::kVerticalTabsEnabled) != target) {
+          prefs::kBraveVerticalTabsEnabled) != target) {
     ToggleVerticalTabStrip();
   }
 }

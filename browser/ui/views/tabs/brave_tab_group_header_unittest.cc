@@ -115,7 +115,7 @@ class BraveTabGroupHeaderTest : public ChromeViewsTestBase {
 // brave_tab_group_header.cc's VisualsChanged().
 TEST_F(BraveTabGroupHeaderTest, TitleChipClipPathClearedInVerticalTabs) {
   TestingProfile profile;
-  profile.GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  profile.GetPrefs()->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
 
   testing::NiceMock<MockBrowserWindowInterfaceWithVerticalTabController>
       mock_browser_window(profile.GetPrefs());
@@ -142,7 +142,7 @@ TEST_F(BraveTabGroupHeaderTest, TitleChipClipPathClearedInVerticalTabs) {
 // (minus padding), regardless of the group title's length.
 TEST_F(BraveTabGroupHeaderTest, TitleChipSpansFullWidthInVerticalTabs) {
   TestingProfile profile;
-  profile.GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  profile.GetPrefs()->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
 
   testing::NiceMock<MockBrowserWindowInterfaceWithVerticalTabController>
       mock_browser_window(profile.GetPrefs());
@@ -180,7 +180,7 @@ TEST_F(BraveTabGroupHeaderTest, TitleChipSpansFullWidthInVerticalTabs) {
 // a taller layout, e.g. one done with horizontal tab bounds before switching.
 TEST_F(BraveTabGroupHeaderTest, EmptyTitleChipDoesNotGrowInVerticalTabs) {
   TestingProfile profile;
-  profile.GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  profile.GetPrefs()->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
 
   testing::NiceMock<MockBrowserWindowInterfaceWithVerticalTabController>
       mock_browser_window(profile.GetPrefs());
@@ -221,13 +221,13 @@ TEST_F(BraveTabGroupHeaderTest, GetAnchorPositionReflectsTabOrientation) {
 
   // Horizontal tabs: delegate to TabGroupHeader::GetAnchorPosition() which
   // returns TOP_LEFT.
-  profile.GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, false);
+  profile.GetPrefs()->SetBoolean(prefs::kBraveVerticalTabsEnabled, false);
   EXPECT_EQ(views::BubbleBorder::Arrow::TOP_LEFT,
             group_views_->header()->GetAnchorPosition());
 
   // Vertical tabs: must return LEFT_TOP so the hover card appears to the
   // right of the tab strip.
-  profile.GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  profile.GetPrefs()->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
   EXPECT_EQ(views::BubbleBorder::Arrow::LEFT_TOP,
             group_views_->header()->GetAnchorPosition());
 }

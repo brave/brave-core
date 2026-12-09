@@ -512,7 +512,7 @@ IN_PROC_BROWSER_TEST_F(HorizontalScrollableTabStripBrowserTest,
   }
 
   browser()->GetProfile()->GetPrefs()->SetBoolean(
-      brave_tabs::kVerticalTabsEnabled, true);
+      prefs::kBraveVerticalTabsEnabled, true);
   StopAnimatingAndLayout();
 
   BraveHorizontalTabStripRegionView* region = tab_strip_region();
@@ -838,7 +838,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabsScrollBarModeBrowserTest,
   ToggleVerticalTabStrip();
 
   auto* prefs = browser()->GetProfile()->GetPrefs();
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowScrollbar, true);
+  prefs->SetBoolean(prefs::kVerticalTabsShowScrollbar, true);
 
   auto* vtc = VerticalTabController::From(browser());
   ASSERT_TRUE(vtc);
@@ -857,14 +857,14 @@ IN_PROC_BROWSER_TEST_F(VerticalTabsScrollBarModeBrowserTest,
       << "Scrollbar should be shown while expanded, even in floating mode";
 
   // Collapse the strip while floating mode is still enabled.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed, true);
+  prefs->SetBoolean(prefs::kVerticalTabsCollapsed, true);
   ASSERT_EQ(State::kCollapsed, region->state());
   EXPECT_EQ(views::ScrollView::ScrollBarMode::kHiddenButEnabled,
             container_view->GetScrollBarMode())
       << "Scrollbar should be hidden while collapsed in floating mode";
 
   // Re-expanding should bring the scrollbar back.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed, false);
+  prefs->SetBoolean(prefs::kVerticalTabsCollapsed, false);
   ASSERT_EQ(State::kExpanded, region->state());
   EXPECT_EQ(views::ScrollView::ScrollBarMode::kEnabled,
             container_view->GetScrollBarMode());
@@ -878,8 +878,8 @@ IN_PROC_BROWSER_TEST_F(VerticalTabsScrollBarModeBrowserTest,
   ToggleVerticalTabStrip();
 
   auto* prefs = browser()->GetProfile()->GetPrefs();
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowScrollbar, true);
-  prefs->SetBoolean(brave_tabs::kVerticalTabsFloatingEnabled, false);
+  prefs->SetBoolean(prefs::kVerticalTabsShowScrollbar, true);
+  prefs->SetBoolean(prefs::kVerticalTabsFloatingEnabled, false);
 
   auto* vtc = VerticalTabController::From(browser());
   ASSERT_TRUE(vtc);
@@ -891,7 +891,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabsScrollBarModeBrowserTest,
   ASSERT_TRUE(region);
 
   using State = BraveVerticalTabStripRegionView::State;
-  prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed, true);
+  prefs->SetBoolean(prefs::kVerticalTabsCollapsed, true);
   ASSERT_EQ(State::kCollapsed, region->state());
   EXPECT_EQ(views::ScrollView::ScrollBarMode::kEnabled,
             container_view->GetScrollBarMode())
@@ -905,7 +905,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabsScrollBarModeBrowserTest,
   ToggleVerticalTabStrip();
 
   auto* prefs = browser()->GetProfile()->GetPrefs();
-  ASSERT_FALSE(prefs->GetBoolean(brave_tabs::kVerticalTabsShowScrollbar));
+  ASSERT_FALSE(prefs->GetBoolean(prefs::kVerticalTabsShowScrollbar));
 
   auto* container_view = container();
   ASSERT_TRUE(container_view);
@@ -916,7 +916,7 @@ IN_PROC_BROWSER_TEST_F(VerticalTabsScrollBarModeBrowserTest,
   EXPECT_EQ(views::ScrollView::ScrollBarMode::kHiddenButEnabled,
             container_view->GetScrollBarMode());
 
-  prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed, true);
+  prefs->SetBoolean(prefs::kVerticalTabsCollapsed, true);
   ASSERT_EQ(State::kCollapsed, region->state());
   EXPECT_EQ(views::ScrollView::ScrollBarMode::kHiddenButEnabled,
             container_view->GetScrollBarMode());

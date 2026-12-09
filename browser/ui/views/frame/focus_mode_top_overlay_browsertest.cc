@@ -414,8 +414,8 @@ IN_PROC_BROWSER_TEST_F(FocusModeTopOverlayBrowserTest,
   // The caption-button border only applies with vertical tabs enabled and the
   // window title hidden.
   auto* prefs = browser()->GetProfile()->GetPrefs();
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowTitleOnWindow, false);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
+  prefs->SetBoolean(prefs::kVerticalTabsShowTitleOnWindow, false);
 
   auto* overlay = browser_view()->focus_mode_top_overlay();
   ASSERT_TRUE(overlay);

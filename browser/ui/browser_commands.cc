@@ -441,9 +441,8 @@ void CopyLinkWithStrictCleaning(BrowserWindowInterface* browser,
 void ToggleWindowTitleVisibilityForVerticalTabs(
     BrowserWindowInterface* browser) {
   auto* prefs = browser->GetProfile()->GetOriginalProfile()->GetPrefs();
-  prefs->SetBoolean(
-      brave_tabs::kVerticalTabsShowTitleOnWindow,
-      !prefs->GetBoolean(brave_tabs::kVerticalTabsShowTitleOnWindow));
+  prefs->SetBoolean(prefs::kVerticalTabsShowTitleOnWindow,
+                    !prefs->GetBoolean(prefs::kVerticalTabsShowTitleOnWindow));
 }
 
 void ToggleVerticalTabStrip(BrowserWindowInterface* browser) {
@@ -454,26 +453,25 @@ void ToggleVerticalTabStrip(BrowserWindowInterface* browser) {
   auto* profile = browser->GetProfile()->GetOriginalProfile();
   auto* prefs = profile->GetPrefs();
   const bool was_using_vertical_tab_strip =
-      prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled);
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled,
+      prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled,
                     !was_using_vertical_tab_strip);
 }
 
 void ToggleVerticalTabStripFloatingMode(BrowserWindowInterface* browser) {
   auto* prefs = browser->GetProfile()->GetOriginalProfile()->GetPrefs();
-  prefs->SetBoolean(
-      brave_tabs::kVerticalTabsFloatingEnabled,
-      !prefs->GetBoolean(brave_tabs::kVerticalTabsFloatingEnabled));
+  prefs->SetBoolean(prefs::kVerticalTabsFloatingEnabled,
+                    !prefs->GetBoolean(prefs::kVerticalTabsFloatingEnabled));
 }
 
 void ToggleVerticalTabStripExpanded(BrowserWindowInterface* browser) {
   auto* prefs = browser->GetProfile()->GetPrefs();
   bool expanded_state_per_window =
-      prefs->GetBoolean(brave_tabs::kVerticalTabsExpandedStatePerWindow);
+      prefs->GetBoolean(prefs::kVerticalTabsExpandedStatePerWindow);
   // Toggle preference if all tabs share the same state (derived from prefs)
   if (!expanded_state_per_window) {
-    prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed,
-                      !prefs->GetBoolean(brave_tabs::kVerticalTabsCollapsed));
+    prefs->SetBoolean(prefs::kVerticalTabsCollapsed,
+                      !prefs->GetBoolean(prefs::kVerticalTabsCollapsed));
     return;
   }
   // Otherwise, retrieve current vertical tab strip region view

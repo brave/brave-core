@@ -283,7 +283,7 @@ BraveBrowserView::BraveBrowserView(BrowserWindowInterface* browser)
           &BraveBrowserView::OnPanelVisibilityChanged, base::Unretained(this)));
 
   pref_change_registrar_.Add(
-      brave_tabs::kVerticalTabsEnabled,
+      prefs::kBraveVerticalTabsEnabled,
       base::BindRepeating(&BraveBrowserView::OnPreferenceChanged,
                           base::Unretained(this)));
 
@@ -291,7 +291,7 @@ BraveBrowserView::BraveBrowserView(BrowserWindowInterface* browser)
   // Unlike Windows and Mac, Linux frame views don't observe this pref. The
   // frame lays out its title bar when the client view's layout is invalidated.
   pref_change_registrar_.Add(
-      brave_tabs::kVerticalTabsShowTitleOnWindow,
+      prefs::kVerticalTabsShowTitleOnWindow,
       base::BindRepeating(&BraveBrowserView::OnPreferenceChanged,
                           base::Unretained(this)));
 #endif
@@ -374,13 +374,13 @@ void BraveBrowserView::OnCompactModePrefChanged() {
 }
 
 void BraveBrowserView::OnPreferenceChanged(const std::string& pref_name) {
-  if (pref_name == brave_tabs::kVerticalTabsEnabled) {
+  if (pref_name == prefs::kBraveVerticalTabsEnabled) {
     UpdateTabSearchBubbleHost();
     return;
   }
 
 #if BUILDFLAG(IS_LINUX)
-  if (pref_name == brave_tabs::kVerticalTabsShowTitleOnWindow) {
+  if (pref_name == prefs::kVerticalTabsShowTitleOnWindow) {
     InvalidateLayout();
     return;
   }

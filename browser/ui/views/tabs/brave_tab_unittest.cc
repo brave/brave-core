@@ -327,9 +327,9 @@ TEST_F(BraveTabTest,
   base::test::ScopedFeatureList feature_list{
       tabs::kBraveVerticalTabHideCompletely};
   TestingProfile profile;
-  profile.GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  profile.GetPrefs()->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
   profile.GetPrefs()->SetBoolean(
-      brave_tabs::kVerticalTabsHideCompletelyWhenCollapsed, true);
+      prefs::kVerticalTabsHideCompletelyWhenCollapsed, true);
 
   testing::NiceMock<MockBrowserWindowInterfaceWithVerticalTabController>
       mock_browser_window(profile.GetPrefs());
@@ -414,7 +414,7 @@ TEST_F(BraveTabTest,
 TEST_F(BraveTabTest, IconVisibilityWhenVerticalTabsAnimating) {
   // Set up a profile with vertical tabs enabled
   TestingProfile profile;
-  profile.GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  profile.GetPrefs()->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
 
   // Set up mock browser window interface
   testing::NiceMock<MockBrowserWindowInterfaceWithVerticalTabController>
@@ -578,7 +578,7 @@ TEST_P(BraveTabTestWithTreeTabToggleVisibility,
   const bool collapsed = GetParam();
 
   TestingProfile profile;
-  profile.GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  profile.GetPrefs()->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
 
   testing::NiceMock<MockBrowserWindowInterfaceWithVerticalTabController>
       mock_browser_window(profile.GetPrefs());
@@ -752,12 +752,12 @@ TEST_F(BraveTabTest, GetAnchorPositionReflectsTabOrientation) {
 
   // Horizontal tabs: delegate to Tab::GetAnchorPosition() which returns
   // TOP_LEFT.
-  profile.GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, false);
+  profile.GetPrefs()->SetBoolean(prefs::kBraveVerticalTabsEnabled, false);
   EXPECT_EQ(views::BubbleBorder::Arrow::TOP_LEFT, tab.GetAnchorPosition());
 
   // Vertical tabs: must return LEFT_TOP so the hover card appears to the
   // right of the tab strip for both the first hover (card creation) and
   // subsequent hovers (card update via UpdateOrShowCard).
-  profile.GetPrefs()->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  profile.GetPrefs()->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
   EXPECT_EQ(views::BubbleBorder::Arrow::LEFT_TOP, tab.GetAnchorPosition());
 }

@@ -421,7 +421,7 @@ void RegisterProfilePrefsForMigration(
 
 #if !BUILDFLAG(IS_ANDROID)
   // Added 2026-11
-  registry->RegisterBooleanPref(brave_tabs::kVerticalTabsEnabled, false);
+  registry->RegisterBooleanPref(prefs::kBraveVerticalTabsEnabled, false);
 #endif
 }
 
