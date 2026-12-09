@@ -30,7 +30,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import org.chromium.brave.browser.firstrun.R;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.chrome.browser.toolbar.adaptive.AdaptiveToolbarButtonVariant;
-import org.chromium.components.browser_ui.widget.RadioButtonWithDescription;
+import org.chromium.components.browser_ui.widget.BraveRadioButtonWithDescriptionRight;
 import org.chromium.components.browser_ui.widget.RadioButtonWithDescriptionLayout;
 
 import java.util.List;
@@ -212,12 +212,12 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
         private void bind(final boolean addressBarOnTop, final boolean bottomToolbarEnabled) {
             mShowBottomToolbar = bottomToolbarEnabled;
             // Checking a radio button from code doesn't notify the group listener.
-            final RadioButtonWithDescription selected =
+            final BraveRadioButtonWithDescriptionRight selected =
                     itemView.findViewById(
                             addressBarOnTop
                                     ? R.id.appearance_customizer_address_bar_top
                                     : R.id.appearance_customizer_address_bar_bottom);
-            selected.setChecked(true);
+            selected.setCheckedWithNoFocusChange(true);
             updateBottomToolbar(addressBarOnTop);
         }
 
@@ -255,7 +255,7 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
 
     /** A toolbar shortcut the step offers, with its radio button and icon. */
     private static final class ToolbarShortcutOption {
-        private final RadioButtonWithDescription mButton;
+        private final BraveRadioButtonWithDescriptionRight mButton;
         private final @AdaptiveToolbarButtonVariant int mVariant;
         private final @DrawableRes int mIcon;
 
@@ -435,7 +435,7 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
                 }
             }
             // Checking a radio button from code doesn't notify the group listener.
-            selected.mButton.setChecked(true);
+            selected.mButton.setCheckedWithNoFocusChange(true);
             select(selected);
 
             mEnabled = enabled;
