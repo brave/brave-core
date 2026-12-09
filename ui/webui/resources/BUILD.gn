@@ -24,15 +24,15 @@ import("./sources.gni")
 #    - Typescript compiler in //tools/typescript/ts_library.gni
 #    - Rollup bundler in //chrome/browser/resources/tools/optimize_webui.gni
 
-# Whether we need to support upstream's WebUI frameworks (polymer, which
-# implies lit too). Desktop Android also has WebUI settings (see
-# settings_webui below), so it needs polymer too.
-include_polymer = (!is_android && !is_ios) || is_desktop_android
+# Whether we need to support upstream's desktop WebUI (lit and cr_elements).
+# Desktop Android also has WebUI settings (see settings_webui below), so it
+# needs them too.
+include_desktop_webui = (!is_android && !is_ios) || is_desktop_android
 
-# Whether we need lit at all: either as part of the full polymer+lit build
+# Whether we need lit at all: either as part of the full desktop WebUI build
 # above, or on its own for the chrome://extensions page overrides on
 # non-desktop Android.
-include_lit = include_polymer || enable_extensions_core
+include_lit = include_desktop_webui || enable_extensions_core
 
 group("grdp") {
   public_deps = [
@@ -55,11 +55,9 @@ if (include_lit) {
     # and not //ui/webui/resources which is the default for build_cr_component.
     ts_files = [ "lit_overriding.ts" ]
 
-    if (include_polymer) {
-      ts_files += [ "polymer_overriding.ts" ]
-
+    if (include_desktop_webui) {
       # The browser_commands mojom and settings-specific css below are for
-      # settings, which runs as a WebUI wherever polymer does.
+      # settings, which runs as a WebUI wherever desktop WebUI does.
       mojo_files = [ "$root_gen_dir/brave/ui/webui/resources/js/brave_browser_command/brave_browser_command.mojom-webui.ts" ]
       mojo_files_deps =
           [ "js/brave_browser_command:mojo_bindings_ts__generator" ]
@@ -84,9 +82,8 @@ if (include_lit) {
     grd_resource_path_prefix = "brave"
     ts_out_dir = "$root_gen_dir/brave/ui/webui/resources/tsc"
     ts_deps = [ "//third_party/lit/v3_0:build_ts" ]
-    if (include_polymer) {
+    if (include_desktop_webui) {
       ts_deps += [
-        "//third_party/polymer/v3_0:library",
         "//ui/webui/resources/js:build_ts",
         "//ui/webui/resources/mojo:build_ts",
       ]
@@ -107,7 +104,7 @@ static_files = [
   "css/nala.css",
 ]
 
-if (include_polymer) {
+if (include_desktop_webui) {
   static_files += [
     "page_specific/history/history_loading_shim.css",
     "page_specific/downloads/downloads_loading_shim.css",
