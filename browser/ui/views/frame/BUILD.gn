@@ -54,6 +54,7 @@ source_set("frame_impl") {
 
   deps = [
     ":frame",
+    "//brave/browser/ui:brave_scheme_utils",
     "//brave/browser/ui/focus_mode",
     "//brave/browser/ui/tabs:tabs_public",
     "//brave/browser/ui/views/frame/vertical_tabs",
