@@ -345,9 +345,9 @@ std::vector<GURL> BraveShieldsSettingsService::GetUrlsWithAutoShredMode(
       continue;
     }
 
-    if (const GURL url(setting.primary_pattern.ToRepresentativeUrl());
+    if (GURL url(setting.primary_pattern.ToRepresentativeUrl());
         url.is_valid()) {
-      urls.push_back(url);
+      urls.push_back(std::move(url));
     }
   }
 
