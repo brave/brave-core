@@ -2213,13 +2213,23 @@ public class BrowserViewController: UIViewController {
     attemptLocationFieldFocus: Bool,
     isPrivate: Bool,
     searchFor searchText: String? = nil,
-    isExternal: Bool = false
+    isExternal: Bool = false,
+    joinsSelectedTabGroup: Bool = false
   ) {
     if !isExternal {
       popToBVC()
     }
 
-    openURLInNewTab(nil, isPrivate: isPrivate, isPrivileged: true)
+    if joinsSelectedTabGroup, !isPrivate, tabManager.canGroupTabsForCurrentMode,
+      let selectedTab = tabManager.selectedTab, let group = tabManager.tabGroup(for: selectedTab)
+    {
+      dismissSearchInput()
+      screenshotHelper.takeScreenshot(selectedTab)
+      tabManager.addTabAndSelect(in: group)
+      updateScreenTimeUrl(nil)
+    } else {
+      openURLInNewTab(nil, isPrivate: isPrivate, isPrivileged: true)
+    }
     let freshTab = tabManager.selectedTab
 
     // Focus field only if requested and background images are not supported
