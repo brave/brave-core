@@ -30,6 +30,7 @@
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
 #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "chrome/browser/ui/waap/window_creation.h"
 #include "chrome/common/pref_names.h"
 #include "components/prefs/pref_service.h"
 #include "components/safe_browsing/core/common/safe_browsing_prefs.h"
@@ -207,7 +208,9 @@ BrowserWindowInterface* TorProfileManager::SwitchToTorProfile(
   auto* browser = collection ? collection->FindTabbedBrowser() : nullptr;
   if (!browser && GetBrowserWindowCreationStatusForProfile(*tor_profile) ==
                       BrowserWindowInterface::CreationStatus::kOk) {
-    browser = CreateBrowserWindow(BrowserWindowCreateParams(tor_profile, true));
+    browser = waap::CreateBrowserWindowAndRecordCreationSource(
+        BrowserWindowCreateParams(tor_profile, true),
+        waap::NewWindowCreationSource::kNewEmptyWindow);
   }
   if (browser) {
     TorTabNavigator::Navigate(browser, url, initiator_origin);
