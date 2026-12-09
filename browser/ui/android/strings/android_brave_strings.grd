@@ -1806,6 +1806,12 @@ Are you sure you want to do this?
       <message name="IDS_PULL_TO_REFRESH_SUMMARY" desc="Summary for pull to refresh preference in accessibility settings.">
         Enables the pull to refresh gesture. Swiping down from the top of a page will refresh the page.
       </message>
+      <message name="IDS_LOCK_TOOLBAR_FOR_ACCESSIBILITY_TITLE" desc="Title for the preference controlling whether the address bar stays visible while an accessibility service is active, in accessibility settings.">
+        Keep address bar visible for accessibility services
+      </message>
+      <message name="IDS_LOCK_TOOLBAR_FOR_ACCESSIBILITY_SUMMARY" desc="Summary for the preference controlling whether the address bar stays visible while an accessibility service is active, in accessibility settings.">
+        Keeps the address bar on screen when scrolling while an accessibility service (such as a screen reader) is active
+      </message>
       <message name="IDS_AUTOMATICALLY_OPEN_WHEN_POSSIBLE_TITLE" desc="Title for preference that allows the user to open downloads automatically.">
         Automatically open when possible
       </message>

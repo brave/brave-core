@@ -6,7 +6,10 @@
 import("//build/config/android/rules.gni")
 
 android_library("java") {
-  sources = [ "BraveAccessibilitySettings.java" ]
+  sources = [
+    "BraveAccessibilitySettings.java",
+    "BraveAccessibilityUtils.java",
+  ]
   deps = [
     ":java_resources",
     "//base:base_java",
