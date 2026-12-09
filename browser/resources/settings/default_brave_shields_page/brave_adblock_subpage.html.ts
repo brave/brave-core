@@ -28,7 +28,7 @@ export function getHtml(this: AdblockSubpageElement) {
               @value-changed="${this.onFilterListTitleValueChanged_}"
             >
               <span id="search-box" slot="inline-suffix">
-                <iron-icon icon="search"></iron-icon>
+                <leo-icon name="search"></leo-icon>
               </span>
             </cr-input>
             <div class="filter-list-box expanded-${this.hasListExpanded_}">
