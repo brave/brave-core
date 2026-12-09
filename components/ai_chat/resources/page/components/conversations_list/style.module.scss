@@ -272,7 +272,7 @@
   flex-shrink: 0;
 }
 
-.isAwaitingUserInput {
+.isAwaitingPermission {
   --row-state-background: var(--leo-color-systemfeedback-warning-background);
   --row-state-text: var(--leo-color-systemfeedback-warning-text);
   --row-state-icon: var(--leo-color-systemfeedback-warning-icon);
@@ -290,7 +290,7 @@
   --row-state-icon: var(--leo-color-systemfeedback-error-icon);
 }
 
-.isAwaitingUserInput,
+.isAwaitingPermission,
 .isAwaitingUserReply,
 .isFailed {
   .displayTitle {

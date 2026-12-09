@@ -33,8 +33,8 @@ interface RowState {
 // Background states that tint the row and show an icon.
 const ROW_STATES: Partial<Record<Mojom.ConversationGenerationState, RowState>> =
   {
-    [Mojom.ConversationGenerationState.kAwaitingUserInput]: {
-      className: styles.isAwaitingUserInput,
+    [Mojom.ConversationGenerationState.kAwaitingPermission]: {
+      className: styles.isAwaitingPermission,
       icon: 'warning-triangle-filled',
       label: S.AI_CHAT_CONVERSATION_LIST_NEEDS_APPROVAL,
     },

@@ -502,7 +502,7 @@ class AIChatService : public KeyedService,
   void NotifyConversationGenerationStateChanged();
   // Marks |handler|'s conversation as no longer generating now that it is
   // neither generating nor running tools: idle if a client is visible,
-  // otherwise kAwaitingUserInput, kFailed or kAwaitingUserReply for why it
+  // otherwise kAwaitingPermission, kFailed or kAwaitingUserReply for why it
   // stopped, or else kCompletedNotViewed.
   void MaybeMarkGenerationComplete(ConversationHandler* handler);
   // DeleteConversation() without OnConversationListChanged(), for callers that
