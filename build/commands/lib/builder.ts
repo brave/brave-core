@@ -35,7 +35,7 @@ const BUILDER_NAME_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/
 // module's properties, as upstream's `chromium_tests_builder_config` has it.
 interface BuilderProperties {
   '$brave_siso'?: { remote_jobs?: number; reapi_priority?: number }
-  '$brave_tests_builder_config': {
+  '$browser/brave_tests_builder_config': {
     builder_config: {
       builder_db: {
         entries: {
@@ -126,7 +126,7 @@ function readBuilderSpec(
   properties: BuilderProperties,
 ): BuilderSpec {
   const entry = properties[
-    '$brave_tests_builder_config'
+    '$browser/brave_tests_builder_config'
   ]?.builder_config?.builder_db?.entries?.find(
     ({ builder_id: builderId }) => builderId?.builder === name,
   )

@@ -25,7 +25,7 @@ export const mockBuilderSpec: BuilderSpec = {
 // A `properties.json` with `mockBuilderSpec` as `name`'s.
 export function mockBuilderProperties(name: string): object {
   return {
-    $brave_tests_builder_config: {
+    '$browser/brave_tests_builder_config': {
       builder_config: {
         builder_db: {
           entries: [

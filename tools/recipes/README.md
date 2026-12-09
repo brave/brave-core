@@ -333,13 +333,13 @@ separate from the recipe's own top-level properties. So to greet `anya` via the
 
 ```sh
 vpython3 tools/recipes/engine.py some/recipe \
-    --properties '{ "$hello": { "target": "anya" } }'
+    --properties '{ "$base/hello": { "target": "anya" } }'
 ```
 
 and in tests:
 
 ```python
-api.properties(**{'$hello': {'target': 'anya'}})
+api.properties(**{'$base/hello': {'target': 'anya'}})
 ```
 
 `ENV_PROPERTIES` on a module works exactly as it does for a recipe (from the
