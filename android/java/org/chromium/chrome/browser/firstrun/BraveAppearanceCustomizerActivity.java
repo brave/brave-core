@@ -145,10 +145,8 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
 
     @Override
     public void finishNativeInitialization() {
-        // Like for the address bar step, foldables count as phones, as the toolbar shortcuts for
-        // small windows work once folded.
-        final boolean isTablet =
-                DeviceFormFactor.isNonMultiDisplayContextOnTablet(this) && !DeviceInfo.isFoldable();
+        // Same check as the settings default toolbar shortcut.
+        final boolean isTablet = DeviceFormFactor.isNonMultiDisplayContextOnTablet(this);
 
         final Profile profile =
                 assumeNonNull(getProfileProviderSupplier().get()).getOriginalProfile();

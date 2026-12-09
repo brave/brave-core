@@ -72,7 +72,7 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
 
     private final @AdaptiveToolbarButtonVariant int mToolbarShortcut;
 
-    /** Whether it's a tablet, where the toolbar shortcuts for small windows are disabled. */
+    /** Whether it's a tablet, where the default toolbar shortcut is Share instead of New tab. */
     private final boolean mIsTablet;
 
     /** Shortcuts whose feature is off, hidden from the toolbar shortcut step. */
@@ -296,13 +296,7 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
         /** The Toolbar shortcut settings options, with their icons, in the same order. */
         private final List<ToolbarShortcutOption> mOptions;
 
-        /**
-         * Options disabled on tablets, as only small windows show them: large windows have them in
-         * the tab strip and the address bar. Empty on phones.
-         */
-        private final List<ToolbarShortcutOption> mDisabledOptions;
-
-        /** The settings default, which is always available and enabled. */
+        /** The default shortcut initially selected. */
         private final ToolbarShortcutOption mDefault;
 
         private final RadioButtonWithDescriptionLayout mOptionGroup;
@@ -381,18 +375,19 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
                                     AdaptiveToolbarButtonVariant.TRANSLATE,
                                     R.drawable.ic_translate),
                             addToBookmarks);
-            mDisabledOptions = isTablet ? List.of(newTab, addToBookmarks) : List.of();
-            // Tablets disable New tab, so they default to Share (same as settings).
+            // Same default as settings, Share on tablets, as their large windows show New tab in
+            // the tab strip instead.
             mDefault = isTablet ? share : newTab;
             mSelected = mDefault;
+            // Same as settings, these are labeled as shown only on small windows, as large windows
+            // have them in the tab strip and the address bar.
             final String smallWindowsOnly =
                     itemView.getContext()
                             .getString(
                                     R.string
                                             .adaptive_toolbar_button_preference_based_on_window_width_description);
-            for (final ToolbarShortcutOption option : mDisabledOptions) {
-                option.mButton.setDescriptionText(smallWindowsOnly);
-            }
+            newTab.mButton.setDescriptionText(smallWindowsOnly);
+            addToBookmarks.mButton.setDescriptionText(smallWindowsOnly);
 
             mSwitch =
                     itemView.findViewById(R.id.appearance_customizer_show_toolbar_shortcut_switch);
@@ -423,14 +418,12 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
                 final boolean enabled,
                 final @AdaptiveToolbarButtonVariant int shortcut,
                 final Set<Integer> unavailable) {
-            // Unavailable or disabled shortcuts fall back to the default one.
+            // Unavailable shortcuts fall back to the default one.
             ToolbarShortcutOption selected = mDefault;
             for (final ToolbarShortcutOption option : mOptions) {
                 final boolean available = !unavailable.contains(option.mVariant);
                 option.mButton.setVisibility(available ? View.VISIBLE : View.GONE);
-                if (available
-                        && !mDisabledOptions.contains(option)
-                        && option.mVariant == shortcut) {
+                if (available && option.mVariant == shortcut) {
                     selected = option;
                 }
             }
@@ -464,10 +457,6 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
         private void onChanged() {
             // Turning the shortcut off keeps the selected option, and its preview.
             mOptionGroup.setEnabled(mEnabled);
-            // The group enables all its options, so the ones for small windows are disabled again.
-            for (final ToolbarShortcutOption option : mDisabledOptions) {
-                option.mButton.setEnabled(false);
-            }
             mListener.onToolbarShortcutChanged(mEnabled, mSelected.mVariant);
         }
 
