@@ -1,0 +1,21 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Reject a tree tab node as an insertion target, like a split.
+
+      Tree tab nodes are Brave's own collections, which the tab strip API
+      doesn't insert into directly. They only exist when tree tabs are
+      compiled in.
+    regex:
+      re_pattern: |-
+        (ValidateInsertionPath\(.*?switch \(collection->type\(\)\) \{.*?case tabs::TabCollection::Type::SPLIT:)
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+        #if BUILDFLAG(ENABLE_BRAVE_TREE_TABS)
+            case tabs::TabCollection::Type::TREE_NODE:
+        #endif  // BUILDFLAG(ENABLE_BRAVE_TREE_TABS)
