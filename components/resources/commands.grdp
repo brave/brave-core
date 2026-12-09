@@ -169,12 +169,6 @@
   <message name="IDS_IDC_OFFERS_AND_REWARDS_FOR_PAGE">
     Offers and rewards for page
   </message>
-  <message name="IDS_IDC_SHARING_HUB">
-    Sharing hub
-  </message>
-  <message name="IDS_IDC_SHARING_HUB_MENU">
-    Sharing hub menu
-  </message>
   <message name="IDS_IDC_SHARING_HUB_SCREENSHOT">
     Sharing hub screenshot
   </message>
