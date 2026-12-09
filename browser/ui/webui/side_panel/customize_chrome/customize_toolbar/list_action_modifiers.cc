@@ -219,6 +219,7 @@ std::vector<ActionPtr> ApplyBraveSpecificModifications(
   //   kShowAIChat,
   //   kShowVPN,
   //   kShowScreenshot,
+  //   kShowNightMode,
   // Address bar
   //   kShowReward
   //   kShowBraveNews
@@ -266,6 +267,8 @@ std::vector<BraveAction> ListBraveSpecificActions(
 
   // Followings are dynamic actions: anchor to TabSearchButton and append to
   // action list in reverse order.
+  brave_actions.push_back(kShowNightModeAction);
+
   if (screenshot::features::IsScreenshotEnabled()) {
     brave_actions.push_back(kShowScreenshotAction);
   }

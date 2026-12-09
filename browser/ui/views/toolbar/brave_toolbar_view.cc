@@ -18,6 +18,8 @@
 #include "base/i18n/rtl.h"
 #include "brave/app/brave_command_ids.h"
 #include "brave/app/vector_icons/vector_icons.h"
+#include "brave/browser/night_mode/pref_names.h"
+#include "brave/browser/ui/night_mode/night_mode_button.h"
 #include "brave/browser/ui/sidebar/sidebar_controller.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
@@ -429,6 +431,16 @@ void BraveToolbarView::Init() {
     screenshot_button_->SetVisible(show_screenshot_button_.GetValue());
   }
 
+  night_mode_button_ =
+      AddChildViewAt(std::make_unique<NightModeButton>(browser()),
+                     *GetIndexOf(app_menu_button()) - 1);
+  SetBraveButtonFlexBehavior(night_mode_button_);
+  show_night_mode_button_.Init(
+      night_mode::prefs::kShowNightModeButton, profile->GetPrefs(),
+      base::BindRepeating(&BraveToolbarView::OnShowNightModeButtonChanged,
+                          base::Unretained(this)));
+  night_mode_button_->SetVisible(show_night_mode_button_.GetValue());
+
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
   if (brave_vpn::BraveVpnServiceFactory::GetForProfile(profile)) {
     brave_vpn_ = AddChildViewAt(std::make_unique<BraveVPNButton>(browser()),
@@ -488,6 +500,11 @@ void BraveToolbarView::OnShowScreenshotButtonChanged() {
   screenshot_button_->SetVisible(show_screenshot_button_.GetValue());
 }
 
+void BraveToolbarView::OnShowNightModeButtonChanged() {
+  CHECK(night_mode_button_);
+  night_mode_button_->SetVisible(show_night_mode_button_.GetValue());
+}
+
 void BraveToolbarView::OnLocationBarIsWideChanged() {
   DCHECK_EQ(DisplayMode::kNormal, display_mode_);
 
@@ -514,6 +531,11 @@ void BraveToolbarView::Update(content::WebContents* tab) {
 
   // Decide whether to show the bookmark button
   UpdateBookmarkVisibility();
+
+  // The active tab or its page may have changed.
+  if (night_mode_button_) {
+    night_mode_button_->UpdateState();
+  }
 
   // Remove avatar menu if only a single user profile exists.
   // Always show if private / tor / guest window, as an indicator.

@@ -23,6 +23,10 @@ source_set("prefs") {
     "//chrome/common:constants",
   ]
 
+  if (!is_android) {
+    deps += [ "//brave/browser/night_mode" ]
+  }
+
   if (enable_ai_chat) {
     deps += [ "//brave/components/ai_chat/core/common" ]
   }
