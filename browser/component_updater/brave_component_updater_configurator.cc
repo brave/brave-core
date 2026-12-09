@@ -157,8 +157,8 @@ BraveConfigurator::GetNetworkFetcherFactory() {
 scoped_refptr<update_client::CrxDownloaderFactory>
 BraveConfigurator::GetCrxDownloaderFactory() {
   if (!crx_downloader_factory_) {
-    crx_downloader_factory_ =
-        update_client::MakeCrxDownloaderFactory(GetNetworkFetcherFactory());
+    crx_downloader_factory_ = update_client::MakeCrxDownloaderFactory(
+        GetNetworkFetcherFactory(), GetDownloadCacheRoot());
   }
   return crx_downloader_factory_;
 }
@@ -222,6 +222,10 @@ update_client::UpdaterStateProvider BraveConfigurator::GetUpdaterStateProvider()
 
 scoped_refptr<update_client::CrxCache> BraveConfigurator::GetCrxCache() const {
   return crx_cache_;
+}
+
+std::optional<base::FilePath> BraveConfigurator::GetDownloadCacheRoot() const {
+  return std::nullopt;
 }
 
 bool BraveConfigurator::IsConnectionMetered() const {
