@@ -41,8 +41,8 @@
 
 namespace {
 
-// Closes a window the person cannot see. Prompts about its tabs or pages
-// would come out of nowhere, so they are skipped: the person answered for the
+// Closes a window the user cannot see. Prompts about its tabs or pages
+// would come out of nowhere, so they are skipped: the user answered for the
 // window they were actually looking at.
 void CloseHiddenWindow(BrowserWindowInterface* window) {
   auto* unload_controller = UnloadController::From(window);
@@ -50,7 +50,7 @@ void CloseHiddenWindow(BrowserWindowInterface* window) {
   // accepted.
   unload_controller->set_confirmed_to_close(true);
   // Skips beforeunload and the download warning. Any download warning has
-  // already been put to the person on a window they could see.
+  // already been put to the user on a window they could see.
   unload_controller->set_force_skip_warning_user_on_close(true);
   window->GetWindow()->Close();
 }
@@ -211,7 +211,7 @@ void WorkspaceService::DeleteWorkspace(const base::Uuid& id) {
   //
   // Both paths are treated alike deliberately. A put-away window would
   // otherwise prompt about a page nobody can see, and a visible one would
-  // offer to cancel a deletion the person has already confirmed.
+  // offer to cancel a deletion the user has already confirmed.
   auto* unload_controller = UnloadController::From(window);
   unload_controller->set_confirmed_to_close(true);
   unload_controller->set_force_skip_warning_user_on_close(true);
@@ -231,7 +231,7 @@ void WorkspaceService::OnWorkspaceWindowCloseCancelled(
 
   // Something refused the close even though beforeunload and the download
   // warning were skipped. The window is staying, so the workspace stays with
-  // it: still listed, still bound, still saved. The person can delete again.
+  // it: still listed, still bound, still saved. The user can delete again.
   workspaces_pending_delete_.erase(id);
 }
 
@@ -335,7 +335,7 @@ bool WorkspaceService::IsWorkspaceOnScreenElsewhere(const base::Uuid& id,
     return false;
   }
 
-  // A window the person minimized still counts as theirs, so only one this
+  // A window the user minimized still counts as theirs, so only one this
   // service put away releases its workspace.
   return BrowserWindowInterface::FromSessionID(*host) &&
          !put_away_windows_.contains(*host);
@@ -373,7 +373,7 @@ void WorkspaceService::SwapVisibleWindow(BrowserWindowInterface* from_window,
   }
 
   // Take the outgoing window's bounds so the workspace appears where the
-  // person was already looking rather than wherever it last sat.
+  // user was already looking rather than wherever it last sat.
   to_window->GetWindow()->SetBounds(from_window->GetWindow()->GetBounds());
   to_window->GetWindow()->Show();
   put_away_windows_.erase(to_id);
@@ -459,7 +459,7 @@ void WorkspaceService::ShowUnmanagedWindowFor(BrowserWindowInterface* window) {
   }
 
   // The window this one came from has since closed, so there is nothing to go
-  // back to. Open an ordinary window rather than leaving the person with
+  // back to. Open an ordinary window rather than leaving the user with
   // nothing once |window| goes.
   if (auto* home = CreateWindowOver(window, WindowKind::kUnmanaged)) {
     home->GetWindow()->Show();
@@ -474,7 +474,7 @@ void WorkspaceService::OpenWorkspaceWindow(
   // put an empty, bound, interactive window on screen for the length of a
   // disk read: long enough for its tabs to be closed before they are
   // saveable, for the workspace to be deleted underneath it, or for tabs the
-  // person opens to be mistaken for placeholders and closed.
+  // user opens to be mistaken for placeholders and closed.
   base::FilePath path = GetWorkspacePathForId(id);
   auto backend = base::MakeRefCounted<sessions::CommandStorageBackend>(
       io_task_runner_, path, kWorkspaceSessionType,
@@ -520,7 +520,7 @@ void WorkspaceService::DoOpenWorkspaceWindow(
   }
 
   // Bound before the swap, so the window is saveable from the moment the
-  // person can reach it.
+  // user can reach it.
   BindWorkspaceToWindow(id, to_window);
   if (!commands->empty()) {
     RestoreWorkspaceIntoWindow(to_window, std::move(*commands));
@@ -610,7 +610,7 @@ void WorkspaceService::ClosePutAwayWindows() {
 
 void WorkspaceService::CloseUnmanagedWindow(SessionID window_id) {
   // Only a window still put away: one shown again in the meantime is the
-  // person's to keep.
+  // user's to keep.
   if (!put_away_windows_.contains(window_id)) {
     return;
   }
@@ -659,18 +659,18 @@ void WorkspaceService::NoteWindowCloseRequested(
     BrowserWindowInterface* window) {
   // A window whose tab strip has already emptied is closing because it ran
   // out of tabs: Browser::TabStripEmpty() closes it through the same path a
-  // person's close request takes. Tabs still being present is what marks this
-  // as the person's doing.
+  // user's close request takes. Tabs still being present is what marks this
+  // as the user's doing.
   if (window->GetTabStripModel()->count() == 0) {
     return;
   }
 
   // The close can still be refused, by a beforeunload handler or a download
   // warning. The subscription clears the mark in that case: a window that
-  // stays is not one the person is closing, and leaving the mark would make
+  // stays is not one the user is closing, and leaving the mark would make
   // losing its last tab later look like an explicit close.
   const SessionID window_id = window->GetSessionID();
-  windows_closed_by_person_.insert_or_assign(
+  windows_closed_by_user_.insert_or_assign(
       window_id, window->RegisterBrowserCloseCancelled(base::BindRepeating(
                      &WorkspaceService::OnWindowCloseRequestCancelled,
                      GetWeakPtr(), window_id)));
@@ -686,7 +686,7 @@ void WorkspaceService::OnWindowCloseRequestCancelled(
       BrowserWindowInterface::ClosingStatus::kDeniedUnloadHandlersNeedTime) {
     return;
   }
-  windows_closed_by_person_.erase(window_id);
+  windows_closed_by_user_.erase(window_id);
 }
 
 base::WeakPtr<WorkspaceService> WorkspaceService::GetWeakPtr() {
@@ -736,14 +736,14 @@ void WorkspaceService::OnBrowserClosed(BrowserWindowInterface* browser) {
     return;
   }
 
-  // A workspace window going away on its own -- the person closed its last
+  // A workspace window going away on its own -- the user closed its last
   // tab -- is not a request to quit. Hand the screen back to the window it
   // was opened from instead of retiring everything behind it.
   //
   // Erased even for a deleted workspace: DeleteWorkspace() closes the window
-  // through the same path as the person, which marks it too.
-  const bool closed_by_person = windows_closed_by_person_.erase(window_id) > 0;
-  if (origin && !closed_by_person && !deleted) {
+  // through the same path as the user, which marks it too.
+  const bool closed_by_user = windows_closed_by_user_.erase(window_id) > 0;
+  if (origin && !closed_by_user && !deleted) {
     if (auto* home = BrowserWindowInterface::FromSessionID(*origin)) {
       put_away_windows_.erase(*origin);
       home->GetWindow()->Show();
@@ -755,7 +755,7 @@ void WorkspaceService::OnBrowserClosed(BrowserWindowInterface* browser) {
   // because this runs while |browser| is still being torn down.
 
   // Put-away windows must not keep the browser running. Once nothing the
-  // person can reach is left, retire them so normal shutdown can proceed.
+  // user can reach is left, retire them so normal shutdown can proceed.
   if (HasOnlyPutAwayWindowsExcept(nullptr)) {
     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
         FROM_HERE,
@@ -763,7 +763,7 @@ void WorkspaceService::OnBrowserClosed(BrowserWindowInterface* browser) {
     return;
   }
 
-  // A deleted space has already settled what the person sees:
+  // A deleted space has already settled what the user sees:
   // DeleteWorkspace() showed the unmanaged window first if they were looking
   // at the space, and a hidden one leaves the screen alone. Its unmanaged
   // window may also be the way back for other spaces, so it stays.
@@ -771,7 +771,7 @@ void WorkspaceService::OnBrowserClosed(BrowserWindowInterface* browser) {
     return;
   }
 
-  // The person closed a space's window while another window stays open. The
+  // The user closed a space's window while another window stays open. The
   // unmanaged window it was opened from goes with it; otherwise it would stay
   // hidden, holding tabs nobody can reach, until the browser quits.
   //

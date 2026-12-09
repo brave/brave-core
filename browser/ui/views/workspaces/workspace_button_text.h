@@ -12,7 +12,7 @@
 #include "base/types/optional_ref.h"
 
 // Longest label the spaces button shows, counting the ellipsis. Names are
-// chosen by the person and have no length limit, so without a cap a long one
+// chosen by the user and have no length limit, so without a cap a long one
 // would crowd out the tabs or the toolbar.
 inline constexpr size_t kMaxWorkspaceButtonLabelLength = 15;
 

@@ -103,7 +103,7 @@ class WorkspaceService : public KeyedService,
   // A workspace with no open window is removed right away. One with a window
   // takes that window with it: the window is closed without beforeunload or
   // close-confirmation prompts, after first bringing back the window's
-  // unmanaged window if the person was looking at it. The metadata and
+  // unmanaged window if the user was looking at it. The metadata and
   // directory are only removed once the window is gone. If the close is
   // refused anyway, the delete is abandoned and the workspace kept.
   void DeleteWorkspace(const base::Uuid& id);
@@ -124,7 +124,7 @@ class WorkspaceService : public KeyedService,
   // state and running scripts all survive untouched.
   //
   // A window with no workspace bound to it is an "unmanaged" window: the
-  // one a person starts in.  Chromium's own session restore already persists
+  // one a user starts in.  Chromium's own session restore already persists
   // its tabs, so this service never writes them to disk.  It is hidden and
   // shown like any other window, which is all that is needed to switch back to
   // it.
@@ -186,11 +186,11 @@ class WorkspaceService : public KeyedService,
   // Chromium asks this, through IsWindowPutAwayByWorkspaces(), before
   // deciding whether a window being closed is the last one. A put-away
   // window is on screen for nobody, so it must not make the window the
-  // person is actually looking at appear not to be the last.
+  // user is actually looking at appear not to be the last.
   bool IsWindowPutAway(const BrowserWindowInterface* window) const;
 
   // Called when |window| has been asked to close, before it does. Lets the
-  // service tell a close the person asked for apart from one that happens
+  // service tell a close the user asked for apart from one that happens
   // because the tab strip ran empty -- the two should not end the same way,
   // and by the time the window is gone they look identical.
   void NoteWindowCloseRequested(BrowserWindowInterface* window);
@@ -240,7 +240,7 @@ class WorkspaceService : public KeyedService,
   // window is left holding the workspace.
   void FinishDeletingWorkspace(const base::Uuid& id);
 
-  // Called when a close the person asked for was refused, so the window is
+  // Called when a close the user asked for was refused, so the window is
   // no longer on its way out and losing its last tab later means what it
   // normally means.
   void OnWindowCloseRequestCancelled(
@@ -258,12 +258,12 @@ class WorkspaceService : public KeyedService,
 
   // Brings the unmanaged window |window| was opened from back on screen,
   // opening a fresh one when that window is gone.  Workspace windows are
-  // excluded from session restore, so a person must never be left holding
+  // excluded from session restore, so a user must never be left holding
   // only windows this service has stopped persisting.
   void ShowUnmanagedWindowFor(BrowserWindowInterface* window);
 
   // Opens a window for workspace |id| and fills it from disk.  |from_window|
-  // supplies the bounds so the workspace appears where the person was looking.
+  // supplies the bounds so the workspace appears where the user was looking.
   void OpenWorkspaceWindow(const base::Uuid& id,
                            BrowserWindowInterface* from_window);
 
@@ -287,7 +287,7 @@ class WorkspaceService : public KeyedService,
   // put away by this service.  Pass nullptr to consider every window.
   //
   // Deliberately not a visibility check: a minimized window reads as not
-  // visible on macOS, and retiring one of those behind the person's back
+  // visible on macOS, and retiring one of those behind the user's back
   // would lose their tabs.
   bool HasOnlyPutAwayWindowsExcept(BrowserWindowInterface* ignored) const;
 
@@ -295,7 +295,7 @@ class WorkspaceService : public KeyedService,
   // nobody can see never keep the browser running.
   void ClosePutAwayWindows();
 
-  // Closes the unmanaged window a space was opened from, once the person has
+  // Closes the unmanaged window a space was opened from, once the user has
   // closed that space's window while another window stays open. Left alone it
   // would stay hidden with nothing pointing back to it.
   void CloseUnmanagedWindow(SessionID window_id);
@@ -311,20 +311,20 @@ class WorkspaceService : public KeyedService,
 
   // For each workspace window, the unmanaged window it was opened from.
   // Carried forward when switching workspace to workspace, so that row always
-  // points at the window the person actually started in.
+  // points at the window the user actually started in.
   std::map<SessionID, SessionID> window_to_unmanaged_window_;
 
   // Windows this service hid in order to show another one. Tracked rather
   // than inferred from IsVisible(), which is also false for windows the
-  // person merely minimized.
+  // user merely minimized.
   std::set<SessionID> put_away_windows_;
 
-  // Windows the person asked to close, as opposed to ones closing because
+  // Windows the user asked to close, as opposed to ones closing because
   // their last tab went. Closing a workspace window outright ends the
   // session; losing its last tab returns to the unmanaged window. The
   // subscription hears about the close being refused, since a window that
-  // stays is no longer one the person is closing.
-  std::map<SessionID, base::CallbackListSubscription> windows_closed_by_person_;
+  // stays is no longer one the user is closing.
+  std::map<SessionID, base::CallbackListSubscription> windows_closed_by_user_;
 
   // Workspaces whose window has been asked to close so they can be deleted.
   // Nothing is destroyed until that window is actually gone, because Close()

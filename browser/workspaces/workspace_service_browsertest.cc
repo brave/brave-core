@@ -218,7 +218,7 @@ IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
   ASSERT_TRUE(workspace_window);
   ASSERT_FALSE(IsVisible(unmanaged_window));
 
-  // What BraveBrowserView::OnWindowCloseRequested() reports when the person
+  // What BraveBrowserView::OnWindowCloseRequested() reports when the user
   // closes the window themselves: the tabs are still present at that point.
   ASSERT_GT(workspace_window->GetTabStripModel()->count(), 0);
   workspaces->NoteWindowCloseRequested(workspace_window);
@@ -275,7 +275,7 @@ IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
 // Deleting a space always takes its window with it. A workspace window left
 // open after being unbound is saved by nobody -- it is excluded from
 // Chromium's session restore, and unbinding drops the service as its saver --
-// so the person is handed an ordinary window instead.
+// so the user is handed an ordinary window instead.
 IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
                        DeletingTheSpaceYouAreViewingLeavesAnOrdinaryWindow) {
   ASSERT_TRUE(service());
@@ -294,7 +294,7 @@ IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
            nullptr;
   })) << "The deleted space's window should not be left open";
 
-  // Whatever the person is left looking at has to be a window something will
+  // Whatever the user is left looking at has to be a window something will
   // persist, which a workspace window is not.
   bool has_tracked_window = false;
   ProfileBrowserCollection::GetForProfile(browser()->GetProfile())
@@ -363,7 +363,7 @@ IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
 }
 
 // A hidden space losing its last tab, say to an extension, closes its window
-// without the person seeing anything. The screen must stay as it is: the
+// without the user seeing anything. The screen must stay as it is: the
 // unmanaged window it was opened from stays hidden and open, since the space
 // on screen still leads back to it.
 IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,

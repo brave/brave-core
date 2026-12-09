@@ -67,7 +67,7 @@ WorkspacesBubbleView::WorkspacesBubbleView(views::View* anchor_view,
       views::BoxLayout::Orientation::kVertical));
   workspaces_container->SetProperty(views::kMarginsKey, gfx::Insets(2));
 
-  // The window a person started in leads the list, separated from the
+  // The window a user started in leads the list, separated from the
   // workspaces the whole profile shares. It is hidden rather than emptied when
   // they switch away, so its tab count comes straight off its tab strip.
   BrowserWindowInterface* unmanaged_window = browser;
