@@ -201,7 +201,7 @@ function getIconName(indicator: HTMLElement) {
 async function expectIndicators(
   generating: number,
   completed: number,
-  awaitingUserInput = 0,
+  awaitingPermission = 0,
 ) {
   await waitFor(() => {
     expect(document.querySelectorAll('.generatingIndicator').length).toBe(
@@ -214,7 +214,7 @@ async function expectIndicators(
       screen
         .queryAllByTestId('row-state-indicator')
         .filter((el) => getIconName(el) === 'warning-triangle-filled').length,
-    ).toBe(awaitingUserInput)
+    ).toBe(awaitingPermission)
   })
 }
 
@@ -692,18 +692,22 @@ describe('ConversationsList', () => {
       await expectIndicators(0, 0)
     })
 
-    it('shows approval warning when awaitingUserInput and not active', async () => {
-      await renderWithGeneration('uuid-2', { 'uuid-1': CG.kAwaitingUserInput })
+    it('shows approval warning when awaitingPermission and not active', async () => {
+      await renderWithGeneration('uuid-2', { 'uuid-1': CG.kAwaitingPermission })
       await expectIndicators(0, 0, 1)
     })
 
-    it('hides approval warning when awaitingUserInput but active', async () => {
-      await renderWithGeneration('uuid-1', { 'uuid-1': CG.kAwaitingUserInput })
+    it('hides approval warning when awaitingPermission but active', async () => {
+      await renderWithGeneration('uuid-1', { 'uuid-1': CG.kAwaitingPermission })
       await expectIndicators(0, 0, 0)
     })
 
     it.each([
-      [CG.kAwaitingUserInput, 'isAwaitingUserInput', 'warning-triangle-filled'],
+      [
+        CG.kAwaitingPermission,
+        'isAwaitingPermission',
+        'warning-triangle-filled',
+      ],
       [CG.kAwaitingUserReply, 'isAwaitingUserReply', 'help-filled'],
       [CG.kFailed, 'isFailed', 'warning-octagon-filled'],
     ])(
@@ -822,7 +826,7 @@ describe('ConversationsList', () => {
     it('restarts the bloom on the next tinted state', async () => {
       const update = await renderBloomList({ generationStates: {} })
       await update({ generationStates: { 'uuid-1': CG.kAwaitingUserReply } })
-      await update({ generationStates: { 'uuid-1': CG.kAwaitingUserInput } })
+      await update({ generationStates: { 'uuid-1': CG.kAwaitingPermission } })
       expect(getBloom('uuid-1')).toBe('bloomB')
     })
 
@@ -855,7 +859,7 @@ describe('ConversationsList', () => {
 
     it('does not bloom the first states the page receives', async () => {
       const update = await renderBloomList({})
-      await update({ generationStates: { 'uuid-1': CG.kAwaitingUserInput } })
+      await update({ generationStates: { 'uuid-1': CG.kAwaitingPermission } })
       expect(getBloom('uuid-1')).toBeUndefined()
     })
 
@@ -875,16 +879,16 @@ describe('ConversationsList', () => {
       })
       await update({
         activeUuid: 'uuid-1',
-        generationStates: { 'uuid-1': CG.kAwaitingUserInput },
+        generationStates: { 'uuid-1': CG.kAwaitingPermission },
       })
       expect(getBloom('uuid-1')).toBeUndefined()
 
       await update({
         activeUuid: 'uuid-2',
-        generationStates: { 'uuid-1': CG.kAwaitingUserInput },
+        generationStates: { 'uuid-1': CG.kAwaitingPermission },
       })
       expect(screen.getByTestId('conversation-item-uuid-1')).toHaveClass(
-        'isAwaitingUserInput',
+        'isAwaitingPermission',
       )
       expect(getBloom('uuid-1')).toBeUndefined()
     })
