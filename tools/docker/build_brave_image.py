@@ -163,6 +163,7 @@ def inspect(docker, env, kind, name):
         text=True,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
+        check=False,
     )
     if result.returncode:
         return None
@@ -218,6 +219,7 @@ def verify_checkout(execute, ref, ref_type="branch", commit=None, env=None):
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         env=env,
+        check=False,
     )
     if ref_type == "branch":
         if (
@@ -420,13 +422,16 @@ def _build_image(command, env, ref, git_cache_path):
             labels.get("io.brave.image.ref_type"),
         ) not in ((ref, ref_type), (retained_ref, retained_type)):
             raise RuntimeError(
-                f"Retained image container {name} has a different reference or commit"
+                f"Retained image container {name} has a different reference "
+                "or commit"
             )
         if not retained_head or (ref_type == "tag" and retained_head != head):
             raise RuntimeError(
-                f"Retained image container {name} has a different reference or commit"
+                f"Retained image container {name} has a different reference "
+                "or commit"
             )
-        # Resume the selected commit even if the branch advanced during the build.
+        # Resume the selected commit even if the branch advanced during the
+        # build.
         head = retained_head
         if container["State"].get("Paused"):
             raise RuntimeError(f"Image container {name} is paused")
@@ -448,7 +453,8 @@ def _build_image(command, env, ref, git_cache_path):
                 "--init",
                 "--platform=linux/amd64",
                 "--shm-size=4g",
-                # Chromium's Windows SDK hook mounts a case-insensitive FUSE filesystem.
+                # Chromium's Windows SDK hook mounts a case-insensitive FUSE
+                # filesystem.
                 "--device",
                 "/dev/fuse",
                 "--cap-add",
@@ -472,7 +478,8 @@ def _build_image(command, env, ref, git_cache_path):
             raise RuntimeError(f"Image container disappeared: {name}")
     identifier = container["Id"]
     print(
-        f"Reference: {ref} ({ref_type})\nCommit: {head}\nContainer: {identifier}",
+        f"Reference: {ref} ({ref_type})\nCommit: {head}\n"
+        f"Container: {identifier}",
         flush=True,
     )
     try:
@@ -596,8 +603,10 @@ test "$(git rev-parse HEAD)" = "$commit"
         )
         raise
     print(
-        f"Built shared checkout image: {image} at {ref} ({head}) for mac, win, linux and android.\n"
-        f"Removed image container: {name}. Existing branch containers retain their work.",
+        f"Built shared checkout image: {image} at {ref} ({head}) for mac, "
+        "win, linux and android.\n"
+        f"Removed image container: {name}. Existing branch containers retain "
+        "their work.",
         flush=True,
     )
 
@@ -623,7 +632,10 @@ def parse_args():
     parser.add_argument(
         "--git-cache-path",
         type=Path,
-        help="Copy an existing depot_tools Git cache into the new image container",
+        help=(
+            "Copy an existing depot_tools Git cache into the new image "
+            "container"
+        ),
     )
     return parser.parse_args()
 
@@ -683,7 +695,8 @@ def main():
     saved_stdout, saved_stderr = os.dup(1), os.dup(2)
     with os.fdopen(descriptor, "w", buffering=1) as log:
         try:
-            # Docker and other child processes inherit the redirected descriptors.
+            # Docker and other child processes inherit the redirected
+            # descriptors.
             os.dup2(log.fileno(), 1)
             os.dup2(log.fileno(), 2)
             with redirect_stdout(log), redirect_stderr(log):
