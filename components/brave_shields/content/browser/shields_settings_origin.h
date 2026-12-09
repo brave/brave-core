@@ -23,12 +23,27 @@ namespace brave_shields {
 
 class BraveShieldsWebContentsObserver;
 
-// The session data key under which each NavigationEntry's key is saved.
+// The session data keys under which each NavigationEntry's key and opener
+// value are saved.
 inline constexpr char kShieldsSettingsOriginSessionKey[] =
     "brave_shields_settings_origin";
+inline constexpr char kShieldsSettingsOriginOpenerSessionKey[] =
+    "brave_shields_settings_origin_opener";
 
 // A snapshot of the site whose Shields settings apply. An empty settings URL
 // selects the profile defaults. Callers cannot supply a candidate origin.
+//
+// A top-level document's key is its URL's origin when that origin is not
+// opaque and has a scheme a non-privileged renderer may navigate to.
+// Otherwise it is the opener value its navigation recorded:
+// - a new window's initial empty document records the key of its opener's
+//   outermost page;
+// - a renderer-initiated navigation copies the value of the document it
+//   replaces;
+// - a browser-initiated navigation records none, so the profile defaults
+//   apply.
+// Both values are fixed for the document's lifetime and saved on its
+// NavigationEntry, so history navigations and session restore return to them.
 class ShieldsSettingsOrigin {
  public:
   ShieldsSettingsOrigin() = default;
@@ -45,48 +60,49 @@ class ShieldsSettingsOrigin {
   // key, so nothing else can write the stored keys.
   using ObserverPassKey = base::PassKey<BraveShieldsWebContentsObserver>;
 
-  // Gives a new tab's initial empty document the opener page's key. That
-  // document never commits, so `ForCommit()` never runs for it. Called from
-  // DidOpenRequestedURL.
+  // Gives a new tab's initial empty document the opener page's key as its key
+  // and opener value. That document never commits, so `ForCommit()` never
+  // runs for it. A tab the browser opened, such as from a context menu, has no
+  // opener value. Called from DidOpenRequestedURL.
   static void SetForNewWindow(ObserverPassKey,
                               content::WebContents* new_contents,
-                              content::RenderFrameHost* opener);
+                              content::RenderFrameHost* opener,
+                              bool renderer_initiated);
 
-  // Captures `ForNavigationHandle()` when the navigation starts, while the
-  // frame that started it still exists.
+  // Records the navigation's opener value when it starts.
   static void OnNavigationStarted(ObserverPassKey,
                                   content::NavigationHandle* handle);
 
-  // Sets the key on a new RenderFrameHost before its document can make
+  // Sets the values on a new RenderFrameHost before its document can make
   // requests.
   static void OnReadyToCommitNavigation(ObserverPassKey,
                                         content::NavigationHandle* handle);
 
-  // Sets the key when the commit reused the RenderFrameHost, and saves the
-  // document's key on its NavigationEntry for history and session restore.
+  // Sets the values when the commit reused the RenderFrameHost, and saves
+  // them on the document's NavigationEntry for history and session restore.
   static void OnNavigationFinished(ObserverPassKey,
                                    content::NavigationHandle* handle);
 
  private:
-  // Saves each document's key in its NavigationEntry's session data and
-  // restores it, so session restore after a browser restart keeps the key.
+  // Saves each NavigationEntry's key and opener value in its session data and
+  // restores them, so session restore after a browser restart keeps them.
   class SessionHandler;
 
-  // Uses `origin` as the key when it is an http or https origin. Any other
-  // origin, such as a chrome:// page, has no site settings and selects the
-  // profile defaults.
+  // A document's key and its navigation's opener value.
+  struct DocumentValues;
+
+  // Takes `origin` as is. Callers check that it can be a key.
   explicit ShieldsSettingsOrigin(const url::Origin& origin);
 
-  // Returns the key of the outermost main-frame document of the frame that
-  // started `handle`, or the profile defaults when no frame started it. A
-  // committed document whose URL origin is opaque uses this key.
-  static ShieldsSettingsOrigin ForNavigationHandle(
-      content::NavigationHandle& handle);
+  // Returns the key of a document at `url` whose navigation recorded
+  // `opener`.
+  static ShieldsSettingsOrigin ForUrl(const GURL& url,
+                                      const ShieldsSettingsOrigin& opener);
 
-  // Returns the key for the document `handle` commits: the value saved on its
-  // NavigationEntry, otherwise its URL's origin when that is not opaque,
-  // otherwise the value `OnNavigationStarted()` captured.
-  static ShieldsSettingsOrigin ForCommit(content::NavigationHandle& handle);
+  // Returns the values for the document `handle` commits: the ones saved on
+  // its NavigationEntry, otherwise the key for its URL and the opener value
+  // `OnNavigationStarted()` recorded.
+  static DocumentValues ForCommit(content::NavigationHandle& handle);
 
   GURL url_;
 };

@@ -4,6 +4,7 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import("//brave/components/containers/buildflags/buildflags.gni")
+import("//extensions/buildflags/buildflags.gni")
 import("//testing/test.gni")
 
 source_set("brave_shields") {
@@ -145,10 +146,19 @@ source_set("browser_tests") {
     "//components/sessions",
     "//content/public/browser",
     "//content/test:test_support",
+    "//extensions/buildflags",
     "//net",
     "//net:test_support",
     "//url",
   ]
+
+  if (enable_extensions) {
+    deps += [
+      "//chrome/browser/extensions:test_support",
+      "//extensions:test_support",
+      "//extensions/common",
+    ]
+  }
 }
 
 source_set("unit_tests") {
