@@ -1,8 +1,34 @@
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
-index 9bf9d5297157a811d2017119d00dc119a33e4b60..bec3a63c31aef5e316789569436b040e7e98b4e6 100644
+index 866936130dc4fa17637294fd9e30b1fbc119b5f0..58628b39f9d11faa1573b14912b6268b4b94b876 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -6897,6 +6897,9 @@ void ChromeContentBrowserClient::AddChromeSchemeFactories(
+@@ -1123,24 +1123,7 @@ blink::mojom::AutoplayPolicy DetermineWebContentsAutoplayPolicy(
+     return blink::mojom::AutoplayPolicy::kNoUserGestureRequired;
+   }
+ 
+-  // Allow Autoplay if the user provided mic/cam access. This is for cases such
+-  // as received-video-call rings occurring before the user interacted with the
+-  // page. If there is no content_settings, we cannot provide autoplay (e.g.
+-  // System profile).
+-  if (const HostContentSettingsMap* const content_settings =
+-          HostContentSettingsMapFactory::GetForProfile(profile)) {
+-    const GURL& url = web_contents->GetLastCommittedURL();
+-
+-    if (content_settings->GetContentSetting(
+-            url, url, ContentSettingsType::MEDIASTREAM_MIC) ==
+-            CONTENT_SETTING_ALLOW ||
+-        content_settings->GetContentSetting(
+-            url, url, ContentSettingsType::MEDIASTREAM_CAMERA) ==
+-            CONTENT_SETTING_ALLOW) {
+-      observer->SetPolicyStatus(PolicyStatus::kAllowedByMicCameraPermission);
+-      return blink::mojom::AutoplayPolicy::kNoUserGestureRequired;
+-    }
+-  }
++  // Brave never lets a mic/camera grant bypass autoplay.
+ 
+ #if BUILDFLAG(IS_ANDROID)
+   // TWAs don't require a user gesture for unmuted autoplay.
+@@ -7019,6 +7002,9 @@ void ChromeContentBrowserClient::AddChromeSchemeFactories(
      ChromeContentBrowserClient::NonNetworkURLLoaderFactoryMap* factories) {
    Profile* profile =
        Profile::FromBrowserContext(web_contents->GetBrowserContext());
@@ -12,7 +38,7 @@ index 9bf9d5297157a811d2017119d00dc119a33e4b60..bec3a63c31aef5e316789569436b040e
  #if BUILDFLAG(ENABLE_WEBUI_NTP)
    InstantService* instant_service =
        InstantServiceFactory::GetForProfile(profile);
-@@ -9413,6 +9416,7 @@ base::FilePath ChromeContentBrowserClient::GetChildProcessPath(
+@@ -9559,6 +9545,7 @@ base::FilePath ChromeContentBrowserClient::GetChildProcessPath(
  
  bool ChromeContentBrowserClient::ShouldUseFirstPartyStorageKey(
      const url::Origin& origin) {
