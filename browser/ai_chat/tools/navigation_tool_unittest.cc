@@ -12,7 +12,7 @@
 #include "brave/browser/ai_chat/tools/content_agent_tool_base_test.h"
 #include "brave/browser/ai_chat/tools/target_test_util.h"
 #include "chrome/browser/actor/actor_proto_conversion.h"
-#include "chrome/browser/actor/tools/navigate_tool_request.h"
+#include "chrome/browser/actor/tools/open_url_tool_request.h"
 #include "chrome/browser/actor/tools/page_tool_request.h"
 #include "components/optimization_guide/proto/features/actions_data.pb.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -36,7 +36,7 @@ class NavigationToolTest : public ContentAgentToolBaseTest {
                      const std::string& expected_url) {
     GURL expected_gurl(expected_url);
     auto [action, tool_request] =
-        RunWithExpectedSuccess(FROM_HERE, input_json, "Navigate");
+        RunWithExpectedSuccess(FROM_HERE, input_json, "OpenUrl");
     EXPECT_TRUE(action.has_navigate());
 
     const auto& navigate_action = action.navigate();
@@ -44,10 +44,11 @@ class NavigationToolTest : public ContentAgentToolBaseTest {
     EXPECT_EQ(navigate_action.url(), expected_gurl.spec());
 
     ASSERT_TRUE(tool_request);
-    auto* navigate_request =
-        static_cast<actor::NavigateToolRequest*>(tool_request.get());
-    EXPECT_EQ(navigate_request->AssociatedOriginGrant(),
-              url::Origin::Create(expected_gurl));
+    auto* open_url_request =
+        static_cast<actor::OpenUrlToolRequest*>(tool_request.get());
+    EXPECT_EQ(open_url_request->url(), expected_gurl);
+    EXPECT_EQ(open_url_request->target_tab(),
+              actor::OpenUrlToolRequest::TargetTab::kExistingTab);
   }
 };
 
