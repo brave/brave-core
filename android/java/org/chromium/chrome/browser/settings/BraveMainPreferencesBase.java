@@ -55,6 +55,7 @@ import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.rate.BraveRateDialogFragment;
 import org.chromium.chrome.browser.search_engines.TemplateUrlServiceFactory;
 import org.chromium.chrome.browser.settings.search.ChromeBaseSearchIndexProvider;
+import org.chromium.chrome.browser.settings.search.SettingsIndexDataHolder;
 import org.chromium.chrome.browser.tasks.tab_management.BraveTabUiFeatureUtilities;
 import org.chromium.chrome.browser.toolbar.bottom.BottomToolbarConfiguration;
 import org.chromium.chrome.browser.ui.bottombar.BottomBarConfigUtils;
@@ -135,7 +136,7 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
 
     // Whether Browser Lock was reachable (reauth feature available + device screen lock
     // configured) as of the last time this fragment resumed. The settings search index is a
-    // session-long-cached singleton that isn't rebuilt just because this fragment resumed — see
+    // session-long per-profile cache that isn't rebuilt just because this fragment resumed — see
     // invalidateSearchIndexIfBrowserLockGatingChanged().
     private @Nullable Boolean mLastKnownBrowserLockIndexable;
 
@@ -624,7 +625,7 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
 
     // The search index (unlike browserLockPref's own summary/click-listener above, which this
     // method already refreshes on every resume) isn't rebuilt just because this fragment
-    // resumed — it's a singleton cached for the lifetime of the Settings activity. Without this,
+    // resumed — it's cached per profile for the lifetime of the Settings activity. Without this,
     // a user who leaves Settings open, configures a device screen lock from OS settings, and
     // comes back would keep getting stale Browser Lock search results until Settings is fully
     // closed and reopened. Detect the transition and force a rebuild on the next search.
@@ -633,8 +634,7 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
                 IncognitoReauthManager.isIncognitoReauthFeatureAvailable()
                         && deviceScreenLockEnabled;
         if (mLastKnownBrowserLockIndexable != null && mLastKnownBrowserLockIndexable != indexable) {
-            SettingsIndexData indexData = SettingsIndexData.getInstance();
-            if (indexData != null) indexData.setNeedsIndexing();
+            SettingsIndexDataHolder.getForProfile(getProfile()).setNeedsIndexing();
         }
         mLastKnownBrowserLockIndexable = indexable;
     }
