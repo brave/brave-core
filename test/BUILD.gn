@@ -1550,7 +1550,10 @@ test("brave_browser_tests") {
     sources +=
         [ "//brave/browser/ui/views/brave_views_delegate_linux_browsertest.cc" ]
     configs += [ "//brave/build/linux:linux_channel_names" ]
-    deps += [ "//chrome/app/theme:chrome_unscaled_resources_grit" ]
+    deps += [
+      "//brave/browser/ui/views:brave_views_delegate_linux",
+      "//chrome/app/theme:chrome_unscaled_resources_grit",
+    ]
   }
 
   if (enable_containers) {
