@@ -1,0 +1,15 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Never create the Personal Context eligibility service.
+
+      It reads Google account settings for the Personal Context service, which
+      Brave never creates.
+    preempt_function_impl:
+      function_name: IOSPersonalContextEligibilityServiceFactory::BuildServiceInstanceFor
+      return_if: '/* DISABLES CODE */ (true)'
+      return_value: 'nullptr'
