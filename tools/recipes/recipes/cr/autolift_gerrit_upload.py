@@ -6,9 +6,11 @@
 
 Runs after `cr/autolift` and then `gerrit/mirror_brave_core`, in the workspace
 the lift ran in, on its brave-core checkout, which is on `cr<N>`. Brockit finds
-where the branch's own commits start, and `gerrit_upload.py` pushes GitHub's
-`cr<N>` to `refs/for/master` with topic `cr<N>`, and abandons the topic's CLs
-whose commits left the branch.
+where the branch's own commits start, and `gerrit_upload.py` pushes the commits
+of GitHub's `cr<N>` that changed, a CL at a time, to `refs/for/master` with
+topic `cr<N>` and a hashtag for each tag of the commit's subject, and abandons
+the topic's CLs whose commits left the branch. It finds by itself which CLs have
+something to review, new ones and reworked ones, and not only rebased.
 """
 
 from __future__ import annotations
@@ -19,9 +21,7 @@ import re
 from google.protobuf import json_format
 import post_process
 from PB.recipe_engine import result as result_pb
-from PB.recipes.browser.cr.autolift import Outcome, ReviewCommit
 from PB.recipes.browser.cr.autolift_gerrit_upload import InputProperties, Review
-from PB.recipes.browser.cr.commit import Commit
 from recipe_api import RecipeScriptApi
 from recipe_modules.base import depot_tools, git, json, raw_io, step
 from recipe_modules.browser import (
@@ -144,17 +144,6 @@ def RunSteps(
             cmd.append('--dry-run')
         for cc in ccs:
             cmd += ['--cc', cc]
-        # The commits the run pushed to this branch, which is all the upload
-        # takes; a channel bump's branches don't go to Gerrit.
-        commits = [
-            json_format.MessageToDict(
-                review.commit, preserving_proto_field_name=True
-            )
-            for review in properties.outcome.review
-            if review.branch == branch
-        ]
-        if commits:
-            cmd += ['--review', api.json.input(commits)]
         result = api.step(
             'upload',
             [*cmd, '--json-output', api.json.output()],
@@ -254,21 +243,6 @@ def GenTests(api: TEST_DEPS):
 
     cl = 'https://gerrit.brave.com/c/brave-browser/brave-core/+/'
 
-    def outcome(*branches: str) -> Outcome:
-        return Outcome(
-            complete=True,
-            summary='Lifted.',
-            review=[
-                ReviewCommit(
-                    branch=branch,
-                    commit=Commit(
-                        sha=f'{index}' * 40, subject=f'[{branch}] Fix {index}'
-                    ),
-                )
-                for index, branch in enumerate(branches, 1)
-            ],
-        )
-
     def change(n: int, patch_set: int, subject: str = '') -> dict:
         return {
             'commit': {
@@ -281,13 +255,12 @@ def GenTests(api: TEST_DEPS):
             + (f'/{patch_set - 1}..{patch_set}' if patch_set > 1 else ''),
         }
 
-    # The autolift run's commits to review on this branch get their CLs'
-    # links, and so do the CLs the push created, a teammate's included: in
-    # the summary, new CLs first, and the `review` output property.
+    # The CLs the upload found something to review in get their links, and so
+    # do the CLs the push created, a teammate's included: in the summary, new
+    # CLs first, and the `review` output property.
     yield api.test(
         'review links',
         checkout(),
-        api.properties(outcome=outcome('cr160', 'cr157.x', 'cr160')),
         api.step_data(
             'upload',
             api.json.output(
@@ -300,8 +273,9 @@ def GenTests(api: TEST_DEPS):
                 }
             ),
         ),
+        # What to review is the upload's to find, not the run's to tell.
         api.post_process(
-            post_process.StepCommandContains, 'upload', ['--review']
+            post_process.StepCommandDoesNotContain, 'upload', ['--review']
         ),
         api.post_process(
             post_process.PropertyMatchesCallable,
@@ -320,16 +294,12 @@ def GenTests(api: TEST_DEPS):
         api.post_process(post_process.StatusSuccess),
     )
 
-    # Nothing of this branch's for the run to review: its new CLs alone.
+    # Nothing but new CLs to look at.
     yield api.test(
         'only new cls',
         checkout(),
-        api.properties(outcome=outcome('cr157.x')),
         api.step_data(
             'upload', api.json.output({'review': [], 'created': [change(2, 1)]})
-        ),
-        api.post_process(
-            post_process.StepCommandDoesNotContain, 'upload', ['--review']
         ),
         api.post_process(
             post_process.SummaryMarkdown,
@@ -343,7 +313,6 @@ def GenTests(api: TEST_DEPS):
     yield api.test(
         'many to review',
         checkout(),
-        api.properties(outcome=outcome(*['cr160'] * 9)),
         api.step_data(
             'upload',
             api.json.output(
@@ -381,7 +350,6 @@ def GenTests(api: TEST_DEPS):
     yield api.test(
         'review finds no CLs',
         checkout(),
-        api.properties(outcome=outcome('cr160')),
         api.post_process(post_process.SummaryMarkdown, 'Nothing to review.'),
         api.post_process(post_process.DoesNotRun, 'review links'),
         api.post_process(post_process.StatusSuccess),
