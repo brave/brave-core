@@ -13,8 +13,8 @@ substitutions:
       line: >-
         // The actual failure message is not propagated up to here, as it's too
       code: |2-
-                fprintf(out_.get(),
-                        "      <failure message=\"[  FAILED  ] %s.%s\" "
-                        "type=\"\"><![CDATA[%s]]></failure>\n",
-                        testsuite_name.c_str(), result.GetTestName().c_str(),
-                        result.output_snippet.c_str());
+                absl::FPrintF(out_.get(),
+                              "      <failure message=\"[  FAILED  ] %s.%s\" "
+                              "type=\"\"><![CDATA[%s]]></failure>\n",
+                              testsuite_name, result->GetTestName(),
+                              result->output_snippet);
