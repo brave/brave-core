@@ -110,11 +110,6 @@ void CopyTextToClipboardAsConfidential(std::string_view text) {
   scw.MarkAsConfidential();
 }
 
-bool IsGenerating(mojom::ConversationGenerationState state) {
-  return state == mojom::ConversationGenerationState::kGenerating ||
-         state == mojom::ConversationGenerationState::kAgentGenerating;
-}
-
 }  // namespace
 
 // Determines whether its safe to associate content with a conversation.
@@ -1394,14 +1389,11 @@ void AIChatService::OnRequestInProgressChanged(ConversationHandler* handler,
   // A tool approved by the user runs without a request, so count it too.
   if (in_progress || handler->IsToolUseInProgress()) {
     // Follow-up requests (e.g. tool use) report true again while generating.
-    const auto state =
-        handler->IsContentAgentEnabled()
-            ? mojom::ConversationGenerationState::kAgentGenerating
-            : mojom::ConversationGenerationState::kGenerating;
-    auto [it, inserted] =
-        conversation_generation_state_.try_emplace(uuid, state);
-    if (inserted || it->second != state) {
-      it->second = state;
+    auto [it, inserted] = conversation_generation_state_.try_emplace(
+        uuid, mojom::ConversationGenerationState::kGenerating);
+    if (inserted ||
+        it->second != mojom::ConversationGenerationState::kGenerating) {
+      it->second = mojom::ConversationGenerationState::kGenerating;
       NotifyConversationGenerationStateChanged();
     }
   } else {
@@ -1629,7 +1621,7 @@ void AIChatService::OnClientVisibilityChanged(ConversationHandler* handler) {
   if (handler->IsAnyClientVisible()) {
     auto it = conversation_generation_state_.find(uuid);
     if (it != conversation_generation_state_.end() &&
-        !IsGenerating(it->second)) {
+        it->second != mojom::ConversationGenerationState::kGenerating) {
       conversation_generation_state_.erase(it);
       NotifyConversationGenerationStateChanged();
     }
@@ -1841,7 +1833,7 @@ void AIChatService::NotifyConversationGenerationStateChanged() {
   }
   base::EraseIf(notified_conversations_, [this](const std::string& uuid) {
     const auto* state = base::FindOrNull(conversation_generation_state_, uuid);
-    if (state && !IsGenerating(*state)) {
+    if (state && *state != mojom::ConversationGenerationState::kGenerating) {
       return false;
     }
     notification_delegate_->CloseCompletionNotification(uuid);
@@ -1857,7 +1849,8 @@ void AIChatService::SetNotificationDelegate(
 void AIChatService::MaybeMarkGenerationComplete(ConversationHandler* handler) {
   const std::string& conversation_uuid = handler->get_conversation_uuid();
   auto it = conversation_generation_state_.find(conversation_uuid);
-  if (it == conversation_generation_state_.end() || !IsGenerating(it->second)) {
+  if (it == conversation_generation_state_.end() ||
+      it->second != mojom::ConversationGenerationState::kGenerating) {
     return;
   }
   if (handler->IsAnyClientVisible()) {
