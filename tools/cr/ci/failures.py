@@ -11,6 +11,11 @@ import enum
 import re
 
 
+class CredentialsError(RuntimeError):
+    """A CI system rejected the credentials, as it will every other request,
+    so nothing it holds can be read until someone replaces them."""
+
+
 class Kind(enum.StrEnum):
     """What a failed build most likely needs. A hint for whoever reads the
     report, not a verdict: the log tail is there to check it against."""

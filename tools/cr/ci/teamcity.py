@@ -91,6 +91,13 @@ class TeamCityError(RuntimeError):
     """A CLI call that failed or timed out, with what the CLI said."""
 
 
+class TeamCityCredentialsError(TeamCityError, failures.CredentialsError):
+    """The CLI's token was rejected: invalid, or expired."""
+
+
+_REJECTED_TOKEN = re.compile(r'could not authenticate', re.IGNORECASE)
+
+
 def _message_text(message: dict) -> str:
     return _ANSI_ESCAPE.sub('', message.get('text') or '')
 
@@ -137,6 +144,11 @@ class TeamCityCi:
             ) from e
         except subprocess.CalledProcessError as e:
             said = failures.tail((e.stderr or e.stdout or '').strip(), 5)
+            if _REJECTED_TOKEN.search(said):
+                raise TeamCityCredentialsError(
+                    f'TeamCity rejected the token ({said.splitlines()[-1]}): '
+                    '`TEAMCITY_TOKEN` is invalid or has expired.'
+                ) from e
             raise TeamCityError(
                 f'`teamcity {" ".join(args)}` exited with {e.returncode}'
                 + (f': {said}' if said else '')
@@ -144,6 +156,24 @@ class TeamCityCi:
 
     def _api(self, path: str) -> dict:
         return json.loads(self._cli('api', '--raw', path))
+
+    def check_credentials(self) -> str:
+        """Asks TeamCity who the CLI's token is.
+
+        Returns:
+            Why that couldn't be told for a reason other than the token, or an
+            empty string when it is accepted.
+
+        Raises:
+            TeamCityCredentialsError: If TeamCity rejects the token.
+        """
+        try:
+            self._api('/app/rest/users/current?fields=username')
+        except TeamCityCredentialsError:
+            raise
+        except (TeamCityError, ValueError, OSError) as e:
+            return str(e)
+        return ''
 
     def _messages(self, build: int, query: str) -> list[dict]:
         """A page of build `build`'s log messages, every block expanded, as
@@ -280,6 +310,8 @@ class TeamCityCi:
         ):
             try:
                 log_tail = self._failed_step_log(teamcity_id)
+            except failures.CredentialsError:
+                raise
             except (TeamCityError, ValueError, KeyError) as e:
                 # The rest of what failed still says much of why.
                 log_tail = f"(The failed step's log could not be read: {e})"
