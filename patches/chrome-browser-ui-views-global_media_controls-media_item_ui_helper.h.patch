@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/views/global_media_controls/media_item_ui_helper.h b/chrome/browser/ui/views/global_media_controls/media_item_ui_helper.h
+index 19a27c3f58d740977683c336402a765c1a588a40..812b32e9436bb36f15b276e84215f478a8d06498 100644
+--- a/chrome/browser/ui/views/global_media_controls/media_item_ui_helper.h
++++ b/chrome/browser/ui/views/global_media_controls/media_item_ui_helper.h
+@@ -97,7 +97,7 @@ BuildDeviceSelector(
+     Profile* profile,
+     global_media_controls::GlobalMediaControlsEntryPoint entry_point,
+     media_message_center::MediaColorTheme media_color_theme,
+-    bool show_devices = false);
++    bool show_devices = false, Profile* profile_to_check = nullptr);
+ 
+ // Returns the MediaItemUIFooter for Cast items or Media Session items with
+ // associated Media Routes.

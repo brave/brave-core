@@ -1,0 +1,27 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Force third-party cookies controls state to kHidden
+
+      We need to override `controls_state` kHidden, or the layout will DCHECK
+      since we hide the cookie container (see SetCookieInfo below). We can't
+      copy or mutate the original `cookie_info` passed into `SetCookieInfo`
+      since it is const and its copy constructor is deleted, and copying the
+      fields manually is prone to bugs when new fields are added.
+    preempt_function_impl:
+      function_name: PageInfoCookiesContentView::SetThirdPartyCookiesInfo
+      code: controls_state = CookieControlsState::kHidden;
+
+  - description: Hide cookies UI after SetCookieInfo
+    after_function_impl:
+      function_name: PageInfoCookiesContentView::SetCookieInfo
+      code: |-
+        HideCookiesUI(cookies_description_wrapper_,
+            third_party_cookies_container_,
+            cookies_buttons_container_view_,
+            cookies_dialog_button_);
+        PreferredSizeChanged();
