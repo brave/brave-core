@@ -5,7 +5,6 @@
 
 package org.chromium.chrome.browser;
 
-import org.chromium.base.ContextUtils;
 import org.chromium.base.shared_preferences.SharedPreferencesManager;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.chrome.browser.preferences.BravePrefServiceBridge;
@@ -18,19 +17,9 @@ import org.chromium.components.content_settings.ContentSettingsType;
 
 @NullMarked
 public class BraveHelper {
-    public static final String SHARED_PREF_DISPLAYED_INFOBAR_PROMO =
-            "displayed_data_reduction_infobar_promo";
     private static final String OBSOLETE_PREF_ADS_SWITCH = "ads_switch";
 
     public BraveHelper() {}
-
-    public static void disableFREDRP() {
-        // Disables data reduction promo dialog
-        ContextUtils.getAppSharedPreferences()
-                .edit()
-                .putBoolean(SHARED_PREF_DISPLAYED_INFOBAR_PROMO, true)
-                .apply();
-    }
 
     public static void maybeMigrateSettings() {
         // False is the default value, so we want to migrate it only when it's true.

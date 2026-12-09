@@ -1247,15 +1247,6 @@ public abstract class BraveActivity extends ChromeActivity
     }
 
     @Override
-    protected void initializeStartupMetrics() {
-        super.initializeStartupMetrics();
-
-        // Disable FRE for arm64 builds where ChromeActivity is the one that
-        // triggers FRE instead of ChromeLauncherActivity on arm32 build.
-        BraveHelper.disableFREDRP();
-    }
-
-    @Override
     public void onPreferenceChange() {
         String captchaID =
                 UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
