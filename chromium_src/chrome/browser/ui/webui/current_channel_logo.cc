@@ -5,14 +5,12 @@
 
 #include "base/notreached.h"
 #include "base/version_info/channel.h"
-#include "build/build_config.h"
 #include "chrome/common/channel_info.h"
 #include "chrome/grit/theme_resources.h"
 
 namespace webui {
 
 int CurrentChannelBraveLogoResourceId() {
-#if !BUILDFLAG(IS_ANDROID)
   switch (chrome::GetChannel()) {
 #if defined(OFFICIAL_BUILD)
     case version_info::Channel::CANARY:
@@ -33,7 +31,6 @@ int CurrentChannelBraveLogoResourceId() {
     case version_info::Channel::UNKNOWN:
       return IDR_PRODUCT_LOGO_32_DEVELOPMENT;
   }
-#endif  // BUILDFLAG(IS_ANDROID)
   return -1;
 }
 
