@@ -56,6 +56,9 @@ class SSHCredentialTests(unittest.TestCase):
         include.write_text(
             "Host github.com\n  IdentityFile %d/.ssh/github-key\n"
         )
+        # OpenSSH rejects group- or world-writable included files, which a
+        # permissive umask would otherwise create.
+        include.chmod(0o600)
         (self.ssh / "config").write_text(f"Include {include}\n")
         self.assertEqual(container_tools.resolve_ssh_key(), self.key)
 
