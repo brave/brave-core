@@ -21,8 +21,8 @@ struct LogOutTestCase {
                   PrefService& pref_service,
                   mojo::Remote<mojom::Authentication>& authentication) {
     AccountStatePrefs account_state_prefs(pref_service);
-    account_state_prefs.SetLoggedIn(kEmailAddress,
-                                    EncryptedAuthenticationToken());
+    account_state_prefs.SetLoggedIn(
+        kEmailAddress, EncryptedAuthenticationToken(), EncryptedWrappingKey());
     authentication->LogOut();
     authentication.FlushForTesting();
     const auto state = account_state_prefs.GetAccountState();

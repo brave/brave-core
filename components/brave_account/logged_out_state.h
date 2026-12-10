@@ -54,6 +54,7 @@ class LoggedOutState : public StateBase {
 
   void LoginStep2(const std::string& encrypted_login_token,
                   const std::string& client_mac,
+                  const std::string& export_key,
                   LoginStep2Callback callback) override;
 
   void RegisterStep1(const std::string& email,
@@ -62,6 +63,7 @@ class LoggedOutState : public StateBase {
 
   void RegisterStep2(const std::string& encrypted_verification_token,
                      const std::string& serialized_record,
+                     const std::string& export_key,
                      RegisterStep2Callback callback) override;
 
   void RegisterStep3(const std::string& code,
@@ -82,6 +84,7 @@ class LoggedOutState : public StateBase {
 
   void ResetPasswordStep4(const std::string& serialized_record,
                           const std::string& email,
+                          const std::string& export_key,
                           ResetPasswordStep4Callback callback) override;
 
   class CancelVerification cancel_verification_;

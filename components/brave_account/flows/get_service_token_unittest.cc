@@ -43,7 +43,8 @@ struct GetServiceTokenTestCase {
                   mojo::Remote<mojom::Authentication>& authentication,
                   base::OnceCallback<void(MojoExpected)> callback) {
     AccountStatePrefs(pref_service)
-        .SetLoggedIn(kEmailAddress, EncryptedAuthenticationToken());
+        .SetLoggedIn(kEmailAddress, EncryptedAuthenticationToken(),
+                     EncryptedWrappingKey());
     ScopedDictPrefUpdate(&pref_service, prefs::kBraveAccountState)
         ->Set(prefs::keys::kServiceTokens,
               std::move(test_case.service_tokens_dict).Run(base::Time::Now()));

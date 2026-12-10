@@ -96,10 +96,13 @@ interface Authentication {
   // `serializedRecord`: final message produced by the OPAQUE library,
   //                     derived by unblinding `serializedResponse`,
   //                     to be sent to the server.
+  // `exportKey`: hex-encoded export key produced by the OPAQUE library
+  //              alongside `serializedRecord`, never sent to the server.
   // Returns `RegisterStep2Result` on success, or
   //         `RegisterError` on failure.
   RegisterStep2(string encryptedVerificationToken,
-                string serializedRecord)
+                string serializedRecord,
+                string exportKey)
     => result<RegisterStep2Result, RegisterError>;
 
   // Third step of the registration process.
@@ -149,9 +152,11 @@ interface Authentication {
   //                     derived by unblinding `serializedResponse`,
   //                     to be sent to the server.
   // `email`: user's email address.
+  // `exportKey`: hex-encoded export key produced by the OPAQUE library
+  //              alongside `serializedRecord`, never sent to the server.
   // Returns `ResetPasswordStep4Result` on success, or
   //         `ResetPasswordError` on failure.
-  ResetPasswordStep4(string serializedRecord, string email)
+  ResetPasswordStep4(string serializedRecord, string email, string exportKey)
     => result<ResetPasswordStep4Result, ResetPasswordError>;
 
   // First step of the login process.
@@ -172,9 +177,11 @@ interface Authentication {
   // `clientMac`: final message produced by the OPAQUE library,
   //              derived by unblinding `serializedKE2`,
   //              to be sent to the server.
+  // `exportKey`: hex-encoded export key produced by the OPAQUE library
+  //              alongside `clientMac`, never sent to the server.
   // Returns `LoginStep2Result` on success, or
   //         `LoginError` on failure.
-  LoginStep2(string encryptedLoginToken, string clientMac)
+  LoginStep2(string encryptedLoginToken, string clientMac, string exportKey)
     => result<LoginStep2Result, LoginError>;
 
   // First step of the password change process.
@@ -205,9 +212,11 @@ interface Authentication {
   // `serializedRecord`: final message produced by the OPAQUE library,
   //                     derived by unblinding `serializedResponse`,
   //                     to be sent to the server.
+  // `exportKey`: hex-encoded export key produced by the OPAQUE library
+  //              alongside `serializedRecord`, never sent to the server.
   // Returns `ChangePasswordStep4Result` on success, or
   //         `ChangePasswordError` on failure.
-  ChangePasswordStep4(string serializedRecord)
+  ChangePasswordStep4(string serializedRecord, string exportKey)
     => result<ChangePasswordStep4Result, ChangePasswordError>;
 
   // Logs out the user by clearing the authentication token.

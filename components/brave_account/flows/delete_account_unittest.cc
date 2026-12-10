@@ -39,7 +39,8 @@ struct DeleteAccountTestCase {
                   mojo::Remote<mojom::Authentication>& authentication,
                   base::OnceCallback<void(MojoExpected)> callback) {
     AccountStatePrefs(pref_service)
-        .SetLoggedIn(kEmailAddress, EncryptedAuthenticationToken());
+        .SetLoggedIn(kEmailAddress, EncryptedAuthenticationToken(),
+                     EncryptedWrappingKey());
 
     authentication->DeleteAccount(std::move(callback).Then(base::BindOnce(
         [](PrefService* pref_service, bool success) {

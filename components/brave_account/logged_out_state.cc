@@ -41,8 +41,10 @@ void LoggedOutState::LoginStep1(const std::string& email,
 
 void LoggedOutState::LoginStep2(const std::string& encrypted_login_token,
                                 const std::string& client_mac,
+                                const std::string& export_key,
                                 LoginStep2Callback callback) {
-  login_.Step2(encrypted_login_token, client_mac, std::move(callback));
+  login_.Step2(encrypted_login_token, client_mac, export_key,
+               std::move(callback));
 }
 
 void LoggedOutState::RegisterStep1(const std::string& email,
@@ -54,8 +56,9 @@ void LoggedOutState::RegisterStep1(const std::string& email,
 void LoggedOutState::RegisterStep2(
     const std::string& encrypted_verification_token,
     const std::string& serialized_record,
+    const std::string& export_key,
     RegisterStep2Callback callback) {
-  register_.Step2(encrypted_verification_token, serialized_record,
+  register_.Step2(encrypted_verification_token, serialized_record, export_key,
                   std::move(callback));
 }
 
@@ -87,8 +90,10 @@ void LoggedOutState::ResetPasswordStep3(const std::string& blinded_message,
 
 void LoggedOutState::ResetPasswordStep4(const std::string& serialized_record,
                                         const std::string& email,
+                                        const std::string& export_key,
                                         ResetPasswordStep4Callback callback) {
-  reset_password_.Step4(serialized_record, email, std::move(callback));
+  reset_password_.Step4(serialized_record, email, export_key,
+                        std::move(callback));
 }
 
 }  // namespace brave_account

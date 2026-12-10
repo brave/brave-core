@@ -28,6 +28,14 @@ impl CipherSuite for DefaultCipherSuite {
     type Ksf = Argon2<'static>;
 }
 
+#[wasm_bindgen(getter_with_clone)]
+pub struct RegistrationFinishResult {
+    #[wasm_bindgen(js_name = serializedRecord, readonly)]
+    pub serialized_record: String,
+    #[wasm_bindgen(js_name = exportKey, readonly)]
+    pub export_key: String,
+}
+
 #[wasm_bindgen]
 pub struct Registration {
     state: Option<ClientRegistration<DefaultCipherSuite>>,
@@ -57,7 +65,7 @@ impl Registration {
         hex_response: &str,
         password: &str,
         email: &str,
-    ) -> Result<String, JsValue> {
+    ) -> Result<RegistrationFinishResult, JsValue> {
         let serialized_response =
             hex::decode(&hex_response).map_err(|_| "hex::decode() failed!")?;
         let response = RegistrationResponse::deserialize(&serialized_response)
@@ -80,8 +88,19 @@ impl Registration {
             )
             .map_err(|_| "ClientRegistration::<DefaultCipherSuite>::finish() failed!")?;
 
-        Ok(hex::encode(result.message.serialize()))
+        Ok(RegistrationFinishResult {
+            serialized_record: hex::encode(result.message.serialize()),
+            export_key: hex::encode(result.export_key),
+        })
     }
+}
+
+#[wasm_bindgen(getter_with_clone)]
+pub struct LoginFinishResult {
+    #[wasm_bindgen(js_name = clientMac, readonly)]
+    pub client_mac: String,
+    #[wasm_bindgen(js_name = exportKey, readonly)]
+    pub export_key: String,
 }
 
 #[wasm_bindgen]
@@ -112,7 +131,7 @@ impl Login {
         hex_response: &str,
         password: &str,
         email: &str,
-    ) -> Result<String, JsValue> {
+    ) -> Result<LoginFinishResult, JsValue> {
         let serialized_response =
             hex::decode(&hex_response).map_err(|_| "hex::decode() failed!")?;
         let response = CredentialResponse::deserialize(&serialized_response)
@@ -134,6 +153,9 @@ impl Login {
                 _ => "ClientLogin::<DefaultCipherSuite>::finish() failed!",
             })?;
 
-        Ok(hex::encode(result.message.serialize()))
+        Ok(LoginFinishResult {
+            client_mac: hex::encode(result.message.serialize()),
+            export_key: hex::encode(result.export_key),
+        })
     }
 }

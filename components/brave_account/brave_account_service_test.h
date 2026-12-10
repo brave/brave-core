@@ -6,7 +6,10 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_ACCOUNT_BRAVE_ACCOUNT_SERVICE_TEST_H_
 #define BRAVE_COMPONENTS_BRAVE_ACCOUNT_BRAVE_ACCOUNT_SERVICE_TEST_H_
 
+#include <array>
+#include <cstdint>
 #include <memory>
+#include <numeric>
 #include <string>
 
 #include "base/base64.h"
@@ -23,6 +26,7 @@
 #include "brave/components/brave_account/brave_account_encryption.h"
 #include "brave/components/brave_account/brave_account_service.h"
 #include "brave/components/brave_account/features.h"
+#include "brave/components/brave_account/key_wrapping.h"
 #include "brave/components/brave_account/mojom/brave_account.mojom.h"
 #include "brave/components/brave_account/prefs.h"
 #include "brave/components/endpoint_client/test_support.h"
@@ -59,6 +63,32 @@ inline const std::string& EncryptedVerificationToken() {
   static const base::NoDestructor<std::string> kEncryptedVerificationToken(
       base::Base64Encode(kVerificationToken));
   return *kEncryptedVerificationToken;
+}
+
+inline std::array<uint8_t, kExportKeySize> ExportKey() {
+  std::array<uint8_t, kExportKeySize> export_key;
+  std::iota(export_key.begin(), export_key.end(), 0);
+  return export_key;
+}
+
+inline const std::string& EncryptedKeyEncryptionKey() {
+  static const base::NoDestructor<std::string> kEncryptedKeyEncryptionKey([] {
+    const Key key_encryption_key = DeriveKeyFromExportKey(ExportKey());
+    return base::Base64Encode(key_encryption_key);
+  }());
+  return *kEncryptedKeyEncryptionKey;
+}
+
+inline Key WrappingKey() {
+  Key wrapping_key;
+  wrapping_key.fill(0x42);
+  return wrapping_key;
+}
+
+inline const std::string& EncryptedWrappingKey() {
+  static const base::NoDestructor<std::string> kEncryptedWrappingKey(
+      base::Base64Encode(WrappingKey()));
+  return *kEncryptedWrappingKey;
 }
 
 struct AuthenticationObserverTestCase;
@@ -119,6 +149,13 @@ class BraveAccountServiceTest : public testing::TestWithParam<const TestCase*> {
         endpoint_client::MockResponseFor<typename TestCase::Endpoint>(
             test_url_loader_factory_, *test_case.endpoint_response);
       }
+    }
+
+    if constexpr (requires {
+                    TestCase::MockAdditionalResponses(test_case,
+                                                      test_url_loader_factory_);
+                  }) {
+      TestCase::MockAdditionalResponses(test_case, test_url_loader_factory_);
     }
 
     if constexpr (std::is_same_v<TestCase, ChangePasswordStep1TestCase> ||

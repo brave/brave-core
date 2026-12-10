@@ -22,13 +22,14 @@ namespace brave_account::prefs {
 //     "kind": "logged-out",
 //     "verification": {
 //       "intent": 0,
+//       "key_encryption_key": "...",
 //       "token": "..."
 //     }
 //   }
 // },
 //
 // Email verified, or returning user logged in — logged-in,
-// optionally including service tokens:
+// optionally including the wrapping key and service tokens:
 // "account": {
 //   "state": {
 //     "authentication_token": "...",
@@ -39,7 +40,8 @@ namespace brave_account::prefs {
 //         "last_fetched": "13422130435353472",
 //         "service_token": "..."
 //       }
-//     }
+//     },
+//     "wrapping_key": "..."
 //   }
 // },
 //
@@ -111,10 +113,12 @@ inline constexpr char kEmail[] = "email";
 inline constexpr char kKind[] = "kind";
 inline constexpr char kServiceTokens[] = "service_tokens";
 inline constexpr char kVerification[] = "verification";
+inline constexpr char kWrappingKey[] = "wrapping_key";
 
 // Dictionary keys used within the "verification" sub-dict of
 // kBraveAccountState.
 inline constexpr char kVerificationIntent[] = "intent";
+inline constexpr char kVerificationKeyEncryptionKey[] = "key_encryption_key";
 inline constexpr char kVerificationToken[] = "token";
 inline constexpr char kVerificationVerifiedEmail[] = "verified_email";
 

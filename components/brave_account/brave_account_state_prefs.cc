@@ -6,6 +6,7 @@
 #include "brave/components/brave_account/brave_account_state_prefs.h"
 
 #include <optional>
+#include <string_view>
 #include <utility>
 
 #include "base/check.h"
@@ -54,9 +55,11 @@ void AccountStatePrefs::SetLoggedOut() {
 
 void AccountStatePrefs::SetLoggedIn(
     const std::string& email,
-    const std::string& encrypted_authentication_token) {
+    const std::string& encrypted_authentication_token,
+    const std::string& encrypted_wrapping_key) {
   CHECK(!email.empty());
   CHECK(!encrypted_authentication_token.empty());
+  CHECK(!encrypted_wrapping_key.empty());
 
   pref_service_->SetDict(
       prefs::kBraveAccountState,
@@ -64,12 +67,14 @@ void AccountStatePrefs::SetLoggedIn(
           .Set(prefs::keys::kKind, prefs::state_kinds::kLoggedIn)
           .Set(prefs::keys::kEmail, email)
           .Set(prefs::keys::kAuthenticationToken,
-               encrypted_authentication_token));
+               encrypted_authentication_token)
+          .Set(prefs::keys::kWrappingKey, encrypted_wrapping_key));
 }
 
 void AccountStatePrefs::AddVerification(
     const std::string& encrypted_verification_token,
-    mojom::VerificationIntentPtr intent) {
+    mojom::VerificationIntentPtr intent,
+    const std::string& encrypted_key_encryption_key) {
   CHECK(!encrypted_verification_token.empty());
   CHECK(intent);
 
@@ -86,12 +91,17 @@ void AccountStatePrefs::AddVerification(
     }
   }();
 
+  auto verification =
+      base::DictValue()
+          .Set(prefs::keys::kVerificationToken, encrypted_verification_token)
+          .Set(prefs::keys::kVerificationIntent, intent_value);
+  if (!encrypted_key_encryption_key.empty()) {
+    verification.Set(prefs::keys::kVerificationKeyEncryptionKey,
+                     encrypted_key_encryption_key);
+  }
+
   ScopedDictPrefUpdate(&*pref_service_, prefs::kBraveAccountState)
-      ->Set(prefs::keys::kVerification,
-            base::DictValue()
-                .Set(prefs::keys::kVerificationToken,
-                     encrypted_verification_token)
-                .Set(prefs::keys::kVerificationIntent, intent_value));
+      ->Set(prefs::keys::kVerification, std::move(verification));
 }
 
 void AccountStatePrefs::SetVerificationVerifiedEmail(
@@ -115,6 +125,15 @@ void AccountStatePrefs::SetVerificationVerifiedEmail(
                   ->FindDict(prefs::keys::kVerification))
       .Set(prefs::keys::kVerificationVerifiedEmail,
            verification_verified_email);
+}
+
+void AccountStatePrefs::SetWrappingKey(
+    const std::string& encrypted_wrapping_key) {
+  CHECK(!encrypted_wrapping_key.empty());
+  CHECK(GetAccountState()->is_logged_in());
+
+  ScopedDictPrefUpdate(&*pref_service_, prefs::kBraveAccountState)
+      ->Set(prefs::keys::kWrappingKey, encrypted_wrapping_key);
 }
 
 void AccountStatePrefs::ClearVerification() {
@@ -179,36 +198,37 @@ std::string AccountStatePrefs::GetAuthenticationToken() const {
   return token ? *token : "";
 }
 
+std::string AccountStatePrefs::GetWrappingKey() const {
+  return std::string(pref_service_->GetDict(prefs::kBraveAccountState)
+                         .FindStr(prefs::keys::kWrappingKey)
+                         .value_or(""));
+}
+
 std::string AccountStatePrefs::GetVerificationToken(
     mojom::VerificationIntentPtr intent) const {
   CHECK(intent);
 
-  const bool has_matching_verification = [&] {
-    const auto account_state = GetAccountState();
-
-    switch (intent->which()) {
-      case mojom::VerificationIntent::Tag::kLoggedOutIntent:
-        return account_state->is_logged_out() &&
-               account_state->get_logged_out()->verification &&
-               account_state->get_logged_out()->verification->intent ==
-                   intent->get_logged_out_intent();
-      case mojom::VerificationIntent::Tag::kLoggedInIntent:
-        return account_state->is_logged_in() &&
-               account_state->get_logged_in()->verification &&
-               account_state->get_logged_in()->verification->intent ==
-                   intent->get_logged_in_intent();
-    }
-  }();
-
-  if (!has_matching_verification) {
+  const auto* verification = FindVerification(*intent);
+  if (!verification) {
     return "";
   }
 
-  const auto* token =
-      CHECK_DEREF(pref_service_->GetDict(prefs::kBraveAccountState)
-                      .FindDict(prefs::keys::kVerification))
-          .FindString(prefs::keys::kVerificationToken);
-  return token ? *token : "";
+  return std::string(
+      verification->FindStr(prefs::keys::kVerificationToken).value_or(""));
+}
+
+std::string AccountStatePrefs::GetVerificationKeyEncryptionKey(
+    mojom::VerificationIntentPtr intent) const {
+  CHECK(intent);
+
+  const auto* verification = FindVerification(*intent);
+  if (!verification) {
+    return "";
+  }
+
+  return std::string(
+      verification->FindStr(prefs::keys::kVerificationKeyEncryptionKey)
+          .value_or(""));
 }
 
 std::string AccountStatePrefs::GetCachedServiceToken(
@@ -262,6 +282,33 @@ void AccountStatePrefs::CacheServiceToken(const std::string& service_name,
                                    std::move(encrypted_service_token))
                               .Set(prefs::keys::kLastFetched,
                                    base::TimeToValue(base::Time::Now())));
+}
+
+const base::DictValue* AccountStatePrefs::FindVerification(
+    const mojom::VerificationIntent& intent) const {
+  const bool has_matching_verification = [&] {
+    const auto account_state = GetAccountState();
+
+    switch (intent.which()) {
+      case mojom::VerificationIntent::Tag::kLoggedOutIntent:
+        return account_state->is_logged_out() &&
+               account_state->get_logged_out()->verification &&
+               account_state->get_logged_out()->verification->intent ==
+                   intent.get_logged_out_intent();
+      case mojom::VerificationIntent::Tag::kLoggedInIntent:
+        return account_state->is_logged_in() &&
+               account_state->get_logged_in()->verification &&
+               account_state->get_logged_in()->verification->intent ==
+                   intent.get_logged_in_intent();
+    }
+  }();
+
+  if (!has_matching_verification) {
+    return nullptr;
+  }
+
+  return &CHECK_DEREF(pref_service_->GetDict(prefs::kBraveAccountState)
+                          .FindDict(prefs::keys::kVerification));
 }
 
 }  // namespace brave_account
