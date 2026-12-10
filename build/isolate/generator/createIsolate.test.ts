@@ -9,11 +9,17 @@ import os from 'node:os'
 import path from 'node:path'
 import type { TestOptions } from '../../commands/lib/buildOptions.ts'
 import type { Config } from '../../commands/lib/config.ts'
+import * as Log from '../../commands/lib/log.ts'
 import {
+  checkIsolateOptions,
   collectIsolateFiles,
   createIsolateManifest,
+  getPixzBinary,
   writeIsolateArchive,
 } from './createIsolate.ts'
+import rootDir from '../../commands/lib/rootDir.cjs'
+
+const realBraveCoreDir = path.resolve(rootDir, 'src/brave')
 
 let tmpDir: string
 let srcDir: string
@@ -60,7 +66,59 @@ afterEach(() => {
   fs.rmSync(tmpDir, { recursive: true, force: true })
 })
 
-const describeOnLinux = process.platform === 'linux' ? describe : describe.skip
+const describeOnLinux =
+  process.platform === 'linux' && process.arch === 'x64'
+    ? describe
+    : describe.skip
+
+describe('getPixzBinary', () => {
+  it('uses the DEPS pixz binary on Linux x64', () => {
+    expect(getPixzBinary('/workspace/src/brave', 'linux', 'x64')).toBe(
+      path.join('/workspace/src/brave', 'third_party', 'pixz', 'bin', 'pixz'),
+    )
+  })
+
+  it('uses pixz from PATH on other platforms and architectures', () => {
+    expect(getPixzBinary('/workspace/src/brave', 'darwin', 'arm64')).toBe(
+      'pixz',
+    )
+    expect(getPixzBinary('/workspace/src/brave', 'linux', 'arm64')).toBe('pixz')
+  })
+})
+
+describeOnLinux('checkIsolateOptions', () => {
+  it('accepts the fetched pixz binary in braveCoreDir', () => {
+    const config = {
+      ...makeConfig(),
+      braveCoreDir: realBraveCoreDir,
+    } as unknown as Config
+    const exit = jest.spyOn(process, 'exit').mockImplementation(((
+      code: number,
+    ) => {
+      throw new Error(`process.exit(${code}) called`)
+    }) as never)
+
+    expect(() => checkIsolateOptions(config, options)).not.toThrow()
+    expect(exit).not.toHaveBeenCalled()
+  })
+
+  it('exits if the DEPS pixz binary is missing from braveCoreDir', () => {
+    const exit = jest.spyOn(process, 'exit').mockImplementation(((
+      code: number,
+    ) => {
+      throw new Error(`process.exit(${code}) called`)
+    }) as never)
+    const logError = jest.spyOn(Log, 'error').mockImplementation(() => {})
+
+    expect(() => checkIsolateOptions(makeConfig(), options)).toThrow(
+      'process.exit(1) called',
+    )
+    expect(exit).toHaveBeenCalledWith(1)
+    expect(logError).toHaveBeenCalledWith(
+      `${getPixzBinary(srcDir)} is required to create test isolates`,
+    )
+  })
+})
 
 describeOnLinux('createIsolateManifest', () => {
   it('describes how to run each test relative to the manifest', () => {
@@ -156,7 +214,7 @@ describeOnLinux('writeIsolateArchive', () => {
       collectIsolateFiles(config, tests),
       archive,
       'data',
-      path.join(__dirname, '..'),
+      realBraveCoreDir,
     )
 
     const extractDir = path.join(tmpDir, 'extract')
@@ -220,7 +278,7 @@ describeOnLinux('writeIsolateArchive', () => {
       collectIsolateFiles(config, tests),
       archive,
       'test_data',
-      path.join(__dirname, '..'),
+      realBraveCoreDir,
     )
 
     const listing = spawnSync('tar', ['-tJf', archive], { encoding: 'utf8' })
@@ -261,7 +319,31 @@ describeOnLinux('writeIsolateArchive', () => {
         collectIsolateFiles(config, tests),
         path.join(tmpDir, 'tests.tar.xz'),
         'data',
-        path.join(__dirname, '..'),
+        realBraveCoreDir,
+      ),
+    ).toThrow(/tar failed/)
+  })
+
+  it('fails if the DEPS pixz binary is missing', () => {
+    writeFile('out/Release/fake_tests')
+    writeFile('out/Release/fake_tests.runtime_deps', './fake_tests\n')
+    const fakeBraveDir = path.join(tmpDir, 'fake_brave')
+    fs.mkdirSync(path.join(fakeBraveDir, 'build'), { recursive: true })
+    fs.symlinkSync(
+      path.join(realBraveCoreDir, 'build', 'isolate'),
+      path.join(fakeBraveDir, 'build', 'isolate'),
+    )
+
+    const config = makeConfig()
+    const tests = ['fake_tests']
+    expect(() =>
+      writeIsolateArchive(
+        config,
+        createIsolateManifest(config, tests, options, [], false, {}),
+        collectIsolateFiles(config, tests),
+        path.join(tmpDir, 'tests.tar.xz'),
+        'data',
+        fakeBraveDir,
       ),
     ).toThrow(/tar failed/)
   })

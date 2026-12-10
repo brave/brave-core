@@ -212,6 +212,8 @@ def AddBraveCredits(
             os.path.join('brave', 'third_party', 'ast-grep'),
             # Node.js for tooling, and not shipped with the browser.
             os.path.join('brave', 'third_party', 'node'),
+            # pixz is used only when creating test isolates on Linux.
+            os.path.join('brave', 'third_party', 'pixz'),
             # plaster .toml file location should be skipped.
             os.path.join('brave', 'rewrite', 'third_party'),
             # TODO(https://github.com/brave/brave-browser/issues/54804)
