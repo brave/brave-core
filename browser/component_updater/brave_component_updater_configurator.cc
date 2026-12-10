@@ -42,6 +42,12 @@
 #include "content/public/browser/browser_thread.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
 
+#if BUILDFLAG(IS_ANDROID)
+#include <atomic>
+
+#include "components/performance_manager/scenario_api/performance_scenarios.h"
+#endif
+
 #if BUILDFLAG(IS_WIN)
 #include "base/win/win_util.h"
 #include "chrome/installer/util/google_update_settings.h"
@@ -230,6 +236,21 @@ std::optional<base::FilePath> BraveConfigurator::GetDownloadCacheRoot() const {
 
 bool BraveConfigurator::IsConnectionMetered() const {
   return configurator_impl_.IsConnectionMetered();
+}
+
+bool BraveConfigurator::IsVisiblePageLoading() const {
+#if BUILDFLAG(IS_ANDROID)
+  const performance_scenarios::LoadingScenario scenario =
+      performance_scenarios::GetLoadingScenario(
+          performance_scenarios::ScenarioScope::kGlobal)
+          ->load(std::memory_order_relaxed);
+  return scenario ==
+             performance_scenarios::LoadingScenario::kFocusedPageLoading ||
+         scenario ==
+             performance_scenarios::LoadingScenario::kVisiblePageLoading;
+#else
+  return false;
+#endif
 }
 
 }  // namespace component_updater
