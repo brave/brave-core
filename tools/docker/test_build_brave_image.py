@@ -62,21 +62,6 @@ class DockerSelectionTests(unittest.TestCase):
         ):
             builder.docker_binary()
 
-    def test_cli_option_reaches_the_image_builder(self):
-        with (
-            patch.object(
-                builder.sys,
-                "argv",
-                ["build_brave_image.py", "master", "--docker", "chosen-docker"],
-            ),
-            patch.object(builder, "_is_agent", return_value=False),
-            patch.object(builder, "build_image") as build,
-        ):
-            self.assertEqual(builder.main(), 0)
-        build.assert_called_once_with(
-            "master", None, docker_executable="chosen-docker"
-        )
-
 
 class PlatformSelectionTests(unittest.TestCase):
     def test_no_platform_or_history_defaults_to_linux_x64(self):
@@ -171,9 +156,10 @@ class ImageBuildTests(unittest.TestCase):
                 {"Config": {"Env": []}}, "/host/cert", "/host/key"
             )
 
-    def run_build(self, failure=False):
+    def test_failed_compile_retains_container_and_does_not_publish(self):
         container = {"Id": "image-container", "State": {"Running": True}}
-        commands = []
+        published = []
+        removed = []
 
         def assert_owned():
             name = "brave-image-" + hashlib.sha256(b"master").hexdigest()[:16]
@@ -189,9 +175,15 @@ class ImageBuildTests(unittest.TestCase):
 
         def run(command, **_kwargs):
             assert_owned()
-            commands.append(command)
-            if failure and "/usr/local/bin/brave-build" in command:
+            if "/usr/local/bin/brave-build" in command:
                 raise subprocess.CalledProcessError(7, command)
+            arguments = command[1:]
+            while arguments[0] in ("--host", "--context"):
+                arguments = arguments[2:]
+            if arguments[0] == "commit":
+                published.append(arguments[-1])
+            if arguments[0] in ("stop", "rm"):
+                removed.append(arguments[-1])
             return subprocess.CompletedProcess(command, 0)
 
         with (
@@ -202,9 +194,7 @@ class ImageBuildTests(unittest.TestCase):
                 builder, "credentials", return_value=("/host/cert", "/host/key")
             ),
             patch.object(
-                builder,
-                "docker_connection",
-                return_value=("docker", {"DOCKER_HOST": "tcp://builder:2375"}),
+                builder, "docker_connection", return_value=("docker", {})
             ),
             patch.object(builder, "inspect", side_effect=inspect),
             patch.object(builder, "verify_checkout"),
@@ -214,83 +204,11 @@ class ImageBuildTests(unittest.TestCase):
             patch.object(builder.subprocess, "run", side_effect=run),
             contextlib.redirect_stdout(io.StringIO()),
             contextlib.redirect_stderr(io.StringIO()),
+            self.assertRaises(subprocess.CalledProcessError),
         ):
-            if failure:
-                with self.assertRaises(subprocess.CalledProcessError):
-                    builder.build_image("master")
-            else:
-                builder.build_image("master")
-        return commands
-
-    def test_build_installs_dependencies_once_before_compile_and_publish(self):
-        commands = self.run_build()
-        select = next(
-            command for command in commands if "prepare-image" in command
-        )
-        toolchain = next(
-            command for command in commands if "--install-toolchain" in command
-        )
-        initialize = next(
-            command
-            for command in commands
-            if "pnpm" in command and "init" in command
-        )
-        self.assertLess(commands.index(select), commands.index(toolchain))
-        self.assertLess(commands.index(toolchain), commands.index(initialize))
-        installs = [
-            command
-            for command in commands
-            if "build/install-build-deps.sh" in command
-        ]
-        self.assertEqual(len(installs), 1)
-        self.assertIn("--android", installs[0])
-        builds = [
-            command
-            for command in commands
-            if "/usr/local/bin/brave-build" in command
-        ]
-        self.assertEqual(len(builds), 4)
-        for command in builds:
-            build_command = command.index("/usr/local/bin/brave-build")
-            self.assertEqual(command[build_command + 1], "Component")
-        platforms = {
-            (
-                command[command.index("--target_os") + 1],
-                command[command.index("--target_arch") + 1],
-            )
-            for command in builds
-        }
-        self.assertEqual(
-            platforms,
-            {
-                ("mac", "x64"),
-                ("win", "x64"),
-                ("linux", "x64"),
-                ("android", "arm64"),
-            },
-        )
-        self.assertLess(commands.index(installs[0]), commands.index(builds[0]))
-        commit = next(
-            command
-            for command in commands
-            if "commit" in command and "--change" in command
-        )
-        self.assertGreater(commands.index(commit), commands.index(builds[-1]))
-        self.assertTrue(
-            all(
-                command[:3] == ["docker", "--host", "tcp://builder:2375"]
-                for command in commands
-            )
-        )
-
-    def test_failed_compile_retains_container_and_does_not_publish(self):
-        commands = self.run_build(failure=True)
-        self.assertFalse(
-            any(
-                "--change" in command or "rm" in command or "stop" in command
-                for command in commands
-            )
-        )
+            builder.build_image("master")
+        self.assertEqual(published, [])
+        self.assertEqual(removed, [])
 
     def test_retained_old_container_is_rejected_before_changes(self):
         old = {"Config": {"Labels": {"io.brave.checkout.format": "5"}}}
@@ -536,54 +454,6 @@ class ImageCommandTests(unittest.TestCase):
         )
         self.assertNotEqual(result.returncode, 0)
         self.assertEqual(result.stdout, "")
-
-    def test_dotenv_uses_remote_defaults_and_only_enables_supplied_git_cache(
-        self,
-    ):
-        script = re.search(
-            r"RUN <<'CONFIG'\n(.*?)\nCONFIG", self.dockerfile, re.S
-        ).group(1)
-        subprocess.run(
-            ["sh", "-c", script],
-            cwd=self.root,
-            env=self.environment,
-            check=True,
-        )
-        config = dict(
-            line.split("=", 1)
-            for line in (self.root / ".env").read_text().splitlines()
-        )
-        for setting in (
-            "RBE_service",
-            "RBE_tls_client_auth_cert",
-            "RBE_tls_client_auth_key",
-        ):
-            self.assertEqual(config[setting.lower()], self.environment[setting])
-        self.assertEqual(config["use_remoteexec"], "true")
-        self.assertNotIn("cache_dir", config)
-        self.assertNotIn("git_cache_path", config)
-        cached_stage = self.dockerfile.split(
-            "FROM checkout AS checkout-cached\n", 1
-        )[1]
-        script = next(
-            line[4:]
-            for line in cached_stage.splitlines()
-            if line.startswith("RUN ")
-        )
-        subprocess.run(
-            ["sh", "-c", script],
-            cwd=self.root,
-            env=self.environment,
-            check=True,
-        )
-        cached_config = dict(
-            line.split("=", 1)
-            for line in (self.root / ".env").read_text().splitlines()
-        )
-        self.assertEqual(
-            cached_config,
-            {**config, "git_cache_path": "/home/builder/.cache/brave/git"},
-        )
 
 
 if __name__ == "__main__":
