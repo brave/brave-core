@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java b/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
-index 6657973a58e2a7a59a9d17efb8f69c695065d859..1f0e566c9cb9b14d61b56496ac83da34aaac5e78 100644
+index 6657973a58e2a7a59a9d17efb8f69c695065d859..6b6f3edfabb88a8289eacf57d7b9e07bd991216a 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/contextmenu/ChromeContextMenuPopulator.java
 @@ -281,6 +281,7 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
@@ -28,15 +28,13 @@ index 6657973a58e2a7a59a9d17efb8f69c695065d859..1f0e566c9cb9b14d61b56496ac83da34
                  if (!mParams.getLinkText().trim().isEmpty()
                          && !mParams.isImage()
                          && !mParams.isCanvas()) {
-@@ -1037,7 +1040,10 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
+@@ -1037,7 +1040,8 @@ public class ChromeContextMenuPopulator implements ContextMenuPopulator {
              }
          }
  
 -        if (mMode != ContextMenuMode.THIN_WEB_VIEW) {
 +        if (mMode != ContextMenuMode.THIN_WEB_VIEW
-+                && (!mParams.isPage()
-+                        || mParams.getSourceType() == MenuSourceType.MOUSE
-+                        || mParams.getSourceType() == MenuSourceType.KEYBOARD)) {
++                && BraveChromeContextMenuPopulator.shouldAddMenuModelBridgeItems(mParams)) {
              ModelList modelList = mParams.getMenuModelBridge().populateModelList();
              if (!modelList.isEmpty()) groupedItems.add(modelList);
          }

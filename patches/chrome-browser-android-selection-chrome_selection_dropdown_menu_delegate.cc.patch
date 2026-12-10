@@ -1,16 +1,8 @@
 diff --git a/chrome/browser/android/selection/chrome_selection_dropdown_menu_delegate.cc b/chrome/browser/android/selection/chrome_selection_dropdown_menu_delegate.cc
-index 7cb0bb1cfcfdcf66c8f690fec1a2ed4414d99807..5892668aba195e6ea57a32f32e582f14f9b5d56d 100644
+index 7cb0bb1cfcfdcf66c8f690fec1a2ed4414d99807..802e256d804974530595c8ac80f5a7f55746e1ae 100644
 --- a/chrome/browser/android/selection/chrome_selection_dropdown_menu_delegate.cc
 +++ b/chrome/browser/android/selection/chrome_selection_dropdown_menu_delegate.cc
-@@ -9,6 +9,7 @@
- #include "base/check_op.h"
- #include "base/feature_list.h"
- #include "base/memory/weak_ptr.h"
-+#include "brave/browser/brave_browser_features.h"
- #include "chrome/app/chrome_command_ids.h"
- #include "chrome/browser/devtools/devtools_availability_checker.h"
- #include "chrome/browser/devtools/devtools_window.h"
-@@ -41,7 +42,7 @@
+@@ -41,7 +41,7 @@
  #include "third_party/blink/public/mojom/forms/form_control_type.mojom-shared.h"
  #endif
  
@@ -19,7 +11,7 @@ index 7cb0bb1cfcfdcf66c8f690fec1a2ed4414d99807..5892668aba195e6ea57a32f32e582f14
  #include "chrome/browser/extensions/extension_menu_model_android.h"
  #endif
  
-@@ -63,7 +64,7 @@ constexpr int kPrintMenuItemOrderReadOnly = 65;
+@@ -63,7 +63,7 @@ constexpr int kPrintMenuItemOrderReadOnly = 65;
  constexpr int kPrintMenuItemOrderEditable = 120;
  #endif
  
@@ -28,7 +20,7 @@ index 7cb0bb1cfcfdcf66c8f690fec1a2ed4414d99807..5892668aba195e6ea57a32f32e582f14
  // The display order for extension items in the selection dropdown menu.
  // Placed after alternative and Share items (order > Menu.CATEGORY_ALTERNATIVE +
  // 1).
-@@ -74,14 +75,14 @@ constexpr int kExtensionMenuItemOrder = 300000;
+@@ -74,14 +74,14 @@ constexpr int kExtensionMenuItemOrder = 300000;
  // menu. Positioned at the absolute end of the selection dropdown menu.
  constexpr int kInspectElementItemOrder = 1000000;
  
@@ -45,7 +37,7 @@ index 7cb0bb1cfcfdcf66c8f690fec1a2ed4414d99807..5892668aba195e6ea57a32f32e582f14
      ,
                                           public ui::SimpleMenuModel::Delegate
  #endif
-@@ -89,7 +90,7 @@ class ChromeSelectionDropdownMenuModel : public BaseSelectionDropdownMenuModel
+@@ -89,7 +89,7 @@ class ChromeSelectionDropdownMenuModel : public BaseSelectionDropdownMenuModel
   public:
    ChromeSelectionDropdownMenuModel(content::RenderFrameHost& render_frame_host,
                                     const content::ContextMenuParams& params)
@@ -54,7 +46,7 @@ index 7cb0bb1cfcfdcf66c8f690fec1a2ed4414d99807..5892668aba195e6ea57a32f32e582f14
        : BaseSelectionDropdownMenuModel(render_frame_host, params),
  #else
        : BaseSelectionDropdownMenuModel(this),
-@@ -130,7 +131,7 @@ class ChromeSelectionDropdownMenuModel : public BaseSelectionDropdownMenuModel
+@@ -130,7 +130,7 @@ class ChromeSelectionDropdownMenuModel : public BaseSelectionDropdownMenuModel
          IDC_CONTENT_CONTEXT_AUTOFILL_FALLBACK_PASSWORDS_SELECT_PASSWORD) {
        return kSelectPasswordMenuItemOrder;
      }
@@ -63,7 +55,7 @@ index 7cb0bb1cfcfdcf66c8f690fec1a2ed4414d99807..5892668aba195e6ea57a32f32e582f14
      int base_order = BaseSelectionDropdownMenuModel::GetDisplayOrderAt(index);
      if (base_order >= 0) {
        return base_order;
-@@ -189,7 +190,7 @@ class ChromeSelectionDropdownMenuModel : public BaseSelectionDropdownMenuModel
+@@ -189,7 +189,7 @@ class ChromeSelectionDropdownMenuModel : public BaseSelectionDropdownMenuModel
        return;
      }
  
@@ -72,7 +64,7 @@ index 7cb0bb1cfcfdcf66c8f690fec1a2ed4414d99807..5892668aba195e6ea57a32f32e582f14
      BaseSelectionDropdownMenuModel::ExecuteCommand(command_id, event_flags);
  #endif
    }
-@@ -215,7 +216,7 @@ class ChromeSelectionDropdownMenuModel : public BaseSelectionDropdownMenuModel
+@@ -215,7 +215,7 @@ class ChromeSelectionDropdownMenuModel : public BaseSelectionDropdownMenuModel
        return false;
      }
  
@@ -81,7 +73,7 @@ index 7cb0bb1cfcfdcf66c8f690fec1a2ed4414d99807..5892668aba195e6ea57a32f32e582f14
      return BaseSelectionDropdownMenuModel::IsCommandIdChecked(command_id);
  #else
      return false;
-@@ -247,7 +248,7 @@ class ChromeSelectionDropdownMenuModel : public BaseSelectionDropdownMenuModel
+@@ -247,7 +247,7 @@ class ChromeSelectionDropdownMenuModel : public BaseSelectionDropdownMenuModel
        return true;
      }
  
@@ -90,7 +82,7 @@ index 7cb0bb1cfcfdcf66c8f690fec1a2ed4414d99807..5892668aba195e6ea57a32f32e582f14
      return BaseSelectionDropdownMenuModel::IsCommandIdEnabled(command_id);
  #else
      return false;
-@@ -258,7 +259,7 @@ class ChromeSelectionDropdownMenuModel : public BaseSelectionDropdownMenuModel
+@@ -258,7 +258,7 @@ class ChromeSelectionDropdownMenuModel : public BaseSelectionDropdownMenuModel
      if (IsChromeOwnedCommand(command_id)) {
        return true;
      }
@@ -99,29 +91,7 @@ index 7cb0bb1cfcfdcf66c8f690fec1a2ed4414d99807..5892668aba195e6ea57a32f32e582f14
      return BaseSelectionDropdownMenuModel::IsCommandIdVisible(command_id);
  #else
      return false;
-@@ -283,6 +284,21 @@ std::unique_ptr<ui::MenuModel>
- ChromeSelectionDropdownMenuDelegate::GetSelectionPopupExtraItems(
-     content::RenderFrameHost& render_frame_host,
-     const content::ContextMenuParams& params) {
-+  if (params.source_type != ui::mojom::MenuSourceType::kNone &&
-+      params.source_type != ui::mojom::MenuSourceType::kMouse &&
-+      params.source_type != ui::mojom::MenuSourceType::kKeyboard) {
-+#if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
-+    if (base::FeatureList::IsEnabled(features::kBraveAndroidExtensions)) {
-+      auto extension_model =
-+          std::make_unique<ChromeSelectionDropdownMenuModel>(
-+              render_frame_host, params);
-+      extension_model->PopulateModel();
-+      return extension_model;
-+    }
-+#endif
-+    return nullptr;
-+  }
-+
-   std::unique_ptr<ChromeSelectionDropdownMenuModel> model =
-       std::make_unique<ChromeSelectionDropdownMenuModel>(render_frame_host,
-                                                          params);
-@@ -293,7 +309,7 @@ ChromeSelectionDropdownMenuDelegate::GetSelectionPopupExtraItems(
+@@ -293,7 +293,7 @@ ChromeSelectionDropdownMenuDelegate::GetSelectionPopupExtraItems(
    }
  #endif
  

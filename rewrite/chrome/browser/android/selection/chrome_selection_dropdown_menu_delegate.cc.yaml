@@ -9,37 +9,3 @@ substitutions:
     regex:
       pattern: 'BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)'
       replace: 'BUILDFLAG(ENABLE_EXTENSIONS_CORE)'
-
-  - description: |-
-      Provide only extension items for touch selection menus.
-
-      The touch selection toolbar shows the extra items in its overflow, so
-      limit them to extension items and only when Android extensions are on.
-      Mouse and keyboard dropdown menus keep upstream's items.
-    # Not preempt_function_impl: it would indent the #if/#endif lines.
-    regex:
-      re_pattern:
-        '(ChromeSelectionDropdownMenuDelegate::GetSelectionPopupExtraItems\(.*?\)
-        \{)'
-      re_flags: [DOTALL]
-      replace: |
-        \1
-          if (params.source_type != ui::mojom::MenuSourceType::kNone &&
-              params.source_type != ui::mojom::MenuSourceType::kMouse &&
-              params.source_type != ui::mojom::MenuSourceType::kKeyboard) {
-        #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
-            if (base::FeatureList::IsEnabled(features::kBraveAndroidExtensions)) {
-              auto extension_model =
-                  std::make_unique<ChromeSelectionDropdownMenuModel>(
-                      render_frame_host, params);
-              extension_model->PopulateModel();
-              return extension_model;
-            }
-        #endif
-            return nullptr;
-          }
-
-  - description: Include what the substitution above uses.
-    add_include:
-      header:
-        - brave/browser/brave_browser_features.h

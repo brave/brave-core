@@ -10,4 +10,5 @@ substitutions:
     add_literal_to_list:
       target: android
       list_name: deps
-      literal: '[ "//brave/browser:brave_browser_features" ]'
+      literal: brave_chrome_browser_android_deps
+      import: //brave/browser/android/sources.gni

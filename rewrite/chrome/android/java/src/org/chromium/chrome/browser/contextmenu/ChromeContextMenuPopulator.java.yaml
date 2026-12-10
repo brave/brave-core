@@ -44,6 +44,4 @@ substitutions:
         modelList = mParams\.getMenuModelBridge\(\)\.populateModelList\(\);)'
       replace: |-
         \1
-                        && (!mParams.isPage()
-                                || mParams.getSourceType() == MenuSourceType.MOUSE
-                                || mParams.getSourceType() == MenuSourceType.KEYBOARD)\2
+                        && BraveChromeContextMenuPopulator.shouldAddMenuModelBridgeItems(mParams)\2

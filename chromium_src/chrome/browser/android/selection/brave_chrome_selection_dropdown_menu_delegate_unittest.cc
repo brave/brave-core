@@ -97,6 +97,7 @@ TEST_F(BraveChromeSelectionDropdownMenuDelegateTest,
   base::test::ScopedFeatureList feature_list;
   feature_list.InitAndDisableFeature(features::kBraveAndroidExtensions);
   for (auto source : kTouchSources) {
+    SCOPED_TRACE(testing::Message() << "source: " << source);
     EXPECT_FALSE(GetExtraItems(source));
   }
 }
@@ -106,6 +107,7 @@ TEST_F(BraveChromeSelectionDropdownMenuDelegateTest,
        TouchHasOnlyExtensionItemsWhenExtensionsEnabled) {
   base::test::ScopedFeatureList feature_list(features::kBraveAndroidExtensions);
   for (auto source : kTouchSources) {
+    SCOPED_TRACE(testing::Message() << "source: " << source);
     std::unique_ptr<ui::MenuModel> model = GetExtraItems(source);
     ASSERT_TRUE(model);
     EXPECT_FALSE(ContainsCommand(*model, IDC_PRINT));
