@@ -1,0 +1,26 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Also create the WebUI for a chrome-untrusted:// subframe navigation.
+
+      Upstream only creates a WebUI for main frame navigations, so a subframe
+      can't replace the main frame's controller. Brave keeps one WebUI per host
+      (see the web_state_impl_realized_web_state.mm plaster), so a subframe
+      can't replace anything, and the chrome-untrusted:// frames that Brave's
+      WebUIs embed (AI Chat's conversation, the wallet's charts) rely on
+      getting a controller of their own. The main frame must already have a
+      WebUI so that an untrusted frame is never the first one, which is taken
+      to be the main frame's. New-window navigations have no target frame and
+      stay excluded. The helper is defined in the chromium_src override, ahead
+      of this file's #include of the upstream .mm.
+    regex:
+      re_pattern: |-
+        action\.targetFrame\.mainFrame(?=\s*&&\s*web::GetWebClient\(\)->IsAppSpecificURL\(requestURL\)\)\s*\{\s*\[self\.delegate navigationHandler:self createWebUIForURL:requestURL\];)
+      replace: |-
+        (action.targetFrame.mainFrame ||
+                 (self.webStateImpl->HasWebUI() &&
+                  BraveIsUntrustedSubframeNavigation(action, requestURL)))
