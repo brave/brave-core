@@ -8,12 +8,15 @@
 
 #include <string>
 
+#include "base/types/expected.h"
 #include "brave/components/brave_account/endpoints/password_finalize.h"
 #include "brave/components/brave_account/endpoints/password_init.h"
 #include "brave/components/brave_account/endpoints/verify_complete.h"
 #include "brave/components/brave_account/endpoints/verify_init.h"
 #include "brave/components/brave_account/flows/flow_base.h"
+#include "brave/components/brave_account/key_wrapping.h"
 #include "brave/components/brave_account/mojom/brave_account.mojom.h"
+#include "brave/components/brave_account/mojom/reset_password.mojom.h"
 
 namespace brave_account {
 
@@ -26,6 +29,7 @@ namespace brave_account {
 //   Step2 -> /v2/verify/complete
 //   Step3 -> /v2/accounts/password/init
 //   Step4 -> /v2/accounts/password/finalize
+//            /v2/keys (POST)
 //
 // Requests are sent through the inherited `FlowBase` helpers, so their
 // lifetime is tied to this flow (see `FlowBase::SendFlowOwnedRequest`).
@@ -44,6 +48,7 @@ class ResetPassword : public FlowBase {
 
   void Step4(const std::string& serialized_record,
              const std::string& email,
+             const std::string& export_key,
              mojom::Authentication::ResetPasswordStep4Callback callback);
 
  private:
@@ -58,7 +63,14 @@ class ResetPassword : public FlowBase {
 
   void OnStep4(mojom::Authentication::ResetPasswordStep4Callback callback,
                const std::string& email,
+               const Key& key_encryption_key,
                endpoints::PasswordFinalize::Response response);
+
+  void OnWrappingKey(mojom::Authentication::ResetPasswordStep4Callback callback,
+                     const std::string& email,
+                     const std::string& encrypted_authentication_token,
+                     base::expected<std::string, mojom::ResetPasswordErrorPtr>
+                         encrypted_wrapping_key);
 };
 
 }  // namespace brave_account
