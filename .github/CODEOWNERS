@@ -77,14 +77,8 @@ script/check_npm_licenses.py @brave/license-reviewer
 script/generate_licenses.py @brave/license-reviewer
 
 # Crypto Wallets
-browser/brave_wallet/ @brave/crypto-wallets-core
-browser/ui/brave_wallet/ @brave/crypto-wallets-core
-browser/ui/wallet_bubble_manager_delegate_impl.* @brave/crypto-wallets-core
-browser/ui/webui/brave_wallet/ @brave/crypto-wallets-core
-components/brave_wallet/ @brave/crypto-wallets-core
-components/brave_wallet/browser/brave_wallet_provider_delegate.h @brave/crypto-wallets-core @brave/crypto-wallets-ios
-components/brave_wallet/resources/*.js @brave/crypto-wallets-core @brave/crypto-wallets-ios
-components/brave_wallet_ui/ @brave/crypto-wallets-front-end
+components/brave_wallet/browser/brave_wallet_provider_delegate.h @brave/crypto-wallets-ios
+components/brave_wallet/resources/*.js @brave/crypto-wallets-ios
 ios/browser/brave_wallet/ @brave/crypto-wallets-ios
 ios/browser/api/brave_wallet @brave/crypto-wallets-ios
 
