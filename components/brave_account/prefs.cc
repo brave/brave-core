@@ -5,8 +5,10 @@
 
 #include "brave/components/brave_account/prefs.h"
 
+#include "base/check.h"
 #include "base/check_deref.h"
 #include "base/values.h"
+#include "brave/components/brave_account/brave_account_state_prefs.h"
 #include "brave/components/brave_account/pref_names.h"
 #include "components/prefs/pref_registry_simple.h"
 #include "components/prefs/pref_service.h"
@@ -27,6 +29,8 @@ void RegisterPrefs(PrefRegistrySimple* registry) {
 }
 
 void MigrateObsoleteProfilePrefs(PrefService* prefs) {
+  CHECK(prefs);
+
   // Added 2026-06: kBraveAccountState used to be registered as an empty dict,
   // with an absent `kind` treated as logged-out. It now always carries a
   // `kind`. Stamp it onto pre-existing dicts so the invariant holds for
@@ -36,9 +40,18 @@ void MigrateObsoleteProfilePrefs(PrefService* prefs) {
   // feature was enabled survives on disk after the feature is disabled, and
   // must be healed while disabled so it cannot resurface kind-less on
   // re-enable.
-  if (!CHECK_DEREF(prefs).GetDict(kBraveAccountState).FindString(keys::kKind)) {
+  if (!prefs->GetDict(kBraveAccountState).FindStr(keys::kKind)) {
     ScopedDictPrefUpdate(prefs, kBraveAccountState)
         ->Set(keys::kKind, state_kinds::kLoggedOut);
+  }
+
+  // Added 2026-12: a logged-in state now always carries the account's
+  // `wrapping_key`, which can't be recovered without the password, so
+  // profiles logged in without one are logged out.
+  if (const auto& state = prefs->GetDict(kBraveAccountState);
+      state.FindStr(keys::kKind) == state_kinds::kLoggedIn &&
+      !state.FindStr(keys::kWrappingKey)) {
+    AccountStatePrefs(*prefs).SetLoggedOut();
   }
 }
 

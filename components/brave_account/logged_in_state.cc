@@ -51,8 +51,9 @@ void LoggedInState::ChangePasswordStep3(const std::string& blinded_message,
 }
 
 void LoggedInState::ChangePasswordStep4(const std::string& serialized_record,
+                                        const std::string& export_key,
                                         ChangePasswordStep4Callback callback) {
-  change_password_.Step4(serialized_record, std::move(callback));
+  change_password_.Step4(serialized_record, export_key, std::move(callback));
 }
 
 void LoggedInState::DeleteAccount(DeleteAccountCallback callback) {

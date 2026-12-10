@@ -69,6 +69,7 @@ class LoggedInState : public StateBase {
                            ChangePasswordStep3Callback callback) override;
 
   void ChangePasswordStep4(const std::string& serialized_record,
+                           const std::string& export_key,
                            ChangePasswordStep4Callback callback) override;
 
   void DeleteAccount(DeleteAccountCallback callback) override;

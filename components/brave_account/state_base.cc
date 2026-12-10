@@ -68,6 +68,7 @@ void StateBase::ChangePasswordStep3(const std::string& blinded_message,
 }
 
 void StateBase::ChangePasswordStep4(const std::string& serialized_record,
+                                    const std::string& export_key,
                                     ChangePasswordStep4Callback callback) {
   std::move(callback).Run(
       MakeCalledInWrongStateError<mojom::ChangePasswordError>());
@@ -94,6 +95,7 @@ void StateBase::LoginStep1(const std::string& email,
 
 void StateBase::LoginStep2(const std::string& encrypted_login_token,
                            const std::string& client_mac,
+                           const std::string& export_key,
                            LoginStep2Callback callback) {
   std::move(callback).Run(MakeCalledInWrongStateError<mojom::LoginError>());
 }
@@ -106,6 +108,7 @@ void StateBase::RegisterStep1(const std::string& email,
 
 void StateBase::RegisterStep2(const std::string& encrypted_verification_token,
                               const std::string& serialized_record,
+                              const std::string& export_key,
                               RegisterStep2Callback callback) {
   std::move(callback).Run(MakeCalledInWrongStateError<mojom::RegisterError>());
 }
@@ -135,6 +138,7 @@ void StateBase::ResetPasswordStep3(const std::string& blinded_message,
 
 void StateBase::ResetPasswordStep4(const std::string& serialized_record,
                                    const std::string& email,
+                                   const std::string& export_key,
                                    ResetPasswordStep4Callback callback) {
   std::move(callback).Run(
       MakeCalledInWrongStateError<mojom::ResetPasswordError>());

@@ -36,6 +36,7 @@ class MockBraveAccountAuthentication : public mojom::Authentication {
               RegisterStep2,
               (const std::string& encrypted_verification_token,
                const std::string& serialized_record,
+               const std::string& export_key,
                RegisterStep2Callback callback),
               (override));
 
@@ -75,6 +76,7 @@ class MockBraveAccountAuthentication : public mojom::Authentication {
               ResetPasswordStep4,
               (const std::string& serialized_record,
                const std::string& email,
+               const std::string& export_key,
                ResetPasswordStep4Callback callback),
               (override));
 
@@ -89,6 +91,7 @@ class MockBraveAccountAuthentication : public mojom::Authentication {
               LoginStep2,
               (const std::string& encrypted_login_token,
                const std::string& client_mac,
+               const std::string& export_key,
                LoginStep2Callback callback),
               (override));
 
@@ -111,6 +114,7 @@ class MockBraveAccountAuthentication : public mojom::Authentication {
   MOCK_METHOD(void,
               ChangePasswordStep4,
               (const std::string& serialized_record,
+               const std::string& export_key,
                ChangePasswordStep4Callback callback),
               (override));
 

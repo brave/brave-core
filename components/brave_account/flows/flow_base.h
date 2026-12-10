@@ -9,24 +9,34 @@
 #include <concepts>
 #include <functional>
 #include <list>
+#include <optional>
 #include <string>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 
+#include "base/check_deref.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback.h"
 #include "base/memory/raw_ref.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/memory/weak_ptr.h"
+#include "base/strings/string_number_conversions.h"
 #include "base/types/expected.h"
 #include "base/types/expected_macros.h"
 #include "brave/components/brave_account/brave_account_encryption.h"
 #include "brave/components/brave_account/brave_account_state_prefs.h"
+#include "brave/components/brave_account/endpoints/keys_get.h"
+#include "brave/components/brave_account/endpoints/keys_post.h"
 #include "brave/components/brave_account/flows/make_error.h"
+#include "brave/components/brave_account/key_wrapping.h"
 #include "brave/components/brave_account/mojom/brave_account.mojom.h"
 #include "brave/components/endpoint_client/client.h"
 #include "brave/components/endpoint_client/request_handle.h"
+#include "brave/components/endpoint_client/with_headers.h"
+#include "crypto/random.h"
 #include "mojo/public/cpp/bindings/struct_ptr.h"
+#include "net/http/http_status_code.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
 
 namespace os_crypt_async {
@@ -84,6 +94,11 @@ class FlowBase {
   std::string Encrypt(const std::string& plain_text) const;
   std::string Decrypt(const std::string& base64) const;
 
+  std::string EncryptKey(const Key& key) const;
+  std::optional<Key> DecryptKey(const std::string& encrypted_key) const;
+
+  static Key DeriveKeyEncryptionKey(std::string_view export_key);
+
   template <typename Error>
   using StringOr = base::expected<std::string, mojo::StructPtr<Error>>;
 
@@ -126,6 +141,31 @@ class FlowBase {
 
   template <typename SuccessBody>
   static bool IsValidSuccessBody(const SuccessBody& success_body) = delete;
+
+  template <typename Error, typename Flow, typename... Params, typename... Args>
+    requires std::derived_from<Flow, FlowBase>
+  void GetOrCreateWrappingKey(const std::string& authentication_token,
+                              const Key& key_encryption_key,
+                              void (Flow::*handler)(Params...),
+                              Args&&... args) {
+    GetOrCreateWrappingKey<Error>(
+        authentication_token, key_encryption_key,
+        base::BindOnce(handler, base::Unretained(static_cast<Flow*>(this)),
+                       std::forward<Args>(args)...));
+  }
+
+  template <typename Error, typename Flow, typename... Params, typename... Args>
+    requires std::derived_from<Flow, FlowBase>
+  void PostWrappingKey(const std::string& authentication_token,
+                       const Key& key_encryption_key,
+                       const Key& wrapping_key,
+                       void (Flow::*handler)(Params...),
+                       Args&&... args) {
+    PostWrappingKey<Error>(
+        authentication_token, key_encryption_key, wrapping_key,
+        base::BindOnce(handler, base::Unretained(static_cast<Flow*>(this)),
+                       std::forward<Args>(args)...));
+  }
 
   // Caller-owned: the returned handle cancels the request when destroyed.
   // Use when the request's lifetime is tied to something other than
@@ -228,6 +268,110 @@ class FlowBase {
 
     std::invoke(handler, self, std::move(callback), std::forward<Args>(args)...,
                 std::move(success_body));
+  }
+
+  template <typename Error>
+  using EncryptedWrappingKeyCallback =
+      base::OnceCallback<void(StringOr<Error>)>;
+
+  template <typename Error>
+  void GetOrCreateWrappingKey(const std::string& authentication_token,
+                              const Key& key_encryption_key,
+                              EncryptedWrappingKeyCallback<Error> callback) {
+    SendFlowOwnedRequest<endpoints::KeysGet>(
+        MakeKeysGetRequest(authentication_token),
+        &FlowBase::OnGetWrappingKey<Error>, authentication_token,
+        key_encryption_key, std::move(callback));
+  }
+
+  template <typename Error>
+  void PostWrappingKey(const std::string& authentication_token,
+                       const Key& key_encryption_key,
+                       const Key& wrapping_key,
+                       EncryptedWrappingKeyCallback<Error> callback) {
+    SendFlowOwnedRequest<endpoints::KeysPost>(
+        MakeKeysPostRequest(authentication_token, key_encryption_key,
+                            wrapping_key),
+        &FlowBase::OnPostWrappingKey<Error>, wrapping_key, std::move(callback));
+  }
+
+  static endpoint_client::WithHeaders<endpoints::KeysGet::Request>
+  MakeKeysGetRequest(const std::string& authentication_token);
+
+  static endpoint_client::WithHeaders<endpoints::KeysPost::Request>
+  MakeKeysPostRequest(const std::string& authentication_token,
+                      const Key& key_encryption_key,
+                      const Key& wrapping_key);
+
+  static std::optional<Key> UnwrapWrappingKey(
+      const Key& key_encryption_key,
+      const WrappedKey& wrapped_wrapping_key);
+
+  template <typename Error, typename Response>
+  static auto MakeKeysError(Response response) {
+    if (!response.body || response.body->has_value()) {
+      return internal::MakeServerError<Error>(
+          response.status_code.value_or(response.net_error),
+          internal::ServerErrorCodeOf<Error>::kInvalidResponse);
+    }
+
+    return internal::MakeServerError<Error>(CHECK_DEREF(response.status_code),
+                                            response.body->error());
+  }
+
+  template <typename Error>
+  void OnGetWrappingKey(const std::string& authentication_token,
+                        const Key& key_encryption_key,
+                        EncryptedWrappingKeyCallback<Error> callback,
+                        endpoints::KeysGet::Response response) {
+    if (response.status_code == net::HTTP_NOT_FOUND) {
+      return PostWrappingKey<Error>(authentication_token, key_encryption_key,
+                                    crypto::RandBytesAsArray<kKeySize>(),
+                                    std::move(callback));
+    }
+
+    if (!response.body || !response.body->has_value()) {
+      return std::move(callback).Run(MakeKeysError<Error>(std::move(response)));
+    }
+
+    WrappedKey wrapped_wrapping_key;
+    if (!base::HexStringToSpan(response.body->value().key_material,
+                               wrapped_wrapping_key)) {
+      return std::move(callback).Run(internal::MakeServerError<Error>(
+          CHECK_DEREF(response.status_code),
+          internal::ServerErrorCodeOf<Error>::kInvalidResponse));
+    }
+
+    const auto wrapping_key =
+        UnwrapWrappingKey(key_encryption_key, wrapped_wrapping_key);
+    if (!wrapping_key) {
+      return std::move(callback).Run(internal::MakeClientError<Error>(
+          internal::ClientErrorCodeOf<Error>::kWrappingKeyUnwrapFailed));
+    }
+
+    std::move(callback).Run(EncryptWrappingKey<Error>(*wrapping_key));
+  }
+
+  template <typename Error>
+  void OnPostWrappingKey(const Key& wrapping_key,
+                         EncryptedWrappingKeyCallback<Error> callback,
+                         endpoints::KeysPost::Response response) {
+    if (response.status_code != net::HTTP_NO_CONTENT) {
+      return std::move(callback).Run(MakeKeysError<Error>(std::move(response)));
+    }
+
+    std::move(callback).Run(EncryptWrappingKey<Error>(wrapping_key));
+  }
+
+  template <typename Error>
+  StringOr<Error> EncryptWrappingKey(const Key& wrapping_key) const {
+    std::string encrypted_wrapping_key = EncryptKey(wrapping_key);
+    if (encrypted_wrapping_key.empty()) {
+      return internal::MakeClientError<Error>(
+          internal::ClientErrorCodeOf<Error>::kWrappingKeyEncryptionFailed);
+    }
+
+    return encrypted_wrapping_key;
   }
 
   void RemoveRequestHandle(
