@@ -96,19 +96,20 @@ export default function addBraveRoutes(r: Partial<SettingsRoutes>) {
     r.PRIVATE_SEARCH.isNavigableDialog = true
   }
   if (r.SITE_SETTINGS) {
-    r.SITE_SETTINGS_AUTOPLAY = r.SITE_SETTINGS.createChild('autoplay')
+    r.SITE_SETTINGS_AUTOPLAY =
+      r.SITE_SETTINGS.createChild('autoplay', 'autoplay-on')
     const isGoogleSignInFeatureEnabled =
       loadTimeData.getBoolean('isGoogleSignInFeatureEnabled')
     if (isGoogleSignInFeatureEnabled) {
       r.SITE_SETTINGS_GOOGLE_SIGN_IN =
-        r.SITE_SETTINGS.createChild('googleSignIn')
+        r.SITE_SETTINGS.createChild('googleSignIn', 'user')
     }
     // <if expr="enable_ai_chat">
     const isOpenAIChatFromBraveSearchEnabled =
       loadTimeData.getBoolean('isOpenAIChatFromBraveSearchEnabled')
     if (isOpenAIChatFromBraveSearchEnabled) {
       r.SITE_SETTINGS_BRAVE_OPEN_AI_CHAT =
-        r.SITE_SETTINGS.createChild('braveOpenAIChat')
+        r.SITE_SETTINGS.createChild('braveOpenAIChat', 'product-brave-leo')
     }
     // </if>
     // <if expr="enable_brave_wallet">
@@ -116,14 +117,18 @@ export default function addBraveRoutes(r: Partial<SettingsRoutes>) {
       loadTimeData.getBoolean('isCardanoDappSupportFeatureEnabled')
     const isBraveWalletAllowed = loadTimeData.getBoolean('isBraveWalletAllowed')
     if (isBraveWalletAllowed) {
-      r.SITE_SETTINGS_ETHEREUM = r.SITE_SETTINGS.createChild('ethereum')
-      r.SITE_SETTINGS_SOLANA = r.SITE_SETTINGS.createChild('solana')
+      r.SITE_SETTINGS_ETHEREUM =
+        r.SITE_SETTINGS.createChild('ethereum', 'ethereum-on')
+      r.SITE_SETTINGS_SOLANA =
+        r.SITE_SETTINGS.createChild('solana', 'solana-on')
       if (isCardanoDappSupportFeatureEnabled) {
-        r.SITE_SETTINGS_CARDANO = r.SITE_SETTINGS.createChild('cardano')
+        r.SITE_SETTINGS_CARDANO =
+          r.SITE_SETTINGS.createChild('cardano', 'cardano-on')
       }
     }
     // </if>
-    r.SITE_SETTINGS_SHIELDS_STATUS = r.SITE_SETTINGS.createChild('braveShields')
+    r.SITE_SETTINGS_SHIELDS_STATUS =
+      r.SITE_SETTINGS.createChild('braveShields', 'shield-done')
     if (r.SITE_SETTINGS_ADS) {
       delete r.SITE_SETTINGS_ADS
     } else {
