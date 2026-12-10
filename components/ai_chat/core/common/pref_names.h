@@ -10,6 +10,7 @@
 #include "build/build_config.h"
 
 class PrefRegistrySimple;
+class PrefService;
 
 namespace ai_chat::prefs {
 
@@ -131,6 +132,7 @@ inline constexpr char kBraveAIChatTabOrganizationModelKey[] =
 inline constexpr char kBraveAIChatTabOrganizationSendPageContent[] =
     "brave.ai_chat.tab_organization_send_page_content";
 
+// Deprecated 12/2026.
 inline constexpr char kNtpInputDayZeroEnabled[] =
     "brave.ai_chat.ntp_input_day_zero_enabled";
 // Suffix appended to the `newtab_v2` search source: "c" if the NTP input was
@@ -177,6 +179,12 @@ void RegisterProfilePrefsForMigration(PrefRegistrySimple* registry);
 
 COMPONENT_EXPORT(AI_CHAT_COMMON)
 void RegisterLocalStatePrefs(PrefRegistrySimple* registry);
+
+COMPONENT_EXPORT(AI_CHAT_COMMON)
+void RegisterLocalStatePrefsForMigration(PrefRegistrySimple* registry);
+
+COMPONENT_EXPORT(AI_CHAT_COMMON)
+void MigrateObsoleteLocalStatePrefs(PrefService* local_state);
 
 }  // namespace ai_chat::prefs
 

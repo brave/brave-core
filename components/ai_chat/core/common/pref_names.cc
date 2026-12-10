@@ -10,7 +10,9 @@
 #include "base/time/time.h"
 #include "brave/components/ai_chat/core/common/constants.h"
 #include "brave/components/ai_chat/core/common/features.h"
+#include "brave/components/new_user_features/pref_names.h"
 #include "components/prefs/pref_registry_simple.h"
+#include "components/prefs/pref_service.h"
 
 namespace ai_chat::prefs {
 
@@ -65,8 +67,19 @@ void RegisterProfilePrefsForMigration(PrefRegistrySimple* registry) {
 void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
   // Added 11/2023
   registry->RegisterDictionaryPref(kBraveChatPremiumCredentialCache);
-  registry->RegisterBooleanPref(kNtpInputDayZeroEnabled, false);
   registry->RegisterStringPref(kNtpInputSourceSuffix, "");
+}
+
+void RegisterLocalStatePrefsForMigration(PrefRegistrySimple* registry) {
+  // Deprecated 12/2026.
+  registry->RegisterBooleanPref(kNtpInputDayZeroEnabled, false);
+}
+
+void MigrateObsoleteLocalStatePrefs(PrefService* local_state) {
+  // Deprecated 12/2026.
+  new_user_features::prefs::MigrateDayZeroPref(
+      local_state, kNtpInputDayZeroEnabled,
+      features::kShowAIChatInputOnNewTabPage);
 }
 
 }  // namespace ai_chat::prefs

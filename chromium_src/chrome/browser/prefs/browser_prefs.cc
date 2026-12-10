@@ -48,6 +48,7 @@
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
 #include "brave/components/ai_chat/core/browser/model_service.h"
+#include "brave/components/ai_chat/core/common/pref_names.h"
 #endif
 
 #if BUILDFLAG(ENABLE_BRAVE_ADS)
@@ -357,6 +358,10 @@ void MigrateObsoleteBraveLocalStatePrefsAfterChromium(
 #if BUILDFLAG(ENABLE_LOCAL_AI)
   // Added 2026-11.
   local_ai::prefs::MigrateObsoleteLocalStatePrefs(local_state);
+#endif
+#if BUILDFLAG(ENABLE_AI_CHAT)
+  // Added 2026-12.
+  ai_chat::prefs::MigrateObsoleteLocalStatePrefs(local_state);
 #endif
   // END_MIGRATE_OBSOLETE_LOCAL_STATE_PREFS
 }

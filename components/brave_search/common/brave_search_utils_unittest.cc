@@ -17,6 +17,8 @@
 #if BUILDFLAG(ENABLE_AI_CHAT)
 #include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/ai_chat/core/common/pref_names.h"
+#include "brave/components/new_user_features/new_user_features_manager.h"
+#include "brave/components/new_user_features/pref_names.h"
 #endif
 
 namespace brave_search {
@@ -39,8 +41,7 @@ class BraveSearchUtilsUnitTest : public testing::Test {
     local_state_.registry()->RegisterStringPref(prefs::kNewTabV1SourceSuffix,
                                                 "");
 #if BUILDFLAG(ENABLE_AI_CHAT)
-    local_state_.registry()->RegisterBooleanPref(
-        ai_chat::prefs::kNtpInputDayZeroEnabled, false);
+    new_user_features::prefs::RegisterLocalStatePrefs(local_state_.registry());
     local_state_.registry()->RegisterStringPref(
         ai_chat::prefs::kNtpInputSourceSuffix, "");
 #endif
@@ -117,6 +118,8 @@ TEST_F(BraveSearchUtilsUnitTest, AppendsNewTabV2Source) {
 TEST_F(BraveSearchUtilsUnitTest, AppendsNewTabV2CSourceAtFirstRun) {
   feature_list_.InitAndEnableFeatureWithParameters(
       ai_chat::features::kShowAIChatInputOnNewTabPage, {{"day_zero", "true"}});
+  new_user_features::NewUserFeaturesManager::SetEnabledAtFirstRunForTesting(
+      &local_state_, ai_chat::features::kShowAIChatInputOnNewTabPage);
   const GURL url("https://search.brave.com/search?q=test");
   EXPECT_EQ("https://search.brave.com/search?q=test&source=newtab_v2c",
             OverrideWithNewTabSource(url, &local_state_, true).spec());
@@ -124,8 +127,17 @@ TEST_F(BraveSearchUtilsUnitTest, AppendsNewTabV2CSourceAtFirstRun) {
             OverrideWithNewTabSource(url, &local_state_, false).spec());
 }
 
+TEST_F(BraveSearchUtilsUnitTest, NewTabV2SourceNotEnabledForExistingUsers) {
+  feature_list_.InitAndEnableFeatureWithParameters(
+      ai_chat::features::kShowAIChatInputOnNewTabPage, {{"day_zero", "true"}});
+  const GURL url("https://search.brave.com/search?q=test");
+  EXPECT_EQ("https://search.brave.com/search?q=test&source=newtab",
+            OverrideWithNewTabSource(url, &local_state_, false).spec());
+}
+
 TEST_F(BraveSearchUtilsUnitTest, AppendsNewTabV2BSourceForExistingPref) {
-  local_state_.SetBoolean(ai_chat::prefs::kNtpInputDayZeroEnabled, true);
+  new_user_features::NewUserFeaturesManager::SetEnabledAtFirstRunForTesting(
+      &local_state_, ai_chat::features::kShowAIChatInputOnNewTabPage);
   const GURL url("https://search.brave.com/search?q=test");
   EXPECT_EQ("https://search.brave.com/search?q=test&source=newtab_v2b",
             OverrideWithNewTabSource(url, &local_state_, false).spec());

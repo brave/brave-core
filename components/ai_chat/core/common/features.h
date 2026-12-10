@@ -183,6 +183,9 @@ COMPONENT_EXPORT(AI_CHAT_COMMON) bool IsCodeExecutionToolEnabled();
 
 COMPONENT_EXPORT(AI_CHAT_COMMON)
 BASE_DECLARE_FEATURE(kShowAIChatInputOnNewTabPage);
+// Whether the NTP input is only enabled for users on their first run.
+COMPONENT_EXPORT(AI_CHAT_COMMON)
+extern const base::FeatureParam<bool> kShowAIChatInputOnNewTabPageDayZero;
 COMPONENT_EXPORT(AI_CHAT_COMMON)
 bool IsShowAIChatInputOnNewTabPageEnabled(PrefService* local_state,
                                           bool is_first_run);
