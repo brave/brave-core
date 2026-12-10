@@ -63,7 +63,6 @@ function applyBraveLists(lists: SiteSettingsLists) {
     route: routes.SITE_SETTINGS_AUTOPLAY,
     id: ContentSettingsTypes.AUTOPLAY,
     label: 'siteSettingsAutoplay',
-    icon: 'autoplay-on',
     enabledLabel: 'siteSettingsAutoplayAllow',
     disabledLabel: 'siteSettingsAutoplayBlock'
   }
@@ -77,7 +76,6 @@ function applyBraveLists(lists: SiteSettingsLists) {
       route: routes.SITE_SETTINGS_GOOGLE_SIGN_IN,
       id: ContentSettingsTypes.GOOGLE_SIGN_IN,
       label: 'siteSettingsGoogleSignIn',
-      icon: 'user',
       enabledLabel: 'siteSettingsGoogleSignInAsk',
       disabledLabel: 'siteSettingsGoogleSignInBlock'
     }
@@ -92,7 +90,6 @@ function applyBraveLists(lists: SiteSettingsLists) {
       route: routes.SITE_SETTINGS_BRAVE_OPEN_AI_CHAT,
       id: ContentSettingsTypes.BRAVE_OPEN_AI_CHAT,
       label: 'siteSettingsBraveOpenAIChat',
-      icon: 'product-brave-leo',
       enabledLabel: 'siteSettingsBraveOpenAIChatAsk',
       disabledLabel: 'siteSettingsBraveOpenAIChatBlock'
     }
@@ -109,7 +106,6 @@ function applyBraveLists(lists: SiteSettingsLists) {
       route: routes.SITE_SETTINGS_ETHEREUM,
       id: ContentSettingsTypes.ETHEREUM,
       label: 'siteSettingsEthereum',
-      icon: 'ethereum-on',
       enabledLabel: 'siteSettingsEthereumAsk',
       disabledLabel: 'siteSettingsEthereumBlock'
     }
@@ -119,7 +115,6 @@ function applyBraveLists(lists: SiteSettingsLists) {
       route: routes.SITE_SETTINGS_SOLANA,
       id: ContentSettingsTypes.SOLANA,
       label: 'siteSettingsSolana',
-      icon: 'solana-on',
       enabledLabel: 'siteSettingsSolanaAsk',
       disabledLabel: 'siteSettingsSolanaBlock'
     }
@@ -130,7 +125,6 @@ function applyBraveLists(lists: SiteSettingsLists) {
         route: routes.SITE_SETTINGS_CARDANO,
         id: ContentSettingsTypes.CARDANO,
         label: 'siteSettingsCardano',
-        icon: 'cardano-on',
         enabledLabel: 'siteSettingsCardanoAsk',
         disabledLabel: 'siteSettingsCardanoBlock'
       }
@@ -163,7 +157,6 @@ SettingsSiteSettingsPageElement.prototype.getBraveShieldsList_ = function() {
       route: routes.SITE_SETTINGS_SHIELDS_STATUS,
       id: ContentSettingsTypes.BRAVE_SHIELDS,
       label: 'siteSettingsShieldsStatus',
-      icon: 'shield-done',
       enabledLabel: 'siteSettingsShieldsDescription',
       disabledLabel: 'siteSettingsShieldsDown'
     }
