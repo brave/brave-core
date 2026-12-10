@@ -6,6 +6,7 @@ include_rules = [
   "+components/keyed_service/core",
   "+components/os_crypt/async",
   "+components/prefs",
+  "+crypto",
   "+services/network/public/cpp",
   "+services/network/public/mojom",
   "+services/network/test",

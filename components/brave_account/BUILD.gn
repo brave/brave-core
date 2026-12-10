@@ -45,6 +45,8 @@ source_set("brave_account") {
     "flows/reset_password.h",
     "flows/update_email.cc",
     "flows/update_email.h",
+    "key_wrapping.cc",
+    "key_wrapping.h",
     "logged_in_state.cc",
     "logged_in_state.h",
     "logged_out_state.cc",
@@ -76,6 +78,7 @@ source_set("brave_account") {
     "//components/os_crypt/async/browser",
     "//components/os_crypt/async/common",
     "//components/prefs",
+    "//crypto",
     "//mojo/public/cpp/bindings",
     "//net",
     "//net/traffic_annotation",
@@ -165,6 +168,7 @@ source_set("unit_tests") {
     "flows/resend_verification_email_unittest.cc",
     "flows/reset_password_unittest.cc",
     "flows/update_email_unittest.cc",
+    "key_wrapping_unittest.cc",
     "prefs_unittest.cc",
   ]
 
