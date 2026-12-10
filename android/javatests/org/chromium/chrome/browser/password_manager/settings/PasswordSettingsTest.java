@@ -38,7 +38,7 @@ import org.chromium.chrome.browser.flags.ChromeSwitches;
 import org.chromium.chrome.browser.password_manager.BravePasswordManagerHelper;
 import org.chromium.chrome.browser.password_manager.ManagePasswordsReferrer;
 import org.chromium.chrome.browser.preferences.Pref;
-import org.chromium.chrome.browser.profiles.ProfileManager;
+import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.settings.SettingsActivityTestRule;
 import org.chromium.chrome.test.ChromeJUnit4ClassRunner;
 import org.chromium.chrome.test.OverrideContextWrapperTestRule;
@@ -67,6 +67,8 @@ public class PasswordSettingsTest {
 
     private final PasswordSettingsTestHelper mTestHelper = new PasswordSettingsTestHelper();
 
+    private Profile mProfile;
+
     @Before
     public void setUp() {
         // This initializes the browser, so some tests can do setup before PasswordSettings is
@@ -79,6 +81,7 @@ public class PasswordSettingsTest {
                 BravePasswordManagerHelper.MANAGE_PASSWORDS_REFERRER,
                 ManagePasswordsReferrer.CHROME_SETTINGS);
         mPasswordSettingsActivityTestRule.startSettingsActivity(fragmentArgs);
+        mProfile = mPasswordSettingsActivityTestRule.getFragment().getProfile();
         mPasswordSettingsActivityTestRule.finishActivity();
     }
 
@@ -260,7 +263,7 @@ public class PasswordSettingsTest {
                 });
     }
 
-    private static PrefService getPrefService() {
-        return UserPrefs.get(ProfileManager.getLastUsedRegularProfile());
+    private PrefService getPrefService() {
+        return UserPrefs.get(mProfile);
     }
 }

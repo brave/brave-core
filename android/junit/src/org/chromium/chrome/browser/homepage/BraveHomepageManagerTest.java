@@ -54,7 +54,7 @@ public class BraveHomepageManagerTest {
                 .writeString(
                         ChromePreferenceKeys.HOMEPAGE_CUSTOM_GURL, gurlBookmarkId3.serialize());
 
-        ProfileManager.onProfileAdded(ProfileManager.getLastUsedRegularProfile());
+        ProfileManager.onProfileAdded(mProfile);
 
         HomepageManager homepageManager = HomepageManager.getInstance();
         GURL url = homepageManager.getPrefHomepageCustomGurl();
