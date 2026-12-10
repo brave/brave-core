@@ -8,8 +8,24 @@
 #import <Foundation/Foundation.h>
 #import <WebKit/WebKit.h>
 
+#include "ios/components/webui/web_ui_url_constants.h"
 #include "ios/web/common/user_agent.h"
 #import "ios/web/public/web_client.h"
+#include "url/gurl.h"
+
+namespace {
+
+// Whether `action` targets a subframe (a nil `targetFrame` is a new window)
+// and `url` is a chrome-untrusted:// page. Used by the
+// crw_wk_navigation_handler.mm plaster, so it is defined ahead of the include
+// below.
+bool BraveIsUntrustedSubframeNavigation(WKNavigationAction* action,
+                                        const GURL& url) {
+  return action.targetFrame && !action.targetFrame.mainFrame &&
+         url.SchemeIs(kChromeUIUntrustedScheme);
+}
+
+}  // namespace
 
 #include <ios/web/navigation/crw_wk_navigation_handler.mm>
 
