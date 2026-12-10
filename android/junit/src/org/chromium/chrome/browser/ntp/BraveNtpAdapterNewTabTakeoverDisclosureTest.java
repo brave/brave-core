@@ -35,11 +35,7 @@ import org.chromium.base.test.BaseRobolectricTestRunner;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.brave_news.models.FeedItemsCard;
 import org.chromium.chrome.browser.preferences.BravePref;
-import org.chromium.chrome.browser.profiles.Profile;
-import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.components.prefs.PrefService;
-import org.chromium.components.user_prefs.UserPrefs;
-import org.chromium.components.user_prefs.UserPrefsJni;
 
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -51,9 +47,7 @@ public class BraveNtpAdapterNewTabTakeoverDisclosureTest {
 
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
 
-    @Mock private Profile mProfile;
     @Mock private PrefService mPrefService;
-    @Mock private UserPrefs.Natives mUserPrefsNatives;
     @Mock private OnBraveNtpListener mOnBraveNtpListener;
 
     private Activity mActivity;
@@ -61,11 +55,8 @@ public class BraveNtpAdapterNewTabTakeoverDisclosureTest {
 
     @Before
     public void setUp() {
-        UserPrefsJni.setInstanceForTesting(mUserPrefsNatives);
-        when(mUserPrefsNatives.get(mProfile)).thenReturn(mPrefService);
         when(mPrefService.getBoolean(BravePref.NEW_TAB_PAGE_SHOW_BACKGROUND_IMAGE))
                 .thenReturn(false);
-        ProfileManager.setLastUsedProfileForTesting(mProfile);
 
         mActivity = Robolectric.buildActivity(Activity.class).setup().get();
     }
@@ -78,6 +69,7 @@ public class BraveNtpAdapterNewTabTakeoverDisclosureTest {
         BraveNtpAdapter adapter =
                 new BraveNtpAdapter(
                         mActivity,
+                        mPrefService,
                         mOnBraveNtpListener,
                         /* glide= */ null,
                         new CopyOnWriteArrayList<FeedItemsCard>(),
