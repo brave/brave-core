@@ -50,7 +50,6 @@ import org.chromium.ui.modaldialog.ModalDialogProperties.ButtonType;
 import org.chromium.ui.modelutil.PropertyModel;
 
 import java.lang.ref.WeakReference;
-import java.nio.ByteBuffer;
 import java.util.List;
 
 /** Dialog to grant website permissions to use DApps. */
@@ -247,15 +246,15 @@ public class BraveDappPermissionPromptDialog
                 });
     }
 
-    public ByteBuffer[] getSelectedAccountIds() {
+    public String[] getSelectedAccountUniqueKeys() {
         assert mAccountsListAdapter != null;
         AccountInfo[] accountInfo = mAccountsListAdapter.getCheckedAccounts();
-        ByteBuffer[] accountIds = new ByteBuffer[accountInfo.length];
+        String[] uniqueKeys = new String[accountInfo.length];
         for (int i = 0; i < accountInfo.length; i++) {
-            accountIds[i] = accountInfo[i].accountId.serialize();
+            uniqueKeys[i] = accountInfo[i].accountId.uniqueKey;
         }
 
-        return accountIds;
+        return uniqueKeys;
     }
 
     @Override
@@ -264,7 +263,7 @@ public class BraveDappPermissionPromptDialog
             BraveDappPermissionPromptDialogJni.get()
                     .onPrimaryButtonClicked(
                             mNativeDialogController,
-                            getSelectedAccountIds(),
+                            getSelectedAccountUniqueKeys(),
                             getPermissionLifetimeOption());
             mModalDialogManager.dismissDialog(
                     mPropertyModel, DialogDismissalCause.POSITIVE_BUTTON_CLICKED);
@@ -318,7 +317,7 @@ public class BraveDappPermissionPromptDialog
     interface Natives {
         void onPrimaryButtonClicked(
                 long nativeBraveDappPermissionPromptDialogController,
-                ByteBuffer[] accountIds,
+                String[] accountUniqueKeys,
                 int permissionLifetimeOption);
 
         void onNegativeButtonClicked(long nativeBraveDappPermissionPromptDialogController);

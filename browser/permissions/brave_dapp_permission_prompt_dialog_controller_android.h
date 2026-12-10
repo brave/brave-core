@@ -41,11 +41,11 @@ class BraveDappPermissionPromptDialogController {
   void ShowDialog();
   void DismissDialog();
 
-  // `account_ids` is an array of serialized `brave_wallet::mojom::AccountId`
-  // java.nio.ByteBuffer objects.
+  // `account_unique_keys` is an array of `brave_wallet::mojom::AccountId`
+  // `unique_key` strings.
   void OnPrimaryButtonClicked(
       JNIEnv* env,
-      const base::android::JavaRef<jobjectArray>& account_ids,
+      const base::android::JavaRef<jobjectArray>& account_unique_keys,
       int permission_lifetime_option);
   void OnNegativeButtonClicked(JNIEnv* env);
   void OnDialogDismissed(JNIEnv* env);

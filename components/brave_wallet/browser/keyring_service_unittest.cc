@@ -2869,6 +2869,21 @@ TEST_F(KeyringServiceUnitTest, CreateDefaultAccountsForSelectedNetworks) {
   }
 }
 
+TEST_F(KeyringServiceUnitTest, FindAccountByUniqueKey) {
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+  AccountUtils(&service).CreateWallet(kMnemonicDivideCruise, kPasswordBrave);
+
+  const auto& accounts = service.GetAllAccountInfos();
+  ASSERT_FALSE(accounts.empty());
+  for (const auto& account : accounts) {
+    EXPECT_EQ(service.FindAccountByUniqueKey(account->account_id->unique_key),
+              account);
+  }
+
+  EXPECT_FALSE(service.FindAccountByUniqueKey(""));
+  EXPECT_FALSE(service.FindAccountByUniqueKey("unknown_unique_key"));
+}
+
 TEST_F(KeyringServiceUnitTest, AddHDAccountForKeyring_RestrictedAddress) {
   base::test::ScopedFeatureList feature_list{
       features::kBraveWalletPolkadotFeature};

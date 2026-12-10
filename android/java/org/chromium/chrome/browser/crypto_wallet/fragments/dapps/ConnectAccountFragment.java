@@ -51,7 +51,6 @@ import org.chromium.content_public.browser.NavigationHandle;
 import org.chromium.content_public.browser.WebContents;
 import org.chromium.url.GURL;
 
-import java.nio.ByteBuffer;
 import java.util.HashSet;
 
 /** Fragment used to connect Dapps to the crypto account. */
@@ -254,7 +253,7 @@ public class ConnectAccountFragment extends BaseDAppsFragment implements Permiss
         Tab tab = mObservedTab;
         if (tab != null && tab.getWebContents() != null) {
             if (!ConnectAccountFragmentJni.get()
-                    .connectAccount(account.accountId.serialize(), tab.getWebContents())) {
+                    .connectAccount(account.accountId.uniqueKey, tab.getWebContents())) {
                 return;
             }
             if (CoinType.SOL != account.accountId.coin) {
@@ -314,6 +313,6 @@ public class ConnectAccountFragment extends BaseDAppsFragment implements Permiss
 
     @NativeMethods
     interface Natives {
-        boolean connectAccount(ByteBuffer accountId, WebContents webContents);
+        boolean connectAccount(String accountUniqueKey, WebContents webContents);
     }
 }

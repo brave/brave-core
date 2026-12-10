@@ -3945,6 +3945,16 @@ mojom::AccountInfoPtr KeyringService::FindAccount(
   return nullptr;
 }
 
+mojom::AccountInfoPtr KeyringService::FindAccountByUniqueKey(
+    std::string_view unique_key) {
+  for (const auto& account : GetAllAccountInfos()) {
+    if (account->account_id->unique_key == unique_key) {
+      return account.Clone();
+    }
+  }
+  return nullptr;
+}
+
 mojom::AccountInfoPtr KeyringService::GetSelectedWalletAccount() {
   const auto& account_infos = GetAllAccountInfos();
   auto unique_key =
