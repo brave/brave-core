@@ -70,7 +70,9 @@ class ShieldsSettingsOrigin {
                               bool renderer_initiated);
 
   // Records the navigation's opener value when it is created, while
-  // `current_frame_host` still hosts the document that was current then.
+  // `current_frame_host` still hosts the document that was current then. For
+  // the first navigation of a tab opened from a link, which is created before
+  // `SetForNewWindow()` runs, this is the key of the page it was opened from.
   // Called from ContentBrowserClient::OnNavigationCreated.
   static void OnNavigationCreated(ObserverPassKey,
                                   content::NavigationHandle& handle,

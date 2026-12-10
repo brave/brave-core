@@ -115,6 +115,23 @@ void SetForDocument(content::RenderFrameHost* render_frame_host,
                                                    opener);
 }
 
+// Returns the key of the page whose frame started `handle`. Used for the first
+// navigation of a tab opened from a link with a middle click or a modifier
+// key: Chrome creates that navigation before DidOpenRequestedURL gives the
+// tab's initial empty document its values. The frame still exists, because
+// the tab is created while handling that frame's OpenURL request.
+ShieldsSettingsOrigin KeyOfInitiatorPage(content::NavigationHandle& handle) {
+  const auto& frame_token = handle.GetInitiatorFrameToken();
+  if (!frame_token) {
+    return ShieldsSettingsOrigin();
+  }
+  auto* initiator = content::RenderFrameHost::FromFrameToken(
+      content::GlobalRenderFrameHostToken(handle.GetInitiatorProcessId(),
+                                          *frame_token));
+  return initiator ? ShieldsSettingsOrigin::ForFrame(*initiator)
+                   : ShieldsSettingsOrigin();
+}
+
 }  // namespace
 
 // Each value is saved under its own key as an origin URL, or the opaque
@@ -251,12 +268,16 @@ void ShieldsSettingsOrigin::OnNavigationCreated(
   // A browser-initiated navigation, such as from the address bar or a context
   // menu, has no opener value even if the tab had one. A renderer-initiated
   // one, from whichever frame or tab, copies the value of the tab's current
-  // document.
+  // document. A tab still on an initial empty document without values was
+  // opened from a link and gets the key of the page it was opened from, as
+  // `SetForNewWindow()` gives that document once the navigation is created.
   ShieldsSettingsOrigin opener;
   if (handle.IsRendererInitiated()) {
     if (const auto* data = DocumentSettingsOrigin::GetForCurrentDocument(
             &current_frame_host)) {
       opener = data->opener;
+    } else if (current_frame_host.GetController().IsInitialBlankNavigation()) {
+      opener = KeyOfInitiatorPage(handle);
     }
   }
   NavigationOpenerSettingsOrigin::CreateForNavigationHandle(handle, opener);
