@@ -3,6 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import BraveCore
 import DesignSystem
 import Foundation
 import LocalAuthentication
@@ -41,7 +42,8 @@ struct RecoverWalletView: View {
     !recoveryWords.allSatisfy({ !$0.isEmpty })
       || keyringStore.isRecoveringWallet
       || isRecoverInFlight
-      || verifiedRecoveryPhrase != currentRecoveryPhrase
+      || isVerifyingRecoveryPhrase
+      || phraseError != nil
   }
 
   private var importedAccountsConfirmationPhrase: String {
@@ -66,15 +68,12 @@ struct RecoverWalletView: View {
       phraseError: $phraseError,
       isLoading: isVerifyingRecoveryPhrase,
       isContinueDisabled: isContinueDisabled,
-      continueAction: continueRecovery
+      continueAction: verifyAndContinueRecovery
     )
-    .onChange(of: recoveryWords) { _, _ in
+    .onChange(of: currentRecoveryPhrase) { _, _ in
       phraseError = nil
       verifiedRecoveryPhrase = nil
       recoveryPhraseBeingVerified = nil
-    }
-    .task(id: currentRecoveryPhrase) {
-      await verifyRecoveryPhraseIfNeeded(currentRecoveryPhrase)
     }
     .navigationBarBackButtonHidden(keyringStore.isRecoveringWallet || isShowingBiometricSetup)
     .overlay {
@@ -134,9 +133,8 @@ struct RecoverWalletView: View {
       // Wallet may be dismissed while recovery is in flight or biometric setup
       // is pending; the flag is only meaningful while this view is visible.
       keyringStore.isRestoreFromUnlockBiometricsPromptVisible = false
-      if isShowingBiometricSetup {
-        keyringStore.passwordToSaveInBiometric = nil
-      }
+      // The biometric setup consuming the password lives in this view.
+      keyringStore.discardRecoveryBiometricPassword()
       clearSensitiveState()
     }
   }
@@ -214,27 +212,46 @@ struct RecoverWalletView: View {
     importedAccountsConfirmation = ""
   }
 
-  private func verifyRecoveryPhraseIfNeeded(_ input: RecoveryPhraseInput) async {
-    guard input.words.allSatisfy({ !$0.isEmpty }) else { return }
+  /// Verifies the phrase only on Continue: verification runs non-cancellable
+  /// PBKDF2 key derivation, so it must not run per keystroke.
+  private func verifyAndContinueRecovery() {
+    let input = currentRecoveryPhrase
+    if verifiedRecoveryPhrase == input {
+      continueRecovery()
+      return
+    }
+    guard input.words.allSatisfy({ !$0.isEmpty }), recoveryPhraseBeingVerified != input
+    else { return }
     phraseError = nil
     recoveryPhraseBeingVerified = input
-    let result = await keyringStore.verifyMnemonicForRecovery(
-      words: input.words,
-      isLegacyEthSeedFormat: input.isLegacyEthSeedFormat
-    )
-    guard currentRecoveryPhrase == input else { return }
-    recoveryPhraseBeingVerified = nil
+    Task { @MainActor in
+      let result = await keyringStore.verifyMnemonicForRecovery(
+        words: input.words,
+        isLegacyEthSeedFormat: input.isLegacyEthSeedFormat
+      )
+      guard currentRecoveryPhrase == input else { return }
+      recoveryPhraseBeingVerified = nil
+      if result == .success {
+        verifiedRecoveryPhrase = input
+        continueRecovery()
+      } else {
+        phraseError = recoveryPhraseError(for: result)
+      }
+    }
+  }
+
+  private func recoveryPhraseError(
+    for result: BraveWallet.RecoverWalletResult
+  ) -> RecoveryPhraseError {
     switch result {
-    case .success:
-      verifiedRecoveryPhrase = input
     case .invalidMnemonic:
-      phraseError = .invalidMnemonic
+      return .invalidMnemonic
     case .mnemonicMismatch:
-      phraseError = .mnemonicMismatch
-    case .importedAccountsPresent, .internalError:
-      phraseError = .internalError
+      return .mnemonicMismatch
+    case .success, .importedAccountsPresent, .internalError:
+      return .internalError
     @unknown default:
-      phraseError = .internalError
+      return .internalError
     }
   }
 

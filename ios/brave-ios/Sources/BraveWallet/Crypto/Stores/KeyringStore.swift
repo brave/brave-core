@@ -169,6 +169,9 @@ public class KeyringStore: ObservableObject, WalletObserverStore {
   /// If this KeyringStore instance is recovering access to an existing locked wallet.
   /// Kept separate from `isRestoringWallet` so `tearDown()` does not mark the wallet backed up.
   @Published var isRecoveringWallet = false
+  /// Whether an in-flight `recoverWallet` may keep its password for biometric setup.
+  /// Cleared by `discardRecoveryBiometricPassword()` when the recovery UI goes away.
+  private var isRecoveryBiometricPasswordSaveAllowed = false
   /// If this KeyringStore instance is creating a wallet or restoring a wallet.
   /// This flag is used to know when to dismiss onboarding when multiple windows are visible.
   private var isOnboarding: Bool = false
@@ -639,6 +642,7 @@ public class KeyringStore: ObservableObject, WalletObserverStore {
       return .internalError
     }
     isRecoveringWallet = true
+    isRecoveryBiometricPasswordSaveAllowed = savePasswordForBiometrics
     let result = await keyringService.recoverWallet(
       mnemonic: phrase,
       newPassword: password,
@@ -646,10 +650,12 @@ public class KeyringStore: ObservableObject, WalletObserverStore {
       allowImportedAccountRemoval: allowImportedAccountRemoval
     )
     isRecoveringWallet = false
+    let shouldSavePassword = isRecoveryBiometricPasswordSaveAllowed
+    isRecoveryBiometricPasswordSaveAllowed = false
     if result == .success {
-      // Only keep the password if the biometric setup will consume it and Wallet
-      // was not dismissed (torn down) while recovery was in flight.
-      if savePasswordForBiometrics && isObserving {
+      // Only keep the password if the biometric setup will consume it and neither
+      // the recovery UI nor Wallet went away while recovery was in flight.
+      if shouldSavePassword && isObserving {
         passwordToSaveInBiometric = password
       }
       // Unlike restore, the backup state is owned by the browser side, which marks the wallet
@@ -658,6 +664,13 @@ public class KeyringStore: ObservableObject, WalletObserverStore {
       resetKeychainStoredPassword()
     }
     return result
+  }
+
+  /// Drops the recovery password kept for biometric setup, including one an
+  /// in-flight `recoverWallet` would keep on completion.
+  @MainActor func discardRecoveryBiometricPassword() {
+    isRecoveryBiometricPasswordSaveAllowed = false
+    passwordToSaveInBiometric = nil
   }
 
   @MainActor func addPrimaryAccount(
