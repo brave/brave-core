@@ -62,7 +62,7 @@ export class BraveAccountSignInDialogElement extends CrLitElement {
           this.email,
           serializedKE1,
         )
-      const clientMac = this.login.finish(
+      const { clientMac, exportKey } = this.login.finish(
         serializedKE2,
         this.password,
         this.email,
@@ -70,6 +70,7 @@ export class BraveAccountSignInDialogElement extends CrLitElement {
       await this.browserProxy.authentication.loginStep2(
         encryptedLoginToken,
         clientMac,
+        exportKey,
       )
     } catch (e) {
       showError('login', e, {

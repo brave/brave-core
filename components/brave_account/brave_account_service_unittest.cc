@@ -48,7 +48,8 @@ struct AuthenticationObserverTestCase {
         break;
       case mojom::AccountState::Tag::kLoggedIn:
         account_state_prefs.SetLoggedIn(kEmailAddress,
-                                        EncryptedAuthenticationToken());
+                                        EncryptedAuthenticationToken(),
+                                        EncryptedWrappingKey());
         break;
     }
 
@@ -75,7 +76,8 @@ struct AuthenticationObserverTestCase {
         break;
       case StateAction::kSwitchToLoggedIn:
         account_state_prefs.SetLoggedIn(kEmailAddress,
-                                        EncryptedAuthenticationToken());
+                                        EncryptedAuthenticationToken(),
+                                        EncryptedWrappingKey());
         break;
       case StateAction::kSwitchToLoggedOut:
         account_state_prefs.SetLoggedOut();
