@@ -150,7 +150,7 @@ WEB_CONTENTS_USER_DATA_KEY_IMPL(PinnedTabUrlData);
 namespace pinned_tab_reset {
 
 std::optional<GURL> GetPinnedUrl(const content::WebContents* contents) {
-  if (!base::FeatureList::IsEnabled(tabs::kBravePinnedTabReset)) {
+  if (!base::FeatureList::IsEnabled(tabs::kBraveSharedPinnedTabs)) {
     return std::nullopt;
   }
   const auto* data = PinnedTabUrlData::FromWebContents(contents);
@@ -173,7 +173,7 @@ void MaybeEncodePinnedUrl(const content::WebContents* contents,
 }
 
 std::optional<GURL> MaybeDecodePinnedUrl(const base::Value& value) {
-  if (!base::FeatureList::IsEnabled(tabs::kBravePinnedTabReset)) {
+  if (!base::FeatureList::IsEnabled(tabs::kBraveSharedPinnedTabs)) {
     return std::nullopt;
   }
   const std::optional<std::string_view> spec =

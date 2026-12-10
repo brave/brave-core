@@ -663,17 +663,10 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
       {                                                                       \
           "brave-shared-pinned-tabs",                                         \
           "Shared pinned tab",                                                \
-          "Pinned tabs are shared across windows",                            \
+          "Pinned tabs are shared across windows, and reset to their "        \
+          "pinned URL instead of closing",                                    \
           kOsWin | kOsMac | kOsLinux,                                         \
           FEATURE_VALUE_TYPE(tabs::kBraveSharedPinnedTabs),                   \
-      },                                                                      \
-      {                                                                       \
-          "brave-pinned-tab-reset",                                           \
-          "Pinned tab reset",                                                 \
-          "Resets a pinned tab to the URL it was pinned with, instead of "    \
-          "closing it, on the close tab shortcut or double-click",            \
-          kOsWin | kOsMac | kOsLinux,                                         \
-          FEATURE_VALUE_TYPE(tabs::kBravePinnedTabReset),                     \
       },                                                                      \
       {                                                                       \
           "brave-vertical-tab-scroll-bar",                                    \
