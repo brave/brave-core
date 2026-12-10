@@ -375,7 +375,8 @@ bool BraveWebClient::CanRunOpenPanel(web::WebState* source) const
 void BraveWebClient::RunOpenPanel(
     web::WebState* source,
     WKOpenPanelParameters* parameters,
-    WKFrameInfo* frame,
+    const url::Origin& frame_origin,
+    bool is_main_frame,
     base::OnceCallback<void(NSArray<NSURL*>*)> completion) const
     API_AVAILABLE(ios(18.4)) {
   NOTIMPLEMENTED();
