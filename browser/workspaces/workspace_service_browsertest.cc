@@ -20,13 +20,21 @@
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/desktop_browser_window_capabilities.h"
 #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
+#include "chrome/browser/ui/tabs/tab_group_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/sessions/core/session_id.h"
+#include "components/tab_groups/tab_group_color.h"
+#include "components/tab_groups/tab_group_id.h"
+#include "components/tab_groups/tab_group_visual_data.h"
+#include "components/tabs/public/tab_group.h"
+#include "content/public/browser/navigation_controller.h"
+#include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
+#include "net/test/embedded_test_server/embedded_test_server.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "ui/base/base_window.h"
 #include "url/gurl.h"
@@ -325,6 +333,109 @@ IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
   ASSERT_TRUE(after);
   EXPECT_EQ(after->number_of_tabs, 3)
       << "Switching away from a space should have written its tabs";
+}
+
+// A space with no window open is rebuilt from disk when switched to. Its tabs
+// come back as they were saved: in order, with the same active tab, pinned
+// state, history and group, and without the blank tab the new window starts
+// with.
+IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
+                       ReopeningAClosedSpaceRestoresItsTabs) {
+  ASSERT_TRUE(embedded_test_server()->Start());
+  const GURL pinned_url = embedded_test_server()->GetURL("/title1.html");
+  const GURL back_url = embedded_test_server()->GetURL("/title2.html");
+  const GURL forward_url = embedded_test_server()->GetURL("/title3.html");
+  const GURL grouped_url = embedded_test_server()->GetURL("/simple.html");
+
+  WorkspaceService* workspaces = service();
+  ASSERT_TRUE(workspaces);
+  WorkspaceMetadata workspace =
+      workspaces->CreateWorkspaceInWindow("Work", browser());
+  BrowserWindowInterface* workspace_window = WindowFor(workspace.id);
+  ASSERT_TRUE(workspace_window);
+  TabStripModel* tabs = workspace_window->GetTabStripModel();
+  ASSERT_EQ(tabs->count(), 1);
+
+  // Tab 0: pinned.
+  ASSERT_TRUE(content::NavigateToURL(tabs->GetWebContentsAt(0), pinned_url));
+  tabs->SetTabPinned(0, true);
+
+  // Tab 1: two entries, with the earlier one current, so the saved index is
+  // not simply the last entry.
+  content::WebContents* history_tab = chrome::AddAndReturnTabAt(
+      workspace_window, back_url, /*index=*/-1, /*foreground=*/false);
+  ASSERT_TRUE(content::WaitForLoadStop(history_tab));
+  ASSERT_TRUE(content::NavigateToURL(history_tab, forward_url));
+  history_tab->GetController().GoBack();
+  ASSERT_TRUE(content::WaitForLoadStop(history_tab));
+
+  // Tab 2: in a named, colored group.
+  content::WebContents* grouped_tab = chrome::AddAndReturnTabAt(
+      workspace_window, grouped_url, /*index=*/-1, /*foreground=*/false);
+  ASSERT_TRUE(content::WaitForLoadStop(grouped_tab));
+  tab_groups::TabGroupId group = tabs->AddToNewGroup({2});
+  tabs->ChangeTabGroupVisuals(
+      group, tab_groups::TabGroupVisualData(
+                 u"Group", tab_groups::TabGroupColorId::kBlue));
+
+  // The middle tab is active, so neither end of the strip is assumed.
+  tabs->ActivateTabAt(1);
+  ASSERT_EQ(tabs->count(), 3);
+
+  // Switching away saves the space. Closing its window then leaves only what
+  // is on disk; the close saves it again, to the same effect.
+  workspaces->SwitchWindowToUnmanaged(workspace_window);
+  ui_test_utils::BrowserDestroyedObserver destroyed(workspace_window);
+  tabs->CloseAllTabs();
+  destroyed.Wait();
+  ASSERT_FALSE(workspaces->GetWindowForWorkspace(workspace.id));
+
+  // The read is queued behind the writes, on the same sequence, so it sees
+  // them.
+  workspaces->SwitchWindowToWorkspace(workspace.id, browser());
+  ASSERT_TRUE(base::test::RunUntil([&] { return WindowFor(workspace.id); }))
+      << "The space was not reopened from disk";
+  BrowserWindowInterface* restored_window = WindowFor(workspace.id);
+  EXPECT_TRUE(IsVisible(restored_window));
+  TabStripModel* restored = restored_window->GetTabStripModel();
+
+  // Restored tabs may not have loaded yet, so read what the navigation
+  // controller holds rather than what has been committed.
+  auto current_url = [&](int index) {
+    content::NavigationController& controller =
+        restored->GetWebContentsAt(index)->GetController();
+    return controller.GetEntryAtIndex(controller.GetCurrentEntryIndex())
+        ->GetURL();
+  };
+
+  ASSERT_EQ(restored->count(), 3)
+      << "Tabs were lost, or the new window's blank tab was left behind";
+  EXPECT_EQ(current_url(0), pinned_url);
+  EXPECT_EQ(current_url(1), back_url);
+  EXPECT_EQ(current_url(2), grouped_url);
+
+  EXPECT_TRUE(restored->IsTabPinned(0));
+  EXPECT_FALSE(restored->IsTabPinned(1));
+  EXPECT_FALSE(restored->IsTabPinned(2));
+
+  EXPECT_EQ(restored->active_index(), 1);
+
+  content::NavigationController& history =
+      restored->GetWebContentsAt(1)->GetController();
+  ASSERT_EQ(history.GetEntryCount(), 2);
+  EXPECT_EQ(history.GetCurrentEntryIndex(), 0);
+  EXPECT_EQ(history.GetEntryAtIndex(1)->GetURL(), forward_url);
+
+  EXPECT_FALSE(restored->GetTabGroupForTab(1).has_value());
+  std::optional<tab_groups::TabGroupId> restored_group =
+      restored->GetTabGroupForTab(2);
+  ASSERT_TRUE(restored_group.has_value());
+  const TabGroup* restored_tab_group =
+      restored->group_model()->GetTabGroup(*restored_group);
+  ASSERT_TRUE(restored_tab_group);
+  EXPECT_EQ(restored_tab_group->visual_data()->title(), u"Group");
+  EXPECT_EQ(restored_tab_group->visual_data()->color(),
+            tab_groups::TabGroupColorId::kBlue);
 }
 
 // Deleting a space always takes its window with it. A workspace window left
