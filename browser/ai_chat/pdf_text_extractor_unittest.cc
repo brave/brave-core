@@ -12,8 +12,9 @@
 
 #include "base/files/file_util.h"
 #include "base/files/scoped_temp_dir.h"
-#include "base/process/kill.h"
+#include "base/location.h"
 #include "base/run_loop.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/test/test_future.h"
 #include "chrome/test/base/testing_profile.h"
 #include "components/pdf/browser/pdf_document_helper.h"
@@ -22,6 +23,7 @@
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "content/public/test/browser_task_environment.h"
+#include "content/public/test/mock_render_process_host.h"
 #include "content/public/test/test_renderer_host.h"
 #include "content/test/test_render_frame_host.h"
 #include "mojo/public/cpp/bindings/associated_remote.h"
@@ -202,10 +204,9 @@ TEST_F(PdfTextExtractorListenerlessPdfHostTest,
   SimulateDidFinishLoad();
 
   pdf_host_->OnDocumentLoadComplete();
-  base::RunLoop().RunUntilIdle();
 
-  // A pending future means the synchronous-failure path never ran.
-  ASSERT_TRUE(future_.IsReady());
+  // Never completing means the synchronous-failure path never ran.
+  ASSERT_TRUE(future_.Wait());
   EXPECT_FALSE(future_.Get().has_value());
 }
 
@@ -216,13 +217,12 @@ TEST_F(PdfTextExtractorListenerlessPdfHostTest,
 TEST_F(PdfTextExtractorListenerlessPdfHostTest,
        DocumentLoadCompleteBeforeRegistration_NoDestroyDuringNotification) {
   pdf_host_->OnDocumentLoadComplete();
-  base::RunLoop().RunUntilIdle();
+  pdf_host_.FlushForTesting();
   ASSERT_FALSE(future_.IsReady());
 
   SimulateDidFinishLoad();
-  base::RunLoop().RunUntilIdle();
 
-  ASSERT_TRUE(future_.IsReady());
+  ASSERT_TRUE(future_.Wait());
   EXPECT_FALSE(future_.Get().has_value());
 }
 
@@ -232,18 +232,25 @@ TEST_F(PdfTextExtractorListenerlessPdfHostTest,
 TEST_F(PdfTextExtractorListenerlessPdfHostTest,
        FinishBeforeDeferredDocumentReady_NoCrash) {
   pdf_host_->OnDocumentLoadComplete();
-  base::RunLoop().RunUntilIdle();
+  pdf_host_.FlushForTesting();
 
   // Registers and queues the deferred OnDocumentReady().
   SimulateDidFinishLoad();
 
-  // Finish() before the queued task runs.
-  observer()->PrimaryMainFrameRenderProcessGone(
-      base::TERMINATION_STATUS_PROCESS_CRASHED);
+  // Finish() before the queued task runs. Crash the renderer through the
+  // RenderProcessHost so PrimaryMainFrameRenderProcessGone() is dispatched by
+  // WebContentsImpl's real observer loop, which must tolerate an observer
+  // destroying the WebContents.
+  static_cast<content::MockRenderProcessHost*>(main_frame()->GetProcess())
+      ->SimulateCrash();
   ASSERT_TRUE(future_.IsReady());
   EXPECT_FALSE(future_.Get().has_value());
 
-  base::RunLoop().RunUntilIdle();
+  // Let the queued OnDocumentReady() run; tasks on the sequence run in order.
+  base::RunLoop run_loop;
+  base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+      FROM_HERE, run_loop.QuitClosure());
+  run_loop.Run();
 }
 
 }  // namespace ai_chat
