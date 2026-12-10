@@ -21,7 +21,7 @@ substitutions:
       toolbar even when the user never asked for that.
       See https://github.com/brave/brave-browser/issues/45836.
     regex:
-      pattern: 'if (ChromeAccessibilityUtil.get().isAccessibilityEnabled())'
+      pattern: '!ChromeAccessibilityUtil.get().isAccessibilityEnabled()'
       replace:
-        'if (ChromeAccessibilityUtil.get().isAccessibilityEnabled() &&
+        '!(ChromeAccessibilityUtil.get().isAccessibilityEnabled() &&
         BraveAccessibilityUtils.shouldLockToolbarForAccessibility())'
