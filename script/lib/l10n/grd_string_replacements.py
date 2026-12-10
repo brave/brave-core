@@ -117,13 +117,23 @@ main_text_only_replacements = [
 ]
 
 
-# Replacements for strings in brave_strings.grd for situations where using a
+# Per-message replacements, keyed by GRD file name, for situations where using a
 # different GRD would be impractical. These need to be translated in Crowdin.
-brave_strings_grd_replacements = [
-    (
-        'IDS_LOCAL_NETWORK_ACCESS_PERMISSION_DESC',
-        r'''
+grd_message_replacements = {
+    'brave_strings.grd': [
+        (
+            'IDS_LOCAL_NETWORK_ACCESS_PERMISSION_DESC',
+            r'''
           This will allow you to share content from Brave to your local devices, such as a TV or speaker.
         ''',
-    ),
-]
+        ),
+    ],
+    'android_webapps_strings.grd': [
+        (
+            'IDS_PWA_UNI_INSTALL_OPTION_SHORTCUT',
+            r'''
+         Add to Home screen
+      ''',
+        ),
+    ],
+}

@@ -16,9 +16,9 @@ import lxml.etree  # pylint: disable=import-error
 from lib.l10n.grd_string_replacements import (
     GOOGLE_BRANDING_PATTERN,
     branding_replacements,
-    brave_strings_grd_replacements,
     default_replacements,
     fixup_replacements,
+    grd_message_replacements,
     keep_google_message_names,
     language_branding_replacements,
     main_text_only_replacements,
@@ -149,18 +149,17 @@ def braveify_grd_tree(source_xml_tree, branding_replacements_only):
         generate_braveified_node(elem, True, branding_replacements_only)
 
 
-def replace_strings_in_brave_strings_grd(source_xml_tree):
-    """Takes in a brave_strings.grd tree and replaces strings listed in
-    brave_strings_grd_replacements"""
-    for message_id, text in brave_strings_grd_replacements:
+def replace_messages_in_grd(source_xml_tree, grd_file_name):
+    """Replaces strings listed for grd_file_name in grd_message_replacements"""
+    for message_id, text in grd_message_replacements.get(grd_file_name, []):
         elem = next(
             iter(source_xml_tree.xpath('.//message[@name=$id]', id=message_id)),
             None,
         )
         assert elem is not None, (
             f'String with name {message_id} listed in '
-            + 'brave_strings_grd_replacements was not found in '
-            + 'brave_strings.grd. If the string with this name was '
+            + 'grd_message_replacements was not found in '
+            + f'{grd_file_name}. If the string with this name was '
             + 'removed upstream, update the replacements accordingly.'
         )
         elem.text = text
@@ -172,8 +171,9 @@ def braveify_grd_in_place(source_string_path):
     source_xml_tree = lxml.etree.parse(source_string_path)
     print(f'Applying branding to {source_string_path}')
     braveify_grd_tree(source_xml_tree, False)
-    if os.path.basename(source_string_path) == 'brave_strings.grd':
-        replace_strings_in_brave_strings_grd(source_xml_tree)
+    replace_messages_in_grd(
+        source_xml_tree, os.path.basename(source_string_path)
+    )
     write_xml_file_from_tree(source_string_path, source_xml_tree)
 
 
