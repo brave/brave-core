@@ -9,3 +9,25 @@ substitutions:
     regex:
       pattern: 'BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)'
       replace: 'BUILDFLAG(ENABLE_EXTENSIONS_CORE)'
+
+  - description: Include the Brave touch selection popup hook.
+    regex:
+      pattern: '#include "base/memory/weak_ptr.h"'
+      replace: |-
+        #include "base/memory/weak_ptr.h"
+        #include "brave/browser/android/selection/brave_selection_popup_extra_items.h"
+
+  - description: |-
+      Show extension items only in the touch selection toolbar.
+
+      Upstream shows print and inspect element there too, which Brave keeps for
+      mouse and keyboard dropdown menus.
+    regex:
+      re_pattern:
+        '(ChromeSelectionDropdownMenuDelegate::GetSelectionPopupExtraItems\(\n\s*content::RenderFrameHost&
+        render_frame_host,\n\s*const content::ContextMenuParams& params\) \{\n)'
+      replace: |
+        \1  if (brave::IsTouchSelectionPopup(params)) {
+            return brave::GetTouchSelectionPopupItems<
+                ChromeSelectionDropdownMenuModel>(render_frame_host, params);
+          }
