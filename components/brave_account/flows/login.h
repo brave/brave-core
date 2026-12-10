@@ -8,10 +8,13 @@
 
 #include <string>
 
+#include "base/types/expected.h"
 #include "brave/components/brave_account/endpoints/login_finalize.h"
 #include "brave/components/brave_account/endpoints/login_init.h"
 #include "brave/components/brave_account/flows/flow_base.h"
+#include "brave/components/brave_account/key_wrapping.h"
 #include "brave/components/brave_account/mojom/brave_account.mojom.h"
+#include "brave/components/brave_account/mojom/login.mojom.h"
 
 namespace brave_account {
 
@@ -38,6 +41,7 @@ class Login : public FlowBase {
 
   void Step2(const std::string& encrypted_login_token,
              const std::string& client_mac,
+             const std::string& export_key,
              mojom::Authentication::LoginStep2Callback callback);
 
   static bool IsValidSuccessBody(const Step1SuccessBody& success_body);
@@ -48,7 +52,14 @@ class Login : public FlowBase {
                Step1SuccessBody success_body);
 
   void OnStep2(mojom::Authentication::LoginStep2Callback callback,
+               const Key& key_encryption_key,
                Step2SuccessBody success_body);
+
+  void OnWrappingKey(
+      mojom::Authentication::LoginStep2Callback callback,
+      const std::string& email,
+      const std::string& encrypted_authentication_token,
+      base::expected<std::string, mojom::LoginErrorPtr> encrypted_wrapping_key);
 };
 
 }  // namespace brave_account

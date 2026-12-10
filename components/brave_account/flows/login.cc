@@ -44,6 +44,7 @@ void Login::Step1(const std::string& email,
 
 void Login::Step2(const std::string& encrypted_login_token,
                   const std::string& client_mac,
+                  const std::string& export_key,
                   mojom::Authentication::LoginStep2Callback callback) {
   CHECK(!encrypted_login_token.empty());
   CHECK(!client_mac.empty());
@@ -59,7 +60,8 @@ void Login::Step2(const std::string& encrypted_login_token,
   request.body.client_mac = client_mac;
 
   SendFlowOwnedRequest<LoginFinalize>(std::move(request), &Login::OnStep2,
-                                      std::move(callback));
+                                      std::move(callback),
+                                      DeriveKeyEncryptionKey(export_key));
 }
 
 // static
@@ -87,19 +89,38 @@ void Login::OnStep1(mojom::Authentication::LoginStep1Callback callback,
 }
 
 void Login::OnStep2(mojom::Authentication::LoginStep2Callback callback,
+                    const Key& key_encryption_key,
                     Step2SuccessBody success_body) {
-  const std::string encrypted_authentication_token =
-      Encrypt(success_body.auth_token);
+  std::string encrypted_authentication_token = Encrypt(success_body.auth_token);
   if (encrypted_authentication_token.empty()) {
     return std::move(callback).Run(
         MakeClientError<Error>(kAuthenticationTokenEncryptionFailed));
   }
 
+  GetOrCreateWrappingKey<Error>(success_body.auth_token, key_encryption_key,
+                                &Login::OnWrappingKey, std::move(callback),
+                                std::move(success_body.email),
+                                std::move(encrypted_authentication_token));
+}
+
+void Login::OnWrappingKey(
+    mojom::Authentication::LoginStep2Callback callback,
+    const std::string& email,
+    const std::string& encrypted_authentication_token,
+    base::expected<std::string, mojom::LoginErrorPtr> encrypted_wrapping_key) {
+  if (!encrypted_wrapping_key.has_value()) {
+    return std::move(callback).Run(
+        base::unexpected(std::move(encrypted_wrapping_key).error()));
+  }
+
   // See `FlowBase`'s class comment on ordering.
   // LoggedOut ==> LoggedIn (state swap).
   std::move(callback).Run(mojom::LoginStep2Result::New());
-  account_state_prefs_->SetLoggedIn(success_body.email,
-                                    encrypted_authentication_token);
+
+  CHECK(!email.empty());
+  CHECK(!encrypted_authentication_token.empty());
+  account_state_prefs_->SetLoggedIn(email, encrypted_authentication_token,
+                                    *encrypted_wrapping_key);
 }
 
 }  // namespace brave_account
