@@ -96,10 +96,12 @@ END_METADATA
 // TabHoverCardBubbleView_ChromiumImpl -----------------------------------------
 std::unique_ptr<TabHoverCardBubbleView_ChromiumImpl::TabCardView>
 TabHoverCardBubbleView_ChromiumImpl::CreateTabCardView() {
-  // Called from the constructor before anything reads `corner_radius_`. Match
-  // the tab radius instead of Emphasis::kHigh, which Brave keeps at 4 for the
-  // Linux window corners.
+  // Called from the constructor after upstream's `set_corner_radius()` but
+  // before `CreateBubble()` builds the frame. Match the tab radius instead of
+  // Emphasis::kHigh, which Brave keeps at 4 for the Linux window corners, and
+  // pass it on to the frame.
   corner_radius_ = tabs::kTabBorderRadius;
+  set_corner_radius(corner_radius_);
   return std::make_unique<BraveTabCardView>(this);
 }
 
