@@ -81,5 +81,4 @@ substitutions:
     regex:
       pattern: '!features::IsWebUIAvatarButtonEnabled()'
       replace:
-        '!features::IsWebUIAvatarButtonEnabled() &&
-        !IsMiniBraveWindow(browser_)'
+        '!features::IsWebUIAvatarButtonEnabled() && !IsMiniBraveWindow(browser_)'
