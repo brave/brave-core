@@ -69,6 +69,7 @@ public class BraveNtpAdapterNewTabTakeoverDisclosureTest {
         BraveNtpAdapter adapter =
                 new BraveNtpAdapter(
                         mActivity,
+                        /* profile= */ null,
                         mPrefService,
                         mOnBraveNtpListener,
                         /* glide= */ null,

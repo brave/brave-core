@@ -54,6 +54,7 @@ import org.chromium.chrome.browser.ntp_background_images.model.Wallpaper;
 import org.chromium.chrome.browser.ntp_background_images.util.NTPImageUtil;
 import org.chromium.chrome.browser.preferences.BravePref;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
+import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.settings.BackgroundImagesPreferences;
 import org.chromium.chrome.browser.util.BraveTouchUtils;
 import org.chromium.chrome.browser.util.TabUtils;
@@ -76,6 +77,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 public class BraveNtpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private final Activity mActivity;
+    private final Profile mProfile;
     private final PrefService mPrefService;
     private final RequestManager mGlide;
     private BraveNewsController mBraveNewsController;
@@ -137,6 +139,7 @@ public class BraveNtpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
 
     public BraveNtpAdapter(
             Activity activity,
+            Profile profile,
             PrefService prefService,
             OnBraveNtpListener onBraveNtpListener,
             RequestManager glide,
@@ -155,6 +158,7 @@ public class BraveNtpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             boolean isDisplayNewsFeed,
             boolean isDisplayNewsOptin) {
         mActivity = activity;
+        mProfile = profile;
         mPrefService = prefService;
         mOnBraveNtpListener = onBraveNtpListener;
         mGlide = glide;
@@ -191,7 +195,7 @@ public class BraveNtpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
 
             statsViewHolder.mMoreOptionsImg.setOnClickListener(
                     view -> showStatsMenu(statsViewHolder.mMoreOptionsImg, null));
-            List<Pair<String, String>> statsPairs = BraveStatsUtil.getStatsPairs();
+            List<Pair<String, String>> statsPairs = BraveStatsUtil.getStatsPairs(mProfile);
 
             statsViewHolder.mAdsBlockedCountTv.setText(statsPairs.get(0).first);
             statsViewHolder.mDataSavedValueTv.setText(statsPairs.get(1).first);

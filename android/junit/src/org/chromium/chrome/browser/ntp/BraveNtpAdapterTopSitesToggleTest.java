@@ -67,6 +67,7 @@ public class BraveNtpAdapterTopSitesToggleTest {
         mAdapter =
                 new BraveNtpAdapter(
                         mActivity,
+                        /* profile= */ null,
                         mPrefService,
                         /* onBraveNtpListener= */ null,
                         /* glide= */ null,
