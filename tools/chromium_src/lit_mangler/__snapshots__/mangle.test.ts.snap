@@ -2339,7 +2339,7 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 -            ?hidden="\${!this.shouldShowAddSiteButton_()}"
 -            @click="\${this.onAddSiteClick_}"
 -            aria-label="\${this.getAddButtonLabel_()}">
-+        </h3>\${this.cookiesExceptionType === 'third-party' ? html\`<b>$i18n{cookieControlledByShieldsHeader}</b>\` : ''}</div>
++        </h3>\${this.cookiesExceptionType === 'third-party' ? html\`<b>\${this.getShieldsHeader_()}</b>\` : ''}</div>
 +        <cr-button id="addSite" class="header-aligned-button" ?hidden="\${!this.shouldShowAddSiteButton_()}" @click="\${this.onAddSiteClick_}" aria-label="\${this.getAddButtonLabel_()}">
            $i18n{add}
          </cr-button>
