@@ -31,7 +31,7 @@
 
 namespace brave_news {
 
-using BuildFeedCallback = mojom::BraveNewsController::GetFeedV2Callback;
+using BuildFeedCallback = mojom::BraveNewsController::GetFollowingFeedCallback;
 using GetSignalsCallback = mojom::BraveNewsController::GetSignalsCallback;
 using HashCallback = base::OnceCallback<void(const std::string&)>;
 
@@ -60,8 +60,6 @@ class FeedV2Builder {
   void BuildPublisherFeed(const SubscriptionsSnapshot& subscriptions,
                           const std::string& publisher_id,
                           BuildFeedCallback callback);
-  void BuildAllFeed(const SubscriptionsSnapshot& subscriptions,
-                    BuildFeedCallback callback);
 
   void GetSignals(const SubscriptionsSnapshot& subscriptions,
                   GetSignalsCallback callback);
@@ -128,7 +126,6 @@ class FeedV2Builder {
                                             PickArticles pick_hero,
                                             PickArticles pick_article,
                                             PickArticles pick_peeking);
-  static mojom::FeedV2Ptr GenerateAllFeed(FeedGenerationInfo info);
 
   void UpdateData(const SubscriptionsSnapshot& subscriptions,
                   UpdateSettings settings,

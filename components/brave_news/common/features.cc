@@ -40,9 +40,6 @@ const base::FeatureParam<double> kBraveNewsPopScoreHalfLife{
 const base::FeatureParam<double> kBraveNewsPopScoreMin{
     &kBraveNewsFeedUpdate, "pop-score-fallback", 0.5};
 
-const base::FeatureParam<double> kBraveNewsInlineDiscoveryRatio{
-    &kBraveNewsFeedUpdate, "inline-discovery-ratio", 0.1};
-
 const base::FeatureParam<double> kBraveNewsSourceSubscribedBoost{
     &kBraveNewsFeedUpdate, "source-subscribed-boost", 1.0};
 const base::FeatureParam<double> kBraveNewsChannelSubscribedBoost{
@@ -50,8 +47,5 @@ const base::FeatureParam<double> kBraveNewsChannelSubscribedBoost{
 
 const base::FeatureParam<double> kBraveNewsSourceVisitsMin{
     &kBraveNewsFeedUpdate, "source-visits-min", 0.2};
-
-const base::FeatureParam<double> kBraveNewsCategoryTopicRatio{
-    &kBraveNewsFeedUpdate, "category-topic-ratio", 0.5};
 
 }  // namespace brave_news::features

@@ -67,7 +67,6 @@ class BraveNewsEngine {
                         const std::string& publisher_id,
                         m::GetPublisherFeedCallback callback);
   void EnsurePublishersIsUpdating(SubscriptionsSnapshot snapshot);
-  void GetFeedV2(SubscriptionsSnapshot snapshot, m::GetFeedV2Callback callback);
   void CheckForFeedsUpdate(SubscriptionsSnapshot snapshot,
                            bool refetch_data,
                            HashCallback callback);

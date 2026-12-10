@@ -6,7 +6,6 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_NEWS_BROWSER_CHANNELS_CONTROLLER_H_
 #define BRAVE_COMPONENTS_BRAVE_NEWS_BROWSER_CHANNELS_CONTROLLER_H_
 
-#include <array>
 #include <string>
 #include <vector>
 
@@ -31,9 +30,6 @@ using ChannelsCallback = base::OnceCallback<void(Channels)>;
 
 inline constexpr char kTopSourcesChannel[] = "Top Sources";
 inline constexpr char kTopNewsChannel[] = "Top News";
-// Channels that are considered sensitive and should not be included in the feed
-// unless the user explicitly subscribes to them.
-inline constexpr std::array<const char*, 1> kSensitiveChannels = {"Politics"};
 
 // Get all the channels for a publisher in a specific locale.
 absl::flat_hash_set<std::string> GetChannelsForPublisher(

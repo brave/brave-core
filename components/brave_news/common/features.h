@@ -42,11 +42,6 @@ extern const base::FeatureParam<double> kBraveNewsPopScoreHalfLife;
 // articles that Brave Search doesn't have enough information about.
 extern const base::FeatureParam<double> kBraveNewsPopScoreMin;
 
-// The ratio at which inline cards present discovery options (i.e. a source the
-// user has not visited before).
-// For example, this is 1:3 by default, so 0.25
-extern const base::FeatureParam<double> kBraveNewsInlineDiscoveryRatio;
-
 // The minimum subscription weight for sources the user is not subscribed to,
 // and is not subscribed to a channel containing. Note: If the user has
 // explicitly stated they don't want to see a source, the source will have a
@@ -69,10 +64,6 @@ extern const base::FeatureParam<double> kBraveNewsChannelSubscribedBoost;
 // visits are calculated as the normalized visit count (i.e. 0 - 1) + this
 // offset.
 extern const base::FeatureParam<double> kBraveNewsSourceVisitsMin;
-
-// The ratio of category to topic clusters. For example 0.8 would indicate that
-// 80% of the clusters should be categories and 20% topics.
-extern const base::FeatureParam<double> kBraveNewsCategoryTopicRatio;
 
 }  // namespace brave_news::features
 
