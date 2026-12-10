@@ -130,7 +130,12 @@ WalletPanelHandler::~WalletPanelHandler() = default;
 
 void WalletPanelHandler::AddObserver(
     mojo::PendingRemote<brave_wallet::mojom::PanelHandlerObserver> observer) {
-  observers_.Add(std::move(observer));
+  const auto id = observers_.Add(std::move(observer));
+  // Tell the new observer where things stand now. Later changes follow on the
+  // same pipe, so it sees the two in order.
+  auto* panel =
+      webui_controller_ ? webui_controller_->GetAs<WalletPanelUI>() : nullptr;
+  observers_.Get(id)->OnOccludedChanged(panel && panel->is_occluded());
 }
 
 void WalletPanelHandler::GetActivePanelOrigin(
@@ -225,6 +230,12 @@ void WalletPanelHandler::GetPendingPermissionRequest(
 
 void WalletPanelHandler::Focus() {
   webui_controller_->web_ui()->GetWebContents()->Focus();
+}
+
+void WalletPanelHandler::OnOccludedChanged(bool occluded) {
+  for (auto& observer : observers_) {
+    observer->OnOccludedChanged(occluded);
+  }
 }
 
 void WalletPanelHandler::RequestPermission(
