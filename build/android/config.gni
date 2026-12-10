@@ -31,6 +31,7 @@ brave_chrome_java_deps = [
   "//brave/android/java/org/chromium/chrome/browser/search_engines:java",
   "//brave/android/java/org/chromium/chrome/browser/util:java",
   "//brave/android/nala:chrome_app_overlay_resources",
+  "//brave/browser/ai_chat/android:java",
   "//brave/browser/android/preferences:pref_names_java",
   "//brave/browser/autofill/android:java",
   "//brave/browser/autofill/android:options_java",
@@ -116,6 +117,10 @@ if (enable_brave_wallet) {
   brave_chrome_java_deps +=
       [ "//brave/components/brave_wallet/common:mojom_java" ]
 }
+
+# Java deps of upstream's on_demand split. See BraveOnDemandModule.java.
+brave_on_demand_module_java_deps =
+    [ "//brave/android/modules/on_demand:impl_java" ]
 
 brave_chrome_all_java_deps = [
   "//brave/android/features/tab_ui:java",

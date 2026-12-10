@@ -1,0 +1,18 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Make brave_on_demand_module_java_deps available.
+    add_import:
+      import: //brave/build/android/config.gni
+
+  - description: |-
+      Add Brave Java code to the on_demand split.
+
+      The split already ships androidx.pdf for Chrome's PDF viewer, so Brave
+      code using it goes there too, rather than pulling the library into the
+      chrome split.
+    add_at_end_of_the_file:
+      code: on_demand_module_desc.java_deps += brave_on_demand_module_java_deps

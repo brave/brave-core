@@ -1,0 +1,72 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//build/config/android/rules.gni")
+import("//third_party/jni_zero/jni_zero.gni")
+
+assert(is_android)
+
+_java_src_dir = "java/src/org/chromium/chrome/browser/ai_chat"
+
+generate_jni("jni_headers") {
+  sources = [ "$_java_src_dir/PdfTextExtractorBridge.java" ]
+}
+
+# chrome split: the native bridge.
+android_library("java") {
+  sources = [ "$_java_src_dir/PdfTextExtractorBridge.java" ]
+  srcjar_deps = [ ":jni_headers" ]
+  deps = [
+    ":pdf_text_extractor_java",
+    "//base:base_java",
+    "//brave/android/modules/on_demand:provider_java",
+    "//build/android:build_java",
+    "//third_party/jni_zero:jni_zero_java",
+  ]
+}
+
+# chrome split: the interface the on_demand split implements.
+android_library("pdf_text_extractor_java") {
+  sources = [ "$_java_src_dir/PdfTextExtractor.java" ]
+  deps = [
+    "//base:base_java",
+    "//build/android:build_java",
+  ]
+}
+
+# on_demand split: the androidx.pdf-backed implementation.
+android_library("pdf_text_extractor_impl_java") {
+  sources = [
+    "$_java_src_dir/PdfTextExtractorImpl.java",
+    "$_java_src_dir/ServiceBindingTracker.java",
+    "$_java_src_dir/SuspendCallAdapter.java",
+  ]
+  deps = [
+    ":pdf_text_extractor_java",
+    "//base:base_java",
+    "//build/android:build_java",
+    "//third_party/android_deps:kotlin_stdlib_java",
+    "//third_party/androidx:androidx_pdf_pdf_core_java",
+  ]
+}
+
+robolectric_library("junit") {
+  testonly = true
+  sources = [
+    "junit/src/org/chromium/chrome/browser/ai_chat/PdfTextExtractorImplTest.java",
+    "junit/src/org/chromium/chrome/browser/ai_chat/ServiceBindingTrackerTest.java",
+    "junit/src/org/chromium/chrome/browser/ai_chat/SuspendCallAdapterTest.java",
+  ]
+  deps = [
+    ":pdf_text_extractor_impl_java",
+    ":pdf_text_extractor_java",
+    "//base:base_java",
+    "//base:base_java_test_support",
+    "//base:base_junit_test_support",
+    "//third_party/android_deps:kotlin_stdlib_java",
+    "//third_party/androidx:androidx_pdf_pdf_core_java",
+    "//third_party/junit",
+  ]
+}

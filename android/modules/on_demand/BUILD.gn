@@ -1,0 +1,36 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//build/config/android/rules.gni")
+
+_java_src_dir = "java/src/org/chromium/chrome/modules/on_demand"
+
+# chrome split: entry point interface and accessor.
+android_library("provider_java") {
+  sources = [
+    "$_java_src_dir/BraveOnDemandModule.java",
+    "$_java_src_dir/BraveOnDemandModuleEntryPoints.java",
+  ]
+  deps = [
+    "//brave/browser/ai_chat/android:pdf_text_extractor_java",
+    "//build/android:build_java",
+    "//chrome/android/modules/on_demand:provider_java",
+  ]
+}
+
+# on_demand split, via brave_on_demand_module_java_deps.
+android_library("impl_java") {
+  sources = [ "$_java_src_dir/BraveOnDemandModuleEntryPointsImpl.java" ]
+  deps = [
+    ":provider_java",
+    "//brave/browser/ai_chat/android:pdf_text_extractor_impl_java",
+    "//brave/browser/ai_chat/android:pdf_text_extractor_java",
+    "//build/android:build_java",
+    "//chrome/android/modules/on_demand:impl_java",
+    "//third_party/android_deps:kotlin_stdlib_java",
+    "//third_party/androidx:androidx_pdf_pdf_core_java",
+    "//third_party/androidx:androidx_pdf_pdf_document_service_java",
+  ]
+}
