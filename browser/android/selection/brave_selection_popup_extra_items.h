@@ -10,22 +10,17 @@
 
 #include "base/feature_list.h"
 #include "brave/browser/brave_browser_features.h"
-#include "content/public/browser/context_menu_params.h"
 #include "extensions/buildflags/buildflags.h"
 #include "ui/base/models/menu_model.h"
-#include "ui/base/mojom/menu_source_type.mojom-shared.h"
 
 namespace content {
 class RenderFrameHost;
+struct ContextMenuParams;
 }  // namespace content
 
 namespace brave {
 
-inline bool IsTouchSelectionPopup(const content::ContextMenuParams& params) {
-  return params.source_type != ui::mojom::MenuSourceType::kNone &&
-         params.source_type != ui::mojom::MenuSourceType::kMouse &&
-         params.source_type != ui::mojom::MenuSourceType::kKeyboard;
-}
+bool IsTouchSelectionPopup(const content::ContextMenuParams& params);
 
 // The touch selection toolbar shows extension items only. `Model` is
 // upstream's file-local ChromeSelectionDropdownMenuModel.

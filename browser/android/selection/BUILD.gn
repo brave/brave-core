@@ -6,7 +6,10 @@
 assert(is_android)
 
 source_set("selection") {
-  sources = [ "brave_selection_popup_extra_items.h" ]
+  sources = [
+    "brave_selection_popup_extra_items.cc",
+    "brave_selection_popup_extra_items.h",
+  ]
 
   public_deps = [
     "//base",
@@ -14,6 +17,33 @@ source_set("selection") {
     "//content/public/browser",
     "//extensions/buildflags",
     "//ui/base",
+  ]
+
+  deps = [ "//ui/base/mojom:ui_base_types" ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+
+  sources = [ "brave_selection_popup_extra_items_unittest.cc" ]
+
+  deps = [
+    "//base/test:test_support",
+    "//brave/browser:brave_browser_features",
+    "//chrome/app:command_ids",
+    "//chrome/browser/android",
+    "//chrome/browser/flags:flags_android",
+    "//chrome/browser/profiles:profile",
+    "//chrome/common:constants",
+    "//chrome/test/base:chrome_render_view_host_test_harness",
+    "//components/prefs",
+    "//content/public/browser",
+    "//content/public/common",
+    "//extensions/buildflags",
+    "//printing/buildflags",
+    "//testing/gtest",
+    "//ui/base",
     "//ui/base/mojom:ui_base_types",
+    "//url",
   ]
 }
