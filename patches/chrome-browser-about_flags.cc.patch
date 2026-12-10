@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/about_flags.cc b/chrome/browser/about_flags.cc
-index 2f40e8fd9fd95a4e2ead0ecd66b248ff65baa048..6f4633955b3604da67485b1f1e86e51f7aa30bf8 100644
+index d5a0ff724447591ad18c5975be63d46253580a80..5f77ab8e129979e9dc85a27ac0867f5bce19253f 100644
 --- a/chrome/browser/about_flags.cc
 +++ b/chrome/browser/about_flags.cc
-@@ -5139,6 +5139,7 @@ constexpr char kEnterpriseIsolatedModeInternalName[] =
+@@ -5117,6 +5117,7 @@ constexpr char kEnterpriseIsolatedModeInternalName[] =
  
  // When adding a new choice, add it to the end of the list.
  const FeatureEntry kFeatureEntries[] = {

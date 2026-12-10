@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/extensions/BUILD.gn b/chrome/browser/ui/views/extensions/BUILD.gn
-index f08f178a775fbc3ba229e42260399d02cf2d707a..5923478d19b5e2abdf593acd20d7423323d393ed 100644
+index f306833bb33b799fbab21159e258121a4427e79b..836ce61c16c3fa6eee2f2c3dfb6c1bdbe6c9a334 100644
 --- a/chrome/browser/ui/views/extensions/BUILD.gn
 +++ b/chrome/browser/ui/views/extensions/BUILD.gn
 @@ -109,6 +109,7 @@ source_set("extensions_menu_entry_view") {
@@ -10,7 +10,7 @@ index f08f178a775fbc3ba229e42260399d02cf2d707a..5923478d19b5e2abdf593acd20d74233
      "//chrome/app:generated_resources",
      "//chrome/browser/ui/browser_window",
      "//chrome/browser/ui/color:color_headers",
-@@ -204,6 +205,7 @@ source_set("extensions_menu_item_view") {
+@@ -206,6 +207,7 @@ source_set("extensions_menu_item_view") {
      "//ui/views",
    ]
    deps = [

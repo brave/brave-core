@@ -1,5 +1,5 @@
 diff --git a/content/browser/web_contents/web_contents_impl.h b/content/browser/web_contents/web_contents_impl.h
-index 2c89577b71075d12152020fe1389d0086710035d..4e47ea28f788c6058f84bd0669db67ee444489c9 100644
+index d23490394a18449a6aeccc1065aa13ce177c43a1..9b30194568139cd2cceb169471b3cd8c2f2bb19f 100644
 --- a/content/browser/web_contents/web_contents_impl.h
 +++ b/content/browser/web_contents/web_contents_impl.h
 @@ -1726,6 +1726,8 @@ class CONTENT_EXPORT WebContentsImpl

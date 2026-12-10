@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
-index a7e60897083f4432ecfbc82219f0c20b39fd3ac7..d2069cea4401ba12eaa5484b9dbc9e7f4c860634 100644
+index 12c6d09eab416c302c88c92a849fdfd3ae07145c..687ee65d2b592e5ab93db9aaeabdd348d00dd96b 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
 @@ -726,15 +726,15 @@ BrowserView::BrowserView(BrowserWindowInterface* browser)
@@ -47,7 +47,7 @@ index a7e60897083f4432ecfbc82219f0c20b39fd3ac7..d2069cea4401ba12eaa5484b9dbc9e7f
    // Update various elements that are interested in knowing the current
    // WebContents.
  
-@@ -5263,7 +5273,7 @@ bool BrowserView::MaybeShowBookmarkBar(WebContents* contents) {
+@@ -5265,7 +5275,7 @@ bool BrowserView::MaybeShowBookmarkBar(WebContents* contents) {
    }
  
    if (!bookmark_bar_view_) {

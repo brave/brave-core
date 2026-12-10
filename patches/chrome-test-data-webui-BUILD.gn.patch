@@ -1,5 +1,5 @@
 diff --git a/chrome/test/data/webui/BUILD.gn b/chrome/test/data/webui/BUILD.gn
-index c9baeabcdf2d21547738d43e2f5a7c4761379421..bb84cf780a14f08da52f6db752a0f9d046554471 100644
+index 5ef7e5825719ed54a9e3fa97d9b24c99e720780d..cfdcb63d846b5093ef82de2d3a858e0957a6fa94 100644
 --- a/chrome/test/data/webui/BUILD.gn
 +++ b/chrome/test/data/webui/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -18,4 +18,4 @@ index c9baeabcdf2d21547738d43e2f5a7c4761379421..bb84cf780a14f08da52f6db752a0f9d0
 +  grdp_files += brave_webui_test_grdp_files
  }
  
- if (!is_android) {
+ # Used by cr_components_browsertest.cc (including Desktop Android) and
