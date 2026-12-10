@@ -11,8 +11,10 @@
 #include <vector>
 
 #include "base/thread_annotations.h"
+#include "chrome/browser/profiles/profile.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "content/public/browser/render_frame_host.h"
+#include "content/public/browser/storage_partition.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/content_mock_cert_verifier.h"
@@ -107,6 +109,10 @@ class EphemeralStorageBrowserTest : public InProcessBrowserTest {
                                             bool wait_for_non_empty);
 
   void SetCookieSetting(const GURL& url, ContentSetting content_setting);
+  // Sets the COOKIES content setting and flushes the network interface so the
+  // update is visible to subsequent document.cookie reads.
+  void SetCookieSettingAndFlush(const GURL& url,
+                                ContentSetting content_setting);
 
   // Helper to load easy-to-use Indexed DB API.
   void LoadIndexedDbHelper(content::RenderFrameHost* host);
