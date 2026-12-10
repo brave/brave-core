@@ -409,10 +409,12 @@ class TabManager: NSObject {
     UIImpactFeedbackGenerator(style: .light).vibrate()
 
     if let selectedTab = selectedTab,
-      selectedTab.lastCommittedURL == nil,
+      selectedTab.isWebViewCreated,
+      selectedTab.currentInitialURL == nil,
       !selectedTab.isLoading
     {
-      // Realize a zombie tab with restoration data
+      // Realize a zombie tab with restoration data. `lastCommittedURL` can't be used here since it
+      // falls back to the tab's last known URL before the web view commits.
       restoreTab(selectedTab)
     }
 
@@ -527,7 +529,7 @@ class TabManager: NSObject {
         isPrivate: isPrivate
       )
       tab.lastTitle = url.absoluteDisplayString
-      tab.setVirtualURL(url)
+      tab.setLastKnownURL(url)
       tabs.append(tab)
     }
 
@@ -729,11 +731,11 @@ class TabManager: NSObject {
         tab.loadRequest(PrivilegedRequest(url: TabManager.ntpInteralURL) as URLRequest)
       }
     } else {
-      // Set virtual urls for unrealized/zombie tabs
+      // Set last known urls for unrealized/zombie tabs
       if let request = request {
-        tab.setVirtualURL(request.url)
+        tab.setLastKnownURL(request.url)
       } else if !isPopup {
-        tab.setVirtualURL(TabManager.ntpInteralURL)
+        tab.setLastKnownURL(TabManager.ntpInteralURL)
       }
     }
 

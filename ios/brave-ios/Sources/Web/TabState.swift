@@ -147,10 +147,12 @@ public protocol TabState: AnyObject {
   /// Gets the URL currently being displayed in the URL bar, if there is one.
   ///
   /// This URL might be a pending navigation that hasn't committed yet, so it is not guaranteed to
-  /// match the current page in this TabState.
+  /// match the current page in this TabState. Before the web view has a visible URL this returns
+  /// the tab's last known URL.
   var visibleURL: URL? { get }
   /// The URL associated with the most recent navigation that committed and represents the current
-  /// security context
+  /// security context. Until the first navigation commits (i.e. unrealized or restoring tabs) this
+  /// returns the tab's last known URL.
   var lastCommittedURL: URL? { get }
   /// The URL associated with the previous navigation that committed
   var previousCommittedURL: URL? { get }
@@ -179,13 +181,14 @@ public protocol TabState: AnyObject {
 
   /// Starts a navigation for the given request
   func loadRequest(_ request: URLRequest)
-  /// Override the current `visibleURL`
+  /// Sets the URL returned by `visibleURL` and `lastCommittedURL` until the web view commits its
+  /// first navigation
   ///
   /// This should only be used in certain scenarios such as restoring a tab, creating a child tab as
-  /// typically the `visibleURL` property is updated based on web navigations.
+  /// typically these properties are updated based on web navigations.
   ///
   /// - warning: This does not notify TabObserver's that the url has changed
-  func setVirtualURL(_ url: URL?)
+  func setLastKnownURL(_ url: URL?)
   /// Reloads the page contents
   func reload()
   /// Reloads the page contents with an explicit user agent type
