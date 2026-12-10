@@ -134,7 +134,6 @@ source_set("browser_tests") {
     "//base",
     "//base/test:test_support",
     "//brave/components/brave_shields/content/browser",
-    "//brave/components/constants",
     "//chrome/app:command_ids",
     "//chrome/browser",
     "//chrome/browser/prefs:util",

@@ -5,15 +5,15 @@
 
 #include "brave/components/brave_shields/content/browser/shields_settings_origin.h"
 
-#include "chrome/test/base/chrome_render_view_host_test_harness.h"
 #include "content/public/test/navigation_simulator.h"
+#include "content/public/test/test_renderer_host.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
 
 namespace brave_shields {
 namespace {
 
-using ShieldsSettingsOriginTest = ChromeRenderViewHostTestHarness;
+using ShieldsSettingsOriginTest = content::RenderViewHostTestHarness;
 
 TEST_F(ShieldsSettingsOriginTest, ForFrameWithoutValueUsesCommittedUrlOrigin) {
   // No Brave observer is attached to this WebContents.

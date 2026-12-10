@@ -24,3 +24,9 @@ include_rules = [
   "+third_party/zlib",
   "+ui/base",
 ]
+
+specific_include_rules = {
+  ".*_unittest\\.cc": [
+    "+content/public/test",
+  ],
+}

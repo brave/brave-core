@@ -18,7 +18,6 @@
 #include "base/path_service.h"
 #include "base/test/bind.h"
 #include "base/test/run_until.h"
-#include "brave/components/constants/brave_paths.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/prefs/session_startup_pref.h"
 #include "chrome/browser/renderer_context_menu/render_view_context_menu_test_util.h"
@@ -66,7 +65,7 @@
 #endif  // BUILDFLAG(ENABLE_EXTENSIONS)
 
 // These tests check which origin's Shields settings each top-level document
-// is given. "Scenario N" refers to the Shields settings origin scenarios.
+// is given.
 
 namespace brave_shields {
 
@@ -126,9 +125,11 @@ class ShieldsSettingsOriginBrowserTest : public InProcessBrowserTest {
   void SetUpOnMainThread() override {
     InProcessBrowserTest::SetUpOnMainThread();
     host_resolver()->AddRule("*", "127.0.0.1");
-    base::FilePath test_data_dir;
-    ASSERT_TRUE(base::PathService::Get(brave::DIR_TEST_DATA, &test_data_dir));
-    embedded_test_server()->ServeFilesFromDirectory(test_data_dir);
+    embedded_test_server()->ServeFilesFromDirectory(
+        base::PathService::CheckedGet(base::DIR_SRC_TEST_DATA_ROOT)
+            .AppendASCII("brave")
+            .AppendASCII("test")
+            .AppendASCII("data"));
     net::test_server::RegisterDefaultHandlers(embedded_test_server());
     ASSERT_TRUE(embedded_test_server()->Start());
   }
@@ -306,7 +307,6 @@ class ShieldsSettingsOriginBrowserTest : public InProcessBrowserTest {
 
 // Navigations and frames
 
-// Scenario 9.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        OutgoingDocumentKeepsKeyDuringNavigation) {
   NavigateTo(Page("a.com"));
@@ -321,7 +321,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("b.com"), KeyOf(tab));
 }
 
-// Scenario 11 and 12.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NestedFramesUseOutermostPage) {
   NavigateTo(Page("a.com"));
@@ -333,7 +332,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(c));
 }
 
-// Scenario 13.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        SandboxedMainFrameUsesUrlOrigin) {
   NavigateTo(embedded_test_server()->GetURL("a.com",
@@ -343,7 +341,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(web_contents()));
 }
 
-// Scenario 14.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        SandboxedPageNavigatesItselfToAboutBlank) {
   NavigateTo(embedded_test_server()->GetURL("a.com",
@@ -354,7 +351,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(GURL(), KeyOf(tab));
 }
 
-// Scenario 15.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        SandboxedChildNavigatesTopToAboutBlank) {
   NavigateTo(Page("a.com"));
@@ -372,7 +368,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(GURL(), KeyOf(tab));
 }
 
-// Scenario 16.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        ChildNavigatesTopToOtherSite) {
   NavigateTo(Page("a.com"));
@@ -390,7 +385,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
 
 // The context menu opens the tab from the browser, so it has no opener
 // value.
-// Scenario 17.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        ContextMenuTabFromSandboxedFrameUsesDefaults) {
   NavigateTo(Page("a.com"));
@@ -438,7 +432,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(GURL(), KeyOf(tab));
 }
 
-// Scenario 18.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        BrowserInitiatedDataPageUsesDefaults) {
   NavigateTo(Page("a.com"));
@@ -448,7 +441,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(GURL(), KeyOf(frame));
 }
 
-// Scenario 10.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        HistoryRedirectCommitsDestination) {
   const GURL c = Page("c.com");
@@ -481,7 +473,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
 
 // New window creation
 
-// Scenario 19.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        InitialEmptyNewWindowUsesOpenerPage) {
   NavigateTo(Page("a.com"));
@@ -498,7 +489,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   new_window->Stop();
 }
 
-// Scenario 7.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowFromCoopPageUsesOpenerPage) {
   // Chromium applies COOP only to secure pages.
@@ -513,7 +503,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(url::Origin::Create(page).GetURL(), KeyOf(new_window));
 }
 
-// Scenario 20.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        AboutBlankNewWindowFromSubFrameUsesOpenerPage) {
   auto* new_window = OpenAboutBlankNewWindowFromSubFrame();
@@ -524,7 +513,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(frame));
 }
 
-// Scenario 21.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        CrossSiteNewWindowFromSubFrameUsesOwnSite) {
   NavigateTo(Page("a.com"));
@@ -538,7 +526,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
 
 // A blob: URL carries the origin of the page that created it, so the new
 // window's URL origin is b.com and is not opaque.
-// Scenario 56.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        BlobNewWindowFromSubFrameUsesOwnSite) {
   NavigateTo(Page("a.com"));
@@ -555,7 +542,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("b.com"), KeyOf(new_window));
 }
 
-// Scenario 25.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowSwitchesToCommittedSite) {
   auto* new_window = OpenAboutBlankNewWindowFromSubFrame();
@@ -564,7 +550,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("c.com"), KeyOf(new_window));
 }
 
-// Scenario 26.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowUrlBarNavigationUsesDestination) {
   auto* new_window = OpenAboutBlankNewWindowFromSubFrame();
@@ -574,7 +559,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("c.com"), KeyOf(new_window));
 }
 
-// Scenario 27.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowUrlBarToAboutBlankUsesDefaults) {
   auto* new_window = OpenAboutBlankNewWindowFromSubFrame();
@@ -586,7 +570,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
 
 // Typing the URL the new window is already on still starts a navigation that
 // no frame started.
-// Scenario 27.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowUrlBarToSameAboutBlankUsesDefaults) {
   auto* new_window = OpenAboutBlankNewWindowFromSubFrame();
@@ -599,7 +582,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(GURL(), KeyOf(new_window));
 }
 
-// Scenario 28.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowLinkClickUsesDestination) {
   auto* new_window = OpenAboutBlankNewWindowFromSubFrame();
@@ -608,7 +590,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("c.com"), KeyOf(new_window));
 }
 
-// Scenario 29.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowLinkToAboutBlankKeepsKey) {
   auto* new_window = OpenAboutBlankNewWindowFromSubFrame();
@@ -620,7 +601,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(new_window));
 }
 
-// Scenario 24.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowJavascriptRedirectKeepsOpenerPage) {
   dynamic_server_.RegisterRequestHandler(base::BindRepeating(
@@ -651,7 +631,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(new_window));
 }
 
-// Scenario 33.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowFromSandboxedFrameUsesOpenerPage) {
   auto* new_window = OpenNewWindowFromSandboxedFrame();
@@ -659,7 +638,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(new_window));
 }
 
-// Scenario 33.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NoopenerNewWindowFromSandboxedFrameUsesOpenerPage) {
   auto* new_window = OpenNewWindowFromSandboxedFrame("noopener");
@@ -667,7 +645,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(new_window));
 }
 
-// Scenario 34.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowFromNewWindowUsesOriginalPage) {
   auto* first = OpenNewWindowFromSandboxedFrame();
@@ -678,7 +655,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(new_window));
 }
 
-// Scenario 35.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowCopiesDefaultsFromOpeningPage) {
   NavigateTo(GURL("data:text/html,<body></body>"));
@@ -690,7 +666,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(GURL(), KeyOf(new_window));
 }
 
-// Scenario 36.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        BrowserNavigatesNewWindowToDataUsesDefaults) {
   NavigateTo(Page("a.com"));
@@ -702,7 +677,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(GURL(), KeyOf(new_window));
 }
 
-// Scenario 30.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowNavigatesItselfToAboutBlank) {
   auto* new_window = OpenAboutBlankNewWindowFromSubFrame();
@@ -720,7 +694,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
 // New window lifetime. In each case the new window has key A (a.com) and has
 // finished loading before the change.
 
-// Scenario 37.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowAfterOpenerCrossSiteCommit) {
   auto* opener = web_contents();
@@ -733,7 +706,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(new_window));
 }
 
-// Scenario 37.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowAfterOpenerSameSiteCommit) {
   auto* opener = web_contents();
@@ -744,7 +716,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(new_window));
 }
 
-// Scenario 37.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowAfterOpenerFragmentChange) {
   auto* opener = web_contents();
@@ -757,7 +728,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(new_window));
 }
 
-// Scenario 37.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowAfterOpenerPushState) {
   auto* opener = web_contents();
@@ -768,7 +738,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(new_window));
 }
 
-// Scenario 38.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowAfterOpenerDestruction) {
   auto* opener = OpenNewWindow(web_contents(), Page("a.com").spec());
@@ -781,7 +750,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(new_window));
 }
 
-// Scenario 39.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowAfterOpeningFrameNavigation) {
   auto* opener = web_contents();
@@ -792,7 +760,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(new_window));
 }
 
-// Scenario 39.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowAfterOpeningFrameRemoval) {
   auto* opener = web_contents();
@@ -804,7 +771,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(new_window));
 }
 
-// Scenario 40.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowAfterIntermediateOpenerDestruction) {
   auto* intermediate = OpenNewWindowFromSandboxedFrame();
@@ -816,7 +782,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(new_window));
 }
 
-// Scenario 40.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowAfterIntermediateOpenerNavigation) {
   auto* intermediate = OpenNewWindowFromSandboxedFrame();
@@ -826,7 +791,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(new_window));
 }
 
-// Scenario 37.
 IN_PROC_BROWSER_TEST_F(
     ShieldsSettingsOriginBrowserTest,
     NewWindowFromSandboxedFrameKeepsKeyAfterOpenerNavigates) {
@@ -840,7 +804,6 @@ IN_PROC_BROWSER_TEST_F(
   EXPECT_EQ(Site("a.com"), KeyOf(frame));
 }
 
-// Scenario 41.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowKeepsKeyAcrossOwnFragmentNavigation) {
   auto* new_window = OpenNewWindowFromSandboxedFrame();
@@ -854,7 +817,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(new_window));
 }
 
-// Scenario 42.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowKeepsKeyDuringCanceledNavigation) {
   auto* new_window = OpenAboutBlankNewWindowFromSubFrame();
@@ -873,7 +835,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(new_window));
 }
 
-// Scenario 31.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NewWindowOnOtherSiteNavigatesItselfToAboutBlank) {
   auto* new_window = OpenAboutBlankNewWindowFromSubFrame();
@@ -886,7 +847,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
 }
 
 // Tab 2's opener value is b.com, the key of the page that opened it.
-// Scenario 32.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        OpenerNavigatesNewWindowToAboutBlank) {
   NavigateTo(Page("b.com"));
@@ -904,9 +864,9 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("b.com"), KeyOf(new_window));
 }
 
-// Scenario 32, where an address bar navigation commits in the new window
-// while the opener's navigation waits for beforeunload. The opener's navigation
-// keeps the opener value of the document that was current when it was created.
+// An address bar navigation commits in the new window while the opener's
+// navigation of it waits for beforeunload. The opener's navigation keeps the
+// opener value of the document that was current when it was created.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        NavigationKeepsOpenerValueFromCreation) {
   NavigateTo(Page("b.com"));
@@ -1045,7 +1005,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
 
 // History
 
-// Scenario 43.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        RetainedSandboxedDocumentKeepsKeyOnBack) {
   NavigateTo(embedded_test_server()->GetURL("a.com",
@@ -1062,7 +1021,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(tab));
 }
 
-// Scenario 44.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        RecreatedAboutBlankPageKeepsKeyOnBack) {
   auto* opener = web_contents();
@@ -1077,7 +1035,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(new_window));
 }
 
-// Scenario 44.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        RecreatedAboutBlankPageAfterOpenerDestruction) {
   auto* opener = OpenNewWindow(web_contents(), Page("a.com").spec());
@@ -1094,7 +1051,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("a.com"), KeyOf(new_window));
 }
 
-// Scenario 45.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        RecreatedAboutBlankPageRestoresDefaults) {
   NavigateTo(GURL("data:text/html,<body></body>"));
@@ -1111,7 +1067,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(GURL(), KeyOf(new_window));
 }
 
-// Scenario 46.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
                        AboutBlankPageKeepsKeyOnReload) {
   auto* new_window = OpenAboutBlankNewWindowFromSubFrame();
@@ -1203,7 +1158,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginRestartBrowserTest,
   LeaveNewWindowForRestart(Page("a.com"));
 }
 
-// Scenario 47.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginRestartBrowserTest,
                        RestoresOpenerSiteAfterRestart) {
   const GURL key = KeyOf(LoadRestoredNewWindow());
@@ -1217,7 +1171,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginRestartBrowserTest,
   LeaveNewWindowForRestart(Page("a.com"));
 }
 
-// Scenario 48.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginRestartBrowserTest,
                        RestoredNewWindowKeepsKeyForNewDocuments) {
   auto* new_window = LoadRestoredNewWindow();
@@ -1233,7 +1186,6 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginRestartBrowserTest,
   LeaveNewWindowForRestart(GURL("data:text/html,<body></body>"));
 }
 
-// Scenario 49.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginRestartBrowserTest,
                        RestoresDefaultsAfterRestart) {
   EXPECT_EQ(GURL(), KeyOf(LoadRestoredNewWindow()));
