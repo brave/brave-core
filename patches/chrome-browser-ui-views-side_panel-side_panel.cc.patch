@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/side_panel/side_panel.cc b/chrome/browser/ui/views/side_panel/side_panel.cc
-index 006aa6a795e69975f73da602ec1350b9b64491ad..1d079328f17888ea211fc123499ea406873a9402 100644
+index 47c0674daf81594aa6da41bcb10db4e2f180c562..3bcadcafd7273ec286c7c3785c761079595f0ae6 100644
 --- a/chrome/browser/ui/views/side_panel/side_panel.cc
 +++ b/chrome/browser/ui/views/side_panel/side_panel.cc
-@@ -218,6 +218,7 @@ class ContentParentView : public views::View, public views::ViewObserver {
+@@ -221,6 +221,7 @@ class ContentParentView : public views::View, public views::ViewObserver {
    }
  
    gfx::RoundedCornersF GetRoundedCorners() {
@@ -10,7 +10,7 @@ index 006aa6a795e69975f73da602ec1350b9b64491ad..1d079328f17888ea211fc123499ea406
      return GetLayoutProvider() ? gfx::RoundedCornersF(
                                       GetLayoutProvider()->GetCornerRadiusMetric(
                                           kSidePanelContentRadius))
-@@ -425,6 +426,7 @@ gfx::Rect SidePanel::GetContentAnimationBounds(
+@@ -428,6 +429,7 @@ gfx::Rect SidePanel::GetContentAnimationBounds(
  }
  
  void SidePanel::AddHeaderView(std::unique_ptr<views::View> view) {
@@ -18,7 +18,7 @@ index 006aa6a795e69975f73da602ec1350b9b64491ad..1d079328f17888ea211fc123499ea406
    // If a header view already exists make sure we remove it so that it is
    // replaced.
    if (header_view_) {
-@@ -440,14 +442,19 @@ void SidePanel::AddHeaderView(std::unique_ptr<views::View> view) {
+@@ -443,14 +445,19 @@ void SidePanel::AddHeaderView(std::unique_ptr<views::View> view) {
    int top_inset = header_view_->height() - GetBorderInsets().top();
    SetBorder(views::CreateEmptyBorder(GetBorderInsets() +
                                       gfx::Insets::TLBR(top_inset, 0, 0, 0)));
