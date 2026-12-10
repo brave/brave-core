@@ -244,8 +244,8 @@ def audit_git_dependency(name, owner, repo, revision, args):
             print(f'Auditing (git) {name} at {revision}')
             return audit(path, args), nested
 
-    print(f'Skipping {name}: no lockfile at {revision}')
-    return 0, nested
+    print(f'Result: {name} has no supported lockfile at {revision}')
+    return 1, nested
 
 
 def fetch_file(url):
