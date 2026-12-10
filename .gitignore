@@ -57,6 +57,7 @@ patches/**/*.patchinfo
 /third_party/tree-sitter-gn-src/
 /third_party/ast-grep/ast-grep-*
 /third_party/updater/mac/
+/third_party/updater/omaha3/
 *.xcodeproj
 !/ios/brave-ios/App/*.xcodeproj
 *.swp

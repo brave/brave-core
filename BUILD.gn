@@ -544,7 +544,7 @@ group("create_dist") {
     ]
 
     if (build_omaha) {
-      deps += [ "//brave/vendor/omaha" ]
+      deps += [ "//brave/build/win/omaha" ]
     }
 
     if (last_chrome_installer != "") {
