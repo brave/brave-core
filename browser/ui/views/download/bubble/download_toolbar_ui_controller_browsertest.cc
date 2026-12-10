@@ -160,26 +160,30 @@ IN_PROC_BROWSER_TEST_F(DownloadToolbarInsecureIconTest, InsecureDownloadIcon) {
       << "state: BLOCK";
 }
 
-// A button that shows once there's an insecure download takes the warning
-// icon too, without another download update.
+// A button created while there's an insecure download takes the warning icon
+// and color as it is created, without another download update.
 IN_PROC_BROWSER_TEST_F(DownloadToolbarInsecureIconTest,
-                       InsecureDownloadIconOnButtonShown) {
+                       InsecureDownloadIconOnButtonCreated) {
   auto* ctrl = controller();
   ASSERT_NE(nullptr, ctrl);
-  ctrl->Hide();
-  ASSERT_EQ(nullptr, download_button());
+  ctrl->Show();
+  ASSERT_NE(nullptr, download_button());
 
   NiceMock<download::MockDownloadItem>& item = download_item();
   ON_CALL(item, GetInsecureDownloadStatus())
       .WillByDefault(
           Return(download::DownloadItem::InsecureDownloadStatus::WARN));
   fake_service()->AddItem(&item);
+  ctrl->UpdateDownloadIcon(
+      {.new_state = DownloadDisplay::IconState::kProgress});
+
+  ctrl->Hide();
+  ASSERT_TRUE(base::test::RunUntil([&] { return !download_button(); }));
 
   ctrl->Show();
   auto* btn = download_button();
   ASSERT_NE(nullptr, btn);
-  ASSERT_TRUE(base::test::RunUntil(
-      [&] { return btn->HasIconEnabledColorsOverride(); }));
+  EXPECT_TRUE(btn->HasIconEnabledColorsOverride());
   EXPECT_EQ(&btn->GetVectorIcon(), &vector_icons::kNotSecureWarningOldIcon);
 }
 
