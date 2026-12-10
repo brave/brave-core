@@ -27,6 +27,10 @@ enum RegisterClientErrorCode {
   kVerificationTokenEncryptionFailed,
   kVerificationTokenDecryptionFailed,
   kAuthenticationTokenEncryptionFailed,
+  kKeyEncryptionKeyEncryptionFailed,
+  kKeyEncryptionKeyDecryptionFailed,
+  kWrappingKeyUnwrapFailed,
+  kWrappingKeyEncryptionFailed,
 };
 
 struct RegisterClientError {
