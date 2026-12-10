@@ -12,6 +12,7 @@
 #include <utility>
 #include <vector>
 
+#include "base/check_is_test.h"
 #include "base/containers/map_util.h"
 #include "base/files/file_util.h"
 #include "base/functional/bind.h"
@@ -64,10 +65,13 @@ WorkspaceService::WorkspaceService(Profile& profile)
       io_task_runner_(base::ThreadPool::CreateSequencedTaskRunner(
           {base::MayBlock(), base::TaskPriority::USER_VISIBLE,
            base::TaskShutdownBehavior::BLOCK_SHUTDOWN})) {
-  // May be null, e.g. in unit tests, which construct the service without
-  // browser windows.
-  if (auto* collection =
-          ProfileBrowserCollection::GetForProfile(base::to_address(profile_))) {
+  // Null only in unit tests, which construct the service without browser
+  // windows.
+  auto* collection =
+      ProfileBrowserCollection::GetForProfile(base::to_address(profile_));
+  if (!collection) {
+    CHECK_IS_TEST();
+  } else {
     browser_collection_observation_.Observe(collection);
   }
   // Runs before any window exists, so before anything can be saved. The two
@@ -570,6 +574,7 @@ bool WorkspaceService::HasOnlyPutAwayWindowsExcept(
   auto* collection =
       ProfileBrowserCollection::GetForProfile(base::to_address(profile_));
   if (!collection) {
+    CHECK_IS_TEST();
     return true;
   }
 

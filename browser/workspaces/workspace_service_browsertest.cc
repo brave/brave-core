@@ -56,6 +56,64 @@ class WorkspaceServiceBrowserTest : public InProcessBrowserTest {
     return window->GetWindow()->IsVisible();
   }
 
+  // Runs every task posted so far, such as the ones OnBrowserClosed() posts.
+  void FlushPostedTasks() {
+    base::RunLoop run_loop;
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE, run_loop.QuitClosure());
+    run_loop.Run();
+  }
+
+  // Expects |window| to lead back to the unmanaged window |unmanaged_id|.
+  // Call through ASSERT_NO_FATAL_FAILURE.
+  void ExpectLeadsBackTo(WorkspaceService* workspaces,
+                         BrowserWindowInterface* window,
+                         SessionID unmanaged_id) {
+    std::optional<SessionID> way_back =
+        workspaces->GetUnmanagedWindowFor(window->GetSessionID());
+    ASSERT_TRUE(way_back.has_value())
+        << "The space lost its way back to its unmanaged window";
+    EXPECT_EQ(*way_back, unmanaged_id)
+        << "The space leads back to the wrong window";
+  }
+
+  // Opens space A from |unmanaged_window|, then space B from A. That leaves B
+  // on screen, the other two put away, and both spaces leading back to
+  // |unmanaged_window|. Call through ASSERT_NO_FATAL_FAILURE.
+  void OpenTwoSpaces(WorkspaceService* workspaces,
+                     BrowserWindowInterface* unmanaged_window,
+                     base::Uuid* a_id,
+                     BrowserWindowInterface** a_window,
+                     BrowserWindowInterface** b_window) {
+    WorkspaceMetadata a =
+        workspaces->CreateWorkspaceInWindow("A", unmanaged_window);
+    *a_id = a.id;
+    *a_window = WindowFor(a.id);
+    ASSERT_TRUE(*a_window);
+    WorkspaceMetadata b = workspaces->CreateWorkspaceInWindow("B", *a_window);
+    *b_window = WindowFor(b.id);
+    ASSERT_TRUE(*b_window);
+    ASSERT_FALSE(IsVisible(*a_window));
+    ASSERT_NO_FATAL_FAILURE(ExpectLeadsBackTo(
+        workspaces, *b_window, unmanaged_window->GetSessionID()));
+  }
+
+  // Expects the unmanaged window |unmanaged_id| to still be open and not
+  // closing, with |b_window| on screen and still leading back to it. Call
+  // through ASSERT_NO_FATAL_FAILURE.
+  void ExpectUnmanagedWindowKept(WorkspaceService* workspaces,
+                                 SessionID unmanaged_id,
+                                 BrowserWindowInterface* b_window) {
+    BrowserWindowInterface* unmanaged_window =
+        BrowserWindowInterface::FromSessionID(unmanaged_id);
+    ASSERT_TRUE(unmanaged_window) << "The unmanaged window was closed";
+    EXPECT_FALSE(unmanaged_window->capabilities()->IsAttemptingToCloseBrowser())
+        << "The unmanaged window started closing";
+    EXPECT_TRUE(IsVisible(b_window));
+    ASSERT_NO_FATAL_FAILURE(
+        ExpectLeadsBackTo(workspaces, b_window, unmanaged_id));
+  }
+
  private:
   base::test::ScopedFeatureList feature_list_;
 };
@@ -157,11 +215,8 @@ IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
   EXPECT_TRUE(IsVisible(browser()))
       << "The window asking was hidden for a space it cannot have";
   EXPECT_TRUE(IsVisible(workspace_window));
-  EXPECT_EQ(service()
-                ->GetUnmanagedWindowFor(workspace_window->GetSessionID())
-                .value_or(SessionID::InvalidValue()),
-            other_window->GetSessionID())
-      << "The space lost its way back to the window it was opened from";
+  ASSERT_NO_FATAL_FAILURE(ExpectLeadsBackTo(service(), workspace_window,
+                                            other_window->GetSessionID()));
 }
 
 // Closing the last tab of a space closes its window. That must not be read as
@@ -318,48 +373,24 @@ IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
 // were opened from it -- so it must stay, along with that space's way back.
 IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
                        DeletingAHiddenSpaceKeepsItsUnmanagedWindow) {
-  // Held from the start, like the windows below: nothing here should close
-  // browser(), but if it did, service() would read a destroyed window.
+  // Held from the start: nothing here should close browser(), but if it did,
+  // service() would read a destroyed window.
   WorkspaceService* workspaces = service();
   ASSERT_TRUE(workspaces);
-  BrowserWindowInterface* unmanaged_window = browser();
-  const SessionID unmanaged_id = unmanaged_window->GetSessionID();
-
-  // Unmanaged -> A -> B. The unmanaged window and A are put away, and both
-  // spaces lead back to the unmanaged window.
-  WorkspaceMetadata a =
-      workspaces->CreateWorkspaceInWindow("A", unmanaged_window);
-  BrowserWindowInterface* a_window = WindowFor(a.id);
-  ASSERT_TRUE(a_window);
-  WorkspaceMetadata b = workspaces->CreateWorkspaceInWindow("B", a_window);
-  BrowserWindowInterface* b_window = WindowFor(b.id);
-  ASSERT_TRUE(b_window);
-  ASSERT_FALSE(IsVisible(a_window));
-  ASSERT_EQ(workspaces->GetUnmanagedWindowFor(b_window->GetSessionID())
-                .value_or(SessionID::InvalidValue()),
-            unmanaged_id);
+  const SessionID unmanaged_id = browser()->GetSessionID();
+  base::Uuid a_id;
+  BrowserWindowInterface* a_window = nullptr;
+  BrowserWindowInterface* b_window = nullptr;
+  ASSERT_NO_FATAL_FAILURE(
+      OpenTwoSpaces(workspaces, browser(), &a_id, &a_window, &b_window));
 
   ui_test_utils::BrowserDestroyedObserver a_destroyed(a_window);
-  workspaces->DeleteWorkspace(a.id);
+  workspaces->DeleteWorkspace(a_id);
   a_destroyed.Wait();
+  FlushPostedTasks();
 
-  // Anything OnBrowserClosed() posted for A runs before this task does.
-  base::RunLoop run_loop;
-  base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
-      FROM_HERE, run_loop.QuitClosure());
-  run_loop.Run();
-
-  BrowserWindowInterface* still_open =
-      BrowserWindowInterface::FromSessionID(unmanaged_id);
-  ASSERT_TRUE(still_open)
-      << "Deleting a hidden space closed the unmanaged window";
-  EXPECT_FALSE(still_open->capabilities()->IsAttemptingToCloseBrowser())
-      << "Deleting a hidden space started closing the unmanaged window";
-  EXPECT_TRUE(IsVisible(b_window));
-  EXPECT_EQ(workspaces->GetUnmanagedWindowFor(b_window->GetSessionID())
-                .value_or(SessionID::InvalidValue()),
-            unmanaged_id)
-      << "The space on screen lost its way back to the unmanaged window";
+  ASSERT_NO_FATAL_FAILURE(
+      ExpectUnmanagedWindowKept(workspaces, unmanaged_id, b_window));
 }
 
 // A hidden space losing its last tab, say to an extension, closes its window
@@ -370,41 +401,22 @@ IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
                        AHiddenSpaceLosingItsLastTabLeavesTheScreenAlone) {
   WorkspaceService* workspaces = service();
   ASSERT_TRUE(workspaces);
-  BrowserWindowInterface* unmanaged_window = browser();
-  const SessionID unmanaged_id = unmanaged_window->GetSessionID();
-
-  // Unmanaged -> A -> B, as above.
-  WorkspaceMetadata a =
-      workspaces->CreateWorkspaceInWindow("A", unmanaged_window);
-  BrowserWindowInterface* a_window = WindowFor(a.id);
-  ASSERT_TRUE(a_window);
-  WorkspaceMetadata b = workspaces->CreateWorkspaceInWindow("B", a_window);
-  BrowserWindowInterface* b_window = WindowFor(b.id);
-  ASSERT_TRUE(b_window);
-  ASSERT_FALSE(IsVisible(a_window));
+  const SessionID unmanaged_id = browser()->GetSessionID();
+  base::Uuid a_id;
+  BrowserWindowInterface* a_window = nullptr;
+  BrowserWindowInterface* b_window = nullptr;
+  ASSERT_NO_FATAL_FAILURE(
+      OpenTwoSpaces(workspaces, browser(), &a_id, &a_window, &b_window));
 
   ui_test_utils::BrowserDestroyedObserver a_destroyed(a_window);
   a_window->GetTabStripModel()->CloseAllTabs();
   a_destroyed.Wait();
+  FlushPostedTasks();
 
-  // Anything OnBrowserClosed() posted for A runs before this task does.
-  base::RunLoop run_loop;
-  base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
-      FROM_HERE, run_loop.QuitClosure());
-  run_loop.Run();
-
-  BrowserWindowInterface* still_open =
-      BrowserWindowInterface::FromSessionID(unmanaged_id);
-  ASSERT_TRUE(still_open) << "The unmanaged window was closed";
-  EXPECT_FALSE(still_open->capabilities()->IsAttemptingToCloseBrowser())
-      << "The unmanaged window started closing";
-  EXPECT_FALSE(IsVisible(still_open))
+  ASSERT_NO_FATAL_FAILURE(
+      ExpectUnmanagedWindowKept(workspaces, unmanaged_id, b_window));
+  EXPECT_FALSE(IsVisible(BrowserWindowInterface::FromSessionID(unmanaged_id)))
       << "The unmanaged window was shown on top of the space on screen";
-  EXPECT_TRUE(IsVisible(b_window));
-  EXPECT_EQ(workspaces->GetUnmanagedWindowFor(b_window->GetSessionID())
-                .value_or(SessionID::InvalidValue()),
-            unmanaged_id)
-      << "The space on screen lost its way back to the unmanaged window";
 }
 
 // Confirming a deletion answers anything closing the window would ask, so a

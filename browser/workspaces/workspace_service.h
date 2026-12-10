@@ -166,8 +166,13 @@ class WorkspaceService : public KeyedService,
 
   // Shows workspace |id|, hiding |from_window|.  If |id| already has a window
   // this just swaps visibility; otherwise a window is created and the
-  // workspace is read off disk into it.  Does nothing if |id| is unknown or
-  // already shown in |from_window|.
+  // workspace is read off disk into it.  Does nothing if |id| is unknown,
+  // already shown in |from_window|, or on screen in another window.
+  //
+  // When |id| has no window, the switch happens after the read and is best
+  // effort: it is dropped if the read fails, |id| is deleted or opened
+  // elsewhere in the meantime, |from_window| closes or is put away, or no
+  // window can be created.
   void SwitchWindowToWorkspace(const base::Uuid& id,
                                BrowserWindowInterface* from_window);
 
