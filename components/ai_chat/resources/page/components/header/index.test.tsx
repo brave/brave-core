@@ -10,7 +10,7 @@ import { render, act, fireEvent, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import { MockContext } from '../../state/mock_context'
 import { clearAllDataForTesting } from '$web-common/api'
-import { ConversationHeader } from './index'
+import { ConversationHeader, NavigationHeader } from './index'
 
 const sidebarState = {
   isStandalone: false,
@@ -198,6 +198,82 @@ describe('ConversationHeader', () => {
       expect(button).toBeInTheDocument()
       expect(button?.title).toBe(label)
       expect(button?.querySelector<any>('leo-icon')?.name).toBe(iconName)
+
+      fireEvent.click(button!)
+      expect(toggleSidebar).toHaveBeenCalledTimes(1)
+    },
+  )
+})
+
+describe('NavigationHeader', () => {
+  beforeEach(() => {
+    clearAllDataForTesting()
+    jest.clearAllMocks()
+  })
+
+  afterEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  function mockIsSmall(matches: boolean) {
+    jest.spyOn(window, 'matchMedia').mockImplementation(
+      (query) =>
+        ({
+          matches: query === '(max-width: 1024px)' ? matches : false,
+          media: query,
+          onchange: null,
+          addListener: () => {},
+          removeListener: () => {},
+          addEventListener: () => {},
+          removeEventListener: () => {},
+          dispatchEvent: () => false,
+        }) as MediaQueryList,
+    )
+  }
+
+  it('does not show the close button when the viewport is wide', async () => {
+    mockIsSmall(false)
+
+    const { container } = await renderHeader(
+      <MockContext
+        initialState={{
+          isStandalone: true,
+          conversationState: { conversationUuid: 'test-conversation' },
+        }}
+      >
+        <NavigationHeader />
+      </MockContext>,
+    )
+
+    expect(
+      container.querySelector('[data-testid="close-sidebar-button"]'),
+    ).not.toBeInTheDocument()
+  })
+
+  it.each([false, true])(
+    'shows the close button on small viewports when isMobile is %s',
+    async (isMobile) => {
+      mockIsSmall(true)
+      const toggleSidebar = jest.fn()
+
+      const { container } = await renderHeader(
+        <MockContext
+          initialState={{
+            isStandalone: true,
+            conversationState: { conversationUuid: 'test-conversation' },
+          }}
+          aiChatOverrides={{ isMobile, toggleSidebar }}
+        >
+          <NavigationHeader />
+        </MockContext>,
+      )
+
+      const button = container.querySelector<HTMLElement>(
+        '[data-testid="close-sidebar-button"]',
+      )
+      expect(button).toBeInTheDocument()
+      expect(button?.title).toBe('CHAT_UI_HIDE_SIDEBAR_BUTTON_LABEL')
+      expect(button?.querySelector<any>('leo-icon')?.name).toBe('close')
 
       fireEvent.click(button!)
       expect(toggleSidebar).toHaveBeenCalledTimes(1)

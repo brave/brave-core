@@ -27,7 +27,11 @@ const conversations: Mojom.Conversation[] = [
   },
 ]
 
-async function renderFullPage(): Promise<ReturnType<typeof render>> {
+async function renderFullPage(
+  aiChatOverrides?: Partial<
+    React.ComponentProps<typeof MockContext>['aiChatOverrides']
+  >,
+): Promise<ReturnType<typeof render>> {
   let result: ReturnType<typeof render>
   await act(async () => {
     result = render(
@@ -36,13 +40,29 @@ async function renderFullPage(): Promise<ReturnType<typeof render>> {
           isStandalone: true,
           conversationState: { conversationUuid: 'conversation-1' },
         }}
-        aiChatOverrides={{ conversations }}
+        aiChatOverrides={{ conversations, ...aiChatOverrides }}
       >
         <FullScreen />
       </MockContext>,
     )
   })
   return result!
+}
+
+function mockIsSmall(matches: boolean) {
+  jest.spyOn(window, 'matchMedia').mockImplementation(
+    (query) =>
+      ({
+        matches: query === '(max-width: 1024px)' ? matches : false,
+        media: query,
+        onchange: null,
+        addListener: () => {},
+        removeListener: () => {},
+        addEventListener: () => {},
+        removeEventListener: () => {},
+        dispatchEvent: () => false,
+      }) as MediaQueryList,
+  )
 }
 
 function collapseSidebar(container: HTMLElement) {
@@ -55,6 +75,10 @@ describe('FullScreen', () => {
   beforeEach(() => {
     clearAllDataForTesting()
     jest.clearAllMocks()
+  })
+
+  afterEach(() => {
+    jest.restoreAllMocks()
   })
 
   it('only shows the collapsed rail when the sidebar is collapsed', async () => {
@@ -71,6 +95,34 @@ describe('FullScreen', () => {
     expect(
       rail?.querySelector('[data-testid="collapsed-sidebar-search-button"]'),
     ).toBeInTheDocument()
+  })
+
+  it('hides the rail search button when there is no conversation history', async () => {
+    const { container } = await renderFullPage({
+      conversations: [
+        {
+          ...conversations[0],
+          uuid: 'empty-conversation',
+          hasContent: false,
+        },
+        {
+          ...conversations[0],
+          uuid: 'temporary-conversation',
+          temporary: true,
+        },
+      ],
+    })
+
+    await act(async () => collapseSidebar(container))
+
+    expect(
+      container.querySelector('[data-testid="collapsed-sidebar"]'),
+    ).toBeInTheDocument()
+    expect(
+      container.querySelector(
+        '[data-testid="collapsed-sidebar-search-button"]',
+      ),
+    ).not.toBeInTheDocument()
   })
 
   it('opens the sidebar and focuses the filter from the rail search button', async () => {
@@ -96,4 +148,67 @@ describe('FullScreen', () => {
     ).not.toBeInTheDocument()
     await waitFor(() => expect(focusSpy).toHaveBeenCalled())
   })
+
+  it('closes the overlay sidebar on Escape when the viewport is small', async () => {
+    mockIsSmall(true)
+    const { container } = await renderFullPage()
+
+    // On small viewports the sidebar starts closed; open it via the header toggle.
+    expect(
+      container.querySelector('[data-testid="collapsed-sidebar"]'),
+    ).toBeInTheDocument()
+    await act(async () => collapseSidebar(container))
+    expect(
+      container.querySelector('[data-testid="collapsed-sidebar"]'),
+    ).not.toBeInTheDocument()
+
+    await act(async () => {
+      fireEvent.keyDown(document, { key: 'Escape' })
+    })
+
+    expect(
+      container.querySelector('[data-testid="collapsed-sidebar"]'),
+    ).toBeInTheDocument()
+  })
+
+  it('does not close the docked sidebar on Escape when the viewport is wide', async () => {
+    mockIsSmall(false)
+    const { container } = await renderFullPage()
+
+    expect(
+      container.querySelector('[data-testid="collapsed-sidebar"]'),
+    ).not.toBeInTheDocument()
+
+    await act(async () => {
+      fireEvent.keyDown(document, { key: 'Escape' })
+    })
+
+    expect(
+      container.querySelector('[data-testid="collapsed-sidebar"]'),
+    ).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['renaming', { editingConversationId: 'conversation-1' }],
+    ['deleting', { deletingConversationId: 'conversation-1' }],
+  ])(
+    'does not close the overlay sidebar on Escape while %s a conversation',
+    async (_, override) => {
+      mockIsSmall(true)
+      const toggleSidebar = jest.fn()
+
+      await renderFullPage({
+        showSidebar: true,
+        toggleSidebar,
+        ...override,
+      })
+      // Ignore the initial isSmall effect that attempts to collapse on mount.
+      toggleSidebar.mockClear()
+
+      await act(async () => {
+        fireEvent.keyDown(document, { key: 'Escape' })
+      })
+      expect(toggleSidebar).not.toHaveBeenCalled()
+    },
+  )
 })

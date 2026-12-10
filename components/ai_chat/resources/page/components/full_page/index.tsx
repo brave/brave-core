@@ -62,7 +62,8 @@ export default function FullScreen() {
     }
   }, [isSmall])
 
-  // Add handler for closing the sidebar when clicking outside of it.
+  // Add handlers for closing the sidebar overlay on outside click, blur, or
+  // Escape.
   React.useEffect(() => {
     if (!aiChatContext.showSidebar || !isSmall) return
     const handleClick = (e: MouseEvent) => {
@@ -89,13 +90,37 @@ export default function FullScreen() {
       aiChatContext.toggleSidebar()
     }
 
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.defaultPrevented) return
+      if (
+        aiChatContext.editingConversationId
+        || aiChatContext.deletingConversationId
+      ) {
+        return
+      }
+      const hasOpenMenu = Array.from(
+        asideRef.current?.querySelectorAll<HTMLElement & { isOpen?: boolean }>(
+          'leo-buttonmenu',
+        ) ?? [],
+      ).some((menu) => menu.isOpen)
+      if (hasOpenMenu) return
+      aiChatContext.toggleSidebar()
+    }
+
     document.addEventListener('click', handleClick, { capture: true })
+    document.addEventListener('keydown', handleKeyDown)
     window.addEventListener('blur', handleBlur)
     return () => {
       document.removeEventListener('click', handleClick, { capture: true })
+      document.removeEventListener('keydown', handleKeyDown)
       window.removeEventListener('blur', handleBlur)
     }
-  }, [aiChatContext.showSidebar, isSmall])
+  }, [
+    aiChatContext.showSidebar,
+    isSmall,
+    aiChatContext.editingConversationId,
+    aiChatContext.deletingConversationId,
+  ])
 
   // Focus the conversation filter once the sidebar has opened from the
   // collapsed rail's search button.
@@ -119,6 +144,9 @@ export default function FullScreen() {
   const newChatButtonLabel = getLocale(S.CHAT_UI_NEW_CONVERSATION_BUTTON_LABEL)
   const searchButtonLabel = getLocale(
     S.AI_CHAT_CONVERSATION_LIST_FILTER_PLACEHOLDER,
+  )
+  const hasConversationHistory = aiChatContext.conversations.some(
+    (c) => !c.temporary && c.hasContent,
   )
   const showCollapsedRail =
     !aiChatContext.showSidebar && (!aiChatContext.isMobile || !isSmall)
@@ -152,16 +180,18 @@ export default function FullScreen() {
               name='social-leo-favicon-fullheight-color'
             />
             <div className={styles.railActions}>
-              <Button
-                fab
-                kind='plain-faint'
-                aria-label={searchButtonLabel}
-                title={searchButtonLabel}
-                onClick={openSidebarAndFocusFilter}
-                data-testid='collapsed-sidebar-search-button'
-              >
-                <Icon name='search' />
-              </Button>
+              {hasConversationHistory && (
+                <Button
+                  fab
+                  kind='plain-faint'
+                  aria-label={searchButtonLabel}
+                  title={searchButtonLabel}
+                  onClick={openSidebarAndFocusFilter}
+                  data-testid='collapsed-sidebar-search-button'
+                >
+                  <Icon name='search' />
+                </Button>
+              )}
               {canStartNewConversation && (
                 <Button
                   fab

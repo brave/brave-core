@@ -97,8 +97,9 @@
   }
 
   @media (max-width: 1024px) {
-    // Leave part of the page visible behind the drawer on narrow screens.
-    --navigation-width: 80vw;
+    // Cap the drawer width on wider narrow viewports while leaving at least
+    // 52px of the page visible on small screens.
+    --navigation-width: min(360px, calc(100vw - 52px));
     position: fixed;
     z-index: 2;
     box-shadow:

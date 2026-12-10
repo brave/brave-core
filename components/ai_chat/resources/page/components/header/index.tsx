@@ -220,18 +220,22 @@ export function NavigationHeader() {
   const { createNewConversation } = useActiveChat()
 
   const canStartNewConversation = useCanStartNewConversation()
-  const isMobile = useIsSmall() && aiChatContext.isMobile
+  const isSmall = useIsSmall()
+  const isMobile = isSmall && aiChatContext.isMobile
 
   return (
     <div className={classnames(styles.header, !isMobile && styles.navHeader)}>
-      {isMobile ? (
+      {isSmall ? (
         <>
           <Button
             fab
             kind='plain-faint'
+            aria-label={hideSidebarButtonLabel}
+            title={hideSidebarButtonLabel}
             onClick={aiChatContext.toggleSidebar}
+            data-testid='close-sidebar-button'
           >
-            <Icon name='hamburger-menu' />
+            <Icon name='close' />
           </Button>
           <div className={styles.logoBody}>
             <div className={styles.divider} />
