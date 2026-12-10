@@ -231,6 +231,62 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
   EXPECT_FALSE(FindLeoWorkspaceFileFrame(workspace, "impostor"));
 }
 
+// A file's script can't reach the network through WebRTC, which CSP's
+// connect-src doesn't cover: the service worker serves files with a
+// Connection-Allowlist that blocks it. The viewer, served without one, can
+// connect the same way, which shows the file's connection fails because of the
+// allowlist and not because WebRTC doesn't work here.
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
+                       FileCannotMakeWebRtcConnection) {
+  // Connects two peer connections to each other, evaluating to "connected" if
+  // both connect, or "blocked" if both fail.
+  static constexpr char kTryConnectJs[] = R"JS(
+      (async () => {
+        const pc1 = new RTCPeerConnection();
+        const pc2 = new RTCPeerConnection();
+        const settled = pc => new Promise(resolve => {
+          pc.oniceconnectionstatechange = () => {
+            if (['connected', 'completed', 'failed'].includes(
+                    pc.iceConnectionState)) {
+              resolve(pc.iceConnectionState !== 'failed');
+            }
+          };
+        });
+        const connected = Promise.all([settled(pc1), settled(pc2)]);
+        // A data channel makes the offer negotiate a transport.
+        pc1.createDataChannel('test');
+        pc1.onicecandidate = ({candidate}) => pc2.addIceCandidate(candidate);
+        pc2.onicecandidate = ({candidate}) => pc1.addIceCandidate(candidate);
+        await pc1.setLocalDescription(await pc1.createOffer());
+        await pc2.setRemoteDescription(pc1.localDescription);
+        await pc2.setLocalDescription(await pc2.createAnswer());
+        await pc1.setRemoteDescription(pc2.localDescription);
+        const [connected1, connected2] = await connected;
+        pc1.close();
+        pc2.close();
+        if (connected1 && connected2) {
+          return 'connected';
+        }
+        return !connected1 && !connected2 ? 'blocked' : 'inconsistent';
+      })()
+  )JS";
+
+  auto* content = CreateOpfsWorkspace();
+  CreateFile(content, "page.html", "<!doctype html><p>Hello, WebRTC</p>");
+  content::WebContents* web_contents = content->GetWebContentsForTesting();
+  DisplayFile(web_contents, content->page_url(), "viewer", "page.html");
+  content::RenderFrameHost* viewer =
+      content::ChildFrameAt(web_contents->GetPrimaryMainFrame(), 0);
+  ASSERT_TRUE(viewer);
+  content::RenderFrameHost* file = content::ChildFrameAt(viewer, 0);
+  ASSERT_TRUE(file);
+  ASSERT_EQ(ViewerURL(content->page_url()).Resolve("/page.html"),
+            file->GetLastCommittedURL());
+
+  EXPECT_EQ("connected", content::EvalJs(viewer, kTryConnectJs));
+  EXPECT_EQ("blocked", content::EvalJs(file, kTryConnectJs));
+}
+
 #if BUILDFLAG(ENABLE_PRINTING)
 // The workspace page asks the browser to print the file its named viewer
 // displays, and gets back that file, as laid out by Blink, as a PDF. The file
