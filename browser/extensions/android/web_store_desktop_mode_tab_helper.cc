@@ -7,8 +7,10 @@
 
 #include <string_view>
 
+#include "base/functional/callback_helpers.h"
 #include "base/strings/strcat.h"
 #include "brave/browser/extensions/android/brave_extension_management.h"
+#include "chrome/common/chrome_isolated_world_ids.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_entry.h"
@@ -48,6 +50,24 @@ bool IsWebStoreUrl(const GURL& url) {
           path.starts_with(base::StrCat({legacy_url.path(), "/"})));
 }
 
+// Android counterpart of brave_extension's webstore.ts. The store renders the
+// buttons as it loads, so this relabels both now and on later mutations. Only
+// the product name is replaced, as it isn't translated.
+constexpr char16_t kRelabelButtonsScript[] =
+    uR"js((() => {
+  const relabel = () => {
+    for (const button of document.querySelectorAll(
+        'div.webstore-test-button-label, button span[jsname]:not(:empty)')) {
+      if (button.textContent.includes('Chrome')) {
+        button.textContent = button.textContent.replace('Chrome', 'Brave')
+      }
+    }
+  }
+  relabel()
+  new MutationObserver(relabel).observe(
+      document, {attributes: true, childList: true, subtree: true})
+})())js";
+
 }  // namespace
 
 // static
@@ -75,6 +95,16 @@ void WebStoreDesktopModeTabHelper::DidStartNavigation(
   // for renderer-initiated navigations. That observer is added before this
   // one, so the value set here wins.
   navigation_handle->SetIsOverridingUserAgent(true);
+}
+
+void WebStoreDesktopModeTabHelper::PrimaryMainDocumentElementAvailable() {
+  content::RenderFrameHost* rfh = web_contents()->GetPrimaryMainFrame();
+  if (!IsWebStoreUrl(rfh->GetLastCommittedURL())) {
+    return;
+  }
+  rfh->ExecuteJavaScriptInIsolatedWorld(kRelabelButtonsScript,
+                                        base::DoNothing(),
+                                        ISOLATED_WORLD_ID_BRAVE_INTERNAL);
 }
 
 bool UpdateViewportMetaForWebStore(content::WebContents* web_contents,

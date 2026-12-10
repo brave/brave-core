@@ -112,6 +112,8 @@ class BraveWebStoreUserAgentBrowserTest : public ExtensionBrowserTest {
     embedded_test_server()->RegisterRequestHandler(base::BindRepeating(
         &BraveWebStoreUserAgentBrowserTest::RedirectLegacyWebStore,
         base::Unretained(this)));
+    embedded_test_server()->RegisterRequestHandler(
+        base::BindRepeating(&BraveWebStoreUserAgentBrowserTest::ServeButtons));
     EXPECT_TRUE(embedded_test_server()->Start());
   }
 
@@ -125,6 +127,7 @@ class BraveWebStoreUserAgentBrowserTest : public ExtensionBrowserTest {
  protected:
   static constexpr char kWebStoreHost[] = "chromewebstore.google.com";
   static constexpr char kLegacyWebStoreHost[] = "chrome.google.com";
+  static constexpr char kButtonsPath[] = "/buttons";
   static constexpr char kOtherUrl[] =
       "https://example.com/echoheader?User-Agent";
 
@@ -144,6 +147,32 @@ class BraveWebStoreUserAgentBrowserTest : public ExtensionBrowserTest {
     response->set_code(net::HTTP_MOVED_PERMANENTLY);
     response->AddCustomHeader("Location", WebStoreUrl().spec());
     return response;
+  }
+
+  static GURL WebStoreButtonsUrl() {
+    return GURL(base::StrCat({url::kHttpsScheme, url::kStandardSchemeSeparator,
+                              kWebStoreHost, kButtonsPath}));
+  }
+
+  // Mirrors the store's markup for its install and uninstall buttons.
+  static std::unique_ptr<net::test_server::HttpResponse> ServeButtons(
+      const net::test_server::HttpRequest& request) {
+    if (request.relative_url != kButtonsPath) {
+      return nullptr;
+    }
+    auto response = std::make_unique<net::test_server::BasicHttpResponse>();
+    response->set_content_type("text/html");
+    response->set_content(
+        "<button><span jsname=\"add\">Add to Chrome</span></button>"
+        "<button><span jsname=\"remove\">Remove from Chrome</span></button>");
+    return response;
+  }
+
+  static std::string ButtonLabels(content::WebContents* web_contents) {
+    return content::EvalJs(web_contents,
+                           "[...document.querySelectorAll('span')]"
+                           ".map(span => span.textContent).join(',')")
+        .ExtractString();
   }
 
   // The tab's override is the "Desktop site" User-Agent.
@@ -239,6 +268,13 @@ IN_PROC_BROWSER_TEST_F(BraveWebStoreUserAgentBrowserTest,
   EXPECT_FALSE(web_contents->GetOrCreateWebPreferences().viewport_meta_enabled);
 }
 
+IN_PROC_BROWSER_TEST_F(BraveWebStoreUserAgentBrowserTest,
+                       RelabelsWebStoreButtons) {
+  content::WebContents* web_contents = GetActiveWebContents();
+  ASSERT_TRUE(NavigateToURL(web_contents, WebStoreButtonsUrl()));
+  EXPECT_EQ("Add to Brave,Remove from Brave", ButtonLabels(web_contents));
+}
+
 class BraveWebStoreUserAgentDisabledBrowserTest
     : public BraveWebStoreUserAgentBrowserTest {
  public:
@@ -262,6 +298,13 @@ IN_PROC_BROWSER_TEST_F(BraveWebStoreUserAgentDisabledBrowserTest,
   ASSERT_TRUE(content::NavigateToURLFromRenderer(web_contents, WebStoreUrl()));
   EXPECT_EQ(DesktopUserAgent(web_contents), GetUserAgent(web_contents));
   EXPECT_FALSE(web_contents->GetOrCreateWebPreferences().viewport_meta_enabled);
+}
+
+IN_PROC_BROWSER_TEST_F(BraveWebStoreUserAgentDisabledBrowserTest,
+                       KeepsWebStoreButtonLabels) {
+  content::WebContents* web_contents = GetActiveWebContents();
+  ASSERT_TRUE(NavigateToURL(web_contents, WebStoreButtonsUrl()));
+  EXPECT_EQ("Add to Chrome,Remove from Chrome", ButtonLabels(web_contents));
 }
 
 IN_PROC_BROWSER_TEST_F(BraveExtensionManagementAndroidDisabledBrowserTest,

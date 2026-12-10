@@ -28,7 +28,8 @@ namespace extensions {
 // The Chrome Web Store only offers installs to desktop UAs, so this requests
 // it in desktop mode, as the "Desktop site" menu item would. The UA can only be
 // chosen when a navigation starts, so this covers navigations that start at the
-// store or its known aliases, not ones that redirect into it.
+// store or its known aliases, not ones that redirect into it. It also relabels
+// the store's "Chrome" buttons as "Brave".
 class WebStoreDesktopModeTabHelper : public tabs::ContentsObservingTabFeature {
  public:
   // Returns null when Android extensions are not allowed.
@@ -45,6 +46,7 @@ class WebStoreDesktopModeTabHelper : public tabs::ContentsObservingTabFeature {
   // content::WebContentsObserver:
   void DidStartNavigation(
       content::NavigationHandle* navigation_handle) override;
+  void PrimaryMainDocumentElementAvailable() override;
 };
 
 // Keeps the store's mobile viewport, which desktop mode turns off. Returns
