@@ -7,6 +7,7 @@
 
 #include <utility>
 
+#include "base/callback_list.h"
 #include "base/check.h"
 #include "base/check_deref.h"
 #include "base/functional/bind.h"
@@ -46,6 +47,11 @@ class PeekControllerImpl::Peek : public PeekContents::Delegate,
                                                std::move(contents));
     CreateWidget();
     view_->SetWebContents(contents_->web_contents());
+    // A Peek belongs to its tab, so it goes when the tab is closed or moved to
+    // another window.
+    source_tab_detach_subscription_ =
+        source_tab.RegisterWillDetach(base::BindRepeating(
+            &Peek::OnSourceTabWillDetach, base::Unretained(this)));
   }
   Peek(const Peek&) = delete;
   Peek& operator=(const Peek&) = delete;
@@ -77,6 +83,14 @@ class PeekControllerImpl::Peek : public PeekContents::Delegate,
     }
     widget_->Show();
     view_->FocusContents();
+  }
+
+  void Hide() {
+    if (!IsVisible()) {
+      return;
+    }
+    widget_->Hide();
+    paint_as_active_lock_.reset();
   }
 
   void UpdateBounds() {
@@ -151,6 +165,11 @@ class PeekControllerImpl::Peek : public PeekContents::Delegate,
     PostControllerTask(&PeekControllerImpl::ClosePeek);
   }
 
+  void OnSourceTabWillDetach(tabs::TabInterface* tab,
+                             tabs::TabInterface::DetachReason reason) {
+    controller_->ClosePeek(*this);
+  }
+
   const raw_ref<PeekControllerImpl> controller_;
   const raw_ref<tabs::TabInterface> source_tab_;
 
@@ -160,6 +179,8 @@ class PeekControllerImpl::Peek : public PeekContents::Delegate,
   std::unique_ptr<views::Widget> widget_;
 
   raw_ptr<PeekView> view_ = nullptr;
+
+  base::CallbackListSubscription source_tab_detach_subscription_;
   base::WeakPtrFactory<Peek> weak_factory_{this};
 };
 
@@ -174,11 +195,19 @@ PeekControllerImpl::PeekControllerImpl(BrowserWindowInterface& browser,
 PeekControllerImpl::~PeekControllerImpl() = default;
 
 PeekView* PeekControllerImpl::peek_view_for_testing() {
-  return peek_ ? peek_->view() : nullptr;
+  auto* peek = GetActivePeek();
+  return peek ? peek->view() : nullptr;
 }
 
 views::Widget* PeekControllerImpl::widget_for_testing() {
-  return peek_ ? peek_->widget() : nullptr;
+  auto* peek = GetActivePeek();
+  return peek ? peek->widget() : nullptr;
+}
+
+content::WebContents* PeekControllerImpl::GetWebContentsForTesting(
+    tabs::TabInterface& tab) {
+  Peek* peek = FindPeek(tab);
+  return peek ? peek->web_contents() : nullptr;
 }
 
 bool PeekControllerImpl::CanOpenFrom(content::WebContents* source) {
@@ -223,9 +252,16 @@ bool PeekControllerImpl::Open(content::WebContents& source,
 
   content::WebContents* raw_contents = contents.get();
 
-  // One Peek at a time, so opening another replaces it.
-  peek_ = std::make_unique<Peek>(*this, source_tab, std::move(contents));
-  peek_->Show(/*animate=*/true);
+  // A tab has one Peek, so opening another replaces it.
+  if (Peek* existing = FindPeek(source_tab)) {
+    ClosePeek(*existing);
+  }
+
+  Peek& peek = *peeks_.emplace_back(
+      std::make_unique<Peek>(*this, source_tab, std::move(contents)));
+  if (source_tab.IsActivated()) {
+    peek.Show(/*animate=*/true);
+  }
 
   // Keeps the initiator origin, so SameSite cookies and fetch metadata treat
   // this like a link click rather than a browser-initiated navigation.
@@ -237,17 +273,18 @@ bool PeekControllerImpl::Open(content::WebContents& source,
 }
 
 void PeekControllerImpl::Close() {
-  if (peek_) {
-    ClosePeek(*peek_);
+  if (auto* peek = GetActivePeek()) {
+    ClosePeek(*peek);
   }
 }
 
 bool PeekControllerImpl::IsShowing() const {
-  return !!peek_;
+  return GetActivePeek();
 }
 
 content::WebContents* PeekControllerImpl::GetWebContents() {
-  return peek_ ? peek_->web_contents() : nullptr;
+  auto* peek = GetActivePeek();
+  return peek ? peek->web_contents() : nullptr;
 }
 
 void PeekControllerImpl::OnTabStripModelChanged(
@@ -255,33 +292,68 @@ void PeekControllerImpl::OnTabStripModelChanged(
     const TabStripModelChange& change,
     const TabStripSelectionChange& selection) {
   if (selection.active_tab_changed()) {
-    // A Peek goes when its tab is deactivated.
-    peek_.reset();
+    UpdateVisibility();
   }
 }
 
 void PeekControllerImpl::OnViewBoundsChanged(views::View* observed_view) {
-  if (peek_) {
-    peek_->UpdateBounds();
+  if (auto* peek = GetActivePeek()) {
+    peek->UpdateBounds();
   }
 }
 
 void PeekControllerImpl::OnViewIsDeleting(views::View* observed_view) {
   contents_area_observation_.Reset();
-  peek_.reset();
+  peeks_.clear();
 }
 
 void PeekControllerImpl::OnWidgetBoundsChanged(views::Widget* widget,
                                                const gfx::Rect& new_bounds) {
-  if (peek_) {
-    peek_->UpdateBounds();
+  if (auto* peek = GetActivePeek()) {
+    peek->UpdateBounds();
+  }
+}
+
+PeekControllerImpl::Peek* PeekControllerImpl::GetActivePeek() const {
+  tabs::TabInterface* active_tab = browser_->GetTabStripModel()->GetActiveTab();
+  return active_tab ? FindPeek(*active_tab) : nullptr;
+}
+
+PeekControllerImpl::Peek* PeekControllerImpl::FindPeek(
+    const tabs::TabInterface& source_tab) const {
+  for (const auto& peek : peeks_) {
+    if (&peek->source_tab() == &source_tab) {
+      return peek.get();
+    }
+  }
+  return nullptr;
+}
+
+PeekControllerImpl::Peek* PeekControllerImpl::FindPeek(
+    const content::WebContents& peek_contents) const {
+  for (const auto& peek : peeks_) {
+    if (peek->web_contents() == &peek_contents) {
+      return peek.get();
+    }
+  }
+  return nullptr;
+}
+
+void PeekControllerImpl::UpdateVisibility() {
+  Peek* active_peek = GetActivePeek();
+  // Hide first, so two cards are never shown at once.
+  for (const auto& peek : peeks_) {
+    if (peek.get() != active_peek) {
+      peek->Hide();
+    }
+  }
+  if (active_peek) {
+    active_peek->Show(/*animate=*/false);
   }
 }
 
 void PeekControllerImpl::ClosePeek(Peek& peek) {
-  if (peek_.get() == &peek) {
-    peek_.reset();
-  }
+  std::erase_if(peeks_, [&](const auto& p) { return p.get() == &peek; });
 }
 
 gfx::Rect PeekControllerImpl::GetTargetBoundsInScreen() const {
