@@ -6,6 +6,7 @@
 #include "build/build_config.h"
 
 #if BUILDFLAG(IS_ANDROID)
+#include "chrome/browser/autofill/android/android_autofill_availability_status.h"
 #include "components/prefs/android/pref_service_android.h"
 
 // Include both JNI headers. The original defines a static function with a full
