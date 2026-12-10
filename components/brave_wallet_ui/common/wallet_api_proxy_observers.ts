@@ -10,6 +10,7 @@ import { Store } from './async/types'
 // redux
 import * as WalletActions from './actions/wallet_actions'
 import { walletApi } from './slices/api.slice'
+import { PanelActions } from '../panel/actions'
 
 // utils
 import { makeSerializableTransaction } from '../utils/model-serialization-utils'
@@ -226,6 +227,9 @@ export function makePanelHandlerObserver(store: Store) {
       }
       lastKnownActivePanelOrigin = originInfo
       store.dispatch(walletApi.util.invalidateTags(['ActivePanelOrigin']))
+    },
+    onOccludedChanged: function (occluded) {
+      store.dispatch(PanelActions.occlusionChanged(occluded))
     },
   })
 }

@@ -19,6 +19,7 @@ import walletReducer from '../common/slices/wallet.slice'
 import pageReducer from '../page/reducers/page_reducer'
 import accountsTabReducer from '../page/reducers/accounts-tab-reducer'
 import { panelReducer } from './slices/panel.slice'
+import { PanelActions } from './actions'
 import { uiReducer, defaultUIState } from '../common/slices/ui.slice'
 
 // utils
@@ -67,6 +68,9 @@ proxy.addBraveWalletServiceObserver(makeBraveWalletServiceObserver(store))
 proxy.panelHandler.addObserver(
   makePanelHandlerObserver(store).$.bindNewPipeAndPassRemote(),
 )
+proxy.panelHandler.getOccluded().then(({ occluded }) => {
+  store.dispatch(PanelActions.occlusionLoaded(occluded))
+})
 proxy.addBraveWalletServiceTokenObserver(
   makeBraveWalletServiceTokenObserver(store),
 )

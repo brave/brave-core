@@ -11,11 +11,13 @@
 
 #include "base/check.h"
 #include "base/check_deref.h"
+#include "base/functional/bind.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/memory/weak_ptr.h"
 #include "brave/browser/brave_wallet/brave_wallet_context_utils.h"
 #include "brave/browser/ui/views/toolbar/wallet_button.h"
+#include "brave/browser/ui/wallet_panel_occlusion_detector.h"
 #include "brave/browser/ui/webui/brave_wallet/wallet_panel/wallet_panel_ui.h"
 #include "chrome/browser/file_select_helper.h"
 #include "chrome/browser/picture_in_picture/picture_in_picture_occlusion_observer.h"
@@ -28,6 +30,8 @@
 #include "chrome/browser/ui/views/frame/top_container_view.h"
 #include "components/grit/brave_components_strings.h"
 #include "content/public/browser/web_contents.h"
+#include "content/public/browser/web_ui.h"
+#include "content/public/browser/web_ui_controller.h"
 #include "ui/base/metadata/metadata_header_macros.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/views/controls/webview/webview.h"
@@ -72,10 +76,28 @@ class WalletWebUIBubbleDialogView : public WebUIBubbleDialogView,
   void AddedToWidget() override {
     WebUIBubbleDialogView::AddedToWidget();
     occlusion_observation_.Observe(GetWidget());
+    popup_occlusion_detector_ = std::make_unique<WalletPanelOcclusionDetector>(
+        GetWidget(), base::BindRepeating(
+                         &WalletWebUIBubbleDialogView::OnPopupOcclusionChanged,
+                         base::Unretained(this)));
+  }
+
+  // WebUIContentsWrapper::Host:
+  void ShowUI() override {
+    WebUIBubbleDialogView::ShowUI();
+    // The panel can only be covered once it is visible. The WebUI exists by
+    // now, so it can be told about a window that is already over the panel.
+    if (popup_occlusion_detector_) {
+      popup_occlusion_detector_->Update();
+    }
+    ReportOcclusion();
   }
 
   // PictureInPictureOcclusionObserver:
   void OnOcclusionStateChanged(bool occluded) override {
+    picture_in_picture_occluded_ = occluded;
+    ReportOcclusion();
+
     auto* web_contents = web_view()->GetWebContents();
     if (!web_contents) {
       return;
@@ -88,6 +110,23 @@ class WalletWebUIBubbleDialogView : public WebUIBubbleDialogView,
   }
 
  private:
+  void OnPopupOcclusionChanged(bool occluded) { ReportOcclusion(); }
+
+  // Lets the panel know whether it is covered, so it can ask the user to
+  // confirm before showing a request they may not have been able to see.
+  void ReportOcclusion() {
+    auto* web_contents = web_view() ? web_view()->GetWebContents() : nullptr;
+    auto* web_ui = web_contents ? web_contents->GetWebUI() : nullptr;
+    auto* controller = web_ui ? web_ui->GetController() : nullptr;
+    auto* panel = controller ? controller->GetAs<WalletPanelUI>() : nullptr;
+    if (!panel) {
+      return;
+    }
+    panel->SetOccluded(
+        picture_in_picture_occluded_ ||
+        (popup_occlusion_detector_ && popup_occlusion_detector_->occluded()));
+  }
+
   // WidgetObserver:
   void OnWidgetTreeActivated(views::Widget* root_widget,
                              views::Widget* active_widget) override {
@@ -104,6 +143,10 @@ class WalletWebUIBubbleDialogView : public WebUIBubbleDialogView,
 
   std::optional<content::WebContents::ScopedIgnoreInputEvents>
       ignore_input_events_;
+
+  bool picture_in_picture_occluded_ = false;
+  // Covers popups, which `occlusion_observation_` does not know about.
+  std::unique_ptr<WalletPanelOcclusionDetector> popup_occlusion_detector_;
 
   ScopedPictureInPictureOcclusionObservation occlusion_observation_{this};
 
