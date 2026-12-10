@@ -198,9 +198,6 @@
   <message name="IDS_BRAVE_NEWS_NEWS_PEEK" desc="The 'News' heading for the peeking card" formatter_data="webui=BraveNews">
     News
   </message>
-  <message name="IDS_BRAVE_NEWS_FOR_YOU_FEED" desc="The heading for For You feed" formatter_data="webui=BraveNews">
-    For You
-  </message>
   <message name="IDS_BRAVE_NEWS_FOLLOWING_FEED" desc="The heading for Following feed" formatter_data="webui=BraveNews">
     Following
   </message>
