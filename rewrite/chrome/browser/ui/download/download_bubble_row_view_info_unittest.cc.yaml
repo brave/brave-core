@@ -1,0 +1,14 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Add DELETE_LOCAL_FILE to the expected commands elements.
+
+      Brave adds a DELETE_LOCAL_FILE quick action, so expect it alongside
+      OPEN_WHEN_COMPLETE.
+    regex:
+      re_pattern: '(UnorderedElementsAre\([^;]*?DownloadCommands::Command::OPEN_WHEN_COMPLETE)\)'
+      replace: \1, DownloadCommands::Command::DELETE_LOCAL_FILE)

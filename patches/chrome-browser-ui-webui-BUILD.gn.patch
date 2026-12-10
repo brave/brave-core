@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
-index 18acd1f5e577f151c167e20f968e49c72de33cbd..936af20c566193497b5110ac1dd4e1ee47ea43f5 100644
+index 18acd1f5e577f151c167e20f968e49c72de33cbd..c256cf41902b60ad4781f5e03a52a4376f681743 100644
 --- a/chrome/browser/ui/webui/BUILD.gn
 +++ b/chrome/browser/ui/webui/BUILD.gn
 @@ -316,6 +316,8 @@ source_set("configs") {
@@ -20,3 +20,11 @@ index 18acd1f5e577f151c167e20f968e49c72de33cbd..936af20c566193497b5110ac1dd4e1ee
    source_set("favicon_source") {
      sources = [ "favicon_source.cc" ]
      public = [ "favicon_source.h" ]
+@@ -885,6 +887,7 @@ if (!is_android) {
+     public = [ "policy_indicator_localized_strings_provider.h" ]
+     public_deps = [ "//content/public/browser" ]
+     deps = [
++      "//brave/app:brave_generated_resources_grit",
+       "//chrome/app:generated_resources",
+       "//ui/base",
+       "//ui/webui",

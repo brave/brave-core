@@ -1,0 +1,18 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Include Brave specific header includes
+    add_include:
+      header:
+        - brave/grit/brave_generated_resources.h
+
+  - description: |-
+      Brave does not let the first run experience rename the profile to
+      "Work" (see first_run_service.cc.yaml), so expect the default profile
+      name instead.
+    regex:
+      pattern: 'IDS_SIGNIN_DICE_WEB_INTERCEPT_ENTERPRISE_PROFILE_NAME'
+      replace: 'IDS_PROFILE_MENU_BRAVE_PLACEHOLDER_PROFILE_NAME'

@@ -1,0 +1,67 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Include Brave specific header includes
+    add_include:
+      header:
+        - brave/app/brave_command_ids.h
+        - brave/browser/ui/commander/commander_service.h
+        - brave/components/tor/buildflags/buildflags.h
+        - brave/grit/brave_generated_resources.h
+        - components/grit/brave_components_strings.h
+
+  - description: |-
+      Insert "New Private Window with Tor" in the "File" menu, before
+      "Reopen Closed Tabs".
+    add_before_line:
+      line: 'Item(IDS_REOPEN_CLOSED_TABS_MAC)'
+      code: |-
+        Item(IDS_NEW_OFFTHERECORD_WINDOW_TOR).command_id(IDC_NEW_OFFTHERECORD_WINDOW_TOR).remove_if(!BUILDFLAG(ENABLE_TOR)),
+
+  - description: Insert "Report Broken Site" in the "Help" menu, before "Help".
+    add_before_line:
+      line: 'items.push_back(Item(IDS_HELP_MAC)'
+      code: |-
+        items.push_back(Item(IDS_REPORT_BROKEN_SITE_MAC).command_id(IDC_SHOW_BRAVE_WEBCOMPAT_REPORTER));
+
+  - description: Insert "Copy Clean Link" before "Paste".
+    add_before_line:
+      line: 'Item(IDS_PASTE_MAC)'
+      code: |-
+        Item(IDS_COPY_CLEAN_LINK).command_id(IDC_COPY_CLEAN_LINK).target(app_delegate),
+
+  - description: Insert "Mute Tab" before "Mute Site".
+    add_before_line:
+      line: 'Item(IDS_MUTE_SITE_MAC)'
+      code: |-
+        Item(IDS_MUTE_TAB_MAC).command_id(IDC_TOGGLE_TAB_MUTE),
+
+  - description: Insert "Close Duplicate Tabs" before "Close Other Tabs".
+    add_before_line:
+      line: 'Item(IDS_TAB_CXMENU_CLOSEOTHERTABS)'
+      code: |-
+        Item(IDS_TAB_CXMENU_CLOSE_DUPLICATE_TABS).command_id(IDC_CLOSE_DUPLICATE_TABS),
+
+  - description: Insert the Commander item right before the media router item.
+    add_before_line:
+      line: 'Item(IDS_MEDIA_ROUTER_MENU_ITEM_TITLE)'
+      code: |-
+        Item(IDS_IDC_COMMANDER).command_id(IDC_COMMANDER).remove_if(is_pwa || !commander::IsEnabled()),
+
+  - description: Remove "Always Show Google Lens Shortcut".
+    regex:
+      re_pattern: '(\.command_id\(IDC_SHOW_GOOGLE_LENS_SHORTCUT\))'
+      replace: '\1.remove_if(true)'
+
+  - description: Remove "Always Show AI Mode".
+    regex:
+      re_pattern: '(\.command_id\(IDC_SHOW_AI_MODE_OMNIBOX_BUTTON\))'
+      replace: '\1.remove_if(true)'
+
+  - description: Remove "Show Search Shortcuts".
+    regex:
+      re_pattern: '(\.command_id\(IDC_SHOW_SEARCH_TOOLS\))'
+      replace: '\1.remove_if(true)'

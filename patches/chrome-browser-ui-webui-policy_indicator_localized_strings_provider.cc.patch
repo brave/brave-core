@@ -1,0 +1,21 @@
+diff --git a/chrome/browser/ui/webui/policy_indicator_localized_strings_provider.cc b/chrome/browser/ui/webui/policy_indicator_localized_strings_provider.cc
+index 4e5a771a784b2b599c437328e9d4e2c4734d93c2..8df0276c5c3eec2f3be74083c69e2c5f5a846dd0 100644
+--- a/chrome/browser/ui/webui/policy_indicator_localized_strings_provider.cc
++++ b/chrome/browser/ui/webui/policy_indicator_localized_strings_provider.cc
+@@ -4,6 +4,7 @@
+ 
+ #include "chrome/browser/ui/webui/policy_indicator_localized_strings_provider.h"
+ 
++#include "brave/grit/brave_generated_resources.h"
+ #include "build/build_config.h"
+ #include "chrome/grit/generated_resources.h"
+ #include "content/public/browser/web_ui_data_source.h"
+@@ -19,7 +20,7 @@ namespace policy_indicator {
+ void AddLocalizedStrings(content::WebUIDataSource* html_source) {
+   static constexpr webui::LocalizedString kLocalizedStrings[] = {
+ #if !BUILDFLAG(IS_CHROMEOS)
+-      {"controlledSettingPolicy", IDS_SETTINGS_ACCOUNT_SYNC_DISABLED},
++      {"controlledSettingPolicy", IDS_BRAVE_CONTROLLED_SETTING_POLICY},
+ #endif
+       {"controlledSettingRecommendedMatches",
+        IDS_CONTROLLED_SETTING_RECOMMENDED},
