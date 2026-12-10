@@ -43,6 +43,23 @@ substitutions:
               if (BraveIsScheduledForCleanup(url, profile_)) {
                 continue;
               }
+  - description: |-
+      Tolerate tab groups whose tabs were all skipped during restore.
+
+      When every tab in a group was skipped (e.g. because they are all
+      scheduled for ephemeral storage cleanup), no entry is added to
+      `new_group_ids` for that group, so the `at()` lookup below would
+      CHECK-crash. Skip the group instead.
+    regex:
+      re_pattern: >-
+        const tab_groups::TabGroupId& new_tab_group_id =\s*\n\s*new_group_ids\.at\(session_tab_group->id\);
+      replace: |-
+        auto new_group_id_it = new_group_ids.find(session_tab_group->id);
+              if (new_group_id_it == new_group_ids.end()) {
+                continue;
+              }
+              const tab_groups::TabGroupId& new_tab_group_id =
+                  new_group_id_it->second;
   - description: 'Modify navigation params before Navigate call for startup tab'
     regex:
       pattern: 'Navigate(&params);'
