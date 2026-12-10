@@ -37,9 +37,9 @@
 
 namespace {
 
-// Rules matching youtu.be / youtube.com watch URLs, stripping the tracking
-// parameters below. Mirrors the clipboard clean-link test so both JS surfaces
-// share one policy.
+// Rules matching youtu.be / youtube.com watch URLs, stripping the `si`
+// parameter. Mirrors the clipboard clean-link test so both JS surfaces share
+// one policy.
 constexpr char kYoutubeRules[] = R"json(
     [{
         "include": [
@@ -79,7 +79,8 @@ constexpr char kShareScript[] = R"js(
 // Exercises the Web Share clean-link hook end-to-end: navigator.share() hands a
 // page-supplied URL to ShareServiceImpl::Share, which (via the chromium_src
 // shadow) runs it through brave::SanitizeURLForJsApi before forwarding it to
-// the platform share operation. The platform test callbacks below hand us that
+// the platform share operation. `OnMacShare`, registered through
+// SharingServiceOperation::SetSharePickerCallbackForTesting, receives that
 // final URL so we can assert whether it was sanitized.
 class ShareServiceSanitizerBrowserTestBase : public InProcessBrowserTest {
  public:

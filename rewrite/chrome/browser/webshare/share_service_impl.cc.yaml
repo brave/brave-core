@@ -12,7 +12,7 @@ substitutions:
       reusing brave::SanitizeURLForJsApi from the
       //brave/browser/url_sanitizer target. The original share_url is kept for
       the upstream scheme/bad-message validation; only the value forwarded to
-      the platform share operation is replaced below.
+      the platform share operation is replaced in both RunShareOperation calls.
     preempt_function_impl:
       function_name: ShareServiceImpl::Share
       code: |-
@@ -35,7 +35,7 @@ substitutions:
       replace: '\1sanitized_share_url'
 
   - description: |-
-      Include what the substitution above uses.
+      Include the header that declares brave::SanitizeURLForJsApi.
     add_include:
       header:
         - brave/browser/url_sanitizer/url_sanitizer_js_helper.h
