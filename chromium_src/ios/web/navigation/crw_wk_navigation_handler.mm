@@ -8,8 +8,38 @@
 #import <Foundation/Foundation.h>
 #import <WebKit/WebKit.h>
 
+#include "ios/components/webui/web_ui_url_constants.h"
 #include "ios/web/common/user_agent.h"
 #import "ios/web/public/web_client.h"
+#import "ios/web/util/wk_security_origin_util.h"
+#include "url/gurl.h"
+#include "url/origin.h"
+
+namespace {
+
+// Both helpers are used by the crw_wk_navigation_handler.mm plaster, so they
+// are defined ahead of the include below.
+
+// Whether `action` targets a subframe (a nil `targetFrame` is a new window)
+// and `url` is a chrome-untrusted:// page.
+bool BraveIsUntrustedSubframeNavigation(WKNavigationAction* action,
+                                        const GURL& url) {
+  return action.targetFrame && !action.targetFrame.mainFrame &&
+         url.SchemeIs(kChromeUIUntrustedScheme);
+}
+
+// Whether `action` is such a navigation, started by a frame that isn't WebUI.
+// An opaque or missing source origin counts as not WebUI.
+bool BraveIsUntrustedSubframeNavigationFromWebContent(
+    WKNavigationAction* action,
+    const GURL& url) {
+  return BraveIsUntrustedSubframeNavigation(action, url) &&
+         !web::GetWebClient()->IsAppSpecificURL(
+             web::OriginWithWKSecurityOrigin(action.sourceFrame.securityOrigin)
+                 .GetURL());
+}
+
+}  // namespace
 
 #include <ios/web/navigation/crw_wk_navigation_handler.mm>
 
