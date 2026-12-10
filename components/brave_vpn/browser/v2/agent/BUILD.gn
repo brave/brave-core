@@ -30,17 +30,14 @@ static_library("agent") {
     "//base",
     "//brave/components/brave_vpn/common/buildflags",
     "//brave/components/brave_vpn/common/mojom:agent",
+    "//brave/components/brave_vpn/common/v2:client",
     "//brave/components/brave_vpn/common/v2:common",
     "//mojo/public/cpp/bindings",
     "//mojo/public/cpp/platform",
     "//mojo/public/cpp/system",
-    "//net",
   ]
 
-  deps = [
-    "//brave/components/brave_vpn/common/v2:branding_buildflags",
-    "//components/named_mojo_ipc_server",
-  ]
+  deps = [ "//brave/components/brave_vpn/common/v2:branding_buildflags" ]
 }
 
 source_set("test_support") {

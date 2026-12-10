@@ -15,6 +15,7 @@
 #include "base/location.h"
 #include "base/strings/strcat.h"
 #include "base/task/sequenced_task_runner.h"
+#include "brave/components/brave_vpn/common/v2/server_process_identity.h"
 #include "brave/components/brave_vpn/common/v2/test/fake_server_process_identity.h"
 #include "build/build_config.h"
 
@@ -212,11 +213,7 @@ void FakeAgent::OnProviderDisconnected() {
 std::optional<mojo::NamedPlatformChannel::ServerName>
 FakeAgent::GetServerName() {
   // Deliberately no sequence check: runs on the thread pool. The name is never
-  // looked up - Connect() ignores it - so its only job is to be present or
-  // absent.
-  if (!server_name_available_.load()) {
-    return std::nullopt;
-  }
+  // looked up - Connect() ignores it - so its only job is to be present.
   return mojo::NamedPlatformChannel::ServerName(kFakeServerName);
 }
 
@@ -224,18 +221,15 @@ std::optional<AgentClient::Transport> FakeAgent::Connect(
     scoped_refptr<base::SequencedTaskRunner> agent_task_runner,
     const mojo::NamedPlatformChannel::ServerName& server_name) {
   // Deliberately no sequence check: this runs on the thread pool, like the
-  // production connector. Touches only the atomics and the fake identity it
-  // builds from them.
+  // production connector. Touches only the atomics and what it creates.
   connect_attempts_.fetch_add(1);
   if (transport_fails_.load()) {
     return std::nullopt;
   }
 
   AgentClient::Transport transport;
-  if (const std::optional<ServerProcessIdentity::VerificationResult> result =
-          identity_result_.load()) {
-    transport.identity = std::make_unique<FakeServerProcessIdentity>(*result);
-  }
+  transport.identity = std::make_unique<FakeServerProcessIdentity>(
+      ServerProcessIdentity::VerificationResult::kAccepted);
 
   // Stands in for a connected channel plus an accepted invitation. Created here
   // rather than on the agent's sequence so that the handle reaches the client

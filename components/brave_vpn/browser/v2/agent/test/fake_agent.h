@@ -21,7 +21,6 @@
 #include "base/thread_annotations.h"
 #include "brave/components/brave_vpn/browser/v2/agent/agent_client.h"
 #include "brave/components/brave_vpn/common/mojom/browser_agent.mojom.h"
-#include "brave/components/brave_vpn/common/v2/server_process_identity.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
 #include "mojo/public/cpp/bindings/receiver_set.h"
@@ -78,7 +77,7 @@ class FakeBrowserHost : public mojom::BrowserHost {
 // pipe - the handshake, refusals, retries, teardown - runs the real code on
 // real mojo pipes; the transport itself is the part this does not cover. The
 // caller should construct this on the sequence the client will live on and call
-// everything from there, except the three knobs marked as read off-sequence.
+// everything from there, except the knob marked as read off-sequence.
 class FakeAgent : public brave_vpn::mojom::BrowserHostProvider {
  public:
   FakeAgent();
@@ -91,24 +90,9 @@ class FakeAgent : public brave_vpn::mojom::BrowserHostProvider {
   AgentClient::ServerNameProvider GetServerNameProvider();
   AgentClient::Connector GetConnector();
 
-  // Whether a server name can be resolved at all; "false" models a session the
-  // agent cannot be reached in on any attempt which the client treats as
-  // terminal rather than retryable. Read off-sequence.
-  void set_server_name_available(bool available) {
-    server_name_available_.store(available);
-  }
-
   // Whether the transport can be established; "false" models an agent that is
   // not running, which the client retries. Read off-sequence.
   void set_transport_fails(bool fails) { transport_fails_.store(fails); }
-
-  // What the client's verification of this agent answers, or null to model a
-  // transport that comes up with no identity to verify against. Read
-  // off-sequence.
-  void set_identity_result(
-      std::optional<ServerProcessIdentity::VerificationResult> result) {
-    identity_result_.store(result);
-  }
 
   // The reply to Initialize(), or nullopt to withhold it: an agent that takes
   // the connection and goes quiet before the handshake gets anywhere. Defaults
@@ -146,8 +130,8 @@ class FakeAgent : public brave_vpn::mojom::BrowserHostProvider {
   // the agent process exiting.
   void CloseAllConnections();
 
-  // Attempts to establish the transport, including ones failed by the knobs
-  // above. Updated off-sequence.
+  // Attempts to establish the transport, including ones failed by the knob
+  // set_transport_fails(). Updated off-sequence.
   int connect_attempts() const { return connect_attempts_.load(); }
 
   // Calls to Initialize() across all connections.
@@ -209,10 +193,7 @@ class FakeAgent : public brave_vpn::mojom::BrowserHostProvider {
   void KeepSession(mojo::PendingRemote<mojom::BrowserEndpoint> browser_endpoint,
                    mojo::PendingReceiver<mojom::BrowserHost> host);
 
-  std::atomic<bool> server_name_available_{true};
   std::atomic<bool> transport_fails_{false};
-  std::atomic<std::optional<ServerProcessIdentity::VerificationResult>>
-      identity_result_{ServerProcessIdentity::VerificationResult::kAccepted};
   std::atomic<int> connect_attempts_{0};
 
   // Receiver ids that completed a successful Initialize(). The real agent
