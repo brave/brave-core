@@ -28,6 +28,7 @@
 #include "components/prefs/pref_service.h"
 #include "content/public/test/browser_test.h"
 #include "ui/gfx/canvas.h"
+#include "ui/gfx/geometry/rounded_corners_f.h"
 #include "ui/linux/fake_linux_ui.h"
 #include "ui/linux/linux_ui_getter.h"
 #include "ui/linux/nav_button_provider.h"
@@ -58,7 +59,7 @@ class FakeNavButtonProvider : public ui::NavButtonProvider {
 // lets the test verify the fix without requiring a real GTK environment.
 class FakeWindowFrameProvider : public ui::WindowFrameProvider {
  public:
-  int GetTopCornerRadiusDip() override { return 0; }
+  gfx::RoundedCornersF GetCornerRadiiDip() override { return {}; }
   bool IsTopFrameTranslucent() override { return false; }
   gfx::Insets GetFrameThicknessDip() override { return {}; }
   void PaintWindowFrame(gfx::Canvas*,
