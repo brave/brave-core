@@ -32,6 +32,24 @@ substitutions:
       class_name: TabHoverCardBubbleView
       friend_type: class BraveTabCardView
 
+  - description: |-
+      Use the tab border radius for the hover card corners.
+
+      Brave keeps Emphasis::kHigh at 4 for the Linux window corners, so the
+      hover card matches the tab radius instead. Initializing the member here
+      ensures every reader sees it, including the constructor's early
+      set_corner_radius(corner_radius_) call that configures the bubble frame.
+    regex:
+      re_pattern:
+        '(int corner_radius_
+        =)\s*ChromeLayoutProvider::Get\(\)->GetCornerRadiusMetric\(\s*views::Emphasis::kHigh\)'
+      replace: '\1 tabs::kTabBorderRadius'
+
+  - description: Include what the substitution above uses.
+    add_include:
+      header:
+        - chrome/browser/ui/layout_constants.h
+
   - description: |
       Rename the class so the Brave subclass can reuse the name.
 

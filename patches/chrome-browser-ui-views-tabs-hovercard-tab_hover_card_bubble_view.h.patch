@@ -1,8 +1,16 @@
 diff --git a/chrome/browser/ui/views/tabs/hovercard/tab_hover_card_bubble_view.h b/chrome/browser/ui/views/tabs/hovercard/tab_hover_card_bubble_view.h
-index ffbb90e1ad8b2a4152dcffd10ac8157ce0f21047..ab5688bbb94c63a11a4b14f8f69a12a8a6ab285e 100644
+index ffbb90e1ad8b2a4152dcffd10ac8157ce0f21047..086d642b8f498ec0b16ef881417c58911088dce2 100644
 --- a/chrome/browser/ui/views/tabs/hovercard/tab_hover_card_bubble_view.h
 +++ b/chrome/browser/ui/views/tabs/hovercard/tab_hover_card_bubble_view.h
-@@ -36,8 +36,8 @@ class FadeLabelView;
+@@ -15,6 +15,7 @@
+ #include "base/memory/raw_ptr.h"
+ #include "base/scoped_observation.h"
+ #include "base/time/time.h"
++#include "chrome/browser/ui/layout_constants.h"
+ #include "chrome/browser/ui/tabs/tab_enums.h"
+ #include "chrome/browser/ui/views/chrome_layout_provider.h"
+ #include "chrome/browser/ui/views/tabs/hovercard/fade_footer_view.h"
+@@ -36,8 +37,8 @@ class FadeLabelView;
  class HoverCardAnchorTarget;
  
  // Dialog that displays an informational hover card containing page information.
@@ -13,7 +21,7 @@ index ffbb90e1ad8b2a4152dcffd10ac8157ce0f21047..ab5688bbb94c63a11a4b14f8f69a12a8
  
   public:
    static constexpr base::TimeDelta kHoverCardSlideDuration =
-@@ -59,24 +59,24 @@ class TabHoverCardBubbleView : public views::BubbleDialogDelegateView {
+@@ -59,24 +60,24 @@ class TabHoverCardBubbleView : public views::BubbleDialogDelegateView {
      bool show_memory_usage = true;
    };
  
@@ -45,7 +53,7 @@ index ffbb90e1ad8b2a4152dcffd10ac8157ce0f21047..ab5688bbb94c63a11a4b14f8f69a12a8
  
    // Specifies that the hover card should display a crashed image
    // specifying that the tab has crashed.
-@@ -103,7 +103,10 @@ class TabHoverCardBubbleView : public views::BubbleDialogDelegateView {
+@@ -103,7 +104,10 @@ class TabHoverCardBubbleView : public views::BubbleDialogDelegateView {
    // available, or `std::nullopt` to disable crossfades entirely.
    static std::optional<double> GetPreviewImageCrossfadeStart();
  
@@ -56,7 +64,7 @@ index ffbb90e1ad8b2a4152dcffd10ac8157ce0f21047..ab5688bbb94c63a11a4b14f8f69a12a8
    class ThumbnailView;
  
    // views::View:
-@@ -113,7 +116,9 @@ class TabHoverCardBubbleView : public views::BubbleDialogDelegateView {
+@@ -113,7 +117,9 @@ class TabHoverCardBubbleView : public views::BubbleDialogDelegateView {
    int corner_radius() { return corner_radius_; }
  
   private:
@@ -66,3 +74,13 @@ index ffbb90e1ad8b2a4152dcffd10ac8157ce0f21047..ab5688bbb94c63a11a4b14f8f69a12a8
    class GroupCardView;
  
    // views::BubbleDialogDelegateView:
+@@ -130,8 +136,7 @@ class TabHoverCardBubbleView : public views::BubbleDialogDelegateView {
+   raw_ptr<GroupCardView> group_card_view_ = nullptr;
+   const raw_ptr<const TabStyle> tab_style_;
+   const InitParams bubble_params_;
+-  int corner_radius_ = ChromeLayoutProvider::Get()->GetCornerRadiusMetric(
+-      views::Emphasis::kHigh);
++  int corner_radius_ = tabs::kTabBorderRadius;
+ };
+ 
+ #endif  // CHROME_BROWSER_UI_VIEWS_TABS_HOVERCARD_TAB_HOVER_CARD_BUBBLE_VIEW_H_
