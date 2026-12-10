@@ -15,7 +15,7 @@ jest.mock('./config.ts', () => ({
 }))
 jest.mock('./l10nUtil.ts')
 // Loading the real module would call the mocked `fs` on Windows.
-jest.mock('./rootDir.cjs', () => '/brave-root')
+jest.mock('./rootDir.ts', () => '/brave-root')
 jest.mock('./util.ts')
 
 describe('chromiumRebaseL10n', () => {

@@ -8,7 +8,7 @@ import os from 'node:os'
 import path from 'node:path'
 import type { Command } from 'commander'
 import { writeMockBuilder } from './builderMock.ts'
-import rootDir from './rootDir.cjs'
+import rootDir from './rootDir.ts'
 
 type ConfigModule = typeof import('./config.ts')
 
