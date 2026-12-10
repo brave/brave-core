@@ -363,7 +363,7 @@
 
 # #email-verification-disabled
 # This test fails because we disable kEmailVerificationProtocol feature.
--EmailVerifierDelegateTestBase.VerificationTriggeredByDefault
+-EmailVerifierDelegateTestBase.ThirdPartyOriginTrialEnabled
 
 # #no-client-data-header
 # These tests fail because we override VariationsIdsProvider's method
