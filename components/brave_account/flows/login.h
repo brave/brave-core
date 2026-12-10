@@ -8,10 +8,13 @@
 
 #include <string>
 
+#include "base/types/expected.h"
 #include "brave/components/brave_account/endpoints/login_finalize.h"
 #include "brave/components/brave_account/endpoints/login_init.h"
 #include "brave/components/brave_account/flows/flow_base.h"
+#include "brave/components/brave_account/key_wrapping.h"
 #include "brave/components/brave_account/mojom/brave_account.mojom.h"
+#include "brave/components/brave_account/mojom/login.mojom.h"
 
 namespace brave_account {
 
@@ -22,6 +25,8 @@ namespace brave_account {
 //
 //   Step1 -> /v2/auth/login/init
 //   Step2 -> /v2/auth/login/finalize
+//            /v2/keys/accounts/wrapping (GET)
+//            /v2/keys (POST), if the account has no wrapping key yet
 //
 // Requests are sent through the inherited `FlowBase` helpers, so their
 // lifetime is tied to this flow (see `FlowBase::SendFlowOwnedRequest`).
@@ -35,6 +40,7 @@ class Login : public FlowBase {
 
   void Step2(const std::string& encrypted_login_token,
              const std::string& client_mac,
+             const std::string& export_key,
              mojom::Authentication::LoginStep2Callback callback);
 
  private:
@@ -42,7 +48,14 @@ class Login : public FlowBase {
                endpoints::LoginInit::Response response);
 
   void OnStep2(mojom::Authentication::LoginStep2Callback callback,
+               const Key& key_encryption_key,
                endpoints::LoginFinalize::Response response);
+
+  void OnWrappingKey(
+      mojom::Authentication::LoginStep2Callback callback,
+      const std::string& email,
+      const std::string& encrypted_authentication_token,
+      base::expected<std::string, mojom::LoginErrorPtr> encrypted_wrapping_key);
 };
 
 }  // namespace brave_account
