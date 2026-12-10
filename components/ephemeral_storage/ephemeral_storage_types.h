@@ -25,19 +25,15 @@ struct TLDEphemeralAreaKey {
       const GURL& url,
       const content::StoragePartitionConfig& storage_partition_config);
 
-  // net::URLToEphemeralStorageDomain() of the URL this area was created for: a
-  // registrable domain, or a serialized origin when the host has none
+  // Registrable domain, or a serialized origin when the host has none
   // (localhost, bare IP addresses). Used verbatim as the ephemeral cookie
   // store key.
   std::string storage_domain;
-  // The origin representing `storage_domain`, nullopt for opaque origins. Use
-  // this to address the area rather than prepending a scheme to
-  // `storage_domain`, which is already a serialized origin in the latter case.
+  // The origin representing `storage_domain`, nullopt for opaque origins.
   std::optional<url::Origin> origin;
   content::StoragePartitionConfig storage_partition_config;
 
-  // Every origin whose StorageKey-aware storage belongs to this area, see
-  // net::EphemeralStorageDomainOrigins().
+  // Returns every origin whose StorageKey-aware storage belongs to this area
   std::vector<url::Origin> GetAreaOrigins() const;
 
   friend bool operator==(const TLDEphemeralAreaKey&,

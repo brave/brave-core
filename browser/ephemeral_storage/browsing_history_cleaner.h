@@ -27,10 +27,6 @@ class BrowsingHistoryCleaner : public ProfileBasedBrowsingHistoryDriver {
   using HistoryEntryRequests =
       std::vector<history::BrowsingHistoryService::HistoryEntry>;
 
-  // Removes the history entries belonging to the ephemeral storage area
-  // `ephemeral_domain`. `search_text` is what history is queried with: the bare
-  // host, because `ephemeral_domain` is a serialized origin for hosts without a
-  // registrable domain and would match no entry.
   void CleanupBrowsingHistoryForArea(const std::string& ephemeral_domain,
                                      const std::string& search_text);
 
