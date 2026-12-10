@@ -827,6 +827,10 @@ if (enable_playlist) {
   ]
 }
 
+if (enable_playlist_webui) {
+  brave_chrome_browser_deps += [ "//brave/browser/ui/webui:playlist_ui" ]
+}
+
 if (enable_brave_ai_chat_agent_profile) {
   brave_chrome_browser_deps +=
       [ "//brave/browser/ai_chat:ai_chat_agent_profile_impl" ]

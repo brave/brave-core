@@ -229,10 +229,6 @@ source_set("ui") {
 
     if (!is_android) {
       sources += [
-        "views/side_panel/wallet/wallet_side_panel_contents_wrapper.cc",
-        "views/side_panel/wallet/wallet_side_panel_contents_wrapper.h",
-        "views/side_panel/wallet/wallet_side_panel_web_view.cc",
-        "views/side_panel/wallet/wallet_side_panel_web_view.h",
         "views/toolbar/wallet_button.cc",
         "views/toolbar/wallet_button.h",
         "views/toolbar/wallet_button_notification_source.cc",
@@ -658,11 +654,6 @@ source_set("ui") {
       "views/omnibox/brave_rounded_omnibox_results_frame.h",
       "views/omnibox/brave_search_conversion_promotion_view.cc",
       "views/omnibox/brave_search_conversion_promotion_view.h",
-      "views/side_panel/brave_side_panel_coordinator.cc",
-      "views/side_panel/brave_side_panel_coordinator.h",
-      "views/side_panel/brave_side_panel_utils.cc",
-      "views/side_panel/side_panel_web_ui_view_utils.cc",
-      "views/side_panel/side_panel_web_ui_view_utils.h",
       "views/tabs/brave_browser_tab_strip_controller.cc",
       "views/tabs/brave_browser_tab_strip_controller.h",
       "views/tabs/brave_tab.cc",
@@ -1340,18 +1331,15 @@ source_set("ui") {
       "views/playlist/thumbnail_provider.h",
       "views/playlist/thumbnail_view.cc",
       "views/playlist/thumbnail_view.h",
-      "views/side_panel/playlist/playlist_contents_wrapper.cc",
-      "views/side_panel/playlist/playlist_contents_wrapper.h",
-      "views/side_panel/playlist/playlist_side_panel_coordinator.cc",
-      "views/side_panel/playlist/playlist_side_panel_coordinator.h",
       "webui/playlist_active_tab_tracker.cc",
       "webui/playlist_active_tab_tracker.h",
       "webui/playlist_ui.cc",
-      "webui/playlist_ui.h",
     ]
     deps += [
       "//brave/browser/ui/playlist",
       "//brave/browser/ui/tabs:tabs_public",
+      "//brave/browser/ui/views/side_panel/playlist",
+      "//brave/browser/ui/webui:playlist_ui",
       "//brave/components/playlist/content/browser",
       "//brave/components/playlist/content/browser/resources:generated_resources",
       "//chrome/browser/picture_in_picture",
@@ -1531,7 +1519,6 @@ source_set("unit_tests") {
       "brave_scheme_utils_unittest.cc",
       "managed_ui_unittest.cc",
       "tabs/brave_tab_prefs_unittest.cc",
-      "views/side_panel/side_panel_web_ui_view_unittest.cc",
     ]
     deps = [
       ":brave_scheme_utils",
@@ -1653,6 +1640,7 @@ source_set("browser_tests") {
 
       deps += [
         "//brave/browser/ui/sidebar",
+        "//brave/browser/ui/views/side_panel/playlist",
         "//brave/components/playlist/core/common",
         "//chrome/browser/ui/browser_window",
         "//chrome/browser/ui/views/frame:browser_view_header",

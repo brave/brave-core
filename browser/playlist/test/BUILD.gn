@@ -26,6 +26,7 @@ source_set("browser_tests") {
       "//brave/app:command_ids",
       "//brave/browser/ui",
       "//brave/browser/ui/sidebar",
+      "//brave/browser/ui/views/side_panel/playlist",
       "//chrome/browser/ui:browser_tabstrip",
       "//chrome/browser/ui/actions",
       "//chrome/browser/ui/views/frame:browser_view_header",

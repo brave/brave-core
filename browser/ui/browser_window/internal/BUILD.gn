@@ -49,6 +49,10 @@ source_set("internal") {
     ]
   }
 
+  if (enable_playlist_webui) {
+    deps += [ "//brave/browser/ui/views/side_panel/playlist" ]
+  }
+
   if (toolkit_views) {
     deps += [ "//brave/browser/ui/sidebar" ]
   }
