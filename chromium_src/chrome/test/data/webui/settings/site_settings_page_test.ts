@@ -115,6 +115,23 @@ suite('BraveSiteSettingsPage', () => {
     assertEquals(ContentSettingsTypes.AUTOPLAY, ids[index + 1])
   })
 
+  test('shows the Brave rows with their own icons', async () => {
+    async function getRowIcon(listId: string, rowId: ContentSettingsTypes) {
+      const list = getList(listId)
+      await list.updateComplete
+      const row = list.shadowRoot!.querySelector<HTMLElement&{
+        startIcon: string,
+      }>(`cr-link-row#${rowId}`)
+      assertTrue(!!row)
+      return row.startIcon
+    }
+    assertEquals('shield-done',
+        await getRowIcon('basicShieldsList', ContentSettingsTypes.BRAVE_SHIELDS))
+    assertEquals('autoplay-on',
+        await getRowIcon('advancedPermissionsList',
+            ContentSettingsTypes.AUTOPLAY))
+  })
+
   test('finds search bubble anchors inside the lists', async () => {
     const list = getList('basicShieldsList')
     await list.updateComplete
