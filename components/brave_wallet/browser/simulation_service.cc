@@ -169,6 +169,111 @@ GURL SimulationService::GetScanMessageURL(const std::string& chain_id,
   return net::AppendQueryParameter(GURL(spec), "language", language);
 }
 
+void SimulationService::SimulateEvmTransaction(
+    const std::string& tx_meta_id,
+    SimulateEvmTransactionCallback callback) {
+  auto tx_info = brave_wallet_service_->tx_service()->GetTransactionInfoSync(
+      mojom::CoinType::ETH, tx_meta_id);
+  if (!tx_info) {
+    std::move(callback).Run(
+        nullptr, mojom::ProviderError::kInternalError,
+        l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
+    return;
+  }
+
+  SimulateEvmTransactionInternal(std::move(tx_info), std::move(callback));
+}
+
+void SimulationService::SimulateEvmTransactionInternal(
+    mojom::TransactionInfoPtr tx_info,
+    SimulateEvmTransactionCallback callback) {
+  if (!IsTransactionSimulationsEnabled()) {
+    std::move(callback).Run(
+        nullptr, mojom::ProviderError::kInternalError,
+        l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
+    return;
+  }
+
+  auto call = evm::EncodeSimulateV1Call(*tx_info);
+  if (!call) {
+    std::move(callback).Run(
+        nullptr, mojom::ProviderError::kInternalError,
+        l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
+    return;
+  }
+
+  // The transaction is simulated once to find the assets it moves, then again
+  // between reads of their balances.
+  base::ListValue calls;
+  calls.Append(call->Clone());
+  brave_wallet_service_->json_rpc_service()->EthSimulateV1(
+      tx_info->chain_id, std::move(calls),
+      base::BindOnce(&SimulationService::OnEthSimulateV1Transaction,
+                     weak_ptr_factory_.GetWeakPtr(), std::move(callback),
+                     tx_info->chain_id, tx_info->from_account_id->address,
+                     std::move(*call)));
+}
+
+void SimulationService::OnEthSimulateV1Transaction(
+    SimulateEvmTransactionCallback callback,
+    const std::string& chain_id,
+    const std::string& account_address,
+    base::DictValue tx_call,
+    std::vector<EthSimulateV1CallResult> calls,
+    mojom::ProviderError error,
+    const std::string& error_message) {
+  std::vector<EvmSimulationAsset> assets;
+  if (error == mojom::ProviderError::kSuccess && calls.size() == 1 &&
+      calls[0].success) {
+    assets = evm::GetEthSimulateV1Assets(calls[0], account_address);
+  }
+  if (assets.empty()) {
+    OnEthSimulateV1BalanceProbes(std::move(callback), account_address, {},
+                                 std::move(calls), error, error_message);
+    return;
+  }
+
+  auto probes = evm::EncodeSimulateV1BalanceProbes(assets, account_address);
+  if (!probes) {
+    std::move(callback).Run(
+        nullptr, mojom::ProviderError::kInternalError,
+        l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
+    return;
+  }
+  base::ListValue probed_calls = probes->Clone();
+  probed_calls.Append(std::move(tx_call));
+  for (auto& probe : *probes) {
+    probed_calls.Append(std::move(probe));
+  }
+  brave_wallet_service_->json_rpc_service()->EthSimulateV1(
+      chain_id, std::move(probed_calls),
+      base::BindOnce(&SimulationService::OnEthSimulateV1BalanceProbes,
+                     weak_ptr_factory_.GetWeakPtr(), std::move(callback),
+                     account_address, std::move(assets)));
+}
+
+void SimulationService::OnEthSimulateV1BalanceProbes(
+    SimulateEvmTransactionCallback callback,
+    const std::string& account_address,
+    std::vector<EvmSimulationAsset> assets,
+    std::vector<EthSimulateV1CallResult> calls,
+    mojom::ProviderError error,
+    const std::string& error_message) {
+  if (error != mojom::ProviderError::kSuccess) {
+    std::move(callback).Run(nullptr, error, error_message);
+    return;
+  }
+
+  auto result = evm::ParseEthSimulateV1Result(calls, assets, account_address);
+  if (!result) {
+    std::move(callback).Run(nullptr, mojom::ProviderError::kParsingError,
+                            l10n_util::GetStringUTF8(IDS_WALLET_PARSING_ERROR));
+    return;
+  }
+  std::move(callback).Run(std::move(result), mojom::ProviderError::kSuccess,
+                          "");
+}
+
 void SimulationService::HasTransactionScanSupport(
     mojom::ChainIdPtr chain_id,
     HasTransactionScanSupportCallback callback) {

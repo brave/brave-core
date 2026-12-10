@@ -9,6 +9,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include <compare>
 #include <limits>
 #include <optional>
 #include <string>
@@ -67,6 +68,35 @@ struct Log {
   std::vector<std::string> topics;
   std::string transaction_hash;
   uint32_t transaction_index{0u};
+};
+
+// One call's result from eth_simulateV1. Only `address`, `topics` and `data`
+// are set on its logs.
+struct EthSimulateV1CallResult {
+  EthSimulateV1CallResult();
+  ~EthSimulateV1CallResult();
+  EthSimulateV1CallResult(const EthSimulateV1CallResult&);
+  EthSimulateV1CallResult(EthSimulateV1CallResult&&);
+  EthSimulateV1CallResult& operator=(const EthSimulateV1CallResult&);
+  EthSimulateV1CallResult& operator=(EthSimulateV1CallResult&&);
+
+  bool success{false};
+  std::string revert_reason;
+  std::string return_data;
+  std::vector<Log> logs;
+};
+
+// A token or NFT whose balance a simulation reads before and after a
+// transaction.
+struct EvmSimulationAsset {
+  // kErc20, kErc721 or kErc1155.
+  mojom::EvmSimulationAssetKind kind;
+  // Lowercase.
+  std::string contract_address;
+  // NFTs only.
+  uint256_t token_id{0};
+
+  auto operator<=>(const EvmSimulationAsset&) const = default;
 };
 
 struct TransactionReceipt {

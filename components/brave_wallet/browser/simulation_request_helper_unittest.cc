@@ -23,7 +23,6 @@
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/origin.h"
 
-
 namespace brave_wallet {
 
 namespace {
@@ -571,6 +570,75 @@ TEST(SimulationRequestHelperUnitTest, PopulateRecentBlockhashSolana) {
     EXPECT_EQ(parsed_all->tx_datas[0]->recent_blockhash,
               "9sHcv6xwn9YkB8nxTUGKDwPwNnmqVp5oAXxU8Fdkm4J6");
   }
+}
+
+TEST(SimulationRequestHelperUnitTest, EncodeSimulateV1Call) {
+  for (bool eip1559 : {false, true}) {
+    SCOPED_TRACE(eip1559);
+
+    auto call = evm::EncodeSimulateV1Call(*GetCannedScanEVMTransactionParams(
+        eip1559, false, false, std::nullopt));
+    ASSERT_TRUE(call);
+    EXPECT_EQ(*call, base::test::ParseJsonDict(R"({
+      "from": "0xa92D461a9a988A7f11ec285d39783A637Fdd6ba4",
+      "to": "0x3535353535353535353535353535353535353535",
+      "value": "0xde0b6b3a7640000",
+      "data": "0x0a",
+      "gas": "0x5208"
+    })"));
+
+    // Plain sends have no data.
+    call = evm::EncodeSimulateV1Call(
+        *GetCannedScanEVMTransactionParams(eip1559, true, false, std::nullopt));
+    ASSERT_TRUE(call);
+    EXPECT_FALSE(call->contains("data"));
+
+    // Contract deployments have no recipient.
+    call = evm::EncodeSimulateV1Call(
+        *GetCannedScanEVMTransactionParams(eip1559, false, true, std::nullopt));
+    ASSERT_TRUE(call);
+    EXPECT_FALSE(call->contains("to"));
+    EXPECT_EQ(call->FindStr("data"), "0x0a");
+  }
+
+  EXPECT_FALSE(evm::EncodeSimulateV1Call(
+      *GetCannedScanSolanaTransactionParams(std::nullopt)));
+}
+
+TEST(SimulationRequestHelperUnitTest, EncodeSimulateV1BalanceProbes) {
+  constexpr char kAccount[] = "0xd8da6bf26964af9d7eed9e03e53415d37aa96045";
+  auto probes = evm::EncodeSimulateV1BalanceProbes(
+      {{mojom::EvmSimulationAssetKind::kErc20,
+        "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"},
+       {mojom::EvmSimulationAssetKind::kErc721,
+        "0xbc4ca0eda7647a8ab7c2061c2e118a18a936f13d", 0x2a},
+       {mojom::EvmSimulationAssetKind::kErc1155,
+        "0x76be3b62873462d2142405439777e971754e8e77", 0x1}},
+      kAccount);
+  ASSERT_TRUE(probes);
+  EXPECT_EQ(*probes, base::test::ParseJsonList(R"([{
+      "from": "0x0000000000000000000000000000000000000000",
+      "to": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+      "data": "0x70a08231000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045",
+      "gas": "0x186a0"
+    }, {
+      "from": "0x0000000000000000000000000000000000000000",
+      "to": "0xbc4ca0eda7647a8ab7c2061c2e118a18a936f13d",
+      "data": "0x6352211e000000000000000000000000000000000000000000000000000000000000002a",
+      "gas": "0x186a0"
+    }, {
+      "from": "0x0000000000000000000000000000000000000000",
+      "to": "0x76be3b62873462d2142405439777e971754e8e77",
+      "data": "0x00fdd58e000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa960450000000000000000000000000000000000000000000000000000000000000001",
+      "gas": "0x186a0"
+    }])"));
+
+  EXPECT_FALSE(evm::EncodeSimulateV1BalanceProbes(
+      {{mojom::EvmSimulationAssetKind::kErc20,
+        "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"}},
+      "not an address"));
+  EXPECT_FALSE(evm::EncodeSimulateV1BalanceProbes(
+      {{mojom::EvmSimulationAssetKind::kNative, ""}}, kAccount));
 }
 
 }  // namespace brave_wallet

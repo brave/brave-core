@@ -126,6 +126,10 @@ using brave_wallet::mojom::ResolveMethod;
 using decentralized_dns::EnsOffchainResolveMethod;
 using decentralized_dns::ResolveMethodTypes;
 
+// How long an RPC that reported eth_simulateV1 as unsupported is not asked
+// again. Short enough to recover from a temporary misconfiguration.
+constexpr base::TimeDelta kEthSimulateV1UnsupportedRetryDelay = base::Hours(1);
+
 // The domain name should be a-z | A-Z | 0-9 and hyphen(-).
 // The domain name should not start or end with hyphen (-).
 // The domain name can be a subdomain.
@@ -2252,6 +2256,62 @@ void JsonRpcService::OnEthGetLogs(EthGetLogsCallback callback,
                           mojom::ProviderError::kSuccess, "");
 }
 
+void JsonRpcService::EthSimulateV1(const std::string& chain_id,
+                                   base::ListValue calls,
+                                   EthSimulateV1Callback callback) {
+  auto network_url = GetNetworkURL(chain_id, mojom::CoinType::ETH);
+  if (!network_url.is_valid()) {
+    std::move(callback).Run(
+        {}, mojom::ProviderError::kInternalError,
+        l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
+    return;
+  }
+
+  auto* retry_time =
+      base::FindOrNull(eth_simulate_v1_retry_times_, network_url);
+  if (retry_time && base::TimeTicks::Now() < *retry_time) {
+    std::move(callback).Run(
+        {}, mojom::ProviderError::kMethodNotFound,
+        l10n_util::GetStringUTF8(IDS_WALLET_METHOD_NOT_SUPPORTED_ERROR));
+    return;
+  }
+
+  auto internal_callback = base::BindOnce(&JsonRpcService::OnEthSimulateV1,
+                                          weak_ptr_factory_.GetWeakPtr(),
+                                          network_url, std::move(callback));
+  RequestInternal(eth::GetSimulateV1Payload(std::move(calls)), true,
+                  network_url, std::move(internal_callback));
+}
+
+void JsonRpcService::OnEthSimulateV1(const GURL& network_url,
+                                     EthSimulateV1Callback callback,
+                                     APIRequestResult api_request_result) {
+  if (auto results = eth::ParseEthSimulateV1(api_request_result.value_body())) {
+    std::move(callback).Run(std::move(*results), mojom::ProviderError::kSuccess,
+                            "");
+    return;
+  }
+
+  // Some RPCs report unknown methods with a non-2xx status, so the error body
+  // is parsed regardless of status.
+  mojom::ProviderError error;
+  std::string error_message;
+  ParseErrorResult<mojom::ProviderError>(api_request_result.value_body(),
+                                         &error, &error_message);
+  if (error == mojom::ProviderError::kMethodNotFound ||
+      error == mojom::ProviderError::kMethodNotSupported) {
+    eth_simulate_v1_retry_times_.insert_or_assign(
+        network_url,
+        base::TimeTicks::Now() + kEthSimulateV1UnsupportedRetryDelay);
+    error = mojom::ProviderError::kMethodNotFound;
+  } else if (!api_request_result.Is2XXResponseCode() &&
+             error == mojom::ProviderError::kParsingError) {
+    error = mojom::ProviderError::kInternalError;
+    error_message = l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR);
+  }
+  std::move(callback).Run({}, error, error_message);
+}
+
 void JsonRpcService::GetSupportsInterface(
     const std::string& contract_address,
     std::string_view interface_id,
@@ -2682,6 +2742,7 @@ void JsonRpcService::Reset() {
   ClearJsonRpcServiceProfilePrefs(prefs_);
 
   add_chain_pending_requests_.clear();
+  eth_simulate_v1_retry_times_.clear();
 
   base::Value formed_response = GetProviderErrorDictionary(
       mojom::ProviderError::kUserRejectedRequest,

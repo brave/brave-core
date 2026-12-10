@@ -36,6 +36,7 @@
 #include "base/test/mock_callback.h"
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
+#include "base/test/scoped_mock_clock_override.h"
 #include "base/test/task_environment.h"
 #include "base/test/test_future.h"
 #include "base/test/values_test_util.h"
@@ -2714,6 +2715,128 @@ TEST_F(JsonRpcServiceUnitTest, GetERC20TokenAllowance) {
                      l10n_util::GetStringUTF8(IDS_WALLET_INVALID_PARAMETERS),
                      ""));
   ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
+}
+
+TEST_F(JsonRpcServiceUnitTest, EthSimulateV1) {
+  base::ScopedMockClockOverride clock;
+  int request_count = 0;
+  std::string request_body;
+  auto set_response = [&](std::string content,
+                          net::HttpStatusCode status = net::HTTP_OK) {
+    url_loader_factory_.SetInterceptor(base::BindLambdaForTesting(
+        [&, content, status](const network::ResourceRequest& request) {
+          ++request_count;
+          request_body = std::string(GetRpcRequestBody(request));
+          EXPECT_EQ(request.headers.GetHeader("X-Eth-Method"),
+                    "eth_simulateV1");
+          if (IsEndpointUsingBraveWalletProxy(request.url)) {
+            EXPECT_EQ(MakeBraveServicesKeyHeaders().at("x-brave-key"),
+                      request.headers.GetHeader("x-brave-key"));
+          }
+          url_loader_factory_.ClearResponses();
+          url_loader_factory_.AddResponse(request.url.spec(), content, status);
+        }));
+  };
+  auto simulate = [&](const std::string& chain_id) {
+    base::ListValue calls;
+    calls.Append(base::DictValue()
+                     .Set("from", "0xd8da6bf26964af9d7eed9e03e53415d37aa96045")
+                     .Set("to", "0x7a250d5630b4cf539739df2c5dacb4c659f2488d")
+                     .Set("value", "0x1"));
+    TestFuture<std::vector<EthSimulateV1CallResult>, mojom::ProviderError,
+               const std::string&>
+        future;
+    json_rpc_service_->EthSimulateV1(chain_id, std::move(calls),
+                                     future.GetCallback());
+    return future.Take();
+  };
+
+  set_response(R"({"jsonrpc":"2.0","id":1,"result":[{"calls":[{
+      "status":"0x0","logs":[],
+      "error":{"code":3,"message":"execution reverted"}}]}]})");
+  auto [calls, error, error_message] = simulate(mojom::kMainnetChainId);
+  EXPECT_EQ(error, mojom::ProviderError::kSuccess);
+  EXPECT_EQ(error_message, "");
+  ASSERT_EQ(calls.size(), 1u);
+  EXPECT_FALSE(calls[0].success);
+  EXPECT_EQ(calls[0].revert_reason, "execution reverted");
+  EXPECT_EQ(base::test::ParseJson(request_body), base::test::ParseJson(R"({
+      "jsonrpc":"2.0","id":1,"method":"eth_simulateV1","params":[{
+        "blockStateCalls":[{"calls":[{
+          "from":"0xd8da6bf26964af9d7eed9e03e53415d37aa96045",
+          "to":"0x7a250d5630b4cf539739df2c5dacb4c659f2488d","value":"0x1"}]}],
+        "traceTransfers":true,"validation":false},"latest"]})"));
+
+  // Other JSON-RPC errors pass through.
+  set_response(R"({"jsonrpc":"2.0","id":1,
+      "error":{"code":-32005,"message":"Limit exceeded"}})");
+  std::tie(calls, error, error_message) = simulate(mojom::kMainnetChainId);
+  EXPECT_TRUE(calls.empty());
+  EXPECT_EQ(error, mojom::ProviderError::kLimitExceeded);
+  EXPECT_EQ(error_message, "Limit exceeded");
+
+  // Network errors without a JSON-RPC body.
+  SetHTTPRequestTimeoutInterceptor();
+  std::tie(calls, error, error_message) = simulate(mojom::kMainnetChainId);
+  EXPECT_EQ(error, mojom::ProviderError::kInternalError);
+  EXPECT_EQ(error_message, l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
+
+  // An unsupported method is remembered for that RPC URL, including when the
+  // RPC reports it with a non-2xx status.
+  request_count = 0;
+  set_response(R"({"jsonrpc":"2.0","id":1,
+      "error":{"code":-32601,"message":"Method not found"}})",
+               net::HTTP_BAD_REQUEST);
+  std::tie(calls, error, error_message) = simulate(mojom::kMainnetChainId);
+  EXPECT_EQ(error, mojom::ProviderError::kMethodNotFound);
+  EXPECT_EQ(error_message, "Method not found");
+  EXPECT_EQ(request_count, 1);
+
+  std::tie(calls, error, error_message) = simulate(mojom::kMainnetChainId);
+  EXPECT_EQ(error, mojom::ProviderError::kMethodNotFound);
+  EXPECT_EQ(error_message,
+            l10n_util::GetStringUTF8(IDS_WALLET_METHOD_NOT_SUPPORTED_ERROR));
+  EXPECT_EQ(request_count, 1);
+
+  // Other networks' RPCs are still asked.
+  ASSERT_NE(GetNetwork(mojom::kMainnetChainId, mojom::CoinType::ETH),
+            GetNetwork(mojom::kPolygonMainnetChainId, mojom::CoinType::ETH));
+  set_response(R"({"jsonrpc":"2.0","id":1,
+      "error":{"code":-32004,"message":"Method not supported"}})");
+  std::tie(calls, error, error_message) =
+      simulate(mojom::kPolygonMainnetChainId);
+  EXPECT_EQ(error, mojom::ProviderError::kMethodNotFound);
+  EXPECT_EQ(request_count, 2);
+
+  // Unsupported RPCs are asked again after a while, in case the error was
+  // temporary.
+  constexpr char kSuccess[] = R"({"jsonrpc":"2.0","id":1,
+      "result":[{"calls":[{"status":"0x1","logs":[]}]}]})";
+  clock.Advance(base::Minutes(59));
+  std::tie(calls, error, error_message) = simulate(mojom::kMainnetChainId);
+  EXPECT_EQ(error, mojom::ProviderError::kMethodNotFound);
+  EXPECT_EQ(request_count, 2);
+
+  clock.Advance(base::Minutes(1));
+  set_response(kSuccess);
+  std::tie(calls, error, error_message) = simulate(mojom::kMainnetChainId);
+  EXPECT_EQ(error, mojom::ProviderError::kSuccess);
+  ASSERT_EQ(calls.size(), 1u);
+  EXPECT_TRUE(calls[0].success);
+  EXPECT_EQ(request_count, 3);
+
+  // And after a wallet reset.
+  set_response(R"({"jsonrpc":"2.0","id":1,
+      "error":{"code":-32601,"message":"Method not found"}})");
+  std::tie(calls, error, error_message) = simulate(mojom::kMainnetChainId);
+  EXPECT_EQ(error, mojom::ProviderError::kMethodNotFound);
+  EXPECT_EQ(request_count, 4);
+
+  json_rpc_service_->Reset();
+  set_response(kSuccess);
+  std::tie(calls, error, error_message) = simulate(mojom::kMainnetChainId);
+  EXPECT_EQ(error, mojom::ProviderError::kSuccess);
+  EXPECT_EQ(request_count, 5);
 }
 
 TEST_F(JsonRpcServiceUnitTest, GetERC20TokenBalances) {

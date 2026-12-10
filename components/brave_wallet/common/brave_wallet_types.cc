@@ -24,6 +24,17 @@ bool Log::operator==(const Log& log) const {
          transaction_index == log.transaction_index;
 }
 
+EthSimulateV1CallResult::EthSimulateV1CallResult() = default;
+EthSimulateV1CallResult::~EthSimulateV1CallResult() = default;
+EthSimulateV1CallResult::EthSimulateV1CallResult(
+    const EthSimulateV1CallResult&) = default;
+EthSimulateV1CallResult::EthSimulateV1CallResult(EthSimulateV1CallResult&&) =
+    default;
+EthSimulateV1CallResult& EthSimulateV1CallResult::operator=(
+    const EthSimulateV1CallResult&) = default;
+EthSimulateV1CallResult& EthSimulateV1CallResult::operator=(
+    EthSimulateV1CallResult&&) = default;
+
 TransactionReceipt::TransactionReceipt() = default;
 TransactionReceipt::~TransactionReceipt() = default;
 TransactionReceipt::TransactionReceipt(const TransactionReceipt&) = default;

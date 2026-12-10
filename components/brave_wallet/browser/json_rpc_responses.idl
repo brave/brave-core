@@ -50,6 +50,25 @@ namespace json_rpc_responses {
     DOMString[] topics;
   };
 
+  // Logs inside eth_simulateV1 call results. Only the fields needed to decode
+  // events are required, since nodes differ in what else they include.
+  dictionary EthSimulateV1Log {
+    DOMString address;
+    DOMString[] topics;
+    DOMString data;
+  };
+
+  dictionary EthSimulateV1CallResult {
+    DOMString status;
+    DOMString? returnData;
+    EthSimulateV1Log[]? logs;
+    Error? error;
+  };
+
+  dictionary EthSimulateV1BlockResult {
+    EthSimulateV1CallResult[] calls;
+  };
+
   dictionary AnkrAssetBalance {
     DOMString blockchain;
     DOMString tokenName;

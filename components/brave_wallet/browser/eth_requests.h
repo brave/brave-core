@@ -63,6 +63,9 @@ std::string GetBlockByNumberPayload(std::string_view quantity_tag,
 std::string GetTransactionReceiptPayload(std::string_view transaction_hash);
 // Returns an array of all logs matching a given filter object.
 std::string GetLogsPayload(base::DictValue filter_options);
+// Simulates `calls`, a list of transaction call objects, in order on top of
+// the latest block. Native transfers are traced as ERC-20 style Transfer logs.
+std::string GetSimulateV1Payload(base::ListValue calls);
 
 }  // namespace brave_wallet::eth
 

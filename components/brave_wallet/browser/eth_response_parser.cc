@@ -342,6 +342,43 @@ bool ParseEthGetLogs(const base::Value& json_value, std::vector<Log>* logs) {
   return true;
 }
 
+std::optional<std::vector<EthSimulateV1CallResult>> ParseEthSimulateV1(
+    const base::Value& json_value) {
+  auto blocks = ParseResultList(json_value);
+  if (!blocks) {
+    return std::nullopt;
+  }
+
+  std::vector<EthSimulateV1CallResult> results;
+  for (const auto& block_value : *blocks) {
+    auto block =
+        json_rpc_responses::EthSimulateV1BlockResult::FromValue(block_value);
+    if (!block) {
+      return std::nullopt;
+    }
+    for (auto& call : block->calls) {
+      EthSimulateV1CallResult& result = results.emplace_back();
+      result.success = call.status == "0x1";
+      if (call.return_data) {
+        result.return_data = std::move(*call.return_data);
+      }
+      if (!result.success && call.error && call.error->message) {
+        result.revert_reason = std::move(*call.error->message);
+      }
+      if (!call.logs) {
+        continue;
+      }
+      for (auto& log_value : *call.logs) {
+        Log& log = result.logs.emplace_back();
+        log.address = std::move(log_value.address);
+        log.topics = std::move(log_value.topics);
+        log.data = std::move(log_value.data);
+      }
+    }
+  }
+  return results;
+}
+
 std::optional<std::vector<std::string>>
 ParseUnstoppableDomainsProxyReaderGetMany(const base::Value& json_value) {
   auto bytes_result = ParseDecodedBytesResult(json_value);

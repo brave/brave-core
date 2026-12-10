@@ -8,8 +8,12 @@
 
 #include <optional>
 #include <string>
+#include <string_view>
+#include <vector>
 
+#include "base/values.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
+#include "brave/components/brave_wallet/common/brave_wallet_types.h"
 
 namespace brave_wallet {
 
@@ -18,6 +22,16 @@ namespace evm {
 std::optional<std::string> EncodeScanTransactionParams(
     const mojom::TransactionInfo& tx_info,
     const std::string& from_address);
+
+// Encodes an EVM transaction as an eth_simulateV1 call object.
+std::optional<base::DictValue> EncodeSimulateV1Call(
+    const mojom::TransactionInfo& tx_info);
+
+// Encodes eth_simulateV1 calls that read `account_address`'s balance of each
+// asset: balanceOf for ERC-20 and ERC-1155, ownerOf for ERC-721.
+std::optional<base::ListValue> EncodeSimulateV1BalanceProbes(
+    const std::vector<EvmSimulationAsset>& assets,
+    std::string_view account_address);
 
 }  // namespace evm
 

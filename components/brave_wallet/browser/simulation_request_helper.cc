@@ -14,6 +14,7 @@
 #include "base/check.h"
 #include "base/containers/extend.h"
 #include "base/values.h"
+#include "brave/components/brave_wallet/browser/eth_data_builder.h"
 #include "brave/components/brave_wallet/browser/json_rpc_requests_helper.h"
 #include "brave/components/brave_wallet/browser/solana_transaction.h"
 #include "brave/components/brave_wallet/common/hex_utils.h"
@@ -22,6 +23,12 @@
 namespace brave_wallet {
 
 namespace {
+
+constexpr char kBalanceProbeSender[] =
+    "0x0000000000000000000000000000000000000000";
+// Far more than a token needs to answer, and a cap so that one can't use up
+// the request's gas.
+constexpr char kBalanceProbeGas[] = "0x186a0";  // 100000
 
 base::DictValue GetMetadata(const mojom::DappOriginInfoPtr& dapp_origin_info) {
   base::DictValue metadata_object;
@@ -36,6 +43,17 @@ base::DictValue GetMetadata(const mojom::DappOriginInfoPtr& dapp_origin_info) {
   }
 
   return metadata_object;
+}
+
+const mojom::TxData* GetEthTxData(const mojom::TransactionInfo& tx_info) {
+  const auto& tx_data_union = *tx_info.tx_data_union;
+  if (tx_data_union.is_eth_tx_data_1559()) {
+    return tx_data_union.get_eth_tx_data_1559()->base_data.get();
+  }
+  if (tx_data_union.is_eth_tx_data()) {
+    return tx_data_union.get_eth_tx_data().get();
+  }
+  return nullptr;
 }
 
 }  // namespace
@@ -120,6 +138,60 @@ std::optional<std::string> EncodeScanTransactionParams(
   params.Set("userAccount", from_address);
 
   return GetJSON(base::Value(std::move(params)));
+}
+
+std::optional<base::DictValue> EncodeSimulateV1Call(
+    const mojom::TransactionInfo& tx_info) {
+  const auto* tx_data = GetEthTxData(tx_info);
+  if (!tx_data) {
+    return std::nullopt;
+  }
+
+  base::DictValue call;
+  call.Set("from", tx_info.from_account_id->address);
+  // Contract deployments have no recipient.
+  if (!tx_data->to.empty() && tx_data->to != "0x") {
+    call.Set("to", tx_data->to);
+  }
+  if (!tx_data->value.empty()) {
+    call.Set("value", tx_data->value);
+  }
+  if (!tx_data->data.empty()) {
+    call.Set("data", ToHex(tx_data->data));
+  }
+  // Without a gas limit the node uses the block gas limit.
+  if (!tx_data->gas_limit.empty() && tx_data->gas_limit != "0x0") {
+    call.Set("gas", tx_data->gas_limit);
+  }
+  return call;
+}
+
+std::optional<base::ListValue> EncodeSimulateV1BalanceProbes(
+    const std::vector<EvmSimulationAsset>& assets,
+    std::string_view account_address) {
+  base::ListValue probes;
+  for (const auto& asset : assets) {
+    std::string data;
+    bool encoded = false;
+    if (asset.kind == mojom::EvmSimulationAssetKind::kErc20) {
+      encoded = erc20::BalanceOf(account_address, &data);
+    } else if (asset.kind == mojom::EvmSimulationAssetKind::kErc721) {
+      encoded = erc721::OwnerOf(asset.token_id, &data);
+    } else if (asset.kind == mojom::EvmSimulationAssetKind::kErc1155) {
+      encoded = erc1155::BalanceOf(account_address, asset.token_id, &data);
+    }
+    if (!encoded) {
+      return std::nullopt;
+    }
+    // Sent from the zero address so the account's nonce, and with it the
+    // address of any contract the transaction creates, stays the same.
+    probes.Append(base::DictValue()
+                      .Set("from", kBalanceProbeSender)
+                      .Set("to", asset.contract_address)
+                      .Set("data", data)
+                      .Set("gas", kBalanceProbeGas));
+  }
+  return probes;
 }
 
 }  // namespace evm
