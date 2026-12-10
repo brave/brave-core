@@ -135,6 +135,11 @@ nala_icon_overrides = [
     source = "ic_product_speedreader.xml"
     dest = "ic_mobile_friendly_24dp.xml"
   },
+  {
+    # Download button in the app menu icon row.
+    source = "ic_download.xml"
+    dest = "ic_file_download_white_24dp.xml"
+  },
 ]
 
 # Overrides for drawables under //chrome/android/java/res, which
@@ -338,18 +343,6 @@ nala_icon_raster_overrides = [
     # ui/android and several callers decode it as a raster bitmap.
     source = "ic_close.xml"
     dest = "btn_close"
-    densities = [
-      "mdpi",
-      "hdpi",
-      "xhdpi",
-      "xxhdpi",
-      "xxxhdpi",
-    ]
-  },
-  {
-    # Download button in the app menu icon row.
-    source = "ic_download.xml"
-    dest = "ic_file_download_white_24dp"
     densities = [
       "mdpi",
       "hdpi",
