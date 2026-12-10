@@ -3,12 +3,17 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
+#import <WebKit/WebKit.h>
+
 #include <memory>
+#include <optional>
 #include <string>
 
 #include "base/functional/bind.h"
 #include "base/run_loop.h"
+#include "base/strings/sys_string_conversions.h"
 #include "base/test/ios/wait_util.h"
+#include "base/test/run_until.h"
 #include "brave/ios/web/test/grit/test_resources.h"
 #include "brave/ios/web/webui/brave_web_ui_ios_data_source.h"
 #include "ios/components/webui/web_ui_url_constants.h"
@@ -22,7 +27,9 @@
 #include "ios/web/public/webui/web_ui_ios_controller.h"
 #include "ios/web/public/webui/web_ui_ios_controller_factory.h"
 #include "ios/web/public/webui/web_ui_ios_data_source.h"
+#include "ios/web/test/fakes/crw_fake_wk_navigation_action.h"
 #include "ios/web/test/test_url_constants.h"
+#include "ios/web/web_state/ui/crw_web_controller.h"
 #include "ios/web/web_state/web_state_impl.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
 #include "ui/base/page_transition_types.h"
@@ -34,6 +41,24 @@ using base::test::ios::WaitUntilConditionOrTimeout;
 using web::test::WaitForWebViewContainingText;
 using web::test::WaitForWebViewContainingTextInFrame;
 
+// Fake `WKFrameInfo` whose main frame status can be set. It does not implement
+// `webView` or `securityOrigin`, so it must not be passed as both the source
+// and target frame of a navigation action.
+@interface BraveWebUITestFakeWKFrameInfo : NSObject <NSCopying>
+@property(nonatomic, assign, getter=isMainFrame) BOOL mainFrame;
+@end
+
+@implementation BraveWebUITestFakeWKFrameInfo
+
+- (id)copyWithZone:(NSZone*)zone {
+  BraveWebUITestFakeWKFrameInfo* copy =
+      [[[self class] allocWithZone:zone] init];
+  copy.mainFrame = self.mainFrame;
+  return copy;
+}
+
+@end
+
 namespace web {
 
 namespace {
@@ -41,6 +66,8 @@ namespace {
 // Hostname for test WebUI page.
 const char kTestWebUIURLHost[] = "testwebui";
 const char kTestWebUIURLHost2[] = "testwebui2";
+// A host that no page loads, for navigations the tests decide by hand.
+const char kTestWebUIURLHost3[] = "testwebui3";
 
 // Text present on the sample WebUI page.
 const char kWebUIPageText[] = "WebUI page";
@@ -102,7 +129,8 @@ class TestWebUIControllerFactory : public WebUIIOSControllerFactory {
       return std::make_unique<TestUI>(web_ui, std::string(url.host()),
                                       IDR_WEBUI_TEST_HTML);
     }
-    DCHECK_EQ(url.host(), kTestWebUIURLHost2);
+    DCHECK(url.host() == kTestWebUIURLHost2 ||
+           url.host() == kTestWebUIURLHost3);
     return std::make_unique<TestUI>(web_ui, std::string(url.host()),
                                     IDR_WEBUI_TEST_HTML_2);
   }
@@ -147,6 +175,44 @@ class WebUITest : public WebTestWithWebState {
   void TearDown() override {
     WebUIIOSControllerFactory::DeregisterFactory(factory_.get());
     WebTestWithWebState::TearDown();
+  }
+
+  // Asks the web view's navigation delegate to decide the policy for a
+  // navigation to `url` that targets `target_frame`, and waits for the
+  // decision, which is stored in `policy`. Returns false if no decision was
+  // made before the run loop timed out.
+  [[nodiscard]] bool DecidePolicyForNavigation(
+      const GURL& url,
+      WKFrameInfo* target_frame,
+      WKNavigationActionPolicy* policy) {
+    WKWebView* web_view =
+        [WebStateImpl::FromWebState(web_state())->GetWebController()
+            ensureWebViewCreated];
+    NSMutableURLRequest* request = [NSMutableURLRequest
+        requestWithURL:[NSURL
+                           URLWithString:base::SysUTF8ToNSString(url.spec())]];
+    request.mainDocumentURL = web_view.URL;
+
+    CRWFakeWKNavigationAction* action =
+        [[CRWFakeWKNavigationAction alloc] init];
+    action.request = request;
+    action.targetFrame = target_frame;
+
+    // Heap-allocated so a late decision cannot write to a destroyed frame.
+    auto decided_policy =
+        std::make_shared<std::optional<WKNavigationActionPolicy>>();
+    [web_view.navigationDelegate webView:web_view
+         decidePolicyForNavigationAction:action
+                             preferences:[[WKWebpagePreferences alloc] init]
+                         decisionHandler:^(WKNavigationActionPolicy result,
+                                           WKWebpagePreferences* preferences) {
+                           *decided_policy = result;
+                         }];
+    if (!base::test::RunUntil([&]() { return decided_policy->has_value(); })) {
+      return false;
+    }
+    *policy = decided_policy->value();
+    return true;
   }
 
  private:
@@ -225,6 +291,29 @@ TEST_F(WebUITest, WebUIsKeptOnNavigatingToWebUIPage) {
 
   EXPECT_TRUE(web_state_impl->HasWebUI());
   EXPECT_EQ(2u, web_state_impl->GetWebUICountForTesting());
+}
+
+// Tests that allowing a subframe navigation to a chrome-untrusted:// host that
+// has no WebUI yet creates one, next to the main frame's and the child
+// frame's. Upstream only creates a WebUI for main frame navigations, see the
+// crw_wk_navigation_handler.mm plaster.
+TEST_F(WebUITest, UntrustedSubframeNavigationCreatesWebUI) {
+  auto* web_state_impl = WebStateImpl::FromWebState(web_state());
+  ASSERT_TRUE(
+      WaitForWebViewContainingTextInFrame(web_state(), kWebUIPage2Text));
+  ASSERT_EQ(2u, web_state_impl->GetWebUICountForTesting());
+
+  BraveWebUITestFakeWKFrameInfo* subframe =
+      [[BraveWebUITestFakeWKFrameInfo alloc] init];
+  subframe.mainFrame = NO;
+  WKNavigationActionPolicy policy = WKNavigationActionPolicyCancel;
+  ASSERT_TRUE(DecidePolicyForNavigation(
+      GURL(absl::StrFormat("%s://%s", kChromeUIUntrustedScheme,
+                           kTestWebUIURLHost3)),
+      /*target_frame=*/(WKFrameInfo*)subframe, &policy));
+
+  EXPECT_EQ(WKNavigationActionPolicyAllow, policy);
+  EXPECT_EQ(3u, web_state_impl->GetWebUICountForTesting());
 }
 
 }  // namespace web
