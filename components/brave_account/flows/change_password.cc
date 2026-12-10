@@ -13,6 +13,7 @@
 #include "brave/components/brave_account/brave_account_utils.h"
 #include "brave/components/brave_account/flows/make_error.h"
 #include "brave/components/brave_account/flows/make_request.h"
+#include "brave/components/brave_account/key_wrapping.h"
 #include "brave/components/brave_account/mojom/change_password.mojom.h"
 #include "brave/components/endpoint_client/with_headers.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
@@ -100,6 +101,7 @@ void ChangePassword::Step3(
 
 void ChangePassword::Step4(
     const std::string& serialized_record,
+    const std::string& export_key,
     mojom::Authentication::ChangePasswordStep4Callback callback) {
   CHECK(!serialized_record.empty());
 
@@ -111,12 +113,26 @@ void ChangePassword::Step4(
         base::unexpected(std::move(verification_token).error()));
   }
 
+  auto authentication_token = GetDecryptedAuthenticationToken<Error>();
+  if (!authentication_token.has_value()) {
+    return std::move(callback).Run(
+        base::unexpected(std::move(authentication_token).error()));
+  }
+
+  const auto wrapping_key = DecryptKey(account_state_prefs_->GetWrappingKey());
+  if (!wrapping_key) {
+    return std::move(callback).Run(
+        MakeClientError<Error>(kWrappingKeyDecryptionFailed));
+  }
+
   auto request = MakeRequest<WithHeaders<PasswordFinalize::Request>>();
   SetBearerToken(request, *verification_token);
   request.body.serialized_record = serialized_record;
 
   SendFlowOwnedRequest<PasswordFinalize>(
-      std::move(request), &ChangePassword::OnStep4, std::move(callback));
+      std::move(request), &ChangePassword::OnStep4, std::move(callback),
+      std::move(*authentication_token), DeriveKeyEncryptionKey(export_key),
+      *wrapping_key);
 }
 
 // static
@@ -178,11 +194,34 @@ void ChangePassword::OnStep3(
 
 void ChangePassword::OnStep4(
     mojom::Authentication::ChangePasswordStep4Callback callback,
+    const std::string& authentication_token,
+    const Key& key_encryption_key,
+    const Key& wrapping_key,
     Step4SuccessBody) {
+  PostWrappingKey<Error>(authentication_token, key_encryption_key, wrapping_key,
+                         &ChangePassword::OnWrappingKey, std::move(callback));
+}
+
+void ChangePassword::OnWrappingKey(
+    mojom::Authentication::ChangePasswordStep4Callback callback,
+    base::expected<std::string, mojom::ChangePasswordErrorPtr>
+        encrypted_wrapping_key) {
+  if (!encrypted_wrapping_key.has_value()) {
+    std::move(callback).Run(
+        base::unexpected(std::move(encrypted_wrapping_key).error()));
+
+    // See `FlowBase`'s class comment on ordering.
+    // LoggedInWithVerification ==> LoggedIn (no state swap): drops the
+    // verification slot.
+    return account_state_prefs_->ClearVerification();
+  }
+
   // See `FlowBase`'s class comment on ordering.
   // LoggedInWithVerification ==> LoggedIn (no state swap): drops the
   // verification slot.
   std::move(callback).Run(mojom::ChangePasswordStep4Result::New());
+
+  account_state_prefs_->SetWrappingKey(*encrypted_wrapping_key);
   account_state_prefs_->ClearVerification();
 }
 
