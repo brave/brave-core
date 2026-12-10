@@ -5,28 +5,38 @@
 
 #include <optional>
 #include <string>
+#include <utility>
 
+#include "base/base64.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback.h"
 #include "base/no_destructor.h"
+#include "base/strings/string_number_conversions.h"
 #include "base/test/task_environment.h"
 #include "base/types/expected.h"
 #include "base/values.h"
 #include "brave/components/brave_account/brave_account_service_test.h"
 #include "brave/components/brave_account/brave_account_state_prefs.h"
+#include "brave/components/brave_account/endpoints/keys_post.h"
 #include "brave/components/brave_account/endpoints/password_finalize.h"
 #include "brave/components/brave_account/endpoints/password_init.h"
 #include "brave/components/brave_account/endpoints/verify_complete.h"
 #include "brave/components/brave_account/endpoints/verify_init.h"
+#include "brave/components/brave_account/key_wrapping.h"
 #include "brave/components/brave_account/mojom/brave_account.mojom.h"
 #include "brave/components/brave_account/mojom/change_password.mojom.h"
+#include "brave/components/brave_account/pref_names.h"
+#include "brave/components/endpoint_client/test_support.h"
 #include "components/prefs/pref_service.h"
+#include "components/prefs/scoped_user_pref_update.h"
 #include "mojo/public/cpp/bindings/remote.h"
 #include "net/http/http_status_code.h"
+#include "services/network/test/test_url_loader_factory.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
 namespace brave_account {
 
+using endpoints::KeysPost;
 using endpoints::PasswordFinalize;
 using endpoints::PasswordInit;
 using endpoints::VerifyComplete;
@@ -40,8 +50,8 @@ namespace {
 
 void SeedLoggedIn(PrefService& pref_service, bool seed_verification = false) {
   AccountStatePrefs account_state_prefs(pref_service);
-  account_state_prefs.SetLoggedIn(kEmailAddress,
-                                  EncryptedAuthenticationToken());
+  account_state_prefs.SetLoggedIn(kEmailAddress, EncryptedAuthenticationToken(),
+                                  EncryptedWrappingKey());
 
   if (seed_verification) {
     account_state_prefs.AddVerification(
@@ -716,17 +726,31 @@ struct ChangePasswordStep4TestCase {
   using MojoExpected = base::expected<mojom::ChangePasswordStep4ResultPtr,
                                       mojom::ChangePasswordErrorPtr>;
 
+  static void MockAdditionalResponses(
+      const ChangePasswordStep4TestCase& test_case,
+      network::TestURLLoaderFactory& test_url_loader_factory) {
+    if (test_case.keys_post_response) {
+      endpoint_client::MockResponseFor<KeysPost>(test_url_loader_factory,
+                                                 *test_case.keys_post_response);
+    }
+  }
+
   static void Run(const ChangePasswordStep4TestCase& test_case,
                   PrefService& pref_service,
                   base::test::TaskEnvironment& task_environment,
                   mojo::Remote<mojom::Authentication>& authentication,
                   base::OnceCallback<void(MojoExpected)> callback) {
     SeedLoggedIn(pref_service, test_case.seed_verification);
+    if (!test_case.seed_wrapping_key) {
+      ScopedDictPrefUpdate(&pref_service, prefs::kBraveAccountState)
+          ->Remove(prefs::keys::kWrappingKey);
+    }
 
     authentication->ChangePasswordStep4(
-        "serialized_record",
+        "serialized_record", base::HexEncodeLower(ExportKey()),
         std::move(callback).Then(base::BindOnce(
-            [](PrefService* pref_service, bool success) {
+            [](PrefService* pref_service, bool success, bool drops_verification,
+               std::optional<Key> expected_wrapping_key) {
               AccountStatePrefs account_state_prefs(*pref_service);
               const auto state = account_state_prefs.GetAccountState();
               ASSERT_TRUE(state->is_logged_in());
@@ -734,34 +758,61 @@ struct ChangePasswordStep4TestCase {
               EXPECT_EQ(state->get_logged_in()->email, kEmailAddress);
               EXPECT_EQ(account_state_prefs.GetAuthenticationToken(),
                         EncryptedAuthenticationToken());
-              if (success) {
+              if (success || drops_verification) {
                 // Verification slot dropped.
                 EXPECT_FALSE(state->get_logged_in()->verification);
               }
+              if (success) {
+                std::string wrapping_key;
+                ASSERT_TRUE(base::Base64Decode(
+                    account_state_prefs.GetWrappingKey(), &wrapping_key));
+                if (expected_wrapping_key) {
+                  EXPECT_EQ(wrapping_key,
+                            std::string(expected_wrapping_key->begin(),
+                                        expected_wrapping_key->end()));
+                } else {
+                  EXPECT_EQ(wrapping_key.size(), kKeySize);
+                }
+              }
             },
             base::Unretained(&pref_service),
-            test_case.mojo_expected.has_value())));
+            test_case.mojo_expected.has_value(), test_case.drops_verification,
+            test_case.expected_wrapping_key)));
   }
 
   std::string test_name;
   bool seed_verification;
+  bool seed_wrapping_key;
   bool fail_decryption;
   std::optional<EndpointResponse> endpoint_response;
+  std::optional<KeysPost::Response> keys_post_response;
   MojoExpected mojo_expected;
+  bool drops_verification;
+  std::optional<Key> expected_wrapping_key;
 };
 
 namespace {
+
+KeysPost::Response KeysPostNoContent() {
+  return {.net_error = net::OK,
+          .status_code = net::HTTP_NO_CONTENT,
+          .body = std::nullopt};
+}
 
 const ChangePasswordStep4TestCase* ChangePasswordStep4CalledInWrongState() {
   static const base::NoDestructor<ChangePasswordStep4TestCase> kTestCase({
       .test_name = "change_password_step4_called_in_wrong_state",
       .seed_verification = false,
-      .fail_decryption = {},    // not used
-      .endpoint_response = {},  // not used
+      .seed_wrapping_key = true,
+      .fail_decryption = {},     // not used
+      .endpoint_response = {},   // not used
+      .keys_post_response = {},  // not used
       .mojo_expected =
           base::unexpected(mojom::ChangePasswordError::NewClientError(
               mojom::ChangePasswordClientError::New(
                   mojom::ChangePasswordClientErrorCode::kCalledInWrongState))),
+      .drops_verification = false,
+      .expected_wrapping_key = {},  // not used
   });
   return kTestCase.get();
 }
@@ -772,13 +823,17 @@ ChangePasswordStep4VerificationTokenDecryptionFailed() {
       .test_name = "change_password_step4_verification_token_"
                    "decryption_failed",
       .seed_verification = true,
+      .seed_wrapping_key = true,
       .fail_decryption = true,
-      .endpoint_response = {},  // not used
+      .endpoint_response = {},   // not used
+      .keys_post_response = {},  // not used
       .mojo_expected =
           base::unexpected(mojom::ChangePasswordError::NewClientError(
               mojom::ChangePasswordClientError::New(
                   mojom::ChangePasswordClientErrorCode::
                       kVerificationTokenDecryptionFailed))),
+      .drops_verification = false,
+      .expected_wrapping_key = {},  // not used
   });
   return kTestCase.get();
 }
@@ -789,15 +844,19 @@ ChangePasswordStep4BodyMissingOrFailedToParse() {
       .test_name = "change_password_step4_body_missing_or_failed_to_"
                    "parse",
       .seed_verification = true,
+      .seed_wrapping_key = true,
       .fail_decryption = false,
       .endpoint_response = {{.net_error = net::OK,
                              .status_code = net::HTTP_INTERNAL_SERVER_ERROR,
                              .body = std::nullopt}},
+      .keys_post_response = {},  // not used
       .mojo_expected =
           base::unexpected(mojom::ChangePasswordError::NewServerError(
               mojom::ChangePasswordServerError::New(
                   net::HTTP_INTERNAL_SERVER_ERROR,
                   mojom::ChangePasswordServerErrorCode::kInvalidResponse))),
+      .drops_verification = false,
+      .expected_wrapping_key = {},  // not used
   });
   return kTestCase.get();
 }
@@ -806,6 +865,7 @@ const ChangePasswordStep4TestCase* ChangePasswordStep4ErrorCodeIsNull() {
   static const base::NoDestructor<ChangePasswordStep4TestCase> kTestCase({
       .test_name = "change_password_step4_error_code_is_null",
       .seed_verification = true,
+      .seed_wrapping_key = true,
       .fail_decryption = false,
       .endpoint_response = {{.net_error = net::OK,
                              .status_code = net::HTTP_NOT_FOUND,
@@ -814,11 +874,14 @@ const ChangePasswordStep4TestCase* ChangePasswordStep4ErrorCodeIsNull() {
                                body.code = base::Value();
                                return body;
                              }())}},
+      .keys_post_response = {},  // not used
       .mojo_expected =
           base::unexpected(mojom::ChangePasswordError::NewServerError(
               mojom::ChangePasswordServerError::New(
                   net::HTTP_NOT_FOUND,
                   mojom::ChangePasswordServerErrorCode::kNull))),
+      .drops_verification = false,
+      .expected_wrapping_key = {},  // not used
   });
   return kTestCase.get();
 }
@@ -827,6 +890,7 @@ const ChangePasswordStep4TestCase* ChangePasswordStep4UnknownErrorCode() {
   static const base::NoDestructor<ChangePasswordStep4TestCase> kTestCase({
       .test_name = "change_password_step4_unknown_error_code",
       .seed_verification = true,
+      .seed_wrapping_key = true,
       .fail_decryption = false,
       .endpoint_response = {{.net_error = net::OK,
                              .status_code = net::HTTP_TOO_EARLY,
@@ -835,11 +899,14 @@ const ChangePasswordStep4TestCase* ChangePasswordStep4UnknownErrorCode() {
                                body.code = base::Value(42);
                                return body;
                              }())}},
+      .keys_post_response = {},  // not used
       .mojo_expected =
           base::unexpected(mojom::ChangePasswordError::NewServerError(
               mojom::ChangePasswordServerError::New(
                   net::HTTP_TOO_EARLY,
                   mojom::ChangePasswordServerErrorCode::kUnknown))),
+      .drops_verification = false,
+      .expected_wrapping_key = {},  // not used
   });
   return kTestCase.get();
 }
@@ -848,6 +915,7 @@ const ChangePasswordStep4TestCase* ChangePasswordStep4KnownErrorCode() {
   static const base::NoDestructor<ChangePasswordStep4TestCase> kTestCase({
       .test_name = "change_password_step4_known_error_code",
       .seed_verification = true,
+      .seed_wrapping_key = true,
       .fail_decryption = false,
       .endpoint_response = {{.net_error = net::OK,
                              .status_code = net::HTTP_NOT_FOUND,
@@ -856,11 +924,59 @@ const ChangePasswordStep4TestCase* ChangePasswordStep4KnownErrorCode() {
                                body.code = base::Value(14001);
                                return body;
                              }())}},
+      .keys_post_response = {},  // not used
       .mojo_expected =
           base::unexpected(mojom::ChangePasswordError::NewServerError(
               mojom::ChangePasswordServerError::New(
                   net::HTTP_NOT_FOUND, mojom::ChangePasswordServerErrorCode::
                                            kInterimPasswordStateNotFound))),
+      .drops_verification = false,
+      .expected_wrapping_key = {},  // not used
+  });
+  return kTestCase.get();
+}
+
+PasswordFinalize::Response PasswordFinalizeSuccess() {
+  return {.net_error = net::OK, .status_code = net::HTTP_OK, .body = [] {
+            PasswordFinalize::Response::SuccessBody body;
+            body.auth_token = base::Value(kAuthenticationToken);
+            return body;
+          }()};
+}
+
+const ChangePasswordStep4TestCase* ChangePasswordStep4KeysPostFailed() {
+  static const base::NoDestructor<ChangePasswordStep4TestCase> kTestCase({
+      .test_name = "change_password_step4_keys_post_failed",
+      .seed_verification = true,
+      .seed_wrapping_key = true,
+      .fail_decryption = false,
+      .endpoint_response = PasswordFinalizeSuccess(),
+      .keys_post_response = {{.net_error = net::OK,
+                              .status_code = net::HTTP_INTERNAL_SERVER_ERROR,
+                              .body = std::nullopt}},
+      .mojo_expected =
+          base::unexpected(mojom::ChangePasswordError::NewServerError(
+              mojom::ChangePasswordServerError::New(
+                  net::HTTP_INTERNAL_SERVER_ERROR,
+                  mojom::ChangePasswordServerErrorCode::kInvalidResponse))),
+      .drops_verification = true,
+      .expected_wrapping_key = {},  // not used
+  });
+  return kTestCase.get();
+}
+
+const ChangePasswordStep4TestCase*
+ChangePasswordStep4SuccessWithoutWrappingKey() {
+  static const base::NoDestructor<ChangePasswordStep4TestCase> kTestCase({
+      .test_name = "change_password_step4_success_without_wrapping_key",
+      .seed_verification = true,
+      .seed_wrapping_key = false,
+      .fail_decryption = false,
+      .endpoint_response = PasswordFinalizeSuccess(),
+      .keys_post_response = KeysPostNoContent(),
+      .mojo_expected = mojom::ChangePasswordStep4Result::New(),
+      .drops_verification = false,
+      .expected_wrapping_key = std::nullopt,
   });
   return kTestCase.get();
 }
@@ -869,6 +985,7 @@ const ChangePasswordStep4TestCase* ChangePasswordStep4Success() {
   static const base::NoDestructor<ChangePasswordStep4TestCase> kTestCase({
       .test_name = "change_password_step4_success",
       .seed_verification = true,
+      .seed_wrapping_key = true,
       .fail_decryption = false,
       .endpoint_response = {{.net_error = net::OK,
                              .status_code = net::HTTP_OK,
@@ -879,7 +996,10 @@ const ChangePasswordStep4TestCase* ChangePasswordStep4Success() {
                                        base::Value(kAuthenticationToken);
                                    return body;
                                  }()}},
+      .keys_post_response = KeysPostNoContent(),
       .mojo_expected = mojom::ChangePasswordStep4Result::New(),
+      .drops_verification = false,
+      .expected_wrapping_key = WrappingKey(),
   });
   return kTestCase.get();
 }
@@ -903,6 +1023,8 @@ INSTANTIATE_TEST_SUITE_P(
                     ChangePasswordStep4ErrorCodeIsNull(),
                     ChangePasswordStep4UnknownErrorCode(),
                     ChangePasswordStep4KnownErrorCode(),
+                    ChangePasswordStep4KeysPostFailed(),
+                    ChangePasswordStep4SuccessWithoutWrappingKey(),
                     ChangePasswordStep4Success()),
     BraveAccountServiceChangePasswordStep4Test::kNameGenerator);
 
