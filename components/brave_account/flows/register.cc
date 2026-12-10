@@ -13,6 +13,7 @@
 #include "base/values.h"
 #include "brave/components/brave_account/flows/make_error.h"
 #include "brave/components/brave_account/flows/make_request.h"
+#include "brave/components/brave_account/key_wrapping.h"
 #include "brave/components/brave_account/mojom/register.mojom.h"
 #include "brave/components/endpoint_client/with_headers.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
@@ -47,6 +48,7 @@ void Register::Step1(const std::string& email,
 
 void Register::Step2(const std::string& encrypted_verification_token,
                      const std::string& serialized_record,
+                     const std::string& export_key,
                      mojom::Authentication::RegisterStep2Callback callback) {
   CHECK(!encrypted_verification_token.empty());
   CHECK(!serialized_record.empty());
@@ -57,13 +59,20 @@ void Register::Step2(const std::string& encrypted_verification_token,
         MakeClientError<Error>(kVerificationTokenDecryptionFailed));
   }
 
+  std::string encrypted_key_encryption_key =
+      EncryptKey(DeriveKeyEncryptionKey(export_key));
+  if (encrypted_key_encryption_key.empty()) {
+    return std::move(callback).Run(
+        MakeClientError<Error>(kKeyEncryptionKeyEncryptionFailed));
+  }
+
   auto request = MakeRequest<WithHeaders<PasswordFinalize::Request>>();
   SetBearerToken(request, verification_token);
   request.body.serialized_record = serialized_record;
 
-  SendFlowOwnedRequest<PasswordFinalize>(std::move(request), &Register::OnStep2,
-                                         std::move(callback),
-                                         encrypted_verification_token);
+  SendFlowOwnedRequest<PasswordFinalize>(
+      std::move(request), &Register::OnStep2, std::move(callback),
+      encrypted_verification_token, std::move(encrypted_key_encryption_key));
 }
 
 void Register::Step3(const std::string& code,
@@ -78,12 +87,22 @@ void Register::Step3(const std::string& code,
         base::unexpected(std::move(verification_token).error()));
   }
 
+  const auto key_encryption_key =
+      DecryptKey(account_state_prefs_->GetVerificationKeyEncryptionKey(
+          mojom::VerificationIntent::NewLoggedOutIntent(
+              mojom::LoggedOutVerificationIntent::kRegistration)));
+  if (!key_encryption_key) {
+    return std::move(callback).Run(
+        MakeClientError<Error>(kKeyEncryptionKeyDecryptionFailed));
+  }
+
   auto request = MakeRequest<WithHeaders<VerifyComplete::Request>>();
   SetBearerToken(request, *verification_token);
   request.body.code = code;
 
   SendFlowOwnedRequest<VerifyComplete>(std::move(request), &Register::OnStep3,
-                                       std::move(callback));
+                                       std::move(callback),
+                                       *key_encryption_key);
 }
 
 // static
@@ -120,6 +139,7 @@ void Register::OnStep1(mojom::Authentication::RegisterStep1Callback callback,
 
 void Register::OnStep2(mojom::Authentication::RegisterStep2Callback callback,
                        const std::string& encrypted_verification_token,
+                       const std::string& encrypted_key_encryption_key,
                        Step2SuccessBody) {
   // See `FlowBase`'s class comment on ordering.
   // LoggedOut ==> LoggedOutWithVerification (no state swap).
@@ -127,23 +147,49 @@ void Register::OnStep2(mojom::Authentication::RegisterStep2Callback callback,
   account_state_prefs_->AddVerification(
       encrypted_verification_token,
       mojom::VerificationIntent::NewLoggedOutIntent(
-          mojom::LoggedOutVerificationIntent::kRegistration));
+          mojom::LoggedOutVerificationIntent::kRegistration),
+      encrypted_key_encryption_key);
 }
 
 void Register::OnStep3(mojom::Authentication::RegisterStep3Callback callback,
+                       const Key& key_encryption_key,
                        Step3SuccessBody success_body) {
-  const std::string encrypted_authentication_token =
+  std::string encrypted_authentication_token =
       Encrypt(success_body.auth_token.GetString());
   if (encrypted_authentication_token.empty()) {
     return std::move(callback).Run(
         MakeClientError<Error>(kAuthenticationTokenEncryptionFailed));
   }
 
+  GetOrCreateWrappingKey<Error>(
+      success_body.auth_token.GetString(), key_encryption_key,
+      &Register::OnWrappingKey, std::move(callback),
+      std::move(success_body.email), std::move(encrypted_authentication_token));
+}
+
+void Register::OnWrappingKey(
+    mojom::Authentication::RegisterStep3Callback callback,
+    const std::string& email,
+    const std::string& encrypted_authentication_token,
+    base::expected<std::string, mojom::RegisterErrorPtr>
+        encrypted_wrapping_key) {
+  if (!encrypted_wrapping_key.has_value()) {
+    std::move(callback).Run(
+        base::unexpected(std::move(encrypted_wrapping_key).error()));
+
+    // See `FlowBase`'s class comment on ordering.
+    // LoggedOutWithVerification ==> LoggedOut (no state swap).
+    return account_state_prefs_->ClearVerification();
+  }
+
   // See `FlowBase`'s class comment on ordering.
   // LoggedOutWithVerification ==> LoggedIn (state swap).
   std::move(callback).Run(mojom::RegisterStep3Result::New());
-  account_state_prefs_->SetLoggedIn(success_body.email,
-                                    encrypted_authentication_token);
+
+  CHECK(!email.empty());
+  CHECK(!encrypted_authentication_token.empty());
+  account_state_prefs_->SetLoggedIn(email, encrypted_authentication_token,
+                                    *encrypted_wrapping_key);
 }
 
 }  // namespace brave_account
