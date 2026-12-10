@@ -94,6 +94,7 @@
 -ContextualTasksExtensionMessagingAbaSearchJourneysTest.RegisterAimThreadForPromo
 -ContextualTasksExtensionMessagingAbaSearchJourneysTest.RegisterAimThreadForPromoWithoutJourney
 -DevToolsTest.TestOpenSearchResultsInNewTab
+-NtpSearchboxRendererCrashBrowserTest.SubmitQuery
 -OmniboxAimPopupAiModeButtonBrowserTest.*
 -OmniboxAimPopupDeferCreationPendingBrowserTest.LocationBarActionCreatesAimContent
 -OmniboxMetricsTest.LogSearchEngineUsed
@@ -892,6 +893,7 @@
 -PrerenderTaskBrowserTest.*
 -PrerenderUntilScriptBrowserTest.UseCounter
 -RealboxSearchPreloadWithSearchStatsBrowserTest.SearchPreloadSuccess
+-RealboxSearchPreloadWithSearchStatsBrowserTest.SearchPrerenderActivationAttachesNewTabPageRealboxInitiator
 -RealboxSearchPreloadWithoutSearchStatsBrowserTest.SearchPreloadSuccess
 -SBNavigationObserverBrowserTest.PrerenderReferrerChains
 -SadTabHelperBrowserTest.NoStatePrefetchEvictedForMemory_DoesNotCrash
@@ -2165,6 +2167,7 @@
 -TabDesktopMediaListIwaTest.*
 -TabDesktopMediaListWithIwaIncludedTest.*
 -UnframedIsolatedWebAppBrowserTest*.*
+-UnframedPersistenceTest.*
 -UnframedTest.*
 -WebAppInternalsIwaInstallationBrowserTest.*
 -WebAppTagIsolatedWebApp*.*
@@ -2223,6 +2226,7 @@
 -All/PageContentCacheDiscardBrowserTest.*/*
 -ContextualTasksExtensionHandlerPageEligibilityBrowserTest.GetRecentTabs_ExcludesMetaTagIneligibleTabs
 -ContextualTasksExtensionHandlerPageEligibilityBrowserTest.GetRecentTabs_ExcludesUrlIneligibleActiveAndBackgroundTabs
+-ContextualTasksExtensionHandlerPageEligibilityBrowserTest.GetRecentTabs_IncludesUnknownTabsAndRespectsExcludeFlag
 -PageContentAnnotationsService*.*
 -PageContentCacheBrowserTest.*
 -PageContentCacheSessionRestoreTest.*

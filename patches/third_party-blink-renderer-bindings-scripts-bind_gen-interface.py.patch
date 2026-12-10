@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/bindings/scripts/bind_gen/interface.py b/third_party/blink/renderer/bindings/scripts/bind_gen/interface.py
-index c1c4806d759fa65d5ef5375d75953cbe01a230a8..50c9d59b7dcdced24e5230994dc1b6ddfb10f4bb 100644
+index 5be8613a82eca05ba80c6e726b6fc02ab005c199..377fa95fbfdfc1622afdc13b513ddc13317b5488 100644
 --- a/third_party/blink/renderer/bindings/scripts/bind_gen/interface.py
 +++ b/third_party/blink/renderer/bindings/scripts/bind_gen/interface.py
-@@ -9743,3 +9743,4 @@ def generate_interfaces(task_queue):
+@@ -9822,3 +9822,4 @@ def generate_interfaces(task_queue):
          "init_idl_interfaces_for_testing",
          for_testing=True,
      )

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/extensions/BUILD.gn b/chrome/browser/extensions/BUILD.gn
-index dbee40aa46325defe10b87029207747d46492040..2525b948a1f7ca2a14d3544db0cb879443506ee1 100644
+index ca433ca41978fb250d2e104e214fe5fdab40fcf7..938698646539aa7cc7d30b75a8187d05afc187b8 100644
 --- a/chrome/browser/extensions/BUILD.gn
 +++ b/chrome/browser/extensions/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -62,7 +62,7 @@ index dbee40aa46325defe10b87029207747d46492040..2525b948a1f7ca2a14d3544db0cb8794
  source_set("browser_tests") {
    testonly = true
  
-@@ -3342,6 +3349,7 @@ source_set("browser_tests") {
+@@ -3343,6 +3350,7 @@ source_set("browser_tests") {
    deps +=
        [ "//chrome/browser/extensions/api/image_writer_private:browser_tests" ]
  }

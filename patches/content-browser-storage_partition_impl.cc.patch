@@ -1,5 +1,5 @@
 diff --git a/content/browser/storage_partition_impl.cc b/content/browser/storage_partition_impl.cc
-index 4e34a49975744b4fa774d7ea177ee5046ea9b0a2..386cde4008d0d3e5762acb99a7fbddcd2d1dff39 100644
+index b94cfb83cf773f9e4e73c9b1d07f763cedfaf2e4..8df5a36fab56a5fc82dff21a90f402679e8c3c78 100644
 --- a/content/browser/storage_partition_impl.cc
 +++ b/content/browser/storage_partition_impl.cc
 @@ -2762,24 +2762,10 @@ void StoragePartitionImpl::OnCanSendReportingReports(

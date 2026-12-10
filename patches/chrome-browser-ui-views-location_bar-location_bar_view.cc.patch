@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/location_bar/location_bar_view.cc b/chrome/browser/ui/views/location_bar/location_bar_view.cc
-index 85b2574da85c8c6af2916f427d8e8b93bd1eac21..a9ed3b74e8eb61a6748ad81dc4bfb82571bfb82d 100644
+index 0bf5b0e521edb4bf56e6eacac405eca784589206..848d165cfc0eb9248662836498e17db743cf2815 100644
 --- a/chrome/browser/ui/views/location_bar/location_bar_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_bar_view.cc
 @@ -341,7 +341,7 @@ void LocationBarView::Init() {

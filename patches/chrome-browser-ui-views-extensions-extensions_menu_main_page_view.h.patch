@@ -1,12 +1,12 @@
 diff --git a/chrome/browser/ui/views/extensions/extensions_menu_main_page_view.h b/chrome/browser/ui/views/extensions/extensions_menu_main_page_view.h
-index ff8d64502b2de2c78ed2bc93274abc96a232fdd1..67fe49c96414bf6a2fa05d0f92480008853a0bb2 100644
+index 3babce643ad39c4134a47bd3f92465fd42eb1f14..2ce1b286325e87ec6f7d8b5bc8f7b627a7844641 100644
 --- a/chrome/browser/ui/views/extensions/extensions_menu_main_page_view.h
 +++ b/chrome/browser/ui/views/extensions/extensions_menu_main_page_view.h
-@@ -109,6 +109,7 @@ class ExtensionsMenuMainPageView : public views::View {
+@@ -118,6 +118,7 @@ class ExtensionsMenuMainPageView : public views::View {
    views::ScrollView* scroll_view_for_testing() { return scroll_view_; }
  
   private:
 +  friend class BraveExtensionsMenuMainPageView;
-   // Returns the header builder, which contains information about the site.
+   // Returns the header builder, which contains the optional back button, title,
+   // and close button.
    [[nodiscard]] views::Builder<views::FlexLayoutView> CreateHeaderBuilder(
-       gfx::Insets margins,

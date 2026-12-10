@@ -1,5 +1,5 @@
 diff --git a/content/browser/renderer_host/render_frame_host_impl.cc b/content/browser/renderer_host/render_frame_host_impl.cc
-index 64ed3ef82b6cdc50093aae196473aaa04f1da034..08076f0886cfcba3e3e008e043c667649c531be4 100644
+index 9789fd013a505155b181b7eb05ccca75d094fcc3..290ed9629b616e6a63beb20683fed47822155a76 100644
 --- a/content/browser/renderer_host/render_frame_host_impl.cc
 +++ b/content/browser/renderer_host/render_frame_host_impl.cc
 @@ -5961,6 +5961,7 @@ net::IsolationInfo RenderFrameHostImpl::ComputeIsolationInfoInternal(
@@ -18,7 +18,7 @@ index 64ed3ef82b6cdc50093aae196473aaa04f1da034..08076f0886cfcba3e3e008e043c66764
    // If it's a credentialless frame tree, use its nonce even if it's within a
    // fenced frame tree to maintain the guarantee that a credentialless frame
    // tree has a unique nonce.
-@@ -11046,6 +11048,7 @@ void RenderFrameHostImpl::CreateNewWindow(
+@@ -11054,6 +11056,7 @@ void RenderFrameHostImpl::CreateNewWindow(
          dom_storage_context, params->session_storage_namespace_id);
    }
  

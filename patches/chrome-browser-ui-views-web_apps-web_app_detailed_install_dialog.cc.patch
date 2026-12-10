@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/web_apps/web_app_detailed_install_dialog.cc b/chrome/browser/ui/views/web_apps/web_app_detailed_install_dialog.cc
-index 09797b53a86ffa97b700b45a1e4c2bbea76a1281..da95ca416e64e105325bf1182c59f3c285717e44 100644
+index 6309fd2dcc25ef8d119a84ffda76a2e128dd2d9d..6ad30a8e47aa76340280de4726355e07e91a496c 100644
 --- a/chrome/browser/ui/views/web_apps/web_app_detailed_install_dialog.cc
 +++ b/chrome/browser/ui/views/web_apps/web_app_detailed_install_dialog.cc
 @@ -146,7 +146,7 @@ void ShowWebAppDetailedInstallDialog(

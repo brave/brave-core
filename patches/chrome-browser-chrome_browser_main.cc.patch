@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/chrome_browser_main.cc b/chrome/browser/chrome_browser_main.cc
-index 168c809dc11c1069c6207ffc7bc346f4f113766c..8115ee424622096aa18b11697f97282952a10b59 100644
+index 4c1f15640fad4ba017552e5fd876a4ead79d3782..0bcbb1626f7e38e47574d7298e83b6a5938d6be5 100644
 --- a/chrome/browser/chrome_browser_main.cc
 +++ b/chrome/browser/chrome_browser_main.cc
 @@ -383,6 +383,9 @@ constexpr base::FilePath::CharType kHistoryEmbeddingsDatabaseName[] =
@@ -12,7 +12,7 @@ index 168c809dc11c1069c6207ffc7bc346f4f113766c..8115ee424622096aa18b11697f972829
    base::FilePath db_path = profile_path.Append(kHistoryEmbeddingsDatabaseName);
    if (base::PathExists(db_path)) {
      sql::Database::Delete(db_path);
-@@ -1062,6 +1065,7 @@ void ChromeBrowserMainParts::ToolkitInitialized() {
+@@ -1099,6 +1102,7 @@ void ChromeBrowserMainParts::ToolkitInitialized() {
  
  #if BUILDFLAG(IS_MAC) && BUILDFLAG(ENABLE_UPDATER)
  void PromptUpdaterPromotion() {
