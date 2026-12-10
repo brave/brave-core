@@ -15,6 +15,7 @@
 #include "base/check_is_test.h"
 #include "base/check_op.h"
 #include "base/containers/flat_map.h"
+#include "base/containers/map_util.h"
 #include "base/debug/stack_trace.h"
 #include "base/feature_list.h"
 #include "base/notimplemented.h"
@@ -583,6 +584,14 @@ void BraveTabContainer::OnUnlockLayout() {
   InvalidateIdealBounds();
   PreferredSizeChanged();
   CompleteAnimationAndLayout();
+
+  // SetActiveTab() skipped scrolling while the layout was locked.
+  if (GetScrollDirection()) {
+    if (auto active_index = controller_->GetActiveIndex();
+        active_index && controller_->IsValidModelIndex(*active_index)) {
+      ScrollTabToBeVisible(GetTabAtModelIndex(*active_index));
+    }
+  }
 }
 
 void BraveTabContainer::CompleteAnimationAndLayout() {
@@ -1139,7 +1148,9 @@ void BraveTabContainer::SetActiveTab(std::optional<size_t> prev_active_index,
   TabContainer::SetActiveTab(prev_active_index, new_active_index);
   // Scroll to make the active tab visible for both vertical and horizontal
   // scrollable tab strip. ScrollTabToBeVisible no-ops when not scrollable.
-  if (GetScrollDirection() && new_active_index.has_value()) {
+  // While the layout is locked (session restore) ideal bounds aren't computed
+  // yet. OnUnlockLayout() scrolls to the active tab once they are.
+  if (GetScrollDirection() && !layout_locked_ && new_active_index.has_value()) {
     ScrollTabToBeVisible(GetTabAtModelIndex(*new_active_index));
   }
 }
@@ -1660,8 +1671,12 @@ gfx::Rect BraveTabContainer::GetIdealBoundsOf(TabSlotView* slot_view) const {
     // Group header
     TabGroupHeader* group_header = static_cast<TabGroupHeader*>(slot_view);
     if (group_header->group().has_value()) {
-      return layout_helper_->group_header_ideal_bounds().at(
-          group_header->group().value());
+      // The bounds may not be computed yet, e.g. while the layout is locked.
+      if (const auto* bounds =
+              base::FindOrNull(layout_helper_->group_header_ideal_bounds(),
+                               group_header->group().value())) {
+        return *bounds;
+      }
     }
   }
   return gfx::Rect();
