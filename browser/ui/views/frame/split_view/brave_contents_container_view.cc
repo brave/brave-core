@@ -126,13 +126,12 @@ void BraveContentsContainerView::UpdateBorderAndOverlay(bool is_in_split,
 }
 
 void BraveContentsContainerView::UpdateBorderRoundedCorners() {
-  contents_view_->layer()->SetRoundedCornerRadius(contents_corner_radii_);
-  contents_view_->holder()->SetNativeViewCornerRadii(contents_corner_radii_);
-  contents_scrim_view_->SetRoundedCorners(contents_corner_radii_);
-
-  devtools_web_view_->holder()->SetNativeViewCornerRadii(
-      contents_corner_radii_);
-  devtools_scrim_view_->SetRoundedCorners(contents_corner_radii_);
+  // With Brave's rounding off outside split view, keep upstream's radii, such
+  // as the Linux window corners. In split view Brave's radii always win, even
+  // when it clears them for tab fullscreen.
+  SetBorderRoundedCornersFrom(contents_corner_radii_.IsEmpty() && !is_in_split_
+                                  ? rounded_corner_radii_
+                                  : contents_corner_radii_);
 
 #if BUILDFLAG(ENABLE_SPEEDREADER)
   if (reader_mode_toolbar_) {

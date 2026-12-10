@@ -426,7 +426,7 @@ IN_PROC_BROWSER_TEST_F(SplitViewBrowserTest, BraveMultiContentsViewTest) {
   brave_browser_view()->InvalidateLayout();
   RunScheduledLayouts();
   EXPECT_EQ(gfx::RoundedCornersF(),
-            start_contents_web_view->layer()->rounded_corner_radii());
+            start_contents_web_view->GetBackgroundRadii());
   fullscreen_controller->set_is_tab_fullscreen_for_testing(false);
   brave_browser_view()->InvalidateLayout();
   RunScheduledLayouts();
@@ -436,9 +436,8 @@ IN_PROC_BROWSER_TEST_F(SplitViewBrowserTest, BraveMultiContentsViewTest) {
   const float adjacent_edge_radius =
       views::LayoutProvider::Get()->GetCornerRadiusMetric(
           ExtendedShapeContextTokens::kRoundedCornersBorderRadius);
-  const auto start_radii =
-      start_contents_web_view->layer()->rounded_corner_radii();
-  const auto end_radii = end_contents_web_view->layer()->rounded_corner_radii();
+  const auto start_radii = start_contents_web_view->GetBackgroundRadii();
+  const auto end_radii = end_contents_web_view->GetBackgroundRadii();
   EXPECT_FALSE(start_radii.IsEmpty());
   EXPECT_FALSE(end_radii.IsEmpty());
   EXPECT_EQ(adjacent_edge_radius, start_radii.upper_right());
