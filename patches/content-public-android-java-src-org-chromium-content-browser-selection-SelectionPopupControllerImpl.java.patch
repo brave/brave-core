@@ -1,0 +1,69 @@
+diff --git a/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java b/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java
+index 5d7dc348289d2e154588bb2d3e640501235aa8c7..eeb7edc370814c258bed88bded5226d03f7dd882 100644
+--- a/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java
++++ b/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java
+@@ -252,6 +252,7 @@ public class SelectionPopupControllerImpl extends ActionModeCallbackHelper
+ 
+     /** Menu model bridge used to display extra items. */
+     private @Nullable MenuModelBridge mMenuModelBridge;
++    private static final int MENU_MODEL_BRIDGE_GROUP_ID = View.generateViewId();
+     private @Nullable Boolean mUseWindowReadbackViewOverride;
+ 
+     /** An interface for getting {@link View} for readback. */
+@@ -1089,10 +1090,56 @@ public class SelectionPopupControllerImpl extends ActionModeCallbackHelper
+         assumeNonNull(mContext);
+         PendingSelectionMenu pendingMenu = getPendingSelectionMenu(MenuType.FLOATING);
+         pendingMenu.getMenuAsActionMode(menu);
++        addMenuModelBridgeItems(menu);
+         maybeSetTextSelection(mode);
+         return true;
+     }
+ 
++    private void addMenuModelBridgeItems(Menu menu) {
++        menu.removeGroup(MENU_MODEL_BRIDGE_GROUP_ID);
++        // Touch menus carry extension items only; see GetSelectionPopupExtraItems().
++        if (mMenuModelBridge == null
++                || mMenuSourceType == MenuSourceType.NONE
++                || mMenuSourceType == MenuSourceType.MOUSE
++                || mMenuSourceType == MenuSourceType.KEYBOARD) {
++            return;
++        }
++        addMenuModelBridgeItems(menu, mMenuModelBridge.getListItems());
++    }
++
++    // Floating action mode can't show submenus, so their items are flattened.
++    private void addMenuModelBridgeItems(Menu menu, List<ListItem> items) {
++        for (ListItem item : items) {
++            if (item.type == ListItemType.MENU_ITEM_WITH_SUBMENU) {
++                addMenuModelBridgeItems(
++                        menu,
++                        assumeNonNull(
++                                        item.model.get(
++                                                ListMenuSubmenuItemProperties.SUBMENU_PROVIDER))
++                                .get());
++                continue;
++            }
++            if (!item.model.containsKey(ListMenuItemProperties.CLICK_LISTENER)
++                    || !item.model.get(ListMenuItemProperties.ENABLED)) {
++                continue;
++            }
++            View.OnClickListener listener =
++                    item.model.get(ListMenuItemProperties.CLICK_LISTENER);
++            if (listener == null) continue;
++            menu.add(
++                            MENU_MODEL_BRIDGE_GROUP_ID,
++                            Menu.NONE,
++                            ItemGroupOffset.ALTERNATIVE_ITEMS,
++                            item.model.get(ListMenuItemProperties.TITLE))
++                    .setOnMenuItemClickListener(
++                            menuItem -> {
++                                listener.onClick(null);
++                                finishActionMode();
++                                return true;
++                            });
++        }
++    }
++
+     static boolean shouldForwardTextSelectionToSystemUi(
+             @Nullable SelectionPopupControllerImpl controller,
+             @Nullable TextClassifier customTextClassifier) {

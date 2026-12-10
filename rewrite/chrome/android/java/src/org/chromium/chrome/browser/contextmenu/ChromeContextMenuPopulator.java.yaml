@@ -31,3 +31,19 @@ substitutions:
       replace: |-
         linkGroup.add(createListItem(Item.COPY_LINK_ADDRESS));
                         linkGroup.add(createListItem(Item.COPY_CLEAN_LINK));
+
+  - description: |-
+      Show extension page items only for mouse and keyboard menus.
+
+      Extension items registered for page contexts otherwise open a menu on any
+      touch long-press, which cancels page gestures such as hold-for-2x in video
+      players. This includes desktop user agent, which tablets use by default.
+    regex:
+      re_pattern:
+        '(if \(mMode != ContextMenuMode\.THIN_WEB_VIEW)(\) \{\s*ModelList
+        modelList = mParams\.getMenuModelBridge\(\)\.populateModelList\(\);)'
+      replace: |-
+        \1
+                        && (!mParams.isPage()
+                                || mParams.getSourceType() == MenuSourceType.MOUSE
+                                || mParams.getSourceType() == MenuSourceType.KEYBOARD)\2

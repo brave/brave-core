@@ -18,6 +18,7 @@
   // Please, keep in alphabetical order.
   'path_excludes': [
     'check_chromium_src_config.json5',
+    'chrome/browser/android/selection/brave_chrome_selection_dropdown_menu_delegate_unittest.cc',
     'chrome/browser/devtools/url_constants_unittest.cc',
     'chrome/browser/glic/public/glic_enabling_disabled_unittest.cc',
     'chrome/browser/resources/side_panel/customize_chrome/close_panel_button.html.ts',

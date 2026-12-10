@@ -714,7 +714,12 @@ test("brave_unit_tests") {
   }
 
   if (is_android) {
-    deps += [ "//brave/browser/extensions/android:unit_tests" ]
+    sources += [ "//brave/chromium_src/chrome/browser/android/selection/brave_chrome_selection_dropdown_menu_delegate_unittest.cc" ]
+    deps += [
+      "//brave/browser:brave_browser_features",
+      "//brave/browser/extensions/android:unit_tests",
+      "//chrome/browser/android",
+    ]
   }
 
   if (enable_extensions) {
@@ -2046,6 +2051,7 @@ if (is_android) {
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.autofill",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.brave_origin",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.compositor",
+      "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.contextmenu",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.custom_search_engines",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.fullscreen",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.homepage",

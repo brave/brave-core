@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/android/BUILD.gn b/chrome/browser/android/BUILD.gn
+index 8840b4d682d1aeae0c8fc3016b2ac6c95ecda77c..9f856324e703770cdbf135c767eb6549a7ebd12c 100644
+--- a/chrome/browser/android/BUILD.gn
++++ b/chrome/browser/android/BUILD.gn
+@@ -1141,6 +1141,7 @@ if (is_android) {
+       "//components/ukm",
+       "//ui/snapshot",
+     ]
++    deps += [ "//brave/browser:brave_browser_features" ]
+ 
+     if (enable_printing) {
+       sources += [ "web_contents_printer.cc" ]
