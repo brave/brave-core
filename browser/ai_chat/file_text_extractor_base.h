@@ -15,6 +15,7 @@
 #include "base/functional/callback.h"
 #include "base/memory/weak_ptr.h"
 #include "base/timer/timer.h"
+#include "brave/browser/ai_chat/file_text_extractor.h"
 #include "brave/components/restricted_web_contents_delegate/restricted_web_contents_delegate.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "services/network/public/cpp/web_sandbox_flags.h"
@@ -33,12 +34,10 @@ namespace ai_chat {
 //
 // Subclasses must implement OnDocumentReady() to perform their specific
 // text extraction logic and call Finish() when done.
-class FileTextExtractorBase : public RestrictedWebContentsDelegate,
+class FileTextExtractorBase : public FileTextExtractor,
+                              public RestrictedWebContentsDelegate,
                               public content::WebContentsObserver {
  public:
-  using ExtractTextCallback =
-      base::OnceCallback<void(std::optional<std::string>)>;
-
   FileTextExtractorBase();
   ~FileTextExtractorBase() override;
 
@@ -52,13 +51,12 @@ class FileTextExtractorBase : public RestrictedWebContentsDelegate,
                    const base::FilePath& file_path,
                    ExtractTextCallback callback);
 
-  // Write bytes to a temp file first (e.g. from drag-and-drop).
-  // |extension| is the file extension for MIME type detection (without
-  // leading dot).
+  // FileTextExtractor:
+  // Writes bytes to a temp file first (e.g. from drag-and-drop).
   void ExtractText(content::BrowserContext* browser_context,
                    std::vector<uint8_t> file_bytes,
                    const base::FilePath::StringType& extension,
-                   ExtractTextCallback callback);
+                   ExtractTextCallback callback) override;
 
  protected:
   // Called when the document has loaded and is ready for text extraction.
