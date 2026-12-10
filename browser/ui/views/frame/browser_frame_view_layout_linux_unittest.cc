@@ -13,6 +13,7 @@
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "ui/gfx/geometry/rect.h"
+#include "ui/gfx/geometry/rounded_corners_f.h"
 #include "ui/gfx/geometry/size.h"
 #include "ui/gfx/image/image_skia.h"
 #include "ui/linux/nav_button_provider.h"
@@ -77,7 +78,7 @@ constexpr int kHeaderBarHeight = 1000;
 
 class FakeWindowFrameProvider : public ui::WindowFrameProvider {
  public:
-  int GetTopCornerRadiusDip() override { return 0; }
+  gfx::RoundedCornersF GetCornerRadiiDip() override { return {}; }
   bool IsTopFrameTranslucent() override { return false; }
   gfx::Insets GetFrameThicknessDip() override { return {}; }
   int GetTopAreaMinHeightDip() override { return kHeaderBarHeight; }
