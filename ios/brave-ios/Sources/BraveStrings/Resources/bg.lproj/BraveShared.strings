@@ -2626,6 +2626,12 @@
 /* The title of the toggle for user to turn on auto-open keyboard when creating a new tab. */
 "tabs.settings.autoOpenKeyboardTitle" = "Автоматично отваряне на клавиатурата";
 
+/* A description next to a toggle which when enabled will allow the user to perform actions with gestures on the toolbar. Describes what gestures the user can perform and what will happen */
+"tabs.settings.enableToolbarGesturesDescription" = "Бързо превключвайте между разделите, като плъзгате наляво или надясно по долната лента с инструменти";
+
+/* A title next to a toggle which when enabled will allow the user to perform actions with gestures on the toolbar */
+"tabs.settings.enableToolbarGesturesTitle" = "Активиране на жестовете в лентата с инструменти";
+
 /* The description of the toggle for user to turn on open link in quick view mode. */
 "tabs.settings.openLinkInQuickViewModeDescription" = "Отваряй връзки от Ask Brave и Brave търсене в раздели за преглед";
 
