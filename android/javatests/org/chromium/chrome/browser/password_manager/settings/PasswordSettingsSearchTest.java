@@ -73,7 +73,6 @@ import org.chromium.chrome.browser.flags.ChromeSwitches;
 import org.chromium.chrome.browser.history.HistoryActivity;
 import org.chromium.chrome.browser.history.HistoryContentManager;
 import org.chromium.chrome.browser.history.StubbedHistoryProvider;
-import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.chrome.browser.settings.SettingsActivityTestRule;
 import org.chromium.chrome.test.ChromeJUnit4ClassRunner;
 import org.chromium.chrome.test.R;
@@ -210,7 +209,7 @@ public class PasswordSettingsSearchTest {
         ThreadUtils.runOnUiThreadBlocking(
                 () ->
                         PasswordManagerHandlerProvider.getForProfile(
-                                        ProfileManager.getLastUsedRegularProfile())
+                                        mSettingsActivityTestRule.getFragment().getProfile())
                                 .getPasswordManagerHandler()
                                 .updatePasswordLists());
 
