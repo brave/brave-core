@@ -5,10 +5,11 @@
 
 substitutions:
   - description: |-
-      Append the AI Chat model errors; the last becomes the new kMaxValue.
+      Append the AI Chat and Brave News model errors, keeping kMaxValue last.
     add_enum_entries:
       enum_name: Type
       max_value: kMaxValue
       entries:
         - kAIChatFailedToLoadMetadata
         - kAIChatFailedToApplyRemoteChange
+        - kBraveNewsFailedToParseSpecifics

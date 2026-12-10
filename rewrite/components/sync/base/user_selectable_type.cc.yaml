@@ -5,16 +5,17 @@
 
 substitutions:
   - description: |-
-      Account for Brave's extra data type in the GetNumDataTypes static_assert.
-      Add one to the upstream count rather than matching its value, so the
+      Account for Brave's extra data types (AI_CHAT_CONVERSATION and
+      BRAVE_NEWS) in the GetNumDataTypes static_assert.
+      Add them to the upstream count rather than matching its value, so the
       assert is undisturbed when upstream adds or removes data types.
     regex:
       re_pattern: 'static_assert\((\d+) == syncer::GetNumDataTypes\(\),'
-      replace: 'static_assert(\1 + 1 == syncer::GetNumDataTypes(),'
+      replace: 'static_assert(\1 + 2 == syncer::GetNumDataTypes(),'
 
   - description: |-
-      Return the UserSelectableTypeInfo for kAIChat at the end of the switch in
-      GetUserSelectableTypeInfo.
+      Return the UserSelectableTypeInfo for kAIChat and kBraveNews at the end of
+      the switch in GetUserSelectableTypeInfo.
     regex:
       re_pattern:
         '(UserSelectableTypeInfo
@@ -24,15 +25,22 @@ substitutions:
       replace: |-
         \1
             case UserSelectableType::kAIChat:
-              return {kAIChatTypeName, AI_CHAT_CONVERSATION, {AI_CHAT_CONVERSATION}};\2
+              return {kAIChatTypeName, AI_CHAT_CONVERSATION, {AI_CHAT_CONVERSATION}};
+            case UserSelectableType::kBraveNews:
+              return {kBraveNewsTypeName,
+                      BRAVE_NEWS,
+                      {BRAVE_NEWS}};\2
 
   - description: |-
-      Add the kAIChat string mapping at the end of the lookup map in
-      GetUserSelectableTypeFromString.
+      Add the kAIChat and kBraveNews string mappings at the end of the lookup
+      map in GetUserSelectableTypeFromString.
     regex:
       re_pattern:
         '(std::optional<UserSelectableType>
         GetUserSelectableTypeFromString\(.*?base::MakeFixedFlatMap<.*?>\(\{.*?)(\n[
         \t]*\}\);)'
       re_flags: [DOTALL]
-      replace: '\1\n          {kAIChatTypeName, UserSelectableType::kAIChat},\2'
+      replace: |-
+        \1
+                  {kAIChatTypeName, UserSelectableType::kAIChat},
+                  {kBraveNewsTypeName, UserSelectableType::kBraveNews},\2

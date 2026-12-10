@@ -26,6 +26,9 @@ BASE_FEATURE(kBraveNewsFeedUpdate,
 );
 
 BASE_FEATURE(kBraveNewsNewUserOptIn, base::FEATURE_DISABLED_BY_DEFAULT);
+
+BASE_FEATURE(kBraveSyncBraveNews, base::FEATURE_DISABLED_BY_DEFAULT);
+
 const base::FeatureParam<int> kBraveNewsMinBlockCards{&kBraveNewsFeedUpdate,
                                                       "min-block-cards", 1};
 
