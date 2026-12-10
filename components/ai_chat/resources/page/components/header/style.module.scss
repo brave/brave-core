@@ -19,9 +19,11 @@
 .headerFullPage {
   --leo-icon-size: var(--leo-icon-m);
   gap: var(--leo-spacing-xl);
-  padding: var(--leo-spacing-l);
-  min-height: 0;
-  // Keep the full 46px height so the divider lines up with the sidebar's.
+  padding: 0 var(--leo-spacing-xl);
+  // 46px of content plus the 1px divider, so the divider lines up with the
+  // sidebar's.
+  box-sizing: border-box;
+  min-height: 47px;
   flex-shrink: 0;
   background-color: var(--leo-color-container-background);
   border-bottom: 1px solid var(--leo-color-divider-faint);
