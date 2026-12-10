@@ -3,6 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at http://mozilla.org/MPL/2.0/. */
 
+#include "base/test/run_until.h"
 #include "brave/browser/ephemeral_storage/ephemeral_storage_browsertest.h"
 #include "brave/browser/ephemeral_storage/ephemeral_storage_service_factory.h"
 #include "brave/browser/ephemeral_storage/ephemeral_storage_tab_helper.h"
@@ -544,6 +545,18 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorage1pBrowserTest,
 
   // Enable 1p Ephemeral Storage mode.
   SetCookieSetting(a_site_ephemeral_storage_url_, CONTENT_SETTING_SESSION_ONLY);
+
+  // The COOKIES content setting change is pushed to the network service
+  // asynchronously, whereas `document.cookie` reads are served by a synchronous
+  // IPC to the network service. On slower bots the synchronous read can race
+  // ahead of the setting update and still observe the persistent cookie, so
+  // wait until the main frame starts reading from the (empty) Ephemeral Storage
+  // backend before asserting.
+  EXPECT_TRUE(base::test::RunUntil([&]() {
+    return GetCookiesInFrame(first_party_tab->GetPrimaryMainFrame())
+        .ExtractString()
+        .empty();
+  }));
 
   {
     ValuesFromFrame first_party_values =
