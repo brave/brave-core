@@ -8,11 +8,12 @@
 #include "chrome/browser/infobars/infobar_features.h"
 #include "chrome/browser/ui/session_crashed_bubble.h"
 #include "chrome/browser/ui/startup/google_api_keys_infobar_delegate.h"
+#include "chrome/browser/ui/startup/obsolete_system_infobar_delegate.h"
 #include "components/infobars/content/content_infobar_manager.h"
 
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
 #include "chrome/browser/ui/startup/obsolete_system_infobar_delegate.h"
-#endif
+#endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
 
 class BraveGoogleKeysInfoBarDelegate {
  public:
@@ -33,20 +34,11 @@ bool IsBraveLegacyStartupInfoBar(
 
 }  // namespace
 
-#define IsInfoBarMigrated(id) \
-  IsInfoBarMigrated(id) && !IsBraveLegacyStartupInfoBar(id)
-
-#define GoogleApiKeysInfoBarDelegate BraveGoogleKeysInfoBarDelegate
-
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
-#define ObsoleteSystemInfoBarDelegate BraveObsoleteSystemInfoBarDelegate
-#endif
+using PlatformObsoleteSystemInfoBarDelegate =
+    BraveObsoleteSystemInfoBarDelegate;
+#else
+using PlatformObsoleteSystemInfoBarDelegate = ObsoleteSystemInfoBarDelegate;
+#endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
 
 #include <chrome/browser/ui/startup/infobar_utils.cc>
-
-#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
-#undef ObsoleteSystemInfoBarDelegate
-#endif
-
-#undef GoogleApiKeysInfoBarDelegate
-#undef IsInfoBarMigrated

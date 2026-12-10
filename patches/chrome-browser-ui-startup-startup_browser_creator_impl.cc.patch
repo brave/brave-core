@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/startup/startup_browser_creator_impl.cc b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
-index 23a56131e3f17654eec61d54b9fdc8577657e1c4..bac90ea8f503b5b62466e141f932f6e5bde03e40 100644
+index 23a56131e3f17654eec61d54b9fdc8577657e1c4..5bfdf9a660e3bda53d0079594ba3210b7f7bb8f5 100644
 --- a/chrome/browser/ui/startup/startup_browser_creator_impl.cc
 +++ b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
 @@ -375,6 +375,9 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
@@ -30,6 +30,15 @@ index 23a56131e3f17654eec61d54b9fdc8577657e1c4..bac90ea8f503b5b62466e141f932f6e5
      first_tab = false;
    }
    if (!browser->GetTabStripModel()->GetActiveWebContents() &&
+@@ -546,7 +549,7 @@ void StartupBrowserCreatorImpl::DetermineURLsAndLaunch(
+       whats_new::ShouldShowForState(local_state, promotions_enabled);
+ 
+   auto result = DetermineStartupTabs(
+-      StartupTabProviderImpl(), process_startup, is_incognito_or_guest,
++      BraveStartupTabProviderImpl(), process_startup, is_incognito_or_guest,
+       is_post_crash_launch, promotions_enabled, whats_new_enabled);
+   StartupTabs tabs = std::move(result.tabs);
+ 
 @@ -882,6 +885,7 @@ StartupBrowserCreatorImpl::DetermineSynchronousRestoreOptions(
  void StartupBrowserCreatorImpl::MaybeShowNonMilestoneUpdateToast(
      BrowserWindowInterface* browser,
