@@ -76,12 +76,6 @@ tools/licenses/ @brave/license-reviewer
 script/check_npm_licenses.py @brave/license-reviewer
 script/generate_licenses.py @brave/license-reviewer
 
-# Crypto Wallets
-components/brave_wallet/browser/brave_wallet_provider_delegate.h @brave/crypto-wallets-ios
-components/brave_wallet/resources/*.js @brave/crypto-wallets-ios
-ios/browser/brave_wallet/ @brave/crypto-wallets-ios
-ios/browser/api/brave_wallet @brave/crypto-wallets-ios
-
 # Brave Sync
 browser/android/brave_sync_worker.* @brave/sync-reviewers
 browser/sync/ @brave/sync-reviewers
