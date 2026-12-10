@@ -46,10 +46,8 @@ void MaybeEncodePinnedUrl(const content::WebContents* contents,
 // is present and usable.
 std::optional<GURL> MaybeDecodePinnedUrl(const base::Value& value);
 
-// Internal to pinned tab reset (IsUsablePinnedUrl() through
-// ClearPinnedUrl()): used only by PinnedTabResetController to record, restore
-// and clear a pinned tab's URL and to drive the close-tab shortcut. Not meant
-// for use outside this component.
+// PinnedTabResetController and this component's own helpers use the rest of
+// this header to record, query and clear a pinned tab's URL.
 
 bool IsUsablePinnedUrl(const GURL& url);
 

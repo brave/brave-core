@@ -328,6 +328,29 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest,
   ExpectPinnedTabReset();
 }
 
+// A tab pinned before it has a URL waits for its first commit to learn the URL
+// it was pinned with. Discarding it before that commit hands the wait to the
+// replacement contents, whose reload commits that URL.
+IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest,
+                       DiscardBeforeFirstCommitKeepsWaiting) {
+  Profile* profile = browser()->GetProfile();
+  auto contents =
+      content::WebContents::Create(content::WebContents::CreateParams(profile));
+  content::WebContents* pinned = contents.get();
+  model()->InsertWebContentsAt(0, std::move(contents), AddTabTypes::ADD_PINNED);
+  ASSERT_TRUE(pinned_tab_reset::HasRecordedPinnedUrl(pinned));
+  ASSERT_FALSE(pinned_tab_reset::GetPinnedUrl(pinned));
+
+  auto replacement =
+      content::WebContents::Create(content::WebContents::CreateParams(profile));
+  content::WebContents* reloaded = replacement.get();
+  auto discarded = model()->DiscardWebContents(pinned, std::move(replacement));
+  ASSERT_EQ(pinned, discarded.get());
+
+  ASSERT_TRUE(content::NavigateToURL(reloaded, pinned_url_));
+  EXPECT_EQ(pinned_url_, pinned_tab_reset::GetPinnedUrl(reloaded));
+}
+
 // The startup pinned tabs pref keeps the last visited URL, so turning the
 // feature off reopens it there, and adds the pinned URL used with it on.
 IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest,

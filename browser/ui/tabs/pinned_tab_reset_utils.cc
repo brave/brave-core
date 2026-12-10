@@ -53,8 +53,9 @@ void PersistPinnedUrl(content::WebContents* contents,
                                    kBravePinnedTabUrlKey, value);
 }
 
-// Holds the URL a pinned tab was pinned with. Attached to the WebContents so it
-// follows the tab when it moves between windows.
+// Holds the URL a pinned tab was pinned with. Attached to the WebContents, not
+// to the tab, so that it follows a shared pinned tab's contents as they move
+// between the tabs that stand in for them in other windows.
 class PinnedTabUrlData : public content::WebContentsUserData<PinnedTabUrlData>,
                          public content::WebContentsObserver {
  public:
