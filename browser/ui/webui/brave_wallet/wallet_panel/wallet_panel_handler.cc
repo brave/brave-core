@@ -129,6 +129,18 @@ void WalletPanelHandler::Focus() {
   webui_controller_->web_ui()->GetWebContents()->Focus();
 }
 
+void WalletPanelHandler::GetOccluded(GetOccludedCallback callback) {
+  auto* panel =
+      webui_controller_ ? webui_controller_->GetAs<WalletPanelUI>() : nullptr;
+  std::move(callback).Run(panel && panel->is_occluded());
+}
+
+void WalletPanelHandler::OnOccludedChanged(bool occluded) {
+  for (auto& observer : observers_) {
+    observer->OnOccludedChanged(occluded);
+  }
+}
+
 void WalletPanelHandler::RequestPermission(
     brave_wallet::mojom::AccountIdPtr account_id,
     RequestPermissionCallback callback) {

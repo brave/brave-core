@@ -239,6 +239,8 @@ source_set("ui") {
         "views/toolbar/wallet_button_notification_source.h",
         "wallet_bubble_manager_delegate_impl.cc",
         "wallet_bubble_manager_delegate_impl.h",
+        "wallet_panel_occlusion_detector.cc",
+        "wallet_panel_occlusion_detector.h",
         "webui/settings/brave_wallet_handler.cc",
         "webui/settings/brave_wallet_handler.h",
       ]
