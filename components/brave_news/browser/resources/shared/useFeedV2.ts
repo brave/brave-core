@@ -9,17 +9,26 @@ import { addFeedListener } from "./feedListener";
 import { loadTimeData } from "$web-common/loadTimeData";
 import { mojoTimeToJSDate } from "$web-common/mojomUtils";
 
-export type FeedView = 'all' | 'following' | `publishers/${string}` | `channels/${string}`
+export type FeedView = 'following' | `publishers/${string}` | `channels/${string}`
+
+const DEFAULT_FEED_VIEW: FeedView = 'following'
 
 // This is the cutoff age for loading a feed from local storage (1 hour)
 const MAX_AGE_FOR_CACHED_FEED = 1000 * 60 * 60
 
-const feedTypeToFeedView = (type: FeedV2Type | undefined): FeedView => {
+// Returns undefined for feed types which are no longer shown (i.e. the removed
+// "For You" feed).
+const feedTypeToFeedView = (type: FeedV2Type | undefined): FeedView | undefined => {
   if (type?.channel) return `channels/${type.channel.channel}`
   if (type?.publisher) return `publishers/${type.publisher.publisherId}`
   if (type?.following) return `following`
-  return 'all'
+  return undefined
 }
+
+const isValidFeedView = (view: string | null): view is FeedView =>
+  view === 'following' ||
+  !!view?.startsWith('publishers/') ||
+  !!view?.startsWith('channels/')
 
 const FEED_KEY = 'feedV2'
 const FEED_TYPE_KEY = `${FEED_KEY}-type`
@@ -33,6 +42,9 @@ const saveFeed = (feed?: FeedV2) => {
   }
 
   const type = feedTypeToFeedView(feed.type)
+  // Don't persist feeds of a type we no longer show.
+  if (!type) return
+
   localCache[type] = feed
 
   // Note: We have to provide a replacer, because BigInt can't be serialized to JSON
@@ -74,8 +86,10 @@ const maybeLoadFeed = (view?: FeedView) => {
   const feed: FeedV2 = JSON.parse(data)
 
   // Remove any cached feed whose items include a type no longer supported
-  // in the FeedItemV2.
-  if (feed.items?.some(item => !item.article && !item.cluster && !item.discover && !item.hero)) {
+  // in the FeedItemV2, or which is of a feed type we no longer show (i.e. the
+  // removed "For You" feed).
+  if (!feedTypeToFeedView(feed.type) ||
+      feed.items?.some(item => !item.article && !item.cluster && !item.discover && !item.hero)) {
     localStorage.removeItem(FEED_KEY)
     sessionStorage.removeItem(FEED_KEY)
     return undefined
@@ -101,10 +115,15 @@ const maybeLoadFeed = (view?: FeedView) => {
 }
 
 const maybeLoadFeedView = (feed?: FeedV2): FeedView => {
-  if (feed) {
-    return feedTypeToFeedView(feed.type)
+  const feedView = feed && feedTypeToFeedView(feed.type)
+  if (feedView) {
+    return feedView
   }
-  return localStorage.getItem(FEED_TYPE_KEY) as FeedView ?? 'following'
+
+  // Users who last viewed a feed we no longer show (i.e. the removed "For You"
+  // feed, stored as 'all') are switched to the default feed.
+  const storedFeedView = localStorage.getItem(FEED_TYPE_KEY)
+  return isValidFeedView(storedFeedView) ? storedFeedView : DEFAULT_FEED_VIEW
 }
 
 const fetchFeed = (feedView: FeedView) => {
@@ -114,10 +133,8 @@ const fetchFeed = (feedView: FeedView) => {
     promise = getBraveNewsController().getPublisherFeed(feedView.split('/')[1]);
   } else if (feedView.startsWith('channels/')) {
     promise = getBraveNewsController().getChannelFeed(feedView.split('/')[1])
-  } else if (feedView === 'following') {
-    promise = getBraveNewsController().getFollowingFeed()
   } else {
-    promise = getBraveNewsController().getFeedV2()
+    promise = getBraveNewsController().getFollowingFeed()
   }
 
   // Make sure we add the feed to our cache
