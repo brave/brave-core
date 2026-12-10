@@ -13,6 +13,7 @@ import { getLocale } from '../../../../common/locale'
 
 // Hooks
 import { useAccountOrb } from '../../../common/hooks/use-orb'
+import { useDisabledDelay } from '../../../common/hooks/use_disabled_delay'
 import {
   useProcessSignCardanoTransaction, //
 } from '../../../common/hooks/use_sign_cardano_tx_queue'
@@ -365,6 +366,7 @@ export const SignCardanoTxPanel = ({
 }: Props) => {
   // custom hooks
   const orb = useAccountOrb(signingAccount)
+  const isConfirmDelayed = useDisabledDelay(selectedRequest.id)
 
   // state
   const [signStep, setSignStep] = React.useState<SignDataSteps>(
@@ -493,12 +495,17 @@ export const SignCardanoTxPanel = ({
                 ? getLocale(S.BRAVE_WALLET_SIGN_TRANSACTION_BUTTON)
                 : getLocale(S.BRAVE_WALLET_BUTTON_CONTINUE)
             }
-            onSubmit={
-              signStep === SignDataSteps.SignRisk
-                ? onAcceptSigningRisks
-                : onSign
-            }
-            disabled={isSigningDisabled}
+            onSubmit={() => {
+              if (isConfirmDelayed) {
+                return
+              }
+              if (signStep === SignDataSteps.SignRisk) {
+                onAcceptSigningRisks()
+                return
+              }
+              void onSign()
+            }}
+            disabled={isSigningDisabled || isConfirmDelayed}
           />
         </SignPanelButtonRow>
       </Column>

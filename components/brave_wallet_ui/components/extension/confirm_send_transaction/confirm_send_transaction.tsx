@@ -427,6 +427,7 @@ export function ConfirmSendTransaction() {
           onConfirm={onConfirmOrMaybeShowWarning}
           onReject={onReject}
           isConfirmButtonDisabled={isConfirmButtonDisabled}
+          confirmationId={selectedPendingTransaction.id}
           isAccountSyncing={isAccountSyncing}
           isShieldingFunds={isShieldingFunds}
           isUnshieldingFunds={isUnshieldingFunds}
