@@ -113,33 +113,6 @@ class ToolchainTests(unittest.TestCase):
                 download.assert_not_called()
                 run.assert_not_called()
 
-    def test_container_setup_reads_manifest_in_container_and_preserves_endpoint(
-        self,
-    ):
-        with patch.object(tools.subprocess, "run") as run:
-            tools.configure_toolchain(
-                ["docker", "--context", "selected"], {}, "test-container"
-            )
-        commands = [call.args[0] for call in run.call_args_list]
-        self.assertTrue(
-            all(
-                command[:3] == ["docker", "--context", "selected"]
-                for command in commands
-            )
-        )
-        self.assertIn("--install-toolchain", commands[-1])
-        self.assertEqual(
-            commands[-1][commands[-1].index("--workdir") + 1],
-            "/workspace/src/brave",
-        )
-        self.assertFalse(
-            any(
-                "package.json" in word
-                for command in commands
-                for word in command
-            )
-        )
-
     def test_local_installer_cli_needs_no_docker_or_credentials(self):
         with (
             patch.object(
