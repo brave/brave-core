@@ -1088,13 +1088,16 @@ class TabManager: NSObject {
       let baseDomain = url.baseDomain
     else { return }
 
+    let dataStore = websiteDataStore(isPrivate: tab.isPrivate)
     closeTabsToShredInAllWindows(isPrivate: tab.isPrivate) {
       $0.urlToShred?.baseDomain == baseDomain
     }
-
+    // Closing the tabs may have scheduled a delayed Auto Shred, which
+    // this Shred makes redundant.
+    cancelForgetData(for: url, in: tab)
     Task {
       // Forget all the data
-      await forgetData(for: url, in: tab)
+      await forgetData(for: [url], dataStore: dataStore)
     }
   }
 
@@ -1109,7 +1112,7 @@ class TabManager: NSObject {
       let baseDomain = url.baseDomain
     else { return }
     let isPrivate = tab.isPrivate
-    let dataStore = tab.configuration?.websiteDataStore
+    let dataStore = websiteDataStore(isPrivate: isPrivate)
     forgetTasks[isPrivate] = forgetTasks[isPrivate] ?? [:]
     // Start a task to delete all data for this etldP1
     // The task may be delayed in case we want to cancel it
@@ -1126,15 +1129,6 @@ class TabManager: NSObject {
       }
       await self.forgetData(for: [url], dataStore: dataStore)
       self.forgetTasks[isPrivate]?.removeValue(forKey: baseDomain)
-    }
-  }
-
-  @MainActor private func forgetData(for url: URL, in tab: (any TabState)?) async {
-    await forgetData(for: [url], dataStore: tab?.configuration?.websiteDataStore)
-
-    ContentBlockerManager.log.debug("Cleared website data for `\(url.baseDomain ?? "")`")
-    if let baseDomain = url.baseDomain, let tab {
-      forgetTasks[tab.isPrivate]?.removeValue(forKey: baseDomain)
     }
   }
 
@@ -1350,12 +1344,8 @@ class TabManager: NSObject {
     _ tab: some TabState,
     completionHandler: @escaping () -> Void = {}
   ) {
-    guard let configuration = tab.configuration else {
-      completionHandler()
-      return
-    }
     let dataTypes = WKWebsiteDataStore.allWebsiteDataTypes()
-    configuration.websiteDataStore.removeData(
+    websiteDataStore(isPrivate: tab.isPrivate).removeData(
       ofTypes: dataTypes,
       modifiedSince: Date.distantPast,
       completionHandler: completionHandler
