@@ -210,11 +210,9 @@ Showing that in settings is a follow-up.
     off.
   - Toggle: "Open links from other apps in Mini Brave" (default on), with a
     short description. Disabled while Mini Brave is off.
-- brave://settings › Get started, under "Default browser", shown while Mini
-  Brave is on:
   - Toggle: "Open Mini Brave with a keyboard shortcut" (default on, all
-    platforms), with the shortcut shown.
-- Customizing the shortcut in Get started: stretch goal.
+    platforms), with the shortcut shown. Disabled while Mini Brave is off.
+- Customizing the shortcut in that section: stretch goal.
 
 ### 3.9 Profile switcher
 
@@ -327,8 +325,8 @@ Resolved:
 - Windows/Linux hotkey: Ctrl+Shift+Alt+N.
 - macOS hotkey: ⌘⌥⇧N.
 - The hotkey is on by default on all platforms.
-- Mini Brave is turned on or off, and links from other apps routed to it, in
-  its own section of Settings › Content; the hotkey toggle lives in Get started.
+- Mini Brave is turned on or off, links from other apps routed to it, and the
+  hotkey turned on or off, in its own section of Settings › Content.
 - The hotkey never opens a Private, Tor or Guest mini window. It always uses
   the last active (or last used) regular profile, even when the active window is
   private.

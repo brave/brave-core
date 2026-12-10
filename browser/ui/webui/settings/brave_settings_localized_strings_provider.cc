@@ -1488,9 +1488,9 @@ void BraveAddLocalizedStrings(content::WebUIDataSource* html_source,
           brave_shields::IsAdblockOnlyModeSupportedForLocale(
               g_browser_process->GetApplicationLocale()));
 
-  // Mini Brave settings, in their own section of Settings > Content, and the
-  // hotkey under "Default browser". The strings are always registered because
-  // $i18n{} is expanded before the templates decide whether to show the rows.
+  // Mini Brave settings, in their own section of Settings > Content. The
+  // strings are always registered because $i18n{} is expanded before the
+  // template decides whether to show the section.
   html_source->AddBoolean("isMiniBraveEnabled",
                           mini_brave::IsMiniBraveEnabled());
   static constexpr webui::LocalizedString kMiniBraveStrings[] = {

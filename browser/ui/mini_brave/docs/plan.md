@@ -44,9 +44,9 @@ Deviations from the plan:
   Mini Brave window is titled "Mini Brave".
 - **Settings.** A "Mini Brave" section in Settings › Content
   (`settings-brave-content-mini-brave`, like the Containers and Playlist
-  sections) holds the on/off toggle (`brave.mini_brave.enabled`) and the
-  external links toggle, which is disabled while Mini Brave is off. The hotkey
-  toggle under Get started only shows while Mini Brave is on.
+  sections) holds the on/off toggle (`brave.mini_brave.enabled`), the external
+  links toggle and the hotkey toggle. The last two are disabled while Mini
+  Brave is off. Nothing is added to Get started.
 - **Linux hotkey.** On the XDG global shortcuts portal, the hotkey is offered
   through `GlobalAcceleratorListener::OnCommandsChanged()`.
 - **Linux links.** Linux has no launch signal like Windows' `--single-argument`,
@@ -359,10 +359,8 @@ object attached through `BraveBrowserWindowFeatures`, gated on `TYPE_MINI`.
   - `open_external_links` (true)
   - `hotkey_enabled` (true)
   - `hotkey` (⌘⌥⇧N on macOS, Ctrl+Shift+Alt+N elsewhere)
-- **Settings UI:** a toggle row in brave://settings › Get started under Default
-  browser
-  (`brave/browser/resources/settings/getting_started_page/ getting_started.html`
-  18-35).
+- **Settings UI:** toggle rows in brave://settings › Content's Mini Brave
+  section (see "Settings" under Implementation status).
   - Show it only when `isMiniBraveEnabled` (`AddBoolean` in
     `brave/browser/ui/webui/settings/brave_settings_localized_strings_provider.cc`).
   - Add the prefs to the allowlist in

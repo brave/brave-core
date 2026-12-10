@@ -23,17 +23,6 @@
   </settings-people-page>
   <div route-path="default">
     <settings-default-browser-page></settings-default-browser-page>
-    <template is="dom-if"
-        if="[[shouldShowMiniBraveRows_(isMiniBraveEnabled_,
-                                         miniBraveEnabledPref_.value)]]">
-      <settings-toggle-button
-          id="miniBraveHotkey"
-          class="cr-row"
-          pref-key="brave.mini_brave.hotkey_enabled"
-          label="$i18n{braveMiniBraveHotkeyLabel}"
-          sub-label="$i18n{braveMiniBraveHotkeySubLabel}">
-      </settings-toggle-button>
-    </template>
     <if expr="enable_pin_shortcut">
       <settings-pin-shortcut-page></settings-pin-shortcut-page>
     </if>

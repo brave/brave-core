@@ -3,7 +3,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
-import {PrefServiceObserverMixin} from '../pref_service_observer_mixin.js'
 import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
 import {assert} from 'chrome://resources/js/assert.js'
 import {loadTimeData} from 'chrome://resources/js/load_time_data.js'
@@ -20,7 +19,6 @@ import '../people_page/people_page.js'
 import '../settings_page/settings_section.js'
 import '../default_browser_page/default_browser_page.js'
 import '../on_startup_page/on_startup_page.js'
-import '../controls/settings_toggle_button.js'
 import {getTemplate} from './getting_started.html.js'
 
 import {routes} from '../route.js'
@@ -32,8 +30,7 @@ import '../pin_shortcut_page/pin_shortcut_page.js'
 // </if>
 
 
-export class BraveSettingsGettingStarted extends
-    PrefServiceObserverMixin(SettingsViewMixin(PolymerElement)) {
+export class BraveSettingsGettingStarted extends SettingsViewMixin(PolymerElement) {
   static get is() {
     return 'brave-settings-getting-started'
   }
@@ -56,29 +53,16 @@ export class BraveSettingsGettingStarted extends
         type: Boolean,
         computed: 'computeIsLoggedOutWithoutVerification_(accountState_)',
       },
-      isMiniBraveEnabled_: {
-        type: Boolean,
-        value: () => loadTimeData.getBoolean('isMiniBraveEnabled'),
-      },
-      miniBraveEnabledPref_: Object,
     }
   }
 
   declare private accountBrowserProxy_: BraveAccountRowBrowserProxy|null
   declare private accountState_: AccountState|null
   declare private isLoggedOutWithoutVerification_: boolean
-  declare private isMiniBraveEnabled_: boolean
-  declare private miniBraveEnabledPref_:
-      chrome.settingsPrivate.PrefObject<boolean>|undefined
   private accountStateListenerId_: number|null = null
 
   override connectedCallback() {
     super.connectedCallback()
-
-    if (this.isMiniBraveEnabled_) {
-      // Mini Brave is turned on or off from Settings > Content.
-      this.mirrorPref('brave.mini_brave.enabled', 'miniBraveEnabledPref_')
-    }
 
     if (!loadTimeData.getBoolean('isBraveAccountEnabled')) {
       return
@@ -108,11 +92,6 @@ export class BraveSettingsGettingStarted extends
     this.accountBrowserProxy_.authenticationObserverCallbackRouter
         .removeListener(this.accountStateListenerId_)
     this.accountBrowserProxy_.authenticationObserverCallbackRouter.$.close()
-  }
-
-  private shouldShowMiniBraveRows_(
-      featureEnabled: boolean, turnedOn: boolean|undefined) {
-    return featureEnabled && !!turnedOn
   }
 
   private computeIsLoggedOutWithoutVerification_(state: AccountState|null) {
