@@ -9,6 +9,8 @@
     "module": "nodenext",
     // Include only Node-relevant ES library types (no DOM).
     "lib": ["esnext"],
+    // Include Node.js and Jest types.
+    "types": ["node", "jest"],
     // Allow `import './foo.ts'` in source.
     "rewriteRelativeImportExtensions": true,
     // Only allow TS syntax that can be erased (no enums, namespaces, param
