@@ -215,6 +215,11 @@ void PinnedTabResetController::OnTabStripModelChanged(
     if (const auto url =
             pinned_tab_reset::GetPinnedUrl(replace->old_contents)) {
       pinned_tab_reset::SetPinnedUrl(replace->new_contents, *url);
+    } else if (pinned_tab_reset::HasRecordedPinnedUrl(replace->old_contents)) {
+      // The old contents was still waiting for its first commit, so the new
+      // contents waits instead: reloading it commits the URL the tab was
+      // pinned with.
+      pinned_tab_reset::RecordPinnedUrl(replace->new_contents);
     }
   }
 }
