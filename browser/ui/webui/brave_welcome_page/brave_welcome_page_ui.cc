@@ -85,7 +85,7 @@ BraveWelcomePageUI::BraveWelcomePageUI(content::WebUI* web_ui)
     : ui::MojoWebUIController(web_ui, /*enable_chrome_send=*/true) {
   auto* profile = Profile::FromWebUI(web_ui);
   content::WebUIDataSource* source =
-      content::WebUIDataSource::CreateAndAdd(profile, kBraveWelcomePageHost);
+      content::WebUIDataSource::CreateAndAdd(profile, kWelcomeHost);
 
   webui::SetupWebUIDataSource(source, kBraveWelcomePageGenerated,
                               IDR_BRAVE_WELCOME_PAGE_HTML);
@@ -184,7 +184,7 @@ void BraveWelcomePageUI::CreateThemeColorPickerHandler(
 WEB_UI_CONTROLLER_TYPE_IMPL(BraveWelcomePageUI)
 
 BraveWelcomePageUIConfig::BraveWelcomePageUIConfig()
-    : DefaultWebUIConfig(content::kChromeUIScheme, kBraveWelcomePageHost) {}
+    : DefaultWebUIConfig(content::kChromeUIScheme, kWelcomeHost) {}
 
 bool BraveWelcomePageUIConfig::IsWebUIEnabled(
     content::BrowserContext* browser_context) {

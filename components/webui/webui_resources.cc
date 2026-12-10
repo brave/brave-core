@@ -39,7 +39,6 @@ base::span<const webui::ResourcePath> GetWebUIResources(
              IDR_BRAVE_PRIVATE_TAB_TOR_IMG},
             {"dbdc336ccc651b8a7c925b3482d6e65a.svg",
              IDR_BRAVE_PRIVATE_TAB_IMG}}},
-          {"welcome", {{"favicon.ico", IDR_BRAVE_WELCOME_PAGE_FAVICON}}},
 #endif
           {"adblock", {}},
       }};
