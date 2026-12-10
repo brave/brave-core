@@ -12,11 +12,14 @@
 #include <unordered_set>
 #include <utility>
 #include <variant>
+#include <vector>
 
 #include "base/functional/bind.h"
 #include "base/location.h"
+#include "base/memory/raw_ptr.h"
 #include "base/task/single_thread_task_runner.h"
 #include "brave/browser/ui/tabs/brave_tab_strip_model.h"
+#include "brave/browser/ui/tabs/tree_tab_drag_hint.h"
 #include "brave/browser/ui/tabs/tree_tab_model.h"
 #include "brave/components/tabs/public/tree_tab_node.h"
 #include "brave/components/tabs/public/tree_tab_node_tab_collection.h"
@@ -28,12 +31,16 @@
 #include "chrome/browser/ui/tabs/tab_strip_user_gesture_details.h"
 #include "chrome/browser/ui/views/tabs/common/split_tab_view.h"
 #include "chrome/browser/ui/views/tabs/common/tab_collection_node.h"
+#include "chrome/browser/ui/views/tabs/common/tab_drag_handler.h"
 #include "chrome/browser/ui/views/tabs/common/tab_group_view.h"
 #include "chrome/browser/ui/views/tabs/common/tab_view.h"
+#include "components/tab_groups/tab_group_id.h"
 #include "components/tabs/public/tab_collection.h"
 #include "components/tabs/public/tab_interface.h"
 #include "third_party/abseil-cpp/absl/functional/overload.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "ui/gfx/geometry/rect.h"
+#include "ui/views/layout/proposed_layout.h"
 #include "ui/views/view.h"
 #include "ui/views/view_utils.h"
 
@@ -43,6 +50,10 @@ namespace {
 
 // Same as the indentation of Brave's own vertical tab strip.
 constexpr int kOffsetPerLevel = 20;
+
+// How far, in DIPs, the dragged tabs should be moved up or down from the
+// bottom of the tab above to become its sibling or child.
+constexpr int kNestingZoneThreshold = 3;
 
 void AppendUnwrappedChildren(
     const tabs::TabCollection& collection,
@@ -101,6 +112,189 @@ const TabCollectionNode* GetCollectionNodeForView(const views::View* view) {
     return split_view->collection_node();
   }
   return nullptr;
+}
+
+// Returns the first tab of |node| (a tab, group or split).
+const tabs::TabInterface* GetFirstTabOfNode(const TabCollectionNode& node) {
+  const tabs::ConstChildPtr data = node.GetNodeData();
+  if (const auto* tab =
+          std::get_if<tabs::ConstDanglingUntriagedTabInterface>(&data)) {
+    return tab->get();
+  }
+  return std::get<tabs::ConstDanglingUntriagedTabCollection>(data)
+      ->GetTabAtIndexRecursive(0);
+}
+
+// Returns whether |collection| has a tab that is not at |dragged_indices|.
+bool HasUndraggedTab(const TabStripModel& model,
+                     const std::vector<int>& dragged_indices,
+                     const tabs::TabCollection& collection) {
+  for (size_t i = 0; i < collection.TabCountRecursive(); ++i) {
+    if (!std::ranges::contains(
+            dragged_indices,
+            model.GetIndexOfTab(collection.GetTabAtIndexRecursive(i)))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+// Returns whether a child subtree of |node| has a tab that is not dragged.
+bool HasUndraggedChildSubtree(const TabStripModel& model,
+                              const std::vector<int>& dragged_indices,
+                              const tabs::TreeTabNodeTabCollection& node) {
+  return std::ranges::any_of(node.GetChildren(), [&](const auto& child) {
+    const auto* child_collection =
+        std::get_if<std::unique_ptr<tabs::TabCollection>>(&child);
+    return child_collection &&
+           (*child_collection)->type() ==
+               tabs::TabCollection::Type::TREE_NODE &&
+           HasUndraggedTab(model, dragged_indices, **child_collection);
+  });
+}
+
+// Returns the index of the closest tab before |index| that isn't dragged, or
+// kNoTab if there's none.
+int GetUndraggedTabIndexBefore(const std::vector<int>& dragged_indices,
+                               int index) {
+  for (int i = index - 1; i >= 0; --i) {
+    if (!std::ranges::contains(dragged_indices, i)) {
+      return i;
+    }
+  }
+  return TabStripModel::kNoTab;
+}
+
+// The visible row right above the drop position in a drag layout.
+struct RowAbove {
+  raw_ptr<const views::View> view;
+  // Excludes the space of the dragged views, which the layout includes.
+  gfx::Rect bounds;
+};
+
+// Returns the visible row right above |target| (or the end of the container
+// when null) among the views that are not dragged, if any.
+std::optional<RowAbove> GetRowAbove(TabDragHandler& drag_handler,
+                                    const views::ProposedLayout& layout,
+                                    const TabCollectionNode* target,
+                                    int dragged_height) {
+  std::optional<RowAbove> row;
+  int offset = 0;
+  for (const auto& child_layout : layout.child_layouts) {
+    if (target && child_layout.child_view == target->view()) {
+      break;
+    }
+    if (drag_handler.IsViewDragging(*child_layout.child_view)) {
+      offset = dragged_height;
+      continue;
+    }
+    if (child_layout.visible) {
+      row = RowAbove{child_layout.child_view.get(), child_layout.bounds};
+      row->bounds.Offset(0, -offset);
+    }
+  }
+  if (row && row->bounds.height() <= 0) {
+    return std::nullopt;
+  }
+  return row;
+}
+
+// Returns whether the dragged tabs should become the first child of
+// |above_node| rather than its next sibling. |delta| is how far the dragged
+// tabs are below the bottom of |above_node|'s row. The dragged tabs never
+// become shallower than the tab above.
+bool ShouldNestAsChild(const TabStripModel& model,
+                       const std::vector<int>& dragged_indices,
+                       const tabs::TreeTabNodeTabCollection& above_node,
+                       const tabs::TreeTabNodeTabCollection& dragged_node,
+                       int delta) {
+  // A sibling can't be placed between the tab above and its children.
+  // Undragged descendants of the dragged tabs stay in the subtree too.
+  if (HasUndraggedChildSubtree(model, dragged_indices, above_node)) {
+    return true;
+  }
+  // Don't hide the dragged tabs under a collapsed node.
+  if (above_node.node().collapsed()) {
+    return false;
+  }
+  if (delta < -kNestingZoneThreshold) {
+    return false;
+  }
+  if (delta > kNestingZoneThreshold) {
+    return true;
+  }
+  // Within the dead band around the rest position, keep the current nesting so
+  // that it doesn't flip by a slight move.
+  return dragged_node.GetParentCollection() == &above_node;
+}
+
+// Returns how the dragged tabs should be nested when dropped right before
+// |target| (or at the end of the container when null), or nullopt to keep the
+// default behavior. |dragged_indices| are the indices of the dragged tabs.
+std::optional<TreeTabDragTarget> GetTreeTabDragTarget(
+    TabDragHandler& drag_handler,
+    const TabStripModel& model,
+    const std::vector<int>& dragged_indices,
+    const views::ProposedLayout& layout,
+    const TabCollectionNode* target,
+    const gfx::Rect& dragged_bounds) {
+  const tabs::TabInterface* below_tab =
+      target ? GetFirstTabOfNode(*target) : nullptr;
+  const int below_index =
+      below_tab ? model.GetIndexOfTab(below_tab) : model.count();
+  if (below_tab && std::ranges::contains(dragged_indices, below_index)) {
+    // E.g. only the first tab of the group below is dragged. The hint can't
+    // refer to a moving tab.
+    return std::nullopt;
+  }
+
+  const int above_index =
+      GetUndraggedTabIndexBefore(dragged_indices, below_index);
+  if (above_index == TabStripModel::kNoTab || model.IsTabPinned(above_index)) {
+    // Siblings of the tab below, or top-level nodes at the end of the strip.
+    return TreeTabDragTarget{
+        TreeTabDragHint::kSibling,
+        below_tab ? below_tab->GetHandle() : tabs::TabHandle()};
+  }
+
+  const std::optional<RowAbove> row_above =
+      GetRowAbove(drag_handler, layout, target, dragged_bounds.height());
+  if (!row_above) {
+    return std::nullopt;
+  }
+  const int delta = dragged_bounds.y() - row_above->bounds.bottom();
+
+  // At the end of the strip, there's no next top-level tab to move past.
+  // Dragging well below the last visible row makes the dragged tabs top-level
+  // nodes instead, even when the row is a split, a group or a collapsed node.
+  if (!target && delta > row_above->bounds.height() / 2) {
+    return TreeTabDragTarget{TreeTabDragHint::kSibling, tabs::TabHandle()};
+  }
+
+  tabs::TabInterface* above_tab = model.GetTabAtIndex(above_index);
+  const TabCollectionNode* above_view_node =
+      GetCollectionNodeForView(row_above->view);
+  if (!above_view_node ||
+      above_view_node->type() != TabCollectionNode::Type::TAB ||
+      GetFirstTabOfNode(*above_view_node) != above_tab) {
+    // E.g. the tab above is hidden in a collapsed node.
+    return std::nullopt;
+  }
+
+  // The tab above is a standalone tab, so it's wrapped in a tree node.
+  const auto* above_node =
+      tabs::TreeTabNodeTabCollection::GetTreeTabNodeCollection(above_tab);
+  CHECK(above_node);
+  const auto* dragged_node =
+      tabs::TreeTabNodeTabCollection::GetNearestTreeTabNodeCollection(
+          model.GetTabAtIndex(dragged_indices.front()));
+  CHECK(dragged_node);
+
+  return TreeTabDragTarget{ShouldNestAsChild(model, dragged_indices,
+                                             *above_node, *dragged_node, delta)
+                               ? TreeTabDragHint::kChild
+                               : TreeTabDragHint::kSibling,
+                           above_tab->GetHandle()};
 }
 
 const tabs::TreeTabNode* GetTreeTabNodeForView(const views::View* view) {
@@ -304,6 +498,48 @@ void ActivateTabAndSelectTreeTabSubtree(
   if (is_press) {
     model->SetTreeTabSubtreeSelectedOnPress(tab->GetHandle());
   }
+}
+
+bool HandleDraggedTabsIntoPosition(TabDragHandler& drag_handler,
+                                   const TabCollectionNode& container,
+                                   const views::ProposedLayout& layout,
+                                   const TabCollectionNode* target,
+                                   const gfx::Rect& dragged_bounds) {
+  auto* model =
+      static_cast<BraveTabStripModel*>(drag_handler.GetTabStripModel());
+  // Set when a group is dragged by its header, which moves the group's tabs
+  // rather than the selected tabs.
+  const std::optional<tab_groups::TabGroupId> dragged_group =
+      drag_handler.GetDraggingGroupHeaderIdForTreeTabs();
+  if (!model->tree_model() ||
+      container.type() != TabCollectionNode::Type::UNPINNED ||
+      drag_handler.IsDraggingPinnedTabs() ||
+      (drag_handler.IsDraggingGroups() && !dragged_group) ||
+      // Upstream doesn't move the focused group.
+      (dragged_group && model->GetFocusedGroup() == dragged_group)) {
+    return drag_handler.HandleDraggedTabsIntoPosition(container, target);
+  }
+
+  const std::vector<int> dragged_indices =
+      model->GetTreeTabDraggedIndices(dragged_group);
+  const std::optional<TreeTabDragTarget> drag_target = GetTreeTabDragTarget(
+      drag_handler, *model, dragged_indices, layout, target, dragged_bounds);
+  if (!drag_target) {
+    return drag_handler.HandleDraggedTabsIntoPosition(container, target);
+  }
+
+  auto scoped_drag_target = model->ScopedTreeTabDragTarget(*drag_target);
+  const bool handled =
+      drag_handler.HandleDraggedTabsIntoPosition(container, target);
+  // MoveGroupTo() doesn't move the group when the index doesn't change, even
+  // though the drag is handled.
+  if ((handled && !dragged_group) ||
+      model->IsTreeTabDragTargetSatisfied(*drag_target, dragged_group)) {
+    return handled;
+  }
+  // The index doesn't change but the nesting level does.
+  model->MoveTreeTabDraggedTabsInPlace(dragged_group);
+  return true;
 }
 
 }  // namespace tree_tab_view_utils

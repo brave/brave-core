@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <optional>
 #include <unordered_set>
 #include <variant>
 
@@ -14,7 +15,9 @@
 #include "base/test/test_future.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/brave_tab_strip_model.h"
+#include "brave/browser/ui/tabs/tree_tab_drag_hint.h"
 #include "brave/browser/ui/tabs/tree_tab_model.h"
+#include "brave/components/tabs/public/tree_tab_node.h"
 #include "brave/components/tabs/public/tree_tab_node_id.h"
 #include "brave/components/tabs/public/tree_tab_node_tab_collection.h"
 #include "chrome/app/chrome_command_ids.h"
@@ -4699,4 +4702,351 @@ IN_PROC_BROWSER_TEST_F(TreeTabsCollectionNotificationBrowserTest,
   EXPECT_FALSE(observer_.Mentions(node));
   EXPECT_FALSE(observer_.Mentions(NodeHandleOf(tab)));
   EXPECT_FALSE(observer_.reported_tree_node());
+}
+
+class TreeTabsDragHintBrowserTest : public TreeTabsBrowserTest {
+ protected:
+  // Returns the parent tree node id of |tab|'s tree node, or nullopt if the
+  // node is a root.
+  std::optional<tree_tab::TreeTabNodeId> GetParentNodeIdOfTab(
+      tabs::TabInterface* tab) {
+    const tabs::TreeTabNode* node =
+        tab_strip_model().tree_model()->GetNode(GetTreeTabNodeIdForTab(tab));
+    CHECK(node);
+    return node->GetParentTreeNodeId();
+  }
+
+  // Selects only the tab at |index| and moves it to |to_index| with |target|.
+  void MoveTabWithDragTarget(int index,
+                             int to_index,
+                             std::optional<TreeTabDragTarget> target) {
+    tab_strip_model().ActivateTabAt(index);
+    std::optional<base::AutoReset<std::optional<TreeTabDragTarget>>>
+        scoped_target;
+    if (target) {
+      scoped_target.emplace(tab_strip_model().ScopedTreeTabDragTarget(*target));
+    }
+    tab_strip_model().MoveSelectedTabsTo(to_index, std::nullopt);
+  }
+
+  // Moves the selected tabs to |to_index| with |target|.
+  void MoveSelectedTabsWithDragTarget(int to_index, TreeTabDragTarget target) {
+    auto scoped_target = tab_strip_model().ScopedTreeTabDragTarget(target);
+    tab_strip_model().MoveSelectedTabsTo(to_index, std::nullopt);
+  }
+
+  // Appends a root tab, which doesn't inherit the active tab as opener.
+  void AppendRootTab() {
+    tab_strip_model().AppendWebContents(CreateWebContents(),
+                                        /*foreground=*/false);
+  }
+};
+
+// Nesting level can be changed without changing the index.
+IN_PROC_BROWSER_TEST_F(TreeTabsDragHintBrowserTest,
+                       ChildAndSiblingHintAtSamePosition) {
+  SetTreeTabsEnabled(true);
+  ASSERT_TRUE(tab_strip_model().tree_model());
+
+  // A, B, C are all roots.
+  AppendRootTab();
+  AppendRootTab();
+  ASSERT_EQ(3, tab_strip_model().count());
+  auto* tab_b = tab_strip_model().GetTabAtIndex(1);
+  auto* tab_c = tab_strip_model().GetTabAtIndex(2);
+  ASSERT_FALSE(GetParentNodeIdOfTab(tab_c));
+
+  // C becomes a child of B.
+  MoveTabWithDragTarget(
+      2, 2, TreeTabDragTarget{TreeTabDragHint::kChild, tab_b->GetHandle()});
+  EXPECT_EQ(tab_c, tab_strip_model().GetTabAtIndex(2));
+  EXPECT_EQ(GetParentNodeIdOfTab(tab_c), GetTreeTabNodeIdForTab(tab_b));
+
+  // C becomes a sibling of B again.
+  MoveTabWithDragTarget(
+      2, 2, TreeTabDragTarget{TreeTabDragHint::kSibling, tab_b->GetHandle()});
+  EXPECT_EQ(tab_c, tab_strip_model().GetTabAtIndex(2));
+  EXPECT_FALSE(GetParentNodeIdOfTab(tab_c));
+}
+
+// The child hint is applied when moving to a different index.
+IN_PROC_BROWSER_TEST_F(TreeTabsDragHintBrowserTest, ChildHintToOtherIndex) {
+  SetTreeTabsEnabled(true);
+  ASSERT_TRUE(tab_strip_model().tree_model());
+
+  AppendRootTab();
+  AppendRootTab();
+  ASSERT_EQ(3, tab_strip_model().count());
+  auto* tab_a = tab_strip_model().GetTabAtIndex(0);
+  auto* tab_c = tab_strip_model().GetTabAtIndex(2);
+
+  // Move C between A and B as a child of A.
+  MoveTabWithDragTarget(
+      2, 1, TreeTabDragTarget{TreeTabDragHint::kChild, tab_a->GetHandle()});
+  EXPECT_EQ(tab_c, tab_strip_model().GetTabAtIndex(1));
+  EXPECT_EQ(GetParentNodeIdOfTab(tab_c), GetTreeTabNodeIdForTab(tab_a));
+}
+
+// The sibling hint makes the moved tab a sibling of the tab above, while the
+// default makes it a sibling of the tab below.
+IN_PROC_BROWSER_TEST_F(TreeTabsDragHintBrowserTest, SiblingHintOfTabAbove) {
+  SetTreeTabsEnabled(true);
+  ASSERT_TRUE(tab_strip_model().tree_model());
+
+  // A (root) -> B (child of A), C (root).
+  auto* tab_a = tab_strip_model().GetTabAtIndex(0);
+  auto tab_b_model =
+      std::make_unique<tabs::TabModel>(CreateWebContents(), &tab_strip_model());
+  tab_b_model->set_opener(tab_a);
+  tab_strip_model().AddTab(std::move(tab_b_model), -1,
+                           ui::PAGE_TRANSITION_AUTO_BOOKMARK, ADD_NONE);
+  AppendRootTab();
+  ASSERT_EQ(3, tab_strip_model().count());
+  auto* tab_b = tab_strip_model().GetTabAtIndex(1);
+  auto* tab_c = tab_strip_model().GetTabAtIndex(2);
+  ASSERT_EQ(GetParentNodeIdOfTab(tab_b), GetTreeTabNodeIdForTab(tab_a));
+  ASSERT_FALSE(GetParentNodeIdOfTab(tab_c));
+
+  MoveTabWithDragTarget(
+      2, 2, TreeTabDragTarget{TreeTabDragHint::kSibling, tab_b->GetHandle()});
+  EXPECT_EQ(tab_c, tab_strip_model().GetTabAtIndex(2));
+  EXPECT_EQ(GetParentNodeIdOfTab(tab_c), GetTreeTabNodeIdForTab(tab_a));
+
+  // Without a hint, C at the same position keeps its nesting level.
+  MoveTabWithDragTarget(2, 2, std::nullopt);
+  EXPECT_EQ(GetParentNodeIdOfTab(tab_c), GetTreeTabNodeIdForTab(tab_a));
+}
+
+// The sibling hint with the tab below makes the moved tab a sibling of it, even
+// when the index doesn't change.
+IN_PROC_BROWSER_TEST_F(TreeTabsDragHintBrowserTest, SiblingHintOfTabBelow) {
+  SetTreeTabsEnabled(true);
+  ASSERT_TRUE(tab_strip_model().tree_model());
+
+  // A, B, C, D are all roots.
+  AppendRootTab();
+  AppendRootTab();
+  AppendRootTab();
+  ASSERT_EQ(4, tab_strip_model().count());
+  auto* tab_b = tab_strip_model().GetTabAtIndex(1);
+  auto* tab_c = tab_strip_model().GetTabAtIndex(2);
+  auto* tab_d = tab_strip_model().GetTabAtIndex(3);
+
+  // B -> C, D.
+  MoveTabWithDragTarget(
+      2, 2, TreeTabDragTarget{TreeTabDragHint::kChild, tab_b->GetHandle()});
+  ASSERT_EQ(GetParentNodeIdOfTab(tab_c), GetTreeTabNodeIdForTab(tab_b));
+
+  // C becomes a sibling of D.
+  MoveTabWithDragTarget(
+      2, 2, TreeTabDragTarget{TreeTabDragHint::kSibling, tab_d->GetHandle()});
+  EXPECT_EQ(tab_c, tab_strip_model().GetTabAtIndex(2));
+  EXPECT_FALSE(GetParentNodeIdOfTab(tab_c));
+}
+
+// The sibling hint with an empty target at the end of the strip makes the
+// moved tab a top-level node.
+IN_PROC_BROWSER_TEST_F(TreeTabsDragHintBrowserTest, SiblingHintAtEnd) {
+  SetTreeTabsEnabled(true);
+  ASSERT_TRUE(tab_strip_model().tree_model());
+
+  AppendRootTab();
+  AppendRootTab();
+  ASSERT_EQ(3, tab_strip_model().count());
+  auto* tab_b = tab_strip_model().GetTabAtIndex(1);
+  auto* tab_c = tab_strip_model().GetTabAtIndex(2);
+
+  // B -> C.
+  MoveTabWithDragTarget(
+      2, 2, TreeTabDragTarget{TreeTabDragHint::kChild, tab_b->GetHandle()});
+  ASSERT_EQ(GetParentNodeIdOfTab(tab_c), GetTreeTabNodeIdForTab(tab_b));
+
+  MoveTabWithDragTarget(2, 2, TreeTabDragTarget{TreeTabDragHint::kSibling, {}});
+  EXPECT_EQ(tab_c, tab_strip_model().GetTabAtIndex(2));
+  EXPECT_FALSE(GetParentNodeIdOfTab(tab_c));
+}
+
+// The hint is applied to a subtree that carries a whole group.
+IN_PROC_BROWSER_TEST_F(TreeTabsDragHintBrowserTest,
+                       ChildHintForSubtreeWithGroup) {
+  SetTreeTabsEnabled(true);
+  ASSERT_TRUE(tab_strip_model().tree_model());
+
+  // A, B -> GroupX(C).
+  AppendRootTab();
+  AppendRootTab();
+  ASSERT_EQ(3, tab_strip_model().count());
+  auto* tab_a = tab_strip_model().GetTabAtIndex(0);
+  auto* tab_b = tab_strip_model().GetTabAtIndex(1);
+  auto* tab_c = tab_strip_model().GetTabAtIndex(2);
+  MoveTabWithDragTarget(
+      2, 2, TreeTabDragTarget{TreeTabDragHint::kChild, tab_b->GetHandle()});
+  const tab_groups::TabGroupId group_id = tab_strip_model().AddToNewGroup({2});
+  tabs::TabCollection* group_wrapper =
+      tab_c->GetParentCollection()->GetParentCollection();
+  ASSERT_EQ(group_wrapper->type(), tabs::TabCollection::Type::TREE_NODE);
+  ASSERT_EQ(group_wrapper->GetParentCollection(), tab_b->GetParentCollection());
+
+  // Select the subtree of B and nest it under A at the same index.
+  tab_strip_model().ActivateTabAt(1);
+  tab_strip_model().SelectTabAt(2);
+  const TreeTabDragTarget target{TreeTabDragHint::kChild, tab_a->GetHandle()};
+  EXPECT_FALSE(
+      tab_strip_model().IsTreeTabDragTargetSatisfied(target, std::nullopt));
+  MoveSelectedTabsWithDragTarget(1, target);
+
+  EXPECT_EQ(tab_b, tab_strip_model().GetTabAtIndex(1));
+  EXPECT_EQ(tab_c, tab_strip_model().GetTabAtIndex(2));
+  EXPECT_EQ(GetParentNodeIdOfTab(tab_b), GetTreeTabNodeIdForTab(tab_a));
+  EXPECT_EQ(group_id, tab_c->GetGroup());
+  EXPECT_EQ(tab_c->GetParentCollection()
+                ->GetParentCollection()
+                ->GetParentCollection(),
+            tab_b->GetParentCollection());
+  EXPECT_TRUE(
+      tab_strip_model().IsTreeTabDragTargetSatisfied(target, std::nullopt));
+}
+
+// Independent selected roots are placed as consecutive children of the target.
+IN_PROC_BROWSER_TEST_F(TreeTabsDragHintBrowserTest,
+                       ChildHintForIndependentRoots) {
+  SetTreeTabsEnabled(true);
+  ASSERT_TRUE(tab_strip_model().tree_model());
+
+  // A, B, C, D are all roots.
+  AppendRootTab();
+  AppendRootTab();
+  AppendRootTab();
+  ASSERT_EQ(4, tab_strip_model().count());
+  auto* tab_a = tab_strip_model().GetTabAtIndex(0);
+  auto* tab_b = tab_strip_model().GetTabAtIndex(1);
+  auto* tab_c = tab_strip_model().GetTabAtIndex(2);
+  auto* tab_d = tab_strip_model().GetTabAtIndex(3);
+
+  // Select B and D.
+  tab_strip_model().ActivateTabAt(1);
+  tab_strip_model().SelectTabAt(3);
+  const TreeTabDragTarget target{TreeTabDragHint::kChild, tab_a->GetHandle()};
+  EXPECT_FALSE(
+      tab_strip_model().IsTreeTabDragTargetSatisfied(target, std::nullopt));
+  MoveSelectedTabsWithDragTarget(1, target);
+
+  // A -> B, D, then C.
+  EXPECT_EQ(tab_a, tab_strip_model().GetTabAtIndex(0));
+  EXPECT_EQ(tab_b, tab_strip_model().GetTabAtIndex(1));
+  EXPECT_EQ(tab_d, tab_strip_model().GetTabAtIndex(2));
+  EXPECT_EQ(tab_c, tab_strip_model().GetTabAtIndex(3));
+  EXPECT_EQ(GetParentNodeIdOfTab(tab_b), GetTreeTabNodeIdForTab(tab_a));
+  EXPECT_EQ(GetParentNodeIdOfTab(tab_d), GetTreeTabNodeIdForTab(tab_a));
+  EXPECT_FALSE(GetParentNodeIdOfTab(tab_c));
+  EXPECT_TRUE(
+      tab_strip_model().IsTreeTabDragTargetSatisfied(target, std::nullopt));
+}
+
+// A connected selected subtree keeps its shape, while its unselected
+// descendants are left behind.
+IN_PROC_BROWSER_TEST_F(TreeTabsDragHintBrowserTest,
+                       ChildHintForSubtreeWithUnselectedDescendant) {
+  SetTreeTabsEnabled(true);
+  ASSERT_TRUE(tab_strip_model().tree_model());
+
+  // A, B -> C -> D.
+  AppendRootTab();
+  AppendRootTab();
+  AppendRootTab();
+  ASSERT_EQ(4, tab_strip_model().count());
+  auto* tab_a = tab_strip_model().GetTabAtIndex(0);
+  auto* tab_b = tab_strip_model().GetTabAtIndex(1);
+  auto* tab_c = tab_strip_model().GetTabAtIndex(2);
+  auto* tab_d = tab_strip_model().GetTabAtIndex(3);
+  MoveTabWithDragTarget(
+      2, 2, TreeTabDragTarget{TreeTabDragHint::kChild, tab_b->GetHandle()});
+  MoveTabWithDragTarget(
+      3, 3, TreeTabDragTarget{TreeTabDragHint::kChild, tab_c->GetHandle()});
+  ASSERT_EQ(GetParentNodeIdOfTab(tab_c), GetTreeTabNodeIdForTab(tab_b));
+  ASSERT_EQ(GetParentNodeIdOfTab(tab_d), GetTreeTabNodeIdForTab(tab_c));
+
+  // Select B and C, but not D.
+  tab_strip_model().ActivateTabAt(1);
+  tab_strip_model().SelectTabAt(2);
+  const TreeTabDragTarget target{TreeTabDragHint::kChild, tab_a->GetHandle()};
+  EXPECT_FALSE(
+      tab_strip_model().IsTreeTabDragTargetSatisfied(target, std::nullopt));
+  MoveSelectedTabsWithDragTarget(1, target);
+
+  // A -> B -> C, and D is no longer a descendant of the moved tabs.
+  EXPECT_EQ(tab_a, tab_strip_model().GetTabAtIndex(0));
+  EXPECT_EQ(tab_b, tab_strip_model().GetTabAtIndex(1));
+  EXPECT_EQ(tab_c, tab_strip_model().GetTabAtIndex(2));
+  EXPECT_EQ(tab_d, tab_strip_model().GetTabAtIndex(3));
+  EXPECT_EQ(GetParentNodeIdOfTab(tab_b), GetTreeTabNodeIdForTab(tab_a));
+  EXPECT_EQ(GetParentNodeIdOfTab(tab_c), GetTreeTabNodeIdForTab(tab_b));
+  EXPECT_NE(GetParentNodeIdOfTab(tab_d), GetTreeTabNodeIdForTab(tab_c));
+  EXPECT_NE(GetParentNodeIdOfTab(tab_d), GetTreeTabNodeIdForTab(tab_b));
+  EXPECT_TRUE(
+      tab_strip_model().IsTreeTabDragTargetSatisfied(target, std::nullopt));
+}
+
+// A group dragged by its header moves its own tabs regardless of the selection,
+// and its nesting level can be changed with or without changing the index.
+IN_PROC_BROWSER_TEST_F(TreeTabsDragHintBrowserTest, HintForGroupHeaderDrag) {
+  SetTreeTabsEnabled(true);
+  ASSERT_TRUE(tab_strip_model().tree_model());
+
+  // A, B, GroupX(C) are all roots.
+  AppendRootTab();
+  AppendRootTab();
+  ASSERT_EQ(3, tab_strip_model().count());
+  auto* tab_a = tab_strip_model().GetTabAtIndex(0);
+  auto* tab_b = tab_strip_model().GetTabAtIndex(1);
+  auto* tab_c = tab_strip_model().GetTabAtIndex(2);
+  const tab_groups::TabGroupId group_id = tab_strip_model().AddToNewGroup({2});
+  tabs::TabCollection* group_wrapper =
+      tab_c->GetParentCollection()->GetParentCollection();
+  ASSERT_EQ(group_wrapper->type(), tabs::TabCollection::Type::TREE_NODE);
+  ASSERT_EQ(group_wrapper->GetParentCollection(),
+            tab_a->GetParentCollection()->GetParentCollection());
+
+  // The group isn't selected.
+  tab_strip_model().ActivateTabAt(0);
+  ASSERT_EQ(std::vector<int>{2},
+            tab_strip_model().GetTreeTabDraggedIndices(group_id));
+
+  // The group becomes a child of B at the same index.
+  const TreeTabDragTarget child_of_b{TreeTabDragHint::kChild,
+                                     tab_b->GetHandle()};
+  EXPECT_FALSE(
+      tab_strip_model().IsTreeTabDragTargetSatisfied(child_of_b, group_id));
+  {
+    auto scoped_target = tab_strip_model().ScopedTreeTabDragTarget(child_of_b);
+    // Doesn't move the group as the index doesn't change.
+    tab_strip_model().MoveGroupTo(group_id, 2);
+    EXPECT_FALSE(
+        tab_strip_model().IsTreeTabDragTargetSatisfied(child_of_b, group_id));
+    tab_strip_model().MoveTreeTabDraggedTabsInPlace(group_id);
+  }
+  EXPECT_EQ(tab_c, tab_strip_model().GetTabAtIndex(2));
+  EXPECT_EQ(group_id, tab_c->GetGroup());
+  EXPECT_EQ(group_wrapper, tab_c->GetParentCollection()->GetParentCollection());
+  EXPECT_EQ(group_wrapper->GetParentCollection(), tab_b->GetParentCollection());
+  EXPECT_TRUE(
+      tab_strip_model().IsTreeTabDragTargetSatisfied(child_of_b, group_id));
+  EXPECT_EQ(0, tab_strip_model().active_index());
+
+  // The group moves between A and B as a child of A.
+  const TreeTabDragTarget child_of_a{TreeTabDragHint::kChild,
+                                     tab_a->GetHandle()};
+  {
+    auto scoped_target = tab_strip_model().ScopedTreeTabDragTarget(child_of_a);
+    tab_strip_model().MoveGroupTo(group_id, 1);
+  }
+  EXPECT_EQ(tab_c, tab_strip_model().GetTabAtIndex(1));
+  EXPECT_EQ(group_id, tab_c->GetGroup());
+  EXPECT_EQ(tab_c->GetParentCollection()
+                ->GetParentCollection()
+                ->GetParentCollection(),
+            tab_a->GetParentCollection());
+  EXPECT_FALSE(GetParentNodeIdOfTab(tab_b));
+  EXPECT_TRUE(
+      tab_strip_model().IsTreeTabDragTargetSatisfied(child_of_a, group_id));
 }

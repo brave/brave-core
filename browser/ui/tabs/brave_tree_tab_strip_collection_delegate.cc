@@ -749,6 +749,14 @@ void BraveTreeTabStripCollectionDelegate::MoveTabsRecursive(
         moving_tab_parent_node, moving_tab_tree_node));
   }
 
+  // Nest the moving tabs as requested by the drag hint, if any. This takes
+  // precedence over restoring the original position so that the nesting
+  // level can be adjusted without changing the index.
+  if (MaybeInsertWithDragTarget(unique_moving_tab_collections_reversed,
+                                destination_index)) {
+    return;
+  }
+
   // Insert to the target position and collection.
   if (original_parent_collection) {
     // Moving to the same position in the same collection.
@@ -810,6 +818,85 @@ void BraveTreeTabStripCollectionDelegate::MoveTabsRecursive(
     AddCollectionAndNotify(new_parent_node_for_moving_tab,
                            std::move(unique_moving_tab_collection), *index);
   }
+}
+
+base::AutoReset<std::optional<TreeTabDragTarget>>
+BraveTreeTabStripCollectionDelegate::SetPendingDragTargetForScope(
+    TreeTabDragTarget target) {
+  return base::AutoReset<std::optional<TreeTabDragTarget>>(
+      &pending_drag_target_, target);
+}
+
+bool BraveTreeTabStripCollectionDelegate::MaybeInsertWithDragTarget(
+    std::vector<std::unique_ptr<tabs::TabCollection>>& moving_collections,
+    size_t destination_index) {
+  if (!pending_drag_target_) {
+    return false;
+  }
+
+  const auto [new_parent, index_in_new_parent] =
+      GetDragTargetInsertionPoint(*pending_drag_target_, destination_index);
+  CHECK(new_parent);
+  for (auto& moving_collection : moving_collections) {
+    AddCollectionAndNotify(new_parent, std::move(moving_collection),
+                           index_in_new_parent);
+  }
+  return true;
+}
+
+std::pair<tabs::TabCollection*, size_t>
+BraveTreeTabStripCollectionDelegate::GetDragTargetInsertionPoint(
+    const TreeTabDragTarget& drag_target,
+    size_t destination_index) {
+  auto* target = drag_target.target.Get();
+  if (!target) {
+    // No tab below the end of the strip: become a top-level node.
+    CHECK_EQ(drag_target.hint, TreeTabDragHint::kSibling);
+    CHECK_EQ(destination_index, collection_->TabCountRecursive());
+    auto* unpinned = collection_->unpinned_collection();
+    return {unpinned, unpinned->ChildCount()};
+  }
+
+  // The hint describes the nesting relative to the tab right above or right
+  // below the destination.
+  const auto target_index = collection_->GetIndexOfTabRecursive(target);
+  CHECK(target_index);
+  // The hint is never set for pinned tabs.
+  CHECK(!IsTabInPinnedCollection(target));
+
+  if (*target_index == destination_index) {
+    // The target is right below the destination: become a sibling placed
+    // before it. The target is the first tab of its node.
+    CHECK_EQ(drag_target.hint, TreeTabDragHint::kSibling);
+    auto* target_node = GetParentTreeNodeCollectionOfTab(target);
+    CHECK_EQ(target_node->GetTabAtIndexRecursive(0), target);
+    auto* parent = target_node->GetParentCollection();
+    return {parent, parent->GetIndexOfCollection(target_node).value()};
+  }
+
+  // Now the target must be right above the destination.
+  CHECK_EQ(*target_index + 1, destination_index);
+
+  auto* target_parent = collection_->GetParentCollection(target, GetPassKey());
+  CHECK(target_parent);
+  CHECK_EQ(target_parent->type(), tabs::TabCollection::Type::TREE_NODE);
+  auto* target_node =
+      static_cast<tabs::TreeTabNodeTabCollection*>(target_parent);
+
+  switch (drag_target.hint) {
+    case TreeTabDragHint::kChild:
+      // The first child comes right after the node's current value.
+      return {target_node, 1};
+    case TreeTabDragHint::kSibling: {
+      // The hint is a sibling only when the target node has no children left
+      // in between, so placing after it keeps the destination index.
+      CHECK_EQ(target_node->ChildCount(), 1u);
+      auto* parent = target_node->GetParentCollection();
+      CHECK(parent);
+      return {parent, parent->GetIndexOfCollection(target_node).value() + 1};
+    }
+  }
+  NOTREACHED();
 }
 
 void BraveTreeTabStripCollectionDelegate::AttachDetachedGroupCollection(

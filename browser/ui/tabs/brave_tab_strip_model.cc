@@ -8,9 +8,11 @@
 #include <algorithm>
 #include <cstdint>
 #include <memory>
+#include <variant>
 #include <vector>
 
 #include "base/containers/span.h"
+#include "base/notreached.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/brave_tree_tab_strip_collection_delegate.h"
 #include "brave/browser/ui/tabs/public/tab_cycling_controller.h"
@@ -20,15 +22,18 @@
 #include "brave/components/tabs/public/tree_tab_node_tab_collection.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/tabs/features.h"
+#include "chrome/browser/ui/tabs/tab_group_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_delegate.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
 #include "chrome/common/pref_names.h"
 #include "components/prefs/pref_service.h"
+#include "components/tabs/public/tab_group.h"
 #include "components/tabs/public/tab_interface.h"
 #include "components/tabs/public/tab_strip_collection.h"
 #include "components/tabs/public/unpinned_tab_collection.h"
 #include "content/public/browser/web_contents.h"
 #include "ui/base/models/list_selection_model.h"
+#include "ui/gfx/range/range.h"
 
 namespace {
 
@@ -45,6 +50,45 @@ void CycleMRUTab(TabStripModel& model,
   if (tabs::TabInterface* tab = controller->AdvanceCycle(direction)) {
     model.ActivateTab(tab, detail);
   }
+}
+
+// Returns the tree nodes of the tabs at |moved_indices| that are moved
+// independently, i.e. whose parent node isn't moved together, in order.
+std::vector<tabs::TabCollection*> GetIndependentlyMovedTreeNodes(
+    const TabStripModel& model,
+    const std::vector<int>& moved_indices) {
+  std::vector<tabs::TabCollection*> nodes;
+  for (int index : moved_indices) {
+    auto* node =
+        tabs::TreeTabNodeTabCollection::GetNearestTreeTabNodeCollection(
+            model.GetTabAtIndex(index));
+    CHECK(node);
+    auto* parent = node->GetParentCollection();
+    const bool moved_with_parent =
+        parent->type() == tabs::TabCollection::Type::TREE_NODE &&
+        std::ranges::contains(
+            moved_indices,
+            model.GetIndexOfTab(parent->GetTabAtIndexRecursive(0)));
+    if (!moved_with_parent && (nodes.empty() || nodes.back() != node)) {
+      nodes.push_back(node);
+    }
+  }
+  CHECK(!nodes.empty());
+  return nodes;
+}
+
+// Returns whether |nodes| are consecutive children of the same parent.
+bool AreConsecutiveSiblings(const std::vector<tabs::TabCollection*>& nodes) {
+  tabs::TabCollection* parent = nodes.front()->GetParentCollection();
+  const size_t first_index =
+      parent->GetIndexOfCollection(nodes.front()).value();
+  for (size_t i = 1; i < nodes.size(); ++i) {
+    if (nodes[i]->GetParentCollection() != parent ||
+        parent->GetIndexOfCollection(nodes[i]) != first_index + i) {
+      return false;
+    }
+  }
+  return true;
 }
 
 }  // namespace
@@ -159,6 +203,110 @@ void BraveTabStripModel::SetTreeTabSubtreeSelectedOnPress(
 std::optional<tabs::TabHandle>
 BraveTabStripModel::TakeTreeTabSubtreeSelectedOnPress() {
   return std::exchange(tree_tab_subtree_selected_on_press_, std::nullopt);
+}
+
+base::AutoReset<std::optional<TreeTabDragTarget>>
+BraveTabStripModel::ScopedTreeTabDragTarget(TreeTabDragTarget target) {
+  CHECK(tree_tab_model_);
+  // The delegate is always a BraveTreeTabStripCollectionDelegate while tree
+  // tabs are built.
+  auto* delegate = static_cast<BraveTreeTabStripCollectionDelegate*>(
+      contents_data()->delegate());
+  CHECK(delegate);
+  return delegate->SetPendingDragTargetForScope(target);
+}
+
+std::vector<int> BraveTabStripModel::GetTreeTabDraggedIndices(
+    std::optional<tab_groups::TabGroupId> dragged_group) const {
+  std::vector<int> indices;
+  if (dragged_group) {
+    const gfx::Range range =
+        group_model()->GetTabGroup(*dragged_group)->ListTabs();
+    for (size_t i = range.start(); i < range.end(); ++i) {
+      indices.push_back(static_cast<int>(i));
+    }
+  } else {
+    for (size_t index :
+         selection_model().GetListSelectionModel().selected_indices()) {
+      indices.push_back(static_cast<int>(index));
+    }
+  }
+  CHECK(!indices.empty());
+  return indices;
+}
+
+bool BraveTabStripModel::IsTreeTabDragTargetSatisfied(
+    const TreeTabDragTarget& drag_target,
+    std::optional<tab_groups::TabGroupId> dragged_group) {
+  // Mirrors BraveTreeTabStripCollectionDelegate::GetDragTargetInsertionPoint():
+  // the delegate inserts the moved nodes as consecutive siblings, so check that
+  // they are and that they're next to where |drag_target| points.
+  CHECK(tree_tab_model_);
+  const std::vector<int> dragged_indices =
+      GetTreeTabDraggedIndices(dragged_group);
+  // The hint is never set for pinned tabs.
+  CHECK(!IsTabPinned(dragged_indices.front()));
+
+  const std::vector<tabs::TabCollection*> moved_nodes =
+      GetIndependentlyMovedTreeNodes(*this, dragged_indices);
+  if (!AreConsecutiveSiblings(moved_nodes)) {
+    return false;
+  }
+  tabs::TabCollection* parent = moved_nodes.front()->GetParentCollection();
+  const size_t first_index =
+      parent->GetIndexOfCollection(moved_nodes.front()).value();
+  const size_t last_index = first_index + moved_nodes.size() - 1;
+
+  const tabs::TabInterface* target_tab = drag_target.target.Get();
+  if (!target_tab) {
+    // Top-level nodes at the end of the strip.
+    CHECK_EQ(drag_target.hint, TreeTabDragHint::kSibling);
+    return parent == contents_data()->unpinned_collection() &&
+           last_index + 1 == parent->ChildCount();
+  }
+
+  CHECK(!IsTabPinned(GetIndexOfTab(target_tab)));
+  auto* target_node =
+      tabs::TreeTabNodeTabCollection::GetNearestTreeTabNodeCollection(
+          target_tab);
+  CHECK(target_node);
+  // Returns whether |target_node| is the sibling at |index| of the moved nodes.
+  const auto is_target_node_at = [&](size_t index) {
+    return target_node->GetParentCollection() == parent &&
+           parent->GetIndexOfCollection(target_node) == index;
+  };
+
+  if (GetIndexOfTab(target_tab) > dragged_indices.front()) {
+    // The target is below: the moved nodes are placed right before it.
+    CHECK_EQ(drag_target.hint, TreeTabDragHint::kSibling);
+    return is_target_node_at(last_index + 1);
+  }
+
+  switch (drag_target.hint) {
+    case TreeTabDragHint::kChild:
+      return parent == target_node && first_index == 1;
+    case TreeTabDragHint::kSibling:
+      return first_index > 0 && is_target_node_at(first_index - 1);
+  }
+  NOTREACHED();
+}
+
+void BraveTabStripModel::MoveTreeTabDraggedTabsInPlace(
+    std::optional<tab_groups::TabGroupId> dragged_group) {
+  CHECK(tree_tab_model_);
+  if (dragged_group) {
+    // MoveGroupTo() does nothing when the index doesn't change.
+    MoveGroupToImpl(
+        *dragged_group,
+        static_cast<int>(
+            group_model()->GetTabGroup(*dragged_group)->ListTabs().start()));
+    return;
+  }
+  MoveSelectedTabsTo(static_cast<int>(*selection_model()
+                                           .GetListSelectionModel()
+                                           .selected_indices()
+                                           .begin()),
+                     std::nullopt);
 }
 
 void BraveTabStripModel::CycleToNextMRUTab(TabStripUserGestureDetails detail) {

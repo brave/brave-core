@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/views/tabs/common/dragged_tabs_container.cc b/chrome/browser/ui/views/tabs/common/dragged_tabs_container.cc
+index 647040470b210d5d8dbcc4458146dd99252eb383..50be3f207ef7462dcc141c2a3acecdaadde31c83 100644
+--- a/chrome/browser/ui/views/tabs/common/dragged_tabs_container.cc
++++ b/chrome/browser/ui/views/tabs/common/dragged_tabs_container.cc
+@@ -781,7 +781,7 @@ void DraggedTabsContainer::HandleTabDragInContainer(
+   // A null target implies the drag is at the end of the container. We
+   // intentionally invalidate layout here to support resizing the container as
+   // the drag exceeds its bounds.
+-  if (drag_handler.HandleDraggedTabsIntoPosition(*collection_node_, target)) {
++  if (tree_tab_view_utils::HandleDraggedTabsIntoPosition(drag_handler, *collection_node_, drag_layout, target, dragged_tab_bounds)) {
+     if (drag_axes_ == DragAxes::kHorizontalOnly) {
+       last_move_drag_x_ = point_in_container.x();
+     }

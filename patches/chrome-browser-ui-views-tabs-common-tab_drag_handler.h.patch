@@ -1,0 +1,16 @@
+diff --git a/chrome/browser/ui/views/tabs/common/tab_drag_handler.h b/chrome/browser/ui/views/tabs/common/tab_drag_handler.h
+index 6d3d6c6ded79b12b7b16d731288d0d2be30e5f6f..db66bbd13d8f2dd0d6e94fc445b6457667576c32 100644
+--- a/chrome/browser/ui/views/tabs/common/tab_drag_handler.h
++++ b/chrome/browser/ui/views/tabs/common/tab_drag_handler.h
+@@ -172,6 +172,11 @@ class TabDragHandler : public TabDragContext,
+   int OnDragUpdated(const ui::DropTargetEvent& event) override;
+   void OnDragExited() override;
+ 
++  std::optional<tab_groups::TabGroupId> GetDraggingGroupHeaderIdForTreeTabs()
++      const {
++    return GetDraggingGroupHeaderId();
++  }
++
+  private:
+   // Encapsulates data needed to initialize a drag session.
+   struct DragInitData {
