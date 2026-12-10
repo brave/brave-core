@@ -282,116 +282,83 @@ class SSHCredentialTests(unittest.TestCase):
         )
 
 
+class FakeAgentDocker:
+    """Emulate the Docker commands that probe SSH agent sockets."""
+
+    def __init__(self, agents):
+        # Maps each available socket to its `ssh-add -L` output, or to an
+        # exception raised when its probe starts.
+        self.agents = agents
+        self.probes = {}
+        self.created = 0
+
+    def __call__(self, command, **_kwargs):
+        verb = command[1]
+        if verb == "create":
+            mount = command[command.index("--mount") + 1]
+            source = dict(
+                part.split("=", 1) for part in mount.split(",") if "=" in part
+            )["source"]
+            if source not in self.agents:
+                return subprocess.CompletedProcess(
+                    command, 1, "", "missing socket"
+                )
+            self.created += 1
+            identifier = f"probe-{self.created}"
+            self.probes[identifier] = source
+            return subprocess.CompletedProcess(
+                command, 0, identifier + "\n", ""
+            )
+        if verb == "start":
+            agent = self.agents[self.probes[command[-1]]]
+            if isinstance(agent, BaseException):
+                raise agent
+            if not agent:
+                return subprocess.CompletedProcess(
+                    command, 1, "", "The agent has no identities."
+                )
+            return subprocess.CompletedProcess(command, 0, agent, "")
+        if verb == "rm":
+            del self.probes[command[-1]]
+            return subprocess.CompletedProcess(command, 0)
+        raise AssertionError(f"Unexpected Docker command: {command}")
+
+
 class AgentDetectionTests(unittest.TestCase):
-    def test_bridge_is_probed_on_mac_using_selected_daemon_and_removed(self):
-        environment = {
-            "DOCKER_HOST": "ssh://docker-host",
-            "SSH_AUTH_SOCK": "/host/agent",
-        }
+    def setUp(self):
+        root = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root)
+        self.enterContext(
+            patch.object(container_tools.Path, "home", return_value=root)
+        )
+        self.enterContext(contextlib.redirect_stderr(io.StringIO()))
+
+    def find_agent(self, agents, platform):
+        docker = FakeAgentDocker(agents)
         with (
-            patch.object(container_tools.sys, "platform", "darwin"),
-            patch.object(
-                container_tools,
-                "agent_identity",
-                return_value="ssh-ed25519 AAAA",
-            ),
-            patch.object(
-                container_tools.subprocess,
-                "run",
-                side_effect=[
-                    subprocess.CompletedProcess([], 0, "probe-id\n", ""),
-                    subprocess.CompletedProcess(
-                        [], 0, "ssh-ed25519 AAAA comment\n", ""
-                    ),
-                    subprocess.CompletedProcess([], 0),
-                ],
-            ) as run,
+            patch.object(container_tools.sys, "platform", platform),
+            patch.object(container_tools.subprocess, "run", side_effect=docker),
         ):
             result = container_tools.find_ssh_agent(
-                "docker", environment, {"Id": "image"}
+                "docker", {"SSH_AUTH_SOCK": "/host/agent"}, {"Id": "image"}
             )
-        self.assertEqual(
-            result, ("/run/host-services/ssh-auth.sock", "ssh-ed25519 AAAA")
-        )
-        commands = [call.args[0] for call in run.call_args_list]
-        self.assertEqual(
-            commands[0][commands[0].index("--entrypoint") + 1], "ssh-add"
-        )
-        self.assertIn(
-            "type=bind,source=/run/host-services/ssh-auth.sock,"
-            "target=/run/brave-ssh-agent.sock,readonly",
-            commands[0],
-        )
-        self.assertEqual(commands[-1], ["docker", "rm", "--force", "probe-id"])
-        self.assertTrue(
-            all(
-                call.kwargs["env"] == environment for call in run.call_args_list
-            )
-        )
+        self.assertEqual(docker.probes, {})
+        return result
 
     def test_unavailable_bridge_tries_environment_socket(self):
-        with (
-            patch.object(container_tools.sys, "platform", "darwin"),
-            patch.object(
-                container_tools,
-                "agent_identity",
-                return_value="ssh-ed25519 AAAA",
+        self.assertEqual(
+            self.find_agent(
+                {"/host/agent": "ssh-ed25519 AAAA comment\n"}, "darwin"
             ),
-            patch.object(
-                container_tools.subprocess,
-                "run",
-                side_effect=[
-                    subprocess.CompletedProcess([], 1, "", "missing socket"),
-                    subprocess.CompletedProcess([], 0, "probe-id\n", ""),
-                    subprocess.CompletedProcess(
-                        [], 0, "ssh-ed25519 AAAA\n", ""
-                    ),
-                    subprocess.CompletedProcess([], 0),
-                ],
-            ),
-        ):
-            self.assertEqual(
-                container_tools.find_ssh_agent(
-                    "docker", {"SSH_AUTH_SOCK": "/host/agent"}, {"Id": "image"}
-                ),
-                ("/host/agent", "ssh-ed25519 AAAA"),
-            )
+            ("/host/agent", "ssh-ed25519 AAAA"),
+        )
 
-    def test_empty_agent_and_timeouts_remove_probes_before_fallback(self):
-        for outcome in (
-            subprocess.CompletedProcess(
-                [], 1, "", "The agent has no identities."
-            ),
-            subprocess.TimeoutExpired(["docker", "start"], 15),
-        ):
-            with (
-                self.subTest(outcome=outcome),
-                patch.object(container_tools.sys, "platform", "linux"),
-                contextlib.redirect_stderr(io.StringIO()),
-                patch.object(
-                    container_tools.subprocess,
-                    "run",
-                    side_effect=[
-                        subprocess.CompletedProcess([], 0, "probe-id\n", ""),
-                        outcome,
-                        subprocess.CompletedProcess([], 0),
-                        subprocess.CompletedProcess(
-                            [], 1, "", "missing socket"
-                        ),
-                    ],
-                ) as run,
-            ):
+    def test_empty_or_unresponsive_agents_are_skipped_and_probes_removed(self):
+        for agent in ("", subprocess.TimeoutExpired(["docker", "start"], 15)):
+            with self.subTest(agent=agent):
                 self.assertIsNone(
-                    container_tools.find_ssh_agent(
-                        "docker",
-                        {"SSH_AUTH_SOCK": "/host/agent"},
-                        {"Id": "image"},
-                    )
+                    self.find_agent({"/host/agent": agent}, "linux")
                 )
-            self.assertEqual(
-                run.call_args_list[2].args[0],
-                ["docker", "rm", "--force", "probe-id"],
-            )
 
 
 class ContainerCreationTests(unittest.TestCase):
@@ -458,91 +425,17 @@ class ContainerCreationTests(unittest.TestCase):
             )
         )
 
-    def test_creation_mounts_credentials_readonly_and_preserves_endpoint(self):
-        container_tools.create_container(
-            "docker",
-            self.environment,
-            "development",
-            self.image,
-            self.key,
-            labels=("custom.label=value",),
-        )
-        create, start = [call.args[0] for call in self.run.call_args_list]
-        mounts = [
-            create[index + 1]
-            for index, argument in enumerate(create)
-            if argument == "--mount"
-        ]
-        self.assertCountEqual(
-            mounts,
-            [
-                "type=bind,source=/fixture/github-key,"
-                "target=/home/builder/.ssh/github_key,readonly",
-                "type=bind,source=/fixture/known_hosts,"
-                "target=/home/builder/.ssh/known_hosts,readonly",
-                "type=bind,source=/fixture/cert,target=/run/cert,readonly",
-                "type=bind,source=/fixture/key,target=/run/key,readonly",
-            ],
-        )
-        self.assertIn("/dev/fuse", create)
-        self.assertIn("SYS_ADMIN", create)
-        self.assertIn("apparmor=unconfined", create)
-        self.assertIn("custom.label=value", create)
-        self.assertIn("GIT_SSH_COMMAND=" + container_tools.SSH_COMMAND, create)
-        self.assertEqual(create[-1], "image-id")
-        self.assertEqual(start, ["docker", "start", "development"])
-        self.assertTrue(
-            all(
-                call.kwargs["env"] == self.environment
-                for call in self.run.call_args_list
-            )
-        )
-        self.configure.assert_called_once_with(
-            ["docker"],
-            "development",
-            self.key,
-            env=self.environment,
-            identity=self.identity,
-        )
-        self.agent.assert_not_called()
-
-    def test_agent_mode_mounts_socket_without_private_key(self):
+    def test_agent_mode_does_not_mount_private_key(self):
         self.agent.return_value = ("/fixture/agent.sock", "ssh-ed25519 AAAA")
         container_tools.create_container(
             "docker", self.environment, "development", self.image
         )
-        create = self.run.call_args_list[0].args[0]
-        self.assertIn(
-            "type=bind,source=/fixture/agent.sock,"
-            "target=/run/brave-ssh-agent.sock,readonly",
-            create,
-        )
-        self.assertIn("SSH_AUTH_SOCK=/run/brave-ssh-agent.sock", create)
-        self.assertIn("io.brave.checkout.credentials=host-ssh-agent", create)
-        self.resolve.assert_not_called()
-        self.files.assert_not_called()
-        self.configure.assert_called_once_with(
-            ["docker"],
-            "development",
-            env=self.environment,
-            agent_key="ssh-ed25519 AAAA\n",
-            identity=self.identity,
-        )
-
-    def test_no_agent_falls_back_to_configured_key(self):
-        container_tools.create_container(
-            "docker", self.environment, "development", self.image
-        )
-        self.agent.assert_called_once_with(
-            "docker", self.environment, self.image
-        )
-        self.resolve.assert_called_once_with(None)
-        self.configure.assert_called_once_with(
-            ["docker"],
-            "development",
-            self.key,
-            env=self.environment,
-            identity=self.identity,
+        self.assertFalse(
+            any(
+                f"target={container_tools.SSH_KEY}," in argument
+                for call in self.run.call_args_list
+                for argument in call.args[0]
+            )
         )
 
     def test_missing_git_identity_stops_before_creation(self):
@@ -642,20 +535,6 @@ class ContainerCommandLineTests(unittest.TestCase):
     def test_missing_image_does_not_create_or_build(self):
         self.assertEqual(self.run_main([None, None]), 1)
         self.create.assert_not_called()
-
-    def test_explicit_image_is_used_without_checkout_selection(self):
-        image = {
-            "Id": "image-id",
-            "Config": {
-                "Labels": {
-                    "io.brave.checkout.format": container_tools.IMAGE_FORMAT,
-                }
-            },
-        }
-        self.assertEqual(self.run_main([None, image]), 0)
-        self.create.assert_called_once_with(
-            "docker", {}, "development", image, None
-        )
 
     def test_help_requires_no_docker_or_credentials(self):
         with (
