@@ -4,6 +4,7 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 #include <memory>
+#include <optional>
 #include <string>
 
 #include "base/json/json_writer.h"
@@ -12,6 +13,7 @@
 #include "base/test/run_until.h"
 #include "base/test/test_future.h"
 #include "base/time/time.h"
+#include "base/types/expected.h"
 #include "base/values.h"
 #include "brave/browser/brave_account/brave_account_service_factory.h"
 #include "brave/browser/email_aliases/email_aliases_service_factory.h"
@@ -20,6 +22,8 @@
 #include "brave/components/brave_account/brave_account_encryption.h"
 #include "brave/components/brave_account/brave_account_service.h"
 #include "brave/components/brave_account/endpoints/auth_validate.h"
+#include "brave/components/brave_account/endpoints/keys_get.h"
+#include "brave/components/brave_account/endpoints/keys_post.h"
 #include "brave/components/brave_account/endpoints/login_finalize.h"
 #include "brave/components/brave_account/endpoints/login_init.h"
 #include "brave/components/brave_account/endpoints/service_token.h"
@@ -31,6 +35,7 @@
 #include "brave/components/email_aliases/features.h"
 #include "brave/components/email_aliases/pref_names.h"
 #include "brave/components/endpoint_client/test_support.h"
+#include "brave/components/endpoint_client/url_replacements.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/renderer_context_menu/render_view_context_menu.h"
 #include "chrome/browser/renderer_context_menu/render_view_context_menu_browsertest_util.h"
@@ -71,6 +76,8 @@ constexpr char kSuccessEmail[] = "success@domain.com";
 void MockLoginResponses(
     network::TestURLLoaderFactory& test_url_loader_factory) {
   using brave_account::endpoints::AuthValidate;
+  using brave_account::endpoints::KeysGet;
+  using brave_account::endpoints::KeysPost;
   using brave_account::endpoints::LoginFinalize;
   using brave_account::endpoints::LoginInit;
   using brave_account::endpoints::ServiceToken;
@@ -92,6 +99,18 @@ void MockLoginResponses(
          body.email = kSuccessEmail;
          return body;
        }()});
+
+  endpoint_client::MockResponseFor<KeysGet>(
+      test_url_loader_factory,
+      {.net_error = net::OK,
+       .status_code = net::HTTP_NOT_FOUND,
+       .body = base::unexpected(KeysGet::Response::ErrorBody())},
+      endpoint_client::UrlReplacements().SetPath("/v2/keys/accounts/wrapping"));
+
+  endpoint_client::MockResponseFor<KeysPost>(
+      test_url_loader_factory, {.net_error = net::OK,
+                                .status_code = net::HTTP_NO_CONTENT,
+                                .body = std::nullopt});
 
   endpoint_client::MockResponseFor<ServiceToken>(
       test_url_loader_factory,
@@ -212,7 +231,8 @@ class EmailAliasesBrowserTestBase : public InProcessBrowserTest {
                        brave_account::mojom::LoginErrorPtr>>
         login_step2_future;
     authentication_->LoginStep2(login_step1_result.value()->encryptedLoginToken,
-                                "client_mac", login_step2_future.GetCallback());
+                                "client_mac", std::string(128, '0'),
+                                login_step2_future.GetCallback());
     ASSERT_TRUE(login_step2_future.Get().has_value());
 
     ASSERT_TRUE(base::test::RunUntil(
