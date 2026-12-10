@@ -33,6 +33,14 @@ void BraveSavedTabGroupButton::PaintButtonContents(gfx::Canvas* canvas) {
   // title is empty. In our case, we simply set the background.
 }
 
+void BraveSavedTabGroupButton::OnThemeChanged() {
+  SavedTabGroupButton::OnThemeChanged();
+  // `UpdateButtonLayout()` resolves colors from the color provider, which isn't
+  // available while the base constructor runs it. This is called when the
+  // button is first added to a widget and on theme changes.
+  UpdateButtonLayout();
+}
+
 void BraveSavedTabGroupButton::Initialize() {
   views::InstallRoundRectHighlightPathGenerator(this, gfx::Insets(0),
                                                 kBorderRadius);
