@@ -1,5 +1,5 @@
 diff --git a/components/permissions/request_type.cc b/components/permissions/request_type.cc
-index 0d93a4cd0462538ca0a10bfd5cacbb4a39a9a520..907fdb0ffc3239748e740a5e9867a9bdce56842f 100644
+index 0d93a4cd0462538ca0a10bfd5cacbb4a39a9a520..2a1e88a4b10be6d732a463810eb95a73d4550b38 100644
 --- a/components/permissions/request_type.cc
 +++ b/components/permissions/request_type.cc
 @@ -10,6 +10,7 @@
@@ -101,13 +101,12 @@ index 0d93a4cd0462538ca0a10bfd5cacbb4a39a9a520..907fdb0ffc3239748e740a5e9867a9bd
        return std::nullopt;
    }
  }
-@@ -597,6 +654,30 @@ const char* PermissionKeyForRequestType(permissions::RequestType request_type) {
+@@ -597,6 +654,22 @@ const char* PermissionKeyForRequestType(permissions::RequestType request_type) {
        return "window_management";
      case permissions::RequestType::kIdentityProvider:
        return "identity_provider";
 +    case permissions::RequestType::kWidevine:
 +      return "widevine";
-+#if BUILDFLAG(ENABLE_BRAVE_WALLET)
 +    case permissions::RequestType::kBraveEthereum:
 +      return "brave_ethereum";
 +    case permissions::RequestType::kBraveSolana:
@@ -116,13 +115,6 @@ index 0d93a4cd0462538ca0a10bfd5cacbb4a39a9a520..907fdb0ffc3239748e740a5e9867a9bd
 +      return "brave_cardano";
 +    case permissions::RequestType::kBravePolkadot:
 +      return "brave_polkadot";
-+#else
-+    case permissions::RequestType::kBraveEthereum:
-+    case permissions::RequestType::kBraveSolana:
-+    case permissions::RequestType::kBraveCardano:
-+    case permissions::RequestType::kBravePolkadot:
-+      NOTREACHED();
-+#endif
 +    case permissions::RequestType::kBraveGoogleSignInPermission:
 +      return "brave_google_sign_in";
 +    case permissions::RequestType::kBraveOnDeviceSpeechModel:
