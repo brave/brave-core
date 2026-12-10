@@ -35,6 +35,13 @@ namespace pinned_tab_reset {
 // The URL `contents` was pinned with, if it's a pinned tab that has one.
 std::optional<GURL> GetPinnedUrl(const content::WebContents* contents);
 
+// The key the URL a tab was pinned with is stored under, in a PinnedTabCodec
+// entry of the startup pinned tabs pref. Kept apart from upstream's "url", the
+// last visited page, so turning the pinned tab reset feature off restores that
+// instead. Distinct from kBravePinnedTabUrlKey, the SessionTab::extra_data key
+// used for the close-tab/session-restore path.
+inline constexpr char kBravePinnedUrl[] = "brave_pinned_url";
+
 // Writes `contents`'s pinned URL into `value`, a PinnedTabCodec entry for the
 // startup pinned tabs pref, read back by MaybeDecodePinnedUrl(). No-op when
 // there's none.
@@ -79,8 +86,8 @@ void SetPinnedUrl(content::WebContents* contents, const GURL& url);
 // Forgets `contents`'s pinned URL and removes it from the session.
 void ClearPinnedUrl(content::WebContents* contents);
 
-// Hooks for the tab views, and the session and recently closed tab code. All
-// are no-ops when the window has no PinnedTabResetController.
+// Hooks for the tab views, and the startup, session and recently closed tab
+// code. All are no-ops when the window has no PinnedTabResetController.
 
 // Resets `tab` when `event` is a plain left double-click on a pinned tab.
 void MaybeResetOnMousePressed(tabs::TabInterface* tab,
@@ -92,6 +99,14 @@ void MaybeRestoreFromExtraData(
     BrowserWindowInterface* browser,
     content::WebContents* restored_contents,
     const std::map<std::string, std::string>& extra_data);
+
+// Records `url` as the pinned URL of `contents`, a pinned tab of `browser`,
+// without waiting for a navigation to commit. Used for a pinned tab opened
+// from the startup pinned tabs pref, whose first commit can be a redirect
+// target or an error page.
+void MaybeRestorePinnedUrl(BrowserWindowInterface* browser,
+                           content::WebContents* contents,
+                           const GURL& url);
 
 }  // namespace pinned_tab_reset
 

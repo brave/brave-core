@@ -57,7 +57,9 @@ void BraveModifyEncodedPinnedTab(content::WebContents* web_contents,
 
 void BraveModifyDecodedPinnedTab(const base::Value& value, StartupTab& tab) {
   // With the feature on, the tab opens at the URL it was pinned with, rather
-  // than wherever it navigated to.
+  // than wherever it navigated to. BraveNavigateStartupTab() then records that
+  // URL on the tab it creates, as the first commit can be a redirect target or
+  // an error page.
   if (const auto pinned_url = pinned_tab_reset::MaybeDecodePinnedUrl(value)) {
     tab.url = *pinned_url;
   }

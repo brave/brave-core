@@ -31,13 +31,6 @@
 
 namespace {
 
-// The URL the tab was pinned with, stored in a PinnedTabCodec entry of the
-// startup pinned tabs pref. Kept apart from upstream's "url", the last
-// visited page, so turning the pinned tab reset feature off restores that
-// instead. Distinct from kBravePinnedTabUrlKey, the SessionTab::extra_data
-// key used for the close-tab/session-restore path.
-constexpr char kBravePinnedUrl[] = "brave_pinned_url";
-
 void PersistPinnedUrl(content::WebContents* contents,
                       const std::string& value) {
   auto* helper = sessions::SessionTabHelper::FromWebContents(contents);
@@ -234,14 +227,20 @@ void MaybeRestoreFromExtraData(
     BrowserWindowInterface* browser,
     content::WebContents* restored_contents,
     const std::map<std::string, std::string>& extra_data) {
-  auto* controller = PinnedTabResetController::From(browser);
-  if (!controller || !restored_contents) {
-    return;
-  }
   if (const std::string* url =
           base::FindOrNull(extra_data, kBravePinnedTabUrlKey)) {
-    controller->RestorePinnedUrl(restored_contents, GURL(*url));
+    MaybeRestorePinnedUrl(browser, restored_contents, GURL(*url));
   }
+}
+
+void MaybeRestorePinnedUrl(BrowserWindowInterface* browser,
+                           content::WebContents* contents,
+                           const GURL& url) {
+  auto* controller = PinnedTabResetController::From(browser);
+  if (!controller || !contents) {
+    return;
+  }
+  controller->RestorePinnedUrl(contents, url);
 }
 
 }  // namespace pinned_tab_reset
