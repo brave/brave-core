@@ -10,6 +10,7 @@
 #include <string>
 #include <utility>
 
+#include "base/check.h"
 #include "base/supports_user_data.h"
 #include "components/sessions/content/content_serialized_navigation_driver.h"
 #include "components/sessions/content/extended_info_handler.h"
@@ -31,6 +32,17 @@ struct ShieldsSettingsOrigin::DocumentValues {
   ShieldsSettingsOrigin key;
   ShieldsSettingsOrigin opener;
 };
+
+struct ShieldsSettingsOrigin::NavigationCommitSettingsOrigin
+    : content::NavigationHandleUserData<NavigationCommitSettingsOrigin> {
+  explicit NavigationCommitSettingsOrigin(content::NavigationHandle& handle)
+      : values(ForCommit(handle)) {}
+
+  const DocumentValues values;
+  NAVIGATION_HANDLE_USER_DATA_KEY_DECL();
+};
+NAVIGATION_HANDLE_USER_DATA_KEY_IMPL(
+    ShieldsSettingsOrigin::NavigationCommitSettingsOrigin);
 
 namespace {
 
@@ -212,6 +224,14 @@ ShieldsSettingsOrigin ShieldsSettingsOrigin::ForFrame(
 }
 
 // static
+ShieldsSettingsOrigin ShieldsSettingsOrigin::ForCommittingDocument(
+    content::NavigationHandle& handle) {
+  CHECK(ShouldTrack(&handle));
+  CHECK(handle.IsWaitingToCommit() || handle.HasCommitted());
+  return GetOrCreateCommitValues(handle).key;
+}
+
+// static
 ShieldsSettingsOrigin ShieldsSettingsOrigin::ForUrl(
     const GURL& url,
     const ShieldsSettingsOrigin& opener) {
@@ -238,6 +258,14 @@ ShieldsSettingsOrigin::DocumentValues ShieldsSettingsOrigin::ForCommit(
   const ShieldsSettingsOrigin opener =
       data ? data->opener : ShieldsSettingsOrigin();
   return {ForUrl(handle.GetURL(), opener), opener};
+}
+
+// static
+const ShieldsSettingsOrigin::DocumentValues&
+ShieldsSettingsOrigin::GetOrCreateCommitValues(
+    content::NavigationHandle& handle) {
+  return NavigationCommitSettingsOrigin::GetOrCreateForNavigationHandle(handle)
+      ->values;
 }
 
 // static
@@ -290,6 +318,7 @@ void ShieldsSettingsOrigin::OnReadyToCommitNavigation(
   if (!ShouldTrack(handle)) {
     return;
   }
+  const DocumentValues& values = GetOrCreateCommitValues(*handle);
   // A new RenderFrameHost keeps document data set before it commits, so the
   // new document has its values before it can make requests. A reused
   // RenderFrameHost still hosts the current document, which keeps its own
@@ -298,7 +327,6 @@ void ShieldsSettingsOrigin::OnReadyToCommitNavigation(
   content::RenderFrameHost* render_frame_host = handle->GetRenderFrameHost();
   if (render_frame_host && render_frame_host->GetGlobalId() !=
                                handle->GetPreviousRenderFrameHostId()) {
-    const DocumentValues values = ForCommit(*handle);
     SetForDocument(render_frame_host, values.key, values.opener);
   }
 }
@@ -314,7 +342,7 @@ void ShieldsSettingsOrigin::OnNavigationFinished(
   // The document already has values if they were set while pending commit,
   // or if the commit kept the initial empty document of a new window.
   if (!DocumentSettingsOrigin::GetForCurrentDocument(render_frame_host)) {
-    const DocumentValues values = ForCommit(*handle);
+    const DocumentValues& values = GetOrCreateCommitValues(*handle);
     DocumentSettingsOrigin::CreateForCurrentDocument(render_frame_host,
                                                      values.key, values.opener);
   }
