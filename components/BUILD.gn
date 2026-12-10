@@ -167,13 +167,11 @@ test("brave_components_unittests") {
   }
 
   if (is_android) {
+    # Brave's IsAccountStorageActive override only changes behavior on Android,
+    # and upstream runs the sync tests in //components:components_unittests,
+    # which is not built for Android.
     deps += [
-      # Brave's IsAccountStorageActive override only changes behavior on
-      # Android.
       "//brave/chromium_src/components/password_manager/core/browser/features:unit_tests",
-
-      # Upstream runs these in //components:components_unittests, which is not
-      # built for Android.
       "//brave/components/password_manager/core/browser/sync:unit_tests",
     ]
   }
