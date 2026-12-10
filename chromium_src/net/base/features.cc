@@ -24,6 +24,14 @@ const base::FeatureParam<int> kBraveEphemeralStorageKeepAliveTimeInSeconds = {
 BASE_FEATURE(kBraveFirstPartyEphemeralStorage,
              base::FEATURE_ENABLED_BY_DEFAULT);
 
+// When enabled, Device Bound Sessions (DBSC) are disabled for requests served
+// from third-party ephemeral storage. This prevents a device-bound session
+// id/key (whose store is keyed only by the embedded site, not the top-level
+// site) from being shared across every top-level site a resource is embedded
+// in.
+BASE_FEATURE(kBlockDeviceBoundSessionInThirdParty,
+             base::FEATURE_ENABLED_BY_DEFAULT);
+
 // Partition HSTS state storage by top frame site.
 BASE_FEATURE(kBravePartitionHSTS,
              base::FEATURE_ENABLED_BY_DEFAULT);
