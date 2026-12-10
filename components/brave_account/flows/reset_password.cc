@@ -5,17 +5,22 @@
 
 #include "brave/components/brave_account/flows/reset_password.h"
 
+#include <array>
+#include <cstdint>
 #include <utility>
 
 #include "base/check.h"
 #include "base/check_deref.h"
 #include "base/functional/bind.h"
+#include "base/strings/string_number_conversions.h"
 #include "base/types/expected.h"
 #include "brave/components/brave_account/brave_account_utils.h"
 #include "brave/components/brave_account/flows/make_request.h"
+#include "brave/components/brave_account/key_wrapping.h"
 #include "brave/components/brave_account/mojom/reset_password.mojom.h"
 #include "brave/components/brave_account/state_internal.h"
 #include "brave/components/endpoint_client/with_headers.h"
+#include "crypto/random.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
 
 namespace brave_account {
@@ -105,9 +110,13 @@ void ResetPassword::Step3(
 void ResetPassword::Step4(
     const std::string& serialized_record,
     const std::string& email,
+    const std::string& export_key,
     mojom::Authentication::ResetPasswordStep4Callback callback) {
   CHECK(!serialized_record.empty());
   CHECK(!email.empty());
+
+  std::array<uint8_t, kExportKeySize> export_key_bytes;
+  CHECK(base::HexStringToSpan(export_key, export_key_bytes));
 
   auto verification_token =
       GetDecryptedVerificationToken<mojom::ResetPasswordError>(
@@ -126,7 +135,8 @@ void ResetPassword::Step4(
   SendFlowOwnedRequest<endpoints::PasswordFinalize>(
       std::move(request),
       base::BindOnce(&ResetPassword::OnStep4, weak_factory_.GetWeakPtr(),
-                     std::move(callback), email));
+                     std::move(callback), email,
+                     DeriveKeyFromExportKey(export_key_bytes)));
 }
 
 void ResetPassword::OnStep1(
@@ -282,6 +292,7 @@ void ResetPassword::OnStep3(
 void ResetPassword::OnStep4(
     mojom::Authentication::ResetPasswordStep4Callback callback,
     const std::string& email,
+    const Key& key_encryption_key,
     endpoints::PasswordFinalize::Response response) {
   if (!response.body) {
     return std::move(callback).Run(
@@ -292,21 +303,21 @@ void ResetPassword::OnStep4(
 
   const auto status_code = CHECK_DEREF(response.status_code);
 
+  std::string authentication_token;
   std::string encrypted_authentication_token;
 
   auto result =
       std::move(*response.body)
-          // expected<SuccessBody, [ErrorBody       ]> ==>
+          // expected<SuccessBody, [ErrorBody            ]> ==>
           // expected<SuccessBody, [ResetPasswordErrorPtr]>
           .transform_error([&](auto error_body) {
             return MakeServerError<mojom::ResetPasswordError>(
                 status_code, std::move(error_body));
           })
-          // expected<[SuccessBody                ], ResetPasswordErrorPtr> ==>
-          // expected<[ResetPasswordStep4ResultPtr], ResetPasswordErrorPtr>
+          // expected<[SuccessBody], ResetPasswordErrorPtr> ==>
+          // expected<[void       ], ResetPasswordErrorPtr>
           .and_then([&](auto success_body)
-                        -> base::expected<mojom::ResetPasswordStep4ResultPtr,
-                                          mojom::ResetPasswordErrorPtr> {
+                        -> base::expected<void, mojom::ResetPasswordErrorPtr> {
             if (!success_body.auth_token.is_string() ||
                 success_body.auth_token.GetString().empty()) {
               return base::unexpected(
@@ -324,18 +335,47 @@ void ResetPassword::OnStep4(
                           kAuthenticationTokenEncryptionFailed));
             }
 
-            return mojom::ResetPasswordStep4Result::New();
+            authentication_token =
+                std::move(success_body.auth_token).TakeString();
+
+            return base::ok();
           });
+
+  if (!result.has_value()) {
+    return std::move(callback).Run(base::unexpected(std::move(result).error()));
+  }
+
+  PostWrappingKey<mojom::ResetPasswordError>(
+      authentication_token, key_encryption_key,
+      crypto::RandBytesAsArray<kKeySize>(),
+      base::BindOnce(&ResetPassword::OnWrappingKey, weak_factory_.GetWeakPtr(),
+                     std::move(callback), email,
+                     std::move(encrypted_authentication_token)));
+}
+
+void ResetPassword::OnWrappingKey(
+    mojom::Authentication::ResetPasswordStep4Callback callback,
+    const std::string& email,
+    const std::string& encrypted_authentication_token,
+    base::expected<std::string, mojom::ResetPasswordErrorPtr>
+        encrypted_wrapping_key) {
+  if (!encrypted_wrapping_key.has_value()) {
+    std::move(callback).Run(
+        base::unexpected(std::move(encrypted_wrapping_key).error()));
+
+    // See `FlowBase`'s class comment on ordering.
+    // LoggedOutWithVerification ==> LoggedOut (no state swap).
+    account_state_prefs_->ClearVerification();
+    return;
+  }
 
   // See `FlowBase`'s class comment on ordering.
   // LoggedOutWithVerification ==> LoggedIn (state swap).
-  const bool success = result.has_value();
-  std::move(callback).Run(std::move(result));
+  std::move(callback).Run(mojom::ResetPasswordStep4Result::New());
 
-  if (success) {
-    CHECK(!encrypted_authentication_token.empty());
-    account_state_prefs_->SetLoggedIn(email, encrypted_authentication_token);
-  }
+  CHECK(!encrypted_authentication_token.empty());
+  account_state_prefs_->SetLoggedIn(email, encrypted_authentication_token,
+                                    *encrypted_wrapping_key);
 }
 
 }  // namespace brave_account

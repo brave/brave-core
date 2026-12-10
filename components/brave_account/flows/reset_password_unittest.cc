@@ -5,28 +5,36 @@
 
 #include <optional>
 #include <string>
+#include <utility>
 
+#include "base/base64.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback.h"
 #include "base/no_destructor.h"
+#include "base/strings/string_number_conversions.h"
 #include "base/test/task_environment.h"
 #include "base/types/expected.h"
 #include "base/values.h"
 #include "brave/components/brave_account/brave_account_service_test.h"
 #include "brave/components/brave_account/brave_account_state_prefs.h"
+#include "brave/components/brave_account/endpoints/keys_post.h"
 #include "brave/components/brave_account/endpoints/password_finalize.h"
 #include "brave/components/brave_account/endpoints/password_init.h"
 #include "brave/components/brave_account/endpoints/verify_complete.h"
 #include "brave/components/brave_account/endpoints/verify_init.h"
+#include "brave/components/brave_account/key_wrapping.h"
 #include "brave/components/brave_account/mojom/brave_account.mojom.h"
 #include "brave/components/brave_account/mojom/reset_password.mojom.h"
+#include "brave/components/endpoint_client/test_support.h"
 #include "components/prefs/pref_service.h"
 #include "mojo/public/cpp/bindings/remote.h"
 #include "net/http/http_status_code.h"
+#include "services/network/test/test_url_loader_factory.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
 namespace brave_account {
 
+using endpoints::KeysPost;
 using endpoints::PasswordFinalize;
 using endpoints::PasswordInit;
 using endpoints::VerifyComplete;
@@ -681,6 +689,15 @@ struct ResetPasswordStep4TestCase {
   using MojoExpected = base::expected<mojom::ResetPasswordStep4ResultPtr,
                                       mojom::ResetPasswordErrorPtr>;
 
+  static void MockAdditionalResponses(
+      const ResetPasswordStep4TestCase& test_case,
+      network::TestURLLoaderFactory& test_url_loader_factory) {
+    if (test_case.keys_post_response) {
+      endpoint_client::MockResponseFor<KeysPost>(test_url_loader_factory,
+                                                 *test_case.keys_post_response);
+    }
+  }
+
   static void Run(const ResetPasswordStep4TestCase& test_case,
                   PrefService& pref_service,
                   base::test::TaskEnvironment& task_environment,
@@ -691,22 +708,32 @@ struct ResetPasswordStep4TestCase {
     }
 
     authentication->ResetPasswordStep4(
-        "serialized_record", kEmailAddress,
+        "serialized_record", kEmailAddress, base::HexEncodeLower(ExportKey()),
         std::move(callback).Then(base::BindOnce(
-            [](PrefService* pref_service, bool success) {
+            [](PrefService* pref_service, bool success,
+               bool drops_verification) {
               AccountStatePrefs account_state_prefs(*pref_service);
               const auto state = account_state_prefs.GetAccountState();
               if (!success) {
-                EXPECT_TRUE(state->is_logged_out());
+                ASSERT_TRUE(state->is_logged_out());
+                if (drops_verification) {
+                  EXPECT_FALSE(state->get_logged_out()->verification);
+                }
               } else {
                 ASSERT_TRUE(state->is_logged_in());
                 EXPECT_EQ(state->get_logged_in()->email, kEmailAddress);
                 EXPECT_EQ(account_state_prefs.GetAuthenticationToken(),
                           EncryptedAuthenticationToken());
+
+                std::string wrapping_key;
+                ASSERT_TRUE(base::Base64Decode(
+                    account_state_prefs.GetWrappingKey(), &wrapping_key));
+                EXPECT_EQ(wrapping_key.size(), kKeySize);
               }
             },
             base::Unretained(&pref_service),
-            test_case.mojo_expected.has_value())));
+            test_case.mojo_expected.has_value(),
+            test_case.drops_verification)));
   }
 
   std::string test_name;
@@ -714,7 +741,9 @@ struct ResetPasswordStep4TestCase {
   bool fail_decryption;
   bool fail_encryption;
   std::optional<EndpointResponse> endpoint_response;
+  std::optional<KeysPost::Response> keys_post_response;
   MojoExpected mojo_expected;
+  bool drops_verification;
 };
 
 namespace {
@@ -723,13 +752,15 @@ const ResetPasswordStep4TestCase* ResetPasswordStep4CalledInWrongState() {
   static const base::NoDestructor<ResetPasswordStep4TestCase> kTestCase({
       .test_name = "reset_password_step4_called_in_wrong_state",
       .seed_verification = false,
-      .fail_decryption = {},    // not used
-      .fail_encryption = {},    // not used
-      .endpoint_response = {},  // not used
+      .fail_decryption = {},     // not used
+      .fail_encryption = {},     // not used
+      .endpoint_response = {},   // not used
+      .keys_post_response = {},  // not used
       .mojo_expected =
           base::unexpected(mojom::ResetPasswordError::NewClientError(
               mojom::ResetPasswordClientError::New(
                   mojom::ResetPasswordClientErrorCode::kCalledInWrongState))),
+      .drops_verification = false,
   });
   return kTestCase.get();
 }
@@ -741,13 +772,15 @@ ResetPasswordStep4VerificationTokenDecryptionFailed() {
                    "decryption_failed",
       .seed_verification = true,
       .fail_decryption = true,
-      .fail_encryption = {},    // not used
-      .endpoint_response = {},  // not used
+      .fail_encryption = {},     // not used
+      .endpoint_response = {},   // not used
+      .keys_post_response = {},  // not used
       .mojo_expected =
           base::unexpected(mojom::ResetPasswordError::NewClientError(
               mojom::ResetPasswordClientError::New(
                   mojom::ResetPasswordClientErrorCode::
                       kVerificationTokenDecryptionFailed))),
+      .drops_verification = false,
   });
   return kTestCase.get();
 }
@@ -763,11 +796,13 @@ ResetPasswordStep4BodyMissingOrFailedToParse() {
       .endpoint_response = {{.net_error = net::OK,
                              .status_code = net::HTTP_INTERNAL_SERVER_ERROR,
                              .body = std::nullopt}},
+      .keys_post_response = {},  // not used
       .mojo_expected =
           base::unexpected(mojom::ResetPasswordError::NewServerError(
               mojom::ResetPasswordServerError::New(
                   net::HTTP_INTERNAL_SERVER_ERROR,
                   mojom::ResetPasswordServerErrorCode::kInvalidResponse))),
+      .drops_verification = false,
   });
   return kTestCase.get();
 }
@@ -785,11 +820,13 @@ const ResetPasswordStep4TestCase* ResetPasswordStep4ErrorCodeIsNull() {
                                body.code = base::Value();
                                return body;
                              }())}},
+      .keys_post_response = {},  // not used
       .mojo_expected =
           base::unexpected(mojom::ResetPasswordError::NewServerError(
               mojom::ResetPasswordServerError::New(
                   net::HTTP_NOT_FOUND,
                   mojom::ResetPasswordServerErrorCode::kNull))),
+      .drops_verification = false,
   });
   return kTestCase.get();
 }
@@ -807,11 +844,13 @@ const ResetPasswordStep4TestCase* ResetPasswordStep4UnknownErrorCode() {
                                body.code = base::Value(42);
                                return body;
                              }())}},
+      .keys_post_response = {},  // not used
       .mojo_expected =
           base::unexpected(mojom::ResetPasswordError::NewServerError(
               mojom::ResetPasswordServerError::New(
                   net::HTTP_TOO_EARLY,
                   mojom::ResetPasswordServerErrorCode::kUnknown))),
+      .drops_verification = false,
   });
   return kTestCase.get();
 }
@@ -829,11 +868,13 @@ const ResetPasswordStep4TestCase* ResetPasswordStep4KnownErrorCode() {
                                body.code = base::Value(14001);
                                return body;
                              }())}},
+      .keys_post_response = {},  // not used
       .mojo_expected =
           base::unexpected(mojom::ResetPasswordError::NewServerError(
               mojom::ResetPasswordServerError::New(
                   net::HTTP_NOT_FOUND, mojom::ResetPasswordServerErrorCode::
                                            kInterimPasswordStateNotFound))),
+      .drops_verification = false,
   });
   return kTestCase.get();
 }
@@ -852,11 +893,13 @@ const ResetPasswordStep4TestCase* ResetPasswordStep4AuthenticationTokenNull() {
                                    body.auth_token = base::Value();
                                    return body;
                                  }()}},
+      .keys_post_response = {},  // not used
       .mojo_expected =
           base::unexpected(mojom::ResetPasswordError::NewServerError(
               mojom::ResetPasswordServerError::New(
                   net::HTTP_OK,
                   mojom::ResetPasswordServerErrorCode::kInvalidResponse))),
+      .drops_verification = false,
   });
   return kTestCase.get();
 }
@@ -875,11 +918,13 @@ const ResetPasswordStep4TestCase* ResetPasswordStep4AuthenticationTokenEmpty() {
                                    body.auth_token = base::Value("");
                                    return body;
                                  }()}},
+      .keys_post_response = {},  // not used
       .mojo_expected =
           base::unexpected(mojom::ResetPasswordError::NewServerError(
               mojom::ResetPasswordServerError::New(
                   net::HTTP_OK,
                   mojom::ResetPasswordServerErrorCode::kInvalidResponse))),
+      .drops_verification = false,
   });
   return kTestCase.get();
 }
@@ -902,11 +947,41 @@ ResetPasswordStep4AuthenticationTokenEncryptionFailed() {
                                        base::Value(kAuthenticationToken);
                                    return body;
                                  }()}},
+      .keys_post_response = {},  // not used
       .mojo_expected =
           base::unexpected(mojom::ResetPasswordError::NewClientError(
               mojom::ResetPasswordClientError::New(
                   mojom::ResetPasswordClientErrorCode::
                       kAuthenticationTokenEncryptionFailed))),
+      .drops_verification = false,
+  });
+  return kTestCase.get();
+}
+
+const ResetPasswordStep4TestCase* ResetPasswordStep4KeysPostFailed() {
+  static const base::NoDestructor<ResetPasswordStep4TestCase> kTestCase({
+      .test_name = "reset_password_step4_keys_post_failed",
+      .seed_verification = true,
+      .fail_decryption = false,
+      .fail_encryption = false,
+      .endpoint_response = {{.net_error = net::OK,
+                             .status_code = net::HTTP_OK,
+                             .body =
+                                 [] {
+                                   PasswordFinalize::Response::SuccessBody body;
+                                   body.auth_token =
+                                       base::Value(kAuthenticationToken);
+                                   return body;
+                                 }()}},
+      .keys_post_response = {{.net_error = net::OK,
+                              .status_code = net::HTTP_INTERNAL_SERVER_ERROR,
+                              .body = std::nullopt}},
+      .mojo_expected =
+          base::unexpected(mojom::ResetPasswordError::NewServerError(
+              mojom::ResetPasswordServerError::New(
+                  net::HTTP_INTERNAL_SERVER_ERROR,
+                  mojom::ResetPasswordServerErrorCode::kInvalidResponse))),
+      .drops_verification = true,
   });
   return kTestCase.get();
 }
@@ -926,7 +1001,11 @@ const ResetPasswordStep4TestCase* ResetPasswordStep4Success() {
                                        base::Value(kAuthenticationToken);
                                    return body;
                                  }()}},
+      .keys_post_response = {{.net_error = net::OK,
+                              .status_code = net::HTTP_NO_CONTENT,
+                              .body = std::nullopt}},
       .mojo_expected = mojom::ResetPasswordStep4Result::New(),
+      .drops_verification = false,
   });
   return kTestCase.get();
 }
@@ -953,6 +1032,7 @@ INSTANTIATE_TEST_SUITE_P(
                     ResetPasswordStep4AuthenticationTokenNull(),
                     ResetPasswordStep4AuthenticationTokenEmpty(),
                     ResetPasswordStep4AuthenticationTokenEncryptionFailed(),
+                    ResetPasswordStep4KeysPostFailed(),
                     ResetPasswordStep4Success()),
     BraveAccountServiceResetPasswordStep4Test::kNameGenerator);
 
