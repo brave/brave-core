@@ -473,7 +473,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                 mNtpAdapter =
                         new BraveNtpAdapter(
                                 mActivity,
-                                assertNonNull(mProfile),
+                                UserPrefs.get(assertNonNull(mProfile)),
                                 this,
                                 Glide.with(mActivity),
                                 mNewsItemsFeedCard,

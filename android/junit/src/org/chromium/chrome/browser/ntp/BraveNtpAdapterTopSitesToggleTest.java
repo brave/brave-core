@@ -28,10 +28,7 @@ import org.robolectric.Robolectric;
 import org.chromium.base.test.BaseRobolectricTestRunner;
 import org.chromium.chrome.browser.brave_news.models.FeedItemsCard;
 import org.chromium.chrome.browser.preferences.BravePref;
-import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.components.prefs.PrefService;
-import org.chromium.components.user_prefs.UserPrefs;
-import org.chromium.components.user_prefs.UserPrefsJni;
 import org.chromium.ui.base.ViewUtils;
 
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -52,9 +49,7 @@ public class BraveNtpAdapterTopSitesToggleTest {
 
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
 
-    @Mock private Profile mProfile;
     @Mock private PrefService mPrefService;
-    @Mock private UserPrefs.Natives mUserPrefsNatives;
 
     private Activity mActivity;
     private BraveNtpAdapter mAdapter;
@@ -64,8 +59,6 @@ public class BraveNtpAdapterTopSitesToggleTest {
     public void setUp() {
         // onBindViewHolder's image-credit row reads this pref; false short-circuits the rest of
         // that branch so it doesn't touch anything else native-backed.
-        UserPrefsJni.setInstanceForTesting(mUserPrefsNatives);
-        when(mUserPrefsNatives.get(mProfile)).thenReturn(mPrefService);
         when(mPrefService.getBoolean(BravePref.NEW_TAB_PAGE_SHOW_BACKGROUND_IMAGE))
                 .thenReturn(false);
 
@@ -74,7 +67,7 @@ public class BraveNtpAdapterTopSitesToggleTest {
         mAdapter =
                 new BraveNtpAdapter(
                         mActivity,
-                        mProfile,
+                        mPrefService,
                         /* onBraveNtpListener= */ null,
                         /* glide= */ null,
                         new CopyOnWriteArrayList<FeedItemsCard>(),
