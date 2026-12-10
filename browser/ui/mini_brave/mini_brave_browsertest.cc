@@ -99,8 +99,9 @@ Profile* CreateSecondProfile() {
 }
 
 // Waits for the Mini Brave section of Settings > Content and returns whether
-// its external links toggle is disabled, or "missing" if there's no section.
-constexpr char kGetExternalLinksToggleDisabledScript[] = R"JS(
+// its external links and hotkey toggles are disabled, or "missing" if there's
+// no section.
+constexpr char kGetDetailTogglesDisabledScript[] = R"JS(
   (async () => {
     function deepQuerySelector(root, selector) {
       const direct = root.querySelector(selector);
@@ -120,10 +121,12 @@ constexpr char kGetExternalLinksToggleDisabledScript[] = R"JS(
     for (let i = 0; i < 50; ++i) {
       const section =
           deepQuerySelector(document, 'settings-brave-content-mini-brave');
-      const toggle = section?.shadowRoot.querySelector(
+      const links = section?.shadowRoot.querySelector(
           '#miniBraveOpenExternalLinks');
-      if (toggle && toggle.disabled === $1) {
-        return toggle.disabled;
+      const hotkey = section?.shadowRoot.querySelector('#miniBraveHotkey');
+      if (links && hotkey && links.disabled === $1 &&
+          hotkey.disabled === $1) {
+        return $1;
       }
       await new Promise(resolve => setTimeout(resolve, 100));
     }
@@ -490,17 +493,15 @@ IN_PROC_BROWSER_TEST_F(MiniBraveBrowserTest, SettingsContentSection) {
       browser(), chrome::GetSettingsUrl("braveContent")));
   content::WebContents* contents =
       browser()->GetTabStripModel()->GetActiveWebContents();
-  EXPECT_EQ(false,
-            content::EvalJs(contents,
-                            content::JsReplace(
-                                kGetExternalLinksToggleDisabledScript, false)));
+  EXPECT_EQ(false, content::EvalJs(
+                       contents, content::JsReplace(
+                                     kGetDetailTogglesDisabledScript, false)));
 
-  // The external links toggle only applies while Mini Brave is on.
+  // The external links and hotkey toggles only apply while Mini Brave is on.
   g_browser_process->local_state()->SetBoolean(prefs::kEnabled, false);
-  EXPECT_EQ(true,
-            content::EvalJs(contents,
-                            content::JsReplace(
-                                kGetExternalLinksToggleDisabledScript, true)));
+  EXPECT_EQ(true, content::EvalJs(contents,
+                                  content::JsReplace(
+                                      kGetDetailTogglesDisabledScript, true)));
 }
 
 class MiniBraveDisabledBrowserTest : public InProcessBrowserTest {
@@ -517,11 +518,10 @@ IN_PROC_BROWSER_TEST_F(MiniBraveDisabledBrowserTest,
                        NoSettingsSectionWithoutFlag) {
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
       browser(), chrome::GetSettingsUrl("braveContent")));
-  EXPECT_EQ(
-      "missing",
-      content::EvalJs(
-          browser()->GetTabStripModel()->GetActiveWebContents(),
-          content::JsReplace(kGetExternalLinksToggleDisabledScript, false)));
+  EXPECT_EQ("missing",
+            content::EvalJs(
+                browser()->GetTabStripModel()->GetActiveWebContents(),
+                content::JsReplace(kGetDetailTogglesDisabledScript, false)));
 }
 
 #if BUILDFLAG(IS_WIN)
