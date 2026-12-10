@@ -10,13 +10,16 @@
 
 #include "base/memory/scoped_refptr.h"
 #include "base/memory/weak_ptr.h"
+#include "base/types/expected.h"
 #include "brave/components/brave_account/brave_account_state_prefs.h"
 #include "brave/components/brave_account/endpoints/password_finalize.h"
 #include "brave/components/brave_account/endpoints/password_init.h"
 #include "brave/components/brave_account/endpoints/verify_complete.h"
 #include "brave/components/brave_account/endpoints/verify_init.h"
 #include "brave/components/brave_account/flows/flow_base.h"
+#include "brave/components/brave_account/key_wrapping.h"
 #include "brave/components/brave_account/mojom/brave_account.mojom.h"
+#include "brave/components/brave_account/mojom/change_password.mojom.h"
 
 namespace network {
 class SharedURLLoaderFactory;
@@ -37,6 +40,7 @@ namespace brave_account {
 //   Step2 -> /v2/verify/complete
 //   Step3 -> /v2/accounts/password/init
 //   Step4 -> /v2/accounts/password/finalize
+//            /v2/keys (POST)
 //
 // Requests are sent through the inherited `FlowBase` helpers, so their
 // lifetime is tied to this flow (see `FlowBase::SendFlowOwnedRequest`).
@@ -62,6 +66,7 @@ class ChangePassword : public FlowBase {
              mojom::Authentication::ChangePasswordStep3Callback callback);
 
   void Step4(const std::string& serialized_record,
+             const std::string& export_key,
              mojom::Authentication::ChangePasswordStep4Callback callback);
 
  private:
@@ -75,7 +80,15 @@ class ChangePassword : public FlowBase {
                endpoints::PasswordInit::Response response);
 
   void OnStep4(mojom::Authentication::ChangePasswordStep4Callback callback,
+               const std::string& authentication_token,
+               const Key& key_encryption_key,
+               const Key& wrapping_key,
                endpoints::PasswordFinalize::Response response);
+
+  void OnWrappingKey(
+      mojom::Authentication::ChangePasswordStep4Callback callback,
+      base::expected<std::string, mojom::ChangePasswordErrorPtr>
+          encrypted_wrapping_key);
 
   base::WeakPtrFactory<ChangePassword> weak_factory_{this};
 };
