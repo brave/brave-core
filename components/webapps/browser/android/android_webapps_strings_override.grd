@@ -1,5 +1,4 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<!--This file is created by l10nUtil.js. Do not edit manually.-->
 <grit latest_public_release="0" current_release="1" source_lang_id="en" enc_check="möl">
   <translations>
     <file path="translations/android_webapps_strings_override_af.xtb" lang="af" />
@@ -87,7 +86,7 @@
   <release allow_pseudo="false" seq="1">
     <messages fallback_to_english="true">
       <message name="IDS_PWA_UNI_INSTALL_OPTION_SHORTCUT" desc="The label for adding a shortcut in the Universal Install sheet.">
-        Add to Home screen
+         Add to Home screen
       </message>
       </messages>
   </release>
