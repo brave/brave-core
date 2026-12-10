@@ -52,6 +52,9 @@
 #include "net/test/embedded_test_server/http_request.h"
 #include "net/test/embedded_test_server/http_response.h"
 #include "testing/gmock/include/gmock/gmock.h"
+#include "third_party/blink/public/common/input/web_mouse_event.h"
+#include "ui/gfx/geometry/point.h"
+#include "ui/gfx/geometry/point_conversions.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 #include "url/url_constants.h"
@@ -269,6 +272,33 @@ class ShieldsSettingsOriginBrowserTest : public InProcessBrowserTest {
     navigation.Wait();
     ASSERT_TRUE(navigation.last_navigation_succeeded());
     ASSERT_EQ(url, contents->GetLastCommittedURL());
+  }
+
+  // Adds a link to `url` to `contents`, middle-clicks it, and returns the tab
+  // it opens once that tab has loaded.
+  content::WebContents* MiddleClickLinkTo(
+      content::WebContents* contents,
+      const GURL& url,
+      base::Location location = base::Location::Current()) {
+    SCOPED_TRACE(location.ToString());
+    EXPECT_TRUE(ExecJs(contents, content::JsReplace(R"(
+      const link = document.createElement('a');
+      link.id = 'link';
+      link.href = $1;
+      link.textContent = 'link';
+      document.body.appendChild(link);
+    )",
+                                                    url)));
+    content::WaitForHitTestData(contents->GetPrimaryMainFrame());
+    const gfx::Point point = gfx::ToFlooredPoint(
+        content::GetCenterCoordinatesOfElementWithId(contents, "link"));
+    content::WebContentsAddedObserver added;
+    content::SimulateMouseClickAt(contents, 0,
+                                  blink::WebMouseEvent::Button::kMiddle, point);
+    content::WebContents* tab = added.GetWebContents();
+    EXPECT_TRUE(content::WaitForLoadStop(tab));
+    EXPECT_EQ(url, tab->GetLastCommittedURL());
+    return tab;
   }
 
   net::EmbeddedTestServer dynamic_server_;
@@ -989,6 +1019,29 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(extension->origin().GetURL(), KeyOf(web_contents()));
 }
 #endif  // BUILDFLAG(ENABLE_EXTENSIONS)
+
+// A middle click opens the link in a new tab without an opener, which still
+// uses the key of the page it was opened from.
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       MiddleClickAboutBlankTabUsesOpeningPage) {
+  NavigateTo(Page("a.com"));
+  auto* tab = MiddleClickLinkTo(web_contents(), GURL("about:blank?clicked"));
+  ASSERT_NE(web_contents(), tab);
+  ASSERT_EQ(false, EvalJs(tab, "!!window.opener"));
+  EXPECT_EQ(Site("a.com"), KeyOf(tab));
+}
+
+// Chrome creates a middle-clicked tab's first navigation before
+// DidOpenRequestedURL, so that navigation records the opener value itself.
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       MiddleClickTabKeepsOpenerValueForLaterDocuments) {
+  NavigateTo(Page("a.com"));
+  auto* tab = MiddleClickLinkTo(web_contents(), Page("c.com"));
+  ASSERT_EQ(Site("c.com"), KeyOf(tab));
+  ASSERT_TRUE(
+      content::NavigateToURLFromRenderer(tab, GURL("about:blank?self")));
+  EXPECT_EQ(Site("a.com"), KeyOf(tab));
+}
 
 // History
 
