@@ -24,6 +24,8 @@ enum LoginClientErrorCode {
   kLoginTokenEncryptionFailed,
   kLoginTokenDecryptionFailed,
   kAuthenticationTokenEncryptionFailed,
+  kWrappingKeyUnwrapFailed,
+  kWrappingKeyEncryptionFailed,
 };
 
 struct LoginClientError {

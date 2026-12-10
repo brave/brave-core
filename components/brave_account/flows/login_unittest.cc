@@ -3,28 +3,41 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+#include <array>
+#include <cstdint>
 #include <optional>
 #include <string>
+#include <utility>
 
+#include "base/base64.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback.h"
 #include "base/no_destructor.h"
+#include "base/strings/string_number_conversions.h"
 #include "base/test/task_environment.h"
 #include "base/types/expected.h"
 #include "base/values.h"
 #include "brave/components/brave_account/brave_account_service_test.h"
 #include "brave/components/brave_account/brave_account_state_prefs.h"
+#include "brave/components/brave_account/endpoints/keys_get.h"
+#include "brave/components/brave_account/endpoints/keys_post.h"
 #include "brave/components/brave_account/endpoints/login_finalize.h"
 #include "brave/components/brave_account/endpoints/login_init.h"
+#include "brave/components/brave_account/key_wrapping.h"
 #include "brave/components/brave_account/mojom/brave_account.mojom.h"
 #include "brave/components/brave_account/mojom/login.mojom.h"
+#include "brave/components/endpoint_client/test_support.h"
+#include "brave/components/endpoint_client/url_replacements.h"
 #include "components/prefs/pref_service.h"
 #include "mojo/public/cpp/bindings/remote.h"
 #include "net/http/http_status_code.h"
+#include "services/network/test/test_url_loader_factory.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
 namespace brave_account {
 
+using endpoints::KeysGet;
+using endpoints::KeysPost;
 using endpoints::LoginFinalize;
 using endpoints::LoginInit;
 
@@ -236,15 +249,32 @@ struct LoginStep2TestCase {
   using MojoExpected =
       base::expected<mojom::LoginStep2ResultPtr, mojom::LoginErrorPtr>;
 
+  static void MockAdditionalResponses(
+      const LoginStep2TestCase& test_case,
+      network::TestURLLoaderFactory& test_url_loader_factory) {
+    if (test_case.keys_get_response) {
+      endpoint_client::MockResponseFor<KeysGet>(
+          test_url_loader_factory, *test_case.keys_get_response,
+          endpoint_client::UrlReplacements().SetPath(
+              "/v2/keys/accounts/wrapping"));
+    }
+
+    if (test_case.keys_post_response) {
+      endpoint_client::MockResponseFor<KeysPost>(test_url_loader_factory,
+                                                 *test_case.keys_post_response);
+    }
+  }
+
   static void Run(const LoginStep2TestCase& test_case,
                   PrefService& pref_service,
                   base::test::TaskEnvironment& task_environment,
                   mojo::Remote<mojom::Authentication>& authentication,
                   base::OnceCallback<void(MojoExpected)> callback) {
     authentication->LoginStep2(
-        EncryptedLoginToken(), "client_mac",
+        EncryptedLoginToken(), "client_mac", base::HexEncodeLower(ExportKey()),
         std::move(callback).Then(base::BindOnce(
-            [](PrefService* pref_service, bool success) {
+            [](PrefService* pref_service, bool success,
+               std::optional<Key> expected_wrapping_key) {
               AccountStatePrefs account_state_prefs(*pref_service);
               const auto state = account_state_prefs.GetAccountState();
               if (success) {
@@ -252,19 +282,34 @@ struct LoginStep2TestCase {
                 EXPECT_EQ(state->get_logged_in()->email, kEmailAddress);
                 EXPECT_EQ(account_state_prefs.GetAuthenticationToken(),
                           EncryptedAuthenticationToken());
+
+                std::string wrapping_key;
+                ASSERT_TRUE(base::Base64Decode(
+                    account_state_prefs.GetWrappingKey(), &wrapping_key));
+                if (expected_wrapping_key) {
+                  EXPECT_EQ(wrapping_key,
+                            std::string(expected_wrapping_key->begin(),
+                                        expected_wrapping_key->end()));
+                } else {
+                  EXPECT_EQ(wrapping_key.size(), kKeySize);
+                }
               } else {
                 EXPECT_TRUE(state->is_logged_out());
               }
             },
             base::Unretained(&pref_service),
-            test_case.mojo_expected.has_value())));
+            test_case.mojo_expected.has_value(),
+            test_case.expected_wrapping_key)));
   }
 
   std::string test_name;
   bool fail_decryption;
   bool fail_encryption;
   std::optional<EndpointResponse> endpoint_response;
+  std::optional<KeysGet::Response> keys_get_response;
+  std::optional<KeysPost::Response> keys_post_response;
   MojoExpected mojo_expected;
+  std::optional<Key> expected_wrapping_key;
 };
 
 namespace {
@@ -274,11 +319,14 @@ const LoginStep2TestCase* LoginStep2LoginTokenDecryptionFailed() {
       kLoginStep2LoginTokenDecryptionFailed({
           .test_name = "login_step2_login_token_decryption_failed",
           .fail_decryption = true,
-          .fail_encryption = {},    // not used
-          .endpoint_response = {},  // not used
+          .fail_encryption = {},     // not used
+          .endpoint_response = {},   // not used
+          .keys_get_response = {},   // not used
+          .keys_post_response = {},  // not used
           .mojo_expected = base::unexpected(
               mojom::LoginError::NewClientError(mojom::LoginClientError::New(
                   mojom::LoginClientErrorCode::kLoginTokenDecryptionFailed))),
+          .expected_wrapping_key = {},  // not used
       });
   return kLoginStep2LoginTokenDecryptionFailed.get();
 }
@@ -292,10 +340,13 @@ const LoginStep2TestCase* LoginStep2BodyMissingOrFailedToParse() {
           .endpoint_response = {{.net_error = net::OK,
                                  .status_code = net::HTTP_INTERNAL_SERVER_ERROR,
                                  .body = std::nullopt}},
+          .keys_get_response = {},   // not used
+          .keys_post_response = {},  // not used
           .mojo_expected = base::unexpected(
               mojom::LoginError::NewServerError(mojom::LoginServerError::New(
                   net::HTTP_INTERNAL_SERVER_ERROR,
                   mojom::LoginServerErrorCode::kInvalidResponse))),
+          .expected_wrapping_key = {},  // not used
       });
   return kLoginStep2BodyMissingOrFailedToParse.get();
 }
@@ -313,9 +364,12 @@ const LoginStep2TestCase* LoginStep2ErrorCodeIsNull() {
                                    body.code = base::Value();
                                    return body;
                                  }())}},
+          .keys_get_response = {},   // not used
+          .keys_post_response = {},  // not used
           .mojo_expected = base::unexpected(
               mojom::LoginError::NewServerError(mojom::LoginServerError::New(
                   net::HTTP_BAD_REQUEST, mojom::LoginServerErrorCode::kNull))),
+          .expected_wrapping_key = {},  // not used
       });
   return kLoginStep2ErrorCodeIsNull.get();
 }
@@ -333,9 +387,12 @@ const LoginStep2TestCase* LoginStep2UnknownErrorCode() {
                                    body.code = base::Value(42);
                                    return body;
                                  }())}},
+          .keys_get_response = {},   // not used
+          .keys_post_response = {},  // not used
           .mojo_expected = base::unexpected(
               mojom::LoginError::NewServerError(mojom::LoginServerError::New(
                   net::HTTP_TOO_EARLY, mojom::LoginServerErrorCode::kUnknown))),
+          .expected_wrapping_key = {},  // not used
       });
   return kLoginStep2UnknownErrorCode.get();
 }
@@ -353,10 +410,13 @@ const LoginStep2TestCase* LoginStep2KnownErrorCode() {
                                    body.code = base::Value(14009);
                                    return body;
                                  }())}},
+          .keys_get_response = {},   // not used
+          .keys_post_response = {},  // not used
           .mojo_expected = base::unexpected(
               mojom::LoginError::NewServerError(mojom::LoginServerError::New(
                   net::HTTP_BAD_REQUEST,
                   mojom::LoginServerErrorCode::kInterimPasswordStateMismatch))),
+          .expected_wrapping_key = {},  // not used
       });
   return kLoginStep2KnownErrorCode.get();
 }
@@ -377,10 +437,13 @@ const LoginStep2TestCase* LoginStep2AuthTokenEmpty() {
                                        body.email = kEmailAddress;
                                        return body;
                                      }()}},
+          .keys_get_response = {},   // not used
+          .keys_post_response = {},  // not used
           .mojo_expected = base::unexpected(
               mojom::LoginError::NewServerError(mojom::LoginServerError::New(
                   net::HTTP_OK,
                   mojom::LoginServerErrorCode::kInvalidResponse))),
+          .expected_wrapping_key = {},  // not used
       });
   return kLoginStep2AuthTokenEmpty.get();
 }
@@ -399,9 +462,12 @@ const LoginStep2TestCase* LoginStep2EmailEmpty() {
                                    body.email = "";
                                    return body;
                                  }()}},
+      .keys_get_response = {},   // not used
+      .keys_post_response = {},  // not used
       .mojo_expected = base::unexpected(
           mojom::LoginError::NewServerError(mojom::LoginServerError::New(
               net::HTTP_OK, mojom::LoginServerErrorCode::kInvalidResponse))),
+      .expected_wrapping_key = {},  // not used
   });
   return kLoginStep2EmailEmpty.get();
 }
@@ -423,31 +489,178 @@ const LoginStep2TestCase* LoginStep2AuthenticationTokenEncryptionFailed() {
                                        body.email = kEmailAddress;
                                        return body;
                                      }()}},
+          .keys_get_response = {},   // not used
+          .keys_post_response = {},  // not used
           .mojo_expected = base::unexpected(
               mojom::LoginError::NewClientError(mojom::LoginClientError::New(
                   mojom::LoginClientErrorCode::
                       kAuthenticationTokenEncryptionFailed))),
+          .expected_wrapping_key = {},  // not used
       });
   return kLoginStep2AuthenticationTokenEncryptionFailed.get();
 }
 
-const LoginStep2TestCase* LoginStep2Success() {
-  static const base::NoDestructor<LoginStep2TestCase> kLoginStep2Success({
-      .test_name = "login_step2_success",
-      .fail_decryption = false,
-      .fail_encryption = false,
-      .endpoint_response = {{.net_error = net::OK,
-                             .status_code = net::HTTP_OK,
-                             .body =
-                                 [] {
-                                   LoginFinalize::Response::SuccessBody body;
-                                   body.auth_token = kAuthenticationToken;
-                                   body.email = kEmailAddress;
+LoginFinalize::Response LoginFinalizeSuccess() {
+  return {.net_error = net::OK, .status_code = net::HTTP_OK, .body = [] {
+            LoginFinalize::Response::SuccessBody body;
+            body.auth_token = kAuthenticationToken;
+            body.email = kEmailAddress;
+            return body;
+          }()};
+}
+
+KeysGet::Response KeysGetSuccess(std::string key_material) {
+  return {.net_error = net::OK, .status_code = net::HTTP_OK, .body = [&] {
+            KeysGet::Response::SuccessBody body;
+            body.key_material = std::move(key_material);
+            return body;
+          }()};
+}
+
+KeysGet::Response KeysGetNotFound() {
+  return {.net_error = net::OK,
+          .status_code = net::HTTP_NOT_FOUND,
+          .body = base::unexpected([] {
+            KeysGet::Response::ErrorBody body;
+            body.code = base::Value(12001);
+            return body;
+          }())};
+}
+
+const LoginStep2TestCase* LoginStep2KeysGetBodyMissingOrFailedToParse() {
+  static const base::NoDestructor<LoginStep2TestCase>
+      kLoginStep2KeysGetBodyMissingOrFailedToParse({
+          .test_name = "login_step2_keys_get_body_missing_or_failed_to_parse",
+          .fail_decryption = false,
+          .fail_encryption = false,
+          .endpoint_response = LoginFinalizeSuccess(),
+          .keys_get_response = {{.net_error = net::OK,
+                                 .status_code = net::HTTP_INTERNAL_SERVER_ERROR,
+                                 .body = std::nullopt}},
+          .keys_post_response = {},  // not used
+          .mojo_expected = base::unexpected(
+              mojom::LoginError::NewServerError(mojom::LoginServerError::New(
+                  net::HTTP_INTERNAL_SERVER_ERROR,
+                  mojom::LoginServerErrorCode::kInvalidResponse))),
+          .expected_wrapping_key = {},  // not used
+      });
+  return kLoginStep2KeysGetBodyMissingOrFailedToParse.get();
+}
+
+const LoginStep2TestCase* LoginStep2KeysGetErrorCodeIsNull() {
+  static const base::NoDestructor<LoginStep2TestCase>
+      kLoginStep2KeysGetErrorCodeIsNull({
+          .test_name = "login_step2_keys_get_error_code_is_null",
+          .fail_decryption = false,
+          .fail_encryption = false,
+          .endpoint_response = LoginFinalizeSuccess(),
+          .keys_get_response = {{.net_error = net::OK,
+                                 .status_code = net::HTTP_UNAUTHORIZED,
+                                 .body = base::unexpected([] {
+                                   KeysGet::Response::ErrorBody body;
+                                   body.code = base::Value();
                                    return body;
-                                 }()}},
-      .mojo_expected = mojom::LoginStep2Result::New(),
-  });
-  return kLoginStep2Success.get();
+                                 }())}},
+          .keys_post_response = {},  // not used
+          .mojo_expected = base::unexpected(
+              mojom::LoginError::NewServerError(mojom::LoginServerError::New(
+                  net::HTTP_UNAUTHORIZED, mojom::LoginServerErrorCode::kNull))),
+          .expected_wrapping_key = {},  // not used
+      });
+  return kLoginStep2KeysGetErrorCodeIsNull.get();
+}
+
+const LoginStep2TestCase* LoginStep2KeysGetKeyMaterialNotHex() {
+  static const base::NoDestructor<LoginStep2TestCase>
+      kLoginStep2KeysGetKeyMaterialNotHex({
+          .test_name = "login_step2_keys_get_key_material_not_hex",
+          .fail_decryption = false,
+          .fail_encryption = false,
+          .endpoint_response = LoginFinalizeSuccess(),
+          .keys_get_response = KeysGetSuccess("not hex"),
+          .keys_post_response = {},  // not used
+          .mojo_expected = base::unexpected(
+              mojom::LoginError::NewServerError(mojom::LoginServerError::New(
+                  net::HTTP_OK,
+                  mojom::LoginServerErrorCode::kInvalidResponse))),
+          .expected_wrapping_key = {},  // not used
+      });
+  return kLoginStep2KeysGetKeyMaterialNotHex.get();
+}
+
+const LoginStep2TestCase* LoginStep2WrappingKeyUnwrapFailed() {
+  static const base::NoDestructor<LoginStep2TestCase>
+      kLoginStep2WrappingKeyUnwrapFailed({
+          .test_name = "login_step2_wrapping_key_unwrap_failed",
+          .fail_decryption = false,
+          .fail_encryption = false,
+          .endpoint_response = LoginFinalizeSuccess(),
+          .keys_get_response = KeysGetSuccess(base::HexEncodeLower(
+              WrapKey(Key(), WrappingKey(), "accounts/wrapping"))),
+          .keys_post_response = {},  // not used
+          .mojo_expected = base::unexpected(
+              mojom::LoginError::NewClientError(mojom::LoginClientError::New(
+                  mojom::LoginClientErrorCode::kWrappingKeyUnwrapFailed))),
+          .expected_wrapping_key = {},  // not used
+      });
+  return kLoginStep2WrappingKeyUnwrapFailed.get();
+}
+
+const LoginStep2TestCase* LoginStep2KeysPostFailed() {
+  static const base::NoDestructor<LoginStep2TestCase> kLoginStep2KeysPostFailed(
+      {
+          .test_name = "login_step2_keys_post_failed",
+          .fail_decryption = false,
+          .fail_encryption = false,
+          .endpoint_response = LoginFinalizeSuccess(),
+          .keys_get_response = KeysGetNotFound(),
+          .keys_post_response = {{.net_error = net::OK,
+                                  .status_code = net::HTTP_BAD_REQUEST,
+                                  .body = base::unexpected([] {
+                                    KeysPost::Response::ErrorBody body;
+                                    body.code = base::Value();
+                                    return body;
+                                  }())}},
+          .mojo_expected = base::unexpected(
+              mojom::LoginError::NewServerError(mojom::LoginServerError::New(
+                  net::HTTP_BAD_REQUEST, mojom::LoginServerErrorCode::kNull))),
+          .expected_wrapping_key = {},  // not used
+      });
+  return kLoginStep2KeysPostFailed.get();
+}
+
+const LoginStep2TestCase* LoginStep2SuccessWithExistingWrappingKey() {
+  static const base::NoDestructor<LoginStep2TestCase>
+      kLoginStep2SuccessWithExistingWrappingKey({
+          .test_name = "login_step2_success_with_existing_wrapping_key",
+          .fail_decryption = false,
+          .fail_encryption = false,
+          .endpoint_response = LoginFinalizeSuccess(),
+          .keys_get_response = KeysGetSuccess(base::HexEncodeLower(
+              WrapKey(DeriveKeyFromExportKey(ExportKey()), WrappingKey(),
+                      "accounts/wrapping"))),
+          .keys_post_response = {},  // not used
+          .mojo_expected = mojom::LoginStep2Result::New(),
+          .expected_wrapping_key = WrappingKey(),
+      });
+  return kLoginStep2SuccessWithExistingWrappingKey.get();
+}
+
+const LoginStep2TestCase* LoginStep2SuccessWithNewWrappingKey() {
+  static const base::NoDestructor<LoginStep2TestCase>
+      kLoginStep2SuccessWithNewWrappingKey({
+          .test_name = "login_step2_success_with_new_wrapping_key",
+          .fail_decryption = false,
+          .fail_encryption = false,
+          .endpoint_response = LoginFinalizeSuccess(),
+          .keys_get_response = KeysGetNotFound(),
+          .keys_post_response = {{.net_error = net::OK,
+                                  .status_code = net::HTTP_NO_CONTENT,
+                                  .body = std::nullopt}},
+          .mojo_expected = mojom::LoginStep2Result::New(),
+          .expected_wrapping_key = std::nullopt,
+      });
+  return kLoginStep2SuccessWithNewWrappingKey.get();
 }
 
 using BraveAccountServiceLoginStep2Test =
@@ -470,7 +683,13 @@ INSTANTIATE_TEST_SUITE_P(
                     LoginStep2AuthTokenEmpty(),
                     LoginStep2EmailEmpty(),
                     LoginStep2AuthenticationTokenEncryptionFailed(),
-                    LoginStep2Success()),
+                    LoginStep2KeysGetBodyMissingOrFailedToParse(),
+                    LoginStep2KeysGetErrorCodeIsNull(),
+                    LoginStep2KeysGetKeyMaterialNotHex(),
+                    LoginStep2WrappingKeyUnwrapFailed(),
+                    LoginStep2KeysPostFailed(),
+                    LoginStep2SuccessWithExistingWrappingKey(),
+                    LoginStep2SuccessWithNewWrappingKey()),
     BraveAccountServiceLoginStep2Test::kNameGenerator);
 
 }  // namespace brave_account
