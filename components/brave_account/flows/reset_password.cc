@@ -14,8 +14,10 @@
 #include "brave/components/brave_account/brave_account_utils.h"
 #include "brave/components/brave_account/flows/make_error.h"
 #include "brave/components/brave_account/flows/make_request.h"
+#include "brave/components/brave_account/key_wrapping.h"
 #include "brave/components/brave_account/mojom/reset_password.mojom.h"
 #include "brave/components/endpoint_client/with_headers.h"
+#include "crypto/random.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
 
 namespace brave_account {
@@ -95,6 +97,7 @@ void ResetPassword::Step3(
 void ResetPassword::Step4(
     const std::string& serialized_record,
     const std::string& email,
+    const std::string& export_key,
     mojom::Authentication::ResetPasswordStep4Callback callback) {
   CHECK(!serialized_record.empty());
   CHECK(!email.empty());
@@ -112,7 +115,8 @@ void ResetPassword::Step4(
   request.body.serialized_record = serialized_record;
 
   SendFlowOwnedRequest<PasswordFinalize>(
-      std::move(request), &ResetPassword::OnStep4, std::move(callback), email);
+      std::move(request), &ResetPassword::OnStep4, std::move(callback), email,
+      DeriveKeyEncryptionKey(export_key));
 }
 
 // static
@@ -175,18 +179,43 @@ void ResetPassword::OnStep3(
 void ResetPassword::OnStep4(
     mojom::Authentication::ResetPasswordStep4Callback callback,
     const std::string& email,
+    const Key& key_encryption_key,
     Step4SuccessBody success_body) {
-  const std::string encrypted_authentication_token =
+  std::string encrypted_authentication_token =
       Encrypt(success_body.auth_token.GetString());
   if (encrypted_authentication_token.empty()) {
     return std::move(callback).Run(
         MakeClientError<Error>(kAuthenticationTokenEncryptionFailed));
   }
 
+  PostWrappingKey<Error>(
+      success_body.auth_token.GetString(), key_encryption_key,
+      crypto::RandBytesAsArray<kKeySize>(), &ResetPassword::OnWrappingKey,
+      std::move(callback), email, std::move(encrypted_authentication_token));
+}
+
+void ResetPassword::OnWrappingKey(
+    mojom::Authentication::ResetPasswordStep4Callback callback,
+    const std::string& email,
+    const std::string& encrypted_authentication_token,
+    base::expected<std::string, mojom::ResetPasswordErrorPtr>
+        encrypted_wrapping_key) {
+  if (!encrypted_wrapping_key.has_value()) {
+    std::move(callback).Run(
+        base::unexpected(std::move(encrypted_wrapping_key).error()));
+
+    // See `FlowBase`'s class comment on ordering.
+    // LoggedOutWithVerification ==> LoggedOut (no state swap).
+    return account_state_prefs_->ClearVerification();
+  }
+
   // See `FlowBase`'s class comment on ordering.
   // LoggedOutWithVerification ==> LoggedIn (state swap).
   std::move(callback).Run(mojom::ResetPasswordStep4Result::New());
-  account_state_prefs_->SetLoggedIn(email, encrypted_authentication_token);
+
+  CHECK(!encrypted_authentication_token.empty());
+  account_state_prefs_->SetLoggedIn(email, encrypted_authentication_token,
+                                    *encrypted_wrapping_key);
 }
 
 }  // namespace brave_account
