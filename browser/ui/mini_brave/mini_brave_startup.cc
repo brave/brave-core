@@ -15,6 +15,7 @@
 #include "brave/browser/ui/mini_brave/mini_brave_profile.h"
 #include "brave/browser/ui/mini_brave/mini_brave_utils.h"
 #include "brave/browser/ui/mini_brave/mini_brave_window.h"
+#include "brave/components/constants/brave_switches.h"
 #include "build/build_config.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
@@ -66,6 +67,24 @@ void OpenExternalUrlsInLoadedProfile(const std::vector<GURL>& urls,
   }
 }
 
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+// Returns whether `command_line` launches Brave for a link handed over by
+// another app. Other ways of passing URLs (e.g. typing them in a terminal) keep
+// opening in a normal window.
+bool IsLaunchForLinkFromAnotherApp(const base::CommandLine& command_line) {
+#if BUILDFLAG(IS_WIN)
+  // The Windows shell launches the default browser for a link with
+  // `--single-argument <url>`.
+  return command_line.HasSingleArgumentSwitch() ||
+         command_line.HasSwitch(switches::kSourceSingleArgument);
+#else
+  // xdg-open launches the default browser through its desktop entry, which
+  // adds `--source-desktop-entry`.
+  return command_line.HasSwitch(switches::kSourceDesktopEntry);
+#endif  // BUILDFLAG(IS_WIN)
+}
+#endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+
 #if BUILDFLAG(IS_MAC)
 base::OnceClosure& GetDeferredMacStartup() {
   static base::NoDestructor<base::OnceClosure> start;
@@ -77,12 +96,8 @@ base::OnceClosure& GetDeferredMacStartup() {
 
 bool MaybeOpenCommandLineUrlInMiniBrave(Profile* profile,
                                         const base::CommandLine& command_line) {
-#if BUILDFLAG(IS_WIN)
-  // The Windows shell launches the default browser for a link with
-  // `--single-argument <url>`. Other ways of passing URLs (e.g. typing them in
-  // a terminal) keep opening in a normal window.
-  if (!command_line.HasSingleArgumentSwitch() &&
-      !command_line.HasSwitch(switches::kSourceSingleArgument)) {
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
+  if (!IsLaunchForLinkFromAnotherApp(command_line)) {
     return false;
   }
   if (!ShouldOpenExternalLinksInMiniBrave(g_browser_process->local_state()) ||
@@ -94,7 +109,11 @@ bool MaybeOpenCommandLineUrlInMiniBrave(Profile* profile,
   if (args.size() != 1) {
     return false;
   }
+#if BUILDFLAG(IS_WIN)
   const GURL url(base::WideToUTF8(args[0]));
+#else
+  const GURL url(args[0]);
+#endif  // BUILDFLAG(IS_WIN)
   if (!IsUrlSupportedForExternalLink(url)) {
     return false;
   }
@@ -109,10 +128,9 @@ bool MaybeOpenCommandLineUrlInMiniBrave(Profile* profile,
   }
   return OpenMiniBrowser(profile, url, {.is_external_launch = true}) != nullptr;
 #else
-  // macOS links arrive through the app controller instead. Linux doesn't tell
-  // links from other apps apart from URLs typed in a terminal.
+  // macOS links arrive through the app controller instead.
   return false;
-#endif  // BUILDFLAG(IS_WIN)
+#endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_LINUX)
 }
 
 std::vector<GURL> GetExternalUrlsForMiniBrave(const std::vector<GURL>& urls) {

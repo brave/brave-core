@@ -9,10 +9,10 @@ with `brave/`. Prefer `chromium_src` overrides; use patches or plaster
 What this PR implements, and where it deviates from the phases below.
 
 - **Done:** Phases 1–6, Phase 5b (launcher) and Phase 7.
-- **Not done:** Linux link detection (no reliable signal), customizing the
-  hotkey from the Mini Brave settings rows (it can be changed through the
-  `brave.mini_brave.hotkey` local-state pref), showing in settings that the
-  hotkey couldn't be registered, and the expand animation.
+- **Not done:** customizing the hotkey from the Mini Brave settings rows (it
+  can be changed through the `brave.mini_brave.hotkey` local-state pref),
+  showing in settings that the hotkey couldn't be registered, and the expand
+  animation.
 
 Deviations from the plan:
 
@@ -49,6 +49,15 @@ Deviations from the plan:
   toggle under Get started only shows while Mini Brave is on.
 - **Linux hotkey.** On the XDG global shortcuts portal, the hotkey is offered
   through `GlobalAcceleratorListener::OnCommandsChanged()`.
+- **Linux links.** Linux has no launch signal like Windows' `--single-argument`,
+  so the desktop entry adds one: a plaster on `desktop.template` (shared by the
+  deb, rpm, snap and flatpak packages) makes its `Exec` line pass
+  `--source-desktop-entry`. xdg-open and the desktop's link handling launch the
+  default browser through that entry, both cold and through
+  `ProcessCommandLineAlreadyRunning`. Apps that run the browser directly
+  (`$BROWSER`, `x-www-browser`) skip it, so their links keep opening in a
+  normal window. Launching from the app menu passes the switch without a URL,
+  which is ignored, and restarts drop the URLs.
 - **Profile switcher (spec §3.9).** `MiniBraveProfileButton`
   (`//brave/browser/ui/views/mini_brave`) subclasses
   `BraveAvatarToolbarButton` and is added by `BraveToolbarView` right before the
@@ -56,7 +65,7 @@ Deviations from the plan:
   `ReopenInProfile()`, which opens the page in a new Mini Brave window at the
   same bounds and stores the profile in `brave.mini_brave.profile`.
   `LoadProfileForMiniBrave()` resolves that profile, falling back to the
-  previous choice, for external links (Windows and macOS) and the hotkey. It
+  previous choice, for external links (all platforms) and the hotkey. It
   holds a `ScopedKeepAlive` while the profile loads.
 - **Traffic Control (spec §3.10).** `TrafficControlApplier` calls
   `NavigateInReplacedTab()` for Mini Brave windows: it creates the tab's new
@@ -258,7 +267,8 @@ spec matrix.
     - On cold start, skip `LaunchBrowserForLastProfiles`, but still do the
       required startup work (profile init, first-run/FRE). If this is the first
       run, fall back to normal startup.
-  - Linux: no detection in v1. Keep it behind a TODO.
+  - Linux: the same flow, keyed on `HasSwitch(kSourceDesktopEntry)` (see
+    "Linux links" above).
 - **macOS warm.** Override `-application:openURLs:` in
   `brave/browser/brave_app_controller_mac.mm`:
   - When enabled and every URL is http(s), route each one to `OpenMiniBrowser`
@@ -396,6 +406,8 @@ object attached through `BraveBrowserWindowFeatures`, gated on `TYPE_MINI`.
   - Startup:
     - Windows: a command line with `--single-argument <url>`, both cold and
       through `ProcessCommandLineAlreadyRunning`.
+    - Linux: a command line with `--source-desktop-entry <url>`, and that the
+      switch alone (an app-menu launch) or a bare URL is ignored.
     - macOS: an `openURLs:` test (pattern: `app_controller_mac_browsertest.mm`).
     - Feature/pref off: unchanged behavior.
 - Run the suites following `brave/docs/running_test_suites.md`. Before review,

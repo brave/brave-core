@@ -45,6 +45,7 @@ source_set("mini_brave") {
   deps = [
     "//brave/app:brave_generated_resources_grit",
     "//brave/components/commands/common",
+    "//brave/components/constants",
     "//brave/components/containers/buildflags",
     "//chrome/browser:browser_process",
     "//chrome/browser/profiles:profile",
@@ -97,6 +98,7 @@ source_set("browser_tests") {
     "//brave/app:command_ids",
     "//brave/browser/ui",
     "//brave/browser/ui/views/mini_brave",
+    "//brave/components/constants",
     "//chrome/app:command_ids",
     "//chrome/browser",
     "//chrome/browser:browser_process",

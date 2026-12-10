@@ -21,10 +21,12 @@ class Profile;
 namespace mini_brave {
 
 // Opens the URL of `command_line` in a Mini Brave window when the command
-// line is a link handed over by another app (Windows only, where the shell
-// passes `--single-argument`). Returns true if a Mini Brave window was
-// opened, or is opening once the profile picked for Mini Brave loads, in
-// which case the regular startup for `profile` must be skipped.
+// line is a link handed over by another app: `--single-argument` from the
+// Windows shell, or `--source-desktop-entry` from the Linux desktop entry. Not
+// used on macOS, where links arrive through the app controller. Returns true
+// if a Mini Brave window was opened, or is opening once the profile picked for
+// Mini Brave loads, in which case the regular startup for `profile` must be
+// skipped.
 bool MaybeOpenCommandLineUrlInMiniBrave(Profile* profile,
                                         const base::CommandLine& command_line);
 
