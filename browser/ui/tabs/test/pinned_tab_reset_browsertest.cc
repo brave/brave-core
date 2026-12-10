@@ -82,7 +82,7 @@ ui::MouseEvent CreateRelease(const views::View& view) {
 }  // namespace
 
 PinnedTabResetBrowserTest::PinnedTabResetBrowserTest()
-    : feature_list_(tabs::kBravePinnedTabReset) {}
+    : feature_list_(tabs::kBraveSharedPinnedTabs) {}
 
 PinnedTabResetBrowserTest::~PinnedTabResetBrowserTest() = default;
 
@@ -434,24 +434,16 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetUpstreamVerticalTabsBrowserTest,
   ExpectPinnedTabReset();
 }
 
-// Also enables the shared pinned tabs feature, to cover the interaction
-// between a shared pinned tab's cross-window placeholder and pinned tab
-// reset.
+// Turns the shared pinned tab pref on, to cover the interaction between a
+// shared pinned tab's cross-window placeholder and pinned tab reset.
 class PinnedTabResetSharedPinnedTabsBrowserTest
     : public PinnedTabResetBrowserTest {
  public:
-  PinnedTabResetSharedPinnedTabsBrowserTest() {
-    scoped_features_.InitAndEnableFeature(tabs::kBraveSharedPinnedTabs);
-  }
-
   void SetUpOnMainThread() override {
     PinnedTabResetBrowserTest::SetUpOnMainThread();
     browser()->GetProfile()->GetPrefs()->SetBoolean(
         brave_tabs::kSharedPinnedTab, true);
   }
-
- private:
-  base::test::ScopedFeatureList scoped_features_;
 };
 
 // The placeholder a shared pinned tab leaves in other windows must not replace
