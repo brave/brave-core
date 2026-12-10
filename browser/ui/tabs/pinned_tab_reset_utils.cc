@@ -10,10 +10,11 @@
 
 #include "base/containers/map_util.h"
 #include "base/feature_list.h"
-#include "base/memory/weak_ptr.h"
 #include "base/values.h"
 #include "brave/browser/sessions/brave_session_keys.h"
 #include "brave/browser/ui/tabs/public/pinned_tab_reset_controller.h"
+#include "brave/browser/ui/tabs/public/shared_pinned_tab_exclusion_marker.h"
+#include "brave/browser/ui/tabs/public/shared_pinned_tab_utils.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/sessions/session_service.h"
 #include "chrome/browser/sessions/session_service_factory.h"
@@ -51,34 +52,6 @@ void PersistPinnedUrl(content::WebContents* contents,
   session_service->AddTabExtraData(helper->window_id(), helper->session_id(),
                                    kBravePinnedTabUrlKey, value);
 }
-
-// Marks contents that must never get a pinned URL: either because they only
-// stand in for other contents, like a shared pinned tab placeholder, or
-// because they're simply excluded with no stand-in, like the sidebar web
-// panel's tab.
-class PinnedTabResetExcludedData
-    : public content::WebContentsUserData<PinnedTabResetExcludedData> {
- public:
-  PinnedTabResetExcludedData(const PinnedTabResetExcludedData&) = delete;
-  PinnedTabResetExcludedData& operator=(const PinnedTabResetExcludedData&) =
-      delete;
-  ~PinnedTabResetExcludedData() override = default;
-
-  content::WebContents* stands_in_for() const { return stands_in_for_.get(); }
-
- private:
-  friend WebContentsUserData;
-  WEB_CONTENTS_USER_DATA_KEY_DECL();
-
-  PinnedTabResetExcludedData(content::WebContents* contents,
-                             content::WebContents* stands_in_for)
-      : content::WebContentsUserData<PinnedTabResetExcludedData>(*contents),
-        stands_in_for_(stands_in_for ? stands_in_for->GetWeakPtr() : nullptr) {}
-
-  base::WeakPtr<content::WebContents> stands_in_for_;
-};
-
-WEB_CONTENTS_USER_DATA_KEY_IMPL(PinnedTabResetExcludedData);
 
 // Holds the URL a pinned tab was pinned with. Attached to the WebContents so it
 // follows the tab when it moves between windows.
@@ -160,11 +133,6 @@ std::optional<GURL> GetPinnedUrl(const content::WebContents* contents) {
   return data->url();
 }
 
-void ExcludeFromPinnedTabReset(content::WebContents* contents,
-                               content::WebContents* stands_in_for) {
-  PinnedTabResetExcludedData::CreateForWebContents(contents, stands_in_for);
-}
-
 void MaybeEncodePinnedUrl(const content::WebContents* contents,
                           base::Value& value) {
   if (const auto url = GetPinnedUrl(contents)) {
@@ -191,20 +159,21 @@ bool IsUsablePinnedUrl(const GURL& url) {
 }
 
 bool IsExcluded(const content::WebContents* contents) {
-  return !!PinnedTabResetExcludedData::FromWebContents(contents);
+  return SharedPinnedTabExclusionMarker::FromWebContents(contents) ||
+         IsPlaceholder(contents);
 }
 
-bool IsExcludedWithoutStandIn(const content::WebContents* contents) {
-  const auto* excluded = PinnedTabResetExcludedData::FromWebContents(contents);
-  return excluded && !excluded->stands_in_for();
+bool IsPlaceholder(const content::WebContents* contents) {
+  return !!brave_tabs::GetSharedContentsForPlaceholder(contents);
 }
 
 content::WebContents* GetContentsWithPinnedUrl(content::WebContents* contents) {
-  if (const auto* excluded =
-          PinnedTabResetExcludedData::FromWebContents(contents)) {
-    contents = excluded->stands_in_for();
+  if (auto* shared = brave_tabs::GetSharedContentsForPlaceholder(contents)) {
+    contents = shared;
+  } else if (SharedPinnedTabExclusionMarker::FromWebContents(contents)) {
+    return nullptr;
   }
-  return contents && GetPinnedUrl(contents) ? contents : nullptr;
+  return GetPinnedUrl(contents) ? contents : nullptr;
 }
 
 bool HasRecordedPinnedUrl(const content::WebContents* contents) {

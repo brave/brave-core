@@ -32,7 +32,7 @@ std::optional<int> FindMostRecentUnpinnedTab(TabStripModel* model) {
   std::optional<int> result;
   base::TimeTicks result_time;
   for (int i = model->IndexOfFirstNonPinnedTab(); i < model->count(); ++i) {
-    if (model->selection_model().IsSelected(model->GetTabAtIndex(i))) {
+    if (model->IsTabSelected(i)) {
       continue;
     }
     const base::TimeTicks time =
@@ -108,7 +108,9 @@ bool PinnedTabResetController::HandleCloseTabShortcut() {
   std::vector<content::WebContents*> contents_to_close;
   for (tabs::TabInterface* tab : selected_tabs) {
     content::WebContents* contents = tab->GetContents();
-    if (pinned_tab_reset::IsExcludedWithoutStandIn(contents)) {
+    const bool is_placeholder = pinned_tab_reset::IsPlaceholder(contents);
+    // The sidebar web panel's tab can be neither reset nor closed here.
+    if (!is_placeholder && pinned_tab_reset::IsExcluded(contents)) {
       return false;
     }
     if (tab->IsPinned()) {
@@ -118,7 +120,7 @@ bool PinnedTabResetController::HandleCloseTabShortcut() {
         continue;
       }
       // Closing a placeholder would close the tab in every window.
-      if (pinned_tab_reset::IsExcluded(contents)) {
+      if (is_placeholder) {
         continue;
       }
     }
