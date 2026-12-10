@@ -61,7 +61,8 @@ class BraveWebClient : public ChromeWebClient {
       API_AVAILABLE(ios(18.4));
   void RunOpenPanel(web::WebState* web_state,
                     WKOpenPanelParameters* parameters,
-                    WKFrameInfo* frame,
+                    const url::Origin& frame_origin,
+                    bool is_main_frame,
                     base::OnceCallback<void(NSArray<NSURL*>*)> completion)
       const override API_AVAILABLE(ios(18.4));
 
