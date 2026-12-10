@@ -2220,6 +2220,10 @@ class MockSidePanelUI : public SidePanelUI {
               GetCurrentEntryId,
               (),
               (const, override));
+  MOCK_METHOD(std::optional<SidePanelEntryKey>,
+              GetCurrentEntryKey,
+              (),
+              (const, override));
   MOCK_METHOD(int, GetCurrentEntryDefaultContentWidth, (), (const, override));
   MOCK_METHOD(void, OverrideContentsWidth, (int), (override));
   MOCK_METHOD(void, ResetContentsWidthOverride, (), (override));
