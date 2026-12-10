@@ -9,6 +9,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include "base/containers/map_util.h"
 #include "base/files/file_path.h"
@@ -35,9 +36,11 @@
 #include "content/public/browser/reload_type.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
+#include "content/public/browser/web_contents_observer.h"
 #include "content/public/test/back_forward_cache_util.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
+#include "content/public/test/commit_message_delayer.h"
 #include "content/public/test/hit_test_region_observer.h"
 #include "content/public/test/test_navigation_observer.h"
 #include "content/public/test/test_utils.h"
@@ -48,6 +51,7 @@
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "net/test/embedded_test_server/http_request.h"
 #include "net/test/embedded_test_server/http_response.h"
+#include "testing/gmock/include/gmock/gmock.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 #include "url/url_constants.h"
@@ -72,6 +76,26 @@ GURL KeyOf(content::RenderFrameHost* frame) {
 GURL KeyOf(content::WebContents* contents) {
   return KeyOf(contents->GetPrimaryMainFrame());
 }
+
+// Records the order in which navigations start and finish.
+class NavigationOrderRecorder : public content::WebContentsObserver {
+ public:
+  explicit NavigationOrderRecorder(content::WebContents* contents)
+      : WebContentsObserver(contents) {}
+
+  const std::vector<std::string>& events() const { return events_; }
+
+  // content::WebContentsObserver:
+  void DidStartNavigation(content::NavigationHandle* handle) override {
+    events_.push_back("start " + handle->GetURL().spec());
+  }
+  void DidFinishNavigation(content::NavigationHandle* handle) override {
+    events_.push_back("finish " + handle->GetURL().spec());
+  }
+
+ private:
+  std::vector<std::string> events_;
+};
 
 // Returns the session data that `entry` saves under `key`, after a round trip
 // through session serialization.
@@ -847,6 +871,57 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   ASSERT_TRUE(ExecJs(opener, "w.location = 'about:blank'"));
   navigation.Wait();
   ASSERT_EQ(GURL("about:blank"), new_window->GetLastCommittedURL());
+  EXPECT_EQ(Site("b.com"), KeyOf(new_window));
+}
+
+// Scenario 32, where an address bar navigation commits in the new window
+// while the opener's navigation waits for beforeunload. The opener's navigation
+// keeps the opener value of the document that was current when it was created.
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       NavigationKeepsOpenerValueFromCreation) {
+  NavigateTo(Page("b.com"));
+  auto* opener = web_contents();
+  content::WebContents* new_window = nullptr;
+  {
+    content::WebContentsAddedObserver added;
+    ASSERT_TRUE(ExecJs(opener, content::JsReplace("window.w = window.open($1)",
+                                                  Page("c.com"))));
+    new_window = added.GetWebContents();
+  }
+  ASSERT_TRUE(content::WaitForLoadStop(new_window));
+  ASSERT_EQ(Site("c.com"), KeyOf(new_window));
+  // The new window's renderer answers beforeunload late, so the opener's
+  // navigation waits for the beforeunload timeout.
+  ASSERT_TRUE(ExecJs(new_window, R"(
+      addEventListener('beforeunload', () => {
+        const end = Date.now() + 1000;
+        while (Date.now() < end) {}
+      });)"));
+
+  const GURL typed = Page("d.com");
+  const GURL blank("about:blank?created");
+  NavigationOrderRecorder order(new_window);
+  content::TestNavigationObserver blank_navigation(blank);
+  blank_navigation.WatchExistingWebContents();
+  // While the address bar navigation waits to commit, the opener navigates the
+  // new window.
+  content::CommitMessageDelayer delayer(
+      new_window, typed,
+      base::BindLambdaForTesting([&](content::RenderFrameHost*) {
+        EXPECT_TRUE(
+            ExecJs(opener, content::JsReplace("w.location = $1", blank)));
+      }));
+  new_window->GetController().LoadURL(typed, content::Referrer(),
+                                      ui::PAGE_TRANSITION_TYPED, std::string());
+  delayer.Wait();
+  blank_navigation.Wait();
+  ASSERT_EQ(blank, new_window->GetLastCommittedURL());
+  // The d.com document, which has no opener value, committed before the
+  // about:blank navigation started.
+  ASSERT_THAT(
+      order.events(),
+      testing::ElementsAre("start " + typed.spec(), "finish " + typed.spec(),
+                           "start " + blank.spec(), "finish " + blank.spec()));
   EXPECT_EQ(Site("b.com"), KeyOf(new_window));
 }
 

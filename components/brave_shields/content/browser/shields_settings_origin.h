@@ -69,9 +69,12 @@ class ShieldsSettingsOrigin {
                               content::RenderFrameHost* opener,
                               bool renderer_initiated);
 
-  // Records the navigation's opener value when it starts.
-  static void OnNavigationStarted(ObserverPassKey,
-                                  content::NavigationHandle* handle);
+  // Records the navigation's opener value when it is created, while
+  // `current_frame_host` still hosts the document that was current then.
+  // Called from ContentBrowserClient::OnNavigationCreated.
+  static void OnNavigationCreated(ObserverPassKey,
+                                  content::NavigationHandle& handle,
+                                  content::RenderFrameHost& current_frame_host);
 
   // Sets the values on a new RenderFrameHost before its document can make
   // requests.
@@ -101,7 +104,7 @@ class ShieldsSettingsOrigin {
 
   // Returns the values for the document `handle` commits: the ones saved on
   // its NavigationEntry, otherwise the key for its URL and the opener value
-  // `OnNavigationStarted()` recorded.
+  // `OnNavigationCreated()` recorded.
   static DocumentValues ForCommit(content::NavigationHandle& handle);
 
   GURL url_;

@@ -149,6 +149,7 @@ source_set("browser_tests") {
     "//extensions/buildflags",
     "//net",
     "//net:test_support",
+    "//testing/gmock",
     "//url",
   ]
 

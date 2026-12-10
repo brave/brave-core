@@ -105,26 +105,6 @@ bool ShouldTrack(content::NavigationHandle* handle) {
          !handle->IsPageActivation();
 }
 
-// Returns the opener value of the document `handle` replaces. Chromium can
-// replace a main frame's RenderFrameHost before its first navigation, for
-// example for a noopener window, or clear its document data after a crash. The
-// tab's last committed entry still has the values then.
-ShieldsSettingsOrigin OpenerOfReplacedDocument(
-    content::NavigationHandle* handle) {
-  auto* current =
-      content::RenderFrameHost::FromID(handle->GetPreviousRenderFrameHostId());
-  if (!current) {
-    return ShieldsSettingsOrigin();
-  }
-  if (const auto* data =
-          DocumentSettingsOrigin::GetForCurrentDocument(current)) {
-    return data->opener;
-  }
-  const auto* saved =
-      GetSavedValues(current->GetController().GetLastCommittedEntry());
-  return saved ? saved->opener : ShieldsSettingsOrigin();
-}
-
 void SetForDocument(content::RenderFrameHost* render_frame_host,
                     ShieldsSettingsOrigin value,
                     ShieldsSettingsOrigin opener) {
@@ -228,19 +208,14 @@ ShieldsSettingsOrigin::DocumentValues ShieldsSettingsOrigin::ForCommit(
   // Back/Forward, reloads, and session restore return to an entry that already
   // has its document's values. A server redirect commits a different URL in
   // the same entry, so only the opener value still applies.
-  // The initial entry's values belong to the initial empty document, which
-  // never commits.
-  content::NavigationEntry* entry = handle.GetNavigationEntry();
-  const auto* saved =
-      entry && !entry->IsInitialEntry() ? GetSavedValues(entry) : nullptr;
-  if (saved) {
+  if (const auto* saved = GetSavedValues(handle.GetNavigationEntry())) {
     return {handle.WasServerRedirect() ? ForUrl(handle.GetURL(), saved->opener)
                                        : *saved->value,
             saved->opener};
   }
-  // `OnNavigationStarted()` records the opener value for every tracked
-  // navigation, so it is missing only for navigations that started before the
-  // observer was attached.
+  // `OnNavigationCreated()` records the opener value for every outermost
+  // main-frame navigation, so it is missing only if the embedder did not call
+  // it.
   const auto* data =
       NavigationOpenerSettingsOrigin::GetForNavigationHandle(handle);
   const ShieldsSettingsOrigin opener =
@@ -261,27 +236,30 @@ void ShieldsSettingsOrigin::SetForNewWindow(ObserverPassKey,
   const ShieldsSettingsOrigin value =
       renderer_initiated ? ForFrame(*opener) : ShieldsSettingsOrigin();
   SetForDocument(new_contents->GetPrimaryMainFrame(), value, value);
-  auto data = std::make_unique<NavigationEntrySettingsOrigin>();
-  data->value = value;
-  data->opener = value;
-  new_contents->GetController().GetLastCommittedEntry()->SetUserData(
-      &NavigationEntrySettingsOrigin::kKey, std::move(data));
 }
 
 // static
-void ShieldsSettingsOrigin::OnNavigationStarted(
+void ShieldsSettingsOrigin::OnNavigationCreated(
     ObserverPassKey,
-    content::NavigationHandle* handle) {
-  if (!ShouldTrack(handle)) {
+    content::NavigationHandle& handle,
+    content::RenderFrameHost& current_frame_host) {
+  // Whether the navigation is a page activation is not known yet. Activations
+  // never use the value.
+  if (!handle.IsInOutermostMainFrame() || handle.IsSameDocument()) {
     return;
   }
   // A browser-initiated navigation, such as from the address bar or a context
   // menu, has no opener value even if the tab had one. A renderer-initiated
-  // one, from whichever frame or tab, copies the value of the document it
-  // replaces.
-  NavigationOpenerSettingsOrigin::CreateForNavigationHandle(
-      *handle, handle->IsRendererInitiated() ? OpenerOfReplacedDocument(handle)
-                                             : ShieldsSettingsOrigin());
+  // one, from whichever frame or tab, copies the value of the tab's current
+  // document.
+  ShieldsSettingsOrigin opener;
+  if (handle.IsRendererInitiated()) {
+    if (const auto* data = DocumentSettingsOrigin::GetForCurrentDocument(
+            &current_frame_host)) {
+      opener = data->opener;
+    }
+  }
+  NavigationOpenerSettingsOrigin::CreateForNavigationHandle(handle, opener);
 }
 
 // static
