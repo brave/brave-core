@@ -1702,8 +1702,9 @@ bool BraveTreeTabStripCollectionDelegate::Unsplit(
   MoveChildrenOfTreeTabNodeToNode(wrapper_tree_node, parent_collection,
                                   target_index);
 
-  // 3. Remove the its wrapper(and its owned split collection)
-  collection_->RemoveTabCollection(wrapper);
+  // 3. Remove the its wrapper(and its owned split collection). Observers are
+  // notified of the split later, so it must outlive that.
+  collection_->RemoveTabCollectionAndDeferDeletion(wrapper, GetPassKey());
   return true;
 }
 
