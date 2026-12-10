@@ -5,10 +5,12 @@
 
 #include "brave/browser/ui/tabs/test/pinned_tab_reset_browsertest.h"
 
+#include <memory>
 #include <optional>
 #include <string_view>
 
 #include "base/command_line.h"
+#include "base/files/file_path.h"
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/values.h"
@@ -26,6 +28,8 @@
 #include "brave/components/sidebar/common/features.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/prefs/session_startup_pref.h"
+#include "chrome/browser/profiles/keep_alive/profile_keep_alive_types.h"
+#include "chrome/browser/profiles/keep_alive/scoped_profile_keep_alive.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/sessions/session_restore.h"
 #include "chrome/browser/sessions/session_service.h"
@@ -34,6 +38,8 @@
 #include "chrome/browser/ui/browser_tabstrip.h"
 #include "chrome/browser/ui/browser_window.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/startup/startup_browser_creator_impl.h"
+#include "chrome/browser/ui/startup/startup_types.h"
 #include "chrome/browser/ui/tabs/features.h"
 #include "chrome/browser/ui/tabs/pinned_tab_codec.h"
 #include "chrome/browser/ui/tabs/split_tab_metrics.h"
@@ -47,12 +53,17 @@
 #include "chrome/browser/ui/views/tabs/common/tab_view.h"
 #include "chrome/browser/ui/views/tabs/tab.h"
 #include "chrome/browser/ui/views/tabs/tab_strip.h"
+#include "chrome/common/chrome_switches.h"
 #include "chrome/common/pref_names.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "components/keep_alive_registry/keep_alive_types.h"
+#include "components/keep_alive_registry/scoped_keep_alive.h"
 #include "components/prefs/pref_service.h"
 #include "components/split_tabs/split_tab_visual_data.h"
 #include "content/public/browser/navigation_controller.h"
+#include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/web_contents.h"
+#include "content/public/common/page_type.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "net/dns/mock_host_resolver.h"
@@ -642,4 +653,107 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetSessionRestoreBrowserTest,
 
   EXPECT_TRUE(controller()->HandleCloseTabShortcut());
   ExpectPinnedTabReset();
+}
+
+// Opens pinned tabs the way a launch does, from the startup pinned tabs pref.
+class PinnedTabResetStartupBrowserTest : public PinnedTabResetBrowserTest {
+ public:
+  void SetUpOnMainThread() override {
+    PinnedTabResetBrowserTest::SetUpOnMainThread();
+    Profile* profile = browser()->GetProfile();
+    // Brave restores the last session by default, and GetPinnedTabsForState()
+    // then ignores the startup pinned tabs pref.
+    SessionStartupPref::SetStartupPref(
+        profile, SessionStartupPref(SessionStartupPref::DEFAULT));
+    profile->GetPrefs()->SetInteger(prefs::kRestoreOnStartup,
+                                    SessionStartupPref::kPrefValueNewTab);
+  }
+
+ protected:
+  // Closes the only window, writes a startup pinned tabs pref entry for a tab
+  // last visited at `last_visited_url` and pinned with `pinned_url`, then
+  // launches again. The pref is written after the close, as closing the last
+  // window makes PinnedTabService rewrite it.
+  BrowserWindowInterface* RelaunchWithPinnedTab(
+      const GURL& last_visited_url,
+      const GURL& pinned_url,
+      base::Location location = base::Location::Current()) {
+    SCOPED_TRACE(location.ToString());
+
+    Profile* profile = browser()->GetProfile();
+    auto keep_alive = std::make_unique<ScopedKeepAlive>(
+        KeepAliveOrigin::BROWSER, KeepAliveRestartOption::DISABLED);
+    auto profile_keep_alive = std::make_unique<ScopedProfileKeepAlive>(
+        profile, ProfileKeepAliveOrigin::kBrowserWindow);
+    CloseBrowserSynchronously(browser());
+
+    base::DictValue pinned_tab;
+    pinned_tab.Set("url", last_visited_url.spec());
+    pinned_tab.Set(pinned_tab_reset::kBravePinnedUrl, pinned_url.spec());
+    base::ListValue pinned_tabs;
+    pinned_tabs.Append(std::move(pinned_tab));
+    profile->GetPrefs()->SetList(prefs::kPinnedTabs, std::move(pinned_tabs));
+
+    base::CommandLine command_line(base::CommandLine::NO_PROGRAM);
+    // Avoids kicking off the real async OS default-browser check.
+    command_line.AppendSwitch(switches::kNoDefaultBrowserCheck);
+    StartupBrowserCreatorImpl creator(base::FilePath(), command_line,
+                                      chrome::startup::IsFirstRun::kNo);
+    ui_test_utils::BrowserCreatedObserver browser_created_observer;
+    creator.Launch(profile, chrome::startup::IsProcessStartup::kNo,
+                   /*restore_tabbed_browser=*/true);
+    return browser_created_observer.Wait();
+  }
+};
+
+// A pinned tab whose URL redirects keeps the URL it was pinned with, rather
+// than taking the redirect target from its first commit.
+IN_PROC_BROWSER_TEST_F(PinnedTabResetStartupBrowserTest,
+                       RedirectKeepsPinnedUrl) {
+  const GURL redirecting_url = embedded_test_server()->GetURL(
+      "a.com", "/server-redirect?" + other_url_.spec());
+
+  BrowserWindowInterface* new_browser =
+      RelaunchWithPinnedTab(other_url_, redirecting_url);
+  ASSERT_TRUE(new_browser);
+
+  TabStripModel* new_model = new_browser->GetTabStripModel();
+  ASSERT_TRUE(new_model->IsTabPinned(0));
+  content::WebContents* pinned = new_model->GetWebContentsAt(0);
+  EXPECT_TRUE(content::WaitForLoadStop(pinned));
+  ASSERT_EQ(other_url_, pinned->GetLastCommittedURL());
+
+  EXPECT_EQ(redirecting_url, pinned_tab_reset::GetPinnedUrl(pinned));
+}
+
+// A pinned tab that fails to load keeps the URL it was pinned with, which it
+// would otherwise never record, dropping it from the pref on the next write.
+IN_PROC_BROWSER_TEST_F(PinnedTabResetStartupBrowserTest,
+                       FailedLoadKeepsPinnedUrl) {
+  const GURL failing_url =
+      embedded_test_server()->GetURL("a.com", "/close-socket");
+
+  BrowserWindowInterface* new_browser =
+      RelaunchWithPinnedTab(other_url_, failing_url);
+  ASSERT_TRUE(new_browser);
+
+  TabStripModel* new_model = new_browser->GetTabStripModel();
+  ASSERT_TRUE(new_model->IsTabPinned(0));
+  content::WebContents* pinned = new_model->GetWebContentsAt(0);
+  content::WaitForLoadStopWithoutSuccessCheck(pinned);
+  ASSERT_EQ(content::PAGE_TYPE_ERROR,
+            pinned->GetController().GetLastCommittedEntry()->GetPageType());
+
+  EXPECT_EQ(failing_url, pinned_tab_reset::GetPinnedUrl(pinned));
+
+  // The pinned URL survives into the pref the next write produces.
+  PinnedTabCodec::WritePinnedTabs(new_browser->GetProfile());
+  const base::ListValue& written =
+      new_browser->GetProfile()->GetPrefs()->GetList(prefs::kPinnedTabs);
+  ASSERT_EQ(1u, written.size());
+  ASSERT_TRUE(written[0].is_dict());
+  auto written_pinned_url =
+      written[0].GetDict().FindStr(pinned_tab_reset::kBravePinnedUrl);
+  ASSERT_TRUE(written_pinned_url);
+  EXPECT_EQ(failing_url.spec(), *written_pinned_url);
 }

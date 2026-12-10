@@ -26,6 +26,14 @@
 // startup target does not depend on Brave ephemeral storage.
 bool BraveIsScheduledForCleanup(const GURL& url, Profile* profile);
 
+namespace pinned_tab_reset {
+
+void MaybeRestorePinnedUrl(BrowserWindowInterface* browser,
+                           content::WebContents* contents,
+                           const GURL& url);
+
+}  // namespace pinned_tab_reset
+
 namespace {
 
 void BraveNavigateStartupTab(const StartupTab& tab,
@@ -39,6 +47,15 @@ void BraveNavigateStartupTab(const StartupTab& tab,
   }
 #endif
   Navigate(&params);
+
+  // PinnedTabCodec opens a pinned tab at the URL it was pinned with, so record
+  // that as its pinned URL here rather than leaving it to the first commit,
+  // which would instead record a redirect target, or nothing at all for a page
+  // that fails to load.
+  if (tab.type == StartupTab::Type::kPinned) {
+    pinned_tab_reset::MaybeRestorePinnedUrl(
+        browser, params.navigated_or_inserted_contents, tab.url);
+  }
 }
 
 }  // namespace
