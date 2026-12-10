@@ -1,0 +1,16 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Accept the dialog on Enter from a Leo input too.
+
+      Brave dialogs use `leo-input` in place of `cr-input`, which the
+      Enter-key handler otherwise ignores.
+    regex:
+      pattern: "(el as CrInputElement).type !== 'search';"
+      replace:
+        "(el as CrInputElement).type !== 'search' || (el as HTMLElement).tagName
+        === 'LEO-INPUT';"
