@@ -52,12 +52,18 @@ class ShieldsSettingsOrigin {
   // Returns the key of the outermost page that contains `frame`.
   static ShieldsSettingsOrigin ForFrame(content::RenderFrameHost& frame);
 
+  // Returns the fixed key for the document `handle` is committing. Call from
+  // ReadyToCommit onward for outermost main-frame cross-document navigations,
+  // excluding page activations. May precede our ReadyToCommit observer.
+  static ShieldsSettingsOrigin ForCommittingDocument(
+      content::NavigationHandle& handle);
+
   // Returns the origin URL to pass to Shields settings lookups. An empty URL
   // means the profile defaults apply.
   const GURL& GetURL() const { return url_; }
 
-  // Lifecycle hooks. Only BraveShieldsWebContentsObserver can create the pass
-  // key, so nothing else can write the stored keys.
+  // Lifecycle hooks. Only BraveShieldsWebContentsObserver can capture opener
+  // values or install document values.
   using ObserverPassKey = base::PassKey<BraveShieldsWebContentsObserver>;
 
   // Gives a new tab's initial empty document the opener page's key as its key
@@ -78,8 +84,8 @@ class ShieldsSettingsOrigin {
                                   content::NavigationHandle& handle,
                                   content::RenderFrameHost& current_frame_host);
 
-  // Sets the values on a new RenderFrameHost before its document can make
-  // requests.
+  // Caches the committing document's values on the navigation and installs
+  // them on a new RenderFrameHost before its document can make requests.
   static void OnReadyToCommitNavigation(ObserverPassKey,
                                         content::NavigationHandle* handle);
 
@@ -96,6 +102,9 @@ class ShieldsSettingsOrigin {
   // A document's key and its navigation's opener value.
   struct DocumentValues;
 
+  // The immutable commit values stored on a NavigationHandle.
+  struct NavigationCommitSettingsOrigin;
+
   // Takes `origin` as is. Callers check that it can be a key.
   explicit ShieldsSettingsOrigin(const url::Origin& origin);
 
@@ -108,6 +117,10 @@ class ShieldsSettingsOrigin {
   // its NavigationEntry, otherwise the key for its URL and the opener value
   // `OnNavigationCreated()` recorded.
   static DocumentValues ForCommit(content::NavigationHandle& handle);
+
+  // Returns the navigation-owned snapshot, computing it once on first use.
+  static const DocumentValues& GetOrCreateCommitValues(
+      content::NavigationHandle& handle);
 
   GURL url_;
 };

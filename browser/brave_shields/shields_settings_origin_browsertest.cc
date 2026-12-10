@@ -11,6 +11,7 @@
 #include <utility>
 #include <vector>
 
+#include "base/callback_list.h"
 #include "base/containers/map_util.h"
 #include "base/files/file_path.h"
 #include "base/functional/callback_helpers.h"
@@ -18,6 +19,7 @@
 #include "base/path_service.h"
 #include "base/test/bind.h"
 #include "base/test/run_until.h"
+#include "brave/browser/brave_shields/brave_shields_web_contents_observer.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/prefs/session_startup_pref.h"
 #include "chrome/browser/renderer_context_menu/render_view_context_menu_test_util.h"
@@ -32,6 +34,7 @@
 #include "content/public/browser/navigation_controller.h"
 #include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/navigation_entry_restore_context.h"
+#include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/reload_type.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
@@ -97,6 +100,35 @@ class NavigationOrderRecorder : public content::WebContentsObserver {
 
  private:
   std::vector<std::string> events_;
+};
+
+class ReusedFrameCommitObserver : public content::WebContentsObserver {
+ public:
+  ReusedFrameCommitObserver(content::WebContents* contents,
+                            const GURL& initial_key,
+                            const GURL& destination)
+      : WebContentsObserver(contents),
+        initial_key_(initial_key),
+        destination_(destination) {}
+
+  bool observed() const { return observed_; }
+
+  void ReadyToCommitNavigation(content::NavigationHandle* handle) override {
+    ASSERT_EQ(destination_, handle->GetURL());
+    content::RenderFrameHost* frame = handle->GetRenderFrameHost();
+    ASSERT_EQ(handle->GetPreviousRenderFrameHostId(), frame->GetGlobalId());
+    EXPECT_EQ(initial_key_, KeyOf(frame));
+    EXPECT_EQ(url::Origin::Create(destination_).GetURL(),
+              ShieldsSettingsOrigin::ForCommittingDocument(*handle).GetURL());
+    // Reading the committing key must preserve the initial document's key.
+    EXPECT_EQ(initial_key_, KeyOf(frame));
+    observed_ = true;
+  }
+
+ private:
+  const GURL initial_key_;
+  const GURL destination_;
+  bool observed_ = false;
 };
 
 // Returns the session data that `entry` saves under `key`, after a round trip
@@ -1001,6 +1033,26 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   ASSERT_TRUE(
       content::NavigateToURLFromRenderer(tab, GURL("about:blank?self")));
   EXPECT_EQ(Site("a.com"), KeyOf(tab));
+}
+
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       CommittingKeyBeforeObserverOnReusedFrame) {
+  NavigateTo(Page("a.com"));
+  const GURL destination = Page("c.com");
+  std::unique_ptr<ReusedFrameCommitObserver> observer;
+  // Register before tab helpers so the accessor runs before Brave's observer.
+  auto subscription = content::RegisterWebContentsCreationCallback(
+      base::BindLambdaForTesting([&](content::WebContents* contents) {
+        ASSERT_FALSE(observer);
+        ASSERT_FALSE(
+            BraveShieldsWebContentsObserver::FromWebContents(contents));
+        observer = std::make_unique<ReusedFrameCommitObserver>(
+            contents, Site("a.com"), destination);
+      }));
+  auto* tab = MiddleClickLinkTo(web_contents(), destination);
+  ASSERT_TRUE(observer);
+  EXPECT_TRUE(observer->observed());
+  EXPECT_EQ(Site("c.com"), KeyOf(tab));
 }
 
 // History
