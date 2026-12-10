@@ -11,8 +11,9 @@ import { getLocale, formatLocale } from '$web-common/locale'
 
 // Components
 import { Header } from '../header/header'
-import { ActionButton } from './action_button/action_button'
+import { ActionButton } from './components/action_button/action_button'
 import { AddFunds } from '../add_funds/add_funds'
+import { RewardsCardMoreMenu } from './components/rewards_card_more_menu/rewards_card_more_menu'
 
 // Styles
 import { CardSlot, DetailsHeader, DetailsPane } from '../../card_hub.style'
@@ -45,151 +46,158 @@ export const RewardsCardDetails = (props: Props) => {
 
   // State
   const [showAddFunds, setShowAddFunds] = React.useState(false)
+  const [showMoreMenu, setShowMoreMenu] = React.useState(false)
 
   if (showAddFunds) {
     return <AddFunds onClose={() => setShowAddFunds(false)} />
   }
 
   return (
-    <DetailsPane $visible={visible}>
-      <DetailsHeader>
-        <Header
-          title={title}
-          onBack={onBack}
-        />
-      </DetailsHeader>
-      <Column
-        width='100%'
-        padding='0 16px 16px 16px'
-        gap='16px'
-      >
-        <CardSlot ref={slotRef} />
-        <Row
+    <>
+      <DetailsPane $visible={visible}>
+        <DetailsHeader>
+          <Header
+            title={title}
+            onBack={onBack}
+          />
+        </DetailsHeader>
+        <Column
           width='100%'
-          padding='0 16px'
-          justifyContent='space-between'
+          padding='0 16px 16px 16px'
+          gap='16px'
         >
-          <ActionButton
-            icon='plus-add'
-            label={getLocale(S.BRAVE_WALLET_ADD_FUNDS)}
-            onClick={() => setShowAddFunds(true)}
-          />
-          <ActionButton
-            icon='credit-card'
-            label={getLocale(S.BRAVE_WALLET_NEW_CARD)}
-            onClick={() => {}}
-          />
-          <ActionButton
-            icon='file-text'
-            label={getLocale(S.BRAVE_WALLET_ACTIVITY)}
-            onClick={() => {}}
-          />
-          <ActionButton
-            icon='more-horizontal'
-            label={getLocale(S.BRAVE_WALLET_BUTTON_MORE)}
-            onClick={() => {}}
-          />
-        </Row>
-        <BoxContainer width='100%'>
-          <DetailsButton>
-            <Row
-              gap='8px'
-              width='unset'
-            >
-              <IconBubble>
-                <Icon name='product-bat-color' />
-              </IconBubble>
-              <Column alignItems='flex-start'>
-                <Text
-                  variant='default.semibold'
-                  textColor='primary'
-                >
-                  {formatLocale(S.BRAVE_WALLET_EARNINGS, {
-                    $1: (content) => (
-                      <Text
-                        variant='default.regular'
-                        textColor='tertiary'
-                      >
-                        {content}
-                      </Text>
-                    ),
-                    $2: earningsMonth,
-                  })}
-                </Text>
-                <Text
-                  variant='small.regular'
-                  textColor='tertiary'
-                >
-                  {getLocale(S.BRAVE_WALLET_INTEREST_PLUS_CASHBACK).replace(
-                    '$1',
-                    monthlyBATEarned,
-                  )}
-                </Text>
-              </Column>
-            </Row>
-            <Text
-              variant='default.semibold'
-              textColor='primary'
-            >
-              {monthlyFiatEarned}
-            </Text>
-          </DetailsButton>
-          <DetailsButton>
-            <Row
-              gap='8px'
-              width='unset'
-            >
-              <IconBubble>
-                <Icon name='product-brave-wallet' />
-              </IconBubble>
-              <Column alignItems='flex-start'>
-                <Text
-                  variant='default.semibold'
-                  textColor='primary'
-                >
-                  {getLocale(S.BRAVE_WALLET_SPENDING)}
-                </Text>
-                <Text
-                  variant='small.regular'
-                  textColor='tertiary'
-                >
-                  {getLocale(S.BRAVE_WALLET_THIS_MONTH)}
-                </Text>
-              </Column>
-            </Row>
-            <Text
-              variant='default.semibold'
-              textColor='primary'
-            >
-              {monthlySpending}
-            </Text>
-          </DetailsButton>
-          <DetailsButton>
-            <Row
-              gap='8px'
-              width='unset'
-            >
-              <IconBubble>
-                <Icon name='credit-card' />
-              </IconBubble>
-              <Column alignItems='flex-start'>
-                <Text
-                  variant='default.semibold'
-                  textColor='primary'
-                >
-                  {getLocale(S.BRAVE_WALLET_GET_PHYSICAL_CARD)}
-                </Text>
-                <Text
-                  variant='small.regular'
-                  textColor='tertiary'
-                >
-                  {getLocale(S.BRAVE_WALLET_USE_IN_STORES_AND_ATMS)}
-                </Text>
-              </Column>
-            </Row>
-          </DetailsButton>
-        </BoxContainer>
-      </Column>
-    </DetailsPane>
+          <CardSlot ref={slotRef} />
+          <Row
+            width='100%'
+            padding='0 16px'
+            justifyContent='space-between'
+          >
+            <ActionButton
+              icon='plus-add'
+              label={getLocale(S.BRAVE_WALLET_ADD_FUNDS)}
+              onClick={() => setShowAddFunds(true)}
+            />
+            <ActionButton
+              icon='credit-card'
+              label={getLocale(S.BRAVE_WALLET_NEW_CARD)}
+              onClick={() => {}}
+            />
+            <ActionButton
+              icon='file-text'
+              label={getLocale(S.BRAVE_WALLET_ACTIVITY)}
+              onClick={() => {}}
+            />
+            <ActionButton
+              icon='more-horizontal'
+              label={getLocale(S.BRAVE_WALLET_BUTTON_MORE)}
+              onClick={() => setShowMoreMenu(true)}
+            />
+          </Row>
+          <BoxContainer width='100%'>
+            <DetailsButton>
+              <Row
+                gap='8px'
+                width='unset'
+              >
+                <IconBubble>
+                  <Icon name='product-bat-color' />
+                </IconBubble>
+                <Column alignItems='flex-start'>
+                  <Text
+                    variant='default.semibold'
+                    textColor='primary'
+                  >
+                    {formatLocale(S.BRAVE_WALLET_EARNINGS, {
+                      $1: (content) => (
+                        <Text
+                          variant='default.regular'
+                          textColor='tertiary'
+                        >
+                          {content}
+                        </Text>
+                      ),
+                      $2: earningsMonth,
+                    })}
+                  </Text>
+                  <Text
+                    variant='small.regular'
+                    textColor='tertiary'
+                  >
+                    {getLocale(S.BRAVE_WALLET_INTEREST_PLUS_CASHBACK).replace(
+                      '$1',
+                      monthlyBATEarned,
+                    )}
+                  </Text>
+                </Column>
+              </Row>
+              <Text
+                variant='default.semibold'
+                textColor='primary'
+              >
+                {monthlyFiatEarned}
+              </Text>
+            </DetailsButton>
+            <DetailsButton>
+              <Row
+                gap='8px'
+                width='unset'
+              >
+                <IconBubble>
+                  <Icon name='product-brave-wallet' />
+                </IconBubble>
+                <Column alignItems='flex-start'>
+                  <Text
+                    variant='default.semibold'
+                    textColor='primary'
+                  >
+                    {getLocale(S.BRAVE_WALLET_SPENDING)}
+                  </Text>
+                  <Text
+                    variant='small.regular'
+                    textColor='tertiary'
+                  >
+                    {getLocale(S.BRAVE_WALLET_THIS_MONTH)}
+                  </Text>
+                </Column>
+              </Row>
+              <Text
+                variant='default.semibold'
+                textColor='primary'
+              >
+                {monthlySpending}
+              </Text>
+            </DetailsButton>
+            <DetailsButton>
+              <Row
+                gap='8px'
+                width='unset'
+              >
+                <IconBubble>
+                  <Icon name='credit-card' />
+                </IconBubble>
+                <Column alignItems='flex-start'>
+                  <Text
+                    variant='default.semibold'
+                    textColor='primary'
+                  >
+                    {getLocale(S.BRAVE_WALLET_GET_PHYSICAL_CARD)}
+                  </Text>
+                  <Text
+                    variant='small.regular'
+                    textColor='tertiary'
+                  >
+                    {getLocale(S.BRAVE_WALLET_USE_IN_STORES_AND_ATMS)}
+                  </Text>
+                </Column>
+              </Row>
+            </DetailsButton>
+          </BoxContainer>
+        </Column>
+      </DetailsPane>
+      <RewardsCardMoreMenu
+        isOpen={showMoreMenu}
+        onClose={() => setShowMoreMenu(false)}
+      />
+    </>
   )
 }

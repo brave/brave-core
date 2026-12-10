@@ -525,6 +525,7 @@ leo_icons_sources = [
   "sort-desc.svg",
   "sparkles-off.svg",
   "sparkles.svg",
+  "speed.svg",
   "stack.svg",
   "star-outline.svg",
   "startpage-color.svg",
@@ -669,7 +670,6 @@ if (enable_speedreader) {
     "readermode-sans.svg",
     "readermode-serif.svg",
     "rewind-outline.svg",
-    "speed.svg",
   ]
 }
 
