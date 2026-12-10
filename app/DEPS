@@ -34,7 +34,6 @@ include_rules += [
   "+components/heap_profiling/in_process/heap_profiler_parameters.h",
   "+components/history/core/browser/features.h",
   "+components/history_clusters/core/features.h",
-  "+components/history_clusters/core/on_device_clustering_features.h",
   "+components/multistep_filter/core/features.h",
   "+components/private_ai/features.h",
   "+components/lens/lens_features.h",
