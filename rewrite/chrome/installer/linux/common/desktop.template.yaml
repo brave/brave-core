@@ -1,0 +1,17 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Mark launches through the desktop entry with --source-desktop-entry.
+
+      xdg-open opens links from other apps through the default browser's
+      desktop entry. The switch tells those launches apart from URLs typed in a
+      terminal, so that Mini Brave can open links from other apps on Linux, as
+      `--single-argument` does on Windows. Only the main entry takes URLs.
+    regex:
+      re_pattern: '^Exec=@@desktop_exec %U$'
+      re_flags: [MULTILINE]
+      replace: 'Exec=@@desktop_exec --source-desktop-entry %U'

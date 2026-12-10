@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "base/command_line.h"
+#include "base/files/file_path.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/values.h"
@@ -21,6 +22,7 @@
 #include "brave/browser/ui/toolbar/brave_app_menu_model.h"
 #include "brave/browser/ui/views/mini_brave/mini_brave_profile_button.h"
 #include "brave/browser/ui/views/toolbar/brave_toolbar_view.h"
+#include "brave/components/constants/brave_switches.h"
 #include "build/build_config.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/browser_process.h"
@@ -539,5 +541,31 @@ IN_PROC_BROWSER_TEST_F(MiniBraveBrowserTest, WindowsShellLinkOpensMini) {
       MaybeOpenCommandLineUrlInMiniBrave(browser()->GetProfile(), typed_url));
 }
 #endif  // BUILDFLAG(IS_WIN)
+
+#if BUILDFLAG(IS_LINUX)
+IN_PROC_BROWSER_TEST_F(MiniBraveBrowserTest, DesktopEntryLinkOpensMini) {
+  base::CommandLine command_line(base::FilePath("brave"));
+  command_line.AppendSwitch(switches::kSourceDesktopEntry);
+  command_line.AppendArg(GetTestUrl().spec());
+  const size_t browser_count = GetBrowserCount();
+
+  EXPECT_TRUE(MaybeOpenCommandLineUrlInMiniBrave(browser()->GetProfile(),
+                                                 command_line));
+  EXPECT_EQ(browser_count + 1, GetBrowserCount());
+
+  // A URL typed in a terminal opens the regular way.
+  base::CommandLine typed_url(base::FilePath("brave"));
+  typed_url.AppendArg(GetTestUrl().spec());
+  EXPECT_FALSE(
+      MaybeOpenCommandLineUrlInMiniBrave(browser()->GetProfile(), typed_url));
+
+  // Opening Brave from the app menu goes through the desktop entry too, but
+  // without a URL.
+  base::CommandLine app_menu(base::FilePath("brave"));
+  app_menu.AppendSwitch(switches::kSourceDesktopEntry);
+  EXPECT_FALSE(
+      MaybeOpenCommandLineUrlInMiniBrave(browser()->GetProfile(), app_menu));
+}
+#endif  // BUILDFLAG(IS_LINUX)
 
 }  // namespace mini_brave

@@ -32,8 +32,6 @@ Non-goals (v1)
 - Opening links inside Brave in Mini Brave (e.g. a modifier-click).
 - Picking which window or profile to move to.
 - Android / iOS.
-- Linux handoff detection: Linux has no reliable signal, so external links keep
-  today's behavior there. The hotkey still works on Linux.
 - P3A metrics.
 
 ## 3. User experience
@@ -42,8 +40,13 @@ Non-goals (v1)
 
 | Entry point           | macOS | Windows | Linux                        |
 | --------------------- | ----- | ------- | ---------------------------- |
-| Link from another app | Yes   | Yes     | No (v1)                      |
+| Link from another app | Yes   | Yes     | Yes (through xdg-open)       |
 | Global hotkey         | Yes   | Yes     | Yes (XDG portal; may prompt) |
+
+- On Linux, a link counts as coming from another app when it arrives through
+  Brave's desktop entry, which is how xdg-open and the desktop's link handling
+  open the default browser. Apps that run the browser directly (`$BROWSER`,
+  `x-www-browser`) and URLs typed in a terminal keep today's behavior.
 
 - The profile used is the one picked from the profile button (§3.9). Until one
   is picked, it is the same one external links use today (last used). Mini
@@ -306,8 +309,8 @@ Showing that in settings is a follow-up.
 
 ## 7. Success criteria
 
-- Links from Mail, Slack, etc. open in a mini window on macOS and Windows,
-  whether Brave is already running or cold-starting.
+- Links from Mail, Slack, etc. open in a mini window on macOS, Windows and
+  Linux, whether Brave is already running or cold-starting.
 - Promotion keeps the same `WebContents*` and does not start a new navigation.
 - No regressions:
   - Session restore
