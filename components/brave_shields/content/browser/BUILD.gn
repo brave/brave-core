@@ -61,3 +61,17 @@ static_library("browser") {
     "//url",
   ]
 }
+
+source_set("unit_tests") {
+  testonly = true
+
+  sources = [ "shields_settings_origin_unittest.cc" ]
+
+  deps = [
+    ":browser",
+    "//content/public/browser",
+    "//content/test:test_support",
+    "//testing/gtest",
+    "//url",
+  ]
+}
