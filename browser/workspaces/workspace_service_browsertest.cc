@@ -20,13 +20,21 @@
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/desktop_browser_window_capabilities.h"
 #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
+#include "chrome/browser/ui/tabs/tab_group_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/sessions/core/session_id.h"
+#include "components/tab_groups/tab_group_color.h"
+#include "components/tab_groups/tab_group_id.h"
+#include "components/tab_groups/tab_group_visual_data.h"
+#include "components/tabs/public/tab_group.h"
+#include "content/public/browser/navigation_controller.h"
+#include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
+#include "net/test/embedded_test_server/embedded_test_server.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "ui/base/base_window.h"
 #include "url/gurl.h"
@@ -54,6 +62,64 @@ class WorkspaceServiceBrowserTest : public InProcessBrowserTest {
 
   bool IsVisible(BrowserWindowInterface* window) {
     return window->GetWindow()->IsVisible();
+  }
+
+  // Runs every task posted so far, such as the ones OnBrowserClosed() posts.
+  void FlushPostedTasks() {
+    base::RunLoop run_loop;
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE, run_loop.QuitClosure());
+    run_loop.Run();
+  }
+
+  // Expects |window| to lead back to the unmanaged window |unmanaged_id|.
+  // Call through ASSERT_NO_FATAL_FAILURE.
+  void ExpectLeadsBackTo(WorkspaceService* workspaces,
+                         BrowserWindowInterface* window,
+                         SessionID unmanaged_id) {
+    std::optional<SessionID> way_back =
+        workspaces->GetUnmanagedWindowFor(window->GetSessionID());
+    ASSERT_TRUE(way_back.has_value())
+        << "The space lost its way back to its unmanaged window";
+    EXPECT_EQ(*way_back, unmanaged_id)
+        << "The space leads back to the wrong window";
+  }
+
+  // Opens space A from |unmanaged_window|, then space B from A. That leaves B
+  // on screen, the other two put away, and both spaces leading back to
+  // |unmanaged_window|. Call through ASSERT_NO_FATAL_FAILURE.
+  void OpenTwoSpaces(WorkspaceService* workspaces,
+                     BrowserWindowInterface* unmanaged_window,
+                     base::Uuid* a_id,
+                     BrowserWindowInterface** a_window,
+                     BrowserWindowInterface** b_window) {
+    WorkspaceMetadata a =
+        workspaces->CreateWorkspaceInWindow("A", unmanaged_window);
+    *a_id = a.id;
+    *a_window = WindowFor(a.id);
+    ASSERT_TRUE(*a_window);
+    WorkspaceMetadata b = workspaces->CreateWorkspaceInWindow("B", *a_window);
+    *b_window = WindowFor(b.id);
+    ASSERT_TRUE(*b_window);
+    ASSERT_FALSE(IsVisible(*a_window));
+    ASSERT_NO_FATAL_FAILURE(ExpectLeadsBackTo(
+        workspaces, *b_window, unmanaged_window->GetSessionID()));
+  }
+
+  // Expects the unmanaged window |unmanaged_id| to still be open and not
+  // closing, with |b_window| on screen and still leading back to it. Call
+  // through ASSERT_NO_FATAL_FAILURE.
+  void ExpectUnmanagedWindowKept(WorkspaceService* workspaces,
+                                 SessionID unmanaged_id,
+                                 BrowserWindowInterface* b_window) {
+    BrowserWindowInterface* unmanaged_window =
+        BrowserWindowInterface::FromSessionID(unmanaged_id);
+    ASSERT_TRUE(unmanaged_window) << "The unmanaged window was closed";
+    EXPECT_FALSE(unmanaged_window->capabilities()->IsAttemptingToCloseBrowser())
+        << "The unmanaged window started closing";
+    EXPECT_TRUE(IsVisible(b_window));
+    ASSERT_NO_FATAL_FAILURE(
+        ExpectLeadsBackTo(workspaces, b_window, unmanaged_id));
   }
 
  private:
@@ -157,11 +223,8 @@ IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
   EXPECT_TRUE(IsVisible(browser()))
       << "The window asking was hidden for a space it cannot have";
   EXPECT_TRUE(IsVisible(workspace_window));
-  EXPECT_EQ(service()
-                ->GetUnmanagedWindowFor(workspace_window->GetSessionID())
-                .value_or(SessionID::InvalidValue()),
-            other_window->GetSessionID())
-      << "The space lost its way back to the window it was opened from";
+  ASSERT_NO_FATAL_FAILURE(ExpectLeadsBackTo(service(), workspace_window,
+                                            other_window->GetSessionID()));
 }
 
 // Closing the last tab of a space closes its window. That must not be read as
@@ -272,6 +335,109 @@ IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
       << "Switching away from a space should have written its tabs";
 }
 
+// A space with no window open is rebuilt from disk when switched to. Its tabs
+// come back as they were saved: in order, with the same active tab, pinned
+// state, history and group, and without the blank tab the new window starts
+// with.
+IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
+                       ReopeningAClosedSpaceRestoresItsTabs) {
+  ASSERT_TRUE(embedded_test_server()->Start());
+  const GURL pinned_url = embedded_test_server()->GetURL("/title1.html");
+  const GURL back_url = embedded_test_server()->GetURL("/title2.html");
+  const GURL forward_url = embedded_test_server()->GetURL("/title3.html");
+  const GURL grouped_url = embedded_test_server()->GetURL("/simple.html");
+
+  WorkspaceService* workspaces = service();
+  ASSERT_TRUE(workspaces);
+  WorkspaceMetadata workspace =
+      workspaces->CreateWorkspaceInWindow("Work", browser());
+  BrowserWindowInterface* workspace_window = WindowFor(workspace.id);
+  ASSERT_TRUE(workspace_window);
+  TabStripModel* tabs = workspace_window->GetTabStripModel();
+  ASSERT_EQ(tabs->count(), 1);
+
+  // Tab 0: pinned.
+  ASSERT_TRUE(content::NavigateToURL(tabs->GetWebContentsAt(0), pinned_url));
+  tabs->SetTabPinned(0, true);
+
+  // Tab 1: two entries, with the earlier one current, so the saved index is
+  // not simply the last entry.
+  content::WebContents* history_tab = chrome::AddAndReturnTabAt(
+      workspace_window, back_url, /*index=*/-1, /*foreground=*/false);
+  ASSERT_TRUE(content::WaitForLoadStop(history_tab));
+  ASSERT_TRUE(content::NavigateToURL(history_tab, forward_url));
+  history_tab->GetController().GoBack();
+  ASSERT_TRUE(content::WaitForLoadStop(history_tab));
+
+  // Tab 2: in a named, colored group.
+  content::WebContents* grouped_tab = chrome::AddAndReturnTabAt(
+      workspace_window, grouped_url, /*index=*/-1, /*foreground=*/false);
+  ASSERT_TRUE(content::WaitForLoadStop(grouped_tab));
+  tab_groups::TabGroupId group = tabs->AddToNewGroup({2});
+  tabs->ChangeTabGroupVisuals(
+      group, tab_groups::TabGroupVisualData(
+                 u"Group", tab_groups::TabGroupColorId::kBlue));
+
+  // The middle tab is active, so neither end of the strip is assumed.
+  tabs->ActivateTabAt(1);
+  ASSERT_EQ(tabs->count(), 3);
+
+  // Switching away saves the space. Closing its window then leaves only what
+  // is on disk; the close saves it again, to the same effect.
+  workspaces->SwitchWindowToUnmanaged(workspace_window);
+  ui_test_utils::BrowserDestroyedObserver destroyed(workspace_window);
+  tabs->CloseAllTabs();
+  destroyed.Wait();
+  ASSERT_FALSE(workspaces->GetWindowForWorkspace(workspace.id));
+
+  // The read is queued behind the writes, on the same sequence, so it sees
+  // them.
+  workspaces->SwitchWindowToWorkspace(workspace.id, browser());
+  ASSERT_TRUE(base::test::RunUntil([&] { return WindowFor(workspace.id); }))
+      << "The space was not reopened from disk";
+  BrowserWindowInterface* restored_window = WindowFor(workspace.id);
+  EXPECT_TRUE(IsVisible(restored_window));
+  TabStripModel* restored = restored_window->GetTabStripModel();
+
+  // Restored tabs may not have loaded yet, so read what the navigation
+  // controller holds rather than what has been committed.
+  auto current_url = [&](int index) {
+    content::NavigationController& controller =
+        restored->GetWebContentsAt(index)->GetController();
+    return controller.GetEntryAtIndex(controller.GetCurrentEntryIndex())
+        ->GetURL();
+  };
+
+  ASSERT_EQ(restored->count(), 3)
+      << "Tabs were lost, or the new window's blank tab was left behind";
+  EXPECT_EQ(current_url(0), pinned_url);
+  EXPECT_EQ(current_url(1), back_url);
+  EXPECT_EQ(current_url(2), grouped_url);
+
+  EXPECT_TRUE(restored->IsTabPinned(0));
+  EXPECT_FALSE(restored->IsTabPinned(1));
+  EXPECT_FALSE(restored->IsTabPinned(2));
+
+  EXPECT_EQ(restored->active_index(), 1);
+
+  content::NavigationController& history =
+      restored->GetWebContentsAt(1)->GetController();
+  ASSERT_EQ(history.GetEntryCount(), 2);
+  EXPECT_EQ(history.GetCurrentEntryIndex(), 0);
+  EXPECT_EQ(history.GetEntryAtIndex(1)->GetURL(), forward_url);
+
+  EXPECT_FALSE(restored->GetTabGroupForTab(1).has_value());
+  std::optional<tab_groups::TabGroupId> restored_group =
+      restored->GetTabGroupForTab(2);
+  ASSERT_TRUE(restored_group.has_value());
+  const TabGroup* restored_tab_group =
+      restored->group_model()->GetTabGroup(*restored_group);
+  ASSERT_TRUE(restored_tab_group);
+  EXPECT_EQ(restored_tab_group->visual_data()->title(), u"Group");
+  EXPECT_EQ(restored_tab_group->visual_data()->color(),
+            tab_groups::TabGroupColorId::kBlue);
+}
+
 // Deleting a space always takes its window with it. A workspace window left
 // open after being unbound is saved by nobody -- it is excluded from
 // Chromium's session restore, and unbinding drops the service as its saver --
@@ -318,48 +484,24 @@ IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
 // were opened from it -- so it must stay, along with that space's way back.
 IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
                        DeletingAHiddenSpaceKeepsItsUnmanagedWindow) {
-  // Held from the start, like the windows below: nothing here should close
-  // browser(), but if it did, service() would read a destroyed window.
+  // Held from the start: nothing here should close browser(), but if it did,
+  // service() would read a destroyed window.
   WorkspaceService* workspaces = service();
   ASSERT_TRUE(workspaces);
-  BrowserWindowInterface* unmanaged_window = browser();
-  const SessionID unmanaged_id = unmanaged_window->GetSessionID();
-
-  // Unmanaged -> A -> B. The unmanaged window and A are put away, and both
-  // spaces lead back to the unmanaged window.
-  WorkspaceMetadata a =
-      workspaces->CreateWorkspaceInWindow("A", unmanaged_window);
-  BrowserWindowInterface* a_window = WindowFor(a.id);
-  ASSERT_TRUE(a_window);
-  WorkspaceMetadata b = workspaces->CreateWorkspaceInWindow("B", a_window);
-  BrowserWindowInterface* b_window = WindowFor(b.id);
-  ASSERT_TRUE(b_window);
-  ASSERT_FALSE(IsVisible(a_window));
-  ASSERT_EQ(workspaces->GetUnmanagedWindowFor(b_window->GetSessionID())
-                .value_or(SessionID::InvalidValue()),
-            unmanaged_id);
+  const SessionID unmanaged_id = browser()->GetSessionID();
+  base::Uuid a_id;
+  BrowserWindowInterface* a_window = nullptr;
+  BrowserWindowInterface* b_window = nullptr;
+  ASSERT_NO_FATAL_FAILURE(
+      OpenTwoSpaces(workspaces, browser(), &a_id, &a_window, &b_window));
 
   ui_test_utils::BrowserDestroyedObserver a_destroyed(a_window);
-  workspaces->DeleteWorkspace(a.id);
+  workspaces->DeleteWorkspace(a_id);
   a_destroyed.Wait();
+  FlushPostedTasks();
 
-  // Anything OnBrowserClosed() posted for A runs before this task does.
-  base::RunLoop run_loop;
-  base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
-      FROM_HERE, run_loop.QuitClosure());
-  run_loop.Run();
-
-  BrowserWindowInterface* still_open =
-      BrowserWindowInterface::FromSessionID(unmanaged_id);
-  ASSERT_TRUE(still_open)
-      << "Deleting a hidden space closed the unmanaged window";
-  EXPECT_FALSE(still_open->capabilities()->IsAttemptingToCloseBrowser())
-      << "Deleting a hidden space started closing the unmanaged window";
-  EXPECT_TRUE(IsVisible(b_window));
-  EXPECT_EQ(workspaces->GetUnmanagedWindowFor(b_window->GetSessionID())
-                .value_or(SessionID::InvalidValue()),
-            unmanaged_id)
-      << "The space on screen lost its way back to the unmanaged window";
+  ASSERT_NO_FATAL_FAILURE(
+      ExpectUnmanagedWindowKept(workspaces, unmanaged_id, b_window));
 }
 
 // A hidden space losing its last tab, say to an extension, closes its window
@@ -370,41 +512,22 @@ IN_PROC_BROWSER_TEST_F(WorkspaceServiceBrowserTest,
                        AHiddenSpaceLosingItsLastTabLeavesTheScreenAlone) {
   WorkspaceService* workspaces = service();
   ASSERT_TRUE(workspaces);
-  BrowserWindowInterface* unmanaged_window = browser();
-  const SessionID unmanaged_id = unmanaged_window->GetSessionID();
-
-  // Unmanaged -> A -> B, as above.
-  WorkspaceMetadata a =
-      workspaces->CreateWorkspaceInWindow("A", unmanaged_window);
-  BrowserWindowInterface* a_window = WindowFor(a.id);
-  ASSERT_TRUE(a_window);
-  WorkspaceMetadata b = workspaces->CreateWorkspaceInWindow("B", a_window);
-  BrowserWindowInterface* b_window = WindowFor(b.id);
-  ASSERT_TRUE(b_window);
-  ASSERT_FALSE(IsVisible(a_window));
+  const SessionID unmanaged_id = browser()->GetSessionID();
+  base::Uuid a_id;
+  BrowserWindowInterface* a_window = nullptr;
+  BrowserWindowInterface* b_window = nullptr;
+  ASSERT_NO_FATAL_FAILURE(
+      OpenTwoSpaces(workspaces, browser(), &a_id, &a_window, &b_window));
 
   ui_test_utils::BrowserDestroyedObserver a_destroyed(a_window);
   a_window->GetTabStripModel()->CloseAllTabs();
   a_destroyed.Wait();
+  FlushPostedTasks();
 
-  // Anything OnBrowserClosed() posted for A runs before this task does.
-  base::RunLoop run_loop;
-  base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
-      FROM_HERE, run_loop.QuitClosure());
-  run_loop.Run();
-
-  BrowserWindowInterface* still_open =
-      BrowserWindowInterface::FromSessionID(unmanaged_id);
-  ASSERT_TRUE(still_open) << "The unmanaged window was closed";
-  EXPECT_FALSE(still_open->capabilities()->IsAttemptingToCloseBrowser())
-      << "The unmanaged window started closing";
-  EXPECT_FALSE(IsVisible(still_open))
+  ASSERT_NO_FATAL_FAILURE(
+      ExpectUnmanagedWindowKept(workspaces, unmanaged_id, b_window));
+  EXPECT_FALSE(IsVisible(BrowserWindowInterface::FromSessionID(unmanaged_id)))
       << "The unmanaged window was shown on top of the space on screen";
-  EXPECT_TRUE(IsVisible(b_window));
-  EXPECT_EQ(workspaces->GetUnmanagedWindowFor(b_window->GetSessionID())
-                .value_or(SessionID::InvalidValue()),
-            unmanaged_id)
-      << "The space on screen lost its way back to the unmanaged window";
 }
 
 // Confirming a deletion answers anything closing the window would ask, so a
