@@ -1741,6 +1741,53 @@ struct ERC20BalanceResult {
   string? balance;
 };
 
+enum EvmSimulationAssetKind {
+  kNative,
+  kErc20,
+  kErc721,
+  kErc1155,
+};
+
+// Net change of one asset for the simulated account.
+struct EvmSimulationBalanceChange {
+  EvmSimulationAssetKind kind;
+  // Empty for the native asset.
+  string contract_address;
+  // Hex. Only set for kErc721 and kErc1155.
+  string token_id;
+  // Hex magnitude in base units.
+  string amount;
+  bool is_incoming;
+};
+
+enum EvmSimulationApprovalKind {
+  kErc20,
+  kErc721,
+  kApprovalForAll,
+};
+
+// Final approval state granted by the simulated account.
+struct EvmSimulationApproval {
+  EvmSimulationApprovalKind kind;
+  string contract_address;
+  string spender;
+  // Hex. Only set for kErc721.
+  string token_id;
+  // Hex. Only set for kErc20; zero is a revoke.
+  string amount;
+  // Only meaningful for kApprovalForAll; false is a revoke.
+  bool approved;
+};
+
+struct EvmSimulationResult {
+  // Whether the transaction would succeed.
+  bool success;
+  // Revert message, if it would fail.
+  string revert_reason;
+  array<EvmSimulationBalanceChange> balance_changes;
+  array<EvmSimulationApproval> approvals;
+};
+
 struct SPLTokenAmount {
   string mint;
   string amount;
@@ -3875,9 +3922,15 @@ struct SolanaSimulationResponse {
   array<BlowfishSolanaStateChange> expected_state_changes;
 };
 
-// Implements transaction and message scanning functionality through the
-// Blowfish API.
+// Simulates transactions with eth_simulateV1, and implements transaction and
+// message scanning through the Blowfish API.
 interface SimulationService {
+  // Simulates a pending EVM transaction with eth_simulateV1 on the network's
+  // RPC. Returns kMethodNotFound when the RPC does not support eth_simulateV1.
+  SimulateEvmTransaction(string tx_meta_id) => (EvmSimulationResult? result,
+                                                ProviderError error,
+                                                string error_message);
+
   HasTransactionScanSupport(ChainId chain_id) => (bool result);
 
   HasMessageScanSupport(ChainId chain_id) => (bool result);

@@ -10,6 +10,7 @@
 #include <utility>
 #include <vector>
 
+#include "base/strings/strcat.h"
 #include "base/test/gtest_util.h"
 #include "base/test/values_test_util.h"
 #include "brave/components/brave_wallet/browser/eip1559_transaction.h"
@@ -22,7 +23,6 @@
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/origin.h"
-
 
 namespace brave_wallet {
 
@@ -571,6 +571,109 @@ TEST(SimulationRequestHelperUnitTest, PopulateRecentBlockhashSolana) {
     EXPECT_EQ(parsed_all->tx_datas[0]->recent_blockhash,
               "9sHcv6xwn9YkB8nxTUGKDwPwNnmqVp5oAXxU8Fdkm4J6");
   }
+}
+
+TEST(SimulationRequestHelperUnitTest, EncodeSimulateV1Call) {
+  for (bool eip1559 : {false, true}) {
+    SCOPED_TRACE(eip1559);
+
+    auto call = evm::EncodeSimulateV1Call(*GetCannedScanEVMTransactionParams(
+        eip1559, false, false, std::nullopt));
+    ASSERT_TRUE(call);
+    EXPECT_EQ(*call, base::test::ParseJsonDict(R"({
+      "from": "0xa92D461a9a988A7f11ec285d39783A637Fdd6ba4",
+      "to": "0x3535353535353535353535353535353535353535",
+      "value": "0xde0b6b3a7640000",
+      "data": "0x0a",
+      "gas": "0x5208"
+    })"));
+
+    // Plain sends have no data.
+    call = evm::EncodeSimulateV1Call(
+        *GetCannedScanEVMTransactionParams(eip1559, true, false, std::nullopt));
+    ASSERT_TRUE(call);
+    EXPECT_FALSE(call->contains("data"));
+
+    // Contract deployments have no recipient.
+    call = evm::EncodeSimulateV1Call(
+        *GetCannedScanEVMTransactionParams(eip1559, false, true, std::nullopt));
+    ASSERT_TRUE(call);
+    EXPECT_FALSE(call->contains("to"));
+    EXPECT_EQ(call->FindStr("data"), "0x0a");
+  }
+
+  EXPECT_FALSE(evm::EncodeSimulateV1Call(
+      *GetCannedScanSolanaTransactionParams(std::nullopt)));
+}
+
+TEST(SimulationRequestHelperUnitTest, EncodeSimulateV1ProbedBlock) {
+  constexpr char kAccount[] = "0xd8da6bf26964af9d7eed9e03e53415d37aa96045";
+  constexpr char kAccountWord[] =
+      "000000000000000000000000d8da6bf26964af9d7eed9e03e53415d37aa96045";
+  constexpr char kRouter[] = "0x7a250d5630b4cf539739df2c5dacb4c659f2488d";
+  constexpr char kRouterWord[] =
+      "0000000000000000000000007a250d5630b4cf539739df2c5dacb4c659f2488d";
+  constexpr char kToken[] = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48";
+  constexpr char kNft[] = "0xbc4ca0eda7647a8ab7c2061c2e118a18a936f13d";
+  constexpr char kMultiToken[] = "0x76be3b62873462d2142405439777e971754e8e77";
+  constexpr char kProbeContract[] =
+      "0x00000000000000000000000000000000005714c0";
+  const auto tx_call = base::test::ParseJsonDict(R"({
+      "from": "0xd8da6bf26964af9d7eed9e03e53415d37aa96045",
+      "to": "0x7a250d5630b4cf539739df2c5dacb4c659f2488d"
+    })");
+  auto block = evm::EncodeSimulateV1ProbedBlock(
+      tx_call.Clone(),
+      {{mojom::EvmSimulationAssetKind::kErc20, kToken},
+       {mojom::EvmSimulationAssetKind::kErc20, kToken, 0, kRouter},
+       {mojom::EvmSimulationAssetKind::kErc721, kNft, 0x2a},
+       {mojom::EvmSimulationAssetKind::kErc1155, kMultiToken, 0x1}},
+      kAccount);
+  ASSERT_TRUE(block);
+
+  // The block places the probe contract.
+  const auto* overrides = block->FindDict("stateOverrides");
+  ASSERT_TRUE(overrides);
+  ASSERT_EQ(overrides->size(), 1u);
+  const auto* code = overrides->FindDict(kProbeContract);
+  ASSERT_TRUE(code);
+  EXPECT_TRUE(code->FindStr("code")->starts_with("0x60003560601c"));
+
+  // Each probe calls it with the target followed by the call: balanceOf,
+  // allowance, ownerOf and ERC-1155 balanceOf. They run before and after the
+  // transaction.
+  auto probe = [&](std::initializer_list<std::string_view> data) {
+    return base::DictValue()
+        .Set("from", "0x0000000000000000000000000000000000000000")
+        .Set("to", kProbeContract)
+        .Set("data", base::StrCat(data))
+        .Set("gas", "0x186a0");
+  };
+  base::ListValue probes;
+  probes.Append(probe({kToken, "70a08231", kAccountWord}));
+  probes.Append(probe({kToken, "dd62ed3e", kAccountWord, kRouterWord}));
+  probes.Append(probe(
+      {kNft, "6352211e",
+       "000000000000000000000000000000000000000000000000000000000000002a"}));
+  probes.Append(probe(
+      {kMultiToken, "00fdd58e", kAccountWord,
+       "0000000000000000000000000000000000000000000000000000000000000001"}));
+  auto expected = probes.Clone();
+  expected.Append(tx_call.Clone());
+  for (auto& item : probes) {
+    expected.Append(std::move(item));
+  }
+  EXPECT_EQ(*block->FindList("calls"), expected);
+
+  EXPECT_FALSE(evm::EncodeSimulateV1ProbedBlock(
+      tx_call.Clone(), {{mojom::EvmSimulationAssetKind::kErc20, kToken}},
+      "not an address"));
+  EXPECT_FALSE(evm::EncodeSimulateV1ProbedBlock(
+      tx_call.Clone(), {{mojom::EvmSimulationAssetKind::kErc20, "0x1"}},
+      kAccount));
+  EXPECT_FALSE(evm::EncodeSimulateV1ProbedBlock(
+      tx_call.Clone(), {{mojom::EvmSimulationAssetKind::kNative, ""}},
+      kAccount));
 }
 
 }  // namespace brave_wallet
