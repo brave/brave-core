@@ -17,6 +17,7 @@ source_set("component_updater") {
     "//brave/components/local_ai/buildflags",
     "//chrome/common",
     "//components/component_updater",
+    "//components/performance_manager/scenario_api",
     "//components/prefs",
     "//components/services/patch/content",
     "//components/services/unzip/content",
