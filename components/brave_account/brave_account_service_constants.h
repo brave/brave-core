@@ -24,6 +24,8 @@ inline constexpr base::TimeDelta kWatchdogInterval = base::Seconds(15);
 inline constexpr base::TimeDelta kServiceTokenMaxAge =
     base::Days(6) - base::Minutes(10);
 
+inline constexpr char kWrappingKeyName[] = "wrapping";
+
 }  // namespace brave_account
 
 #endif  // BRAVE_COMPONENTS_BRAVE_ACCOUNT_BRAVE_ACCOUNT_SERVICE_CONSTANTS_H_

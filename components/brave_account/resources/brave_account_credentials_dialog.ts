@@ -98,7 +98,7 @@ export class BraveAccountCredentialsDialogElement extends CrLitElement {
           this.getEmail(),
           blindedMessage,
         )
-      const serializedRecord = this.registration.finish(
+      const { serializedRecord, exportKey } = this.registration.finish(
         serializedResponse,
         this.password,
         this.getEmail(),
@@ -106,6 +106,7 @@ export class BraveAccountCredentialsDialogElement extends CrLitElement {
       await this.browserProxy.authentication.registerStep2(
         encryptedVerificationToken,
         serializedRecord,
+        exportKey,
       )
     } catch (e) {
       showError('register', e)
@@ -119,7 +120,7 @@ export class BraveAccountCredentialsDialogElement extends CrLitElement {
         await this.browserProxy.authentication.resetPasswordStep3(
           blindedMessage,
         )
-      const serializedRecord = this.registration.finish(
+      const { serializedRecord, exportKey } = this.registration.finish(
         serializedResponse,
         this.password,
         this.getEmail(),
@@ -127,6 +128,7 @@ export class BraveAccountCredentialsDialogElement extends CrLitElement {
       await this.browserProxy.authentication.resetPasswordStep4(
         serializedRecord,
         this.getEmail(),
+        exportKey,
       )
     } catch (e) {
       showError('resetPassword', e)
@@ -140,13 +142,14 @@ export class BraveAccountCredentialsDialogElement extends CrLitElement {
         await this.browserProxy.authentication.changePasswordStep3(
           blindedMessage,
         )
-      const serializedRecord = this.registration.finish(
+      const { serializedRecord, exportKey } = this.registration.finish(
         serializedResponse,
         this.password,
         this.getEmail(),
       )
       await this.browserProxy.authentication.changePasswordStep4(
         serializedRecord,
+        exportKey,
       )
     } catch (e) {
       showError('changePassword', e)

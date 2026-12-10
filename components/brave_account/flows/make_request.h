@@ -27,6 +27,7 @@ inline constexpr net::NetworkTrafficAnnotationTag kTrafficAnnotation =
       "and account email address."
       "Verification token for account activation and "
       "serialized cryptographic record for account finalization."
+      "Encrypted key material stored in the account's keyring."
     destination: OTHER
     destination_other: "Brave Account service"
   }

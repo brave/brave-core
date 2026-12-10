@@ -34,8 +34,8 @@ struct UpdateEmailTestCase {
                   base::test::TaskEnvironment& task_environment,
                   BraveAccountService& brave_account_service) {
     AccountStatePrefs account_state_prefs(pref_service);
-    account_state_prefs.SetLoggedIn(kEmailAddress,
-                                    EncryptedAuthenticationToken());
+    account_state_prefs.SetLoggedIn(
+        kEmailAddress, EncryptedAuthenticationToken(), EncryptedWrappingKey());
 
     task_environment.FastForwardBy(kAuthValidatePollInterval -
                                    base::Seconds(1));
