@@ -12,8 +12,10 @@ namespace content {
 class WebContents;
 }  // namespace content
 
-// Attached to a pinned tab's WebContents that must never be tracked or
-// mirrored by SharedPinnedTabService, e.g. the sidebar web panel's tab.
+// Attached to a pinned tab's WebContents that isn't one of the user's pinned
+// tabs, e.g. the sidebar web panel's. SharedPinnedTabService never tracks or
+// mirrors it, and pinned tab reset never gives it a pinned URL nor lets the
+// close tab shortcut act on it.
 //
 // Attach this *before* the WebContents is inserted into any TabStripModel.
 // Insertion notifies TabStripModelObservers (such as SharedPinnedTabService)

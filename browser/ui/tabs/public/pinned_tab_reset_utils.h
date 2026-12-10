@@ -35,14 +35,6 @@ namespace pinned_tab_reset {
 // The URL `contents` was pinned with, if it's a pinned tab that has one.
 std::optional<GURL> GetPinnedUrl(const content::WebContents* contents);
 
-// Keeps `contents` from ever getting a pinned URL. When `stands_in_for` is
-// non-null, `contents` only stands in for it, like a shared pinned tab
-// placeholder in an inactive window, and resetting `contents` resets
-// `stands_in_for` instead. When `stands_in_for` is null, `contents` is simply
-// excluded with no stand-in, e.g. the sidebar web panel's tab.
-void ExcludeFromPinnedTabReset(content::WebContents* contents,
-                               content::WebContents* stands_in_for);
-
 // Writes `contents`'s pinned URL into `value`, a PinnedTabCodec entry for the
 // startup pinned tabs pref, read back by MaybeDecodePinnedUrl(). No-op when
 // there's none.
@@ -60,13 +52,15 @@ std::optional<GURL> MaybeDecodePinnedUrl(const base::Value& value);
 // for use outside this component.
 
 bool IsUsablePinnedUrl(const GURL& url);
+
+// True for contents that must never get a pinned URL: a tab carrying a
+// SharedPinnedTabExclusionMarker, like the sidebar web panel's, and a shared
+// pinned tab placeholder.
 bool IsExcluded(const content::WebContents* contents);
 
-// True for contents that are excluded and don't stand in for any other
-// contents, e.g. the sidebar web panel's tab. False for a shared pinned tab
-// placeholder, which is also excluded but stands in for the real shared
-// contents.
-bool IsExcludedWithoutStandIn(const content::WebContents* contents);
+// True for a shared pinned tab placeholder, which stands in for the real
+// shared contents in the window that holds them.
+bool IsPlaceholder(const content::WebContents* contents);
 
 // Returns the contents that hold the pinned URL for `contents`: itself, or for
 // a placeholder, the contents it stands in for. Null when there's none.

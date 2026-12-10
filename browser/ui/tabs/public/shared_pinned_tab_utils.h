@@ -8,12 +8,22 @@
 
 class BrowserWindowInterface;
 
+namespace content {
+class WebContents;
+}  // namespace content
+
 namespace brave_tabs {
 
 // Called after a tab of `browser` closes. When only shared pinned tabs remain
 // and the profile has another window, closes `browser` without asking, as its
 // shared pinned tabs also live in the other window.
 void MaybeCloseWindowWithOnlySharedPinnedTabs(BrowserWindowInterface* browser);
+
+// Returns the shared pinned tab contents `contents` stands in for, or nullptr
+// when it isn't a placeholder. Defined in shared_pinned_tab_service.cc, where
+// the placeholder data lives.
+content::WebContents* GetSharedContentsForPlaceholder(
+    const content::WebContents* contents);
 
 }  // namespace brave_tabs
 

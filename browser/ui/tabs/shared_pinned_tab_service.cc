@@ -18,8 +18,8 @@
 #include "base/memory/raw_ptr.h"
 #include "base/notreached.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
-#include "brave/browser/ui/tabs/public/pinned_tab_reset_utils.h"
 #include "brave/browser/ui/tabs/public/shared_pinned_tab_exclusion_marker.h"
+#include "brave/browser/ui/tabs/public/shared_pinned_tab_utils.h"
 #include "brave/browser/ui/tabs/shared_pinned_tab_dummy_view.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
@@ -64,8 +64,7 @@ class DummyContentsData
 
   void SynchronizeURL();
 
-  content::WebContents* dummy_contents() { return shared_contents_; }
-  content::WebContents* shared_contents() { return shared_contents_; }
+  content::WebContents* shared_contents() const { return shared_contents_; }
 
   void stop_propagation() { stop_propagation_ = true; }
   bool propagation_stopped() const { return stop_propagation_; }
@@ -202,6 +201,16 @@ void DummyContentsData::ShowDummyView() {
 WEB_CONTENTS_USER_DATA_KEY_IMPL(DummyContentsData);
 
 }  // namespace
+
+namespace brave_tabs {
+
+content::WebContents* GetSharedContentsForPlaceholder(
+    const content::WebContents* contents) {
+  const auto* data = DummyContentsData::FromWebContents(contents);
+  return data ? data->shared_contents() : nullptr;
+}
+
+}  // namespace brave_tabs
 
 SharedPinnedTabService::SharedPinnedTabService(Profile* profile)
     : profile_(profile) {
@@ -1305,8 +1314,6 @@ SharedPinnedTabService::CreateDummyWebContents(
   auto dummy_contents = content::WebContents::Create(create_params);
   DummyContentsData::CreateForWebContents(dummy_contents.get(),
                                           shared_contents);
-  pinned_tab_reset::ExcludeFromPinnedTabReset(dummy_contents.get(),
-                                              shared_contents);
   return dummy_contents;
 }
 

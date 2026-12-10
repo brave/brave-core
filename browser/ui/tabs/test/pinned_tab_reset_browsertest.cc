@@ -37,6 +37,7 @@
 #include "chrome/browser/ui/tabs/features.h"
 #include "chrome/browser/ui/tabs/pinned_tab_codec.h"
 #include "chrome/browser/ui/tabs/split_tab_metrics.h"
+#include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/tabs/vertical_tab_strip_state_controller.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
@@ -516,6 +517,50 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetSharedPinnedTabsBrowserTest,
   ExpectPinnedTabReset();
   ASSERT_TRUE(model_2->IsTabPinned(0));
   EXPECT_TRUE(service->IsDummyContents(model_2->GetWebContentsAt(0)));
+}
+
+// The service also turns existing contents into a placeholder, for a pinned
+// tab that arrives already loaded at a shared pinned tab's URL - restored from
+// a session or dragged in. Such a placeholder must not get a pinned URL of its
+// own either.
+IN_PROC_BROWSER_TEST_F(PinnedTabResetSharedPinnedTabsBrowserTest,
+                       AdoptedPlaceholderHasNoPinnedUrl) {
+  ASSERT_NO_FATAL_FAILURE(SetUpPinnedTabNavigatedAway());
+  auto* service =
+      SharedPinnedTabServiceFactory::GetForProfile(browser()->GetProfile());
+  ASSERT_TRUE(service);
+
+  BrowserWindowInterface* browser_2 = chrome::OpenEmptyWindow(
+      browser()->GetProfile(), /*should_trigger_session_restore=*/false);
+  TabStripModel* model_2 = browser_2->GetTabStripModel();
+  ASSERT_TRUE(base::test::RunUntil([&]() { return model_2->count() > 1; }));
+
+  auto contents = content::WebContents::Create(
+      content::WebContents::CreateParams(browser()->GetProfile()));
+  content::WebContents* adopted = contents.get();
+  ASSERT_TRUE(content::NavigateToURL(adopted, other_url_));
+  model_2->InsertWebContentsAt(0, std::move(contents), AddTabTypes::ADD_PINNED);
+  ASSERT_TRUE(service->IsDummyContents(adopted));
+
+  EXPECT_TRUE(pinned_tab_reset::IsExcluded(adopted));
+  EXPECT_FALSE(pinned_tab_reset::GetPinnedUrl(adopted));
+
+  // The shortcut resets the shared tab rather than navigating the placeholder.
+  const int active_index = model_2->count() - 1;
+  ASSERT_FALSE(model_2->IsTabPinned(active_index));
+  ui::ListSelectionModel selection;
+  selection.SetSelectedIndex(0);
+  selection.AddIndexToSelection(active_index);
+  selection.set_active(active_index);
+  selection.set_anchor(active_index);
+  model_2->SetSelectionFromModel(selection);
+
+  auto* controller_2 = PinnedTabResetController::From(browser_2);
+  ASSERT_TRUE(controller_2);
+  EXPECT_TRUE(controller_2->HandleCloseTabShortcut());
+
+  EXPECT_EQ(other_url_, adopted->GetLastCommittedURL());
+  ExpectPinnedTabReset();
 }
 
 // Unpinning from a window that has the placeholder brings the shared contents
