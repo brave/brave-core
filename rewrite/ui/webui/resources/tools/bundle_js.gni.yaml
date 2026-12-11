@@ -1,0 +1,32 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Exclude Brave's shared bundles from every bundle.
+
+      Leo and opaque_ke are bundled once, and loaded at runtime from
+      `chrome://resources/brave/`, so other bundles must not inline them.
+    add_before_line:
+      line: 'if (defined(invoker.excludes)) {'
+      code:
+        '    import("//brave/ui/webui/resources/tools/sources.gni") if (true) {
+        brave_excludes = brave_resource_tools_extra_excludes if
+        (defined(invoker.excludes)) { brave_excludes += invoker.excludes } args
+        += [ "--exclude" ] + brave_excludes } else'
+
+  - description: |-
+      Map `chrome://resources/brave/` to Brave's shared resources.
+
+      Listed before upstream's `chrome://resources/` mapping, as longer prefixes
+      must come first.
+    regex:
+      re_pattern:
+        '(\n)( *if \(!is_chrome_untrusted\) \{\s*external_paths \+= \[
+        "chrome://resources/\|\$resources_path" \])'
+      replace:
+        '\1    if (is_chrome_untrusted) { external_paths +=
+        brave_resource_tools_extra_external_paths_chrome_untrusted } else {
+        external_paths += brave_resource_tools_extra_external_paths }\n\2'
