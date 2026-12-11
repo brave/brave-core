@@ -137,10 +137,6 @@ void SidebarWebPanelController::OpenWebPanel(const SidebarItem& item,
     load_url_params.override_user_agent =
         content::NavigationController::UA_OVERRIDE_TRUE;
   }
-
-  // Navigate() skips loading `url` when `contents_to_insert` is set, so start
-  // the load here.
-  web_contents->GetController().LoadURLWithParams(load_url_params);
   nav_params.contents_to_insert = std::move(web_contents);
 
   Navigate(&nav_params);
@@ -148,6 +144,13 @@ void SidebarWebPanelController::OpenWebPanel(const SidebarItem& item,
   panel_item_ = item;
   state_ = State::kOpen;
   GetMultiContentsView()->SetWebPanelContents(panel_contents_, animate);
+
+  // Navigate() skips loading `url` when `contents_to_insert` is set, so start
+  // the load here. It has to happen after Navigate() inserted the contents: a
+  // chrome:// url creates its WebUI controller synchronously from this call,
+  // and that controller expects a fully set up tab (TabFeatures, autofill
+  // client, WebUI embedding context) which only the insertion provides.
+  panel_contents_->GetController().LoadURLWithParams(load_url_params);
   web_panel_state_changed_.Run();
 }
 
