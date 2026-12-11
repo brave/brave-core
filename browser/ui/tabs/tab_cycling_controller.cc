@@ -5,9 +5,14 @@
 
 #include "brave/browser/ui/tabs/public/tab_cycling_controller.h"
 
+#include <algorithm>
+#include <functional>
+#include <vector>
+
 #include "base/check_deref.h"
-#include "brave/browser/ui/tabs/brave_tab_strip_model.h"
+#include "base/containers/to_vector.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "ui/base/base_window.h"
 #include "ui/events/event.h"
 #include "ui/events/keycodes/keyboard_codes.h"
@@ -29,7 +34,41 @@ TabCyclingController* TabCyclingController::From(
   return Get(browser->GetUnownedUserDataHost());
 }
 
+tabs::TabInterface* TabCyclingController::AdvanceCycle(Direction direction) {
+  if (!is_cycling()) {
+    Start();
+  }
+
+  std::erase_if(mru_cycle_list_,
+                [](tabs::TabHandle handle) { return !handle.Get(); });
+  if (mru_cycle_list_.empty()) {
+    Stop();
+    return nullptr;
+  }
+
+  if (direction == Direction::kNext) {
+    std::rotate(mru_cycle_list_.begin(), mru_cycle_list_.begin() + 1,
+                mru_cycle_list_.end());
+  } else {
+    std::rotate(mru_cycle_list_.rbegin(), mru_cycle_list_.rbegin() + 1,
+                mru_cycle_list_.rend());
+  }
+
+  return mru_cycle_list_.front().Get();
+}
+
 void TabCyclingController::Start() {
+  mru_cycle_list_ = base::ToVector(
+      *browser_->GetTabStripModel(),
+      [](const tabs::TabInterface* tab) { return tab->GetHandle(); });
+
+  // Sorted by time of last activation, with ties keeping tab strip order. The
+  // active tab sorts first, so the first step lands on the second most
+  // recently used tab.
+  std::ranges::stable_sort(
+      mru_cycle_list_, std::greater<>(),
+      [](tabs::TabHandle handle) { return handle.Get()->GetLastActiveTime(); });
+
   const gfx::NativeWindow native_window =
       browser_->GetWindow()->GetNativeWindow();
   monitor_ = views::EventMonitor::CreateWindowMonitor(
@@ -46,8 +85,7 @@ void TabCyclingController::Stop() {
 
   monitor_.reset();
   widget_observation_.Reset();
-  static_cast<BraveTabStripModel*>(browser_->GetTabStripModel())
-      ->StopMRUCycling();
+  mru_cycle_list_.clear();
 }
 
 void TabCyclingController::OnTabStripModelChanged(

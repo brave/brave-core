@@ -57,3 +57,14 @@ IN_PROC_BROWSER_TEST_F(TabCyclingControllerInteractiveUITest,
   generator.PressLeftButton();
   EXPECT_FALSE(controller().is_cycling());
 }
+
+IN_PROC_BROWSER_TEST_F(TabCyclingControllerInteractiveUITest,
+                       EndsOnWindowDeactivation) {
+  chrome::ExecuteCommand(browser(), IDC_CYCLE_TO_NEXT_TAB);
+  EXPECT_TRUE(controller().is_cycling());
+
+  BrowserWindowInterface* second_browser =
+      CreateBrowser(browser()->GetProfile());
+  ASSERT_TRUE(ui_test_utils::BringBrowserWindowToFront(second_browser));
+  EXPECT_FALSE(controller().is_cycling());
+}

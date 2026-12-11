@@ -7,10 +7,12 @@
 #define BRAVE_BROWSER_UI_TABS_PUBLIC_TAB_CYCLING_CONTROLLER_H_
 
 #include <memory>
+#include <vector>
 
 #include "base/memory/raw_ref.h"
 #include "base/scoped_observation.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
+#include "components/tabs/public/tab_interface.h"
 #include "ui/base/unowned_user_data/scoped_unowned_user_data.h"
 #include "ui/events/event_observer.h"
 #include "ui/views/widget/widget.h"
@@ -22,13 +24,15 @@ namespace views {
 class EventMonitor;
 }  // namespace views
 
-// Ends cycling through tabs in most recently used order, which Ctrl+Tab starts,
-// once Ctrl is released, the mouse is pressed, the window is deactivated or
-// closed, or the tabs change.
+// Cycles through tabs in most recently used order while Ctrl+Tab is held. The
+// session ends once Ctrl is released, the mouse is pressed, the window is
+// deactivated or closed, or the tabs change.
 class TabCyclingController : public TabStripModelObserver,
                              public ui::EventObserver,
                              public views::WidgetObserver {
  public:
+  enum class Direction { kNext, kPrevious };
+
   DECLARE_USER_DATA(TabCyclingController);
 
   explicit TabCyclingController(BrowserWindowInterface& browser);
@@ -39,12 +43,16 @@ class TabCyclingController : public TabStripModelObserver,
   // Returns the instance owned by `browser`, or nullptr.
   static TabCyclingController* From(BrowserWindowInterface* browser);
 
-  // Called when the tab strip starts cycling.
-  void Start();
+  // Advances the cycling session one step and returns the tab to activate, or
+  // nullptr if there's nothing to cycle to. The first call snapshots the most
+  // recently used order and starts the session; later calls walk that
+  // snapshot until the session ends.
+  tabs::TabInterface* AdvanceCycle(Direction direction);
 
   bool is_cycling() const { return !!monitor_; }
 
  private:
+  void Start();
   void Stop();
 
   // TabStripModelObserver:
@@ -61,6 +69,11 @@ class TabCyclingController : public TabStripModelObserver,
   void OnWidgetClosing(views::Widget* widget) override;
 
   const raw_ref<BrowserWindowInterface> browser_;
+
+  // Tabs in most recently used order, frozen for the current cycling session.
+  // Empty when not cycling.
+  std::vector<tabs::TabHandle> mru_cycle_list_;
+
   std::unique_ptr<views::EventMonitor> monitor_;
   base::ScopedObservation<views::Widget, views::WidgetObserver>
       widget_observation_{this};
