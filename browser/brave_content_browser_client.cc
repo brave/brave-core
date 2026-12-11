@@ -1706,11 +1706,13 @@ void BraveContentBrowserClient::CreateThrottlesForNavigation(
 #if BUILDFLAG(ENABLE_BRAVE_REWARDS)
   // inserting the navigation throttle at the fist position before any java
   // navigation happens
-  brave_rewards::RewardsProtocolNavigationThrottle::MaybeCreateAndAdd(
-      registry, brave_rewards::RewardsServiceFactory::GetForProfile(
-                    Profile::FromBrowserContext(registry.GetNavigationHandle()
-                                                    .GetWebContents()
-                                                    ->GetBrowserContext())));
+  if (brave_rewards::RewardsServiceFactory::GetForProfile(
+          Profile::FromBrowserContext(registry.GetNavigationHandle()
+                                          .GetWebContents()
+                                          ->GetBrowserContext()))) {
+    brave_rewards::RewardsProtocolNavigationThrottle::MaybeCreateAndAdd(
+        registry);
+  }
 #endif
 
   ChromeContentBrowserClient::CreateThrottlesForNavigation(registry);
