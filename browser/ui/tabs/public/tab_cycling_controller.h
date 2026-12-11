@@ -68,11 +68,11 @@ class TabCyclingController : public TabStripModelObserver,
   void OnWidgetActivationChanged(views::Widget* widget, bool active) override;
   void OnWidgetClosing(views::Widget* widget) override;
 
-  const raw_ref<BrowserWindowInterface> browser_;
+  void PromoteTabInMRU(tabs::TabHandle handle);
 
-  // Tabs in most recently used order, frozen for the current cycling session.
-  // Empty when not cycling.
-  std::vector<tabs::TabHandle> mru_cycle_list_;
+  const raw_ref<BrowserWindowInterface> browser_;
+  std::vector<tabs::TabHandle> mru_tabs_;
+  int mru_cycle_offset_ = 0;
 
   std::unique_ptr<views::EventMonitor> monitor_;
   base::ScopedObservation<views::Widget, views::WidgetObserver>

@@ -23,7 +23,18 @@ DEFINE_USER_DATA(TabCyclingController);
 TabCyclingController::TabCyclingController(BrowserWindowInterface& browser)
     : browser_(browser),
       scoped_unowned_user_data_(browser.GetUnownedUserDataHost(), *this) {
-  browser.GetTabStripModel()->AddObserver(this);
+  TabStripModel* model = browser.GetTabStripModel();
+  model->AddObserver(this);
+
+  // Seed initial tabs if the controller is created after tabs already exist.
+  mru_tabs_ = base::ToVector(
+      *model, [](const tabs::TabInterface* tab) { return tab->GetHandle(); });
+  std::ranges::stable_sort(
+      mru_tabs_, std::greater<>(),
+      [](tabs::TabHandle handle) { return handle.Get()->GetLastActiveTime(); });
+  if (tabs::TabInterface* active = model->GetActiveTab()) {
+    PromoteTabInMRU(active->GetHandle());
+  }
 }
 
 TabCyclingController::~TabCyclingController() = default;
@@ -31,43 +42,35 @@ TabCyclingController::~TabCyclingController() = default;
 // static
 TabCyclingController* TabCyclingController::From(
     BrowserWindowInterface* browser) {
-  return Get(browser->GetUnownedUserDataHost());
+  return browser ? Get(browser->GetUnownedUserDataHost()) : nullptr;
 }
 
 tabs::TabInterface* TabCyclingController::AdvanceCycle(Direction direction) {
-  if (!is_cycling()) {
-    Start();
-  }
-
-  std::erase_if(mru_cycle_list_,
+  std::erase_if(mru_tabs_,
                 [](tabs::TabHandle handle) { return !handle.Get(); });
-  if (mru_cycle_list_.empty()) {
+  if (mru_tabs_.size() <= 1) {
     Stop();
     return nullptr;
   }
 
-  if (direction == Direction::kNext) {
-    std::rotate(mru_cycle_list_.begin(), mru_cycle_list_.begin() + 1,
-                mru_cycle_list_.end());
-  } else {
-    std::rotate(mru_cycle_list_.rbegin(), mru_cycle_list_.rbegin() + 1,
-                mru_cycle_list_.rend());
+  if (!is_cycling()) {
+    Start();
   }
 
-  return mru_cycle_list_.front().Get();
+  const int n = static_cast<int>(mru_tabs_.size());
+  const int step = (direction == Direction::kNext) ? 1 : -1;
+  mru_cycle_offset_ = (mru_cycle_offset_ + step + n) % n;
+
+  return mru_tabs_[mru_cycle_offset_].Get();
 }
 
 void TabCyclingController::Start() {
-  mru_cycle_list_ = base::ToVector(
-      *browser_->GetTabStripModel(),
-      [](const tabs::TabInterface* tab) { return tab->GetHandle(); });
-
-  // Sorted by time of last activation, with ties keeping tab strip order. The
-  // active tab sorts first, so the first step lands on the second most
-  // recently used tab.
-  std::ranges::stable_sort(
-      mru_cycle_list_, std::greater<>(),
-      [](tabs::TabHandle handle) { return handle.Get()->GetLastActiveTime(); });
+  // Ensure the currently active tab sits strictly at index 0 before stepping.
+  if (tabs::TabInterface* active =
+          browser_->GetTabStripModel()->GetActiveTab()) {
+    PromoteTabInMRU(active->GetHandle());
+  }
+  mru_cycle_offset_ = 0;
 
   const gfx::NativeWindow native_window =
       browser_->GetWindow()->GetNativeWindow();
@@ -85,17 +88,51 @@ void TabCyclingController::Stop() {
 
   monitor_.reset();
   widget_observation_.Reset();
-  mru_cycle_list_.clear();
+  mru_cycle_offset_ = 0;
+
+  // Commit the final landing tab to the front of MRU. The tab that was active
+  // when Start() began was at index 0, so it naturally shifts to index 1.
+  if (tabs::TabInterface* active =
+          browser_->GetTabStripModel()->GetActiveTab()) {
+    PromoteTabInMRU(active->GetHandle());
+  }
+}
+
+void TabCyclingController::PromoteTabInMRU(tabs::TabHandle handle) {
+  if (!handle.Get()) {
+    return;
+  }
+  std::erase(mru_tabs_, handle);
+  mru_tabs_.insert(mru_tabs_.begin(), handle);
 }
 
 void TabCyclingController::OnTabStripModelChanged(
     TabStripModel* tab_strip_model,
     const TabStripModelChange& change,
     const TabStripSelectionChange& selection) {
-  // A tab can be closed while cycling, e.g. with Ctrl+F4, after which the next
-  // Ctrl+Tab starts a new cycle.
-  if (change.type() != TabStripModelChange::kSelectionOnly) {
+  if (change.type() == TabStripModelChange::kInserted) {
+    for (const auto& contents : change.GetInsert()->contents) {
+      tabs::TabHandle handle = contents.tab->GetHandle();
+      if (!std::ranges::contains(mru_tabs_, handle)) {
+        mru_tabs_.push_back(handle);
+      }
+    }
+  } else if (change.type() == TabStripModelChange::kRemoved) {
+    for (const auto& removed : change.GetRemove()->contents) {
+      std::erase(mru_tabs_, removed.tab->GetHandle());
+    }
+  }
+
+  // A tab can be closed/opened/moved while cycling (e.g. Ctrl+F4), after which
+  // the current cycle ends and the next Ctrl+Tab starts a fresh cycle.
+  if (is_cycling() && change.type() != TabStripModelChange::kSelectionOnly) {
     Stop();
+    return;
+  }
+
+  // Ignore intermediate preview activations while cycling.
+  if (!is_cycling() && selection.active_tab_changed() && selection.new_tab) {
+    PromoteTabInMRU(selection.new_tab->GetHandle());
   }
 }
 
