@@ -23,9 +23,25 @@ void BraveSafariDataImportClientBridge::OnTotalFailure() {
 
 void BraveSafariDataImportClientBridge::OnBookmarksReady(
     user_data_importer::CountOrError result) {
+  bookmarks_ready_count_ = result.value_or(0);
+  ReportBookmarksReadyIfComplete();
+}
+
+void BraveSafariDataImportClientBridge::OnReadingListReady(
+    user_data_importer::CountOrError result) {
+  reading_list_ready_count_ = result.value_or(0);
+  ReportBookmarksReadyIfComplete();
+}
+
+void BraveSafariDataImportClientBridge::ReportBookmarksReadyIfComplete() {
+  if (!bookmarks_ready_count_ || !reading_list_ready_count_) {
+    return;
+  }
+  const size_t count = *bookmarks_ready_count_ + *reading_list_ready_count_;
+  bookmarks_ready_count_.reset();
+  reading_list_ready_count_.reset();
   if (delegate_) {
-    [delegate_ onBookmarksReady:static_cast<NSInteger>(
-                                    result.has_value() ? result.value() : 0)];
+    [delegate_ onBookmarksReady:static_cast<NSInteger>(count)];
   }
 }
 
@@ -65,6 +81,23 @@ void BraveSafariDataImportClientBridge::OnPaymentCardsReady(
 }
 
 void BraveSafariDataImportClientBridge::OnBookmarksImported(size_t count) {
+  bookmarks_imported_count_ = count;
+  ReportBookmarksImportedIfComplete();
+}
+
+void BraveSafariDataImportClientBridge::OnReadingListImported(size_t count) {
+  reading_list_imported_count_ = count;
+  ReportBookmarksImportedIfComplete();
+}
+
+void BraveSafariDataImportClientBridge::ReportBookmarksImportedIfComplete() {
+  if (!bookmarks_imported_count_ || !reading_list_imported_count_) {
+    return;
+  }
+  const size_t count =
+      *bookmarks_imported_count_ + *reading_list_imported_count_;
+  bookmarks_imported_count_.reset();
+  reading_list_imported_count_.reset();
   if (delegate_) {
     [delegate_ onBookmarksImported:static_cast<NSInteger>(count)];
   }
