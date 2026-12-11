@@ -387,14 +387,6 @@ std::string EmitterScript(std::string_view provider_expr) {
                          provider_expr);
 }
 
-// Single-element account list to accept a pending permission request with.
-std::vector<mojom::AccountIdPtr> AccountsToAccept(
-    const mojom::AccountInfoPtr& account_info) {
-  std::vector<mojom::AccountIdPtr> accounts;
-  accounts.push_back(account_info->account_id.Clone());
-  return accounts;
-}
-
 }  // namespace
 
 class SolanaProviderTest : public InProcessBrowserTest {
@@ -642,8 +634,8 @@ class SolanaProviderTest : public InProcessBrowserTest {
                            const mojom::AccountInfoPtr& account_info) {
     if (granted) {
       permissions::BraveWalletPermissionContext::AcceptOrCancel(
-          AccountsToAccept(account_info),
-          mojom::PermissionLifetimeOption::kForever, web_contents());
+          account_info->account_id, mojom::PermissionLifetimeOption::kForever,
+          web_contents());
     } else {
       permissions::BraveWalletPermissionContext::Cancel(web_contents());
     }
@@ -999,7 +991,7 @@ IN_PROC_BROWSER_TEST_F(SolanaProviderTest, ConnectedStatusInIframes) {
 
   CallSolanaConnect(ChildFrameAt(main_frame, 0), true);
   permissions::BraveWalletPermissionContext::AcceptOrCancel(
-      AccountsToAccept(account_0), mojom::PermissionLifetimeOption::kForever,
+      account_0->account_id, mojom::PermissionLifetimeOption::kForever,
       web_contents());
   // Wait for the connect() reply to be handled in the first iframe.
   ASSERT_TRUE(
@@ -1555,7 +1547,7 @@ IN_PROC_BROWSER_TEST_F(SolanaProviderTest, Request) {
   CallSolanaRequest(R"({method: "connect"})");
   EXPECT_TRUE(WaitForWalletBubble(web_contents()));
   permissions::BraveWalletPermissionContext::AcceptOrCancel(
-      AccountsToAccept(account_0), mojom::PermissionLifetimeOption::kForever,
+      account_0->account_id, mojom::PermissionLifetimeOption::kForever,
       web_contents());
   WaitForResultReady();
   EXPECT_EQ(GetRequestResult(), account_0->address);

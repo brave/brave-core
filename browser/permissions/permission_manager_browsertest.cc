@@ -92,7 +92,7 @@ std::vector<brave_wallet::mojom::AccountIdPtr> MakeTestAccounts(
           "0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8A"));
       accounts.push_back(brave_wallet::MakeAccountId(
           CoinType::ETH, KeyringId::kDefault, AccountKind::kDerived,
-          "0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8B"));
+          "0x407637cC04893DA7FA4A7C0B58884F82d69eD448"));
       break;
     case CoinType::SOL:
       accounts.push_back(brave_wallet::MakeAccountId(
@@ -262,13 +262,12 @@ IN_PROC_BROWSER_TEST_F(PermissionManagerBrowserTest, RequestPermissions) {
     }
 
     // Test accepting request with one of the accounts.
-    std::vector<brave_wallet::mojom::AccountIdPtr> accepted_accounts;
-    accepted_accounts.push_back(accounts[1].Clone());
     permissions::BraveWalletPermissionContext::AcceptOrCancel(
-        accepted_accounts,
-        brave_wallet::mojom::PermissionLifetimeOption::kForever,
+        accounts[1], brave_wallet::mojom::PermissionLifetimeOption::kForever,
         web_contents());
-    EXPECT_EQ(request_permissions_future.Take(), accepted_accounts);
+    auto granted_accounts = request_permissions_future.Take();
+    ASSERT_EQ(granted_accounts.size(), 1u);
+    EXPECT_EQ(granted_accounts[0], accounts[1]);
     std::vector<ContentSetting> expected_settings(
         {ContentSetting::CONTENT_SETTING_ASK,
          ContentSetting::CONTENT_SETTING_ALLOW});

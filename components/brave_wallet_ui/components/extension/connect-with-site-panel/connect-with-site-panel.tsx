@@ -167,7 +167,9 @@ export const ConnectWithSite = (props: Props) => {
       <ConnectWithSiteHeader
         isScrolled={isScrolled}
         isReadyToConnect={isReadyToConnect}
-        address={accountToConnect?.address}
+        address={
+          accountToConnect?.address || accountToConnect?.accountId.uniqueKey
+        }
         onBack={() => setIsReadyToConnect(false)}
         originInfo={originInfo}
       />

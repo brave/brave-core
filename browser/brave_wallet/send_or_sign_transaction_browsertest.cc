@@ -318,10 +318,9 @@ class SendOrSignTransactionBrowserTest : public InProcessBrowserTest {
   void UserGrantPermission(bool granted) {
     std::string expected_address = "undefined";
     if (granted) {
-      std::vector<mojom::AccountIdPtr> accounts;
-      accounts.push_back(default_account()->account_id.Clone());
       permissions::BraveWalletPermissionContext::AcceptOrCancel(
-          accounts, mojom::PermissionLifetimeOption::kForever, web_contents());
+          default_account()->account_id,
+          mojom::PermissionLifetimeOption::kForever, web_contents());
       expected_address = base::ToLowerASCII(default_account()->address);
     } else {
       permissions::BraveWalletPermissionContext::Cancel(web_contents());

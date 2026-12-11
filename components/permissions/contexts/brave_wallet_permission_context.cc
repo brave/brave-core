@@ -155,6 +155,16 @@ void BraveWalletPermissionContext::AcceptOrCancel(
 }
 
 // static
+void BraveWalletPermissionContext::AcceptOrCancel(
+    const brave_wallet::mojom::AccountIdPtr& account,
+    brave_wallet::mojom::PermissionLifetimeOption option,
+    content::WebContents* web_contents) {
+  std::vector<brave_wallet::mojom::AccountIdPtr> accounts;
+  accounts.push_back(account.Clone());
+  AcceptOrCancel(accounts, option, web_contents);
+}
+
+// static
 void BraveWalletPermissionContext::Cancel(content::WebContents* web_contents) {
   PermissionRequestManager* manager =
       PermissionRequestManager::FromWebContents(web_contents);

@@ -53,8 +53,15 @@ class BraveWalletPermissionContext
       RequestWalletPermissionsCallback callback);
   static bool HasRequestsInProgress(content::RenderFrameHost* rfh,
                                     permissions::RequestType request_type);
+  // Accepts the pending requests of `accounts` with the lifetime `option` and
+  // cancels the other pending requests of `web_contents`.
   static void AcceptOrCancel(
       const std::vector<brave_wallet::mojom::AccountIdPtr>& accounts,
+      brave_wallet::mojom::PermissionLifetimeOption option,
+      content::WebContents* web_contents);
+  // `AcceptOrCancel` overload for a single `account`.
+  static void AcceptOrCancel(
+      const brave_wallet::mojom::AccountIdPtr& account,
       brave_wallet::mojom::PermissionLifetimeOption option,
       content::WebContents* web_contents);
   static void Cancel(content::WebContents* web_contents);

@@ -128,13 +128,11 @@ class BraveWalletSignMessageBrowserTest : public InProcessBrowserTest {
   }
   void UserGrantPermission(bool granted) {
     if (granted) {
-      std::vector<mojom::AccountIdPtr> accounts;
-      accounts.push_back(
+      permissions::BraveWalletPermissionContext::AcceptOrCancel(
           MakeAccountId(mojom::CoinType::ETH, mojom::KeyringId::kDefault,
                         mojom::AccountKind::kDerived,
-                        "0x084DCb94038af1715963F149079cE011C4B22961"));
-      permissions::BraveWalletPermissionContext::AcceptOrCancel(
-          accounts, mojom::PermissionLifetimeOption::kForever, web_contents());
+                        "0x084DCb94038af1715963F149079cE011C4B22961"),
+          mojom::PermissionLifetimeOption::kForever, web_contents());
     } else {
       permissions::BraveWalletPermissionContext::Cancel(web_contents());
     }

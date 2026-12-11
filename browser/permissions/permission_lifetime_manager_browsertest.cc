@@ -107,7 +107,7 @@ brave_wallet::mojom::AccountIdPtr MakeTestAccountId(const TestCase& test_case) {
       NOTREACHED();
   }
 }
-#endif
+#endif  // BUILDFLAG(ENABLE_BRAVE_WALLET)
 
 constexpr char kPreTestDataFileName[] = "pre_test_data";
 
