@@ -3,6 +3,8 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import("//mojo/public/tools/bindings/mojom.gni")
+
 static_library("common") {
   sources = [
     "features.cc",
@@ -11,4 +13,9 @@ static_library("common") {
   ]
 
   public_deps = [ "//base" ]
+}
+
+mojom("mojom") {
+  sources = [ "brave_recap.mojom" ]
+  public_deps = [ "//url/mojom:url_mojom_gurl" ]
 }

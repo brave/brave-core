@@ -5,9 +5,14 @@
 
 source_set("brave_recap") {
   sources = [
+    "brave_recap_page_handler_bridge.h",
+    "brave_recap_page_handler_bridge_holder.h",
+    "brave_recap_page_handler_bridge_holder.mm",
     "brave_recap_ui_ios.h",
     "brave_recap_ui_ios.mm",
   ]
+
+  public_deps = [ "//brave/components/brave_recap/common:mojom" ]
 
   deps = [
     "//base",
@@ -21,9 +26,14 @@ source_set("brave_recap") {
     "//components/prefs",
     "//ios/chrome/browser/shared/model/application_context",
     "//ios/chrome/browser/shared/model/profile",
+    "//ios/web/public",
     "//ios/web/public/webui",
+    "//mojo/public/cpp/bindings",
+    "//net",
     "//services/network/public/mojom",
     "//ui/webui/resources:resources_grit",
     "//url",
   ]
+
+  frameworks = [ "Foundation.framework" ]
 }

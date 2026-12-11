@@ -30,6 +30,7 @@ NS_ASSUME_NONNULL_BEGIN
 @protocol AIChatUIHandlerBridge;
 @protocol BraveAccountScreenOpenerBridge;
 @protocol WalletPageHandlerBridge;
+@protocol BraveRecapPageHandlerBridge;
 @protocol AIChatAssociatedContentPageFetcher;
 @protocol ProfileBridge;
 @protocol LoginsTabHelperBridge;
@@ -211,6 +212,13 @@ CWV_EXPORT
 /// A bridge for handling wallet provider actions
 @property(nonatomic, weak, nullable) id<BraveWalletProviderDelegate>
     walletProviderDelegate;
+@end
+
+CWV_EXPORT
+@interface BraveWebView (BraveRecap)
+/// A bridge for handling brave://recap WebUI page actions
+@property(nonatomic, weak, nullable) id<BraveRecapPageHandlerBridge>
+    braveRecapPageHandler;
 @end
 
 CWV_EXPORT

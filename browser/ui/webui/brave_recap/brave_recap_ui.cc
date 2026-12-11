@@ -68,6 +68,7 @@ BraveRecapUI::BraveRecapUI(content::WebUI* web_ui)
       network::mojom::CSPDirectiveName::ImgSrc,
       "img-src 'self' chrome://resources blob: data:;");
   source->AddLocalizedStrings(webui::kBraveRecapStrings);
+  source->AddBoolean("isIOS", false);
   AddStats(source, profile->GetOriginalProfile()->GetPrefs());
 }
 

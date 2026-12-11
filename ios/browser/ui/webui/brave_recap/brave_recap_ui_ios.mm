@@ -6,7 +6,9 @@
 #include "brave/ios/browser/ui/webui/brave_recap/brave_recap_ui_ios.h"
 
 #include <cstdint>
+#include <utility>
 
+#include "base/functional/bind.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/time/time.h"
 #include "brave/browser/resources/brave_recap/grit/brave_recap_generated_map.h"
@@ -15,13 +17,17 @@
 #include "brave/components/brave_ads/core/public/prefs/pref_names.h"
 #include "brave/components/brave_perf_predictor/common/pref_names.h"
 #include "brave/components/brave_shields/core/common/pref_names.h"
+#include "brave/ios/browser/ui/webui/brave_recap/brave_recap_page_handler_bridge.h"
+#include "brave/ios/browser/ui/webui/brave_recap/brave_recap_page_handler_bridge_holder.h"
 #include "brave/ios/web/webui/brave_web_ui_ios_data_source.h"
 #include "brave/ios/web/webui/brave_webui_utils.h"
 #include "components/grit/brave_components_webui_strings.h"
 #include "components/prefs/pref_service.h"
 #include "ios/chrome/browser/shared/model/application_context/application_context.h"
 #include "ios/chrome/browser/shared/model/profile/profile_ios.h"
+#include "ios/web/public/web_state.h"
 #include "ios/web/public/webui/web_ui_ios.h"
+#include "net/base/apple/url_conversions.h"
 #include "services/network/public/mojom/content_security_policy.mojom.h"
 #include "ui/webui/resources/grit/webui_resources.h"
 #include "url/gurl.h"
@@ -69,10 +75,37 @@ BraveRecapUIIOS::BraveRecapUIIOS(web::WebUIIOS* web_ui, const GURL& url)
       network::mojom::CSPDirectiveName::ImgSrc,
       "img-src 'self' chrome://resources blob: data:;");
   source->AddLocalizedStrings(webui::kBraveRecapStrings);
+  source->AddBoolean("isIOS", true);
 
   ProfileIOS* profile = ProfileIOS::FromWebUIIOS(web_ui)->GetOriginalProfile();
   AddStats(source, profile->GetPrefs(),
            GetApplicationContext()->GetLocalState());
+
+  web_ui->GetWebState()->GetInterfaceBinderForMainFrame()->AddInterface(
+      base::BindRepeating(&BraveRecapUIIOS::BindInterface,
+                          base::Unretained(this)));
 }
 
-BraveRecapUIIOS::~BraveRecapUIIOS() = default;
+BraveRecapUIIOS::~BraveRecapUIIOS() {
+  web_ui()->GetWebState()->GetInterfaceBinderForMainFrame()->RemoveInterface(
+      brave_recap::mojom::PageHandler::Name_);
+}
+
+void BraveRecapUIIOS::BindInterface(
+    mojo::PendingReceiver<brave_recap::mojom::PageHandler> receiver) {
+  receiver_.reset();
+  receiver_.Bind(std::move(receiver));
+}
+
+void BraveRecapUIIOS::OpenTab(const GURL& url) {
+  if (!url.is_valid() || !url.SchemeIsHTTPOrHTTPS()) {
+    return;
+  }
+
+  auto* holder = brave_recap::PageHandlerBridgeHolder::FromWebState(
+      web_ui()->GetWebState());
+  if (!holder) {
+    return;
+  }
+  [holder->bridge() openTab:net::NSURLWithGURL(url)];
+}

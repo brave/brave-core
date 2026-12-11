@@ -5,6 +5,7 @@
 
 import("//brave/components/common/typescript.gni")
 import("//brave/resources/brave_grit.gni")
+import("//tools/grit/preprocess_if_expr.gni")
 import("//tools/grit/repack.gni")
 import("//ui/webui/resources/tools/generate_grd.gni")
 
@@ -20,7 +21,10 @@ transpile_web_ui("js_resources") {
 
   resource_name = resource_name
 
-  deps = [ "//brave/components/resources:strings" ]
+  deps = [
+    "//brave/components/brave_recap/common:mojom_js",
+    "//brave/components/resources:strings",
+  ]
 }
 
 pack_web_resources("pack_js_resources") {
@@ -30,12 +34,20 @@ pack_web_resources("pack_js_resources") {
 }
 
 static_grd_path = "$target_gen_dir/${resource_name}_static_resources.grd"
+preprocessed_dir = "$target_gen_dir/preprocessed"
+
+preprocess_if_expr("preprocess_html") {
+  in_folder = "."
+  in_files = [ "brave_recap.html" ]
+  out_folder = preprocessed_dir
+}
 
 generate_grd("static_resources_grd") {
   grd_prefix = resource_name + "_static"
   out_grd = static_grd_path
   input_files = [ "brave_recap.html" ]
-  input_files_base_dir = rebase_path(".", "//")
+  input_files_base_dir = rebase_path(preprocessed_dir, root_build_dir)
+  deps = [ ":preprocess_html" ]
 }
 
 brave_grit("pack_static_resources") {

@@ -101,6 +101,18 @@ extension BrowserViewController: TabManagerDelegate {
         )
       }
     )
+    tab.braveRecapWebUIHelper = .init(
+      tab: tab,
+      openTabHandler: { [weak self] url in
+        // Brave Recap WebUI only works in regular tab
+        guard let self, !tab.isPrivate else { return }
+        self.tabManager.addTabAndSelect(
+          URLRequest(url: url),
+          afterTab: self.tabManager.selectedTab,
+          isPrivate: tab.isPrivate
+        )
+      }
+    )
     let braveShieldsHelper: BraveShieldsTabHelper = .init(
       tab: tab,
       braveShieldsSettings: BraveShieldsSettingsServiceFactory.get(profile: tab.profile)
