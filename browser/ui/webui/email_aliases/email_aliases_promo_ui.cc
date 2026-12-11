@@ -5,7 +5,7 @@
 
 #include "brave/browser/ui/webui/email_aliases/email_aliases_promo_ui.h"
 
-#include "brave/browser/resources/settings/grit/brave_settings_resources.h"
+#include "brave/browser/resources/settings/grit/brave_settings_resources_map.h"
 #include "chrome/browser/profiles/profile.h"
 #include "components/grit/brave_components_resources.h"
 #include "components/grit/brave_components_webui_strings.h"
@@ -19,11 +19,6 @@
 #endif
 
 namespace {
-
-constexpr webui::ResourcePath kEmailAliasesPromoResources[] = {
-    {"email_aliases_promo.bundle.js",
-     IDR_EMAIL_ALIASES_EMAIL_ALIASES_PROMO_BUNDLE_JS},
-};
 
 inline constexpr char kEmailAliasesPromoHost[] = "email-aliases.promo";
 
@@ -42,7 +37,7 @@ EmailAliasesPromoUI::EmailAliasesPromoUI(content::WebUI* web_ui)
 #if !BUILDFLAG(IS_ANDROID)
   email_aliases::AddWebUIThemeSource(profile);
 #endif
-  webui::SetupWebUIDataSource(source, kEmailAliasesPromoResources,
+  webui::SetupWebUIDataSource(source, kBraveSettingsResources,
                               IDR_EMAIL_ALIASES_PROMO_HTML);
 }
 
