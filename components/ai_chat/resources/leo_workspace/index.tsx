@@ -174,14 +174,6 @@ function initialize() {
   window.addEventListener('hashchange', handleHashChange)
 
   foundExistingRoot = findExistingRoot()
-
-  // Only the hidden top-level workspace WebContents provides tools to Leo. A
-  // framed copy (the lightbox or an inline viewer) only displays files, and
-  // the "tools" permissions policy feature isn't delegated to it anyway.
-  if (window.self !== window.top) {
-    return
-  }
-
   // Register the tools up front: they resolve the folder when they run, so a
   // workspace that is never sent a folder still gets them (backed by OPFS).
   // html_to_pdf is only offered where the browser can print.
