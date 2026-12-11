@@ -6,15 +6,11 @@
 package org.chromium.chrome.browser.brave_stats;
 
 import android.util.Pair;
-import android.view.View;
-import android.widget.TextView;
 
 import org.chromium.base.Log;
-import org.chromium.chrome.R;
 import org.chromium.chrome.browser.app.BraveActivity;
 import org.chromium.chrome.browser.preferences.BravePrefServiceBridge;
 import org.chromium.chrome.browser.profiles.Profile;
-import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.misc_metrics.mojom.MiscAndroidMetrics;
 
 import java.text.SimpleDateFormat;
@@ -106,38 +102,13 @@ public class BraveStatsUtil {
         return s.format(new Date(cal.getTimeInMillis()));
     }
 
-    public static void updateBraveStatsLayout(View view) {
-        TextView mAdsBlockedCountTextView =
-                (TextView) view.findViewById(R.id.brave_stats_text_ads_count);
-        TextView mDataSavedValueTextView =
-                (TextView) view.findViewById(R.id.brave_stats_data_saved_value);
-        TextView mEstTimeSavedCountTextView =
-                (TextView) view.findViewById(R.id.brave_stats_text_time_count);
-        TextView mAdsBlockedCountTextTextView =
-                (TextView) view.findViewById(R.id.brave_stats_text_ads_count_text);
-        TextView mDataSavedValueTextTextView =
-                (TextView) view.findViewById(R.id.brave_stats_data_saved_value_text);
-        TextView mEstTimeSavedCountTextTextView =
-                (TextView) view.findViewById(R.id.brave_stats_text_time_count_text);
-
-        List<Pair<String, String>> statsPairs = getStatsPairs();
-
-        mAdsBlockedCountTextView.setText(statsPairs.get(0).first);
-        mDataSavedValueTextView.setText(statsPairs.get(1).first);
-        mEstTimeSavedCountTextView.setText(statsPairs.get(2).first);
-        mAdsBlockedCountTextTextView.setText(statsPairs.get(0).second);
-        mDataSavedValueTextTextView.setText(statsPairs.get(1).second);
-        mEstTimeSavedCountTextTextView.setText(statsPairs.get(2).second);
-    }
-
-    public static List<Pair<String, String>> getStatsPairs() {
+    public static List<Pair<String, String>> getStatsPairs(Profile profile) {
         List<Pair<String, String>> statsPair = new ArrayList<>();
-        Profile mProfile = ProfileManager.getLastUsedRegularProfile();
         long trackersBlockedCount =
-                BravePrefServiceBridge.getInstance().getTrackersBlockedCount(mProfile);
-        long adsBlockedCount = BravePrefServiceBridge.getInstance().getAdsBlockedCount(mProfile);
+                BravePrefServiceBridge.getInstance().getTrackersBlockedCount(profile);
+        long adsBlockedCount = BravePrefServiceBridge.getInstance().getAdsBlockedCount(profile);
         long adsTrackersBlockedCount = trackersBlockedCount + adsBlockedCount;
-        long dataSaved = BravePrefServiceBridge.getInstance().getDataSaved(mProfile);
+        long dataSaved = BravePrefServiceBridge.getInstance().getDataSaved(profile);
         long estimatedMillisecondsSaved =
                 (trackersBlockedCount + adsBlockedCount) * MILLISECONDS_PER_ITEM;
 
@@ -151,15 +122,5 @@ public class BraveStatsUtil {
         statsPair.add(timeSavedPair);
 
         return statsPair;
-    }
-
-    public static Pair<String, String> getAdsTrackersBlocked() {
-        Profile mProfile = ProfileManager.getLastUsedRegularProfile();
-        long trackersBlockedCount =
-                BravePrefServiceBridge.getInstance().getTrackersBlockedCount(mProfile);
-        long adsBlockedCount = BravePrefServiceBridge.getInstance().getAdsBlockedCount(mProfile);
-        long adsTrackersBlockedCount = trackersBlockedCount + adsBlockedCount;
-
-        return getBraveStatsStringFormNumberPair(adsTrackersBlockedCount, false);
     }
 }
