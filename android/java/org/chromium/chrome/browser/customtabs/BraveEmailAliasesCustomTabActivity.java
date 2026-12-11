@@ -28,8 +28,8 @@ import org.chromium.base.IntentUtils;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.BraveSwipeRefreshHandler;
-import org.chromium.chrome.browser.IntentHandler;
 import org.chromium.chrome.browser.SwipeRefreshHandler;
+import org.chromium.chrome.browser.intents.BrowserIntentUtils;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.ui.base.PageTransition;
 import org.chromium.ui.util.ColorUtils;
@@ -110,7 +110,8 @@ public class BraveEmailAliasesCustomTabActivity extends CustomTabActivity {
         intent.putExtra(
                 CustomTabsIntent.EXTRA_COLOR_SCHEME,
                 ColorUtils.inNightMode(activity) ? COLOR_SCHEME_DARK : COLOR_SCHEME_LIGHT);
-        intent.putExtra(IntentHandler.EXTRA_PAGE_TRANSITION_TYPE, PageTransition.AUTO_TOPLEVEL);
+        intent.putExtra(
+                BrowserIntentUtils.EXTRA_PAGE_TRANSITION_TYPE, PageTransition.AUTO_TOPLEVEL);
         IntentUtils.addTrustedIntentExtras(intent);
         activity.startActivity(intent);
     }
