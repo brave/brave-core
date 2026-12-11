@@ -38,11 +38,17 @@ constexpr char16_t kExpectedWatchCallbackWithReadScript[] =
 
 class FakeWebStateWithInterfaceBinder : public FakeWebState {
  public:
+  // Stands in for a revoked main-frame Mojo capability.
+  void set_has_interface_binder(bool has_interface_binder) {
+    has_interface_binder_ = has_interface_binder;
+  }
+
   InterfaceBinder* GetInterfaceBinderForMainFrame() override {
-    return &interface_binder_;
+    return has_interface_binder_ ? &interface_binder_ : nullptr;
   }
 
  private:
+  bool has_interface_binder_ = true;
   InterfaceBinder interface_binder_{this};
 };
 
@@ -576,6 +582,20 @@ TEST_F(MojoFacadeBindInterfaceOriginTest, NotGatedForTrustedOrigin) {
   ASSERT_NE(nullptr, facade);
 
   EXPECT_TRUE(TryBindInterface(facade, web::mojom::TestUIHandlerMojo::Name_));
+}
+
+TEST_F(MojoFacadeBindInterfaceOriginTest, BlockedWithoutInterfaceBinder) {
+  // The allowlist lives on the binder, which is null once the main-frame Mojo
+  // capability is revoked: binding from an untrusted frame must fail rather
+  // than dereference it.
+  const GURL kAllowedOrigin("chrome-untrusted://allowed-host");
+  RegisterUntrustedInterface(kAllowedOrigin);
+  MojoFacade* facade = AddFrameWithOrigin(kAllowedOrigin);
+  ASSERT_NE(nullptr, facade);
+
+  web_state().set_has_interface_binder(false);
+
+  EXPECT_FALSE(TryBindInterface(facade, web::mojom::TestUIHandlerMojo::Name_));
 }
 
 }  // namespace web
