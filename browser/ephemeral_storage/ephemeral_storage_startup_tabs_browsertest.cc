@@ -4,6 +4,8 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 #include <memory>
+#include <optional>
+#include <vector>
 
 #include "base/command_line.h"
 #include "base/files/file_path.h"
@@ -18,16 +20,23 @@
 #include "chrome/browser/profiles/keep_alive/scoped_profile_keep_alive.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/sessions/session_restore_test_helper.h"
+#include "chrome/browser/sessions/session_service.h"
+#include "chrome/browser/sessions/session_service_factory.h"
 #include "chrome/browser/sessions/session_service_test_helper.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/startup/startup_browser_creator_impl.h"
+#include "chrome/browser/ui/tabs/tab_group_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/common/chrome_switches.h"
 #include "chrome/common/webui_url_constants.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/keep_alive_registry/keep_alive_types.h"
 #include "components/keep_alive_registry/scoped_keep_alive.h"
+#include "components/tab_groups/tab_group_color.h"
+#include "components/tab_groups/tab_group_id.h"
+#include "components/tab_groups/tab_group_visual_data.h"
+#include "components/tabs/public/tab_group.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/storage_partition.h"
 #include "content/public/browser/web_contents.h"
@@ -321,6 +330,40 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorageStartupTabsBrowserTest,
   ASSERT_EQ(1, tab_strip->count());
   EXPECT_EQ(a_site_ephemeral_storage_url_,
             tab_strip->GetWebContentsAt(0)->GetVisibleURL());
+}
+
+// Test that session restore does not crash when every tab of a tab group is
+// skipped because its domain is in Forgetful Mode. The group itself must be
+// dropped, while the remaining ungrouped tab is restored.
+IN_PROC_BROWSER_TEST_F(EphemeralStorageStartupTabsBrowserTest,
+                       SessionRestoreSkipsFullyForgetfulTabGroup) {
+  Profile* profile = browser()->GetProfile();
+  TabStripModel* tab_strip = browser()->GetTabStripModel();
+  ASSERT_TRUE(tab_strip->SupportsTabGroups());
+
+  brave_shields_settings_service_->SetForgetFirstPartyStorageEnabled(
+      true, a_site_ephemeral_storage_url_);
+  SessionStartupPref::SetStartupPref(
+      profile, SessionStartupPref(SessionStartupPref::LAST));
+
+  ASSERT_TRUE(
+      ui_test_utils::NavigateToURL(browser(), b_site_ephemeral_storage_url_));
+  ASSERT_TRUE(LoadURLInNewTab(a_site_ephemeral_storage_url_));
+  ASSERT_EQ(2, tab_strip->count());
+  tab_strip->AddToNewGroup({1});
+
+  // Make sure the tab group commands end up in the session to be restored.
+  SessionServiceFactory::GetForProfile(profile)
+      ->ResetFromCurrentBrowsersForTesting();
+
+  BrowserWindowInterface* new_browser = QuitBrowserAndRestore(browser());
+  ASSERT_TRUE(new_browser);
+
+  tab_strip = new_browser->GetTabStripModel();
+  ASSERT_EQ(1, tab_strip->count());
+  EXPECT_EQ(b_site_ephemeral_storage_url_,
+            tab_strip->GetWebContentsAt(0)->GetVisibleURL());
+  EXPECT_TRUE(tab_strip->group_model()->ListTabGroups().empty());
 }
 
 }  // namespace ephemeral_storage
