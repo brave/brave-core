@@ -263,6 +263,16 @@ class KeyringServiceUnitTest : public testing::Test {
     return future.Get();
   }
 
+  static mojom::RecoverWalletResult VerifyMnemonicForRecovery(
+      KeyringService* service,
+      const std::string& mnemonic,
+      bool is_legacy_eth_seed_format) {
+    TestFuture<mojom::RecoverWalletResult> future;
+    service->VerifyMnemonicForRecovery(mnemonic, is_legacy_eth_seed_format,
+                                       future.GetCallback());
+    return future.Get();
+  }
+
   static mojom::RecoverWalletResult RecoverWallet(
       KeyringService* service,
       const std::string& mnemonic,
@@ -1148,6 +1158,31 @@ TEST_F(KeyringServiceUnitTest, CreateAndRestoreWallet) {
   EXPECT_CALL(observer, Unlocked());
   verify_restore_wallet.Run();
   observer.WaitAndVerify();
+}
+
+TEST_F(KeyringServiceUnitTest, VerifyMnemonicForRecovery) {
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+
+  EXPECT_EQ(VerifyMnemonicForRecovery(&service, kMnemonicDivideCruise, false),
+            mojom::RecoverWalletResult::kInternalError);
+
+  ASSERT_TRUE(
+      RestoreWallet(&service, kMnemonicDivideCruise, "old password", false));
+  EXPECT_EQ(VerifyMnemonicForRecovery(&service, kMnemonicDivideCruise, false),
+            mojom::RecoverWalletResult::kInternalError);
+
+  service.Lock();
+  EXPECT_EQ(VerifyMnemonicForRecovery(&service, "invalid mnemonic", false),
+            mojom::RecoverWalletResult::kInvalidMnemonic);
+  EXPECT_EQ(VerifyMnemonicForRecovery(&service, kMnemonicAbandonAbandon, false),
+            mojom::RecoverWalletResult::kMnemonicMismatch);
+  EXPECT_EQ(VerifyMnemonicForRecovery(&service, kMnemonicDivideCruise, true),
+            mojom::RecoverWalletResult::kInvalidMnemonic);
+  EXPECT_EQ(VerifyMnemonicForRecovery(&service, kMnemonicDivideCruise, false),
+            mojom::RecoverWalletResult::kSuccess);
+
+  EXPECT_TRUE(service.IsLockedSync());
+  EXPECT_TRUE(ValidatePassword(&service, "old password"));
 }
 
 TEST_F(KeyringServiceUnitTest, RecoverWalletWithNewPassword) {
