@@ -45,6 +45,7 @@ void AddStats(BraveWebUIIOSDataSource* source,
 
   // iOS has no first run sentinel predating the Chromium integration, but this
   // pref is seeded from the app's original install date.
+  // TODO(https://github.com/brave/brave-browser/issues/62743)
   const base::Time first_run =
       local_state->GetTime(brave_ads::prefs::kFirstRunAt);
   source->AddString(
