@@ -58,10 +58,124 @@ async function getFaviconDataUrl(
 }
 
 /**
+ * A web source's page content and extra snippets are context for the model,
+ * which the viewer doesn't display. They are usually most of the size of a
+ * conversation that searched the web.
+ */
+function toSharedWebSource(source: Mojom.WebSource): Mojom.WebSource {
+  return { ...source, pageContent: undefined, extraSnippets: undefined }
+}
+
+/**
+ * Of a web search tool's output, the viewer displays only the queries. The
+ * browser copies the sources and rich results to a sources event, which the
+ * viewer displays them from, so this copy of the rich results is left out.
+ */
+function toSharedContentBlock(block: Mojom.ContentBlock): Mojom.ContentBlock {
+  const webSources = block.webSourcesContentBlock
+  if (!webSources) {
+    return block
+  }
+  return {
+    ...block,
+    webSourcesContentBlock: {
+      ...webSources,
+      sources: webSources.sources.map(toSharedWebSource),
+      richResults: [],
+    },
+  }
+}
+
+function toSharedEvent(
+  event: Mojom.ConversationEntryEvent,
+): Mojom.ConversationEntryEvent {
+  const { toolUseEvent, sourcesEvent } = event
+  if (toolUseEvent?.output) {
+    return {
+      ...event,
+      toolUseEvent: {
+        ...toolUseEvent,
+        output: toolUseEvent.output.map(toSharedContentBlock),
+      },
+    }
+  }
+  if (sourcesEvent) {
+    return {
+      ...event,
+      sourcesEvent: {
+        ...sourcesEvent,
+        sources: sourcesEvent.sources.map(toSharedWebSource),
+      },
+    }
+  }
+  return event
+}
+
+/**
+ * The viewer shows a thumbnail of an uploaded image, but only the name and
+ * size of an uploaded document, so the document's bytes and extracted text are
+ * left out.
+ */
+function toSharedUploadedFile(file: Mojom.UploadedFile): Mojom.UploadedFile {
+  if (
+    file.type === Mojom.UploadedFileType.kImage
+    || file.type === Mojom.UploadedFileType.kScreenshot
+  ) {
+    return file
+  }
+  return { ...file, data: [], extractedText: undefined }
+}
+
+/**
+ * Leaves out the data of a version of a turn which the viewer doesn't display.
+ * The threads that branch from a turn aren't shared, so neither are their ids.
+ */
+function toSharedTurnVersion(
+  turn: Mojom.ConversationTurn,
+): Mojom.ConversationTurn {
+  return {
+    ...turn,
+    events: turn.events?.map(toSharedEvent) ?? turn.events,
+    uploadedFiles:
+      turn.uploadedFiles?.map(toSharedUploadedFile) ?? turn.uploadedFiles,
+    childThreadUuids: [],
+  }
+}
+
+/**
+ * Each edit of a turn is a new version of it, which replaces the turn's own
+ * content: its text, events and uploaded files. So that nothing the user
+ * removed by editing is shared, an edited turn is shared as its most recent
+ * edit, and neither the original version nor earlier edits are shared.
+ *
+ * Only the turn's uuid, and the verification status the viewer displays from
+ * the turn rather than its edit, come from the original version. The edit is
+ * also kept in `edits`, because that is what makes the viewer label the turn
+ * as edited.
+ */
+function toSharedTurn(turn: Mojom.ConversationTurn): Mojom.ConversationTurn {
+  const lastEdit = turn.edits?.at(-1)
+  if (!lastEdit) {
+    return toSharedTurnVersion(turn)
+  }
+  const sharedEdit = toSharedTurnVersion(lastEdit)
+  return {
+    ...sharedEdit,
+    uuid: turn.uuid,
+    nearVerificationStatus: turn.nearVerificationStatus,
+    edits: [sharedEdit],
+  }
+}
+
+/**
  * Builds the data for a shared conversation from the conversation on display.
  *
+ * The data the viewer doesn't display is left out of each turn, so that it
+ * isn't shared without the user seeing it, and so are the versions of a turn
+ * that the user replaced by editing it (see toSharedTurn).
+ *
  * Only the associated content attached to a turn of the shared history, or to
- * one of its edits, is included, because that is all the viewer displays.
+ * its most recent edit, is included, because that is all the viewer displays.
  * Anything else, such as a tab staged in the input box for a message that
  * hasn't been sent, would otherwise be shared, with its URL and title, without
  * ever being shown.
@@ -82,7 +196,7 @@ export async function createSharedConversationPayload(
   conversationTitle: string,
 ): Promise<ConversationData> {
   const { api } = conversationContext
-  const messages = api.getConversationHistory.current()
+  const messages = api.getConversationHistory.current().map(toSharedTurn)
 
   const sharedTurnUuids = new Set(
     messages.flatMap((turn) => [

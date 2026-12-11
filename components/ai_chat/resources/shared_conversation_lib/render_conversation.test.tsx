@@ -5,13 +5,14 @@
 
 import * as fs from 'node:fs'
 import * as path from 'node:path'
-import { act, screen } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import * as Mojom from '../common/mojom'
 import {
   parseConversationData,
   stringifyConversationData,
 } from '../common/conversation_serialization'
+import { createSharedConversationPayload } from '../page/components/share_conversation_modal/create_shared_conversation_payload'
 import { renderConversation } from './render_conversation'
 
 // render_conversation sets the Leo icon base path from `import.meta.url`, which
@@ -144,6 +145,54 @@ describe('renderConversation', () => {
     expect(
       container.querySelector('img[src*="favicon2"]'),
     ).not.toBeInTheDocument()
+  })
+
+  it('shows a conversation the same without the data sharing leaves out', async () => {
+    // The sample conversation searched the web, so it has page content which
+    // sharing leaves out. Its question is made an edit of another question,
+    // which sharing leaves out too.
+    const originalQuestion = 'weather at 1 Example Street'
+    const messages = sharedConversation.messages.map((turn) =>
+      turn === humanTurn
+        ? {
+            ...turn,
+            text: originalQuestion,
+            edits: [{ ...turn, uuid: 'edited-question', edits: undefined }],
+          }
+        : turn,
+    )
+    const payload = await createSharedConversationPayload(
+      {
+        api: {
+          getConversationHistory: { current: () => messages },
+          getState: { current: () => ({ associatedContent: [] }) },
+        },
+      },
+      { api: { getFaviconDataURL: { fetch: async () => null } } },
+      sharedConversation.title,
+    )
+    const strippedData = stringifyConversationData(payload)
+    expect(strippedData.length).toBeLessThan(conversationData.length / 2)
+    expect(strippedData).not.toContain(originalQuestion)
+
+    render(stringifyConversationData({ ...sharedConversation, messages }))
+    await within(container).findByText('weather in santa barbara')
+    expect(
+      within(container).getByText(S.CHAT_UI_EDITED_LABEL),
+    ).toBeInTheDocument()
+    const html = container.innerHTML
+
+    // Both renders share the viewer's state, so the first one has to be
+    // captured before the second.
+    const strippedContainer = document.createElement('div')
+    document.body.appendChild(strippedContainer)
+    act(() => {
+      renderConversation(strippedData, strippedContainer)
+    })
+    await within(strippedContainer).findByText('weather in santa barbara')
+
+    expect(strippedContainer.innerHTML).toBe(html)
+    strippedContainer.remove()
   })
 
   it('shows conversations shared without associated content', async () => {
