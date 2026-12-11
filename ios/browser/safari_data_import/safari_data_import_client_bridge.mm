@@ -23,26 +23,14 @@ void BraveSafariDataImportClientBridge::OnTotalFailure() {
 
 void BraveSafariDataImportClientBridge::OnBookmarksReady(
     user_data_importer::CountOrError result) {
-  bookmarks_ready_count_ = result.value_or(0);
-  ReportBookmarksReadyIfComplete();
+  bookmarks_ready_ = result;
+  NotifyBookmarksReadyIfComplete();
 }
 
 void BraveSafariDataImportClientBridge::OnReadingListReady(
     user_data_importer::CountOrError result) {
-  reading_list_ready_count_ = result.value_or(0);
-  ReportBookmarksReadyIfComplete();
-}
-
-void BraveSafariDataImportClientBridge::ReportBookmarksReadyIfComplete() {
-  if (!bookmarks_ready_count_ || !reading_list_ready_count_) {
-    return;
-  }
-  const size_t count = *bookmarks_ready_count_ + *reading_list_ready_count_;
-  bookmarks_ready_count_.reset();
-  reading_list_ready_count_.reset();
-  if (delegate_) {
-    [delegate_ onBookmarksReady:static_cast<NSInteger>(count)];
-  }
+  reading_list_ready_ = result;
+  NotifyBookmarksReadyIfComplete();
 }
 
 void BraveSafariDataImportClientBridge::OnHistoryReady(
@@ -81,26 +69,13 @@ void BraveSafariDataImportClientBridge::OnPaymentCardsReady(
 }
 
 void BraveSafariDataImportClientBridge::OnBookmarksImported(size_t count) {
-  bookmarks_imported_count_ = count;
-  ReportBookmarksImportedIfComplete();
+  bookmarks_imported_ = count;
+  NotifyBookmarksImportedIfComplete();
 }
 
 void BraveSafariDataImportClientBridge::OnReadingListImported(size_t count) {
-  reading_list_imported_count_ = count;
-  ReportBookmarksImportedIfComplete();
-}
-
-void BraveSafariDataImportClientBridge::ReportBookmarksImportedIfComplete() {
-  if (!bookmarks_imported_count_ || !reading_list_imported_count_) {
-    return;
-  }
-  const size_t count =
-      *bookmarks_imported_count_ + *reading_list_imported_count_;
-  bookmarks_imported_count_.reset();
-  reading_list_imported_count_.reset();
-  if (delegate_) {
-    [delegate_ onBookmarksImported:static_cast<NSInteger>(count)];
-  }
+  reading_list_imported_ = count;
+  NotifyBookmarksImportedIfComplete();
 }
 
 void BraveSafariDataImportClientBridge::OnHistoryImported(size_t count) {
@@ -131,4 +106,29 @@ void BraveSafariDataImportClientBridge::OnPaymentCardsImported(size_t count) {
 base::WeakPtr<user_data_importer::SafariDataImportClient>
 BraveSafariDataImportClientBridge::AsWeakPtr() {
   return weak_factory_.GetWeakPtr();
+}
+
+void BraveSafariDataImportClientBridge::NotifyBookmarksReadyIfComplete() {
+  if (!bookmarks_ready_ || !reading_list_ready_) {
+    return;
+  }
+  const size_t count =
+      bookmarks_ready_->value_or(0) + reading_list_ready_->value_or(0);
+  bookmarks_ready_.reset();
+  reading_list_ready_.reset();
+  if (delegate_) {
+    [delegate_ onBookmarksReady:static_cast<NSInteger>(count)];
+  }
+}
+
+void BraveSafariDataImportClientBridge::NotifyBookmarksImportedIfComplete() {
+  if (!bookmarks_imported_ || !reading_list_imported_) {
+    return;
+  }
+  const size_t count = *bookmarks_imported_ + *reading_list_imported_;
+  bookmarks_imported_.reset();
+  reading_list_imported_.reset();
+  if (delegate_) {
+    [delegate_ onBookmarksImported:static_cast<NSInteger>(count)];
+  }
 }

@@ -6,7 +6,6 @@
 #ifndef BRAVE_IOS_BROWSER_SAFARI_DATA_IMPORT_SAFARI_DATA_IMPORT_CLIENT_BRIDGE_H_
 #define BRAVE_IOS_BROWSER_SAFARI_DATA_IMPORT_SAFARI_DATA_IMPORT_CLIENT_BRIDGE_H_
 
-#include <cstddef>
 #include <optional>
 
 #include "base/memory/weak_ptr.h"
@@ -46,16 +45,17 @@ class BraveSafariDataImportClientBridge
       override;
 
  private:
-  // The delegate presents bookmarks and the Reading List as one item, so their
-  // counts are reported together once both are known.
-  void ReportBookmarksReadyIfComplete();
-  void ReportBookmarksImportedIfComplete();
+  // Reading List entries are presented together with bookmarks as a single
+  // item, so the delegate is notified once both counts are known.
+  void NotifyBookmarksReadyIfComplete();
+  void NotifyBookmarksImportedIfComplete();
+
+  std::optional<user_data_importer::CountOrError> bookmarks_ready_;
+  std::optional<user_data_importer::CountOrError> reading_list_ready_;
+  std::optional<size_t> bookmarks_imported_;
+  std::optional<size_t> reading_list_imported_;
 
   __weak id<SafariDataImportClientDelegate> delegate_ = nullptr;
-  std::optional<size_t> bookmarks_ready_count_;
-  std::optional<size_t> reading_list_ready_count_;
-  std::optional<size_t> bookmarks_imported_count_;
-  std::optional<size_t> reading_list_imported_count_;
   base::WeakPtrFactory<BraveSafariDataImportClientBridge> weak_factory_{this};
 };
 
