@@ -1,0 +1,17 @@
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+/* #css_wrapper_metadata_start
+ * #type=vars
+ * #import=./shared_vars-chromium.css.js
+ * #scheme=relative
+ * #css_wrapper_metadata_end */
+
+/* <if expr="is_android"> */
+/* The detail, shortcuts and site access pages are this wide. */
+html {
+  --cr-toolbar-field-width: min(680px, 100vw);
+}
+/* </if> */
