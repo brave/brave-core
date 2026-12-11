@@ -185,7 +185,8 @@ template <template <typename> class T>
 void BraveProxyingURLLoaderFactory<T>::InProgressRequest::OnLoaderDisconnected(
     uint32_t custom_reason,
     const std::string& description) {
-  if (custom_reason == network::mojom::URLLoader::kClientDisconnectReason &&
+  if (deferred_redirect_url_ && deferred_redirect_url_->is_valid() &&
+      custom_reason == network::mojom::URLLoader::kClientDisconnectReason &&
       description == blink::ThrottlingURLLoader::kFollowRedirectReason) {
     // Propagate the redirect-restart signal to the inner loader
     // (WebRequestProxyingURLLoaderFactory) so it can call
