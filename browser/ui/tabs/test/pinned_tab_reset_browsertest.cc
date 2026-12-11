@@ -362,6 +362,28 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest,
   EXPECT_EQ(pinned_url_, pinned_tab_reset::GetPinnedUrl(reloaded));
 }
 
+// A tab pinned before it has a URL takes the URL its first load failed on, so
+// that a later navigation doesn't become the URL it was pinned with.
+IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest,
+                       FailedFirstCommitBecomesPinnedUrl) {
+  auto contents = content::WebContents::Create(
+      content::WebContents::CreateParams(browser()->GetProfile()));
+  content::WebContents* pinned = contents.get();
+  model()->InsertWebContentsAt(0, std::move(contents), AddTabTypes::ADD_PINNED);
+  ASSERT_TRUE(pinned_tab_reset::HasRecordedPinnedUrl(pinned));
+  ASSERT_FALSE(pinned_tab_reset::GetPinnedUrl(pinned));
+
+  const GURL failing_url =
+      embedded_test_server()->GetURL("a.com", "/close-socket");
+  EXPECT_FALSE(content::NavigateToURL(pinned, failing_url));
+  ASSERT_EQ(content::PAGE_TYPE_ERROR,
+            pinned->GetController().GetLastCommittedEntry()->GetPageType());
+  EXPECT_EQ(failing_url, pinned_tab_reset::GetPinnedUrl(pinned));
+
+  ASSERT_TRUE(content::NavigateToURL(pinned, other_url_));
+  EXPECT_EQ(failing_url, pinned_tab_reset::GetPinnedUrl(pinned));
+}
+
 // The startup pinned tabs pref keeps the last visited URL, so turning the
 // feature off reopens it there, and adds the pinned URL used with it on.
 IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest,
@@ -551,6 +573,48 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetSharedPinnedTabsBrowserTest,
   ExpectPinnedTabReset();
   ASSERT_TRUE(model_2->IsTabPinned(0));
   EXPECT_TRUE(service->IsDummyContents(model_2->GetWebContentsAt(0)));
+}
+
+// A placeholder whose shared tab has no pinned URL yet, selected with other
+// tabs, is kept rather than closing the shared tab in every window.
+IN_PROC_BROWSER_TEST_F(PinnedTabResetSharedPinnedTabsBrowserTest,
+                       ShortcutKeepsPlaceholderWithoutPinnedUrl) {
+  ASSERT_TRUE(
+      model()->GetWebContentsAt(0)->GetLastCommittedURL().IsAboutBlank());
+  model()->SetTabPinned(0, true);
+  chrome::AddTabAt(browser(), other_url_, /*index=*/-1, /*foreground=*/true);
+  auto* service =
+      SharedPinnedTabServiceFactory::GetForProfile(browser()->GetProfile());
+  ASSERT_TRUE(service);
+  content::WebContents* shared_contents = model()->GetWebContentsAt(0);
+  ASSERT_TRUE(service->IsSharedContents(shared_contents));
+  ASSERT_FALSE(pinned_tab_reset::GetPinnedUrl(shared_contents));
+
+  BrowserWindowInterface* browser_2 = chrome::OpenEmptyWindow(
+      browser()->GetProfile(), /*should_trigger_session_restore=*/false);
+  TabStripModel* model_2 = browser_2->GetTabStripModel();
+  ASSERT_TRUE(base::test::RunUntil([&]() { return model_2->count() > 1; }));
+  content::WebContents* placeholder = model_2->GetWebContentsAt(0);
+  ASSERT_TRUE(service->IsDummyContents(placeholder));
+  ASSERT_FALSE(model_2->IsTabPinned(1));
+
+  // Select the placeholder along with the active unpinned tab.
+  ui::ListSelectionModel selection;
+  selection.SetSelectedIndex(0);
+  selection.AddIndexToSelection(1);
+  selection.set_active(1);
+  selection.set_anchor(1);
+  model_2->SetSelectionFromModel(selection);
+  ASSERT_TRUE(model_2->IsTabSelected(0));
+  ASSERT_EQ(1, model_2->active_index());
+
+  auto* controller_2 = PinnedTabResetController::From(browser_2);
+  ASSERT_TRUE(controller_2);
+  EXPECT_TRUE(controller_2->HandleCloseTabShortcut());
+
+  EXPECT_EQ(0, model()->GetIndexOfWebContents(shared_contents));
+  EXPECT_EQ(0, model_2->GetIndexOfWebContents(placeholder));
+  EXPECT_FALSE(model_2->IsTabPinned(model_2->active_index()));
 }
 
 // The service also turns existing contents into a placeholder, for a pinned

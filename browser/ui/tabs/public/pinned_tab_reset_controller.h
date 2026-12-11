@@ -39,8 +39,10 @@ class PinnedTabResetController : public TabStripModelObserver {
 
   // Handles the close tab shortcut when the selection contains a pinned tab:
   // pinned tabs are reset, the other selected tabs are closed, and the most
-  // recently used unpinned tab (or a new tab) becomes active. Returns false,
-  // doing nothing, when the shortcut should close tabs as usual.
+  // recently used unpinned tab (or a new tab) becomes active. A selected shared
+  // pinned tab placeholder is never closed, even when its tab has no pinned URL
+  // to reset to. Returns false, doing nothing, when the shortcut should close
+  // tabs as usual.
   bool HandleCloseTabShortcut();
 
   // Navigates `tab` to the URL it was pinned with, clearing its history. For a

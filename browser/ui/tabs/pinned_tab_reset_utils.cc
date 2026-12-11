@@ -68,7 +68,9 @@ class PinnedTabUrlData : public content::WebContentsUserData<PinnedTabUrlData>,
   }
 
   // For a tab that is pinned before it has a URL, e.g. one opened on startup:
-  // the first committed URL is the one it was pinned with.
+  // the first committed URL is the one it was pinned with. An error page
+  // counts, as it commits the URL that failed to load, so a later navigation
+  // doesn't become the pinned URL instead.
   static void AwaitFirstCommit(content::WebContents* contents) {
     if (pinned_tab_reset::IsExcluded(contents)) {
       return;
@@ -98,8 +100,7 @@ class PinnedTabUrlData : public content::WebContentsUserData<PinnedTabUrlData>,
   // content::WebContentsObserver:
   void DidFinishNavigation(content::NavigationHandle* handle) override {
     if (!awaiting_first_commit_ || !handle->IsInPrimaryMainFrame() ||
-        !handle->HasCommitted() || handle->IsErrorPage() ||
-        handle->IsSameDocument() ||
+        !handle->HasCommitted() || handle->IsSameDocument() ||
         !pinned_tab_reset::IsUsablePinnedUrl(handle->GetURL())) {
       return;
     }
