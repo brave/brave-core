@@ -17,4 +17,7 @@ specific_include_rules = {
  "content_agent_tool_provider\\.cc": [
     "+components/actor/core/task_source_info.h",
  ],
+ "pdf_text_extractor_unittest\\.cc": [
+    "+pdf/mojom/pdf.mojom.h",
+ ],
 }

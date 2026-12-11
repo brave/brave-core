@@ -371,6 +371,11 @@ source_set("unit_tests") {
 
   if (enable_pdf) {
     sources += [ "pdf_text_extractor_unittest.cc" ]
+    deps += [
+      "//components/pdf/browser",
+      "//mojo/public/cpp/bindings",
+      "//pdf/mojom",
+    ]
   }
 
   if (enable_brave_ai_chat_agent_profile) {
