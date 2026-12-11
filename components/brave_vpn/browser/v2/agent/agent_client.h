@@ -19,9 +19,9 @@
 #include "base/timer/elapsed_timer.h"
 #include "base/timer/timer.h"
 #include "base/types/expected.h"
-#include "brave/components/brave_vpn/browser/v2/agent/agent_identity.h"
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "brave/components/brave_vpn/common/mojom/browser_agent.mojom.h"
+#include "brave/components/brave_vpn/common/v2/server_process_identity.h"
 #include "mojo/public/cpp/bindings/receiver.h"
 #include "mojo/public/cpp/bindings/remote.h"
 #include "mojo/public/cpp/platform/named_platform_channel.h"
@@ -136,7 +136,7 @@ class AgentClient {
   // pinned.
   struct Transport {
     mojo::ScopedMessagePipeHandle pipe;
-    std::unique_ptr<AgentIdentity> identity;
+    std::unique_ptr<ServerProcessIdentity> identity;
   };
 
   // Resolves the agent's server name; runs on a blocking sequence.
@@ -220,7 +220,7 @@ class AgentClient {
   void StartConnect();
   void OnConnectBlockingCompleted(ConnectResult result);
   void OnInitializeResult(mojom::InitializeResult result);
-  void OnAgentVerified(AgentIdentity::VerificationResult result);
+  void OnAgentVerified(ServerProcessIdentity::VerificationResult result);
   void OnBindBrowserHostResult(mojom::BindHostResult result);
   void OnHandshakeTimeout();
   void OnSessionBecameStable();
@@ -247,7 +247,7 @@ class AgentClient {
   mojo::Remote<mojom::BrowserHostProvider> provider_;
   mojo::Remote<mojom::BrowserHost> host_;
   mojo::Receiver<mojom::BrowserEndpoint> endpoint_receiver_;
-  std::unique_ptr<AgentIdentity> agent_identity_;
+  std::unique_ptr<ServerProcessIdentity> agent_identity_;
   base::OneShotTimer handshake_timer_;
   base::OneShotTimer retry_timer_;
   base::OneShotTimer stable_session_timer_;

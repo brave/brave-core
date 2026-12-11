@@ -19,6 +19,7 @@
 #include "base/time/time.h"
 #include "brave/components/brave_vpn/browser/v2/agent/test/fake_agent.h"
 #include "brave/components/brave_vpn/common/mojom/browser_agent.mojom.h"
+#include "brave/components/brave_vpn/common/v2/server_process_identity.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
 namespace brave_vpn::v2 {
@@ -238,7 +239,7 @@ class AgentClientTest : public testing::Test {
     ExpectTerminalRefusalAfterConnect(expected_error);
   }
 
-  void ExpectRefusalIsTerminal(AgentIdentity::VerificationResult result,
+  void ExpectRefusalIsTerminal(ServerProcessIdentity::VerificationResult result,
                                AgentClient::Error expected_error) {
     agent_.set_identity_result(result);
     ExpectTerminalRefusalAfterConnect(expected_error);
@@ -558,7 +559,7 @@ TEST_F(AgentClientTest, AlreadyBoundIsTerminal) {
 }
 
 TEST_F(AgentClientTest, AgentRejectedIsTerminal) {
-  ExpectRefusalIsTerminal(AgentIdentity::VerificationResult::kRejected,
+  ExpectRefusalIsTerminal(ServerProcessIdentity::VerificationResult::kRejected,
                           AgentClient::Error::kUnexpectedBehavior);
 }
 
@@ -687,7 +688,8 @@ TEST_F(AgentClientTest, HostIsNotRequestedWhenInitializeIsRefused) {
 // Verification runs between the two handshake calls, and an agent that fails it
 // is never handed a BrowserEndpoint.
 TEST_F(AgentClientTest, HostIsNotRequestedWhenAgentVerificationFails) {
-  agent_.set_identity_result(AgentIdentity::VerificationResult::kRejected);
+  agent_.set_identity_result(
+      ServerProcessIdentity::VerificationResult::kRejected);
   ConnectAndWait();
   ASSERT_EQ(client_->state(), AgentClient::State::kUnavailable);
 
@@ -714,7 +716,8 @@ TEST_F(AgentClientTest, RepeatedNotIdentifiedResultsAreReportedAndRetried) {
 // No identity message, an image replaced mid-update, a rotated cert: not a
 // verdict, so it is retried. A run of them still has to surface.
 TEST_F(AgentClientTest, RepeatedInconclusiveAgentVerificationIsRetried) {
-  agent_.set_identity_result(AgentIdentity::VerificationResult::kInconclusive);
+  agent_.set_identity_result(
+      ServerProcessIdentity::VerificationResult::kInconclusive);
   ConnectAndWait();
   task_environment_.FastForwardBy(kTimePastEveryRetry);
 
@@ -740,7 +743,8 @@ TEST_F(AgentClientTest, IdentityCaptureFailureIsRetried) {
   // The distinguishing assertion: this path fails before Initialize() is sent.
   EXPECT_EQ(agent_.initialize_calls(), 0);
 
-  agent_.set_identity_result(AgentIdentity::VerificationResult::kAccepted);
+  agent_.set_identity_result(
+      ServerProcessIdentity::VerificationResult::kAccepted);
   task_environment_.FastForwardBy(kTimePastEveryRetry);
   EXPECT_EQ(client_->state(), AgentClient::State::kConnected);
 }

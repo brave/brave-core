@@ -11,8 +11,6 @@ static_library("agent") {
   sources = [
     "agent_client.cc",
     "agent_client.h",
-    "agent_identity.cc",
-    "agent_identity.h",
     "agent_launcher.cc",
     "agent_launcher.h",
     "agent_launcher_internal.h",
@@ -21,26 +19,18 @@ static_library("agent") {
   ]
 
   if (is_mac) {
-    sources += [
-      "agent_identity_mac.cc",
-      "agent_launcher_mac.mm",
-    ]
+    sources += [ "agent_launcher_mac.mm" ]
   } else if (is_linux) {
-    sources += [
-      "agent_identity_linux.cc",
-      "agent_launcher_linux.cc",
-    ]
+    sources += [ "agent_launcher_linux.cc" ]
   } else if (is_win) {
-    sources += [
-      "agent_identity_win.cc",
-      "agent_launcher_win.cc",
-    ]
+    sources += [ "agent_launcher_win.cc" ]
   }
 
   public_deps = [
     "//base",
     "//brave/components/brave_vpn/common/buildflags",
     "//brave/components/brave_vpn/common/mojom:agent",
+    "//brave/components/brave_vpn/common/v2:common",
     "//mojo/public/cpp/bindings",
     "//mojo/public/cpp/platform",
     "//mojo/public/cpp/system",
@@ -49,7 +39,6 @@ static_library("agent") {
 
   deps = [
     "//brave/components/brave_vpn/common/v2:branding_buildflags",
-    "//brave/components/brave_vpn/common/v2:common",
     "//components/named_mojo_ipc_server",
   ]
 }
@@ -60,8 +49,6 @@ source_set("test_support") {
   sources = [
     "test/fake_agent.cc",
     "test/fake_agent.h",
-    "test/fake_agent_identity.cc",
-    "test/fake_agent_identity.h",
     "test/fake_agent_launcher.cc",
     "test/fake_agent_launcher.h",
   ]
@@ -73,6 +60,8 @@ source_set("test_support") {
     "//mojo/public/cpp/platform",
     "//mojo/public/cpp/system",
   ]
+
+  deps = [ "//brave/components/brave_vpn/common/v2:test_support" ]
 }
 
 source_set("unit_tests") {
@@ -96,6 +85,7 @@ source_set("unit_tests") {
     "//base",
     "//base/test:test_support",
     "//brave/components/brave_vpn/common/v2:branding_buildflags",
+    "//brave/components/brave_vpn/common/v2:common",
     "//testing/gtest",
   ]
 }

@@ -3,7 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "brave/components/brave_vpn/browser/v2/agent/agent_identity.h"
+#include "brave/components/brave_vpn/common/v2/server_process_identity.h"
 
 #include <utility>
 
@@ -14,13 +14,13 @@
 
 namespace brave_vpn::v2 {
 
-AgentIdentity::~AgentIdentity() = default;
+ServerProcessIdentity::~ServerProcessIdentity() = default;
 
-mojo::PlatformHandle AgentIdentity::TakeSendHandle() {
+mojo::PlatformHandle ServerProcessIdentity::TakeSendHandle() {
   return std::move(send_handle_);
 }
 
-void AgentIdentity::Verify(VerificationResponseCallback callback) {
+void ServerProcessIdentity::Verify(VerificationResponseCallback callback) {
   CHECK(callback);
   base::ThreadPool::PostTaskAndReplyWithResult(
       FROM_HERE,
