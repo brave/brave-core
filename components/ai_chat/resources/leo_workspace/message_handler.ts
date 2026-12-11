@@ -129,26 +129,13 @@ export function installMessageHandler(
     console.error('[leo-workspace] no viewer origin to accept messages from')
     return
   }
-  console.debug(
-    '[leo-workspace] message handler installed, accepting from',
-    targetOrigin,
-  )
 
   window.addEventListener('message', async (event: MessageEvent) => {
-    console.debug(
-      '[leo-workspace] received message from',
-      event.origin,
-      event.data,
-    )
     if (event.origin === kAIChatOrigin) {
       await handleDownloadRequest(root, event)
       return
     }
     if (event.origin !== targetOrigin) {
-      console.debug(
-        '[leo-workspace] ignoring message from wrong origin, expected',
-        targetOrigin,
-      )
       return
     }
     const data = event.data as Record<string, unknown> | null
@@ -157,7 +144,6 @@ export function installMessageHandler(
       || data === null
       || data.type !== kReadFileRequest
     ) {
-      console.debug('[leo-workspace] ignoring non-READ_FILE message')
       return
     }
     // Reply to the sender with an explicit target origin, never '*'.
@@ -166,16 +152,11 @@ export function installMessageHandler(
       console.error('[leo-workspace] READ_FILE has no source to reply to')
       return
     }
-    console.debug('[leo-workspace] processing READ_FILE for path:', data.path)
     const response: ReadFileResponse = {
       type: kReadFileResponse,
       requestId: data.requestId,
       ...(await readFilePayload(root, data.path)),
     }
-    console.debug(
-      '[leo-workspace] sending response:',
-      response.error || 'file loaded',
-    )
     source.postMessage(response, targetOrigin)
   })
 }
