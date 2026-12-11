@@ -1471,6 +1471,13 @@
 -PerformanceSectionTest.EnergySaverFollowsDeviceBattery
 -PerformanceSectionTest.ItemMetadata
 
+# #lens-standalone-disabled
+# These tests expect Google Lens image search, which Brave does not offer.
+-RenderViewContextMenuPrefsTest.LensImageSearchEnabled
+-RenderViewContextMenuPrefsTest.LensImageSearchFallbackHasIcon
+-RenderViewContextMenuPrefsTest.LensImageSearchForProgressiveWebApp
+-RenderViewContextMenuPrefsTest.LensImageSearchOverlayHasIcon
+
 # #ntp-most-visited-default
 # These test fail because we override the default NTP shortcut type from "custom
 # links" to "most visited".
