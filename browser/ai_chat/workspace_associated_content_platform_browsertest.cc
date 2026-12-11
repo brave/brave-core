@@ -14,6 +14,7 @@
 #include "base/strings/strcat.h"
 #include "base/strings/string_view_util.h"
 #include "base/test/run_until.h"
+#include "base/test/scoped_feature_list.h"
 #include "base/test/test_future.h"
 #include "base/types/expected.h"
 #include "base/values.h"
@@ -35,6 +36,7 @@
 #include "printing/buildflags/buildflags.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "third_party/blink/public/common/features.h"
 #include "url/gurl.h"
 
 namespace ai_chat {
@@ -46,7 +48,12 @@ class WorkspaceAssociatedContentPlatformBrowserTest
     : public WorkspaceAssociatedContentBrowserTestBase {
  public:
   WorkspaceAssociatedContentPlatformBrowserTest()
-      : WorkspaceAssociatedContentBrowserTestBase(/*enable_web_mcp=*/true) {}
+      : WorkspaceAssociatedContentBrowserTestBase(/*enable_web_mcp=*/true) {
+    // WebRTC otherwise hides local IPs behind mDNS host names, which not every
+    // test machine can resolve, leaving ICE to time out rather than connect.
+    scoped_feature_list_.InitAndDisableFeature(
+        blink::features::kWebRtcHideLocalIpsWithMdns);
+  }
 
  protected:
   // Creates an OPFS-backed workspace and waits for its page to attach its
@@ -140,6 +147,9 @@ class WorkspaceAssociatedContentPlatformBrowserTest
     const size_t start = media_box + kMediaBox.size();
     return std::string(pdf.substr(start, pdf.find(']', start) - start));
   }
+
+ private:
+  base::test::ScopedFeatureList scoped_feature_list_;
 };
 
 // The viewer serves a file from the path of its URL, so a file name containing
