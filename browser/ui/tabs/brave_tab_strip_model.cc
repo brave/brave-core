@@ -7,7 +7,6 @@
 
 #include <algorithm>
 #include <cstdint>
-#include <iterator>
 #include <memory>
 #include <vector>
 
@@ -30,6 +29,25 @@
 #include "components/tabs/public/unpinned_tab_collection.h"
 #include "content/public/browser/web_contents.h"
 #include "ui/base/models/list_selection_model.h"
+
+namespace {
+
+void CycleMRUTab(TabStripModel& model,
+                 TabCyclingController::Direction direction,
+                 TabStripUserGestureDetails detail) {
+  auto* browser = model.delegate()->GetBrowserWindowInterface();
+  // WebUI browser windows have no tab cycling controller.
+  auto* controller = browser ? TabCyclingController::From(browser) : nullptr;
+  if (!controller) {
+    return;
+  }
+
+  if (tabs::TabInterface* tab = controller->AdvanceCycle(direction)) {
+    model.ActivateTab(tab, detail);
+  }
+}
+
+}  // namespace
 
 BraveTabStripModel::BraveTabStripModel(
     TabStripModelDelegate* delegate,
@@ -142,53 +160,14 @@ std::optional<tabs::TabHandle>
 BraveTabStripModel::TakeTreeTabSubtreeSelectedOnPress() {
   return std::exchange(tree_tab_subtree_selected_on_press_, std::nullopt);
 }
+
 void BraveTabStripModel::CycleToNextMRUTab(TabStripUserGestureDetails detail) {
-  SelectMRUTab(TabRelativeDirection::kNext, detail);
+  CycleMRUTab(*this, TabCyclingController::Direction::kNext, detail);
 }
 
 void BraveTabStripModel::CycleToPreviousMRUTab(
     TabStripUserGestureDetails detail) {
-  SelectMRUTab(TabRelativeDirection::kPrevious, detail);
-}
-
-void BraveTabStripModel::SelectMRUTab(TabRelativeDirection direction,
-                                      TabStripUserGestureDetails detail) {
-  if (empty()) {
-    return;
-  }
-
-  if (mru_cycle_list_.empty()) {
-    // Create a list of tab indexes sorted by time of last activation
-    for (int i = 0; i < count(); ++i) {
-      mru_cycle_list_.push_back(i);
-    }
-
-    std::sort(mru_cycle_list_.begin(), mru_cycle_list_.end(),
-              [this](int a, int b) {
-                return GetWebContentsAt(a)->GetLastActiveTimeTicks() >
-                       GetWebContentsAt(b)->GetLastActiveTimeTicks();
-              });
-
-    // WebUI browser windows have no tab cycling controller.
-    if (auto* controller = TabCyclingController::From(
-            GetTabAtIndex(0)->GetBrowserWindowInterface())) {
-      controller->Start();
-    }
-  }
-
-  if (direction == TabRelativeDirection::kNext) {
-    std::rotate(mru_cycle_list_.begin(), mru_cycle_list_.begin() + 1,
-                mru_cycle_list_.end());
-  } else {
-    std::rotate(mru_cycle_list_.rbegin(), mru_cycle_list_.rbegin() + 1,
-                mru_cycle_list_.rend());
-  }
-
-  ActivateTabAt(mru_cycle_list_[0], detail);
-}
-
-void BraveTabStripModel::StopMRUCycling() {
-  mru_cycle_list_.clear();
+  CycleMRUTab(*this, TabCyclingController::Direction::kPrevious, detail);
 }
 
 std::vector<int> BraveTabStripModel::GetTabIndicesForCommandAt(int tab_index) {
