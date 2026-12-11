@@ -5,23 +5,25 @@
 
 package org.chromium.chrome.browser.bookmarks;
 
-import org.chromium.base.shared_preferences.SharedPreferencesManager;
-import org.chromium.chrome.browser.preferences.ChromePreferenceKeys;
+import org.chromium.chrome.browser.preferences.Pref;
+import org.chromium.components.prefs.PrefService;
 
 /** Brave's extension for BookmarkUiPrefs. */
 public class BraveBookmarkUiPrefs extends BookmarkUiPrefs {
-    private final SharedPreferencesManager mPrefsManager;
+    private final PrefService mPrefService;
 
-    public BraveBookmarkUiPrefs(SharedPreferencesManager prefsManager) {
-        super(prefsManager);
+    public BraveBookmarkUiPrefs(PrefService prefService) {
+        super(prefService);
 
-        mPrefsManager = prefsManager;
+        mPrefService = prefService;
     }
 
-    /** Returns how the bookmark rows should be displayed, doesn't write anything to prefs. */
+    /** Returns how the bookmark rows should be displayed, compact unless the user chose. */
     @Override
     public @BookmarkRowDisplayPref int getBookmarkRowDisplayPref() {
-        return mPrefsManager.readInt(
-                ChromePreferenceKeys.BOOKMARKS_VISUALS_PREF, BookmarkRowDisplayPref.COMPACT);
+        if (mPrefService.isDefaultValuePreference(Pref.BOOKMARKS_ROW_DISPLAY)) {
+            return BookmarkRowDisplayPref.COMPACT;
+        }
+        return super.getBookmarkRowDisplayPref();
     }
 }
