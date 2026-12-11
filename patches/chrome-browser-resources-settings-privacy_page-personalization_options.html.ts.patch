@@ -1,8 +1,17 @@
 diff --git a/chrome/browser/resources/settings/privacy_page/personalization_options.html.ts b/chrome/browser/resources/settings/privacy_page/personalization_options.html.ts
-index d12d4d3cfcd891458fc4ef4e51346c61b5c80b5a..771ead5de26e1932bdac783bfb4fed209cc69cb5 100644
+index 54177b7b5a59cbe510144120c0cb028c85a573ab..2d9db84e0f0cea9f56feabe858a8f33dfb39be0c 100644
 --- a/chrome/browser/resources/settings/privacy_page/personalization_options.html.ts
 +++ b/chrome/browser/resources/settings/privacy_page/personalization_options.html.ts
-@@ -11,6 +11,7 @@ import type {SettingsPersonalizationOptionsElement} from './personalization_opti
+@@ -3,7 +3,7 @@
+ // found in the LICENSE file.
+ 
+ import {html} from '//resources/lit/v3_0/lit.rollup.js';
+-// <if expr="not is_chromeos">
++// <if expr="_google_chrome and not is_chromeos">
+ import {ChromeSigninUserChoice} from '/shared/settings/people_page/sync_browser_proxy.js';
+ 
+ // </if>
+@@ -12,6 +12,7 @@ import type {SettingsPersonalizationOptionsElement} from './personalization_opti
  
  export function getHtml(this: SettingsPersonalizationOptionsElement) {
    return html`<!--_html_template_start_-->
@@ -10,7 +19,7 @@ index d12d4d3cfcd891458fc4ef4e51346c61b5c80b5a..771ead5de26e1932bdac783bfb4fed20
  <if expr="not is_chromeos">
  <div id="chromeSigninUserChoiceSetting" class="hr cr-row" role="group"
      ?hidden="${!this.chromeSigninUserChoiceInfo_?.shouldShowSettings}"
-@@ -52,6 +53,7 @@ export function getHtml(this: SettingsPersonalizationOptionsElement) {
+@@ -53,6 +54,7 @@ export function getHtml(this: SettingsPersonalizationOptionsElement) {
      no-set-pref>
  </settings-toggle-button>
  </if><!-- not chromeos -->
@@ -18,7 +27,7 @@ index d12d4d3cfcd891458fc4ef4e51346c61b5c80b5a..771ead5de26e1932bdac783bfb4fed20
  <if expr="_google_chrome">
  <if expr="is_chromeos">
  <!-- Ash Browser settings show a link to the OS settings instead. -->
-@@ -63,6 +65,8 @@ ${!this.shouldUseMetricsConsentRestructure_ ? html`
+@@ -64,6 +66,8 @@ ${!this.shouldUseMetricsConsentRestructure_ ? html`
    </cr-link-row>
  ` : ''}
  </if><!-- chromeos -->
@@ -27,7 +36,7 @@ index d12d4d3cfcd891458fc4ef4e51346c61b5c80b5a..771ead5de26e1932bdac783bfb4fed20
  <if expr="not is_chromeos">
  ${!this.shouldUseMetricsConsentRestructure_ ? html`
    <div class="cr-row hr toggle-button-wrapper">
-@@ -92,11 +96,13 @@ ${!this.shouldUseMetricsConsentRestructure_ ? html`
+@@ -93,11 +97,13 @@ ${!this.shouldUseMetricsConsentRestructure_ ? html`
  ` : ''}
  </if><!-- not chromeos -->
  </if><!-- _google_chrome -->
@@ -41,7 +50,7 @@ index d12d4d3cfcd891458fc4ef4e51346c61b5c80b5a..771ead5de26e1932bdac783bfb4fed20
  <if expr="_google_chrome">
  <if expr="not is_chromeos">
  <settings-toggle-button id="spellCheckControl" class="hr"
-@@ -117,12 +123,14 @@ ${!this.shouldUseMetricsConsentRestructure_ ? html`
+@@ -118,12 +124,14 @@ ${!this.shouldUseMetricsConsentRestructure_ ? html`
  </cr-link-row>
  </if><!-- chromeos -->
  </if><!-- _google_chrome -->
@@ -56,7 +65,7 @@ index d12d4d3cfcd891458fc4ef4e51346c61b5c80b5a..771ead5de26e1932bdac783bfb4fed20
  
  <!-- This toggle is only shown for users with the appropriate enterprise
          policy enabled. The state is not changeable by the user, so when shown,
-@@ -143,6 +151,7 @@ ${this.showPriceEmailNotificationsToggle_() ? html`
+@@ -144,6 +152,7 @@ ${this.showPriceEmailNotificationsToggle_() ? html`
    </settings-toggle-button>
  ` : ''}
  
@@ -64,7 +73,7 @@ index d12d4d3cfcd891458fc4ef4e51346c61b5c80b5a..771ead5de26e1932bdac783bfb4fed20
  ${this.showSignoutDialog_ ? html`
    <settings-signout-dialog .syncStatus="${this.syncStatus}"
        @close="${this.onSignoutDialogClose_}">
-@@ -163,5 +172,6 @@ ${this.shouldShowRelaunchDialog ? html`
+@@ -164,5 +173,6 @@ ${this.shouldShowRelaunchDialog ? html`
    <div>$i18n{chromeSigninChoiceToast}</div>
  </cr-toast>
  </if>

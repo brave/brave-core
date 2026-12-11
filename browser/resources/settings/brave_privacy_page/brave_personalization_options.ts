@@ -16,9 +16,13 @@ import {
   BravePrivacyBrowserProxyImpl,
 } from './brave_privacy_page_browser_proxy.js'
 
+// <if expr="is_win">
 import { assert } from 'chrome://resources/js/assert.js'
+// </if>
 import type { DropdownMenuOptionList } from '../controls/settings_dropdown_menu.js'
+// <if expr="is_win">
 import { SettingsToggleButtonElement } from '../controls/settings_toggle_button.js'
+// </if>
 
 import 'chrome://resources/cr_elements/cr_icon/cr_icon.js'
 import '../controls/settings_dropdown_menu.js'

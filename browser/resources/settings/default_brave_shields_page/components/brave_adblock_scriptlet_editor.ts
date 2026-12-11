@@ -60,7 +60,7 @@ export class AdblockScriptletEditorElement
   protected accessor scriptletErrorMessage_: string = ''
   protected accessor scriptletName_: string = ''
 
-  originalScriptlet_: Scriptlet
+  originalScriptlet_: Scriptlet = new Scriptlet()
   browserProxy_ = BraveAdblockBrowserProxyImpl.getInstance()
 
   override connectedCallback() {

@@ -138,7 +138,7 @@ export class SettingsBraveAddWalletNetworkDialogElement extends SettingsBraveAdd
       this.currencyDecimalsValue_ = String(decimals)
     }
     this.rpcUrls = selected.rpcUrls.map(value => { return { value } })
-    this.selectedRpcUrl = selected.rpcUrls[selected.activeRpcEndpointIndex] || selected.rpcUrls[0]
+    this.selectedRpcUrl = selected.rpcUrls[selected.activeRpcEndpointIndex] || selected.rpcUrls[0] || ''
     if (selected.iconUrls.length)
       this.iconUrls = selected.iconUrls.map(value => { return { value } })
     if (selected.blockExplorerUrls.length)
@@ -242,7 +242,7 @@ export class SettingsBraveAddWalletNetworkDialogElement extends SettingsBraveAdd
 
   private syncUrl_(e: CustomEvent<{value: string}>, urls: Url[]) {
     const index = Number((e.currentTarget as HTMLElement).dataset['index'])
-    urls[index].value = e.detail.value
+    urls[index]!.value = e.detail.value
   }
 
   protected onRpcUrlSelectedChanged_(e: CustomEvent<{value: string}>) {
@@ -327,7 +327,7 @@ export class SettingsBraveAddWalletNetworkDialogElement extends SettingsBraveAdd
   urlChangedImpl_(element: CrInputElement, list: UrlType) {
     const urls = list === 'rpc' ? this.rpcUrls
       : list === 'icon' ? this.iconUrls : this.blockUrls
-    urls[Number(element.dataset['index'])].value = element.value
+    urls[Number(element.dataset['index'])]!.value = element.value
     element.invalid = this.isInvalidInputForList_(element.value, list)
     this.updateSubmitButtonState_()
     const empty = element.value.trim() === ''
@@ -471,7 +471,7 @@ export class SettingsBraveAddWalletNetworkDialogElement extends SettingsBraveAdd
         this.currencyDecimalsValue_ = String(decimals)
       }
       this.rpcUrls = found.rpcUrls.map(value => { return { value } })
-      this.selectedRpcUrl = found.rpcUrls[found.activeRpcEndpointIndex] || found.rpcUrls[0]
+      this.selectedRpcUrl = found.rpcUrls[found.activeRpcEndpointIndex] || found.rpcUrls[0] || ''
       if (found.iconUrls.length)
         this.iconUrls = found.iconUrls.map(value => { return { value } })
       if (found.blockExplorerUrls.length)

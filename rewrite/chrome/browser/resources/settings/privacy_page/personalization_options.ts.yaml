@@ -26,6 +26,19 @@ substitutions:
       replace: '\1// <if expr="_google_chrome">\n\1\2\1// </if>\n'
 
   - description: |-
+      Leave the help bubble ID and the toggle type out with their users.
+
+      Only Google Chrome's URL collection toggle, help bubble and spelling
+      service toggle use them, and `noUnusedLocals` rejects them otherwise.
+    count: 2
+    regex:
+      re_pattern:
+        '^((?:const ANONYMIZED_URL_COLLECTION_ID =|import type
+        \{SettingsToggleButtonElement\} from)[^;]*;\n)'
+      re_flags: [MULTILINE]
+      replace: '// <if expr="_google_chrome">\n\1// </if>\n'
+
+  - description: |-
       Show the metrics reporting toggle in Brave too.
 
       Upstream only shows it, and imports what it uses, in Google Chrome builds.
@@ -50,6 +63,35 @@ substitutions:
         is_chromeos">(\n\s*(?:this\.syncBrowserProxy_\.getChromeSigninUserChoiceInfo\(\)|this\.\$\.signinAllowedToggle\.checked
         = false;|protected onSigninAllowedSettingsBooleanControlChange_\(\)))'
       replace: '// <if expr="_google_chrome and not is_chromeos">\1'
+
+  - description: |-
+      Keep what only Chrome sign-in uses to Google Chrome builds.
+
+      Its imports and sync browser proxy have no user left once the sign-in
+      code goes, and `noUnusedLocals` rejects them.
+    count: 5
+    regex:
+      re_pattern:
+        '// <if expr="not is_chromeos">(\n\s*(?:import type
+        \{CrToastElement\}|import \{assert\}|import type
+        \{ChromeSigninUserChoiceInfo, SyncBrowserProxy\}|import
+        \{ChromeSigninUserChoice, SyncBrowserProxyImpl\}|private
+        syncBrowserProxy_:))'
+      replace: '// <if expr="_google_chrome and not is_chromeos">\1'
+
+  - description: |-
+      Keep the sign-in state to Google Chrome builds.
+
+      Only the Chrome sign-in markup Brave's template leaves out reads it.
+      Both its members and its reactive property declaration go.
+    count: 2
+    regex:
+      re_pattern:
+        '(syncFirstSetupInProgress_:[^\n]*\n)\n( *)((?:(?:protected|private)
+        readonly signinAvailable_|chromeSigninUserChoiceInfo_):)'
+      replace:
+        '\1\2// </if>\n\n\2// <if expr="_google_chrome and not
+        is_chromeos">\n\2\3'
 
   - description: |-
       Keep the restart handler out of the sign-in block.

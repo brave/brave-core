@@ -4,7 +4,7 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 import { assert } from '//resources/js/assert.js'
-import { html, nothing } from '//resources/lit/v3_0/lit.rollup.js'
+import { html } from '//resources/lit/v3_0/lit.rollup.js'
 import { loadTimeData } from '//resources/js/load_time_data.js'
 
 import './brave_account_features.js'
@@ -88,7 +88,7 @@ export function getHtml(this: BraveAccountDetailsElement) {
                     BraveAccountSettingsStrings.BRAVE_ACCOUNT_RESEND_EMAIL_CODE_BUTTON_LABEL,
                   )}
                 </leo-button>`
-              : nothing
+              : ''
           }
 </if>
           <leo-button
