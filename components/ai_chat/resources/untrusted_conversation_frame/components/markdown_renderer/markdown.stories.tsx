@@ -277,37 +277,6 @@ const workspaceContent: Mojom.AssociatedContent = {
   toolsAttached: true,
 }
 
-// Stands in for the chrome-untrusted:// workspace viewer, which can't load in
-// storybook.
-function PlaceholderViewer(props: { file: WorkspaceFileInfo }) {
-  return (
-    <div
-      style={{
-        height: '100%',
-        boxSizing: 'border-box',
-        padding: 'var(--leo-spacing-xl)',
-        overflow: 'auto',
-        font: 'var(--leo-font-default-regular)',
-        color: 'var(--leo-color-text-secondary)',
-      }}
-    >
-      <p>
-        Placeholder for <code>{props.file.filePath}</code> from{' '}
-        <code>{props.file.workspaceUrl}</code>.
-      </p>
-      <pre
-        style={{
-          padding: 'var(--leo-spacing-l)',
-          borderRadius: 'var(--leo-radius-m)',
-          background: 'var(--leo-color-container-highlight)',
-        }}
-      >
-        {`export default function App() {\n  return <h1>Hello, workspace!</h1>\n}`}
-      </pre>
-    </div>
-  )
-}
-
 type WorkspaceFileButtonArgs = {
   hasWorkspace: boolean
 }
@@ -339,7 +308,6 @@ export const _WorkspaceFileButton = {
         <WorkspaceFileLightbox
           file={file}
           onClose={() => setFile(null)}
-          renderViewer={(file) => <PlaceholderViewer file={file} />}
         />
       </MockContext>
     )

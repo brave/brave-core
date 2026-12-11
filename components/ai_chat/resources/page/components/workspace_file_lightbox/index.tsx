@@ -19,16 +19,12 @@ export interface WorkspaceFileInfo {
 interface Props {
   file: WorkspaceFileInfo | null
   onClose: () => void
-  // Replaces the workspace viewer iframe, e.g. so storybook can render
-  // placeholder content instead of loading a chrome-untrusted:// page.
-  renderViewer?: (file: WorkspaceFileInfo) => React.ReactNode
   // Title of the conversation the workspace belongs to. The downloaded zip is
   // named after it, falling back to the workspace folder's name.
   conversationTitle?: string
 }
 
 const DIALOG_WIDTH = 800
-const DIALOG_HEIGHT = 600
 
 /**
  * Extracts just the filename from a path (e.g., "src/foo/bar.ts" -> "bar.ts")
@@ -53,15 +49,6 @@ function getWorkspaceOrigin(workspaceUrl: string): string {
   } catch {
     return ''
   }
-}
-
-/**
- * Builds the iframe URL from the workspace origin and file path.
- * The workspace page handles the #file= fragment to display the file.
- * Iframe URL: chrome-untrusted://<uuid>.leo-workspace/#file=<path>
- */
-function buildViewerUrl(workspaceOrigin: string, filePath: string): string {
-  return `${workspaceOrigin}/#file=${encodeURIComponent(filePath)}`
 }
 
 const MAX_DOWNLOAD_NAME_LENGTH = 100
@@ -106,25 +93,22 @@ export default function WorkspaceFileLightbox(props: Props) {
     return getWorkspaceOrigin(file.workspaceUrl)
   }, [file])
 
-  const viewerUrl = React.useMemo(() => {
-    if (!file || !workspaceOrigin) {
-      return ''
-    }
-    return buildViewerUrl(workspaceOrigin, file.filePath)
-  }, [file, workspaceOrigin])
+  // The workspace page builds the zip, so it is framed, hidden, for the
+  // download.
+  const workspacePageUrl = workspaceOrigin ? `${workspaceOrigin}/` : ''
 
   const iframeRef = React.useRef<HTMLIFrameElement>(null)
   // The workspace page installs its message handler before its load event, so
   // a download can only be requested once the iframe has loaded.
-  const [isViewerLoaded, setIsViewerLoaded] = React.useState(false)
+  const [isWorkspaceLoaded, setIsWorkspaceLoaded] = React.useState(false)
   const [isDownloading, setIsDownloading] = React.useState(false)
   const downloadAbortRef = React.useRef<AbortController | null>(null)
 
   // Reset when the lightbox closes or switches workspace, abandoning any
-  // download in flight. Switching file within the same workspace only changes
-  // the iframe's fragment, which doesn't reload it (or fire onLoad again).
+  // download in flight. Switching file within the same workspace doesn't
+  // reload the iframe (or fire onLoad again).
   React.useEffect(() => {
-    setIsViewerLoaded(false)
+    setIsWorkspaceLoaded(false)
     setIsDownloading(false)
     return () => {
       downloadAbortRef.current?.abort()
@@ -179,7 +163,7 @@ export default function WorkspaceFileLightbox(props: Props) {
       className={styles.dialog}
       style={dialogStyle}
     >
-      {file && viewerUrl && (
+      {file && workspacePageUrl && (
         <div className={styles.card}>
           <div className={styles.header}>
             <div className={styles.titleRow}>
@@ -189,44 +173,33 @@ export default function WorkspaceFileLightbox(props: Props) {
               >
                 {filename}
               </span>
-              {!props.renderViewer && (
-                <Button
-                  fab
-                  kind='plain-faint'
-                  size='small'
-                  className={styles.actionButton}
-                  title={getLocale(
-                    S.CHAT_UI_WORKSPACE_FILE_LIGHTBOX_DOWNLOAD_BUTTON_LABEL,
-                  )}
-                  aria-label={getLocale(
-                    S.CHAT_UI_WORKSPACE_FILE_LIGHTBOX_DOWNLOAD_BUTTON_LABEL,
-                  )}
-                  isDisabled={!isViewerLoaded}
-                  isLoading={isDownloading}
-                  onClick={handleDownload}
-                >
-                  <Icon name='download' />
-                </Button>
-              )}
+              <Button
+                fab
+                kind='plain-faint'
+                size='small'
+                className={styles.actionButton}
+                title={getLocale(
+                  S.CHAT_UI_WORKSPACE_FILE_LIGHTBOX_DOWNLOAD_BUTTON_LABEL,
+                )}
+                aria-label={getLocale(
+                  S.CHAT_UI_WORKSPACE_FILE_LIGHTBOX_DOWNLOAD_BUTTON_LABEL,
+                )}
+                isDisabled={!isWorkspaceLoaded}
+                isLoading={isDownloading}
+                onClick={handleDownload}
+              >
+                <Icon name='download' />
+              </Button>
             </div>
             <span className={styles.subtitle}>{file.filePath}</span>
           </div>
-          <div
-            className={styles.iframeContainer}
-            style={{ height: `${DIALOG_HEIGHT}px` }}
-          >
-            {props.renderViewer ? (
-              props.renderViewer(file)
-            ) : (
-              <iframe
-                ref={iframeRef}
-                src={viewerUrl}
-                className={styles.iframe}
-                title={filename}
-                onLoad={() => setIsViewerLoaded(true)}
-              />
-            )}
-          </div>
+          <iframe
+            ref={iframeRef}
+            src={workspacePageUrl}
+            className={styles.workspaceFrame}
+            title={filename}
+            onLoad={() => setIsWorkspaceLoaded(true)}
+          />
         </div>
       )}
     </Dialog>

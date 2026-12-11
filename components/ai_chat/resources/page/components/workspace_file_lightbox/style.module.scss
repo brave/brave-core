@@ -37,7 +37,6 @@
   flex-direction: column;
   gap: var(--leo-spacing-xs);
   padding: var(--leo-spacing-xl);
-  border-bottom: 1px solid var(--leo-color-divider-subtle);
   min-width: 0;
   overflow: hidden;
 }
@@ -75,16 +74,6 @@
   text-overflow: ellipsis;
 }
 
-.iframeContainer {
-  width: 100%;
-  min-width: 0;
-  overflow: hidden;
-  background-color: var(--leo-color-container-background);
-}
-
-.iframe {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: none;
+.workspaceFrame {
+  display: none;
 }
