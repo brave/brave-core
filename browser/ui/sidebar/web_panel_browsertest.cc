@@ -70,6 +70,7 @@
 #include "chrome/browser/ui/views/tabs/tab_strip.h"
 #include "chrome/common/pref_names.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "components/autofill/content/browser/content_autofill_client.h"
 #include "components/prefs/pref_service.h"
 #include "components/sessions/core/serialized_navigation_entry.h"
 #include "components/sessions/core/tab_restore_service.h"
@@ -300,6 +301,22 @@ IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest, SidePanelAfterHidingBraveTalk) {
   EXPECT_FALSE(GetBraveMultiContentsView()->IsWebPanelVisible());
 }
 #endif  // BUILDFLAG(ENABLE_BRAVE_TALK)
+
+// A chrome:// url creates its WebUI controller synchronously from the panel's
+// LoadURLWithParams(), so the panel's contents has to be a fully set up tab by
+// then. SettingsUI, for one, dereferences the tab's autofill client.
+IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest, WebUIUrlOpensWebPanel) {
+  const GURL panel_url("chrome://settings/");
+  OpenWebPanel(panel_url);
+
+  auto* panel_contents = tab_model()->GetTabAtIndex(0)->GetContents();
+  ASSERT_EQ(panel_contents, web_panel_controller()->panel_contents());
+  EXPECT_TRUE(tabs::TabInterface::MaybeGetFromContents(panel_contents));
+  EXPECT_TRUE(autofill::ContentAutofillClient::FromWebContents(panel_contents));
+
+  ASSERT_TRUE(content::WaitForLoadStop(panel_contents));
+  EXPECT_EQ(panel_url, panel_contents->GetLastCommittedURL());
+}
 
 IN_PROC_BROWSER_TEST_F(WebPanelBrowserTest, WebPanelForcesRoundedCornersTest) {
   browser()->GetProfile()->GetPrefs()->SetBoolean(kWebViewRoundedCorners,
