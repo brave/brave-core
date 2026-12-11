@@ -23,7 +23,7 @@ substitutions:
       the first time setup, so firstSetupInProgress is overridden and extra
       Brave sync status fields are added.
     add_before_line:
-      line: 'SyncStatusLabels status_labels = GetSyncStatusLabelsForSettings('
+      line: 'SyncStatusLabels status_labels ='
       code: '  AddBraveSyncStatus(sync_status, service, disallowed_by_policy);'
 
   - description: |-
