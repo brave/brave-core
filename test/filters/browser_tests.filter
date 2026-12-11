@@ -2977,6 +2977,14 @@
 -DeviceBoundSessionBrowserTest.CrossSiteIframeFetchTriggersRefresh
 -DeviceBoundSessionBrowserTest.CrossSiteIframeNavigationWithSameSiteNoneTriggersRefresh
 
+# These tests assert third-party (cross-site) Device Bound Session behavior,
+# but Brave disables DBSC for requests served from third-party ephemeral
+# storage, so no in-scope/refresh deferral decision is recorded. See
+# chromium_src/services/network/network_service_network_delegate.cc.
+-DeviceBoundSessionBrowserTest.CrossSiteFetchBlockedByAllowedInitiators
+-DeviceBoundSessionBrowserTest.CrossSiteFetchWithSameSiteStrictNotDeferred
+-DeviceBoundSessionBrowserTest.CrossSiteIframeNavigationWithSameSiteStrictNotDeferred
+
 # These tests fail because we disable kTtc feature.
 -AppMenuModelTtcTest.TtcItem
 -TtcKeyedServiceBrowserTest.CreatedForRegularProfile

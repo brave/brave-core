@@ -1,0 +1,19 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Disable Device Bound Sessions for third-party ephemeral storage.
+
+      The helper treats DBSC as disabled whenever the request resolves to
+      ephemeral storage, so no device-bound session is registered, queried, or
+      refreshed in a third-party context. See
+      MaybeDisableDeviceBoundSessionForEphemeralStorage in the chromium_src
+      shadow file for the rationale.
+    preempt_function_impl:
+      function_name: NetworkServiceNetworkDelegate::OnBeforeURLRequest
+      code: |-
+        MaybeDisableDeviceBoundSessionForEphemeralStorage(
+            request, network_context_->cookie_manager()->cookie_settings());
