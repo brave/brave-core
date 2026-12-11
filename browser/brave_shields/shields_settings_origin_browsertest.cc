@@ -44,6 +44,7 @@
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/commit_message_delayer.h"
 #include "content/public/test/hit_test_region_observer.h"
+#include "content/public/test/navigation_handle_observer.h"
 #include "content/public/test/test_navigation_observer.h"
 #include "content/public/test/test_utils.h"
 #include "extensions/buildflags/buildflags.h"
@@ -556,6 +557,29 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   EXPECT_EQ(Site("c.com"), KeyOf(new_window));
 }
 
+IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
+                       RedirectedSandboxedNewWindowUsesUrlOrigin) {
+  NavigateTo(Page("a.com"));
+  auto* opener = web_contents();
+  const GURL destination =
+      embedded_test_server()->GetURL("c.com", "/csp_sandboxed_main_frame.html");
+  const GURL redirect = embedded_test_server()->GetURL(
+      "b.com", "/server-redirect-302?" + destination.spec());
+  auto* new_window = OpenNewWindow(opener, redirect.spec());
+  ASSERT_TRUE(new_window);
+  ASSERT_EQ(destination, new_window->GetLastCommittedURL());
+  auto* frame = new_window->GetPrimaryMainFrame();
+  ASSERT_FALSE(frame->IsErrorDocument());
+  ASSERT_TRUE(frame->GetLastCommittedOrigin().opaque());
+  EXPECT_EQ(Site("c.com"), KeyOf(frame));
+  EXPECT_EQ(Site("a.com"), KeyOf(opener));
+  EXPECT_EQ(
+      Site("a.com").spec(),
+      RestoredSessionValue(new_window->GetController().GetLastCommittedEntry(),
+                           new_window->GetBrowserContext(),
+                           kShieldsSettingsOriginOpenerSessionKey));
+}
+
 // A blob: URL carries the origin of the page that created it, so the new
 // window's URL origin is b.com and is not opaque.
 IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
@@ -649,15 +673,20 @@ IN_PROC_BROWSER_TEST_F(ShieldsSettingsOriginBrowserTest,
   auto* opener = AddFrameTo(web_contents(), Page("b.com"));
   ASSERT_TRUE(opener);
 
-  content::TestNavigationObserver navigation(
-      redirect, content::MessageLoopRunner::QuitMode::IMMEDIATE,
-      /*ignore_uncommitted_navigations=*/false);
-  navigation.StartWatchingNewWebContents();
+  std::unique_ptr<content::NavigationHandleObserver> navigation;
+  auto subscription = content::RegisterWebContentsCreationCallback(
+      base::BindLambdaForTesting([&](content::WebContents* contents) {
+        ASSERT_FALSE(navigation);
+        navigation = std::make_unique<content::NavigationHandleObserver>(
+            contents, redirect);
+      }));
   content::WebContentsAddedObserver new_window_observer;
   ASSERT_TRUE(ExecJs(opener, content::JsReplace("window.open($1)", redirect)));
   content::WebContents* new_window = new_window_observer.GetWebContents();
-  navigation.Wait();
-  ASSERT_FALSE(navigation.last_navigation_succeeded());
+  ASSERT_TRUE(navigation);
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return navigation->has_committed() || navigation->is_error(); }));
+  ASSERT_FALSE(navigation->has_committed());
   ASSERT_TRUE(
       new_window->GetController().GetLastCommittedEntry()->IsInitialEntry());
   EXPECT_EQ(Site("a.com"), KeyOf(new_window));
