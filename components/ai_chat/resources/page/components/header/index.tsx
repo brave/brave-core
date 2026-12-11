@@ -29,8 +29,8 @@ const Logo = ({ isPremium }: { isPremium: boolean }) => (
     {isPremium && (
       <Label
         mode='default'
-        // Nala's Label supports any color token at runtime, but its type
-        // doesn't list orange yet.
+        // TODO(https://github.com/brave/leo/issues/1538): Nala's Label supports
+        // any color token at runtime, but its type doesn't list orange yet.
         color={'orange' as Color}
         className={styles.badgePremium}
       >

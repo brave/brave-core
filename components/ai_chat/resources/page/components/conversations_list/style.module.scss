@@ -36,24 +36,18 @@
   // Display ButtonMenu button when menu is open or title
   // is hovered.
   @media (hover: hover) {
-    &:not(.isOptionsMenuOpen, :hover, .navItemMobile) .optionsMenu {
+    &:not(.isOptionsMenuOpen, :hover) .optionsMenu {
       visibility: hidden;
     }
   }
 
-  // Dispaly ButtonMenu button when item is active when
-  // primary input method does not have convenient hover.
+  // Without hover the options button is always visible, so reserve room for
+  // it instead of letting the title or status indicators run underneath.
   @media (hover: none) {
-    &:not(.navItemActive, .navItemMobile) .optionsMenu {
-      visibility: hidden;
+    .displayTitle {
+      padding-right: 36px;
     }
   }
-}
-
-// On mobile the options button is always visible, so reserve room for it
-// instead of letting the title or status indicators run underneath.
-.navItemMobile .displayTitle {
-  padding-right: 36px;
 }
 
 .navItemActive {

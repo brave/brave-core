@@ -156,7 +156,6 @@ function ConversationItem(props: ConversationItemProps) {
           styles.navItem,
           isActive && styles.navItemActive,
           isOptionsMenuOpen && styles.isOptionsMenuOpen,
-          aiChatContext.isMobile && styles.navItemMobile,
         )}
         onClick={(e) => {
           if (isEditing) {
