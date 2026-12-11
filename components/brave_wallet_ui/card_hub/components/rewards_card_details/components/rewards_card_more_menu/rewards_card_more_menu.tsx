@@ -6,8 +6,14 @@
 import * as React from 'react'
 import Icon from '@brave/nala/react/icon'
 
+// Types
+import { WalletCardIds } from '$wallet/constants/types'
+
 // Utils
 import { getLocale } from '$web-common/locale'
+
+// Queries
+import { useGetIsRewardsCardFrozenQuery } from '$wallet/common/slices/api.slice'
 
 // Components
 import { BottomSheet } from '$wallet/components/shared/bottom_sheet/bottom_sheet'
@@ -17,12 +23,17 @@ import { MenuButton } from './rewards_card_more_menu.style'
 import { Column, Text } from '$wallet/components/shared/style'
 
 interface Props {
+  cardId: WalletCardIds
   isOpen: boolean
   onClose: () => void
+  onFreezeOrUnfreezeCard: () => void
 }
 
 export const RewardsCardMoreMenu = (props: Props) => {
-  const { isOpen, onClose } = props
+  const { cardId, isOpen, onClose, onFreezeOrUnfreezeCard } = props
+
+  // Queries
+  const { data: isFrozen = false } = useGetIsRewardsCardFrozenQuery(cardId)
   return (
     <BottomSheet
       isOpen={isOpen}
@@ -33,16 +44,17 @@ export const RewardsCardMoreMenu = (props: Props) => {
         width='100%'
         padding='16px'
       >
-        <MenuButton
-          // Logic to freeze card will be handled in a future PR.
-          onClick={() => {}}
-        >
+        <MenuButton onClick={onFreezeOrUnfreezeCard}>
           <Icon name='disable-outline' />
           <Text
             variant='default.semibold'
             textColor='primary'
           >
-            {getLocale(S.BRAVE_WALLET_FREEZE_CARD)}
+            {getLocale(
+              isFrozen
+                ? S.BRAVE_WALLET_UNFREEZE_CARD
+                : S.BRAVE_WALLET_FREEZE_CARD,
+            )}
           </Text>
         </MenuButton>
         <MenuButton

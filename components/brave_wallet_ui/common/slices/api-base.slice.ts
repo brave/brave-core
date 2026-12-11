@@ -47,6 +47,7 @@ export function createWalletApiBase() {
       'UserBlockchainTokens',
       'NftDiscoveryEnabledStatus',
       'BraveRewards-Info',
+      'RewardsCardFrozen',
       'NFTPinningStatus',
       'NFTSPinningStatus',
       'AutoPinEnabled',

@@ -1313,6 +1313,13 @@
   <message name="IDS_BRAVE_WALLET_ADD_FUNDS_WITH_CRYPTO_DESCRIPTION" desc="Description of the cryptocurrency option on the add funds screen" formatter_data="webui=Wallet">USDC, ETH, BAT, or others.</message>
   <message name="IDS_BRAVE_WALLET_NEW_CARD" desc="Action label on the wallet card hub details screen to create a new card" formatter_data="webui=Wallet">New card</message>
   <message name="IDS_BRAVE_WALLET_FREEZE_CARD" desc="Menu item on the Rewards card more menu that freezes the card" formatter_data="webui=Wallet">Freeze card</message>
+  <message name="IDS_BRAVE_WALLET_UNFREEZE_CARD" desc="Menu item on the Rewards card more menu that unfreezes the card" formatter_data="webui=Wallet">Unfreeze card</message>
+  <message name="IDS_BRAVE_WALLET_FREEZE_CARD_TITLE" desc="Title of the confirmation dialog for freezing a Rewards card" formatter_data="webui=Wallet">Freeze <ph name="CARD_NAME">$1<ex>Brave Rewards Card</ex></ph>?</message>
+  <message name="IDS_BRAVE_WALLET_FREEZE_CARD_DESCRIPTION" desc="Description of the confirmation dialog for freezing a Rewards card" formatter_data="webui=Wallet">This card will decline payments. You can unfreeze any time.</message>
+  <message name="IDS_BRAVE_WALLET_UNFREEZE_CARD_TITLE" desc="Title of the confirmation dialog for unfreezing a Rewards card" formatter_data="webui=Wallet">Unfreeze <ph name="CARD_NAME">$1<ex>Brave Rewards Card</ex></ph>?</message>
+  <message name="IDS_BRAVE_WALLET_UNFREEZE_CARD_DESCRIPTION" desc="Description of the confirmation dialog for unfreezing a Rewards card" formatter_data="webui=Wallet">This card will accept payments and top ups again.</message>
+  <message name="IDS_BRAVE_WALLET_FREEZE_CARD_BUTTON" desc="Confirmation button that freezes a Rewards card" formatter_data="webui=Wallet">Freeze</message>
+  <message name="IDS_BRAVE_WALLET_UNFREEZE_CARD_BUTTON" desc="Confirmation button that unfreezes a Rewards card" formatter_data="webui=Wallet">Unfreeze</message>
   <message name="IDS_BRAVE_WALLET_SPENDING_LIMIT" desc="Menu item on the Rewards card more menu that opens the spending limit" formatter_data="webui=Wallet">Spending limit</message>
   <message name="IDS_BRAVE_WALLET_CHANGE_CARD_DETAILS" desc="Menu item on the Rewards card more menu that replaces the card number and security code" formatter_data="webui=Wallet">Change card details</message>
   <message name="IDS_BRAVE_WALLET_REMOVE_FROM_WALLET" desc="Menu item on the Rewards card more menu that removes the card from the wallet" formatter_data="webui=Wallet">Remove from wallet</message>
