@@ -1,13 +1,12 @@
 diff --git a/components/metrics/machine_id_provider_win.cc b/components/metrics/machine_id_provider_win.cc
-index ba8b5dec49266de61ecb7e7dd2bd8596eee829a4..68d06884870bd8ec0a8988a2aefa078fcf7c0c5b 100644
+index ba8b5dec49266de61ecb7e7dd2bd8596eee829a4..ef9e87a7925422baf64f59699199320ad9341988 100644
 --- a/components/metrics/machine_id_provider_win.cc
 +++ b/components/metrics/machine_id_provider_win.cc
-@@ -73,7 +73,7 @@ MachineIdProvider::MachineIdProvider() = default;
+@@ -73,6 +73,7 @@ MachineIdProvider::MachineIdProvider() = default;
  MachineIdProvider::~MachineIdProvider() = default;
  
  bool MachineIdProvider::HasId() const {
--  return true;
 +  return !IsMachineIdDisabled();
+   return true;
  }
  
- // static
