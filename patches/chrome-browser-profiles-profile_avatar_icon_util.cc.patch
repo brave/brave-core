@@ -1,7 +1,16 @@
 diff --git a/chrome/browser/profiles/profile_avatar_icon_util.cc b/chrome/browser/profiles/profile_avatar_icon_util.cc
-index dd1bd3792a69a308e2ea48580ba5490411b9582e..4edb9918a7903d382a5a311d008106b04cb9cd9a 100644
+index dd1bd3792a69a308e2ea48580ba5490411b9582e..d02692cc1a83efa837c7793d45c6778db1d485aa 100644
 --- a/chrome/browser/profiles/profile_avatar_icon_util.cc
 +++ b/chrome/browser/profiles/profile_avatar_icon_util.cc
+@@ -534,7 +534,7 @@ constexpr SkColor kUserManagerBackgroundColor = SkColorSetRGB(0xee, 0xee, 0xee);
+ constexpr std::string_view kDefaultUrlPrefix =
+     "chrome://theme/IDR_PROFILE_AVATAR_";
+ constexpr base::FilePath::CharType kGAIAPictureFileName[] =
+-    FILE_PATH_LITERAL("Google Profile Picture.png");
++    FILE_PATH_LITERAL("Brave Profile Picture.png");
+ constexpr base::FilePath::CharType kHighResAvatarFolderName[] =
+     FILE_PATH_LITERAL("Avatars");
+ 
 @@ -544,7 +544,7 @@ constexpr size_t kDefaultAvatarIconsCount = 1;
  #elif BUILDFLAG(IS_CHROMEOS)
  constexpr size_t kDefaultAvatarIconsCount = 27;

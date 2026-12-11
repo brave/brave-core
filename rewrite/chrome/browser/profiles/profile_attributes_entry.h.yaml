@@ -1,0 +1,14 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Report whether a GAIA picture file is recorded, which holds the custom
+      profile image. Upstream sets and clears the record synchronously, unlike
+      the picture URL, which a write finishing after removal sets again.
+    add_to_public:
+      class_name: ProfileAttributesEntry
+      code: |-
+        bool HasGAIAPictureFile() const;
