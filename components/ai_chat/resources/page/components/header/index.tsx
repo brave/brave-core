@@ -29,8 +29,6 @@ const Logo = ({ isPremium }: { isPremium: boolean }) => (
     {isPremium && (
       <Label
         mode='default'
-        // TODO(https://github.com/brave/leo/issues/1538): Switch to orange once
-        // Nala's Label supports it.
         color='blue'
         className={styles.badgePremium}
       >
