@@ -1,0 +1,20 @@
+diff --git a/components/signin/internal/identity_manager/primary_account_mutator_impl.cc b/components/signin/internal/identity_manager/primary_account_mutator_impl.cc
+index 0411b1dda0fc28de258b0b35dc85324f7b034f29..947b6c0f233a7548fed4bba1a21d053f452cc2ee 100644
+--- a/components/signin/internal/identity_manager/primary_account_mutator_impl.cc
++++ b/components/signin/internal/identity_manager/primary_account_mutator_impl.cc
+@@ -111,14 +111,7 @@ PrimaryAccountMutatorImpl::SetPrimaryAccount(
+ // assume that an account will always be available at sync consent level in Ash.
+ // Users also cannot revoke sync consent without signing out on Android.
+ void PrimaryAccountMutatorImpl::RevokeSyncConsent(
+-    signin_metrics::ProfileSignout source_metric) {
+-  CHECK(!primary_account_manager_->IsCallingPrimaryAccountObservers());
+-  // TODO(crbug.com/40066949): `RevokeSyncConsent` shouldn't be available on iOS
+-  //     when kSync is no longer used. See ConsentLevel::kSync documentation for
+-  //     details.
+-  DCHECK(primary_account_manager_->HasPrimaryAccount(ConsentLevel::kSync));
+-  primary_account_manager_->RevokeSyncConsent(source_metric);
+-}
++    signin_metrics::ProfileSignout source_metric) {}
+ #endif  // !BUILDFLAG(IS_CHROMEOS) && !BUILDFLAG(IS_ANDROID)
+ 
+ #if !BUILDFLAG(IS_CHROMEOS)
