@@ -135,6 +135,8 @@ class MockServiceClient : public mojom::ServiceObserver {
     service_remote_.reset();
   }
 
+  void FlushForTesting() { service_observer_receiver_.FlushForTesting(); }
+
   mojo::Remote<mojom::Service>& service_remote() { return service_remote_; }
 
   MOCK_METHOD(void,
@@ -281,6 +283,11 @@ class MockAIChatDatabase : public AIChatDatabase {
   MOCK_METHOD(bool,
               UpdateConversationModelKey,
               (std::string_view, std::optional<std::string>),
+              (override));
+
+  MOCK_METHOD(bool,
+              UpdateConversationPinnedTime,
+              (std::string_view, std::optional<base::Time>),
               (override));
 
   MOCK_METHOD(bool,
@@ -1269,6 +1276,55 @@ TEST_P(AIChatServiceUnitTest, GetConversation_AfterRestart) {
     ExpectConversationHistoryEquals(
         FROM_HERE, conversation_handler->GetConversationHistory(), history);
   }
+}
+
+TEST_P(AIChatServiceUnitTest,
+       SetConversationPinned_NotifiesOnChangeAndPersistsAcrossRestart) {
+  ConversationHandler* conversation_handler = CreateConversation();
+  const std::string uuid = conversation_handler->get_conversation_uuid();
+  auto client = CreateConversationClient(conversation_handler);
+  conversation_handler->SetChatHistoryForTesting(CreateSampleChatHistory(1u));
+  client_->FlushForTesting();
+  testing::Mock::VerifyAndClearExpectations(client_.get());
+
+  // Pinning again is not a change, so observers hear of the pin once.
+  std::optional<base::Time> notified_pinned_time;
+  EXPECT_CALL(*client_, OnConversationListChanged)
+      .WillOnce([&](std::vector<mojom::ConversationPtr> conversations) {
+        ASSERT_EQ(conversations.size(), 1u);
+        notified_pinned_time = conversations[0]->pinned_time;
+      });
+  ai_chat_service_->SetConversationPinned(uuid, true);
+  ai_chat_service_->SetConversationPinned(uuid, true);
+  client_->FlushForTesting();
+  testing::Mock::VerifyAndClearExpectations(client_.get());
+  EXPECT_EQ(notified_pinned_time, base::Time::Now());
+
+  DisconnectConversationClient(client.get());
+  FlushDatabase();
+  ResetService();
+
+  base::test::TestFuture<std::vector<mojom::ConversationPtr>> future;
+  client_->service_remote()->GetConversations(future.GetCallback());
+  auto conversations = future.Take();
+  if (!IsAIChatHistoryEnabled()) {
+    EXPECT_TRUE(conversations.empty());
+    return;
+  }
+  ASSERT_EQ(conversations.size(), 1u);
+  EXPECT_EQ(conversations[0]->pinned_time, notified_pinned_time);
+  // Loading the conversations also notifies observers; take that first.
+  client_->FlushForTesting();
+  testing::Mock::VerifyAndClearExpectations(client_.get());
+
+  EXPECT_CALL(*client_, OnConversationListChanged)
+      .WillOnce([&](std::vector<mojom::ConversationPtr> conversations) {
+        ASSERT_EQ(conversations.size(), 1u);
+        notified_pinned_time = conversations[0]->pinned_time;
+      });
+  ai_chat_service_->SetConversationPinned(uuid, false);
+  client_->FlushForTesting();
+  EXPECT_FALSE(notified_pinned_time.has_value());
 }
 
 // Screenshots added to an entry once it was persisted, e.g. automatic ones,
@@ -2657,6 +2713,7 @@ TEST_P(AIChatServiceUnitTest, TemporaryConversation_NoDatabaseInteraction) {
   EXPECT_CALL(*mock_db_ptr, DeleteConversationEntry(_)).Times(0);
   EXPECT_CALL(*mock_db_ptr, DeleteConversation(_)).Times(0);
   EXPECT_CALL(*mock_db_ptr, UpdateUploadedFiles(_, _)).Times(0);
+  EXPECT_CALL(*mock_db_ptr, UpdateConversationPinnedTime(_, _)).Times(0);
 
   // Replace the real database with our mock
   ai_chat_service_->SetDatabaseForTesting(std::move(mock_db));
@@ -2673,6 +2730,9 @@ TEST_P(AIChatServiceUnitTest, TemporaryConversation_NoDatabaseInteraction) {
 
   // Test title change
   ai_chat_service_->OnConversationTitleChanged(uuid, "New Title");
+
+  // Test pinning
+  ai_chat_service_->SetConversationPinned(uuid, true);
 
   // Test token info change
   ai_chat_service_->OnConversationTokenInfoChanged(uuid, std::nullopt, 100, 50);

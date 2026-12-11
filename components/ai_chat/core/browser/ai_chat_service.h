@@ -252,6 +252,7 @@ class AIChatService : public KeyedService,
   void DeleteConversation(const std::string& id) override;
   void RenameConversation(const std::string& id,
                           const std::string& new_name) override;
+  void SetConversationPinned(const std::string& id, bool pinned) override;
   void ConversationExists(const std::string& conversation_uuid,
                           ConversationExistsCallback callback) override;
   void ShareConversation(const std::string& encrypted_contents,

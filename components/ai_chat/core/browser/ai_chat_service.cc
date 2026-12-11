@@ -276,7 +276,7 @@ ConversationHandler* AIChatService::CreateConversation() {
   {
     mojom::ConversationPtr conversation = mojom::Conversation::New(
         conversation_uuid, "", base::Time::Now(), false, std::nullopt, 0, 0,
-        false, std::vector<mojom::AssociatedContentPtr>());
+        false, std::nullopt, std::vector<mojom::AssociatedContentPtr>());
     conversations_.insert_or_assign(conversation_uuid, std::move(conversation));
   }
   mojom::Conversation* conversation =
@@ -751,6 +751,7 @@ void AIChatService::OnLoadConversationsLazyData(
       existing_conversation->updated_time = conversation->updated_time;
       existing_conversation->has_content = conversation->has_content;
       existing_conversation->model_key = conversation->model_key;
+      existing_conversation->pinned_time = conversation->pinned_time;
       existing_conversation->associated_content =
           std::move(conversation->associated_content);
     } else {
@@ -1064,6 +1065,26 @@ base::flat_set<GURL> AIChatService::DeleteConversationWithoutNotifyingList(
 void AIChatService::RenameConversation(const std::string& id,
                                        const std::string& new_name) {
   OnConversationTitleChanged(id, new_name);
+}
+
+void AIChatService::SetConversationPinned(const std::string& id, bool pinned) {
+  auto* conversation = base::FindPtrOrNull(conversations_, id);
+  if (!conversation || conversation->temporary ||
+      conversation->pinned_time.has_value() == pinned) {
+    return;
+  }
+
+  conversation->pinned_time =
+      pinned ? std::make_optional(base::Time::Now()) : std::nullopt;
+
+  OnConversationListChanged();
+
+  if (ai_chat_db_) {
+    ai_chat_db_
+        .AsyncCall(
+            base::IgnoreResult(&AIChatDatabase::UpdateConversationPinnedTime))
+        .WithArgs(id, conversation->pinned_time);
+  }
 }
 
 void AIChatService::ConversationExists(const std::string& conversation_uuid,
