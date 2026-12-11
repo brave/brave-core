@@ -88,6 +88,8 @@
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/browser_thread.h"
 #include "content/public/browser/page_navigator.h"
+#include "content/public/browser/render_frame_host.h"
+#include "content/public/browser/weak_document_ptr.h"
 #include "content/public/browser/web_contents.h"
 #include "ui/base/clipboard/clipboard_buffer.h"
 #include "ui/base/clipboard/scoped_clipboard_writer.h"
@@ -1257,9 +1259,17 @@ void ForcePasteInWebContents(content::WebContents* web_contents) {
       ui::ClipboardBuffer::kCopyPaste, data,
       base::BindOnce(
           [](base::WeakPtr<content::WebContents> web_contents,
-             std::u16string result) {
+             content::WeakDocumentPtr target_document, std::u16string result) {
             // If there's no text in the clipboard don't do anything.
             if (!web_contents || result.empty()) {
+              return;
+            }
+
+            // Replace() goes to the focused frame, so drop the paste if focus
+            // left the target document while the clipboard was being read.
+            content::RenderFrameHost* target =
+                target_document.AsRenderFrameHostIfValid();
+            if (!target || web_contents->GetFocusedFrame() != target) {
               return;
             }
 
@@ -1267,7 +1277,7 @@ void ForcePasteInWebContents(content::WebContents* web_contents) {
             // handlers
             web_contents->Replace(result);
           },
-          web_contents->GetWeakPtr()));
+          web_contents->GetWeakPtr(), frame->GetWeakDocumentPtr()));
 }
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
