@@ -329,7 +329,7 @@ void AIChatUIPageHandler::ProcessPdfFile(const std::vector<uint8_t>& file_data,
   auto extractor = std::make_unique<PdfTextExtractor>();
 #else
   auto extractor = std::make_unique<PdfTextExtractorAndroid>();
-#endif
+#endif  // BUILDFLAG(ENABLE_PDF)
   ExtractAndProcessFile(std::move(extractor), file_data,
                         FILE_PATH_LITERAL("pdf"), filename,
                         mojom::UploadedFileType::kPdf, std::move(callback));

@@ -13,6 +13,7 @@
 #include "base/files/file_util.h"
 #include "base/functional/bind.h"
 #include "base/task/sequenced_task_runner.h"
+#include "base/task/task_traits.h"
 #include "base/task/thread_pool.h"
 #include "base/time/time.h"
 
@@ -59,7 +60,9 @@ void PdfTextExtractorAndroid::ExtractText(
                        base::BindOnce(&PdfTextExtractorAndroid::Finish,
                                       base::Unretained(this), std::nullopt));
   base::ThreadPool::PostTaskAndReplyWithResult(
-      FROM_HERE, {base::MayBlock()},
+      FROM_HERE,
+      {base::MayBlock(), base::TaskPriority::USER_VISIBLE,
+       base::TaskShutdownBehavior::SKIP_ON_SHUTDOWN},
       base::BindOnce(&WriteBytesToTempFile, std::move(file_bytes), extension),
       base::BindOnce(&PdfTextExtractorAndroid::OnTempFileWritten,
                      weak_ptr_factory_.GetWeakPtr()));
@@ -105,8 +108,12 @@ void PdfTextExtractorAndroid::Cleanup() {
     java_bridge_.Reset();
   }
   if (!temp_file_path_.empty()) {
-    base::ThreadPool::PostTask(FROM_HERE, {base::MayBlock()},
-                               base::GetDeleteFileCallback(temp_file_path_));
+    // The file is a copy of the user's upload, so delete it even at shutdown.
+    base::ThreadPool::PostTask(
+        FROM_HERE,
+        {base::MayBlock(), base::TaskPriority::BEST_EFFORT,
+         base::TaskShutdownBehavior::BLOCK_SHUTDOWN},
+        base::GetDeleteFileCallback(temp_file_path_));
     temp_file_path_.clear();
   }
 }
