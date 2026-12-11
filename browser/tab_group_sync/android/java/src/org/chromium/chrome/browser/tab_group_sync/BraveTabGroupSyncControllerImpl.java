@@ -57,7 +57,7 @@ public class BraveTabGroupSyncControllerImpl extends TabGroupSyncControllerImpl 
         mPrefService = prefService;
         mIsActiveWindowSupplier = isActiveWindowSupplier;
 
-        mPrefChangeRegistrar = new PrefChangeRegistrar(prefService);
+        mPrefChangeRegistrar = prefService.createPrefChangeRegistrar();
         mPrefChangeRegistrar.addObserver(
                 Pref.AUTO_OPEN_SYNCED_TAB_GROUPS, this::onSyncedTabGroupVisibilityChanged);
         BraveSyncedTabGroupHelper.addSettingsObserver(mSettingsObserver);
