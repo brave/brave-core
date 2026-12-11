@@ -1,0 +1,15 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Keep the sign-in access point import to Google Chrome builds.
+
+      Only the sync account control promo uses it, which Brave's lit_mangler
+      removes, and `noUnusedLocals` rejects the import otherwise.
+    regex:
+      re_pattern:
+        '// <if expr="not is_chromeos">(\n\s*import \{ChromeSigninAccessPoint\})'
+      replace: '// <if expr="_google_chrome and not is_chromeos">\1'

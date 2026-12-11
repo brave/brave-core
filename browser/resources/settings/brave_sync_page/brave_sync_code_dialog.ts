@@ -66,7 +66,7 @@ export class SettingsBraveSyncCodeDialogElement extends SettingsBraveSyncCodeDia
   protected accessor syncCodeWordCount_: number = 0;
   protected accessor hasCopiedSyncCode_: boolean = false;
   protected accessor qrCodeImageUrl_: string | null = null;
-  private hasCopiedSyncCodeTimer_: ReturnType<typeof window.setTimeout>;
+  private hasCopiedSyncCodeTimer_?: ReturnType<typeof window.setTimeout>;
 
   syncBrowserProxy_: BraveSyncBrowserProxy = BraveSyncBrowserProxy.getInstance();
 

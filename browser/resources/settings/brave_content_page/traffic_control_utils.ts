@@ -50,7 +50,7 @@ export function urlFilterListLabel(rule: TrafficRule): string {
     return ''
   }
 
-  const firstLine = nonEmptyLines[0]
+  const firstLine = nonEmptyLines[0]!
   // Prefer a leading comment as a human-readable rule name.
   if (firstLine.startsWith('#')) {
     return firstLine.replace(/^#+\s*/, '') || firstLine
@@ -63,7 +63,7 @@ export function urlFilterListLabel(rule: TrafficRule): string {
   }
   return loadTimeData.getStringF(
     TrafficControlStrings.SETTINGS_TRAFFIC_CONTROL_URL_FILTER_AND_MORE,
-    patterns[0],
+    patterns[0]!,
     patterns.length - 1,
   )
 }

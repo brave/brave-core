@@ -1,9 +1,13 @@
 diff --git a/chrome/browser/resources/settings/privacy_page/personalization_options.ts b/chrome/browser/resources/settings/privacy_page/personalization_options.ts
-index ef0bc5a2750434f6d230bf663a3c0b4c6df7f87e..8ddc3aaa372829f2357029ac1395579adf816cce 100644
+index ef0bc5a2750434f6d230bf663a3c0b4c6df7f87e..117e53d57848fdd0dbf4f05a84df8e57f4fadb02 100644
 --- a/chrome/browser/resources/settings/privacy_page/personalization_options.ts
 +++ b/chrome/browser/resources/settings/privacy_page/personalization_options.ts
-@@ -29,7 +29,7 @@ import '../people_page/signout_dialog.js';
- // <if expr="not is_chromeos">
+@@ -26,27 +26,27 @@ import '../relaunch_confirmation_dialog.js';
+ import '../controls/settings_toggle_button.js';
+ import '../people_page/signout_dialog.js';
+ 
+-// <if expr="not is_chromeos">
++// <if expr="_google_chrome and not is_chromeos">
  import type {CrToastElement} from '//resources/cr_elements/cr_toast/cr_toast.js';
  // </if>
 -// <if expr="_google_chrome and not is_chromeos">
@@ -11,7 +15,37 @@ index ef0bc5a2750434f6d230bf663a3c0b4c6df7f87e..8ddc3aaa372829f2357029ac1395579a
  import type {CrToggleElement} from '//resources/cr_elements/cr_toggle/cr_toggle.js';
  // </if>
  import {I18nMixinLit} from '//resources/cr_elements/i18n_mixin_lit.js';
-@@ -75,15 +75,17 @@ import {RelaunchMixinLit} from '../relaunch_mixin_lit.js';
+ import {WebUiListenerMixinLit} from '//resources/cr_elements/web_ui_listener_mixin_lit.js';
+-// <if expr="not is_chromeos">
++// <if expr="_google_chrome and not is_chromeos">
+ import {assert} from '//resources/js/assert.js';
+ // </if>
+ import {CrLitElement} from '//resources/lit/v3_0/lit.rollup.js';
+ import type {PropertyValues} from '//resources/lit/v3_0/lit.rollup.js';
+ // clang-format off
+-// <if expr="not is_chromeos">
++// <if expr="_google_chrome and not is_chromeos">
+ import type {ChromeSigninUserChoiceInfo, SyncBrowserProxy} from '/shared/settings/people_page/sync_browser_proxy.js';
+ // </if>
+ // clang-format on
+ import type {SyncStatus} from '/shared/settings/people_page/sync_browser_proxy.js';
+ // clang-format off
+-// <if expr="not is_chromeos">
++// <if expr="_google_chrome and not is_chromeos">
+ import {ChromeSigninUserChoice, SyncBrowserProxyImpl} from '/shared/settings/people_page/sync_browser_proxy.js';
+ // </if>
+ // clang-format on
+@@ -61,7 +61,9 @@ import {OpenWindowProxyImpl} from 'chrome://resources/js/open_window_proxy.js';
+ 
+ // </if>
+ 
++// <if expr="_google_chrome">
+ import type {SettingsToggleButtonElement} from '../controls/settings_toggle_button.js';
++// </if>
+ import {loadTimeData} from '../i18n_setup.js';
+ import {pageVisibility} from '../page_visibility.js';
+ import type {PrivacyPageVisibility} from '../page_visibility.js';
+@@ -75,15 +77,17 @@ import {RelaunchMixinLit} from '../relaunch_mixin_lit.js';
  
  import {getCss} from './personalization_options.css.js';
  import {getHtml} from './personalization_options.html.js';
@@ -31,7 +65,18 @@ index ef0bc5a2750434f6d230bf663a3c0b4c6df7f87e..8ddc3aaa372829f2357029ac1395579a
      toast: CrToastElement,
      signinAllowedToggle: SettingsToggleButtonElement,
      chromeSigninUserChoiceSelection: HTMLSelectElement,
-@@ -118,7 +120,7 @@ export class SettingsPersonalizationOptionsElement extends
+@@ -97,8 +101,10 @@ const SettingsPersonalizationOptionsElementBase =
+         I18nMixinLit(PrefServiceObserverMixinLit(CrLitElement)))));
+ 
+ // browser_element_identifiers constants
++// <if expr="_google_chrome">
+ const ANONYMIZED_URL_COLLECTION_ID =
+     'kAnonymizedUrlCollectionPersonalizationSettingId';
++// </if>
+ 
+ export class SettingsPersonalizationOptionsElement extends
+     SettingsPersonalizationOptionsElementBase {
+@@ -118,7 +124,7 @@ export class SettingsPersonalizationOptionsElement extends
      return {
        syncStatus: {type: Object},
  
@@ -40,7 +85,17 @@ index ef0bc5a2750434f6d230bf663a3c0b4c6df7f87e..8ddc3aaa372829f2357029ac1395579a
        metricsReporting_: {type: Object},
  
        showRestart_: {type: Boolean},
-@@ -140,15 +142,15 @@ export class SettingsPersonalizationOptionsElement extends
+@@ -128,7 +134,9 @@ export class SettingsPersonalizationOptionsElement extends
+ 
+       // <if expr="not is_chromeos">
+       syncFirstSetupInProgress_: {type: Boolean},
++      // </if>
+ 
++      // <if expr="_google_chrome and not is_chromeos">
+       chromeSigninUserChoiceInfo_: {type: Object},
+       // </if>
+ 
+@@ -140,15 +148,15 @@ export class SettingsPersonalizationOptionsElement extends
  
    accessor syncStatus: SyncStatus = {statusAction: StatusAction.NO_ACTION};
  
@@ -60,28 +115,39 @@ index ef0bc5a2750434f6d230bf663a3c0b4c6df7f87e..8ddc3aaa372829f2357029ac1395579a
    // <if expr="_google_chrome">
    protected readonly shouldUseMetricsConsentRestructure_: boolean =
        loadTimeData.getBoolean('shouldUseMetricsConsentRestructure');
-@@ -157,16 +159,16 @@ export class SettingsPersonalizationOptionsElement extends
+@@ -157,21 +165,23 @@ export class SettingsPersonalizationOptionsElement extends
    // </if>
  
    // <if expr="not is_chromeos">
 -  protected accessor syncFirstSetupInProgress_: boolean = false;
-+  private accessor syncFirstSetupInProgress_: boolean = false;
- 
+-
 -  protected readonly signinAvailable_: boolean =
-+  private readonly signinAvailable_: boolean =
-       loadTimeData.getBoolean('signinAvailable');
- 
+-      loadTimeData.getBoolean('signinAvailable');
+-
 -  protected accessor chromeSigninUserChoiceInfo_: ChromeSigninUserChoiceInfo|
-+  private accessor chromeSigninUserChoiceInfo_: ChromeSigninUserChoiceInfo|
-       undefined;
+-      undefined;
++  private accessor syncFirstSetupInProgress_: boolean = false;
    // </if>
  
--  // <if expr="_google_chrome and not is_chromeos">
+   // <if expr="_google_chrome and not is_chromeos">
++  private readonly signinAvailable_: boolean =
++      loadTimeData.getBoolean('signinAvailable');
++
++  private accessor chromeSigninUserChoiceInfo_: ChromeSigninUserChoiceInfo|
++      undefined;
++  // </if>
++
 +  // <if expr="not is_chromeos">
    private browserProxy_: PrivacyPageBrowserProxy =
        PrivacyPageBrowserProxyImpl.getInstance();
    // </if>
-@@ -197,14 +199,14 @@ export class SettingsPersonalizationOptionsElement extends
+ 
+-  // <if expr="not is_chromeos">
++  // <if expr="_google_chrome and not is_chromeos">
+   private syncBrowserProxy_: SyncBrowserProxy =
+       SyncBrowserProxyImpl.getInstance();
+   // </if>
+@@ -197,14 +207,14 @@ export class SettingsPersonalizationOptionsElement extends
    override firstUpdated(changedProperties: PropertyValues<this>) {
      super.firstUpdated(changedProperties);
  
@@ -98,7 +164,7 @@ index ef0bc5a2750434f6d230bf663a3c0b4c6df7f87e..8ddc3aaa372829f2357029ac1395579a
      this.syncBrowserProxy_.getChromeSigninUserChoiceInfo().then(
          this.setChromeSigninUserChoiceInfo_.bind(this));
      this.addWebUiListener(
-@@ -212,9 +214,11 @@ export class SettingsPersonalizationOptionsElement extends
+@@ -212,9 +222,11 @@ export class SettingsPersonalizationOptionsElement extends
          this.setChromeSigninUserChoiceInfo_.bind(this));
      // </if>
  
@@ -110,7 +176,7 @@ index ef0bc5a2750434f6d230bf663a3c0b4c6df7f87e..8ddc3aaa372829f2357029ac1395579a
    }
  
    // <if expr="not is_chromeos">
-@@ -237,7 +241,8 @@ export class SettingsPersonalizationOptionsElement extends
+@@ -237,7 +249,8 @@ export class SettingsPersonalizationOptionsElement extends
      return loadTimeData.getStringF('priceEmailNotificationsPrefDesc', username);
    }
  
@@ -120,7 +186,7 @@ index ef0bc5a2750434f6d230bf663a3c0b4c6df7f87e..8ddc3aaa372829f2357029ac1395579a
    protected onMetricsReportingChange_(e: Event) {
      const target = e.target as CrToggleElement;
      this.browserProxy_.setMetricsReportingEnabled(target.checked);
-@@ -257,6 +262,7 @@ export class SettingsPersonalizationOptionsElement extends
+@@ -257,6 +270,7 @@ export class SettingsPersonalizationOptionsElement extends
    }
    // </if>
  
@@ -128,7 +194,7 @@ index ef0bc5a2750434f6d230bf663a3c0b4c6df7f87e..8ddc3aaa372829f2357029ac1395579a
    protected showSearchSuggestToggle_(): boolean {
      if (pageVisibility?.privacy === undefined) {
        // pageVisibility isn't defined in non-Guest profiles
-@@ -306,11 +312,12 @@ export class SettingsPersonalizationOptionsElement extends
+@@ -306,11 +320,12 @@ export class SettingsPersonalizationOptionsElement extends
    // </if><!-- chromeos -->
    // </if><!-- _google_chrome -->
  
@@ -142,7 +208,7 @@ index ef0bc5a2750434f6d230bf663a3c0b4c6df7f87e..8ddc3aaa372829f2357029ac1395579a
        this.$.signinAllowedToggle.checked = false;
        this.$.signinAllowedToggle.sendPrefChange();
        this.$.toast.show();
-@@ -319,7 +326,7 @@ export class SettingsPersonalizationOptionsElement extends
+@@ -319,7 +334,7 @@ export class SettingsPersonalizationOptionsElement extends
      this.showSignoutDialog_ = false;
    }
  
@@ -151,7 +217,7 @@ index ef0bc5a2750434f6d230bf663a3c0b4c6df7f87e..8ddc3aaa372829f2357029ac1395579a
    protected onSigninAllowedSettingsBooleanControlChange_() {
      if (this.syncStatus.signedInState === SignedInState.SYNCING &&
          !this.$.signinAllowedToggle.checked) {
-@@ -331,12 +338,17 @@ export class SettingsPersonalizationOptionsElement extends
+@@ -331,12 +346,17 @@ export class SettingsPersonalizationOptionsElement extends
        this.$.toast.show();
      }
    }

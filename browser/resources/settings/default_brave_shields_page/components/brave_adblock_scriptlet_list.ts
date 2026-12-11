@@ -90,7 +90,7 @@ export class AdblockScriptletListElement
 
   protected onEditClick_(e: Event) {
     const index = Number((e.currentTarget as HTMLElement).dataset['index'])
-    this.editingScriptlet_ = this.customScriptletsList_[index]
+    this.editingScriptlet_ = this.customScriptletsList_[index]!
   }
 
   protected onDeleteClick_(e: Event) {
@@ -103,7 +103,7 @@ export class AdblockScriptletListElement
 
     const index = Number((e.currentTarget as HTMLElement).dataset['index'])
     this.browserProxy_.removeCustomScriptlet(
-      this.customScriptletsList_[index].name,
+      this.customScriptletsList_[index]!.name,
     )
   }
 

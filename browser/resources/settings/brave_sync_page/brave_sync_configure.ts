@@ -158,7 +158,7 @@ export class SettingsBraveSyncConfigureElement extends SettingsBraveSyncConfigur
       return
     }
     const index = Number((e.currentTarget as HTMLElement).dataset['index'])
-    const device: BraveDeviceInfo = this.deviceList_[index]
+    const device: BraveDeviceInfo = this.deviceList_[index]!
     await this.browserProxy_.deleteDevice(device.guid);
   }
 }
