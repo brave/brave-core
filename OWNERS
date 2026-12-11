@@ -1,0 +1,44 @@
+# Not copied from .github/CODEOWNERS: /README.md. A per-file glob also
+# applies in subdirectories, where this file has no owners.
+
+# DEPS and EXTRA_DEPS, which also apply to every DEPS in the tree.
+per-file DEPS=file:infra/great_infra:main:/gerrit/owners/DEPS_REVIEWERS_OWNERS
+per-file EXTRA_DEPS=file:infra/great_infra:main:/gerrit/owners/DEPS_REVIEWERS_OWNERS
+
+per-file package*.json=file:infra/great_infra:main:/gerrit/owners/JS_DEPS_REVIEWERS_OWNERS
+
+# Explicit rule for the root package.json to be owned by both js-deps-reviewers
+# and build-commands-reviewers as it is used by the build system. Any team can
+# approve changes to this file.
+per-file package.json=file:infra/great_infra:main:/gerrit/owners/BUILD_COMMANDS_REVIEWERS_OWNERS
+per-file package.json=file:infra/great_infra:main:/gerrit/owners/JS_DEPS_REVIEWERS_OWNERS
+
+per-file pnpm*.yaml=file:infra/great_infra:main:/gerrit/owners/JS_DEPS_REVIEWERS_OWNERS
+
+# Deprecated - do not use
+per-file BraveNewsUtils.java=file:infra/great_infra:main:/gerrit/owners/BRAVE_CORE_OWNERS
+
+# Semgrep configuration
+per-file .semgrepignore=file:infra/great_infra:main:/gerrit/owners/BRAVE_CORE_OWNERS
+
+# Rust deps
+per-file Cargo.*=file:infra/great_infra:main:/gerrit/owners/RUST_DEPS_REVIEWERS_OWNERS
+
+# Rust code
+per-file *.rs=file:infra/great_infra:main:/gerrit/owners/RUST_REVIEWERS_OWNERS
+
+# Third-party binaries
+per-file *.aar=file:infra/great_infra:main:/gerrit/owners/SEC_TEAM_OWNERS
+per-file *.jar=file:infra/great_infra:main:/gerrit/owners/SEC_TEAM_OWNERS
+per-file *.lib=file:infra/great_infra:main:/gerrit/owners/SEC_TEAM_OWNERS
+per-file *.o=file:infra/great_infra:main:/gerrit/owners/SEC_TEAM_OWNERS
+
+# Strings
+per-file *.grd=file:infra/great_infra:main:/gerrit/owners/STRING_REVIEWERS_TEAM_OWNERS
+per-file *.grdp=file:infra/great_infra:main:/gerrit/owners/STRING_REVIEWERS_TEAM_OWNERS
+
+# changes to upstream content settings should be done as patches
+per-file content_settings_registry.cc=file:infra/great_infra:main:/gerrit/owners/CONTENT_SETTINGS_REVIEWERS_OWNERS
+
+# new content settings need review
+per-file content_settings_types.mojom=file:infra/great_infra:main:/gerrit/owners/CONTENT_SETTINGS_REVIEWERS_OWNERS

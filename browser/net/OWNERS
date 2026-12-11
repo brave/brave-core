@@ -1,0 +1,4 @@
+# Network auditor
+per-file brave_network_audit_allowed_lists.h=file:infra/great_infra:main:/gerrit/owners/SEC_TEAM_OWNERS
+per-file brave_network_audit_rewards_browsertest.cc=file:infra/great_infra:main:/gerrit/owners/SEC_TEAM_OWNERS
+per-file brave_network_audit_search_ad_browsertest.cc=file:infra/great_infra:main:/gerrit/owners/SEC_TEAM_OWNERS
