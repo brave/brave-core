@@ -208,7 +208,7 @@ export class SettingsBraveContentContainersElement extends SettingsBraveContentC
       id: '',
       name: '',
       icon: Icon.kDefault,
-      backgroundColor: backgroundColors[0],
+      backgroundColor: backgroundColors[0]!,
     }
     this.editDialogError_ = undefined
   }

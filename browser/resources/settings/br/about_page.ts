@@ -18,8 +18,9 @@ injectStyle(SettingsAboutPageElement, css`
 `)
 
 const extractVersions = (versionElement: Element) => {
-  const [ _, braveVersion, chromiumVersion, build ] = versionElement
-    .textContent?.match(/(\d+\.\d+(?:\.\d+)*)\D+(\d+\.\d+(?:\.\d+)*)(.*)/) ?? []
+  const [ _, braveVersion = '', chromiumVersion = '', build = '' ] =
+    versionElement.textContent
+      ?.match(/(\d+\.\d+(?:\.\d+)*)\D+(\d+\.\d+(?:\.\d+)*)(.*)/) ?? []
 
   return { braveVersion, build, chromiumVersion }
 }
