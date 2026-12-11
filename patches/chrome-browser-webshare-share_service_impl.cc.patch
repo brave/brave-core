@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/webshare/share_service_impl.cc b/chrome/browser/webshare/share_service_impl.cc
-index c23c883bab88c2d59bfc5fb531d924dbac51f8d1..b29649d1bac567fe959e11ff04e2f7adc1e16f61 100644
+index c23c883bab88c2d59bfc5fb531d924dbac51f8d1..a48014ef24723e1fcea03af1ab6dd26ee5b9559d 100644
 --- a/chrome/browser/webshare/share_service_impl.cc
 +++ b/chrome/browser/webshare/share_service_impl.cc
 @@ -15,6 +15,7 @@
@@ -10,29 +10,18 @@ index c23c883bab88c2d59bfc5fb531d924dbac51f8d1..b29649d1bac567fe959e11ff04e2f7ad
  #include "build/build_config.h"
  #include "chrome/browser/bad_message.h"
  #include "chrome/browser/browser_process.h"
-@@ -201,6 +202,9 @@ void ShareServiceImpl::Share(const std::string& title,
-                              const GURL& share_url,
-                              std::vector<blink::mojom::SharedFilePtr> files,
-                              ShareCallback callback) {
-+  const GURL sanitized_share_url =
-+      brave::SanitizeURLForJsApi(&render_frame_host(), share_url)
-+          .value_or(share_url);
-   UMA_HISTOGRAM_ENUMERATION(kWebShareApiCountMetric, WebShareMethod::kShare);
- 
-   if (!render_frame_host().IsActive()) {
-@@ -297,13 +301,13 @@ void ShareServiceImpl::Share(const std::string& title,
-         v5_manager ? v5_manager->GetWeakPtr() : nullptr,
-         render_frame_host().GetLastCommittedURL(),
-         base::BindOnce(&ShareServiceImpl::RunShareOperation,
--                       weak_factory_.GetWeakPtr(), title, text, share_url,
-+                       weak_factory_.GetWeakPtr(), title, text, sanitized_share_url,
-                        std::move(files), std::move(callback)));
-     return;
-   }
- #endif  // BUILDFLAG(SAFE_BROWSING_AVAILABLE)
- 
--  RunShareOperation(title, text, share_url, std::move(files),
-+  RunShareOperation(title, text, sanitized_share_url, std::move(files),
-                     std::move(callback),
-                     /*is_url_safe=*/true);
- }
+@@ -311,10 +312,13 @@ void ShareServiceImpl::Share(const std::string& title,
+ void ShareServiceImpl::RunShareOperation(
+     const std::string& title,
+     const std::string& text,
+-    const GURL& share_url,
++    const GURL& unsanitized_share_url,
+     std::vector<blink::mojom::SharedFilePtr> files,
+     ShareCallback callback,
+     bool is_url_safe) {
++  const GURL share_url =
++      brave::SanitizeURLForJsApi(&render_frame_host(), unsanitized_share_url)
++          .value_or(unsanitized_share_url);
+ #if BUILDFLAG(SAFE_BROWSING_AVAILABLE)
+   safe_browsing_request_.reset();
+ #endif

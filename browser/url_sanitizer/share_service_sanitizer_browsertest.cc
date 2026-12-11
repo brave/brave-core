@@ -77,9 +77,9 @@ constexpr char kShareScript[] = R"js(
 }  // namespace
 
 // Exercises the Web Share clean-link hook end-to-end: navigator.share() hands a
-// page-supplied URL to ShareServiceImpl::Share, which (via the chromium_src
-// shadow) runs it through brave::SanitizeURLForJsApi before forwarding it to
-// the platform share operation. `OnMacShare`, registered through
+// page-supplied URL to ShareServiceImpl::RunShareOperation, which runs it
+// through brave::SanitizeURLForJsApi before forwarding it to the platform
+// share operation. `OnMacShare`, registered through
 // SharingServiceOperation::SetSharePickerCallbackForTesting, receives that
 // final URL so we can assert whether it was sanitized.
 class ShareServiceSanitizerBrowserTestBase : public InProcessBrowserTest {
