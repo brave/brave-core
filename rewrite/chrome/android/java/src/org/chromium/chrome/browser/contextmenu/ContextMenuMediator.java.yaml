@@ -1,0 +1,37 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Import BraveFeatureList for the check below.
+    add_before_line:
+      line: 'import org.chromium.base.Callback;'
+      code: 'import org.chromium.base.BraveFeatureList;'
+
+  - description: Import ChromeFeatureList for the check below.
+    add_after_line:
+      line:
+        'import
+        org.chromium.chrome.browser.contextmenu.ContextMenuCoordinator.ContextMenuItemType;'
+      code: 'import org.chromium.chrome.browser.flags.ChromeFeatureList;'
+
+  - description: Import ListMenuUtils for the check below.
+    add_after_line:
+      line: 'import org.chromium.ui.listmenu.ListItemType;'
+      code: 'import org.chromium.ui.listmenu.ListMenuUtils;'
+
+  - description: |-
+      Keep click listeners of extension context menu items.
+
+      Extension items carry their own listener that calls into native.
+      Overriding it with clickItem() routes the click to the populator, which
+      doesn't know extension command ids, so the click does nothing.
+    regex:
+      pattern: 'for (ListItem item : mModelList) {'
+      replace: |-
+        for (ListItem item : mModelList) {
+                    if (ChromeFeatureList.isEnabled(BraveFeatureList.BRAVE_ANDROID_EXTENSIONS)
+                            && ListMenuUtils.hasClickListener(item)) {
+                        continue;
+                    }

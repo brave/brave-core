@@ -1,0 +1,13 @@
+diff --git a/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java b/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java
+index 5d7dc348289d2e154588bb2d3e640501235aa8c7..db6aab2df5648ed42b8e11269b1724f286f3a27f 100644
+--- a/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java
++++ b/content/public/android/java/src/org/chromium/content/browser/selection/SelectionPopupControllerImpl.java
+@@ -1089,6 +1089,8 @@ public class SelectionPopupControllerImpl extends ActionModeCallbackHelper
+         assumeNonNull(mContext);
+         PendingSelectionMenu pendingMenu = getPendingSelectionMenu(MenuType.FLOATING);
+         pendingMenu.getMenuAsActionMode(menu);
++        MenuModelBridgeActionModeItems.add(
++                menu, mMenuModelBridge, mMenuSourceType, this::finishActionMode);
+         maybeSetTextSelection(mode);
+         return true;
+     }

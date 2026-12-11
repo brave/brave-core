@@ -569,6 +569,19 @@ if (is_android) {
   }
 
   robolectric_library(
+      "brave_junit_tests_org.chromium.chrome.browser.contextmenu") {
+    sources = [ "src/org/chromium/chrome/browser/contextmenu/BraveContextMenuMediatorTest.java" ]
+
+    deps = [
+      "//base:base_java",
+      "//base:base_junit_test_support",
+      "//chrome/android:chrome_java",
+      "//chrome/android/junit:chrome_junit_tests_helper",
+      "//ui/android:ui_java",
+    ]
+  }
+
+  robolectric_library(
       "brave_junit_tests_org.chromium.chrome.browser.native_page") {
     sources = [ "src/org/chromium/chrome/browser/native_page/BraveContextMenuManagerTest.java" ]
 
