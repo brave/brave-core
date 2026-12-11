@@ -20,6 +20,21 @@ extension UTType {
   static let mobileConfiguration = UTType(mimeType: "application/x-apple-aspen-config")!
 }
 
+extension TabDataValues {
+  private struct PendingVCardDownloadOriginKey: TabDataKey {
+    static var defaultValue: URLOrigin? { nil }
+  }
+
+  /// The top-level page origin that was displayed when an in-progress vCard download started.
+  ///
+  /// Used to ensure the contact UI is only presented if the user is still viewing the same site
+  /// that triggered the download.
+  fileprivate var pendingVCardDownloadOrigin: URLOrigin? {
+    get { self[PendingVCardDownloadOriginKey.self] }
+    set { self[PendingVCardDownloadOriginKey.self] = newValue }
+  }
+}
+
 extension BrowserViewController: TabDownloadDelegate {
   public func tab(_ tab: some TabState, didCreateDownload download: Download) {
     guard tab.isVisible else {
@@ -75,34 +90,57 @@ extension BrowserViewController: TabDownloadDelegate {
       return
     }
 
+    let isVCard = MIMEType.isVCard(download.mimeType)
+    if isVCard {
+      // Never present contact UI for a tab the user isn't looking at
+      guard tab === tabManager.selectedTab, let pageOrigin = tab.visibleURL?.origin else {
+        download.cancel()
+        return
+      }
+      tab.pendingVCardDownloadOrigin = pageOrigin
+    }
+
     Task {
       let suggestedFilename = download.filename
-      if ![MIMEType.passbook, MIMEType.passbookBundle].contains(download.mimeType)
-        && !MIMEType.isVCard(download.mimeType)
-      {
+      // Passbook files and vCards initiated by the top-level page are presented in native UI that
+      // the user must interact with before anything is saved, so they don't require a prompt.
+      // vCards initiated by any other frame (e.g. a cross-origin iframe) must be confirmed.
+      let requiresPrompt =
+        isVCard
+        ? !isDownloadInitiatedByTopLevelPage(download, tab: tab)
+        : ![MIMEType.passbook, MIMEType.passbookBundle].contains(download.mimeType)
+      if requiresPrompt {
         let shouldDownload = await downloadAlert(
           for: download,
           tab: tab,
           suggestedFileName: suggestedFilename
         )
         if !shouldDownload {
+          if isVCard {
+            tab.pendingVCardDownloadOrigin = nil
+          }
           return
         }
       }
 
-      let temporaryDir = NSTemporaryDirectory()
-      let fileName = temporaryDir + "/" + suggestedFilename
-      let url = URL(fileURLWithPath: fileName)
-
-      // WKDownload will fail with a -3000 error code if the file already exists at the given path
-      if await AsyncFileManager.default.fileExists(atPath: url.path(percentEncoded: false)) {
-        try? await AsyncFileManager.default.removeItem(at: url)
+      let url: URL
+      do {
+        // Each download is written to its own unique directory so that another download with the
+        // same suggested file name can't replace its contents while it is in progress.
+        url = try await Download.uniqueTemporaryDownloadPath(for: suggestedFilename)
+      } catch {
+        Logger.module.error("Failed to create temporary download directory: \(error)")
+        if isVCard {
+          tab.pendingVCardDownloadOrigin = nil
+        }
+        download.cancel()
+        return
       }
 
       // FIXME: I dont think DownloadQueue even works atm
       downloadQueue.enqueue(download)
 
-      download.startDownloadToLocalFileAtPath(url.path)
+      download.startDownloadToLocalFileAtPath(url.path(percentEncoded: false))
 
       if #available(iOS 26.0, *) {
         downloadBackgroundTaskModel?.addDownload(download)
@@ -115,8 +153,20 @@ extension BrowserViewController: TabDownloadDelegate {
       downloadBackgroundTaskModel?.removeDownload(download)
     }
 
+    var vCardPageOrigin: URLOrigin?
+    if MIMEType.isVCard(download.mimeType) {
+      vCardPageOrigin = tab.pendingVCardDownloadOrigin
+      tab.pendingVCardDownloadOrigin = nil
+    }
+
     guard let destinationURL = download.destinationURL, error == nil else {
       downloadQueue.download(download, didCompleteWithError: error)
+
+      if let destinationURL = download.destinationURL {
+        Task {
+          await Download.removeTemporaryDownloadDirectory(containing: destinationURL)
+        }
+      }
 
       if let error, (error as NSError).code == URLError.cancelled.rawValue {
         // If the download was cancelled then we can ignore the error
@@ -147,7 +197,7 @@ extension BrowserViewController: TabDownloadDelegate {
       ) {
         _ = Task {
           await passbookHelper.open()
-          try await AsyncFileManager.default.removeItem(at: destinationURL)
+          await Download.removeTemporaryDownloadDirectory(containing: destinationURL)
         }
       }
       return
@@ -156,11 +206,25 @@ extension BrowserViewController: TabDownloadDelegate {
     // Handle VCard files - display in contact modal instead of downloading to Files
     if MIMEType.isVCard(download.mimeType) {
       downloadQueue.download(download, didFinishDownloadingTo: destinationURL)
+
+      // Only present the contact UI if the user is still viewing the same site that started the
+      // download and nothing else is currently presented over the browser.
+      guard let vCardPageOrigin,
+        tab === tabManager.selectedTab,
+        tab.isVisible,
+        tab.visibleURL?.origin == vCardPageOrigin,
+        presentedViewController == nil
+      else {
+        Task {
+          await Download.removeTemporaryDownloadDirectory(containing: destinationURL)
+        }
+        return
+      }
+
       Task {
         do {
           let vcardData = try Data(contentsOf: destinationURL)
           try vCardHelper.openVCard(from: vcardData)
-          try await AsyncFileManager.default.removeItem(at: destinationURL)
         } catch {
           // If VCard parsing fails, show an error
           let alertController = UIAlertController(
@@ -171,24 +235,38 @@ extension BrowserViewController: TabDownloadDelegate {
           alertController.addAction(UIAlertAction(title: Strings.OKString, style: .cancel) { _ in })
           present(alertController, animated: true, completion: nil)
         }
+        await Download.removeTemporaryDownloadDirectory(containing: destinationURL)
       }
       return
     }
 
     let filename = download.filename
-    let location = destinationURL
-    let temporaryLocation = FileManager.default.temporaryDirectory
-      .appending(component: "\(filename)-\(location.lastPathComponent)")
-    try? FileManager.default.moveItem(at: location, to: temporaryLocation)
     Task {
       do {
         let destination = try await Download.uniqueDownloadPathForFilename(filename)
-        try await AsyncFileManager.default.moveItem(at: temporaryLocation, to: destination)
+        try await AsyncFileManager.default.moveItem(at: destinationURL, to: destination)
         downloadQueue.download(download, didFinishDownloadingTo: destination)
       } catch {
         downloadQueue.download(download, didCompleteWithError: error)
       }
+      await Download.removeTemporaryDownloadDirectory(containing: destinationURL)
     }
+  }
+
+  /// Whether or not the download was initiated by the top-level page displayed in the tab, as
+  /// opposed to a subframe from another origin.
+  private func isDownloadInitiatedByTopLevelPage(
+    _ download: Download,
+    tab: some TabState
+  ) -> Bool {
+    // The originating host is the security origin of the frame that initiated the download and is
+    // only populated on iOS 18.2+, so if it is unavailable the download must be confirmed.
+    guard let pageHost = tab.visibleURL?.host(percentEncoded: false),
+      !download.originatingHost.isEmpty
+    else {
+      return false
+    }
+    return download.originatingHost.lowercased() == pageHost.lowercased()
   }
 
   // MARK: -
