@@ -17,7 +17,8 @@ section links to a detailed document.
   Choosing Chromium hooks, throttles, and rulesets instead of Brave proxying
   classes
 - **[Security](./best-practices/security.md)** - Security-sensitive code: trust
-  boundaries, untrusted input and IPC, privileged operations
+  boundaries, untrusted input and IPC, privileged operations, blocking
+  connections
 - **[C++ Coding Standards](./best-practices/coding-standards.md)** - IWYU,
   naming conventions, CHECK vs DCHECK, style, comments, logging
 - **[C++ Memory, Lifetime & Threading](./best-practices/coding-standards-memory.md)** -
