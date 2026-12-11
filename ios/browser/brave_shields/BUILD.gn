@@ -33,6 +33,7 @@ source_set("brave_shields") {
     ":protection_stats_js",
     "//base",
     "//brave/components/brave_perf_predictor/common",
+    "//brave/components/brave_recap/common",
     "//brave/components/brave_shields/core/browser",
     "//brave/components/brave_shields/core/common",
     "//brave/components/brave_shields/core/common:mojom",

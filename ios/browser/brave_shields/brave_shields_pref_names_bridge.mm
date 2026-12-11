@@ -7,6 +7,7 @@
 
 #include "base/strings/sys_string_conversions.h"
 #include "brave/components/brave_perf_predictor/common/pref_names.h"
+#include "brave/components/brave_recap/common/pref_names.h"
 #include "brave/components/brave_shields/core/common/pref_names.h"
 
 NSString* const kAdsBlockedPrefName =
@@ -20,3 +21,6 @@ NSString* const kFingerprintingBlockedPrefName =
 
 NSString* const kBandwidthSavedBytesPrefName =
     base::SysUTF8ToNSString(brave_perf_predictor::prefs::kBandwidthSavedBytes);
+
+NSString* const kBraveRecapNTPBannerDismissed =
+    base::SysUTF8ToNSString(brave_recap::prefs::kNTPBannerDismissed);
