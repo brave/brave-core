@@ -837,9 +837,6 @@
   <message name="IDS_CHAT_UI_IMAGE_LIGHTBOX_DOWNLOAD_BUTTON_LABEL" desc="Button label to download an attached image from the lightbox" formatter_data="webui=AiChat">
     Download image
   </message>
-  <message name="IDS_CHAT_UI_WORKSPACE_FILE_LIGHTBOX_OPEN_BUTTON_LABEL" desc="Button label in the workspace file viewer to open the file being previewed in the current browser tab" formatter_data="webui=AiChat">
-    Open in tab
-  </message>
   <message name="IDS_CHAT_UI_WORKSPACE_FILE_LIGHTBOX_DOWNLOAD_BUTTON_LABEL" desc="Button label in the workspace file viewer to download every file in the workspace as a zip archive" formatter_data="webui=AiChat">
     Download all files
   </message>
