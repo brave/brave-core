@@ -1,0 +1,56 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Import Brave's shared bundle lists.
+
+      Leo and opaque_ke are bundled once, and loaded at runtime from
+      `chrome://resources/brave/`, so every bundle needs to know about them.
+    add_import:
+      import: //brave/ui/webui/resources/tools/sources.gni
+
+  - description: |-
+      Exclude Brave's shared bundles from every bundle.
+
+      Leo and opaque_ke are bundled once, and loaded at runtime from
+      `chrome://resources/brave/`, so other bundles must not inline them.
+      `--exclude` keeps only its last occurrence, so Brave's block merges the
+      invoker's excludes itself, and takes upstream's own `--exclude` branch
+      out of play with the `else`.
+    add_before_line:
+      line: 'if (defined(invoker.excludes)) {'
+      code: |2-
+            if (true) {
+              brave_excludes = brave_resource_tools_extra_excludes
+              if (defined(invoker.excludes)) {
+                brave_excludes += invoker.excludes
+              }
+              args += [ "--exclude" ] + brave_excludes
+            } else
+
+  - description: |-
+      Map `chrome://resources/brave/` to Brave's shared resources.
+
+      Listed before upstream's `chrome://resources/` mapping, as longer prefixes
+      must come first. It also brings the scheme-relative mapping, which the
+      untrusted case below adds on its own.
+    add_before_line:
+      line: 'external_paths += [ "chrome://resources/|$resources_path" ]'
+      code: |2-
+              external_paths += brave_resource_tools_extra_external_paths
+
+  - description: |-
+      Map `//resources/brave/` to Brave's shared resources for untrusted hosts.
+
+      `chrome-untrusted://` bundles must not list `chrome://` URLs, so they take
+      only the scheme-relative mapping, ahead of upstream's `//resources/`.
+    add_after_line:
+      line: 'external_paths += [ "//resources/polymer/v3_0/|$polymer_path" ]'
+      code: |2-
+            if (is_chrome_untrusted) {
+              external_paths +=
+                  brave_resource_tools_extra_external_paths_chrome_untrusted
+            }

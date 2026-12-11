@@ -1,20 +1,45 @@
 diff --git a/ui/webui/resources/tools/bundle_js.gni b/ui/webui/resources/tools/bundle_js.gni
-index f7d7a142c79297557808a0b298e0314236b030ce..48e7b7da806c27c67624a721e5df070390923c67 100644
+index f7d7a142c79297557808a0b298e0314236b030ce..075dee4401ff45d8b4164cebfe0a8f6fda53837c 100644
 --- a/ui/webui/resources/tools/bundle_js.gni
 +++ b/ui/webui/resources/tools/bundle_js.gni
-@@ -70,6 +70,7 @@ template("bundle_js") {
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//brave/ui/webui/resources/tools/sources.gni")
+ import("//third_party/node/node.gni")
+ 
+ template("bundle_js") {
+@@ -70,6 +71,13 @@ template("bundle_js") {
        outputs += [ "$out_folder/rollup.config.mjs" ]
      }
  
-+    import("//brave/ui/webui/resources/tools/sources.gni") if (true) { brave_excludes = brave_resource_tools_extra_excludes if (defined(invoker.excludes)) { brave_excludes += invoker.excludes } args += [ "--exclude" ] + brave_excludes } else
++    if (true) {
++      brave_excludes = brave_resource_tools_extra_excludes
++      if (defined(invoker.excludes)) {
++        brave_excludes += invoker.excludes
++      }
++      args += [ "--exclude" ] + brave_excludes
++    } else
      if (defined(invoker.excludes)) {
        args += [ "--exclude" ] + invoker.excludes
      }
-@@ -125,6 +126,7 @@ template("bundle_js") {
-       "third_party/lit/v3_0/|$lit_path",
+@@ -114,6 +122,10 @@ template("bundle_js") {
+       external_paths += [ "chrome://resources/polymer/v3_0/|$polymer_path" ]
+     }
+     external_paths += [ "//resources/polymer/v3_0/|$polymer_path" ]
++    if (is_chrome_untrusted) {
++      external_paths +=
++          brave_resource_tools_extra_external_paths_chrome_untrusted
++    }
+ 
+     lit_path = rebase_path("${root_gen_dir}/third_party/lit/v3_0/minified/",
+                            root_build_dir)
+@@ -126,6 +138,7 @@ template("bundle_js") {
      ]
  
-+    if (is_chrome_untrusted) { external_paths += brave_resource_tools_extra_external_paths_chrome_untrusted } else { external_paths += brave_resource_tools_extra_external_paths }
      if (!is_chrome_untrusted) {
++      external_paths += brave_resource_tools_extra_external_paths
        external_paths += [ "chrome://resources/|$resources_path" ]
      }
+     external_paths += [
