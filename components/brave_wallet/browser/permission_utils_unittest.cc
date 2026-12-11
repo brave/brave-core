@@ -7,7 +7,6 @@
 
 #include <optional>
 #include <string>
-#include <vector>
 
 #include "base/strings/string_util.h"
 #include "base/time/time.h"
@@ -166,40 +165,6 @@ TEST(PermissionUtilsUnitTest, GetSubRequestOrigin) {
       old_origin,
       MakeAccountId(mojom::CoinType::ETH, mojom::KeyringId::kDefault,
                     mojom::AccountKind::kDerived, "")));
-}
-
-TEST(PermissionUtilsUnitTest, GetConnectWithSiteWebUIURL) {
-  GURL base_url("chrome://wallet-panel.top-chrome/");
-  url::Origin origin = url::Origin::Create(GURL("https://a.test.com:123"));
-  struct {
-    std::vector<std::string> addrs;
-    const char* expected_out_url;
-  } cases[] = {
-      {{"0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8A",
-        "0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8B"},
-       "chrome://wallet-panel.top-chrome/"
-       "?addr=0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8A&addr="
-       "0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8B&origin-spec=https://"
-       "a.test.com:123&etld-plus-one=test.com#connectWithSite"},
-      {{"BrG44HdsEhzapvs8bEqzvkq4egwevS3fRE6ze2ENo6S8",
-        "JDqrvDz8d8tFCADashbUKQDKfJZFobNy13ugN65t1wvV"},
-       "chrome://wallet-panel.top-chrome/"
-       "?addr=BrG44HdsEhzapvs8bEqzvkq4egwevS3fRE6ze2ENo6S8&addr="
-       "JDqrvDz8d8tFCADashbUKQDKfJZFobNy13ugN65t1wvV&origin-spec=https://"
-       "a.test.com:123&etld-plus-one=test.com#connectWithSite"},
-      {{"1815_0_0_0", "1815_0_0_1"},
-       "chrome://wallet-panel.top-chrome/"
-       "?addr=1815_0_0_0&addr="
-       "1815_0_0_1&origin-spec=https://"
-       "a.test.com:123&etld-plus-one=test.com#connectWithSite"}};
-
-  for (auto& test_case : cases) {
-    SCOPED_TRACE(testing::Message() << test_case.addrs[0]);
-
-    GURL url_out =
-        GetConnectWithSiteWebUIURL(base_url, test_case.addrs, origin);
-    EXPECT_EQ(url_out.spec(), test_case.expected_out_url);
-  }
 }
 
 TEST(PermissionUtilsUnitTest, SyncingWithCreatePermissionLifetimeOptions) {

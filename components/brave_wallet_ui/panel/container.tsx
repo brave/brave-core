@@ -5,9 +5,7 @@
 
 import * as React from 'react'
 import ProgressRing from '@brave/nala/react/progressRing'
-
-// Utils
-import { usesUniqueKeyPermissions } from '../utils/account-utils'
+import { skipToken } from '@reduxjs/toolkit/query/react'
 
 // Components
 import {
@@ -33,13 +31,13 @@ import {
   useSafePanelSelector,
   useSafeUISelector,
   useSafeWalletSelector,
-  useUnsafePanelSelector,
   useUnsafeUISelector,
 } from '../common/hooks/use-safe-selector'
 import { UISelectors, WalletSelectors } from '../common/selectors'
 import { PanelSelectors } from './selectors'
 import {
   useGetPendingAddChainRequestQuery,
+  useGetPendingPermissionRequestQuery,
   useGetPendingSignMessageErrorsQuery,
   useGetPendingSignMessageRequestsQuery,
   useGetPendingSwitchChainRequestQuery,
@@ -86,14 +84,6 @@ function Container() {
     PanelSelectors.hardwareWalletCode,
   )
 
-  // panel selectors (unsafe)
-  const connectToSiteOrigin = useUnsafePanelSelector(
-    PanelSelectors.connectToSiteOrigin,
-  )
-  const connectingAccounts = useUnsafePanelSelector(
-    PanelSelectors.connectingAccounts,
-  )
-
   // ui selectors (unsafe) — shared confirm/status state with Desktop page
   const selectedTransactionId = useUnsafeUISelector(
     UISelectors.selectedTransactionId,
@@ -104,6 +94,11 @@ function Container() {
 
   // queries
   const { accounts } = useAccountsQuery()
+  // Sidebar does not support DApp interaction UI yet.
+  const {
+    data: pendingPermissionRequest,
+    isLoading: isLoadingPendingPermissionRequest,
+  } = useGetPendingPermissionRequestQuery(isSidePanel ? skipToken : undefined)
   const { data: addChainRequest } = useGetPendingAddChainRequestQuery()
   const { data: switchChainRequest } = useGetPendingSwitchChainRequestQuery()
   const {
@@ -130,6 +125,7 @@ function Container() {
   // computed
   const isLoadingPendingActions =
     isLoadingPendingTransactions
+    || isLoadingPendingPermissionRequest
     || isLoadingSignSolTransactionsRequests
     || isLoadingSignCardanoTransactionRequests
     || isLoadingSignMessageData
@@ -168,19 +164,18 @@ function Container() {
 
   // Sidebar does not support DApp interaction UI yet.
   if (!isSidePanel) {
-    if (selectedPanel === 'connectWithSite') {
-      const accountsToConnect = accounts.filter((account) => {
-        if (usesUniqueKeyPermissions(account.accountId.coin)) {
-          return connectingAccounts.includes(account.accountId.uniqueKey)
-        } else {
-          return connectingAccounts.includes(account.address.toLowerCase())
-        }
-      })
+    if (pendingPermissionRequest) {
+      const accountsToConnect = accounts.filter((account) =>
+        pendingPermissionRequest.accounts.some(
+          (requestedAccount) =>
+            requestedAccount.uniqueKey === account.accountId.uniqueKey,
+        ),
+      )
       return (
         <PanelWrapper>
           <ConnectWithSiteWrapper>
             <ConnectWithSite
-              originInfo={connectToSiteOrigin}
+              originInfo={pendingPermissionRequest.originInfo}
               accountsToConnect={accountsToConnect}
             />
           </ConnectWithSiteWrapper>

@@ -6,14 +6,9 @@
 // types
 import { PanelState } from '../../constants/types'
 
-// mocks
-import { mockOriginInfo } from './mock-origin-info'
-
 export const mockPanelState: PanelState = {
   hasInitialized: false,
-  connectToSiteOrigin: mockOriginInfo,
   selectedPanel: 'main',
-  connectingAccounts: [],
   hardwareWalletCode: undefined,
   hardwareWalletOperation: undefined,
 }
