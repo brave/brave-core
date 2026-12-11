@@ -92,7 +92,6 @@ export type PanelTypes =
   | 'assets'
   | 'buy'
   | 'connectHardwareWallet'
-  | 'connectWithSite'
   | 'createAccount'
   | 'expanded'
   | 'main'
@@ -204,9 +203,7 @@ export type HardwareWalletOperation =
 
 export interface PanelState {
   hasInitialized: boolean
-  connectToSiteOrigin: BraveWallet.OriginInfo
   selectedPanel: PanelTypes
-  connectingAccounts: string[]
   hardwareWalletCode?: HardwareWalletResponseCodeType
   hardwareWalletOperation?: HardwareWalletOperation
 }

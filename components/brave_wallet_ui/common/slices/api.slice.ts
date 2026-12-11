@@ -209,6 +209,7 @@ export const {
   useGetNftDiscoveryEnabledStatusQuery,
   useGetNftMetadataQuery,
   useGetPendingAddChainRequestQuery,
+  useGetPendingPermissionRequestQuery,
   useGetPendingSignSolTransactionsRequestsQuery,
   useGetPendingSignCardanoTransactionRequestsQuery,
   useGetPendingSignMessageErrorsQuery,

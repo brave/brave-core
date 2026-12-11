@@ -6,20 +6,13 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit'
 
 import {
-  BraveWallet,
   HardwareWalletOperation,
   HardwareWalletResponseCodeType,
   PanelState,
   PanelTypes,
 } from '../../constants/types'
-import { ShowConnectToSitePayload } from '../constants/action_types'
 import { LOCAL_STORAGE_KEYS } from '../../common/constants/local-storage-keys'
 import { isValidPanelNavigationOption } from '../../options/nav-options'
-
-const defaultOriginInfo: BraveWallet.OriginInfo = {
-  originSpec: '',
-  eTldPlusOne: '',
-}
 
 const persistedSelectedPanelType = window.localStorage.getItem(
   LOCAL_STORAGE_KEYS.CURRENT_PANEL,
@@ -30,9 +23,7 @@ const selectedPanel = isValidPanelNavigationOption(persistedSelectedPanelType)
 
 const defaultState: PanelState = {
   hasInitialized: false,
-  connectToSiteOrigin: defaultOriginInfo,
   selectedPanel,
-  connectingAccounts: [],
   hardwareWalletCode: undefined,
   hardwareWalletOperation: undefined,
 }
@@ -62,13 +53,6 @@ export const createPanelSlice = (initialState: PanelState = defaultState) => {
           return
         }
         state.hardwareWalletOperation = action.payload
-      },
-      showConnectToSite(
-        state,
-        action: PayloadAction<ShowConnectToSitePayload>,
-      ) {
-        state.connectToSiteOrigin = action.payload.originInfo
-        state.connectingAccounts = action.payload.accounts
       },
       setHardwareWalletInteractionError(
         state,

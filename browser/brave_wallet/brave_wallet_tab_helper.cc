@@ -7,23 +7,17 @@
 
 #include <string>
 #include <utility>
-#include <vector>
 
-#include "base/check.h"
 #include "brave/browser/brave_wallet/brave_wallet_provider_delegate_impl.h"
 #include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
 #include "brave/components/brave_wallet/browser/cardano/cardano_provider_impl.h"
 #include "brave/components/brave_wallet/browser/ethereum_provider_impl.h"
-#include "brave/components/brave_wallet/browser/permission_utils.h"
 #include "brave/components/brave_wallet/browser/polkadot/polkadot_provider_impl.h"
 #include "brave/components/brave_wallet/browser/solana_provider_impl.h"
 #include "brave/components/brave_wallet/common/common_utils.h"
 #include "brave/components/brave_wallet/common/web_ui_constants.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
-#include "components/permissions/permission_request.h"
-#include "components/permissions/permission_request_manager.h"
-#include "components/permissions/request_type.h"
 #include "components/tabs/public/tab_interface.h"
 #include "components/user_prefs/user_prefs.h"
 #include "content/public/browser/global_routing_id.h"
@@ -266,12 +260,8 @@ void BraveWalletTabHelper::ShowBubble() {
     is_showing_bubble_for_testing_ = true;
     return;
   }
-  auto bubble_url = GetBubbleURL();
-  if (!bubble_url.is_valid()) {
-    return;
-  }
 
-  ShowBubbleImpl(bubble_url);
+  ShowBubbleImpl(GURL(kBraveUIWalletPanelURL));
 }
 
 void BraveWalletTabHelper::ShowApproveWalletBubble() {
@@ -306,57 +296,6 @@ bool BraveWalletTabHelper::IsShowingBubble() {
 bool BraveWalletTabHelper::IsBubbleClosedForTesting() {
   return wallet_bubble_manager_delegate_ &&
          wallet_bubble_manager_delegate_->IsBubbleClosedForTesting();
-}
-
-GURL BraveWalletTabHelper::GetBubbleURL() {
-  auto* manager =
-      permissions::PermissionRequestManager::FromWebContents(web_contents());
-  if (!manager) {
-    return GURL();
-  }
-
-  GURL webui_url = GURL(kBraveUIWalletPanelURL);
-
-  // General panel UI if no pending ethereum permission request.
-  // Only check the first entry because it will not be grouped with other
-  // types.
-  if (manager->Requests().empty() ||
-      (manager->Requests()[0]->request_type() !=
-           permissions::RequestType::kBraveEthereum &&
-       manager->Requests()[0]->request_type() !=
-           permissions::RequestType::kBraveSolana &&
-       manager->Requests()[0]->request_type() !=
-           permissions::RequestType::kBraveCardano &&
-       manager->Requests()[0]->request_type() !=
-           permissions::RequestType::kBravePolkadot)) {
-    return webui_url;
-  }
-
-  // Handle ConnectWithSite (ethereum permission) request.
-  std::vector<std::string> accounts;
-  url::Origin requesting_origin;
-  for (const auto& request : manager->Requests()) {
-    const auto content_settings_type =
-        permissions::RequestTypeToContentSettingsType(request->request_type());
-    if (!content_settings_type) {
-      continue;
-    }
-    std::string account;
-    if (!ParseRequestingOriginFromSubRequest(
-            *content_settings_type,
-            url::Origin::Create(request->requesting_origin()),
-            &requesting_origin, &account)) {
-      continue;
-    }
-    accounts.push_back(account);
-  }
-  DCHECK(!accounts.empty());
-
-  webui_url =
-      GetConnectWithSiteWebUIURL(webui_url, accounts, requesting_origin);
-  DCHECK(webui_url.is_valid());
-
-  return webui_url;
 }
 
 content::WebContents* BraveWalletTabHelper::GetBubbleWebContentsForTesting() {
