@@ -192,7 +192,7 @@ export class AdblockSubpageElement extends AdblockSubpageElementBase {
 
   protected onFilterListItemChange_(e: Event) {
     const target = e.currentTarget as HTMLElement & {checked: boolean}
-    const filterList = this.filterList_[Number(target.dataset['index'])]
+    const filterList = this.filterList_[Number(target.dataset['index'])]!
     filterList.enabled = target.checked
     this.filterList_ = [...this.filterList_]
     this.browserProxy_.enableFilterList(filterList.uuid, filterList.enabled)
@@ -201,7 +201,7 @@ export class AdblockSubpageElement extends AdblockSubpageElementBase {
   protected onSubscribeUrlItemChange_(e: Event) {
     const target = e.currentTarget as HTMLElement & {checked: boolean}
     const subscriptionInfo =
-      this.subscriptionList_[Number(target.dataset['index'])]
+      this.subscriptionList_[Number(target.dataset['index'])]!
     subscriptionInfo.enabled = target.checked
     this.subscriptionList_ = [...this.subscriptionList_]
     this.browserProxy_.setSubscriptionEnabled(
@@ -241,7 +241,7 @@ export class AdblockSubpageElement extends AdblockSubpageElementBase {
 
   private getSubscriptionForEvent_(e: Event) {
     return this.subscriptionList_[
-      Number((e.currentTarget as HTMLElement).dataset['index'])]
+      Number((e.currentTarget as HTMLElement).dataset['index'])]!
   }
 
   protected onUpdateSubscription_(e: Event) {

@@ -14,10 +14,6 @@ import { getHtml } from './toolbar.html.js'
 import {Route, RouteObserverMixinLit, Router} from '../router.js';
 import {routes} from '../route.js';
 
-// <if expr="enable_brave_wallet">
-import { BraveWalletBrowserProxy, BraveWalletBrowserProxyImpl } from '../brave_wallet_page/brave_wallet_browser_proxy.js';
-// </if>
-
 const SettingsBraveAppearanceToolbarElementBase = WebUiListenerMixinLit(RouteObserverMixinLit(
   I18nMixinLit(PrefServiceObserverMixinLit(CrLitElement))
 ))
@@ -119,14 +115,6 @@ export class SettingsBraveAppearanceToolbarElement extends SettingsBraveAppearan
       return this.i18n('homePageNtp');
     }
     return homepageValue || this.i18n('customWebAddress');
-  }
-
-  private isBraveRewardsSupported_() {
-    return loadTimeData.getBoolean('isBraveRewardsSupported')
-  }
-
-  private showBraveVPNOption_() {
-    return loadTimeData.getBoolean('isBraveVPNEnabled')
   }
 
   // <if expr="enable_ai_chat">

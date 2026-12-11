@@ -10,7 +10,7 @@ import { WebUiListenerMixinLit } from 'chrome://resources/cr_elements/web_ui_lis
 import { CrLitElement } from 'chrome://resources/lit/v3_0/lit.rollup.js';
 import { loadTimeData } from '../i18n_setup.js'
 
-import { PerformanceBrowserProxy, PerformanceBrowserProxyImpl } from '../performance_page/performance_browser_proxy.js'
+import { PerformanceBrowserProxyImpl } from '../performance_page/performance_browser_proxy.js'
 
 import { routes } from '../route.js';
 import { RouteObserverMixinLit, Router } from '../router.js';

@@ -143,10 +143,6 @@ export class SettingsBraveSearchEnginesPageElement extends
         pref.enforcement === chrome.settingsPrivate.Enforcement.ENFORCED
   }
 
-  private isWebDiscoveryNativeEnabled_() {
-    return loadTimeData.getBoolean('isWebDiscoveryNativeEnabled');
-  }
-
   private computeDefaultPrivateSearchEngine_() {
     return this.privateSearchEngines_.find(engine => engine.default)
   }

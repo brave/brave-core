@@ -262,7 +262,7 @@ export class SearchableDropDownCrosElement extends CrLitElement {
         }
         selected.removeAttribute('selected_');
         const index = Number(selected.dataset['index']);
-        this.value = this.getFilteredItems_()[index];
+        this.value = this.getFilteredItems_()[index]!;
         this.searchTerm_ = '';
         this.closeDropdown_();
         // Stop the default submit action.
@@ -306,12 +306,13 @@ export class SearchableDropDownCrosElement extends CrLitElement {
     } else {
       const delta = moveDown ? 1 : -1;
       nextIndex = (numItems + currentIndex + delta) % numItems;
-      items[currentIndex].removeAttribute('selected_');
+      items[currentIndex]!.removeAttribute('selected_');
     }
-    items[nextIndex].setAttribute('selected_', '');
+    const nextItem = items[nextIndex]!;
+    nextItem.setAttribute('selected_', '');
     // The newly selected item might not be visible because the dropdown needs
     // to be scrolled. So scroll the dropdown if necessary.
-    items[nextIndex].scrollIntoViewIfNeeded();
+    nextItem.scrollIntoViewIfNeeded();
   }
 
   protected onInput_() {
@@ -335,7 +336,7 @@ export class SearchableDropDownCrosElement extends CrLitElement {
     this.closeDropdown_();
 
     const index = Number((event.currentTarget as HTMLElement).dataset['index']);
-    this.value = this.getFilteredItems_()[index];
+    this.value = this.getFilteredItems_()[index]!;
     this.searchTerm_ = '';
 
     const selected = this.findSelectedItem_();
