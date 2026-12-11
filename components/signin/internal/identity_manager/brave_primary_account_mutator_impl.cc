@@ -15,12 +15,10 @@ namespace signin {
 BravePrimaryAccountMutatorImpl::BravePrimaryAccountMutatorImpl(
     AccountTrackerService* account_tracker,
     PrimaryAccountManager* primary_account_manager,
-    PrefService* pref_service,
-    SigninClient* signin_client)
+    PrefService* pref_service)
     : PrimaryAccountMutatorImpl(account_tracker,
                                 primary_account_manager,
-                                pref_service,
-                                signin_client) {}
+                                pref_service) {}
 
 BravePrimaryAccountMutatorImpl::~BravePrimaryAccountMutatorImpl() = default;
 
