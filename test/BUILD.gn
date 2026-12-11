@@ -1363,7 +1363,10 @@ test("brave_browser_tests") {
   }
 
   if (!is_android) {
-    sources += [ "//brave/browser/ui/startup/infobar_utils_browsertest.cc" ]
+    sources += [
+      "//brave/browser/renderer_context_menu/force_paste_browsertest.cc",
+      "//brave/browser/ui/startup/infobar_utils_browsertest.cc",
+    ]
     deps += [
       "//brave/browser/profile_resetter",
       "//brave/browser/ui:brave_view_ids",
