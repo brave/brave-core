@@ -6,7 +6,7 @@
 import * as React from 'react'
 import Icon from '@brave/nala/react/icon'
 import Button from '@brave/nala/react/button'
-import Label, { type Color } from '@brave/nala/react/label'
+import Label from '@brave/nala/react/label'
 import classnames from '$web-common/classnames'
 import { Conversation } from '../../../common/mojom'
 import useCanStartNewConversation from '../../hooks/useCanStartNewConversation'
@@ -29,9 +29,9 @@ const Logo = ({ isPremium }: { isPremium: boolean }) => (
     {isPremium && (
       <Label
         mode='default'
-        // TODO(https://github.com/brave/leo/issues/1538): Nala's Label supports
-        // any color token at runtime, but its type doesn't list orange yet.
-        color={'orange' as Color}
+        // TODO(https://github.com/brave/leo/issues/1538): Switch to orange once
+        // Nala's Label supports it.
+        color='blue'
         className={styles.badgePremium}
       >
         Premium
