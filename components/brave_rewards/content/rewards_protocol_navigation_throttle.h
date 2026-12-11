@@ -10,8 +10,9 @@
 
 namespace brave_rewards {
 
-class RewardsService;
-
+// Intercepts `rewards://` OAuth callback navigations and redirects them to
+// `chrome://rewards/<provider>/authorization` when initiated by the primary
+// main frame of an allowlisted wallet provider.
 class RewardsProtocolNavigationThrottle : public content::NavigationThrottle {
  public:
   explicit RewardsProtocolNavigationThrottle(
@@ -23,8 +24,9 @@ class RewardsProtocolNavigationThrottle : public content::NavigationThrottle {
   RewardsProtocolNavigationThrottle& operator=(
       const RewardsProtocolNavigationThrottle&) = delete;
 
-  static void MaybeCreateAndAdd(content::NavigationThrottleRegistry& registry,
-                                RewardsService* rewards_service);
+  // Creates and registers the throttle for eligible primary main-frame
+  // navigations when Rewards is enabled.
+  static void MaybeCreateAndAdd(content::NavigationThrottleRegistry& registry);
 
   // Implements content::NavigationThrottle.
   ThrottleCheckResult WillStartRequest() override;
