@@ -10,6 +10,9 @@ import Icon from '@brave/nala/react/icon'
 import { reduceAddress } from '../../../utils/reduce-address'
 import { formatLocale, getLocale } from '../../../../common/locale'
 
+// Hooks
+import { useDisabledDelay } from '../../../common/hooks/use_disabled_delay'
+
 // Styled Components
 import {
   Header,
@@ -30,6 +33,14 @@ interface Props {
 
 export function ApprovalForAllWarning(props: Props) {
   const { onConfirm, onReject, address } = props
+  const isConfirmDelayed = useDisabledDelay(address)
+
+  const onClickConfirm = () => {
+    if (isConfirmDelayed) {
+      return
+    }
+    onConfirm()
+  }
 
   const description = formatLocale(
     S.BRAVE_WALLET_APPROVAL_FOR_ALL_FINAL_WARNING_DESCRIPTION,
@@ -69,7 +80,9 @@ export function ApprovalForAllWarning(props: Props) {
             {getLocale(S.BRAVE_WALLET_TRANSACTION_CANCEL)}
           </Button>
           <ConfirmButton
-            onClick={onConfirm}
+            onClick={onClickConfirm}
+            disabled={isConfirmDelayed}
+            isDisabled={isConfirmDelayed}
             kind='plain-faint'
           >
             {getLocale(S.BRAVE_WALLET_CONFIRM_ANYWAY)}

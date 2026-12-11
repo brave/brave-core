@@ -165,6 +165,7 @@ export function CancelSpeedupTransaction() {
           onConfirm={onConfirm}
           onReject={onReject}
           isConfirmButtonDisabled={isConfirmButtonDisabled}
+          confirmationId={selectedPendingTransaction.id}
           isShieldingFunds={isShieldingFunds}
         />
       </StyledWrapper>

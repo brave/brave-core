@@ -58,6 +58,7 @@ import { getLocale } from '../../../../common/locale'
 
 // Hooks
 import { useBalancesFetcher } from '../../../common/hooks/use-balances-fetcher'
+import { useDisabledDelay } from '../../../common/hooks/use_disabled_delay'
 import {
   useCancelConnectToSiteMutation,
   useConnectToSiteMutation,
@@ -103,9 +104,13 @@ export const ConnectWithSite = (props: Props) => {
   // Mutations
   const [connectToSite] = useConnectToSiteMutation()
   const [cancelConnectToSite] = useCancelConnectToSiteMutation()
+  const isConfirmDelayed = useDisabledDelay(originInfo.originSpec)
 
   // Methods
   const onNext = React.useCallback(async () => {
+    if (isConfirmDelayed) {
+      return
+    }
     if (!isReadyToConnect) {
       setIsReadyToConnect(true)
       return
@@ -116,7 +121,13 @@ export const ConnectWithSite = (props: Props) => {
         duration: selectedDuration,
       })
     }
-  }, [connectToSite, isReadyToConnect, accountToConnect, selectedDuration])
+  }, [
+    isConfirmDelayed,
+    connectToSite,
+    isReadyToConnect,
+    accountToConnect,
+    selectedDuration,
+  ])
 
   const onCancel = React.useCallback(async () => {
     await cancelConnectToSite()
@@ -351,7 +362,7 @@ export const ConnectWithSite = (props: Props) => {
         <NavButton
           size='large'
           kind='filled'
-          isDisabled={!accountToConnect}
+          isDisabled={!accountToConnect || isConfirmDelayed}
           onClick={onNext}
         >
           {isReadyToConnect
