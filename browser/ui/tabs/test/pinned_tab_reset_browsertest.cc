@@ -165,7 +165,7 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetWebPanelBrowserTest,
   ASSERT_TRUE(model()->IsTabPinned(0));
 
   model()->ActivateTabAt(0);
-  EXPECT_FALSE(controller()->HandleCloseTabShortcut());
+  EXPECT_FALSE(controller()->ResetToRecordedUrl());
   EXPECT_EQ(2, model()->count());
 }
 
@@ -180,7 +180,7 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetWebPanelBrowserTest,
   ASSERT_TRUE(model()->IsTabSelected(0));
   ASSERT_TRUE(model()->IsTabSelected(2));
 
-  EXPECT_FALSE(controller()->HandleCloseTabShortcut());
+  EXPECT_FALSE(controller()->ResetToRecordedUrl());
   EXPECT_EQ(3, model()->count());
 }
 
@@ -188,7 +188,7 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest, ShortcutResetsPinnedTab) {
   ASSERT_NO_FATAL_FAILURE(SetUpPinnedTabNavigatedAway());
   ASSERT_EQ(2, model()->count());
 
-  EXPECT_TRUE(controller()->HandleCloseTabShortcut());
+  EXPECT_TRUE(controller()->ResetToRecordedUrl());
 
   EXPECT_EQ(2, model()->count());
   EXPECT_TRUE(model()->IsTabPinned(0));
@@ -200,7 +200,7 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest,
                        ShortcutOnUnpinnedTabIsNotHandled) {
   chrome::AddTabAt(browser(), other_url_, /*index=*/-1, /*foreground=*/true);
   ASSERT_EQ(2, model()->count());
-  EXPECT_FALSE(controller()->HandleCloseTabShortcut());
+  EXPECT_FALSE(controller()->ResetToRecordedUrl());
   EXPECT_EQ(2, model()->count());
 }
 
@@ -214,7 +214,7 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest,
   chrome::AddTabAt(browser(), other_url_, /*index=*/-1, /*foreground=*/true);
   model()->ActivateTabAt(0);
 
-  EXPECT_FALSE(controller()->HandleCloseTabShortcut());
+  EXPECT_FALSE(controller()->ResetToRecordedUrl());
   EXPECT_EQ(2, model()->count());
 }
 
@@ -224,7 +224,7 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest,
   model()->SetTabPinned(0, true);
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), other_url_));
 
-  EXPECT_TRUE(controller()->HandleCloseTabShortcut());
+  EXPECT_TRUE(controller()->ResetToRecordedUrl());
 
   EXPECT_EQ(2, model()->count());
   EXPECT_TRUE(model()->IsTabPinned(0));
@@ -246,7 +246,7 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest,
   ASSERT_TRUE(model()->IsTabSelected(0));
   ASSERT_TRUE(model()->IsTabSelected(1));
 
-  EXPECT_TRUE(controller()->HandleCloseTabShortcut());
+  EXPECT_TRUE(controller()->ResetToRecordedUrl());
 
   EXPECT_EQ(3, model()->count());
   EXPECT_TRUE(model()->IsTabPinned(0));
@@ -276,7 +276,7 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest,
   ASSERT_TRUE(active_index == 0 || active_index == 1);
   const int other_half_index = 1 - active_index;
 
-  EXPECT_TRUE(controller()->HandleCloseTabShortcut());
+  EXPECT_TRUE(controller()->ResetToRecordedUrl());
 
   EXPECT_EQ(3, model()->count());
   EXPECT_EQ(2, model()->active_index());
@@ -311,15 +311,33 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest, UnpinningForgetsPinnedUrl) {
   ASSERT_NO_FATAL_FAILURE(SetUpPinnedTabNavigatedAway());
 
   model()->SetTabPinned(0, false);
-  EXPECT_FALSE(controller()->HandleCloseTabShortcut());
+  EXPECT_FALSE(controller()->ResetToRecordedUrl());
 
   // Pinning again remembers the page the tab is on now.
   model()->SetTabPinned(0, true);
   model()->ActivateTabAt(0);
-  EXPECT_TRUE(controller()->HandleCloseTabShortcut());
+  EXPECT_TRUE(controller()->ResetToRecordedUrl());
   content::WebContents* pinned = model()->GetWebContentsAt(0);
   EXPECT_TRUE(content::WaitForLoadStop(pinned));
   EXPECT_EQ(other_url_, pinned->GetLastCommittedURL());
+}
+
+// Pinning a tab that isn't right after the pinned tabs moves it there, and it
+// still records the URL it was pinned with.
+IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest, PinningMovedTabRecordsUrl) {
+  chrome::AddTabAt(browser(), pinned_url_, /*index=*/-1, /*foreground=*/true);
+  content::WebContents* pinned = model()->GetWebContentsAt(1);
+  ASSERT_TRUE(content::WaitForLoadStop(pinned));
+
+  model()->SetTabPinned(1, true);
+  ASSERT_EQ(0, model()->GetIndexOfWebContents(pinned));
+  ASSERT_TRUE(model()->IsTabPinned(0));
+  EXPECT_EQ(pinned_url_, pinned_tab_reset::GetPinnedUrl(pinned));
+
+  model()->ActivateTabAt(0);
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), other_url_));
+  EXPECT_TRUE(controller()->ResetToRecordedUrl());
+  ExpectPinnedTabReset();
 }
 
 IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest,
@@ -335,7 +353,7 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest,
   ASSERT_EQ(other_url_, model()->GetWebContentsAt(0)->GetLastCommittedURL());
 
   model()->ActivateTabAt(0);
-  EXPECT_TRUE(controller()->HandleCloseTabShortcut());
+  EXPECT_TRUE(controller()->ResetToRecordedUrl());
   ExpectPinnedTabReset();
 }
 
@@ -441,6 +459,29 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest,
   EXPECT_TRUE(pinned->GetController().CanGoBack());
 }
 
+// Only an already active pinned tab resets; a press on an inactive one selects
+// it as usual.
+IN_PROC_BROWSER_TEST_F(PinnedTabResetBrowserTest,
+                       DoubleClickOnInactivePinnedTabDoesNotReset) {
+  ASSERT_NO_FATAL_FAILURE(SetUpPinnedTabNavigatedAway());
+  model()->ActivateTabAt(1);
+
+  TabStrip* tab_strip = BrowserView::GetBrowserViewForBrowser(browser())
+                            ->horizontal_tab_strip_for_testing();
+  tab_strip->StopAnimating();
+  Tab* tab = tab_strip->tab_at(0);
+  ASSERT_TRUE(tab);
+
+  tab->OnMousePressed(CreateDoubleClick(*tab));
+  tab->OnMouseReleased(CreateRelease(*tab));
+
+  EXPECT_EQ(0, model()->active_index());
+  content::WebContents* pinned = model()->GetWebContentsAt(0);
+  EXPECT_FALSE(pinned->IsLoading());
+  EXPECT_EQ(other_url_, pinned->GetLastCommittedURL());
+  EXPECT_TRUE(pinned->GetController().CanGoBack());
+}
+
 // Chromium's vertical tab strip, used with the vertical tab migration flag.
 class PinnedTabResetUpstreamVerticalTabsBrowserTest
     : public PinnedTabResetBrowserTest {
@@ -492,7 +533,7 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetUpstreamVerticalTabsBrowserTest,
 }
 
 // Turns the shared pinned tab pref on, to cover the interaction between a
-// shared pinned tab's cross-window placeholder and pinned tab reset.
+// shared pinned tab's dummy contents in other windows and pinned tab reset.
 class PinnedTabResetSharedPinnedTabsBrowserTest
     : public PinnedTabResetBrowserTest {
  public:
@@ -503,8 +544,8 @@ class PinnedTabResetSharedPinnedTabsBrowserTest
   }
 };
 
-// The placeholder a shared pinned tab leaves in other windows must not replace
-// the URL the tab was pinned with when the tab moves between windows.
+// The dummy contents a shared pinned tab leaves in other windows must not
+// replace the URL the tab was pinned with when the tab moves between windows.
 IN_PROC_BROWSER_TEST_F(PinnedTabResetSharedPinnedTabsBrowserTest,
                        MovingBetweenWindowsKeepsPinnedUrl) {
   ASSERT_NO_FATAL_FAILURE(SetUpPinnedTabNavigatedAway());
@@ -520,7 +561,7 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetSharedPinnedTabsBrowserTest,
   ASSERT_TRUE(base::test::RunUntil([&]() { return model_2->count() > 1; }));
   ASSERT_TRUE(service->IsDummyContents(model_2->GetWebContentsAt(0)));
 
-  // Activating the placeholder brings the shared contents to `browser_2`.
+  // Activating the dummy contents brings the shared contents to `browser_2`.
   BrowserWindow::FromBrowser(browser_2)->Show();
   ui::ListSelectionModel selection;
   selection.set_active(0);
@@ -531,16 +572,16 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetSharedPinnedTabsBrowserTest,
 
   auto* controller_2 = PinnedTabResetController::From(browser_2);
   ASSERT_TRUE(controller_2);
-  EXPECT_TRUE(controller_2->HandleCloseTabShortcut());
+  EXPECT_TRUE(controller_2->ResetToRecordedUrl());
 
   EXPECT_TRUE(content::WaitForLoadStop(shared_contents));
   EXPECT_EQ(pinned_url_, shared_contents->GetLastCommittedURL());
 }
 
-// A placeholder selected with other tabs resets the shared tab it stands for
+// Dummy contents selected with other tabs reset the shared tab they stand for
 // instead of closing it in every window.
 IN_PROC_BROWSER_TEST_F(PinnedTabResetSharedPinnedTabsBrowserTest,
-                       ShortcutOnPlaceholderResetsSharedTab) {
+                       ShortcutOnDummyContentsResetsSharedTab) {
   ASSERT_NO_FATAL_FAILURE(SetUpPinnedTabNavigatedAway());
   auto* service =
       SharedPinnedTabServiceFactory::GetForProfile(browser()->GetProfile());
@@ -554,7 +595,7 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetSharedPinnedTabsBrowserTest,
   ASSERT_TRUE(service->IsDummyContents(model_2->GetWebContentsAt(0)));
   ASSERT_FALSE(model_2->IsTabPinned(1));
 
-  // Select the placeholder along with the active unpinned tab.
+  // Select the dummy contents along with the active unpinned tab.
   ui::ListSelectionModel selection;
   selection.SetSelectedIndex(0);
   selection.AddIndexToSelection(1);
@@ -566,7 +607,7 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetSharedPinnedTabsBrowserTest,
 
   auto* controller_2 = PinnedTabResetController::From(browser_2);
   ASSERT_TRUE(controller_2);
-  EXPECT_TRUE(controller_2->HandleCloseTabShortcut());
+  EXPECT_TRUE(controller_2->ResetToRecordedUrl());
 
   EXPECT_EQ(shared_contents, model()->GetWebContentsAt(0));
   EXPECT_TRUE(model()->IsTabPinned(0));
@@ -575,10 +616,10 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetSharedPinnedTabsBrowserTest,
   EXPECT_TRUE(service->IsDummyContents(model_2->GetWebContentsAt(0)));
 }
 
-// A placeholder whose shared tab has no pinned URL yet, selected with other
-// tabs, is kept rather than closing the shared tab in every window.
+// Dummy contents whose shared tab has no pinned URL yet, selected with other
+// tabs, are kept rather than closing the shared tab in every window.
 IN_PROC_BROWSER_TEST_F(PinnedTabResetSharedPinnedTabsBrowserTest,
-                       ShortcutKeepsPlaceholderWithoutPinnedUrl) {
+                       ShortcutKeepsDummyContentsWithoutPinnedUrl) {
   ASSERT_TRUE(
       model()->GetWebContentsAt(0)->GetLastCommittedURL().IsAboutBlank());
   model()->SetTabPinned(0, true);
@@ -594,11 +635,11 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetSharedPinnedTabsBrowserTest,
       browser()->GetProfile(), /*should_trigger_session_restore=*/false);
   TabStripModel* model_2 = browser_2->GetTabStripModel();
   ASSERT_TRUE(base::test::RunUntil([&]() { return model_2->count() > 1; }));
-  content::WebContents* placeholder = model_2->GetWebContentsAt(0);
-  ASSERT_TRUE(service->IsDummyContents(placeholder));
+  content::WebContents* dummy_contents = model_2->GetWebContentsAt(0);
+  ASSERT_TRUE(service->IsDummyContents(dummy_contents));
   ASSERT_FALSE(model_2->IsTabPinned(1));
 
-  // Select the placeholder along with the active unpinned tab.
+  // Select the dummy contents along with the active unpinned tab.
   ui::ListSelectionModel selection;
   selection.SetSelectedIndex(0);
   selection.AddIndexToSelection(1);
@@ -610,19 +651,19 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetSharedPinnedTabsBrowserTest,
 
   auto* controller_2 = PinnedTabResetController::From(browser_2);
   ASSERT_TRUE(controller_2);
-  EXPECT_TRUE(controller_2->HandleCloseTabShortcut());
+  EXPECT_TRUE(controller_2->ResetToRecordedUrl());
 
   EXPECT_EQ(0, model()->GetIndexOfWebContents(shared_contents));
-  EXPECT_EQ(0, model_2->GetIndexOfWebContents(placeholder));
+  EXPECT_EQ(0, model_2->GetIndexOfWebContents(dummy_contents));
   EXPECT_FALSE(model_2->IsTabPinned(model_2->active_index()));
 }
 
-// The service also turns existing contents into a placeholder, for a pinned
+// The service also turns existing contents into dummy contents, for a pinned
 // tab that arrives already loaded at a shared pinned tab's URL - restored from
-// a session or dragged in. Such a placeholder must not get a pinned URL of its
-// own either.
+// a session or dragged in. Such dummy contents must not get a pinned URL of
+// their own either.
 IN_PROC_BROWSER_TEST_F(PinnedTabResetSharedPinnedTabsBrowserTest,
-                       AdoptedPlaceholderHasNoPinnedUrl) {
+                       AdoptedDummyContentsHaveNoPinnedUrl) {
   ASSERT_NO_FATAL_FAILURE(SetUpPinnedTabNavigatedAway());
   auto* service =
       SharedPinnedTabServiceFactory::GetForProfile(browser()->GetProfile());
@@ -643,7 +684,8 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetSharedPinnedTabsBrowserTest,
   EXPECT_TRUE(pinned_tab_reset::IsExcluded(adopted));
   EXPECT_FALSE(pinned_tab_reset::GetPinnedUrl(adopted));
 
-  // The shortcut resets the shared tab rather than navigating the placeholder.
+  // The shortcut resets the shared tab rather than navigating the dummy
+  // contents.
   const int active_index = model_2->count() - 1;
   ASSERT_FALSE(model_2->IsTabPinned(active_index));
   ui::ListSelectionModel selection;
@@ -655,16 +697,16 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetSharedPinnedTabsBrowserTest,
 
   auto* controller_2 = PinnedTabResetController::From(browser_2);
   ASSERT_TRUE(controller_2);
-  EXPECT_TRUE(controller_2->HandleCloseTabShortcut());
+  EXPECT_TRUE(controller_2->ResetToRecordedUrl());
 
   EXPECT_EQ(other_url_, adopted->GetLastCommittedURL());
   ExpectPinnedTabReset();
 }
 
-// Unpinning from a window that has the placeholder brings the shared contents
+// Unpinning from a window that has dummy contents brings the shared contents
 // there unpinned, and they must forget their pinned URL.
 IN_PROC_BROWSER_TEST_F(PinnedTabResetSharedPinnedTabsBrowserTest,
-                       UnpinningPlaceholderForgetsPinnedUrl) {
+                       UnpinningDummyContentsForgetsPinnedUrl) {
   ASSERT_NO_FATAL_FAILURE(SetUpPinnedTabNavigatedAway());
   content::WebContents* shared_contents = model()->GetWebContentsAt(0);
   ASSERT_TRUE(pinned_tab_reset::GetPinnedUrl(shared_contents));
@@ -715,7 +757,7 @@ IN_PROC_BROWSER_TEST_F(PinnedTabResetSessionRestoreBrowserTest,
   ASSERT_TRUE(content::WaitForLoadStop(model()->GetWebContentsAt(0)));
   ASSERT_EQ(other_url_, model()->GetWebContentsAt(0)->GetLastCommittedURL());
 
-  EXPECT_TRUE(controller()->HandleCloseTabShortcut());
+  EXPECT_TRUE(controller()->ResetToRecordedUrl());
   ExpectPinnedTabReset();
 }
 

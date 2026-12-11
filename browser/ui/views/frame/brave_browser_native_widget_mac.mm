@@ -99,7 +99,7 @@ bool BraveBrowserNativeWidgetMac::ExecuteCommand(
     if (BrowserView* browser_view = browser_view_.get()) {
       auto* controller =
           PinnedTabResetController::From(browser_view->browser());
-      if (controller && controller->HandleCloseTabShortcut()) {
+      if (controller && controller->ResetToRecordedUrl()) {
         return true;
       }
     }

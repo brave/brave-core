@@ -982,7 +982,7 @@ bool BraveBrowserView::AcceleratorPressed(const ui::Accelerator& accelerator) {
     if (int command_id; FindCommandIdForAccelerator(accelerator, &command_id) &&
                         command_id == IDC_CLOSE_TAB) {
       auto* controller = PinnedTabResetController::From(browser());
-      if (controller && controller->HandleCloseTabShortcut()) {
+      if (controller && controller->ResetToRecordedUrl()) {
         return true;
       }
     }

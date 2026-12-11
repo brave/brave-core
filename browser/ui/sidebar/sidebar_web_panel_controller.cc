@@ -14,7 +14,7 @@
 #include "base/task/sequenced_task_runner.h"
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/browser/ui/tabs/brave_tab_strip_model.h"
-#include "brave/browser/ui/tabs/public/shared_pinned_tab_exclusion_marker.h"
+#include "brave/browser/ui/tabs/public/web_panel_marker.h"
 #include "brave/browser/ui/views/frame/split_view/brave_multi_contents_view.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
@@ -128,7 +128,7 @@ void SidebarWebPanelController::OpenWebPanel(const SidebarItem& item,
       browser_view_->browser()->GetProfile());
   std::unique_ptr<content::WebContents> web_contents =
       content::WebContents::Create(create_params);
-  SharedPinnedTabExclusionMarker::CreateForWebContents(web_contents.get());
+  WebPanelMarker::CreateForWebContents(web_contents.get());
 
   content::NavigationController::LoadURLParams load_url_params(item.url);
   load_url_params.transition_type = ui::PAGE_TRANSITION_TYPED;

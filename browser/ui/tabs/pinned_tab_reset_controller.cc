@@ -16,6 +16,7 @@
 #include "base/types/to_address.h"
 #include "brave/browser/sessions/brave_session_keys.h"
 #include "brave/browser/ui/tabs/public/pinned_tab_reset_utils.h"
+#include "brave/browser/ui/tabs/public/web_panel_marker.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
@@ -86,7 +87,7 @@ PinnedTabResetController* PinnedTabResetController::From(
   return browser ? Get(browser->GetUnownedUserDataHost()) : nullptr;
 }
 
-bool PinnedTabResetController::HandleCloseTabShortcut() {
+bool PinnedTabResetController::ResetToRecordedUrl() {
   TabStripModel* model = browser_->GetTabStripModel();
 
   // Like chrome::CloseTab(), a selection of just one split only acts on the
@@ -104,15 +105,14 @@ bool PinnedTabResetController::HandleCloseTabShortcut() {
   }
 
   // Pinned tabs without a pinned URL, e.g. not loaded yet, close as usual. A
-  // shared pinned tab placeholder resets the tab it stands for instead.
+  // shared pinned tab's dummy contents reset the shared contents instead.
   std::vector<content::WebContents*> contents_to_reset;
   std::vector<tabs::TabHandle> tabs_to_close;
-  bool keeps_placeholder = false;
+  bool keeps_dummy_contents = false;
   for (tabs::TabInterface* tab : selected_tabs) {
     content::WebContents* contents = tab->GetContents();
-    const bool is_placeholder = pinned_tab_reset::IsPlaceholder(contents);
     // The sidebar web panel's tab can be neither reset nor closed here.
-    if (!is_placeholder && pinned_tab_reset::IsExcluded(contents)) {
+    if (WebPanelMarker::FromWebContents(contents)) {
       return false;
     }
     if (tab->IsPinned()) {
@@ -121,16 +121,16 @@ bool PinnedTabResetController::HandleCloseTabShortcut() {
         contents_to_reset.push_back(to_reset);
         continue;
       }
-      // Closing a placeholder would close the tab in every window, so it's
-      // kept even when there's nothing to reset.
-      if (is_placeholder) {
-        keeps_placeholder = true;
+      // Closing dummy contents would close the shared tab in every window, so
+      // they're kept even when there's nothing to reset.
+      if (pinned_tab_reset::IsDummyContentsOfSharedContents(contents)) {
+        keeps_dummy_contents = true;
         continue;
       }
     }
     tabs_to_close.push_back(tab->GetHandle());
   }
-  if (contents_to_reset.empty() && !keeps_placeholder) {
+  if (contents_to_reset.empty() && !keeps_dummy_contents) {
     return false;
   }
 
@@ -163,14 +163,17 @@ bool PinnedTabResetController::HandleCloseTabShortcut() {
   return true;
 }
 
-void PinnedTabResetController::ResetPinnedTab(tabs::TabInterface* tab) {
+bool PinnedTabResetController::ResetPinnedTab(tabs::TabInterface* tab) {
   if (!tab->IsPinned() || !tab->GetContents()) {
-    return;
+    return false;
   }
-  if (content::WebContents* contents =
-          pinned_tab_reset::GetContentsWithPinnedUrl(tab->GetContents())) {
-    ResetToPinnedUrl(contents);
+  content::WebContents* contents =
+      pinned_tab_reset::GetContentsWithPinnedUrl(tab->GetContents());
+  if (!contents) {
+    return false;
   }
+  ResetToPinnedUrl(contents);
+  return true;
 }
 
 void PinnedTabResetController::RestorePinnedUrl(content::WebContents* contents,
@@ -178,7 +181,7 @@ void PinnedTabResetController::RestorePinnedUrl(content::WebContents* contents,
   TabStripModel* model = browser_->GetTabStripModel();
   const int index = model->GetIndexOfWebContents(contents);
   if (index == TabStripModel::kNoTab || !model->IsTabPinned(index) ||
-      !pinned_tab_reset::IsUsablePinnedUrl(url) ||
+      !pinned_tab_reset::IsRecordableUrl(url) ||
       pinned_tab_reset::IsExcluded(contents)) {
     return;
   }
@@ -209,14 +212,14 @@ void PinnedTabResetController::OnTabStripModelChanged(
   } else if (change.type() == TabStripModelChange::kReplaced) {
     // E.g. a discarded tab gets new contents.
     const auto* replace = change.GetReplace();
-    // Unpinning a shared pinned tab placeholder replaces it with the real
-    // contents, which must forget their pinned URL.
+    // Unpinning a shared pinned tab's dummy contents replaces them with the
+    // shared contents, which must forget their pinned URL.
     if (!replace->tab->IsPinned()) {
       pinned_tab_reset::ClearPinnedUrl(replace->new_contents);
       return;
     }
     // Never overwrites the URL the new contents already has: shared pinned
-    // tabs swap the real contents with a placeholder this way.
+    // tabs swap the shared contents with dummy contents this way.
     if (pinned_tab_reset::HasRecordedPinnedUrl(replace->new_contents)) {
       return;
     }

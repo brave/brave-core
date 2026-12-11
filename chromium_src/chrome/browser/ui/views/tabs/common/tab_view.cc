@@ -38,7 +38,7 @@ class MouseEvent;
 
 // Defined in brave/browser/ui/tabs/pinned_tab_reset_utils.cc.
 namespace pinned_tab_reset {
-void MaybeResetOnMousePressed(tabs::TabInterface* tab,
+bool MaybeResetOnMousePressed(tabs::TabInterface* tab,
                               const ui::MouseEvent& event);
 }  // namespace pinned_tab_reset
 
