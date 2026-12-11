@@ -16,7 +16,6 @@ import android.content.Intent;
 import android.content.IntentSender;
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener;
-import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Rect;
 import android.net.Uri;
@@ -1181,9 +1180,6 @@ public abstract class BraveActivity extends ChromeActivity
     public void onResume() {
         super.onResume();
         mIsProcessingPendingDappsTxRequest = false;
-
-        PostTask.postTask(
-                TaskTraits.BEST_EFFORT_MAY_BLOCK, () -> { BraveStatsUtil.removeShareStatsFile(); });
 
         // We need to enable widget promo for later release
         /* int appOpenCountForWidgetPromo = SharedPreferencesManager.getInstance().readInt(
@@ -2708,12 +2704,6 @@ public abstract class BraveActivity extends ChromeActivity
                         BraveStatsUtil.STATS_FRAGMENT_TAG);
         if (fragment != null) {
             fragment.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        }
-
-        if (requestCode == BraveStatsUtil.SHARE_STATS_WRITE_EXTERNAL_STORAGE_PERM
-                && grantResults.length != 0
-                && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-            BraveStatsUtil.shareStats(R.layout.brave_stats_share_layout);
         }
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
     }
