@@ -34,8 +34,8 @@ int FarbleViewportSize(ExecutionContext* context,
   } else if (const gfx::Size outermost = frame->GetOutermostMainFrameSize();
              !outermost.IsEmpty()) {
     // Cross-site iframe (OOPIF) with the replicated outermost size available.
-    viewport_size = AdjustForAbsoluteZoom::AdjustInt(
-        (outermost.*outermost_dimension)(), frame->LayoutZoomFactor());
+    viewport_size = absolute_zoom::AdjustInt((outermost.*outermost_dimension)(),
+                                             frame->LayoutZoomFactor());
   } else {
     // OOPIF whose outermost size has not been replicated yet: fall back to the
     // unfarbled Chromium outer size, matching local_dom_window.cc.
