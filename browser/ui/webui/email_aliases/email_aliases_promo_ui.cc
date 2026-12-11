@@ -5,7 +5,7 @@
 
 #include "brave/browser/ui/webui/email_aliases/email_aliases_promo_ui.h"
 
-#include "brave/browser/resources/settings/grit/brave_settings_resources_map.h"
+#include "brave/components/email_aliases/resources/grit/email_aliases_popups_generated_map.h"
 #include "chrome/browser/profiles/profile.h"
 #include "components/grit/brave_components_resources.h"
 #include "components/grit/brave_components_webui_strings.h"
@@ -37,7 +37,7 @@ EmailAliasesPromoUI::EmailAliasesPromoUI(content::WebUI* web_ui)
 #if !BUILDFLAG(IS_ANDROID)
   email_aliases::AddWebUIThemeSource(profile);
 #endif
-  webui::SetupWebUIDataSource(source, kBraveSettingsResources,
+  webui::SetupWebUIDataSource(source, kEmailAliasesPopupsGenerated,
                               IDR_EMAIL_ALIASES_PROMO_HTML);
 }
 
