@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/ui_features.cc b/chrome/browser/ui/ui_features.cc
-index 804a67d5359e2b4e522d7c7673a657a88678f224..f0dbbcc822b925375989273d4e858f4ba501d874 100644
+index 2b9471cd5ed249c3003978dd7ea95ee1c9e29f4d..25772ad43c57c5048dc0e93319222f08d2b81334 100644
 --- a/chrome/browser/ui/ui_features.cc
 +++ b/chrome/browser/ui/ui_features.cc
 @@ -128,7 +128,7 @@ BASE_FEATURE_PARAM(int,
@@ -20,7 +20,7 @@ index 804a67d5359e2b4e522d7c7673a657a88678f224..f0dbbcc822b925375989273d4e858f4b
  // Enables the redesigned Settings 2026 refresh features and search UX.
  BASE_FEATURE(kSettingsRefresh2026, base::FEATURE_DISABLED_BY_DEFAULT);
  // Enables the new chrome://settings search: the native (C++) search backend
-@@ -270,7 +270,7 @@ BASE_FEATURE(kExtensionsPinnedByDefault, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -274,7 +274,7 @@ BASE_FEATURE(kExtensionsPinnedByDefault, base::FEATURE_ENABLED_BY_DEFAULT);
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
  // Shows an infobar on PDFs offering to become the default PDF viewer if Chrome
  // isn't the default already.
@@ -29,7 +29,7 @@ index 804a67d5359e2b4e522d7c7673a657a88678f224..f0dbbcc822b925375989273d4e858f4b
  
  BASE_FEATURE(kSeparateDefaultAndPinPrompt,
  #if BUILDFLAG(IS_WIN)
-@@ -354,13 +354,8 @@ BASE_FEATURE(kNewTabButtonContextMenu, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -354,13 +354,8 @@ BASE_FEATURE(kTabCopyLinks, base::FEATURE_DISABLED_BY_DEFAULT);
  
  // Enables preview images in tab-hover cards.
  // https://crbug.com/41439486
@@ -45,7 +45,7 @@ index 804a67d5359e2b4e522d7c7673a657a88678f224..f0dbbcc822b925375989273d4e858f4b
  
  BASE_FEATURE(kTabModalUsesDesktopWidget, base::FEATURE_DISABLED_BY_DEFAULT);
  
-@@ -438,7 +433,7 @@ BASE_FEATURE(kNonMilestoneUpdateToast, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -427,7 +422,7 @@ BASE_FEATURE(kNonMilestoneUpdateToast, base::FEATURE_ENABLED_BY_DEFAULT);
  BASE_FEATURE(kRespectShouldTriggerSessionRestoreOnDesktop,
               base::FEATURE_ENABLED_BY_DEFAULT);
  

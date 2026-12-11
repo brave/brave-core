@@ -1,8 +1,8 @@
 diff --git a/content/common/features.cc b/content/common/features.cc
-index 894274519e8b690ce0e9abb58c84da20b0f27fa2..da710a4e5cbf1f29720d86c1b5c3090a6457952e 100644
+index e6cf2d61b484fe7efbf274d80b9a9c5a3cef590e..9b20228ce854ddb39bbc7135e26c582450d98883 100644
 --- a/content/common/features.cc
 +++ b/content/common/features.cc
-@@ -659,8 +659,8 @@ BASE_FEATURE(kPriorityOverridePendingViews, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -651,8 +651,8 @@ BASE_FEATURE(kPriorityOverridePendingViews, base::FEATURE_ENABLED_BY_DEFAULT);
  
  // Enables exposure of the core milestone 1 (M1) APIs in the renderer without an
  // origin trial token: Attribution Reporting, FLEDGE, Topics.

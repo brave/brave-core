@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/settings/privacy_page/personalization_options.ts b/chrome/browser/resources/settings/privacy_page/personalization_options.ts
-index ef0bc5a2750434f6d230bf663a3c0b4c6df7f87e..117e53d57848fdd0dbf4f05a84df8e57f4fadb02 100644
+index 8fa3a62844b77d5692080c085a0171067c3c9d6a..8bd1e3788a4001b8727766af5f95c0fa4b83fe1e 100644
 --- a/chrome/browser/resources/settings/privacy_page/personalization_options.ts
 +++ b/chrome/browser/resources/settings/privacy_page/personalization_options.ts
 @@ -26,27 +26,27 @@ import '../relaunch_confirmation_dialog.js';
@@ -176,7 +176,7 @@ index ef0bc5a2750434f6d230bf663a3c0b4c6df7f87e..117e53d57848fdd0dbf4f05a84df8e57
    }
  
    // <if expr="not is_chromeos">
-@@ -237,7 +249,8 @@ export class SettingsPersonalizationOptionsElement extends
+@@ -239,7 +251,8 @@ export class SettingsPersonalizationOptionsElement extends
      return loadTimeData.getStringF('priceEmailNotificationsPrefDesc', username);
    }
  
@@ -186,7 +186,7 @@ index ef0bc5a2750434f6d230bf663a3c0b4c6df7f87e..117e53d57848fdd0dbf4f05a84df8e57
    protected onMetricsReportingChange_(e: Event) {
      const target = e.target as CrToggleElement;
      this.browserProxy_.setMetricsReportingEnabled(target.checked);
-@@ -257,6 +270,7 @@ export class SettingsPersonalizationOptionsElement extends
+@@ -259,6 +272,7 @@ export class SettingsPersonalizationOptionsElement extends
    }
    // </if>
  
@@ -194,7 +194,7 @@ index ef0bc5a2750434f6d230bf663a3c0b4c6df7f87e..117e53d57848fdd0dbf4f05a84df8e57
    protected showSearchSuggestToggle_(): boolean {
      if (pageVisibility?.privacy === undefined) {
        // pageVisibility isn't defined in non-Guest profiles
-@@ -306,11 +320,12 @@ export class SettingsPersonalizationOptionsElement extends
+@@ -308,11 +322,12 @@ export class SettingsPersonalizationOptionsElement extends
    // </if><!-- chromeos -->
    // </if><!-- _google_chrome -->
  
@@ -208,7 +208,7 @@ index ef0bc5a2750434f6d230bf663a3c0b4c6df7f87e..117e53d57848fdd0dbf4f05a84df8e57
        this.$.signinAllowedToggle.checked = false;
        this.$.signinAllowedToggle.sendPrefChange();
        this.$.toast.show();
-@@ -319,7 +334,7 @@ export class SettingsPersonalizationOptionsElement extends
+@@ -321,7 +336,7 @@ export class SettingsPersonalizationOptionsElement extends
      this.showSignoutDialog_ = false;
    }
  
@@ -217,7 +217,7 @@ index ef0bc5a2750434f6d230bf663a3c0b4c6df7f87e..117e53d57848fdd0dbf4f05a84df8e57
    protected onSigninAllowedSettingsBooleanControlChange_() {
      if (this.syncStatus.signedInState === SignedInState.SYNCING &&
          !this.$.signinAllowedToggle.checked) {
-@@ -331,12 +346,17 @@ export class SettingsPersonalizationOptionsElement extends
+@@ -333,12 +348,17 @@ export class SettingsPersonalizationOptionsElement extends
        this.$.toast.show();
      }
    }

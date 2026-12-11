@@ -1,8 +1,8 @@
 diff --git a/content/public/common/content_features.cc b/content/public/common/content_features.cc
-index 1c5cf952a47a5ba4a97e46740ed9252e29561412..7e266cc1cbe80cb01f058735dad9e29a44dcd6af 100644
+index d5828d7104b880d70829e88e2cc1ef4ba2766e2f..7b933721df33a5f473a495c7e79f331a27ea4004 100644
 --- a/content/public/common/content_features.cc
 +++ b/content/public/common/content_features.cc
-@@ -314,13 +314,8 @@ BASE_FEATURE(kDeviceBoundSessionTerminationEvictBackForwardCache,
+@@ -322,13 +322,8 @@ BASE_FEATURE(kDeviceBoundSessionTerminationEvictBackForwardCache,
  
  // Controls whether the Digital Goods API is enabled.
  // https://github.com/WICG/digital-goods/
@@ -18,7 +18,7 @@ index 1c5cf952a47a5ba4a97e46740ed9252e29561412..7e266cc1cbe80cb01f058735dad9e29a
  
  // Enables the BTM (Bounce Tracking Mitigation) feature.
  // On by default to allow for collecting metrics. All potentially dangerous
-@@ -430,7 +425,7 @@ BASE_FEATURE(kEnsureExistingRendererAlive, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -438,7 +433,7 @@ BASE_FEATURE(kEnsureExistingRendererAlive, base::FEATURE_DISABLED_BY_DEFAULT);
  // by the flag in RuntimeEnabledFeatures on the blink side. See also
  // the use of kSetOnlyIfOverridden in content/child/runtime_features.cc.
  // We enable it here by default to support use in origin trials.
@@ -27,7 +27,7 @@ index 1c5cf952a47a5ba4a97e46740ed9252e29561412..7e266cc1cbe80cb01f058735dad9e29a
  
  // Enables RPs to enhance autofill with federated accounts fetched by the FedCM
  // API.
-@@ -452,7 +447,7 @@ BASE_FEATURE(kFedCmDelegation, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -460,7 +455,7 @@ BASE_FEATURE(kFedCmDelegation, base::FEATURE_DISABLED_BY_DEFAULT);
  // flag in RuntimeEnabledFeatures on the blink side. See also the use of
  // kSetOnlyIfOverridden in content/child/runtime_features.cc. We enable it here
  // by default to support use in origin trials.
@@ -36,7 +36,7 @@ index 1c5cf952a47a5ba4a97e46740ed9252e29561412..7e266cc1cbe80cb01f058735dad9e29a
  
  // Enforce same-origin check for dedicated worker script URLs.
  // See https://crbug.com/496253755.
-@@ -540,11 +535,11 @@ BASE_FEATURE(kForwardMemoryPressureToBlinkIsolates,
+@@ -548,11 +543,11 @@ BASE_FEATURE(kForwardMemoryPressureToBlinkIsolates,
               base::FEATURE_ENABLED_BY_DEFAULT);
  
  // Enables the Digital Credential API.
@@ -51,7 +51,7 @@ index 1c5cf952a47a5ba4a97e46740ed9252e29561412..7e266cc1cbe80cb01f058735dad9e29a
  
  // Puts network quality estimate related Web APIs in the holdback mode. When the
  // holdback is enabled the related Web APIs return network quality estimate
-@@ -909,7 +904,7 @@ const base::FeatureParam<bool>
+@@ -925,7 +920,7 @@ const base::FeatureParam<bool>
  BASE_FEATURE(kPrefetchPrivacyHeaders, base::FEATURE_ENABLED_BY_DEFAULT);
  
  // If explicitly disabled, prefetch proxy is not used.
@@ -60,7 +60,7 @@ index 1c5cf952a47a5ba4a97e46740ed9252e29561412..7e266cc1cbe80cb01f058735dad9e29a
  
  // Make `PrefetchRequestStatusListener` notifications async.
  // https://crbug.com/496807663
-@@ -965,7 +960,7 @@ BASE_FEATURE(kPrewarmNonPrerenderSpeculativeRFH,
+@@ -981,7 +976,7 @@ BASE_FEATURE(kPrewarmNonPrerenderSpeculativeRFH,
  // Enables exposure of ads APIs in the renderer: Attribution Reporting,
  // FLEDGE, Topics, along with a number of other features actively in development
  // within these APIs.
@@ -69,7 +69,7 @@ index 1c5cf952a47a5ba4a97e46740ed9252e29561412..7e266cc1cbe80cb01f058735dad9e29a
  
  // When enabled, ProcessSelectionDeferringConditions will be run. This allows
  // the embedder to provide conditions that may delay the final process selection
-@@ -1162,7 +1157,7 @@ constexpr base::FeatureParam<double> kProcessPerSiteMainFrameTotalMemoryLimit{
+@@ -1171,7 +1166,7 @@ constexpr base::FeatureParam<double> kProcessPerSiteMainFrameTotalMemoryLimit{
  // it doesn't require a developer opt-in.
  //
  // crbug.com/1472634 for more details.
@@ -78,7 +78,7 @@ index 1c5cf952a47a5ba4a97e46740ed9252e29561412..7e266cc1cbe80cb01f058735dad9e29a
  
  // Improve ServiceWorkerAutoPreload coverage by using more accurate web request
  // proxy detection.
-@@ -1250,7 +1245,7 @@ BASE_FEATURE(kUserMediaCaptureOnFocus, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -1259,7 +1254,7 @@ BASE_FEATURE(kUserMediaCaptureOnFocus, base::FEATURE_DISABLED_BY_DEFAULT);
  
  // This is intended as a kill switch for the WebOTP Service feature. To enable
  // this feature, the experimental web platform features flag should be set.
@@ -87,7 +87,7 @@ index 1c5cf952a47a5ba4a97e46740ed9252e29561412..7e266cc1cbe80cb01f058735dad9e29a
  
  // Trial to disable synchronous draw for synchronous compositor (ie Android
  // WebView).
-@@ -1674,7 +1669,13 @@ BASE_FEATURE(kIOThreadInteractiveThreadType, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -1683,7 +1678,13 @@ BASE_FEATURE(kIOThreadInteractiveThreadType, base::FEATURE_DISABLED_BY_DEFAULT);
  const base::FeatureParam<int> kNavigationCapturingIPHGuardrailStorageDuration{
      &kPwaNavigationCapturing, "link_capturing_guardrail_storage_duration", 30};
  

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/BUILD.gn b/chrome/browser/ui/views/frame/BUILD.gn
-index 600172042b1283011b8dea2e5cd72801bd4da4df..aef512aae20eafe89beb1cfacf6e108f84309482 100644
+index 9528cd1bdbba5fe355674cd9747d1efc65a2099b..2997fb4fded57d6579eac1829143b8b3351a3f3b 100644
 --- a/chrome/browser/ui/views/frame/BUILD.gn
 +++ b/chrome/browser/ui/views/frame/BUILD.gn
-@@ -1682,6 +1682,7 @@ source_set("multi_contents_view_mini_toolbar") {
+@@ -1690,6 +1690,7 @@ source_set("multi_contents_view_mini_toolbar") {
    public_deps = [
      "//base",
      "//chrome/browser/ui/color:color_headers",
@@ -10,7 +10,7 @@ index 600172042b1283011b8dea2e5cd72801bd4da4df..aef512aae20eafe89beb1cfacf6e108f
      "//ui/base/metadata",
      "//ui/views",
    ]
-@@ -1798,6 +1799,7 @@ if (is_win) {
+@@ -1806,6 +1807,7 @@ if (is_win) {
        ":frame",
        ":minimize_button_metrics_win",
        ":safe_invoke",
@@ -18,7 +18,7 @@ index 600172042b1283011b8dea2e5cd72801bd4da4df..aef512aae20eafe89beb1cfacf6e108f
        "//chrome/app:command_ids",
        "//chrome/browser/themes",
        "//chrome/browser/ui:layout_constants",
-@@ -3033,6 +3035,7 @@ source_set("browser_view_layout_core_impl") {
+@@ -3047,6 +3049,7 @@ source_set("browser_view_layout_core_impl") {
      ":browser_view_tabbed_layout_impl",
      ":multi_contents_view",
      "//base",

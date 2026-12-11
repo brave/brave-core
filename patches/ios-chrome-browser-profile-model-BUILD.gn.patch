@@ -1,5 +1,5 @@
 diff --git a/ios/chrome/browser/profile/model/BUILD.gn b/ios/chrome/browser/profile/model/BUILD.gn
-index 414534f266852843f3ac570ccd339c0d0f443a3f..084218c67ddf65a0da4d2f14a42eacd7d548b0f7 100644
+index 4df1a4f6ad096a86b74ed7ad82c9aaf9d23572e5..ee194e3f303658f45b446ff7e89f9596a3d46889 100644
 --- a/ios/chrome/browser/profile/model/BUILD.gn
 +++ b/ios/chrome/browser/profile/model/BUILD.gn
 @@ -285,6 +285,7 @@ source_set("keyed_service_factories") {

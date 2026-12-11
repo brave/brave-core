@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/image_editor/screenshot_flow.cc b/chrome/browser/image_editor/screenshot_flow.cc
-index 4c30cfe9ca02cfec1eed21d433e3e914e18a55ee..4da187eb407a9695efd04aeca3382381b887096a 100644
+index 1ba8ed576e899364b211229f9ebf46ced7c8fb70..cc9625e87c48606777cb9b5824502421cb8deb2b 100644
 --- a/chrome/browser/image_editor/screenshot_flow.cc
 +++ b/chrome/browser/image_editor/screenshot_flow.cc
-@@ -132,7 +132,7 @@ void ScreenshotFlow::CreateAndAddUIOverlay() {
+@@ -127,7 +127,7 @@ void ScreenshotFlow::CreateAndAddUIOverlay() {
  #else
    const gfx::NativeWindow& native_window = web_contents_->GetNativeView();
    ui::Layer* content_layer = native_window->layer();
@@ -11,7 +11,7 @@ index 4c30cfe9ca02cfec1eed21d433e3e914e18a55ee..4da187eb407a9695efd04aeca3382381
    // Capture mouse down and drag events on our window.
    event_capture_.Observe(native_window);
  #endif
-@@ -371,7 +371,7 @@ void ScreenshotFlow::ResetUIOverlayBounds() {
+@@ -366,7 +366,7 @@ void ScreenshotFlow::ResetUIOverlayBounds() {
    }
  #else
    const gfx::NativeWindow& native_window = web_contents_->GetNativeView();

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui/signin/BUILD.gn b/chrome/browser/ui/webui/signin/BUILD.gn
-index d6c3d588b19894c1db7d4f5b4909fbfed57297cb..dc2131dce26a724537ac37eb24974fcc70f615c0 100644
+index b46a0b8ffe1690a7c222bfd4b2a2e371eefa6166..8f53efb6c36ce17dcf4d4069da0a5be5c1ea2067 100644
 --- a/chrome/browser/ui/webui/signin/BUILD.gn
 +++ b/chrome/browser/ui/webui/signin/BUILD.gn
 @@ -2,6 +2,7 @@

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/browser_frame_view_linux.cc b/chrome/browser/ui/views/frame/browser_frame_view_linux.cc
-index 0fc6ca554991b0e8465e0fa375d29d8bec010d24..553761d81a9546ddb067bfcd3d242378cd111a82 100644
+index 92fcb4616381ff88618c3c70dd029a932ebefa85..1f8e2f4ab93fb1b1a8d371163b07fab509376473 100644
 --- a/chrome/browser/ui/views/frame/browser_frame_view_linux.cc
 +++ b/chrome/browser/ui/views/frame/browser_frame_view_linux.cc
 @@ -35,7 +35,7 @@ BrowserFrameViewLinux::BrowserFrameViewLinux(
@@ -11,7 +11,7 @@ index 0fc6ca554991b0e8465e0fa375d29d8bec010d24..553761d81a9546ddb067bfcd3d242378
    layout->set_view(this);
    if (auto* linux_ui = ui::LinuxUi::instance()) {
      window_button_order_observation_.Observe(linux_ui);
-@@ -72,12 +72,12 @@ gfx::ShadowValues BrowserFrameViewLinux::GetShadowValues(bool active) {
+@@ -70,12 +70,12 @@ gfx::ShadowValues BrowserFrameViewLinux::GetShadowValues(bool active) {
  }
  
  bool BrowserFrameViewLinux::CanMaximize() const {
@@ -26,7 +26,7 @@ index 0fc6ca554991b0e8465e0fa375d29d8bec010d24..553761d81a9546ddb067bfcd3d242378
           browser_widget()->wm_capabilities().minimize;
  }
  
-@@ -127,7 +127,7 @@ void BrowserFrameViewLinux::OnWindowButtonOrderingChange() {
+@@ -130,7 +130,7 @@ void BrowserFrameViewLinux::OnWindowButtonOrderingChange() {
  }
  
  int BrowserFrameViewLinux::NonClientHitTest(const gfx::Point& point) {

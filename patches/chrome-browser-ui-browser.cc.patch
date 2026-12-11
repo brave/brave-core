@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/browser.cc b/chrome/browser/ui/browser.cc
-index 64257bf9afa31f3d68d9507b6c0682a03d45d3ad..e73d35fae27b9a2330bd75df5cfe6fa1bb27d4f1 100644
+index 083165fe02ccfcb90ce1d9b43f8b3affc58de2a5..70ba2411d871f7477a30269519fbf90403809908 100644
 --- a/chrome/browser/ui/browser.cc
 +++ b/chrome/browser/ui/browser.cc
 @@ -268,8 +268,8 @@ Browser::Browser(BrowserWindowCreateParams params)
@@ -13,7 +13,7 @@ index 64257bf9afa31f3d68d9507b6c0682a03d45d3ad..e73d35fae27b9a2330bd75df5cfe6fa1
            tab_strip_model_delegate_.get(),
            profile_,
            // Tab groups are disabled for app browsers.
-@@ -615,6 +615,10 @@ void Browser::OnTabStripModelChanged(TabStripModel* tab_strip_model,
+@@ -625,6 +625,10 @@ void Browser::OnTabStripModelChanged(TabStripModel* tab_strip_model,
  }
  
  void Browser::TabStripEmpty() {
@@ -24,7 +24,7 @@ index 64257bf9afa31f3d68d9507b6c0682a03d45d3ad..e73d35fae27b9a2330bd75df5cfe6fa1
    // A touch tab drag session may still be delivering OS touch events to this
    // window's native widget. Destroying it mid-gesture would strand the drag, so
    // let TabDragController take ownership of closing this browser once the drag
-@@ -676,6 +680,7 @@ void Browser::OnTabInsertedAt(WebContents* contents, int index) {
+@@ -686,6 +690,7 @@ void Browser::OnTabInsertedAt(WebContents* contents, int index) {
  
  void Browser::OnTabClosing(tabs::TabInterface* tab,
                             bool* had_active_modal_dialog) {
@@ -32,7 +32,7 @@ index 64257bf9afa31f3d68d9507b6c0682a03d45d3ad..e73d35fae27b9a2330bd75df5cfe6fa1
    WebContents* contents = tab->GetContents();
    // When this function is called |contents| has been removed from the
    // TabStripModel. Some of the following code may trigger calling to the
-@@ -700,6 +705,8 @@ void Browser::OnTabClosing(tabs::TabInterface* tab,
+@@ -710,6 +715,8 @@ void Browser::OnTabClosing(tabs::TabInterface* tab,
    metrics_observer->WebContentsWillSoonBeDestroyed();
  
    ExclusiveAccessManager::From(this)->OnTabClosing(contents);

@@ -1,5 +1,5 @@
 diff --git a/chrome/common/chrome_features.cc b/chrome/common/chrome_features.cc
-index 6eabd1efebee381d5553caea2bed3586f32d3d1b..a7cf17654b44d17ec4b32ae909259953324bcfed 100644
+index eca358bc58850a3190817a32e32b8d277975a9be..c18a400279f3966350f1ba5d0ac0e754cac662e9 100644
 --- a/chrome/common/chrome_features.cc
 +++ b/chrome/common/chrome_features.cc
 @@ -186,13 +186,8 @@ BASE_FEATURE(kPreinstalledWebAppAlwaysMigrateForTesting,
@@ -36,7 +36,7 @@ index 6eabd1efebee381d5553caea2bed3586f32d3d1b..a7cf17654b44d17ec4b32ae909259953
  // Controls whether the Actor Overlay in the actor ui is enabled.
  const base::FeatureParam<bool> kGlicActorUiOverlay{
      &kGlicActorUi, kGlicActorUiOverlayName, true};
-@@ -1206,7 +1201,7 @@ BASE_FEATURE(kHappinessTrackingSurveysForDesktopDefaultBrowser,
+@@ -1214,7 +1209,7 @@ BASE_FEATURE(kHappinessTrackingSurveysForDesktopDefaultBrowser,
  
  // Enables HTTPS-First Mode in a balanced configuration that doesn't warn on
  // HTTP when HTTPS can't be reasonably expected.
@@ -45,7 +45,7 @@ index 6eabd1efebee381d5553caea2bed3586f32d3d1b..a7cf17654b44d17ec4b32ae909259953
  
  // Automatically enables HTTPS-First Mode in a balanced configuration when
  // possible.
-@@ -1271,7 +1266,7 @@ BASE_FEATURE(kIncomingCallNotifications,
+@@ -1274,7 +1269,7 @@ BASE_FEATURE(kIncomingCallNotifications,
  #endif  // BUILDFLAG(IS_WIN)
  
  // Experimental image replacement feature. b/482792874
@@ -54,7 +54,7 @@ index 6eabd1efebee381d5553caea2bed3586f32d3d1b..a7cf17654b44d17ec4b32ae909259953
  BASE_FEATURE(kIndigoContextMenu, base::FEATURE_ENABLED_BY_DEFAULT);
  BASE_FEATURE(kIndigoContextualCueingV2, base::FEATURE_ENABLED_BY_DEFAULT);
  BASE_FEATURE(kIndigoWatermark, base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -1694,7 +1689,7 @@ BASE_FEATURE(kSafetyHubTrustSafetySentimentSurvey,
+@@ -1695,7 +1690,7 @@ BASE_FEATURE(kSafetyHubTrustSafetySentimentSurvey,
  // Safe Browsing Reporting to perform a k-anonymous query to see if Google knows
  // about an SCT seen in the wild. If it hasn't been seen, then it is considered
  // a security incident and uploaded to Google.
@@ -63,7 +63,7 @@ index 6eabd1efebee381d5553caea2bed3586f32d3d1b..a7cf17654b44d17ec4b32ae909259953
  
  // An estimated high bound for the time it takes Google to ingest updates to an
  // SCT log. Chrome will wait for at least this time plus the Log's Maximum Merge
-@@ -1805,7 +1800,7 @@ BASE_FEATURE(kSystemProxyResolver, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -1806,7 +1801,7 @@ BASE_FEATURE(kSystemProxyResolver, base::FEATURE_DISABLED_BY_DEFAULT);
  // TrustSafetySentimentSurvey
  #if !BUILDFLAG(IS_ANDROID)
  // Enables surveying of users of Trust & Safety features with HaTS.
@@ -72,7 +72,7 @@ index 6eabd1efebee381d5553caea2bed3586f32d3d1b..a7cf17654b44d17ec4b32ae909259953
  // The minimum and maximum time after a user has interacted with a Trust and
  // Safety they are eligible to be surveyed.
  const base::FeatureParam<base::TimeDelta>
-@@ -1868,7 +1863,7 @@ const base::FeatureParam<base::TimeDelta>
+@@ -1869,7 +1864,7 @@ const base::FeatureParam<base::TimeDelta>
  #if !BUILDFLAG(IS_ANDROID)
  // Enables the second version of the sentiment survey for users of Trust &
  // Safety features, using HaTS.

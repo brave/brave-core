@@ -1,5 +1,5 @@
 diff --git a/services/network/BUILD.gn b/services/network/BUILD.gn
-index 8489783ec6d05c76c07b6e891c0aaac14f06cb1b..494075ec7d45daeffa6d34ea35754772ceda8814 100644
+index c86bf6cb3d064eb0183b81fd5faa4bc0501e64ba..780174e51ce570788786ddddaff8c19a38782c8f 100644
 --- a/services/network/BUILD.gn
 +++ b/services/network/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index 8489783ec6d05c76c07b6e891c0aaac14f06cb1b..494075ec7d45daeffa6d34ea35754772
  import("//build/config/features.gni")
  import("//components/vrp_flags/features.gni")
  import("//mojo/public/tools/bindings/mojom.gni")
-@@ -404,6 +405,7 @@ component("network_service") {
+@@ -403,6 +404,7 @@ component("network_service") {
      "//third_party/zstd:decompress",
      "//url",
    ]

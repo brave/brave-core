@@ -1,5 +1,5 @@
 diff --git a/content/browser/resources/gpu/info_view.ts b/content/browser/resources/gpu/info_view.ts
-index 8d520f590a1bfac52fb6ecb0f4261197a4f0d20e..ef9c1fe595a875968fe93eeb895497d15be03176 100644
+index 7cd266d9a2fef394380d7de085ba26a6330ace8f..20dfe19fb14a7a52f019d4ae7d850fcf961df3bf 100644
 --- a/content/browser/resources/gpu/info_view.ts
 +++ b/content/browser/resources/gpu/info_view.ts
 @@ -522,6 +522,7 @@ export class InfoViewElement extends CustomElement {

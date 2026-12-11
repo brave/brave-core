@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/resources/settings/site_settings/site_details_permission.ts b/chrome/browser/resources/settings/site_settings/site_details_permission.ts
-index 07f1f14e8388c9a52b9ae043d09b66551d87c434..9c115b833ae0b098bfaba1e8ea81f0c69e93e7b6 100644
+index e47928b72bfc0242daf8aa4661af826ba3efc062..7c9a9c0675c1227cef6958c22321d9d1c53d992d 100644
 --- a/chrome/browser/resources/settings/site_settings/site_details_permission.ts
 +++ b/chrome/browser/resources/settings/site_settings/site_details_permission.ts
-@@ -480,6 +480,13 @@ export class SiteDetailsPermissionElement extends
+@@ -505,6 +505,13 @@ export class SiteDetailsPermissionElement extends
        case ContentSettingsTypes.WEB_PRINTING:
        case ContentSettingsTypes.WINDOW_MANAGEMENT:
        case ContentSettingsTypes.ZOOM_LEVELS:
@@ -16,7 +16,7 @@ index 07f1f14e8388c9a52b9ae043d09b66551d87c434..9c115b833ae0b098bfaba1e8ea81f0c6
          this.systemPermissionWarningKey_ = null;
          break;
        default:
-@@ -566,6 +573,13 @@ export class SiteDetailsPermissionElement extends
+@@ -591,6 +598,13 @@ export class SiteDetailsPermissionElement extends
          case ContentSettingsTypes.WEB_PRINTING:
          case ContentSettingsTypes.WINDOW_MANAGEMENT:
          case ContentSettingsTypes.ZOOM_LEVELS:

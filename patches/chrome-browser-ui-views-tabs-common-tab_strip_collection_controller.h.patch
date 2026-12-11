@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.h b/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.h
-index ca33845ef3d05b32819a1a4c177d264d4079aa72..8094b04ca4287688d1b5f6c17f5b269d644f125a 100644
+index 91cb88ec701caa3487c6b898ead6c2e101b4e07d..85a7419494bb1b3306a142f04587a90b5ebfa321 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.h
 +++ b/chrome/browser/ui/views/tabs/common/tab_strip_collection_controller.h
-@@ -187,6 +187,9 @@ class TabStripCollectionController
+@@ -192,6 +192,9 @@ class TabStripCollectionController
    bool ShouldAnimateLayout() const override;
    void InvalidateHoverState() override;
  

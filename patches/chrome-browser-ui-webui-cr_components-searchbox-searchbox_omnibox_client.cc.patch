@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_omnibox_client.cc b/chrome/browser/ui/webui/cr_components/searchbox/searchbox_omnibox_client.cc
-index 6d92b22774a74bbf38f4da18ade1c0e4c63d90c8..bd6c71bd399c7312d62194458cea1395988e2e02 100644
+index 953d40b022bc4ed5189c62d1bca7dc4c906e2ff4..d75a915d64b29f4e05a9a96e7c1e4bd2ec3c1064 100644
 --- a/chrome/browser/ui/webui/cr_components/searchbox/searchbox_omnibox_client.cc
 +++ b/chrome/browser/ui/webui/cr_components/searchbox/searchbox_omnibox_client.cc
-@@ -166,8 +166,8 @@ void SearchboxOmniboxClient::OnAutocompleteAccept(
+@@ -169,8 +169,8 @@ void SearchboxOmniboxClient::OnAutocompleteAccept(
  #endif  // BUILDFLAG(ENABLE_EXTENSIONS) && BUILDFLAG(SAFE_BROWSING_AVAILABLE)
  
    content::OpenURLParams open_url_params =

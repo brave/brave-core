@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/download/download_target_determiner.cc b/chrome/browser/download/download_target_determiner.cc
-index 795a94b57663d08b3dde1e4c1ae208d012eba1b2..9a2ef858ef77b79387b80aaf576b6e7ef6ec4414 100644
+index 6ec8b2af37b240566e5f3a8fa956ca45de76ec42..5d00464d48244c295af6e73828f358e2d09a3c6f 100644
 --- a/chrome/browser/download/download_target_determiner.cc
 +++ b/chrome/browser/download/download_target_determiner.cc
 @@ -1375,6 +1375,7 @@ DownloadFileType::DangerLevel DownloadTargetDeterminer::GetDangerLevel(

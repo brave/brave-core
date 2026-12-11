@@ -1,8 +1,8 @@
 diff --git a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabGridDialogMediator.java b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabGridDialogMediator.java
-index 36d61fa9f2b783941754867744f9d9dc88b2680a..a44fffa6e299c21c2f0de7fe3bb82cc7a132ce78 100644
+index 7d4f759eaf5bd0da90a06554d26752e75f5a9438..10218c7f2ea42385b23ebe67ae8b8b18e65ff194 100644
 --- a/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabGridDialogMediator.java
 +++ b/chrome/android/features/tab_ui/java/src/org/chromium/chrome/browser/tasks/tab_management/TabGridDialogMediator.java
-@@ -641,7 +641,7 @@ public class TabGridDialogMediator
+@@ -637,7 +637,7 @@ public class TabGridDialogMediator
                                  Set.of(TabListEditorItemSelectionId.createTabId(tabId)));
                      };
              mTabGridContextMenuCoordinator =

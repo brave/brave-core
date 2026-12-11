@@ -1,8 +1,8 @@
 diff --git a/ui/views/widget/widget.h b/ui/views/widget/widget.h
-index 4bb2cab987aa8a8445f3e773d6d1d7a844eb9517..db44ccf12f99e4191a138524f317aa19da68e2f3 100644
+index c598c944cdc72dd08c37552c70280d92fb699421..d4451d31860bfd22502dc7146c9425c0b0290cf5 100644
 --- a/ui/views/widget/widget.h
 +++ b/ui/views/widget/widget.h
-@@ -660,7 +660,7 @@ class VIEWS_EXPORT Widget : public internal::NativeWidgetDelegate,
+@@ -657,7 +657,7 @@ class VIEWS_EXPORT Widget : public internal::NativeWidgetDelegate,
  
    // Initializes the widget, and in turn, the native widget. |params| should be
    // moved to Init() by the caller.

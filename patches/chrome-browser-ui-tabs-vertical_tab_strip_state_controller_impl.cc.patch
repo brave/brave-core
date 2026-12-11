@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/tabs/vertical_tab_strip_state_controller_impl.cc b/chrome/browser/ui/tabs/vertical_tab_strip_state_controller_impl.cc
-index 4eb92203f69338bab1a918655d530660cc3117f3..037c507d5b562696ad4102c072d72d1de76776e2 100644
+index 559388a9ff003450e85921b42058417fcd3d4587..3cfb9d22a1b5936e54b12d20eefccdcdcb8fd5db 100644
 --- a/chrome/browser/ui/tabs/vertical_tab_strip_state_controller_impl.cc
 +++ b/chrome/browser/ui/tabs/vertical_tab_strip_state_controller_impl.cc
-@@ -55,6 +55,7 @@ VerticalTabStripStateControllerImpl::VerticalTabStripStateControllerImpl(
+@@ -59,6 +59,7 @@ VerticalTabStripStateControllerImpl::VerticalTabStripStateControllerImpl(
        session_service_(session_service),
        session_id_(session_id),
        browser_window_(browser_window) {
@@ -10,7 +10,7 @@ index 4eb92203f69338bab1a918655d530660cc3117f3..037c507d5b562696ad4102c072d72d1d
    pref_change_registrar_.Init(pref_service_);
  
    is_vertical_tabs_enabled_ =
-@@ -117,6 +118,12 @@ VerticalTabStripStateControllerImpl::VerticalTabStripStateControllerImpl(
+@@ -121,6 +122,12 @@ VerticalTabStripStateControllerImpl::VerticalTabStripStateControllerImpl(
              &VerticalTabStripStateControllerImpl::MaybeShowExpandOnHoverIPH,
              base::Unretained(this)));
    }
@@ -23,7 +23,7 @@ index 4eb92203f69338bab1a918655d530660cc3117f3..037c507d5b562696ad4102c072d72d1d
  }
  
  VerticalTabStripStateControllerImpl::~VerticalTabStripStateControllerImpl() {
-@@ -225,6 +232,7 @@ void VerticalTabStripStateControllerImpl::SetUncollapsedWidth(int width) {
+@@ -229,6 +236,7 @@ void VerticalTabStripStateControllerImpl::SetUncollapsedWidth(int width) {
  }
  
  bool VerticalTabStripStateControllerImpl::IsExpandOnHoverEnabled() const {
@@ -31,7 +31,7 @@ index 4eb92203f69338bab1a918655d530660cc3117f3..037c507d5b562696ad4102c072d72d1d
    return is_expand_on_hover_enabled_;
  }
  
-@@ -334,6 +342,7 @@ void VerticalTabStripStateControllerImpl::UpdateSessionService() {
+@@ -347,6 +355,7 @@ void VerticalTabStripStateControllerImpl::UpdateSessionService() {
  }
  
  void VerticalTabStripStateControllerImpl::UpdatePrefService() {

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/bookmarks/command_manager.ts b/chrome/browser/resources/bookmarks/command_manager.ts
-index ca2f2e8b9121c3b5358d5bf7430851962718f368..1c250b1ed6dfc6fb55505afabb35f2905fb37696 100644
+index 898f426f933bf1f8b5cf16d987b5319721d16896..8ea2d07307f2f9c6c57c233f368d2d678e5daba1 100644
 --- a/chrome/browser/resources/bookmarks/command_manager.ts
 +++ b/chrome/browser/resources/bookmarks/command_manager.ts
 @@ -610,7 +610,7 @@ export class BookmarksCommandManagerElement extends

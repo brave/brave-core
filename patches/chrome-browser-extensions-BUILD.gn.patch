@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/extensions/BUILD.gn b/chrome/browser/extensions/BUILD.gn
-index 2d0796ae17177052bc4fa452c618d886af195d2e..10d54aaafe90a9aa0411fa8f622a7a556727830b 100644
+index 1af128a3f8243260d3bb3468c4886c0a6be82617..f2eaed5d3d50bb91638dc00081be724a8e77e366 100644
 --- a/chrome/browser/extensions/BUILD.gn
 +++ b/chrome/browser/extensions/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -27,7 +27,7 @@ index 2d0796ae17177052bc4fa452c618d886af195d2e..10d54aaafe90a9aa0411fa8f622a7a55
        sources += [
          # These files are temporary workarounds to allow for a lightweight
          # extensions runtime in desktop-android builds. They should be removed
-@@ -2087,6 +2089,7 @@ source_set("unit_tests") {
+@@ -2088,6 +2090,7 @@ source_set("unit_tests") {
      "//base",
      "//base/test:test_config",
      "//base/test:test_support",
@@ -35,7 +35,7 @@ index 2d0796ae17177052bc4fa452c618d886af195d2e..10d54aaafe90a9aa0411fa8f622a7a55
      "//chrome/browser:global_features",
      "//chrome/browser/background",
      "//chrome/browser/bookmarks",
-@@ -2176,6 +2179,9 @@ source_set("unit_tests") {
+@@ -2177,6 +2180,9 @@ source_set("unit_tests") {
      "//ui/menus",
      "//ui/webui:buildflags",
    ]
@@ -45,7 +45,7 @@ index 2d0796ae17177052bc4fa452c618d886af195d2e..10d54aaafe90a9aa0411fa8f622a7a55
  
    if (enable_webui_ntp) {
      deps += [ "//components/search" ]
-@@ -2272,7 +2278,7 @@ source_set("unit_tests") {
+@@ -2273,7 +2279,7 @@ source_set("unit_tests") {
        ]
      }
  
@@ -54,7 +54,7 @@ index 2d0796ae17177052bc4fa452c618d886af195d2e..10d54aaafe90a9aa0411fa8f622a7a55
        sources += [ "api/mdns/mdns_api_unittest.cc" ]
        deps += [ "//chrome/browser/extensions/api/mdns" ]
      }
-@@ -2391,6 +2397,7 @@ source_set("unit_tests") {
+@@ -2392,6 +2398,7 @@ source_set("unit_tests") {
  }
  
  # By default these tests run on Win, Mac, Linux, Chrome OS and desktop Android.
@@ -62,7 +62,7 @@ index 2d0796ae17177052bc4fa452c618d886af195d2e..10d54aaafe90a9aa0411fa8f622a7a55
  source_set("browser_tests") {
    testonly = true
  
-@@ -3370,6 +3377,7 @@ source_set("browser_tests") {
+@@ -3379,6 +3386,7 @@ source_set("browser_tests") {
    deps +=
        [ "//chrome/browser/extensions/api/image_writer_private:browser_tests" ]
  }

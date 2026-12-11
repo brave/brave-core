@@ -1,5 +1,5 @@
 diff --git a/ios/chrome/browser/shared/model/prefs/local_state_prefs.mm b/ios/chrome/browser/shared/model/prefs/local_state_prefs.mm
-index da08712c880245284ddeba6316f7287cff3a2786..a9afaeaae57101b911fb1992a3663f5dbeea4e2e 100644
+index d7ab26a715f6e3f4b840124b5c443ba79208871c..8e1cb811e0d8e06325c3c049ca7cbfa6aaa1f791 100644
 --- a/ios/chrome/browser/shared/model/prefs/local_state_prefs.mm
 +++ b/ios/chrome/browser/shared/model/prefs/local_state_prefs.mm
 @@ -348,10 +348,12 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {

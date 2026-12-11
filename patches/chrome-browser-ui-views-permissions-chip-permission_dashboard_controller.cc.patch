@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/permissions/chip/permission_dashboard_controller.cc b/chrome/browser/ui/views/permissions/chip/permission_dashboard_controller.cc
-index b88ae902e308be7b640f886cec1f8ef85ce56c20..2229aabeebf8d799af72c7b6a2de165e0cccfe62 100644
+index 30c97e8b1e599c3677c08b3901020ae6c90f2f09..1bfc3679177785d7ae7d300e8713136bc8a25c2b 100644
 --- a/chrome/browser/ui/views/permissions/chip/permission_dashboard_controller.cc
 +++ b/chrome/browser/ui/views/permissions/chip/permission_dashboard_controller.cc
 @@ -305,7 +305,12 @@ bool PermissionDashboardController::Update(

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/resources/settings/people_page/people_page.ts b/chrome/browser/resources/settings/people_page/people_page.ts
-index 687b5681758162a783c12edf6bbdd777b312fd02..f591a49477540bd395503c6264ea9f2f0d1fecbd 100644
+index 178356d560a27a8f682b907d6c18d3ac1ddef76c..5d85bfb42dea951085a424e1c0328f773a039534 100644
 --- a/chrome/browser/resources/settings/people_page/people_page.ts
 +++ b/chrome/browser/resources/settings/people_page/people_page.ts
-@@ -132,7 +132,7 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
+@@ -137,7 +137,7 @@ export class SettingsPeoplePageElement extends SettingsPeoplePageElementBase {
     * migrated, this should be removed, and UIs hidden behind it should
     * become default.
     */
@@ -11,7 +11,7 @@ index 687b5681758162a783c12edf6bbdd777b312fd02..f591a49477540bd395503c6264ea9f2f
        loadTimeData.getBoolean('signinAllowed');
    /**
     * This property stores whether the profile is a Dasherless profiles,
-@@ -501,4 +501,3 @@ declare global {
+@@ -513,4 +513,3 @@ declare global {
    }
  }
  

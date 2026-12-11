@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
-index 98ce76807410c30583271c1bf0639dca023b9e7b..e7d600914a3441a162e5027466d41f91cf9f5545 100644
+index f55dc58a738138705f50d61c9075cb2c88edcfa6..3ec20398fcebfd0acbd9dc0a9e35a7cca3cfbae3 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/tabbed_mode/TabbedRootUiCoordinator.java
 @@ -213,7 +213,7 @@ import org.chromium.chrome.browser.tab_bottom_sheet.TabBottomSheetManagerImpl;
@@ -11,7 +11,7 @@ index 98ce76807410c30583271c1bf0639dca023b9e7b..e7d600914a3441a162e5027466d41f91
  import org.chromium.chrome.browser.tab_group_sync.TabGroupSyncFeatures;
  import org.chromium.chrome.browser.tab_group_sync.TabGroupSyncServiceFactory;
  import org.chromium.chrome.browser.tab_ui.TabContentManager;
-@@ -1720,7 +1720,7 @@ public class TabbedRootUiCoordinator extends RootUiCoordinator {
+@@ -1740,7 +1740,7 @@ public class TabbedRootUiCoordinator extends RootUiCoordinator {
              var tabGroupSyncService = TabGroupSyncServiceFactory.getForProfile(originalProfile);
              assert tabGroupSyncService != null;
              mTabGroupSyncController =

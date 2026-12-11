@@ -1,8 +1,8 @@
 diff --git a/chrome/test/base/testing_profile.cc b/chrome/test/base/testing_profile.cc
-index 0bc44bf703161ba0d5f4dfc393f8e1d86b940f08..3b223e27ba566e1df73042add5786c47bd082277 100644
+index d3d974b63b7502721974e37766841638b11ff7a8..dd85c1b5290251265deb81df4572dd5c4b225e9f 100644
 --- a/chrome/test/base/testing_profile.cc
 +++ b/chrome/test/base/testing_profile.cc
-@@ -794,6 +794,7 @@ void TestingProfile::CreateTestingPrefService() {
+@@ -820,6 +820,7 @@ void TestingProfile::CreateTestingPrefService() {
    prefs_.reset(testing_prefs_);
    user_prefs::UserPrefs::Set(this, prefs_.get());
    RegisterUserProfilePrefs(testing_prefs_->registry());

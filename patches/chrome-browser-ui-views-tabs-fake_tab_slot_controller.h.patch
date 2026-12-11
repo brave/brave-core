@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/fake_tab_slot_controller.h b/chrome/browser/ui/views/tabs/fake_tab_slot_controller.h
-index 14dd339d6950a8102d5bd21eef2181eed1e17fb7..5d3ac4906e468b08e71247e8d10baaf2977acec0 100644
+index 03a85b0dc8df2fc2918143db1ba6161ae1516522..94850fbc9d99c13687af8bd08695cca5ee0e19ec 100644
 --- a/chrome/browser/ui/views/tabs/fake_tab_slot_controller.h
 +++ b/chrome/browser/ui/views/tabs/fake_tab_slot_controller.h
-@@ -102,6 +102,47 @@ class FakeTabSlotController : public TabSlotController {
+@@ -103,6 +103,47 @@ class FakeTabSlotController : public TabSlotController {
    BrowserWindowInterface* GetBrowserWindowInterface() override;
    TabGroup* GetTabGroup(const tab_groups::TabGroupId& group_id) const override;
  

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/sessions/session_service.cc b/chrome/browser/sessions/session_service.cc
-index f3f9bb8f09d452496a596d2fc8167010c01e06c6..7e4608732f7c20bb098a991f917e94c448811734 100644
+index 037930d19b921106851c207ec14383917bef9c48..d691abbfa7c8fb383a9ef44e52d87c18abf4cec8 100644
 --- a/chrome/browser/sessions/session_service.cc
 +++ b/chrome/browser/sessions/session_service.cc
 @@ -417,6 +417,7 @@ void SessionService::TabClosed(SessionID window_id, SessionID tab_id) {

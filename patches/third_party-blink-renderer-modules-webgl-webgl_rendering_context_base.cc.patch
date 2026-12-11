@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
-index 05d9b9a7473814dd3a03474c79b87e83d40444c3..b17fc685d452af6bcf1ed49b740551864308ebc8 100644
+index 38fa2afb74987a71d823b3fe9f56e4841af220c3..0b4689b8d3ee024f05190459d4f8b3d8a3e048c8 100644
 --- a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
 +++ b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
 @@ -3821,6 +3821,7 @@ WebGLActiveInfo* WebGLRenderingContextBase::getActiveAttrib(

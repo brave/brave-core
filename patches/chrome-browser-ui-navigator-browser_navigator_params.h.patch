@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/navigator/browser_navigator_params.h b/chrome/browser/ui/navigator/browser_navigator_params.h
-index 20b5ccf67ce5127cf6b845a83eebb65e02f8b580..ede0f1c34492dd88a10eb61e0bc4b4dce0c3b24f 100644
+index 00aa7793410a08066d376b6b0ba849d589867483..28655d14417f548251b96c22abef97d5560749c5 100644
 --- a/chrome/browser/ui/navigator/browser_navigator_params.h
 +++ b/chrome/browser/ui/navigator/browser_navigator_params.h
 @@ -14,6 +14,7 @@

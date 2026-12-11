@@ -1,8 +1,8 @@
 diff --git a/ios/chrome/browser/shared/model/prefs/profile_prefs.mm b/ios/chrome/browser/shared/model/prefs/profile_prefs.mm
-index 6cd4d24ee634bdd2ce31288396bd76977f6f3e1f..66da627d6bba566d6d9634d64a7e598215fe4f75 100644
+index 6aa34d5347c80b6c981db5e2ca3b187b7afdd75a..92e6bfeeb60b47882912d486f67e3f2b41929c9c 100644
 --- a/ios/chrome/browser/shared/model/prefs/profile_prefs.mm
 +++ b/ios/chrome/browser/shared/model/prefs/profile_prefs.mm
-@@ -614,6 +614,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
+@@ -624,6 +624,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
  
    // Register deprecated prefs.
    RegisterDeprecatedPreferences(registry, kDeprecatedPreferences);
@@ -10,7 +10,7 @@ index 6cd4d24ee634bdd2ce31288396bd76977f6f3e1f..66da627d6bba566d6d9634d64a7e5982
  }
  
  void MigrateObsoleteProfilePrefs(PrefService* prefs) {
-@@ -625,4 +626,5 @@ void MigrateObsoleteProfilePrefs(PrefService* prefs) {
+@@ -635,4 +636,5 @@ void MigrateObsoleteProfilePrefs(PrefService* prefs) {
    // Added 06/2026.
    syncer::ClearAccountKeyedPrefValue(
        prefs, autofill::prefs::kAutofillAiOptInStatus, {});

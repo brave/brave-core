@@ -1,8 +1,8 @@
 diff --git a/services/network/cors/cors_url_loader.cc b/services/network/cors/cors_url_loader.cc
-index 08a0c92777ed8ec84160190f98f3a1a930309d08..b0407c252051746bca3c306860bc76a667ef1564 100644
+index 3b38d14d3d6115dcca8e47fd022a1fb8b338a420..7c002ab856273997e27a4866c415a98c8939b434 100644
 --- a/services/network/cors/cors_url_loader.cc
 +++ b/services/network/cors/cors_url_loader.cc
-@@ -1228,6 +1228,7 @@ bool CorsURLLoader::ShouldIncludeOriginHeader() const {
+@@ -1273,6 +1273,7 @@ bool CorsURLLoader::ShouldIncludeOriginHeader() const {
  
  void CorsURLLoader::MaybeSetOriginHeader(
      network::HttpRequestHeadersUpdateParams* headers_update_params) {

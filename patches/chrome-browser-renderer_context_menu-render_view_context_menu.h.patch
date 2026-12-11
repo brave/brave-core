@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/renderer_context_menu/render_view_context_menu.h b/chrome/browser/renderer_context_menu/render_view_context_menu.h
-index b693216c11de3e2d154ca301cfc130efbcd8b9eb..b42575386e37d1d98d6fa7284ea3cab5a6a18e84 100644
+index 1631a615889e39828c7449920ca76752e51ea4e0..fdb62831a86067a7fac593bb23b77e66e67c586d 100644
 --- a/chrome/browser/renderer_context_menu/render_view_context_menu.h
 +++ b/chrome/browser/renderer_context_menu/render_view_context_menu.h
 @@ -116,7 +116,7 @@ enum class SplitTabLayout;
@@ -66,7 +66,7 @@ index b693216c11de3e2d154ca301cfc130efbcd8b9eb..b42575386e37d1d98d6fa7284ea3cab5
    void AppendSaveToMemoryBanksItem();
    void AppendBrowseMemoryBanksItem();
    bool CanSaveImageToMemoryBanks() const;
-@@ -683,7 +684,7 @@ class RenderViewContextMenu
+@@ -694,7 +695,7 @@ class RenderViewContextMenu
    // The document the menu was opened on. It can go away while the menu is open.
    const content::WeakDocumentPtr source_document_at_menu_open_;
  

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/profiles/avatar_toolbar_button_state_manager.cc b/chrome/browser/ui/views/profiles/avatar_toolbar_button_state_manager.cc
-index d71c82ef0b84ad01d5d1bee86b206421798e3b14..e6eec2d7bb62fcb68d22b607835d1acb6acbbdcb 100644
+index aa96ec60ccebf8b064ba29cf64f2f180b6007d97..9360c039066ab33456c0675cf34c350a640e6b1e 100644
 --- a/chrome/browser/ui/views/profiles/avatar_toolbar_button_state_manager.cc
 +++ b/chrome/browser/ui/views/profiles/avatar_toolbar_button_state_manager.cc
-@@ -2435,6 +2435,12 @@ void AvatarToolbarButtonStateManager::CreateStatesAndListeners(
+@@ -2463,6 +2463,12 @@ void AvatarToolbarButtonStateManager::CreateStatesAndListeners(
      return;
    }
  

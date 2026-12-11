@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/core/BUILD.gn b/third_party/blink/renderer/core/BUILD.gn
-index 675d962c271ce44eb4ae5bf8643d8774b7505fe8..b7696560d071d0967cd651560eec4bdeba493c89 100644
+index 2b891ab39f35af595a999a56c09ff7e3d805f768..ac7ea636bbae7dd68cda3a64828ee4d50e96b383 100644
 --- a/third_party/blink/renderer/core/BUILD.gn
 +++ b/third_party/blink/renderer/core/BUILD.gn
-@@ -264,6 +264,7 @@ component("core") {
+@@ -263,6 +263,7 @@ component("core") {
      "core_initializer.cc",
      "core_initializer.h",
    ]
@@ -10,7 +10,7 @@ index 675d962c271ce44eb4ae5bf8643d8774b7505fe8..b7696560d071d0967cd651560eec4bde
  
    sources += blink_core_sources_bindings
  
-@@ -395,6 +396,7 @@ component("core") {
+@@ -391,6 +392,7 @@ component("core") {
      "//url",
      "//v8",
    ]
@@ -18,7 +18,7 @@ index 675d962c271ce44eb4ae5bf8643d8774b7505fe8..b7696560d071d0967cd651560eec4bde
  
    if (is_mac) {
      public_deps += [ "//ui/gfx" ]
-@@ -447,6 +449,7 @@ component("core") {
+@@ -443,6 +445,7 @@ component("core") {
      "//ui/gfx/geometry:geometry_skia",
      "//ui/strings",
    ]
@@ -26,7 +26,7 @@ index 675d962c271ce44eb4ae5bf8643d8774b7505fe8..b7696560d071d0967cd651560eec4bde
  
    if (is_mac) {
      deps += [ "//ui/base/mojom" ]
-@@ -479,6 +482,7 @@ component("core") {
+@@ -475,6 +478,7 @@ component("core") {
        "Carbon.framework",
      ]
    }

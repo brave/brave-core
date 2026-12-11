@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/core/html/canvas/html_canvas_element.h b/third_party/blink/renderer/core/html/canvas/html_canvas_element.h
-index 67569495a2fe13cb9e4f55162d8d28a0a03f85e3..49438ea2f96cc3c9dac5b06257d62e9da40e1fc5 100644
+index 237ab964f939dfc16f6571e62affaf0787e21d9d..9021bc77dc806fcc505b32bebd75f61db92e26bf 100644
 --- a/third_party/blink/renderer/core/html/canvas/html_canvas_element.h
 +++ b/third_party/blink/renderer/core/html/canvas/html_canvas_element.h
-@@ -409,12 +409,21 @@ class CORE_EXPORT HTMLCanvasElement final
+@@ -410,12 +410,21 @@ class CORE_EXPORT HTMLCanvasElement final
  
    void DisposeForTesting() { Dispose(); }
  

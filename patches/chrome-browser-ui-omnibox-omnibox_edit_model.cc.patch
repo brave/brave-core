@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/omnibox/omnibox_edit_model.cc b/chrome/browser/ui/omnibox/omnibox_edit_model.cc
-index 83ac1df813e9d7a1dc3f62bde5749d46225d8a09..245ca4aae92b4c02e4d40d55c72568f254a2dd33 100644
+index 6d0565161bee60382cbf00390b5b2cb906b44b52..e9f6bfdc6aa27f55f9b237a396f672414c57f3ff 100644
 --- a/chrome/browser/ui/omnibox/omnibox_edit_model.cc
 +++ b/chrome/browser/ui/omnibox/omnibox_edit_model.cc
-@@ -552,6 +552,10 @@ bool OmniboxEditModel::ShouldShowCurrentPageIcon() const {
+@@ -553,6 +553,10 @@ bool OmniboxEditModel::ShouldShowCurrentPageIcon() const {
  
  ui::ImageModel OmniboxEditModel::GetSuperGIcon(int image_size,
                                                 bool dark_mode) const {
@@ -13,7 +13,7 @@ index 83ac1df813e9d7a1dc3f62bde5749d46225d8a09..245ca4aae92b4c02e4d40d55c72568f2
  #if BUILDFLAG(GOOGLE_CHROME_BRANDING)
    if (dark_mode) {
      return ui::ImageModel::FromVectorIcon(
-@@ -722,6 +726,8 @@ void OmniboxEditModel::RevertUneditedText() {
+@@ -723,6 +727,8 @@ void OmniboxEditModel::RevertUneditedText() {
  }
  
  void OmniboxEditModel::StartAutocomplete(bool prevent_inline_autocomplete) {
@@ -22,7 +22,7 @@ index 83ac1df813e9d7a1dc3f62bde5749d46225d8a09..245ca4aae92b4c02e4d40d55c72568f2
    const std::u16string input_text = MaybePrependKeyword(user_text_);
  
    size_t cursor_position =
-@@ -769,6 +775,9 @@ void OmniboxEditModel::StartAutocomplete(bool prevent_inline_autocomplete) {
+@@ -770,6 +776,9 @@ void OmniboxEditModel::StartAutocomplete(bool prevent_inline_autocomplete) {
  }
  
  bool OmniboxEditModel::CanPasteAndGo(const std::u16string& text) const {
@@ -32,7 +32,7 @@ index 83ac1df813e9d7a1dc3f62bde5749d46225d8a09..245ca4aae92b4c02e4d40d55c72568f2
    return searchbox::CanPasteAndGo(controller_->client(), text);
  }
  
-@@ -1312,6 +1321,7 @@ void OmniboxEditModel::SetKeywordInfo(
+@@ -1313,6 +1322,7 @@ void OmniboxEditModel::SetKeywordInfo(
      const std::u16string& keyword_placeholder,
      metrics::OmniboxEventProto::KeywordModeEntryMethod
          keyword_mode_entry_method) {
@@ -40,7 +40,7 @@ index 83ac1df813e9d7a1dc3f62bde5749d46225d8a09..245ca4aae92b4c02e4d40d55c72568f2
    // Entry should be valid iff in keyword mode.
    CHECK_EQ(keyword_state == KeywordState::kKeyword,
             keyword_mode_entry_method !=
-@@ -1323,6 +1333,9 @@ void OmniboxEditModel::SetKeywordInfo(
+@@ -1324,6 +1334,9 @@ void OmniboxEditModel::SetKeywordInfo(
    keyword_ = keyword;
    keyword_placeholder_ = keyword_placeholder;
    keyword_mode_entry_method_ = keyword_mode_entry_method;
@@ -50,7 +50,7 @@ index 83ac1df813e9d7a1dc3f62bde5749d46225d8a09..245ca4aae92b4c02e4d40d55c72568f2
  }
  
  void OmniboxEditModel::ClearAdditionalText() {
-@@ -2002,7 +2015,8 @@ void OmniboxEditModel::GetInfoForCurrentText(AutocompleteMatch* match,
+@@ -2003,7 +2016,8 @@ void OmniboxEditModel::GetInfoForCurrentText(AutocompleteMatch* match,
        *match = *autocomplete_controller()->result().default_match();
        found_match_for_text = true;
      } else if (controller_->IsPopupOpen() &&
@@ -60,7 +60,7 @@ index 83ac1df813e9d7a1dc3f62bde5749d46225d8a09..245ca4aae92b4c02e4d40d55c72568f2
        const OmniboxPopupSelection selection = GetPopupSelection();
        *match = autocomplete_controller()->result().match_at(selection.line);
        found_match_for_text = true;
-@@ -2348,6 +2362,9 @@ std::u16string OmniboxEditModel::GetPopupAccessibilityLabelForCurrentSelection(
+@@ -2349,6 +2363,9 @@ std::u16string OmniboxEditModel::GetPopupAccessibilityLabelForCurrentSelection(
      const std::u16string& match_text,
      bool include_positional_info,
      int* label_prefix_length) {

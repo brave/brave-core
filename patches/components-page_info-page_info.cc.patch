@@ -1,8 +1,8 @@
 diff --git a/components/page_info/page_info.cc b/components/page_info/page_info.cc
-index ec1e85ea44e2b14d669ee59ff1b06218efdf4f6a..1dc1019e1413d3ab6d4ed45ee6f4cbfb9fb95466 100644
+index 39767e14e096185a102e7150a56683543423ed34..3ad1f119e8eda191e87ae21080df9013c007662f 100644
 --- a/components/page_info/page_info.cc
 +++ b/components/page_info/page_info.cc
-@@ -1400,6 +1400,9 @@ void PageInfo::PopulatePermissionInfo(PermissionInfo& permission_info,
+@@ -1412,6 +1412,9 @@ void PageInfo::PopulatePermissionInfo(PermissionInfo& permission_info,
  // second section, the default behavior used when no per-type exception applies.
  bool PageInfo::ShouldShowPermission(
      const PageInfo::PermissionInfo& info) const {
@@ -12,7 +12,7 @@ index ec1e85ea44e2b14d669ee59ff1b06218efdf4f6a..1dc1019e1413d3ab6d4ed45ee6f4cbfb
  #if BUILDFLAG(IS_ANDROID)
    if (info.type == ContentSettingsType::NOTIFICATIONS) {
      // `is_requested` is only populated if
-@@ -1621,6 +1624,9 @@ void PageInfo::PresentSitePermissions() {
+@@ -1633,6 +1636,9 @@ void PageInfo::PresentSitePermissions() {
  
  std::set<net::SchemefulSite> PageInfo::GetTwoSitePermissionRequesters(
      ContentSettingsType type) {

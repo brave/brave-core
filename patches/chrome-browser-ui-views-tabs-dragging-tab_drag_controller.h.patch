@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/dragging/tab_drag_controller.h b/chrome/browser/ui/views/tabs/dragging/tab_drag_controller.h
-index 8779ff2c476db4abba3dc12aabd38811b1fc4661..26b1a4a3d2827d6dfb0d79c5a43487c0f62a59ab 100644
+index 87dd657612dc4fa8c2d1db9fff8dbd82ca4324ff..24ea648c23b358959e59b59c74350dd4a278795b 100644
 --- a/chrome/browser/ui/views/tabs/dragging/tab_drag_controller.h
 +++ b/chrome/browser/ui/views/tabs/dragging/tab_drag_controller.h
 @@ -133,7 +133,7 @@ class TabDragController : public views::WidgetObserver,
@@ -19,7 +19,7 @@ index 8779ff2c476db4abba3dc12aabd38811b1fc4661..26b1a4a3d2827d6dfb0d79c5a43487c0
    friend class TabDragControllerTest;
  
    class SourceTabStripEmptinessTracker;
-@@ -433,7 +434,7 @@ class TabDragController : public views::WidgetObserver,
+@@ -429,7 +430,7 @@ class TabDragController : public views::WidgetObserver,
    // See Detach/Attach for parameter documentation. Transfers ownership of
    // `this` from `attached_context_` (which must own `this`) to
    // `target_context`.
@@ -28,7 +28,7 @@ index 8779ff2c476db4abba3dc12aabd38811b1fc4661..26b1a4a3d2827d6dfb0d79c5a43487c0
                                     TabDragContext* target_context);
  
    // Hides browsers whose tab strips emptied mid-drag and whose close was
-@@ -574,7 +575,7 @@ class TabDragController : public views::WidgetObserver,
+@@ -570,7 +571,7 @@ class TabDragController : public views::WidgetObserver,
  
    // Initializes `dragging_tabs_session_`, and performs a first MoveAttached
    // within `attached_context_`.

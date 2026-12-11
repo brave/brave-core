@@ -1,5 +1,5 @@
 diff --git a/build/rust/cargo_crate.gni b/build/rust/cargo_crate.gni
-index 4244d2673ace0e2ed8eae42a00f2b9dbc99484da..ba19acd4ee60dc7e1f0b997c47e548f6f89aebee 100644
+index 7c901597c6197cd9b48bd56c4cb4c136a8b9302f..135fb101725cad898f9cb9d6b8e1256acf463b51 100644
 --- a/build/rust/cargo_crate.gni
 +++ b/build/rust/cargo_crate.gni
 @@ -283,6 +283,7 @@ template("cargo_crate") {

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/browser_window/public/browser_window_features.h b/chrome/browser/ui/browser_window/public/browser_window_features.h
-index d374dd37d6972270ca8a83a96e9eccf5ad1a59d6..ceeba8761d1990d4f50494b0afe149bbfbb09e81 100644
+index ec5337aa3468f5890e142c0f6c6716bafc3b9ca9..e554ca86f3b6fdd907b9e855684ebc9775fce5b1 100644
 --- a/chrome/browser/ui/browser_window/public/browser_window_features.h
 +++ b/chrome/browser/ui/browser_window/public/browser_window_features.h
 @@ -33,6 +33,9 @@
@@ -12,7 +12,7 @@ index d374dd37d6972270ca8a83a96e9eccf5ad1a59d6..ceeba8761d1990d4f50494b0afe149bb
  class ActorBorderViewController;
  class ActorTaskSidePanelCoordinator;
  class ActorUiWindowController;
-@@ -310,7 +313,12 @@ class BrowserWindowFeatures {
+@@ -309,7 +312,12 @@ class BrowserWindowFeatures {
    static ui::UserDataFactoryWithOwner<BrowserWindowInterface>&
    GetUserDataFactoryForTesting();
  

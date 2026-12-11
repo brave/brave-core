@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/browser_commands.cc b/chrome/browser/ui/browser_commands.cc
-index 9d29638d02116480699362140d96b3a911f6401a..40ebe63d8a055805c24323f77f495b4f43501e50 100644
+index 46dfeb61badae2617fadfa49d9a0c85ca8da1db8..044703224297ddcf1b2d4b6c4e27285b0d391003 100644
 --- a/chrome/browser/ui/browser_commands.cc
 +++ b/chrome/browser/ui/browser_commands.cc
-@@ -411,7 +411,7 @@ content::WebContents* DuplicateTabAt(BrowserWindowInterface* browser,
+@@ -409,7 +409,7 @@ content::WebContents* DuplicateTabAt(BrowserWindowInterface* browser,
      int add_types = AddTabTypes::ADD_ACTIVE | AddTabTypes::ADD_INHERIT_OPENER |
                      (pinned ? AddTabTypes::ADD_PINNED : 0);
      const auto old_group = tab_strip_model->GetTabGroupForTab(index);
@@ -11,7 +11,7 @@ index 9d29638d02116480699362140d96b3a911f6401a..40ebe63d8a055805c24323f77f495b4f
                                           add_types, old_group);
    } else {
      CreateAndShowNewWindowWithContents(std::move(contents_dupe), browser);
-@@ -543,7 +543,12 @@ void MoveTabsToWindowImpl(
+@@ -541,7 +541,12 @@ void MoveTabsToWindowImpl(
      } else if (auto collection =
                     std::get_if<std::unique_ptr<DetachedTabCollection>>(
                         &tab_or_collection)) {
@@ -25,7 +25,7 @@ index 9d29638d02116480699362140d96b3a911f6401a..40ebe63d8a055805c24323f77f495b4f
                collection->get()->collection_)) {
          // Groups cannot nest, and flattening a whole group here would bypass
          // saved-group deletion confirmation. Append this and later tabs to keep
-@@ -782,6 +787,11 @@ void ReloadInternal(BrowserWindowInterface* browser,
+@@ -780,6 +785,11 @@ void ReloadInternal(BrowserWindowInterface* browser,
    bool multiple_ui_tabs_selected =
        active_tab && tab_strip_model->selection_model().size() >
                          (active_tab->IsSplit() ? 2 : 1);
@@ -45,7 +45,7 @@ index 9d29638d02116480699362140d96b3a911f6401a..40ebe63d8a055805c24323f77f495b4f
    base::RecordAction(UserMetricsAction("ReloadBypassingCache"));
    ReloadInternal(browser, disposition, true);
  }
-@@ -1528,7 +1539,9 @@ void CloseTab(BrowserWindowInterface* browser) {
+@@ -1529,7 +1540,9 @@ void CloseTab(BrowserWindowInterface* browser) {
        active_tab->IsSplit() &&
        browser->GetTabStripModel()->selection_model().size() == 2;
  
@@ -56,7 +56,7 @@ index 9d29638d02116480699362140d96b3a911f6401a..40ebe63d8a055805c24323f77f495b4f
      RecordTabCloseCount(1);
      active_tab->GetContents()->Close();
      return;
-@@ -1548,6 +1561,7 @@ void CloseTab(BrowserWindowInterface* browser) {
+@@ -1549,6 +1562,7 @@ void CloseTab(BrowserWindowInterface* browser) {
  #endif
  
    ToastController* toast_controller = ToastController::From(browser);
@@ -64,7 +64,7 @@ index 9d29638d02116480699362140d96b3a911f6401a..40ebe63d8a055805c24323f77f495b4f
    if (!toast_controller) {
      CloseSelectedTabAndRecordTabCountMetric(browser);
      return;
-@@ -1860,6 +1874,7 @@ void GroupTab(BrowserWindowInterface* browser) {
+@@ -1862,6 +1876,7 @@ void GroupTab(BrowserWindowInterface* browser) {
  void NewSplitTab(BrowserWindowInterface* browser,
                   split_tabs::SplitTabLayout layout,
                   split_tabs::SplitTabCreatedSource source) {
@@ -72,7 +72,7 @@ index 9d29638d02116480699362140d96b3a911f6401a..40ebe63d8a055805c24323f77f495b4f
    TabStripModel* const tab_strip_model = browser->GetTabStripModel();
    const int active_index = tab_strip_model->active_index();
    // In Incognito or Enterprise Isolated modes, we can't show the regular Split
-@@ -1867,8 +1882,14 @@ void NewSplitTab(BrowserWindowInterface* browser,
+@@ -1869,8 +1884,14 @@ void NewSplitTab(BrowserWindowInterface* browser,
    const GURL new_tab_url =
        !browser->GetProfile()->IsPrimaryOTRProfileWithRegularParent() &&
                tab_strip_model->count() > 1

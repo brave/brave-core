@@ -1,8 +1,8 @@
 diff --git a/media/base/media_switches.cc b/media/base/media_switches.cc
-index d51347f662409dfd84c83db9ff9f088a67d990d3..71e3b2809e394ed5c99cc8203527c2c2bb4924f5 100644
+index 3d6843eba857f78d2c7f723c4050e9b92fdbd17d..3a83f05625489910429d5472785de0360b7d0a08 100644
 --- a/media/base/media_switches.cc
 +++ b/media/base/media_switches.cc
-@@ -564,7 +564,7 @@ BASE_FEATURE(kDocumentPictureInPictureReparenting,
+@@ -563,7 +563,7 @@ BASE_FEATURE(kDocumentPictureInPictureReparenting,
  BASE_FEATURE(kEnableRtcpReporting, base::FEATURE_ENABLED_BY_DEFAULT);
  
  // Enables user control over muting tab audio from the tab strip.
@@ -11,7 +11,7 @@ index d51347f662409dfd84c83db9ff9f088a67d990d3..71e3b2809e394ed5c99cc8203527c2c2
  
  // Enables tracking the occlusion of HW secure encrypted video elements.
  // The HW secure check is OS agnostic, but this switch is currently only
-@@ -634,8 +634,8 @@ BASE_FEATURE(kForceSoftwareForRtcLowResolutions,
+@@ -633,8 +633,8 @@ BASE_FEATURE(kForceSoftwareForRtcLowResolutions,
  //
  // TODO(crbug.com/420406085): Remove after January 2028.
  // Keep this flag around at least until that date.
@@ -22,7 +22,7 @@ index d51347f662409dfd84c83db9ff9f088a67d990d3..71e3b2809e394ed5c99cc8203527c2c2
  
  // Auto-dismiss global media controls.
  BASE_FEATURE(kGlobalMediaControlsAutoDismiss, base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -741,7 +741,7 @@ BASE_FEATURE(kInternalMediaSession,
+@@ -740,7 +740,7 @@ BASE_FEATURE(kInternalMediaSession,
  );
  
  // Enables the Live Caption feature on supported devices.
@@ -31,7 +31,7 @@ index d51347f662409dfd84c83db9ff9f088a67d990d3..71e3b2809e394ed5c99cc8203527c2c2
  
  // Enable automatic downloading of speech recognition language packs.
  BASE_FEATURE(kLiveCaptionAutomaticLanguageDownload,
-@@ -1331,7 +1331,7 @@ BASE_FEATURE(kMediaCodecColorSpaceCleanup, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -1337,7 +1337,7 @@ BASE_FEATURE(kMediaCodecColorSpaceCleanup, base::FEATURE_ENABLED_BY_DEFAULT);
  
  // Enables MediaDrmBridge to call into MediaDrm API to query HDCP Status to
  // support the CDM API GetStatusForPolicy.

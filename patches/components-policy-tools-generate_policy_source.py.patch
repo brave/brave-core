@@ -1,8 +1,8 @@
 diff --git a/components/policy/tools/generate_policy_source.py b/components/policy/tools/generate_policy_source.py
-index bae3831eaabaf58a2cf8779bff74e581a9cd437e..778ee532f722195a21c8ab1c1c0d22b90cf098ac 100755
+index 0740225b8f18c7d9b2349372bac12532008d0e84..24bd29139a5b38fadbd6f853e00991f3ccb2d93d 100755
 --- a/components/policy/tools/generate_policy_source.py
 +++ b/components/policy/tools/generate_policy_source.py
-@@ -2095,5 +2095,7 @@ def _WriteAppRestrictions(
+@@ -2258,5 +2258,7 @@ def _WriteAppRestrictions(
    f.write('</restrictions>')
  
  

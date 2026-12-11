@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/toolbar/toolbar_view.cc b/chrome/browser/ui/views/toolbar/toolbar_view.cc
-index 6c8c3d3fb1d2fe0a93961042fe65b1f1e6a941ec..991c27b39cea7c23c96ee931aa3d806baccbb23a 100644
+index d1d8b065f71822a4057bea0bc21358c996eca7cf..6095e6b83c51a2b56e091a8f01001ae36fc15827 100644
 --- a/chrome/browser/ui/views/toolbar/toolbar_view.cc
 +++ b/chrome/browser/ui/views/toolbar/toolbar_view.cc
-@@ -338,7 +338,7 @@ void ToolbarView::Init() {
+@@ -341,7 +341,7 @@ void ToolbarView::Init() {
    aura::WindowOcclusionTracker::ScopedPause pause_occlusion;
  #endif
  
@@ -11,7 +11,7 @@ index 6c8c3d3fb1d2fe0a93961042fe65b1f1e6a941ec..991c27b39cea7c23c96ee931aa3d806b
    std::unique_ptr<WebUILocationBar> webui_location_bar;
    if (features::IsWebUILocationBarEnabled() &&
        /* TODO(http://crbug.com/470042732): Figure out where we fit in other
-@@ -347,7 +347,7 @@ void ToolbarView::Init() {
+@@ -350,7 +350,7 @@ void ToolbarView::Init() {
        display_mode_ == DisplayMode::kNormal) {
      webui_location_bar = std::make_unique<WebUILocationBar>(browser_, this);
    } else {
@@ -20,7 +20,7 @@ index 6c8c3d3fb1d2fe0a93961042fe65b1f1e6a941ec..991c27b39cea7c23c96ee931aa3d806b
          browser_, browser_->GetProfile(),
          chrome::BrowserCommandController::From(browser_), this,
          display_mode_ != DisplayMode::kNormal);
-@@ -603,7 +603,7 @@ void ToolbarView::Init() {
+@@ -611,7 +611,7 @@ void ToolbarView::Init() {
    }
  
    if (!features::IsWebUIAvatarButtonEnabled()) {
@@ -29,7 +29,7 @@ index 6c8c3d3fb1d2fe0a93961042fe65b1f1e6a941ec..991c27b39cea7c23c96ee931aa3d806b
      bool show_avatar_toolbar_button =
          AvatarToolbarButtonInterface::CanShowForProfile(browser_->GetProfile());
      avatar_->SetVisible(show_avatar_toolbar_button);
-@@ -620,7 +620,7 @@ void ToolbarView::Init() {
+@@ -628,7 +628,7 @@ void ToolbarView::Init() {
    // WebUI app menu button handles these internally, so no need to set these
    // properties here, and the control is added as part of the WebUI toolbar.
    if (!features::IsWebUIAppMenuButtonEnabled()) {

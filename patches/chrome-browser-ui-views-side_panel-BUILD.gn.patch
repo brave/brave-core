@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/side_panel/BUILD.gn b/chrome/browser/ui/views/side_panel/BUILD.gn
-index ca863199599e11ce77d37dac5c22411476fdf26f..31e38da8464185cdd0ab8f9f8fac0f527ec3f9fb 100644
+index 6bc4b736e69c8974278f88886644117f707c8dd0..c66b1ba6a38ddd2f0d6c0639b393f8dfbbfc4c69 100644
 --- a/chrome/browser/ui/views/side_panel/BUILD.gn
 +++ b/chrome/browser/ui/views/side_panel/BUILD.gn
 @@ -2,6 +2,8 @@

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
-index eb54e34c07dd673c53678d0babace95b37ee05cc..6e78e9aed0343bbba38ed68d602295113fdefd21 100644
+index 49610bb607f094135ec44b39fde4e881c8c6e441..2a33afba3b0880cd00ce10ecc62922297f226fc4 100644
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
-@@ -1096,6 +1096,7 @@ source_set("core") {
+@@ -1093,6 +1093,7 @@ source_set("core") {
      ":unexpire_flags",
      ":universal_web_contents_observers",
      "//base/allocator:buildflags",
@@ -10,7 +10,7 @@ index eb54e34c07dd673c53678d0babace95b37ee05cc..6e78e9aed0343bbba38ed68d60229511
      "//build/config/linux/dbus:buildflags",
      "//chrome/browser/accessibility",
      "//chrome/browser/accessibility/accessibility_prefs",
-@@ -1469,6 +1470,7 @@ source_set("core") {
+@@ -1467,6 +1468,7 @@ source_set("core") {
      "//ui/webui/resources/cr_components/color_change_listener:mojom",
      "//ui/webui/tracked_element",
    ]
@@ -18,7 +18,7 @@ index eb54e34c07dd673c53678d0babace95b37ee05cc..6e78e9aed0343bbba38ed68d60229511
  
    if (enable_webui_ntp) {
      deps += [
-@@ -2261,6 +2263,7 @@ source_set("browser") {
+@@ -2259,6 +2261,7 @@ source_set("browser") {
      ":browser_features",
      ":buildflags",
      ":primitives",
@@ -26,7 +26,7 @@ index eb54e34c07dd673c53678d0babace95b37ee05cc..6e78e9aed0343bbba38ed68d60229511
      "//chrome/browser/accessibility/accessibility_prefs",
      "//chrome/browser/browsing_data",
      "//chrome/browser/download",
-@@ -4164,7 +4167,7 @@ source_set("browser") {
+@@ -4162,7 +4165,7 @@ source_set("browser") {
  
    # TODO(https://crbug.com/356905053): Add more dependencies here and merge this
    # block with the `enable_extensions` block above.

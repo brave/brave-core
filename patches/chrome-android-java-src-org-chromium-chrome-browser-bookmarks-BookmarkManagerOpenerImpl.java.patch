@@ -1,8 +1,8 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkManagerOpenerImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkManagerOpenerImpl.java
-index a9b8eeb9a5f68d99442730d73b415a2c95ca3acb..50e582a8ceeac270cd511427d103bf36433c27f0 100644
+index 8aaf6196af414ee266f871c7e961324091ac584b..54b82a2aa94145fbeffcedb0bcc296b342fbf530 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkManagerOpenerImpl.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/bookmarks/BookmarkManagerOpenerImpl.java
-@@ -142,7 +142,7 @@ public class BookmarkManagerOpenerImpl implements BookmarkManagerOpener {
+@@ -144,7 +144,7 @@ public class BookmarkManagerOpenerImpl implements BookmarkManagerOpener {
          Intent intent =
                  new Intent(
                          activity == null ? ContextUtils.getApplicationContext() : activity,

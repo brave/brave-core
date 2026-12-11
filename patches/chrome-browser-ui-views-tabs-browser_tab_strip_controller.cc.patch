@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/browser_tab_strip_controller.cc b/chrome/browser/ui/views/tabs/browser_tab_strip_controller.cc
-index 713e4da14ab988f01e5edee5e2f9c02f99ebcaf1..c9ae4ae878473989ca461fa0c7964119e2affd52 100644
+index b2b7a2cb775298ef43f7e6307a89c6b7bd871bc2..915a5be79553d91d5726bf90fda2276e86e5de46 100644
 --- a/chrome/browser/ui/views/tabs/browser_tab_strip_controller.cc
 +++ b/chrome/browser/ui/views/tabs/browser_tab_strip_controller.cc
-@@ -250,7 +250,7 @@ void BrowserTabStripController::SelectTab(int model_index,
+@@ -255,7 +255,7 @@ void BrowserTabStripController::SelectTab(int model_index,
    std::optional<split_tabs::SplitTabId> split_id =
        tabstrip_->tab_at(model_index)->split();
    if (split_id.has_value()) {
@@ -11,7 +11,7 @@ index 713e4da14ab988f01e5edee5e2f9c02f99ebcaf1..c9ae4ae878473989ca461fa0c7964119
    }
  
    std::unique_ptr<viz::PeakGpuMemoryTracker> tracker =
-@@ -431,7 +431,7 @@ void BrowserTabStripController::ShowContextMenuForTab(
+@@ -436,7 +436,7 @@ void BrowserTabStripController::ShowContextMenuForTab(
    context_menu_controller_ =
        std::make_unique<TabContextMenuController>(handle, this);
  

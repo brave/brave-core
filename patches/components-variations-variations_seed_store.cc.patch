@@ -1,5 +1,5 @@
 diff --git a/components/variations/variations_seed_store.cc b/components/variations/variations_seed_store.cc
-index 9474438045f226315a0a9c545a589f442ca1cea3..5b42d6e585e3b8e05475e50a832eea5f907626a5 100644
+index c94124aec4188368c25fa7f6fbe0660343deaa15..228e28bb9322aefe7f56662fc45a0c48703df622 100644
 --- a/components/variations/variations_seed_store.cc
 +++ b/components/variations/variations_seed_store.cc
 @@ -556,6 +556,7 @@ VerifySignatureResult VerifyHybridSeedSignature(

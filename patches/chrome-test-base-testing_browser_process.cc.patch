@@ -1,5 +1,5 @@
 diff --git a/chrome/test/base/testing_browser_process.cc b/chrome/test/base/testing_browser_process.cc
-index b4e4fb5c8563ef02effc0bf6e7f306c3661e2c7c..e89db4c8c68a96c67026ff38f376074e47d1e025 100644
+index 621a28ea2dbda2d225aee120fbe80acc648b6ac9..88346cd8e7445a19cc88e91de0d1c926b9440ba6 100644
 --- a/chrome/test/base/testing_browser_process.cc
 +++ b/chrome/test/base/testing_browser_process.cc
 @@ -163,15 +163,18 @@ void TestingBrowserProcess::CreateInstance() {

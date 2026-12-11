@@ -1,5 +1,5 @@
 diff --git a/build/android/gyp/errorprone.py b/build/android/gyp/errorprone.py
-index 70e656daa589ff13658b24c4eb2b2017f8aef76d..4361b68f65a50108a214b209aa6d755b0cbbd638 100755
+index 3dbca87056d8d7fd9ab4876f02d5016891599c29..7b30facccb2359730ac27b77b1d3b6dfc31ed2e9 100755
 --- a/build/android/gyp/errorprone.py
 +++ b/build/android/gyp/errorprone.py
 @@ -113,6 +113,8 @@ TESTONLY_ERRORPRONE_WARNINGS = [

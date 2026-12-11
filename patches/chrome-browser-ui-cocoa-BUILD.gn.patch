@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/cocoa/BUILD.gn b/chrome/browser/ui/cocoa/BUILD.gn
-index d1ed58d22fbda5bc567c1352b49042b58b43d8af..77e92dca6a5597ef7b150cf6d261e2c5665a4906 100644
+index a2a9734bd51f39788e39e31929d24ecb1757794a..169293b1bcf600f2057b895f98a8000c1e929861 100644
 --- a/chrome/browser/ui/cocoa/BUILD.gn
 +++ b/chrome/browser/ui/cocoa/BUILD.gn
 @@ -120,6 +120,11 @@ source_set("cocoa") {

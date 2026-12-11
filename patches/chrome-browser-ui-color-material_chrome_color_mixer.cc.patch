@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/color/material_chrome_color_mixer.cc b/chrome/browser/ui/color/material_chrome_color_mixer.cc
-index 4839dff99bdf2928faa76f5e12d71d9cab057adc..3334d8d5d684b2b2e643f38f9b6f6216fd569e64 100644
+index 6d3a1880e383f377cce8770b9ba1beb48cd7483e..866bec8acc7cd8ee3328f430d1c2d94e110429d2 100644
 --- a/chrome/browser/ui/color/material_chrome_color_mixer.cc
 +++ b/chrome/browser/ui/color/material_chrome_color_mixer.cc
 @@ -5,6 +5,7 @@
@@ -10,7 +10,7 @@ index 4839dff99bdf2928faa76f5e12d71d9cab057adc..3334d8d5d684b2b2e643f38f9b6f6216
  #include "chrome/browser/ui/color/chrome_color_id.h"
  #include "chrome/browser/ui/color/chrome_color_provider_utils.h"
  #include "chrome/browser/ui/ui_features.h"
-@@ -579,6 +580,7 @@ void ApplyMaterialChromeColorOverrides(ui::ColorMixer& mixer,
+@@ -589,6 +590,7 @@ void ApplyMaterialChromeColorOverrides(ui::ColorMixer& mixer,
  
  void AddMaterialChromeColorMixer(ui::ColorProvider* provider,
                                   const ui::ColorProviderKey& key) {
@@ -18,7 +18,7 @@ index 4839dff99bdf2928faa76f5e12d71d9cab057adc..3334d8d5d684b2b2e643f38f9b6f6216
    // Adds the color recipes for browser UI colors (toolbar, bookmarks bar,
    // downloads bar etc). While both design systems continue to exist, the
    // material recipes are intended to leverage the existing chrome color mixers,
-@@ -592,4 +594,8 @@ void AddMaterialChromeColorMixer(ui::ColorProvider* provider,
+@@ -602,4 +604,8 @@ void AddMaterialChromeColorMixer(ui::ColorProvider* provider,
    ApplyDefaultChromeRefreshToolbarColors(mixer, key);
    ApplyAlwaysAppliedMaterialChromeColors(mixer);
    ApplyMaterialChromeColorOverrides(mixer, key);

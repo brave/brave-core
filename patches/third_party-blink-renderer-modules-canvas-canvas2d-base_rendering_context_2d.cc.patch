@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
-index 545555d144b02a2e98d7f2ea0172bbdcea17f09f..e04a98b2cda15c5092811b058d3c92fcfcf886de 100644
+index d155dec9e807f99413c27fbd14616c21f88512d7..db45e2afea39667bdc554573c371e2434f06554f 100644
 --- a/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
 +++ b/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
-@@ -2471,6 +2471,12 @@ ShapedText* BaseRenderingContext2D::shapeText(const String& text) {
+@@ -2479,6 +2479,12 @@ ShapedText* BaseRenderingContext2D::shapeText(const String& text) {
        return MakeGarbageCollected<ShapedText>();
      }
  

@@ -1,5 +1,5 @@
 diff --git a/ui/webui/resources/tools/build_webui.gni b/ui/webui/resources/tools/build_webui.gni
-index 69d87ba4d2dc3e55f14f3392cb988830942b5cf6..35b62d4f77483b2d3be333e63003785fccbd7a01 100644
+index bc0e38f93c0ed503348fba279f9093774b9fca66..21e47c93925948d343015f8666596e66cc2832e7 100644
 --- a/ui/webui/resources/tools/build_webui.gni
 +++ b/ui/webui/resources/tools/build_webui.gni
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index 69d87ba4d2dc3e55f14f3392cb988830942b5cf6..35b62d4f77483b2d3be333e63003785f
  import("//build/config/features.gni")
  import(
      "//tools/code_coverage/js_source_maps/create_js_source_maps/create_js_source_maps.gni")
-@@ -363,6 +364,12 @@ template("build_webui") {
+@@ -375,6 +376,12 @@ template("build_webui") {
          enable_removal_comments = enable_source_maps
        }
        in_files = all_ts_files
@@ -23,7 +23,7 @@ index 69d87ba4d2dc3e55f14f3392cb988830942b5cf6..35b62d4f77483b2d3be333e63003785f
      }
    }
  
-@@ -421,6 +428,12 @@ template("build_webui") {
+@@ -433,6 +440,12 @@ template("build_webui") {
        if (defined(invoker.css_files)) {
          in_files += invoker.css_files
        }
@@ -36,7 +36,7 @@ index 69d87ba4d2dc3e55f14f3392cb988830942b5cf6..35b62d4f77483b2d3be333e63003785f
      }
    }
  
-@@ -689,7 +702,7 @@ template("build_webui") {
+@@ -718,7 +731,7 @@ template("build_webui") {
        }
  
        # Enable by default on non-Ash WebUIs.
@@ -45,7 +45,7 @@ index 69d87ba4d2dc3e55f14f3392cb988830942b5cf6..35b62d4f77483b2d3be333e63003785f
        if (is_ash_webui) {
          enable_web_component_missing_deps = false
        }
-@@ -773,6 +786,7 @@ template("build_webui") {
+@@ -802,6 +815,7 @@ template("build_webui") {
          "//chrome/browser/resources/tab_search",
          "//ui/webui/resources/js",
        ]
@@ -53,7 +53,7 @@ index 69d87ba4d2dc3e55f14f3392cb988830942b5cf6..35b62d4f77483b2d3be333e63003785f
  
        if (is_android) {
          no_explicit_any_exceptions +=
-@@ -1036,7 +1050,8 @@ template("build_webui") {
+@@ -1068,7 +1082,8 @@ template("build_webui") {
    }
  
    if (!generate_grdp) {

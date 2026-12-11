@@ -1,8 +1,8 @@
 diff --git a/content/browser/gpu/gpu_internals_ui.cc b/content/browser/gpu/gpu_internals_ui.cc
-index de4e77c05ef00d24b9ca92252875e83548651980..e3557b53d96544f35b24e7cf137cd7177be4d2a1 100644
+index b1c984d13b2a37d512dc2fa70733e210e89d5081..20e7ad695bfad918e44d2d7915e9b4f008a9f0e8 100644
 --- a/content/browser/gpu/gpu_internals_ui.cc
 +++ b/content/browser/gpu/gpu_internals_ui.cc
-@@ -727,6 +727,7 @@ void GpuMessageHandler::HandleGetGpuInfo(const base::ListValue& args) {
+@@ -728,6 +728,7 @@ void GpuMessageHandler::HandleGetGpuInfo(const base::ListValue& args) {
  }
  
  base::DictValue GpuMessageHandler::GetClientInfo() {
@@ -10,7 +10,7 @@ index de4e77c05ef00d24b9ca92252875e83548651980..e3557b53d96544f35b24e7cf137cd717
    CHECK_CURRENTLY_ON(BrowserThread::UI, base::NotFatalUntil::M159);
  
    base::DictValue dict;
-@@ -767,6 +768,13 @@ base::DictValue GpuMessageHandler::GetClientInfo() {
+@@ -768,6 +769,13 @@ base::DictValue GpuMessageHandler::GetClientInfo() {
    dict.Set("revision_identifier", GPU_LISTS_VERSION);
  
    return dict;

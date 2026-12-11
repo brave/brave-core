@@ -1,5 +1,5 @@
 diff --git a/ui/webui/resources/cr_components/cr_shortcut_input/BUILD.gn b/ui/webui/resources/cr_components/cr_shortcut_input/BUILD.gn
-index 5adcca50200bd170417eeae91f9f71c9cfa4b023..4e6589c237fc3705caf5b444471322666afbd83e 100644
+index 9054847c4f6e0d686eb47a9d018b911522d95510..6004de825d4590490610122875c006301f41271d 100644
 --- a/ui/webui/resources/cr_components/cr_shortcut_input/BUILD.gn
 +++ b/ui/webui/resources/cr_components/cr_shortcut_input/BUILD.gn
 @@ -2,10 +2,11 @@

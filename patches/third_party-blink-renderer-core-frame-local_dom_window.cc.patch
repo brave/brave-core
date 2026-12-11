@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/core/frame/local_dom_window.cc b/third_party/blink/renderer/core/frame/local_dom_window.cc
-index ae1e6f8c4eb76fa5963fb5e81208ace677e23dfc..067783fc0b4fb96f68b1f65d61ec2dafc393ddcb 100644
+index 932933090ba89cb3e5067b42297fdd11dba4271f..8ebff5edda50e604019f90016585e8ec1d14aca0 100644
 --- a/third_party/blink/renderer/core/frame/local_dom_window.cc
 +++ b/third_party/blink/renderer/core/frame/local_dom_window.cc
-@@ -500,6 +500,7 @@ bool LocalDOMWindow::CanExecuteScripts(
+@@ -483,6 +483,7 @@ bool LocalDOMWindow::CanExecuteScripts(
      return false;
    }
    bool script_enabled = GetFrame()->ScriptEnabled();

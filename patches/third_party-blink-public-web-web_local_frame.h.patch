@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/public/web/web_local_frame.h b/third_party/blink/public/web/web_local_frame.h
-index 3f0b6534766024b7ecfbe92c67ac2f78579b5f35..0f8ad3ff1a8e3358fd0c4432e34ec2c09adbc583 100644
+index 591b02c15b70591c31397fd4fb5fdc71d4f5f7e5..a3d18ee5c0069f4ff0eab5d090483ec5e45cbc5c 100644
 --- a/third_party/blink/public/web/web_local_frame.h
 +++ b/third_party/blink/public/web/web_local_frame.h
-@@ -1043,6 +1043,8 @@ class BLINK_EXPORT WebLocalFrame : public WebFrame {
+@@ -1053,6 +1053,8 @@ class BLINK_EXPORT WebLocalFrame : public WebFrame {
    virtual bool AllowStorageAccessSyncAndNotify(
        WebContentSettingsClient::StorageType storage_type) = 0;
  

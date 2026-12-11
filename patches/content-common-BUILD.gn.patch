@@ -1,5 +1,5 @@
 diff --git a/content/common/BUILD.gn b/content/common/BUILD.gn
-index 1e20149413e8d4fd439bd02242f57239cbe76dfb..c5979abbf459a2a189df1b746b6adf73c0d04997 100644
+index 4ee09a2340e842f10bfc2a216f4e71a66a8594dd..97667c7575078b36e13fda446a0690e00ca2c38e 100644
 --- a/content/common/BUILD.gn
 +++ b/content/common/BUILD.gn
 @@ -63,6 +63,7 @@ source_set("common") {

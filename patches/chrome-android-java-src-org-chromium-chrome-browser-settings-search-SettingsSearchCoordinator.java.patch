@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/search/SettingsSearchCoordinator.java b/chrome/android/java/src/org/chromium/chrome/browser/settings/search/SettingsSearchCoordinator.java
-index fe128e38f4199c05d6b8d627ecdac23da56a310c..cd0cdbd0bd4845a34043e357542ecda53e8cb099 100644
+index 2052141d41874de22551f8c251ab18bbfd20eeda..560b54b4a8a046f41e3d72277b98026cf585908a 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/settings/search/SettingsSearchCoordinator.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/settings/search/SettingsSearchCoordinator.java
 @@ -4,6 +4,8 @@

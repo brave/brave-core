@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/tab_ui/undo_tab_close_snackbar/UndoBarController.java b/chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/tab_ui/undo_tab_close_snackbar/UndoBarController.java
-index a4f95ee270e4a154a87541e1b123c26e6f4c32fe..70f66c6e6b6ecd53cee3717290725f906ff28521 100644
+index 7e04f7032ae15b53f6a84cac900a82b5af111023..2012b7928d5b68e325c8d9e5ca69d0b948d88371 100644
 --- a/chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/tab_ui/undo_tab_close_snackbar/UndoBarController.java
 +++ b/chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/tab_ui/undo_tab_close_snackbar/UndoBarController.java
 @@ -4,6 +4,9 @@
