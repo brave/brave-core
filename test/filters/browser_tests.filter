@@ -2133,7 +2133,7 @@
 -PictureInPicturePixelComparisonBrowserTest.VideoPlay
 
 # #lens-standalone-disabled
-# These tests fail because we disable lens::features::kLensStandalone
+# These tests expect Google Lens image search, which Brave does not offer.
 -All/ContextMenuBrowserTestMenuSimplification.ContextMenuForVideoWithReadableFrame/*
 -All/ContextMenuBrowserTestMenuSimplification.ContextMenuForVideoWithoutReadableFrame/*
 -ContextMenuBrowserTest.SaveLinkAsEntryIsDisabledForBlockedUrls

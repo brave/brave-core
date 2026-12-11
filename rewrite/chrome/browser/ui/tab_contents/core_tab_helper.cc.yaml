@@ -1,0 +1,16 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Don't append the Lens logs to image searches with Google.
+
+      The logs describe the image and the time of the query for Google Lens,
+      which Brave doesn't ship, so image searches keep to the parameters the
+      search itself needs.
+    count: 2 # SearchByImageImpl() and DoSearchByImage().
+    regex:
+      re_pattern: '\n\s*lens::AppendLogsQueryParam\(&additional_query_params_modified,\s*std::move\(log_data\)\);'
+      replace: ''

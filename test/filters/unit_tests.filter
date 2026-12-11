@@ -1460,6 +1460,13 @@
 -PerformanceSectionTest.EnergySaverFollowsDeviceBattery
 -PerformanceSectionTest.ItemMetadata
 
+# #lens-standalone-disabled
+# These tests expect Google Lens image search, which Brave does not offer.
+-RenderViewContextMenuPrefsTest.LensImageSearchEnabled
+-RenderViewContextMenuPrefsTest.LensImageSearchFallbackHasIcon
+-RenderViewContextMenuPrefsTest.LensImageSearchForProgressiveWebApp
+-RenderViewContextMenuPrefsTest.LensImageSearchOverlayHasIcon
+
 # #undiagnosed
 # Tests below this point have not been diagnosed or had issues created yet.
 -AboutFlagsHistogramTest.*
