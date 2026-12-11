@@ -1135,6 +1135,28 @@ export type RecoveryPhraseLengths = '12' | '24'
 
 export type WalletCardIds = 'crypto' | 'brave-rewards' | 'brave-rewards-card'
 
+/**
+ * Saved-card fields kept in the card hub list and its query cache.
+ * The card number and CVV stay off this type so they are not cached
+ * with the rest of the stack.
+ */
+export interface AutofillCardSummary {
+  id: string
+  nameOnCard: string
+  lastFour: string
+  expirationDate: string
+  cardProvider: string
+}
+
+/**
+ * Card number and CVV. Fetched only while the user has details shown,
+ * and dropped from the query cache as soon as that view closes.
+ */
+export interface AutofillCardSecrets {
+  cardNumber: string
+  cvv: string
+}
+
 export type WalletCardOption = {
   id: WalletCardIds
   label: string

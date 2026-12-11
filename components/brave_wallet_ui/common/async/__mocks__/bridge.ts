@@ -9,7 +9,11 @@ import { assert } from 'chrome://resources/js/assert.js'
 import type { AnyAction } from 'redux'
 
 // types
-import { BraveWallet } from '../../../constants/types'
+import {
+  AutofillCardSecrets,
+  AutofillCardSummary,
+  BraveWallet,
+} from '../../../constants/types'
 import { WalletActions } from '../../actions'
 import type WalletApiProxy from '../../wallet_api_proxy'
 
@@ -121,6 +125,29 @@ export class MockedWalletApiProxy {
 
   userAssets: BraveWallet.BlockchainToken[] = mockAccountAssetOptions
   isWalletCreated: boolean = true
+
+  // Visa 4111111111111111 and Mastercard 5555555555554444 are the
+  // standard test numbers, not real accounts.
+  autofillCards: Array<AutofillCardSummary & AutofillCardSecrets> = [
+    {
+      id: 'card-1',
+      nameOnCard: 'John Doe',
+      lastFour: '1111',
+      cardNumber: '4111111111111111',
+      expirationDate: '08/2028',
+      cvv: '123',
+      cardProvider: 'Visa',
+    },
+    {
+      id: 'card-2',
+      nameOnCard: 'John Doe',
+      lastFour: '4444',
+      cardNumber: '5555555555554444',
+      expirationDate: '03/2027',
+      cvv: '321',
+      cardProvider: 'Mastercard',
+    },
+  ]
 
   /**
    * balance = [accountAddress][chainId]
@@ -1559,6 +1586,31 @@ export class MockedWalletApiProxy {
         errorMessage: null,
       }
     },
+  }
+
+  // The list response is the summary only. The card number and CVV are
+  // returned from getAutofillCardSecrets.
+  getAutofillCards = async (): Promise<AutofillCardSummary[]> => {
+    return this.autofillCards.map((card) => ({
+      id: card.id,
+      nameOnCard: card.nameOnCard,
+      lastFour: card.lastFour,
+      expirationDate: card.expirationDate,
+      cardProvider: card.cardProvider,
+    }))
+  }
+
+  getAutofillCardSecrets = async (
+    id: string,
+  ): Promise<AutofillCardSecrets | undefined> => {
+    const card = this.autofillCards.find((item) => item.id === id)
+    if (!card) {
+      return undefined
+    }
+    return {
+      cardNumber: card.cardNumber,
+      cvv: card.cvv,
+    }
   }
 
   setMockedQuote(newQuote: typeof this.mockZeroExQuote) {

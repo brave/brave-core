@@ -8,7 +8,11 @@ import Icon from '@brave/nala/react/icon'
 import { useHistory } from 'react-router-dom'
 
 // Types
-import { WalletCardIds, WalletRoutes } from '$wallet/constants/types'
+import {
+  AutofillCardSummary,
+  WalletCardIds,
+  WalletRoutes,
+} from '$wallet/constants/types'
 
 // Constants
 import { LOCAL_STORAGE_KEYS } from '$wallet/common/constants/local-storage-keys'
@@ -21,7 +25,10 @@ import { getLocale } from '$web-common/locale'
 import { emptyRewardsInfo } from '$wallet/common/async/base-query-cache'
 
 // Queries
-import { useGetRewardsInfoQuery } from '$wallet/common/slices/api.slice'
+import {
+  useGetAutofillCardsQuery,
+  useGetRewardsInfoQuery,
+} from '$wallet/common/slices/api.slice'
 
 // Hooks
 import { useLocalStorage } from '$wallet/common/hooks/use_local_storage'
@@ -31,6 +38,8 @@ import { useCardHubTransition } from './hooks/use_card_hub_transition'
 import { Crypto } from './cards/crypto/crypto'
 import { Rewards } from './cards/rewards/rewards'
 import { RewardsCard } from './cards/rewards_card/rewards_card'
+import { AutofillCard } from './cards/autofill_card/autofill_card'
+import { AutofillCardDetails } from './components/autofill_card_details/autofill_card_details'
 import { HubMenu } from './components/hub_menu/hub_menu'
 import { Settings } from './components/settings/settings'
 import { HideCardPopup } from './components/hide_card_popup/hide_card_popup'
@@ -62,26 +71,63 @@ const walletCardComponents: Record<
   'brave-rewards-card': RewardsCard,
 }
 
+const HubCard = ({
+  cardId,
+  ...props
+}: {
+  cardId: WalletCardIds
+  onHide?: () => void
+  onClick?: () => void
+  locked?: boolean
+}) => {
+  const Card = walletCardComponents[cardId]
+  return <Card {...props} />
+}
+
+type VisibleCard =
+  | {
+      kind: 'wallet'
+      id: WalletCardIds
+    }
+  | {
+      kind: 'autofill'
+      id: string
+      card: AutofillCardSummary
+    }
+
 export const CardHub = () => {
   // State
   const [showSettings, setShowSettings] = React.useState(false)
-  const [hidingCard, setHidingCard] = React.useState<WalletCardIds>()
+  const [hidingCard, setHidingCard] = React.useState<string>()
 
   // Local Storage
-  const [filteredOutWalletCards] = useLocalStorage<WalletCardIds[]>(
+  const [filteredOutWalletCards] = useLocalStorage<string[]>(
     LOCAL_STORAGE_KEYS.FILTERED_OUT_WALLET_CARDS,
     [],
   )
 
+  // Queries
+  const { data: autofillCards = [] } = useGetAutofillCardsQuery()
+  const { data: { isRewardsCardVerified } = emptyRewardsInfo } =
+    useGetRewardsInfoQuery()
+
   // Computed
-  const visibleCards = WalletCardOptions.filter((option) => {
-    return !filteredOutWalletCards.includes(option.id)
-  })
-  const visibleCardIds = React.useMemo(() => {
-    return WalletCardOptions.filter((option) => {
+  const visibleCards = React.useMemo(() => {
+    const walletCards: VisibleCard[] = WalletCardOptions.filter((option) => {
       return !filteredOutWalletCards.includes(option.id)
-    }).map((option) => option.id)
-  }, [filteredOutWalletCards])
+    }).map((option) => ({ kind: 'wallet', id: option.id }))
+
+    const savedCards: VisibleCard[] = autofillCards.map((card) => ({
+      kind: 'autofill',
+      id: card.id,
+      card,
+    }))
+
+    return [...savedCards, ...walletCards]
+  }, [autofillCards, filteredOutWalletCards])
+  const visibleCardIds = React.useMemo(() => {
+    return visibleCards.map((card) => card.id)
+  }, [visibleCards])
 
   // Hooks
   const {
@@ -100,15 +146,22 @@ export const CardHub = () => {
 
   const history = useHistory()
 
-  // Queries
-  const { data: { isRewardsCardVerified } = emptyRewardsInfo } =
-    useGetRewardsInfoQuery()
+  const selectedAutofillCard = visibleCards.find((item) => {
+    return item.kind === 'autofill' && item.id === selectedCardId
+  })
+  const selectedWalletCard = visibleCards.find((item) => {
+    return item.kind === 'wallet' && item.id === selectedCardId
+  })
+  const walletDetailsOpen = detailsOpen && !selectedAutofillCard
 
-  const selectedCardTitle = selectedCardId
-    ? getLocale(
-        WalletCardOptions.find((option) => option.id === selectedCardId)?.label
-          ?? '',
-      )
+  // Saved cards render their own "Card details" title. Their ids are not
+  // wallet card ids, so looking them up here would call getLocale('').
+  const selectedCardLabel = selectedWalletCard
+    ? WalletCardOptions.find((option) => option.id === selectedWalletCard.id)
+        ?.label
+    : undefined
+  const selectedCardTitle = selectedCardLabel
+    ? getLocale(selectedCardLabel)
     : ''
 
   // Methods
@@ -163,48 +216,62 @@ export const CardHub = () => {
         padding='0 16px 16px 16px'
       >
         <CardStack $frozen={!!selectedCardId || isEnteringHub}>
-          {visibleCards.map((option) => {
-            const Card = walletCardComponents[option.id]
-            const isSelected = selectedCardId === option.id
+          {visibleCards.map((item) => {
+            const isSelected = selectedCardId === item.id
+            const locked = !!selectedCardId || isEnteringHub
+            const onHide = locked ? undefined : () => setHidingCard(item.id)
             return (
               <StackItem
-                key={option.id}
-                ref={setStackItemRef(option.id)}
+                key={item.id}
+                ref={setStackItemRef(item.id)}
                 $faded={detailsOpen && !isSelected}
+                data-compact={item.kind === 'autofill' ? 'true' : undefined}
                 data-selected={detailsOpen && isSelected}
                 data-returning={
                   isEnteringHub || (isClosingDetails && !isSelected)
                 }
               >
-                <Card
-                  locked={!!selectedCardId || isEnteringHub}
-                  onHide={
-                    selectedCardId || isEnteringHub
-                      ? undefined
-                      : () => setHidingCard(option.id)
-                  }
-                  onClick={
-                    selectedCardId || isEnteringHub
-                      ? undefined
-                      : () => onClickCard(option.id)
-                  }
-                />
+                {item.kind === 'autofill' ? (
+                  <AutofillCard
+                    card={item.card}
+                    expanded={isSelected}
+                    detailsOpen={isSelected && detailsOpen}
+                    locked={locked}
+                    onClick={
+                      locked ? undefined : () => onOpenCardDetails(item.id)
+                    }
+                  />
+                ) : (
+                  <HubCard
+                    cardId={item.id}
+                    locked={locked}
+                    onHide={onHide}
+                    onClick={locked ? undefined : () => onClickCard(item.id)}
+                  />
+                )}
               </StackItem>
             )
           })}
         </CardStack>
       </Column>
-      {isRewardsCardVerified ? (
-        <RewardsCardDetails
-          title={selectedCardTitle}
+      {selectedAutofillCard && selectedAutofillCard.kind === 'autofill' && (
+        <AutofillCardDetails
           visible={detailsOpen}
           slotRef={detailsSlotRef}
           onBack={onBackFromDetails}
         />
+      )}
+      {isRewardsCardVerified ? (
+        <RewardsCardDetails
+          title={selectedCardTitle}
+          visible={walletDetailsOpen}
+          slotRef={selectedAutofillCard ? null : detailsSlotRef}
+          onBack={onBackFromDetails}
+        />
       ) : (
         <VerifyRewardsCard
-          visible={detailsOpen}
-          slotRef={detailsSlotRef}
+          visible={walletDetailsOpen}
+          slotRef={selectedAutofillCard ? null : detailsSlotRef}
           onBack={onBackFromDetails}
         />
       )}
