@@ -17,18 +17,22 @@ export const CreateSiteOrigin = (props: Props) => {
     return <span>{getLocale(S.BRAVE_WALLET_PANEL_TITLE)}</span>
   }
 
-  if (originInfo.eTldPlusOne) {
-    const [before, after] = originInfo.originSpec.split(originInfo.eTldPlusOne)
-    // Will inherit styling from parent container
-    return (
-      <span>
-        {before}
-        <span style={{ fontWeight: 600 }}>{originInfo.eTldPlusOne}</span>
-        {after}
-      </span>
-    )
+  const { originSpec, eTldPlusOne } = originInfo
+  // The eTLD+1 is the host's suffix, so bold its last occurrence; it may also
+  // appear earlier in the host (e.g. app.example.com.example.com).
+  const index = eTldPlusOne ? originSpec.lastIndexOf(eTldPlusOne) : -1
+  if (index === -1) {
+    return <span>{originSpec}</span>
   }
-  return <span>{originInfo.originSpec}</span>
+
+  // Will inherit styling from parent container
+  return (
+    <span>
+      {originSpec.slice(0, index)}
+      <span style={{ fontWeight: 600 }}>{eTldPlusOne}</span>
+      {originSpec.slice(index + eTldPlusOne.length)}
+    </span>
+  )
 }
 
 export const SiteOrigin = CreateSiteOrigin
