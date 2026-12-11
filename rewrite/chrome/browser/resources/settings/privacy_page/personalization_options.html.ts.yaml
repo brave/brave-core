@@ -1,0 +1,56 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Import `ChromeSigninUserChoice` only where the template uses it.
+
+      The sign-in choice it serves is left to Google Chrome builds below.
+    regex:
+      re_pattern:
+        '// <if expr="not is_chromeos">(\nimport \{ChromeSigninUserChoice\})'
+      replace: '// <if expr="_google_chrome and not is_chromeos">\1'
+
+  - description: |-
+      Keep the Chrome sign-in choice and sign-in toggle to Google Chrome builds.
+
+      Brave doesn't offer signing in to the browser with a Google account.
+    regex:
+      re_pattern:
+        '(<!--_html_template_start_-->\n)(<if expr="not is_chromeos">\n<div
+        id="chromeSigninUserChoiceSetting".*?</if><!-- not chromeos -->\n)'
+      re_flags: [DOTALL]
+      replace: '\1<if expr="_google_chrome">\n\2</if>\n'
+
+  - description: |-
+      Keep the URL-keyed anonymised data collection toggle to Google Chrome builds.
+
+      Brave doesn't collect URL-keyed data.
+    regex:
+      re_pattern:
+        '(<settings-toggle-button
+        id="urlCollectionToggle".*?</settings-toggle-button>\n)'
+      re_flags: [DOTALL]
+      replace: '<if expr="_google_chrome">\n\1</if>\n'
+
+  - description: |-
+      Keep the search suggestions toggle to Google Chrome builds.
+
+      Brave settings show search suggestions with the search engine settings.
+    regex:
+      re_pattern:
+        '(\$\{this\.showSearchSuggestToggle_\(\) \? html`.*?` : ''''\}\n)'
+      re_flags: [DOTALL]
+      replace: '<if expr="_google_chrome">\n\1</if><!-- _google_chrome -->\n'
+
+  - description: |-
+      Keep the sign-out and restart dialogs and toasts to Google Chrome builds.
+
+      They serve the sign-in and metrics controls Brave leaves out above.
+    regex:
+      re_pattern:
+        '(\$\{this\.showSignoutDialog_ \?.*?)(<!--_html_template_end_-->)'
+      re_flags: [DOTALL]
+      replace: '<if expr="_google_chrome">\n\1</if>\n\2'
