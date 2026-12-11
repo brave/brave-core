@@ -481,7 +481,7 @@ const CONVERSATION_ID_CONTROL = {
 const meta: Meta<CustomArgs> = {
   title: 'AI Chat/Conversation',
   parameters: {
-    layout: 'centered',
+    layout: 'fullscreen',
   },
   argTypes: {
     ...InferControlsFromArgs(args),
@@ -988,6 +988,21 @@ export const _FullPageWithGenerationStatus = {
     generatingConversationId: CONVERSATIONS[0].uuid,
     completedNotViewedConversationId: CONVERSATIONS[2].uuid,
     awaitingUserInputConversationId: CONVERSATIONS[1].uuid,
+  },
+}
+
+// Simulates the Android full page. The viewport is narrowed so that
+// `useIsSmall` (max-width: 1024px) is true alongside `isMobile`.
+export const _FullPageMobile = {
+  ..._FullPage,
+  args: {
+    ..._FullPage.args,
+    isMobile: true,
+  },
+  parameters: {
+    viewport: {
+      defaultViewport: 'mobile2',
+    },
   },
 }
 

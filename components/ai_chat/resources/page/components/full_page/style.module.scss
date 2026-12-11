@@ -4,8 +4,6 @@
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
 .fullscreen {
-  --top-padding: 6px;
-
   display: flex;
   overflow: hidden;
   width: 100%;
@@ -15,9 +13,8 @@
 }
 
 .mobile {
-  --top-padding: 0;
-
   & .content {
+    border: none;
     border-radius: 0;
     margin: 0;
   }
@@ -28,20 +25,49 @@
 }
 
 .content {
-  border-radius: var(--leo-radius-xl) var(--leo-radius-m) var(--leo-radius-m)
-    var(--leo-radius-xl);
+  border: 1px solid var(--leo-color-divider-faint);
+  border-radius: var(--leo-radius-m);
   flex: 1 1 0%;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
+  // Keep z-indexes inside the conversation (e.g. the sticky progress bubble)
+  // from stacking above the sidebar drawer and its scrim.
+  isolation: isolate;
   background: var(--leo-color-container-background);
-  margin: 6px 6px 6px 0;
+  margin: var(--leo-spacing-m) var(--leo-spacing-m) var(--leo-spacing-m) 0;
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  background: var(--leo-color-dialogs-scrim-background);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+
+  &.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  &.animated {
+    transition:
+      opacity 200ms cubic-bezier(0.77, 0, 0.175, 1),
+      visibility 200ms allow-discrete;
+  }
+
+  &.animated.open {
+    transition-duration: 200ms, 0s;
+  }
 }
 
 .aside {
-  --navigation-width: 340px;
+  --navigation-width: 320px;
   --animation-duration: 200ms;
   width: 0;
   opacity: 0;
@@ -49,7 +75,6 @@
   height: 100%;
   overflow: hidden;
   background: var(--leo-color-page-background);
-  padding-top: var(--top-padding);
 
   &.open {
     width: var(--navigation-width);
@@ -64,7 +89,17 @@
       visibility var(--animation-duration) allow-discrete;
   }
 
+  // Become visible right away when opening so the filter input can take focus
+  // on the first frame, and only hide once the closing animation ends.
+  &.animated.open {
+    transition-duration:
+      var(--animation-duration), var(--animation-duration), 0s;
+  }
+
   @media (max-width: 1024px) {
+    // Cap the drawer width on wider narrow viewports while leaving at least
+    // 52px of the page visible on small screens.
+    --navigation-width: min(360px, calc(100vw - 52px));
     position: fixed;
     z-index: 2;
     box-shadow:
@@ -87,20 +122,35 @@
 }
 
 .left {
-  min-width: 52px;
+  --rail-width: 52px;
+  min-width: var(--rail-width);
 }
 
-.controls {
+.rail {
   position: absolute;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 16px;
   top: 0;
   left: 0;
+  bottom: 0;
   z-index: 3;
-  padding-left: 16px;
-  padding-top: calc(20px + var(--top-padding));
+  box-sizing: border-box;
+  width: var(--rail-width);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--leo-spacing-3xl);
+  padding: 22px var(--leo-spacing-xl);
+  background: var(--leo-color-page-background);
   color: var(--leo-color-icon-default);
+}
+
+.railLogo {
+  --leo-icon-size: var(--leo-icon-m);
+}
+
+.railActions {
+  --leo-icon-size: var(--leo-icon-m);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--leo-spacing-xl);
 }

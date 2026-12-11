@@ -6,6 +6,7 @@
 .header {
   padding: var(--leo-spacing-m) var(--leo-spacing-xl);
   background-color: var(--leo-color-page-background);
+  color: var(--leo-color-icon-default);
   display: flex;
   align-items: center;
   justify-content: start;
@@ -14,6 +15,42 @@
   & leo-button {
     flex-grow: 0;
   }
+}
+
+.headerFullPage {
+  --leo-icon-size: var(--leo-icon-m);
+  gap: var(--leo-spacing-xl);
+  padding: 0 var(--leo-spacing-xl);
+  // 46px of content plus the 1px divider, so the divider lines up with the
+  // sidebar's.
+  box-sizing: border-box;
+  min-height: 47px;
+  flex-shrink: 0;
+  background-color: var(--leo-color-container-background);
+  border-bottom: 1px solid var(--leo-color-divider-faint);
+  color: var(--leo-color-icon-default);
+
+  & .actions {
+    --gap: var(--leo-spacing-xl);
+  }
+
+  & .conversationTitle {
+    margin-right: 0;
+  }
+
+  & .conversationTitleText {
+    font: var(--leo-font-default-semibold);
+  }
+}
+
+.navHeader {
+  // Lines the divider up with the full page conversation header's divider:
+  // both sit 8px margin + 47px below the top.
+  box-sizing: border-box;
+  min-height: 48px;
+  margin-top: var(--leo-spacing-m);
+  padding: 0 var(--leo-spacing-xl);
+  border-bottom: 1px solid var(--leo-color-divider-faint);
 }
 
 .actions {

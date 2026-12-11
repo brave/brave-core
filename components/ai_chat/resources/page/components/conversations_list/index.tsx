@@ -485,6 +485,7 @@ export default function ConversationsList(props: ConversationsListProps) {
           {startedNonTemporaryConversations.length > 0 && (
             <Input
               className={styles.filterInput}
+              size='small'
               style={
                 filterText
                   ? ''
