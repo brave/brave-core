@@ -8,15 +8,16 @@
 #include <map>
 #include <optional>
 #include <string>
+#include <utility>
 #include <vector>
 
+#include "base/functional/bind.h"
 #include "base/time/time.h"
 #include "base/types/to_address.h"
 #include "brave/browser/sessions/brave_session_keys.h"
 #include "brave/browser/ui/tabs/public/pinned_tab_reset_utils.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
-#include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/navigation_controller.h"
@@ -105,7 +106,8 @@ bool PinnedTabResetController::HandleCloseTabShortcut() {
   // Pinned tabs without a pinned URL, e.g. not loaded yet, close as usual. A
   // shared pinned tab placeholder resets the tab it stands for instead.
   std::vector<content::WebContents*> contents_to_reset;
-  std::vector<content::WebContents*> contents_to_close;
+  std::vector<tabs::TabHandle> tabs_to_close;
+  bool keeps_placeholder = false;
   for (tabs::TabInterface* tab : selected_tabs) {
     content::WebContents* contents = tab->GetContents();
     const bool is_placeholder = pinned_tab_reset::IsPlaceholder(contents);
@@ -119,14 +121,16 @@ bool PinnedTabResetController::HandleCloseTabShortcut() {
         contents_to_reset.push_back(to_reset);
         continue;
       }
-      // Closing a placeholder would close the tab in every window.
+      // Closing a placeholder would close the tab in every window, so it's
+      // kept even when there's nothing to reset.
       if (is_placeholder) {
+        keeps_placeholder = true;
         continue;
       }
     }
-    contents_to_close.push_back(contents);
+    tabs_to_close.push_back(tab->GetHandle());
   }
-  if (contents_to_reset.empty()) {
+  if (contents_to_reset.empty() && !keeps_placeholder) {
     return false;
   }
 
@@ -147,10 +151,14 @@ bool PinnedTabResetController::HandleCloseTabShortcut() {
   for (content::WebContents* contents : contents_to_reset) {
     ResetToPinnedUrl(contents);
   }
-  for (content::WebContents* contents : contents_to_close) {
-    model->CloseWebContents(contents,
-                            TabCloseTypes::CLOSE_USER_GESTURE |
-                                TabCloseTypes::CLOSE_CREATE_HISTORICAL_TAB);
+  // Closes the rest the way TabStripModel::CloseSelectedTabs() does, which
+  // also confirms deleting the tab groups this empties.
+  if (!tabs_to_close.empty()) {
+    model->ExecuteCloseTabsCommand(
+        base::BindRepeating(
+            [](const std::vector<tabs::TabHandle>& tabs) { return tabs; },
+            std::move(tabs_to_close)),
+        /*delete_groups=*/true);
   }
   return true;
 }
