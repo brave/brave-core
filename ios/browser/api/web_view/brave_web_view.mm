@@ -133,6 +133,14 @@
 namespace {
 ResetConfigurationCallback gDidResetConfigurationCallback;
 
+web::WebStatePolicyDecider::PolicyDecision CancelDecision(NSError* error) {
+  if (error) {
+    return web::WebStatePolicyDecider::PolicyDecision::CancelAndDisplayError(
+        error);
+  }
+  return web::WebStatePolicyDecider::PolicyDecision::Cancel();
+}
+
 class BraveWebViewWebStatePolicyDecider : public web::WebStatePolicyDecider {
  public:
   BraveWebViewWebStatePolicyDecider(web::WebState* web_state,
@@ -158,12 +166,12 @@ class BraveWebViewWebStatePolicyDecider : public web::WebStatePolicyDecider {
       [delegate webView:web_view_
           decidePolicyForBraveNavigationAction:navigationAction
                                decisionHandler:^(
-                                   CWVNavigationActionPolicy policy) {
+                                   CWVNavigationActionPolicy policy,
+                                   NSError* error) {
                                  switch (policy) {
                                    case CWVNavigationActionPolicyCancel:
                                      std::move(block_callback)
-                                         .Run(web::WebStatePolicyDecider::
-                                                  PolicyDecision::Cancel());
+                                         .Run(CancelDecision(error));
                                      break;
                                    case CWVNavigationActionPolicyAllow:
                                      std::move(block_callback)
