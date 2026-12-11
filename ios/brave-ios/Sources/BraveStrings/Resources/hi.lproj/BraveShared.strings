@@ -2626,6 +2626,12 @@
 /* The title of the toggle for user to turn on auto-open keyboard when creating a new tab. */
 "tabs.settings.autoOpenKeyboardTitle" = "कीबोर्ड अपने-आप खोलें";
 
+/* A description next to a toggle which when enabled will allow the user to perform actions with gestures on the toolbar. Describes what gestures the user can perform and what will happen */
+"tabs.settings.enableToolbarGesturesDescription" = "नीचे के टूलबार पर बाएँ या दाएँ स्वाइप करके टैब तेज़ी से बदलें";
+
+/* A title next to a toggle which when enabled will allow the user to perform actions with gestures on the toolbar */
+"tabs.settings.enableToolbarGesturesTitle" = "टूलबार जेस्चर सक्षम करें";
+
 /* The description of the toggle for user to turn on open link in quick view mode. */
 "tabs.settings.openLinkInQuickViewModeDescription" = "Ask Brave और Brave Search से लिंक प्रीव्यू टैब में खोलें";
 
