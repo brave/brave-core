@@ -9,7 +9,6 @@
 #include <memory>
 
 #include "base/memory/raw_ref.h"
-#include "base/memory/weak_ptr.h"
 #include "base/scoped_observation.h"
 #include "brave/browser/ui/peek/public/peek_controller.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
@@ -22,10 +21,6 @@ class PeekView;
 namespace gfx {
 class Rect;
 }  // namespace gfx
-
-namespace tabs {
-class TabInterface;
-}  // namespace tabs
 
 namespace views {
 class Widget;

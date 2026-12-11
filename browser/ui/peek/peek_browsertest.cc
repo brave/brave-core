@@ -24,7 +24,6 @@
 #include "build/build_config.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
@@ -33,8 +32,6 @@
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/input/native_web_keyboard_event.h"
-#include "components/prefs/pref_service.h"
-#include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/browser_context.h"
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/page_navigator.h"
@@ -44,7 +41,6 @@
 #include "content/public/browser/storage_partition.h"
 #include "content/public/browser/storage_partition_config.h"
 #include "content/public/browser/web_contents.h"
-#include "content/public/browser/web_contents_delegate.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
@@ -70,10 +66,8 @@
 #include "ui/gfx/geometry/size.h"
 #include "ui/views/controls/button/image_button.h"
 #include "ui/views/controls/label.h"
-#include "ui/views/focus/focus_manager.h"
 #include "ui/views/test/button_test_api.h"
 #include "ui/views/test/views_test_utils.h"
-#include "ui/views/view_utils.h"
 #include "ui/views/widget/widget.h"
 #include "url/gurl.h"
 #include "url/origin.h"
@@ -193,7 +187,9 @@ class PeekBrowserTest : public InProcessBrowserTest {
   }
 
   // Opens `url` in Peek and waits for it to load.
-  void OpenPeek(const GURL& url) {
+  void OpenPeek(const GURL& url,
+                const base::Location& location = base::Location::Current()) {
+    SCOPED_TRACE(location.ToString());
     content::TestNavigationObserver observer(url);
     observer.StartWatchingNewWebContents();
     ASSERT_TRUE(controller()->Open(*active_contents(), LinkParams(url)));
@@ -201,7 +197,9 @@ class PeekBrowserTest : public InProcessBrowserTest {
     ASSERT_TRUE(controller()->IsShowing());
   }
 
-  void WaitForPeekClosed() {
+  void WaitForPeekClosed(
+      const base::Location& location = base::Location::Current()) {
+    SCOPED_TRACE(location.ToString());
     ASSERT_TRUE(
         base::test::RunUntil([&] { return !controller()->IsShowing(); }));
   }
