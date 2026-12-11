@@ -22,9 +22,14 @@ substitutions:
       IsSetupInProgress isn't accurate in the Brave sync flow, especially for
       the first time setup, so firstSetupInProgress is overridden and extra
       Brave sync status fields are added.
-    add_before_line:
-      line: 'SyncStatusLabels status_labels = GetSyncStatusLabelsForSettings('
-      code: '  AddBraveSyncStatus(sync_status, service, disallowed_by_policy);'
+    regex:
+      re_pattern:
+        '^( *)(SyncStatusLabels status_labels
+        =\s*settings_utils::GetSyncStatusLabelsForPeopleSettings\(profile_\);)'
+      re_flags: [MULTILINE]
+      replace: |-
+        \1AddBraveSyncStatus(sync_status, service, disallowed_by_policy);
+        \1\2
 
   - description: |-
       Never report that the profile needs auth
