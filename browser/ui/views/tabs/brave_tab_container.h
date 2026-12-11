@@ -36,7 +36,6 @@ class BraveTabContainer : public TabContainer,
   METADATA_HEADER(BraveTabContainer, TabContainer)
  public:
   BraveTabContainer(TabContainerController& controller,
-                    TabHoverCardController* hover_card_controller,
                     TabDragPositioningDelegateBase* drag_position_delegate,
                     TabSlotController& tab_slot_controller);
   ~BraveTabContainer() override;
