@@ -428,7 +428,9 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
       brave::CopyLinkWithStrictCleaning(GetBrowser(), link_url);
     }; break;
     case IDC_CONTENT_CONTEXT_FORCE_PASTE: {
-      brave::ForcePasteInWebContents(source_web_contents_);
+      if (CanPasteIntoSourceFrame()) {
+        brave::ForcePasteInWebContents(source_web_contents_);
+      }
     }; break;
 #if BUILDFLAG(ENABLE_TOR)
     case IDC_CONTENT_CONTEXT_OPENLINKTOR:
