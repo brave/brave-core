@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui/top_chrome/webui_contents_wrapper.cc b/chrome/browser/ui/webui/top_chrome/webui_contents_wrapper.cc
-index bee4947bcdc13466619f2be8e250384a4afe4846..ab8e6d8d08f2cf066409dfd9fb1ca8e43f16399a 100644
+index bee4947bcdc13466619f2be8e250384a4afe4846..c8ccd4bdf9cd813b80af882b02fc6244fde2737a 100644
 --- a/chrome/browser/ui/webui/top_chrome/webui_contents_wrapper.cc
 +++ b/chrome/browser/ui/webui/top_chrome/webui_contents_wrapper.cc
 @@ -255,6 +255,17 @@ content::WebContents* WebUIContentsWrapper::AddNewContents(
@@ -9,7 +9,7 @@ index bee4947bcdc13466619f2be8e250384a4afe4846..ab8e6d8d08f2cf066409dfd9fb1ca8e4
 +  if (browser_) {
 +    auto* contents = chrome::AddWebContents(
 +        browser_.get(), source, std::move(new_contents), target_url,
-+        WindowOpenDisposition::kNewPopup, window_features,
++        ui::mojom::WindowOpenDisposition::kNewPopup, window_features,
 +        NavigateParams::WindowAction::kShowWindow, user_gesture);
 +    if (!contents) {
 +      return nullptr;
