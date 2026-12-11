@@ -59,8 +59,7 @@ void BookmarkModelListener::BookmarkNodeMoved(
     size_t new_index) {
   if ([observer_ respondsToSelector:@selector(bookmarkNode:
                                            movedFromParent:toParent:)]) {
-    const bookmarks::BookmarkNode* node =
-        new_parent->children()[new_index].get();
+    const bookmarks::BookmarkNode* node = new_parent->children()[new_index];
 
     IOSBookmarkNode* ios_node = [[IOSBookmarkNode alloc] initWithNode:node
                                                                 model:model_];
