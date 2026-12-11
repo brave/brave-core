@@ -25,8 +25,7 @@ IdentityManager::InitParameters BuildIdentityManagerInitParameters(
   init_params.primary_account_mutator =
       std::make_unique<BravePrimaryAccountMutatorImpl>(
           init_params.account_tracker_service.get(),
-          init_params.primary_account_manager.get(), params->pref_service,
-          params->signin_client);
+          init_params.primary_account_manager.get(), params->pref_service);
 
   return init_params;
 }
