@@ -78,6 +78,11 @@ inline constexpr char kBraveShieldsSettingsVersion[] =
     "brave.shields_settings_version";
 inline constexpr char kDefaultBrowserPromptEnabled[] =
     "brave.default_browser_prompt_enabled";
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_ANDROID)
+// Deprecated 12/2026.
+inline constexpr char kDayZeroExperimentTargetInstall[] =
+    "brave.day_zero_experiment.target_install";
+#endif
 
 #if BUILDFLAG(ENABLE_WEB_DISCOVERY)
 inline constexpr char kWebDiscoveryEnabled[] = "brave.web_discovery_enabled";

@@ -16,7 +16,6 @@ android_library("java") {
   deps = [
     ":java_resources",
     "//base:base_java",
-    "//brave/android/java/org/chromium/chrome/browser/day_zero:java",
     "//brave/android/nala:java_resources",
     "//brave/build/android:android_brave_strings_grd",
     "//brave/components/browser_ui/widget/android:java",
@@ -112,7 +111,6 @@ robolectric_library("junit") {
 
   deps = [
     ":java",
-    "//brave/android/java/org/chromium/chrome/browser/day_zero:java",
     "//chrome/android/junit:chrome_junit_tests_helper",
     "//chrome/browser/ui/android/toolbar:adaptive_features_java",
     "//components/browser_ui/widget/android:java",

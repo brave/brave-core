@@ -17,6 +17,7 @@ source_set("new_user_features") {
 
   deps = [
     "//base",
+    "//brave/browser:brave_browser_features",
     "//brave/browser/brave_stats:first_run_util",
     "//brave/components/ai_chat/core/common/buildflags",
     "//components/prefs",
@@ -24,6 +25,20 @@ source_set("new_user_features") {
 
   if (enable_ai_chat) {
     deps += [ "//brave/components/ai_chat/core/common" ]
+  }
+}
+
+if (is_android) {
+  source_set("android_helper") {
+    sources = [ "new_user_features_helper_android.cc" ]
+    deps = [
+      "//base",
+      "//brave/android/java/org/chromium/chrome/browser/new_user_features:jni_headers",
+      "//brave/browser:browser_process",
+      "//brave/components/new_user_features",
+      "//chrome/browser:browser_process",
+      "//components/prefs",
+    ]
   }
 }
 

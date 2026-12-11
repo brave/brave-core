@@ -4,16 +4,20 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import("//build/config/android/rules.gni")
+import("//third_party/jni_zero/jni_zero.gni")
 
-# Kept out of chrome_java so that targets chrome_java depends on, such as
-# //brave/browser/quick_search_engines/android:java, can read the Day Zero
-# variant without a dependency cycle.
 android_library("java") {
-  sources = [ "DayZeroHelper.java" ]
+  srcjar_deps = [ ":jni_headers" ]
+  sources = [ "NewUserFeaturesHelper.java" ]
   deps = [
     "//base:base_java",
+    "//base:base_shared_preferences_java",
     "//build/android:build_java",
     "//chrome/browser/preferences:java",
     "//third_party/jni_zero:jni_zero_java",
   ]
+}
+
+generate_jni("jni_headers") {
+  sources = [ "NewUserFeaturesHelper.java" ]
 }

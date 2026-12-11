@@ -98,10 +98,6 @@ class AIChatAgentProfileManager;
 #endif
 }  // namespace ai_chat
 
-#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_ANDROID)
-class DayZeroBrowserUIExptManager;
-#endif
-
 class BraveBrowserProcessImpl : public BraveBrowserProcess,
                                 public BrowserProcessImpl {
  public:
@@ -241,11 +237,6 @@ class BraveBrowserProcessImpl : public BraveBrowserProcess,
 
   std::unique_ptr<new_user_features::NewUserFeaturesManagerImpl>
       new_user_features_manager_;
-
-#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_ANDROID)
-  std::unique_ptr<DayZeroBrowserUIExptManager>
-      day_zero_browser_ui_expt_manager_;
-#endif
 
 #if BUILDFLAG(ENABLE_BRAVE_AI_CHAT_AGENT_PROFILE)
   std::unique_ptr<ai_chat::AIChatAgentProfileManager>

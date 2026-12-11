@@ -9,12 +9,13 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.widget.ImageView;
 
+import org.chromium.base.BraveFeatureList;
 import org.chromium.base.BravePreferenceKeys;
 import org.chromium.base.ContextUtils;
 import org.chromium.brave.browser.custom_search_engines.CustomSearchEnginesManager;
 import org.chromium.brave.browser.quick_search_engines.R;
 import org.chromium.brave.browser.quick_search_engines.settings.QuickSearchEnginesModel;
-import org.chromium.chrome.browser.day_zero.DayZeroHelper;
+import org.chromium.chrome.browser.new_user_features.NewUserFeaturesHelper;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.regional_capabilities.RegionalCapabilitiesServiceFactory;
@@ -162,15 +163,12 @@ public class QuickSearchEnginesUtil {
 
         // Handle YouTube search engine and save preferences
         handleYtSearchEngine(searchEnginesMap);
-        if (isFirstRun && isVariantB()) {
+        if (isFirstRun
+                && NewUserFeaturesHelper.isFeatureEnabled(BraveFeatureList.QUICK_SEARCH_LITE)) {
             applyFirstRunVariantBSelection(searchEnginesMap);
         }
         saveSearchEnginesIntoPref(searchEnginesMap);
         return searchEnginesMap;
-    }
-
-    private static boolean isVariantB() {
-        return DayZeroHelper.DAY_ZERO_VARIANT_B.equals(DayZeroHelper.getDayZeroVariant());
     }
 
     /** Gets sorted and filtered list of template URLs */
