@@ -63,3 +63,52 @@ or a count, are allowed. Validate them. In a Mojo method, reject bad input with
 asynchronous) followed by an immediate `return`. In other bridges, ignore the
 call. NEVER use `CHECK()` on input from untrusted content, because a compromised
 renderer could then crash the browser.
+
+<a id="SEC-002"></a>
+
+## ✅ Pair Connection-Blocking CSP With `Connection-Allowlist`
+
+**Whenever a Content Security Policy is meant to stop a document from making
+network connections, the response MUST also send a `Connection-Allowlist` header
+with `redirects=block;webrtc=block`.**
+
+CSP directives such as `default-src 'none'`, `connect-src 'none'`, `img-src`,
+`font-src`, `media-src`, `frame-src`, `worker-src`, and `form-action 'none'`
+restrict where subresources load from, but they do not govern WebRTC. A page
+restricted to `connect-src 'none'` can still open an `RTCPeerConnection` and
+exfiltrate data through ICE candidates. CSP also has no general control over
+navigations or popups to arbitrary origins. `Connection-Allowlist` limits the
+destinations of all connections, including WebRTC, navigations, popups,
+WebSockets, WebTransport, and redirects.
+
+Keep the CSP. `Connection-Allowlist` only limits destinations; CSP still
+provides script-execution limits, `frame-ancestors`, `sandbox`, and per-type
+blocks of same-origin loads such as `frame-src 'none'`.
+
+```text
+# ❌ WRONG - WebRTC and navigations remain open
+Content-Security-Policy: default-src 'none'; connect-src 'none'; ...
+
+# ✅ CORRECT
+Content-Security-Policy: default-src 'none'; connect-src 'none'; ...
+Connection-Allowlist: (response-origin);redirects=block;webrtc=block
+```
+
+List every origin the CSP permits loads from, or the document breaks.
+`response-origin` matches the document's own origin. Add other origins as URL
+patterns, for example `(response-origin "https://resources")`. Local schemes
+(`data:`, `blob:`, `about:`, `filesystem:`) are always allowed. An empty list
+`()` blocks everything and is only appripriate if the document loads nothing
+over a non-local scheme.
+
+`redirects=block` and `webrtc=block` are the defaults, but spell them out so the
+intent is explicit and survives changes to the defaults.
+
+This applies to documents served by a service worker too: set the header on the
+synthesized `Response` alongside its CSP.
+
+At the moment, `WebUIDataSource` has no API for setting arbitrary response
+headers, so WebUI served through it may need a `chromium_src` override or patch
+(for example, an `OverrideConnectionAllowlist()` modeled on
+`OverrideCrossOriginOpenerPolicy()`) before it can send `Connection-Allowlist`.
+The absence of this API is not a reason to violate this best-practice.
