@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_page_handler_unittest.cc b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_page_handler_unittest.cc
-index bce57fa3fdb3c3d6d238fe318835940e6bb10023..19219823f785a069090b5ca40444c0626d64c2da 100644
+index c750a9bbd88e306c0f01d6423cbfd854e4c66d87..95f5e3fbb595f1c08a1da9e4328d493f4ff8e13b 100644
 --- a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_page_handler_unittest.cc
 +++ b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_page_handler_unittest.cc
-@@ -193,6 +193,7 @@ class MockPage : public side_panel::mojom::CustomizeChromePage {
+@@ -192,6 +192,7 @@ class MockPage : public side_panel::mojom::CustomizeChromePage {
         side_panel::mojom::ManagementNoticeStatePtr management_notice_state));
  
    mojo::Receiver<side_panel::mojom::CustomizeChromePage> receiver_{this};

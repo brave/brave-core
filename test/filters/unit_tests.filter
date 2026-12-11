@@ -5,6 +5,7 @@
 ## why the filter is required and create an associated tracking issue.
 ##
 
+# #google-groups-disabled
 # GoogleGroupsManagerFactory is permanently disabled in chromium_src
 # (BuildServiceInstanceForBrowserContext/RegisterProfilePrefs are no-ops), so
 # the real GoogleGroupsManager these fixtures construct via a custom
@@ -14,28 +15,47 @@
 -AiOverlayDialogPageHandlerTest.*
 -GeicEnablingTest.GoogleGroupsFilterEnablesOnlyMatchingProfile
 
+# #pdf-infobar-disabled
 # Tests assume kPdfInfoBar is enabled; we disable it.
 -PdfInfoBarControllerTest.*
 
+# #geic-disabled
 # Test assumes kGeic is enabled by default; we disable it.
 -GeicEnablingTest.DefaultState
 
+# #no-glic
 # Brave doesn't ship Glic: `GlicGlobalEnabling::IsEnabledByGlobalCriteria()`
-# always fails, so these tests, which expect Glic enabled once `kGlic` is, fail.
+# always fails, so these tests, which expect Glic enabled once `kGlic` is,
+# invoke it from Skills, or set up a `GlicUnitTestEnvironment` (which crashes
+# signing in for Glic), fail.
 -*Glic*
+-SkillsUiTabControllerV2Test.SendPrompt_*Conversation*
+-TabStripActionContainerActivityHubLegacyIconsTest.*
+-TabStripActionContainerTest.LegacySecondaryButtonDefaultIconAndTooltip
+-TabUnderlineControllerTest.*
 
+# #personal-context-disabled
+# These tests fail because we disable the kPersonalContext feature, which
+# prevents PersonalContextService from being created, and LaunchpadService
+# depends on it.
+-LaunchpadServiceFactoryTest.CreatesServiceWithFlagEnabled
+
+# #no-tpm
 # These tests won't work without TPM hardware
 -TPMMetricsProviderTest.GetMetricsFullName
 -TpmIdentifierTest.TpmTest
 
+# #refresh-tokens-not-loaded
 # These tests fail because of the following CHECK in identity_test_utils.cc:
 # identity_manager->AreRefreshTokensLoaded()
+-ActionAppMenuManagerTest.OtherDeviceTabsSubmenu*
 -All/AppMenuModelSigninPromoTest.SignedIn/*
 -All/CanOfferSigninWithSigninToSyncFeatureTest.*
 -All/ContextualCueingHelperResponseCodeTest.Committed404Page/*
 -All/GlicEnablingAutoOpenForPdfTest.*
 -All/GlicEnablingContextMenuTest.ExpectedBehavior/*
 -AppMenuModelTest.ProfileSyncBookmarkLimitExceededErrorHiddenTest_*
+-BrowsingHistoryHandlerTest.GetInitialIdentityStateAndUpdates
 -BrowsingHistoryHandlerTest.RequestAccountInfo
 -BrowsingHistoryHandlerTest.SendsUpdatedInfoOnAccountChange
 -CanOfferSigninTest.*
@@ -43,13 +63,14 @@
 -GlicEnablingAnchorEntryPointTestBase.*
 -GlicEnablingCombinedObserverTest.*
 -GlicEnablingGeicPolicyTest.*
+-GlicEnablingProfileReadyStateTestBase.*
 -GlicEnablingTrustFirstOnboardingTest.*
 -GlicMediaIntegrationTest.*
 -GlicMetricsFeaturesEnabledTest.*
 -GlicMetricsTest.*
 -GlicMetricsTrustFirstOnboardingTest.*
--GlicEnablingProfileReadyStateTestBase.*
 -GlicSplitButtonControllerTest.*
+-ManagedUserProfileNoticeHandlerTestBase.OnProfileAttributesChanged
 -MultistepFilterServiceFactoryTest.*
 -OrganizerPanelControllerTest.CrossDeviceTabsMetricsRequireFeatureAndSignIn
 -OrganizerPanelControllerTest.IncognitoSkipsRecentlyClosedAndCrossDeviceMetrics
@@ -58,6 +79,7 @@
 -SigninUiUtilTest.*
 -SkillsUiTabController*Test.*_CallsInvoke*
 -SkillsUiTabController*Test.InvokeSkill_*
+-SkillsUiTabController*Test.ShowDialog_*
 -TabStripActionContainerActivityHubTest.*
 -TabStripActionContainerTest.Glic*
 -TabStripActionContainerTest.SeparatorVisibilityFollowsGlicButton
@@ -66,13 +88,22 @@
 -WhatsNewHandlerTest.NoReloadOnSignoutWithoutCrossDeviceSigninPromo
 -WhatsNewHandlerTest.ReloadsOnSignoutWithCrossDeviceSigninPromo
 
-# These tests fail because we don't use kChromeUINewTabPageThirdPartyURL
+# #no-third-party-ntp
+# These tests fail because we don't use kChromeUINewTabPageThirdPartyURL. With
+# a default search engine other than Google, search::GetNewTabPageURL() isn't
+# chrome://new-tab-page either, so NtpRendererKeepAlive never sees the WebUI NTP
+# as active.
 -All/PermissionSubscriptionGeolocationTest.SubscribeUnsubscribeForNewTabPage/*
 -BrowserInstantControllerTest.LooksUpTabListLazily
 -BrowserInstantControllerTest.ReloadsRemoteNtpInInstantProcess
 -BrowserInstantControllerTest.ReloadsWebUiNtpTabsOnDefaultSearchProviderChange
 -BrowserInstantControllerTest.SkipsTabsWithoutWebContents
+-NtpRendererKeepAliveTest.HostReplacementIdempotencyAndMultiProfile
+-NtpRendererKeepAliveTest.LifecycleAndShutdownGuards
+-NtpRendererKeepAliveTest.MemoryPressureBoundaries
+-NtpRendererKeepAliveTest.PolicyDseAndExtensionNtpOverrides
 
+# #webstore-url-empty-verify
 # These tests fail because:
 # 1. UPDATER_DEV_ENDPOINT is empty which leads to
 # 2. BraveExtensionsClient having webstore_update_url_ as an empty GURL;
@@ -86,53 +117,107 @@
 -MV2/ExtensionProtocolsTest.MetadataFolder/0
 -MV3/ExtensionProtocolsTest.MetadataFolder/0
 
+# #webstore-url-empty-sync
 # These tests fail because sync_helper::IsSyncable(extension) returns false
 # due to UPDATER_DEV_ENDPOINT being empty and not matching expected store URL.
 -ExtensionSyncServiceCustomGalleryTest.ProcessSyncDataDeferredEnable
 -ExtensionSyncServiceCustomGalleryTest.ProcessSyncDataPermissionApproval
 -ExtensionSyncServiceTest.AccountExtensionTypeChangesWithSync
 
+# #hide-web-store-icon
 # These tests fail because we set kHideWebStoreIcon's default value to true,
 # so TopSites never includes the Web Store prepopulated page the tests expect.
 -TopSitesFactoryTest.Desktop_GoogleDSE_ContainsWebStore
 -TopSitesFactoryTest.Desktop_NotGoogleDSE_ContainsWebStore
 
+# #brave-content-settings-names
 # This test fails because BRAVE_FINGERPRINTING_V2 and BRAVE_HTTPS_UPGRADE don't
 # have readable names and aren't in the test's list of types that are expected
 # to have no name.
 -SafetyHubHandlerTest.RevokeAllContentSettingTypes
 
+# #lens-overlay-disabled
 # This test fails because we disable LensOverlay, which is one of the sidepanel
 # actions the test expects to find.
+# Lens is disabled
 -CustomizeToolbarHandlerTest.ActionsUpdatedOnVisibilityChange
 -CustomizeToolbarHandlerTest.ListActions
+-RenderViewContextMenuPrefsTest.GlicShareImageEligibility
 
+# #brave-branding
 # These tests fail because the message they check has Brave intead of Google (or
 # the url they check uses a brave: scheme when a chrome: scheme is expected).
+# This test fails because zoom_level.display_name is "(Brave error pages)"
+# These tests fail because it's expected that the generated tabs have
+# suggestions like "Ask Google about this tab", whereas our results have
+# suggestions like "Ask Brave about this tab"
+# These tests fail because they expect Chrome's app menu search placeholder,
+# which reads "Search Brave features and actions" with Brave's strings.
+# These tests fail because they expect "Google Password Manager" to appear in
+# the subtitle, but instead "Brave Password Manager" appears there
+-ActionAppMenuWithSearchTest.SearchBarEnabledWithFeatureFlag
+-ActionChipGeneratorTest.*
+-ActionChipGeneratorTests/*.*/*
+-AppMenuSearchBarViewTest.InitialProperties
 -AutofillAiImportDataBubbleViewTest.WalletSubtitleBrandedWhenNoticeStringIdIsBranded
 -CookieBrowsingDataCounterUtilsTest.CookieCounterResult
 -GeminiDisclosureTest.*
 -GoogleChromeSchemeUtilTest.ExtractGoogleChromeSchemeInnerUrl
 -GoogleChromeSchemeUtilTest.StripGoogleChromeScheme
+-RemoteActorCredentialSharingActorBrandingTest.PlumbsActorBrandingAndAgentParameters/GeminiDefault
+-RemoteActorCredentialSharingImplTest.SearchOriginPlumbsSearchBrandingAndAgentParameters
+-RemoteActorSelectionDialogControllerTest.Properties*
+-RemoteActorSelectionDialogControllerTest.SetActorNameAndLearnMoreUrlOverrideDefaults
 -SearchboxHandlerPecApiTest.GetPlaceholderConfig_*
+-SiteSettingsHandlerTest.ZoomLevels
 -TemplateURLServiceTest.DefaultSearchProviderKeywordConflictReentrancy
 -TemplateURLServiceTest.RepairPrepopulatedSearchEngines
 -TemplateURLServiceTest.RepairStarterPackEngines
 -UrlUtilTest.ValidateGoogleChromeSchemeUrls
 
+# #brave-search-engines
 # This test fails because we have different than expected default number of
 # prepopulated search engines
 -TemplateURLServiceTest.TemplateURLCountsOnStartupHistogram
 
+# #default-search-not-google
+# These tests fail because the default search engine is Brave instead of Google:
+# Context Hub builds no search URLs for its references, and the search override
+# dialog tests expect Google as the previous engine and Google's prepopulated
+# engines. The Google Search prompt endpoint is only available with Google as
+# the default engine.
+-All/SearchOverriddenParamsProvidersOffTheRecordUnitTest.GetExtensionControllingSearch_MultipleSearchProvidingExtensions/*
+-All/SearchOverriddenParamsProvidersUnitTest.GetExtensionControllingSearch/*
+-ContextHubServiceTest.GenerateFirstPartyAutoTodos_SearchQueryReferences
+-ExtensionControllingSearchExplicitChoiceParamsUnitTest.*
+-GoogleSearchPromptEndpointWithProfileTest.IsAvailableChecksFeatureAndContextSharingSetting
+-ProfileResetterTest.ResetDefaultSearchEngineRemovesEditedEnginesFromOtherRegions
+
+# #no-pinned-toolbar-container
 # These tests crash because pinned_toolbar_actions_container_ in
 # BraveToolbarView is set to nullptr
 -PinnedToolbarActionsContainerTest.*
 
+# #no-signin-promos
 # Disabling signin promo tests as Brave does not support them.
+# These tests fail because we don't show the history sync promo
 -AccountAwareSignInPromoDelegateTest.*
+-BrowsingHistoryHandlerHistorySyncPromoTest.ShouldShowHistoryPageHistorySyncPromo*/*
 -ShowSigninPromoTest*.*
 -SigninPromoTabHelperTest.*
 
+# #no-avatar-promos
+# These tests expect an avatar button promo, which Brave never computes
+# (rewrite/chrome/browser/signin/signin_promo_util.cc.yaml).
+-ComputeProfileMenuAvatarButtonPromoInfoParamTest.BatchUploadPromoDisallowedFallsThroughToHistorySync/*
+-ComputeProfileMenuAvatarButtonPromoInfoParamTest.BatchUploadPromoNotShownIfSubsetUploaded/*
+-ComputeProfileMenuAvatarButtonPromoInfoParamTest.DisallowBatchUploadPromos/*
+-ComputeProfileMenuAvatarButtonPromoInfoParamTest.DisallowBatchUploadPromosWhenSubsetUploaded/*
+-ComputeProfileMenuAvatarButtonPromoInfoParamTest.OnlySigninPromoIfNotSignedIn/*
+-ComputeProfileMenuAvatarButtonPromoInfoParamTest.PromoWhenRequirementsForPromoSet/*
+-ComputeProfileMenuAvatarButtonPromoInfoSignInPromoTest.SigninPromoWhenSignedOut
+
+# #pref-registrar-shutdown-crash
 # This test crashes due to invalid memory access as described in the comment in
 # PrefChangeRegistrar::~PrefChangeRegistrar:
 # // If you see an invalid memory access in this destructor, this
@@ -143,6 +228,7 @@
 # kWidevineEnabled. This needs further investigation.
 -ExtensionWebRequestTest.BrowserContextShutdown
 
+# #mailto-fast-path-removed
 # We comment out upstream's mailto fast path in GetBlockState(), which returned
 # DONT_BLOCK before the policy and per-origin preference checks ran, so mailto
 # now returns UNKNOWN and the kAllowedDefaultMail bucket is never recorded.
@@ -151,10 +237,12 @@
 # BraveExternalProtocolHandlerTest (//brave/browser/external_protocol).
 -ExternalProtocolHandlerTest.TestGetBlockStateDefaultDontBlock
 
+# #search-choice-disabled
 # These tests fail because we stub search_engines::IsChoiceScreenFlagEnabled to
 # always return false
 -SearchEngineChoiceDialogServiceTest.*
 
+# #cookie-controls-icon-disabled
 # These tests DCHECK in CookieControlsBubbleCoordinator::ShowBubble
 # because we circumvent creation of CookieControlsIconView
 # in PageActionIconController
@@ -162,6 +250,7 @@
 -SearchEngineListCountryOverrideParametrizedTest.CheckNumberOfSearchEngines/BelgiumSearchEngineList
 -SearchEngineListCountryOverrideParametrizedTest.CheckNumberOfSearchEngines/DefaultSearchEngineList
 
+# #optimization-guide-hints
 # These tests crash or fail because we have kOptimizationHints feature disabled,
 # which causes OptimizationGuideKeyedServiceFactory::GetForProfile return a
 # nullptr.
@@ -176,23 +265,26 @@
 -AIWriterTest.*
 -AIWriterWithFeatureConfigTest.*
 -ActorSitePolicyTest.*
+-All/AISummarizerSpeedPreferenceParamsTest.*/*
 -All/ChangePasswordFormFinderTest.*/*
 -All/IndigoPageActionControllerGeicTest.*/*
 -All/IndigoPageActionControllerTest.*/*
+-All/PasswordChangeDelegateImplTest.*
 -ChangePasswordFormFinderTest.*
 -ChromeComposeClientTest.*
 -ComposeEnablingTest.*
 -ComposePopupAutofillDriverTest.*
 -ContentAnnotatorServiceFactoryTest.CreatesServiceWithFlagEnabled
 -ContentAnnotatorTabHelperTest.PropagatesLanguageEvent
+-ContextHubPageHandlerFaviconColorTest.*
 -ContextHubPageHandlerTest.*
--ContextHubPageHandlerTopicsExportTest.GenerateTopicsFeedbackBundle
+-ContextHubPageHandlerTopicsExportTest.*
 -ContextHubServiceFactoryTest.CreatesDatabaseStorageWhenMemoryBanksDisabled
 -ContextHubServiceFactoryTest.CreatesServiceWithDatabaseMemoryBankWhenFlagEnabled
 -ContextHubServiceFactoryTest.CreatesServiceWithFlagEnabled
 -ContextHubServiceFactoryTest.CreatesServiceWithMemoryBankWhenFlagEnabled
--ContextHubServiceFactoryTest.CreatesServiceWithoutMemoryBankWhenFlagDisabled
 -ContextHubServiceFactoryTest.CreatesServiceWithTabContextSyncMemoryBankWhenFlagEnabled
+-ContextHubServiceFactoryTest.CreatesServiceWithoutMemoryBankWhenFlagDisabled
 -ContextHubServiceFactoryTest.DeleteDatabaseWhenFeaturesDisabled
 -ContextHubServiceFactoryTest.FallsBackToNoOpWhenTabContextSyncServiceMissing
 -ContextHubTabProviderDesktopTest.RemoveGroupFromTabstripIfOpen_ClosesTabs
@@ -203,6 +295,7 @@
 -DictationPageEligibilityTest.NoHintStatus
 -DictationPageEligibilityTest.RegistersOptimizationTypeOnInit
 -DictationPageEligibilityTest.SkipsRegistrationWhileDisabledByPolicy
+-DictationPageEligibilityTest.WebUIUrlAllowsPageContext
 -DigitalIdentityLowRiskOriginsTest.*
 -ExecutionEngineUrlGatingTest.AllowIfDecisionUnknown
 -ExecutionEngineUrlGatingTest.AllowIfNotBlocked
@@ -225,28 +318,49 @@
 -LoginStateCheckerTest.*
 -ModelQualityLogsUploaderTest.TotalFlowTimeIsRecorded
 -NotificationContentDetectionServiceFactoryTest.DisabledForAndroidArmAndLowEndDevices
--PasswordChangeDelegateImplTest.*
 -PersistentNotificationHandlerWithNotificationContentDetectionAndLoggingTest.ReportNotificationAsSafe
 -PersistentNotificationHandlerWithNotificationContentDetectionAndLoggingTest.ReportUnwarnedNotificationAsSpam
 -PersistentNotificationHandlerWithNotificationContentDetectionAndLoggingTest.ReportWarnedNotificationAsSpam
 -QuickAnswersToolTest.*
+-ReadAloudServiceMediaSessionTest.*
+-ReadAloudServiceTest.*
 -TtcMesClientTest.DiscardsAudioChunkWithPartialTrailingSample
 -TtcMesClientTest.ForwardsEmptyAudioChunk
 -TtcMesClientTest.ForwardsServerError
 -TtcMesClientTest.ForwardsWellFormedAudioChunkAsSamples
 -TtcMesClientTest.ReportsOutOfRangeServerErrorAsUnknown
+-VoicePreviewControllerTest.*
 -WallpaperSearchHandlerTest.*
 
+# #optimization-guide-execution
+# These tests fail because we disable kOptimizationGuideModelExecution, so
+# ModelSubscriber::CanCreateSession() always reports the on-device model as
+# unavailable.
+-ContextHubServiceEmbeddingsTest.DeleteEntries_DropsInFlightImageCaptionJob
+-ContextHubServiceEmbeddingsTest.SaveImage_EmptyMetadataWithOnDeviceCaption_StoresCaptionPassageEmbedding
+-ContextHubServiceEmbeddingsTest.SaveImage_ModelBecomesPendingAssetsDuringFetch_FallsBackWithoutBlockingQueue
+-ContextHubServiceEmbeddingsTest.SaveImage_WithOnDeviceCaption_StoresCombinedPassageEmbedding
+-ContextHubServiceEmbeddingsTest.UpdateImageAnnotations_DuringImageCaptionJob_DropsStaleCaptionResult
+-ImageCaptionJobTest.*
+
+# #translation-api-disabled
+# This test fails because we disable blink::features::kTranslationAPI, and it
+# asserts that the feature is enabled by default.
+-TranslationManagerImplBindingTest.BindingNotAllowedWhenFeatureUsesDefault
+
+# #brave-colors-material
 # These tests fail because we don't use upstream's material colors.
 -MaterialNewTabPageColorMixerTest.*
 -MaterialTabStripColorMixerTest.*
 
+# #grayscale-baseline-theme
 # These tests fail because BraveThemeService::GetIsGrayscale() intentionally
 # returns true whenever ThemeService::GetIsBaseline() is true (we replace the
 # baseline palette with grayscale), so key.user_color_source resolves to
 # kGrayscale instead of the kBaseline the tests expect for the non-system,
-# non-device-theme cases, and DevTools' userColorSource is "baseline-grayscale"
-# instead of "baseline-default".
+# non-device-theme cases, DevTools' userColorSource is "baseline-grayscale"
+# instead of "baseline-default", and the theme source tests' assertion that the
+# baseline theme isn't grayscale fails.
 -ColorProviderTest.SystemThemeUsesNativeUserColor/Dark
 -ColorProviderTest.SystemThemeUsesNativeUserColor/DarkCacheThemePrefs
 -ColorProviderTest.SystemThemeUsesNativeUserColor/DarkHighContrast
@@ -265,7 +379,10 @@
 -DevToolsUIBindingsThemeTest.OffTheRecordBindingsNotifyOriginalProfileThemeChanges
 -DevToolsUIBindingsThemeTest.OnThemeChangedDirectCallSendsSource
 -DevToolsUIBindingsThemeTest.ThemeServiceTransitionsNotifyColorThemeChanged
+-ThemeColorsSourceManagerTest.PopulateLocalResourceLoaderConfig_BaselineAndGrayscaleOmitUserColorSource
+-WebUISourcesTest.ThemeSourceServesColorsCssAcrossSchemesAndThemes
 
+# #first-party-sets-disabled
 # These tests fail because we disable kFirstPartySets.
 -DefaultFirstPartySetsPolicyServiceTest.*
 -FirstPartySetsPolicyServicePrefTest.*
@@ -274,21 +391,18 @@
 -RelatedWebsiteSetsSourceTest.RWS_Empty
 -RelatedWebsiteSetsSourceTest.SubsetsAreSorted
 
-# These tests fail because we override PrivacySandboxSettings, specifically
-# BravePrivacySandboxSettings::AreRelatedWebsiteSetsEnabled() returns false.
--FirstPartySetsPolicyServiceFactoryTest.OffTheRecordProfile_DistinctAndDisabled
--FirstPartySetsPolicyServiceTest.*
-
+# #storage-access-blocked
 # This test fails because we change the default for STORAGE_ACCESS to
 # CONTENT_SETTING_BLOCK.
 -HostContentSettingsMapTest.DeleteStorageAccessRwsGrantsOnStartup
 
-
+# #brave-tab-layout-close-button
 # This test fails because tab_next_close_button->GetBoundsInScreen().Contains(tab_center)
 # returns false instead of true
 # https://github.com/brave/brave-browser/issues/25729
 -TabContainerTest.RemoveTabInGroupWithTabClosingMode
 
+# #brave-tab-group-underline
 # These tests fail because Brave overrides how underlines are drawn for tab
 # groups
 -TabContainerTest.GroupUnderlineBasics
@@ -297,58 +411,85 @@
 -TabGroupViewsTest.UnderlineBoundsWhenTabsAreNotVisible
 -TabGroupViewsTest.UnderlineHiddenInFocusMode
 
+# #brave-ink-drop
 # This test is disabled as we have our own ink drop configs.
 -ToolbarInkDropUtilTest.ConfigureInkDropTest
 
+# #brave-ink-drop-md-button
 # These tests fail because our MdTextButton turns upstream's ink drop off and
 # the widget now relies on the upstream MdTextButton default (ON).
 -GlicSelectionWidgetTest.SmallChip
 -GlicSelectionWidgetTest.SmallChipBottom
 
+# #prerender2-disabled
 # Prerender is disabled
+# These tests fail because of the following failed expectation in prerender_test_util.cc:
+# Expected: (host_id) != (RenderFrameHost::kNoFrameTreeNodeId), actual: -1 vs -1
+# kPrerender2 feature is disabled in Brave.
+-AgentContextPageLoadMetricsObserverTest.PrerenderedPageRecordedOnActivation
+-All/HistoryTabHelperMPArchTest.DoNotAffectToLimitTitleUpdates/1
+-AuthenticatorRequestSchedulerPrerenderTest.SingleWebContents_OneRequestInPrerendering
+-LcpCriticalPathPredictorPageLoadMetricsObserverTest.Prerender*
+-MediaEngagementContentsObserverPrerenderTest.EnsureDoNotCleanupAfterNavigation_AudioContextInPrerendering
 -PrerenderManagerBasicRequirementTest.*
 -PrerenderManagerPageLoadAndTabSwitchAfterPaintTest.*
 -PrerenderManagerPrewarmRevalidateDisabledTest.PrewarmPageNotCreatedAgainWhenRevalidateDisabled
 -PrerenderManagerPrewarmTest.*
 -PrerenderManagerTest.*
+-RecordReplayDriverFactoryTest.GetActiveDrivers
 -SaasUsageNavigationObserverTest.DoNotReportPrerenderNavigation
+-TranslatePageLoadMetricsObserverTest.PrerenderAndActivation
+-TrustedVaultEncryptionKeysTabHelperPrerenderingTest.CreateEncryptionKeysInPrerendering
+-WebAppIconDownloaderPrerenderTest.PrerenderedPageNavigates
 
+# #no-client-data-header
 # This test fails due to Brave's disabling of header variation (e.g overrides
 # for GetClientDataHeaders)
 -RealboxHandlerTest.RealboxLensVariationsContainsVariations
 
+# #dice-signin-disabled
 # These tests fail because we intentionally disable DICE signin via
 # BraveAccountConsistencyModeManager::IsDiceSignInAllowed()
 -DiceTabHelperPrerenderTest.SigninStatusAfterPrerendering
 -DiceWebSigninInterceptorTest.*
 -GAIAInfoUpdateServiceTest.*
 
+# #add-account-stubbed
 # This test fails because we intentionally stub out
 # IdentityManager::PrepareForAddingNewAccount
 -DiceTabHelperTest.Initialization
 
+# #privacy-sandbox-override
 # These tests fail because we disable the privacy sandbox
 -PrivacySandboxServiceTest.*
 
+# #sandbox-attestations-disabled
 # These tests fail because we disable the
 # privacy_sandbox::kEnforcePrivacySandboxAttestations feature
 -PrivacySandboxAttestationsHistograms/PrivacySandboxAttestationsHistogramsTest.*/*
 -PrivacySandboxAttestationsInstallerFeatureEnabledTest.*
 
+# #fedcm-disabled
 # This test fails because we intentionally disable the Federated Credential
 # Management API via features::kFedCm
 -FederatedIdentityApiPermissionContextTest.WhitelistedSiteForThirdPartyCookies
 
+# #bookmark-prerender-disabled
 # These tests fail because we disable kBookmarkTriggerForPrerender2KillSwitch
 -BookmarkBarPreloadPipelineManagerTest.PrefetchAndPrerenderDisallowSearchUrl
 
+# #brave-ntp-replaced
 # This test is disabled because the Brave NTP doesn't support this feature
+# These tests are disabled because the required navigation throttle is only
+# created when the test profile is using the first-party NTP
 -NewTabPageHandlerTest.OnAnimatedDoodleImageClicked
 -NewTabPageHandlerTest.OnAnimatedDoodleImageRendered
 -NewTabPageHandlerTest.OnStaticDoodleImageClicked
 -NewTabPageHandlerTest.OnStaticDoodleImageRendered
 -NewTabPageModulesTest.MakeModuleIdDetails_*
+-NtpMicrosoftAuthResponseCaptureNavigationThrottleTest.*
 
+# #isolated-web-apps-web-bundles
 # Isolated Web Apps (IWAs) use web bundles which we don't support.
 -All/InstallIsolatedWebAppCommandBundleTest.*
 -All/IsolatedWebAppURLLoaderFactorySignedWebBundleTest.*
@@ -358,12 +499,15 @@
 -IsolatedWebAppURLLoaderFactoryForServiceWorkerTest.*
 -IsolatedWebAppURLLoaderFactoryTest.*
 
+# #isolated-web-apps-disabled
 # These tests fail because we disable Isolated Web Apps
 -IsolatedWebAppManagedAllowlistTest.AllowedAppInstalled
 -IsolatedWebAppManagedAllowlistTest.NotAllowedAppInstallationRefused
 -IsolatedWebAppPolicyManagerOnDemandUpdatePreloadedTest.ComponentUpdateQueuedButNoUpdate
 -SiteSettingsHelperIsolatedWebAppTest.AutomaticFullscreenVisibility
 -SiteSettingsHelperIsolatedWebAppTest.IsolatedWebAppsUseAppNameAsDisplayName
+
+# #upstream-race-key-distribution
 # Upstream Chromium test: CHECK failure in UpdateKeyDistributionInfo due to
 # race condition in async component loading. LoadKeyDistributionData posts
 # thread pool tasks and the TestFuture can receive a stale notification.
@@ -372,20 +516,21 @@
 # https://github.com/brave/brave-browser/issues/52733
 -IsolatedWebAppUpdateManagerUpdateTest.SkipsUpdateDiscoveryTaskForNotAllowlistedIwa
 
+# #upstream-flake-iwa-retry
 # Upstream Chromium test: intermittent timing failure in IWA retry logic
 # using MOCK_TIME + BackoffEntry. Expected 2 install tasks but got 3 due to
 # retry firing earlier than expected. No Brave modifications in IWA policy area.
 # Flakes on all platforms (6% upstream flake rate per LUCI Analysis).
 # https://github.com/brave/brave-browser/issues/52658
--IsolatedWebAppRetryTest.RetryTriggeredWhenAllTasksDone
-
 # Upstream Chromium test: same IWA retry timing flake. Expected 1 install task
 # but got 2 due to retry firing earlier than expected.
 # Known upstream flake (8.1% flake rate per LUCI Analysis, 30-day lookback).
 # No Brave modifications in IWA policy area.
 # https://github.com/brave/brave-browser/issues/52780
 -IsolatedWebAppRetryTest.FirstInstallFailsRetrySucceeds
+-IsolatedWebAppRetryTest.RetryTriggeredWhenAllTasksDone
 
+# #no-primary-account-consent
 # These tests fail because IdentityManager's primary account has no kSignin
 # consent level
 -AccountExtensionTrackerSyncToSigninMigrationTest.ShouldNotMigrateAccountExtensionInstalledSignedIn
@@ -402,15 +547,13 @@
 -All/SigninUtilHistorySyncOptinForManagedSettingsTest.*
 -AppMenuChipViewTest.GetSigninStatusChipString_SignedIn
 -AvatarButtonPromoManagerTest.SigninPromoHasLastExternalEventTimeCheck
--AvatarButtonPromoManagerTest.SigninPromoSupportIndependantProfileAndAccount*
+-AvatarButtonPromoManagerTest.SigninPromoSupportIndependentProfileAndAccount*
 -BrowserSigninDetectorServiceTest.LateObservation
 -ChromePaymentsAutofillClientTest.ShowPaymentsChurnedUsersUI_WithAccountInfo
--ComputeProfileMenuAvatarButtonPromoInfoParamTest.*
--ComputeProfileMenuAvatarButtonPromoInfoSignInPromoTest.*
 -ConnectorsServiceRealTimeURLIdentifierTest.ReturnsCorrectIdentifier/*
--ContextualSearchboxHandlerSignedInTestTabsTest.GetRecentTabs_SetsShowInRecentTabChip
 -ContextualSearchSessionHandleTest.StartTabContextUploadFlow_RecordsAccountMatchesHistogram_Match
 -ContextualSearchSessionHandleTest.StartTabContextUploadFlow_RecordsAccountMatchesHistogram_NoUrlUsesAuthUserIndex
+-ContextualSearchboxHandlerSignedInTestTabsTest.GetRecentTabs_SetsShowInRecentTabChip
 -ContextualTasksEligibilityManagerTest.*
 -ContextualTasksUiServiceTest.PrefetchOnEligibilityChange
 -ContextualTasksUiServiceTest.PrefetchOnStartupIfAlreadyEligible
@@ -424,6 +567,8 @@
 -DeveloperPrivateApiUnitTest.RepairNonCWSExtension
 -EnclaveManagerTest.CookieJarChangeDoesNotDiscardActions
 -EnclaveManagerTest.PrimaryUserChange
+-EntryPointEligibilityManagerTest.AreEntryPointsEligible_True
+-EntryPointEligibilityManagerTest.NotifyEntryPointEligibilityChanged
 -ExtensionLocalDataBatchUploaderTest.LocalDataDescriptionOnlyReturnsUploadableExtensions
 -ExtensionLocalDataBatchUploaderTest.TriggerLocalDataMigration
 -ExtensionLocalDataBatchUploaderTest.TriggerLocalDataMigrationForItems
@@ -432,6 +577,7 @@
 -GlicActivityListBubbleActivityHubTest.*
 -GlicActivityListBubbleControllerTest.ShowBubble*
 -GlicActivityListBubbleTest.*
+-GpmBrowserAuthenticatorControllerTest.*
 -GuestUtilMultiInstanceTest.GetGlicGuestURLWithSignedInAccount_SessionIndex0_NoWebviewEnabled
 -NotebooksEligibilityServiceFactoryTest.FeatureEnabledCreatesService
 -NotebooksServiceFactoryTest.FeatureEnabledUsesRealService
@@ -440,6 +586,7 @@
 -PeopleHandlerSignoutTest.*
 -PeopleHandlerTest.*
 -PeopleHandlerWebOnlySigninTest.ChromeSigninUserAvailableOnWebSignin
+-ProfileDynamicMenuTest.BuildSyncSection_PasskeysLockedError
 -ProfileDynamicMenuTest.BuildSyncSection_SignedInProfile
 -ProfileDynamicMenuTest.BuildSyncSection_SyncError
 -ProfileReportGeneratorTest.SignedInProfile
@@ -449,15 +596,19 @@
 -TabStripActionContainerTest.OrdersButtonsCorrectlyAtConstruction
 -TabStripActionContainerTest.OrdersButtonsCorrectlyWhenShown
 
+# #field-trials-client-side
 # Failed because we disabled upstream's entire client-side field trials.
 # See ChromeBrowserFieldTrials.
 -ChromeBrowserFieldTrialsTest.SamplingTrials
 
+# #https-upgrades
 # These tests fail because we are modifying the HttpsUpgrades feature.
+-BrowserNavigatorParamsUtilsTest.OverlaysNavigateParamsFlagsOntoExistingNavigationUIData
 -HttpsFirstModeSettingsTrackerTest.BalancedModeEnabledForEsbUsers
 -HttpsFirstModeSettingsTrackerTest.ImplicitTransition_EsbToggled
 -HttpsFirstModeSettingsTrackerTest.StartupDetailedState_EnabledBalancedEsbPairing
 
+# #https-first-balanced-off
 # These tests assume kHttpsFirstBalancedMode is enabled by default, but Brave
 # disables it, so Balanced Mode is never available and the "modified from
 # default" comparison in BundledSettingsMetricsProvider always disagrees with
@@ -465,15 +616,13 @@
 -BundledSettingsMetricsProviderUnitTest.EnhancedBundle_HttpsFirstModeMetrics
 -BundledSettingsMetricsProviderUnitTest.StandardBundle_HttpsFirstModeMetrics
 
+# #safe-browsing-enhanced-disabled
 # These tests fail because we disable safe browsing enhanced protection and
 # patch safe_browsing::IsEnhancedProtectionEnabled to return false
 -All/ClientSideDetectionHostCreditCardFormReferringAppTest.*/*
 -All/ClientSideDetectionHostOnlyESBTest.TestPreClassificationCheckOnlyESBClassification/*
 -All/ClientSideDetectionHostSkipImageClassificationScoringTest.*/*
 -All/ClientSideDetectionServiceTest.*/*
--All/LastDownloadFinderTest.AddProfileAfterStarting/1
--All/LastDownloadFinderTest.NonBinaryOnly/1
--All/LastDownloadFinderTest.SimpleEndToEnd/1
 -All/SiteFamiliarityUtilsJsOptimizerParameterizedTest.DefaultBehavior/EsbFeatureEnabled_EsbUser
 -AntiVirusMetricsProviderTest.CallAsyncInit*/*
 -BundledSettingsMetricsProviderUnitTest.EnhancedBundle_SafeBrowsingMetrics
@@ -484,6 +633,16 @@
 -ChromePingManagerFactoryTest.ShouldFetchAccessTokenForReport_Yes
 -ChromePingManagerFactoryTest.ShouldSendPersistedReport_Yes
 -ChromeTailoredSecurityServiceTest.*
+-ClientSideDetectionHostCopyFromSurfaceTest.EmbeddingCaptureSupersedesParkedClassification
+-ClientSideDetectionHostCopyFromSurfaceTest.FailuresUseUpgradedRequestTypeForEnhancedProtection
+-ClientSideDetectionHostCopyFromSurfaceTest.HigherTierRequestSupersedesParkedImageEmbeddingCapture
+-ClientSideDetectionHostCopyFromSurfaceTest.LowerTierTriggerBlockedWhileEmbeddingCapturePending
+-ClientSideDetectionHostCopyFromSurfaceTest.NewRequestCancelsPendingClassification
+-ClientSideDetectionHostCopyFromSurfaceTest.NewRequestCancelsRunningClassifier
+-ClientSideDetectionHostCopyFromSurfaceTest.PhishyClassificationReusesCaptureForImageEmbedding
+-ClientSideDetectionHostCopyFromSurfaceTest.RenderProcessGoneResetsBrowserSideClassificationState
+-ClientSideDetectionHostCopyFromSurfaceTest.SkippedClassificationCapturesForImageEmbedding
+-ClientSideDetectionHostCopyFromSurfaceTest.SkippedScoringPreemptsRunningClassifier
 -ClientSideDetectionHostCreditCardFormTest.*
 -ClientSideDetectionHostKeyboardLockUniformImageDelayTest.*
 -ClientSideDetectionHostNewObserversForceRequestTest.*
@@ -501,6 +660,7 @@
 -EnhancedProtectionDownloadTest.*
 -ExtensionDataCollectionTest.*
 -ExtensionTelemetryServiceIsolatedModeTest.IsNeverEnabledForESB
+-ExtensionTelemetryServiceIsolatedModeTest.KeepsParentProfilePersistedReports
 -ExternalAppRedirectCheckingTest.ShouldReportExternalAppRedirect
 -GeminiAntiscamProtectionServiceFactoryTest.*
 -GeminiAntiscamProtectionServiceTest.*
@@ -513,35 +673,58 @@
 -GetUserPopulationForProfileTest.PopulatesPopulation_WithoutSBERDeprecation
 -HttpsFirstModeSettingsTrackerTest.AdvancedProtectionStatusChange
 -HttpsFirstModeSettingsTrackerTest.AdvancedProtectionStatusChange_ShouldClearAllowlist
+-LastDownloadFinderTest.AddProfileAfterStarting
+-LastDownloadFinderTest.NonBinaryOnly
+-LastDownloadFinderTest.SimpleEndToEnd
 -NotificationTelemetryServiceTest.OnPushEventFinished/*
 -NotificationTelemetryServiceTest.SendsTelemetryReport/*
 -NotificationTelemetryServiceTest.ServiceWorkerSubscriptionSendsServiceWorkerBehavior/*
 -PhishyInteractionTrackerTest.CheckPhishyUserInteractionClientReport
 -SafeBrowsingPrefChangeHandlerTest.ToastSuppressedForTailoredSecurityChange
 -SafeBrowsingResultTest.GetState_EnabledEnhanced
+-SafeBrowsingServiceAntiPhishingTelemetryTest.SendPhishyInteractionsReport_Success
 -SafeBrowsingServiceEnhancedSecurityBundleMigrationTest.*
 -SafeBrowsingServiceTest.TestMinAllowedTimeForReferrerChains
 -SafeBrowsingServiceTest.TestMinAllowedTimeForReferrerChains_EsbEnabledOnStartup
 -SafeBrowsingServiceTest.WhenUserIsInEPNormallyReturnsFalse
 -SafetyHubHandlerTest.HandleGetSafeBrowsingCardData_EnabledEnhanced
+-SendNotificationsAcceptedTest.SendReportForAllowlistedURL
 -SiteFamiliarityProcessSelectionDeferringConditionTest.FamiliarityHeuristic_EsbConfigurable*
 -SiteFamiliarityUtilsJsOptimizerTest.IsV8OptimizerBlockingDryRun
 -SuspiciousSiteControllerDesktopTest.*
 
+# #empty-cookie-jar-accounts
 # These fail because we override IdentityManager::GetAccountsInCookieJar
 -ContextualTasksUiTest.AccountInfo_WebSignedInWithFullName
 -ContextualTasksUiTest.GetContextualTasksLoadTimeData_IsSignedInReflectsCookieAndBrowserState
 -ContextualTasksUiTest.SignedInAccountCount_MultipleWebAccounts
+-NewTabPageUtilTest.IsLaunchpadWidgetEnabled_EligibleConsumerAccount
+-NewTabPageUtilTest.RecordsHasCredentialsWithCookieAccount
+-SigninPrefsInternalsHandlerTest.GetPrefsAndSetPrefSupportCookieJarAndPrimaryAccounts
+-SigninPrefsInternalsHandlerTest.GetPrefsAndSetPrefSupportStaleCookieJarAccounts
+-SigninUtilSwitchPrimaryAccountTest.SuccessAndToggleBack
 -SupervisedUserGoogleAuthNavigationThrottleTest.NavigationForPendingSignedInSupervisedUsers
 -SupervisedUserGoogleAuthNavigationThrottleTest.NavigationForPendingSignedInSupervisedUsersAllowsYouTubeInfrastructureInSubframes
 -SupervisedUserGoogleAuthNavigationThrottleTest.NavigationForValidSignedinSupervisedUsers
 -SupervisedUserURLFilterExtensionsTest.ChromeWebstoreURLsAreAlwaysAllowed
 
+# #otr-identity-manager
+# These tests fail because we give off-the-record profiles their own
+# IdentityManager.
+# This test fails because we give off-the-record profiles their own
+# IdentityManager (chromium_src/chrome/browser/signin/identity_manager_factory.cc),
+# and it asserts they have none.
+-AimEligibilityPageHandlerTest.IncognitoReportsDisclaimerRestricted
+-ContextualSearchboxHandlerTest.DriveDisclaimerControllerDoesNotCrashForIncognito
+-NewTabPageUtilTest.NullIdentityManagerHandledSafely
+
+# #download-bubble-dangerous
 # These tests dcheck because we modify the download bubble behavior with regards
 # to dangerous downloads.
 -DownloadDisplayControllerTest.GetProgressItemsAllComplete
 -DownloadDisplayControllerTest.UpdateToolbarButtonState_OnCompleteItemCreated
 
+# #upstream-flake-profile-observer
 # Flaky upstream Chromium test: observer list destruction order issue where
 # ManagedProfileCreator remains observing ProfileManager during teardown.
 # Already disabled on Mac upstream (crbug.com/385383226). 0.8% upstream flake
@@ -550,22 +733,30 @@
 -ProfileTokenWebSigninInterceptorTest.InterceptionCreatesEphemeralProfileIfAcceptedWithNoId
 -ProfileTokenWebSigninInterceptorTest.InterceptionCreatesNewProfileIfAccepted
 
+# #upstream-flake
 # Flaky upstream tests
 -FirstRunTest.CreateSentinelIfNeeded_SkippedIfSuppressed
 
+# #bookmark-bar-pref
 # This test fails because we use our own preferences for showing the bookmarks
 # bar
 -BookmarkBarTabGroupsTest.SavedTabGroupsRespectPrefOnNTP
 
+# #optimization-guide-srp-fetch
 # These tests fail because we disable
 # optimization_guide::features::kOptimizationGuideFetchingForSRP
 -ChangePasswordFormFillingSubmissionHelperTest.*
 -ChromeHintsManagerFetchingTest.HintsFetched_*
 -FindsTabHelperTest.TestSRPBackNavigationThresholdMet
--PasswordChangeDelegateImplTest.MetricsReportedFlowCanceledDuringSignInCheck
--PasswordChangeDelegateImplTest.PasswordChangeFormNotFound
 -PasswordChangeSubmissionVerifierTest.*
 
+# #password-change-disabled
+# This test fails because we disable
+# password_change::features::kPasswordChangeWithPrivateInferenceLoginCheck,
+# without which the automated password change pref is ignored.
+-ChromePasswordChangeServiceTest.PasswordChangeDisabledByUserPref
+
+# #page-info-cookies-view
 # This test fails because we remove description and 3p cookies toggle from the
 # Page Info cookies view.
 -All/PageInfoBubbleViewCookiesSubpageTitleTest.DisplaysCookiesAndSiteDataTitle/*
@@ -573,33 +764,55 @@
 -CookieControlsUserBypassTest.*
 -PageInfoCookiesContentViewTest.*
 
+# #network-prediction-disabled
 # This test times out because we Disable "Use a prediction service to load
 # pages more quickly" (via prefetch::prefs::kNetworkPredictionOptions pref)
+# These tests fail because we disable network prediction (prefetch::prefs::
+# kNetworkPredictionOptions), so the search engine preconnector they exercise
+# never preconnects. Their browser test counterparts are filtered for the same
+# reason.
+-NavigationPredictorPreconnectClientTest.*
 -NavigationPredictorUserInteractionsTest.MLModelMaxHoverTime
 -NavigationPredictorUserInteractionsTest.ProcessPointerEventUsingMLModel
 
+# #private-not-incognito
+# These tests fail because our incognito window title format is "(Private)"
+# instead of "(Incognito)" (IDS_ACCESSIBLE_INCOGNITO_WINDOW_TITLE_FORMAT).
+# These tests fail because they hardcode "Incognito" in the expected window
+# title whereas we use "Private"
+-ActionAppMenuManagerTest.BlockActionsIncognitoNewTabTextOverride
+-DocumentPipWidgetDelegateTest.AccessibleWindowTitleIncludesProfileAnnotation
+-ProfileViewUtilsTest.AccessibleWindowTitleIncognitoPrecedesProfileName
+
+# #no-permission-ukm
 # These tests fail because we do not record permissions UKM, see
 # brave/chromium_src/components/permissions/permission_uma_util.cc
 # GetUkmSourceId override.
 -All/RevokedPermissionsServiceTest.RevokedPermissionsServiceTest/*
 -DisruptiveNotificationPermissionsManagerRevocationTest.RevocationPermissionUKMMetrics
+-PushMessagingServiceTest.RecordsRevocationAndSourceUiNoReporterTest
+-PushMessagingServiceTest.RecordsRevocationAndSourceUiWithReporterTest
 -SiteSettingsHandlerTest.NotificationPermissionRevokeUkm
 
+# #idle-detection-blocked
 # These tests fail because we changed idle detection content setting to BLOCK
 # by default, so the permission gets denied for OTR profile immediately instead
 # of being randomly delayed.
 -IdleDetectionPermissionContextTest.TestDenyInIncognitoAfterDelay
 -IdleDetectionPermissionContextTest.TestParallelDenyInIncognito
 
+# #content-settings-blocked-default
 # These tests fail because we set content settings default values to
 # CONTENT_SETTING_BLOCK, instead of CONTENT_SETTING_ASK which the tests expect.
 -All/ChromeBrowsingDataRemoverDelegateRelatedWebsiteSetsTest.RemoveRelatedWebsiteSetsPermissions/*
 
+# #brave-search-engine-keywords
 # These tests fail because our search engine keywords use a shorter syntax than
 # is expected (:b vs search.brave.com)
 -TemplateURLServiceEnterpriseSearchTest.NonFeaturedEnterpriseSearchPolicyConflictWithDSP/SearchAggregator
 -TemplateURLServiceEnterpriseSearchTest.NonFeaturedEnterpriseSearchPolicyConflictWithDSP/SiteSearch
 
+# #ci-directory-permissions
 # These tests fail on CI but pass locally, due to directory security
 # restrictions on the CI nodes
 -All/WebAppUninstallCommandSourceTest.RunTestForUninstallSource/*
@@ -607,21 +820,11 @@
 -WebAppRegistrarTest.GetApps
 -WebAppUninstallCommandTest.*
 
+# #ci-only-flake
 # This test is flaky: passes locally but fails on CI
 -TransientKeepAlivePolicyTest.EvictsOldestProcessWhenLimitExceeded
 
-# These tests fail because of the following failed expectation in prerender_test_util.cc:
-# Expected: (host_id) != (RenderFrameHost::kNoFrameTreeNodeId), actual: -1 vs -1
-# kPrerender2 feature is disabled in Brave.
--All/HistoryTabHelperMPArchTest.DoNotAffectToLimitTitleUpdates/1
--AuthenticatorRequestSchedulerPrerenderTest.SingleWebContents_OneRequestInPrerendering
--LcpCriticalPathPredictorPageLoadMetricsObserverTest.Prerender*
--MediaEngagementContentsObserverPrerenderTest.EnsureDoNotCleanupAfterNavigation_AudioContextInPrerendering
--RecordReplayDriverFactoryTest.GetActiveDrivers
--TranslatePageLoadMetricsObserverTest.PrerenderAndActivation
--TrustedVaultEncryptionKeysTabHelperPrerenderingTest.CreateEncryptionKeysInPrerendering
--WebAppIconDownloaderPrerenderTest.PrerenderedPageNavigates
-
+# #storage-access-api-disabled
 # These tests fail because we disable kPermissionStorageAccessAPI
 -PageInfoTest.NonFactoryDefaultAndRecentlyChangedPermissionsShown
 -PageInfoTest.OnPermissionsChanged
@@ -633,22 +836,28 @@
 -StorageAccessGrantPermissionContextAPIWithFirstPartySetsFeatureDisabledTest.*
 -StorageAccessGrantPermissionContextAPIWithFirstPartySetsTest.ImplicitGrant_AutograntedWithinFPS*
 -StorageAccessGrantPermissionContextAPIWithImplicitGrantsTest.*
+-StorageAccessGrantPermissionContextPrivateInsightsTest.*
 -StorageAccessGrantPermissionContextTest.*
 
+# #brave-icons
 # This test fails because our badge doesn't match the upstream badge
 -IconBadgingTest.VerifyFromDisk
 
+# #fast-forward-hang
 # These tests time out because the CreateProfile method calls
 # mock_time_task_runner_->FastForwardUntilNoTasksRemain() which never returns.
--All/IncidentReportingServiceTest.*
-
 # This test times out because TaskEnvironment::FastForwardBy never returns.
 -GlicActivityListBubbleControllerOsNotificationTest.ShowBubble_InactiveBrowserWindow_DoesNotShowBubble
+-IncidentReportingServiceTest.*
 -NotificationsEngagementServiceTest.EraseStaleEntries
 
-# This test fails because we stub out NetworkService::UpdateKeysPinList
+# #brave-key-pins-component
+# This test fails because we ignore component-updated key pins, so neither the
+# network service nor the cert verifier gets them. See rewrite/chrome/browser/
+# component_updater/pki_metadata_component_installer.cc.yaml
 -PKIMetadataComponentInstallerKeyPinningTest.InstallComponentUpdatesPinningConfig
 
+# #brave-key-pins-generator
 # These tests fail because we override the pins generator to ignore the
 # caller's data in favour of Brave's, so the compiled-in unittest pins lack the
 # upstream test hosts. See rewrite/net/tools/
@@ -657,6 +866,7 @@
 -PKIMetadataComponentInstallerKeyPinningTest.InstallComponentInvalidKPProto
 -PKIMetadataComponentInstallerKeyPinningTest.InstallComponentKPListOlderThanBuiltIn
 
+# #safety-check-password-hidden
 # These tests are disabled because we hide the password card in
 # brave://settings/safetyCheck which also involves always returning a "safe"
 # password card state
@@ -669,64 +879,71 @@
 -SafetyHubHandlerTest.HandleGetSafetyHubEntryPointData_Subheader_OneModule
 -SafetyHubHandlerTest.HandleGetSafetyHubEntryPointData_Subheader_TwoModulesWithPassword
 
-# This test fails because zoom_level.display_name is "(Brave error pages)"
--SiteSettingsHandlerTest.ZoomLevels
-
+# #controlled-frame-disabled
 # These tests fail because we disable features::kControlledFrame
 -ControlledFramePermissionsTest.Verify
 
+# #otr-template-url-service
 # These tests fail because we remap our handling of OTR profiles for the
 # TemplateUrlServiceFactory
 -SearchProviderOTRTest.*
 
+# #brave-toolbar-metrics
 # These tests fail because we set LOCATION_BAR_TRAILING_ICON_SIZE to 18 and
 # the tests hardcode the expected value to 20
+# These tests fail because of mismatch in location bar height (32 vs 34)
 -CollaborationMessagingTabDataTest.CanSetAndClearData
 -CollaborationMessagingTabDataTest.IgnoresRequestsWhenMessageIsChanged
 -CollaborationMessagingTabDataTest.IgnoresRequestsWhenMessageIsCleared
+-OmniboxPopupUITest.FullWebUIOmniboxLayoutHelperStandardMode
+-OmniboxPopupUITest.FullWebUIOmniboxLayoutHelperTouchUiMode
 
+# #brave-bookmarks-names
 # These tests fail because we rename the bookmarks bar from "Bookmarks bar" to
 # "Bookmarks"
 -BookmarkHTMLWriterTest.CheckOutput*
 -BookmarkHTMLWriterTest.ExportThenImport
 
+# #brave-support-urls
 # These tests fail because our privacy policy URL doesn't match upstream's URL.
 -PrivacyPolicyURLTests/PrivacyPolicyURLTests.ValidatingURL/*
 
+# #contextual-cueing-disabled
 # These tests fail because we disable contextual cueing service.
 -ContextualCueingHelperTest.*
 -ContextualCueingServiceTestZeroStateSuggestions.*
 
+# #wallpaper-search-disabled
 # These tests fail because we disable
 # ntp_features::kCustomizeChromeWallpaperSearch.
 -WallpaperSearchBackgroundManagerTest.*
 
+# #structured-metrics-disabled
 # This test fails because we disable kStructuredMetrics.
 -ChromeStructuredMetricsRecorderTest.DeviceEventsRecorded
 
+# #permission-predictions-off
 # These tests fail because we disable kPermissionPredictionsV2.
 -PermissionsAiUiSelectorTest.OnlyPromptsForCurrentTypeAreCounted
 -PermissionsAiUiSelectorTest.RequestsWithFewPromptsAreSent
 -PredictionSourceTest/PredictionBasedPermissionUiExpectedPredictionSourceTest.*
 
+# #brave-app-menu-default-browser
 # These tests are disabled because we don't show the default browser prompt item
 # in the Hamburger menu
 -DefaultBrowserPromptManagerTest.AppMenuItemHiddenOnPromptAccept
 -DefaultBrowserPromptManagerTest.AppMenuItemPersistsOnPromptDismissed
 -DefaultBrowserPromptManagerTest.ShowsAppMenuItem
 
-# These tests are disabled because the required navigation throttle is only
-# created when the test profile is using the first-party NTP
--NtpMicrosoftAuthResponseCaptureNavigationThrottleTest.*
-
+# #brave-tab-layout
 # These tests fail because we modify tab/strip dimentions
--TabStripLayoutTest.*
-
 # These tests fail because Brave uses different width defaults for tabs.
 -HorizontalTabStripLayoutTest.ActiveTabHoldsAtMinimumActiveWidthBelowCrossover
 -HorizontalTabStripLayoutTest.CrowdedStripTabActivationMaintainsMinimumInactiveWidths
 -HorizontalTabStripLayoutTest.SplitTabsAndStandardTabsProportionalShrinking
+-TabStripLayoutTest.*
 
+# #one-time-permissions-disabled
 # These tests fail because we disable one time permission functionality in
 # components/content_settings/core/browser/content_settings_utils.cc override.
 -All/OneTimePermissionProviderExpiryTest.RenewContentSetting_Noop/*
@@ -736,202 +953,69 @@
 -PageInfoToggleStatesUnitTest.TogglePermissionWithAllowOnceDefaultAskTest
 -PageInfoToggleStatesUnitTest.TogglePermissionWithAllowOnceDefaultBlockTest
 
+# #popular-sites-disabled
 # These tests fail because we disable popular site suggestions functionality
 -MostVisitedHandlerTest/MostVisitedAutoRemovalTest.OnMostVisitedTileHoverMetrics/*
 
+# #ntp-custom-links-hidden
 # This test fails because we set ntp_prefs::kNtpCustomLinksVisible to false
 -MostVisitedPrefObserverTest.EnterpriseShortcutsPolicy_MalformedPolicyTreatedAsNoPolicy
 -MostVisitedPrefObserverTest.InitialSetup_DefaultPrefs
 
+# #brave-channels
 # These fail because we override GetChromeChannel to always use
 # with_extended_stable = false and override channel info
--Chromium/ChannelInfoTest.GetChannel/0
--Chromium/ChannelInfoTest.GetChannelNameWith/0
--Chromium/ChannelInfoTest.GetChannelNameWithout/0
-
 # These tests fail because we change install channels
 -BrowserReportGeneratorTest.GenerateBasicReport
 -BrowserReportGeneratorTest.GenerateBasicReportForProfileReporting
 -BrowserReportGeneratorTest.GenerateBasicReportWithUpdate
+-Chromium/ChannelInfoTest.GetChannel/0
+-Chromium/ChannelInfoTest.GetChannelNameWith/0
+-Chromium/ChannelInfoTest.GetChannelNameWithout/0
 
+# #hats-disabled
 # We disable HATS
 -HatsHandlerTest.HandleSecurityPageHatsRequest_PassesArgumentsToHatsService
 -SafetyHubHatsServiceTest.GetOverallState_*
 
+# #profile-name-not-from-account
 # This test fails because we override FinalizeNewProfileSetup call in
 # FirstRunService::FinishProfileSetUp to not change profile name on primary
 # account signin (because we disable kSignin consent level anyway).
 -FirstRunServiceTest.ShouldPopulateProfileNameFromPrimaryAccount
 
+# #content-setting-default-invalid
 # This test fails because CONTENT_SETTING_DEFAULT cannot be used as the default
 # setting any more. https://github.com/brave/brave-browser/issues/48374
 -HostContentSettingsMapTest.IncognitoChangesDoNotPersist
 -HostContentSettingsMapTest.RecordDefaultSensorsSetting
 -HostContentSettingsMapTest.SetOneTimeGeolocationSetting
 
+# #unregistered-brave-pref
 # These tests fail because they try to access unregistered prefs that Brave
 # implements for the omnibox. The upstream test would probably need to be
 # patched to include that registration code.
--OmniboxControllerTest.CheckDefaultAutocompleteProviders
--OmniboxEditModelPopupTest.*
--OmniboxEditModelTest.*
--WebUIReadOnlyOmniboxTest.*
-
-# Upstream expects kColorOmniboxResultsBackground to equal the Omnibox
-# Everywhere menu/NTP background (kColorSysBase). Brave maps the omnibox results
-# background to its own Nala omnibar tokens (browser/ui/color/
-# brave_color_mixer.cc), so the two differ in dark mode.
--OmniboxEverywhereUIManagerTest.WidgetRespectsChromeThemeAndProfileSwitch
-
-# These tests read the diagnostic logs back from the local log directory, but
-# we do not store them. See rewrite/chrome/browser/media/webrtc/
-# webrtc_log_uploader.cc.yaml.
--RTCDiagnosticLoggingTest.AddMessagesAuthorized
--RTCDiagnosticLoggingTest.AddMessagesUnauthorized
--RTCDiagnosticLoggingTest.StoreDiagnosticLogging
-
-# These tests fail because we disable uploading these logs. See the
-# webrtc_log_uploader.cc.yaml and webrtc_event_log_uploader.cc.yaml plasters
-# under rewrite/chrome/browser/media/webrtc/, as well as
-# prefs::kWebRtcEventLogCollectionAllowed and
-# prefs::kWebRtcTextLogCollectionAllowed. The tests that cover the disabled
-# behaviour are the WebRtc*DisabledTest suites in the chromium_src overrides of
-# the upstream test files.
--RTCDiagnosticLoggingTest.EventLogUuidNotOverwrittenInFinish
--RTCDiagnosticLoggingTest.MetadataMerged
--RTCDiagnosticLoggingTest.StartFinishAndUploadDiagnosticLogging
--RTCDiagnosticLoggingTest.UploadDiagnosticLoggingWithoutStop
--RTCDiagnosticLoggingTest.UploadSiteOriginLogging
--UploadSupportingConnectionTypes/WebRtcEventLogManagerTestForNetworkConnectivity.*
--WebRtcEventLogManagerTestPolicy.*
--WebRtcEventLogUploaderImplTest.*
--WebRtcLogUploaderTest.*
--WebRtcLoggingControllerTest.ManagedProfileWithUnsetPolicy
--WebRtcLoggingControllerTest.UnmanagedProfileWithUnsetPolicy
-
-# The following tests use Chromium's list of "starter pack engines", which
-# includes entries not supported by Brave (i.e. "@gemini").
--OmniboxEditModelPopupTest.GetPopupAccessibilityLabelForCurrentSelection_KeywordMode
--SearchIntegrityTest.CheckDuplicateKeywordReport_Comprehensive
--SearchIntegrityTest.CheckDuplicateKeywordReport_StarterPackDuplicate
--SearchIntegrityTest.Histograms_DuplicateKeyword
-
-# These tests fail because ContextualTasksContextService cannot be created
-# because it depends on PageEmbeddingsService being created and that service is
-# not created because we disable kHistoryEmbeddings.
--ContextualSearchboxHandlerTest.DriveDisclaimerControllerDoesNotCrashForIncognito
--ContextualSearchboxHandlerTest.QueryAutocomplete_*
--ContextualTasksContextServiceFactoryTest.CreatesServiceForProfile
--ContextualTasksEligibilityManagerTest.*
--ContextualTasksUiServiceTest.*
--EntryPointEligibilityManagerTest.AreEntryPointsEligible_True
--EntryPointEligibilityManagerTest.IsPinningEligible_True
--EntryPointEligibilityManagerTest.NotifyEntryPointEligibilityChanged*
-
-# Read anything is disabled by default
--All/RenderViewContextMenuReadAnythingTest.AppendPageItems/*
-
-# We only ship a subset of the Read Anything fonts, and add our own.
--ReadAnythingAppControllerTest.GetValidatedFontName_FontWithQuotes
--ReadAnythingAppControllerTest.GetValidatedFontName_InvalidFont
--ReadAnythingAppControllerTest.GetValidatedFontName_UnsupportedFont
--ReadAnythingAppModelTest.SupportedFonts_BeforeLanguageSet_ReturnsDefaultFonts
--ReadAnythingAppModelTest.SupportedFonts_InvalidLanguageCode_ReturnsDefaultFonts
--ReadAnythingAppModelTest.SupportedFonts_SetBaseLanguageCode_ReturnsExpectedDefaultFonts
-
--RenderViewContextMenuExtensionsTest.*
--RenderViewContextMenuListenToThisPageTest.MenuItemPresentWhenEnabled
-
-# These tests don't account for our added context menu items
-# (e.g. Open Link with Tor, Open Link in Container Tab).
--RenderViewContextMenuMenuSimplificationTest.*
--RenderViewContextMenuOrderTest.*
--RenderViewContextMenuSimplifiedOrderTest.*
-
-# These tests fail because it's expected that the generated tabs have
-# suggestions like "Ask Google about this tab", whereas our results have
-# suggestions like "Ask Brave about this tab"
--ActionChipGeneratorTest.*
--ActionChipGeneratorTests/*.*/*
-
-# These tests fail because we don't show the history sync promo
--BrowsingHistoryHandlerHistorySyncPromoTest.ShouldShowHistoryPageHistorySyncPromo*/*
-
-# These tests fail because we disable kDestroyProfileOnBrowserClose feature.
-# They delete the profile and expect it to be destroyed, so TearDown() removes
-# an already-removed ProfileAttributesStorage entry (NOTREACHED).
--AccountsPolicyManagerTest.ClearProfileWhenSigninAndSignoutNotAllowed
--AccountsPolicyManagerTest.UserScopeBrowserSigninDisabledLogsDeleteProfileMetric
--BookmarkDictImporterTest.FailsIfProfileIsDestroyed
--ChromeContentVerifierTest.NonCfmChecksHashEvenWithForceFlag
-
-# These tests fail because we add IPH features but do not add associated UMA
-# histogram/actions XML entries (which are not needed for Brave since we don't
-# use Google's UMA for IPH metrics).
--BrowserUserEducationServiceTest.CheckFeaturePromoActions
--BrowserUserEducationServiceTest.CheckFeaturePromoHistograms
-
-# These tests are flaky upstream, failing intermittently due to race condition where
-# ProtocolHandlersManager keyed service may not be created before extensions are loaded.
-# See https://github.com/brave/brave-browser/issues/52476
-# Upstream commit: https://chromium.googlesource.com/chromium/src/+/41015f71bcdd352f79f965e10a982b598d8e9557
--ProtocolHandlersManagerServiceTest.PRE_ProtocolHandlerSanityCheck
--ProtocolHandlersManagerServiceTest.ProtocolHandlerSanityCheck
-
-# These tests fail because we disable kAimEnabled.
--AimEligibilityRefreshNavigationThrottleTest.FetchEligibilityOnAimSearchUrl
--SearchboxHandlerAimEligibilityTest.GetCyclingPlaceholderConfig_AimEligibleReturnsEvergreenPlaceholders
-
-# We added our own page action view but this made metrics code related to the
-# page action fails. In order to addressed that we scrubbed out metrics code and
-# upstream tests related to it fails
-# https://github.com/brave/brave-core/pull/34248
--PageActionControllerTest.NotifyActionClickedLogsHistogram
--PageActionMetricsRecorderTest.*
-
-# Brave stubs out NetErrorTabHelper (see
-# chromium_src/chrome/browser/net/net_error_tab_helper.cc), so these tests of
-# its DNS probe, diagnostics and easter egg behavior fail.
--NetErrorTabHelperTest.*
-
-# This test fails because we disable installing the Captcha Provider component
--CaptchaProviderComponentInstallerPolicyTest.ComponentRegistered
-
-# ExtensionUpdaterTest.* was previously disabled. When adding more tests with
-# https://github.com/brave/brave-core/pull/35301, it seems most of the tests
-# pass. This is the only one remaining with a failure.
--ExtensionUpdaterTest.TestProfileDestruction
-
-# Changed PageActionView's default bg/fg colors.
-# https://github.com/brave/brave-core/pull/35714
--PageActionViewTest.AnchoredMessageUpdatesBackground
--PageActionViewTest.ChipStateUpdatesBackgroundColor
--PageActionViewTest.ChipStateUpdatesForegroundColor
-
-# This test fails because we give tab strip control buttons the transparent
-# `kColorNewTabButtonCRBackgroundFrame*` backgrounds, so the scroll buttons
-# don't paint `kColorNewTabButtonBackgroundFrameInactive`.
--TabScrollButtonContainerTest.ScrollButtonsHaveExpectedColorsWhenActiveAndInactive
-
-# These tests fail because we disable `blink::features::kAIRewriterAPI`
--AIRewriterTest.*
-
+# These tests crash because BraveSearchProvider reads
+# omnibox::kHistorySuggestionsEnabled, which the test's prefs don't register.
 # These tests fail because brave.omnibox.history_suggestions_enabled is not
 # registered.
+-ContextualSearchboxHandlerTest.QueryAutocomplete_*
 -ContextualSearchboxHandlerTest.QueryAutocomplete_NullBrowserWindowInterfaceDoesNotCrash
 -ContextualSearchboxHandlerTest.QueryAutocomplete_SetsLensInputs_InToolModes
 -ExecutePasteAndGoSchemeTest.FiltersClipboardSchemes/*
 -OmniboxComposeboxHandlerTest.OpenLensSearch
 -OmniboxContextMenuControllerSingleTabItemTest.*
 -OmniboxContextMenuControllerTest.*
+-OmniboxControllerTest.CheckDefaultAutocompleteProviders
+-OmniboxEditModelPopupTest.*
 -OmniboxEditModelPopupTest.AiModeButtonClick*
 -OmniboxEditModelPopupTest.AimPopup*
+-OmniboxEditModelTest.*
 -OmniboxPopupHandlerTest.*
 -OmniboxPopupViewFullWebUITest.*
--OmniboxPopupViewFullWebUITest.BlurOmniboxBlursInOrderAndCloses
--OmniboxPopupViewFullWebUITest.BlurOmniboxKeepsPopupOpenForDraft
 -SecurityChipStateHelperTest.ExecutePasteAndGoUsesClientPageClassification
 -SmartTabSharingTest.QueryAutocomplete_*
+-WebUIReadOnlyOmniboxTest.*
 -WebuiOmniboxHandlerTabScopingTest.AddTabContext_ContextMenuDoesNotSetInvocationSource
 -WebuiOmniboxHandlerTabScopingTest.AddTabContext_CurrentTabChipSetsInvocationSource
 -WebuiOmniboxHandlerTabScopingTest.QueryAutocomplete_*
@@ -940,7 +1024,170 @@
 -WebuiOmniboxHandlerTest.OpenPopupSelection_CtrlEnterWithMatch
 -WebuiOmniboxHandlerTest.OpenPopupSelection_CtrlEnterWithNoMatch
 -WebuiOmniboxHandlerTest.OpenPopupSelection_RespectsModifiers
+-WebuiOmniboxHandlerTest.SetPopupSelection_NoMatchClearsInlineAutocompletionAndKeepsKeyword
+-WebuiOmniboxHandlerTest.SetPopupSelection_NoMatchWithoutResultsKeepsInlineAutocompletion
 
+# #brave-colors-omnibox
+# Upstream expects kColorOmniboxResultsBackground to equal the Omnibox
+# Everywhere menu/NTP background (kColorSysBase). Brave maps the omnibox results
+# background to its own Nala omnibar tokens (browser/ui/color/
+# brave_color_mixer.cc), so the two differ in dark mode.
+-OmniboxEverywhereUIManagerTest.WidgetRespectsChromeThemeAndProfileSwitch
+
+# #webrtc-logs-disabled
+# These tests read the diagnostic logs back from the local log directory, but
+# we do not store them. See rewrite/chrome/browser/media/webrtc/
+# webrtc_log_uploader.cc.yaml.
+# These tests fail because we disable uploading and storing these logs. See the
+# webrtc_log_uploader.cc.yaml and webrtc_event_log_uploader.cc.yaml plasters
+# under rewrite/chrome/browser/media/webrtc/, as well as
+# prefs::kWebRtcEventLogCollectionAllowed and
+# prefs::kWebRtcTextLogCollectionAllowed. The tests that cover the disabled
+# behaviour are the WebRtc*DisabledTest suites in the chromium_src overrides of
+# the upstream test files.
+-RTCDiagnosticLoggingTest.AddMessagesAuthorized
+-RTCDiagnosticLoggingTest.AddMessagesUnauthorized
+-RTCDiagnosticLoggingTest.EventLogUuidNotOverwrittenInFinish
+-RTCDiagnosticLoggingTest.MetadataMerged
+-RTCDiagnosticLoggingTest.StartFinishAndUploadDiagnosticLogging
+-RTCDiagnosticLoggingTest.StoreDiagnosticLogging
+-RTCDiagnosticLoggingTest.UploadDiagnosticLoggingWithoutStop
+-RTCDiagnosticLoggingTest.UploadSiteOriginLogging
+-UploadSupportingConnectionTypes/WebRtcEventLogManagerTestForNetworkConnectivity.*
+-WebRtcEventLogManagerTestPolicy.*
+-WebRtcEventLogUploaderImplTest.*
+-WebRtcLogUploaderTest.*
+-WebRtcLoggingControllerTest.LogDirectoryCreationFailure_StoreUploadAndRtpDump
+-WebRtcLoggingControllerTest.ManagedProfileWithUnsetPolicy
+-WebRtcLoggingControllerTest.ReplacesDanglingSymlinkLogDirectoryOnStore
+-WebRtcLoggingControllerTest.ReplacesSymlinkedLogDirectoryOnStore
+-WebRtcLoggingControllerTest.UnmanagedProfileWithUnsetPolicy
+-WebRtcLoggingControllerTest.UploadLog_NoLocalCopyDoesNotTouchLogList
+-WebRtcLoggingControllerTest.UploadLog_ReportIdValidationAndMaxLength
+
+# #embargo-not-inherited
+# These tests expect incognito to inherit the regular profile's permission
+# embargoes, but we register PERMISSION_AUTOBLOCKER_DATA as
+# DONT_INHERIT_IN_INCOGNITO in the content_settings_registry.cc override.
+-PageInfoTest.IncognitoResetLiftsInheritedEmbargo
+-SiteSettingsHandlerTest.IncognitoFilterRemovalOnlyNotifiesWhenEmbargoIsLifted
+-SiteSettingsHandlerTest.IncognitoResetClearsInheritedDismissCount
+-SiteSettingsHandlerTest.IncognitoResetLiftsInheritedEmbargo
+-SiteSettingsHandlerTest.IncognitoResetViaHandlerLiftsInheritedEmbargo
+-SiteSettingsHandlerTest.StorageAccessExceptions_Description_EmbargoedTwoProfiles
+
+# #starter-pack-engines
+# The following tests use Chromium's list of "starter pack engines", which
+# includes entries not supported by Brave (i.e. "@gemini").
+-OmniboxEditModelPopupTest.GetPopupAccessibilityLabelForCurrentSelection_KeywordMode
+-SearchIntegrityTest.CheckDuplicateKeywordReport_Comprehensive
+-SearchIntegrityTest.CheckDuplicateKeywordReport_StarterPackDuplicate
+-SearchIntegrityTest.Histograms_DuplicateKeyword
+
+# #page-content-extraction-off
+# This test fails because ContextualTasksContextService needs a
+# PageEmbeddingsService, which needs the PageContentExtractionService that we
+# only create when history_embeddings::kHistoryEmbeddings is enabled.
+-ContextualTasksContextServiceFactoryTest.CreatesServiceForProfile
+
+# #read-anything-disabled
+# Read anything is disabled by default
+-All/RenderViewContextMenuReadAnythingTest.AppendPageItems/*
+-All/RenderViewContextMenuReadAnythingTest.ReadAnythingItemSetsCujElementId/*
+
+# #read-anything-fonts
+# We only ship a subset of the Read Anything fonts, and add our own.
+-ReadAnythingAppControllerTest.GetValidatedFontName_FontWithQuotes
+-ReadAnythingAppControllerTest.GetValidatedFontName_InvalidFont
+-ReadAnythingAppControllerTest.GetValidatedFontName_UnsupportedFont
+-ReadAnythingAppModelTest.SupportedFonts_BeforeLanguageSet_ReturnsDefaultFonts
+-ReadAnythingAppModelTest.SupportedFonts_InvalidLanguageCode_ReturnsDefaultFonts
+-ReadAnythingAppModelTest.SupportedFonts_SetBaseLanguageCode_ReturnsExpectedDefaultFonts
+
+# #brave-context-menu-items
+# These tests don't account for our added context menu items
+# (e.g. Open Link with Tor, Open Link in Container Tab).
+-RenderViewContextMenuMenuSimplificationTest.*
+-RenderViewContextMenuOrderTest.*
+-RenderViewContextMenuSimplifiedOrderTest.*
+
+# #destroy-profile-on-close-off
+# These tests fail because we disable kDestroyProfileOnBrowserClose feature.
+# They delete the profile and expect it to be destroyed, so TearDown() removes
+# an already-removed ProfileAttributesStorage entry (NOTREACHED).
+-AccountsPolicyManagerTest.ClearProfileWhenSigninAndSignoutNotAllowed
+-AccountsPolicyManagerTest.UserScopeBrowserSigninDisabledLogsDeleteProfileMetric
+-BookmarkDictImporterTest.FailsIfProfileIsDestroyed
+-ChromeContentVerifierTest.NonCfmChecksHashEvenWithForceFlag
+
+# #brave-iph-no-uma
+# These tests fail because we add IPH features but do not add associated UMA
+# histogram/actions XML entries (which are not needed for Brave since we don't
+# use Google's UMA for IPH metrics).
+-BrowserUserEducationServiceTest.CheckFeaturePromoActions
+-BrowserUserEducationServiceTest.CheckFeaturePromoHistograms
+
+# #upstream-flake-protocol-handlers
+# These tests are flaky upstream, failing intermittently due to race condition where
+# ProtocolHandlersManager keyed service may not be created before extensions are loaded.
+# See https://github.com/brave/brave-browser/issues/52476
+# Upstream commit: https://chromium.googlesource.com/chromium/src/+/41015f71bcdd352f79f965e10a982b598d8e9557
+-ProtocolHandlersManagerServiceTest.PRE_ProtocolHandlerSanityCheck
+-ProtocolHandlersManagerServiceTest.ProtocolHandlerSanityCheck
+
+# #aim-disabled
+# These tests fail because we disable kAimEnabled.
+-AimEligibilityRefreshNavigationThrottleTest.FetchEligibilityOnAimSearchUrl
+-ChromeAimEligibilityServiceTest.*
+-SearchboxHandlerAimEligibilityTest.GetCyclingPlaceholderConfig_AimEligibleReturnsEvergreenPlaceholders
+
+# #brave-page-action-metrics
+# We added our own page action view but this made metrics code related to the
+# page action fails. In order to addressed that we scrubbed out metrics code and
+# upstream tests related to it fails
+# https://github.com/brave/brave-core/pull/34248
+-PageActionControllerTest.NotifyActionClickedLogsHistogram
+-PageActionMetricsRecorderTest.*
+
+# #net-error-helper-stubbed
+# Brave stubs out NetErrorTabHelper (see
+# chromium_src/chrome/browser/net/net_error_tab_helper.cc), so these tests of
+# its DNS probe, diagnostics and easter egg behavior fail.
+-NetErrorTabHelperTest.*
+
+# #captcha-provider-disabled
+# These tests fail because we disable installing the Captcha Provider and the
+# OptGuideOnDeviceModelsManifest components
+-CaptchaProviderComponentInstallerPolicyTest.ComponentRegistered
+-ManifestProviderInstallationTest.VerifiesRequiredConfigFile/*
+
+# #extension-updater-destruction
+# ExtensionUpdaterTest.* was previously disabled. When adding more tests with
+# https://github.com/brave/brave-core/pull/35301, it seems most of the tests
+# pass. This is the only one remaining with a failure.
+-ExtensionUpdaterTest.TestProfileDestruction
+
+# #brave-colors-page-action
+# Changed PageActionView's default bg/fg colors.
+# https://github.com/brave/brave-core/pull/35714
+-PageActionViewTest.AnchoredMessageUpdatesBackground
+-PageActionViewTest.ChipStateUpdatesBackgroundColor
+-PageActionViewTest.ChipStateUpdatesForegroundColor
+
+# #brave-colors-tab-buttons
+# This test fails because we give tab strip control buttons the transparent
+# `kColorNewTabButtonCRBackgroundFrame*` backgrounds, so the scroll buttons
+# don't paint `kColorNewTabButtonBackgroundFrameInactive`.
+-TabScrollButtonContainerTest.ScrollButtonsHaveExpectedColorsWhenActiveAndInactive
+
+# #ai-writing-apis-disabled
+# These tests fail because we disable `blink::features::kAIRewriterAPI` and
+# `blink::features::kAIProofreadingAPI`, which hides the proofreader's on-device
+# model UI.
+-AIRewriterTest.*
+-OnDeviceModelUiMetadataTest.ProofreadingAndSummarizingModels
+
+# #ephemeral-storage-observer
 # These tests crash because the tests initialize profile first and then reset
 # the global features. The ephemeral_storage::ApplicationStateObserver created
 # by the EphemeralStorageServiceDelegate in EphemeralStorageService uses
@@ -954,15 +1201,23 @@
 -DefaultBrowserNotificationObserverTest.ShowsNotificationWhenNotDefault
 -SiteSettingsHelperChooserExceptionTest.GetChooserExceptionListFromProfile
 
+# #mv2-deprecation-disabled
 # These tests are related to MV2 extension deprecation, which is disabled until
 # MV2 extensions are removed from the Web Store.
--ManifestV2ExperimentManagerDisableWithReEnableAndPolicyUnitTest.*
+# These tests fail because we allow MV2 extensions.
+-ExtensionInstallStatusTest.UnsupportedManifestVersion
 -ExtensionInstallStatusTestWithMV2Deprecation.*
--ManifestV2ExperimentManagerUnsupportedUnitTest.*
 -MV2DeprecationImpactCheckerUnitTest.*
--ManifestV2ExperimentManagerDisableWithReEnableUnitTest.*
 -MV2DeprecationImpactCheckerUnitTestWithAllowlist.*
+-ManifestV2ExperimentManagerDisableWithReEnableAndPolicyUnitTest.*
+-ManifestV2ExperimentManagerDisableWithReEnableUnitTest.*
+-ManifestV2ExperimentManagerUnsupportedUnitTest.*
+-ManifestV2HandlerUnitTest.MV2ExtensionsCannotBeEnabled
+-ManifestV2HandlerUnitTest.ProfileMetrics_ExtensionLocationsAreProperlyGrouped
+-ManifestV2HandlerUnitTest.ProfileMetrics_ExtensionsThatAreDisabledForOtherReasonsEmitOther
+-ManifestV2HandlerUnitTest.ShouldBlockInstallation_UserInstalledExtensions
 
+# #browser-actions-vtable
 # These tests crash because we make ~BrowserActions() virtual (see
 # chrome-browser-ui-browser_actions.h.patch) so BraveBrowserActions can be
 # deleted through a BrowserActions*. The added vtable pointer shifts
@@ -974,13 +1229,7 @@
 # our layout and the test can't be fixed without patching upstream.
 -ContextualTasksUtilsTest.*
 
-# These tests fail because we allow MV2 extensions.
--ExtensionInstallStatusTest.UnsupportedManifestVersion
--ManifestV2HandlerUnitTest.MV2ExtensionsCannotBeEnabled
--ManifestV2HandlerUnitTest.ProfileMetrics_ExtensionLocationsAreProperlyGrouped
--ManifestV2HandlerUnitTest.ProfileMetrics_ExtensionsThatAreDisabledForOtherReasonsEmitOther
--ManifestV2HandlerUnitTest.ShouldBlockInstallation_UserInstalledExtensions
-
+# #sensors-ask-block-model
 # These tests assume kSensorsAllowAskBlockPermissionModel's upstream default
 # (disabled), under which the sensors content setting icon stays hidden while
 # access is simply allowed. Brave ships this feature enabled by default, so
@@ -988,69 +1237,48 @@
 -ContentSettingImageModelTest.SensorAccessPermissionsChanged
 -ContentSettingImageModelTest.SensorAccessed
 
+# #sensors-blocked
+# These tests fail because we block motion sensors by default
+# (brave/brave-browser#4789), so the default SENSORS setting is never ALLOW or
+# ASK.
+-HostContentSettingsMapTest.SensorsAskByDefault
+-HostContentSettingsMapTest.SensorsAskByDefaultRequiresAllowAskBlockPermissionModel
+-HostContentSettingsMapTest.SensorsDefaultSettingIsAllow
+
+# #fenced-frames-disabled
 # This test crashes because we disable blink::features::kFencedFrames.
 # AppendFencedFrame() still constructs a fenced frame via test-only APIs, but
 # with the feature off, ContentSubresourceFilterWebContentsHelper's throttle
 # manager never gets created for it, so navigating the frame hits
 # CHECK(rfh) in GetThrottleManager().
--StorageAccessAPITabHelperTest.OnFrameReceivedUserActivation_FencedFrame
-
 # These tests fail because we disable blink::features::kFencedFrames.
 -ActorOneTimeTokenFillingServiceImplTest.ValidateFormFillingContext_FencedFrame_InsecureContext
 -SaasUsageNavigationObserverTest.DoNotReportFencedFrameNavigation
+-StorageAccessAPITabHelperTest.OnFrameReceivedUserActivation_FencedFrame
 
-# These tests assert the sign-in-promo behavior that Brave unconditionally
-# disables (some enable kReplaceSyncPromos* via ScopedFeatureList, others
-# expect it on by default), brave-browser#58511
--All/AppMenuModelSigninPromoTest.SignedOut/1
--All/HistorySyncOptinServiceTest.*
--All/ManagedDataTypeErrorScreenServiceTest.*
--All/ProcessDiceHeaderDelegateImplTestEnableSync.EnableSync/1
--All/ProcessDiceHeaderDelegateImplTestEnableSync.EnableSync/3
--ComputeProfileMenuAvatarButtonPromoInfoParamTest.NoPromoWhenRequirementsForPromoSetAndResolved/*
--ComputeProfileMenuAvatarButtonPromoInfoParamTest.OnlySigninPromoIfNotSignedIn/*
--ComputeProfileMenuAvatarButtonPromoInfoParamTest.PromoWhenRequirementsForPromoSet/*
--HistorySignInStateWatcherTest.DisablingTabsSync
--HistorySignInStateWatcherTest.DoesNotNotifyOnEnablingHistorySync
--HistorySignInStateWatcherTest.HistorySyncDisabledByPolicy
--HistorySignInStateWatcherTest.NotifiesOnChromeSignInWithoutHistoryAndTabsSync
--HistorySignInStateWatcherTest.NotifiesOnEnablingHistorySync
--HistorySignInStateWatcherTest.NotifiesOnEnablingTabsSync
--HistorySignInStateWatcherTest.NotifiesOnSignOut
--HistorySignInStateWatcherTest.NotifiesOnWebOnlySignIn
--HistorySignInStateWatcherTest.NullServices
--HistorySignInStateWatcherTest.SignInPendingCanOptInToTabsSync
--HistorySignInStateWatcherTest.SyncDisabledByPolicy
--HistorySignInStateWatcherTest.SyncingWithoutTabsSyncIsSyncDisabled
--HistorySignInStateWatcherTest.TabsSyncDisabled
--HistorySyncStateWhenTypeDisabledByUserTest.DisablingHistoryRelatedTypeDisablesHistorySync/*
--PeopleHandlerWithReplaceSyncWithSigninUI.*
--ProcessDiceHeaderDelegateImplTest.EnableSyncHeaderForPrimaryAccount
--ProcessDiceHeaderDelegateImplTest.UnsupportedAccessPointForHistorySync
--ProfileReportGeneratorTest.SignedInProfileReplaceSyncPromosWithSigninPromos
--SigninPromoUrlTest.SigninURLForDice*
-
-# Brave forces IsReplaceSyncPromosWithSignInPromosEnabled() to false, so this
-# test takes the legacy TurnSyncOnHelper path, which creates a real BrowserView
-# (crashes: no LayoutProvider in unit_tests).
--SigninUtilsHandlerTest.SigninWithAccount
-
-# These tests fail because we disable `net::features::kTLSTrustAnchorIDs`.
--SSLConfigServiceManagerTest.PrefsPreservedAfterTrustAnchorIDsUpdated
--SSLConfigServiceManagerTest.TrustAnchorIDsAfterPrefChange
-
+# #profile-avatar-metrics-stubbed
 # These tests fail because we stub out the metrics in LogProfileAvatar as it
 # calls NOTREACHED() if it encounters an unknown icon index.
 -ProfileManagerTest.ProfileAvatarRecordedAtProfileInit
 -ProfileMetricsTest.LogProfileAvatar
 
+# #toasts-disabled
 # This test fails because we suppress kLinkCopied toast.
 -ToastControllerUnitTest.RecordToastDismissReasonHistogram
 
+# #brave-menu-config
 # Thit test fails because we override MenuConfig so the expected values don't
 # match.
 -ActionAppMenuTest.HeaderAndMenuItemBorderLayout
 
+# #brave-page-action-histograms
+# This test fails because Brave's page actions, added by the plasters in
+# rewrite/chrome/browser/ui/page_action/action_ids.h.yaml and
+# page_action_properties_provider.cc.yaml, have no PageActionType variant in
+# upstream's page/histograms.xml.
+-PageActionPropertiesProviderTest.HistogramNamesMatchVariants
+
+# #loading-predictor-disabled
 # These tests expect a LoadingPredictor, which never exists now that
 # IsLoadingPredictorEnabled() always returns false.
 -All/NoStatePrefetchFallbackToPreconnectTest.LinkRelPrerender/*
@@ -1061,13 +1289,12 @@
 -RenderViewContextMenuPrefsTest.LensImageSearchIssuesGoogleLensPreconnect
 -RenderViewContextMenuPrefsTest.LensRegionSearchIssuesGoogleLensPreconnect
 
-# Lens is disabled
--RenderViewContextMenuPrefsTest.GlicShareImageEligibility
-
+# #brave-vertical-tabs
 # As we reset VerticalTabs preference when it's not enabled via flags,
 # this test fails
 -TabMetricsProviderTest.LogsSessionStartMetrics
 
+# #brave-bookmarks-submenu
 # These tests check the checked state of upstream's IDC_BOOKMARK_BAR_SUBMENU_*
 # items (Always Show/Hide, Only on NTP), but
 # BraveBookmarkContextMenuController::AddBraveBookmarksSubmenu() removes that
@@ -1077,37 +1304,37 @@
 # brave_bookmark_context_menu_controller_unittest.cc.
 -All/BookmarkContextMenuUpdateSubMenuStateTest.UpdateSubMenuState/*
 
-# These tests fail because they hardcode "Incognito" in the expected window
-# title whereas we use "Private"
--ActionAppMenuManagerTest.BlockActionsIncognitoNewTabTextOverride
-
+# #context-menu-classifier
 # Brave's RenderViewContextMenu::InitMenu() classifies the selection with an
 # AutocompleteClassifier, whose SearchProvider DCHECKs on the TemplateURLService
 # this harness doesn't create.
 -ChromeWebContentsViewDelegateViewsClipboardTest.*
 
-# These tests fail because they expect "Google Password Manager" to appear in
-# the subtitle, but instead "Brave Password Manager" appears there
--RemoteActorCredentialSharingImplTest.SearchOriginPlumbsSearchBrandingAndAgentParameters
--RemoteActorSelectionDialogControllerTest.Properties*
--RemoteActorSelectionDialogControllerTest.SetActorNameAndLearnMoreUrlOverrideDefaults
+# #search-suggest-disabled
+# These tests expect search suggestions on by default, but we default
+# prefs::kSearchSuggestEnabled to false, so no suggest request is sent.
+-All/SearchProviderDebouncingTest.*/*
 
+# #ai-mode-disallowed
 # This test fails because we default omnibox::kAIModeSettings to -1 (AI Mode
 # disallowed), and it asserts the upstream default.
+-RemoteActorCredentialSharingActorBrandingTest.PlumbsActorBrandingAndAgentParameters/SearchDefault
+-RemoteActorCredentialSharingActorBrandingTest.PlumbsActorBrandingAndAgentParameters/SearchWithFinchJsonOverrides
 -RemoteActorCredentialSharingImplTest.SearchManagedProfileWithSparkDisabled_AllowedWhenAimAllowed
+-RemoteActorCredentialSharingImplTest.UserHasAlreadyConsented_FeatureEnabled_SingleCredentialSkipsDialog
+-RemoteActorCredentialSharingPolicyMatrixTest.EnforcesEnterprisePolicy/SearchManagedProfileWithSparkDisabled_AllowedWhenAimAllowed
 
-# These tests fail because of mismatch in location bar height (32 vs 34)
--OmniboxPopupUITest.FullWebUIOmniboxLayoutHelperStandardMode
--OmniboxPopupUITest.FullWebUIOmniboxLayoutHelperTouchUiMode
-
+# #live-caption-disabled
 # Brave stubs IsLiveCaptionFeatureSupported() to false, so LiveCaptionController
 # never registers a caption bubble listener. The first translated dispatch
 # returns false, setting stop_transcriptions_, and later results are dropped.
 -LiveCaptionSpeechRecognitionHostTest.MultiSentencePartialDebouncedWhenTrailingSentenceUnpunctuated
 
+# #segmentation-disabled
 # This test fails because we disable kSegmentationPlatformFeature
 -SegmentationPlatformServiceFactoryTest.TestTipsNotificationsRanker
 
+# #metrics-providers-stubbed
 # These tests fail because we override
 # ChromeMetricsServiceClient::RegisterMetricsServiceProviders() and
 # RegisterUKMProviders() to do nothing (see chromium_src/chrome/browser/metrics/
@@ -1120,14 +1347,7 @@
 -ChromeMetricsServiceClientTest.TestRegisterMetricsServiceProviders
 -ChromeMetricsServiceClientTest.TestRegisterUKMProviders
 
-# These tests fail because we do not record permissions UKM, see
-# chromium_src/components/permissions/permission_uma_util.cc GetUkmSourceId
-# override. Chromium does not disable them. No upstream flakiness data is
-# available (is_upstream_flake.py returned no_data on every variant on
-# refs/branch-heads/8154_18).
--PushMessagingServiceTest.RecordsRevocationAndSourceUiNoReporterTest
--PushMessagingServiceTest.RecordsRevocationAndSourceUiWithReporterTest
-
+# #destroy-profile-push-message
 # This test fails because we disable features::kDestroyProfileOnBrowserClose,
 # which allows PushMessagingServiceImpl::OnMessage to find a profile to keep
 # alive and then be able to dispatch the message. We disable the feature to
@@ -1136,6 +1356,7 @@
 # every variant on refs/branch-heads/8154_18).
 -PushMessagingServiceTest.ProfileDestructionTest
 
+# #gcm-fake-service-swap
 # These tests fail because a cr149 change in the tests swaps GCMProfileService
 # to a fake one after creating a test profile. However our EphemeralService has
 # a dependency chain on SyncInvalidationsService that creates an FCMHandler
@@ -1147,9 +1368,30 @@
 # filtered as upstream flakes in test/filters/generated/. For the configurations
 # filtered here, is_upstream_flake.py returned no_data on every variant on
 # refs/branch-heads/8154_18.
--*/ExtensionsPushMessagingServiceTest.PushMessagingAPIPermission/*
 -*/ExtensionsPushMessagingServiceTest.GetSubscriptionPersistsUserVisibleOnlyFalse/*
+-*/ExtensionsPushMessagingServiceTest.PushMessagingAPIPermission/*
 
+# #gcm-off-by-default
+# These tests fail because Brave's GCM driver doesn't start until the user
+# enables GCM, so their GCM registrations never complete and the InstanceID they
+# expect to reload was never stored.
+-ExtensionGCMAppHandlerTest.DeprecatedUnregisterOnExtensionUninstall
+-ExtensionGCMAppHandlerTest.RemoveInstanceIDOnExtensionUnload
+
+# #private-avatar-icon
+# This test crashes because Brave's private window avatar uses
+# kIncognitoOldIcon, which the WebUI toolbar's IconTable doesn't map. See
+# chromium_src/chrome/browser/ui/views/profiles/avatar_toolbar_button_state_manager.cc.
+# Brave doesn't enable the WebUI avatar button (kWebUIAvatarButton).
+-WebUIAvatarToolbarButtonTest.GetWidthAndPreferredSizeChanged
+
+# #brave-only-soda-locales
+# This test fails because we resolve fr-CA to its own Brave-only SODA language
+# config (chromium_src/components/soda/constants.cc) instead of upstream's fr-FR
+# fallback, so PrecacheSodaForHotl() installs nothing.
+-SodaHotlInstallerTest.ResolvesUiLocaleAndExplicitLiveCaptionLanguage
+
+# #undiagnosed
 # Tests below this point have not been diagnosed or had issues created yet.
 -AboutFlagsHistogramTest.*
 -AboutFlagsTest.EveryFlagHasMetadata
@@ -1157,7 +1399,6 @@
 -AccessCodeCastSinkServiceFactoryTest.PrefEnabledReturnsValidService
 -ActivityLogTest.LogPrerender
 -All/ChromeLabs*Test.*
--All/ProfileResetterTestForSnapshots.CheckSnapshots*/*
 -All/ProfileResetterTestWithIgnoreSearchProviderOverrides.ResetDefaultSearchEngineNonOrganic/1
 -All/TabStripTest.TabCloseButtonVisibility/*
 -All/WebstorePrivateBeginInstallWithManifest3FrictionDialogTest.*
@@ -1165,6 +1406,7 @@
 -BookmarkTest.EmptyBookmarkBarNotShownOnNTP
 -BrowserBookmarkBarTest.StateOnActiveTabChanged
 -BrowserCommandHandlerTest.CanShowSafeBrowsingEnhancedProtectionCommandPromo_EnhancedProtectionEnabled
+-CWSInfoServiceTest.IgnoresNonCWSExtensions
 -CertificateSignalsCollectorDelegateImplTest.CreateClientCertStore_ReturnsProfileStore
 -ChromeBrowsingDataRemoverDelegateTest.*
 -ChromeComponentUpdaterConfiguratorTest.*
@@ -1176,7 +1418,6 @@
 -CloudBinaryUploadServiceTest.DeepScanESBEnabledEnhancedProtectionMalwareRequestAuthorized
 -ConfigParserTest.*
 -CountingPolicyTest.*
--CWSInfoServiceTest.IgnoresNonCWSExtensions
 -DeclarativeContentActionTest.*
 -DevToolsUIBindingsTest.SanitizeFrontendURL
 -DevToolsUIDataSourceTest.TestDevToolsRemoteHostDataSource
@@ -1219,9 +1460,12 @@
 -ProfileCustomizationBubbleSyncControllerTest.ShouldShowWhenSyncGetsDefaultTheme
 -ProfileResetterTest.ResetContentSettings
 -ProfileResetterTest.ResetStartPagePartially
+-ProfileResetterTestForSnapshots.CheckSnapshots
 -RealThemeSyncableServiceTest.*
--SearchProviderRequestTest.SendRequest*
+-RenderViewContextMenuExtensionsTest.*
+-RenderViewContextMenuListenToThisPageTest.MenuItemPresentWhenEnabled
 -SearchProvider*Test.*
+-SearchProviderRequestTest.SendRequest*
 -SettingsOverriddenParamsProvidersUnitTest.GetExtensionControllingNewTab
 -StartupTabProviderTest.GetCommandLineTabs
 -StateStoreTest.ClearAll

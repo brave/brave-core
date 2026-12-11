@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/privacy_sandbox/privacy_sandbox_settings_factory.cc b/chrome/browser/privacy_sandbox/privacy_sandbox_settings_factory.cc
+index 0fdea050347af0fe5030547e2b9fa10785bbf612..df89d9af66722819ea17e21001a8611b035141af 100644
+--- a/chrome/browser/privacy_sandbox/privacy_sandbox_settings_factory.cc
++++ b/chrome/browser/privacy_sandbox/privacy_sandbox_settings_factory.cc
+@@ -42,6 +42,7 @@ PrivacySandboxSettingsFactory::PrivacySandboxSettingsFactory()
+ std::unique_ptr<KeyedService>
+ PrivacySandboxSettingsFactory::BuildServiceInstanceForBrowserContext(
+     content::BrowserContext* context) const {
++  return std::make_unique<BravePrivacySandboxSettings>();
+   Profile* profile = Profile::FromBrowserContext(context);
+ 
+   return std::make_unique<privacy_sandbox::PrivacySandboxSettingsImpl>(

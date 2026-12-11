@@ -28,7 +28,7 @@ std::optional<std::tuple<views::View*, views::View*>>
 GetBraveVerticalTabsLeadingTrailingGroupViews(
     TabSlotController& tab_slot_controller,
     const tab_groups::TabGroupId& group,
-    const std::vector<raw_ptr<views::View, VectorExperimental>>& children) {
+    const views::View::Views& children) {
   auto* vertical_tab_controller = VerticalTabController::From(
       tab_slot_controller.GetBrowserWindowInterface());
   if (!vertical_tab_controller ||
@@ -36,7 +36,7 @@ GetBraveVerticalTabsLeadingTrailingGroupViews(
     return std::nullopt;
   }
 
-  std::vector<raw_ptr<views::View, VectorExperimental>> children_in_same_group;
+  views::View::Views children_in_same_group;
   std::ranges::copy_if(
       children, std::back_inserter(children_in_same_group),
       [&group](views::View* child) {

@@ -1,5 +1,5 @@
 diff --git a/build/config/BUILDCONFIG.gn b/build/config/BUILDCONFIG.gn
-index 7e5ebec4198e7df69fd63fee7ceb56d88d3df360..4a08f8c801bd84063e2c0cb523e05d8f0660b775 100644
+index 4e1a4d6bb7fa8238729a159823d48a4db0269c75..b59e866214e6227689622eb1332115498860f1ac 100644
 --- a/build/config/BUILDCONFIG.gn
 +++ b/build/config/BUILDCONFIG.gn
 @@ -392,6 +392,7 @@ default_compiler_configs = [

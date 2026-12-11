@@ -7,7 +7,7 @@ substitutions:
   - description: |-
       Add Brave browser-lock import beneath the package declaration.
 
-      Needed by the two Browser Lock substitutions below.
+      Needed by the Browser Lock substitutions below.
     regex:
       re_pattern: '^(package [^;]+;\n)'
       re_flags: [MULTILINE]

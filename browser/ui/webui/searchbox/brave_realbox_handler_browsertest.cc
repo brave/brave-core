@@ -29,7 +29,7 @@
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_task_environment.h"
 #include "content/public/test/browser_test.h"
-#include "content/public/test/browser_test_utils.h"
+#include "content/public/test/test_navigation_observer.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
@@ -68,12 +68,13 @@ class BraveRealboxHandlerTest : public InProcessBrowserTest {
             }));
     AutocompleteMatch match;
     match.keyword = keyword;
+    content::TestNavigationObserver observer(contents());
     handler.omnibox_controller()->client()->OnAutocompleteAccept(
         url, nullptr, ui::mojom::WindowOpenDisposition::kCurrentTab,
         ui::PageTransition::PAGE_TRANSITION_TYPED,
         omnibox::AutocompleteMatchType::kSearchSuggest, base::TimeTicks::Now(),
         false, false, u"", match, match);
-    content::WaitForLoadStop(contents());
+    observer.Wait();
   }
 
   testing::AssertionResult VerifyTemplateURLServiceLoad() {

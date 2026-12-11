@@ -1,10 +1,10 @@
 diff --git a/third_party/blink/renderer/core/html/canvas/html_canvas_element.h b/third_party/blink/renderer/core/html/canvas/html_canvas_element.h
-index c97d6d2b2b935338bc4a78d44cb8ef04e1829bca..64d78358c5a077e4f2c1e479e7acb6cf3ed9a5da 100644
+index 67569495a2fe13cb9e4f55162d8d28a0a03f85e3..49438ea2f96cc3c9dac5b06257d62e9da40e1fc5 100644
 --- a/third_party/blink/renderer/core/html/canvas/html_canvas_element.h
 +++ b/third_party/blink/renderer/core/html/canvas/html_canvas_element.h
-@@ -407,12 +407,21 @@ class CORE_EXPORT HTMLCanvasElement final
-     return hit_testable_descendants_;
-   }
+@@ -409,12 +409,21 @@ class CORE_EXPORT HTMLCanvasElement final
+ 
+   void DisposeForTesting() { Dispose(); }
  
 +  String toDataURL(ScriptState* script_state, const String& mime_type,
 +                   const ScriptValue& quality_argument,

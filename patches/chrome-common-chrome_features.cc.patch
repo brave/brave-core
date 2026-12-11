@@ -1,17 +1,24 @@
 diff --git a/chrome/common/chrome_features.cc b/chrome/common/chrome_features.cc
-index 208db5dbc21616a359201f2365a18ee10e3dec1e..71fec13c94ca57a927379cc57a325c8140f5e9a0 100644
+index a355d7f2c62e74dc34d8ddc13b92e55a1efb32a0..53d214c78a0a79ebf54f752f93e19c5a4c277765 100644
 --- a/chrome/common/chrome_features.cc
 +++ b/chrome/common/chrome_features.cc
-@@ -181,7 +181,7 @@ BASE_FEATURE(kPreinstalledWebAppAlwaysMigrateForTesting,
- #endif
- 
- // Controls the enablement of structured metrics on Windows, Linux, and Mac.
--BASE_FEATURE(kChromeStructuredMetrics, base::FEATURE_ENABLED_BY_DEFAULT);
-+BASE_OVERRIDDEN_FEATURE(kChromeStructuredMetrics, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -183,13 +183,8 @@ BASE_FEATURE(kPreinstalledWebAppAlwaysMigrateForTesting,
+ // Controls the enablement of structured metrics on Windows, Linux, Mac, and
+ // Android. Disabled by default on Android while it is being rolled out there;
+ // enabled everywhere else.
+-BASE_FEATURE(kChromeStructuredMetrics,
+-#if BUILDFLAG(IS_ANDROID)
+-             base::FEATURE_DISABLED_BY_DEFAULT
+-#else
+-             base::FEATURE_ENABLED_BY_DEFAULT
+-#endif
+-);
++BASE_OVERRIDDEN_FEATURE(kChromeStructuredMetrics,
++base::FEATURE_DISABLED_BY_DEFAULT);
  
  #if !BUILDFLAG(IS_ANDROID)
  // Enables the chrome://craft page.
-@@ -214,7 +214,7 @@ BASE_FEATURE(kDesktopPWAsPreventClose,
+@@ -222,7 +217,7 @@ BASE_FEATURE(kDesktopPWAsPreventClose,
  );
  
  // Adds a user settings that allows PWAs to be opened with a tab strip.
@@ -20,7 +27,7 @@ index 208db5dbc21616a359201f2365a18ee10e3dec1e..71fec13c94ca57a927379cc57a325c81
  
  // Removes the Window Controls Overlay toggle button from the PWA toolbar
  // and auto-enables WCO when the app developer specifies it in the manifest.
-@@ -383,7 +383,7 @@ const char kGlicActorUiDebounceTimerName[] = "glic-actor-ui-debounce-timer";
+@@ -379,7 +374,7 @@ const char kGlicActorUiDebounceTimerName[] = "glic-actor-ui-debounce-timer";
  
  // Controls whether the task icon in the actor ui is enabled.
  const base::FeatureParam<bool> kGlicActorUiTaskIcon{
@@ -29,7 +36,7 @@ index 208db5dbc21616a359201f2365a18ee10e3dec1e..71fec13c94ca57a927379cc57a325c81
  // Controls whether the Actor Overlay in the actor ui is enabled.
  const base::FeatureParam<bool> kGlicActorUiOverlay{
      &kGlicActorUi, kGlicActorUiOverlayName, true};
-@@ -1216,7 +1216,7 @@ BASE_FEATURE(kHappinessTrackingSurveysForDesktopScheduledRestart,
+@@ -1224,7 +1219,7 @@ BASE_FEATURE(kHappinessTrackingSurveysForDesktopDefaultBrowser,
  
  // Enables HTTPS-First Mode in a balanced configuration that doesn't warn on
  // HTTP when HTTPS can't be reasonably expected.
@@ -38,7 +45,7 @@ index 208db5dbc21616a359201f2365a18ee10e3dec1e..71fec13c94ca57a927379cc57a325c81
  
  // Automatically enables HTTPS-First Mode in a balanced configuration when
  // possible.
-@@ -1273,7 +1273,7 @@ BASE_FEATURE(kIncomingCallNotifications,
+@@ -1281,7 +1276,7 @@ BASE_FEATURE(kIncomingCallNotifications,
  #endif  // BUILDFLAG(IS_WIN)
  
  // Experimental image replacement feature. b/482792874
@@ -47,7 +54,7 @@ index 208db5dbc21616a359201f2365a18ee10e3dec1e..71fec13c94ca57a927379cc57a325c81
  BASE_FEATURE(kIndigoContextMenu, base::FEATURE_ENABLED_BY_DEFAULT);
  BASE_FEATURE(kIndigoContextualCueingV2, base::FEATURE_DISABLED_BY_DEFAULT);
  BASE_FEATURE(kIndigoWatermark, base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -1670,7 +1670,7 @@ BASE_FEATURE(kSafetyHubTrustSafetySentimentSurvey,
+@@ -1704,7 +1699,7 @@ BASE_FEATURE(kSafetyHubTrustSafetySentimentSurvey,
  // Safe Browsing Reporting to perform a k-anonymous query to see if Google knows
  // about an SCT seen in the wild. If it hasn't been seen, then it is considered
  // a security incident and uploaded to Google.
@@ -56,7 +63,7 @@ index 208db5dbc21616a359201f2365a18ee10e3dec1e..71fec13c94ca57a927379cc57a325c81
  
  // An estimated high bound for the time it takes Google to ingest updates to an
  // SCT log. Chrome will wait for at least this time plus the Log's Maximum Merge
-@@ -1757,7 +1757,7 @@ BASE_FEATURE(kTreatUnsafeDownloadsAsActive, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -1819,7 +1814,7 @@ BASE_FEATURE(kTreatUnsafeDownloadsAsActive, base::FEATURE_ENABLED_BY_DEFAULT);
  // TrustSafetySentimentSurvey
  #if !BUILDFLAG(IS_ANDROID)
  // Enables surveying of users of Trust & Safety features with HaTS.
@@ -65,7 +72,7 @@ index 208db5dbc21616a359201f2365a18ee10e3dec1e..71fec13c94ca57a927379cc57a325c81
  // The minimum and maximum time after a user has interacted with a Trust and
  // Safety they are eligible to be surveyed.
  const base::FeatureParam<base::TimeDelta>
-@@ -1820,7 +1820,7 @@ const base::FeatureParam<base::TimeDelta>
+@@ -1882,7 +1877,7 @@ const base::FeatureParam<base::TimeDelta>
  #if !BUILDFLAG(IS_ANDROID)
  // Enables the second version of the sentiment survey for users of Trust &
  // Safety features, using HaTS.

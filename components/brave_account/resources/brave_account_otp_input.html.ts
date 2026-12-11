@@ -23,17 +23,17 @@ export function getHtml(this: BraveAccountOtpInputElement) {
       @paste=${this.onPaste}
     >
       ${this.indices.map(
-        (index) => html`
+        (item) => html`
           <leo-input
 <if expr="is_ios">
             spellcheck="false"
 </if>
             type="text"
-            @beforeinput=${(e: InputEvent) => this.onBeforeInput(e, index)}
+            @beforeinput=${(e: InputEvent) => this.onBeforeInput(e, item)}
             @focus=${this.onFocus}
-            @input=${(detail: { value: string }) => this.onInput(detail, index)}
+            @input=${(detail: { value: string }) => this.onInput(detail, item)}
             @keydown=${(detail: { innerEvent: KeyboardEvent }) =>
-              this.onKeyDown(detail, index)}
+              this.onKeyDown(detail, item)}
           >
           </leo-input>
         `,

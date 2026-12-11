@@ -5,6 +5,7 @@
 ## why the filter is required and create an associated tracking issue.
 ##
 
+# #asan-chrome-image-https
 # This Chromium test fails consistently on Windows ASAN nightly builds.
 # The test creates an HTTPS embedded test server and expects
 # SanitizedImageSource (browser-process URL loader) to download an image from
@@ -14,10 +15,12 @@
 # https://github.com/brave/brave-browser/issues/54041
 -ImageNavigationThrottleTest.SubresourceLoadSucceeds
 
+# #brave-branding
 # This test fails because the product name is Brave instead of Chromium -
 # hardcoded in the test.
 -CrashClientUploadInfoTest.GetClientProductInfo
 
+# #privacy-sandbox-override-dcheck
 # This test fails because we override PrivacySandboxSettings and
 # IsPrivacySandboxRestricted in IsPrivacySandboxRestricted c'tor causes a
 # different code path that triggers a DCHECK in ProfileManager::RemoveKeepAlive.
@@ -25,24 +28,31 @@
 # browsing data while the second profile is still being created.
 -StartupBrowserCreatorTriggeredResetTest.TestMultiProfile
 
+# #ci-only-failure
 # These tests fail on CI but pass locally
+# These tests fail on CI but passes locally
 -AiDataKeyedServiceBrowserTest.TabInnerText
 -All/CookieSettingsTest.AllowCookiesUsingExceptions/0
 -All/CookieSettingsTest.AllowCookiesUsingExceptions/2
 -All/CookieSettingsTest.AllowCookiesUsingExceptions/5
 -All/DictationSessionUiImplBrowserTest.OverlayButtonStaysWithinTargetInputField/*
+-AppMenuBrowserTest.*
 -AutomationApiTest.*
+-AvatarMenuBrowserTest.AddNewProfile
 -CrossDeviceSigninQrBubbleUIPixelTest.InvokeUi_default/Rtl
 -DownloadExtensionBubbleEnabledTest.SetUiOptionsBeforeDownloadStart
+-LiveCaptionUnavailabilityNotifierTest.CaptionBubbleDestroyed
 -SaveDesktopSnapshotTest.SaveDesktopSnapshot
 -ServiceWorker/ExtensionWebRequestMockedClockTest.OnActionIgnored_Redirect/BackgroundResourceFetch*
 
+# #brave-ui-print-resize
 # Flaky Chromium test - resize event fires during print preview due to Brave UI
 # layout (sidebar, vertical tabs, side panel). Chromium also disables this on
 # Linux/Ozone. Already disabled on Linux via PrintBrowserTest.* wildcard.
 # https://github.com/brave/brave-browser/issues/52475
 -PrintBrowserTest.NoResizeEvent
 
+# #upstream-disabled-layout-shift
 # Flaky Chromium test - PageLoadMetricsTestWaiter times out waiting for layout
 # shift IPC from renderer. Chromium disables all LayoutInstabilityTest.* on all
 # platforms in CFT filter files (win, mac, linux). Already disabled on Linux
@@ -52,15 +62,13 @@
 # https://github.com/brave/brave-browser/issues/53785
 -LayoutInstabilityTest.*
 
+# #flaky-everywhere
 # These tests are flaky both on CI and locally
 -CmdLineURLIncognitoBasicTestFeatureDisabled/LaunchNavigationBrowserBasicTest.CmdLineLaunch/0
 -CmdLineURLIncognitoBasicTestFeatureEnabled/LaunchNavigationBrowserBasicTest.CmdLineLaunch/0
 -UpdateMetricsProviderBrowserTest.RunInBackground
 
-# These tests fail on CI but passes locally
--AppMenuBrowserTest.*
--LiveCaptionUnavailabilityNotifierTest.CaptionBubbleDestroyed
-
+# #release-resource-stripped
 # These tests fail in Release due to resource being optimized out.
 # Check failed: !data->empty(). Unable to find resource: 10679. If this happens
 # in a browser test running on Windows, it may be that dead-code elimination
@@ -69,10 +77,12 @@
 # https://crbug.com/1181150.
 -All/CreateShortcutConfirmationViewBrowserTest.*
 
+# #brave-colors
 # These tests fail because we override colors.
 -NativeChromeColorMixerWinBrowserTest.AccentColorAvailableWithFrameColorDisabled
 -NativeChromeColorMixerWinBrowserTest.HeaderColorsFollowAccentColor
 
+# #install-verifier-enforced
 # These tests fail because in Release we set GOOGLE_CHROME_BRANDING in
 # extensions/browser/install_verifier.cc (on Win and Mac), which causes
 # InstallVerifier::ShouldEnforce to return true and leads to the test failing
@@ -80,20 +90,24 @@
 # not failing upstream for the same reason.
 -ChromeSignoutConfirmationPromptWithExtensionsPixelTest.*
 
+# #upstream-dcheck-failure
 # These tests fail upstream when DCHECKs are enabled.
 -PenIdBrowserTest.*
 
+# #official-stable-channel
 # This test relies on command line switches for watermark opacity that only work
 # on non-STABLE, non-BETA channels. On Windows, OFFICIAL builds use
 # ScopedInstallDetails with default index 0 (STABLE), causing GetChannel() to
 # return STABLE and block the command line switches.
 -WatermarkSettingsCommandLineBrowserTest.GetColors
 
+# #screen-farbling
 # This test fails because Brave enables screen farbling
 # (kBraveBlockScreenFingerprinting) by default on desktop, which modifies
 # screen dimension values returned to web content.
 -ScreenDetailsTest.FullscreenSize
 
+# #brave-tab-layout
 # This test fails because Brave's horizontal tab overlap and widths differ from
 # upstream's (see browser_tests.filter): at the test's window width on Windows,
 # the partly hidden tab fits beside the active one after a 2px scroll, which the
@@ -101,6 +115,7 @@
 # with the sidebar shown and no window manager (see browser_tests-linux.filter).
 -HorizontalTabStripViewLayoutBrowserTest.ScrollToFitViewsAccountsForPostScrollOverflowIndicator
 
+# #upstream-race-installable-queue
 # Flaky upstream test. ManifestSilentUpdateCommand queues a background
 # InstallableManager::GetData() task whose FinishAndStartNextTask cleanup may
 # still be pending when the test asserts !task_queue_.HasCurrent(). No Brave
@@ -112,6 +127,7 @@
 # https://github.com/brave/brave-browser/issues/53717
 -InstallableManagerBrowserTest.CheckWebapp
 
+# #slow-startup-timeout
 # Chromium test: intermittent browser startup timeout on Windows CI.
 # Upstream flake rate: 0.3% (stable). Brave-specific startup overhead
 # (AiChat, NTP images, stats, shields) extends initialization time,
@@ -123,6 +139,7 @@
 # https://github.com/brave/brave-browser/issues/54114
 -All/ContextMenuBrowserTest.CopyLinkTextTouchTextOnly/LinkPreviewDisabled
 
+# #upstream-flake-crash-recovery
 # Intermittent failure: after crash recovery + reload, IsShowing() returns false.
 # Known upstream flake (1.7% flake rate over 30 days per LUCI Analysis).
 # LUCI data is aggregated across all configs, so using windows-wide filter.
@@ -131,6 +148,7 @@
 # https://github.com/brave/brave-browser/issues/53995
 -CrashRecoveryBrowserTest.Reload
 
+# #slow-shutdown-timeout
 # Chromium test: intermittent RunLoop timeout during browser close with
 # autofill progress dialog showing. Stable upstream (0.1% flake rate over
 # 30 days per LUCI Analysis). Brave's additional shutdown overhead (sidebar,
@@ -141,8 +159,19 @@
 # https://github.com/brave/brave-browser/issues/55112
 -AutofillProgressDialogViewsBrowserTest.CloseBrowserWhileDialogShowing/3
 
+# #p3a-infobar-ui-test
+# These tests fail because Brave adds its P3A notice infobar to the active tab
+# at startup, which is the test's first tab. The tests expect no other infobars
+# there, and InfoBarUiTest keeps a dangling pointer to the notice once the tab
+# closes.
+-All/InfoBarUiTest.*
+-All/TabSharingUIViewsTabDiscardBrowserTest.ReplaceNonSharedTabRemovesOldInfobar/*
+-All/TabSharingUIViewsTabDiscardBrowserTest.ReplaceSharedTabStopsSharing/*
+-AlternateNavInfoBarDelegateCentralizedInlineLinksTest.InvokeUi_CentralizedInlineLinks
+-AlternateNavInfoBarDelegateInlineLinksTest.InvokeUi_InlineLinks
+
+# #undiagnosed
 # Tests below this point have not been diagnosed or had issues created yet.
--All/PDFPluginDisabledTest.*
 -AllowCurrentProfile_DifferentUserSignedInDefaultProfile/ExistingWinBrowserProfilesSigninUtilTest.*
 -AllowCurrentProfile_NoUserSignedIn/ExistingWinBrowserProfilesSigninUtilTest.*
 -AllowCurrentProfile_SameUserSignedIn/ExistingWinBrowserProfilesSigninUtilTest.*
@@ -165,13 +194,13 @@
 -Enabled/RendererAppContainerEnabledTest.IsRespected/0
 -IEImporterBrowserTest.*
 -ImageWriterUtilityClientTest.*
--InfoBarUiTest.*
 -InstanceIDApiTest.*
 -KnownInterceptionDisclosureUITest.*
 -LocalePolicyTest.*
 -NetErrorTabHelperWithFencedFrameTest.*
 -NotSet/RendererAppContainerEnabledTest.IsRespected/0
 -OnlyAllowProfileWithNoPrimaryAccount/ExistingWinBrowserSigninUtilTest.*
+-PDFPluginDisabledTest.*
 -PWAMixedContentBrowserTestWithAutoupgradesDisabled.MixedContentReparentWebContentsIntoAppBrowser
 -PaymentRequestPaymentResponseAllContactDetailsTest.*
 -PaymentRequestShippingOptionViewControllerTest.*

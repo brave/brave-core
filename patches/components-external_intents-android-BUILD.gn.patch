@@ -1,8 +1,8 @@
 diff --git a/components/external_intents/android/BUILD.gn b/components/external_intents/android/BUILD.gn
-index 95f3f52242051f8f16922bd3a2dce9cfdd1dde77..ca90fd5da9fb764a47edbf42112d7504c5d87320 100644
+index 3f75ccbfa25f5f1f90506aa9753e21521bd2e00f..dc4a6cb759132a81d42cd49f75bc6387dbed0425 100644
 --- a/components/external_intents/android/BUILD.gn
 +++ b/components/external_intents/android/BUILD.gn
-@@ -66,6 +66,7 @@ static_library("android") {
+@@ -64,6 +64,7 @@ static_library("android") {
    deps = [
      ":jni_headers",
      "//base",

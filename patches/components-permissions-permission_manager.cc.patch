@@ -1,8 +1,8 @@
 diff --git a/components/permissions/permission_manager.cc b/components/permissions/permission_manager.cc
-index 341975cadeddbcdf7d73e691553a1a8370f236fb..daa67c6f613a5a15d0eaaf07ab904a0c1c5b58d0 100644
+index 24350a8c1ae380ab0e70e57a4600b7b38aaf899b..90bb7d3a9728071670040bcde0ca07b863b99359 100644
 --- a/components/permissions/permission_manager.cc
 +++ b/components/permissions/permission_manager.cc
-@@ -271,7 +271,9 @@ void PermissionManager::RequestPermissionsInternal(
+@@ -278,7 +278,9 @@ void PermissionManager::RequestPermissionsInternal(
  
    const PermissionRequestID request_id(render_frame_host, request_local_id);
    const GURL requesting_origin =
@@ -12,4 +12,4 @@ index 341975cadeddbcdf7d73e691553a1a8370f236fb..daa67c6f613a5a15d0eaaf07ab904a0c
 +          : request_description.requesting_origin;
    const GURL embedding_origin =
        GetEmbeddingOrigin(render_frame_host, requesting_origin);
-   for (size_t i = 0; i < request_description.permissions.size(); ++i) {
+   const content::WeakDocumentPtr weak_document =

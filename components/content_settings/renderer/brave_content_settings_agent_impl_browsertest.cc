@@ -7,6 +7,8 @@
 
 #include "base/feature_list.h"
 #include "base/path_service.h"
+#include "base/token.h"
+#include "brave/components/brave_shields/core/browser/brave_shields_test_utils.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/constants/brave_paths.h"
@@ -52,6 +54,23 @@ constexpr char kGetImageDataScript[] =
     "var data = ctx.createImageData(canvas.width, canvas.height);"
     "ctx.putImageData(data, 0, 0);"
     "ctx.getImageData(0, 0, canvas.width, canvas.height).data.reduce(adder);";
+
+constexpr char kGetImageDataWithSettingsScript[] =
+    "var adder = (a, x) => a + x;"
+    "var canvas = document.createElement('canvas');"
+    "canvas.width = 16;"
+    "canvas.height = 16;"
+    "var ctx = canvas.getContext('2d');"
+    "var data = ctx.createImageData(canvas.width, canvas.height);"
+    "ctx.putImageData(data, 0, 0);"
+    "ctx.getImageData(0, 0, canvas.width, canvas.height, {colorSpace: 'srgb'})"
+    "    .data.reduce(adder);";
+
+constexpr char kMeasureTextHasWidthScript[] = R"(
+  var ctx = document.createElement('canvas').getContext('2d');
+  ctx.font = '16px sans-serif';
+  ctx.measureText('Brave').width > 0;
+)";
 
 constexpr char kImageScript[] = R"(
   let frame = document.createElement('img');
@@ -374,6 +393,8 @@ class BraveContentSettingsAgentImplBrowserTest : public PlatformBrowserTest {
   base::test::ScopedFeatureList feature_list_;
 
  private:
+  brave_shields::ScopedStableFarblingTokensForTesting
+      scoped_stable_farbling_tokens_{1, base::Token()};
   GURL url_;
   GURL cross_site_url_;
   GURL cross_site_image_url_;
@@ -419,6 +440,28 @@ IN_PROC_BROWSER_TEST_F(BraveContentSettingsAgentImplBrowserTest,
   NavigateToPageWithIframe();
   EXPECT_EQ(kExpectedImageDataHashFarblingOff,
             content::EvalJs(contents(), kGetImageDataScript));
+}
+
+IN_PROC_BROWSER_TEST_F(BraveContentSettingsAgentImplBrowserTest,
+                       FarbleGetImageDataWithSettings) {
+  NavigateToPageWithIframe();
+  EXPECT_EQ(kExpectedImageDataHashFarblingBalanced,
+            content::EvalJs(contents(), kGetImageDataWithSettingsScript));
+
+  AllowFingerprinting();
+  NavigateToPageWithIframe();
+  EXPECT_EQ(kExpectedImageDataHashFarblingOff,
+            content::EvalJs(contents(), kGetImageDataWithSettingsScript));
+}
+
+IN_PROC_BROWSER_TEST_F(BraveContentSettingsAgentImplBrowserTest,
+                       MeasureTextStrictFingerprinting) {
+  NavigateToPageWithIframe();
+  EXPECT_EQ(true, content::EvalJs(contents(), kMeasureTextHasWidthScript));
+
+  BlockFingerprinting();
+  NavigateToPageWithIframe();
+  EXPECT_EQ(false, content::EvalJs(contents(), kMeasureTextHasWidthScript));
 }
 
 IN_PROC_BROWSER_TEST_F(BraveContentSettingsAgentImplBrowserTest,

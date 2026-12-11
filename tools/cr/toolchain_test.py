@@ -116,13 +116,39 @@ class GetAssignedValueTest(unittest.TestCase):
             '26.5',
         )
 
-    def test_added_and_removed_filters(self):
-        diff = "-SDK_VERSION = '1'\n+SDK_VERSION = '2'\n"
+    def test_reads_a_value_wrapped_in_parentheses(self):
+        for name, contents in (
+            ('one literal', "RUST_REVISION = (\n    'abc'\n)\n"),
+            (
+                'joined literals',
+                "RUST_REVISION = (\n    'a'\n    'bc'  # x\n)\n",
+            ),
+            ('inline', "RUST_REVISION = ('abc')\n"),
+            ('after others', "A = 1\nRUST_REVISION = (\n    'abc'\n)\nB = 2\n"),
+        ):
+            with self.subTest(name):
+                self.assertEqual(
+                    toolchain.get_assigned_value(contents, 'RUST_REVISION'),
+                    'abc',
+                )
+
+    def test_ignores_what_is_not_an_assignment_of_the_key(self):
+        for name, contents in (
+            ('a comment', "# RUST_REVISION = 'abc'\n"),
+            ('a comparison', "if RUST_REVISION == 'abc':\n  pass\n"),
+            ('another key', "OTHER_RUST_REVISION = 'abc'\n"),
+            ('a different name', "RUST_REVISION_X = 'abc'\n"),
+            ('a diff line', "+RUST_REVISION = 'abc'\n"),
+            ('a wrapped number', "RUST_REVISION = (\n    1\n)\n"),
+        ):
+            with self.subTest(name):
+                self.assertIsNone(
+                    toolchain.get_assigned_value(contents, 'RUST_REVISION')
+                )
+
+    def test_drops_a_trailing_comment(self):
         self.assertEqual(
-            toolchain.get_assigned_value(diff, 'SDK_VERSION', added=True), '2'
-        )
-        self.assertEqual(
-            toolchain.get_assigned_value(diff, 'SDK_VERSION', removed=True), '1'
+            toolchain.get_assigned_value("X = 'a'  # why 'b'\n", 'X'), 'a'
         )
 
 
@@ -556,6 +582,12 @@ XCODE_TOOLCHAIN_DOWNLOAD_URL = (
 MAC_MINIMUM_OS_VERSION = [19, 4]
 """
 
+# The shape a formatter gives the long hash in the real script.
+HERMETIC_XCODE_SCRIPT_WRAPPED_HASH = HERMETIC_XCODE_SCRIPT_INITIAL.replace(
+    "MAC_BINARIES_HASH = 'oldhash'",
+    "MAC_BINARIES_HASH = (\n    'oldhash'\n)",
+)
+
 MAC_SDK_GNI_INITIAL = """\
   mac_sdk_official_version = "26.4"
   mac_sdk_official_build_version = "25E236"
@@ -675,6 +707,47 @@ class XcodeRepinTest(_FakeRepoTest):
             message,
         )
         self.assertIn('mac: Switch to SDK 26.5', message)
+
+    def test_hash_wrapped_in_parentheses_is_pinned(self):
+        self._seed_hermetic_xcode_script(HERMETIC_XCODE_SCRIPT_WRAPPED_HASH)
+        self._seed_mac_sdk_bump()
+
+        self.xcode.repin(Version(CHROMIUM_TAG), culprit=None)
+
+        script = self._read_hermetic_xcode_script()
+        self.assertIn(
+            f"MAC_BINARIES_HASH = (\n    '{FAKE_INDEX['sha256sum']}'\n)",
+            script,
+        )
+        self.assertNotIn('oldhash', script)
+
+    def test_a_constant_the_script_lacks_fails_the_repin(self):
+        script = HERMETIC_XCODE_SCRIPT_INITIAL.replace(
+            'MAC_BINARIES_SIZE = 999\n', ''
+        )
+        self._seed_hermetic_xcode_script(script)
+        self._seed_mac_sdk_bump()
+
+        with self.assertRaisesRegex(
+            toolchain.BadOutcomeException, 'MAC_BINARIES_SIZE'
+        ):
+            self.xcode.repin(Version(CHROMIUM_TAG), culprit=None)
+
+        self.assertEqual(self._read_hermetic_xcode_script(), script)
+
+    def test_a_script_without_the_minimum_os_block_fails_the_repin(self):
+        script = HERMETIC_XCODE_SCRIPT_INITIAL.replace(
+            'MAC_MINIMUM_OS_VERSION = [19, 4]\n', ''
+        )
+        self._seed_hermetic_xcode_script(script)
+        self._seed_mac_sdk_bump()
+
+        with self.assertRaisesRegex(
+            toolchain.BadOutcomeException, 'MAC_MINIMUM_OS_VERSION'
+        ):
+            self.xcode.repin(Version(CHROMIUM_TAG), culprit=None)
+
+        self.assertEqual(self._read_hermetic_xcode_script(), script)
 
     def test_size_taken_from_archive_when_index_lacks_it(self):
         # Indices published before `size_bytes` existed still repin, with the
@@ -1050,6 +1123,82 @@ class DetectionTest(_FakeRepoTest):
         # base..base is an empty range: nothing changed.
         self.assertFalse(self.rust.was_updated(base, base))
 
+    def test_was_updated_when_only_a_wrapped_value_changes(self):
+        # The diff of a wrapped value has no line with the key on it.
+        def pin(revision):
+            self.repo.write_and_stage_file(
+                'tools/rust/update_rust.py',
+                f"RUST_REVISION = (\n    '{revision}'\n)\n",
+                self.repo.chromium,
+            )
+            self.repo.write_and_stage_file(
+                'tools/clang/scripts/update.py',
+                "CLANG_REVISION = 'clang'\n",
+                self.repo.chromium,
+            )
+            return self.repo.commit(f'Pin {revision}', self.repo.chromium)
+
+        base = pin('old')
+        commit = pin('new')
+
+        self.assertTrue(self.rust.was_updated(base, commit))
+        self.assertEqual(self.rust._revision(commit), 'new-?-clang')
+
+    def test_was_updated_when_a_constant_appears_or_goes(self):
+        self._seed_rust_range()
+        self.repo.write_and_stage_file(
+            'tools/rust/update_rust.py',
+            "RUST_REVISION = 'new'\n",
+            self.repo.chromium,
+        )
+        removed = self.repo.commit('Drop the sub revision', self.repo.chromium)
+
+        self.assertTrue(self.rust.was_updated(CHROMIUM_TAG, removed))
+
+    def test_was_updated_reads_files_missing_at_a_ref_as_unset(self):
+        self.repo.write_and_stage_file(
+            'tools/clang/scripts/update.py',
+            "CLANG_REVISION = 'clang'\n",
+            self.repo.chromium,
+        )
+        base = self.repo.commit('Only the clang pin', self.repo.chromium)
+        self.repo.write_and_stage_file(
+            'README', 'Unrelated.\n', self.repo.chromium
+        )
+        unchanged = self.repo.commit('Unrelated change', self.repo.chromium)
+        self.repo.write_and_stage_file(
+            'tools/rust/update_rust.py',
+            "RUST_REVISION = 'new'\n",
+            self.repo.chromium,
+        )
+        added = self.repo.commit('Add the rust pin', self.repo.chromium)
+
+        self.assertFalse(self.rust.was_updated(base, unchanged))
+        self.assertTrue(self.rust.was_updated(unchanged, added))
+        self.assertEqual(self.rust._revision(base), '?-?-clang')
+
+    def test_find_culprit_pickaxes_a_wrapped_value(self):
+        self.repo.write_and_stage_file(
+            'tools/rust/update_rust.py',
+            "RUST_REVISION = (\n    'old'\n)\n",
+            self.repo.chromium,
+        )
+        self.repo.write_and_stage_file(
+            'tools/clang/scripts/update.py',
+            "CLANG_REVISION = 'clang'\n",
+            self.repo.chromium,
+        )
+        self.repo.commit('Base pin', self.repo.chromium)
+        self.repo.write_and_stage_file(
+            'tools/rust/update_rust.py',
+            "RUST_REVISION = (\n    'new'\n)\n",
+            self.repo.chromium,
+        )
+        culprit = self.repo.commit('Roll rust', self.repo.chromium)
+        self.repo._run_git_command(['tag', CHROMIUM_TAG], self.repo.chromium)
+
+        self.assertEqual(self.rust.find_culprit(CHROMIUM_TAG), culprit)
+
     def test_find_culprit_pickaxes_the_bump(self):
         _, culprit = self._seed_rust_range()
         self.assertEqual(self.rust.find_culprit(CHROMIUM_TAG), culprit)
@@ -1183,6 +1332,60 @@ class EnsurePublishedTest(unittest.TestCase):
                 ),
             ):
                 self.assertFalse(tc.ensure_published(self.version))
+
+
+class PinPythonConstantsTest(unittest.TestCase):
+    """`_pin_python_constants`, whatever way the script lays a value out."""
+
+    def _pin(self, source: str, **values) -> str:
+        return toolchain._pin_python_constants(source, values, 'script.py')
+
+    def test_pins_a_value_however_it_is_laid_out(self):
+        for name, layout in (
+            ('one line', "HASH = 'old'\n"),
+            ('wrapped', "HASH = (\n    'old'\n)\n"),
+            ('spaced', "HASH='old'  # why\n"),
+            ('joined strings', "HASH = (\n    'ol'\n    'd'\n)\n"),
+        ):
+            with self.subTest(name):
+                pinned = self._pin(layout, HASH='new')
+                self.assertIn("'new'", pinned)
+                self.assertNotIn('old', pinned.replace('# why', ''))
+                self.assertEqual(
+                    pinned.count('('), pinned.count(')'), msg=pinned
+                )
+
+    def test_keeps_the_layout_around_the_value(self):
+        self.assertEqual(
+            self._pin("HASH = (\n    'old'\n)\nSIZE = 1  # bytes\n", SIZE=2),
+            "HASH = (\n    'old'\n)\nSIZE = 2  # bytes\n",
+        )
+
+    def test_pins_an_int_and_several_values_at_once(self):
+        self.assertEqual(
+            self._pin("A = 'x'\nB = 1\nC = 'y'\n", A='1', B=22, C='yy'),
+            "A = '1'\nB = 22\nC = 'yy'\n",
+        )
+
+    def test_text_before_the_value_in_utf8_does_not_shift_it(self):
+        self.assertEqual(
+            self._pin("# É é ✓\nHASH = 'old'  # ü\n", HASH='new'),
+            "# É é ✓\nHASH = 'new'  # ü\n",
+        )
+
+    def test_a_constant_that_is_not_a_literal_fails(self):
+        for name, source in (
+            ('absent', "OTHER = 'x'\n"),
+            ('computed', "HASH = make_hash()\n"),
+            ('f-string', "HASH = f'{PREFIX}old'\n"),
+            ('in a function', "def f():\n    HASH = 'old'\n"),
+            ('in a tuple', "HASH, SIZE = 'old', 1\n"),
+        ):
+            with self.subTest(name):
+                with self.assertRaisesRegex(
+                    toolchain.BadOutcomeException, 'HASH.*script.py'
+                ):
+                    self._pin(source, HASH='new')
 
 
 if __name__ == '__main__':

@@ -1,8 +1,8 @@
 diff --git a/ios/chrome/browser/flags/about_flags.mm b/ios/chrome/browser/flags/about_flags.mm
-index 07f883a7939e5cddf55bfd224bae65509ad4044c..5d8bd91d4c2c8221cc2251478d9f4d6bdeff5cf8 100644
+index 964c91d4fbdb09cd427cee5a60a3c8482d2cf232..234ae97a1ef6e9ba692ac2143f8ce5c7b1d67cc3 100644
 --- a/ios/chrome/browser/flags/about_flags.mm
 +++ b/ios/chrome/browser/flags/about_flags.mm
-@@ -1553,6 +1553,7 @@ constexpr FeatureEntry::FeatureVariation
+@@ -1639,6 +1639,7 @@ constexpr FeatureEntry::FeatureVariation
  //
  // When adding a new choice, add it to the end of the list.
  constexpr auto kFeatureEntries = std::to_array<flags_ui::FeatureEntry>({

@@ -1,8 +1,8 @@
 diff --git a/components/soda/constants.cc b/components/soda/constants.cc
-index 7f48d5616c24ef6cf676386110241e4ed6261989..33fb5c0ce236d034bdfac419885978f64a3da082 100644
+index 0b3e90ce10be16f5c5c1302c506574464571ad95..eda28f5887af1c2eb520d9d36a8d699ef7ac9d4f 100644
 --- a/components/soda/constants.cc
 +++ b/components/soda/constants.cc
-@@ -239,6 +239,9 @@ std::optional<SodaLanguagePackComponentConfig> GetLanguageComponentConfig(
+@@ -228,6 +228,9 @@ std::optional<SodaLanguagePackComponentConfig> GetLanguageComponentConfig(
  std::optional<SodaLanguagePackComponentConfig>
  GetLanguageComponentConfigMatchingLanguageSubtag(
      std::string_view language_name) {
@@ -12,7 +12,7 @@ index 7f48d5616c24ef6cf676386110241e4ed6261989..33fb5c0ce236d034bdfac419885978f6
    // Use full locale to get Chinese variant config.
    auto locale = MaybeMapToChineseLocale(language_name);
    if (locale.substr(0, 3) == kChineseLocaleNoCountry) {
-@@ -271,6 +274,9 @@ LanguageCode GetLanguageCodeByComponentId(std::string_view component_id) {
+@@ -260,6 +263,9 @@ LanguageCode GetLanguageCodeByComponentId(std::string_view component_id) {
  }
  
  std::string GetLanguageName(LanguageCode language_code) {
@@ -22,7 +22,7 @@ index 7f48d5616c24ef6cf676386110241e4ed6261989..33fb5c0ce236d034bdfac419885978f6
    std::string language_name;
    if (language_code != LanguageCode::kNone) {
      std::optional<SodaLanguagePackComponentConfig> language_config =
-@@ -284,6 +290,9 @@ std::string GetLanguageName(LanguageCode language_code) {
+@@ -273,6 +279,9 @@ std::string GetLanguageName(LanguageCode language_code) {
  }
  
  LanguageCode GetLanguageCode(std::string_view language_name) {

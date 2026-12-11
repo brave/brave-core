@@ -8,10 +8,8 @@ substitutions:
       Make mSyncTypeSwitchPreferencesMap protected so BraveManageSyncSettings
       can register the AI Chat toggle. Replaces the bytecode visibility tweak.
     regex:
-      re_pattern:
-        'private (Map<Integer, ChromeSwitchPreference>
-        mSyncTypeSwitchPreferencesMap)'
-      replace: 'protected \1'
+      re_pattern: 'private(\s+\S+<ChromeSwitchPreference>\s+mSyncTypeSwitchPreferencesMap\b)'
+      replace: 'protected\1'
 
   - description: |-
       Expose mGoogleActivityControls and mSyncEncryption to the Brave subclass

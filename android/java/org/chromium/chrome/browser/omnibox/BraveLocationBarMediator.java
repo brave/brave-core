@@ -80,6 +80,7 @@ public class BraveLocationBarMediator extends LocationBarMediator {
             Supplier<@Nullable ModalDialogManager> modalDialogManagerSupplier,
             @Nullable PageZoomIndicatorCoordinator pageZoomIndicatorCoordinator,
             FuseboxCoordinator fuseboxCoordinator,
+            FuseboxGuidedTourController fuseboxGuidedTourController,
             LocationBarEmbedder locationBarEmbedder,
             @Nullable OmniboxChipManager omniboxChipManager,
             @Nullable LocationBarFocusScrimHandler scrimHandler,
@@ -103,6 +104,7 @@ public class BraveLocationBarMediator extends LocationBarMediator {
                 modalDialogManagerSupplier,
                 pageZoomIndicatorCoordinator,
                 fuseboxCoordinator,
+                fuseboxGuidedTourController,
                 locationBarEmbedder,
                 omniboxChipManager,
                 scrimHandler,
@@ -115,6 +117,10 @@ public class BraveLocationBarMediator extends LocationBarMediator {
 
     public static Class<LensController> getLensControllerClass() {
         return LensController.class;
+    }
+
+    public static Class<FuseboxGuidedTourController> getFuseboxGuidedTourControllerClass() {
+        return FuseboxGuidedTourController.class;
     }
 
     public static Class<LocationBarNavigator> getLocationBarNavigatorClass() {

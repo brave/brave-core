@@ -35,9 +35,11 @@ import org.chromium.chrome.browser.tabmodel.TabModel;
 import org.chromium.chrome.browser.tabmodel.TabRemover;
 import org.chromium.components.prefs.PrefService;
 import org.chromium.components.tab_group_sync.LocalTabGroupId;
+import org.chromium.components.tab_group_sync.OpeningSource;
 import org.chromium.components.tab_group_sync.SavedTabGroup;
 import org.chromium.components.tab_group_sync.TabGroupSyncService;
 import org.chromium.components.tab_group_sync.TabGroupUiActionHandler;
+import org.chromium.components.tab_groups.TabGroupId;
 
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -49,8 +51,8 @@ import java.util.Set;
 public class BraveSyncedTabGroupHelperUnitTest {
     private static final String SYNC_ID_1 = "sync-id-1";
     private static final String SYNC_ID_2 = "sync-id-2";
-    private static final Token TAB_GROUP_ID_1 = new Token(1L, 2L);
-    private static final Token TAB_GROUP_ID_2 = new Token(3L, 4L);
+    private static final TabGroupId TAB_GROUP_ID_1 = TabGroupId.fromRawToken(new Token(1L, 2L));
+    private static final TabGroupId TAB_GROUP_ID_2 = TabGroupId.fromRawToken(new Token(3L, 4L));
 
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
 
@@ -142,7 +144,8 @@ public class BraveSyncedTabGroupHelperUnitTest {
         BraveSyncedTabGroupHelper.showSyncedTabGroups(
                 mTabGroupSyncService, mTabGroupUiActionHandler);
 
-        verify(mTabGroupUiActionHandler).openTabGroup(SYNC_ID_1);
+        verify(mTabGroupUiActionHandler)
+                .openTabGroup(SYNC_ID_1, OpeningSource.AUTO_OPENED_FROM_SYNC);
         verifyNoInteractions(mTabModel);
     }
 
@@ -165,7 +168,7 @@ public class BraveSyncedTabGroupHelperUnitTest {
         return savedTabGroup;
     }
 
-    private static Set<Token> tabGroupIds(Token... tabGroupIds) {
+    private static Set<TabGroupId> tabGroupIds(TabGroupId... tabGroupIds) {
         return new LinkedHashSet<>(List.of(tabGroupIds));
     }
 }

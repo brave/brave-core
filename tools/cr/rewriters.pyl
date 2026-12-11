@@ -141,7 +141,8 @@
         # for a bodyless method, a declaration for a bodyless con/destructor,
         # or a function_definition for one defined inline.
         #
-        # Templated functions are guaranteed to be skipped.
+        # Templated functions are guaranteed to be skipped, and so are static
+        # ones, which can't be virtual either.
         "cxx.find_class_method_decl": {
             "template": """\
 any:
@@ -153,6 +154,10 @@ any:
           inside:
             kind: template_declaration
             stopBy: end
+not:
+  has:
+    kind: storage_class_specifier
+    regex: ^static$
 has:
   kind: function_declarator
   stopBy: end
@@ -1748,7 +1753,9 @@ Inserts value(s) into a list attribute on a GN target.
 
 The values are added to the target's `list_name` attribute (e.g. `deps`,
 `sources`, `configs`, `public_deps`, `visibility`), which is created if the
-target has none.
+target has none. The edit only ever adds: a value the target already adds under
+a condition would be moved out of it, so that is refused, and
+`add_literal_to_list` with `conditional:` is the way to add it.
 
 ```yaml
 substitutions:
@@ -1785,6 +1792,7 @@ substitutions:
             ],
             "pattern": "//:{target}",
             "command": "add {list_name} {values}",
+            "additive": True,
         },
     },
 }

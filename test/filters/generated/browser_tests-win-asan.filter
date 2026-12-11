@@ -43,6 +43,7 @@
 
 # 1.8% flake rate over 30 days per LUCI Analysis (321 passed, 0 failed, 6 flaky).
 -All/GeolocationBrowserTest.GrantToDenyStopsGeolocationWatch/1
+-WebAppIntegration.WAI_InstallOmniboxIconStandalone_ManifestUpdateIconStandaloneRed_TriggerUpdateDialogAndHandleResponseIgnoreDialog_LaunchFromMenuOptionStandalone_TriggerUpdateDialogAndHandleResponseAcceptUpdate_LaunchFromLaunchIconStandalone
 
 # 1.8% flake rate over 30 days per LUCI Analysis (325 passed, 0 failed, 6 flaky).
 -All/IsolatedWebAppFocusBrowserTest.OutOfScopePopupWithPermissionCannotFocusWithoutActivation/PermissionDeclared_Granted
@@ -67,12 +68,13 @@
 
 # 1.0% flake rate over 30 days per LUCI Analysis (293 passed, 0 failed, 3 flaky).
 -All/PDFExtensionDownloadTest.BasicUsingContextMenu/0
-
-# 1.0% flake rate over 30 days per LUCI Analysis (293 passed, 0 failed, 3 flaky).
 -All/PDFExtensionJSInk2SaveToDriveBeforeUnloadTest.UploadInProgressWithMoreEdits/1
 
 # 2.1% flake rate over 30 days per LUCI Analysis (321 passed, 0 failed, 7 flaky).
 -All/PDFExtensionJSSaveToDriveBeforeUnloadTest.Uploading/0
+-HttpsUpgradesBrowserTest.CancelTimeoutForFallbackNavigations/HttpsFirstModeForTypicallySecureUsers
+-MultipleTabSharingUIViewsBrowserTest.GuestModeCapturerDoesNotProduceInfobarInNormalModeTabOpenedBeforeCapture
+-PolyfillSupportMessagingApiTest.ListenerErrorHandlingWhenPromiseRejectIsFirst
 
 # 1.0% flake rate over 30 days per LUCI Analysis (283 passed, 0 failed, 3 flaky).
 -All/PDFExtensionPrintingTest.PrintButton/GUESTVIEW_BROWSER
@@ -157,6 +159,7 @@
 
 # 3.0% flake rate over 30 days per LUCI Analysis (318 passed, 0 failed, 10 flaky).
 -CheckCompleteAfterNavigationFinish/SafeBrowsingBlockingPageAsyncChecksTimingTest.VerifyHistogramsAndClientReport/0
+-HttpsUpgradesBrowserTest.CancelTimeoutForFallbackNavigations/None
 
 # 14.5% flake rate over 30 days per LUCI Analysis (195 passed, 1 failed, 32 flaky).
 -CheckCompleteAfterNavigationFinish/SafeBrowsingBlockingPageAsyncChecksTimingTest.VerifyHistogramsAndClientReport/1
@@ -181,21 +184,17 @@
 
 # 1.8% flake rate over 30 days per LUCI Analysis (322 passed, 0 failed, 6 flaky).
 -ContextualTasksUrlLoaderFactoryInterceptorBrowserTest.DenylistUrlDoesNotHaveAuthToken
+-ControlledFrameWptBrowserTest.Run/no_callback
+-ControlledFrameWptBrowserTest.Run/scheme
 
 # 1.5% flake rate over 30 days per LUCI Analysis (323 passed, 0 failed, 5 flaky).
 -ControlledFramePermissionRequestTest.ClipboardReadWrite/FailsBecauseNotAllow
-
-# 1.5% flake rate over 30 days per LUCI Analysis (323 passed, 0 failed, 5 flaky).
 -ControlledFrameWptBrowserTest.Run/navigation
-
-# 1.8% flake rate over 30 days per LUCI Analysis (322 passed, 0 failed, 6 flaky).
--ControlledFrameWptBrowserTest.Run/no_callback
-
-# 1.8% flake rate over 30 days per LUCI Analysis (322 passed, 0 failed, 6 flaky).
--ControlledFrameWptBrowserTest.Run/scheme
+-PersistentBackground/ExtensionWebRequestApiAuthRequiredTest.WebRequestAuthRequiredAsync/0
 
 # 2.4% flake rate over 30 days per LUCI Analysis (320 passed, 0 failed, 8 flaky).
 -ControlledFrameWptBrowserTest.Run/user_agent_override
+-DownloadExtensionTest.DownloadExtensionTest_OnDeterminingFilename_IncognitoSplit
 
 # 24.0% flake rate over 30 days per LUCI Analysis (250 passed, 0 failed, 79 flaky).
 -ControlledFrameWptBrowserTest.Run/webrequest_core
@@ -211,6 +210,7 @@
 
 # 3.7% flake rate over 30 days per LUCI Analysis (311 passed, 0 failed, 12 flaky).
 -DefaultBrowserManagerWinBrowserTest.ClickNoThanksDismissesAndRecordsMetric
+-PredictionModelStoreBrowserTest.TestSimilarProfilesShareModelWithServerModelCacheKey
 
 # 6.7% flake rate over 30 days per LUCI Analysis (306 passed, 0 failed, 22 flaky).
 -DefaultBrowserManagerWinBrowserTest.NotificationShownOnTransitionFromDefault
@@ -230,11 +230,9 @@
 # 3.0% flake rate over 30 days per LUCI Analysis (319 passed, 0 failed, 10 flaky).
 -DictationContextBrowserTest.IneligiblePageElided
 
-# 2.4% flake rate over 30 days per LUCI Analysis (320 passed, 0 failed, 8 flaky).
--DownloadExtensionTest.DownloadExtensionTest_OnDeterminingFilename_IncognitoSplit
-
 # 2.1% flake rate over 30 days per LUCI Analysis (322 passed, 0 failed, 7 flaky).
 -DownloadProtectionServiceBrowserTest.MultipartRarInspectionSecondPart
+-GlicInvokeBrowserTest.InvokeWithWaitForPanelOpen
 
 # 11.7% flake rate over 30 days per LUCI Analysis (248 passed, 0 failed, 33 flaky).
 -ExitTypeServiceTest.RestoreFromCrashBubble
@@ -244,6 +242,7 @@
 
 # 8.2% flake rate over 30 days per LUCI Analysis (301 passed, 0 failed, 27 flaky).
 -ExtensionApiTabDSERedirectTest.DSERedirectTabsUpdateAction_UserGesture
+-WebUIToolbarWebViewStabilityTest.CrashRecovery_CrashLimit
 
 # 32.5% flake rate over 30 days per LUCI Analysis (220 passed, 0 failed, 106 flaky).
 -ExtensionApiTabDSERedirectTest.DSERedirectTabsUpdateAction_UserGesture_Async
@@ -271,9 +270,24 @@
 
 # 1.4% flake rate over 30 days per LUCI Analysis (72 passed, 0 failed, 1 flaky).
 -GlicApiMultiProfileTest.testTabFaviconCrossProfile/NoWebview
+-GlicApiTest.testDialogResponseCallOrder/NoWebview
+-GlicApiTest.testGetExperimentalTriggeringUpdates/NoWebview
+-GlicApiTest.testGetFocusedTabStateV2WithNavigationWhenInactive/NoWebview
+-GlicApiTest.testGetPageMetadataTabDestroyed/NoWebview
+-GlicApiTest.testGetPinCandidatesWithPanelClosed/NoWebview
+-GlicApiTest.testInitializeFailsWindowClosed/NoWebview
+-GlicApiTest.testMetrics/NoWebview
+-GlicApiTest.testRefreshSignInCookies/NoWebview
+-GlicApiTest.testSetSyntheticExperimentStateMultiProfile/NoWebview
+-GlicApiTestWithPixelOutput.testTabFaviconObserverTabWillClose/NoWebview
 
 # 1.4% flake rate over 30 days per LUCI Analysis (71 passed, 0 failed, 1 flaky).
 -GlicApiTest.testActuationOnWebSetting/NoWebview
+-GlicApiTest.testDefaultInvocationSource/NoWebview
+-GlicApiTest.testGetPageMetadata/NoWebview
+-GlicApiTest.testShowClientErrorDialog/NoWebview
+-GlicApiTestWithDefaultTabContextDisabled.testGetContextFromTabIgnorePermissionWhenPinned/NoWebview
+-GlicApiTestWithMqlsIdGetterEnabled.testGetModelQualityClientIdFeatureEnabled/NoWebview
 
 # 2.0% flake rate over 30 days per LUCI Analysis (50 passed, 0 failed, 1 flaky).
 -GlicApiTest.testAdditionalContext/NoWebview
@@ -284,101 +298,56 @@
 # 25.6% flake rate over 30 days per LUCI Analysis (131 passed, 0 failed, 45 flaky).
 -GlicApiTest.testCookieSyncFails/Default
 
-# 1.4% flake rate over 30 days per LUCI Analysis (71 passed, 0 failed, 1 flaky).
--GlicApiTest.testDefaultInvocationSource/NoWebview
-
-# 1.4% flake rate over 30 days per LUCI Analysis (72 passed, 0 failed, 1 flaky).
--GlicApiTest.testDialogResponseCallOrder/NoWebview
-
 # 2.7% flake rate over 30 days per LUCI Analysis (36 passed, 0 failed, 1 flaky).
 -GlicApiTest.testEnableDragResize/NoWebview
 
 # 2.9% flake rate over 30 days per LUCI Analysis (34 passed, 0 failed, 1 flaky).
 -GlicApiTest.testGetContextForActorFromTabWithoutPermission/NoWebview
+-GlicApiTest.testGetFocusedTabStateV2BrowserClosed/NoWebview
 
 # 1.4% flake rate over 30 days per LUCI Analysis (73 passed, 0 failed, 1 flaky).
 -GlicApiTest.testGetContextFromFocusedTabWithIframe/NoWebview
+-GlicApiTestGeminiEnterpriseSettingsOverride.testGeminiEnterpriseSettings/NoWebview
+-GlicOnboardingApiTest.testSetOnboardingCompleted/NoWebview
+-WebInstallFromManifestBrowserTest.RelativeManifest_Succeeds
 
 # 2.7% flake rate over 30 days per LUCI Analysis (71 passed, 0 failed, 2 flaky).
 -GlicApiTest.testGetContextFromFocusedTabWithNoRequestedData/NoWebview
-
-# 1.4% flake rate over 30 days per LUCI Analysis (72 passed, 0 failed, 1 flaky).
--GlicApiTest.testGetExperimentalTriggeringUpdates/NoWebview
-
-# 2.9% flake rate over 30 days per LUCI Analysis (34 passed, 0 failed, 1 flaky).
--GlicApiTest.testGetFocusedTabStateV2BrowserClosed/NoWebview
-
-# 1.4% flake rate over 30 days per LUCI Analysis (72 passed, 0 failed, 1 flaky).
--GlicApiTest.testGetFocusedTabStateV2WithNavigationWhenInactive/NoWebview
-
-# 1.4% flake rate over 30 days per LUCI Analysis (71 passed, 0 failed, 1 flaky).
--GlicApiTest.testGetPageMetadata/NoWebview
+-GlicApiTest.testGetPageMetadataMultipleSubscriptions/NoWebview
+-GlicApiTest.testInvokeWaitsForNotifyPanelWillOpen/NoWebview
 
 # 1.4% flake rate over 30 days per LUCI Analysis (70 passed, 0 failed, 1 flaky).
 -GlicApiTest.testGetPageMetadataInvalidTabId/NoWebview
-
-# 2.7% flake rate over 30 days per LUCI Analysis (71 passed, 0 failed, 2 flaky).
--GlicApiTest.testGetPageMetadataMultipleSubscriptions/NoWebview
-
-# 1.4% flake rate over 30 days per LUCI Analysis (72 passed, 0 failed, 1 flaky).
--GlicApiTest.testGetPageMetadataTabDestroyed/NoWebview
+-GlicApiTestWithWebActuationSettingEnabled.testGetWebActuationSetting/NoWebview
 
 # 2.4% flake rate over 30 days per LUCI Analysis (41 passed, 0 failed, 1 flaky).
 -GlicApiTest.testGetPageMetadataUpdates/NoWebview
 
 # 1.8% flake rate over 30 days per LUCI Analysis (56 passed, 0 failed, 1 flaky).
 -GlicApiTest.testGetPanelStateAttachedHidden/NoWebview
+-GlicApiTest.testMultiplePanelsAttachedAndDetached/NoWebview
 
 # 4.2% flake rate over 30 days per LUCI Analysis (69 passed, 0 failed, 3 flaky).
 -GlicApiTest.testGetPinCandidatesSingleTab/NoWebview
-
-# 1.4% flake rate over 30 days per LUCI Analysis (72 passed, 0 failed, 1 flaky).
--GlicApiTest.testGetPinCandidatesWithPanelClosed/NoWebview
-
-# 1.4% flake rate over 30 days per LUCI Analysis (72 passed, 0 failed, 1 flaky).
--GlicApiTest.testInitializeFailsWindowClosed/NoWebview
+-GlicApiTest.testPinTabsWithTwoTabs/NoWebview
+-GlicApiTest.testRegisterConversationWithEmptyId/NoWebview
 
 # 3.5% flake rate over 30 days per LUCI Analysis (55 passed, 0 failed, 2 flaky).
 -GlicApiTest.testInvoke/NoWebview
 
-# 2.7% flake rate over 30 days per LUCI Analysis (71 passed, 0 failed, 2 flaky).
--GlicApiTest.testInvokeWaitsForNotifyPanelWillOpen/NoWebview
-
-# 1.4% flake rate over 30 days per LUCI Analysis (72 passed, 0 failed, 1 flaky).
--GlicApiTest.testMetrics/NoWebview
-
-# 1.8% flake rate over 30 days per LUCI Analysis (56 passed, 0 failed, 1 flaky).
--GlicApiTest.testMultiplePanelsAttachedAndDetached/NoWebview
-
 # 1.9% flake rate over 30 days per LUCI Analysis (52 passed, 0 failed, 1 flaky).
 -GlicApiTest.testPanelActiveWithMicrophone/NoWebview
+-GlicApiTest.testUserInputSubmittedPromptType/NoWebview
 
 # 2.9% flake rate over 30 days per LUCI Analysis (68 passed, 0 failed, 2 flaky).
 -GlicApiTest.testPanelWillOpenBeforeClientReady/NoWebview
+-GlicApiTest.testPinTabsFailsWhenIncognitoWindow/NoWebview
 
 # 1.9% flake rate over 30 days per LUCI Analysis (53 passed, 0 failed, 1 flaky).
 -GlicApiTest.testPinTabs/NoWebview
 
-# 2.9% flake rate over 30 days per LUCI Analysis (68 passed, 0 failed, 2 flaky).
--GlicApiTest.testPinTabsFailsWhenIncognitoWindow/NoWebview
-
-# 4.2% flake rate over 30 days per LUCI Analysis (69 passed, 0 failed, 3 flaky).
--GlicApiTest.testPinTabsWithTwoTabs/NoWebview
-
-# 1.4% flake rate over 30 days per LUCI Analysis (72 passed, 0 failed, 1 flaky).
--GlicApiTest.testRefreshSignInCookies/NoWebview
-
-# 4.2% flake rate over 30 days per LUCI Analysis (69 passed, 0 failed, 3 flaky).
--GlicApiTest.testRegisterConversationWithEmptyId/NoWebview
-
 # 3.4% flake rate over 30 days per LUCI Analysis (57 passed, 0 failed, 2 flaky).
 -GlicApiTest.testResizeWindowTooSmall/NoWebview
-
-# 1.4% flake rate over 30 days per LUCI Analysis (72 passed, 0 failed, 1 flaky).
--GlicApiTest.testSetSyntheticExperimentStateMultiProfile/NoWebview
-
-# 1.4% flake rate over 30 days per LUCI Analysis (71 passed, 0 failed, 1 flaky).
--GlicApiTest.testShowClientErrorDialog/NoWebview
 
 # 45.5% flake rate over 30 days per LUCI Analysis (18 passed, 15 failed, 0 flaky).
 -GlicApiTest.testSorryPageAfterInitialize/Default
@@ -392,32 +361,14 @@
 # 3.2% flake rate over 30 days per LUCI Analysis (61 passed, 0 failed, 2 flaky).
 -GlicApiTest.testThereCanOnlyBeOneFloaty/NoWebview
 
-# 1.9% flake rate over 30 days per LUCI Analysis (52 passed, 0 failed, 1 flaky).
--GlicApiTest.testUserInputSubmittedPromptType/NoWebview
-
-# 1.4% flake rate over 30 days per LUCI Analysis (73 passed, 0 failed, 1 flaky).
--GlicApiTestGeminiEnterpriseSettingsOverride.testGeminiEnterpriseSettings/NoWebview
-
 # 1.9% flake rate over 30 days per LUCI Analysis (255 passed, 0 failed, 5 flaky).
 -GlicApiTestWithDefaultTabContextDisabled.testGetContextFromTabIgnorePermissionWhenPinned/Default
-
-# 1.4% flake rate over 30 days per LUCI Analysis (71 passed, 0 failed, 1 flaky).
--GlicApiTestWithDefaultTabContextDisabled.testGetContextFromTabIgnorePermissionWhenPinned/NoWebview
 
 # 4.3% flake rate over 30 days per LUCI Analysis (66 passed, 0 failed, 3 flaky).
 -GlicApiTestWithDefaultTabContextDisabled.testPinTabsHaveNoEffectOnFocusedTab/NoWebview
 
 # 2.8% flake rate over 30 days per LUCI Analysis (69 passed, 0 failed, 2 flaky).
 -GlicApiTestWithDefaultTabContextEnabled.testNoPinOnBindWhenSettingOff/NoWebview
-
-# 1.4% flake rate over 30 days per LUCI Analysis (71 passed, 0 failed, 1 flaky).
--GlicApiTestWithMqlsIdGetterEnabled.testGetModelQualityClientIdFeatureEnabled/NoWebview
-
-# 1.4% flake rate over 30 days per LUCI Analysis (72 passed, 0 failed, 1 flaky).
--GlicApiTestWithPixelOutput.testTabFaviconObserverTabWillClose/NoWebview
-
-# 1.4% flake rate over 30 days per LUCI Analysis (70 passed, 0 failed, 1 flaky).
--GlicApiTestWithWebActuationSettingEnabled.testGetWebActuationSetting/NoWebview
 
 # 4.3% flake rate over 30 days per LUCI Analysis (315 passed, 0 failed, 14 flaky).
 -GlicExperimentalOptInOfflineTest.OfflinePageLoadFailureAndRetry
@@ -434,14 +385,8 @@
 # 6.1% flake rate over 30 days per LUCI Analysis (309 passed, 0 failed, 20 flaky).
 -GlicInvokeBrowserTest.InvokeWithPromptsSmokeTest
 
-# 2.1% flake rate over 30 days per LUCI Analysis (322 passed, 0 failed, 7 flaky).
--GlicInvokeBrowserTest.InvokeWithWaitForPanelOpen
-
 # 8.3% flake rate over 30 days per LUCI Analysis (22 passed, 0 failed, 2 flaky).
 -GlicInvokeBrowserTest.ShowOnlyInvokeDoesNotSupersedeClientInvoke
-
-# 1.4% flake rate over 30 days per LUCI Analysis (73 passed, 0 failed, 1 flaky).
--GlicOnboardingApiTest.testSetOnboardingCompleted/NoWebview
 
 # 7.2% flake rate over 30 days per LUCI Analysis (283 passed, 0 failed, 22 flaky).
 -GlicPermissionEnforcementBrowserTest.testLocationPermissionTestAllow
@@ -461,9 +406,6 @@
 # 3.0% flake rate over 30 days per LUCI Analysis (295 passed, 0 failed, 9 flaky).
 -HttpsUpgradesBrowserTest.CancelTimeoutForFallbackNavigations/HttpsFirstBalancedModeWithOldUi
 
-# 2.1% flake rate over 30 days per LUCI Analysis (321 passed, 0 failed, 7 flaky).
--HttpsUpgradesBrowserTest.CancelTimeoutForFallbackNavigations/HttpsFirstModeForTypicallySecureUsers
-
 # 3.9% flake rate over 30 days per LUCI Analysis (292 passed, 0 failed, 12 flaky).
 -HttpsUpgradesBrowserTest.CancelTimeoutForFallbackNavigations/HttpsFirstModeIncognito
 
@@ -472,9 +414,7 @@
 
 # 1.5% flake rate over 30 days per LUCI Analysis (324 passed, 0 failed, 5 flaky).
 -HttpsUpgradesBrowserTest.CancelTimeoutForFallbackNavigations/HttpsFirstModeWithSiteEngagement
-
-# 3.0% flake rate over 30 days per LUCI Analysis (318 passed, 0 failed, 10 flaky).
--HttpsUpgradesBrowserTest.CancelTimeoutForFallbackNavigations/None
+-VerticalTabStripRegionViewTest.KeepCurrentStateLockPreventsExpandOnHover
 
 # 5.2% flake rate over 30 days per LUCI Analysis (310 passed, 0 failed, 17 flaky).
 -HttpsUpgradesBrowserTest.RedirectLoopWithSlowRedirect_ShouldInterstitial/AllAutoHFM
@@ -506,9 +446,6 @@
 # 3.4% flake rate over 30 days per LUCI Analysis (317 passed, 0 failed, 11 flaky).
 -MainContentExtractionTest.MultipleRequests
 
-# 2.1% flake rate over 30 days per LUCI Analysis (321 passed, 0 failed, 7 flaky).
--MultipleTabSharingUIViewsBrowserTest.GuestModeCapturerDoesNotProduceInfobarInNormalModeTabOpenedBeforeCapture
-
 # 14.1% flake rate over 30 days per LUCI Analysis (263 passed, 0 failed, 43 flaky).
 -NTPTilesForSupervisedUsersTest.DoNotLoadBlockedURL
 
@@ -536,26 +473,17 @@
 # 4.0% flake rate over 30 days per LUCI Analysis (217 passed, 0 failed, 9 flaky).
 -PermissionManagerBrowserTest.ServiceWorkerPermissionAfterRendererCrash
 
-# 1.5% flake rate over 30 days per LUCI Analysis (323 passed, 0 failed, 5 flaky).
--PersistentBackground/ExtensionWebRequestApiAuthRequiredTest.WebRequestAuthRequiredAsync/0
-
 # 83.4% flake rate over 30 days per LUCI Analysis (50 passed, 3 failed, 248 flaky).
 -PlatformAppBrowserTest.AllowFileSystemURLNavigation
 
 # 92.6% flake rate over 30 days per LUCI Analysis (24 passed, 0 failed, 300 flaky).
 -PlatformAppBrowserTest.Messaging
 
-# 2.1% flake rate over 30 days per LUCI Analysis (321 passed, 0 failed, 7 flaky).
--PolyfillSupportMessagingApiTest.ListenerErrorHandlingWhenPromiseRejectIsFirst
-
 # 1.1% flake rate over 30 days per LUCI Analysis (269 passed, 0 failed, 3 flaky).
 -PredictionModelStoreBrowserTest.TestOldModelRemovedOnModelUpdate
 
 # 1.7% flake rate over 30 days per LUCI Analysis (281 passed, 0 failed, 5 flaky).
 -PredictionModelStoreBrowserTest.TestSimilarProfilesShareModel
-
-# 3.7% flake rate over 30 days per LUCI Analysis (311 passed, 0 failed, 12 flaky).
--PredictionModelStoreBrowserTest.TestSimilarProfilesShareModelWithServerModelCacheKey
 
 # 22.2% flake rate over 30 days per LUCI Analysis (238 passed, 1 failed, 67 flaky).
 -ProactivePersonalizationNoAllowedTypesHintsFetcherBrowserTest.ActiveTabDoesNotFetchWithAccessToken
@@ -623,9 +551,6 @@
 # 2.1% flake rate over 30 days per LUCI Analysis (320 passed, 0 failed, 7 flaky).
 -UserRemoteCommandsServiceTest.ExtensionUpdateCheck/0
 
-# 1.5% flake rate over 30 days per LUCI Analysis (324 passed, 0 failed, 5 flaky).
--VerticalTabStripRegionViewTest.KeepCurrentStateLockPreventsExpandOnHover
-
 # 1.5% flake rate over 30 days per LUCI Analysis (324 passed, 1 failed, 4 flaky).
 -VerticalTabStripRegionViewTest.LogExpandOnHoverShowDurationMetrics
 
@@ -643,24 +568,13 @@
 
 # 1.8% flake rate over 30 days per LUCI Analysis (324 passed, 0 failed, 6 flaky).
 -WebAppIntegration.WAI_InstallMenuStandalone_ManifestUpdateAddMigrateToStandaloneStandaloneMigratedForced_ClosePwa_LaunchFromMenuOptionStandalone_HandleUpdateDialogResponseAcceptUpdate
+-WebAppIntegration.WAI_InstallPolicyAppStandaloneWithShortcutWindowedWebApp_MaybeClosePwa_LaunchFromLaunchIconStandalone_ManifestUpdateDisplayStandaloneTabbed_MaybeClosePwa_LaunchFromMenuOptionStandalone
 
 # 2.1% flake rate over 30 days per LUCI Analysis (325 passed, 0 failed, 7 flaky).
 -WebAppIntegration.WAI_InstallOmniboxIconMinimalUi_MaybeClosePwa_LaunchFromLaunchIconMinimalUi_ManifestUpdateDisplayMinimalUiWco_MaybeClosePwa_LaunchFromMenuOptionMinimalUi_EnableWindowControlsOverlayMinimalUi
 
-# 1.8% flake rate over 30 days per LUCI Analysis (321 passed, 0 failed, 6 flaky).
--WebAppIntegration.WAI_InstallOmniboxIconStandalone_ManifestUpdateIconStandaloneRed_TriggerUpdateDialogAndHandleResponseIgnoreDialog_LaunchFromMenuOptionStandalone_TriggerUpdateDialogAndHandleResponseAcceptUpdate_LaunchFromLaunchIconStandalone
-
-# 1.8% flake rate over 30 days per LUCI Analysis (324 passed, 0 failed, 6 flaky).
--WebAppIntegration.WAI_InstallPolicyAppStandaloneWithShortcutWindowedWebApp_MaybeClosePwa_LaunchFromLaunchIconStandalone_ManifestUpdateDisplayStandaloneTabbed_MaybeClosePwa_LaunchFromMenuOptionStandalone
-
-# 1.4% flake rate over 30 days per LUCI Analysis (73 passed, 0 failed, 1 flaky).
--WebInstallFromManifestBrowserTest.RelativeManifest_Succeeds
-
 # 26.7% flake rate over 30 days per LUCI Analysis (55 passed, 9 failed, 11 flaky).
 -WebRtcFromWebAccessibleResourceTest.GetUserMediaInWebAccessibleResourceSuccess
-
-# 8.2% flake rate over 30 days per LUCI Analysis (301 passed, 0 failed, 27 flaky).
--WebUIToolbarWebViewStabilityTest.CrashRecovery_CrashLimit
 
 # 4.6% flake rate over 30 days per LUCI Analysis (311 passed, 0 failed, 15 flaky).
 -WithContentExtraction/ZeroStateSuggestionsBrowserTest.NonMSBBFlowContextualNotAllowedForAllPinnedTabs/FetchAnnotatedPageContentOnly_PageSettledMonitorDisabled

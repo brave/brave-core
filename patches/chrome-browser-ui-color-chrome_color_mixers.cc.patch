@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/color/chrome_color_mixers.cc b/chrome/browser/ui/color/chrome_color_mixers.cc
-index 721cb586c20bdd4c7ab8a0d6f0d51e9041b486e5..3f1d85f3a4348f07a542c60668138d15ea135715 100644
+index 721cb586c20bdd4c7ab8a0d6f0d51e9041b486e5..cadf4818589d775898606dd54aeacb2be1c37a22 100644
 --- a/chrome/browser/ui/color/chrome_color_mixers.cc
 +++ b/chrome/browser/ui/color/chrome_color_mixers.cc
 @@ -57,11 +57,11 @@ void AddChromeColorMixers(ui::ColorProvider* provider,
@@ -7,7 +7,7 @@ index 721cb586c20bdd4c7ab8a0d6f0d51e9041b486e5..3f1d85f3a4348f07a542c60668138d15
    AddTabStripColorMixer(provider, key);
  
 -  AddMaterialChromeColorMixer(provider, key);
-+  EmptyColorMixer(provider, key);
++  MaybeAddMaterialChromeColorMixer(provider, key);
    AddMaterialNewTabPageColorMixer(provider, key);
 -  AddMaterialOmniboxColorMixer(provider, key);
 -  AddMaterialSidePanelColorMixer(provider, key);

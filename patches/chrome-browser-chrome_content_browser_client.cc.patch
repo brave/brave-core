@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
-index 2437a87460c0861438e737e62f55cfea984c5958..976b63d76f73ae4dd81959abdd081a5eb348dda7 100644
+index 3e90c02af7d76a1e24a8214ff2ec73f1eaafa316..25cc28e05fe17c675a5722ba53fa1feb70be586f 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -6795,6 +6795,9 @@ void ChromeContentBrowserClient::AddChromeSchemeFactories(
+@@ -6896,6 +6896,9 @@ void ChromeContentBrowserClient::AddChromeSchemeFactories(
      ChromeContentBrowserClient::NonNetworkURLLoaderFactoryMap* factories) {
    Profile* profile =
        Profile::FromBrowserContext(web_contents->GetBrowserContext());
@@ -12,7 +12,7 @@ index 2437a87460c0861438e737e62f55cfea984c5958..976b63d76f73ae4dd81959abdd081a5e
  #if BUILDFLAG(ENABLE_WEBUI_NTP)
    InstantService* instant_service =
        InstantServiceFactory::GetForProfile(profile);
-@@ -9261,6 +9264,7 @@ base::FilePath ChromeContentBrowserClient::GetChildProcessPath(
+@@ -9403,6 +9406,7 @@ base::FilePath ChromeContentBrowserClient::GetChildProcessPath(
  
  bool ChromeContentBrowserClient::ShouldUseFirstPartyStorageKey(
      const url::Origin& origin) {

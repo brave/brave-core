@@ -1,8 +1,8 @@
 diff --git a/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/ChosenObjectSettings.java b/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/ChosenObjectSettings.java
-index 5c6b7827bee5283a60ef61de7aae9ba0f3b7926c..fb5431088abae1526fc14541b0bde5031dcb766f 100644
+index 568fd9d52d36c41c4ad6844bef4d198de528e2d1..1adfa857b2b2361e5ec69070599fd77ca70b4243 100644
 --- a/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/ChosenObjectSettings.java
 +++ b/components/browser_ui/site_settings/android/java/src/org/chromium/components/browser_ui/site_settings/ChosenObjectSettings.java
-@@ -170,7 +170,7 @@ public class ChosenObjectSettings extends BaseSiteSettingsFragment
+@@ -176,7 +176,7 @@ public class ChosenObjectSettings extends BaseSiteSettingsFragment
              getSiteSettingsDelegate().launchSettingsHelpAndFeedbackActivity(getActivity());
              return true;
          }
