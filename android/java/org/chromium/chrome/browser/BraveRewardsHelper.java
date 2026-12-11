@@ -7,7 +7,6 @@ package org.chromium.chrome.browser;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
-import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
@@ -18,7 +17,6 @@ import android.graphics.PorterDuffXfermode;
 import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.os.Build;
-import android.os.Handler;
 import android.text.Html;
 import android.text.SpannableString;
 import android.text.Spanned;
@@ -27,8 +25,6 @@ import android.text.style.StyleSpan;
 import android.util.DisplayMetrics;
 import android.view.TouchDelegate;
 import android.view.View;
-
-import org.jni_zero.CalledByNative;
 
 import org.chromium.base.Callback;
 import org.chromium.base.ContextUtils;
@@ -39,15 +35,9 @@ import org.chromium.chrome.R;
 import org.chromium.chrome.browser.app.BraveActivity;
 import org.chromium.chrome.browser.customtabs.CustomTabActivity;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
-import org.chromium.chrome.browser.profiles.Profile;
-import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.tabmodel.TabModelSelector;
-import org.chromium.components.browser_ui.widget.RoundedIconGenerator;
-import org.chromium.components.favicon.IconType;
-import org.chromium.components.favicon.LargeIconBridge;
 import org.chromium.ui.text.ChromeClickableSpan;
-import org.chromium.url.GURL;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -56,7 +46,7 @@ import java.util.Calendar;
 import java.util.Locale;
 
 @NullMarked
-public class BraveRewardsHelper implements LargeIconBridge.LargeIconCallback {
+public class BraveRewardsHelper {
     private static final String PREF_SHOW_BRAVE_REWARDS_ONBOARDING_MODAL =
             "show_brave_rewards_onboarding_modal";
     private static final String PREF_SHOW_BRAVE_REWARDS_ONBOARDING_ONCE =
@@ -73,11 +63,6 @@ public class BraveRewardsHelper implements LargeIconBridge.LargeIconCallback {
             "rewards_onboarding_icon_invisible_timing";
     private static final String PREF_REWARDS_ONBOARDING_ICON_INVISIBLE =
             "rewards_onboarding_icon_invisible";
-    private static final int FAVICON_CIRCLE_MEASUREMENTS = 70; // dp
-    private static final int FAVICON_TEXT_SIZE = 50; // dp
-    private static final int FAVICON_FETCH_INTERVAL = 1000; // In milliseconds
-    private static final int FAVICON_DESIRED_SIZE = 64; // px
-    private static @Nullable LargeIconBridge sLargeIconBridge;
 
     public static final String BAT_TEXT = "BAT";
     public static final String USD_TEXT = "USD";
@@ -85,18 +70,11 @@ public class BraveRewardsHelper implements LargeIconBridge.LargeIconCallback {
     public static final String FIVE_BAT_TEXT = "5 BAT";
     public static final String TEN_BAT_TEXT = "10 BAT";
 
-    private @Nullable String mFaviconUrl;
-    private @Nullable LargeIconReadyCallback mCallback;
-    private final Handler mHandler = new Handler();
-    private int mFetchCount;
-    private static final int MAX_FAVICON_FETCH_COUNT = 8;
     public static final int CROSS_FADE_DURATION = 1000; // ms
     public static final int THANKYOU_FADE_OUT_DURATION = 1500; // ms
     public static final int THANKYOU_FADE_IN_DURATION = 1500; // ms
     public static final int THANKYOU_STAY_DURATION = 2000; // ms
     private static final float DP_PER_INCH_MDPI = 160f;
-    private final Tab mTab;
-    private final Profile mProfile;
 
     public static boolean isRewardsEnabled() {
         BraveRewardsNativeWorker worker = BraveRewardsNativeWorker.getInstance();
@@ -231,103 +209,6 @@ public class BraveRewardsHelper implements LargeIconBridge.LargeIconCallback {
 
     public static void setShowDeclareGeoModal(boolean enabled) {
         ChromeSharedPreferences.getInstance().writeBoolean(PREF_SHOW_DECLARE_GEO_MODAL, enabled);
-    }
-
-    public interface LargeIconReadyCallback {
-        void onLargeIconReady(Bitmap icon);
-    }
-
-    public BraveRewardsHelper(Tab tab) {
-        mTab = tab;
-        assert mTab != null;
-        mProfile = ProfileManager.getLastUsedRegularProfile();
-        if (sLargeIconBridge == null && mTab != null && mProfile != null) {
-            sLargeIconBridge = new LargeIconBridge(mProfile);
-        }
-    }
-
-    public void detach() {
-        mCallback = null;
-    }
-
-    public void retrieveLargeIcon(String favIconURL, LargeIconReadyCallback callback) {
-        mCallback = callback;
-        mFaviconUrl = favIconURL;
-        retrieveLargeIconInternal();
-    }
-
-    @SuppressLint("VisibleForTests")
-    private void retrieveLargeIconInternal() {
-        mFetchCount++;
-
-        // FavIconURL (or content URL) is still not available, try to read it again.
-        if (mFaviconUrl == null || mFaviconUrl.isEmpty() || mFaviconUrl.equals("clear")) {
-            if (mTab != null) {
-                mFaviconUrl = mTab.getUrl().getSpec();
-            }
-
-            mHandler.postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    retrieveLargeIconInternal();
-                }
-            }, FAVICON_FETCH_INTERVAL);
-
-            return;
-        }
-
-        // Get the icon.
-        if (sLargeIconBridge != null
-                && mCallback != null
-                && !mFaviconUrl.isEmpty()
-                && mProfile.isNativeInitialized()) {
-            sLargeIconBridge.getLargeIconForUrl(new GURL(mFaviconUrl), FAVICON_DESIRED_SIZE, this);
-        }
-    }
-
-    public Tab getTab() {
-        return mTab;
-    }
-
-    @Override
-    @CalledByNative
-    public void onLargeIconAvailable(
-            @Nullable Bitmap icon,
-            int fallbackColor,
-            boolean isFallbackColorDefault,
-            @IconType int iconType) {
-        if (mFaviconUrl == null || mFaviconUrl.isEmpty()) {
-            return;
-        }
-
-        if (mFetchCount == MAX_FAVICON_FETCH_COUNT || (icon == null && !isFallbackColorDefault)) {
-            RoundedIconGenerator mIconGenerator =
-                    createIconGeneratorWithFallbackColor(fallbackColor);
-
-            mIconGenerator.setBackgroundColor(fallbackColor);
-            icon = mIconGenerator.generateIconForUrl(mFaviconUrl);
-        } else if (icon == null && isFallbackColorDefault) {
-            scheduleIconRetrievalWithDelay();
-            return;
-        }
-
-        if (mCallback != null && icon != null) {
-            mCallback.onLargeIconReady(icon);
-        }
-    }
-
-    private RoundedIconGenerator createIconGeneratorWithFallbackColor(int fallbackColor) {
-        return new RoundedIconGenerator(
-                Resources.getSystem(),
-                FAVICON_CIRCLE_MEASUREMENTS,
-                FAVICON_CIRCLE_MEASUREMENTS,
-                FAVICON_CIRCLE_MEASUREMENTS,
-                fallbackColor,
-                FAVICON_TEXT_SIZE);
-    }
-
-    private void scheduleIconRetrievalWithDelay() {
-        mHandler.postDelayed(this::retrieveLargeIconInternal, FAVICON_FETCH_INTERVAL);
     }
 
     public static Bitmap getCircularBitmap(Bitmap bitmap) {
