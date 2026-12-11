@@ -1,0 +1,130 @@
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+#ifndef BRAVE_COMPONENTS_BRAVE_SHIELDS_CONTENT_BROWSER_SHIELDS_SETTINGS_ORIGIN_H_
+#define BRAVE_COMPONENTS_BRAVE_SHIELDS_CONTENT_BROWSER_SHIELDS_SETTINGS_ORIGIN_H_
+
+#include "base/types/pass_key.h"
+#include "url/gurl.h"
+
+namespace url {
+class Origin;
+}
+
+namespace content {
+class NavigationHandle;
+class RenderFrameHost;
+class WebContents;
+}  // namespace content
+
+namespace brave_shields {
+
+class BraveShieldsWebContentsObserver;
+
+// The session data keys under which each NavigationEntry's key and opener
+// value are saved.
+inline constexpr char kShieldsSettingsOriginSessionKey[] =
+    "brave_shields_settings_origin";
+inline constexpr char kShieldsSettingsOriginOpenerSessionKey[] =
+    "brave_shields_settings_origin_opener";
+
+// A snapshot of the site whose Shields settings apply. An empty settings URL
+// selects the profile defaults. Callers cannot supply a candidate origin.
+//
+// A top-level document's key is its URL's origin when that origin is not
+// opaque and has a scheme a non-privileged renderer may navigate to.
+// Otherwise it is the opener value its navigation recorded:
+// - a new window's initial empty document records the key of its opener's
+//   outermost page;
+// - a renderer-initiated navigation copies the value of the document it
+//   replaces;
+// - a browser-initiated navigation records none, so the profile defaults
+//   apply.
+// Both values are fixed for the document's lifetime and saved on its
+// NavigationEntry, so history navigations and session restore return to them.
+class ShieldsSettingsOrigin {
+ public:
+  ShieldsSettingsOrigin() = default;
+  static void RegisterSessionHandler();
+
+  // Returns the key of the outermost page that contains `frame`.
+  static ShieldsSettingsOrigin ForFrame(content::RenderFrameHost& frame);
+
+  // Returns the fixed key for the document `handle` is committing. Call from
+  // ReadyToCommit onward for outermost main-frame cross-document navigations,
+  // excluding page activations. May precede our ReadyToCommit observer.
+  static ShieldsSettingsOrigin ForCommittingDocument(
+      content::NavigationHandle& handle);
+
+  // Returns the origin URL to pass to Shields settings lookups. An empty URL
+  // means the profile defaults apply.
+  const GURL& GetURL() const { return url_; }
+
+  // Lifecycle hooks. Only BraveShieldsWebContentsObserver can capture opener
+  // values or install document values.
+  using ObserverPassKey = base::PassKey<BraveShieldsWebContentsObserver>;
+
+  // Gives a new tab's initial empty document the opener page's key as its key
+  // and opener value. That document never commits, so `ForCommit()` never
+  // runs for it. A tab the browser opened, such as from a context menu, has no
+  // opener value. Called from DidOpenRequestedURL.
+  static void SetForNewWindow(ObserverPassKey,
+                              content::WebContents* new_contents,
+                              content::RenderFrameHost* opener,
+                              bool renderer_initiated);
+
+  // Records the navigation's opener value when it is created, while
+  // `current_frame_host` still hosts the document that was current then. For
+  // the first navigation of a tab opened from a link, which is created before
+  // `SetForNewWindow()` runs, this is the key of the page it was opened from.
+  // Called from ContentBrowserClient::OnNavigationCreated.
+  static void OnNavigationCreated(ObserverPassKey,
+                                  content::NavigationHandle& handle,
+                                  content::RenderFrameHost& current_frame_host);
+
+  // Caches the committing document's values on the navigation and installs
+  // them on a new RenderFrameHost before its document can make requests.
+  static void OnReadyToCommitNavigation(ObserverPassKey,
+                                        content::NavigationHandle* handle);
+
+  // Sets the values when the commit reused the RenderFrameHost, and saves
+  // them on the document's NavigationEntry for history and session restore.
+  static void OnNavigationFinished(ObserverPassKey,
+                                   content::NavigationHandle* handle);
+
+ private:
+  // Saves each NavigationEntry's key and opener value in its session data and
+  // restores them, so session restore after a browser restart keeps them.
+  class SessionHandler;
+
+  // A document's key and its navigation's opener value.
+  struct DocumentValues;
+
+  // The immutable commit values stored on a NavigationHandle.
+  struct NavigationCommitSettingsOrigin;
+
+  // Takes `origin` as is. Callers check that it can be a key.
+  explicit ShieldsSettingsOrigin(const url::Origin& origin);
+
+  // Returns the key of a document at `url` whose navigation recorded
+  // `opener`.
+  static ShieldsSettingsOrigin ForUrl(const GURL& url,
+                                      const ShieldsSettingsOrigin& opener);
+
+  // Returns the values for the document `handle` commits: the ones saved on
+  // its NavigationEntry, otherwise the key for its URL and the opener value
+  // `OnNavigationCreated()` recorded.
+  static DocumentValues ForCommit(content::NavigationHandle& handle);
+
+  // Returns the navigation-owned snapshot, computing it once on first use.
+  static const DocumentValues& GetOrCreateCommitValues(
+      content::NavigationHandle& handle);
+
+  GURL url_;
+};
+
+}  // namespace brave_shields
+
+#endif  // BRAVE_COMPONENTS_BRAVE_SHIELDS_CONTENT_BROWSER_SHIELDS_SETTINGS_ORIGIN_H_

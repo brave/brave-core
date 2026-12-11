@@ -45,6 +45,10 @@ class BraveShieldsWebContentsObserver
       content::RenderFrameHost* rfh);
 
   static void RegisterProfilePrefs(PrefRegistrySimple* registry);
+  // Called from ContentBrowserClient::OnNavigationCreated, whether or not the
+  // navigating WebContents has an observer.
+  static void OnNavigationCreated(content::NavigationHandle& navigation_handle,
+                                  content::RenderFrameHost& current_frame_host);
   static void DispatchBlockedEventForWebContents(
       const std::string& block_type,
       const std::string& subresource,
@@ -69,6 +73,16 @@ class BraveShieldsWebContentsObserver
   // content::WebContentsObserver overrides.
   void ReadyToCommitNavigation(
       content::NavigationHandle* navigation_handle) override;
+  void DidFinishNavigation(
+      content::NavigationHandle* navigation_handle) override;
+  void DidOpenRequestedURL(content::WebContents* new_contents,
+                           content::RenderFrameHost* source_render_frame_host,
+                           const GURL& url,
+                           const content::Referrer& referrer,
+                           WindowOpenDisposition disposition,
+                           ui::PageTransition transition,
+                           bool started_from_context_menu,
+                           bool renderer_initiated) override;
 
   // brave_shields::mojom::BraveShieldsHost.
   void OnJavaScriptBlocked(const std::u16string& details) override;
