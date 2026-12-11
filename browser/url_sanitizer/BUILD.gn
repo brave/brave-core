@@ -55,10 +55,6 @@ source_set("browser_tests") {
     "//ui/base/clipboard:clipboard_test_support",
   ]
 
-  # The Web Share API (ShareServiceImpl) is built on Windows, macOS and
-  # ChromeOS upstream, but Brave does not ship a ChromeOS build, and only macOS
-  # exposes a test callback that hands us the URL forwarded to the platform
-  # share operation, so the clean-link hook is verified end-to-end there.
   if (is_mac) {
     sources += [ "share_service_sanitizer_browsertest.cc" ]
     deps += [
