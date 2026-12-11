@@ -45,7 +45,7 @@
 #include "brave/browser/ui/brave_ui_features.h"
 #include "brave/browser/ui/webui/skus_internals_ui.h"
 #include "brave/browser/updater/buildflags.h"
-#include "brave/browser/url_sanitizer/url_sanitizer_service_factory.h"
+#include "brave/browser/url_sanitizer/url_sanitizer_js_helper.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/body_sniffer/body_sniffer_throttle.h"
 #include "brave/components/brave_account/features.h"
@@ -101,7 +101,6 @@
 #include "brave/components/tor/buildflags/buildflags.h"
 #include "brave/components/traffic_control/buildflags/buildflags.h"
 #include "brave/components/translate/core/common/brave_translate_switches.h"
-#include "brave/components/url_sanitizer/core/browser/url_sanitizer_service.h"
 #include "brave/components/v8/buildflags/buildflags.h"
 #include "brave/grit/brave_generated_resources.h"
 #include "brave/third_party/blink/renderer/brave_farbling_constants.h"
@@ -911,7 +910,7 @@ void BraveContentBrowserClient::RegisterTrustedWebUIInterfaceBrokers(
   }
 #endif
 
-#else   // !BUILDFLAG(IS_ANDROID)
+#else  // !BUILDFLAG(IS_ANDROID)
   registry.ForWebUI<NewTabTakeoverUI>()
       .Add<new_tab_takeover::mojom::NewTabTakeover>();
 
@@ -1935,25 +1934,7 @@ blink::UserAgentMetadata BraveContentBrowserClient::GetUserAgentMetadata() {
 std::optional<GURL> BraveContentBrowserClient::SanitizeURL(
     content::RenderFrameHost* render_frame_host,
     const GURL& url) {
-  if (!base::FeatureList::IsEnabled(features::kBraveCopyCleanLinkFromJs)) {
-    return std::nullopt;
-  }
-  CHECK(render_frame_host);
-  CHECK(render_frame_host->GetBrowserContext());
-  auto* url_sanitizer_service =
-      brave::URLSanitizerServiceFactory::GetForBrowserContext(
-          render_frame_host->GetBrowserContext());
-  CHECK(url_sanitizer_service);
-  if (!url_sanitizer_service->CheckJsPermission(
-          render_frame_host->GetLastCommittedURL())) {
-    return std::nullopt;
-  }
-  const GURL& sanitized_url = url_sanitizer_service->SanitizeURL(url);
-  if (sanitized_url == url) {
-    // No actual replacements were made.
-    return std::nullopt;
-  }
-  return sanitized_url;
+  return brave::SanitizeURLForJsApi(render_frame_host, url);
 }
 
 bool BraveContentBrowserClient::IsWindowsRecallDisabled() {
