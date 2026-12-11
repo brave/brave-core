@@ -1,0 +1,25 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Serve Range requests to WebUI sources that support them.
+
+      A source that supports them (Playlist's media) answers with only the
+      bytes asked for, through the shadow's `RangeDataAvailable()`.
+    add_before_line:
+      line: 'URLDataSource::GotDataCallback data_available_callback ='
+      code: |2-
+          if (range_or_error.has_value() &&
+              source->source()->SupportsRangeRequests(request.url)) {
+            URLDataSource::GotRangeDataCallback callback = base::BindOnce(
+                RangeDataAvailable, request.url, std::move(resource_response),
+                replacements, replace_in_js, base::RetainedRef(source),
+                std::move(client_remote), std::move(maybe_range));
+            source->source()->StartRangeDataRequest(
+                request.url, wc_getter, range_or_error.value(),
+                std::move(callback));
+            return;
+          }
