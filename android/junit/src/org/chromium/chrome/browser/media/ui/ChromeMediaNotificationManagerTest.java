@@ -32,9 +32,6 @@ public class ChromeMediaNotificationManagerTest {
 
     @Before
     public void setUp() {
-        FeatureOverrides.newBuilder()
-                .disable(ChromeFeatureList.ALLOW_MULTIPLE_MEDIA_NOTIFICATIONS)
-                .applyWithoutOverwrite();
         ForegroundServiceUtils.setInstanceForTesting(mock(ForegroundServiceUtils.class));
     }
 
@@ -48,19 +45,41 @@ public class ChromeMediaNotificationManagerTest {
     // what keeps a Brave Talk call's microphone alive when the app is backgrounded.
     @Test
     public void testShowUsesBraveMediaNotificationControllerDelegate() {
-        MediaNotificationInfo notificationInfo =
+        FeatureOverrides.newBuilder()
+                .disable(ChromeFeatureList.ALLOW_MULTIPLE_MEDIA_NOTIFICATIONS)
+                .apply();
+        showBraveTalkNotification();
+
+        assertBraveDelegate(
+                MediaNotificationManager.getControllerByNotificationId(NOTIFICATION_ID));
+    }
+
+    // With multiple notifications on, the controller sits under a per-tab notification ID, so
+    // it is looked up by media type, as PlaybackListenerMicService does for its own intents.
+    @Test
+    public void testShowUsesBraveMediaNotificationControllerDelegateWithMultipleNotifications() {
+        FeatureOverrides.newBuilder()
+                .enable(ChromeFeatureList.ALLOW_MULTIPLE_MEDIA_NOTIFICATIONS)
+                .apply();
+        showBraveTalkNotification();
+
+        assertBraveDelegate(
+                MediaNotificationManager.getActiveOrFallbackControllerByMediaTypeId(
+                        NOTIFICATION_ID));
+    }
+
+    private static void showBraveTalkNotification() {
+        ChromeMediaNotificationManager.show(
                 new MediaNotificationInfo.Builder()
                         .setMetadata(new MediaMetadata("title", "artist", "album"))
                         .setOrigin("https://talk.brave.com")
                         .setListener(mock(MediaNotificationListener.class))
                         .setId(NOTIFICATION_ID)
                         .setInstanceId(1)
-                        .build();
+                        .build());
+    }
 
-        ChromeMediaNotificationManager.show(notificationInfo);
-
-        MediaNotificationController controller =
-                MediaNotificationManager.getControllerByNotificationId(NOTIFICATION_ID);
+    private static void assertBraveDelegate(MediaNotificationController controller) {
         assertNotNull(controller);
         assertTrue(controller.mDelegate instanceof BraveMediaNotificationControllerDelegate);
     }
