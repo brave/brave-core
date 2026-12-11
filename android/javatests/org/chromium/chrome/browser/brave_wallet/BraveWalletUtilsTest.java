@@ -20,6 +20,7 @@ import org.chromium.brave_wallet.mojom.AccountId;
 import org.chromium.brave_wallet.mojom.BlockchainToken;
 import org.chromium.brave_wallet.mojom.CoinType;
 import org.chromium.brave_wallet.mojom.NetworkInfo;
+import org.chromium.brave_wallet.mojom.OriginInfo;
 import org.chromium.brave_wallet.mojom.RoutePriority;
 import org.chromium.brave_wallet.mojom.SwapQuoteParams;
 import org.chromium.chrome.browser.crypto_wallet.util.Utils;
@@ -401,5 +402,19 @@ public class BraveWalletUtilsTest {
         // A literal backslash is doubled so it can't pass for a marker.
         assertEquals("hello\\\\0world", Validations.unicodeEscape("hello\\0world"));
         assertEquals("Sign into LIVE", Validations.unicodeEscape("Sign into LIVE"));
+    }
+
+    @Test
+    @SmallTest
+    public void geteTldHtmlStringTest() {
+        OriginInfo originInfo = new OriginInfo();
+        originInfo.originSpec = "https://app.niswap.org";
+        originInfo.eTldPlusOne = "niswap.org";
+        assertEquals("https://app.<b>niswap.org</b>", Utils.geteTldHtmlString(originInfo));
+
+        // The eTLD+1 also appears earlier in the host; bold the real one.
+        originInfo.originSpec = "https://app.uniswap.org.niswap.org";
+        assertEquals(
+                "https://app.uniswap.org.<b>niswap.org</b>", Utils.geteTldHtmlString(originInfo));
     }
 }
