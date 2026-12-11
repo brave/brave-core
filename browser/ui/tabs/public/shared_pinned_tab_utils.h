@@ -19,10 +19,10 @@ namespace brave_tabs {
 // shared pinned tabs also live in the other window.
 void MaybeCloseWindowWithOnlySharedPinnedTabs(BrowserWindowInterface* browser);
 
-// Returns the shared pinned tab contents `contents` stands in for, or nullptr
-// when it isn't a placeholder. Defined in shared_pinned_tab_service.cc, where
-// the placeholder data lives.
-content::WebContents* GetSharedContentsForPlaceholder(
+// Returns the shared pinned tab contents that `contents` stand in for, or
+// nullptr when they aren't dummy contents. Defined in
+// shared_pinned_tab_service.cc, where the dummy contents data lives.
+content::WebContents* GetSharedContentsForDummyContents(
     const content::WebContents* contents);
 
 }  // namespace brave_tabs

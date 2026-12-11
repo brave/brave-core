@@ -237,7 +237,9 @@ bool BraveTab::IsHovering() const {
 }
 
 bool BraveTab::OnMousePressed(const ui::MouseEvent& event) {
-  pinned_tab_reset::MaybeResetOnMousePressed(tab_handle().Get(), event);
+  if (pinned_tab_reset::MaybeResetOnMousePressed(tab_handle().Get(), event)) {
+    return true;
+  }
   return Tab::OnMousePressed(event);
 }
 

@@ -64,8 +64,8 @@ source_set("tabs_public") {
       "public/closing_last_tab_controller.h",
       "public/pinned_tab_reset_controller.h",
       "public/pinned_tab_reset_utils.h",
-      "public/shared_pinned_tab_exclusion_marker.h",
       "public/tab_cycling_controller.h",
+      "public/web_panel_marker.h",
     ]
     public_deps += [
       "//chrome/browser/ui/tabs:tab_strip_model_observer",
@@ -88,10 +88,10 @@ if (!is_android) {
       "closing_last_tab_controller.cc",
       "pinned_tab_reset_controller.cc",
       "pinned_tab_reset_utils.cc",
-      "shared_pinned_tab_exclusion_marker.cc",
       "shared_pinned_tab_utils.cc",
       "tab_cycling_controller.cc",
       "vertical_tab_controller.cc",
+      "web_panel_marker.cc",
     ]
 
     deps = [

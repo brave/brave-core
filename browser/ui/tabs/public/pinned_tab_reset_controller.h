@@ -37,23 +37,24 @@ class PinnedTabResetController : public TabStripModelObserver {
   // off or `browser` isn't a normal window.
   static PinnedTabResetController* From(BrowserWindowInterface* browser);
 
-  // Handles the close tab shortcut when the selection contains a pinned tab:
-  // pinned tabs are reset, the other selected tabs are closed, and the most
-  // recently used unpinned tab (or a new tab) becomes active. A selected shared
-  // pinned tab placeholder is never closed, even when its tab has no pinned URL
-  // to reset to. Returns false, doing nothing, when the shortcut should close
-  // tabs as usual.
-  bool HandleCloseTabShortcut();
+  // Resets the selected pinned tabs to their recorded pinned URLs, closes the
+  // other selected tabs, and activates the most recently used unpinned tab (or
+  // a new tab). A shared pinned tab's selected dummy contents are never closed,
+  // even when the shared contents have no pinned URL to reset to. Returns
+  // false, doing nothing, when there's nothing to reset, so that the caller
+  // closes the tabs as usual. Used for the close tab shortcut.
+  bool ResetToRecordedUrl();
 
   // Navigates `tab` to the URL it was pinned with, clearing its history. For a
-  // shared pinned tab placeholder, resets the tab it stands in for.
-  void ResetPinnedTab(tabs::TabInterface* tab);
+  // shared pinned tab's dummy contents, resets the shared contents. Returns
+  // false, doing nothing, when `tab` isn't pinned or has no pinned URL.
+  bool ResetPinnedTab(tabs::TabInterface* tab);
 
   // Sets `url` as the pinned URL of `contents`, replacing any existing one, and
   // saves it to the session. Does nothing when `contents` isn't a pinned tab in
-  // this window, is a web panel tab or a shared pinned tab placeholder, or when
-  // `url` is invalid, empty, about:blank or javascript:. Used when a tab is
-  // restored from a session or from the recently closed list.
+  // this window, is a web panel tab or a shared pinned tab's dummy contents, or
+  // when `url` is invalid, empty, about:blank or javascript:. Used when a tab
+  // is restored from a session or from the recently closed list.
   void RestorePinnedUrl(content::WebContents* contents, const GURL& url);
 
   // Adds kBravePinnedTabUrlKey to `extra_data` when the tab at `index`, a

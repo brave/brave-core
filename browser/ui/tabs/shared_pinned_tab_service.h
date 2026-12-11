@@ -163,7 +163,7 @@ class SharedPinnedTabService : public KeyedService,
   std::vector<int> GetDisplayedCanonicalIndices(TabStripModel* model);
 
   // A window may contain one pinned tab that must never be tracked in
-  // |pinned_tab_data_| (see SharedPinnedTabExclusionMarker), which offsets
+  // |pinned_tab_data_| (see WebPanelMarker), which offsets
   // every raw pinned-tab index in that window relative to |pinned_tab_data_|.
   // These three helpers translate between the two index spaces.
 

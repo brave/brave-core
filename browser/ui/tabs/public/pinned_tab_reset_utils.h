@@ -56,19 +56,21 @@ std::optional<GURL> MaybeDecodePinnedUrl(const base::Value& value);
 // PinnedTabResetController and this component's own helpers use the rest of
 // this header to record, query and clear a pinned tab's URL.
 
-bool IsUsablePinnedUrl(const GURL& url);
+// True when `url` can be recorded as a pinned URL: valid, and not empty,
+// about:blank or javascript:.
+bool IsRecordableUrl(const GURL& url);
 
-// True for contents that must never get a pinned URL: a tab carrying a
-// SharedPinnedTabExclusionMarker, like the sidebar web panel's, and a shared
-// pinned tab placeholder.
+// True for contents that must never get a pinned URL: the sidebar web panel's,
+// which carries a WebPanelMarker, and a shared pinned tab's dummy contents.
 bool IsExcluded(const content::WebContents* contents);
 
-// True for a shared pinned tab placeholder, which stands in for the real
-// shared contents in the window that holds them.
-bool IsPlaceholder(const content::WebContents* contents);
+// True for the dummy contents that stand in for a shared pinned tab's contents
+// in the windows that don't hold them.
+bool IsDummyContentsOfSharedContents(const content::WebContents* contents);
 
 // Returns the contents that hold the pinned URL for `contents`: itself, or for
-// a placeholder, the contents it stands in for. Null when there's none.
+// dummy contents, the shared contents they stand in for. Null when there's
+// none.
 content::WebContents* GetContentsWithPinnedUrl(content::WebContents* contents);
 
 // True when `contents` already has a pinned URL recorded, or is waiting for
@@ -89,8 +91,9 @@ void ClearPinnedUrl(content::WebContents* contents);
 // Hooks for the tab views, and the startup, session and recently closed tab
 // code. All are no-ops when the window has no PinnedTabResetController.
 
-// Resets `tab` when `event` is a plain left double-click on a pinned tab.
-void MaybeResetOnMousePressed(tabs::TabInterface* tab,
+// Resets `tab` when `event` is a plain left double-click on an active pinned
+// tab. Returns true when it did, so the tab view consumes the event.
+bool MaybeResetOnMousePressed(tabs::TabInterface* tab,
                               const ui::MouseEvent& event);
 void MaybePopulateExtraData(BrowserWindowInterface& browser,
                             int index,

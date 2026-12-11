@@ -13,8 +13,8 @@
 #include "base/values.h"
 #include "brave/browser/sessions/brave_session_keys.h"
 #include "brave/browser/ui/tabs/public/pinned_tab_reset_controller.h"
-#include "brave/browser/ui/tabs/public/shared_pinned_tab_exclusion_marker.h"
 #include "brave/browser/ui/tabs/public/shared_pinned_tab_utils.h"
+#include "brave/browser/ui/tabs/public/web_panel_marker.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/sessions/session_service.h"
 #include "chrome/browser/sessions/session_service_factory.h"
@@ -60,8 +60,7 @@ class PinnedTabUrlData : public content::WebContentsUserData<PinnedTabUrlData>,
     if (pinned_tab_reset::IsExcluded(contents)) {
       return;
     }
-    PinnedTabUrlData::CreateForWebContents(contents);
-    auto* data = PinnedTabUrlData::FromWebContents(contents);
+    auto* data = PinnedTabUrlData::GetOrCreateForWebContents(contents);
     data->url_ = url;
     data->awaiting_first_commit_ = false;
     PersistPinnedUrl(contents, url.spec());
@@ -75,8 +74,8 @@ class PinnedTabUrlData : public content::WebContentsUserData<PinnedTabUrlData>,
     if (pinned_tab_reset::IsExcluded(contents)) {
       return;
     }
-    PinnedTabUrlData::CreateForWebContents(contents);
-    PinnedTabUrlData::FromWebContents(contents)->awaiting_first_commit_ = true;
+    PinnedTabUrlData::GetOrCreateForWebContents(contents)
+        ->awaiting_first_commit_ = true;
   }
 
   static void Clear(content::WebContents* contents) {
@@ -101,7 +100,7 @@ class PinnedTabUrlData : public content::WebContentsUserData<PinnedTabUrlData>,
   void DidFinishNavigation(content::NavigationHandle* handle) override {
     if (!awaiting_first_commit_ || !handle->IsInPrimaryMainFrame() ||
         !handle->HasCommitted() || handle->IsSameDocument() ||
-        !pinned_tab_reset::IsUsablePinnedUrl(handle->GetURL())) {
+        !pinned_tab_reset::IsRecordableUrl(handle->GetURL())) {
       return;
     }
     Set(web_contents(), handle->GetURL());
@@ -122,7 +121,7 @@ std::optional<GURL> GetPinnedUrl(const content::WebContents* contents) {
     return std::nullopt;
   }
   const auto* data = PinnedTabUrlData::FromWebContents(contents);
-  if (!data || IsExcluded(contents) || !IsUsablePinnedUrl(data->url())) {
+  if (!data || IsExcluded(contents) || !IsRecordableUrl(data->url())) {
     return std::nullopt;
   }
   return data->url();
@@ -145,27 +144,27 @@ std::optional<GURL> MaybeDecodePinnedUrl(const base::Value& value) {
     return std::nullopt;
   }
   const GURL url(*spec);
-  return IsUsablePinnedUrl(url) ? std::make_optional(url) : std::nullopt;
+  return IsRecordableUrl(url) ? std::make_optional(url) : std::nullopt;
 }
 
-bool IsUsablePinnedUrl(const GURL& url) {
+bool IsRecordableUrl(const GURL& url) {
   return url.is_valid() && !url.is_empty() && !url.IsAboutBlank() &&
          !url.SchemeIs(url::kJavaScriptScheme);
 }
 
 bool IsExcluded(const content::WebContents* contents) {
-  return SharedPinnedTabExclusionMarker::FromWebContents(contents) ||
-         IsPlaceholder(contents);
+  return WebPanelMarker::FromWebContents(contents) ||
+         IsDummyContentsOfSharedContents(contents);
 }
 
-bool IsPlaceholder(const content::WebContents* contents) {
-  return !!brave_tabs::GetSharedContentsForPlaceholder(contents);
+bool IsDummyContentsOfSharedContents(const content::WebContents* contents) {
+  return !!brave_tabs::GetSharedContentsForDummyContents(contents);
 }
 
 content::WebContents* GetContentsWithPinnedUrl(content::WebContents* contents) {
-  if (auto* shared = brave_tabs::GetSharedContentsForPlaceholder(contents)) {
+  if (auto* shared = brave_tabs::GetSharedContentsForDummyContents(contents)) {
     contents = shared;
-  } else if (SharedPinnedTabExclusionMarker::FromWebContents(contents)) {
+  } else if (WebPanelMarker::FromWebContents(contents)) {
     return nullptr;
   }
   return GetPinnedUrl(contents) ? contents : nullptr;
@@ -182,7 +181,7 @@ void RecordPinnedUrl(content::WebContents* contents) {
   // A pending URL may never commit, so a tab without a committed page waits
   // for its first one.
   const GURL& url = contents->GetLastCommittedURL();
-  if (IsUsablePinnedUrl(url)) {
+  if (IsRecordableUrl(url)) {
     SetPinnedUrl(contents, url);
   } else {
     PinnedTabUrlData::AwaitFirstCommit(contents);
@@ -197,23 +196,22 @@ void ClearPinnedUrl(content::WebContents* contents) {
   PinnedTabUrlData::Clear(contents);
 }
 
-void MaybeResetOnMousePressed(tabs::TabInterface* tab,
+bool MaybeResetOnMousePressed(tabs::TabInterface* tab,
                               const ui::MouseEvent& event) {
-  if (!tab || !tab->IsPinned()) {
-    return;
+  if (!tab || !tab->IsPinned() || !tab->IsActivated()) {
+    return false;
   }
 
   constexpr int kModifierMask = ui::EF_SHIFT_DOWN | ui::EF_CONTROL_DOWN |
                                 ui::EF_ALT_DOWN | ui::EF_COMMAND_DOWN;
   if (!event.IsOnlyLeftMouseButton() || event.GetClickCount() != 2 ||
       (event.flags() & kModifierMask)) {
-    return;
+    return false;
   }
 
-  if (auto* controller =
-          PinnedTabResetController::From(tab->GetBrowserWindowInterface())) {
-    controller->ResetPinnedTab(tab);
-  }
+  auto* controller =
+      PinnedTabResetController::From(tab->GetBrowserWindowInterface());
+  return controller && controller->ResetPinnedTab(tab);
 }
 
 void MaybePopulateExtraData(BrowserWindowInterface& browser,
