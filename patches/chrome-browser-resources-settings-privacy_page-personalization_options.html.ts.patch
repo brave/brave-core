@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/settings/privacy_page/personalization_options.html.ts b/chrome/browser/resources/settings/privacy_page/personalization_options.html.ts
-index 54177b7b5a59cbe510144120c0cb028c85a573ab..2d9db84e0f0cea9f56feabe858a8f33dfb39be0c 100644
+index 54177b7b5a59cbe510144120c0cb028c85a573ab..6dcac2b4ab0497e2865827a0c32ce58065aa758c 100644
 --- a/chrome/browser/resources/settings/privacy_page/personalization_options.html.ts
 +++ b/chrome/browser/resources/settings/privacy_page/personalization_options.html.ts
 @@ -3,7 +3,7 @@
@@ -27,16 +27,7 @@ index 54177b7b5a59cbe510144120c0cb028c85a573ab..2d9db84e0f0cea9f56feabe858a8f33d
  <if expr="_google_chrome">
  <if expr="is_chromeos">
  <!-- Ash Browser settings show a link to the OS settings instead. -->
-@@ -64,6 +66,8 @@ ${!this.shouldUseMetricsConsentRestructure_ ? html`
-   </cr-link-row>
- ` : ''}
- </if><!-- chromeos -->
-+</if><!-- _google_chrome -->
-+<if expr="_google_chrome">
- <if expr="not is_chromeos">
- ${!this.shouldUseMetricsConsentRestructure_ ? html`
-   <div class="cr-row hr toggle-button-wrapper">
-@@ -93,11 +97,13 @@ ${!this.shouldUseMetricsConsentRestructure_ ? html`
+@@ -93,11 +95,13 @@ ${!this.shouldUseMetricsConsentRestructure_ ? html`
  ` : ''}
  </if><!-- not chromeos -->
  </if><!-- _google_chrome -->
@@ -50,7 +41,7 @@ index 54177b7b5a59cbe510144120c0cb028c85a573ab..2d9db84e0f0cea9f56feabe858a8f33d
  <if expr="_google_chrome">
  <if expr="not is_chromeos">
  <settings-toggle-button id="spellCheckControl" class="hr"
-@@ -118,12 +124,14 @@ ${!this.shouldUseMetricsConsentRestructure_ ? html`
+@@ -118,12 +122,14 @@ ${!this.shouldUseMetricsConsentRestructure_ ? html`
  </cr-link-row>
  </if><!-- chromeos -->
  </if><!-- _google_chrome -->
@@ -65,7 +56,7 @@ index 54177b7b5a59cbe510144120c0cb028c85a573ab..2d9db84e0f0cea9f56feabe858a8f33d
  
  <!-- This toggle is only shown for users with the appropriate enterprise
          policy enabled. The state is not changeable by the user, so when shown,
-@@ -144,6 +152,7 @@ ${this.showPriceEmailNotificationsToggle_() ? html`
+@@ -144,6 +150,7 @@ ${this.showPriceEmailNotificationsToggle_() ? html`
    </settings-toggle-button>
  ` : ''}
  
@@ -73,7 +64,7 @@ index 54177b7b5a59cbe510144120c0cb028c85a573ab..2d9db84e0f0cea9f56feabe858a8f33d
  ${this.showSignoutDialog_ ? html`
    <settings-signout-dialog .syncStatus="${this.syncStatus}"
        @close="${this.onSignoutDialogClose_}">
-@@ -164,5 +173,6 @@ ${this.shouldShowRelaunchDialog ? html`
+@@ -164,5 +171,6 @@ ${this.shouldShowRelaunchDialog ? html`
    <div>$i18n{chromeSigninChoiceToast}</div>
  </cr-toast>
  </if>
