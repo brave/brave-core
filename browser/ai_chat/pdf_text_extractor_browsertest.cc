@@ -7,8 +7,10 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
+#include "base/check.h"
 #include "base/files/file_util.h"
 #include "base/functional/bind.h"
 #include "base/path_service.h"
@@ -51,7 +53,7 @@ class PdfTextExtractorBrowserTest : public PlatformBrowserTest {
       GTEST_SKIP() << "PDF text extraction needs Android 15, or Android 12+ "
                       "with S extension 13";
     }
-#endif
+#endif  // BUILDFLAG(IS_ANDROID)
   }
 
  protected:
