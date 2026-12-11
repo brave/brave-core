@@ -120,8 +120,17 @@ void TorProfileServiceFactory::SetTorCustomProxy(std::string_view address,
   }
   TorProfileManager::GetInstance().CloseAllTorWindows();
   PrefService* local_state = g_browser_process->local_state();
+  const bool was_bundled_tor = !tor::GetCustomProxy(*local_state);
   local_state->SetString(tor::prefs::kCustomProxyAddress, address);
   local_state->SetInteger(tor::prefs::kCustomProxyPort, port);
+
+  // The user's own Tor proxy replaces the bundled Tor, so its components stop
+  // updating and their files go. Switching back fetches them again.
+  if (!was_bundled_tor || !tor::GetCustomProxy(*local_state)) {
+    return;
+  }
+  g_brave_browser_process->tor_client_updater()->Remove();
+  g_brave_browser_process->tor_pluggable_transport_updater()->Remove();
 }
 
 // static
