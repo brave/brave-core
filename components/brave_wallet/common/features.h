@@ -26,6 +26,7 @@ BASE_DECLARE_FEATURE(kBraveWalletZCashFeature);
 extern const base::FeatureParam<bool> kZCashShieldedTransactionsEnabled;
 // Adds Ironwood transaction support for Z Cash
 extern const base::FeatureParam<bool> kZCashIronwoodEnabled;
+extern const base::FeatureParam<bool> kZCashSaplingReceiverValidationEnabled;
 
 BASE_DECLARE_FEATURE(kBraveWalletPolkadotFeature);
 // Injects `window.injectedWeb3['brave-wallet']` for Polkadot dApps.

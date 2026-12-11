@@ -15,6 +15,7 @@
 #include "base/functional/callback_helpers.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/strings/string_number_conversions.h"
+#include "base/strings/string_util.h"
 #include "base/test/bind.h"
 #include "base/test/mock_callback.h"
 #include "base/test/run_until.h"
@@ -93,6 +94,21 @@ void AppendMerklePath(OrchardNoteWitness& witness, const std::string& hex) {
   witness.merkle_path.push_back(hash);
 }
 #endif
+
+std::optional<std::string> MakeUnifiedAddressWithSapling(
+    const std::string& transparent_address) {
+  auto transparent = DecodeZCashTransparentAddress(transparent_address);
+  auto receivers = ParseZCashUnifiedAddress(
+      "u187vrwl4ampyxd5m6aj38n4ndkmj8v6gs97hkt23aps3sn5k89a0gk2smluexgdprcrtm"
+      "56ezc5c7tjwlrnnl79tjtrxmqd42c5mpyz7g",
+      false);
+  if (!transparent || !receivers.has_value()) {
+    return std::nullopt;
+  }
+  receivers->emplace(receivers->begin(), ZCashAddrType::kP2PKH,
+                     std::move(transparent->pubkey_hash));
+  return GetMergedUnifiedAddress(*receivers, false);
+}
 
 class MockZCashRPC : public ZCashRpc {
  public:
@@ -1188,8 +1204,7 @@ TEST_F(ZCashWalletServiceUnitTest, GetTransactionType_Mainnet) {
     base::MockCallback<ZCashWalletService::GetTransactionTypeCallback> callback;
     EXPECT_CALL(callback,
                 Run(Eq(mojom::ZCashTxType::kUnknown),
-                    Eq(mojom::ZCashAddressError::
-                           kInvalidUnifiedAddressMissingTransparentPart)));
+                    Eq(mojom::ZCashAddressError::kInvalidUnifiedAddress)));
     zcash_wallet_service_->GetTransactionType(
         account_id_1.Clone(), mojom::ZCashTokenType::kTransparent,
         "u1lmy8anuylj33arxh3sx7ysq54tuw7zehsv6pdeeaqlrhkjhm3uvl9egqxqfd7hcsp3ms"
@@ -1203,8 +1218,7 @@ TEST_F(ZCashWalletServiceUnitTest, GetTransactionType_Mainnet) {
     base::MockCallback<ZCashWalletService::GetTransactionTypeCallback> callback;
     EXPECT_CALL(callback,
                 Run(Eq(mojom::ZCashTxType::kUnknown),
-                    Eq(mojom::ZCashAddressError::
-                           kInvalidUnifiedAddressMissingOrchardPart)));
+                    Eq(mojom::ZCashAddressError::kInvalidUnifiedAddress)));
     zcash_wallet_service_->GetTransactionType(
         account_id_1.Clone(), mojom::ZCashTokenType::kOrchard,
         "u1lmy8anuylj33arxh3sx7ysq54tuw7zehsv6pdeeaqlrhkjhm3uvl9egqxqfd7hcsp3ms"
@@ -1261,8 +1275,7 @@ TEST_F(ZCashWalletServiceUnitTest, GetTransactionType_Mainnet) {
     base::MockCallback<ZCashWalletService::GetTransactionTypeCallback> callback;
     EXPECT_CALL(callback,
                 Run(Eq(mojom::ZCashTxType::kUnknown),
-                    Eq(mojom::ZCashAddressError::
-                           kInvalidUnifiedAddressMissingTransparentPart)));
+                    Eq(mojom::ZCashAddressError::kInvalidUnifiedAddress)));
     zcash_wallet_service_->GetTransactionType(
         account_id_1.Clone(), mojom::ZCashTokenType::kTransparent, "u1xx",
         callback.Get());
@@ -1401,8 +1414,7 @@ TEST_F(ZCashWalletServiceUnitTest, GetTransactionType_Testnet) {
     base::MockCallback<ZCashWalletService::GetTransactionTypeCallback> callback;
     EXPECT_CALL(callback,
                 Run(Eq(mojom::ZCashTxType::kUnknown),
-                    Eq(mojom::ZCashAddressError::
-                           kInvalidUnifiedAddressMissingTransparentPart)));
+                    Eq(mojom::ZCashAddressError::kInvalidUnifiedAddress)));
     zcash_wallet_service_->GetTransactionType(
         account_id_1.Clone(), mojom::ZCashTokenType::kTransparent,
         "utest1vergg5jkp4xy8sqfasw6s5zkdpnxvfxlxh35uuc3me7dp596y2r05t6dv9htwe3p"
@@ -1416,8 +1428,7 @@ TEST_F(ZCashWalletServiceUnitTest, GetTransactionType_Testnet) {
     base::MockCallback<ZCashWalletService::GetTransactionTypeCallback> callback;
     EXPECT_CALL(callback,
                 Run(Eq(mojom::ZCashTxType::kUnknown),
-                    Eq(mojom::ZCashAddressError::
-                           kInvalidUnifiedAddressMissingOrchardPart)));
+                    Eq(mojom::ZCashAddressError::kInvalidUnifiedAddress)));
     zcash_wallet_service_->GetTransactionType(
         account_id_1.Clone(), mojom::ZCashTokenType::kOrchard,
         "utest1vergg5jkp4xy8sqfasw6s5zkdpnxvfxlxh35uuc3me7dp596y2r05t6dv9htwe3p"
@@ -1446,8 +1457,7 @@ TEST_F(ZCashWalletServiceUnitTest, GetTransactionType_Testnet) {
     base::MockCallback<ZCashWalletService::GetTransactionTypeCallback> callback;
     EXPECT_CALL(callback,
                 Run(Eq(mojom::ZCashTxType::kUnknown),
-                    Eq(mojom::ZCashAddressError::
-                           kInvalidUnifiedAddressMissingTransparentPart)));
+                    Eq(mojom::ZCashAddressError::kInvalidUnifiedAddress)));
     zcash_wallet_service_->GetTransactionType(
         account_id_1.Clone(), mojom::ZCashTokenType::kTransparent, "utest1xx",
         callback.Get());
@@ -1647,6 +1657,27 @@ TEST_F(ZCashWalletServiceUnitTest, ValidateUnshielding) {
         callback.Get());
   }
 
+  // Wrapping the account's transparent address doesn't allow unshielding.
+  {
+    base::test::ScopedFeatureList feature_list;
+    feature_list.InitAndEnableFeatureWithParameters(
+        features::kBraveWalletZCashFeature,
+        {{"zcash_shielded_transactions_enabled", "true"}});
+
+    auto account_info = keyring_service_->GetZCashAccountInfo(account_id_1);
+    auto unified_address = MakeUnifiedAddressWithSapling(
+        account_info->next_transparent_receive_address->address_string);
+    ASSERT_TRUE(unified_address);
+    base::MockCallback<ZCashWalletService::GetTransactionTypeCallback> callback;
+    EXPECT_CALL(callback,
+                Run(Eq(mojom::ZCashTxType::kUnknown),
+                    Eq(mojom::ZCashAddressError::
+                           kInvalidUnifiedAddressMissingOrchardPart)));
+    zcash_wallet_service_->GetTransactionType(
+        account_id_1.Clone(), mojom::ZCashTokenType::kOrchard,
+        *unified_address, callback.Get());
+  }
+
   // Acc 2 -> acc 1.
   {
     auto account_2 =
@@ -1819,6 +1850,12 @@ TEST_F(ZCashWalletServiceUnitTest, GetTransactionType_IronwoodEnabled) {
   EXPECT_EQ(t, mojom::ZCashTxType::kMigratingIronwood);
   EXPECT_EQ(e, mojom::ZCashAddressError::kNoError);
 
+  std::tie(t, e) = get_tx_type(
+      mojom::ZCashTokenType::kOrchard,
+      base::ToUpperASCII(account_info->orchard_internal_address.value()));
+  EXPECT_EQ(t, mojom::ZCashTxType::kMigratingIronwood);
+  EXPECT_EQ(e, mojom::ZCashAddressError::kNoError);
+
   // ironwood → orchard_internal → kIronwoodToIronwood
   std::tie(t, e) = get_tx_type(mojom::ZCashTokenType::kIronwood,
                                account_info->orchard_internal_address.value());
@@ -1855,6 +1892,20 @@ TEST_F(ZCashWalletServiceUnitTest, GetTransactionType_IronwoodEnabled) {
   // t → transparent → kTransparentToTransparent
   std::tie(t, e) =
       get_tx_type(mojom::ZCashTokenType::kTransparent, kTransparentAddress);
+  EXPECT_EQ(t, mojom::ZCashTxType::kTransparentToTransparent);
+  EXPECT_EQ(e, mojom::ZCashAddressError::kNoError);
+
+  const auto unified_address = MakeUnifiedAddressWithSapling(kTransparentAddress);
+  ASSERT_TRUE(unified_address);
+  for (auto sender :
+       {mojom::ZCashTokenType::kOrchard, mojom::ZCashTokenType::kIronwood}) {
+    std::tie(t, e) = get_tx_type(sender, *unified_address);
+    EXPECT_EQ(t, mojom::ZCashTxType::kUnknown);
+    EXPECT_EQ(e,
+              mojom::ZCashAddressError::kInvalidUnifiedAddressMissingOrchardPart);
+  }
+  std::tie(t, e) =
+      get_tx_type(mojom::ZCashTokenType::kTransparent, *unified_address);
   EXPECT_EQ(t, mojom::ZCashTxType::kTransparentToTransparent);
   EXPECT_EQ(e, mojom::ZCashAddressError::kNoError);
 }
@@ -1899,6 +1950,12 @@ TEST_F(ZCashWalletServiceUnitTest, GetTransactionType_IronwoodDisabled) {
   // t → orchard (t→o) is Ironwood shielding, so it is unavailable.
   expect_unknown(mojom::ZCashTokenType::kTransparent, kOrchardUnifiedAddress,
                  mojom::ZCashAddressError::kInvalidRecipientType);
+  expect_unknown(mojom::ZCashTokenType::kTransparent, "u1xx",
+                 mojom::ZCashAddressError::kInvalidUnifiedAddress);
+  expect_unknown(mojom::ZCashTokenType::kOrchard, "u1xx",
+                 mojom::ZCashAddressError::kInvalidUnifiedAddress);
+  expect_unknown(mojom::ZCashTokenType::kIronwood, "U1XX",
+                 mojom::ZCashAddressError::kInvalidUnifiedAddress);
   expect_unknown(mojom::ZCashTokenType::kTransparent,
                  account_info->orchard_internal_address.value(),
                  mojom::ZCashAddressError::kInvalidRecipientType);
@@ -1978,6 +2035,10 @@ TEST_F(ZCashWalletServiceUnitTest, GetTransactionType_ShieldedDisabled) {
   EXPECT_EQ(
       e,
       mojom::ZCashAddressError::kInvalidUnifiedAddressMissingTransparentPart);
+
+  std::tie(t, e) = get_tx_type(mojom::ZCashTokenType::kTransparent, "u1xx");
+  EXPECT_EQ(t, mojom::ZCashTxType::kUnknown);
+  EXPECT_EQ(e, mojom::ZCashAddressError::kInvalidUnifiedAddress);
 
   // t → transparent → kTransparentToTransparent
   std::tie(t, e) =
@@ -5845,12 +5906,25 @@ TEST_F(ZCashWalletServiceUnitTest, MAYBE_UnshieldFunds) {
 
   base::test::TestFuture<base::expected<ZCashTransaction, std::string>>
       create_transaction_future;
+  constexpr char kTransparentRecipient[] = "t1dYrsWYsYMMMfm85AkRcvpPw8ieiTGCpab";
+  auto unified_recipient = MakeUnifiedAddressWithSapling(kTransparentRecipient);
+  ASSERT_TRUE(unified_recipient);
   zcash_wallet_service_->CreateOrchardToTransparentTransaction(
-      account_id.Clone(), "t1dYrsWYsYMMMfm85AkRcvpPw8ieiTGCpab", 10000u,
+      account_id.Clone(), *unified_recipient, 10000u,
+      create_transaction_future.GetCallback());
+  ASSERT_TRUE(create_transaction_future.IsReady());
+  const auto rejected_tx = create_transaction_future.Take();
+  ASSERT_FALSE(rejected_tx.has_value());
+  EXPECT_EQ(rejected_tx.error(),
+            l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
+
+  zcash_wallet_service_->CreateOrchardToTransparentTransaction(
+      account_id.Clone(), kTransparentRecipient, 10000u,
       create_transaction_future.GetCallback());
   auto created_tx_result = create_transaction_future.Take();
   ASSERT_TRUE(created_tx_result.has_value()) << created_tx_result.error();
   ZCashTransaction created_transaction = std::move(*created_tx_result);
+  EXPECT_EQ(created_transaction.to(), kTransparentRecipient);
 
   std::vector<uint8_t> captured_data;
   EXPECT_CALL(zcash_rpc(), SendTransaction(_, _, _))
@@ -6748,12 +6822,25 @@ TEST_F(ZCashWalletServiceUnitTest, MAYBE_IronwoodUnshieldFunds) {
       });
   base::test::TestFuture<base::expected<ZCashTransaction, std::string>>
       create_transaction_future;
+  constexpr char kTransparentRecipient[] = "t1WkX2Vgd1hQ7DoB7xG7rhyBkhCqwratj1W";
+  auto unified_recipient = MakeUnifiedAddressWithSapling(kTransparentRecipient);
+  ASSERT_TRUE(unified_recipient);
   zcash_wallet_service_->CreateIronwoodToTransparentTransaction(
-      account_id.Clone(), "t1WkX2Vgd1hQ7DoB7xG7rhyBkhCqwratj1W", 10000u,
+      account_id.Clone(), *unified_recipient, 10000u,
+      create_transaction_future.GetCallback());
+  ASSERT_TRUE(create_transaction_future.IsReady());
+  const auto rejected_tx = create_transaction_future.Take();
+  ASSERT_FALSE(rejected_tx.has_value());
+  EXPECT_EQ(rejected_tx.error(),
+            l10n_util::GetStringUTF8(IDS_WALLET_INTERNAL_ERROR));
+
+  zcash_wallet_service_->CreateIronwoodToTransparentTransaction(
+      account_id.Clone(), kTransparentRecipient, 10000u,
       create_transaction_future.GetCallback());
   auto created_tx_result = create_transaction_future.Take();
   ASSERT_TRUE(created_tx_result.has_value()) << created_tx_result.error();
   ZCashTransaction created_transaction = std::move(*created_tx_result);
+  EXPECT_EQ(created_transaction.to(), kTransparentRecipient);
   std::vector<uint8_t> captured_data;
   EXPECT_CALL(zcash_rpc(), SendTransaction(_, _, _))
       .WillOnce([&](const std::string& chain_id, base::span<const uint8_t> data,
