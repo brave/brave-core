@@ -6,10 +6,13 @@
 #include "brave/components/brave_wallet/browser/blockchain_registry.h"
 
 #include <algorithm>
+#include <array>
 #include <optional>
 #include <utility>
+#include <vector>
 
 #include "base/containers/flat_set.h"
+#include "base/containers/span.h"
 #include "base/files/file_path.h"
 #include "base/files/file_util.h"
 #include "base/functional/bind.h"
@@ -18,6 +21,7 @@
 #include "base/task/thread_pool.h"
 #include "brave/components/brave_wallet/browser/network_manager.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
+#include "brave/components/brave_wallet/common/encoding_utils.h"
 
 namespace brave_wallet {
 
@@ -201,8 +205,24 @@ void BlockchainRegistry::UpdateChainList(ChainList chains) {
 
 void BlockchainRegistry::UpdateRestrictedAddressesList(
     std::vector<std::string> restricted_addresses_list) {
-  restricted_addresses_ = base::flat_set<std::string>(
-      restricted_addresses_list.begin(), restricted_addresses_list.end());
+  std::vector<std::string> lowercased;
+  lowercased.reserve(restricted_addresses_list.size());
+  std::vector<std::array<uint8_t, kSs58PublicKeySize>> substrate_keys;
+
+  for (const auto& address : restricted_addresses_list) {
+    lowercased.push_back(base::ToLowerASCII(address));
+    // ss58-encoded addresses can use any arbitrary prefix which is why we must
+    // store its decoded public key.
+    if (auto ss58_address = Ss58Address::Decode(address)) {
+      substrate_keys.push_back(ss58_address->public_key);
+    }
+  }
+
+  restricted_addresses_ =
+      base::flat_set<std::string>(lowercased.begin(), lowercased.end());
+  restricted_substrate_public_keys_ =
+      base::flat_set<std::array<uint8_t, kSs58PublicKeySize>>(
+          substrate_keys.begin(), substrate_keys.end());
 }
 
 void BlockchainRegistry::UpdatePolkadotRpcUrls(
@@ -347,6 +367,13 @@ bool BlockchainRegistry::IsRestrictedAddress(const std::string& address) {
   return restricted_addresses_.contains(base::ToLowerASCII(address));
 }
 
+bool BlockchainRegistry::IsRestrictedSubstratePublicKey(
+    base::span<const uint8_t, kSs58PublicKeySize> public_key) const {
+  std::array<uint8_t, kSs58PublicKeySize> key = {};
+  base::span(key).copy_from(public_key);
+  return restricted_substrate_public_keys_.contains(key);
+}
+
 void BlockchainRegistry::ParseLists(const base::FilePath& install_dir,
                                     base::OnceClosure callback) {
   if (install_dir.empty()) {
@@ -367,6 +394,7 @@ BlockchainRegistry::ScopedRestrictedAddressesForTesting::
         std::vector<std::string> restricted_addresses) {
   auto* registry = GetInstance();
   previous_addresses_ = registry->restricted_addresses_;
+  previous_substrate_public_keys_ = registry->restricted_substrate_public_keys_;
   registry->UpdateRestrictedAddressesList(std::move(restricted_addresses));
 }
 
@@ -374,6 +402,8 @@ BlockchainRegistry::ScopedRestrictedAddressesForTesting::
     ~ScopedRestrictedAddressesForTesting() {
   auto* registry = GetInstance();
   registry->restricted_addresses_ = std::move(previous_addresses_);
+  registry->restricted_substrate_public_keys_ =
+      std::move(previous_substrate_public_keys_);
 }
 
 BlockchainRegistry::ScopedPolkadotRpcUrlsForTesting::
@@ -392,6 +422,7 @@ BlockchainRegistry::ScopedPolkadotRpcUrlsForTesting::
 bool BlockchainRegistry::IsEmptyForTesting() {
   return coingecko_ids_map_.empty() && token_list_map_.empty() &&
          chain_list_.empty() && restricted_addresses_.empty() &&
+         restricted_substrate_public_keys_.empty() &&
          polkadot_rpc_urls_.empty();
 }
 
@@ -400,6 +431,7 @@ void BlockchainRegistry::ResetForTesting() {
   token_list_map_.clear();
   chain_list_.clear();
   restricted_addresses_.clear();
+  restricted_substrate_public_keys_.clear();
   polkadot_rpc_urls_.clear();
   receivers_.Clear();
 }

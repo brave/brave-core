@@ -5,17 +5,21 @@
 
 #include "brave/components/brave_wallet/browser/blockchain_registry.h"
 
+#include <array>
 #include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 
+#include "base/containers/span.h"
 #include "base/files/file_path.h"
 #include "base/files/file_util.h"
 #include "base/files/scoped_temp_dir.h"
+#include "base/strings/string_number_conversions.h"
 #include "base/test/task_environment.h"
 #include "base/test/test_future.h"
 #include "brave/components/brave_wallet/browser/blockchain_list_parser.h"
+#include "brave/components/brave_wallet/common/encoding_utils.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/abseil-cpp/absl/cleanup/cleanup.h"
@@ -415,6 +419,71 @@ TEST(BlockchainRegistryUnitTest, IsRestrictedAddress) {
   EXPECT_TRUE(registry->IsRestrictedAddress(
       "0xb9ef770b6a5e12e45983c5d80545258aa38f3b78"));
   EXPECT_FALSE(registry->IsRestrictedAddress(""));
+}
+
+TEST(BlockchainRegistryUnitTest, IsRestrictedSubstratePublicKey) {
+  base::test::TaskEnvironment task_environment;
+  auto* registry = BlockchainRegistry::GetInstance();
+
+  const std::string ss58_alice_generic =
+      "5GrwvaEF5zXb26Fz9rcQpDWS57CtERHpNehXCPcNoHGKutQY";
+
+  const std::string ss58_alice =
+      "15oF4uVJwmo4TdGW7VfQxNLavjCXviqxT9S1MgbjMNHr6Sp5";
+
+  auto encode_pubkey =
+      [](uint16_t prefix,
+         const std::array<uint8_t, kSs58PublicKeySize>& pubkey) {
+        Ss58Address addr;
+        addr.prefix = prefix;
+
+        addr.public_key = pubkey;
+
+        return addr.Encode();
+      };
+
+  std::array<uint8_t, kSs58PublicKeySize> public_key = {};
+  ASSERT_TRUE(base::HexStringToSpan(
+      "d43593c715fdd31c61141abd04a99fd6822c8558854ccde39a5684e7a56da27d",
+      base::span(public_key)));
+
+  EXPECT_FALSE(registry->IsRestrictedSubstratePublicKey(public_key));
+
+  auto encoded = encode_pubkey(42, public_key);
+  ASSERT_TRUE(encoded.has_value());
+  EXPECT_EQ(encoded.value(), ss58_alice_generic);
+
+  encoded = encode_pubkey(0, public_key);
+  ASSERT_TRUE(encoded.has_value());
+  EXPECT_EQ(encoded.value(), ss58_alice);
+
+  {
+    BlockchainRegistry::ScopedRestrictedAddressesForTesting scoped_restricted(
+        {ss58_alice_generic});
+    EXPECT_TRUE(registry->IsRestrictedSubstratePublicKey(public_key));
+
+    // Prove rote string-matching yields false negatives.
+    EXPECT_TRUE(registry->IsRestrictedAddress(ss58_alice_generic));
+    EXPECT_FALSE(registry->IsRestrictedAddress(ss58_alice));
+
+    std::array<uint8_t, kSs58PublicKeySize> other_public_key = {};
+    other_public_key.fill(uint8_t{0x11});
+    EXPECT_FALSE(registry->IsRestrictedSubstratePublicKey(other_public_key));
+  }
+
+  {
+    BlockchainRegistry::ScopedRestrictedAddressesForTesting scoped_restricted(
+        {ss58_alice});
+    EXPECT_TRUE(registry->IsRestrictedSubstratePublicKey(public_key));
+
+    // Prove rote string-matching yields false negatives.
+    EXPECT_FALSE(registry->IsRestrictedAddress(ss58_alice_generic));
+    EXPECT_TRUE(registry->IsRestrictedAddress(ss58_alice));
+
+    std::array<uint8_t, kSs58PublicKeySize> other_public_key = {};
+    other_public_key.fill(uint8_t{0x11});
+    EXPECT_FALSE(registry->IsRestrictedSubstratePublicKey(other_public_key));
+  }
 }
 
 TEST(BlockchainRegistryUnitTest, GetPrepopulatedNetworks) {
