@@ -21,10 +21,12 @@ source_set("webui") {
     "//brave/components/ai_chat/core/common/buildflags",
     "//brave/components/brave_account:features",
     "//brave/components/brave_ads/buildflags",
+    "//brave/components/brave_recap/common",
     "//brave/components/brave_wallet/common/buildflags",
     "//brave/components/constants",
     "//brave/components/webui",
     "//brave/ios/browser/ui/webui/brave_account",
+    "//brave/ios/browser/ui/webui/brave_recap",
     "//brave/ios/browser/ui/webui/skus",
     "//brave/ios/web/webui",
     "//components/prefs",
@@ -59,6 +61,26 @@ source_set("webui") {
       "//brave/ios/browser/ui/webui/brave_wallet",
     ]
   }
+}
+
+source_set("unit_tests") {
+  testonly = true
+
+  sources = [ "brave_web_ui_controller_factory_unittest.mm" ]
+
+  deps = [
+    ":webui",
+    "//base",
+    "//base/test:test_support",
+    "//brave/components/brave_recap/common",
+    "//ios/chrome/browser/shared/model/profile/test",
+    "//ios/chrome/test:test_support",
+    "//ios/web/public/test",
+    "//ios/web/public/test/fakes",
+    "//ios/web/public/webui",
+    "//testing/gtest",
+    "//url",
+  ]
 }
 
 source_set("data_sources") {
