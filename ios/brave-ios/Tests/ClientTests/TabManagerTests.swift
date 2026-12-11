@@ -190,7 +190,7 @@ open class MockTabManagerDelegate: TabManagerDelegate {
     for _ in 0..<3 {
       let tab = FakeTabState()
       tab.profile = tab.profile.offTheRecordProfile
-      tab.setVirtualURL(URL(string: "http://yahoo.com")!)
+      tab.setLastKnownURL(URL(string: "http://yahoo.com")!)
       manager.configureTab(
         tab,
         request: URLRequest(url: tab.visibleURL!),

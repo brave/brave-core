@@ -695,7 +695,7 @@ extension BrowserViewController {
     // the request here manually leads to incorrect results!!
     let newTab = tabManager.addPopupForParentTab(tab)
 
-    newTab.setVirtualURL(URL(string: "about:blank"))
+    newTab.setLastKnownURL(URL(string: "about:blank"))
 
     toolbarVisibilityViewModel.toolbarState = .expanded
 

@@ -54,8 +54,22 @@ public final class FakeTabState: TabState {
   public var favicon: Favicon?
   public var faviconStatus: FaviconStatus? { nil }
   public var url: URL? { visibleURL }
-  public var visibleURL: URL?
-  public var lastCommittedURL: URL?
+  private var lastKnownURL: URL?
+  private var _visibleURL: URL?
+  public var visibleURL: URL? {
+    get { _visibleURL ?? lastKnownURL }
+    set { _visibleURL = newValue }
+  }
+  private var _lastCommittedURL: URL?
+  public var lastCommittedURL: URL? {
+    get { _lastCommittedURL ?? lastKnownURL }
+    set {
+      _lastCommittedURL = newValue
+      if newValue != nil {
+        lastKnownURL = nil
+      }
+    }
+  }
   public var previousCommittedURL: URL? { nil }
   public var contentsMimeType: String? { nil }
   public var title: String?
@@ -70,7 +84,7 @@ public final class FakeTabState: TabState {
   // MARK: - Interaction
 
   public func loadRequest(_ request: URLRequest) {}
-  public func setVirtualURL(_ url: URL?) { visibleURL = url }
+  public func setLastKnownURL(_ url: URL?) { lastKnownURL = url }
   public func reload() {}
   public func reloadWithUserAgentType(_ userAgentType: UserAgentType) {}
   public func stopLoading() {}
