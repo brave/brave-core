@@ -46,8 +46,9 @@ substitutions:
 
       A frame whose WebUI was created before it existed (the WebUI is built
       from the navigation, the frame registers later) would otherwise never
-      be polled: upstream only ever starts the loop from the constructor and
-      from PageLoaded, both of which can run before the frame appears.
+      be polled: upstream's constructor no longer starts the loop, leaving
+      PageLoaded, which fires when the main frame's document loads and can
+      run before a subframe registers.
     regex:
       re_pattern: |-
         if \(web_frame && web_frame->IsMainFrame\(\)\) \{
