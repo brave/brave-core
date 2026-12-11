@@ -472,6 +472,16 @@ void EphemeralStorageBrowserTest::SetCookieSetting(
       content_setting);
 }
 
+void EphemeralStorageBrowserTest::SetCookieSettingAndFlush(
+    const GURL& url,
+    ContentSetting content_setting) {
+  SetCookieSetting(url, content_setting);
+  browser()
+      ->GetProfile()
+      ->GetDefaultStoragePartition()
+      ->FlushNetworkInterfaceForTesting();
+}
+
 // Helper to load easy-to-use Indexed DB API.
 void EphemeralStorageBrowserTest::LoadIndexedDbHelper(RenderFrameHost* host) {
   static constexpr char kLoadIndexMinScript[] =
