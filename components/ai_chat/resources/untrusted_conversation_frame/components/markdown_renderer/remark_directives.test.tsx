@@ -280,14 +280,6 @@ describe('workspace directive', () => {
     )
   })
 
-  test('renders a button for PDFs even with {inline}', () => {
-    renderMarkdown('::workspace[docs/Plan.PDF]{inline}')
-    expect(
-      screen.queryByTestId('workspace-file-viewer'),
-    ).not.toBeInTheDocument()
-    expect(screen.getByText('docs/Plan.PDF')).toBeInTheDocument()
-  })
-
   test('ignores attributes other than inline', () => {
     renderMarkdown('::workspace[src/app.tsx]{foo=bar}')
     expect(

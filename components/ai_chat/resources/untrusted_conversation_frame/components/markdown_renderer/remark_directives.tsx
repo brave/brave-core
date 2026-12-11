@@ -90,17 +90,14 @@ export const directiveComponents: Record<
     return <InlineTabSearch query={query} />
   },
   // `::workspace[path]` renders a button that opens the file in the lightbox;
-  // `::workspace[path]{inline}` embeds the file in the conversation. PDFs
-  // always get the button: the PDF viewer can't load inside this sandboxed
-  // frame (sandboxed frames can't use plugins, and no sandbox token re-allows
-  // them), so an embedded PDF would only show an error page.
+  // `::workspace[path]{inline}` embeds the file in the conversation.
   workspace: function (props: any) {
     const path = typeof props.children === 'string' ? props.children.trim() : ''
     if (!path) {
       return null
     }
     // A bare `{inline}` attribute is parsed as `inline=""`.
-    if (props.inline !== undefined && !path.toLowerCase().endsWith('.pdf')) {
+    if (props.inline !== undefined) {
       return <WorkspaceFileViewer path={path} />
     }
     return <WorkspaceFileButton path={path} />
