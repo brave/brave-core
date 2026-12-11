@@ -8,22 +8,11 @@
 
 #include <string>
 
-#include "base/memory/scoped_refptr.h"
-#include "base/memory/weak_ptr.h"
-#include "brave/components/brave_account/brave_account_state_prefs.h"
 #include "brave/components/brave_account/endpoints/password_finalize.h"
 #include "brave/components/brave_account/endpoints/password_init.h"
 #include "brave/components/brave_account/endpoints/verify_complete.h"
 #include "brave/components/brave_account/flows/flow_base.h"
 #include "brave/components/brave_account/mojom/brave_account.mojom.h"
-
-namespace network {
-class SharedURLLoaderFactory;
-}  // namespace network
-
-namespace os_crypt_async {
-class Encryptor;
-}  // namespace os_crypt_async
 
 namespace brave_account {
 
@@ -40,14 +29,7 @@ namespace brave_account {
 // lifetime is tied to this flow (see `FlowBase::SendFlowOwnedRequest`).
 class Register : public FlowBase {
  public:
-  Register(AccountStatePrefs& account_state_prefs,
-           scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
-           const os_crypt_async::Encryptor& encryptor);
-
-  Register(const Register&) = delete;
-  Register& operator=(const Register&) = delete;
-
-  ~Register();
+  using FlowBase::FlowBase;
 
   void Step1(const std::string& email,
              const std::string& blinded_message,
@@ -70,8 +52,6 @@ class Register : public FlowBase {
 
   void OnStep3(mojom::Authentication::RegisterStep3Callback callback,
                endpoints::VerifyComplete::Response response);
-
-  base::WeakPtrFactory<Register> weak_factory_{this};
 };
 
 }  // namespace brave_account

@@ -8,20 +8,9 @@
 
 #include <string>
 
-#include "base/memory/scoped_refptr.h"
-#include "base/memory/weak_ptr.h"
-#include "brave/components/brave_account/brave_account_state_prefs.h"
 #include "brave/components/brave_account/endpoints/service_token.h"
 #include "brave/components/brave_account/flows/flow_base.h"
 #include "brave/components/brave_account/mojom/brave_account.mojom.h"
-
-namespace network {
-class SharedURLLoaderFactory;
-}  // namespace network
-
-namespace os_crypt_async {
-class Encryptor;
-}  // namespace os_crypt_async
 
 namespace brave_account {
 
@@ -37,15 +26,7 @@ namespace brave_account {
 // lifetime is tied to this flow (see `FlowBase::SendFlowOwnedRequest`).
 class GetServiceToken : public FlowBase {
  public:
-  GetServiceToken(
-      AccountStatePrefs& account_state_prefs,
-      scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
-      const os_crypt_async::Encryptor& encryptor);
-
-  GetServiceToken(const GetServiceToken&) = delete;
-  GetServiceToken& operator=(const GetServiceToken&) = delete;
-
-  ~GetServiceToken();
+  using FlowBase::FlowBase;
 
   void operator()(mojom::Service service,
                   mojom::Authentication::GetServiceTokenCallback callback);
@@ -54,8 +35,6 @@ class GetServiceToken : public FlowBase {
   void OnResponse(const std::string& service_name,
                   mojom::Authentication::GetServiceTokenCallback callback,
                   endpoints::ServiceToken::Response response);
-
-  base::WeakPtrFactory<GetServiceToken> weak_factory_{this};
 };
 
 }  // namespace brave_account
