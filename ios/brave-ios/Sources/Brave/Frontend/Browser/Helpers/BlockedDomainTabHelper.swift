@@ -6,7 +6,7 @@
 import BraveCore
 import BraveShields
 import Shared
-import Web
+@_spi(ChromiumWebViewAccess) import Web
 
 extension TabDataValues {
   private struct BlockedDomainTabHelperKey: TabDataKey {
@@ -30,7 +30,8 @@ public class BlockedDomainTabHelper: TabPolicyDecider {
 
   /// Whether shields would block this request as a blocked-domain navigation.
   static func isDomainBlocked(_ requestURL: URL, tab: some TabState) async -> Bool {
-    guard requestURL.baseDomain != nil, !tab.isDomainBlockBypassed(for: requestURL)
+    guard requestURL.baseDomain != nil, let webView = BraveWebView.from(tab: tab),
+      !BraveDomainBlockInterstitial.isBypassed(for: requestURL, in: webView)
     else { return false }
 
     let shieldLevel =

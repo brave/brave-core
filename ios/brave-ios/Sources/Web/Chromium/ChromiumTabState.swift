@@ -576,11 +576,6 @@ class ChromiumTabState: TabState, TabStateImpl {
     webView?.updateScripts()
   }
 
-  func isDomainBlockBypassed(for url: URL) -> Bool {
-    guard let webView else { return false }
-    return BraveDomainBlockInterstitial.isBypassed(for: url, in: webView)
-  }
-
   // MARK: - TabImpl
 
   var observers: OrderedSet<AnyTabObserver> = []

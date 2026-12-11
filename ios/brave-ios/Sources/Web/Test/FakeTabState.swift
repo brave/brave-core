@@ -121,7 +121,5 @@ public final class FakeTabState: TabState {
 
   public func updateScripts() {}
 
-  public func isDomainBlockBypassed(for url: URL) -> Bool { false }
-
   public init() {}
 }
