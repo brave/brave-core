@@ -95,21 +95,23 @@ public class BraveNewsBottomSheetDialogFragment extends BottomSheetDialogFragmen
                 getResources().getString(R.string.brave_news_disable_content, mPublisherName));
         disable.setText(disableText);
 
-        newTab.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                TabUtils.openUrlInNewTabInBackground(false, mUrl);
-                dismiss();
-            }
-        });
+        newTab.setOnClickListener(
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        TabUtils.openUntrustedUrlInNewTabInBackground(false, mUrl);
+                        dismiss();
+                    }
+                });
 
-        privateTab.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                TabUtils.openUrlInNewTab(true, mUrl);
-                dismiss();
-            }
-        });
+        privateTab.setOnClickListener(
+                new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        TabUtils.openUntrustedUrlInNewTab(true, mUrl);
+                        dismiss();
+                    }
+                });
 
         disable.setOnClickListener(
                 new View.OnClickListener() {

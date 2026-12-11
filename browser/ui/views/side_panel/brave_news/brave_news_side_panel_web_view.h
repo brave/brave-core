@@ -10,6 +10,13 @@
 
 #include "chrome/browser/ui/views/side_panel/side_panel_web_ui_view.h"
 #include "ui/base/mojom/window_open_disposition.mojom-forward.h"
+#include "ui/base/page_transition_types.h"
+
+namespace content {
+class RenderFrameHost;
+class WebContents;
+struct Referrer;
+}  // namespace content
 
 class BraveNewsUI;
 class Profile;
@@ -42,6 +49,17 @@ class BraveNewsSidePanelWebView : public SidePanelWebUIViewT<BraveNewsUI> {
       const content::OpenURLParams& params,
       base::OnceCallback<void(content::NavigationHandle&)>
           navigation_handle_callback) override;
+
+  // content::WebContentsObserver:
+  // Records the opener for `AddNewContents`.
+  void DidOpenRequestedURL(content::WebContents* new_contents,
+                           content::RenderFrameHost* source_render_frame_host,
+                           const GURL& url,
+                           const content::Referrer& referrer,
+                           ui::mojom::WindowOpenDisposition disposition,
+                           ui::PageTransition transition,
+                           bool started_from_context_menu,
+                           bool renderer_initiated) override;
 };
 
 #endif  // BRAVE_BROWSER_UI_VIEWS_SIDE_PANEL_BRAVE_NEWS_BRAVE_NEWS_SIDE_PANEL_WEB_VIEW_H_

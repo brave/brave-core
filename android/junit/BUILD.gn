@@ -151,6 +151,24 @@ if (is_android) {
     }
   }
 
+  robolectric_library("brave_junit_tests_org.chromium.chrome.browser.util") {
+    sources = [ "src/org/chromium/chrome/browser/util/TabUtilsTest.java" ]
+
+    deps = [
+      "//base:base_java",
+      "//base:base_junit_test_support",
+      "//chrome/android:chrome_java",
+      "//chrome/android/junit:chrome_junit_tests_helper",
+      "//chrome/browser/preferences:java",
+      "//chrome/browser/tab:java",
+      "//chrome/browser/tabmodel:java",
+      "//content/public/android:content_java",
+      "//third_party/junit",
+      "//third_party/mockito:mockito_java",
+      "//url:url_java",
+    ]
+  }
+
   robolectric_library(
       "brave_junit_tests_org.chromium.chrome.browser.referrer") {
     sources =
