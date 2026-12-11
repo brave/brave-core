@@ -98,9 +98,8 @@ class MockBraveWalletProviderDelegate : public BraveWalletProviderDelegate {
 
 class TestCardanoServiceDelegate : public TestBraveWalletServiceDelegate {
  public:
-  bool HasPermission(mojom::CoinType coin,
-                     const url::Origin& origin,
-                     const std::string& account) override {
+  bool HasPermission(const url::Origin& origin,
+                     const mojom::AccountIdPtr& account_id) override {
     return permission_granted;
   }
 

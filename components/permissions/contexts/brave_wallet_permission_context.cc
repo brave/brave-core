@@ -10,7 +10,6 @@
 #include <utility>
 
 #include "base/barrier_callback.h"
-#include "base/check.h"
 #include "base/strings/string_util.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/permission_utils.h"
@@ -51,26 +50,40 @@ bool IsAccepted(PermissionRequest* request,
   return false;
 }
 
-std::optional<std::string> HandleWalletPermissionResult(
-    const std::string& address,
+// Returns `account` when granted, a null `AccountIdPtr` otherwise.
+brave_wallet::mojom::AccountIdPtr HandleWalletPermissionResult(
+    brave_wallet::mojom::AccountIdPtr account,
     const std::vector<content::PermissionResult>& results) {
   if (results.size() == 1 &&
       results.front().status == blink::mojom::PermissionStatus::GRANTED) {
-    return address;
+    return account;
   }
-  return std::nullopt;
+  return nullptr;
 }
 
 void AggregatePermissionResults(
     BraveWalletPermissionContext::RequestWalletPermissionsCallback callback,
-    std::vector<std::optional<std::string>> results) {
-  std::vector<std::string> allowed_accounts;
+    std::vector<brave_wallet::mojom::AccountIdPtr> results) {
+  std::vector<brave_wallet::mojom::AccountIdPtr> allowed_accounts;
   for (auto& result : results) {
     if (result) {
-      allowed_accounts.push_back(std::move(*result));
+      allowed_accounts.push_back(std::move(result));
     }
   }
   std::move(callback).Run(std::move(allowed_accounts));
+}
+
+// Permission type of `account_id`'s coin, or nullopt if the coin has no dApp
+// permission.
+std::optional<blink::PermissionType> GetAccountPermissionType(
+    const brave_wallet::mojom::AccountIdPtr& account_id) {
+  auto content_settings_type =
+      brave_wallet::CoinTypeToContentSettingsType(account_id->coin);
+  if (!content_settings_type) {
+    return std::nullopt;
+  }
+  return PermissionUtil::ContentSettingsTypeToPermissionType(
+      *content_settings_type);
 }
 
 bool IsWalletPermissionForAccount(const ContentSettingsPattern& pattern,
@@ -113,7 +126,7 @@ bool BraveWalletPermissionContext::IsRestrictedToSecureOrigins() const {
 
 // static
 void BraveWalletPermissionContext::AcceptOrCancel(
-    const std::vector<std::string>& accounts,
+    const std::vector<brave_wallet::mojom::AccountIdPtr>& accounts,
     brave_wallet::mojom::PermissionLifetimeOption option,
     content::WebContents* web_contents) {
   PermissionRequestManager* manager =
@@ -122,10 +135,13 @@ void BraveWalletPermissionContext::AcceptOrCancel(
     return;
   }
 
+  const auto accepted_identifiers =
+      brave_wallet::GetAccountPermissionIdentifiers(accounts);
+
   std::vector<PermissionRequest*> allowed_requests;
   std::vector<PermissionRequest*> cancelled_requests;
   for (const auto& request : manager->Requests()) {
-    if (IsAccepted(request.get(), accounts)) {
+    if (IsAccepted(request.get(), accepted_identifiers)) {
       const auto options = CreatePermissionLifetimeOptions();
       SetRequestLifetime(options, static_cast<size_t>(option), request.get());
       allowed_requests.push_back(request.get());
@@ -136,6 +152,16 @@ void BraveWalletPermissionContext::AcceptOrCancel(
 
   manager->AcceptDenyCancel(allowed_requests, std::vector<PermissionRequest*>(),
                             cancelled_requests);
+}
+
+// static
+void BraveWalletPermissionContext::AcceptOrCancel(
+    const brave_wallet::mojom::AccountIdPtr& account,
+    brave_wallet::mojom::PermissionLifetimeOption option,
+    content::WebContents* web_contents) {
+  std::vector<brave_wallet::mojom::AccountIdPtr> accounts;
+  accounts.push_back(account.Clone());
+  AcceptOrCancel(accounts, option, web_contents);
 }
 
 // static
@@ -168,8 +194,7 @@ bool BraveWalletPermissionContext::HasRequestsInProgress(
 
 // static
 void BraveWalletPermissionContext::RequestWalletPermissions(
-    const std::vector<std::string>& addresses,
-    blink::PermissionType permission,
+    const std::vector<brave_wallet::mojom::AccountIdPtr>& accounts,
     const url::Origin& requesting_origin,
     content::RenderFrameHost* rfh,
     RequestWalletPermissionsCallback callback) {
@@ -196,30 +221,42 @@ void BraveWalletPermissionContext::RequestWalletPermissions(
     return;
   }
 
-  std::vector<url::Origin> addresses_with_origin;
-  for (auto& address : addresses) {
-    if (auto origin_with_address = brave_wallet::GetSubRequestOrigin(
-            PermissionUtil::PermissionTypeToContentSettingsTypeSafe(permission),
-            requesting_origin, address)) {
-      addresses_with_origin.push_back(std::move(*origin_with_address));
-    }
-  }
-  if (addresses.size() != addresses_with_origin.size()) {
+  // All accounts share the same coin, so they all request the same permission.
+  if (!brave_wallet::GetAccountsCoinType(accounts)) {
     std::move(callback).Run({});
     return;
   }
 
-  auto barrier_callback = base::BarrierCallback<std::optional<std::string>>(
-      addresses_with_origin.size(),
-      base::BindOnce(&AggregatePermissionResults, std::move(callback)));
+  auto permission = GetAccountPermissionType(accounts.front());
+  if (!permission) {
+    std::move(callback).Run({});
+    return;
+  }
 
-  for (auto [address, origin_with_address] :
-       std::views::zip(addresses, addresses_with_origin)) {
+  std::vector<url::Origin> sub_request_origins;
+  for (const auto& account : accounts) {
+    if (auto sub_request_origin =
+            brave_wallet::GetSubRequestOrigin(requesting_origin, account)) {
+      sub_request_origins.push_back(std::move(*sub_request_origin));
+    }
+  }
+  if (accounts.size() != sub_request_origins.size()) {
+    std::move(callback).Run({});
+    return;
+  }
+
+  auto barrier_callback =
+      base::BarrierCallback<brave_wallet::mojom::AccountIdPtr>(
+          sub_request_origins.size(),
+          base::BindOnce(&AggregatePermissionResults, std::move(callback)));
+
+  for (auto [account, sub_request_origin] :
+       std::views::zip(accounts, sub_request_origins)) {
     content::PermissionRequestDescription desc(
         content::PermissionDescriptorUtil::
-            CreatePermissionDescriptorForPermissionTypes({permission}),
+            CreatePermissionDescriptorForPermissionTypes({*permission}),
         rfh->HasTransientUserActivation());
-    desc.requesting_origin = origin_with_address.GetURL();
+    desc.requesting_origin = sub_request_origin.GetURL();
 
     // This gives high priority to request and avoids reordering.
     desc.embedded_permission_request_descriptor =
@@ -227,7 +264,7 @@ void BraveWalletPermissionContext::RequestWalletPermissions(
 
     delegate->RequestPermissionsFromCurrentDocument(
         rfh, desc,
-        base::BindOnce(&HandleWalletPermissionResult, address)
+        base::BindOnce(&HandleWalletPermissionResult, account.Clone())
             .Then(barrier_callback));
   }
 }
@@ -256,24 +293,19 @@ BraveWalletPermissionContext::GetAllowedAccounts(
   std::vector<brave_wallet::mojom::AccountIdPtr> allowed_accounts;
   url::Origin origin = url::Origin::Create(rfh->GetLastCommittedURL());
   for (const auto& account : accounts) {
-    auto content_settings_type =
-        brave_wallet::CoinTypeToContentSettingsType(account->coin);
-    if (!content_settings_type) {
+    auto permission = GetAccountPermissionType(account);
+    if (!permission) {
       continue;
     }
-    const blink::PermissionType permission =
-        PermissionUtil::ContentSettingsTypeToPermissionType(
-            *content_settings_type);
     // Per-account grants live on a separate sub-request origin, so a block on
     // the origin or a global block must be checked explicitly.
-    if (IsPermissionDenied(permission, web_contents->GetBrowserContext(),
+    if (IsPermissionDenied(*permission, web_contents->GetBrowserContext(),
                            origin)) {
       continue;
     }
 
-    auto sub_request_origin = brave_wallet::GetSubRequestOrigin(
-        *content_settings_type, origin,
-        brave_wallet::GetAccountPermissionIdentifier(account));
+    auto sub_request_origin =
+        brave_wallet::GetSubRequestOrigin(origin, account);
     if (sub_request_origin) {
       // `GetPermissionResultForEmbeddedRequester` allows us to specify
       // `requesting_origin` instead of obtaining it from `rfh`.
@@ -281,7 +313,7 @@ BraveWalletPermissionContext::GetAllowedAccounts(
           delegate
               ->GetPermissionResultForEmbeddedRequester(
                   content::PermissionDescriptorUtil::
-                      CreatePermissionDescriptorForPermissionType(permission),
+                      CreatePermissionDescriptorForPermissionType(*permission),
                   rfh, *sub_request_origin)
               .status;
 
@@ -314,97 +346,91 @@ bool BraveWalletPermissionContext::IsPermissionDenied(
 
 // static
 bool BraveWalletPermissionContext::AddPermission(
-    blink::PermissionType permission,
     content::BrowserContext* context,
     const url::Origin& origin,
-    const std::string& account) {
-  bool has_permission;
-  if (!HasPermission(permission, context, origin, account, &has_permission)) {
-    return false;
-  }
-
-  if (has_permission) {
+    const brave_wallet::mojom::AccountIdPtr& account_id) {
+  if (HasPermission(context, origin, account_id)) {
     return true;
   }
 
-  const ContentSettingsType content_settings_type =
-      PermissionUtil::PermissionTypeToContentSettingsTypeSafe(permission);
+  auto content_settings_type =
+      brave_wallet::CoinTypeToContentSettingsType(account_id->coin);
+  if (!content_settings_type) {
+    return false;
+  }
 
-  auto origin_wallet_address =
-      brave_wallet::GetSubRequestOrigin(content_settings_type, origin, account);
-  if (!origin_wallet_address) {
+  auto sub_request_origin =
+      brave_wallet::GetSubRequestOrigin(origin, account_id);
+  if (!sub_request_origin) {
     return false;
   }
 
   PermissionsClient::Get()
       ->GetSettingsMap(context)
       ->SetContentSettingDefaultScope(
-          origin_wallet_address->GetURL(), origin_wallet_address->GetURL(),
-          content_settings_type, ContentSetting::CONTENT_SETTING_ALLOW);
+          sub_request_origin->GetURL(), sub_request_origin->GetURL(),
+          *content_settings_type, ContentSetting::CONTENT_SETTING_ALLOW);
 
   return true;
 }
 
 // static
 bool BraveWalletPermissionContext::HasPermission(
-    blink::PermissionType permission,
     content::BrowserContext* context,
     const url::Origin& origin,
-    const std::string& account,
-    bool* has_permission) {
-  CHECK(has_permission);
-  *has_permission = false;
+    const brave_wallet::mojom::AccountIdPtr& account_id) {
   content::PermissionControllerDelegate* delegate =
       context->GetPermissionControllerDelegate();
   if (!delegate) {
     return false;
   }
 
-  if (IsPermissionDenied(permission, context, origin)) {
-    return true;
-  }
-
-  const ContentSettingsType content_settings_type =
-      PermissionUtil::PermissionTypeToContentSettingsTypeSafe(permission);
-
-  auto origin_wallet_address =
-      brave_wallet::GetSubRequestOrigin(content_settings_type, origin, account);
-  if (!origin_wallet_address) {
+  auto permission = GetAccountPermissionType(account_id);
+  if (!permission) {
     return false;
   }
 
-  auto status = delegate->GetPermissionStatus(
-      content::PermissionDescriptorUtil::
-          CreatePermissionDescriptorForPermissionType(permission),
-      origin_wallet_address->GetURL(), origin_wallet_address->GetURL());
+  if (IsPermissionDenied(*permission, context, origin)) {
+    return false;
+  }
 
-  *has_permission = status == blink::mojom::PermissionStatus::GRANTED;
-  return true;
+  auto sub_request_origin =
+      brave_wallet::GetSubRequestOrigin(origin, account_id);
+  if (!sub_request_origin) {
+    return false;
+  }
+
+  return delegate->GetPermissionStatus(
+             content::PermissionDescriptorUtil::
+                 CreatePermissionDescriptorForPermissionType(*permission),
+             sub_request_origin->GetURL(), sub_request_origin->GetURL()) ==
+         blink::mojom::PermissionStatus::GRANTED;
 }
 
 // static
 bool BraveWalletPermissionContext::ResetPermission(
-    blink::PermissionType permission,
     content::BrowserContext* context,
     const url::Origin& origin,
-    const std::string& account) {
+    const brave_wallet::mojom::AccountIdPtr& account_id) {
   content::PermissionControllerDelegate* delegate =
       context->GetPermissionControllerDelegate();
   if (!delegate) {
     return false;
   }
 
-  const ContentSettingsType content_settings_type =
-      PermissionUtil::PermissionTypeToContentSettingsTypeSafe(permission);
-
-  auto origin_wallet_address =
-      brave_wallet::GetSubRequestOrigin(content_settings_type, origin, account);
-  if (!origin_wallet_address) {
+  auto permission = GetAccountPermissionType(account_id);
+  if (!permission) {
     return false;
   }
 
-  delegate->ResetPermission(permission, origin_wallet_address->GetURL(),
-                            origin_wallet_address->GetURL());
+  auto sub_request_origin =
+      brave_wallet::GetSubRequestOrigin(origin, account_id);
+  if (!sub_request_origin) {
+    return false;
+  }
+
+  delegate->ResetPermission(*permission, sub_request_origin->GetURL(),
+                            sub_request_origin->GetURL());
   return true;
 }
 
@@ -451,8 +477,15 @@ bool BraveWalletPermissionContext::ResetWebSitePermission(
 // static
 void BraveWalletPermissionContext::ResetPermissionsForAccount(
     content::BrowserContext* context,
-    ContentSettingsType content_settings_type,
-    const std::string& account) {
+    const brave_wallet::mojom::AccountIdPtr& account_id) {
+  auto content_settings_type =
+      brave_wallet::CoinTypeToContentSettingsType(account_id->coin);
+  if (!content_settings_type) {
+    return;
+  }
+
+  const std::string account =
+      brave_wallet::GetAccountPermissionIdentifier(account_id);
   if (account.empty()) {
     return;
   }
@@ -460,10 +493,10 @@ void BraveWalletPermissionContext::ResetPermissionsForAccount(
   HostContentSettingsMap* map =
       PermissionsClient::Get()->GetSettingsMap(context);
   map->ClearSettingsForOneTypeWithPredicate(
-      content_settings_type, [content_settings_type, &account](
-                                 const ContentSettingPatternSource& setting) {
+      *content_settings_type, [&content_settings_type, &account](
+                                  const ContentSettingPatternSource& setting) {
         return IsWalletPermissionForAccount(setting.primary_pattern,
-                                            content_settings_type, account);
+                                            *content_settings_type, account);
       });
 }
 

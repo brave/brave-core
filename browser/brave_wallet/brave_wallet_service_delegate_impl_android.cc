@@ -21,21 +21,6 @@ BraveWalletServiceDelegateImpl::BraveWalletServiceDelegateImpl(
 
 BraveWalletServiceDelegateImpl::~BraveWalletServiceDelegateImpl() = default;
 
-bool BraveWalletServiceDelegateImpl::AddPermission(mojom::CoinType coin,
-                                                   const url::Origin& origin,
-                                                   const std::string& account) {
-  auto content_settings_type =
-      brave_wallet::CoinTypeToContentSettingsType(coin);
-  if (!content_settings_type) {
-    return false;
-  }
-
-  return permissions::BraveWalletPermissionContext::AddPermission(
-      permissions::PermissionUtil::ContentSettingsTypeToPermissionType(
-          *content_settings_type),
-      context_, origin, account);
-}
-
 void BraveWalletServiceDelegateImpl::GetWebSitesWithPermission(
     mojom::CoinType coin,
     GetWebSitesWithPermissionCallback callback) {

@@ -215,7 +215,7 @@ public class BraveDappPermissionPromptDialog
                         (account, checked) -> {
                             if (mPermissionDialogPositiveButton != null) {
                                 mPermissionDialogPositiveButton.setEnabled(
-                                        getSelectedAccounts().length > 0);
+                                        mAccountsListAdapter.getCheckedAccounts().length > 0);
                             }
                         });
         mRecyclerView.setAdapter(mAccountsListAdapter);
@@ -246,15 +246,15 @@ public class BraveDappPermissionPromptDialog
                 });
     }
 
-    public String[] getSelectedAccounts() {
+    public String[] getSelectedAccountUniqueKeys() {
         assert mAccountsListAdapter != null;
         AccountInfo[] accountInfo = mAccountsListAdapter.getCheckedAccounts();
-        String[] accounts = new String[accountInfo.length];
+        String[] uniqueKeys = new String[accountInfo.length];
         for (int i = 0; i < accountInfo.length; i++) {
-            accounts[i] = accountInfo[i].address;
+            uniqueKeys[i] = accountInfo[i].accountId.uniqueKey;
         }
 
-        return accounts;
+        return uniqueKeys;
     }
 
     @Override
@@ -263,7 +263,7 @@ public class BraveDappPermissionPromptDialog
             BraveDappPermissionPromptDialogJni.get()
                     .onPrimaryButtonClicked(
                             mNativeDialogController,
-                            getSelectedAccounts(),
+                            getSelectedAccountUniqueKeys(),
                             getPermissionLifetimeOption());
             mModalDialogManager.dismissDialog(
                     mPropertyModel, DialogDismissalCause.POSITIVE_BUTTON_CLICKED);
@@ -317,7 +317,7 @@ public class BraveDappPermissionPromptDialog
     interface Natives {
         void onPrimaryButtonClicked(
                 long nativeBraveDappPermissionPromptDialogController,
-                String[] accounts,
+                String[] accountUniqueKeys,
                 int permissionLifetimeOption);
 
         void onNegativeButtonClicked(long nativeBraveDappPermissionPromptDialogController);

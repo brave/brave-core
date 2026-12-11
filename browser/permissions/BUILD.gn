@@ -51,6 +51,7 @@ source_set("permissions") {
       ]
       public_deps += [ "//brave/components/brave_wallet/common:mojom" ]
       deps += [
+        "//brave/components/brave_wallet/browser",
         "//brave/components/brave_wallet/browser:utils",
         "//chrome/android:chrome_jni_headers",
         "//content/public/browser",

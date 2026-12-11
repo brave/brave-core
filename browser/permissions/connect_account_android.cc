@@ -5,9 +5,10 @@
 
 #include "base/android/jni_android.h"
 #include "base/android/jni_string.h"
-#include "base/check.h"
+#include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
+#include "brave/components/brave_wallet/browser/brave_wallet_service.h"
+#include "brave/components/brave_wallet/browser/keyring_service.h"
 #include "brave/components/brave_wallet/browser/permission_utils.h"
-#include "brave/components/brave_wallet/common/brave_wallet.mojom-shared.h"
 #include "brave/components/brave_wallet/common/common_utils.h"
 #include "brave/components/permissions/contexts/brave_wallet_permission_context.h"
 #include "chrome/android/chrome_jni_headers/ConnectAccountFragment_jni.h"
@@ -19,8 +20,7 @@
 
 static bool JNI_ConnectAccountFragment_ConnectAccount(
     JNIEnv* env,
-    const base::android::JavaRef<jstring>& java_account_address,
-    jint account_id_coin,
+    const base::android::JavaRef<jstring>& java_account_unique_key,
     const base::android::JavaRef<jobject>& java_web_contents) {
   content::WebContents* web_contents =
       content::WebContents::FromJavaWebContents(java_web_contents);
@@ -29,8 +29,23 @@ static bool JNI_ConnectAccountFragment_ConnectAccount(
     return false;
   }
 
-  std::string account_address =
-      base::android::ConvertJavaStringToUTF8(java_account_address);
+  content::BrowserContext* browser_context = web_contents->GetBrowserContext();
+
+  auto* wallet_service =
+      brave_wallet::BraveWalletServiceFactory::GetServiceForContext(
+          browser_context);
+  if (!wallet_service) {
+    return false;
+  }
+
+  // Resolve against the wallet's own accounts, so only an account that exists
+  // can be granted.
+  auto account_info = wallet_service->keyring_service()->FindAccountByUniqueKey(
+      base::android::ConvertJavaStringToUTF8(env, java_account_unique_key));
+  if (!account_info) {
+    return false;
+  }
+  const auto& account_id = account_info->account_id;
 
   // ConnectAccountFragment names the primary main frame's origin, and so do its
   // connected accounts list and Disconnect. Grant to that same frame: using the
@@ -45,12 +60,8 @@ static bool JNI_ConnectAccountFragment_ConnectAccount(
     return false;
   }
 
-  brave_wallet::mojom::CoinType coin =
-      static_cast<brave_wallet::mojom::CoinType>(account_id_coin);
-  CHECK(brave_wallet::mojom::IsKnownEnumValue(coin));
-
   auto content_settings_type =
-      brave_wallet::CoinTypeToContentSettingsType(coin);
+      brave_wallet::CoinTypeToContentSettingsType(account_id->coin);
 
   if (!content_settings_type) {
     return false;
@@ -65,17 +76,16 @@ static bool JNI_ConnectAccountFragment_ConnectAccount(
   const blink::PermissionType permission =
       permissions::PermissionUtil::ContentSettingsTypeToPermissionType(
           *content_settings_type);
-  content::BrowserContext* browser_context = web_contents->GetBrowserContext();
   const url::Origin& origin = rfh->GetLastCommittedOrigin();
 
   // Tapping Connect in the panel is the consent, so the grant is written here
   // directly. IsPermissionDenied must run before AddPermission: on a blocked
-  // site HasPermission succeeds with has_permission == false, which would make
-  // AddPermission write an allow rule over the block.
+  // site HasPermission returns false, which would make AddPermission write an
+  // allow rule over the block.
   if (permissions::BraveWalletPermissionContext::IsPermissionDenied(
           permission, browser_context, origin) ||
       !permissions::BraveWalletPermissionContext::AddPermission(
-          permission, browser_context, origin, account_address)) {
+          browser_context, origin, account_id)) {
     return false;
   }
 

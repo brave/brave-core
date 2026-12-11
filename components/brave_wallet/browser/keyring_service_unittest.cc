@@ -76,6 +76,7 @@ using base::test::ParseJsonDict;
 using base::test::TestFuture;
 using ::testing::_;
 using ::testing::AnyNumber;
+using ::testing::ByRef;
 using ::testing::ElementsAre;
 using ::testing::ElementsAreArray;
 using ::testing::Eq;
@@ -96,7 +97,7 @@ class MockBraveWalletServiceDelegate : public TestBraveWalletServiceDelegate {
 
   MOCK_METHOD(void,
               ResetPermissionsForAccount,
-              (mojom::CoinType coin, const std::string& account),
+              (const mojom::AccountIdPtr& account_id),
               (override));
 };
 
@@ -1376,13 +1377,9 @@ TEST_F(KeyringServiceUnitTest, RecoverWalletResetsImportedAccountPermissions) {
   testing::Mock::VerifyAndClearExpectations(&delegate);
 
   EXPECT_CALL(delegate,
-              ResetPermissionsForAccount(
-                  mojom::CoinType::ETH,
-                  GetAccountPermissionIdentifier(eth_import->account_id)));
+              ResetPermissionsForAccount(Eq(ByRef(eth_import->account_id))));
   EXPECT_CALL(delegate,
-              ResetPermissionsForAccount(
-                  mojom::CoinType::BTC,
-                  GetAccountPermissionIdentifier(btc_import->account_id)));
+              ResetPermissionsForAccount(Eq(ByRef(btc_import->account_id))));
   EXPECT_EQ(RecoverWallet(&service, kMnemonicDivideCruise, "new password",
                           false, true),
             mojom::RecoverWalletResult::kSuccess);
@@ -1423,9 +1420,7 @@ TEST_F(KeyringServiceUnitTest,
   service.SetDelegate(&delegate);
   service.Lock();
 
-  EXPECT_CALL(delegate, ResetPermissionsForAccount(
-                            mojom::CoinType::DOT,
-                            GetAccountPermissionIdentifier(dot_account_id)));
+  EXPECT_CALL(delegate, ResetPermissionsForAccount(Eq(ByRef(dot_account_id))));
   EXPECT_EQ(RecoverWallet(&service, kMnemonicDivideCruise, "new password",
                           false, true),
             mojom::RecoverWalletResult::kSuccess);
@@ -2874,6 +2869,21 @@ TEST_F(KeyringServiceUnitTest, CreateDefaultAccountsForSelectedNetworks) {
   }
 }
 
+TEST_F(KeyringServiceUnitTest, FindAccountByUniqueKey) {
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+  AccountUtils(&service).CreateWallet(kMnemonicDivideCruise, kPasswordBrave);
+
+  const auto& accounts = service.GetAllAccountInfos();
+  ASSERT_FALSE(accounts.empty());
+  for (const auto& account : accounts) {
+    EXPECT_EQ(service.FindAccountByUniqueKey(account->account_id->unique_key),
+              account);
+  }
+
+  EXPECT_FALSE(service.FindAccountByUniqueKey(""));
+  EXPECT_FALSE(service.FindAccountByUniqueKey("unknown_unique_key"));
+}
+
 TEST_F(KeyringServiceUnitTest, AddHDAccountForKeyring_RestrictedAddress) {
   base::test::ScopedFeatureList feature_list{
       features::kBraveWalletPolkadotFeature};
@@ -3700,9 +3710,7 @@ TEST_F(KeyringServiceUnitTest, AddHiddenAccountResetsAccountPermissions) {
   ASSERT_TRUE(account);
 
   EXPECT_CALL(delegate,
-              ResetPermissionsForAccount(
-                  mojom::CoinType::ETH,
-                  GetAccountPermissionIdentifier(account->account_id)));
+              ResetPermissionsForAccount(Eq(ByRef(account->account_id))));
   EXPECT_TRUE(AddHiddenAccount(&service, account->account_id.Clone()));
 }
 
@@ -3719,9 +3727,7 @@ TEST_F(KeyringServiceUnitTest, RemoveImportedAccountResetsAccountPermissions) {
   ASSERT_TRUE(account);
 
   EXPECT_CALL(delegate,
-              ResetPermissionsForAccount(
-                  mojom::CoinType::ETH,
-                  GetAccountPermissionIdentifier(account->account_id)));
+              ResetPermissionsForAccount(Eq(ByRef(account->account_id))));
   EXPECT_TRUE(RemoveAccount(&service, account->account_id, kPasswordBrave));
 }
 
@@ -3739,9 +3745,7 @@ TEST_F(KeyringServiceUnitTest, RemoveHardwareAccountResetsAccountPermissions) {
   ASSERT_EQ(accounts.size(), 1u);
 
   EXPECT_CALL(delegate,
-              ResetPermissionsForAccount(
-                  mojom::CoinType::ETH,
-                  GetAccountPermissionIdentifier(accounts[0]->account_id)));
+              ResetPermissionsForAccount(Eq(ByRef(accounts[0]->account_id))));
   EXPECT_TRUE(RemoveAccount(&service, accounts[0]->account_id, ""));
 }
 

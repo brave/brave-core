@@ -1778,8 +1778,7 @@ bool KeyringService::ReEncryptWallet(const std::string& mnemonic,
   if (had_imported_accounts) {
     if (delegate_) {
       for (const auto& account_id : removed_imported_accounts) {
-        delegate_->ResetPermissionsForAccount(
-            account_id->coin, GetAccountPermissionIdentifier(account_id));
+        delegate_->ResetPermissionsForAccount(account_id);
       }
     }
 
@@ -2273,8 +2272,7 @@ void KeyringService::RemoveAccount(mojom::AccountIdPtr account_id,
   if (account_id->kind == mojom::AccountKind::kImported) {
     const bool removed = RemoveImportedAccountInternal(account_id);
     if (removed && delegate_) {
-      delegate_->ResetPermissionsForAccount(
-          account_id->coin, GetAccountPermissionIdentifier(account_id));
+      delegate_->ResetPermissionsForAccount(account_id);
     }
     std::move(callback).Run(removed);
     return;
@@ -2283,8 +2281,7 @@ void KeyringService::RemoveAccount(mojom::AccountIdPtr account_id,
   if (account_id->kind == mojom::AccountKind::kHardware) {
     const bool removed = RemoveHardwareAccountInternal(*account_id);
     if (removed && delegate_) {
-      delegate_->ResetPermissionsForAccount(
-          account_id->coin, GetAccountPermissionIdentifier(account_id));
+      delegate_->ResetPermissionsForAccount(account_id);
     }
     std::move(callback).Run(removed);
     return;
@@ -3026,8 +3023,7 @@ void KeyringService::AddHiddenAccount(mojom::AccountIdPtr account_id,
   }
 
   if (delegate_) {
-    delegate_->ResetPermissionsForAccount(
-        account_id->coin, GetAccountPermissionIdentifier(account_id));
+    delegate_->ResetPermissionsForAccount(account_id);
   }
 
   std::move(callback).Run(true);
@@ -3943,6 +3939,16 @@ mojom::AccountInfoPtr KeyringService::FindAccount(
   const auto& accounts = GetAllAccountInfos();
   for (auto& account : accounts) {
     if (account->account_id == account_id) {
+      return account.Clone();
+    }
+  }
+  return nullptr;
+}
+
+mojom::AccountInfoPtr KeyringService::FindAccountByUniqueKey(
+    std::string_view unique_key) {
+  for (const auto& account : GetAllAccountInfos()) {
+    if (account->account_id->unique_key == unique_key) {
       return account.Clone();
     }
   }

@@ -108,21 +108,20 @@ bool ParseRequestingOriginFromSubRequest(ContentSettingsType type,
                                        account);
 }
 
-std::optional<url::Origin> GetSubRequestOrigin(ContentSettingsType type,
-                                               const url::Origin& old_origin,
-                                               std::string_view account) {
-  if (type != ContentSettingsType::BRAVE_ETHEREUM &&
-      type != ContentSettingsType::BRAVE_SOLANA &&
-      type != ContentSettingsType::BRAVE_CARDANO &&
-      type != ContentSettingsType::BRAVE_POLKADOT) {
+std::optional<url::Origin> GetSubRequestOrigin(
+    const url::Origin& old_origin,
+    const mojom::AccountIdPtr& account_id) {
+  if (!CoinTypeToContentSettingsType(account_id->coin)) {
     return std::nullopt;
   }
+
+  const std::string account = GetAccountPermissionIdentifier(account_id);
   if (account.empty()) {
     return std::nullopt;
   }
 
   std::string_view separator;
-  if (type != ContentSettingsType::BRAVE_ETHEREUM) {
+  if (account_id->coin != mojom::CoinType::ETH) {
     separator = "__";
   }
 
