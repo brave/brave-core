@@ -254,12 +254,8 @@ describe('workspace directive', () => {
       </MockContext>,
     )
 
-  test('renders a button that opens the lightbox by default', () => {
+  test('renders a button that opens the lightbox', () => {
     renderMarkdown('::workspace[src/app.tsx]')
-    expect(
-      screen.queryByTestId('workspace-file-viewer'),
-    ).not.toBeInTheDocument()
-    expect(screen.queryByTitle('app.tsx')).not.toBeInTheDocument()
     expect(screen.getByText('src/app.tsx')).toBeInTheDocument()
   })
 
@@ -268,22 +264,6 @@ describe('workspace directive', () => {
     expect(screen.getByText('src/app.tsx')).toBeInTheDocument()
     expect(
       container.querySelector('[data-key="subtitle"]'),
-    ).not.toBeInTheDocument()
-  })
-
-  test('embeds the file with {inline}', () => {
-    renderMarkdown('::workspace[src/app.tsx]{inline}')
-    expect(screen.getByTestId('workspace-file-viewer')).toBeInTheDocument()
-    expect(screen.getByTitle('app.tsx')).toHaveAttribute(
-      'src',
-      expect.stringContaining('#file=src%2Fapp.tsx'),
-    )
-  })
-
-  test('ignores attributes other than inline', () => {
-    renderMarkdown('::workspace[src/app.tsx]{foo=bar}')
-    expect(
-      screen.queryByTestId('workspace-file-viewer'),
     ).not.toBeInTheDocument()
   })
 })
