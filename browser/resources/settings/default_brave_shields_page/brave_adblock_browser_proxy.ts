@@ -6,13 +6,13 @@
 import { sendWithPromise, addWebUiListener } from 'chrome://resources/js/cr.js'
 
 export class Scriptlet {
-  name: string
+  name: string = ''
 
   kind: object = {
     mime: 'application/javascript'
   }
 
-  content: string
+  content: string = ''
 }
 
 export interface FilterList {

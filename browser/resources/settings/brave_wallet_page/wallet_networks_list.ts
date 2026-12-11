@@ -156,7 +156,7 @@ export class SettingsWalletNetworksListElement extends
 
   private getNetworkFromEvent(event: Event): NetworkInfo {
     const index = Number((event.currentTarget as HTMLElement).dataset['index'])
-    return this.networks[index]
+    return this.networks[index]!
   }
 
   protected onSetAsDefaultActionClick_(_event: Event) {
