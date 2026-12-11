@@ -1564,6 +1564,23 @@ export class MockedWalletApiProxy {
     },
   }
 
+  // Rewards card freeze state. No core API yet. A missing id is not frozen.
+  frozenRewardsCardIds = new Set<string>()
+
+  getIsRewardsCardFrozen = async (cardId: string) => {
+    return this.frozenRewardsCardIds.has(cardId)
+  }
+
+  freezeRewardsCard = async (cardId: string) => {
+    this.frozenRewardsCardIds.add(cardId)
+    return true
+  }
+
+  unfreezeRewardsCard = async (cardId: string) => {
+    this.frozenRewardsCardIds.delete(cardId)
+    return true
+  }
+
   setMockedQuote(newQuote: typeof this.mockZeroExQuote) {
     this.mockZeroExQuote = newQuote
   }

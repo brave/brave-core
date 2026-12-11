@@ -5,15 +5,23 @@
 
 import * as React from 'react'
 import Icon from '@brave/nala/react/icon'
+import { skipToken } from '@reduxjs/toolkit/query/react'
+
+// Types
+import { WalletCardIds } from '$wallet/constants/types'
 
 // Utils
 import { getLocale, formatLocale } from '$web-common/locale'
+
+// Queries
+import { useGetIsRewardsCardFrozenQuery } from '$wallet/common/slices/api.slice'
 
 // Components
 import { Header } from '../header/header'
 import { ActionButton } from './components/action_button/action_button'
 import { AddFunds } from '../add_funds/add_funds'
 import { RewardsCardMoreMenu } from './components/rewards_card_more_menu/rewards_card_more_menu'
+import { FreezeUnfreezeCardPopup } from './components/freeze_unfreeze_card_popup/freeze_unfreeze_card_popup'
 
 // Styles
 import { CardSlot, DetailsHeader, DetailsPane } from '../../card_hub.style'
@@ -35,6 +43,8 @@ const monthlyFiatEarned = '$0.00'
 const monthlySpending = '$0.00'
 
 interface Props {
+  // Id of the opened card hub stack item. Undefined while no card is open.
+  cardId?: WalletCardIds
   title: string
   visible: boolean
   slotRef: React.Ref<HTMLDivElement>
@@ -42,11 +52,24 @@ interface Props {
 }
 
 export const RewardsCardDetails = (props: Props) => {
-  const { title, visible, slotRef, onBack } = props
+  const { cardId, title, visible, slotRef, onBack } = props
 
   // State
   const [showAddFunds, setShowAddFunds] = React.useState(false)
   const [showMoreMenu, setShowMoreMenu] = React.useState(false)
+  const [showFreezeUnfreezeCardPopup, setShowFreezeUnfreezeCardPopup] =
+    React.useState(false)
+
+  // Queries
+  const { data: isFrozen = false } = useGetIsRewardsCardFrozenQuery(
+    cardId ?? skipToken,
+  )
+
+  // Methods
+  const onFreezeOrUnfreezeCard = () => {
+    setShowMoreMenu(false)
+    setShowFreezeUnfreezeCardPopup(true)
+  }
 
   if (showAddFunds) {
     return <AddFunds onClose={() => setShowAddFunds(false)} />
@@ -76,6 +99,7 @@ export const RewardsCardDetails = (props: Props) => {
               icon='plus-add'
               label={getLocale(S.BRAVE_WALLET_ADD_FUNDS)}
               onClick={() => setShowAddFunds(true)}
+              isDisabled={isFrozen}
             />
             <ActionButton
               icon='credit-card'
@@ -194,10 +218,21 @@ export const RewardsCardDetails = (props: Props) => {
           </BoxContainer>
         </Column>
       </DetailsPane>
-      <RewardsCardMoreMenu
-        isOpen={showMoreMenu}
-        onClose={() => setShowMoreMenu(false)}
-      />
+      {cardId && (
+        <FreezeUnfreezeCardPopup
+          cardId={cardId}
+          isOpen={showFreezeUnfreezeCardPopup}
+          onClose={() => setShowFreezeUnfreezeCardPopup(false)}
+        />
+      )}
+      {cardId && (
+        <RewardsCardMoreMenu
+          cardId={cardId}
+          onFreezeOrUnfreezeCard={onFreezeOrUnfreezeCard}
+          isOpen={showMoreMenu}
+          onClose={() => setShowMoreMenu(false)}
+        />
+      )}
     </>
   )
 }

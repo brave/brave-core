@@ -14,10 +14,11 @@ interface Props {
   icon: string
   label: string
   onClick: () => void
+  isDisabled?: boolean
 }
 
 export const ActionButton = (props: Props) => {
-  const { icon, label, onClick } = props
+  const { icon, label, onClick, isDisabled } = props
 
   return (
     <Column gap='4px'>
@@ -25,12 +26,13 @@ export const ActionButton = (props: Props) => {
         size='large'
         onClick={onClick}
         fab
+        isDisabled={isDisabled}
       >
         <Icon name={icon} />
       </Button>
       <Text
         variant='small.regular'
-        textColor='primary'
+        textColor={isDisabled ? 'disabled' : 'primary'}
       >
         {label}
       </Text>
