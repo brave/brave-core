@@ -17,8 +17,8 @@
 #include "base/test/test_future.h"
 #include "base/threading/thread_restrictions.h"
 #include "brave/browser/ai_chat/ai_chat_service_factory.h"
-#include "brave/browser/ui/webui/ai_chat/leo_workspace_ui.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_service.h"
+#include "brave/components/ai_chat/core/common/constants.h"
 #include "brave/components/ai_chat/core/common/features.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/test/base/chrome_test_utils.h"
@@ -27,7 +27,6 @@
 #include "content/public/test/browser_test_utils.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/blink/public/common/features.h"
-#include "url/origin.h"
 
 namespace ai_chat {
 
@@ -124,7 +123,11 @@ bool WorkspaceAssociatedContentBrowserTestBase::WaitForStoredHandle(
 // static
 GURL WorkspaceAssociatedContentBrowserTestBase::ViewerURL(
     const GURL& workspace_url) {
-  return GetLeoWorkspaceViewerOrigin(workspace_url.host()).GetURL();
+  const std::string host =
+      base::StrCat({kAIChatLeoWorkspaceViewUIHostPrefix, workspace_url.host()});
+  GURL::Replacements replacements;
+  replacements.SetHostStr(host);
+  return workspace_url.ReplaceComponents(replacements);
 }
 
 // static

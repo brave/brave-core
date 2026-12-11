@@ -21,7 +21,6 @@ mojom_component("mojom") {
     "customization_settings.mojom",
     "dictation.mojom",
     "history.mojom",
-    "leo_workspace.mojom",
     "ollama.mojom",
     "page_content_extractor.mojom",
     "settings_helper.mojom",
