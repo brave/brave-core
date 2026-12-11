@@ -67,6 +67,9 @@ std::optional<HelperClient::Transport> FakeHelper::Connect(
     const mojo::NamedPlatformChannel::ServerName& server_name) {
   // Deliberately no sequence check: this runs on the thread pool, like the
   // production connector.
+  if (transport_fails_.load()) {
+    return std::nullopt;
+  }
   HelperClient::Transport transport;
   transport.identity =
       std::make_unique<FakeServerProcessIdentity>(identity_result_.load());

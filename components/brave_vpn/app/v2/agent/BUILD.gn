@@ -20,6 +20,8 @@ source_set("core") {
   sources = [
     "agent_app.cc",
     "agent_app.h",
+    "agent_endpoint_impl.cc",
+    "agent_endpoint_impl.h",
     "browser_host_impl.cc",
     "browser_host_impl.h",
     "browser_host_provider_impl.cc",
