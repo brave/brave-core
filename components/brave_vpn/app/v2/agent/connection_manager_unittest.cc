@@ -25,6 +25,7 @@
 #include "base/test/task_environment.h"
 #include "base/time/time.h"
 #include "brave/components/brave_vpn/app/v2/agent/connection_api.h"
+#include "brave/components/brave_vpn/app/v2/agent/helper_client.h"
 #include "brave/components/brave_vpn/app/v2/agent/test/fake_connection_api.h"
 #include "brave/components/brave_vpn/app/v2/agent/test/fake_connection_manager.h"
 #include "brave/components/brave_vpn/app/v2/agent/test/vpn_region_test_util.h"
@@ -267,6 +268,9 @@ class ConnectionManagerSessionTest : public testing::Test {
   using State = mojom::VpnConnectionState;
   using FailureReason = ConnectionApi::FailureReason;
 
+  // The helper is there unless a test takes it away.
+  ConnectionManagerSessionTest() { HelperConnects(); }
+
   std::unique_ptr<ConnectionApi> CreateConnectionApi(
       ConnectionApi::Delegate* delegate) {
     return std::make_unique<FakeConnectionApi>(delegate, &api_log_);
@@ -362,6 +366,15 @@ class ConnectionManagerSessionTest : public testing::Test {
   void DeliverNetworkChangeNow(
       net::NetworkChangeNotifier::ConnectionType type) {
     manager_.OnNetworkChanged(type);
+  }
+
+  // Each hands the manager what HelperClient reports about the helper.
+  void HelperConnects() { manager_.OnHelperConnected(); }
+  void HelperDisconnects() { manager_.OnHelperDisconnected(); }
+  void HelperNotRunning() { manager_.OnHelperNotRunning(); }
+  void HelperConnectionFails() {
+    manager_.OnHelperConnectionFailed(
+        HelperClient::Error::kServerNotResponding);
   }
 
   // Puts the system to sleep, as PowerMonitor reports it.
@@ -1281,6 +1294,226 @@ TEST_F(ConnectionManagerSessionTest, ConnectAfterTeardownSurvivesSuspend) {
 
   WaitForAttemptAfterTeardown();
   EXPECT_EQ(2, api_log_.connect_requests);
+}
+
+// A session started before the helper is there waits for it, and is shown as
+// connecting meanwhile.
+TEST_F(ConnectionManagerSessionTest, ConnectWaitsForHelper) {
+  HelperDisconnects();
+
+  manager_.Connect();
+  EXPECT_EQ(State::kConnecting, state());
+  EXPECT_EQ(0, api_log_.created);
+
+  HelperConnects();
+  EXPECT_EQ(1, api_log_.connect_requests);
+
+  api().ReportEstablished();
+  EXPECT_EQ((std::vector<State>{State::kConnecting, State::kConnected}),
+            ObservedStates());
+}
+
+// A helper already known to be unavailable fails the session right away, and
+// auto-reconnect doesn't retry it.
+TEST_F(ConnectionManagerSessionTest, ConnectFailsWhenHelperIsUnavailable) {
+  manager_.SetAutoReconnectState(true);
+  HelperDisconnects();
+  HelperNotRunning();
+
+  manager_.Connect();
+  EXPECT_EQ(State::kInternalError, state());
+
+  FastForwardBy(kSessionLongTime);
+  EXPECT_EQ(State::kInternalError, state());
+  EXPECT_EQ(0, api_log_.created);
+}
+
+TEST_F(ConnectionManagerSessionTest, HelperFailureEndsWaitForHelper) {
+  HelperDisconnects();
+  manager_.Connect();
+
+  HelperConnectionFails();
+  EXPECT_EQ(State::kInternalError, state());
+
+  // Nothing is waiting for the helper anymore once it is back.
+  HelperConnects();
+  EXPECT_EQ(State::kInternalError, state());
+  EXPECT_EQ(0, api_log_.created);
+}
+
+TEST_F(ConnectionManagerSessionTest, WaitForHelperTimesOut) {
+  HelperDisconnects();
+  manager_.Connect();
+
+  FastForwardBy(kTransitionTimeout - kSessionTick);
+  EXPECT_EQ(State::kConnecting, state());
+
+  FastForwardBy(kSessionTick);
+  EXPECT_EQ(State::kInternalError, state());
+  EXPECT_EQ(0, api_log_.created);
+}
+
+// Time spent waiting for the helper doesn't count against the API.
+TEST_F(ConnectionManagerSessionTest, HelperArrivalRestartsTransitionTimeout) {
+  HelperDisconnects();
+  manager_.Connect();
+  FastForwardBy(kTransitionTimeout - kSessionTick);
+  HelperConnects();
+
+  FastForwardBy(kTransitionTimeout - kSessionTick);
+  EXPECT_EQ(State::kConnecting, state());
+
+  FastForwardBy(kSessionTick);
+  EXPECT_EQ(State::kConnectFailed, state());
+}
+
+TEST_F(ConnectionManagerSessionTest, DisconnectWhileWaitingForHelper) {
+  HelperDisconnects();
+  manager_.Connect();
+
+  manager_.Disconnect();
+  EXPECT_EQ(State::kDisconnected, state());
+
+  HelperConnects();
+  FastForwardBy(kSessionLongTime);
+  EXPECT_EQ(State::kDisconnected, state());
+  EXPECT_EQ(0, api_log_.created);
+}
+
+// What a helper reported before it connected no longer counts once it has.
+TEST_F(ConnectionManagerSessionTest, ReturningHelperIsAvailableAgain) {
+  HelperDisconnects();
+  HelperNotRunning();
+  HelperConnects();
+
+  manager_.Connect();
+  EXPECT_EQ(State::kConnecting, state());
+  EXPECT_EQ(1, api_log_.connect_requests);
+}
+
+// The tunnel may survive the helper, but its protections don't, so it is taken
+// down. Without auto-reconnect that is an error, and the helper coming back
+// doesn't restore the tunnel: that is left to the user.
+TEST_F(ConnectionManagerSessionTest, HelperLossTakesTunnelDown) {
+  ConnectAndEstablish();
+
+  HelperDisconnects();
+  EXPECT_EQ(State::kDisconnecting, state());
+  EXPECT_EQ(1, api_log_.disconnect_requests);
+
+  api().ReportTerminated();
+  EXPECT_EQ(State::kInternalError, state());
+
+  HelperConnects();
+  FastForwardBy(kSessionLongTime);
+  EXPECT_EQ(State::kInternalError, state());
+  EXPECT_EQ(1, api_log_.connect_requests);
+}
+
+// An attempt in progress is aborted the same way.
+TEST_F(ConnectionManagerSessionTest, HelperLossAbortsAttempt) {
+  manager_.Connect();
+
+  HelperDisconnects();
+  EXPECT_EQ(State::kDisconnecting, state());
+  EXPECT_EQ(1, api_log_.disconnect_requests);
+
+  // The attempt completing just before the teardown changes nothing.
+  api().ReportEstablished();
+  EXPECT_EQ(State::kDisconnecting, state());
+
+  api().ReportTerminated();
+  EXPECT_EQ(State::kInternalError, state());
+}
+
+// A teardown the API never answers is given up on, as any other.
+TEST_F(ConnectionManagerSessionTest, UnansweredTeardownAfterHelperLossFails) {
+  ConnectAndEstablish();
+  HelperDisconnects();
+
+  FastForwardBy(kTransitionTimeout);
+  EXPECT_EQ(State::kInternalError, state());
+  EXPECT_EQ(1, api_log_.destroyed);
+}
+
+// With auto-reconnect on, the session waits for the helper as connecting once
+// the tunnel is down, and is never shown as waiting to retry or connected
+// without the helper.
+TEST_F(ConnectionManagerSessionTest, AutoReconnectWaitsForLostHelper) {
+  manager_.SetAutoReconnectState(true);
+  ConnectAndEstablish();
+
+  HelperDisconnects();
+  api().ReportTerminated();
+  EXPECT_EQ(State::kConnecting, state());
+
+  FastForwardBy(MaxRetryDelay(1));
+  EXPECT_EQ(1, api_log_.connect_requests);
+
+  HelperConnects();
+  EXPECT_EQ(2, api_log_.connect_requests);
+
+  api().ReportEstablished();
+  EXPECT_EQ((std::vector<State>{State::kConnecting, State::kConnected,
+                                State::kDisconnecting, State::kConnecting,
+                                State::kConnected}),
+            ObservedStates());
+}
+
+TEST_F(ConnectionManagerSessionTest, WaitingRetryWaitsForLostHelper) {
+  manager_.SetAutoReconnectState(true);
+  manager_.Connect();
+  FailAttempt();
+  ASSERT_EQ(State::kWaitingRetry, state());
+
+  HelperDisconnects();
+  EXPECT_EQ(State::kConnecting, state());
+
+  FastForwardBy(MaxRetryDelay(1));
+  EXPECT_EQ(1, api_log_.connect_requests);
+
+  HelperConnects();
+  EXPECT_EQ(2, api_log_.connect_requests);
+}
+
+// The teardown the user asked for goes on, and ends as a plain disconnect.
+TEST_F(ConnectionManagerSessionTest, HelperLossDuringTeardownDisconnects) {
+  ConnectAndEstablish();
+  manager_.Disconnect();
+
+  HelperDisconnects();
+  EXPECT_EQ(State::kDisconnecting, state());
+  EXPECT_EQ(1, api_log_.disconnect_requests);
+
+  api().ReportTerminated();
+  EXPECT_EQ(State::kDisconnected, state());
+}
+
+// A Connect() that arrived during the teardown still happens, once the helper
+// is back.
+TEST_F(ConnectionManagerSessionTest, ConnectAfterTeardownWaitsForHelper) {
+  ConnectAndEstablish();
+  manager_.Disconnect();
+  manager_.Connect();
+
+  HelperDisconnects();
+  api().ReportTerminated();
+  EXPECT_EQ(State::kConnecting, state());
+
+  HelperConnects();
+  EXPECT_EQ(2, api_log_.connect_requests);
+}
+
+// Without a session, losing the helper changes nothing the user sees.
+TEST_F(ConnectionManagerSessionTest, HelperLossWithoutSessionIsSilent) {
+  manager_.Connect();
+  FailAttempt();
+  ASSERT_EQ(State::kConnectFailed, state());
+  const auto updates = ObservedStates().size();
+
+  HelperDisconnects();
+  EXPECT_EQ(State::kConnectFailed, state());
+  EXPECT_EQ(updates, ObservedStates().size());
 }
 
 }  // namespace brave_vpn::v2
