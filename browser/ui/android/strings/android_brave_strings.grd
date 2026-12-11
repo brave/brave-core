@@ -955,9 +955,6 @@ This file contains all "about" strings.  It is set to NOT be translated, in tran
       <message name="IDS_BRAVE_SHIELDS_ONBOARDING_TITLE" desc="Title for brave shield page">
         Brave Shields
       </message>
-      <message name="IDS_TERMS_OF_SERVICE" desc="Text for terms of service">
-        Terms of Service
-      </message>
       <message name="IDS_START_BROWSING" desc="Text for start browsing button">
         Start browsing
       </message>
@@ -1012,18 +1009,6 @@ This file contains all "about" strings.  It is set to NOT be translated, in tran
       <message name="IDS_DISMISS_SEARCH_PROMO" desc="Omnibox brave search promo dismiss button text">
         Dismiss
       </message>
-      <message name="IDS_BRAVE_UI_MONTH_JAN" desc="Name of a month">JANUARY</message>
-      <message name="IDS_BRAVE_UI_MONTH_FEB" desc="Name of a month">FEBRUARY</message>
-      <message name="IDS_BRAVE_UI_MONTH_MAR" desc="Name of a month">MARCH</message>
-      <message name="IDS_BRAVE_UI_MONTH_APR" desc="Name of a month">APRIL</message>
-      <message name="IDS_BRAVE_UI_MONTH_MAY" desc="Name of a month">MAY</message>
-      <message name="IDS_BRAVE_UI_MONTH_JUN" desc="Name of a month">JUNE</message>
-      <message name="IDS_BRAVE_UI_MONTH_JUL" desc="Name of a month">JULY</message>
-      <message name="IDS_BRAVE_UI_MONTH_AUG" desc="Name of a month">AUGUST</message>
-      <message name="IDS_BRAVE_UI_MONTH_SEP" desc="Name of a month">SEPTEMBER</message>
-      <message name="IDS_BRAVE_UI_MONTH_OCT" desc="Name of a month">OCTOBER</message>
-      <message name="IDS_BRAVE_UI_MONTH_NOV" desc="Name of a month">NOVEMBER</message>
-      <message name="IDS_BRAVE_UI_MONTH_DEC" desc="Name of a month">DECEMBER</message>
       <message name="IDS_BRAVE_UI_BRAVE_REWARDS" desc="Menu item and title for Brave Rewards Settings. [CHAR-LIMIT=27]">
         Brave Rewards
       </message>
@@ -1790,9 +1775,6 @@ Are you sure you want to do this?
       </message>
       <message name="IDS_NTP_RECAP_BANNER_TEXT" desc="Body of the new tab page banner announcing the Shields recap page. The text between the link tags is underlined; tapping the banner opens the recap.">
         Brave has been busy blocking the bad stuff for you! <ph name="BEGIN_LINK">&lt;link&gt;</ph>See your recap<ph name="END_LINK">&lt;/link&gt;</ph>
-      </message>
-      <message name="IDS_PRIVACY_POLICY" desc="Brave rewards tos text">
-        Privacy Policy
       </message>
       <message name="IDS_GO_BACK" desc="Go back button text">
         Go Back
