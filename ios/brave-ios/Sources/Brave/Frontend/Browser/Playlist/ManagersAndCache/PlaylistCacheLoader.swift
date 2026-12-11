@@ -393,8 +393,7 @@ extension LivePlaylistWebLoader: TabPolicyDecider {
 
     if ["http", "https", "data", "blob", "file"].contains(requestURL.scheme) {
       if requestInfo.isMainFrame,
-        requestURL.baseDomain != nil,
-        !tab.isDomainBlockBypassed(for: requestURL)
+        BlockedDomainTabHelper.canBlockDomain(requestURL, tab: tab)
       {
         let shouldBlock = await AdBlockGroupsManager.shared.shouldBlock(
           requestURL: requestURL,

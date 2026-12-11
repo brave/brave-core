@@ -224,8 +224,4 @@ public class AnyTabState: TabState {
   public func updateScripts() {
     tab.updateScripts()
   }
-
-  public func isDomainBlockBypassed(for url: URL) -> Bool {
-    tab.isDomainBlockBypassed(for: url)
-  }
 }
