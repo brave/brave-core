@@ -189,8 +189,8 @@ std::optional<CatalogConversionList> ParseConversions(
       catalog_conversion.extract_value =
           order_dict->FindBool("extractValue").value_or(false);
 
-      if (const std::string* const checkout_url_pattern =
-              order_dict->FindString("checkoutUrlPattern")) {
+      if (const std::optional<std::string_view> checkout_url_pattern =
+              order_dict->FindStr("checkoutUrlPattern")) {
         catalog_conversion.checkout_url_pattern = *checkout_url_pattern;
       }
     }

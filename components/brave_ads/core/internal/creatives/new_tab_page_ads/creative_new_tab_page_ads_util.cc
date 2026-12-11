@@ -493,8 +493,8 @@ void ParseAndSaveNewTabPageAds(base::DictValue dict, ResultCallback callback) {
             campaign_conversion.should_extract_value =
                 order_dict->FindBool("extractValue").value_or(false);
 
-            if (const std::string* const checkout_url_pattern =
-                    order_dict->FindString("checkoutUrlPattern")) {
+            if (const std::optional<std::string_view> checkout_url_pattern =
+                    order_dict->FindStr("checkoutUrlPattern")) {
               campaign_conversion.checkout_url_pattern = *checkout_url_pattern;
             }
           }
