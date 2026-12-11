@@ -53,3 +53,16 @@ substitutions:
       replace: |-
         selection_navigation_url_ = BraveResolveSelectionNavigationURL(
             GetProfile(), params_.selection_text, match.destination_url);
+
+  - description: |-
+      Never offer a Google Lens branded "Search Image" context menu item.
+
+      While Brave uses the Google Lens image search URL, we do not allow
+      Google-branded overrides of context menu language. Image search will
+      show "Search Image with Google" similar to other search engines that
+      support image search.
+    regex:
+      re_pattern:
+        '(GetSearchForImageIdc\(\) const \{\s*return
+        )lens::IsDefaultSearchProviderGoogleForLens\(GetProfile\(\)\)\s*\?\s*IDC_CONTENT_CONTEXT_SEARCHLENSFORIMAGE\s*:\s*(IDC_CONTENT_CONTEXT_SEARCHWEBFORIMAGE;)'
+      replace: '\1\2'

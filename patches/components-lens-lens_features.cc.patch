@@ -1,13 +1,8 @@
 diff --git a/components/lens/lens_features.cc b/components/lens/lens_features.cc
-index 14016a1d8a01a9c2de0afa4dc333deae4a3a88df..62faa3b8716065fca2f6b58dd3678a034f552d04 100644
+index 6a2e97dcd4a2a7c5f6dc147d4359c0b2703ad960..d10aefe26d85de5cb7db1570c7d6df50e5a03d8a 100644
 --- a/components/lens/lens_features.cc
 +++ b/components/lens/lens_features.cc
-@@ -16,17 +16,12 @@
- 
- namespace lens::features {
- 
--BASE_FEATURE(kLensStandalone, base::FEATURE_ENABLED_BY_DEFAULT);
-+BASE_OVERRIDDEN_FEATURE(kLensStandalone, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -18,13 +18,8 @@ namespace lens::features {
  
  BASE_FEATURE(kShowContextualTasksMenuIcon, base::FEATURE_ENABLED_BY_DEFAULT);
  
@@ -23,7 +18,7 @@ index 14016a1d8a01a9c2de0afa4dc333deae4a3a88df..62faa3b8716065fca2f6b58dd3678a03
  
  BASE_FEATURE(kLensOverlayAndroid, base::FEATURE_DISABLED_BY_DEFAULT);
  
-@@ -56,7 +51,7 @@ BASE_FEATURE(kLensSearchSidePanelNewFeedback,
+@@ -52,7 +47,7 @@ BASE_FEATURE(kLensSearchSidePanelNewFeedback,
  // kLensOverlay so that the omnibox entry point can be disabled without a
  // dependency on the rest of the Lens Overlay features. This means if can be
  // experimented with independently.
