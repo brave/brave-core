@@ -32,6 +32,8 @@ source_set("core") {
     "connection_api_simulator.h",
     "connection_manager.cc",
     "connection_manager.h",
+    "helper_client.cc",
+    "helper_client.h",
     "single_instance.h",
   ]
 
@@ -47,6 +49,8 @@ source_set("core") {
     "//base",
     "//brave/components/brave_vpn/app/v2/shared",
     "//brave/components/brave_vpn/common/mojom:agent",
+    "//brave/components/brave_vpn/common/mojom:helper",
+    "//brave/components/brave_vpn/common/v2:client",
     "//components/named_mojo_ipc_server",
     "//mojo/public/cpp/bindings",
     "//mojo/public/cpp/platform",
@@ -166,6 +170,8 @@ source_set("test_support") {
     "test/fake_connection_api.h",
     "test/fake_connection_manager.cc",
     "test/fake_connection_manager.h",
+    "test/fake_helper.cc",
+    "test/fake_helper.h",
     "test/vpn_region_test_util.cc",
     "test/vpn_region_test_util.h",
   ]
@@ -178,6 +184,8 @@ source_set("test_support") {
     "//brave/components/brave_vpn/common/mojom:agent",
     "//mojo/public/cpp/bindings",
   ]
+
+  deps = [ "//brave/components/brave_vpn/common/v2:test_support" ]
 }
 
 source_set("unit_tests") {
@@ -187,6 +195,7 @@ source_set("unit_tests") {
     "browser_host_provider_impl_unittest.cc",
     "browser_registry_unittest.cc",
     "connection_manager_unittest.cc",
+    "helper_client_unittest.cc",
     "single_instance_unittest.cc",
   ]
 
@@ -197,6 +206,7 @@ source_set("unit_tests") {
     "//base/test:test_support",
     "//brave/components/brave_vpn/app/v2/shared:test_support",
     "//brave/components/brave_vpn/common/mojom:agent",
+    "//brave/components/brave_vpn/common/mojom:helper",
     "//mojo/public/cpp/bindings",
     "//net:test_support",
     "//testing/gtest",
