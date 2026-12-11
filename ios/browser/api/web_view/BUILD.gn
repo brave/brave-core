@@ -55,6 +55,7 @@ source_set("web_view") {
     "//brave/ios/browser/serp_metrics",
     "//brave/ios/browser/skus",
     "//brave/ios/browser/ui/web_view:features",
+    "//brave/ios/browser/ui/webui/brave_recap",
     "//brave/ios/browser/ui/webui/brave_wallet",
     "//brave/ios/browser/web/force_paste",
     "//brave/ios/browser/web/logins",
