@@ -50,7 +50,7 @@
   </message>
 
   <message name="IDS_WELCOME_PAGE_IMPORT_STEP_TITLE" desc="Title for import step" formatter_data="webui=BraveWelcomePage">
-    Bring along your old browser content
+    Bring along content from your old browser
   </message>
 
   <message name="IDS_WELCOME_PAGE_LEARN_MORE_LINK_LABEL" desc="Label for a link to more information about a product or feature" formatter_data="webui=BraveWelcomePage">
