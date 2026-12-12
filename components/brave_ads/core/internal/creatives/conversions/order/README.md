@@ -167,3 +167,15 @@ as the decimal and grouping separators, alongside the matched currency
 code. The browser does not normalize it to a canonical decimal format;
 interpreting it per-currency is a server-side responsibility, the same way
 same-site enforcement for `checkout_url_pattern`/`thank_you_url_pattern` is.
+
+## What happens to the result?
+
+A validated ID/value/currency is cached on the tab
+(`TabInfo::extracted_order`, `AdsTabHelper::FetchOrderCallback` →
+`AdsService::NotifyOrderIdResolved`/`NotifyOrderValueResolved`). It's keyed
+implicitly to the tab's current domain: `TabManager` clears it whenever the
+tab navigates to a different domain or closes
+(`tabs/tab_util.h`'s `IsSameDomain`/`HasExtractedOrder`/
+`ShouldClearExtractedOrder`), and clears it only *after* notifying
+observers of the navigation, so a conversion flushed by that same
+navigation still sees the order that was there before the domain changed.

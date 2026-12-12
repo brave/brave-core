@@ -435,6 +435,7 @@ test("brave_unit_tests") {
       "//brave/browser/brave_ads",
       "//brave/browser/brave_ads/device_id:unit_tests",
       "//brave/browser/brave_ads/services:unit_tests",
+      "//brave/browser/brave_ads/tabs:unit_tests",
       "//brave/components/brave_ads/browser:unit_tests",
       "//brave/components/brave_ads/content/browser:unit_tests",
       "//brave/components/brave_ads/content/renderer:unit_tests",
