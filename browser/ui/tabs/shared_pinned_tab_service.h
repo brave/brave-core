@@ -65,6 +65,11 @@ class SharedPinnedTabService : public KeyedService,
   bool IsSharedContents(content::WebContents* contents) const;
   bool IsDummyContents(content::WebContents* contents) const;
 
+  // Returns the shared contents that `contents` stand in for, or nullptr when
+  // `contents` aren't dummy contents.
+  static content::WebContents* GetSharedContentsForDummyContents(
+      const content::WebContents* contents);
+
   // Returns nullptr if it's not dummy contents or the data isn't ready yet.
   const tabs::TabData* GetTabDataForDummyContents(
       int raw_index,

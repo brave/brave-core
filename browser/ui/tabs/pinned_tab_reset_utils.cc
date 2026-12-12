@@ -5,11 +5,15 @@
 
 #include "brave/browser/ui/tabs/public/pinned_tab_reset_utils.h"
 
+#include <memory>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include "base/containers/map_util.h"
 #include "base/feature_list.h"
+#include "base/functional/bind.h"
+#include "base/functional/callback.h"
 #include "base/values.h"
 #include "brave/browser/sessions/brave_session_keys.h"
 #include "brave/browser/ui/tabs/public/pinned_tab_reset_controller.h"
@@ -46,11 +50,38 @@ void PersistPinnedUrl(content::WebContents* contents,
                                    kBravePinnedTabUrlKey, value);
 }
 
+// Runs `callback` with the first recordable URL `contents` commit. An error
+// page counts, as it commits the URL that failed to load.
+class FirstCommitWaiter : public content::WebContentsObserver {
+ public:
+  using Callback = base::OnceCallback<void(const GURL&)>;
+
+  FirstCommitWaiter(content::WebContents* contents, Callback callback)
+      : content::WebContentsObserver(contents),
+        callback_(std::move(callback)) {}
+  FirstCommitWaiter(const FirstCommitWaiter&) = delete;
+  FirstCommitWaiter& operator=(const FirstCommitWaiter&) = delete;
+  ~FirstCommitWaiter() override = default;
+
+  // content::WebContentsObserver:
+  void DidFinishNavigation(content::NavigationHandle* handle) override {
+    if (!handle->IsInPrimaryMainFrame() || !handle->HasCommitted() ||
+        handle->IsSameDocument() ||
+        !pinned_tab_reset::IsRecordableUrl(handle->GetURL())) {
+      return;
+    }
+    // May destroy `this`.
+    std::move(callback_).Run(handle->GetURL());
+  }
+
+ private:
+  Callback callback_;
+};
+
 // Holds the URL a pinned tab was pinned with. Attached to the WebContents, not
 // to the tab, so that it follows a shared pinned tab's contents as they move
 // between the tabs that stand in for them in other windows.
-class PinnedTabUrlData : public content::WebContentsUserData<PinnedTabUrlData>,
-                         public content::WebContentsObserver {
+class PinnedTabUrlData : public content::WebContentsUserData<PinnedTabUrlData> {
  public:
   PinnedTabUrlData(const PinnedTabUrlData&) = delete;
   PinnedTabUrlData& operator=(const PinnedTabUrlData&) = delete;
@@ -62,20 +93,21 @@ class PinnedTabUrlData : public content::WebContentsUserData<PinnedTabUrlData>,
     }
     auto* data = PinnedTabUrlData::GetOrCreateForWebContents(contents);
     data->url_ = url;
-    data->awaiting_first_commit_ = false;
+    data->first_commit_waiter_.reset();
     PersistPinnedUrl(contents, url.spec());
   }
 
   // For a tab that is pinned before it has a URL, e.g. one opened on startup:
-  // the first committed URL is the one it was pinned with. An error page
-  // counts, as it commits the URL that failed to load, so a later navigation
-  // doesn't become the pinned URL instead.
+  // the first committed URL is the one it was pinned with, so a later
+  // navigation doesn't become the pinned URL instead.
   static void AwaitFirstCommit(content::WebContents* contents) {
     if (pinned_tab_reset::IsExcluded(contents)) {
       return;
     }
     PinnedTabUrlData::GetOrCreateForWebContents(contents)
-        ->awaiting_first_commit_ = true;
+        ->first_commit_waiter_ = std::make_unique<FirstCommitWaiter>(
+        contents,
+        base::BindOnce(&PinnedTabUrlData::Set, base::Unretained(contents)));
   }
 
   static void Clear(content::WebContents* contents) {
@@ -93,21 +125,10 @@ class PinnedTabUrlData : public content::WebContentsUserData<PinnedTabUrlData>,
   WEB_CONTENTS_USER_DATA_KEY_DECL();
 
   explicit PinnedTabUrlData(content::WebContents* contents)
-      : content::WebContentsUserData<PinnedTabUrlData>(*contents),
-        content::WebContentsObserver(contents) {}
-
-  // content::WebContentsObserver:
-  void DidFinishNavigation(content::NavigationHandle* handle) override {
-    if (!awaiting_first_commit_ || !handle->IsInPrimaryMainFrame() ||
-        !handle->HasCommitted() || handle->IsSameDocument() ||
-        !pinned_tab_reset::IsRecordableUrl(handle->GetURL())) {
-      return;
-    }
-    Set(web_contents(), handle->GetURL());
-  }
+      : content::WebContentsUserData<PinnedTabUrlData>(*contents) {}
 
   GURL url_;
-  bool awaiting_first_commit_ = false;
+  std::unique_ptr<FirstCommitWaiter> first_commit_waiter_;
 };
 
 WEB_CONTENTS_USER_DATA_KEY_IMPL(PinnedTabUrlData);
@@ -138,12 +159,8 @@ std::optional<GURL> MaybeDecodePinnedUrl(const base::Value& value) {
   if (!base::FeatureList::IsEnabled(tabs::kBraveSharedPinnedTabs)) {
     return std::nullopt;
   }
-  const std::optional<std::string_view> spec =
-      value.GetDict().FindStr(kBravePinnedUrl);
-  if (!spec) {
-    return std::nullopt;
-  }
-  const GURL url(*spec);
+  const GURL url(
+      value.GetDict().FindStr(kBravePinnedUrl).value_or(std::string_view()));
   return IsRecordableUrl(url) ? std::make_optional(url) : std::nullopt;
 }
 

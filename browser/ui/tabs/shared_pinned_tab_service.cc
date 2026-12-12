@@ -18,7 +18,6 @@
 #include "base/memory/raw_ptr.h"
 #include "base/notreached.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
-#include "brave/browser/ui/tabs/public/shared_pinned_tab_utils.h"
 #include "brave/browser/ui/tabs/public/web_panel_marker.h"
 #include "brave/browser/ui/tabs/shared_pinned_tab_dummy_view.h"
 #include "chrome/browser/profiles/profile.h"
@@ -202,16 +201,6 @@ WEB_CONTENTS_USER_DATA_KEY_IMPL(DummyContentsData);
 
 }  // namespace
 
-namespace brave_tabs {
-
-content::WebContents* GetSharedContentsForDummyContents(
-    const content::WebContents* contents) {
-  const auto* data = DummyContentsData::FromWebContents(contents);
-  return data ? data->shared_contents() : nullptr;
-}
-
-}  // namespace brave_tabs
-
 SharedPinnedTabService::SharedPinnedTabService(Profile* profile)
     : profile_(profile) {
   DCHECK(base::FeatureList::IsEnabled(tabs::kBraveSharedPinnedTabs));
@@ -238,6 +227,13 @@ bool SharedPinnedTabService::IsSharedContents(
 bool SharedPinnedTabService::IsDummyContents(
     content::WebContents* contents) const {
   return !!DummyContentsData::FromWebContents(contents);
+}
+
+// static
+content::WebContents* SharedPinnedTabService::GetSharedContentsForDummyContents(
+    const content::WebContents* contents) {
+  const auto* data = DummyContentsData::FromWebContents(contents);
+  return data ? data->shared_contents() : nullptr;
 }
 
 const tabs::TabData* SharedPinnedTabService::GetTabDataForDummyContents(

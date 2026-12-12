@@ -20,8 +20,7 @@ namespace brave_tabs {
 void MaybeCloseWindowWithOnlySharedPinnedTabs(BrowserWindowInterface* browser);
 
 // Returns the shared pinned tab contents that `contents` stand in for, or
-// nullptr when they aren't dummy contents. Defined in
-// shared_pinned_tab_service.cc, where the dummy contents data lives.
+// nullptr when they aren't dummy contents.
 content::WebContents* GetSharedContentsForDummyContents(
     const content::WebContents* contents);
 

@@ -107,6 +107,7 @@ if (!is_android) {
       "//brave/browser/onboarding",
       "//brave/browser/serp_metrics",
       "//brave/browser/sessions",
+      "//brave/browser/ui",
       "//brave/browser/ui:brave_tab_prefs",
       "//brave/browser/ui:ui_features",
       "//brave/browser/ui/focus_mode",
@@ -234,15 +235,6 @@ if (!is_android) {
         "//brave/components/playlist/core/browser",
         "//components/user_prefs",
       ]
-    }
-
-    if (enable_playlist_webui) {
-      # This is necessary for the time being, because
-      # PlaylistPageActionController lives in //brave/browser/ui as it needs
-      # PlaylistBubblesController dependency (and the rest of the Playlist
-      # bubble UI). A leaf node dependency will be added in the future to avoid
-      # this.
-      deps += [ "//brave/browser/ui" ]
     }
 
     if (enable_brave_tree_tabs) {
