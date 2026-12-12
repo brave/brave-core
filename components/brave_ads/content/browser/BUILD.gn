@@ -121,8 +121,6 @@ source_set("browser_tests") {
 
   if (is_android) {
     deps += [ "//chrome/test:test_support_ui_android" ]
-  } else {
-    deps += [ "//chrome/test:test_support_ui" ]
   }
 
   defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
