@@ -8,9 +8,11 @@
 #include <utility>
 #include <vector>
 
+#include "base/feature_list.h"
 #include "base/files/file.h"
 #include "base/memory/raw_ref.h"
 #include "base/no_destructor.h"
+#include "brave/components/local_ai/core/features.h"
 #include "brave/services/passage_embeddings/litert_model_runner.h"
 #include "services/passage_embeddings/passage_embedder_executor.h"
 
@@ -68,16 +70,33 @@ MaybeCreateLitertExecutor(base::File& embeddings_model_file,
   struct CachedRunner {
     std::unique_ptr<LitertModelRunner> runner;
     int num_threads = 0;
+    // Set once the GPU could not take the model, so later rebuilds go straight
+    // to the CPU.
+    bool gpu_unavailable = false;
   };
   static base::NoDestructor<CachedRunner> cached;
-  if (!cached->runner || cached->num_threads != num_threads) {
+  // A model compiled for the GPU ignores the thread count, so it is kept.
+  const bool runner_is_stale =
+      !cached->runner ||
+      (cached->runner->accelerator() == LitertModelRunner::Accelerator::kCpu &&
+       cached->num_threads != num_threads);
+  if (runner_is_stale) {
+    const LitertModelRunner::Accelerator accelerator =
+        base::FeatureList::IsEnabled(
+            local_ai::kBraveEmbeddingsGpuAcceleration) &&
+                !cached->gpu_unavailable
+            ? LitertModelRunner::Accelerator::kGpu
+            : LitertModelRunner::Accelerator::kCpu;
     // A compiled model holds XNNPACK's repacked copy of the weights. Assigning
     // would keep the old one alive while the replacement compiles, so free it
     // first.
     cached->runner.reset();
-    cached->runner =
-        LitertModelRunner::CreateFromFile(embeddings_model_file, num_threads);
+    cached->runner = LitertModelRunner::CreateFromFile(
+        embeddings_model_file, num_threads, accelerator);
     cached->num_threads = num_threads;
+    if (cached->runner && cached->runner->accelerator() != accelerator) {
+      cached->gpu_unavailable = true;
+    }
   }
   if (!cached->runner) {
     return nullptr;
