@@ -3152,7 +3152,7 @@ TEST_P(AIChatServiceUnitTest,
 
   std::unique_ptr<MockConversationHandlerClient> client;
   ExpectGenerationIdle(*client_, uuid, base::BindLambdaForTesting([&] {
-    client = CreateConversationClient(handler);
+    client = CreateVisibleConversationClient(handler);
   }));
 }
 
@@ -3179,7 +3179,7 @@ TEST_P(AIChatServiceUnitTest, GenerationState_Failed_WhenGenerationErrors) {
 
   std::unique_ptr<MockConversationHandlerClient> client;
   ExpectGenerationIdle(*client_, uuid, base::BindLambdaForTesting([&] {
-    client = CreateConversationClient(handler);
+    client = CreateVisibleConversationClient(handler);
   }));
 }
 
