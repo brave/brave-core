@@ -95,6 +95,8 @@ export function getToolLabel(toolName: string, toolInput: any) {
       return getSemanticHistorySearchToolNameLabel(toolInput)
     case Mojom.ATTACH_WORKSPACE_TOOL_NAME:
       return getLocale(S.CHAT_UI_TOOL_LABEL_ATTACH_WORKSPACE)
+    case Mojom.PAGE_SCREENSHOT_TOOL_NAME:
+      return getLocale(S.CHAT_UI_TOOL_LABEL_PAGE_SCREENSHOT)
     // <if expr="enable_ai_chat_tab_management_tool">
     case Mojom.TAB_MANAGEMENT_TOOL_NAME:
       return getLocale(S.CHAT_UI_TOOL_LABEL_TAB_MANAGEMENT)
