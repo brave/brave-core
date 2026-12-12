@@ -75,6 +75,7 @@ export function createWalletApiBase() {
       'PinnableNftIds',
       'PendingSignMessageRequests',
       'PendingSignMessageErrors',
+      'PendingPermissionRequest',
       'ActivePanelOrigin',
       'MeldFiatCurrencies',
       'MeldCryptoCurrencies',

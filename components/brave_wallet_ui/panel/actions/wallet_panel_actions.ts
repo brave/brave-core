@@ -18,7 +18,6 @@ export const cancelConnectHardwareWallet =
 export const {
   setHasInitialized,
   navigateTo,
-  showConnectToSite,
   setHardwareWalletInteractionError,
   setHardwareWalletOperation,
 } = PanelSliceActions

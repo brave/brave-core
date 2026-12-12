@@ -475,6 +475,15 @@ interface PanelHandlerObserver {
   OnActivePanelOriginChanged(OriginInfo origin_info);
 };
 
+// A dApp request to connect accounts that is pending on the tab attached to
+// the panel.
+struct PendingPermissionRequest {
+  // The origin requesting the permission.
+  OriginInfo origin_info;
+  // The wallet accounts the origin requests to connect.
+  array<AccountId> accounts;
+};
+
 // Browser-side handler for requests from WebUI page.
 interface PanelHandler {
   AddObserver(pending_remote<PanelHandlerObserver> observer);
@@ -495,13 +504,18 @@ interface PanelHandler {
 
   CancelConnectToSite();
 
+  // Returns the dApp request to connect accounts that is pending on the tab
+  // attached to the panel, or null if there is none. The panel shows the
+  // connect UI for it and then calls ConnectToSite or CancelConnectToSite.
+  GetPendingPermissionRequest() => (PendingPermissionRequest? request);
+
   Focus();
 
   // Create a permission request for users based on active web contents.
   // The flow will be similar to dapp request permission except it is initiated
-  // from panel. Desktop front end will be opened with same #connectWitSite ref
-  // and we need to call ConnectToSite or CancelConnectToSite based on user
-  // decision.
+  // from panel. Desktop front end will be opened and show the connect UI for
+  // this request (see GetPendingPermissionRequest), and we need to call
+  // ConnectToSite or CancelConnectToSite based on user decision.
   RequestPermission(AccountId account_id) => (bool success);
 
   // Grabs the human-friendly description of the Polkadot transaction along with
