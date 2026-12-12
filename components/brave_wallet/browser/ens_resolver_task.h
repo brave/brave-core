@@ -150,6 +150,8 @@ class EnsResolverTask {
   GURL network_url_;
   std::optional<bool> allow_offchain_;
   int offchain_lookup_attemps_left_ = 4;
+  size_t offchain_url_index_ = 0;
+  int offchain_url_attempts_left_ = 0;
 
   std::optional<EnsResolverTaskResult> task_result_;
   std::optional<EnsResolverTaskError> task_error_;
