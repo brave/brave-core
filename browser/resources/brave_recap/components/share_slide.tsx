@@ -11,6 +11,7 @@ import { RecapStats, getTimeSavedMs } from '../stats'
 import { formatBandwidth, formatCount, formatTimeSaved } from '../format'
 import { ShareCardImages, renderShareCard } from '../share_card'
 import { getShareCardContent } from '../share_content'
+import { openTab } from '../open_tab'
 import { useMediaQuery } from './hooks'
 import { BackButton, ShareCard, SlideLayout, SlideProps } from './slide_layout'
 import { LANDSCAPE_QUERY } from './app.style'
@@ -27,10 +28,6 @@ function getShareText(stats: RecapStats) {
     $3: formatBandwidth(stats.bandwidthSavedBytes).text,
   })
   return `${text} ${DOWNLOAD_URL}`
-}
-
-function openShareIntent(url: string) {
-  window.open(url, '_blank', 'noopener')
 }
 
 export function useShareCard(stats: RecapStats, images: ShareCardImages) {
@@ -95,7 +92,7 @@ export function ShareSlide({ stats, nav, card }: SlideProps) {
   // written while this page has focus.
   const share = async (url: string) => {
     setCopyFailed(!card || !(await copyImage(card)))
-    openShareIntent(url)
+    openTab(url)
   }
 
   const shareText = encodeURIComponent(getShareText(stats))

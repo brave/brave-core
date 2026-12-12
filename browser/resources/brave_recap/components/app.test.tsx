@@ -5,6 +5,7 @@
 
 import * as React from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { openTab } from '../open_tab'
 import { renderShareCard } from '../share_card'
 import { App } from './app'
 
@@ -12,6 +13,9 @@ jest.mock('../share_card', () => ({ renderShareCard: jest.fn() }))
 const mockRenderShareCard = renderShareCard as jest.MockedFunction<
   typeof renderShareCard
 >
+
+jest.mock('../open_tab', () => ({ openTab: jest.fn() }))
+const mockOpenTab = openTab as jest.MockedFunction<typeof openTab>
 
 const DAY_MS = 24 * 60 * 60 * 1000
 const GB = 1024 * 1024 * 1024
@@ -597,7 +601,6 @@ describe('brave recap share slide', () => {
 
   describe('posting', () => {
     let write: jest.Mock
-    let open: jest.SpyInstance
     let ClipboardItem: jest.Mock
 
     beforeEach(() => {
@@ -607,7 +610,7 @@ describe('brave recap share slide', () => {
         stubGlobals(navigator, { clipboard: { write } }),
         stubGlobals(window, { ClipboardItem }),
       )
-      open = jest.spyOn(window, 'open').mockImplementation(() => null)
+      mockOpenTab.mockClear()
     })
 
     async function post(button: string) {
@@ -618,16 +621,14 @@ describe('brave recap share slide', () => {
 
     it('opens an X post with the share text', async () => {
       await post('BRAVE_RECAP_POST_ON_X')
-      expect(open).toHaveBeenCalledWith(
+      expect(mockOpenTab).toHaveBeenCalledWith(
         `https://x.com/intent/post?text=${encodeURIComponent(SHARE_TEXT)}`,
-        '_blank',
-        'noopener',
       )
     })
 
     it('opens a Reddit text post on r/brave_browser with the same text as X', async () => {
       await post('BRAVE_RECAP_POST_ON_REDDIT')
-      const url = new URL(open.mock.calls[0][0] as string)
+      const url = new URL(mockOpenTab.mock.calls[0][0])
       expect(url.origin + url.pathname).toBe(
         'https://www.reddit.com/r/brave_browser/submit',
       )
@@ -643,7 +644,7 @@ describe('brave recap share slide', () => {
         expect(ClipboardItem).toHaveBeenCalledWith({ 'image/png': card })
         expect(write).toHaveBeenCalled()
         expect(write.mock.invocationCallOrder[0]).toBeLessThan(
-          open.mock.invocationCallOrder[0],
+          mockOpenTab.mock.invocationCallOrder[0],
         )
       },
     )
@@ -660,7 +661,7 @@ describe('brave recap share slide', () => {
       jest.spyOn(console, 'error').mockImplementation(() => {})
       write.mockRejectedValue(new Error('Document is not focused'))
       await post('BRAVE_RECAP_POST_ON_X')
-      expect(open).toHaveBeenCalled()
+      expect(mockOpenTab).toHaveBeenCalled()
       expect(screen.getByRole('status')).toHaveTextContent(
         'BRAVE_RECAP_COPY_FAILED',
       )
