@@ -29,6 +29,7 @@
 #include "services/network/public/mojom/url_response_head.mojom.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/base/page_transition_types.h"
+#include "url/origin.h"
 
 namespace de_amp {
 
@@ -237,12 +238,19 @@ bool DeAmpBodyHandler::OpenCanonicalURL(const GURL& new_url) {
     return false;
   }
 
-  // A renderer-initiated navigation must carry an initiator origin, so derive
-  // the flag from it. This keeps a pending canonical navigation out of the
-  // omnibox for renderer-driven loads (otherwise the pending entry would be
-  // shown, spoofing the address bar); direct omnibox loads have no initiator
-  // and stay browser-initiated.
-  const bool is_renderer_initiated = request_.request_initiator.has_value();
+  // The canonical URL comes from the AMP document's markup, so a pending
+  // canonical navigation must not reach the omnibox for renderer-driven loads
+  // (the pending entry would be shown, spoofing the address bar). A load with
+  // an initiator is renderer-driven. A history traversal (e.g. history.back()
+  // to an entry first opened from browser UI) has no initiator but is not an
+  // omnibox load either. Other loads without an initiator are direct omnibox
+  // loads and stay browser-initiated, so that the previous entry isn't marked
+  // as skippable by the history manipulation intervention.
+  const bool is_history_traversal =
+      entry == contents->GetController().GetPendingEntry() &&
+      (entry->GetTransitionType() & ui::PAGE_TRANSITION_FORWARD_BACK);
+  const bool is_renderer_initiated =
+      request_.request_initiator.has_value() || is_history_traversal;
 
   content::OpenURLParams params(
       new_url,
@@ -252,6 +260,10 @@ bool DeAmpBodyHandler::OpenCanonicalURL(const GURL& new_url) {
       ui::PAGE_TRANSITION_CLIENT_REDIRECT, is_renderer_initiated);
 
   params.initiator_origin = request_.request_initiator;
+  if (is_renderer_initiated && !params.initiator_origin) {
+    // A renderer-initiated navigation must carry an initiator origin.
+    params.initiator_origin = url::Origin::Create(response_url_);
+  }
   params.user_gesture = request_.has_user_gesture;
   auto redirect_chain = request_.navigation_redirect_chain;
   // This is added to check for server redirect loops
