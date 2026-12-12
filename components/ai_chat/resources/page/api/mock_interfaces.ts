@@ -143,6 +143,7 @@ export function createMockConversationHandler(
     setContentToolPermission: () => {},
     respondToVisionModelSwitch: () => {},
     setContentAgentChosen: () => {},
+    reportConversationIsVisible: () => {},
 
     // Apply overrides - these will replace defaults
     ...overrides,

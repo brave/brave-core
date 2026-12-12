@@ -158,6 +158,7 @@ class AIChatService : public KeyedService,
       ConversationHandler* handler,
       const mojom::ConversationTurn& entry) override;
   void OnClientConnectionChanged(ConversationHandler* handler) override;
+  void OnClientVisibilityChanged(ConversationHandler* handler) override;
   void OnConversationTitleChanged(const std::string& conversation_uuid,
                                   const std::string& title) override;
   void OnConversationTokenInfoChanged(
@@ -500,7 +501,7 @@ class AIChatService : public KeyedService,
   // closes out-of-date notifications.
   void NotifyConversationGenerationStateChanged();
   // Marks |handler|'s conversation as no longer generating now that it is
-  // neither generating nor running tools: idle if a client is connected,
+  // neither generating nor running tools: idle if a client is visible,
   // otherwise kAwaitingUserInput if it stopped on a permission challenge, or
   // else kCompletedNotViewed.
   void MaybeMarkGenerationComplete(ConversationHandler* handler);

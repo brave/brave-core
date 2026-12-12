@@ -36,6 +36,7 @@ import WelcomeGuide from '../welcome_guide'
 import styles from './style.module.scss'
 import Attachments from '../attachments'
 import useHasConversationStarted from '../../hooks/useHasConversationStarted'
+import useIsDocumentVisible from '../../hooks/useIsDocumentVisible'
 import { useExtractedQuery } from '../filter_menu/query'
 import TabsMenu from '../filter_menu/attachments_menu'
 import { stringifyContent } from '../input_box/editable_content'
@@ -55,6 +56,26 @@ function Main() {
   conversationContext.api.useOnConversationDeleted(() => {
     setIsConversationsListOpen(false)
   }, [conversationContext.api])
+
+  // In the side panel the conversations list is an overlay that covers the
+  // whole conversation. In the full page it is beside it.
+  const isConversationListOverlayShown =
+    isConversationListOpen && !aiChatContext.isStandalone
+
+  // The conversation is viewed only while it is on screen: the page is visible
+  // and the list overlay doesn't cover it.
+  const isDocumentVisible = useIsDocumentVisible()
+  const { reportConversationIsVisible } =
+    conversationContext.api.conversationHandler
+  React.useEffect(() => {
+    reportConversationIsVisible(
+      isDocumentVisible && !isConversationListOverlayShown,
+    )
+  }, [
+    reportConversationIsVisible,
+    isDocumentVisible,
+    isConversationListOverlayShown,
+  ])
 
   const showAttachments = !!conversationContext.attachmentsDialog
 
@@ -175,7 +196,7 @@ function Main() {
       })}
     >
       <DragOverlay />
-      {isConversationListOpen && !aiChatContext.isStandalone && (
+      {isConversationListOverlayShown && (
         <div
           className={styles.conversationsList}
           data-testid='conversations-list'
