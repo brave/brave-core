@@ -24,6 +24,7 @@
 #include "chrome/test/base/chrome_test_utils.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
+#include "content/public/common/content_switches.h"
 #include "content/public/test/browser_test_utils.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/blink/public/common/features.h"
@@ -48,6 +49,10 @@ WorkspaceAssociatedContentBrowserTestBase::
 void WorkspaceAssociatedContentBrowserTestBase::SetUpCommandLine(
     base::CommandLine* command_line) {
   PlatformBrowserTest::SetUpCommandLine(command_line);
+  // Workspace pages live in hidden WebContents, so their renderers run at the
+  // lowest priority. On Mac, where that also throttles them, the pages could
+  // take long enough to load (each in a new process) that the tests timed out.
+  command_line->AppendSwitch(switches::kDisableRendererBackgrounding);
   if (enable_web_mcp_) {
     // The runtime-enabled feature gating document.modelContext is marked
     // "experimental", so the base::Feature toggle alone isn't enough to turn it
