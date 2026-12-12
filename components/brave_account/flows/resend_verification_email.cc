@@ -26,14 +26,6 @@ using endpoints::VerifyResend;
 using internal::MakeRequest;
 using internal::MakeServerError;
 
-ResendVerificationEmail::ResendVerificationEmail(
-    AccountStatePrefs& account_state_prefs,
-    scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
-    const os_crypt_async::Encryptor& encryptor)
-    : FlowBase(account_state_prefs, std::move(url_loader_factory), encryptor) {}
-
-ResendVerificationEmail::~ResendVerificationEmail() = default;
-
 void ResendVerificationEmail::operator()(
     mojom::VerificationIntentPtr intent,
     mojom::Authentication::ResendVerificationEmailCallback callback) {
@@ -52,10 +44,9 @@ void ResendVerificationEmail::operator()(
   request.body.locale = "";
   request.timeout_duration = kVerifyResendTimeout;
 
-  SendFlowOwnedRequest<VerifyResend>(
-      std::move(request),
-      base::BindOnce(&ResendVerificationEmail::OnResponse,
-                     weak_factory_.GetWeakPtr(), std::move(callback)));
+  SendFlowOwnedRequest<VerifyResend>(std::move(request),
+                                     &ResendVerificationEmail::OnResponse,
+                                     std::move(callback));
 }
 
 void ResendVerificationEmail::OnResponse(

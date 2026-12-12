@@ -25,13 +25,6 @@ using internal::MakeClientError;
 using internal::MakeRequest;
 using internal::MakeServerError;
 
-Login::Login(AccountStatePrefs& account_state_prefs,
-             scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
-             const os_crypt_async::Encryptor& encryptor)
-    : FlowBase(account_state_prefs, std::move(url_loader_factory), encryptor) {}
-
-Login::~Login() = default;
-
 void Login::Step1(const std::string& email,
                   const std::string& serialized_ke1,
                   mojom::Authentication::LoginStep1Callback callback) {
@@ -43,9 +36,7 @@ void Login::Step1(const std::string& email,
   request.body.serialized_ke1 = serialized_ke1;
 
   SendFlowOwnedRequest<endpoints::LoginInit>(
-      std::move(request),
-      base::BindOnce(&Login::OnStep1, weak_factory_.GetWeakPtr(),
-                     std::move(callback)));
+      std::move(request), &Login::OnStep1, std::move(callback));
 }
 
 void Login::Step2(const std::string& encrypted_login_token,
@@ -66,9 +57,7 @@ void Login::Step2(const std::string& encrypted_login_token,
   request.body.client_mac = client_mac;
 
   SendFlowOwnedRequest<endpoints::LoginFinalize>(
-      std::move(request),
-      base::BindOnce(&Login::OnStep2, weak_factory_.GetWeakPtr(),
-                     std::move(callback)));
+      std::move(request), &Login::OnStep2, std::move(callback));
 }
 
 void Login::OnStep1(mojom::Authentication::LoginStep1Callback callback,
