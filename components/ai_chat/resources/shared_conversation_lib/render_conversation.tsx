@@ -102,6 +102,7 @@ export function renderConversation(
       <UntrustedConversationContextProvider
         api={api}
         isReadOnly
+        threadUuid={null}
       >
         <Conversation />
       </UntrustedConversationContextProvider>
