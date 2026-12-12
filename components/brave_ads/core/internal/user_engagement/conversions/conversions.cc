@@ -344,8 +344,8 @@ void Conversions::MaybeGetOrderPatternsForAdEventsCallback(
         mojom::OrderValueExtractionPatternsInfo::New());
   }
 
-  // Falls back to the compiled-in default patterns until the component
-  // delivers a real set, see `OrderExtractionPatternsResource`.
+  // Empty until the component delivers a valid resource, see
+  // `OrderExtractionPatternsResource`.
   const OrderExtractionPatternsInfo& order_extraction_patterns =
       order_extraction_patterns_resource_.GetPatterns();
 

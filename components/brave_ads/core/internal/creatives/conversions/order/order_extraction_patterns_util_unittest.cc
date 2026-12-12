@@ -235,7 +235,18 @@ TEST(BraveAdsOrderExtractionPatternsUtilTest,
                                   /*detected_language=*/std::nullopt);
 
   // Assert
-  EXPECT_EQ(2U, order_id_extraction_patterns->selectors.size());
+  EXPECT_THAT(
+      order_id_extraction_patterns->selectors,
+      ::testing::ElementsAre(
+          ::testing::Pointee(::testing::FieldsAre(
+              checkout_order_extraction_selector.selector,
+              checkout_order_extraction_selector.attribute_name,
+              /*pattern=*/::testing::_, /*validation_pattern=*/::testing::_)),
+          ::testing::Pointee(::testing::FieldsAre(
+              thank_you_order_extraction_selector.selector,
+              thank_you_order_extraction_selector.attribute_name,
+              /*pattern=*/::testing::_,
+              /*validation_pattern=*/::testing::_))));
 }
 
 TEST(BraveAdsOrderExtractionPatternsUtilTest,

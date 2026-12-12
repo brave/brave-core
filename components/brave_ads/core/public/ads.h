@@ -154,7 +154,11 @@ class Ads {
       ResultCallback callback) = 0;
 
   // Called when a checkout or thank you page is eligible for order
-  // extraction, passing the page's detected source language, if known.
+  // extraction, passing the page's detected source language, if known. The
+  // callback takes one argument - `mojom::OrderExtractionPatternsInfoPtr`.
+  // Its `id`/`value` patterns are empty unless the matching
+  // `should_extract_id`/`should_extract_value` is `true`. `url` must be
+  // valid.
   virtual void MaybeGetOrderPatterns(
       int32_t tab_id,
       const GURL& url,

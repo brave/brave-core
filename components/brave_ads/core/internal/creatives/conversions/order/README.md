@@ -92,15 +92,17 @@ is resolved the same way, in `order_extraction_patterns_util.cc`:
 - `BuildSiteCandidates(url)` builds one ordered list, from the full host down
   to the registrable domain, most specific first (`a.b.example.com`, then
   `b.example.com`, then `example.com`).
+- `ResolveSiteForCandidates` walks that list once and picks the first
+  candidate that has any ID or value override, shared across both. There's
+  no merging across levels; a more specific site's settings don't inherit
+  from, or combine with, a less specific one's.
 - `ResolveSelectorsForSite`/`ResolveValidationPatternForSite`/
-  `ResolveSearchBoundForSite` each walk that same list and take the first
-  site that has an entry. There's no merging across levels; a more specific
-  site's settings don't inherit from, or combine with, a less specific one's.
+  `ResolveSearchBoundForSite` each look up only that one resolved site. A
+  field the resolved site leaves unset falls back to the top-level
+  `default*` value, even if a less specific candidate would have set it.
 - Selectors are also filtered to the page types actually matched for this
   tab (`matched_page_types` above), so a `checkout`-only selector is never
   used on a thank-you page and vice versa.
-- Falls back to the top-level `default*` values when no site candidate has
-  an override.
 - Absent, empty, and zero are not interchangeable. An absent `validation`
   `pattern` (default or per-site) falls back as described above, ending in
   no pattern at all if neither is set. An *empty* `pattern`, default or
