@@ -1342,6 +1342,48 @@ TEST_P(AIChatServiceUnitTest,
   EXPECT_FALSE(notified_pinned_time.has_value());
 }
 
+// A reload whose read was queued before a pin change was saved, as deleting
+// browsing history queues one, keeps the newer pin, and the database agrees.
+TEST_P(AIChatServiceUnitTest,
+       SetConversationPinned_KeptWhenReloadReadBeforeItWasSaved) {
+  if (!IsAIChatHistoryEnabled()) {
+    return;
+  }
+  ConversationHandler* conversation_handler = CreateConversation();
+  const std::string uuid = conversation_handler->get_conversation_uuid();
+  auto client = CreateConversationClient(conversation_handler);
+  conversation_handler->SetChatHistoryForTesting(CreateSampleChatHistory(1u));
+  DisconnectConversationClient(client.get());
+  FlushDatabase();
+
+  auto is_pinned = [&] {
+    base::test::TestFuture<std::vector<mojom::ConversationPtr>> future;
+    client_->service_remote()->GetConversations(future.GetCallback());
+    auto conversations = future.Take();
+    auto* conversation = GetConversation(FROM_HERE, conversations, uuid);
+    CHECK(conversation);
+    return conversation->pinned_time.has_value();
+  };
+
+  for (bool pinned : {true, false}) {
+    SCOPED_TRACE(testing::Message() << "pinned: " << pinned);
+    ai_chat_service_->DeleteAssociatedWebContent(std::nullopt, std::nullopt,
+                                                 base::DoNothing());
+    ai_chat_service_->SetConversationPinned(uuid, pinned);
+    FlushDatabase();
+    EXPECT_EQ(is_pinned(), pinned);
+  }
+
+  ai_chat_service_->SetConversationPinned(uuid, true);
+  ai_chat_service_->DeleteAssociatedWebContent(std::nullopt, std::nullopt,
+                                               base::DoNothing());
+  FlushDatabase();
+  EXPECT_TRUE(is_pinned());
+
+  ResetService();
+  EXPECT_TRUE(is_pinned());
+}
+
 // Screenshots added to an entry once it was persisted, e.g. automatic ones,
 // are persisted with it.
 TEST_P(AIChatServiceUnitTest, ScreenshotsAddedAfterEntryArePersisted) {

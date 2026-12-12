@@ -751,7 +751,9 @@ void AIChatService::OnLoadConversationsLazyData(
       existing_conversation->updated_time = conversation->updated_time;
       existing_conversation->has_content = conversation->has_content;
       existing_conversation->model_key = conversation->model_key;
-      existing_conversation->pinned_time = conversation->pinned_time;
+      if (!pending_pin_writes_.contains(uuid)) {
+        existing_conversation->pinned_time = conversation->pinned_time;
+      }
       existing_conversation->associated_content =
           std::move(conversation->associated_content);
     } else {
@@ -1080,10 +1082,22 @@ void AIChatService::SetConversationPinned(const std::string& id, bool pinned) {
   OnConversationListChanged();
 
   if (ai_chat_db_) {
+    ++pending_pin_writes_[id];
     ai_chat_db_
         .AsyncCall(
             base::IgnoreResult(&AIChatDatabase::UpdateConversationPinnedTime))
-        .WithArgs(id, conversation->pinned_time);
+        .WithArgs(id, conversation->pinned_time)
+        .Then(base::BindOnce(&AIChatService::OnConversationPinnedTimeSaved,
+                             weak_ptr_factory_.GetWeakPtr(), id));
+  }
+}
+
+void AIChatService::OnConversationPinnedTimeSaved(
+    const std::string& conversation_uuid) {
+  auto it = pending_pin_writes_.find(conversation_uuid);
+  CHECK(it != pending_pin_writes_.end());
+  if (--it->second == 0) {
+    pending_pin_writes_.erase(it);
   }
 }
 
