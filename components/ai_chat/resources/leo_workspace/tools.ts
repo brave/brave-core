@@ -95,6 +95,46 @@ async function htmlToPdf(
   return `${await ops.writeBinaryFile(root, output, pdf)} from ${source}`
 }
 
+const kPdfExtension = /\.pdf$/i
+
+// Saves the text of the workspace PDF at |path| to a text file at |outputPath|
+// (by default |path| with a .txt extension), each page under a "--- Page N ---"
+// line so that the model can tell where it is in the document.
+async function pdfToText(
+  root: FileSystemDirectoryHandle,
+  path: string,
+  outputPath: string,
+): Promise<string> {
+  const source = ops.normalizePath(path)
+  if (!kPdfExtension.test(source)) {
+    throw new Error(`pdf_to_text converts .pdf files, not ${path}`)
+  }
+  const output = ops.normalizePath(
+    outputPath || source.replace(kPdfExtension, '.txt'),
+  )
+  if (!/\.txt$/i.test(output)) {
+    throw new Error(`output_path must end in .txt: ${outputPath}`)
+  }
+  const pdf = new Uint8Array(
+    await (await ops.readFile(root, source)).arrayBuffer(),
+  )
+  // PDF.js is large, so it's only loaded, as its own chunk, when it's needed.
+  const { extractPdfText } = await import(
+    /* webpackChunkName: "pdfjs" */ './pdf_text'
+  )
+  const pages = await extractPdfText(pdf)
+  if (pages.every((page) => !page)) {
+    throw new Error(
+      `${source} has no text that could be extracted; scanned pages are not `
+        + 'supported',
+    )
+  }
+  const text = pages
+    .map((page, i) => `--- Page ${i + 1} ---\n${page}\n`)
+    .join('\n')
+  return `${await ops.createFile(root, output, text)} from ${source}`
+}
+
 export interface ToolOptions {
   // Prints a workspace file to PDF. html_to_pdf is only registered when this
   // is provided.
@@ -318,6 +358,27 @@ export async function registerTools(
       ['path'],
     ),
     (root, i) => ops.deleteFile(root, asString(i.path)),
+  )
+
+  reg(
+    'pdf_to_text',
+    'Save the text of a PDF file in the workspace to a text file in the '
+      + 'workspace, so that it can be read with `view` and searched with '
+      + '`grep`. Each page starts with a "--- Page N ---" line. Only the text '
+      + 'is kept, without formatting; images, and text that is only in images '
+      + '(e.g. scanned pages), are not included. Overwrites output_path if it '
+      + 'exists.',
+    schema(
+      {
+        path: str('The .pdf file to convert, relative to the workspace root.'),
+        output_path: str(
+          'Where to save the text, relative to the workspace root. Must end '
+            + 'in .txt. Defaults to `path` with a .txt extension.',
+        ),
+      },
+      ['path'],
+    ),
+    (root, i) => pdfToText(root, asString(i.path), asString(i.output_path)),
   )
 
   if (printFileToPdf) {

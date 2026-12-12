@@ -170,7 +170,7 @@ class FakeDirectoryHandle {
  * order is preserved when the directory is iterated.
  */
 export function createFakeWorkspace(
-  layout: Record<string, string> = {},
+  layout: Record<string, FakeFileContents> = {},
   name = 'workspace',
 ): FileSystemDirectoryHandle {
   const root = new FakeDirectoryHandle(name)

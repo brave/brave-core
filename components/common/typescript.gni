@@ -107,6 +107,11 @@ brave_common_web_compile_inputs = [
 #     If not used, we default to asynchronous WASM loading (experiments.asyncWebAssembly).
 #   no_iife
 #     If true, the resulting bundle will not be wrapped in an IIFE.
+#   brotli_compress
+#     An optional list of globs, relative to the output directory, of output
+#     files to brotli-compress in the pak rather than gzip them (which grit does
+#     by default for e.g. .js files): brotli makes them smaller. The
+#     pack_web_resources target that packs them must set |use_brotli = true|.
 template("transpile_web_ui") {
   if (defined(invoker.rust_packages)) {
     rust_to_wasm("build_rust_packages_${invoker.resource_name}") {
@@ -254,6 +259,12 @@ template("transpile_web_ui") {
       args += [ "--no_iife" ]
     }
 
+    if (defined(invoker.brotli_compress)) {
+      foreach(glob, invoker.brotli_compress) {
+        args += [ "--brotli_compress=" + glob ]
+      }
+    }
+
     forward_variables_from(invoker,
                            [
                              "public_deps",
@@ -286,6 +297,9 @@ template("transpile_web_ui") {
 #     Directory in which to place the output .pak file
 #   generated_dir
 #     Optional custom path for compiled output
+#   use_brotli
+#     Set if the `:transpile_web_ui` target brotli-compresses any files (see its
+#     |brotli_compress|).
 #
 template("pack_web_resources") {
   brave_grit(target_name) {
@@ -314,6 +328,7 @@ template("pack_web_resources") {
                              "data",
                              "data_deps",
                              "testonly",
+                             "use_brotli",
                              "visibility",
                            ])
   }

@@ -128,11 +128,13 @@ void CreateAndAddWorkspaceDataSource(content::BrowserContext* browser_context,
   // only offers html_to_pdf where it works.
   source->AddBoolean("isPrintToPdfSupported", BUILDFLAG(ENABLE_PRINTING));
 
-  // Workspace-specific CSP overrides: allow inline styles and framing the
-  // viewer origin.
+  // Workspace-specific CSP overrides: allow inline styles, framing the viewer
+  // origin, and the page's own workers (pdf_to_text parses PDFs in one).
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::StyleSrc,
       "style-src 'self' 'unsafe-inline' chrome-untrusted://resources;");
+  source->OverrideContentSecurityPolicy(
+      network::mojom::CSPDirectiveName::WorkerSrc, "worker-src 'self';");
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::FrameSrc,
       absl::StrFormat("frame-src %s;",

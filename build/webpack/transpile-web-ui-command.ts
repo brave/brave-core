@@ -73,6 +73,12 @@ export const command = new Command('transpile-web-ui')
   )
   .option('--sync_wasm', 'Use synchronous WASM loading')
   .option('--no_iife', 'Do not wrap output in IIFE')
+  .option(
+    '--brotli_compress <glob>',
+    'Glob, relative to the output directory, of output files to brotli-compress in the pak rather than gzip (the default for e.g. .js files)',
+    concatArray,
+    [] as string[],
+  )
 
 export type TranspileWebUiCliOptions =
   typeof command extends Command<any[], infer Opts, any> ? Opts : never

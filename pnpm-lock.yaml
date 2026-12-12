@@ -52,6 +52,7 @@ overrides:
   toml: 5.0.1
   uuid: 14.0.0
   webpack-dev-middleware: 7.4.6
+  pdfjs-dist>@napi-rs/canvas: '-'
 
 importers:
 
@@ -153,6 +154,9 @@ importers:
       onnxruntime-web:
         specifier: 1.26.0
         version: 1.26.0
+      pdfjs-dist:
+        specifier: 6.5.438
+        version: 6.5.438
       prettier-bytes:
         specifier: 1.0.4
         version: 1.0.4
@@ -6368,6 +6372,10 @@ packages:
   pbkdf2@3.1.7:
     resolution: {integrity: sha512-nS4mvFgVwUrecPTRdpdseM2fwpdfnX0/HibA8DgBRQtihUAzHQYJFU2l+OlEtiXtpqkrMvCPDwyXMUnASDt6Qw==}
     engines: {node: '>= 0.10'}
+
+  pdfjs-dist@6.5.438:
+    resolution: {integrity: sha512-vg8Pw1x+AFKy4AMDvhuWl5cOYV8d698UoEANoFFhc79hqXDnZQqnOXoxw3HG907WHOg1JYOvLhP756boddFxpA==}
+    engines: {node: '>=22.13.0 || >=24'}
 
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
@@ -15467,6 +15475,8 @@ snapshots:
       safe-buffer: 5.2.1
       sha.js: 2.4.12
       to-buffer: 1.2.2
+
+  pdfjs-dist@6.5.438: {}
 
   picocolors@1.1.1: {}
 

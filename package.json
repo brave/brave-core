@@ -240,6 +240,7 @@
     "jszip": "3.8.0",
     "katex": "0.18.2",
     "onnxruntime-web": "1.26.0",
+    "pdfjs-dist": "6.5.438",
     "prettier-bytes": "1.0.4",
     "qr-image": "3.2.0",
     "react-json-view-lite": "0.9.5",

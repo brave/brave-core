@@ -961,7 +961,8 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentWebMcpBrowserTest,
   std::vector<std::string> expected = {
       "view",        "str_replace_based_edit_tool",
       "grep",        "glob",
-      "append_file", "delete_file"};
+      "append_file", "delete_file",
+      "pdf_to_text"};
 #if BUILDFLAG(ENABLE_PRINTING)
   // Only offered where the browser can print.
   expected.push_back("html_to_pdf");

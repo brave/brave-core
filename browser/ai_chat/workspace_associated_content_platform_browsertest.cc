@@ -9,12 +9,17 @@
 #include <string_view>
 #include <vector>
 
+#include "base/base64.h"
+#include "base/files/file_util.h"
 #include "base/json/json_writer.h"
 #include "base/location.h"
+#include "base/path_service.h"
 #include "base/strings/strcat.h"
+#include "base/strings/string_number_conversions.h"
 #include "base/strings/string_view_util.h"
 #include "base/test/run_until.h"
 #include "base/test/test_future.h"
+#include "base/threading/thread_restrictions.h"
 #include "base/types/expected.h"
 #include "base/values.h"
 #include "brave/browser/ai_chat/workspace_associated_content_browsertest_base.h"
@@ -24,6 +29,7 @@
 #include "brave/components/ai_chat/core/browser/tools/tool.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/leo_workspace.mojom.h"
+#include "brave/components/constants/brave_paths.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui.h"
@@ -330,5 +336,63 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
   EXPECT_FALSE(content::ChildFrameAt(web_contents->GetPrimaryMainFrame(), 0));
 }
 #endif  // BUILDFLAG(ENABLE_PRINTING)
+
+// pdf_to_text extracts a workspace PDF's text with PDF.js, which the workspace
+// page loads the first time it's used and runs in a dedicated worker. This
+// checks that the page can start the worker under its CSP and Trusted Types,
+// and that PDF.js is served intact from the pak, where it is
+// brotli-compressed.
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
+                       PdfToTextSavesTheTextOfThePdf) {
+  std::optional<std::vector<uint8_t>> pdf;
+  {
+    base::ScopedAllowBlockingForTesting allow_blocking;
+    pdf = base::ReadFileToBytes(
+        base::PathService::CheckedGet(brave::DIR_TEST_DATA)
+            .AppendASCII("leo")
+            .AppendASCII("dummy.pdf"));
+  }
+  ASSERT_TRUE(pdf);
+
+  auto* content = CreateOpfsWorkspace();
+  // Adopts OPFS as the workspace's folder, which the PDF is then written to.
+  CreateFile(content, "notes.txt", "");
+  content::WebContents* web_contents = content->GetWebContentsForTesting();
+  ASSERT_TRUE(content::ExecJs(web_contents,
+                              content::JsReplace(R"JS(
+      (async () => {
+        const root = await navigator.storage.getDirectory();
+        const docs = await root.getDirectoryHandle('docs', {create: true});
+        const file = await docs.getFileHandle('my doc.pdf', {create: true});
+        const writable = await file.createWritable();
+        await writable.write(Uint8Array.from(atob($1), c => c.charCodeAt(0)));
+        await writable.close();
+      })()
+  )JS",
+                                                 base::Base64Encode(*pdf))));
+
+  constexpr std::string_view kText =
+      "--- Page 1 ---\nThis is the way\n\n--- Page 2 ---\nI have spoken\n";
+  EXPECT_EQ(RunTool(content, "pdf_to_text",
+                    base::DictValue().Set("path", "docs/my doc.pdf")),
+            base::StrCat({"Created docs/my doc.txt (",
+                          base::NumberToString(kText.size()),
+                          " bytes) from docs/my doc.pdf"}));
+  EXPECT_EQ(content::EvalJs(web_contents, R"JS(
+      (async () => {
+        const root = await navigator.storage.getDirectory();
+        const docs = await root.getDirectoryHandle('docs');
+        const file = await docs.getFileHandle('my doc.txt');
+        return (await file.getFile()).text();
+      })()
+  )JS"),
+            kText);
+
+  // A file that isn't a PDF, despite its name, is reported as such.
+  CreateFile(content, "fake.pdf", "not a pdf");
+  EXPECT_EQ(RunTool(content, "pdf_to_text",
+                    base::DictValue().Set("path", "fake.pdf")),
+            "Error: not a readable PDF: Invalid PDF structure.");
+}
 
 }  // namespace ai_chat

@@ -41,6 +41,12 @@ transpile_web_ui("ai_chat_ui") {
 
   imports_from = [ "//brave/components/ai_chat/resources/" ]
 
+  # PDF.js, which the workspace's pdf_to_text tool loads (see
+  # leo_workspace/pdf_text.ts), is large and rarely used. Its library is in the
+  # "pdfjs" chunk and its worker in the "pdfjs_worker" chunk; webpack splits
+  # both into vendors chunks named after the package.
+  brotli_compress = [ "*pdfjs*.chunk.js" ]
+
   deps = [
     "//brave/components/ai_chat/core/common/mojom:mojom_js",
     "//brave/components/resources:strings",
@@ -64,6 +70,7 @@ preprocess_if_expr("preprocess_html") {
 pack_web_resources("resources") {
   resource_name = "ai_chat_ui"
   output_dir = "$root_gen_dir/brave/components/ai_chat/resources"
+  use_brotli = true
   deps = [
     ":ai_chat_ui",
     ":preprocess_html",

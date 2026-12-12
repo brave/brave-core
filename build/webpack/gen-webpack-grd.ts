@@ -30,7 +30,13 @@ function getIncludesString(
         ? // Note: We want to use forwardslash regardless of platform.
           path.posix.join(options.resource_path_prefix, outputDirRelativePath)
         : outputDirRelativePath
-      return `${indent}<include name="${resourceId}" file="\${root_gen_dir}/${rootGenDirRelativePath}" resource_path="${resourcePath}" use_base_dir="false" type="BINDATA" />`
+      // grit then decompresses the file in the browser each time it's served.
+      const compress = options.brotli_compress.some((glob) =>
+        path.posix.matchesGlob(outputDirRelativePath, glob),
+      )
+        ? ' compress="brotli"'
+        : ''
+      return `${indent}<include name="${resourceId}" file="\${root_gen_dir}/${rootGenDirRelativePath}" resource_path="${resourcePath}" use_base_dir="false" type="BINDATA"${compress} />`
     })
     .join('\n')
 }
