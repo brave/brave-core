@@ -39,3 +39,12 @@ substitutions:
         void MaybeInitTreeToggleButton();
         void OnTreeToggleButtonPressed();
         raw_ptr<views::ImageButton> tree_toggle_button_ = nullptr;
+
+  - description: |-
+      Declare the double-click to close hook of TabView.
+
+      Defined in chromium_src.
+    add_to_protected:
+      class_name: TabView
+      code: |2-
+        bool MaybeCloseOnDoubleClick(const ui::MouseEvent& event);

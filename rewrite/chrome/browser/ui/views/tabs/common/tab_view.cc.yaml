@@ -18,3 +18,13 @@ substitutions:
       function_name: TabView::UpdateColors
       code: |2-
         UpdateTreeToggleButton();
+
+  - description: |-
+      Close the tab on a double-click in TabView::OnMousePressed() when the
+      user allowed it.
+    preempt_function_impl:
+      function_name: TabView::OnMousePressed
+      code: |2-
+        if (MaybeCloseOnDoubleClick(event)) {
+          return true;
+        }

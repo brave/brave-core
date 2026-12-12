@@ -65,6 +65,8 @@
 #include "chrome/browser/ui/views/frame/tab_strip_region_view.h"
 #include "chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h"
 #include "chrome/browser/ui/views/location_bar/location_bar_view.h"
+#include "chrome/browser/ui/views/tabs/common/root_tab_collection_node.h"
+#include "chrome/browser/ui/views/tabs/common/tab_collection_node.h"
 #include "chrome/browser/ui/views/tabs/new_tab_button.h"
 #include "chrome/browser/ui/views/tabs/tab/tab_context_menu_controller.h"
 #include "chrome/browser/ui/views/tabs/tab_group_header.h"
@@ -90,6 +92,7 @@
 #include "ui/display/screen.h"
 #include "ui/display/test/test_screen.h"
 #include "ui/events/event.h"
+#include "ui/events/test/event_generator.h"
 #include "ui/gfx/animation/animation_test_api.h"
 #include "ui/gfx/geometry/skia_conversions.h"
 #include "ui/views/controls/scroll_view.h"
@@ -98,6 +101,8 @@
 #include "ui/views/paint_info.h"
 #include "ui/views/test/views_test_utils.h"
 #include "ui/views/view_utils.h"
+#include "ui/views/widget/widget_utils.h"
+#include "url/gurl.h"
 
 #if BUILDFLAG(IS_WIN)
 #include "chrome/browser/ui/view_ids.h"
@@ -3168,4 +3173,40 @@ IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsFloatingTest,
   ASSERT_TRUE(
       base::test::RunUntil([this]() { return region_view()->GetVisible(); }));
   ExpectNotFloating(/*collapsed=*/false);
+}
+
+// Double-clicking a tab closes it only when the pref is on.
+IN_PROC_BROWSER_TEST_F(UpstreamVerticalTabsTest, DoubleClickCloseTabPref) {
+  state_controller()->SetVerticalTabsEnabled(true);
+  ASSERT_TRUE(state_controller()->ShouldDisplayVerticalTabs());
+  RequestCollapseAndLayout(false);
+
+  chrome::AddTabAt(browser(), GURL(), -1, true);
+  chrome::AddTabAt(browser(), GURL(), -1, true);
+  auto* model = browser()->GetTabStripModel();
+  ASSERT_EQ(3, model->count());
+  auto* surviving_contents = model->GetWebContentsAt(1);
+  auto* browser_view = BrowserView::GetBrowserViewForBrowser(browser());
+  ui::test::EventGenerator events(
+      views::GetRootWindow(browser_view->GetWidget()),
+      browser_view->GetNativeWindow());
+  auto double_click_first_tab = [&]() {
+    views::test::RunScheduledLayout(browser_view);
+    TabCollectionNode* node =
+        region_view()->root_node_for_testing()->GetNodeForHandle(
+            model->GetTabAtIndex(0)->GetHandle());
+    ASSERT_TRUE(node);
+    events.MoveMouseTo(node->view()->GetBoundsInScreen().CenterPoint());
+    events.DoubleClickLeftButton();
+  };
+
+  double_click_first_tab();
+  EXPECT_EQ(3, model->count());
+
+  model->ActivateTabAt(2);
+  browser()->GetProfile()->GetPrefs()->SetBoolean(
+      brave_tabs::kDoubleClickCloseTabEnabled, true);
+  double_click_first_tab();
+  ASSERT_TRUE(base::test::RunUntil([&]() { return model->count() == 2; }));
+  EXPECT_EQ(surviving_contents, model->GetWebContentsAt(0));
 }

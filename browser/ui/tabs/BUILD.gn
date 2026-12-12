@@ -238,6 +238,24 @@ if (!is_android) {
     }
   }
 
+  # Shared by BraveTab and the chromium_src override of
+  # //chrome/browser/ui/views/tabs/common/tab_view.cc, which forward-declares
+  # it, and linked by //brave/browser/ui.
+  source_set("tab_double_click_close") {
+    visibility = [ "//brave/browser/ui" ]
+
+    sources = [
+      "tab_double_click_close.cc",
+      "tab_double_click_close.h",
+    ]
+
+    deps = [
+      "//brave/browser/ui:brave_tab_prefs",
+      "//components/prefs",
+      "//ui/events",
+    ]
+  }
+
   # This source set is counterpart to the upstream `tab_strip` source set.
   source_set("tab_strip") {
     sources = [

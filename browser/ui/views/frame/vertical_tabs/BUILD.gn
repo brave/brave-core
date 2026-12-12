@@ -105,6 +105,7 @@ source_set("browser_tests") {
     "//ui/base:test_support",
     "//ui/compositor",
     "//ui/display:test_support",
+    "//ui/events:test_support",
     "//ui/views",
     "//ui/views:test_support",
   ]
