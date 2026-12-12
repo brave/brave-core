@@ -209,6 +209,21 @@ export interface PanelState {
   connectingAccounts: string[]
   hardwareWalletCode?: HardwareWalletResponseCodeType
   hardwareWalletOperation?: HardwareWalletOperation
+  /**
+   * Whether another window covers the panel right now. `undefined` until the
+   * browser has answered, which must be treated as "do not show requests".
+   */
+  occluded?: boolean
+  /**
+   * Whether another window covered the panel at some point, and the user has
+   * not continued since. Set by the first time it is covered.
+   */
+  occlusionDetected?: boolean
+  /**
+   * When the panel was last uncovered, as a `performance.now()` time. Unset
+   * while it is covered, or if it has not been since the panel was shown.
+   */
+  occlusionUncoveredAt?: number
 }
 
 export interface PageState {

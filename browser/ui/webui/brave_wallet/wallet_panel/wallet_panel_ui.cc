@@ -134,6 +134,16 @@ void WalletPanelUI::BindPanelHandler(
       std::move(panel_receiver), this, tab_web_contents_.get());
 }
 
+void WalletPanelUI::SetOccluded(bool occluded) {
+  if (occluded == occluded_) {
+    return;
+  }
+  occluded_ = occluded;
+  if (panel_handler_) {
+    panel_handler_->OnOccludedChanged(occluded_);
+  }
+}
+
 void WalletPanelUI::BindInterface(
     mojo::PendingReceiver<brave_wallet::mojom::PanelHandlerFactory> receiver) {
   panel_factory_receiver_.reset();

@@ -24,6 +24,9 @@ import {
 import {
   AddSuggestedTokenPanel, //
 } from '../components/extension/add_suggested_token_panel/add_suggested_token_panel'
+import {
+  OcclusionGate, //
+} from '../components/extension/occlusion_confirmation/occlusion_confirmation'
 import { ConnectWithSiteWrapper } from '../stories/style'
 import { PanelWrapper } from './panel_wrapper/panel_wrapper'
 import { FullScreenWrapper } from '../page/screens/page-screen.styles'
@@ -73,7 +76,7 @@ import {
   return this.toString()
 }
 
-function Container() {
+function ContainerContent() {
   // wallet selectors (safe)
   const hasInitialized = useSafeWalletSelector(WalletSelectors.hasInitialized)
   const isWalletCreated = useSafeWalletSelector(WalletSelectors.isWalletCreated)
@@ -299,6 +302,15 @@ function Container() {
     <PanelWrapper>
       <PageContainer />
     </PanelWrapper>
+  )
+}
+
+// Every screen goes through the gate, not only the ones that approve something.
+function Container() {
+  return (
+    <OcclusionGate>
+      <ContainerContent />
+    </OcclusionGate>
   )
 }
 

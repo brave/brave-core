@@ -21,4 +21,7 @@ export const {
   showConnectToSite,
   setHardwareWalletInteractionError,
   setHardwareWalletOperation,
+  occlusionChanged,
+  occlusionLoaded,
+  acknowledgeOcclusion,
 } = PanelSliceActions

@@ -91,6 +91,12 @@ class WalletPanelUI : public TopChromeWebUIController,
 
   void SetTabWebContents(content::WebContents* tab_web_contents);
 
+  // Called by the bubble hosting the panel when another window starts or stops
+  // covering it. The WebUI decides what to do about it.
+  void SetOccluded(bool occluded);
+
+  bool is_occluded() const { return occluded_; }
+
   static constexpr std::string_view GetWebUIName() { return "WalletPanel"; }
 
  private:
@@ -146,6 +152,7 @@ class WalletPanelUI : public TopChromeWebUIController,
   void FlushPolkadotBridgeWaiters(bool ready);
 
   std::unique_ptr<WalletPanelHandler> panel_handler_;
+  bool occluded_ = false;
   std::unique_ptr<brave_wallet::WalletHandler> wallet_handler_;
 #if BUILDFLAG(ENABLE_BRAVE_REWARDS)
   std::unique_ptr<brave_rewards::mojom::RewardsPageHandler> rewards_handler_;

@@ -52,11 +52,15 @@ class WalletPanelHandler : public brave_wallet::mojom::PanelHandler,
       brave_wallet::mojom::PermissionLifetimeOption option) override;
   void CancelConnectToSite() override;
   void Focus() override;
+  void GetOccluded(GetOccludedCallback callback) override;
   void RequestPermission(brave_wallet::mojom::AccountIdPtr account_id,
                          RequestPermissionCallback callback) override;
   void GetPolkadotSignRequestDetails(
       int32_t request_id,
       GetPolkadotSignRequestDetailsCallback callback) override;
+
+  // Tells the WebUI that another window started or stopped covering the panel.
+  void OnOccludedChanged(bool occluded);
 
  private:
   // content::WebContentsObserver:

@@ -14,6 +14,10 @@ const selectPanelState = (state: State) => state.panel
 // safe selectors (primitive return types only)
 export const hasInitialized = ({ panel }: State) => panel.hasInitialized
 export const selectedPanel = ({ panel }: State) => panel.selectedPanel
+export const occluded = ({ panel }: State) => panel.occluded
+export const occlusionDetected = ({ panel }: State) => panel.occlusionDetected
+export const occlusionUncoveredAt = ({ panel }: State) =>
+  panel.occlusionUncoveredAt
 
 // memoized selectors (safe for objects and arrays)
 export const connectToSiteOrigin = createSelector(
