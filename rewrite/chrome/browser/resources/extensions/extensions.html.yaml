@@ -1,0 +1,22 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Load Brave's loading shim styles.
+    add_before_line:
+      line: '<script type="module" src="extensions.js"></script>'
+      code: |2-
+          <link rel="stylesheet" href="chrome://resources/brave/page_specific/extensions/extensions_loading_shim.css">
+  - description: |-
+      Lay out at the device width on Android.
+
+      Without a viewport tag the page renders at desktop width and is scaled
+      down to fit the phone.
+    add_before_line:
+      line: '<script type="module" src="extensions.js"></script>'
+      code: |-
+        <if expr="is_android">
+          <meta name="viewport" content="width=device-width, initial-scale=1">
+        </if>
