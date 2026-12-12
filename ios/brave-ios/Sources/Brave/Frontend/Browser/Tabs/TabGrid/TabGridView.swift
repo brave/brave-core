@@ -21,6 +21,7 @@ import Web
 class TabGridHostingController: UIHostingController<TabGridView> {
   let tabManager: TabManager
   let containerView: TabGridContainerView
+  let openGroupGrid = TabGroupGridReference()
 
   init(
     tabManager: TabManager,
@@ -45,6 +46,7 @@ class TabGridHostingController: UIHostingController<TabGridView> {
       rootView: TabGridView(
         viewModel: viewModel,
         containerView: containerView,
+        openGroupGrid: openGroupGrid,
         didAddTab: didAddTab
       )
     )
@@ -56,9 +58,16 @@ class TabGridHostingController: UIHostingController<TabGridView> {
   }
 }
 
+/// The grid of the open group, which the tray transition animates from when it holds the
+/// selected tab
+final class TabGroupGridReference {
+  weak var containerView: TabGridContainerView?
+}
+
 struct TabGridView: View {
   @Bindable var viewModel: TabGridViewModel
   var containerView: TabGridContainerView
+  var openGroupGrid: TabGroupGridReference
   var didAddTab: () -> Void
 
   @Environment(\.dismiss) private var dismiss
@@ -66,8 +75,12 @@ struct TabGridView: View {
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
   @State private var editMode: EditMode = .inactive
-  @State private var selectedTabs: Set<TabState.ID> = []
-
+  /// Items picked in selection mode. A selected group stands for every tab in it.
+  @State private var selectedItems: Set<TabGridItem.ID> = []
+  /// The selection cleared by starting a new group, given back if the group is not created
+  @State private var selectionBeforeNewGroup: (editMode: EditMode, items: Set<TabGridItem.ID>)?
+  /// The selection of the group a new group was started from, given back if it is reopened
+  @State private var groupSelectionBeforeNewGroup: TabGroupSelection?
   @ObservedObject private var privateBrowsingOnly = Preferences.Privacy.privateBrowsingOnly
 
   private enum DestinationSheet: Int, Identifiable, Hashable {
@@ -82,7 +95,8 @@ struct TabGridView: View {
 
   private enum ActiveShredMode: Equatable {
     case selectedTab
-    case selectedTabs
+    /// The tabs picked when the shred was asked for, which need not be the selection
+    case tabs(Set<TabState.ID>)
     case allTabs
   }
 
@@ -117,13 +131,13 @@ struct TabGridView: View {
   }
 
   private var isSearchBarHidden: Bool {
-    (viewModel.isPrivateBrowsing && viewModel.tabs.isEmpty && !viewModel.isSearching)
+    (viewModel.isPrivateBrowsing && viewModel.items.isEmpty && !viewModel.isSearching)
       || editMode == .active
   }
 
   var body: some View {
     VStack {
-      if viewModel.isPrivateBrowsing, viewModel.tabs.isEmpty, !viewModel.isSearching {
+      if viewModel.isPrivateBrowsing, viewModel.items.isEmpty, !viewModel.isSearching {
         if !viewModel.isPrivateTabsLocked {
           GeometryReader { proxy in
             ScrollView {
@@ -141,13 +155,16 @@ struct TabGridView: View {
         TabGridContainerViewRepresentable(
           viewModel: viewModel,
           containerView: containerView,
-          tabs: viewModel.tabs,
+          items: viewModel.items,
           isPrivateBrowsing: viewModel.isPrivateBrowsing,
           insets: insets,
-          contextMenuForTabs: { tabs in
-            contextMenu(for: tabs)
+          contextMenuForItems: { items in
+            contextMenu(for: items)
           },
-          selectedTabList: $selectedTabs
+          contextMenuForGroup: { group in
+            contextMenu(for: group)
+          },
+          selectedItems: $selectedItems
         )
         .opacity(isGridHidden ? 0 : 1)
         .accessibilityHidden(isGridHidden)
@@ -163,6 +180,10 @@ struct TabGridView: View {
       }
     }
     .environment(\.editMode, $editMode)
+    .onChange(of: viewModel.items.map(\.id)) { _, itemIDs in
+      // A selected item can leave the grid, such as a group that was ungrouped
+      selectedItems.formIntersection(itemIDs)
+    }
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .osAvailabilityModifiers { content in
       if #available(iOS 26.0, *) {
@@ -237,6 +258,21 @@ struct TabGridView: View {
       orphanKeyboardShortcuts
         .disabled(viewModel.isSearching || editMode == .active)
     }
+    // An open group covers the tray, whose buttons, shortcuts and VoiceOver elements would
+    // otherwise still be reachable
+    .disabled(viewModel.openGroupItem != nil)
+    .accessibilityHidden(viewModel.openGroupItem != nil)
+    .onChange(of: viewModel.pendingGroupID) { pendingGroupID, newPendingGroupID in
+      if let pendingGroupID, newPendingGroupID == nil {
+        newGroupStoppedPending(pendingGroupID)
+      }
+    }
+    .onChange(of: viewModel.openGroupID) { _, openGroupID in
+      if openGroupID == nil {
+        // The group's grid took the arrow keys when it appeared
+        containerView.becomeFirstResponder()
+      }
+    }
     .sheet(item: $destinationSheet) { item in
       switch item {
       case .syncedTabs:
@@ -279,7 +315,7 @@ struct TabGridView: View {
           switch shredMode {
           case .allTabs:
             Strings.Shields.shredSiteAllTabsConfirmationMessage
-          case .selectedTabs:
+          case .tabs:
             Strings.Shields.shredSiteSelectedTabsConfirmationMessage
           case .selectedTab:
             Strings.Shields.shredSiteDataConfirmationMessage
@@ -287,6 +323,21 @@ struct TabGridView: View {
         Text(message)
       }
     )
+    .overlay {
+      if case .group(let group, let tabs) = viewModel.openGroupItem {
+        TabGroupDetailView(
+          viewModel: viewModel,
+          grid: openGroupGrid,
+          group: group,
+          tabs: tabs,
+          didAddTab: didAddTab,
+          selectionBeforeNewGroup: $groupSelectionBeforeNewGroup
+        )
+        // Another group gets a fresh view, not this one's title edit or selection
+        .id(group.id)
+        .transition(.opacity)
+      }
+    }
     .overlay {
       if isShredAnimationVisible, let shredMode = activeShredMode {
         LottieView(animation: .named("shred", bundle: .module))
@@ -298,13 +349,13 @@ struct TabGridView: View {
           .resizable()
           .playing(loopMode: .playOnce)
           .animationDidFinish { _ in
-            let originalTabIDs = Set(viewModel.tabs.map(\.id))
+            let originalTabIDs = Set(viewModel.items.flatMap(\.tabs).map(\.id))
             var dismissAfterShred = originalTabIDs.count == 1 || shredMode == .allTabs
             switch shredMode {
             case .selectedTab:
               viewModel.shredSelectedTab()
-            case .selectedTabs:
-              let affectedTabsIDs = viewModel.shredSelectedTabs(Set(selectedTabs))
+            case .tabs(let tabIDs):
+              let affectedTabsIDs = viewModel.shredSelectedTabs(tabIDs)
               if !dismissAfterShred {
                 dismissAfterShred = originalTabIDs.count == affectedTabsIDs.count
               }
@@ -315,7 +366,7 @@ struct TabGridView: View {
               isShredAnimationVisible = false
               activeShredMode = nil
               editMode = .inactive
-              selectedTabs = []
+              selectedItems = []
             }
             if dismissAfterShred {
               dismiss()
@@ -397,7 +448,7 @@ struct TabGridView: View {
       } else if !viewModel.isSearching {
         Spacer()
       }
-      if !viewModel.isSearching, !viewModel.tabs.isEmpty {
+      if !viewModel.isSearching, !viewModel.items.isEmpty {
         shredMenu
           .transition(.blurReplace)
       }
@@ -438,7 +489,7 @@ struct TabGridView: View {
           }
         }
       }
-      if !viewModel.tabs.isEmpty {
+      if !viewModel.items.isEmpty {
         Section {
           Button {
             withAnimation {
@@ -473,7 +524,7 @@ struct TabGridView: View {
         isShredAlertPresented = true
         activeShredMode = .selectedTab
       } label: {
-        Text(Strings.TabGrid.shredSelectedTabButtonTitle)
+        Text(viewModel.shredSelectedTabMenuTitle)
       }
       .disabled(!viewModel.isSelectedTabShredAvailable)
       Button(role: .destructive) {
@@ -519,7 +570,7 @@ struct TabGridView: View {
       Spacer()
 
       Button {
-        if viewModel.tabs.isEmpty {
+        if viewModel.items.isEmpty {
           viewModel.addTab()
         }
         dismiss()
@@ -542,7 +593,7 @@ struct TabGridView: View {
       HStack {
         Text(Strings.TabGrid.selectedTabs)
           .foregroundStyle(Color(braveSystemName: .textPrimary))
-        Text(selectedTabs.count, format: .number)
+        Text(viewModel.tabIDs(in: selectedItems).count, format: .number)
           .foregroundStyle(Color(braveSystemName: .textTertiary))
       }
       .accessibilityElement()
@@ -550,8 +601,7 @@ struct TabGridView: View {
       Spacer()
       Button {
         withAnimation {
-          selectedTabs = []
-          editMode = .inactive
+          clearSelection()
         }
       } label: {
         Label(Strings.CancelString, braveSystemImage: "leo.close")
@@ -564,33 +614,11 @@ struct TabGridView: View {
   }
 
   var editModeFooterBar: some View {
-    HStack {
-      Button {
-        isShredAlertPresented = true
-        activeShredMode = .selectedTabs
-      } label: {
-        Label(Strings.TabGrid.shredSelectedTabsButtonTitle, braveSystemImage: "leo.shred.data")
-      }
-      .plainToolbarIconButtonStyle()
-      .disabled(selectedTabs.isEmpty || !viewModel.isShredAvailableForSelectedTabs(selectedTabs))
-      .frame(maxWidth: .infinity, alignment: .leading)
-
-      Button {
-        withAnimation {
-          let dismissAfterClose = selectedTabs.count == viewModel.tabs.count
-          editMode = .inactive
-          viewModel.closeTabs(selectedTabs)
-          selectedTabs = []
-          if dismissAfterClose {
-            dismiss()
-          }
-        }
-      } label: {
-        Label(Strings.close, braveSystemImage: "leo.close")
-      }
-      .filledToolbarIconButtonStyle()
-      .disabled(selectedTabs.isEmpty)
-      .frame(maxWidth: .infinity, alignment: .trailing)
+    // Buttons drop their titles only when all of them don't fit, such as with Add to Group on a
+    // phone
+    ViewThatFits(in: .horizontal) {
+      editModeFooterButtons(showsTitles: true)
+      editModeFooterButtons(showsTitles: false)
     }
     .fontWeight(.medium)
     .padding(.horizontal, 16)
@@ -598,53 +626,189 @@ struct TabGridView: View {
     .dynamicTypeSize(.xSmall..<DynamicTypeSize.accessibility2)
   }
 
-  private func contextMenu(for tabs: [any TabState]) -> UIMenu? {
-    let tabIDs = Set(tabs.map(\.id))
-    let isShredAvailable = viewModel.isShredAvailableForSelectedTabs(tabIDs)
-    let allTabsAreSelected = editMode == .active && selectedTabs == tabIDs
-    let selectAndShred = UIMenu(
-      options: .displayInline,
-      children: [
-        UIAction(
-          title: allTabsAreSelected
-            ? Strings.TabGrid.deselectTabsButtonTitle : Strings.TabGrid.selectTabsButtonTitle,
-          image: UIImage(braveSystemNamed: "leo.check.circle-outline"),
-          handler: { _ in
-            withAnimation {
-              if allTabsAreSelected {
-                // Deselect tabs
-                selectedTabs = []
-              } else {
-                selectedTabs.formUnion(tabIDs)
-              }
-              editMode = .active
+  private func editModeFooterButtons(showsTitles: Bool) -> some View {
+    let selectedTabIDs = viewModel.tabIDs(in: selectedItems)
+    return HStack {
+      Button {
+        isShredAlertPresented = true
+        activeShredMode = .tabs(selectedTabIDs)
+      } label: {
+        footerLabel(
+          Strings.TabGrid.shredSelectedTabsButtonTitle,
+          braveSystemImage: "leo.shred.data",
+          showsTitle: showsTitles
+        )
+      }
+      .plainToolbarIconButtonStyle()
+      .disabled(
+        selectedTabIDs.isEmpty || !viewModel.isShredAvailableForSelectedTabs(selectedTabIDs)
+      )
+      .frame(maxWidth: .infinity, alignment: .leading)
+
+      if viewModel.canGroupTabs {
+        addToGroupFooterMenu(adding: selectedTabIDs, showsTitle: showsTitles)
+          .frame(maxWidth: .infinity, alignment: .center)
+      }
+
+      Button {
+        withAnimation {
+          let dismissAfterClose = selectedTabIDs.count == viewModel.tabCount
+          viewModel.closeTabs(selectedTabIDs)
+          clearSelection()
+          if dismissAfterClose {
+            dismiss()
+          }
+        }
+      } label: {
+        footerLabel(Strings.close, braveSystemImage: "leo.close", showsTitle: showsTitles)
+      }
+      .filledToolbarIconButtonStyle()
+      .disabled(selectedTabIDs.isEmpty)
+      .frame(maxWidth: .infinity, alignment: .trailing)
+    }
+  }
+
+  @ViewBuilder
+  private func footerLabel(
+    _ title: String,
+    braveSystemImage: String,
+    showsTitle: Bool
+  ) -> some View {
+    if showsTitle {
+      Label(title, braveSystemImage: braveSystemImage)
+    } else {
+      Label(title, braveSystemImage: braveSystemImage)
+        .labelStyle(.buttonIconOnly)
+    }
+  }
+
+  /// A menu in the footer for adding the selected tabs to an existing group or a new one. With no
+  /// groups yet, this is the action itself rather than a menu of one item.
+  @ViewBuilder
+  private func addToGroupFooterMenu(
+    adding tabIDs: Set<TabState.ID>,
+    showsTitle: Bool
+  ) -> some View {
+    if viewModel.tabGroups.isEmpty {
+      Button {
+        createGroup(adding: tabIDs)
+      } label: {
+        footerLabel(
+          Strings.TabGrid.addTabToNewGroupMenuTitle,
+          braveSystemImage: "leo.group.new-tab",
+          showsTitle: showsTitle
+        )
+      }
+      .plainToolbarIconButtonStyle()
+      .disabled(tabIDs.isEmpty)
+    } else {
+      Menu {
+        Section(Strings.TabGrid.addToGroupButtonTitle) {
+          ForEach(viewModel.tabGroups) { group in
+            Button(group.title) {
+              addTabs(tabIDs, to: group)
             }
           }
-        ),
-        UIAction(
-          title: Strings.Shields.shredSiteData,
-          image: UIImage(braveSystemNamed: "leo.shred.data"),
-          attributes: .destructive.union(!isShredAvailable ? .disabled : []),
-          handler: { _ in
-            selectedTabs.formUnion(tabIDs)
-            activeShredMode = .selectedTabs
-            isShredAlertPresented = true
+        }
+        Section {
+          Button {
+            createGroup(adding: tabIDs)
+          } label: {
+            Label(Strings.TabGrid.newGroupMenuTitle, braveSystemImage: "leo.group.new-tab")
           }
-        ),
-      ]
-    )
+        }
+      } label: {
+        footerLabel(
+          Strings.TabGrid.addToGroupButtonTitle,
+          braveSystemImage: "leo.group.new-tab",
+          showsTitle: showsTitle
+        )
+      }
+      .menuOrder(.fixed)
+      .plainToolbarIconButtonStyle()
+      .disabled(tabIDs.isEmpty)
+    }
+  }
+
+  private func addTabs(_ tabIDs: Set<TabState.ID>, to group: TabGroup) {
+    clearSelection()
+    viewModel.addTabs(tabIDs, to: group)
+  }
+
+  /// Opens a new group of the tabs for the user to name. It is only created once named.
+  private func createGroup(adding tabIDs: Set<TabState.ID>) {
+    let selection = (editMode: editMode, items: selectedItems)
+    guard viewModel.startNewGroup(adding: tabIDs) else { return }
+    selectionBeforeNewGroup = selection
+    clearSelection()
+  }
+
+  /// Gives back the selection that starting a new group cleared, unless the group was created
+  private func newGroupStoppedPending(_ groupID: TabGroup.ID) {
+    // The source group's view takes its selection back once it reopens
+    if let groupSelection = groupSelectionBeforeNewGroup,
+      viewModel.openGroupID != groupSelection.groupID
+    {
+      groupSelectionBeforeNewGroup = nil
+    }
+    guard let selection = selectionBeforeNewGroup else { return }
+    selectionBeforeNewGroup = nil
+    // A created group stays open
+    guard viewModel.openGroupID != groupID else { return }
+    withAnimation {
+      editMode = selection.editMode
+      selectedItems = selection.items.intersection(viewModel.items.map(\.id))
+    }
+  }
+
+  private func contextMenu(for items: [TabGridItem]) -> UIMenu? {
+    let itemIDs = Set(items.map(\.id))
+    let tabIDs = Set(items.flatMap(\.tabs).map(\.id))
+    let isShredAvailable = viewModel.isShredAvailableForSelectedTabs(tabIDs)
+    let allItemsAreSelected = editMode == .active && selectedItems == itemIDs
+    var selectAndShredChildren: [UIMenuElement] = []
+    if viewModel.canGroupTabs {
+      selectAndShredChildren.append(addToGroupMenu(for: tabIDs))
+    }
+    selectAndShredChildren.append(contentsOf: [
+      UIAction(
+        title: allItemsAreSelected
+          ? Strings.TabGrid.deselectTabsButtonTitle : Strings.TabGrid.selectTabsButtonTitle,
+        image: UIImage(braveSystemNamed: "leo.check.circle-outline"),
+        handler: { _ in
+          withAnimation {
+            if allItemsAreSelected {
+              selectedItems = []
+            } else {
+              selectedItems.formUnion(itemIDs)
+            }
+            editMode = .active
+          }
+        }
+      ),
+      UIAction(
+        title: Strings.Shields.shredSiteData,
+        image: UIImage(braveSystemNamed: "leo.shred.data"),
+        attributes: .destructive.union(!isShredAvailable ? .disabled : []),
+        handler: { _ in
+          activeShredMode = .tabs(tabIDs)
+          isShredAlertPresented = true
+        }
+      ),
+    ])
+    let selectAndShred = UIMenu(options: .displayInline, children: selectAndShredChildren)
     let closeTabs = UIMenu(
       options: .displayInline,
       children: [
         UIAction(
           title: Strings.closeAllOtherTabsTitle,
           image: UIImage(braveSystemNamed: "leo.close"),
-          attributes: .destructive.union(viewModel.tabs.count == tabIDs.count ? .disabled : []),
+          attributes: .destructive.union(viewModel.tabCount == tabIDs.count ? .disabled : []),
           handler: { _ in
             withAnimation {
               viewModel.closeOtherTabs(tabIDs)
               editMode = .inactive
-              selectedTabs = []
+              selectedItems = []
             }
           }
         ),
@@ -654,10 +818,10 @@ struct TabGridView: View {
           attributes: .destructive,
           handler: { _ in
             withAnimation {
-              let dismissAfterClose = tabIDs.count == viewModel.tabs.count
+              let dismissAfterClose = tabIDs.count == viewModel.tabCount
               editMode = .inactive
               viewModel.closeTabs(tabIDs)
-              selectedTabs = []
+              selectedItems = []
               if dismissAfterClose {
                 dismiss()
               }
@@ -670,6 +834,107 @@ struct TabGridView: View {
       selectAndShred,
       closeTabs,
     ])
+  }
+
+  /// Adds the tabs to a chosen group, or to a new group once it is named. With no groups yet
+  /// this is a single action, since a submenu would only contain that action.
+  private func addToGroupMenu(for tabIDs: Set<TabState.ID>) -> UIMenuElement {
+    let createGroup = UIAction(
+      title: Strings.TabGrid.newGroupMenuTitle,
+      image: UIImage(braveSystemNamed: "leo.group.new-tab")
+    ) { _ in
+      createGroup(adding: tabIDs)
+    }
+    if viewModel.tabGroups.isEmpty {
+      createGroup.title = Strings.TabGrid.addTabToNewGroupMenuTitle
+      return createGroup
+    }
+    let existingGroups = viewModel.tabGroups.map { group in
+      UIAction(title: group.title) { _ in
+        addTabs(tabIDs, to: group)
+      }
+    }
+    return UIMenu(
+      title: Strings.TabGrid.addTabToGroupMenuTitle,
+      image: UIImage(braveSystemNamed: "leo.plus.add"),
+      children: existingGroups + [
+        UIMenu(options: .displayInline, children: [createGroup])
+      ]
+    )
+  }
+
+  private func contextMenu(for group: TabGroup) -> UIMenu? {
+    let groupTabIDs = viewModel.tabIDs(in: [.group(group.id)])
+    let groupIsSelected = selectedItems.contains(.group(group.id))
+    let isShredAvailable = viewModel.isShredAvailableForSelectedTabs(groupTabIDs)
+    let selectAndShred = UIMenu(
+      options: .displayInline,
+      children: [
+        UIAction(
+          title: groupIsSelected
+            ? Strings.TabGrid.deselectTabsButtonTitle : Strings.TabGrid.selectTabsButtonTitle,
+          image: UIImage(braveSystemNamed: "leo.check.circle-outline")
+        ) { _ in
+          withAnimation {
+            if groupIsSelected {
+              selectedItems.remove(.group(group.id))
+            } else {
+              selectedItems.insert(.group(group.id))
+            }
+            editMode = .active
+          }
+        },
+        UIAction(
+          title: Strings.Shields.shredSiteData,
+          image: UIImage(braveSystemNamed: "leo.shred.data"),
+          attributes: .destructive.union(!isShredAvailable ? .disabled : [])
+        ) { _ in
+          activeShredMode = .tabs(groupTabIDs)
+          isShredAlertPresented = true
+        },
+      ]
+    )
+    let closeTabs = UIMenu(
+      options: .displayInline,
+      children: [
+        UIAction(
+          title: Strings.TabGrid.ungroupMenuTitle,
+          image: UIImage(braveSystemNamed: "leo.group.ungroup")
+        ) { _ in
+          viewModel.ungroup(group)
+        },
+        UIAction(
+          title: Strings.closeAllOtherTabsTitle,
+          image: UIImage(braveSystemNamed: "leo.close"),
+          attributes: .destructive.union(groupTabIDs.count == viewModel.tabCount ? .disabled : [])
+        ) { _ in
+          withAnimation {
+            viewModel.closeOtherTabs(groupTabIDs)
+            editMode = .inactive
+            selectedItems = []
+          }
+        },
+        UIAction(
+          title: Strings.TabGrid.closeGroupTabsMenuTitle,
+          image: UIImage(braveSystemNamed: "leo.close"),
+          attributes: .destructive
+        ) { _ in
+          let dismissAfterClose = viewModel.closesAllTabs(in: group)
+          viewModel.closeTabs(in: group)
+          if dismissAfterClose {
+            dismiss()
+          }
+        },
+      ]
+    )
+    return UIMenu(children: [selectAndShred, closeTabs])
+  }
+
+  private func clearSelection() {
+    withAnimation {
+      editMode = .inactive
+      selectedItems = []
+    }
   }
 }
 
@@ -962,6 +1227,7 @@ extension Animation {
   TabGridView(
     viewModel: viewModel,
     containerView: .init(isPrivateBrowsing: viewModel.isPrivateBrowsing),
+    openGroupGrid: .init(),
     didAddTab: {}
   )
 }

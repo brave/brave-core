@@ -1825,13 +1825,18 @@ extension TabManager {
   }
 
   /// Creates a group out of the given tabs, moving them out of any group they are in.
-  /// - Returns: The new group, or nil if none of the tabs can be grouped.
+  /// - Parameter id: The id of a group that was shown before it was created
+  /// - Returns: The new group, or nil if none of the tabs can be grouped or the id is taken.
   @discardableResult
-  func createTabGroup(title: String, adding tabs: [any TabState]) -> TabGroup? {
+  func createTabGroup(
+    id: TabGroup.ID = UUID(),
+    title: String,
+    adding tabs: [any TabState]
+  ) -> TabGroup? {
     let tabs = groupableTabs(from: tabs)
-    guard !tabs.isEmpty else { return nil }
+    guard !tabs.isEmpty, !tabGroups.contains(where: { $0.id == id }) else { return nil }
 
-    let group = TabGroup(id: UUID(), title: title)
+    let group = TabGroup(id: id, title: title)
     tabGroups.append(group)
     assign(tabs, to: group)
     SessionTabGroup.create(
@@ -1869,16 +1874,35 @@ extension TabManager {
   /// Adds a new tab right after the last tab of the group, and selects it. The tab joins the group
   /// as it's created, so it is never seen outside of it.
   @discardableResult
-  @MainActor func addTabAndSelect(in group: TabGroup) -> (any TabState)? {
+  @MainActor func addTabAndSelect(
+    _ request: URLRequest? = nil,
+    in group: TabGroup
+  ) -> (any TabState)? {
     guard canGroupTabsForCurrentMode, tabGroups.contains(group) else { return nil }
 
     let tabID = UUID()
     groupIDsByTabID[tabID] = group.id
-    let tab = addTab(afterTab: tabs(in: group).last, id: tabID, isPrivate: false)
+    let tab = addTab(request, afterTab: tabs(in: group).last, id: tabID, isPrivate: false)
     SessionTabGroup.add(tabIds: [tab.id], toGroup: group.id)
     selectTab(tab)
     delegates.forEach { $0.get()?.tabManagerDidChangeTabGroups(self) }
     return tab
+  }
+
+  /// Takes the tabs out of the group, keeping them open. The group goes away if none remain.
+  func ungroupTabs(_ tabs: [any TabState], from group: TabGroup) {
+    guard tabGroups.contains(group) else { return }
+    let tabs = tabs.filter { groupIDsByTabID[$0.id] == group.id }
+    guard !tabs.isEmpty else { return }
+
+    for tab in tabs {
+      groupIDsByTabID.removeValue(forKey: tab.id)
+    }
+    if !groupIDsByTabID.values.contains(group.id) {
+      tabGroups.removeAll(where: { $0.id == group.id })
+    }
+    SessionTabGroup.remove(tabIds: tabs.map(\.id))
+    delegates.forEach { $0.get()?.tabManagerDidChangeTabGroups(self) }
   }
 
   /// Dissolves the group. Its tabs are kept.
