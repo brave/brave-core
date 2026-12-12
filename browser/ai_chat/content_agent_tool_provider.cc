@@ -39,6 +39,7 @@
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/common/actor.mojom.h"
 #include "chrome/common/actor/action_result.h"
+#include "components/actor/core/actor_surface_handle.h"
 #include "components/actor/core/task_id.h"
 #include "components/actor/core/task_source_info.h"
 #include "components/optimization_guide/content/browser/page_content_proto_provider.h"
@@ -230,8 +231,9 @@ void ContentAgentToolProvider::GetOrCreateTabHandleForTask(
     std::move(callback).Run(task_tab_handle_);
     return;
   }
-  task->AddTab(
-      task_tab_handle_, /*stop_task_on_detach=*/true,
+  task->AddActorSurface(
+      actor::ActorSurfaceHandle::From(task_tab_handle_),
+      /*stop_task_on_detach=*/true,
       base::BindOnce(&ContentAgentToolProvider::TabAddedToTask,
                      weak_ptr_factory_.GetWeakPtr(), std::move(callback)));
   task->Resume();
