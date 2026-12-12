@@ -15,6 +15,7 @@
 #include "base/containers/flat_map.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_util.h"
+#include "base/strings/utf_string_conversions.h"
 #include "brave/components/brave_ads/content/common/mojom/order_extractor.mojom.h"
 #include "brave/components/brave_ads/content/renderer/order_extractor_selector_util.h"
 #include "brave/components/brave_ads/content/renderer/order_selector_match_info.h"
@@ -27,7 +28,8 @@ namespace brave_ads {
 
 namespace {
 
-// Returns true if `text` contains only whitespace and the `bare_number`.
+// Returns true if `text` contains only Unicode whitespace and the
+// `bare_number`.
 bool IsOnlyWhitespaceAndBareNumber(std::string_view text,
                                    std::string_view bare_number) {
   const size_t position = text.find(bare_number);
@@ -38,8 +40,9 @@ bool IsOnlyWhitespaceAndBareNumber(std::string_view text,
   std::string remainder(text.substr(0, position));
   remainder.append(text.substr(position + bare_number.size()));
 
-  std::string trimmed_remainder;
-  base::TrimWhitespaceASCII(remainder, base::TRIM_ALL, &trimmed_remainder);
+  std::u16string trimmed_remainder;
+  base::TrimWhitespace(base::UTF8ToUTF16(remainder), base::TRIM_ALL,
+                       &trimmed_remainder);
   return trimmed_remainder.empty();
 }
 
