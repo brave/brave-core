@@ -64,6 +64,7 @@
 #include "brave/components/brave_search/common/brave_search_default.mojom.h"
 #include "brave/components/brave_search/common/brave_search_fallback.mojom.h"
 #include "brave/components/brave_search/common/brave_search_utils.h"
+#include "brave/components/brave_shields/content/browser/ad_block_replace_rules_impl.h"
 #include "brave/components/brave_shields/content/browser/brave_shields_util.h"
 #include "brave/components/brave_shields/content/browser/domain_block_navigation_throttle.h"
 #include "brave/components/brave_shields/core/browser/ad_block_engine_wrapper.h"
@@ -433,6 +434,13 @@ void BindCosmeticFiltersResources(
         receiver) {
   g_brave_browser_process->ad_block_service()->AsyncCall(base::BindOnce(
       &BindCosmeticFiltersResourcesOnTaskRunner, std::move(receiver)));
+}
+
+void BindAdBlockReplaceRules(
+    content::RenderFrameHost* const frame_host,
+    mojo::PendingReceiver<brave_shields::mojom::AdBlockReplaceRules> receiver) {
+  brave_shields::AdBlockReplaceRulesImpl::Bind(
+      g_brave_browser_process->ad_block_service(), std::move(receiver));
 }
 
 void BindBraveSearchFallbackHost(
@@ -1121,6 +1129,11 @@ void BraveContentBrowserClient::RegisterBrowserInterfaceBindersForFrame(
       render_frame_host, map);
   map->Add<cosmetic_filters::mojom::CosmeticFiltersResources>(
       base::BindRepeating(&BindCosmeticFiltersResources));
+  if (base::FeatureList::IsEnabled(
+          brave_shields::features::kBraveAdblockReplaceRules)) {
+    map->Add<brave_shields::mojom::AdBlockReplaceRules>(
+        base::BindRepeating(&BindAdBlockReplaceRules));
+  }
   map->Add<misc_metrics::mojom::Web3Metrics>(
       base::BindRepeating(&BindWeb3Metrics));
   if (brave_search::IsDefaultAPIEnabled()) {
