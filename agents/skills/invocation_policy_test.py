@@ -17,9 +17,13 @@ import pyyaml
 
 class InvocationPolicyTest(unittest.TestCase):
     def _is_explicit_only(self, directory):
+        # A case-insensitive filesystem can find skill.md even when Codex can't.
+        self.assertIn(
+            'SKILL.md',
+            {path.name for path in directory.iterdir()},
+            'Use the exact filename SKILL.md for discovery',
+        )
         skill = directory / 'SKILL.md'
-        if not skill.exists():
-            skill = directory / 'skill.md'
         header = re.match(
             r'---[ \t]*\n(.*?)^---[ \t]*$',
             skill.read_text(encoding='utf-8'),
