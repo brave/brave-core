@@ -405,8 +405,7 @@ source_set("unit_tests") {
   }
 }
 
-# The workspace browser tests' shared fixture, a PlatformBrowserTest, used by
-# both browser_tests and platform_browser_tests.
+# The workspace browser tests' shared fixture, a PlatformBrowserTest.
 source_set("workspace_browser_test_support") {
   testonly = true
   sources = [
@@ -422,7 +421,6 @@ source_set("workspace_browser_test_support") {
   ]
   deps = [
     ":ai_chat",
-    "//brave/browser/ui/webui/ai_chat",
     "//brave/components/ai_chat/core/browser",
     "//brave/components/ai_chat/core/common",
     "//chrome/browser/profiles:profile",
@@ -431,31 +429,6 @@ source_set("workspace_browser_test_support") {
     "//content/test:test_support",
     "//testing/gtest",
     "//third_party/blink/public/common",
-  ]
-}
-
-# Unlike browser_tests, these use PlatformBrowserTest, so they also build and
-# run on Android.
-source_set("platform_browser_tests") {
-  testonly = true
-  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
-  sources = [ "workspace_associated_content_platform_browsertest.cc" ]
-  deps = [
-    ":workspace_browser_test_support",
-    "//base",
-    "//base/test:test_support",
-    "//brave/browser/ui/webui/ai_chat",
-    "//brave/components/ai_chat/content/browser",
-    "//brave/components/ai_chat/core/browser",
-    "//brave/components/ai_chat/core/common/mojom",
-    "//content/public/browser",
-    "//content/test:test_support",
-    "//mojo/public/cpp/base",
-    "//mojo/public/cpp/bindings",
-    "//printing/buildflags",
-    "//testing/gmock",
-    "//testing/gtest",
-    "//url",
   ]
 }
 
