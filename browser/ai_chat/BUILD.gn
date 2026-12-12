@@ -281,6 +281,7 @@ if (enable_brave_ai_chat_agent_profile) {
       "//chrome/browser/profiles:profile",
       "//chrome/browser/profiles:profile_util",
       "//chrome/browser/ui:browser_tabstrip",
+      "//components/actor/core:actor_surface",
       "//components/actor/core:task_id",
       "//components/optimization_guide/content/browser",
       "//components/policy/core/common:common_constants",
