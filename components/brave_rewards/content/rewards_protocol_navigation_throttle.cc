@@ -12,24 +12,25 @@
 #include <vector>
 
 #include "base/check.h"
+#include "base/functional/bind.h"
 #include "base/logging.h"
 #include "base/strings/escape.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_split.h"
 #include "base/strings/string_util.h"
+#include "base/task/sequenced_task_runner.h"
 #include "brave/components/brave_domains/urls.h"
 #include "brave/components/brave_rewards/core/buildflags/endpoint_buildflags.h"
 #include "brave/components/brave_rewards/core/pref_names.h"
 #include "components/prefs/pref_service.h"
 #include "components/user_prefs/user_prefs.h"
 #include "content/public/browser/browser_context.h"
+#include "content/public/browser/global_routing_id.h"
 #include "content/public/browser/navigation_controller.h"
-#include "content/public/browser/navigation_entry.h"
 #include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/navigation_throttle.h"
-#include "content/public/browser/page_navigator.h"
+#include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
-#include "content/public/browser/web_contents_observer.h"
 #include "content/public/common/referrer.h"
 #include "ui/base/page_transition_types.h"
 #include "url/gurl.h"
@@ -46,6 +47,10 @@ void RewardsProtocolNavigationThrottle::MaybeCreateAndAdd(
     content::NavigationThrottleRegistry& registry,
     RewardsService* rewards_service) {
   if (!rewards_service) {
+    return;
+  }
+
+  if (!registry.GetNavigationHandle().IsInPrimaryMainFrame()) {
     return;
   }
 
@@ -76,6 +81,33 @@ RewardsProtocolNavigationThrottle::WillRedirectRequest() {
   return MaybeRedirect();
 }
 
+bool IsInitiatedByMainFrame(
+    NavigationHandle& navigation_handle,
+    const content::GlobalRenderFrameHostToken& main_frame_token,
+    const GURL& current_url) {
+  // Require the navigation to be initiated by the WebContents' primary main
+  // frame and same-origin with its current URL, so a cross-origin opener or
+  // subframe cannot redirect a tab navigated to an allowlisted domain.
+  if (!navigation_handle.IsRendererInitiated()) {
+    return false;
+  }
+
+  const auto& local_token = navigation_handle.GetInitiatorFrameToken();
+  if (!local_token) {
+    return false;
+  }
+
+  content::GlobalRenderFrameHostToken initiator_frame_token(
+      navigation_handle.GetInitiatorProcessId(), *local_token);
+  if (initiator_frame_token != main_frame_token) {
+    return false;
+  }
+
+  const auto& initiator_origin = navigation_handle.GetInitiatorOrigin();
+  return initiator_origin && !initiator_origin->opaque() &&
+         initiator_origin->IsSameOriginWith(current_url);
+}
+
 bool IsValidWalletProviderRedirect(
     const GURL& referrer_url,
     const GURL& redirect_url,
@@ -86,14 +118,21 @@ bool IsValidWalletProviderRedirect(
     return false;
   }
 
-  std::string wallet_provider;
   const auto redirect_path_segments =
       base::SplitStringPiece(redirect_url.path(), "/", base::TRIM_WHITESPACE,
                              base::SPLIT_WANT_NONEMPTY);
-  if (!redirect_path_segments.empty()) {
-    wallet_provider = redirect_path_segments[0];
+
+  // Only allow HTTPS sources to redirect to `/<provider>/authorization` so an
+  // allowlisted origin cannot navigate to arbitrary chrome://rewards routes.
+  if (redirect_path_segments.size() != 2 ||
+      redirect_path_segments[1] != "authorization") {
+    LOG(ERROR) << referrer_url.host() << " was trying to redirect to "
+               << redirect_url.scheme() << "://" << redirect_url.host()
+               << redirect_url.path() << ", but it's not allowed.";
+    return false;
   }
 
+  const std::string wallet_provider(redirect_path_segments[0]);
   if (std::ranges::none_of(
           allowed_referrer_urls.contains(wallet_provider)
               ? allowed_referrer_urls.at(wallet_provider)
@@ -121,7 +160,9 @@ GURL TransformUrl(const GURL& url) {
                        : ""}));
 }
 
-void MaybeLoadRewardsURL(const GURL& redirect_url, WebContents* web_contents) {
+void MaybeLoadRewardsURL(const GURL& current_url,
+                         const GURL& redirect_url,
+                         WebContents* web_contents) {
   if (!web_contents) {
     return;
   }
@@ -163,7 +204,7 @@ void MaybeLoadRewardsURL(const GURL& redirect_url, WebContents* web_contents) {
   }()};
 
   if (const auto transformed_url = TransformUrl(redirect_url);
-      IsValidWalletProviderRedirect(web_contents->GetURL(), transformed_url,
+      IsValidWalletProviderRedirect(current_url, transformed_url,
                                     kAllowedReferrerUrls)) {
     base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
         FROM_HERE, base::BindOnce(
@@ -188,12 +229,19 @@ RewardsProtocolNavigationThrottle::MaybeRedirect() {
   }
 
   GURL original_url = navigation_handle()->GetURL();
-  if (original_url.SchemeIs("rewards")) {
-    MaybeLoadRewardsURL(original_url, web_contents);
-    return NavigationThrottle::CANCEL;
+  if (!original_url.SchemeIs("rewards")) {
+    return NavigationThrottle::PROCEED;
   }
 
-  return NavigationThrottle::PROCEED;
+  content::RenderFrameHost* main_frame = web_contents->GetPrimaryMainFrame();
+  if (main_frame && IsInitiatedByMainFrame(*navigation_handle(),
+                                           main_frame->GetGlobalFrameToken(),
+                                           main_frame->GetLastCommittedURL())) {
+    MaybeLoadRewardsURL(main_frame->GetLastCommittedURL(), original_url,
+                        web_contents);
+  }
+
+  return NavigationThrottle::CANCEL;
 }
 
 const char* RewardsProtocolNavigationThrottle::GetNameForLogging() {

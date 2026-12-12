@@ -130,6 +130,8 @@ source_set("unit_tests") {
     "//chrome/browser/profiles:profile",
     "//chrome/test:test_support",
     "//components/prefs",
+    "//content/public/browser",
+    "//content/public/common",
     "//content/test:test_support",
     "//testing/gtest",
     "//url",
