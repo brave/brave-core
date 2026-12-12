@@ -18,3 +18,14 @@ substitutions:
       function_name: TabView::UpdateColors
       code: |2-
         UpdateTreeToggleButton();
+
+  - description: |-
+      Reset an active pinned tab to its pinned URL when it's double-clicked,
+      consuming the event.
+    preempt_function_impl:
+      function_name: TabView::OnMousePressed
+      code: |2-
+        if (pinned_tab_reset::MaybeResetOnMousePressed(
+                const_cast<tabs::TabInterface*>(GetTabInterface()), event)) {
+          return true;
+        }

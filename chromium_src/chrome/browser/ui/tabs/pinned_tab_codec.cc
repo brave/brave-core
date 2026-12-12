@@ -5,7 +5,10 @@
 
 #include "chrome/browser/ui/tabs/pinned_tab_codec.h"
 
+#include <optional>
+
 #include "brave/components/containers/buildflags/buildflags.h"
+#include "url/gurl.h"
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
 #include "brave/browser/containers/container_specifier_utils.h"
@@ -29,6 +32,14 @@ bool IsWebPanelTab(BrowserWindowInterface* browser,
 
 }  // namespace sidebar
 
+namespace pinned_tab_reset {
+
+void MaybeEncodePinnedUrl(const content::WebContents* contents,
+                          base::Value& value);
+std::optional<GURL> MaybeDecodePinnedUrl(const base::Value& value);
+
+}  // namespace pinned_tab_reset
+
 namespace {
 
 bool BraveShouldSkipPinnedTab(BrowserWindowInterface* browser,
@@ -38,12 +49,20 @@ bool BraveShouldSkipPinnedTab(BrowserWindowInterface* browser,
 
 void BraveModifyEncodedPinnedTab(content::WebContents* web_contents,
                                  base::Value& value) {
+  pinned_tab_reset::MaybeEncodePinnedUrl(web_contents, value);
 #if BUILDFLAG(ENABLE_CONTAINERS)
   containers::SerializeContainerSpecifier(web_contents, value);
 #endif
 }
 
 void BraveModifyDecodedPinnedTab(const base::Value& value, StartupTab& tab) {
+  // With the feature on, the tab opens at the URL it was pinned with, rather
+  // than wherever it navigated to. BraveNavigateStartupTab() then records that
+  // URL on the tab it creates, as the first commit can be a redirect target or
+  // an error page.
+  if (const auto pinned_url = pinned_tab_reset::MaybeDecodePinnedUrl(value)) {
+    tab.url = *pinned_url;
+  }
 #if BUILDFLAG(ENABLE_CONTAINERS)
   containers::DeserializeContainerSpecifier(value, tab.container);
 #endif

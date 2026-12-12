@@ -18,7 +18,8 @@
 #include "base/memory/raw_ptr.h"
 #include "base/notreached.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
-#include "brave/browser/ui/tabs/public/shared_pinned_tab_exclusion_marker.h"
+#include "brave/browser/ui/tabs/public/shared_pinned_tab_utils.h"
+#include "brave/browser/ui/tabs/public/web_panel_marker.h"
 #include "brave/browser/ui/tabs/shared_pinned_tab_dummy_view.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_tabstrip.h"
@@ -63,8 +64,7 @@ class DummyContentsData
 
   void SynchronizeURL();
 
-  content::WebContents* dummy_contents() { return shared_contents_; }
-  content::WebContents* shared_contents() { return shared_contents_; }
+  content::WebContents* shared_contents() const { return shared_contents_; }
 
   void stop_propagation() { stop_propagation_ = true; }
   bool propagation_stopped() const { return stop_propagation_; }
@@ -201,6 +201,16 @@ void DummyContentsData::ShowDummyView() {
 WEB_CONTENTS_USER_DATA_KEY_IMPL(DummyContentsData);
 
 }  // namespace
+
+namespace brave_tabs {
+
+content::WebContents* GetSharedContentsForDummyContents(
+    const content::WebContents* contents) {
+  const auto* data = DummyContentsData::FromWebContents(contents);
+  return data ? data->shared_contents() : nullptr;
+}
+
+}  // namespace brave_tabs
 
 SharedPinnedTabService::SharedPinnedTabService(Profile* profile)
     : profile_(profile) {
@@ -421,7 +431,7 @@ void SharedPinnedTabService::OnTabPinnedStateChanged(tabs::TabHandle handle) {
 
   tabs::TabInterface* tab = handle.Get();
   CHECK(tab);
-  if (SharedPinnedTabExclusionMarker::FromWebContents(tab->GetContents())) {
+  if (WebPanelMarker::FromWebContents(tab->GetContents())) {
     return;
   }
 
@@ -555,8 +565,7 @@ void SharedPinnedTabService::OnTabAdded(
       continue;
     }
 
-    if (SharedPinnedTabExclusionMarker::FromWebContents(
-            contents_with_index.contents)) {
+    if (WebPanelMarker::FromWebContents(contents_with_index.contents)) {
       continue;
     }
 
@@ -591,8 +600,7 @@ void SharedPinnedTabService::OnTabMoved(TabStripModel* tab_strip_model,
                                         const TabStripModelChange::Move* move) {
   auto* moved_tab = tab_strip_model->GetTabAtIndex(move->to_index);
   if (!tab_strip_model->IsTabPinned(move->to_index) ||
-      SharedPinnedTabExclusionMarker::FromWebContents(
-          moved_tab->GetContents())) {
+      WebPanelMarker::FromWebContents(moved_tab->GetContents())) {
     return;
   }
 
@@ -879,8 +887,7 @@ void SharedPinnedTabService::SynchronizeNewBrowser(
 
   std::vector<PinnedTabData> new_pinned_tabs;
   for (auto i = 0; i < model->IndexOfFirstNonPinnedTab(); i++) {
-    if (SharedPinnedTabExclusionMarker::FromWebContents(
-            model->GetWebContentsAt(i))) {
+    if (WebPanelMarker::FromWebContents(model->GetWebContentsAt(i))) {
       continue;
     }
     new_pinned_tabs.push_back({.renderer_data = tabs::TabData::FromTabInterface(
@@ -936,8 +943,7 @@ void SharedPinnedTabService::SynchronizeNewBrowser(
   const auto offset = pinned_tab_data_.size();
   for (int i = ToRawIndex(model, static_cast<int>(offset));
        i < model->IndexOfFirstNonPinnedTab(); i++) {
-    if (SharedPinnedTabExclusionMarker::FromWebContents(
-            model->GetWebContentsAt(i))) {
+    if (WebPanelMarker::FromWebContents(model->GetWebContentsAt(i))) {
       continue;
     }
 
@@ -973,8 +979,7 @@ bool SharedPinnedTabService::IsTrackedContentsFor(
 std::optional<int> SharedPinnedTabService::FindExcludedPinnedIndex(
     TabStripModel* model) const {
   for (int i = 0; i < model->IndexOfFirstNonPinnedTab(); ++i) {
-    if (SharedPinnedTabExclusionMarker::FromWebContents(
-            model->GetWebContentsAt(i))) {
+    if (WebPanelMarker::FromWebContents(model->GetWebContentsAt(i))) {
       return i;
     }
   }
@@ -1010,8 +1015,7 @@ std::vector<int> SharedPinnedTabService::GetDisplayedCanonicalIndices(
     // displaying anything of ours any more.
     const int raw_index = model->GetIndexOfWebContents(contents);
     if (raw_index == TabStripModel::kNoTab || !model->IsTabPinned(raw_index) ||
-        SharedPinnedTabExclusionMarker::FromWebContents(
-            model->GetWebContentsAt(raw_index))) {
+        WebPanelMarker::FromWebContents(model->GetWebContentsAt(raw_index))) {
       return;
     }
 
