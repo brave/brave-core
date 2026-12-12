@@ -63,6 +63,10 @@ class RequestOTRComponentInstallerPolicy;
 #endif
 }  // namespace request_otr
 
+namespace new_user_features {
+class NewUserFeaturesManager;
+}  // namespace new_user_features
+
 namespace ntp_background_images {
 class NTPBackgroundImagesService;
 }  // namespace ntp_background_images
@@ -136,6 +140,8 @@ class BraveBrowserProcess {
   brave_vpn_connection_manager() = 0;
 #endif
   virtual misc_metrics::ProcessMiscMetrics* process_misc_metrics() = 0;
+  virtual new_user_features::NewUserFeaturesManager*
+  new_user_features_manager() = 0;
 };
 
 extern BraveBrowserProcess* g_brave_browser_process;

@@ -31,6 +31,7 @@ component("common") {
     "//brave/components/ai_chat/core/proto",
     "//brave/components/brave_domains",
     "//brave/components/constants",
+    "//brave/components/new_user_features",
     "//components/prefs",
     "//url",
   ]
@@ -104,6 +105,7 @@ source_set("unit_tests") {
     "//brave/components/ai_chat/core/common",
     "//brave/components/ai_chat/core/common/mojom",
     "//brave/components/ai_chat/core/proto",
+    "//brave/components/new_user_features",
     "//components/prefs:test_support",
     "//services/data_decoder/public/cpp",
     "//services/data_decoder/public/cpp:test_support",

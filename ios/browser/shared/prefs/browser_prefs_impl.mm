@@ -27,6 +27,7 @@
 #include "brave/components/decentralized_dns/core/utils.h"
 #include "brave/components/global_privacy_control/pref_names.h"
 #include "brave/components/l10n/common/prefs.h"
+#include "brave/components/new_user_features/pref_names.h"
 #include "brave/components/ntp_background_images/browser/ntp_background_images_service.h"
 #include "brave/components/ntp_background_images/common/view_counter_pref_registry.h"
 #include "brave/components/omnibox/browser/brave_omnibox_prefs.h"
@@ -145,7 +146,9 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
       RegisterLocalStatePrefsForMigration(registry);
   brave_l10n::RegisterLocalStatePrefsForMigration(registry);
   ai_chat::prefs::RegisterLocalStatePrefs(registry);
+  ai_chat::prefs::RegisterLocalStatePrefsForMigration(registry);
   ai_chat::AIChatMetrics::RegisterPrefs(registry);
+  new_user_features::prefs::RegisterLocalStatePrefs(registry);
   ntp_background_images::RegisterLocalStatePrefs(registry);
   brave_shields::RegisterShieldsP3ALocalPrefs(registry);
   brave_origin::RegisterLocalStatePrefs(registry);
@@ -191,6 +194,7 @@ void MigrateObsoleteLocalStatePrefs(PrefService* prefs) {
   ntp_background_images::NTPBackgroundImagesService::
       MigrateObsoleteLocalStatePrefs(prefs);
   brave_stats::MigrateObsoleteLocalStatePrefs(prefs);
+  ai_chat::prefs::MigrateObsoleteLocalStatePrefs(prefs);
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
   brave_wallet::MigrateObsoleteLocalStatePrefs(prefs);
 #endif

@@ -59,6 +59,10 @@ class RequestOTRComponentInstallerPolicy;
 #endif
 }  // namespace request_otr
 
+namespace new_user_features {
+class NewUserFeaturesManagerImpl;
+}  // namespace new_user_features
+
 namespace ntp_background_images {
 class NTPBackgroundImagesService;
 }  // namespace ntp_background_images
@@ -152,6 +156,8 @@ class BraveBrowserProcessImpl : public BraveBrowserProcess,
   brave_vpn::BraveVPNConnectionManager* brave_vpn_connection_manager() override;
 #endif
   misc_metrics::ProcessMiscMetrics* process_misc_metrics() override;
+  new_user_features::NewUserFeaturesManager* new_user_features_manager()
+      override;
 
  private:
   // BrowserProcessImpl overrides:
@@ -232,6 +238,9 @@ class BraveBrowserProcessImpl : public BraveBrowserProcess,
 #endif
 
   std::unique_ptr<misc_metrics::ProcessMiscMetrics> process_misc_metrics_;
+
+  std::unique_ptr<new_user_features::NewUserFeaturesManagerImpl>
+      new_user_features_manager_;
 
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_ANDROID)
   std::unique_ptr<DayZeroBrowserUIExptManager>
