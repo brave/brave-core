@@ -5,7 +5,7 @@
 
 #include "brave/components/brave_ads/core/internal/tabs/tab_util.h"
 
-#include <vector>
+#include <algorithm>
 
 #include "brave/components/brave_ads/core/internal/tabs/tab_info.h"
 #include "brave/components/brave_ads/core/public/common/url/url_util.h"
@@ -25,11 +25,11 @@ bool HasExtractedOrder(const TabInfo& tab) {
 
 bool ShouldClearExtractedOrder(bool does_exist,
                                const TabInfo& tab,
-                               const std::vector<GURL>& new_redirect_chain) {
+                               base::span<const GURL> new_redirect_chain) {
   // Independent of whether this is a new navigation, so back/forward cannot
   // leak an order value/ID into an unrelated conversion either.
   return does_exist && !tab.redirect_chain.empty() &&
-         tab.redirect_chain != new_redirect_chain &&
+         !std::ranges::equal(tab.redirect_chain, new_redirect_chain) &&
          !SameDomainOrHost(tab.redirect_chain.back(),
                            new_redirect_chain.back());
 }

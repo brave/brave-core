@@ -6,7 +6,7 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_ADS_CORE_INTERNAL_TABS_TAB_UTIL_H_
 #define BRAVE_COMPONENTS_BRAVE_ADS_CORE_INTERNAL_TABS_TAB_UTIL_H_
 
-#include <vector>
+#include "base/containers/span.h"
 
 class GURL;
 
@@ -20,7 +20,7 @@ bool HasExtractedOrder(const TabInfo& tab);
 
 bool ShouldClearExtractedOrder(bool does_exist,
                                const TabInfo& tab,
-                               const std::vector<GURL>& new_redirect_chain);
+                               base::span<const GURL> new_redirect_chain);
 
 }  // namespace brave_ads
 
