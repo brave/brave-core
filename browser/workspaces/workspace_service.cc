@@ -34,6 +34,7 @@
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
 #include "chrome/browser/ui/unload_controller.h"
+#include "chrome/browser/ui/waap/window_creation.h"
 #include "components/prefs/pref_service.h"
 #include "components/prefs/scoped_user_pref_update.h"
 #include "components/tabs/public/tab_interface.h"
@@ -440,7 +441,9 @@ BrowserWindowInterface* WorkspaceService::CreateWindowOver(
   // unmanaged window is the opposite case -- nothing here saves it, so it has
   // to stay tracked.
   params.omit_from_session_restore = kind == WindowKind::kWorkspace;
-  BrowserWindowInterface* window = CreateBrowserWindow(std::move(params));
+  BrowserWindowInterface* window =
+      waap::CreateBrowserWindowAndRecordCreationSource(
+          std::move(params), waap::NewWindowCreationSource::kNewEmptyWindow);
   if (!window) {
     return nullptr;
   }

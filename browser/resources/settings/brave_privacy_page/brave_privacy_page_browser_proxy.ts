@@ -31,6 +31,13 @@ export class BravePrivacyBrowserProxyImpl implements BravePrivacyBrowserProxy {
     chrome.send('setWindowsRecallDisabled', [disabled])
   }
 
+  static setInstance(obj: BravePrivacyBrowserProxy) {
+
+    instance = obj
+
+  }
+
+
   static getInstance(): BravePrivacyBrowserProxyImpl {
     return instance || (instance = new BravePrivacyBrowserProxyImpl())
   }

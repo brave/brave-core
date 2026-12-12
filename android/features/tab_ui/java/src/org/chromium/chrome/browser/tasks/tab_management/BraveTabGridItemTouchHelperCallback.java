@@ -11,10 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
-import org.chromium.chrome.browser.tabmodel.TabModel;
 import org.chromium.chrome.browser.tasks.tab_management.TabListMediator.TabListLayoutType;
-
-import java.util.function.Supplier;
 
 /**
  * Brave's {@link TabGridItemTouchHelperCallback}. Instantiated in place of the upstream class via a
@@ -28,7 +25,7 @@ public class BraveTabGridItemTouchHelperCallback extends TabGridItemTouchHelperC
             Context context,
             TabGroupCreationDialogManager tabGroupCreationDialogManager,
             TabListModel tabListModel,
-            Supplier<TabModel> currentTabModelSupplier,
+            TabModelLookup tabModelLookup,
             TabSwipeHandler tabSwipeHandler,
             @Nullable UngroupBarStatusHandler ungroupBarStatusHandler,
             String componentName,
@@ -38,7 +35,7 @@ public class BraveTabGridItemTouchHelperCallback extends TabGridItemTouchHelperC
                 context,
                 tabGroupCreationDialogManager,
                 tabListModel,
-                currentTabModelSupplier,
+                tabModelLookup,
                 tabSwipeHandler,
                 ungroupBarStatusHandler,
                 componentName,

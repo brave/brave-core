@@ -65,7 +65,11 @@ describe('updatePatches plaster detection', function () {
   })
 
   test('writes patches normally when no plaster filter is provided', async () => {
-    const errors = await updatePatches(repoPath, patchPath, [])
+    const { outdatedPlasterPaths: errors } = await updatePatches(
+      repoPath,
+      patchPath,
+      [],
+    )
     expect(errors).toEqual([])
     const patchFile = path.join(patchPath, sourceName + '.patch')
     expect(await fs.pathExists(patchFile)).toBe(true)
@@ -81,7 +85,7 @@ describe('updatePatches plaster detection', function () {
     const patchFile = path.join(patchPath, patchFilename)
     const before = await fs.readFile(patchFile, 'utf-8')
 
-    const errors = await updatePatches(
+    const { outdatedPlasterPaths: errors } = await updatePatches(
       repoPath,
       patchPath,
       [],
@@ -102,7 +106,7 @@ describe('updatePatches plaster detection', function () {
     const stale = 'this is not the right patch\n'
     await fs.writeFile(patchFile, stale)
 
-    const errors = await updatePatches(
+    const { outdatedPlasterPaths: errors } = await updatePatches(
       repoPath,
       patchPath,
       [],
@@ -134,7 +138,11 @@ describe('updatePatches plaster detection', function () {
     const patchFile = path.join(patchPath, sourceName + '.patch')
     await fs.writeFile(patchFile, 'stale\n')
 
-    const errors = await updatePatches(repoPath, patchPath, [])
+    const { outdatedPlasterPaths: errors } = await updatePatches(
+      repoPath,
+      patchPath,
+      [],
+    )
 
     expect(errors).toEqual([])
     const patch = await fs.readFile(patchFile, 'utf-8')
@@ -142,8 +150,26 @@ describe('updatePatches plaster detection', function () {
     expect(patch).toContain('-    []\n\\ No newline at end of file\n')
   })
 
+  test('reports the given files that are not modified', async () => {
+    const { unmatchedFiles } = await updatePatches(repoPath, patchPath, [
+      sourceName,
+      'front_end/missing.ts',
+    ])
+
+    expect(unmatchedFiles).toEqual(['front_end/missing.ts'])
+    expect(
+      await fs.pathExists(path.join(patchPath, sourceName + '.patch')),
+    ).toBe(true)
+  })
+
+  test('reports no unmatched files when updating everything', async () => {
+    const { unmatchedFiles } = await updatePatches(repoPath, patchPath, [])
+
+    expect(unmatchedFiles).toEqual([])
+  })
+
   test('reports an error when a plaster-managed patch is missing', async () => {
-    const errors = await updatePatches(
+    const { outdatedPlasterPaths: errors } = await updatePatches(
       repoPath,
       patchPath,
       [],

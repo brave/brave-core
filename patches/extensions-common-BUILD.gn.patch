@@ -1,8 +1,8 @@
 diff --git a/extensions/common/BUILD.gn b/extensions/common/BUILD.gn
-index 1131f2e2f32d05f0834782b1f2c33218fa54b0eb..eadca6343b2491c9f91c80bdc825b263584da2b2 100644
+index fb6132c9e859acfdfeb19bc28fa4ae0552b0e9a7..597e3ca005d6abfd17c760bf08e36cc6b3205975 100644
 --- a/extensions/common/BUILD.gn
 +++ b/extensions/common/BUILD.gn
-@@ -63,6 +63,7 @@ source_set("constants_impl") {
+@@ -64,6 +64,7 @@ source_set("constants_impl") {
      "//build:chromeos_buildflags",
      "//extensions/common:export_impl",
    ]

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/file_select_helper.cc b/chrome/browser/file_select_helper.cc
-index 64b6ee15772e13db046688ba26d12a2012a57d4d..f0348239592b3f924ebf599f80da3a794aeaf79f 100644
+index ab04e5bddcf98533bad5915ae26a9784626af953..be963c1eac5fdda77b77cb9598b481f845c5d7ce 100644
 --- a/chrome/browser/file_select_helper.cc
 +++ b/chrome/browser/file_select_helper.cc
-@@ -538,6 +538,11 @@ void FileSelectHelper::ContentAnalysisCompletionCallback(
+@@ -367,6 +367,11 @@ void FileSelectHelper::ConvertToFileChooserFileInfoList(
  
  void FileSelectHelper::NotifyListenerAndEnd(
      std::vector<blink::mojom::FileChooserFileInfoPtr> list) {
@@ -11,6 +11,6 @@ index 64b6ee15772e13db046688ba26d12a2012a57d4d..f0348239592b3f924ebf599f80da3a79
 +      base::BindOnce(&FileSelectHelper::NotifyListenerAndEnd, this))) {
 +    return;
 +  }
-   listener_->FileSelected(std::move(list), base_dir_, dialog_mode_);
-   listener_.reset();
- 
+   if (AbortIfWebContentsDestroyed()) {
+     return;
+   }

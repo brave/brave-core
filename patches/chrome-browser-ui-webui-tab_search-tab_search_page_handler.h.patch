@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui/tab_search/tab_search_page_handler.h b/chrome/browser/ui/webui/tab_search/tab_search_page_handler.h
-index 5cbfb903a5d3c825ba7069110a60b26c924cadb7..acc83e8f1f7ed4ebd3962957f7bd3a5e3db008fa 100644
+index bd814cf77ba831f963a0d6d16ffc963dfff92850..6b427cc9e4c2217f4754eb7657d63a7083ac48e5 100644
 --- a/chrome/browser/ui/webui/tab_search/tab_search_page_handler.h
 +++ b/chrome/browser/ui/webui/tab_search/tab_search_page_handler.h
 @@ -73,22 +73,22 @@ enum class TabSearchRecentlyClosedToggleAction {
@@ -30,7 +30,7 @@ index 5cbfb903a5d3c825ba7069110a60b26c924cadb7..acc83e8f1f7ed4ebd3962957f7bd3a5e
  
    // tab_search::mojom::PageHandler:
    void CloseTab(int32_t tab_id) override;
-@@ -131,6 +131,7 @@ class TabSearchPageHandler
+@@ -133,6 +133,7 @@ class TabSearchPageHandler
    void SetTimerForTesting(std::unique_ptr<base::RetainingOneShotTimer> timer);
  
   private:

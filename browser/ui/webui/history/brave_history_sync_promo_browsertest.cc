@@ -3,12 +3,10 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-#include "base/test/scoped_feature_list.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/common/webui_url_constants.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
-#include "components/sync/base/features.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
@@ -27,13 +25,6 @@ namespace {
 // browsing_history_handler.cc.yaml` makes that answer always false.
 class BraveHistorySyncPromoBrowserTest : public InProcessBrowserTest {
  public:
-  BraveHistorySyncPromoBrowserTest() {
-    // The page also gates the promo on this feature, enabled by default on
-    // desktop since 7ac98441fb0ba. Pinned on here so the test keeps proving the
-    // suppression rather than silently riding an upstream default.
-    feature_list_.InitAndEnableFeature(syncer::kUnoPhase2FollowUp);
-  }
-
   void NavigateToHistory() {
     ASSERT_TRUE(ui_test_utils::NavigateToURL(
         browser(), GURL(chrome::kChromeUIHistoryURL)));
@@ -84,9 +75,6 @@ class BraveHistorySyncPromoBrowserTest : public InProcessBrowserTest {
                "})")
         .ExtractBool();
   }
-
- private:
-  base::test::ScopedFeatureList feature_list_;
 };
 
 // A fresh test profile is signed out, which upstream reports as history sync

@@ -12,7 +12,7 @@ import android.view.View;
 
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
-import org.chromium.content_public.browser.SelectionMenuItem.ItemGroupOffset;
+import org.chromium.content_public.browser.selection.SelectionMenuItem.ItemGroupOffset;
 import org.chromium.ui.listmenu.ListItemType;
 import org.chromium.ui.listmenu.ListMenuItemProperties;
 import org.chromium.ui.listmenu.ListMenuSubmenuItemProperties;

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.h b/chrome/browser/extensions/api/settings_private/prefs_util.h
-index 819adc65556dfa622f8b6cf3dc3b7132bfc7b4d2..0863d2da1751576477b873d61cfb5b7bc1d9b1da 100644
+index ffe0ebf0f805aa50bd63c904cda1643188f7815a..ea072bf3b357fd0742c7534ca3f55ee4842ee02a 100644
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.h
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.h
 @@ -33,7 +33,7 @@ class PrefsUtil {

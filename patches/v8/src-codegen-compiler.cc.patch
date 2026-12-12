@@ -1,8 +1,8 @@
 diff --git a/src/codegen/compiler.cc b/src/codegen/compiler.cc
-index e88cc586587704bf684c8c390c14d387d1ba8ee8..b408690076d931dc566b2c583a7634ea7e802e84 100644
+index 6243dbf51f9371076c811ebd17d6de5d1cc7bbbd..f2efd63e08635fd4b71670da2ba261fc547d0d62 100644
 --- a/src/codegen/compiler.cc
 +++ b/src/codegen/compiler.cc
-@@ -3692,6 +3692,7 @@ MaybeDirectHandle<JSFunction> Compiler::GetFunctionFromEval(
+@@ -3717,6 +3717,7 @@ MaybeDirectHandle<JSFunction> Compiler::GetFunctionFromEval(
      }
    }
    CHECK(is_compiled_scope.is_compiled());

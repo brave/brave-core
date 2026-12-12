@@ -1,8 +1,8 @@
 diff --git a/components/affiliations/core/browser/affiliation_service_impl.cc b/components/affiliations/core/browser/affiliation_service_impl.cc
-index 0f5e74599c233f8e3a0e5761d86c70e16fafc815..89ff7503f4270bf2ff4a0ca01dc0ac7d552bd36b 100644
+index 37df1ea4fb25461f22b4636a4298741aaebdd137..39902696c9c400e5cc31696822a3ffe7ff22739d 100644
 --- a/components/affiliations/core/browser/affiliation_service_impl.cc
 +++ b/components/affiliations/core/browser/affiliation_service_impl.cc
-@@ -221,6 +221,9 @@ void AffiliationServiceImpl::Shutdown() {
+@@ -231,6 +231,9 @@ void AffiliationServiceImpl::Shutdown() {
  void AffiliationServiceImpl::FetchChangePasswordURL(
      const GURL& url,
      ChangePasswordUrlCallback callback) {
@@ -12,7 +12,7 @@ index 0f5e74599c233f8e3a0e5761d86c70e16fafc815..89ff7503f4270bf2ff4a0ca01dc0ac7d
    FacetURI facet_uri = ConvertGURLToFacet(url);
    if (!facet_uri.is_valid()) {
      base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
-@@ -265,6 +268,7 @@ void AffiliationServiceImpl::GetAffiliationsAndBranding(
+@@ -282,6 +285,7 @@ void AffiliationServiceImpl::GetAffiliationsAndBranding(
  
  void AffiliationServiceImpl::Prefetch(const FacetURI& facet_uri,
                                        const base::Time& keep_fresh_until) {
@@ -20,7 +20,7 @@ index 0f5e74599c233f8e3a0e5761d86c70e16fafc815..89ff7503f4270bf2ff4a0ca01dc0ac7d
    PostToBackend(&AffiliationBackend::Prefetch, facet_uri, keep_fresh_until);
  }
  
-@@ -341,6 +345,7 @@ void AffiliationServiceImpl::UpdateAffiliationsAndBranding(
+@@ -353,6 +357,7 @@ void AffiliationServiceImpl::UpdateAffiliationsAndBranding(
  
  void AffiliationServiceImpl::RegisterSource(
      std::unique_ptr<AffiliationSource> source) {

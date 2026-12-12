@@ -99,7 +99,7 @@ constexpr auto kCommandIcons =
         {IDC_COPY_URL, &kLeoLinkNormalIcon},
         {IDC_SEND_TAB_TO_SELF, &kLeoSmartphoneLaptopIcon},
         {IDC_QRCODE_GENERATOR, &kLeoQrCodeIcon},
-        {IDC_SHARING_HUB_SCREENSHOT, &kLeoScreenshotIcon},
+        {IDC_SCREENSHOT, &kLeoScreenshotIcon},
 
         // The `Reading list` submenu
         {IDC_READING_LIST_MENU_ADD_TAB, &kLeoReadingListAddIcon},

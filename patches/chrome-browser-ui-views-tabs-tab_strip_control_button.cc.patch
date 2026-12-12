@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/tab_strip_control_button.cc b/chrome/browser/ui/views/tabs/tab_strip_control_button.cc
-index 63bf7877069eede7d09821dd22204fcc223af685..34ed21df753086e1ebe3125f41cddd419e254986 100644
+index 3eedc591ed0b8e45273061b7817a3d20786f07da..6049e0714e5f2778f3bf8070e051527a142b649f 100644
 --- a/chrome/browser/ui/views/tabs/tab_strip_control_button.cc
 +++ b/chrome/browser/ui/views/tabs/tab_strip_control_button.cc
-@@ -34,7 +34,7 @@ class ControlButtonHighlightPathGenerator
+@@ -39,7 +39,7 @@ class ControlButtonHighlightPathGenerator
      : public views::HighlightPathGenerator {
   public:
    explicit ControlButtonHighlightPathGenerator(
@@ -11,7 +11,7 @@ index 63bf7877069eede7d09821dd22204fcc223af685..34ed21df753086e1ebe3125f41cddd41
        : control_button_(control_button) {}
  
    // HighlightPathGenerator:
-@@ -56,40 +56,40 @@ class ControlButtonHighlightPathGenerator
+@@ -61,40 +61,40 @@ class ControlButtonHighlightPathGenerator
    }
  
   private:
@@ -60,9 +60,9 @@ index 63bf7877069eede7d09821dd22204fcc223af685..34ed21df753086e1ebe3125f41cddd41
      BrowserWindowInterface* browser_window_interface,
      PressedCallback callback,
      const gfx::VectorIcon& icon,
-@@ -104,12 +104,12 @@ TabStripControlButton::TabStripControlButton(
-   SetImageCentered(true);
-   SetEventTargeter(std::make_unique<views::ViewTargeter>(this));
+@@ -111,12 +111,12 @@ TabStripControlButton::TabStripControlButton(
+   // Active/inactive frame appearance is handled via frame-scoped ColorIds.
+   SetAppearDisabledInInactiveWidget(false);
  
 -  foreground_frame_active_color_id_ = kColorTabForegroundInactiveFrameActive;
 +  foreground_frame_active_color_id_ = kColorNewTabButtonCRForegroundFrameActive;
@@ -76,7 +76,7 @@ index 63bf7877069eede7d09821dd22204fcc223af685..34ed21df753086e1ebe3125f41cddd41
  
    inkdrop_hover_frame_active_color_id_ = kColorTabStripControlButtonInkDrop;
    inkdrop_hover_frame_inactive_color_id_ =
-@@ -138,31 +138,31 @@ TabStripControlButton::TabStripControlButton(
+@@ -145,31 +145,31 @@ TabStripControlButton::TabStripControlButton(
    }
  }
  
@@ -113,7 +113,7 @@ index 63bf7877069eede7d09821dd22204fcc223af685..34ed21df753086e1ebe3125f41cddd41
      const ChromeColorIds new_color_id) {
    if (inkdrop_hover_frame_active_color_id_ == new_color_id &&
        inkdrop_hover_frame_inactive_color_id_ == new_color_id) {
-@@ -173,7 +173,7 @@ void TabStripControlButton::SetInkdropHoverColorId(
+@@ -180,7 +180,7 @@ void TabStripControlButton::SetInkdropHoverColorId(
    UpdateInkDrop();
  }
  
@@ -122,7 +122,7 @@ index 63bf7877069eede7d09821dd22204fcc223af685..34ed21df753086e1ebe3125f41cddd41
      const ChromeColorIds new_color_id) {
    if (inkdrop_ripple_frame_active_color_id_ == new_color_id &&
        inkdrop_ripple_frame_inactive_color_id_ == new_color_id) {
-@@ -184,12 +184,12 @@ void TabStripControlButton::SetInkdropRippleColorId(
+@@ -191,12 +191,12 @@ void TabStripControlButton::SetInkdropRippleColorId(
    UpdateInkDrop();
  }
  
@@ -137,8 +137,8 @@ index 63bf7877069eede7d09821dd22204fcc223af685..34ed21df753086e1ebe3125f41cddd41
    if (icon_->is_empty()) {
      return;
    }
-@@ -202,15 +202,15 @@ void TabStripControlButton::UpdateIcon() {
-   SetImageModel(views::Button::STATE_PRESSED, icon_image_model);
+@@ -221,15 +221,15 @@ void TabStripControlButton::UpdateIcon() {
+   SetImageModel(views::Button::STATE_DISABLED, disabled_icon_image_model);
  }
  
 -int TabStripControlButton::GetCornerRadius() const {
@@ -157,7 +157,7 @@ index 63bf7877069eede7d09821dd22204fcc223af685..34ed21df753086e1ebe3125f41cddd41
                                                     Edge edge) const {
    const int flat_corner_radius = GetFlatCornerRadius();
    if (fixed_flat_edge_ == edge) {
-@@ -223,13 +223,13 @@ float TabStripControlButton::GetScaledCornerRadius(float initial_radius,
+@@ -242,13 +242,13 @@ float TabStripControlButton::GetScaledCornerRadius(float initial_radius,
    }
  }
  
@@ -173,7 +173,7 @@ index 63bf7877069eede7d09821dd22204fcc223af685..34ed21df753086e1ebe3125f41cddd41
    flat_edge_factor_ = factor;
    UpdateBackground();
    // The ink drop doesn't automatically pick up on rounded corner changes, so
-@@ -239,23 +239,23 @@ void TabStripControlButton::SetFlatEdgeFactor(float factor) {
+@@ -258,23 +258,23 @@ void TabStripControlButton::SetFlatEdgeFactor(float factor) {
    views::InkDrop::Get(this)->GetInkDrop()->HostSizeChanged(size());
  }
  
@@ -202,7 +202,7 @@ index 63bf7877069eede7d09821dd22204fcc223af685..34ed21df753086e1ebe3125f41cddd41
    // Only subscribe to glass frame eligibility changes if this button's
    // background becomes transparent for glass frames.
    auto* const glass_frame_service = GlassFrameService::GetInstance();
-@@ -264,23 +264,23 @@ void TabStripControlButton::AddedToWidget() {
+@@ -283,23 +283,23 @@ void TabStripControlButton::AddedToWidget() {
          glass_frame_service->RegisterGlassFrameEligibilityChangedCallback(
              browser_window_interface_,
              base::BindRepeating(
@@ -230,7 +230,7 @@ index 63bf7877069eede7d09821dd22204fcc223af685..34ed21df753086e1ebe3125f41cddd41
    const bool extend_to_top = IsFrameCondensed();
  
    const SkScalar bottom_left_radius = GetLeftCornerRadius();
-@@ -312,7 +312,7 @@ bool TabStripControlButton::GetHitTestMask(SkPath* mask) const {
+@@ -331,7 +331,7 @@ bool TabStripControlButton::GetHitTestMask(SkPath* mask) const {
    return true;
  }
  
@@ -239,7 +239,7 @@ index 63bf7877069eede7d09821dd22204fcc223af685..34ed21df753086e1ebe3125f41cddd41
    label()->SetText(text);
    // Required for text to be visible on hover.
    // TODO(crbug.com/431015299): Fix text on hover and remove.
-@@ -322,19 +322,19 @@ void TabStripControlButton::SetText(std::u16string_view text) {
+@@ -341,19 +341,19 @@ void TabStripControlButton::SetText(std::u16string_view text) {
    label()->SetSubpixelRenderingEnabled(false);
  }
  
@@ -262,7 +262,7 @@ index 63bf7877069eede7d09821dd22204fcc223af685..34ed21df753086e1ebe3125f41cddd41
    const auto* const color_provider = GetColorProvider();
    if (!color_provider || !IsWidgetAlive()) {
      return;
-@@ -347,18 +347,18 @@ void TabStripControlButton::UpdateColors() {
+@@ -366,13 +366,13 @@ void TabStripControlButton::UpdateColors() {
    SchedulePaint();
  }
  
@@ -271,6 +271,15 @@ index 63bf7877069eede7d09821dd22204fcc223af685..34ed21df753086e1ebe3125f41cddd41
    LabelButton::NotifyClick(event);
    views::InkDrop::Get(this)->GetInkDrop()->AnimateToState(
        views::InkDropState::ACTION_TRIGGERED);
+ }
+ 
+-void TabStripControlButton::StateChanged(ButtonState old_state) {
++void TabStripControlButton_ChromiumImpl::StateChanged(ButtonState old_state) {
+   LabelButton::StateChanged(old_state);
+   auto* const ink_drop = views::InkDrop::Get(this);
+ 
+@@ -388,12 +388,12 @@ void TabStripControlButton::StateChanged(ButtonState old_state) {
+   }
  }
  
 -bool TabStripControlButton::IsFrameCondensed() const {
@@ -284,7 +293,7 @@ index 63bf7877069eede7d09821dd22204fcc223af685..34ed21df753086e1ebe3125f41cddd41
    const auto* const color_provider = GetColorProvider();
    if (!color_provider || !IsWidgetAlive()) {
      return;
-@@ -392,7 +392,7 @@ void TabStripControlButton::UpdateBackground() {
+@@ -427,7 +427,7 @@ void TabStripControlButton::UpdateBackground() {
    }
  }
  
@@ -293,7 +302,7 @@ index 63bf7877069eede7d09821dd22204fcc223af685..34ed21df753086e1ebe3125f41cddd41
    const auto* const color_provider = GetColorProvider();
    if (!color_provider || !IsWidgetAlive()) {
      return;
-@@ -410,16 +410,16 @@ void TabStripControlButton::UpdateInkDrop() {
+@@ -445,16 +445,16 @@ void TabStripControlButton::UpdateInkDrop() {
    }
  }
  
@@ -313,7 +322,7 @@ index 63bf7877069eede7d09821dd22204fcc223af685..34ed21df753086e1ebe3125f41cddd41
    BrowserView* const browser_view =
        BrowserView::GetBrowserViewForBrowser(browser_window_interface_);
    // 'browser_view' can be null during startup before the BrowserView is added
-@@ -431,5 +431,5 @@ BrowserFrameView* TabStripControlButton::GetBrowserFrameView() const {
+@@ -466,5 +466,5 @@ BrowserFrameView* TabStripControlButton::GetBrowserFrameView() const {
    return browser_view->browser_widget()->GetFrameView();
  }
  

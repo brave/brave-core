@@ -52,8 +52,7 @@ bool SystemNotificationsEnabled(Profile* profile) {
     }
   }
 #endif  // BUILDFLAG(IS_LINUX)
-  return base::FeatureList::IsEnabled(features::kNativeNotifications) &&
-         base::FeatureList::IsEnabled(features::kSystemNotifications);
+  return base::FeatureList::IsEnabled(features::kNativeNotifications);
 #endif  // BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_ANDROID)
 }
 

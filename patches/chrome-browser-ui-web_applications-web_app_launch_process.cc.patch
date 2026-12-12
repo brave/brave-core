@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/web_applications/web_app_launch_process.cc b/chrome/browser/ui/web_applications/web_app_launch_process.cc
-index 4a13dfad7fcf566b6df534b93eefc40c3a761562..935bb669960df6235e5b117125889c0cf0f1dd43 100644
+index 7e4e34e628c3308311dc19d20cb6e748993717fc..ad77647e5551b2aad4f31c3dcae7d6e224f93a1a 100644
 --- a/chrome/browser/ui/web_applications/web_app_launch_process.cc
 +++ b/chrome/browser/ui/web_applications/web_app_launch_process.cc
-@@ -420,8 +420,7 @@ content::WebContents* WebAppLaunchProcess::Run() {
+@@ -423,8 +423,7 @@ content::WebContents* WebAppLaunchProcess::Run() {
  
    nav_params.web_app_navigation_data->SetLaunchParams(std::move(launch_params));
    nav_params.web_app_navigation_data->SetLaunchSource(params_->launch_source);

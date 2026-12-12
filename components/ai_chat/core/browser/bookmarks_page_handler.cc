@@ -58,10 +58,7 @@ std::vector<mojom::BookmarkPtr> BookmarksPageHandler::GetAllBookmarks() {
     frontier.pop_back();
 
     if (node->is_folder()) {
-      auto& children = node->children();
-      std::ranges::transform(children.begin(), children.end(),
-                             std::back_inserter(frontier),
-                             [](const auto& c) { return c.get(); });
+      std::ranges::copy(node->children(), std::back_inserter(frontier));
     } else {
       bookmarks.push_back(ToMojoBookmark(node));
     }

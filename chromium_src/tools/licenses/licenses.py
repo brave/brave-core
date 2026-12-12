@@ -140,7 +140,6 @@ def AddBraveCredits(
             os.path.join('brave', 'third_party', 'ffmpeg'),
             os.path.join('brave', 'third_party', 'libaddressinput'),
             os.path.join('brave', 'patches', 'third_party'),
-            os.path.join('brave', 'third_party', 'polymer'),
             os.path.join('brave', 'third_party', 'lit'),
             os.path.join('brave', 'third_party', 'devtools-frontend'),
             # Dependencies that are already in brave-core, and whose notices

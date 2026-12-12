@@ -1,5 +1,5 @@
 diff --git a/chrome/renderer/chrome_content_renderer_client.cc b/chrome/renderer/chrome_content_renderer_client.cc
-index 47833d707e822dc4f0f13dbbc77cc4a93f9458f7..f74cbff1871b65167e3e2896d5f24ecc653a5a19 100644
+index 27bdc9f8241a9549f1fc5756251e3ad7b0e76339..0ee71f14875aee1687f47fb8fe32b3e8365e6cf4 100644
 --- a/chrome/renderer/chrome_content_renderer_client.cc
 +++ b/chrome/renderer/chrome_content_renderer_client.cc
 @@ -30,6 +30,7 @@
@@ -10,7 +10,7 @@ index 47833d707e822dc4f0f13dbbc77cc4a93f9458f7..f74cbff1871b65167e3e2896d5f24ecc
  #include "build/branding_buildflags.h"
  #include "build/build_config.h"
  #include "chrome/common/buildflags.h"
-@@ -428,7 +429,9 @@ ChromeContentRendererClient::ChromeContentRendererClient(
+@@ -426,7 +427,9 @@ ChromeContentRendererClient::ChromeContentRendererClient(
  #endif
  }
  
@@ -21,7 +21,7 @@ index 47833d707e822dc4f0f13dbbc77cc4a93f9458f7..f74cbff1871b65167e3e2896d5f24ecc
  
  void ChromeContentRendererClient::RenderThreadStarted() {
    RenderThread* thread = RenderThread::Get();
-@@ -690,7 +693,7 @@ void ChromeContentRendererClient::RenderFrameCreated(
+@@ -688,7 +691,7 @@ void ChromeContentRendererClient::RenderFrameCreated(
        extensions::ExtensionsRendererClient::Get()->dispatcher());
  #endif
    content_settings::ContentSettingsAgentImpl* content_settings =
@@ -30,7 +30,7 @@ index 47833d707e822dc4f0f13dbbc77cc4a93f9458f7..f74cbff1871b65167e3e2896d5f24ecc
            render_frame, std::move(content_settings_delegate));
    if (chrome_observer_.get()) {
      if (chrome_observer_->content_settings_manager()) {
-@@ -770,7 +773,7 @@ void ChromeContentRendererClient::RenderFrameCreated(
+@@ -768,7 +771,7 @@ void ChromeContentRendererClient::RenderFrameCreated(
    if (web_distiller::ShouldStartDistillabilityService()) {
      // Create DistillabilityAgent to send distillability updates to
      // DistillabilityDriver in the browser process.

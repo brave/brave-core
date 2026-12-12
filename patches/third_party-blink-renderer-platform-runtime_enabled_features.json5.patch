@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e5790605c 100644
+index 322916144b488327ca688ea2d2d4eb8a0d3718a2..709e6548138f48b3295b19000dd3c259882ac99f 100644
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
 @@ -185,6 +185,14 @@
@@ -17,7 +17,7 @@ index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e
      // browser_process_read_access indicates the runtime feature state should be
      // readable in the browserprocess via RuntimeFeatureStateReadContext.
      // TODO(crbug.com/1377000): this feature does not support origin trial
-@@ -359,6 +367,8 @@
+@@ -354,6 +362,8 @@
      },
      {
        name: "AIDecisionModelAPI",
@@ -26,7 +26,7 @@ index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e
        status: {
          "Win": "experimental",
          "Mac": "experimental",
-@@ -369,6 +379,8 @@
+@@ -364,6 +374,8 @@
      },
      {
        name: "AIDecisionModelAPIForWorkers",
@@ -35,7 +35,7 @@ index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e
        status: "test",
      },
      {
-@@ -383,7 +395,8 @@
+@@ -378,7 +390,8 @@
        origin_trial_feature_name: "AISemanticEmbedderAPI",
        origin_trial_os: ["win", "mac", "linux", "chromeos"],
        origin_trial_allows_third_party: true,
@@ -45,7 +45,7 @@ index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e
        copied_from_base_feature_if: "overridden",
      },
      {
-@@ -506,6 +519,8 @@
+@@ -508,6 +521,8 @@
      },
      {
        name: "AIPromptAPI",
@@ -54,7 +54,7 @@ index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e
        public: true,
        status: {
          "Win": "stable",
-@@ -533,6 +548,8 @@
+@@ -535,6 +550,8 @@
      },
      {
        name: "AIPromptAPIMultimodalInput",
@@ -63,7 +63,7 @@ index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e
        status: {
          "Win": "stable",
          "Mac": "stable",
-@@ -599,7 +616,8 @@
+@@ -601,7 +618,8 @@
        origin_trial_feature_name: "AIProofreaderAPI",
        origin_trial_os: ["win", "mac", "linux", "chromeos"],
        origin_trial_allows_third_party: true,
@@ -73,7 +73,7 @@ index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e
        copied_from_base_feature_if: "overridden",
      },
      {
-@@ -614,7 +632,8 @@
+@@ -616,7 +634,8 @@
        origin_trial_feature_name: "AIRewriterAPI",
        origin_trial_os: ["win", "mac", "linux", "chromeos"],
        origin_trial_allows_third_party: true,
@@ -83,7 +83,7 @@ index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e
        copied_from_base_feature_if: "overridden",
      },
      {
-@@ -623,6 +642,8 @@
+@@ -625,6 +644,8 @@
      },
      {
        name: "AISummarizationAPI",
@@ -92,7 +92,7 @@ index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e
        status: {
          "Win": "stable",
          "Mac": "stable",
-@@ -657,7 +678,8 @@
+@@ -659,7 +680,8 @@
        origin_trial_feature_name: "AIWriterAPI",
        origin_trial_os: ["win", "mac", "linux", "chromeos"],
        origin_trial_allows_third_party: true,
@@ -102,7 +102,7 @@ index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e
        copied_from_base_feature_if: "overridden",
      },
      {
-@@ -793,6 +815,8 @@
+@@ -802,6 +824,8 @@
      {
        // Gates the returned accuracyMode parameter upon permissions.query({name: "geolocation"})
        name: "ApproximateGeolocationPermissionAccuracyMode",
@@ -111,7 +111,7 @@ index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e
        depends_on: ["ApproximateGeolocationPermission"],
      },
      {
-@@ -1639,6 +1663,8 @@
+@@ -1645,6 +1669,8 @@
        // https://github.com/WICG/controlled-frame/blob/main/README.md for more
        // info.
        name: "ControlledFrame",
@@ -120,7 +120,7 @@ index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e
        public: true,
        status: "stable",
      },
-@@ -3157,6 +3183,8 @@
+@@ -3216,6 +3242,8 @@
      },
      {
        name: "ExtensionScriptTagging",
@@ -129,7 +129,7 @@ index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e
        public: true,
        status: "stable",
        base_feature: "ExtensionScriptTagging",
-@@ -3290,7 +3318,9 @@
+@@ -3349,7 +3377,9 @@
      },
      {
        name: "FencedFrames",
@@ -140,7 +140,7 @@ index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e
        // This helps enable and expose the <fencedframe> element, but note that
        // blink::features::kFencedFrames must be enabled as well, as we require
        // the support of the browser process to fully enable the feature.
-@@ -3383,6 +3413,7 @@
+@@ -3448,6 +3478,7 @@
      {
        // In-development features for the File System Access API.
        name: "FileSystemAccessAPIExperimental",
@@ -148,7 +148,7 @@ index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e
        status: "experimental",
      },
      {
-@@ -3397,6 +3428,7 @@
+@@ -3462,6 +3493,7 @@
      {
        // Non-OPFS File System Access API.
        name: "FileSystemAccessLocal",
@@ -156,7 +156,16 @@ index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e
        status: {"default": "stable"},
      },
      {
-@@ -4255,6 +4287,8 @@
+@@ -3913,6 +3945,8 @@
+     {
+       // Gates the navigator.globalPrivacyControl JavaScript API.
+       name: "GlobalPrivacyControlApi",
++      brave_base_feature_overridden: true,
++      base_feature_status: "disabled",
+       status: "stable",
+     },
+     {
+@@ -4386,6 +4420,8 @@
      {
        // https://chromestatus.com/feature/5152834368700416
        name: "InstallElement",
@@ -165,7 +174,7 @@ index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e
        status: {
          "Android": "",
          "iOS": "",
-@@ -4360,7 +4394,8 @@
+@@ -4491,7 +4527,8 @@
          "Android": "stable",
          "default": "",
        },
@@ -175,7 +184,7 @@ index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e
        copied_from_base_feature_if: "overridden",
      },
      {
-@@ -5554,6 +5589,8 @@
+@@ -5782,6 +5819,8 @@
        //
        // It also has some feature params defined throughout the codebase.
        name: "Prerender2",
@@ -184,7 +193,7 @@ index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e
        status: "stable",
      },
      {
-@@ -5631,11 +5668,15 @@
+@@ -5855,11 +5894,15 @@
      },
      {
        name: "ProfilerAPI",
@@ -200,7 +209,7 @@ index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e
        origin_trial_feature_name: "JSSelfProfilingInDedicatedWorker",
        status: "experimental",
      },
-@@ -5767,6 +5808,8 @@
+@@ -5986,6 +6029,8 @@
      // but we still keep this flag for future phase tests.
      {
        name: "ReduceUserAgentMinorVersion",
@@ -209,8 +218,8 @@ index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e
        status: "stable",
      },
      {
-@@ -7518,7 +7561,8 @@
-         "ChromeOS": "stable",
+@@ -7787,7 +7832,8 @@
+         "Android": "stable",
          "default": "",
        },
 -      base_feature_status: "enabled",
@@ -219,7 +228,7 @@ index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e
        copied_from_base_feature_if: "overridden",
      },
      {
-@@ -7706,6 +7750,8 @@
+@@ -7975,6 +8021,8 @@
      },
      {
        name: "UserMediaElement",
@@ -228,7 +237,7 @@ index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e
        status: "stable",
        public: true,
      },
-@@ -7852,6 +7898,8 @@
+@@ -8121,6 +8169,8 @@
      {
        // https://chromestatus.com/feature/5183481574850560
        name: "WebAppInstallation",
@@ -237,7 +246,7 @@ index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e
        status: {
          "Android": "",
          "iOS": "",
-@@ -8187,6 +8235,7 @@
+@@ -8456,6 +8506,7 @@
        origin_trial_feature_name: "WebMCP",
        origin_trial_allows_third_party: true,
        public: true,
@@ -245,16 +254,16 @@ index 78e3643215c4add1244eaca0f0b5014dec1ae5e4..0ddf5824a6c51597bc072378047d6f1e
        base_feature_status: "enabled",
        copied_from_base_feature_if: "overridden",
        // Note that `depends_on` isn't supported by origin trials.
-@@ -8195,7 +8244,7 @@
-         "WebMCPDeclarativeFileInput",
-         "WebMCPFormAssociatedCustomElements"
+@@ -8465,7 +8516,7 @@
+         "WebMCPFormAssociatedCustomElements",
+         "WebMCPv2"
        ],
 -      status: "experimental",
 +      status: "stable",
      },
      {
        name: "WebMCPContinuations",
-@@ -8655,5 +8704,10 @@
+@@ -8931,5 +8982,10 @@
        // crbug.com/435623334.
        name: "XSLTSpecialTrial",
      },

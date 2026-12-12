@@ -1,5 +1,5 @@
 diff --git a/content/browser/BUILD.gn b/content/browser/BUILD.gn
-index ff9bdd1d9aa5b9fbe04893c945c50a4265ab7931..d94dd2221bfb9009cfcebc84ec6369ef9b736f38 100644
+index b74f36127e95dfa13d42e707e24fa7034e7934bb..05f93a4dbf1ae45d09aa26def0af104e12c27698 100644
 --- a/content/browser/BUILD.gn
 +++ b/content/browser/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index ff9bdd1d9aa5b9fbe04893c945c50a4265ab7931..d94dd2221bfb9009cfcebc84ec6369ef
  import("//base/allocator/partition_allocator/partition_alloc.gni")
  import("//build/buildflag_header.gni")
  import("//build/config/compiler/pgo/pgo.gni")
-@@ -394,6 +395,7 @@ source_set("browser") {
+@@ -395,6 +396,7 @@ source_set("browser") {
      "//v8",
      "//v8:v8_version",
    ]
@@ -18,7 +18,7 @@ index ff9bdd1d9aa5b9fbe04893c945c50a4265ab7931..d94dd2221bfb9009cfcebc84ec6369ef
  
    public_deps = [
      "//base",
-@@ -2410,6 +2412,7 @@ source_set("browser") {
+@@ -2425,6 +2427,7 @@ source_set("browser") {
      "worker_host/worker_util.cc",
      "worker_host/worker_util.h",
    ]
@@ -26,7 +26,7 @@ index ff9bdd1d9aa5b9fbe04893c945c50a4265ab7931..d94dd2221bfb9009cfcebc84ec6369ef
  
    if (is_android) {
      sources += [
-@@ -3681,6 +3684,7 @@ group("for_content_tests") {
+@@ -3699,6 +3702,7 @@ group("for_content_tests") {
      "//content/test/*",
      "//content/web_test:web_test_browser",
    ]

@@ -1,8 +1,8 @@
 diff --git a/components/content_settings/browser/page_specific_content_settings.cc b/components/content_settings/browser/page_specific_content_settings.cc
-index f78d045586f562b0e30954ed19bdae785a9600de..49280789191a01f42d550af129794be56e93ad02 100644
+index 68ac2fa018e5210e9fe7987b9f7530062cc19174..e783b91b610cb44222a7d1d5b254d416a9cf448f 100644
 --- a/components/content_settings/browser/page_specific_content_settings.cc
 +++ b/components/content_settings/browser/page_specific_content_settings.cc
-@@ -911,6 +911,7 @@ bool PageSpecificContentSettings::IsContentBlocked(
+@@ -978,6 +978,7 @@ bool PageSpecificContentSettings::IsContentBlocked(
        content_type == ContentSettingsType::ADS ||
        content_type == ContentSettingsType::SOUND ||
        content_type == ContentSettingsType::CLIPBOARD_READ_WRITE ||
@@ -10,7 +10,7 @@ index f78d045586f562b0e30954ed19bdae785a9600de..49280789191a01f42d550af129794be5
        content_type == ContentSettingsType::SENSORS ||
        content_type == ContentSettingsType::GEOLOCATION ||
        content_type == ContentSettingsType::GEOLOCATION_WITH_OPTIONS ||
-@@ -941,6 +942,7 @@ bool PageSpecificContentSettings::IsContentAllowed(
+@@ -1008,6 +1009,7 @@ bool PageSpecificContentSettings::IsContentAllowed(
        content_type != ContentSettingsType::MEDIASTREAM_CAMERA &&
        content_type != ContentSettingsType::MIDI_SYSEX &&
        content_type != ContentSettingsType::CLIPBOARD_READ_WRITE &&

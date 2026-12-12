@@ -3,7 +3,11 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { assert, assertNotReached } from '//resources/js/assert.js'
+import {
+  assert,
+  assertNotReached,
+  assertNotReachedCase,
+} from '//resources/js/assert.js'
 import { CrLitElement } from '//resources/lit/v3_0/lit.rollup.js'
 
 import {
@@ -66,10 +70,12 @@ export class BraveAccountCredentialsDialogElement extends CrLitElement {
             case LoggedOutVerificationIntent.kResetPassword:
               await this.resetPassword()
               break
-            default:
+            case LoggedOutVerificationIntent.kRegistration:
               // kRegistration never arrives with a verification - that's the
               // registration path above, which has no verification at all.
               assertNotReached(`Unexpected intent: ${intent}!`)
+            default:
+              assertNotReachedCase(intent)
           }
           break
         }
@@ -80,7 +86,7 @@ export class BraveAccountCredentialsDialogElement extends CrLitElement {
               await this.changePassword()
               break
             default:
-              assertNotReached(`Unexpected intent: ${intent}!`)
+              assertNotReachedCase(intent)
           }
           break
         }

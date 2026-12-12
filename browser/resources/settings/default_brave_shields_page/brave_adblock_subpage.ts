@@ -6,17 +6,12 @@
 import './components/brave_adblock_editor.js'
 import './components/brave_adblock_scriptlet_list.js'
 import './components/brave_adblock_subscribe_dropdown.js'
+import 'chrome://resources/brave/leo.bundle.js'
 
-import {PrefServiceObserverMixin} from '../pref_service_observer_mixin.js'
-import {I18nMixin} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import type {
-  DomRepeatEvent
-} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
-import {
-  PolymerElement
-} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
-
-import {BaseMixin} from '../base_mixin.js'
+import {PrefServiceObserverMixinLit} from '/shared/settings/prefs2/pref_service_observer_mixin_lit.js'
+import {I18nMixinLit} from 'chrome://resources/cr_elements/i18n_mixin_lit.js'
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js'
+import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js'
 
 import {
   BraveAdblockBrowserProxy,
@@ -26,58 +21,55 @@ import {
   SubscriptionInfo
 } from './brave_adblock_browser_proxy.js'
 
-import {SettingsViewMixin} from '../settings_page/settings_view_mixin.js';
+import {SettingsViewMixinLit} from '../settings_page/settings_view_mixin_lit.js'
 
-import {getTemplate} from './brave_adblock_subpage.html.js'
+import {getCss} from './brave_adblock_subpage.css.js'
+import {getHtml} from './brave_adblock_subpage.html.js'
 
-import {loadTimeData} from '../i18n_setup.js'
+const AdblockSubpageElementBase = SettingsViewMixinLit(
+  PrefServiceObserverMixinLit(I18nMixinLit(CrLitElement)))
 
-const AdBlockSubpageBase = SettingsViewMixin(
-  PrefServiceObserverMixin(I18nMixin(BaseMixin(PolymerElement))))
-
-class AdBlockSubpage extends AdBlockSubpageBase {
+export class AdblockSubpageElement extends AdblockSubpageElementBase {
   static get is() {
     return 'adblock-subpage'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
-      filterList_: Array,
-      subscriptionList_: Array,
-      customFilters_: String,
-      subscribeUrl_: String,
-      listsUpdatingState_: String,
-      hasListExpanded_: {
-        type: Boolean,
-        value: false
-      },
-      shouldShowCustomFilters_: Boolean,
-      shouldShowCustomScriptlets_: Boolean,
-      customScriptlets_: Array,
-      developerModePref_: Object
+      filterList_: {type: Array},
+      filterListTitle_: {type: String},
+      subscriptionList_: {type: Array},
+      customFilters_: {type: String},
+      subscribeUrl_: {type: String},
+      listsUpdatingState_: {type: String},
+      hasListExpanded_: {type: Boolean},
+      shouldShowCustomFilters_: {type: Boolean},
+      shouldShowCustomScriptlets_: {type: Boolean},
+      customScriptlets_: {type: Array},
+      developerModePref_: {type: Object}
     }
   }
 
-  static get observers() {
-    return [
-      'updateState_(developerModePref_.value, customFilters_, customScriptlets_)'
-    ]
-  }
-
-  private declare filterList_: FilterList[]
-  private declare subscriptionList_: SubscriptionInfo[]
-  private declare customFilters_: string
-  private declare subscribeUrl_: string
-  private declare listsUpdatingState_: string
-  private declare hasListExpanded_: boolean
-  private declare shouldShowCustomFilters_: boolean
-  private declare shouldShowCustomScriptlets_: boolean
-  private declare customScriptlets_: Scriptlet[]
-  private declare developerModePref_: chrome.settingsPrivate.PrefObject<boolean>
+  accessor filterList_: FilterList[] = []
+  accessor filterListTitle_: string = ''
+  protected accessor subscriptionList_: SubscriptionInfo[] = []
+  accessor customFilters_: string|undefined
+  protected accessor subscribeUrl_: string = ''
+  protected accessor listsUpdatingState_: string = ''
+  protected accessor hasListExpanded_: boolean = false
+  protected accessor shouldShowCustomFilters_: boolean = false
+  protected accessor shouldShowCustomScriptlets_: boolean = false
+  accessor customScriptlets_: Scriptlet[]|undefined
+  accessor developerModePref_:
+    chrome.settingsPrivate.PrefObject<boolean>|undefined
 
   private browserProxy_: BraveAdblockBrowserProxy =
     BraveAdblockBrowserProxyImpl.getInstance()
@@ -88,10 +80,22 @@ class AdBlockSubpage extends AdBlockSubpageBase {
     this.mirrorPref('brave.ad_block.developer_mode', 'developerModePref_')
   }
 
-  override ready() {
-    super.ready()
+  override willUpdate(changedProperties: PropertyValues<this>) {
+    super.willUpdate(changedProperties)
 
-    this.listsUpdatingState_ = ''
+    if (changedProperties.has('developerModePref_') ||
+        changedProperties.has('customFilters_') ||
+        changedProperties.has('customScriptlets_')) {
+      this.updateState_()
+    }
+
+    if (changedProperties.has('filterListTitle_')) {
+      this.hasListExpanded_ = !!this.filterListTitle_
+    }
+  }
+
+  override firstUpdated(changedProperties: PropertyValues<this>) {
+    super.firstUpdated(changedProperties)
 
     this.browserProxy_.getRegionalLists().then(value => {
       this.filterList_ = value
@@ -129,11 +133,11 @@ class AdBlockSubpage extends AdBlockSubpageBase {
     )
   }
 
-  private updateState_(
-    devMode: boolean,
-    customFilters: string,
-    customScriptlets: Scriptlet[]
-  ) {
+  private updateState_() {
+    const devMode = this.developerModePref_?.value
+    const customFilters = this.customFilters_
+    const customScriptlets = this.customScriptlets_
+
     this.shouldShowCustomScriptlets_ =
       devMode !== undefined &&
       customScriptlets !== undefined &&
@@ -145,13 +149,34 @@ class AdBlockSubpage extends AdBlockSubpageBase {
       (customFilters.trim().length > 0 || devMode)
   }
 
-  private handleShowList_() {
+  protected onFilterListTitleValueChanged_(e: CustomEvent<{value: string}>) {
+    this.filterListTitle_ = e.detail.value
+  }
+
+  private matchesFilterListTitle_(item: FilterList) {
+    if (!this.filterListTitle_) {
+      return true
+    }
+
+    const title = this.filterListTitle_.toLowerCase()
+    return item.title?.toLowerCase().includes(title) ||
+           item.desc?.toLowerCase().includes(title)
+  }
+
+  // Keeps each list's index in the full list, which the change handler uses.
+  protected getMatchingFilterLists_() {
+    return this.filterList_
+        .map((item, index) => ({item, index}))
+        .filter(({item}) => this.matchesFilterListTitle_(item))
+  }
+
+  protected onShowListClick_() {
     if (!this.hasListExpanded_) {
       this.hasListExpanded_ = true
     }
   }
 
-  private handleUpdateLists_() {
+  protected onUpdateListsClick_() {
     if (this.listsUpdatingState_ === 'updating') {
       return
     }
@@ -165,40 +190,39 @@ class AdBlockSubpage extends AdBlockSubpageBase {
     })
   }
 
-  private searchListBy_(title: string) {
-    if (!title) {
-      this.hasListExpanded_ = false
-      return null
-    }
-
-    return (item: FilterList) => {
-      this.hasListExpanded_ = true
-      title = title.toLowerCase()
-      return (item.title?.toLowerCase().includes(title) ||
-              item.desc?.toLowerCase().includes(title))
-    }
-  }
-
-  private handleFilterListItemToggle_(e: DomRepeatEvent<FilterList>) {
-    const filterList = e.model.item
+  protected onFilterListItemChange_(e: Event) {
+    const target = e.currentTarget as HTMLElement & {checked: boolean}
+    const filterList = this.filterList_[Number(target.dataset['index'])]!
+    filterList.enabled = target.checked
+    this.filterList_ = [...this.filterList_]
     this.browserProxy_.enableFilterList(filterList.uuid, filterList.enabled)
   }
 
-  private handleSubscribeUrlItemItemToggle_(
-    e: DomRepeatEvent<SubscriptionInfo>)
-  {
-    const subscriptionInfo = e.model.item
+  protected onSubscribeUrlItemChange_(e: Event) {
+    const target = e.currentTarget as HTMLElement & {checked: boolean}
+    const subscriptionInfo =
+      this.subscriptionList_[Number(target.dataset['index'])]!
+    subscriptionInfo.enabled = target.checked
+    this.subscriptionList_ = [...this.subscriptionList_]
     this.browserProxy_.setSubscriptionEnabled(
       subscriptionInfo.subscription_url, subscriptionInfo.enabled)
   }
 
-  private onKeyUp_(e: KeyboardEvent) {
+  protected onSubscribeUrlValueChanged_(e: CustomEvent<{value: string}>) {
+    this.subscribeUrl_ = e.detail.value
+  }
+
+  protected onSubscribeUrlKeyup_(e: KeyboardEvent) {
     if (e.keyCode === 13) {
-      this.handleSubmitUrl_()
+      this.submitUrl_()
     }
   }
 
-  private handleSubmitUrl_() {
+  protected onSubmitUrlClick_() {
+    this.submitUrl_()
+  }
+
+  private submitUrl_() {
     const url = this.subscribeUrl_.trim()
     if (!url) return
 
@@ -206,46 +230,58 @@ class AdBlockSubpage extends AdBlockSubpageBase {
     this.subscribeUrl_ = ''
   }
 
-  private handleSave_(e: CustomEvent) {
+  protected onCustomFiltersValueChanged_(e: CustomEvent<{value: string}>) {
+    this.customFilters_ = e.detail.value
+  }
+
+  protected onCustomFiltersSave_(e: CustomEvent<{value: string}>) {
     const value = e.detail.value
     this.browserProxy_.updateCustomFilters(value)
   }
 
-  private handleUpdateSubscription_(
-    e: Event&{model: {item: SubscriptionInfo}})
-  {
-    this.browserProxy_.updateSubscription(e.model.item.subscription_url)
+  private getSubscriptionForEvent_(e: Event) {
+    return this.subscriptionList_[
+      Number((e.currentTarget as HTMLElement).dataset['index'])]!
   }
 
-  private handleDeleteSubscription_(
-    e: Event&{model: {item: SubscriptionInfo}})
-  {
-    this.browserProxy_.deleteSubscription(e.model.item.subscription_url)
+  protected onUpdateSubscription_(e: Event) {
+    this.browserProxy_.updateSubscription(
+      this.getSubscriptionForEvent_(e).subscription_url)
   }
 
-  private handleViewSubscription_(
-    e: Event&{model: {item: SubscriptionInfo}})
-  {
-    this.browserProxy_.viewSubscription(e.model.item.subscription_url)
+  protected onDeleteSubscription_(e: Event) {
+    this.browserProxy_.deleteSubscription(
+      this.getSubscriptionForEvent_(e).subscription_url)
   }
 
-  private getStringHtml_(id: string, link: string) {
+  protected onViewSubscription_(e: Event) {
+    this.browserProxy_.viewSubscription(
+      this.getSubscriptionForEvent_(e).subscription_url)
+  }
+
+  protected getStringHtml_(id: string, link: string) {
     return this.i18nAdvanced(id, { substitutions: [ link ]})
   }
 
-  private isEqual_(lhs: unknown, rhs: unknown) {
+  protected isEqual_(lhs: unknown, rhs: unknown) {
     return lhs === rhs
   }
 
-  private isFailedUpdate_(item: SubscriptionInfo) {
+  protected isFailedUpdate_(item: SubscriptionInfo) {
     return item.last_successful_update_attempt !== 0 &&
            item.last_successful_update_attempt !== item.last_update_attempt
   }
 
-  private isLastAttemptFailed_(item: SubscriptionInfo) {
+  protected isLastAttemptFailed_(item: SubscriptionInfo) {
     return item.last_successful_update_attempt !== 0 &&
            item.last_successful_update_attempt === item.last_update_attempt
   }
 }
 
-customElements.define(AdBlockSubpage.is, AdBlockSubpage)
+declare global {
+  interface HTMLElementTagNameMap {
+    'adblock-subpage': AdblockSubpageElement
+  }
+}
+
+customElements.define(AdblockSubpageElement.is, AdblockSubpageElement)

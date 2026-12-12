@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/component_updater/chrome_component_updater_configurator.cc b/chrome/browser/component_updater/chrome_component_updater_configurator.cc
-index da79189b0448440f331916fc2869ca3ecbaca1a0..c97d4271690607adadb6c5404c307d980bcf2496 100644
+index 596324a5ecf702b7015c529f46c70e2cbf6f9923..9ff18a01ec83fde42ebe63430f9734b2029b87ff 100644
 --- a/chrome/browser/component_updater/chrome_component_updater_configurator.cc
 +++ b/chrome/browser/component_updater/chrome_component_updater_configurator.cc
 @@ -20,6 +20,7 @@
@@ -10,7 +10,7 @@ index da79189b0448440f331916fc2869ca3ecbaca1a0..c97d4271690607adadb6c5404c307d98
  #include "build/branding_buildflags.h"
  #include "build/build_config.h"
  #include "chrome/browser/browser_process.h"
-@@ -344,7 +345,10 @@ bool ChromeConfigurator::IsConnectionMetered() const {
+@@ -368,7 +369,10 @@ bool ChromeConfigurator::IsVisiblePageLoading() const {
  scoped_refptr<update_client::Configurator>
  MakeChromeComponentUpdaterConfigurator(const base::CommandLine* cmdline,
                                         PrefService* pref_service) {

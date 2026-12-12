@@ -1,5 +1,5 @@
 diff --git a/components/optimization_guide/core/optimization_guide_features.cc b/components/optimization_guide/core/optimization_guide_features.cc
-index cffb99d3e6a80cba76d355496703676e62aad87c..964d4bfccf7da5b69edd5e40fbe6a295cfe866c7 100644
+index fdeff5abe82f645637113a319eb3ef78166ff97b..4c103113c7e9afe443b851fa08bececf68d8817f 100644
 --- a/components/optimization_guide/core/optimization_guide_features.cc
 +++ b/components/optimization_guide/core/optimization_guide_features.cc
 @@ -45,7 +45,7 @@ constexpr auto enabled_by_default_mobile_only =

@@ -4478,6 +4478,10 @@ class RecordingCollectionObserver : public tabs::TabCollectionObserver {
   // Returns true if a tree tab node collection was reported.
   bool reported_tree_node() const { return reported_tree_node_; }
 
+  // Returns true if a removed collection was already freed when it was
+  // reported.
+  bool reported_freed_collection() const { return reported_freed_collection_; }
+
   // tabs::TabCollectionObserver:
   void OnChildrenAdded(const tabs::TabCollection::Position& position,
                        const tabs::TabCollectionNodes& handles,
@@ -4488,6 +4492,13 @@ class RecordingCollectionObserver : public tabs::TabCollectionObserver {
                          const tabs::TabCollectionNodes& handles,
                          bool remove_for_detach) override {
     Record(Kind::kRemoved, {position.parent_handle}, handles);
+    for (const auto& handle : handles) {
+      const auto* collection_handle =
+          std::get_if<tabs::TabCollectionHandle>(&handle);
+      if (collection_handle && !collection_handle->Get()) {
+        reported_freed_collection_ = true;
+      }
+    }
   }
   void OnChildMoved(const tabs::TabCollection::Position& to_position,
                     const NodeData& node_data) override {
@@ -4527,6 +4538,7 @@ class RecordingCollectionObserver : public tabs::TabCollectionObserver {
   std::array<tabs::TabCollectionNodes, 3> handles_;
   tabs::TabCollectionNodes mentioned_;
   bool reported_tree_node_ = false;
+  bool reported_freed_collection_ = false;
 };
 
 }  // namespace
@@ -4677,6 +4689,29 @@ IN_PROC_BROWSER_TEST_F(TreeTabsCollectionNotificationBrowserTest,
   EXPECT_FALSE(observer_.Mentions(node_0));
   EXPECT_FALSE(observer_.Mentions(node_1));
   EXPECT_FALSE(observer_.reported_tree_node());
+}
+
+// The removed split is notified after the unsplit, so it must be kept until
+// then. Observers resolve its handle, as TabCollectionNode does.
+IN_PROC_BROWSER_TEST_F(TreeTabsCollectionNotificationBrowserTest,
+                       KeepsUnsplitSplitAliveUntilNotified) {
+  AddTab();
+  tab_strip_model().ActivateTabAt(0);
+  const split_tabs::SplitTabId split_id = tab_strip_model().AddToNewSplit(
+      {1}, split_tabs::SplitTabVisualData(),
+      split_tabs::SplitTabCreatedSource::kTabContextMenu);
+  const tabs::TabCollectionNodeHandle split =
+      NodeHandleOf(tab_strip_model().GetTabAtIndex(0));
+  ASSERT_FALSE(observer_.reported_freed_collection());
+
+  tab_strip_model().RemoveSplit(split_id);
+
+  EXPECT_TRUE(
+      observer_.Has(RecordingCollectionObserver::Kind::kRemoved, split));
+  EXPECT_FALSE(observer_.reported_freed_collection());
+
+  // It's freed once the notifications are dispatched.
+  EXPECT_EQ(nullptr, std::get<tabs::TabCollectionHandle>(split).Get());
 }
 
 IN_PROC_BROWSER_TEST_F(TreeTabsCollectionNotificationBrowserTest,

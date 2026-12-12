@@ -1,5 +1,5 @@
 diff --git a/chrome/app/chrome_dll.rc b/chrome/app/chrome_dll.rc
-index 02e08e0d4904342e50d3af2e6465cbc0f8bc1c6b..95509e9e7037a41c344753162de6d4d9a282e442 100644
+index 0cb780ba222476f9fdea7bcb189920a654b66bcb..def7f949e35bad46432d1f8e32be2fbee4a0013d 100644
 --- a/chrome/app/chrome_dll.rc
 +++ b/chrome/app/chrome_dll.rc
 @@ -166,6 +166,26 @@ END
@@ -35,5 +35,5 @@ index 02e08e0d4904342e50d3af2e6465cbc0f8bc1c6b..95509e9e7037a41c344753162de6d4d9
  #endif
 +#endif
  
- // We include these resources because all ICON types need to be in the
- // same .rc file.  See:
+ #endif    // English (U.S.) resources
+ /////////////////////////////////////////////////////////////////////////////

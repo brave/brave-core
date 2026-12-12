@@ -38,6 +38,12 @@ class COMPONENT_EXPORT(COMMANDS_BROWSER) AcceleratorPrefManager {
   Accelerators GetDefaultAccelerators();
   void SetDefaultAccelerators(const Accelerators& default_accelerators);
 
+  // Moves the stored and default accelerators of `from_command_id` to
+  // `to_command_id`, for a command whose ID changed. An existing entry for
+  // `to_command_id` wins. The old entry is always removed, so it can't bind to
+  // a different command that later gets the same ID.
+  void MigrateCommandId(int from_command_id, int to_command_id);
+
  private:
   raw_ptr<PrefService> prefs_;
   base::flat_set<int> available_command_ids_;

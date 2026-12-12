@@ -13,6 +13,7 @@
 #include "base/files/file_path.h"
 #include "base/functional/bind.h"
 #include "base/logging.h"
+#include "base/time/time.h"
 #include "brave/components/brave_origin/buildflags/buildflags.h"
 #include "brave/components/constants/brave_switches.h"
 #include "brave/components/tor/buildflags/buildflags.h"
@@ -58,7 +59,8 @@ class BraveStartupBrowserCreatorImpl final : public StartupBrowserCreatorImpl {
 
   void Launch(Profile* profile,
               chrome::startup::IsProcessStartup process_startup,
-              bool restore_tabbed_browser);
+              bool restore_tabbed_browser,
+              base::TimeTicks trigger_time = base::TimeTicks());
 };
 
 BraveStartupBrowserCreatorImpl::BraveStartupBrowserCreatorImpl(
@@ -89,7 +91,8 @@ BraveStartupBrowserCreatorImpl::BraveStartupBrowserCreatorImpl(
 void BraveStartupBrowserCreatorImpl::Launch(
     Profile* profile,
     chrome::startup::IsProcessStartup process_startup,
-    bool restore_tabbed_browser) {
+    bool restore_tabbed_browser,
+    base::TimeTicks trigger_time) {
 #if BUILDFLAG(ENABLE_TOR)
   if (StartupBrowserCreatorImpl::command_line_->HasSwitch(switches::kTor)) {
     // Call StartupBrowserCreatorImpl::Launch() with the Tor profile so that if
@@ -101,7 +104,7 @@ void BraveStartupBrowserCreatorImpl::Launch(
 #endif
 
   StartupBrowserCreatorImpl::Launch(profile, process_startup,
-                                    restore_tabbed_browser);
+                                    restore_tabbed_browser, trigger_time);
 }
 
 #if BUILDFLAG(IS_BRAVE_ORIGIN_BRANDED)

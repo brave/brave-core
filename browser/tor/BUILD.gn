@@ -44,6 +44,7 @@ source_set("impl") {
     "//chrome/browser/ui:browser_tabstrip",
     "//chrome/browser/ui:browser_window_header",
     "//chrome/browser/ui/browser_window:create_browser_window",
+    "//chrome/browser/ui/waap:window_creation",
     "//components/keyed_service/content",
     "//components/policy/core/common:common_constants",
     "//components/prefs",

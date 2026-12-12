@@ -1,5 +1,5 @@
 diff --git a/components/omnibox/browser/actions/omnibox_action_client_delegator.h b/components/omnibox/browser/actions/omnibox_action_client_delegator.h
-index bcbbff3b3e1cfb87c25a0047c196d4784ca9d2ab..8ca68b20140cf451072c7f6d7e251eb5c56c1407 100644
+index f5e6b445a15ce7a6c12d297ce58917472fa39dbf..13ca153f1f0842d8655ab15625c6cbe9faf58312 100644
 --- a/components/omnibox/browser/actions/omnibox_action_client_delegator.h
 +++ b/components/omnibox/browser/actions/omnibox_action_client_delegator.h
 @@ -8,10 +8,16 @@
@@ -33,5 +33,5 @@ index bcbbff3b3e1cfb87c25a0047c196d4784ca9d2ab..8ca68b20140cf451072c7f6d7e251eb5
 +#endif  // BUILDFLAG(ENABLE_AI_CHAT)
 +
    // OmniboxAction::Client:
-   void OpenSharingHub() override;
    void NewIncognitoWindow() override;
+   void OpenIncognitoClearBrowsingDataDialog() override;

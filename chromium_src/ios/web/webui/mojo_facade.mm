@@ -43,6 +43,9 @@ bool MojoFacade::ServesFrame(WebFrame* frame) const {
 // web_state.h), which upstream never checks. The origin is taken from the
 // frame this facade serves, established natively when it was constructed, so
 // page script can't nominate a frame other than its own.
+//
+// The binder is null once the main-frame Mojo capability is revoked, and the
+// allowlist lives on it, so without one nothing is allowed.
 bool MojoFacade::IsBindInterfaceAllowedForFrame(const base::DictValue& args) {
   WebFrame* frame = GetMainWebFrame();
   if (!frame) {
@@ -53,9 +56,10 @@ bool MojoFacade::IsBindInterfaceAllowedForFrame(const base::DictValue& args) {
     return true;
   }
   const std::string* interface_name = args.FindString("interfaceName");
-  return interface_name &&
-         web_state_->GetInterfaceBinderForMainFrame()->IsAllowedForOrigin(
-             origin, *interface_name);
+  WebState::InterfaceBinder* interface_binder =
+      web_state_->GetInterfaceBinderForMainFrame();
+  return interface_name && interface_binder &&
+         interface_binder->IsAllowedForOrigin(origin, *interface_name);
 }
 
 // A frame whose document can't run scripts any more never recovers, and

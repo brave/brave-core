@@ -552,8 +552,8 @@ are declared in tools/grit/grit_args.gni.
       <message name="IDS_DISABLE" desc="Used for Disable on buttons">
         Disable
       </message>
-      <!-- Search strings are only used in webui. These aren't needed on android unless are enabled. -->
-      <if expr="not is_android or enable_extensions_core">
+      <!-- Search strings are only used in webui. These are not needed on Android unless extensions or WebUI bookmarks are enabled. -->
+      <if expr="not is_android or enable_extensions_core or enable_webui_bookmarks">
         <message name="IDS_SEARCH_CLEARED" desc="Message announced to screenreader users when search is cleared.">
           Search cleared
         </message>
@@ -1441,6 +1441,9 @@ are declared in tools/grit/grit_args.gni.
           <message name="IDS_SCHEDULED_RESTART_MENU_ITEM" desc="The text label of the relaunch later menu item in the 3-dot app menu. Selecting it opens a dialog where the user can schedule Brave to relaunch later to apply a pending update. &quot;Relaunch&quot; is an imperative verb.">
             Relaunch later...
           </message>
+          <message name="IDS_SCHEDULED_RESTART_SUBMENU_ITEM" desc="The text label of the schedule for later menu item in the upgrade notification submenu of the 3-dot app menu. Selecting it opens a dialog where the user can schedule Brave to relaunch later to apply a pending update.">
+            Schedule for later
+          </message>
         </if>
         <if expr="not use_titlecase">
           <message name="IDS_SHOW_AS_TAB" desc="The text label for the Show As tab menu item">
@@ -1463,9 +1466,6 @@ are declared in tools/grit/grit_args.gni.
           </message>
           <message name="IDS_PASTE" desc="The text label of the Paste menu item" meaning="'Paste' menu command in sentence case">
             &amp;Paste
-          </message>
-          <message name="IDS_DELETE" desc="The text label of the Delete menu item (which deletes selected text without copying to clipboard)">
-            &amp;Delete
           </message>
           <message name="IDS_FIND" desc="The text label of the Find... menu item">
             &amp;Find...
@@ -1542,9 +1542,6 @@ are declared in tools/grit/grit_args.gni.
           <message name="IDS_PASTE" desc="In Title Case: The text label of the Paste menu item" meaning="'Paste' menu command for Mac">
             &amp;Paste
           </message>
-          <message name="IDS_DELETE" desc="In Title Case: The text label of the Delete menu item (which deletes selected text without copying to clipboard)">
-            &amp;Delete
-          </message>
           <message name="IDS_FIND" desc="In Title Case: The text label of the Find... menu item">
             &amp;Find...
           </message>
@@ -1604,6 +1601,19 @@ are declared in tools/grit/grit_args.gni.
 
 
 
+        </if>
+      </if>
+
+      <if expr="not is_android or enable_webui_bookmarks">
+        <if expr="not use_titlecase">
+          <message name="IDS_DELETE" desc="The text label of the Delete menu item (which deletes selected text without copying to clipboard)">
+            &amp;Delete
+          </message>
+        </if>
+        <if expr="use_titlecase">
+          <message name="IDS_DELETE" desc="In Title Case: The text label of the Delete menu item (which deletes selected text without copying to clipboard)">
+            &amp;Delete
+          </message>
         </if>
       </if>
 
@@ -3067,14 +3077,8 @@ are declared in tools/grit/grit_args.gni.
       <message name="IDS_INSTALL_PWA_DIALOG_INSTALLING" desc="Text shown when the app is installing.">
         Installing app…
       </message>
-      <message name="IDS_WEB_APP_DETAILED_INSTALL_DIALOG_DESCRIPTION_TITLE" desc="Title above app description to explain the content below is from this app">
-        From the app
-      </message>
       <message name="IDS_DIY_APP_INSTALL_DIALOG_TITLE" desc="Title of the DIY app install dialog">
         Install this page as an app
-      </message>
-      <message name="IDS_DIY_APP_INSTALL_DIALOG_SUBTITLE" desc="Subtitle of the DIY app install dialog containing information about how the app opens">
-        Apps open in a window
       </message>
       <message name="IDS_WEB_APP_INSTALL_PIN_TO_SHELF" desc="Checkbox label to pin the web app to the shelf during installation.">
         Pin to shelf
@@ -4403,14 +4407,8 @@ are declared in tools/grit/grit_args.gni.
           Keepalive Count
         </message>
       </if>
-      <message name="IDS_TASK_MANAGER_MEM_CELL_TEXT" desc="The value displayed in the memory usage cells.">
-        <ph name="NUM_KILOBYTES">$1<ex>5,000</ex></ph>K
-      </message>
-      <message name="IDS_TASK_MANAGER_MEM_CELL_MB_TEXT" desc="The value displayed in the memory usage cells in megabytes." formatter_data="android_java">
-        <ph name="NUM_MEGABYTES">%1$s<ex>50</ex></ph> MB
-      </message>
       <message name="IDS_TASK_MANAGER_CACHE_SIZE_CELL_TEXT" desc="The value displayed in the cache size cells.">
-        <ph name="NUM_KILOBYTES">$1<ex>5,000</ex></ph>K (<ph name="NUM_KILOBYTES_LIVE">$2<ex>5,000</ex></ph>K live)
+        <ph name="MEMORY">$1<ex>5 MB</ex></ph> (<ph name="MEMORY_LIVE">$2<ex>3 MB</ex></ph> live)
       </message>
       <message name="IDS_TASK_MANAGER_NA_CELL_TEXT" desc="The value displayed for resource usage when the information is not available, or not applicable to the process." formatter_data="android_java">
         –
@@ -6733,8 +6731,11 @@ Keep your key file in a safe place. You will need it to create new versions of y
       <message name="IDS_OMNIBOX_EVERYWHERE_CONTEXT_MENU_MINIMIZE" desc="Label for the minimize option in the Loomnibox (Omnibox Everywhere) right-click context menu. Minimizes Loomnibox while keeping the taskbar icon visible.">
         Minimize
       </message>
-      <message name="IDS_OMNIBOX_EVERYWHERE_SWITCH_PROFILE" desc="Label for the button in the Omnibox Everywhere profile menu that opens the Brave profile switcher.">
-        Switch Profile
+      <message name="IDS_OMNIBOX_EVERYWHERE_CONTEXT_MENU_SHOW_LENS_AND_AI_MODE" desc="In Title Case: Label for the toggle option in the Loomnibox (Omnibox Everywhere) 3-dot settings menu to show Google Lens and AI Mode.">
+        Show Google Lens and AI Mode
+      </message>
+      <message name="IDS_OMNIBOX_EVERYWHERE_PROFILE_MANAGED" desc="Banner text at the top of the Omnibox Everywhere profile menu when the active profile is managed by an organization.">
+        This profile is managed
       </message>
       <message name="IDS_OMNIBOX_EVERYWHERE_PLACEHOLDER_LENS" desc="Placeholder text shown in the Omnibox Everywhere searchbox prompting the user to ask about their screen with Google Lens. LENS_ICON is an inline camera icon rendered immediately before 'Google Lens' and omitted in plain-text screen-reader output; keep a space before LENS_ICON and no space between LENS_ICON and Google Lens.">
         Ask about your screen with <ph name="LENS_ICON">$1<ex>[Google Lens icon]</ex></ph>Google Lens
@@ -7029,6 +7030,9 @@ Keep your key file in a safe place. You will need it to create new versions of y
       </message>
       <message name="IDS_NTP_CUSTOMIZE_SHOW_CARDS_LABEL" desc="The label for the option to show cards in the customization menu on the New Tab Page">
         Show cards
+      </message>
+      <message name="IDS_NTP_CUSTOMIZE_SHOW_CARDS_DESC" desc="The description shown under the 'Show cards' toggle in the Customize Brave side panel when the New Tab Page widget platform is enabled, explaining that turning off cards switches the page to Focus mode.">
+        Turn off to switch your page to Focus
       </message>
       <message name="IDS_NTP_CUSTOMIZE_SHOW_FOOTER_LABEL" desc="The label for the option to show footer in the customization menu on the New Tab Page">
         Show footer on new tab page
@@ -8002,6 +8006,12 @@ Keep your key file in a safe place. You will need it to create new versions of y
       <message name="IDS_NTP_MODULES_DRIVE_SEE_MORE_ACCNAME" is_accessibility_with_no_ui="true" desc="Screen reader announcement when the see more link is focused in the Drive module.">
         See more in Google Drive
       </message>
+      <message name="IDS_NTP_MODULES_FILES_ZERO_STATE_TITLE" desc="Primary text shown in the zero state of the Drive and Microsoft files module on the New Tab Page when there are no files to display.">
+        No files yet
+      </message>
+      <message name="IDS_NTP_MODULES_FILES_ZERO_STATE_TEXT" desc="Secondary text shown in the zero state of the Drive and Microsoft files module on the New Tab Page when there are no files to display.">
+        Files you open or that are shared with you show up here
+      </message>
       <message name="IDS_NTP_MODULES_MICROSOFT_FILES_NAME" desc="Name of the Microsoft files module in sentence case shown in various UIs.">
         SharePoint and OneDrive files
       </message>
@@ -8256,6 +8266,21 @@ Keep your key file in a safe place. You will need it to create new versions of y
       <message name="IDS_NTP_MODULES_LAUNCHPAD_ZERO_STATE_GREETING" translateable="false" desc="Greeting shown in the zero state Launchpad module on the New Tab Page when there are no tasks to display.">
         You're all caught up
       </message>
+      <message name="IDS_NTP_WIDGET_RECENTLY_CLOSED_TITLE" desc="Title for the Recently Closed widget on the New Tab Page.">
+        Recently closed
+      </message>
+      <message name="IDS_NTP_WIDGET_RECENTLY_CLOSED_ZERO_STATE_BODY_HEADING" desc="Text for the Recently Closed widget on the New Tab Page when there are no recent tabs to show.">
+        Nothing closed lately
+      </message>
+      <message name="IDS_NTP_WIDGET_RECENTLY_CLOSED_ZERO_STATE_BODY_DESCRIPTION" desc="Description text for the Recently Closed widget on the New Tab Page when there are no recent tabs to show.">
+        Tabs and windows you close show up here for an hour.
+      </message>
+      <message name="IDS_NTP_WIDGET_RECENTLY_CLOSED_OPEN_HISTORY" desc="Link label in the Recently Closed widget on the New Tab Page that opens chrome://history.">
+        Open History
+      </message>
+      <message name="IDS_NTP_MODULES_CHROME_SHORTCUTS_TITLE" desc="Title for the Brave shortcuts module on the New Tab Page.">
+        Brave shortcuts
+      </message>
 
       <!-- NTP Widget Platform Preset Chip -->
       <message name="IDS_NTP_PRESET_CHIP_ARIA_LABEL" translateable="false" desc="Accessibility label for a button on the New Tab Page that shows the active layout preset and opens a menu to switch presets. PRESET_NAME is the name of the active preset (for example, Classic).">
@@ -8266,6 +8291,31 @@ Keep your key file in a safe place. You will need it to create new versions of y
       </message>
       <message name="IDS_NTP_PRESET_MENU_MANAGE_ACTION" translateable="false" desc="Menu item label to open a dialog for managing New Tab Page layout presets.">
         Manage presets…
+      </message>
+
+      <!-- NTP Widget Platform Presets -->
+      <message name="IDS_NTP_WIDGET_PLATFORM_PRESET_CLASSIC_LABEL" desc="Name of the Classic layout preset on the New Tab Page, shown in the preset chip, the presets menu, and the onboarding banner.">
+        Classic
+      </message>
+      <message name="IDS_NTP_WIDGET_PLATFORM_PRESET_CLASSIC_DESCRIPTION" desc="Short description of the Classic layout preset, shown on the preset's card in the New Tab Page onboarding banner.">
+        Search and shortcuts
+      </message>
+      <message name="IDS_NTP_WIDGET_PLATFORM_PRESET_PRODUCTIVITY_LABEL" desc="Name of the Productivity layout preset on the New Tab Page, shown in the preset chip, the presets menu, and the onboarding banner.">
+        Productivity
+      </message>
+      <message name="IDS_NTP_WIDGET_PLATFORM_PRESET_PRODUCTIVITY_DESCRIPTION" desc="Short description of the Productivity layout preset, shown on the preset's card in the New Tab Page onboarding banner.">
+        Your day in cards
+      </message>
+
+      <!-- NTP Widget Platform Focus Mode Toggle -->
+      <message name="IDS_NTP_FOCUS_MODE_TOGGLE_ARIA_LABEL" translateable="false" desc="Accessibility label for the mode switcher tablist on the New Tab Page that switches between Focus mode and Start mode.">
+        New Tab modes
+      </message>
+      <message name="IDS_NTP_FOCUS_MODE_LABEL" translateable="false" desc="Label and tooltip for the Focus mode option on the New Tab Page mode switcher, which hides widgets.">
+        Focus
+      </message>
+      <message name="IDS_NTP_START_MODE_LABEL" translateable="false" desc="Label and tooltip for the Start mode option on the New Tab Page mode switcher, which shows widgets.">
+        Start
       </message>
 
       <!-- NTP Widget Platform Onboarding -->
@@ -8281,10 +8331,10 @@ Keep your key file in a safe place. You will need it to create new versions of y
       <message name="IDS_NTP_WIDGET_PLATFORM_ONBOARDING_TRY_PRESET_BUTTON" translateable="false" desc="Label of the button in the New Tab Page onboarding banner that switches the page to a preset so that the user can try it.">
         Try <ph name="PRESET_NAME">$1<ex>Productivity</ex></ph> preset
       </message>
-      <message name="IDS_NTP_WIDGET_PLATFORM_ONBOARDING_DISMISS_BUTTON" translateable="false" desc="Label of the button in the New Tab Page onboarding banner that dismisses the banner without changing the page.">
+      <message name="IDS_NTP_WIDGET_PLATFORM_ONBOARDING_DISABLE_BUTTON" translateable="false" desc="Label of the button in the New Tab Page onboarding banner that disables the banner without changing the page.">
         Keep my page as it is
       </message>
-      <message name="IDS_NTP_WIDGET_PLATFORM_ONBOARDING_KEEP_PRESET_BUTTON" translateable="false" desc="Label of the button in the New Tab Page onboarding banner that keeps the preset the user is currently trying and dismisses the banner.">
+      <message name="IDS_NTP_WIDGET_PLATFORM_ONBOARDING_KEEP_PRESET_BUTTON" translateable="false" desc="Label of the button in the New Tab Page onboarding banner that keeps the preset the user is currently trying and disables the banner.">
         Keep <ph name="PRESET_NAME">$1<ex>Productivity</ex></ph>
       </message>
       <message name="IDS_NTP_WIDGET_PLATFORM_ONBOARDING_SWITCH_BACK_BUTTON" translateable="false" desc="Label of the button in the New Tab Page onboarding banner that stops trying a preset and switches the page back to the preset it used before.">
@@ -8292,6 +8342,31 @@ Keep your key file in a safe place. You will need it to create new versions of y
       </message>
       <message name="IDS_NTP_WIDGET_PLATFORM_ONBOARDING_CURRENT_PRESET" translateable="false" desc="Text shown on a preset card in the New Tab Page onboarding banner to indicate that the page currently uses that preset.">
         Current page
+      </message>
+      <message name="IDS_NTP_WIDGET_PLATFORM_ONBOARDING_SWITCHED_TOAST" desc="Toast message shown on the New Tab Page after switching to a preset from the onboarding banner.">
+        Switched to <ph name="PRESET_NAME">$1<ex>Productivity</ex></ph>
+      </message>
+      <message name="IDS_NTP_WIDGET_PLATFORM_ONBOARDING_KEPT_TOAST" desc="Toast message shown on the New Tab Page after keeping the preset the user was trying from the onboarding banner.">
+        Kept <ph name="PRESET_NAME">$1<ex>Productivity</ex></ph>
+      </message>
+      <message name="IDS_NTP_WIDGET_PLATFORM_ONBOARDING_DISMISSED_TOAST" desc="Toast message shown on the New Tab Page after dismissing the onboarding banner.">
+        Promo dismissed
+      </message>
+
+      <message name="IDS_NTP_WIDGET_PLATFORM_BROWSE_WIDGETS_TITLE" desc="Title shown on the empty-state Browse Widgets card on the New Tab Page when no widgets are enabled.">
+        Make this page yours
+      </message>
+      <message name="IDS_NTP_WIDGET_PLATFORM_BROWSE_WIDGETS_DESCRIPTION" desc="Body description shown on the empty-state Browse Widgets card on the New Tab Page inviting the user to add widgets.">
+        Keep your research, plans and notes a glance away.
+      </message>
+      <message name="IDS_NTP_WIDGET_PLATFORM_BROWSE_WIDGETS_BUTTON" desc="Primary call-to-action button label on the empty-state Browse Widgets card that opens Customize Brave to browse and enable widgets.">
+        Browse widgets
+      </message>
+      <message name="IDS_NTP_WIDGET_PLATFORM_BROWSE_WIDGETS_DISMISS_ARIA_LABEL" desc="Accessibility label for the close button that hides the Browse Widgets empty-state suggestion card on the New Tab Page.">
+        Hide this suggestion
+      </message>
+      <message name="IDS_NTP_WIDGET_PLATFORM_BROWSE_WIDGETS_DISMISSED_TOAST" desc="Toast message shown after dismissing the Browse Widgets empty-state suggestion card on the New Tab Page, informing the user where to find widgets later.">
+        Hidden. Find widgets in Customize Brave
       </message>
 
       <!-- Mobile NTP Middle Slot Promo -->
@@ -8456,6 +8531,9 @@ Keep your key file in a safe place. You will need it to create new versions of y
           Tabs from other devices
         </message>
       </if>
+      <message name="IDS_SIDE_PANEL_ACTOR_TASK_TITLE" desc="Placeholder title of the actor task side panel entry. It will be replaced by the name of the feature that started the task." translateable="false">
+        Actor task
+      </message>
       <message name="IDS_SIDE_PANEL_TOOLBAR_BUTTON_CXMENU_UNPIN" desc="The label of the context menu item for unpinning a side panel toolbar button.">
         Unpin
       </message>
@@ -8486,6 +8564,71 @@ Keep your key file in a safe place. You will need it to create new versions of y
       <message name="IDS_SIDE_PANEL_HEADER_MORE_INFO_BUTTON_TOOLTIP" desc="The tooltip for the side panel more info button.">
         More info
       </message>
+
+      <!-- Agents flyout strings -->
+      <if expr="not is_android">
+        <message name="IDS_AGENTS_FLYOUT_TITLE" desc="Placeholder title of the agents flyout shown from an agent's toolbar button." translateable="false">
+          Agents
+        </message>
+        <message name="IDS_AGENTS_FLYOUT_NEW_CONVERSATION" desc="Placeholder label of the agents flyout button that starts a new conversation with the agent." translateable="false">
+          New
+        </message>
+        <message name="IDS_AGENTS_FLYOUT_CHAT_ABOUT_TAB" desc="Placeholder label of the agents flyout button that starts a conversation with the agent about the current tab." translateable="false">
+          Chat about tab
+        </message>
+        <message name="IDS_AGENTS_FLYOUT_STATUS_ONGOING" desc="Placeholder accessible label for a conversation in the agents flyout that the agent is still working on." translateable="false">
+          Agent is working
+        </message>
+        <message name="IDS_AGENTS_FLYOUT_STATUS_NEEDS_HUMAN_INPUT" desc="Placeholder accessible label for a conversation in the agents flyout that is waiting for the user to respond." translateable="false">
+          Agent needs your input
+        </message>
+        <message name="IDS_AGENTS_FLYOUT_STATUS_FINISHED" desc="Placeholder accessible label for a conversation in the agents flyout that the agent has completed." translateable="false">
+          Completed
+        </message>
+        <message name="IDS_AGENTS_FLYOUT_STATUS_FAILED" desc="Placeholder accessible label for a conversation in the agents flyout that stopped because of an error." translateable="false">
+          Failed
+        </message>
+        <!-- TODO(crbug.com/593046030): Make these strings translatable once final copy is ready. -->
+        <message name="IDS_AGENTS_INSTALL_DIALOG_SUBTITLE" desc="Placeholder subtitle of the custom install dialog shown when installing an agent extension." translateable="false">
+          The best of <ph name="AGENT_NAME">$1<ex>Example Agent</ex></ph>, right in your browser.
+        </message>
+        <message name="IDS_AGENTS_INSTALL_DIALOG_BODY" desc="Placeholder body text in the custom install dialog shown when installing an agent extension." translateable="false">
+          You can manage or remove this agent at any time.
+        </message>
+        <message name="IDS_AGENTS_INSTALL_DIALOG_INSTALL" desc="Placeholder label of the button that installs the agent extension." translateable="false">
+          Install
+        </message>
+        <message name="IDS_AGENTS_INSTALL_DIALOG_CANCEL" desc="Placeholder label of the button that cancels installing the agent extension." translateable="false">
+          Cancel
+        </message>
+        <message name="IDS_AGENTS_TASK_PERMISSION_TITLE" desc="Placeholder title of the dialog that asks the user whether an agent may start a task with access to some tabs and sites." translateable="false">
+          Allow <ph name="AGENT_NAME">$1<ex>Example Agent</ex></ph> to start this task?
+        </message>
+        <message name="IDS_AGENTS_TASK_PERMISSION_TASK_HEADER" desc="Placeholder header above the agent-provided task title in the agent task permission dialog." translateable="false">
+          Task
+        </message>
+        <message name="IDS_AGENTS_TASK_PERMISSION_WRITE_TABS_HEADER" desc="Placeholder header above the list of tabs the agent asks to read and control in the agent task permission dialog." translateable="false">
+          Tabs to read and control
+        </message>
+        <message name="IDS_AGENTS_TASK_PERMISSION_READ_TABS_HEADER" desc="Placeholder header above the list of tabs the agent asks to read but not control in the agent task permission dialog." translateable="false">
+          Tabs to read only
+        </message>
+        <message name="IDS_AGENTS_TASK_PERMISSION_ORIGINS_HEADER" desc="Placeholder header above the list of sites the agent asks to navigate to in the agent task permission dialog." translateable="false">
+          Sites the agent can open
+        </message>
+        <message name="IDS_AGENTS_TASK_PERMISSION_TAB_ENTRY" desc="Placeholder entry for one tab in the agent task permission dialog: the tab's title followed by its site." translateable="false">
+          <ph name="TAB_TITLE">$1<ex>Flight search</ex></ph> (<ph name="ORIGIN">$2<ex>https://airline.example</ex></ph>)
+        </message>
+        <message name="IDS_AGENTS_TASK_PERMISSION_FOOTNOTE" desc="Placeholder note at the bottom of the agent task permission dialog explaining the scope of the access." translateable="false">
+          New tabs that the agent opens are also allowed. Access ends when the task stops.
+        </message>
+        <message name="IDS_AGENTS_TASK_PERMISSION_ALLOW" desc="Placeholder label of the button that lets the agent start the task in the agent task permission dialog." translateable="false">
+          Allow
+        </message>
+        <message name="IDS_AGENTS_TASK_PERMISSION_DENY" desc="Placeholder label of the button that stops the agent from starting the task in the agent task permission dialog." translateable="false">
+          Don't allow
+        </message>
+      </if>
 
       <!-- Bookmarks strings -->
       <message name="IDS_BOOKMARKS_MOVE_TO_ACCOUNT_DIALOG_TITLE" desc="Title for the dialog that offers the user to move a bookmark from their device to their signed-in account.">
@@ -8960,6 +9103,18 @@ Keep your key file in a safe place. You will need it to create new versions of y
       </message>
       <message name="IDS_READING_MODE_AI_PLAYBACK_TURN_OFF" desc="Tooltip label for button that turns off AI Playback in Read Aloud.">
         Turn off AI Playback
+      </message>
+      <message name="IDS_READING_MODE_AI_PLAYBACK_HEADER_TITLE" desc="Title for the AI Playback header in Reading Mode.">
+        AI Playback
+      </message>
+      <message name="IDS_READING_MODE_AI_PLAYBACK_FEEDBACK_USEFUL" desc="Spoken by screen readers when the thumbs up button in the AI Playback header gets focus, and shown as its tooltip.">
+        Useful audio
+      </message>
+      <message name="IDS_READING_MODE_AI_PLAYBACK_FEEDBACK_NOT_USEFUL" desc="Spoken by screen readers when the thumbs down button in the AI Playback header gets focus, and shown as its tooltip.">
+        Not useful audio
+      </message>
+      <message name="IDS_READING_MODE_AI_PLAYBACK_FEEDBACK_TOAST" desc="Toast message shown after submitting AI Playback feedback.">
+        Thank you! Your feedback helps.
       </message>
       <message name="IDS_READING_MODE_AI_PLAYBACK_FEEDBACK_DIALOG_TITLE" desc="Title for the negative feedback checklist dialog in AI Playback.">
         What went wrong?
@@ -9501,6 +9656,9 @@ Keep your key file in a safe place. You will need it to create new versions of y
           <message name="IDS_VERTICAL_TABS_COLLAPSE_BUTTON_TOGGLE_EXPAND_ON_HOVER" desc="In Title Case: The right click context menu opened by the collapse button that toggles expand on hover behavior.">
             Expand Collapsed Tabs by Hovering
           </message>
+          <message name="IDS_VERTICAL_TABS_IPH_TRY_IT_NOW_BUTTON" desc="In Title Case: The primary CTA button on the vertical tabs in-product help bubble that immediately switches to vertical tabs.">
+            Try It Now
+          </message>
         </then>
         <else>
           <message name="IDS_COLLAPSE_VERTICAL_TABS" desc="The text for the menu item that collapses the vertical tab strip.">
@@ -9536,13 +9694,28 @@ Keep your key file in a safe place. You will need it to create new versions of y
           <message name="IDS_VERTICAL_TABS_COLLAPSE_BUTTON_TOGGLE_EXPAND_ON_HOVER" desc="The right click context menu opened by the collapse button that toggles expand on hover behavior.">
             Expand collapsed tabs by hovering
           </message>
+          <message name="IDS_VERTICAL_TABS_IPH_TRY_IT_NOW_BUTTON" desc="The primary CTA button on the vertical tabs in-product help bubble that immediately switches to vertical tabs.">
+            Try it now
+          </message>
         </else>
       </if>
       <message name="IDS_VERTICAL_TABS_IPH_TITLE" desc="The title for the vertical tabs IPH tutorial.">
         Move your tabs to the side
       </message>
+      <message name="IDS_VERTICAL_TABS_IPH_TRY_MOVING_TITLE" desc="The title for the vertical tabs in-product help bubble encouraging users to try moving tabs to the side.">
+        Try moving your tabs to the side
+      </message>
+      <message name="IDS_VERTICAL_TABS_IPH_SEE_MORE_TITLES_TITLE" desc="The title for the vertical tabs in-product help bubble highlighting seeing more of page titles.">
+        See more of your page titles
+      </message>
+      <message name="IDS_VERTICAL_TABS_IPH_CROWDED_TABS_TITLE" desc="The title for the vertical tabs in-product help bubble when tabs are crowded. 'Crowded' here means compressed in a small space; can replace with any term meaning UI being compressed, crowded, or overloaded.">
+        Crowded tabs?
+      </message>
       <message name="IDS_VERTICAL_TABS_IPH_BODY" desc="The body for the vertical tabs IPH tutorial.">
         See entire tab titles, easily manage tab groups, and free up vertical space by moving your tabs to the side.
+      </message>
+      <message name="IDS_VERTICAL_TABS_IPH_SWITCH_BODY" desc="The body for the vertical tabs in-product help bubble explaining the benefits of switching to vertical tabs.">
+        Keep page titles visible and easily manage tab groups by switching to vertical tabs
       </message>
       <message name="IDS_VERTICAL_TABS_EXPAND_ON_HOVER_DEFAULT_ENABLED_IPH_BODY" desc="The body for the vertical tabs expand on hover IPH, when expand on hover is default enabled.">
         You can now expand your tabs by hovering over them. To turn this off, right-click here.
@@ -9564,6 +9737,15 @@ Keep your key file in a safe place. You will need it to create new versions of y
       </message>
       <message name="IDS_VERTICAL_TABS_VIEW_MENU_TOGGLE_COLLAPSE" desc="In Title Case: The mac view menu item that toggles the collapse state.">
             Collapse Vertical Tabs
+      </message>
+      <message name="IDS_VERTICAL_TABS_UNDO_INFOBAR_MESSAGE" desc="Message shown in the infobar when vertical tabs are enabled for the first time.">
+        Switched to vertical tabs
+      </message>
+      <message name="IDS_VERTICAL_TABS_UNDO_INFOBAR_GOT_IT_BUTTON" desc="In Sentence Case: Primary button label in the infobar acknowledging the switch to vertical tabs.">
+        Got it
+      </message>
+      <message name="IDS_VERTICAL_TABS_UNDO_INFOBAR_UNDO_BUTTON" desc="Secondary button label in the infobar to revert back to horizontal tabs.">
+        Undo
       </message>
       <!-- /Vertical Tab Strings -->
 
@@ -9654,6 +9836,9 @@ Keep your key file in a safe place. You will need it to create new versions of y
       </message>
       <message name="IDS_ORGANIZER_PANEL_OPTIONS" desc="The tooltip for the button in an organizer panel section header that opens the options menu.">
         Options
+      </message>
+      <message name="IDS_ORGANIZER_PANEL_CLOSE_TAB_TOOLTIP" desc="The tooltip for the close ('X') button on the right side of a hovered tab or split view item under 'Recently visited' in the organizer panel.">
+        Close tab
       </message>
       <message name="IDS_ORGANIZER_PANEL_SPLIT_VIEW" desc="The title for a split view item in an organizer panel list section.">
         Split view
@@ -10052,11 +10237,11 @@ Keep your key file in a safe place. You will need it to create new versions of y
       <message name="IDS_ACCNAME_TAB_SEARCH" desc="The accessible name for the Tab Search bubble.">
         Search tabs
       </message>
-      <message name="IDS_ACCNAME_TAB_SCROLL_LEADING" desc="The accessible name for the TabStrip leading scroll button.">
-        Scroll towards the first tab
+      <message name="IDS_ACCNAME_TAB_SCROLL_LEADING" desc="The tooltip and accessible name for the TabStrip leading scroll button.">
+        Scroll tabs backwards
       </message>
-      <message name="IDS_ACCNAME_TAB_SCROLL_TRAILING" desc="The accessible name for the TabStrip trailing scroll button.">
-        Scroll towards the last tab
+      <message name="IDS_ACCNAME_TAB_SCROLL_TRAILING" desc="The tooltip and accessible name for the TabStrip trailing scroll button.">
+        Scroll tabs forward
       </message>
       <message name="IDS_ACCNAME_MUTE_TAB" desc="The accessible name for the Mute tab button.">
         Mute tab
@@ -10122,6 +10307,30 @@ Keep your key file in a safe place. You will need it to create new versions of y
         </message>
         <message name="IDS_EXTENSIONS_PINNED_BY_DEFAULT_IPH_GO_TO_EXTENSIONS" desc="Button text for the promotional UI anchored to a newly installed extension showing that new extensions are pinned by default. Clicking it takes the user to the Extensions settings page.">
           Go to Extensions
+        </message>
+        <message name="IDS_EXTENSIONS_MANAGE_SITE_ACCESS_IPH_TITLE" desc="Title text for the in-product-help promo bubble educating users on how to manage site data access for a newly installed extension whose permissions are withheld on click.">
+          Control when <ph name="EXTENSION_NAME">$1<ex>Sample Extension</ex></ph> can access your data
+        </message>
+        <message name="IDS_EXTENSIONS_MANAGE_SITE_ACCESS_IPH_BODY" desc="Body text for the in-product-help promo bubble educating users that the extension can currently only access site data when clicked.">
+          Currently, this extension can only access your data on this site when you click its icon
+        </message>
+        <message name="IDS_EXTENSIONS_MANAGE_SITE_ACCESS_TUTORIAL_OPEN_MENU_TITLE" desc="Title for the first step of the Manage Site Access tutorial, instructing the user to open the extensions menu.">
+          Open the extensions menu
+        </message>
+        <message name="IDS_EXTENSIONS_MANAGE_SITE_ACCESS_TUTORIAL_OPEN_MENU_BODY" desc="Body text for the first step of the Manage Site Access tutorial, instructing the user to click the extensions toolbar icon.">
+          Click on the extensions icon to manage your extensions
+        </message>
+        <message name="IDS_EXTENSIONS_MANAGE_SITE_ACCESS_TUTORIAL_SELECT_EXTENSION_TITLE" desc="Title for the second step of the Manage Site Access tutorial, anchored to the extension row in the extensions menu.">
+          Manage data access for this extension
+        </message>
+        <message name="IDS_EXTENSIONS_MANAGE_SITE_ACCESS_TUTORIAL_SELECT_EXTENSION_BODY" desc="Body text for the second step of the Manage Site Access tutorial, instructing the user to click the site permissions row for the extension.">
+          Click “Only when you click the extension” to see all permission options
+        </message>
+        <message name="IDS_EXTENSIONS_MANAGE_SITE_ACCESS_TUTORIAL_CHOOSE_ACCESS_TITLE" desc="Title for the final step of the Manage Site Access tutorial, anchored to the site access options in the extension's site permissions page.">
+          Choose how it accesses your data
+        </message>
+        <message name="IDS_EXTENSIONS_MANAGE_SITE_ACCESS_TUTORIAL_CHOOSE_ACCESS_BODY" desc="Body text for the final step of the Manage Site Access tutorial, explaining that some extensions may require permanent access and that the setting can be changed at any time.">
+          Some extensions may require permanent access to work as expected. You can change this any time.
         </message>
       </if>
       <message name="IDS_EXTENSIONS_REQUEST_ACCESS_BUTTON_IPH_ENTRY_POINT_TITLE" desc="Title text shown on promotional UI appearing when the request access button in the toolbar is visible.">
@@ -11079,7 +11288,7 @@ Check your passwords anytime in <ph name="GOOGLE_PASSWORD_MANAGER">$1<ex>Brave P
         <message name="IDS_TAB_CXMENU_SOUND_UNMUTE_SITE" desc="The label of the tab context menu item for unmuting one or more sites. NOTE: If having no explicit # makes the phrasing awkward, feel free to add a # as necessary. [ICU Syntax]">
           {NUM_TABS, plural, =1 {Unmute site} other {Unmute sites}}
         </message>
-        <message name="IDS_TAB_CXMENU_COPY_LINKS" desc="The label of the tab context menu item for copying one or more links. [ICU Syntax]">
+        <message name="IDS_TAB_CXMENU_COPY_LINKS" desc="The label of the tab context menu item for copying one or more links. [ICU Syntax]" formatter_data="android_java">
           {NUM_TABS, plural, =1 {Copy link} other {Copy links}}
         </message>
         <message name="IDS_TAB_CXMENU_READ_LATER" desc="The label of the tab context menu item for adding one or more tabs to Read later.">
@@ -11201,7 +11410,7 @@ Check your passwords anytime in <ph name="GOOGLE_PASSWORD_MANAGER">$1<ex>Brave P
         <message name="IDS_TAB_CXMENU_SOUND_UNMUTE_SITE" desc="In Title Case: The label of the tab context menu item for unmuting one or more sites. NOTE: If having no explicit # makes the phrasing awkward, feel free to add a # as necessary. [ICU Syntax]">
           {NUM_TABS, plural, =1 {Unmute Site} other {Unmute Sites}}
         </message>
-        <message name="IDS_TAB_CXMENU_COPY_LINKS" desc="In Title Case: The label of the tab context menu item for copying one or more links. [ICU Syntax]">
+        <message name="IDS_TAB_CXMENU_COPY_LINKS" desc="In Title Case: The label of the tab context menu item for copying one or more links. [ICU Syntax]" formatter_data="android_java">
           {NUM_TABS, plural, =1 {Copy Link} other {Copy Links}}
         </message>
         <message name="IDS_TAB_CXMENU_READ_LATER" desc="In Title Case: The label of the tab context menu item for adding one or more tabs to Read later.">
@@ -11714,9 +11923,6 @@ Check your passwords anytime in <ph name="GOOGLE_PASSWORD_MANAGER">$1<ex>Brave P
       </message>
       <message name="IDS_TAB_GROUP_HEADER_CXMENU_NEW_TAB_IN_GROUP" desc="The label of the tab group header context menu item for adding a new tab into the current group.">
         New tab in group
-      </message>
-      <message name="IDS_TAB_GROUP_HEADER_CXMENU_HOME" desc="Home option in tab group bubble">
-        Home
       </message>
       <message name="IDS_TAB_GROUP_HEADER_CXMENU_UNGROUP" desc="The label of the tab group header context menu item for ungrouping the current group.">
         Ungroup
@@ -12828,9 +13034,6 @@ Check your passwords anytime in <ph name="GOOGLE_PASSWORD_MANAGER">$1<ex>Brave P
       <message name="IDS_BROWSER_SHARING_QR_CODE_DIALOG_TITLE" desc="Title for the QR Generator dialog.">
         Scan QR Code
       </message>
-      <message name="IDS_SHARING_HUB_GENERATE_QR_CODE_LABEL" desc="The label for the Create QR Code option in the sharing hub menu.">
-        Create QR Code
-      </message>
       <message name="IDS_BROWSER_SHARING_QR_CODE_DIALOG_URL_TEXTFIELD_ACCESSIBLE_NAME" desc="Text to be spoken for the QR Code Generator's URL Textfield.">
         URL
       </message>
@@ -12849,33 +13052,6 @@ Check your passwords anytime in <ph name="GOOGLE_PASSWORD_MANAGER">$1<ex>Brave P
       <message name="IDS_BROWSER_SHARING_QR_CODE_DIALOG_ERROR_UNKNOWN" desc="Error message displayed when an unknown error occurs.">
           Can't create QR Code
       </message>
-
-      <!-- Sharing Hub feature strings. -->
-      <message name="IDS_SHARING_HUB_TOOLTIP" desc="Tooltip for the Sharing Hub feature omnibox icon.">
-        Share this page
-      </message>
-      <message name="IDS_SHARING_HUB_SCREENSHOT_LABEL" desc="The text label for the screenshot button in the Sharing Hub dialog and app menu.">
-        Screenshot
-      </message>
-      <message name="IDS_SHARING_HUB_COPY_LINK_LABEL" desc="The text label for the copy link button in the Sharing Hub dialog.">
-        Copy link
-      </message>
-      <message name="IDS_SHARING_HUB_SAVE_PAGE_LABEL" desc="The text label for the save page button in the Sharing Hub dialog and app menu.">
-        Save page as...
-      </message>
-      <message name="IDS_SHARING_HUB_MEDIA_ROUTER_LABEL" desc="The text label for the media router button in the Sharing Hub dialog and app menu.">
-        Cast...
-      </message>
-
-      <!-- Desktop Screenshots feature within the share hub; desktop-only. -->
-      <if expr="not is_android">
-        <message name="IDS_BROWSER_SHARING_SCREENSHOT_POST_CAPTURE_TITLE" desc="Title for the dialog shown after a screenshot is captured.">
-        Screenshot copied to clipboard
-        </message>
-        <message name="IDS_BROWSER_SHARING_SCREENSHOT_DIALOG_DOWNLOAD_BUTTON_LABEL" desc="Button text for the Screenshot dialog download button.">
-          Download
-        </message>
-      </if>
 
       <!-- Clipboard History Menu feature. -->
       <if expr="is_chromeos">
@@ -13553,6 +13729,20 @@ This can include information about installed software, files, your browser, the 
       <message name="IDS_SIGNIN_ERROR_SWITCH_BUTTON_LABEL" desc="Label of the button for switching to an existing duplicate profile in the signin error dialog.">
         Switch to <ph name="AVATAR_NAME">$1<ex>Jane</ex></ph>
       </message>
+      <if expr="not is_chromeos and not is_android">
+        <message name="IDS_SIGNIN_ERROR_INVALID_CREDENTIALS_REJECTED_BY_SERVER" desc="Error message in the sign-in error dialog shown when the authentication server rejects the user's credentials during sign-in.">
+          Invalid credentials (credentials rejected by server).
+        </message>
+        <message name="IDS_SIGNIN_ERROR_CONNECTION_FAILED" desc="Error message in the sign-in error dialog shown when Brave fails to connect to the authentication server during sign-in. $1 is the numeric network error code (for example, -106).">
+          Connection failed (<ph name="ERROR_CODE">$1<ex>-106</ex></ph>).
+        </message>
+        <message name="IDS_SIGNIN_ERROR_SERVICE_UNAVAILABLE" desc="Error message in the sign-in error dialog shown when the authentication service is temporarily unavailable during sign-in.">
+          Service unavailable; try again later.
+        </message>
+        <message name="IDS_SIGNIN_ERROR_REQUEST_CANCELED" desc="Error message in the sign-in error dialog shown when the authentication request was canceled or timed out before completing.">
+          Request canceled.
+        </message>
+      </if>
 
       <!-- Sign-in section of the tab modal signin flow -->
       <message name="IDS_SIGNIN_ACCESSIBLE_CLOSE_BUTTON" desc="Accessibility label for the close button of the tab modal signin flow">
@@ -13710,6 +13900,9 @@ Please help our engineers fix this problem. Tell us what happened right before y
       </message>
       <message name="IDS_OTHER_DEVICE_TABS_NO_OPEN_TABS" desc="Non-interactive header shown in place of open tabs under a device section in the 'Other device tabs' sub-menu of the wrench menu when that device has no open tabs.">
         No open tabs on <ph name="DEVICE_NAME">$1<ex>iPad Air</ex></ph>
+      </message>
+      <message name="IDS_OTHER_DEVICE_TABS_SYNC_HISTORY" desc="Actionable menu item in the 'Other device tabs' sub-menu of the wrench menu prompting a signed-in user with history sync disabled to enable history sync.">
+        Sync history to see other device tabs
       </message>
       <message name="IDS_DEFAULT_DOWNLOAD_FILENAME" desc="Default name for downloaded files when we have no idea what they could be.">
         download
@@ -14061,6 +14254,9 @@ Please help our engineers fix this problem. Tell us what happened right before y
       <message name="IDS_TTC_MIC_MUTED_TOAST" translateable="false" desc="Text shown in a toast notification when the system mutes the microphone during a TTC session, e.g. with a hardware switch.">
         Your microphone is muted
       </message>
+      <message name="IDS_TTC_PAGE_RESTRICTED_TOAST" translateable="false" desc="Text shown in a toast notification when the active tab is a restricted page that TTC cannot read or act on.">
+        Can't operate on this site, try navigating to another site
+      </message>
       <message name="IDS_TTC_PERMISSION_DENIED_TOAST" translateable="false" desc="Text shown in a toast notification when the user's Brave sync chain does not have access to use TTC.">
         Permission denied
       </message>
@@ -14106,6 +14302,12 @@ Please help our engineers fix this problem. Tell us what happened right before y
         </message>
         <message name="IDS_TTC_FRE_ALLOW" translateable="false" desc="Label of the button that accepts the TTC first run dialog.">
           Allow
+        </message>
+        <message name="IDS_TTC_OVERFLOW_MENU_CLOSE" desc="Label of the TTC overflow menu item that closes TTC." translateable="false">
+          Close TTC
+        </message>
+        <message name="IDS_TTC_OVERFLOW_MENU_PIN" desc="Label of the switch in the TTC overflow menu that pins the TTC button to the toolbar." translateable="false">
+          Pin to toolbar
         </message>
       </if>
 
@@ -15113,6 +15315,9 @@ Please help our engineers fix this problem. Tell us what happened right before y
       </message>
       <message name="IDS_DISPLAY_MEDIA_PICKER_SHARE_SYSTEM_AUDIO_CHECKBOX" desc="Simplified checkbox label for sharing system audio.">
         Share with system audio
+      </message>
+      <message name="IDS_DISPLAY_MEDIA_PICKER_SHARE_SYSTEM_AUDIO_WITH_MUTE_WARNING_CHECKBOX" desc="Simplified checkbox label for sharing system audio, if local audio playback will be suppressed while capturing audio. In that case, when checked, system audio will be shared, and the local audio playback suppressed; otherwise only video will be shared, and local audio playback will not be suppressed.">
+        Share with system audio. This device will be muted to prevent feedback.
       </message>
       <message name="IDS_DISPLAY_MEDIA_PICKER_SHARE_TAB_AUDIO_CHECKBOX" desc="Simplified checkbox label for sharing tab audio.">
         Share with tab audio
@@ -17448,11 +17653,14 @@ Please help our engineers fix this problem. Tell us what happened right before y
     <message name="IDS_GLIC_ACTIVITY_ERROR" desc="Status text shown in the Glic Activity Hub when a Gemini activity encountered an error.">
       Something went wrong
     </message>
-    <message name="IDS_GLIC_ACTIVITY_INDICATOR_TOOLTIP" desc="Tooltip text and accessible name for the secondary split button next to the Gemini button in the tab strip or toolbar when no alert text label is shown. Clicking the button opens a bubble listing the user's active and recent Gemini chats and tasks. [CHAR_LIMIT=60]">
+    <message name="IDS_GLIC_ACTIVITY_INDICATOR_TOOLTIP" desc="Tooltip text and accessible name for the secondary split button next to the Gemini button in the tab strip or toolbar when no alert text label is shown. Clicking the button opens a bubble listing the user's active and recent Gemini chats and tasks. [CHAR_LIMIT=60]" formatter_data="android_java">
       Check your activity
     </message>
 
     <!-- Toast Strings-->
+    <message name="IDS_LINK_COPIED_TOAST_BODY" desc="Text on a toast notification that is shown when one or more links are successfully copied. [ICU Syntax]" formatter_data="android_java">
+      {LINKS, plural, =1 {Link copied} other {Links copied}}
+    </message>
     <if expr="not is_android">
       <message name="IDS_TOAST_MENU_BUTTON_NAME" desc="Accessible name of the 3-dot button to open the menu attached to the toast.">
         More actions
@@ -17483,9 +17691,6 @@ Please help our engineers fix this problem. Tell us what happened right before y
       </message>
       <message name="IDS_MULTISTEP_FILTER_IPH_BODY_SCREENREADER" is_accessibility_with_no_ui="true" desc="Screenreader text shown in the IPH bubble for educating users about Multistep Filter." translateable="false">
         Brave can now suggest your recent filters and search details, helping you pick up where you left off or compare options across sites
-      </message>
-      <message name="IDS_LINK_COPIED_TOAST_BODY" desc="Text on a toast notification that is shown when one or more links are successfully copied. [ICU Syntax]">
-        {LINKS, plural, =1 {Link copied} other {Links copied}}
       </message>
       <message name="IDS_IMAGE_COPIED_TOAST_BODY" desc="Text on a toast notification that is shown when an image is successfully copied.">
         Image copied

@@ -55,8 +55,7 @@ Python lacks their dependencies. Run Brockit and Plaster as `brockit` and
   new milestone (`@latest-tag` is on `N` and there's no `origin/cr<N>`), the run
   creates it.
 - **Base:** `origin/cr<N-1>` while the previous milestone is still on its own
-  branch, and `origin/master` once it has landed there. It is set as the
-  branch's upstream (see [step 1](#1-reset-and-rebase)).
+  branch, and `origin/master` once it has landed there.
 - **Lift target:** picked by `autolift.py prepare`, which prints it and records
   it for `autolift.py lift` (see [Lift target](#lift-target)).
 - **Bump range:** printed by `brockit lift` as "Changes for this bump"
@@ -319,11 +318,11 @@ commit body and in the report. Then carry on.
   `../docs/dangling_ptr_guide.md`: find why it outlives its object and make the
   invariant hold. A `base::WeakPtr` or a handle is no substitute for knowing the
   lifetime: where the pointer being valid is an invariant, it hides the bug.
-- Run `pnpm run format --base=HEAD` before every commit of Brave files: code,
-  tooling, this document and the tracker alike. It formats only the changed
-  lines of Brave files, and skips untracked ones (`git add` new files first).
-  Revert what it reformats in lines the base has, but keep its reflow of lines a
-  branch commit added: the presubmit formats against the base and flags them.
+- Run `pnpm run format --base=HEAD` before every commit of Brave files. It
+  formats only their changed lines, and skips untracked ones (`git add` new
+  files first, and its rewrites after). Revert what it reformats in lines the
+  base has, but keep its reflow of lines a branch commit added: the presubmit
+  formats against the base and flags them.
 - In a `chromium_src` header that must include something before the upstream
   header, put a comment line between the two includes: clang-format otherwise
   sorts the `<upstream>` include first.
@@ -366,9 +365,9 @@ commit body and in the report. Then carry on.
 
 ## Tooling
 
-Rely on tools over inference wherever one exists: 🚀Brockit, 🩹Plaster, `git cr`
-(`commit`, `follow-renames`), the `pnpm run` commands, `tools/recipes`,
-`tools/cr/test_filters.py` and `autolift.py` below.
+Rely on tools over inference wherever one exists: 🚀Brockit, 🩹Plaster,
+`git cr`, the `pnpm run` commands, `tools/recipes`, `tools/cr/test_filters.py`
+and `autolift.py` below.
 
 When a step needs work that a tool could do, or a tool gets something wrong or
 says too little, file a request under `## Tooling TODOs` at the end of
@@ -764,15 +763,16 @@ Then fix:
   items above, from the printed `git cr follow-renames`.
 - **Plaster failed to fix patches.** Read what the substitution targets and what
   the culprit did to it. In order of likelihood:
-  - the target moved: move the yaml. A feature gone from its file may only have
-    moved to another (cr160: `kGlicTextSelectionContextMenu` to
-    `provider_features.cc`): `git -C .. grep -n 'BASE_FEATURE(<name>' <new tag>`
-    before treating it as gone;
-  - upstream did the same thing: delete the yaml and its patch; when what Brave
-    carried was a backport of that upstream CL, revert the whole backport (see
+  - the target moved: move the yaml. A feature may only have moved file (cr160:
+    `kGlicTextSelectionContextMenu`): check with
+    `git -C .. grep -n 'BASE_FEATURE(<name>' <new tag>`;
+  - upstream did the same thing: delete the yaml and its patch; for a backport
+    of that CL, revert all of it (see
     [Backports that landed upstream](#backports-that-landed-upstream));
   - the feature is gone: drop that substitution and every other mention of its
-    name (see [Editing upstream code](#editing-upstream-code));
+    name (see [Editing upstream code](#editing-upstream-code)). A flag removed
+    as launched leaves its code unconditional: gate what the culprit stopped
+    checking (cr161: `kPersonalContext`);
   - the code changed shape: rewrite the substitution.
 - **Manually resolve conflicts for.** Open the upstream file in `src/`.
   - _Minor_ (context drift, the Brave hook still has a home): resolve the
@@ -968,7 +968,7 @@ Finding coverage:
   in the report.
 - Commit tests as a `--fixup` to their fix's commit.
 
-Known environment-only failures, not lift regressions:
+Known environment-only failures:
 
 - `BraveFontWhitelistTest.*` fails on Linux distros that `GetLinuxDistro()`
   doesn't recognise (e.g. Ubuntu 26.04).
@@ -987,11 +987,11 @@ git add tools/chromium_src/lit_mangler/__snapshots__/mangle.test.ts.snap
 git commit -m 'Update Lit mangler snapshot.'
 ```
 
-Plain `git commit`, no culprit. The hook adds the prefix. Don't chase culprits
-for individual stale snapshots. Run it again at the end if later fixes touched
-manglers, and after `publish`'s rebase. If a rebase drops the snapshot commit as
-"patch contents already upstream" and the test fails again, a commit outside the
-snapshot's pinned group carries a stale hunk of it
+Plain `git commit`, no culprit. Don't chase culprits for individual stale
+snapshots. Run it again at the end if later fixes touched manglers, and after
+`publish`'s rebase. If a rebase drops the snapshot commit as "patch contents
+already upstream" and the test fails again, a commit outside the snapshot's
+pinned group carries a stale hunk of it
 (`git log origin/master..HEAD -- <snap>`): commit the update as a `--fixup` to
 that commit instead. On "Mangled file not found: ….html", `git mv` the base's
 mangler to `.html.ts.lit_mangler.ts`, a `--fixup` of the commit that moved the
@@ -1122,11 +1122,10 @@ once there is nothing to lift.
 vpython3 tools/cr/autolift/autolift.py ci-failures <N>
 ```
 
-- **Exit 4:** the branch has no pull request yet (a new milestone's first lift
-  opens it at step 12). Skip the step:
+- **Exit 4:** no pull request yet (step 12 opens a new milestone's); skip:
   `autolift.py step 8 --skipped 'no pull request'`.
-- **Exit 0 or 3:** nothing failed; checks still running are left to the next
-  run. The step is done.
+- **Exit 0 or 3:** nothing failed (a later run takes pending ones): done.
+- **Exit 5:** the CI rejected its token: stop as failed, publish nothing.
 - **Exit 2:** some failed. Triage and fix them as [autofix.md](autofix.md)'s
   steps 3 to 5 say, with these differences:
   - The checks ran on GitHub's branch, before this run's rebase and lift. Check
@@ -1406,6 +1405,9 @@ patch whose hunks upstream already has.
   return types in headers the upstream file includes, and only MSVC mangling
   includes them, so Linux links. Replace the `#define` with a plaster on the one
   site that needs the Brave type.
+- **A new `CHECK` upstream meets by moving its callers to a helper** (cr161:
+  `waap::CreateBrowserWindowAndRecordCreationSource()`): Brave's direct callers
+  build, then crash.
 - **A new constructor argument where a patch swaps in a Brave subclass** (cr161:
   `BraveMainDelegate`, Windows only): add it to the subclass.
 - **Brave appends to an upstream enum after `kMaxValue`** (`DownloadCommands`):
@@ -1474,9 +1476,8 @@ headers that lost the include
   last user add the path itself.
 - **"Dependency not allowed" from new `base_module_java__*` subtargets**
   (cr160): add them to `brave_third_party_android_deps_visibility`.
-- **A Brave resource ID undeclared after the lift** (cr160:
-  `IDR_WEBSTORE_ICON_32`): a patch is left unapplied; run
-  `pnpm run apply_patches`.
+- **Stale Nala PNGs** ("Found files not listed in the sources list", cr161):
+  build in a fresh `-C` out dir; rerun CI with `--remove-src-out`.
 - **"Unexpected failure during lint analysis"** (cr160): fix the finding lint
   printed before it (`AnnotateVersionCheck`: `@ChecksSdkIntAtLeast`).
 - **Upstream drops a library Brave uses** (Android-tools jars in the
@@ -1529,7 +1530,8 @@ headers that lost the include
   shadows with `<if expr>`, runners with buildflags; check in
   `-C OriginCheck --gn=is_brave_origin_branded:true`. A Lit member used only
   under `<if expr>` fails `lint_ts` where it's off (cr161): wrap it in the same
-  `// <if expr>`.
+  `// <if expr>`; for an import, drop the use (`nothing` → `''`): a split import
+  fails `import/no-duplicates`.
 - **Templates restructured into nested `${...}` templates**: a mangler can't
   move elements between templates. Remove upstream's element where it is
   (`mangleAll` with a predicate on the nested template) and insert Brave's own
@@ -1591,9 +1593,8 @@ longer needed, and as soon as it does, so a later step doesn't repeat the
 mistake. A run that only followed it leaves it alone: what happened in the run
 goes in the report, not here.
 
-This file is all a CI run knows. An instruction learned about lifts elsewhere
-(in a local session, a review, or an agent's own notes or memory) belongs here,
-or it is lost to the next run.
+This file is all a CI run knows. An instruction learned about lifts elsewhere (a
+local session, a review, an agent's memory) belongs here, or it is lost.
 
 ### Inputs
 
@@ -1642,7 +1643,6 @@ or it is lost to the next run.
 - When a check is mechanical and has been done by hand in two runs, add it to
   `autolift.py`, with tests in `autolift_test.py`, and shorten the bullet to
   point at it.
-- Prefer replacing text to appending it.
 
 ### Committing it
 

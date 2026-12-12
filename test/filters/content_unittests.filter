@@ -10,6 +10,7 @@
 # These tests fail because kPrerender2 feature is disabled.
 -All/PrerenderHostRegistryLimitGroupTest.*
 -All/PrerenderHostRegistryPendingPrerendersTest.*
+-All/RenderFrameHostManagerPrewarmTest.*
 -AllGroupScalingCombinations/PrerenderHostRegistryStatefulPerGroupTest.CriticalMemoryPressure_SafetyNet/*
 -AudioOutputAuthorizationHandlerPrerenderFeatureDisabledTest.*
 -AudioOutputAuthorizationHandlerPrerenderTest.*

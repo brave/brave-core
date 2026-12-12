@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/browser_frame_view_linux.cc b/chrome/browser/ui/views/frame/browser_frame_view_linux.cc
-index 5c6d0b58dc3600e4424e4764aee7c69f67eefc81..88e5fa478219c31b709755e8138aaf6579a8a13f 100644
+index 92fcb4616381ff88618c3c70dd029a932ebefa85..1f8e2f4ab93fb1b1a8d371163b07fab509376473 100644
 --- a/chrome/browser/ui/views/frame/browser_frame_view_linux.cc
 +++ b/chrome/browser/ui/views/frame/browser_frame_view_linux.cc
 @@ -35,7 +35,7 @@ BrowserFrameViewLinux::BrowserFrameViewLinux(
@@ -11,7 +11,22 @@ index 5c6d0b58dc3600e4424e4764aee7c69f67eefc81..88e5fa478219c31b709755e8138aaf65
    layout->set_view(this);
    if (auto* linux_ui = ui::LinuxUi::instance()) {
      window_button_order_observation_.Observe(linux_ui);
-@@ -117,7 +117,7 @@ void BrowserFrameViewLinux::OnWindowButtonOrderingChange() {
+@@ -70,12 +70,12 @@ gfx::ShadowValues BrowserFrameViewLinux::GetShadowValues(bool active) {
+ }
+ 
+ bool BrowserFrameViewLinux::CanMaximize() const {
+-  return OpaqueBrowserFrameView::CanMaximize() &&
++  return BraveOpaqueBrowserFrameView::CanMaximize() &&
+          browser_widget()->wm_capabilities().maximize;
+ }
+ 
+ bool BrowserFrameViewLinux::CanMinimize() const {
+-  return OpaqueBrowserFrameView::CanMinimize() &&
++  return BraveOpaqueBrowserFrameView::CanMinimize() &&
+          browser_widget()->wm_capabilities().minimize;
+ }
+ 
+@@ -130,7 +130,7 @@ void BrowserFrameViewLinux::OnWindowButtonOrderingChange() {
  }
  
  int BrowserFrameViewLinux::NonClientHitTest(const gfx::Point& point) {

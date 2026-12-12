@@ -1,0 +1,46 @@
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #import=//resources/cr_elements/cr_shared_style_lit.css.js
+ * #import=../settings_shared_lit.css.js
+ * #include=cr-shared-style-lit settings-shared-lit
+ * #css_wrapper_metadata_end */
+
+.rpc-endpoint {
+  --cr-input-error-display: none;
+}
+
+.icon-picture-button {
+  margin-left: auto;
+  margin-right: 0;
+}
+
+.urls-list {
+  margin-left: 15px;
+}
+
+.button-separator {
+  border-top: var(--cr-separator-line);
+  margin-bottom: 15px;
+  padding-top: 15px;
+}
+
+.search-separator {
+  border-bottom: var(--cr-separator-line);
+  padding-bottom: 15px;
+  margin-bottom: 15px;
+  padding-top: 15px;
+}
+
+.urls-button-container {
+  margin-bottom: 15px;
+}
+
+.error-text {
+  color: red;
+  margin-bottom: 15px;
+}

@@ -30,61 +30,89 @@ brave_settings_preprocessor_defines = [
   "enable_ai_chat=$enable_ai_chat",
   "enable_brave_ads=$enable_brave_ads",
   "enable_brave_rewards=$enable_brave_rewards",
+  "enable_brave_wallet=$enable_brave_wallet",
   "enable_email_aliases=$enable_email_aliases",
-]
-
-brave_settings_web_component_files = [
-  "ad_block_only_mode_page/ad_block_only_mode_alert.ts",
-  "ad_block_only_mode_page/ad_block_only_mode_page.ts",
-  "brave_appearance_page/sidebar.ts",
-  "brave_appearance_page/tabs.ts",
-  "brave_appearance_page/toolbar.ts",
-  "brave_clear_browsing_data_dialog/brave_clear_browsing_data_on_exit_page.ts",
-  "brave_content_page/content.ts",
-  "brave_content_page/content_page_index.ts",
-  "brave_content_page/playlist.ts",
-  "brave_data_collection_page/brave_data_collection_page.ts",
-  "brave_default_extensions_page/brave_default_extensions_page.ts",
-  "brave_default_extensions_page/brave_extensions_manifest_v2_subpage.ts",
-  "brave_new_tab_page/brave_new_tab_page.ts",
-  "brave_origin_page/brave_origin_onboarding.ts",
-  "brave_origin_page/origin_toggle_button.ts",
-  "brave_privacy_page/brave_personalization_options.ts",
-  "brave_search_engines_page/brave_search_engines_page.ts",
-  "brave_search_engines_page/normal_search_engine_list_dialog.ts",
-  "brave_search_engines_page/private_search_engine_list_dialog.ts",
-  "brave_sync_page/brave_sync_code_dialog.ts",
-  "brave_sync_page/brave_sync_configure.ts",
-  "brave_sync_page/brave_sync_delete_account_dialog.ts",
-  "brave_sync_page/brave_sync_page_index.ts",
-  "brave_sync_page/brave_sync_manage_devices_page.ts",
-  "brave_sync_page/brave_sync_setup.ts",
-  "brave_sync_page/brave_sync_subpage.ts",
-  "brave_system_page/brave_system_page_index.ts",
-  "brave_default_extensions_page/brave_extensions_page_index.ts",
-  "default_brave_shields_page/brave_adblock_subpage.ts",
-  "default_brave_shields_page/components/brave_adblock_editor.ts",
-  "default_brave_shields_page/components/brave_adblock_scriptlet_editor.ts",
-  "default_brave_shields_page/components/brave_adblock_scriptlet_list.ts",
-  "default_brave_shields_page/components/brave_adblock_subscribe_dropdown.ts",
-  "default_brave_shields_page/default_brave_shields_page.ts",
-  "default_brave_shields_page/shields_page_index.ts",
-  "getting_started_page/getting_started.ts",
-  "getting_started_page/getting_started_page_index.ts",
-  "site_settings/site_settings_autoplay.ts",
-  "site_settings/site_settings_brave_ai.ts",
-  "site_settings/site_settings_google.ts",
-  "site_settings/site_settings_shields.ts",
-  "social_blocking_page/social_blocking_page.ts",
-  "ui/searchable_drop_down_cros.ts",
+  "enable_tor=$enable_tor",
 ]
 
 brave_settings_ts_files = [
-  "ad_block_only_mode_page/ad_block_only_mode_mixin.ts",
+  "default_brave_shields_page/shields_page_index.html.ts",
+  "default_brave_shields_page/shields_page_index.ts",
+  "default_brave_shields_page/default_brave_shields_page.html.ts",
+  "default_brave_shields_page/default_brave_shields_page.ts",
+  "default_brave_shields_page/brave_adblock_subpage.html.ts",
+  "default_brave_shields_page/brave_adblock_subpage.ts",
+  "default_brave_shields_page/components/brave_adblock_scriptlet_editor.html.ts",
+  "default_brave_shields_page/components/brave_adblock_scriptlet_editor.ts",
+  "default_brave_shields_page/components/brave_adblock_scriptlet_list.html.ts",
+  "default_brave_shields_page/components/brave_adblock_scriptlet_list.ts",
+  "default_brave_shields_page/components/brave_adblock_editor.html.ts",
+  "default_brave_shields_page/components/brave_adblock_editor.ts",
+  "default_brave_shields_page/components/brave_adblock_subscribe_dropdown.html.ts",
+  "default_brave_shields_page/components/brave_adblock_subscribe_dropdown.ts",
+  "getting_started_page/getting_started_page_index.html.ts",
+  "getting_started_page/getting_started_page_index.ts",
+  "getting_started_page/getting_started.html.ts",
+  "getting_started_page/getting_started.ts",
+  "ui/searchable_drop_down_cros.html.ts",
+  "ui/searchable_drop_down_cros.ts",
+  "brave_content_page/content_page_index.html.ts",
+  "brave_content_page/content_page_index.ts",
+  "brave_content_page/content.html.ts",
+  "brave_content_page/content.ts",
+  "brave_default_extensions_page/brave_extensions_page_index.html.ts",
+  "brave_default_extensions_page/brave_extensions_page_index.ts",
+  "brave_default_extensions_page/brave_extensions_manifest_v2_subpage.html.ts",
+  "brave_default_extensions_page/brave_extensions_manifest_v2_subpage.ts",
+  "brave_default_extensions_page/brave_default_extensions_page.html.ts",
+  "brave_default_extensions_page/brave_default_extensions_page.ts",
+  "brave_system_page/brave_system_page_index.html.ts",
+  "brave_system_page/brave_system_page_index.ts",
+  "brave_sync_page/brave_sync_page_index.html.ts",
+  "brave_sync_page/brave_sync_page_index.ts",
+  "brave_sync_page/brave_sync_subpage.html.ts",
+  "brave_sync_page/brave_sync_subpage.ts",
+  "brave_sync_page/brave_sync_configure.html.ts",
+  "brave_sync_page/brave_sync_configure.ts",
+  "brave_sync_page/brave_sync_setup.html.ts",
+  "brave_sync_page/brave_sync_setup.ts",
+  "brave_sync_page/brave_sync_code_dialog.html.ts",
+  "brave_sync_page/brave_sync_code_dialog.ts",
+  "brave_sync_page/brave_sync_delete_account_dialog.html.ts",
+  "brave_sync_page/brave_sync_delete_account_dialog.ts",
+  "brave_sync_page/brave_sync_manage_devices_page.html.ts",
+  "brave_sync_page/brave_sync_manage_devices_page.ts",
+  "brave_search_engines_page/brave_search_engines_page.html.ts",
+  "brave_search_engines_page/brave_search_engines_page.ts",
+  "brave_search_engines_page/private_search_engine_list_dialog.html.ts",
+  "brave_search_engines_page/private_search_engine_list_dialog.ts",
+  "brave_search_engines_page/normal_search_engine_list_dialog.html.ts",
+  "brave_search_engines_page/normal_search_engine_list_dialog.ts",
+  "brave_privacy_page/brave_personalization_options.html.ts",
+  "brave_privacy_page/brave_personalization_options.ts",
+  "brave_origin_page/brave_origin_onboarding.html.ts",
+  "brave_origin_page/brave_origin_onboarding.ts",
+  "brave_origin_page/origin_toggle_button.html.ts",
+  "brave_origin_page/origin_toggle_button.ts",
+  "brave_data_collection_page/brave_data_collection_page.html.ts",
+  "brave_data_collection_page/brave_data_collection_page.ts",
+  "brave_clear_browsing_data_dialog/brave_clear_browsing_data_on_exit_page.html.ts",
+  "brave_clear_browsing_data_dialog/brave_clear_browsing_data_on_exit_page.ts",
+  "brave_appearance_page/toolbar.html.ts",
+  "brave_appearance_page/toolbar.ts",
+  "brave_appearance_page/tabs.html.ts",
+  "brave_appearance_page/tabs.ts",
+  "brave_appearance_page/sidebar.html.ts",
+  "brave_appearance_page/sidebar.ts",
+  "ad_block_only_mode_page/ad_block_only_mode_alert.html.ts",
+  "ad_block_only_mode_page/ad_block_only_mode_alert.ts",
+  "ad_block_only_mode_page/ad_block_only_mode_mixin_lit.ts",
+  "ad_block_only_mode_page/ad_block_only_mode_page.html.ts",
+  "ad_block_only_mode_page/ad_block_only_mode_page.ts",
   "br/all_sites.ts",
+  "br/exports.ts",
   "br/about_page.ts",
   "br/basic_page.ts",
-  "br/config.ts",
   "br/cookies_page.ts",
   "br/import_data_dialog.ts",
   "br/index.ts",
@@ -103,11 +131,15 @@ brave_settings_ts_files = [
   "br/site_settings_page.ts",
   "br/autofill_page.ts",
   "brave_clear_browsing_data_dialog/brave_clear_browsing_data_dialog_proxy.ts",
+  "brave_content_page/playlist.html.ts",
+  "brave_content_page/playlist.ts",
   "brave_data_collection_page/brave_data_collection_browser_proxy.ts",
   "brave_origin_page/brave_origin_page.html.ts",
   "brave_origin_page/brave_origin_page.ts",
   "brave_default_extensions_page/brave_default_extensions_browser_proxy.ts",
   "brave_new_tab_page/brave_new_tab_browser_proxy.ts",
+  "brave_new_tab_page/brave_new_tab_page.html.ts",
+  "brave_new_tab_page/brave_new_tab_page.ts",
   "brave_privacy_page/brave_privacy_page_browser_proxy.ts",
   "brave_routes.ts",
   "brave_search_engines_page/brave_search_engines_page_browser_proxy.ts",
@@ -118,9 +150,60 @@ brave_settings_ts_files = [
   "getting_started_page/brave_account_page.html.ts",
   "getting_started_page/brave_account_page.ts",
   "shortcuts_page/shortcuts_page.ts",
+  "social_blocking_page/social_blocking_page.html.ts",
+  "social_blocking_page/social_blocking_page.ts",
+  "site_settings/site_settings_autoplay.html.ts",
+  "site_settings/site_settings_autoplay.ts",
+  "site_settings/site_settings_brave_ai.html.ts",
+  "site_settings/site_settings_brave_ai.ts",
+  "site_settings/site_settings_google.html.ts",
+  "site_settings/site_settings_shields.html.ts",
+  "site_settings/site_settings_shields.ts",
+  "site_settings/site_settings_google.ts",
 ]
 
-brave_settings_local_css_files = [ "brave_origin_page/brave_origin_page.css" ]
+brave_settings_local_css_files = [
+  "default_brave_shields_page/shields_page_index.css",
+  "default_brave_shields_page/default_brave_shields_page.css",
+  "default_brave_shields_page/brave_adblock_subpage.css",
+  "default_brave_shields_page/components/brave_adblock_scriptlet_editor.css",
+  "default_brave_shields_page/components/brave_adblock_scriptlet_list.css",
+  "default_brave_shields_page/components/brave_adblock_editor.css",
+  "default_brave_shields_page/components/brave_adblock_subscribe_dropdown.css",
+  "getting_started_page/getting_started_page_index.css",
+  "getting_started_page/getting_started.css",
+  "ui/searchable_drop_down_cros.css",
+  "brave_content_page/content_page_index.css",
+  "brave_content_page/content.css",
+  "brave_default_extensions_page/brave_extensions_page_index.css",
+  "brave_default_extensions_page/brave_extensions_manifest_v2_subpage.css",
+  "brave_default_extensions_page/brave_default_extensions_page.css",
+  "brave_system_page/brave_system_page_index.css",
+  "brave_sync_page/brave_sync_page_index.css",
+  "brave_sync_page/brave_sync_subpage.css",
+  "brave_sync_page/brave_sync_configure.css",
+  "brave_sync_page/brave_sync_setup.css",
+  "brave_sync_page/brave_sync_code_dialog.css",
+  "brave_sync_page/brave_sync_delete_account_dialog.css",
+  "brave_sync_page/brave_sync_manage_devices_page.css",
+  "brave_search_engines_page/brave_search_engines_page.css",
+  "brave_search_engines_page/private_search_engine_list_dialog.css",
+  "brave_search_engines_page/normal_search_engine_list_dialog.css",
+  "brave_privacy_page/brave_personalization_options.css",
+  "brave_origin_page/brave_origin_onboarding.css",
+  "brave_origin_page/origin_toggle_button.css",
+  "brave_data_collection_page/brave_data_collection_page.css",
+  "brave_clear_browsing_data_dialog/brave_clear_browsing_data_on_exit_page.css",
+  "brave_appearance_page/toolbar.css",
+  "brave_appearance_page/tabs.css",
+  "brave_appearance_page/sidebar.css",
+  "ad_block_only_mode_page/ad_block_only_mode_alert.css",
+  "ad_block_only_mode_page/ad_block_only_mode_page.css",
+  "brave_content_page/playlist.css",
+  "brave_new_tab_page/brave_new_tab_page.css",
+  "brave_origin_page/brave_origin_page.css",
+  "social_blocking_page/social_blocking_page.css",
+]
 
 # Shared with the Brave Account UI, so these are preprocessed by
 # :preprocess_brave_account out of //brave/components/brave_account/resources,
@@ -160,64 +243,108 @@ if (!is_mac) {
 }
 
 if (enable_brave_vpn_wireguard) {
-  brave_settings_web_component_files +=
-      [ "brave_system_page/brave_vpn_page.ts" ]
-  brave_settings_ts_files += [ "brave_system_page/brave_vpn_browser_proxy.ts" ]
+  brave_settings_local_css_files += [ "brave_system_page/brave_vpn_page.css" ]
+  brave_settings_ts_files += [
+    "brave_system_page/brave_vpn_browser_proxy.ts",
+    "brave_system_page/brave_vpn_page.html.ts",
+    "brave_system_page/brave_vpn_page.ts",
+  ]
 }
 
 if (enable_pin_shortcut) {
-  brave_settings_web_component_files +=
-      [ "pin_shortcut_page/pin_shortcut_page.ts" ]
-  brave_settings_ts_files +=
-      [ "pin_shortcut_page/pin_shortcut_page_browser_proxy.ts" ]
+  brave_settings_ts_files += [
+    "pin_shortcut_page/pin_shortcut_page.html.ts",
+    "pin_shortcut_page/pin_shortcut_page.ts",
+    "pin_shortcut_page/pin_shortcut_page_browser_proxy.ts",
+  ]
+  brave_settings_local_css_files +=
+      [ "pin_shortcut_page/pin_shortcut_page.css" ]
 }
 
 if (enable_tor) {
-  brave_settings_web_component_files += [
-    "brave_tor_page/brave_tor_bridges_dialog.ts",
-    "brave_tor_page/brave_tor_snowflake_install_failed_dialog.ts",
-    "brave_tor_page/brave_tor_subpage.ts",
+  brave_settings_local_css_files += [
+    "brave_tor_page/brave_tor_subpage.css",
+    "brave_tor_page/brave_tor_bridges_dialog.css",
+    "brave_tor_page/brave_tor_snowflake_install_failed_dialog.css",
   ]
-  brave_settings_ts_files += [ "brave_tor_page/brave_tor_browser_proxy.ts" ]
+  brave_settings_ts_files += [
+    "brave_tor_page/brave_tor_subpage.html.ts",
+    "brave_tor_page/brave_tor_subpage.ts",
+    "brave_tor_page/brave_tor_bridges_dialog.html.ts",
+    "brave_tor_page/brave_tor_bridges_dialog.ts",
+    "brave_tor_page/brave_tor_browser_proxy.ts",
+    "brave_tor_page/brave_tor_snowflake_install_failed_dialog.html.ts",
+    "brave_tor_page/brave_tor_snowflake_install_failed_dialog.ts",
+  ]
 }
 
 if (enable_brave_wallet) {
-  brave_settings_web_component_files += [
-    "brave_wallet_page/add_wallet_network_dialog.ts",
-    "brave_wallet_page/brave_wallet_page.ts",
-    "brave_wallet_page/wallet_networks_list.ts",
-    "brave_wallet_page/wallet_networks_subpage.ts",
-    "brave_wallet_page/wallet_page_index.ts",
-    "brave_web3_domains_page/brave_web3_domains_page.ts",
-    "site_settings/site_settings_cardano.ts",
-    "site_settings/site_settings_ethereum.ts",
-    "site_settings/site_settings_solana.ts",
+  brave_settings_local_css_files += [
+    "brave_wallet_page/wallet_page_index.css",
+    "brave_wallet_page/brave_wallet_page.css",
+    "brave_wallet_page/wallet_networks_subpage.css",
+    "brave_wallet_page/wallet_networks_list.css",
+    "brave_wallet_page/add_wallet_network_dialog.css",
+    "brave_web3_domains_page/brave_web3_domains_page.css",
   ]
   brave_settings_ts_files += [
+    "brave_wallet_page/wallet_page_index.html.ts",
+    "brave_wallet_page/wallet_page_index.ts",
+    "brave_wallet_page/brave_wallet_page.html.ts",
+    "brave_wallet_page/brave_wallet_page.ts",
+    "brave_wallet_page/wallet_networks_subpage.html.ts",
+    "brave_wallet_page/wallet_networks_subpage.ts",
+    "brave_wallet_page/wallet_networks_list.html.ts",
+    "brave_wallet_page/wallet_networks_list.ts",
+    "brave_wallet_page/add_wallet_network_dialog.html.ts",
+    "brave_wallet_page/add_wallet_network_dialog.ts",
+    "brave_web3_domains_page/brave_web3_domains_page.html.ts",
+    "brave_web3_domains_page/brave_web3_domains_page.ts",
     "brave_wallet_page/brave_wallet_browser_proxy.ts",
     "brave_web3_domains_page/brave_web3_domains_browser_proxy.ts",
+    "site_settings/site_settings_cardano.html.ts",
+    "site_settings/site_settings_cardano.ts",
+    "site_settings/site_settings_ethereum.html.ts",
+    "site_settings/site_settings_ethereum.ts",
+    "site_settings/site_settings_solana.html.ts",
+    "site_settings/site_settings_solana.ts",
   ]
 }
 
 if (enable_ai_chat) {
-  brave_settings_web_component_files += [
-    "brave_leo_assistant_page/brave_leo_assistant_page.ts",
-    "brave_leo_assistant_page/brave_leo_assistant_page_index.ts",
-    "brave_leo_assistant_page/customization_subpage.ts",
-    "brave_leo_assistant_page/memory_section.ts",
-    "brave_leo_assistant_page/model_list_section.ts",
-    "brave_leo_assistant_page/model_config_subpage.ts",
-    "brave_leo_assistant_page/model_config_ui.ts",
-    "brave_leo_assistant_page/personalization.ts",
-  ]
   brave_settings_ts_files += [
     "brave_leo_assistant_page/brave_leo_assistant_browser_proxy.ts",
+    "brave_leo_assistant_page/brave_leo_assistant_page.html.ts",
+    "brave_leo_assistant_page/brave_leo_assistant_page.ts",
+    "brave_leo_assistant_page/brave_leo_assistant_page_index.html.ts",
+    "brave_leo_assistant_page/brave_leo_assistant_page_index.ts",
+    "brave_leo_assistant_page/customization_subpage.html.ts",
+    "brave_leo_assistant_page/customization_subpage.ts",
+    "brave_leo_assistant_page/memory_section.html.ts",
+    "brave_leo_assistant_page/memory_section.ts",
+    "brave_leo_assistant_page/model_config_ui.html.ts",
+    "brave_leo_assistant_page/model_config_ui.ts",
+    "brave_leo_assistant_page/model_config_subpage.html.ts",
+    "brave_leo_assistant_page/model_config_subpage.ts",
     "brave_leo_assistant_page/model_icons.ts",
+    "brave_leo_assistant_page/model_list_section.html.ts",
+    "brave_leo_assistant_page/model_list_section.ts",
     "brave_leo_assistant_page/model_selector.html.ts",
     "brave_leo_assistant_page/model_selector.ts",
+    "brave_leo_assistant_page/personalization.html.ts",
+    "brave_leo_assistant_page/personalization.ts",
   ]
-  brave_settings_local_css_files +=
-      [ "brave_leo_assistant_page/model_selector.css" ]
+  brave_settings_local_css_files += [
+    "brave_leo_assistant_page/brave_leo_assistant_page.css",
+    "brave_leo_assistant_page/brave_leo_assistant_page_index.css",
+    "brave_leo_assistant_page/customization_subpage.css",
+    "brave_leo_assistant_page/memory_section.css",
+    "brave_leo_assistant_page/model_config_subpage.css",
+    "brave_leo_assistant_page/model_config_ui.css",
+    "brave_leo_assistant_page/model_list_section.css",
+    "brave_leo_assistant_page/model_selector.css",
+    "brave_leo_assistant_page/personalization.css",
+  ]
 }
 
 brave_settings_ts_definitions =
@@ -325,25 +452,24 @@ if (enable_traffic_control) {
 }
 
 if (enable_speedreader) {
-  brave_settings_web_component_files += [ "brave_content_page/speedreader.ts" ]
+  brave_settings_ts_files += [
+    "brave_content_page/speedreader.html.ts",
+    "brave_content_page/speedreader.ts",
+  ]
+  brave_settings_local_css_files += [ "brave_content_page/speedreader.css" ]
 }
 
 if (enable_email_aliases) {
-  brave_settings_web_component_files +=
-      [ "email_aliases_page/email_aliases_page.ts" ]
+  brave_settings_ts_files += [
+    "email_aliases_page/email_aliases_page.html.ts",
+    "email_aliases_page/email_aliases_page.ts",
+  ]
 }
 
 # Files preprocessed by :preprocess into Chromium's preprocessed/ folder.
 # The Brave Account rows live in a different directory
 # and are preprocessed by :preprocess_brave_account instead.
-brave_settings_local_ts_files =
-    brave_settings_web_component_files + brave_settings_ts_files
-
-brave_settings_local_html_files = []
-foreach(component_file, brave_settings_web_component_files) {
-  brave_settings_local_html_files +=
-      [ string_replace(component_file, ".ts", ".html") ]
-}
+brave_settings_local_ts_files = brave_settings_ts_files
 
 brave_settings_ts_files += brave_account_settings_ts_files
 
@@ -355,5 +481,4 @@ brave_settings_css_files =
 brave_settings_exclude_ts_preprocess_files =
     brave_settings_local_ts_files + brave_account_settings_ts_files
 
-brave_settings_exclude_html_css_preprocess_files =
-    brave_settings_local_html_files + brave_settings_css_files
+brave_settings_exclude_html_css_preprocess_files = brave_settings_css_files

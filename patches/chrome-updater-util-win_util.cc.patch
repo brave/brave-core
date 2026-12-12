@@ -1,8 +1,8 @@
 diff --git a/chrome/updater/util/win_util.cc b/chrome/updater/util/win_util.cc
-index 0c406626cb4ca31c120bf4316eea673c16aff134..ab4b84255f9b3c53f56737be08b94e8627e6f646 100644
+index 5b6c5bf5e0e8b0318a86e99353b97ac0fb8433e4..f729a2d4ac800d0ff4c110d1f5afcd6a575be6ce 100644
 --- a/chrome/updater/util/win_util.cc
 +++ b/chrome/updater/util/win_util.cc
-@@ -997,6 +997,7 @@ std::optional<base::ScopedTempDir> CreateSecureTempDir() {
+@@ -998,6 +998,7 @@ std::optional<base::ScopedTempDir> CreateSecureTempDir() {
  
  base::ScopedClosureRunner SignalShutdownEvent(UpdaterScope scope) {
    NamedObjectAttributes attr = GetNamedObjectAttributes(kShutdownEvent, scope);
@@ -10,7 +10,7 @@ index 0c406626cb4ca31c120bf4316eea673c16aff134..ab4b84255f9b3c53f56737be08b94e86
  
    base::win::ScopedHandle shutdown_event_handle(
        ::CreateEvent(&attr.sa, true, false, attr.name.c_str()));
-@@ -1014,6 +1015,7 @@ base::ScopedClosureRunner SignalShutdownEvent(UpdaterScope scope) {
+@@ -1015,6 +1016,7 @@ base::ScopedClosureRunner SignalShutdownEvent(UpdaterScope scope) {
  
  bool IsShutdownEventSignaled(UpdaterScope scope) {
    NamedObjectAttributes attr = GetNamedObjectAttributes(kShutdownEvent, scope);

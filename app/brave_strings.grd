@@ -300,9 +300,6 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
           </message>
         </else>
       </if>
-      <message name="IDS_APP_MENU_YOUR_CHROME_HEADER" desc="Header title for the Your Brave section in the main App Menu">
-        Your Brave
-      </message>
       <if expr="is_win">
         <message name="IDS_SXS_SHORTCUT_NAME">Brave Nightly</message>
         <message name="IDS_SHORTCUT_NAME_BETA">Brave Beta</message>
@@ -1442,9 +1439,6 @@ Brave is unable to recover your settings.
               =1 {Brave needs to verify it’s you before some data can be saved in your Brave sync chain and used on all your devices. If you sign out now, this data (1 item) will be deleted.}
               other {Brave needs to verify it’s you before some data can be saved in your Brave sync chain and used on all your devices. If you sign out now, this data ({count} items) will be deleted.}}
         </message>
-        <message name="IDS_CHROME_SIGNOUT_CONFIRMATION_PROMPT_UNSYNCED_BODY" desc="This is the subtitle of an error message dialog that appears when the user opens the Brave Profile Menu and chooses 'Sign out of Brave'. The error message appears when the user tries to sign out immediately after having saved saved some data (like a password or payment method) to Brave and Brave hasn't had time to save that data to the user's Brave sync chain yet. This subtitle is after the 'Some data isn't saved yet' string. The tone should be cautionary, because we want to explain to the user that their data is not saved to their Brave sync chain. This string asks the user to wait a few minutes before trying to sign out again.">
-          Some of your Brave data hasn't been saved in your Brave sync chain yet. Try waiting a few minutes before signing out. If you sign out now, this data will be deleted.
-        </message>
         <message name="IDS_CHROME_SIGNOUT_CONFIRMATION_PROMPT_UNSYNCED_BODY_WITH_COUNT" desc="This is the subtitle of an error message dialog that appears when the user opens the Brave Profile Menu and chooses 'Sign out of Brave'. The error message appears when the user tries to sign out immediately after having saved saved some data (like a password or payment method) to Brave and Brave hasn't had time to save that data to the user's Brave sync chain yet. This subtitle is after the 'Some data isn't saved yet' string. The tone should be cautionary, because we want to explain to the user that their data is not saved to their Brave sync chain. This string asks the user to wait a few minutes before trying to sign out again.">
           {count, plural,
               =1 {Some of your Brave data hasn't been saved in your Brave sync chain yet. Try waiting a few minutes before signing out. If you sign out now, this data (1 item) will be deleted.}
@@ -1497,7 +1491,7 @@ Brave is unable to recover your settings.
         <message name="IDS_PROFILE_MENU_SIGN_OUT_WHEN_SIGNIN_PENDING" desc="The text label of the Sign out of Brave button in the Profile Menu when the user is in sign in pending state.">
           Remove account from Brave
         </message>
-        <message name="IDS_PROFILE_MENU_PROFILES_LIST_TITLE" desc="Title in the profile menu for the list of 'other Brave profiles'.">
+        <message name="IDS_PROFILE_MENU_PROFILES_LIST_TITLE" desc="Title in the profile menu for the list of 'other Brave profiles'." formatter_data="android_java">
           Other Brave profiles
         </message>
         <message name="IDS_PROFILE_MENU_MANAGE_PROFILES" desc="The text label of the Manage Brave Profiles item in the Profile Menu.">
@@ -2438,6 +2432,9 @@ Brave is unable to recover your settings.
         <message name="IDS_PROFILE_PICKER_FORCE_SIGN_IN_ERROR_DIALOG_NOT_SUPPORTED_BY_GLIC_FLOW_BODY" desc="Body of the force sign in error dialog, the dialog is shown when the user attempts to reauth a profile while in the Glic version. This flow is not supported in this version of the picker. The overall purpose of the dialog is to redirect the user to the regular picker to finalize the reauth." translateable="false">
           To use this profile with Glic, open Brave and sign in
         </message>
+        <message name="IDS_PROFILE_PICKER_FORCE_SIGN_IN_ERROR_DIALOG_NOT_SUPPORTED_BY_OMNIBOX_EVERYWHERE_FLOW_BODY" desc="Body of the force sign in error dialog, shown when the user attempts to reauth a profile while in the Omnibox Everywhere (Search with Brave) version. This flow is not supported in this version of the picker, so the dialog asks the user to sign in from the regular browser.">
+          To use this profile with Search with Brave, open Brave and sign in
+        </message>
 
         <!-- First Run Experience -->
         <message name="IDS_FRE_WELCOME_START_BUTTON_LABEL" desc="This string is found on a primary button that takes the user into the main browser experience. It is a verb-based call to action. (CHAR LIMIT = 20)">
@@ -2848,11 +2845,6 @@ Brave is unable to recover your settings.
       </if>
 
       <!-- Toast Strings-->
-      <if expr="not is_android">
-        <message name="IDS_CLEAR_BROWSING_DATA_TOAST_BODY" desc="Text on a toast notification that is shown when browsing data is successfully cleared.">
-          Cleared Brave data
-        </message>
-      </if>
       <message name="IDS_SKILL_SAVED_TOAST_BUTTON" desc="Text on the toast action button after a skill is saved">
         Try with Gemini in Brave
       </message>
@@ -3016,6 +3008,12 @@ Brave is unable to recover your settings.
       </message>
       <message name="IDS_SETTINGS_OMNIBOX_EVERYWHERE_SHOW_SHORTCUTS_TITLE" desc="Label for the toggle to show shortcuts in Omnibox Everywhere.">
         Show Brave site shortcuts
+      </message>
+      <message name="IDS_OMNIBOX_EVERYWHERE_CONTEXT_MENU_SHOW_SHORTCUTS" desc="In Title Case: Label for the toggle option in the Loomnibox (Omnibox Everywhere) 3-dot settings menu to show Brave site shortcuts.">
+        Show Brave Site Shortcuts
+      </message>
+      <message name="IDS_OMNIBOX_EVERYWHERE_OTHER_CHROME_PROFILES" desc="Section header in the Omnibox Everywhere profile menu above the list of other available Brave profiles.">
+        Other Brave profiles
       </message>
       <message name="IDS_SETTINGS_OMNIBOX_EVERYWHERE_SHOW_SHORTCUTS_SUBLABEL" desc="Description for the toggle to show shortcuts in Omnibox Everywhere.">
         Easy access to websites below the address bar
@@ -3352,6 +3350,14 @@ If this page isn’t working as expected, try allowing optimization.
       <message name="IDS_ENTERPRISE_DEVICE_SIGNALS_DISCLAIMER_SUBTITLE" desc="Subtitle of an enterprise device signals collection disclaimer modal dialog. The dialog is shown on Brave startup to managed Brave users who have not previously acknowledged device signals collection.">
         To secure your work on Brave, your organization will be able to view or manage certain information when you’re signed-in to Brave.
       </message>
+
+      <!-- Agent install dialog strings -->
+      <!-- TODO(crbug.com/593046030): Make this string translatable once final copy is ready. -->
+      <if expr="not is_android">
+        <message name="IDS_AGENTS_INSTALL_DIALOG_TITLE" desc="Placeholder title of the custom install dialog shown when installing an agent extension." translateable="false">
+          Add <ph name="AGENT_NAME">$1<ex>Example Agent</ex></ph> to Brave
+        </message>
+      </if>
     <message name="IDS_CHROME_SHORTCUT_NAME_BETA" desc="The Chrome shortcut name for beta channel">
           Google Chrome Beta
         </message><message name="IDS_CHROME_SHORTCUT_NAME_DEV" desc="The Chrome shortcut name for dev channel">

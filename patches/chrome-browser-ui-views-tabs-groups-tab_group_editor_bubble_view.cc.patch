@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/groups/tab_group_editor_bubble_view.cc b/chrome/browser/ui/views/tabs/groups/tab_group_editor_bubble_view.cc
-index 587b4c1de0475c2ddceb2d0e5a56d58598026e5e..9afbe8d50bafe07ccb38e32d0e08e281a01a3765 100644
+index 0595cac05921e19c43c57d20dd2fa6303aefa66b..457bd5d308ffb0d5ed90b50883bf5be0e6b550f0 100644
 --- a/chrome/browser/ui/views/tabs/groups/tab_group_editor_bubble_view.cc
 +++ b/chrome/browser/ui/views/tabs/groups/tab_group_editor_bubble_view.cc
-@@ -132,7 +132,7 @@ constexpr int kSeparatorPadding = 8;
+@@ -129,7 +129,7 @@ constexpr int kSeparatorPadding = 8;
  constexpr int kDialogWidth = 240;
  // The maximum number of times we will show the footer section with the learn
  // more link.

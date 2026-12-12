@@ -45,7 +45,6 @@ import org.chromium.base.Callback;
 import org.chromium.base.FeatureMap;
 import org.chromium.base.ThreadUtils;
 import org.chromium.base.shared_preferences.PreferenceKeyRegistry;
-import org.chromium.base.shared_preferences.SharedPreferencesManager;
 import org.chromium.base.supplier.LazyOneshotSupplier;
 import org.chromium.base.supplier.MonotonicObservableSupplier;
 import org.chromium.base.supplier.NonNullObservableSupplier;
@@ -124,7 +123,6 @@ import org.chromium.chrome.browser.open_in_app.OpenInAppMenuItemProvider;
 import org.chromium.chrome.browser.password_manager.PasswordManagerHelper;
 import org.chromium.chrome.browser.price_tracking.PriceDropNotificationManager;
 import org.chromium.chrome.browser.profiles.Profile;
-import org.chromium.chrome.browser.profiles.ProfileKeyedMap;
 import org.chromium.chrome.browser.share.ShareDelegateImpl;
 import org.chromium.chrome.browser.suggestions.tile.TileRenderer;
 import org.chromium.chrome.browser.tab.Tab;
@@ -544,14 +542,6 @@ public class BytecodeTest {
                         "org/chromium/chrome/browser/ntp_customization/NtpCustomizationUtils",
                         "isNtpThemeCustomizationEnabledByPolicy",
                         MethodModifier.STATIC,
-                        boolean.class));
-        Assert.assertTrue(
-                methodExists(
-                        "org/chromium/chrome/browser/ntp_customization/NtpCustomizationUtils",
-                        "isNtpThemeCustomizationEnabled",
-                        MethodModifier.STATIC,
-                        boolean.class,
-                        WindowAndroid.class,
                         boolean.class));
         Assert.assertTrue(
                 methodExists(
@@ -1667,6 +1657,7 @@ public class BytecodeTest {
                         HomeButtonCoordinator.class,
                         TopControlsStacker.class,
                         BrowserControlsVisibilityManager.class,
+                        NonNullObservableSupplier.class,
                         Supplier.class,
                         MonotonicObservableSupplier.class,
                         OneshotSupplier.class,
@@ -2166,7 +2157,7 @@ public class BytecodeTest {
                 constructorsMatch(
                         "org/chromium/chrome/browser/bookmarks/BookmarkUiPrefs",
                         "org/chromium/chrome/browser/bookmarks/BraveBookmarkUiPrefs",
-                        SharedPreferencesManager.class));
+                        PrefService.class));
         Assert.assertTrue(
                 constructorsMatch(
                         "org/chromium/chrome/browser/customtabs/features/partialcustomtab/PartialCustomTabBottomSheetStrategy", // presubmit: ignore-long-line
@@ -2774,12 +2765,6 @@ public class BytecodeTest {
         Assert.assertTrue(
                 fieldExists(
                         "org/chromium/chrome/browser/hub/HubManagerImpl", "mEdgeToEdgeSupplier"));
-        Assert.assertTrue(
-                fieldExists(
-                        "org/chromium/chrome/browser/password_manager/PasswordManagerHelper",
-                        "sProfileMap",
-                        true,
-                        ProfileKeyedMap.class));
         Assert.assertTrue(
                 fieldExists(
                         "org/chromium/chrome/browser/toolbar/adaptive/settings/RadioButtonGroupAdaptiveToolbarPreference", // presubmit: ignore-long-line

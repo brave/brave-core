@@ -1,5 +1,5 @@
 diff --git a/components/update_client/BUILD.gn b/components/update_client/BUILD.gn
-index 52e7a1b7126cd1bd43ba3997b225d0a160cb21bd..480d779bdc72fc338c1368df67a4602c66816425 100644
+index a9096763f1e0828a7a705978edc373d3dafb87fd..bcb7e6f0401d33bba0359e772eda48ff33d17ac0 100644
 --- a/components/update_client/BUILD.gn
 +++ b/components/update_client/BUILD.gn
 @@ -86,6 +86,7 @@ group("common_impl") {

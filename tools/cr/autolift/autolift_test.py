@@ -21,6 +21,7 @@ from unittest import mock
 import autolift
 from ci import failures as ci_failures  # noqa: E402  -- after autolift
 from ci import report as ci_report  # noqa: E402  -- after autolift
+import chromiumdash  # noqa: E402  -- after autolift
 import test_filters  # noqa: E402  -- after autolift
 
 _FULL_HASH = '5691202e214341a5d96a3296c1b9811cce19572b'
@@ -325,16 +326,277 @@ class CmdCulpritsTest(unittest.TestCase):
         args = mock.Mock(
             range='158.0.8117.1..158.0.8127.2', symbol=None, paths=[]
         )
+
+        def run_git(*cmd):
+            if cmd[0] == 'log':
+                raise subprocess.CalledProcessError(
+                    128, 'git', stderr="fatal: bad revision 'x'\nmore\n"
+                )
+            return ''
+
         with mock.patch.object(autolift.repository, 'chromium') as chromium:
-            chromium.run_git.side_effect = subprocess.CalledProcessError(
-                128, 'git', stderr="fatal: bad revision 'x'\nmore\n"
-            )
+            chromium.run_git.side_effect = run_git
             stderr = io.StringIO()
             with contextlib.redirect_stderr(stderr):
                 self.assertEqual(autolift._cmd_culprits(args), 1)
         self.assertEqual(
             stderr.getvalue(), "culprits: fatal: bad revision 'x'\n"
         )
+
+    def _missing(self, have, revision_range='159.0.8154.6..160.0.8160.0'):
+        """Runs `culprits` on a checkout that has only the tags `have`."""
+
+        def run_git(*cmd):
+            if cmd[0] == 'rev-parse':
+                if cmd[-1] not in [f'refs/tags/{tag}^{{}}' for tag in have]:
+                    raise subprocess.CalledProcessError(1, 'git')
+                return ''
+            if cmd[0] == 'tag':
+                return '\n'.join([*have, 'not-a-version', '1.2.3'])
+            return ''
+
+        args = mock.Mock(range=revision_range, symbol=None, paths=[])
+        with mock.patch.object(autolift.repository, 'chromium') as chromium:
+            chromium.run_git.side_effect = run_git
+            stderr = io.StringIO()
+            with contextlib.redirect_stderr(stderr):
+                returncode = autolift._cmd_culprits(args)
+        return returncode, chromium.run_git, stderr.getvalue()
+
+    def test_starts_from_the_newest_older_tag_a_range_start_lacks(self):
+        returncode, run_git, stderr = self._missing(
+            ['159.0.8154.5', '159.0.8154.1', '160.0.8160.0']
+        )
+        self.assertEqual(returncode, 0)
+        self.assertEqual(
+            '159.0.8154.5..160.0.8160.0',
+            run_git.call_args_list[-1].args[2],
+        )
+        self.assertIn(
+            'no tag 159.0.8154.6, so the range starts at 159.0.8154.5',
+            stderr,
+        )
+
+    def test_names_the_older_tag_when_the_range_end_is_missing(self):
+        returncode, run_git, stderr = self._missing(
+            ['159.0.8154.6', '159.0.8154.5']
+        )
+        self.assertEqual(returncode, 1)
+        self.assertIn('no tag 160.0.8160.0', stderr)
+        self.assertIn('newest older tag it has is 159.0.8154.6', stderr)
+        self.assertNotIn('log', [c.args[0] for c in run_git.call_args_list])
+
+    def test_stops_when_no_older_tag_exists(self):
+        returncode, _, stderr = self._missing(['160.0.8160.0'])
+        self.assertEqual(returncode, 1)
+        self.assertIn('no tag 159.0.8154.6, nor an older one', stderr)
+
+    def test_leaves_a_range_that_is_not_tags_to_git(self):
+        returncode, run_git, stderr = self._missing(
+            [], revision_range='abc123..HEAD'
+        )
+        self.assertEqual(returncode, 0)
+        self.assertEqual('abc123..HEAD', run_git.call_args_list[-1].args[2])
+        self.assertEqual('', stderr)
+
+
+class LandedToPickTest(unittest.TestCase):
+    """What `publish` picks of what landed on GitHub, on a real repository."""
+
+    def setUp(self):
+        self.root = Path(
+            self.enterContext(tempfile.TemporaryDirectory())  # pylint: disable=consider-using-with
+        )
+        self.git('init', '-q', '-b', 'main')
+        self.git('config', 'user.email', 't@t')
+        self.git('config', 'user.name', 't')
+        (self.root / 'f').write_text('base\n')
+        self.git('add', 'f')
+        self.git('commit', '-qm', 'Base')
+        self.start = self.git('rev-parse', 'HEAD')
+        # What a teammate pushed to GitHub's branch.
+        self.git('checkout', '-q', '-b', 'remote')
+        self._commit('x', 'Teammate change')
+        self.git(
+            'commit', '-q', '--allow-empty', '-m', 'amend! Teammate change'
+        )
+        self.git('commit', '-q', '--allow-empty', '-m', 'reassign!abc! Marker')
+        self._commit('y', 'Another change')
+        self.remote = self.git('rev-parse', 'HEAD')
+        # The run's branch: picked the change and the rewording earlier, and
+        # put a fixup of its own on the change.
+        self.git('checkout', '-q', '-b', 'mine', self.start)
+        self.git('cherry-pick', 'remote~3')
+        self.git('cherry-pick', '--allow-empty', 'remote~2')
+        (self.root / 'x').write_text('x\nfixed\n')
+        self.git('commit', '-qam', 'fixup! Teammate change')
+        publish = object.__new__(autolift.Publish)
+        publish._brave = mock.Mock(run_git=self.git)
+        self.publish = publish
+
+    def git(self, *cmd: str) -> str:
+        return subprocess.run(
+            ['git', '-C', str(self.root), *cmd],
+            check=True,
+            capture_output=True,
+            text=True,
+            env=_git_env(),
+        ).stdout.strip()
+
+    def _commit(self, name: str, subject: str) -> None:
+        (self.root / name).write_text(f'{name}\n')
+        self.git('add', name)
+        self.git('commit', '-qm', subject)
+
+    def _subjects(self, commits: list[str]) -> list[str]:
+        return [self.git('log', '-1', '--format=%s', c) for c in commits]
+
+    def test_a_pick_already_here_is_skipped_but_empty_commits_are_not(self):
+        picks, already = self.publish._landed_to_pick(self.start, self.remote)
+        self.assertEqual(['Teammate change'], self._subjects(already))
+        # Git takes every empty commit for the same change as the branch's
+        # own, so a plain `--cherry-pick` would have dropped the marker too.
+        self.assertEqual(
+            [
+                'amend! Teammate change',
+                'reassign!abc! Marker',
+                'Another change',
+            ],
+            self._subjects(picks),
+        )
+
+    def test_picking_them_keeps_the_fixup_and_adds_the_rest(self):
+        picks, _ = self.publish._landed_to_pick(self.start, self.remote)
+        self.git('cherry-pick', '--allow-empty', '--empty=drop', *picks)
+        self.assertEqual(
+            'x\nfixed',
+            (self.root / 'x').read_text().strip(),
+        )
+        subjects = self.git('log', '--format=%s', f'{self.start}..HEAD')
+        self.assertEqual(1, subjects.splitlines().count('Teammate change'))
+        self.assertEqual(1, subjects.splitlines().count('reassign!abc! Marker'))
+        self.assertEqual(1, subjects.splitlines().count('Another change'))
+
+
+class CheckedCommitTest(unittest.TestCase):
+    _HEAD = 'b' * 40
+    _CHECKED = 'c' * 40
+
+    def _lines(self, *, local=True, fetchable=True, ancestor=True, added=()):
+        """`_checked_commit_lines` on a checkout whose HEAD is `_HEAD`, and the
+        git commands it ran."""
+        ran = []
+        have = [local]
+
+        def run_git(*cmd):
+            ran.append(cmd)
+            error = subprocess.CalledProcessError(1, 'git')
+            if cmd[0] == 'rev-parse':
+                return self._HEAD
+            if cmd[0] == 'cat-file':
+                if have[0]:
+                    return ''
+                raise error
+            if cmd[0] == 'fetch':
+                have[0] = fetchable
+                return ''
+            if cmd[0] == 'merge-base':
+                if ancestor:
+                    return ''
+                raise error
+            return '\n'.join(added)
+
+        checks = autolift.ci_github.PullRequestChecks(
+            number=41074, branch='cr161', head=self._CHECKED, checks=()
+        )
+        with mock.patch.object(autolift.repository, 'brave') as brave:
+            brave.run_git.side_effect = run_git
+            lines = autolift._checked_commit_lines('cr161', checks)
+        return lines, ran
+
+    def test_says_nothing_when_the_checks_ran_on_head(self):
+        checks = autolift.ci_github.PullRequestChecks(
+            number=1, branch='cr161', head=self._HEAD, checks=()
+        )
+        with mock.patch.object(autolift.repository, 'brave') as brave:
+            brave.run_git.return_value = self._HEAD
+            self.assertEqual(
+                [], autolift._checked_commit_lines('cr161', checks)
+            )
+
+    def test_lists_what_the_checked_commit_adds_over_origin(self):
+        lines, ran = self._lines(added=['abc1234 Teammate fix', 'def5678 More'])
+        self.assertEqual(
+            [
+                '- The checks ran on cccccccccccc, not HEAD (bbbbbbbbbbbb): '
+                "this run's branch has it.",
+                '  - It adds over origin/cr161:',
+                '    - abc1234 Teammate fix',
+                '    - def5678 More',
+            ],
+            lines,
+        )
+        self.assertFalse(any(cmd[0] == 'fetch' for cmd in ran))
+
+    def test_says_when_the_run_s_branch_lacks_the_checked_commit(self):
+        lines, _ = self._lines(ancestor=False)
+        self.assertEqual(
+            "- The checks ran on cccccccccccc, not HEAD (bbbbbbbbbbbb): this "
+            "run's branch doesn't have it.",
+            lines[0],
+        )
+
+    def test_fetches_a_commit_the_checkout_lacks(self):
+        lines, ran = self._lines(local=False, added=['abc1234 Teammate fix'])
+        self.assertIn(('fetch', '-q', 'origin', 'refs/pull/41074/head'), ran)
+        self.assertIn('    - abc1234 Teammate fix', lines)
+
+    def test_says_when_it_cannot_be_fetched(self):
+        lines, _ = self._lines(local=False, fetchable=False)
+        self.assertEqual(1, len(lines))
+        self.assertIn("the checkout doesn't have it", lines[0])
+        self.assertIn('refs/pull/41074/head', lines[0])
+
+    def test_names_only_the_first_commits(self):
+        added = [f'{i:07x} commit {i}' for i in range(12)]
+        lines, _ = self._lines(added=added)
+        self.assertEqual('    - ...', lines[-1])
+        self.assertEqual(
+            autolift._CHECKED_COMMITS,
+            len([line for line in lines if 'commit ' in line]),
+        )
+
+
+class CredentialsRejectedTest(unittest.TestCase):
+    def test_ci_failures_says_so_once_and_has_its_own_status(self):
+        run = mock.Mock(branch='cr159', milestone=159)
+        with (
+            mock.patch.object(
+                autolift.ci_github, 'has_pull_request', return_value=True
+            ),
+            mock.patch.object(
+                autolift.ci_report,
+                'of',
+                side_effect=ci_failures.CredentialsError(
+                    '`TEAMCITY_TOKEN` is invalid or has expired.'
+                ),
+            ),
+        ):
+            status, summary = autolift.PullRequestFailures(run).report(
+                Path('unused.md')
+            )
+        self.assertEqual(autolift.CI_CREDENTIALS, status)
+        self.assertNotIn(
+            status,
+            (
+                0,
+                autolift.CI_FAILED,
+                autolift.CI_PENDING,
+                autolift.CI_NO_PULL_REQUEST,
+            ),
+        )
+        self.assertIn('TEAMCITY_TOKEN', summary)
+        self.assertIn('Stop the run', summary)
 
 
 class ChooseBaseTest(unittest.TestCase):
@@ -789,33 +1051,66 @@ class MaintenanceTargetTest(unittest.TestCase):
         )
 
 
-class MilestoneBranchTest(unittest.TestCase):
-    def _branch(self, reply=None, error=None):
-        response = mock.Mock()
-        response.json.return_value = reply
-        if error is not None:
-            response.raise_for_status.side_effect = error
-        with mock.patch.object(
-            autolift.requests, 'get', return_value=response
-        ) as get:
-            branch = autolift.milestone_branch(159)
-        get.assert_called_once_with(
-            'https://chromiumdash.appspot.com/fetch_milestones?mstone=159',
-            timeout=10,
-        )
-        return branch
+class ChromiumVersionTest(unittest.TestCase):
+    @staticmethod
+    def _shown(stdout='', stderr='', returncode=0):
+        return subprocess.CompletedProcess([], returncode, stdout, stderr)
 
+    def _lookup(self, output):
+        with (
+            mock.patch.object(autolift.repository, 'brave'),
+            mock.patch.object(autolift.subprocess, 'run', return_value=output),
+            contextlib.redirect_stdout(io.StringIO()) as printed,
+        ):
+            version = autolift._chromium_version('@latest-beta')
+        return version, printed.getvalue()
+
+    def test_resolves(self):
+        version, printed = self._lookup(self._shown('version: 158.0.8127.2'))
+        self.assertEqual(autolift.Version('158.0.8127.2'), version)
+        self.assertEqual('', printed)
+
+    def test_prints_the_error_of_a_failure(self):
+        version, printed = self._lookup(
+            self._shown(
+                stderr='Traceback\nbrockit: Could not fetch from ChromiumDash',
+                returncode=1,
+            )
+        )
+        self.assertIsNone(version)
+        self.assertIn(
+            '`brockit show --chromium-version-label=@latest-beta` failed: '
+            'brockit: Could not fetch from ChromiumDash',
+            printed,
+        )
+
+    def test_prints_the_exit_status_of_a_silent_failure(self):
+        _, printed = self._lookup(self._shown(returncode=1))
+        self.assertIn('failed: exit 1', printed)
+
+
+class MilestoneBranchTest(unittest.TestCase):
     def test_a_branched_milestone(self):
-        self.assertEqual(self._branch([{'chromium_branch': '8154'}]), 8154)
+        with mock.patch.object(
+            chromiumdash, 'milestone_branch', return_value=8154
+        ) as branch:
+            self.assertEqual(autolift.milestone_branch(159), 8154)
+        branch.assert_called_once_with(159)
 
     def test_a_milestone_not_branched_yet(self):
-        self.assertIsNone(self._branch([{'chromium_branch': None}]))
+        with mock.patch.object(
+            chromiumdash, 'milestone_branch', return_value=None
+        ):
+            self.assertIsNone(autolift.milestone_branch(159))
 
-    def test_a_failed_or_empty_reply_is_unknown(self):
-        with self.assertRaises(autolift.UnknownBranch):
-            self._branch(error=autolift.requests.HTTPError('503'))
-        with self.assertRaises(autolift.UnknownBranch):
-            self._branch([])
+    def test_a_failed_lookup_is_unknown(self):
+        with mock.patch.object(
+            chromiumdash,
+            'milestone_branch',
+            side_effect=chromiumdash.ChromiumDashError('503'),
+        ):
+            with self.assertRaisesRegex(autolift.UnknownBranch, '503'):
+                autolift.milestone_branch(159)
 
 
 class PrepareFlowTest(unittest.TestCase):
@@ -1299,8 +1594,9 @@ class PrepareFlowTest(unittest.TestCase):
         releases['@latest-m158'] = autolift.Version('158.0.8127.7')
         self.assertEqual(self._plan(releases=releases, base_commits=21), 0)
 
-    def _advise(self, states=(), **kwargs) -> tuple[dict, mock.Mock]:
-        """`advise 158`'s JSON, with the pull request's checks in `states`."""
+    def _advise(self, states=(), notes=(), **kwargs) -> tuple[dict, mock.Mock]:
+        """`advise 158`'s JSON, with the pull request's checks in `states`,
+        and `notes` what checking the CI's credentials said."""
         output = self.run_root / 'advice.json'
         checks = autolift.ci_github.PullRequestChecks(
             number=41074,
@@ -1317,9 +1613,14 @@ class PrepareFlowTest(unittest.TestCase):
             args.skip_channel = []
             return autolift._cmd_advise(args)
 
-        with mock.patch.object(
-            autolift.ci_github, 'pr_checks', return_value=checks
-        ) as pr_checks:
+        with (
+            mock.patch.object(
+                autolift.ci_github, 'pr_checks', return_value=checks
+            ) as pr_checks,
+            mock.patch.object(
+                autolift.ci_systems, 'check_credentials', return_value=notes
+            ),
+        ):
             result, calls, run, _ = self._run(
                 158, remote_exists=True, command=command, **kwargs
             )
@@ -1336,6 +1637,39 @@ class PrepareFlowTest(unittest.TestCase):
         releases = dict(self._RELEASES)
         releases['@latest-m158'] = autolift.Version('158.0.8127.7')
         return self._advise(releases=releases, **kwargs)
+
+    def test_advise_says_what_it_could_not_check_of_the_credentials(self):
+        advice, _ = self._advise(
+            notes=['TeamCity credentials not checked: the CLI is missing']
+        )
+        self.assertIn(
+            '- TeamCity credentials not checked: the CLI is missing.',
+            advice['reasons'],
+        )
+
+    def test_advise_fails_on_rejected_credentials_before_anything(self):
+        def command(args):
+            args.autofix, args.resume = False, False
+            args.json_output = self.run_root / 'advice.json'
+            args.skip_channel = []
+            return autolift._cmd_advise(args)
+
+        with (
+            mock.patch.object(
+                autolift.ci_systems,
+                'check_credentials',
+                side_effect=ci_failures.CredentialsError('expired'),
+            ),
+            mock.patch.object(autolift.Advice, 'of') as advice,
+            contextlib.redirect_stderr(io.StringIO()) as stderr,
+        ):
+            result = command(mock.Mock(target=158))
+        self.assertEqual(autolift.CI_CREDENTIALS, result)
+        advice.assert_not_called()
+        self.assertFalse((self.run_root / 'advice.json').exists())
+        self.assertIn(
+            'The CI rejected its credentials: expired', stderr.getvalue()
+        )
 
     def test_advise_a_lift(self):
         advice, pr_checks = self._advise()
@@ -3061,14 +3395,13 @@ class PublishTest(unittest.TestCase):
         result, _ = self._publish(remote=_LANDED)
         self.assertEqual(result, 2)
         self.assertIn(('fetch', 'origin', 'cr158'), self.calls)
+        # What landed, as the commits to pick (the fake answers every
+        # `rev-list` with the same thing). `LandedToPickTest` has the real ones.
         self.assertIn(
-            (
-                'cherry-pick',
-                '--allow-empty',
-                '--empty=drop',
-                f'{_START}..{_LANDED}',
-            ),
-            self.calls,
+            ('rev-list', '--reverse', f'{_START}..{_LANDED}'), self.calls
+        )
+        self.assertIn(
+            ('cherry-pick', '--allow-empty', '--empty=drop', '3'), self.calls
         )
         self.assertEqual(self._pushes(), [])
 

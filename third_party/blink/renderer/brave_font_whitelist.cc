@@ -59,7 +59,6 @@ LinuxDistro GetLinuxDistro() {
 constexpr auto kEmptyFontSet = base::span<std::string_view>({});
 
 constexpr auto kFontFarblingSet = base::MakeFixedFlatSet<std::string_view>(
-    base::sorted_unique,
     {
         "agency fb",        "arabic typesetting",
         "arial unicode ms", "arno pro",
@@ -92,7 +91,6 @@ constexpr auto kFontFarblingSet = base::MakeFixedFlatSet<std::string_view>(
 #if BUILDFLAG(IS_MAC)
 // This list covers the fonts installed by default on Mac OS as of Mac OS 12.3.
 constexpr auto kFontWhitelist = base::MakeFixedFlatSet<std::string_view>(
-    base::sorted_unique,
     {
         "-apple-system",
         "academy engraved let",
@@ -385,7 +383,6 @@ constexpr auto kFontWhitelist = base::MakeFixedFlatSet<std::string_view>(
 // This list covers the fonts installed by default on Windows 11.
 // See <https://docs.microsoft.com/en-us/typography/fonts/windows_11_font_list>
 constexpr auto kFontWhitelist = base::MakeFixedFlatSet<std::string_view>(
-    base::sorted_unique,
     {
         "arial",
         "arial black",
@@ -705,50 +702,48 @@ constexpr auto kFontWhitelist = base::MakeFixedFlatSet<std::string_view>(
 // This list covers the fonts and font aliases listed in data/fonts/fonts.xml of
 // the Android Open Source Project. To reduce memory and maintenance, most
 // region-specific Noto fonts are handled by wildcards outside this list.
-constexpr auto kFontWhitelist =
-    base::MakeFixedFlatSet<std::string_view>(base::sorted_unique,
-                                             {
-                                                 "androidclock",
-                                                 "arial",
-                                                 "baskerville",
-                                                 "carrois gothic",
-                                                 "coming soon",
-                                                 "courier",
-                                                 "courier new",
-                                                 "cutive mono",
-                                                 "dancing script",
-                                                 "droid sans",
-                                                 "droid sans mono",
-                                                 "erif-bold",
-                                                 "fantasy",
-                                                 "georgia",
-                                                 "goudy",
-                                                 "helvetica",
-                                                 "itc stone serif",
-                                                 "monaco",
-                                                 "noto color emoji",
-                                                 "noto kufi arabic",
-                                                 "noto naskh arabic",
-                                                 "noto nastaliq urdu",
-                                                 "noto sans",
-                                                 "noto serif",
-                                                 "palatino",
-                                                 "roboto",
-                                                 "roboto static",
-                                                 "sans-serif-black",
-                                                 "sans-serif-condensed-light",
-                                                 "sans-serif-condensed-medium",
-                                                 "sans-serif-light",
-                                                 "sans-serif-medium",
-                                                 "sans-serif-monospace",
-                                                 "sans-serif-thin",
-                                                 "source sans pro",
-                                                 "source-sans-pro-semi-bold",
-                                                 "tahoma",
-                                                 "times",
-                                                 "times new roman",
-                                                 "verdana",
-                                             });
+constexpr auto kFontWhitelist = base::MakeFixedFlatSet<std::string_view>({
+    "androidclock",
+    "arial",
+    "baskerville",
+    "carrois gothic",
+    "coming soon",
+    "courier",
+    "courier new",
+    "cutive mono",
+    "dancing script",
+    "droid sans",
+    "droid sans mono",
+    "erif-bold",
+    "fantasy",
+    "georgia",
+    "goudy",
+    "helvetica",
+    "itc stone serif",
+    "monaco",
+    "noto color emoji",
+    "noto kufi arabic",
+    "noto naskh arabic",
+    "noto nastaliq urdu",
+    "noto sans",
+    "noto serif",
+    "palatino",
+    "roboto",
+    "roboto static",
+    "sans-serif-black",
+    "sans-serif-condensed-light",
+    "sans-serif-condensed-medium",
+    "sans-serif-light",
+    "sans-serif-medium",
+    "sans-serif-monospace",
+    "sans-serif-thin",
+    "source sans pro",
+    "source-sans-pro-semi-bold",
+    "tahoma",
+    "times",
+    "times new roman",
+    "verdana",
+});
 #elif BUILDFLAG(IS_LINUX)
 // Distro-specific lists borrowed from
 // https://searchfox.org/mozilla-central/rev/76b13c585e575cf273fd05ab3b48a1532c1d1faa/gfx/thebes/StandardFonts-linux.inc

@@ -1,16 +1,8 @@
 diff --git a/chrome/browser/resources/signin/profile_customization/profile_customization_app.ts b/chrome/browser/resources/signin/profile_customization/profile_customization_app.ts
-index 606087807bac500c2ab2ecebda3e7f82c99a2be2..f03736e925cdb239d9dc1b4e4a30a39c64b45b6c 100644
+index 23ce4abe8a77eb8bb6f0c57cb250ecf0509ff9fd..3f76b17da1974e2197acdb6fa4e14e42b5a7f460 100644
 --- a/chrome/browser/resources/signin/profile_customization/profile_customization_app.ts
 +++ b/chrome/browser/resources/signin/profile_customization/profile_customization_app.ts
-@@ -2,6 +2,7 @@
- // Use of this source code is governed by a BSD-style license that can be
- // found in the LICENSE file.
- 
-+import 'chrome://resources/brave/polymer_overriding.js';
- import 'chrome://resources/cr_components/theme_color_picker/theme_color_picker.js';
- import 'chrome://resources/cr_elements/cr_button/cr_button.js';
- import 'chrome://resources/cr_elements/cr_icon/cr_icon.js';
-@@ -259,5 +260,3 @@ declare global {
+@@ -261,5 +261,3 @@ declare global {
    }
  }
  

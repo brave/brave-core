@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/tab_group_header.h b/chrome/browser/ui/views/tabs/tab_group_header.h
-index 1567efadc1297fad96f264c0193f3391cf6bea53..b0dca137099decb958fbb7e6066f55f443bec465 100644
+index 76e9543dfe9c7b7c216ad64bb5e52edaf4ef9c84..37be01308ca7c7c73fb81f7edb40dee224423b3d 100644
 --- a/chrome/browser/ui/views/tabs/tab_group_header.h
 +++ b/chrome/browser/ui/views/tabs/tab_group_header.h
 @@ -110,7 +110,7 @@ class TabGroupHeader : public TabSlotView,
@@ -11,7 +11,7 @@ index 1567efadc1297fad96f264c0193f3391cf6bea53..b0dca137099decb958fbb7e6066f55f4
  
    int GetCollapsedHeaderWidth() const;
  
-@@ -130,6 +130,7 @@ class TabGroupHeader : public TabSlotView,
+@@ -132,6 +132,7 @@ class TabGroupHeader : public TabSlotView,
    }
  
   private:
@@ -19,7 +19,7 @@ index 1567efadc1297fad96f264c0193f3391cf6bea53..b0dca137099decb958fbb7e6066f55f4
    friend class TabGroupEditorBubbleViewDialogBrowserTest;
    FRIEND_TEST_ALL_PREFIXES(TabStripSaveBrowsertest, AttentionIndicatorIsShown);
  
-@@ -137,7 +138,7 @@ class TabGroupHeader : public TabSlotView,
+@@ -139,7 +140,7 @@ class TabGroupHeader : public TabSlotView,
    TabStyle::SeparatorOpacities GetSeparatorOpacities() const;
  
    // Calculate the width for this View.

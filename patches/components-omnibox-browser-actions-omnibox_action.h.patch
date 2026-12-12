@@ -1,0 +1,40 @@
+diff --git a/components/omnibox/browser/actions/omnibox_action.h b/components/omnibox/browser/actions/omnibox_action.h
+index e487d0949c841c72e199b29f4fb12b1414b8f690..6211f910abcf77cb25151f12a749107af0e7dfc3 100644
+--- a/components/omnibox/browser/actions/omnibox_action.h
++++ b/components/omnibox/browser/actions/omnibox_action.h
+@@ -11,6 +11,8 @@
+ #include "base/memory/raw_ref.h"
+ #include "base/memory/ref_counted.h"
+ #include "base/time/time.h"
++#include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
++#include "brave/components/commander/common/buildflags/buildflags.h"
+ #include "build/build_config.h"
+ #include "components/lens/lens_overlay_invocation_source.h"
+ #include "components/omnibox/browser/actions/omnibox_action_concepts.h"
+@@ -22,6 +24,10 @@
+ #include "ui/gfx/image/image.h"
+ #include "url/gurl.h"
+ 
++#if BUILDFLAG(ENABLE_COMMANDER)
++#include "brave/components/commander/browser/commander_frontend_delegate.h"
++#endif  // BUILDFLAG(ENABLE_COMMANDER)
++
+ #if !BUILDFLAG(IS_IOS)
+ #define SUPPORT_PEDALS_VECTOR_ICONS
+ namespace gfx {
+@@ -85,6 +91,15 @@ class OmniboxAction : public base::RefCountedThreadSafe<OmniboxAction> {
+   struct Client {
+     virtual ~Client() = default;
+ 
++#if BUILDFLAG(ENABLE_COMMANDER)
++    virtual commander::CommanderFrontendDelegate* GetCommanderDelegate() = 0;
++#endif  // BUILDFLAG(ENABLE_COMMANDER)
++
++#if BUILDFLAG(ENABLE_AI_CHAT)
++    virtual void OpenLeo(const std::u16string& query) = 0;
++    virtual bool IsLeoProviderEnabled() = 0;
++#endif  // BUILDFLAG(ENABLE_AI_CHAT)
++
+     // Opens and shows a new incognito browser window.
+     virtual void NewIncognitoWindow() = 0;
+ 

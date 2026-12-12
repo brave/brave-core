@@ -1,5 +1,5 @@
 diff --git a/ui/webui/resources/tools/bundle_js.gni b/ui/webui/resources/tools/bundle_js.gni
-index dc7540cfe05c6e8779814cc432c1dbb8e0460a47..885b9dbab3c658cab7af8926b461a10a95cf5a4c 100644
+index f7d7a142c79297557808a0b298e0314236b030ce..48e7b7da806c27c67624a721e5df070390923c67 100644
 --- a/ui/webui/resources/tools/bundle_js.gni
 +++ b/ui/webui/resources/tools/bundle_js.gni
 @@ -70,6 +70,7 @@ template("bundle_js") {
@@ -10,9 +10,9 @@ index dc7540cfe05c6e8779814cc432c1dbb8e0460a47..885b9dbab3c658cab7af8926b461a10a
      if (defined(invoker.excludes)) {
        args += [ "--exclude" ] + invoker.excludes
      }
-@@ -122,6 +123,7 @@ template("bundle_js") {
-     }
-     external_paths += [ "//resources/lit/v3_0/|$lit_path" ]
+@@ -125,6 +126,7 @@ template("bundle_js") {
+       "third_party/lit/v3_0/|$lit_path",
+     ]
  
 +    if (is_chrome_untrusted) { external_paths += brave_resource_tools_extra_external_paths_chrome_untrusted } else { external_paths += brave_resource_tools_extra_external_paths }
      if (!is_chrome_untrusted) {

@@ -9,14 +9,15 @@ import './brave_tor_snowflake_install_failed_dialog.js'
 import type {CrInputElement} from 'chrome://resources/cr_elements/cr_input/cr_input.js'
 import type {CrRadioGroupElement} from 'chrome://resources/cr_elements/cr_radio_group/cr_radio_group.js'
 import type {SettingsToggleButtonElement} from '../controls/settings_toggle_button.js'
-import {I18nMixin} from 'chrome://resources/cr_elements/i18n_mixin.js'
-import {WebUiListenerMixin} from '../web_ui_listener_mixin.js'
-import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import {I18nMixinLit} from 'chrome://resources/cr_elements/i18n_mixin_lit.js'
+import {WebUiListenerMixinLit} from 'chrome://resources/cr_elements/web_ui_listener_mixin_lit.js'
+import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js'
+import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js'
 
 import {loadTimeData} from '../i18n_setup.js'
-import {RouteObserverMixin} from '../router.js'
+import {RouteObserverMixinLit} from '../router.js'
 
-import type {RequestBridgesDialog} from './brave_tor_bridges_dialog.js'
+import type {BraveTorBridgesDialogElement} from './brave_tor_bridges_dialog.js'
 
 import {
   BraveTorBrowserProxy,
@@ -24,17 +25,18 @@ import {
 } from './brave_tor_browser_proxy.js'
 import type {BridgesConfig} from './brave_tor_browser_proxy.js'
 
-import {getTemplate} from './brave_tor_subpage.html.js'
+import {getCss} from './brave_tor_subpage.css.js'
+import {getHtml} from './brave_tor_subpage.html.js'
 
-interface SettingsBraveTorPageElement {
+export interface SettingsBraveTorSubpageElement {
   $: {
     bridgesGroup: CrRadioGroupElement,
     builtInBridgesType: HTMLSelectElement,
   }
 }
 
-const SettingBraveTorPageElementBase =
-  I18nMixin(RouteObserverMixin(WebUiListenerMixin(PolymerElement)))
+const SettingsBraveTorSubpageElementBase =
+  I18nMixinLit(RouteObserverMixinLit(WebUiListenerMixinLit(CrLitElement)))
 
 const Usage = Object.freeze({
   NOT_USED: 0,
@@ -47,155 +49,68 @@ const Usage = Object.freeze({
  * 'settings-brave-tor-page' is the settings page containing
  * brave's Tor settings.
  */
-class SettingsBraveTorPageElement extends SettingBraveTorPageElementBase {
+export class SettingsBraveTorSubpageElement extends
+    SettingsBraveTorSubpageElementBase {
   static get is() {
     return 'settings-brave-tor-subpage'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
-      loadedConfig_: Object,
-
-      useBridges_: {
-        type: Number,
-        notify: true
-      },
-
-      useBridgesValue_: {
-        type: String,
-        computed: 'computeUseBridgesValue_(useBridges_)',
-        notify: true,
-      },
-
-      builtInBridgesTypes_: {
-        type: Array,
-        readOnly: true,
-        value: [
-          { name: "obfs4", value: 1 },
-          { name: "Snowflake", value: 0 },
-          { name: "meek-azure", value: 2 }
-        ]
-      },
-
-      builtinBridges_: {
-        type: Number,
-        notify: true,
-      },
-
-      requestedBridges_: {
-        type: String,
-        value: '',
-        notify: true,
-      },
-
-      providedBridges_: {
-        type: String,
-        value: '',
-        notify: true
-      },
-
-      isUsingBridges_: Boolean,
-
-      shouldShowBridgesGroup_: {
-        type: Boolean,
-        value: false,
-        computed: 'computeShouldShowBridgesGroup_(isUsingBridges_, torEnabled_)'
-      },
-
-      requestedBridgesPlaceholder_: {
-        type: String,
-        value: '',
-        computed: 'computeRequestedBridgesPlaceholder_(useBridges_, providedBridges_)'
-      },
-
-      providedBridgesPlaceholder_: {
-        type: String,
-        value: '',
-        computed: 'computeProvidedBridgesPlaceholder_(useBridges_, providedBridges_)'
-      },
+      loadedConfig_: {type: Object},
+      useBridges_: {type: Number},
+      builtinBridges_: {type: Number},
+      requestedBridges_: {type: String},
+      providedBridges_: {type: String},
+      isUsingBridges_: {type: Boolean},
 
       // The bridge line the browser refused, or '' if the last submission was
       // accepted or none has been made yet.
-      invalidBridge_: {
-        type: String,
-        value: ''
-      },
+      invalidBridge_: {type: String},
 
-      isTorManaged_: Boolean,
-
-      torEnabled_: Boolean,
-
-      torSnowflakeExtensionEnabled_: {
-        type: Boolean,
-        value: false,
-      },
-
-      torSnowflakeExtensionAllowed_: {
-        type: Boolean,
-        value: false,
-      },
-
-      showRequestBridgesDialog_: Boolean,
-
-      isConfigChanged_: {
-        type: Boolean,
-        computed: 'computeIsConfigChanged_(useBridges_, builtinBridges_, requestedBridges_, providedBridges_, loadedConfig_, shouldShowBridgesGroup_, torEnabled_)',
-        value: false,
-        notify: true
-      },
-
-      showTorSnowflakeInstallFailed_: Boolean,
+      isTorManaged_: {type: Boolean},
+      torEnabled_: {type: Boolean},
+      torSnowflakeExtensionEnabled_: {type: Boolean},
+      torSnowflakeExtensionAllowed_: {type: Boolean},
+      showRequestBridgesDialog_: {type: Boolean},
+      showTorSnowflakeInstallFailed_: {type: Boolean},
     }
   }
 
-  static get observers() {
-    return [
-      'isUsingBridgesChanged_(isUsingBridges_)'
-    ]
-  }
-
-  private declare loadedConfig_: BridgesConfig | null
-  private declare useBridges_: number
-  private declare useBridgesValue_: string
-  private declare builtInBridgesTypes_: { name: string, value: number }[]
-  private declare builtinBridges_: number
-  private declare requestedBridges_: string
-  private declare providedBridges_: string
-  private declare isUsingBridges_: boolean
-  private declare shouldShowBridgesGroup_: boolean
-  private declare requestedBridgesPlaceholder_: string
-  private declare providedBridgesPlaceholder_: string
-  private declare invalidBridge_: string
-  private declare isTorManaged_: boolean
-  private declare torEnabled_: boolean
-  private declare torSnowflakeExtensionEnabled_: boolean
-  private declare torSnowflakeExtensionAllowed_: boolean
-  private declare showRequestBridgesDialog_: boolean
-  private declare isConfigChanged_: boolean
-  private declare showTorSnowflakeInstallFailed_: boolean
+  private accessor loadedConfig_: BridgesConfig | null = null
+  private accessor useBridges_: number = Usage.NOT_USED
+  protected readonly builtInBridgesTypes_: { name: string, value: number }[] = [
+    { name: "obfs4", value: 1 },
+    { name: "Snowflake", value: 0 },
+    { name: "meek-azure", value: 2 }
+  ]
+  protected accessor builtinBridges_: number = Usage.USE_BUILT_IN
+  protected accessor requestedBridges_: string = ''
+  protected accessor providedBridges_: string = ''
+  accessor isUsingBridges_: boolean = false
+  protected accessor invalidBridge_: string = ''
+  protected accessor isTorManaged_: boolean = false
+  protected accessor torEnabled_: boolean = false
+  protected accessor torSnowflakeExtensionEnabled_: boolean = false
+  protected accessor torSnowflakeExtensionAllowed_: boolean = false
+  protected accessor showRequestBridgesDialog_: boolean = false
+  protected accessor showTorSnowflakeInstallFailed_: boolean = false
 
   private browserProxy_: BraveTorBrowserProxy =
     BraveTorBrowserProxyImpl.getInstance()
 
-  private hasConnectedBefore_ = false
-
   override connectedCallback() {
     super.connectedCallback()
-    // dom-repeat re-inserts its <option>s on reconnect, which resets the
-    // <select> to its last option without Polymer's `selected` bindings
-    // noticing. Wait for the re-insertion, then resync.
-    if (this.hasConnectedBefore_ && this.builtinBridges_ !== undefined) {
-      queueMicrotask(() => {
-        this.$.builtInBridgesType.value = String(this.builtinBridges_)
-      })
-    }
-    this.hasConnectedBefore_ = true
 
-    // WebUiListenerMixin drops its listeners on disconnect, so re-register
+    // WebUiListenerMixinLit drops its listeners on disconnect, so re-register
     // and refresh on every connect.
     this.addWebUiListener('tor-enabled-changed', (enabled: boolean) => {
       this.torEnabled_ = enabled
@@ -223,8 +138,16 @@ class SettingsBraveTorPageElement extends SettingBraveTorPageElementBase {
     }
   }
 
-  override ready() {
-    super.ready()
+  override willUpdate(changedProperties: PropertyValues<this>) {
+    super.willUpdate(changedProperties)
+
+    if (changedProperties.has('isUsingBridges_')) {
+      this.isUsingBridgesChanged_(this.isUsingBridges_)
+    }
+  }
+
+  override firstUpdated(changedProperties: PropertyValues<this>) {
+    super.firstUpdated(changedProperties)
 
     if (loadTimeData.getBoolean('shouldExposeElementsForTesting')) {
       window.testing = window.testing || {}
@@ -245,7 +168,7 @@ class SettingsBraveTorPageElement extends SettingBraveTorPageElementBase {
     // This is intentional. currentRouteChanged() should be overridden.
   }
 
-  private onSlotClick_(event: Event) {
+  protected onSlotClick_(event: Event) {
     event.stopPropagation()
   }
 
@@ -261,7 +184,7 @@ class SettingsBraveTorPageElement extends SettingBraveTorPageElementBase {
     return bridgesConfig
   }
 
-  private computeUseBridgesValue_() {
+  protected useBridgesValue_() {
     switch (this.useBridges_) {
       case Usage.NOT_USED:
       default:
@@ -275,7 +198,7 @@ class SettingsBraveTorPageElement extends SettingBraveTorPageElementBase {
     }
   }
 
-  private onUseBridgesValueChanged_(event: CustomEvent) {
+  protected onUseBridgesSelectedChanged_(event: CustomEvent<{value: string}>) {
     switch (event.detail.value) {
       case 'useBuiltIn':
         this.useBridges_ = Usage.USE_BUILT_IN
@@ -302,7 +225,7 @@ class SettingsBraveTorPageElement extends SettingBraveTorPageElementBase {
     }
   }
 
-  private onBuiltInBridgesSelect_(event: Event) {
+  protected onBuiltInBridgesChange_(event: Event) {
     const target = event.target as CrInputElement
     if (target.invalid) {
       return
@@ -311,7 +234,11 @@ class SettingsBraveTorPageElement extends SettingBraveTorPageElementBase {
     this.builtinBridges_ = Number(target.value)
   }
 
-  private computeIsConfigChanged_() {
+  protected onProvidedBridgesInput_(event: Event) {
+    this.providedBridges_ = (event.target as HTMLTextAreaElement).value
+  }
+
+  protected isConfigChanged_() {
     const isObject = (object: unknown) => {
       return object != null && typeof object === 'object'
     }
@@ -350,39 +277,39 @@ class SettingsBraveTorPageElement extends SettingBraveTorPageElementBase {
     return !matches(this.getCurrentConfig_(), this.loadedConfig_)
   }
 
-  private computeRequestedBridgesPlaceholder_() {
+  protected requestedBridgesPlaceholder_() {
     if (this.useBridges_ === Usage.USE_REQUESTED) {
       return this.i18n('torRequestedBridgesPlaceholder')
     }
     return ''
   }
 
-  private computeProvidedBridgesPlaceholder_() {
+  protected providedBridgesPlaceholder_() {
     if (this.useBridges_ === Usage.USE_PROVIDED) {
       return this.i18n('torProvidedBridgesPlaceholder')
     }
     return ''
   }
 
-  private computeShouldShowBridgesGroup_() {
+  protected shouldShowBridgesGroup_() {
     return this.isUsingBridges_ && this.torEnabled_
   }
 
-  private builtInTypeEqual_(item: unknown, selection: unknown) {
+  protected builtInTypeEqual_(item: unknown, selection: unknown) {
     return item === selection
   }
 
-  private usageEqual_(usage: unknown, current: unknown) {
+  protected usageEqual_(usage: unknown, current: unknown) {
     return usage === current
   }
 
-  private onTorEnabledChange_(event: Event) {
+  protected onTorEnabledSettingsBooleanControlChange_(event: Event) {
     event.stopPropagation()
     this.browserProxy_.
       setTorEnabled((event.target as SettingsToggleButtonElement).checked)
   }
 
-  private onUseBridgesChange_(event: Event) {
+  protected onUseBridgesSettingsBooleanControlChange_(event: Event) {
     event.stopPropagation()
     this.isUsingBridges_ =
       (event.target as SettingsToggleButtonElement).checked
@@ -391,7 +318,7 @@ class SettingsBraveTorPageElement extends SettingBraveTorPageElementBase {
     })
   }
 
-  private setBridgesConfig_(event: Event) {
+  protected onSetBridgesConfigClick_(event: Event) {
     event.stopPropagation()
     const newConfig = this.getCurrentConfig_()
     this.invalidBridge_ = ''
@@ -404,19 +331,19 @@ class SettingsBraveTorPageElement extends SettingBraveTorPageElementBase {
     })
   }
 
-  private requestBridges_() {
+  protected onRequestBridgesClick_() {
     this.showRequestBridgesDialog_ = true
   }
 
-  private showRequestBridgesDialogClosed_(event: Event) {
+  protected onRequestBridgesDialogClose_(event: Event) {
     this.showRequestBridgesDialog_ = false
-    const currentTarget = event.currentTarget as RequestBridgesDialog
+    const currentTarget = event.currentTarget as BraveTorBridgesDialogElement
     if (currentTarget.bridges_) {
       this.requestedBridges_ = currentTarget.bridges_.join('\n')
     }
   }
 
-  private onTorSnowflakeExtensionChange_(event: Event) {
+  protected onTorSnowflakeExtensionSettingsBooleanControlChange_(event: Event) {
     event.stopPropagation()
     const toggle = event.target as SettingsToggleButtonElement
     this.browserProxy_.enableSnowflakeExtension(toggle.checked).
@@ -430,10 +357,16 @@ class SettingsBraveTorPageElement extends SettingBraveTorPageElementBase {
       })
   }
 
-  private torSnowflakeInstallFailedDialogClosed_() {
+  protected onTorSnowflakeInstallFailedDialogClose_() {
     this.showTorSnowflakeInstallFailed_ = false
   }
 }
 
+declare global {
+  interface HTMLElementTagNameMap {
+    'settings-brave-tor-subpage': SettingsBraveTorSubpageElement
+  }
+}
+
 customElements.define(
-  SettingsBraveTorPageElement.is, SettingsBraveTorPageElement)
+  SettingsBraveTorSubpageElement.is, SettingsBraveTorSubpageElement)

@@ -1,0 +1,35 @@
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
+   This Source Code Form is subject to the terms of the Mozilla Public
+   License, v. 2.0. If a copy of the MPL was not distributed with this file,
+   You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #import=//resources/cr_elements/cr_shared_style_lit.css.js
+ * #import=../settings_shared_lit.css.js
+ * #include=cr-shared-style-lit settings-shared-lit
+ * #css_wrapper_metadata_end */
+
+.default-search-engine .cr-row {
+  --cr-section-min-height: 55px;
+  gap: 12px;
+  padding: 0;
+}
+
+.default-search-engine {
+  padding-top: var(--cr-section-vertical-padding);
+}
+
+.search-engine-name {
+  margin-inline-end: auto;
+}
+
+settings-search-engine-icon {
+  --site-favicon-border-radius: 4px;
+  --site-favicon-height: var(--favicon-size);
+  --site-favicon-width: var(--favicon-size);
+}
+
+settings-private-search-engine-list-dialog {
+  --search-engine-icon-size: var(--favicon-size);
+}

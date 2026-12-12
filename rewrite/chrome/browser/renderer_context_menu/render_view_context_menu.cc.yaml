@@ -53,3 +53,14 @@ substitutions:
       replace: |-
         selection_navigation_url_ = BraveResolveSelectionNavigationURL(
             GetProfile(), params_.selection_text, match.destination_url);
+
+  - description: |-
+      Always offer the web image search item, never the Lens one.
+
+      Brave doesn't ship Google Lens, so searching an image goes through the
+      default search provider's image search URL instead.
+    regex:
+      re_pattern:
+        '(GetSearchForImageIdc\(\) const \{\s*return
+        )lens::IsDefaultSearchProviderGoogleForLens\(GetProfile\(\)\)\s*\?\s*IDC_CONTENT_CONTEXT_SEARCHLENSFORIMAGE\s*:\s*(IDC_CONTENT_CONTEXT_SEARCHWEBFORIMAGE;)'
+      replace: '\1\2'

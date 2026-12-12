@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/browser_process_impl.cc b/chrome/browser/browser_process_impl.cc
-index 6e7068454ca0c473b88c54f89431e92895748aec..f8f190448311be99f698aececa73f5e83df0239c 100644
+index 9812bd1c70a4bf5eec6e29a453b1e33cc7ad09bc..030ae5d49acc4e72661b16d86b5e9ee87201f4b6 100644
 --- a/chrome/browser/browser_process_impl.cc
 +++ b/chrome/browser/browser_process_impl.cc
-@@ -439,7 +439,7 @@ void BrowserProcessImpl::Init() {
+@@ -474,7 +474,7 @@ void BrowserProcessImpl::Init() {
    // TODO(devlin): Move this block out of BrowserProcessImpl to somewhere like
    // //chrome/browser/initialize_extensions_browser_client, analogous to
    // `EnsureExtensionsClientInitialized()` above?
@@ -11,7 +11,7 @@ index 6e7068454ca0c473b88c54f89431e92895748aec..f8f190448311be99f698aececa73f5e8
    extensions_browser_client_ = startup_data()->TakeExtensionsBrowserClient();
  #elif BUILDFLAG(ENABLE_EXTENSIONS)
    extensions_browser_client_ =
-@@ -1786,7 +1786,7 @@ void BrowserProcessImpl::PreMainMessageLoopRun() {
+@@ -1823,7 +1823,7 @@ void BrowserProcessImpl::PreMainMessageLoopRun() {
  
  // Create the global SodaInstaller instance.
  #if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_CHROMEOS)

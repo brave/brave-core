@@ -1,0 +1,68 @@
+diff --git a/chrome/browser/ui/webui/customize_toolbar/customize_toolbar_handler.cc b/chrome/browser/ui/webui/customize_toolbar/customize_toolbar_handler.cc
+index e86abb84e932517981172b3647e260d822d0f309..5416caab67933119aad7aeacd090ce62079ab311 100644
+--- a/chrome/browser/ui/webui/customize_toolbar/customize_toolbar_handler.cc
++++ b/chrome/browser/ui/webui/customize_toolbar/customize_toolbar_handler.cc
+@@ -246,6 +246,7 @@ CustomizeToolbarHandler::CustomizeToolbarHandler(
+       base::BindRepeating(&CustomizeToolbarHandler::OnActionPinnedChanged,
+                           base::Unretained(this), kActionSplitTab,
+                           prefs::kPinSplitTabButton));
++  ObserveBraveActions(&client_, pref_change_registrar_);
+ }
+ 
+ CustomizeToolbarHandler::~CustomizeToolbarHandler() = default;
+@@ -429,7 +430,11 @@ void CustomizeToolbarHandler::ListActions(ListActionsCallback callback) {
+   add_action(kActionShowChromeLabs,
+              side_panel::customize_chrome::mojom::CategoryId::kTools);
+ 
+-  std::move(callback).Run(std::move(actions));
++  base::BindOnce(&customize_chrome::FilterUnsupportedChromiumActions)
++      .Then(base::BindOnce(&customize_chrome::ApplyBraveSpecificModifications,
++                           web_contents_.get()))
++      .Then(std::move(callback))
++      .Run(std::move(actions));
+ }
+ 
+ void CustomizeToolbarHandler::ListCategories(ListCategoriesCallback callback) {
+@@ -441,18 +446,24 @@ void CustomizeToolbarHandler::ListCategories(ListCategoriesCallback callback) {
+   categories.push_back(side_panel::customize_chrome::mojom::Category::New(
+       side_panel::customize_chrome::mojom::CategoryId::kYourChrome,
+       l10n_util::GetStringUTF8(
+-          IDS_NTP_CUSTOMIZE_TOOLBAR_CATEGORY_YOUR_CHROME)));
++          IDS_CUSTOMIZE_TOOLBAR_CATEGORY_TOOLBAR)));
+   categories.push_back(side_panel::customize_chrome::mojom::Category::New(
+       side_panel::customize_chrome::mojom::CategoryId::kTools,
+       l10n_util::GetStringUTF8(
+           IDS_NTP_CUSTOMIZE_TOOLBAR_CATEGORY_TOOLS_AND_ACTIONS)));
+ 
+-  std::move(callback).Run(std::move(categories));
++  base::BindOnce(&customize_chrome::AppendBraveSpecificCategories,
++           web_contents_.get())
++      .Then(std::move(callback))
++      .Run(std::move(categories));
+ }
+ 
+ void CustomizeToolbarHandler::PinAction(
+     side_panel::customize_chrome::mojom::ActionId action_id,
+     bool pin) {
++  if (PinBraveAction(action_id, prefs(), pin)) {
++    return;
++  }
+   const std::optional<actions::ActionId> chrome_action =
+       ChromeActionForMojoAction(action_id);
+   if (!chrome_action.has_value()) {
+@@ -487,10 +498,15 @@ void CustomizeToolbarHandler::PinAction(
+ 
+ void CustomizeToolbarHandler::GetIsCustomized(
+     GetIsCustomizedCallback callback) {
++  if (IsBraveActionCustomized(web_contents_.get())) {
++    std::move(callback).Run(true);
++    return;
++  }
+   std::move(callback).Run(!model_->IsDefault());
+ }
+ 
+ void CustomizeToolbarHandler::ResetToDefault() {
++  ResetBraveActionsToDefault(web_contents_.get());
+   model_->ResetToDefault();
+   customize_chrome::NotifyCustomizationApplied(web_contents_);
+ }

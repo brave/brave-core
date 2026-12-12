@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/tab_search/tab_search_page_handler_browsertest.cc b/chrome/browser/ui/webui/tab_search/tab_search_page_handler_browsertest.cc
-index 1c88a813568ca813402052bafbe6e125f490cec6..490b1779d2df1035caf21d33fd231f14bcfa1da3 100644
+index bb8717b5b2843fe34708ec979fa6618e45b1b526..8797a9de994391613dfaaab9a3326de5449c2fc1 100644
 --- a/chrome/browser/ui/webui/tab_search/tab_search_page_handler_browsertest.cc
 +++ b/chrome/browser/ui/webui/tab_search/tab_search_page_handler_browsertest.cc
-@@ -111,6 +111,8 @@ class MockPage : public tab_search::mojom::Page {
+@@ -148,6 +148,8 @@ class MockPage : public tab_search::mojom::Page {
    MOCK_METHOD(void, TabUpdated, (tab_search::mojom::TabUpdateInfoPtr));
    MOCK_METHOD(void, TabsRemoved, (tab_search::mojom::TabsRemovedInfoPtr));
    MOCK_METHOD(void, TabUnsplit, ());

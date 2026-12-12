@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/core/frame/web_local_frame_impl.h b/third_party/blink/renderer/core/frame/web_local_frame_impl.h
-index 81887c2bff90056b589d5da261174fb82f0dc6a4..804e1a715d5328bf9b4544534153fe35c938e73f 100644
+index 54efe2262e70195d7a54e14d4af6b8f9b2a5f298..5cdd7ce19f8f7dc8091de16679afbf7675ff5518 100644
 --- a/third_party/blink/renderer/core/frame/web_local_frame_impl.h
 +++ b/third_party/blink/renderer/core/frame/web_local_frame_impl.h
-@@ -123,6 +123,7 @@ class CORE_EXPORT WebLocalFrameImpl final
+@@ -128,6 +128,7 @@ class CORE_EXPORT WebLocalFrameImpl final
    bool IsLoading() const override;
  
    // WebLocalFrame overrides:
@@ -10,9 +10,9 @@ index 81887c2bff90056b589d5da261174fb82f0dc6a4..804e1a715d5328bf9b4544534153fe35
    WebLocalFrameImpl* CreateLocalChild(
        mojom::blink::TreeScopeType,
        WebLocalFrameClient*,
-@@ -642,6 +643,8 @@ class CORE_EXPORT WebLocalFrameImpl final
-   void ScriptedPrint();
-   void DidFinishLoadForPrinting();
+@@ -662,6 +663,8 @@ class CORE_EXPORT WebLocalFrameImpl final
+   void DidMatchCSS(const Vector<String>& added_selectors,
+                    const Vector<String>& removed_selectors);
  
 +  void NotifyScriptToolsChanged();
 +

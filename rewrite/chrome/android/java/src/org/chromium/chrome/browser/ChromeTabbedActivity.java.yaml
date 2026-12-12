@@ -43,5 +43,5 @@ substitutions:
       line: 'super.onSaveInstanceState(outState);'
       code: |2-
                     if (mIsRecreating) {
-                        CipherLazyHolder.sCipherInstance.getCipher(javax.crypto.Cipher.ENCRYPT_MODE);
+                        SessionStateCryptorLazyHolder.sSessionStateCryptor.ensureGcmKey();
                     }

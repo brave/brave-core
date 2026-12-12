@@ -59,6 +59,9 @@ enum {
 
   // Brave has no dedicated isolated mode icon; reuse the incognito icon.
   kIsolatedIndex = kIncognitoIndex,
+
+  // Brave shows the same Omnibox Everywhere icon for every search engine.
+  kOmniboxEverywhereSearchLoupeIndex = kOmniboxEverywhereIndex,
 };
 
 }  // namespace icon_resources

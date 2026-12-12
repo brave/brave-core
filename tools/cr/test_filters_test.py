@@ -293,6 +293,24 @@ class FilterFileTest(_FilterDirTest):
             file.text,
         )
 
+    def test_add_to_a_tag_other_files_word_differently_takes_the_shortest(self):
+        self._write('unit_tests.filter', _FILE)
+        self._write(
+            'components_unittests.filter',
+            '# #foo-disabled\n# These tests fail because we disable Foo, so\n'
+            '# the Foo-specific thing they check returns nothing at all.\n'
+            '-Specific.Test\n',
+        )
+        self._write('browser_tests.filter', '# #other\n-Other.Test\n')
+        file = test_filters.FilterFile.read('browser_tests')
+        file.add(['Foo.Test'], 'foo-disabled')
+        self.assertEqual(
+            '# #other\n-Other.Test\n\n'
+            '# #foo-disabled\n# These tests fail because we disable Foo.\n'
+            '-Foo.Test\n',
+            file.text,
+        )
+
     def test_add_with_a_new_tag_goes_before_the_undiagnosed(self):
         self._write('unit_tests.filter', _FILE)
         file = test_filters.FilterFile.read('unit_tests')
@@ -403,6 +421,63 @@ class MainTest(_FilterDirTest):
             'add', 'unit_tests', '-New.Test', '--tag', 'new', '--reason', 'Why.'
         )
         self.assertEqual((0, '#new (1): Why.\n'), (status, out))
+
+    def test_add_starts_a_new_file_with_the_standard_header(self):
+        status, out, _ = self._run(
+            'add',
+            'components_unittests-win-x86',
+            '-Suite.Test',
+            '--tag',
+            'win-x86-no-on-device-execution',
+            '--reason',
+            'These tests need on-device execution, which x86 Windows lacks.',
+        )
+        self.assertEqual(0, status)
+        self.assertIn('#win-x86-no-on-device-execution (1)', out)
+        text = self._read('components_unittests-win-x86.filter')
+        self.assertEqual(
+            '##\n## Upstream tests to disable\n##\n'
+            '## When adding a new filter to this list, please include a short '
+            'description of\n'
+            '## why the filter is required and create an associated tracking '
+            'issue.\n##\n\n'
+            '# #win-x86-no-on-device-execution\n'
+            '# These tests need on-device execution, which x86 Windows lacks.\n'
+            '-Suite.Test\n',
+            text,
+        )
+        self.assertEqual(
+            (0, '', ''), self._run('check', 'components_unittests-win-x86')
+        )
+
+    def test_a_new_file_must_be_one_the_tests_read(self):
+        for name in (
+            'unit_tests-plan9',
+            'unit_tests-win-x86-asan',
+            'Unit-Tests',
+        ):
+            with self.subTest(name):
+                status, _, err = self._run(
+                    'add', name, '-A.B', '--tag', 'x', '--reason', 'Why.'
+                )
+                self.assertEqual(1, status)
+                self.assertIn('not a name the tests read', err)
+                self.assertFalse((self.root / f'{name}.filter').exists())
+
+    def test_only_add_makes_a_file(self):
+        name = 'unit_tests-win-x86'
+        for command in (
+            ['remove', name, 'A.B'],
+            ['groups', name],
+            ['reword', name, 'tag', 'Why.'],
+        ):
+            with self.subTest(command):
+                status, _, err = self._run(*command)
+                self.assertEqual(1, status)
+                self.assertIn('No filter file', err)
+                self.assertFalse(
+                    (self.root / 'unit_tests-win-x86.filter').exists()
+                )
 
     def test_errors_go_to_stderr(self):
         status, _, err = self._run('remove', 'unit_tests', 'Gone.Test')

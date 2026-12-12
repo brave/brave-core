@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/renderer/modules/canvas/canvas2d/canvas_2d_recorder_context.idl b/third_party/blink/renderer/modules/canvas/canvas2d/canvas_2d_recorder_context.idl
-index 599abe37ee7666e5d51a57ff85b074a8bcd3f861..9a903f7b110cd49f7414f272f81fd199ad1ceda2 100644
+index b6d588db8fa5cc3609f4e93624373a0c21f93100..5abbaa0deeac464496f359f71b398710a9aebf3e 100644
 --- a/third_party/blink/renderer/modules/canvas/canvas2d/canvas_2d_recorder_context.idl
 +++ b/third_party/blink/renderer/modules/canvas/canvas2d/canvas_2d_recorder_context.idl
 @@ -67,10 +67,10 @@ interface mixin Canvas2DRecorderContext {

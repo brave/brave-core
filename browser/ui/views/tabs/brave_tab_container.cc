@@ -87,13 +87,9 @@ int CalculateScrollOffset(const EventType& event,
 
 BraveTabContainer::BraveTabContainer(
     TabContainerController& controller,
-    TabHoverCardController* hover_card_controller,
     TabDragPositioningDelegateBase* drag_position_delegate,
     TabSlotController& tab_slot_controller)
-    : TabContainer(controller,
-                   hover_card_controller,
-                   drag_position_delegate,
-                   tab_slot_controller),
+    : TabContainer(controller, drag_position_delegate, tab_slot_controller),
       drag_context_(drag_position_delegate->GetContext()),
       tab_style_(TabStyle::Get()),
       controller_(controller) {

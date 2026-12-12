@@ -1,5 +1,5 @@
 diff --git a/content/browser/webui/web_ui_data_source_impl.cc b/content/browser/webui/web_ui_data_source_impl.cc
-index b250500d53d1f36881a81fe5b266cd55d74bb0d6..c8753d8a676ac5d528ffc1a5646ca239fa9bf265 100644
+index 216b90becb9ab3903f71b7c094ae63ddd4229f0f..82527f5deb3a95dc09c46382de3ebe6155a7f83b 100644
 --- a/content/browser/webui/web_ui_data_source_impl.cc
 +++ b/content/browser/webui/web_ui_data_source_impl.cc
 @@ -362,7 +362,7 @@ void WebUIDataSourceImpl::OverrideContentSecurityPolicy(

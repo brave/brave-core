@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/side_panel/side_panel_ui.h b/chrome/browser/ui/side_panel/side_panel_ui.h
-index 4b5f88972a7bbec968a8bca12211ddef562ba7a6..a1efdfd7e2f1e4b2c4569e612ad3dc9a630502c1 100644
+index 200282d03d2545e814f1203859965255b9c05576..4e4b11cd8876af065511b59e781c08e25da1f5f6 100644
 --- a/chrome/browser/ui/side_panel/side_panel_ui.h
 +++ b/chrome/browser/ui/side_panel/side_panel_ui.h
-@@ -137,6 +137,7 @@ class SidePanelUI {
+@@ -152,6 +152,7 @@ class SidePanelUI {
    virtual void SetNoDelaysForTesting(bool no_delays_for_testing) = 0;
  
    virtual SidePanelEntry* GetLoadingEntryForTesting() const;

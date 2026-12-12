@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/tab_ui/undo_tab_close_snackbar/UndoBarController.java b/chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/tab_ui/undo_tab_close_snackbar/UndoBarController.java
-index 240876180fad213c810ddbb920d49ed710b8445d..427d3722df7537e4c762aa057adac035391d2b33 100644
+index 7e04f7032ae15b53f6a84cac900a82b5af111023..2012b7928d5b68e325c8d9e5ca69d0b948d88371 100644
 --- a/chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/tab_ui/undo_tab_close_snackbar/UndoBarController.java
 +++ b/chrome/browser/tab_ui/android/java/src/org/chromium/chrome/browser/tab_ui/undo_tab_close_snackbar/UndoBarController.java
 @@ -4,6 +4,9 @@
@@ -12,8 +12,8 @@ index 240876180fad213c810ddbb920d49ed710b8445d..427d3722df7537e4c762aa057adac035
  import static org.chromium.build.NullUtil.assumeNonNull;
  
  import android.content.Context;
-@@ -297,6 +300,13 @@ public abstract class UndoBarController
-         if (entry.mRemainingTabIds.isEmpty() && entry.mSnapshot.savedTabGroupSyncIds.isEmpty()) {
+@@ -309,6 +312,14 @@ public abstract class UndoBarController
+             entry.mSnapshot.cleanup();
              return;
          }
 +        if (!ChromeSharedPreferences.getInstance()
@@ -21,8 +21,9 @@ index 240876180fad213c810ddbb920d49ed710b8445d..427d3722df7537e4c762aa057adac035
 +            for (@TabId int tabId : entry.mRemainingTabIds) {
 +                commitTabClosure(tabId);
 +            }
++            entry.mSnapshot.cleanup();
 +            return;
 +        }
- 
-         UndoBarContent barContent =
-                 UndoBarContentFactory.create(
+         SnackbarManager snackbarManager = mSnackbarManageable.getSnackbarManager();
+         // showSnackbar() silently drops the bar when it cannot be shown.
+         if (!snackbarManager.canShowSnackbar()) {

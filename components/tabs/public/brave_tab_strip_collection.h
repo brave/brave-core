@@ -71,6 +71,14 @@ class BraveTabStripCollection : public TabStripCollection {
       bool pinned,
       std::optional<tab_groups::TabGroupId> parent_group,
       base::PassKey<BraveTabStripCollectionDelegate> pass_key);
+  // Removes |collection| for good. Unlike RemoveTabCollection(), whose caller
+  // keeps the returned collection, this keeps it until the pending
+  // notifications are dispatched, so that observers can still resolve its
+  // handle in OnChildrenRemoved(). A group is kept by CreateTabGroup() as
+  // RemoveTabCollectionSilently() does.
+  void RemoveTabCollectionAndDeferDeletion(
+      TabCollection* collection,
+      base::PassKey<BraveTabStripCollectionDelegate> pass_key);
   std::unique_ptr<TabGroupTabCollection> PopDetachedGroupCollectionForDelegate(
       tab_groups::TabGroupId group_id,
       base::PassKey<BraveTabStripCollectionDelegate> pass_key);

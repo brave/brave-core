@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/startup/default_browser_prompt/default_browser_prompt_manager.cc b/chrome/browser/ui/startup/default_browser_prompt/default_browser_prompt_manager.cc
-index 7f906d9ace7f2aecc6d057d2bf61207a888b1a08..c5d7856502a18c739516f05cc7268004de41b790 100644
+index 76bf4896518ae6e186510986d1d8ee6ef929b20a..5b6c62889a09477f95d6dbc72266ba66b0127078 100644
 --- a/chrome/browser/ui/startup/default_browser_prompt/default_browser_prompt_manager.cc
 +++ b/chrome/browser/ui/startup/default_browser_prompt/default_browser_prompt_manager.cc
-@@ -218,6 +218,10 @@ void DefaultBrowserPromptManager::CloseAllPrompts(CloseReason close_reason) {
+@@ -219,6 +219,10 @@ void DefaultBrowserPromptManager::CloseAllPrompts(CloseReason close_reason) {
  }
  
  void DefaultBrowserPromptManager::SetAppMenuItemVisibility(bool show) {

@@ -42,8 +42,6 @@ import org.chromium.components.tab_groups.TabGroupId;
 import org.chromium.ui.modelutil.PropertyModel;
 import org.chromium.ui.modelutil.SimpleRecyclerViewAdapter;
 
-import java.util.function.Supplier;
-
 /**
  * Unit tests for {@link BraveTabGridItemTouchHelperCallback}. Verifies that when the "Enable tab
  * groups" master switch is off the callback uses the FLAT drag layout, so dragging still reorders
@@ -59,7 +57,6 @@ public class BraveTabGridItemTouchHelperCallbackTest {
     @Rule public MockitoRule mMockitoRule = MockitoJUnit.rule();
 
     @Mock private TabGroupCreationDialogManager mTabGroupCreationDialogManager;
-    @Mock private Supplier<TabModel> mTabModelSupplier;
     @Mock private TabModel mTabModel;
     @Mock private TabActionListener mTabClosedListener;
     @Mock private SimpleRecyclerViewAdapter.ViewHolder mFromViewHolder;
@@ -72,7 +69,6 @@ public class BraveTabGridItemTouchHelperCallbackTest {
     @Before
     public void setUp() {
         mRecyclerView = new RecyclerView(ContextUtils.getApplicationContext());
-        when(mTabModelSupplier.get()).thenReturn(mTabModel);
         mFromViewHolder.model = tabCardModel(TAB1_ID);
         mToViewHolder.model = tabCardModel(TAB2_ID);
         // The dragged tab is grouped, so grouping mode moves the whole group.
@@ -178,7 +174,7 @@ public class BraveTabGridItemTouchHelperCallbackTest {
                 ContextUtils.getApplicationContext(),
                 mTabGroupCreationDialogManager,
                 model,
-                mTabModelSupplier,
+                card -> mTabModel,
                 new TabSwipeHandler(model, mTabClosedListener, ""),
                 /* ungroupBarStatusHandler= */ null,
                 /* componentName= */ "",

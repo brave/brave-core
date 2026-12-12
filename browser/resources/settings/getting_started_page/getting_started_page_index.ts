@@ -7,19 +7,19 @@ import 'chrome://resources/cr_elements/cr_view_manager/cr_view_manager.js';
 import './brave_account_page.js';
 import './getting_started.js';
 import '../people_page/manage_profile.js';
-import '../settings_shared.css.js';
 
 import type { CrViewManagerElement } from 'chrome://resources/cr_elements/cr_view_manager/cr_view_manager.js';
 import { loadTimeData } from 'chrome://resources/js/load_time_data.js';
-import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
+import { CrLitElement } from 'chrome://resources/lit/v3_0/lit.rollup.js';
 
 import { routes } from '../route.js';
-import { RouteObserverMixin } from '../router.js';
 import type { Route } from '../router.js';
+import { RouteObserverMixinLit } from '../router.js';
 import type { SettingsPlugin } from '../settings_main/settings_plugin.js';
-import { SearchableViewContainerMixin } from '../settings_page/searchable_view_container_mixin.js';
+import { SearchableViewContainerMixinLit } from '../settings_page/searchable_view_container_mixin_lit.js';
 
-import { getTemplate } from './getting_started_page_index.html.js';
+import { getCss } from './getting_started_page_index.css.js';
+import { getHtml } from './getting_started_page_index.html.js';
 
 
 export interface SettingsGettingStartedPageIndexElement {
@@ -29,7 +29,7 @@ export interface SettingsGettingStartedPageIndexElement {
 }
 
 const SettingsGettingStartedPageIndexElementBase =
-  SearchableViewContainerMixin(RouteObserverMixin(PolymerElement));
+  SearchableViewContainerMixinLit(RouteObserverMixinLit(CrLitElement));
 
 export class SettingsGettingStartedPageIndexElement extends
   SettingsGettingStartedPageIndexElementBase implements SettingsPlugin {
@@ -37,20 +37,16 @@ export class SettingsGettingStartedPageIndexElement extends
     return 'settings-getting-started-page-index';
   }
 
-  static get template() {
-    return getTemplate();
+  static override get styles() {
+    return getCss();
   }
 
-  static get properties() {
-    return {
-      isBraveAccountEnabled_: {
-        type: Boolean,
-        value: () => loadTimeData.getBoolean('isBraveAccountEnabled'),
-      },
-    };
+  override render() {
+    return getHtml.bind(this)();
   }
 
-  declare private isBraveAccountEnabled_: boolean;
+  protected readonly isBraveAccountEnabled_: boolean =
+    loadTimeData.getBoolean('isBraveAccountEnabled');
 
   private showDefaultViews_() {
     this.$.viewManager.switchViews(

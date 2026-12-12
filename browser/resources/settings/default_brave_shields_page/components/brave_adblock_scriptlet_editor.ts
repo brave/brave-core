@@ -7,10 +7,12 @@ import 'chrome://resources/cr_elements/cr_button/cr_button.js'
 import { CrDialogElement } from 'chrome://resources/cr_elements/cr_dialog/cr_dialog.js'
 import 'chrome://resources/cr_elements/cr_input/cr_input.js'
 
-import { I18nMixin } from 'chrome://resources/cr_elements/i18n_mixin.js'
-import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js'
+import { I18nMixinLit } from 'chrome://resources/cr_elements/i18n_mixin_lit.js'
+import { CrLitElement } from 'chrome://resources/lit/v3_0/lit.rollup.js'
+import type { PropertyValues } from 'chrome://resources/lit/v3_0/lit.rollup.js'
 
-import { getTemplate } from './brave_adblock_scriptlet_editor.html.js'
+import { getCss } from './brave_adblock_scriptlet_editor.css.js'
+import { getHtml } from './brave_adblock_scriptlet_editor.html.js'
 
 import { loadTimeData } from '../../i18n_setup.js'
 
@@ -20,68 +22,81 @@ import {
   ErrorCode
 } from '../brave_adblock_browser_proxy.js'
 
-interface AdblockScriptletEditor {
+export interface AdblockScriptletEditorElement {
   $: {
     dialog: CrDialogElement
   }
 }
 
-const AdblockScriptletEditorBase = I18nMixin(PolymerElement)
+const AdblockScriptletEditorElementBase = I18nMixinLit(CrLitElement)
 
-class AdblockScriptletEditor extends AdblockScriptletEditorBase {
+export class AdblockScriptletEditorElement
+    extends AdblockScriptletEditorElementBase {
   static get is() {
     return 'adblock-scriptlet-editor'
   }
 
-  static get template() {
-    return getTemplate()
+  static override get styles() {
+    return getCss()
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)()
+  }
+
+  static override get properties() {
     return {
-      scriptlet: Scriptlet,
-      dialogTitle_: String,
-      isScriptletValid_: Boolean,
-      scriptletErrorMessage_: String,
-      scriptletName_: String
+      scriptlet: { type: Object },
+      dialogTitle_: { type: String },
+      isScriptletValid_: { type: Boolean },
+      scriptletErrorMessage_: { type: String },
+      scriptletName_: { type: String }
     }
   }
 
-  declare scriptlet: Scriptlet
-  declare dialogTitle_: string
-  declare isScriptletValid_: boolean
-  declare scriptletErrorMessage_: string
-  declare scriptletName_: string
+  accessor scriptlet: Scriptlet = new Scriptlet()
+  protected accessor dialogTitle_: string = ''
+  protected accessor isScriptletValid_: boolean = true
+  protected accessor scriptletErrorMessage_: string = ''
+  protected accessor scriptletName_: string = ''
 
-  originalScriptlet_: Scriptlet
+  originalScriptlet_: Scriptlet = new Scriptlet()
   browserProxy_ = BraveAdblockBrowserProxyImpl.getInstance()
 
-  override ready() {
-    super.ready()
+  override connectedCallback() {
+    super.connectedCallback()
+
     if (loadTimeData.getBoolean('shouldExposeElementsForTesting')) {
       window.testing = window.testing || {};
       window.testing[`adblockScriptletEditor`] = this.shadowRoot;
     }
+  }
 
-    this.originalScriptlet_ = { ...this.scriptlet }
+  override willUpdate(changedProperties: PropertyValues<this>) {
+    super.willUpdate(changedProperties)
 
-    if (this.originalScriptlet_.name) {
-      this.dialogTitle_ = this.i18n('adblockEditCustomScriptletDialogTitle')
-      // Strip the 'user-' prefix and '.js' suffix for display
-      let name = this.originalScriptlet_.name
-      if (name.toLowerCase().startsWith('user-')) {
-        name = name.slice(5)
+    // Initialise from the scriptlet passed in before the first render.
+    if (!this.hasUpdated) {
+      this.originalScriptlet_ = { ...this.scriptlet }
+
+      if (this.originalScriptlet_.name) {
+        this.dialogTitle_ = this.i18n('adblockEditCustomScriptletDialogTitle')
+        // Strip the 'user-' prefix and '.js' suffix for display
+        let name = this.originalScriptlet_.name
+        if (name.toLowerCase().startsWith('user-')) {
+          name = name.slice(5)
+        }
+        if (name.endsWith('.js')) {
+          name = name.slice(0, -3)
+        }
+        this.scriptletName_ = name
+      } else {
+        this.dialogTitle_ = this.i18n('adblockAddCustomScriptletDialogTitle')
+        this.scriptletName_ = ''
       }
-      if (name.endsWith('.js')) {
-        name = name.slice(0, -3)
-      }
-      this.scriptletName_ = name
-    } else {
-      this.dialogTitle_ = this.i18n('adblockAddCustomScriptletDialogTitle')
-      this.scriptletName_ = ''
+
+      this.updateError(ErrorCode.kOK)
     }
-
-    this.updateError(ErrorCode.kOK)
   }
 
   updateError(error_code: ErrorCode) {
@@ -108,12 +123,12 @@ class AdblockScriptletEditor extends AdblockScriptletEditorBase {
     }
   }
 
-  cancelClicked_() {
+  protected onCancelClick_() {
     Object.assign(this.scriptlet, this.originalScriptlet_)
     this.$.dialog.cancel()
   }
 
-  saveClicked_() {
+  protected onSaveClick_() {
     this.updateScriptletBeforeSave_()
     if (!this.isScriptletValid_) {
       return
@@ -138,6 +153,17 @@ class AdblockScriptletEditor extends AdblockScriptletEditorBase {
     }
   }
 
+  protected onNameInput_(e: Event) {
+    // cr-input's value-changed event is asynchronous, so read the value
+    // directly to validate the text that was just typed.
+    this.scriptletName_ = (e.target as HTMLInputElement).value
+    this.validateName_()
+  }
+
+  protected onContentInput_(e: Event) {
+    this.scriptlet.content = (e.target as HTMLTextAreaElement).value
+  }
+
   validateName_() {
     if (!/^[a-zA-Z0-9-_.]+$/.test(this.scriptletName_)) {
       this.updateError(ErrorCode.kInvalidName)
@@ -152,4 +178,11 @@ class AdblockScriptletEditor extends AdblockScriptletEditorBase {
   }
 }
 
-customElements.define(AdblockScriptletEditor.is, AdblockScriptletEditor)
+declare global {
+  interface HTMLElementTagNameMap {
+    'adblock-scriptlet-editor': AdblockScriptletEditorElement;
+  }
+}
+
+customElements.define(
+  AdblockScriptletEditorElement.is, AdblockScriptletEditorElement)

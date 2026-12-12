@@ -190,8 +190,8 @@ export const DragReorderMixin = <T extends Constructor<I18nCrLitElement>>(
       const rows = list.querySelectorAll<HTMLElement>('[data-drag-id]')
       const lastRow = rows[rows.length - 1]
       if (
-        (!row && !lastRow)
-        || (!row && e.clientY < lastRow.getBoundingClientRect().bottom)
+        !row
+        && (!lastRow || e.clientY < lastRow.getBoundingClientRect().bottom)
       ) {
         return
       }

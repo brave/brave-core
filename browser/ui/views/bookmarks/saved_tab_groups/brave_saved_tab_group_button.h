@@ -28,6 +28,10 @@ class BraveSavedTabGroupButton : public SavedTabGroupButton {
 
   void PaintButtonContents(gfx::Canvas* canvas) override;
 
+ protected:
+  // views::View:
+  void OnThemeChanged() override;
+
  private:
   void Initialize();
   void UpdateButtonLayout() override;

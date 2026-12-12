@@ -1,0 +1,12 @@
+diff --git a/ios/chrome/browser/personal_context/model/ios_personal_context_service_factory.mm b/ios/chrome/browser/personal_context/model/ios_personal_context_service_factory.mm
+index 7fed6c413e28f82075ec0c12064a2b10929b8957..8c465c5df15949856b10471a1cd4c0479d95ac53 100644
+--- a/ios/chrome/browser/personal_context/model/ios_personal_context_service_factory.mm
++++ b/ios/chrome/browser/personal_context/model/ios_personal_context_service_factory.mm
+@@ -20,6 +20,7 @@ using personal_context::PersonalContextServiceImpl;
+ namespace {
+ 
+ std::unique_ptr<KeyedService> BuildPersonalContextService(ProfileIOS& profile) {
++  if (/* DISABLES CODE */ (true)) return nullptr;
+   return std::make_unique<PersonalContextServiceImpl>(
+       profile.GetSharedURLLoaderFactory(),
+       IdentityManagerFactory::GetForProfile(profile), profile.GetPrefs(),

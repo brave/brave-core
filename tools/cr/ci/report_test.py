@@ -8,9 +8,10 @@ import unittest
 from unittest import mock
 
 import _boot  # noqa: F401  -- adds parent tools/cr to sys.path
-from ci import github, report, systems  # noqa: E402  -- after _boot
+from ci import github, jenkins, report, systems, teamcity  # noqa: E402
 from ci.failures import (  # noqa: E402  -- after _boot
     CheckFailures,
+    CredentialsError,
     FailedBuild,
     FailedTest,
 )
@@ -25,6 +26,7 @@ _CHECKS = PullRequestChecks(
     number=1,
     branch='cr159',
     head='a' * 40,
+    base='cr158',
     checks=(
         Check('tc', State.FAILURE, _TEAMCITY),
         Check('jenkins', State.FAILURE, _JENKINS),
@@ -37,7 +39,8 @@ _CHECKS = PullRequestChecks(
 
 class OfTest(unittest.TestCase):
     def test_reads_each_failed_check_from_its_system(self):
-        def failed_builds(url):
+        def failed_builds(url, base=''):
+            self.assertEqual('cr158', base)
             if url == _JENKINS:
                 raise RuntimeError('no access')
             if url == _TEAMCITY:
@@ -67,6 +70,23 @@ class OfTest(unittest.TestCase):
             ],
         )
         self.assertEqual([c.name for c in found.pending], ['running'])
+
+
+class CredentialsTest(unittest.TestCase):
+    def _of(self, error):
+        with (
+            mock.patch.object(github, 'pr_checks', return_value=_CHECKS),
+            mock.patch.object(systems, 'failed_builds', side_effect=error),
+        ):
+            return report.of('cr159')
+
+    def test_a_rejected_teamcity_token_stops_the_report(self):
+        with self.assertRaises(CredentialsError):
+            self._of(teamcity.TeamCityCredentialsError('expired'))
+
+    def test_a_rejected_jenkins_token_stops_the_report(self):
+        with self.assertRaises(CredentialsError):
+            self._of(jenkins.JenkinsCredentialsError('401'))
 
 
 def _markdown(*failed: CheckFailures) -> str:

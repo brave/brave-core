@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/tab_search/tab_search_page_handler.cc b/chrome/browser/ui/webui/tab_search/tab_search_page_handler.cc
-index 2074746e32e954f696ef06d3ad44e5978c5d2b0c..34904ac19e081536673f99022d25bd003f27a5af 100644
+index c57df4711b6eda4547165b072df075dcf54313a3..34ff4b86cef5951034c1a92139da4b1c72d3d0d5 100644
 --- a/chrome/browser/ui/webui/tab_search/tab_search_page_handler.cc
 +++ b/chrome/browser/ui/webui/tab_search/tab_search_page_handler.cc
-@@ -167,7 +167,7 @@ tab_search::mojom::SplitTabLayout GetMojoSplitLayout(
+@@ -171,7 +171,7 @@ tab_search::mojom::SplitTabLayout GetMojoSplitLayout(
  
  }  // namespace
  
@@ -11,7 +11,7 @@ index 2074746e32e954f696ef06d3ad44e5978c5d2b0c..34904ac19e081536673f99022d25bd00
      mojo::PendingReceiver<tab_search::mojom::PageHandler> receiver,
      mojo::PendingRemote<tab_search::mojom::Page> page,
      content::WebUI* web_ui,
-@@ -184,20 +184,20 @@ TabSearchPageHandler::TabSearchPageHandler(
+@@ -188,20 +188,20 @@ TabSearchPageHandler::TabSearchPageHandler(
        debounce_timer_(std::make_unique<base::RetainingOneShotTimer>(
            FROM_HERE,
            kTabsChangeDelay,
@@ -35,7 +35,7 @@ index 2074746e32e954f696ef06d3ad44e5978c5d2b0c..34904ac19e081536673f99022d25bd00
                                base::Unretained(this)))) {
    if (sessions::TabRestoreService* tab_restore_service =
            TabRestoreServiceFactory::GetForProfile(profile_)) {
-@@ -213,18 +213,18 @@ TabSearchPageHandler::TabSearchPageHandler(
+@@ -216,18 +216,18 @@ TabSearchPageHandler::TabSearchPageHandler(
    if (tabs::TabInterface* tab =
            webui::GetTabInterface(web_ui_->GetWebContents())) {
      split_changed_subscription_ = tab->RegisterSplitChanged(base::BindRepeating(
@@ -57,7 +57,7 @@ index 2074746e32e954f696ef06d3ad44e5978c5d2b0c..34904ac19e081536673f99022d25bd00
    tabs::TabInterface* const tab = GetTabInterface(tab_id);
    if (!tab) {
      return;
-@@ -259,7 +259,7 @@ void TabSearchPageHandler::CloseTab(int32_t tab_id) {
+@@ -262,7 +262,7 @@ void TabSearchPageHandler::CloseTab(int32_t tab_id) {
    // Do not add code past this point.
  }
  
@@ -66,30 +66,31 @@ index 2074746e32e954f696ef06d3ad44e5978c5d2b0c..34904ac19e081536673f99022d25bd00
    std::vector<tabs_api::NodeId> nodes;
    std::optional<split_tabs::SplitTabId> split_id;
    tabs::TabInterface* valid_tab = nullptr;
-@@ -312,7 +312,7 @@ void TabSearchPageHandler::CloseTabs(const std::vector<int32_t>& tab_ids) {
+@@ -314,7 +314,7 @@ void TabSearchPageHandler::CloseTabs(const std::vector<int32_t>& tab_ids) {
    CHECK(result.has_value(), base::NotFatalUntil::M162);
  }
  
 -void TabSearchPageHandler::CloseWebUiTab() {
 +void TabSearchPageHandler_ChromiumImpl::CloseWebUiTab() {
-   tabs::TabInterface* const tab =
-       tabs::TabInterface::GetFromContents(web_ui_->GetWebContents());
-   if (tab) {
-@@ -323,18 +323,18 @@ void TabSearchPageHandler::CloseWebUiTab() {
+   if (BrowserWindowFullscreenController::IsLockedFullscreen(
+           webui::GetBrowserWindowInterface(web_ui_->GetWebContents()))) {
+     return;
+@@ -329,11 +329,11 @@ void TabSearchPageHandler::CloseWebUiTab() {
  
  // Tab Search UI can also hosted inside a tab and so we still need to
  // be able to handle browser window changes.
 -void TabSearchPageHandler::BrowserWindowInterfaceChanged() {
 +void TabSearchPageHandler_ChromiumImpl::BrowserWindowInterfaceChanged() {
-   browser_ = webui::GetBrowserWindowInterface(web_ui_->GetWebContents());
    page_->HostWindowChanged();
  }
  
 -OrganizerPanelController* TabSearchPageHandler::GetOrganizerPanelController()
 +OrganizerPanelController* TabSearchPageHandler_ChromiumImpl::GetOrganizerPanelController()
      const {
-   return !log_metrics_ && browser_ ? OrganizerPanelController::From(browser_)
-                                    : nullptr;
+   if (log_metrics_) {
+     return nullptr;
+@@ -343,7 +343,7 @@ OrganizerPanelController* TabSearchPageHandler::GetOrganizerPanelController()
+   return browser ? OrganizerPanelController::From(browser) : nullptr;
  }
  
 -void TabSearchPageHandler::GetProfileData(GetProfileDataCallback callback) {
@@ -97,7 +98,7 @@ index 2074746e32e954f696ef06d3ad44e5978c5d2b0c..34904ac19e081536673f99022d25bd00
    TRACE_EVENT0("browser", "TabSearchPageHandler:GetProfileTabs");
    auto profile_tabs = CreateProfileData();
    // On first run record the number of windows and tabs open for the given
-@@ -360,7 +360,7 @@ void TabSearchPageHandler::GetProfileData(GetProfileDataCallback callback) {
+@@ -369,7 +369,7 @@ void TabSearchPageHandler::GetProfileData(GetProfileDataCallback callback) {
    std::move(callback).Run(std::move(profile_tabs));
  }
  
@@ -106,7 +107,7 @@ index 2074746e32e954f696ef06d3ad44e5978c5d2b0c..34904ac19e081536673f99022d25bd00
    const tabs::TabHandle handle = tabs::TabHandle(tab_id);
    tabs::TabInterface* const tab = handle.Get();
    if (!tab) {
-@@ -373,7 +373,7 @@ tabs::TabInterface* TabSearchPageHandler::GetTabInterface(int32_t tab_id) {
+@@ -382,7 +382,7 @@ tabs::TabInterface* TabSearchPageHandler::GetTabInterface(int32_t tab_id) {
    return tab;
  }
  
@@ -115,35 +116,35 @@ index 2074746e32e954f696ef06d3ad44e5978c5d2b0c..34904ac19e081536673f99022d25bd00
    bool is_split = false;
    const GURL& url = web_ui_->GetWebContents()->GetLastCommittedURL();
    if (search::IsSplitViewNewTabPage(url)) {
-@@ -383,7 +383,7 @@ void TabSearchPageHandler::GetIsSplit(GetIsSplitCallback callback) {
+@@ -392,7 +392,7 @@ void TabSearchPageHandler::GetIsSplit(GetIsSplitCallback callback) {
    std::move(callback).Run(is_split);
  }
  
 -void TabSearchPageHandler::SwitchToTab(
 +void TabSearchPageHandler_ChromiumImpl::SwitchToTab(
-     tab_search::mojom::SwitchToTabInfoPtr switch_to_tab_info) {
-   tabs::TabInterface* const tab = GetTabInterface(switch_to_tab_info->tab_id);
-   if (!tab) {
-@@ -422,7 +422,7 @@ void TabSearchPageHandler::SwitchToTab(
+     tab_search::mojom::SwitchToTabInfoPtr switch_to_tab_info,
+     SwitchToTabCallback callback) {
+   base::ScopedClosureRunner callback_runner(std::move(callback));
+@@ -441,7 +441,7 @@ void TabSearchPageHandler::SwitchToTab(
    }
  }
  
--void TabSearchPageHandler::OpenRecentlyClosedEntry(int32_t session_id) {
-+void TabSearchPageHandler_ChromiumImpl::OpenRecentlyClosedEntry(int32_t session_id) {
-   sessions::TabRestoreService* tab_restore_service =
-       TabRestoreServiceFactory::GetForProfile(profile_);
-   if (!tab_restore_service) {
-@@ -445,7 +445,7 @@ void TabSearchPageHandler::OpenRecentlyClosedEntry(int32_t session_id) {
-       ui::mojom::WindowOpenDisposition::kNewForegroundTab);
+-void TabSearchPageHandler::OpenRecentlyClosedEntry(
++void TabSearchPageHandler_ChromiumImpl::OpenRecentlyClosedEntry(
+     int32_t session_id,
+     OpenRecentlyClosedEntryCallback callback) {
+   base::ScopedClosureRunner callback_runner(std::move(callback));
+@@ -477,7 +477,7 @@ void TabSearchPageHandler::OpenRecentlyClosedEntry(
+   }
  }
  
 -void TabSearchPageHandler::ReplaceActiveSplitTab(int32_t replacement_tab_id) {
 +void TabSearchPageHandler_ChromiumImpl::ReplaceActiveSplitTab(int32_t replacement_tab_id) {
-   tabs::TabInterface* const active_tab = browser_->GetActiveTabInterface();
-   if (active_tab->GetSplit().has_value()) {
-     const auto result = GetTabStripService(browser_)->ReplaceTabInSplit(
-@@ -457,7 +457,7 @@ void TabSearchPageHandler::ReplaceActiveSplitTab(int32_t replacement_tab_id) {
-   }
+   BrowserWindowInterface* const browser =
+       webui::GetBrowserWindowInterface(web_ui_->GetWebContents());
+   if (!browser || browser->GetType() != BrowserWindowInterface::TYPE_NORMAL ||
+@@ -498,7 +498,7 @@ void TabSearchPageHandler::ReplaceActiveSplitTab(int32_t replacement_tab_id) {
+   CHECK(result.has_value(), base::NotFatalUntil::M162);
  }
  
 -void TabSearchPageHandler::SaveRecentlyClosedExpandedPref(bool expanded) {
@@ -151,7 +152,7 @@ index 2074746e32e954f696ef06d3ad44e5978c5d2b0c..34904ac19e081536673f99022d25bd00
    profile_->GetPrefs()->SetBoolean(
        tab_search_prefs::kTabSearchRecentlyClosedSectionExpanded, expanded);
  
-@@ -469,14 +469,14 @@ void TabSearchPageHandler::SaveRecentlyClosedExpandedPref(bool expanded) {
+@@ -510,14 +510,14 @@ void TabSearchPageHandler::SaveRecentlyClosedExpandedPref(bool expanded) {
    }
  }
  
@@ -166,9 +167,9 @@ index 2074746e32e954f696ef06d3ad44e5978c5d2b0c..34904ac19e081536673f99022d25bd00
 -tab_search::mojom::ProfileDataPtr TabSearchPageHandler::CreateProfileData() {
 +tab_search::mojom::ProfileDataPtr TabSearchPageHandler_ChromiumImpl::CreateProfileData() {
    auto profile_data = tab_search::mojom::ProfileData::New();
- 
-   std::set<DedupKey> tab_dedup_keys;
-@@ -522,7 +522,7 @@ tab_search::mojom::ProfileDataPtr TabSearchPageHandler::CreateProfileData() {
+   BrowserWindowInterface* const host_browser =
+       webui::GetBrowserWindowInterface(web_ui_->GetWebContents());
+@@ -565,7 +565,7 @@ tab_search::mojom::ProfileDataPtr TabSearchPageHandler::CreateProfileData() {
    return profile_data;
  }
  
@@ -177,7 +178,7 @@ index 2074746e32e954f696ef06d3ad44e5978c5d2b0c..34904ac19e081536673f99022d25bd00
      const tabs_api::mojom::ContainerPtr& container,
      tab_search::mojom::Window* window,
      tab_search::mojom::ProfileData* profile_data,
-@@ -567,7 +567,7 @@ void TabSearchPageHandler::WalkContainer(
+@@ -610,7 +610,7 @@ void TabSearchPageHandler::WalkContainer(
    }
  }
  
@@ -186,7 +187,7 @@ index 2074746e32e954f696ef06d3ad44e5978c5d2b0c..34904ac19e081536673f99022d25bd00
      std::vector<tab_search::mojom::RecentlyClosedTabPtr>& recently_closed_tabs,
      std::vector<tab_search::mojom::RecentlyClosedTabGroupPtr>&
          recently_closed_tab_groups,
-@@ -723,7 +723,7 @@ void TabSearchPageHandler::AddRecentlyClosedEntries(
+@@ -766,7 +766,7 @@ void TabSearchPageHandler::AddRecentlyClosedEntries(
    }
  }
  
@@ -195,7 +196,7 @@ index 2074746e32e954f696ef06d3ad44e5978c5d2b0c..34904ac19e081536673f99022d25bd00
      sessions::tab_restore::Tab* tab,
      const base::Time& close_time,
      std::vector<tab_search::mojom::RecentlyClosedTabPtr>& recently_closed_tabs,
-@@ -756,7 +756,7 @@ bool TabSearchPageHandler::AddRecentlyClosedTab(
+@@ -799,7 +799,7 @@ bool TabSearchPageHandler::AddRecentlyClosedTab(
    return true;
  }
  
@@ -204,7 +205,7 @@ index 2074746e32e954f696ef06d3ad44e5978c5d2b0c..34904ac19e081536673f99022d25bd00
      tabs::TabInterface* tab) const {
    auto tab_mojom_data = tab_search::mojom::Tab::New();
    content::WebContents* contents = tab->GetContents();
-@@ -871,7 +871,7 @@ tab_search::mojom::TabPtr TabSearchPageHandler::GetTab(
+@@ -914,7 +914,7 @@ tab_search::mojom::TabPtr TabSearchPageHandler::GetTab(
  }
  
  tab_search::mojom::RecentlyClosedTabPtr
@@ -213,7 +214,7 @@ index 2074746e32e954f696ef06d3ad44e5978c5d2b0c..34904ac19e081536673f99022d25bd00
                                             const base::Time& close_time) {
    auto recently_closed_tab = tab_search::mojom::RecentlyClosedTab::New();
    CHECK(tab->navigations.size() > 0, base::NotFatalUntil::M162);
-@@ -902,12 +902,12 @@ TabSearchPageHandler::GetRecentlyClosedTab(sessions::tab_restore::Tab* tab,
+@@ -945,12 +945,12 @@ TabSearchPageHandler::GetRecentlyClosedTab(sessions::tab_restore::Tab* tab,
    return recently_closed_tab;
  }
  
@@ -228,7 +229,7 @@ index 2074746e32e954f696ef06d3ad44e5978c5d2b0c..34904ac19e081536673f99022d25bd00
      const std::vector<tabs_api::mojom::TabsEventPtr>& events) {
    const auto* preload_state =
        WebUIContentsPreloadState::FromWebContents(web_ui_->GetWebContents());
-@@ -930,7 +930,7 @@ void TabSearchPageHandler::OnTabEvents(
+@@ -973,7 +973,7 @@ void TabSearchPageHandler::OnTabEvents(
    }
  }
  
@@ -237,7 +238,7 @@ index 2074746e32e954f696ef06d3ad44e5978c5d2b0c..34904ac19e081536673f99022d25bd00
      sessions::TabRestoreService* service) {
    std::set<SessionID> current_ids;
    const auto* preload_state =
-@@ -949,12 +949,12 @@ void TabSearchPageHandler::TabRestoreServiceChanged(
+@@ -998,12 +998,12 @@ void TabSearchPageHandler::TabRestoreServiceChanged(
    existing_tab_restore_ids_ = std::move(current_ids);
  }
  
@@ -252,7 +253,7 @@ index 2074746e32e954f696ef06d3ad44e5978c5d2b0c..34904ac19e081536673f99022d25bd00
      const tabs_api::mojom::OnNodesClosedEventPtr& event) {
    std::vector<int> tab_ids;
  
-@@ -973,7 +973,7 @@ void TabSearchPageHandler::OnNodesRemoved(
+@@ -1022,7 +1022,7 @@ void TabSearchPageHandler::OnNodesRemoved(
    }
  }
  
@@ -261,7 +262,7 @@ index 2074746e32e954f696ef06d3ad44e5978c5d2b0c..34904ac19e081536673f99022d25bd00
                                           std::set<SessionID> tab_restore_ids) {
    auto tabs_removed_info = tab_search::mojom::TabsRemovedInfo::New();
    tabs_removed_info->tab_ids = std::move(tab_ids);
-@@ -1000,7 +1000,7 @@ void TabSearchPageHandler::OnTabsRemoved(std::vector<int> tab_ids,
+@@ -1049,7 +1049,7 @@ void TabSearchPageHandler::OnTabsRemoved(std::vector<int> tab_ids,
    page_->TabsRemoved(std::move(tabs_removed_info));
  }
  
@@ -270,7 +271,7 @@ index 2074746e32e954f696ef06d3ad44e5978c5d2b0c..34904ac19e081536673f99022d25bd00
      const tabs_api::mojom::TabChange& event) {
    // Ignore if the UI is hidden or the event doesn't contain
    // relevant tab data changes.
-@@ -1030,7 +1030,7 @@ void TabSearchPageHandler::OnTabDataChanged(
+@@ -1081,7 +1081,7 @@ void TabSearchPageHandler::OnTabDataChanged(
    page_->TabUpdated(std::move(tab_update_info));
  }
  
@@ -279,7 +280,7 @@ index 2074746e32e954f696ef06d3ad44e5978c5d2b0c..34904ac19e081536673f99022d25bd00
      tabs::TabInterface* /*tab*/,
      std::optional<split_tabs::SplitTabId> new_split) {
    if (new_split.has_value()) {
-@@ -1042,13 +1042,13 @@ void TabSearchPageHandler::OnSplitChanged(
+@@ -1093,13 +1093,13 @@ void TabSearchPageHandler::OnSplitChanged(
    }
  }
  
@@ -295,7 +296,7 @@ index 2074746e32e954f696ef06d3ad44e5978c5d2b0c..34904ac19e081536673f99022d25bd00
    if (!IsWebContentsVisible()) {
      return;
    }
-@@ -1056,7 +1056,7 @@ void TabSearchPageHandler::NotifyTabsChanged() {
+@@ -1107,7 +1107,7 @@ void TabSearchPageHandler::NotifyTabsChanged() {
    debounce_timer_->Stop();
  }
  
@@ -304,7 +305,7 @@ index 2074746e32e954f696ef06d3ad44e5978c5d2b0c..34904ac19e081536673f99022d25bd00
    if (visibility == content::Visibility::HIDDEN) {
      recently_closed_tab_restore_ids_.clear();
      if (bubble_showing_) {
-@@ -1065,20 +1065,20 @@ void TabSearchPageHandler::OnVisibilityChanged(content::Visibility visibility) {
+@@ -1116,20 +1116,20 @@ void TabSearchPageHandler::OnVisibilityChanged(content::Visibility visibility) {
    }
  }
  
@@ -328,7 +329,7 @@ index 2074746e32e954f696ef06d3ad44e5978c5d2b0c..34904ac19e081536673f99022d25bd00
    if (log_metrics_) {
      base::UmaHistogramCounts1000("Tabs.TabSearch.NumTabsClosedPerInstance",
                                   num_tabs_closed_);
-@@ -1087,11 +1087,11 @@ void TabSearchPageHandler::LogCloseMetrics() {
+@@ -1138,11 +1138,11 @@ void TabSearchPageHandler::LogCloseMetrics() {
    bubble_showing_ = false;
  }
  

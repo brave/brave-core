@@ -1,5 +1,5 @@
 diff --git a/components/safe_browsing/core/common/features.cc b/components/safe_browsing/core/common/features.cc
-index 5d39538256c00001ef1e815853d345188bd7a7c5..6f59ccadc0db7c1c1ebf5dbf19958a8d98f97914 100644
+index e564f353ba84271276678b75af2ccb2f1fd5d075..3256b566ca744f7d5ee1736c1b00b84957e1f946 100644
 --- a/components/safe_browsing/core/common/features.cc
 +++ b/components/safe_browsing/core/common/features.cc
 @@ -42,7 +42,7 @@ BASE_FEATURE(kAdSamplerTriggerFeature,
@@ -25,7 +25,7 @@ index 5d39538256c00001ef1e815853d345188bd7a7c5..6f59ccadc0db7c1c1ebf5dbf19958a8d
  constexpr base::FeatureParam<double> kCsdClipboardCopyApiHCAcceptanceRate{
      &kClientSideDetectionClipboardCopyApi, "HCAcceptanceRate",
      /*default_value=*/1.0};
-@@ -391,9 +388,9 @@ constexpr base::FeatureParam<double>
+@@ -399,9 +396,9 @@ constexpr base::FeatureParam<double>
  BASE_FEATURE(kGlobalCacheListForGatingNotificationProtections,
               base::FEATURE_ENABLED_BY_DEFAULT);
  
@@ -37,16 +37,19 @@ index 5d39538256c00001ef1e815853d345188bd7a7c5..6f59ccadc0db7c1c1ebf5dbf19958a8d
  
  BASE_FEATURE(kGooglePlayProtectReducesWarnings,
               "SafeBrowsingGooglePlayProtectReducesWarnings",
-@@ -445,7 +442,7 @@ BASE_FEATURE(kLocalListsUseSBv5,
-              base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -448,9 +445,9 @@ constexpr base::FeatureParam<int> kHashPrefixRealTimeLookupsSampleRate{
+     &kHashPrefixRealTimeLookupsSamplePing,
+     "HashPrefixRealTimeLookupsSampleRate", /*default_value=*/5};
  
- #if BUILDFLAG(IS_ANDROID)
--BASE_FEATURE(kMaliciousApkDownloadCheck, base::FEATURE_ENABLED_BY_DEFAULT);
-+BASE_OVERRIDDEN_FEATURE(kMaliciousApkDownloadCheck, base::FEATURE_DISABLED_BY_DEFAULT);
- BASE_FEATURE_PARAM(bool,
-                    kMaliciousApkDownloadCheckTelemetryOnly,
-                    &kMaliciousApkDownloadCheck,
-@@ -482,7 +479,7 @@ BASE_FEATURE_PARAM(bool,
+-BASE_FEATURE(kLocalListsUseSBv5,
++BASE_OVERRIDDEN_FEATURE(kLocalListsUseSBv5,
+              "SafeBrowsingLocalListsUseSBv5",
+-             base::FEATURE_ENABLED_BY_DEFAULT);
++             base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ BASE_FEATURE(kMigrateToBlockV8OptimizerOnUnfamiliarSites,
+              base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -472,7 +469,7 @@ BASE_FEATURE_PARAM(bool,
  
  BASE_FEATURE(kNoticeQueueForEsb, base::FEATURE_ENABLED_BY_DEFAULT);
  

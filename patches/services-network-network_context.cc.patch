@@ -1,8 +1,8 @@
 diff --git a/services/network/network_context.cc b/services/network/network_context.cc
-index 3912eefea361c15ae401f42da1b2c3fec0930ce4..e33ce7c4e366810081e1a57877c54da504551c5f 100644
+index a9df9e4c3fa8b3e29c6c805bb8a6cd823bfc5fda..351ebb2e558f1272165d94217910fb93ea38b11b 100644
 --- a/services/network/network_context.cc
 +++ b/services/network/network_context.cc
-@@ -889,6 +889,8 @@ NetworkContext::NetworkContext(
+@@ -890,6 +890,8 @@ NetworkContext::NetworkContext(
        session_cleanup_cookie_store,
        std::move(on_url_request_context_builder_configured));
    url_request_context_ = url_request_context_owner_.url_request_context.get();

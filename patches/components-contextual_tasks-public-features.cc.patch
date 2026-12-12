@@ -1,5 +1,5 @@
 diff --git a/components/contextual_tasks/public/features.cc b/components/contextual_tasks/public/features.cc
-index 0791cf94087f9b78cf81b49bb4bd1ed0cbbfaa6c..67e964b563d0c1c05a336cd4bdc37a0f6f1c8c86 100644
+index 50492dbc68d4e381e785d3d300b1c23ff57d8d09..61289fda9ea8a5506ab749bb586d4a711d2cf637 100644
 --- a/components/contextual_tasks/public/features.cc
 +++ b/components/contextual_tasks/public/features.cc
 @@ -88,7 +88,7 @@ std::optional<bool> g_sticky_conversation_enabled_override;
@@ -11,7 +11,7 @@ index 0791cf94087f9b78cf81b49bb4bd1ed0cbbfaa6c..67e964b563d0c1c05a336cd4bdc37a0f
  BASE_FEATURE(kContextualTasksPrivateApiNoAnimation,
               base::FEATURE_DISABLED_BY_DEFAULT);
  
-@@ -417,7 +417,7 @@ BASE_FEATURE(kContextualTasksWebpageApcComparison,
+@@ -420,7 +420,7 @@ BASE_FEATURE(kContextualTasksWebpageApcComparison,
               base::FEATURE_DISABLED_BY_DEFAULT);
  
  // Enables prefetching of cookies for contextual tasks.

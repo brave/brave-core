@@ -25,6 +25,7 @@
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
+#include "chrome/browser/ui/waap/window_creation.h"
 #include "components/grit/brave_components_strings.h"
 #include "components/history/core/browser/history_service.h"
 #include "components/history/core/browser/history_types.h"
@@ -319,7 +320,9 @@ void TabSearchPageHandler::OnGetFocusTabs(
   auto create_params =
       BrowserWindowCreateParams(Profile::FromWebUI(web_ui_), true);
   create_params.user_title = topic;
-  auto* new_browser = CreateBrowserWindow(std::move(create_params));
+  auto* new_browser = waap::CreateBrowserWindowAndRecordCreationSource(
+      std::move(create_params),
+      waap::NewWindowCreationSource::kMoveTabsToNewWindow);
   for (auto* tab : tabs_before_move) {
     int tab_index =
         tab->GetBrowserWindowInterface()->GetTabStripModel()->GetIndexOfTab(

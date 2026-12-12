@@ -1,0 +1,15 @@
+diff --git a/chrome/browser/printing/print_job_unittest.cc b/chrome/browser/printing/print_job_unittest.cc
+index 38f5dca7c814c2cab78e4b43617aa9657cec71be..2c1d4399ed0a1248321a4b20727c23efb77b84ff 100644
+--- a/chrome/browser/printing/print_job_unittest.cc
++++ b/chrome/browser/printing/print_job_unittest.cc
+@@ -185,6 +185,10 @@ class FakePrintingService : public mojom::PrintingService {
+       mojo::PendingReceiver<mojom::PdfToPwgRasterConverter> receiver) override {
+     NOTREACHED();
+   }
++  void BindPdfToBitmapConverter(
++      mojo::PendingReceiver<mojom::PdfToBitmapConverter> receiver) override {
++    NOTREACHED();
++  }
+ #endif
+   void BindPdfToEmfConverterFactory(
+       mojo::PendingReceiver<mojom::PdfToEmfConverterFactory> receiver)

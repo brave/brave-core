@@ -1,8 +1,8 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiWindowUtils.java b/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiWindowUtils.java
-index 94de913349d6e293829f3e2b7349fcfda36e7771..5ba6771df80ea99d935b2dea4a90f4486408a9ff 100644
+index 3ab0119403b707780ccdf9be17776ae4344a6e43..5d4e959bd22278b1914121a802180c948fe11c94 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiWindowUtils.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiWindowUtils.java
-@@ -257,6 +257,7 @@ public class MultiWindowUtils implements ActivityStateListener {
+@@ -294,6 +294,7 @@ public class MultiWindowUtils implements ActivityStateListener {
  
      /** Determines whether opening a URL in a new window should be allowed. */
      public static boolean isLinkNavigationToNewWindowSupported() {
@@ -10,7 +10,7 @@ index 94de913349d6e293829f3e2b7349fcfda36e7771..5ba6771df80ea99d935b2dea4a90f448
          // Automotive is currently restricted to a single window.
          if (DeviceInfo.isAutomotive()) return false;
  
-@@ -275,6 +276,7 @@ public class MultiWindowUtils implements ActivityStateListener {
+@@ -304,6 +305,7 @@ public class MultiWindowUtils implements ActivityStateListener {
  
      /** Determines whether opening a URL in an incognito window should be allowed. */
      public static boolean isLinkNavigationToIncognitoWindowSupported() {
@@ -18,7 +18,7 @@ index 94de913349d6e293829f3e2b7349fcfda36e7771..5ba6771df80ea99d935b2dea4a90f448
          // Automotive is currently restricted to a single window.
          if (DeviceInfo.isAutomotive()) return false;
          if (!IncognitoUtils.shouldOpenIncognitoAsWindow()) return false;
-@@ -293,6 +295,11 @@ public class MultiWindowUtils implements ActivityStateListener {
+@@ -322,6 +324,11 @@ public class MultiWindowUtils implements ActivityStateListener {
       * @param activity The current activity that is the source of the URL.
       */
      public boolean isLinkNavigationToOtherWindowSupported(Activity activity) {

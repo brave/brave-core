@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/shell_integration_linux.cc b/chrome/browser/shell_integration_linux.cc
-index d1205a641633e1f797e19fcb78339c45b0930a8e..59d5a9278d113fa21417e79060342bba5b10522b 100644
+index 867e6b6818010359f2881de48af5eb03fcf7baee..f6e539d3f5eeeaeb2677fc618a664ef9c87f3a48 100644
 --- a/chrome/browser/shell_integration_linux.cc
 +++ b/chrome/browser/shell_integration_linux.cc
-@@ -632,7 +632,7 @@ std::string GetIconName() {
+@@ -693,7 +693,7 @@ std::string GetIconName() {
  #if BUILDFLAG(GOOGLE_CHROME_BRANDING)
    return "google-chrome";
  #else  // BUILDFLAG(CHROMIUM_BRANDING)

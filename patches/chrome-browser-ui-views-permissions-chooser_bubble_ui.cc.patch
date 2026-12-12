@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/permissions/chooser_bubble_ui.cc b/chrome/browser/ui/views/permissions/chooser_bubble_ui.cc
-index d3672a73a2376ee9d59f073ba810f353061ecd28..afcb721567a0dfb2640563110ed7d0964928dd6a 100644
+index 2d29073d883a9dd19e62fab5f57c31b569443421..e09830ea195dab9aec89bd71160ab1c79ad59c00 100644
 --- a/chrome/browser/ui/views/permissions/chooser_bubble_ui.cc
 +++ b/chrome/browser/ui/views/permissions/chooser_bubble_ui.cc
-@@ -126,6 +126,7 @@ ChooserBubbleUiViewDelegate::ChooserBubbleUiViewDelegate(
+@@ -123,6 +123,7 @@ ChooserBubbleUiViewDelegate::ChooserBubbleUiViewDelegate(
            GetChooserAnchorConfiguration(browser).anchor,
            contents),
        fullscreen_blocker_(std::move(fullscreen_blocker)) {
@@ -10,7 +10,7 @@ index d3672a73a2376ee9d59f073ba810f353061ecd28..afcb721567a0dfb2640563110ed7d096
    // ------------------------------------
    // | Chooser bubble title             |
    // | -------------------------------- |
-@@ -162,6 +163,8 @@ ChooserBubbleUiViewDelegate::ChooserBubbleUiViewDelegate(
+@@ -161,6 +162,8 @@ ChooserBubbleUiViewDelegate::ChooserBubbleUiViewDelegate(
    SetCloseCallback(
        base::BindOnce(&DeviceChooserContentView::Close,
                       base::Unretained(device_chooser_content_view_)));

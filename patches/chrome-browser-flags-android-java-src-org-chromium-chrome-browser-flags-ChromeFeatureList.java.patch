@@ -1,17 +1,8 @@
 diff --git a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
-index e3f7d493e12121f479dc1d25bf5b06c343afc526..da6baa3d6814489101f66cc620701bb08e40d7b3 100644
+index 02dfcf6754a5f5c2c5ce120159a5996dc5811dc6..d0224b8c482e2d274068b8e70cf6530022997a9a 100644
 --- a/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
 +++ b/chrome/browser/flags/android/java/src/org/chromium/chrome/browser/flags/ChromeFeatureList.java
-@@ -1391,7 +1391,7 @@ public abstract class ChromeFeatureList {
-     public static final CachedFlag sMaliciousApkDownloadCheck =
-             newCachedFlag(
-                     MALICIOUS_APK_DOWNLOAD_CHECK,
--                    /* defaultValue= */ true,
-+                    /* defaultValue= */ false,
-                     /* defaultValueInTests= */ true);
-     public static final CachedFlag sMigrateManagementToWebUIOnMobile =
-             newCachedFlag(
-@@ -1818,7 +1818,7 @@ public abstract class ChromeFeatureList {
+@@ -1808,7 +1808,7 @@ public abstract class ChromeFeatureList {
      public static final MutableFlagWithSafeDefault sAndroidTabDeclutterArchiveOnDesktop =
              newMutableFlagWithSafeDefault(ANDROID_TAB_DECLUTTER_ARCHIVE_ON_DESKTOP, false);
      public static final MutableFlagWithSafeDefault sAndroidTipsNotifications =
@@ -19,4 +10,4 @@ index e3f7d493e12121f479dc1d25bf5b06c343afc526..da6baa3d6814489101f66cc620701bb0
 +            newMutableFlagWithSafeDefault(ANDROID_TIPS_NOTIFICATIONS, false);
      public static final MutableFlagWithSafeDefault sAndroidTipsNotificationsV2 =
              newMutableFlagWithSafeDefault(ANDROID_TIPS_NOTIFICATIONS_V2, false);
-     public static final MutableFlagWithSafeDefault sAndroidZoomImmersive =
+     public static final MutableFlagWithSafeDefault sAndroidWebUiTabGroupsPane =

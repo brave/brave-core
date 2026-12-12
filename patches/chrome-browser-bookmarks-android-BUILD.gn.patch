@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/bookmarks/android/BUILD.gn b/chrome/browser/bookmarks/android/BUILD.gn
-index e6c54ca64405bc40699a6e2f0d80f2e32ae1337f..700491027626035749cc79b5d36c8f4eb60dba5a 100644
+index 14b0f1d8cff46480d317151acc9b408b11d15569..cd6d12dce8bd22de872c0fdcc23c8f6070cbc0db 100644
 --- a/chrome/browser/bookmarks/android/BUILD.gn
 +++ b/chrome/browser/bookmarks/android/BUILD.gn
 @@ -21,6 +21,7 @@ source_set("android") {
@@ -10,9 +10,9 @@ index e6c54ca64405bc40699a6e2f0d80f2e32ae1337f..700491027626035749cc79b5d36c8f4e
  }
  
  source_set("impl") {
-@@ -38,6 +39,7 @@ source_set("impl") {
-     "//components/undo",
-     "//components/web_distiller/core",
+@@ -40,6 +41,7 @@ source_set("impl") {
+     "//ui/base/clipboard",
+     "//ui/base/data_transfer_policy",
    ]
 +  deps += brave_browser_bookmarks_android_impl_deps
  }

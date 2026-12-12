@@ -1,17 +1,26 @@
 diff --git a/chrome/browser/ui/ui_features.cc b/chrome/browser/ui/ui_features.cc
-index 02afcf24ad5e6a63f4023c95b61c1fea04e7dd29..d62275f68001660fd187fe946d122ccfb43b9e07 100644
+index 2b9471cd5ed249c3003978dd7ea95ee1c9e29f4d..25772ad43c57c5048dc0e93319222f08d2b81334 100644
 --- a/chrome/browser/ui/ui_features.cc
 +++ b/chrome/browser/ui/ui_features.cc
-@@ -127,7 +127,7 @@ BASE_FEATURE_PARAM(int,
+@@ -128,7 +128,7 @@ BASE_FEATURE_PARAM(int,
                     kTabStripDeclutterMaxTabWidthForCloseHide,
-                    &kTabStripDeclutter,
+                    &kTabStripDeclutterFollowUp,
                     100);
 -BASE_FEATURE(kToolbarGlowUp, base::FEATURE_ENABLED_BY_DEFAULT);
 +BASE_OVERRIDDEN_FEATURE(kToolbarGlowUp, base::FEATURE_DISABLED_BY_DEFAULT);
  BASE_FEATURE_PARAM(bool,
                     kToolbarGlowUpReloadEnabled,
                     &kToolbarGlowUp,
-@@ -254,7 +254,7 @@ BASE_FEATURE(kExtensionsPinnedByDefault, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -150,7 +150,7 @@ BASE_FEATURE_PARAM(bool,
+                    &kMenuSimplification,
+                    false);
+ BASE_FEATURE(kWebuiRefresh2026, base::FEATURE_ENABLED_BY_DEFAULT);
+-BASE_FEATURE(kAppMenuGlowUp, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_OVERRIDDEN_FEATURE(kAppMenuGlowUp, base::FEATURE_DISABLED_BY_DEFAULT);
+ // Enables the redesigned Settings 2026 refresh features and search UX.
+ BASE_FEATURE(kSettingsRefresh2026, base::FEATURE_DISABLED_BY_DEFAULT);
+ // Enables the new chrome://settings search: the native (C++) search backend
+@@ -274,7 +274,7 @@ BASE_FEATURE(kExtensionsPinnedByDefault, base::FEATURE_ENABLED_BY_DEFAULT);
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
  // Shows an infobar on PDFs offering to become the default PDF viewer if Chrome
  // isn't the default already.
@@ -20,7 +29,7 @@ index 02afcf24ad5e6a63f4023c95b61c1fea04e7dd29..d62275f68001660fd187fe946d122ccf
  
  BASE_FEATURE(kSeparateDefaultAndPinPrompt,
  #if BUILDFLAG(IS_WIN)
-@@ -370,13 +370,8 @@ BASE_FEATURE(kNewTabButtonContextMenu, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -354,13 +354,8 @@ BASE_FEATURE(kTabCopyLinks, base::FEATURE_DISABLED_BY_DEFAULT);
  
  // Enables preview images in tab-hover cards.
  // https://crbug.com/41439486
@@ -36,7 +45,7 @@ index 02afcf24ad5e6a63f4023c95b61c1fea04e7dd29..d62275f68001660fd187fe946d122ccf
  
  BASE_FEATURE(kTabModalUsesDesktopWidget, base::FEATURE_DISABLED_BY_DEFAULT);
  
-@@ -454,7 +449,7 @@ BASE_FEATURE(kNonMilestoneUpdateToast, base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -427,7 +422,7 @@ BASE_FEATURE(kNonMilestoneUpdateToast, base::FEATURE_ENABLED_BY_DEFAULT);
  BASE_FEATURE(kRespectShouldTriggerSessionRestoreOnDesktop,
               base::FEATURE_ENABLED_BY_DEFAULT);
  

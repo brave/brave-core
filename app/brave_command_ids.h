@@ -182,6 +182,9 @@
 #define IDC_SCREENSHOT_VISIBLE_AREA 56481
 #define IDC_SCREENSHOT_FULL_PAGE 56482
 
+// Shows the screenshot options bubble.
+#define IDC_SCREENSHOT 56483
+
 #define IDC_BRAVE_COMMANDS_LAST 57000
 
 #endif  // BRAVE_APP_BRAVE_COMMAND_IDS_H_

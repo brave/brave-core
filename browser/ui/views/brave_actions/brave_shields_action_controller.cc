@@ -314,11 +314,16 @@ void BraveShieldsActionController::OnTabStripModelChanged(
     const TabStripModelChange& change,
     const TabStripSelectionChange& selection) {
   if (selection.active_tab_changed()) {
-    if (selection.old_contents) {
-      RemoveObserverFromWebContents(selection.old_contents);
+    tabs::TabInterface* const old_tab = selection.old_state.active_tab();
+    content::WebContents* const old_contents =
+        change.type() == TabStripModelChange::kReplaced
+            ? change.GetReplace()->old_contents.get()
+            : (old_tab ? old_tab->GetContents() : nullptr);
+    if (old_contents) {
+      RemoveObserverFromWebContents(old_contents);
     }
-    if (selection.new_contents) {
-      AddObserverToWebContentsIfPresent(selection.new_contents);
+    if (tabs::TabInterface* const new_tab = selection.new_state.active_tab()) {
+      AddObserverToWebContentsIfPresent(new_tab->GetContents());
     }
     NotifyStateChanged();
   }

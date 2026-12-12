@@ -4,22 +4,22 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import 'chrome://resources/cr_elements/cr_view_manager/cr_view_manager.js';
-import '../settings_shared.css.js';
 
 import type { CrViewManagerElement } from 'chrome://resources/cr_elements/cr_view_manager/cr_view_manager.js';
-import { PolymerElement } from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
+import { WebUiListenerMixinLit } from 'chrome://resources/cr_elements/web_ui_listener_mixin_lit.js';
+import { CrLitElement } from 'chrome://resources/lit/v3_0/lit.rollup.js';
 import { loadTimeData } from '../i18n_setup.js'
 
-import { PerformanceBrowserProxy, PerformanceBrowserProxyImpl } from '../performance_page/performance_browser_proxy.js'
+import { PerformanceBrowserProxyImpl } from '../performance_page/performance_browser_proxy.js'
 
 import { routes } from '../route.js';
-import { RouteObserverMixin, Router } from '../router.js';
+import { RouteObserverMixinLit, Router } from '../router.js';
 import type { Route } from '../router.js';
 import type { SettingsPlugin } from '../settings_main/settings_plugin.js';
-import { SearchableViewContainerMixin } from '../settings_page/searchable_view_container_mixin.js';
-import { WebUiListenerMixin } from '../web_ui_listener_mixin.js'
+import { SearchableViewContainerMixinLit } from '../settings_page/searchable_view_container_mixin_lit.js';
 
-import { getTemplate } from './brave_system_page_index.html.js';
+import { getCss } from './brave_system_page_index.css.js';
+import { getHtml } from './brave_system_page_index.html.js';
 import * as BraveOriginMojom from '../brave_origin_settings.mojom-webui.js'
 
 // <if expr="enable_brave_vpn_wireguard">
@@ -43,7 +43,8 @@ performanceBrowserProxy.getDeviceHasBattery().then((hasBattery) => {
 })
 
 const SettingsBraveExtensionsPageIndexElementBase =
-  SearchableViewContainerMixin(RouteObserverMixin(WebUiListenerMixin(PolymerElement)));
+  SearchableViewContainerMixinLit(
+    RouteObserverMixinLit(WebUiListenerMixinLit(CrLitElement)));
 
 export class SettingsBraveSystemPageIndexElement extends
   SettingsBraveExtensionsPageIndexElementBase implements SettingsPlugin {
@@ -51,46 +52,38 @@ export class SettingsBraveSystemPageIndexElement extends
     return 'settings-brave-system-page-index';
   }
 
-  static get template() {
-    return getTemplate();
+  static override get styles() {
+    return getCss();
   }
 
-  static get properties() {
+  override render() {
+    return getHtml.bind(this)();
+  }
+
+  static override get properties() {
     return {
-      /**
-      * Used to hide battery settings section if the device has no battery
-      */
-      showBatterySettings_: {
-        type: Boolean,
-        value: false,
-      },
-      showShortcutsPage_: {
-        type: Boolean,
-        value: () => loadTimeData.getBoolean('areShortcutsSupported'),
-      },
-      // <if expr="enable_brave_vpn_wireguard">
-      showVPNPage_: {
-        type: Boolean,
-        value: () => loadTimeData.getBoolean('isBraveVPNEnabled')
-          // <if expr="is_macosx">
-          && loadTimeData.getBoolean('isBraveVPNWireguardEnabledOnMac')
-        // </if>
-      },
-      // </if>
-      showOriginOnboarding_: {
-        type: Boolean,
-        value: () => loadTimeData.getBoolean('isBraveOriginFeatureEnabled') &&
-                     !loadTimeData.getBoolean('isBraveOriginBrandedBuild'),
-      },
+      showBatterySettings_: {type: Boolean},
+      showOriginOnboarding_: {type: Boolean},
     };
   }
 
-  declare private showBatterySettings_: boolean;
-  declare private showShortcutsPage_: boolean;
-  declare private showOriginOnboarding_: boolean;
+  /**
+   * Used to hide battery settings section if the device has no battery
+   */
+  protected accessor showBatterySettings_: boolean = false;
+  protected readonly showShortcutsPage_: boolean =
+    loadTimeData.getBoolean('areShortcutsSupported');
+  protected accessor showOriginOnboarding_: boolean =
+    loadTimeData.getBoolean('isBraveOriginFeatureEnabled') &&
+    !loadTimeData.getBoolean('isBraveOriginBrandedBuild');
 
   // <if expr="enable_brave_vpn_wireguard">
-  declare private showVPNPage_: boolean;
+  protected readonly showVPNPage_: boolean =
+    loadTimeData.getBoolean('isBraveVPNEnabled')
+    // <if expr="is_macosx">
+    && loadTimeData.getBoolean('isBraveVPNWireguardEnabledOnMac')
+    // </if>
+    ;
   // </if>
 
   private braveOriginHandler_:
@@ -165,7 +158,7 @@ export class SettingsBraveSystemPageIndexElement extends
     }
   }
 
-  private showDefaultViews_() {
+  private async showDefaultViews_() {
     const views = ['system']
     // <if expr="enable_brave_vpn_wireguard">
     if (this.showVPNPage_) {
@@ -183,9 +176,9 @@ export class SettingsBraveSystemPageIndexElement extends
       views.push('origin-onboarding')
     }
 
-    queueMicrotask(() => {
-      this.$.viewManager.switchViews(views, 'no-animation', 'no-animation');
-    });
+    // The views are only stamped once the pending render has completed.
+    await this.updateComplete;
+    this.$.viewManager.switchViews(views, 'no-animation', 'no-animation');
   }
 
   override currentRouteChanged(newRoute: Route, oldRoute?: Route) {

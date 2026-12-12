@@ -17,7 +17,6 @@ namespace {
 
 constexpr auto kPopularAdBlockExtensions =
     base::MakeFixedFlatSet<std::string_view>(
-        base::sorted_unique,
         {
             // AdGuard
             "bgnkhhnnamicmpeenaelnjfhikgbkllg",
@@ -30,7 +29,6 @@ constexpr auto kPopularAdBlockExtensions =
         });
 constexpr auto kManifestV2ExtensionIDExceptions =
     base::MakeFixedFlatSet<std::string_view>(
-        base::sorted_unique,
         {
             // PDF Viewer
             "mhjfbmdgcfjbbpaeojofohoefgiehjai",

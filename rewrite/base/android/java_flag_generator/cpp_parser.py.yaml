@@ -1,0 +1,18 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |
+      Read default states from `BASE_OVERRIDDEN_FEATURE` too.
+
+      Brave redefines upstream features with `BASE_OVERRIDDEN_FEATURE(kFoo,
+      [name,] state)`, which takes the same arguments as `BASE_FEATURE`. Without
+      this, the generator can't tell the default state of the features Brave
+      pins, and fails for those Java reads in tests.
+    regex:
+      re_pattern:
+        "(_feature_definition_from_macro\\(.*?if macro == 'BASE_FEATURE')( or )"
+      re_flags: [DOTALL]
+      replace: "\\1 or macro == 'BASE_OVERRIDDEN_FEATURE'\\2"

@@ -111,7 +111,6 @@ class BraveTemplateURLPrepopulateDataTest : public testing::Test {
         TemplateURLPrepopulateData::GetPrepopulatedFallbackSearch(
             search_engines_test_environment_.regional_capabilities_service()
                 .GetRegionalDefaultEngine(),
-            search_engines_test_environment_.pref_service(),
             search_engines_test_environment_.regional_capabilities_service()
                 .GetRegionalPrepopulatedEngines());
     EXPECT_EQ(fallback_t_url_data->prepopulate_id, prepopulate_id);

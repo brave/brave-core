@@ -1,8 +1,8 @@
 diff --git a/components/browsing_data/core/browsing_data_policies_utils.cc b/components/browsing_data/core/browsing_data_policies_utils.cc
-index 200ef0ccf42763ad89cc052c7957ae3bfd19fab1..79fe64388611c9d0255ca8178bf726fb678c9683 100644
+index b3e9e7dd709fd959f3795e95ce3109f5d9e00383..81d35fdb3f17a1cf33be624ded78bf317c0c4b5b 100644
 --- a/components/browsing_data/core/browsing_data_policies_utils.cc
 +++ b/components/browsing_data/core/browsing_data_policies_utils.cc
-@@ -65,7 +65,7 @@ void AppendSyncTypesIfRequired(const base::Value& browsing_data_type,
+@@ -66,7 +66,7 @@ void AppendSyncTypesIfRequired(const base::Value& browsing_data_type,
    // When a new sync type or browsing data type is introduced in the code,
    // kDataToSyncTypesMap should be updated if needed to ensure that browsing
    // data that can be cleared by policy is not already synced across devices.

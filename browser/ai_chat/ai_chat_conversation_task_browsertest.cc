@@ -50,6 +50,7 @@
 #include "brave/browser/ai_chat/ai_chat_agent_profile_helper.h"
 #include "brave/browser/ai_chat/content_agent_tool_provider.h"
 #include "chrome/browser/actor/actor_keyed_service_factory.h"
+#include "components/actor/core/actor_surface_handle.h"
 #include "components/tabs/public/tab_interface.h"
 #include "net/dns/mock_host_resolver.h"
 #endif  // BUILDFLAG(ENABLE_BRAVE_AI_CHAT_AGENT_PROFILE)
@@ -406,11 +407,13 @@ IN_PROC_BROWSER_TEST_F(AIChatConversationTaskBrowserTest, TaskStopAction) {
   EXPECT_FALSE(VerifyElementState("task-state-actions", false));
 
   // After stopping, verify the tab is no longer controlled by a task
-  EXPECT_EQ(nullptr, GetActorService()->GetTaskFromTab(
-                         *GetContentAgentTabHandle().Get()))
+  const auto actor_surface_handle =
+      actor::ActorSurfaceHandle::From(GetContentAgentTabHandle());
+  EXPECT_EQ(nullptr,
+            GetActorService()->GetTaskFromActorSurface(actor_surface_handle))
       << "Actor task state: "
       << GetActorService()
-             ->GetTaskFromTab(*GetContentAgentTabHandle().Get())
+             ->GetTaskFromActorSurface(actor_surface_handle)
              ->GetState();
 
   // After stopping, submit a new human message to verify that the task can be

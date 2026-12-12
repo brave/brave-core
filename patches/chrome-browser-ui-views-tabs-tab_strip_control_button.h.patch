@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/tab_strip_control_button.h b/chrome/browser/ui/views/tabs/tab_strip_control_button.h
-index 61c8e47355be0d8f4bdd67510089e56e97c88410..3a8890753cca5b72307fd8e602b46004202b507c 100644
+index 432a8f1c8be0a0b03605295d40501c3b1a6a53d8..8a8088e7ff047a7870b0bffbfab38582b29c2ff7 100644
 --- a/chrome/browser/ui/views/tabs/tab_strip_control_button.h
 +++ b/chrome/browser/ui/views/tabs/tab_strip_control_button.h
 @@ -27,36 +27,36 @@ enum class Edge {

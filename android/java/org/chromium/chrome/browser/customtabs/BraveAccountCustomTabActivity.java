@@ -30,9 +30,9 @@ import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.BraveSwipeRefreshHandler;
-import org.chromium.chrome.browser.IntentHandler;
 import org.chromium.chrome.browser.SwipeRefreshHandler;
 import org.chromium.chrome.browser.brave_account.BraveAccountDialogMode;
+import org.chromium.chrome.browser.intents.BrowserIntentUtils;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.components.brave_account.BraveAccountConstants;
 import org.chromium.content_public.browser.WebContents;
@@ -128,7 +128,8 @@ public class BraveAccountCustomTabActivity extends CustomTabActivity {
         intent.putExtra(
                 CustomTabsIntent.EXTRA_COLOR_SCHEME,
                 ColorUtils.inNightMode(activity) ? COLOR_SCHEME_DARK : COLOR_SCHEME_LIGHT);
-        intent.putExtra(IntentHandler.EXTRA_PAGE_TRANSITION_TYPE, PageTransition.AUTO_TOPLEVEL);
+        intent.putExtra(
+                BrowserIntentUtils.EXTRA_PAGE_TRANSITION_TYPE, PageTransition.AUTO_TOPLEVEL);
         if (dialogMode != null) {
             intent.putExtra(EXTRA_DIALOG_MODE, dialogMode);
         }

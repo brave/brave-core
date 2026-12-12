@@ -1,5 +1,5 @@
 diff --git a/components/sync/engine/data_type_worker.cc b/components/sync/engine/data_type_worker.cc
-index 42699e04dc5865b2d2c7a7cb366a5412995acdd4..1db0c99b8fe4ac549c9021d46f8db21239b7f845 100644
+index 84ded3764e2f84abd4309b152730aab2c332e8a0..e24d9a7d21de5bca8a7a1ca3f2fdfebd246fdf62 100644
 --- a/components/sync/engine/data_type_worker.cc
 +++ b/components/sync/engine/data_type_worker.cc
 @@ -29,6 +29,7 @@

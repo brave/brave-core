@@ -1,11 +1,12 @@
 diff --git a/chrome/browser/ui/actions/chrome_action_id.h b/chrome/browser/ui/actions/chrome_action_id.h
-index 9598e87ed0caa94e1673059f5c99ffc66c56de0b..5c7ec2b1ee470b3b8cc79acddc7311733a0d368f 100644
+index d54294c5109e93528acef7d67b47fad7fbadbe15..772af792d39462fe6d78bce6aa18493301c68d79 100644
 --- a/chrome/browser/ui/actions/chrome_action_id.h
 +++ b/chrome/browser/ui/actions/chrome_action_id.h
-@@ -18,6 +18,10 @@
+@@ -18,6 +18,11 @@
  
  // clang-format off
  #define CHROME_COMMON_ACTION_IDS \
++  E(kActionScreenshot, IDC_SCREENSHOT) \
 +  E(kActionToggleTabMute, IDC_TOGGLE_TAB_MUTE) \
 +  E(kActionToggleSidebar, IDC_TOGGLE_SIDEBAR) \
 +  E(kActionNewOffTheRecordWindowTor, IDC_NEW_OFFTHERECORD_WINDOW_TOR) \
@@ -13,7 +14,7 @@ index 9598e87ed0caa94e1673059f5c99ffc66c56de0b..5c7ec2b1ee470b3b8cc79acddc731173
    /* Navigation commands */ \
    E(kActionCut, IDC_CUT, actions) \
    E(kActionCopy, IDC_COPY, actions) \
-@@ -331,6 +335,10 @@
+@@ -330,6 +335,10 @@
  // Should be reinserted into CHROME_COMMON_ACTION_IDS when general solution to
  // add action id mappings is implemented.
  #define SIDE_PANEL_ACTION_IDS \
@@ -23,8 +24,8 @@ index 9598e87ed0caa94e1673059f5c99ffc66c56de0b..5c7ec2b1ee470b3b8cc79acddc731173
 +  E(kActionSidePanelShowWallet) \
    /* Side Panel items */ \
    E(kActionSidePanelShowAboutThisSite) \
-   E(kActionSidePanelShowAssistant) \
-@@ -360,6 +368,13 @@
+   E(kActionSidePanelShowActorTask) \
+@@ -360,6 +369,13 @@
      IDC_SHOW_TABS_FROM_OTHER_DEVICES_SIDE_PANEL)
  
  #define TOOLBAR_PINNABLE_ACTION_IDS \

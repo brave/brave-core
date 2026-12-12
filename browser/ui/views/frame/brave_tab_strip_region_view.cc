@@ -45,6 +45,7 @@
 #include "ui/views/layout/flex_layout_types.h"
 #include "ui/views/repeat_controller.h"
 #include "ui/views/view_class_properties.h"
+#include "ui/views/view_hierarchy_changed_details.h"
 #include "ui/views/view_utils.h"
 
 namespace {

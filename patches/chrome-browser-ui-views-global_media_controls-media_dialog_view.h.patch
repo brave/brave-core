@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/global_media_controls/media_dialog_view.h b/chrome/browser/ui/views/global_media_controls/media_dialog_view.h
-index 517659ae7863e4a031a02980006ee8b533d7693d..b2e3e4fe83762fb7c90adf40151ed2ef0e7d6572 100644
+index 2d4ac882f78cd007d108280c2b68b7afa4dca7d5..f0f863ed5ff9f931f0382a4ee776697498a72290 100644
 --- a/chrome/browser/ui/views/global_media_controls/media_dialog_view.h
 +++ b/chrome/browser/ui/views/global_media_controls/media_dialog_view.h
-@@ -116,6 +116,9 @@ class MediaDialogView : public views::BubbleDialogDelegateView,
+@@ -115,6 +115,9 @@ class MediaDialogView : public views::BubbleDialogDelegateView,
    const global_media_controls::MediaItemUIListView* GetListViewForTesting()
        const;
  

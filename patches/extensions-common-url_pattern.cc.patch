@@ -1,8 +1,8 @@
 diff --git a/extensions/common/url_pattern.cc b/extensions/common/url_pattern.cc
-index 2a51fc6fbe003150cf2ba6b4e427f1113e87b086..a8da4675862e9a9c477b9fbce0363961e2542ce2 100644
+index c0beae31235c0bc335877f13049673d118f5e7be..599e8f80746a62218a65e8092df59b714029c1b3 100644
 --- a/extensions/common/url_pattern.cc
 +++ b/extensions/common/url_pattern.cc
-@@ -126,13 +126,15 @@ std::string_view StripTrailingWildcard(std::string_view path) {
+@@ -128,13 +128,15 @@ std::string_view StripTrailingWildcard(std::string_view path) {
    return path;
  }
  

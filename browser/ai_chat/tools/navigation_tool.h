@@ -13,9 +13,8 @@
 
 namespace ai_chat {
 
-// Exposes an AI Chat Tool that creates a NavigateToolRequest action for use
-// with the ActorKeyedService. The action causes the tab to navigate to a new
-// URL.
+// Exposes an AI Chat Tool that creates a navigate action for use with the
+// ActorKeyedService. The action causes the tab to navigate to a new URL.
 class NavigationTool : public Tool {
  public:
   explicit NavigationTool(ContentAgentTaskProvider* task_provider);

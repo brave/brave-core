@@ -158,7 +158,6 @@ bool IsBraveOverrideCommands(int id, const PrefService& pref_service) {
       IDC_NEW_WINDOW,
       IDC_NEW_INCOGNITO_WINDOW,
       IDC_TOGGLE_VERTICAL_TABS,
-      IDC_SHARING_HUB_SCREENSHOT,
   });
   return kOverrideCommands.contains(id);
 }
@@ -189,8 +188,8 @@ BraveBrowserCommandController::BraveBrowserCommandController(
 
 BraveBrowserCommandController::~BraveBrowserCommandController() = default;
 
-void BraveBrowserCommandController::OnTabChangedAt(tabs::TabInterface* tab,
-                                                   TabChangeType change_type) {
+void BraveBrowserCommandController::OnTabChanged(tabs::TabHandle tab,
+                                                 TabChangeType change_type) {
   UpdateCommandEnabled(IDC_CLOSE_DUPLICATE_TABS,
                        brave::HasDuplicatesOfActiveTab(&*browser_));
   UpdateCommandEnabled(IDC_CLOSE_ALL_DUPLICATE_TABS,
@@ -437,10 +436,7 @@ void BraveBrowserCommandController::InitBraveCommandState() {
   UpdateCommandEnabled(IDC_TOGGLE_SHIELDS, true);
   UpdateCommandEnabled(IDC_TOGGLE_JAVASCRIPT, true);
   UpdateCommandForBlockElements();
-  for (const int id : {IDC_SCREENSHOT_SELECTED_AREA,
-                       IDC_SCREENSHOT_VISIBLE_AREA, IDC_SCREENSHOT_FULL_PAGE}) {
-    UpdateCommandEnabled(id, IsCommandEnabled(IDC_SHARING_HUB_SCREENSHOT));
-  }
+  UpdateCommandsForScreenshot();
 
   UpdateCommandEnabled(IDC_CLOSE_DUPLICATE_TABS,
                        brave::HasDuplicatesOfActiveTab(&*browser_));
@@ -502,6 +498,7 @@ void BraveBrowserCommandController::InitBraveCommandState() {
 
 void BraveBrowserCommandController::UpdateCommandsForFullscreenMode() {
   BrowserCommandController::UpdateCommandsForFullscreenMode();
+  UpdateCommandsForScreenshot();
 
 #if BUILDFLAG(IS_MAC)
   // A vertical tab toggle requested while fullscreen is applied once the
@@ -671,6 +668,14 @@ void BraveBrowserCommandController::UpdateCommandForWaybackMachine() {
 #if BUILDFLAG(ENABLE_BRAVE_WAYBACK_MACHINE)
   UpdateCommandEnabled(IDC_SHOW_WAYBACK_MACHINE_BUBBLE, true);
 #endif
+}
+
+void BraveBrowserCommandController::UpdateCommandsForScreenshot() {
+  const bool show_main_ui = IsShowingMainUI();
+  for (const int id : {IDC_SCREENSHOT, IDC_SCREENSHOT_SELECTED_AREA,
+                       IDC_SCREENSHOT_VISIBLE_AREA, IDC_SCREENSHOT_FULL_PAGE}) {
+    UpdateCommandEnabled(id, show_main_ui);
+  }
 }
 
 void BraveBrowserCommandController::ExecuteScreenshotCapture(int id) {
@@ -909,7 +914,7 @@ bool BraveBrowserCommandController::ExecuteBraveCommandWithDisposition(
 #endif
       ToggleVerticalTabStrip();
       break;
-    case IDC_SHARING_HUB_SCREENSHOT: {
+    case IDC_SCREENSHOT: {
       auto* browser_view =
           BraveBrowserView::GetBrowserViewForBrowser(&*browser_);
       auto* toolbar =
@@ -917,7 +922,7 @@ bool BraveBrowserCommandController::ExecuteBraveCommandWithDisposition(
       if (auto* screenshot_button = toolbar->screenshot_button()) {
         screenshot_button->ShowBubbleAndRevealButtonTemporarily();
       } else {
-        chrome::ScreenshotCapture(&*browser_);
+        ExecuteScreenshotCapture(IDC_SCREENSHOT_SELECTED_AREA);
       }
       break;
     }

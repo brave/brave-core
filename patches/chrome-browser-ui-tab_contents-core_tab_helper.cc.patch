@@ -1,0 +1,22 @@
+diff --git a/chrome/browser/ui/tab_contents/core_tab_helper.cc b/chrome/browser/ui/tab_contents/core_tab_helper.cc
+index 8484b5ed05164f33f415ed52babf335e2eb4fdb0..02fa573cdc0aeb8283a6def7cad1d781a082a87e 100644
+--- a/chrome/browser/ui/tab_contents/core_tab_helper.cc
++++ b/chrome/browser/ui/tab_contents/core_tab_helper.cc
+@@ -320,8 +320,6 @@ void CoreTabHelper::SearchByImageImpl(
+ 
+   std::string additional_query_params_modified = additional_query_params;
+   if (search::DefaultSearchProviderIsGoogle(template_url_service)) {
+-    lens::AppendLogsQueryParam(&additional_query_params_modified,
+-                               std::move(log_data));
+     search_args.processed_image_dimensions =
+         base::NumberToString(image.Size().width()) + "," +
+         base::NumberToString(image.Size().height());
+@@ -524,8 +522,6 @@ void CoreTabHelper::DoSearchByImage(
+       TemplateURLRef::SearchTermsArgs(std::u16string());
+   std::string additional_query_params_modified = additional_query_params;
+   if (search::DefaultSearchProviderIsGoogle(template_url_service)) {
+-    lens::AppendLogsQueryParam(&additional_query_params_modified,
+-                               std::move(log_data));
+     search_args.processed_image_dimensions =
+         base::NumberToString(downscaled_size.width()) + "," +
+         base::NumberToString(downscaled_size.height());

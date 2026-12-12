@@ -3,6 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import { assertNotReachedCase } from 'chrome://resources/js/assert.js'
 import { loadTimeData } from 'chrome://resources/js/load_time_data.js'
 import {
   ContainersStrings,
@@ -49,7 +50,7 @@ export function urlFilterListLabel(rule: TrafficRule): string {
     return ''
   }
 
-  const firstLine = nonEmptyLines[0]
+  const firstLine = nonEmptyLines[0]!
   // Prefer a leading comment as a human-readable rule name.
   if (firstLine.startsWith('#')) {
     return firstLine.replace(/^#+\s*/, '') || firstLine
@@ -62,7 +63,7 @@ export function urlFilterListLabel(rule: TrafficRule): string {
   }
   return loadTimeData.getStringF(
     TrafficControlStrings.SETTINGS_TRAFFIC_CONTROL_URL_FILTER_AND_MORE,
-    patterns[0],
+    patterns[0]!,
     patterns.length - 1,
   )
 }
@@ -97,10 +98,16 @@ export function ruleOperationErrorMessage(error: RuleOperationError): string {
         TrafficControlStrings.SETTINGS_TRAFFIC_CONTROL_ERROR_INVALID_URL_FILTER,
       )
       break
-    default:
+    case RuleOperationError.kIdShouldBeEmpty:
+    case RuleOperationError.kIdShouldBeSet:
+    case RuleOperationError.kInvalidCondition:
+    case RuleOperationError.kInvalidTarget:
+    case RuleOperationError.kNotFound:
       // These are unexpected errors. Just display the enum name for debugging.
       errorMessage = RuleOperationError[error]
       break
+    default:
+      assertNotReachedCase(error)
   }
   // Use the existing containers error template. It's not related to containers,
   // so it's fine to use it here.

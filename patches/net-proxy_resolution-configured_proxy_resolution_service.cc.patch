@@ -1,8 +1,8 @@
 diff --git a/net/proxy_resolution/configured_proxy_resolution_service.cc b/net/proxy_resolution/configured_proxy_resolution_service.cc
-index d1f353024cd6fccb3be9f017630b8ac97869e09d..79a0a02bfc96536d3c8419075b04bd2a3b4269f5 100644
+index 4a2df32c5c2ed714514b6047dfbc95f17ec35872..d52f48cd7920bed460aa0d83fe83541a5dfcbccc 100644
 --- a/net/proxy_resolution/configured_proxy_resolution_service.cc
 +++ b/net/proxy_resolution/configured_proxy_resolution_service.cc
-@@ -1174,6 +1174,7 @@ int ConfiguredProxyResolutionService::TryResolveSynchronously(
+@@ -1173,6 +1173,7 @@ int ConfiguredProxyResolutionService::TryResolveSynchronously(
  }
  
  ConfiguredProxyResolutionService::~ConfiguredProxyResolutionService() {
@@ -10,7 +10,7 @@ index d1f353024cd6fccb3be9f017630b8ac97869e09d..79a0a02bfc96536d3c8419075b04bd2a
    DCHECK_CALLED_ON_VALID_THREAD(thread_checker_);
    in_destruction_ = true;
    MaybeEndDynamicRoutingPause();
-@@ -1364,6 +1365,8 @@ int ConfiguredProxyResolutionService::ProcessResolutionResult(
+@@ -1353,6 +1354,8 @@ int ConfiguredProxyResolutionService::ProcessResolutionResult(
      ProxyInfo* result,
      int result_code,
      const NetLogWithSource& net_log) {

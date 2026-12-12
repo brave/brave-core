@@ -185,7 +185,8 @@ template <template <typename> class T>
 void BraveProxyingURLLoaderFactory<T>::InProgressRequest::OnLoaderDisconnected(
     uint32_t custom_reason,
     const std::string& description) {
-  if (custom_reason == network::mojom::URLLoader::kClientDisconnectReason &&
+  if (deferred_redirect_url_ && deferred_redirect_url_->is_valid() &&
+      custom_reason == network::mojom::URLLoader::kClientDisconnectReason &&
       description == blink::ThrottlingURLLoader::kFollowRedirectReason) {
     // Propagate the redirect-restart signal to the inner loader
     // (WebRequestProxyingURLLoaderFactory) so it can call
@@ -659,8 +660,21 @@ void BraveProxyingURLLoaderFactory<
     // Since we overrode headers we should reparse them:
     // NavigationRequest::ComputePoliciesToCommit uses parsed headers to set
     // CSP, so if we don't reparse our CSP header changes won't work.
+    // Clear-Site-Data is stripped from headers sent over mojo, so reparsing
+    // can't see it. Keep the network service's decision to ignore
+    // Accept-CH/Critical-CH.
+    const bool client_hints_ignored =
+        current_response_head_->parsed_headers &&
+        current_response_head_->parsed_headers
+            ->client_hints_ignored_due_to_clear_site_data_header;
     current_response_head_->parsed_headers = network::PopulateParsedHeaders(
         current_response_head_->headers.get(), request_.url);
+    if (client_hints_ignored) {
+      auto& parsed_headers = current_response_head_->parsed_headers;
+      parsed_headers->client_hints_ignored_due_to_clear_site_data_header = true;
+      parsed_headers->accept_ch = std::nullopt;
+      parsed_headers->critical_ch = std::nullopt;
+    }
   }
 
   std::string redirect_location;
@@ -724,7 +738,6 @@ void BraveProxyingURLLoaderFactory<T>::InProgressRequest::
   if (request_.method == net::HttpRequestHeaders::kGetMethod) {
     request_.request_body = nullptr;
   }
-
 }
 
 template <template <typename> class T>

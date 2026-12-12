@@ -1,12 +1,12 @@
 diff --git a/chrome/browser/notifications/notification_handler.h b/chrome/browser/notifications/notification_handler.h
-index d754bc5dec668393edc6f88b0d65dfd82f0e5fa3..e65e83d9055eff3de30b2cbe1cc357b79bd8f53c 100644
+index e14318f3ce89fc16f0f039831007e4ba295a046a..11ac42741adbdaa5d7d21102967252b4943b4264 100644
 --- a/chrome/browser/notifications/notification_handler.h
 +++ b/chrome/browser/notifications/notification_handler.h
-@@ -42,7 +42,9 @@ class NotificationHandler {
-     DEFAULT_BROWSER_CHANGED = 11,
+@@ -43,7 +43,9 @@ class NotificationHandler {
      EXTENSION_REQUEST = 12,
      GLIC_ACTOR_TASK = 13,
--    MAX = GLIC_ACTOR_TASK,
+     DEVICE_CONNECTION = 14,
+-    MAX = DEVICE_CONNECTION,
 +    BRAVE_ADS,
 +    BRAVE_WALLET,
 +    MAX = BRAVE_WALLET,
