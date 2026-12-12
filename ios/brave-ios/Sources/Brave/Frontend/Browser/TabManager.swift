@@ -279,7 +279,7 @@ class TabManager: NSObject {
       tabManagersInConnectedWindows
       .flatMap { $0.tabs(isPrivate: isPrivate) }
       .filter { $0 !== excludedTab }
-      .compactMap { $0.visibleURL }
+      .compactMap { $0.lastCommittedURL }
     let dormantWindowIds = Self.dormantWindowIds.filter { !excludedWindowIds.contains($0) }
     let dormantURLs =
       dormantWindowIds.isEmpty
@@ -805,11 +805,11 @@ class TabManager: NSObject {
       var urlsToShred: Set<URL> = []
       guard let braveShieldsSettings = BraveShieldsSettingsServiceFactory.get(profile: profile)
       else { return }
-      // Auto Shred settings are per domain, but history can hold many URLs per domain, so
-      // cache the lookups.
+      // Auto Shred settings are per host, but history can hold many URLs per host, so cache the
+      // lookups.
       var shredLevelCache: [String: SiteShredLevel] = [:]
       func shouldShred(_ url: URL, considerAllShieldsOption: Bool) -> Bool {
-        let cacheKey = "\(url.domainURL.absoluteString)\(considerAllShieldsOption)"
+        let cacheKey = "\(url.host ?? url.absoluteString)\(considerAllShieldsOption)"
         let shredLevel: SiteShredLevel
         if let cachedShredLevel = shredLevelCache[cacheKey] {
           shredLevel = cachedShredLevel
@@ -1000,7 +1000,7 @@ class TabManager: NSObject {
     where shouldClose: @escaping (URL) -> Bool
   ) -> [any TabState] {
     let tabsToClose = tabs(isPrivate: isPrivate).filter {
-      $0.visibleURL.map(shouldClose) ?? false
+      $0.lastCommittedURL.map(shouldClose) ?? false
     }
     return removeTabsToShred(tabsToClose)
   }
@@ -1058,7 +1058,7 @@ class TabManager: NSObject {
   /// Shreds data for a set of tabs and returns tabs that are to be shredded/removed.
   @MainActor func shredDataForTabs(_ tabs: [any TabState]) -> Set<TabState.ID> {
     let isPrivateBrowsing = privateBrowsingManager.isPrivateBrowsing
-    let urlsToShred = Set(tabs.compactMap(\.visibleURL?.urlToShred))
+    let urlsToShred = Set(tabs.compactMap(\.lastCommittedURL?.urlToShred))
     let tabsToRemove = closeTabsToShredInAllWindows(isPrivate: isPrivateBrowsing) {
       $0.urlToShred.map(urlsToShred.contains) ?? false
     }
@@ -1070,7 +1070,9 @@ class TabManager: NSObject {
 
   @MainActor func shredAllTabsForCurrentMode() {
     let isPrivateBrowsing = privateBrowsingManager.isPrivateBrowsing
-    let urlsToShred = Set(tabs(isPrivate: isPrivateBrowsing).compactMap(\.visibleURL?.urlToShred))
+    let urlsToShred = Set(
+      tabs(isPrivate: isPrivateBrowsing).compactMap(\.lastCommittedURL?.urlToShred)
+    )
     let baseDomainsToShred = Set(urlsToShred.compactMap(\.baseDomain))
     isBulkDeleting = true
     removeTabsToShred(tabs(isPrivate: isPrivateBrowsing))
@@ -1200,7 +1202,7 @@ class TabManager: NSObject {
       return
     }
 
-    if let url = tab.visibleURL {
+    if let url = tab.lastCommittedURL {
       // Check if this data needs to be forgotten
       forgetDataIfNeeded(for: url, in: tab)
     }
@@ -1526,7 +1528,7 @@ class TabManager: NSObject {
     /// Checks if we should shred a Tab
     let shouldShredDomain: (_ tabURL: URL, _ isPrivate: Bool) -> Bool = { url, isPrivate in
       var shouldShredTab = false
-      let cacheKey = "\(url.domainURL.absoluteString)\(isPrivate)"
+      let cacheKey = "\(url.host ?? url.absoluteString)\(isPrivate)"
       if let shouldShredDomain = shouldShredDomainCache[cacheKey] {
         shouldShredTab = shouldShredDomain
       } else {

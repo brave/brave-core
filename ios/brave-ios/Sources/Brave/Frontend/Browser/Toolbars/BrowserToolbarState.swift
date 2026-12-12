@@ -57,6 +57,8 @@ final class BrowserToolbarState {
   /// This isn't actually used directly by toolbar UI, and instead `displayedURL` is exposed, but
   /// we still need a observation tracked version that the read-only var derives from
   private var visibleURL: URL?
+  /// The last committed URL of the selected tab.
+  private var lastCommittedURL: URL?
   /// The security state of the selected tab
   private(set) var secureContentState: SecureContentState = .unknown
   /// Whether or not the tab is loading
@@ -134,7 +136,7 @@ final class BrowserToolbarState {
   /// Whether or not the selected tab's site data can be shredded
   var canShredSiteData: Bool {
     FeatureList.kBraveShredFeature.enabled
-      && visibleURL?.isShredAvailable == true
+      && lastCommittedURL?.isShredAvailable == true
   }
 
   // MARK: - Updates
@@ -148,6 +150,7 @@ final class BrowserToolbarState {
 
     guard let tab else {
       visibleURL = nil
+      lastCommittedURL = nil
       secureContentState = .unknown
       isLoading = false
       loadingProgress = nil
@@ -184,6 +187,7 @@ final class BrowserToolbarState {
 
   private func updateNavigationState(from tab: some TabState) {
     visibleURL = tab.visibleURL
+    lastCommittedURL = tab.lastCommittedURL
     secureContentState = tab.visibleSecureContentState
     let isForwardItemReaderMode =
       tab.backForwardList?.forwardList.first?.url.isInternalURL(for: .readermode) == true
