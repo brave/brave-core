@@ -12,3 +12,17 @@ substitutions:
       code: |2-
           url_request_context_->set_tor_mode(
               ToURLRequestContextTorMode(params_->tor_mode));
+
+  - description: |-
+      Limit HTTP auth in Tor contexts to Basic and Digest.
+
+      Negotiate and NTLM hand a page's credentials to the OS, which on Windows
+      reaches a domain controller for the realm the page names, outside the Tor
+      proxy. The scheme filter is replaced too, so no policy re-enables them.
+    after_function_impl:
+      function_name: NetworkContext::OnHttpAuthDynamicParamsChanged
+      code: |-
+        if (url_request_context_->tor_mode() ==
+            net::URLRequestContext::TorMode::kEnabled) {
+          RestrictHttpAuthSchemesForTor(http_auth_merged_preferences_);
+        }

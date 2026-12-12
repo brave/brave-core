@@ -1,5 +1,5 @@
 diff --git a/services/network/network_context.cc b/services/network/network_context.cc
-index 3912eefea361c15ae401f42da1b2c3fec0930ce4..e33ce7c4e366810081e1a57877c54da504551c5f 100644
+index 3912eefea361c15ae401f42da1b2c3fec0930ce4..f3a13f5e4c626ff06298aa048aa4c27fd3b449fe 100644
 --- a/services/network/network_context.cc
 +++ b/services/network/network_context.cc
 @@ -889,6 +889,8 @@ NetworkContext::NetworkContext(
@@ -11,3 +11,23 @@ index 3912eefea361c15ae401f42da1b2c3fec0930ce4..e33ce7c4e366810081e1a57877c54da5
  
    cookie_manager_ = std::make_unique<CookieManager>(
        url_request_context_, std::move(session_cleanup_cookie_store),
+@@ -3389,6 +3391,7 @@ WebTransport* NetworkContext::GetWebTransportForTesting() {
+ void NetworkContext::OnHttpAuthDynamicParamsChanged(
+     const mojom::HttpAuthDynamicParams*
+         http_auth_dynamic_network_service_params) {
++  [&]() -> void {
+   http_auth_merged_preferences_.SetServerAllowlist(
+       http_auth_dynamic_network_service_params->server_allowlist);
+   http_auth_merged_preferences_.SetDelegateAllowlist(
+@@ -3435,6 +3438,11 @@ void NetworkContext::OnHttpAuthDynamicParamsChanged(
+   http_auth_merged_preferences_.set_http_auth_scheme_filter(
+       base::BindRepeating(&NetworkContext::IsAllowedToUseAllHttpAuthSchemes,
+                           base::Unretained(this)));
++  }();
++  if (url_request_context_->tor_mode() ==
++      net::URLRequestContext::TorMode::kEnabled) {
++    RestrictHttpAuthSchemesForTor(http_auth_merged_preferences_);
++  }
+ }
+ 
+ URLRequestContextOwner NetworkContext::MakeURLRequestContext(
