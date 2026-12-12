@@ -754,6 +754,48 @@ describe('ConversationsList', () => {
       },
     )
 
+    // Pinning needs the history feature; turning off only the storage pref
+    // still allows it for the session.
+    it.each([
+      ['hides', 'off', 'on'],
+      ['hides', 'off', 'off'],
+      ['shows', 'on', 'off'],
+    ])(
+      '%s the pin item when the history feature is %s and storage is %s',
+      async (action, feature, storage) => {
+        const isHistoryFeatureEnabled = feature === 'on'
+        const isStoragePrefEnabled = storage === 'on'
+        await renderConversationsList(
+          <MockContext
+            service={{
+              getConversations: () =>
+                Promise.resolve({ conversations: pinningConversations }),
+            }}
+            initialState={{ serviceState: { isStoragePrefEnabled } }}
+            aiChatOverrides={{ isHistoryFeatureEnabled }}
+          >
+            <ConversationsList />
+          </MockContext>,
+        )
+
+        for (const uuid of ['c-1', 'c-2']) {
+          const row = await screen.findByTestId(`conversation-item-${uuid}`)
+          const items = [...row.querySelectorAll('leo-menu-item')].map(
+            (item) => item.textContent,
+          )
+          const pinLabel =
+            uuid === 'c-1'
+              ? 'CHAT_UI_MENU_UNPIN_CONVERSATION'
+              : 'CHAT_UI_MENU_PIN_CONVERSATION'
+          expect(items).toEqual([
+            ...(action === 'shows' ? [pinLabel] : []),
+            'CHAT_UI_MENU_RENAME_CONVERSATION',
+            'CHAT_UI_MENU_DELETE_CONVERSATION',
+          ])
+        }
+      },
+    )
+
     it.each([
       ['Pinned', 'pinned-conversations', 'recent-conversations', 'c-1'],
       ['Recents', 'recent-conversations', 'pinned-conversations', 'c-2'],

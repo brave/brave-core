@@ -236,18 +236,20 @@ function ConversationItem(props: ConversationItemProps) {
               >
                 <Icon name='more-vertical' />
               </Button>
-              <leo-menu-item onClick={handleTogglePinned}>
-                <div className={styles.optionsMenuItemWithIcon}>
-                  <Icon name={isPinned ? 'pin-disable' : 'pin'} />
-                  <div>
-                    {getLocale(
-                      isPinned
-                        ? S.CHAT_UI_MENU_UNPIN_CONVERSATION
-                        : S.CHAT_UI_MENU_PIN_CONVERSATION,
-                    )}
+              {aiChatContext.isHistoryFeatureEnabled && (
+                <leo-menu-item onClick={handleTogglePinned}>
+                  <div className={styles.optionsMenuItemWithIcon}>
+                    <Icon name={isPinned ? 'pin-disable' : 'pin'} />
+                    <div>
+                      {getLocale(
+                        isPinned
+                          ? S.CHAT_UI_MENU_UNPIN_CONVERSATION
+                          : S.CHAT_UI_MENU_PIN_CONVERSATION,
+                      )}
+                    </div>
                   </div>
-                </div>
-              </leo-menu-item>
+                </leo-menu-item>
+              )}
               <leo-menu-item onClick={handleEditTitle}>
                 <div className={styles.optionsMenuItemWithIcon}>
                   <Icon name='edit-pencil' />
