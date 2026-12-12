@@ -360,39 +360,6 @@ extension Strings.Shields {
 // MARK: - Blocked Page
 
 extension Strings.Shields {
-  /// A tab title that appears when a page was blocked
-  public static let domainBlockedTitle = NSLocalizedString(
-    "DomainBlockedTitle",
-    bundle: .module,
-    value: "Domain Blocked",
-    comment: "A tab title for the warning page that appears when a page was blocked"
-  )
-
-  /// A title in the warning page that appears when a page was blocked
-  public static let domainBlockedPageTitle = NSLocalizedString(
-    "DomainBlockedPageTitle",
-    bundle: .module,
-    value: "This Site May Attempt to Track You Across Other Sites",
-    comment: "A title in the warning page that appears when a page was blocked"
-  )
-
-  /// A title in the warning page that appears when a page was blocked
-  public static let domainBlockedPageMessage = NSLocalizedString(
-    "DomainBlockedPageMessage",
-    bundle: .module,
-    value: "Brave has prevented the following site from loading:",
-    comment: "A message in the warning page that appears when a page was blocked"
-  )
-
-  /// A description in the warning page that appears when a page was blocked
-  public static let domainBlockedPageDescription = NSLocalizedString(
-    "DomainBlockedPageDescription",
-    bundle: .module,
-    value:
-      "Because you requested to aggressively block trackers and ads, Brave is blocking this site before the first network connection.",
-    comment: "A description in the warning page that appears when a page was blocked"
-  )
-
   /// Text for a button in a blocked page info screen that allows you to proceed regardless of the privacy warning
   public static let domainBlockedProceedAction = NSLocalizedString(
     "DomainBlockedProceedAction",
