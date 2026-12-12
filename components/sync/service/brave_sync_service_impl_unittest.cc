@@ -340,7 +340,8 @@ TEST_F(BraveSyncServiceImplTest, ForcedSetDecryptionPassphrase) {
       std::make_unique<RequiredPassphraseVerifierImpl>(
           KeyDerivationParams::CreateForPbkdf2(),
           MakeEncryptedData(kValidSyncCode,
-                            KeyDerivationParams::CreateForPbkdf2())));
+                            KeyDerivationParams::CreateForPbkdf2()),
+          /*allow_bootstrap_token=*/true));
 
   EXPECT_TRUE(
       brave_sync_service_impl()->GetUserSettings()->IsPassphraseRequired());
@@ -372,7 +373,8 @@ TEST_F(BraveSyncServiceImplTest, ForcedSetDecryptionPassphrase) {
       std::make_unique<RequiredPassphraseVerifierImpl>(
           KeyDerivationParams::CreateForPbkdf2(),
           MakeEncryptedData(kValidSyncCode,
-                            KeyDerivationParams::CreateForPbkdf2())));
+                            KeyDerivationParams::CreateForPbkdf2()),
+          /*allow_bootstrap_token=*/true));
   brave_sync_service_impl()->GetDataTypeManagerForTesting()->Stop(
       KEEP_METADATA);
 
