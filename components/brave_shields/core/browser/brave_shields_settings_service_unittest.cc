@@ -20,6 +20,7 @@
 #include "components/content_settings/core/common/content_settings.h"
 #include "components/content_settings/core/common/content_settings_types.h"
 #include "components/sync_preferences/testing_pref_service_syncable.h"
+#include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
 
@@ -447,6 +448,58 @@ TEST_F(BraveShieldsSettingsServiceShredFeatureTest, DefaultAutoShredMode) {
                 kTestUrl, GURL(),
                 brave_shields::AutoShredSetting::kContentSettingsType),
             AutoShredDictFrom(AutoShredMode::NEVER));
+}
+
+TEST_F(BraveShieldsSettingsServiceShredFeatureTest, GetUrlsWithAutoShredMode) {
+  const GURL kAppExitUrl{"https://app-exit.com"};
+  const GURL kLastTabUrl{"https://last-tab.com/some/path"};
+
+  EXPECT_THAT(brave_shields_settings()->GetUrlsWithAutoShredMode(
+                  AutoShredMode::APP_EXIT),
+              testing::IsEmpty());
+
+  brave_shields_settings()->SetAutoShredMode(AutoShredMode::APP_EXIT,
+                                             kAppExitUrl);
+  brave_shields_settings()->SetAutoShredMode(AutoShredMode::LAST_TAB_CLOSED,
+                                             kLastTabUrl);
+  brave_shields_settings()->SetAutoShredMode(AutoShredMode::NEVER, kTestUrl);
+
+  // Urls are returned in their representative (scheme + host) form.
+  EXPECT_THAT(brave_shields_settings()->GetUrlsWithAutoShredMode(
+                  AutoShredMode::APP_EXIT),
+              testing::ElementsAre(GURL("https://app-exit.com/")));
+  EXPECT_THAT(brave_shields_settings()->GetUrlsWithAutoShredMode(
+                  AutoShredMode::LAST_TAB_CLOSED),
+              testing::ElementsAre(GURL("https://last-tab.com/")));
+  EXPECT_THAT(
+      brave_shields_settings()->GetUrlsWithAutoShredMode(AutoShredMode::NEVER),
+      testing::ElementsAre(GURL("https://brave.com/")));
+
+  // A mode change moves the url to the other bucket.
+  brave_shields_settings()->SetAutoShredMode(AutoShredMode::APP_EXIT,
+                                             kLastTabUrl);
+  EXPECT_THAT(brave_shields_settings()->GetUrlsWithAutoShredMode(
+                  AutoShredMode::LAST_TAB_CLOSED),
+              testing::IsEmpty());
+  EXPECT_THAT(brave_shields_settings()->GetUrlsWithAutoShredMode(
+                  AutoShredMode::APP_EXIT),
+              testing::UnorderedElementsAre(GURL("https://app-exit.com/"),
+                                            GURL("https://last-tab.com/")));
+}
+
+TEST_F(BraveShieldsSettingsServiceShredFeatureTest,
+       GetUrlsWithAutoShredModeSkipsDefault) {
+  brave_shields_settings()->SetDefaultAutoShredMode(AutoShredMode::APP_EXIT);
+
+  // The default (wildcard) setting has no url associated with it.
+  EXPECT_THAT(brave_shields_settings()->GetUrlsWithAutoShredMode(
+                  AutoShredMode::APP_EXIT),
+              testing::IsEmpty());
+
+  brave_shields_settings()->SetAutoShredMode(AutoShredMode::APP_EXIT, kTestUrl);
+  EXPECT_THAT(brave_shields_settings()->GetUrlsWithAutoShredMode(
+                  AutoShredMode::APP_EXIT),
+              testing::ElementsAre(GURL("https://brave.com/")));
 }
 
 #if !BUILDFLAG(IS_IOS)

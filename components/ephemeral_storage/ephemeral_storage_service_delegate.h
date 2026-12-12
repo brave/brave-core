@@ -7,6 +7,7 @@
 #define BRAVE_COMPONENTS_EPHEMERAL_STORAGE_EPHEMERAL_STORAGE_SERVICE_DELEGATE_H_
 
 #include "base/functional/callback.h"
+#include "base/values.h"
 #include "brave/components/brave_shields/core/common/shields_settings.mojom-data-view.h"
 #include "brave/components/ephemeral_storage/ephemeral_storage_types.h"
 #include "url/gurl.h"
@@ -38,6 +39,11 @@ class EphemeralStorageServiceDelegate {
   // std::nullopt.
   virtual std::optional<brave_shields::mojom::AutoShredMode> GetAutoShredMode(
       const GURL& url) = 0;
+  // Returns the URL spec strings for sites whose auto-shred mode is
+  // AutoShredMode::APP_EXIT, excluding domains that still have open tabs.
+  // Returns std::nullopt when Forget First Party Storage or Shred is
+  // disabled.
+  virtual std::optional<base::ListValue> GetCleanupOnStartupUrls() = 0;
 #if BUILDFLAG(IS_ANDROID)
   // Triggers notification of current app state on Android. We need to call it
   // at the beginning of the TLD ephemeral lifetime.
