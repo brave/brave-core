@@ -22,7 +22,9 @@
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_split.h"
 #include "base/strings/string_util.h"
+#include "base/task/single_thread_task_runner.h"
 #include "base/test/gmock_callback_support.h"
+#include "base/test/scoped_feature_list.h"
 #include "base/test/test_future.h"
 #include "brave/browser/brave_ads/ads_service_factory.h"
 #include "brave/components/brave_ads/content/browser/order_fetcher_feature.h"
@@ -506,6 +508,9 @@ class BraveAdsTabHelperTest : public PlatformBrowserTest {
     return *mock_order_extractor_;
   }
 
+ protected:
+  base::test::ScopedFeatureList scoped_feature_list_;
+
  private:
   content::ContentMockCertVerifier mock_cert_verifier_;
 
@@ -519,6 +524,14 @@ class BraveAdsTabHelperTest : public PlatformBrowserTest {
 
   autofill::TestAutofillManagerInjector<TestAutofillManager>
       autofill_manager_injector_;
+};
+
+class BraveAdsTabHelperPinnedRetryDelayTest : public BraveAdsTabHelperTest {
+ public:
+  BraveAdsTabHelperPinnedRetryDelayTest() {
+    scoped_feature_list_.InitAndEnableFeatureWithParameters(
+        kOrderFetcherFeature, {{"order_fetch_retry_initial_delay", "100ms"}});
+  }
 };
 
 IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest, NotifyTabDidChange) {
@@ -1433,6 +1446,121 @@ IN_PROC_BROWSER_TEST_F(
   content::SimulateMouseClickOrTapElementWithId(GetActiveWebContents(),
                                                 kCreditCardFieldFocusElementId);
   run_loop.Run();
+}
+
+IN_PROC_BROWSER_TEST_F(
+    BraveAdsTabHelperTest,
+    RetriesOrderExtractionOnCreditCardFieldFocusAfterLoadTimeRetriesExhausted) {
+  // Arrange: exhaust the load-time round's retry budget on a page with no
+  // matching selectors, so the focus round below can prove it has its own.
+  base::test::TestFuture<void> load_round_test_future;
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .Times(static_cast<int>(kOrderFetchMaxRetries.Get()) + 1)
+      .WillRepeatedly(
+          ::testing::WithArg<3>([](MaybeGetOrderPatternsCallback callback) {
+            auto mojom_order_patterns =
+                mojom::OrderExtractionPatternsInfo::New();
+            mojom_order_patterns->should_extract_id = true;
+            std::move(callback).Run(std::move(mojom_order_patterns));
+          }));
+  EXPECT_CALL(
+      GetAdsServiceMock(),
+      NotifyOrderIdResolved(
+          TabId(),
+          RedirectChainExpectation(kCreditCardFieldFocusWebpage).front(),
+          /*id=*/std::optional<std::string>(std::nullopt)))
+      .WillOnce(
+          base::test::RunOnceClosure(load_round_test_future.GetCallback()));
+  NavigateToRelativeURL(kCreditCardFieldFocusWebpage,
+                        /*has_user_gesture=*/true);
+  EXPECT_TRUE(load_round_test_future.Wait());
+  ::testing::Mock::VerifyAndClearExpectations(&GetAdsServiceMock());
+
+  GetAutofillManager()->WaitForFormsSeen();
+
+  // Act & Assert: the focus-triggered round gets its own retry budget, not
+  // the load-time round's exhausted one.
+  base::test::TestFuture<void> focus_round_test_future;
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .Times(static_cast<int>(kOrderFetchMaxRetries.Get()) + 1)
+      .WillRepeatedly(
+          ::testing::WithArg<3>([](MaybeGetOrderPatternsCallback callback) {
+            auto mojom_order_patterns =
+                mojom::OrderExtractionPatternsInfo::New();
+            mojom_order_patterns->should_extract_id = true;
+            std::move(callback).Run(std::move(mojom_order_patterns));
+          }));
+  EXPECT_CALL(
+      GetAdsServiceMock(),
+      NotifyOrderIdResolved(
+          TabId(),
+          RedirectChainExpectation(kCreditCardFieldFocusWebpage).front(),
+          /*id=*/std::optional<std::string>(std::nullopt)))
+      .WillOnce(
+          base::test::RunOnceClosure(focus_round_test_future.GetCallback()));
+  content::SimulateMouseClickOrTapElementWithId(GetActiveWebContents(),
+                                                kCreditCardFieldFocusElementId);
+  EXPECT_TRUE(focus_round_test_future.Wait());
+}
+
+IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperPinnedRetryDelayTest,
+                       CancelsPendingRetryTimerOnNavigationToIneligiblePage) {
+  // Arrange: defer the first page's response so its retry is confirmed
+  // pending under full test control, not racing the real round trip.
+  MaybeGetOrderPatternsCallback first_page_callback;
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .WillOnce(::testing::WithArg<3>(
+          [&first_page_callback](MaybeGetOrderPatternsCallback callback) {
+            first_page_callback = std::move(callback);
+          }));
+  NavigateToRelativeURL(kMultiPageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  ASSERT_TRUE(first_page_callback);
+  ::testing::Mock::VerifyAndClearExpectations(&GetAdsServiceMock());
+
+  // Bound against the page's now-settled render frame, so the interception
+  // covers whichever frame `FetchOrderCallback` would actually reach.
+  test::MockOrderExtractor& order_extractor = BindMockOrderExtractor();
+
+  // No order id found, so the first attempt schedules a retry.
+  base::test::TestFuture<void> retry_scheduled_test_future;
+  EXPECT_CALL(order_extractor, ExtractOrder)
+      .WillOnce(::testing::WithArg<1>(
+          [&retry_scheduled_test_future](
+              mojom::OrderExtractor::ExtractOrderCallback callback) {
+            std::move(callback).Run(mojom::ExtractedOrderInfo::New());
+            retry_scheduled_test_future.SetValue();
+          }));
+  mojom::OrderExtractionPatternsInfoPtr mojom_order_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  mojom_order_patterns->should_extract_id = true;
+  std::move(first_page_callback).Run(std::move(mojom_order_patterns));
+  EXPECT_TRUE(retry_scheduled_test_future.Wait());
+
+  // Queued after the mock's reply, so waiting on it confirms the retry is
+  // scheduled before navigating away.
+  base::test::TestFuture<void> mojo_reply_delivered_test_future;
+  base::SingleThreadTaskRunner::GetCurrentDefault()->PostTask(
+      FROM_HERE, mojo_reply_delivered_test_future.GetCallback());
+  EXPECT_TRUE(mojo_reply_delivered_test_future.Wait());
+  ::testing::Mock::VerifyAndClearExpectations(&order_extractor);
+
+  // Falls back to this for any later call, since gmock matches the most
+  // recently declared expectation first, with no gap in between.
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns).Times(0);
+
+  // Act: navigate to a page order extraction is never allowed for, while
+  // the first page's retry timer is still pending.
+  SimulateHttpStatusCodePage(net::HTTP_NOT_FOUND);
+
+  // Assert: wait past the pinned delay so a cancelled retry would already
+  // have fired; the MaybeGetOrderPatterns Times(0) expectation covers it.
+  base::test::TestFuture<void> delay_elapsed_test_future;
+  base::SingleThreadTaskRunner::GetCurrentDefault()->PostDelayedTask(
+      FROM_HERE, delay_elapsed_test_future.GetCallback(),
+      base::Milliseconds(500));
+  EXPECT_TRUE(delay_elapsed_test_future.Wait(
+      base::RunLoop::Type::kNestableTasksAllowed));
 }
 
 IN_PROC_BROWSER_TEST_F(

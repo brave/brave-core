@@ -77,6 +77,7 @@ class AdsTabHelper final :
 
   void ProcessNavigation();
   void ResetNavigationState();
+  void ResetOrderFetchRetryState();
   void ResetExtractedOrder();
   void DiscardExtractedOrder();
 

@@ -188,16 +188,21 @@ void AdsTabHelper::ResetNavigationState() {
   // navigating to the same URL.
   ++order_extraction_patterns_request_id_;
 
-  order_extraction_patterns_requested_for_url_.reset();
+  ResetOrderFetchRetryState();
   has_bypassed_credit_card_focus_guard_ = false;
-  order_fetch_retry_count_ = 0;
-  order_fetch_retry_timer_.Stop();
+
   DiscardExtractedOrder();
 
   // Clear player tracking on navigation because all players from the previous
   // document are torn down and their IDs become invalid.
   started_media_players_.clear();
   media_players_with_audio_.clear();
+}
+
+void AdsTabHelper::ResetOrderFetchRetryState() {
+  order_extraction_patterns_requested_for_url_.reset();
+  order_fetch_retry_count_ = 0;
+  order_fetch_retry_timer_.Stop();
 }
 
 void AdsTabHelper::ResetExtractedOrder() {
@@ -339,8 +344,10 @@ void AdsTabHelper::MaybeRequestOrderExtractionPatternsOnCreditCardFieldFocus() {
   // A checkout page can render its total only once the user starts entering
   // payment details, so let the first focus on this page bypass the guard.
   if (!has_bypassed_credit_card_focus_guard_) {
+    // This round gets its own retry budget, so a load-time round that
+    // already exhausted retries does not leave this one with none.
+    ResetOrderFetchRetryState();
     has_bypassed_credit_card_focus_guard_ = true;
-    order_extraction_patterns_requested_for_url_.reset();
   }
   RequestOrderExtractionPatterns();
 }
@@ -670,7 +677,7 @@ void AdsTabHelper::DidFinishNavigation(
   if (navigation_handle->IsSameDocument() &&
       web_contents()->IsDocumentOnLoadCompletedInPrimaryMainFrame()) {
     // Capture whether order extraction is allowed before `was_restored_` is
-    // cleared below, since the captured value must persist for the rest of
+    // reset to false, since the captured value must persist for the rest of
     // the page's lifetime, e.g. for a later credit card field focus.
     is_order_extraction_allowed_ = is_new_navigation_ || was_restored_;
 
