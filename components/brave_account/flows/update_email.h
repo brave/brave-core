@@ -8,7 +8,6 @@
 
 #include "base/check_is_test.h"
 #include "base/memory/scoped_refptr.h"
-#include "base/memory/weak_ptr.h"
 #include "base/time/time.h"
 #include "base/timer/timer.h"
 #include "brave/components/brave_account/brave_account_state_prefs.h"
@@ -44,9 +43,6 @@ class UpdateEmail : public FlowBase {
               scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
               const os_crypt_async::Encryptor& encryptor);
 
-  UpdateEmail(const UpdateEmail&) = delete;
-  UpdateEmail& operator=(const UpdateEmail&) = delete;
-
   ~UpdateEmail();
 
   base::OneShotTimer& timer_for_testing() {
@@ -63,7 +59,6 @@ class UpdateEmail : public FlowBase {
   void OnResponse(endpoints::AuthValidate::Response response);
 
   base::OneShotTimer timer_;
-  base::WeakPtrFactory<UpdateEmail> weak_factory_{this};
 };
 
 }  // namespace brave_account

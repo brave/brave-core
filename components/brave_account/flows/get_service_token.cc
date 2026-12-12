@@ -27,14 +27,6 @@ using internal::MakeClientError;
 using internal::MakeRequest;
 using internal::MakeServerError;
 
-GetServiceToken::GetServiceToken(
-    AccountStatePrefs& account_state_prefs,
-    scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
-    const os_crypt_async::Encryptor& encryptor)
-    : FlowBase(account_state_prefs, std::move(url_loader_factory), encryptor) {}
-
-GetServiceToken::~GetServiceToken() = default;
-
 void GetServiceToken::operator()(
     mojom::Service service,
     mojom::Authentication::GetServiceTokenCallback callback) {
@@ -59,9 +51,8 @@ void GetServiceToken::operator()(
   request.body.service = service_name;
 
   SendFlowOwnedRequest<ServiceToken>(
-      std::move(request),
-      base::BindOnce(&GetServiceToken::OnResponse, weak_factory_.GetWeakPtr(),
-                     std::move(service_name), std::move(callback)));
+      std::move(request), &GetServiceToken::OnResponse, std::move(service_name),
+      std::move(callback));
 }
 
 void GetServiceToken::OnResponse(

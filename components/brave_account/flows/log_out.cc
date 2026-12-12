@@ -19,14 +19,6 @@ using endpoint_client::WithHeaders;
 using endpoints::AuthLogout;
 using internal::MakeRequest;
 
-LogOut::LogOut(
-    AccountStatePrefs& account_state_prefs,
-    scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
-    const os_crypt_async::Encryptor& encryptor)
-    : FlowBase(account_state_prefs, std::move(url_loader_factory), encryptor) {}
-
-LogOut::~LogOut() = default;
-
 void LogOut::operator()() {
   // Best-effort notification to the server, since server side will clean up
   // authentication tokens automatically (currently in 6 months of inactivity).

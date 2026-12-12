@@ -8,21 +8,10 @@
 
 #include <string>
 
-#include "base/memory/scoped_refptr.h"
-#include "base/memory/weak_ptr.h"
-#include "brave/components/brave_account/brave_account_state_prefs.h"
 #include "brave/components/brave_account/endpoints/login_finalize.h"
 #include "brave/components/brave_account/endpoints/login_init.h"
 #include "brave/components/brave_account/flows/flow_base.h"
 #include "brave/components/brave_account/mojom/brave_account.mojom.h"
-
-namespace network {
-class SharedURLLoaderFactory;
-}  // namespace network
-
-namespace os_crypt_async {
-class Encryptor;
-}  // namespace os_crypt_async
 
 namespace brave_account {
 
@@ -38,14 +27,7 @@ namespace brave_account {
 // lifetime is tied to this flow (see `FlowBase::SendFlowOwnedRequest`).
 class Login : public FlowBase {
  public:
-  Login(AccountStatePrefs& account_state_prefs,
-        scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
-        const os_crypt_async::Encryptor& encryptor);
-
-  Login(const Login&) = delete;
-  Login& operator=(const Login&) = delete;
-
-  ~Login();
+  using FlowBase::FlowBase;
 
   void Step1(const std::string& email,
              const std::string& serialized_ke1,
@@ -61,8 +43,6 @@ class Login : public FlowBase {
 
   void OnStep2(mojom::Authentication::LoginStep2Callback callback,
                endpoints::LoginFinalize::Response response);
-
-  base::WeakPtrFactory<Login> weak_factory_{this};
 };
 
 }  // namespace brave_account
