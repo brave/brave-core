@@ -72,6 +72,7 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
     private final float mPadding;
     private final float mArrowWidth;
     private final float mArrowHeight;
+    private final float mArrowBorderWidth;
     private final int mParentPaddingHorizontal;
     private final int mParentPaddingVertical;
     private boolean mDismissed;
@@ -91,6 +92,7 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
         mMaxWidth = builder.mMaxWidth;
         mArrowWidth = builder.mArrowWidth;
         mArrowHeight = builder.mArrowHeight;
+        mArrowBorderWidth = builder.mArrowBorderWidth;
         mArrowColorDrawable = builder.mArrowColorDrawable;
         mMargin = builder.mMargin;
         mPadding = builder.mPadding;
@@ -255,6 +257,10 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
         mArrowView = new ImageView(mContext);
         mArrowView.setImageDrawable(mArrowColorDrawable);
         mArrowView.setElevation(mContentView.getElevation());
+        if (mArrowBorderWidth > 0) {
+            // Keeps the arrow above the content view so its fill covers the border.
+            mArrowView.setTranslationZ(1f);
+        }
         LinearLayout.LayoutParams arrowLayoutParams;
 
         if (mArrowDirection == ArrowColorDrawable.TOP
@@ -388,6 +394,7 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
                             PopupWindowTooltipUtils.calculeRectOnScreen(mContentLayout);
                     float x;
                     float y;
+                    float overlap = Math.max(1, (float) Math.ceil(mArrowBorderWidth));
                     if (mArrowDirection == ArrowColorDrawable.TOP
                             || mArrowDirection == ArrowColorDrawable.BOTTOM) {
                         x = mContentLayout.getPaddingLeft() + dpToPx(mContext, 2);
@@ -407,7 +414,7 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
                             }
                         }
                         y = mArrowView.getTop();
-                        y = y + (mArrowDirection == ArrowColorDrawable.BOTTOM ? -1 : +1);
+                        y = y + (mArrowDirection == ArrowColorDrawable.BOTTOM ? -overlap : overlap);
                     } else {
                         y = mContentLayout.getPaddingTop() + dpToPx(mContext, 2);
                         float centerY =
@@ -421,7 +428,7 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
                             }
                         }
                         x = mArrowView.getLeft();
-                        x = x + (mArrowDirection == ArrowColorDrawable.RIGHT ? -1 : +1);
+                        x = x + (mArrowDirection == ArrowColorDrawable.RIGHT ? -overlap : overlap);
                     }
                     mArrowView.setX((int) x);
                     mArrowView.setY((int) y);
@@ -483,6 +490,8 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
         private int mArrowColor;
         private float mArrowHeight;
         private float mArrowWidth;
+        private int mArrowBorderColor;
+        private float mArrowBorderWidth;
         private int mParentPaddingHorizontal;
         private int mParentPaddingVertical;
         private int mWidth = ViewGroup.LayoutParams.WRAP_CONTENT;
@@ -507,7 +516,9 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
                 mArrowDirection = PopupWindowTooltipUtils.tooltipGravityToArrowDirection(mGravity);
             }
             if (mArrowColorDrawable == null) {
-                mArrowColorDrawable = new ArrowColorDrawable(mArrowColor, mArrowDirection);
+                mArrowColorDrawable =
+                        new ArrowColorDrawable(
+                                mArrowColor, mArrowDirection, mArrowBorderColor, mArrowBorderWidth);
             }
             if (mArrowWidth == 0) {
                 mArrowWidth = mContext.getResources().getDimension(DEFAULT_ARROW_WIDTH_RES);
@@ -646,6 +657,12 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
 
         public Builder arrowWidth(float arrowWidth) {
             mArrowWidth = arrowWidth;
+            return this;
+        }
+
+        public Builder arrowBorder(@ColorInt int arrowBorderColor, float arrowBorderWidth) {
+            mArrowBorderColor = arrowBorderColor;
+            mArrowBorderWidth = arrowBorderWidth;
             return this;
         }
 
