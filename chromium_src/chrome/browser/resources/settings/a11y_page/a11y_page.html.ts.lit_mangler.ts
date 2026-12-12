@@ -41,4 +41,18 @@ mangle((root) => {
       `[Settings] Accessibility page: couldn't find image labels toggle`)
   }
   imageLabelsToggle.remove()
+
+  // Brave's own settings go after caret browsing, with other input options.
+  const caretBrowsingToggle = root.querySelector(
+    'settings-toggle-button[pref-key="settings.a11y.caretbrowsing.enabled"]')
+  if (!caretBrowsingToggle) {
+    throw new Error(
+      `[Settings] Accessibility page: couldn't find caret browsing toggle`)
+  }
+  caretBrowsingToggle.insertAdjacentHTML(
+    'afterend',
+    `<settings-toggle-button class="hr"
+        pref-key="brave.tabs.double_click_close_tab_enabled"
+        label="$i18n{SETTINGS_ACCESSIBILITY_DOUBLE_CLICK_CLOSE_TAB}">
+     </settings-toggle-button>`)
 })

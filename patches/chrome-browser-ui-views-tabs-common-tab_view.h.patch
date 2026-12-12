@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/common/tab_view.h b/chrome/browser/ui/views/tabs/common/tab_view.h
-index 1e607a6ca17ee99bbd3de05406e1195ac03f1b37..b4e41766fb467f4ab940562edf374d7fd201df2f 100644
+index 1e607a6ca17ee99bbd3de05406e1195ac03f1b37..16b270b47ae593815fb8ea05bcf60c185b5c5312 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_view.h
 +++ b/chrome/browser/ui/views/tabs/common/tab_view.h
 @@ -28,6 +28,7 @@
@@ -10,7 +10,7 @@ index 1e607a6ca17ee99bbd3de05406e1195ac03f1b37..b4e41766fb467f4ab940562edf374d7f
  #include "ui/views/layout/layout_manager_base.h"
  #include "ui/views/masked_targeter_delegate.h"
  #include "ui/views/view.h"
-@@ -131,6 +132,20 @@ class TabView : public views::View,
+@@ -131,6 +132,21 @@ class TabView : public views::View,
    views::BubbleAnchor GetAnchor() override;
    views::BubbleBorder::Arrow GetAnchorPosition() const override;
  
@@ -24,6 +24,7 @@ index 1e607a6ca17ee99bbd3de05406e1195ac03f1b37..b4e41766fb467f4ab940562edf374d7f
 +  }
 +
 + protected:
++  bool MaybeCloseOnDoubleClick(const ui::MouseEvent& event);
 +  void MaybeInitTreeToggleButton();
 +  void OnTreeToggleButtonPressed();
 +  raw_ptr<views::ImageButton> tree_toggle_button_ = nullptr;

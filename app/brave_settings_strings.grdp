@@ -1747,6 +1747,11 @@
     Automatically load saved versions from Wayback Machine on 404 pages
   </message>
 
+  <!-- Settings / Accessibility -->
+  <message name="IDS_SETTINGS_ACCESSIBILITY_DOUBLE_CLICK_CLOSE_TAB" desc="The label for allowing left mouse button double-clicks to close tabs" formatter_data="webui=BraveSettings">
+    Allow double-click to close tabs
+  </message>
+
   <!-- Settings / System -->
   <message name="IDS_SETTINGS_WINDOW_CLOSING_CONFIRM_OPTION_LABEL" desc="The text for settings option">
     Warn me before closing window with multiple tabs

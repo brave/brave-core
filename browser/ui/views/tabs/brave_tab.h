@@ -67,6 +67,7 @@ class BraveTab : public Tab
   void UpdateTreeToggleButtonIcon();
 
   // Tab:
+  bool OnMousePressed(const ui::MouseEvent& event) override;
   views::BubbleBorder::Arrow GetAnchorPosition() const override;
   std::u16string GetRenderedTooltipText(const gfx::Point& p) const override;
 

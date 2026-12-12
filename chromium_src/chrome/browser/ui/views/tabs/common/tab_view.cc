@@ -23,6 +23,10 @@ namespace tabs {
 class TabInterface;
 }  // namespace tabs
 
+namespace ui {
+class MouseEvent;
+}  // namespace ui
+
 // Tree tab hooks. Defined in brave/browser/ui/views/tabs/tree_tab_view_utils.cc
 // so that this upstream target doesn't depend on Brave targets.
 namespace tree_tab_view_utils {
@@ -31,6 +35,11 @@ bool IsTreeTabNodeCollapsed(const tabs::TabInterface* tab);
 std::u16string GetTreeTabToggleButtonLabel(const tabs::TabInterface* tab);
 void ToggleTreeTabNodeCollapsed(tabs::TabInterface* tab);
 }  // namespace tree_tab_view_utils
+
+// Defined in brave/browser/ui/tabs/tab_double_click_close.cc so that this
+// upstream target doesn't depend on Brave targets.
+bool ShouldCloseTabOnDoubleClick(const ui::MouseEvent& press,
+                                 const PrefService* prefs);
 
 #include <chrome/browser/ui/views/tabs/common/tab_view.cc>
 
@@ -115,4 +124,16 @@ void TabView::MaybeInitTreeToggleButton() {
 void TabView::OnTreeToggleButtonPressed() {
   tree_tab_view_utils::ToggleTreeTabNodeCollapsed(
       const_cast<tabs::TabInterface*>(GetTabInterface()));
+}
+
+// Called by the plaster on tab_view.cc before OnMousePressed() handles a press.
+bool TabView::MaybeCloseOnDoubleClick(const ui::MouseEvent& event) {
+  const auto* browser = GetTabInterface()->GetBrowserWindowInterface();
+  if (!ShouldCloseTabOnDoubleClick(
+          event, browser ? browser->GetProfile()->GetPrefs() : nullptr)) {
+    return false;
+  }
+  collection_node_->GetController()->CloseTab(GetTabInterface(),
+                                              CloseTabSource::kFromMouse);
+  return true;
 }
