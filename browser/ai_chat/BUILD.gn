@@ -455,6 +455,7 @@ source_set("platform_browser_tests") {
     "//printing/buildflags",
     "//testing/gmock",
     "//testing/gtest",
+    "//third_party/blink/public/common",
     "//url",
   ]
 }
