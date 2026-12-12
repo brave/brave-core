@@ -18,7 +18,7 @@ import {
 
 // Converts a mojo Time value to a JS time ms value.
 export function convertMojoTime(time: any) {
-  return Number(time?.internalValue) / 1000 - Date.UTC(1601, 0, 1) || 0
+  return Number(time?.internalValue) / 1000 + Date.UTC(1601, 0, 1) || 0
 }
 
 // Ensures that the specified object literal matches some type |T|
