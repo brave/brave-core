@@ -14,6 +14,7 @@
 #include "brave/components/brave_ads/core/internal/common/test/profile_pref_value_test_util.h"
 #include "brave/components/brave_ads/core/internal/common/test/test_base.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/resource/order_extraction_patterns_info.h"
+#include "brave/components/brave_ads/core/internal/prefs/pref_util.h"
 #include "brave/components/brave_ads/core/public/prefs/pref_names.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -172,11 +173,8 @@ TEST_F(BraveAdsOrderExtractionPatternsResourceTest,
       base::test::ParseJsonDict(kValidConversionConfig));
 
   // Assert
-  std::optional<base::Value> pref_value =
-      GetAdsClient().GetProfilePref(prefs::kOrderExtractionPatternsConfig);
-  ASSERT_TRUE(pref_value);
-  ASSERT_TRUE(pref_value->is_dict());
-  EXPECT_EQ(1, pref_value->GetDict().FindInt("version"));
+  EXPECT_EQ(1, GetProfileDictPref(prefs::kOrderExtractionPatternsConfig)
+                   .FindInt("version"));
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsResourceTest,
@@ -190,31 +188,30 @@ TEST_F(BraveAdsOrderExtractionPatternsResourceTest,
       base::test::ParseJsonDict(kMalformedConversionConfig));
 
   // Assert: the previously-persisted value is untouched.
-  std::optional<base::Value> pref_value =
-      GetAdsClient().GetProfilePref(prefs::kOrderExtractionPatternsConfig);
-  ASSERT_TRUE(pref_value);
-  ASSERT_TRUE(pref_value->is_dict());
-  EXPECT_EQ(1, pref_value->GetDict().FindInt("version"));
+  EXPECT_EQ(1, GetProfileDictPref(prefs::kOrderExtractionPatternsConfig)
+                   .FindInt("version"));
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsResourceTest,
-       ClearsPrefWhenContentNoLongerAvailable) {
+       RetainsLastKnownGoodResourceOnMissingOrUnparsableUpdate) {
   // Arrange
   ads_client_notifier_.NotifySponsoredContentComponentDidChange(
-      base::test::ParseJsonDict(kValidConversionConfig));
-  ASSERT_TRUE(
-      GetAdsClient().GetProfilePref(prefs::kOrderExtractionPatternsConfig));
+      base::test::ParseJsonDict(kValidConversionConfigWithIdValidationPattern));
+  ASSERT_EQ("^[A-Za-z0-9]{8}$",
+            resource_->GetPatterns().id.default_validation_pattern);
 
   // Act
+
+  // A missing, unreadable, or unparsable conversion config JSON file also
+  // surfaces as `std::nullopt` here, the same as a real unregistration.
   ads_client_notifier_.NotifySponsoredContentComponentDidChange(std::nullopt);
 
   // Assert
-  EXPECT_EQ(ResourceLoadStateType::kNotLoaded, resource_->GetLoadState());
-  std::optional<base::Value> pref_value =
-      GetAdsClient().GetProfilePref(prefs::kOrderExtractionPatternsConfig);
-  ASSERT_TRUE(pref_value);
-  ASSERT_TRUE(pref_value->is_dict());
-  EXPECT_FALSE(pref_value->GetDict().FindInt("version"));
+  EXPECT_EQ(ResourceLoadStateType::kFailedToLoad, resource_->GetLoadState());
+  EXPECT_EQ("^[A-Za-z0-9]{8}$",
+            resource_->GetPatterns().id.default_validation_pattern);
+  EXPECT_EQ(1, GetProfileDictPref(prefs::kOrderExtractionPatternsConfig)
+                   .FindInt("version"));
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsResourceTest,
@@ -230,11 +227,8 @@ TEST_F(BraveAdsOrderExtractionPatternsResourceTest,
 
   // Assert
   EXPECT_EQ(ResourceLoadStateType::kNotLoaded, resource_->GetLoadState());
-  std::optional<base::Value> pref_value =
-      GetAdsClient().GetProfilePref(prefs::kOrderExtractionPatternsConfig);
-  ASSERT_TRUE(pref_value);
-  ASSERT_TRUE(pref_value->is_dict());
-  EXPECT_FALSE(pref_value->GetDict().FindInt("version"));
+  EXPECT_FALSE(GetProfileDictPref(prefs::kOrderExtractionPatternsConfig)
+                   .FindInt("version"));
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsResourceTest,

@@ -27,7 +27,7 @@ OrderExtractionPatternsResource::OrderExtractionPatternsResource() {
 
 OrderExtractionPatternsResource::~OrderExtractionPatternsResource() = default;
 
-std::optional<std::string> OrderExtractionPatternsResource::GetManifestVersion()
+std::optional<std::string> OrderExtractionPatternsResource::GetResourceVersion()
     const {
   if (!resource_ || !resource_->version) {
     return std::nullopt;
@@ -79,16 +79,14 @@ void OrderExtractionPatternsResource::
     OnNotifySponsoredContentComponentDidChange(
         base::optional_ref<const base::DictValue> value) {
   if (!value) {
-    // The sponsored content component no longer provides this resource, so it
-    // is no longer available.
-    ResetResourceAndPref();
+    // A missing, unreadable, or unparsable update does not mean the component
+    // unregistered, so keep serving the last-known-good resource.
+    load_state_type_ = ResourceLoadStateType::kFailedToLoad;
     return BLOG(1, "Order extraction patterns resource is unavailable");
   }
 
-  // A last-known-good resource keeps serving on a bad update, matching what
-  // happens on the next restart, when `LoadFromPref` re-validates and loads
-  // it again; an in-memory reset here would otherwise leave this session
-  // extracting nothing until restart while the pref itself stays intact.
+  // On a bad update, keep serving the last-known-good resource, which is
+  // also what `LoadFromPref` reloads on restart.
   std::optional<OrderExtractionPatternsResourceInfo> resource =
       json::reader::MaybeReadOrderExtractionPatternsResource(*value);
   if (!resource) {

@@ -39,9 +39,9 @@ class OrderExtractionPatternsResource final : public AdsClientNotifierObserver {
 
   ResourceLoadStateType GetLoadState() const { return load_state_type_; }
 
-  // Returns the loaded resource's version, or `std::nullopt` if no resource
-  // is loaded.
-  std::optional<std::string> GetManifestVersion() const;
+  // Returns the loaded resource's schema version, not a resource
+  // component's manifest version, since this uses sponsored content.
+  std::optional<std::string> GetResourceVersion() const;
 
   // Returns the loaded patterns, or empty patterns that match nothing if no
   // resource is loaded, so extraction never runs on an unvalidated,
