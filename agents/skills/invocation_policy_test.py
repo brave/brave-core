@@ -15,6 +15,22 @@ sys.path.append(str(Path(__file__).resolve().parents[3] / 'third_party'))
 import pyyaml
 
 
+class _SkillLoader(pyyaml.SafeLoader):
+    # Codex treats YAML 1.1 boolean aliases and merge keys as ordinary strings.
+    _STRINGS = {'yes', 'no', 'on', 'off', '<<'}
+
+    def resolve(self, kind, value, implicit):
+        if kind is pyyaml.ScalarNode and value.lower() in self._STRINGS:
+            return self.DEFAULT_SCALAR_TAG
+        return super().resolve(kind, value, implicit)
+
+    def construct_mapping(self, node, deep=False):
+        mapping = super().construct_mapping(node, deep)
+        if len(mapping) != len(node.value):
+            raise ValueError(f'Duplicate YAML key in mapping {node.start_mark}')
+        return mapping
+
+
 class InvocationPolicyTest(unittest.TestCase):
     def _is_explicit_only(self, directory):
         # A case-insensitive filesystem can find skill.md even when Codex can't.
@@ -30,9 +46,14 @@ class InvocationPolicyTest(unittest.TestCase):
             re.MULTILINE | re.DOTALL,
         )
         self.assertIsNotNone(header, f'Missing frontmatter in {skill}')
-        metadata = pyyaml.safe_load(header.group(1))
+        metadata = pyyaml.load(header.group(1), Loader=_SkillLoader)
+        self.assertIsInstance(metadata, dict, f'Invalid frontmatter in {skill}')
         explicit_only = metadata.get('disable-model-invocation', False)
-        self.assertIsInstance(explicit_only, bool)
+        self.assertIsInstance(
+            explicit_only,
+            bool,
+            f'Use true or false for disable-model-invocation in {skill}',
+        )
         return explicit_only
 
     def test_explicit_invocation_matches_skill_frontmatter(self):
@@ -44,8 +65,16 @@ class InvocationPolicyTest(unittest.TestCase):
                 config = directory / 'agents' / 'openai.yaml'
                 policy = {}
                 if config.exists():
-                    data = pyyaml.safe_load(config.read_text(encoding='utf-8'))
+                    data = pyyaml.load(
+                        config.read_text(encoding='utf-8'), Loader=_SkillLoader
+                    )
+                    self.assertIsInstance(
+                        data, dict, f'Invalid skill config in {config}'
+                    )
                     policy = data.get('policy', {})
+                    self.assertIsInstance(
+                        policy, dict, f'Invalid policy in {config}'
+                    )
 
                 expected = (
                     'false' if explicit_only else 'true (or omit the key)'
