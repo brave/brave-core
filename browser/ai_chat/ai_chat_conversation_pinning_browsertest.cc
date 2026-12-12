@@ -241,6 +241,9 @@ IN_PROC_BROWSER_TEST_F(AIChatConversationPinningBrowserTest,
       ASSERT_TRUE(ClickElement(base::StrCat({id, "-toggle"}), page));
     }
     ASSERT_TRUE(WaitForRowSection(page, uuid, kNoRow));
+    // Settles the message editor's autofocus, which could take the title's.
+    ASSERT_TRUE(content::ExecJs(
+        page, "document.querySelector('[data-editor]').focus()"));
 
     ASSERT_TRUE(ClickMenuItem(page, "", IDS_CHAT_UI_MENU_RENAME_CONVERSATION));
 
