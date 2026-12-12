@@ -14,6 +14,8 @@
 #include "base/feature_list.h"
 #include "base/numerics/safe_conversions.h"
 #include "base/strings/utf_string_conversions.h"
+#include "base/time/time.h"
+#include "brave/browser/ui/color/brave_color_id.h"
 #include "brave/browser/ui/containers/container_model.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
@@ -23,6 +25,7 @@
 #include "brave/browser/ui/views/tabs/accent_color/brave_tab_accent_color_palette.h"
 #include "brave/components/tabs/public/tree_tab_node.h"
 #include "brave/grit/brave_generated_resources.h"
+#include "cc/paint/paint_filter.h"
 #include "cc/paint/paint_flags.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/layout_constants.h"
@@ -34,10 +37,16 @@
 #include "chrome/browser/ui/views/tabs/tab/tab_icon.h"
 #include "chrome/browser/ui/views/tabs/tab_slot_controller.h"
 #include "components/vector_icons/vector_icons.h"
+#include "third_party/skia/include/core/SkBlendMode.h"
+#include "third_party/skia/include/core/SkPath.h"
+#include "third_party/skia/include/core/SkTileMode.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
 #include "ui/base/models/image_model.h"
+#include "ui/color/color_provider.h"
 #include "ui/compositor/compositor.h"
 #include "ui/compositor/layer.h"
+#include "ui/compositor/paint_recorder.h"
+#include "ui/gfx/animation/tween.h"
 #include "ui/gfx/canvas.h"
 #include "ui/gfx/color_palette.h"
 #include "ui/gfx/favicon_size.h"
@@ -50,6 +59,7 @@
 #include "ui/views/bubble/bubble_border.h"
 #include "ui/views/controls/button/image_button.h"
 #include "ui/views/controls/label.h"
+#include "ui/views/paint_info.h"
 #include "ui/views/view_class_properties.h"
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
@@ -65,6 +75,24 @@
 namespace {
 
 constexpr int kSmallAccentSize = 16;
+
+// The intensity of the duplicate highlight's glow, from 0 to 1, at |value| of
+// the animation. The glow rises quickly, holds briefly, then fades out.
+double GetDuplicateHighlightIntensity(double value) {
+  // Fractions of the animation at which the glow reaches its peak and starts
+  // fading.
+  constexpr double kRiseEnd = 0.2;
+  constexpr double kHoldEnd = 0.4;
+
+  if (value < kRiseEnd) {
+    return gfx::Tween::CalculateValue(gfx::Tween::EASE_OUT, value / kRiseEnd);
+  }
+  if (value < kHoldEnd) {
+    return 1;
+  }
+  return 1 - gfx::Tween::CalculateValue(gfx::Tween::EASE_IN_OUT,
+                                        (value - kHoldEnd) / (1 - kHoldEnd));
+}
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
 std::optional<containers::ContainerModel> GetContainerModelForTab(
@@ -201,6 +229,9 @@ END_METADATA
 
 BraveTab::BraveTab(tabs::TabHandle handle, TabSlotController* controller)
     : Tab(handle, controller) {
+  // How long the duplicate highlight plays.
+  duplicate_shimmer_animation_.SetDuration(base::Milliseconds(1200));
+
   if (base::FeatureList::IsEnabled(tabs::kBraveTreeTab)) {
     InitTreeToggleButton();
   }
@@ -233,6 +264,113 @@ bool BraveTab::IsHovering() const {
   // Upstream gives true when the tab is in split tab and another tab is
   // hovered. But, we only want to show hover effect for currently hovered tab.
   return mouse_hovered_;
+}
+
+void BraveTab::PaintChildren(const views::PaintInfo& info) {
+  Tab::PaintChildren(info);
+
+  if (!duplicate_shimmer_animation_.is_animating()) {
+    return;
+  }
+
+  // Paint over the children so the glow isn't covered by them.
+  ui::PaintRecorder recorder(info.context(), info.paint_recording_size(),
+                             info.paint_recording_scale_x(),
+                             info.paint_recording_scale_y(),
+                             /*cache=*/nullptr);
+  PaintDuplicateShimmer(recorder.canvas());
+}
+
+void BraveTab::AnimationEnded(const gfx::Animation* animation) {
+  if (animation == &duplicate_shimmer_animation_) {
+    SchedulePaint();
+    return;
+  }
+  Tab::AnimationEnded(animation);
+}
+
+void BraveTab::AnimationProgressed(const gfx::Animation* animation) {
+  if (animation == &duplicate_shimmer_animation_) {
+    SchedulePaint();
+    return;
+  }
+  Tab::AnimationProgressed(animation);
+}
+
+void BraveTab::PlayDuplicateShimmer() {
+  // A highlight that's already playing says the same thing; restarting it
+  // would make the glow flicker.
+  if (duplicate_shimmer_animation_.is_animating()) {
+    return;
+  }
+  duplicate_shimmer_animation_.Start();
+}
+
+bool BraveTab::IsDuplicateShimmerPlaying() const {
+  return duplicate_shimmer_animation_.is_animating();
+}
+
+void BraveTab::PaintDuplicateShimmer(gfx::Canvas* canvas) const {
+  // Peak opacities of the tint over the whole tab and of the glow along the
+  // inside of its edges, and the width and blur of that glow. Both stay inside
+  // the tab's shape.
+  constexpr double kTintOpacity = 0.06;
+  constexpr double kInnerGlowOpacity = 0.28;
+  constexpr float kInnerGlowWidth = 5.0f;
+  constexpr float kInnerGlowBlur = 4.0f;
+
+  const ui::ColorProvider* color_provider = GetColorProvider();
+  if (!color_provider) {
+    return;
+  }
+
+  const double intensity = GetDuplicateHighlightIntensity(
+      duplicate_shimmer_animation_.GetCurrentValue());
+
+  gfx::ScopedCanvas scoped_canvas(canvas);
+  const float scale = canvas->UndoDeviceScaleFactor();
+  const SkPath path =
+      tab_style_views()->GetPath(TabStyle::PathType::kHighlight, scale, {});
+  if (path.isEmpty()) {
+    return;
+  }
+
+  const SkColor color =
+      color_provider->GetColor(kColorBraveTabDuplicateShimmer);
+  auto with_opacity = [color, intensity](double opacity) {
+    return SkColorSetA(
+        color, static_cast<U8CPU>(SkColorGetA(color) * intensity * opacity));
+  };
+
+  // The glow stays inside the tab's shape.
+  canvas->ClipPath(path, /*do_anti_alias=*/true);
+
+  // A faint tint over the whole tab.
+  {
+    cc::PaintFlags flags;
+    flags.setAntiAlias(true);
+    flags.setColor(with_opacity(kTintOpacity));
+    canvas->DrawPath(path, flags);
+  }
+
+  // A soft glow along the inside of the edges, fading towards the middle: a
+  // blurred stroke on the edge, doubled since only its inner half is within
+  // the clip.
+  {
+    cc::PaintFlags flags;
+    flags.setAntiAlias(true);
+    flags.setStyle(cc::PaintFlags::kStroke_Style);
+    flags.setStrokeWidth(kInnerGlowWidth * scale * 2);
+    flags.setColor(with_opacity(kInnerGlowOpacity));
+
+    const float blur = kInnerGlowBlur * scale;
+    cc::PaintFlags layer_flags;
+    layer_flags.setImageFilter(sk_make_sp<cc::BlurPaintFilter>(
+        blur, blur, SkTileMode::kDecal, nullptr));
+    canvas->SaveLayerWithFlags(layer_flags);
+    canvas->DrawPath(path, flags);
+    canvas->Restore();
+  }
 }
 
 #if BUILDFLAG(ENABLE_CONTAINERS)

@@ -54,6 +54,28 @@ source_set("brave_vertical_tab_strip_scrollbar") {
   ]
 }
 
+# Detects tabs that move to a URL already open in other tabs.
+source_set("duplicate_tab_shimmer_controller") {
+  sources = [
+    "duplicate_tab_shimmer_controller.cc",
+    "duplicate_tab_shimmer_controller.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//chrome/browser/ui/tabs:tab_strip_model_observer",
+    "//components/tabs:public",
+    "//url",
+  ]
+
+  deps = [
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/common",
+    "//content/public/browser",
+    "//content/public/common",
+  ]
+}
+
 source_set("browser_tests") {
   testonly = true
   defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
@@ -62,6 +84,7 @@ source_set("browser_tests") {
     "//brave/browser/ui/views/tabs/brave_tab_container_browsertest.cc",
     "//brave/browser/ui/views/tabs/brave_tab_hover_browsertest.cc",
     "//brave/browser/ui/views/tabs/brave_tab_strip_browsertest.cc",
+    "//brave/browser/ui/views/tabs/duplicate_tab_shimmer_controller_browsertest.cc",
   ]
 
   deps = [
@@ -72,6 +95,7 @@ source_set("browser_tests") {
     "//brave/browser/ui:browser_commands",
     "//brave/browser/ui/tabs:tabs_public",
     "//brave/browser/ui/views/frame/vertical_tabs",
+    "//brave/browser/ui/views/tabs:duplicate_tab_shimmer_controller",
     "//chrome:resources",
     "//chrome:strings",
     "//chrome/browser",
@@ -88,10 +112,17 @@ source_set("browser_tests") {
     "//chrome/test",
     "//chrome/test:test_support",
     "//components/prefs",
+    "//components/tabs:public",
+    "//content/test:test_support",
+    "//net:test_support",
+    "//testing/gmock",
     "//ui/accessibility:ax_base",
+    "//ui/base",
     "//ui/base:test_support",
     "//ui/events:test_support",
+    "//ui/gfx",
     "//ui/views",
+    "//url",
   ]
 
   if (use_ozone) {
@@ -147,5 +178,7 @@ source_set("unit_tests") {
     "//ui/base",
     "//ui/display",
     "//ui/events",
+    "//ui/gfx",
+    "//ui/gfx:test_support",
   ]
 }
