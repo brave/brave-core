@@ -31,6 +31,10 @@ async function renderMenu(
   conversation: Mojom.Conversation,
   setConversationPinned = jest.fn(),
   temporary = false,
+  {
+    isHistoryFeatureEnabled = true,
+    isStoragePrefEnabled = true,
+  }: { isHistoryFeatureEnabled?: boolean; isStoragePrefEnabled?: boolean } = {},
 ) {
   await act(async () => {
     render(
@@ -41,8 +45,10 @@ async function renderMenu(
           setConversationPinned,
         }}
         initialState={{
+          serviceState: { isStoragePrefEnabled },
           conversationState: { conversationUuid: conversation.uuid, temporary },
         }}
+        aiChatOverrides={{ isHistoryFeatureEnabled }}
       >
         <FeatureMenu manageSharedConversations={() => {}} />
       </MockContext>,
@@ -68,6 +74,27 @@ describe('FeatureMenu', () => {
     act(() => menuItem.click())
 
     expect(setConversationPinned).toHaveBeenCalledWith('c-1', expectedPinned)
+  })
+
+  it('has no pin item when the history feature is disabled', async () => {
+    await renderMenu(makeConversation(false), jest.fn(), false, {
+      isHistoryFeatureEnabled: false,
+    })
+
+    await screen.findByText('CHAT_UI_MENU_COPY_CONVERSATION')
+    expect(
+      screen.queryByText('CHAT_UI_MENU_PIN_CONVERSATION'),
+    ).not.toBeInTheDocument()
+  })
+
+  it('has a pin item when only storing history is turned off', async () => {
+    await renderMenu(makeConversation(false), jest.fn(), false, {
+      isStoragePrefEnabled: false,
+    })
+
+    expect(
+      await screen.findByText('CHAT_UI_MENU_PIN_CONVERSATION'),
+    ).toBeInTheDocument()
   })
 
   it('has no pin item in a temporary chat', async () => {

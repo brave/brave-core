@@ -42,6 +42,10 @@ export default function FeatureMenu(props: Props) {
 
   const isTemporaryChat = conversationContext.api.useGetStateData().temporary
 
+  const canPin =
+    aiChatContext.isHistoryFeatureEnabled
+    && hasConversationStarted
+    && !isTemporaryChat
   const isPinned = !!aiChatContext.api
     .useGetConversationsData()
     .find((c) => c.uuid === conversationContext.conversationUuid)?.pinnedTime
@@ -121,7 +125,7 @@ export default function FeatureMenu(props: Props) {
         </leo-menu-item>
       )}
 
-      {hasConversationStarted && !isTemporaryChat && (
+      {canPin && (
         <leo-menu-item
           onClick={() =>
             aiChatContext.api.service.setConversationPinned(
