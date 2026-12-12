@@ -1,5 +1,5 @@
 diff --git a/ios/web/public/test/fakes/fake_web_client.mm b/ios/web/public/test/fakes/fake_web_client.mm
-index 18dcd9f21468ebe37131b5be6f586fd8f567affc..0faa1379882ea9436890af30e372a088d6bd7e45 100644
+index 18dcd9f21468ebe37131b5be6f586fd8f567affc..bccfb12049440ff155728dd3580efcdabe42067a 100644
 --- a/ios/web/public/test/fakes/fake_web_client.mm
 +++ b/ios/web/public/test/fakes/fake_web_client.mm
 @@ -9,6 +9,7 @@
@@ -22,3 +22,27 @@ index 18dcd9f21468ebe37131b5be6f586fd8f567affc..0faa1379882ea9436890af30e372a088
  }
  
  bool FakeWebClient::IsAppSpecificURL(const GURL& url) const {
+@@ -60,6 +64,23 @@ void FakeWebClient::SetJavaScriptFeatures(
+       base::ToVector<raw_ptr<JavaScriptFeature, DanglingUntriaged>>(features);
+ }
+ 
++std::vector<JavaScriptFeature*> FakeWebClient::GetWebStateJavaScriptFeatures(
++    WebState* web_state) const {
++  auto it = web_state_java_script_features_.find(web_state);
++  if (it == web_state_java_script_features_.end()) {
++    return {};
++  }
++  return base::ToVector(it->second,
++                        &raw_ptr<JavaScriptFeature, DanglingUntriaged>::get);
++}
++
++void FakeWebClient::SetWebStateJavaScriptFeatures(
++    WebState* web_state,
++    std::vector<JavaScriptFeature*> features) {
++  web_state_java_script_features_[web_state] =
++      base::ToVector<raw_ptr<JavaScriptFeature, DanglingUntriaged>>(features);
++}
++
+ void FakeWebClient::PrepareErrorPage(
+     WebState* web_state,
+     const GURL& url,

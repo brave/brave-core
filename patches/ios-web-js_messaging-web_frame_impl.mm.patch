@@ -1,0 +1,71 @@
+diff --git a/ios/web/js_messaging/web_frame_impl.mm b/ios/web/js_messaging/web_frame_impl.mm
+index b10bc70cf5479c3836d956c5235c736de1015855..92b01422ae794d5d66705d07708888b0cce01fd6 100644
+--- a/ios/web/js_messaging/web_frame_impl.mm
++++ b/ios/web/js_messaging/web_frame_impl.mm
+@@ -267,6 +267,11 @@ BrowserState* WebFrameImpl::GetBrowserState() {
+   return GetWebState() ? GetWebState()->GetBrowserState() : nullptr;
+ }
+ 
++JavaScriptContentWorld* WebFrameImpl::ContentWorldForFrame() {
++  return JavaScriptFeatureManager::GetContentWorldForWebState(
++      content_world_, GetWebState());
++}
++
+ bool WebFrameImpl::CallJavaScriptFunctionInContentWorld(
+     const std::string& name,
+     const base::ListValue& parameters,
+@@ -293,9 +298,7 @@ bool WebFrameImpl::CallJavaScriptFunction(const std::string& name,
+     return false;
+   }
+ 
+-  JavaScriptContentWorld* content_world =
+-      JavaScriptFeatureManager::GetContentWorldForBrowserState(
+-          content_world_, GetBrowserState());
++  JavaScriptContentWorld* content_world = ContentWorldForFrame();
+ 
+   return CallJavaScriptFunctionInContentWorld(name, parameters, content_world,
+                                               /*reply_with_result=*/false);
+@@ -318,9 +321,7 @@ bool WebFrameImpl::CallJavaScriptFunction(
+     return false;
+   }
+ 
+-  JavaScriptContentWorld* content_world =
+-      JavaScriptFeatureManager::GetContentWorldForBrowserState(
+-          content_world_, GetBrowserState());
++  JavaScriptContentWorld* content_world = ContentWorldForFrame();
+   return CallJavaScriptFunctionInContentWorld(name, parameters, content_world,
+                                               std::move(callback), timeout);
+ }
+@@ -384,9 +385,7 @@ bool WebFrameImpl::ExecuteJavaScript(
+     return false;
+   }
+ 
+-  JavaScriptContentWorld* content_world =
+-      JavaScriptFeatureManager::GetContentWorldForBrowserState(
+-          content_world_, GetBrowserState());
++  JavaScriptContentWorld* content_world = ContentWorldForFrame();
+ 
+   return ExecuteJavaScriptInContentWorld(script, content_world,
+                                          std::move(callback));
+@@ -427,9 +426,7 @@ bool WebFrameImpl::ExecuteAsyncJavaScript(
+     return false;
+   }
+ 
+-  JavaScriptContentWorld* content_world =
+-      JavaScriptFeatureManager::GetContentWorldForBrowserState(
+-          content_world_, GetBrowserState());
++  JavaScriptContentWorld* content_world = ContentWorldForFrame();
+ 
+   return ExecuteAsyncJavaScriptInContentWorld(script, parameters, content_world,
+                                               std::move(callback));
+@@ -470,9 +467,7 @@ bool WebFrameImpl::CallAsyncJavaScriptFunction(
+     return false;
+   }
+ 
+-  JavaScriptContentWorld* content_world =
+-      JavaScriptFeatureManager::GetContentWorldForBrowserState(
+-          content_world_, GetBrowserState());
++  JavaScriptContentWorld* content_world = ContentWorldForFrame();
+   return CallAsyncJavaScriptFunctionInContentWorld(
+       name, parameters, content_world, std::move(callback));
+ }
