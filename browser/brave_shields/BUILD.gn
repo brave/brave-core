@@ -131,6 +131,7 @@ source_set("browser_tests") {
   defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
 
   deps = [
+    ":brave_shields",
     "//base",
     "//base/test:test_support",
     "//brave/components/brave_shields/content/browser",
