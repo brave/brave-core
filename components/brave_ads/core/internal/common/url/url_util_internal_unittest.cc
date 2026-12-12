@@ -5,6 +5,8 @@
 
 #include "brave/components/brave_ads/core/internal/common/url/url_util_internal.h"
 
+#include "base/test/scoped_feature_list.h"
+#include "brave/components/brave_recap/common/features.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
 
@@ -118,6 +120,47 @@ TEST(BraveAdsUrlUtilInternalTest,
      ShouldNotSupportInternalUrlWithChromeSchemeAndLeoAiHostAndPath) {
   // Act & Assert
   EXPECT_FALSE(ShouldSupportInternalUrl(GURL("chrome://leo-ai/foo")));
+}
+
+TEST(BraveAdsUrlUtilInternalTest,
+     ShouldSupportInternalUrlWithChromeSchemeAndRecapHost) {
+  // Arrange
+  const base::test::ScopedFeatureList scoped_feature_list(
+      brave_recap::features::kBraveRecap);
+
+  // Act & Assert
+  EXPECT_TRUE(ShouldSupportInternalUrl(GURL("chrome://recap")));
+}
+
+TEST(
+    BraveAdsUrlUtilInternalTest,
+    ShouldNotSupportInternalUrlWithChromeSchemeAndRecapHostIfFeatureIsDisabled) {
+  // Arrange
+  base::test::ScopedFeatureList scoped_feature_list;
+  scoped_feature_list.InitAndDisableFeature(brave_recap::features::kBraveRecap);
+
+  // Act & Assert
+  EXPECT_FALSE(ShouldSupportInternalUrl(GURL("chrome://recap")));
+}
+
+TEST(BraveAdsUrlUtilInternalTest,
+     ShouldNotSupportInternalUrlWithChromeSchemeAndRecapHostAndPath) {
+  // Arrange
+  const base::test::ScopedFeatureList scoped_feature_list(
+      brave_recap::features::kBraveRecap);
+
+  // Act & Assert
+  EXPECT_FALSE(ShouldSupportInternalUrl(GURL("chrome://recap/foo")));
+}
+
+TEST(BraveAdsUrlUtilInternalTest,
+     ShouldNotSupportInternalUrlWithChromeSchemeAndRecapHostAndQuery) {
+  // Arrange
+  const base::test::ScopedFeatureList scoped_feature_list(
+      brave_recap::features::kBraveRecap);
+
+  // Act & Assert
+  EXPECT_FALSE(ShouldSupportInternalUrl(GURL("chrome://recap?foo=bar")));
 }
 
 TEST(BraveAdsUrlUtilInternalTest,
