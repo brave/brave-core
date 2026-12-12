@@ -42,13 +42,26 @@ constexpr std::string_view kTitleEditorFocused = "title editor focused";
 constexpr std::string_view kTitleEditorNotFocused = "title editor not focused";
 
 // A JS function returning $2 when the focused element is the title editor in
-// the row of conversation $1, and $3 otherwise.
+// the row of conversation $1, and otherwise $3 with what is focused instead.
 constexpr char kReadTitleEditorFocusFunction[] = R"(
   () => {
+    const row = document.querySelector(
+        '[data-testid="conversation-item-' + $1 + '"]')
     const focused = document.activeElement
-    return focused?.tagName === 'INPUT'
-        && focused.closest('[data-testid="conversation-item-' + $1 + '"]')
-        ? $2 : $3
+    if (row && focused?.tagName === 'INPUT' && row.contains(focused)) {
+      return $2
+    }
+    const focusedRow =
+        focused?.closest('[data-testid^="conversation-item-"]')
+    const where = !focusedRow ? 'outside the rows'
+        : focusedRow === row ? 'in the row' : 'in another row'
+    const aside = document.querySelector('aside')
+    return $3 + ' (focused: ' + (focused?.tagName ?? 'none') + ' ' + where
+        + ', editor: ' + (row?.querySelector('input') ? 'present' : 'missing')
+        + ', document focused: ' + document.hasFocus()
+        + ', viewport: ' + innerWidth + 'x' + innerHeight
+        + ', sidebar: ' + (aside ? getComputedStyle(aside).visibility : 'none')
+        + ')'
   }
 )";
 
@@ -84,25 +97,36 @@ constexpr char kClickMenuItemFunction[] = R"(
   }
 )";
 
-// Called with a JS function: resolves with its result once that is $1,
-// calling it on each DOM change, or with its last result after $2 ms.
+// Called with a JS function: resolves with its result once that is $1, or
+// with its result after $2 ms. It is called on each DOM change, and when $3
+// (it has no side effects) also on each focus change and again at the timeout.
 constexpr char kWaitForResultScript[] = R"(
   ((read) => new Promise((resolve) => {
     let result
-    const settle = () => {
+    const focusEvents = $3 ? ['focusin', 'focusout'] : []
+    const settle = (readAgain) => {
       observer.disconnect()
+      for (const type of focusEvents) {
+        document.removeEventListener(type, check, true)
+      }
       clearTimeout(timer)
+      if (readAgain) {
+        result = read()
+      }
       resolve(result)
     }
     const check = () => {
       result = read()
       if (result === $1) {
-        settle()
+        settle(false)
       }
     }
     const observer = new MutationObserver(check)
-    const timer = setTimeout(settle, $2)
+    const timer = setTimeout(() => settle($3), $2)
     observer.observe(document, { childList: true, subtree: true })
+    for (const type of focusEvents) {
+      document.addEventListener(type, check, true)
+    }
     check()
   }))
 )";
@@ -139,11 +163,13 @@ class AIChatConversationPinningBrowserTest
   testing::AssertionResult WaitForResult(content::RenderFrameHost* page,
                                          std::string_view read_function,
                                          std::string_view expected,
+                                         bool side_effect_free,
                                          const base::Location& location) {
     const std::string script = base::StrCat(
         {content::JsReplace(
              kWaitForResultScript, expected,
-             static_cast<int>(TestTimeouts::action_timeout().InMilliseconds())),
+             static_cast<int>(TestTimeouts::action_timeout().InMilliseconds()),
+             side_effect_free),
          "(", read_function, ")"});
     auto result = content::EvalJs(page, script, eval_js_options_);
     if (!result.is_ok()) {
@@ -168,7 +194,7 @@ class AIChatConversationPinningBrowserTest
     return WaitForResult(
         page,
         content::JsReplace(kReadRowSectionFunction, uuid, kNoRow, kNoSection),
-        expected, location);
+        expected, /*side_effect_free=*/true, location);
   }
 
   // Clicks the menu item with the string |message_id| in the row of
@@ -183,7 +209,8 @@ class AIChatConversationPinningBrowserTest
         kClickMenuItemFunction, uuid, l10n_util::GetStringUTF8(message_id),
         kClicked, kNoMenuItem);
     // Clicks once, as soon as the item is rendered.
-    return WaitForResult(page, click_function, kClicked, location);
+    return WaitForResult(page, click_function, kClicked,
+                         /*side_effect_free=*/false, location);
   }
 };
 
@@ -241,9 +268,6 @@ IN_PROC_BROWSER_TEST_F(AIChatConversationPinningBrowserTest,
       ASSERT_TRUE(ClickElement(base::StrCat({id, "-toggle"}), page));
     }
     ASSERT_TRUE(WaitForRowSection(page, uuid, kNoRow));
-    // Settles the message editor's autofocus, which could take the title's.
-    ASSERT_TRUE(content::ExecJs(
-        page, "document.querySelector('[data-editor]').focus()"));
 
     ASSERT_TRUE(ClickMenuItem(page, "", IDS_CHAT_UI_MENU_RENAME_CONVERSATION));
 
@@ -252,7 +276,7 @@ IN_PROC_BROWSER_TEST_F(AIChatConversationPinningBrowserTest,
         page,
         content::JsReplace(kReadTitleEditorFocusFunction, uuid,
                            kTitleEditorFocused, kTitleEditorNotFocused),
-        kTitleEditorFocused, FROM_HERE));
+        kTitleEditorFocused, /*side_effect_free=*/true, FROM_HERE));
     EXPECT_EQ(content::EvalJs(
                   page, content::JsReplace(
                             "document.querySelector('[data-testid=\"' + $1 + "
