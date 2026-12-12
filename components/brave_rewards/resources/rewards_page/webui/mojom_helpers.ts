@@ -2,7 +2,8 @@
  * This Source Code Form is subject to the terms of the Mozilla Public
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
-
+import type * as mojo from 'gen/mojo/public/mojom/base/time.mojom.m.js'
+import { mojoTimeToJSDate } from '$web-common/mojomUtils'
 import * as mojom from './mojom'
 
 import {
@@ -17,8 +18,8 @@ import {
 } from '../../shared/lib/external_wallet'
 
 // Converts a mojo Time value to a JS time ms value.
-export function convertMojoTime(time: any) {
-  return Number(time?.internalValue) / 1000 + Date.UTC(1601, 0, 1) || 0
+export function convertMojoTime(time?: mojo.Time | null) {
+  return time ? mojoTimeToJSDate(time).getTime() || 0 : 0
 }
 
 // Ensures that the specified object literal matches some type |T|
