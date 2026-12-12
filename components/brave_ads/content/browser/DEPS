@@ -6,12 +6,13 @@ include_rules = [
   "+third_party/re2",
 ]
 
+# `brave_unit_tests` links the real `BraveWebUIControllerFactory`, which
+# DCHECKs on a plain `content::TestBrowserContext` during a real navigation;
+# `chrome_render_view_host_test_harness.h` is the only harness that avoids
+# that DCHECK.
 specific_include_rules = {
-  ".*unittest\.cc": [
+  ".*unittest\\.cc": [
     "+content/public/test",
-    # `brave_unit_tests` links the real `BraveWebUIControllerFactory`, which
-    # DCHECKs on a plain `content::TestBrowserContext` during a real
-    # navigation; this harness is the only one that satisfies it.
     "+chrome/test/base/chrome_render_view_host_test_harness.h",
   ],
 }

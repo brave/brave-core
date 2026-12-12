@@ -5,6 +5,8 @@
 
 #include "brave/components/brave_ads/content/browser/order_patterns_mojom_util.h"
 
+#include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 

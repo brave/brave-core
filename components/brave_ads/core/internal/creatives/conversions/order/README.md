@@ -121,10 +121,10 @@ one site:
 
 `OrderExtractor::ExtractOrder` (`content/renderer/order_extractor.cc`) is
 the entry point, called once per `AdsTabHelper`-triggered request.
-`OrderFetcher::FetchOrder` (`content/browser/order_fetcher.cc`) owns this
+`OrderFetcher::FetchOrder` (`content/browser/order_fetcher.h`) owns this
 round trip; a call while an earlier one is still in flight replaces its
 `OrderFetchHelper`, abandoning that earlier fetch so its callback never
-runs (`order_fetcher.h:40-41`). For each of ID and value, independently:
+runs. For each of ID and value, independently:
 
 - **ID** (`order_id_extractor_util.cc`): try each configured selector first
   (`MaybeResolveIdSelector`); a selector only narrows *which* text counts as
@@ -146,7 +146,7 @@ not the final check (see below).
 ## What validates the result, and where?
 
 The renderer's validation is a convenience filter, not the safety boundary.
-The browser is: `OrderFetcher::ValidateExtractedOrderAndRunCallback`
+The browser is: `ValidateExtractedOrderAndRunCallback`
 (`content/browser/order_fetcher.cc`) decides whether an extracted ID or
 value is kept, after the renderer replies:
 
