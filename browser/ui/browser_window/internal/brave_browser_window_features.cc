@@ -13,6 +13,9 @@
 #include "base/functional/bind.h"
 #include "base/types/to_address.h"
 #include "base/unguessable_token.h"
+#include "brave/browser/ui/peek/peek_controller_impl.h"
+#include "brave/browser/ui/peek/peek_features.h"
+#include "brave/browser/ui/peek/public/peek_controller.h"
 #include "brave/browser/ui/screenshot/screenshot_controller.h"
 #include "brave/browser/ui/sidebar/sidebar_controller.h"
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
@@ -227,6 +230,15 @@ void BraveBrowserWindowFeatures::InitPostWindowConstruction() {
             *browser_, browser_->GetUnownedUserDataHost());
   }
 
+  if (base::FeatureList::IsEnabled(peek::features::kBravePeek) &&
+      browser_->GetType() == BrowserWindowInterface::Type::TYPE_NORMAL) {
+    auto* browser_view =
+        BrowserView::GetBrowserViewForBrowser(base::to_address(browser_));
+    CHECK(browser_view);
+    peek_controller_ = GetUserDataFactory().CreateInstance<PeekControllerImpl>(
+        *browser_, *browser_, *browser_view);
+  }
+
 #if BUILDFLAG(ENABLE_AI_CHAT)
   if (base::FeatureList::IsEnabled(
           ai_chat::features::kAIChatMoveFullPageToSidePanel) &&
@@ -243,6 +255,7 @@ void BraveBrowserWindowFeatures::InitPostWindowConstruction() {
 void BraveBrowserWindowFeatures::TearDownPreBrowserWindowDestruction() {
   shields_help_bubble_controller_.reset();
   tab_cycling_controller_.reset();
+  peek_controller_.reset();
   screenshot_controller_.reset();
 #if BUILDFLAG(ENABLE_AI_CHAT)
   ai_chat_side_panel_tab_transfer_bridge_.reset();

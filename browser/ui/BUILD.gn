@@ -694,6 +694,8 @@ source_set("ui") {
       "//brave/browser/resources/tab_strip:tab_strip_resources",
       "//brave/browser/ui/darker_theme",
       "//brave/browser/ui/focus_mode",
+      "//brave/browser/ui/peek",
+      "//brave/browser/ui/peek:public",
       "//brave/browser/ui/side_panel",
       "//brave/browser/ui/views:layout_provider",
       "//brave/browser/ui/views/frame:frame_impl",
