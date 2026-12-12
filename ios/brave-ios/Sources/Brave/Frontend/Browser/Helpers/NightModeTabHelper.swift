@@ -22,30 +22,37 @@ class NightModeTabHelper: TabObserver {
   private weak var tab: (any TabState)?
   private var prefObserver: PrefObserver?
 
+  private var traitRegistration: UITraitChangeRegistration?
+
+  @MainActor
   init(tab: some TabState) {
     self.tab = tab
 
     let prefObserver = PrefObserver { [weak self] in
-      self?.isEnabled = Preferences.General.nightModeEnabled.value
+      self?.refreshNightMode()
     }
     Preferences.General.nightModeEnabled.observe(from: prefObserver)
     self.prefObserver = prefObserver
 
     tab.addObserver(self)
+
+    tabInterfaceStyle = tab.view.traitCollection.userInterfaceStyle
+
+    traitRegistration = tab.view.registerForTraitChanges(
+      [UITraitUserInterfaceStyle.self],
+      handler: { [weak self] (view: UIView, _) in
+        self?.tabInterfaceStyle = view.traitCollection.userInterfaceStyle
+      }
+    )
   }
 
   deinit {
     tab?.removeObserver(self)
   }
 
-  private var isEnabled: Bool = Preferences.General.nightModeEnabled.value {
+  private var tabInterfaceStyle: UIUserInterfaceStyle = .unspecified {
     didSet {
-      guard let url = tab?.visibleURL else { return }
-      if isEnabled, !Self.isNightModeBlockedURL(url) {
-        enable()
-      } else {
-        disable()
-      }
+      refreshNightMode()
     }
   }
 
@@ -93,7 +100,13 @@ class NightModeTabHelper: TabObserver {
   }
 
   private func refreshNightMode() {
-    isEnabled = Preferences.General.nightModeEnabled.value
+    guard let url = tab?.visibleURL else { return }
+    let isEnabled = Preferences.General.nightModeEnabled.value && tabInterfaceStyle == .dark
+    if isEnabled, !Self.isNightModeBlockedURL(url) {
+      enable()
+    } else {
+      disable()
+    }
   }
 
   // MARK: - TabObserver

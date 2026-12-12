@@ -337,23 +337,6 @@ extension SceneDelegate {
         self.updateTheme(for: windowScene)
       }
       .store(in: &cancellables)
-
-    Preferences.General.nightModeEnabled.objectWillChange
-      .receive(on: RunLoop.main)
-      .sink { [weak self, weak windowScene] _ in
-        guard let self = self, let windowScene else { return }
-        self.updateTheme(for: windowScene)
-      }
-      .store(in: &cancellables)
-
-    browserViewController.privateBrowsingManager.$isPrivateBrowsing
-      .removeDuplicates()
-      .receive(on: RunLoop.main)
-      .sink { [weak self, weak windowScene] _ in
-        guard let self = self, let windowScene else { return }
-        self.updateTheme(for: windowScene)
-      }
-      .store(in: &cancellables)
   }
 
   private func prepareBrowserViewController(
@@ -716,11 +699,7 @@ extension SceneDelegate {
 
 extension SceneDelegate {
   private func expectedThemeOverride(for scene: UIWindowScene?) -> UIUserInterfaceStyle {
-
-    // The expected appearance theme should be dark mode when night mode is enabled for websites
-    let themeValue =
-      Preferences.General.nightModeEnabled.value
-      ? DefaultTheme.dark.rawValue : Preferences.General.themeNormalMode.value
+    let themeValue = Preferences.General.themeNormalMode.value
 
     let themeOverride =
       DefaultTheme(rawValue: themeValue)?.userInterfaceStyleOverride ?? .unspecified

@@ -341,6 +341,7 @@ public class Migration {
     Preferences.migrateShortcutsButtonOniPad()
     Preferences.migrateReaderModeStyle()
     Preferences.migrateYoutubeHighQualityDefault()
+    Preferences.migrateNightModeToDarkTheme()
 
     if Preferences.General.isFirstLaunch.value {
       if UIDevice.current.userInterfaceIdiom == .phone {
@@ -688,6 +689,12 @@ extension Preferences {
       default: false
     )
 
+    /// Whether users with night mode enabled have been moved onto the dark theme
+    static let nightModeToDarkThemeCompleted = Option<Bool>(
+      key: "migration.night-mode-to-dark-theme-completed",
+      default: false
+    )
+
     /// Migrated sync passwords to enabled by default.
     static let syncPasswordsEnabledByDefault = Option<Bool>(
       key: "migration.sync-passwords-enabled-by-default",
@@ -902,6 +909,19 @@ extension Preferences {
     Preferences.DeprecatedPreferences.youtubeHighQuality.value =
       DeprecatedYoutubeHighQualityPreference.off.rawValue
     Migration.youtubeHighQualityDefault.value = true
+  }
+
+  /// Night mode used to force dark mode when enabled but will now be tied to the browser being in
+  /// dark mode either via automatic/dark theme. Users who had night mode always enabled will
+  /// migrate to the explicit dark theme to maintain the same appearance on upgrade.
+  fileprivate class func migrateNightModeToDarkTheme() {
+    guard !Migration.nightModeToDarkThemeCompleted.value else { return }
+
+    if Preferences.General.nightModeEnabled.value {
+      Preferences.General.themeNormalMode.value = DefaultTheme.dark.rawValue
+    }
+
+    Migration.nightModeToDarkThemeCompleted.value = true
   }
 }
 

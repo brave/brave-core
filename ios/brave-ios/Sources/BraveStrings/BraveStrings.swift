@@ -6694,7 +6694,7 @@ extension Strings {
       "nightMode.settingsDescription",
       tableName: "BraveShared",
       bundle: .module,
-      value: "Turn on/off Night Mode",
+      value: "Only affects how websites appear.",
       comment:
         "A table cell subtitle for Night Mode - explanatory element for the toggle preference"
     )
@@ -6703,7 +6703,7 @@ extension Strings {
       tableName: "BraveShared",
       bundle: .module,
       value:
-        "Night mode will affect website appearance and general system appearance at the same time.",
+        "Applies when Appearance set to Dark or Automatic.",
       comment:
         "A table cell subtitle for Night Mode - explanatory element for the toggle preference"
     )
