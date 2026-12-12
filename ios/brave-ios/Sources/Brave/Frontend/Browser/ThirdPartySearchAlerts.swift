@@ -14,19 +14,20 @@ class ThirdPartySearchAlerts: UIAlertController {
   }
 
   /// Builds the Alert view that asks if the users wants to add a third party search engine.
-  /// - parameter engine: To add engine details to alert
   /// - parameter completion: Okay option handler.
   /// - returns: UIAlertController for asking the user to add a search engine
   static func addThirdPartySearchEngine(
-    _ engine: OpenSearchEngine,
+    name: String,
+    searchTemplate: String,
+    suggestTemplate: String?,
     completion: @escaping (UIAlertAction) -> Void
   ) -> UIAlertController {
     let alertMessage = """
-      \n\(engine.displayName)
+      \n\(name)
       \n\(Strings.CustomSearchEngine.searchTemplateTitle)
-      \(engine.searchTemplate)
+      \(searchTemplate)
       \n\(Strings.CustomSearchEngine.suggestionTemplateTitle)
-      \(engine.suggestTemplate ?? "N/A")
+      \(suggestTemplate ?? "N/A")
       \n\(Strings.CustomSearchEngine.thirdPartySearchEngineAddAlertDescription)
       """
     let alert = ThirdPartySearchAlerts(
@@ -53,12 +54,15 @@ class ThirdPartySearchAlerts: UIAlertController {
     return alert
   }
 
-  static func insecureSearchTemplateURL(_ engine: OpenSearchEngine) -> UIAlertController {
+  static func insecureSearchTemplateURL(
+    name: String,
+    searchTemplate: String
+  ) -> UIAlertController {
     let alertMessage = """
       \n\(Strings.CustomSearchEngine.insecureSearchTemplateURLErrorDescription)"
-      \(engine.displayName)
+      \(name)
       \n\(Strings.CustomSearchEngine.searchTemplateTitle)
-      \(engine.searchTemplate)
+      \(searchTemplate)
       """
     return searchAlertWithOK(
       title: Strings.CustomSearchEngine.customSearchEngineAddErrorTitle,
@@ -66,23 +70,10 @@ class ThirdPartySearchAlerts: UIAlertController {
     )
   }
 
-  static func engineAlreadyExists(_ engine: OpenSearchEngine) -> UIAlertController {
+  static func engineAlreadyExists(name: String) -> UIAlertController {
     let alertMessage = """
-      \n\(engine.displayName)
+      \n\(name)
       \n\(Strings.CustomSearchEngine.engineExistsAlertDescription)
-      """
-    return searchAlertWithOK(
-      title: Strings.CustomSearchEngine.customSearchEngineAddErrorTitle,
-      message: alertMessage
-    )
-  }
-
-  static func insecureSuggestionTemplateURL(_ engine: OpenSearchEngine) -> UIAlertController {
-    let alertMessage = """
-      \n\(Strings.CustomSearchEngine.insecureSuggestionTemplateURLErrorDescription)
-      \(engine.displayName)
-      \n\(Strings.CustomSearchEngine.suggestionTemplateTitle)
-      \(engine.suggestTemplate ?? "")
       """
     return searchAlertWithOK(
       title: Strings.CustomSearchEngine.customSearchEngineAddErrorTitle,
