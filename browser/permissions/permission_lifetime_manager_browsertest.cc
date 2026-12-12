@@ -15,7 +15,9 @@
 #include "base/path_service.h"
 #include "base/run_loop.h"
 #include "base/strings/string_util.h"
+#include "base/test/scoped_feature_list.h"
 #include "base/test/scoped_mock_time_message_loop_task_runner.h"
+#include "base/test/test_future.h"
 #include "base/test/test_mock_time_task_runner.h"
 #include "base/time/time.h"
 #include "brave/browser/ephemeral_storage/ephemeral_storage_service_factory.h"
@@ -27,6 +29,7 @@
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/permissions/permission_manager_factory.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/ui/tabs/tab_enums.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/common/chrome_paths.h"
 #include "chrome/test/base/in_process_browser_test.h"
@@ -37,6 +40,10 @@
 #include "components/permissions/permission_manager.h"
 #include "components/permissions/request_type.h"
 #include "components/prefs/pref_service.h"
+#include "content/public/browser/permission_controller_delegate.h"
+#include "content/public/browser/permission_descriptor_util.h"
+#include "content/public/browser/permission_request_description.h"
+#include "content/public/browser/permission_result.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
@@ -46,6 +53,8 @@
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "services/device/public/cpp/test/scoped_geolocation_overrider.h"
+#include "third_party/blink/public/mojom/permissions/permission.mojom.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
@@ -263,6 +272,23 @@ class PermissionLifetimeManagerBrowserTest : public InProcessBrowserTest {
     return url;
   }
 
+  // Requests geolocation the way an embedded <geolocation> element does.
+  std::vector<content::PermissionResult> RequestEmbeddedGeolocation() {
+    content::PermissionRequestDescription description(
+        content::PermissionDescriptorUtil::
+            CreatePermissionDescriptorForPermissionType(
+                blink::PermissionType::GEOLOCATION),
+        /*user_gesture=*/true);
+    description.embedded_permission_request_descriptor =
+        blink::mojom::EmbeddedPermissionRequestDescriptor::New();
+    base::test::TestFuture<const std::vector<content::PermissionResult>&>
+        future;
+    content::PermissionControllerDelegate* delegate = permission_manager();
+    delegate->RequestPermissionsFromCurrentDocument(
+        GetActiveMainFrame(), description, future.GetCallback());
+    return future.Get();
+  }
+
  protected:
   // Prevents the real system location provider from being started when the
   // geolocation permission is granted.
@@ -468,6 +494,81 @@ IN_PROC_BROWSER_TEST_F(PermissionLifetimeManagerBrowserTest,
               ContentSetting::CONTENT_SETTING_ASK);
     EXPECT_TRUE(GetExpirationsPrefValue().empty());
   }
+}
+
+// Brave doesn't support Chromium's temporary grants, so "Allow this time" in
+// an embedded permission prompt grants the permission until the page is
+// closed.
+IN_PROC_BROWSER_TEST_F(PermissionLifetimeManagerBrowserTest,
+                       EmbeddedAllowThisTimeGrantsUntilPageClose) {
+  const GURL& url = https_server()->GetURL("host.com", "/empty.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
+  prompt_factory_->set_response_type(
+      PermissionRequestManager::AutoResponseType::ACCEPT_ONCE);
+  EXPECT_CALL(*prompt_factory_, OnPermissionPromptCreated(_));
+  const auto results = RequestEmbeddedGeolocation();
+  ASSERT_EQ(1u, results.size());
+  EXPECT_EQ(blink::mojom::PermissionStatus::GRANTED, results[0].status);
+  EXPECT_FALSE(GetPermissionRequestManager()->IsRequestInProgress());
+  EXPECT_FALSE(permission_lifetime_timer().IsRunning());
+  EXPECT_FALSE(GetExpirationsPrefValue().empty());
+  EXPECT_EQ(host_content_settings_map()->GetContentSetting(
+                url, url, ContentSettingsType::GEOLOCATION),
+            ContentSetting::CONTENT_SETTING_ALLOW);
+
+  // Open the site in a second tab and leave it in the first one. The
+  // permission is kept while a page of the site is open.
+  ui_test_utils::NavigateToURLWithDisposition(
+      browser(), url, ui::mojom::WindowOpenDisposition::kNewForegroundTab,
+      ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP);
+  browser()->tab_strip_model()->ActivateTabAt(0);
+  const GURL& other_url =
+      https_server()->GetURL("other_host.com", "/empty.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), other_url));
+  WaitForCleanupAfterKeepAlive();
+  EXPECT_EQ(host_content_settings_map()->GetContentSetting(
+                url, url, ContentSettingsType::GEOLOCATION),
+            ContentSetting::CONTENT_SETTING_ALLOW);
+
+  // Closing the last page of the site resets the permission.
+  browser()->tab_strip_model()->CloseWebContentsAt(
+      1, TabCloseTypes::CLOSE_USER_GESTURE);
+  WaitForCleanupAfterKeepAlive();
+  EXPECT_EQ(host_content_settings_map()->GetContentSetting(
+                url, url, ContentSettingsType::GEOLOCATION),
+            ContentSetting::CONTENT_SETTING_ASK);
+  EXPECT_TRUE(GetExpirationsPrefValue().empty());
+}
+
+class PermissionLifetimeDisabledBrowserTest
+    : public PermissionLifetimeManagerBrowserTest {
+ public:
+  PermissionLifetimeDisabledBrowserTest() {
+    feature_list_.InitAndDisableFeature(features::kPermissionLifetime);
+  }
+
+ private:
+  base::test::ScopedFeatureList feature_list_;
+};
+
+// Without permission lifetimes every grant is permanent, so "Allow this time"
+// grants the permission like "Allow".
+IN_PROC_BROWSER_TEST_F(PermissionLifetimeDisabledBrowserTest,
+                       EmbeddedAllowThisTimeGrants) {
+  ASSERT_FALSE(
+      PermissionLifetimeManagerFactory::GetForProfile(browser()->GetProfile()));
+  const GURL& url = https_server()->GetURL("host.com", "/empty.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
+  prompt_factory_->set_response_type(
+      PermissionRequestManager::AutoResponseType::ACCEPT_ONCE);
+  EXPECT_CALL(*prompt_factory_, OnPermissionPromptCreated(_));
+  const auto results = RequestEmbeddedGeolocation();
+  ASSERT_EQ(1u, results.size());
+  EXPECT_EQ(blink::mojom::PermissionStatus::GRANTED, results[0].status);
+  EXPECT_FALSE(GetPermissionRequestManager()->IsRequestInProgress());
+  EXPECT_EQ(host_content_settings_map()->GetContentSetting(
+                url, url, ContentSettingsType::GEOLOCATION),
+            ContentSetting::CONTENT_SETTING_ALLOW);
 }
 
 IN_PROC_BROWSER_TEST_F(PermissionLifetimeManagerBrowserTest,
