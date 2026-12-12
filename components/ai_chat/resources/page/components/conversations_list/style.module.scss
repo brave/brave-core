@@ -272,9 +272,79 @@
   flex-shrink: 0;
 }
 
-.awaitingUserInputIndicator {
+.isAwaitingPermission {
+  --row-state-background: var(--leo-color-systemfeedback-warning-background);
+  --row-state-text: var(--leo-color-systemfeedback-warning-text);
+  --row-state-icon: var(--leo-color-systemfeedback-warning-icon);
+}
+
+.isAwaitingUserReply {
+  --row-state-background: var(--leo-color-systemfeedback-info-background);
+  --row-state-text: var(--leo-color-systemfeedback-info-text);
+  --row-state-icon: var(--leo-color-systemfeedback-info-icon);
+}
+
+.isFailed {
+  --row-state-background: var(--leo-color-systemfeedback-error-background);
+  --row-state-text: var(--leo-color-systemfeedback-error-text);
+  --row-state-icon: var(--leo-color-systemfeedback-error-icon);
+}
+
+.isAwaitingPermission,
+.isAwaitingUserReply,
+.isFailed {
+  .displayTitle {
+    background: var(--row-state-background);
+    color: var(--row-state-text);
+  }
+}
+
+// Gentle bloom: the tint grows in, overshoots 7% toward the state's accent at
+// 40% (312ms) and settles.
+.bloomA,
+.bloomB {
+  animation-duration: 780ms;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: 1;
+}
+
+.bloomA {
+  animation-name: row-state-bloom-a;
+}
+
+.bloomB {
+  animation-name: row-state-bloom-b;
+}
+
+@mixin row-state-bloom {
+  0% {
+    background-color: transparent;
+  }
+
+  40% {
+    background-color: color-mix(
+      in srgb,
+      var(--row-state-background),
+      var(--row-state-icon) 7%
+    );
+  }
+
+  100% {
+    background-color: var(--row-state-background);
+  }
+}
+
+@keyframes row-state-bloom-a {
+  @include row-state-bloom;
+}
+
+@keyframes row-state-bloom-b {
+  @include row-state-bloom;
+}
+
+.rowStateIndicator {
   --leo-icon-size: 16px;
-  --leo-icon-color: var(--leo-color-systemfeedback-warning-icon);
+  --leo-icon-color: var(--row-state-icon);
   margin-left: auto;
   flex-shrink: 0;
   display: flex;

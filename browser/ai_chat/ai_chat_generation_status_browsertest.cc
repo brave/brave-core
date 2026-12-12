@@ -58,13 +58,14 @@ namespace {
 
 // What a row of the full page's conversation list shows: the data-testid of
 // its indicator in conversations_list/index.tsx, each of which ends in
-// "-indicator", or one of the first two values.
+// "-indicator", followed by its icon's name if it has one, or one of the first
+// two values.
 constexpr std::string_view kNoRow = "no row";
 constexpr std::string_view kNoIndicator = "no indicator";
 constexpr std::string_view kGeneratingIndicator = "generating-indicator";
 constexpr std::string_view kCompletedIndicator = "completed-indicator";
-constexpr std::string_view kAwaitingUserInputIndicator =
-    "awaiting-user-input-indicator";
+constexpr std::string_view kAwaitingPermissionIndicator =
+    "row-state-indicator warning-triangle-filled";
 
 constexpr char kPermissionToolName[] = "permission_tool";
 
@@ -77,8 +78,13 @@ constexpr char kReadRowIndicatorFunction[] = R"(
     if (!row) {
       return $2
     }
-    return row.querySelector('[data-testid$$="-indicator"]')?.dataset.testid
-        ?? $3
+    const indicator = row.querySelector('[data-testid$$="-indicator"]')
+    if (!indicator) {
+      return $3
+    }
+    const icon = indicator.querySelector('leo-icon')?.getAttribute('name')
+    return icon ? indicator.dataset.testid + ' ' + icon
+                : indicator.dataset.testid
   }
 )";
 
@@ -126,7 +132,7 @@ constexpr char kRecordRowIndicatorsScript[] = R"(
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ['data-testid'],
+      attributeFilter: ['data-testid', 'name'],
     })
     window.rowIndicators = recorded
     return recorded[0]
@@ -426,7 +432,7 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
   ASSERT_TRUE(WaitForRowIndicator(page, uuid, kGeneratingIndicator));
 
   RequestPermissionToolUse(std::move(response));
-  ASSERT_TRUE(WaitForRowIndicator(page, uuid, kAwaitingUserInputIndicator));
+  ASSERT_TRUE(WaitForRowIndicator(page, uuid, kAwaitingPermissionIndicator));
 
   const auto notifications = GetNotifications();
   ASSERT_EQ(notifications.size(), 1u);
@@ -450,7 +456,7 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
   content::RenderFrameHost* other_page = OpenFullPageOnNewChat();
   RequestPermissionToolUse(std::move(response));
   ASSERT_TRUE(
-      WaitForRowIndicator(other_page, uuid, kAwaitingUserInputIndicator));
+      WaitForRowIndicator(other_page, uuid, kAwaitingPermissionIndicator));
 
   NavigateToConversationUI(uuid);
   ASSERT_TRUE(WaitForRowIndicator(other_page, uuid, kNoIndicator));
@@ -496,13 +502,13 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
   content::RenderFrameHost* other_page = OpenFullPageOnNewChat();
   RequestPermissionToolUse(std::move(response));
   ASSERT_TRUE(
-      WaitForRowIndicator(other_page, uuid, kAwaitingUserInputIndicator));
+      WaitForRowIndicator(other_page, uuid, kAwaitingPermissionIndicator));
 
   NavigateToConversationUI(uuid);
   ASSERT_TRUE(WaitForRowIndicator(other_page, uuid, kNoIndicator));
   CloseConversationUI();
   ASSERT_TRUE(
-      WaitForRowIndicator(other_page, uuid, kAwaitingUserInputIndicator));
+      WaitForRowIndicator(other_page, uuid, kAwaitingPermissionIndicator));
 
   NavigateToConversationUI(uuid);
   ASSERT_TRUE(WaitForRowIndicator(other_page, uuid, kNoIndicator));
@@ -703,7 +709,7 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
   conversation_contents->UpdateWebContentsVisibility(
       content::Visibility::HIDDEN);
   EXPECT_TRUE(
-      WaitForRowIndicator(other_page, uuid, kAwaitingUserInputIndicator));
+      WaitForRowIndicator(other_page, uuid, kAwaitingPermissionIndicator));
   EXPECT_TRUE(handler->IsAnyClientConnected());
 
   tab_strip->ActivateTabAt(conversation_tab);
