@@ -1,7 +1,13 @@
 ---
 name: uplift
-description: "Create an uplift PR that cherry-picks merged PRs from a contributor into a target branch (beta or release). Defaults to broad eligibility; the scope can be narrowed via a free-form description (e.g. 'only automated test and crash fixes'). Triggers on: /uplift, create uplift, uplift PRs."
-argument-hint: '[github-username] [beta|release] [all|<num>d|PR1,PR2,PR3] [<scope description in English>]'
+description:
+  "Create an uplift PR that cherry-picks merged PRs from a contributor into a
+  target branch (beta or release). Defaults to broad eligibility; the scope can
+  be narrowed via a free-form description (e.g. 'only automated test and crash
+  fixes'). Triggers on: /uplift, create uplift, uplift PRs."
+argument-hint:
+  '[github-username] [beta|release] [all|<num>d|PR1,PR2,PR3] [<scope description
+  in English>]'
 disable-model-invocation: true
 allowed-tools: Bash, Read, WebFetch, Grep, Glob
 ---

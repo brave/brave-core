@@ -63,7 +63,8 @@ class InvocationPolicyTest(unittest.TestCase):
             value = metadata.get(field)
             self.assertTrue(
                 isinstance(value, str) and value.strip(),
-                f'Expected {field} to be text in {skill}. Quote bracketed values.',
+                f'Expected {field} to be text in {skill}. '
+                'Quote bracketed values.',
             )
 
         explicit_only = metadata.get('disable-model-invocation', False)
@@ -98,7 +99,8 @@ class InvocationPolicyTest(unittest.TestCase):
                     policy.get('allow_implicit_invocation', True),
                     not explicit_only,
                     f'Set policy.allow_implicit_invocation to {expected} in '
-                    f'{name}/agents/openai.yaml to match disable-model-invocation',
+                    f'{name}/agents/openai.yaml to match '
+                    'disable-model-invocation',
                 )
 
 
