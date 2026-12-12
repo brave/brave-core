@@ -2091,6 +2091,7 @@ if (is_android) {
       "//brave/browser/browser_lock/android:junit",
       "//brave/browser/customize_menu/android:junit",
       "//brave/browser/first_run/android:junit",
+      "//brave/browser/notifications/android:junit_tests",
       "//brave/browser/ui/android/extensions:junit",
       "//brave/browser/ui/android/favicon:junit",
       "//brave/browser/ui/android/theme:junit",
