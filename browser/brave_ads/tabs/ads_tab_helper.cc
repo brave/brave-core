@@ -616,6 +616,18 @@ void AdsTabHelper::DidStartNavigation(
 
   is_new_navigation_ = IsNewNavigation(navigation_handle);
 
+  // For the page being left, not the one being navigated to. Fires on
+  // every navigation, including a reload or back/forward, which
+  // `MaybeNotifyTabDidChange` never does -- that's exactly the case
+  // nothing else would catch. Must run before `ResetNavigationState()`,
+  // which clears the fields a same-document check below would otherwise
+  // need.
+  if (!(navigation_handle->IsSameDocument() &&
+        navigation_handle->GetURL() == web_contents()->GetLastCommittedURL())) {
+    ads_service_->NotifyOrderExtractionWillNotResolve(
+        /*tab_id=*/session_id_.id());
+  }
+
   ResetNavigationState();
 }
 

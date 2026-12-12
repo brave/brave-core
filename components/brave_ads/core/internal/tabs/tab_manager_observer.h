@@ -49,6 +49,11 @@ class TabManagerObserver : public base::CheckedObserver {
   // Invoked when a tab is closed with the given `tab_id`.
   virtual void OnDidCloseTab(int32_t tab_id) {}
 
+  // Invoked when the tab specified by `tab_id` navigates away from, or
+  // closes, a page with an order id/value extraction request that will
+  // now never resolve.
+  virtual void OnTabOrderExtractionWillNotResolve(int32_t tab_id) {}
+
   // Invoked when media starts playing in a tab specified by `tab_id`.
   virtual void OnTabDidStartPlayingMedia(int32_t tab_id) {}
 

@@ -72,6 +72,7 @@ class AdsClientNotifier final {
                                 const GURL& extracted_for_url,
                                 std::optional<std::string> value,
                                 std::optional<std::string> currency);
+  void NotifyOrderExtractionWillNotResolve(int32_t tab_id);
   void NotifyUserGestureEventTriggered(ui::PageTransition page_transition);
   void NotifyUserDidBecomeIdle();
   void NotifyUserDidBecomeActive(base::TimeDelta idle_time,

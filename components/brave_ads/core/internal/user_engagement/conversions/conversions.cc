@@ -6,6 +6,7 @@
 #include "brave/components/brave_ads/core/internal/user_engagement/conversions/conversions.h"
 
 #include <ranges>
+#include <utility>
 
 #include "base/check.h"
 #include "base/containers/flat_map.h"
@@ -190,7 +191,15 @@ void Conversions::CheckForConversions(
         attempted_ad_event_keys_by_tab_id_[tab_id][campaign_id].insert(
             ad_event_key);
     if (did_insert) {
-      Convert(tab_id, ad_event, ad_event_key);
+      if (ShouldDeferConversionForOrderExtraction(tab_id, redirect_chain.back(),
+                                                  campaign_conversion_bucket)) {
+        // Hold the ad event back rather than convert it incomplete; flushed
+        // once `OnTabExtractedOrder` reports the order is ready.
+        deferred_ad_events_by_tab_id_[tab_id].emplace_back(ad_event,
+                                                           ad_event_key);
+      } else {
+        Convert(tab_id, ad_event, ad_event_key);
+      }
 
       did_convert = true;
 
@@ -243,16 +252,28 @@ base::flat_set<AttemptedAdEventKey>* Conversions::FindAttemptedAdEventKeys(
 void Conversions::Convert(int32_t tab_id,
                           const AdEventInfo& ad_event,
                           const AttemptedAdEventKey& ad_event_key) {
-  RecordAdEvent(
-      RebuildAdEvent(ad_event, mojom::ConfirmationType::kConversion,
-                     /*created_at=*/base::Time::Now()),
-      base::BindOnce(&Conversions::ConvertCallback, weak_factory_.GetWeakPtr(),
-                     tab_id, ad_event, ad_event_key));
+  // Some checkout flows only show the order ID/value on an earlier page than
+  // the one that matches the conversion URL pattern, so by this point order
+  // extraction, if requested, has already resolved. Read it once here, not
+  // when `RecordAdEvent` below finishes, since a later extraction on this
+  // same tab could overwrite it first.
+  ExtractedOrderInfo extracted_order;
+  if (const std::optional<TabInfo> tab =
+          TabManager::GetInstance().MaybeGetForId(tab_id)) {
+    extracted_order = tab->extracted_order;
+  }
+
+  RecordAdEvent(RebuildAdEvent(ad_event, mojom::ConfirmationType::kConversion,
+                               /*created_at=*/base::Time::Now()),
+                base::BindOnce(&Conversions::ConvertCallback,
+                               weak_factory_.GetWeakPtr(), tab_id, ad_event,
+                               ad_event_key, std::move(extracted_order)));
 }
 
 void Conversions::ConvertCallback(int32_t tab_id,
                                   const AdEventInfo& ad_event,
                                   const AttemptedAdEventKey& ad_event_key,
+                                  ExtractedOrderInfo extracted_order,
                                   bool success) {
   if (!success) {
     BLOG(0, "Failed to record ad conversion event");
@@ -267,7 +288,9 @@ void Conversions::ConvertCallback(int32_t tab_id,
     return NotifyFailedToConvertAd(ad_event.creative_instance_id);
   }
 
-  const ConversionInfo conversion = BuildConversion(ad_event);
+  ConversionInfo conversion = BuildConversion(ad_event);
+  conversion.extracted_order = std::move(extracted_order);
+
   NotifyDidConvertAd(conversion);
 }
 
@@ -318,7 +341,7 @@ void Conversions::MaybeGetOrderPatternsForCampaignConversionsCallback(
 }
 
 void Conversions::MaybeGetOrderPatternsForAdEventsCallback(
-    int32_t /*tab_id*/,
+    int32_t tab_id,
     const GURL& url,
     std::optional<std::string> detected_language,
     MaybeGetOrderPatternsCallback callback,
@@ -362,7 +385,7 @@ void Conversions::MaybeGetOrderPatternsForAdEventsCallback(
   const std::optional<std::string> language = std::move(detected_language);
 
   // Flattening only runs for a requested field, so the renderer gets empty
-  // patterns, and so skips real extraction work, for the other one.
+  // patterns, and skips real extraction work, for the other one.
   mojom::OrderIdExtractionPatternsInfoPtr order_id_extraction_patterns =
       order_extraction.should_extract_id
           ? ToOrderIdExtractionPatterns(order_extraction_patterns.id, site,
@@ -377,20 +400,176 @@ void Conversions::MaybeGetOrderPatternsForAdEventsCallback(
                 order_extraction.matched_value_page_types, language)
           : mojom::OrderValueExtractionPatternsInfo::New();
 
+  // The tab may have navigated away while the two DB reads above were in
+  // flight; marking pending for a page it is no longer on could never
+  // resolve, since `AdsTabHelper` would reject the patterns as stale too.
+  const std::optional<TabInfo> tab =
+      TabManager::GetInstance().MaybeGetForId(tab_id);
+  if (!tab || tab->redirect_chain.empty() ||
+      tab->redirect_chain.back() != url) {
+    return std::move(callback).Run(
+        /*should_extract_id=*/false,
+        mojom::OrderIdExtractionPatternsInfo::New(),
+        /*should_extract_value=*/false,
+        mojom::OrderValueExtractionPatternsInfo::New());
+  }
+
+  MarkOrderExtractionPending(tab_id, order_extraction.should_extract_id,
+                             order_extraction.should_extract_value);
+
   std::move(callback).Run(order_extraction.should_extract_id,
                           std::move(order_id_extraction_patterns),
                           order_extraction.should_extract_value,
                           std::move(order_value_extraction_patterns));
 }
 
-void Conversions::OnTabDidChange(const TabInfo& tab) {
-  // `TabManager` only calls this for a genuine new navigation, never a
-  // reload, back/forward, or restored tab, so those can never reconvert.
+void Conversions::MarkOrderExtractionPending(int32_t tab_id,
+                                             bool should_extract_id,
+                                             bool should_extract_value) {
+  if (should_extract_id) {
+    tab_ids_awaiting_extracted_order_id_.insert(tab_id);
+  }
+  if (should_extract_value) {
+    tab_ids_awaiting_extracted_order_value_.insert(tab_id);
+  }
+}
+
+bool Conversions::IsOrderExtractionPendingForTab(int32_t tab_id) const {
+  return tab_ids_awaiting_extracted_order_id_.contains(tab_id) ||
+         tab_ids_awaiting_extracted_order_value_.contains(tab_id);
+}
+
+bool Conversions::ShouldDeferConversionForOrderExtraction(
+    int32_t tab_id,
+    const GURL& url,
+    const CampaignConversionList& campaign_conversion_bucket) {
+  if (!url.SchemeIsCryptographic()) {
+    // Extraction is never attempted for a non-HTTPS page, so a deferral
+    // here could never resolve; see
+    // `AdsTabHelper::RequestOrderExtractionPatterns`.
+    return false;
+  }
+
+  // A conversion check that resumes after the tab has already moved past
+  // this page must not mark pending on its behalf -- the page it would be
+  // waiting for is already gone, so convert now with whatever is cached
+  // instead of waiting for an extraction that will never arrive.
+  const std::optional<TabInfo> tab =
+      TabManager::GetInstance().MaybeGetForId(tab_id);
+  if (!tab || tab->redirect_chain.empty() ||
+      tab->redirect_chain.back() != url) {
+    return false;
+  }
+
+  const bool should_extract_id = std::ranges::any_of(
+      campaign_conversion_bucket, &CampaignConversionInfo::should_extract_id);
+  const bool should_extract_value =
+      std::ranges::any_of(campaign_conversion_bucket,
+                          &CampaignConversionInfo::should_extract_value);
+
+  // Checked before marking, so a field that already resolved for this page
+  // -- even before this is the first call to ask about it -- isn't defeated
+  // by this call's own marking below.
+  const bool still_needs_id =
+      should_extract_id &&
+      !tab_ids_with_resolved_extracted_order_id_.contains(tab_id);
+  const bool still_needs_value =
+      should_extract_value &&
+      !tab_ids_with_resolved_extracted_order_value_.contains(tab_id);
+
+  if (still_needs_id || still_needs_value) {
+    MarkOrderExtractionPending(tab_id, still_needs_id, still_needs_value);
+  }
+
+  return still_needs_id || still_needs_value;
+}
+
+void Conversions::FlushDeferredConversionsForTab(int32_t tab_id) {
+  tab_ids_awaiting_extracted_order_id_.erase(tab_id);
+  tab_ids_awaiting_extracted_order_value_.erase(tab_id);
+
+  auto iter = deferred_ad_events_by_tab_id_.find(tab_id);
+  if (iter == deferred_ad_events_by_tab_id_.cend()) {
+    return;
+  }
+
+  std::vector<std::pair<AdEventInfo, AttemptedAdEventKey>> deferred_ad_events =
+      std::move(iter->second);
+  deferred_ad_events_by_tab_id_.erase(iter);
+
+  // Converts with whatever order extraction resolved, if any, by now; see
+  // `OnTabDidChange` and `OnDidCloseTab` for the cases where it never does.
+  for (const auto& [ad_event, ad_event_key] : deferred_ad_events) {
+    Convert(tab_id, ad_event, ad_event_key);
+  }
+}
+
+void Conversions::OnDidOpenNewTab(const TabInfo& tab) {
+  // `TabManager` fires this, not `OnTabDidChange`, for a tab's very first
+  // navigation, e.g. an ad opening straight into a new tab.
+  tab_ids_with_resolved_extracted_order_id_.erase(tab.id);
+  tab_ids_with_resolved_extracted_order_value_.erase(tab.id);
+
+  FlushDeferredConversionsForTab(tab.id);
   MaybeConvert(tab.id, tab.redirect_chain);
+}
+
+void Conversions::OnTabDidChange(const TabInfo& tab) {
+  // A conversion deferred for the page just navigated away from can never
+  // resolve, so flush it best-effort rather than leave it stuck forever.
+  tab_ids_with_resolved_extracted_order_id_.erase(tab.id);
+  tab_ids_with_resolved_extracted_order_value_.erase(tab.id);
+
+  FlushDeferredConversionsForTab(tab.id);
+
+  // `TabManager` only calls this for a genuine new navigation, never a
+  // reload, back/forward, or restored tab; `OnTabOrderExtractionWillNotResolve`
+  // is what catches those instead.
+  MaybeConvert(tab.id, tab.redirect_chain);
+}
+
+void Conversions::OnTabExtractedOrder(
+    const TabInfo& tab,
+    ExtractedOrderFieldType extracted_order_field_type) {
+  switch (extracted_order_field_type) {
+    case ExtractedOrderFieldType::kId: {
+      tab_ids_awaiting_extracted_order_id_.erase(tab.id);
+      tab_ids_with_resolved_extracted_order_id_.insert(tab.id);
+      break;
+    }
+    case ExtractedOrderFieldType::kValue: {
+      tab_ids_awaiting_extracted_order_value_.erase(tab.id);
+      tab_ids_with_resolved_extracted_order_value_.insert(tab.id);
+      break;
+    }
+  }
+
+  if (IsOrderExtractionPendingForTab(tab.id)) {
+    // Still waiting on the other field.
+    return;
+  }
+
+  FlushDeferredConversionsForTab(tab.id);
+}
+
+void Conversions::OnTabOrderExtractionWillNotResolve(int32_t tab_id) {
+  // A reload or back/forward navigation abandons the page an outstanding
+  // extraction was for, without `OnTabDidChange` ever firing for it; this
+  // is the only other point that can report it will never resolve.
+  tab_ids_with_resolved_extracted_order_id_.erase(tab_id);
+  tab_ids_with_resolved_extracted_order_value_.erase(tab_id);
+
+  FlushDeferredConversionsForTab(tab_id);
 }
 
 void Conversions::OnDidCloseTab(int32_t tab_id) {
   attempted_ad_event_keys_by_tab_id_.erase(tab_id);
+  tab_ids_with_resolved_extracted_order_id_.erase(tab_id);
+  tab_ids_with_resolved_extracted_order_value_.erase(tab_id);
+
+  // A conversion deferred for the closed tab can never resolve either, so
+  // flush it best-effort the same as `OnTabDidChange` rather than drop it.
+  FlushDeferredConversionsForTab(tab_id);
 }
 
 }  // namespace brave_ads
