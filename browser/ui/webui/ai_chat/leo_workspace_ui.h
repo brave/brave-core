@@ -43,9 +43,6 @@ class LeoWorkspaceUIConfig : public content::WebUIConfig {
       content::WebUI* web_ui,
       const GURL& url) override;
   void RegisterURLDataSource(content::BrowserContext* browser_context) override;
-  // The viewer's files are served by a service worker, so navigations to this
-  // host must reach it rather than taking the WebUI shortcut.
-  bool ShouldInterceptNavigationsWithServiceWorker() override;
 };
 
 // Hidden, headless Untrusted WebUI that hosts the Leo "workspace" tools. The
