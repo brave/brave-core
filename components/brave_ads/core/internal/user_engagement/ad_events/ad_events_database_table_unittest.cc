@@ -55,6 +55,30 @@ TEST_F(BraveAdsAdEventsDatabaseTableTest, RecordEvent) {
   EXPECT_THAT(ad_events, ::testing::ElementsAre(ad_event));
 }
 
+TEST_F(BraveAdsAdEventsDatabaseTableTest,
+       RecordEventPersistsHasOrderIdAndHasOrderValue) {
+  // Arrange
+  const NotificationAdInfo ad =
+      test::BuildNotificationAd(/*use_random_uuids=*/true);
+  AdEventInfo ad_event = BuildAdEvent(ad, mojom::ConfirmationType::kConversion,
+                                      /*created_at=*/test::Now());
+  ad_event.has_order_id = true;
+  ad_event.has_order_value = true;
+
+  base::MockCallback<ResultCallback> record_ad_event_callback;
+  EXPECT_CALL(record_ad_event_callback, Run(/*success=*/true));
+
+  // Act
+  database_table_.RecordEvent(ad_event, record_ad_event_callback.Get());
+
+  // Assert
+  base::test::TestFuture<bool, AdEventList> test_future;
+  test::GetAll(test_future.GetCallback<bool, const AdEventList&>());
+  const auto [success, ad_events] = test_future.Take();
+  EXPECT_TRUE(success);
+  EXPECT_THAT(ad_events, ::testing::ElementsAre(ad_event));
+}
+
 TEST_F(BraveAdsAdEventsDatabaseTableTest, IsFirstTime) {
   // Arrange
   AdvanceClockTo(test::TimeFromUTCString("Tue, 19 Mar 2024 05:35"));

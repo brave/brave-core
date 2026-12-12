@@ -38,8 +38,8 @@ TEST_F(BraveAdsConversionsNotificationAdTest,
   base::RunLoop run_loop;
   VerifyOnDidConvertAdExpectation(ad, ConversionActionType::kViewThrough,
                                   run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
   run_loop.Run();
 }
 
@@ -58,8 +58,8 @@ TEST_F(BraveAdsConversionsNotificationAdTest,
 
   // Act & Assert
   VerifyOnDidNotConvertAdExpectation();
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
 }
 
 TEST_F(BraveAdsConversionsNotificationAdTest,
@@ -78,8 +78,8 @@ TEST_F(BraveAdsConversionsNotificationAdTest,
 
   // Act & Assert
   VerifyOnDidNotConvertAdExpectation();
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
 }
 
 TEST_F(BraveAdsConversionsNotificationAdTest,
@@ -98,8 +98,8 @@ TEST_F(BraveAdsConversionsNotificationAdTest,
   base::RunLoop run_loop;
   VerifyOnDidConvertAdExpectation(ad, ConversionActionType::kClickThrough,
                                   run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
   run_loop.Run();
 }
 
@@ -119,8 +119,8 @@ TEST_F(BraveAdsConversionsNotificationAdTest,
 
   // Act & Assert
   VerifyOnDidNotConvertAdExpectation();
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
 }
 
 TEST_F(BraveAdsConversionsNotificationAdTest,
@@ -139,8 +139,8 @@ TEST_F(BraveAdsConversionsNotificationAdTest,
 
   // Act & Assert
   VerifyOnDidNotConvertAdExpectation();
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
 }
 
 }  // namespace brave_ads

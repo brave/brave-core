@@ -64,7 +64,9 @@ void GetAll(database::table::GetAdEventsCallback callback) {
         advertiser_id,
         segment,
         target_url,
-        created_at
+        created_at,
+        has_order_id,
+        has_order_value
       FROM
         ad_events)";
   mojom_db_action->bind_column_types = {
@@ -77,7 +79,9 @@ void GetAll(database::table::GetAdEventsCallback callback) {
       mojom::DBBindColumnType::kString,  // advertiser_id
       mojom::DBBindColumnType::kString,  // segment
       mojom::DBBindColumnType::kString,  // target_url
-      mojom::DBBindColumnType::kTime     // created_at
+      mojom::DBBindColumnType::kTime,    // created_at
+      mojom::DBBindColumnType::kBool,    // has_order_id
+      mojom::DBBindColumnType::kBool     // has_order_value
   };
   mojom_db_transaction->actions.push_back(std::move(mojom_db_action));
 

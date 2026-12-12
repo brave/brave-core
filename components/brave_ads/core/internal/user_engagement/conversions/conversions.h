@@ -9,7 +9,6 @@
 #include <cstdint>
 #include <optional>
 #include <string>
-#include <utility>
 #include <vector>
 
 #include "base/containers/flat_map.h"
@@ -27,6 +26,7 @@
 #include "brave/components/brave_ads/core/internal/user_engagement/ad_events/ad_event_info.h"
 #include "brave/components/brave_ads/core/internal/user_engagement/ad_events/ad_events_database_table.h"
 #include "brave/components/brave_ads/core/internal/user_engagement/conversions/attempted_ad_event_key.h"
+#include "brave/components/brave_ads/core/internal/user_engagement/conversions/conversion_attempt_info.h"
 #include "brave/components/brave_ads/core/mojom/brave_ads.mojom-forward.h"
 
 class GURL;
@@ -97,6 +97,28 @@ class Conversions final : public TabManagerObserver {
                            const CampaignConversionList& campaign_conversions,
                            const AdEventList& ad_events);
 
+  // `kSkipped` means the cap, allow-list, or observation window rejected
+  // `ad_event` before it was even attempted, so an older ad event for the
+  // same campaign still gets a chance; the other two values both mean this
+  // campaign's most recent qualifying ad event has been resolved, whether
+  // newly converted or already attempted.
+  enum class AdEventConversionResult {
+    kSkipped,
+    kAlreadyAttempted,
+    kConverted,
+  };
+
+  // Converts or defers `ad_event` for `campaign_id` if it is still within
+  // the cap and allowed to convert.
+  AdEventConversionResult MaybeConvertAdEvent(
+      int32_t tab_id,
+      const std::vector<GURL>& redirect_chain,
+      const AdEventInfo& ad_event,
+      const std::string& campaign_id,
+      const CampaignConversionList& campaign_conversion_bucket,
+      size_t campaign_conversion_cap,
+      CampaignConversionCountMap& campaign_conversion_counts);
+
   void MaybeGetOrderPatternsForCampaignConversionsCallback(
       int32_t tab_id,
       const GURL& url,
@@ -119,21 +141,16 @@ class Conversions final : public TabManagerObserver {
                                   bool should_extract_id,
                                   bool should_extract_value);
 
-  // Whether `tab_id` has an order id or value extraction still in flight.
-  bool IsOrderExtractionPendingForTab(int32_t tab_id) const;
+  // Whether `tab_id` must wait for a still-unresolved order id/value
+  // before converting, rather than racing ahead of that request.
+  bool ShouldDeferConversionForOrderExtraction(int32_t tab_id,
+                                               const GURL& url,
+                                               bool should_extract_id,
+                                               bool should_extract_value);
 
-  // Whether a newly-qualifying ad event for `tab_id` must wait rather than
-  // convert now, because `campaign_conversion_bucket` requests an order id
-  // or value that hasn't resolved yet. Marks `tab_id` as awaiting it, so a
-  // conversion can never race ahead of that request becoming known.
-  bool ShouldDeferConversionForOrderExtraction(
-      int32_t tab_id,
-      const GURL& url,
-      const CampaignConversionList& campaign_conversion_bucket);
-
-  // Notifies any conversion deferred for `tab_id`, whether its order
-  // extraction fully resolved or the tab navigated away or closed without
-  // resolving.
+  // Converts every conversion deferred for `tab_id` whose own requested
+  // field is no longer in the pending sets below; the caller decides how
+  // much that releases by clearing one field or both beforehand.
   void FlushDeferredConversionsForTab(int32_t tab_id);
 
   // Prunes attempted ad events for campaigns the tab no longer matches, so
@@ -146,12 +163,11 @@ class Conversions final : public TabManagerObserver {
       int32_t tab_id,
       const std::string& campaign_id);
 
-  void Convert(int32_t tab_id,
-               const AdEventInfo& ad_event,
-               const AttemptedAdEventKey& ad_event_key);
+  // Reads `conversion_attempt`'s own extraction request once here, so the
+  // attached order reflects what was true now, not at the async write.
+  void Convert(int32_t tab_id, ConversionAttemptInfo conversion_attempt);
   void ConvertCallback(int32_t tab_id,
-                       const AdEventInfo& ad_event,
-                       const AttemptedAdEventKey& ad_event_key,
+                       const ConversionAttemptInfo& conversion_attempt,
                        ExtractedOrderInfo extracted_order,
                        bool success);
 
@@ -188,10 +204,7 @@ class Conversions final : public TabManagerObserver {
   base::flat_set<int32_t> tab_ids_with_resolved_extracted_order_id_;
   base::flat_set<int32_t> tab_ids_with_resolved_extracted_order_value_;
 
-  // An ad event eligible to convert, held back only because its tab's order
-  // extraction was still pending when it was matched.
-  base::flat_map</*tab_id*/ int32_t,
-                 std::vector<std::pair<AdEventInfo, AttemptedAdEventKey>>>
+  base::flat_map</*tab_id*/ int32_t, std::vector<ConversionAttemptInfo>>
       deferred_ad_events_by_tab_id_;
 
   const database::table::CampaignConversions
