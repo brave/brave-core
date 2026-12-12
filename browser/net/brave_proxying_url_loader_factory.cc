@@ -356,8 +356,8 @@ void BraveProxyingURLLoaderFactory<T>::InProgressRequest::SetPriority(
 template <template <typename> class T>
 void BraveProxyingURLLoaderFactory<T>::InProgressRequest::OnReceiveEarlyHints(
     network::mojom::EarlyHintsPtr early_hints) {
-  // Drop Early Hints: Chromium's preloads and preconnects bypass Shields.
-  // Keep them disabled until they can use the applicable Shields settings.
+  // Keep Early Hints disabled pending review of speculative-request handling,
+  // including filtering, extension interception, and redirect security.
 }
 
 template <template <typename> class T>
