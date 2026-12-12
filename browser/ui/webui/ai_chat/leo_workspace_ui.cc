@@ -11,8 +11,6 @@
 
 #include "base/check.h"
 #include "base/feature_list.h"
-#include "base/functional/bind.h"
-#include "base/logging.h"
 #include "base/strings/strcat.h"
 #include "brave/browser/ui/webui/ai_chat/leo_workspace_page_handler.h"
 #include "brave/components/ai_chat/core/browser/utils.h"
@@ -24,18 +22,12 @@
 #include "components/grit/brave_components_resources.h"
 #include "components/user_prefs/user_prefs.h"
 #include "content/public/browser/browser_context.h"
-#include "content/public/browser/global_routing_id.h"
-#include "content/public/browser/service_worker_context.h"
-#include "content/public/browser/storage_partition.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui.h"
 #include "content/public/browser/web_ui_data_source.h"
 #include "content/public/common/url_constants.h"
 #include "printing/buildflags/buildflags.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
-#include "third_party/blink/public/common/service_worker/service_worker_status_code.h"
-#include "third_party/blink/public/common/storage_key/storage_key.h"
-#include "third_party/blink/public/mojom/service_worker/service_worker_registration_options.mojom.h"
 #include "ui/webui/webui_util.h"
 #include "url/gurl.h"
 #include "url/origin.h"
@@ -45,15 +37,13 @@ namespace ai_chat {
 
 namespace {
 
-constexpr char kViewerServiceWorkerScript[] = "leo_workspace_view_sw.bundle.js";
-
 std::string UntrustedOrigin(std::string_view host) {
   return base::StrCat(
       {content::kChromeUIUntrustedScheme, url::kStandardSchemeSeparator, host});
 }
 
 // Creates a data source with restrictive baseline CSPs. Callers should override
-// frame-src, frame-ancestors, and worker-src as needed for their use case.
+// frame-src and frame-ancestors as needed for their use case.
 content::WebUIDataSource* CreateAndAddDataSource(
     content::BrowserContext* browser_context,
     std::string_view host,
@@ -99,8 +89,7 @@ void CreateAndAddViewerDataSource(content::BrowserContext* browser_context,
   // Viewer-specific CSP overrides: allow 'unsafe-inline' styles for dynamic
   // content, allow framing itself for file display, allow being framed by
   // workspace, the AI Chat page and its conversation frame (frame-ancestors is
-  // checked against every ancestor, and the workspace is framed by either),
-  // and allow service worker.
+  // checked against every ancestor, and the workspace is framed by either).
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::StyleSrc,
       "style-src 'self' 'unsafe-inline' chrome-untrusted://resources;");
@@ -111,8 +100,6 @@ void CreateAndAddViewerDataSource(content::BrowserContext* browser_context,
       absl::StrFormat("frame-ancestors %s %s %s;",
                       UntrustedOrigin(workspace_host), kAIChatUIURL,
                       kAIChatUntrustedConversationUIURL));
-  source->OverrideContentSecurityPolicy(
-      network::mojom::CSPDirectiveName::WorkerSrc, "worker-src 'self';");
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::ImgSrc, "img-src 'self';");
   source->OverrideContentSecurityPolicy(
@@ -144,38 +131,6 @@ void CreateAndAddWorkspaceDataSource(content::BrowserContext* browser_context,
       network::mojom::CSPDirectiveName::FrameAncestors,
       absl::StrFormat("frame-ancestors %s %s;", kAIChatUIURL,
                       kAIChatUntrustedConversationUIURL));
-}
-
-// Registers the service worker from the browser since chrome-untrusted://
-// origins cannot call navigator.serviceWorker.register().
-void RegisterViewerServiceWorker(content::BrowserContext* browser_context,
-                                 const GURL& viewer_url) {
-  content::ServiceWorkerContext* service_worker_context =
-      browser_context->GetStoragePartitionForUrl(viewer_url)
-          ->GetServiceWorkerContext();
-  if (!service_worker_context) {
-    return;
-  }
-
-  const blink::StorageKey storage_key =
-      blink::StorageKey::CreateFirstParty(url::Origin::Create(viewer_url));
-
-  blink::mojom::ServiceWorkerRegistrationOptions options(
-      viewer_url, blink::mojom::ScriptType::kModule,
-      blink::mojom::ServiceWorkerUpdateViaCache::kNone);
-  service_worker_context->RegisterServiceWorker(
-      viewer_url.Resolve(kViewerServiceWorkerScript), storage_key, options,
-      content::GlobalRenderFrameHostId(),
-      base::BindOnce(
-          [](const GURL& viewer_url, blink::ServiceWorkerStatusCode status) {
-            if (status != blink::ServiceWorkerStatusCode::kOk) {
-              LOG(ERROR) << "Leo workspace viewer service worker registration "
-                            "failed for "
-                         << viewer_url << ": "
-                         << blink::ServiceWorkerStatusToString(status);
-            }
-          },
-          viewer_url));
 }
 
 }  // namespace
@@ -218,10 +173,6 @@ LeoWorkspaceUIConfig::~LeoWorkspaceUIConfig() = default;
 void LeoWorkspaceUIConfig::RegisterURLDataSource(
     content::BrowserContext* browser_context) {}
 
-bool LeoWorkspaceUIConfig::ShouldInterceptNavigationsWithServiceWorker() {
-  return true;
-}
-
 LeoWorkspaceUI::LeoWorkspaceUI(content::WebUI* web_ui, const GURL& url)
     : ui::UntrustedWebUIController(web_ui) {
   CHECK(IsAIChatLeoWorkspaceHost(url.host()));
@@ -249,7 +200,6 @@ LeoWorkspaceViewUI::LeoWorkspaceViewUI(content::WebUI* web_ui, const GURL& url)
   const std::string_view workspace_host = url.host().substr(
       std::string_view(kAIChatLeoWorkspaceViewUIHostPrefix).size());
   CreateAndAddViewerDataSource(browser_context, viewer_url, workspace_host);
-  RegisterViewerServiceWorker(browser_context, viewer_url);
 }
 
 LeoWorkspaceViewUI::~LeoWorkspaceViewUI() = default;
