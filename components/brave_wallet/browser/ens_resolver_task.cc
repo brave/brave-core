@@ -6,6 +6,7 @@
 #include "brave/components/brave_wallet/browser/ens_resolver_task.h"
 
 #include <optional>
+#include <string_view>
 #include <utility>
 
 #include "base/check.h"
@@ -70,7 +71,10 @@ EnsResolverTaskError ParseErrorResult(const base::Value& json_value) {
   return task_error;
 }
 
-EthAddress GetUniversalResolverAddress() {
+EthAddress GetUniversalResolverAddress(std::string_view domain) {
+  if (base::EndsWith(domain, ".asi", base::CompareCase::INSENSITIVE_ASCII)) {
+    return *EthAddress::From0xHex(kAsiUniversalResolverAddress);
+  }
   return *EthAddress::From0xHex(kEnsUniversalResolverAddress);
 }
 
@@ -307,7 +311,8 @@ void EnsResolverTask::FetchOffchainData() {
 
   // Sender must match called contract per
   // https://eips.ethereum.org/EIPS/eip-3668#client-lookup-protocol #5.
-  if (*(offchain_lookup_data_->sender) != GetUniversalResolverAddress()) {
+  if (*(offchain_lookup_data_->sender) !=
+      GetUniversalResolverAddress(domain_)) {
     valid_sender = false;
   }
 
@@ -387,7 +392,8 @@ void EnsResolverTask::FetchOffchainCallback() {
 
 void EnsResolverTask::CallUniversalResolver(eth_abi::Span call) {
   RequestInternal(
-      eth::GetCallPayload(GetUniversalResolverAddress().ToHex(), ToHex(call)),
+      eth::GetCallPayload(GetUniversalResolverAddress(domain_).ToHex(),
+                          ToHex(call)),
       base::BindOnce(&EnsResolverTask::OnCallUniversalResolverDone,
                      weak_ptr_factory_.GetWeakPtr()));
 }

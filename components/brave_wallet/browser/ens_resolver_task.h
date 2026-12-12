@@ -29,6 +29,14 @@ namespace brave_wallet {
 inline constexpr char kEnsUniversalResolverAddress[] =
     "0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe";
 
+// `.asi` names (https://asinames.xyz) live in their own ENS v1 fork on
+// Ethereum mainnet, with a separate registry and Universal Resolver that
+// implements the same `resolve(bytes,bytes)` interface. Names ending in `.asi`
+// are resolved through it instead of the ENS Universal Resolver.
+// https://etherscan.io/address/0x862F5eca96515B9F53768800f03509987bf0caCA
+inline constexpr char kAsiUniversalResolverAddress[] =
+    "0x862F5eca96515B9F53768800f03509987bf0caCA";
+
 // Selector for `OffchainLookup(address,string[],bytes,bytes4,bytes)`
 inline constexpr uint8_t kOffchainLookupSelector[] = {0x55, 0x6f, 0x18, 0x30};
 
