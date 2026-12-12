@@ -21,7 +21,7 @@ constexpr std::string_view kAttributeNameKey = "attributeName";
 constexpr std::string_view kPatternKey = "pattern";
 constexpr std::string_view kValidationKey = "validation";
 
-bool IsCompilableRegex(const std::string& pattern) {
+bool IsCompilableRegex(std::string_view pattern) {
   const re2::RE2 regex(pattern, re2::RE2::Quiet);
   return regex.ok();
 }
@@ -41,15 +41,15 @@ std::optional<OrderExtractionPageType> MaybeParsePageType(
 
 std::optional<OrderExtractionSelectorInfo> MaybeParseSelector(
     const base::DictValue& dict) {
-  const std::string* const selector = dict.FindString(kSelectorKey);
+  std::optional<std::string_view> selector = dict.FindStr(kSelectorKey);
   if (!selector || selector->empty()) {
     return std::nullopt;
   }
 
   OrderExtractionSelectorInfo order_extraction_selector;
   order_extraction_selector.selector = *selector;
-  if (const std::string* const attribute_name =
-          dict.FindString(kAttributeNameKey)) {
+  if (std::optional<std::string_view> attribute_name =
+          dict.FindStr(kAttributeNameKey)) {
     // An empty attribute name can never match any element's attribute, so
     // it is rejected outright rather than silently never matching.
     if (attribute_name->empty()) {
@@ -57,7 +57,7 @@ std::optional<OrderExtractionSelectorInfo> MaybeParseSelector(
     }
     order_extraction_selector.attribute_name = *attribute_name;
   }
-  if (const std::string* const pattern = dict.FindString(kPatternKey)) {
+  if (std::optional<std::string_view> pattern = dict.FindStr(kPatternKey)) {
     // An empty or non-compiling pattern is rejected, the same as an invalid
     // `validation.pattern`.
     if (pattern->empty() || !IsCompilableRegex(*pattern)) {
@@ -67,8 +67,8 @@ std::optional<OrderExtractionSelectorInfo> MaybeParseSelector(
   }
   if (const base::DictValue* const validation_dict =
           dict.FindDict(kValidationKey)) {
-    if (const std::string* const validation_pattern =
-            validation_dict->FindString(kPatternKey)) {
+    if (std::optional<std::string_view> validation_pattern =
+            validation_dict->FindStr(kPatternKey)) {
       // An empty or non-compiling validation `pattern` rejects the whole
       // update, the same as an invalid extraction `pattern` does.
       if (validation_pattern->empty() ||
@@ -140,11 +140,11 @@ std::optional<int> MaybeParseNonNegativeInt(const base::Value& value) {
 
 std::optional<std::string> MaybeParseValidationPattern(
     const base::Value& value) {
-  const std::string* const pattern = value.GetIfString();
+  std::optional<std::string_view> pattern = value.GetIfStr();
   if (!pattern || pattern->empty() || !IsCompilableRegex(*pattern)) {
     return std::nullopt;
   }
-  return *pattern;
+  return std::string(*pattern);
 }
 
 std::optional<base::flat_map<std::string, std::string>>
@@ -156,7 +156,7 @@ MaybeParseCompiledRegexes(const base::Value& value) {
 
   base::flat_map<std::string, std::string> regexes;
   for (const auto [language_code, entry_value] : *regex_dict) {
-    const std::string* const pattern = entry_value.GetIfString();
+    std::optional<std::string_view> pattern = entry_value.GetIfStr();
     if (!pattern || pattern->empty()) {
       // Unlike a pattern that fails to compile below, a non-string or empty
       // entry is malformed content, so it rejects the whole map.

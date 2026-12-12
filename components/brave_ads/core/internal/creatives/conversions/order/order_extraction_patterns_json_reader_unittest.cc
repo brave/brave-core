@@ -403,6 +403,11 @@ TEST(BraveAdsOrderExtractionPatternsJsonReaderTest,
   // Arrange
   const base::DictValue dict = base::test::ParseJsonDict(R"JSON(
     {
+      "id": {
+        "validation": {
+          "defaultPattern": "^[A-Za-z0-9]{8}$"
+        }
+      },
       "sites": {
         "bar.example": {
           "id": {
@@ -426,6 +431,11 @@ TEST(BraveAdsOrderExtractionPatternsJsonReaderTest,
   // Arrange
   const base::DictValue dict = base::test::ParseJsonDict(R"JSON(
     {
+      "id": {
+        "validation": {
+          "defaultPattern": "^[A-Za-z0-9]{8}$"
+        }
+      },
       "sites": {
         "bar.example": {
           "id": {

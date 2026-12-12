@@ -5,6 +5,7 @@
 
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/order_extraction_patterns_json_reader.h"
 
+#include <optional>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -280,6 +281,7 @@ bool ParseSiteIdValidationPatternOverride(
   id_patterns.validation_pattern_overrides[site] = std::move(*pattern);
   return true;
 }
+
 bool ParseSiteIdSearchBoundOverrides(
     const base::DictValue& id_dict,
     const std::string& site,
