@@ -330,6 +330,11 @@ void MigrateObsoleteBraveLocalStatePrefsAfterChromium(
   local_state->ClearPref(kDefaultBrowserPromptEnabled);
 #endif
 
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_ANDROID)
+  // Added 12/2026
+  local_state->ClearPref(kDayZeroExperimentTargetInstall);
+#endif
+
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
   // Added 09/2024
   brave_vpn::MigrateLocalStatePrefs(local_state);

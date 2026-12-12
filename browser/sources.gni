@@ -778,8 +778,9 @@ if (is_win || is_mac || is_android) {
   brave_chrome_browser_deps += [ "//brave/browser/enterprise" ]
 }
 
-if (is_win || is_android) {
-  brave_chrome_browser_deps += [ "//brave/browser/day_zero_browser_ui_expt" ]
+if (is_android) {
+  brave_chrome_browser_deps +=
+      [ "//brave/browser/new_user_features:android_helper" ]
 }
 
 if (is_mac) {

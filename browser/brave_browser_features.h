@@ -30,6 +30,10 @@ BASE_DECLARE_FEATURE(kBraveCustomSearchEngines);
 BASE_DECLARE_FEATURE(kBraveAndroidTabGroupsSettings);
 BASE_DECLARE_FEATURE(kBraveAndroidMergeInstallPwaAndCreateShortcut);
 BASE_DECLARE_FEATURE(kBraveAndroidExtensions);
+BASE_DECLARE_FEATURE(kQuickSearchLite);
+BASE_DECLARE_FEATURE(kQuickSearchControlParam);
+BASE_DECLARE_FEATURE(kOnboardingCustomizeStepLeft);
+BASE_DECLARE_FEATURE(kOnboardingCustomizeStepRight);
 #endif  // BUILDFLAG(IS_ANDROID)
 
 extern const base::FeatureParam<std::string> kBraveDayZeroExperimentVariant;
@@ -37,6 +41,9 @@ extern const base::FeatureParam<std::string> kBraveDayZeroExperimentVariant;
 #if BUILDFLAG(IS_ANDROID)
 extern const base::FeatureParam<std::string>
     kBraveFreshNtpAfterIdleExperimentVariant;
+extern const base::FeatureParam<bool> kQuickSearchLiteNewUserOnly;
+extern const base::FeatureParam<bool> kOnboardingCustomizeStepLeftNewUserOnly;
+extern const base::FeatureParam<bool> kOnboardingCustomizeStepRightNewUserOnly;
 #endif  // BUILDFLAG(IS_ANDROID)
 
 }  // namespace features

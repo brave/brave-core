@@ -16,11 +16,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
-import static org.chromium.chrome.browser.day_zero.DayZeroHelper.DAY_ZERO_DEFAULT_VARIANT;
-import static org.chromium.chrome.browser.day_zero.DayZeroHelper.DAY_ZERO_VARIANT_X;
-import static org.chromium.chrome.browser.day_zero.DayZeroHelper.DAY_ZERO_VARIANT_Y;
-import static org.chromium.chrome.browser.day_zero.DayZeroHelper.DAY_ZERO_VARIANT_Z;
-
 import android.text.SpannableString;
 import android.view.ContextThemeWrapper;
 import android.view.View;
@@ -40,6 +35,7 @@ import org.robolectric.annotation.Config;
 
 import org.chromium.base.test.BaseRobolectricTestRunner;
 import org.chromium.brave.browser.firstrun.R;
+import org.chromium.chrome.browser.firstrun.OnboardingStepAdapter.CustomizeButtonPosition;
 
 /** Unit tests for {@link OnboardingStepAdapter}. */
 @RunWith(BaseRobolectricTestRunner.class)
@@ -69,13 +65,18 @@ public class OnboardingStepAdapterTest {
     }
 
     private OnboardingStepAdapter createAdapter() {
-        return createAdapter(DAY_ZERO_DEFAULT_VARIANT, false);
+        return createAdapter(CustomizeButtonPosition.NONE, false);
     }
 
     private OnboardingStepAdapter createAdapter(
-            final String dayZeroVariant, final boolean skipMakeBraveBetter) {
+            final @CustomizeButtonPosition int customizeButtonPosition,
+            final boolean skipMakeBraveBetter) {
         return new OnboardingStepAdapter(
-                mWdpLearnMore, dayZeroVariant, skipMakeBraveBetter, mPageBounceAnimator, mListener);
+                mWdpLearnMore,
+                customizeButtonPosition,
+                skipMakeBraveBetter,
+                mPageBounceAnimator,
+                mListener);
     }
 
     private OnboardingStepAdapter.OnboardingBaseViewHolder createViewHolder(
@@ -135,7 +136,7 @@ public class OnboardingStepAdapterTest {
 
     @Test
     public void testBlockInterruptionsDismissesWhenMakeBraveBetterSkipped() {
-        OnboardingStepAdapter adapter = createAdapter(DAY_ZERO_DEFAULT_VARIANT, true);
+        OnboardingStepAdapter adapter = createAdapter(CustomizeButtonPosition.NONE, true);
 
         assertEquals(TOTAL_STEPS - 1, adapter.getItemCount());
 
@@ -149,8 +150,8 @@ public class OnboardingStepAdapterTest {
     }
 
     @Test
-    public void testCustomizeStepVariant() {
-        OnboardingStepAdapter adapter = createAdapter(DAY_ZERO_VARIANT_Y, false);
+    public void testCustomizeStepRight() {
+        OnboardingStepAdapter adapter = createAdapter(CustomizeButtonPosition.RIGHT, false);
 
         assertEquals(TOTAL_STEPS + 1, adapter.getItemCount());
         assertEquals(R.layout.customize_brave, adapter.getItemViewType(CUSTOMIZE_BRAVE));
@@ -164,24 +165,24 @@ public class OnboardingStepAdapterTest {
     }
 
     @Test
-    public void testCustomizeStepVariantZ() {
-        OnboardingStepAdapter adapter = createAdapter(DAY_ZERO_VARIANT_Z, false);
+    public void testCustomizeStepLeft() {
+        OnboardingStepAdapter adapter = createAdapter(CustomizeButtonPosition.LEFT, false);
 
         assertEquals(TOTAL_STEPS + 1, adapter.getItemCount());
         assertEquals(R.layout.customize_brave, adapter.getItemViewType(CUSTOMIZE_BRAVE));
     }
 
     @Test
-    public void testNoCustomizeStepVariantX() {
-        OnboardingStepAdapter adapter = createAdapter(DAY_ZERO_VARIANT_X, false);
+    public void testNoCustomizeStep() {
+        OnboardingStepAdapter adapter = createAdapter(CustomizeButtonPosition.NONE, false);
 
         assertEquals(TOTAL_STEPS, adapter.getItemCount());
         assertEquals(R.layout.make_brave_better, adapter.getItemViewType(MAKE_BRAVE_BETTER));
     }
 
     @Test
-    public void testCustomizeStepVariantWithMakeBraveBetterSkipped() {
-        OnboardingStepAdapter adapter = createAdapter(DAY_ZERO_VARIANT_Y, true);
+    public void testCustomizeStepWithMakeBraveBetterSkipped() {
+        OnboardingStepAdapter adapter = createAdapter(CustomizeButtonPosition.RIGHT, true);
 
         assertEquals(TOTAL_STEPS, adapter.getItemCount());
         assertEquals(R.layout.customize_brave, adapter.getItemViewType(CUSTOMIZE_BRAVE));
@@ -196,8 +197,8 @@ public class OnboardingStepAdapterTest {
     }
 
     @Test
-    public void testCustomizeBraveButtonsVariantZ() {
-        OnboardingStepAdapter adapter = createAdapter(DAY_ZERO_VARIANT_Z, false);
+    public void testCustomizeBraveButtonsLeft() {
+        OnboardingStepAdapter adapter = createAdapter(CustomizeButtonPosition.LEFT, false);
 
         OnboardingStepAdapter.OnboardingBaseViewHolder holder =
                 createViewHolder(adapter, CUSTOMIZE_BRAVE);
@@ -224,8 +225,8 @@ public class OnboardingStepAdapterTest {
     }
 
     @Test
-    public void testCustomizeBraveButtonsVariantY() {
-        OnboardingStepAdapter adapter = createAdapter(DAY_ZERO_VARIANT_Y, false);
+    public void testCustomizeBraveButtonsRight() {
+        OnboardingStepAdapter adapter = createAdapter(CustomizeButtonPosition.RIGHT, false);
 
         OnboardingStepAdapter.OnboardingBaseViewHolder holder =
                 createViewHolder(adapter, CUSTOMIZE_BRAVE);
@@ -253,7 +254,7 @@ public class OnboardingStepAdapterTest {
 
     @Test
     public void testCustomizeBraveUseDefaultsDismissesWhenMakeBraveBetterSkipped() {
-        OnboardingStepAdapter adapter = createAdapter(DAY_ZERO_VARIANT_Z, true);
+        OnboardingStepAdapter adapter = createAdapter(CustomizeButtonPosition.LEFT, true);
 
         OnboardingStepAdapter.OnboardingBaseViewHolder holder =
                 createViewHolder(adapter, CUSTOMIZE_BRAVE);
@@ -268,10 +269,13 @@ public class OnboardingStepAdapterTest {
     public void testPositionAfterCustomizeStep() {
         assertEquals(
                 CUSTOMIZE_BRAVE + 1,
-                createAdapter(DAY_ZERO_VARIANT_Y, false).getPositionAfterCustomizeStep());
+                createAdapter(CustomizeButtonPosition.RIGHT, false)
+                        .getPositionAfterCustomizeStep());
 
         // The customize step is the last one when Make Brave better is skipped.
-        assertEquals(-1, createAdapter(DAY_ZERO_VARIANT_Z, true).getPositionAfterCustomizeStep());
+        assertEquals(
+                -1,
+                createAdapter(CustomizeButtonPosition.LEFT, true).getPositionAfterCustomizeStep());
     }
 
     @Test
@@ -286,7 +290,7 @@ public class OnboardingStepAdapterTest {
 
     @Test
     public void testSkippedMakeBraveBetterChangeDoesNotNotify() {
-        OnboardingStepAdapter adapter = createAdapter(DAY_ZERO_DEFAULT_VARIANT, true);
+        OnboardingStepAdapter adapter = createAdapter(CustomizeButtonPosition.NONE, true);
         RecyclerView.AdapterDataObserver observer = mock(RecyclerView.AdapterDataObserver.class);
         adapter.registerAdapterDataObserver(observer);
 
