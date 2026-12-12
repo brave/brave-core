@@ -37,3 +37,24 @@ substitutions:
             WebSocketOptions options,
             int process_id,
             const url::Origin& initiator_origin);
+
+  - description: |
+      Declare `ContentBrowserClient::OnNavigationCreated()`.
+
+      Called at the end of the `NavigationRequest` constructor, while the
+      frame's current document is still the one that was current when the
+      navigation was created. `DidStartNavigation` can come after an
+      asynchronous beforeunload, during which another navigation can commit a
+      different document in the frame, or the document can be unloaded. Brave
+      uses this to record the Shields settings opener value for the navigation.
+      The default implementation in
+      `brave/chromium_src/content/public/browser/content_browser_client.cc`
+      does nothing.
+    add_to_public:
+      class_name: ContentBrowserClient
+      code: |-
+
+        // Called when `navigation` is created. `current_frame_host` is the
+        // navigating frame's current RenderFrameHost at that time.
+        virtual void OnNavigationCreated(NavigationHandle& navigation,
+                                         RenderFrameHost& current_frame_host);

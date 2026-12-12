@@ -1597,6 +1597,13 @@ void BraveContentBrowserClient::CreateWebSocketWithFrameId(
   }
 }
 
+void BraveContentBrowserClient::OnNavigationCreated(
+    content::NavigationHandle& navigation,
+    content::RenderFrameHost& current_frame_host) {
+  brave_shields::BraveShieldsWebContentsObserver::OnNavigationCreated(
+      navigation, current_frame_host);
+}
+
 void BraveContentBrowserClient::MaybeHideReferrer(
     content::BrowserContext* browser_context,
     const GURL& request_url,

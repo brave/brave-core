@@ -4,6 +4,7 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import("//brave/components/containers/buildflags/buildflags.gni")
+import("//extensions/buildflags/buildflags.gni")
 import("//testing/test.gni")
 
 source_set("brave_shields") {
@@ -120,6 +121,46 @@ source_set("test_support") {
   ]
 
   public_deps = [ "//brave/components/brave_shields/core/test:test_support" ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+
+  sources = [ "shields_settings_origin_browsertest.cc" ]
+
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  deps = [
+    "//base",
+    "//base/test:test_support",
+    "//brave/components/brave_shields/content/browser",
+    "//chrome/app:command_ids",
+    "//chrome/browser",
+    "//chrome/browser/prefs:util",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/test:test_support",
+    "//chrome/test/base:in_process_browser_test",
+    "//chrome/test/base:ui_test_utils",
+    "//components/sessions",
+    "//content/public/browser",
+    "//content/test:test_support",
+    "//extensions/buildflags",
+    "//net",
+    "//net:test_support",
+    "//testing/gmock",
+    "//third_party/blink/public/common",
+    "//ui/gfx/geometry",
+    "//url",
+  ]
+
+  if (enable_extensions) {
+    deps += [
+      "//chrome/browser/extensions:test_support",
+      "//extensions:test_support",
+      "//extensions/common",
+    ]
+  }
 }
 
 source_set("unit_tests") {
