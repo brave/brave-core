@@ -10,6 +10,7 @@
 #include <string>
 
 #include "base/containers/span.h"
+#include "brave/components/brave_ads/core/internal/tabs/extracted_order_field_type.h"
 #include "brave/components/brave_ads/core/internal/tabs/tab_manager_observer.h"
 #include "testing/gmock/include/gmock/gmock.h"
 
@@ -33,6 +34,10 @@ class TabManagerObserverMock : public TabManagerObserver {
   MOCK_METHOD(void, OnTabDidChangeFocus, (int32_t));
 
   MOCK_METHOD(void, OnTabDidChange, (const TabInfo&));
+
+  MOCK_METHOD(void,
+              OnTabExtractedOrder,
+              (const TabInfo&, ExtractedOrderFieldType));
 
   MOCK_METHOD(void,
               OnTextContentDidChange,

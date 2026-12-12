@@ -80,6 +80,9 @@ class AdsTabHelper final :
   void ResetOrderFetchRetryState();
   void ResetExtractedOrder();
   void DiscardExtractedOrder();
+  void MaybeNotifyOrderExtractionHasResolved();
+  void MaybeNotifyOrderExtractionWillNotResolve(
+      content::NavigationHandle* navigation_handle);
 
   void MaybeNotifyBrowserDidBecomeActive();
   void MaybeNotifyBrowserDidResignActive();
@@ -111,7 +114,10 @@ class AdsTabHelper final :
                           bool should_extract_id,
                           bool should_extract_value,
                           mojom::ExtractedOrderInfoPtr mojom_extracted_order);
-  bool MaybeRetryFetchOrder();
+  void NotifyOrderExtractionHasResolved(const GURL& order_extraction_url);
+  bool ShouldExtractOrder() const;
+  bool MaybeRetryFetchingOrder();
+  void ResetOrderFetchRetry();
 
   bool IsPlayingMediaWithAudio(const content::MediaPlayerId& id);
   void PlayerStartedPlayingWithAudio(const content::MediaPlayerId& id);
@@ -187,8 +193,18 @@ class AdsTabHelper final :
   std::optional<std::string> extracted_order_value_;
   std::optional<std::string> extracted_order_currency_;
 
-  // Created lazily since it is only needed once a page is found to have a
-  // pending ad event requesting order extraction.
+  // Retained from the last patterns response, so an interrupted extraction
+  // still reports its resolved fields instead of discarding them.
+  //
+  // Kept per field, not one combined list, so a newly requesting campaign
+  // is never credited with a value extracted on another's behalf.
+  bool should_extract_id_ = false;
+  bool should_extract_value_ = false;
+  std::vector<std::string> id_extraction_campaign_ids_;
+  std::vector<std::string> value_extraction_campaign_ids_;
+  bool order_extraction_has_resolved_ = false;
+
+  // Created lazily when order extraction is required.
   std::unique_ptr<OrderFetcher> order_fetcher_;
 
   // Recreated per document, so order extraction gets a second chance once

@@ -18,6 +18,7 @@
 #include "brave/components/brave_ads/core/internal/common/time/time_formatting_util.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/campaign_conversion_info.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/campaign_conversion_util.h"
+#include "brave/components/brave_ads/core/internal/creatives/conversions/order/matching_campaign_conversion_info.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/order_extraction_info.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/order_extraction_patterns_matcher.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/order_extraction_patterns_util.h"
@@ -36,6 +37,26 @@
 #include "url/gurl.h"
 
 namespace brave_ads {
+
+namespace {
+
+// Empty patterns rather than none at all, so the renderer always receives a
+// well formed request and simply finds nothing to extract.
+void RunCallbackWithoutExtractionRequests(
+    Conversions::MaybeGetOrderPatternsCallback callback) {
+  OrderIdExtractionRequestInfo order_id_extraction_request;
+  order_id_extraction_request.extraction_patterns =
+      mojom::OrderIdExtractionPatternsInfo::New();
+
+  OrderValueExtractionRequestInfo order_value_extraction_request;
+  order_value_extraction_request.extraction_patterns =
+      mojom::OrderValueExtractionPatternsInfo::New();
+
+  std::move(callback).Run(std::move(order_id_extraction_request),
+                          std::move(order_value_extraction_request));
+}
+
+}  // namespace
 
 Conversions::Conversions() {
   tab_manager_observation_.Observe(&TabManager::GetInstance());
@@ -330,7 +351,14 @@ void Conversions::Convert(int32_t tab_id,
   if (allow_reading_extracted_order) {
     if (std::optional<TabInfo> tab =
             TabManager::GetInstance().MaybeGetForId(tab_id)) {
-      extracted_order = std::move(tab->extracted_order);
+      // Each campaign keeps its own cached order, so a different campaign's
+      // extraction, or an earlier page's that this campaign already used,
+      // can never be attributed to this one.
+      if (const auto* const campaign_extracted_order =
+              base::FindOrNull(tab->extracted_orders_by_campaign_id,
+                               conversion_attempt.ad_event.campaign_id)) {
+        extracted_order = *campaign_extracted_order;
+      }
     }
   }
 
@@ -366,7 +394,8 @@ void Conversions::ConvertCallback(
     BLOG(0, "Failed to record ad conversion event");
 
     // Remove the attempt so this ad event can be retried, without
-    // resurrecting state for a tab that has since closed.
+    // resurrecting state for a tab that has since closed. The cached order
+    // details are left untouched for that retry to use.
     if (auto* const ad_event_keys = FindAttemptedAdEventKeys(
             tab_id, conversion_attempt.ad_event.campaign_id)) {
       ad_event_keys->erase(conversion_attempt.attempted_ad_event_key);
@@ -376,6 +405,9 @@ void Conversions::ConvertCallback(
         conversion_attempt.ad_event.creative_instance_id);
   }
 
+  // The tab's cached order for this campaign is deliberately left in place,
+  // so a duplicate conversion would carry the same order details. Only a
+  // navigation to a different site clears it, via `TabManager`.
   ConversionInfo conversion = BuildConversion(conversion_attempt.ad_event);
   conversion.extracted_order = std::move(extracted_order);
 
@@ -413,11 +445,7 @@ void Conversions::MaybeGetOrderPatternsForCampaignConversionsCallback(
     bool success,
     const CampaignConversionList& campaign_conversions) {
   if (!success || campaign_conversions.empty()) {
-    return std::move(callback).Run(
-        /*should_extract_id=*/false,
-        mojom::OrderIdExtractionPatternsInfo::New(),
-        /*should_extract_value=*/false,
-        mojom::OrderValueExtractionPatternsInfo::New());
+    return RunCallbackWithoutExtractionRequests(std::move(callback));
   }
 
   ad_events_database_table_.GetUnexpired(
@@ -437,22 +465,14 @@ void Conversions::MaybeGetOrderPatternsForAdEventsCallback(
     bool success,
     const AdEventList& ad_events) {
   if (!success) {
-    return std::move(callback).Run(
-        /*should_extract_id=*/false,
-        mojom::OrderIdExtractionPatternsInfo::New(),
-        /*should_extract_value=*/false,
-        mojom::OrderValueExtractionPatternsInfo::New());
+    return RunCallbackWithoutExtractionRequests(std::move(callback));
   }
 
   const OrderExtractionInfo order_extraction =
       GetOrderExtraction(campaign_conversions, ad_events, url);
   if (!order_extraction.should_extract_id &&
       !order_extraction.should_extract_value) {
-    return std::move(callback).Run(
-        /*should_extract_id=*/false,
-        mojom::OrderIdExtractionPatternsInfo::New(),
-        /*should_extract_value=*/false,
-        mojom::OrderValueExtractionPatternsInfo::New());
+    return RunCallbackWithoutExtractionRequests(std::move(callback));
   }
 
   // Empty until the component delivers a valid resource, see
@@ -474,19 +494,40 @@ void Conversions::MaybeGetOrderPatternsForAdEventsCallback(
 
   // Flattening only runs for a requested field, so the renderer gets empty
   // patterns, and skips real extraction work, for the other one.
-  mojom::OrderIdExtractionPatternsInfoPtr order_id_extraction_patterns =
+  OrderIdExtractionRequestInfo order_id_extraction_request;
+  order_id_extraction_request.should_extract =
+      order_extraction.should_extract_id;
+  order_id_extraction_request.extraction_patterns =
       order_extraction.should_extract_id
           ? ToOrderIdExtractionPatterns(order_extraction_patterns.id, site,
                                         order_extraction.matched_id_page_types,
                                         language)
           : mojom::OrderIdExtractionPatternsInfo::New();
 
-  mojom::OrderValueExtractionPatternsInfoPtr order_value_extraction_patterns =
+  OrderValueExtractionRequestInfo order_value_extraction_request;
+  order_value_extraction_request.should_extract =
+      order_extraction.should_extract_value;
+  order_value_extraction_request.extraction_patterns =
       order_extraction.should_extract_value
           ? ToOrderValueExtractionPatterns(
                 order_extraction_patterns.value, site,
                 order_extraction.matched_value_page_types, language)
           : mojom::OrderValueExtractionPatternsInfo::New();
+
+  // So the result can be tagged to the specific campaigns that asked for it,
+  // not just the page as a whole; see
+  // `TabManager::OnNotifyOrderExtractionHasResolved`.
+  for (const MatchingCampaignConversionInfo& matching_campaign_conversion :
+       order_extraction.matching_campaign_conversions) {
+    if (matching_campaign_conversion.should_extract_id) {
+      order_id_extraction_request.campaign_ids.push_back(
+          matching_campaign_conversion.campaign_id);
+    }
+    if (matching_campaign_conversion.should_extract_value) {
+      order_value_extraction_request.campaign_ids.push_back(
+          matching_campaign_conversion.campaign_id);
+    }
+  }
 
   // The tab may have moved on while the campaign conversions and ad events DB
   // reads were in flight, so skip marking pending for a page it left.
@@ -494,20 +535,14 @@ void Conversions::MaybeGetOrderPatternsForAdEventsCallback(
       TabManager::GetInstance().MaybeGetForId(tab_id);
   if (!tab || tab->redirect_chain.empty() ||
       tab->redirect_chain.back() != url) {
-    return std::move(callback).Run(
-        /*should_extract_id=*/false,
-        mojom::OrderIdExtractionPatternsInfo::New(),
-        /*should_extract_value=*/false,
-        mojom::OrderValueExtractionPatternsInfo::New());
+    return RunCallbackWithoutExtractionRequests(std::move(callback));
   }
 
   MarkOrderExtractionPending(tab_id, order_extraction.should_extract_id,
                              order_extraction.should_extract_value);
 
-  std::move(callback).Run(order_extraction.should_extract_id,
-                          std::move(order_id_extraction_patterns),
-                          order_extraction.should_extract_value,
-                          std::move(order_value_extraction_patterns));
+  std::move(callback).Run(std::move(order_id_extraction_request),
+                          std::move(order_value_extraction_request));
 }
 
 void Conversions::MarkOrderExtractionPending(int32_t tab_id,

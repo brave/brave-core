@@ -561,6 +561,8 @@ static_library("internal") {
     "creatives/conversions/order/order_extraction_patterns_matcher_util.h",
     "creatives/conversions/order/order_extraction_patterns_util.cc",
     "creatives/conversions/order/order_extraction_patterns_util.h",
+    "creatives/conversions/order/order_id_extraction_request_info.h",
+    "creatives/conversions/order/order_value_extraction_request_info.h",
     "creatives/conversions/order/resource/component_order_id_extraction_patterns_info.cc",
     "creatives/conversions/order/resource/component_order_id_extraction_patterns_info.h",
     "creatives/conversions/order/resource/component_order_value_extraction_patterns_info.cc",

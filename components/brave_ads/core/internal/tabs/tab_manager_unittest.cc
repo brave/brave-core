@@ -6,7 +6,9 @@
 #include "brave/components/brave_ads/core/internal/tabs/tab_manager.h"
 
 #include "base/scoped_observation.h"
+#include "brave/components/brave_ads/core/internal/ad_units/test/ad_test_constants.h"
 #include "brave/components/brave_ads/core/internal/common/test/test_base.h"
+#include "brave/components/brave_ads/core/internal/tabs/extracted_order_field_type.h"
 #include "brave/components/brave_ads/core/internal/tabs/tab_manager_observer.h"
 #include "brave/components/brave_ads/core/internal/tabs/test/tab_manager_observer_mock.h"
 
@@ -342,14 +344,21 @@ TEST_F(BraveAdsTabManagerTest, SetOrderIdExtractedForTab) {
       /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
 
   // Act
-  ads_client_notifier_.NotifyOrderIdResolved(
+  EXPECT_CALL(tab_manager_observer_mock_,
+              OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kId));
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
-      /*id=*/"336121537");
+      /*id_extraction_campaign_ids=*/{test::kCampaignId},
+      /*value_extraction_campaign_ids=*/{}, /*id_requested=*/true,
+      /*id=*/"336121537", /*value_requested=*/false, /*value=*/std::nullopt,
+      /*currency=*/std::nullopt);
 
   // Assert
   std::optional<TabInfo> tab = TabManager::GetInstance().MaybeGetForId(1);
   ASSERT_TRUE(tab);
-  EXPECT_EQ("336121537", tab->extracted_order.id);
+  const ExtractedOrderInfo& extracted_order =
+      tab->extracted_orders_by_campaign_id.at(test::kCampaignId);
+  EXPECT_EQ("336121537", extracted_order.id);
 }
 
 TEST_F(BraveAdsTabManagerTest, SetOrderValueExtractedForTab) {
@@ -361,14 +370,23 @@ TEST_F(BraveAdsTabManagerTest, SetOrderValueExtractedForTab) {
       /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
 
   // Act
-  ads_client_notifier_.NotifyOrderValueResolved(
+  EXPECT_CALL(
+      tab_manager_observer_mock_,
+      OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kValue));
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
-      /*value=*/"4.98", /*currency=*/"EUR");
+      /*id_extraction_campaign_ids=*/{},
+      /*value_extraction_campaign_ids=*/{test::kCampaignId},
+      /*id_requested=*/false,
+      /*id=*/std::nullopt, /*value_requested=*/true, /*value=*/"4.98",
+      /*currency=*/"EUR");
 
   // Assert
   std::optional<TabInfo> tab = TabManager::GetInstance().MaybeGetForId(1);
   ASSERT_TRUE(tab);
-  EXPECT_THAT(tab->extracted_order,
+  const ExtractedOrderInfo& extracted_order =
+      tab->extracted_orders_by_campaign_id.at(test::kCampaignId);
+  EXPECT_THAT(extracted_order,
               ::testing::FieldsAre(/*id=*/std::nullopt, /*value=*/"4.98",
                                    /*currency=*/"EUR"));
 }
@@ -381,19 +399,30 @@ TEST_F(BraveAdsTabManagerTest,
   ads_client_notifier_.NotifyTabDidChange(
       /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com")},
       /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
-  ads_client_notifier_.NotifyOrderIdResolved(
+  EXPECT_CALL(tab_manager_observer_mock_,
+              OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kId))
+      .Times(2);
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
-      /*id=*/"336121537");
+      /*id_extraction_campaign_ids=*/{test::kCampaignId},
+      /*value_extraction_campaign_ids=*/{}, /*id_requested=*/true,
+      /*id=*/"336121537", /*value_requested=*/false, /*value=*/std::nullopt,
+      /*currency=*/std::nullopt);
 
   // Act
-  ads_client_notifier_.NotifyOrderIdResolved(
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
-      /*id=*/std::nullopt);
+      /*id_extraction_campaign_ids=*/{test::kCampaignId},
+      /*value_extraction_campaign_ids=*/{}, /*id_requested=*/true,
+      /*id=*/std::nullopt, /*value_requested=*/false, /*value=*/std::nullopt,
+      /*currency=*/std::nullopt);
 
   // Assert
   std::optional<TabInfo> tab = TabManager::GetInstance().MaybeGetForId(1);
   ASSERT_TRUE(tab);
-  EXPECT_EQ("336121537", tab->extracted_order.id);
+  const ExtractedOrderInfo& extracted_order =
+      tab->extracted_orders_by_campaign_id.at(test::kCampaignId);
+  EXPECT_EQ("336121537", extracted_order.id);
 }
 
 TEST_F(BraveAdsTabManagerTest,
@@ -404,19 +433,30 @@ TEST_F(BraveAdsTabManagerTest,
   ads_client_notifier_.NotifyTabDidChange(
       /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com")},
       /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
-  ads_client_notifier_.NotifyOrderIdResolved(
+  EXPECT_CALL(tab_manager_observer_mock_,
+              OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kId))
+      .Times(2);
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
-      /*id=*/"336121537");
+      /*id_extraction_campaign_ids=*/{test::kCampaignId},
+      /*value_extraction_campaign_ids=*/{}, /*id_requested=*/true,
+      /*id=*/"336121537", /*value_requested=*/false, /*value=*/std::nullopt,
+      /*currency=*/std::nullopt);
 
   // Act
-  ads_client_notifier_.NotifyOrderIdResolved(
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
-      /*id=*/"981132465");
+      /*id_extraction_campaign_ids=*/{test::kCampaignId},
+      /*value_extraction_campaign_ids=*/{}, /*id_requested=*/true,
+      /*id=*/"981132465", /*value_requested=*/false, /*value=*/std::nullopt,
+      /*currency=*/std::nullopt);
 
   // Assert
   std::optional<TabInfo> tab = TabManager::GetInstance().MaybeGetForId(1);
   ASSERT_TRUE(tab);
-  EXPECT_EQ("981132465", tab->extracted_order.id);
+  const ExtractedOrderInfo& extracted_order =
+      tab->extracted_orders_by_campaign_id.at(test::kCampaignId);
+  EXPECT_EQ("981132465", extracted_order.id);
 }
 
 TEST_F(BraveAdsTabManagerTest,
@@ -427,19 +467,33 @@ TEST_F(BraveAdsTabManagerTest,
   ads_client_notifier_.NotifyTabDidChange(
       /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com")},
       /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
-  ads_client_notifier_.NotifyOrderValueResolved(
+  EXPECT_CALL(
+      tab_manager_observer_mock_,
+      OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kValue))
+      .Times(2);
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
-      /*value=*/"4.98", /*currency=*/"EUR");
+      /*id_extraction_campaign_ids=*/{},
+      /*value_extraction_campaign_ids=*/{test::kCampaignId},
+      /*id_requested=*/false,
+      /*id=*/std::nullopt, /*value_requested=*/true, /*value=*/"4.98",
+      /*currency=*/"EUR");
 
   // Act
-  ads_client_notifier_.NotifyOrderValueResolved(
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
-      /*value=*/std::nullopt, /*currency=*/std::nullopt);
+      /*id_extraction_campaign_ids=*/{},
+      /*value_extraction_campaign_ids=*/{test::kCampaignId},
+      /*id_requested=*/false,
+      /*id=*/std::nullopt, /*value_requested=*/true, /*value=*/std::nullopt,
+      /*currency=*/std::nullopt);
 
   // Assert
   std::optional<TabInfo> tab = TabManager::GetInstance().MaybeGetForId(1);
   ASSERT_TRUE(tab);
-  EXPECT_THAT(tab->extracted_order,
+  const ExtractedOrderInfo& extracted_order =
+      tab->extracted_orders_by_campaign_id.at(test::kCampaignId);
+  EXPECT_THAT(extracted_order,
               ::testing::FieldsAre(/*id=*/std::nullopt, /*value=*/"4.98",
                                    /*currency=*/"EUR"));
 }
@@ -452,19 +506,75 @@ TEST_F(BraveAdsTabManagerTest,
   ads_client_notifier_.NotifyTabDidChange(
       /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com")},
       /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
-  ads_client_notifier_.NotifyOrderValueResolved(
+  EXPECT_CALL(
+      tab_manager_observer_mock_,
+      OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kValue));
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
-      /*value=*/"4.98", /*currency=*/"EUR");
+      /*id_extraction_campaign_ids=*/{},
+      /*value_extraction_campaign_ids=*/{test::kCampaignId},
+      /*id_requested=*/false,
+      /*id=*/std::nullopt, /*value_requested=*/true, /*value=*/"4.98",
+      /*currency=*/"EUR");
 
   // Act
-  ads_client_notifier_.NotifyOrderIdResolved(
+  EXPECT_CALL(tab_manager_observer_mock_,
+              OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kId));
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
-      /*id=*/"336121537");
+      /*id_extraction_campaign_ids=*/{test::kCampaignId},
+      /*value_extraction_campaign_ids=*/{}, /*id_requested=*/true,
+      /*id=*/"336121537", /*value_requested=*/false, /*value=*/std::nullopt,
+      /*currency=*/std::nullopt);
 
   // Assert
   std::optional<TabInfo> tab = TabManager::GetInstance().MaybeGetForId(1);
   ASSERT_TRUE(tab);
-  EXPECT_EQ("4.98", tab->extracted_order.value);
+  const ExtractedOrderInfo& extracted_order =
+      tab->extracted_orders_by_campaign_id.at(test::kCampaignId);
+  EXPECT_THAT(extracted_order,
+              ::testing::FieldsAre(/*id=*/"336121537", /*value=*/"4.98",
+                                   /*currency=*/"EUR"));
+}
+
+TEST_F(BraveAdsTabManagerTest,
+       DoesNotInheritAnEarlierPurchasesOrderIdForANewlyJoiningCampaign) {
+  // Arrange
+  EXPECT_CALL(tab_manager_observer_mock_, OnDidOpenNewTab);
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabDidChangeFocus);
+  ads_client_notifier_.NotifyTabDidChange(
+      /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com")},
+      /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
+  EXPECT_CALL(tab_manager_observer_mock_,
+              OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kId));
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
+      /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
+      /*id_extraction_campaign_ids=*/{test::kCampaignId},
+      /*value_extraction_campaign_ids=*/{}, /*id_requested=*/true,
+      /*id=*/"336121537", /*value_requested=*/false, /*value=*/std::nullopt,
+      /*currency=*/std::nullopt);
+
+  // Act: `kAnotherCampaignId` joins alongside `kCampaignId`, but this
+  // resolution does not request an id, so its own slot must not inherit one.
+  EXPECT_CALL(
+      tab_manager_observer_mock_,
+      OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kValue));
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
+      /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
+      /*id_extraction_campaign_ids=*/{},
+      /*value_extraction_campaign_ids=*/
+      {test::kCampaignId, test::kAnotherCampaignId}, /*id_requested=*/false,
+      /*id=*/std::nullopt, /*value_requested=*/true, /*value=*/"4.98",
+      /*currency=*/"EUR");
+
+  // Assert
+  std::optional<TabInfo> tab = TabManager::GetInstance().MaybeGetForId(1);
+  ASSERT_TRUE(tab);
+  const ExtractedOrderInfo& extracted_order =
+      tab->extracted_orders_by_campaign_id.at(test::kAnotherCampaignId);
+  EXPECT_THAT(extracted_order,
+              ::testing::FieldsAre(/*id=*/std::nullopt, /*value=*/"4.98",
+                                   /*currency=*/"EUR"));
 }
 
 TEST_F(BraveAdsTabManagerTest, RejectsExtractedOrderIdFromPreviousDomain) {
@@ -481,15 +591,20 @@ TEST_F(BraveAdsTabManagerTest, RejectsExtractedOrderIdFromPreviousDomain) {
       /*redirect_chain=*/{GURL("https://basicattentiontoken.org")},
       /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
 
-  // Act
-  ads_client_notifier_.NotifyOrderIdResolved(
+  // Act: resolved for the domain just left, not the tab's current domain,
+  // so this must not be observed at all.
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabExtractedOrder).Times(0);
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
-      /*id=*/"336121537");
+      /*id_extraction_campaign_ids=*/{test::kCampaignId},
+      /*value_extraction_campaign_ids=*/{}, /*id_requested=*/true,
+      /*id=*/"336121537", /*value_requested=*/false, /*value=*/std::nullopt,
+      /*currency=*/std::nullopt);
 
   // Assert
   std::optional<TabInfo> tab = TabManager::GetInstance().MaybeGetForId(1);
   ASSERT_TRUE(tab);
-  EXPECT_FALSE(tab->extracted_order.id);
+  EXPECT_THAT(tab->extracted_orders_by_campaign_id, ::testing::IsEmpty());
 }
 
 TEST_F(BraveAdsTabManagerTest,
@@ -501,16 +616,22 @@ TEST_F(BraveAdsTabManagerTest,
       /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com/checkout")},
       /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
 
-  ads_client_notifier_.NotifyOrderIdResolved(
+  EXPECT_CALL(tab_manager_observer_mock_,
+              OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kId));
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com/checkout"),
-      /*id=*/"336121537");
+      /*id_extraction_campaign_ids=*/{test::kCampaignId},
+      /*value_extraction_campaign_ids=*/{}, /*id_requested=*/true,
+      /*id=*/"336121537", /*value_requested=*/false, /*value=*/std::nullopt,
+      /*currency=*/std::nullopt);
 
-  // Act & Assert
-  // A conversion deferred for the page just left must still see that page's
-  // extraction, not the clear meant to protect the next page.
+  // Act & Assert: `OnTabDidChange` still carries the page just left's order;
+  // the tab's own state is cleared only after observers are notified.
   EXPECT_CALL(tab_manager_observer_mock_, OnTabDidChange)
       .WillOnce([](const TabInfo& tab) {
-        EXPECT_EQ("336121537", tab.extracted_order.id);
+        const ExtractedOrderInfo& extracted_order =
+            tab.extracted_orders_by_campaign_id.at(test::kCampaignId);
+        EXPECT_EQ("336121537", extracted_order.id);
       });
   ads_client_notifier_.NotifyTabDidChange(
       /*tab_id=*/1,
@@ -520,7 +641,7 @@ TEST_F(BraveAdsTabManagerTest,
   // Confirms the clear still happens, just after observers are notified.
   std::optional<TabInfo> tab = TabManager::GetInstance().MaybeGetForId(1);
   ASSERT_TRUE(tab);
-  EXPECT_FALSE(tab->extracted_order.id);
+  EXPECT_THAT(tab->extracted_orders_by_campaign_id, ::testing::IsEmpty());
 }
 
 TEST_F(BraveAdsTabManagerTest,
@@ -538,21 +659,106 @@ TEST_F(BraveAdsTabManagerTest,
       /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
 
   // Act
-  ads_client_notifier_.NotifyOrderIdResolved(
+  EXPECT_CALL(tab_manager_observer_mock_,
+              OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kId));
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com/checkout"),
-      /*id=*/"336121537");
+      /*id_extraction_campaign_ids=*/{test::kCampaignId},
+      /*value_extraction_campaign_ids=*/{}, /*id_requested=*/true,
+      /*id=*/"336121537", /*value_requested=*/false, /*value=*/std::nullopt,
+      /*currency=*/std::nullopt);
 
   // Assert
   std::optional<TabInfo> tab = TabManager::GetInstance().MaybeGetForId(1);
   ASSERT_TRUE(tab);
-  EXPECT_EQ("336121537", tab->extracted_order.id);
+  const ExtractedOrderInfo& extracted_order =
+      tab->extracted_orders_by_campaign_id.at(test::kCampaignId);
+  EXPECT_EQ("336121537", extracted_order.id);
+}
+
+TEST_F(BraveAdsTabManagerTest, GetOrderExtractionsIncludesTabWithResolvedId) {
+  // Arrange
+  EXPECT_CALL(tab_manager_observer_mock_, OnDidOpenNewTab);
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabDidChangeFocus);
+  ads_client_notifier_.NotifyTabDidChange(
+      /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com")},
+      /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
+  EXPECT_CALL(tab_manager_observer_mock_,
+              OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kId));
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
+      /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
+      /*id_extraction_campaign_ids=*/{test::kCampaignId},
+      /*value_extraction_campaign_ids=*/{}, /*id_requested=*/true,
+      /*id=*/"336121537", /*value_requested=*/false, /*value=*/std::nullopt,
+      /*currency=*/std::nullopt);
+
+  // Act
+  const std::vector<TabInfo> order_extractions =
+      TabManager::GetInstance().GetOrderExtractions();
+
+  // Assert
+  EXPECT_THAT(order_extractions,
+              ::testing::ElementsAre(::testing::Field(&TabInfo::id, 1)));
+}
+
+TEST_F(BraveAdsTabManagerTest, GetOrderExtractionsIncludesTabThatFoundNothing) {
+  // Arrange
+  EXPECT_CALL(tab_manager_observer_mock_, OnDidOpenNewTab);
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabDidChangeFocus);
+  ads_client_notifier_.NotifyTabDidChange(
+      /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com")},
+      /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
+
+  // A concluded attempt tags the campaign even when it resolved nothing, so
+  // extraction activity still shows before any conversion completes.
+  EXPECT_CALL(tab_manager_observer_mock_,
+              OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kId));
+  EXPECT_CALL(
+      tab_manager_observer_mock_,
+      OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kValue));
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
+      /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
+      /*id_extraction_campaign_ids=*/{test::kCampaignId},
+      /*value_extraction_campaign_ids=*/{test::kCampaignId},
+      /*id_requested=*/true,
+      /*id=*/std::nullopt, /*value_requested=*/true, /*value=*/std::nullopt,
+      /*currency=*/std::nullopt);
+
+  // Act
+  const std::vector<TabInfo> order_extractions =
+      TabManager::GetInstance().GetOrderExtractions();
+
+  // Assert
+  EXPECT_THAT(order_extractions,
+              ::testing::ElementsAre(::testing::Field(&TabInfo::id, 1)));
+}
+
+TEST_F(BraveAdsTabManagerTest,
+       GetOrderExtractionsDoesNotIncludeTabWithNoExtractionActivity) {
+  // Arrange
+  EXPECT_CALL(tab_manager_observer_mock_, OnDidOpenNewTab);
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabDidChangeFocus);
+  ads_client_notifier_.NotifyTabDidChange(
+      /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com")},
+      /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
+
+  // Act
+  const std::vector<TabInfo> order_extractions =
+      TabManager::GetInstance().GetOrderExtractions();
+
+  // Assert
+  EXPECT_THAT(order_extractions, ::testing::IsEmpty());
 }
 
 TEST_F(BraveAdsTabManagerTest, DoesNotSetOrderIdExtractedForUnknownTab) {
   // Act
-  ads_client_notifier_.NotifyOrderIdResolved(
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabExtractedOrder).Times(0);
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
-      /*id=*/"336121537");
+      /*id_extraction_campaign_ids=*/{test::kCampaignId},
+      /*value_extraction_campaign_ids=*/{}, /*id_requested=*/true,
+      /*id=*/"336121537", /*value_requested=*/false, /*value=*/std::nullopt,
+      /*currency=*/std::nullopt);
 
   // Assert
   EXPECT_FALSE(TabManager::GetInstance().MaybeGetForId(1));
@@ -566,14 +772,18 @@ TEST_F(BraveAdsTabManagerTest,
   ads_client_notifier_.NotifyTabDidStartPlayingMedia(/*tab_id=*/1);
 
   // Act
-  ads_client_notifier_.NotifyOrderIdResolved(
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabExtractedOrder).Times(0);
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
-      /*id=*/"336121537");
+      /*id_extraction_campaign_ids=*/{test::kCampaignId},
+      /*value_extraction_campaign_ids=*/{}, /*id_requested=*/true,
+      /*id=*/"336121537", /*value_requested=*/false, /*value=*/std::nullopt,
+      /*currency=*/std::nullopt);
 
   // Assert
   std::optional<TabInfo> tab = TabManager::GetInstance().MaybeGetForId(1);
   ASSERT_TRUE(tab);
-  EXPECT_FALSE(tab->extracted_order.id);
+  EXPECT_THAT(tab->extracted_orders_by_campaign_id, ::testing::IsEmpty());
 }
 
 TEST_F(BraveAdsTabManagerTest,

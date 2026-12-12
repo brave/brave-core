@@ -19,6 +19,8 @@
 #include "brave/components/brave_ads/core/internal/creatives/conversions/campaign_conversion_database_table.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/campaign_conversion_info.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/campaign_conversion_util.h"
+#include "brave/components/brave_ads/core/internal/creatives/conversions/order/order_id_extraction_request_info.h"
+#include "brave/components/brave_ads/core/internal/creatives/conversions/order/order_value_extraction_request_info.h"
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/resource/order_extraction_patterns_resource.h"
 #include "brave/components/brave_ads/core/internal/tabs/extracted_order_field_type.h"
 #include "brave/components/brave_ads/core/internal/tabs/extracted_order_info.h"
@@ -54,13 +56,11 @@ class Conversions final : public TabManagerObserver {
   // tab_id until that tab navigates away from the matching URL or closes.
   void MaybeConvert(int32_t tab_id, const std::vector<GURL>& redirect_chain);
 
-  // `should_extract_id`/`should_extract_value` are the campaign's own
-  // request. Each patterns struct is empty unless its flag is true.
+  // Kept as two separate requests, so a campaign requesting one field is
+  // never credited with the other.
   using MaybeGetOrderPatternsCallback = base::OnceCallback<void(
-      bool should_extract_id,
-      mojom::OrderIdExtractionPatternsInfoPtr id_extraction_patterns,
-      bool should_extract_value,
-      mojom::OrderValueExtractionPatternsInfoPtr value_extraction_patterns)>;
+      OrderIdExtractionRequestInfo order_id_extraction_request,
+      OrderValueExtractionRequestInfo order_value_extraction_request)>;
 
   // `detected_language` comes from Translate's page detection, supplied by
   // the caller; with no value, tries every language in schema order.
