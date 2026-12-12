@@ -32,6 +32,16 @@ class _SkillLoader(pyyaml.SafeLoader):
 
 
 class InvocationPolicyTest(unittest.TestCase):
+    def _load_mapping(self, path, text):
+        try:
+            data = pyyaml.load(text, Loader=_SkillLoader)
+        except (pyyaml.YAMLError, ValueError) as error:
+            raise self.failureException(
+                f'Invalid YAML in {path}\n{error}'
+            ) from None
+        self.assertIsInstance(data, dict, f'Expected a YAML mapping in {path}')
+        return data
+
     def _is_explicit_only(self, directory):
         # A case-insensitive filesystem can find skill.md even when Codex can't.
         self.assertIn(
@@ -41,13 +51,21 @@ class InvocationPolicyTest(unittest.TestCase):
         )
         skill = directory / 'SKILL.md'
         header = re.match(
-            r'---[ \t]*\n(.*?)^---[ \t]*$',
+            r'(---[ \t]*\n.*?)^---[ \t]*$',
             skill.read_text(encoding='utf-8'),
             re.MULTILINE | re.DOTALL,
         )
         self.assertIsNotNone(header, f'Missing frontmatter in {skill}')
-        metadata = pyyaml.load(header.group(1), Loader=_SkillLoader)
-        self.assertIsInstance(metadata, dict, f'Invalid frontmatter in {skill}')
+        metadata = self._load_mapping(skill, header.group(1))
+        for field in ('name', 'description', 'argument-hint'):
+            if field == 'argument-hint' and field not in metadata:
+                continue
+            value = metadata.get(field)
+            self.assertTrue(
+                isinstance(value, str) and value.strip(),
+                f'Expected {field} to be text in {skill}. Quote bracketed values.',
+            )
+
         explicit_only = metadata.get('disable-model-invocation', False)
         self.assertIsInstance(
             explicit_only,
@@ -65,11 +83,8 @@ class InvocationPolicyTest(unittest.TestCase):
                 config = directory / 'agents' / 'openai.yaml'
                 policy = {}
                 if config.exists():
-                    data = pyyaml.load(
-                        config.read_text(encoding='utf-8'), Loader=_SkillLoader
-                    )
-                    self.assertIsInstance(
-                        data, dict, f'Invalid skill config in {config}'
+                    data = self._load_mapping(
+                        config, config.read_text(encoding='utf-8')
                     )
                     policy = data.get('policy', {})
                     self.assertIsInstance(

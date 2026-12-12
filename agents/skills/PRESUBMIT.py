@@ -6,12 +6,12 @@
 PRESUBMIT_VERSION = '2.0.0'
 
 
-def CheckSkillInvocationPolicy(input_api, output_api):
+def CheckSkillMetadata(input_api, output_api):
     if not input_api.HasAffectedFiles(extensions=('.md', '.yaml', '.py')):
         return []
 
     test = input_api.Command(
-        name='Check skill invocation policy',
+        name='Check skill frontmatter and invocation policy',
         cmd=[input_api.python3_executable, 'invocation_policy_test.py'],
         kwargs={'cwd': input_api.PresubmitLocalPath()},
         message=output_api.PresubmitError,
