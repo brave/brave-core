@@ -38,6 +38,7 @@
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_utils.h"
 #include "content/public/test/web_ui_browsertest_util.h"
+#include "net/base/net_errors.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "net/test/embedded_test_server/http_request.h"
 #include "net/test/embedded_test_server/http_response.h"
@@ -233,17 +234,28 @@ class ActivationObserver : public content::ServiceWorkerContextObserver {
 };
 
 // Lets the next redirect of each navigation skip its safety check, as an
-// extension can authorize for a redirect it made.
+// extension can authorize for a redirect it made, and records how the last
+// navigation ended, including one that committed nothing.
 class RedirectCheckBypasser : public content::WebContentsObserver {
  public:
   explicit RedirectCheckBypasser(content::WebContents* web_contents)
       : content::WebContentsObserver(web_contents) {}
+
+  net::Error last_net_error() const { return last_net_error_; }
 
   // content::WebContentsObserver:
   void DidStartNavigation(
       content::NavigationHandle* navigation_handle) override {
     navigation_handle->SetBypassRedirectChecksForNextRedirect(true);
   }
+
+  void DidFinishNavigation(
+      content::NavigationHandle* navigation_handle) override {
+    last_net_error_ = navigation_handle->GetNetErrorCode();
+  }
+
+ private:
+  net::Error last_net_error_ = net::OK;
 };
 
 }  // namespace
@@ -344,13 +356,19 @@ class WebUIServiceWorkerBrowserTest : public InProcessBrowserTest {
     return embedded_test_server()->Start();
   }
 
+  // The web page that NavigateThroughBypassedRedirect() starts at.
+  GURL GetWebPageURL() { return embedded_test_server()->GetURL("/echo"); }
+
   // Navigates from a web page to `target` through a redirect whose safety
-  // check is bypassed, and returns whether `target` committed. The page's
-  // service worker makes the redirect, as a server redirect is also checked
-  // by BraveProxyingURLLoaderFactory before it gets this far.
-  bool NavigateThroughBypassedRedirect(const GURL& target) {
-    EXPECT_TRUE(content::NavigateToURL(
-        web_contents(), embedded_test_server()->GetURL("/echo")));
+  // check is bypassed, and returns the navigation's net error. The page's
+  // service worker makes the redirect: a server redirect to a WebUI URL is
+  // refused before the navigation follows it, bypassed or not.
+  //
+  // CanRedirectToURL() refusing the redirect ends the navigation with
+  // net::ERR_ABORTED. A redirect whose check wasn't bypassed would instead end
+  // with net::ERR_UNSAFE_REDIRECT, and one the worker didn't make would commit.
+  net::Error NavigateThroughBypassedRedirect(const GURL& target) {
+    EXPECT_TRUE(content::NavigateToURL(web_contents(), GetWebPageURL()));
     const std::string register_script = content::JsReplace(
         "navigator.serviceWorker.register($1)"
         "    .then(() => navigator.serviceWorker.ready)"
@@ -358,10 +376,12 @@ class WebUIServiceWorkerBrowserTest : public InProcessBrowserTest {
         kRedirectingWorkerPath);
     EXPECT_EQ(true, content::EvalJs(web_contents(), register_script));
     RedirectCheckBypasser bypasser(web_contents());
-    return content::NavigateToURL(web_contents(),
-                                  embedded_test_server()->GetURL(base::StrCat(
-                                      {kRedirectPath, "?", target.spec()})),
-                                  target);
+    EXPECT_FALSE(content::NavigateToURL(
+        web_contents(),
+        embedded_test_server()->GetURL(
+            base::StrCat({kRedirectPath, "?", target.spec()})),
+        target));
+    return bypasser.last_net_error();
   }
 
   bool HasWebUI() {
@@ -553,10 +573,9 @@ IN_PROC_BROWSER_TEST_F(WebUIServiceWorkerBrowserTest,
   EXPECT_FALSE(trusted_config.ShouldInterceptNavigationsWithServiceWorker());
 }
 
-// The WebUI factory that opted-in hosts fall back to isn't offered to other
-// hosts: as upstream, a web page's navigation that is redirected into WebUI
-// doesn't load it, even when the redirect's safety check was bypassed. Each
-// page is visited first, which registers the data source that would serve it.
+// As upstream, a web page's navigation that is redirected into WebUI doesn't
+// load it, even when the redirect's safety check was bypassed. Each page is
+// visited first, which registers the data source that would serve it.
 IN_PROC_BROWSER_TEST_F(WebUIServiceWorkerBrowserTest,
                        BypassedRedirectDoesNotLoadWebUI) {
   ASSERT_TRUE(StartServerWithRedirectingWorker());
@@ -571,13 +590,15 @@ IN_PROC_BROWSER_TEST_F(WebUIServiceWorkerBrowserTest,
     SCOPED_TRACE(url);
     ASSERT_EQ(kDataSourceBody, NavigateAndGetBody(url));
 
-    EXPECT_FALSE(NavigateThroughBypassedRedirect(url));
+    EXPECT_EQ(net::ERR_ABORTED, NavigateThroughBypassedRedirect(url));
+    EXPECT_EQ(GetWebPageURL(), web_contents()->GetLastCommittedURL());
     EXPECT_FALSE(HasWebUI());
   }
 }
 
-// Nor is it offered to an opted-in host after a redirect: it serves such a host
-// only at the URL the navigation started with.
+// A navigation redirected to an opted-in host isn't served by the host's data
+// source, its navigations' fallback, even when the redirect's safety check was
+// bypassed.
 IN_PROC_BROWSER_TEST_F(WebUIServiceWorkerBrowserTest,
                        BypassedRedirectDoesNotLoadOptedInWebUI) {
   ASSERT_TRUE(StartServerWithRedirectingWorker());
@@ -585,6 +606,24 @@ IN_PROC_BROWSER_TEST_F(WebUIServiceWorkerBrowserTest,
   AddWebUIConfig(url, /*intercept_navigations=*/true);
   ASSERT_EQ(kDataSourceBody, NavigateAndGetBody(url));
 
-  EXPECT_FALSE(NavigateThroughBypassedRedirect(url));
+  EXPECT_EQ(net::ERR_ABORTED, NavigateThroughBypassedRedirect(url));
+  EXPECT_EQ(GetWebPageURL(), web_contents()->GetLastCommittedURL());
+  EXPECT_FALSE(HasWebUI());
+}
+
+// A navigation redirected to an opted-in host isn't served by the host's
+// service worker, even when the redirect's safety check was bypassed. The
+// worker would otherwise serve it before any fallback is consulted.
+IN_PROC_BROWSER_TEST_F(WebUIServiceWorkerBrowserTest,
+                       BypassedRedirectDoesNotReachWebUIServiceWorker) {
+  ASSERT_TRUE(StartServerWithRedirectingWorker());
+  const GURL scope = GetUntrustedURL(kInterceptedHost);
+  AddWebUIConfig(scope, /*intercept_navigations=*/true);
+  ASSERT_TRUE(RegisterAndActivateServiceWorker(scope));
+  const GURL url = scope.Resolve("page");
+  ASSERT_EQ(kServiceWorkerBody, NavigateAndGetBody(url));
+
+  EXPECT_EQ(net::ERR_ABORTED, NavigateThroughBypassedRedirect(url));
+  EXPECT_EQ(GetWebPageURL(), web_contents()->GetLastCommittedURL());
   EXPECT_FALSE(HasWebUI());
 }
