@@ -18,6 +18,7 @@ OBJC_EXPORT NSString* const kAdsBlockedPrefName;
 OBJC_EXPORT NSString* const kTrackersBlockedPrefName;
 OBJC_EXPORT NSString* const kFingerprintingBlockedPrefName;
 OBJC_EXPORT NSString* const kBandwidthSavedBytesPrefName;
+OBJC_EXPORT NSString* const kBraveRecapNTPBannerDismissed;
 
 NS_ASSUME_NONNULL_END
 

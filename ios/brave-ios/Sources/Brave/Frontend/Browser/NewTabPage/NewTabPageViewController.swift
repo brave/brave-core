@@ -133,6 +133,7 @@ class NewTabPageViewController: UIViewController {
 
   /// The modules to show on the new tab page
   private var sections: [NTPSectionProvider] = []
+  private var recapPrefsChangeRegistrar: PrefChangeRegistrar?
 
   private let layout = NewTabPageFlowLayout()
   private let collectionView: NewTabCollectionView
@@ -199,6 +200,13 @@ class NewTabPageViewController: UIViewController {
     Preferences.NewTabPage.showNewTabPrivacyHub.observe(from: self)
     Preferences.NewTabPage.topSitesMode.observe(from: self)
 
+    let recapPrefsChangeRegistrar = PrefChangeRegistrar(prefService: tab.profile.prefs)
+    recapPrefsChangeRegistrar.addObserver(forPath: kBraveRecapNTPBannerDismissed) {
+      [weak self] _ in
+      self?.collectionView.reloadData()
+    }
+    self.recapPrefsChangeRegistrar = recapPrefsChangeRegistrar
+
     let topSitesTileSource = TopSitesTileSource(
       mostVisitedSites: mostVisitedSites,
       isPrivateBrowsing: privateBrowsingManager.isPrivateBrowsing
@@ -206,7 +214,15 @@ class NewTabPageViewController: UIViewController {
     sections = [
       StatsSectionProvider(
         isPrivateBrowsing: tab.isPrivate,
+        prefs: tab.profile.prefs,
         shieldStats: shieldStats,
+        openRecapPressed: { [weak self] in
+          self?.delegate?.navigateToInput(
+            "brave://recap",
+            inNewTab: false,
+            switchingToPrivateMode: false
+          )
+        },
         openPrivacyHubPressed: { [weak self] in
           guard let self, let tab = browserTab else { return }
           if privateBrowsingManager.isPrivateBrowsing == true {
