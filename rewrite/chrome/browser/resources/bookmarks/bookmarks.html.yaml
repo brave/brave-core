@@ -1,0 +1,15 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Load Brave's loading shim stylesheet.
+
+      It gives the page's loading placeholder Brave's toolbar gradient, as on
+      the other Brave-styled WebUI pages.
+    add_before_line:
+      line: '</head>'
+      code: |2-
+          <link rel="stylesheet" href="chrome://resources/brave/page_specific/bookmarks/bookmarks_loading_shim.css">
