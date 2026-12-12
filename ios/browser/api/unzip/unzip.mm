@@ -5,6 +5,8 @@
 
 #include "brave/ios/browser/api/unzip/unzip.h"
 
+#include <optional>
+
 #include "base/apple/foundation_util.h"
 #include "base/files/file_path.h"
 #include "base/functional/callback_helpers.h"
@@ -54,7 +56,7 @@
                             NSError* _Nullable error))completion {
   // Needs to be posted from a runner that can handle PostTaskAndReplyWithResult
   web::GetUIThreadTaskRunner({})->PostTask(
-      FROM_HERE, base::BindOnce(&UnzipData, data,
+      FROM_HERE, base::BindOnce(&UnzipData, data, std::nullopt,
                                 base::BindOnce(^(UnzipResultData results) {
                                   completion(results.unzipped_files,
                                              results.error);
