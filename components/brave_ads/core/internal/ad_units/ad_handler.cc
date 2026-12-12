@@ -96,6 +96,15 @@ void AdHandler::TriggerSearchResultAdEvent(
       std::move(mojom_creative_ad), mojom_ad_event_type, std::move(callback));
 }
 
+void AdHandler::MaybeGetOrderPatterns(
+    int32_t tab_id,
+    const GURL& url,
+    std::optional<std::string> detected_language,
+    Conversions::MaybeGetOrderPatternsCallback callback) {
+  conversions_.MaybeGetOrderPatterns(tab_id, url, std::move(detected_language),
+                                     std::move(callback));
+}
+
 ///////////////////////////////////////////////////////////////////////////////
 
 void AdHandler::OnDidConvertAd(const ConversionInfo& conversion) {
