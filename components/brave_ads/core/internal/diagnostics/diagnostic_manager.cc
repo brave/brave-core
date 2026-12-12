@@ -125,7 +125,7 @@ ResourceLoadStateType GetOrderExtractionPatternsResourceState() {
 std::optional<std::string> GetOrderExtractionPatternsResourceManifestVersion() {
   return GetAdHandler()
       .GetOrderExtractionPatternsResource()
-      .GetManifestVersion();
+      .GetResourceVersion();
 }
 
 struct ResourceTableEntry final {
