@@ -399,6 +399,52 @@ TEST(BraveAdsOrderExtractionPatternsJsonReaderTest,
 }
 
 TEST(BraveAdsOrderExtractionPatternsJsonReaderTest,
+     RejectsUpdateIfSelectorPatternIsEmpty) {
+  // Arrange
+  const base::DictValue dict = base::test::ParseJsonDict(R"JSON(
+    {
+      "sites": {
+        "bar.example": {
+          "id": {
+            "thankYou": [
+              {
+                "selector": "[data-order-id]",
+                "pattern": ""
+              }
+            ]
+          }
+        }
+      }
+    })JSON");
+
+  // Act & Assert
+  EXPECT_FALSE(json::reader::MaybeReadOrderPatterns(dict));
+}
+
+TEST(BraveAdsOrderExtractionPatternsJsonReaderTest,
+     RejectsUpdateIfSelectorPatternDoesNotCompile) {
+  // Arrange
+  const base::DictValue dict = base::test::ParseJsonDict(R"JSON(
+    {
+      "sites": {
+        "bar.example": {
+          "id": {
+            "thankYou": [
+              {
+                "selector": "[data-order-id]",
+                "pattern": "(unterminated"
+              }
+            ]
+          }
+        }
+      }
+    })JSON");
+
+  // Act & Assert
+  EXPECT_FALSE(json::reader::MaybeReadOrderPatterns(dict));
+}
+
+TEST(BraveAdsOrderExtractionPatternsJsonReaderTest,
      RejectsUpdateIfSearchBoundIsNegative) {
   // Arrange
   const base::DictValue dict = base::test::ParseJsonDict(R"JSON(

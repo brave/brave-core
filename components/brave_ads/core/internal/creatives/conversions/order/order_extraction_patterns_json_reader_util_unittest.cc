@@ -171,6 +171,70 @@ TEST(BraveAdsOrderExtractionPatternsJsonReaderUtilTest,
 }
 
 TEST(BraveAdsOrderExtractionPatternsJsonReaderUtilTest,
+     RejectsSelectorListEntryWithEmptyPattern) {
+  // Arrange
+  const base::ListValue list = base::test::ParseJsonList(R"JSON(
+    [
+      {
+        "selector": "script:not([src])",
+        "pattern": ""
+      }
+    ])JSON");
+
+  // Act & Assert
+  EXPECT_FALSE(MaybeParseSelectorList(list));
+}
+
+TEST(BraveAdsOrderExtractionPatternsJsonReaderUtilTest,
+     RejectsSelectorListEntryWithNonCompilingPattern) {
+  // Arrange
+  const base::ListValue list = base::test::ParseJsonList(R"JSON(
+    [
+      {
+        "selector": "script:not([src])",
+        "pattern": "(unclosed"
+      }
+    ])JSON");
+
+  // Act & Assert
+  EXPECT_FALSE(MaybeParseSelectorList(list));
+}
+
+TEST(BraveAdsOrderExtractionPatternsJsonReaderUtilTest,
+     RejectsSelectorListEntryWithEmptyValidationPattern) {
+  // Arrange
+  const base::ListValue list = base::test::ParseJsonList(R"JSON(
+    [
+      {
+        "selector": "script:not([src])",
+        "validation": {
+          "pattern": ""
+        }
+      }
+    ])JSON");
+
+  // Act & Assert
+  EXPECT_FALSE(MaybeParseSelectorList(list));
+}
+
+TEST(BraveAdsOrderExtractionPatternsJsonReaderUtilTest,
+     RejectsSelectorListEntryWithNonCompilingValidationPattern) {
+  // Arrange
+  const base::ListValue list = base::test::ParseJsonList(R"JSON(
+    [
+      {
+        "selector": "script:not([src])",
+        "validation": {
+          "pattern": "(unclosed"
+        }
+      }
+    ])JSON");
+
+  // Act & Assert
+  EXPECT_FALSE(MaybeParseSelectorList(list));
+}
+
+TEST(BraveAdsOrderExtractionPatternsJsonReaderUtilTest,
      RejectsSelectorListEntryThatIsNotADict) {
   // Arrange
   const base::ListValue list = base::test::ParseJsonList(R"JSON(

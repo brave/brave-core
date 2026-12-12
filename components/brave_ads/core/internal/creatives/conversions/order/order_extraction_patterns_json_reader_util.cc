@@ -58,14 +58,19 @@ std::optional<OrderExtractionSelectorInfo> MaybeParseSelector(
     order_extraction_selector.attribute_name = *attribute_name;
   }
   if (const std::string* const pattern = dict.FindString(kPatternKey)) {
+    // An empty or non-compiling pattern is rejected, the same as an invalid
+    // `validation.pattern`.
+    if (pattern->empty() || !IsCompilableRegex(*pattern)) {
+      return std::nullopt;
+    }
     order_extraction_selector.pattern = *pattern;
   }
   if (const base::DictValue* const validation_dict =
           dict.FindDict(kValidationKey)) {
     if (const std::string* const validation_pattern =
             validation_dict->FindString(kPatternKey)) {
-      // Unlike a malformed extraction pattern, a present validation `pattern`
-      // that is empty or fails to compile rejects the whole update.
+      // An empty or non-compiling validation `pattern` rejects the whole
+      // update, the same as an invalid extraction `pattern` does.
       if (validation_pattern->empty() ||
           !IsCompilableRegex(*validation_pattern)) {
         return std::nullopt;
