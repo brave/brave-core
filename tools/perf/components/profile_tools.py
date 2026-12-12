@@ -16,6 +16,7 @@ from dataclasses import dataclass, asdict
 
 from components import cloud_storage
 from components import git_tools
+from components import path_util
 from components import perf_test_runner
 from components import perf_config
 
@@ -24,7 +25,8 @@ from components.perf_profile import GetProfilePath
 from components.perf_config import RunnerConfig
 from components.common_options import CommonOptions
 
-from lib.util import scoped_cwd
+with path_util.SysPath(path_util.GetBraveScriptDir(), 0):
+  from lib.util import scoped_cwd
 
 _CACHE_DIRECTORIES = [
   os.path.join('Default', 'Cache'),

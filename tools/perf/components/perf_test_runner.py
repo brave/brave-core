@@ -10,7 +10,6 @@ import time
 import sys
 from copy import deepcopy
 from typing import List, Optional, Tuple, Set
-from lib.util import scoped_cwd
 
 from components import path_util
 from components import perf_test_utils
@@ -24,6 +23,9 @@ from components.perf_config import (
   ProfileRebaseType,
   RunnerConfig,
 )
+
+with path_util.SysPath(path_util.GetBraveScriptDir(), 0):
+  from lib.util import scoped_cwd
 
 
 def ReportToDashboardImpl(

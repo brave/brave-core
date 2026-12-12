@@ -25,6 +25,8 @@ import toml
 import urllib.parse
 import urllib.request
 
+sys.path.append(str(Path(__file__).resolve().parents[2] / 'script'))
+
 import brave_chromium_utils
 import versions
 

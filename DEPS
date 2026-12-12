@@ -102,8 +102,7 @@ hooks = [
     'name': 'configure_reclient',
     'pattern': '.',
     'action': ['python3', 'third_party/reclient_configs/src/configure_reclient.py',
-               '--src_dir=..',
-               '--custom_py=third_party/reclient_configs/brave_custom/brave_custom.py'],
+               '--src_dir=..'],
   },
   {
     'name': 'hardlink_brave_siso_config',

@@ -9,6 +9,8 @@ import os
 import re
 import sys
 
+sys.path.append(os.path.abspath('script'))
+
 import brave_chromium_utils
 import chromium_presubmit_overrides
 import override_utils
@@ -241,7 +243,6 @@ def CheckChangeLintsClean(input_api, output_api):
 
 
 def CheckPylint(input_api, output_api):
-    extra_paths_list = os.environ['PYTHONPATH'].split(os.pathsep)
     disabled_warnings = [
         'import-outside-toplevel',
         'line-too-long',
@@ -268,7 +269,7 @@ def CheckPylint(input_api, output_api):
     return input_api.canned_checks.RunPylint(
         input_api,
         output_api,
-        extra_paths_list=extra_paths_list,
+        extra_paths_list=[brave_chromium_utils.wspath('//brave/script')],
         disabled_warnings=disabled_warnings,
         version='3.2',
     )
