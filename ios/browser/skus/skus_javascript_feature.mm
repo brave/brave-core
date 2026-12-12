@@ -21,6 +21,8 @@
 #include "ios/web/public/browser_state.h"
 #include "ios/web/public/js_messaging/origin_filter.h"
 #include "ios/web/public/js_messaging/script_message.h"
+#include "ios/web/public/js_messaging/script_message_dict_value.h"
+#include "ios/web/public/js_messaging/script_message_value.h"
 #include "ios/web/public/web_state.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
 #include "url/gurl.h"
@@ -163,15 +165,14 @@ void SkusJavaScriptFeature::ScriptMessageReceivedWithReply(
     return;
   }
 
-  const base::DictValue* body =
-      message.legacy_body() ? message.legacy_body()->GetIfDict() : nullptr;
+  const web::ScriptMessageDictValue* body = message.body().GetIfDict();
   if (!body) {
     std::move(callback).Run(nullptr, nil);
     return;
   }
 
-  const std::string* method_id = body->FindString(kMethodIdKey);
-  const base::DictValue* data = body->FindDict(kDataKey);
+  std::optional<std::string> method_id = body->FindString(kMethodIdKey);
+  std::optional<web::ScriptMessageDictValue> data = body->FindDict(kDataKey);
   if (!method_id || !data) {
     std::move(callback).Run(nullptr, nil);
     return;
@@ -186,7 +187,7 @@ void SkusJavaScriptFeature::ScriptMessageReceivedWithReply(
   const std::string host = security_origin.host();
 
   if (*method_id == kMethodRefreshOrder) {
-    const std::string* order_id = data->FindString(kOrderIdKey);
+    std::optional<std::string> order_id = data->FindString(kOrderIdKey);
     if (!order_id) {
       std::move(callback).Run(nullptr, nil);
       return;
@@ -198,7 +199,7 @@ void SkusJavaScriptFeature::ScriptMessageReceivedWithReply(
   }
 
   if (*method_id == kMethodFetchOrderCredentials) {
-    const std::string* order_id = data->FindString(kOrderIdKey);
+    std::optional<std::string> order_id = data->FindString(kOrderIdKey);
     if (!order_id) {
       std::move(callback).Run(nullptr, nil);
       return;
@@ -210,8 +211,8 @@ void SkusJavaScriptFeature::ScriptMessageReceivedWithReply(
   }
 
   if (*method_id == kMethodPrepareCredentialsPresentation) {
-    const std::string* domain = data->FindString(kDomainKey);
-    const std::string* path = data->FindString(kPathKey);
+    std::optional<std::string> domain = data->FindString(kDomainKey);
+    std::optional<std::string> path = data->FindString(kPathKey);
     if (!domain || !path) {
       std::move(callback).Run(nullptr, nil);
       return;
@@ -223,7 +224,7 @@ void SkusJavaScriptFeature::ScriptMessageReceivedWithReply(
   }
 
   if (*method_id == kMethodCredentialsSummary) {
-    const std::string* domain = data->FindString(kDomainKey);
+    std::optional<std::string> domain = data->FindString(kDomainKey);
     if (!domain) {
       std::move(callback).Run(nullptr, nil);
       return;

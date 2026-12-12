@@ -6,12 +6,12 @@
 #ifndef BRAVE_IOS_BROWSER_PLAYLIST_PLAYLIST_TAB_HELPER_H_
 #define BRAVE_IOS_BROWSER_PLAYLIST_PLAYLIST_TAB_HELPER_H_
 
-#include "base/values.h"
 #include "ios/web/public/web_state_user_data.h"
 
 @protocol PlaylistTabHelperBridge;
 
 namespace web {
+class ScriptMessageDictValue;
 class WebState;
 }  // namespace web
 
@@ -28,7 +28,7 @@ class PlaylistTabHelper : public web::WebStateUserData<PlaylistTabHelper> {
 
   // Forwards a detected media item to the registered bridge, if any. `item` is
   // the `PlaylistItem` payload produced by playlist_utils.ts.
-  void OnMediaDetected(const base::DictValue& item);
+  void OnMediaDetected(const web::ScriptMessageDictValue& item);
 
  private:
   friend class web::WebStateUserData<PlaylistTabHelper>;

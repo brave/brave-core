@@ -16,6 +16,8 @@
 #include "ios/chrome/browser/shared/model/profile/profile_ios.h"
 #include "ios/web/public/js_messaging/java_script_feature.h"
 #include "ios/web/public/js_messaging/script_message.h"
+#include "ios/web/public/js_messaging/script_message_dict_value.h"
+#include "ios/web/public/js_messaging/script_message_value.h"
 #include "ios/web/public/js_messaging/web_frame.h"
 #include "ios/web/public/js_messaging/web_frames_manager.h"
 #include "ios/web/public/navigation/navigation_item.h"
@@ -98,14 +100,13 @@ void DeAmpJavaScriptFeature::ScriptMessageReceivedWithReply(
     return;
   }
 
-  const base::DictValue* script_dict =
-      message.legacy_body() ? message.legacy_body()->GetIfDict() : nullptr;
+  const web::ScriptMessageDictValue* script_dict = message.body().GetIfDict();
   if (!script_dict) {
     std::move(reply_handler).Run(false);
     return;
   }
 
-  const std::string* dest_url_string =
+  std::optional<std::string> dest_url_string =
       script_dict->FindString(kMessageDestinationURLKey);
   if (!dest_url_string) {
     std::move(reply_handler).Run(false);
