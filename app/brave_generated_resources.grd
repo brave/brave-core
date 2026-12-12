@@ -1128,13 +1128,13 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK">$2<ex>brave://settings/ext
         Looking in the Archive
       </message>
       <message name="IDS_BRAVE_WAYBACK_MACHINE_INFOBAR_TITLE" desc="Heading on the infobar shown when the Internet Archive has an archived version of a missing page">
-        This page is missing, but an archived version is available
+        This page is missing. A snapshot is available on archive.org
       </message>
       <message name="IDS_BRAVE_WAYBACK_MACHINE_INFOBAR_DESCRIPTION" desc="Body text on the infobar shown before automatically loading the archived version of a missing page from the Internet Archive">
-        Taking you to the archived version from <ph name="DATE">$1<ex>Feb 26, 2024</ex></ph> (<ph name="TIME_AGO">$2<ex>1 year ago</ex></ph>).
+        Taking you to archive.org (external site) for the version from <ph name="DATE">$1<ex>Feb 26, 2024</ex></ph> (<ph name="TIME_AGO">$2<ex>1 year ago</ex></ph>).
       </message>
       <message name="IDS_BRAVE_WAYBACK_MACHINE_INFOBAR_DESCRIPTION_NO_DATE" desc="Body text on the infobar shown before automatically loading the archived version of a missing page from the Internet Archive, when the date of the archived version is unknown">
-        Taking you to the archived version.
+        Taking you to archive.org (external site).
       </message>
       <message name="IDS_BRAVE_WAYBACK_MACHINE_INFOBAR_REDIRECT_BUTTON" desc="Label of the infobar button that counts down the seconds until the archived version of the missing page is loaded, or loads it immediately when clicked">
         Redirecting in <ph name="SECONDS">$1<ex>5</ex></ph>…
