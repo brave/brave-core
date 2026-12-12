@@ -6,6 +6,7 @@
 #include "brave/ios/browser/api/unzip/unzip.h"
 
 #include "base/apple/foundation_util.h"
+#include "base/byte_size.h"
 #include "base/files/file_path.h"
 #include "base/functional/callback_helpers.h"
 #include "base/strings/string_split.h"
@@ -18,6 +19,14 @@
 #include "ios/web/public/thread/web_task_traits.h"
 #include "ios/web/public/thread/web_thread.h"
 #include "net/base/apple/url_conversions.h"
+
+namespace {
+
+// Bounds the memory used to extract a Wallet pass bundle, as upstream does for
+// its own pass downloads. A pass is a few hundred KiB.
+constexpr base::ByteSize kMaxUnzipDataSize = base::MiB(10);
+
+}  // namespace
 
 @implementation BraveUnzip
 
@@ -54,7 +63,7 @@
                             NSError* _Nullable error))completion {
   // Needs to be posted from a runner that can handle PostTaskAndReplyWithResult
   web::GetUIThreadTaskRunner({})->PostTask(
-      FROM_HERE, base::BindOnce(&UnzipData, data,
+      FROM_HERE, base::BindOnce(&UnzipData, data, kMaxUnzipDataSize.InBytes(),
                                 base::BindOnce(^(UnzipResultData results) {
                                   completion(results.unzipped_files,
                                              results.error);
