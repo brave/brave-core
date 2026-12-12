@@ -69,3 +69,11 @@ worker client and the worker never serves anything for that host.
 There's normally a shortcut for WebUI navigation - opting into service worker
 registration means all requests will go through the full navigation stack, so
 only opt in WebUIs which need a service worker.
+
+### Only the URL a navigation started at falls back to WebUI
+
+When the worker doesn't answer a navigation, its data source serves it instead.
+That fallback is only for an opted-in host, at the URL the navigation started
+at. A navigation redirected to any `chrome://` or `chrome-untrusted://` URL is
+never loaded, as upstream: redirect checks reject WebUI targets, so such a
+redirect only gets through when its check was bypassed.
