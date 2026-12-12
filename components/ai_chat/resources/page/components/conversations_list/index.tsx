@@ -353,6 +353,8 @@ interface CollapsibleSectionProps {
   className?: string
   title: string
   testId: string
+  // Expands the section when it becomes true, so its item's title editor shows.
+  containsEditedItem?: boolean
   children: React.ReactNode
 }
 
@@ -361,6 +363,12 @@ interface CollapsibleSectionProps {
 function CollapsibleSection(props: CollapsibleSectionProps) {
   const [isExpanded, setIsExpanded] = React.useState(true)
   const listId = React.useId()
+
+  React.useEffect(() => {
+    if (props.containsEditedItem) {
+      setIsExpanded(true)
+    }
+  }, [props.containsEditedItem])
 
   return (
     <section
@@ -525,6 +533,12 @@ export default function ConversationsList(props: ConversationsListProps) {
     (c) => !c.pinnedTime,
   )
 
+  // Renaming from outside the list edits the main list's item.
+  const editedUuid =
+    editingItemKey === undefined ? aiChatContext.editingConversationId : null
+  const containsEditedItem = (conversations: Mojom.Conversation[]) =>
+    !!editedUuid && conversations.some((c) => c.uuid === editedUuid)
+
   const renderConversationItems = (conversations: Mojom.Conversation[]) =>
     conversations.map((conversation) => (
       <ConversationItem
@@ -640,6 +654,7 @@ export default function ConversationsList(props: ConversationsListProps) {
               <CollapsibleSection
                 title={getLocale(S.AI_CHAT_CONVERSATION_LIST_PINNED)}
                 testId='pinned-conversations'
+                containsEditedItem={containsEditedItem(pinnedConversations)}
               >
                 {renderConversationItems(pinnedConversations)}
               </CollapsibleSection>
@@ -647,6 +662,7 @@ export default function ConversationsList(props: ConversationsListProps) {
                 <CollapsibleSection
                   title={getLocale(S.AI_CHAT_CONVERSATION_LIST_RECENTS)}
                   testId='recent-conversations'
+                  containsEditedItem={containsEditedItem(unpinnedConversations)}
                 >
                   {renderConversationItems(unpinnedConversations)}
                 </CollapsibleSection>

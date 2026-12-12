@@ -5,6 +5,7 @@
 
 #include <string>
 #include <string_view>
+#include <tuple>
 
 #include "base/command_line.h"
 #include "base/location.h"
@@ -36,6 +37,20 @@ constexpr std::string_view kRecentsSection = "recent-conversations";
 
 constexpr std::string_view kClicked = "clicked";
 constexpr std::string_view kNoMenuItem = "no menu item";
+
+constexpr std::string_view kTitleEditorFocused = "title editor focused";
+constexpr std::string_view kTitleEditorNotFocused = "title editor not focused";
+
+// A JS function returning $2 when the focused element is the title editor in
+// the row of conversation $1, and $3 otherwise.
+constexpr char kReadTitleEditorFocusFunction[] = R"(
+  () => {
+    const focused = document.activeElement
+    return focused?.tagName === 'INPUT'
+        && focused.closest('[data-testid="conversation-item-' + $1 + '"]')
+        ? $2 : $3
+  }
+)";
 
 // A JS function returning where the list shows conversation $1, with $2 for
 // kNoRow and $3 for kNoSection.
@@ -204,6 +219,44 @@ IN_PROC_BROWSER_TEST_F(AIChatConversationPinningBrowserTest,
   ASSERT_TRUE(ClickMenuItem(page, "", IDS_CHAT_UI_MENU_UNPIN_CONVERSATION));
 
   EXPECT_TRUE(WaitForRowSection(page, uuid, kNoSection));
+}
+
+// Renaming from the open conversation's own menu expands the collapsed
+// section the conversation is in and focuses its title editor, leaving the
+// other section collapsed.
+IN_PROC_BROWSER_TEST_F(AIChatConversationPinningBrowserTest,
+                       RenameFromConversationMenu_ExpandsCollapsedSection) {
+  const std::string pinned_uuid = CreateConversationWithContent();
+  const std::string recent_uuid = CreateConversationWithContent();
+  service_->SetConversationPinned(pinned_uuid, true);
+
+  for (const auto& [uuid, section, other_section] :
+       {std::tuple(pinned_uuid, kPinnedSection, kRecentsSection),
+        std::tuple(recent_uuid, kRecentsSection, kPinnedSection)}) {
+    SCOPED_TRACE(testing::Message() << "section: " << section);
+    NavigateToConversationUI(uuid);
+    content::RenderFrameHost* page = conversation_rfh_;
+    ASSERT_TRUE(WaitForRowSection(page, uuid, section));
+    for (std::string_view id : {section, other_section}) {
+      ASSERT_TRUE(ClickElement(base::StrCat({id, "-toggle"}), page));
+    }
+    ASSERT_TRUE(WaitForRowSection(page, uuid, kNoRow));
+
+    ASSERT_TRUE(ClickMenuItem(page, "", IDS_CHAT_UI_MENU_RENAME_CONVERSATION));
+
+    EXPECT_TRUE(WaitForRowSection(page, uuid, section));
+    EXPECT_TRUE(WaitForResult(
+        page,
+        content::JsReplace(kReadTitleEditorFocusFunction, uuid,
+                           kTitleEditorFocused, kTitleEditorNotFocused),
+        kTitleEditorFocused, FROM_HERE));
+    EXPECT_EQ(content::EvalJs(
+                  page, content::JsReplace(
+                            "document.querySelector('[data-testid=\"' + $1 + "
+                            "'-toggle\"]').getAttribute('aria-expanded')",
+                            other_section)),
+              "false");
+  }
 }
 
 }  // namespace ai_chat

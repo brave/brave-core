@@ -12,6 +12,7 @@ import { ActiveChatContext } from '../../state/active_chat_context'
 import { useAIChat } from '../../state/ai_chat_context'
 import { clearAllDataForTesting } from '$web-common/api'
 import ConversationsList from './index'
+import FeatureMenu from '../feature_button_menu'
 import * as Mojom from '../../../common/mojom'
 import { ConversationGenerationState as CG } from '../../../common/mojom'
 
@@ -750,6 +751,56 @@ describe('ConversationsList', () => {
         act(() => (menuItem as HTMLElement).click())
 
         expect(setConversationPinned).toHaveBeenCalledWith(uuid, pinned)
+      },
+    )
+
+    it.each([
+      ['Pinned', 'pinned-conversations', 'recent-conversations', 'c-1'],
+      ['Recents', 'recent-conversations', 'pinned-conversations', 'c-2'],
+    ])(
+      'expands collapsed %s to rename its conversation from the conversation menu',
+      async (_, sectionId, otherSectionId, uuid) => {
+        await renderConversationsList(
+          <MockContext
+            service={{
+              getConversations: () =>
+                Promise.resolve({ conversations: pinningConversations }),
+            }}
+            initialState={{
+              serviceState: { isStoragePrefEnabled: true },
+              conversationState: { conversationUuid: uuid },
+            }}
+            aiChatOverrides={{ isStandalone: true }}
+          >
+            <FeatureMenu manageSharedConversations={() => {}} />
+            <ConversationsList />
+          </MockContext>,
+        )
+        await screen.findByTestId('pinned-conversations')
+        for (const id of [sectionId, otherSectionId]) {
+          act(() => screen.getByTestId(`${id}-toggle`).click())
+        }
+
+        const rename = screen
+          .getByText('CHAT_UI_MENU_RENAME_CONVERSATION')
+          .closest('leo-menu-item') as HTMLElement
+        act(() => rename.click())
+
+        await waitFor(() => {
+          expect(screen.getByTestId(`${sectionId}-toggle`)).toHaveAttribute(
+            'aria-expanded',
+            'true',
+          )
+        })
+        expect(
+          within(screen.getByTestId(`conversation-item-${uuid}`)).getByRole(
+            'textbox',
+          ),
+        ).toHaveFocus()
+        expect(screen.getByTestId(`${otherSectionId}-toggle`)).toHaveAttribute(
+          'aria-expanded',
+          'false',
+        )
       },
     )
 
