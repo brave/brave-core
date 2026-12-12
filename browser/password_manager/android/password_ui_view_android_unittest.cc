@@ -24,6 +24,8 @@
 #include "base/memory/raw_ptr.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/strings/utf_string_conversions.h"
+#include "base/task/sequenced_task_runner.h"
+#include "base/task/thread_pool/thread_pool_instance.h"
 #include "base/test/run_until.h"
 #include "base/test/test_future.h"
 #include "base/types/fixed_array.h"
@@ -40,7 +42,6 @@
 #include "components/password_manager/core/browser/password_string.h"
 #include "components/password_manager/core/browser/ui/credential_ui_entry.h"
 #include "content/public/test/browser_task_environment.h"
-#include "content/public/test/test_utils.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
 
@@ -83,7 +84,8 @@ class PasswordUiViewAndroidTest : public ::testing::Test {
 
   void TearDown() override {
     store_->ShutdownOnUIThread();
-    RunUntilIdle();
+    // The fake backend posts its deletion to the current sequence.
+    FlushMainSequence();
   }
 
   PasswordForm AddPasswordEntry(const std::string& origin,
@@ -102,7 +104,13 @@ class PasswordUiViewAndroidTest : public ::testing::Test {
     return form;
   }
 
-  void RunUntilIdle() { task_environment_.RunUntilIdle(); }
+  // Waits until every task already posted to the current sequence has run.
+  void FlushMainSequence() {
+    base::test::TestFuture<void> flushed;
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE, flushed.GetCallback());
+    ASSERT_TRUE(flushed.Wait());
+  }
 
   raw_ptr<JNIEnv> env() { return env_; }
   base::ScopedTempDir& temp_dir() { return temp_dir_; }
@@ -186,8 +194,10 @@ TEST_F(PasswordUiViewAndroidTest, GetSerializedPasswords_Cancelled) {
   // are waited for and then thrown out, so |serialized_passwords| should not be
   // overwritten.
   password_ui_view.reset();
-  // Now run the background tasks (and the subsequent deletion).
-  content::RunAllTasksUntilIdle();
+  // Now run the background serialization, then its reply on this sequence,
+  // which performs the deletion.
+  base::ThreadPoolInstance::Get()->FlushForTesting();
+  FlushMainSequence();
   EXPECT_EQ(123, serialized_passwords.entries_count);
   EXPECT_EQ("somepath", serialized_passwords.exported_file_path);
   EXPECT_EQ(std::string(), serialized_passwords.error);

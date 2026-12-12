@@ -124,22 +124,18 @@ ParseSignMessageResponse(mojom::EthereumProviderResponsePtr response) {
 void ValidateErrorCode(EthereumProviderImpl* provider,
                        const std::string& payload,
                        mojom::ProviderError expected) {
-  bool callback_is_called = false;
-  provider->AddEthereumChain(
-      ParamsListFromJson(payload),
-      base::BindLambdaForTesting(
-          [&callback_is_called,
-           &expected](mojom::EthereumProviderResponsePtr response) {
-            mojom::ProviderError error = mojom::ProviderError::kUnknown;
-            std::string error_message;
-            GetErrorCodeMessage(std::move(response->formed_response), &error,
-                                &error_message);
-            EXPECT_EQ(error, expected);
-            ASSERT_FALSE(error_message.empty());
-            callback_is_called = true;
-          }),
-      base::Value());
-  ASSERT_TRUE(callback_is_called);
+  base::test::TestFuture<mojom::EthereumProviderResponsePtr> future;
+  provider->AddEthereumChain(ParamsListFromJson(payload), future.GetCallback(),
+                             base::Value());
+  // The callback runs synchronously for these errors.
+  ASSERT_TRUE(future.IsReady());
+  auto response = future.Take();
+  mojom::ProviderError error = mojom::ProviderError::kUnknown;
+  std::string error_message;
+  GetErrorCodeMessage(std::move(response->formed_response), &error,
+                      &error_message);
+  EXPECT_EQ(error, expected);
+  ASSERT_FALSE(error_message.empty());
 }
 
 std::vector<uint8_t> DecodeHexHash(const std::string& hash_hex) {
@@ -391,6 +387,18 @@ class EthereumProviderImplUnitTest : public testing::Test {
 
   bool WaitForMessageEvent() {
     return base::test::RunUntil([&] { return observer_->MessageEventFired(); });
+  }
+
+  // For proving a negative: flush the observer pipe into the provider, then
+  // the events pipe out of it, so any event would have been delivered by now.
+  void FlushChainChangedPipes() {
+    provider_->rpc_observer_receiver_.FlushForTesting();
+    provider_->events_listener_.FlushForTesting();
+  }
+
+  void FlushAccountsChangedPipes() {
+    provider_->keyring_observer_receiver_.FlushForTesting();
+    provider_->events_listener_.FlushForTesting();
   }
 
   void SetSelectedAccount(const mojom::AccountIdPtr& account_id) {
@@ -988,8 +996,6 @@ TEST_F(EthereumProviderImplUnitTest, OnAddEthereumChainRequestCompletedError) {
 }
 
 TEST_F(EthereumProviderImplUnitTest, AddAndApproveTransaction) {
-  bool callback_called = false;
-  std::string tx_hash;
   CreateWallet();
   auto account_0 = GetAccountUtils().EnsureEthAccount(0);
 
@@ -1005,22 +1011,8 @@ TEST_F(EthereumProviderImplUnitTest, AddAndApproveTransaction) {
       "\"gas\":\"0x0974\",\"to\":"
       "\"0xbe862ad9abfe6f22bcb087716c7d89a26051f74c\","
       "\"value\":\"0x016345785d8a0000\"}]}";
-  provider()->Request(
-      ParseJson(normalized_json_request),
-      base::BindLambdaForTesting(
-          [&](mojom::EthereumProviderResponsePtr response) {
-            if (response->formed_response.type() == base::Value::Type::STRING) {
-              tx_hash = response->formed_response.GetString();
-            }
-            mojom::ProviderError error = mojom::ProviderError::kUnknown;
-            std::string error_message;
-            GetErrorCodeMessage(std::move(response->formed_response), &error,
-                                &error_message);
-            EXPECT_EQ(error, mojom::ProviderError::kSuccess);
-            EXPECT_FALSE(tx_hash.empty());
-            EXPECT_TRUE(error_message.empty());
-            callback_called = true;
-          }));
+  base::test::TestFuture<mojom::EthereumProviderResponsePtr> future;
+  provider()->Request(ParseJson(normalized_json_request), future.GetCallback());
   // The response is only sent once the tx is approved; wait for the tx to be
   // added instead.
   const auto& chain_id =
@@ -1028,12 +1020,13 @@ TEST_F(EthereumProviderImplUnitTest, AddAndApproveTransaction) {
   ASSERT_TRUE(base::test::RunUntil([&] {
     return GetAllTransactionInfo(account_0->account_id, chain_id).size() == 1u;
   }));
+  EXPECT_FALSE(future.IsReady());
   std::vector<mojom::TransactionInfoPtr> infos =
       GetAllTransactionInfo(account_0->account_id, chain_id);
   ASSERT_EQ(infos.size(), 1UL);
   EXPECT_EQ(infos[0]->from_account_id, account_0->account_id);
   EXPECT_EQ(infos[0]->tx_status, mojom::TransactionStatus::Unapproved);
-  EXPECT_EQ(infos[0]->tx_hash, tx_hash);
+  EXPECT_TRUE(infos[0]->tx_hash.empty());
   EXPECT_EQ(infos[0]->chain_id, chain_id);
 
   auto tx_info = GetTransactionInfo(infos[0]->id);
@@ -1050,11 +1043,22 @@ TEST_F(EthereumProviderImplUnitTest, AddAndApproveTransaction) {
 
   EXPECT_TRUE(
       ApproveTransaction(chain_id, infos[0]->id, &error, &error_message));
-  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
-
   EXPECT_EQ(error, mojom::ProviderError::kSuccess);
   EXPECT_TRUE(error_message.empty());
-  EXPECT_TRUE(callback_called);
+
+  auto response = future.Take();
+  std::string tx_hash;
+  if (response->formed_response.type() == base::Value::Type::STRING) {
+    tx_hash = response->formed_response.GetString();
+  }
+  mojom::ProviderError response_error = mojom::ProviderError::kUnknown;
+  std::string response_error_message;
+  GetErrorCodeMessage(std::move(response->formed_response), &response_error,
+                      &response_error_message);
+  EXPECT_EQ(response_error, mojom::ProviderError::kSuccess);
+  EXPECT_FALSE(tx_hash.empty());
+  EXPECT_TRUE(response_error_message.empty());
+
   infos = GetAllTransactionInfo(account_0->account_id, chain_id);
   ASSERT_EQ(infos.size(), 1UL);
   EXPECT_EQ(infos[0]->from_account_id, account_0->account_id);
@@ -1066,7 +1070,6 @@ TEST_F(EthereumProviderImplUnitTest, AddAndApproveTransactionError) {
   // We don't need to check every error type since that is checked by
   // eth_tx_manager_unittest but make sure an error type is handled
   // correctly.
-  bool callback_called = false;
   CreateWallet();
   auto account_0 = GetAccountUtils().EnsureEthAccount(0);
 
@@ -1081,28 +1084,23 @@ TEST_F(EthereumProviderImplUnitTest, AddAndApproveTransactionError) {
       "\",\"gasPrice\":\"0x09184e72a000\","
       "\"gas\":\"0x0974\",\"to\":\"0xbe8\","
       "\"value\":\"0x016345785d8a0000\"}]}";
-  provider()->Request(
-      ParseJson(normalized_json_request),
-      base::BindLambdaForTesting(
-          [&](mojom::EthereumProviderResponsePtr response) {
-            std::string hash;
-            if (response->formed_response.type() == base::Value::Type::STRING) {
-              hash = response->formed_response.GetString();
-            }
-            mojom::ProviderError error = mojom::ProviderError::kUnknown;
-            std::string error_message;
-            GetErrorCodeMessage(std::move(response->formed_response), &error,
-                                &error_message);
-            EXPECT_NE(error, mojom::ProviderError::kSuccess);
-            EXPECT_TRUE(hash.empty());
-            EXPECT_FALSE(error_message.empty());
-            callback_called = true;
-          }));
-  EXPECT_TRUE(base::test::RunUntil([&] { return callback_called; }));
+  base::test::TestFuture<mojom::EthereumProviderResponsePtr> future;
+  provider()->Request(ParseJson(normalized_json_request), future.GetCallback());
+  auto response = future.Take();
+  std::string hash;
+  if (response->formed_response.type() == base::Value::Type::STRING) {
+    hash = response->formed_response.GetString();
+  }
+  mojom::ProviderError error = mojom::ProviderError::kUnknown;
+  std::string error_message;
+  GetErrorCodeMessage(std::move(response->formed_response), &error,
+                      &error_message);
+  EXPECT_NE(error, mojom::ProviderError::kSuccess);
+  EXPECT_TRUE(hash.empty());
+  EXPECT_FALSE(error_message.empty());
 }
 
 TEST_F(EthereumProviderImplUnitTest, AddAndApproveTransactionNoPermission) {
-  bool callback_called = false;
   CreateWallet();
   GURL url("https://brave.com");
   Navigate(url);
@@ -1116,29 +1114,23 @@ TEST_F(EthereumProviderImplUnitTest, AddAndApproveTransactionNoPermission) {
       "\"gas\":\"0x0974\",\"to\":"
       "\"0xbe862ad9abfe6f22bcb087716c7d89a26051f74c\","
       "\"value\":\"0x016345785d8a0000\"}]}";
-  provider()->Request(
-      ParseJson(normalized_json_request),
-      base::BindLambdaForTesting(
-          [&](mojom::EthereumProviderResponsePtr response) {
-            std::string hash;
-            if (response->formed_response.type() == base::Value::Type::STRING) {
-              hash = response->formed_response.GetString();
-            }
-            mojom::ProviderError error = mojom::ProviderError::kUnknown;
-            std::string error_message;
-            GetErrorCodeMessage(std::move(response->formed_response), &error,
-                                &error_message);
-            EXPECT_NE(error, mojom::ProviderError::kSuccess);
-            EXPECT_TRUE(hash.empty());
-            EXPECT_FALSE(error_message.empty());
-            callback_called = true;
-          }));
-  EXPECT_TRUE(base::test::RunUntil([&] { return callback_called; }));
+  base::test::TestFuture<mojom::EthereumProviderResponsePtr> future;
+  provider()->Request(ParseJson(normalized_json_request), future.GetCallback());
+  auto response = future.Take();
+  std::string hash;
+  if (response->formed_response.type() == base::Value::Type::STRING) {
+    hash = response->formed_response.GetString();
+  }
+  mojom::ProviderError error = mojom::ProviderError::kUnknown;
+  std::string error_message;
+  GetErrorCodeMessage(std::move(response->formed_response), &error,
+                      &error_message);
+  EXPECT_NE(error, mojom::ProviderError::kSuccess);
+  EXPECT_TRUE(hash.empty());
+  EXPECT_FALSE(error_message.empty());
 }
 
 TEST_F(EthereumProviderImplUnitTest, AddAndApprove1559Transaction) {
-  bool callback_called = false;
-  std::string tx_hash;
   CreateWallet();
   auto account_0 = GetAccountUtils().EnsureEthAccount(0);
 
@@ -1152,22 +1144,8 @@ TEST_F(EthereumProviderImplUnitTest, AddAndApprove1559Transaction) {
       "\",\"maxFeePerGas\":\"0x1\",\"maxPriorityFeePerGas\":\"0x1\","
       "\"gas\":\"0x1\",\"to\":\"0xbe862ad9abfe6f22bcb087716c7d89a26051f74c\","
       "\"value\":\"0x00\"}]}";
-  provider()->Request(
-      ParseJson(normalized_json_request),
-      base::BindLambdaForTesting(
-          [&](mojom::EthereumProviderResponsePtr response) {
-            if (response->formed_response.type() == base::Value::Type::STRING) {
-              tx_hash = response->formed_response.GetString();
-            }
-            mojom::ProviderError error = mojom::ProviderError::kUnknown;
-            std::string error_message;
-            GetErrorCodeMessage(std::move(response->formed_response), &error,
-                                &error_message);
-            EXPECT_EQ(error, mojom::ProviderError::kSuccess);
-            EXPECT_FALSE(tx_hash.empty());
-            EXPECT_TRUE(error_message.empty());
-            callback_called = true;
-          }));
+  base::test::TestFuture<mojom::EthereumProviderResponsePtr> future;
+  provider()->Request(ParseJson(normalized_json_request), future.GetCallback());
   // The response is only sent once the tx is approved; wait for the tx to be
   // added instead.
   const auto& chain_id =
@@ -1175,12 +1153,13 @@ TEST_F(EthereumProviderImplUnitTest, AddAndApprove1559Transaction) {
   ASSERT_TRUE(base::test::RunUntil([&] {
     return GetAllTransactionInfo(account_0->account_id, chain_id).size() == 1u;
   }));
+  EXPECT_FALSE(future.IsReady());
   std::vector<mojom::TransactionInfoPtr> infos =
       GetAllTransactionInfo(account_0->account_id, chain_id);
   ASSERT_EQ(infos.size(), 1UL);
   EXPECT_EQ(infos[0]->from_account_id, account_0->account_id);
   EXPECT_EQ(infos[0]->tx_status, mojom::TransactionStatus::Unapproved);
-  EXPECT_EQ(infos[0]->tx_hash, tx_hash);
+  EXPECT_TRUE(infos[0]->tx_hash.empty());
   EXPECT_EQ(infos[0]->chain_id, chain_id);
 
   // Set an interceptor and just fake a common response for
@@ -1192,11 +1171,22 @@ TEST_F(EthereumProviderImplUnitTest, AddAndApprove1559Transaction) {
 
   EXPECT_TRUE(
       ApproveTransaction(chain_id, infos[0]->id, &error, &error_message));
-  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
-
   EXPECT_EQ(error, mojom::ProviderError::kSuccess);
   EXPECT_TRUE(error_message.empty());
-  EXPECT_TRUE(callback_called);
+
+  auto response = future.Take();
+  std::string tx_hash;
+  if (response->formed_response.type() == base::Value::Type::STRING) {
+    tx_hash = response->formed_response.GetString();
+  }
+  mojom::ProviderError response_error = mojom::ProviderError::kUnknown;
+  std::string response_error_message;
+  GetErrorCodeMessage(std::move(response->formed_response), &response_error,
+                      &response_error_message);
+  EXPECT_EQ(response_error, mojom::ProviderError::kSuccess);
+  EXPECT_FALSE(tx_hash.empty());
+  EXPECT_TRUE(response_error_message.empty());
+
   infos = GetAllTransactionInfo(account_0->account_id, chain_id);
   ASSERT_EQ(infos.size(), 1UL);
   EXPECT_EQ(infos[0]->from_account_id, account_0->account_id);
@@ -1261,7 +1251,6 @@ TEST_F(EthereumProviderImplUnitTest, AddAndApprove1559TransactionError) {
   // We don't need to check every error type since that is checked by
   // eth_tx_manager_unittest but make sure an error type is handled
   // correctly.
-  bool callback_called = false;
   CreateWallet();
   auto account_0 = GetAccountUtils().EnsureEthAccount(0);
 
@@ -1276,28 +1265,23 @@ TEST_F(EthereumProviderImplUnitTest, AddAndApprove1559TransactionError) {
       "\"gasPrice\":\"0x01\", "
       "\"gas\":\"0x00\",\"to\":\"0xbe862ad9abfe6f22bcb087716c7d89a26051f74c\","
       "\"value\":\"0x00\"}]}";
-  provider()->Request(
-      ParseJson(normalized_json_request),
-      base::BindLambdaForTesting(
-          [&](mojom::EthereumProviderResponsePtr response) {
-            std::string tx_hash;
-            if (response->formed_response.type() == base::Value::Type::STRING) {
-              tx_hash = response->formed_response.GetString();
-            }
-            mojom::ProviderError error = mojom::ProviderError::kUnknown;
-            std::string error_message;
-            GetErrorCodeMessage(std::move(response->formed_response), &error,
-                                &error_message);
-            EXPECT_NE(error, mojom::ProviderError::kSuccess);
-            EXPECT_TRUE(tx_hash.empty());
-            EXPECT_FALSE(error_message.empty());
-            callback_called = true;
-          }));
-  EXPECT_TRUE(base::test::RunUntil([&] { return callback_called; }));
+  base::test::TestFuture<mojom::EthereumProviderResponsePtr> future;
+  provider()->Request(ParseJson(normalized_json_request), future.GetCallback());
+  auto response = future.Take();
+  std::string tx_hash;
+  if (response->formed_response.type() == base::Value::Type::STRING) {
+    tx_hash = response->formed_response.GetString();
+  }
+  mojom::ProviderError error = mojom::ProviderError::kUnknown;
+  std::string error_message;
+  GetErrorCodeMessage(std::move(response->formed_response), &error,
+                      &error_message);
+  EXPECT_NE(error, mojom::ProviderError::kSuccess);
+  EXPECT_TRUE(tx_hash.empty());
+  EXPECT_FALSE(error_message.empty());
 }
 
 TEST_F(EthereumProviderImplUnitTest, AddAndApprove1559TransactionNoPermission) {
-  bool callback_called = false;
   CreateWallet();
   auto account_0 = GetAccountUtils().EnsureEthAccount(0);
 
@@ -1311,24 +1295,20 @@ TEST_F(EthereumProviderImplUnitTest, AddAndApprove1559TransactionNoPermission) {
       "\",\"maxFeePerGas\":\"0x0\",\"maxPriorityFeePerGas\":\"0x0\","
       "\"gas\":\"0x00\",\"to\":\"0xbe862ad9abfe6f22bcb087716c7d89a26051f74c\","
       "\"value\":\"0x00\"}]}";
-  provider()->Request(
-      ParseJson(normalized_json_request),
-      base::BindLambdaForTesting(
-          [&](mojom::EthereumProviderResponsePtr response) {
-            std::string tx_hash;
-            if (response->formed_response.type() == base::Value::Type::STRING) {
-              tx_hash = response->formed_response.GetString();
-            }
-            mojom::ProviderError error = mojom::ProviderError::kUnknown;
-            std::string error_message;
-            GetErrorCodeMessage(std::move(response->formed_response), &error,
-                                &error_message);
-            EXPECT_NE(error, mojom::ProviderError::kSuccess);
-            EXPECT_TRUE(tx_hash.empty());
-            EXPECT_FALSE(error_message.empty());
-            callback_called = true;
-          }));
-  EXPECT_TRUE(base::test::RunUntil([&] { return callback_called; }));
+  base::test::TestFuture<mojom::EthereumProviderResponsePtr> future;
+  provider()->Request(ParseJson(normalized_json_request), future.GetCallback());
+  auto response = future.Take();
+  std::string tx_hash;
+  if (response->formed_response.type() == base::Value::Type::STRING) {
+    tx_hash = response->formed_response.GetString();
+  }
+  mojom::ProviderError error = mojom::ProviderError::kUnknown;
+  std::string error_message;
+  GetErrorCodeMessage(std::move(response->formed_response), &error,
+                      &error_message);
+  EXPECT_NE(error, mojom::ProviderError::kSuccess);
+  EXPECT_TRUE(tx_hash.empty());
+  EXPECT_FALSE(error_message.empty());
 }
 
 TEST_F(EthereumProviderImplUnitTest, RequestEthereumPermissionsNoPermission) {
@@ -2174,9 +2154,7 @@ TEST_F(EthereumProviderImplUnitTest, ChainChangedEvent) {
   EXPECT_CALL(*observer_, ChainChangedEvent(testing::_)).Times(0);
   SetNetwork(mojom::kBnbSmartChainMainnetChainId,
              url::Origin::Create(GURL("https://a.com")));
-  // Proves a negative (no event is delivered), so there is no completion
-  // signal to wait on; drain the queue.
-  browser_task_environment_.RunUntilIdle();
+  FlushChainChangedPipes();
   EXPECT_TRUE(testing::Mock::VerifyAndClearExpectations(observer_.get()));
 }
 
@@ -2212,9 +2190,7 @@ TEST_F(EthereumProviderImplUnitTest, AccountsChangedEvent) {
   ASSERT_TRUE(WaitForAccountsChanged());
   observer_->Reset();
   SetSelectedAccount(account_0->account_id);
-  // Proves a negative (no event is delivered), so there is no completion
-  // signal to wait on; drain the queue.
-  browser_task_environment_.RunUntilIdle();
+  FlushAccountsChangedPipes();
   EXPECT_FALSE(observer_->AccountsChangedFired());
 }
 

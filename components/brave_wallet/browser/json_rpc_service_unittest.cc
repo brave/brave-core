@@ -3566,25 +3566,31 @@ TEST_F(JsonRpcServiceUnitTest, UpdateIsEip1559CustomChain) {
   // event.
   EXPECT_FALSE(GetIsEip1559FromPrefs(chain2.chain_id));
   SetIsEip1559Interceptor(GetActiveEndpointUrl(chain2), false);
+  chain_changed = false;
   EXPECT_CALL(observer, ChainChangedEvent(chain2.chain_id, mojom::CoinType::ETH,
                                           testing::Eq(std::nullopt)))
-      .Times(1);
+      .WillOnce([&] { chain_changed = true; });
   EXPECT_TRUE(SetNetwork(chain2.chain_id, mojom::CoinType::ETH, std::nullopt));
-  // Negative check: no completion signal to wait on for an event that must
-  // not fire.
-  task_environment_.RunUntilIdle();
+  // Wait for the event and for the base fee request to complete.
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return chain_changed &&
+           !json_rpc_service_->HasPendingRpcRequestsForTesting();
+  }));
   EXPECT_TRUE(testing::Mock::VerifyAndClearExpectations(&observer));
   EXPECT_FALSE(GetIsEip1559FromPrefs(chain2.chain_id));
 
   // OnEip1559Changed will not be called if RPC fails.
   SetHTTPRequestTimeoutInterceptor();
+  chain_changed = false;
   EXPECT_CALL(observer, ChainChangedEvent(chain2.chain_id, mojom::CoinType::ETH,
                                           testing::Eq(std::nullopt)))
-      .Times(1);
+      .WillOnce([&] { chain_changed = true; });
   EXPECT_TRUE(SetNetwork(chain2.chain_id, mojom::CoinType::ETH, std::nullopt));
-  // Negative check: no completion signal to wait on for an event that must
-  // not fire.
-  task_environment_.RunUntilIdle();
+  // Wait for the event and for the failed base fee request to complete.
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return chain_changed &&
+           !json_rpc_service_->HasPendingRpcRequestsForTesting();
+  }));
   EXPECT_TRUE(testing::Mock::VerifyAndClearExpectations(&observer));
   EXPECT_FALSE(GetIsEip1559FromPrefs(chain2.chain_id));
 }
