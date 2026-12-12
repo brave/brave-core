@@ -73,6 +73,13 @@ export const InvalidDomainExtensionMessage: AddressMessageInfo = {
   id: AddressMessageInfoIds.invalidDomainExtension,
 }
 
+export const EnsUnsupportedNetworkMessage: AddressMessageInfo = {
+  title: '',
+  description: S.BRAVE_WALLET_ENS_UNSUPPORTED_NETWORK,
+  type: 'error',
+  id: AddressMessageInfoIds.ensUnsupportedNetwork,
+}
+
 // ZCash
 export const ZCashInvalidTransparentAddressErrorMessage: AddressMessageInfo = {
   title: '',
@@ -133,6 +140,7 @@ export const AddressValidationMessages = [
   SameAddressMessage,
   ContractAddressMessage,
   InvalidDomainExtensionMessage,
+  EnsUnsupportedNetworkMessage,
   ZCashInvalidTransparentAddressErrorMessage,
   ZCashInvalidUnifiedAddressErrorMessage,
   ZCashInvalidUnifiedAddressMissingOrchardPartErrorMessage,

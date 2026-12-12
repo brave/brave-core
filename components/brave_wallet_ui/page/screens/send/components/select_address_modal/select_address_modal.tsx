@@ -69,6 +69,7 @@ import {
   isShieldedToken,
 } from '../../../../../utils/asset-utils'
 import { isFVMAccount } from '../../../../../utils/account-utils'
+import { isEnsSupportedNetwork } from '../../../../../utils/network-utils'
 
 // Constants
 import {
@@ -161,12 +162,20 @@ export const SelectAddressModal = React.forwardRef<HTMLDivElement, Props>(
 
     const lowercaseSearchValue = searchValue.toLowerCase()
 
+    const isEnsName =
+      !!lowercaseSearchValue
+      && endsWithAny(supportedENSExtensions, lowercaseSearchValue)
+    const isEnsNetworkSupported =
+      selectedNetwork !== undefined && isEnsSupportedNetwork(selectedNetwork)
+    // An ENS name on a network ENS can't resolve, such as a testnet.
+    const isEnsOnUnsupportedNetwork =
+      isEnsName && selectedNetwork !== undefined && !isEnsNetworkSupported
+
     const searchValueHasValidExtension = lowercaseSearchValue
       ? endsWithAny(supportedUDExtensions, lowercaseSearchValue)
         || (selectedAsset?.coin === BraveWallet.CoinType.SOL
           && endsWithAny(supportedSNSExtensions, lowercaseSearchValue))
-        || (selectedAsset?.coin === BraveWallet.CoinType.ETH
-          && endsWithAny(supportedENSExtensions, lowercaseSearchValue))
+        || (isEnsNetworkSupported && isEnsName)
       : false
 
     const {
@@ -179,6 +188,8 @@ export const SelectAddressModal = React.forwardRef<HTMLDivElement, Props>(
             tokenId: selectedSendAssetId,
             // preventing additional lookups for address casing changes
             url: lowercaseSearchValue,
+            coin: selectedNetwork?.coin,
+            chainId: selectedNetwork?.chainId,
           }
         : skipToken,
     )
@@ -365,6 +376,7 @@ export const SelectAddressModal = React.forwardRef<HTMLDivElement, Props>(
           fullTokenList,
           hasNameServiceError,
           isValidExtension: searchValueHasValidExtension,
+          isEnsOnUnsupportedNetwork,
           isSearchingForDomain,
           resolvedDomainAddress,
           showEnsOffchainWarning,
@@ -381,6 +393,7 @@ export const SelectAddressModal = React.forwardRef<HTMLDivElement, Props>(
         fullTokenList,
         hasNameServiceError,
         searchValueHasValidExtension,
+        isEnsOnUnsupportedNetwork,
         isSearchingForDomain,
         resolvedDomainAddress,
         showEnsOffchainWarning,
@@ -959,6 +972,7 @@ const processCardanoAddress = (addressOrUrl: string, testnet: boolean) => {
 
 const processDomainLookupResponseWarning = (
   urlHasValidExtension: boolean,
+  isEnsOnUnsupportedNetwork: boolean,
   resolvedAddress: string | undefined,
   hasDomainLookupError: boolean,
   showEnsOffchainWarning: boolean,
@@ -967,6 +981,10 @@ const processDomainLookupResponseWarning = (
 ) => {
   if (showEnsOffchainWarning && !isOffChainEnsWarningDismissed) {
     return AddressMessageInfoIds.ensOffchainLookupWarning
+  }
+
+  if (isEnsOnUnsupportedNetwork) {
+    return AddressMessageInfoIds.ensUnsupportedNetwork
   }
 
   if (!urlHasValidExtension) {
@@ -999,6 +1017,7 @@ function processAddressOrUrl({
   token,
   fullTokenList,
   isValidExtension,
+  isEnsOnUnsupportedNetwork,
   resolvedDomainAddress,
   isSearchingForDomain,
   hasNameServiceError,
@@ -1015,6 +1034,7 @@ function processAddressOrUrl({
   polkadotAddressError: BraveWallet.PolkadotValidationStatus
   fullTokenList: BraveWallet.BlockchainToken[]
   isValidExtension: boolean
+  isEnsOnUnsupportedNetwork: boolean
   resolvedDomainAddress: string | undefined
   isSearchingForDomain: boolean
   hasNameServiceError: boolean
@@ -1029,6 +1049,7 @@ function processAddressOrUrl({
   if (addressOrUrl.includes('.') && !isSearchingForDomain) {
     return processDomainLookupResponseWarning(
       isValidExtension,
+      isEnsOnUnsupportedNetwork,
       resolvedDomainAddress,
       hasNameServiceError,
       showEnsOffchainWarning,
