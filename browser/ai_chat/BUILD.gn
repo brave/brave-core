@@ -29,6 +29,8 @@ static_library("ai_chat") {
     "browser_tool_provider.h",
     "browser_tool_provider_factory.cc",
     "browser_tool_provider_factory.h",
+    "file_text_extractor.cc",
+    "file_text_extractor.h",
     "file_text_extractor_base.cc",
     "file_text_extractor_base.h",
     "model_service_factory.cc",
@@ -88,8 +90,13 @@ static_library("ai_chat") {
   ]
 
   if (is_android) {
-    sources += [ "android/ai_chat_utils_android.cc" ]
+    sources += [
+      "android/ai_chat_utils_android.cc",
+      "android/pdf_text_extractor_android.cc",
+      "android/pdf_text_extractor_android.h",
+    ]
     deps += [
+      "//brave/browser/ai_chat/android:jni_headers",
       "//brave/build/android:jni_headers",
       "//chrome/android:chrome_jni_headers",
       "//components/tabs:public",
@@ -444,6 +451,7 @@ source_set("platform_browser_tests") {
     ":workspace_browser_test_support",
     "//base",
     "//base/test:test_support",
+    "//brave/browser/ai_chat",
     "//brave/browser/ui/webui/ai_chat",
     "//brave/components/ai_chat/content/browser",
     "//brave/components/ai_chat/core/browser",
@@ -457,6 +465,16 @@ source_set("platform_browser_tests") {
     "//testing/gtest",
     "//url",
   ]
+
+  if (enable_pdf || is_android) {
+    sources += [ "pdf_text_extractor_browsertest.cc" ]
+    deps += [
+      "//brave/components/constants",
+      "//chrome/browser/profiles:profile",
+      "//chrome/test:test_support",
+      "//chrome/test/base:chrome_test_utils",
+    ]
+  }
 }
 
 source_set("browser_tests") {
@@ -487,9 +505,6 @@ source_set("browser_tests") {
       "workspace_associated_content_browsertest.cc",
     ]
 
-    if (enable_pdf) {
-      sources += [ "pdf_text_extractor_browsertest.cc" ]
-    }
     deps = [
       ":workspace_browser_test_support",
       "//brave/app:generate_command_metadata",

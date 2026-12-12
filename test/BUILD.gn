@@ -1805,6 +1805,10 @@ test("brave_browser_tests") {
       "//brave:brave_pak_assets",
       "//brave/browser/android/youtube_script_injector:browser_tests",
     ]
+
+    # AI Chat PDF text extraction. The app ships this in its on_demand split,
+    # which test APKs lack.
+    deps += [ "//brave/android/modules/on_demand:impl_java" ]
     deps -= android_test_exception_deps
     deps += android_only_test_deps
     sources -= android_test_exception_sources
@@ -2088,6 +2092,7 @@ if (is_android) {
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.ui.bottombar",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.ui.messages.snackbar",
       "//brave/android/junit:brave_junit_tests_org.chromium.chrome.browser.vpn",
+      "//brave/browser/ai_chat/android:junit",
       "//brave/browser/browser_lock/android:junit",
       "//brave/browser/customize_menu/android:junit",
       "//brave/browser/first_run/android:junit",

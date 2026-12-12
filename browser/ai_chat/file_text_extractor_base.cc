@@ -27,29 +27,6 @@ namespace {
 
 constexpr base::TimeDelta kExtractionTimeout = base::Seconds(30);
 
-std::optional<base::FilePath> WriteBytesToTempFile(
-    std::vector<uint8_t> file_bytes,
-    base::FilePath::StringType extension) {
-  base::FilePath temp_dir;
-  if (!base::GetTempDir(&temp_dir)) {
-    return std::nullopt;
-  }
-  base::FilePath temp_path;
-  if (!base::CreateTemporaryFileInDir(temp_dir, &temp_path)) {
-    return std::nullopt;
-  }
-  base::FilePath final_path = temp_path.AddExtension(extension);
-  if (!base::Move(temp_path, final_path)) {
-    base::DeleteFile(temp_path);
-    return std::nullopt;
-  }
-  if (!base::WriteFile(final_path, file_bytes)) {
-    base::DeleteFile(final_path);
-    return std::nullopt;
-  }
-  return final_path;
-}
-
 void DeleteTempFile(const base::FilePath& path) {
   if (!path.empty()) {
     base::DeleteFile(path);

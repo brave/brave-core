@@ -69,6 +69,7 @@
 
 #if BUILDFLAG(IS_ANDROID)
 #include "base/notimplemented.h"
+#include "brave/browser/ai_chat/android/pdf_text_extractor_android.h"
 #include "brave/browser/ui/android/ai_chat/brave_leo_settings_launcher_helper.h"
 #include "chrome/browser/android/tab_android.h"
 #include "chrome/browser/ui/android/tab_model/tab_model.h"
@@ -318,13 +319,18 @@ void AIChatUIPageHandler::ProcessTextFile(const std::vector<uint8_t>& file_data,
 void AIChatUIPageHandler::ProcessPdfFile(const std::vector<uint8_t>& file_data,
                                          const std::string& filename,
                                          ProcessPdfFileCallback callback) {
-#if BUILDFLAG(ENABLE_PDF)
+#if BUILDFLAG(ENABLE_PDF) || BUILDFLAG(IS_ANDROID)
   if (!printing::LooksLikePdf(file_data)) {
     std::move(callback).Run(nullptr);
     return;
   }
 
-  ExtractAndProcessFile(std::make_unique<PdfTextExtractor>(), file_data,
+#if BUILDFLAG(ENABLE_PDF)
+  auto extractor = std::make_unique<PdfTextExtractor>();
+#else
+  auto extractor = std::make_unique<PdfTextExtractorAndroid>();
+#endif  // BUILDFLAG(ENABLE_PDF)
+  ExtractAndProcessFile(std::move(extractor), file_data,
                         FILE_PATH_LITERAL("pdf"), filename,
                         mojom::UploadedFileType::kPdf, std::move(callback));
 #else
@@ -332,11 +338,11 @@ void AIChatUIPageHandler::ProcessPdfFile(const std::vector<uint8_t>& file_data,
       filename, file_data.size(), file_data,
       ai_chat::mojom::UploadedFileType::kPdf, std::nullopt);
   std::move(callback).Run(std::move(uploaded_file));
-#endif  // BUILDFLAG(ENABLE_PDF)
+#endif  // BUILDFLAG(ENABLE_PDF) || BUILDFLAG(IS_ANDROID)
 }
 
 void AIChatUIPageHandler::ExtractAndProcessFile(
-    std::unique_ptr<FileTextExtractorBase> extractor,
+    std::unique_ptr<FileTextExtractor> extractor,
     const std::vector<uint8_t>& file_data,
     const base::FilePath::StringType& extension,
     const std::string& filename,
@@ -353,7 +359,7 @@ void AIChatUIPageHandler::ExtractAndProcessFile(
 }
 
 void AIChatUIPageHandler::OnFileExtracted(
-    FileTextExtractorBase* extractor_ptr,
+    FileTextExtractor* extractor_ptr,
     std::string filename,
     std::vector<uint8_t> file_data,
     mojom::UploadedFileType file_type,
