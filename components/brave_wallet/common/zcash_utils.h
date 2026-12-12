@@ -13,6 +13,7 @@
 #include <limits>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -196,6 +197,10 @@ struct OrchardSpendsBundle {
   std::vector<OrchardInput> inputs;
 };
 
+// Validate the full raw receiver encoding independently of wallet policy.
+bool ValidateOrchardReceiver(base::span<const uint8_t> receiver);
+bool ValidateSaplingReceiver(base::span<const uint8_t> receiver);
+
 base::expected<void, mojom::ZCashAddressError>
 ValidateTransparentRecipientAddress(bool testnet, const std::string& addr);
 
@@ -205,8 +210,7 @@ base::expected<void, mojom::ZCashAddressError> ValidateOrchardRecipientAddress(
 
 bool OutputZCashTransparentAddressSupported(const std::string& address,
                                             bool is_testnet);
-bool IsUnifiedAddress(const std::string& address);
-bool IsUnifiedTestnetAddress(const std::string& address);
+bool IsUnifiedAddress(std::string_view address);
 
 std::string PubkeyToTransparentAddress(base::span<const uint8_t> pubkey,
                                        bool testnet);
@@ -231,19 +235,27 @@ std::optional<std::string> GetOrchardUnifiedAddress(
     bool is_testnet);
 
 std::optional<OrchardAddrRawPart> GetOrchardRawBytes(
-    const std::string& unified_address,
+    std::string_view unified_address,
     bool is_testnet);
 
 std::optional<std::vector<uint8_t>> GetTransparentRawBytes(
-    const std::string& unified_address,
+    std::string_view unified_address,
     bool is_testnet);
 
-std::optional<std::vector<ParsedAddress>> ExtractParsedAddresses(
-    const std::string& unified_address,
-    bool is_testnet);
+// Validates the whole Unified Address before returning its receivers.
+// The wallet requires an Orchard receiver, which is last in a successful
+// result.
+base::expected<std::vector<ParsedAddress>, mojom::ZCashAddressError>
+ParseZCashUnifiedAddress(std::string_view unified_address, bool is_testnet);
+
+// Returns the transparent address of the P2PKH receiver from receivers
+// returned by ParseZCashUnifiedAddress. P2SH receivers are not supported.
+base::expected<std::string, mojom::ZCashAddressError>
+GetTransparentReceiverAddress(base::span<const ParsedAddress> receivers,
+                              bool is_testnet);
 
 std::optional<std::string> ExtractTransparentPart(
-    const std::string& unified_address,
+    std::string_view unified_address,
     bool is_testnet);
 
 std::optional<std::string> ExtractOrchardPart(

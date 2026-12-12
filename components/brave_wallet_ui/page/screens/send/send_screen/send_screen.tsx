@@ -198,7 +198,7 @@ export const SendScreen = React.memo(() => {
   ) as BraveWallet.ZCashTokenType
 
   const {
-    data: getZCashTransactionTypeResult = { txType: null, error: null },
+    currentData: getZCashTransactionTypeResult = { txType: null, error: null },
   } = useGetZCashTransactionTypeQuery(
     networkFromParams?.coin === BraveWallet.CoinType.ZEC
       && accountFromParams
@@ -282,7 +282,7 @@ export const SendScreen = React.memo(() => {
     && tokenFromParams?.coin === BraveWallet.CoinType.ZEC
     && (tokenFromParams.zcashTokenType === BraveWallet.ZCashTokenType.kIronwood
       || getZCashTransactionTypeResult.error
-        === BraveWallet.ZCashAddressError.kInvalidRecipientType
+        === BraveWallet.ZCashAddressError.kIronwoodRecipientNotSupported
       || getZCashTransactionTypeResult.txType
         === BraveWallet.ZCashTxType.kShieldingIronwood
       || getZCashTransactionTypeResult.txType
@@ -722,6 +722,13 @@ export const SendScreen = React.memo(() => {
   }, [tokenFromParams, transactionProcessFailedMessage])
 
   // Computed
+  const hasInvalidZCashRecipientType =
+    tokenFromParams?.coin === BraveWallet.CoinType.ZEC
+    && getZCashTransactionTypeResult.error
+      === BraveWallet.ZCashAddressError.kInvalidRecipientType
+  const sendErrorMessage = hasInvalidZCashRecipientType
+    ? getLocale(S.BRAVE_WALLET_ZCASH_INVALID_RECIPIENT_TYPE)
+    : transactionProcessFailedMessage
   const isReviewButtonDisabled =
     memoText.length > MAX_ZCASH_MEMO_LENGTH
     || !toAddressOrUrl
@@ -732,6 +739,7 @@ export const SendScreen = React.memo(() => {
     || (tokenFromParams?.coin === BraveWallet.CoinType.BTC
       && !isWarningAcknowledged)
     || isAccountSyncing
+    || hasInvalidZCashRecipientType
     || isUnsupportedIronwoodTransaction
 
   // render
@@ -874,7 +882,7 @@ export const SendScreen = React.memo(() => {
                     </AlertMessage>
                   </Row>
                 )}
-                {transactionProcessFailedMessage && (
+                {sendErrorMessage && (
                   <Row
                     width='100%'
                     padding={
@@ -883,8 +891,10 @@ export const SendScreen = React.memo(() => {
                         : '16px 0px 0px 0px'
                     }
                   >
-                    <AlertMessage type='warning'>
-                      {transactionProcessFailedMessage}
+                    <AlertMessage
+                      type={hasInvalidZCashRecipientType ? 'error' : 'warning'}
+                    >
+                      {sendErrorMessage}
                     </AlertMessage>
                   </Row>
                 )}
