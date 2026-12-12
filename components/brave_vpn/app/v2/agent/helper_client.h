@@ -9,6 +9,8 @@
 #include <memory>
 #include <optional>
 
+#include "base/observer_list.h"
+#include "base/observer_list_types.h"
 #include "base/time/tick_clock.h"
 #include "brave/components/brave_vpn/common/mojom/agent_helper.mojom.h"
 #include "brave/components/brave_vpn/common/v2/client_base.h"
@@ -26,6 +28,27 @@ namespace brave_vpn::v2 {
 // fails verification.
 class HelperClient final : public ClientBase {
  public:
+  class Observer : public base::CheckedObserver {
+   public:
+    // The handshake succeeded; agent host is now usable.
+    virtual void OnHelperConnected() {}
+    // The session has lasted long enough to count as working. Distinct from
+    // OnHelperConnected, which a helper that crashes on startup reaches on
+    // every cycle.
+    virtual void OnHelperSessionStable() {}
+    // A previously connected session went away. Any agent host pointer handed
+    // out earlier is dangling from here on.
+    virtual void OnHelperDisconnected() {}
+    // The helper is not reachable at all. The client retries on its own; the
+    // agent cannot start a system service, so there is nothing else to do.
+    virtual void OnHelperNotRunning() {}
+    // Connecting has failed in a way retrying cannot change, or retrying has
+    // been going on long enough that it clearly is not working. Notified once
+    // per run of failures, and again only when the answer escalates to one
+    // retrying cannot change.
+    virtual void OnHelperConnectionFailed(Error error) {}
+  };
+
   // The helper calls into the agent through |agent_endpoint|. It must outlive
   // this object; it's called on this object's sequence and only while a
   // session is up.
@@ -48,6 +71,9 @@ class HelperClient final : public ClientBase {
   // and drop it within the same task: it is invalidated by disconnection.
   mojom::AgentHost* agent_host();
 
+  void AddObserver(Observer* observer);
+  void RemoveObserver(Observer* observer);
+
  private:
   HelperClient(mojom::AgentEndpoint* agent_endpoint,
                ServerNameProvider server_name_provider,
@@ -67,10 +93,16 @@ class HelperClient final : public ClientBase {
   void ResumeSession() override;
   void ResetSessionPipes() override;
   void ResetProvider() override;
+  void OnServerConnected() override;
+  void OnServerSessionStable() override;
+  void OnServerDisconnected() override;
+  void OnServerNotRunning() override;
+  void OnServerConnectionFailed(Error error) override;
 
   mojo::Remote<mojom::AgentHostProvider> provider_;
   mojo::Remote<mojom::AgentHost> host_;
   mojo::Receiver<mojom::AgentEndpoint> endpoint_receiver_;
+  base::ObserverList<Observer> observers_;
 };
 
 }  // namespace brave_vpn::v2

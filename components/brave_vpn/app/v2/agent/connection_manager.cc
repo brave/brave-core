@@ -383,6 +383,68 @@ void ConnectionManager::OnConnectionFailed(
   }
 }
 
+void ConnectionManager::OnHelperConnected() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  helper_state_ = HelperState::kConnected;
+  if (connection_state_ != mojom::VpnConnectionState::kConnecting) {
+    return;
+  }
+  // The session has been waiting for the helper. The API gets its full time to
+  // answer from here.
+  StartTransitionWatchdog();
+  GetOrCreateConnectionApi()->Connect();
+}
+
+void ConnectionManager::OnHelperDisconnected() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  helper_state_ = HelperState::kPending;
+
+  switch (connection_state_) {
+    case mojom::VpnConnectionState::kDisconnected:
+    case mojom::VpnConnectionState::kConnectFailed:
+    case mojom::VpnConnectionState::kInternalError:
+      // There is no tunnel.
+    case mojom::VpnConnectionState::kDisconnecting:
+      // The tunnel is already going down. OnSessionFinished() decides what
+      // follows, knowing the helper is gone.
+      return;
+    case mojom::VpnConnectionState::kWaitingRetry:
+      // There is no tunnel to take down, and the retry needs the helper: wait
+      // for it in kConnecting instead of for the timer.
+      StartSession();
+      return;
+    case mojom::VpnConnectionState::kConnecting:
+    case mojom::VpnConnectionState::kConnected:
+      break;
+  }
+
+  // The tunnel may well outlive the helper, but not the kill switch, DNS leak
+  // protection and split routing that the helper provides around it. Take it
+  // down rather than report a protection that may be gone. OnSessionFinished()
+  // then waits for the helper or reports the error.
+  connection_stable_timer_.Stop();
+  reconcile_timer_.Stop();
+  if (!connection_api_) {
+    OnSessionFinished(mojom::VpnConnectionState::kInternalError,
+                      /*retryable=*/false);
+    return;
+  }
+  BeginTransition(mojom::VpnConnectionState::kDisconnecting);
+  connection_api_->Disconnect();
+}
+
+void ConnectionManager::OnHelperNotRunning() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  helper_state_ = HelperState::kUnavailable;
+  FailSessionWaitingForHelper();
+}
+
+void ConnectionManager::OnHelperConnectionFailed(HelperClient::Error error) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  helper_state_ = HelperState::kUnavailable;
+  FailSessionWaitingForHelper();
+}
+
 void ConnectionManager::OnNetworkChanged(
     net::NetworkChangeNotifier::ConnectionType type) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
@@ -502,12 +564,43 @@ ConnectionApi* ConnectionManager::GetOrCreateConnectionApi() {
   return connection_api_.get();
 }
 
+void ConnectionManager::FailSessionWaitingForHelper() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (helper_state_ == HelperState::kConnected ||
+      connection_state_ != mojom::VpnConnectionState::kConnecting) {
+    return;
+  }
+  // Settled here rather than in OnSessionFinished(), which would have the
+  // session wait for the helper again.
+  transition_watchdog_.Stop();
+  GiveUpWithoutHelper();
+}
+
+void ConnectionManager::GiveUpWithoutHelper() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  desired_connected_ = false;
+  connect_after_teardown_ = false;
+  reconnect_backoff_.Reset();
+  UpdateConnectionState(mojom::VpnConnectionState::kInternalError,
+                        std::nullopt);
+}
+
 void ConnectionManager::StartSession() {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   connect_after_teardown_ = false;
   reconnect_timer_.Stop();
   BeginTransition(mojom::VpnConnectionState::kConnecting);
-  GetOrCreateConnectionApi()->Connect();
+  switch (helper_state_) {
+    case HelperState::kConnected:
+      GetOrCreateConnectionApi()->Connect();
+      return;
+    case HelperState::kPending:
+      // OnHelperConnected() asks the API to connect once the helper is there.
+      return;
+    case HelperState::kUnavailable:
+      FailSessionWaitingForHelper();
+      return;
+  }
 }
 
 void ConnectionManager::BeginTransition(mojom::VpnConnectionState state) {
@@ -558,6 +651,19 @@ void ConnectionManager::OnSessionFinished(mojom::VpnConnectionState end_state,
     return;
   }
 
+  if (helper_state_ != HelperState::kConnected) {
+    // There is nothing to retry without the helper. With a connect pending or
+    // auto-reconnect on, the session waits for it in kConnecting, as long as it
+    // may still come; otherwise this is an error.
+    if (helper_state_ == HelperState::kPending &&
+        (connect_after_teardown_ || auto_reconnect_enabled_)) {
+      StartSession();
+      return;
+    }
+    GiveUpWithoutHelper();
+    return;
+  }
+
   if (connect_after_teardown_) {
     // Connect() arrived while the tunnel was going down. This is not a failure,
     // so it doesn't count towards the backoff. The attempt starts from the
@@ -596,6 +702,13 @@ void ConnectionManager::OnSessionFinished(mojom::VpnConnectionState end_state,
 
 void ConnectionManager::OnTransitionTimedOut() {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  if (helper_state_ != HelperState::kConnected &&
+      connection_state_ == mojom::VpnConnectionState::kConnecting) {
+    // The session waited for a helper that never connected. There is no API
+    // request to give up on.
+    FailSessionWaitingForHelper();
+    return;
+  }
   // The API never reported how the transition ended. Destroying the instance
   // stops whatever it was doing and guarantees that a late callback can't
   // arrive; the next attempt gets a fresh one.

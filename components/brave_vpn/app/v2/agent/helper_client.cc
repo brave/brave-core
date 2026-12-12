@@ -64,6 +64,16 @@ mojom::AgentHost* HelperClient::agent_host() {
   return state() == State::kConnected ? host_.get() : nullptr;
 }
 
+void HelperClient::AddObserver(Observer* observer) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  observers_.AddObserver(observer);
+}
+
+void HelperClient::RemoveObserver(Observer* observer) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  observers_.RemoveObserver(observer);
+}
+
 // static
 std::optional<HelperClient::Transport> HelperClient::ConnectToHelperServer(
     const mojo::NamedPlatformChannel::ServerName& server_name) {
@@ -128,6 +138,31 @@ void HelperClient::ResetSessionPipes() {
 void HelperClient::ResetProvider() {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   provider_.reset();
+}
+
+void HelperClient::OnServerConnected() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  observers_.Notify(&Observer::OnHelperConnected);
+}
+
+void HelperClient::OnServerSessionStable() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  observers_.Notify(&Observer::OnHelperSessionStable);
+}
+
+void HelperClient::OnServerDisconnected() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  observers_.Notify(&Observer::OnHelperDisconnected);
+}
+
+void HelperClient::OnServerNotRunning() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  observers_.Notify(&Observer::OnHelperNotRunning);
+}
+
+void HelperClient::OnServerConnectionFailed(Error error) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  observers_.Notify(&Observer::OnHelperConnectionFailed, error);
 }
 
 }  // namespace brave_vpn::v2
