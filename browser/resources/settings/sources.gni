@@ -102,6 +102,10 @@ brave_settings_ts_files = [
   "br/site_list.ts",
   "br/site_settings_page.ts",
   "br/autofill_page.ts",
+  "brave_appearance_page/night_mode_exclusions_page.html.ts",
+  "brave_appearance_page/night_mode_exclusions_page.ts",
+  "brave_appearance_page/night_mode_exclusions_row.html.ts",
+  "brave_appearance_page/night_mode_exclusions_row.ts",
   "brave_clear_browsing_data_dialog/brave_clear_browsing_data_dialog_proxy.ts",
   "brave_data_collection_page/brave_data_collection_browser_proxy.ts",
   "brave_origin_page/brave_origin_page.html.ts",
@@ -120,7 +124,11 @@ brave_settings_ts_files = [
   "shortcuts_page/shortcuts_page.ts",
 ]
 
-brave_settings_local_css_files = [ "brave_origin_page/brave_origin_page.css" ]
+brave_settings_local_css_files = [
+  "brave_appearance_page/night_mode_exclusions_page.css",
+  "brave_appearance_page/night_mode_exclusions_row.css",
+  "brave_origin_page/brave_origin_page.css",
+]
 
 # Shared with the Brave Account UI, so these are preprocessed by
 # :preprocess_brave_account out of //brave/components/brave_account/resources,

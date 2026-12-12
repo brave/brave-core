@@ -98,6 +98,7 @@ if (!is_android) {
       "//brave/browser/image_metadata_stripper",
       "//brave/browser/misc_metrics:misc_metrics_impl",
       "//brave/browser/new_tab",
+      "//brave/browser/night_mode",
       "//brave/browser/onboarding",
       "//brave/browser/serp_metrics",
       "//brave/browser/ui:brave_tab_prefs",

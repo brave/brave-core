@@ -1,0 +1,72 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+assert(!is_android && !is_ios)
+
+source_set("night_mode") {
+  sources = [
+    "night_mode_tab_helper.h",
+    "night_mode_utils.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//chrome/browser/themes",
+    "//chrome/browser/ui/tabs:tabs_public",
+    "//components/content_settings/core/browser",
+    "//ui/native_theme",
+  ]
+}
+
+source_set("impl") {
+  visibility = [ "//brave/browser:core" ]
+
+  sources = [
+    "night_mode_tab_helper.cc",
+    "night_mode_utils.cc",
+  ]
+
+  deps = [
+    ":night_mode",
+    "//base",
+    "//brave/components/content_settings/core/common",
+    "//chrome/browser/content_settings:content_settings_factory",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/themes",
+    "//chrome/common:constants",
+    "//components/content_settings/core/browser",
+    "//components/content_settings/core/common",
+    "//components/prefs",
+    "//components/tabs:public",
+    "//components/url_formatter",
+    "//content/public/browser",
+    "//ui/native_theme",
+    "//url",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+
+  sources = [ "night_mode_utils_unittest.cc" ]
+
+  deps = [
+    ":night_mode",
+    "//base",
+    "//chrome/browser/content_settings:content_settings_factory",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/themes",
+    "//chrome/common:constants",
+    "//chrome/test:test_support",
+    "//components/content_settings/core/browser",
+    "//components/content_settings/core/common",
+    "//components/prefs",
+    "//content/test:test_support",
+    "//testing/gtest",
+    "//ui/native_theme",
+    "//ui/native_theme:test_support",
+    "//url",
+  ]
+}

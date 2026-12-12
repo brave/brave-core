@@ -643,6 +643,7 @@ test("brave_unit_tests") {
     sources +=
         [ "//brave/browser/ui/views/brave_tooltips/brave_tooltips_unittest.cc" ]
     deps += [
+      "//brave/browser/night_mode:unit_tests",
       "//brave/browser/onboarding:unit_tests",
       "//brave/browser/ui/darker_theme:unit_tests",
       "//brave/browser/ui/sidebar:unit_tests",
@@ -1311,6 +1312,7 @@ test("brave_browser_tests") {
     "//testing/gmock",
     "//third_party/blink/public/common",
     "//ui/compositor:test_support",
+    "//ui/native_theme:test_support",
     "//ui/views",
   ]
 
@@ -1363,6 +1365,7 @@ test("brave_browser_tests") {
   if (!is_android) {
     sources += [ "//brave/browser/ui/startup/infobar_utils_browsertest.cc" ]
     deps += [
+      "//brave/browser/night_mode",
       "//brave/browser/profile_resetter",
       "//brave/browser/ui:brave_view_ids",
       "//brave/browser/ui:browser_commands",

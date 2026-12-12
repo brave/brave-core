@@ -67,6 +67,12 @@ export default function addBraveRoutes(r: Partial<SettingsRoutes>) {
   r.BRAVE_NEW_TAB = r.BASIC.createSection('/newTab', 'newTab',
     loadTimeData.getString('braveNewTab'), 'browser-ntp-widget')
 
+  if (r.APPEARANCE) {
+    r.NIGHT_MODE_EXCLUSIONS = r.APPEARANCE.createChild('/appearance/nightMode')
+  } else if (!isGuest) {
+    console.error('[Settings] Routes: could not find APPEARANCE page')
+  }
+
   if (pageVisibility.leoAssistant) {
     r.BRAVE_LEO_ASSISTANT =
       r.BASIC.createSection('/leo-ai', 'leoAssistant',

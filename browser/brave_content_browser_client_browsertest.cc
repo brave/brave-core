@@ -6,6 +6,7 @@
 #include "brave/browser/brave_content_browser_client.h"
 
 #include <memory>
+#include <string>
 #include <vector>
 
 #include "base/path_service.h"
@@ -13,6 +14,7 @@
 #include "base/strings/utf_string_conversions.h"
 #include "base/test/bind.h"
 #include "base/test/run_until.h"
+#include "brave/browser/night_mode/night_mode_utils.h"
 #include "brave/components/brave_shields/core/common/brave_shield_constants.h"
 #include "brave/components/constants/brave_paths.h"
 #include "brave/components/constants/pref_names.h"
@@ -48,6 +50,8 @@
 #include "net/dns/mock_host_resolver.h"
 #include "third_party/blink/public/common/web_preferences/web_preferences.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
+#include "ui/native_theme/mock_os_settings_provider.h"
+#include "ui/native_theme/native_theme.h"
 #include "url/origin.h"
 
 #if BUILDFLAG(ENABLE_TOR)
@@ -463,70 +467,235 @@ IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientTest, CheckExpectedExtensions) {
   EXPECT_FALSE(extensions::BackgroundInfo::HasBackgroundPage(brave_extension));
 }
 
-// Night Mode should only force dark web content while the browser is using a
-// dark color scheme.
-IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientTest,
-                       ForceDarkModeOnlyAppliesWithDarkColorScheme) {
-  ThemeService* theme_service =
-      ThemeServiceFactory::GetForProfile(browser()->GetProfile());
-  PrefService* pref_service = browser()->GetProfile()->GetPrefs();
-  content::WebContents* web_contents =
-      browser()->tab_strip_model()->GetActiveWebContents();
+class BraveContentBrowserClientNightModeTest
+    : public BraveContentBrowserClientTest {
+ protected:
+  content::WebContents* web_contents() {
+    return browser()->tab_strip_model()->GetActiveWebContents();
+  }
 
-  // Each step below flips the value, so waiting for it can't pass on a stale
-  // WebPreferences.
-  auto wait_for_force_dark = [&](bool expected) {
+  PrefService* prefs() { return browser()->GetProfile()->GetPrefs(); }
+
+  void SetBrowserColorScheme(ThemeService::BrowserColorScheme scheme) {
+    ThemeServiceFactory::GetForProfile(browser()->GetProfile())
+        ->SetBrowserColorScheme(scheme);
+  }
+
+  void SetOsColorScheme(ui::NativeTheme::PreferredColorScheme scheme) {
+    os_settings_provider_.SetPreferredColorScheme(scheme);
+  }
+
+  void SetExcluded(const GURL& url, bool excluded) {
+    night_mode::SetExcludedForURL(
+        *HostContentSettingsMapFactory::GetForProfile(browser()->GetProfile()),
+        url, excluded);
+  }
+
+  // Only call this after a step that flips `force_dark_mode_enabled`, so it
+  // can't pass on stale WebPreferences.
+  [[nodiscard]] static bool WaitForForceDark(content::WebContents* contents,
+                                             bool expected) {
     return base::test::RunUntil([&] {
-      return web_contents->GetOrCreateWebPreferences()
-                 .force_dark_mode_enabled == expected;
+      return contents->GetOrCreateWebPreferences().force_dark_mode_enabled ==
+             expected;
     });
-  };
+  }
 
-  theme_service->SetBrowserColorScheme(ThemeService::BrowserColorScheme::kDark);
-  pref_service->SetBoolean(prefs::kWebKitForceDarkModeEnabled, true);
-  ASSERT_TRUE(wait_for_force_dark(true));
+  static blink::mojom::PreferredColorScheme GetPreferredColorScheme(
+      content::WebContents* contents) {
+    return contents->GetOrCreateWebPreferences().preferred_color_scheme;
+  }
 
-  theme_service->SetBrowserColorScheme(
-      ThemeService::BrowserColorScheme::kLight);
-  ASSERT_TRUE(wait_for_force_dark(false));
+  // Waits until the page reports `expected` for
+  // `(prefers-color-scheme: dark)`, since the renderer receives updated
+  // WebPreferences asynchronously.
+  [[nodiscard]] static bool WaitForPageToPreferDark(
+      content::WebContents* contents,
+      bool expected) {
+    const std::string script = content::JsReplace(
+        R"(new Promise(resolve => {
+          const mql = window.matchMedia('(prefers-color-scheme: dark)');
+          if (mql.matches === $1) {
+            resolve(true);
+            return;
+          }
+          mql.addEventListener('change', () => {
+            if (mql.matches === $1) {
+              resolve(true);
+            }
+          });
+        }))",
+        expected);
+    return content::EvalJs(contents, script) == true;
+  }
 
-  theme_service->SetBrowserColorScheme(ThemeService::BrowserColorScheme::kDark);
-  ASSERT_TRUE(wait_for_force_dark(true));
+  static std::string GetBodyBackgroundColor(content::WebContents* contents) {
+    return content::EvalJs(contents,
+                           "getComputedStyle(document.body).backgroundColor")
+        .ExtractString();
+  }
 
-  pref_service->SetBoolean(prefs::kWebKitForceDarkModeEnabled, false);
-  ASSERT_TRUE(wait_for_force_dark(false));
+ private:
+  // Starts with a light OS theme.
+  ui::MockOsSettingsProvider os_settings_provider_;
+};
 
-  pref_service->SetBoolean(prefs::kWebKitForceDarkModeEnabled, true);
-  ASSERT_TRUE(wait_for_force_dark(true));
+// Night Mode only darkens web content while the browser uses a dark theme: the
+// Dark theme, or the Device theme with a dark OS theme.
+IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientNightModeTest,
+                       OnlyAppliesWithDarkTheme) {
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("a.com", "/simple.html")));
+  content::WebContents* contents = web_contents();
+
+  SetBrowserColorScheme(ThemeService::BrowserColorScheme::kDark);
+  prefs()->SetBoolean(prefs::kWebKitForceDarkModeEnabled, true);
+  ASSERT_TRUE(WaitForForceDark(contents, true));
+
+  SetBrowserColorScheme(ThemeService::BrowserColorScheme::kLight);
+  ASSERT_TRUE(WaitForForceDark(contents, false));
+
+  SetBrowserColorScheme(ThemeService::BrowserColorScheme::kSystem);
+  SetOsColorScheme(ui::NativeTheme::PreferredColorScheme::kDark);
+  ASSERT_TRUE(WaitForForceDark(contents, true));
+
+  SetOsColorScheme(ui::NativeTheme::PreferredColorScheme::kLight);
+  ASSERT_TRUE(WaitForForceDark(contents, false));
+
+  SetBrowserColorScheme(ThemeService::BrowserColorScheme::kDark);
+  ASSERT_TRUE(WaitForForceDark(contents, true));
+
+  prefs()->SetBoolean(prefs::kWebKitForceDarkModeEnabled, false);
+  ASSERT_TRUE(WaitForForceDark(contents, false));
+
+  prefs()->SetBoolean(prefs::kWebKitForceDarkModeEnabled, true);
+  ASSERT_TRUE(WaitForForceDark(contents, true));
+}
+
+// Pages in private windows follow the OS theme, but Night Mode follows the
+// browser theme there too. Darkened pages prefer a dark color scheme.
+IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientNightModeTest,
+                       PrivateWindowsFollowTheBrowserTheme) {
+  SetBrowserColorScheme(ThemeService::BrowserColorScheme::kLight);
+  prefs()->SetBoolean(prefs::kWebKitForceDarkModeEnabled, true);
+  auto* private_browser = CreateIncognitoBrowser();
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      private_browser,
+      embedded_test_server()->GetURL("a.com", "/simple.html")));
+  content::WebContents* contents =
+      private_browser->tab_strip_model()->GetActiveWebContents();
+  EXPECT_FALSE(contents->GetOrCreateWebPreferences().force_dark_mode_enabled);
+  EXPECT_EQ(blink::mojom::PreferredColorScheme::kLight,
+            GetPreferredColorScheme(contents));
+
+  SetBrowserColorScheme(ThemeService::BrowserColorScheme::kDark);
+  ASSERT_TRUE(WaitForForceDark(contents, true));
+  EXPECT_EQ(blink::mojom::PreferredColorScheme::kDark,
+            GetPreferredColorScheme(contents));
+
+  SetBrowserColorScheme(ThemeService::BrowserColorScheme::kSystem);
+  ASSERT_TRUE(WaitForForceDark(contents, false));
+  EXPECT_EQ(blink::mojom::PreferredColorScheme::kLight,
+            GetPreferredColorScheme(contents));
+
+  SetOsColorScheme(ui::NativeTheme::PreferredColorScheme::kDark);
+  ASSERT_TRUE(WaitForForceDark(contents, true));
+}
+
+// A page with its own dark theme uses it when Night Mode is on, even in a
+// private window whose pages otherwise follow a light OS theme.
+IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientNightModeTest,
+                       PageWithDarkThemeUsesIt) {
+  SetBrowserColorScheme(ThemeService::BrowserColorScheme::kDark);
+  auto* private_browser = CreateIncognitoBrowser();
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      private_browser, embedded_test_server()->GetURL(
+                           "a.com", "/night_mode_with_dark_theme.html")));
+  content::WebContents* contents =
+      private_browser->tab_strip_model()->GetActiveWebContents();
+  ASSERT_TRUE(WaitForPageToPreferDark(contents, false));
+  EXPECT_EQ("rgb(255, 255, 255)", GetBodyBackgroundColor(contents));
+
+  prefs()->SetBoolean(prefs::kWebKitForceDarkModeEnabled, true);
+  ASSERT_TRUE(WaitForForceDark(contents, true));
+  ASSERT_TRUE(WaitForPageToPreferDark(contents, true));
+  EXPECT_EQ("rgb(1, 2, 3)", GetBodyBackgroundColor(contents));
+
+  prefs()->SetBoolean(prefs::kWebKitForceDarkModeEnabled, false);
+  ASSERT_TRUE(WaitForForceDark(contents, false));
+  ASSERT_TRUE(WaitForPageToPreferDark(contents, false));
+  EXPECT_EQ("rgb(255, 255, 255)", GetBodyBackgroundColor(contents));
+}
+
+// A page without a dark theme has no dark styles to switch to, so Night Mode
+// force-darkens it instead.
+IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientNightModeTest,
+                       PageWithoutDarkThemeIsForceDarkened) {
+  SetBrowserColorScheme(ThemeService::BrowserColorScheme::kDark);
+  auto* private_browser = CreateIncognitoBrowser();
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      private_browser, embedded_test_server()->GetURL(
+                           "a.com", "/night_mode_without_dark_theme.html")));
+  content::WebContents* contents =
+      private_browser->tab_strip_model()->GetActiveWebContents();
+  EXPECT_FALSE(contents->GetOrCreateWebPreferences().force_dark_mode_enabled);
+
+  prefs()->SetBoolean(prefs::kWebKitForceDarkModeEnabled, true);
+  ASSERT_TRUE(WaitForForceDark(contents, true));
+  ASSERT_TRUE(WaitForPageToPreferDark(contents, true));
+  // The page's own styles are untouched. Darkening happens at paint time.
+  EXPECT_EQ("rgb(255, 255, 255)", GetBodyBackgroundColor(contents));
+
+  prefs()->SetBoolean(prefs::kWebKitForceDarkModeEnabled, false);
+  ASSERT_TRUE(WaitForForceDark(contents, false));
+  ASSERT_TRUE(WaitForPageToPreferDark(contents, false));
 }
 
 // WebUI has its own dark theme, so Night Mode must not darken it.
-IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientTest,
-                       ForceDarkModeDoesNotApplyToWebUI) {
-  ThemeServiceFactory::GetForProfile(browser()->GetProfile())
-      ->SetBrowserColorScheme(ThemeService::BrowserColorScheme::kDark);
-  browser()->GetProfile()->GetPrefs()->SetBoolean(
-      prefs::kWebKitForceDarkModeEnabled, true);
-  content::WebContents* web_contents =
-      browser()->tab_strip_model()->GetActiveWebContents();
-
-  auto wait_for_force_dark = [&](bool expected) {
-    return base::test::RunUntil([&] {
-      return web_contents->GetOrCreateWebPreferences()
-                 .force_dark_mode_enabled == expected;
-    });
-  };
+IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientNightModeTest,
+                       DoesNotApplyToWebUI) {
+  SetBrowserColorScheme(ThemeService::BrowserColorScheme::kDark);
+  prefs()->SetBoolean(prefs::kWebKitForceDarkModeEnabled, true);
+  content::WebContents* contents = web_contents();
 
   const GURL web_url = embedded_test_server()->GetURL("a.com", "/simple.html");
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), web_url));
-  ASSERT_TRUE(wait_for_force_dark(true));
+  ASSERT_TRUE(WaitForForceDark(contents, true));
 
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(),
                                            GURL(chrome::kChromeUINewTabURL)));
-  ASSERT_TRUE(wait_for_force_dark(false));
+  ASSERT_TRUE(WaitForForceDark(contents, false));
 
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), web_url));
-  ASSERT_TRUE(wait_for_force_dark(true));
+  ASSERT_TRUE(WaitForForceDark(contents, true));
+}
+
+// Excluding a host stops Night Mode on that exact host only, and takes effect
+// on open pages without a reload.
+IN_PROC_BROWSER_TEST_F(BraveContentBrowserClientNightModeTest,
+                       ExcludedHostsAreNotDarkened) {
+  SetBrowserColorScheme(ThemeService::BrowserColorScheme::kDark);
+  prefs()->SetBoolean(prefs::kWebKitForceDarkModeEnabled, true);
+  content::WebContents* contents = web_contents();
+
+  const GURL excluded_url =
+      embedded_test_server()->GetURL("a.com", "/simple.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), excluded_url));
+  ASSERT_TRUE(WaitForForceDark(contents, true));
+
+  SetExcluded(excluded_url, true);
+  ASSERT_TRUE(WaitForForceDark(contents, false));
+
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("sub.a.com", "/simple.html")));
+  ASSERT_TRUE(WaitForForceDark(contents, true));
+
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), embedded_test_server()->GetURL("a.com", "/simple.html?2")));
+  ASSERT_TRUE(WaitForForceDark(contents, false));
+
+  SetExcluded(excluded_url, false);
+  ASSERT_TRUE(WaitForForceDark(contents, true));
 }
 
 #if BUILDFLAG(IS_WIN)
