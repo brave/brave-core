@@ -36,7 +36,6 @@
 #include "brave/components/ai_chat/core/common/constants.h"
 #include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
-#include "brave/components/constants/webui_url_constants.h"
 #include "build/build_config.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/profiles/profile.h"
@@ -54,7 +53,6 @@
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_navigation_observer.h"
-#include "printing/buildflags/buildflags.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
@@ -708,26 +706,6 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
   }
 }
 
-// A workspace file opens in the workspace's page, which shows the file named by
-// its #file= fragment. The path is escaped so it can't add other parameters.
-IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest, GetFileUrl) {
-  const std::string uuid = base::Uuid::GenerateRandomV4().AsLowercaseString();
-  const GURL workspace(base::StrCat(
-      {kAIChatWorkspaceScheme, url::kStandardSchemeSeparator, uuid}));
-  const std::string page = base::StrCat({content::kChromeUIUntrustedScheme,
-                                         url::kStandardSchemeSeparator, uuid,
-                                         kAIChatLeoWorkspaceUIHostSuffix, "/"});
-
-  EXPECT_EQ(WorkspaceAssociatedContent::GetFileUrl(workspace, "src/a b&c=d+e"),
-            GURL(base::StrCat({page, "#file=src%2Fa%20b%26c%3Dd%2Be"})));
-
-  EXPECT_FALSE(WorkspaceAssociatedContent::GetFileUrl(workspace, ""));
-  EXPECT_FALSE(
-      WorkspaceAssociatedContent::GetFileUrl(GURL(page), "src/app.tsx"));
-  EXPECT_FALSE(WorkspaceAssociatedContent::GetFileUrl(
-      GURL(base::StrCat({workspace.spec(), "/path"})), "src/app.tsx"));
-}
-
 // Each attachment of a workspace has its own content uuid.
 IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
                        CreateFromUrlAttachesWithItsOwnContentUuid) {
@@ -805,60 +783,6 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
   ASSERT_TRUE(FrameLoads(first_contents, ViewerURL(first->page_url())));
   EXPECT_FALSE(FrameLoads(first_contents, ViewerURL(second->page_url())));
   EXPECT_FALSE(first_contents->IsCrashed());
-}
-
-// `::workspace[path]{inline}` embeds a workspace file in the conversation, so
-// the conversation frame (itself framed by the AI Chat page) must be able to
-// frame the workspace page, which in turn frames its viewer.
-IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
-                       ConversationFrameCanFrameWorkspaceFile) {
-  auto* content = CreateContent(CreateWorkspaceFolder());
-  // Let the hidden page save its handle before another copy of it loads.
-  ASSERT_TRUE(WaitForStoredHandle(content));
-
-  // Appends an iframe for `url` to `parent` and returns it once it's loaded.
-  auto add_frame = [](content::RenderFrameHost* parent,
-                      const GURL& url) -> content::RenderFrameHost* {
-    EXPECT_TRUE(content::ExecJs(parent, content::JsReplace(R"JS(
-        new Promise(resolve => {
-          const frame = document.createElement('iframe');
-          frame.addEventListener('load', () => resolve());
-          frame.src = $1;
-          document.body.appendChild(frame);
-        })
-    )JS",
-                                                           url)));
-    return content::ChildFrameAt(parent, 0);
-  };
-
-  content::WebContents* web_contents =
-      browser()->tab_strip_model()->GetActiveWebContents();
-  ASSERT_TRUE(NavigateActiveTabAndGetSuccess(GURL(kAIChatUIURL)));
-
-  const GURL conversation_url(kAIChatUntrustedConversationUIURL);
-  content::RenderFrameHost* conversation =
-      add_frame(web_contents->GetPrimaryMainFrame(), conversation_url);
-  ASSERT_TRUE(conversation);
-  ASSERT_EQ(conversation_url, conversation->GetLastCommittedURL());
-  ASSERT_FALSE(conversation->IsErrorDocument());
-
-  const std::optional<GURL> file_url =
-      WorkspaceAssociatedContent::GetFileUrl(content->url(), "hello.txt");
-  ASSERT_TRUE(file_url);
-  content::RenderFrameHost* workspace = add_frame(conversation, *file_url);
-  ASSERT_TRUE(workspace);
-  EXPECT_EQ(*file_url, workspace->GetLastCommittedURL());
-  EXPECT_FALSE(workspace->IsErrorDocument());
-
-  // The workspace page frames its viewer itself on seeing #file=.
-  const GURL viewer_url = ViewerURL(content->page_url());
-  content::RenderFrameHost* viewer = nullptr;
-  ASSERT_TRUE(base::test::RunUntil([&] {
-    viewer = content::ChildFrameAt(workspace, 0);
-    return viewer &&
-           viewer->GetLastCommittedOrigin() == url::Origin::Create(viewer_url);
-  }));
-  EXPECT_FALSE(viewer->IsErrorDocument());
 }
 
 // Opting into subdomains hands the workspace config every otherwise unclaimed
@@ -958,15 +882,9 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentWebMcpBrowserTest,
   for (const auto& tool : tools.Get()) {
     names.emplace_back(tool->Name());
   }
-  std::vector<std::string> expected = {
-      "view",        "str_replace_based_edit_tool",
-      "grep",        "glob",
-      "append_file", "delete_file"};
-#if BUILDFLAG(ENABLE_PRINTING)
-  // Only offered where the browser can print.
-  expected.push_back("html_to_pdf");
-#endif
-  EXPECT_THAT(names, ::testing::UnorderedElementsAreArray(expected));
+  EXPECT_THAT(names, ::testing::UnorderedElementsAre(
+                         "view", "str_replace_based_edit_tool", "grep", "glob",
+                         "append_file", "delete_file"));
 }
 
 // An empty workspace can only reach its own OPFS, so its tools run without

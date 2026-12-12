@@ -18,15 +18,9 @@
 // system (OPFS) root becomes its folder, and is stored in IndexedDB the same
 // way. The file tools are registered with Leo via WebMCP (see tools.ts /
 // file_ops.ts). The `view.` sibling origin can also read files over
-// postMessage (see message_handler.ts), which is how files are displayed, and
-// printed to PDF (see pdf.ts).
-//
-// When navigated to with a #file=<path> fragment, the workspace creates a
-// fullscreen iframe to the viewer origin which displays the file content.
+// postMessage (see message_handler.ts).
 
-import { loadTimeData } from '$web-common/loadTimeData'
-import { installMessageHandler, viewOrigin } from './message_handler'
-import { createPdfPrinter } from './pdf'
+import { installMessageHandler } from './message_handler'
 import { registerTools } from './tools'
 import { restoreDirectoryHandle, storeDirectoryHandle } from './storage'
 
@@ -116,80 +110,14 @@ function onLaunch(params: LaunchParams) {
   onDirectoryHandle(root, 'launchQueue')
 }
 
-// Parses the #file=<filename> fragment from the URL.
-function parseFileFragment(hash: string): string | null {
-  if (!hash || !hash.startsWith('#')) {
-    return null
-  }
-  const params = new URLSearchParams(hash.slice(1))
-  return params.get('file')
-}
-
-// The viewer iframe, created on demand when a #file= fragment is present.
-let viewerIframe: HTMLIFrameElement | null = null
-
-// Creates or updates the fullscreen viewer iframe.
-function showViewer(filename: string) {
-  const viewerOriginUrl = viewOrigin(window.location.origin)
-  if (!viewerOriginUrl) {
-    console.error('[leo-workspace] cannot determine viewer origin')
-    return
-  }
-
-  const viewerUrl = `${viewerOriginUrl}/#file=${encodeURIComponent(filename)}`
-
-  if (!viewerIframe) {
-    viewerIframe = document.createElement('iframe')
-    document.body.appendChild(viewerIframe)
-  }
-
-  viewerIframe.src = viewerUrl
-  console.debug('[leo-workspace] showing viewer for:', filename)
-}
-
-// Hides the viewer iframe.
-function hideViewer() {
-  if (viewerIframe) {
-    viewerIframe.remove()
-    viewerIframe = null
-  }
-}
-
-// Handles hash changes to show/hide the viewer.
-function handleHashChange() {
-  const filename = parseFileFragment(window.location.hash)
-  if (filename) {
-    showViewer(filename)
-  } else {
-    hideViewer()
-  }
-}
-
 function initialize() {
   console.debug('[leo-workspace] bundle loaded at', window.location.origin)
   installMessageHandler(rootHandle)
 
-  // Handle file viewing via hash fragment
-  handleHashChange()
-  window.addEventListener('hashchange', handleHashChange)
-
   foundExistingRoot = findExistingRoot()
-
-  // Only the hidden top-level workspace WebContents provides tools to Leo. A
-  // framed copy (the lightbox or an inline viewer) only displays files, and
-  // the "tools" permissions policy feature isn't delegated to it anyway.
-  if (window.self !== window.top) {
-    return
-  }
-
   // Register the tools up front: they resolve the folder when they run, so a
   // workspace that is never sent a folder still gets them (backed by OPFS).
-  // html_to_pdf is only offered where the browser can print.
-  void registerTools(getRoot, {
-    printFileToPdf: loadTimeData.getBoolean('isPrintToPdfSupported')
-      ? createPdfPrinter()
-      : undefined,
-  })
+  void registerTools(getRoot)
 }
 
 document.addEventListener('DOMContentLoaded', initialize)

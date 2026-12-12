@@ -8,11 +8,6 @@ import Button from '@brave/nala/react/button'
 import Dialog from '@brave/nala/react/dialog'
 import Icon from '@brave/nala/react/icon'
 import { getLocale } from '$web-common/locale'
-import {
-  buildViewerUrl,
-  getFilename,
-  getWorkspaceOrigin,
-} from '../../../common/workspace_url'
 import { requestWorkspaceZip } from '../../../leo_workspace/download'
 import styles from './style.module.scss'
 
@@ -24,18 +19,37 @@ export interface WorkspaceFileInfo {
 interface Props {
   file: WorkspaceFileInfo | null
   onClose: () => void
-  // Opens the file in the current tab.
-  onOpen: (file: WorkspaceFileInfo) => void
-  // Replaces the workspace viewer iframe, e.g. so storybook can render
-  // placeholder content instead of loading a chrome-untrusted:// page.
-  renderViewer?: (file: WorkspaceFileInfo) => React.ReactNode
   // Title of the conversation the workspace belongs to. The downloaded zip is
   // named after it, falling back to the workspace folder's name.
   conversationTitle?: string
 }
 
 const DIALOG_WIDTH = 800
-const DIALOG_HEIGHT = 600
+
+/**
+ * Extracts just the filename from a path (e.g., "src/foo/bar.ts" -> "bar.ts")
+ */
+function getFilename(path: string): string {
+  const parts = path.split('/')
+  return parts[parts.length - 1] || path
+}
+
+/**
+ * Maps the workspace URL to the origin of the workspace page.
+ * Workspace URL: workspace://<uuid>
+ * Origin: chrome-untrusted://<uuid>.leo-workspace
+ */
+function getWorkspaceOrigin(workspaceUrl: string): string {
+  try {
+    const url = new URL(workspaceUrl)
+    if (url.protocol !== 'workspace:' || !url.hostname) {
+      return ''
+    }
+    return `chrome-untrusted://${url.hostname}.leo-workspace`
+  } catch {
+    return ''
+  }
+}
 
 const MAX_DOWNLOAD_NAME_LENGTH = 100
 
@@ -79,25 +93,22 @@ export default function WorkspaceFileLightbox(props: Props) {
     return getWorkspaceOrigin(file.workspaceUrl)
   }, [file])
 
-  const viewerUrl = React.useMemo(() => {
-    if (!file || !workspaceOrigin) {
-      return ''
-    }
-    return buildViewerUrl(workspaceOrigin, file.filePath)
-  }, [file, workspaceOrigin])
+  // The workspace page builds the zip, so it is framed, hidden, for the
+  // download.
+  const workspacePageUrl = workspaceOrigin ? `${workspaceOrigin}/` : ''
 
   const iframeRef = React.useRef<HTMLIFrameElement>(null)
   // The workspace page installs its message handler before its load event, so
   // a download can only be requested once the iframe has loaded.
-  const [isViewerLoaded, setIsViewerLoaded] = React.useState(false)
+  const [isWorkspaceLoaded, setIsWorkspaceLoaded] = React.useState(false)
   const [isDownloading, setIsDownloading] = React.useState(false)
   const downloadAbortRef = React.useRef<AbortController | null>(null)
 
   // Reset when the lightbox closes or switches workspace, abandoning any
-  // download in flight. Switching file within the same workspace only changes
-  // the iframe's fragment, which doesn't reload it (or fire onLoad again).
+  // download in flight. Switching file within the same workspace doesn't
+  // reload the iframe (or fire onLoad again).
   React.useEffect(() => {
-    setIsViewerLoaded(false)
+    setIsWorkspaceLoaded(false)
     setIsDownloading(false)
     return () => {
       downloadAbortRef.current?.abort()
@@ -152,7 +163,7 @@ export default function WorkspaceFileLightbox(props: Props) {
       className={styles.dialog}
       style={dialogStyle}
     >
-      {file && viewerUrl && (
+      {file && workspacePageUrl && (
         <div className={styles.card}>
           <div className={styles.header}>
             <div className={styles.titleRow}>
@@ -168,53 +179,27 @@ export default function WorkspaceFileLightbox(props: Props) {
                 size='small'
                 className={styles.actionButton}
                 title={getLocale(
-                  S.CHAT_UI_WORKSPACE_FILE_LIGHTBOX_OPEN_BUTTON_LABEL,
+                  S.CHAT_UI_WORKSPACE_FILE_LIGHTBOX_DOWNLOAD_BUTTON_LABEL,
                 )}
                 aria-label={getLocale(
-                  S.CHAT_UI_WORKSPACE_FILE_LIGHTBOX_OPEN_BUTTON_LABEL,
+                  S.CHAT_UI_WORKSPACE_FILE_LIGHTBOX_DOWNLOAD_BUTTON_LABEL,
                 )}
-                onClick={() => props.onOpen(file)}
+                isDisabled={!isWorkspaceLoaded}
+                isLoading={isDownloading}
+                onClick={handleDownload}
               >
-                <Icon name='launch' />
+                <Icon name='download' />
               </Button>
-              {!props.renderViewer && (
-                <Button
-                  fab
-                  kind='plain-faint'
-                  size='small'
-                  className={styles.actionButton}
-                  title={getLocale(
-                    S.CHAT_UI_WORKSPACE_FILE_LIGHTBOX_DOWNLOAD_BUTTON_LABEL,
-                  )}
-                  aria-label={getLocale(
-                    S.CHAT_UI_WORKSPACE_FILE_LIGHTBOX_DOWNLOAD_BUTTON_LABEL,
-                  )}
-                  isDisabled={!isViewerLoaded}
-                  isLoading={isDownloading}
-                  onClick={handleDownload}
-                >
-                  <Icon name='download' />
-                </Button>
-              )}
             </div>
             <span className={styles.subtitle}>{file.filePath}</span>
           </div>
-          <div
-            className={styles.iframeContainer}
-            style={{ height: `${DIALOG_HEIGHT}px` }}
-          >
-            {props.renderViewer ? (
-              props.renderViewer(file)
-            ) : (
-              <iframe
-                ref={iframeRef}
-                src={viewerUrl}
-                className={styles.iframe}
-                title={filename}
-                onLoad={() => setIsViewerLoaded(true)}
-              />
-            )}
-          </div>
+          <iframe
+            ref={iframeRef}
+            src={workspacePageUrl}
+            className={styles.workspaceFrame}
+            title={filename}
+            onLoad={() => setIsWorkspaceLoaded(true)}
+          />
         </div>
       )}
     </Dialog>

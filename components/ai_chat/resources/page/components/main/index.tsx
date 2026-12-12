@@ -289,13 +289,6 @@ function Main() {
         file={conversationContext.previewWorkspaceFile}
         onClose={() => conversationContext.setPreviewWorkspaceFile(null)}
         conversationTitle={conversationTitle}
-        onOpen={(file) => {
-          aiChatContext.api.uiHandler.openWorkspaceFile(
-            { url: file.workspaceUrl },
-            file.filePath,
-          )
-          conversationContext.setPreviewWorkspaceFile(null)
-        }}
       />
       <RateMessagePrivacyModal />
       <FeedbackForm />
