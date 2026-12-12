@@ -94,10 +94,9 @@ class AdHandler final : public ConversionsObserver, SiteVisitObserver {
     return conversions_.GetOrderExtractionPatternsResource();
   }
 
-  // Exposed so tests can observe/drive the same `Conversions` instance that
-  // reacts to `TabManager` notifications in production, rather than a second,
-  // standalone instance racing it over the same tab and database state.
-  Conversions& GetConversions() { return conversions_; }
+  // Returns the real `Conversions` instance, since a second standalone
+  // one would also react to `TabManager` notifications and race it.
+  Conversions& GetConversionsForTesting() { return conversions_; }
 
  private:
   // ConversionsObserver:

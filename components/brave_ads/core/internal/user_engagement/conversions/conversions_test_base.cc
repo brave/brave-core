@@ -22,7 +22,7 @@ BraveAdsConversionsTestBase::BraveAdsConversionsTestBase() = default;
 BraveAdsConversionsTestBase::~BraveAdsConversionsTestBase() = default;
 
 Conversions& BraveAdsConversionsTestBase::GetConversions() {
-  return GetAdHandler().GetConversions();
+  return GetAdHandler().GetConversionsForTesting();
 }
 
 void BraveAdsConversionsTestBase::SetUp() {
