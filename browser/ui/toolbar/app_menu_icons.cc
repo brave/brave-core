@@ -25,6 +25,7 @@ constexpr auto kCommandIcons =
     base::MakeFixedFlatMap<int, const gfx::VectorIcon*>({
         // The `App` menu
         {IDC_UPGRADE_DIALOG, &kLeoRocketIcon},
+        {IDC_OPEN_MINI_BRAVE_IN_BRAVE, &kLeoLaunchIcon},
         {IDC_NEW_TAB, &kLeoBrowserAddIcon},
         {IDC_NEW_WINDOW, &kLeoWindowTabNewIcon},
         {IDC_NEW_INCOGNITO_WINDOW, &kLeoWindowTabPrivateIcon},

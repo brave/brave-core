@@ -43,6 +43,10 @@ inline constexpr char kDisableMachineId[] = "disable-machine-id";
 // and source location).
 inline constexpr char kEnableAdblockDebugMode[] = "enable-adblock-debug-mode";
 
+// Added by the Linux desktop entry, so that a launch for a link from another
+// app (through xdg-open) can be told apart from a URL typed in a terminal.
+inline constexpr char kSourceDesktopEntry[] = "source-desktop-entry";
+
 // Starts Brave in Tor mode.
 inline constexpr char kTor[] = "tor";
 

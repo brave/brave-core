@@ -23,6 +23,8 @@
 #include "brave/browser/ui/brave_pages.h"
 #include "brave/browser/ui/browser_commands.h"
 #include "brave/browser/ui/focus_mode/focus_mode_utils.h"
+#include "brave/browser/ui/mini_brave/mini_brave_utils.h"
+#include "brave/browser/ui/mini_brave/mini_brave_window.h"
 #include "brave/browser/ui/screenshot/screenshot_controller.h"
 #include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
@@ -44,6 +46,7 @@
 #include "brave/components/email_aliases/buildflags/buildflags.h"
 #include "brave/components/playlist/core/common/buildflags/buildflags.h"
 #include "brave/components/speedreader/common/buildflags/buildflags.h"
+#include "build/build_config.h"
 #include "chrome/app/chrome_command_ids.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/profiles/profile.h"
@@ -285,6 +288,18 @@ bool BraveBrowserCommandController::ExecuteCommandWithDispositionAndContext(
     return true;
   }
 
+  // In Mini Brave windows, "Show as tab" moves the page into a normal window
+  // instead of a new one. On Windows and Linux, Ctrl+Shift+O (the Bookmarks
+  // Manager shortcut, which isn't offered in these windows) does the same.
+  if (mini_brave::IsMiniBrowser(base::to_address(browser_)) &&
+      (id == IDC_SHOW_AS_TAB
+#if !BUILDFLAG(IS_MAC)
+       || id == IDC_SHOW_BOOKMARK_MANAGER
+#endif
+       )) {
+    id = IDC_OPEN_MINI_BRAVE_IN_BRAVE;
+  }
+
   return IsBraveCommands(id) || IsBraveOverrideCommands(
                                     id, *browser_->GetProfile()->GetPrefs())
              ? ExecuteBraveCommandWithDisposition(
@@ -498,6 +513,9 @@ void BraveBrowserCommandController::InitBraveCommandState() {
   UpdateCommandEnabled(IDC_FORCE_PASTE, true);
 
   UpdateCommandForFocusMode();
+
+  UpdateCommandEnabled(IDC_OPEN_MINI_BRAVE_IN_BRAVE,
+                       mini_brave::IsMiniBrowser(base::to_address(browser_)));
 }
 
 void BraveBrowserCommandController::UpdateCommandsForFullscreenMode() {
@@ -1126,6 +1144,9 @@ bool BraveBrowserCommandController::ExecuteBraveCommandWithDisposition(
     }
     case IDC_TOGGLE_FOCUS_MODE:
       brave::ToggleFocusMode(base::to_address(browser_));
+      break;
+    case IDC_OPEN_MINI_BRAVE_IN_BRAVE:
+      mini_brave::PromoteToNormalWindow(base::to_address(browser_));
       break;
     case IDC_CYCLE_TO_NEXT_TAB:
       base::RecordAction(base::UserMetricsAction("Accel_CycleToNextTab"));

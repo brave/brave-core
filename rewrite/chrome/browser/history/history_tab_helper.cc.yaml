@@ -18,3 +18,8 @@ substitutions:
         if (BraveTabRequestedOffTheRecord(web_contents())) {
           return nullptr;
         }
+
+  - description: 'Annotate Mini Brave visits as coming from a popup window.'
+    add_after_line:
+      line: 'case BrowserWindowInterface::Type::TYPE_POPUP:'
+      code: '    case BrowserWindowInterface::Type::TYPE_MINI:'

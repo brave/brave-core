@@ -1,0 +1,34 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: 'Include what the hook below needs.'
+    add_include:
+      header:
+        - <optional>
+
+  - description: |-
+      Declare the Brave hook for the Mini Brave window title.
+
+      Defined in //brave/browser/ui/mini_brave/mini_brave_utils.cc.
+    add_after_includes:
+      code: |-
+        std::optional<std::u16string> BraveGetMiniBraveWindowTitle(
+            const BrowserWindowInterface* browser,
+            const std::string& user_title,
+            content::WebContents* contents);
+
+  - description: |-
+      Title an empty Mini Brave window "Mini Brave".
+
+      Without it, a Mini Brave window opened by the global hotkey shows the
+      blank page's URL as its title.
+    preempt_function_impl:
+      function_name: WindowMetadataController::GetWindowTitleFromWebContents
+      code: |-
+        if (auto mini_brave_title =
+                BraveGetMiniBraveWindowTitle(browser_, user_title_, contents)) {
+          return *mini_brave_title;
+        }

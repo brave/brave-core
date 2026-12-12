@@ -43,3 +43,42 @@ substitutions:
     regex:
       re_pattern: 'std::make_unique<LocationBarView>'
       replace: 'std::make_unique<LocationBarViewAlias>'
+
+  - description: |-
+      Use the normal toolbar display mode for Mini Brave windows.
+
+      Mini Brave windows have no tab strip, but they need the full toolbar
+      (back, forward, reload, editable omnibox, extensions and app menu).
+    preempt_function_impl:
+      function_name: GetDisplayMode
+      code: |-
+        if (browser->GetType() == BrowserWindowInterface::Type::TYPE_MINI) {
+          return ToolbarView::DisplayMode::kNormal;
+        }
+
+  - description: |-
+      Don't create the home button in Mini Brave windows.
+
+      Mini Brave windows hold a single tab that the user can move into a
+      normal window, so the home, split view and profile buttons don't apply.
+      IsMiniBraveWindow() is defined in the chromium_src override.
+    regex:
+      pattern: '!features::IsWebUIHomeButtonEnabled()'
+      replace:
+        '!features::IsWebUIHomeButtonEnabled() && !IsMiniBraveWindow(browser_)'
+
+  - description: "Don't create the split view button in Mini Brave windows."
+    regex:
+      pattern: '!features::IsWebUISplitTabsButtonEnabled()'
+      replace:
+        '!features::IsWebUISplitTabsButtonEnabled() &&
+        !IsMiniBraveWindow(browser_)'
+
+  - description: |-
+      Don't create the profile button in Mini Brave windows.
+
+      BraveToolbarView adds a profile switcher of its own to them instead.
+    regex:
+      pattern: '!features::IsWebUIAvatarButtonEnabled()'
+      replace:
+        '!features::IsWebUIAvatarButtonEnabled() && !IsMiniBraveWindow(browser_)'

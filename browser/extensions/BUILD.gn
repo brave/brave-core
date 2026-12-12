@@ -200,7 +200,10 @@ source_set("extensions") {
     }
 
     if (toolkit_views) {
-      deps += [ "//brave/components/sidebar/browser" ]
+      deps += [
+        "//brave/browser/ui/mini_brave:prefs",
+        "//brave/components/sidebar/browser",
+      ]
     }
 
     if (enable_speedreader) {

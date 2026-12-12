@@ -1,0 +1,126 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+assert(!is_android)
+
+source_set("prefs") {
+  sources = [
+    "mini_brave_prefs.cc",
+    "mini_brave_prefs.h",
+  ]
+
+  deps = [ "//components/prefs" ]
+}
+
+source_set("mini_brave") {
+  sources = [
+    "mini_brave_features.cc",
+    "mini_brave_features.h",
+    "mini_brave_hotkey_controller.cc",
+    "mini_brave_hotkey_controller.h",
+    "mini_brave_launcher.cc",
+    "mini_brave_launcher.h",
+    "mini_brave_profile.cc",
+    "mini_brave_profile.h",
+    "mini_brave_startup.cc",
+    "mini_brave_startup.h",
+    "mini_brave_utils.cc",
+    "mini_brave_utils.h",
+    "mini_brave_window.cc",
+    "mini_brave_window.h",
+  ]
+
+  public_deps = [
+    ":prefs",
+    "//base",
+    "//components/prefs",
+    "//ui/base",
+    "//ui/base/accelerators/global_accelerator_listener",
+    "//ui/base/unowned_user_data",
+    "//ui/gfx/geometry",
+  ]
+
+  deps = [
+    "//brave/app:brave_generated_resources_grit",
+    "//brave/components/commands/common",
+    "//brave/components/constants",
+    "//brave/components/containers/buildflags",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/profiles:profile_manager",
+    "//chrome/browser/profiles:profile_util",
+    "//chrome/browser/tab_contents",
+    "//chrome/browser/ui:browser_commands",
+    "//chrome/browser/ui:browser_window_header",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/browser_window:create_browser_window",
+    "//chrome/browser/ui/navigator",
+    "//chrome/browser/ui/tabs:tab_enums",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/common:non_code_constants",
+    "//components/keep_alive_registry",
+    "//components/tabs:public",
+    "//content/public/browser",
+    "//content/public/common",
+    "//ui/display",
+    "//ui/gfx",
+    "//url",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+
+  sources = [ "mini_brave_hotkey_controller_unittest.cc" ]
+
+  deps = [
+    ":mini_brave",
+    "//base/test:test_support",
+    "//components/prefs:test_support",
+    "//testing/gtest",
+    "//ui/base",
+    "//ui/events:events_base",
+    "//ui/gfx",
+  ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  sources = [ "mini_brave_browsertest.cc" ]
+
+  deps = [
+    ":mini_brave",
+    "//base/test:test_support",
+    "//brave/app:command_ids",
+    "//brave/browser/ui",
+    "//brave/browser/ui/views/mini_brave",
+    "//brave/components/constants",
+    "//chrome/app:command_ids",
+    "//chrome/browser",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/profiles:profile_manager",
+    "//chrome/browser/profiles:profile_test_util",
+    "//chrome/browser/ui:browser_commands",
+    "//chrome/browser/ui:chrome_pages",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/navigator",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//chrome/browser/ui/window_feature_controller",
+    "//chrome/browser/ui/window_metadata",
+    "//chrome/test:test_support",
+    "//components/prefs",
+    "//content/public/browser",
+    "//content/test:test_support",
+    "//net:test_support",
+    "//testing/gtest",
+    "//ui/base",
+    "//ui/views",
+    "//url",
+  ]
+}

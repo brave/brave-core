@@ -6,6 +6,7 @@
 import '../brave_appearance_page/sidebar.js'
 import '../brave_appearance_page/tabs.js'
 import '../brave_content_page/content.js'
+import '../brave_content_page/mini_brave.js'
 import '../brave_content_page/playlist.js'
 // <if expr="enable_speedreader">
 import '../brave_content_page/speedreader.js'

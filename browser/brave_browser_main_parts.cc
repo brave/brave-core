@@ -60,6 +60,7 @@
 #include "brave/browser/infobars/brave_confirm_p3a_infobar_delegate.h"
 #include "brave/browser/infobars/brave_sync_account_deleted_infobar_delegate.h"
 #include "brave/browser/infobars/sync_cannot_run_infobar_delegate.h"
+#include "brave/browser/ui/mini_brave/mini_brave_hotkey_controller.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface_iterator.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
@@ -144,6 +145,9 @@ void ChromeBrowserMainParts::PostBrowserStart() {
 #endif
 
 #if !BUILDFLAG(IS_ANDROID)
+  mini_brave::MiniBraveHotkeyController::GetInstance()->Init(
+      g_browser_process->local_state());
+
   BrowserWindowInterface* browser =
       GetLastActiveBrowserWindowInterfaceWithAnyProfile();
   content::WebContents* active_web_contents = nullptr;

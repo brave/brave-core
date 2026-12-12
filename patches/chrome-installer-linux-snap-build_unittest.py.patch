@@ -1,0 +1,13 @@
+diff --git a/chrome/installer/linux/snap/build_unittest.py b/chrome/installer/linux/snap/build_unittest.py
+index 7828d7b3c035fe780e1bf0d8436241e0532f0849..876c46ec04be1ccdb367a533d0510196c4065beb 100755
+--- a/chrome/installer/linux/snap/build_unittest.py
++++ b/chrome/installer/linux/snap/build_unittest.py
+@@ -191,7 +191,7 @@ class SnapBuildTest(unittest.TestCase):
+                 encoding="utf-8"
+             )
+             self.assertNotIn("@@", desktop)
+-            self.assertIn("Exec=chromium %U\n", desktop)
++            self.assertIn("Exec=chromium --source-desktop-entry %U\n", desktop)
+             self.assertIn("StartupWMClass=chromium\n", desktop)
+             self.assertIn(
+                 "Icon=${SNAP}/opt/chromium.org/chromium/product_logo_256.png\n",

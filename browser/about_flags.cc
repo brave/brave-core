@@ -102,6 +102,7 @@
 #include "brave/browser/android/youtube_script_injector/features.h"
 #include "chrome/browser/flags/android/chrome_feature_list.h"
 #else
+#include "brave/browser/ui/mini_brave/mini_brave_features.h"
 #include "brave/browser/ui/peek/peek_features.h"
 #include "brave/browser/ui/split_view/split_view_features.h"
 #include "brave/browser/ui/tabs/public/switches.h"
@@ -1159,6 +1160,20 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
 #define BRAVE_WORKSPACE_FEATURE_ENTRY
 #endif
 
+#if !BUILDFLAG(IS_ANDROID)
+#define BRAVE_MINI_BRAVE_FEATURE_ENTRY                                      \
+  EXPAND_FEATURE_ENTRIES({                                                  \
+      "brave-mini-brave",                                                   \
+      "Mini Brave",                                                         \
+      "Opens links from other apps in a small single-tab window, and adds " \
+      "a global shortcut to open one.",                                     \
+      kOsWin | kOsLinux | kOsMac,                                           \
+      FEATURE_VALUE_TYPE(mini_brave::features::kMiniBrave),                 \
+  })
+#else
+#define BRAVE_MINI_BRAVE_FEATURE_ENTRY
+#endif
+
 #if defined(TOOLKIT_VIEWS)
 #define BRAVE_SCREENSHOT_FEATURE_ENTRY                                        \
   EXPAND_FEATURE_ENTRIES({                                                    \
@@ -1853,6 +1868,7 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
   BRAVE_DARKER_THEME_FEATURE_ENTRIES                                           \
   BRAVE_PAGE_INFO_FEATURE_ENTRIES                                              \
   BRAVE_FOCUS_MODE_FEATURE_ENTRIES                                             \
+  BRAVE_MINI_BRAVE_FEATURE_ENTRY                                               \
   BRAVE_AI_CHAT_FEATURE_ENTRIES                                                \
   BRAVE_AI_CHAT_TAB_MANAGEMENT_TOOL_ENTRY                                      \
   BRAVE_HISTORY_EMBEDDINGS_FLAG                                                \

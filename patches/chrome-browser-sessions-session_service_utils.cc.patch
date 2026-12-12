@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/sessions/session_service_utils.cc b/chrome/browser/sessions/session_service_utils.cc
+index 70deddc92393dd3fdfad05d5f5e6004d6d415420..632744a3d468fe34ed1c385b7d3c7488a17bc79d 100644
+--- a/chrome/browser/sessions/session_service_utils.cc
++++ b/chrome/browser/sessions/session_service_utils.cc
+@@ -9,6 +9,8 @@
+ sessions::SessionWindow::WindowType WindowTypeForBrowserType(
+     BrowserWindowInterface::Type type) {
+   switch (type) {
++    case BrowserWindowInterface::TYPE_MINI:
++      return sessions::SessionWindow::TYPE_POPUP;
+     case BrowserWindowInterface::TYPE_NORMAL:
+       return sessions::SessionWindow::TYPE_NORMAL;
+     case BrowserWindowInterface::TYPE_POPUP:

@@ -370,6 +370,18 @@
       <message name="IDS_WORKSPACES_BUBBLE_EMPTY_BODY" desc="Explanatory text shown in the workspaces bubble when the user has not yet created any workspaces, telling them how to create one">
         Create your first space by clicking the New Space button below.
       </message>
+      <message name="IDS_MINI_BRAVE_OPEN_IN_BRAVE" desc="Label of the toolbar button and app menu item in a Mini Brave window (a small single-tab window for links opened from other apps) that moves the page into a regular Brave window">
+        Open in Brave
+      </message>
+      <message name="IDS_MINI_BRAVE_WINDOW_TITLE" desc="Window title of a Mini Brave window (a small single-tab Brave window) before it shows a page, e.g. when opened by its keyboard shortcut">
+        Mini Brave
+      </message>
+      <message name="IDS_MINI_BRAVE_HOTKEY_DESCRIPTION" desc="Description of the system-wide keyboard shortcut that opens Mini Brave (a small single-tab Brave window), shown by the desktop's shortcut settings on Linux">
+        Open Mini Brave
+      </message>
+      <message name="IDS_MINI_BRAVE_OPEN_IN_BRAVE_TOOLTIP" desc="Tooltip of the toolbar button in a Mini Brave window (a small single-tab window for links opened from other apps) that moves the page into a regular Brave window">
+        Move this page to your Brave window
+      </message>
       <message name="IDS_TOOLTIP_WORKSPACES_BUTTON" desc="The tooltip for the workspaces button in the tab strip">
         Spaces
       </message>
