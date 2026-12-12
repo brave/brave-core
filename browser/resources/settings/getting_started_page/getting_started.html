@@ -1,20 +1,6 @@
 <style include="settings-shared md-select">
 </style>
 
-<template is="dom-if" if="[[accountState_]]">
-  <settings-section page-title="[[getBraveAccountSectionTitle_()]]">
-    <template is="dom-if" if="[[isLoggedOutWithoutVerification_]]">
-      <brave-account-logged-out-row
-          browser-proxy="[[accountBrowserProxy_]]"
-          state="[[accountState_.loggedOut]]">
-      </brave-account-logged-out-row>
-    </template>
-    <template is="dom-if" if="[[!isLoggedOutWithoutVerification_]]">
-      <brave-account-compact-row></brave-account-compact-row>
-    </template>
-  </settings-section>
-</template>
-
 <settings-section
   id="getStarted"
   page-title="$i18n{braveCustomizeBraveTitle}">
