@@ -36,28 +36,31 @@ BrowsingHistoryCleaner::BrowsingHistoryCleaner(
 
 BrowsingHistoryCleaner::~BrowsingHistoryCleaner() = default;
 
-void BrowsingHistoryCleaner::CleanupBrowsingHistoryForDomain(
+void BrowsingHistoryCleaner::CleanupBrowsingHistoryForArea(
+    const std::string& ephemeral_domain,
     const std::string& search_text) {
-  if (search_text.empty()) {
+  if (ephemeral_domain.empty() || search_text.empty()) {
     return;
   }
   // Queue the query
   queries_.emplace_back(base::BindOnce(&BrowsingHistoryCleaner::CleanupQuery,
                                        weak_factory_.GetWeakPtr(),
-                                       search_text));
+                                       ephemeral_domain, search_text));
   if (queries_.size() > 1) {
     return;
   }
   std::move(queries_.front()).Run();
 }
 
-void BrowsingHistoryCleaner::CleanupQuery(const std::string& search_domain) {
+void BrowsingHistoryCleaner::CleanupQuery(const std::string& ephemeral_domain,
+                                          const std::string& search_text) {
+  in_flight_ephemeral_domain_ = ephemeral_domain;
   history::QueryOptions options;
   options.max_count = 0;
   options.matching_algorithm = query_parser::MatchingAlgorithm::DEFAULT;
   options.duplicate_policy = history::QueryOptions::KEEP_ALL_DUPLICATES;
   browsing_history_service_->QueryHistory(
-      base::UTF8ToUTF16(base::ToLowerASCII(search_domain)), options);
+      base::UTF8ToUTF16(base::ToLowerASCII(search_text)), options);
 }
 
 void BrowsingHistoryCleaner::OnRemoveRequestCompleted() {
@@ -81,7 +84,6 @@ void BrowsingHistoryCleaner::OnQueryComplete(
     const HistoryEntryRequests& query_results,
     const history::BrowsingHistoryService::QueryResultsInfo& query_results_info,
     base::OnceClosure continuation_closure) {
-  const auto search_domain = base::UTF16ToUTF8(query_results_info.search_text);
   HistoryEntryRequests list_to_remove;
   for (const auto& entry : query_results) {
     // `entry` can represent multiple same-day, same-host URLs merged together
@@ -91,7 +93,10 @@ void BrowsingHistoryCleaner::OnQueryComplete(
     // own single-URL `HistoryEntry` to make sure every matching URL actually
     // gets removed.
     for (const auto& [url, timestamps] : entry.all_timestamps) {
-      if (net::URLToEphemeralStorageDomain(url) != search_domain) {
+      // The query is a plain text search, so it also matches URLs outside of
+      // the area being cleaned (other ports on the same host, for instance).
+      if (net::URLToEphemeralStorageDomain(url) !=
+          in_flight_ephemeral_domain_) {
         continue;
       }
       auto& split_entry = list_to_remove.emplace_back(entry);

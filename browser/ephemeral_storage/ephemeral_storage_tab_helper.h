@@ -73,8 +73,7 @@ class EphemeralStorageTabHelper
 
   void CreateProvisionalTLDEphemeralLifetime(
       content::NavigationHandle* navigation_handle);
-  void CreateEphemeralStorageAreasForDomainAndURL(const std::string& new_domain,
-                                                  const GURL& new_url);
+  void CreateEphemeralStorageAreasForURL(const GURL& url);
 
   void UpdateShieldsState(const GURL& url);
 

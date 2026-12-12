@@ -8,8 +8,10 @@
 
 #include <net/base/url_util.h>  // IWYU pragma: export
 
+#include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "net/base/net_export.h"
 #include "url/origin.h"
@@ -19,6 +21,16 @@ namespace net {
 // Convert this URL into an encoded storage domain string, which is used
 // to identify a particular storage domain uniquely in a BrowserContext.
 NET_EXPORT std::string URLToEphemeralStorageDomain(const GURL& url);
+
+// Returns the origin representing the ephemeral storage domain of `url`:
+// or nullopt for opaque origins, which address no storage domain.
+NET_EXPORT std::optional<url::Origin> URLToEphemeralStorageOrigin(
+    const GURL& url);
+
+// Returns every origin whose storage belongs to the ephemeral storage domain
+// of `url`.
+NET_EXPORT std::vector<url::Origin> EphemeralStorageDomainOrigins(
+    const GURL& url);
 
 NET_EXPORT bool IsOnion(const GURL& url);
 
