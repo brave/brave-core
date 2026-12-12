@@ -158,9 +158,9 @@ extra_deps = {
         'bucket': 'https://brave-build-deps-public.s3.brave.com/omaha4/',
         'objects': [
             {
-                'object_name': 'BraveUpdater-143.1.87.74.zip',
-                'sha256sum': 'ca3255dca4dd0e197a6f1a2d57456d0ce33ac4f62c95664a7c32671397fe00a6',
-                'size_bytes': 10989909,
+                'object_name': 'BraveUpdater-v1.101.63-mac-universal.zip',
+                'sha256sum': 'befdf00c00d1a779c13727a46dd9366af3fb95b2c0aee601652ea7a33ddbea11',
+                'size_bytes': 12239464,
             },
         ],
     },
@@ -170,9 +170,9 @@ extra_deps = {
         'bucket': 'https://brave-build-deps-public.s3.brave.com/omaha4/',
         'objects': [
             {
-                'object_name': 'BraveUpdater_test-143.1.87.74-mac-x64-7740576af934.zip',
-                'sha256sum': '7740576af9342e4dcc603d235473aeacaa12e0286bbe8c34b3828c970ba6379f',
-                'size_bytes': 6015107,
+                'object_name': 'BraveUpdater_test-159.1.101.63-mac-x64-e58d1fbff174.zip',
+                'sha256sum': 'e58d1fbff174a1cef5afa8f5c346fdefb23f0940897a00c2674f5e1d6426ec9a',
+                'size_bytes': 6721380,
             },
         ],
     },
@@ -180,9 +180,9 @@ extra_deps = {
         'bucket': 'https://brave-build-deps-public.s3.brave.com/omaha4/',
         'objects': [
             {
-                'object_name': 'BraveUpdater_test-143.1.87.74-mac-arm64-a348ed2e5f8d.zip',
-                'sha256sum': 'a348ed2e5f8d836c77897af019706f39f1eea2366cb81b2890cad9072c5363aa',
-                'size_bytes': 5304118,
+                'object_name': 'BraveUpdater_test-159.1.101.63-mac-arm64-74611c9609bf.zip',
+                'sha256sum': '74611c9609bfd14d3be1407060de0f980ed30cdb80706567dbd49e7b96c6a1ce',
+                'size_bytes': 5881925,
             },
         ],
     },
