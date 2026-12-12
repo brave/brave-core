@@ -45,6 +45,8 @@ source_set("brave_account") {
     "flows/reset_password.h",
     "flows/update_email.cc",
     "flows/update_email.h",
+    "initializing_state.cc",
+    "initializing_state.h",
     "logged_in_state.cc",
     "logged_in_state.h",
     "logged_out_state.cc",
