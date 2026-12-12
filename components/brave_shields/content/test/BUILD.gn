@@ -8,12 +8,29 @@ import("//testing/test.gni")
 source_set("unit_tests") {
   testonly = true
 
-  sources = [ "adblock_stub_response_unittest.cc" ]
+  sources = [
+    "ad_block_popup_navigation_throttle_unittest.cc",
+    "adblock_stub_response_unittest.cc",
+  ]
 
   deps = [
+    "//base",
+    "//base/test:test_support",
     "//brave/components/brave_shields/content/browser",
+    "//brave/components/brave_shields/core/browser",
     "//chrome/test:test_support",
+    "//chrome/test/base:chrome_render_view_host_test_harness",
+    "//components/content_settings/core/browser",
+    "//components/prefs:test_support",
     "//components/sync_preferences:test_support",
+    "//content/public/browser",
+    "//content/test:test_support",
     "//testing/gtest",
+    "//ui/base:types",
+    "//url",
   ]
+
+  if (!is_android) {
+    sources += [ "shields_settings_origin_unittest.cc" ]
+  }
 }
