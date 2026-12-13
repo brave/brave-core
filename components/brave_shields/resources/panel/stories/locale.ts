@@ -44,7 +44,7 @@ provideStrings({
   braveShieldsTrackersAndAdsAllowAll: 'Allow all trackers & ads',
   braveShieldsThirdPartyCookiesBlocked: 'Block third-party cookies',
   braveShieldsForgetFirstPartyStorage: 'Forget first-party storage',
-  braveShieldsSameDomainNavigationOnly: 'Restrict navigation to this site',
+  braveShieldsSameDomainNavigationOnly: 'Block cross-site popups & links',
   braveShieldsCookiesBlockAll: 'Block all cookies',
   braveShieldsCookiesAllowedAll: 'Allow all cookies',
   braveShieldsFingerprintingBlocked: 'Fingerprinting blocked',

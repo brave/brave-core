@@ -298,7 +298,7 @@ This file contains all "about" strings.  It is set to NOT be translated, in tran
         Blocks JavaScript (may break sites)
       </message>
       <message name="IDS_BRAVE_SHIELDS_SAME_DOMAIN_NAVIGATION_ONLY_SWITCH" desc="Switch for restricting page-initiated navigations and popups to the current site's domain or subdomains.">
-        Restrict navigation to this site
+        Block cross-site popups &amp; links
       </message>
       <message name="IDS_BRAVE_SHIELDS_SAME_DOMAIN_NAVIGATION_ONLY_SUMMARY" desc="Summary for restricting page-initiated navigations and popups to the current site's domain or subdomains.">
         Only allow pages to open links and popups on the same domain or its subdomains

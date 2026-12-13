@@ -20,7 +20,7 @@ class RenderFrameHost;
 namespace brave_shields {
 
 // Blocks page-initiated cross-domain navigations and popups when the
-// "Restrict navigation to this site" Shields option is enabled for the source
+// "Block cross-site popups & links" Shields option is enabled for the source
 // site.
 class SameDomainNavigationThrottle : public content::NavigationThrottle {
  public:

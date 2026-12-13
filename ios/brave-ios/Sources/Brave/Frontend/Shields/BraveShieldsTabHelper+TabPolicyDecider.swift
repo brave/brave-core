@@ -33,7 +33,7 @@ extension BraveShieldsTabHelper: TabPolicyDecider {
     else { return .allow }
 
     // Block page-initiated cross-domain main-frame navigations when the
-    // "Restrict Navigation to This Site" shield is enabled for the source site.
+    // "Block Cross-Site Popups & Links" shield is enabled for the source site.
     if !requestInfo.isBrowserInitiated {
       let sourceURL: URL? =
         if let committed = tab.lastCommittedURL,

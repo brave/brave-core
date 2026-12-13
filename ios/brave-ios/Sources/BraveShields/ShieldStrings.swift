@@ -756,7 +756,7 @@ extension Strings.Shields {
   public static let sameDomainNavigationOnly = NSLocalizedString(
     "SameDomainNavigationOnly",
     bundle: .module,
-    value: "Restrict Navigation to This Site",
+    value: "Block Cross-Site Popups & Links",
     comment:
       "A toggle label in Shields that restricts page-initiated navigations and popups to the current site's domain or subdomains."
   )

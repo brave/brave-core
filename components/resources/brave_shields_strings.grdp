@@ -237,7 +237,7 @@
   </message>
 
   <message name="IDS_BRAVE_SHIELDS_SAME_DOMAIN_NAVIGATION_ONLY_LABEL" desc="Shields panel toggle label that restricts page-initiated navigations and popups to the current site's domain or subdomains when enabled." formatter_data="webui=BraveShields">
-    Restrict navigation to this site
+    Block cross-site popups &amp; links
   </message>
 
   <message name="IDS_BRAVE_SHIELDS_SAME_DOMAIN_NAVIGATION_ONLY_SUBLABEL" desc="Shields settings toggle sublabel that restricts page-initiated navigations and popups to the current site's domain or subdomains when enabled.">
