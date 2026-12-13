@@ -298,6 +298,16 @@ void Conversions::Convert(int32_t tab_id,
     extracted_order = tab->extracted_order;
   }
 
+  // Only attach what this campaign itself requested, since the tab's cached
+  // order can belong to a different campaign's extraction request.
+  if (!conversion_attempt.should_extract_id) {
+    extracted_order.id.reset();
+  }
+  if (!conversion_attempt.should_extract_value) {
+    extracted_order.value.reset();
+    extracted_order.currency.reset();
+  }
+
   AdEventInfo rebuilt_ad_event = RebuildAdEvent(
       conversion_attempt.ad_event, mojom::ConfirmationType::kConversion,
       /*created_at=*/base::Time::Now());
