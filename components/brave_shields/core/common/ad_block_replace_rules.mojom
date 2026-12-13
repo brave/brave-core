@@ -1,0 +1,31 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+module brave_shields.mojom;
+
+import "url/mojom/origin.mojom";
+import "url/mojom/url.mojom";
+
+// A `$replace` rule of the adblock engine. The renderer applies it to a
+// response body as `body.replace(new RegExp(pattern, flags), replacement)`.
+struct ReplaceRule {
+  string pattern;
+  string flags;
+  string replacement;
+};
+
+// Lets the renderer ask the adblock engine, which lives in the browser
+// process, which `$replace` rules apply to a response. The renderer only
+// executes the rules. Bound per frame.
+interface AdBlockReplaceRules {
+  // Returns the rules that apply to the response of a subresource request.
+  // |resource_type| is a blink::mojom::ResourceType. The result is empty if no
+  // rule applies.
+  GetReplaceRules(url.mojom.Url response_url,
+                  int32 resource_type,
+                  string method,
+                  url.mojom.Origin? request_initiator)
+      => (array<ReplaceRule> rules);
+};

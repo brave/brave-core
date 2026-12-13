@@ -1,0 +1,29 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+static_library("renderer") {
+  sources = [
+    "ad_block_replace_body_handler.cc",
+    "ad_block_replace_body_handler.h",
+    "response_body_rewriter.cc",
+    "response_body_rewriter.h",
+  ]
+
+  deps = [
+    "//base",
+    "//brave/components/body_sniffer",
+    "//brave/components/brave_shields/core/common:mojom",
+    "//content/public/renderer",
+    "//mojo/public/cpp/bindings",
+    "//net",
+    "//services/network/public/cpp",
+    "//services/network/public/mojom",
+    "//third_party/blink/public:blink",
+    "//third_party/blink/public/common",
+    "//third_party/blink/public/mojom:mojom_platform_headers",
+    "//url",
+    "//v8",
+  ]
+}
