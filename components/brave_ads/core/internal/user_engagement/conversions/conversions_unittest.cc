@@ -748,8 +748,8 @@ TEST_F(BraveAdsConversionsTest,
   // Confirms the order resolving late, after the tab already closed, cannot
   // reconvert what already converted without it.
   EXPECT_CALL(conversions_observer_mock_, OnDidConvertAd).Times(0);
-  ads_client_notifier_.NotifyOrderIdResolved(
-      test::kTabId, redirect_chain.back(), "order-id-123");
+  ads_client_notifier_.NotifyOrderIdResolved(test::kTabId,
+                                             redirect_chain.back(), "order-id");
   ASSERT_TRUE(base::test::RunUntil([this] { return !HasPendingTasks(); }));
 
   // The recorded conversion event must reflect that no order ID/value was
@@ -791,8 +791,8 @@ TEST_F(BraveAdsConversionsTest,
   test::RecordAdEvents(ad_extracting,
                        {mojom::ConfirmationType::kServedImpression,
                         mojom::ConfirmationType::kClicked});
-  ads_client_notifier_.NotifyOrderIdResolved(
-      test::kTabId, redirect_chain.back(), "order-id-123");
+  ads_client_notifier_.NotifyOrderIdResolved(test::kTabId,
+                                             redirect_chain.back(), "order-id");
 
   base::RunLoop first_run_loop;
   EXPECT_CALL(conversions_observer_mock_,
@@ -801,7 +801,7 @@ TEST_F(BraveAdsConversionsTest,
                   ad_extracting.creative_set_id, ad_extracting.campaign_id,
                   ad_extracting.advertiser_id, ad_extracting.segment,
                   ConversionActionType::kClickThrough,
-                  ExtractedOrderInfo{.id = "order-id-123"})))
+                  ExtractedOrderInfo{.id = "order-id"})))
       .WillOnce(base::test::RunOnceClosure(first_run_loop.QuitClosure()));
   GetConversions().MaybeConvert(test::kTabId, redirect_chain);
   first_run_loop.Run();
@@ -857,31 +857,29 @@ TEST_P(BraveAdsConversionsAttributeRequestedOrderFieldsOnlyTest,
   // Campaign A requests both fields and resolves both on this tab.
   const AdInfo ad_campaign_a =
       test::BuildAd(mojom::AdType::kNotificationAd, /*use_random_uuids=*/true);
-  CampaignConversionInfo campaign_conversion_a =
-      test::BuildCampaignConversion(ad_campaign_a.campaign_id,
-                                    test::kMatchingUrlPattern,
-                                    /*observation_window=*/base::Days(30));
+  CampaignConversionInfo campaign_conversion_a = test::BuildCampaignConversion(
+      ad_campaign_a.campaign_id, test::kMatchingUrlPattern,
+      /*observation_window=*/base::Days(30));
   campaign_conversion_a.should_extract_id = true;
   campaign_conversion_a.should_extract_value = true;
   database::SaveCampaignConversions({campaign_conversion_a});
   test::RecordAdEvents(ad_campaign_a,
                        {mojom::ConfirmationType::kServedImpression,
                         mojom::ConfirmationType::kClicked});
-  ads_client_notifier_.NotifyOrderIdResolved(
-      test::kTabId, redirect_chain.back(), "order-id-123");
+  ads_client_notifier_.NotifyOrderIdResolved(test::kTabId,
+                                             redirect_chain.back(), "order-id");
   ads_client_notifier_.NotifyOrderValueResolved(
       test::kTabId, redirect_chain.back(), "4.98", "USD");
 
   base::RunLoop first_run_loop;
-  EXPECT_CALL(
-      conversions_observer_mock_,
-      OnDidConvertAd(::testing::FieldsAre(
-          ad_campaign_a.type, ad_campaign_a.creative_instance_id,
-          ad_campaign_a.creative_set_id, ad_campaign_a.campaign_id,
-          ad_campaign_a.advertiser_id, ad_campaign_a.segment,
-          ConversionActionType::kClickThrough,
-          ExtractedOrderInfo{
-              .id = "order-id-123", .value = "4.98", .currency = "USD"})))
+  EXPECT_CALL(conversions_observer_mock_,
+              OnDidConvertAd(::testing::FieldsAre(
+                  ad_campaign_a.type, ad_campaign_a.creative_instance_id,
+                  ad_campaign_a.creative_set_id, ad_campaign_a.campaign_id,
+                  ad_campaign_a.advertiser_id, ad_campaign_a.segment,
+                  ConversionActionType::kClickThrough,
+                  ExtractedOrderInfo{
+                      .id = "order-id", .value = "4.98", .currency = "USD"})))
       .WillOnce(base::test::RunOnceClosure(first_run_loop.QuitClosure()));
   GetConversions().MaybeConvert(test::kTabId, redirect_chain);
   first_run_loop.Run();
@@ -890,10 +888,9 @@ TEST_P(BraveAdsConversionsAttributeRequestedOrderFieldsOnlyTest,
   // own combination of fields, not necessarily what campaign A requested.
   const AdInfo ad_campaign_b =
       test::BuildAd(mojom::AdType::kSearchResultAd, /*use_random_uuids=*/true);
-  CampaignConversionInfo campaign_conversion_b =
-      test::BuildCampaignConversion(ad_campaign_b.campaign_id,
-                                    test::kMatchingUrlPattern,
-                                    /*observation_window=*/base::Days(30));
+  CampaignConversionInfo campaign_conversion_b = test::BuildCampaignConversion(
+      ad_campaign_b.campaign_id, test::kMatchingUrlPattern,
+      /*observation_window=*/base::Days(30));
   campaign_conversion_b.should_extract_id = GetParam().should_extract_id;
   campaign_conversion_b.should_extract_value = GetParam().should_extract_value;
   database::SaveCampaignConversions({campaign_conversion_b});
@@ -903,7 +900,7 @@ TEST_P(BraveAdsConversionsAttributeRequestedOrderFieldsOnlyTest,
 
   ExtractedOrderInfo expected_order;
   if (GetParam().should_extract_id) {
-    expected_order.id = "order-id-123";
+    expected_order.id = "order-id";
   }
   if (GetParam().should_extract_value) {
     expected_order.value = "4.98";
@@ -1168,10 +1165,10 @@ TEST_F(BraveAdsConversionsTest,
       OnDidConvertAd(/*conversion=*/::testing::FieldsAre(
           ad.type, ad.creative_instance_id, ad.creative_set_id, ad.campaign_id,
           ad.advertiser_id, ad.segment, ConversionActionType::kViewThrough,
-          ExtractedOrderInfo{.id = "order-id-123"})))
+          ExtractedOrderInfo{.id = "order-id"})))
       .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
-  ads_client_notifier_.NotifyOrderIdResolved(
-      test::kTabId, redirect_chain.back(), "order-id-123");
+  ads_client_notifier_.NotifyOrderIdResolved(test::kTabId,
+                                             redirect_chain.back(), "order-id");
   run_loop.Run();
 
   // The recorded conversion event must persist that an order ID was found,
@@ -1246,10 +1243,10 @@ TEST_F(BraveAdsConversionsTest,
                   ad_1.type, ad_1.creative_instance_id, ad_1.creative_set_id,
                   ad_1.campaign_id, ad_1.advertiser_id, ad_1.segment,
                   ConversionActionType::kViewThrough,
-                  ExtractedOrderInfo{.id = "order-id-123"})))
+                  ExtractedOrderInfo{.id = "order-id"})))
       .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
-  ads_client_notifier_.NotifyOrderIdResolved(
-      test::kTabId, redirect_chain.back(), "order-id-123");
+  ads_client_notifier_.NotifyOrderIdResolved(test::kTabId,
+                                             redirect_chain.back(), "order-id");
   run_loop.Run();
 
   // Assert
@@ -1260,7 +1257,7 @@ TEST_F(BraveAdsConversionsTest,
   test::GetAll(get_all_test_future.GetCallback<bool, const AdEventList&>());
   const auto [success, ad_events] = get_all_test_future.Take();
   ASSERT_TRUE(success);
-  EXPECT_EQ(1U,
+  EXPECT_EQ(1,
             std::ranges::count(ad_events, mojom::ConfirmationType::kConversion,
                                &AdEventInfo::confirmation_type));
   const auto iter =

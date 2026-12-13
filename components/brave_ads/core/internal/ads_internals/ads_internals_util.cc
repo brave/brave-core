@@ -109,8 +109,8 @@ void SetExtractedOrderField(
   }
 }
 
-// Shows which campaign asked for which field, rather than only the
-// aggregate outcome, which could not say why a field was requested.
+// Lists each matching campaign alongside which order fields it
+// requested.
 base::ListValue BuildMatchingCampaignConversions(
     const std::vector<MatchingCampaignConversionInfo>&
         matching_campaign_conversions) {

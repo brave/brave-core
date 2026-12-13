@@ -164,9 +164,10 @@ TEST_F(BraveAdsAdsInternalsUtilTest,
   ASSERT_EQ(1U, ad_events->size());
   const base::DictValue* const found_ad_event = ad_events->front().GetIfDict();
   ASSERT_TRUE(found_ad_event);
-  EXPECT_THAT(*found_ad_event,
-              base::test::DictionaryHasValues(base::test::ParseJsonDict(
-                  R"JSON({"Has Order ID": true, "Has Order Value": false})JSON")));
+  EXPECT_THAT(
+      *found_ad_event,
+      base::test::DictionaryHasValues(base::test::ParseJsonDict(
+          R"JSON({"Has Order ID": true, "Has Order Value": false})JSON")));
 }
 
 TEST_F(BraveAdsAdsInternalsUtilTest,

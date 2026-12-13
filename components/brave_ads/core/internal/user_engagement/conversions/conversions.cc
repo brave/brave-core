@@ -508,9 +508,8 @@ bool Conversions::ShouldDeferConversionForOrderExtraction(
     return false;
   }
 
-  // Checked before marking, so a field that already resolved for this page
-  // -- even before this is the first call to ask about it -- isn't defeated
-  // by this call's own marking below.
+  // Checked before calling `MarkOrderExtractionPending`, so a field that
+  // already resolved for this page isn't defeated by this call's own marking.
   const bool still_needs_id =
       should_extract_id &&
       !tab_ids_with_resolved_extracted_order_id_.contains(tab_id);
