@@ -128,6 +128,13 @@ GURL WorkspaceAssociatedContentBrowserTestBase::ViewerURL(
 }
 
 // static
+GURL WorkspaceAssociatedContentBrowserTestBase::FileURL(
+    const GURL& workspace_url,
+    std::string_view escaped_path) {
+  return ViewerURL(workspace_url).Resolve(escaped_path);
+}
+
+// static
 bool WorkspaceAssociatedContentBrowserTestBase::FrameLoads(
     content::WebContents* web_contents,
     const GURL& url,

@@ -17,15 +17,15 @@
 // never sent one: the first time one of its tools runs, the origin private file
 // system (OPFS) root becomes its folder, and is stored in IndexedDB the same
 // way. The file tools are registered with Leo via WebMCP (see tools.ts /
-// file_ops.ts). The `view.` sibling origin can also read files over
-// postMessage (see message_handler.ts), which is how files are displayed, and
-// printed to PDF (see pdf.ts).
+// file_ops.ts). Files are displayed, and printed to PDF (see pdf.ts), from the
+// `view.` sibling origin, which the browser serves from the workspace's OPFS.
 //
 // When navigated to with a #file=<path> fragment, the workspace creates a
-// fullscreen iframe to the viewer origin which displays the file content.
+// fullscreen iframe that displays the file from that origin.
 
 import { loadTimeData } from '$web-common/loadTimeData'
-import { installMessageHandler, viewOrigin } from './message_handler'
+import { workspaceFileUrl } from './file_url'
+import { installMessageHandler } from './message_handler'
 import { createPdfPrinter } from './pdf'
 import { registerTools } from './tools'
 import { restoreDirectoryHandle, storeDirectoryHandle } from './storage'
@@ -125,37 +125,45 @@ function parseFileFragment(hash: string): string | null {
   return params.get('file')
 }
 
-// The viewer iframe, created on demand when a #file= fragment is present.
-let viewerIframe: HTMLIFrameElement | null = null
+// The iframe displaying a file, created on demand when a #file= fragment is
+// present.
+let fileIframe: HTMLIFrameElement | null = null
 
-// Creates or updates the fullscreen viewer iframe.
+// Creates or updates the fullscreen iframe displaying |filename|. A file that
+// can't be shown removes the iframe, so it doesn't keep showing another file.
 function showViewer(filename: string) {
-  const viewerOriginUrl = viewOrigin(window.location.origin)
-  if (!viewerOriginUrl) {
-    console.error('[leo-workspace] cannot determine viewer origin')
+  let url: string
+  try {
+    url = workspaceFileUrl(window.location.origin, filename)
+  } catch (e) {
+    console.error('[leo-workspace] cannot show file:', filename, e)
+    hideViewer()
+    return
+  }
+  if (!url) {
+    console.error('[leo-workspace] cannot determine the origin of its files')
+    hideViewer()
     return
   }
 
-  const viewerUrl = `${viewerOriginUrl}/#file=${encodeURIComponent(filename)}`
-
-  if (!viewerIframe) {
-    viewerIframe = document.createElement('iframe')
-    document.body.appendChild(viewerIframe)
+  if (!fileIframe) {
+    fileIframe = document.createElement('iframe')
+    document.body.appendChild(fileIframe)
   }
 
-  viewerIframe.src = viewerUrl
-  console.debug('[leo-workspace] showing viewer for:', filename)
+  fileIframe.src = url
+  console.debug('[leo-workspace] showing file:', filename)
 }
 
-// Hides the viewer iframe.
+// Hides the file iframe.
 function hideViewer() {
-  if (viewerIframe) {
-    viewerIframe.remove()
-    viewerIframe = null
+  if (fileIframe) {
+    fileIframe.remove()
+    fileIframe = null
   }
 }
 
-// Handles hash changes to show/hide the viewer.
+// Handles hash changes to show/hide the file.
 function handleHashChange() {
   const filename = parseFileFragment(window.location.hash)
   if (filename) {

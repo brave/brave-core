@@ -79,6 +79,20 @@ class WorkspaceAssociatedContent : public AssociatedContentDelegate,
   static std::optional<GURL> GetFileUrl(const GURL& workspace_url,
                                         std::string_view file_path);
 
+  // The URL of the page that hosts the tools of the workspace |uuid|. Each
+  // workspace is served from its own subdomain, rather than a path under the
+  // workspace host, so that it is a distinct origin and shares neither storage
+  // nor File System Access grants with any other workspace.
+  // Format: chrome-untrusted://<uuid>.leo-workspace/
+  static GURL BuildPageUrl(std::string_view uuid);
+
+  // Whether the workspace whose page is on |workspace_origin| has been granted
+  // File System Access to a user-picked folder. If not, its tools can only
+  // touch the workspace's own origin private file system (OPFS), so they run
+  // without a permission prompt, and its files are read from that OPFS.
+  static bool HasFolderAccess(content::BrowserContext* browser_context,
+                              const url::Origin& workspace_origin);
+
   // AssociatedContentDelegate:
   void GetContent(GetPageContentCallback callback) override;
   void GetContentTools(GetContentToolsCallback callback) override;
@@ -117,11 +131,6 @@ class WorkspaceAssociatedContent : public AssociatedContentDelegate,
   // a directory handle for |folder_path_|, and delivers it to the page's JS via
   // launchQueue. Runs once the page's main frame has loaded.
   void DeliverDirectoryHandle(content::RenderFrameHost* rfh);
-
-  // Whether the workspace origin has been granted File System Access to a
-  // user-picked folder. If not, its tools can only touch the workspace's own
-  // OPFS, so they run without a permission prompt.
-  bool HasFolderAccess() const;
 
   void OnContentToolsFetched(
       GetContentToolsCallback callback,

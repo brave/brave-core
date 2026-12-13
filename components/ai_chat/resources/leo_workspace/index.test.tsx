@@ -11,6 +11,18 @@ jest.mock('./storage', () => ({
   storeDirectoryHandle: jest.fn().mockResolvedValue(undefined),
 }))
 
+// jsdom serves the tests from http://localhost rather than the page's
+// chrome-untrusted origin, which the origin of its files is derived from.
+const kFilesOrigin = 'chrome-untrusted://view.a-uuid.leo-workspace'
+jest.mock('./file_url', () => {
+  const actual = jest.requireActual('./file_url')
+  return {
+    ...actual,
+    workspaceFileUrl: (_origin: string, path: string) =>
+      actual.workspaceFileUrl('chrome-untrusted://a-uuid.leo-workspace', path),
+  }
+})
+
 interface LaunchParams {
   files: FileSystemHandle[]
 }
@@ -66,15 +78,9 @@ const kViewTool = 'view'
 const kEditTool = 'str_replace_based_edit_tool'
 const view = (path: string) => run(kViewTool, { path })
 
-/**
- * Errors logged by the launch, ignoring the notice that the viewer message
- * handler emits because jsdom serves the tests from http://localhost instead of
- * the page's chrome-untrusted origin.
- */
+/** Errors logged by the launch. */
 function launchErrors() {
-  return (console.error as jest.Mock).mock.calls.filter(
-    ([message]) => !String(message).includes('no viewer origin'),
-  )
+  return (console.error as jest.Mock).mock.calls
 }
 
 beforeEach(() => {
@@ -117,6 +123,8 @@ afterEach(() => {
   delete window.launchQueue
   delete (navigator as { storage?: unknown }).storage
   jest.restoreAllMocks()
+  window.location.hash = ''
+  document.body.replaceChildren()
 })
 
 describe('leo workspace entry point', () => {
@@ -217,6 +225,49 @@ describe('leo workspace entry point', () => {
     expect(console.error).toHaveBeenCalledWith(
       expect.stringContaining('launch params missing a directory handle'),
       expect.anything(),
+    )
+  })
+
+  it('frames the file named in its #file= fragment from its files origin', async () => {
+    window.location.hash = `#file=${encodeURIComponent('docs/a b#1.html')}`
+    // Earlier tests' copies of the entry point frame the file too, on the
+    // hashchange that setting it fires.
+    await flush()
+    document.body.replaceChildren()
+    await load()
+    const frames = document.body.querySelectorAll('iframe')
+    expect(frames).toHaveLength(1)
+    expect(frames[0].src).toBe(`${kFilesOrigin}/docs/a%20b%231.html`)
+    expect(launchErrors()).toEqual([])
+  })
+
+  it('frames nothing for a #file= path outside the workspace', async () => {
+    window.location.hash = `#file=${encodeURIComponent('../a.html')}`
+    await flush()
+    document.body.replaceChildren()
+    await load()
+    expect(document.body.querySelector('iframe')).toBeNull()
+    expect(console.error).toHaveBeenCalledWith(
+      '[leo-workspace] cannot show file:',
+      '../a.html',
+      expect.any(Error),
+    )
+  })
+
+  it('stops framing a file when its #file= path changes to one outside the workspace', async () => {
+    window.location.hash = `#file=${encodeURIComponent('a.html')}`
+    await flush()
+    document.body.replaceChildren()
+    await load()
+    expect(document.body.querySelectorAll('iframe')).toHaveLength(1)
+
+    window.location.hash = `#file=${encodeURIComponent('../a.html')}`
+    await flush()
+    expect(document.body.querySelector('iframe')).toBeNull()
+    expect(console.error).toHaveBeenCalledWith(
+      '[leo-workspace] cannot show file:',
+      '../a.html',
+      expect.any(Error),
     )
   })
 
