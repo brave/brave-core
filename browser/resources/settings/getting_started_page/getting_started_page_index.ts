@@ -5,6 +5,7 @@
 
 import 'chrome://resources/cr_elements/cr_view_manager/cr_view_manager.js';
 import './brave_account_page.js';
+import './brave_account_section.js';
 import './getting_started.js';
 import '../people_page/manage_profile.js';
 import '../settings_shared.css.js';
@@ -54,7 +55,9 @@ export class SettingsGettingStartedPageIndexElement extends
 
   private showDefaultViews_() {
     this.$.viewManager.switchViews(
-      ['parent', 'newTab'], 'no-animation', 'no-animation');
+      [...(this.isBraveAccountEnabled_ ? ['braveAccountSection'] : []),
+       'parent', 'newTab'],
+      'no-animation', 'no-animation');
   }
 
   override currentRouteChanged(newRoute: Route, oldRoute?: Route) {
