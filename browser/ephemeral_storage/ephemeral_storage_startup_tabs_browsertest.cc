@@ -348,8 +348,7 @@ IN_PROC_BROWSER_TEST_F(EphemeralStorageStartupTabsBrowserTest,
   tab_strip->AddToNewGroup({1});
 
   // Make sure the tab group commands end up in the session to be restored.
-  SessionServiceFactory::GetForProfile(profile)
-      ->ResetFromCurrentBrowsersForTesting();
+  SessionServiceFactory::GetForProfile(profile)->ResetFromCurrentBrowsers();
 
   BrowserWindowInterface* new_browser = QuitBrowserAndRestore(browser());
   ASSERT_TRUE(new_browser);
