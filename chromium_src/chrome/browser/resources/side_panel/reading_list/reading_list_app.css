@@ -11,5 +11,5 @@
  * #css_wrapper_metadata_end */
 
 #footer:not([pinned]) {
-  padding: 8px;
+  padding: var(--leo-spacing-m);
 }
