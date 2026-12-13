@@ -23,7 +23,14 @@ import post_process
 from PB.recipe_engine import result as result_pb
 from PB.recipes.browser.cr.autolift_gerrit_upload import InputProperties, Review
 from recipe_api import RecipeScriptApi
-from recipe_modules.base import depot_tools, git, json, raw_io, step
+from recipe_modules.base import (
+    depot_tools,
+    git,
+    git_cache,
+    json,
+    raw_io,
+    step,
+)
 from recipe_modules.browser import (
     brave_core_checkout,
     brave_gerrit,
@@ -31,6 +38,7 @@ from recipe_modules.browser import (
 )
 from recipe_test_api import RecipeTestApi
 
+BRAVE_CORE_URL = 'https://github.com/brave/brave-core.git'
 _CR_BRANCH = re.compile(r'cr\d+')
 _BASE_COMMIT = re.compile(r'base commit: ([0-9a-f]{40})')
 _GERRIT_CCS = re.compile(r'gerrit ccs: (\S+)')
@@ -44,6 +52,7 @@ class DEPS(RecipeScriptApi):
     brave_gerrit: brave_gerrit.API
     depot_tools: depot_tools.API
     git: git.API
+    git_cache: git_cache.API
     json: json.API
     raw_io: raw_io.API
     step: step.API
@@ -107,6 +116,11 @@ def RunSteps(
             raise RuntimeError(
                 f'the checkout is on {branch}, not on a cr<N> branch'
             )
+        # `origin` fetches from the git cache, which lags GitHub until
+        # populated: a fetch from it can move `origin/<branch>` back.
+        api.depot_tools.ensure_on_path()
+        api.git_cache.populate(BRAVE_CORE_URL, step_name='populate brave-core')
+        api.git('fetch', 'origin', branch, name='fetch branch')
         # Where `brockit rebase` would start replaying the branch: before its
         # last major bump, as its base is always on the previous milestone.
         shown = api.step(
@@ -214,6 +228,13 @@ def GenTests(api: TEST_DEPS):
         ),
         api.post_process(
             post_process.StepCommandDoesNotContain, 'upload', ['--dry-run']
+        ),
+        # The branch is up to date in the git cache and in `origin/cr160`.
+        api.post_process(post_process.MustRun, 'populate brave-core'),
+        api.post_process(
+            post_process.StepCommandContains,
+            'fetch branch',
+            ['git', 'fetch', 'origin', 'cr160'],
         ),
         # The milestone's staff are CC'd.
         api.post_process(
