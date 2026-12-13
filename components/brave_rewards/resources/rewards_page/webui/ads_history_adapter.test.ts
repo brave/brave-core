@@ -6,8 +6,15 @@
 import * as mojom from './mojom'
 import { createAdsHistoryAdapter } from './ads_history_adapter'
 
+const testDate = Date.UTC(
+  /*year=*/ 2026,
+  /*monthIndex=*/ 7,
+  /*date=*/ 13,
+  /*hours=*/ 12,
+)
+
 describe('AdsHistoryAdapter', () => {
-  it('returns the correct Unix timestamp for an ad history item', () => {
+  it('converts createdAt to JS milliseconds when items are set', () => {
     const adapter = createAdsHistoryAdapter()
 
     const item: mojom.AdHistoryItemInfo = {
@@ -38,6 +45,6 @@ describe('AdsHistoryAdapter', () => {
     const items = adapter.getItems()
 
     expect(items).toHaveLength(1)
-    expect(items[0].createdAt).toBe(Date.UTC(2026, 7, 13, 12))
+    expect(items[0].createdAt).toBe(testDate)
   })
 })
