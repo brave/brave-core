@@ -330,6 +330,7 @@ leo_icons_sources = [
   "forward-15.svg",
   "fullscreen-on.svg",
   "gemma-color.svg",
+  "globe-lock.svg",
   "globe.svg",
   "gmail-color.svg",
   "google-calendar-color.svg",

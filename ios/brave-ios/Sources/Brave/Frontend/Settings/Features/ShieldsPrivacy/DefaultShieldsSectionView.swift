@@ -80,6 +80,11 @@ struct DefaultShieldsSectionView: View {
         subtitle: Strings.Shields.fingerprintingProtectionDescription,
         toggle: $settings.isBlockFingerprintingEnabled
       )
+      ToggleView(
+        title: Strings.Shields.sameDomainNavigationOnly,
+        subtitle: Strings.Shields.sameDomainNavigationOnlyDescription,
+        toggle: $settings.isSameDomainNavigationOnlyEnabled
+      )
 
       if FeatureList.kBraveShredFeature.enabled {
         NavigationLink(

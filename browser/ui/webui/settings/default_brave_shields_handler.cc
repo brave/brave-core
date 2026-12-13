@@ -114,6 +114,16 @@ void DefaultBraveShieldsHandler::RegisterMessages() {
           &DefaultBraveShieldsHandler::SetForgetFirstPartyStorageEnabled,
           base::Unretained(this)));
   web_ui()->RegisterMessageCallback(
+      "getSameDomainNavigationOnlyEnabled",
+      base::BindRepeating(
+          &DefaultBraveShieldsHandler::GetSameDomainNavigationOnlyEnabled,
+          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
+      "setSameDomainNavigationOnlyEnabled",
+      base::BindRepeating(
+          &DefaultBraveShieldsHandler::SetSameDomainNavigationOnlyEnabled,
+          base::Unretained(this)));
+  web_ui()->RegisterMessageCallback(
       "setContactInfoSaveFlag",
       base::BindRepeating(&DefaultBraveShieldsHandler::SetContactInfoSaveFlag,
                           base::Unretained(this)));
@@ -158,7 +168,9 @@ void DefaultBraveShieldsHandler::OnContentSettingChanged(
       !content_type_set.Contains(ContentSettingsType::BRAVE_SHIELDS) &&
       !content_type_set.Contains(ContentSettingsType::BRAVE_HTTPS_UPGRADE) &&
       !content_type_set.Contains(
-          ContentSettingsType::BRAVE_REMEMBER_1P_STORAGE)) {
+          ContentSettingsType::BRAVE_REMEMBER_1P_STORAGE) &&
+      !content_type_set.Contains(
+          ContentSettingsType::BRAVE_SAME_DOMAIN_NAVIGATION)) {
     return;
   }
 
@@ -430,6 +442,28 @@ void DefaultBraveShieldsHandler::GetForgetFirstPartyStorageEnabled(
 
   const bool result =
       brave_shields_settings_->GetForgetFirstPartyStorageEnabled(GURL());
+
+  AllowJavascript();
+  ResolveJavascriptCallback(args[0], base::Value(result));
+}
+
+void DefaultBraveShieldsHandler::SetSameDomainNavigationOnlyEnabled(
+    const base::ListValue& args) {
+  CHECK_EQ(args.size(), 1U);
+  CHECK(profile_);
+
+  bool value = args[0].GetBool();
+
+  brave_shields_settings_->SetSameDomainNavigationOnlyEnabledByDefault(value);
+}
+
+void DefaultBraveShieldsHandler::GetSameDomainNavigationOnlyEnabled(
+    const base::ListValue& args) {
+  CHECK_EQ(args.size(), 1U);
+  CHECK(profile_);
+
+  const bool result =
+      brave_shields_settings_->IsSameDomainNavigationOnlyEnabledByDefault();
 
   AllowJavascript();
   ResolveJavascriptCallback(args[0], base::Value(result));

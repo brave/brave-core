@@ -236,6 +236,14 @@
     Clears cookies and other site data when you close a site
   </message>
 
+  <message name="IDS_BRAVE_SHIELDS_SAME_DOMAIN_NAVIGATION_ONLY_LABEL" desc="Shields panel toggle label that restricts page-initiated navigations and popups to the current site's domain or subdomains when enabled." formatter_data="webui=BraveShields">
+    Restrict navigation to this site
+  </message>
+
+  <message name="IDS_BRAVE_SHIELDS_SAME_DOMAIN_NAVIGATION_ONLY_SUBLABEL" desc="Shields settings toggle sublabel that restricts page-initiated navigations and popups to the current site's domain or subdomains when enabled.">
+    Only allow pages to open links and popups on the same domain or its subdomains
+  </message>
+
   <message name="IDS_BRAVE_SHIELDS_SAVE_CONTACT_INFO_LABEL" desc="Shields panel toggle label that would save webcompat report contact info data when enabled.">
     Store contact information for future broken site reports
   </message>

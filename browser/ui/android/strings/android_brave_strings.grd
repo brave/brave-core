@@ -297,6 +297,12 @@ This file contains all "about" strings.  It is set to NOT be translated, in tran
       <message name="IDS_BRAVE_SHIELDS_BLOCKS_SCRIPTS_SUMMARY" desc="Switch for Block Scripts summary.">
         Blocks JavaScript (may break sites)
       </message>
+      <message name="IDS_BRAVE_SHIELDS_SAME_DOMAIN_NAVIGATION_ONLY_SWITCH" desc="Switch for restricting page-initiated navigations and popups to the current site's domain or subdomains.">
+        Restrict navigation to this site
+      </message>
+      <message name="IDS_BRAVE_SHIELDS_SAME_DOMAIN_NAVIGATION_ONLY_SUMMARY" desc="Summary for restricting page-initiated navigations and popups to the current site's domain or subdomains.">
+        Only allow pages to open links and popups on the same domain or its subdomains
+      </message>
       <message name="IDS_BLOCK_YOUTUBE_RECOMMENDED_CONTENT" desc="Hide YouTube Recommended Content">
         Block YouTube recommended content
       </message>

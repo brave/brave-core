@@ -21,6 +21,11 @@ class TestBraveShieldsSettings: BraveShieldsSettings {
   var _isBlockScriptsEnabled: ((URL) -> Bool)?
   var _setBlockScriptsEnabled: ((Bool, URL) -> Void)?
 
+  var _isSameDomainNavigationOnlyEnabledByDefault: (() -> Bool)?
+  var _setSameDomainNavigationOnlyEnabledByDefault: ((Bool) -> Void)?
+  var _isSameDomainNavigationOnlyEnabled: ((URL) -> Bool)?
+  var _setSameDomainNavigationOnlyEnabled: ((Bool, URL) -> Void)?
+
   var _defaultFingerprintMode: (() -> BraveShields.FingerprintMode)?
   var _setDefaultFingerprintMode: ((BraveShields.FingerprintMode) -> Void)?
   var _fingerprintMode: ((URL) -> BraveShields.FingerprintMode)?
@@ -76,6 +81,23 @@ class TestBraveShieldsSettings: BraveShieldsSettings {
   }
   func setBlockScriptsEnabled(_ isEnabled: Bool, for url: URL!) {
     _setBlockScriptsEnabled?(isEnabled, url)
+  }
+
+  // MARK: Same-Domain Navigation Only
+
+  var isSameDomainNavigationOnlyEnabledByDefault: Bool {
+    get {
+      _isSameDomainNavigationOnlyEnabledByDefault?() ?? false
+    }
+    set {
+      _setSameDomainNavigationOnlyEnabledByDefault?(newValue)
+    }
+  }
+  func isSameDomainNavigationOnlyEnabled(for url: URL) -> Bool {
+    return _isSameDomainNavigationOnlyEnabled?(url) ?? false
+  }
+  func setSameDomainNavigationOnlyEnabled(_ isEnabled: Bool, for url: URL!) {
+    _setSameDomainNavigationOnlyEnabled?(isEnabled, url)
   }
 
   // MARK: FingerprintMode

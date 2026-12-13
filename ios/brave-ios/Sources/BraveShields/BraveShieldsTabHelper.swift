@@ -127,4 +127,46 @@ public class BraveShieldsTabHelper {
     guard let url = url ?? tab?.lastCommittedURL else { return }
     braveShieldsSettings?.setAutoShredMode(shredLevel.autoShredMode, for: url)
   }
+
+  public func isSameDomainNavigationOnlyEnabled(
+    for url: URL?,
+    considerAllShieldsOption: Bool = true
+  ) -> Bool {
+    guard let url = url ?? tab?.lastCommittedURL else { return false }
+    if considerAllShieldsOption && !isBraveShieldsEnabled(for: url) {
+      return false
+    }
+    return braveShieldsSettings?.isSameDomainNavigationOnlyEnabled(for: url) ?? false
+  }
+
+  public func setSameDomainNavigationOnlyEnabled(_ isEnabled: Bool, for url: URL?) {
+    guard let url = url ?? tab?.lastCommittedURL else { return }
+    braveShieldsSettings?.setSameDomainNavigationOnlyEnabled(isEnabled, for: url)
+  }
+
+  /// Returns true when |sourceURL| restricts navigations to its own domain or subdomains
+  /// and |targetURL| is an HTTP(S) URL belonging to a different registrable domain.
+  public func shouldBlockCrossDomainNavigation(
+    from sourceURL: URL?,
+    to targetURL: URL?
+  ) -> Bool {
+    guard let sourceURL, let targetURL,
+      let sourceScheme = sourceURL.scheme?.lowercased(),
+      let targetScheme = targetURL.scheme?.lowercased(),
+      (sourceScheme == "http" || sourceScheme == "https"),
+      (targetScheme == "http" || targetScheme == "https")
+    else {
+      return false
+    }
+    guard isSameDomainNavigationOnlyEnabled(for: sourceURL, considerAllShieldsOption: true) else {
+      return false
+    }
+    if let sourceDomain = sourceURL.baseDomain, let targetDomain = targetURL.baseDomain {
+      return sourceDomain.caseInsensitiveCompare(targetDomain) != .orderedSame
+    }
+    guard let sourceHost = sourceURL.host, let targetHost = targetURL.host else {
+      return false
+    }
+    return sourceHost.caseInsensitiveCompare(targetHost) != .orderedSame
+  }
 }

@@ -149,6 +149,14 @@ export function createShieldsApi(opts: {
             })
           },
         },
+        setSameDomainNavigationOnlyEnabled: {
+          mutationResponse: () => undefined,
+          onMutate: ([enabled]: [boolean]) => {
+            api.getSiteSettings.update({
+              isSameDomainNavigationOnlyEnabled: enabled,
+            })
+          },
+        },
         setWebcompatEnabled: {
           mutationResponse: () => undefined,
           onMutate: ([feature, enabled]: [ContentSettingsType, boolean]) => {

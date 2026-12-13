@@ -46,6 +46,15 @@ public class ShieldsPanelViewModel: ObservableObject {
       )
     }
   }
+  @Published public var sameDomainNavigationOnly: Bool {
+    didSet {
+      guard !isUpdatingState else { return }
+      tab.braveShieldsHelper?.setSameDomainNavigationOnlyEnabled(
+        sameDomainNavigationOnly,
+        for: tabURL
+      )
+    }
+  }
   @Published public var autoShredLevel: SiteShredLevel {
     didSet {
       guard !isUpdatingState else { return }
@@ -104,6 +113,11 @@ public class ShieldsPanelViewModel: ObservableObject {
         shield: .fpProtection,
         considerAllShieldsOption: true
       ) ?? true
+    self.sameDomainNavigationOnly =
+      tab.braveShieldsHelper?.isSameDomainNavigationOnlyEnabled(
+        for: tab.lastCommittedURL,
+        considerAllShieldsOption: true
+      ) ?? false
     self.autoShredLevel =
       tab.braveShieldsHelper?.shredLevel(
         for: tab.lastCommittedURL,
@@ -141,6 +155,11 @@ public class ShieldsPanelViewModel: ObservableObject {
         shield: .fpProtection,
         considerAllShieldsOption: true
       ) ?? true
+    self.sameDomainNavigationOnly =
+      tab.braveShieldsHelper?.isSameDomainNavigationOnlyEnabled(
+        for: tabURL,
+        considerAllShieldsOption: true
+      ) ?? false
     self.autoShredLevel =
       tab.braveShieldsHelper?.shredLevel(
         for: tabURL,

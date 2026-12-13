@@ -26,6 +26,7 @@
 #include "components/content_settings/core/common/pref_names.h"
 #include "components/prefs/pref_service.h"
 #include "net/base/features.h"
+#include "net/base/registry_controlled_domains/registry_controlled_domain.h"
 #include "url/gurl.h"
 #include "url/url_constants.h"
 
@@ -745,6 +746,65 @@ ControlType GetNoScriptControlType(HostContentSettingsMap* map,
                                           : ControlType::BLOCK;
 }
 
+void SetSameDomainNavigationOnlyEnabled(HostContentSettingsMap* map,
+                                        bool is_enabled,
+                                        const GURL& url,
+                                        PrefService* local_state) {
+  DCHECK(map);
+  if (!url.SchemeIsHTTPOrHTTPS() && !url.is_empty()) {
+    return;
+  }
+
+  auto primary_pattern = content_settings::CreateDomainPattern(url);
+  if (!primary_pattern.IsValid()) {
+    return;
+  }
+
+  map->SetContentSettingCustomScope(
+      primary_pattern, ContentSettingsPattern::Wildcard(),
+      ContentSettingsType::BRAVE_SAME_DOMAIN_NAVIGATION,
+      is_enabled ? CONTENT_SETTING_BLOCK : CONTENT_SETTING_ALLOW);
+  RecordShieldsSettingChanged(local_state);
+}
+
+bool IsSameDomainNavigationOnlyEnabled(HostContentSettingsMap* map,
+                                       const GURL& url) {
+  DCHECK(map);
+  if (!url.SchemeIsHTTPOrHTTPS() && !url.is_empty()) {
+    return false;
+  }
+
+  return map->GetContentSetting(
+             url, GURL(), ContentSettingsType::BRAVE_SAME_DOMAIN_NAVIGATION) ==
+         CONTENT_SETTING_BLOCK;
+}
+
+bool IsSameDomainOrSubdomain(const GURL& source_url, const GURL& target_url) {
+  if (!source_url.SchemeIsHTTPOrHTTPS() || !target_url.SchemeIsHTTPOrHTTPS()) {
+    return true;
+  }
+
+  return net::registry_controlled_domains::SameDomainOrHost(
+      source_url, target_url,
+      net::registry_controlled_domains::INCLUDE_PRIVATE_REGISTRIES);
+}
+
+bool ShouldBlockCrossDomainNavigation(HostContentSettingsMap* map,
+                                      const GURL& source_url,
+                                      const GURL& target_url) {
+  if (!map || !source_url.SchemeIsHTTPOrHTTPS() ||
+      !target_url.SchemeIsHTTPOrHTTPS()) {
+    return false;
+  }
+
+  if (!IsBraveShieldsEnabled(map, source_url) ||
+      !IsSameDomainNavigationOnlyEnabled(map, source_url)) {
+    return false;
+  }
+
+  return !IsSameDomainOrSubdomain(source_url, target_url);
+}
+
 void ResetShieldsSettingsForSite(HostContentSettingsMap* map,
                                  const GURL& url,
                                  PrefService* local_state) {
@@ -806,6 +866,14 @@ void ResetShieldsSettingsForSite(HostContentSettingsMap* map,
   map->SetContentSettingCustomScope(
       host_pattern, ContentSettingsPattern::Wildcard(),
       ContentSettingsType::JAVASCRIPT, CONTENT_SETTING_DEFAULT);
+
+  auto domain_pattern = content_settings::CreateDomainPattern(url);
+  if (domain_pattern.IsValid() && !domain_pattern.MatchesAllHosts()) {
+    map->SetContentSettingCustomScope(
+        domain_pattern, ContentSettingsPattern::Wildcard(),
+        ContentSettingsType::BRAVE_SAME_DOMAIN_NAVIGATION,
+        CONTENT_SETTING_DEFAULT);
+  }
 
   RecordShieldsSettingChanged(local_state);
 }

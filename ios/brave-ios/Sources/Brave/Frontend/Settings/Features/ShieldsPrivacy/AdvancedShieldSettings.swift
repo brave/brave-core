@@ -109,6 +109,13 @@ import os
       Preferences.Shields.fingerprintingProtection.value = isBlockFingerprintingEnabled
     }
   }
+  @Published var isSameDomainNavigationOnlyEnabled: Bool {
+    didSet {
+      guard oldValue != isSameDomainNavigationOnlyEnabled else { return }
+      braveShieldsSettings?.isSameDomainNavigationOnlyEnabledByDefault =
+        isSameDomainNavigationOnlyEnabled
+    }
+  }
   @Published var httpsUpgradeLevel: HTTPSUpgradeLevel {
     didSet {
       Preferences.Shields.httpsUpgradeLevel = httpsUpgradeLevel
@@ -229,6 +236,8 @@ import os
     self.isBlockScriptsEnabled = braveShieldsSettings?.isBlockScriptsEnabledByDefault ?? false
     self.isBlockFingerprintingEnabled =
       (braveShieldsSettings?.defaultFingerprintMode ?? .standardMode) == .standardMode
+    self.isSameDomainNavigationOnlyEnabled =
+      braveShieldsSettings?.isSameDomainNavigationOnlyEnabledByDefault ?? false
     self.shredLevel = braveShieldsSettings?.defaultAutoShredMode.siteShredLevel ?? .never
     self.httpsUpgradeLevel = Preferences.Shields.httpsUpgradeLevel
     self.isHttpsOnlyModeEnabled = prefs.boolean(forPath: kHttpsOnlyModeEnabled)

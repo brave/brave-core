@@ -92,6 +92,17 @@ class TabCWVNavigationHandler: NSObject, BraveWebViewNavigationDelegate {
       }
     }()
 
+    let coreType = navigationAction.navigationType.coreType
+    let isBrowserInitiated =
+      navigationAction.navigationType.contains(.fromAddressBar)
+      || navigationAction.navigationType.contains(.forwardBack)
+      || coreType == .typed
+      || coreType == .autoBookmark
+      || coreType == .generated
+      || coreType == .reload
+      || coreType == .keyword
+      || coreType == .keywordGenerated
+
     Task { @MainActor in
       let policy = await tab.shouldAllowRequest(
         navigationAction.request,
@@ -102,7 +113,8 @@ class TabCWVNavigationHandler: NSObject, BraveWebViewNavigationDelegate {
           isUserInitiated: navigationAction.isUserInitiated,
           isCrossOriginFrame: navigationAction.isTargetFrameCrossOrigin,
           isCrossOriginWindow: navigationAction.isTargetWindowCrossOrigin,
-          hasUserTappedRecently: navigationAction.hasTappedRecently
+          hasUserTappedRecently: navigationAction.hasTappedRecently,
+          isBrowserInitiated: isBrowserInitiated
         )
       )
       switch policy {

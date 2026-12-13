@@ -550,6 +550,99 @@ TEST_F(BraveShieldsSettingsServiceTest,
 #endif
 
 TEST_F(BraveShieldsSettingsServiceTest,
+       SameDomainNavigationOnlyDisabledByDefault) {
+  const GURL test_url("https://www.netflix.com/browse");
+  EXPECT_FALSE(
+      brave_shields_settings()->IsSameDomainNavigationOnlyEnabledByDefault());
+  EXPECT_FALSE(
+      brave_shields_settings()->IsSameDomainNavigationOnlyEnabled(test_url));
+  EXPECT_FALSE(brave_shields::ShouldBlockCrossDomainNavigation(
+      GetHostContentSettingsMap(), test_url, GURL("https://scam-ads.example")));
+}
+
+TEST_F(BraveShieldsSettingsServiceTest,
+       SameDomainNavigationOnlyPerSiteAndSubdomains) {
+  const GURL site_url("https://www.netflix.com/browse");
+  const GURL subdomain_url("https://help.netflix.com/en");
+  const GURL root_url("https://netflix.com/");
+  const GURL other_url("https://scam-ads.example/click");
+  const GURL suffix_trick_url("https://notnetflix.com/");
+
+  brave_shields_settings()->SetSameDomainNavigationOnlyEnabled(true, site_url);
+
+  // Enabled across the site's eTLD+1, unaffected on unrelated sites.
+  EXPECT_TRUE(
+      brave_shields_settings()->IsSameDomainNavigationOnlyEnabled(site_url));
+  EXPECT_TRUE(brave_shields_settings()->IsSameDomainNavigationOnlyEnabled(
+      subdomain_url));
+  EXPECT_TRUE(
+      brave_shields_settings()->IsSameDomainNavigationOnlyEnabled(root_url));
+  EXPECT_FALSE(
+      brave_shields_settings()->IsSameDomainNavigationOnlyEnabled(other_url));
+
+  // Same domain and subdomains are allowed; external domains are blocked.
+  EXPECT_FALSE(brave_shields::ShouldBlockCrossDomainNavigation(
+      GetHostContentSettingsMap(), site_url, subdomain_url));
+  EXPECT_FALSE(brave_shields::ShouldBlockCrossDomainNavigation(
+      GetHostContentSettingsMap(), site_url, root_url));
+  EXPECT_TRUE(brave_shields::ShouldBlockCrossDomainNavigation(
+      GetHostContentSettingsMap(), site_url, other_url));
+  EXPECT_TRUE(brave_shields::ShouldBlockCrossDomainNavigation(
+      GetHostContentSettingsMap(), site_url, suffix_trick_url));
+
+  // Non-HTTP(S) schemes are never blocked.
+  EXPECT_FALSE(brave_shields::ShouldBlockCrossDomainNavigation(
+      GetHostContentSettingsMap(), site_url, GURL("about:blank")));
+  EXPECT_FALSE(brave_shields::ShouldBlockCrossDomainNavigation(
+      GetHostContentSettingsMap(), site_url, GURL("brave://settings")));
+
+  // Turning Shields down disables enforcement for that site.
+  brave_shields_settings()->SetBraveShieldsEnabled(false, site_url);
+  EXPECT_FALSE(brave_shields::ShouldBlockCrossDomainNavigation(
+      GetHostContentSettingsMap(), site_url, other_url));
+
+  // Resetting Shields restores default (disabled).
+  brave_shields_settings()->SetBraveShieldsEnabled(true, site_url);
+  brave_shields::ResetShieldsSettingsForSite(GetHostContentSettingsMap(),
+                                             site_url);
+  EXPECT_FALSE(
+      brave_shields_settings()->IsSameDomainNavigationOnlyEnabled(site_url));
+}
+
+TEST_F(BraveShieldsSettingsServiceTest,
+       SameDomainNavigationOnlyPrivateRegistries) {
+  const GURL blog_a("https://alice.github.io/post");
+  const GURL blog_a_sub("https://docs.alice.github.io/");
+  const GURL blog_b("https://bob.github.io/scam");
+
+  brave_shields_settings()->SetSameDomainNavigationOnlyEnabled(true, blog_a);
+  EXPECT_FALSE(brave_shields::ShouldBlockCrossDomainNavigation(
+      GetHostContentSettingsMap(), blog_a, blog_a_sub));
+  EXPECT_TRUE(brave_shields::ShouldBlockCrossDomainNavigation(
+      GetHostContentSettingsMap(), blog_a, blog_b));
+}
+
+TEST_F(BraveShieldsSettingsServiceTest, SameDomainNavigationOnlyGlobalDefault) {
+  const GURL site_url("https://example.com");
+  const GURL other_url("https://other.example");
+
+  brave_shields_settings()->SetSameDomainNavigationOnlyEnabledByDefault(true);
+  EXPECT_TRUE(
+      brave_shields_settings()->IsSameDomainNavigationOnlyEnabledByDefault());
+  EXPECT_TRUE(
+      brave_shields_settings()->IsSameDomainNavigationOnlyEnabled(site_url));
+  EXPECT_TRUE(brave_shields::ShouldBlockCrossDomainNavigation(
+      GetHostContentSettingsMap(), site_url, other_url));
+
+  // Per-site opt-out overrides global default.
+  brave_shields_settings()->SetSameDomainNavigationOnlyEnabled(false, site_url);
+  EXPECT_FALSE(
+      brave_shields_settings()->IsSameDomainNavigationOnlyEnabled(site_url));
+  EXPECT_FALSE(brave_shields::ShouldBlockCrossDomainNavigation(
+      GetHostContentSettingsMap(), site_url, other_url));
+}
+
+TEST_F(BraveShieldsSettingsServiceTest,
        IsShieldsDisabledOnAnyHostMatchingDomainOf_NoSettings) {
   // With no shield settings, should return false
   EXPECT_FALSE(

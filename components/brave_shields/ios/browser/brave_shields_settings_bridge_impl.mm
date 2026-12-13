@@ -77,6 +77,24 @@
   _braveShieldsSettings->SetNoScriptEnabled(isEnabled, gurl);
 }
 
+- (bool)isSameDomainNavigationOnlyEnabledByDefault {
+  return _braveShieldsSettings->IsSameDomainNavigationOnlyEnabledByDefault();
+}
+
+- (bool)sameDomainNavigationOnlyEnabledForURL:(NSURL*)url {
+  GURL gurl = net::GURLWithNSURL(url);
+  return _braveShieldsSettings->IsSameDomainNavigationOnlyEnabled(gurl);
+}
+
+- (void)setSameDomainNavigationOnlyEnabledByDefault:(bool)isEnabled {
+  _braveShieldsSettings->SetSameDomainNavigationOnlyEnabledByDefault(isEnabled);
+}
+
+- (void)setSameDomainNavigationOnlyEnabled:(bool)isEnabled forURL:(NSURL*)url {
+  GURL gurl = net::GURLWithNSURL(url);
+  _braveShieldsSettings->SetSameDomainNavigationOnlyEnabled(isEnabled, gurl);
+}
+
 - (BraveShieldsFingerprintMode)defaultFingerprintMode {
   return static_cast<BraveShieldsFingerprintMode>(
       _braveShieldsSettings->GetDefaultFingerprintMode());

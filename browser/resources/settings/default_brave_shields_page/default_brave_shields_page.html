@@ -144,6 +144,14 @@
     checked="[[isForgetFirstPartyStorageEnabled_]]"
     disabled="[[isAdBlockOnlyModeEnabled_]]">
   </settings-toggle-button>
+  <settings-toggle-button id="sameDomainNavigationOnlyControlType"
+    class="cr-row"
+    label="$i18n{sameDomainNavigationOnlyLabel}"
+    sub-label="$i18n{sameDomainNavigationOnlySubLabel}"
+    on-settings-boolean-control-change="onSameDomainNavigationOnlyToggleChange_"
+    checked="[[isSameDomainNavigationOnlyEnabled_]]"
+    disabled="[[isAdBlockOnlyModeEnabled_]]">
+  </settings-toggle-button>
   <settings-toggle-button id="setContactInfoSaveFlagToggle"
       class="cr-row"
       checked="[[isContactInfoSaveFlagEnabled_]]"

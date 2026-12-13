@@ -58,6 +58,12 @@ class BraveShieldsSettingsService : public KeyedService {
   void SetNoScriptEnabled(bool is_enabled, const GURL& url);
   bool IsNoScriptEnabled(const GURL& url);
 
+  void SetSameDomainNavigationOnlyEnabledByDefault(bool is_enabled);
+  bool IsSameDomainNavigationOnlyEnabledByDefault();
+
+  void SetSameDomainNavigationOnlyEnabled(bool is_enabled, const GURL& url);
+  bool IsSameDomainNavigationOnlyEnabled(const GURL& url);
+
 #if !BUILDFLAG(IS_IOS)
   bool GetForgetFirstPartyStorageEnabled(const GURL& url);
   void SetForgetFirstPartyStorageEnabled(bool is_enabled, const GURL& url);

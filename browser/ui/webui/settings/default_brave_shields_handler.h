@@ -67,6 +67,8 @@ class DefaultBraveShieldsHandler
   void GetNoScriptControlType(const base::ListValue& args);
   void SetForgetFirstPartyStorageEnabled(const base::ListValue& args);
   void GetForgetFirstPartyStorageEnabled(const base::ListValue& args);
+  void SetSameDomainNavigationOnlyEnabled(const base::ListValue& args);
+  void GetSameDomainNavigationOnlyEnabled(const base::ListValue& args);
   void SetContactInfoSaveFlag(const base::ListValue& args);
   void GetContactInfo(const base::ListValue& args);
   void OnGetContactInfo(base::Value javascript_callback,

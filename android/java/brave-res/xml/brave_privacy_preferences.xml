@@ -78,6 +78,11 @@
             android:title="@string/brave_forget_first_party_storage_switch"
             android:summary="@string/brave_forget_first_party_storage_summary"
             android:defaultValue="false" />
+        <org.chromium.components.browser_ui.settings.ChromeSwitchPreference
+            android:key="same_domain_navigation_only"
+            android:title="@string/brave_shields_same_domain_navigation_only_switch"
+            android:summary="@string/brave_shields_same_domain_navigation_only_summary"
+            android:defaultValue="false" />
         <org.chromium.components.browser_ui.settings.ChromeBasePreference
             android:fragment="org.chromium.chrome.browser.settings.BraveShredPreferencesFragment"
             android:key="auto_shred_storage"

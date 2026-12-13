@@ -245,6 +245,29 @@ bool BraveShieldsSettingsService::IsNoScriptEnabled(const GURL& url) {
   return control_type != ControlType::ALLOW;
 }
 
+void BraveShieldsSettingsService::SetSameDomainNavigationOnlyEnabledByDefault(
+    bool is_enabled) {
+  SetSameDomainNavigationOnlyEnabled(is_enabled, GURL());
+}
+
+bool BraveShieldsSettingsService::
+    IsSameDomainNavigationOnlyEnabledByDefault() {
+  return IsSameDomainNavigationOnlyEnabled(GURL());
+}
+
+void BraveShieldsSettingsService::SetSameDomainNavigationOnlyEnabled(
+    bool is_enabled,
+    const GURL& url) {
+  brave_shields::SetSameDomainNavigationOnlyEnabled(
+      &*host_content_settings_map_, is_enabled, url, local_state_);
+}
+
+bool BraveShieldsSettingsService::IsSameDomainNavigationOnlyEnabled(
+    const GURL& url) {
+  return brave_shields::IsSameDomainNavigationOnlyEnabled(
+      &*host_content_settings_map_, url);
+}
+
 #if !BUILDFLAG(IS_IOS)
 bool BraveShieldsSettingsService::GetForgetFirstPartyStorageEnabled(
     const GURL& url) {

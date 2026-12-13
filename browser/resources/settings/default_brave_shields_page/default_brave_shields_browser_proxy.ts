@@ -35,6 +35,9 @@ export interface DefaultBraveShieldsBrowserProxy {
   getForgetFirstPartyStorageEnabled: () => Promise<boolean>
   setForgetFirstPartyStorageEnabled: (value: boolean) => void
 
+  getSameDomainNavigationOnlyEnabled: () => Promise<boolean>
+  setSameDomainNavigationOnlyEnabled: (value: boolean) => void
+
   setContactInfoSaveFlag: (value: boolean) => void
   getContactInfo: () => Promise<ContactInfo>
 
@@ -108,6 +111,14 @@ implements DefaultBraveShieldsBrowserProxy {
 
   setForgetFirstPartyStorageEnabled (value: boolean) {
     chrome.send('setForgetFirstPartyStorageEnabled', [value])
+  }
+
+  getSameDomainNavigationOnlyEnabled () {
+    return sendWithPromise<boolean>('getSameDomainNavigationOnlyEnabled')
+  }
+
+  setSameDomainNavigationOnlyEnabled (value: boolean) {
+    chrome.send('setSameDomainNavigationOnlyEnabled', [value])
   }
 
   setContactInfoSaveFlag (value: boolean) {

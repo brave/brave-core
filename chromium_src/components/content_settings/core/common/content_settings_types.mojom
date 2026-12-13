@@ -56,4 +56,7 @@ enum ContentSettingsType {
   BRAVE_PSST,
   BRAVE_POLKADOT,
   BRAVE_WALLET_ACCOUNTS,
+  // Restrict page-initiated navigations and popups to the current site's
+  // domain or subdomains.
+  BRAVE_SAME_DOMAIN_NAVIGATION,
 };

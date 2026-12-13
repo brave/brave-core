@@ -30,6 +30,12 @@ NS_SWIFT_NAME(BraveShieldsSettings)
     NS_SWIFT_NAME(isBlockScriptsEnabled(for:));
 - (void)setBlockScriptsEnabled:(BOOL)isEnabled forURL:(NSURL*)url;
 
+@property(nonatomic, getter=isSameDomainNavigationOnlyEnabledByDefault)
+    BOOL sameDomainNavigationOnlyEnabledByDefault;
+- (BOOL)sameDomainNavigationOnlyEnabledForURL:(NSURL*)url
+    NS_SWIFT_NAME(isSameDomainNavigationOnlyEnabled(for:));
+- (void)setSameDomainNavigationOnlyEnabled:(BOOL)isEnabled forURL:(NSURL*)url;
+
 @property(nonatomic) BraveShieldsFingerprintMode defaultFingerprintMode;
 - (BraveShieldsFingerprintMode)fingerprintModeForURL:(NSURL*)url
     NS_SWIFT_NAME(fingerprintMode(for:));

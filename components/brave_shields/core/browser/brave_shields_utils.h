@@ -114,6 +114,17 @@ void SetNoScriptControlType(HostContentSettingsMap* map,
 ControlType GetNoScriptControlType(HostContentSettingsMap* map,
                                    const GURL& url);
 
+void SetSameDomainNavigationOnlyEnabled(HostContentSettingsMap* map,
+                                        bool is_enabled,
+                                        const GURL& url,
+                                        PrefService* local_state = nullptr);
+bool IsSameDomainNavigationOnlyEnabled(HostContentSettingsMap* map,
+                                       const GURL& url);
+bool IsSameDomainOrSubdomain(const GURL& source_url, const GURL& target_url);
+bool ShouldBlockCrossDomainNavigation(HostContentSettingsMap* map,
+                                      const GURL& source_url,
+                                      const GURL& target_url);
+
 // Clears every per-site Shields exception for |url| (shields toggle, ads,
 // trackers, cosmetic filtering, cookies, fingerprinting, HTTPS upgrade,
 // scripts) so the site follows the global defaults again, including any

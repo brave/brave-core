@@ -219,6 +219,12 @@ public struct ShieldsPanelView: View {
         action(.changedShieldSettings)
       }
 
+    Toggle(
+      Strings.Shields.sameDomainNavigationOnly,
+      isOn: $viewModel.sameDomainNavigationOnly
+    )
+    .tint(Color(braveSystemName: .primary40))
+
     if viewModel.isShredEnabled {
       NavigationLink {
         ShredSiteSettingsView(viewModel: viewModel) {

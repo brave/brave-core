@@ -70,4 +70,5 @@ substitutions:
             case ContentSettingsType::BRAVE_WEBCOMPAT_ALL:
             case ContentSettingsType::BRAVE_SHIELDS_METADATA:
             case ContentSettingsType::BRAVE_PSST:
-            case ContentSettingsType::BRAVE_WALLET_ACCOUNTS:\2
+            case ContentSettingsType::BRAVE_WALLET_ACCOUNTS:
+            case ContentSettingsType::BRAVE_SAME_DOMAIN_NAVIGATION:\2

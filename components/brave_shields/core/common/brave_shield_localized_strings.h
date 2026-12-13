@@ -80,6 +80,8 @@ inline constexpr webui::LocalizedString kLocalizedStrings[] = {
      IDS_BRAVE_SHIELDS_THIRD_PARTY_COOKIES_BLOCKED},
     {"braveShieldsForgetFirstPartyStorage",
      IDS_BRAVE_SHIELDS_FORGET_FIRST_PARTY_STORAGE_LABEL},
+    {"braveShieldsSameDomainNavigationOnly",
+     IDS_BRAVE_SHIELDS_SAME_DOMAIN_NAVIGATION_ONLY_LABEL},
     {"braveShieldsCookiesBlockAll", IDS_BRAVE_SHIELDS_COOKIES_BLOCKED},
     {"braveShieldsCookiesAllowedAll", IDS_BRAVE_SHIELDS_COOKIES_ALLOWED_ALL},
     {"braveShieldsFingerprintingBlocked",

@@ -66,6 +66,7 @@
 #include "brave/components/brave_search/common/brave_search_utils.h"
 #include "brave/components/brave_shields/content/browser/brave_shields_util.h"
 #include "brave/components/brave_shields/content/browser/domain_block_navigation_throttle.h"
+#include "brave/components/brave_shields/content/browser/same_domain_navigation_throttle.h"
 #include "brave/components/brave_shields/core/browser/ad_block_engine_wrapper.h"
 #include "brave/components/brave_shields/core/browser/ad_block_service.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_settings_service.h"
@@ -1095,6 +1096,17 @@ bool BraveContentBrowserClient::CanCreateWindow(
   }
 #endif
 
+  if (can_create_window && opener) {
+    if (auto* host_content_settings_map =
+            HostContentSettingsMapFactory::GetForProfile(
+                opener->GetBrowserContext())) {
+      can_create_window =
+          brave_shields::SameDomainNavigationThrottle::CanCreateWindow(
+              opener, opener_url, opener_top_level_frame_url, target_url,
+              host_content_settings_map);
+    }
+  }
+
   return can_create_window && google_sign_in_permission::CanCreateWindow(
                                   opener, opener_url, target_url);
 }
@@ -1759,6 +1771,8 @@ void BraveContentBrowserClient::CreateThrottlesForNavigation(
   auto* host_content_settings_map =
       HostContentSettingsMapFactory::GetForProfile(context);
   if (host_content_settings_map) {
+    brave_shields::SameDomainNavigationThrottle::MaybeCreateAndAdd(
+        registry, host_content_settings_map);
     brave_shields::DomainBlockNavigationThrottle::MaybeCreateAndAdd(
         registry, g_brave_browser_process->ad_block_service(),
         g_brave_browser_process->ad_block_service()->custom_filters_provider(),

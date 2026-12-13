@@ -328,6 +328,29 @@ jboolean JNI_BraveShieldsContentSettings_GetForgetFirstPartyStorageEnabled(
       GURL(base::android::ConvertJavaStringToUTF8(env, url)));
 }
 
+void JNI_BraveShieldsContentSettings_SetSameDomainNavigationOnlyEnabled(
+    JNIEnv* env,
+    jboolean enabled,
+    const base::android::JavaRef<jstring>& url,
+    const base::android::JavaRef<jobject>& j_profile) {
+  auto* brave_shields_settings =
+      BraveShieldsSettingsServiceFactory::GetForProfile(
+          Profile::FromJavaObject(j_profile));
+  brave_shields_settings->SetSameDomainNavigationOnlyEnabled(
+      enabled, GURL(base::android::ConvertJavaStringToUTF8(env, url)));
+}
+
+jboolean JNI_BraveShieldsContentSettings_GetSameDomainNavigationOnlyEnabled(
+    JNIEnv* env,
+    const base::android::JavaRef<jstring>& url,
+    const base::android::JavaRef<jobject>& j_profile) {
+  auto* brave_shields_settings =
+      BraveShieldsSettingsServiceFactory::GetForProfile(
+          Profile::FromJavaObject(j_profile));
+  return brave_shields_settings->IsSameDomainNavigationOnlyEnabled(
+      GURL(base::android::ConvertJavaStringToUTF8(env, url)));
+}
+
 void JNI_BraveShieldsContentSettings_ResetSiteToDefaults(
     JNIEnv* env,
     const base::android::JavaRef<jstring>& url,

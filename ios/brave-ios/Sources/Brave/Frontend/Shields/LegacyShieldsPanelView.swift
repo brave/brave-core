@@ -240,6 +240,13 @@ struct LegacyShieldsPanelView: View {
         actionCallback(.changedShieldSettings)
       }
     }
+    ShieldSettingRow {
+      ToggleView(
+        title: Strings.Shields.sameDomainNavigationOnly,
+        subtitle: nil,
+        toggle: $viewModel.sameDomainNavigationOnly
+      )
+    }
     if viewModel.isShredEnabled {
       ShieldSettingRow {
         NavigationLink {

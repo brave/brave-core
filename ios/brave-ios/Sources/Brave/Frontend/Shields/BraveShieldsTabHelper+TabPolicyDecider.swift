@@ -31,6 +31,32 @@ extension BraveShieldsTabHelper: TabPolicyDecider {
       mainDocumentURL.schemelessAbsoluteString == requestURL.schemelessAbsoluteString,
       requestInfo.isMainFrame
     else { return .allow }
+
+    // Block page-initiated cross-domain main-frame navigations when the
+    // "Restrict Navigation to This Site" shield is enabled for the source site.
+    if !requestInfo.isBrowserInitiated {
+      let sourceURL: URL? =
+        if let committed = tab.lastCommittedURL,
+          ["http", "https"].contains(committed.scheme?.lowercased())
+        {
+          committed
+        } else if let openerCommitted = tab.opener?.lastCommittedURL,
+          ["http", "https"].contains(openerCommitted.scheme?.lowercased())
+        {
+          openerCommitted
+        } else {
+          nil
+        }
+      if let sourceURL,
+        tab.braveShieldsHelper?.shouldBlockCrossDomainNavigation(
+          from: sourceURL,
+          to: requestURL
+        ) == true
+      {
+        return .cancel
+      }
+    }
+
     // Identify specific block lists that need to be applied to the requesting domain
     let isBraveShieldsEnabled =
       tab.braveShieldsHelper?.isBraveShieldsEnabled(for: mainDocumentURL) ?? true

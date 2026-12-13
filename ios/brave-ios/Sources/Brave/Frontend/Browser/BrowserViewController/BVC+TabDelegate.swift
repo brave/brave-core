@@ -686,6 +686,13 @@ extension BrowserViewController {
       return nil
     }
 
+    if tab.braveShieldsHelper?.shouldBlockCrossDomainNavigation(
+      from: tab.lastCommittedURL,
+      to: navigationURL
+    ) == true {
+      return nil
+    }
+
     if let currentTab = tabManager.selectedTab {
       screenshotHelper.takeScreenshot(currentTab)
     }

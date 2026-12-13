@@ -215,6 +215,7 @@ public class BraveUnifiedPanelHandler {
     // Advanced options switches (no Forget Me in new design)
     private SwitchCompat mBlockScriptsSwitch;
     private SwitchCompat mFingerprintingSwitch;
+    private @Nullable SwitchCompat mSameDomainNavigationOnlySwitch;
 
     // Observer for notifying toolbar of shields changes (icon update, page reload)
     private @Nullable BraveShieldsMenuObserver mMenuObserver;
@@ -731,6 +732,8 @@ public class BraveUnifiedPanelHandler {
         // Advanced options switches
         mBlockScriptsSwitch = popupView.findViewById(R.id.scripts_toggle);
         mFingerprintingSwitch = popupView.findViewById(R.id.fingerprinting_toggle);
+        mSameDomainNavigationOnlySwitch =
+                popupView.findViewById(R.id.same_domain_navigation_only_toggle);
 
         // Report broken site section
         mReportBrokenSiteSection = popupView.findViewById(R.id.report_broken_site_section);
@@ -753,6 +756,12 @@ public class BraveUnifiedPanelHandler {
         if (mFingerprintingSwitch != null) {
             mFingerprintingSwitch.setOnClickListener(
                     v -> onFingerprintingChanged(mFingerprintingSwitch.isChecked()));
+        }
+        if (mSameDomainNavigationOnlySwitch != null) {
+            mSameDomainNavigationOnlySwitch.setOnClickListener(
+                    v ->
+                            onSameDomainNavigationOnlyChanged(
+                                    mSameDomainNavigationOnlySwitch.isChecked()));
         }
 
         if (mReportBrokenSiteButton != null) {
@@ -941,6 +950,22 @@ public class BraveUnifiedPanelHandler {
             } else {
                 mFingerprintingSwitch.setEnabled(false);
                 mFingerprintingSwitch.setChecked(false);
+            }
+        }
+
+        if (mSameDomainNavigationOnlySwitch != null) {
+            if (shieldsEnabled) {
+                boolean sameDomainOnly =
+                        BraveShieldsContentSettings.getShields(
+                                mProfile,
+                                mUrl.getSpec(),
+                                BraveShieldsContentSettings
+                                        .RESOURCE_IDENTIFIER_SAME_DOMAIN_NAVIGATION_ONLY);
+                mSameDomainNavigationOnlySwitch.setEnabled(true);
+                mSameDomainNavigationOnlySwitch.setChecked(sameDomainOnly);
+            } else {
+                mSameDomainNavigationOnlySwitch.setEnabled(false);
+                mSameDomainNavigationOnlySwitch.setChecked(false);
             }
         }
     }
@@ -1373,6 +1398,20 @@ public class BraveUnifiedPanelHandler {
         if (mMenuObserver != null) {
             mMenuObserver.onMenuTopShieldsChanged(isChecked, false);
         }
+    }
+
+    private void onSameDomainNavigationOnlyChanged(boolean isChecked) {
+        if (mUrl == null || mProfile == null) {
+            return;
+        }
+
+        BraveShieldsContentSettings.setShields(
+                mProfile,
+                mUrl.getSpec(),
+                BraveShieldsContentSettings.RESOURCE_IDENTIFIER_SAME_DOMAIN_NAVIGATION_ONLY,
+                isChecked,
+                false);
+        updateResetButtonState();
     }
 
     private void toggleAdvancedOptions() {

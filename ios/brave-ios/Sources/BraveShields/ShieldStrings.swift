@@ -753,6 +753,20 @@ extension Strings.Shields {
     value: "Blocks JavaScript (may break sites).",
     comment: ""
   )
+  public static let sameDomainNavigationOnly = NSLocalizedString(
+    "SameDomainNavigationOnly",
+    bundle: .module,
+    value: "Restrict Navigation to This Site",
+    comment:
+      "A toggle label in Shields that restricts page-initiated navigations and popups to the current site's domain or subdomains."
+  )
+  public static let sameDomainNavigationOnlyDescription = NSLocalizedString(
+    "SameDomainNavigationOnlyDescription",
+    bundle: .module,
+    value: "Only allow pages to open links and popups on the same domain or its subdomains.",
+    comment:
+      "A description for the Shields setting that restricts page-initiated navigations and popups to the current site's domain or subdomains."
+  )
   public static let fingerprintingProtection = NSLocalizedString(
     "FingerprintingProtection",
     bundle: .module,

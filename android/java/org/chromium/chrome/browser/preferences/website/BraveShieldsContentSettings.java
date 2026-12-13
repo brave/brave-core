@@ -27,6 +27,8 @@ public class BraveShieldsContentSettings {
     public static final String RESOURCE_IDENTIFIER_HTTPS_UPGRADE = "httpsUpgrade";
     public static final String RESOURCE_IDENTIFIER_FORGET_FIRST_PARTY_STORAGE =
             "forgetFirstPartyStorage";
+    public static final String RESOURCE_IDENTIFIER_SAME_DOMAIN_NAVIGATION_ONLY =
+            "sameDomainNavigationOnly";
     public static final String RESOURCE_IDENTIFIER_SHRED_SITE_DATA = "shredSiteData";
     public static final String RESOURCE_IDENTIFIER_ALLOW_ELEMENT_BLOCKER_IN_PRIVATE =
             "allowElementBlockerInPrivate";
@@ -117,6 +119,9 @@ public class BraveShieldsContentSettings {
         } else if (resourceIndentifier.equals(RESOURCE_IDENTIFIER_FORGET_FIRST_PARTY_STORAGE)) {
             BraveShieldsContentSettingsJni.get()
                     .setForgetFirstPartyStorageEnabled(value, host, profile);
+        } else if (resourceIndentifier.equals(RESOURCE_IDENTIFIER_SAME_DOMAIN_NAVIGATION_ONLY)) {
+            BraveShieldsContentSettingsJni.get()
+                    .setSameDomainNavigationOnlyEnabled(value, host, profile);
         } else if (resourceIndentifier.equals(
                 RESOURCE_IDENTIFIER_ALLOW_ELEMENT_BLOCKER_IN_PRIVATE)) {
             BraveShieldsContentSettingsJni.get().setAllowElementBlockerInPrivateModeEnabled(value);
@@ -139,6 +144,12 @@ public class BraveShieldsContentSettings {
         if (BraveShieldsContentSettingsJni.get().getForgetFirstPartyStorageEnabled(siteUrl, profile)
                 != BraveShieldsContentSettingsJni.get()
                         .getForgetFirstPartyStorageEnabled("", profile)) {
+            return false;
+        }
+        if (BraveShieldsContentSettingsJni.get()
+                        .getSameDomainNavigationOnlyEnabled(siteUrl, profile)
+                != BraveShieldsContentSettingsJni.get()
+                        .getSameDomainNavigationOnlyEnabled("", profile)) {
             return false;
         }
         if (!BraveShieldsContentSettingsJni.get()
@@ -228,6 +239,9 @@ public class BraveShieldsContentSettings {
         } else if (resourceIndentifier.equals(RESOURCE_IDENTIFIER_FORGET_FIRST_PARTY_STORAGE)) {
             return BraveShieldsContentSettingsJni.get()
                     .getForgetFirstPartyStorageEnabled(host, profile);
+        } else if (resourceIndentifier.equals(RESOURCE_IDENTIFIER_SAME_DOMAIN_NAVIGATION_ONLY)) {
+            return BraveShieldsContentSettingsJni.get()
+                    .getSameDomainNavigationOnlyEnabled(host, profile);
         } else if (resourceIndentifier.equals(
                 RESOURCE_IDENTIFIER_ALLOW_ELEMENT_BLOCKER_IN_PRIVATE)) {
             return BraveShieldsContentSettingsJni.get()
@@ -319,6 +333,15 @@ public class BraveShieldsContentSettings {
                 false);
     }
 
+    public static void setSameDomainNavigationOnlyPref(Profile profile, boolean value) {
+        setShields(
+                profile,
+                "",
+                BraveShieldsContentSettings.RESOURCE_IDENTIFIER_SAME_DOMAIN_NAVIGATION_ONLY,
+                value,
+                false);
+    }
+
     public static void setAllowElementBlockerInPrivateModeEnabledPref(boolean value) {
         setShields(
                 null,
@@ -364,6 +387,13 @@ public class BraveShieldsContentSettings {
                 profile,
                 "",
                 BraveShieldsContentSettings.RESOURCE_IDENTIFIER_FORGET_FIRST_PARTY_STORAGE);
+    }
+
+    public static boolean getSameDomainNavigationOnlyPref(Profile profile) {
+        return getShields(
+                profile,
+                "",
+                BraveShieldsContentSettings.RESOURCE_IDENTIFIER_SAME_DOMAIN_NAVIGATION_ONLY);
     }
 
     public static boolean isShredBrowsingHistoryEnabled(Profile profile) {
@@ -428,6 +458,10 @@ public class BraveShieldsContentSettings {
         void setForgetFirstPartyStorageEnabled(boolean enabled, String url, Profile profile);
 
         boolean getForgetFirstPartyStorageEnabled(String url, Profile profile);
+
+        void setSameDomainNavigationOnlyEnabled(boolean enabled, String url, Profile profile);
+
+        boolean getSameDomainNavigationOnlyEnabled(String url, Profile profile);
 
         void setCosmeticFilteringControlType(String type, String url, Profile profile);
 

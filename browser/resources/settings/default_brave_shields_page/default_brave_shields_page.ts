@@ -34,6 +34,7 @@ interface BraveShieldsPage {
     fingerprintingToggleControlType: SettingsToggleButtonElement,
     fingerprintingSelectControlType: HTMLSelectElement,
     forgetFirstPartyStorageControlType: SettingsToggleButtonElement,
+    sameDomainNavigationOnlyControlType: SettingsToggleButtonElement,
     httpsUpgradeControlType: HTMLSelectElement,
     noScriptControlToggle: SettingsToggleButtonElement,
     setContactInfoSaveFlagToggle: SettingsToggleButtonElement,
@@ -154,6 +155,10 @@ class BraveShieldsPage extends BraveShieldsPageBase {
         type: Boolean,
         value: false,
       },
+      isSameDomainNavigationOnlyEnabled_: {
+        type: Boolean,
+        value: false,
+      },
       isFingerprintingEnabled_: {
         type: Boolean,
         value: true,
@@ -181,6 +186,7 @@ class BraveShieldsPage extends BraveShieldsPageBase {
   private declare httpsUpgradeControlType_: string
   private declare isNoScriptEnabled_: boolean
   private declare isForgetFirstPartyStorageEnabled_: boolean
+  private declare isSameDomainNavigationOnlyEnabled_: boolean
   private declare isFingerprintingEnabled_: boolean
   private declare isContactInfoSaveFlagEnabled_: boolean
   private declare isAllowElementBlockerInPrivateModeEnabled_: boolean
@@ -289,6 +295,9 @@ class BraveShieldsPage extends BraveShieldsPageBase {
     this.browserProxy_.getForgetFirstPartyStorageEnabled().then(value => {
       this.isForgetFirstPartyStorageEnabled_ = value
     })
+    this.browserProxy_.getSameDomainNavigationOnlyEnabled().then(value => {
+      this.isSameDomainNavigationOnlyEnabled_ = value
+    })
     this.browserProxy_.getContactInfo().then(value => {
       this.isContactInfoSaveFlagEnabled_ = value.contactInfoSaveFlag
     })
@@ -333,6 +342,12 @@ class BraveShieldsPage extends BraveShieldsPageBase {
   onForgetFirstPartyStorageToggleChange_ () {
     this.browserProxy_.setForgetFirstPartyStorageEnabled(
       this.$.forgetFirstPartyStorageControlType.checked
+    )
+  }
+
+  onSameDomainNavigationOnlyToggleChange_ () {
+    this.browserProxy_.setSameDomainNavigationOnlyEnabled(
+      this.$.sameDomainNavigationOnlyControlType.checked
     )
   }
 

@@ -445,6 +445,36 @@
                 android:layout_height="1dp"
                 android:background="?attr/colorSurfaceContainer"/>
 
+            <!-- 6b. Restrict navigation to this site (toggle) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="16dp">
+
+                <TextView
+                    style="@style/LargeRegular"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/brave_shields_same_domain_navigation_only_switch"
+                    android:textColor="?attr/colorOnSurface"/>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/same_domain_navigation_only_toggle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="0dp"
+                    android:contentDescription="@string/brave_shields_same_domain_navigation_only_switch"/>
+
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="?attr/colorSurfaceContainer"/>
+
             <!-- 7. Block element (action with launch icon) -->
             <LinearLayout
                 android:id="@+id/block_element_item"

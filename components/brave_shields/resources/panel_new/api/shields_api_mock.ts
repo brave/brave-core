@@ -59,6 +59,7 @@ const mockSiteSettings: SiteSettings = {
   httpsUpgradeMode: HttpsUpgradeMode.STANDARD_MODE,
   isNoscriptEnabled: false,
   isForgetFirstPartyStorageEnabled: false,
+  isSameDomainNavigationOnlyEnabled: false,
   scriptsBlockedOverrideStatus: {
     status: ContentSetting.BLOCK,
     overrideSource: ContentSettingSource.kNone,
@@ -91,6 +92,7 @@ function createMockDataHandler(): Closable<DataHandlerInterface> {
     setBraveShieldsAdBlockOnlyModeEnabled(isEnabled) {},
     setBraveShieldsAdBlockOnlyModePromptDismissed() {},
     setForgetFirstPartyStorageEnabled(isEnabled) {},
+    setSameDomainNavigationOnlyEnabled(isEnabled) {},
     setWebcompatEnabled(webcompatSettingsType, enable) {},
     allowScriptsOnce(origins) {},
     blockAllowedScripts(origins) {},

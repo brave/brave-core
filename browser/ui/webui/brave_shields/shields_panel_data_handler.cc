@@ -90,6 +90,8 @@ void ShieldsPanelDataHandler::GetSiteSettings(
       brave_shields_settings_->IsNoScriptEnabled(site_url);
   settings.is_forget_first_party_storage_enabled =
       brave_shields_settings_->GetForgetFirstPartyStorageEnabled(site_url);
+  settings.is_same_domain_navigation_only_enabled =
+      brave_shields_settings_->IsSameDomainNavigationOnlyEnabled(site_url);
   settings.webcompat_settings =
       active_shields_data_controller_->GetWebcompatSettings();
   settings.scripts_blocked_override_status =
@@ -202,6 +204,16 @@ void ShieldsPanelDataHandler::SetForgetFirstPartyStorageEnabled(
   }
 
   brave_shields_settings_->SetForgetFirstPartyStorageEnabled(
+      is_enabled, active_shields_data_controller_->GetCurrentSiteURL());
+}
+
+void ShieldsPanelDataHandler::SetSameDomainNavigationOnlyEnabled(
+    bool is_enabled) {
+  if (!active_shields_data_controller_) {
+    return;
+  }
+
+  brave_shields_settings_->SetSameDomainNavigationOnlyEnabled(
       is_enabled, active_shields_data_controller_->GetCurrentSiteURL());
 }
 

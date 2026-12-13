@@ -110,6 +110,7 @@ public class BravePrivacySettings extends PrivacySettings {
     private static final String PREF_USE_CUSTOM_TABS = BravePreferenceKeys.BRAVE_USE_CUSTOM_TABS;
     private static final String PREF_AD_BLOCK = "ad_block";
     private static final String PREF_BLOCK_SCRIPTS = "scripts_block";
+    private static final String PREF_SAME_DOMAIN_NAVIGATION_ONLY = "same_domain_navigation_only";
     public static final String PREF_FINGERPRINTING_PROTECTION = "fingerprinting_protection";
     public static final String PREF_FINGERPRINTING_PROTECTION2 = "fingerprinting_protection2";
     private static final String PREF_CLOSE_TABS_ON_EXIT = "close_tabs_on_exit";
@@ -162,6 +163,7 @@ public class BravePrivacySettings extends PrivacySettings {
         PREF_SHIELDS_SAVE_CONTACT_INFO,
         PREF_CONTENT_FILTERING,
         PREF_FORGET_FIRST_PARTY_STORAGE,
+        PREF_SAME_DOMAIN_NAVIGATION_ONLY,
         PREF_AUTO_SHRED_STORAGE,
         PREF_ALLOW_ELEMENTS_BLOCKING_ON_PRIVATE_TABS,
         PREF_CLEAR_DATA_SECTION, //  clear data automatically  section
@@ -219,6 +221,7 @@ public class BravePrivacySettings extends PrivacySettings {
     private ChromeSwitchPreference mFingerprintingProtection2Pref;
     private BraveDialogPreference mRequestOtrPref;
     private ChromeSwitchPreference mBlockScriptsPref;
+    private ChromeSwitchPreference mSameDomainNavigationOnlyPref;
     private ChromeSwitchPreference mForgetFirstPartyStoragePref;
     private ChromeBasePreference mAutoShredPref;
     private @Nullable ChromeSwitchPreference mAllowElementsBlockingOnPrivateTabsPref;
@@ -346,6 +349,10 @@ public class BravePrivacySettings extends PrivacySettings {
 
         mBlockScriptsPref = (ChromeSwitchPreference) findPreference(PREF_BLOCK_SCRIPTS);
         mBlockScriptsPref.setOnPreferenceChangeListener(this);
+
+        mSameDomainNavigationOnlyPref =
+                (ChromeSwitchPreference) findPreference(PREF_SAME_DOMAIN_NAVIGATION_ONLY);
+        mSameDomainNavigationOnlyPref.setOnPreferenceChangeListener(this);
 
         mFingerprintingProtectionPref =
                 (BraveDialogPreference) findPreference(PREF_FINGERPRINTING_PROTECTION);
@@ -682,6 +689,9 @@ public class BravePrivacySettings extends PrivacySettings {
         } else if (PREF_FORGET_FIRST_PARTY_STORAGE.equals(key)) {
             BraveShieldsContentSettings.setForgetFirstPartyStoragePref(
                     getProfile(), (boolean) newValue);
+        } else if (PREF_SAME_DOMAIN_NAVIGATION_ONLY.equals(key)) {
+            BraveShieldsContentSettings.setSameDomainNavigationOnlyPref(
+                    getProfile(), (boolean) newValue);
         } else if (PREF_ALLOW_ELEMENTS_BLOCKING_ON_PRIVATE_TABS.equals(key)) {
             BraveShieldsContentSettings.setAllowElementBlockerInPrivateModeEnabledPref(
                     (boolean) newValue);
@@ -792,6 +802,8 @@ public class BravePrivacySettings extends PrivacySettings {
         String httpsUpgradePref = BraveShieldsContentSettings.getHttpsUpgradePref(getProfile());
 
         mBlockScriptsPref.setChecked(BraveShieldsContentSettings.getJavascriptPref(getProfile()));
+        mSameDomainNavigationOnlyPref.setChecked(
+                BraveShieldsContentSettings.getSameDomainNavigationOnlyPref(getProfile()));
 
         // HTTPS only mode
         boolean httpsByDefaultIsEnabled =

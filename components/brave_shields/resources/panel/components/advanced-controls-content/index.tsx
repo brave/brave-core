@@ -132,6 +132,13 @@ function AdvancedControlsContent() {
     if (getSiteSettings) getSiteSettings()
   }
 
+  const handleSameDomainNavigationOnlyEnabledChange = (detail: { checked: boolean }) => {
+    getPanelBrowserAPI().dataHandler.setSameDomainNavigationOnlyEnabled(
+      detail.checked
+    )
+    if (getSiteSettings) getSiteSettings()
+  }
+
   const getEnforcedDescription = () => {
     if (!siteSettings?.scriptsBlockedOverrideStatus) {
       return getLocale('braveShieldsScriptsBlockedOverridden')
@@ -310,6 +317,18 @@ function AdvancedControlsContent() {
             />
           </label>
         </S.ControlGroup>}
+        <S.ControlGroup>
+          <label>
+            <span>{getLocale('braveShieldsSameDomainNavigationOnly')}</span>
+            <Toggle
+              aria-label={getLocale('braveShieldsSameDomainNavigationOnly')}
+              onChange={handleSameDomainNavigationOnlyEnabledChange}
+              checked={siteSettings?.isSameDomainNavigationOnlyEnabled}
+              size='small'
+              disabled={siteBlockInfo?.isBraveShieldsManaged}
+            />
+          </label>
+        </S.ControlGroup>
         <S.SettingsDesc>
           <p>*{getLocale('braveShieldSettingsDescription')}</p>
         </S.SettingsDesc>

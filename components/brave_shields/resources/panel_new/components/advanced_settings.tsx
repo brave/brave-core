@@ -59,6 +59,7 @@ export function AdvancedSettings(props: Props) {
       <FingerprintingControls showDetails={props.showFingerprintingDetails} />
       <CookieBlockControls />
       <ForgetFirstPartyStorageControls />
+      <SameDomainNavigationOnlyControls />
       <BlockElementsControls />
     </div>
   )
@@ -386,6 +387,37 @@ function ForgetFirstPartyStorageControls() {
           size='small'
           onChange={(event) => {
             api.setForgetFirstPartyStorageEnabled([event.checked])
+          }}
+        />
+      </div>
+      <div />
+    </div>
+  )
+}
+
+function SameDomainNavigationOnlyControls() {
+  const api = useShieldsApi()
+  const { data: siteSettings } = api.useGetSiteSettings()
+  const { data: siteBlockInfo } = api.useGetSiteBlockInfo()
+
+  if (!siteBlockInfo || !siteSettings) {
+    return null
+  }
+
+  const isSameDomainOnlyEnabled = siteSettings.isSameDomainNavigationOnlyEnabled
+  const isManaged = siteBlockInfo.isBraveShieldsManaged
+
+  return (
+    <div>
+      <Icon name='globe-lock' />
+      <div className='toggle'>
+        {getString('BRAVE_SHIELDS_SAME_DOMAIN_NAVIGATION_ONLY_LABEL')}
+        <Toggle
+          checked={isSameDomainOnlyEnabled}
+          disabled={isManaged}
+          size='small'
+          onChange={(event) => {
+            api.setSameDomainNavigationOnlyEnabled([event.checked])
           }}
         />
       </div>

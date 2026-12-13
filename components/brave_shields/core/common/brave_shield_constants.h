@@ -31,6 +31,7 @@ inline constexpr char kBraveShieldsMetadata[] = "braveShieldsMetadata";
 inline constexpr char kReferrers[] = "referrers";
 inline constexpr char kCookies[] = "shieldsCookiesV3";
 inline constexpr char kBraveAutoShred[] = "braveAutoShred";
+inline constexpr char kSameDomainNavigation[] = "braveSameDomainNavigation";
 
 // Prefs:
 inline constexpr char kFacebookEmbeds[] = "fb-embeds";
@@ -48,6 +49,7 @@ inline constexpr auto kShieldsContentSettingsTypes =
         ContentSettingsType::BRAVE_REFERRERS,
         ContentSettingsType::BRAVE_COOKIES,
         ContentSettingsType::BRAVE_AUTO_SHRED,
+        ContentSettingsType::BRAVE_SAME_DOMAIN_NAVIGATION,
     });
 
 using ShieldsContentSettingsTypes = decltype(kShieldsContentSettingsTypes);
@@ -67,6 +69,8 @@ inline constexpr auto kShieldsContentTypeNames =
         {ContentSettingsType::BRAVE_REFERRERS, kReferrers},
         {ContentSettingsType::BRAVE_COOKIES, kCookies},
         {ContentSettingsType::BRAVE_AUTO_SHRED, kBraveAutoShred},
+        {ContentSettingsType::BRAVE_SAME_DOMAIN_NAVIGATION,
+         kSameDomainNavigation},
     });
 
 using ShieldsContentTypeNames = decltype(kShieldsContentTypeNames);
