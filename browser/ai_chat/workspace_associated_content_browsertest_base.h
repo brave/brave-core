@@ -92,8 +92,13 @@ class WorkspaceAssociatedContentBrowserTestBase : public PlatformBrowserTest {
   // its handle (see TearDownOnMainThread()).
   void DestroyContents();
 
-  // The URL of the viewer belonging to the workspace at |workspace_url|.
+  // The origin, as a URL, that serves the files of the workspace whose page is
+  // at |workspace_url|.
   static GURL ViewerURL(const GURL& workspace_url);
+
+  // The URL that the file at |escaped_path|, a URL path, in the workspace
+  // whose page is at |workspace_url| is served from.
+  static GURL FileURL(const GURL& workspace_url, std::string_view escaped_path);
 
   // Makes `url` the sole iframe of `web_contents`' main document and returns
   // whether it ended up showing that URL's document. Blocked and permitted

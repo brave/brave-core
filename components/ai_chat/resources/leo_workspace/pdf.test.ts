@@ -3,7 +3,6 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { kFileDisplayed, kFileDisplayFailed } from './message_handler'
 import { createPdfPrinter, readBigBuffer } from './pdf'
 
 // The real bindings need Mojo, which jsdom doesn't have. Every test passes its
@@ -14,7 +13,7 @@ jest.mock(
 )
 
 const kOrigin = 'chrome-untrusted://abc.leo-workspace'
-const kViewerOrigin = 'chrome-untrusted://view.abc.leo-workspace'
+const kFilesOrigin = 'chrome-untrusted://view.abc.leo-workspace'
 const kPdf = [0x25, 0x50, 0x44, 0x46]
 
 let printFileToPdf: jest.Mock
@@ -34,46 +33,37 @@ function print(path: string, landscape = false) {
   })
 }
 
-function viewerFrame(): HTMLIFrameElement {
+function fileFrame(): HTMLIFrameElement {
   const frames = document.body.querySelectorAll('iframe')
   expect(frames).toHaveLength(1)
   return frames[0]
 }
 
-/** Posts |data| to the workspace as if from |frame|'s viewer. */
-function postFromViewer(
-  data: unknown,
-  { frame = viewerFrame(), origin = kViewerOrigin } = {},
-) {
-  window.dispatchEvent(
-    new MessageEvent('message', {
-      data,
-      origin,
-      source: frame.contentWindow,
-    }),
-  )
+/** Fires |frame|'s load event, as when its document and subresources load. */
+function load(frame = fileFrame()) {
+  frame.dispatchEvent(new Event('load'))
 }
 
 /** Lets pending promise callbacks run. */
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 
 describe('createPdfPrinter', () => {
-  it('displays the file in a named viewer frame, then prints that frame', async () => {
-    const result = print('docs/a b.html', true)
+  it('displays the file in a named frame, then prints that frame', async () => {
+    const result = print('docs/a b#1.html', true)
 
-    const frame = viewerFrame()
-    expect(frame.src).toBe(`${kViewerOrigin}/#file=docs%2Fa%20b.html`)
+    const frame = fileFrame()
+    expect(frame.src).toBe(`${kFilesOrigin}/docs/a%20b%231.html`)
     expect(frame.name).toMatch(/^leo-workspace-pdf-/)
     // Laid out, but out of sight.
     expect(frame.style.position).toBe('fixed')
     expect(parseInt(frame.style.left)).toBeLessThan(
       -parseInt(frame.style.width),
     )
-    // Nothing is printed before the viewer has displayed the file.
+    // Nothing is printed before the file has loaded.
     await flush()
     expect(printFileToPdf).not.toHaveBeenCalled()
 
-    postFromViewer({ type: kFileDisplayed, file: 'docs/a b.html' })
+    load(frame)
     expect(await result).toEqual(new Uint8Array(kPdf))
     expect(printFileToPdf).toHaveBeenCalledWith(frame.name, true)
     expect(document.body.querySelector('iframe')).toBeNull()
@@ -85,53 +75,17 @@ describe('createPdfPrinter', () => {
     const [frameA, frameB] = document.body.querySelectorAll('iframe')
     expect(frameA.name).not.toBe(frameB.name)
 
-    postFromViewer({ type: kFileDisplayed, file: 'a.html' }, { frame: frameB })
+    load(frameB)
     await second
     expect(printFileToPdf).toHaveBeenCalledTimes(1)
     expect(printFileToPdf).toHaveBeenCalledWith(frameB.name, false)
 
-    postFromViewer({ type: kFileDisplayed, file: 'a.html' }, { frame: frameA })
+    load(frameA)
     await first
     expect(printFileToPdf).toHaveBeenLastCalledWith(frameA.name, false)
   })
 
-  it('ignores messages that are not from its viewer about its file', async () => {
-    const result = print('a.html')
-    const frame = viewerFrame()
-    const other = document.createElement('iframe')
-    document.body.appendChild(other)
-
-    postFromViewer(
-      { type: kFileDisplayed, file: 'a.html' },
-      { frame, origin: kOrigin },
-    )
-    postFromViewer({ type: kFileDisplayed, file: 'a.html' }, { frame: other })
-    postFromViewer({ type: kFileDisplayed, file: 'b.html' }, { frame })
-    postFromViewer({ type: 'READ_FILE', file: 'a.html' }, { frame })
-    postFromViewer(null, { frame })
-    await flush()
-    expect(printFileToPdf).not.toHaveBeenCalled()
-
-    postFromViewer({ type: kFileDisplayed, file: 'a.html' }, { frame })
-    await result
-    expect(printFileToPdf).toHaveBeenCalledTimes(1)
-  })
-
-  it('fails when the viewer cannot display the file', async () => {
-    const result = print('a.html')
-    postFromViewer({
-      type: kFileDisplayFailed,
-      file: 'a.html',
-      error: 'no service worker',
-    })
-    await expect(result).rejects.toThrow(
-      'could not render a.html: no service worker',
-    )
-    expect(printFileToPdf).not.toHaveBeenCalled()
-    expect(document.body.querySelector('iframe')).toBeNull()
-  })
-
-  it('times out when the viewer never displays the file', async () => {
+  it('times out when the file never loads', async () => {
     jest.useFakeTimers()
     const result = print('a.html')
     jest.advanceTimersByTime(30000)
@@ -140,23 +94,32 @@ describe('createPdfPrinter', () => {
     expect(document.body.querySelector('iframe')).toBeNull()
   })
 
+  // A file that couldn't be read loads as an error page, which the browser
+  // refuses to print.
   it('reports the browser failing to print', async () => {
-    printFileToPdf.mockRejectedValue('Print failed')
+    printFileToPdf.mockRejectedValue('The file to print could not be loaded')
     const result = print('a.html')
-    postFromViewer({ type: kFileDisplayed, file: 'a.html' })
+    load()
     await expect(result).rejects.toThrow(
-      'could not print a.html to PDF: Print failed',
+      'could not print a.html to PDF: The file to print could not be loaded',
     )
     expect(document.body.querySelector('iframe')).toBeNull()
   })
 
-  it('needs a workspace origin to derive the viewer from', async () => {
+  it('refuses a path outside the workspace', async () => {
+    await expect(print('../a.html')).rejects.toThrow(
+      'path escapes the workspace root',
+    )
+    expect(document.body.querySelector('iframe')).toBeNull()
+  })
+
+  it('needs a workspace origin to derive the origin of its files from', async () => {
     await expect(
       createPdfPrinter('https://example.com', () => ({ printFileToPdf }))(
         'a.html',
         { landscape: false },
       ),
-    ).rejects.toThrow('the workspace has no viewer')
+    ).rejects.toThrow('the workspace has no origin to display files from')
     expect(document.body.querySelector('iframe')).toBeNull()
   })
 })

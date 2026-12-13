@@ -116,39 +116,27 @@ class WorkspaceAssociatedContentPlatformBrowserTest
                 ::testing::StartsWith(base::StrCat({"Created ", path})));
   }
 
-  // Frames the viewer of |web_contents|' workspace, as a frame named |name|,
-  // displaying |file|, and waits for the viewer to report that it has, with
-  // |expected_message|: FILE_DISPLAYED, or FILE_DISPLAY_FAILED for a file it
-  // couldn't display.
+  // Frames the file at |escaped_path| of |web_contents|' workspace, as a frame
+  // named |name|, the way the page does to print it, and waits for it to load.
+  // A file that fails to load loads too, as an error page.
   static void DisplayFile(content::WebContents* web_contents,
                           const GURL& workspace_url,
                           std::string_view name,
-                          std::string_view file,
-                          std::string_view expected_message = "FILE_DISPLAYED",
+                          std::string_view escaped_path,
                           base::Location location = base::Location::Current()) {
     SCOPED_TRACE(location.ToString());
-    EXPECT_EQ(expected_message,
-              content::EvalJs(web_contents,
-                              content::JsReplace(
-                                  R"JS(
+    EXPECT_TRUE(content::ExecJs(
+        web_contents,
+        content::JsReplace(R"JS(
         new Promise(resolve => {
-          addEventListener('message', event => {
-            if (event.data?.file === $3 &&
-                (event.data.type === 'FILE_DISPLAYED' ||
-                 event.data.type === 'FILE_DISPLAY_FAILED')) {
-              resolve(event.data.type);
-            }
-          });
           const frame = document.createElement('iframe');
           frame.name = $1;
+          frame.addEventListener('load', () => resolve());
           frame.src = $2;
           document.body.appendChild(frame);
         })
     )JS",
-                                  name,
-                                  ViewerURL(workspace_url)
-                                      .Resolve(base::StrCat({"/#file=", file})),
-                                  file)));
+                           name, FileURL(workspace_url, escaped_path))));
   }
 
   // The page size of the first page of |pdf|, in points, as "0 0 <w> <h>".
@@ -166,85 +154,52 @@ class WorkspaceAssociatedContentPlatformBrowserTest
   base::test::ScopedFeatureList scoped_feature_list_;
 };
 
-// The viewer serves a file from the path of its URL, so a file name containing
-// characters that are special in a URL has to be escaped on the way in, and
-// unescaped by the service worker, to reach the right file. Unescaped, the `#`
-// here would cut the name short, and the service worker would look for
-// "a%20b".
-// Disabled: the viewer can't display files without its service worker.
+// The browser serves a file from the path of its URL, so a file name
+// containing characters that are special in a URL has to be escaped on the way
+// in, and unescaped by the browser, to reach the right file. Unescaped, the `#`
+// here would cut the name short, and the browser would look for "a b".
 IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
-                       DISABLED_ViewerDisplaysFileWhoseNameNeedsEscaping) {
+                       ViewerDisplaysFileWhoseNameNeedsEscaping) {
   auto* content = CreateOpfsWorkspace();
   CreateFile(content, "a b#1.txt", "escaped");
   content::WebContents* web_contents = content->GetWebContentsForTesting();
 
-  const GURL viewer_url = ViewerURL(content->page_url());
-  ASSERT_TRUE(
-      FrameLoads(web_contents, viewer_url.Resolve("/#file=a%20b%231.txt")));
-  content::RenderFrameHost* viewer =
+  const GURL file_url = FileURL(content->page_url(), "/a%20b%231.txt");
+  ASSERT_TRUE(FrameLoads(web_contents, file_url));
+  content::RenderFrameHost* file =
       content::ChildFrameAt(web_contents->GetPrimaryMainFrame(), 0);
-  ASSERT_TRUE(viewer);
-
-  // The viewer frames the file once its service worker is ready.
-  content::RenderFrameHost* file = nullptr;
-  ASSERT_TRUE(base::test::RunUntil([&] {
-    file = content::ChildFrameAt(viewer, 0);
-    return file && file->GetLastCommittedURL().path() == "/a%20b%231.txt";
-  }));
-  EXPECT_EQ(viewer_url.Resolve("/a%20b%231.txt"), file->GetLastCommittedURL());
-  EXPECT_EQ("escaped", content::EvalJs(file, R"JS(
-      new Promise(resolve => {
-        const text = () => resolve(document.body.innerText);
-        if (document.readyState === 'complete') {
-          text();
-        } else {
-          addEventListener('load', text);
-        }
-      })
-  )JS"));
+  ASSERT_TRUE(file);
+  EXPECT_EQ(file_url, file->GetLastCommittedURL());
+  EXPECT_EQ("escaped", content::EvalJs(file, "document.body.innerText"));
 }
 
 // The browser prints a workspace file by finding the frame that displays it:
-// the file frame inside the viewer the workspace named, and nothing else.
-// Disabled: the viewer can't display files without its service worker.
+// the file frame the workspace named, and nothing else.
 IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
-                       DISABLED_FindsOnlyTheNamedViewersFileFrame) {
+                       FindsOnlyTheNamedFileFrame) {
   auto* content = CreateOpfsWorkspace();
   CreateFile(content, "hello.txt", "hello world");
   content::WebContents* web_contents = content->GetWebContentsForTesting();
   content::RenderFrameHost* workspace = web_contents->GetPrimaryMainFrame();
 
-  DisplayFile(web_contents, content->page_url(), "viewer", "hello.txt");
-  content::RenderFrameHost* viewer = content::ChildFrameAt(workspace, 0);
-  ASSERT_TRUE(viewer);
-  content::RenderFrameHost* file = content::ChildFrameAt(viewer, 0);
+  DisplayFile(web_contents, content->page_url(), "file", "/hello.txt");
+  content::RenderFrameHost* file = content::ChildFrameAt(workspace, 0);
   ASSERT_TRUE(file);
-  EXPECT_EQ(ViewerURL(content->page_url()).Resolve("/hello.txt"),
+  EXPECT_EQ(FileURL(content->page_url(), "/hello.txt"),
             file->GetLastCommittedURL());
-  EXPECT_EQ(file, FindLeoWorkspaceFileFrame(workspace, "viewer"));
+  EXPECT_EQ(file, FindLeoWorkspaceFileFrame(workspace, "file"));
 
   EXPECT_FALSE(FindLeoWorkspaceFileFrame(workspace, "other"));
   EXPECT_FALSE(FindLeoWorkspaceFileFrame(workspace, ""));
   // Only ever looked for inside the workspace's own document.
-  EXPECT_FALSE(FindLeoWorkspaceFileFrame(viewer, "viewer"));
-  EXPECT_FALSE(FindLeoWorkspaceFileFrame(file, "viewer"));
-  EXPECT_FALSE(FindLeoWorkspaceFileFrame(nullptr, "viewer"));
+  EXPECT_FALSE(FindLeoWorkspaceFileFrame(file, "file"));
+  EXPECT_FALSE(FindLeoWorkspaceFileFrame(nullptr, "file"));
 
-  // A viewer that displays no file has nothing to print.
-  ASSERT_TRUE(content::ExecJs(
-      web_contents, content::JsReplace(R"JS(
-      new Promise(resolve => {
-        const frame = document.createElement('iframe');
-        frame.name = 'empty';
-        frame.onload = () => resolve();
-        frame.src = $1;
-        document.body.appendChild(frame);
-      })
-  )JS",
-                                       ViewerURL(content->page_url()))));
-  EXPECT_FALSE(FindLeoWorkspaceFileFrame(workspace, "empty"));
+  // Nor has a file that couldn't be read.
+  DisplayFile(web_contents, content->page_url(), "missing", "/missing.txt");
+  EXPECT_FALSE(FindLeoWorkspaceFileFrame(workspace, "missing"));
 
-  // Nor is a frame the workspace named which isn't its viewer.
+  // Nor a frame the workspace named which isn't one of its files.
   ASSERT_TRUE(content::ExecJs(web_contents, R"JS(
       new Promise(resolve => {
         const frame = document.createElement('iframe');
@@ -326,19 +281,18 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
 }
 
 #if BUILDFLAG(ENABLE_PRINTING)
-// The workspace page asks the browser to print the file its named viewer
+// The workspace page asks the browser to print the file its named frame
 // displays, and gets back that file, as laid out by Blink, as a PDF. The file
 // sets its own page size, so the PDF's page size shows which document was
 // printed.
-// Disabled: the viewer can't display files without its service worker.
 IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
-                       DISABLED_PrintsTheDisplayedFileToPdf) {
+                       PrintsTheDisplayedFileToPdf) {
   auto* content = CreateOpfsWorkspace();
   CreateFile(content, "page.html",
              "<!doctype html><style>@page { size: 2in 3in; margin: 0 }</style>"
              "<p>Hello, PDF</p>");
   content::WebContents* web_contents = content->GetWebContentsForTesting();
-  DisplayFile(web_contents, content->page_url(), "viewer", "page.html");
+  DisplayFile(web_contents, content->page_url(), "file", "/page.html");
 
   // Bound the way the page binds it.
   auto* ui = web_contents->GetWebUI()->GetController()->GetAs<LeoWorkspaceUI>();
@@ -349,8 +303,7 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
   {
     base::test::TestFuture<base::expected<mojo_base::BigBuffer, std::string>>
         printed;
-    handler->PrintFileToPdf("viewer", /*landscape=*/false,
-                            printed.GetCallback());
+    handler->PrintFileToPdf("file", /*landscape=*/false, printed.GetCallback());
     const auto& pdf = printed.Get();
     ASSERT_TRUE(pdf.has_value()) << pdf.error();
     const std::string_view bytes = base::as_string_view(pdf->byte_span());
@@ -359,7 +312,7 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
     EXPECT_EQ("0 0 144 216", PdfMediaBox(bytes));
   }
 
-  // A viewer the page hasn't framed has nothing to print.
+  // A frame the page hasn't made has nothing to print.
   {
     base::test::TestFuture<base::expected<mojo_base::BigBuffer, std::string>>
         printed;
@@ -369,31 +322,27 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
               printed.Get());
   }
 
-  // A file the viewer couldn't load is displayed as the service worker's error
-  // page. The viewer tells the workspace so, and the browser won't print the
-  // error page in its place either.
-  DisplayFile(web_contents, content->page_url(), "missing", "missing.html",
-              "FILE_DISPLAY_FAILED");
+  // A file that couldn't be read is displayed as an error page, which the
+  // browser won't print in its place.
+  DisplayFile(web_contents, content->page_url(), "missing", "/missing.html");
   {
     base::test::TestFuture<base::expected<mojo_base::BigBuffer, std::string>>
         printed;
     handler->PrintFileToPdf("missing", /*landscape=*/false,
                             printed.GetCallback());
-    EXPECT_EQ(
-        base::unexpected("The file to print could not be loaded (HTTP 404)"),
-        printed.Get());
+    EXPECT_EQ(base::unexpected("The file to print could not be loaded"),
+              printed.Get());
   }
 }
 
-// html_to_pdf renders a workspace file exactly as the viewer displays it, and
-// saves it to the workspace as a PDF. The file's own stylesheet, referenced by
-// relative path, sets the page size, so the PDF's page size shows that the file
-// was rendered with the resources it references, served from the workspace by
-// the viewer's service worker. The file name has a space in it, which has to
-// survive the trip through the viewer's URLs.
-// Disabled: the viewer can't display files without its service worker.
+// html_to_pdf renders a workspace file exactly as it is displayed, and saves it
+// to the workspace as a PDF. The file's own stylesheet, referenced by relative
+// path, sets the page size, so the PDF's page size shows that the file was
+// rendered with the resources it references, served from the workspace by the
+// browser. The file name has a space in it, which has to survive the trip
+// through the file's URL.
 IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
-                       DISABLED_HtmlToPdfSavesAPdfOfTheRenderedFile) {
+                       HtmlToPdfSavesAPdfOfTheRenderedFile) {
   auto* content = CreateOpfsWorkspace();
   CreateFile(content, "docs/print.css", "@page { size: 2in 3in; margin: 0 }");
   CreateFile(content, "docs/my page.html",
@@ -422,7 +371,7 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
   // 2x3 inches is 144x216 points.
   EXPECT_EQ("0 0 144 216", PdfMediaBox(pdf));
 
-  // The viewer it was rendered in is gone again.
+  // The frame it was rendered in is gone again.
   EXPECT_FALSE(content::ChildFrameAt(web_contents->GetPrimaryMainFrame(), 0));
 }
 #endif  // BUILDFLAG(ENABLE_PRINTING)

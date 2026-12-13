@@ -10,8 +10,6 @@
 #include <utility>
 
 #include "base/functional/bind.h"
-#include "base/strings/strcat.h"
-#include "base/strings/string_number_conversions.h"
 #include "base/types/expected.h"
 #include "brave/browser/ui/webui/ai_chat/leo_workspace_ui.h"
 #include "brave/components/ai_chat/core/common/leo_workspace_util.h"
@@ -20,10 +18,7 @@
 #include "content/public/browser/web_ui.h"
 #include "content/public/common/url_constants.h"
 #include "mojo/public/cpp/base/big_buffer.h"
-#include "net/http/http_response_headers.h"
 #include "printing/buildflags/buildflags.h"
-#include "services/network/public/cpp/header_util.h"
-#include "services/network/public/mojom/url_response_head.mojom.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
@@ -71,23 +66,15 @@ void OnPdfPrinted(mojom::LeoWorkspaceHandler::PrintFileToPdfCallback callback,
 
 #endif  // BUILDFLAG(ENABLE_PRINTING)
 
-// Whether |frame| is an active, live document on |origin|. |origin| must also
-// be the frame's URL's origin, so that a frame which inherited its origin (an
-// initial about:blank document, or a srcdoc) is not mistaken for one loaded
-// from it.
-bool IsLiveDocumentOn(content::RenderFrameHost* frame,
-                      const url::Origin& origin) {
-  return frame->IsActive() && frame->IsRenderFrameLive() &&
-         frame->GetLastCommittedOrigin().IsSameOriginWith(origin) &&
-         origin.IsSameOriginWith(frame->GetLastCommittedURL());
-}
-
-}  // namespace
-
-content::RenderFrameHost* FindLeoWorkspaceFileFrame(
+// The active child of |workspace_frame| named |file_frame_name| whose URL is a
+// file of that workspace, whether or not the file loaded, if |workspace_frame|
+// is a workspace document. Checking the URL rather than the document's origin
+// also rules out a frame that inherited its origin, such as an initial
+// about:blank document.
+content::RenderFrameHost* FindNamedFileFrame(
     content::RenderFrameHost* workspace_frame,
-    std::string_view viewer_frame_name) {
-  if (!workspace_frame || viewer_frame_name.empty()) {
+    std::string_view file_frame_name) {
+  if (!workspace_frame || file_frame_name.empty()) {
     return nullptr;
   }
   const url::Origin& workspace_origin =
@@ -99,35 +86,17 @@ content::RenderFrameHost* FindLeoWorkspaceFileFrame(
   const url::Origin viewer_origin =
       GetLeoWorkspaceViewerOrigin(workspace_origin.host());
 
-  content::RenderFrameHost* viewer_frame = nullptr;
+  content::RenderFrameHost* file_frame = nullptr;
   workspace_frame->ForEachRenderFrameHostWithAction(
       [&](content::RenderFrameHost* frame) {
         if (frame == workspace_frame) {
           return content::RenderFrameHost::FrameIterationAction::kContinue;
         }
-        // Only the workspace's own children are candidates.
-        if (frame->GetParent() != workspace_frame) {
-          return content::RenderFrameHost::FrameIterationAction::kSkipChildren;
-        }
-        if (frame->GetFrameName() == viewer_frame_name &&
-            IsLiveDocumentOn(frame, viewer_origin)) {
-          viewer_frame = frame;
-          return content::RenderFrameHost::FrameIterationAction::kStop;
-        }
-        return content::RenderFrameHost::FrameIterationAction::kSkipChildren;
-      });
-  if (!viewer_frame) {
-    return nullptr;
-  }
-
-  content::RenderFrameHost* file_frame = nullptr;
-  viewer_frame->ForEachRenderFrameHostWithAction(
-      [&](content::RenderFrameHost* frame) {
-        if (frame == viewer_frame) {
-          return content::RenderFrameHost::FrameIterationAction::kContinue;
-        }
-        if (frame->GetParent() == viewer_frame &&
-            IsLiveDocumentOn(frame, viewer_origin) &&
+        // Only the workspace's own children are candidates. The files' origin
+        // serves nothing at its root.
+        if (frame->GetParent() == workspace_frame && frame->IsActive() &&
+            frame->GetFrameName() == file_frame_name &&
+            viewer_origin.IsSameOriginWith(frame->GetLastCommittedURL()) &&
             frame->GetLastCommittedURL().path() != "/") {
           file_frame = frame;
           return content::RenderFrameHost::FrameIterationAction::kStop;
@@ -137,6 +106,25 @@ content::RenderFrameHost* FindLeoWorkspaceFileFrame(
   return file_frame;
 }
 
+// Whether |file_frame| shows the file it was navigated to. The file's document
+// is on its URL's origin once it has loaded. The error document committed for a
+// file that couldn't be read has an opaque one.
+bool IsLoadedFile(content::RenderFrameHost* file_frame) {
+  return file_frame->IsRenderFrameLive() &&
+         file_frame->GetLastCommittedOrigin().IsSameOriginWith(
+             file_frame->GetLastCommittedURL());
+}
+
+}  // namespace
+
+content::RenderFrameHost* FindLeoWorkspaceFileFrame(
+    content::RenderFrameHost* workspace_frame,
+    std::string_view file_frame_name) {
+  content::RenderFrameHost* file_frame =
+      FindNamedFileFrame(workspace_frame, file_frame_name);
+  return file_frame && IsLoadedFile(file_frame) ? file_frame : nullptr;
+}
+
 LeoWorkspacePageHandler::LeoWorkspacePageHandler(
     content::WebUI* web_ui,
     mojo::PendingReceiver<mojom::LeoWorkspaceHandler> receiver)
@@ -144,29 +132,21 @@ LeoWorkspacePageHandler::LeoWorkspacePageHandler(
 
 LeoWorkspacePageHandler::~LeoWorkspacePageHandler() = default;
 
-void LeoWorkspacePageHandler::PrintFileToPdf(
-    const std::string& viewer_frame_name,
-    bool landscape,
-    PrintFileToPdfCallback callback) {
-  content::RenderFrameHost* file_frame = FindLeoWorkspaceFileFrame(
-      web_ui_->GetRenderFrameHost(), viewer_frame_name);
-  if (!file_frame) {
+void LeoWorkspacePageHandler::PrintFileToPdf(const std::string& file_frame_name,
+                                             bool landscape,
+                                             PrintFileToPdfCallback callback) {
+  content::RenderFrameHost* file_frame =
+      FindNamedFileFrame(web_ui_->GetRenderFrameHost(), file_frame_name);
+  // A file that couldn't be read fails to load, and its frame commits an error
+  // document, whose opaque origin would otherwise make it look undisplayed.
+  if (file_frame && file_frame->IsErrorDocument()) {
     std::move(callback).Run(
-        base::unexpected("The file to print is not being displayed"));
+        base::unexpected("The file to print could not be loaded"));
     return;
   }
-  // The viewer's service worker answers a file it can't read (e.g. one that
-  // doesn't exist) with an error page, which must not be printed as if it were
-  // the file.
-  const network::mojom::URLResponseHead* response_head =
-      file_frame->GetLastResponseHead();
-  const int response_code = response_head && response_head->headers
-                                ? response_head->headers->response_code()
-                                : 0;
-  if (!network::IsSuccessfulStatus(response_code)) {
-    std::move(callback).Run(base::unexpected(
-        base::StrCat({"The file to print could not be loaded (HTTP ",
-                      base::NumberToString(response_code), ")"})));
+  if (!file_frame || !IsLoadedFile(file_frame)) {
+    std::move(callback).Run(
+        base::unexpected("The file to print is not being displayed"));
     return;
   }
 

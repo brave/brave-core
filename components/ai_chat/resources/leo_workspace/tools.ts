@@ -63,7 +63,7 @@ function asInt(v: unknown, fallback: number): number {
   return typeof v === 'number' ? v : fallback
 }
 
-// Files html_to_pdf converts. Anything else the viewer could display, such as
+// Files html_to_pdf converts. Anything else a workspace could display, such as
 // text or images, is left to other tools.
 const kHtmlExtension = /\.(html?|xhtml)$/i
 
@@ -88,8 +88,8 @@ async function htmlToPdf(
   if (!/\.pdf$/i.test(output)) {
     throw new Error(`output_path must end in .pdf: ${outputPath}`)
   }
-  // Checked first: the viewer would otherwise render, and so print, its "not
-  // found" response.
+  // Checked first, so that a missing file is reported as such, rather than as
+  // the browser's failure to load it.
   await ops.readFile(root, source)
   const pdf = await printFileToPdf(source, { landscape })
   return `${await ops.writeBinaryFile(root, output, pdf)} from ${source}`

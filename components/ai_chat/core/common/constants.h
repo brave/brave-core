@@ -66,9 +66,9 @@ static_assert(
         std::string_view(kAIChatLeoWorkspaceUIHost),
     "The workspace host suffix must be the workspace host, preceded by a dot.");
 
-// Prefixed to a workspace's host to get the host of that workspace's viewer
-// document (chrome-untrusted://view.<uuid>.leo-workspace), which is a separate
-// origin from the workspace that frames it.
+// Prefixed to a workspace's host to get the host its files are served from
+// (chrome-untrusted://view.<uuid>.leo-workspace), which is a separate origin
+// from the workspace that frames them.
 inline constexpr char kAIChatLeoWorkspaceViewUIHostPrefix[] = "view.";
 
 // The scheme of the URL a workspace is identified by, as stored in the
