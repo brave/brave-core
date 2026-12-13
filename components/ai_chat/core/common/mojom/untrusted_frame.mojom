@@ -27,8 +27,9 @@ interface ParentUIFrame {
 
   // Notify the parent that the child has received a drag enter. We don't have
   // a corresponding DragEnd because the parent should intercept the drag event
-  // with an overlay.
-  DragStart();
+  // with an overlay. |thread_uuid| is the thread displayed by the child frame,
+  // or null for the root conversation.
+  DragStart(string? thread_uuid);
 
   // Notify the parent that the user tapped/clicked in the iframe (e.g. on
   // non-interactive content) so the parent can close any open menus (feature
@@ -52,8 +53,9 @@ interface ParentUIFrame {
   RequestNewConversation();
 
   // Request the parent frame to reset the current error and restore the
-  // failed message to the input box.
-  HandleResetError();
+  // failed message to the input box. |thread_uuid| is the thread displayed by
+  // the child frame, or null for the root conversation.
+  HandleResetError(string? thread_uuid);
 
   // Request the parent frame to open the thread panel for the thread with the
   // given uuid.

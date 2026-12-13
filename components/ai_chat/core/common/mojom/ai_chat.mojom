@@ -456,9 +456,11 @@ interface ConversationHandler {
   GetAssociatedContentInfo() => (
       array<AssociatedContent> associated_content);
 
-  // Reset the current error state and returns the
-  // most recent message from the conversation to the caller.
-  ClearErrorAndGetFailedMessage() => (ConversationTurn turn);
+  // Reset the current error state and returns the most recent message from
+  // the conversation, or from the thread when |thread_uuid| is set, to the
+  // caller. |turn| is null if |thread_uuid| is invalid or the history is empty.
+  ClearErrorAndGetFailedMessage(string? thread_uuid)
+      => (ConversationTurn? turn);
 
   // Stops a generation and if the last entry was a human entry returns it
   // to the caller.

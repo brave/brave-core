@@ -2221,6 +2221,76 @@ TEST_F(ConversationHandlerUnitTest, RateMessage_InvalidThread) {
   }
 }
 
+TEST_F(ConversationHandlerUnitTest, ClearErrorAndGetFailedMessage) {
+  SetupHistory({{"hello", false}, {"response", false}, {"failed", false}});
+
+  base::test::TestFuture<mojom::ConversationTurnPtr> future;
+  conversation_handler_->ClearErrorAndGetFailedMessage(std::nullopt,
+                                                       future.GetCallback());
+  auto turn = future.Take();
+  ASSERT_TRUE(turn);
+  EXPECT_EQ(turn->text, "failed");
+  EXPECT_EQ(conversation_handler_->GetConversationHistory().size(), 2u);
+}
+
+TEST_F(ConversationHandlerUnitTest, ClearErrorAndGetFailedMessage_Thread) {
+  base::test::ScopedFeatureList feature_list;
+  feature_list.InitAndEnableFeature(features::kAIChatThreads);
+
+  SetupHistory({{"hello", false}, {"response", false}});
+  const std::string thread_uuid = CreateThreadOnSecondEntry();
+  base::test::TestFuture<std::vector<mojom::ConversationTurnPtr>> seed_future;
+  conversation_handler_->OnConversationThreadHistoryReceived(
+      thread_uuid, seed_future.GetCallback(), CreateThreadEntries(thread_uuid));
+  EXPECT_EQ(seed_future.Take().size(), 2u);
+
+  // The last entry of the thread is removed and returned, leaving the root
+  // conversation untouched.
+  base::test::TestFuture<mojom::ConversationTurnPtr> future;
+  conversation_handler_->ClearErrorAndGetFailedMessage(thread_uuid,
+                                                       future.GetCallback());
+  auto turn = future.Take();
+  ASSERT_TRUE(turn);
+  EXPECT_EQ(turn->uuid, "thread-answer");
+  EXPECT_EQ(conversation_handler_->GetConversationHistory().size(), 2u);
+
+  base::test::TestFuture<std::vector<mojom::ConversationTurnPtr>>
+      history_future;
+  conversation_handler_->GetConversationHistory(thread_uuid,
+                                                history_future.GetCallback());
+  auto thread_history = history_future.Take();
+  ASSERT_EQ(thread_history.size(), 1u);
+  EXPECT_EQ(thread_history[0]->uuid, "thread-query");
+}
+
+TEST_F(ConversationHandlerUnitTest,
+       ClearErrorAndGetFailedMessage_InvalidThread) {
+  SetupHistory({{"hello", false}, {"response", false}});
+
+  {
+    base::test::ScopedFeatureList feature_list;
+    feature_list.InitAndEnableFeature(features::kAIChatThreads);
+
+    base::test::TestFuture<mojom::ConversationTurnPtr> unknown_future;
+    conversation_handler_->ClearErrorAndGetFailedMessage(
+        "unknown-thread", unknown_future.GetCallback());
+    EXPECT_FALSE(unknown_future.Take());
+  }
+
+  {
+    base::test::ScopedFeatureList feature_list;
+    feature_list.InitAndDisableFeature(features::kAIChatThreads);
+
+    base::test::TestFuture<mojom::ConversationTurnPtr> disabled_future;
+    conversation_handler_->ClearErrorAndGetFailedMessage(
+        "some-thread", disabled_future.GetCallback());
+    EXPECT_FALSE(disabled_future.Take());
+  }
+
+  // The root conversation must be left untouched.
+  EXPECT_EQ(conversation_handler_->GetConversationHistory().size(), 2u);
+}
+
 TEST_F(ConversationHandlerUnitTest, UpdateOrCreateLastAssistantEntry_Delta) {
   // Tests that history combines completion events when the engine provides
   // delta text responses.

@@ -95,7 +95,10 @@ function MainConversation() {
   // Get conversation based on the URL and set on this part of the tree
   const selectedConversationDetails = useActiveChat()
   return (
-    <ConversationProvider {...selectedConversationDetails}>
+    <ConversationProvider
+      {...selectedConversationDetails}
+      threadUuid={null}
+    >
       <Content />
     </ConversationProvider>
   )
