@@ -1047,9 +1047,9 @@ TEST_F(BraveAdsConversionsTest,
 
   // Assert
   EXPECT_FALSE(should_extract_id);
-  EXPECT_TRUE(id_patterns->regexes.empty());
+  EXPECT_THAT(id_patterns->regexes, ::testing::IsEmpty());
   EXPECT_FALSE(should_extract_value);
-  EXPECT_TRUE(value_patterns->currency_regexes.empty());
+  EXPECT_THAT(value_patterns->currency_regexes, ::testing::IsEmpty());
 }
 
 TEST_F(BraveAdsConversionsTest,
@@ -1080,9 +1080,9 @@ TEST_F(BraveAdsConversionsTest,
 
   // Assert
   EXPECT_FALSE(should_extract_id);
-  EXPECT_TRUE(id_patterns->regexes.empty());
+  EXPECT_THAT(id_patterns->regexes, ::testing::IsEmpty());
   EXPECT_FALSE(should_extract_value);
-  EXPECT_TRUE(value_patterns->currency_regexes.empty());
+  EXPECT_THAT(value_patterns->currency_regexes, ::testing::IsEmpty());
 }
 
 TEST_F(BraveAdsConversionsTest, ResolveEmptyOrderPatternsIfResourceNotLoaded) {
@@ -1119,9 +1119,9 @@ TEST_F(BraveAdsConversionsTest, ResolveEmptyOrderPatternsIfResourceNotLoaded) {
   // Extraction stays inert until a valid resource loads, even though the
   // campaign itself requests both fields.
   EXPECT_TRUE(should_extract_id);
-  EXPECT_TRUE(id_patterns->regexes.empty());
+  EXPECT_THAT(id_patterns->regexes, ::testing::IsEmpty());
   EXPECT_TRUE(should_extract_value);
-  EXPECT_TRUE(value_patterns->currency_regexes.empty());
+  EXPECT_THAT(value_patterns->currency_regexes, ::testing::IsEmpty());
 }
 
 TEST_F(BraveAdsConversionsTest,
