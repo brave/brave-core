@@ -98,6 +98,7 @@ source_set("browser_tests") {
       "//chrome/browser/ui:browser_tabstrip",
       "//chrome/browser/ui/browser_window",
       "//chrome/browser/ui/startup",
+      "//chrome/browser/ui/tabs:tab_strip",
       "//chrome/test:test_support",
       "//chrome/test/base:chrome_test_utils",
       "//chrome/test/base:in_process_browser_test",
@@ -108,6 +109,8 @@ source_set("browser_tests") {
       "//components/metrics:content",
       "//components/policy/core/browser",
       "//components/policy/core/common",
+      "//components/tab_groups",
+      "//components/tabs:public",
       "//content/test:test_support",
     ]
 

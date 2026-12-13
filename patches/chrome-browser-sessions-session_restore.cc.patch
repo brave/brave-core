@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/sessions/session_restore.cc b/chrome/browser/sessions/session_restore.cc
-index dc66f4031d827e3f3b53fa38bd73bc37ab9f9a00..76bf43fa0894f00c1a7fdf07d10b4eacd4b984cd 100644
+index dc66f4031d827e3f3b53fa38bd73bc37ab9f9a00..09662e78a1cefd4b0f4b7c6f2a5a6dcaadd5a87d 100644
 --- a/chrome/browser/sessions/session_restore.cc
 +++ b/chrome/browser/sessions/session_restore.cc
 @@ -1074,6 +1074,7 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
@@ -36,7 +36,17 @@ index dc66f4031d827e3f3b53fa38bd73bc37ab9f9a00..76bf43fa0894f00c1a7fdf07d10b4eac
      RecordAppLaunchForTab(browser, tab, selected_index);
  
      // Associate sessionStorage (if any) to the restored tab.
-@@ -1451,9 +1463,13 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
+@@ -1314,6 +1326,9 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
+ 
+     for (const std::unique_ptr<sessions::SessionTabGroup>& session_tab_group :
+          tab_groups) {
++      if (!new_group_ids.contains(session_tab_group->id)) {
++        continue;
++      }
+       const tab_groups::TabGroupId& new_tab_group_id =
+           new_group_ids.at(session_tab_group->id);
+       if (session_tab_group->saved_guid) {
+@@ -1451,9 +1466,13 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
    // Appends the urls in |startup_tabs| to |browser|.
    void AppendURLsToBrowser(BrowserWindowInterface* browser,
                             const StartupTabs& startup_tabs) {
@@ -50,7 +60,7 @@ index dc66f4031d827e3f3b53fa38bd73bc37ab9f9a00..76bf43fa0894f00c1a7fdf07d10b4eac
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
        if (url == whats_new::GetWebUIStartupURL()) {
          whats_new::StartWhatsNewFetch(browser);
-@@ -1470,9 +1486,11 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
+@@ -1470,9 +1489,11 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
                         : ui::mojom::WindowOpenDisposition::kNewBackgroundTab;
        params.tabstrip_add_types = add_types;
        is_first_tab = false;
