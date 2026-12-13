@@ -58,6 +58,10 @@ process.
 Only the untrusted scheme gets a worker script factory. Registering for a
 `chrome://` scope fails with `kErrorNetwork`, even if its config opts in.
 
+The navigation opt-in is ignored for `chrome://` too: a `chrome://` page always
+takes the WebUI navigation shortcut, and the data source fallback below is only
+offered to `chrome-untrusted://`.
+
 ### Registration and the navigation opt-in are independent
 
 Registration succeeds whether or not the config opts in. But without the opt-in
@@ -73,7 +77,7 @@ only opt in WebUIs which need a service worker.
 ### Only the URL a navigation started at falls back to WebUI
 
 When the worker doesn't answer a navigation, its data source serves it instead.
-That fallback is only for an opted-in host, at the URL the navigation started
-at. A navigation redirected to any `chrome://` or `chrome-untrusted://` URL is
-never loaded, as upstream: redirect checks reject WebUI targets, so such a
-redirect only gets through when its check was bypassed.
+That fallback is only for an opted-in `chrome-untrusted://` host, at the URL the
+navigation started at. A navigation redirected to any `chrome://` or
+`chrome-untrusted://` URL is never loaded, as upstream: redirect checks reject
+WebUI targets, so such a redirect only gets through when its check was bypassed.

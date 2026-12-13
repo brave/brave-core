@@ -576,6 +576,23 @@ IN_PROC_BROWSER_TEST_F(WebUIServiceWorkerBrowserTest,
   }
 }
 
+// Only chrome-untrusted:// can opt in. A chrome:// page has WebUI bindings, so
+// it keeps the shortcut even if its config asks for interception: it still
+// loads when navigated to directly, and the fallback factory is never offered
+// to it, so it isn't loaded through a bypassed redirect either.
+IN_PROC_BROWSER_TEST_F(WebUIServiceWorkerBrowserTest,
+                       TrustedWebUIIgnoresInterceptionOptIn) {
+  ASSERT_TRUE(StartServerWithRedirectingWorker());
+  const GURL url = content::GetWebUIURL(base::StrCat({kTrustedHost, "/page"}));
+  AddWebUIConfig(url, /*intercept_navigations=*/true);
+
+  ASSERT_EQ(kDataSourceBody, NavigateAndGetBody(url));
+  EXPECT_TRUE(HasWebUI());
+
+  EXPECT_FALSE(NavigateThroughBypassedRedirect(url));
+  EXPECT_FALSE(HasWebUI());
+}
+
 // Nor is it offered to an opted-in host after a redirect: it serves such a host
 // only at the URL the navigation started with.
 IN_PROC_BROWSER_TEST_F(WebUIServiceWorkerBrowserTest,
