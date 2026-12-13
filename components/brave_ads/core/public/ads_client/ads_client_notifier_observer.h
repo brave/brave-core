@@ -111,9 +111,8 @@ class AdsClientNotifierObserver : public base::CheckedObserver {
       base::optional_ref<const std::string> value,
       base::optional_ref<const std::string> currency) {}
 
-  // Invoked when the tab specified by `tab_id` navigates away from, or
-  // closes, a page with an order id/value extraction request that will
-  // now never resolve.
+  // Invoked when the tab specified by `tab_id` navigates away from a page
+  // with an order id/value extraction request that will now never resolve.
   virtual void OnNotifyOrderExtractionWillNotResolve(int32_t tab_id) {}
 
   // Called when a page navigation was initiated by a user gesture.

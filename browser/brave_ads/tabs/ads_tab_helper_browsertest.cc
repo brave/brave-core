@@ -1198,9 +1198,8 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
                        NotifiesOrderExtractionWillNotResolveOnForward) {
   // Arrange
 
-  // The back navigation that puts the tab in forward-navigable position is
-  // settled, and any call it causes is cleared, before the act below, so
-  // only the forward navigation's own call is being asserted on.
+  // The back navigation settled, and any call it caused cleared, before
+  // `GoForward`, so only its own call is being asserted on.
   NavigateToRelativeURL(kMultiPageApplicationWebpage,
                         /*has_user_gesture=*/true);
   NavigateToRelativeURL(kSinglePageApplicationWebpage,
