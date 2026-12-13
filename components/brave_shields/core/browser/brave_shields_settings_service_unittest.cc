@@ -14,6 +14,7 @@
 #include "brave/components/brave_shields/core/browser/brave_shields_test_utils.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
 #include "brave/components/brave_shields/core/common/features.h"
+#include "brave/components/brave_shields/core/common/pref_names.h"
 #include "brave/components/constants/pref_names.h"
 #include "brave/components/query_filter/common/pref_names.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
@@ -35,6 +36,8 @@ class BraveShieldsSettingsServiceTest : public testing::Test {
 
   void SetUp() override {
     HostContentSettingsMap::RegisterProfilePrefs(profile_prefs_.registry());
+    brave_shields::BraveShieldsSettingsService::RegisterProfilePrefs(
+        profile_prefs_.registry());
     brave_shields::RegisterShieldsP3AProfilePrefs(profile_prefs_.registry());
     brave_shields::RegisterShieldsP3ALocalPrefs(local_state_.registry());
     profile_prefs_.registry()->RegisterBooleanPref(
@@ -546,6 +549,68 @@ TEST_F(BraveShieldsSettingsServiceTest,
                 test_subdomain_url, GURL(),
                 ContentSettingsType::BRAVE_REMEMBER_1P_STORAGE),
             CONTENT_SETTING_BLOCK);
+}
+#endif
+
+#if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)
+TEST_F(BraveShieldsSettingsServiceTest,
+       SameDomainNavigationOnlyDisabledByDefault) {
+  const GURL test_url("https://www.netflix.com/browse");
+  EXPECT_FALSE(GetProfilePrefs()->GetBoolean(
+      brave_shields::prefs::kSameDomainNavigationOnlyEnabled));
+  EXPECT_FALSE(brave_shields::ShouldBlockCrossDomainNavigation(
+      GetHostContentSettingsMap(), GetProfilePrefs(), test_url,
+      GURL("https://scam-ads.example")));
+}
+
+TEST_F(BraveShieldsSettingsServiceTest,
+       SameDomainNavigationOnlyDomainAndSubdomains) {
+  const GURL site_url("https://www.netflix.com/browse");
+  const GURL subdomain_url("https://help.netflix.com/en");
+  const GURL root_url("https://netflix.com/");
+  const GURL other_url("https://scam-ads.example/click");
+  const GURL suffix_trick_url("https://notnetflix.com/");
+
+  GetProfilePrefs()->SetBoolean(
+      brave_shields::prefs::kSameDomainNavigationOnlyEnabled, true);
+
+  // Same domain and subdomains are allowed; external domains are blocked.
+  EXPECT_FALSE(brave_shields::ShouldBlockCrossDomainNavigation(
+      GetHostContentSettingsMap(), GetProfilePrefs(), site_url, subdomain_url));
+  EXPECT_FALSE(brave_shields::ShouldBlockCrossDomainNavigation(
+      GetHostContentSettingsMap(), GetProfilePrefs(), site_url, root_url));
+  EXPECT_TRUE(brave_shields::ShouldBlockCrossDomainNavigation(
+      GetHostContentSettingsMap(), GetProfilePrefs(), site_url, other_url));
+  EXPECT_TRUE(brave_shields::ShouldBlockCrossDomainNavigation(
+      GetHostContentSettingsMap(), GetProfilePrefs(), site_url,
+      suffix_trick_url));
+
+  // Non-HTTP(S) schemes are never blocked.
+  EXPECT_FALSE(brave_shields::ShouldBlockCrossDomainNavigation(
+      GetHostContentSettingsMap(), GetProfilePrefs(), site_url,
+      GURL("about:blank")));
+  EXPECT_FALSE(brave_shields::ShouldBlockCrossDomainNavigation(
+      GetHostContentSettingsMap(), GetProfilePrefs(), site_url,
+      GURL("brave://settings")));
+
+  // Turning Shields down disables enforcement for that site.
+  brave_shields_settings()->SetBraveShieldsEnabled(false, site_url);
+  EXPECT_FALSE(brave_shields::ShouldBlockCrossDomainNavigation(
+      GetHostContentSettingsMap(), GetProfilePrefs(), site_url, other_url));
+}
+
+TEST_F(BraveShieldsSettingsServiceTest,
+       SameDomainNavigationOnlyPrivateRegistries) {
+  const GURL blog_a("https://alice.github.io/post");
+  const GURL blog_a_sub("https://docs.alice.github.io/");
+  const GURL blog_b("https://bob.github.io/scam");
+
+  GetProfilePrefs()->SetBoolean(
+      brave_shields::prefs::kSameDomainNavigationOnlyEnabled, true);
+  EXPECT_FALSE(brave_shields::ShouldBlockCrossDomainNavigation(
+      GetHostContentSettingsMap(), GetProfilePrefs(), blog_a, blog_a_sub));
+  EXPECT_TRUE(brave_shields::ShouldBlockCrossDomainNavigation(
+      GetHostContentSettingsMap(), GetProfilePrefs(), blog_a, blog_b));
 }
 #endif
 
