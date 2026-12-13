@@ -19,40 +19,6 @@
   },
   {
     "cmd": [
-      "brockit",
-      "show",
-      "--from-ref-hash=@previous-major"
-    ],
-    "cwd": "[WORKSPACE]/b/src/brave",
-    "env": {
-      "CHROME_HEADLESS": "1"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[WORKSPACE]/b/src/brave/tools/cr/bootstrap"
-      ]
-    },
-    "name": "find branch start"
-  },
-  {
-    "cmd": [
-      "brockit",
-      "show",
-      "--gerrit-ccs=160"
-    ],
-    "cwd": "[WORKSPACE]/b/src/brave",
-    "env": {
-      "CHROME_HEADLESS": "1"
-    },
-    "env_prefixes": {
-      "PATH": [
-        "[WORKSPACE]/b/src/brave/tools/cr/bootstrap"
-      ]
-    },
-    "name": "find ccs"
-  },
-  {
-    "cmd": [
       "git",
       "clone",
       "--depth",
@@ -85,6 +51,122 @@
       ]
     },
     "name": "verify gclient"
+  },
+  {
+    "cmd": [
+      "git",
+      "cache",
+      "exists",
+      "--quiet",
+      "--cache-dir",
+      "/b/cache",
+      "https://github.com/brave/brave-core.git"
+    ],
+    "cwd": "[WORKSPACE]/b/src/brave",
+    "env": {
+      "CHROME_HEADLESS": "1"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[WORKSPACE]/b/src/brave/tools/cr/bootstrap"
+      ]
+    },
+    "name": "populate brave-core exists (before)"
+  },
+  {
+    "cmd": [
+      "git",
+      "cache",
+      "populate",
+      "--cache-dir",
+      "/b/cache",
+      "https://github.com/brave/brave-core.git",
+      "--reset-fetch-config",
+      "--no-fetch-tags"
+    ],
+    "cwd": "[WORKSPACE]/b/src/brave",
+    "env": {
+      "CHROME_HEADLESS": "1"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[WORKSPACE]/b/src/brave/tools/cr/bootstrap"
+      ]
+    },
+    "name": "populate brave-core"
+  },
+  {
+    "cmd": [
+      "git",
+      "cache",
+      "exists",
+      "--quiet",
+      "--cache-dir",
+      "/b/cache",
+      "https://github.com/brave/brave-core.git"
+    ],
+    "cwd": "[WORKSPACE]/b/src/brave",
+    "env": {
+      "CHROME_HEADLESS": "1"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[WORKSPACE]/b/src/brave/tools/cr/bootstrap"
+      ]
+    },
+    "name": "populate brave-core exists (after)"
+  },
+  {
+    "cmd": [
+      "git",
+      "fetch",
+      "origin",
+      "cr160"
+    ],
+    "cwd": "[WORKSPACE]/b/src/brave",
+    "env": {
+      "CHROME_HEADLESS": "1"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[WORKSPACE]/b/src/brave/tools/cr/bootstrap"
+      ]
+    },
+    "name": "fetch branch"
+  },
+  {
+    "cmd": [
+      "brockit",
+      "show",
+      "--from-ref-hash=@previous-major"
+    ],
+    "cwd": "[WORKSPACE]/b/src/brave",
+    "env": {
+      "CHROME_HEADLESS": "1"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[WORKSPACE]/b/src/brave/tools/cr/bootstrap"
+      ]
+    },
+    "name": "find branch start"
+  },
+  {
+    "cmd": [
+      "brockit",
+      "show",
+      "--gerrit-ccs=160"
+    ],
+    "cwd": "[WORKSPACE]/b/src/brave",
+    "env": {
+      "CHROME_HEADLESS": "1"
+    },
+    "env_prefixes": {
+      "PATH": [
+        "[WORKSPACE]/b/src/brave/tools/cr/bootstrap"
+      ]
+    },
+    "name": "find ccs"
   },
   {
     "cmd": [
