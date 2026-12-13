@@ -99,9 +99,9 @@ TEST_F(BraveAdsConversionsTest, ConvertAdForMatchingCampaignConversion) {
 
 TEST_F(BraveAdsConversionsTest, ConvertAdOnNewTabsFirstNavigation) {
   // Arrange
-  test::MockTokenGenerator(/*count=*/2);
-
   const base::test::ScopedFeatureList scoped_feature_list(kConversionsFeature);
+
+  test::MockTokenGenerator(/*count=*/2);
 
   const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
                                   /*use_random_uuids=*/false);
@@ -124,11 +124,11 @@ TEST_F(BraveAdsConversionsTest, ConvertAdOnNewTabsFirstNavigation) {
 
 TEST_F(BraveAdsConversionsTest, DoNotCapConversionsWithinTheSameCampaign) {
   // Arrange
-  test::MockTokenGenerator(/*count=*/2);
-
   base::test::ScopedFeatureList scoped_feature_list;
   scoped_feature_list.InitAndEnableFeatureWithParameters(
       kConversionsFeature, {{"campaign_conversion_cap", "0"}});
+
+  test::MockTokenGenerator(/*count=*/2);
 
   const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
                                   /*use_random_uuids=*/true);
@@ -161,15 +161,10 @@ TEST_F(BraveAdsConversionsTest, DoNotCapConversionsWithinTheSameCampaign) {
 
 TEST_F(BraveAdsConversionsTest, CapConversionsWithinTheSameCampaign) {
   // Arrange
-  test::MockTokenGenerator(/*count=*/2);
-
   base::test::ScopedFeatureList scoped_feature_list;
   scoped_feature_list.InitAndEnableFeatureWithParameters(
       kConversionsFeature, {{"campaign_conversion_cap", "2"}});
 
-  // The real `Account` reacts to this test's own conversions and needs a
-  // token for each; the third ad event is blocked by the cap, so it needs
-  // none.
   test::MockTokenGenerator(/*count=*/2);
 
   const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
@@ -212,9 +207,9 @@ TEST_F(BraveAdsConversionsTest, CapConversionsWithinTheSameCampaign) {
 
 TEST_F(BraveAdsConversionsTest, DoNotConvertTheSameViewedAdEventMoreThanOnce) {
   // Arrange
-  test::MockTokenGenerator(/*count=*/1);
-
   const base::test::ScopedFeatureList scoped_feature_list(kConversionsFeature);
+
+  test::MockTokenGenerator(/*count=*/1);
 
   const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
                                   /*use_random_uuids=*/true);
@@ -245,8 +240,6 @@ TEST_F(BraveAdsConversionsTest, DoNotConvertTheSameViewedAdEventMoreThanOnce) {
 
 TEST_F(BraveAdsConversionsTest, DoNotConvertTheSameClickedAdEventMoreThanOnce) {
   // Arrange
-  test::MockTokenGenerator(/*count=*/1);
-
   const base::test::ScopedFeatureList scoped_feature_list(kConversionsFeature);
 
   test::MockTokenGenerator(/*count=*/1);
@@ -310,9 +303,9 @@ TEST_F(BraveAdsConversionsTest,
 
 TEST_F(BraveAdsConversionsTest, ConvertClickAfterViewAlreadyConverted) {
   // Arrange
-  test::MockTokenGenerator(/*count=*/2);
-
   const base::test::ScopedFeatureList scoped_feature_list(kConversionsFeature);
+
+  test::MockTokenGenerator(/*count=*/2);
 
   const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
                                   /*use_random_uuids=*/true);
@@ -572,9 +565,9 @@ TEST_F(BraveAdsConversionsTest,
 TEST_F(BraveAdsConversionsTest,
        ConvertTheSameClickedAdEventAgainAfterNavigatingAwayAndBack) {
   // Arrange
-  test::MockTokenGenerator(/*count=*/2);
-
   const base::test::ScopedFeatureList scoped_feature_list(kConversionsFeature);
+
+  test::MockTokenGenerator(/*count=*/2);
 
   const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
                                   /*use_random_uuids=*/true);
@@ -639,9 +632,9 @@ TEST_F(BraveAdsConversionsTest,
 
 TEST_F(BraveAdsConversionsTest, ConvertTheSameClickedAdEventInADifferentTab) {
   // Arrange
-  test::MockTokenGenerator(/*count=*/2);
-
   const base::test::ScopedFeatureList scoped_feature_list(kConversionsFeature);
+
+  test::MockTokenGenerator(/*count=*/2);
 
   const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
                                   /*use_random_uuids=*/true);
@@ -669,8 +662,6 @@ TEST_F(BraveAdsConversionsTest, ConvertTheSameClickedAdEventInADifferentTab) {
 
 TEST_F(BraveAdsConversionsTest, ConvertTheSameAdEventAgainAfterTabCloses) {
   // Arrange
-  test::MockTokenGenerator(/*count=*/2);
-
   const base::test::ScopedFeatureList scoped_feature_list(kConversionsFeature);
 
   test::MockTokenGenerator(/*count=*/2);
@@ -961,9 +952,9 @@ INSTANTIATE_TEST_SUITE_P(
 TEST_F(BraveAdsConversionsTest,
        ConvertTheSameClickedAdEventAgainAfterNavigatingToADifferentCampaign) {
   // Arrange
-  test::MockTokenGenerator(/*count=*/3);
-
   const base::test::ScopedFeatureList scoped_feature_list(kConversionsFeature);
+
+  test::MockTokenGenerator(/*count=*/3);
 
   const AdInfo ad_1 = test::BuildAd(mojom::AdType::kNotificationAd,
                                     /*use_random_uuids=*/true);
