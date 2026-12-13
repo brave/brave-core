@@ -247,6 +247,7 @@ export function MockContext(props: MockContextProps) {
         openThreadUuid={undefined}
         openThread={() => {}}
         closeThread={() => {}}
+        threadUuid={null}
         {...conversationProps}
         overrides={conversationOverrides}
       >

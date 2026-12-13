@@ -287,14 +287,12 @@ export function useProvideConversationContext(props: ConversationContextProps) {
       aiChat.api.metrics.onSendingPromptWithFullPage()
     }
 
-    const threadUuid = props.threadUuid ?? null
-
     if (selectedSkill) {
       api.conversationHandler.submitHumanConversationEntryWithSkill(
         stringifyContent(inputText),
         selectedSkill.id,
         pendingMessageFiles,
-        threadUuid,
+        props.threadUuid,
       )
     } else if (selectedActionType) {
       // The action's inline chip is a UI affordance only - the prompt is
@@ -306,13 +304,13 @@ export function useProvideConversationContext(props: ConversationContextProps) {
       api.conversationHandler.submitHumanConversationEntryWithAction(
         stringifyContent(actionInput),
         selectedActionType,
-        threadUuid,
+        props.threadUuid,
       )
     } else {
       api.conversationHandler.submitHumanConversationEntry(
         stringifyContent(inputText),
         pendingMessageFiles,
-        threadUuid,
+        props.threadUuid,
       )
     }
 
