@@ -8,8 +8,15 @@
 from collections import defaultdict
 
 import os
+import pathlib
 import posixpath
 import re
+import sys
+
+sys.path.append(
+    str(pathlib.Path(__file__).resolve().parents[4] / 'tools/grit/grit/extern')
+)
+
 import FP
 import lxml.etree  # pylint: disable=import-error
 
