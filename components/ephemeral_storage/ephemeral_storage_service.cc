@@ -76,7 +76,8 @@ void CleanupFirstPartyStorageAreaAndBrowsingHistory(
     EphemeralStorageServiceDelegate& delegate,
     const GURL& url,
     const content::StoragePartitionConfig& storage_partition_config) {
-  auto key = std::make_pair(std::string(url.host()), storage_partition_config);
+  const auto key =
+      TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config);
   delegate.CleanupFirstPartyStorageArea(key);
 
   const auto auto_shred_mode = delegate.GetAutoShredMode(url);

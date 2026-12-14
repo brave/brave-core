@@ -31,10 +31,8 @@ struct TLDEphemeralAreaKey {
   std::string storage_domain;
   // The origin representing `storage_domain`, nullopt for opaque origins.
   std::optional<url::Origin> origin;
+  // The storage partition configuration isolating this ephemeral area.
   content::StoragePartitionConfig storage_partition_config;
-
-  // Returns every origin whose StorageKey-aware storage belongs to this area
-  std::vector<url::Origin> GetAreaOrigins() const;
 
   friend bool operator==(const TLDEphemeralAreaKey&,
                          const TLDEphemeralAreaKey&) = default;

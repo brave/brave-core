@@ -60,12 +60,9 @@ TEST_F(TLDEphemeralAreaKeyTest, AreaOriginsResolveToStorageDomain) {
     EXPECT_EQ(key.storage_domain,
               net::URLToEphemeralStorageDomain(key.origin->GetURL()));
 
-    const auto area_origins = key.GetAreaOrigins();
     EXPECT_FALSE(area_origins.empty());
-    for (const auto& origin : area_origins) {
-      EXPECT_EQ(key.storage_domain,
-                net::URLToEphemeralStorageDomain(origin.GetURL()));
-    }
+    EXPECT_EQ(key.storage_domain,
+              net::URLToEphemeralStorageDomain(key.origin.GetURL()));
   }
 }
 
