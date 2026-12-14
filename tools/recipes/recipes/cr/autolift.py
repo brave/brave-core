@@ -47,7 +47,7 @@ _LIFT_ADVICE = {
     'reasons': [],
 }
 _NOTHING_PENDING = {'pending': 0, 'prompt': None, 'report': 'sync-tooling.md'}
-_COMPLETE = {'complete': True, 'summary': 'Lifted.', 'review': []}
+_COMPLETE = {'complete': True, 'summary': 'Lifted.'}
 
 
 @dataclass
@@ -747,8 +747,7 @@ def GenTests(api: TEST_DEPS):
         status='FAILURE',
     )
 
-    # A complete run exports its outcome, with the commits to review, and
-    # succeeds with its summary.
+    # A complete run exports its outcome, and succeeds with its summary.
     yield api.test(
         'complete',
         new_run(
@@ -758,17 +757,6 @@ def GenTests(api: TEST_DEPS):
                     {
                         'complete': True,
                         'summary': 'Lifted to 159.0.8131.1.',
-                        'review': [
-                            {
-                                'branch': 'cr159',
-                                'commit': {
-                                    'sha': 'a' * 40,
-                                    'subject': '[cr159] Fix the build',
-                                },
-                                'url': 'https://github.com/brave/brave-core/'
-                                f'commit/{"a" * 40}',
-                            }
-                        ],
                     }
                 ),
             ),
@@ -783,7 +771,7 @@ def GenTests(api: TEST_DEPS):
                 'outcome',
                 lambda check, value: check(
                     value['complete']
-                    and value['review'][0]['branch'] == 'cr159'
+                    and value['summary'] == 'Lifted to 159.0.8131.1.'
                 ),
             ),
             api.post_process(
@@ -805,7 +793,6 @@ def GenTests(api: TEST_DEPS):
                     {
                         'complete': False,
                         'summary': 'The base is broken.',
-                        'review': [],
                     }
                 ),
             ),
