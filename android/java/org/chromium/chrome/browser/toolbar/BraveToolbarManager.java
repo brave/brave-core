@@ -71,6 +71,7 @@ import org.chromium.chrome.browser.tab.TabObscuringHandler;
 import org.chromium.chrome.browser.tab_group_sync.TabGroupSyncServiceFactory;
 import org.chromium.chrome.browser.tab_ui.TabContentManager;
 import org.chromium.chrome.browser.tab_ui.TabModelDotInfo;
+import org.chromium.chrome.browser.tab_ui.TabSwitcherUtils.HubShowReason;
 import org.chromium.chrome.browser.tab_ui.undo_tab_close_snackbar.UndoBarThrottle;
 import org.chromium.chrome.browser.tabmodel.IncognitoStateProvider;
 import org.chromium.chrome.browser.tabmodel.TabCreatorManager;
@@ -183,7 +184,7 @@ public class BraveToolbarManager extends ToolbarManager
     private final BrowserControlsSizer mBrowserControlsSizer;
     private final DataSharingTabManager mDataSharingTabManager;
     private final MonotonicObservableSupplier<TabModelSelector> mTabModelSelectorSupplier;
-    private Runnable mOpenGridTabSwitcherHandler;
+    private Callback<@HubShowReason Integer> mOpenGridTabSwitcherHandler;
     private final MonotonicObservableSupplier<TabBookmarker> mTabBookmarkerSupplier;
     private final Supplier<ShareDelegate> mShareDelegateSupplier;
     private final @Nullable ActionRegistry mBraveActionRegistry;
@@ -531,7 +532,8 @@ public class BraveToolbarManager extends ToolbarManager
                     mActivity,
                     mCompositorViewHolder.getResourceManager(),
                     mCompositorViewHolder.getLayoutManager(),
-                    /*tabSwitcherListener*/ v -> mOpenGridTabSwitcherHandler.run(),
+                    /*tabSwitcherListener*/ v ->
+                            mOpenGridTabSwitcherHandler.onResult(HubShowReason.BOTTOM_BAR_BUTTON),
                     /*newTabClickListener*/ wrappedNewTabClickHandler,
                     mWindowAndroid,
                     mTabModelSelector,
@@ -575,7 +577,7 @@ public class BraveToolbarManager extends ToolbarManager
     public void initializeWithNative(
             LayoutManagerImpl layoutManager,
             @Nullable StripLayoutHelperManager stripLayoutHelperManager,
-            @Nullable Runnable openGridTabSwitcherHandler,
+            @Nullable Callback<@HubShowReason Integer> openGridTabSwitcherHandler,
             @Nullable OnClickListener bookmarkClickHandler,
             @Nullable OnClickListener customTabsBackClickHandler,
             @Nullable NonNullObservableSupplier<Integer> archivedTabCountSupplier,
