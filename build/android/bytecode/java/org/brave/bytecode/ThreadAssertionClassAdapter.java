@@ -5,7 +5,7 @@
 
 package org.brave.bytecode;
 
-import static org.objectweb.asm.Opcodes.ASM7;
+import static org.objectweb.asm.Opcodes.ASM9;
 import static org.objectweb.asm.Opcodes.INVOKESTATIC;
 
 import org.objectweb.asm.AnnotationVisitor;
@@ -28,7 +28,7 @@ class ThreadAssertionClassAdapter extends ClassVisitor {
             "Landroid/support/annotation/WorkerThread;";
 
     ThreadAssertionClassAdapter(ClassVisitor visitor) {
-        super(ASM7, visitor);
+        super(ASM9, visitor);
     }
 
     @Override
@@ -42,7 +42,7 @@ class ThreadAssertionClassAdapter extends ClassVisitor {
         String mAssertMethodName = "";
 
         AddAssertMethodVisitor(MethodVisitor mv) {
-            super(ASM7, mv);
+            super(ASM9, mv);
         }
 
         /**
