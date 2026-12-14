@@ -624,16 +624,6 @@ void AdsTabHelper::DidStartNavigation(
       navigation_handle->GetRestoreType() == content::RestoreType::kRestored;
 
   is_new_navigation_ = IsNewNavigation(navigation_handle);
-
-  // For the page being left. Must run before `ResetNavigationState()` clears
-  // the fields the `IsSameDocument()` and `GetLastCommittedURL()` check needs.
-  if (!(navigation_handle->IsSameDocument() &&
-        navigation_handle->GetURL() == web_contents()->GetLastCommittedURL())) {
-    ads_service_->NotifyOrderExtractionWillNotResolve(
-        /*tab_id=*/session_id_.id());
-  }
-
-  ResetNavigationState();
 }
 
 // This method is called when a navigation in the main frame or a subframe has
@@ -649,6 +639,17 @@ void AdsTabHelper::DidFinishNavigation(
       !navigation_handle->HasCommitted()) {
     return;
   }
+
+  // For the page being left; deferred until commit so an uncommitted navigation
+  // never discards a still-pending extraction for that page.
+  if (redirect_chain_.empty() ||
+      !(navigation_handle->IsSameDocument() &&
+        navigation_handle->GetURL() == redirect_chain_.back())) {
+    ads_service_->NotifyOrderExtractionWillNotResolve(
+        /*tab_id=*/session_id_.id());
+  }
+
+  ResetNavigationState();
 
   redirect_chain_ = navigation_handle->GetRedirectChain();
 

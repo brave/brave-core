@@ -1220,6 +1220,31 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
   run_loop.Run();
 }
 
+IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
+                       DoesNotAbandonExtractionForAnUncommittedNavigation) {
+  // Arrange
+  NavigateToRelativeURL(kMultiPageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+
+  content::WebContents* const web_contents = GetActiveWebContents();
+  ASSERT_TRUE(web_contents);
+  const GURL cancelled_url =
+      RedirectChainExpectation(kSinglePageApplicationWebpage).back();
+  content::TestNavigationManager navigation_manager(web_contents,
+                                                    cancelled_url);
+
+  // Act & Assert
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionWillNotResolve)
+      .Times(0);
+  web_contents->GetController().LoadURL(cancelled_url, content::Referrer(),
+                                        ui::PAGE_TRANSITION_LINK,
+                                        /*extra_headers=*/std::string());
+  ASSERT_TRUE(navigation_manager.WaitForRequestStart());
+  web_contents->Stop();
+  ASSERT_TRUE(navigation_manager.WaitForNavigationFinished());
+  ::testing::Mock::VerifyAndClearExpectations(&GetAdsServiceMock());
+}
+
 IN_PROC_BROWSER_TEST_F(
     BraveAdsTabHelperTest,
     DoesNotNotifyOrderResolvedForFetchStillInFlightAfterNavigation) {
