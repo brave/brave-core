@@ -9,7 +9,7 @@ import static org.objectweb.asm.Opcodes.ACC_FINAL;
 import static org.objectweb.asm.Opcodes.ACC_PRIVATE;
 import static org.objectweb.asm.Opcodes.ACC_PROTECTED;
 import static org.objectweb.asm.Opcodes.ACC_PUBLIC;
-import static org.objectweb.asm.Opcodes.ASM7;
+import static org.objectweb.asm.Opcodes.ASM9;
 import static org.objectweb.asm.Opcodes.INVOKESPECIAL;
 import static org.objectweb.asm.Opcodes.INVOKEVIRTUAL;
 import static org.objectweb.asm.Opcodes.NEW;
@@ -62,7 +62,7 @@ class BraveClassVisitor extends ClassVisitor {
         private final Method mMethod;
 
         public BraveMethodVisitor(Method method, MethodVisitor mv) {
-            super(ASM7, mv);
+            super(ASM9, mv);
             this.mMethod = method;
         }
 
@@ -124,7 +124,7 @@ class BraveClassVisitor extends ClassVisitor {
     private final ArrayList<String> mMakeNonFinalClasses = new ArrayList<String>();
 
     public BraveClassVisitor(ClassVisitor visitor) {
-        super(ASM7, null);
+        super(ASM9, null);
         mTarget = visitor;
     }
 
