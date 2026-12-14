@@ -81,10 +81,6 @@ std::optional<HelperClient::Transport> HelperClient::ConnectToHelperServer(
   options.server_name = server_name;
 #if BUILDFLAG(IS_WIN)
   options.pipe_name_type = kHelperPipeNameType;
-  // Mojo refuses a server at a lower integrity level than the agent's, and the
-  // client then treats it as unreachable. A same-user squatter passes this;
-  // the privileged-account check in ClientBase is what rejects it.
-  options.verify_server_privilege = true;
 #endif  // BUILDFLAG(IS_WIN)
   return ConnectToServer(
       options, ServerProcessIdentity::AccountScope::kPrivilegedAccount);
