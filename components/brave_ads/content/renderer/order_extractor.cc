@@ -48,7 +48,8 @@ void OrderExtractor::ExtractOrder(
   mojom::ExtractedOrderInfoPtr mojom_extracted_order =
       mojom::ExtractedOrderInfo::New();
   mojom_extracted_order->id =
-      MaybeExtractOrderId(web_document, text_nodes, *mojom_order_patterns);
+      MaybeExtractOrderId(web_document, text_nodes, *mojom_order_patterns,
+                          /*include_aria_hidden_elements=*/false);
   std::optional<OrderValueMatchInfo> match =
       MaybeExtractOrderValue(web_document, text_nodes, *mojom_order_patterns);
 
@@ -58,9 +59,9 @@ void OrderExtractor::ExtractOrder(
     const std::vector<blink::WebNode> aria_hidden_inclusive_text_nodes =
         CollectTextNodes(web_document, /*include_aria_hidden_elements=*/true);
     if (!mojom_extracted_order->id) {
-      mojom_extracted_order->id =
-          MaybeExtractOrderId(web_document, aria_hidden_inclusive_text_nodes,
-                              *mojom_order_patterns);
+      mojom_extracted_order->id = MaybeExtractOrderId(
+          web_document, aria_hidden_inclusive_text_nodes, *mojom_order_patterns,
+          /*include_aria_hidden_elements=*/true);
     }
     if (!match) {
       match =

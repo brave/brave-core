@@ -945,6 +945,28 @@ TEST_F(BraveAdsOrderExtractorRenderViewTest,
 }
 
 TEST_F(BraveAdsOrderExtractorRenderViewTest,
+       ExtractsIdFromAriaHiddenNestedElementsViaCombinedTextFallback) {
+  // Arrange: the id regex never matches a single text node, so this can only
+  // resolve through the combined multi-element text fallback.
+  LoadHTML(R"HTML(
+    <div aria-hidden="true">
+      <span>Order Number: </span><span>ABC123456</span>
+    </div>)HTML");
+
+  mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
+  mojom_order_patterns->id_regexes = {R"RE2(Order Number: (\w+))RE2"};
+
+  // Act
+  const mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+      ExtractOrder(std::move(mojom_order_patterns));
+  ASSERT_TRUE(mojom_extracted_order);
+
+  // Assert
+  ASSERT_TRUE(mojom_extracted_order->id);
+  EXPECT_EQ("ABC123456", *mojom_extracted_order->id);
+}
+
+TEST_F(BraveAdsOrderExtractorRenderViewTest,
        DoesNotOverrideVisibleIdWithAriaHiddenDuplicate) {
   // Arrange
   LoadHTML(R"HTML(
