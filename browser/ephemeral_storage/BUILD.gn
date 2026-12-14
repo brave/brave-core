@@ -45,10 +45,12 @@ source_set("ephemeral_storage") {
   ]
 
   if (is_android) {
+    sources += [ "android/ephemeral_storage_android_utils.cc" ]
     public_deps += [
       "//chrome/browser/android:tabs_public",
       "//chrome/browser/ui/android/tab_model",
     ]
+    deps += [ "//brave/browser/ephemeral_storage/android:jni_headers" ]
   } else {
     deps += [
       "//brave/browser/ui/tabs:tabs_public",

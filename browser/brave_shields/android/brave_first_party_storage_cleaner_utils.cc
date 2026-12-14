@@ -16,8 +16,6 @@
 #include "content/public/browser/security_principal.h"
 #include "content/public/browser/site_instance.h"
 #include "content/public/browser/web_contents.h"
-#include "net/base/url_util.h"
-#include "url/gurl.h"
 
 namespace brave_shields {
 
@@ -71,27 +69,6 @@ JNI_BraveFirstPartyStorageCleanerUtils_TriggerCurrentAppStateNotification(
   }
 
   ephemeral_storage_service->TriggerCurrentAppStateNotification();
-}
-
-static jboolean JNI_BraveFirstPartyStorageCleanerUtils_IsScheduledForCleanup(
-    JNIEnv* env,
-    const base::android::JavaRef<jobject>& j_profile,
-    const base::android::JavaRef<jstring>& j_url) {
-  CHECK(env);
-  Profile* profile = Profile::FromJavaObject(j_profile);
-  if (!profile) {
-    return false;
-  }
-
-  auto* ephemeral_storage_service =
-      EphemeralStorageServiceFactory::GetForContext(profile);
-  if (!ephemeral_storage_service) {
-    return false;
-  }
-
-  const GURL url(base::android::ConvertJavaStringToUTF8(env, j_url));
-  return ephemeral_storage_service->IsScheduledForCleanup(
-      net::URLToEphemeralStorageDomain(url));
 }
 
 }  // namespace brave_shields

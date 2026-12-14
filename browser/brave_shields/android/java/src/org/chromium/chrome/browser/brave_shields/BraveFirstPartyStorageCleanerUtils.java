@@ -25,16 +25,10 @@ public class BraveFirstPartyStorageCleanerUtils {
         BraveFirstPartyStorageCleanerUtilsJni.get().triggerCurrentAppStateNotification(profile);
     }
 
-    public static boolean isScheduledForCleanup(Profile profile, String url) {
-        return BraveFirstPartyStorageCleanerUtilsJni.get().isScheduledForCleanup(profile, url);
-    }
-
     @NativeMethods
     interface Natives {
         void cleanupTLDFirstPartyStorage(Tab tab);
 
         void triggerCurrentAppStateNotification(Profile profile);
-
-        boolean isScheduledForCleanup(Profile profile, String url);
     }
 }

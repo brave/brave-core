@@ -6,7 +6,7 @@
 package org.chromium.chrome.browser.tabmodel;
 
 import org.chromium.build.annotations.NullMarked;
-import org.chromium.chrome.browser.brave_shields.BraveFirstPartyStorageCleanerUtils;
+import org.chromium.chrome.browser.ephemeral_storage.EphemeralStorageAndroidUtils;
 import org.chromium.chrome.browser.profiles.Profile;
 
 /** Brave-specific tab restore helpers. */
@@ -15,15 +15,15 @@ public class BraveTabPersistentStoreUtils {
     private BraveTabPersistentStoreUtils() {}
 
     /**
-     * Returns whether the tab being restored for {@code url} should be skipped because its
-     * domain is already scheduled for Forgetful Browsing (ephemeral storage) cleanup, matching
-     * desktop's startup tab-restore behavior.
+     * Returns whether the tab being restored for {@code url} should be skipped because its domain
+     * is already scheduled for Forgetful Browsing (ephemeral storage) cleanup, matching desktop's
+     * startup tab-restore behavior.
      */
     public static boolean shouldSkipRestoringTab(TabModel model, String url) {
         Profile profile = model.getProfile();
         if (profile == null) {
             return false;
         }
-        return BraveFirstPartyStorageCleanerUtils.isScheduledForCleanup(profile, url);
+        return EphemeralStorageAndroidUtils.isScheduledForCleanup(profile, url);
     }
 }
