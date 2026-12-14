@@ -21,6 +21,7 @@
 #include "base/numerics/byte_conversions.h"
 #include "base/scoped_observation.h"
 #include "base/strings/string_view_util.h"
+#include "base/task/sequenced_task_runner.h"
 #include "base/task/thread_pool/thread_pool_instance.h"
 #include "base/test/bind.h"
 #include "base/test/run_until.h"
@@ -196,6 +197,15 @@ class CustomProfileImageTest : public testing::Test {
       return !earlier_entry->GetLastDownloadedGAIAPictureUrlWithSize().empty();
     }));
   }
+  // Runs the file tasks posted so far, and then the replies they posted.
+  // Cancelled replies leave nothing else to wait for.
+  void FlushFileTasks() {
+    base::ThreadPoolInstance::Get()->FlushForTesting();
+    base::test::TestFuture<void> replies_ran;
+    base::SequencedTaskRunner::GetCurrentDefault()->PostTask(
+        FROM_HERE, replies_ran.GetCallback());
+    EXPECT_TRUE(replies_ran.Wait());
+  }
 
   base::test::ScopedFeatureList features_;
   content::BrowserTaskEnvironment task_environment_;
@@ -295,9 +305,10 @@ TEST_F(CustomProfileImageTest, RemovalRunsAfterPendingWrite) {
   const std::string previous_url = Url();
   ASSERT_EQ(Replace(Bitmap(SK_ColorRED)), Result::kSuccess);
   ASSERT_EQ(Remove(), Result::kSuccess);
-  // The write finishes before the deletion, on the same sequence.
-  ASSERT_NO_FATAL_FAILURE(WaitForWrite(previous_url));
-  base::ThreadPoolInstance::Get()->FlushForTesting();
+  // The deletion runs after the write, on the same sequence, and cancels the
+  // write's reply, so its URL is never recorded.
+  FlushFileTasks();
+  EXPECT_EQ(Url(), previous_url);
   EXPECT_FALSE(base::PathExists(ImagePath()));
   EXPECT_FALSE(HasSavedImage(entry()));
   EXPECT_FALSE(IsSelected(entry()));
@@ -307,9 +318,9 @@ TEST_F(CustomProfileImageTest, RemovingDuringLoadThenAgainIsSafe) {
   ASSERT_NO_FATAL_FAILURE(SaveInEarlierSession());
   entry().GetGAIAPicture();
   ASSERT_EQ(Remove(), Result::kSuccess);
-  // The read finishes after the removal and caches the old image.
-  ASSERT_TRUE(
-      base::test::RunUntil([&] { return entry().IsGAIAPictureLoaded(); }));
+  // The removal cancels the read, which then caches nothing.
+  FlushFileTasks();
+  EXPECT_FALSE(entry().IsGAIAPictureLoaded());
   ASSERT_EQ(Remove(), Result::kSuccess);
   EXPECT_FALSE(HasSavedImage(entry()));
   EXPECT_FALSE(IsSelected(entry()));
@@ -460,9 +471,10 @@ TEST_F(CustomProfileImageTest, NewProfileAtSamePathHasNoImage) {
   params.profile_path = path_;
   params.profile_name = u"Reused";
   storage().AddProfile(std::move(params));
-  // Upstream finishes the old write and records its URL on whichever entry
-  // now has the path. No file is recorded for that entry, so nothing shows.
-  ASSERT_NO_FATAL_FAILURE(WaitForWrite(std::string()));
+  // The removal cancels the old write's reply, so the new entry records
+  // neither its URL nor its file.
+  FlushFileTasks();
+  EXPECT_EQ(Url(), std::string());
   EXPECT_FALSE(HasSavedImage(entry()));
   EXPECT_FALSE(IsSelected(entry()));
   EXPECT_FALSE(entry().GetGAIAPicture());
