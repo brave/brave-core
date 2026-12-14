@@ -1193,8 +1193,8 @@ presubmit is addressed, run:
 vpython3 tools/cr/autolift/autolift.py next-tracker <bump range>
 ```
 
-It lists each newer tracker's `###` items, and a `##` section's bullets before
-its first `###`, Tooling TODOs aside, that concern the bump, with the matching
+It lists each newer tracker's items, and a `##` section's bullets before its
+first heading, Tooling TODOs aside, that concern the bump, with the matching
 bullet (`in:`) and why:
 
 - `cites`: the item cites the main commit of a cherry-pick in the bump, through
@@ -1220,8 +1220,9 @@ that changed a file the item names, when it doesn't. For each item of notice:
   Pick a `candidate` only once `git show --stat` shows it does what the item's
   ticked task says; none may.
 - If it isn't fixed, partly or at all, add what's left to
-  `tools/cr/codehealth/M<N>.md`, citing the cherry-pick's hash, and commit it as
-  `Version CodeHealth tracker`. Don't fix it.
+  `tools/cr/codehealth/M<N>.md` as a new item (see `codehealth/SKILL.md`),
+  citing the cherry-pick's hash, and commit it as `Version CodeHealth tracker`.
+  Don't fix it.
 - List it in the report, with what was done.
 
 ### 10. Update this document
