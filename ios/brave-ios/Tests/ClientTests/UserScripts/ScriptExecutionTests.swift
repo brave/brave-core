@@ -576,8 +576,8 @@ extension UserScriptType.ContentCosmeticSetup {
     let tab = FakeTabState()
     tab.browserData = TabBrowserData(tab: tab)
     tab.currentPageData = PageData(mainFrameURL: mainFrameURL)
+    tab.lastCommittedURL = mainFrameURL
     let tabHelper = CosmeticFilteringTabHelper(tab: tab)
-    tabHelper.setMainFrameURLForTesting(mainFrameURL)
     tabHelper.cacheSelectors(
       for: mainFrameURL,
       standardSelectors: cachedStandardSelectors,

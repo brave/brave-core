@@ -194,7 +194,7 @@ class QuickViewController: UIViewController {
 
   private func updateViewModel() {
     // update shield button status
-    refreshShieldStatus(url: currentTab?.visibleURL ?? url)
+    refreshShieldStatus(url: currentTab?.lastCommittedURL ?? url)
     // update action buttons
     toolbarViewModel.onActionButton = { [weak self] button in
       switch button {
@@ -538,7 +538,7 @@ class QuickViewController: UIViewController {
   }
 
   private func changedShieldSettings() {
-    let currentDomain = currentTab?.visibleURL?.baseDomain
+    let currentDomain = currentTab?.lastCommittedURL?.baseDomain
     let browsers = UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
       .compactMap({ $0.browserViewController })
 
@@ -547,7 +547,7 @@ class QuickViewController: UIViewController {
     browsers.forEach { browser in
       browser.topToolbar.refreshShieldsStatus()
       browser.tabManager.allTabs.forEach {
-        if $0.visibleURL?.baseDomain == currentDomain {
+        if $0.lastCommittedURL?.baseDomain == currentDomain {
           $0.reload()
           $0.cosmeticFilteringTabHelper?.resetSelectorsCache()
         }
@@ -555,7 +555,7 @@ class QuickViewController: UIViewController {
     }
 
     // Update shield status, reload the this tab, reset selectors cache in quickview mode
-    refreshShieldStatus(url: currentTab?.visibleURL ?? url)
+    refreshShieldStatus(url: currentTab?.lastCommittedURL ?? url)
     currentTab?.reload()
     currentTab?.cosmeticFilteringTabHelper?.resetSelectorsCache()
   }
@@ -912,14 +912,14 @@ extension QuickViewController: TabObserver {
     Task { [weak self, weak tab] in
       guard let self, let tab else { return }
       guard tab.httpsUpgradeHelper?.pendingUpgrade == nil, !tab.isLoading,
-        InternalURL(tab.visibleURL ?? failedURL) == nil
+        InternalURL(tab.lastCommittedURL ?? failedURL) == nil
       else { return }
       self.handleUnsupportedRequest(URLRequest(url: failedURL), tab.isPrivate)
     }
   }
 
   func tabDidUpdateURL(_ tab: some TabState) {
-    refreshShieldStatus(url: tab.visibleURL ?? url)
+    refreshShieldStatus(url: tab.lastCommittedURL ?? url)
     if tab.visibleURL?.isInternalURL(for: .readermode) != true {
       hideReaderModeBar()
     }
