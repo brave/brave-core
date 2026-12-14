@@ -9,11 +9,14 @@
 
 #include <array>
 #include <ranges>
+#include <utility>
+#include <vector>
 
 #include "base/check.h"
 #include "base/functional/callback_helpers.h"
 #include "base/memory/raw_ptr.h"
 #include "base/notreached.h"
+#include "base/test/bind.h"
 #include "base/test/run_until.h"
 #include "base/test/test_future.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
@@ -285,6 +288,48 @@ IN_PROC_BROWSER_TEST_F(PermissionManagerBrowserTest, RequestPermissions) {
                 setting);
     }
   }
+}
+
+// Request callbacks run inside `AcceptDenyCancel()`. A decision they start must
+// not finalize the requests that it is still iterating.
+IN_PROC_BROWSER_TEST_F(PermissionManagerBrowserTest,
+                       AcceptOrCancelIgnoresNestedDecision) {
+  const GURL& url = https_server()->GetURL("a.test", "/empty.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
+
+  auto* permission_request_manager = GetPermissionRequestManager();
+  const auto accounts = MakeTestAccounts(brave_wallet::mojom::CoinType::ETH);
+  PermissionRequestManagerObserver observer(permission_request_manager);
+
+  bool callback_ran_during_decision = false;
+  size_t requests_after_nested_cancel = 0;
+  TestFuture<std::vector<brave_wallet::mojom::AccountIdPtr>> future;
+  BraveWalletPermissionContext::RequestWalletPermissions(
+      accounts, url::Origin::Create(url), web_contents()->GetPrimaryMainFrame(),
+      base::BindLambdaForTesting(
+          [&](std::vector<brave_wallet::mojom::AccountIdPtr> granted) {
+            callback_ran_during_decision =
+                permission_request_manager->IsRequestInProgress();
+            if (callback_ran_during_decision) {
+              BraveWalletPermissionContext::Cancel(web_contents());
+              requests_after_nested_cancel =
+                  permission_request_manager->Requests().size();
+            }
+            future.SetValue(std::move(granted));
+          }));
+  ASSERT_TRUE(base::test::RunUntil([&] { return observer.IsShowingBubble(); }));
+
+  BraveWalletPermissionContext::AcceptOrCancel(
+      accounts[1], brave_wallet::mojom::PermissionLifetimeOption::kForever,
+      web_contents());
+
+  auto granted_accounts = future.Take();
+  ASSERT_TRUE(callback_ran_during_decision);
+  EXPECT_EQ(requests_after_nested_cancel, accounts.size());
+  ASSERT_EQ(granted_accounts.size(), 1u);
+  EXPECT_EQ(granted_accounts[0], accounts[1]);
+  EXPECT_TRUE(observer.IsRequestsFinalized());
+  EXPECT_FALSE(observer.IsShowingBubble());
 }
 
 IN_PROC_BROWSER_TEST_F(PermissionManagerBrowserTest,
