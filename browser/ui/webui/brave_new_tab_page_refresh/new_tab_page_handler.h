@@ -185,6 +185,8 @@ class NewTabPageHandler : public mojom::NewTabPageHandler {
   void SetShowShieldsStats(bool show_shields_stats,
                            SetShowShieldsStatsCallback callback) override;
   void GetShieldsStats(GetShieldsStatsCallback callback) override;
+  void GetShowRecapPromo(GetShowRecapPromoCallback callback) override;
+  void DismissRecapPromo(DismissRecapPromoCallback callback) override;
 #if BUILDFLAG(ENABLE_BRAVE_TALK)
   void GetShowTalkWidget(GetShowTalkWidgetCallback callback) override;
   void SetShowTalkWidget(bool show_talk_widget,

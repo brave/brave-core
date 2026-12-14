@@ -65,6 +65,8 @@ inline constexpr char kNewTabPageShowClock[] = "brave.new_tab_page.show_clock";
 inline constexpr char kNewTabPageClockFormat[] =
     "brave.new_tab_page.clock_format";
 inline constexpr char kNewTabPageShowStats[] = "brave.new_tab_page.show_stats";
+inline constexpr char kNewTabPageRecapPromoDismissedVersion[] =
+    "brave.new_tab_page.recap_promo_dismissed_version";
 inline constexpr char kNewTabPageShowRewards[] =
     "brave.new_tab_page.show_rewards";
 inline constexpr char kNewTabPageShowBraveVPN[] =

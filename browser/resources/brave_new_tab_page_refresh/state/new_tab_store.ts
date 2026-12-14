@@ -18,6 +18,8 @@ export interface NewTabState {
   clockFormat: ClockFormat
   showShieldsStats: boolean
   shieldsStats: ShieldsStats | null
+  showRecapPromo: boolean
+  recapFeatureEnabled: boolean
   showTalkWidget: boolean
   talkFeatureEnabled: boolean
   newsFeatureEnabled: boolean
@@ -35,6 +37,8 @@ export function defaultNewTabStore(): NewTabStore {
     clockFormat: ClockFormat.kAuto,
     showShieldsStats: false,
     shieldsStats: null,
+    showRecapPromo: false,
+    recapFeatureEnabled: false,
     showTalkWidget: false,
     talkFeatureEnabled: false,
     newsFeatureEnabled: false,
@@ -44,6 +48,7 @@ export function defaultNewTabStore(): NewTabStore {
       setShowClock(showClock) {},
       setClockFormat(format) {},
       setShowShieldsStats(showShieldsStats) {},
+      dismissRecapPromo() {},
       setShowTalkWidget(showTalkWidget) {},
     },
   })
@@ -53,5 +58,6 @@ export interface NewTabActions {
   setShowClock: (showClock: boolean) => void
   setClockFormat: (format: ClockFormat) => void
   setShowShieldsStats: (showShieldsStats: boolean) => void
+  dismissRecapPromo: () => void
   setShowTalkWidget: (showTalkWidget: boolean) => void
 }

@@ -9,6 +9,7 @@
 #include <utility>
 
 #include "base/check.h"
+#include "base/feature_list.h"
 #include "base/functional/callback_helpers.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/types/to_address.h"
@@ -20,6 +21,7 @@
 #include "brave/browser/ui/webui/brave_new_tab_page_refresh/vpn_facade.h"
 #include "brave/components/brave_ads/buildflags/buildflags.h"
 #include "brave/components/brave_perf_predictor/common/pref_names.h"
+#include "brave/components/brave_recap/common/features.h"
 #include "brave/components/brave_search/common/brave_search_utils.h"
 #include "brave/components/brave_search_conversion/pref_names.h"
 #include "brave/components/brave_shields/core/common/pref_names.h"
@@ -61,6 +63,9 @@
 namespace brave_new_tab_page_refresh {
 
 namespace {
+
+constexpr int kCurrentRecapPromoVersion = 1;
+constexpr uint64_t kMinBlockedForRecapPromo = 100;
 
 bool IsSponsoredAdsEnabled(const PrefService& pref_service) {
 #if BUILDFLAG(ENABLE_BRAVE_ADS)
@@ -597,6 +602,34 @@ void NewTabPageHandler::GetShieldsStats(GetShieldsStatsCallback callback) {
   stats->bandwidth_saved_bytes = pref_service_->GetUint64(
       brave_perf_predictor::prefs::kBandwidthSavedBytes);
   std::move(callback).Run(std::move(stats));
+}
+
+void NewTabPageHandler::GetShowRecapPromo(GetShowRecapPromoCallback callback) {
+  auto should_show = [&] {
+    if (!base::FeatureList::IsEnabled(brave_recap::features::kBraveRecap)) {
+      return false;
+    }
+    int last_dismissed =
+        pref_service_->GetInteger(kNewTabPageRecapPromoDismissedVersion);
+    if (last_dismissed >= kCurrentRecapPromoVersion) {
+      return false;
+    }
+    uint64_t ads_blocked =
+        pref_service_->GetUint64(brave_shields::prefs::kAdsBlocked) +
+        pref_service_->GetUint64(brave_shields::prefs::kTrackersBlocked);
+    if (ads_blocked < kMinBlockedForRecapPromo) {
+      return false;
+    }
+    return true;
+  };
+
+  std::move(callback).Run(should_show());
+}
+
+void NewTabPageHandler::DismissRecapPromo(DismissRecapPromoCallback callback) {
+  pref_service_->SetInteger(kNewTabPageRecapPromoDismissedVersion,
+                            kCurrentRecapPromoVersion);
+  std::move(callback).Run();
 }
 
 #if BUILDFLAG(ENABLE_BRAVE_TALK)

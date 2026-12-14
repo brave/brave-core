@@ -64,6 +64,7 @@ UpdateObserver::UpdateObserver(PrefService& pref_service,
   AddPrefListener(kNewTabPageClockFormat, Source::kClock);
 
   AddPrefListener(kNewTabPageShowStats, Source::kShieldsStats);
+  AddPrefListener(kNewTabPageRecapPromoDismissedVersion, Source::kShieldsStats);
   AddPrefListener(brave_shields::prefs::kAdsBlocked, Source::kShieldsStats);
   AddPrefListener(brave_shields::prefs::kTrackersBlocked,
                   Source::kShieldsStats);

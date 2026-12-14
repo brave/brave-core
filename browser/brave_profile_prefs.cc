@@ -504,6 +504,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
   registry->RegisterBooleanPref(kNewTabPageShowClock, false);
   registry->RegisterStringPref(kNewTabPageClockFormat, "");
   registry->RegisterBooleanPref(kNewTabPageShowStats, true);
+  registry->RegisterIntegerPref(kNewTabPageRecapPromoDismissedVersion, 0);
   registry->RegisterBooleanPref(kNewTabPageShowRewards, true);
 
 #if BUILDFLAG(ENABLE_BRAVE_TALK)
