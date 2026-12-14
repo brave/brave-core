@@ -7,7 +7,6 @@ syntax = "proto3";
 
 package recipes.browser.cr.autolift_gerrit_upload;
 
-import "recipes/browser/cr/autolift.proto";
 import "recipes/browser/cr/commit.proto";
 
 message InputProperties {
@@ -18,9 +17,10 @@ message InputProperties {
   // autolift dry run.
   bool dry_run = 2;
 
-  // The `outcome` the `cr/autolift` run exported. Not used: the upload finds
-  // the CLs with something to review from Gerrit's own patch set kinds.
-  recipes.browser.cr.autolift.Outcome outcome = 3;
+  // Was the `cr/autolift` run's `outcome`, which the upload no longer needs:
+  // it finds the CLs with something to review from Gerrit's own patch set
+  // kinds.
+  reserved 3;
 }
 
 // A commit to review, as the CL patch set it became.
