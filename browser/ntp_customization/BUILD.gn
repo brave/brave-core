@@ -5,19 +5,10 @@
 
 import("//build/config/android/rules.gni")
 
-# Brave overrides for
-# NtpCustomizationUtils.isNtpThemeCustomizationEnabledByPolicy and
-# NtpCustomizationPromoManager.canShowCustomizationIph (bytecode redirects calls
-# to these). Depends only on the minimum needed to avoid circular deps with
-# //chrome/browser/ntp_customization:java.
+# Brave override for
+# NtpCustomizationUtils.isNtpThemeCustomizationEnabledByPolicy (bytecode
+# redirects calls to it). Kept apart from
+# //chrome/browser/ntp_customization:java to avoid circular deps.
 android_library("java") {
-  sources = [
-    "java/src/org/chromium/chrome/browser/ntp_customization/BraveNtpCustomizationUtils.java",
-    "java/src/org/chromium/chrome/browser/ntp_customization/theme/BraveNtpCustomizationPromoManager.java",
-  ]
-
-  deps = [
-    "//chrome/browser/tab:java",
-    "//ui/android:ui_java",
-  ]
+  sources = [ "java/src/org/chromium/chrome/browser/ntp_customization/BraveNtpCustomizationUtils.java" ]
 }
