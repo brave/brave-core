@@ -1112,7 +1112,6 @@ export class Config {
     }
     const pythonPaths = [
       ['brave', 'script'],
-      ['tools', 'grit', 'grit', 'extern'],
       ['brave', 'vendor', 'requests'],
       ['build'],
     ]
