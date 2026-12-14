@@ -48,6 +48,8 @@ import org.chromium.brave.browser.customize_menu.MenuItemData;
 import org.chromium.chrome.browser.BraveRewardsPolicy;
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.flags.ChromeSwitches;
+import org.chromium.chrome.browser.incognito.reauth.IncognitoReauthManager;
+import org.chromium.chrome.browser.incognito.reauth.IncognitoReauthSettingUtils;
 import org.chromium.chrome.browser.tracing.settings.DeveloperSettings;
 import org.chromium.chrome.browser.widget.quickactionsearchandbookmark.utils.BraveSearchWidgetUtils;
 import org.chromium.chrome.test.ChromeJUnit4ClassRunner;
@@ -95,6 +97,12 @@ public class BraveSettingsSearchTest {
     @Feature({"Preferences"})
     @EnableFeatures(BraveFeatureList.BRAVE_PLAYLIST)
     public void testBraveMainSettingsAreSearchable() {
+        // Browser Lock is only indexed when reachable; see
+        // testBrowserLockNotSearchable_FeatureUnavailable /
+        // testBrowserLockNotSearchable_NoDeviceScreenLock for the counterpart.
+        IncognitoReauthManager.setIsIncognitoReauthFeatureAvailableForTesting(true);
+        IncognitoReauthSettingUtils.setIsDeviceScreenLockEnabledForTesting(true);
+
         mSettingsActivityTestRule.startSettingsActivity();
 
         // Features section
@@ -129,6 +137,28 @@ public class BraveSettingsSearchTest {
 
         clearAndTypeIntoSearch("Home screen widget");
         assertSearchResult("Home screen widget");
+
+        clearAndTypeIntoSearch("Browser lock");
+        assertSearchResult("Browser lock");
+
+        // Browser lock's own sub-items, indexed from brave_browser_lock_preferences.xml. Per
+        // SettingsIndexData#resolveIndex, a nested entry's header is the *title* of the top-level
+        // MainSettings entry leading to it (i.e. "Browser lock" itself), not that entry's own
+        // "General" section, and not the sub-item's local PreferenceCategory title.
+        //
+        // assertOneOfSearchResultsIs (not assertSearchResult): "Private tabs" also partial-matches
+        // the top-level "Browser lock" entry's own summary text ("Lock private tabs or the entire
+        // Brave app..."), so "Browser lock" legitimately appears twice in these results — once as
+        // our sub-item's section header, once as that entry's own result row under "General". A
+        // plain header-existence check is ambiguous between them; this pairs title with header.
+        clearAndTypeIntoSearch("Entire application");
+        assertOneOfSearchResultsIs("Entire application", "Browser lock");
+
+        clearAndTypeIntoSearch("Private tabs");
+        assertOneOfSearchResultsIs("Private tabs", "Browser lock");
+
+        clearAndTypeIntoSearch("Screen capture");
+        assertOneOfSearchResultsIs("Screen capture", "Browser lock");
 
         // Disabled — result appears under "Display" instead of "General"; see
         // https://github.com/brave/brave-browser/issues/57198
@@ -216,6 +246,66 @@ public class BraveSettingsSearchTest {
         mSettingsActivityTestRule.startSettingsActivity();
 
         typeIntoSearch("Brave Playlist");
+        assertSearchResultEmpty();
+    }
+
+    /**
+     * Verifies the counterpart of {@link #testBraveMainSettingsAreSearchable}: when the Incognito
+     * reauth feature is unavailable on the device, the "Browser lock" entry — and its sub-items,
+     * orphaned once the only link to BraveBrowserLockSettingsFragment is removed from the index —
+     * are not indexed.
+     */
+    @Test
+    @SmallTest
+    @Feature({"Preferences"})
+    public void testBrowserLockNotSearchable_FeatureUnavailable() {
+        IncognitoReauthManager.setIsIncognitoReauthFeatureAvailableForTesting(false);
+        IncognitoReauthSettingUtils.setIsDeviceScreenLockEnabledForTesting(true);
+        mSettingsActivityTestRule.startSettingsActivity();
+
+        typeIntoSearch("Browser lock");
+        assertSearchResultEmpty();
+
+        clearAndTypeIntoSearch("Entire application");
+        assertSearchResultEmpty();
+
+        // Not assertSearchResultEmpty(): "Private tabs" also substring-matches the unrelated,
+        // always-searchable "Autofill in private tabs" preference, which legitimately still
+        // appears in the results pane regardless of Browser Lock's own indexing state.
+        clearAndTypeIntoSearch("Private tabs");
+        assertSearchResultDoesNotContain("Private tabs");
+
+        clearAndTypeIntoSearch("Screen capture");
+        assertSearchResultEmpty();
+    }
+
+    /**
+     * Verifies the counterpart of {@link #testBraveMainSettingsAreSearchable}: without a device
+     * screen lock configured, tapping the live "Browser lock" row redirects straight to OS security
+     * settings instead of opening BraveBrowserLockSettingsFragment — a redirect search results
+     * can't replicate — so the entry, and its sub-items, are not indexed in that case either.
+     */
+    @Test
+    @SmallTest
+    @Feature({"Preferences"})
+    public void testBrowserLockNotSearchable_NoDeviceScreenLock() {
+        IncognitoReauthManager.setIsIncognitoReauthFeatureAvailableForTesting(true);
+        IncognitoReauthSettingUtils.setIsDeviceScreenLockEnabledForTesting(false);
+        mSettingsActivityTestRule.startSettingsActivity();
+
+        typeIntoSearch("Browser lock");
+        assertSearchResultEmpty();
+
+        clearAndTypeIntoSearch("Entire application");
+        assertSearchResultEmpty();
+
+        // Not assertSearchResultEmpty(): "Private tabs" also substring-matches the unrelated,
+        // always-searchable "Autofill in private tabs" preference, which legitimately still
+        // appears in the results pane regardless of Browser Lock's own indexing state.
+        clearAndTypeIntoSearch("Private tabs");
+        assertSearchResultDoesNotContain("Private tabs");
+
+        clearAndTypeIntoSearch("Screen capture");
         assertSearchResultEmpty();
     }
 

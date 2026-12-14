@@ -71,6 +71,7 @@ public class BraveMainSettingsSearchIndexTest {
         assertHeader(R.string.prefs_section_general, "notifications");
         assertHeader(R.string.prefs_section_general, "content_settings");
         assertHeader(R.string.prefs_section_general, "brave_downloads");
+        assertHeader(R.string.prefs_section_general, "brave_browser_lock");
     }
 
     @Test
