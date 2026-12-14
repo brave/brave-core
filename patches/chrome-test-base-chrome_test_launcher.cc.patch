@@ -1,5 +1,5 @@
 diff --git a/chrome/test/base/chrome_test_launcher.cc b/chrome/test/base/chrome_test_launcher.cc
-index a29c42fb34d13d10443a9fe557761a993a95cc51..b15788cb7f78c637ee9161507bb5cd5fd6dba7a8 100644
+index ad3a49db4908678b8711b9c99f6f66d7617a64b0..68c259a29c17a5136a00808e51e5bdb8bb9c959c 100644
 --- a/chrome/test/base/chrome_test_launcher.cc
 +++ b/chrome/test/base/chrome_test_launcher.cc
 @@ -42,6 +42,7 @@
@@ -10,7 +10,7 @@ index a29c42fb34d13d10443a9fe557761a993a95cc51..b15788cb7f78c637ee9161507bb5cd5f
  #include "content/public/common/content_switches.h"
  #include "content/public/renderer/render_frame.h"
  #include "content/public/renderer/render_frame_observer.h"
-@@ -208,7 +209,10 @@ ChromeTestChromeMainDelegate::ChromeTestChromeMainDelegate()
+@@ -238,7 +239,10 @@ ChromeTestChromeMainDelegate::ChromeTestChromeMainDelegate()
      : ChromeMainDelegate({.exe_entry_point_ticks = base::TimeTicks::Now()}) {}
  #endif
  

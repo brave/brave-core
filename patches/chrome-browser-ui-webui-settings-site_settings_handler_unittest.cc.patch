@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/settings/site_settings_handler_unittest.cc b/chrome/browser/ui/webui/settings/site_settings_handler_unittest.cc
-index 70846ea729a425c3222694748609102fbc7b399c..522d0237f8a02116b2c97722aef7366f3af40a81 100644
+index 4ba652aa5e1e930728926e726533131390e593f4..57124e1681c0e41f95db0134c4da2a8edb18a07f 100644
 --- a/chrome/browser/ui/webui/settings/site_settings_handler_unittest.cc
 +++ b/chrome/browser/ui/webui/settings/site_settings_handler_unittest.cc
-@@ -190,7 +190,7 @@ using ::testing::NiceMock;
+@@ -191,7 +191,7 @@ using ::testing::NiceMock;
  using ::testing::Return;
  using ::testing::UnorderedElementsAre;
  
@@ -11,7 +11,7 @@ index 70846ea729a425c3222694748609102fbc7b399c..522d0237f8a02116b2c97722aef7366f
  using PermissionStatus = blink::mojom::PermissionStatus;
  
  constexpr char kCallbackId[] = "test-callback-id";
-@@ -342,7 +342,7 @@ class SiteSettingsHandlerBaseTest : public testing::Test {
+@@ -343,7 +343,7 @@ class SiteSettingsHandlerBaseTest : public testing::Test {
  
      SetUpIsolatedWebApp();
  
@@ -20,7 +20,7 @@ index 70846ea729a425c3222694748609102fbc7b399c..522d0237f8a02116b2c97722aef7366f
      handler()->set_web_ui(web_ui());
      handler()->AllowJavascript();
      // AllowJavascript() adds a callback to create leveldb_env::ChromiumEnv
-@@ -398,7 +398,7 @@ class SiteSettingsHandlerBaseTest : public testing::Test {
+@@ -399,7 +399,7 @@ class SiteSettingsHandlerBaseTest : public testing::Test {
    TestingProfile* profile() { return profile_.get(); }
    Profile* incognito_profile() { return incognito_profile_; }
    content::TestWebUI* web_ui() { return &web_ui_; }
@@ -29,7 +29,7 @@ index 70846ea729a425c3222694748609102fbc7b399c..522d0237f8a02116b2c97722aef7366f
  
    void ValidateBlockAutoplay(bool expected_value, bool expected_enabled) {
      const content::TestWebUI::CallData& data = *web_ui()->call_data().back();
-@@ -1118,7 +1118,7 @@ class SiteSettingsHandlerBaseTest : public testing::Test {
+@@ -1119,7 +1119,7 @@ class SiteSettingsHandlerBaseTest : public testing::Test {
    raw_ptr<TestingProfile> profile_ = nullptr;
    raw_ptr<Profile, DanglingUntriaged> incognito_profile_ = nullptr;
    content::TestWebUI web_ui_;

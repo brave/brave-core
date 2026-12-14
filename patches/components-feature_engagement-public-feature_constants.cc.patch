@@ -1,5 +1,5 @@
 diff --git a/components/feature_engagement/public/feature_constants.cc b/components/feature_engagement/public/feature_constants.cc
-index a6e0bafb113fdcdddf24c91cd9d17e5919c86968..07c606df9037a9ded74337214cc366651d79937d 100644
+index e3a53d2992e4baefc35b10439356d1b7165fe949..2b83d5b12e58916c05db1eb2f546709b4e6a0118 100644
 --- a/components/feature_engagement/public/feature_constants.cc
 +++ b/components/feature_engagement/public/feature_constants.cc
 @@ -89,9 +89,9 @@ BASE_FEATURE(kIPHDictationFeature,
@@ -26,7 +26,7 @@ index a6e0bafb113fdcdddf24c91cd9d17e5919c86968..07c606df9037a9ded74337214cc36665
  BASE_FEATURE(kIPHGMCLocalMediaCastingFeature,
               "IPH_GMCLocalMediaCasting",
               base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -197,9 +197,9 @@ BASE_FEATURE(kIPHPasswordsSavePrimingPromoFeature,
+@@ -200,9 +200,9 @@ BASE_FEATURE(kIPHPasswordsSavePrimingPromoFeature,
  BASE_FEATURE(kIPHPasswordsSaveRecoveryPromoFeature,
               "IPH_PasswordsSaveRecoveryPromo",
               base::FEATURE_ENABLED_BY_DEFAULT);
@@ -38,7 +38,7 @@ index a6e0bafb113fdcdddf24c91cd9d17e5919c86968..07c606df9037a9ded74337214cc36665
  BASE_FEATURE(kIPHPasswordsManagementBubbleDuringSigninFeature,
               "IPH_PasswordsManagementBubbleDuringSignin",
               base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -215,9 +215,9 @@ BASE_FEATURE(kIPHPasswordSharingFeature,
+@@ -218,9 +218,9 @@ BASE_FEATURE(kIPHPasswordSharingFeature,
  BASE_FEATURE(kIPHPdfGlicSummarizeFeature,
               "IPH_PdfGlicSummarizeFeature",
               base::FEATURE_ENABLED_BY_DEFAULT);
@@ -50,7 +50,7 @@ index a6e0bafb113fdcdddf24c91cd9d17e5919c86968..07c606df9037a9ded74337214cc36665
  BASE_FEATURE(kIPHPdfSearchifyFeature,
               "IPH_PdfSearchifyFeature",
               base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -248,7 +248,7 @@ BASE_FEATURE(kIPHReadingListDiscoveryFeature,
+@@ -251,7 +251,7 @@ BASE_FEATURE(kIPHReadingListDiscoveryFeature,
  BASE_FEATURE(kIPHReadingListEntryPointFeature,
               "IPH_ReadingListEntryPoint",
               base::FEATURE_DISABLED_BY_DEFAULT);
@@ -59,7 +59,7 @@ index a6e0bafb113fdcdddf24c91cd9d17e5919c86968..07c606df9037a9ded74337214cc36665
               "IPH_ReadingListInSidePanel",
               base::FEATURE_DISABLED_BY_DEFAULT);
  BASE_FEATURE(kIPHReadingModeAiPlaybackFeature,
-@@ -284,23 +284,23 @@ BASE_FEATURE(kIPHSmartTabSharingFeature,
+@@ -287,23 +287,23 @@ BASE_FEATURE(kIPHSmartTabSharingFeature,
  BASE_FEATURE(kIPHSmartTabSharingTryItFeature,
               "IPH_SmartTabSharingTryItFeature",
               base::FEATURE_DISABLED_BY_DEFAULT);
@@ -91,7 +91,7 @@ index a6e0bafb113fdcdddf24c91cd9d17e5919c86968..07c606df9037a9ded74337214cc36665
  constinit const base::FeatureParam<int>
      kIPHVerticalTabstripTutorialMinTabsParam{
          &kIPHVerticalTabstripTutorialFeature, "x_min_tabs_for_promo", 20};
-@@ -334,9 +334,9 @@ BASE_FEATURE(kIPHSideSearchPageActionLabelFeature,
+@@ -349,9 +349,9 @@ BASE_FEATURE(kIPHSideSearchPageActionLabelFeature,
  BASE_FEATURE(kIPHPwaQuietNotificationFeature,
               "IPH_PwaQuietNotification",
               base::FEATURE_ENABLED_BY_DEFAULT);
@@ -103,7 +103,7 @@ index a6e0bafb113fdcdddf24c91cd9d17e5919c86968..07c606df9037a9ded74337214cc36665
  BASE_FEATURE(kIPHTabGroupsSaveV2CloseGroupFeature,
               "IPH_TabGroupsSaveV2CloseGroup",
               base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -367,9 +367,9 @@ BASE_FEATURE(kIPHPriceTrackingInSidePanelFeature,
+@@ -382,9 +382,9 @@ BASE_FEATURE(kIPHPriceTrackingInSidePanelFeature,
  BASE_FEATURE(kIPHBackNavigationMenuFeature,
               "IPH_BackNavigationMenu",
               base::FEATURE_DISABLED_BY_DEFAULT);
@@ -115,7 +115,7 @@ index a6e0bafb113fdcdddf24c91cd9d17e5919c86968..07c606df9037a9ded74337214cc36665
  #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_APPLE) || BUILDFLAG(IS_LINUX) ||
          // BUILDFLAG(IS_CHROMEOS) || BUILDFLAG(IS_FUCHSIA)
  
-@@ -1074,9 +1074,9 @@ BASE_FEATURE(kIPHAutofillExternalAccountProfileSuggestionFeature,
+@@ -1094,9 +1094,9 @@ BASE_FEATURE(kIPHAutofillExternalAccountProfileSuggestionFeature,
  BASE_FEATURE(kIPHAutofillHomeWorkProfileSuggestionFeature,
               "IPH_AutofillHomeWorkProfileSuggestion",
               base::FEATURE_ENABLED_BY_DEFAULT);

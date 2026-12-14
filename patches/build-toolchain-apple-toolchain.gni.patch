@@ -1,5 +1,5 @@
 diff --git a/build/toolchain/apple/toolchain.gni b/build/toolchain/apple/toolchain.gni
-index c80a644d1271ac9cb42236e33babf1f708ebf389..b4623ef567897a0ac22cd045bac6dd31be93d126 100644
+index ceaf11bdda724325a0de81b0d88507c23792b9f0..c605bd4aa5c79857f6283ea7be36ea2ad29627c3 100644
 --- a/build/toolchain/apple/toolchain.gni
 +++ b/build/toolchain/apple/toolchain.gni
 @@ -211,7 +211,7 @@ template("single_apple_toolchain") {

@@ -1,5 +1,5 @@
 diff --git a/components/autofill/core/browser/ui/autofill_external_delegate.cc b/components/autofill/core/browser/ui/autofill_external_delegate.cc
-index ef3fe52f1ce0e118daac70b9fcc6e84b6ab4dd6a..5dae15d223d2fb7e2cfbd09d798825a92d620d6d 100644
+index 4dd924a47e8266dbbc81c2fec4a50db0b63b9e08..891ae97c425914582515b1455a5f2da5f1b75f3d 100644
 --- a/components/autofill/core/browser/ui/autofill_external_delegate.cc
 +++ b/components/autofill/core/browser/ui/autofill_external_delegate.cc
 @@ -35,6 +35,7 @@
@@ -10,7 +10,7 @@ index ef3fe52f1ce0e118daac70b9fcc6e84b6ab4dd6a..5dae15d223d2fb7e2cfbd09d798825a9
  #if BUILDFLAG(IS_ANDROID)
  #include "base/android/device_info.h"
  #endif
-@@ -555,6 +556,13 @@ void AutofillExternalDelegate::AttemptToDisplayAutofillSuggestions(
+@@ -556,6 +557,13 @@ void AutofillExternalDelegate::AttemptToDisplayAutofillSuggestions(
    // updated to match.
    InsertDataListValues(last_query_.field_datalist_options, suggestions);
  

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/web_applications/app_browser_controller.cc b/chrome/browser/ui/web_applications/app_browser_controller.cc
-index 5a3ee4ec391f5990555c7a885d5573f2bd651b17..08fcd2858c015d03165afa500082b1f8a3ec7da2 100644
+index 55c77f5d0d4c10c7f6c19a0b2fb8404b508239a9..ce510e602d0984d491a8bf9375c5e2359d58b1aa 100644
 --- a/chrome/browser/ui/web_applications/app_browser_controller.cc
 +++ b/chrome/browser/ui/web_applications/app_browser_controller.cc
-@@ -267,6 +267,7 @@ AppBrowserController::FindTopLevelBrowsingContextForWebApp(
+@@ -268,6 +268,7 @@ AppBrowserController::FindTopLevelBrowsingContextForWebApp(
  std::u16string AppBrowserController::FormatUrlOrigin(
      const GURL& url,
      url_formatter::FormatUrlTypes format_types) {
@@ -10,7 +10,7 @@ index 5a3ee4ec391f5990555c7a885d5573f2bd651b17..08fcd2858c015d03165afa500082b1f8
    if (url.IsAboutBlank()) {
      return url::kAboutBlankURL16;
    }
-@@ -284,6 +285,9 @@ std::u16string AppBrowserController::FormatUrlOrigin(
+@@ -285,6 +286,9 @@ std::u16string AppBrowserController::FormatUrlOrigin(
    return url_formatter::FormatUrl(url_to_format, format_types,
                                    base::UnescapeRule::SPACES, nullptr, nullptr,
                                    nullptr);

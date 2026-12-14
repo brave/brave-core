@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/startup_data.cc b/chrome/browser/startup_data.cc
-index 8c36d3d560eb369e61b679338c4b0da2748db3a8..21de598c77869162f5690a5586b4e7c1ad3e646c 100644
+index 4e325661f465eb40e0a2f003d71ac4a2f98bea0b..96ec14265edef58370ececb8dfb091948ba239b2 100644
 --- a/chrome/browser/startup_data.cc
 +++ b/chrome/browser/startup_data.cc
-@@ -65,7 +65,7 @@
+@@ -69,7 +69,7 @@
  #include "mojo/public/cpp/bindings/pending_remote.h"
  #include "services/preferences/public/mojom/tracked_preference_validation_delegate.mojom.h"
  
@@ -11,7 +11,7 @@ index 8c36d3d560eb369e61b679338c4b0da2748db3a8..21de598c77869162f5690a5586b4e7c1
  #include "chrome/browser/extensions/chrome_extensions_browser_client.h"
  #include "extensions/browser/extensions_browser_client.h"
  #endif
-@@ -261,7 +261,7 @@ StartupData::TakeProtoDatabaseProvider() {
+@@ -302,7 +302,7 @@ StartupData::TakeProtoDatabaseProvider() {
  void StartupData::PreProfilePrefServiceInit() {
    pref_registry_ = base::MakeRefCounted<user_prefs::PrefRegistrySyncable>();
  
@@ -20,7 +20,7 @@ index 8c36d3d560eb369e61b679338c4b0da2748db3a8..21de598c77869162f5690a5586b4e7c1
    // On desktop Android the ExtensionsBrowserClient is created here because it
    // must be initialized before BrowserContextKeyedServiceFactories are built.
    // Some factories use ExtensionsBrowserClient::Get() in their DependsOn().
-@@ -348,7 +348,7 @@ void StartupData::SetProfilePathForTesting(const base::FilePath& profile_path) {
+@@ -389,7 +389,7 @@ void StartupData::SetProfilePathForTesting(const base::FilePath& profile_path) {
  }
  #endif
  

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc b/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc
-index b16cbb3712621614d311ad56e3138ffbc8fde09b..3dcc82626753d0ff466daf67c40cf42307eae1e2 100644
+index 46dec575a8973a3fb5d4ae6cfbcd50f015c18ca6..49f4a2bbdf546b78e7ba26650010ee094bca1eaf 100644
 --- a/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc
 +++ b/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc
 @@ -156,13 +156,13 @@ void UpdateBorderInsetsIfNeeded(views::View* view,
@@ -46,7 +46,7 @@ index b16cbb3712621614d311ad56e3138ffbc8fde09b..3dcc82626753d0ff466daf67c40cf423
    tab_strip_->Reset();
  }
  
-@@ -587,7 +587,7 @@ void HorizontalTabStripRegionViewOld::UpdateButtonBorders() {
+@@ -594,7 +594,7 @@ void HorizontalTabStripRegionViewOld::UpdateButtonBorders() {
    const int extra_vertical_space =
        GetLayoutConstant(LayoutConstant::kTabStripHeight) -
        GetLayoutConstant(LayoutConstant::kTabstripToolbarOverlap) -
@@ -55,7 +55,7 @@ index b16cbb3712621614d311ad56e3138ffbc8fde09b..3dcc82626753d0ff466daf67c40cf423
    const int top_inset = extra_vertical_space / 2;
    const int bottom_inset =
        extra_vertical_space - top_inset +
-@@ -1163,13 +1163,16 @@ void HorizontalTabStripRegionViewNew::OnGlassFrameEligibilityChanged(
+@@ -1177,13 +1177,16 @@ void HorizontalTabStripRegionViewNew::OnGlassFrameEligibilityChanged(
    }
  }
  

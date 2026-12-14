@@ -1,5 +1,5 @@
 diff --git a/components/omnibox/browser/autocomplete_provider_client.h b/components/omnibox/browser/autocomplete_provider_client.h
-index b5e09fac90c4d6d5e32eea749e6545df5bb5c058..7964a57f832a2124c3ac4cc2573bb019601882d4 100644
+index d5dcbef6b57c31b56ccad9b4e0d41da3f7169f3c..39b84535f482baec800a7893ec242ca5868ec270 100644
 --- a/components/omnibox/browser/autocomplete_provider_client.h
 +++ b/components/omnibox/browser/autocomplete_provider_client.h
 @@ -80,6 +80,10 @@ namespace tab_groups {
@@ -13,7 +13,7 @@ index b5e09fac90c4d6d5e32eea749e6545df5bb5c058..7964a57f832a2124c3ac4cc2573bb019
  class TemplateURLService;
  
  class AutocompleteProviderClient : public OmniboxAction::Client {
-@@ -299,6 +303,8 @@ class AutocompleteProviderClient : public OmniboxAction::Client {
+@@ -296,6 +300,8 @@ class AutocompleteProviderClient : public OmniboxAction::Client {
    void OpenCoBrowsePanel() override;
    bool ShouldOpenComposeboxForAskG() const override;
    void OpenComposeboxForAskG() override;

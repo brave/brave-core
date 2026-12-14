@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/color/BUILD.gn b/chrome/browser/ui/color/BUILD.gn
-index 9899d84c434bc199df1f75a90a69b6338c94ba61..1827789343aa296820dfa3a544d4e11f94b9e1ae 100644
+index 5a4b2a013faca37f664214f79f8d4255f3244745..f1e05dbdd22371f531f2e78cf61655975ffd228c 100644
 --- a/chrome/browser/ui/color/BUILD.gn
 +++ b/chrome/browser/ui/color/BUILD.gn
 @@ -2,6 +2,7 @@

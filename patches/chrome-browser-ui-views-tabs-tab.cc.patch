@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/tab.cc b/chrome/browser/ui/views/tabs/tab.cc
-index 85352d10bf7034a2dcce5fa5b1a596ae9a800a0c..4e3bcc092f85af68eef33bbe646f19d36c9dd46f 100644
+index a5dee3d9207229af27279a2a55805e979894f41a..9f66790c4f52c665197462c957ddb5cc1855a42c 100644
 --- a/chrome/browser/ui/views/tabs/tab.cc
 +++ b/chrome/browser/ui/views/tabs/tab.cc
 @@ -518,6 +518,8 @@ void Tab::Layout(PassKey) {

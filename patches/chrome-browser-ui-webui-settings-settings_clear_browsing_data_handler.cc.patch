@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/settings/settings_clear_browsing_data_handler.cc b/chrome/browser/ui/webui/settings/settings_clear_browsing_data_handler.cc
-index 3bb00569eba90692825171cc00d4d4f4c2d908d3..43135f65a8392b414cd31a374ff8274cedf1a72c 100644
+index db2b8760d04edcd2819c618b5d54428da223d1ff..bf239e94dec0eadaf24ba4580be0d15d182d4cd6 100644
 --- a/chrome/browser/ui/webui/settings/settings_clear_browsing_data_handler.cc
 +++ b/chrome/browser/ui/webui/settings/settings_clear_browsing_data_handler.cc
-@@ -201,6 +201,11 @@ void ClearBrowsingDataHandler::HandleClearBrowsingData(
+@@ -196,6 +196,11 @@ void ClearBrowsingDataHandler::HandleClearBrowsingData(
      data_type_vector.push_back(*data_type);
  
      switch (*data_type) {
@@ -14,7 +14,7 @@ index 3bb00569eba90692825171cc00d4d4f4c2d908d3..43135f65a8392b414cd31a374ff8274c
        case BrowsingDataType::HISTORY:
          if (prefs->GetBoolean(prefs::kAllowDeletingBrowserHistory)) {
            remove_mask |= chrome_browsing_data_remover::DATA_TYPE_HISTORY;
-@@ -265,6 +270,9 @@ void ClearBrowsingDataHandler::HandleClearBrowsingData(
+@@ -260,6 +265,9 @@ void ClearBrowsingDataHandler::HandleClearBrowsingData(
    UMA_HISTOGRAM_ENUMERATION(
        "History.ClearBrowsingData.UserDeletedCookieOrCacheFromDialog", choice);
  

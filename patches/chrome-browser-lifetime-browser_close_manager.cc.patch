@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/lifetime/browser_close_manager.cc b/chrome/browser/lifetime/browser_close_manager.cc
-index 860dfa1e0801313f4dc1f70c9967ef91af33e685..089cd7e5d9a03941a7dc787d0d566e26da176bc8 100644
+index 3f612efaa69c4bb5bca8eec3441cdc24b9a3bf29..840c7e9f4c1e79e484ad0450d36e3f67b17a6773 100644
 --- a/chrome/browser/lifetime/browser_close_manager.cc
 +++ b/chrome/browser/lifetime/browser_close_manager.cc
-@@ -61,6 +61,7 @@ BrowserCloseManager::BrowserCloseManager() : current_browser_(nullptr) {}
+@@ -63,6 +63,7 @@ BrowserCloseManager::BrowserCloseManager() : current_browser_(nullptr) {}
  BrowserCloseManager::~BrowserCloseManager() = default;
  
  void BrowserCloseManager::StartClosingBrowsers() {
@@ -10,7 +10,7 @@ index 860dfa1e0801313f4dc1f70c9967ef91af33e685..089cd7e5d9a03941a7dc787d0d566e26
    close_timer_.emplace();
  
    // If the session is ending or a silent exit was requested, skip straight to
-@@ -75,6 +76,7 @@ void BrowserCloseManager::StartClosingBrowsers() {
+@@ -77,6 +78,7 @@ void BrowserCloseManager::StartClosingBrowsers() {
  }
  
  void BrowserCloseManager::CancelBrowserClose() {
@@ -18,7 +18,7 @@ index 860dfa1e0801313f4dc1f70c9967ef91af33e685..089cd7e5d9a03941a7dc787d0d566e26
    // This is the abort endpoint. Record the metric if we haven't already.
    if (close_timer_) {
      base::UmaHistogramMediumTimes("Shutdown.Time.BrowserCloseManager.Canceled",
-@@ -202,6 +204,7 @@ void BrowserCloseManager::CloseBrowsers() {
+@@ -209,6 +211,7 @@ void BrowserCloseManager::CloseBrowsers() {
  #if BUILDFLAG(ENABLE_SESSION_SERVICE)
    // Before we close the browsers shutdown all session services. That way an
    // exit can restore all browsers open before exiting.

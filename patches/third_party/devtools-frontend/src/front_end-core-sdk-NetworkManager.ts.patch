@@ -1,8 +1,8 @@
 diff --git a/front_end/core/sdk/NetworkManager.ts b/front_end/core/sdk/NetworkManager.ts
-index 6053c051fa0fe21d75d876f0cf739d2600e1e22e..1c0b15ce05ea7bdb9b1eaaff2612b702f42826e0 100644
+index 8beee3890600d78e3330f1a047c50e28ac9ac941..204db47e3486e5d6535aedfb81a3813da9e4453a 100644
 --- a/front_end/core/sdk/NetworkManager.ts
 +++ b/front_end/core/sdk/NetworkManager.ts
-@@ -1887,6 +1887,7 @@ export class NetworkDispatcher implements ProtocolProxyApi.NetworkDispatcher {
+@@ -1933,6 +1933,7 @@ export class NetworkDispatcher implements ProtocolProxyApi.NetworkDispatcher, Di
      return `${host}:${port}`;
    }
  }

@@ -1,8 +1,8 @@
 diff --git a/front_end/panels/application/ApplicationPanelSidebar.ts b/front_end/panels/application/ApplicationPanelSidebar.ts
-index 7a412f766d4ee27751a01c4f8b4963f9e7bf520c..2dd3b67348ec5cb26f467d609097db2e4f0e9414 100644
+index b6fd0c12a3b4bb68423025f94846b46cfd557528..1f532e46cc790ba6de2976373174926c6150b50a 100644
 --- a/front_end/panels/application/ApplicationPanelSidebar.ts
 +++ b/front_end/panels/application/ApplicationPanelSidebar.ts
-@@ -576,6 +576,8 @@ export class ApplicationPanelSidebar extends UI.Widget.VBox implements SDK.Targe
+@@ -629,6 +629,8 @@ export class ApplicationPanelSidebar extends UI.Widget.VBox implements SDK.Targe
  
      // Render synchronously so that `<devtools-tree>` queues its mutation observer callback to attach
      // the section tree items and their children before our post-attach microtask below runs.

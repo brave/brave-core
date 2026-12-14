@@ -1,5 +1,5 @@
 diff --git a/components/update_client/BUILD.gn b/components/update_client/BUILD.gn
-index 52e7a1b7126cd1bd43ba3997b225d0a160cb21bd..480d779bdc72fc338c1368df67a4602c66816425 100644
+index 0cb6e189a1741c1a10a6806730933c0f01a35ff7..cdb64be5fe8bf0e6447bf7e0c8e0be0551c44227 100644
 --- a/components/update_client/BUILD.gn
 +++ b/components/update_client/BUILD.gn
 @@ -86,6 +86,7 @@ group("common_impl") {
@@ -10,7 +10,7 @@ index 52e7a1b7126cd1bd43ba3997b225d0a160cb21bd..480d779bdc72fc338c1368df67a4602c
    include_dirs = [ "//third_party/puffin/src/include" ]
    sources = [
      "action_runner.cc",
-@@ -173,6 +174,7 @@ static_library("update_client") {
+@@ -174,6 +175,7 @@ static_library("update_client") {
      "utils.cc",
      "utils.h",
    ]
@@ -18,7 +18,7 @@ index 52e7a1b7126cd1bd43ba3997b225d0a160cb21bd..480d779bdc72fc338c1368df67a4602c
  
    deps = [
      "//base",
-@@ -186,6 +188,7 @@ static_library("update_client") {
+@@ -187,6 +189,7 @@ static_library("update_client") {
      "//third_party/zlib/google:compression_utils",
      "//url",
    ]

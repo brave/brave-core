@@ -1,8 +1,8 @@
 diff --git a/content/common/BUILD.gn b/content/common/BUILD.gn
-index 1e20149413e8d4fd439bd02242f57239cbe76dfb..c5979abbf459a2a189df1b746b6adf73c0d04997 100644
+index c5eb26faac3da236eb5830f37c38dad9fdfb13e6..02e7aa5b4a0b843f0c3fe6dc3b350f02f12bc8e0 100644
 --- a/content/common/BUILD.gn
 +++ b/content/common/BUILD.gn
-@@ -63,6 +63,7 @@ source_set("common") {
+@@ -62,6 +62,7 @@ source_set("common") {
    # must not link to this because it will duplicate the code in the component
    # build.
    visibility = [ "//content/*" ]

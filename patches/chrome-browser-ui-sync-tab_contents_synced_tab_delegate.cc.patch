@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/sync/tab_contents_synced_tab_delegate.cc b/chrome/browser/ui/sync/tab_contents_synced_tab_delegate.cc
-index d77a8e4e57fb764999f7fce34a910c0a4082d6be..28a16bd7d820ebbdda9ed4aa99b1c6cca9c116e0 100644
+index 50b6790c6871237020574819907d9d2558191418..642b6311ef8c8705cd6031e1536487bdbb7167f6 100644
 --- a/chrome/browser/ui/sync/tab_contents_synced_tab_delegate.cc
 +++ b/chrome/browser/ui/sync/tab_contents_synced_tab_delegate.cc
 @@ -130,6 +130,9 @@ TabContentsSyncedTabDelegate::GetBlockedNavigations() const {

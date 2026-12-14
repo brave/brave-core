@@ -1,5 +1,5 @@
 diff --git a/components/component_updater/component_updater_service.h b/components/component_updater/component_updater_service.h
-index 3d1804a537eaffabfa83e9f43e6b2aa7e09c76a5..6a131063aa676492c356aada139749a2ce52f3b9 100644
+index 4958a72d6add4f7cde8d35ba71c0c796f3ff0c2f..05d60f3ad874d6dd4a4a89f3cb770e3828764bf9 100644
 --- a/components/component_updater/component_updater_service.h
 +++ b/components/component_updater/component_updater_service.h
 @@ -194,6 +194,7 @@ class ComponentUpdateService {

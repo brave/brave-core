@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/file_select_helper.cc b/chrome/browser/file_select_helper.cc
-index 5aaef33a1b3801dc2d73887c0069c39da2125e63..309c2f3d5a81c6c4bc827e1a9e03ef9029df6d06 100644
+index ab04e5bddcf98533bad5915ae26a9784626af953..be963c1eac5fdda77b77cb9598b481f845c5d7ce 100644
 --- a/chrome/browser/file_select_helper.cc
 +++ b/chrome/browser/file_select_helper.cc
-@@ -585,6 +585,11 @@ void FileSelectHelper::OnContentAnalysisComplete(
+@@ -367,6 +367,11 @@ void FileSelectHelper::ConvertToFileChooserFileInfoList(
  
  void FileSelectHelper::NotifyListenerAndEnd(
      std::vector<blink::mojom::FileChooserFileInfoPtr> list) {

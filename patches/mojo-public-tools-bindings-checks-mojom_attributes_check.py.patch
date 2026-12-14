@@ -1,5 +1,5 @@
 diff --git a/mojo/public/tools/bindings/checks/mojom_attributes_check.py b/mojo/public/tools/bindings/checks/mojom_attributes_check.py
-index 03243e2c9eace5c80eabea97363165c7309a5748..d585adda80ccb988e2e721e0500bf1e5bdfd1653 100644
+index f443d600253f35812a883f423c8a48e0aa29d42f..14156658b5dd33b05aec8b0b8073e4ec061454c0 100644
 --- a/mojo/public/tools/bindings/checks/mojom_attributes_check.py
 +++ b/mojo/public/tools/bindings/checks/mojom_attributes_check.py
 @@ -7,6 +7,8 @@ import mojom.generate.check as check

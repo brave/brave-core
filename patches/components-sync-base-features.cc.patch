@@ -1,5 +1,5 @@
 diff --git a/components/sync/base/features.cc b/components/sync/base/features.cc
-index eb570c736dd4e27272dabd8ee981b315b0cb3903..55e1e363056638359938379a1becc448b65e045e 100644
+index 8aaab393460882848b8d8d1dcd8961f8721f4c1c..6ebb6a5b52572dbb0c0326f338fef19f98d1f6a6 100644
 --- a/components/sync/base/features.cc
 +++ b/components/sync/base/features.cc
 @@ -35,9 +35,7 @@ BASE_FEATURE(kSyncNotebook, base::FEATURE_DISABLED_BY_DEFAULT);

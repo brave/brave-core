@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/bookmarks/android/BUILD.gn b/chrome/browser/bookmarks/android/BUILD.gn
-index 4ef9704b0a3f6a3009f9cca8f7fb332cfb08214e..855ca3744c8313c4c83d885dd626bf9d224eebf7 100644
+index 14b0f1d8cff46480d317151acc9b408b11d15569..cd6d12dce8bd22de872c0fdcc23c8f6070cbc0db 100644
 --- a/chrome/browser/bookmarks/android/BUILD.gn
 +++ b/chrome/browser/bookmarks/android/BUILD.gn
 @@ -21,6 +21,7 @@ source_set("android") {
@@ -18,7 +18,7 @@ index 4ef9704b0a3f6a3009f9cca8f7fb332cfb08214e..855ca3744c8313c4c83d885dd626bf9d
  }
  
  android_resources("java_resources") {
-@@ -151,6 +153,7 @@ android_library("java") {
+@@ -150,6 +152,7 @@ android_library("java") {
      "java/src/org/chromium/chrome/browser/bookmarks/bar/BookmarkBarViewBinder.java",
      "java/src/org/chromium/chrome/browser/bookmarks/bar/BookmarkBarVisibilityProvider.java",
    ]

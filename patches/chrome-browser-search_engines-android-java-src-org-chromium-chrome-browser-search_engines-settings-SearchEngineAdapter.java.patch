@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/search_engines/android/java/src/org/chromium/chrome/browser/search_engines/settings/SearchEngineAdapter.java b/chrome/browser/search_engines/android/java/src/org/chromium/chrome/browser/search_engines/settings/SearchEngineAdapter.java
-index 9e735ec5fe04017f122e8dee80121da325cb886f..619b30d8c5b5c3e14b199b5a484632b0604cb1db 100644
+index 0d6cbfa1916ca1b04e9f450fc0a63e2e435c2f5a..b93ab8aab50082f761ed80f5b03961c1cd949421 100644
 --- a/chrome/browser/search_engines/android/java/src/org/chromium/chrome/browser/search_engines/settings/SearchEngineAdapter.java
 +++ b/chrome/browser/search_engines/android/java/src/org/chromium/chrome/browser/search_engines/settings/SearchEngineAdapter.java
-@@ -69,7 +69,7 @@ public class SearchEngineAdapter extends BaseAdapter
+@@ -71,7 +71,7 @@ public class SearchEngineAdapter extends BaseAdapter
                  TemplateUrlService.TemplateUrlServiceObserver,
                  OnClickListener {
  
@@ -11,7 +11,7 @@ index 9e735ec5fe04017f122e8dee80121da325cb886f..619b30d8c5b5c3e14b199b5a484632b0
      @VisibleForTesting static final long MAX_DISPLAY_TIME_SPAN_MS = DateUtils.DAY_IN_MILLIS * 2;
      private static final Runnable NO_OP = CallbackUtils.emptyRunnable();
  
-@@ -94,7 +94,7 @@ public class SearchEngineAdapter extends BaseAdapter
+@@ -96,7 +96,7 @@ public class SearchEngineAdapter extends BaseAdapter
          TemplateUrlSourceType.RECENT
      })
      @Retention(RetentionPolicy.SOURCE)
@@ -20,7 +20,7 @@ index 9e735ec5fe04017f122e8dee80121da325cb886f..619b30d8c5b5c3e14b199b5a484632b0
          int DEFAULT = 0;
          int PREPOPULATED = 1;
          int RECENT = 2;
-@@ -342,7 +342,7 @@ public class SearchEngineAdapter extends BaseAdapter
+@@ -365,7 +365,7 @@ public class SearchEngineAdapter extends BaseAdapter
      }
  
      @VisibleForTesting

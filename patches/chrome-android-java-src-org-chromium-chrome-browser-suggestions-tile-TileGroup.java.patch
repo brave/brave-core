@@ -1,8 +1,8 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/suggestions/tile/TileGroup.java b/chrome/android/java/src/org/chromium/chrome/browser/suggestions/tile/TileGroup.java
-index b37fd675039849eb0c53760c3be4911f3e2ef22a..afbffc4f1a9c4fbb12e0f9f6e85923df0d17a2ab 100644
+index 638c3182a9fd0d32138367c24ba95929e50df329..931c6485513694d4395a42a39993f0c410a24564 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/suggestions/tile/TileGroup.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/suggestions/tile/TileGroup.java
-@@ -51,6 +51,8 @@ public class TileGroup implements MostVisitedSites.Observer {
+@@ -53,6 +53,8 @@ public class TileGroup implements MostVisitedSites.Observer {
       * avoid useless rendering (e.g., when an NTP is not visible).
       */
      public static class PendingChanges {
@@ -11,7 +11,7 @@ index b37fd675039849eb0c53760c3be4911f3e2ef22a..afbffc4f1a9c4fbb12e0f9f6e85923df
          /** Most recently received tile data pending displayed (eager or deferred). */
          public @Nullable List<SiteSuggestion> siteSuggestions;
  
-@@ -350,7 +352,7 @@ public class TileGroup implements MostVisitedSites.Observer {
+@@ -353,7 +355,7 @@ public class TileGroup implements MostVisitedSites.Observer {
              new TileSetupDelegate() {
                  @Override
                  public TileInteractionDelegate createInteractionDelegate(Tile tile, View view) {
@@ -20,7 +20,7 @@ index b37fd675039849eb0c53760c3be4911f3e2ef22a..afbffc4f1a9c4fbb12e0f9f6e85923df
                              mContextMenuManager,
                              mTileGroupDelegate,
                              mTileDragDelegate,
-@@ -421,6 +423,7 @@ public class TileGroup implements MostVisitedSites.Observer {
+@@ -427,6 +429,7 @@ public class TileGroup implements MostVisitedSites.Observer {
          // Store incoming suggestions for later usage by loadTiles(). This may happen eagerly below
          // if conditions are met, or deferred to onSwitchToForeground().
          mPendingChanges.siteSuggestions = new ArrayList<>(siteSuggestions);
@@ -28,7 +28,7 @@ index b37fd675039849eb0c53760c3be4911f3e2ef22a..afbffc4f1a9c4fbb12e0f9f6e85923df
          if (!mHasReceivedData || !mUiDelegate.isVisible() || isUserTriggered) {
              loadTiles(); // Eager update.
          }
-@@ -569,7 +572,9 @@ public class TileGroup implements MostVisitedSites.Observer {
+@@ -575,7 +578,9 @@ public class TileGroup implements MostVisitedSites.Observer {
          List<Tile> newPersonalizedTiles = mTileSections.get(TileSectionType.PERSONALIZED);
          assumeNonNull(newPersonalizedTiles);
          boolean dataChanged =

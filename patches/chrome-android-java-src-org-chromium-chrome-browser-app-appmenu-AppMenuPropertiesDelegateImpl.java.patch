@@ -1,8 +1,8 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/app/appmenu/AppMenuPropertiesDelegateImpl.java b/chrome/android/java/src/org/chromium/chrome/browser/app/appmenu/AppMenuPropertiesDelegateImpl.java
-index e9e78b6f794679950a31078f046a14f4e1b5e63a..cb38da6f12ec4bc6f7ea40c9ef01703030460411 100644
+index d3f61ebd7d3d682852c8ea165714929212801a7a..d217b65311b26f7024207d223bf31021b1d58c81 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/app/appmenu/AppMenuPropertiesDelegateImpl.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/app/appmenu/AppMenuPropertiesDelegateImpl.java
-@@ -40,6 +40,7 @@ import org.chromium.build.annotations.NullMarked;
+@@ -39,6 +39,7 @@ import org.chromium.build.annotations.NullMarked;
  import org.chromium.build.annotations.Nullable;
  import org.chromium.build.annotations.RequiresNonNull;
  import org.chromium.chrome.R;

@@ -1,8 +1,8 @@
 diff --git a/content/browser/renderer_host/navigation_controller_impl.cc b/content/browser/renderer_host/navigation_controller_impl.cc
-index 4193219d0ba8a8326135d6a1c4ea6325731a58b0..28cd027fd54cf2790ea31b81960ab0f5cb5b7c3d 100644
+index 4099358686059d50fc0e9f0acfb1c25bc9f30266..4cfc47509cab02d91f49fd6a38745c925ed770c7 100644
 --- a/content/browser/renderer_host/navigation_controller_impl.cc
 +++ b/content/browser/renderer_host/navigation_controller_impl.cc
-@@ -461,6 +461,7 @@ void RewriteUrlForNavigation(const GURL& original_url,
+@@ -462,6 +462,7 @@ void RewriteUrlForNavigation(const GURL& original_url,
    *url_to_load = *virtual_url = original_url;
    BrowserURLHandlerImpl::GetInstance()->RewriteURLIfNecessary(
        url_to_load, browser_context, reverse_on_redirect);

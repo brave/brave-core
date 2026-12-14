@@ -1,8 +1,8 @@
 diff --git a/net/BUILD.gn b/net/BUILD.gn
-index c31b73489960251272818cf1063244a05f1b902e..19427ae3969cff0217b05cdc1a0ba548dae24dbc 100644
+index 7e899e0d633f9f0b65e2335a10e92e0b2a0f977b..31c2dab30b9139948647df449134cf0955d7cc67 100644
 --- a/net/BUILD.gn
 +++ b/net/BUILD.gn
-@@ -1312,6 +1312,7 @@ component("net") {
+@@ -1402,6 +1402,7 @@ component("net") {
      "url_request/websocket_handshake_userdata_key.cc",
      "url_request/websocket_handshake_userdata_key.h",
    ]
@@ -10,7 +10,7 @@ index c31b73489960251272818cf1063244a05f1b902e..19427ae3969cff0217b05cdc1a0ba548
  
    if (is_posix || is_fuchsia) {
      sources += [ "base/net_errors_posix.cc" ]
-@@ -1340,6 +1341,7 @@ component("net") {
+@@ -1430,6 +1431,7 @@ component("net") {
      "//third_party/rust/sfv/v0_16/wrapper",
      "//third_party/simdutf",
    ]

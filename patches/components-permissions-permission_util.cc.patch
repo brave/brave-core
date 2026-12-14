@@ -1,5 +1,5 @@
 diff --git a/components/permissions/permission_util.cc b/components/permissions/permission_util.cc
-index 77b6f67b9507155dac9df0033f772a6373f1871b..c54a8e31d18908411aefd52f8644e8e0421e9cf8 100644
+index 83c22152ba65a694256b812acc4edfbb651486cf..1b9f936ab3e1dec40f0babc89ec914da623af768 100644
 --- a/components/permissions/permission_util.cc
 +++ b/components/permissions/permission_util.cc
 @@ -107,6 +107,10 @@ bool ShouldUsePrecursorOrigin(content::RenderFrameHost* render_frame_host) {

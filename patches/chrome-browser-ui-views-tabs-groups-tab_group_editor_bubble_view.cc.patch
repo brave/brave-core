@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/groups/tab_group_editor_bubble_view.cc b/chrome/browser/ui/views/tabs/groups/tab_group_editor_bubble_view.cc
-index 587b4c1de0475c2ddceb2d0e5a56d58598026e5e..9afbe8d50bafe07ccb38e32d0e08e281a01a3765 100644
+index 9c240ac31e995947f0a8acdfa4e6dcd55bdde0f7..bd9236bb6324d596f6d8499921b15a6fe81ffcca 100644
 --- a/chrome/browser/ui/views/tabs/groups/tab_group_editor_bubble_view.cc
 +++ b/chrome/browser/ui/views/tabs/groups/tab_group_editor_bubble_view.cc
 @@ -132,7 +132,7 @@ constexpr int kSeparatorPadding = 8;

@@ -1,8 +1,8 @@
 diff --git a/base/test/launcher/test_results_tracker.cc b/base/test/launcher/test_results_tracker.cc
-index 70af9dad60eeac57c12fbc60451ffd162ff8ac5d..42ced0f94f1c48c81fa73a017fa57a5dc89dcf8c 100644
+index 405eed6b8073af2af82b120eaf2f8455c62c7518..2c9985433d0b3ba674e1844e937cc9c7fc3e37f2 100644
 --- a/base/test/launcher/test_results_tracker.cc
 +++ b/base/test/launcher/test_results_tracker.cc
-@@ -319,6 +319,11 @@ TestResultsTracker::~TestResultsTracker() {
+@@ -326,6 +326,11 @@ TestResultsTracker::~TestResultsTracker() {
                        testsuite_name);
        }
        if (result->status != TestResult::TEST_SUCCESS) {

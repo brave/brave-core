@@ -1,5 +1,5 @@
 diff --git a/extensions/common/extension_features.cc b/extensions/common/extension_features.cc
-index b954e70e2bcd5e8089deb6140e1998e24f8e2aa1..252a08e13e8bba331a6c48d3df0865bb389e45e7 100644
+index c259d1c1f2ead94868ed80f5886bfe1a34a62c96..04895e10c7fddbed096fc2fbfad42e0b4acf2730 100644
 --- a/extensions/common/extension_features.cc
 +++ b/extensions/common/extension_features.cc
 @@ -30,7 +30,7 @@ BASE_FEATURE(kApiContextualTasksPrivate, base::FEATURE_DISABLED_BY_DEFAULT);
@@ -11,7 +11,7 @@ index b954e70e2bcd5e8089deb6140e1998e24f8e2aa1..252a08e13e8bba331a6c48d3df0865bb
  
  BASE_FEATURE(kApiGlicPrivateTabSharing, base::FEATURE_DISABLED_BY_DEFAULT);
  
-@@ -107,8 +107,8 @@ BASE_FEATURE(kApiRuntimeGetDocumentId, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -108,8 +108,8 @@ BASE_FEATURE(kApiRuntimeGetDocumentId, base::FEATURE_DISABLED_BY_DEFAULT);
  
  BASE_FEATURE(kWebRequestSecurityInfo, base::FEATURE_DISABLED_BY_DEFAULT);
  

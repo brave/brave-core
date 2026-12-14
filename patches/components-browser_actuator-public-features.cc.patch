@@ -1,5 +1,5 @@
 diff --git a/components/browser_actuator/public/features.cc b/components/browser_actuator/public/features.cc
-index 77c7fa8a4d91b0e2bbdaff8791b658eb6a63335b..3528c18589410f8713845f9298e04b574d5b8c1f 100644
+index 04ab62e9bea6e31902b75580a1a8da2bc93cf764..a3ddc4bd527b4a26b6779c80a651ec089b31fe75 100644
 --- a/components/browser_actuator/public/features.cc
 +++ b/components/browser_actuator/public/features.cc
 @@ -28,7 +28,7 @@ const base::FeatureParam<std::string> kWatchSessionsPathParam{
