@@ -22,8 +22,7 @@
 #include "content/public/test/test_web_ui.h"
 #include "mojo/public/cpp/base/big_buffer.h"
 #include "mojo/public/cpp/bindings/remote.h"
-#include "net/http/http_response_headers.h"
-#include "net/http/http_version.h"
+#include "net/base/net_errors.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
 #include "url/url_constants.h"
@@ -46,7 +45,7 @@ GURL WorkspaceURL(std::string_view id, std::string_view path = "/") {
                       path);
 }
 
-// The workspace |id|'s viewer,
+// The URL the workspace |id|'s file at |path| is served from,
 // chrome-untrusted://view.<id>.leo-workspace|path|.
 GURL ViewerURL(std::string_view id, std::string_view path = "/") {
   return UntrustedURL(base::StrCat({kAIChatLeoWorkspaceViewUIHostPrefix, id,
@@ -76,38 +75,18 @@ class LeoWorkspacePageHandlerTest : public ChromeRenderViewHostTestHarness {
                                                                        child);
   }
 
-  // Appends a child to |parent| and navigates it to |url|, which responds with
-  // |status|, e.g. "404 Not Found".
-  static content::RenderFrameHost* AppendFrameWithStatus(
-      content::RenderFrameHost* parent,
-      const GURL& url,
-      std::string_view status) {
-    content::RenderFrameHost* child =
-        content::RenderFrameHostTester::For(parent)->AppendChild("");
-    auto navigation =
-        content::NavigationSimulator::CreateRendererInitiated(url, child);
-    navigation->SetResponseHeaders(
-        net::HttpResponseHeaders::Builder(net::HttpVersion(1, 1), status)
-            .Build());
-    navigation->Commit();
-    return navigation->GetFinalRenderFrameHost();
-  }
-
-  // Frames the workspace's viewer, named |name|, displaying |file|. Returns the
-  // file's frame.
+  // Frames the workspace's |file|, as a frame named |name|. Returns the file's
+  // frame.
   content::RenderFrameHost* DisplayFile(std::string_view name,
                                         std::string_view file) {
-    content::RenderFrameHost* viewer =
-        AppendFrame(workspace(), name,
-                    ViewerURL(kWorkspaceId, base::StrCat({"/#file=", file})));
-    return AppendFrame(viewer, "",
+    return AppendFrame(workspace(), name,
                        ViewerURL(kWorkspaceId, base::StrCat({"/", file})));
   }
 
-  // Asks the handler for the workspace to print the file in the viewer
-  // |viewer_frame_name|.
+  // Asks the handler for the workspace to print the file in the frame
+  // |file_frame_name|.
   base::expected<mojo_base::BigBuffer, std::string> PrintFileToPdf(
-      std::string_view viewer_frame_name) {
+      std::string_view file_frame_name) {
     content::TestWebUI web_ui;
     web_ui.set_web_contents(web_contents());
     web_ui.set_render_frame_host(workspace());
@@ -116,108 +95,91 @@ class LeoWorkspacePageHandlerTest : public ChromeRenderViewHostTestHarness {
                                     remote.BindNewPipeAndPassReceiver());
     base::test::TestFuture<base::expected<mojo_base::BigBuffer, std::string>>
         printed;
-    handler.PrintFileToPdf(std::string(viewer_frame_name), /*landscape=*/false,
+    handler.PrintFileToPdf(std::string(file_frame_name), /*landscape=*/false,
                            printed.GetCallback());
     return printed.Take();
   }
 };
 
-TEST_F(LeoWorkspacePageHandlerTest, FindsTheFileFrameOfTheNamedViewer) {
+TEST_F(LeoWorkspacePageHandlerTest, FindsTheNamedFileFrame) {
   DisplayFile("first", "a.txt");
-  content::RenderFrameHost* file = DisplayFile("second", "b.txt");
-  EXPECT_EQ(ViewerURL(kWorkspaceId, "/b.txt"), file->GetLastCommittedURL());
+  content::RenderFrameHost* file = DisplayFile("second", "docs/b.txt");
+  EXPECT_EQ(ViewerURL(kWorkspaceId, "/docs/b.txt"),
+            file->GetLastCommittedURL());
   EXPECT_EQ(file, FindLeoWorkspaceFileFrame(workspace(), "second"));
 }
 
 TEST_F(LeoWorkspacePageHandlerTest, FindsNothingForAnotherName) {
-  DisplayFile("viewer", "a.txt");
+  DisplayFile("file", "a.txt");
   EXPECT_FALSE(FindLeoWorkspaceFileFrame(workspace(), "other"));
   EXPECT_FALSE(FindLeoWorkspaceFileFrame(workspace(), ""));
-  EXPECT_FALSE(FindLeoWorkspaceFileFrame(nullptr, "viewer"));
+  EXPECT_FALSE(FindLeoWorkspaceFileFrame(nullptr, "file"));
 }
 
 // Only the workspace's own document can print its files.
 TEST_F(LeoWorkspacePageHandlerTest, FindsNothingFromOtherThanTheWorkspace) {
-  content::RenderFrameHost* file = DisplayFile("viewer", "a.txt");
-  content::RenderFrameHost* viewer = file->GetParent();
-  EXPECT_FALSE(FindLeoWorkspaceFileFrame(viewer, "viewer"));
-  EXPECT_FALSE(FindLeoWorkspaceFileFrame(file, "viewer"));
+  content::RenderFrameHost* file = DisplayFile("file", "a.txt");
+  EXPECT_FALSE(FindLeoWorkspaceFileFrame(file, "file"));
 
-  // A page that isn't a workspace, framing a workspace's viewer.
+  // A page that isn't a workspace, framing a workspace's file, or a page on
+  // its own `view.` sibling.
   content::RenderFrameHost* page =
       AppendFrame(workspace(), "page", UntrustedURL("example", "/"));
-  content::RenderFrameHost* page_viewer =
-      AppendFrame(page, "viewer", ViewerURL(kWorkspaceId, "/#file=a.txt"));
-  AppendFrame(page_viewer, "", ViewerURL(kWorkspaceId, "/a.txt"));
-  EXPECT_FALSE(FindLeoWorkspaceFileFrame(page, "viewer"));
+  AppendFrame(page, "file", ViewerURL(kWorkspaceId, "/a.txt"));
+  AppendFrame(page, "sibling", UntrustedURL("view.example", "/a.txt"));
+  EXPECT_FALSE(FindLeoWorkspaceFileFrame(page, "file"));
+  EXPECT_FALSE(FindLeoWorkspaceFileFrame(page, "sibling"));
 }
 
-// A frame the workspace named which isn't its own viewer is never printed from.
-TEST_F(LeoWorkspacePageHandlerTest, FindsNothingInAFrameThatIsNotTheViewer) {
-  // Another workspace's viewer.
-  content::RenderFrameHost* other =
-      AppendFrame(workspace(), "other", ViewerURL("def", "/#file=a.txt"));
-  AppendFrame(other, "", ViewerURL("def", "/a.txt"));
+// A frame the workspace named which isn't one of its files is never printed
+// from.
+TEST_F(LeoWorkspacePageHandlerTest, FindsNothingInAFrameThatIsNotAFile) {
+  // Another workspace's file.
+  AppendFrame(workspace(), "other", ViewerURL("def", "/a.txt"));
   EXPECT_FALSE(FindLeoWorkspaceFileFrame(workspace(), "other"));
 
   // A frame on the workspace's own origin.
-  content::RenderFrameHost* self =
-      AppendFrame(workspace(), "self", WorkspaceURL(kWorkspaceId));
-  AppendFrame(self, "", ViewerURL(kWorkspaceId, "/a.txt"));
+  AppendFrame(workspace(), "self", WorkspaceURL(kWorkspaceId, "/a.txt"));
   EXPECT_FALSE(FindLeoWorkspaceFileFrame(workspace(), "self"));
 
-  // The workspace's viewer, but nested inside another frame rather than framed
+  // A frame on another origin.
+  AppendFrame(workspace(), "example", UntrustedURL("example", "/a.txt"));
+  EXPECT_FALSE(FindLeoWorkspaceFileFrame(workspace(), "example"));
+
+  // The root of the files' origin, which serves nothing.
+  AppendFrame(workspace(), "root", ViewerURL(kWorkspaceId));
+  EXPECT_FALSE(FindLeoWorkspaceFileFrame(workspace(), "root"));
+
+  // A frame that hasn't loaded anything.
+  content::RenderFrameHostTester::For(workspace())->AppendChild("blank");
+  EXPECT_FALSE(FindLeoWorkspaceFileFrame(workspace(), "blank"));
+
+  // The workspace's file, but nested inside another frame rather than framed
   // by the workspace itself.
   content::RenderFrameHost* outer =
-      AppendFrame(workspace(), "outer", ViewerURL(kWorkspaceId));
-  content::RenderFrameHost* nested =
-      AppendFrame(outer, "nested", ViewerURL(kWorkspaceId, "/#file=a.txt"));
-  AppendFrame(nested, "", ViewerURL(kWorkspaceId, "/a.txt"));
+      AppendFrame(workspace(), "outer", UntrustedURL("example", "/"));
+  AppendFrame(outer, "nested", ViewerURL(kWorkspaceId, "/a.txt"));
   EXPECT_FALSE(FindLeoWorkspaceFileFrame(workspace(), "nested"));
 }
 
-// A viewer only displays a file in a child frame loaded from a file's path.
-TEST_F(LeoWorkspacePageHandlerTest, FindsNothingInAViewerShowingNoFile) {
-  // No child frame at all.
-  AppendFrame(workspace(), "empty", ViewerURL(kWorkspaceId));
-  EXPECT_FALSE(FindLeoWorkspaceFileFrame(workspace(), "empty"));
-
-  // A child frame that hasn't loaded anything.
-  content::RenderFrameHost* blank =
-      AppendFrame(workspace(), "blank", ViewerURL(kWorkspaceId));
-  content::RenderFrameHostTester::For(blank)->AppendChild("");
-  EXPECT_FALSE(FindLeoWorkspaceFileFrame(workspace(), "blank"));
-
-  // A child frame showing the viewer itself, rather than a file.
-  content::RenderFrameHost* self =
-      AppendFrame(workspace(), "self", ViewerURL(kWorkspaceId));
-  AppendFrame(self, "", ViewerURL(kWorkspaceId));
-  EXPECT_FALSE(FindLeoWorkspaceFileFrame(workspace(), "self"));
-
-  // A child frame on another origin.
-  content::RenderFrameHost* other =
-      AppendFrame(workspace(), "other", ViewerURL(kWorkspaceId));
-  AppendFrame(other, "", UntrustedURL("example", "/a.txt"));
-  EXPECT_FALSE(FindLeoWorkspaceFileFrame(workspace(), "other"));
-}
-
-TEST_F(LeoWorkspacePageHandlerTest, PrintsNothingForAViewerNotDisplayed) {
-  DisplayFile("viewer", "a.txt");
+TEST_F(LeoWorkspacePageHandlerTest, PrintsNothingForAFrameNotDisplayed) {
+  DisplayFile("file", "a.txt");
   EXPECT_EQ(base::unexpected("The file to print is not being displayed"),
             PrintFileToPdf("other"));
 }
 
-// The viewer's service worker answers a file it can't read with an error page,
+// A file that can't be read fails to load, leaving an error page in its frame,
 // which isn't printed as if it were the file.
 TEST_F(LeoWorkspacePageHandlerTest, PrintsNothingForAFileThatFailedToLoad) {
-  content::RenderFrameHost* viewer = AppendFrame(
-      workspace(), "viewer", ViewerURL(kWorkspaceId, "/#file=missing.html"));
-  content::RenderFrameHost* file = AppendFrameWithStatus(
-      viewer, ViewerURL(kWorkspaceId, "/missing.html"), "404 Not Found");
-  ASSERT_EQ(file, FindLeoWorkspaceFileFrame(workspace(), "viewer"));
-  EXPECT_EQ(
-      base::unexpected("The file to print could not be loaded (HTTP 404)"),
-      PrintFileToPdf("viewer"));
+  content::RenderFrameHost* child =
+      content::RenderFrameHostTester::For(workspace())->AppendChild("file");
+  content::RenderFrameHost* file =
+      content::NavigationSimulator::NavigateAndFailFromDocument(
+          ViewerURL(kWorkspaceId, "/missing.html"), net::ERR_FAILED, child);
+  ASSERT_TRUE(file->IsErrorDocument());
+  EXPECT_FALSE(FindLeoWorkspaceFileFrame(workspace(), "file"));
+  EXPECT_EQ(base::unexpected("The file to print could not be loaded"),
+            PrintFileToPdf("file"));
 }
 
 }  // namespace ai_chat

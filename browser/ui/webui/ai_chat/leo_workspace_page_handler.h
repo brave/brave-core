@@ -23,25 +23,22 @@ namespace ai_chat {
 
 // Finds the frame displaying a workspace file for |workspace_frame|, the
 // chrome-untrusted://<uuid>.leo-workspace document. The workspace displays a
-// file by framing its viewer document (on chrome-untrusted://view.<uuid>.
-// leo-workspace), which in turn frames the file itself at
-// chrome-untrusted://view.<uuid>.leo-workspace/<path>, served from the
-// workspace folder by the viewer's service worker:
+// file by framing it at chrome-untrusted://view.<uuid>.leo-workspace/<path>,
+// where LeoWorkspaceFileSource serves it from the workspace's origin private
+// file system:
 //
 //   workspace frame  <uuid>.leo-workspace/
-//   └ viewer frame   view.<uuid>.leo-workspace/#file=<path>, named
-//     |                |viewer_frame_name|
-//     └ file frame   view.<uuid>.leo-workspace/<path>
+//   └ file frame     view.<uuid>.leo-workspace/<path>, named |file_frame_name|
 //
-// Only a viewer frame that is a direct child of |workspace_frame|, and a file
-// frame that is a direct child of that, both on the workspace's own `view.`
-// origin, are matched. Returns nullptr if there is no such file frame.
+// Only a file frame that is a direct child of |workspace_frame|, and has loaded
+// a file from the workspace's own `view.` origin, is matched. Returns nullptr
+// if there is no such frame.
 content::RenderFrameHost* FindLeoWorkspaceFileFrame(
     content::RenderFrameHost* workspace_frame,
-    std::string_view viewer_frame_name);
+    std::string_view file_frame_name);
 
 // Browser side of the chrome-untrusted://<uuid>.leo-workspace page. Bound only
-// by LeoWorkspaceUI, so never by the workspace's `view.` origin, which renders
+// by LeoWorkspaceUI, so never by the workspace's `view.` origin, which serves
 // arbitrary workspace content.
 class LeoWorkspacePageHandler : public mojom::LeoWorkspaceHandler {
  public:
@@ -54,7 +51,7 @@ class LeoWorkspacePageHandler : public mojom::LeoWorkspaceHandler {
   LeoWorkspacePageHandler& operator=(const LeoWorkspacePageHandler&) = delete;
 
   // mojom::LeoWorkspaceHandler:
-  void PrintFileToPdf(const std::string& viewer_frame_name,
+  void PrintFileToPdf(const std::string& file_frame_name,
                       bool landscape,
                       PrintFileToPdfCallback callback) override;
 

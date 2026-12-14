@@ -70,17 +70,6 @@ GURL BuildWorkspaceUrl(std::string_view uuid) {
       {kAIChatWorkspaceScheme, url::kStandardSchemeSeparator, uuid}));
 }
 
-// The URL of the page that hosts the workspace's tools. Each workspace is
-// served from its own subdomain, rather than a path under the workspace host,
-// so that it is a distinct origin and shares neither storage nor File System
-// Access grants with any other workspace.
-// Format: chrome-untrusted://<uuid>.leo-workspace/
-GURL BuildPageUrl(std::string_view uuid) {
-  return GURL(base::StrCat({content::kChromeUIUntrustedScheme,
-                            url::kStandardSchemeSeparator, uuid,
-                            kAIChatLeoWorkspaceUIHostSuffix, "/"}));
-}
-
 // Extracts the uuid from a workspace://<uuid> URL, or returns std::nullopt if
 // |url| is not one. The uuid must be a valid one, as it becomes a subdomain of
 // the page's origin.
@@ -133,7 +122,8 @@ std::optional<GURL> GetWorkspaceUrlForOrigin(const url::Origin& origin) {
     return std::nullopt;
   }
   const std::string uuid_string = uuid.AsLowercaseString();
-  if (!origin.IsSameOriginWith(BuildPageUrl(uuid_string)) &&
+  if (!origin.IsSameOriginWith(
+          WorkspaceAssociatedContent::BuildPageUrl(uuid_string)) &&
       !origin.IsSameOriginWith(BuildViewerUrl(uuid_string))) {
     return std::nullopt;
   }
@@ -285,7 +275,7 @@ void WorkspaceAssociatedContent::AttachWebContents(
 
   // A restored workspace's page reopens its folder handle from IndexedDB as it
   // loads, so its grant must be in place before the navigation.
-  if (HasFolderAccess()) {
+  if (HasFolderAccess(browser_context, GetOrigin())) {
     AllowFileSystemAccess(browser_context, GetOrigin());
   }
 
@@ -400,15 +390,25 @@ void WorkspaceAssociatedContent::DeliverDirectoryHandle(
                                       std::move(entries));
 }
 
-bool WorkspaceAssociatedContent::HasFolderAccess() const {
+// static
+GURL WorkspaceAssociatedContent::BuildPageUrl(std::string_view uuid) {
+  return GURL(base::StrCat({content::kChromeUIUntrustedScheme,
+                            url::kStandardSchemeSeparator, uuid,
+                            kAIChatLeoWorkspaceUIHostSuffix, "/"}));
+}
+
+// static
+bool WorkspaceAssociatedContent::HasFolderAccess(
+    content::BrowserContext* browser_context,
+    const url::Origin& workspace_origin) {
   // DeliverDirectoryHandle() is the only way a workspace gets a real folder,
   // and it grants these to the workspace origin first. Without them the page
   // can't use a folder handle (it can't prompt, being hidden), so it is
   // confined to its own origin private file system. This also covers restored
   // workspaces, whose folder only the page knows.
-  const GURL origin_url = GetOrigin().GetURL();
-  auto* map = permissions::PermissionsClient::Get()->GetSettingsMap(
-      web_contents_->GetBrowserContext());
+  const GURL origin_url = workspace_origin.GetURL();
+  auto* map =
+      permissions::PermissionsClient::Get()->GetSettingsMap(browser_context);
   return map->GetContentSetting(origin_url, origin_url,
                                 ContentSettingsType::FILE_SYSTEM_READ_GUARD) ==
              CONTENT_SETTING_ALLOW ||
@@ -424,7 +424,8 @@ void WorkspaceAssociatedContent::OnContentToolsFetched(
     blink::mojom::AIPageContentPtr result) {
   std::vector<std::unique_ptr<Tool>> tools;
   if (result && result->frame_data) {
-    const bool requires_permission = HasFolderAccess();
+    const bool requires_permission =
+        HasFolderAccess(web_contents_->GetBrowserContext(), GetOrigin());
     for (const auto& script_tool : result->frame_data->script_tools) {
       tools.push_back(std::make_unique<ContentTool>(*script_tool, rfh,
                                                     requires_permission));
@@ -449,8 +450,8 @@ void WorkspaceDataDeleterDelegate::DeleteWorkspaceData(
   }
   DVLOG(2) << __func__ << " deleting workspace " << workspace_url.spec();
 
-  const std::array<GURL, 2> origin_urls = {BuildPageUrl(*uuid),
-                                           BuildViewerUrl(*uuid)};
+  const std::array<GURL, 2> origin_urls = {
+      WorkspaceAssociatedContent::BuildPageUrl(*uuid), BuildViewerUrl(*uuid)};
   base::RepeatingClosure barrier =
       base::BarrierClosure(origin_urls.size(), std::move(callback));
   auto* map = permissions::PermissionsClient::Get()->GetSettingsMap(

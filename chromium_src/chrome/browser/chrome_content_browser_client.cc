@@ -41,9 +41,9 @@ bool HandleNewTabURLReverseRewrite(GURL* url, content::BrowserContext* bc) {
 namespace {
 
 // Leo workspace origins always use first-party storage keys, so they see the
-// same storage (e.g. the IndexedDB-persisted directory handle and the viewer's
-// service worker registration) whether loaded top-level or embedded in an
-// iframe.
+// same storage (e.g. the IndexedDB-persisted directory handle and the origin
+// private file system the browser serves the workspace's files from) whether
+// loaded top-level or embedded in an iframe.
 bool BraveShouldUseFirstPartyStorageKey(const url::Origin& origin) {
 #if BUILDFLAG(ENABLE_AI_CHAT)
   return origin.scheme() == content::kChromeUIUntrustedScheme &&

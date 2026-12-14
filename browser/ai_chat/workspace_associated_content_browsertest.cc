@@ -54,7 +54,10 @@
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_navigation_observer.h"
+#include "net/http/http_response_headers.h"
 #include "printing/buildflags/buildflags.h"
+#include "services/network/public/mojom/url_response_head.mojom.h"
+#include "services/network/public/mojom/web_sandbox_flags.mojom.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
@@ -85,19 +88,20 @@ constexpr char kHasStoredHandleJs[] = R"JS(
     })
 )JS";
 
-// Writes a file to the page's origin private file system, as a workspace with
-// no folder does when its tools write to it.
+// Writes $2 to the file named $1 at the root of the page's origin private file
+// system, as a workspace with no folder does when its tools write to it.
 constexpr char kWriteOpfsFileJs[] = R"JS(
     (async () => {
       const root = await navigator.storage.getDirectory();
-      const file = await root.getFileHandle('note.txt', {create: true});
+      const file = await root.getFileHandle($1, {create: true});
       const writable = await file.createWritable();
-      await writable.write('note');
+      await writable.write($2);
       await writable.close();
     })()
 )JS";
 
-// Evaluates to whether the file kWriteOpfsFileJs writes exists.
+// Evaluates to whether the file 'note.txt' exists in the page's origin private
+// file system.
 constexpr char kHasOpfsFileJs[] = R"JS(
     navigator.storage.getDirectory()
         .then(root => root.getFileHandle('note.txt'))
@@ -108,7 +112,7 @@ constexpr char kHasOpfsFileJs[] = R"JS(
 // Covers the browser-side half of the workspace pipeline: the hidden
 // chrome-untrusted://<uuid>.leo-workspace page is created and loaded, the
 // workspace origin is granted File System Access, the workspace frames its own
-// viewer at chrome-untrusted://view.<uuid>.leo-workspace and nothing else, and
+// files from chrome-untrusted://view.<uuid>.leo-workspace and nothing else, and
 // the delegate reports itself as a tool host. The page's own tool registration
 // (WebMCP) is covered separately by the workspace tools browser test, which
 // needs the workspace bundle.
@@ -192,6 +196,24 @@ class WorkspaceAssociatedContentBrowserTest
     service->GetReferencedWorkspaceUrls(referenced.GetCallback());
     ASSERT_TRUE(referenced.Get().has_value());
     EXPECT_TRUE(referenced.Get()->contains(workspace_url));
+  }
+
+  // Creates a workspace with no folder, as AttachWorkspaceTool does, and writes
+  // |text| to the file |name| in its origin private file system. Owned by the
+  // caller rather than the fixture, as the workspace saves no handle to
+  // IndexedDB until one of its tools runs, which the fixture's teardown would
+  // wait for.
+  std::unique_ptr<WorkspaceAssociatedContent> CreateOpfsWorkspaceWithFile(
+      std::string_view name,
+      std::string_view text) {
+    auto content = std::make_unique<WorkspaceAssociatedContent>(
+        /*folder_path=*/std::nullopt, browser()->GetProfile(),
+        base::DoNothing());
+    content::WebContents* web_contents = content->GetWebContentsForTesting();
+    EXPECT_TRUE(content::WaitForLoadStop(web_contents));
+    EXPECT_TRUE(content::ExecJs(
+        web_contents, content::JsReplace(kWriteOpfsFileJs, name, text)));
+    return content;
   }
 
   base::flat_set<GURL> GetStoredWorkspaceUrls() {
@@ -567,8 +589,9 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentRestoreBrowserTest,
       std::nullopt, browser()->GetProfile(), base::DoNothing());
   ASSERT_TRUE(
       content::WaitForLoadStop(opfs_workspace->GetWebContentsForTesting()));
-  ASSERT_TRUE(content::ExecJs(opfs_workspace->GetWebContentsForTesting(),
-                              kWriteOpfsFileJs));
+  ASSERT_TRUE(content::ExecJs(
+      opfs_workspace->GetWebContentsForTesting(),
+      content::JsReplace(kWriteOpfsFileJs, "note.txt", "note")));
 
   // Has only a grant, and no storage, as its page never loaded.
   const GURL grant_only_page_url(base::StrCat(
@@ -757,64 +780,69 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
   EXPECT_EQ(page_url, restored->page_url());
 }
 
-// A workspace displays its contents in an iframe served from a further
-// subdomain of its own host, so the viewer is a separate origin holding none of
-// the workspace's File System Access grants and none of its storage.
+// A workspace displays its files in an iframe served from a further subdomain
+// of its own host, so a file is on a separate origin holding none of the
+// workspace's File System Access grants and none of its storage.
 IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
                        WorkspaceFramesItsOwnViewer) {
-  auto* content = CreateContent(CreateWorkspaceFolder());
+  // Grants are per-origin, and only a folder workspace's own origin is granted
+  // one.
+  auto* folder_workspace = CreateContent(CreateWorkspaceFolder());
+  ASSERT_TRUE(
+      content::WaitForLoadStop(folder_workspace->GetWebContentsForTesting()));
+  const GURL folder_viewer_url = ViewerURL(folder_workspace->page_url());
+  ASSERT_EQ(base::StrCat({kAIChatLeoWorkspaceViewUIHostPrefix,
+                          folder_workspace->url().host(),
+                          kAIChatLeoWorkspaceUIHostSuffix}),
+            folder_viewer_url.host());
+  EXPECT_EQ(CONTENT_SETTING_ALLOW,
+            GetSetting(folder_workspace->page_url(),
+                       ContentSettingsType::FILE_SYSTEM_READ_GUARD));
+  EXPECT_EQ(CONTENT_SETTING_ASK,
+            GetSetting(folder_viewer_url,
+                       ContentSettingsType::FILE_SYSTEM_READ_GUARD));
+  EXPECT_EQ(CONTENT_SETTING_ASK,
+            GetSetting(folder_viewer_url,
+                       ContentSettingsType::FILE_SYSTEM_WRITE_GUARD));
+
+  // Only a workspace without a folder has its files displayed.
+  auto content = CreateOpfsWorkspaceWithFile("note.txt", "note");
   content::WebContents* web_contents = content->GetWebContentsForTesting();
-  ASSERT_TRUE(content::WaitForLoadStop(web_contents));
+  const GURL file_url = FileURL(content->page_url(), "/note.txt");
+  ASSERT_TRUE(FrameLoads(web_contents, file_url));
 
-  const GURL viewer_url = ViewerURL(content->page_url());
-  ASSERT_EQ(
-      base::StrCat({kAIChatLeoWorkspaceViewUIHostPrefix, content->url().host(),
-                    kAIChatLeoWorkspaceUIHostSuffix}),
-      viewer_url.host());
-
-  ASSERT_TRUE(FrameLoads(web_contents, viewer_url));
-
-  content::RenderFrameHost* viewer =
+  content::RenderFrameHost* file =
       content::ChildFrameAt(web_contents->GetPrimaryMainFrame(), 0);
-  ASSERT_TRUE(viewer);
-  EXPECT_EQ(url::Origin::Create(viewer_url), viewer->GetLastCommittedOrigin());
+  ASSERT_TRUE(file);
+  EXPECT_EQ(url::Origin::Create(file_url), file->GetLastCommittedOrigin());
   EXPECT_NE(web_contents->GetPrimaryMainFrame()->GetLastCommittedOrigin(),
-            viewer->GetLastCommittedOrigin());
-
-  // Grants are per-origin, and only the workspace is granted one.
-  EXPECT_EQ(
-      CONTENT_SETTING_ASK,
-      GetSetting(viewer_url, ContentSettingsType::FILE_SYSTEM_READ_GUARD));
-  EXPECT_EQ(
-      CONTENT_SETTING_ASK,
-      GetSetting(viewer_url, ContentSettingsType::FILE_SYSTEM_WRITE_GUARD));
+            file->GetLastCommittedOrigin());
+  EXPECT_EQ("note", content::EvalJs(file, "document.body.innerText"));
 }
 
-// Framing another workspace's viewer would let a workspace present unrelated
+// Framing another workspace's file would let a workspace present unrelated
 // contents as its own. The framer's frame-src rejects it first, so this only
-// pins the outcome; the viewer's frame-ancestors is the redundant second half
+// pins the outcome; the file's frame-ancestors is the redundant second half
 // and no origin in this feature can reach it to exercise it on its own.
 IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
                        WorkspaceCannotFrameAnotherWorkspacesViewer) {
-  auto* first = CreateContent(CreateWorkspaceFolder());
-  auto* second = CreateContent(CreateWorkspaceFolder());
+  auto first = CreateOpfsWorkspaceWithFile("note.txt", "first");
+  auto second = CreateOpfsWorkspaceWithFile("note.txt", "second");
   content::WebContents* first_contents = first->GetWebContentsForTesting();
-  ASSERT_TRUE(content::WaitForLoadStop(first_contents));
-  ASSERT_TRUE(content::WaitForLoadStop(second->GetWebContentsForTesting()));
 
-  ASSERT_TRUE(FrameLoads(first_contents, ViewerURL(first->page_url())));
-  EXPECT_FALSE(FrameLoads(first_contents, ViewerURL(second->page_url())));
+  ASSERT_TRUE(
+      FrameLoads(first_contents, FileURL(first->page_url(), "/note.txt")));
+  EXPECT_FALSE(
+      FrameLoads(first_contents, FileURL(second->page_url(), "/note.txt")));
   EXPECT_FALSE(first_contents->IsCrashed());
 }
 
 // `::workspace[path]{inline}` embeds a workspace file in the conversation, so
 // the conversation frame (itself framed by the AI Chat page) must be able to
-// frame the workspace page, which in turn frames its viewer.
+// frame the workspace page, which in turn frames the file.
 IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
                        ConversationFrameCanFrameWorkspaceFile) {
-  auto* content = CreateContent(CreateWorkspaceFolder());
-  // Let the hidden page save its handle before another copy of it loads.
-  ASSERT_TRUE(WaitForStoredHandle(content));
+  auto content = CreateOpfsWorkspaceWithFile("hello.txt", "hello world");
 
   // Appends an iframe for `url` to `parent` and returns it once it's loaded.
   auto add_frame = [](content::RenderFrameHost* parent,
@@ -842,23 +870,24 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
   ASSERT_EQ(conversation_url, conversation->GetLastCommittedURL());
   ASSERT_FALSE(conversation->IsErrorDocument());
 
-  const std::optional<GURL> file_url =
+  const std::optional<GURL> workspace_file_url =
       WorkspaceAssociatedContent::GetFileUrl(content->url(), "hello.txt");
-  ASSERT_TRUE(file_url);
-  content::RenderFrameHost* workspace = add_frame(conversation, *file_url);
+  ASSERT_TRUE(workspace_file_url);
+  content::RenderFrameHost* workspace =
+      add_frame(conversation, *workspace_file_url);
   ASSERT_TRUE(workspace);
-  EXPECT_EQ(*file_url, workspace->GetLastCommittedURL());
+  EXPECT_EQ(*workspace_file_url, workspace->GetLastCommittedURL());
   EXPECT_FALSE(workspace->IsErrorDocument());
 
-  // The workspace page frames its viewer itself on seeing #file=.
-  const GURL viewer_url = ViewerURL(content->page_url());
-  content::RenderFrameHost* viewer = nullptr;
+  // The workspace page frames the file itself on seeing #file=.
+  const GURL file_url = FileURL(content->page_url(), "/hello.txt");
+  content::RenderFrameHost* file = nullptr;
   ASSERT_TRUE(base::test::RunUntil([&] {
-    viewer = content::ChildFrameAt(workspace, 0);
-    return viewer &&
-           viewer->GetLastCommittedOrigin() == url::Origin::Create(viewer_url);
+    file = content::ChildFrameAt(workspace, 0);
+    return file && file->GetLastCommittedURL() == file_url;
   }));
-  EXPECT_FALSE(viewer->IsErrorDocument());
+  EXPECT_FALSE(file->IsErrorDocument());
+  EXPECT_EQ(url::Origin::Create(file_url), file->GetLastCommittedOrigin());
 }
 
 // Opting into subdomains hands the workspace config every otherwise unclaimed
@@ -1007,24 +1036,42 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentWebMcpBrowserTest,
   }
 }
 
-// The viewer has no tools of its own. It is a cross-origin iframe without
-// allow="tools", so the "tools" permissions policy must block it.
+// A file has no tools of its own: it is a cross-origin iframe without
+// allow="tools", so the "tools" permissions policy blocks it. Its CSP also runs
+// it in a sandbox, so it can't open windows, and lets it connect nowhere.
 IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentWebMcpBrowserTest,
                        ViewerCannotRegisterTools) {
-  auto* content = CreateContent(CreateWorkspaceFolder());
+  auto content = CreateOpfsWorkspaceWithFile("page.html", "<p>page</p>");
   content::WebContents* web_contents = content->GetWebContentsForTesting();
-  ASSERT_TRUE(content::WaitForLoadStop(web_contents));
-  ASSERT_TRUE(FrameLoads(web_contents, ViewerURL(content->page_url())));
+  const GURL file_url = FileURL(content->page_url(), "/page.html");
+  ASSERT_TRUE(FrameLoads(web_contents, file_url));
 
-  content::RenderFrameHost* viewer =
+  content::RenderFrameHost* file =
       content::ChildFrameAt(web_contents->GetPrimaryMainFrame(), 0);
-  ASSERT_TRUE(viewer);
-  EXPECT_EQ("NotAllowedError", content::EvalJs(viewer, R"JS(
+  ASSERT_TRUE(file);
+  const network::mojom::URLResponseHead* response = file->GetLastResponseHead();
+  ASSERT_TRUE(response && response->headers);
+  EXPECT_EQ(base::StrCat(
+                {"base-uri 'none';child-src 'none';connect-src 'none';"
+                 "default-src 'none'; sandbox allow-scripts allow-same-origin;"
+                 "form-action 'none';font-src 'self' data:;frame-src 'none';"
+                 "img-src 'self' data: blob:;media-src 'self' data: blob:;"
+                 "object-src 'none';script-src 'self' 'unsafe-inline';"
+                 "style-src 'self' 'unsafe-inline';worker-src 'none';"
+                 "frame-ancestors ",
+                 url::Origin::Create(content->page_url()).Serialize(), " ",
+                 kAIChatUIURL, " ", kAIChatUntrustedConversationUIURL, ";"}),
+            response->headers->GetNormalizedHeader("Content-Security-Policy"));
+  EXPECT_TRUE(file->IsSandboxed(network::mojom::WebSandboxFlags::kPopups));
+  EXPECT_FALSE(file->IsSandboxed(network::mojom::WebSandboxFlags::kScripts));
+  EXPECT_FALSE(file->IsSandboxed(network::mojom::WebSandboxFlags::kOrigin));
+
+  EXPECT_EQ("NotAllowedError", content::EvalJs(file, R"JS(
       (async () => {
         try {
           await document.modelContext.registerTool({
             name: 'test_tool',
-            description: 'A tool the viewer must not be able to register',
+            description: 'A tool a file must not be able to register',
             execute: async () => 'ok',
           });
           return 'registered';
@@ -1032,6 +1079,10 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentWebMcpBrowserTest,
           return error.name;
         }
       })()
+  )JS"));
+  EXPECT_EQ(true, content::EvalJs(file, "window.open('about:blank') === null"));
+  EXPECT_EQ("rejected", content::EvalJs(file, R"JS(
+      fetch(location.href).then(() => 'fetched', () => 'rejected')
   )JS"));
 }
 

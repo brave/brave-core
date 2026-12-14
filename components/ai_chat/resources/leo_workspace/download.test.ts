@@ -74,7 +74,7 @@ describe('requestWorkspaceZip', () => {
     respond(bad, 'chrome-untrusted://b-uuid.leo-workspace')
     respond(bad, kWorkspaceOrigin, window)
     respond({ ...bad, requestId: 'other' })
-    respond({ ...bad, type: 'READ_FILE_RESULT' })
+    respond({ ...bad, type: kDownloadWorkspaceRequest })
     respond(null)
 
     const file = new File(['zip'], 'workspace.zip')

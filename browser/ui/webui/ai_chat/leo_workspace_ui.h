@@ -19,8 +19,8 @@ namespace ai_chat {
 
 class LeoWorkspacePageHandler;
 
-// The origin of the viewer document of the workspace served from
-// |workspace_host| (<uuid>.leo-workspace):
+// The origin the files of the workspace served from |workspace_host|
+// (<uuid>.leo-workspace) are served from:
 // chrome-untrusted://view.<uuid>.leo-workspace.
 url::Origin GetLeoWorkspaceViewerOrigin(std::string_view workspace_host);
 
@@ -33,7 +33,7 @@ class LeoWorkspaceUIConfig : public content::WebUIConfig {
   bool IsWebUIEnabled(content::BrowserContext* browser_context) override;
   // Every workspace is served from its own subdomain of the host this config is
   // registered for, so that each one is a separate origin. The workspace's
-  // viewer document gets a subdomain of that in turn.
+  // files get a subdomain of that in turn.
   bool ShouldHandleSubdomains() const override;
   // Serves only <uuid>.leo-workspace and view.<uuid>.leo-workspace, since
   // opting into subdomains means being handed every unclaimed host under this
@@ -52,9 +52,9 @@ class LeoWorkspaceUIConfig : public content::WebUIConfig {
 // (document.modelContext). One instance is created per conversation and served
 // from its own origin at chrome-untrusted://<guid>.leo-workspace; it runs with
 // a locked-down CSP that permits only its own first-party bundle and framing
-// its own viewer document. This page has no visible UI of its own. For what
-// the page can't do itself, such as printing a file to PDF, it binds
-// mojom::LeoWorkspaceHandler. Its viewer document cannot.
+// its own files, which LeoWorkspaceViewUI serves. This page has no visible UI
+// of its own. For what the page can't do itself, such as printing a file to
+// PDF, it binds mojom::LeoWorkspaceHandler. Its files cannot.
 class LeoWorkspaceUI : public ui::UntrustedWebUIController {
  public:
   LeoWorkspaceUI(content::WebUI* web_ui, const GURL& url);
@@ -72,12 +72,15 @@ class LeoWorkspaceUI : public ui::UntrustedWebUIController {
   WEB_UI_CONTROLLER_TYPE_DECL();
 };
 
-// The document a workspace is allowed to frame to display its contents, served
-// from chrome-untrusted://view.<guid>.leo-workspace. Only its workspace frames
-// it, whether hidden or shown in AI Chat's lightbox or conversation frame.
-// Being a different origin from the workspace it belongs to, it has none of
-// that workspace's File System Access grants, storage or WebMCP, and no other
-// page may frame it. Anything it needs has to cross the frame boundary.
+// Serves a workspace's files, read by the browser from the workspace's origin
+// private file system, at chrome-untrusted://view.<guid>.leo-workspace/<path>
+// (see LeoWorkspaceFileSource). It serves nothing else, and binds no
+// interface. Only the workspace frames a file, to display it, whether hidden,
+// in AI Chat's lightbox or in a conversation. As AI Chat's page and its
+// conversation frame are then ancestors too, the files' CSP allows them to
+// frame a file directly as well, and no other page. Being a different origin
+// from the workspace it belongs to, a file has none of that workspace's File
+// System Access grants, storage or WebMCP.
 class LeoWorkspaceViewUI : public ui::UntrustedWebUIController {
  public:
   LeoWorkspaceViewUI(content::WebUI* web_ui, const GURL& url);

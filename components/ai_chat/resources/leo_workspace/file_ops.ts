@@ -16,7 +16,7 @@ import type JSZip from 'jszip'
 const kMaxGrepMatches = 200
 const kMaxGlobResults = 500
 
-function splitPath(rel: string): string[] {
+export function splitPath(rel: string): string[] {
   const parts = rel
     .split('/')
     .map((s) => s.trim())
