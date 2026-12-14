@@ -1100,8 +1100,6 @@ TEST_F(
 
   // Act & Assert
 
-  // An unrelated tab's own extraction being abandoned must not touch this
-  // tab's still-pending deferred conversion.
   constexpr int32_t kAnotherTabId = test::kTabId + 1;
   VerifyOnDidNotConvertAdExpectation();
   ads_client_notifier_.NotifyOrderExtractionWillNotResolve(kAnotherTabId);
