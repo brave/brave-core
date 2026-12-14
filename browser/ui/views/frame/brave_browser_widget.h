@@ -23,14 +23,18 @@ class BraveBrowserWidget : public BrowserWidget {
 
   const BrowserView* browser_view() const { return view_; }
 
-  // BrowserFrame overrides:
-  ui::ColorProviderKey::ThemeInitializerSupplier* GetCustomTheme()
-      const override;
+  // BrowserWidget overrides:
   views::internal::RootView* CreateRootView() override;
   void SetTabDragKind(TabDragKind kind) override;
-  ui::ColorProviderKey GetColorProviderKey() const override;
 
  private:
+  // The `bool` overloads feed both the widget's and the tab contents' color
+  // provider key, so override them instead of the no-argument ones.
+  ui::ColorProviderKey::ThemeInitializerSupplier* GetCustomTheme(
+      bool include_user_color_override) const override;
+  ui::ColorProviderKey GetColorProviderKey(
+      bool include_user_color_override) const override;
+
   raw_ptr<BrowserView> view_ = nullptr;
   scoped_refptr<CustomThemeSupplier> theme_supplier_;
 };
