@@ -6,7 +6,7 @@
 #include "brave/browser/ui/peek/peek_utils.h"
 
 #include "content/public/browser/page_navigator.h"
-#include "ui/base/window_open_disposition.h"
+#include "ui/base/mojom/window_open_disposition.mojom-shared.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 #include "url/url_constants.h"
@@ -23,7 +23,7 @@ bool IsPeekableInitiator(const url::Origin& origin) {
 }
 
 bool IsShiftClickOpen(const content::OpenURLParams& params) {
-  return params.disposition == WindowOpenDisposition::kNewWindow &&
+  return params.disposition == ui::mojom::WindowOpenDisposition::kNewWindow &&
          params.is_renderer_initiated && params.user_gesture &&
          IsPeekableURL(params.url);
 }
