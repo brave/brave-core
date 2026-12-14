@@ -77,3 +77,47 @@ source_set("impl") {
     "//ui/views",
   ]
 }
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  sources = [
+    "brave_omnibox_view_views_browsertest.cc",
+    "omnibox_autocomplete_browsertest.cc",
+  ]
+
+  deps = [
+    ":omnibox",
+    "//base",
+    "//base/test:test_support",
+    "//brave/browser:brave_browser_features",
+    "//brave/browser/ui:browser_commands",
+    "//brave/browser/url_sanitizer",
+    "//brave/components/constants",
+    "//brave/components/url_sanitizer/core/browser",
+    "//brave/ui/base/clipboard/test:test_support",
+    "//chrome/app:command_ids",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/search_engines",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/omnibox",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//chrome/browser/ui/views/location_bar",
+    "//chrome/browser/ui/views/omnibox",
+    "//chrome/browser/ui/views/toolbar",
+    "//chrome/test/base:browser_test_waiters",
+    "//chrome/test/base:in_process_browser_test",
+    "//chrome/test/base:ui_test_utils",
+    "//components/omnibox/browser",
+    "//components/prefs",
+    "//components/search_engines",
+    "//content/test:test_support",
+    "//ui/base/clipboard",
+    "//ui/base/clipboard:clipboard_test_support",
+    "//ui/strings",
+    "//ui/views",
+    "//url",
+  ]
+}
