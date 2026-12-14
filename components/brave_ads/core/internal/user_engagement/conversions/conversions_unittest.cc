@@ -1094,6 +1094,10 @@ TEST_F(
   VerifyOnDidNotConvertAdExpectation();
   conversions_->MaybeConvert(test::kTabId, redirect_chain);
 
+  // Drain the campaign conversion/ad event database reads so the ad event
+  // is deferred before the other tab's extraction is abandoned.
+  ASSERT_TRUE(base::test::RunUntil([this] { return !HasPendingTasks(); }));
+
   // Act & Assert
 
   // An unrelated tab's own extraction being abandoned must not touch this
@@ -1101,6 +1105,10 @@ TEST_F(
   constexpr int32_t kAnotherTabId = test::kTabId + 1;
   VerifyOnDidNotConvertAdExpectation();
   ads_client_notifier_.NotifyOrderExtractionWillNotResolve(kAnotherTabId);
+
+  // A wrongly flushed `OnDidConvertAd` call needs to actually run here so
+  // `VerifyOnDidNotConvertAdExpectation()`'s `Times(0)` can catch it.
+  ASSERT_TRUE(base::test::RunUntil([this] { return !HasPendingTasks(); }));
 }
 
 }  // namespace brave_ads
