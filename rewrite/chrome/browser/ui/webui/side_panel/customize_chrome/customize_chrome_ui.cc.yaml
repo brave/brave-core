@@ -34,9 +34,15 @@ substitutions:
       Hand the new page handler a reference to CustomizeChromeUI.
 
       The Brave CustomizeChromePageHandler closes the side panel through it.
-    after_function_impl:
-      function_name: CustomizeChromeUI::CreatePageHandler
-      code: |-
-        CHECK(customize_chrome_page_handler_);
-        customize_chrome_page_handler_->set_customize_chrome_ui(
-            weak_ptr_factory_.GetWeakPtr());
+      `CreatePageHandler` is overloaded, so the match is anchored on the
+      overload taking the `CustomizeChromePage` remote.
+    regex:
+      re_pattern:
+        '(void
+        CustomizeChromeUI::CreatePageHandler\(\s*mojo::PendingRemote<side_panel::mojom::CustomizeChromePage>.*?)(\n\}\n)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+          CHECK(customize_chrome_page_handler_);
+          customize_chrome_page_handler_->set_customize_chrome_ui(
+              weak_ptr_factory_.GetWeakPtr());\2
