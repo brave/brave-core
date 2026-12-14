@@ -1,5 +1,6 @@
 include_rules = [
   "+brave/components/brave_shields/core/browser",
+  "+brave/components/url_filtering",
   "+components/component_updater",
   "+components/content_settings/core/browser",
   "+components/prefs",

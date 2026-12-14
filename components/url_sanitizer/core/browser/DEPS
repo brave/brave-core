@@ -1,4 +1,5 @@
 include_rules = [
+  "+brave/components/url_filtering",
   "+components/keyed_service",
   "+extensions/common"
 ]

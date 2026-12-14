@@ -12,6 +12,8 @@ generated_types("schema") {
 }
 
 static_library("url_filtering") {
+  public = [ "stripper.h" ]
+  friend = [ ":unit_tests" ]
   sources = [
     "schema_utils.cc",
     "schema_utils.h",
