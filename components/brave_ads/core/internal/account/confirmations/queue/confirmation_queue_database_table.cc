@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <iterator>
 #include <limits>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -229,6 +230,21 @@ void MigrateToV63(const mojom::DBTransactionInfoPtr& mojom_db_transaction) {
   // Optimize database query for `PurgeExpired`.
   CreateTableIndex(mojom_db_transaction, /*table_name=*/"confirmation_queue",
                    /*columns=*/{"created_at"});
+}
+
+void MigrateToV65(const mojom::DBTransactionInfoPtr& mojom_db_transaction) {
+  CHECK(mojom_db_transaction);
+
+  // A legacy row may still carry linkable reward fields in its stored
+  // `user_data` JSON blob, with no easy way to strip them, so delete it.
+  Execute(mojom_db_transaction, R"(
+      DELETE FROM
+        $1
+      WHERE
+        type = '$2'
+        AND token != '')",
+          {kTableName,
+           std::string(ToString(mojom::ConfirmationType::kConversion))});
 }
 
 }  // namespace
@@ -465,6 +481,11 @@ void ConfirmationQueue::Migrate(
   switch (to_version) {
     case 63: {
       MigrateToV63(mojom_db_transaction);
+      break;
+    }
+
+    case 65: {
+      MigrateToV65(mojom_db_transaction);
       break;
     }
 
