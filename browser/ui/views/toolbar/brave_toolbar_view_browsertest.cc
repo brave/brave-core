@@ -775,7 +775,7 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest, NightModeButtonTogglesSite) {
 }
 
 // Night Mode only darkens pages while the browser uses a dark theme, so the
-// button is disabled otherwise, in regular and private windows.
+// button is disabled otherwise. Private windows always use a dark theme.
 IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest, NightModeButtonNeedsDarkTheme) {
   ui::MockOsSettingsProvider os_settings_provider;
   os_settings_provider.SetPreferredColorScheme(
@@ -819,7 +819,11 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest, NightModeButtonNeedsDarkTheme) {
       ui::NativeTheme::PreferredColorScheme::kDark);
   ASSERT_TRUE(wait_for_state(button, NightModeButton::State::kActiveForSite));
 
-  // Private windows follow the browser theme too.
+  os_settings_provider.SetPreferredColorScheme(
+      ui::NativeTheme::PreferredColorScheme::kLight);
+  ASSERT_TRUE(wait_for_state(button, NightModeButton::State::kNeedsDarkTheme));
+
+  // A private window's button stays enabled with a light theme.
   auto* private_browser = CreateIncognitoBrowser(browser()->GetProfile());
   ASSERT_TRUE(ui_test_utils::NavigateToURL(private_browser, url));
   auto* private_toolbar = views::AsViewClass<BraveToolbarView>(
@@ -830,14 +834,12 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest, NightModeButtonNeedsDarkTheme) {
   ASSERT_TRUE(
       wait_for_state(private_button, NightModeButton::State::kActiveForSite));
 
-  os_settings_provider.SetPreferredColorScheme(
-      ui::NativeTheme::PreferredColorScheme::kLight);
-  ASSERT_TRUE(
-      wait_for_state(private_button, NightModeButton::State::kNeedsDarkTheme));
-
-  theme_service->SetBrowserColorScheme(ThemeService::BrowserColorScheme::kDark);
-  ASSERT_TRUE(
-      wait_for_state(private_button, NightModeButton::State::kActiveForSite));
+  theme_service->SetBrowserColorScheme(
+      ThemeService::BrowserColorScheme::kLight);
+  private_button->UpdateState();
+  EXPECT_EQ(private_button->state_for_testing(),
+            NightModeButton::State::kActiveForSite);
+  EXPECT_TRUE(private_button->GetEnabled());
 }
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
