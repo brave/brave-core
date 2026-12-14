@@ -250,6 +250,8 @@ For each item, record:
 - one checkbox per unit of work: a call site, field, file, or class, each with
   its path, and a line number when it helps
 - the replacement idiom, when upstream's migration commits establish one
+- its urgency, which picks its subsection (see
+  [Tracker format](#tracker-format))
 
 The sweeps also find things that predate the range. List those as well, and say
 which lift introduced them; no later review will find them otherwise.
@@ -296,6 +298,16 @@ items off as they land.
 
 ## 1. Regressions
 
+### 1.1 High
+
+#### 1.1.1 <item>
+
+#### 1.1.2 <item>
+
+### 1.2 Medium
+
+### 1.3 Low
+
 ## 2. Upcoming deprecations
 
 ## 3. Code-health migrations
@@ -309,12 +321,30 @@ items off as they land.
 ## Tooling TODOs
 ```
 
-Each numbered section holds `###` items, each with its explanation and
-checkboxes. Leave out empty sections, and order items within a section by
-urgency. Regressions go first: silent ones, then those only some platforms
-build. "For privacy review" is a plain list, one line per upstream feature.
-"Tooling TODOs" is filed by lift runs (see `tools/cr/autolift/SKILL.md`): keep
-it when updating the tracker, and don't review it as upstream items.
+Each numbered section holds three urgency subsections, `### <section>.1 High`,
+`.2 Medium` and `.3 Low`, and they hold the `####` items, each with its
+explanation and checkboxes, numbered `<section>.<urgency>.<n>`. Leave out empty
+sections and subsections; the others keep their numbers. Urgency is judged when
+the item is added:
+
+- **High:** Brave's behaviour changed on a platform it ships, silently or by
+  crashing (an override that stopped applying, a feature back on, a missed
+  security fix), or a removal that breaks Brave this milestone.
+- **Medium:** the same, limited: only some platforms build it, a non-default
+  path, a cosmetic effect or a failing test, or the break comes in a later
+  milestone.
+- **Low:** no change in behaviour and no deadline; clean-ups that can wait.
+
+An item's number is permanent, so that commits, reports and other items can cite
+it (`1.1.4`). Never renumber, reorder, move or reuse one. A new item goes at the
+bottom of the subsection for its urgency, after its last number, whatever the
+other subsections hold. If an item's urgency changes later, say so in the item.
+Close an item rather than deleting it; a removed one leaves a gap.
+
+"For privacy review" is a plain list, one line per upstream feature. "Tooling
+TODOs" is filed by lift runs (see `tools/cr/autolift/SKILL.md`) and its items
+stay unnumbered: keep it when updating the tracker, and don't review it as
+upstream items.
 
 Tick a task with the subject of the commit that fixed it, as
 ``- [x] <task> (fixed in `<subject>`)``. The older milestone's branch picks
@@ -340,8 +370,13 @@ When the tracker already exists, for a new range or a re-check:
   there is one (see [Tracker format](#tracker-format)). If the item no longer
   applies, close it with a one-line reason, as done for evaluated-and-skipped
   items.
-- Add new items under the right section. Don't duplicate an existing item;
-  extend its checkbox list instead.
+- Add new items at the bottom of the subsection for their urgency, in the right
+  section, numbered after its last item (create the subsection, under its own
+  number, if it's missing); existing items keep their numbers, order and
+  subsection. Don't duplicate an existing item; extend its checkbox list
+  instead. A tracker from before the subsections is converted first: put each
+  item under the subsection for its urgency, in the order they stand, and number
+  them.
 - Replace any `cr<milestone>` branch hash in the tracker with the commit's
   subject (`git log -1 --format=%s <hash>`; see the
   [ground rules](#ground-rules)).
