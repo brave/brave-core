@@ -46,13 +46,4 @@ void MaybeDisableDeviceBoundSessionForEphemeralStorage(
 }  // namespace
 }  // namespace network
 
-#define IsCookieAccessible IsEphemeralCookieAccessible
-#define IsPrivacyModeEnabled IsEphemeralPrivacyModeEnabled
-#define AnnotateAndMoveUserBlockedCookies \
-  AnnotateAndMoveUserBlockedEphemeralCookies
-
 #include <services/network/network_service_network_delegate.cc>
-
-#undef AnnotateAndMoveUserBlockedCookies
-#undef IsPrivacyModeEnabled
-#undef IsCookieAccessible

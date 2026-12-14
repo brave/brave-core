@@ -1,5 +1,5 @@
 diff --git a/services/network/network_service_network_delegate.cc b/services/network/network_service_network_delegate.cc
-index 20865a2081f7da8ac08de92726b3f867f3549e3e..cf88df365dadd575e3adbc95a3232beab4fa5288 100644
+index 20865a2081f7da8ac08de92726b3f867f3549e3e..0da3de662bc0cea493ef6f5a722eac3c9419ce47 100644
 --- a/services/network/network_service_network_delegate.cc
 +++ b/services/network/network_service_network_delegate.cc
 @@ -98,6 +98,8 @@ int NetworkServiceNetworkDelegate::OnBeforeURLRequest(
@@ -11,3 +11,30 @@ index 20865a2081f7da8ac08de92726b3f867f3549e3e..cf88df365dadd575e3adbc95a3232bea
    DCHECK(request);
  
    auto* const loader = URLLoader::ForRequest(*request);
+@@ -237,7 +239,7 @@ bool NetworkServiceNetworkDelegate::OnAnnotateAndMoveUserBlockedCookies(
+     net::CookieAccessResultList& excluded_cookies) {
+   if (!network_context_->cookie_manager()
+            ->cookie_settings()
+-           .AnnotateAndMoveUserBlockedCookies(
++           .AnnotateAndMoveUserBlockedEphemeralCookies(
+                request.url(), request.site_for_cookies(),
+                base::OptionalToPtr(request.isolation_info().top_frame_origin()),
+                request.cookie_setting_overrides(), maybe_included_cookies,
+@@ -291,7 +293,7 @@ bool NetworkServiceNetworkDelegate::OnCanSetCookie(
+     net::CookieOptions* options,
+     net::CookieInclusionStatus* inclusion_status) {
+   bool allowed =
+-      network_context_->cookie_manager()->cookie_settings().IsCookieAccessible(
++      network_context_->cookie_manager()->cookie_settings().IsEphemeralCookieAccessible(
+           cookie, request.url(), request.site_for_cookies(),
+           request.isolation_info().top_frame_origin(),
+           request.cookie_setting_overrides(), inclusion_status);
+@@ -327,7 +329,7 @@ NetworkServiceNetworkDelegate::OnForcePrivacyMode(
+     const net::URLRequest& request) const {
+   return network_context_->cookie_manager()
+       ->cookie_settings()
+-      .IsPrivacyModeEnabled(request.url(), request.site_for_cookies(),
++      .IsEphemeralPrivacyModeEnabled(request.url(), request.site_for_cookies(),
+                             request.isolation_info().top_frame_origin(),
+                             request.cookie_setting_overrides());
+ }
