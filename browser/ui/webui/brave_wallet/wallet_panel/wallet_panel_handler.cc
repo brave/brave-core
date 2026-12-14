@@ -5,6 +5,7 @@
 
 #include "brave/browser/ui/webui/brave_wallet/wallet_panel/wallet_panel_handler.h"
 
+#include <algorithm>
 #include <string>
 #include <string_view>
 #include <utility>
@@ -57,15 +58,16 @@ void OnRequestPermission(
 brave_wallet::mojom::AccountIdPtr FindAccountId(
     brave_wallet::KeyringService* keyring_service,
     std::string_view identifier) {
-  for (const auto& account_info : keyring_service->GetAllAccountInfos()) {
-    const auto& account_id = account_info->account_id;
-    if (base::EqualsCaseInsensitiveASCII(
-            brave_wallet::GetAccountPermissionIdentifier(account_id),
-            identifier)) {
-      return account_id.Clone();
-    }
+  const auto& account_infos = keyring_service->GetAllAccountInfos();
+  auto it = std::ranges::find_if(account_infos, [&](const auto& account_info) {
+    return base::EqualsCaseInsensitiveASCII(
+        brave_wallet::GetAccountPermissionIdentifier(account_info->account_id),
+        identifier);
+  });
+  if (it == account_infos.end()) {
+    return nullptr;
   }
-  return nullptr;
+  return (*it)->account_id.Clone();
 }
 
 // Describes the dApp connection request pending on `web_contents`, or null if

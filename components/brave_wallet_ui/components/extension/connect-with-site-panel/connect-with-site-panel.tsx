@@ -11,13 +11,13 @@ import {
   WalletRoutes,
   BraveWallet,
   DAppConnectedPermissionsOption,
-} from '../../../constants/types'
+} from '$wallet/constants/types'
 
 // Options
 import {
   DAppPermittedOptions,
   DAppNotPermittedOptions,
-} from '../../../options/dapp-connected-permissions'
+} from '$wallet/options/dapp-connected-permissions'
 
 // Components
 import { ConnectWithSiteHeader } from './connect-with-site-header/connect-with-site-header'
@@ -38,7 +38,7 @@ import {
   BulletContainer,
   BulletIcon,
   AddAccountText,
-  AddAcountIcon,
+  AddAccountIcon,
   IconCircle,
   WhiteSpace,
   NavButton,
@@ -51,20 +51,23 @@ import {
   VerticalSpace,
   VerticalDivider,
   Text,
-} from '../../shared/style'
+} from '$wallet/components/shared/style'
 
 // Utils
-import { getLocale } from '../../../../common/locale'
+import { getLocale } from '$web-common/locale'
+
+// Queries
+import { useAccountsQuery } from '$wallet/common/slices/api.slice.extra'
 
 // Hooks
-import { useBalancesFetcher } from '../../../common/hooks/use-balances-fetcher'
-import { useDisabledDelay } from '../../../common/hooks/use_disabled_delay'
+import { useBalancesFetcher } from '$wallet/common/hooks/use-balances-fetcher'
+import { useDisabledDelay } from '$wallet/common/hooks/use_disabled_delay'
 import {
   useCancelConnectToSiteMutation,
   useConnectToSiteMutation,
   useGetIsPrivateWindowQuery,
   useGetVisibleNetworksQuery,
-} from '../../../common/slices/api.slice'
+} from '$wallet/common/slices/api.slice'
 
 const onClickAddAccount = () => {
   chrome.tabs.create(
@@ -79,11 +82,11 @@ const onClickAddAccount = () => {
 
 interface Props {
   originInfo: BraveWallet.OriginInfo
-  accountsToConnect: BraveWallet.AccountInfo[]
+  accountIdsToConnect: BraveWallet.AccountId[]
 }
 
 export const ConnectWithSite = (props: Props) => {
-  const { originInfo, accountsToConnect } = props
+  const { originInfo, accountIdsToConnect } = props
 
   // State
   const [accountToConnect, setAccountToConnect] =
@@ -100,6 +103,18 @@ export const ConnectWithSite = (props: Props) => {
 
   // Queries
   const { data: isPrivateWindow } = useGetIsPrivateWindowQuery()
+  const { accounts } = useAccountsQuery()
+
+  // Memos
+  const accountsToConnect = React.useMemo(
+    () =>
+      accounts.filter((account) =>
+        accountIdsToConnect.some(
+          (accountId) => accountId.uniqueKey === account.accountId.uniqueKey,
+        ),
+      ),
+    [accounts, accountIdsToConnect],
+  )
 
   // Mutations
   const [connectToSite] = useConnectToSiteMutation()
@@ -202,13 +217,13 @@ export const ConnectWithSite = (props: Props) => {
                 >
                   <Row justifyContent='flex-start'>
                     <IconCircle>
-                      <AddAcountIcon name='plus-add' />
+                      <AddAccountIcon name='plus-add' />
                     </IconCircle>
                     <AddAccountText variant='default.semibold'>
                       {getLocale(S.BRAVE_WALLET_ADD_ACCOUNT)}
                     </AddAccountText>
                   </Row>
-                  <AddAcountIcon name='arrow-right' />
+                  <AddAccountIcon name='arrow-right' />
                 </Row>
               </ConnectPanelButton>
               <Row

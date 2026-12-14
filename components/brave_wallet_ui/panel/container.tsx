@@ -45,7 +45,6 @@ import {
   useGetPendingSignCardanoTransactionRequestsQuery,
   useGetPendingTokenSuggestionRequestsQuery,
 } from '../common/slices/api.slice'
-import { useAccountsQuery } from '../common/slices/api.slice.extra'
 import {
   useSelectedPendingTransaction, //
 } from '../common/hooks/use-pending-transaction'
@@ -93,8 +92,6 @@ function Container() {
   )
 
   // queries
-  const { accounts } = useAccountsQuery()
-  // Sidebar does not support DApp interaction UI yet.
   const {
     data: pendingPermissionRequest,
     isLoading: isLoadingPendingPermissionRequest,
@@ -165,18 +162,12 @@ function Container() {
   // Sidebar does not support DApp interaction UI yet.
   if (!isSidePanel) {
     if (pendingPermissionRequest) {
-      const accountsToConnect = accounts.filter((account) =>
-        pendingPermissionRequest.accounts.some(
-          (requestedAccount) =>
-            requestedAccount.uniqueKey === account.accountId.uniqueKey,
-        ),
-      )
       return (
         <PanelWrapper>
           <ConnectWithSiteWrapper>
             <ConnectWithSite
               originInfo={pendingPermissionRequest.originInfo}
-              accountsToConnect={accountsToConnect}
+              accountIdsToConnect={pendingPermissionRequest.accounts}
             />
           </ConnectWithSiteWrapper>
         </PanelWrapper>
