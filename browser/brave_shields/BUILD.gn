@@ -32,6 +32,7 @@ source_set("brave_shields") {
     "//components/prefs",
     "//content/public/browser",
     "//mojo/public/cpp/bindings",
+    "//ui/base/mojom",
     "//ui/base/unowned_user_data",
     "//url",
   ]

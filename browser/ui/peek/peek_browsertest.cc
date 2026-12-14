@@ -61,8 +61,8 @@
 #include "net/test/embedded_test_server/http_request.h"
 #include "third_party/blink/public/common/input/web_input_event.h"
 #include "third_party/blink/public/common/input/web_mouse_event.h"
+#include "ui/base/mojom/window_open_disposition.mojom-shared.h"
 #include "ui/base/page_transition_types.h"
-#include "ui/base/window_open_disposition.h"
 #include "ui/compositor/layer.h"
 #include "ui/compositor/layer_animator.h"
 #include "ui/events/base_event_utils.h"
@@ -165,7 +165,7 @@ class PeekBrowserTest : public InProcessBrowserTest {
   content::WebContents* AddTab() {
     CHECK(ui_test_utils::NavigateToURLWithDisposition(
         browser(), GetURL("a.com", "/title1.html"),
-        WindowOpenDisposition::kNewForegroundTab,
+        ui::mojom::WindowOpenDisposition::kNewForegroundTab,
         ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
     return active_contents();
   }
@@ -183,7 +183,7 @@ class PeekBrowserTest : public InProcessBrowserTest {
                                                const GURL& url) {
     content::OpenURLParams params =
         content::OpenURLParams::CreateRendererInitiated(
-            url, WindowOpenDisposition::kNewForegroundTab,
+            url, ui::mojom::WindowOpenDisposition::kNewForegroundTab,
             ui::PAGE_TRANSITION_LINK, content::Referrer(),
             frame.GetCurrentInitiatorNavigationState());
     params.initiator_origin = frame.GetLastCommittedOrigin();
@@ -442,7 +442,7 @@ IN_PROC_BROWSER_TEST_F(PeekBrowserTest,
                        OpenInSplitViewHiddenForSplitSourceTab) {
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
       browser(), GetURL("a.com", "/title1.html"),
-      WindowOpenDisposition::kNewForegroundTab,
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   tab_strip_model()->ActivateTabAt(0);
   tab_strip_model()->AddToNewSplit(
@@ -712,7 +712,7 @@ IN_PROC_BROWSER_TEST_F(PeekBrowserTest, ShiftClickSendsInitiatorOrigin) {
 IN_PROC_BROWSER_TEST_F(PeekBrowserTest, OpensFromSplitViewAsStandaloneTab) {
   ASSERT_TRUE(ui_test_utils::NavigateToURLWithDisposition(
       browser(), GetURL("a.com", "/title1.html"),
-      WindowOpenDisposition::kNewForegroundTab,
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
       ui_test_utils::BROWSER_TEST_WAIT_FOR_LOAD_STOP));
   tab_strip_model()->ActivateTabAt(0);
   tab_strip_model()->AddToNewSplit(
@@ -772,7 +772,7 @@ class PeekContainersBrowserTest : public PeekBrowserTest {
 IN_PROC_BROWSER_TEST_F(PeekContainersBrowserTest, InheritsContainerPartition) {
   NavigateParams params(browser(), GetURL("a.com", "/title1.html"),
                         ui::PAGE_TRANSITION_LINK);
-  params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params.storage_partition_config = content::StoragePartitionConfig::Create(
       browser()->GetProfile(), containers::kContainersStoragePartitionDomain,
       "peek-test-container", /*in_memory=*/false);
