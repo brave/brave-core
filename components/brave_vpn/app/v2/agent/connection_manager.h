@@ -44,7 +44,8 @@ namespace brave_vpn::v2 {
 // - kConnectFailed: gave up; the user's intent is cleared;
 // - kInternalError: gave up because of a local problem that has nothing to do
 // with the VPN server (ConnectionApi::FailureReason::kInternalError); such a
-// failure is never retried. The user's intent is cleared.
+// failure is never retried. The user's intent is cleared, except when the
+// helper is missing and auto-reconnect is enabled.
 //
 // The intent is set by Connect() and cleared by Disconnect(). The manager
 // clears it on its own only when the tunnel is lost and it is not going to
@@ -70,8 +71,10 @@ namespace brave_vpn::v2 {
 // - A session waits for the helper in kConnecting, and ends in kInternalError
 //   if the helper is unavailable or doesn't connect within kTransitionTimeout;
 // - Losing the helper takes the tunnel down, even though the tunnel itself may
-//   have survived. With auto-reconnect on, the session then waits for the
-//   helper again; otherwise it ends in kInternalError.
+//   have survived, and ends in kInternalError;
+// - With auto-reconnect on, the intent outlives that error, and the session
+//   starts again as soon as the helper connects. Disconnect(),
+//   ResetConnectionState() or turning auto-reconnect off drop the intent.
 //
 // Observers are notified synchronously, so a state change caused by Connect(),
 // Disconnect() or a ConnectionApi::Delegate callback may be reported before
@@ -258,9 +261,12 @@ class ConnectionManager
   // Ends a session that is waiting for the helper with kInternalError, once the
   // helper has turned out to be unavailable or has not connected in time.
   void FailSessionWaitingForHelper();
-  // Clears the user's intent and settles in kInternalError, because there is no
-  // helper to bring the tunnel up with.
+  // Settles in kInternalError, because there is no helper to bring the tunnel
+  // up with. The user's intent is cleared unless auto-reconnect is on.
   void GiveUpWithoutHelper();
+  // Records that the helper failed to connect, as HelperClient reported, and
+  // ends a session waiting for it.
+  void MarkHelperUnavailable();
 
   // Moves to the connecting state and asks the API to connect, once the helper
   // is connected.
@@ -306,6 +312,7 @@ class ConnectionManager
   bool network_was_lost_ = false;
   bool desired_connected_ = false;
   bool connect_after_teardown_ = false;
+  bool connect_dropped_during_helper_loss_ = false;
   HelperState helper_state_ = HelperState::kPending;
   base::TimeTicks transition_settle_until_;
   base::OneShotTimer reconcile_timer_;
