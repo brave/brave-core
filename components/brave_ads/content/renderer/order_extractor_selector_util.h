@@ -31,10 +31,11 @@ std::optional<std::string> MaybeExtractConcatenatedGroups(
     std::string_view text,
     const re2::RE2& regex);
 
-// Returns all text nodes under the given root web node, excluding those
-// inside `<script>` or `<style>` elements.
+// Returns all text nodes under the given root web node, excluding
+// `<script>`/`<style>`, and `aria-hidden` unless included explicitly.
 std::vector<blink::WebNode> CollectTextNodes(
-    const blink::WebNode& root_web_node);
+    const blink::WebNode& root_web_node,
+    bool include_aria_hidden_elements);
 
 // Returns all elements matching the given selectors and resolves their values
 // according to the selectors.

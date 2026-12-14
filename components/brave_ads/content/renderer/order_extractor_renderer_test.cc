@@ -871,6 +871,100 @@ TEST_F(BraveAdsOrderExtractorRenderViewTest,
 }
 
 TEST_F(BraveAdsOrderExtractorRenderViewTest,
+       ExtractsValueFromAriaHiddenElementWhenVisibleAlternativeDoesNotMatch) {
+  // Arrange: an animated digit-flip total renders the real value only inside
+  // an `aria-hidden` duplicate, while the accessible alternative splits it
+  // across separate spans that never recombine into a matchable string.
+  LoadHTML(R"HTML(
+    <div>
+      <span>Total</span>
+      <span aria-hidden="true">$145.20</span>
+      <span aria-label="$145.20">
+        <span>$</span><span>1</span><span>4</span><span>5</span>
+        <span>.</span><span>2</span><span>0</span>
+      </span>
+    </div>)HTML");
+
+  mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
+  mojom_order_patterns->value_keyword_regexes = {"(?i)^Total$"};
+  mojom_order_patterns->value_currency_regexes = {
+      {"USD", R"RE2(\$\d+\.\d{2})RE2"}};
+
+  // Act
+  const mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+      ExtractOrder(std::move(mojom_order_patterns));
+  ASSERT_TRUE(mojom_extracted_order);
+
+  // Assert
+  ASSERT_TRUE(mojom_extracted_order->value);
+  EXPECT_EQ("145.20", *mojom_extracted_order->value);
+}
+
+TEST_F(BraveAdsOrderExtractorRenderViewTest,
+       DoesNotOverrideVisibleValueWithAriaHiddenDuplicate) {
+  // Arrange
+  LoadHTML(R"HTML(
+    <div>
+      <span>Total</span>
+      <span>$29.85</span>
+      <span aria-hidden="true">$999.99</span>
+    </div>)HTML");
+
+  mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
+  mojom_order_patterns->value_keyword_regexes = {"(?i)^Total$"};
+  mojom_order_patterns->value_currency_regexes = {
+      {"USD", R"RE2(\$\d+\.\d{2})RE2"}};
+
+  // Act
+  const mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+      ExtractOrder(std::move(mojom_order_patterns));
+  ASSERT_TRUE(mojom_extracted_order);
+
+  // Assert
+  ASSERT_TRUE(mojom_extracted_order->value);
+  EXPECT_EQ("29.85", *mojom_extracted_order->value);
+}
+
+TEST_F(BraveAdsOrderExtractorRenderViewTest,
+       ExtractsIdFromAriaHiddenElementWhenVisibleAlternativeDoesNotMatch) {
+  // Arrange
+  LoadHTML(
+      R"HTML(<span aria-hidden="true">Order Number: ABC123456</span>)HTML");
+
+  mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
+  mojom_order_patterns->id_regexes = {R"RE2(Order Number: (\w+))RE2"};
+
+  // Act
+  const mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+      ExtractOrder(std::move(mojom_order_patterns));
+  ASSERT_TRUE(mojom_extracted_order);
+
+  // Assert
+  ASSERT_TRUE(mojom_extracted_order->id);
+  EXPECT_EQ("ABC123456", *mojom_extracted_order->id);
+}
+
+TEST_F(BraveAdsOrderExtractorRenderViewTest,
+       DoesNotOverrideVisibleIdWithAriaHiddenDuplicate) {
+  // Arrange
+  LoadHTML(R"HTML(
+    <span>Order Number: ABC123456</span>
+    <span aria-hidden="true">Order Number: ZZZ000000</span>)HTML");
+
+  mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
+  mojom_order_patterns->id_regexes = {R"RE2(Order Number: (\w+))RE2"};
+
+  // Act
+  const mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+      ExtractOrder(std::move(mojom_order_patterns));
+  ASSERT_TRUE(mojom_extracted_order);
+
+  // Assert
+  ASSERT_TRUE(mojom_extracted_order->id);
+  EXPECT_EQ("ABC123456", *mojom_extracted_order->id);
+}
+
+TEST_F(BraveAdsOrderExtractorRenderViewTest,
        DisconnectsOrderExtractorRemoteOnNewDocument) {
   // Arrange
   LoadHTML(R"HTML(<span>Order Number: ABC123456</span>)HTML");
