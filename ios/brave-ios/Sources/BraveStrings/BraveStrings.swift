@@ -7188,6 +7188,20 @@ extension Strings {
       value: "Hide Privacy Stats",
       comment: "The title of the button action which hides the privacy hub"
     )
+    public static let openBraveRecapActionTitle = NSLocalizedString(
+      "privacyHub.openBraveRecapActionTitle",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "Launch Brave Recap",
+      comment: "The title of the button action which opens the Brave Recap page"
+    )
+    public static let moreOptionsAccessibilityLabel = NSLocalizedString(
+      "privacyHub.moreOptionsAccessibilityLabel",
+      tableName: "BraveShared",
+      bundle: .module,
+      value: "More Options",
+      comment: "Accessibility label for the button that shows more options for the privacy stats widget"
+    )
 
     public static let hidePrivacyHubWidgetAlertDescription = NSLocalizedString(
       "privacyHub.hidePrivacyHubWidgetAlertDescription",

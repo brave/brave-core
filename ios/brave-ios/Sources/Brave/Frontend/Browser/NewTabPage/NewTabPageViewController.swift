@@ -244,6 +244,13 @@ class NewTabPageViewController: UIViewController {
         },
         hidePrivacyHubPressed: { [weak self] in
           self?.hidePrivacyHub()
+        },
+        openBraveRecapPressed: { [weak self] in
+          self?.delegate?.navigateToInput(
+            "brave://recap",
+            inNewTab: false,
+            switchingToPrivateMode: false
+          )
         }
       ),
       TopSitesSectionProvider(
