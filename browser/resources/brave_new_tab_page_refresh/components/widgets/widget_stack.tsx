@@ -15,6 +15,7 @@ import { RewardsWidget } from './rewards_widget'
 import { TalkWidget } from './talk_widget'
 import { VpnWidget } from './vpn_widget'
 import { StatsWidget } from './stats_widget'
+import { RecapWidget } from './recap_widget'
 import { NewsWidget } from './news_widget'
 
 import { style } from './widget_stack.style'
@@ -30,6 +31,7 @@ export function WidgetStack(props: Props) {
   const showTalkWidget = useNewTabState((s) => s.showTalkWidget)
   const talkFeatureEnabled = useNewTabState((s) => s.talkFeatureEnabled)
   const showShieldsStats = useNewTabState((s) => s.showShieldsStats)
+  const showRecapPromo = useNewTabState((s) => s.showRecapPromo)
   const showRewardsWidget = useRewardsState((s) => s.showRewardsWidget)
   const rewardsFeatureEnabled = useRewardsState((s) => s.rewardsFeatureEnabled)
   const vpnFeatureEnabled = useVpnState((s) => s.vpnFeatureEnabled)
@@ -49,7 +51,7 @@ export function WidgetStack(props: Props) {
         case 'vpn':
           return vpnFeatureEnabled && showVpnWidget
         case 'stats':
-          return showShieldsStats
+          return showShieldsStats || showRecapPromo
         case 'news':
           return newsFeatureEnabled && showNews
       }
@@ -63,6 +65,7 @@ export function WidgetStack(props: Props) {
     vpnFeatureEnabled,
     showVpnWidget,
     showShieldsStats,
+    showRecapPromo,
     showNews,
     newsFeatureEnabled,
   ])
@@ -107,7 +110,7 @@ export function WidgetStack(props: Props) {
       case 'vpn':
         return <VpnWidget />
       case 'stats':
-        return <StatsWidget />
+        return showRecapPromo ? <RecapWidget /> : <StatsWidget />
       case 'news':
         return <NewsWidget />
     }

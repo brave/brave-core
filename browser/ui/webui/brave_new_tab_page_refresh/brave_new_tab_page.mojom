@@ -261,6 +261,12 @@ interface NewTabPageHandler {
   // Returns shields browsing stats for the current user.
   GetShieldsStats() => (ShieldsStats shields_stats);
 
+  // Returns whether the Brave Recap promo widget should be displayed.
+  GetShowRecapPromo() => (bool show_recap_promo);
+
+  // Dismisses the Brave Recap promo widget.
+  DismissRecapPromo() => ();
+
   // Gets or sets whether the Brave Talk widget is displayed.
   [EnableIf=enable_brave_talk]
   GetShowTalkWidget() => (bool show_talk_widget);
