@@ -930,6 +930,27 @@ class TrackerMatchTest(unittest.TestCase):
         )
         self.assertEqual(self._find(pick), [])
 
+    def test_items_under_urgency_subsections(self):
+        tracker = (
+            '## 1. Regressions\n\n### 1.1 High\n\n'
+            '#### 1.1.1 Startup deletes a database\n\n'
+            'Upstream now calls it from '
+            '`chrome/browser/chrome_browser_main.cc`.\n\n- [ ] Fix it\n\n'
+            '### 1.2 Medium\n\n'
+            '#### 1.2.1 Unrelated\n\n- [ ] Something else\n'
+        )
+        pick = autolift.Commit(
+            _M158_PICK,
+            'Retire the database',
+            ['f' * 40],
+            ('chrome/browser/chrome_browser_main.cc',),
+        )
+        matches = autolift.TrackerMatch.find([pick], tracker)
+        self.assertEqual(len(matches), 1)
+        match = matches[0]
+        self.assertEqual(match.title, '1.1.1 Startup deletes a database')
+        self.assertEqual((match.ticked, match.open), (0, 1))
+
 
 class PickFixTest(unittest.TestCase):
     def _pick(
@@ -2752,6 +2773,25 @@ class TestLeadsTest(unittest.TestCase):
     def test_prose_after_a_task_is_not_part_of_it(self):
         lead = self._wrapped_lead('ProseFooTest.Runs')
         self.assertEqual(lead.tracker, ())
+
+    def test_item_under_an_urgency_subsection(self):
+        tracker = '\n'.join(
+            [
+                '## 1. Regressions',
+                '### 1.1 High',
+                '#### 1.1.1 Android: private tabs leak',
+                '- [ ] Fix `PrivateTabTest`',
+            ]
+        )
+        leads = autolift.test_leads(['PrivateTabTest.Runs'], tracker, [])
+        self.assertEqual(len(leads), 1)
+        self.assertEqual(
+            leads[0].tracker,
+            (
+                '3: #### 1.1.1 Android: private tabs leak',
+                '4: - [ ] Fix `PrivateTabTest`',
+            ),
+        )
 
     def test_java_test_name(self):
         lead = self._wrapped_lead(
