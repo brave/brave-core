@@ -747,6 +747,15 @@ void Conversions::OnTabDidChange(const TabInfo& tab) {
   MaybeConvert(tab.id, tab.redirect_chain);
 }
 
+void Conversions::OnTabWillClearExtractedOrder(const TabInfo& tab) {
+  // Same best-effort flush as `OnTabDidChange`, but without reconverting,
+  // since a reload or back/forward navigation must never trigger one.
+  FinishOrderExtraction(tab.id);
+
+  // See `order_extraction_resolved_url_by_tab_id_`.
+  order_extraction_resolved_url_by_tab_id_.erase(tab.id);
+}
+
 void Conversions::OnTabExtractedOrder(const TabInfo& tab) {
   if (!tab.redirect_chain.empty()) {
     order_extraction_resolved_url_by_tab_id_[tab.id] =

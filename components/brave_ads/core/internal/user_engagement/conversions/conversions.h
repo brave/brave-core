@@ -204,6 +204,7 @@ class Conversions final : public TabManagerObserver {
   // TabManagerObserver:
   void OnDidOpenNewTab(const TabInfo& tab) override;
   void OnTabDidChange(const TabInfo& tab) override;
+  void OnTabWillClearExtractedOrder(const TabInfo& tab) override;
   void OnTabExtractedOrder(const TabInfo& tab) override;
   void OnDidCloseTab(int32_t tab_id) override;
   void OnTabOrderExtractionWillNotResolve(int32_t tab_id) override;

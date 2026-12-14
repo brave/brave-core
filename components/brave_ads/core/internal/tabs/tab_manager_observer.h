@@ -34,6 +34,10 @@ class TabManagerObserver : public base::CheckedObserver {
   // Invoked when the `tab` is updated.
   virtual void OnTabDidChange(const TabInfo& tab) {}
 
+  // Invoked just before the `tab`'s extracted order is cleared because its
+  // domain changed, whether or not that change is a new navigation.
+  virtual void OnTabWillClearExtractedOrder(const TabInfo& tab) {}
+
   // Invoked when order extraction for the `tab` resolves.
   virtual void OnTabExtractedOrder(const TabInfo& tab) {}
 

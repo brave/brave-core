@@ -56,10 +56,13 @@ class TabManager final : public AdsClientNotifierObserver {
   TabInfo& GetOrCreateForId(int32_t tab_id);
   void RemoveForId(int32_t tab_id);
 
+  // Notifies observers before clearing, so a deferred conversion can still
+  // read the order.
   void ClearExtractedOrdersForTab(TabInfo& tab);
 
   void NotifyTabDidChangeFocus(int32_t tab_id);
   void NotifyTabDidChange(const TabInfo& tab);
+  void NotifyTabWillClearExtractedOrder(const TabInfo& tab);
   void NotifyTabExtractedOrder(const TabInfo& tab);
   void NotifyTabDidLoad(const TabInfo& tab, int http_status_code);
   void NotifyTabDidFailToLoad(const TabInfo& tab);
