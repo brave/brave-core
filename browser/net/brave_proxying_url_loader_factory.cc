@@ -356,8 +356,7 @@ void BraveProxyingURLLoaderFactory<T>::InProgressRequest::SetPriority(
 template <template <typename> class T>
 void BraveProxyingURLLoaderFactory<T>::InProgressRequest::OnReceiveEarlyHints(
     network::mojom::EarlyHintsPtr early_hints) {
-  // Keep Early Hints disabled pending review of speculative-request handling,
-  // including filtering, extension interception, and redirect security.
+  // Intentionally disabled
 }
 
 template <template <typename> class T>
