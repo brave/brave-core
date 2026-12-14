@@ -126,7 +126,13 @@ brave_chrome_all_java_deps = [
   "//brave/browser/ui/android/brave_account:java",
 ]
 
-brave_browser_ui_extensions_java_sources = [ "//brave/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/BraveExtensionUiBackendUtil.java" ]
+brave_browser_ui_extensions_java_sources = [
+  "//brave/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/BraveExtensionInstallOverlayDialog.java",
+  "//brave/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/BraveExtensionUiBackendUtil.java",
+]
+
+brave_browser_ui_extensions_java_deps =
+    [ "//components/permissions/android:permissions_strings_grd" ]
 
 brave_chrome_java_srcjar_deps = [
   "//brave/android:brave_android_java_enums_srcjar",

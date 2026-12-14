@@ -4,11 +4,21 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
-  - description:
-      Add the Brave helper backing ExtensionUiBackendImpl.isEnabled().
+  - description: Add the Brave extensions UI java sources.
     add_literal_to_list:
       target: java
       list_name: sources
       literal: brave_browser_ui_extensions_java_sources
+      conditional: enable_extensions_core
+      import: //brave/build/android/config.gni
+
+  - description: |-
+      Add the Brave extensions UI java deps.
+
+      The overlay-detected dialog reuses the permission prompt's message.
+    add_literal_to_list:
+      target: java
+      list_name: deps
+      literal: brave_browser_ui_extensions_java_deps
       conditional: enable_extensions_core
       import: //brave/build/android/config.gni

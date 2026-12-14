@@ -1,0 +1,15 @@
+diff --git a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionInstallDialogBridge.java b/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionInstallDialogBridge.java
+index 01277592f25dac8be150f35f1ea5e42d51a99661..ab103dd2f9e4cb51d2a8b9701acdabd734d7f1b9 100644
+--- a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionInstallDialogBridge.java
++++ b/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionInstallDialogBridge.java
+@@ -74,6 +74,10 @@ public class ExtensionInstallDialogBridge implements ModalDialogProperties.Contr
+                 new PropertyModel.Builder(ModalDialogProperties.ALL_KEYS)
+                         .with(ModalDialogProperties.CONTROLLER, this)
+                         .with(ModalDialogProperties.FILTER_TOUCH_FOR_SECURITY, true)
++                        .with(
++                                ModalDialogProperties.TOUCH_FILTERED_CALLBACK,
++                                new BraveExtensionInstallOverlayDialog(
++                                        mContext, mModalDialogManager, () -> mDialogModel))
+                         .with(
+                                 ModalDialogProperties.BUTTON_TAP_PROTECTION_PERIOD_MS,
+                                 UiUtils.PROMPT_INPUT_PROTECTION_SHORT_DELAY_MS);
