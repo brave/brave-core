@@ -428,7 +428,7 @@ void RenderViewContextMenu::ExecuteCommand(int id, int event_flags) {
       brave::CopyLinkWithStrictCleaning(GetBrowser(), link_url);
     }; break;
     case IDC_CONTENT_CONTEXT_FORCE_PASTE: {
-      if (CanPasteIntoSourceFrame()) {
+      if (CanSendEditCommandToSourceFrame()) {
         brave::ForcePasteInWebContents(source_web_contents_);
       }
     }; break;
