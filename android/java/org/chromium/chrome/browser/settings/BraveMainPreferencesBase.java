@@ -606,7 +606,8 @@ public abstract class BraveMainPreferencesBase extends BravePreferenceFragment
                             return true;
                         });
             } else {
-                browserLockPref.setSummary(R.string.brave_browser_lock_screen_description);
+                // The description is shown inside the Browser lock screen itself.
+                browserLockPref.setSummary(null);
                 browserLockPref.setOnPreferenceClickListener(null);
             }
         }
