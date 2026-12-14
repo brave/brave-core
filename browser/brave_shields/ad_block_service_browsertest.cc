@@ -57,6 +57,7 @@
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/common/chrome_isolated_world_ids.h"
+#include "chrome/common/chrome_switches.h"
 #include "chrome/test/base/chrome_test_utils.h"
 #include "chrome/test/base/platform_browser_test.h"
 #include "components/prefs/pref_change_registrar.h"
@@ -1585,6 +1586,47 @@ IN_PROC_BROWSER_TEST_F(CnameUncloakingFlagDisabledTest, NoDnsQueriesIssued) {
                                                 "xhr($1)",
                                                 bad_resource_url.spec())));
   EXPECT_EQ(profile()->GetPrefs()->GetUint64(kAdsBlocked), 1ULL);
+  ASSERT_EQ(0ULL, inner_resolver->num_resolve());
+}
+
+class CnameUncloakingFixedProxyTest : public AdBlockServiceTest {
+ public:
+  void SetUpCommandLine(base::CommandLine* command_line) override {
+    AdBlockServiceTest::SetUpCommandLine(command_line);
+    // Configure a single proxy for all traffic, but bypass it for every host
+    // so that the test server remains reachable.
+    command_line->AppendSwitchASCII(switches::kProxyServer, "127.0.0.1:1");
+    command_line->AppendSwitchASCII(switches::kProxyBypassList, "*");
+  }
+};
+
+// Make sure that CNAME uncloaking does not occur when a single proxy is
+// configured, since the extra DNS queries would not go through the proxy.
+IN_PROC_BROWSER_TEST_F(CnameUncloakingFixedProxyTest, NoDnsQueriesIssued) {
+  UpdateAdBlockInstanceWithRules("||cname-cloak-endpoint.tracking.com^");
+  GURL tab_url = embedded_test_server()->GetURL("a.com", kAdBlockTestPage);
+  GURL direct_resource_url =
+      embedded_test_server()->GetURL("a83idbka2e.a.com", "/logo.png");
+
+  auto inner_resolver = std::make_unique<net::MockHostResolver>();
+  inner_resolver->rules()->AddIPLiteralRuleWithDnsAliases(
+      "a83idbka2e.a.com", "127.0.0.1",
+      base::flat_set<std::string>({"cname-cloak-endpoint.tracking.com"}));
+
+  network::HostResolver resolver(inner_resolver.get(), net::NetLog::Get());
+
+  brave::SetAdblockCnameHostResolverForTesting(&resolver);
+
+  NavigateToURL(tab_url);
+
+  // Image request to an unblocked first-party endpoint that is CNAME cloaked
+  // with an alias that has a matching rule. Without the proxy it would be
+  // blocked, but here it should load without any DNS queries.
+  ASSERT_EQ(true, EvalJs(web_contents(),
+                         content::JsReplace("setExpectations(1, 0, 0, 0);"
+                                            "addImage($1)",
+                                            direct_resource_url.spec())));
+  EXPECT_EQ(profile()->GetPrefs()->GetUint64(kAdsBlocked), 0ULL);
   ASSERT_EQ(0ULL, inner_resolver->num_resolve());
 }
 

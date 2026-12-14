@@ -5,6 +5,7 @@
 
 #include "base/check.h"
 #include "base/files/file_path.h"
+#include "base/path_service.h"
 #include "brave/browser/brave_local_state_prefs.h"
 #include "brave/browser/brave_profile_prefs.h"
 #include "brave/browser/brave_stats/buildflags.h"
@@ -37,6 +38,9 @@
 #include "brave/components/psst/buildflags/buildflags.h"
 #include "brave/components/speedreader/common/buildflags/buildflags.h"
 #include "brave/components/tor/buildflags/buildflags.h"
+#include "chrome/browser/browser_process.h"
+#include "chrome/common/chrome_constants.h"
+#include "chrome/common/chrome_paths.h"
 #include "chrome/common/pref_names.h"
 #include "components/gcm_driver/gcm_buildflags.h"
 #include "components/prefs/pref_service.h"
@@ -123,6 +127,23 @@ void MaybeApplyVerticalTabMigrationTestingOverride(PrefService* prefs);
 #endif  // !BUILDFLAG(ENABLE_EXTENSIONS)
 
 namespace {
+
+// Matches how `ProfileImpl` determines whether a profile is a regular one.
+// The user data dir is read from `PathService` rather than `ProfileManager`,
+// since tests may create profiles without a `ProfileManager`.
+bool IsRegularProfilePath(const base::FilePath& profile_path) {
+  const base::FilePath user_data_dir =
+      base::PathService::CheckedGet(chrome::DIR_USER_DATA);
+  if (profile_path == user_data_dir.Append(chrome::kGuestProfileDir)) {
+    return false;
+  }
+#if !BUILDFLAG(IS_CHROMEOS) && !BUILDFLAG(IS_ANDROID)
+  if (profile_path == user_data_dir.Append(chrome::kSystemProfileDir)) {
+    return false;
+  }
+#endif  // !BUILDFLAG(IS_CHROMEOS) && !BUILDFLAG(IS_ANDROID)
+  return true;
+}
 
 // Runs before the upstream body of MigrateObsoleteProfilePrefs().
 // BEGIN_MIGRATE_OBSOLETE_PROFILE_PREFS
@@ -286,9 +307,13 @@ void MigrateObsoleteBraveProfilePrefsAfterChromium(
 #endif
 
   // Added 2026-05
-  // Migration of social media blocking preferences in
-  // `brave_shields::AdBlockPrefService`, which requires access to local
-  // state and distinguishing between system/regular profiles.
+  // Migration of social media blocking preferences to local state. Only
+  // regular profiles are migrated, so that the System or Guest profile can't
+  // mark the migration as done without the user's settings.
+  if (IsRegularProfilePath(profile_path)) {
+    brave_shields::MigrateObsoleteProfilePrefsForAdBlockService(
+        profile_prefs, g_browser_process->local_state());
+  }
 
   // Added 2026-06
   brave_account::prefs::MigrateObsoleteProfilePrefs(profile_prefs);
