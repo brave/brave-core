@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/browser_widget.h b/chrome/browser/ui/views/frame/browser_widget.h
-index cb63b377f5569821b2e8630332abdb13dc693ba8..f2d0a5a63ed9ffa47f576085eb112c24dc058733 100644
+index cb63b377f5569821b2e8630332abdb13dc693ba8..88c7d92003673c774161a2a6ba5dbac0d08fad76 100644
 --- a/chrome/browser/ui/views/frame/browser_widget.h
 +++ b/chrome/browser/ui/views/frame/browser_widget.h
 @@ -151,7 +151,7 @@ class BrowserWidget : public views::Widget,
@@ -19,3 +19,15 @@ index cb63b377f5569821b2e8630332abdb13dc693ba8..f2d0a5a63ed9ffa47f576085eb112c24
    class WebContentsColorProviderSource
        : public ui::ColorProviderSource,
          public ui::ColorProviderSourceObserver {
+@@ -217,9 +218,9 @@ class BrowserWidget : public views::Widget,
+   };
+ 
+   const ui::ThemeProvider* GetBaseThemeProvider() const;
+-  ui::ColorProviderKey::ThemeInitializerSupplier* GetCustomTheme(
++  virtual ui::ColorProviderKey::ThemeInitializerSupplier* GetCustomTheme(
+       bool include_user_color_override) const;
+-  ui::ColorProviderKey GetColorProviderKey(
++  virtual ui::ColorProviderKey GetColorProviderKey(
+       bool include_user_color_override) const;
+ 
+   void OnTouchUiChanged();
