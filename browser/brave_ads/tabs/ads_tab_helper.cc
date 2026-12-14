@@ -190,6 +190,7 @@ void AdsTabHelper::ResetNavigationState() {
 
   ResetOrderFetchRetryState();
   has_bypassed_credit_card_focus_guard_ = false;
+  credit_card_field_focus_observer_.reset();
 
   DiscardExtractedOrder();
 
@@ -596,6 +597,7 @@ void AdsTabHelper::OnDiscardContents(tabs::TabInterface* tab,
   is_browser_active_.reset();
   // Wraps `old_contents`, about to be destroyed.
   order_fetcher_.reset();
+  credit_card_field_focus_observer_.reset();
 
   tabs::ContentsObservingTabFeature::OnDiscardContents(tab, old_contents,
                                                        new_contents);
