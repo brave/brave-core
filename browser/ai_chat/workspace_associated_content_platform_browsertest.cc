@@ -9,6 +9,7 @@
 #include <string_view>
 #include <vector>
 
+#include "base/command_line.h"
 #include "base/json/json_writer.h"
 #include "base/location.h"
 #include "base/strings/strcat.h"
@@ -25,18 +26,24 @@
 #include "brave/components/ai_chat/core/browser/tools/tool.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/leo_workspace.mojom.h"
+#include "chrome/browser/profiles/profile.h"
+#include "chrome/test/base/chrome_test_utils.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui.h"
 #include "content/public/browser/web_ui_controller.h"
+#include "content/public/common/content_switches.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
+#include "content/public/test/permissions_test_utils.h"
 #include "mojo/public/cpp/base/big_buffer.h"
 #include "mojo/public/cpp/bindings/remote.h"
 #include "printing/buildflags/buildflags.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/blink/public/common/features.h"
+#include "third_party/blink/public/common/permissions/permission_utils.h"
+#include "third_party/blink/public/mojom/permissions/permission_status.mojom.h"
 #include "url/gurl.h"
 
 namespace ai_chat {
@@ -53,6 +60,13 @@ class WorkspaceAssociatedContentPlatformBrowserTest
     // test machine can resolve, leaving ICE to time out rather than connect.
     scoped_feature_list_.InitAndDisableFeature(
         blink::features::kWebRtcHideLocalIpsWithMdns);
+  }
+
+  void SetUpCommandLine(base::CommandLine* command_line) override {
+    WorkspaceAssociatedContentBrowserTestBase::SetUpCommandLine(command_line);
+    // Lets WebRTC connect over loopback, on test machines that have nothing
+    // else.
+    command_line->AppendSwitch(switches::kAllowLoopbackInPeerConnection);
   }
 
  protected:
@@ -280,6 +294,18 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
         return !connected1 && !connected2 ? 'blocked' : 'inconsistent';
       })()
   )JS";
+
+  // Some test machines, Android bots among them, have no network interface but
+  // loopback. WebRTC only gathers loopback candidates when told it may, and
+  // only enumerates interfaces at all for a page with camera or microphone
+  // permission, so without both the viewer's ICE would never settle. Granting
+  // the file the permission too only makes it more able to connect, if its
+  // allowlist didn't stop it.
+  content::SetPermissionControllerOverride(
+      chrome_test_utils::GetProfile(this)->GetPermissionController(),
+      /*requesting_origin=*/std::nullopt, /*embedding_origin=*/std::nullopt,
+      blink::PermissionType::VIDEO_CAPTURE,
+      blink::mojom::PermissionStatus::GRANTED);
 
   auto* content = CreateOpfsWorkspace();
   CreateFile(content, "page.html", "<!doctype html><p>Hello, WebRTC</p>");

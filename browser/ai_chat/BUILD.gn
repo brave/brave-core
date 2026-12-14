@@ -448,7 +448,10 @@ source_set("platform_browser_tests") {
     "//brave/components/ai_chat/content/browser",
     "//brave/components/ai_chat/core/browser",
     "//brave/components/ai_chat/core/common/mojom",
+    "//chrome/browser/profiles:profile",
+    "//chrome/test/base:chrome_test_utils",
     "//content/public/browser",
+    "//content/public/common",
     "//content/test:test_support",
     "//mojo/public/cpp/base",
     "//mojo/public/cpp/bindings",
@@ -456,6 +459,7 @@ source_set("platform_browser_tests") {
     "//testing/gmock",
     "//testing/gtest",
     "//third_party/blink/public/common",
+    "//third_party/blink/public/mojom:mojom_platform_headers",
     "//url",
   ]
 }
