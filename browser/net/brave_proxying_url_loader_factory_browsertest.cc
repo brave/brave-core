@@ -46,8 +46,8 @@
 #include "services/network/public/mojom/url_loader_factory.mojom.h"
 #include "services/network/test/test_url_loader_client.h"
 #include "testing/gmock/include/gmock/gmock.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/base/page_transition_types.h"
-#include "ui/base/window_open_disposition.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
@@ -185,12 +185,12 @@ IN_PROC_BROWSER_TEST_F(BraveProxyingURLLoaderFactoryBrowserTest,
   content::WebContents* original_tab = GetActiveWebContents();
   content::TestNavigationObserver observer(expected_extension_url);
   observer.StartWatchingNewWebContents();
-  original_tab->OpenURL(
-      content::OpenURLParams(redirect_url, content::Referrer(),
-                             WindowOpenDisposition::kNewForegroundTab,
-                             ui::PAGE_TRANSITION_TYPED,
-                             /*is_renderer_initiated=*/false),
-      /*navigation_handle_callback=*/{});
+  original_tab->OpenURL(content::OpenURLParams(
+                            redirect_url, content::Referrer(),
+                            ui::mojom::WindowOpenDisposition::kNewForegroundTab,
+                            ui::PAGE_TRANSITION_TYPED,
+                            /*is_renderer_initiated=*/false),
+                        /*navigation_handle_callback=*/{});
   observer.Wait();
   EXPECT_TRUE(observer.last_navigation_succeeded());
 
