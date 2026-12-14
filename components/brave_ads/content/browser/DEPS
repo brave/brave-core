@@ -1,0 +1,18 @@
+include_rules = [
+  "+components/autofill",
+  "+content/public/browser",
+  "+mojo/public/cpp/bindings",
+  "+services/service_manager/public/cpp",
+  "+third_party/re2",
+]
+
+# `brave_unit_tests` links the real `BraveWebUIControllerFactory`, which
+# DCHECKs on a plain `content::TestBrowserContext` during a real navigation;
+# `chrome_render_view_host_test_harness.h` is the only harness that avoids
+# that DCHECK.
+specific_include_rules = {
+  ".*unittest\\.cc": [
+    "+content/public/test",
+    "+chrome/test/base/chrome_render_view_host_test_harness.h",
+  ],
+}
