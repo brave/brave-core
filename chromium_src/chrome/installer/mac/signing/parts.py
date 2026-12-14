@@ -1,17 +1,16 @@
-#!/usr/bin/env python
-
-# Copyright (c) 2019 The Brave Authors. All rights reserved.
+# Copyright (c) 2025 The Brave Authors. All rights reserved.
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
-# You can obtain one at http://mozilla.org/MPL/2.0/. */
-
-"""This helper is a collection of functions used for signing on MacOS"""
+# You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import collections
-import os
+import os.path
 import re
 
-from lib.widevine import can_generate_sig_file, generate_sig_file
+from brave_chromium_utils import sys_path
+
+with sys_path('//brave/tools/widevine'):
+    from signature_generator import can_generate_sig_file, generate_sig_file
 
 
 def GenerateBraveWidevineSigFile(paths, config, part):

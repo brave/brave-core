@@ -23,7 +23,7 @@ template("brave_widevine_sign_file") {
       flags = 0
     }
 
-    script = "//brave/script/lib/widevine.py"
+    script = "//brave/tools/widevine/signature_generator.py"
     sources = [ "$file" ]
     outputs = [ "$signature_file" ]
     args = [
