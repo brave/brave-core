@@ -3,28 +3,43 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import styled from 'styled-components'
+import styled, { css } from 'styled-components'
 import * as leo from '@brave/nala/tokens/css/variables'
 import Icon from '@brave/nala/react/icon'
 
 // Shared Styles
 import { Text } from '../../shared/style'
 
+// These two stay around, with the same children inside, whether or not the
+// panel was covered. Rendering something else instead would remount the screen
+// and lose what the user had entered. While nothing was covered they take up no
+// space of their own, so the screen lays out as if they were not there.
+
 // Holds the screen that was covered, which sets the size, and the overlay that
 // sits on top of it.
-export const Wrapper = styled.div`
-  position: relative;
-  display: flex;
-  width: fit-content;
+export const Wrapper = styled.div<{ $covered: boolean }>`
+  display: contents;
+  ${(p) =>
+    p.$covered
+    && css`
+      display: flex;
+      position: relative;
+      width: fit-content;
+    `}
 `
 
 // The covered screen only hints at what was hidden. Leo has no blur token, so
 // the nearest spacing token sets the radius.
-export const Background = styled.div`
-  display: flex;
-  filter: blur(${leo.spacing.m});
-  pointer-events: none;
-  user-select: none;
+export const Background = styled.div<{ $covered: boolean }>`
+  display: contents;
+  ${(p) =>
+    p.$covered
+    && css`
+      display: flex;
+      filter: blur(${leo.spacing.m});
+      pointer-events: none;
+      user-select: none;
+    `}
 `
 
 export const Overlay = styled.div`

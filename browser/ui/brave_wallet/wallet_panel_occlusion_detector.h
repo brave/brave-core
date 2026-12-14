@@ -3,8 +3,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-#ifndef BRAVE_BROWSER_UI_WALLET_PANEL_OCCLUSION_DETECTOR_H_
-#define BRAVE_BROWSER_UI_WALLET_PANEL_OCCLUSION_DETECTOR_H_
+#ifndef BRAVE_BROWSER_UI_BRAVE_WALLET_WALLET_PANEL_OCCLUSION_DETECTOR_H_
+#define BRAVE_BROWSER_UI_BRAVE_WALLET_WALLET_PANEL_OCCLUSION_DETECTOR_H_
 
 #include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
@@ -27,7 +27,9 @@ namespace brave_wallet {
 //
 // Any overlap counts, not only a full cover: a page can leave a single button
 // visible. Where the platform can tell the stacking order, windows beneath the
-// panel are ignored. Elsewhere any overlapping window is assumed to be above.
+// panel are ignored. Elsewhere, a window that was activated before the panel's
+// window is assumed to be beneath it, because activating a window raises it.
+// Any other overlapping window is assumed to be above.
 class WalletPanelOcclusionDetector : public BrowserCollectionObserver,
                                      public views::WidgetObserver {
  public:
@@ -66,11 +68,14 @@ class WalletPanelOcclusionDetector : public BrowserCollectionObserver,
   void Refresh();
   void ObserveBrowserWidgets();
   bool ComputeOccluded() const;
-  bool IsOverPanel(const views::Widget* widget) const;
+  // `activated_after_panel_window` is whether `widget`'s window was activated
+  // more recently than the panel's window.
+  bool IsOverPanel(const views::Widget* widget,
+                   bool activated_after_panel_window) const;
 
   raw_ptr<views::Widget> panel_widget_;
   const OcclusionChangedCallback callback_;
-  bool occluded_ = false;
+  bool occluded_;
 
   base::ScopedObservation<views::Widget, views::WidgetObserver>
       panel_widget_observation_{this};
@@ -84,4 +89,4 @@ class WalletPanelOcclusionDetector : public BrowserCollectionObserver,
 
 }  // namespace brave_wallet
 
-#endif  // BRAVE_BROWSER_UI_WALLET_PANEL_OCCLUSION_DETECTOR_H_
+#endif  // BRAVE_BROWSER_UI_BRAVE_WALLET_WALLET_PANEL_OCCLUSION_DETECTOR_H_

@@ -474,7 +474,8 @@ interface PanelHandlerObserver {
   // Fired when the origin of the tab attached to the panel changes.
   OnActivePanelOriginChanged(OriginInfo origin_info);
 
-  // Fired when another window starts or stops covering the panel.
+  // Fired when the observer is added, with whether another window covers the
+  // panel then, and again whenever that changes.
   OnOccludedChanged(bool occluded);
 };
 
@@ -513,10 +514,6 @@ interface PanelHandler {
   GetPendingPermissionRequest() => (PendingPermissionRequest? request);
 
   Focus();
-
-  // Whether another window covers the panel now. Later changes are reported
-  // through `PanelHandlerObserver.OnOccludedChanged`.
-  GetOccluded() => (bool occluded);
 
   // Create a permission request for users based on active web contents.
   // The flow will be similar to dapp request permission except it is initiated

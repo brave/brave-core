@@ -4,7 +4,7 @@
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import * as React from 'react'
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import { Provider } from 'react-redux'
 
 // Types
@@ -17,20 +17,37 @@ import {
 } from '../../../utils/test-utils'
 import { OCCLUSION_GRACE_PERIOD_MS } from '../../../common/constants/magics'
 
+// Actions
+import { PanelActions } from '../../../panel/actions'
+
 // Components
 import { OcclusionGate } from './occlusion_confirmation'
 
 const requestText = 'The request the user has to answer'
+const memoLabel = 'Memo'
 
-function renderGate(panelState: Partial<PanelState>) {
+// Keeps what the user typed in its own state, like the send screen does.
+const MemoInput = () => {
+  const [memo, setMemo] = React.useState('')
+  return (
+    <input
+      aria-label={memoLabel}
+      value={memo}
+      onChange={(event) => setMemo(event.target.value)}
+    />
+  )
+}
+
+function renderGate(
+  panelState: Partial<PanelState>,
+  children: React.ReactNode = <button>{requestText}</button>,
+) {
   const store = createMockStore({ panelStateOverride: panelState })
 
   render(
     <Provider store={store}>
       <WalletTestThemeProvider>
-        <OcclusionGate>
-          <button>{requestText}</button>
-        </OcclusionGate>
+        <OcclusionGate>{children}</OcclusionGate>
       </WalletTestThemeProvider>
     </Provider>,
   )
@@ -98,6 +115,44 @@ describe('OcclusionGate', () => {
     expect(
       screen.getByText(requestText).closest('[aria-hidden="true"]'),
     ).not.toBeNull()
+  })
+
+  it('keeps what the user entered when the panel gets covered', () => {
+    const store = renderGate(
+      { occluded: false, occlusionDetected: false },
+      <MemoInput />,
+    )
+    const input = screen.getByLabelText(memoLabel)
+    fireEvent.change(input, { target: { value: 'rent' } })
+
+    act(() => {
+      store.dispatch(PanelActions.occlusionChanged(true))
+    })
+
+    // The same element, not a new one that only looks the same.
+    expect(screen.getByLabelText(memoLabel)).toBe(input)
+    expect(input).toHaveValue('rent')
+    expect(input.closest('[inert]')).not.toBeNull()
+  })
+
+  it('keeps what the user entered when the user continues', () => {
+    renderGate(
+      {
+        occluded: false,
+        occlusionDetected: true,
+        occlusionUncoveredAt:
+          performance.now() - OCCLUSION_GRACE_PERIOD_MS * 10,
+      },
+      <MemoInput />,
+    )
+    const input = screen.getByLabelText(memoLabel)
+    fireEvent.change(input, { target: { value: 'rent' } })
+
+    clickShowWallet()
+
+    expect(screen.getByLabelText(memoLabel)).toBe(input)
+    expect(input).toHaveValue('rent')
+    expect(input.closest('[inert]')).toBeNull()
   })
 
   it('does not show the screen until the browser has answered', () => {

@@ -75,14 +75,8 @@ function useCanContinue() {
   )
 }
 
-interface OcclusionConfirmationProps {
-  /** The screen that was covered. It is shown blurred and cannot be used. */
-  children?: React.ReactNode
-}
-
-export const OcclusionConfirmation = ({
-  children,
-}: OcclusionConfirmationProps) => {
+/** Asks the user to continue. It sits on top of the screen that was covered. */
+export const OcclusionConfirmation = () => {
   const dispatch = useAppDispatch()
   const canContinue = useCanContinue()
 
@@ -93,57 +87,47 @@ export const OcclusionConfirmation = ({
   }, [dispatch])
 
   return (
-    <Wrapper>
-      {/* `inert` keeps the covered screen out of reach of the mouse, the
-          keyboard and assistive technology. */}
-      <Background
-        inert={true}
-        aria-hidden={true}
-      >
-        {children}
-      </Background>
-      <Overlay>
-        <Header textColor='primary'>{getLocale(S.BRAVE_WALLET_WARNING)}</Header>
-        <Content>
-          <IconTile>
-            <WarningIcon />
-          </IconTile>
-          <TextGroup>
-            <Title textColor='primary'>
-              {getLocale(S.BRAVE_WALLET_PANEL_COVERED_TITLE)}
-            </Title>
-            <Description textColor='primary'>
-              {getLocale(S.BRAVE_WALLET_PANEL_COVERED_DESCRIPTION)}
-            </Description>
-          </TextGroup>
-          {/* Opens on hover and on focus, so it works with a keyboard. */}
-          <Tooltip
-            mode='default'
-            placement='top'
-          >
-            <Button
-              kind='plain'
-              size='small'
-            >
-              {getLocale(S.BRAVE_WALLET_PANEL_COVERED_WHY_BUTTON)}
-            </Button>
-            <Explanation slot='content'>
-              {getLocale(S.BRAVE_WALLET_PANEL_COVERED_WHY_EXPLANATION)}
-            </Explanation>
-          </Tooltip>
-        </Content>
-        <Footer>
+    <Overlay>
+      <Header textColor='primary'>{getLocale(S.BRAVE_WALLET_WARNING)}</Header>
+      <Content>
+        <IconTile>
+          <WarningIcon />
+        </IconTile>
+        <TextGroup>
+          <Title textColor='primary'>
+            {getLocale(S.BRAVE_WALLET_PANEL_COVERED_TITLE)}
+          </Title>
+          <Description textColor='primary'>
+            {getLocale(S.BRAVE_WALLET_PANEL_COVERED_DESCRIPTION)}
+          </Description>
+        </TextGroup>
+        {/* Opens on hover and on focus, so it works with a keyboard. */}
+        <Tooltip
+          mode='default'
+          placement='top'
+        >
           <Button
-            kind='filled'
-            size='medium'
-            isDisabled={!canContinue}
-            onClick={onShowWallet}
+            kind='plain'
+            size='small'
           >
-            {getLocale(S.BRAVE_WALLET_PANEL_COVERED_SHOW_WALLET_BUTTON)}
+            {getLocale(S.BRAVE_WALLET_PANEL_COVERED_WHY_BUTTON)}
           </Button>
-        </Footer>
-      </Overlay>
-    </Wrapper>
+          <Explanation slot='content'>
+            {getLocale(S.BRAVE_WALLET_PANEL_COVERED_WHY_EXPLANATION)}
+          </Explanation>
+        </Tooltip>
+      </Content>
+      <Footer>
+        <Button
+          kind='filled'
+          size='medium'
+          isDisabled={!canContinue}
+          onClick={onShowWallet}
+        >
+          {getLocale(S.BRAVE_WALLET_PANEL_COVERED_SHOW_WALLET_BUTTON)}
+        </Button>
+      </Footer>
+    </Overlay>
   )
 }
 
@@ -156,6 +140,9 @@ interface OcclusionGateProps {
  * the panel. Once it has, `children` stay on screen blurred and unusable behind
  * a screen that asks the user to continue, so a screen the user may not have
  * been able to see is never one they can answer.
+ *
+ * `children` keep their place in the tree either way, so covering the panel and
+ * continuing do not remount them and what the user had entered is kept.
  */
 export const OcclusionGate = ({ children }: OcclusionGateProps) => {
   const occlusionDetected = useSafePanelSelector(
@@ -174,9 +161,18 @@ export const OcclusionGate = ({ children }: OcclusionGateProps) => {
     )
   }
 
-  if (occlusionDetected) {
-    return <OcclusionConfirmation>{children}</OcclusionConfirmation>
-  }
-
-  return <>{children}</>
+  return (
+    <Wrapper $covered={occlusionDetected}>
+      {/* `inert` keeps the covered screen out of reach of the mouse, the
+          keyboard and assistive technology. */}
+      <Background
+        $covered={occlusionDetected}
+        inert={occlusionDetected}
+        aria-hidden={occlusionDetected || undefined}
+      >
+        {children}
+      </Background>
+      {occlusionDetected && <OcclusionConfirmation />}
+    </Wrapper>
+  )
 }

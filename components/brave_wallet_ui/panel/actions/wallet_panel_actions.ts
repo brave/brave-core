@@ -21,6 +21,5 @@ export const {
   setHardwareWalletInteractionError,
   setHardwareWalletOperation,
   occlusionChanged,
-  occlusionLoaded,
   acknowledgeOcclusion,
 } = PanelSliceActions

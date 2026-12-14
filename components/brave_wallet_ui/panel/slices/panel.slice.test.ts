@@ -12,8 +12,7 @@ import { createPanelSlice } from './panel.slice'
 
 describe('panel slice occlusion', () => {
   const slice = createPanelSlice(mockPanelState)
-  const { occlusionChanged, occlusionLoaded, acknowledgeOcclusion } =
-    slice.actions
+  const { occlusionChanged, acknowledgeOcclusion } = slice.actions
 
   let nowMs = 0
 
@@ -42,24 +41,28 @@ describe('panel slice occlusion', () => {
     expect(mockPanelState.occlusionDetected).toBeUndefined()
   })
 
-  it('takes the answer to the initial query', () => {
+  it('takes the state the browser reports first', () => {
     expect(
-      reduce(mockPanelState, 0, () => occlusionLoaded(false)),
+      reduce(mockPanelState, 0, () => occlusionChanged(false)),
     ).toMatchObject({ occluded: false, occlusionDetected: false })
     expect(
-      reduce(mockPanelState, 0, () => occlusionLoaded(true)),
+      reduce(mockPanelState, 0, () => occlusionChanged(true)),
     ).toMatchObject({ occluded: true, occlusionDetected: true })
   })
 
-  it('ignores the answer to the initial query once a change arrived', () => {
+  it('remembers a covering that is uncovered right after it is reported', () => {
     let state = reduce(mockPanelState, 10, () => occlusionChanged(true))
-    state = reduce(state, 20, () => occlusionLoaded(false))
+    state = reduce(state, 20, () => occlusionChanged(false))
 
-    expect(state).toMatchObject({ occluded: true, occlusionDetected: true })
+    expect(state).toMatchObject({
+      occluded: false,
+      occlusionDetected: true,
+      occlusionUncoveredAt: 20,
+    })
   })
 
   it('remembers that the panel was covered after it is uncovered', () => {
-    let state = reduce(mockPanelState, 0, () => occlusionLoaded(false))
+    let state = reduce(mockPanelState, 0, () => occlusionChanged(false))
     state = reduce(state, 100, () => occlusionChanged(true))
     expect(state).toMatchObject({ occluded: true, occlusionDetected: true })
     expect(state.occlusionUncoveredAt).toBeUndefined()
@@ -134,7 +137,7 @@ describe('panel slice occlusion', () => {
   })
 
   it('has nothing to continue from when it was not covered', () => {
-    let state = reduce(mockPanelState, 0, () => occlusionLoaded(false))
+    let state = reduce(mockPanelState, 0, () => occlusionChanged(false))
     state = reduce(state, 10, () => acknowledgeOcclusion())
 
     expect(state.occlusionDetected).toBe(false)

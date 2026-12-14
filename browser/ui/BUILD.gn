@@ -235,8 +235,6 @@ source_set("ui") {
         "views/toolbar/wallet_button_notification_source.h",
         "wallet_bubble_manager_delegate_impl.cc",
         "wallet_bubble_manager_delegate_impl.h",
-        "wallet_panel_occlusion_detector.cc",
-        "wallet_panel_occlusion_detector.h",
         "webui/settings/brave_wallet_handler.cc",
         "webui/settings/brave_wallet_handler.h",
       ]
@@ -245,6 +243,7 @@ source_set("ui") {
         "//brave/browser/brave_wallet",
         "//brave/browser/brave_wallet:tab_helper",
         "//brave/browser/ui/brave_wallet",
+        "//brave/browser/ui/brave_wallet:occlusion_detector",
         "//brave/browser/ui/views/permission_bubble",
         "//brave/browser/ui/webui/brave_wallet/ledger",
         "//brave/browser/ui/webui/brave_wallet/polkadot",

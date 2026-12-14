@@ -3,7 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-#include "brave/browser/ui/wallet_panel_occlusion_detector.h"
+#include "brave/browser/ui/brave_wallet/wallet_panel_occlusion_detector.h"
 
 #include <utility>
 
@@ -138,22 +138,33 @@ bool WalletPanelOcclusionDetector::ComputeOccluded() const {
     return false;
   }
   bool occluded = false;
+  // Most recently activated first, so every window is more recent than the
+  // panel's window until the panel's window is reached. If it is never reached,
+  // every window is treated as more recent.
+  bool activated_after_panel_window = true;
   GlobalBrowserCollection::GetInstance()->ForEach(
-      [this, &occluded](BrowserWindowInterface* browser) {
+      [this, &occluded, &activated_after_panel_window](
+          BrowserWindowInterface* browser) {
         const views::Widget* widget = GetBrowserWidget(browser);
-        // The window the panel belongs to is never above it.
-        if (!widget || widget->GetPrimaryWindowWidget() ==
-                           panel_widget_->GetPrimaryWindowWidget()) {
+        if (!widget) {
           return true;
         }
-        occluded = IsOverPanel(widget);
+        // The window the panel belongs to is never above it.
+        if (widget->GetPrimaryWindowWidget() ==
+            panel_widget_->GetPrimaryWindowWidget()) {
+          activated_after_panel_window = false;
+          return true;
+        }
+        occluded = IsOverPanel(widget, activated_after_panel_window);
         return !occluded;
-      });
+      },
+      BrowserCollection::Order::kActivation);
   return occluded;
 }
 
 bool WalletPanelOcclusionDetector::IsOverPanel(
-    const views::Widget* widget) const {
+    const views::Widget* widget,
+    [[maybe_unused]] bool activated_after_panel_window) const {
   if (!widget->IsVisible() || widget->IsMinimized()) {
     return false;
   }
@@ -162,10 +173,12 @@ bool WalletPanelOcclusionDetector::IsOverPanel(
     return false;
   }
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
-  // `Widget::IsStackedAbove()` is not implemented on other platforms.
   return !panel_widget_->IsStackedAbove(widget->GetNativeView());
 #else
-  return true;
+  // `Widget::IsStackedAbove()` is not implemented on other platforms. Without
+  // it, two overlapping browser windows would always count as covering each
+  // other, even when the panel's window is the one in front.
+  return activated_after_panel_window;
 #endif
 }
 

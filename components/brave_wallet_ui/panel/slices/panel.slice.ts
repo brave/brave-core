@@ -61,8 +61,8 @@ export const createPanelSlice = (initialState: PanelState = defaultState) => {
       ) {
         state.hardwareWalletCode = action.payload
       },
-      // Another window started or stopped covering the panel. Always newer than
-      // the answer to the initial query.
+      // What the browser says about another window covering the panel: first
+      // how things stand when the panel starts listening, then every change.
       occlusionChanged: {
         reducer(
           state,
@@ -84,15 +84,6 @@ export const createPanelSlice = (initialState: PanelState = defaultState) => {
         prepare: (occluded: boolean) => ({
           payload: { occluded, timestamp: performance.now() },
         }),
-      },
-      // The answer to the initial query. A change reported by the browser may
-      // have arrived first, and that one is newer.
-      occlusionLoaded(state, action: PayloadAction<boolean>) {
-        if (state.occluded !== undefined) {
-          return
-        }
-        state.occluded = action.payload
-        state.occlusionDetected = action.payload
       },
       // The user asked to continue. Only counts if the panel is not covered
       // now, and has not been for `OCCLUSION_GRACE_PERIOD_MS`: a press made
