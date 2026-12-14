@@ -13,6 +13,8 @@ import { PolkadotChainProperties } from 'gen/brave/components/brave_wallet/commo
 import { TypeRegistry, Metadata, GenericChainProperties } from '@polkadot/types'
 import { allExtensions } from '@polkadot/types/extrinsic/signedExtensions'
 
+import { bigIntToUint128 } from '../utils/polkadot-utils'
+
 type HexString = `0x${string}`
 
 export interface SignerPayloadJSON {
@@ -49,19 +51,14 @@ function buildMockExtrinsic(
   return extrinsic.addSignature(payload.address, FAKE_SIGNATURE, payload)
 }
 
-// `toU8a(true)` sets polkadot-js's bare flag, which encodes `method` without its
-// compact length prefix. That is what a signer signs, so `toHex()` (which keeps
-// the prefix) would produce a payload the chain rejects as BadProof. It also
-// leaves the SCALE-encoded call as the payload's own prefix.
-function buildSignaturePayload(
+// The decoded form of what the signer signs over.
+function buildExtrinsicPayload(
   registry: TypeRegistry,
   payload: SignerPayloadJSON,
 ) {
-  const extrinsicPayload = registry.createType('ExtrinsicPayload', payload, {
+  return registry.createType('ExtrinsicPayload', payload, {
     version: payload.version,
   })
-
-  return extrinsicPayload.toU8a(true)
 }
 
 // Reads V15 rather than `asLatest`: polkadot-js's V15->V16 upgrade misspells the
@@ -131,17 +128,25 @@ class PolkadotBridge implements PolkadotBridgeInterface {
 
       const call = registry.createType('Call', payload.method)
       const extrinsic = buildMockExtrinsic(registry, payload)
-      const rawSignaturePayload = buildSignaturePayload(registry, payload)
-      const signaturePayload = Array.from(rawSignaturePayload)
+      const extrinsicPayload = buildExtrinsicPayload(registry, payload)
+
+      // `toU8a(true)` sets polkadot-js's bare flag, which encodes `method`
+      // without its compact length prefix. That is what a signer signs, so
+      // `toHex()` (which keeps the prefix) would produce a payload the chain
+      // rejects as BadProof. It also leaves the SCALE-encoded call as the
+      // payload's own prefix.
+      const signaturePayload = Array.from(extrinsicPayload.toU8a(true))
 
       const asHuman = JSON.stringify(call.toHuman())
       const mockSignedExtrinsic = Array.from(extrinsic.toU8a())
+      const tip = bigIntToUint128(extrinsicPayload.tip.toBigInt())
 
       return {
         decoded: {
           asHuman,
           mockSignedExtrinsic,
           signaturePayload,
+          tip,
         },
         error: null,
       }
