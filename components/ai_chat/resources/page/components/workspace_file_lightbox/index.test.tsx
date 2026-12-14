@@ -47,7 +47,6 @@ function renderLightbox(
       file={file}
       conversationTitle={conversationTitle}
       onClose={jest.fn()}
-      onOpen={jest.fn()}
     />,
   )
 }
@@ -64,11 +63,11 @@ describe('WorkspaceFileLightbox download', () => {
     jest.clearAllMocks()
   })
 
-  it('frames the workspace viewer for the file', () => {
+  it('frames the workspace page', () => {
     renderLightbox()
     expect(document.querySelector('iframe')).toHaveAttribute(
       'src',
-      'chrome-untrusted://a-uuid.leo-workspace/#file=src%2Fmain.ts',
+      'chrome-untrusted://a-uuid.leo-workspace/',
     )
   })
 
@@ -168,7 +167,6 @@ describe('WorkspaceFileLightbox download', () => {
       <WorkspaceFileLightbox
         file={null}
         onClose={jest.fn()}
-        onOpen={jest.fn()}
       />,
     )
     expect(signal.aborted).toBe(true)

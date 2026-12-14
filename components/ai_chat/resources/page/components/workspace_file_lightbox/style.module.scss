@@ -37,10 +37,6 @@
   flex-direction: column;
   gap: var(--leo-spacing-xs);
   padding: var(--leo-spacing-xl);
-  // The dialog's close button is pinned over the card's top-right corner, so
-  // leave room for it rather than running the title row underneath it.
-  padding-inline-end: calc(var(--leo-spacing-xl) * 2 + 36px);
-  border-bottom: 1px solid var(--leo-color-divider-subtle);
   min-width: 0;
   overflow: hidden;
 }
@@ -78,16 +74,6 @@
   text-overflow: ellipsis;
 }
 
-.iframeContainer {
-  width: 100%;
-  min-width: 0;
-  overflow: hidden;
-  background-color: var(--leo-color-container-background);
-}
-
-.iframe {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: none;
+.workspaceFrame {
+  display: none;
 }
