@@ -1379,7 +1379,7 @@ void AdsServiceImpl::MaybeGetOrderPatterns(
   }
 
   bat_ads_associated_remote_->MaybeGetOrderPatterns(
-      tab_id, url, detected_language,
+      tab_id, url, std::move(detected_language),
       mojo::WrapCallbackWithDefaultInvokeIfNotRun(std::move(callback),
                                                   nullptr));
 }
