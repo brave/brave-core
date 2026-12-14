@@ -45,6 +45,11 @@ run --setup-toolchain --name NAME before init, sync, or build. This does not
 select refs or synchronize sources. --install-toolchain runs the same setup
 locally inside the Linux container as root, without Docker or credentials.
 
+cipd renames directories under its .cipd/pkgs metadata, which overlayfs rejects
+for directories from image layers. New containers copy that metadata into their
+writable layer before any sync. For containers created without this copy, run
+--copy-cipd-metadata --name NAME while no sync is running.
+
 Example:
   python3 create_container.py --image brave-linux-build:v1.101.39 --name dev
 """
@@ -85,6 +90,12 @@ AGENT_SSH_COMMAND = (
     f"ssh -F /dev/null -i {SSH_AGENT_KEY} -o IdentitiesOnly=yes "
     f"-o IdentityAgent={SSH_AGENT} "
     "-o AddKeysToAgent=no -o BatchMode=yes -o StrictHostKeyChecking=yes"
+)
+CIPD_DIRECTORIES = (
+    "/workspace/.cipd",
+    "/workspace/src/brave/.cipd",
+    "/workspace/src/third_party/depot_tools/*/.cipd",
+    "/workspace/src/brave/vendor/depot_tools/*/.cipd",
 )
 
 
@@ -565,6 +576,46 @@ def start_container(docker, env, name, *, running=False, paused=False):
         subprocess.run([docker, "start", name], check=True, env=env)
 
 
+def copy_cipd_metadata(docker, identifier, *, env=None):
+    """Copy the image's cipd package metadata into the writable layer.
+
+    cipd renames directories under .cipd/pkgs. overlayfs rejects renaming
+    directories from the image's layers with EXDEV, so the directories are
+    replaced with copies. The copy is resumable and must not run during sync.
+    """
+    script = '''set -euo pipefail
+shopt -s dotglob nullglob
+for pattern in "$@"; do
+  for cipd in $pattern; do
+    pkgs="$cipd/pkgs"
+    if [ ! -d "$pkgs.copyup" ]; then
+      [ -d "$pkgs" ] || continue
+      rm -rf "$pkgs.partial"
+      cp -a "$pkgs" "$pkgs.partial"
+      mv "$pkgs.partial" "$pkgs.copyup"
+    fi
+    rm -rf "$pkgs"
+    mv "$pkgs.copyup" "$pkgs"
+    echo "Copied cipd metadata: $pkgs"
+  done
+done
+'''
+    subprocess.run(
+        [
+            *docker,
+            "exec",
+            identifier,
+            "bash",
+            "-c",
+            script,
+            "copy-cipd-metadata",
+            *CIPD_DIRECTORIES,
+        ],
+        check=True,
+        env=env,
+    )
+
+
 def create_container(docker, env, name, image_info, ssh_key=None, labels=()):
     """Create and start a container with credential mounts and SSH setup.
 
@@ -627,6 +678,7 @@ def create_container(docker, env, name, image_info, ssh_key=None, labels=()):
         env=env,
     )
     start_container(docker, env, name)
+    copy_cipd_metadata([docker], name, env=env)
     configure_toolchain([docker], env, name)
     if agent:
         configure_ssh(
@@ -658,6 +710,11 @@ def parse_args(argv=None):
         help="Install Node/pnpm for an existing container's current checkout",
     )
     mode.add_argument(
+        "--copy-cipd-metadata",
+        action="store_true",
+        help="Copy an existing container's cipd metadata out of image layers",
+    )
+    mode.add_argument(
         "--install-toolchain",
         action="store_true",
         help="Install Node/pnpm locally inside the Linux container as root",
@@ -678,7 +735,10 @@ def parse_args(argv=None):
     )
     args = parser.parse_args(argv)
     if not args.install_toolchain and not args.name:
-        parser.error("--name is required with --image or --setup-toolchain")
+        parser.error(
+            "--name is required with --image, --setup-toolchain, or "
+            "--copy-cipd-metadata"
+        )
     return args
 
 
@@ -691,6 +751,9 @@ def main():
         docker, env = docker_connection(args.docker)
         if args.setup_toolchain:
             configure_toolchain([docker], env, args.name)
+            return 0
+        if args.copy_cipd_metadata:
+            copy_cipd_metadata([docker], args.name, env=env)
             return 0
         if inspect(docker, env, "container", args.name) is not None:
             raise RuntimeError(

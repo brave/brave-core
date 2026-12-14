@@ -366,6 +366,9 @@ class ContainerCreationTests(unittest.TestCase):
         self.toolchain = self.enterContext(
             patch.object(container_tools, "configure_toolchain")
         )
+        self.cipd = self.enterContext(
+            patch.object(container_tools, "copy_cipd_metadata")
+        )
         self.image = {
             "Id": "image-id",
             "Config": {
@@ -425,6 +428,14 @@ class ContainerCreationTests(unittest.TestCase):
             )
         )
 
+    def test_new_container_copies_cipd_metadata(self):
+        container_tools.create_container(
+            "docker", self.environment, "development", self.image, self.key
+        )
+        self.cipd.assert_called_once_with(
+            ["docker"], "development", env=self.environment
+        )
+
     def test_agent_mode_does_not_mount_private_key(self):
         self.agent.return_value = ("/fixture/agent.sock", "ssh-ed25519 AAAA")
         container_tools.create_container(
@@ -481,6 +492,7 @@ class ContainerCreationTests(unittest.TestCase):
             ["create", "start"],
         )
         self.configure.assert_not_called()
+        self.cipd.assert_not_called()
 
     def test_running_and_paused_containers_are_not_restarted(self):
         container_tools.start_container(
@@ -491,6 +503,75 @@ class ContainerCreationTests(unittest.TestCase):
                 "docker", self.environment, "development", paused=True
             )
         self.run.assert_not_called()
+
+
+class CipdMetadataTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, self.root)
+        self.enterContext(
+            patch.object(
+                container_tools,
+                "CIPD_DIRECTORIES",
+                (
+                    str(self.root / ".cipd"),
+                    str(self.root / "depot_tools/*/.cipd"),
+                    str(self.root / "missing/.cipd"),
+                ),
+            )
+        )
+
+    def copy(self):
+        """Run the container command locally instead of through Docker."""
+        run = subprocess.run
+        with patch.object(
+            container_tools.subprocess,
+            "run",
+            side_effect=lambda command, check, **kwargs: run(
+                command[3:], check=check, **kwargs
+            ),
+        ) as docker:
+            container_tools.copy_cipd_metadata(
+                ["docker"], "development", env={}
+            )
+        command = docker.call_args.args[0]
+        self.assertEqual(command[:4], ["docker", "exec", "development", "bash"])
+
+    def package(self, cipd):
+        pkgs = cipd / "pkgs/0"
+        (pkgs / "instance").mkdir(parents=True)
+        (pkgs / "instance/tool").write_text("tool")
+        (pkgs / "_current").symlink_to("instance")
+        return cipd / "pkgs"
+
+    def assert_package(self, pkgs):
+        self.assertEqual((pkgs / "0/_current/tool").read_text(), "tool")
+        self.assertEqual(os.readlink(pkgs / "0/_current"), "instance")
+        self.assertFalse(pkgs.with_name("pkgs.copyup").exists())
+        self.assertFalse(pkgs.with_name("pkgs.partial").exists())
+
+    def test_copies_every_matching_root_including_hidden_directories(self):
+        roots = [
+            self.package(self.root / ".cipd"),
+            self.package(self.root / "depot_tools/.cipd_bin/.cipd"),
+            self.package(self.root / "depot_tools/bootstrap-3_bin/.cipd"),
+        ]
+        self.copy()
+        for pkgs in roots:
+            self.assert_package(pkgs)
+
+    def test_resumes_after_original_metadata_was_removed(self):
+        pkgs = self.package(self.root / ".cipd")
+        pkgs.rename(pkgs.with_name("pkgs.copyup"))
+        self.copy()
+        self.assert_package(pkgs)
+
+    def test_discards_incomplete_copy(self):
+        pkgs = self.package(self.root / ".cipd")
+        (pkgs.with_name("pkgs.partial") / "stale").mkdir(parents=True)
+        self.copy()
+        self.assert_package(pkgs)
+        self.assertFalse((pkgs / "stale").exists())
 
 
 class ContainerCommandLineTests(unittest.TestCase):
@@ -535,6 +616,30 @@ class ContainerCommandLineTests(unittest.TestCase):
     def test_missing_image_does_not_create_or_build(self):
         self.assertEqual(self.run_main([None, None]), 1)
         self.create.assert_not_called()
+
+    def test_existing_container_cipd_metadata_is_copied_without_creation(self):
+        with (
+            patch.object(
+                container_tools,
+                "docker_connection",
+                return_value=("docker", {}),
+            ),
+            patch.object(container_tools, "copy_cipd_metadata") as copy,
+            patch.object(container_tools, "create_container") as create,
+            patch.object(
+                container_tools.sys,
+                "argv",
+                [
+                    "create_container.py",
+                    "--copy-cipd-metadata",
+                    "--name",
+                    "development",
+                ],
+            ),
+        ):
+            self.assertEqual(container_tools.main(), 0)
+        copy.assert_called_once_with(["docker"], "development", env={})
+        create.assert_not_called()
 
     def test_help_requires_no_docker_or_credentials(self):
         with (
