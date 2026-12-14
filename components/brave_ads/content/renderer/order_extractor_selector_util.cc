@@ -119,7 +119,8 @@ std::optional<std::string> MaybeExtractConcatenatedGroups(
 }
 
 std::vector<blink::WebNode> CollectTextNodes(
-    const blink::WebNode& root_web_node) {
+    const blink::WebNode& root_web_node,
+    bool include_aria_hidden_elements) {
   std::vector<blink::WebNode> text_nodes;
   blink::WebNode web_node = root_web_node.FirstChild();
   while (!web_node.IsNull()) {
@@ -127,7 +128,8 @@ std::vector<blink::WebNode> CollectTextNodes(
       text_nodes.push_back(web_node);
     }
     blink::WebNode next_web_node =
-        (IsScriptOrStyleElement(web_node) || IsAriaHiddenElement(web_node))
+        (IsScriptOrStyleElement(web_node) ||
+         (!include_aria_hidden_elements && IsAriaHiddenElement(web_node)))
             ? blink::WebNode()
             : web_node.FirstChild();
     while (next_web_node.IsNull() && web_node != root_web_node) {

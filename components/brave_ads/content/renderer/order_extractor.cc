@@ -42,16 +42,36 @@ void OrderExtractor::ExtractOrder(
 
   blink::WebDocument web_document =
       render_frame()->GetWebFrame()->GetDocument();
-  const std::vector<blink::WebNode> text_nodes = CollectTextNodes(web_document);
+  const std::vector<blink::WebNode> text_nodes =
+      CollectTextNodes(web_document, /*include_aria_hidden_elements=*/false);
 
   mojom::ExtractedOrderInfoPtr mojom_extracted_order =
       mojom::ExtractedOrderInfo::New();
   mojom_extracted_order->id =
       MaybeExtractOrderId(web_document, text_nodes, *mojom_order_patterns);
-  if (std::optional<OrderValueMatchInfo> value_match = MaybeExtractOrderValue(
-          web_document, text_nodes, *mojom_order_patterns)) {
-    mojom_extracted_order->value = std::move(value_match->value);
-    mojom_extracted_order->currency = std::move(value_match->currency);
+  std::optional<OrderValueMatchInfo> match =
+      MaybeExtractOrderValue(web_document, text_nodes, *mojom_order_patterns);
+
+  if (!mojom_extracted_order->id || !match) {
+    // A page can hide the only matchable rendering of its id or value
+    // inside `aria-hidden`; retry there only for whichever is still missing.
+    const std::vector<blink::WebNode> aria_hidden_inclusive_text_nodes =
+        CollectTextNodes(web_document, /*include_aria_hidden_elements=*/true);
+    if (!mojom_extracted_order->id) {
+      mojom_extracted_order->id =
+          MaybeExtractOrderId(web_document, aria_hidden_inclusive_text_nodes,
+                              *mojom_order_patterns);
+    }
+    if (!match) {
+      match =
+          MaybeExtractOrderValue(web_document, aria_hidden_inclusive_text_nodes,
+                                 *mojom_order_patterns);
+    }
+  }
+
+  if (match) {
+    mojom_extracted_order->value = std::move(match->value);
+    mojom_extracted_order->currency = std::move(match->currency);
   }
 
   std::move(callback).Run(std::move(mojom_extracted_order));
