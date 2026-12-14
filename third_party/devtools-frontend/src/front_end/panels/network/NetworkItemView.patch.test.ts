@@ -70,6 +70,25 @@ describe('NetworkItemView (Brave)', () => {
     assert.strictEqual(tabIds.at(-1), ADBLOCK_TAB_ID)
   })
 
+  it('adds the Adblock tab when configured declaratively', async () => {
+    const networkItemView = new Network.NetworkItemView.NetworkItemView()
+    networkItemView.config = {
+      request: createNetworkRequest({
+        url: 'https://www.example.com/a.js',
+        finished: true
+      }),
+      calculator: new NetworkTimeCalculator.NetworkTimeCalculator(true)
+    }
+    renderElementIntoDOM(networkItemView)
+    await UI.Widget.Widget.allUpdatesComplete
+
+    const tabbedPane = networkItemView.contentElement
+      .querySelector<UI.TabbedPane.TabbedPaneElement>('devtools-tabbed-pane')
+      ?.getWidget()
+    assert.exists(tabbedPane)
+    assert.strictEqual(tabbedPane.tabIds().at(-1), ADBLOCK_TAB_ID)
+  })
+
   it('shows the Adblock view only while its tab is selected', async () => {
     const { tabbedPane, tabContent } = await renderNetworkItemView(
       'https://www.example.com/a.js'

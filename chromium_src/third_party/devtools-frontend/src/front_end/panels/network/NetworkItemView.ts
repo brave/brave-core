@@ -20,14 +20,9 @@ export function PatchNetworkItemView(
   NetworkItemView: typeof NetworkItemViewModule.NetworkItemView,
   defaultView: NetworkItemViewModule.View
 ): typeof NetworkItemViewModule.NetworkItemView {
-  return class extends NetworkItemView {
-    constructor(
-      request: NetworkItemViewModule.ViewInput['request'],
-      calculator: NetworkItemViewModule.ViewInput['calculator'],
-      initialTab?: NetworkForward.UIRequestLocation.UIRequestTabs,
-      view: NetworkItemViewModule.View = defaultView
-    ) {
-      super(request, calculator, initialTab, (input, output, target) => {
+  const withAdblockTab =
+    (view: NetworkItemViewModule.View): NetworkItemViewModule.View =>
+    (input, output, target) => {
         view(input, output, target)
         const tabbedPane = target.querySelector('devtools-tabbed-pane')
         if (!tabbedPane) {
@@ -49,7 +44,43 @@ export function PatchNetworkItemView(
           `,
           tabbedPane
         )
-      })
+      }
+
+  return class extends NetworkItemView {
+    constructor(
+      request: NetworkItemViewModule.ViewInput['request'],
+      calculator: NetworkItemViewModule.ViewInput['calculator'],
+      initialTab?: NetworkForward.UIRequestLocation.UIRequestTabs,
+      view?: NetworkItemViewModule.View
+    )
+    constructor(element?: HTMLElement, view?: NetworkItemViewModule.View)
+    constructor(
+      requestOrElement?: NetworkItemViewModule.ViewInput['request'] | HTMLElement,
+      calculatorOrView?:
+        | NetworkItemViewModule.ViewInput['calculator']
+        | NetworkItemViewModule.View,
+      initialTab?: NetworkForward.UIRequestLocation.UIRequestTabs,
+      view: NetworkItemViewModule.View = defaultView
+    ) {
+      if (
+        requestOrElement === undefined ||
+        requestOrElement instanceof HTMLElement
+      ) {
+        super(
+          requestOrElement,
+          withAdblockTab(
+            (calculatorOrView as NetworkItemViewModule.View | undefined) ??
+              defaultView
+          )
+        )
+        return
+      }
+      super(
+        requestOrElement,
+        calculatorOrView as NetworkItemViewModule.ViewInput['calculator'],
+        initialTab,
+        withAdblockTab(view)
+      )
     }
   }
 }
