@@ -179,8 +179,11 @@
   <message name="IDS_AUTOFILL_EMAIL_VERIFIER_PROMPT_TITLE" desc="Title of the prompt asking user to verify their email.">
     Verify this email automatically?
   </message>
-  <message name="IDS_AUTOFILL_EMAIL_VERIFIER_PROMPT_BODY" desc="Body of the prompt asking user to verify their email. $1 is the issuer domain (e.g., gmail.com) and $2 is the email address.">
-    While you're signed in, <ph name="DOMAIN">$1<ex>example.com</ex></ph> can confirm <ph name="EMAIL">$2<ex>foo@example.com</ex></ph> on supported sites so you don't have to check your inbox
+  <message name="IDS_AUTOFILL_EMAIL_VERIFIER_PROMPT_BODY" desc="Body of the prompt asking user to verify their email. $1 is the issuer domain (e.g., gmail.com), $2 is the email address, and $3 is a link to learn more and manage email verification in settings.">
+    While you're signed in, <ph name="DOMAIN">$1<ex>example.com</ex></ph> can confirm <ph name="EMAIL">$2<ex>foo@example.com</ex></ph> on supported sites so you don't have to check your inbox. <ph name="SETTINGS_LINK">$3<ex>Learn more and manage in settings</ex></ph>
+  </message>
+  <message name="IDS_AUTOFILL_EMAIL_VERIFIER_PROMPT_SETTINGS_LINK" desc="Link text within the body of the email verification prompt that opens settings where the user can learn more about and manage automatic email verification.">
+    Learn more and manage in settings
   </message>
 
   <message name="IDS_AUTOFILL_EMAIL_VERIFIER_PROMPT_VERIFY" desc="Label for the allow button in the email verification prompt." formatter_data="android_java">
@@ -736,10 +739,10 @@
   <message name="IDS_AUTOFILL_SHOPPING_TITLE" desc="Title for the Your saved info settings sub page that allows user to manage their list of saved shopping items. Sentence-Cased." formatter_data="android_java" translateable="false">
     Shopping
   </message>
-  <message name="IDS_AUTOFILL_OFFERS_AND_LOYALTY_CARDS_TITLE" desc="Title for the Your saved info settings sub page that allows user to manage their saved offers and loyalty cards from Google Wallet. Sentence-Cased.">
-    Offers and loyalty cards
+  <message name="IDS_AUTOFILL_DEALS_AND_REWARDS_TITLE" desc="Title for the Your saved info settings sub page that allows user to manage their saved offers and loyalty cards from Google Wallet. Sentence-Cased.">
+    Deals and rewards
   </message>
-  <message name="IDS_AUTOFILL_OFFERS_TITLE" desc="The title of a chip on the Your saved info settings page that shows how many offers, such as promo codes, the user has saved in Google Wallet. Also the header of the list of these offers on the 'Offers and loyalty cards' settings page. Sentence-Cased.">
+  <message name="IDS_AUTOFILL_OFFERS_TITLE" desc="The title of a chip on the Your saved info settings page that shows how many offers, such as promo codes, the user has saved in Google Wallet. Also the header of the list of these offers on the 'Deals and rewards' settings page. Sentence-Cased.">
     Offers
   </message>
   <message name="IDS_AUTOFILL_TRAVEL_TITLE" desc="Title for the Your saved info settings sub page that allows user to manage their list of saved travel info. Sentence-Cased." formatter_data="android_java">
@@ -757,8 +760,8 @@
   <message name="IDS_AUTOFILL_IDENTITY_DOCS_OPT_IN_TOGGLE_SUB_LABEL" desc="Sub-label for a toggle allowing users to opt into Autofill AI for identity docs. Sentence-Cased." formatter_data="android_java">
     Includes information such as passports and driver's licenses
   </message>
-  <message name="IDS_AUTOFILL_OFFERS_AND_LOYALTY_CARDS_OPT_IN_TOGGLE_LABEL" desc="Label for a toggle allowing users to enable filling of their Google Wallet offers and loyalty cards. Sentence-Cased.">
-    Fill offers and loyalty cards
+  <message name="IDS_AUTOFILL_DEALS_AND_REWARDS_OPT_IN_TOGGLE_LABEL" desc="Label for a toggle allowing users to enable filling of their Google Wallet offers and loyalty cards. Sentence-Cased.">
+    Fill deals and rewards
   </message>
   <message name="IDS_AUTOFILL_OFFERS_AND_LOYALTY_CARDS_OPT_IN_TOGGLE_SUB_LABEL" desc="Sub-label for a toggle allowing users to enable filling of their Google Wallet offers and loyalty cards. Sentence-Cased.">
     Includes information such as promo codes and loyalty cards
@@ -1878,6 +1881,27 @@ You can remove this suggestion from Brave. Your original source won't be deleted
       Open <ph name="APP_NAME">%1$s<ex>Gmail</ex></ph> source: <ph name="TITLE">%2$s<ex>Flight to San Francisco</ex></ph>
     </message>
     <!-- TODO(crbug.com/578938007): Revise and translate these strings. -->
+    <message name="IDS_AUTOFILL_AI_ATTRIBUTION_VERIFICATION_SHEET_TITLE" desc="Title for the Autofill AI attribution verification bottom sheet shown after filling sensitive personal information on Android. $1 is the localized entity type name (e.g. Passport)." translateable="false">
+      <ph name="ENTITY_TYPE">$1<ex>Passport</ex></ph> filled with Gemini
+    </message>
+    <message name="IDS_AUTOFILL_AI_ATTRIBUTION_VERIFICATION_SHEET_SUBTITLE_PHOTOS" desc="Subtitle for the Autofill AI attribution verification bottom sheet on Android when the filled information comes from Google Photos." translateable="false">
+      From your Photos. To stop seeing this suggestion, remove it from Brave.
+    </message>
+    <message name="IDS_AUTOFILL_AI_ATTRIBUTION_VERIFICATION_SHEET_SUBTITLE_GMAIL" desc="Subtitle for the Autofill AI attribution verification bottom sheet on Android when the filled information comes from Gmail." translateable="false">
+      From your Gmail. To stop seeing this suggestion, remove it from Brave.
+    </message>
+    <message name="IDS_AUTOFILL_AI_ATTRIBUTION_VERIFICATION_SHEET_SUBTITLE" desc="Fallback subtitle for the Autofill AI attribution verification bottom sheet on Android when the source app is unavailable." translateable="false">
+      To stop seeing this suggestion, remove it from Brave.
+    </message>
+    <message name="IDS_AUTOFILL_AI_ATTRIBUTION_VERIFICATION_SHEET_CONFIRM" desc="Primary button label in the Autofill AI attribution verification bottom sheet on Android confirming that the autofilled information is accurate." formatter_data="android_java" translateable="false">
+      Confirm
+    </message>
+    <message name="IDS_AUTOFILL_AI_ATTRIBUTION_VERIFICATION_SHEET_REMOVE" desc="Secondary button label in the Autofill AI attribution verification bottom sheet on Android that undoes the fill and removes the suggestion from Brave." formatter_data="android_java" translateable="false">
+      Remove
+    </message>
+    <message name="IDS_AUTOFILL_AI_ATTRIBUTION_VERIFICATION_SHEET_UNDO" desc="Tertiary button label in the Autofill AI attribution verification bottom sheet on Android that reverts the autofilled fields without removing the suggestion." formatter_data="android_java" translateable="false">
+      Undo
+    </message>
     <message name="IDS_AUTOFILL_AI_ATTRIBUTION_VERIFICATION_SHEET_FULL_HEIGHT" desc="Accessibility announcement read by TalkBack when the Autofill AI attribution verification bottom sheet opens at full height." formatter_data="android_java" is_accessibility_with_no_ui="true" translateable="false">
       Sheet to verify autofilled info opened at full height
     </message>
