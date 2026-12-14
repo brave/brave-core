@@ -10,6 +10,7 @@
 #include <string_view>
 #include <utility>
 
+#include "base/check.h"
 #include "base/containers/map_util.h"
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
@@ -88,6 +89,8 @@ class PinnedTabUrlData : public content::WebContentsUserData<PinnedTabUrlData> {
   ~PinnedTabUrlData() override = default;
 
   static void Set(content::WebContents* contents, const GURL& url) {
+    // E.g. dummy contents replacing shared contents that moved to another
+    // window, or contents that became dummy contents while waiting.
     if (pinned_tab_reset::IsExcluded(contents)) {
       return;
     }
@@ -101,9 +104,7 @@ class PinnedTabUrlData : public content::WebContentsUserData<PinnedTabUrlData> {
   // the first committed URL is the one it was pinned with, so a later
   // navigation doesn't become the pinned URL instead.
   static void AwaitFirstCommit(content::WebContents* contents) {
-    if (pinned_tab_reset::IsExcluded(contents)) {
-      return;
-    }
+    CHECK(!pinned_tab_reset::IsExcluded(contents));
     PinnedTabUrlData::GetOrCreateForWebContents(contents)
         ->first_commit_waiter_ = std::make_unique<FirstCommitWaiter>(
         contents,
