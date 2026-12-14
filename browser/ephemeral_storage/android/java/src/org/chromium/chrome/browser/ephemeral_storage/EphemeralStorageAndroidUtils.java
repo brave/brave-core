@@ -17,8 +17,8 @@ public class EphemeralStorageAndroidUtils {
     private EphemeralStorageAndroidUtils() {}
 
     /**
-     * Returns whether {@code url}'s domain is already scheduled for Forgetful Browsing
-     * (ephemeral storage) cleanup.
+     * Returns whether {@code url}'s domain is already scheduled for Forgetful Browsing (ephemeral
+     * storage) cleanup.
      */
     public static boolean isScheduledForCleanup(Profile profile, String url) {
         return EphemeralStorageAndroidUtilsJni.get().isScheduledForCleanup(profile, url);

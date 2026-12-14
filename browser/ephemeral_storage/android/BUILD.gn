@@ -9,9 +9,7 @@ import("//third_party/jni_zero/jni_zero.gni")
 assert(is_android)
 
 android_library("java") {
-  sources = [
-    "java/src/org/chromium/chrome/browser/ephemeral_storage/EphemeralStorageAndroidUtils.java",
-  ]
+  sources = [ "java/src/org/chromium/chrome/browser/ephemeral_storage/EphemeralStorageAndroidUtils.java" ]
 
   deps = [
     "//base:base_java",
