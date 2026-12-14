@@ -3,12 +3,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-#include "brave/browser/ui/views/side_panel/ai_chat/ai_chat_side_panel_link_opener.h"
+#include "brave/browser/ui/views/side_panel/side_panel_link_opener.h"
 
 #include <memory>
 #include <utility>
 
-#include "brave/components/ai_chat/core/common/features.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
@@ -23,7 +22,7 @@
 #include "url/gurl.h"
 #include "url/origin.h"
 
-namespace ai_chat {
+namespace brave {
 
 namespace {
 
@@ -82,7 +81,8 @@ content::WebContents* OpenSidePanelLinkContents(
     std::unique_ptr<content::WebContents> new_contents,
     const GURL& target_url,
     const blink::mojom::WindowFeatures& window_features,
-    bool user_gesture) {
+    bool user_gesture,
+    SidePanelLinkTarget target) {
   // Without a window or contents there is nowhere to open the link, so it is
   // dropped, matching how content drops a popup nobody adopts.
   if (!browser || !new_contents) {
@@ -93,11 +93,10 @@ content::WebContents* OpenSidePanelLinkContents(
       new_contents->TakeUserData(SidePanelLinkOpener::UserDataKey());
   const auto* opener = static_cast<SidePanelLinkOpener*>(opener_data.get());
 
-  const bool navigate_active_tab =
-      features::IsAIChatGlobalSidePanelEverywhereEnabled();
+  const bool navigate_active_tab = target == SidePanelLinkTarget::kActiveTab;
 
   // Prefer keeping the renderer-created contents so content navigates it as
-  // usual. Not if it has an opener, which would expose the AI Chat frame.
+  // usual. Not if it has an opener, which would expose the side panel frame.
   if (!navigate_active_tab && !new_contents->HasOpener()) {
     NavigateParams params(browser, std::move(new_contents));
     params.url = target_url;
@@ -121,7 +120,7 @@ content::WebContents* OpenSidePanelLinkContents(
   if (navigate_active_tab) {
     tabs::TabInterface* active_tab = browser->GetActiveTabInterface();
     // No tab to navigate next to the panel (e.g. the window is closing), and
-    // opening a new tab instead would defy the global panel's behavior.
+    // opening a new tab instead would defy the caller's requested target.
     if (!active_tab) {
       return nullptr;
     }
@@ -136,4 +135,4 @@ content::WebContents* OpenSidePanelLinkContents(
   return params.navigated_or_inserted_contents;
 }
 
-}  // namespace ai_chat
+}  // namespace brave

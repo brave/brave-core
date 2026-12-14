@@ -170,6 +170,23 @@ if (is_android) {
   }
 
   robolectric_library(
+      "brave_junit_tests_org.chromium.chrome.browser.brave_news") {
+    sources = [
+      "src/org/chromium/chrome/browser/brave_news/BraveNewsLinkParamsTest.java",
+    ]
+
+    deps = [
+      "//base:base_java",
+      "//base:base_junit_test_support",
+      "//chrome/android:chrome_java",
+      "//content/public/android:content_java",
+      "//third_party/junit",
+      "//third_party/mockito:mockito_java",
+      "//url:url_java",
+    ]
+  }
+
+  robolectric_library(
       "brave_junit_tests_org.chromium.chrome.browser.referrer") {
     sources =
         [ "src/org/chromium/chrome/browser/referrer/BraveReferrerTest.java" ]
