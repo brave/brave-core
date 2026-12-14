@@ -3,6 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import BraveCore
 import Favicon
 import Shared
 import UIKit
@@ -30,6 +31,7 @@ extension BrowserViewController {
   /// - Parameter webView: webview triggered open seach engine
   @discardableResult
   func evaluateWebsiteSupportOpenSearchEngine(in tab: some TabState) -> Bool {
+    guard !FeatureList.kUseChromiumSearchEngines.enabled else { return false }
     if let openSearchMetaData = tab.pageMetadataHelper?.metadata?.search,
       let url = tab.lastCommittedURL,
       url.isSecureWebPage()
@@ -132,6 +134,8 @@ extension BrowserViewController {
   }
 
   @objc func addCustomSearchEngineForFocusedElement() {
+    guard !FeatureList.kUseChromiumSearchEngines.enabled else { return }
+
     guard var reference = openSearchEngine?.reference,
       let title = openSearchEngine?.title,
       var url = URL(string: reference)
