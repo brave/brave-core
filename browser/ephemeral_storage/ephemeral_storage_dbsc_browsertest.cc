@@ -3,6 +3,7 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
+#include <memory>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -64,6 +65,24 @@ class DeviceBoundSessionAccessObserver : public content::WebContentsObserver {
   base::RepeatingCallback<void(const SessionAccess&)> on_access_callback_;
 };
 
+std::unique_ptr<net::test_server::HttpResponse> HandleClearSiteDataRequest(
+    const net::test_server::HttpRequest& request) {
+  if (request.relative_url != "/clear_site_data_cookies" &&
+      request.relative_url != "/clear_site_data_wildcard") {
+    return nullptr;
+  }
+
+  auto response = std::make_unique<net::test_server::BasicHttpResponse>();
+  response->set_code(net::HTTP_OK);
+  response->set_content_type("text/html");
+  response->AddCustomHeader("Clear-Site-Data",
+                            request.relative_url == "/clear_site_data_wildcard"
+                                ? "\"*\""
+                                : "\"cookies\"");
+  response->set_content("<html><body>cleared</body></html>");
+  return response;
+}
+
 }  // namespace
 
 // Verifies that Device Bound Session Credentials (DBSC) follow Brave's real
@@ -93,25 +112,8 @@ class EphemeralStorageDbscBrowserTest : public InProcessBrowserTest {
     embedded_https_test_server().SetSSLConfig(
         net::EmbeddedTestServer::CERT_TEST_NAMES);
     ASSERT_TRUE(embedded_https_test_server().InitializeAndListen());
-    embedded_https_test_server().RegisterRequestHandler(base::BindRepeating(
-        [](const net::test_server::HttpRequest& request)
-            -> std::unique_ptr<net::test_server::HttpResponse> {
-          if (request.relative_url == "/clear_site_data_cookies" ||
-              request.relative_url == "/clear_site_data_wildcard") {
-            auto response =
-                std::make_unique<net::test_server::BasicHttpResponse>();
-            response->set_code(net::HTTP_OK);
-            response->set_content_type("text/html");
-            response->AddCustomHeader(
-                "Clear-Site-Data",
-                request.relative_url == "/clear_site_data_wildcard"
-                    ? "\"*\""
-                    : "\"cookies\"");
-            response->set_content("<html><body>cleared</body></html>");
-            return response;
-          }
-          return nullptr;
-        }));
+    embedded_https_test_server().RegisterRequestHandler(
+        base::BindRepeating(&HandleClearSiteDataRequest));
     embedded_https_test_server().RegisterRequestHandler(
         net::device_bound_sessions::GetTestRequestHandler(
             GetURL("a.test", "/")));
