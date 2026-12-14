@@ -1,0 +1,123 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//build/config/ui.gni")
+
+assert(toolkit_views)
+
+source_set("omnibox") {
+  sources = [
+    "brave_omnibox_popup_view_views.h",
+    "brave_omnibox_result_view.h",
+    "brave_omnibox_view_views.h",
+    "brave_rounded_omnibox_results_frame.h",
+    "brave_search_conversion_promotion_view.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//brave/components/ai_chat/core/common/buildflags",
+    "//brave/components/brave_search_conversion",
+    "//chrome/browser/ui/views/omnibox",
+    "//components/prefs",
+    "//ui/base",
+    "//ui/views",
+  ]
+}
+
+source_set("impl") {
+  sources = [
+    "brave_omnibox_popup_view_views.cc",
+    "brave_omnibox_result_view.cc",
+    "brave_omnibox_view_views.cc",
+    "brave_rounded_omnibox_results_frame.cc",
+    "brave_search_conversion_promotion_view.cc",
+  ]
+
+  deps = [
+    ":omnibox",
+    "//base",
+    "//brave/app:brave_generated_resources_grit_grit",
+    "//brave/app:command_ids",
+    "//brave/app/theme:brave_theme_resources_grit",
+    "//brave/browser:brave_browser_features",
+    "//brave/browser/ui:brave_tab_prefs",
+    "//brave/browser/ui:browser_commands",
+    "//brave/browser/ui/omnibox:clean_link",
+    "//brave/browser/ui/tabs:tabs_public",
+    "//brave/components/brave_search_conversion",
+    "//brave/components/resources:strings_grit",
+    "//brave/components/vector_icons",
+    "//cc/paint",
+    "//chrome/app:command_ids",
+    "//chrome/app:generated_resources",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/ui:layout_constants",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/color:mixers",
+    "//chrome/browser/ui/navigator",
+    "//chrome/browser/ui/omnibox",
+    "//chrome/browser/ui/views:layout_provider",
+    "//chrome/browser/ui/views/location_bar",
+    "//chrome/browser/ui/views/omnibox",
+    "//components/omnibox/browser",
+    "//components/prefs",
+    "//components/search_engines",
+    "//components/strings:components_strings",
+    "//components/vector_icons",
+    "//skia",
+    "//ui/accessibility",
+    "//ui/base",
+    "//ui/base/clipboard",
+    "//ui/color",
+    "//ui/gfx",
+    "//ui/views",
+  ]
+}
+
+source_set("browser_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  sources = [
+    "brave_omnibox_view_views_browsertest.cc",
+    "omnibox_autocomplete_browsertest.cc",
+  ]
+
+  deps = [
+    ":omnibox",
+    "//base",
+    "//base/test:test_support",
+    "//brave/browser:brave_browser_features",
+    "//brave/browser/ui:browser_commands",
+    "//brave/browser/url_sanitizer",
+    "//brave/components/constants",
+    "//brave/components/url_sanitizer/core/browser",
+    "//brave/ui/base/clipboard/test:test_support",
+    "//chrome/app:command_ids",
+    "//chrome/browser/profiles:profile",
+    "//chrome/browser/search_engines",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/omnibox",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//chrome/browser/ui/views/location_bar",
+    "//chrome/browser/ui/views/omnibox",
+    "//chrome/browser/ui/views/toolbar",
+    "//chrome/test/base:browser_test_waiters",
+    "//chrome/test/base:in_process_browser_test",
+    "//chrome/test/base:ui_test_utils",
+    "//components/omnibox/browser",
+    "//components/prefs",
+    "//components/search_engines",
+    "//content/test:test_support",
+    "//ui/base/clipboard",
+    "//ui/base/clipboard:clipboard_test_support",
+    "//ui/strings",
+    "//ui/views",
+    "//url",
+  ]
+}
