@@ -32,7 +32,7 @@ BraveBrowserWidget::BraveBrowserWidget(BrowserView* browser_view)
 BraveBrowserWidget::~BraveBrowserWidget() = default;
 
 ui::ColorProviderKey::ThemeInitializerSupplier*
-BraveBrowserWidget::GetCustomTheme() const {
+BraveBrowserWidget::GetCustomTheme(bool include_user_color_override) const {
   // To provider private(tor) windows's theme color via color provider,
   // we use |theme_supplier_| for both as upstream doesn't use separated
   // mix for private window.
@@ -40,7 +40,7 @@ BraveBrowserWidget::GetCustomTheme() const {
     return theme_supplier_.get();
   }
 
-  return BrowserWidget::GetCustomTheme();
+  return BrowserWidget::GetCustomTheme(include_user_color_override);
 }
 
 views::internal::RootView* BraveBrowserWidget::CreateRootView() {
@@ -64,17 +64,9 @@ void BraveBrowserWidget::SetTabDragKind(TabDragKind kind) {
   }
 }
 
-ui::ColorProviderKey BraveBrowserWidget::GetColorProviderKey() const {
-  auto key = BrowserWidget::GetColorProviderKey();
-
-  // `ThemeService::GetColorProviderKey()` clears `custom_theme` for incognito
-  // profiles, which drops the private/Tor/guest window theme supplier we
-  // install via GetCustomTheme(). Re-apply it here so private window colors
-  // (e.g. `ui::kColorFrameActive`) come from BravePrivateWindowThemeSupplier
-  // instead of falling back to `ui::kColorSysHeader`.
-  if (theme_supplier_) {
-    key.custom_theme = GetCustomTheme();
-  }
+ui::ColorProviderKey BraveBrowserWidget::GetColorProviderKey(
+    bool include_user_color_override) const {
+  auto key = BrowserWidget::GetColorProviderKey(include_user_color_override);
 
   // We want to use dark mode for guest profile.
   if (view_->browser()->GetProfile()->IsGuestSession()) {

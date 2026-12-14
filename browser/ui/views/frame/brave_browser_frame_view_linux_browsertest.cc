@@ -175,7 +175,7 @@ IN_PROC_BROWSER_TEST_F(BraveBrowserFrameViewTest,
 
   // Install the fake getter before UseSystemTheme().  UseSystemTheme()
   // synchronously recreates the initial browser's frame (UpdateFrame()), which
-  // calls BraveBrowserWidget::GetColorProviderKey() → GetNativeTheme().  The
+  // calls BrowserWidget::GetColorProviderKey() → GetNativeTheme().  The
   // FakeLinuxUiWithNavButtons::GetNativeTheme() override returns a real
   // NativeTheme so this path does not crash.  UsingSystemTheme() == true is
   // also required by the factory to create BraveBrowserFrameViewLinuxNative.
