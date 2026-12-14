@@ -582,6 +582,8 @@ def copy_cipd_metadata(docker, identifier, *, env=None):
     cipd renames directories under .cipd/pkgs. overlayfs rejects renaming
     directories from the image's layers with EXDEV, so the directories are
     replaced with copies. The copy is resumable and must not run during sync.
+    Remove this once cipd handles EXDEV itself:
+    https://issues.chromium.org/issues/597028343
     """
     script = '''set -euo pipefail
 shopt -s dotglob nullglob
