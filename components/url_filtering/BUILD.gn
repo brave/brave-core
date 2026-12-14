@@ -3,24 +3,31 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-static_library("internal") {
+import("//tools/json_schema_compiler/json_schema_api.gni")
+
+generated_types("schema") {
+  sources = [ "schema.idl" ]
+  root_namespace = "url_filtering::%(namespace)s"
+  deps = [ "//base" ]
+}
+
+static_library("url_filtering") {
   sources = [
-    "query_stripper.cc",
-    "query_stripper.h",
     "schema_utils.cc",
     "schema_utils.h",
+    "stripper.cc",
+    "stripper.h",
   ]
 
   public_deps = [
+    ":schema",
     "//base",
-    "//brave/components/query_filter/common:schema",
+    "//url",
   ]
 
   deps = [
-    "//brave/components/brave_component_updater/browser:public",
-    "//brave/components/query_filter/common",
     "//components/url_pattern_index",
-    "//url",
+    "//third_party/re2",
   ]
 }
 
@@ -28,12 +35,12 @@ source_set("unit_tests") {
   testonly = true
 
   sources = [
-    "query_stripper_unittest.cc",
     "schema_utils_unittest.cc",
+    "stripper_unittest.cc",
   ]
 
   deps = [
-    ":internal",
+    ":url_filtering",
     "//base",
     "//testing/gtest",
     "//url",

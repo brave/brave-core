@@ -13,7 +13,7 @@
 #include "base/logging.h"
 #include "base/task/thread_pool.h"
 #include "base/values.h"
-#include "brave/components/query_filter/common/internal/query_stripper.h"
+#include "brave/components/url_filtering/stripper.h"
 #include "extensions/common/url_pattern.h"
 #include "url/gurl.h"
 
@@ -54,7 +54,7 @@ URLSanitizerService::Config ParseConfig(
   URLSanitizerService::Config config;
   config.rules.reserve(list->size());
   for (const auto& rule_raw : *list) {
-    auto rule = query_filter::schema::Rule::FromValue(rule_raw);
+    auto rule = url_filtering::schema::Rule::FromValue(rule_raw);
     if (!rule.has_value()) {
       VLOG(1) << "Error parsing rule [matchers]: " << rule.error();
       continue;
@@ -126,7 +126,9 @@ GURL URLSanitizerService::SanitizeURL(const GURL& initial_url) {
   if (config_.rules.empty() || !initial_url.SchemeIsHTTPOrHTTPS()) {
     return initial_url;
   }
-  return query_filter::StripQueryParameter(initial_url, config_.rules)
+  return url_filtering::StripQueryParameter(
+             initial_url, config_.rules,
+             url_filtering::UrlStrippingClient::kUrlSanitizer)
       .value_or(initial_url);
 }
 

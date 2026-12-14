@@ -3,29 +3,58 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-#include "brave/components/query_filter/common/internal/query_stripper.h"
+#include "brave/components/url_filtering/stripper.h"
 
 #include <string>
+#include <string_view>
 #include <vector>
 
+#include "base/containers/fixed_flat_map.h"
 #include "base/containers/flat_set.h"
+#include "base/containers/map_util.h"
 #include "base/strings/string_split.h"
 #include "base/strings/string_util.h"
-#include "brave/components/query_filter/common/internal/schema_utils.h"
+#include "brave/components/url_filtering/schema_utils.h"
+#include "third_party/re2/src/re2/re2.h"
 
-namespace query_filter {
+namespace url_filtering {
 
-std::optional<GURL> StripQueryParameter(
-    const GURL& url,
-    base::span<const schema::Rule> rules,
-    std::optional<ShouldStripParamCallback> should_strip) {
+namespace {
+
+// The "key" is the parameter to remove from the url. This would only get
+// removed if the "value" was NOT found in the url.
+static constexpr auto kConditionalQueryStringTrackers =
+    base::MakeFixedFlatMap<std::string_view, std::string_view>({
+        // https://github.com/brave/brave-browser/issues/44341
+        {"ck_subscriber_id", "/unsubscribe"},
+        // https://github.com/brave/brave-browser/issues/30731
+        {"h_sid", "/email/"},
+        {"h_slt", "/email/"},
+        // https://github.com/brave/brave-browser/issues/9018
+        {"mkt_tok", "([uU]nsubscribe|emailWebview)"},
+    });
+
+bool IsConditionalTracker(std::string_view param, std::string_view spec) {
+  const auto* pattern =
+      base::FindOrNull(kConditionalQueryStringTrackers, param);
+  return pattern && !re2::RE2::PartialMatch(spec, pattern->data());
+}
+
+}  // namespace
+
+std::optional<GURL> StripQueryParameter(const GURL& url,
+                                        base::span<const schema::Rule> rules,
+                                        UrlStrippingClient client) {
   if (!url.has_query()) {
     return std::nullopt;
   }
 
+  const std::string& spec = url.spec();
   const base::flat_set<std::string> blocked_params =
-      GetBlocklistedParamsForSpec(rules, url.spec());
-  if (blocked_params.empty() && !should_strip) {
+      GetBlocklistedParamsForSpec(rules, spec);
+  const bool strip_conditional_trackers =
+      client == UrlStrippingClient::kQueryFilter;
+  if (blocked_params.empty() && !strip_conditional_trackers) {
     return std::nullopt;
   }
 
@@ -63,7 +92,7 @@ std::optional<GURL> StripQueryParameter(
     }
 
     if (blocked_params.contains(param) ||
-        (should_strip && (*should_strip)(param))) {
+        (strip_conditional_trackers && IsConditionalTracker(param, spec))) {
       did_strip = true;
       continue;  // Not adding to output_tokens
     }
@@ -85,4 +114,4 @@ std::optional<GURL> StripQueryParameter(
   return url.ReplaceComponents(replacements);
 }
 
-}  // namespace query_filter
+}  // namespace url_filtering

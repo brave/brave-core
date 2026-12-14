@@ -12,7 +12,7 @@
 
 #include "base/functional/callback.h"
 #include "base/memory/weak_ptr.h"
-#include "brave/components/query_filter/common/schema.h"
+#include "brave/components/url_filtering/schema.h"
 #include "brave/components/url_sanitizer/core/browser/url_sanitizer_component_installer.h"
 #include "brave/components/url_sanitizer/core/common/mojom/url_sanitizer.mojom.h"
 #include "components/keyed_service/core/keyed_service.h"
@@ -47,7 +47,7 @@ class URLSanitizerService : public KeyedService,
     ~Config();
     Config& operator=(Config&&);
 
-    std::vector<query_filter::schema::Rule> rules;
+    std::vector<url_filtering::schema::Rule> rules;
     Permissions permissions;
   };
 

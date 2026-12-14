@@ -9,28 +9,12 @@
 #include <string>
 #include <string_view>
 
-#include "base/containers/fixed_flat_map.h"
 #include "base/containers/fixed_flat_set.h"
-#include "base/containers/map_util.h"
 #include "brave/components/query_filter/browser/query_filter_data.h"
-#include "brave/components/query_filter/common/internal/query_stripper.h"
+#include "brave/components/url_filtering/stripper.h"
 #include "net/base/registry_controlled_domains/registry_controlled_domain.h"
-#include "third_party/re2/src/re2/re2.h"
 
 namespace {
-
-// The "key" is the parameter to remove from the url. This would only get
-// removed if the "value" was NOT found in the url.
-static constexpr auto kConditionalQueryStringTrackers =
-    base::MakeFixedFlatMap<std::string_view, std::string_view>({
-        // https://github.com/brave/brave-browser/issues/44341
-        {"ck_subscriber_id", "/unsubscribe"},
-        // https://github.com/brave/brave-browser/issues/30731
-        {"h_sid", "/email/"},
-        {"h_slt", "/email/"},
-        // https://github.com/brave/brave-browser/issues/9018
-        {"mkt_tok", "([uU]nsubscribe|emailWebview)"},
-    });
 
 // URLs with these hostnames will not be modified by the query filter.
 // These are exact match comparisons. Sub-domains are not
@@ -48,14 +32,9 @@ static constexpr auto kExemptedHostnames =
 namespace query_filter {
 
 std::optional<GURL> ApplyQueryFilter(const GURL& original_url) {
-  const std::string& spec = original_url.spec();
-  const auto& rules = QueryFilterData::GetInstance()->rules();
-  const auto is_conditional_tracker = [&spec](std::string_view param) {
-    const auto* pattern =
-        base::FindOrNull(kConditionalQueryStringTrackers, param);
-    return pattern && !re2::RE2::PartialMatch(spec, pattern->data());
-  };
-  return StripQueryParameter(original_url, rules, is_conditional_tracker);
+  return url_filtering::StripQueryParameter(
+      original_url, QueryFilterData::GetInstance()->rules(),
+      url_filtering::UrlStrippingClient::kQueryFilter);
 }
 
 std::optional<GURL> MaybeApplyQueryStringFilter(

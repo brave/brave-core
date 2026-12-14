@@ -14,7 +14,7 @@ class QueryFilterDataTest : public testing::Test {
  public:
   void TearDown() override { instance()->ResetRulesForTesting(); }
 
-  const std::vector<schema::Rule>& GetQueryFilterRules() const {
+  const std::vector<url_filtering::schema::Rule>& GetQueryFilterRules() const {
     return instance()->rules();
   }
 

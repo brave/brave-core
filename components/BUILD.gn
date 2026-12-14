@@ -55,6 +55,7 @@ test("brave_components_unittests") {
     "//brave/components/time_period_storage:unit_tests",
     "//brave/components/translate/core/browser:unit_tests",
     "//brave/components/update_client:unit_tests",
+    "//brave/components/url_filtering:unit_tests",
     "//brave/components/url_sanitizer/core/browser:unit_tests",
     "//components/test:run_all_unittests",
   ]

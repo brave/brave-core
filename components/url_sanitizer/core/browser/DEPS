@@ -1,5 +1,4 @@
 include_rules = [
-  "+brave/components/query_filter/common",
   "+components/keyed_service",
   "+extensions/common"
 ]
