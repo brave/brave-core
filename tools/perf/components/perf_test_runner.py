@@ -2,6 +2,7 @@
 # This Source Code Form is subject to the terms of the Mozilla Public
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # you can obtain one at https://mozilla.org/MPL/2.0/.
+import contextlib
 import json
 import logging
 import os
@@ -10,7 +11,6 @@ import time
 import sys
 from copy import deepcopy
 from typing import List, Optional, Tuple, Set
-from lib.util import scoped_cwd
 
 from components import path_util
 from components import perf_test_utils
@@ -180,7 +180,7 @@ class RunableConfiguration:
     ]
     success, _ = perf_test_utils.GetProcessOutput(args, timeout=120)
     if success:
-      with scoped_cwd(out_dir):
+      with contextlib.chdir(out_dir):
         shutil.move('results-chart.json', 'test_results.json')
 
     return success
@@ -279,7 +279,7 @@ class RunableConfiguration:
       # Make the same directory/file structure as used by Chromium
       # run_performance_tests.py.
       # This allows to call process_perf_results.py to report to the dashboard.
-      with scoped_cwd(bench_out_dir):
+      with contextlib.chdir(bench_out_dir):
         shutil.move('test-results.json', 'test_results.json')
         shutil.move('histograms.json', 'perf_results.json')
 

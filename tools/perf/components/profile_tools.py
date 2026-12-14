@@ -3,6 +3,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import contextlib
 import json
 import logging
 import os
@@ -23,8 +24,6 @@ from components.path_util import GetBravePerfProfileDir
 from components.perf_profile import GetProfilePath
 from components.perf_config import RunnerConfig
 from components.common_options import CommonOptions
-
-from lib.util import scoped_cwd
 
 _CACHE_DIRECTORIES = [
   os.path.join('Default', 'Cache'),
@@ -170,7 +169,7 @@ def MakeUpdatedProfileArchive(
   with zipfile.ZipFile(
     profile_zip, "w", zipfile.ZIP_DEFLATED, strict_timestamps=False
   ) as zip_file:
-    with scoped_cwd(profile_dir):
+    with contextlib.chdir(profile_dir):
       for root, _, filenames in os.walk('.'):
         for f in filenames:
           print('adding', os.path.join(root, f))
@@ -289,7 +288,7 @@ def GetProfileStats(
 ) -> ProfileStats:
   result = ProfileStats()
 
-  with scoped_cwd(profile_dir):
+  with contextlib.chdir(profile_dir):
     result.total_size = _GetDirectorySize(profile_dir)
 
     for f in os.listdir(profile_dir):
