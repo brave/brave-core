@@ -15,14 +15,14 @@ BraveScreenOrientationDelegateAndroid::BraveScreenOrientationDelegateAndroid() =
 BraveScreenOrientationDelegateAndroid::
     ~BraveScreenOrientationDelegateAndroid() = default;
 
-void BraveScreenOrientationDelegateAndroid::Lock(
+bool BraveScreenOrientationDelegateAndroid::Lock(
     WebContents* web_contents,
     device::mojom::ScreenOrientationLockType lock_orientation) {
   if (IsYouTubeFullscreenRequested(web_contents)) {
-    return;
+    return true;
   }
 
-  ScreenOrientationDelegateAndroid::Lock(web_contents, lock_orientation);
+  return ScreenOrientationDelegateAndroid::Lock(web_contents, lock_orientation);
 }
 
 void BraveScreenOrientationDelegateAndroid::Unlock(WebContents* web_contents) {
