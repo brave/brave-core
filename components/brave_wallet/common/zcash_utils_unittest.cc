@@ -147,35 +147,48 @@ TEST(ZCashUtilsUnitTest, ValidateTransparentRecepientAddress) {
                   false, "t1Hsc1LR8yKnbbe3twRp88p6vFfC5t7DLbs")
                   .has_value());
 
-  EXPECT_EQ(mojom::ZCashAddressError::kInvalidAddressNetworkMismatch,
-            ValidateTransparentRecipientAddress(
-                true, "t1Hsc1LR8yKnbbe3twRp88p6vFfC5t7DLbs")
-                .error());
+  {
+    auto result = ValidateTransparentRecipientAddress(
+        true, "t1Hsc1LR8yKnbbe3twRp88p6vFfC5t7DLbs");
+    ASSERT_FALSE(result.has_value());
+    EXPECT_EQ(result.error(),
+              mojom::ZCashAddressError::kInvalidAddressNetworkMismatch);
+  }
 
-  EXPECT_EQ(mojom::ZCashAddressError::kInvalidAddressNetworkMismatch,
-            ValidateTransparentRecipientAddress(
-                true,
-                "u1fl5mprj0t9p4jg92hjjy8q5myvwc60c9wv0xachauqpn3c3k4xwzlaueafq2"
-                "7dcg7tzzzaz5jl8tyj93wgs983y0jq0qfhzu6n4r8rakpv5f4gg2lrw4z6pyqq"
-                "crcqx04d38yunc6je")
-                .error());
+  {
+    auto result = ValidateTransparentRecipientAddress(
+        true,
+        "u1fl5mprj0t9p4jg92hjjy8q5myvwc60c9wv0xachauqpn3c3k4xwzlaueafq2"
+        "7dcg7tzzzaz5jl8tyj93wgs983y0jq0qfhzu6n4r8rakpv5f4gg2lrw4z6pyqq"
+        "crcqx04d38yunc6je");
+    ASSERT_FALSE(result.has_value());
+    EXPECT_EQ(result.error(),
+              mojom::ZCashAddressError::kInvalidAddressNetworkMismatch);
+  }
 
-  EXPECT_EQ(mojom::ZCashAddressError::kInvalidUnifiedAddressMissingOrchardPart,
-            ValidateTransparentRecipientAddress(
-                false,
-                "u1fl5mprj0t9p4jg92hjjy8q5myvwc60c9wv0xachauqpn3c3k4xwzlaueafq2"
-                "7dcg7tzzzaz5jl8tyj93wgs983y0jq0qfhzu6n4r8rakpv5f4gg2lrw4z6pyqq"
-                "crcqx04d38yunc6je")
-                .error());
+  {
+    auto result = ValidateTransparentRecipientAddress(
+        false,
+        "u1fl5mprj0t9p4jg92hjjy8q5myvwc60c9wv0xachauqpn3c3k4xwzlaueafq2"
+        "7dcg7tzzzaz5jl8tyj93wgs983y0jq0qfhzu6n4r8rakpv5f4gg2lrw4z6pyqq"
+        "crcqx04d38yunc6je");
+    ASSERT_FALSE(result.has_value());
+    EXPECT_EQ(
+        result.error(),
+        mojom::ZCashAddressError::kInvalidUnifiedAddressMissingOrchardPart);
+  }
 
-  EXPECT_EQ(
-      mojom::ZCashAddressError::kInvalidUnifiedAddressMissingTransparentPart,
-      ValidateTransparentRecipientAddress(
-          false,
-          "u1ay3aawlldjrmxqnjf5medr5ma6p3acnet464ht8lmwplq5cd3ugytcmlf96rrmtgwl"
-          "dc75x94qn4n8pgen36y8tywlq6yjk7lkf3fa8wzjrav8z2xpxqnrnmjxh8tmz6jhfh42"
-          "5t7f3vy6p4pd3zmqayq49efl2c4xydc0gszg660q9p")
-          .error());
+  {
+    auto result = ValidateTransparentRecipientAddress(
+        false,
+        "u1ay3aawlldjrmxqnjf5medr5ma6p3acnet464ht8lmwplq5cd3ugytcmlf96rrmtgwl"
+        "dc75x94qn4n8pgen36y8tywlq6yjk7lkf3fa8wzjrav8z2xpxqnrnmjxh8tmz6jhfh42"
+        "5t7f3vy6p4pd3zmqayq49efl2c4xydc0gszg660q9p");
+    ASSERT_FALSE(result.has_value());
+    EXPECT_EQ(
+        result.error(),
+        mojom::ZCashAddressError::kInvalidUnifiedAddressMissingTransparentPart);
+  }
 }
 
 TEST(ZCashUtilsUnitTest, ValidateOrchardRecipientAddress) {
@@ -193,23 +206,31 @@ TEST(ZCashUtilsUnitTest, ValidateOrchardRecipientAddress) {
   ASSERT_TRUE(testnet_addr.has_value());
   EXPECT_TRUE(ValidateOrchardRecipientAddress(true, *testnet_addr).has_value());
 
-  EXPECT_EQ(mojom::ZCashAddressError::kInvalidAddressNetworkMismatch,
-            ValidateOrchardRecipientAddress(
-                false,
-                "utest10c5kutapazdnf8ztl3pu43nkfsjx89fy3uuff8tsmxm6s86j37pe7uz9"
-                "4z5jhkl49pqe8yz75rlsaygexk6jpaxwx0esjr8wm5ut7d5s")
-                .error());
+  {
+    auto result = ValidateOrchardRecipientAddress(
+        false,
+        "utest10c5kutapazdnf8ztl3pu43nkfsjx89fy3uuff8tsmxm6s86j37pe7uz9"
+        "4z5jhkl49pqe8yz75rlsaygexk6jpaxwx0esjr8wm5ut7d5s");
+    ASSERT_FALSE(result.has_value());
+    EXPECT_EQ(result.error(),
+              mojom::ZCashAddressError::kInvalidAddressNetworkMismatch);
+  }
 
-  EXPECT_EQ(mojom::ZCashAddressError::kInvalidUnifiedAddressMissingOrchardPart,
-            ValidateOrchardRecipientAddress(
-                false,
-                "u1qxqf8ctkxlsdh7xdcgkdtyw4mku7dxma8tsz45xd6ttgs322gdk7kazg3sdn"
-                "52z7na3tzcrzf7lt3xrdtfp9d4pccderalchvvxk8hghduxrky5guzqlw65fmg"
-                "p6x7aj4k8v5jkgwuw")
-                .error());
+  {
+    auto result = ValidateOrchardRecipientAddress(
+        false,
+        "u1qxqf8ctkxlsdh7xdcgkdtyw4mku7dxma8tsz45xd6ttgs322gdk7kazg3sdn"
+        "52z7na3tzcrzf7lt3xrdtfp9d4pccderalchvvxk8hghduxrky5guzqlw65fmg"
+        "p6x7aj4k8v5jkgwuw");
+    ASSERT_FALSE(result.has_value());
+    EXPECT_EQ(
+        result.error(),
+        mojom::ZCashAddressError::kInvalidUnifiedAddressMissingOrchardPart);
+  }
 
-  EXPECT_EQ(mojom::ZCashAddressError::kInvalidUnifiedAddress,
-            ValidateOrchardRecipientAddress(false, "vv").error());
+  auto result = ValidateOrchardRecipientAddress(false, "vv");
+  ASSERT_FALSE(result.has_value());
+  EXPECT_EQ(result.error(), mojom::ZCashAddressError::kInvalidUnifiedAddress);
 }
 
 TEST(ZCashUtilsUnitTest, PubkeyToTransparentAddress) {
@@ -617,18 +638,20 @@ TEST(ZCashUtilsUnitTest, UnifiedAddressWithUnsupportedReceiverType) {
   const auto receivers =
       ParseZCashUnifiedAddress(kUnifiedAddressWithUnsupportedReceiver, false);
   ASSERT_FALSE(receivers.has_value());
-  EXPECT_EQ(receivers.error(), mojom::ZCashAddressError::kInvalidRecipientType);
+  EXPECT_EQ(receivers.error(),
+            mojom::ZCashAddressError::kInvalidUnifiedAddress);
   EXPECT_FALSE(
       GetOrchardRawBytes(kUnifiedAddressWithUnsupportedReceiver, false));
   EXPECT_FALSE(
       GetTransparentRawBytes(kUnifiedAddressWithUnsupportedReceiver, false));
 
-  // A network mismatch is reported before the unsupported receiver type.
+  // An unknown typecode is a malformed address, so it is reported before a
+  // network mismatch.
   const auto testnet_receivers =
       ParseZCashUnifiedAddress(kUnifiedAddressWithUnsupportedReceiver, true);
   ASSERT_FALSE(testnet_receivers.has_value());
   EXPECT_EQ(testnet_receivers.error(),
-            mojom::ZCashAddressError::kInvalidAddressNetworkMismatch);
+            mojom::ZCashAddressError::kInvalidUnifiedAddress);
 }
 
 TEST(ZCashUtilsUnitTest, RejectNonCanonicalUnsupportedUnifiedReceivers) {
@@ -637,6 +660,8 @@ TEST(ZCashUtilsUnitTest, RejectNonCanonicalUnsupportedUnifiedReceivers) {
                                      &orchard.second));
   const ParsedAddress unsupported{static_cast<ZCashAddrType>(253), {}};
 
+  // An unknown typecode is rejected when it is read, including when the
+  // receiver list is also misordered or duplicated.
   const std::vector<ParsedAddress> cases[] = {
       {unsupported, orchard}, {orchard, unsupported, unsupported}};
   for (const auto& parts : cases) {
@@ -670,7 +695,7 @@ TEST(ZCashUtilsUnitTest, ModifiedUnifiedAddresses) {
   auto unknown =
       ParseZCashUnifiedAddress(kUnknownTypecodeUnifiedAddress, false);
   ASSERT_FALSE(unknown.has_value());
-  EXPECT_EQ(unknown.error(), mojom::ZCashAddressError::kInvalidRecipientType);
+  EXPECT_EQ(unknown.error(), mojom::ZCashAddressError::kInvalidUnifiedAddress);
   EXPECT_FALSE(ExtractTransparentPart(kUnknownTypecodeUnifiedAddress, false));
 }
 

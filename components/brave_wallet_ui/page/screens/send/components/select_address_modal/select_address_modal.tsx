@@ -868,6 +868,8 @@ const processZCashAddress = (
   }
   if (
     zcashAddressError === BraveWallet.ZCashAddressError.kInvalidRecipientType
+    || zcashAddressError
+      === BraveWallet.ZCashAddressError.kIronwoodRecipientNotSupported
   ) {
     return AddressMessageInfoIds.zcashInvalidRecipientTypeError
   }

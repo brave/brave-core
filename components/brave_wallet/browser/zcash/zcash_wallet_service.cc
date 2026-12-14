@@ -16,6 +16,7 @@
 #include "base/check_is_test.h"
 #include "base/containers/span.h"
 #include "base/functional/callback_helpers.h"
+#include "base/notreached.h"
 #include "base/strings/string_util.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_auto_sync_manager.h"
@@ -39,6 +40,24 @@
 #include "ui/base/l10n/l10n_util.h"
 
 namespace brave_wallet {
+
+namespace {
+
+// Orchard and Ironwood are shielded pools. Every token type is listed so a new
+// pool fails the build until this is updated.
+bool IsShieldedToken(mojom::ZCashTokenType token_type) {
+  switch (token_type) {
+    case mojom::ZCashTokenType::kOrchard:
+    case mojom::ZCashTokenType::kIronwood:
+      return true;
+    case mojom::ZCashTokenType::kNone:
+    case mojom::ZCashTokenType::kTransparent:
+      return false;
+  }
+  NOTREACHED() << token_type;
+}
+
+}  // namespace
 
 void ZCashWalletService::Bind(
     mojo::PendingReceiver<mojom::ZCashWalletService> receiver) {
@@ -573,9 +592,7 @@ ZCashWalletService::GetTransactionType(const mojom::AccountIdPtr& account_id,
   const bool testnet = IsZCashTestnetKeyring(account_id->keyring_id);
   const bool ironwood_enabled = IsZCashIronwoodEnabled();
   const bool shielded_enabled = IsZCashShieldedTransactionsEnabled();
-  const bool shielded_sender =
-      from_token_type == mojom::ZCashTokenType::kOrchard ||
-      from_token_type == mojom::ZCashTokenType::kIronwood;
+  const bool shielded_sender = IsShieldedToken(from_token_type);
   if ((!shielded_enabled && shielded_sender) ||
       (from_token_type == mojom::ZCashTokenType::kIronwood &&
        !ironwood_enabled)) {

@@ -253,10 +253,8 @@ TEST_F(TxServiceZCashUnitTest, RejectUnsupportedUnifiedReceiverType) {
   const auto tx_type = zcash_wallet_service_->GetTransactionType(
       account_id_, mojom::ZCashTokenType::kTransparent, kAddress);
   ASSERT_FALSE(tx_type.has_value());
-  EXPECT_EQ(tx_type.error(), mojom::ZCashAddressError::kInvalidRecipientType);
-  ExpectRejectedRecipient(
-      kAddress,
-      l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_ZCASH_INVALID_RECIPIENT_TYPE));
+  EXPECT_EQ(tx_type.error(), mojom::ZCashAddressError::kInvalidUnifiedAddress);
+  ExpectRejectedRecipient(kAddress, InvalidUnifiedAddressError());
 }
 
 // kUnifiedAddress re-encoded with one receiver change each.
@@ -280,9 +278,7 @@ TEST_F(TxServiceZCashUnitTest, RejectModifiedUnifiedRecipients) {
 
   ExpectRejectedRecipient(kOutOfOrder, InvalidUnifiedAddressError());
   ExpectRejectedRecipient(kShortSapling, InvalidUnifiedAddressError());
-  ExpectRejectedRecipient(
-      kUnknownTypecode,
-      l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_ZCASH_INVALID_RECIPIENT_TYPE));
+  ExpectRejectedRecipient(kUnknownTypecode, InvalidUnifiedAddressError());
 }
 
 TEST_F(TxServiceZCashUnitTest, RestrictedTransparentRecipient) {

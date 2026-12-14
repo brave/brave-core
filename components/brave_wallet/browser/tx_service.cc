@@ -49,6 +49,18 @@ size_t CalculatePendingTxCount(
   return counter;
 }
 
+// Errors without a dedicated string use the generic unified-address message.
+int GetZCashAddressErrorMessageId(mojom::ZCashAddressError error) {
+  switch (error) {
+    case mojom::ZCashAddressError::kInvalidAddressNetworkMismatch:
+      return IDS_BRAVE_WALLET_ZCASH_INVALID_ADDRESS_NETWORK_MISMATCH;
+    case mojom::ZCashAddressError::kInvalidUnifiedAddressMissingOrchardPart:
+      return IDS_BRAVE_WALLET_ZCASH_INVALID_UNIFIED_ADDRESS_MISSING_ORCHARD_PART;
+    default:
+      return IDS_BRAVE_WALLET_ZCASH_INVALID_UNIFIED_ADDRESS;
+  }
+}
+
 }  // namespace
 
 TxService::TxService(JsonRpcService* json_rpc_service,
@@ -370,20 +382,10 @@ void TxService::AddUnapprovedZCashTransaction(
     const bool testnet = IsZCashTestnetKeyring(params->from->keyring_id);
     auto receivers = ParseZCashUnifiedAddress(params->to, testnet);
     if (!receivers.has_value()) {
-      int message_id = IDS_BRAVE_WALLET_ZCASH_INVALID_UNIFIED_ADDRESS;
-      if (receivers.error() ==
-          mojom::ZCashAddressError::kInvalidRecipientType) {
-        message_id = IDS_BRAVE_WALLET_ZCASH_INVALID_RECIPIENT_TYPE;
-      } else if (receivers.error() ==
-                 mojom::ZCashAddressError::kInvalidAddressNetworkMismatch) {
-        message_id = IDS_BRAVE_WALLET_ZCASH_INVALID_ADDRESS_NETWORK_MISMATCH;
-      } else if (receivers.error() ==
-                 mojom::ZCashAddressError::
-                     kInvalidUnifiedAddressMissingOrchardPart) {
-        message_id =
-            IDS_BRAVE_WALLET_ZCASH_INVALID_UNIFIED_ADDRESS_MISSING_ORCHARD_PART;
-      }
-      std::move(callback).Run(false, "", l10n_util::GetStringUTF8(message_id));
+      std::move(callback).Run(
+          false, "",
+          l10n_util::GetStringUTF8(
+              GetZCashAddressErrorMessageId(receivers.error())));
       return;
     }
 

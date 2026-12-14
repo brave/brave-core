@@ -41,6 +41,10 @@ constexpr size_t kPaddedHrpSize = 16u;
 constexpr size_t kPubKeyHashSize = 20u;
 constexpr size_t kPrefixSize = 2u;
 constexpr size_t kSaplingReceiverSize = 43u;
+// Canonical CompactSize prefixes. A value below the uint16 prefix is one byte.
+constexpr uint8_t kCompactSizeUint16Prefix = 0xfd;
+constexpr uint8_t kCompactSizeUint32Prefix = 0xfe;
+constexpr uint32_t kMaxUint16CompactSize = 0xffff;
 constexpr uint32_t kMaxCompactSize = 0x02000000;
 
 std::array<uint8_t, kPaddedHrpSize> GetPaddedHRP(std::string_view hrp) {
@@ -81,21 +85,21 @@ std::optional<uint32_t> ReadUnifiedAddressCompactSize(
   if (!prefix) {
     return std::nullopt;
   }
-  if (*prefix < 253) {
+  if (*prefix < kCompactSizeUint16Prefix) {
     return *prefix;
   }
-  if (*prefix == 253) {
+  if (*prefix == kCompactSizeUint16Prefix) {
     auto value = reader.ReadU16LittleEndian();
-    if (value && *value >= 253) {
+    if (value && *value >= kCompactSizeUint16Prefix) {
       return *value;
     }
-  } else if (*prefix == 254) {
+  } else if (*prefix == kCompactSizeUint32Prefix) {
     auto value = reader.ReadU32LittleEndian();
-    if (value && *value > 0xffff && *value <= kMaxCompactSize) {
+    if (value && *value > kMaxUint16CompactSize && *value <= kMaxCompactSize) {
       return value;
     }
   }
-  // Canonical 0xff values exceed the CompactSize limit.
+  // Canonical uint64 CompactSize values exceed the CompactSize limit.
   return std::nullopt;
 }
 
@@ -104,7 +108,8 @@ ParseUnifiedAddressBody(base::span<const uint8_t> dejumbled_data) {
   using AddressError = mojom::ZCashAddressError;
   const auto malformed = base::unexpected(AddressError::kInvalidUnifiedAddress);
   base::SpanReader<const uint8_t> reader(dejumbled_data);
-  // Keep the wire order, including unknown typecodes whose payloads we skip.
+  // Typecodes stay in wire order so misordered and duplicate receivers are
+  // rejected below.
   std::vector<uint32_t> typecodes;
   std::vector<ParsedAddress> result;
   while (reader.remaining() != 0) {
@@ -113,16 +118,18 @@ ParseUnifiedAddressBody(base::span<const uint8_t> dejumbled_data) {
     if (!typecode || !size) {
       return malformed;
     }
-    const bool is_known = *typecode <= ZCashAddrType::kMaxValue;
     auto receiver = reader.Read(*size);
+
+    // Stricter than ZIP-316, which ignores unknown typecodes.
+    if (*typecode > ZCashAddrType::kMaxValue) {
+      return malformed;
+    }
+
     if (!receiver) {
       return malformed;
     }
 
     typecodes.push_back(*typecode);
-    if (!is_known) {
-      continue;
-    }
     // Bound payload copies even when the input repeats known typecodes.
     if (result.size() == static_cast<size_t>(ZCashAddrType::kMaxValue) + 1) {
       return malformed;
@@ -143,10 +150,6 @@ ParseUnifiedAddressBody(base::span<const uint8_t> dejumbled_data) {
   }
   if (!std::ranges::all_of(result, HasValidUnifiedReceiverContents)) {
     return malformed;
-  }
-  // Deliberately stricter than ZIP-316, which says to ignore unknown typecodes.
-  if (typecodes.size() != result.size()) {
-    return base::unexpected(AddressError::kInvalidRecipientType);
   }
   if (typecodes.empty() || typecodes.back() != ZCashAddrType::kOrchard) {
     return base::unexpected(
@@ -469,6 +472,7 @@ ParseZCashUnifiedAddress(std::string_view unified_address, bool is_testnet) {
   }
 
   auto reverted = RevertF4Jumble(bech_result->data);
+  // ZIP-316: the de-jumbled payload ends with the HRP zero-padded to 16 bytes.
   if (!reverted || reverted->size() < kPaddedHrpSize) {
     return malformed;
   }
@@ -476,6 +480,7 @@ ParseZCashUnifiedAddress(std::string_view unified_address, bool is_testnet) {
   auto [body, padded_hrp] =
       base::span(*reverted).split_at(reverted->size() - kPaddedHrpSize);
 
+  // Trailing padding must match the decoded HRP.
   if (GetPaddedHRP(hrp) != padded_hrp) {
     return malformed;
   }
