@@ -26,6 +26,21 @@ if (is_android) {
   }
 
   robolectric_library(
+      "brave_junit_tests_org.chromium.components.browser_ui.modaldialog") {
+    sources = [ "src/org/chromium/components/browser_ui/modaldialog/BraveModalDialogTouchFilterTest.java" ]
+    resources_package = "org.chromium.components.browser_ui.modaldialog"
+
+    deps = [
+      "//base:base_junit_test_support",
+      "//components/browser_ui/modaldialog/android:java",
+      "//components/browser_ui/modaldialog/android:java_resources",
+      "//third_party/junit",
+      "//ui/android:ui_java_test_support",
+      "//ui/android:ui_no_recycler_view_java",
+    ]
+  }
+
+  robolectric_library(
       "brave_junit_tests_org.chromium.chrome.browser.accessibility") {
     sources = [ "src/org/chromium/chrome/browser/accessibility/BraveAccessibilityUtilsTest.java" ]
 
