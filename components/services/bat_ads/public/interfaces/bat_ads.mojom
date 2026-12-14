@@ -59,6 +59,7 @@ interface BatAdsClientNotifier {
                             url.mojom.Url extracted_for_url,
                             string? value,
                             string? currency);
+  NotifyOrderExtractionWillNotResolve(int32 tab_id);
 
   NotifyUserGestureEventTriggered(int32 page_transition);
 

@@ -162,6 +162,7 @@ class AdsServiceImplIOS : public AdsService {
                                 const GURL& extracted_for_url,
                                 std::optional<std::string> value,
                                 std::optional<std::string> currency) override;
+  void NotifyOrderExtractionWillNotResolve(int32_t tab_id) override;
 
   void NotifyUserGestureEventTriggered(int32_t page_transition) override;
 

@@ -1156,6 +1156,95 @@ IN_PROC_BROWSER_TEST_F(
   std::move(first_page_callback).Run(std::move(mojom_order_patterns));
 }
 
+IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
+                       NotifiesOrderExtractionWillNotResolveOnReload) {
+  // Arrange
+  NavigateToRelativeURL(kMultiPageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+
+  // Act & Assert
+
+  // A reload abandons any outstanding extraction for the page being left,
+  // the same page it is reloading, so the pending conversion must stop
+  // waiting on it rather than hang forever.
+  base::RunLoop run_loop;
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionWillNotResolve(TabId()))
+      .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
+  Reload();
+  run_loop.Run();
+}
+
+IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
+                       NotifiesOrderExtractionWillNotResolveOnBack) {
+  // Arrange
+  NavigateToRelativeURL(kMultiPageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  NavigateToRelativeURL(kSinglePageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+
+  // Act & Assert
+
+  // A back navigation abandons any outstanding extraction for the page
+  // being left the same way a forward cross-page navigation does;
+  // `MaybeNotifyTabDidChange` never fires for either.
+  base::RunLoop run_loop;
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionWillNotResolve(TabId()))
+      .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
+  GoBack();
+  run_loop.Run();
+}
+
+IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
+                       NotifiesOrderExtractionWillNotResolveOnForward) {
+  // Arrange
+
+  // The back navigation settled, and any call it caused cleared, before
+  // `GoForward`, so only its own call is being asserted on.
+  NavigateToRelativeURL(kMultiPageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  NavigateToRelativeURL(kSinglePageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  GoBack();
+  EXPECT_TRUE(WaitForActiveWebContentsToLoad());
+  ::testing::Mock::VerifyAndClearExpectations(&GetAdsServiceMock());
+
+  // Act & Assert
+
+  // A forward navigation abandons any outstanding extraction for the page
+  // being left the same way a back cross-page navigation does;
+  // `MaybeNotifyTabDidChange` never fires for either.
+  base::RunLoop run_loop;
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionWillNotResolve(TabId()))
+      .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
+  GoForward();
+  run_loop.Run();
+}
+
+IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
+                       DoesNotAbandonExtractionForAnUncommittedNavigation) {
+  // Arrange
+  NavigateToRelativeURL(kMultiPageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+
+  content::WebContents* const web_contents = GetActiveWebContents();
+  ASSERT_TRUE(web_contents);
+  const GURL cancelled_url =
+      RedirectChainExpectation(kSinglePageApplicationWebpage).back();
+  content::TestNavigationManager navigation_manager(web_contents,
+                                                    cancelled_url);
+
+  // Act & Assert
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionWillNotResolve)
+      .Times(0);
+  web_contents->GetController().LoadURL(cancelled_url, content::Referrer(),
+                                        ui::PAGE_TRANSITION_LINK,
+                                        /*extra_headers=*/std::string());
+  ASSERT_TRUE(navigation_manager.WaitForRequestStart());
+  web_contents->Stop();
+  ASSERT_TRUE(navigation_manager.WaitForNavigationFinished());
+  ::testing::Mock::VerifyAndClearExpectations(&GetAdsServiceMock());
+}
+
 IN_PROC_BROWSER_TEST_F(
     BraveAdsTabHelperTest,
     DoesNotNotifyOrderResolvedForFetchStillInFlightAfterNavigation) {

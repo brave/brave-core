@@ -62,6 +62,7 @@ class TabManager final : public AdsClientNotifierObserver {
   void NotifyTabExtractedOrder(
       const TabInfo& tab,
       ExtractedOrderFieldType extracted_order_field_type);
+  void NotifyTabOrderExtractionWillNotResolve(int32_t tab_id);
   void NotifyTabDidLoad(const TabInfo& tab, int http_status_code);
   void NotifyTabDidFailToLoad(const TabInfo& tab);
   void NotifyDidOpenNewTab(const TabInfo& tab);
@@ -95,6 +96,7 @@ class TabManager final : public AdsClientNotifierObserver {
       const GURL& extracted_for_url,
       base::optional_ref<const std::string> value,
       base::optional_ref<const std::string> currency) override;
+  void OnNotifyOrderExtractionWillNotResolve(int32_t tab_id) override;
 
   base::ObserverList<TabManagerObserver> observers_;
 

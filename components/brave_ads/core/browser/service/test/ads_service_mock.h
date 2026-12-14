@@ -132,6 +132,7 @@ class AdsServiceMock : public AdsService {
                const GURL&,
                std::optional<std::string>,
                std::optional<std::string>));
+  MOCK_METHOD(void, NotifyOrderExtractionWillNotResolve, (int32_t));
   MOCK_METHOD(void, NotifyUserGestureEventTriggered, (int32_t));
   MOCK_METHOD(void, NotifyBrowserDidBecomeActive, ());
   MOCK_METHOD(void, NotifyBrowserDidResignActive, ());

@@ -238,6 +238,18 @@ void AdsClientNotifier::NotifyOrderValueResolved(
                     tab_id, extracted_for_url, value, currency);
 }
 
+void AdsClientNotifier::NotifyOrderExtractionWillNotResolve(int32_t tab_id) {
+  if (task_queue_->should_queue()) {
+    return task_queue_->Add(
+        base::BindOnce(&AdsClientNotifier::NotifyOrderExtractionWillNotResolve,
+                       weak_factory_.GetWeakPtr(), tab_id));
+  }
+
+  observers_.Notify(
+      &AdsClientNotifierObserver::OnNotifyOrderExtractionWillNotResolve,
+      tab_id);
+}
+
 void AdsClientNotifier::NotifyUserGestureEventTriggered(
     ui::PageTransition page_transition) {
   if (task_queue_->should_queue()) {
