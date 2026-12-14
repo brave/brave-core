@@ -7,38 +7,33 @@ import * as React from 'react'
 import Button from '@brave/nala/react/button'
 import ProgressRing from '@brave/nala/react/progressRing'
 import Tooltip from '@brave/nala/react/tooltip'
+import Icon from '@brave/nala/react/icon'
 
 // Utils
-import { getLocale } from '../../../../common/locale'
-import { OCCLUSION_GRACE_PERIOD_MS } from '../../../common/constants/magics'
+import { getLocale } from '$web-common/locale'
+import { OCCLUSION_GRACE_PERIOD_MS } from '$wallet/common/constants/magics'
 
 // Hooks
-import { useAppDispatch } from '../../../common/hooks/use-redux'
-import { useSafePanelSelector } from '../../../common/hooks/use-safe-selector'
+import { useAppDispatch } from '$wallet/common/hooks/use-redux'
+import { useSafePanelSelector } from '$wallet/common/hooks/use-safe-selector'
 
 // Actions & Selectors
-import { PanelActions } from '../../../panel/actions'
-import { PanelSelectors } from '../../../panel/selectors'
+import { PanelActions } from '$wallet/panel/actions'
+import { PanelSelectors } from '$wallet/panel/selectors'
 
 // Components
-import { PanelWrapper } from '../../../panel/panel_wrapper/panel_wrapper'
+import { PanelWrapper } from '$wallet/panel/panel_wrapper/panel_wrapper'
 
 // Style
 import {
   Wrapper,
   Background,
   Overlay,
-  Header,
-  Content,
   IconTile,
-  WarningIcon,
-  TextGroup,
-  Title,
-  Description,
-  Footer,
   Explanation,
 } from './occlusion_confirmation.style'
-import { FullScreenWrapper } from '../../../page/screens/page-screen.styles'
+import { Column, Text, Row } from '$wallet/components/shared/style'
+import { FullScreenWrapper } from '$wallet/page/screens/page-screen.styles'
 
 /**
  * Whether the user can continue: the panel is not covered, and has not been
@@ -88,36 +83,47 @@ export const OcclusionConfirmation = () => {
 
   return (
     <Overlay>
-      <Header textColor='primary'>{getLocale(S.BRAVE_WALLET_WARNING)}</Header>
-      <Content>
+      <Text
+        textColor='secondary'
+        variant='default.semibold'
+      >
+        {getLocale(S.BRAVE_WALLET_WARNING)}
+      </Text>
+      <Column gap='12px'>
         <IconTile>
-          <WarningIcon />
+          <Icon name='warning-circle-filled' />
         </IconTile>
-        <TextGroup>
-          <Title textColor='primary'>
-            {getLocale(S.BRAVE_WALLET_PANEL_COVERED_TITLE)}
-          </Title>
-          <Description textColor='primary'>
-            {getLocale(S.BRAVE_WALLET_PANEL_COVERED_DESCRIPTION)}
-          </Description>
-        </TextGroup>
-        {/* Opens on hover and on focus, so it works with a keyboard. */}
-        <Tooltip
-          mode='default'
-          placement='top'
-        >
-          <Button
-            kind='plain'
-            size='small'
+        <Column gap='16px'>
+          <Text
+            textColor='primary'
+            variant='heading.h4'
           >
-            {getLocale(S.BRAVE_WALLET_PANEL_COVERED_WHY_BUTTON)}
-          </Button>
-          <Explanation slot='content'>
-            {getLocale(S.BRAVE_WALLET_PANEL_COVERED_WHY_EXPLANATION)}
-          </Explanation>
-        </Tooltip>
-      </Content>
-      <Footer>
+            {getLocale(S.BRAVE_WALLET_PANEL_COVERED_TITLE)}
+          </Text>
+          <Text
+            textColor='primary'
+            variant='default.regular'
+          >
+            {getLocale(S.BRAVE_WALLET_PANEL_COVERED_DESCRIPTION)}
+          </Text>
+          {/* Opens on hover and on focus, so it works with a keyboard. */}
+          <Tooltip
+            mode='default'
+            placement='top'
+          >
+            <Button
+              kind='plain'
+              size='small'
+            >
+              {getLocale(S.BRAVE_WALLET_PANEL_COVERED_WHY_BUTTON)}
+            </Button>
+            <Explanation slot='content'>
+              {getLocale(S.BRAVE_WALLET_PANEL_COVERED_WHY_EXPLANATION)}
+            </Explanation>
+          </Tooltip>
+        </Column>
+      </Column>
+      <Row>
         <Button
           kind='filled'
           size='medium'
@@ -126,7 +132,7 @@ export const OcclusionConfirmation = () => {
         >
           {getLocale(S.BRAVE_WALLET_PANEL_COVERED_SHOW_WALLET_BUTTON)}
         </Button>
-      </Footer>
+      </Row>
     </Overlay>
   )
 }
