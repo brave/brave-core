@@ -236,6 +236,10 @@ content::WebContents* BraveMockRenderViewContextMenu::GetWebContents() const {
   return nullptr;
 }
 
+bool BraveMockRenderViewContextMenu::CanSendEditCommandToSourceFrame() const {
+  return true;
+}
+
 // Methods that don't implement inherited interfaces.
 
 void BraveMockRenderViewContextMenu::SetObserver(

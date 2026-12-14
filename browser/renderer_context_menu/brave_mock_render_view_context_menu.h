@@ -85,6 +85,7 @@ class BraveMockRenderViewContextMenu : public ui::SimpleMenuModel::Delegate,
   content::RenderFrameHost* GetRenderFrameHost() const override;
   content::WebContents* GetWebContents() const override;
   content::BrowserContext* GetBrowserContext() const override;
+  bool CanSendEditCommandToSourceFrame() const override;
 
   // Attaches a RenderViewContextMenuObserver to be tested.
   void SetObserver(RenderViewContextMenuObserver* observer);
