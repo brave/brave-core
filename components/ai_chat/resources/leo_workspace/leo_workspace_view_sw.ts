@@ -74,8 +74,10 @@ const kFileContentSecurityPolicy = [
 // CSP's connect-src doesn't cover WebRTC, so a file's script could still reach
 // the network through an RTCPeerConnection. A Connection-Allowlist blocks
 // WebRTC, while still letting the file load resources from the workspace
-// through this service worker. See https://wicg.github.io/connection-allowlists/
-const kFileConnectionAllowlist = '(response-origin);webrtc=block'
+// through this service worker. redirects=block is the default, but is stated
+// for clarity. See https://wicg.github.io/connection-allowlists/
+const kFileConnectionAllowlist =
+  '(response-origin);webrtc=block;redirects=block'
 
 const kStaticResources = new Set([
   '/leo_workspace_view.bundle.js',
