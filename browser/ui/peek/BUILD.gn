@@ -50,6 +50,7 @@ source_set("peek") {
     "//components/prefs",
     "//content/public/common",
     "//ui/base",
+    "//ui/base/mojom",
   ]
 
   if (toolkit_views) {
@@ -124,6 +125,7 @@ source_set("unit_tests") {
     "//content/public/common",
     "//testing/gtest",
     "//ui/base",
+    "//ui/base/mojom",
     "//url",
   ]
 }

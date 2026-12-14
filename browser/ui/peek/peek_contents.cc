@@ -25,7 +25,7 @@
 #include "content/public/browser/site_instance.h"
 #include "content/public/browser/storage_partition_config.h"
 #include "content/public/browser/web_contents.h"
-#include "ui/base/window_open_disposition.h"
+#include "ui/base/mojom/window_open_disposition.mojom-shared.h"
 #include "url/gurl.h"
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
@@ -103,7 +103,7 @@ content::WebContents* PeekContents::OpenURLFromTab(
     const content::OpenURLParams& params,
     base::OnceCallback<void(content::NavigationHandle&)>
         navigation_handle_callback) {
-  if (params.disposition != WindowOpenDisposition::kCurrentTab) {
+  if (params.disposition != ui::mojom::WindowOpenDisposition::kCurrentTab) {
     // A new URL should be opened in the browser rather than in Peek.
     return browser_->OpenURL(params, std::move(navigation_handle_callback));
   }
