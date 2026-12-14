@@ -496,15 +496,15 @@ class TrackerMatch:
         cls, cherry_picks: list[Commit], tracker: str
     ) -> list[TrackerMatch]:
         """The items of *tracker* that cite a pick's origin, or name a file a
-        pick changed: each `###` item, and the bullets of a `##` section
-        before its first `###`, as an item named after the section.
+        pick changed: each `###` or `####` item, and the bullets of a `##`
+        section before its first heading, as an item named after the section.
 
         Tooling TODOs are requests for tools rather than regressions, so
         their section is left out.
         """
         tracker = re.split(r'^## Tooling TODOs', tracker, flags=re.M)[0]
         matches = []
-        for item in re.split(r'^(?=#{2,3} )', tracker, flags=re.M)[1:]:
+        for item in re.split(r'^(?=#{2,4} )', tracker, flags=re.M)[1:]:
             title, _, body = item.partition('\n')
             cited = [
                 pick
@@ -3217,9 +3217,9 @@ class _SuiteNamed:
 
 
 def _tracker_mentions(tracker: str, suite: str, test: str) -> tuple[str, ...]:
-    """The tracker's `###` headings, with the tasks under them, that name
-    the failed `suite.test`, as `<line>: <text>`. A task's wrapped lines count
-    as part of it."""
+    """The tracker's `###` and `####` headings, with the tasks under them, that
+    name the failed `suite.test`, as `<line>: <text>`. A task's wrapped lines
+    count as part of it."""
     word = _SuiteNamed(suite, test)
     lines = tracker.splitlines()
     mentions = []
@@ -3227,7 +3227,9 @@ def _tracker_mentions(tracker: str, suite: str, test: str) -> tuple[str, ...]:
     heading_named = False
     for number, line in enumerate(lines, 1):
         if line.startswith('#'):
-            heading = (number, line) if line.startswith('### ') else None
+            heading = (
+                (number, line) if line.startswith(('### ', '#### ')) else None
+            )
             heading_named = bool(heading and word.search(line))
             if heading_named:
                 mentions.append(f'{number}: {line}')
