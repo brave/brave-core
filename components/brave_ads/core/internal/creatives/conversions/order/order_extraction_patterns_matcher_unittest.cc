@@ -134,9 +134,12 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherTest,
             order_extraction.matching_campaign_conversions);
 }
 
-TEST_F(BraveAdsOrderExtractionPatternsMatcherTest,
-       KeepsMatchedPageTypesSeparatePerFieldForTheSameUrl) {
-  // Arrange
+TEST_F(
+    BraveAdsOrderExtractionPatternsMatcherTest,
+    DiscardsCheckoutOnlyMatchWhenAnotherCampaignMatchesThankYouForTheSameUrl) {
+  // Arrange: a page should never genuinely be both a checkout and a thank
+  // you page, so a checkout-only match must not be pooled alongside a
+  // thank-you match from a different campaign for the same page.
   CampaignConversionInfo campaign_conversion_requesting_id_on_checkout_page =
       test::BuildCampaignConversion(
           /*campaign_id=*/"6ee347cb-6b51-4e44-a0e5-c8fc21bca9bf",
@@ -170,17 +173,112 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherTest,
       ad_events,
       /*url=*/GURL("https://brave.com/order"));
 
-  // Assert: the ID-only campaign matched as checkout, so only checkout's
-  // ID selectors apply, not thank you's from the value-only campaign.
-  EXPECT_EQ((base::flat_set<OrderExtractionPageType>{
-                OrderExtractionPageType::kCheckout}),
-            order_extraction.matched_id_page_types);
+  // Assert
 
-  // The value-only campaign matched as thank you, so only thank you should
-  // contribute value selectors, never checkout from the ID-only campaign.
+  // The ID-only campaign's checkout match is discarded entirely, since the
+  // value-only campaign matched thank you for the same page.
+  EXPECT_FALSE(order_extraction.should_extract_id);
+  EXPECT_TRUE(order_extraction.matched_id_page_types.empty());
+
+  // The value-only campaign's thank-you match still contributes normally.
+  EXPECT_TRUE(order_extraction.should_extract_value);
   EXPECT_EQ((base::flat_set<OrderExtractionPageType>{
                 OrderExtractionPageType::kThankYou}),
             order_extraction.matched_value_page_types);
+  EXPECT_EQ((std::vector<MatchingCampaignConversionInfo>{
+                {.campaign_id =
+                     campaign_conversion_requesting_value_on_thank_you_page.id,
+                 .should_extract_id = false,
+                 .should_extract_value = true}}),
+            order_extraction.matching_campaign_conversions);
+}
+
+TEST_F(BraveAdsOrderExtractionPatternsMatcherTest,
+       DoesNotDiscardCheckoutMatchWhenThankYouMatchIsForAnIneligibleCampaign) {
+  // Arrange: the thank-you-matching campaign has no qualifying ad event, so
+  // it must not suppress a different, eligible campaign's checkout match.
+  CampaignConversionInfo campaign_conversion_requesting_id_on_checkout_page =
+      test::BuildCampaignConversion(
+          /*campaign_id=*/"6ee347cb-6b51-4e44-a0e5-c8fc21bca9bf",
+          /*thank_you_url_pattern=*/"https://brave.com/never-matches",
+          /*observation_window=*/base::Days(1));
+  campaign_conversion_requesting_id_on_checkout_page.should_extract_id = true;
+  campaign_conversion_requesting_id_on_checkout_page.checkout_url_pattern =
+      "https://brave.com/order";
+
+  CampaignConversionInfo
+      ineligible_campaign_conversion_requesting_value_on_thank_you_page =
+          test::BuildCampaignConversion(
+              /*campaign_id=*/"a9f33f29-7c1e-4b3f-9f0e-2e6a7b8c9d0e",
+              /*thank_you_url_pattern=*/"https://brave.com/order",
+              /*observation_window=*/base::Days(1));
+  ineligible_campaign_conversion_requesting_value_on_thank_you_page
+      .should_extract_value = true;
+
+  // Only the checkout-matching campaign has a qualifying ad event.
+  const AdEventList ad_events = {test::BuildAdEventForCampaignId(
+      campaign_conversion_requesting_id_on_checkout_page.id,
+      /*created_at=*/base::Time::Now(), mojom::ConfirmationType::kClicked)};
+
+  // Act
+  const OrderExtractionInfo order_extraction = GetOrderExtraction(
+      {campaign_conversion_requesting_id_on_checkout_page,
+       ineligible_campaign_conversion_requesting_value_on_thank_you_page},
+      ad_events,
+      /*url=*/GURL("https://brave.com/order"));
+
+  // Assert
+  EXPECT_TRUE(order_extraction.should_extract_id);
+  EXPECT_EQ((base::flat_set<OrderExtractionPageType>{
+                OrderExtractionPageType::kCheckout}),
+            order_extraction.matched_id_page_types);
+  EXPECT_FALSE(order_extraction.should_extract_value);
+}
+
+TEST_F(
+    BraveAdsOrderExtractionPatternsMatcherTest,
+    DoesNotDiscardCheckoutMatchWhenThankYouMatchIsForAnExtractionDisabledCampaign) {
+  // Arrange: the thank-you-matching campaign has extraction disabled, so it
+  // must not suppress a different, eligible campaign's checkout match.
+  CampaignConversionInfo campaign_conversion_requesting_id_on_checkout_page =
+      test::BuildCampaignConversion(
+          /*campaign_id=*/"6ee347cb-6b51-4e44-a0e5-c8fc21bca9bf",
+          /*thank_you_url_pattern=*/"https://brave.com/never-matches",
+          /*observation_window=*/base::Days(1));
+  campaign_conversion_requesting_id_on_checkout_page.should_extract_id = true;
+  campaign_conversion_requesting_id_on_checkout_page.checkout_url_pattern =
+      "https://brave.com/order";
+
+  // Extraction disabled, since neither `should_extract_id` nor
+  // `should_extract_value` is requested.
+  const CampaignConversionInfo
+      extraction_disabled_campaign_conversion_on_thank_you_page =
+          test::BuildCampaignConversion(
+              /*campaign_id=*/"a9f33f29-7c1e-4b3f-9f0e-2e6a7b8c9d0e",
+              /*thank_you_url_pattern=*/"https://brave.com/order",
+              /*observation_window=*/base::Days(1));
+
+  const AdEventList ad_events = {
+      test::BuildAdEventForCampaignId(
+          campaign_conversion_requesting_id_on_checkout_page.id,
+          /*created_at=*/base::Time::Now(), mojom::ConfirmationType::kClicked),
+      test::BuildAdEventForCampaignId(
+          extraction_disabled_campaign_conversion_on_thank_you_page.id,
+          /*created_at=*/base::Time::Now(), mojom::ConfirmationType::kClicked)};
+
+  // Act
+  const OrderExtractionInfo order_extraction = GetOrderExtraction(
+      {campaign_conversion_requesting_id_on_checkout_page,
+       extraction_disabled_campaign_conversion_on_thank_you_page},
+      ad_events,
+      /*url=*/GURL("https://brave.com/order"));
+
+  // Assert
+  EXPECT_TRUE(order_extraction.should_extract_id);
+  EXPECT_EQ((base::flat_set<OrderExtractionPageType>{
+                OrderExtractionPageType::kCheckout}),
+            order_extraction.matched_id_page_types);
+  EXPECT_FALSE(order_extraction.should_extract_value);
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherTest,
