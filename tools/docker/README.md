@@ -118,6 +118,14 @@ synchronize all the platforms baked into the image so sync keeps their cached
 packages. First update Node and pnpm for that checkout, then build the desired
 platform and target:
 
+New containers copy cipd's package metadata out of the image layers, because
+overlayfs cannot rename image directories and cipd's updates rename them. Apply
+the same copy to containers created before this step, while no sync is running:
+
+```bash
+python3 tools/docker/create_container.py --copy-cipd-metadata --name "$brave_container"
+```
+
 ```bash
 # Run after selecting a different ref inside the container.
 python3 tools/docker/create_container.py --setup-toolchain --name "$brave_container"
