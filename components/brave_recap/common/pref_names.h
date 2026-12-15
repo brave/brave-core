@@ -8,8 +8,8 @@
 
 namespace brave_recap::prefs {
 
-inline constexpr char kNTPBannerDismissed[] =
-    "brave.recap.ntp_banner_dismissed";
+inline constexpr char kNewTabPageRecapPromoDismissedVersion[] =
+    "brave.new_tab_page.recap_promo_dismissed_version";
 
 }  // namespace brave_recap::prefs
 

@@ -39,7 +39,13 @@ class StatsSectionProvider: NSObject, NTPSectionProvider {
 
   private var showsRecapBanner: Bool {
     FeatureList.kBraveRecap.enabled && !isPrivateBrowsing
-      && !prefs.boolean(forPath: kBraveRecapNTPBannerDismissed)
+      && prefs.integer(forPath: kNewTabPageRecapPromoDismissedVersionPrefName)
+        < kCurrentRecapPromoVersion
+      && shieldStats.adsAndTrackersBlocked >= kMinBlockedForRecapPromo
+  }
+
+  private func dismissRecapBanner() {
+    prefs.set(kCurrentRecapPromoVersion, forPath: kNewTabPageRecapPromoDismissedVersionPrefName)
   }
 
   func collectionView(
@@ -64,7 +70,7 @@ class StatsSectionProvider: NSObject, NTPSectionProvider {
         RecapNTPBanner { [weak self] in
           self?.openBraveRecapPressed()
         } dismissPressed: { [weak self] in
-          self?.prefs.set(true, forPath: kBraveRecapNTPBannerDismissed)
+          self?.dismissRecapBanner()
         }
         .frame(maxWidth: 640)
         .fixedSize(horizontal: false, vertical: true)

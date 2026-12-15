@@ -201,7 +201,7 @@ class NewTabPageViewController: UIViewController {
     Preferences.NewTabPage.topSitesMode.observe(from: self)
 
     let recapPrefsChangeRegistrar = PrefChangeRegistrar(prefService: tab.profile.prefs)
-    recapPrefsChangeRegistrar.addObserver(forPath: kBraveRecapNTPBannerDismissed) {
+    recapPrefsChangeRegistrar.addObserver(forPath: kNewTabPageRecapPromoDismissedVersionPrefName) {
       [weak self] _ in
       self?.collectionView.reloadData()
     }
