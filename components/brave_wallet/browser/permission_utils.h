@@ -10,7 +10,6 @@
 #include <queue>
 #include <string>
 #include <string_view>
-#include <vector>
 
 #include "brave/components/brave_wallet/common/brave_wallet.mojom-forward.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
@@ -18,7 +17,7 @@
 #include "components/content_settings/core/common/content_settings_types.h"
 
 static_assert(BUILDFLAG(ENABLE_BRAVE_WALLET));
-class GURL;
+
 namespace url {
 class Origin;
 }
@@ -46,16 +45,6 @@ bool ParseRequestingOriginFromSubRequest(ContentSettingsType type,
 std::optional<url::Origin> GetSubRequestOrigin(
     const url::Origin& old_origin,
     const mojom::AccountIdPtr& account_id);
-
-/**
- * Given accounts, and origin, return the WebUI URL for connecting with site
- * (ethereum permission) request.
- * Example output:
- *   chrome://wallet-panel.top-chrome/?addr=0x123&addr=0x456&origin=https://test.com
- */
-GURL GetConnectWithSiteWebUIURL(const GURL& webui_base_url,
-                                const std::vector<std::string>& accounts,
-                                const url::Origin& origin);
 
 std::optional<ContentSettingsType> CoinTypeToContentSettingsType(
     mojom::CoinType coin_type);

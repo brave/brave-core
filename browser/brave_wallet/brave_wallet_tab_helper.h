@@ -92,7 +92,6 @@ class BraveWalletTabHelper : public tabs::ContentsObservingTabFeature {
 
 #if !BUILDFLAG(IS_ANDROID)
   void ShowBubbleImpl(GURL url);
-  GURL GetBubbleURL();
   base::OnceClosure show_bubble_callback_for_testing_;
   bool is_showing_bubble_for_testing_ = false;
   bool skip_delegate_for_testing_ = false;

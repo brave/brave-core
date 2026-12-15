@@ -75,6 +75,37 @@ export const sitePermissionEndpoints = ({
       providesTags: ['IsPrivateWindow'],
     }),
 
+    getPendingPermissionRequest: query<
+      BraveWallet.PendingPermissionRequest | null,
+      void
+    >({
+      queryFn: async (arg, { endpoint }, extraOptions, baseQuery) => {
+        try {
+          const { data: api } = baseQuery(undefined)
+
+          if (!api.panelHandler) {
+            return {
+              data: null,
+            }
+          }
+
+          const { request } =
+            await api.panelHandler.getPendingPermissionRequest()
+
+          return {
+            data: request,
+          }
+        } catch (error) {
+          return handleEndpointError(
+            endpoint,
+            'Failed to get the pending permission request',
+            error,
+          )
+        }
+      },
+      providesTags: ['PendingPermissionRequest'],
+    }),
+
     connectToSite: mutation<
       true,
       {
@@ -115,6 +146,7 @@ export const sitePermissionEndpoints = ({
       },
       invalidatesTags: [
         'ConnectedAccounts',
+        'PendingPermissionRequest',
         { type: 'AccountInfos', id: ACCOUNT_TAG_IDS.SELECTED },
       ],
     }),
@@ -147,7 +179,7 @@ export const sitePermissionEndpoints = ({
           )
         }
       },
-      invalidatesTags: ['ConnectedAccounts'],
+      invalidatesTags: ['ConnectedAccounts', 'PendingPermissionRequest'],
     }),
 
     requestSitePermission: mutation<true, BraveWallet.AccountId>({
