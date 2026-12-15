@@ -11,9 +11,14 @@ import { program } from '../lib/program.ts'
 program
   .description('Update the wasm resources in brave/third_party/wasm')
   .action(() => {
-    const args = [
-      path.join(config.srcDir, 'brave', 'third_party', 'wasm', 'update.py'),
-    ]
-    util.run('vpython3', args, config.defaultOptions)
+    const thirdParty = path.join(config.srcDir, 'brave', 'third_party')
+    const script = path.join(thirdParty, 'wasm', 'update.py')
+    for (const workspace of ['wasm']) {
+      util.run(
+        'vpython3',
+        [script, path.join(thirdParty, workspace)],
+        config.defaultOptions,
+      )
+    }
   })
   .parse()
