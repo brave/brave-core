@@ -40,10 +40,10 @@ namespace brave_ads {
 
 namespace {
 
-// With no validation pattern, any ID found would be discarded by
+// With no validation pattern, any extracted ID would be discarded by
 // `OrderFetcher`'s authoritative check anyway, and with neither a selector
-// nor a regex, nothing would be found at all; either way, asking the
-// renderer to scrape the DOM for it is wasted work.
+// nor a regex nothing can resolve at all; either way, asking the renderer
+// to extract from the DOM is wasted work.
 bool CanExtractOrderId(
     const mojom::OrderIdExtractionPatternsInfo& order_id_extraction_patterns) {
   return order_id_extraction_patterns.validation_pattern &&
@@ -51,9 +51,8 @@ bool CanExtractOrderId(
           !order_id_extraction_patterns.regexes.empty());
 }
 
-// A selector alone can resolve a value without a currency; the
-// regex-fallback path needs both a currency and a keyword regex to find one
-// at all.
+// A selector alone can resolve a value without a currency, whereas the
+// regex fallback path needs both a currency and a keyword regex to resolve.
 bool CanExtractOrderValue(const mojom::OrderValueExtractionPatternsInfo&
                               order_value_extraction_patterns) {
   return !order_value_extraction_patterns.selectors.empty() ||
@@ -117,14 +116,16 @@ void Conversions::GetCampaignConversionsCallback(
   if (!success) {
     BLOG(0, "Failed to get campaign conversions");
 
-    return std::move(callback).Run(/*campaign_conversions=*/{},
+    return std::move(callback).Run(/*success=*/false,
+                                   /*campaign_conversions=*/{},
                                    /*ad_events=*/{});
   }
 
   if (campaign_conversions.empty()) {
     BLOG(1, "There are no campaign conversions");
 
-    return std::move(callback).Run(/*campaign_conversions=*/{},
+    return std::move(callback).Run(/*success=*/true,
+                                   /*campaign_conversions=*/{},
                                    /*ad_events=*/{});
   }
 
@@ -143,19 +144,28 @@ void Conversions::GetAdEventsCallback(
   if (!success) {
     BLOG(0, "Failed to get ad events");
 
-    return std::move(callback).Run(/*campaign_conversions=*/{},
+    return std::move(callback).Run(/*success=*/false,
+                                   /*campaign_conversions=*/{},
                                    /*ad_events=*/{});
   }
 
-  std::move(callback).Run(std::move(campaign_conversions), ad_events);
+  std::move(callback).Run(/*success=*/true, std::move(campaign_conversions),
+                          ad_events);
 }
 
 void Conversions::GetCampaignConversionsAndAdEventsForConversionCheckCallback(
     int32_t tab_id,
     size_t conversion_check_sequence_number,
     std::vector<GURL> redirect_chain,
+    bool success,
     CampaignConversionList campaign_conversions,
     AdEventList ad_events) {
+  if (!success) {
+    // A failed read is not evidence that no campaign matches, so pruning here
+    // would erase the keys that stop an ad event converting twice.
+    return;
+  }
+
   // Resolved before anything else touches pending state or cached order
   // details, so a superseded response cannot interfere with a newer one.
   const bool allow_reading_extracted_order =
@@ -259,6 +269,9 @@ void Conversions::GetCampaignConversionsAndAdEventsForPatternsCallback(
     const GURL& url,
     base::optional_ref<const std::string> detected_language,
     MaybeGetOrderPatternsCallback callback,
+    // A failed read yields no campaign conversions, which this path already
+    // handles as nothing to extract.
+    bool /*success*/,
     CampaignConversionList campaign_conversions,
     AdEventList ad_events) {
   const OrderExtractionInfo order_extraction =
@@ -539,6 +552,7 @@ bool Conversions::CouldCampaignStillConvert(
     }
   }
 
+  // No bucket means the campaign does not match this page at all.
   const CampaignConversionList* const campaign_conversion_bucket =
       base::FindOrNull(campaign_conversion_buckets, campaign_id);
   if (!campaign_conversion_bucket) {
@@ -553,6 +567,8 @@ bool Conversions::CouldCampaignStillConvert(
       continue;
     }
 
+    // Last touch attribution never reaches an older ad event, so an expired
+    // observation window rules the campaign out rather than skipping it.
     if (!HasCampaignConversionWithinObservationWindow(
             *campaign_conversion_bucket, ad_event)) {
       return false;
@@ -566,6 +582,7 @@ bool Conversions::CouldCampaignStillConvert(
            !attempted_ad_event_keys->contains(attempted_ad_event_key);
   }
 
+  // No qualifying ad event for this campaign, so nothing can convert.
   return false;
 }
 

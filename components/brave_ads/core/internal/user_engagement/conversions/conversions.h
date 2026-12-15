@@ -76,8 +76,11 @@ class Conversions final : public TabManagerObserver {
   }
 
  private:
+  // `success` distinguishes a failed read from an empty one, since a caller
+  // must not treat a failure as proof that no campaign matches.
   using CampaignConversionsAndAdEventsCallback =
-      base::OnceCallback<void(CampaignConversionList campaign_conversions,
+      base::OnceCallback<void(bool success,
+                              CampaignConversionList campaign_conversions,
                               AdEventList ad_events)>;
 
   // Fetches campaign conversions, then their ad events.
@@ -96,6 +99,7 @@ class Conversions final : public TabManagerObserver {
       int32_t tab_id,
       size_t conversion_check_sequence_number,
       std::vector<GURL> redirect_chain,
+      bool success,
       CampaignConversionList campaign_conversions,
       AdEventList ad_events);
 
@@ -104,6 +108,7 @@ class Conversions final : public TabManagerObserver {
       const GURL& url,
       base::optional_ref<const std::string> detected_language,
       MaybeGetOrderPatternsCallback callback,
+      bool success,
       CampaignConversionList campaign_conversions,
       AdEventList ad_events);
 
