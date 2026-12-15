@@ -43,19 +43,18 @@ class ChromiumTabState: TabState, TabStateImpl {
   private var navigationHandler: TabCWVNavigationHandler?
   private var uiHandler: TabCWVUIHandler?
   private var webViewObservations: [AnyCancellable] = []
-  private var virtualURL: URL?
 
   private func webViewURLDidChange(_ newURL: URL?) {
-    if newURL != nil {
-      virtualURL = nil
-    }
     observers.forEach {
       $0.tabDidUpdateURL(self)
     }
   }
 
-  private func webViewLastCommittedURLChanged(_ previousValue: URL?) {
+  private func webViewLastCommittedURLChanged(_ previousValue: URL?, newValue: URL?) {
     previousCommittedURL = previousValue
+    if newValue != nil {
+      lastKnownURL = nil
+    }
   }
 
   private func webViewIsLoadingDidChange(_ isLoading: Bool) {
@@ -115,10 +114,10 @@ class ChromiumTabState: TabState, TabStateImpl {
       ),
       webView.observe(
         \.lastCommittedURL,
-        options: [.old],
+        options: [.old, .new],
         changeHandler: { [weak self] _, change in
           guard let oldValue = change.oldValue else { return }
-          self?.webViewLastCommittedURLChanged(oldValue)
+          self?.webViewLastCommittedURLChanged(oldValue, newValue: change.newValue ?? nil)
         }
       ),
       webView.observe(
@@ -268,6 +267,11 @@ class ChromiumTabState: TabState, TabStateImpl {
     observers.forEach {
       $0.tabWillDeleteWebView(self)
     }
+    // without a webView, `lastCommitedURL` becomes unavailble, so we must keep track
+    // for the gap between `deleteWebView()` and the `TabState` being deinitialized.
+    if let lastCommittedURL = webView?.lastCommittedURL {
+      lastKnownURL = lastCommittedURL
+    }
     detachWebObservers()
     webView?.removeFromSuperview()
     webView = nil
@@ -317,11 +321,17 @@ class ChromiumTabState: TabState, TabStateImpl {
   var url: URL? {
     visibleURL
   }
+  /// Used as the visible and last committed URL until the web view commits its first navigation.
+  ///
+  /// Matches upstream `WebState`, which returns the restored page URL for both `GetVisibleURL()`
+  /// and `GetLastCommittedURL()` while unrealized (`SerializedData`) and while realized but before
+  /// the restored session commits (`RealizedWebState::restored_session_`).
+  private var lastKnownURL: URL?
   var visibleURL: URL? {
-    virtualURL ?? webView?.visibleURL
+    webView?.visibleURL ?? lastKnownURL
   }
   var lastCommittedURL: URL? {
-    webView?.lastCommittedURL
+    webView?.lastCommittedURL ?? lastKnownURL
   }
   var previousCommittedURL: URL?
   var contentsMimeType: String? {
@@ -397,8 +407,8 @@ class ChromiumTabState: TabState, TabStateImpl {
     webView?.load(request)
   }
 
-  func setVirtualURL(_ url: URL?) {
-    virtualURL = url
+  func setLastKnownURL(_ url: URL?) {
+    lastKnownURL = url
   }
 
   func reload() {
