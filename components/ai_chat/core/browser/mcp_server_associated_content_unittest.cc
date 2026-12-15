@@ -512,6 +512,25 @@ class MCPServerAssociatedContentTest : public testing::Test {
   base::WeakPtrFactory<MCPServerAssociatedContentTest> weak_ptr_factory_{this};
 };
 
+TEST_F(MCPServerAssociatedContentTest, AutoAttachesOnConversationCreation) {
+  AddServer("Auto", "https://auto.example.com/mcp", {"search"},
+            /*enabled=*/true, /*auto_attach=*/true);
+  AddServer("Manual", "https://manual.example.com/mcp", {"search"});
+  AddServer("Disabled", "https://disabled.example.com/mcp", {"search"},
+            /*enabled=*/false, /*auto_attach=*/true);
+
+  ConversationHandler* conversation = ai_chat_service_->CreateConversation();
+  std::vector<mojom::AssociatedContentPtr> servers =
+      GetMCPServers(conversation);
+  ASSERT_EQ(servers.size(), 1u);
+  EXPECT_EQ(servers[0]->title, "Auto");
+  EXPECT_EQ(servers[0]->url, GURL("https://auto.example.com/"));
+  // Chosen for its tools, so they're attached without waiting to see them.
+  EXPECT_TRUE(servers[0]->tools_attached);
+  EXPECT_FALSE(servers[0]->conversation_turn_uuid);
+  EXPECT_THAT(RunGenerationLoop(conversation), ElementsAre("search"));
+}
+
 TEST_F(MCPServerAssociatedContentTest, NotAvailableWithoutFeature) {
   mojom::MCPServerPtr server =
       AddServer("Auto", "https://auto.example.com/mcp", {"search"},
@@ -1053,6 +1072,94 @@ TEST_F(MCPServerAssociatedContentTest, OnlyTheEndpointOriginIsShown) {
             GURL("https://mcp.example.com/"));
 }
 
+TEST_F(MCPServerAssociatedContentTest, ContentUsedPercentageIsThePages) {
+  AddServer("Auto", "https://auto.example.com/mcp", {"search"},
+            /*enabled=*/true, /*auto_attach=*/true);
+  ConversationHandler* conversation = ai_chat_service_->CreateConversation();
+  const uint32_t max_length =
+      ModelService::CalcuateMaxAssociatedContentLengthForModel(
+          conversation->GetCurrentModel());
+  NiceMock<MockAssociatedContent> page;
+  page.SetUrl(GURL("https://page.example.com"));
+  page.SetTextContent(std::string(max_length * 2, 'a'));
+  Manager(conversation).AddContent(&page);
+
+  std::vector<mojom::AssociatedContentPtr> content =
+      Manager(conversation).GetAssociatedContent();
+  ASSERT_EQ(content.size(), 2u);
+  EXPECT_EQ(content[0]->content_type, mojom::ContentType::MCPServer);
+  EXPECT_EQ(content[0]->content_used_percentage, 100);
+  // The server takes nothing from the page's share.
+  const int expected =
+      base::ClampRound(static_cast<float>(max_length) /
+                       static_cast<float>(max_length * 2 + 15) * 100);
+  EXPECT_LT(expected, 100);
+  EXPECT_EQ(content[1]->content_used_percentage, expected);
+  EXPECT_EQ(conversation->GetStateForConversationEntriesForTesting()
+                ->content_used_percentage,
+            static_cast<uint32_t>(expected));
+  Manager(conversation).RemoveContent(&page);
+}
+
+// Attachments are live only: nothing about them is stored, so a reloaded
+// conversation has only the servers attached to every conversation.
+TEST_F(MCPServerAssociatedContentTest, IsNeverStored) {
+  AddServer("Auto", "https://auto.example.com/mcp", {"search"},
+            /*enabled=*/true, /*auto_attach=*/true);
+  mojom::MCPServerPtr manual =
+      AddServer("Manual", "https://manual.example.com/mcp", {"search"});
+  auto page = std::make_unique<NiceMock<MockAssociatedContent>>();
+  page->SetUrl(GURL("https://page.example.com"));
+  page->SetTitle(u"Page");
+  page->SetTextContent("Page text");
+
+  ConversationHandler* conversation = ai_chat_service_->CreateConversation();
+  auto ui = std::make_unique<TestConversationUI>(*conversation);
+  const std::string conversation_uuid = conversation->get_conversation_uuid();
+  Attach(conversation, *manual);
+  Manager(conversation).AddContent(page.get());
+  ASSERT_THAT(GetMCPServerTitles(conversation), ElementsAre("Auto", "Manual"));
+
+  // Content goes with the turn it was sent with, except for servers.
+  std::vector<mojom::ConversationTurnPtr> history;
+  history.push_back(HumanTurn("turn"));
+  conversation->SetChatHistoryForTesting(std::move(history));
+  for (const mojom::AssociatedContentPtr& content :
+       Manager(conversation).GetAssociatedContent()) {
+    EXPECT_EQ(content->conversation_turn_uuid,
+              content->content_type == mojom::ContentType::MCPServer
+                  ? std::nullopt
+                  : std::optional<std::string>("turn"));
+  }
+  PageContentsMap contents = Manager(conversation).GetCachedContentsMap();
+  ASSERT_EQ(contents.size(), 1u);
+  ASSERT_EQ(contents["turn"].size(), 1u);
+  EXPECT_EQ(contents["turn"][0].get().content, "Page text");
+
+  // Only the page is stored.
+  base::test::TestFuture<std::vector<mojom::ConversationPtr>> stored;
+  ai_chat_service_->GetConversations(stored.GetCallback());
+  ASSERT_EQ(stored.Get().size(), 1u);
+  ASSERT_EQ(stored.Get()[0]->associated_content.size(), 1u);
+  EXPECT_EQ(stored.Get()[0]->associated_content[0]->content_type,
+            mojom::ContentType::PageContent);
+
+  // Unloaded once its tab is closed and nothing shows it, it's loaded again
+  // from storage.
+  page.reset();
+  ui.reset();
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return ai_chat_service_->GetInMemoryConversationCountForTesting() == 0;
+  }));
+  base::test::TestFuture<ConversationHandler*> loaded;
+  ai_chat_service_->GetConversation(conversation_uuid, loaded.GetCallback());
+  conversation = loaded.Get();
+  ASSERT_TRUE(conversation);
+  EXPECT_THAT(GetMCPServerTitles(conversation), ElementsAre("Auto"));
+  EXPECT_TRUE(Manager(conversation).HasPageContent());
+  EXPECT_THAT(RunGenerationLoop(conversation), ElementsAre("search"));
+}
+
 // What another version of the browser might have stored isn't restored.
 TEST_F(MCPServerAssociatedContentTest, StoredServersAreNotRestored) {
   ConversationHandler* conversation = ai_chat_service_->CreateConversation();
@@ -1229,6 +1336,25 @@ TEST_F(MCPServerAssociatedContentTest, DetachAndReattachWhileWaiting) {
   EXPECT_THAT(GetLoopToolNames(conversation),
               UnorderedElementsAre("search", "page_tool"));
   Manager(conversation).RemoveContent(&page);
+}
+
+// A conversation created before tokens can be decrypted gets its servers once
+// they can.
+TEST_F(MCPServerAssociatedContentTest, AutoAttachesOnceServersAreReadable) {
+  AddServer("Auto", "https://auto.example.com/mcp", {"search"},
+            /*enabled=*/true, /*auto_attach=*/true);
+  DeferredOSCryptAsync deferred_os_crypt(
+      os_crypt_async::GetTestEncryptorForTesting());
+  ResetService(deferred_os_crypt);
+
+  ConversationHandler* conversation = ai_chat_service_->CreateConversation();
+  EXPECT_TRUE(GetMCPServers(conversation).empty());
+  deferred_os_crypt.Complete();
+  WaitUntilReady(host());
+  EXPECT_THAT(GetMCPServerTitles(conversation), ElementsAre("Auto"));
+
+  // Replaced while `deferred_os_crypt` is alive.
+  ResetService();
 }
 
 TEST_F(MCPServerAssociatedContentTest, NoFetchForAModelWithoutTools) {
