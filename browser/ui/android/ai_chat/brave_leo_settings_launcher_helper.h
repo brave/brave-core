@@ -20,8 +20,6 @@ void ShowBraveLeoSettings(content::WebContents* web_contents);
 void GoPremium(content::WebContents* web_contents);
 // Opens Manage Subscription in case of IAP of account.brave.com
 void ManagePremium(content::WebContents* web_contents);
-// Opens any other URL
-void OpenURL(content::WebContents* web_contents, const std::string& url);
 // Handles voice recognition for a prompt
 void HandleVoiceRecognition(content::WebContents* web_contents,
                             const std::string& conversation_uuid);

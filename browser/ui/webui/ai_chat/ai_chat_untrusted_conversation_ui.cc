@@ -77,7 +77,11 @@
 #endif
 
 #if BUILDFLAG(IS_ANDROID)
-#include "brave/browser/ui/android/ai_chat/brave_leo_settings_launcher_helper.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/navigator/browser_navigator.h"
+#include "chrome/browser/ui/navigator/browser_navigator_params.h"
+#include "ui/base/base_window.h"
+#include "ui/base/page_transition_types.h"
 #else
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/chrome_pages.h"
@@ -424,9 +428,15 @@ class UIHandler : public ai_chat::mojom::UntrustedUIHandler {
                       ui::PAGE_TRANSITION_LINK, false},
                      /*navigation_handle_callback=*/{});
 #else
-    // We handle open link different on Android as we need to close the chat
-    // window because it's always full screen
-    ai_chat::OpenURL(web_ui_->GetWebContents(), url.spec());
+    // The chat runs in a Custom Tab, so open the link in the tabbed browser and
+    // bring that to the front.
+    NavigateParams params(Profile::FromWebUI(web_ui_), url,
+                          ui::PAGE_TRANSITION_LINK);
+    params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
+    Navigate(&params);
+    if (params.browser) {
+      params.browser->GetWindow()->Activate();
+    }
 #endif
   }
 

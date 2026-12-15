@@ -18,7 +18,13 @@
 #include "chrome/browser/profiles/profile.h"
 
 #if BUILDFLAG(IS_ANDROID)
-#include "brave/browser/ui/android/brave_rewards/rewards_page_helper.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/navigator/browser_navigator.h"
+#include "chrome/browser/ui/navigator/browser_navigator_params.h"
+#include "ui/base/base_window.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
+#include "ui/base/page_transition_types.h"
+#include "url/gurl.h"
 #endif
 
 #if BUILDFLAG(ENABLE_BRAVE_ADS)
@@ -35,31 +41,37 @@ namespace {
 
 class AndroidBubbleDelegate : public RewardsPageHandler::BubbleDelegate {
  public:
-  explicit AndroidBubbleDelegate(content::WebContents& web_contents)
-      : web_contents_(web_contents) {}
+  explicit AndroidBubbleDelegate(Profile& profile) : profile_(profile) {}
   ~AndroidBubbleDelegate() override = default;
 
   void ShowUI() override {}
 
   void OpenTab(const std::string& url) override {
-    brave_rewards::OpenURLForRewardsPage(*web_contents_, url);
+    // The Rewards page runs in a Custom Tab, so open the link in the tabbed
+    // browser and bring that to the front.
+    NavigateParams params(&profile_.get(), GURL(url), ui::PAGE_TRANSITION_LINK);
+    params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
+    Navigate(&params);
+    if (params.browser) {
+      params.browser->GetWindow()->Activate();
+    }
   }
 
   std::string GetPublisherIdForActiveTab() override { return ""; }
 
  private:
-  const raw_ref<content::WebContents> web_contents_;
+  const raw_ref<Profile> profile_;
 };
 
 std::unique_ptr<RewardsPageHandler::BubbleDelegate> MakeBubbleDelegate(
-    content::WebContents& web_contents) {
-  return std::make_unique<AndroidBubbleDelegate>(web_contents);
+    Profile& profile) {
+  return std::make_unique<AndroidBubbleDelegate>(profile);
 }
 
 #else
 
 std::unique_ptr<RewardsPageHandler::BubbleDelegate> MakeBubbleDelegate(
-    content::WebContents&) {
+    Profile&) {
   return nullptr;
 }
 
@@ -80,7 +92,7 @@ void RewardsPageUI::BindInterface(
   CHECK(profile);
 
   handler_ = std::make_unique<RewardsPageHandler>(
-      std::move(receiver), MakeBubbleDelegate(*web_ui()->GetWebContents()),
+      std::move(receiver), MakeBubbleDelegate(*profile),
       RewardsServiceFactory::GetForProfile(profile),
 #if BUILDFLAG(ENABLE_BRAVE_ADS)
       brave_ads::AdsServiceFactory::GetForProfile(profile),

@@ -44,16 +44,11 @@ public class BraveLeoSettingsLauncherHelper {
         if (BraveLeoPrefUtils.getIsSubscriptionActive(Profile.fromWebContents(webContents))) {
             BraveLeoUtils.openManageSubscription();
         } else {
-            openURL(webContents, ACCOUNT_PAGE_URL);
+            WindowAndroid window = webContents.getTopLevelNativeWindow();
+            Activity activity = window != null ? window.getActivity().get() : null;
+            new ChromeAsyncTabLauncher(/* incognito= */ false, activity)
+                    .launchUrl(ACCOUNT_PAGE_URL, TabLaunchType.FROM_CHROME_UI);
         }
-    }
-
-    @CalledByNative
-    private static void openURL(WebContents webContents, String url) {
-        WindowAndroid window = webContents.getTopLevelNativeWindow();
-        Activity activity = window != null ? window.getActivity().get() : null;
-        new ChromeAsyncTabLauncher(/* incognito= */ false, activity)
-                .launchUrl(url, TabLaunchType.FROM_CHROME_UI);
     }
 
     @CalledByNative
