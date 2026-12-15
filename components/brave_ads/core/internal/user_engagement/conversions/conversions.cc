@@ -150,45 +150,6 @@ void Conversions::GetAdEventsCallback(
   std::move(callback).Run(std::move(campaign_conversions), ad_events);
 }
 
-std::pair<mojom::OrderIdExtractionPatternsInfoPtr,
-          mojom::OrderValueExtractionPatternsInfoPtr>
-Conversions::BuildOrderExtractionPatterns(
-    const GURL& url,
-    const OrderExtractionInfo& order_extraction,
-    base::optional_ref<const std::string> detected_language) const {
-  // Empty patterns that match nothing until the component delivers a real
-  // set, see `OrderExtractionPatternsResource`.
-  const OrderExtractionPatternsInfo& order_extraction_patterns =
-      order_extraction_patterns_resource_.GetPatterns();
-
-  const std::vector<std::string> site_candidates = BuildSiteCandidates(url);
-
-  // Resolved once across both fields, so a page's settings always come from
-  // one site level rather than mixing fields across levels.
-  std::optional<std::string> resolved_site = ResolveSiteForCandidates(
-      order_extraction_patterns.id, order_extraction_patterns.value,
-      site_candidates);
-
-  // Flattening only runs for a requested field, so the renderer gets empty
-  // patterns, and skips real extraction work, for the other one.
-  mojom::OrderIdExtractionPatternsInfoPtr order_id_extraction_patterns =
-      order_extraction.should_extract_id
-          ? ToOrderIdExtractionPatterns(
-                order_extraction_patterns.id, resolved_site,
-                order_extraction.matched_id_page_types, detected_language)
-          : mojom::OrderIdExtractionPatternsInfo::New();
-
-  mojom::OrderValueExtractionPatternsInfoPtr order_value_extraction_patterns =
-      order_extraction.should_extract_value
-          ? ToOrderValueExtractionPatterns(
-                order_extraction_patterns.value, resolved_site,
-                order_extraction.matched_value_page_types, detected_language)
-          : mojom::OrderValueExtractionPatternsInfo::New();
-
-  return {std::move(order_id_extraction_patterns),
-          std::move(order_value_extraction_patterns)};
-}
-
 void Conversions::GetCampaignConversionsAndAdEventsForConversionCheckCallback(
     int32_t tab_id,
     size_t conversion_check_sequence_number,
@@ -219,9 +180,6 @@ void Conversions::GetCampaignConversionsAndAdEventsForConversionCheckCallback(
   const size_t campaign_conversion_cap = kCampaignConversionCap.Get();
   CampaignConversionCountMap campaign_conversion_counts =
       GetCampaignConversionCounts(ad_events);
-
-  // Pattern usability belongs to the extraction request path, which has the
-  // detected language and is notified when nothing is usable.
 
   // Gated on `CouldCampaignStillConvert`, since a campaign would otherwise
   // wait on a notification for a conversion that was never going to happen.
@@ -294,53 +252,6 @@ void Conversions::GetCampaignConversionsAndAdEventsForConversionCheckCallback(
   pending_conversion.campaign_conversion_counts =
       std::move(campaign_conversion_counts);
   pending_conversion_by_tab_id_[tab_id] = std::move(pending_conversion);
-}
-
-bool Conversions::CouldCampaignStillConvert(
-    int32_t tab_id,
-    const std::string& campaign_id,
-    const AdEventList& ad_events,
-    const CampaignConversionBucketMap& campaign_conversion_buckets,
-    size_t campaign_conversion_cap,
-    const CampaignConversionCountMap& campaign_conversion_counts) {
-  if (campaign_conversion_cap > 0) {
-    const auto count_iter = campaign_conversion_counts.find(campaign_id);
-    if (count_iter != campaign_conversion_counts.cend() &&
-        count_iter->second >= campaign_conversion_cap) {
-      // No future ad event can convert this campaign again.
-      return false;
-    }
-  }
-
-  const auto bucket_iter = campaign_conversion_buckets.find(campaign_id);
-  if (bucket_iter == campaign_conversion_buckets.cend()) {
-    return false;
-  }
-  const CampaignConversionList& campaign_conversion_bucket =
-      bucket_iter->second;
-
-  // `ConvertMatchingAdEvents` erases a campaign's bucket right after its
-  // most recent qualifying ad event, win or lose; an older one is unreachable.
-  for (const auto& ad_event : std::views::reverse(ad_events)) {
-    if (ad_event.campaign_id != campaign_id ||
-        !IsAllowedToConvertAdEvent(ad_event)) {
-      continue;
-    }
-
-    if (!HasCampaignConversionWithinObservationWindow(
-            campaign_conversion_bucket, ad_event)) {
-      return false;
-    }
-
-    const AttemptedAdEventKey attempted_ad_event_key =
-        BuildAttemptedAdEventKey(ad_event);
-    const auto* const attempted_ad_event_keys =
-        FindAttemptedAdEventKeys(tab_id, campaign_id);
-    return !attempted_ad_event_keys ||
-           !attempted_ad_event_keys->contains(attempted_ad_event_key);
-  }
-
-  return false;
 }
 
 void Conversions::GetCampaignConversionsAndAdEventsForPatternsCallback(
@@ -609,6 +520,92 @@ base::flat_set<AttemptedAdEventKey>* Conversions::FindAttemptedAdEventKeys(
   }
 
   return base::FindOrNull(*ad_event_keys_by_campaign_id, campaign_id);
+}
+
+bool Conversions::CouldCampaignStillConvert(
+    int32_t tab_id,
+    const std::string& campaign_id,
+    const AdEventList& ad_events,
+    const CampaignConversionBucketMap& campaign_conversion_buckets,
+    size_t campaign_conversion_cap,
+    const CampaignConversionCountMap& campaign_conversion_counts) {
+  if (campaign_conversion_cap > 0) {
+    const size_t* const campaign_conversion_count =
+        base::FindOrNull(campaign_conversion_counts, campaign_id);
+    if (campaign_conversion_count &&
+        *campaign_conversion_count >= campaign_conversion_cap) {
+      // No future ad event can convert this campaign again.
+      return false;
+    }
+  }
+
+  const CampaignConversionList* const campaign_conversion_bucket =
+      base::FindOrNull(campaign_conversion_buckets, campaign_id);
+  if (!campaign_conversion_bucket) {
+    return false;
+  }
+
+  // `ConvertMatchingAdEvents` erases a campaign's bucket right after its
+  // most recent qualifying ad event, win or lose; an older one is unreachable.
+  for (const auto& ad_event : std::views::reverse(ad_events)) {
+    if (ad_event.campaign_id != campaign_id ||
+        !IsAllowedToConvertAdEvent(ad_event)) {
+      continue;
+    }
+
+    if (!HasCampaignConversionWithinObservationWindow(
+            *campaign_conversion_bucket, ad_event)) {
+      return false;
+    }
+
+    const AttemptedAdEventKey attempted_ad_event_key =
+        BuildAttemptedAdEventKey(ad_event);
+    const auto* const attempted_ad_event_keys =
+        FindAttemptedAdEventKeys(tab_id, campaign_id);
+    return !attempted_ad_event_keys ||
+           !attempted_ad_event_keys->contains(attempted_ad_event_key);
+  }
+
+  return false;
+}
+
+std::pair<mojom::OrderIdExtractionPatternsInfoPtr,
+          mojom::OrderValueExtractionPatternsInfoPtr>
+Conversions::BuildOrderExtractionPatterns(
+    const GURL& url,
+    const OrderExtractionInfo& order_extraction,
+    base::optional_ref<const std::string> detected_language) const {
+  // Empty patterns that match nothing until the component delivers a real
+  // set, see `OrderExtractionPatternsResource`.
+  const OrderExtractionPatternsInfo& order_extraction_patterns =
+      order_extraction_patterns_resource_.GetPatterns();
+
+  const std::vector<std::string> site_candidates = BuildSiteCandidates(url);
+
+  // Resolved once across both fields, so a page's settings always come from
+  // one site level rather than mixing fields across levels.
+  std::optional<std::string> resolved_site = ResolveSiteForCandidates(
+      order_extraction_patterns.id, order_extraction_patterns.value,
+      site_candidates);
+
+  // Flattening only runs for a requested field, so the renderer gets empty
+  // patterns, and skips real extraction work, for the other one.
+  mojom::OrderIdExtractionPatternsInfoPtr order_id_extraction_patterns =
+      order_extraction.should_extract_id
+          ? ToOrderIdExtractionPatterns(
+                order_extraction_patterns.id, resolved_site,
+                order_extraction.matched_id_page_types, detected_language)
+          : mojom::OrderIdExtractionPatternsInfo::New();
+
+  mojom::OrderValueExtractionPatternsInfoPtr order_value_extraction_patterns =
+      order_extraction.should_extract_value
+          ? ToOrderValueExtractionPatterns(
+                order_extraction_patterns.value, resolved_site,
+                order_extraction.matched_value_page_types, detected_language)
+          : mojom::OrderValueExtractionPatternsInfo::New();
+
+  return {std::move(order_id_extraction_patterns),
+          std::move(order_value_extraction_patterns)};
 }
 
 void Conversions::Convert(int32_t tab_id,

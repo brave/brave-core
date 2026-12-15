@@ -80,8 +80,7 @@ class Conversions final : public TabManagerObserver {
       base::OnceCallback<void(CampaignConversionList campaign_conversions,
                               AdEventList ad_events)>;
 
-  // Fetches campaign conversions, then their ad events; called
-  // independently by each caller rather than sharing one cached fetch.
+  // Fetches campaign conversions, then their ad events.
   void GetCampaignConversionsAndAdEvents(
       CampaignConversionsAndAdEventsCallback callback);
   void GetCampaignConversionsCallback(

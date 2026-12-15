@@ -21,8 +21,8 @@ struct PendingConversionInfo final {
   PendingConversionInfo(const PendingConversionInfo&) = delete;
   PendingConversionInfo& operator=(const PendingConversionInfo&) = delete;
 
-  PendingConversionInfo(PendingConversionInfo&&);
-  PendingConversionInfo& operator=(PendingConversionInfo&&);
+  PendingConversionInfo(PendingConversionInfo&&) noexcept;
+  PendingConversionInfo& operator=(PendingConversionInfo&&) noexcept;
 
   ~PendingConversionInfo();
 

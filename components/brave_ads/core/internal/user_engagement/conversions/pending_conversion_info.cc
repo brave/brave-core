@@ -9,10 +9,11 @@ namespace brave_ads {
 
 PendingConversionInfo::PendingConversionInfo() = default;
 
-PendingConversionInfo::PendingConversionInfo(PendingConversionInfo&&) = default;
+PendingConversionInfo::PendingConversionInfo(PendingConversionInfo&&) noexcept =
+    default;
 
 PendingConversionInfo& PendingConversionInfo::operator=(
-    PendingConversionInfo&&) = default;
+    PendingConversionInfo&&) noexcept = default;
 
 PendingConversionInfo::~PendingConversionInfo() = default;
 
