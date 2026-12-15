@@ -85,6 +85,9 @@ source_set("brave_wallet_delegate") {
     "//content/public/browser",
     "//mojo/public/cpp/bindings",
   ]
+  if (enable_zcash_wasm_core) {
+    deps += [ "//brave/browser/brave_wallet/zcash_core" ]
+  }
   if (is_android) {
     sources += [
       "brave_wallet_provider_delegate_impl_helper_android.cc",
@@ -301,6 +304,15 @@ source_set("browser_tests") {
     if (enable_snap) {
       sources += [ "snap_service_browsertest.cc" ]
       deps += [ "//chrome/browser/profiles:profile" ]
+    }
+
+    if (enable_zcash_wasm_core) {
+      sources += [ "zcash_core/zcash_core_browsertest.cc" ]
+      deps += [
+        "//brave/browser/brave_wallet/zcash_core",
+        "//brave/components/brave_wallet/browser/internal:hd_key",
+        "//chrome/browser/profiles:profile",
+      ]
     }
   }
 }  # source_set("browser_tests")

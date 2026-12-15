@@ -14,6 +14,10 @@
 #include "components/permissions/permission_util.h"
 #include "content/public/browser/browser_context.h"
 
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+#include "brave/browser/brave_wallet/zcash_core/zcash_core_host_controller.h"
+#endif
+
 namespace {
 bool g_enable_wallet_autolock = true;
 }
@@ -86,5 +90,12 @@ base::AutoReset<bool>
 BraveWalletServiceDelegateBase::GetScopedDisableAutolockForTesting() {
   return {&g_enable_wallet_autolock, false};
 }
+
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+std::unique_ptr<ZCashCoreLauncher>
+BraveWalletServiceDelegateBase::CreateZCashCoreLauncher() {
+  return std::make_unique<ZCashCoreHostController>(context_);
+}
+#endif
 
 }  // namespace brave_wallet

@@ -13,6 +13,7 @@
 #include "base/types/expected.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/brave_wallet/common/brave_wallet_types.h"
+#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "url/origin.h"
 
 namespace content {
@@ -20,6 +21,10 @@ class BrowserContext;
 }
 
 namespace brave_wallet {
+
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+class ZCashCoreLauncher;
+#endif
 
 class BraveWalletServiceDelegate {
  public:
@@ -62,6 +67,11 @@ class BraveWalletServiceDelegate {
                                       ResetWebSitePermissionCallback callback);
 
   virtual void ClearWalletUIStoragePartition();
+
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+  // Host of the ZCash wasm core; null where it is not supported.
+  virtual std::unique_ptr<ZCashCoreLauncher> CreateZCashCoreLauncher();
+#endif
 
   virtual base::FilePath GetWalletBaseDirectory() = 0;
 

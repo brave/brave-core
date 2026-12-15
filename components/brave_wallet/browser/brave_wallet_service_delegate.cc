@@ -11,6 +11,10 @@
 #include "base/notimplemented.h"
 #include "base/types/expected.h"
 
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+#include "brave/components/brave_wallet/browser/zcash/zcash_core_launcher.h"
+#endif
+
 namespace brave_wallet {
 
 void BraveWalletServiceDelegate::IsExternalWalletInstalled(
@@ -61,6 +65,13 @@ bool BraveWalletServiceDelegate::IsPermissionDenied(mojom::CoinType coin,
 }
 
 void BraveWalletServiceDelegate::ClearWalletUIStoragePartition() {}
+
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+std::unique_ptr<ZCashCoreLauncher>
+BraveWalletServiceDelegate::CreateZCashCoreLauncher() {
+  return nullptr;
+}
+#endif
 
 void BraveWalletServiceDelegate::GetWebSitesWithPermission(
     mojom::CoinType coin,
