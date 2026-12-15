@@ -255,6 +255,48 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
   EXPECT_FALSE(FindLeoWorkspaceFileFrame(workspace, "impostor"));
 }
 
+// A file's script can fetch() other workspace files, which the viewer's service
+// worker serves from the workspace, but nothing outside the viewer's origin,
+// not even the workspace page itself.
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
+                       FileCanFetchOnlyWorkspaceFiles) {
+  auto* content = CreateOpfsWorkspace();
+  CreateFile(content, "app/data.json", R"({"greeting": "hello"})");
+  CreateFile(content, "app/index.html", "<!doctype html><p>Hello, fetch</p>");
+  content::WebContents* web_contents = content->GetWebContentsForTesting();
+  DisplayFile(web_contents, content->page_url(), "viewer", "app/index.html");
+  content::RenderFrameHost* viewer =
+      content::ChildFrameAt(web_contents->GetPrimaryMainFrame(), 0);
+  ASSERT_TRUE(viewer);
+  content::RenderFrameHost* file = content::ChildFrameAt(viewer, 0);
+  ASSERT_TRUE(file);
+  ASSERT_EQ(ViewerURL(content->page_url()).Resolve("/app/index.html"),
+            file->GetLastCommittedURL());
+
+  // Relative to the file, as a generated page would reference it.
+  EXPECT_EQ("hello", content::EvalJs(file, R"JS(
+      fetch('data.json').then(response => response.json())
+                        .then(json => json.greeting)
+  )JS"));
+
+  // Evaluates to the CSP directive that blocked fetching $1, or to
+  // "not blocked" if the fetch went ahead.
+  static constexpr char kBlockingDirectiveJs[] = R"JS(
+      new Promise(resolve => {
+        addEventListener('securitypolicyviolation',
+                         event => resolve(event.effectiveDirective),
+                         {once: true});
+        fetch($1).then(() => resolve('not blocked'), () => {});
+      })
+  )JS";
+  EXPECT_EQ("connect-src",
+            content::EvalJs(file, content::JsReplace(kBlockingDirectiveJs,
+                                                     content->page_url())));
+  EXPECT_EQ("connect-src",
+            content::EvalJs(file, content::JsReplace(kBlockingDirectiveJs,
+                                                     "https://example.com/")));
+}
+
 // A file's script can't reach the network through WebRTC, which CSP's
 // connect-src doesn't cover: the service worker serves files with a
 // Connection-Allowlist that blocks it. The viewer, served without one, can
