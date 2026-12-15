@@ -44,7 +44,8 @@ import org.chromium.chrome.browser.playlist.hls_content.HlsService;
 import org.chromium.chrome.browser.playlist.hls_content.HlsServiceImpl;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.profiles.ProfileProvider;
-import org.chromium.chrome.browser.util.TabUtils;
+import org.chromium.chrome.browser.tab.TabLaunchType;
+import org.chromium.chrome.browser.tabmodel.document.ChromeAsyncTabLauncher;
 import org.chromium.mojo.bindings.ConnectionErrorHandler;
 import org.chromium.mojo.system.MojoException;
 import org.chromium.playlist.mojom.Playlist;
@@ -441,8 +442,8 @@ public class PlaylistHostActivity extends AsyncInitializationActivity
     }
 
     private void openPlaylistInTab(boolean isIncognito, String url) {
+        new ChromeAsyncTabLauncher(isIncognito, this).launchUrl(url, TabLaunchType.FROM_CHROME_UI);
         finish();
-        TabUtils.openUrlInNewTab(isIncognito, url);
     }
 
     private void deleteHLSContent(String playlistItemId) {

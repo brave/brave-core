@@ -23,7 +23,8 @@ import org.chromium.chrome.browser.brave_leo.BraveLeoMojomHelper;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.settings.BottomInsetViewProvider;
 import org.chromium.chrome.browser.settings.BraveSettingsPreferenceGroupAdapter;
-import org.chromium.chrome.browser.util.TabUtils;
+import org.chromium.chrome.browser.tab.TabLaunchType;
+import org.chromium.chrome.browser.tabmodel.document.ChromeAsyncTabLauncher;
 import org.chromium.components.browser_ui.settings.ClickableSpansTextMessagePreference;
 import org.chromium.components.browser_ui.settings.SpinnerPreference;
 import org.chromium.ui.text.ChromeClickableSpan;
@@ -118,11 +119,9 @@ public class BraveClearBrowsingDataFragment extends ClearBrowsingDataFragment
 
     private Callback<View> resetBraveRewardsDataCallback() {
         return (view) -> {
-            try {
-                TabUtils.openUrlInNewTab(false, BraveActivity.BRAVE_REWARDS_RESET_PAGE);
-                TabUtils.bringChromeTabbedActivityToTheTop(BraveActivity.getBraveActivity());
-            } catch (BraveActivity.BraveActivityNotFoundException e) {
-            }
+            new ChromeAsyncTabLauncher(/* incognito= */ false, requireActivity())
+                    .launchUrl(
+                            BraveActivity.BRAVE_REWARDS_RESET_PAGE, TabLaunchType.FROM_CHROME_UI);
         };
     }
 
