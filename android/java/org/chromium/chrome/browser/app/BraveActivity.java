@@ -304,7 +304,6 @@ public abstract class BraveActivity extends ChromeActivity
     public static final String BRAVE_TERMS_PAGE =
             "https://basicattentiontoken.org/user-terms-of-service/";
     public static final String BRAVE_PRIVACY_POLICY = "https://brave.com/privacy/browser/#rewards";
-    public static final String OPEN_URL = "open_url";
     public static final String BRAVE_WEBCOMPAT_INFO_WIKI_URL =
             "https://github.com/brave/brave-browser/wiki/Web-compatibility-reports";
     private static final String TAG = "BraveActivity";
@@ -2661,16 +2660,6 @@ public abstract class BraveActivity extends ChromeActivity
             mIsDeepLink = true;
             BraveOriginDeepLinkHandler.open(this);
         }
-        if (intent != null) {
-            String openUrl = intent.getStringExtra(BraveActivity.OPEN_URL);
-            if (!TextUtils.isEmpty(openUrl) && !BraveIntentHandler.isUrlUnsafe(openUrl)) {
-                try {
-                    openNewOrSelectExistingTab(openUrl);
-                } catch (NullPointerException e) {
-                    Log.e("BraveActivity", "opening new tab " + e.getMessage());
-                }
-            }
-        }
         checkForNotificationData();
     }
 
@@ -2678,16 +2667,6 @@ public abstract class BraveActivity extends ChromeActivity
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         if (requestCode == BraveConstants.DAPPS_PANEL_REQUEST_CODE) {
             onDAppsPanelClosed(resultCode, data);
-        } else if (resultCode == RESULT_OK
-                && (requestCode == BraveConstants.VERIFY_WALLET_ACTIVITY_REQUEST_CODE
-                        || requestCode == BraveConstants.USER_WALLET_ACTIVITY_REQUEST_CODE
-                        || requestCode == BraveConstants.SITE_BANNER_REQUEST_CODE)) {
-            if (data != null) {
-                String open_url = data.getStringExtra(BraveActivity.OPEN_URL);
-                if (!TextUtils.isEmpty(open_url) && !BraveIntentHandler.isUrlUnsafe(open_url)) {
-                    openNewOrSelectExistingTab(open_url);
-                }
-            }
         } else if (resultCode == RESULT_OK
                 && requestCode == BraveConstants.DEFAULT_BROWSER_ROLE_REQUEST_CODE) {
             // We don't need to anything with the result here.
