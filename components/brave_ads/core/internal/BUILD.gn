@@ -1168,6 +1168,7 @@ static_library("internal") {
     "user_engagement/conversions/conversion/conversion_builder.h",
     "user_engagement/conversions/conversion/conversion_info.cc",
     "user_engagement/conversions/conversion/conversion_info.h",
+    "user_engagement/conversions/conversion_attempt_info.h",
     "user_engagement/conversions/conversions.cc",
     "user_engagement/conversions/conversions.h",
     "user_engagement/conversions/conversions_feature.cc",

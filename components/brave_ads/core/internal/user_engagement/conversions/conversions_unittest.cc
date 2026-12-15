@@ -5,9 +5,11 @@
 
 #include "brave/components/brave_ads/core/internal/user_engagement/conversions/conversions.h"
 
+#include <algorithm>
 #include <tuple>
 
 #include "base/run_loop.h"
+#include "base/strings/strcat.h"
 #include "base/test/gmock_callback_support.h"
 #include "base/test/run_until.h"
 #include "base/test/scoped_feature_list.h"
@@ -68,8 +70,8 @@ TEST_F(BraveAdsConversionsTest, DoNotCapConversionsWithinDifferentCampaigns) {
   base::RunLoop click_through_run_loop;
   VerifyOnDidConvertAdExpectation(ad_2, ConversionActionType::kClickThrough,
                                   click_through_run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
   view_through_run_loop.Run();
   click_through_run_loop.Run();
 }
@@ -90,14 +92,16 @@ TEST_F(BraveAdsConversionsTest, ConvertAdForMatchingCampaignConversion) {
   base::RunLoop run_loop;
   VerifyOnDidConvertAdExpectation(ad, ConversionActionType::kViewThrough,
                                   run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
   run_loop.Run();
 }
 
 TEST_F(BraveAdsConversionsTest, ConvertAdOnNewTabsFirstNavigation) {
   // Arrange
   const base::test::ScopedFeatureList scoped_feature_list(kConversionsFeature);
+
+  test::MockTokenGenerator(/*count=*/2);
 
   const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
                                   /*use_random_uuids=*/false);
@@ -124,6 +128,8 @@ TEST_F(BraveAdsConversionsTest, DoNotCapConversionsWithinTheSameCampaign) {
   scoped_feature_list.InitAndEnableFeatureWithParameters(
       kConversionsFeature, {{"campaign_conversion_cap", "0"}});
 
+  test::MockTokenGenerator(/*count=*/2);
+
   const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
                                   /*use_random_uuids=*/true);
   test::BuildAndSaveCampaignConversion(ad.campaign_id,
@@ -135,8 +141,8 @@ TEST_F(BraveAdsConversionsTest, DoNotCapConversionsWithinTheSameCampaign) {
   base::RunLoop view_through_run_loop;
   VerifyOnDidConvertAdExpectation(ad, ConversionActionType::kViewThrough,
                                   view_through_run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
   view_through_run_loop.Run();
 
   // A second, genuinely distinct ad event for the same campaign, e.g. the
@@ -148,8 +154,8 @@ TEST_F(BraveAdsConversionsTest, DoNotCapConversionsWithinTheSameCampaign) {
   base::RunLoop click_through_run_loop;
   VerifyOnDidConvertAdExpectation(ad, ConversionActionType::kViewThrough,
                                   click_through_run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
   click_through_run_loop.Run();
 }
 
@@ -158,6 +164,8 @@ TEST_F(BraveAdsConversionsTest, CapConversionsWithinTheSameCampaign) {
   base::test::ScopedFeatureList scoped_feature_list;
   scoped_feature_list.InitAndEnableFeatureWithParameters(
       kConversionsFeature, {{"campaign_conversion_cap", "2"}});
+
+  test::MockTokenGenerator(/*count=*/2);
 
   const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
                                   /*use_random_uuids=*/true);
@@ -170,8 +178,8 @@ TEST_F(BraveAdsConversionsTest, CapConversionsWithinTheSameCampaign) {
   base::RunLoop view_through_run_loop;
   VerifyOnDidConvertAdExpectation(ad, ConversionActionType::kViewThrough,
                                   view_through_run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
   view_through_run_loop.Run();
 
   // A second, genuinely distinct ad event for the same campaign should still
@@ -182,8 +190,8 @@ TEST_F(BraveAdsConversionsTest, CapConversionsWithinTheSameCampaign) {
   base::RunLoop click_through_run_loop;
   VerifyOnDidConvertAdExpectation(ad, ConversionActionType::kViewThrough,
                                   click_through_run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
   click_through_run_loop.Run();
 
   // A third, genuinely distinct ad event for the same campaign must be
@@ -193,13 +201,15 @@ TEST_F(BraveAdsConversionsTest, CapConversionsWithinTheSameCampaign) {
 
   // Act & Assert
   VerifyOnDidNotConvertAdExpectation();
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
 }
 
 TEST_F(BraveAdsConversionsTest, DoNotConvertTheSameViewedAdEventMoreThanOnce) {
   // Arrange
   const base::test::ScopedFeatureList scoped_feature_list(kConversionsFeature);
+
+  test::MockTokenGenerator(/*count=*/1);
 
   const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
                                   /*use_random_uuids=*/true);
@@ -212,14 +222,14 @@ TEST_F(BraveAdsConversionsTest, DoNotConvertTheSameViewedAdEventMoreThanOnce) {
   base::RunLoop run_loop;
   VerifyOnDidConvertAdExpectation(ad, ConversionActionType::kViewThrough,
                                   run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
   run_loop.Run();
 
   // Act & Assert
   VerifyOnDidNotConvertAdExpectation();
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
 
   base::test::TestFuture<bool, AdEventList> test_future;
   test::GetAll(test_future.GetCallback<bool, const AdEventList&>());
@@ -232,6 +242,8 @@ TEST_F(BraveAdsConversionsTest, DoNotConvertTheSameClickedAdEventMoreThanOnce) {
   // Arrange
   const base::test::ScopedFeatureList scoped_feature_list(kConversionsFeature);
 
+  test::MockTokenGenerator(/*count=*/1);
+
   const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
                                   /*use_random_uuids=*/true);
   test::BuildAndSaveCampaignConversion(ad.campaign_id,
@@ -243,14 +255,14 @@ TEST_F(BraveAdsConversionsTest, DoNotConvertTheSameClickedAdEventMoreThanOnce) {
   base::RunLoop run_loop;
   VerifyOnDidConvertAdExpectation(ad, ConversionActionType::kClickThrough,
                                   run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
   run_loop.Run();
 
   // Act & Assert
   VerifyOnDidNotConvertAdExpectation();
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
 
   base::test::TestFuture<bool, AdEventList> test_future;
   test::GetAll(test_future.GetCallback<bool, const AdEventList&>());
@@ -276,8 +288,8 @@ TEST_F(BraveAdsConversionsTest,
   base::RunLoop run_loop;
   VerifyOnDidConvertAdExpectation(ad, ConversionActionType::kClickThrough,
                                   run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
   run_loop.Run();
 
   // Act & Assert
@@ -285,13 +297,15 @@ TEST_F(BraveAdsConversionsTest,
   // The click already converted, so the preceding viewed ad event must not
   // be allowed to convert as a view-through on a repeat check.
   VerifyOnDidNotConvertAdExpectation();
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
 }
 
 TEST_F(BraveAdsConversionsTest, ConvertClickAfterViewAlreadyConverted) {
   // Arrange
   const base::test::ScopedFeatureList scoped_feature_list(kConversionsFeature);
+
+  test::MockTokenGenerator(/*count=*/2);
 
   const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
                                   /*use_random_uuids=*/true);
@@ -304,8 +318,8 @@ TEST_F(BraveAdsConversionsTest, ConvertClickAfterViewAlreadyConverted) {
   base::RunLoop view_through_run_loop;
   VerifyOnDidConvertAdExpectation(ad, ConversionActionType::kViewThrough,
                                   view_through_run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
   view_through_run_loop.Run();
 
   // A click recorded without advancing the clock shares the view's exact
@@ -316,8 +330,8 @@ TEST_F(BraveAdsConversionsTest, ConvertClickAfterViewAlreadyConverted) {
   base::RunLoop click_through_run_loop;
   VerifyOnDidConvertAdExpectation(ad, ConversionActionType::kClickThrough,
                                   click_through_run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
   click_through_run_loop.Run();
 }
 
@@ -338,8 +352,8 @@ TEST_F(BraveAdsConversionsTest, ConvertViewedAdAfterTheSameAdWasDismissed) {
   base::RunLoop run_loop;
   VerifyOnDidConvertAdExpectation(ad, ConversionActionType::kViewThrough,
                                   run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
   run_loop.Run();
 }
 
@@ -363,8 +377,8 @@ TEST_F(BraveAdsConversionsTest, DoNotConvertNonViewedOrClickedAds) {
 
   // Act & Assert
   VerifyOnDidNotConvertAdExpectation();
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
 }
 
 TEST_F(BraveAdsConversionsTest, DoNotConvertAdIfThereIsNoCampaignConversion) {
@@ -379,8 +393,8 @@ TEST_F(BraveAdsConversionsTest, DoNotConvertAdIfThereIsNoCampaignConversion) {
 
   // Act & Assert
   VerifyOnDidNotConvertAdExpectation();
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
 }
 
 TEST_F(BraveAdsConversionsTest,
@@ -399,8 +413,8 @@ TEST_F(BraveAdsConversionsTest,
 
   // Act & Assert
   VerifyOnDidNotConvertAdExpectation();
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
 }
 
 TEST_F(BraveAdsConversionsTest,
@@ -420,8 +434,8 @@ TEST_F(BraveAdsConversionsTest,
   base::RunLoop run_loop;
   VerifyOnDidConvertAdExpectation(ad_1, ConversionActionType::kViewThrough,
                                   run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
   run_loop.Run();
 
   AdInfo ad_2 = ad_1;
@@ -432,8 +446,8 @@ TEST_F(BraveAdsConversionsTest,
 
   // Act & Assert
   VerifyOnDidNotConvertAdExpectation();
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
 }
 
 TEST_F(BraveAdsConversionsTest, DoNotConvertAdIfUrlPatternDoesNotMatch) {
@@ -451,8 +465,8 @@ TEST_F(BraveAdsConversionsTest, DoNotConvertAdIfUrlPatternDoesNotMatch) {
 
   // Act & Assert
   VerifyOnDidNotConvertAdExpectation();
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
 }
 
 TEST_F(BraveAdsConversionsTest,
@@ -473,8 +487,8 @@ TEST_F(BraveAdsConversionsTest,
   base::RunLoop run_loop;
   VerifyOnDidConvertAdExpectation(ad, ConversionActionType::kViewThrough,
                                   run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
   run_loop.Run();
 }
 
@@ -494,8 +508,8 @@ TEST_F(BraveAdsConversionsTest,
 
   // Act & Assert
   VerifyOnDidNotConvertAdExpectation();
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
 }
 
 TEST_F(BraveAdsConversionsTest,
@@ -518,8 +532,8 @@ TEST_F(BraveAdsConversionsTest,
   base::RunLoop run_loop;
   VerifyOnDidConvertAdExpectation(ad, ConversionActionType::kViewThrough,
                                   run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
   run_loop.Run();
 }
 
@@ -544,14 +558,16 @@ TEST_F(BraveAdsConversionsTest,
 
   // Act & Assert
   VerifyOnDidNotConvertAdExpectation();
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
 }
 
 TEST_F(BraveAdsConversionsTest,
        ConvertTheSameClickedAdEventAgainAfterNavigatingAwayAndBack) {
   // Arrange
   const base::test::ScopedFeatureList scoped_feature_list(kConversionsFeature);
+
+  test::MockTokenGenerator(/*count=*/2);
 
   const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
                                   /*use_random_uuids=*/true);
@@ -564,23 +580,23 @@ TEST_F(BraveAdsConversionsTest,
   base::RunLoop first_run_loop;
   VerifyOnDidConvertAdExpectation(ad, ConversionActionType::kClickThrough,
                                   first_run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
   first_run_loop.Run();
 
   // The tab navigates away from the matching URL pattern, e.g. back to the
   // merchant's home page, then returns to the same page later and completes
   // a genuinely separate purchase without clicking the ad again.
   AdvanceClockBy(base::Days(1));
-  conversions_->MaybeConvert(test::kTabId,
-                             {GURL(test::kMismatchingUrlPattern)});
+  GetConversions().MaybeConvert(test::kTabId,
+                                {GURL(test::kMismatchingUrlPattern)});
 
   // Act & Assert
   base::RunLoop second_run_loop;
   VerifyOnDidConvertAdExpectation(ad, ConversionActionType::kClickThrough,
                                   second_run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
   second_run_loop.Run();
 }
 
@@ -600,8 +616,8 @@ TEST_F(BraveAdsConversionsTest,
   base::RunLoop run_loop;
   VerifyOnDidConvertAdExpectation(ad, ConversionActionType::kClickThrough,
                                   run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
   run_loop.Run();
 
   // The tab refreshes the same matching page without ever navigating away,
@@ -610,13 +626,15 @@ TEST_F(BraveAdsConversionsTest,
 
   // Act & Assert
   VerifyOnDidNotConvertAdExpectation();
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
 }
 
 TEST_F(BraveAdsConversionsTest, ConvertTheSameClickedAdEventInADifferentTab) {
   // Arrange
   const base::test::ScopedFeatureList scoped_feature_list(kConversionsFeature);
+
+  test::MockTokenGenerator(/*count=*/2);
 
   const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
                                   /*use_random_uuids=*/true);
@@ -629,16 +647,16 @@ TEST_F(BraveAdsConversionsTest, ConvertTheSameClickedAdEventInADifferentTab) {
   base::RunLoop first_run_loop;
   VerifyOnDidConvertAdExpectation(ad, ConversionActionType::kClickThrough,
                                   first_run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
   first_run_loop.Run();
 
   // Act & Assert
   base::RunLoop second_run_loop;
   VerifyOnDidConvertAdExpectation(ad, ConversionActionType::kClickThrough,
                                   second_run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kAnotherTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kAnotherTabId,
+                                test::BuildDefaultConversionRedirectChain());
   second_run_loop.Run();
 }
 
@@ -646,6 +664,8 @@ TEST_F(BraveAdsConversionsTest, ConvertTheSameAdEventAgainAfterTabCloses) {
   // Arrange
   const base::test::ScopedFeatureList scoped_feature_list(kConversionsFeature);
 
+  test::MockTokenGenerator(/*count=*/2);
+
   const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
                                   /*use_random_uuids=*/true);
   test::BuildAndSaveCampaignConversion(ad.campaign_id,
@@ -657,8 +677,8 @@ TEST_F(BraveAdsConversionsTest, ConvertTheSameAdEventAgainAfterTabCloses) {
   base::RunLoop first_run_loop;
   VerifyOnDidConvertAdExpectation(ad, ConversionActionType::kClickThrough,
                                   first_run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
   first_run_loop.Run();
 
   ads_client_notifier_.NotifyDidCloseTab(test::kTabId);
@@ -667,8 +687,8 @@ TEST_F(BraveAdsConversionsTest, ConvertTheSameAdEventAgainAfterTabCloses) {
   base::RunLoop second_run_loop;
   VerifyOnDidConvertAdExpectation(ad, ConversionActionType::kClickThrough,
                                   second_run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
   second_run_loop.Run();
 }
 
@@ -677,6 +697,8 @@ TEST_F(BraveAdsConversionsTest,
   // Arrange
   const base::test::ScopedFeatureList scoped_feature_list(kConversionsFeature);
 
+  // The real `Account` reacts to this test's own conversion and needs a token
+  // to confirm it.
   test::MockTokenGenerator(/*count=*/1);
 
   const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
@@ -690,8 +712,9 @@ TEST_F(BraveAdsConversionsTest,
   test::RecordAdEvents(ad, {mojom::ConfirmationType::kServedImpression,
                             mojom::ConfirmationType::kClicked});
 
-  const std::vector<GURL> redirect_chain =
-      test::BuildDefaultConversionRedirectChain();
+  // Unlike conversion matching, order extraction matches only the final
+  // URL, so this must be a single-hop chain, not a first-hop-only one.
+  const std::vector<GURL> redirect_chain = {GURL("https://foo.com/bar")};
   ads_client_notifier_.NotifyTabDidChange(test::kTabId, redirect_chain,
                                           /*is_new_navigation=*/true,
                                           /*is_restoring=*/false,
@@ -700,14 +723,15 @@ TEST_F(BraveAdsConversionsTest,
   base::test::TestFuture<bool, mojom::OrderIdExtractionPatternsInfoPtr, bool,
                          mojom::OrderValueExtractionPatternsInfoPtr>
       order_patterns_test_future;
-  conversions_->MaybeGetOrderPatterns(test::kTabId, redirect_chain.back(),
-                                      /*detected_language=*/std::nullopt,
-                                      order_patterns_test_future.GetCallback());
+  GetConversions().MaybeGetOrderPatterns(
+      test::kTabId, redirect_chain.back(),
+      /*detected_language=*/std::nullopt,
+      order_patterns_test_future.GetCallback());
   ASSERT_TRUE(order_patterns_test_future.Wait());
 
   VerifyOnDidNotConvertAdExpectation();
   EXPECT_CALL(conversions_observer_mock_, OnFailedToConvertAd).Times(0);
-  conversions_->MaybeConvert(test::kTabId, redirect_chain);
+  GetConversions().MaybeConvert(test::kTabId, redirect_chain);
 
   // Drain the campaign conversion/ad event database reads so the ad event
   // is actually deferred, not merely still in flight, before the tab closes.
@@ -724,15 +748,203 @@ TEST_F(BraveAdsConversionsTest,
   // Confirms the order resolving late, after the tab already closed, cannot
   // reconvert what already converted without it.
   EXPECT_CALL(conversions_observer_mock_, OnDidConvertAd).Times(0);
-  ads_client_notifier_.NotifyOrderIdResolved(
-      test::kTabId, redirect_chain.back(), "order-id-123");
+  ads_client_notifier_.NotifyOrderIdResolved(test::kTabId,
+                                             redirect_chain.back(), "order-id");
   ASSERT_TRUE(base::test::RunUntil([this] { return !HasPendingTasks(); }));
+
+  // The recorded conversion event must reflect that no order ID/value was
+  // found, rather than looking the same as one that was never requested.
+  VerifyConversionAdEventOrderFlagsExpectation(/*campaign_id=*/std::nullopt,
+                                               /*has_order_id=*/false,
+                                               /*has_order_value=*/false);
 }
+
+TEST_F(BraveAdsConversionsTest,
+       DoNotAttributeAnotherCampaignsExtractedOrderToConversion) {
+  // Arrange
+  const base::test::ScopedFeatureList scoped_feature_list(kConversionsFeature);
+
+  test::MockTokenGenerator(/*count=*/2);
+
+  const std::vector<GURL> redirect_chain = {GURL("https://foo.com/bar")};
+  ads_client_notifier_.NotifyTabDidChange(test::kTabId, redirect_chain,
+                                          /*is_new_navigation=*/true,
+                                          /*is_restoring=*/false,
+                                          /*is_visible=*/true);
+
+  // Campaign A requests order ID extraction and resolves it on this tab.
+  const AdInfo ad_extracting = test::BuildAd(mojom::AdType::kNotificationAd,
+                                             /*use_random_uuids=*/true);
+  CampaignConversionInfo campaign_conversion_extracting =
+      test::BuildCampaignConversion(ad_extracting.campaign_id,
+                                    test::kMatchingUrlPattern,
+                                    /*observation_window=*/base::Days(30));
+  campaign_conversion_extracting.should_extract_id = true;
+  database::SaveCampaignConversions({campaign_conversion_extracting});
+  test::RecordAdEvents(ad_extracting,
+                       {mojom::ConfirmationType::kServedImpression,
+                        mojom::ConfirmationType::kClicked});
+  ads_client_notifier_.NotifyOrderIdResolved(test::kTabId,
+                                             redirect_chain.back(), "order-id");
+
+  base::RunLoop first_run_loop;
+  EXPECT_CALL(conversions_observer_mock_,
+              OnDidConvertAd(::testing::FieldsAre(
+                  ad_extracting.type, ad_extracting.creative_instance_id,
+                  ad_extracting.creative_set_id, ad_extracting.campaign_id,
+                  ad_extracting.advertiser_id, ad_extracting.segment,
+                  ConversionActionType::kClickThrough,
+                  ExtractedOrderInfo{.id = "order-id"})))
+      .WillOnce(base::test::RunOnceClosure(first_run_loop.QuitClosure()));
+  GetConversions().MaybeConvert(test::kTabId, redirect_chain);
+  first_run_loop.Run();
+
+  // Campaign B matches the same tab and URL but never requested extraction.
+  const AdInfo ad_not_extracting =
+      test::BuildAd(mojom::AdType::kSearchResultAd, /*use_random_uuids=*/true);
+  test::BuildAndSaveCampaignConversion(ad_not_extracting.campaign_id,
+                                       test::kMatchingUrlPattern,
+                                       /*observation_window=*/base::Days(30));
+  test::RecordAdEvents(ad_not_extracting,
+                       {mojom::ConfirmationType::kServedImpression,
+                        mojom::ConfirmationType::kClicked});
+
+  // Act & Assert: campaign B's conversion must not carry campaign A's
+  // extracted order, even though the tab still caches it.
+  base::RunLoop second_run_loop;
+  EXPECT_CALL(
+      conversions_observer_mock_,
+      OnDidConvertAd(::testing::FieldsAre(
+          ad_not_extracting.type, ad_not_extracting.creative_instance_id,
+          ad_not_extracting.creative_set_id, ad_not_extracting.campaign_id,
+          ad_not_extracting.advertiser_id, ad_not_extracting.segment,
+          ConversionActionType::kClickThrough, ExtractedOrderInfo())))
+      .WillOnce(base::test::RunOnceClosure(second_run_loop.QuitClosure()));
+  GetConversions().MaybeConvert(test::kTabId, redirect_chain);
+  second_run_loop.Run();
+}
+
+struct AttributeRequestedOrderFieldsOnlyParamInfo {
+  bool should_extract_id;
+  bool should_extract_value;
+};
+
+class BraveAdsConversionsAttributeRequestedOrderFieldsOnlyTest
+    : public BraveAdsConversionsTest,
+      public ::testing::WithParamInterface<
+          AttributeRequestedOrderFieldsOnlyParamInfo> {};
+
+TEST_P(BraveAdsConversionsAttributeRequestedOrderFieldsOnlyTest,
+       AttributeOnlyTheOrderFieldsThisCampaignRequested) {
+  // Arrange
+  const base::test::ScopedFeatureList scoped_feature_list(kConversionsFeature);
+
+  test::MockTokenGenerator(/*count=*/2);
+
+  const std::vector<GURL> redirect_chain = {GURL("https://foo.com/bar")};
+  ads_client_notifier_.NotifyTabDidChange(test::kTabId, redirect_chain,
+                                          /*is_new_navigation=*/true,
+                                          /*is_restoring=*/false,
+                                          /*is_visible=*/true);
+
+  // Campaign A requests both fields and resolves both on this tab.
+  const AdInfo ad_campaign_a =
+      test::BuildAd(mojom::AdType::kNotificationAd, /*use_random_uuids=*/true);
+  CampaignConversionInfo campaign_conversion_a = test::BuildCampaignConversion(
+      ad_campaign_a.campaign_id, test::kMatchingUrlPattern,
+      /*observation_window=*/base::Days(30));
+  campaign_conversion_a.should_extract_id = true;
+  campaign_conversion_a.should_extract_value = true;
+  database::SaveCampaignConversions({campaign_conversion_a});
+  test::RecordAdEvents(ad_campaign_a,
+                       {mojom::ConfirmationType::kServedImpression,
+                        mojom::ConfirmationType::kClicked});
+  ads_client_notifier_.NotifyOrderIdResolved(test::kTabId,
+                                             redirect_chain.back(), "order-id");
+  ads_client_notifier_.NotifyOrderValueResolved(
+      test::kTabId, redirect_chain.back(), "4.98", "USD");
+
+  base::RunLoop first_run_loop;
+  EXPECT_CALL(conversions_observer_mock_,
+              OnDidConvertAd(::testing::FieldsAre(
+                  ad_campaign_a.type, ad_campaign_a.creative_instance_id,
+                  ad_campaign_a.creative_set_id, ad_campaign_a.campaign_id,
+                  ad_campaign_a.advertiser_id, ad_campaign_a.segment,
+                  ConversionActionType::kClickThrough,
+                  ExtractedOrderInfo{
+                      .id = "order-id", .value = "4.98", .currency = "USD"})))
+      .WillOnce(base::test::RunOnceClosure(first_run_loop.QuitClosure()));
+  GetConversions().MaybeConvert(test::kTabId, redirect_chain);
+  first_run_loop.Run();
+
+  // Campaign B matches the same tab and URL but requests only this case's
+  // own combination of fields, not necessarily what campaign A requested.
+  const AdInfo ad_campaign_b =
+      test::BuildAd(mojom::AdType::kSearchResultAd, /*use_random_uuids=*/true);
+  CampaignConversionInfo campaign_conversion_b = test::BuildCampaignConversion(
+      ad_campaign_b.campaign_id, test::kMatchingUrlPattern,
+      /*observation_window=*/base::Days(30));
+  campaign_conversion_b.should_extract_id = GetParam().should_extract_id;
+  campaign_conversion_b.should_extract_value = GetParam().should_extract_value;
+  database::SaveCampaignConversions({campaign_conversion_b});
+  test::RecordAdEvents(ad_campaign_b,
+                       {mojom::ConfirmationType::kServedImpression,
+                        mojom::ConfirmationType::kClicked});
+
+  ExtractedOrderInfo expected_order;
+  if (GetParam().should_extract_id) {
+    expected_order.id = "order-id";
+  }
+  if (GetParam().should_extract_value) {
+    expected_order.value = "4.98";
+    expected_order.currency = "USD";
+  }
+
+  // Act & Assert: campaign B's conversion only carries the fields it
+  // requested, never campaign A's, even though the tab caches both.
+  base::RunLoop second_run_loop;
+  EXPECT_CALL(conversions_observer_mock_,
+              OnDidConvertAd(::testing::FieldsAre(
+                  ad_campaign_b.type, ad_campaign_b.creative_instance_id,
+                  ad_campaign_b.creative_set_id, ad_campaign_b.campaign_id,
+                  ad_campaign_b.advertiser_id, ad_campaign_b.segment,
+                  ConversionActionType::kClickThrough, expected_order)))
+      .WillOnce(base::test::RunOnceClosure(second_run_loop.QuitClosure()));
+  GetConversions().MaybeConvert(test::kTabId, redirect_chain);
+  second_run_loop.Run();
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    ,
+    BraveAdsConversionsAttributeRequestedOrderFieldsOnlyTest,
+    ::testing::Values(
+        AttributeRequestedOrderFieldsOnlyParamInfo{
+            .should_extract_id = false,
+            .should_extract_value = false},
+        AttributeRequestedOrderFieldsOnlyParamInfo{
+            .should_extract_id = true,
+            .should_extract_value = false},
+        AttributeRequestedOrderFieldsOnlyParamInfo{
+            .should_extract_id = false,
+            .should_extract_value = true},
+        AttributeRequestedOrderFieldsOnlyParamInfo{
+            .should_extract_id = true,
+            .should_extract_value = true}),
+    [](const ::testing::TestParamInfo<
+        AttributeRequestedOrderFieldsOnlyParamInfo>& test_param_info) {
+      return base::StrCat(
+          {test_param_info.param.should_extract_id ? "ExtractId_"
+                                                   : "DoNotExtractId_",
+           test_param_info.param.should_extract_value ? "ExtractValue"
+                                                      : "DoNotExtractValue"});
+    });
 
 TEST_F(BraveAdsConversionsTest,
        ConvertTheSameClickedAdEventAgainAfterNavigatingToADifferentCampaign) {
   // Arrange
   const base::test::ScopedFeatureList scoped_feature_list(kConversionsFeature);
+
+  test::MockTokenGenerator(/*count=*/3);
 
   const AdInfo ad_1 = test::BuildAd(mojom::AdType::kNotificationAd,
                                     /*use_random_uuids=*/true);
@@ -753,21 +965,21 @@ TEST_F(BraveAdsConversionsTest,
   base::RunLoop first_run_loop;
   VerifyOnDidConvertAdExpectation(ad_1, ConversionActionType::kClickThrough,
                                   first_run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId, {GURL("https://foo.com/bar")});
+  GetConversions().MaybeConvert(test::kTabId, {GURL("https://foo.com/bar")});
   first_run_loop.Run();
 
   base::RunLoop second_run_loop;
   VerifyOnDidConvertAdExpectation(ad_2, ConversionActionType::kClickThrough,
                                   second_run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId,
-                             {GURL("https://qux.com/quux/corge")});
+  GetConversions().MaybeConvert(test::kTabId,
+                                {GURL("https://qux.com/quux/corge")});
   second_run_loop.Run();
 
   // Act & Assert
   base::RunLoop third_run_loop;
   VerifyOnDidConvertAdExpectation(ad_1, ConversionActionType::kClickThrough,
                                   third_run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId, {GURL("https://foo.com/bar")});
+  GetConversions().MaybeConvert(test::kTabId, {GURL("https://foo.com/bar")});
   third_run_loop.Run();
 }
 
@@ -790,17 +1002,17 @@ TEST_F(
   base::RunLoop run_loop;
   VerifyOnDidConvertAdExpectation(ad, ConversionActionType::kViewThrough,
                                   run_loop.QuitClosure());
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
   run_loop.Run();
 
-  conversions_->MaybeConvert(test::kTabId,
-                             {GURL(test::kMismatchingUrlPattern)});
+  GetConversions().MaybeConvert(test::kTabId,
+                                {GURL(test::kMismatchingUrlPattern)});
 
   // Act & Assert
   VerifyOnDidNotConvertAdExpectation();
-  conversions_->MaybeConvert(test::kTabId,
-                             test::BuildDefaultConversionRedirectChain());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
 }
 
 TEST_F(BraveAdsConversionsTest,
@@ -817,17 +1029,17 @@ TEST_F(BraveAdsConversionsTest,
   base::test::TestFuture<bool, mojom::OrderIdExtractionPatternsInfoPtr, bool,
                          mojom::OrderValueExtractionPatternsInfoPtr>
       test_future;
-  conversions_->MaybeGetOrderPatterns(test::kTabId, redirect_chain.back(),
-                                      /*detected_language=*/std::nullopt,
-                                      test_future.GetCallback());
+  GetConversions().MaybeGetOrderPatterns(test::kTabId, redirect_chain.back(),
+                                         /*detected_language=*/std::nullopt,
+                                         test_future.GetCallback());
   const auto [should_extract_id, id_patterns, should_extract_value,
               value_patterns] = test_future.Take();
 
   // Assert
   EXPECT_FALSE(should_extract_id);
-  EXPECT_TRUE(id_patterns->regexes.empty());
+  EXPECT_THAT(id_patterns->regexes, ::testing::IsEmpty());
   EXPECT_FALSE(should_extract_value);
-  EXPECT_TRUE(value_patterns->currency_regexes.empty());
+  EXPECT_THAT(value_patterns->currency_regexes, ::testing::IsEmpty());
 }
 
 TEST_F(BraveAdsConversionsTest,
@@ -850,34 +1062,34 @@ TEST_F(BraveAdsConversionsTest,
   base::test::TestFuture<bool, mojom::OrderIdExtractionPatternsInfoPtr, bool,
                          mojom::OrderValueExtractionPatternsInfoPtr>
       test_future;
-  conversions_->MaybeGetOrderPatterns(test::kTabId, redirect_chain.back(),
-                                      /*detected_language=*/std::nullopt,
-                                      test_future.GetCallback());
+  GetConversions().MaybeGetOrderPatterns(test::kTabId, redirect_chain.back(),
+                                         /*detected_language=*/std::nullopt,
+                                         test_future.GetCallback());
   const auto [should_extract_id, id_patterns, should_extract_value,
               value_patterns] = test_future.Take();
 
   // Assert
   EXPECT_FALSE(should_extract_id);
-  EXPECT_TRUE(id_patterns->regexes.empty());
+  EXPECT_THAT(id_patterns->regexes, ::testing::IsEmpty());
   EXPECT_FALSE(should_extract_value);
-  EXPECT_TRUE(value_patterns->currency_regexes.empty());
+  EXPECT_THAT(value_patterns->currency_regexes, ::testing::IsEmpty());
 }
 
-TEST_F(BraveAdsConversionsTest,
-       ResolveOrderPatternsUsingDefaultsIfResourceNotLoaded) {
+TEST_F(BraveAdsConversionsTest, ResolveEmptyOrderPatternsIfResourceNotLoaded) {
   // Arrange
   const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
                                   /*use_random_uuids=*/false);
-  CampaignConversionInfo campaign_conversion = test::BuildCampaignConversion(
-      ad.campaign_id, test::kAnotherMatchingUrlPattern,
-      /*observation_window=*/base::Days(3));
+  CampaignConversionInfo campaign_conversion =
+      test::BuildCampaignConversion(ad.campaign_id, test::kMatchingUrlPattern,
+                                    /*observation_window=*/base::Days(3));
   campaign_conversion.should_extract_id = true;
   campaign_conversion.should_extract_value = true;
   database::SaveCampaignConversions({campaign_conversion});
   test::RecordAdEvent(ad, mojom::ConfirmationType::kViewedImpression);
 
-  const std::vector<GURL> redirect_chain =
-      test::BuildDefaultConversionRedirectChain();
+  // Unlike conversion matching, order extraction matches only the final
+  // URL, so this must be a single-hop chain, not a first-hop-only one.
+  const std::vector<GURL> redirect_chain = {GURL("https://foo.com/bar")};
   ads_client_notifier_.NotifyTabDidChange(test::kTabId, redirect_chain,
                                           /*is_new_navigation=*/true,
                                           /*is_restoring=*/false,
@@ -887,17 +1099,19 @@ TEST_F(BraveAdsConversionsTest,
   base::test::TestFuture<bool, mojom::OrderIdExtractionPatternsInfoPtr, bool,
                          mojom::OrderValueExtractionPatternsInfoPtr>
       test_future;
-  conversions_->MaybeGetOrderPatterns(test::kTabId, redirect_chain.back(),
-                                      /*detected_language=*/std::nullopt,
-                                      test_future.GetCallback());
+  GetConversions().MaybeGetOrderPatterns(test::kTabId, redirect_chain.back(),
+                                         /*detected_language=*/std::nullopt,
+                                         test_future.GetCallback());
   const auto [should_extract_id, id_patterns, should_extract_value,
               value_patterns] = test_future.Take();
 
   // Assert
+  // Extraction stays inert until a valid resource loads, even though the
+  // campaign itself requests both fields.
   EXPECT_TRUE(should_extract_id);
-  EXPECT_TRUE(id_patterns->regexes.empty());
+  EXPECT_THAT(id_patterns->regexes, ::testing::IsEmpty());
   EXPECT_TRUE(should_extract_value);
-  EXPECT_TRUE(value_patterns->currency_regexes.empty());
+  EXPECT_THAT(value_patterns->currency_regexes, ::testing::IsEmpty());
 }
 
 TEST_F(BraveAdsConversionsTest,
@@ -907,16 +1121,17 @@ TEST_F(BraveAdsConversionsTest,
 
   const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
                                   /*use_random_uuids=*/true);
-  CampaignConversionInfo campaign_conversion = test::BuildCampaignConversion(
-      ad.campaign_id, test::kAnotherMatchingUrlPattern,
-      /*observation_window=*/base::Days(3));
+  CampaignConversionInfo campaign_conversion =
+      test::BuildCampaignConversion(ad.campaign_id, test::kMatchingUrlPattern,
+                                    /*observation_window=*/base::Days(3));
   campaign_conversion.should_extract_id = true;
   database::SaveCampaignConversions({campaign_conversion});
   test::RecordAdEvents(ad, {mojom::ConfirmationType::kServedImpression,
                             mojom::ConfirmationType::kViewedImpression});
 
-  const std::vector<GURL> redirect_chain =
-      test::BuildDefaultConversionRedirectChain();
+  // Unlike conversion matching, order extraction matches only the final
+  // URL, so this must be a single-hop chain, not a first-hop-only one.
+  const std::vector<GURL> redirect_chain = {GURL("https://foo.com/bar")};
   ads_client_notifier_.NotifyTabDidChange(test::kTabId, redirect_chain,
                                           /*is_new_navigation=*/true,
                                           /*is_restoring=*/false,
@@ -925,14 +1140,14 @@ TEST_F(BraveAdsConversionsTest,
   base::test::TestFuture<bool, mojom::OrderIdExtractionPatternsInfoPtr, bool,
                          mojom::OrderValueExtractionPatternsInfoPtr>
       get_order_patterns_test_future;
-  conversions_->MaybeGetOrderPatterns(
+  GetConversions().MaybeGetOrderPatterns(
       test::kTabId, redirect_chain.back(), /*detected_language=*/std::nullopt,
       get_order_patterns_test_future.GetCallback());
   ASSERT_TRUE(std::get<0>(get_order_patterns_test_future.Take()));
 
   // Act & Assert
   VerifyOnDidNotConvertAdExpectation();
-  conversions_->MaybeConvert(test::kTabId, redirect_chain);
+  GetConversions().MaybeConvert(test::kTabId, redirect_chain);
 
   // The ad event itself is not recorded until order extraction resolves, so
   // there is nothing externally observable to wait on here beforehand.
@@ -943,11 +1158,98 @@ TEST_F(BraveAdsConversionsTest,
       OnDidConvertAd(/*conversion=*/::testing::FieldsAre(
           ad.type, ad.creative_instance_id, ad.creative_set_id, ad.campaign_id,
           ad.advertiser_id, ad.segment, ConversionActionType::kViewThrough,
-          ExtractedOrderInfo{.id = "order-id-123"})))
+          ExtractedOrderInfo{.id = "order-id"})))
       .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
-  ads_client_notifier_.NotifyOrderIdResolved(
-      test::kTabId, redirect_chain.back(), "order-id-123");
+  ads_client_notifier_.NotifyOrderIdResolved(test::kTabId,
+                                             redirect_chain.back(), "order-id");
   run_loop.Run();
+
+  // The recorded conversion event must persist that an order ID was found,
+  // not just report it on this one notification.
+  VerifyConversionAdEventOrderFlagsExpectation(/*campaign_id=*/std::nullopt,
+                                               /*has_order_id=*/true,
+                                               /*has_order_value=*/false);
+}
+
+TEST_F(BraveAdsConversionsTest,
+       ConvertsDeferredConversionAsSoonAsItsOwnRequestedFieldResolves) {
+  // Arrange
+  test::MockTokenGenerator(/*count=*/1);
+
+  const AdInfo ad_1 = test::BuildAd(mojom::AdType::kNotificationAd,
+                                    /*use_random_uuids=*/true);
+  CampaignConversionInfo campaign_conversion_1 =
+      test::BuildCampaignConversion(ad_1.campaign_id, test::kMatchingUrlPattern,
+                                    /*observation_window=*/base::Days(3));
+  campaign_conversion_1.should_extract_id = true;
+  database::SaveCampaignConversions({campaign_conversion_1});
+  test::RecordAdEvents(ad_1, {mojom::ConfirmationType::kServedImpression,
+                              mojom::ConfirmationType::kViewedImpression});
+
+  const AdInfo ad_2 = test::BuildAd(mojom::AdType::kNotificationAd,
+                                    /*use_random_uuids=*/true);
+  CampaignConversionInfo campaign_conversion_2 =
+      test::BuildCampaignConversion(ad_2.campaign_id, test::kMatchingUrlPattern,
+                                    /*observation_window=*/base::Days(3));
+  campaign_conversion_2.should_extract_value = true;
+  database::SaveCampaignConversions({campaign_conversion_2});
+  test::RecordAdEvents(ad_2, {mojom::ConfirmationType::kServedImpression,
+                              mojom::ConfirmationType::kViewedImpression});
+
+  // Unlike conversion matching, order extraction matches only the final
+  // URL, so this must be a single-hop chain, not a first-hop-only one.
+  const std::vector<GURL> redirect_chain = {GURL("https://foo.com/bar")};
+  ads_client_notifier_.NotifyTabDidChange(test::kTabId, redirect_chain,
+                                          /*is_new_navigation=*/true,
+                                          /*is_restoring=*/false,
+                                          /*is_visible=*/true);
+
+  base::test::TestFuture<bool, mojom::OrderIdExtractionPatternsInfoPtr, bool,
+                         mojom::OrderValueExtractionPatternsInfoPtr>
+      get_order_patterns_test_future;
+  GetConversions().MaybeGetOrderPatterns(
+      test::kTabId, redirect_chain.back(), /*detected_language=*/std::nullopt,
+      get_order_patterns_test_future.GetCallback());
+  const auto [should_extract_id, id_patterns, should_extract_value,
+              value_patterns] = get_order_patterns_test_future.Take();
+  ASSERT_TRUE(should_extract_id);
+  ASSERT_TRUE(should_extract_value);
+
+  VerifyOnDidNotConvertAdExpectation();
+  GetConversions().MaybeConvert(test::kTabId, redirect_chain);
+  ASSERT_TRUE(base::test::RunUntil([this] { return !HasPendingTasks(); }));
+
+  // Act
+
+  // Only the order ID resolves; the order value stays pending for
+  // `ad_2`'s own deferred conversion.
+  base::RunLoop run_loop;
+  EXPECT_CALL(conversions_observer_mock_,
+              OnDidConvertAd(/*conversion=*/::testing::FieldsAre(
+                  ad_1.type, ad_1.creative_instance_id, ad_1.creative_set_id,
+                  ad_1.campaign_id, ad_1.advertiser_id, ad_1.segment,
+                  ConversionActionType::kViewThrough,
+                  ExtractedOrderInfo{.id = "order-id"})))
+      .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
+  ads_client_notifier_.NotifyOrderIdResolved(test::kTabId,
+                                             redirect_chain.back(), "order-id");
+  run_loop.Run();
+
+  // Assert
+
+  // `ad_1` only ever asked for the order ID, so it must not wait on the
+  // still-pending order value that a different campaign requested.
+  base::test::TestFuture<bool, AdEventList> get_all_test_future;
+  test::GetAll(get_all_test_future.GetCallback<bool, const AdEventList&>());
+  const auto [success, ad_events] = get_all_test_future.Take();
+  ASSERT_TRUE(success);
+  EXPECT_EQ(1,
+            std::ranges::count(ad_events, mojom::ConfirmationType::kConversion,
+                               &AdEventInfo::confirmation_type));
+
+  VerifyConversionAdEventOrderFlagsExpectation(ad_1.campaign_id,
+                                               /*has_order_id=*/true,
+                                               /*has_order_value=*/false);
 }
 
 TEST_F(BraveAdsConversionsTest,
@@ -974,13 +1276,13 @@ TEST_F(BraveAdsConversionsTest,
   base::test::TestFuture<bool, mojom::OrderIdExtractionPatternsInfoPtr, bool,
                          mojom::OrderValueExtractionPatternsInfoPtr>
       get_order_patterns_test_future;
-  conversions_->MaybeGetOrderPatterns(
+  GetConversions().MaybeGetOrderPatterns(
       test::kTabId, first_page_url, /*detected_language=*/std::nullopt,
       get_order_patterns_test_future.GetCallback());
   ASSERT_TRUE(std::get<0>(get_order_patterns_test_future.Take()));
 
   VerifyOnDidNotConvertAdExpectation();
-  conversions_->MaybeConvert(test::kTabId, {first_page_url});
+  GetConversions().MaybeConvert(test::kTabId, {first_page_url});
 
   // Act: resolving the first page's order id flushes the deferred
   // conversion, which must capture it synchronously, not after the record.
@@ -1036,13 +1338,13 @@ TEST_F(BraveAdsConversionsTest,
   base::test::TestFuture<bool, mojom::OrderIdExtractionPatternsInfoPtr, bool,
                          mojom::OrderValueExtractionPatternsInfoPtr>
       get_order_patterns_test_future;
-  conversions_->MaybeGetOrderPatterns(
+  GetConversions().MaybeGetOrderPatterns(
       test::kTabId, redirect_chain.back(), /*detected_language=*/std::nullopt,
       get_order_patterns_test_future.GetCallback());
   ASSERT_TRUE(std::get<0>(get_order_patterns_test_future.Take()));
 
   VerifyOnDidNotConvertAdExpectation();
-  conversions_->MaybeConvert(test::kTabId, redirect_chain);
+  GetConversions().MaybeConvert(test::kTabId, redirect_chain);
 
   // Act & Assert
 
@@ -1086,13 +1388,13 @@ TEST_F(
   base::test::TestFuture<bool, mojom::OrderIdExtractionPatternsInfoPtr, bool,
                          mojom::OrderValueExtractionPatternsInfoPtr>
       get_order_patterns_test_future;
-  conversions_->MaybeGetOrderPatterns(
+  GetConversions().MaybeGetOrderPatterns(
       test::kTabId, redirect_chain.back(), /*detected_language=*/std::nullopt,
       get_order_patterns_test_future.GetCallback());
   ASSERT_TRUE(std::get<0>(get_order_patterns_test_future.Take()));
 
   VerifyOnDidNotConvertAdExpectation();
-  conversions_->MaybeConvert(test::kTabId, redirect_chain);
+  GetConversions().MaybeConvert(test::kTabId, redirect_chain);
 
   // Drain the campaign conversion/ad event database reads so the ad event
   // is deferred before the other tab's extraction is abandoned.
