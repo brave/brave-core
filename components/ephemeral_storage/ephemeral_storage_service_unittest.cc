@@ -635,6 +635,9 @@ TEST_F(EphemeralStorageServiceForgetFirstPartyTest,
       url, url, ContentSettingsType::BRAVE_REMEMBER_1P_STORAGE,
       CONTENT_SETTING_BLOCK);
 
+  EXPECT_CALL(*mock_delegate_, GetCleanupOnStartupUrls())
+      .WillRepeatedly(
+          []() -> std::optional<base::ListValue> { return std::nullopt; });
   EXPECT_CALL(*mock_delegate_, GetAutoShredMode(GURL("http://localhost:9000")))
       .Times(2)
       .WillRepeatedly(testing::Return(std::nullopt));
@@ -1424,8 +1427,8 @@ TEST_F(EphemeralStorageServiceAutoShredForgetFirstPartyTest,
   const GURL url("https://a.com");
   const auto storage_partition_config =
       content::StoragePartitionConfig::CreateDefault(browser_context());
-  const TLDEphemeralAreaKey key(std::string(url.host()),
-                                storage_partition_config);
+  const auto key =
+      TLDEphemeralAreaKey::CreateForURL(url, storage_partition_config);
 
   for (const auto& test_case : kTestCases) {
     SCOPED_TRACE(testing::Message() << test_case.name);
@@ -1463,10 +1466,10 @@ TEST_F(EphemeralStorageServiceAutoShredForgetFirstPartyTest,
   const GURL delegate_url("https://b.com");
   const auto storage_partition_config =
       content::StoragePartitionConfig::CreateDefault(browser_context());
-  const TLDEphemeralAreaKey pref_key(std::string(pref_url.host()),
-                                     storage_partition_config);
-  const TLDEphemeralAreaKey delegate_key(std::string(delegate_url.host()),
-                                         storage_partition_config);
+  const auto pref_key =
+      TLDEphemeralAreaKey::CreateForURL(pref_url, storage_partition_config);
+  const auto delegate_key =
+      TLDEphemeralAreaKey::CreateForURL(delegate_url, storage_partition_config);
 
   prefs()->SetList(kFirstPartyStorageOriginsToCleanup,
                    base::ListValue().Append(pref_url.spec()));

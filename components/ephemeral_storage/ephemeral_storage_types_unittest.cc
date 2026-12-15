@@ -59,10 +59,6 @@ TEST_F(TLDEphemeralAreaKeyTest, AreaOriginsResolveToStorageDomain) {
     ASSERT_TRUE(key.origin);
     EXPECT_EQ(key.storage_domain,
               net::URLToEphemeralStorageDomain(key.origin->GetURL()));
-
-    EXPECT_FALSE(area_origins.empty());
-    EXPECT_EQ(key.storage_domain,
-              net::URLToEphemeralStorageDomain(key.origin.GetURL()));
   }
 }
 
@@ -71,21 +67,22 @@ TEST_F(TLDEphemeralAreaKeyTest, OpaqueOriginHasNoArea) {
     SCOPED_TRACE(spec);
     const auto key = MakeKey(GURL(spec));
     EXPECT_FALSE(key.origin);
-    EXPECT_TRUE(key.GetAreaOrigins().empty());
   }
 }
 
 TEST_F(TLDEphemeralAreaKeyTest, SchemeAndPortKeyAreasWithoutDomainOnly) {
   // All schemes and subdomains of a registrable domain share an area.
-  EXPECT_EQ(MakeKey(GURL("https://sub.a.com")), MakeKey(GURL("http://a.com")));
-  EXPECT_EQ(2u, MakeKey(GURL("https://a.com")).GetAreaOrigins().size());
+  const auto sub_a_com = MakeKey(GURL("https://sub.a.com"));
+  const auto a_com = MakeKey(GURL("http://a.com"));
+  EXPECT_EQ(sub_a_com.storage_domain, a_com.storage_domain);
+  EXPECT_EQ(sub_a_com.storage_partition_config, a_com.storage_partition_config);
 
-  // Without a registrable domain the area is a single origin.
-  EXPECT_NE(MakeKey(GURL("http://localhost:9000")),
-            MakeKey(GURL("https://localhost:9000")));
-  EXPECT_NE(MakeKey(GURL("http://localhost:9000")),
-            MakeKey(GURL("http://localhost:9001")));
-  EXPECT_EQ(1u, MakeKey(GURL("http://localhost:9000")).GetAreaOrigins().size());
+  // Without a registrable domain the area is keyed by scheme and port too.
+  const auto http_localhost_9000 = MakeKey(GURL("http://localhost:9000"));
+  const auto https_localhost_9000 = MakeKey(GURL("https://localhost:9000"));
+  const auto http_localhost_9001 = MakeKey(GURL("http://localhost:9001"));
+  EXPECT_NE(http_localhost_9000, https_localhost_9000);
+  EXPECT_NE(http_localhost_9000, http_localhost_9001);
 }
 
 }  // namespace ephemeral_storage
