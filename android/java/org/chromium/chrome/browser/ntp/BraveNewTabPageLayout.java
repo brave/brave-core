@@ -505,6 +505,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                                 mActivity,
                                 profile,
                                 UserPrefs.get(profile),
+                                getTab(),
                                 this,
                                 Glide.with(mActivity),
                                 mNewsItemsFeedCard,
@@ -1390,6 +1391,7 @@ public class BraveNewTabPageLayout extends NewTabPageLayout
                             this,
                             UserPrefs.get(mProfile),
                             BraveRewardsHelper::isRewardsEnabled,
+                            getTab(),
                             NewTabTakeoverDisclosureTooltip::new,
                             this::runWhenRecyclerViewSettles,
                             mShouldAutoDisplayNewTabTakeoverDisclosureTooltip);

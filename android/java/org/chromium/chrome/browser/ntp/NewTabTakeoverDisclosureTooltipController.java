@@ -14,8 +14,9 @@ import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.preferences.BravePref;
-import org.chromium.chrome.browser.util.TabUtils;
+import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.components.prefs.PrefService;
+import org.chromium.content_public.browser.LoadUrlParams;
 
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
@@ -34,6 +35,7 @@ class NewTabTakeoverDisclosureTooltipController {
     }
 
     private final View mRootView;
+    private final Tab mTab;
     private final PrefService mPrefService;
     private final BooleanSupplier mIsRewardsEnabled;
     private final TooltipFactory mTooltipFactory;
@@ -52,7 +54,7 @@ class NewTabTakeoverDisclosureTooltipController {
                 public void onLearnMoreClicked(NewTabTakeoverDisclosureTooltip tooltip) {
                     dismiss();
                     suppressAutoDisplay();
-                    TabUtils.openUrlInSameTab(NewTabTakeoverDisclosureTooltip.LEARN_MORE_URL);
+                    mTab.loadUrl(new LoadUrlParams(NewTabTakeoverDisclosureTooltip.LEARN_MORE_URL));
                 }
 
                 @Override
@@ -69,10 +71,12 @@ class NewTabTakeoverDisclosureTooltipController {
             View rootView,
             PrefService prefService,
             BooleanSupplier isRewardsEnabled,
+            Tab tab,
             TooltipFactory tooltipFactory,
             Consumer<Runnable> runWhenDisclosureLabelSettles,
             boolean shouldAutoDisplay) {
         mRootView = rootView;
+        mTab = tab;
         mPrefService = prefService;
         mIsRewardsEnabled = isRewardsEnabled;
         mTooltipFactory = tooltipFactory;

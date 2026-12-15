@@ -8,11 +8,13 @@ package org.chromium.chrome.browser.toolbar.bottom;
 import static org.chromium.build.NullUtil.assertNonNull;
 
 import android.content.Context;
+import android.view.ContextThemeWrapper;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.view.View.OnLongClickListener;
 import android.view.ViewGroup;
 import android.view.ViewStub;
+import android.widget.PopupMenu;
 
 import androidx.core.content.ContextCompat;
 
@@ -43,13 +45,15 @@ import org.chromium.chrome.browser.compositor.layouts.LayoutManagerImpl;
 import org.chromium.chrome.browser.homepage.HomepageManager;
 import org.chromium.chrome.browser.layouts.LayoutStateProvider;
 import org.chromium.chrome.browser.layouts.LayoutType;
+import org.chromium.chrome.browser.night_mode.GlobalNightModeStateProviderHolder;
+import org.chromium.chrome.browser.tab.TabLaunchType;
 import org.chromium.chrome.browser.tabmodel.IncognitoStateProvider;
+import org.chromium.chrome.browser.tabmodel.TabModel;
 import org.chromium.chrome.browser.tabmodel.TabModelSelector;
 import org.chromium.chrome.browser.theme.ThemeColorProvider;
 import org.chromium.chrome.browser.toolbar.LocationBarModel;
 import org.chromium.chrome.browser.toolbar.home_button.HomeButton;
 import org.chromium.chrome.browser.ui.appmenu.AppMenuButtonHelper;
-import org.chromium.chrome.browser.util.TabUtils;
 import org.chromium.components.omnibox.OmniboxFocusReason;
 
 /**
@@ -91,6 +95,7 @@ class BottomToolbarCoordinator implements View.OnLongClickListener {
     private final HomepageManager mHomepageManager;
     private final BookmarkManagerOpener mBookmarkManagerOpener;
     private boolean mIsInTabSwitcherMode;
+    private @Nullable TabModelSelector mTabModelSelector;
 
     private final Context mContext = ContextUtils.getApplicationContext();
 
@@ -171,6 +176,8 @@ class BottomToolbarCoordinator implements View.OnLongClickListener {
             IncognitoStateProvider incognitoStateProvider,
             ViewGroup topToolbarRoot,
             Runnable closeAllTabsAction) {
+        mTabModelSelector = tabModelSelector;
+
         final OnClickListener closeTabsClickListener =
                 v -> {
                     final boolean isIncognito = incognitoStateProvider.isIncognitoSelected();
@@ -377,7 +384,7 @@ class BottomToolbarCoordinator implements View.OnLongClickListener {
         if (v == mHomeButton) {
             // It is currently a new tab button when homepage is disabled.
             if (!mHomepageManager.isHomepageEnabled()) {
-                TabUtils.showTabPopupMenu(mContext, v);
+                showTabPopupMenu(v);
                 return true;
             }
 
@@ -386,11 +393,38 @@ class BottomToolbarCoordinator implements View.OnLongClickListener {
                     v, mBookmarkModelSupplier, mLocationBarModel, mBookmarkManagerOpener);
             return true;
         } else if (v == mNewTabButton) {
-            TabUtils.showTabPopupMenu(mContext, v);
+            showTabPopupMenu(v);
             return true;
         }
 
         return false;
+    }
+
+    private void showTabPopupMenu(View anchor) {
+        TabModelSelector selector = assertNonNull(mTabModelSelector);
+        Context context =
+                new ContextThemeWrapper(
+                        anchor.getContext(),
+                        GlobalNightModeStateProviderHolder.getInstance().isInNightMode()
+                                ? R.style.NewTabPopupMenuDark
+                                : R.style.NewTabPopupMenuLight);
+        PopupMenu popup = new PopupMenu(context, anchor);
+        popup.getMenuInflater().inflate(R.menu.new_tab_menu, popup.getMenu());
+        popup.getMenu()
+                .findItem(R.id.new_tab_menu_id)
+                .setVisible(!selector.isIncognitoBrandedModelSelected());
+        popup.setOnMenuItemClickListener(
+                item -> {
+                    int id = item.getItemId();
+                    if (id != R.id.new_tab_menu_id && id != R.id.new_incognito_tab_menu_id) {
+                        return false;
+                    }
+                    TabModel model = selector.getModel(id == R.id.new_incognito_tab_menu_id);
+                    model.commitAllTabClosures();
+                    model.getTabCreator().launchNtp(TabLaunchType.FROM_CHROME_UI);
+                    return true;
+                });
+        popup.show();
     }
 
     public void updateHomeButtonState() {

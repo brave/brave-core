@@ -7,13 +7,15 @@
 
 #include "base/android/jni_android.h"
 #include "base/android/jni_string.h"
-#include "brave/build/android/jni_headers/TabUtils_jni.h"
+#include "chrome/android/chrome_jni_headers/BraveRewardsNativeWorker_jni.h"
+#include "content/public/browser/web_contents.h"
 
 namespace brave_rewards {
 
-void OpenURLForRewardsPage(const std::string& url) {
-  Java_TabUtils_openURLWithBraveActivity(
-      base::android::AttachCurrentThread(),
+void OpenURLForRewardsPage(content::WebContents& web_contents,
+                           const std::string& url) {
+  Java_BraveRewardsNativeWorker_openURL(
+      base::android::AttachCurrentThread(), web_contents.GetJavaWebContents(),
       base::android::ConvertUTF8ToJavaString(
           base::android::AttachCurrentThread(), url));
 }

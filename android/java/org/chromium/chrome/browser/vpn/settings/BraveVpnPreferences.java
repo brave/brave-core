@@ -32,15 +32,16 @@ import org.chromium.base.supplier.SettableMonotonicObservableSupplier;
 import org.chromium.base.task.PostTask;
 import org.chromium.base.task.TaskTraits;
 import org.chromium.chrome.R;
+import org.chromium.chrome.browser.IntentHandler;
 import org.chromium.chrome.browser.InternetConnection;
 import org.chromium.chrome.browser.billing.InAppPurchaseWrapper;
 import org.chromium.chrome.browser.billing.LinkSubscriptionUtils;
 import org.chromium.chrome.browser.billing.PurchaseModel;
 import org.chromium.chrome.browser.customtabs.CustomTabActivity;
+import org.chromium.chrome.browser.document.ChromeLauncherActivity;
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.settings.BravePreferenceFragment;
 import org.chromium.chrome.browser.util.LiveDataUtil;
-import org.chromium.chrome.browser.util.TabUtils;
 import org.chromium.chrome.browser.vpn.BraveVpnNativeWorker;
 import org.chromium.chrome.browser.vpn.BraveVpnObserver;
 import org.chromium.chrome.browser.vpn.models.BraveVpnPrefModel;
@@ -215,9 +216,20 @@ public class BraveVpnPreferences extends BravePreferenceFragment implements Brav
                 new Preference.OnPreferenceClickListener() {
                     @Override
                     public boolean onPreferenceClick(Preference preference) {
-                        TabUtils.openURLWithBraveActivity(
-                                LinkSubscriptionUtils.getBraveAccountLinkUrl(
-                                        InAppPurchaseWrapper.SubscriptionProduct.VPN));
+                        Intent intent =
+                                new Intent(
+                                        Intent.ACTION_VIEW,
+                                        Uri.parse(
+                                                LinkSubscriptionUtils.getBraveAccountLinkUrl(
+                                                        InAppPurchaseWrapper.SubscriptionProduct
+                                                                .VPN)));
+                        intent.putExtra(
+                                IntentHandler.EXTRA_TAB_OPEN_TYPE,
+                                IntentHandler.TabOpenType.REUSE_URL_MATCHING_TAB_ELSE_NEW_TAB);
+                        intent.setClass(requireActivity(), ChromeLauncherActivity.class);
+                        intent.addFlags(
+                                Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                        IntentHandler.startActivityForTrustedIntent(requireActivity(), intent);
                         return true;
                     }
                 });

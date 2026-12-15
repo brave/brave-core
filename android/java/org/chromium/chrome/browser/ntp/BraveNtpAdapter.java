@@ -56,8 +56,8 @@ import org.chromium.chrome.browser.preferences.BravePref;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.settings.BackgroundImagesPreferences;
+import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.util.BraveTouchUtils;
-import org.chromium.chrome.browser.util.TabUtils;
 import org.chromium.components.browser_ui.widget.BrowserUiListMenuUtils;
 import org.chromium.components.browser_ui.widget.ListItemBuilder;
 import org.chromium.components.prefs.PrefService;
@@ -79,6 +79,7 @@ public class BraveNtpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     private final Activity mActivity;
     private final Profile mProfile;
     private final PrefService mPrefService;
+    private final Tab mTab;
     private final RequestManager mGlide;
     private BraveNewsController mBraveNewsController;
     private final View mMvTilesContainerLayout;
@@ -141,6 +142,7 @@ public class BraveNtpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             Activity activity,
             Profile profile,
             PrefService prefService,
+            Tab tab,
             OnBraveNtpListener onBraveNtpListener,
             RequestManager glide,
             CopyOnWriteArrayList<FeedItemsCard> newsItems,
@@ -160,6 +162,7 @@ public class BraveNtpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
         mActivity = activity;
         mProfile = profile;
         mPrefService = prefService;
+        mTab = tab;
         mOnBraveNtpListener = onBraveNtpListener;
         mGlide = glide;
         mNewsItems = newsItems;
@@ -244,7 +247,7 @@ public class BraveNtpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             recapBannerViewHolder.mBannerLayout.setLayoutParams(layoutParams);
             recapBannerViewHolder.mBannerLayout.setOnClickListener(
                     view -> {
-                        TabUtils.openUrlInSameTab(BRAVE_RECAP_URL);
+                        mTab.loadUrl(new LoadUrlParams(BRAVE_RECAP_URL));
                     });
 
             mStatsHeight = NTPImageUtil.getViewHeight(recapBannerViewHolder.itemView) + margin;
@@ -327,8 +330,9 @@ public class BraveNtpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                         imageCreditViewHolder.mCreditTv.setOnClickListener(
                                 view -> {
                                     if (backgroundImage.getImageCredit() != null) {
-                                        TabUtils.openUrlInSameTab(
-                                                backgroundImage.getImageCredit().getUrl());
+                                        mTab.loadUrl(
+                                                new LoadUrlParams(
+                                                        backgroundImage.getImageCredit().getUrl()));
                                     }
                                 });
                     }
@@ -435,7 +439,7 @@ public class BraveNtpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
 
             newsOptinViewHolder.mOptinLearnMore.setOnClickListener(
                     view -> {
-                        TabUtils.openUrlInSameTab(BraveConstants.BRAVE_NEWS_LEARN_MORE_URL);
+                        mTab.loadUrl(new LoadUrlParams(BraveConstants.BRAVE_NEWS_LEARN_MORE_URL));
                     });
 
             newsOptinViewHolder.mOptinButton.setOnClickListener(
@@ -812,7 +816,7 @@ public class BraveNtpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                             if (id == R.id.ntp_stats_menu_privacy_report) {
                                 mOnBraveNtpListener.checkForBraveStats();
                             } else if (id == R.id.ntp_stats_menu_launch_recap) {
-                                TabUtils.openUrlInSameTab(BRAVE_RECAP_URL);
+                                mTab.loadUrl(new LoadUrlParams(BRAVE_RECAP_URL));
                             } else if (id == R.id.ntp_stats_menu_hide) {
                                 ChromeSharedPreferences.getInstance()
                                         .writeBoolean(

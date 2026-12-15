@@ -7,6 +7,7 @@ package org.chromium.chrome.browser.ntp;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -35,6 +36,7 @@ import org.chromium.base.test.BaseRobolectricTestRunner;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.brave_news.models.FeedItemsCard;
 import org.chromium.chrome.browser.preferences.BravePref;
+import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.components.prefs.PrefService;
 
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -71,6 +73,7 @@ public class BraveNtpAdapterNewTabTakeoverDisclosureTest {
                         mActivity,
                         /* profile= */ null,
                         mPrefService,
+                        mock(Tab.class),
                         mOnBraveNtpListener,
                         /* glide= */ null,
                         new CopyOnWriteArrayList<FeedItemsCard>(),

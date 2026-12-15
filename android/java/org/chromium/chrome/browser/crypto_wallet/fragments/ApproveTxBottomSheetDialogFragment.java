@@ -56,7 +56,8 @@ import org.chromium.chrome.browser.crypto_wallet.util.SolanaTransactionsGasHelpe
 import org.chromium.chrome.browser.crypto_wallet.util.TokenUtils;
 import org.chromium.chrome.browser.crypto_wallet.util.TransactionUtils;
 import org.chromium.chrome.browser.crypto_wallet.util.Utils;
-import org.chromium.chrome.browser.util.TabUtils;
+import org.chromium.chrome.browser.tab.TabLaunchType;
+import org.chromium.chrome.browser.tabmodel.document.ChromeAsyncTabLauncher;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -161,8 +162,11 @@ public class ApproveTxBottomSheetDialogFragment extends WalletBottomSheetDialogF
                             requireContext(),
                             R.string.brave_wallet_confirm_transaction_account_creation_fee,
                             (v) -> {
-                                TabUtils.openUrlInNewTab(false, Utils.BRAVE_SUPPORT_URL);
-                                TabUtils.bringChromeTabbedActivityToTheTop(getActivity());
+                                new ChromeAsyncTabLauncher(
+                                                /* incognito= */ false, requireActivity())
+                                        .launchUrl(
+                                                Utils.BRAVE_SUPPORT_URL,
+                                                TabLaunchType.FROM_CHROME_UI);
                             });
             associatedSplTokenInfo.setMovementMethod(LinkMovementMethod.getInstance());
             associatedSplTokenInfo.setText(associatedSPLTokenAccountInfo);
