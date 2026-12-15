@@ -81,8 +81,7 @@ class AdsTabHelper final :
   void ResetExtractedOrder();
   void DiscardExtractedOrder();
   void MaybeNotifyOrderExtractionHasResolved();
-  void MaybeNotifyOrderExtractionWillNotResolve(
-      content::NavigationHandle* navigation_handle);
+  void MaybeNotifyOrderExtractionWillNotResolve();
 
   void MaybeNotifyBrowserDidBecomeActive();
   void MaybeNotifyBrowserDidResignActive();

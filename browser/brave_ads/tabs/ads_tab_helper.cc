@@ -247,38 +247,11 @@ void AdsTabHelper::MaybeNotifyOrderExtractionHasResolved() {
   }
 }
 
-void AdsTabHelper::NotifyOrderExtractionHasResolved(
-    const GURL& order_extraction_url) {
-  if (ads_service_) {
-    // Not moved; the next response's duplicate-notification check still
-    // needs these as the previous campaign set.
-    ads_service_->NotifyOrderExtractionHasResolved(
-        /*tab_id=*/session_id_.id(), order_extraction_url,
-        id_extraction_campaign_ids_, value_extraction_campaign_ids_,
-        should_extract_id_, std::move(extracted_order_id_),
-        should_extract_value_, std::move(extracted_order_value_),
-        std::move(extracted_order_currency_));
-  }
-  order_extraction_has_resolved_ = true;
-}
-
-bool AdsTabHelper::ShouldExtractOrder() const {
-  return should_extract_id_ || should_extract_value_;
-}
-
-void AdsTabHelper::MaybeNotifyOrderExtractionWillNotResolve(
-    content::NavigationHandle* navigation_handle) {
+void AdsTabHelper::MaybeNotifyOrderExtractionWillNotResolve() {
   // Mutually exclusive with `MaybeNotifyOrderExtractionHasResolved`, and
   // whichever applies is for the page being left, not the one navigated to.
   if (order_extraction_has_resolved_ || redirect_chain_.empty() ||
       ShouldExtractOrder()) {
-    return;
-  }
-
-  // A same-document re-commit of the page being left is not a departure
-  // from it, e.g. a page's own `history.replaceState` on load.
-  if (navigation_handle->IsSameDocument() &&
-      navigation_handle->GetURL() == redirect_chain_.back()) {
     return;
   }
 
@@ -616,6 +589,25 @@ void AdsTabHelper::FetchOrderCallback(
   ResetExtractedOrder();
 }
 
+void AdsTabHelper::NotifyOrderExtractionHasResolved(
+    const GURL& order_extraction_url) {
+  if (ads_service_) {
+    // Not moved; the next response's duplicate-notification check still
+    // needs these as the previous campaign set.
+    ads_service_->NotifyOrderExtractionHasResolved(
+        /*tab_id=*/session_id_.id(), order_extraction_url,
+        id_extraction_campaign_ids_, value_extraction_campaign_ids_,
+        should_extract_id_, std::move(extracted_order_id_),
+        should_extract_value_, std::move(extracted_order_value_),
+        std::move(extracted_order_currency_));
+  }
+  order_extraction_has_resolved_ = true;
+}
+
+bool AdsTabHelper::ShouldExtractOrder() const {
+  return should_extract_id_ || should_extract_value_;
+}
+
 bool AdsTabHelper::MaybeRetryFetchingOrder() {
   if (order_fetch_retry_count_ >= kOrderFetchMaxRetries.Get()) {
     return false;
@@ -760,13 +752,19 @@ void AdsTabHelper::DidFinishNavigation(
     return;
   }
 
-  // For the page being left; deferred until commit so an uncommitted
-  // navigation never discards a still-pending extraction for that page.
-  MaybeNotifyOrderExtractionHasResolved();
+  // A same-document re-commit of the page being left is not a departure from
+  // it, e.g. a page's own `history.replaceState` on load.
+  if (!navigation_handle->IsSameDocument() || redirect_chain_.empty() ||
+      navigation_handle->GetURL() != redirect_chain_.back()) {
+    // For the page being left; deferred until commit so an uncommitted
+    // navigation never discards a still-pending extraction for that page.
+    MaybeNotifyOrderExtractionHasResolved();
 
-  // Its own guard makes this mutually exclusive with
-  // `MaybeNotifyOrderExtractionHasResolved`, which also runs at tab close.
-  MaybeNotifyOrderExtractionWillNotResolve(navigation_handle);
+    // Its own guard makes this mutually exclusive with
+    // `MaybeNotifyOrderExtractionHasResolved`, which also runs at tab close.
+    MaybeNotifyOrderExtractionWillNotResolve();
+  }
+
   ResetNavigationState();
 
   redirect_chain_ = navigation_handle->GetRedirectChain();

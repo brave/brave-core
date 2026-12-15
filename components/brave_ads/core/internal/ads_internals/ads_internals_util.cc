@@ -13,6 +13,7 @@
 #include <utility>
 
 #include "base/barrier_closure.h"
+#include "base/containers/flat_map.h"
 #include "base/containers/flat_set.h"
 #include "base/containers/map_util.h"
 #include "base/functional/bind.h"
@@ -32,6 +33,7 @@
 #include "brave/components/brave_ads/core/internal/diagnostics/diagnostic_manager.h"
 #include "brave/components/brave_ads/core/internal/prefs/pref_util.h"
 #include "brave/components/brave_ads/core/internal/segments/segment_constants.h"
+#include "brave/components/brave_ads/core/internal/tabs/extracted_order_info.h"
 #include "brave/components/brave_ads/core/internal/tabs/tab_info.h"
 #include "brave/components/brave_ads/core/internal/tabs/tab_manager.h"
 #include "brave/components/brave_ads/core/internal/user_engagement/ad_events/ad_events_database_table.h"
@@ -112,8 +114,8 @@ void SetExtractedOrderField(
   dict.Set(key, extracted_value ? *extracted_value : "");
 }
 
-// Lists each matching campaign alongside which order fields it
-// requested.
+// Lists each matching campaign, which order fields it requested, and what
+// was extracted for it.
 base::ListValue BuildMatchingCampaignConversions(
     const std::vector<MatchingCampaignConversionInfo>&
         matching_campaign_conversions,

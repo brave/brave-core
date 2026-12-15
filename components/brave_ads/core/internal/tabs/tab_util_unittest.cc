@@ -125,4 +125,16 @@ TEST(BraveAdsTabUtilTest,
       /*new_redirect_chain=*/{GURL("https://basicattentiontoken.org")}));
 }
 
+TEST(BraveAdsTabUtilTest, DoesNotClearExtractedOrderForTabThatDoesNotExist) {
+  // Arrange
+  const TabInfo tab(/*id=*/1, /*is_visible=*/true,
+                    /*redirect_chain=*/{GURL("https://brave.com/checkout")},
+                    /*is_playing_media=*/false);
+
+  // Act & Assert
+  EXPECT_FALSE(ShouldClearExtractedOrder(
+      /*does_exist=*/false, tab,
+      /*new_redirect_chain=*/{GURL("https://basicattentiontoken.org")}));
+}
+
 }  // namespace brave_ads

@@ -1170,12 +1170,12 @@ IN_PROC_BROWSER_TEST_F(
 
   // Confirms the task runner has pumped enough for the discarded patterns to
   // have run and replied, had the staleness guard not caught them first.
-  base::RunLoop run_loop;
+  base::test::TestFuture<void> test_future;
   EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
-      .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
+      .WillOnce([&test_future] { test_future.SetValue(); });
   NavigateToRelativeURL(kSinglePageApplicationWebpage,
                         /*has_user_gesture=*/true);
-  run_loop.Run();
+  EXPECT_TRUE(test_future.Wait());
 }
 
 IN_PROC_BROWSER_TEST_F(
@@ -1521,8 +1521,8 @@ IN_PROC_BROWSER_TEST_F(
                         /*has_user_gesture=*/true);
   ASSERT_TRUE(first_page_callback);
 
-  // Act & Assert: `DidStartNavigation` fires for a same-document navigation
-  // too, so leaving this page this way invalidates the same as any other.
+  // Act & Assert: a same-document navigation that commits a different URL
+  // leaves this page, so it invalidates the same as any other navigation.
   base::test::TestFuture<void> notified_test_future;
   EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionWillNotResolve(TabId()))
       .WillOnce([&notified_test_future] { notified_test_future.SetValue(); });
@@ -1610,6 +1610,59 @@ IN_PROC_BROWSER_TEST_F(
 
 IN_PROC_BROWSER_TEST_F(
     BraveAdsTabHelperTest,
+    DoesNotNotifyOrderExtractionHasResolvedOnASelfCommitWhileFetchInFlight) {
+  // Arrange: a selector matching real text on the page dispatches a genuine
+  // extraction request to the renderer rather than retrying.
+  mojom::OrderExtractionSelectorInfoPtr mojom_selector =
+      mojom::OrderExtractionSelectorInfo::New();
+  mojom_selector->selector = "h1";
+  MaybeGetOrderPatternsCallback first_page_callback;
+  EXPECT_CALL(
+      GetAdsServiceMock(),
+      MaybeGetOrderPatterns(
+          TabId(),
+          RedirectChainExpectation(kMultiPageApplicationWebpage).back(),
+          /*detected_language=*/::testing::_, /*callback=*/::testing::_))
+      .WillOnce([&first_page_callback](
+                    /*tab_id=*/int32_t, /*url=*/const GURL&,
+                    /*detected_language=*/std::optional<std::string>,
+                    MaybeGetOrderPatternsCallback callback) {
+        first_page_callback = std::move(callback);
+      });
+  NavigateToRelativeURL(kMultiPageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  ASSERT_TRUE(first_page_callback);
+
+  // Act
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionHasResolved).Times(0);
+
+  // The re-request the self-commit triggers is the sync point, and it runs
+  // after the notifications, so a premature flush would already have fired.
+  base::test::TestFuture<void> requested_test_future;
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .WillOnce([&requested_test_future] { requested_test_future.SetValue(); });
+
+  mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->should_extract_id = true;
+  mojom_order_extraction_patterns->id =
+      mojom::OrderIdExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->id->selectors.push_back(
+      std::move(mojom_selector));
+  // Rewrites the URL immediately, before the dispatched fetch's reply can
+  // arrive, so it is the self-commit itself under test.
+  std::move(first_page_callback)
+      .Run(std::move(mojom_order_extraction_patterns));
+  ASSERT_TRUE(ExecuteJavaScript("history.replaceState({}, '', location.href);",
+                                /*has_user_gesture=*/true));
+
+  // Assert
+  EXPECT_TRUE(requested_test_future.Wait());
+  ::testing::Mock::VerifyAndClearExpectations(&GetAdsServiceMock());
+}
+
+IN_PROC_BROWSER_TEST_F(
+    BraveAdsTabHelperTest,
     NotifiesOrderExtractionHasResolvedWithWhateverFoundWhenNavigatingBackWhileFetchInFlight) {
   // Arrange
   // Reach a second, distinct page first, so going back from it is a genuine
@@ -1682,12 +1735,12 @@ IN_PROC_BROWSER_TEST_F(
   // genuine navigation is required to re-trigger extraction at all; the
   // browser's own forward button is session-history navigation, same as
   // back, and would not call `MaybeGetOrderPatterns` to confirm against.
-  base::RunLoop run_loop;
+  base::test::TestFuture<void> test_future;
   EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
-      .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
+      .WillOnce([&test_future] { test_future.SetValue(); });
   NavigateToRelativeURL(kSinglePageApplicationWebpage,
                         /*has_user_gesture=*/true);
-  run_loop.Run();
+  EXPECT_TRUE(test_future.Wait());
 }
 
 IN_PROC_BROWSER_TEST_F(
