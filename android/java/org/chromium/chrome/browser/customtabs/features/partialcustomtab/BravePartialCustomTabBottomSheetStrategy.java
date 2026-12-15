@@ -12,7 +12,6 @@ import org.chromium.chrome.browser.fullscreen.FullscreenManager;
 import org.chromium.chrome.browser.lifecycle.ActivityLifecycleDispatcher;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.components.browser_ui.widget.TouchEventProvider;
-import org.chromium.content_public.browser.NavigationController;
 import org.chromium.content_public.browser.NavigationEntry;
 import org.chromium.content_public.browser.WebContents;
 import org.chromium.ui.base.PageTransition;
@@ -60,9 +59,8 @@ public class BravePartialCustomTabBottomSheetStrategy extends PartialCustomTabBo
         }
         WebContents webContents = tab.getWebContents();
         if (webContents == null) return;
-        NavigationController controller = webContents.getNavigationController();
-        NavigationEntry entry = controller.getEntryAtIndex(controller.getLastCommittedEntryIndex());
-        GURL url = webContents.getLastCommittedUrl();
+        NavigationEntry entry = webContents.getNavigationController().getVisibleEntry();
+        GURL url = tab.getUrl();
         if (url.getScheme().equals("chrome-untrusted")
                 && url.getHost().equals("chat")
                 && entry != null
