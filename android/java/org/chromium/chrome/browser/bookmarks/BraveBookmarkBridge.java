@@ -24,7 +24,6 @@ import org.chromium.base.ThreadUtils;
 import org.chromium.base.task.PostTask;
 import org.chromium.base.task.TaskTraits;
 import org.chromium.chrome.browser.profiles.Profile;
-import org.chromium.chrome.browser.tabmodel.TabModelSelectorSupplier;
 import org.chromium.ui.base.WindowAndroid;
 
 import java.io.File;
@@ -57,9 +56,7 @@ class BraveBookmarkBridge extends BookmarkBridge {
                                             (AppCompatActivity) mWindowAndroid.getContext().get(),
                                             true,
                                             isSuccess,
-                                            null,
-                                            TabModelSelectorSupplier.getCurrentTabFrom(
-                                                    mWindowAndroid));
+                                            null);
                                 }
                             });
         }
@@ -145,8 +142,7 @@ class BraveBookmarkBridge extends BookmarkBridge {
                                         (AppCompatActivity) mWindowAndroid.getContext().get(),
                                         false,
                                         isSuccess,
-                                        mExportFilePath,
-                                        /* tabToReload= */ null);
+                                        mExportFilePath);
                             }
                         });
     }

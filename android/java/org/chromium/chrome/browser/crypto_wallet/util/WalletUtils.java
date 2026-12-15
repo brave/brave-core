@@ -93,6 +93,8 @@ public class WalletUtils {
     /**
      * Opens a web Wallet tab.
      *
+     * @param sourceActivity the activity that starts the browser intent bringing the Wallet tab to
+     *     the front.
      * @param forceNewTab when {@code true} it closes all Wallet tabs starting with {@link
      *     BraveActivity#BRAVE_WALLET_BASE_URL} before opening a new tab. Otherwise, it tries to
      *     refresh an old tab whose URL starts with @link BraveActivity#BRAVE_WALLET_BASE_URL}.
