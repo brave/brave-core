@@ -50,8 +50,11 @@ def to_tf(v):
 
 
 def run_node(op, ins, a):
-    x = to_tf(ins[0]) if ins and op not in ("Constant", "MatMulInteger",
-                                            "DequantizeLinear") else None
+    x = (
+        to_tf(ins[0])
+        if ins and op not in ("Constant", "MatMulInteger", "DequantizeLinear")
+        else None
+    )
     if op == "Constant":
         return numpy_helper.to_array(a["value"])
     if op == "DynamicQuantizeLinear":
@@ -75,11 +78,21 @@ def run_node(op, ins, a):
             return tf.square(x)
         if op == "Div" and x.dtype == tf.int32:
             return tf.math.floordiv(x, y)
-        return {"Add": tf.add, "Sub": tf.subtract, "Mul": tf.multiply,
-                "Div": tf.divide, "Pow": tf.pow}[op](x, y)
+        return {
+            "Add": tf.add,
+            "Sub": tf.subtract,
+            "Mul": tf.multiply,
+            "Div": tf.divide,
+            "Pow": tf.pow,
+        }[op](x, y)
     if op in ("Sqrt", "Relu", "Sigmoid", "Sin", "Cos"):
-        return {"Sqrt": tf.sqrt, "Relu": tf.nn.relu, "Sigmoid": tf.sigmoid,
-                "Sin": tf.sin, "Cos": tf.cos}[op](x)
+        return {
+            "Sqrt": tf.sqrt,
+            "Relu": tf.nn.relu,
+            "Sigmoid": tf.sigmoid,
+            "Sin": tf.sin,
+            "Cos": tf.cos,
+        }[op](x)
     if op == "Softmax":
         return tf.nn.softmax(x, axis=a.get("axis", -1))
     if op == "MatMul":
@@ -100,8 +113,9 @@ def run_node(op, ins, a):
         shape = ins[1]
         if const(shape) and (shape == 0).any():  # 0 copies the input dim.
             dims = tf.shape(x)
-            shape = tf.stack([dims[i] if d == 0 else int(d)
-                              for i, d in enumerate(shape)])
+            shape = tf.stack(
+                [dims[i] if d == 0 else int(d) for i, d in enumerate(shape)]
+            )
         return tf.reshape(x, to_tf(shape))
     if op == "Transpose":
         return tf.transpose(x, a["perm"])
@@ -125,8 +139,9 @@ def run_graph(graph, feeds, outputs, runs=lambda index: True):
             continue
         a = {i.name: onnx.helper.get_attribute_value(i) for i in node.attribute}
         out = run_node(node.op_type, [env[i] for i in node.input], a)
-        for name, value in zip(node.output,
-                               out if isinstance(out, tuple) else (out,)):
+        for name, value in zip(
+            node.output, out if isinstance(out, tuple) else (out,)
+        ):
             env[name] = value
     return [env[o] for o in outputs]
 
@@ -149,9 +164,11 @@ def step_invariant(graph, sources):
     boundary = []
     for index, node in enumerate(graph.node):
         if index not in nodes:
-            boundary += [i for i in node.input
-                         if i in known and i not in constant and
-                         i not in boundary]
+            boundary += [
+                i
+                for i in node.input
+                if i in known and i not in constant and i not in boundary
+            ]
     return nodes, constant_nodes, boundary
 
 
@@ -165,13 +182,16 @@ def spec(value_info, name=None):
         # One step of state: the SSRU cell, or the position. The decoder reads
         # the sum of the position steps, so one step works.
         shape[2] = 1
-    dtype = tf.float32 if value_info.type.tensor_type.elem_type == 1 else tf.int32
+    dtype = (
+        tf.float32 if value_info.type.tensor_type.elem_type == 1 else tf.int32
+    )
     return tf.TensorSpec(shape, dtype, name or value_info.name)
 
 
 def write_tflite(function, path):
     converter = tf.lite.TFLiteConverter.from_concrete_functions(
-        [function.get_concrete_function()], function)
+        [function.get_concrete_function()], function
+    )
     converter.optimizations = [tf.lite.Optimize.DEFAULT]
     path.write_bytes(converter.convert())
     print("wrote", path)
@@ -187,7 +207,9 @@ def convert_encoder(onnx_path, out_path):
     @tf.function(input_signature=[spec(i) for i in inputs], autograph=False)
     def encoder(*args):
         feeds = {i.name: a for i, a in zip(inputs, args)}
-        return [to_tf(v) for v in run_graph(graph, feeds, ["last_hidden_state"])]
+        return [
+            to_tf(v) for v in run_graph(graph, feeds, ["last_hidden_state"])
+        ]
 
     write_tflite(encoder, out_path)
 
@@ -208,8 +230,10 @@ def convert_decoder(onnx_path, out_dir):
     outputs = [o.name for o in graph.output]
     # brave_translate_kit.cc relies on this order.
     assert list(inputs) == ["input_ids", *sources, *states, "use_cache_branch"]
-    assert outputs == ["logits", *[s.replace("past_key_values", "present")
-                                   for s in states]]
+    assert outputs == [
+        "logits",
+        *[s.replace("past_key_values", "present") for s in states],
+    ]
     # The alignment: the last layer's attention over the source, head 0,
     # which Marian trains for that (guided alignment).
     alignment = [n.output[0] for n in graph.node if n.op_type == "Softmax"][-1]
@@ -217,11 +241,16 @@ def convert_decoder(onnx_path, out_dir):
     nodes, constant_nodes, boundary = step_invariant(graph, sources)
     constants = {}  # Step-invariant but constant, filled when tracing.
 
-    @tf.function(input_signature=[spec(inputs[n]) for n in sources],
-                 autograph=False)
+    @tf.function(
+        input_signature=[spec(inputs[n]) for n in sources], autograph=False
+    )
     def init(*args):
-        values = run_graph(graph, dict(zip(sources, args)), boundary,
-                           lambda index: index in nodes | constant_nodes)
+        values = run_graph(
+            graph,
+            dict(zip(sources, args)),
+            boundary,
+            lambda index: index in nodes | constant_nodes,
+        )
         out = []
         for name, value in zip(boundary, values):
             if const(value):
@@ -234,18 +263,31 @@ def convert_decoder(onnx_path, out_dir):
     passed = [n for n in boundary if n not in constants]
     traced = init.get_concrete_function().structured_outputs
     names = ["input_ids", *passed, *states]
-    signature = [spec(inputs["input_ids"]),
-                 *[tf.TensorSpec(t.shape, t.dtype, f"init_{i}")
-                   for i, t in enumerate(traced)],
-                 *[spec(inputs[n]) for n in states]]
+    signature = [
+        spec(inputs["input_ids"]),
+        *[
+            tf.TensorSpec(t.shape, t.dtype, f"init_{i}")
+            for i, t in enumerate(traced)
+        ],
+        *[spec(inputs[n]) for n in states],
+    ]
 
     @tf.function(input_signature=signature, autograph=False)
     def decoder(*args):
-        feeds = {"use_cache_branch": np.array([True]), **constants,
-                 **dict(zip(names, args))}
-        values = [to_tf(v) for v in run_graph(
-            graph, feeds, outputs + [alignment],
-            lambda index: index not in nodes)]
+        feeds = {
+            "use_cache_branch": np.array([True]),
+            **constants,
+            **dict(zip(names, args)),
+        }
+        values = [
+            to_tf(v)
+            for v in run_graph(
+                graph,
+                feeds,
+                outputs + [alignment],
+                lambda index: index not in nodes,
+            )
+        ]
         # [1, heads, 1, source] -> [1, source]
         return values[:-1] + [values[-1][0, 0]]
 
@@ -259,12 +301,18 @@ def main():
     for direction in sys.argv[2:] or DIRECTIONS:
         src = pack / direction / "onnx"
         src.mkdir(parents=True, exist_ok=True)
-        for name in ("encoder_model.int8.onnx", "decoder_model_merged.int8.onnx",
-                     "source.spm", "target.spm"):
+        for name in (
+            "encoder_model.int8.onnx",
+            "decoder_model_merged.int8.onnx",
+            "source.spm",
+            "target.spm",
+        ):
             if (src / name).exists():  # From an interrupted run.
                 continue
-            url = (f"https://huggingface.co/{MODELS_REPO}/resolve/"
-                   f"{MODELS_REVISION}/{direction}/{name}")
+            url = (
+                f"https://huggingface.co/{MODELS_REPO}/resolve/"
+                f"{MODELS_REVISION}/{direction}/{name}"
+            )
             with urllib.request.urlopen(url, timeout=600) as response:
                 data = response.read()
             (src / name).write_bytes(data)

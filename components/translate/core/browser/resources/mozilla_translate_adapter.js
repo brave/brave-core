@@ -13,8 +13,6 @@
 // translate.js waits for completion. Pages with nothing to translate send no
 // request, so report done after this long anyway.
 const kFinishFallbackMs = 3000
-// Translator.create() may wait for a language pack download indefinitely.
-const kLocalBackendTimeoutMs = 2000
 
 // Remote backend: securityOrigin + /translate_a/t.
 const kRemotePath = '/translate_a/t'
@@ -233,29 +231,22 @@ const localBackend = {
   },
 }
 
-// The on-device backend if it translates the pair, else the remote one.
-// create() fails if Translator is not exposed (the TranslationAPI feature),
-// or the pair has no language pack.
+// On-device only when the pack is already installed. create() runs in this
+// turn so a click can start a download, and that download keeps going when
+// this page uses the remote backend.
 async function pickBackend(sourceLanguage, targetLanguage) {
-  try {
-    localBackend.translator = await Promise.race([
-      Translator.create({ sourceLanguage, targetLanguage }),
-      new Promise((resolve, reject) =>
-        setTimeout(() => reject(new Error('Timeout')), kLocalBackendTimeoutMs),
-      ),
-    ])
-    return localBackend
-  } catch (error) {
-    // translate_script.cc sets kOnDeviceTranslationOnly.
-    if (kOnDeviceTranslationOnly) {
-      console.error('Brave translate: on-device translation failed:', error)
-      throw error
-    }
-    // E.g. NotAllowedError: Chromium hides packs for languages outside the
-    // browser languages, and then create() needs a user gesture.
-    console.warn('Brave translate: no on-device translation:', error)
+  if (typeof Translator === 'undefined') {
     return remoteBackend
   }
+  const options = { sourceLanguage, targetLanguage }
+  const created = Translator.create(options).catch((error) => {
+    console.warn('Brave translate: no on-device translation:', error)
+  })
+  if ((await Translator.availability(options)) !== 'available') {
+    return remoteBackend
+  }
+  localBackend.translator = await created
+  return localBackend.translator ? localBackend : remoteBackend
 }
 
 let backend = remoteBackend
@@ -406,13 +397,13 @@ function TranslateService(options) {
           onProgress(100, true, 0)
         }
       }
-      setTimeout(finish, kFinishFallbackMs)
       excludedSelector = excludedSelectorFor(sourceLang)
       const newPort = () => createPort(sourceLang, targetLang, finish)
       // The Mozilla script reads the throttle when it starts, so pick first.
       pickBackend(sourceLang, targetLang).then(
         (picked) => {
           backend = picked
+          setTimeout(finish, kFinishFallbackMs)
           translationsDocument = new TranslationsDocument(
             document,
             sourceLang,

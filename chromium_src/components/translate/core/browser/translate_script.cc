@@ -5,7 +5,6 @@
 
 #include "components/translate/core/browser/translate_script.h"
 
-#include "base/command_line.h"
 #include "base/functional/callback.h"
 #include "base/strings/strcat.h"
 #include "base/strings/to_string.h"
@@ -65,14 +64,8 @@ void TranslateScript::Request(RequestCallback callback,
     fetcher_ =
         std::make_unique<TranslateURLFetcherImpl>(net::HttpRequestHeaders());
     const auto& bundle = ui::ResourceBundle::GetSharedInstance();
-    // With a TranslateKit library given (on_device_translation's
-    // kTranslateKitBinaryPath), translate on device only.
-    const bool on_device_only =
-        base::CommandLine::ForCurrentProcess()->HasSwitch(
-            "translate-kit-binary-path");
     const std::string script = base::StrCat(
-        {"(() => {'use strict';\nconst kOnDeviceTranslationOnly = ",
-         base::ToString(on_device_only), ";\n",
+        {"(() => {'use strict';\n",
          bundle.LoadDataResourceString(IDR_MOZILLA_TRANSLATIONS_DOCUMENT_JS),
          bundle.LoadDataResourceString(IDR_MOZILLA_TRANSLATE_ADAPTER_JS),
          "\n})();"});
