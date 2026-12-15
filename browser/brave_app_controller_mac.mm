@@ -9,6 +9,7 @@
 #import <objc/runtime.h>
 
 #include "base/check.h"
+#include "base/time/time.h"
 #include "brave/app/brave_command_ids.h"
 #include "brave/browser/brave_browser_features.h"
 #include "brave/browser/ui/browser_commands.h"
@@ -80,6 +81,7 @@ class TorPrefObserver : public BooleanPrefMember {
 @interface AppController (Brave)
 // Expose methods in chrome/..app_controller_mac.mm
 - (BOOL)canOpenNewBrowser;
+- (void)commandDispatch:(id)sender eventTime:(base::TimeTicks)eventTime;
 - (void)commandDispatchUsingKeyModifiers:(id)sender;
 @end
 
@@ -119,7 +121,8 @@ void BraveRestoreProfileMenu() {
   return [super canOpenNewBrowser];
 }
 
-- (void)commandDispatch:(id)sender {
+// `-commandDispatch:` and `-commandFromDock:` both reach this one.
+- (void)commandDispatch:(id)sender eventTime:(base::TimeTicks)eventTime {
   if (BraveOriginStartupView::IsShowing()) {
     // Allow Quit through so the user can exit from the startup dialog.
     if ([sender tag] == IDC_EXIT) {
@@ -127,7 +130,7 @@ void BraveRestoreProfileMenu() {
     }
     return;
   }
-  [super commandDispatch:sender];
+  [super commandDispatch:sender eventTime:eventTime];
 }
 
 - (void)commandDispatchUsingKeyModifiers:(id)sender {
@@ -342,7 +345,9 @@ void BraveRestoreProfileMenu() {
   return [super validateUserInterfaceItem:item];
 }
 
-- (void)executeCommand:(id)sender withProfile:(Profile*)profile {
+- (void)executeCommand:(id)sender
+           withProfile:(Profile*)profile
+             eventTime:(base::TimeTicks)eventTime {
   if (!profile) {
     // Couldn't load the Profile. RunInSafeProfileHelper will show the
     // ProfilePicker instead.
@@ -367,7 +372,7 @@ void BraveRestoreProfileMenu() {
   }
 #endif  // BUILDFLAG(ENABLE_TOR)
 
-  [super executeCommand:sender withProfile:profile];
+  [super executeCommand:sender withProfile:profile eventTime:eventTime];
 }
 
 - (NSMenu*)applicationDockMenu:(NSApplication*)sender {
