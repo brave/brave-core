@@ -1,0 +1,13 @@
+diff --git a/services/network/network_service_network_delegate.cc b/services/network/network_service_network_delegate.cc
+index e9fa46157e819d30df8cc1459fc2bf3405f7b428..21dc8b3d6d79e2426ca1f386ac8a80cd46cd4105 100644
+--- a/services/network/network_service_network_delegate.cc
++++ b/services/network/network_service_network_delegate.cc
+@@ -88,6 +88,8 @@ int NetworkServiceNetworkDelegate::OnBeforeURLRequest(
+     net::URLRequest* request,
+     net::CompletionOnceCallback callback,
+     GURL* new_url) {
++  MaybeDisableDeviceBoundSessionForEphemeralStorage(
++      request, network_context_->cookie_manager()->cookie_settings());
+   DCHECK(request);
+ 
+   auto* const loader = URLLoader::ForRequest(*request);
