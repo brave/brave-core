@@ -369,9 +369,17 @@ IN_PROC_BROWSER_TEST_F(VerticalTabStripBrowserTest, WindowTitle) {
 #if !BUILDFLAG(IS_LINUX)
   // TODO(sko) For now, we can't hide window title bar entirely on Linux.
   // We're using a minimum height for it.
-  EXPECT_EQ(0,
+#if BUILDFLAG(IS_WIN)
+  // Restored windows reserve the 1px top border outline so that it doesn't
+  // cover the toolbar.
+  ASSERT_FALSE(browser_view()->GetWidget()->IsMaximized());
+  constexpr int kExpectedTopInset = 1;
+#else
+  constexpr int kExpectedTopInset = 0;
+#endif  // BUILDFLAG(IS_WIN)
+  EXPECT_EQ(kExpectedTopInset,
             browser_non_client_frame_view()->GetTopInset(/*restored=*/false));
-#endif
+#endif  // !BUILDFLAG(IS_LINUX)
   EXPECT_FALSE(IsWindowTitleViewVisible());
 
   if constexpr (kWindowTitleVisibleByDefault) {
