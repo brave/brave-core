@@ -57,7 +57,9 @@ substitutions:
       Forgetful Browsing (ephemeral storage) cleanup, so it isn't
       (re)created.
     add_before_line:
-      line: 'private static ScopedStorageBatch createStorageBatch(@Nullable Profile profile) {'
+      line:
+        'private static ScopedStorageBatch createStorageBatch(@Nullable Profile
+        profile) {'
       code: |2
             /**
              * Returns whether {@code url}'s domain is already scheduled for Forgetful Browsing
@@ -69,4 +71,3 @@ substitutions:
                 return profile != null
                     && EphemeralStorageAndroidUtils.isScheduledForCleanup(profile, url.getSpec());
             }
-

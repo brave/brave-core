@@ -15,7 +15,8 @@ substitutions:
       Explain that a lower local tab count is expected when some tabs were
       intentionally skipped during restore, and compute how many.
     regex:
-      pattern: '// We just reconciled local state with sync. The tabs should match.'
+      pattern:
+        '// We just reconciled local state with sync. The tabs should match.'
       replace: |2-
         // We just reconciled local state with sync. The local count should match, unless some
                 // tabs were intentionally skipped during restore (e.g. scheduled for Forgetful Browsing
@@ -25,9 +26,11 @@ substitutions:
   - description: 'Tolerate exactly the gap caused by tabs skipped for cleanup.'
     regex:
       pattern: 'assert tabs.size() == group.savedTabs.size()'
-      replace: 'assert tabs.size() == group.savedTabs.size() - skippedForCleanup'
+      replace:
+        'assert tabs.size() == group.savedTabs.size() - skippedForCleanup'
 
-  - description: 'Note the expected skip count in the assertion failure message.'
+  - description:
+      'Note the expected skip count in the assertion failure message.'
     regex:
       pattern: '+ group.savedTabs.size();'
       replace: |2-
@@ -63,4 +66,3 @@ substitutions:
                 }
                 return count;
             }
-
