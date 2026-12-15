@@ -30,7 +30,9 @@ AdsInternalsLogsHandler::AdsInternalsLogsHandler(
     PrefService* local_state)
     : rewards_service_(rewards_service),
       local_state_(local_state),
-      attempt_restart_callback_(base::BindRepeating(&chrome::AttemptRestart)) {}
+      attempt_restart_callback_(
+          base::BindRepeating(&chrome::AttemptRestart,
+                              chrome::RestartReason::kConfigurationChanged)) {}
 
 AdsInternalsLogsHandler::~AdsInternalsLogsHandler() = default;
 
