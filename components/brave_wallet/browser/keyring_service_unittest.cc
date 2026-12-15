@@ -15,6 +15,7 @@
 #include "base/command_line.h"
 #include "base/containers/span.h"
 #include "base/containers/span_writer.h"
+#include "base/containers/to_vector.h"
 #include "base/files/file_util.h"
 #include "base/files/scoped_temp_dir.h"
 #include "base/functional/callback_helpers.h"
@@ -53,6 +54,7 @@
 #include "brave/components/brave_wallet/browser/pref_names.h"
 #include "brave/components/brave_wallet/browser/test_utils.h"
 #include "brave/components/brave_wallet/browser/tx_service.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_keyring.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/brave_wallet/common/buildflags/dev_buildflags.h"
@@ -5914,6 +5916,93 @@ TEST_F(KeyringServiceUnitTest, UpdateNextUnusedAddressForZCashAccount) {
   EXPECT_EQ(mojom::ZCashKeyId::New(0, 1, 9),
             service.GetZCashAccountInfo(zec_acc->account_id)
                 ->next_transparent_change_address->key_id);
+}
+
+// With a deriver set, ZCash keyrings get their Orchard keys from it (the wasm
+// core) instead of deriving them in the browser.
+TEST_F(KeyringServiceUnitTest, ZCashOrchardKeysFromDeriver) {
+  base::test::ScopedFeatureList feature_list;
+  feature_list.InitAndEnableFeatureWithParameters(
+      features::kBraveWalletZCashFeature,
+      {{"zcash_shielded_transactions_enabled", "true"}});
+
+  struct Request {
+    std::vector<uint8_t> seed;
+    bool testnet = false;
+    uint32_t account = 0;
+    base::OnceCallback<void(std::optional<ZCashOrchardAccountKeys>)> callback;
+  };
+  std::vector<Request> requests;
+
+  KeyringService service(json_rpc_service(), GetPrefs(), GetLocalState());
+  service.SetZCashOrchardKeysDeriver(base::BindLambdaForTesting(
+      [&](base::span<const uint8_t> seed, bool testnet, uint32_t account,
+          base::OnceCallback<void(std::optional<ZCashOrchardAccountKeys>)>
+              callback) {
+        requests.push_back(
+            {base::ToVector(seed), testnet, account, std::move(callback)});
+      }));
+
+  auto seed = bip39::MnemonicToSeed(kMnemonicAbandonAbandon);
+  ASSERT_TRUE(seed);
+  ZCashKeyring native(*seed, mojom::KeyringId::kZCashMainnet,
+                      base::BindRepeating([](const std::string&) {
+                        return true;
+                      }));
+  auto native_keys = [&]() {
+    ZCashOrchardAccountKeys keys;
+    keys.fvk = *native.GetOrchardFullViewKey(0);
+    keys.spending_key = *native.GetOrchardSpendingKey(0);
+    keys.external_address =
+        *native.GetOrchardRawBytes(*mojom::ZCashKeyId::New(0, 0, 0));
+    keys.internal_address =
+        *native.GetOrchardRawBytes(*mojom::ZCashKeyId::New(0, 1, 0));
+    return keys;
+  };
+
+  ASSERT_TRUE(RestoreWallet(&service, kMnemonicAbandonAbandon, "brave", false));
+  auto zec_acc = GetAccountUtils(&service).EnsureZecAccount(0);
+  ASSERT_TRUE(zec_acc);
+  const auto& account_id = zec_acc->account_id;
+
+  // Nothing until the deriver replies; asking again sends no new request.
+  ASSERT_EQ(requests.size(), 1u);
+  EXPECT_EQ(requests[0].seed, *seed);
+  EXPECT_FALSE(requests[0].testnet);
+  EXPECT_EQ(requests[0].account, 0u);
+  EXPECT_FALSE(service.GetOrchardFullViewKey(account_id));
+  EXPECT_FALSE(service.GetZCashAccountInfo(account_id)->unified_address);
+  EXPECT_EQ(requests.size(), 1u);
+
+  NiceMock<TestKeyringServiceObserver> observer(service);
+  EXPECT_CALL(observer, AccountsChanged());
+  std::move(requests[0].callback).Run(native_keys());
+  observer.WaitAndVerify();
+  EXPECT_EQ(service.GetOrchardFullViewKey(account_id),
+            native.GetOrchardFullViewKey(0));
+  EXPECT_EQ(service.GetOrchardSpendingKey(account_id),
+            native.GetOrchardSpendingKey(0));
+  EXPECT_EQ(service.GetZCashAccountInfo(account_id)->unified_address,
+            native.GetUnifiedAddress(*mojom::ZCashKeyId::New(0, 0, 0),
+                                     *mojom::ZCashKeyId::New(0, 0, 0)));
+
+  // Lock drops the keys; unlock asks again.
+  requests.clear();
+  ASSERT_TRUE(Lock(&service));
+  ASSERT_TRUE(Unlock(&service, "brave"));
+  ASSERT_EQ(requests.size(), 1u);
+  EXPECT_FALSE(service.GetOrchardFullViewKey(account_id));
+
+  // A failed derivation is retried on the next Orchard getter.
+  std::move(requests[0].callback).Run(std::nullopt);
+  EXPECT_FALSE(service.GetOrchardFullViewKey(account_id));
+  ASSERT_EQ(requests.size(), 2u);
+
+  // A reply for a locked keyring is dropped.
+  ASSERT_TRUE(Lock(&service));
+  std::move(requests[1].callback).Run(native_keys());
+  ASSERT_TRUE(Unlock(&service, "brave"));
+  EXPECT_FALSE(service.GetOrchardFullViewKey(account_id));
 }
 
 TEST_F(KeyringServiceUnitTest, ZCashIronwoodSyncStateResetPref) {
