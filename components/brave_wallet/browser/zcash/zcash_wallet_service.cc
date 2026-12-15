@@ -7,7 +7,9 @@
 
 #include <optional>
 #include <set>
+#include <string>
 #include <utility>
+#include <vector>
 
 #include "base/barrier_callback.h"
 #include "base/check.h"
@@ -34,7 +36,66 @@
 #include "brave/components/brave_wallet/common/zcash_utils.h"
 #include "components/grit/brave_components_strings.h"
 #include "ui/base/l10n/l10n_util.h"
+
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+#include "base/logging.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_core_client.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_core_launcher.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_keyring.h"
+#include "crypto/secure_util.h"
+#endif
+
 namespace brave_wallet {
+
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+namespace {
+
+void OnOrchardKeysDerived(
+    uint32_t account,
+    base::OnceCallback<void(std::optional<ZCashOrchardAccountKeys>)> callback,
+    std::optional<std::vector<mojom::ZCashCoreOrchardAccountKeysPtr>> keys,
+    const std::optional<std::string>& error) {
+  std::optional<ZCashOrchardAccountKeys> result;
+  if (keys && keys->size() == 1u && keys->front() &&
+      keys->front()->account == account) {
+    // Sizes are checked by mojo.
+    auto& derived = *keys->front();
+    result.emplace();
+    base::span(result->fvk).copy_from(derived.fvk);
+    base::span(result->spending_key).copy_from(derived.spending_key);
+    base::span(result->external_address).copy_from(derived.external_address);
+    base::span(result->internal_address).copy_from(derived.internal_address);
+  } else {
+    LOG(ERROR) << "ZCash core failed to derive Orchard keys: "
+               << error.value_or("malformed reply");
+  }
+  if (keys) {
+    for (auto& derived : *keys) {
+      if (derived) {
+        crypto::SecureZeroBuffer(derived->spending_key);
+      }
+    }
+  }
+  std::move(callback).Run(std::move(result));
+}
+
+void DeriveOrchardKeysWithCore(
+    base::WeakPtr<ZCashCoreClient> client,
+    base::span<const uint8_t> seed,
+    bool testnet,
+    uint32_t account,
+    base::OnceCallback<void(std::optional<ZCashOrchardAccountKeys>)> callback) {
+  if (!client) {
+    std::move(callback).Run(std::nullopt);
+    return;
+  }
+  client->DeriveOrchardAccounts(
+      seed, testnet, {account},
+      base::BindOnce(&OnOrchardKeysDerived, account, std::move(callback)));
+}
+
+}  // namespace
+#endif  // BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
 
 void ZCashWalletService::Bind(
     mojo::PendingReceiver<mojom::ZCashWalletService> receiver) {
@@ -49,6 +110,16 @@ ZCashWalletService::ZCashWalletService(KeyringService& keyring_service,
 }
 
 ZCashWalletService::~ZCashWalletService() = default;
+
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+void ZCashWalletService::SetupZCashCore(
+    std::unique_ptr<ZCashCoreLauncher> launcher) {
+  CHECK(!zcash_core_client_);
+  zcash_core_client_ = std::make_unique<ZCashCoreClient>(std::move(launcher));
+  keyring_service_->SetZCashOrchardKeysDeriver(base::BindRepeating(
+      &DeriveOrchardKeysWithCore, zcash_core_client_->GetWeakPtr()));
+}
+#endif
 
 void ZCashWalletService::SetupSyncState(
     scoped_refptr<base::SequencedTaskRunner> sequence,

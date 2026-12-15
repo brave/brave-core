@@ -12,13 +12,23 @@
 #include "base/containers/span.h"
 #include "base/containers/to_vector.h"
 #include "base/memory/raw_ptr.h"
+#include "base/memory/raw_ref.h"
 #include "base/strings/string_number_conversions.h"
+#include "base/test/scoped_feature_list.h"
 #include "base/test/test_future.h"
 #include "base/values.h"
+#include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
 #include "brave/browser/brave_wallet/zcash_core/zcash_core_host_controller.h"
+#include "brave/components/brave_wallet/browser/bip39.h"
+#include "brave/components/brave_wallet/browser/brave_wallet_service.h"
 #include "brave/components/brave_wallet/browser/internal/hd_key_zip32.h"
+#include "brave/components/brave_wallet/browser/keyring_service.h"
+#include "brave/components/brave_wallet/browser/keyring_service_observer_base.h"
+#include "brave/components/brave_wallet/browser/test_utils.h"
 #include "brave/components/brave_wallet/browser/zcash/zcash_core_client.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_wallet_service.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
+#include "brave/components/brave_wallet/common/features.h"
 #include "brave/components/brave_wallet/common/web_ui_constants.h"
 #include "brave/components/brave_wallet/common/zcash_core.mojom.h"
 #include "brave/components/brave_wallet/common/zcash_utils.h"
@@ -31,6 +41,7 @@
 #include "content/public/common/result_codes.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
+#include "mojo/public/cpp/bindings/receiver.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
 
@@ -50,6 +61,49 @@ std::array<uint8_t, 32> TestSeed() {
   }
   return seed;
 }
+
+// m/32'/133'/0' derived in the browser.
+std::unique_ptr<HDKeyZip32> NativeOrchardAccount(
+    base::span<const uint8_t> seed) {
+  auto key = HDKeyZip32::GenerateFromSeed(seed);
+  for (uint32_t index :
+       {kZip32Purpose, static_cast<uint32_t>(mojom::CoinType::ZEC), 0u}) {
+    if (!key) {
+      return nullptr;
+    }
+    key = key->DeriveHardenedChild(index);
+  }
+  return key;
+}
+
+// Waits until the account's Orchard keys are available.
+class OrchardKeysWaiter : public KeyringServiceObserverBase {
+ public:
+  OrchardKeysWaiter(KeyringService& keyring_service,
+                    mojom::AccountIdPtr account_id)
+      : keyring_service_(keyring_service), account_id_(std::move(account_id)) {
+    keyring_service_->AddObserver(receiver_.BindNewPipeAndPassRemote());
+  }
+
+  bool Wait() { return HasKeys() || ready_.Wait(); }
+
+ private:
+  bool HasKeys() {
+    return keyring_service_->GetOrchardFullViewKey(account_id_).has_value();
+  }
+
+  // KeyringServiceObserverBase:
+  void AccountsChanged() override {
+    if (!ready_.IsReady() && HasKeys()) {
+      ready_.SetValue();
+    }
+  }
+
+  raw_ref<KeyringService> keyring_service_;
+  mojom::AccountIdPtr account_id_;
+  base::test::TestFuture<void> ready_;
+  mojo::Receiver<mojom::KeyringServiceObserver> receiver_{this};
+};
 
 }  // namespace
 
@@ -165,6 +219,53 @@ IN_PROC_BROWSER_TEST_F(ZCashCoreBrowserTest, NotBoundInRegularTab) {
   ASSERT_TRUE(
       content::NavigateToURL(web_contents, GURL(kUntrustedZCashCoreURL)));
   EXPECT_FALSE(client()->IsBoundForTesting());
+}
+
+// The wallet with the feature on: keyrings get their Orchard keys from the
+// wasm core.
+class ZCashCoreKeyringBrowserTest : public InProcessBrowserTest {
+ public:
+  ZCashCoreKeyringBrowserTest() {
+    feature_list_.InitWithFeaturesAndParameters(
+        {{features::kBraveWalletZCashFeature,
+          {{"zcash_shielded_transactions_enabled", "true"}}},
+         {features::kBraveWalletZCashWasmCoreFeature, {}}},
+        {});
+  }
+
+ private:
+  base::test::ScopedFeatureList feature_list_;
+};
+
+IN_PROC_BROWSER_TEST_F(ZCashCoreKeyringBrowserTest, KeyringKeysFromCore) {
+  auto* wallet =
+      BraveWalletServiceFactory::GetServiceForContext(browser()->profile());
+  ASSERT_TRUE(wallet);
+  ASSERT_TRUE(wallet->GetZcashWalletService()->zcash_core_client());
+  auto* keyring_service = wallet->keyring_service();
+  ASSERT_TRUE(keyring_service->RestoreWalletSync(kMnemonicDripCaution,
+                                                 kTestWalletPassword, false));
+  auto account = AccountUtils(keyring_service)
+                     .EnsureAccount(mojom::KeyringId::kZCashMainnet, 0);
+  ASSERT_TRUE(account);
+  const auto& account_id = account->account_id;
+
+  // The derivation went out when the account was added; wait for its reply.
+  ASSERT_TRUE(OrchardKeysWaiter(*keyring_service, account_id.Clone()).Wait());
+
+  auto seed = bip39::MnemonicToSeed(kMnemonicDripCaution);
+  ASSERT_TRUE(seed);
+  auto native = NativeOrchardAccount(*seed);
+  ASSERT_TRUE(native);
+  EXPECT_EQ(keyring_service->GetOrchardFullViewKey(account_id),
+            native->GetFullViewKey());
+  EXPECT_EQ(keyring_service->GetOrchardSpendingKey(account_id),
+            native->GetSpendingKey());
+  EXPECT_EQ(keyring_service->GetOrchardRawBytes(
+                account_id, mojom::ZCashKeyId::New(0, 0, 0)),
+            native->GetDiversifiedAddress(0, OrchardAddressKind::External));
+  EXPECT_TRUE(keyring_service->GetZCashAccountInfo(account_id)
+                  ->unified_address);
 }
 
 }  // namespace brave_wallet

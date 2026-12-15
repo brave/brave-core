@@ -67,6 +67,12 @@
 #include "brave/components/brave_wallet/browser/snap_service.h"
 #endif
 
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+#include "base/feature_list.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_core_launcher.h"
+#include "brave/components/brave_wallet/common/features.h"
+#endif
+
 namespace brave_wallet {
 
 // DEPRECATED 01/2024. For migration only.
@@ -294,6 +300,14 @@ BraveWalletService::BraveWalletService(
         OrchardSyncState::CreateSyncState(
             delegate_->GetWalletBaseDirectory().AppendASCII(
                 kZCashDataFolderName)));
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+    if (base::FeatureList::IsEnabled(
+            features::kBraveWalletZCashWasmCoreFeature)) {
+      if (auto launcher = delegate_->CreateZCashCoreLauncher()) {
+        zcash_wallet_service_->SetupZCashCore(std::move(launcher));
+      }
+    }
+#endif
   }
 
   if (IsCardanoEnabled()) {
