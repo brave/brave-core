@@ -84,8 +84,8 @@ bool ShouldSkipSubtree(const blink::WebNode& web_node,
 }  // namespace
 
 bool IsAriaHiddenElement(const blink::WebElement& web_element) {
-  // Mirrors `AXObject::IsAriaAttributeTrue`, since an ARIA attribute is true
-  // when it is non-empty and neither `undefined` nor `false`.
+  // Approximates `AXObject::IsAriaAttributeTrue`, which also reads the value an
+  // `ElementInternals` sets, something a renderer component cannot see.
   const std::string value =
       web_element.GetAttribute(blink::WebString::FromUtf8("aria-hidden"))
           .Utf8();
@@ -94,10 +94,9 @@ bool IsAriaHiddenElement(const blink::WebElement& web_element) {
     return false;
   }
 
-  // Mirrors `AXObject::IsAriaHiddenRoot`, which ignores `aria-hidden` on
+  // Approximates `AXObject::IsAriaHiddenRoot`, which ignores `aria-hidden` on
   // these elements since hiding them would make the page unusable.
   return !web_element.HasHTMLTagName("body") &&
-         !web_element.HasHTMLTagName("option") &&
          web_element != web_element.GetDocument().DocumentElement();
 }
 

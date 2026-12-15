@@ -1060,34 +1060,6 @@ TEST_F(BraveAdsOrderExtractorRenderViewTest,
 }
 
 TEST_F(BraveAdsOrderExtractorRenderViewTest,
-       IgnoresAriaHiddenOnOptionWhenExcludingAriaHiddenElements) {
-  // Arrange: `aria-hidden` cannot stop an `<option>` being selected, so Blink
-  // ignores it there and its text stays exposed.
-  LoadHTML(R"HTML(
-    <div>
-      <span>Total</span>
-      <select>
-        <option aria-hidden="true">$29.85</option>
-      </select>
-      <span aria-hidden="true">$999.99</span>
-    </div>)HTML");
-
-  mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
-  mojom_order_patterns->value_keyword_regexes = {"(?i)^Total$"};
-  mojom_order_patterns->value_currency_regexes = {
-      {"USD", R"RE2(\$\d+\.\d{2})RE2"}};
-
-  // Act
-  const mojom::ExtractedOrderInfoPtr mojom_extracted_order =
-      ExtractOrder(std::move(mojom_order_patterns));
-  ASSERT_TRUE(mojom_extracted_order);
-
-  // Assert
-  ASSERT_TRUE(mojom_extracted_order->value);
-  EXPECT_EQ("29.85", *mojom_extracted_order->value);
-}
-
-TEST_F(BraveAdsOrderExtractorRenderViewTest,
        ExtractsValueFromElementWithAriaHiddenFalse) {
   // Arrange: `aria-hidden="false"` exposes the element to the accessibility
   // tree, so its value must not be excluded.

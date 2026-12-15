@@ -32,8 +32,8 @@ std::optional<std::string> MaybeExtractConcatenatedGroups(
     std::string_view text,
     const re2::RE2& regex);
 
-// Returns true if Blink would hide the given web element from the
-// accessibility tree via `aria-hidden`, which does not hide it from the page.
+// Returns true if the given web element is itself an `aria-hidden` root, hidden
+// from the accessibility tree but not the page; ancestors are ignored.
 bool IsAriaHiddenElement(const blink::WebElement& web_element);
 
 // Returns all text nodes under the given root web node, excluding
