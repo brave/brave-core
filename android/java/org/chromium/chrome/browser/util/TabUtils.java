@@ -33,7 +33,6 @@ import org.chromium.chrome.browser.ChromeTabbedActivity;
 import org.chromium.chrome.browser.LaunchIntentDispatcher;
 import org.chromium.chrome.browser.app.BraveActivity;
 import org.chromium.chrome.browser.night_mode.GlobalNightModeStateProviderHolder;
-import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.tab.TabLaunchType;
 import org.chromium.chrome.browser.tabmodel.TabModelSelector;
 import org.chromium.content_public.browser.LoadUrlParams;
@@ -176,21 +175,5 @@ public class TabUtils {
         IntentUtils.addTrustedIntentExtras(intent);
 
         context.startActivity(intent);
-    }
-
-    /** Returns transition for the given tab */
-    public static int getTransition(Tab tab) {
-        if (tab != null
-                && tab.getWebContents() != null
-                && tab.getWebContents().getNavigationController() != null
-                && tab.getWebContents().getNavigationController().getVisibleEntry() != null) {
-            int transition =
-                    tab.getWebContents()
-                            .getNavigationController()
-                            .getVisibleEntry()
-                            .getTransition();
-            return transition;
-        }
-        return 0;
     }
 }
