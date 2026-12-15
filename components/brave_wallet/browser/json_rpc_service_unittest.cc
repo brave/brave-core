@@ -76,6 +76,7 @@
 #include "services/network/public/cpp/data_element.h"
 #include "services/network/public/cpp/weak_wrapper_shared_url_loader_factory.h"
 #include "services/network/test/test_url_loader_factory.h"
+#include "services/network/test/test_utils.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "third_party/boringssl/src/include/openssl/curve25519.h"
@@ -5480,10 +5481,15 @@ class OffchainGatewayHandler {
     simulate_network_error_ = true;
     response_code_ = net::HTTP_INTERNAL_SERVER_ERROR;
   }
+  // Sends 200 OK headers, then fails before the body is downloaded.
+  void SetSimulateBodyDownloadError() { simulate_body_download_error_ = true; }
   void SetRespondWithNoRecord() { respond_with_no_record_ = true; }
 
   net::HttpStatusCode response_code() const { return response_code_; }
   bool simulate_network_error() const { return simulate_network_error_; }
+  bool simulate_body_download_error() const {
+    return simulate_body_download_error_;
+  }
   int request_count() const { return request_count_; }
 
  private:
@@ -5492,6 +5498,7 @@ class OffchainGatewayHandler {
   bool respond_with_500_ = false;
   net::HttpStatusCode response_code_ = net::HTTP_OK;
   bool simulate_network_error_ = false;
+  bool simulate_body_download_error_ = false;
   bool respond_with_no_record_ = false;
   int request_count_ = 0;
 };
@@ -5601,6 +5608,12 @@ class ENSL2JsonRpcServiceUnitTest : public JsonRpcServiceUnitTest {
       url_loader_factory_.AddResponse(
           request.url, network::mojom::URLResponseHead::New(), "",
           network::URLLoaderCompletionStatus(net::ERR_CONNECTION_REFUSED));
+    } else if (handler.simulate_body_download_error()) {
+      url_loader_factory_.AddResponse(
+          request.url, network::CreateURLResponseHead(net::HTTP_OK), "",
+          network::URLLoaderCompletionStatus(net::ERR_CONNECTION_RESET),
+          network::TestURLLoaderFactory::Redirects(),
+          network::TestURLLoaderFactory::kSendHeadersOnNetworkError);
     } else if (response.empty()) {
       url_loader_factory_.AddResponse(request.url.spec(), "",
                                       handler.response_code());
@@ -5723,6 +5736,26 @@ TEST_F(ENSL2JsonRpcServiceUnitTest, GetWalletAddr_GatewayNetworkErrorFallback) {
   universal_resolver_handler_->SetGatewayUrls(
       {gateway_url().spec(), fallback_gateway_url().spec()});
   offchain_gateway_handler_->SetSimulateNetworkError();
+
+  base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
+  EXPECT_CALL(callback, Run(offchain_eth_addr().ToHex(), false,
+                            mojom::ProviderError::kSuccess, ""))
+      .WillOnce(CallbackSignal());
+  json_rpc_service_->EnsGetEthAddr(ens_host(), callback.Get());
+  WaitAndVerify(&callback);
+
+  EXPECT_EQ(offchain_gateway_handler_->request_count(), 1);
+  EXPECT_EQ(fallback_gateway_handler_->request_count(), 1);
+}
+
+TEST_F(ENSL2JsonRpcServiceUnitTest,
+       GetWalletAddr_GatewayBodyDownloadErrorFallback) {
+  json_rpc_service_->SetEnsOffchainLookupResolveMethod(
+      mojom::ResolveMethod::kEnabled);
+
+  universal_resolver_handler_->SetGatewayUrls(
+      {gateway_url().spec(), fallback_gateway_url().spec()});
+  offchain_gateway_handler_->SetSimulateBodyDownloadError();
 
   base::MockCallback<JsonRpcService::EnsGetEthAddrCallback> callback;
   EXPECT_CALL(callback, Run(offchain_eth_addr().ToHex(), false,

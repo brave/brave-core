@@ -25,6 +25,7 @@
 #include "brave/components/brave_wallet/common/hash_utils.h"
 #include "brave/components/brave_wallet/common/hex_utils.h"
 #include "components/grit/brave_components_strings.h"
+#include "net/base/net_errors.h"
 #include "third_party/abseil-cpp/absl/cleanup/cleanup.h"
 
 namespace brave_wallet {
@@ -362,7 +363,10 @@ void EnsResolverTask::FetchOffchainData() {
 void EnsResolverTask::OnFetchOffchainDone(APIRequestResult api_request_result) {
   absl::Cleanup cleanup([this] { this->WorkOnTask(); });
 
-  if (!api_request_result.Is2XXResponseCode()) {
+  // A download that fails after the headers arrive keeps its 2xx status, so
+  // check the network error too.
+  if (api_request_result.error_code() != net::OK ||
+      !api_request_result.Is2XXResponseCode()) {
     // Per EIP-3668 #8, 4xx responses must stop immediately without trying
     // fallback URLs. For 5xx or transport errors (step #9), fall back to the
     // next URL if any attempts remain.
