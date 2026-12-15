@@ -53,7 +53,8 @@ class LocalNetworkBlockingURLLoaderFactory
   }
 
   std::unique_ptr<network::PendingSharedURLLoaderFactory> Clone() override {
-    return network::CrossThreadPendingSharedURLLoaderFactory::Create(this);
+    return std::make_unique<network::CrossThreadPendingSharedURLLoaderFactory>(
+        this);
   }
 
  private:
