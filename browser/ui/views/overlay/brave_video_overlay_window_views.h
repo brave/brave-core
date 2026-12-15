@@ -36,6 +36,14 @@ class BraveVideoOverlayWindowViews : public VideoOverlayWindowViews {
   void OnUpdateControlsBounds() override;
   void OnKeyEvent(ui::KeyEvent* event) override;
 
+#if BUILDFLAG(IS_MAC)
+  void SetForcedTucking(bool tuck) override;
+  void OnViewVisibilityChanged(views::View* observed_view,
+                               views::View* starting_view,
+                               bool visible) override;
+  void OnAutoPipSettingOverlayViewHidden() override;
+#endif  // BUILDFLAG(IS_MAC)
+
  private:
   // Upstream only remembers the window bounds per tab. These keep the most
   // recent bounds per BrowserContext in memory, so a PiP window opened from any

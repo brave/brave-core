@@ -35,4 +35,18 @@ source_set("overlay") {
       "//chrome/browser/ui/views/frame:browser_native_widget_aura_linux",
     ]
   }
+
+  if (is_mac) {
+    sources += [
+      "mac_pip/mac_pip_behavior.h",
+      "mac_pip/mac_pip_behavior.mm",
+      "mac_pip/mac_pip_geometry.h",
+      "mac_pip/mac_pip_state.h",
+    ]
+    deps += [
+      "//ui/base",
+      "//ui/strings:ui_strings",
+    ]
+    frameworks = [ "Cocoa.framework" ]
+  }
 }

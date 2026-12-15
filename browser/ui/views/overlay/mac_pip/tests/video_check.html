@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:">
+<title>Video PiP check</title>
+<style>
+  :root { color-scheme:light dark; --bg:#f4f7f9; --panel:#fff; --text:#172333; --muted:#516173; --line:#d1dbe2; --brand:#134bd2; --error:#af3424 }
+  @media (prefers-color-scheme:dark) {
+    :root { --bg:#11171f; --panel:#19232e; --text:#f7f9ff; --muted:#b2c4d9; --line:#344558; --brand:#2762e3; --error:#ffaba0 }
+  }
+  * { box-sizing:border-box }
+  body { margin:0; font:16px/1.55 system-ui,sans-serif; color:var(--text); background:var(--bg) }
+  main { max-width:1120px; margin:auto; padding:clamp(18px,4vw,48px) }
+  h1,h2,p,ol { margin:0 }
+  h1 { font-size:clamp(28px,4vw,42px); letter-spacing:-.04em; line-height:1.15 }
+  h2 { font-size:18px; letter-spacing:-.02em }
+  p { color:var(--muted) }
+  header p { margin:8px 0 22px }
+  .grid { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr); gap:22px }
+  section { padding:18px; border:1px solid var(--line); border-radius:18px; background:var(--panel); min-width:0 }
+  video { display:block; width:100%; aspect-ratio:16/9; border-radius:9px; background:#081629; object-fit:contain }
+  button { cursor:pointer; border:1px solid var(--line); border-radius:9px; background:var(--panel); font:inherit; font-size:14px; font-weight:600; color:inherit; padding:9px 14px }
+  button:hover:enabled { border-color:currentColor }
+  button:disabled { cursor:default; opacity:.55 }
+  button:focus-visible,ol:focus-visible { outline:3px solid #e69a26; outline-offset:3px }
+  .buttons { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px }
+  #pip { color:white; background:var(--brand); border-color:var(--brand) }
+  #state { font-size:14px; margin-top:14px }
+  #error { color:var(--error); overflow-wrap:anywhere; font-size:14px; margin-top:8px }
+  #error:empty { margin:0 }
+  #steps { padding-left:22px }
+  #steps li { margin-top:12px }
+  #steps li::marker { font-weight:700; color:var(--muted) }
+  .note { font-size:14px; margin-top:16px }
+  .events { margin-top:22px }
+  .heading { display:flex; justify-content:space-between; align-items:center; gap:8px }
+  #clear { font-size:13px; padding:6px 12px }
+  #log { margin-top:12px; height:164px; overflow:auto; list-style:none; padding:0; font:13px/1.6 ui-monospace,monospace; font-variant-numeric:tabular-nums; overflow-wrap:anywhere }
+  #log li { display:grid; grid-template-columns:max-content 1fr; gap:14px; padding:6px 0; border-top:1px solid var(--line) }
+  time { color:var(--muted) }
+  @media (max-width:800px) { .grid { grid-template-columns:minmax(0,1fr) } section { padding:14px } }
+</style>
+<main>
+  <header>
+    <h1>Video PiP check</h1>
+    <p>Open this file in the modified browser. The silent test pattern runs locally and needs no camera or network.</p>
+  </header>
+  <div class="grid">
+    <section aria-label="Test video">
+      <video muted playsinline aria-label="Animated timecode and moving ball"></video>
+      <div class="buttons">
+        <button id="pip" disabled>Enter Picture in Picture</button>
+        <button id="play" disabled>Play</button>
+        <button id="rotate" disabled>Switch to portrait</button>
+      </div>
+      <p id="state" role="status">Preparing the video…</p>
+      <p id="error" role="alert"></p>
+      <noscript>This test needs JavaScript enabled.</noscript>
+    </section>
+    <section>
+      <h2>What to check</h2>
+      <ol id="steps">
+        <li>Enter Picture in Picture. Drag the window to each outer side of the screen. Check that the handle brings the video back.</li>
+        <li>Try a corner drop, then hold Command while dragging to place the video freely.</li>
+        <li>Switch Spaces and enter fullscreen in another app. Check the window and repeat the tuck and restore test.</li>
+        <li>Switch orientation during playback, resize and pause. Exit and re-enter PiP a few times.</li>
+      </ol>
+      <p class="note">Check placement by eye. The page can detect PiP size changes, but macOS controls screen position. Background tabs can slow the generated pattern.</p>
+    </section>
+  </div>
+  <section class="events">
+    <div class="heading"><h2>Recent events</h2><button id="clear">Clear log</button></div>
+    <ol id="log" aria-label="Up to 100 events, newest first" tabindex="0"></ol>
+  </section>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const video = document.querySelector('video');
+const canvas = document.createElement('canvas');
+const ctx = canvas.getContext('2d', { alpha:false });
+const start = performance.now();
+const pipSupported = !!document.pictureInPictureEnabled &&
+  typeof video.requestPictureInPicture === 'function' &&
+  typeof document.exitPictureInPicture === 'function';
+let pipWindow = null, track = null, locked = false, portrait = false;
+let timer, lastFrame = 0, elapsed = 0, moving = false;
+function log(text) {
+  const row = document.createElement('li'), stamp = document.createElement('time');
+  stamp.textContent = ((performance.now() - start) / 1000).toFixed(2) + 's';
+  row.append(stamp, document.createTextNode(text));
+  $('log').prepend(row);
+  while ($('log').childElementCount > 100) $('log').lastElementChild.remove();
+}
+function fail(action, error) {
+  const detail = error?.message || String(error);
+  $('error').textContent = action + ' — ' + (error?.name ? error.name + ' · ' : '') + detail;
+  log($('error').textContent);
+}
+function inPip() { return document.pictureInPictureElement === video; }
+function size() {
+  return pipWindow ? ' · ' + pipWindow.width + ' × ' + pipWindow.height + ' pt' : '';
+}
+function sync() {
+  const available = track?.readyState === 'live';
+  const ready = available && video.readyState >= 1 && video.videoWidth > 0;
+  $('pip').disabled = locked || !pipSupported || (!ready && !inPip());
+  $('play').disabled = locked || !available;
+  $('rotate').disabled = locked || !available;
+  $('pip').textContent = inPip() ? 'Exit Picture in Picture' : 'Enter Picture in Picture';
+  $('play').textContent = video.paused ? 'Play' : 'Pause';
+  $('rotate').textContent = portrait ? 'Switch to landscape' : 'Switch to portrait';
+  const playback = !available ? 'No signal' : video.paused ? 'Paused' : moving ? 'Playing' : 'Loading';
+  $('state').textContent = playback + (ready ? ' · ' + video.videoWidth + ' × ' + video.videoHeight + ' px' : '') +
+    (!pipSupported ? ' · PiP unavailable in this browser' : inPip() ? ' · PiP' + size() : ' · Inline');
+}
+function draw() {
+  const now = performance.now();
+  if (moving && lastFrame) elapsed += now - lastFrame;
+  lastFrame = now;
+  const w = canvas.width, h = canvas.height, u = Math.min(w,h), t = elapsed/1000;
+  const sky = ctx.createLinearGradient(0,0,w*.55,h);
+  sky.addColorStop(0,'#10234a'); sky.addColorStop(1,'#072c34');
+  ctx.fillStyle = sky; ctx.fillRect(0,0,w,h);
+  const orbit = phase => [w*(.5+.364*Math.sin(phase)), h*(.34+.195*Math.sin(phase*2))];
+  ctx.lineWidth = u*.005;
+  ctx.strokeStyle = '#508b9c';
+  ctx.beginPath();
+  for (let i=0;i<=240;i++) ctx.lineTo(...orbit(i*Math.PI/120));
+  ctx.stroke();
+  for (let i=18;i>=0;i--) {
+    const radius = u * (i === 0 ? .046 : .023 * (19-i)/19);
+    ctx.beginPath(); ctx.arc(...orbit(t*.73 - i*.019), radius,0,Math.PI*2);
+    ctx.fillStyle = i === 0 ? '#ffcf7b' : '#7ce1df'; ctx.fill();
+  }
+  const digits = n => String(n).padStart(2,'0');
+  const timecode = [Math.floor(t/60), Math.floor(t%60)].map(digits).join(':') +
+    '.' + digits(Math.floor(elapsed/10)%100);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '600 '+Math.round(.153*u)+'px ui-monospace, monospace';
+  ctx.fillStyle = '#ffffff'; ctx.fillText(timecode,w*.5,h*.735);
+  ctx.font = '500 '+Math.round(.054*u)+'px system-ui, sans-serif';
+  ctx.fillStyle = '#a3cdda'; ctx.fillText(w+' × '+h,w*.5,h*.89);
+}
+function format() {
+  canvas.width = portrait ? 540 : 960; canvas.height = portrait ? 960 : 540;
+  draw();
+}
+function resized() { log('PiP resized'+size()); sync(); }
+function observeWindow(win) {
+  if (pipWindow) pipWindow.removeEventListener('resize', resized);
+  pipWindow = win;
+  if (pipWindow) pipWindow.addEventListener('resize', resized);
+}
+video.addEventListener('enterpictureinpicture', e => {
+  observeWindow(e.pictureInPictureWindow); log('Entered PiP'+size()); sync();
+});
+video.addEventListener('leavepictureinpicture', () => {
+  observeWindow(null); log('Left PiP'); sync();
+});
+for (const event of ['loadedmetadata','resize','playing','pause','waiting','stalled','ended']) {
+  video.addEventListener(event, () => {
+    if (event === 'playing') { moving = true; lastFrame = performance.now(); }
+    if (event === 'pause' || event === 'ended') moving = false;
+    log('Video '+event+(event === 'resize' ? ' · '+video.videoWidth+' × '+video.videoHeight : ''));
+    sync();
+  });
+}
+video.addEventListener('error', () => { fail('Video failed',video.error || 'Unknown media error'); sync(); });
+document.addEventListener('visibilitychange', () => log('Tab '+document.visibilityState));
+$('clear').onclick = () => $('log').replaceChildren();
+async function run(label, operation) {
+  if (locked) return;
+  locked = true; $('error').textContent = ''; sync();
+  try { await operation(); }
+  catch (error) { fail(label,error); }
+  finally { locked = false; sync(); }
+}
+$('pip').onclick = () => run('PiP request failed', () => inPip() ?
+  document.exitPictureInPicture() : video.requestPictureInPicture());
+$('play').onclick = () => run('Playback failed', () => video.paused ? video.play() : video.pause());
+$('rotate').onclick = () => run('Orientation change failed', () => {
+  portrait = !portrait; format(); log('Requested '+(portrait ? 'portrait' : 'landscape'));
+});
+try {
+  if (!ctx || typeof canvas.captureStream !== 'function') throw new Error('Canvas video capture is unavailable.');
+  format();
+  const stream = canvas.captureStream(30);
+  track = stream.getVideoTracks()[0];
+  if (!track) throw new Error('No video track was created.');
+  track.addEventListener('ended', () => {
+    clearInterval(timer); fail('Video source ended','Reload to restart.'); sync();
+  });
+  video.srcObject = stream; video.muted = true;
+  timer = setInterval(draw, 1000/30);
+  sync();
+  video.play().catch(error => { fail('Autoplay failed. Select Play to retry',error); sync(); });
+} catch (error) { fail('Could not start test',error); sync(); }
+window.addEventListener('pagehide', e => {
+  if (e.persisted) return;
+  clearInterval(timer); observeWindow(null); track?.stop();
+});
+</script>
+</html>
