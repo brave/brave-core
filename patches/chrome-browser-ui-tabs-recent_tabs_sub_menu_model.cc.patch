@@ -1,11 +1,11 @@
 diff --git a/chrome/browser/ui/tabs/recent_tabs_sub_menu_model.cc b/chrome/browser/ui/tabs/recent_tabs_sub_menu_model.cc
-index ace4bb8db11dc67fad53d43ec42aae3e67bc5a25..acfd608f49d2d6622471f580f75c949ca21051fa 100644
+index fb3b8e3155c64717cb11fcf9fec0a81839192c77..3510f8d85bf4f46ad48bf9215747fb0f23ad0e8a 100644
 --- a/chrome/browser/ui/tabs/recent_tabs_sub_menu_model.cc
 +++ b/chrome/browser/ui/tabs/recent_tabs_sub_menu_model.cc
 @@ -546,7 +546,7 @@ void RecentTabsSubMenuModel::BuildTabsFromOtherDevices() {
-   if (!open_tabs || !open_tabs->GetAllForeignSessions(
-                         &sessions, sync_sessions::OpenTabsUIDelegate::
-                                        ForeignSessionFilter::kPresentable)) {
+                           kPresentable)
+                 : std::vector<const sync_sessions::SyncedSession*>();
+   if (sessions.empty()) {
 -    if (open_tabs) {
 +    if ((true)) {
        AddItemWithStringId(IDC_RECENT_TABS_NO_DEVICE_TABS,
