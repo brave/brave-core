@@ -9,6 +9,8 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
+import static org.chromium.base.test.transit.Condition.whether;
+
 import androidx.test.filters.MediumTest;
 
 import org.junit.After;
@@ -18,6 +20,8 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 
 import org.chromium.base.ThreadUtils;
+import org.chromium.base.test.transit.SimpleConditions;
+import org.chromium.base.test.transit.Triggers;
 import org.chromium.base.test.util.Batch;
 import org.chromium.base.test.util.CallbackHelper;
 import org.chromium.base.test.util.CommandLineFlags;
@@ -27,12 +31,14 @@ import org.chromium.chrome.browser.layouts.LayoutManager;
 import org.chromium.chrome.browser.layouts.LayoutStateProvider;
 import org.chromium.chrome.browser.layouts.LayoutTestUtils;
 import org.chromium.chrome.browser.layouts.LayoutType;
+import org.chromium.chrome.browser.ntp.NewTabPage;
 import org.chromium.chrome.browser.omnibox.OmniboxStub;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.search_engines.SearchEngineType;
 import org.chromium.chrome.browser.search_engines.TemplateUrlServiceFactory;
 import org.chromium.chrome.test.ChromeJUnit4ClassRunner;
 import org.chromium.chrome.test.ChromeTabbedActivityTestRule;
+import org.chromium.chrome.test.transit.page.NativePageCondition;
 import org.chromium.chrome.test.util.ChromeTabUtils;
 import org.chromium.components.omnibox.AutocompleteInput;
 import org.chromium.components.omnibox.OmniboxFocusReason;
@@ -76,9 +82,17 @@ public class BraveToolbarManagerTest {
     @Restriction(DeviceFormFactor.PHONE)
     public void testAcceleratorInputIsIgnoredWhileGoogleNtpHubHides() throws TimeoutException {
         useGoogleAsDefaultSearchEngine();
-        mActivityTestRule.loadUrl("chrome://newtab/");
         // The NTP Stations expect upstream's NTP views, which Brave's NTP doesn't have.
-        ChromeTabUtils.waitForNtpLoaded(mActivityTestRule.getActivityTab());
+        NativePageCondition<NewTabPage> ntp =
+                new NativePageCondition<>(NewTabPage.class, mActivityTestRule::getActivityTab);
+        Triggers.runTo(
+                        () ->
+                                ChromeTabUtils.loadUrlOnUiThread(
+                                        mActivityTestRule.getActivityTab(), "chrome://newtab/"))
+                .waitFor(
+                        ntp,
+                        SimpleConditions.uiThreadCondition(
+                                "NTP is loaded", ntp, page -> whether(page.isLoadedForTests())));
 
         ThreadUtils.runOnUiThreadBlocking(mToolbarManager::endFuseboxInput);
         assertFalse(
