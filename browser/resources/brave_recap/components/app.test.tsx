@@ -6,6 +6,7 @@
 import * as React from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { openTab } from '../open_tab'
+import { loadTimeData } from '$web-common/loadTimeData'
 import { renderShareCard } from '../share_card'
 import { App } from './app'
 
@@ -599,6 +600,54 @@ describe('brave recap share slide', () => {
     await screen.findByRole('img')
     clickText('BRAVE_RECAP_DOWNLOAD')
     expect(linkClick).toHaveBeenCalled()
+  })
+
+  describe('with Web Share', () => {
+    let isIOS: boolean
+    let share: jest.Mock
+    let canShare: jest.Mock
+    let linkClick: jest.SpyInstance
+
+    beforeEach(() => {
+      isIOS = true
+      jest
+        .spyOn(loadTimeData, 'getBoolean')
+        .mockImplementation((key: string) => key === 'isIOS' && isIOS)
+      share = jest.fn().mockResolvedValue(undefined)
+      canShare = jest.fn().mockReturnValue(true)
+      restoreGlobals.push(stubGlobals(navigator, { share, canShare }))
+      linkClick = jest
+        .spyOn(HTMLAnchorElement.prototype, 'click')
+        .mockImplementation(() => {})
+    })
+
+    it('opens the share sheet with the card image on iOS', async () => {
+      renderShareSlide()
+      await screen.findByRole('img')
+      clickText('BRAVE_RECAP_DOWNLOAD')
+      const [{ files }] = share.mock.calls[0]
+      expect(files).toHaveLength(1)
+      expect(files[0].name).toBe('brave-recap.png')
+      expect(linkClick).not.toHaveBeenCalled()
+    })
+
+    it('downloads the card on other platforms', async () => {
+      isIOS = false
+      renderShareSlide()
+      await screen.findByRole('img')
+      clickText('BRAVE_RECAP_DOWNLOAD')
+      expect(share).not.toHaveBeenCalled()
+      expect(linkClick).toHaveBeenCalled()
+    })
+
+    it('downloads the card on iOS when files cannot be shared', async () => {
+      canShare.mockReturnValue(false)
+      renderShareSlide()
+      await screen.findByRole('img')
+      clickText('BRAVE_RECAP_DOWNLOAD')
+      expect(share).not.toHaveBeenCalled()
+      expect(linkClick).toHaveBeenCalled()
+    })
   })
 
   describe('posting', () => {

@@ -7,6 +7,7 @@ import * as React from 'react'
 import Button from '@brave/nala/react/button'
 import Icon from '@brave/nala/react/icon'
 import { getLocale, formatLocale } from '$web-common/locale'
+import { loadTimeData } from '$web-common/loadTimeData'
 import { RecapStats, getTimeSavedMs } from '../stats'
 import { formatBandwidth, formatCount, formatTimeSaved } from '../format'
 import { ShareCardImages, renderShareCard } from '../share_card'
@@ -20,6 +21,7 @@ import '../strings'
 
 const DOWNLOAD_URL =
   'https://brave.com/download/?mtm_campaign=recap-26&ref=REC026'
+const SHARE_IMAGE_NAME = 'brave-recap.png'
 
 function getShareText(stats: RecapStats) {
   const text = formatLocale(S.BRAVE_RECAP_SHARE_POST_TEXT, {
@@ -82,9 +84,20 @@ export function ShareSlide({ stats, nav, card }: SlideProps) {
     if (!card) {
       return
     }
+    // iOS downloads only offer Files, while the share sheet can save to Photos.
+    const file = new File([card.blob], SHARE_IMAGE_NAME, {
+      type: card.blob.type || 'image/png',
+    })
+    if (
+      loadTimeData.getBoolean('isIOS')
+      && navigator.canShare?.({ files: [file] })
+    ) {
+      navigator.share({ files: [file] }).catch(() => {})
+      return
+    }
     const link = document.createElement('a')
     link.href = card.url
-    link.download = 'brave-recap.png'
+    link.download = SHARE_IMAGE_NAME
     link.click()
   }
 
