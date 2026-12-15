@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "base/check.h"
+#include "base/check_deref.h"
 #include "base/functional/bind.h"
 #include "base/task/sequenced_task_runner.h"
 #include "build/build_config.h"
@@ -30,9 +31,29 @@ views::Widget* GetBrowserWidget(const BrowserWindowInterface* browser) {
 WalletPanelOcclusionDetector::WalletPanelOcclusionDetector(
     views::Widget* panel_widget,
     OcclusionChangedCallback callback)
-    : panel_widget_(panel_widget), callback_(std::move(callback)) {
+    : WalletPanelOcclusionDetector(panel_widget,
+                                   /*panel_view=*/nullptr,
+                                   std::move(callback)) {}
+
+WalletPanelOcclusionDetector::WalletPanelOcclusionDetector(
+    views::View* panel_view,
+    OcclusionChangedCallback callback)
+    : WalletPanelOcclusionDetector(CHECK_DEREF(panel_view).GetWidget(),
+                                   panel_view,
+                                   std::move(callback)) {}
+
+WalletPanelOcclusionDetector::WalletPanelOcclusionDetector(
+    views::Widget* panel_widget,
+    views::View* panel_view,
+    OcclusionChangedCallback callback)
+    : panel_widget_(panel_widget),
+      panel_view_(panel_view),
+      callback_(std::move(callback)) {
   CHECK(panel_widget_);
   panel_widget_observation_.Observe(panel_widget_);
+  if (panel_view_) {
+    panel_view_observation_.Observe(panel_view_);
+  }
   browser_collection_observation_.Observe(
       GlobalBrowserCollection::GetInstance());
   ObserveBrowserWidgets();
@@ -75,11 +96,7 @@ void WalletPanelOcclusionDetector::OnBrowserDeactivated(
 
 void WalletPanelOcclusionDetector::OnWidgetDestroying(views::Widget* widget) {
   if (widget == panel_widget_) {
-    // Nothing is left to cover. Stay quiet: the panel is going away.
-    panel_widget_observation_.Reset();
-    other_widget_observations_.RemoveAllObservations();
-    browser_collection_observation_.Reset();
-    panel_widget_ = nullptr;
+    Stop();
     return;
   }
   other_widget_observations_.RemoveObservation(widget);
@@ -111,6 +128,49 @@ void WalletPanelOcclusionDetector::OnWidgetShowStateChanged(
   Update();
 }
 
+void WalletPanelOcclusionDetector::OnViewVisibilityChanged(
+    views::View* observed_view,
+    views::View* starting_view,
+    bool visible) {
+  // Also fires when an ancestor or the widget is shown or hidden, which is how
+  // the side panel opens and closes.
+  Update();
+}
+
+void WalletPanelOcclusionDetector::OnViewBoundsChanged(
+    views::View* observed_view) {
+  Update();
+}
+
+void WalletPanelOcclusionDetector::OnViewIsDeleting(
+    views::View* observed_view) {
+  Stop();
+}
+
+void WalletPanelOcclusionDetector::Stop() {
+  // Nothing is left to cover. Stay quiet: the panel is going away.
+  panel_widget_observation_.Reset();
+  panel_view_observation_.Reset();
+  other_widget_observations_.RemoveAllObservations();
+  browser_collection_observation_.Reset();
+  panel_widget_ = nullptr;
+  panel_view_ = nullptr;
+}
+
+bool WalletPanelOcclusionDetector::IsPanelShown() const {
+  if (!panel_widget_->IsVisible()) {
+    return false;
+  }
+  // A view that was moved to another widget is not on screen where it was.
+  return !panel_view_ ||
+         (panel_view_->GetWidget() == panel_widget_ && panel_view_->IsDrawn());
+}
+
+gfx::Rect WalletPanelOcclusionDetector::GetPanelBoundsInScreen() const {
+  return panel_view_ ? panel_view_->GetBoundsInScreen()
+                     : panel_widget_->GetWindowBoundsInScreen();
+}
+
 void WalletPanelOcclusionDetector::Refresh() {
   if (!panel_widget_) {
     return;
@@ -134,7 +194,7 @@ void WalletPanelOcclusionDetector::ObserveBrowserWidgets() {
 }
 
 bool WalletPanelOcclusionDetector::ComputeOccluded() const {
-  if (!panel_widget_ || !panel_widget_->IsVisible()) {
+  if (!panel_widget_ || !IsPanelShown()) {
     return false;
   }
   bool occluded = false;
@@ -168,8 +228,7 @@ bool WalletPanelOcclusionDetector::IsOverPanel(
   if (!widget->IsVisible() || widget->IsMinimized()) {
     return false;
   }
-  if (!widget->GetWindowBoundsInScreen().Intersects(
-          panel_widget_->GetWindowBoundsInScreen())) {
+  if (!widget->GetWindowBoundsInScreen().Intersects(GetPanelBoundsInScreen())) {
     return false;
   }
 #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
