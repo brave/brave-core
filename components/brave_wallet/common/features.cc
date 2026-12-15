@@ -30,6 +30,12 @@ BASE_FEATURE(kBraveWalletZCashFeature,
              "BraveWalletZCash",
              base::FEATURE_ENABLED_BY_DEFAULT);
 
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+BASE_FEATURE(kBraveWalletZCashWasmCoreFeature,
+             "BraveWalletZCashWasmCore",
+             base::FEATURE_DISABLED_BY_DEFAULT);
+#endif
+
 BASE_FEATURE(kBraveWalletPolkadotFeature,
              "BraveWalletPolkadot",
 #if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)
