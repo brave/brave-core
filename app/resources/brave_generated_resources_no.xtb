@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Eller endre dette senere på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Finn ut mer om Widevine</translation>
+<translation id="3318169548229684688">laste ned en talegjenkjenningsmodell (<ph name="DOWNLOAD_SIZE"/>) for å behandle tale på denne enheten</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> ber deg om å</translation>
 <translation id="3218385319396786393">Autospill var blokkert på denne siden</translation>
 <translation id="4988333904713528597">Tillat alltid automatisk visning av <ph name="HOST"/></translation>
@@ -90,6 +91,9 @@ Eller endre dette senere på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="2638041073279639246">Åpne lenke i privat vindu med Tor</translation>
 <translation id="3425600262621021599">Åpne lenke i Brave privat vindu med Tor</translation>
 <translation id="474217410105706308">Slå av lyden for fanen</translation>
+<translation id="9157697743260533322">Kunne ikke sette opp automatiske oppdateringer for alle brukere (feil ved oppstart av forhåndskontroll: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">Kunne ikke sette opp automatiske oppdateringer for alle brukere (feil ved kjøring av forhåndskontroll: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">Feildetaljer:</translation>
 <translation id="2804710924397009224">Skjul Brave Rewards-ikonet</translation>
 <translation id="5029193871181468990">Skjul Brave Rewards-ikonet</translation>
 <translation id="2808103541110899519">Skjul Brave Wallet-ikonet</translation>
@@ -415,6 +419,8 @@ Eller endre dette senere på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="3718176486689879621">Beholdere er fargekodede nettleserfaner som isolerer nettleserdataene dine, som informasjonskapsler, hurtigbuffer og nettstedslagring, i separate kontekster. <ph name="BEGIN_LINK"/>Finn ut mer<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">Aktiver beholdere</translation>
 <translation id="4858772568604670131">Bruk alltid miniikon for beholdere</translation>
+<translation id="2150010384574112029">Åpne nye faner i</translation>
+<translation id="6240821072888636753">Spør hver gang</translation>
 <translation id="7773735778926921278">Legg til ny beholder</translation>
 <translation id="8900907990448657776">Rediger beholder</translation>
 <translation id="7900511996284443779">Slett beholder</translation>
@@ -610,6 +616,8 @@ Eller endre dette senere på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="3540231253392253941">Bruk Google-tjenester til pushmeldinger</translation>
 <translation id="2224032129673914306">Semantisk historikksøk</translation>
 <translation id="6045998903985162478">Indekser sider du besøker, slik at du enkelt kan finne dem i historikken, i åpne faner og i Leo.</translation>
+<translation id="3962946446120925966">Talegjenkjenning på enheten</translation>
+<translation id="6408242130028978631">Last ned en talegjenkjenningsmodell (<ph name="DOWNLOAD_SIZE"/>) slik at nettsteder kan behandle tale på denne enheten. Slå av dette for å fjerne modellen.</translation>
 <translation id="5813105074916486721">Lokal lagring av historikk</translation>
 <translation id="5671611745062206644">Hvor lenge Brave lagrer nettleserhistorikken din lokalt</translation>
 <translation id="7184510058087008090">1 dag</translation>
@@ -623,7 +631,7 @@ Eller endre dette senere på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="933652931229970927">Send krasjrapporter automatisk</translation>
 <translation id="8868426106596092089">Bidra til å forbedre produktstabiliteten for Brave ved å automatisk sende diagnoserapporter hvis Brave-nettleseren krasjer eller slutter å fungere</translation>
 <translation id="4891600875049212418">Gå «off the record» når du besøker sensitive sider</translation>
-<translation id="1022603984240541480">Vis varsel om justering av personvernsinnstillinger på kompatible nettsteder</translation>
+<translation id="377654578483958889">Vis varsel om justering av personvernsinnstillinger på kompatible nettsteder</translation>
 <translation id="3528176629974273019">Lar Brave automatisk foreslå (og justere) nettstedsspesifikke personvernsinnstillinger.</translation>
 <translation id="2740687181110647855">Verktøy for justering av personverninnstillinger</translation>
 <translation id="509873765238158442">Blokkér Microsoft Recall</translation>
@@ -791,8 +799,6 @@ Hvis du bestemmer deg for at du vil begynne å bruke Sync igjen, må du opprette
 <translation id="811745063252080651">Løs CAPTCHA-en for å be om en bro.</translation>
 <translation id="6936835573742749135">Kan ikke be om CAPTCHA. Prøv igjen senere.</translation>
 <translation id="2653659639078652383">Send</translation>
-<translation id="1294350054292274934">Resolve bare .onion-adresser i Tor-vinduer</translation>
-<translation id="4745128937437681681">Onion-tjenester blir ikke tilgjengellige utenfor Tor-vinduer</translation>
 <translation id="6305528566126073902">Bruk Widevine digital rights management (DRM)-komponentet for å se på beskyttet strømmevideo og annet innhold i nettleseren</translation>
 <translation id="1314131187310290315">Manifest v2-utvidelser</translation>
 <translation id="2488433650767270565">Følgende Manifest v2-utvidelser fjernes fra Chrome Web Store, men støttes fortsatt i Brave. Trykk på bryteren for å laste ned og installere, eller for å avinstallere.</translation>
@@ -814,7 +820,6 @@ Hvis du bestemmer deg for at du vil begynne å bruke Sync igjen, må du opprette
 <translation id="6942354363301686374">Utvidelser (ingen backup)</translation>
 <translation id="702381242110464396">Utvidelser (Brave Wallet-fallback)</translation>
 <translation id="4718664830805652430">Standard basisvaluta</translation>
-<translation id="7992507032049865603">Standard basiskryptovaluta</translation>
 <translation id="3044369626313583722">Vis Brave Wallet-knappen</translation>
 <translation id="7568430944629653319">Aktiver NFT-oppdagelse</translation>
 <translation id="970496996377628529">Legg automatisk til NFT-er du eier, i Brave-lommeboken med tredjeparts-API-er.</translation>
@@ -1020,4 +1025,9 @@ Leo AI i fremtiden. Samtaleloggen, tilpasningene og minnene dine blir også slet
 <translation id="6578040791557152233">Last opp et tilpasset profilbilde</translation>
 <translation id="9222124079546967592">Fjern tilpasset profilbilde</translation>
 <translation id="6058660912941570282">Brave kan ikke bruke denne filen. Velg et annet bilde og prøv på nytt.</translation>
+<translation id="378611282717571199">Beste treff for «<ph name="SEARCH_QUERY"/>»</translation>
+<translation id="4785998536350006000">Søker etter «<ph name="SEARCH_QUERY"/>»</translation>
+<translation id="4445964943162061557">Dette er en eksperimentell funksjon og treffer ikke alltid riktig.</translation>
+<translation id="1755255740225670707">beste treff</translation>
+<translation id="8445477278091207244">beste treff</translation>
 </translationbundle>

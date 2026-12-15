@@ -1,5 +1,5 @@
 diff --git a/components/sessions/BUILD.gn b/components/sessions/BUILD.gn
-index 6cd7e695e54e9cdfa58dad6225e0ddd357e3ac12..381f81b7010495df35fa6eefe57f2aac780852ce 100644
+index 1cb1bb3d429def5f9da40c9b1aa9fe58dedfe2d9..9b824738174255b91cdc7a01820500e97f9af264 100644
 --- a/components/sessions/BUILD.gn
 +++ b/components/sessions/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -18,7 +18,15 @@ index 6cd7e695e54e9cdfa58dad6225e0ddd357e3ac12..381f81b7010495df35fa6eefe57f2aac
    }
  } else {
    source_set("sessions") {
-@@ -146,6 +148,7 @@ source_set("shared") {
+@@ -98,6 +100,7 @@ component("session_id") {
+ # Sources shared between the content and iOS implementations.
+ source_set("shared") {
+   visibility = [ ":*" ]
++  visibility += brave_components_sessions_shared_visibility
+ 
+   sources = [
+     "core/base_session_service_commands.cc",
+@@ -146,6 +149,7 @@ source_set("shared") {
      "//components/os_crypt/common",
      "//skia",
    ]

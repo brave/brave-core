@@ -13,7 +13,6 @@ import org.chromium.base.shared_preferences.SharedPreferencesManager;
 import org.chromium.chrome.browser.onboarding.OnboardingPrefManager;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.profiles.Profile;
-import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.chrome.browser.search_engines.TemplateUrlServiceFactory;
 import org.chromium.chrome.browser.search_engines.settings.BraveSearchEngineAdapter;
 import org.chromium.chrome.browser.tabmodel.TabModel;
@@ -74,7 +73,8 @@ public class BraveSearchEngineUtils {
                 });
     }
 
-    public static void initializeBraveSearchEngineStates(TabModelSelector tabModelSelector) {
+    public static void initializeBraveSearchEngineStates(
+            TabModelSelector tabModelSelector, Profile regularProfile) {
         tabModelSelector
                 .getCurrentTabModelSupplier()
                 .addSyncObserverAndPostIfNonNull(
@@ -95,8 +95,7 @@ public class BraveSearchEngineUtils {
         // so do it after TemplateUrlService is loaded to get it if it isn't loaded yet.
         // Init on regular profile only, leave the rest to listener, since
         // user shouldn't be able to go directly into a private tab on first run.
-        final Profile profile = ProfileManager.getLastUsedRegularProfile();
-        initializeBraveSearchEngineStates(profile);
+        initializeBraveSearchEngineStates(regularProfile);
     }
 
     public static void initializeBraveSearchEngineStates(Profile profile) {

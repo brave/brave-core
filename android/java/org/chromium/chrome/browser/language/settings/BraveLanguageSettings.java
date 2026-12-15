@@ -13,7 +13,6 @@ import androidx.preference.PreferenceCategory;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.BraveRelaunchUtils;
 import org.chromium.chrome.browser.preferences.BravePref;
-import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
 import org.chromium.components.browser_ui.settings.search.BaseSearchIndexProvider;
 import org.chromium.components.browser_ui.settings.search.SettingsIndexData;
@@ -66,8 +65,7 @@ public class BraveLanguageSettings extends LanguageSettings {
                 (PreferenceCategory) findPreference(APP_LANGUAGE_SECTION);
         if (appLanguageSection != null) {
             boolean isBraveTranslateEnabled =
-                    UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
-                            .getBoolean(BravePref.OFFER_TRANSLATE_ENABLED);
+                    UserPrefs.get(getProfile()).getBoolean(BravePref.OFFER_TRANSLATE_ENABLED);
             ChromeSwitchPreference braveTranslateFeaturePreference =
                     new ChromeSwitchPreference(getContext()) {
                         @Override
@@ -81,7 +79,7 @@ public class BraveLanguageSettings extends LanguageSettings {
             braveTranslateFeaturePreference.setChecked(isBraveTranslateEnabled);
             braveTranslateFeaturePreference.setOnPreferenceChangeListener(
                     (preference, newValue) -> {
-                        UserPrefs.get(ProfileManager.getLastUsedRegularProfile())
+                        UserPrefs.get(getProfile())
                                 .setBoolean(BravePref.OFFER_TRANSLATE_ENABLED, (boolean) newValue);
                         if (getActivity() != null) {
                             BraveRelaunchUtils.askForRelaunch(getActivity());

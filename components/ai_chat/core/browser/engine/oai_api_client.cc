@@ -21,6 +21,7 @@
 #include "base/strings/string_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/types/expected.h"
+#include "brave/components/ai_chat/core/browser/constants.h"
 #include "brave/components/ai_chat/core/browser/engine/engine_consumer.h"
 #include "brave/components/ai_chat/core/browser/engine/oai_message_utils.h"
 #include "brave/components/ai_chat/core/browser/engine/oai_parsing.h"
@@ -29,9 +30,11 @@
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
 #include "brave/components/constants/brave_services_key.h"
 #include "components/grit/brave_components_strings.h"
+#include "net/base/net_errors.h"
 #include "net/http/http_request_headers.h"
 #include "net/traffic_annotation/network_traffic_annotation.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
+#include "services/network/public/cpp/simple_url_loader.h"
 #include "ui/base/l10n/l10n_util.h"
 
 namespace ai_chat {
@@ -358,17 +361,22 @@ void OAIAPIClient::PerformRequest(
                                       weak_ptr_factory_.GetWeakPtr(),
                                       std::move(completed_callback));
 
+    api_request_helper::APIRequestOptions options;
+    options.max_body_size = kMaxStreamedResponseBytes;
     api_request_helper_->RequestSSE(net::HttpRequestHeaders::kPostMethod,
                                     opts.endpoint, request_body,
                                     "application/json", std::move(on_received),
-                                    std::move(on_complete), headers, {});
+                                    std::move(on_complete), headers, options);
   } else {
     auto on_complete = base::BindOnce(&OAIAPIClient::OnQueryCompleted,
                                       weak_ptr_factory_.GetWeakPtr(),
                                       std::move(completed_callback));
+    api_request_helper::APIRequestOptions options;
+    options.max_body_size =
+        network::SimpleURLLoader::kMaxBoundedStringDownloadSize;
     api_request_helper_->Request(
         net::HttpRequestHeaders::kPostMethod, opts.endpoint, request_body,
-        "application/json", std::move(on_complete), headers, {});
+        "application/json", std::move(on_complete), headers, options);
   }
 }
 
@@ -382,6 +390,18 @@ void OAIAPIClient::PerformRequest(
 void OAIAPIClient::OnQueryCompleted(
     GenerationCompletedCallback callback,
     api_request_helper::APIRequestResult result) {
+  // A response over the size limit keeps its HTTP status. It isn't a
+  // connection issue, as a retry would reach the limit again.
+  if (result.error_code() == net::ERR_INSUFFICIENT_RESOURCES) {
+    auto details =
+        mojom::APIErrorDetails::New(result.error_code(), /*error_type=*/"",
+                                    /*inner_status_code=*/0,
+                                    /*rate_limit_expires_at=*/std::nullopt);
+    std::move(callback).Run(base::unexpected(EngineConsumer::Error(
+        mojom::APIError::InternalError, std::move(details))));
+    return;
+  }
+
   if (!result.Is2XXResponseCode()) {
     const int status_code = result.IsResponseCodeValid()
                                 ? result.response_code()

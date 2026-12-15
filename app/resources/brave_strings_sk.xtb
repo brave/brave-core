@@ -22,7 +22,7 @@ Niektoré funkcie nemusia byť k dispozícii a zmeny vykonané v predvoľbách s
 <translation id="8541922081612557424">Informácie o prehliadači Brave</translation>
 <translation id="987734326276404793">Dostávajte upozornenia sledovania cien v prehliadači Brave v telefóne</translation>
 <translation id="1203500561924088507">Ďakujeme za inštaláciu. Než začnete aplikáciu <ph name="BUNDLE_NAME"/> používať, musíte reštartovať prehliadač.</translation>
-<translation id="1213674046343558619">Čaká sa na <ph name="IMPORTANT_UPDATE"/>. V záujme zachovania bezpečného prehliadania sa Brave aktualizuje, keď budete najbližšie nečinný/‑á <ph name="IDLE_DURATION"/>.</translation>
+<translation id="1208896746806402915">Nová ikona, rovnaký odkaz: kliknutím naň môžete pri prehliadaní pomocou bočného panela Vyhľadávania klásť otázky.</translation>
 <translation id="1232234696885483911">Keď otvoríte vyhľadávanie podľa obrázkov, názov stránky, webová adresa a obsah vrátane súborov PDF sa automaticky odošlú na server. <ph name="LEARN_MORE"/></translation>
 <translation id="1934377710648094656">Kým máte aktívne prihlásenie, môžete v prehliadači Brave používať svoje heslá a ďalší obsah zo svojho účtu Brave. Ak to chcete zmeniť, prejdite do sekcie Váš účet v prehliadači Brave.</translation>
 <translation id="583633806828413086">Zobrazovať Gemini v prehliadači Brave na paneli s ponukami Macu</translation>
@@ -32,6 +32,7 @@ Niektoré funkcie nemusia byť k dispozícii a zmeny vykonané v predvoľbách s
 <translation id="3256289531845594061">Keď sa budete účtom <ph name="USER_EMAIL"/> prihlasovať do služieb Googlu, ako je Gmail alebo YouTube, môžete sa ním automaticky prihlásiť aj do prehliadača Brave</translation>
 <translation id="8508169558526580571">Stiahnite si Brave do telefónu</translation>
 <translation id="1290883685122687410">Chyba nastavenia: <ph name="METAINSTALLER_EXIT_CODE"/>. <ph name="WINDOWS_ERROR"/></translation>
+<translation id="9058840494101020071">Tlačidlo Vyhľadávanie v Brave na paneli s nástrojmi má novú ikonu. Kliknutím naň môžete pri prehliadaní pomocou Vyhľadávania v Brave klásť otázky.</translation>
 <translation id="4798342026247191171">Nastavte si nový profil prehliadača Brave</translation>
 <translation id="4291722755910963157">Vyskúšať s Gemini v prehliadači Brave</translation>
 <translation id="878572309106296578">Brave potrebuje na preskúmanie zariadení s rozhraním Bluetooth prístup k rozhraniu Bluetooth. <ph name="IDS_SERIAL_DEVICE_CHOOSER_AUTHORIZE_BLUETOOTH_LINK"/></translation>
@@ -51,11 +52,13 @@ Niektoré funkcie nemusia byť k dispozícii a zmeny vykonané v predvoľbách s
 <translation id="721261350616678948">Prihlásiť sa do prehliadača Brave</translation>
 <translation id="1547469039832541117">Ukončí zvýraznenú úlohu.</translation>
 <translation id="51545890371361355">Pripnúť Brave</translation>
+<translation id="1572572333538561328">Znova otvoriť režim AI vo Vyhľadávaní</translation>
 <translation id="6570689355868013775">Bezpečnostné nástroje prehliadača Brave</translation>
 <translation id="1902837727299679178">Brave chce odstrániť vaše údaje Správcu hesiel. Ak to chcete povoliť, zadajte heslo systému Windows.</translation>
 <translation id="1655849915812740665">Využívajte to najlepšie od Googlu s aplikáciou Brave v telefóne</translation>
 <translation id="4449148723378534338">Pozrite si hlavné ovládacie prvky ochrany súkromia a zabezpečenia v prehliadači Brave</translation>
 <translation id="1640672724030957280">Sťahuje sa…</translation>
+<translation id="1648201623125974721">Nová ikona, rovnaký odkaz: Kliknutím môžete klásť otázky pri prehliadaní pomocou kontextových úloh.</translation>
 <translation id="1665602916345474427">Prihlásili ste sa ako <ph name="USER_NAME"/>, <ph name="USER_EMAIL"/>, členstvo. Otvoriť ponuku účtu</translation>
 <translation id="509363484780540563">Brave môžete kedykoľvek použiť kliknutím na odkazy v správach, dokumentoch a ďalších aplikáciách. Bude pripnutý aj na paneli aplikácií.</translation>
 <translation id="1709772298389099340">Poskytuje vyššie oprávnenia pre <ph name="BROWSER_NAME"/>.</translation>
@@ -73,10 +76,13 @@ Niektoré funkcie nemusia byť k dispozícii a zmeny vykonané v predvoľbách s
 <translation id="1838374766361614909">Vymazať vyhľadávanie</translation>
 <translation id="3541642064306182066">Ak chcete odstrániť dáta prehliadania iba z tohto zariadenia a vo svojom účte Brave ich ponechať, <ph name="BEGIN_LINK"/>odhláste sa z prehliadača Brave<ph name="END_LINK"/>.</translation>
 <translation id="5679816001365584346">Stiahnite si Brave do telefónu a otvárajte alebo vytvárajte nové skupiny kariet, nech ste kdekoľvek.</translation>
+<translation id="1858576284142106424">Zavrieť režim AI vo Vyhľadávaní</translation>
 <translation id="4559627161887338743">Svoje prihlásené účty Brave môžete spravovať. Účty Brave sa používajú pre prehliadač Brave, Obchod Play, Gmail a ďalšie služby. Ak chcete pridať účet inej osoby, napríklad člena rodiny, pridajte radšej novú osobu do svojho zariadenia <ph name="DEVICE_TYPE"/>. <ph name="LINK_BEGIN"/>Ďalšie informácie<ph name="LINK_END"/></translation>
 <translation id="1862852878885210965">Vyhľadávanie podľa obrázkov</translation>
 <translation id="2963742289915075304">Používateľ <ph name="EXISTING_USER"/> je už prihlásený. Ak chcete, aby bolo vaše prehliadanie naďalej samostatné, prihláste sa vo svojom profile do prehliadača Brave účtom <ph name="USER_EMAIL_ADDRESS"/>. Získate aj záložky a ďalšie položky zo zariadenia <ph name="DEVICE"/>.</translation>
+<translation id="1880495786739455486">Vyhľadávanie môžete znova otvoriť na bočnom paneli a klásť otázky počas prehliadania</translation>
 <translation id="1880677175115548835">Vybrať text</translation>
+<translation id="188102464690227119">Tlačidlo pre Vyhľadávanie Brave na bočnom paneli má novú ikonu. Kliknutím naň môžete pri prehliadaní pomocou Vyhľadávania na bočnom paneli klásť otázky.</translation>
 <translation id="4528406859989804913">Prihlasujete sa pomocou spravovaného účtu a jeho správcovi dávate kontrolu nad vaším profilom Brave. Vaše údaje prehliadača Brave, ako sú aplikácie, záložky, história, heslá a iné nastavenia, sa natrvalo priradia k účtu <ph name="USER_NAME"/>. Tieto údaje budete môcť odstrániť len pomocou panela Dashboard v Účtoch Brave, ale nebudete ich môcť priradiť k inému účtu. Ak chcete, aby boli existujúce údaje prehliadača Brave oddelené, môžete vytvoriť nový profil. <ph name="LEARN_MORE"/></translation>
 <translation id="2207454583030080759">Brave šetrí batériu tým, že obmedzí aktivitu na pozadí a vizuálne efekty, napríklad plynulé posúvanie a snímkové frekvencie videa. <ph name="BEGIN_LINK"/>Ďalšie informácie o šetriči energie<ph name="END_LINK"/></translation>
 <translation id="8643267611122541711">Služba Brave Updater</translation>
@@ -112,7 +118,9 @@ Niektoré funkcie nemusia byť k dispozícii a zmeny vykonané v predvoľbách s
 <translation id="8745514854244955877">Brave – prihlásenie do siete – <ph name="PAGE_TITLE"/></translation>
 <translation id="2190166659037789668">Chyba kontroly aktualizácií: <ph name="UPDATE_CHECK_ERROR"/>.</translation>
 <translation id="2058539073923004395">Odstrániť účet z prehliadača Brave</translation>
+<translation id="2176281696309337819">Zavrieť vyhľadávanie v Brave</translation>
 <translation id="4022045673362955204">Získajte aplikáciu Brave a majte najlepšie nákupné nástroje vždy so sebou</translation>
+<translation id="2762169539198217373">Izolovať Brave od iných aplikácií</translation>
 <translation id="5550942974310218641">Zlepšené bezpečné prehliadanie v prehliadači Brave pre systém iOS vám zaistí väčšiu bezpečnosť na cestách</translation>
 <translation id="6677253423995557759">Nebezpečný web. Prehliadač Brave odstránil upozornenia.</translation>
 <translation id="2236949375853147973">Moja aktivita</translation>
@@ -123,6 +131,7 @@ Niektoré funkcie nemusia byť k dispozícii a zmeny vykonané v predvoľbách s
 <translation id="8984404842684436004">{NUM_TABS,plural, =1{Brave odporúča pozastaviť kartu, ktorá spomaľuje váš prehliadač}few{Brave odporúča pozastaviť karty, ktoré spomaľujú váš prehliadač}many{Brave recommends pausing the tabs slowing your browser}other{Brave odporúča pozastaviť karty, ktoré spomaľujú váš prehliadač}}</translation>
 <translation id="2307973900865360088">Ponechať v doku</translation>
 <translation id="7810992039564280750">Kontroluje webové adresy podľa zoznamu nebezpečných webov uloženého v prehliadači Brave. Ak sa vám určitý web pokúsi ukradnúť heslo alebo stiahnete škodlivý súbor, Brave môže tiež odoslať webové adresy vrátane častí obsahu stránky Bezpečnému prehliadaniu.</translation>
+<translation id="2350411688004301551">Prepnúť na Gemini Enterprise</translation>
 <translation id="2356070529366658676">Opýtať sa</translation>
 <translation id="2359808026110333948">Pokračovať</translation>
 <translation id="6485997157403727556">Rozšírenie <ph name="EXTENSION_NAME"/> žiada, aby ste sa prihlásili do prehliadača Brave</translation>
@@ -141,6 +150,7 @@ Niektoré funkcie nemusia byť k dispozícii a zmeny vykonané v predvoľbách s
 <translation id="6078442581074612226">V prehliadači Brave</translation>
 <translation id="2485422356828889247">Odinštalovať</translation>
 <translation id="2513154137948333830">Vyžaduje sa reštart: <ph name="INSTALL_SUCCESS"/></translation>
+<translation id="251329670120169391">vaša organizácia</translation>
 <translation id="2542968102051442371">Vyberte text pomocou funkcie vyhľadávanie podľa obrázkov</translation>
 <translation id="70183448213529602">Brave sa pokúša nahradiť existujúce heslá. Ak to chcete povoliť, zadajte heslo systému Windows.</translation>
 <translation id="7798069806040634998">Brave potrebuje na sťahovanie súborov prístup k úložisku</translation>
@@ -169,12 +179,14 @@ Niektoré funkcie nemusia byť k dispozícii a zmeny vykonané v predvoľbách s
 <translation id="2799223571221894425">Znova spustiť</translation>
 <translation id="5962774139606909656">Váš prehliadač Brave</translation>
 <translation id="2816462166102338036">Vyhľadať toto video pomocou vyhľadávania podľa obrázkov</translation>
+<translation id="372311051619420953">Upozornenie: Brave nemôže zabrániť rozšíreniam v zaznamenávaní vašej histórie prehliadania. Ak chcete rozšírenie v izolovanom režime zakázať, zrušte výber tejto možnosti.</translation>
 <translation id="1992849613617207128">Objavujte produkty pomocou kamery, sledujte poklesy cien a využívajte ďalšie funkcie na cestách s Chromiom v systéme iOS.</translation>
 <translation id="2841525013647267359">Preložiť z jazyka</translation>
 <translation id="2846251086934905009">Chyba inštalácie: inštalátor nebol dokončený. Inštalácia bola prerušená.</translation>
 <translation id="777113543093865885">Odstrániť z prehliadača Brave...</translation>
 <translation id="5265419033369521352">Chráni vás v prehliadači Brave a môže zlepšiť zabezpečenie v ďalších aplikáciách Googlu, keď sa prihlásite.</translation>
 <translation id="2885378588091291677">Správca úloh</translation>
+<translation id="2898830646167954300">Prepnite späť na svojho nespravovaného asistenta Gemini</translation>
 <translation id="2176825726964012531">Informácie o prehliadači &amp;Brave</translation>
 <translation id="2915996080311180594">Reštartovať neskôr</translation>
 <translation id="2481553173340651149">Údaje sú šifrované pomocou vašej prístupovej frázy. Zadajte ju, keď chcete používať a ukladať údaje prehliadača Brave vo svojom účte Brave.</translation>
@@ -184,6 +196,7 @@ Niektoré funkcie nemusia byť k dispozícii a zmeny vykonané v predvoľbách s
 <translation id="8208853227947884571">Prehliadač Brave bol aktualizovaný</translation>
 <translation id="5122472867956731189">Ak sa vám určitý web pokúsi ukradnúť heslo alebo stiahnete škodlivý súbor, Brave môže odoslať Bezpečnému prehliadaniu aj webové adresy vrátane častí obsahu stránok</translation>
 <translation id="3963199983793987097">Ak chceš zvýšiť svoju bezpečnosť na internete pomocou vybraných možností tvojho rodiča, prihlás sa do prehliadača Brave</translation>
+<translation id="2899063771693709315">Chráni pamäť prehliadača Brave pred inými aplikáciami v počítači.</translation>
 <translation id="3003694935412297923">Všetky úlohy</translation>
 <translation id="7611046016537686219">{count,plural, =1{Než sa niektoré údaje uložia do vášho účtu Brave a začnú používať vo všetkých zariadeniach, musí Brave overiť vašu totožnosť. Ak sa odhlásite teraz, tieto údaje (1 položka) budú odstránené.}few{Než sa niektoré údaje uložia do vášho účtu Brave a začnú používať vo všetkých zariadeniach, musí Brave overiť vašu totožnosť. Ak sa odhlásite teraz, tieto údaje ({count} položky) budú odstránené.}many{Brave needs to verify it’s you before some data can be saved in your Brave sync chain and used on all your devices. If you sign out now, this data ({count} items) will be deleted.}other{Než sa niektoré údaje uložia do vášho účtu Brave a začnú používať vo všetkých zariadeniach, musí Brave overiť vašu totožnosť. Ak sa odhlásite teraz, tieto údaje ({count} položiek) budú odstránené.}}</translation>
 <translation id="4202995875619419215">Otvorte <ph name="URL"/> na novej karte v prehliadači Brave.</translation>
@@ -212,6 +225,7 @@ Niektoré funkcie nemusia byť k dispozícii a zmeny vykonané v predvoľbách s
 <translation id="5949068186379578553">Ak chcete zdieľať obrazovku, povoľte prehliadaču Brave nahrávať obrazovku v nastaveniach systému</translation>
 <translation id="4805806622840861220">Znova spustiť prehliadač Brave</translation>
 <translation id="3161522574479303604">Všetky jazyky</translation>
+<translation id="3183555099201190073">Prístup k Vyhľadávaniu z ľubovoľnej karty</translation>
 <translation id="1742948938503172561">Prispôsobte svoj nový profil prehliadača Brave</translation>
 <translation id="2430807206104224491">Môžete pokračovať v čete s režimom AI bez prepínania kariet. Ak chcete začať, prihláste sa do prehliadača Brave. Navyše budete mať k dispozícii heslá a ďalší obsah vo všetkých svojich zariadeniach.</translation>
 <translation id="4805865169608137960">Ak chcete odstrániť svoj účet Brave z prehliadača Brave, odhláste sa z prehliadača Brave na stránke Nastavenia</translation>
@@ -221,10 +235,10 @@ Niektoré funkcie nemusia byť k dispozícii a zmeny vykonané v predvoľbách s
 <ph name="USER_DATA_DIRECTORY"/></translation>
 <translation id="8414435293910785169">Majte svoje obľúbené nástroje umelej inteligencie od Googlu vždy so sebou v prehliadači Brave pre iOS.</translation>
 <translation id="7474458067542595245">Ak chcete mať k dispozícii svoje rozšírenia a ďalší obsah zo zariadenia <ph name="DEVICE"/>, prihláste sa do prehliadača Brave</translation>
+<translation id="5580012425135841547">{COUNT,plural, =1{K dispozícii je nová aktualizácia pre Brave, ktorá bude použitá po najbližšom opätovnom spustení. Izolované okno sa znova neotvorí.}few{K dispozícii je nová aktualizácia pre Brave, ktorá bude použitá po najbližšom opätovnom spustení. Vaše # izolované okná sa znova neotvoria.}many{A new update for Brave is available and will be applied as soon as you relaunch. Your # Isolated windows won't reopen.}other{K dispozícii je nová aktualizácia pre Brave, ktorá bude použitá po najbližšom opätovnom spustení. Vašich # izolovaných okien sa znova neotvorí.}}</translation>
 <translation id="3286538390144397061">Reštartovať</translation>
 <translation id="2339258256897053758">Chýbajú kľúče rozhrania Brave API. Niektoré funkcie prehliadača Brave Brave budú zakázané.</translation>
 <translation id="8926637909431618259">Po zatvorení prehliadača Brave ponechať spustené aplikácie na pozadí</translation>
-<translation id="8245661393996028021">Brave sa aktualizuje, keď budete preč</translation>
 <translation id="518125528057094977">Brave vás bude pred načítaním webu používajúceho nezabezpečené pripojenie upozorňovať</translation>
 <translation id="8652321858775514885">Po zavretí všetkých okien prehliadača Brave vás odhlásime z väčšiny webov. Neplatí to však pre váš účet Brave v prípade, že ste sa prihlásili do prehliadača Brave. Ak chcete, aby si vás weby pamätali, <ph name="SETTINGS_LINK"/>.</translation>
 <translation id="3352986031709923790">pravý horný roh oblasti vyhľadávania: vpravo <ph name="RIGHT"/> %, hore <ph name="TOP"/> %</translation>
@@ -233,7 +247,6 @@ Niektoré funkcie nemusia byť k dispozícii a zmeny vykonané v predvoľbách s
 <translation id="2645435784669275700">Brave OS</translation>
 <translation id="2297290224191497273">Chcete prepnúť na existujúci profil prehliadača Brave?</translation>
 <translation id="3412460710772753638">V Správcovi hesiel v tomto zariadení</translation>
-<translation id="172368702860945706">Brave sa chce aktualizovať</translation>
 <translation id="5079573433701109938">Ak chcete mať k dispozícii záložky a ďalší obsah zo zariadenia <ph name="DEVICE"/>, prihláste sa do prehliadača Brave</translation>
 <translation id="3438772217992559640">Prehľadať túto kartu pomocou vyhľadávania podľa obrázkov</translation>
 <translation id="2491221873705777076">Rozšírte používanie Zlepšeného bezpečného prehliadania v prehliadači Brave v telefóne</translation>
@@ -246,15 +259,16 @@ Niektoré funkcie nemusia byť k dispozícii a zmeny vykonané v predvoľbách s
 <translation id="7624624622436403494">QR kód na stiahnutie prehliadača Brave v mobilných zariadeniach</translation>
 <translation id="8478154085901340543">Pripomenutie: najlepšie bezpečnostné funkcie Googlu vo vrecku</translation>
 <translation id="8981774130895723211">Ak chcete zdieľať obrazovku, povoľte prehliadaču Brave nahrávať obrazovku v nastaveniach systému.</translation>
-<translation id="2981961446160697133">Rozšírená ochrana vypína optimalizáciu JavaScriptu pre weby, ktoré Brave nerozpoznáva</translation>
 <translation id="3597003331831379823">Nastavenie s vyššími oprávneniami sa nepodarilo spustiť. <ph name="METAINSTALLER_ERROR"/></translation>
 <translation id="4167284810587724062">Prihláste sa do prehliadača Brave</translation>
+<translation id="36205707939705218"><ph name="USER_NAME"/>, <ph name="EMAIL"/>. Členstvo.</translation>
 <translation id="3066805437003400520">Dáta prehliadania tejto osoby sa odstránia z tohto zariadenia. Ak ich chcete obnoviť, prihláste sa do prehliadača Brave ako <ph name="USER_EMAIL"/>.</translation>
 <translation id="3667616615096815454">Nepodarilo sa nainštalovať, pretože server aplikáciu nepozná.</translation>
 <translation id="1128485277465085828">Šifrujte všetky údaje prehliadača Brave vo svojom účte Brave pomocou <ph name="BEGIN_LINK"/>vlastnej prístupovej frázy<ph name="END_LINK"/>. Spôsoby platby a adresy v službe Google Pay nebudú šifrované. História prehliadania z prehliadača Brave sa nebude synchronizovať.</translation>
 <translation id="1807774211756215222">Otvoriť odkaz na novej &amp;karte prehliadača Brave</translation>
 <translation id="387105482057676379">Prepojte Brave a ďalšie služby Googlu na prispôsobenie a ďalšie účely</translation>
 <translation id="3729187154190517324">Pridajte viac kariet, súborov a nástrojov pomocou tlačidla „Pridať kartu a ďalšie položky“ a spresnite si tak vyhľadávanie.</translation>
+<translation id="3751920144677881410">Tlačidlom Vyhľadávanie na bočnom paneli môžete z panela s nástrojmi znova otvoriť Vyhľadávanie na bočnom paneli a klásť otázky počas prehliadania</translation>
 <translation id="3867175562099983425">Spravovať profily prehliadača Brave</translation>
 <translation id="308146532933302843">Prečo Brave blokuje niektoré stiahnuté súbory</translation>
 <translation id="2189149060536531804">Ak bude potrebné niečo skontrolovať, Brave vás upozorní</translation>
@@ -266,11 +280,13 @@ Niektoré funkcie nemusia byť k dispozícii a zmeny vykonané v predvoľbách s
           **Navrhnite otázky:** vygenerujte nečíslovaný zoznam troch až piatich otázok na zamyslenie, ktoré by používateľ mohol položiť, aby lepšie porozumel snímke obrazovky. Medzi týmito otázkami by mala byť aspoň jedna, ktorá sa bude týkať konkrétneho vizuálneho objektu, jeho vzhľadu alebo umiestnenia.</translation>
 <translation id="5381622442243174305"><ph name="PAGE_TITLE"/> – Brave</translation>
 <translation id="2715414892112164725">Ak chcete mať záložky a ďalší obsah k dispozícii vo všetkých svojich zariadeniach, prihláste sa do prehliadača Brave</translation>
+<translation id="6824107100463167457">{COUNT,plural, =1{Správca vás žiada, aby ste na použitie tejto aktualizácie znova spustili Brave. Izolované okno sa znova neotvorí.}few{Správca vás žiada, aby ste na použitie tejto aktualizácie znova spustili Brave. Vaše # izolované okná sa znova neotvoria.}many{Your administrator asks that you relaunch Brave to apply this update. Your # Isolated windows won't reopen.}other{Správca vás žiada, aby ste na použitie tejto aktualizácie znova spustili Brave. Vašich # izolovaných okien sa znova neotvorí.}}</translation>
 <translation id="3885770153807205175">Výber jazyka</translation>
 <translation id="6315734375101223238">Prispôsobte a ovládajte Brave. Vyžaduje sa vaša pozornosť. Podrobnosti získate kliknutím.</translation>
 <translation id="7130675370997202556">Ak chcete otvoriť prehliadač Brave a začať prehliadať, kliknite na svoje meno.</translation>
 <translation id="3892148308691398805">Kopírovať text</translation>
 <translation id="4920958997042285125">Používateľ <ph name="EXISTING_USER"/> je už do tohto profilu prehliadača Brave prihlásený. Ak chcete oddeliť svoje prehliadanie, Brave vám môže vytvoriť vlastný profil.</translation>
+<translation id="3909954316701345612">Nová ikona, rovnaký odkaz: kliknutím naň môžete klásť otázky pri prehliadaní pomocou panela Vyhľadávania.</translation>
 <translation id="3941890832296813527">Chyba inštalácie: názov súboru inštalátora je neplatný alebo nie je podporovaný.</translation>
 <translation id="8090497651549769448">Brave sa pokúša kopírovať heslá. Ak to chcete povoliť, zadajte heslo systému Windows.</translation>
 <translation id="794644331787250140">Ak chcete mať uložené informácie a ďalší obsah k dispozícii vo všetkých svojich zariadeniach, prihláste sa do prehliadača Brave</translation>
@@ -281,7 +297,7 @@ Niektoré funkcie nemusia byť k dispozícii a zmeny vykonané v predvoľbách s
 <translation id="1486377520191913768">Keď píšete do panela s adresou alebo vyhľadávacieho poľa, prehliadač Brave odosiela zadávaný text vyhľadávaniu, nástrojom umelej inteligencie a nástrojom agentov vašej organizácie, aby získal návrhy.</translation>
 <translation id="1311808042904310985">Brave for Testing</translation>
 <translation id="1152920704813762236">Brave OS</translation>
-<translation id="8282895427217902177">Keď navštívite určitý web, Brave odošle znejasnenú časť jeho webovej adresy <ph name="BEGIN_LINK"/>Bezpečnému prehliadaniu Brave<ph name="END_LINK"/> prostredníctvom servera chrániaceho súkromie, ktorý skryje vašu adresu IP. Ak určitý web vykoná niečo podozrivé, odošlú sa aj úplné webové adresy a časti obsahu stránok.</translation>
+<translation id="399788104667917863">Pripnúť na panel s nástrojmi</translation>
 <translation id="4016217212818346953">Zostaňte v bezpečí so Správcom hesiel</translation>
 <translation id="3703994572283698466">Brave OS mohol vzniknúť vďaka ďalšiemu <ph name="BEGIN_LINK_CROS_OSS"/>softvéru typu open source<ph name="END_LINK_CROS_OSS"/>, ako je <ph name="BEGIN_LINK_LINUX_OSS"/>vývojové prostredie systému Linux<ph name="END_LINK_LINUX_OSS"/>.</translation>
 <translation id="4022972681110646219">Preložiť obrazovku</translation>
@@ -290,11 +306,13 @@ Niektoré funkcie nemusia byť k dispozícii a zmeny vykonané v predvoľbách s
 <translation id="6056473803837713617">Nahláste <ph name="BEGIN_LINK"/>aktuálne nastavenia<ph name="END_LINK"/> a pomôžte tak zlepšiť prehliadač Brave</translation>
 <translation id="4050175100176540509">V najnovšej verzii sú k dispozícii dôležité vylepšenia zabezpečenia a nové funkcie.</translation>
 <translation id="4055805654398742145">Správca hesiel</translation>
+<translation id="4062925381179797083">Tlačidlo Panel Vyhľadávania na paneli s nástrojmi má novú ikonu. Kliknutím naň môžete pri prehliadaní pomocou panela Vyhľadávania klásť otázky.</translation>
 <translation id="6217792792122501564">{COUNT,plural, =1{Vaša organizácia Brave automaticky zavrie, keď sa nebude používať jednu minútu. Dáta prehliadania budú odstránené. Môže v nich byť zahrnutá história, automatické dopĺňanie a stiahnuté súbory.}few{Vaša organizácia Brave automaticky zavrie, keď sa nebude používať # minúty. Dáta prehliadania budú odstránené. Môže v nich byť zahrnutá história, automatické dopĺňanie a stiahnuté súbory.}many{Vaša organizácia Brave automaticky zavrie, keď sa nebude používať # minúty. Dáta prehliadania budú odstránené. Môže v nich byť zahrnutá história, automatické dopĺňanie a stiahnuté súbory.}other{Vaša organizácia Brave automaticky zavrie, keď sa nebude používať # minút. Dáta prehliadania budú odstránené. Môže v nich byť zahrnutá história, automatické dopĺňanie a stiahnuté súbory.}}</translation>
 <translation id="5794951150713244901">Prejsť na stránku informácií o prehliadači Brave</translation>
 <translation id="10925962326134232">Prispôsobte si Brave a dajte mu nový vzhľad</translation>
 <translation id="6596295505984504022">Prispôsobte si Brave</translation>
 <translation id="4148957013307229264">Inštaluje sa...</translation>
+<translation id="5632953719793114085">Aktualizujte si Brave kvôli zachovaniu zabezpečenia</translation>
 <translation id="4658486203392098459"><ph name="PAGE_TITLE"/> – prihlásenie do siete – Brave</translation>
 <translation id="305023898453185745">Používateľ <ph name="EXISTING_USER"/> je už prihlásený. Ak chcete, aby bolo vaše prehliadanie naďalej samostatné, prihláste sa vo svojom profile do prehliadača Brave účtom <ph name="USER_EMAIL_ADDRESS"/>. Vo všetkých svojich zariadeniach získate aj čitateľský zoznam a ďalšie položky.</translation>
 <translation id="2871190378186459992">Objavte skvelé aplikácie, hry, rozšírenia a motívy pre prehliadač Brave.</translation>
@@ -303,9 +321,11 @@ Niektoré funkcie nemusia byť k dispozícii a zmeny vykonané v predvoľbách s
 <translation id="4222932583846282852">Ruší sa...</translation>
 <translation id="4224210481850767180">Inštalácia bola zrušená.</translation>
 <translation id="1853997773668795891">Chcete prepojiť údaje prehliadača Brave s týmto účtom?</translation>
+<translation id="4250620086255466556">Panel vyhľadávania</translation>
 <translation id="4732930052828648898">Analyzuje viac údajov z webov než štandardná ochrana a upozorňuje vás na nebezpečné weby, dokonca aj také, o ktorých Brave predtým nevedel. Upozornenia z prehliadača Brave môžete preskočiť.</translation>
 <translation id="2201661640076600072">Odhlásiť sa z prehliadača Brave</translation>
 <translation id="3262506503470845422">Pomoc s prehliadačom Brave</translation>
+<translation id="4275788652681621337">Zavrieť bočný panel</translation>
 <translation id="4281844954008187215">Zmluvné podmienky</translation>
 <translation id="7691786510374174420">Inštalácia zlyhala kvôli neurčenej chybe. Ak je prehliadač Brave momentálne spustený, zatvorte ho a skúste znova.</translation>
 <translation id="6368144843345980623">Exportovať heslá z prehliadača Brave</translation>
@@ -337,6 +357,7 @@ Niektoré funkcie nemusia byť k dispozícii a zmeny vykonané v predvoľbách s
 <translation id="4594305310729380060">Do Správcu hesiel v tomto zariadení</translation>
 <translation id="3349475100979552835">Aplikácie Brave</translation>
 <translation id="4598116752460667024">Vyhľadajte v zozname ľubovoľný postup.</translation>
+<translation id="4602691126289526388">Pri prehliadaní pomocou Vyhľadávania môžete jednoducho klásť otázky</translation>
 <translation id="4970880042055371251">Verzia systému Brave OS</translation>
 <translation id="2182657378556811785">Aktualizácia je takmer hotová! Dokončite ju reštartovaním prehliadača Brave.</translation>
 <translation id="6311668361877328515">Zrýchľuje weby pomocou nástroja V8 prehliadača Brave, ale mierne zníži odolnosť prehliadača voči útokom</translation>
@@ -356,6 +377,7 @@ Niektoré funkcie nemusia byť k dispozícii a zmeny vykonané v predvoľbách s
 <translation id="844451748565342664">Ak je Gemini v prehliadači Brave otvorený, bočný panel zostane otvorený aj pri vytváraní nových kariet</translation>
 <translation id="215320507915280336">Využíva rovnaký nástroj na kontrolu pravopisu, aký sa používa vo Vyhľadávaní Brave. Text zadaný do prehliadača sa odošle Googlu. Toto správanie môžete zmeniť v nastaveniach.</translation>
 <translation id="2899369907387169108">Použiť Brave bez účtu</translation>
+<translation id="4839733921943823254">Pripnúť odkaz</translation>
 <translation id="1912973375560256099">Pravidlo pre prichádzajúce prenosy pre prehliadač Brave, ktoré povoľuje prenos dát mDNS.</translation>
 <translation id="711601904575862069">Znova spustiť a aktualizovať Brave</translation>
 <translation id="4918086044614829423">Prijať</translation>
@@ -370,6 +392,7 @@ Niektoré funkcie nemusia byť k dispozícii a zmeny vykonané v predvoľbách s
 <translation id="504699503110800016">Otvorte rozšírenú ponuku</translation>
 <translation id="4877750182157975795">Získajte prístup k všetkým svojim obľúbeným službám Googlu pomocou prehliadača Brave v zariadení <ph name="DEVICE_TYPE"/></translation>
 <translation id="1204184037023366446">Brave vyžaduje povolenie sledovať vaše ruky</translation>
+<translation id="4701039087188216885">Môžete prejsť na asistenta Gemini, ktorý bol pôvodne spojený s vaším účtom Brave a nespravuje ho doména <ph name="DOMAIN"/>. Odpovede už nebudú napojené na súbory ani služby spravované doménou <ph name="DOMAIN"/> a vaša história četu sa neprenesie. Možno nebude vhodný na pracovné účely. Na prepnutie je potrebné znova spustiť Brave.</translation>
 <translation id="5406591571925937375">Tento web ste v poslednom čase nenavštívili. Brave odstránil povolenia <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/>, <ph name="PERMISSION_3"/>.</translation>
 <translation id="3576895950897485019">Prihláste sa do prehliadača Brave</translation>
 <translation id="5174969993834422967">Upozornenia zvyčajne blokujete. Ak chcete tomuto webu povoliť odosielanie upozornení, kliknite na ikonu upozornení v pravom rohu panela s polohou.</translation>
@@ -378,9 +401,11 @@ Niektoré funkcie nemusia byť k dispozícii a zmeny vykonané v predvoľbách s
 <translation id="758175943316138760">Pokračujte v prehliadači Brave pre iOS presne tam, kde ste skončili.</translation>
 <translation id="6234515504547364178">Odhlásenie sa z prehliadača Brave</translation>
 <translation id="5234764350956374838">Ignorovať</translation>
+<translation id="6447244728789517423">Vyhľadávanie môžete znova otvoriť v Brave a klásť otázky počas prehliadania</translation>
+<translation id="5251599664870628153">Tlačidlo Vyhľadávanie na bočnom paneli, ktoré sa nachádza na paneli s nástrojmi, má novú ikonu. Kliknutím naň môžete pri prehliadaní pomocou bočného panela Vyhľadávania klásť otázky.</translation>
+<translation id="5254294706894496832">Panel Vyhľadávania si môžete pripnúť, aby ste mohli pri prehliadaní klásť otázky</translation>
 <translation id="7690383309583926074">Získajte aplikáciu Brave a ukladajte si heslá kdekoľvek</translation>
 <translation id="8586264863973514035">Ak chcete zmeny použiť, spustite Brave znova</translation>
-<translation id="8127050479140582768">Ak chcete túto kartu odoslať do iného zariadenia, prihláste sa v oboch zariadeniach do prehliadača Brave</translation>
 <translation id="5286907366254680517">Rozpoznané</translation>
 <translation id="7264453786974905915">Získať aplikáciu Brave</translation>
 <translation id="7230006500876504868">Vyhľadávanie pomocou prehliadača Brave</translation>
@@ -412,6 +437,7 @@ Niektoré funkcie nemusia byť k dispozícii a zmeny vykonané v predvoľbách s
 <translation id="5524890928877629608">ľavý horný roh oblasti vyhľadávania: vľavo <ph name="LEFT"/> %, hore <ph name="TOP"/> %</translation>
 <translation id="232381795826373334">Otvoriť súbory PDF v prehliadači Brave</translation>
 <translation id="5536164441519929134">Spýtajte sa<ph name="LINE_BREAK"/>na túto kartu</translation>
+<translation id="1560453867484809413">Vyhľadávanie v Brave bolo pripnuté na panel s nástrojmi.</translation>
 <translation id="3940190010522469883">Brave z bezpečnostných dôvodov pri prvej návšteve webu vypína optimalizáciu JavaScriptu.
 
 Ak stránka nefunguje podľa očakávaní, skúste optimalizáciu povoliť.</translation>
@@ -419,15 +445,19 @@ Ak stránka nefunguje podľa očakávaní, skúste optimalizáciu povoliť.</tra
 <translation id="2938507901464407819">Používateľ <ph name="EXISTING_USER"/> je už prihlásený. Ak chcete, aby bolo vaše prehliadanie naďalej samostatné, prihláste sa vo svojom profile do prehliadača Brave účtom <ph name="USER_EMAIL_ADDRESS"/>. Získate aj uložené informácie a ďalšie položky zo zariadenia <ph name="DEVICE"/>.</translation>
 <translation id="5579324208890605088">Chyba pri spustení: spustite inštalátor ako bežný používateľ, nie ako správca.</translation>
 <translation id="3588973534877826647">Používajte Brave ako predvolený prehliadač a pripnite si ho</translation>
+<translation id="3206111743734217439">{COUNT,plural, =1{Správca požaduje, aby ste na použitie aktualizácie znova spustili Brave. Izolované okno sa znova neotvorí.}few{Správca požaduje, aby ste na použitie aktualizácie znova spustili Brave. Vaše # izolované okná sa znova neotvoria.}many{Your administrator requires that you relaunch Brave to apply an update. Your # Isolated windows won't reopen.}other{Správca požaduje, aby ste na použitie aktualizácie znova spustili Brave. Vašich # izolovaných okien sa znova neotvorí.}}</translation>
 <translation id="5596627076506792578">Ďalšie možnosti</translation>
 <translation id="5605834417512968703">Vyberte niečo na vyhľadávanie podľa obrázkov alebo stlačením klávesa Escape vyhľadávanie podľa obrázkov ukončite</translation>
+<translation id="1358293207214046774"><ph name="IMPORTANT_UPDATE"/> je pripravená. Prehliadač Brave môžete teraz znova spustiť alebo nastaviť, aby sa aktualizoval, keď bude obrazovka nabudúce zapnutá a nepoužívaná <ph name="IDLE_DURATION"/>.</translation>
 <translation id="5618818588972826921">Vyberte nejaký text alebo obrázok na vyhľadávanie podľa obrázkov alebo stlačením klávesa Escape vyhľadávanie podľa obrázkov ukončite</translation>
 <translation id="1026406809507858026">{0,plural, =0{Je k dispozícii aktualizácia prehliadača Brave}=1{Je k dispozícii aktualizácia prehliadača Brave}few{Aktualizácia prehliadača Brave je k dispozícii už # dni}many{Aktualizácia prehliadača Brave je k dispozícii už # dňa}other{Aktualizácia prehliadača Brave je k dispozícii už # dní}}</translation>
 <translation id="1023472437588692618">Pred zavretím prehliadača Brave vždy odstraňujte dáta webov zo zariadenia</translation>
 <translation id="5646769069113654257">Reštartujte Brave</translation>
+<translation id="5136537496897792028">Ak chcete dostávať budúce aktualizácie prehliadača Brave, musíte používať Windows 10 verzie 1809 alebo novšej. V tomto počítači používate staršiu verziu systému Windows 10.</translation>
 <translation id="3117204675033805491">Brave LLC</translation>
 <translation id="2335583906071111058">Zobraziť Brave v tomto jazyku</translation>
 <translation id="569897634095159764">Nepodarilo sa pripojiť k internetu. Proxy server vyžaduje overenie.</translation>
+<translation id="5762954990778294910">Tlačidlom Panel vyhľadávania na paneli s nástrojmi môžete znova otvoriť panel Vyhľadávania a klásť otázky počas prehliadania</translation>
 <translation id="1834213228893578875">Brave uvoľňuje pamäť z neaktívnych kariet. Aktívne karty a ďalšie aplikácie tak získajú viac zdrojov počítača a prehliadač Brave zostane rýchly. Neaktívne karty sa automaticky znova aktivujú, keď na ne prejdete. <ph name="BEGIN_LINK"/>Ďalšie informácie o šetriči pamäte<ph name="END_LINK"/></translation>
 <translation id="899523323751802352">Ak ste zabudli prístupovú frázu alebo chcete toto nastavenie zmeniť, <ph name="SETTINGS_LINK"/> údaje prehliadača Brave vo svojom účte</translation>
 <translation id="82926023981336111">Prispôsobte si a ovládajte Brave. Nastavte Brave ako predvolený prehliadač.</translation>
@@ -436,23 +466,26 @@ Ak stránka nefunguje podľa očakávaní, skúste optimalizáciu povoliť.</tra
 <translation id="95980832839683236">Zrýchľuje weby pomocou nástroja V8 prehliadača Brave, ale mierne zníži odolnosť prehliadača voči útokom. Toto nastavenie je vypnuté.</translation>
 <translation id="1224606669200461217">Ak chcete používať a ukladať údaje prehliadača Brave vo svojom účte Brave, aktualizujte Brave</translation>
 <translation id="5824893331272123205">Tento panel sa nepodarilo načítať, skúste to znova</translation>
+<translation id="696904231778323756">Otvoriť Vyhľadávanie v Brave</translation>
+<translation id="5840880340010374616">Zavrieť panel vyhľadávania</translation>
 <translation id="7207456302801184289">Vitajte v prehliadači Brave</translation>
-<translation id="4026807082142463673">Zapne ďalšie funkcie, ktoré poskytujú najsilnejšiu ochranu prehliadača Brave</translation>
+<translation id="5862977913729030139">Režim AI vo Vyhľadávaní</translation>
 <translation id="5871205389137001634">Kliknutím ukončíte vyhľadávanie podľa obrázkov</translation>
 <translation id="8054200348483755053">Prehliadač Brave zistil, že tieto položky obsahujú malvér:</translation>
 <translation id="3955583201925082436">Brave vykonáva pravidelné kontroly s cieľom uistiť sa, že v prehliadači máte najbezpečnejšie nastavenia. Ak bude treba, aby ste niečo skontrolovali, oznámime vám to.</translation>
 <translation id="5895138241574237353">Reštartovať</translation>
 <translation id="5095041423280144434">Gemini Enterprise v prehliadači Brave</translation>
+<translation id="240347841419137708">Brave môže pomocou modelov umelej inteligencie, ktoré sa spúšťajú priamo vo vašom zariadení, poskytovať funkcie, ako je detekcia podvodov. Keď je toto nastavenie vypnuté, tieto funkcie nemusia fungovať. <ph name="BEGIN_LINK"/>Ďalšie informácie o umelej inteligencii v zariadení<ph name="END_LINK"/></translation>
 <translation id="5903106910045431592"><ph name="PAGE_TITLE"/> – prihlásenie do siete</translation>
 <translation id="5924017743176219022">Pripája sa k internetu…</translation>
 <translation id="5941711191222866238">Minimalizovať</translation>
 <translation id="5768962901674164501">Ak chcete mať túto záložku a ďalší obsah k dispozícii vo všetkých svojich zariadeniach, prihláste sa do prehliadača Brave</translation>
 <translation id="5101892358689285100">Prispôsobte si Brave podľa seba</translation>
 <translation id="5960071705175224773">Vaše nastavenia zmenila neznáma aplikácia</translation>
-<translation id="5977420883993828287">Pripnuté! Kontextové úlohy môžete znova používať z panela s nástrojmi.</translation>
 <translation id="4357808717322635817">{COUNT,plural, =1{Vaša organizácia Brave automaticky zavrie, keď sa nebude používať jednu minútu.}few{Vaša organizácia Brave automaticky zavrie, keď sa nebude používať # minúty.}many{Vaša organizácia Brave automaticky zavrie, keď sa nebude používať # minúty.}other{Vaša organizácia Brave automaticky zavrie, keď sa nebude používať # minút.}}</translation>
 <translation id="3598551856834560515">Ak chcete spustiť synchronizáciu, aktualizujte Brave</translation>
 <translation id="5990360079535151574">Pomocou tlačidla Kontextové úlohy na paneli s nástrojmi môžete znova otvoriť kontextové úlohy a klásť otázky počas prehliadania</translation>
+<translation id="5996342273201332056">Bočný panel Vyhľadávania si môžete pripnúť, aby ste mohli klásť otázky počas prehliadania</translation>
 <translation id="6003112304606738118">Sťahuje sa… Zostávajúci čas: <ph name="HOURS"/> h</translation>
 <translation id="6009821354356307391">Spýtajte sa doplňujúci dopyt</translation>
 <translation id="6040143037577758943">Zavrieť</translation>
@@ -461,9 +494,12 @@ Ak stránka nefunguje podľa očakávaní, skúste optimalizáciu povoliť.</tra
 <translation id="9071554113102421877">&amp;Otvoriť v prehliadači Brave</translation>
 <translation id="6069027071882229820">Kopírovať ako obrázok</translation>
 <translation id="7861579472672677409">Rozšírenie <ph name="EXTENSION_NAME"/> bolo pridané do prehliadača Brave</translation>
+<translation id="3284622809990846330">Tlačidlom Vyhľadávanie v Brave na paneli s nástrojmi môžete znova otvoriť Vyhľadávanie v Brave a klásť otázky počas prehliadania</translation>
+<translation id="6090632163254655665">Znova otvoriť bočný panel Vyhľadávania</translation>
 <translation id="5849446944780602366">Prispôsobte si prehliadač Brave a ovládajte ho. K dispozícii je aktualizácia.</translation>
 <translation id="5711722515923392428">Zapnuté • Brave nedokáže overiť, odkiaľ toto rozšírenie pochádza</translation>
 <translation id="6355366566986893068">Váš účet v prehliadači Brave</translation>
+<translation id="6114975763361458436">Zavrieť vyhľadávanie na bočnom paneli</translation>
 <translation id="7433698744896946664">Povoliť rozšíreniu zobrazovať požiadavky na prístup na paneli s nástrojmi prehliadača Brave</translation>
 <translation id="4168372721886011198">Súbor <ph name="FILE_NAME"/> je nebezpečný, a preto ho prehliadač Brave zablokoval.</translation>
 <translation id="991182453936521413">Brave sa čoskoro zavrie a odstráni dáta</translation>
@@ -472,11 +508,14 @@ Ak stránka nefunguje podľa očakávaní, skúste optimalizáciu povoliť.</tra
 <translation id="6165508094623778733">Ďalšie informácie</translation>
 <translation id="5739368447874065758">vymažte údaje prehliadača Brave vo svojom účte</translation>
 <translation id="6685697979743742605">Tento súbor môže byť nebezpečný<ph name="LINE_BREAK"/>Ak poskytnete heslo, Brave môže tento stiahnutý súbor skontrolovať za vás. Informácie o danom súbore sa odošlú Bezpečnému prehliadaniu Brave, ale jeho obsah aj heslo zostanú vo vašom zariadení.</translation>
+<translation id="644418935605751729">Hľadať v Brave</translation>
 <translation id="6182736845697986886">Nepodarilo sa nainštalovať pre internú chybu servera aktualizácií.</translation>
 <translation id="4368341489795135329">Skontrolujte, či ste sa v zariadení <ph name="TARGET_DEVICE_NAME"/> prihlásili do prehliadača Brave, a potom to skúste odoslať znova.</translation>
 <translation id="3044046743226566469">Vyhľadávajte a pýtajte sa otázky kdekoľvek, dokonca aj vtedy, keď je prehliadač Brave minimalizovaný. Umožňuje prehliadaču Brave fungovať na pozadí.</translation>
+<translation id="6210269448287455102">Znova otvoriť vyhľadávanie na bočnom paneli</translation>
 <translation id="8320964054148936490">Tento počítač už obsahuje novšiu verziu prehliadača Brave. Ak softvér nefunguje, odinštalujte prehliadač Brave a skúste to znova.</translation>
 <translation id="3574823187131579180">{0,plural, =0{Brave sa teraz reštartuje}=1{Brave sa reštartuje o 1 sekundu}few{Brave sa reštartuje o # sekundy}many{Brave sa reštartuje o # sekundy}other{Brave sa reštartuje o # sekúnd}}</translation>
+<translation id="3425252093212812635">Brave sa zaktualizuje, keď sa nebude používať obrazovka</translation>
 <translation id="5980269616827212166">Brave vyžaduje na sťahovanie súborov povolený prístup k úložisku</translation>
 <translation id="7651600795135059130">Kontroluje webové adresy podľa zoznamu nebezpečných webov uloženého v prehliadači Brave</translation>
 <translation id="5019879183386042809">Nastavte Brave ako svoj predvolený prehliadač</translation>
@@ -502,7 +541,9 @@ Ak stránka nefunguje podľa očakávaní, skúste optimalizáciu povoliť.</tra
 <translation id="6373767849825830651">Brave je webový prehliadač, ktorý spúšťa webové stránky a aplikácie rýchlosťou svetla. Je rýchly, stabilný a ľahko sa používa. S ochranou proti škodlivému softvéru a phishingu, ktorá je zabudovaná do prehliadača Brave, môžete prehliadať web bezpečnejšie.</translation>
 <translation id="4091049150278654573">Ak sa chcete uistiť, že vo svojom účte Brave môžete kedykoľvek používať a ukladať údaje prehliadača Brave, overte svoju totožnosť</translation>
 <translation id="2532326772258858491">Prehliadač Brave je rýchlejší a funkcie využívajúce JavaScript by mali pracovať podľa očakávaní</translation>
+<translation id="6434631832954028336">Znova otvoriť panel Vyhľadávania</translation>
 <translation id="6436260184216827876">Vyhľadávanie podľa obrázkov nie je k dispozícii. Skúste to neskôr.</translation>
+<translation id="9035655917336817352">Nová ikona, rovnaký odkaz: kliknutím naň môžete pri prehliadaní pomocou Vyhľadávania v Brave klásť otázky.</translation>
 <translation id="2139300032719313227">Reštartovanie systému Brave OS</translation>
 <translation id="638302211119176182">Brave prednačítava dokonca viac stránok, ako pravdepodobne navštívite, aby sa v prípade návštevy načítali rýchlejšie</translation>
 <translation id="7167975344637731051">Stiahnite si Brave do telefónu, aby ste mohli sledovať ceny a dostávať upozornenia, keď cena na niektorom webe klesne</translation>
@@ -514,6 +555,7 @@ Ak stránka nefunguje podľa očakávaní, skúste optimalizáciu povoliť.</tra
 <translation id="648319183876919572">Zlepšené bezpečné prehliadanie vás chráni viac pred nebezpečnými webmi a stiahnutými súbormi</translation>
 <translation id="5590013613412457132">Odinštalovať Brave</translation>
 <translation id="7185585387858242335">Odkazy sa otvárajú v prehliadači Brave</translation>
+<translation id="6534946732446042463">Bočný panel Vyhľadávania môžete znova otvoriť a klásť otázky počas prehliadania</translation>
 <translation id="3617744907966785605">Ak sa prehliadač Brave nebude používať <ph name="TIMEOUT_DURATION"/>, vaša organizácia ho zavrie. Dáta prehliadania boli odstránené. Môže to zahŕňať históriu, automatické dopĺňanie a stiahnuté súbory.</translation>
 <translation id="8646609321956191980">V každom profile sú uchované vlastné údaje prehliadača Brave, ako sú záložky, história, heslá a ďalšie položky</translation>
 <translation id="6556755379298048869">Vyhľadávanie pomocou klávesovej skratky.</translation>
@@ -541,10 +583,13 @@ Niektoré funkcie nemusia byť k dispozícii. Zadajte iný adresár profilu aleb
 <translation id="1505112054322049777">Ak chcete mať k dispozícii prispôsobenie a ďalšie funkcie, zahrňte Brave do aktivity na internete a v aplikáciách a prepojených služieb Googlu</translation>
 <translation id="6666624454809779082">Brave už majú nainštalovaný všetci používatelia na vašom počítači.</translation>
 <translation id="5848830584656405219">Ak chcete mať záložky a ďalší obsah vo všetkých svojich zariadeniach, prihláste sa do prehliadača Brave. Táto záložka bude uložená vo vašom účte Brave, keď sa prihlásite.</translation>
+<translation id="674891594898436429">Zavrieť aktívne vyhľadávanie na tejto karte</translation>
 <translation id="4020203987234748583">Zrýchľuje weby pomocou nástroja V8 prehliadača Brave, ale mierne zníži odolnosť prehliadača voči útokom. Toto nastavenie je zapnuté.</translation>
 <translation id="3848421741245997269">{count,plural, =1{Niektoré údaje prehliadača Brave zatiaľ neboli uložené vo vašom účte Brave. Pred odhlásením skúste počkať niekoľko minút. Ak sa odhlásite teraz, tieto údaje (1 položka) budú odstránené.}few{Niektoré údaje prehliadača Brave zatiaľ neboli uložené vo vašom účte Brave. Pred odhlásením skúste počkať niekoľko minút. Ak sa odhlásite teraz, tieto údaje ({count} položky) budú odstránené.}many{Some of your Brave data hasn't been saved in your Brave sync chain yet. Try waiting a few minutes before signing out. If you sign out now, this data ({count} items) will be deleted.}other{Niektoré údaje prehliadača Brave zatiaľ neboli uložené vo vašom účte Brave. Pred odhlásením skúste počkať niekoľko minút. Ak sa odhlásite teraz, tieto údaje ({count} položiek) budú odstránené.}}</translation>
 <translation id="3136039682492230890">Brave odporúča skontrolovať tento súbor, pretože môže byť nebezpečný.</translation>
 <translation id="1547295885616600893">Brave OS mohol vzniknúť vďaka ďalšiemu <ph name="BEGIN_LINK_CROS_OSS"/>softvéru typu open source<ph name="END_LINK_CROS_OSS"/>.</translation>
+<translation id="6804256634866838775">Zavrieť aktívne vyhľadávanie</translation>
+<translation id="6818170431027022139"><ph name="USER_NAME_OR_EMAIL"/>. Členstvo.</translation>
 <translation id="6831043979455480757">Preložiť</translation>
 <translation id="8211837073776713955">Ak budú vaše heslá napadnuté, Brave vám to oznámi</translation>
 <translation id="684888714667046800">Nedá sa pripojiť k internetu. Ak používate firewall, uistite sa, že <ph name="PRODUCT_EXE_NAME"/> je v zozname povolených.</translation>
@@ -569,6 +614,7 @@ Niektoré funkcie nemusia byť k dispozícii. Zadajte iný adresár profilu aleb
             • resetuje skratky prehliadača Brave.
             <ph name="LINE_BREAKS"/>
             Záložky, história a uložené heslá nebudú ovplyvnené.</translation>
+<translation id="6930607614725241390">Vyhľadávanie na bočnom paneli</translation>
 <translation id="5529781826378237601">Dosiahli ste limit záložiek prehliadača Brave (<ph name="BOOKMARK_LIMIT"/>), takže niektoré vaše záložky zatiaľ neboli uložené vo vašom účte Brave.
 
 Nové záložky sa nebudú môcť ukladať do vášho účtu, kým niektoré neodstránite. Ak sa teraz odhlásite, neuložené záložky budú odstránené.</translation>
@@ -577,8 +623,10 @@ Nové záložky sa nebudú môcť ukladať do vášho účtu, kým niektoré neo
 <translation id="6643520655691573653">Ak chcete používať a ukladať údaje prehliadača Brave vo svojom účte <ph name="ACCOUNT_EMAIL"/>, zadajte prístupovú frázu</translation>
 <translation id="7011190694940573312">Nepodarilo sa nainštalovať, pretože táto verzia operačného systému nie je podporovaná.</translation>
 <translation id="7024536598735240744">Chyba pri rozbalení: <ph name="UNPACK_ERROR"/>.</translation>
+<translation id="7752947075250444128">{COUNT,plural, =1{Rozšírená ochrana vyžaduje, aby ste na použitie aktualizácie znova spustili Brave. Izolované okno sa znova neotvorí.}few{Rozšírená ochrana vyžaduje, aby ste na použitie aktualizácie znova spustili Brave. Vaše # izolované okná sa znova neotvoria.}many{Advanced Protection requires that you relaunch Brave to apply an update. Your # Isolated windows won't reopen.}other{Rozšírená ochrana vyžaduje, aby ste na použitie aktualizácie znova spustili Brave. Vašich # izolovaných okien sa znova neotvorí.}}</translation>
 <translation id="280382502853897110">Upravte Brave podľa seba</translation>
 <translation id="7047386856539490735">Sú tieto výsledky užitočné?</translation>
+<translation id="7056949952597412593">Tlačidlom Vyhľadávanie na bočnom paneli môžete z panela s nástrojmi znova otvoriť Vyhľadávanie na bočnom paneli a klásť otázky počas prehliadania</translation>
 <translation id="1705567146636171298">Aktualizovať Brave</translation>
 <translation id="5499063270485366718">Ak obrázok nemá užitočný popis, Brave sa vám ho pokúsi poskytnúť. Obrázky sa odosielajú Googlu, aby bolo možné vytvoriť popisy.</translation>
 <translation id="1196733835766994012">Využívajte možnosti umelej inteligencie v aplikácii Brave v zariadení <ph name="DEVICE_TYPE"/></translation>
@@ -592,6 +640,7 @@ Nové záložky sa nebudú môcť ukladať do vášho účtu, kým niektoré neo
 <translation id="5020151688261063547">S Gemini v Chromiu sa môžete pýtať na čokoľvek a kdekoľvek</translation>
 <translation id="3625983487600668413">Ponechajte si Brave v doku, aby ste k nemu mali kedykoľvek rýchly prístup</translation>
 <translation id="5755581833598928580">Brave môžete kedykoľvek použiť kliknutím na odkazy v správach, dokumentoch a ďalších aplikáciách</translation>
+<translation id="2503604114553969437">Vyhľadávanie Brave v prehliadači Brave</translation>
 <translation id="7216228761061470870">Pri používaní vyhľadávania podľa obrázkov v počítači sa názov stránky, webová adresa a obsah vrátane súborov PDF odosielajú na server</translation>
 <translation id="5516268345616100622">Správca úloh – Brave</translation>
 <translation id="4366259698872849085">Spýtajte sa na obsah mimo prehliadača Brave, napríklad na iné aplikácie či súbory</translation>
@@ -629,10 +678,14 @@ Prehliadač Brave nedokáže obnoviť vaše nastavenia.</translation>
 <translation id="2619516027171717873">Nemôžete nainštalovať rovnakú verziu prehliadača Brave ako je tá, ktorá je momentálne spustená. Zatvorte prehliadač Brave a skúste to znova.</translation>
 <translation id="6607863494375614497">Pripomenutie: to najlepšie od Googlu vo vrecku</translation>
 <translation id="5337027666828618338">Weby budú pravdepodobne fungovať podľa očakávaní. Po zavretí všetkých okien prehliadača Brave vás odhlásime z väčšiny webov. Neplatí to však pre váš účet Brave (ak ste sa prihlásili do prehliadača Brave).</translation>
+<translation id="7527373353833064142">Panel Vyhľadávania môžete znova otvoriť a počas prehliadania tak môžete klásť otázky</translation>
 <translation id="3186363903915641692">{0,plural, =1{Brave sa reštartuje o 1 minútu}few{Brave sa reštartuje o # minúty}many{Brave sa reštartuje o # minúty}other{Brave sa reštartuje o # minút}}</translation>
 <translation id="552342471964912391">Povoľte prehliadaču Brave odstraňovať povolenia z webov, ktoré ste v poslednom čase nenavštívili, a ochráňte tak svoje údaje.</translation>
+<translation id="8534284064495617696">Znova otvoriť vyhľadávanie v Brave</translation>
 <translation id="3826701455067637694">Spúšťať Brave automaticky a začať prehliadať okamžite.</translation>
 <translation id="7583399374488819119">Inštalátor aplikácie <ph name="COMPANY_NAME"/></translation>
+<translation id="7583487342282700781">Nová ikona, rovnaký odkaz: kliknutím naň môžete pri prehliadaní pomocou bočného panela Vyhľadávania klásť otázky</translation>
+<translation id="7603292664535326725">Podarilo sa. Teraz môžete pri prehliadaní pomocou bočného panela Vyhľadávania jednoducho klásť otázky.</translation>
 <translation id="3293668930608086049">Brave používa vašu kameru a mikrofón.</translation>
 <translation id="2827121003398607864">Prehliadač Brave bol práve vylepšený</translation>
 <translation id="3071313329776323836">Teraz máte v prehliadači Brave k dispozícii viac funkcií</translation>
@@ -665,14 +718,18 @@ Prehliadač Brave nedokáže obnoviť vaše nastavenia.</translation>
 <translation id="5545136190679883344">Ak ste zabudli prístupovú frázu alebo chcete toto nastavenie zmeniť, <ph name="BEGIN_LINK"/>odstráňte údaje prehliadača Brave vo svojom účte<ph name="END_LINK"/>.</translation>
 <translation id="9044562649276955255">Rýchle otvárajte Gemini v prehliadači Brave, kedykoľvek ho potrebujete</translation>
 <translation id="5687542525349822727">Nastavte si Brave ako predvolený prehliadač</translation>
+<translation id="789179266956577884">Vyhľadávanie na bočnom paneli</translation>
 <translation id="6396151137840491551">Keď je to možné, Brave automaticky inovuje nezabezpečené pripojenia na HTTPS</translation>
 <translation id="2925193881330501265">Do prehliadača Brave ste boli prihlásený/-á ako <ph name="USER_EMAIL_ADDRESS"/>. Ak sa chcete prihlásiť znova, použite rovnaký účet.</translation>
 <translation id="3744141798014187630">Používateľ <ph name="EXISTING_USER"/> je už prihlásený. Ak chcete, aby bolo vaše prehliadanie naďalej samostatné, prihláste sa vo svojom profile do prehliadača Brave účtom <ph name="USER_EMAIL_ADDRESS"/>. Navyše budete mať k dispozícii záložky a ďalšie položky vo všetkých svojich zariadeniach.</translation>
+<translation id="7947655529129620297">Vyhľadávanie si môžete pripnúť na bočný panel, aby ste mohli pri prehliadaní klásť otázky</translation>
 <translation id="6915252145142862992">Toto je sekundárna inštalácia prehliadača Brave – nemôže byť nastavený ako váš predvolený prehliadač.</translation>
 <translation id="7766756101194440006">Získajte to najlepšie od Googlu s aplikáciou Brave v zariadení <ph name="DEVICE_TYPE"/></translation>
 <translation id="8004582292198964060">Prehliadač</translation>
+<translation id="8008233848513969696">Zavrieť bočný panel Vyhľadávania</translation>
 <translation id="8010081455002666927">Zisťovať automaticky</translation>
 <translation id="7685904775439037072">Keď Brave získa prístup, weby vás budú môcť žiadať o prístup.</translation>
+<translation id="8014387184082426885">Podarilo sa. Teraz môžete počas prehliadania pomocou panela Vyhľadávania jednoducho klásť otázky.</translation>
 <translation id="3230755314472063687">Pripnite si Brave na panel aplikácií, aby ste k nemu mali kedykoľvek rýchly prístup</translation>
 <translation id="80471789339884597">Ďakujeme za inštaláciu. Než začnete aplikáciu <ph name="BUNDLE_NAME"/> používať, musíte reštartovať všetky svoje prehliadače.</translation>
 <translation id="8054112667659782652">Vždy zobrazovať odkaz na vyhľadávanie podľa obrázkov</translation>
@@ -688,6 +745,7 @@ Prehliadač Brave nedokáže obnoviť vaše nastavenia.</translation>
 <translation id="4449306641116952869">Prispôsobte si Brave</translation>
 <translation id="5334309298019785904">Systému Brave OS sa nepodarilo synchronizovať vaše údaje, pretože možnosť synchronizácie nie je pre vašu doménu k dispozícii.</translation>
 <translation id="813913629614996137">Prebieha inicializácia...</translation>
+<translation id="7261206269142629538">Vyhľadávanie si môžete v Brave pripnúť, aby ste mohli pri prehliadaní klásť otázky</translation>
 <translation id="5775051495647233404">Gemini v prehliadači Brave môžete otvárať klávesovou skratkou.</translation>
 <translation id="1081849497974110565">Dodatočné zmluvné podmienky prehliadača Brave</translation>
 <translation id="9067428552314418522">Tento súbor je nebezpečný, a preto ho prehliadač Brave zablokoval.</translation>
@@ -714,6 +772,7 @@ Prehliadač Brave nedokáže obnoviť vaše nastavenia.</translation>
 <translation id="2569754604093464025">Ak chcete v budúcnosti dostávať aktualizácie prehliadača Brave, budete potrebovať systém Windows 10 alebo novší. Tento počítač používa Windows 8.</translation>
 <translation id="8362914115861174987">Preklad do jazyka</translation>
 <translation id="8367705492654390392">Spýtajte sa čokoľvek</translation>
+<translation id="8121009781989288430">Copyright © <ph name="YEAR"/> Brave LLC. Všetky práva vyhradené.</translation>
 <translation id="7296197595428914424">Ak chcete mať heslá a ďalší obsah k dispozícii vo všetkých svojich zariadeniach, prihláste sa do prehliadača Brave. Toto heslo bude uložené do vášho účtu Brave, keď sa prihlásite.</translation>
 <translation id="9098234372282930719">Potom budete musieť reštartovať Brave.</translation>
 <translation id="1327729221471951979">Brave odporúča, aby ste ho odstránili. <ph name="BEGIN_LINK"/>Ďalšie informácie o podporovaných rozšíreniach<ph name="END_LINK"/></translation>
@@ -723,24 +782,23 @@ Prehliadač Brave nedokáže obnoviť vaše nastavenia.</translation>
 <translation id="8438543370129609977">Pri používaní vyhľadávania podľa obrázkov sa názov stránky, webová adresa a obsah vrátane súborov PDF odosielajú na server. <ph name="LEARN_MORE"/></translation>
 <translation id="2936579431423833666">Ďalšie informácie o používaní vyhľadávania podľa obrázkov v prehliadači Brave</translation>
 <translation id="6914496861676471566">Archív inštalácie je poškodený alebo neplatný. Stiahnite prehliadač Brave znova.</translation>
-<translation id="4378573854226202617">Brave vyžaduje systém Windows 10 alebo novší.</translation>
 <translation id="6431861494713261006">Nepovinné: Pomôžte zlepšovať funkcie a výkonnosť systému Brave OS automatickým odosielaním diagnostík a údajov o využití Googlu</translation>
 <translation id="8691137711639873980">Ak chcete vo svojom účte Brave používať a ukladať údaje prehliadača Brave, overte svoju totožnosť</translation>
+<translation id="623223661468907392">Znova spustiť Brave a prepnúť</translation>
 <translation id="3251012123600267109">Zobrazí výzvy na prihlásenie do prehliadača Brave</translation>
 <translation id="2097604701283463988">Prehliadač Brave je zastaraný</translation>
 <translation id="6080203201796279095">Ďakujeme, že ste si vybrali Brave ako predvolený prehliadač.</translation>
 <translation id="871233388178581868">Brave môže skontrolovať heslá, keď ich uložíte</translation>
 <translation id="8525579356836940628">Inštalácia bola zastavená</translation>
 <translation id="909104880763805392">Vezmite si heslá, karty a ďalší obsah so sebou, keď ste na cestách, pomocou aplikácie Brave v zariadení <ph name="DEVICE_TYPE"/></translation>
-<translation id="3667461919057407535">Dostávať upozornenia, keď Brave zistí, že došlo k odhaleniu niektorého vášho hesla pri verejnom porušení ochrany údajov</translation>
 <translation id="8555465886620020932">Chyba služby: <ph name="SERVICE_ERROR"/>.</translation>
 <translation id="7998982887712810347">Niektoré funkcie a rozšírenia prehliadača Brave majú skratky. Môžete ich znova zapnúť.</translation>
 <translation id="8556420416730706394">Vyhľadávanie podľa obrázkov si môžete pripnúť, aby ste k nemu mali jednoduchý prístup. Hore na bočnom paneli kliknite na Pripnúť.</translation>
 <translation id="856656450041460113">Vyhľadať v zozname jazykov</translation>
 <translation id="839677568225616901">Brave spravuje viac organizácií</translation>
-<translation id="8121009781989288430">Copyright © <ph name="YEAR"/> Autori Brave. Všetky práva vyhradené.</translation>
 <translation id="3052349005266761501">Spúšťa sa Brave…</translation>
 <translation id="8624541899164515475">Nastavenia (otvoria sa na novej karte)</translation>
+<translation id="8647316383949836607">Podarilo sa. Teraz môžete pri prehliadaní pomocou Vyhľadávania na bočnom paneli jednoducho klásť otázky</translation>
 <translation id="5128665650717824082">Brave for Testing nemôžete nastaviť ako svoj predvolený prehliadač.</translation>
 <translation id="3053208669360972929">Vyhľadávajte pomocou prehliadača Brave odkiaľkoľvek</translation>
 <translation id="2433912322225810055">Tiež určuje, ktorá stránka sa zobrazí pri spustení prehliadača Brave alebo pri vyhľadávaní pomocou všeobecného poľa.</translation>
@@ -761,7 +819,10 @@ Prehliadač Brave nedokáže obnoviť vaše nastavenia.</translation>
 <translation id="7289323009146924152">Pridať profil prehliadača Brave</translation>
 <translation id="2922281028449999368">Systému Brave OS sa nepodarilo uložiť údaje prehliadača Brave vo vašom účte Brave, pretože sa pri prihlasovaní vyskytla chyba</translation>
 <translation id="1150745254876977823">Vaša organizácia vyžaduje, aby ste sa prihlásili do prehliadača Brave</translation>
+<translation id="6845099034750798397">Brave vyžaduje Windows 10 verzie 1809 alebo novšej.</translation>
 <translation id="8285294305439559616">Prehliadač Brave sa pokúša zobraziť heslá. Ak to chcete povoliť, zadajte svoje heslo systému Windows.</translation>
+<translation id="8910309838319708610">Podarilo sa. Teraz môžete pri prehliadaní v režime AI vo Vyhľadávaní jednoducho klásť otázky</translation>
+<translation id="3439207057732627225">Tento spravovaný prehliadač môže používať asistenta Gemini nastaveného na pracovné účely doménou <ph name="DOMAIN"/>. Dokáže nájsť informácie a poskytnúť odpovede napojené na fakty zo súborov a schválených služieb organizácie. Jeho používanie s osobným profilom sa neodporúča. História četu sa neprenesie. Na prepnutie je potrebné znova spustiť Brave.</translation>
 <translation id="4684884244620579559">Brave už nie je váš predvolený prehliadač. Chcete nastaviť Brave ako svoj predvolený prehliadač?</translation>
 <translation id="6389268239133412586">Brave sa nedá aktualizovať</translation>
 <translation id="8944232836376404813">Táto akcia:
@@ -795,10 +856,12 @@ Prehliadač Brave nedokáže obnoviť vaše nastavenia.</translation>
 <translation id="5190991181158966940">Ak chcete dostávať budúce aktualizácie prehliadača Brave, budete potrebovať systém Windows 10 alebo novší. Tento počítač používa Windows 8.1.</translation>
 <translation id="7863882214613921971">Otvoriť odkaz na novej &amp;karte prehliadača Brave</translation>
 <translation id="911206726377975832">Chcete tiež odstrániť svoje údaje prehliadania?</translation>
+<translation id="9118146721060781133">Tlačidlo Kontextové úlohy na paneli s nástrojmi má novú ikonu. Kliknutím naň môžete klásť otázky pri prehliadaní pomocou kontextových úloh.</translation>
 <translation id="9134482777260927479">Pomoc s domácimi úlohami</translation>
 <translation id="9148058034647219655">Ukončiť</translation>
 <translation id="2792073155252170448">Pokračujte, kde ste prestali: Brave môže obnoviť vaše karty pri každom reštarte. Ak to chcete zapnúť, prejdite do sekcie</translation>
 <translation id="2444257125841652328">Správca systému nakonfiguroval Brave, aby web <ph name="TARGET_URL_HOSTNAME"/> otváral v alternatívnom prehliadači.</translation>
+<translation id="6263852462900944892">Podarilo sa. Teraz môžete pri prehliadaní pomocou Vyhľadávania v Brave jednoducho klásť otázky</translation>
 <translation id="7902365066753170041">Znova spustiť a aktualizovať Brave</translation>
 <translation id="3350544518197210895">Brave (mDNS-In)</translation>
 <translation id="296137235951584143">Upravte Brave podľa seba</translation>
@@ -825,13 +888,29 @@ Prehliadač Brave nedokáže obnoviť vaše nastavenia.</translation>
 <translation id="1069969567644851798">Otvoriť odkaz v prehliadači Brave &amp;v súkromnom okne</translation>
 <translation id="6554952862405000915">Otvoriť odkaz v okne inko&amp;gnito prehliadača Brave</translation>
 <translation id="8274659559228306809">{COUNT,plural, =0{K dispozícii je aktualizácia pre Brave, ktorá bude použitá po najbližšom novom spustení.}=1{K dispozícii je aktualizácia pre Brave, ktorá bude použitá po najbližšom novom spustení. Vaše okno inkognito sa neotvorí.}few{K dispozícii je aktualizácia pre Brave, ktorá bude použitá po najbližšom novom spustení. Vaše # okná inkognito sa neotvoria.}many{K dispozícii je aktualizácia pre Brave, ktorá bude použitá po najbližšom novom spustení. Your # Incognito windows won't reopen.}other{K dispozícii je aktualizácia pre Brave, ktorá bude použitá po najbližšom novom spustení. Vašich # okien inkognito sa neotvorí.}}</translation>
+<translation id="6563151024449490316">{COUNT, plural,
+          =1 {K dispozícii je nová aktualizácia prehliadača Brave, ktorá sa použije po jeho opätovnom spustení. Máte otvorené súkromné alebo izolované okno. Po opätovnom spustení sa neotvorí znova.}
+          few {K dispozícii je nová aktualizácia prehliadača Brave, ktorá sa použije po jeho opätovnom spustení. Máte otvorené # súkromné a izolované okná naprieč profilmi. Po opätovnom spustení sa neotvoria znova.}
+          other {K dispozícii je nová aktualizácia prehliadača Brave, ktorá sa použije po jeho opätovnom spustení. Máte otvorených # súkromných a izolovaných okien naprieč profilmi. Po opätovnom spustení sa neotvoria znova.}}</translation>
 <translation id="7347727235538318126">To vám umožní zdieľať obsah z Brave do vašich lokálnych zariadení, ako sú televízia alebo reproduktor.</translation>
 <translation id="3829358914761176693">{COUNT,plural, =0{Správca vás žiada o nové spustenie prehliadača Brave, aby sa použila táto aktualizácia}=1{Správca vás žiada o nové spustenie prehliadača Brave, aby sa použila táto aktualizácia. Vaše okno inkognito sa neotvorí.}few{Správca vás žiada o nové spustenie prehliadača Brave, aby sa použila táto aktualizácia. Vaše # okná inkognito sa neotvoria.}many{Správca vás žiada o nové spustenie prehliadača Brave, aby sa použila táto aktualizácia. Your # Incognito windows won't reopen.}other{Správca vás žiada o nové spustenie prehliadača Brave, aby sa použila táto aktualizácia. Vašich # okien inkognito sa neotvorí.}}</translation>
+<translation id="309471904180192023">{COUNT, plural,
+              =1 {Váš správca vás žiada, aby ste na použitie tejto aktualizácie znova spustili Brave. Máte otvorené súkromné alebo izolované okno. Po opätovnom spustení sa neotvorí znova.}
+              few {Váš správca vás žiada, aby ste na použitie tejto aktualizácie znova spustili Brave. Máte otvorené # súkromné a izolované okná naprieč profilmi. Po opätovnom spustení sa neotvoria znova.}
+              other {Váš správca vás žiada, aby ste na použitie tejto aktualizácie znova spustili Brave. Máte otvorených # súkromných a izolovaných okien naprieč profilmi. Po opätovnom spustení sa neotvoria znova.}}</translation>
 <translation id="552349673358711446">{COUNT,plural, =0{Správca požaduje nové spustenie prehliadača Brave, aby sa použila aktualizácia}=1{Správca požaduje nové spustenie prehliadača Brave, aby sa použila aktualizácia. Vaše okno inkognito sa neotvorí.}few{Správca požaduje nové spustenie prehliadača Brave, aby sa použila aktualizácia. Vaše # okná inkognito sa neotvoria.}many{Správca požaduje nové spustenie prehliadača Brave, aby sa použila aktualizácia. Your # Incognito windows won't reopen.}other{Správca požaduje nové spustenie prehliadača Brave, aby sa použila aktualizácia. Vašich # okien inkognito sa neotvorí.}}</translation>
+<translation id="2001710624712041556">{COUNT, plural,
+              =1 {Váš správca vyžaduje, aby ste na použitie aktualizácie znova spustili Brave. Máte otvorené súkromné alebo izolované okno. Po opätovnom spustení sa neotvorí znova.}
+              few {Váš správca vyžaduje, aby ste na použitie aktualizácie znova spustili Brave. Máte otvorené # súkromné a izolované okná naprieč profilmi. Po opätovnom spustení sa neotvoria znova.}
+              other {Váš správca vyžaduje, aby ste na použitie aktualizácie znova spustili Brave. Máte otvorených # súkromných a izolovaných okien naprieč profilmi. Po opätovnom spustení sa neotvoria znova.}}</translation>
 <translation id="1400696845469684552">{COUNT, plural,
               =0 {Rozšírená ochrana vyžaduje, aby ste pre aplikáciu aktualizácie znovu spustili Brave}
               =1 {Rozšírená ochrana vyžaduje, aby ste pre aplikáciu aktualizácie znovu spustili Brave. Vaše súkromné okno sa znovu neotvorí.}
               other {Rozšírená ochrana vyžaduje, aby ste znovu spustili Brave, ak chcete použiť aktualizáciu. Vaše # Súkromné okná sa znovu neotvoria.}}</translation>
+<translation id="497800257448479081">{COUNT, plural,
+              =1 {Rozšírená ochrana vyžaduje, aby ste na použitie aktualizácie znova spustili Brave. Máte otvorené súkromné alebo izolované okno. Po opätovnom spustení sa neotvorí znova.}
+              few {Rozšírená ochrana vyžaduje, aby ste na použitie aktualizácie znova spustili Brave. Máte otvorené # súkromné a izolované okná naprieč profilmi. Po opätovnom spustení sa neotvoria znova.}
+              other {Rozšírená ochrana vyžaduje, aby ste na použitie aktualizácie znova spustili Brave. Máte otvorených # súkromných a izolovaných okien naprieč profilmi. Po opätovnom spustení sa neotvoria znova.}}</translation>
 <translation id="5749154344207139683">Pomôžte nám vylepšiť súkromný režim vyplnením tohto 1 minútového dotazníka.</translation>
 <translation id="79269250264141507">Pri písaní do adresného riadka alebo vyhľadávacieho poľa posiela Brave vložený text vášmu predvolenému vyhľadávaču, čím získate lepšie návrhy. Táto možnosť je v súkromnom režime vypnutá.</translation>
 <translation id="2589970573128789862">Brave Private</translation>

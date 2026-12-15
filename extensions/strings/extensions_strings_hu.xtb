@@ -37,7 +37,6 @@
 <translation id="2327492829706409234">Alkalmazás engedélyezése</translation>
 <translation id="2350172092385603347">Fordítás használatban, de a default_locale (alapértelmezett nyelv- és országkód) nincs megadva a jegyzékfájlban.</translation>
 <translation id="2576842806987913196">Már van egy CRX-fájl ilyen névvel.</translation>
-<translation id="8808478386290700967">Brave Web Store</translation>
 <translation id="2678063897982469759">Újraengedélyezés</translation>
 <translation id="2743583586211388067">A szervezete bővítménykockázati házirendje tiltja a bővítményhez való hozzáférést.</translation>
 <translation id="2766161002040448006">Szülő megkérdezése</translation>
@@ -136,4 +135,5 @@
 <translation id="9102610709270966160">Bővítmény engedélyezése</translation>
 <translation id="93766956588638423">Bővítmény javítása</translation>
 <translation id="941543339607623937">Érvénytelen privát kulcs.</translation>
+<translation id="8808478386290700967">Webáruház</translation>
 </translationbundle>

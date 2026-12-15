@@ -14,6 +14,7 @@ import { getNetworkId, networkSelectors } from './entities/network.entity'
 // api
 import { createWalletApiBase } from './api-base.slice'
 import { braveRewardsApiEndpoints } from './endpoints/rewards.endpoints'
+import { rewardsCardApiEndpoints } from './endpoints/rewards_card.endpoints'
 import { pricingEndpoints } from './endpoints/pricing.endpoints'
 import { nftsEndpoints } from './endpoints/nfts.endpoints'
 import { qrCodeEndpoints } from './endpoints/qr-code.endpoints'
@@ -110,6 +111,8 @@ export function createWalletApi() {
       .injectEndpoints({ endpoints: tokenBalancesEndpoints })
       // brave rewards endpoints
       .injectEndpoints({ endpoints: braveRewardsApiEndpoints })
+      // Rewards card freeze state. Mocked until a core API exists.
+      .injectEndpoints({ endpoints: rewardsCardApiEndpoints })
       // price history endpoints
       .injectEndpoints({ endpoints: pricingEndpoints })
       // nfts endpoints
@@ -173,6 +176,7 @@ export const {
   useCreateWalletMutation,
   useDiscoverAssetsMutation,
   useEnableEnsOffchainLookupMutation,
+  useFreezeRewardsCardMutation,
   useGenerateReceiveAddressMutation,
   useGenerateSwapQuoteMutation,
   useGenerateSwapTransactionMutation,
@@ -200,6 +204,7 @@ export const {
   useGetIsBase58EncodedSolPubkeyQuery,
   useGetIsMetaMaskInstalledQuery,
   useGetIsPrivateWindowQuery,
+  useGetIsRewardsCardFrozenQuery,
   useGetIsShieldingAvailableQuery,
   useGetIsSyncInProgressQuery,
   useGetIsTokenOwnedByUserQuery,
@@ -324,6 +329,7 @@ export const {
   useTransactionStatusChangedMutation,
   useUnapprovedTxUpdatedMutation,
   useUnlockWalletMutation,
+  useUnfreezeRewardsCardMutation,
   useUpdateAccountNameMutation,
   useUpdateNftSpamStatusMutation,
   useUpdateUnapprovedTransactionGasFieldsMutation,

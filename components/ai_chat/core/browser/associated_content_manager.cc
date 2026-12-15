@@ -17,23 +17,46 @@
 #include "base/barrier_callback.h"
 #include "base/barrier_closure.h"
 #include "base/check.h"
+#include "base/containers/map_util.h"
 #include "base/containers/to_vector.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback_forward.h"
 #include "base/logging.h"
 #include "base/memory/weak_ptr.h"
 #include "base/strings/utf_string_conversions.h"
+#include "base/task/bind_post_task.h"
 #include "base/task/sequenced_task_runner.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_service.h"
 #include "brave/components/ai_chat/core/browser/associated_archive_content.h"
 #include "brave/components/ai_chat/core/browser/associated_content_delegate.h"
 #include "brave/components/ai_chat/core/browser/conversation_handler.h"
 #include "brave/components/ai_chat/core/browser/model_service.h"
+#include "brave/components/ai_chat/core/browser/tools/tool.h"
+#include "mojo/public/cpp/bindings/callback_helpers.h"
 
 namespace ai_chat {
 
 namespace {
+
 constexpr size_t kMaxToolsPerContent = 30;
+
+// A content's screenshots, tagged with the content's index in the request.
+using IndexedScreenshots =
+    std::pair<size_t, std::optional<std::vector<mojom::UploadedFilePtr>>>;
+
+void AnswerWithScreenshots(
+    base::RepeatingCallback<void(IndexedScreenshots)> barrier,
+    size_t index,
+    std::optional<std::vector<mojom::UploadedFilePtr>> screenshots) {
+  barrier.Run({index, std::move(screenshots)});
+}
+
+void AnswerWithNoScreenshots(
+    base::RepeatingCallback<void(IndexedScreenshots)> barrier,
+    size_t index) {
+  barrier.Run({index, std::nullopt});
+}
+
 }  // namespace
 
 AssociatedContentManager::AssociatedContentManager(
@@ -53,9 +76,10 @@ void AssociatedContentManager::LoadArchivedContent(
            << " metadata size: " << metadata->associated_content.size()
            << ", archive size: " << archive->associated_content.size();
 
-  // Remove all owned content - it should be reloaded from the DB.
+  // Remove all owned content - it should be reloaded from the DB. Workspaces
+  // removed here are restored below, so their data mustn't be deleted.
   for (int i = owned_content_.size() - 1; i >= 0; --i) {
-    RemoveContent(owned_content_[i].get(), /*notify_updated=*/false);
+    RemoveContentWithoutNotifying(owned_content_[i].get());
   }
 
   for (size_t i = 0; i < archive->associated_content.size(); ++i) {
@@ -196,12 +220,30 @@ void AssociatedContentManager::RemoveContent(
     bool notify_updated) {
   DVLOG(1) << __func__;
 
+  std::optional<GURL> workspace_url = RemoveContentWithoutNotifying(delegate);
+
+  if (notify_updated) {
+    conversation_->OnAssociatedContentUpdated();
+  }
+  if (workspace_url) {
+    conversation_->OnWorkspacesRemoved(
+        base::flat_set<GURL>({std::move(*workspace_url)}));
+  }
+}
+
+std::optional<GURL> AssociatedContentManager::RemoveContentWithoutNotifying(
+    AssociatedContentDelegate* delegate) {
   auto it = std::ranges::find(content_delegates_, delegate,
                               [](const auto& ptr) { return ptr; });
   url::Origin origin;
+  std::optional<GURL> workspace_url;
   if (it != content_delegates_.end()) {
     // Captured now, as erasing owned content below may delete |delegate|.
     origin = delegate->GetOrigin();
+    if (delegate->cached_page_content().content_type ==
+        mojom::ContentType::Workspace) {
+      workspace_url = delegate->url();
+    }
     // Let the content know it isn't associated with this conversation
     // anymore.
     content_observations_.RemoveObservation(delegate);
@@ -220,9 +262,18 @@ void AssociatedContentManager::RemoveContent(
 
   MaybeResetToolPermissionsForOrigin(origin);
 
-  if (notify_updated) {
-    conversation_->OnAssociatedContentUpdated();
+  return workspace_url;
+}
+
+base::flat_set<GURL> AssociatedContentManager::GetWorkspaceUrls() const {
+  base::flat_set<GURL> urls;
+  for (const AssociatedContentDelegate* delegate : content_delegates_) {
+    if (delegate->cached_page_content().content_type ==
+        mojom::ContentType::Workspace) {
+      urls.insert(delegate->url());
+    }
   }
+  return urls;
 }
 
 void AssociatedContentManager::RemoveContent(std::string_view content_uuid,
@@ -285,7 +336,7 @@ void AssociatedContentManager::OnToolInfosFetched(
     infos.push_back(
         mojom::ToolInfo::New(std::string(tool->DisplayName()),
                              std::string(tool->DisplayDescription()),
-                             GetToolPermission(origin, tool->DisplayName())));
+                             GetToolPermission(origin, *tool)));
   }
   std::move(callback).Run(std::move(infos));
 }
@@ -293,6 +344,7 @@ void AssociatedContentManager::OnToolInfosFetched(
 void AssociatedContentManager::SetToolPermission(
     std::string_view content_uuid,
     std::string_view tool_name,
+    std::string_view tool_description,
     mojom::ToolPermission permission) {
   auto it = std::ranges::find_if(content_delegates_,
                                  [&content_uuid](const auto& delegate) {
@@ -311,16 +363,18 @@ void AssociatedContentManager::SetToolPermission(
 
   // kAsk is the default, so drop the entry rather than storing it.
   if (permission == mojom::ToolPermission::kAsk) {
-    auto origin_it = content_tool_permissions_.find(origin);
-    if (origin_it == content_tool_permissions_.end()) {
+    auto* tool_permissions =
+        base::FindOrNull(content_tool_permissions_, origin);
+    if (!tool_permissions) {
       return;
     }
-    origin_it->second.erase(tool_name);
-    if (origin_it->second.empty()) {
-      content_tool_permissions_.erase(origin_it);
+    tool_permissions->erase(tool_name);
+    if (tool_permissions->empty()) {
+      content_tool_permissions_.erase(origin);
     }
   } else {
-    content_tool_permissions_[origin][std::string(tool_name)] = permission;
+    content_tool_permissions_[origin][std::string(tool_name)] = {
+        .permission = permission, .description = std::string(tool_description)};
   }
 
   // The choice is conversation-wide, so tell every UI bound to the
@@ -343,7 +397,8 @@ void AssociatedContentManager::SetToolPermissionForModelToolName(
   }
 
   // Routed through the content which exposed the tool, so the choice is keyed
-  // and announced exactly like one made in the dialog.
+  // and announced exactly like one made in the dialog. The description is the
+  // one the model was given for the tool the user was asked about.
   auto delegate_it =
       std::ranges::find_if(content_delegates_, [&](const auto& delegate) {
         return delegate->GetOrigin() == tool_it->origin;
@@ -352,7 +407,7 @@ void AssociatedContentManager::SetToolPermissionForModelToolName(
     return;
   }
   SetToolPermission((*delegate_it)->uuid(), tool_it->tool->DisplayName(),
-                    permission);
+                    tool_it->tool->DisplayDescription(), permission);
 }
 
 void AssociatedContentManager::NotifyContentToolsChanged(
@@ -363,14 +418,24 @@ void AssociatedContentManager::NotifyContentToolsChanged(
 
 mojom::ToolPermission AssociatedContentManager::GetToolPermission(
     const url::Origin& origin,
-    std::string_view tool_name) const {
-  auto origin_it = content_tool_permissions_.find(origin);
-  if (origin_it == content_tool_permissions_.end()) {
+    const Tool& tool) const {
+  auto* tool_permissions = base::FindOrNull(content_tool_permissions_, origin);
+  if (!tool_permissions) {
     return mojom::ToolPermission::kAsk;
   }
-  auto tool_it = origin_it->second.find(tool_name);
-  return tool_it == origin_it->second.end() ? mojom::ToolPermission::kAsk
-                                            : tool_it->second;
+  const ContentToolPermission* choice =
+      base::FindOrNull(*tool_permissions, tool.DisplayName());
+  if (!choice) {
+    return mojom::ToolPermission::kAsk;
+  }
+  // The user allowed the tool as it was described to them, so a tool since
+  // re-registered under the same name with another description has to be
+  // asked about again.
+  if (choice->permission == mojom::ToolPermission::kAllowSession &&
+      choice->description != tool.DisplayDescription()) {
+    return mojom::ToolPermission::kAsk;
+  }
+  return choice->permission;
 }
 
 void AssociatedContentManager::DetectContentTools(
@@ -413,9 +478,13 @@ void AssociatedContentManager::ClearContent() {
     return;
   }
 
+  base::flat_set<GURL> workspace_urls = GetWorkspaceUrls();
   DetachContent();
 
   conversation_->OnAssociatedContentUpdated();
+  if (!workspace_urls.empty()) {
+    conversation_->OnWorkspacesRemoved(std::move(workspace_urls));
+  }
 }
 
 void AssociatedContentManager::AssociateUnsentContentWithTurn(
@@ -469,11 +538,23 @@ void AssociatedContentManager::RemoveContentAssociatedWithTurns(
     return;
   }
 
+  std::vector<GURL> workspace_urls;
   for (const auto& content_uuid : to_remove) {
     content_uuid_to_conversation_turns_.erase(content_uuid);
-    RemoveContent(content_uuid, /*notify_updated=*/false);
+    auto it = std::ranges::find(content_delegates_, content_uuid,
+                                [](const auto& ptr) { return ptr->uuid(); });
+    if (it == content_delegates_.end()) {
+      continue;
+    }
+    if (auto workspace_url = RemoveContentWithoutNotifying(*it)) {
+      workspace_urls.push_back(std::move(*workspace_url));
+    }
   }
   conversation_->OnAssociatedContentUpdated();
+  if (!workspace_urls.empty()) {
+    conversation_->OnWorkspacesRemoved(
+        base::flat_set<GURL>(std::move(workspace_urls)));
+  }
 }
 
 std::vector<mojom::AssociatedContentPtr>
@@ -631,8 +712,6 @@ void AssociatedContentManager::GetScreenshotsOfContent(
 
   // Each content's screenshots are tagged with its index and put back at it,
   // so they keep the content order whichever content answers first.
-  using IndexedScreenshots =
-      std::pair<size_t, std::optional<std::vector<mojom::UploadedFilePtr>>>;
   auto uuids = base::ToVector(delegates, &AssociatedContentDelegate::uuid);
   auto barrier = base::BarrierCallback<IndexedScreenshots>(
       delegates.size(),
@@ -657,13 +736,14 @@ void AssociatedContentManager::GetScreenshotsOfContent(
           std::move(callback), std::move(uuids)));
 
   for (size_t i = 0; i < delegates.size(); ++i) {
-    delegates[i]->GetScreenshots(base::BindOnce(
-        [](base::RepeatingCallback<void(IndexedScreenshots)> barrier,
-           size_t index,
-           std::optional<std::vector<mojom::UploadedFilePtr>> screenshots) {
-          barrier.Run({index, std::move(screenshots)});
-        },
-        barrier, i));
+    // A delegate drops the callback if it's destroyed, e.g. its tab is closed,
+    // or if another capture replaces this one. Answer with no screenshots then,
+    // so the request still completes. Posted, as the drop can happen while the
+    // delegate is being destroyed.
+    delegates[i]->GetScreenshots(mojo::WrapCallbackWithDropHandler(
+        base::BindOnce(&AnswerWithScreenshots, barrier, i),
+        base::BindPostTaskToCurrentDefault(
+            base::BindOnce(&AnswerWithNoScreenshots, barrier, i))));
   }
 }
 
@@ -887,8 +967,7 @@ void AssociatedContentManager::AddToolsForGenerationLoop(
   // website tools dialog shows, which caps the same way.
   tools.resize(std::min(tools.size(), kMaxToolsPerContent));
   for (auto& tool : tools) {
-    const mojom::ToolPermission permission =
-        GetToolPermission(origin, tool->DisplayName());
+    const mojom::ToolPermission permission = GetToolPermission(origin, *tool);
     // Withheld rather than failed when called, so the model can't waste a turn
     // asking for something it will never be given.
     if (permission == mojom::ToolPermission::kNeverAllow) {

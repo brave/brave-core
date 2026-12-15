@@ -80,6 +80,7 @@
 <translation id="8982438328166986164">Displays website suggestions based on your bookmarks and browsing history.</translation>
 <translation id="924029461438529367">Show search suggestions</translation>
 <translation id="9148058034647219655">Exit</translation>
+<translation id="2139186145475833000">Add to Home screen</translation>
 <translation id="7534079972563542000">Unstoppable Domains</translation>
 <translation id="6486983549008741930">Content filtering</translation>
 <translation id="2398817776566547893">Enable custom filters that block regional and language-specific trackers and Annoyances</translation>
@@ -221,6 +222,7 @@
 <translation id="6333347122924254968">Show Brave Rewards icon in address bar</translation>
 <translation id="4393974575368329991">Bottom navigation toolbar</translation>
 <translation id="1834226716203076292">Show a bottom bar for quick access to home, bookmarks, and search</translation>
+<translation id="4710427589850912983">Bottom toolbar</translation>
 <translation id="1422686363939271829">This setting is disabled when the bottom address bar position is selected</translation>
 <translation id="6587448235155023666">Your changes will take effect the next time you relaunch Brave</translation>
 <translation id="8701563696941209024">RELAUNCH NOW</translation>
@@ -231,10 +233,11 @@
 <translation id="7198716519700700181">Block interruptions when you stream</translation>
 <translation id="7095369065154683007">Opt into the Web Discovery Project to help grow the index and improve search results. <ph name="LEARN_MORE_START"/>Learn more<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Brave logo</translation>
-<translation id="4767173360729868049">Help Brave Search illustration</translation>
-<translation id="8241918461631453498">Block interruptions illustration</translation>
-<translation id="8213310572767907663">Make Brave better illustration</translation>
 <translation id="2427917529469438577">Block annoying interruptions on your favourite streaming sites.</translation>
+<translation id="4449306641116952869">Make Brave yours</translation>
+<translation id="6277590914988156928">Customise the browser to your liking: theme, address bar position, shortcuts and more.</translation>
+<translation id="7180865173735832675">Customise</translation>
+<translation id="4485415417734000333">Use defaults</translation>
 <translation id="7818938154803162778">Sure, I'll help</translation>
 <translation id="5298784657468199167">Send crash reports</translation>
 <translation id="6188781052835527980">Send anonymous diagnostic reports if you experience a crash or freeze.</translation>
@@ -397,9 +400,10 @@ Are you sure you want to do this?</translation>
 <translation id="4546260624932151782">Show favourites</translation>
 <translation id="5313967007315987356">Add site</translation>
 <translation id="1773147648972887693">Show frequently visited</translation>
+<translation id="7241895942170201367">Long press an icon to switch between your favourites and frequently visited sites</translation>
 <translation id="7134741506051403308">Hide widget</translation>
 <translation id="1247759249260562308">Edit favourite</translation>
-<translation id="6387214885349500492">Pin this favourite</translation>
+<translation id="7461924472993315131">Pin</translation>
 <translation id="7462178177755090262">Opening Screen</translation>
 <translation id="5365434987337264071">Last open tab</translation>
 <translation id="6019856124237323989">{HOURS, plural,
@@ -841,9 +845,6 @@ If you don't accept this request, VPN will not reconnect and your Internet conne
 <translation id="4305817255990598646">Switch</translation>
 <translation id="4804818685124855865">Disconnect</translation>
 <translation id="8009571545960303544">Your signature is being requested</translation>
-<translation id="3484981968509595506">A DApp is requesting your public encryption key</translation>
-<translation id="2300240008330189182"><ph name="URL"/> is requesting your wallet's public encryption key. If you consent to providing this key, the site will be able to compose encrypted messages to you.</translation>
-<translation id="3340247553212049934">Provide</translation>
 <translation id="1982257600591932657">Network name</translation>
 <translation id="5052727830821470769">Network URL</translation>
 <translation id="4822132585477111396">Chain ID</translation>
@@ -851,9 +852,6 @@ If you don't accept this request, VPN will not reconnect and your Internet conne
 <translation id="7982789257301363584">Network</translation>
 <translation id="6936860995365507185">This will allow this network to be used within Brave Wallet. <ph name="CLICK_START"/>Learn more<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">Allow this site to add a network?</translation>
-<translation id="4857321293515555666">This DApp would like to read this message to complete your request.</translation>
-<translation id="714506544401754321">Decrypt message</translation>
-<translation id="5039804452771397117">Allow</translation>
 <translation id="3378339846292573874">Add suggested token</translation>
 <translation id="2322227405137827074">Would you like to import this token?</translation>
 <translation id="1324417023773393937">Brave Browser</translation>

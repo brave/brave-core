@@ -80,6 +80,7 @@
 <translation id="8982438328166986164">သင့်စာမှတ်နှင့် သင့်အင်တာနက်သမိုင်းတွင် မူတည်၍ ဝဘ်ဆိုက်အကြံပြုချက်များကို ပြသသည်။</translation>
 <translation id="924029461438529367">ရှာဖွေမှုအကြံပြုချက်များပြရန်</translation>
 <translation id="9148058034647219655">ထွက်ရန်</translation>
+<translation id="2139186145475833000">ပင်မမျက်နှာပြင်သို့ ထည့်ရန်</translation>
 <translation id="7534079972563542000">Unstoppable Domains</translation>
 <translation id="6486983549008741930">အကြောင်းအရာတိမ်းညွှတ်ခြင်း</translation>
 <translation id="2398817776566547893">ဒေသဆိုင်ရာနှင့် ဘာသာစကားအထူးထောက်လှမ်းမှုများနှင့် မနှစ်မြို့မှု ပိတ်ဆို့သော စိတ်ကြိုက်စီမံခန့်ခွဲမှုများကို ဖွင့်ပါ</translation>
@@ -223,6 +224,7 @@
 <translation id="6333347122924254968">Address bar မှာ Brave စာတမ်းအမှတ်တွေကိုပြပါ</translation>
 <translation id="4393974575368329991">အောက်ခြေ နာဗီဂေးရှင်း တူးလ်ဘား</translation>
 <translation id="1834226716203076292">အိမ်၊ ဘွတ်ခ်မတ်များ နှင့် ရှာဖွေမှုကို လျင်မြန်စွာ ရယူနိုင်ရန် အောက်ခြေဘားကို ပြပါ</translation>
+<translation id="4710427589850912983">အောက်ခြေ ကိရိယာဘား</translation>
 <translation id="1422686363939271829">အောက်ကလိပ်ရာ Toolbar နေရာသည်ရွေးထားသောအနှစ်ပြည့်သည့်အခါတွင်ဤတပ်ဆင်ချက်ကို မိမိကွက်မှာ ဖျက်ဆီးမည်။</translation>
 <translation id="6587448235155023666">သင့်ရဲ့ပြင်ဆင်မှုတွေက Brave မှာသုံးတဲ့အချိန်မှာသာအကျိူးရရှိမည်</translation>
 <translation id="8701563696941209024">ဆက်လက်ပြုလုပ်ပါ</translation>
@@ -233,10 +235,11 @@
 <translation id="7198716519700700181">သင်း streaming လုပ်ဆောင်သည့်အခါ ဖြတ်တောက်မှုများအား အဆုပ်တားဆီးပါ</translation>
 <translation id="7095369065154683007">အညွှန်းစာရင်းကို တိုးချဲ့ကာ ရှာဖွေမှုရလဒ်များကို တိုးတက်ကောင်းမွန်စေရန် Web Discovery Project တွင် ပါဝင်ပါ။ <ph name="LEARN_MORE_START"/>ပိုမိုသိရှိရန်<ph name="LEARN_MORE_END"/></translation>
 <translation id="4847979153841887006">Brave လိုဂို</translation>
-<translation id="4767173360729868049">Brave ရှာဖွေမှု အားထုတ်ချက်</translation>
-<translation id="8241918461631453498">ဖြတ်တောက်မှု အားထုတ်ချက်</translation>
-<translation id="8213310572767907663">Brave အကြီးမြှင့်တင်ခြင်း အားထုတ်ချက်</translation>
 <translation id="2427917529469438577">သင်၏ အကြိုက်ဆုံး streaming မဟာဗျူဟာများတွင် သည်းယ်စေသည့် ဖြတ်တောက်မှုများအား တားဆီးပါ။</translation>
+<translation id="4449306641116952869">Brave ကို သင့်စိတ်ကြိုက် ပြုလုပ်ပါ</translation>
+<translation id="6277590914988156928">ဘရောက်ဇာကို သင်နှစ်သက်သလို စိတ်ကြိုက်ပြင်ဆင်ပါ- အပြင်အဆင်၊ လိပ်စာဘား တည်နေရာ၊ ဖြတ်လမ်းများနှင့် အခြားအရာများ။</translation>
+<translation id="7180865173735832675">စိတ်ကြိုက်ပြင်ရန်</translation>
+<translation id="4485415417734000333">ပုံမှန်များကို အသုံးပြုပါ</translation>
 <translation id="7818938154803162778">ကူညီပေးလိုပါသည်</translation>
 <translation id="5298784657468199167">ချွတ်ယွင်းချက်အခြေအနေပြ ရီပို့တ်များ ပို့ပေးပါ</translation>
 <translation id="6188781052835527980">သုံးနေစဉ် ပိတ်သွားခြင်း သို့မဟုတ် ရပ်သွားခြင်း ကြုံတွေ့ရပါက ချွတ်ယွင်းချက်အခြေအနေပြ ရီပို့တ်များ ပို့ပေးပါ။</translation>
@@ -395,9 +398,10 @@
 <translation id="4546260624932151782">သင့်နှစ်သက်ဆုံးများကို ပြရန်</translation>
 <translation id="5313967007315987356">ဆိုက် ပေါင်းထည့်ရန်</translation>
 <translation id="1773147648972887693">အလွန် အကြိမ်ရောက်သော ဆိုက်များကို ပြရန်</translation>
+<translation id="7241895942170201367">သင့်အကြိုက်ဆုံးများနှင့် မကြာခဏ ဝင်ကြည့်သော ဝဘ်ဆိုက်များကြား ပြောင်းရန် အိုင်ကွန်တစ်ခုကို ဖိနှိပ်ထားပါ</translation>
 <translation id="7134741506051403308">Widget ဖျောက်ရန်</translation>
 <translation id="1247759249260562308">နှစ်သက်ဆုံးကို တည်းဖြတ်ရန်</translation>
-<translation id="6387214885349500492">ဤနှစ်သက်ဆုံးကို ပင်ထိုးရန်</translation>
+<translation id="7461924472993315131">ပင်မြှောက်ရန်</translation>
 <translation id="7462178177755090262">ဖွင့်သော မျက်နှာပြင်</translation>
 <translation id="5365434987337264071">နောက်ဆုံးဖွင့်ထားသော တැබလ်</translation>
 <translation id="6019856124237323989">{HOURS, plural,
@@ -834,9 +838,6 @@
 <translation id="4305817255990598646">ပြောင်းပါ</translation>
 <translation id="4804818685124855865">ချိတ်ဆက်မှုကို ဖြုတ်ပါ</translation>
 <translation id="8009571545960303544">သင့်ဆိုင်းရေးထားသောစာတစ်စောင်ကို တောင်းဆိုနေပါသည်</translation>
-<translation id="3484981968509595506">DApp တစ်ခု သင့်ပုဂ္ဂလိက စောင့်ရှောက်မှုသောကီးကို တောင်းဆိုနေပါသည်</translation>
-<translation id="2300240008330189182"><ph name="URL"/> သည် သင့်ရဲ့အမျိုးသားများဝင်ရောက်ခြင်းအမျိုးသားအစိတ်အပိုင်းကို တောင်းဆိုနေသည်။ သင့်အကွန်ရက်ကို ပေးအပ်လိုက်ပါက သက်ရောက်မှုရှိသော မှတ်စုများ ဖန်တီးနိုင်ပါသည်။</translation>
-<translation id="3340247553212049934">ပေးပါ</translation>
 <translation id="1982257600591932657">ကွန်ရက်အမည်</translation>
 <translation id="5052727830821470769">ကွန်ရက် URL</translation>
 <translation id="4822132585477111396">ကြိုးခင်း ID</translation>
@@ -844,9 +845,6 @@
 <translation id="7982789257301363584">ကွန်ရက်</translation>
 <translation id="6936860995365507185">ဤကွန်ရက်ကို Brave Wallet တွင် အသုံးပြုရနိုင်မည်။<ph name="CLICK_START"/>ပိုမိုသိရှိရန်<ph name="CLICK_END"/></translation>
 <translation id="4717431746210146708">ဤဆိုက်ကို ကွန်ရက်ထည့်ရန်ခွင့်ပြုမည်လား။</translation>
-<translation id="4857321293515555666">ဤ DApp သည် သင့်တောင်းဆိုချက်ဖြည့်စွက်ရန် ဒီ message ကိုဖတ်လိုသည်</translation>
-<translation id="714506544401754321">စာကို ခွဲခြမ်းရန်</translation>
-<translation id="5039804452771397117">ခွင့်ပြုရန်</translation>
 <translation id="3378339846292573874">အကြံပြုထားသော Token ကိုထည့်ရန်</translation>
 <translation id="2322227405137827074">သင်ဤကုဒ်ကို သွင်းလိုပါသလား။</translation>
 <translation id="1324417023773393937">Brave Browser</translation>

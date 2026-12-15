@@ -11,15 +11,18 @@
 #include <string_view>
 #include <vector>
 
-#include "base/gtest_prod_util.h"
+#include "base/containers/flat_set.h"
+#include "base/containers/span.h"
 #include "base/sequence_checker.h"
 #include "base/thread_annotations.h"
+#include "base/time/time.h"
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom-forward.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom-forward.h"
 #include "components/os_crypt/async/common/encryptor.h"
 #include "components/sync/model/sync_metadata_store.h"
 #include "sql/database.h"
 #include "sql/init_status.h"
+#include "url/gurl.h"
 
 namespace sql {
 class Statement;
@@ -75,6 +78,33 @@ class AIChatDatabase : public syncer::SyncMetadataStore {
   virtual std::optional<std::string> GetConversationUuidForEntry(
       std::string_view conversation_entry_uuid);
 
+  // Returns the uuid of the conversation owning the associated content
+  // |content_uuid|, or nullopt if there is no such content or the read failed.
+  virtual std::optional<std::string> GetConversationUuidForAssociatedContent(
+      std::string_view content_uuid);
+
+  // Returns the uuids of |conversation_uuid|'s entries that sync as records of
+  // their own. Edits are left out, since they sync within the entry they edit,
+  // and so are thread entries, which don't sync. Returns nullopt if the read
+  // failed.
+  virtual std::optional<std::vector<std::string>> GetConversationEntryUuids(
+      std::string_view conversation_uuid);
+
+  // These return when a conversation's title or model, or an entry's content,
+  // last changed. Sync sends the time with each record, so a receiver can tell
+  // which of two copies is newer. Local writes set it to the current time, and
+  // ApplyRemoteConversationMetadata() and ApplyRemoteEntry() store the time
+  // the record carries. Token count updates don't move it. An edit moves the
+  // time of the entry it edits, which is the record sync sends. A null time,
+  // meaning the oldest, is returned when no time is recorded, as for rows
+  // saved before this was added, or when there is no such row. nullopt is
+  // returned when the read fails, so that it can't be taken for a missing row
+  // or time.
+  virtual std::optional<base::Time> GetConversationModifiedTime(
+      std::string_view conversation_uuid);
+  virtual std::optional<base::Time> GetEntryModifiedTime(
+      std::string_view conversation_entry_uuid);
+
   // Returns new ID for the provided entry and any provided associated content
   virtual bool AddConversation(mojom::ConversationPtr conversation,
                                std::vector<std::string> contents,
@@ -100,6 +130,12 @@ class AIChatDatabase : public syncer::SyncMetadataStore {
                                   size_t event_order,
                                   mojom::ToolUseEventPtr tool_use_event);
 
+  // Replaces the uploaded files of the entry with |entry_uuid|, e.g. after
+  // screenshots were added to it once it was persisted.
+  virtual bool UpdateUploadedFiles(
+      std::string_view entry_uuid,
+      std::vector<mojom::UploadedFilePtr> uploaded_files);
+
   // Updates the title of the conversation with the provided UUID
   virtual bool UpdateConversationTitle(std::string_view conversation_uuid,
                                        std::string_view title);
@@ -122,17 +158,29 @@ class AIChatDatabase : public syncer::SyncMetadataStore {
   virtual bool DeleteConversation(std::string_view conversation_uuid);
 
   // Deletes the conversation entry with the provided ID and all associated
-  // edits and events.
+  // edits and events, along with any threads originating from it and those
+  // threads' entries.
   virtual bool DeleteConversationEntry(
       std::string_view conversation_entry_uuid);
+
+  // Returns the distinct workspace://<uuid> URLs referenced by any
+  // conversation's associated content, or std::nullopt if they can't all be
+  // read, e.g. the database can't be opened or a url can't be decrypted.
+  virtual std::optional<base::flat_set<GURL>> GetWorkspaceUrls();
 
   // Drops all data and tables in the database, and re-creates empty tables
   virtual bool DeleteAllData();
 
+  // DeleteAllData(), returning the GetWorkspaceUrls() the deleted data
+  // referenced so their data can be deleted too, or std::nullopt if the
+  // deletion failed (in which case the data may still reference them).
+  std::optional<base::flat_set<GURL>> DeleteAllDataAndGetWorkspaceUrls();
+
   // Clears (sets to NULL) the url/title/last_contents of associated content for
   // every conversation that has an entry dated within [begin_time, end_time].
-  // Returns the entries whose content was actually cleared, so callers can
-  // propagate the change; returns std::nullopt if the operation failed.
+  // Workspace content is not web content and is left untouched. Returns the
+  // entries whose content was actually cleared, so callers can propagate the
+  // change; returns std::nullopt if the operation failed.
   virtual std::optional<std::vector<ClearedAssociatedContentEntry>>
   DeleteAssociatedWebContent(std::optional<base::Time> begin_time,
                              std::optional<base::Time> end_time);
@@ -141,11 +189,15 @@ class AIChatDatabase : public syncer::SyncMetadataStore {
   // conversation row only, turning a stub into a listed conversation;
   // existing entries and associated content are left untouched (they sync as
   // independent records).
+  // |modified_time| is the time the record carries, not the current time:
+  // with the current time, this device's copy would look newer than the
+  // server's and be uploaded again for nothing.
   // Precondition: the caller has validated the record. Sync enforces this via
   // AIChatSyncBridge::IsEntityDataValid(), which rejects an empty uuid before
   // an entity reaches the bridge's apply path.
   virtual bool ApplyRemoteConversationMetadata(
-      mojom::ConversationPtr conversation);
+      mojom::ConversationPtr conversation,
+      base::Time modified_time);
 
   // Applies a remote conversation entry from sync, replacing any local entry
   // with the same uuid along with its event, uploaded file, associated
@@ -153,6 +205,8 @@ class AIChatDatabase : public syncer::SyncMetadataStore {
   // is kept. If the parent conversation does not exist yet a stub row is
   // created, hidden from GetAllConversations() until a metadata record fills
   // it in.
+  // |modified_time| is the time the record carries, stored for the same reason
+  // as in ApplyRemoteConversationMetadata().
   // |associated_content| is the per-entry content metadata and |contents| a
   // parallel vector of texts for each row's last_contents column. Sync may omit
   // data to fit its size budget, so the caller is responsible for fully
@@ -163,6 +217,7 @@ class AIChatDatabase : public syncer::SyncMetadataStore {
   virtual bool ApplyRemoteEntry(
       std::string_view conversation_uuid,
       mojom::ConversationTurnPtr entry,
+      base::Time modified_time,
       std::vector<mojom::AssociatedContentPtr> associated_content,
       std::vector<std::string> contents);
 
@@ -186,7 +241,6 @@ class AIChatDatabase : public syncer::SyncMetadataStore {
  private:
   friend class AIChatDatabaseTest;
   friend class AIChatDatabaseMigrationTest;
-  FRIEND_TEST_ALL_PREFIXES(AIChatDatabaseTest, ConversationThreadEntries);
 
   sql::Database& GetDB();
 
@@ -219,12 +273,34 @@ class AIChatDatabase : public syncer::SyncMetadataStore {
 
   bool CreateSchema();
 
-  // Deletes a conversation entry, everything that belongs to it, and
-  // transitively each of its edits. With |keep_workspace_content|, the
-  // entry's Workspace associated content rows are left in place. Must be
+  // Inserts |uploaded_files| for the entry with |entry_uuid|, in order. Must be
   // called within a transaction.
+  bool AddUploadedFiles(
+      std::string_view entry_uuid,
+      base::span<const mojom::UploadedFilePtr> uploaded_files);
+
+  // Deletes a conversation entry, everything that belongs to it, and
+  // transitively each of its edits. Also deletes each thread which originates
+  // from a deleted entry, along with all of its entries. With
+  // |keep_workspace_content|, the entry's Workspace associated content rows
+  // are left in place, and with |keep_threads|, those threads are, for
+  // callers which replace rather than remove an entry. Must be called within
+  // a transaction.
   bool DeleteEntryAndOwnedRows(std::string_view conversation_entry_uuid,
-                               bool keep_workspace_content);
+                               bool keep_workspace_content,
+                               bool keep_threads);
+
+  // Sets the time GetEntryModifiedTime() returns. For an edit, that's the time
+  // of the entry it edits, since sync sends an edited entry as one record
+  // under the original entry's uuid.
+  bool SetEntryModifiedTime(std::string_view conversation_entry_uuid,
+                            base::Time modified_time);
+
+  // Returns whether |content| and |content_text| differ from the stored row in
+  // any field sync sends. A missing row counts as different.
+  bool IsAssociatedContentChanged(std::string_view conversation_uuid,
+                                  const mojom::AssociatedContent& content,
+                                  std::string_view content_text);
 
   // The directory storing the database.
   const base::FilePath db_file_path_;

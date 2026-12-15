@@ -20,18 +20,18 @@ class BraveAccountServiceFactoryIOS
     : public TypedProfileKeyedServiceFactoryIOS<BraveAccountServiceFactoryIOS,
                                                 BraveAccountService> {
  public:
+  static BraveAccountService* GetFor(ProfileIOS* profile);
+
   explicit BraveAccountServiceFactoryIOS(PassKey key);
 
   BraveAccountServiceFactoryIOS(const BraveAccountServiceFactoryIOS&) = delete;
   BraveAccountServiceFactoryIOS& operator=(
       const BraveAccountServiceFactoryIOS&) = delete;
 
-  static BraveAccountService* GetFor(ProfileIOS* profile);
-
  private:
   // TypedProfileKeyedServiceFactoryIOS:
   std::unique_ptr<KeyedService> BuildServiceInstanceFor(
-      ProfileIOS* profile) const override;
+      ProfileIOS& profile) const override;
 };
 
 }  // namespace brave_account

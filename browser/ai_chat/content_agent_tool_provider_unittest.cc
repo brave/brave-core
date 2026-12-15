@@ -15,6 +15,7 @@
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
 #include "chrome/browser/actor/actor_keyed_service.h"
 #include "chrome/browser/actor/actor_task.h"
+#include "chrome/browser/actor/actor_task_metadata.h"
 #include "chrome/browser/actor/actor_test_util.h"
 #include "chrome/browser/actor/ui/test_support/mock_actor_ui_state_manager.h"
 #include "chrome/common/actor/action_result.h"
@@ -28,6 +29,8 @@
 #include "content/public/test/test_web_contents_factory.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "url/gurl.h"
+#include "url/origin.h"
 
 namespace ai_chat {
 
@@ -135,7 +138,8 @@ TEST_F(ContentAgentToolProviderTest, CreateTools) {
 // Test that StopAllTasks stops the task
 TEST_F(ContentAgentToolProviderTest, StopAllTasks) {
   actor::TaskId task_id = tool_provider_->GetTaskId();
-  EXPECT_FALSE(task_id.is_null());
+  ASSERT_FALSE(task_id.is_null());
+  ASSERT_TRUE(actor_service_->GetTask(task_id));
 
   base::WeakPtr<actor::ActorTask> task =
       actor_service_->GetTask(task_id)->GetWeakPtr();
@@ -144,7 +148,7 @@ TEST_F(ContentAgentToolProviderTest, StopAllTasks) {
   tool_provider_->StopAllTasks();
 
   // Tasks are deleted asynchronously.
-  EXPECT_TRUE(task);
+  ASSERT_TRUE(task);
   EXPECT_EQ(task->GetState(), actor::ActorTask::State::kFinished);
   actor::WaitForPostedTask();
 
@@ -173,7 +177,7 @@ TEST_F(ContentAgentToolProviderTest, ExecuteActions_EmptyActionSequence) {
   EXPECT_TRUE(artifacts.empty());
 
   ASSERT_GT(result.size(), 0u);
-  EXPECT_TRUE(result[0]->is_text_content_block());
+  ASSERT_TRUE(result[0]->is_text_content_block());
   EXPECT_THAT(result[0]->get_text_content_block()->text,
               testing::HasSubstr("action failed - no actions specified"));
 }
@@ -197,9 +201,38 @@ TEST_F(ContentAgentToolProviderTest, ExecuteActions_InvalidAction) {
   EXPECT_TRUE(artifacts.empty());
 
   ASSERT_GT(result.size(), 0u);
-  EXPECT_TRUE(result[0]->is_text_content_block());
+  ASSERT_TRUE(result[0]->is_text_content_block());
   EXPECT_THAT(result[0]->get_text_content_block()->text,
               testing::HasSubstr("action failed - incorrect parameters"));
+}
+
+// Navigate actions must grant their target origin explicitly, since upstream
+// no longer does so implicitly.
+TEST_F(ContentAgentToolProviderTest, GrantNavigateOrigins) {
+  optimization_guide::proto::Actions actions;
+  actions.add_actions()->mutable_navigate()->set_url(
+      "https://example.com/page");
+  actions.add_actions()->mutable_navigate()->set_url("https://brave.com/");
+  actions.add_actions()->mutable_click()->set_tab_id(1);
+
+  ContentAgentToolProvider::GrantNavigateOrigins(actions);
+
+  EXPECT_THAT(
+      actor::ActorTaskMetadata(actions).added_writable_mainframe_origins(),
+      testing::UnorderedElementsAre(
+          url::Origin::Create(GURL("https://example.com")),
+          url::Origin::Create(GURL("https://brave.com"))));
+}
+
+TEST_F(ContentAgentToolProviderTest, GrantNavigateOrigins_NoNavigateAction) {
+  optimization_guide::proto::Actions actions;
+  actions.add_actions()->mutable_click()->set_tab_id(1);
+
+  ContentAgentToolProvider::GrantNavigateOrigins(actions);
+
+  EXPECT_TRUE(actor::ActorTaskMetadata(actions)
+                  .added_writable_mainframe_origins()
+                  .empty());
 }
 
 }  // namespace ai_chat

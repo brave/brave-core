@@ -75,6 +75,7 @@ class BraveTorPluggableTransportUpdater : public BraveComponent {
   void Register();
   void Unregister();
   void Cleanup();
+  bool IsRegisteredForTesting() const { return registered_; }
 
   bool IsReady() const;
   const base::FilePath& GetSnowflakeExecutable() const;

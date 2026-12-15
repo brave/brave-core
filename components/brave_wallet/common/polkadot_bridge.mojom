@@ -1,0 +1,40 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+module brave_wallet.mojom;
+
+import "brave/components/brave_wallet/common/brave_wallet.mojom";
+
+struct PolkadotDecodedPayload {
+  // The payload's call data as `Call.toHuman()`.
+  string as_human;
+
+  // A mock extrinsic based on the SignerPayloadJSON with a dummy signature
+  // suitable for fee estimation via a call to:
+  // TransactionPaymentApi_query_info
+  array<uint8> mock_signed_extrinsic;
+
+  // The unhashed version of the signature payload, which enables us to do
+  // things like Call-based prefix checking.
+  array<uint8> signature_payload;
+};
+
+interface PolkadotBridge {
+  // Uses the provided metadata bytes to decode the SignerPayloadJSON data and
+  // transform it into something we can use for creating human-readable
+  // descriptions along with signature payloads. If decoding fails, `error` is
+  // set and the decoded payload is null.
+  Decode(array<uint8> metadata_bytes,
+         PolkadotChainProperties chain_properties,
+         string raw_payload_json)
+      => (PolkadotDecodedPayload? decoded, string? error);
+};
+
+interface PolkadotBridgeUIHandler {
+  // Called by the Polkadot sub-frame once it's ready, forwarding the
+  // PendingRemote to the browser process where it can be boudn. The browser can
+  // then use this to decode Polkadot transactions on-demand.
+  BindPolkadotBridge(pending_remote<PolkadotBridge> bridge);
+};

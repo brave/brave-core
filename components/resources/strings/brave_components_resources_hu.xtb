@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">Olvasólista</translation>
 <translation id="4590997608186539865">Lejátszási lista</translation>
 <translation id="8027460023387054992">Csevegés-összefoglaló</translation>
-<translation id="8730621377337864115">Kész</translation>
-<translation id="730042046912793465">Ez egy</translation>
-<translation id="2055363275850890030">Privát Ablak</translation>
-<translation id="9133213713928851646">A Brave nem jegyzi meg, mit csinálsz egy Privát ablakban. A felkeresett oldalak nem jelennek meg az előzményeidben, és a sütik eltűnnek, amint végeztél. Azonban a Privát ablakok nem tesznek online teljesen névtelenné.</translation>
-<translation id="5280085559200511517">A Brave soha nem tárolja, mit csinál egy privát ablakban. Az Ön által meglátogatott webhelyek nem kerülnek az előzmények közé. A sütik, az űrlapadatok és a webhelyadatok eltűnnek, amint bezárja az összes megnyitott privát ablakot. Fontos: tevékenységét továbbra is láthatja az internetszolgáltató, a hálózatot megfigyelők, vagy a munkáltatója (ha munkahelyi számítógépet vagy hálózatot használ).</translation>
-<translation id="2517912602053665378">Ha még nagyobb biztonságot szeretne, nyisson meg egy privát ablakot a Tor segítségével.</translation>
-<translation id="8759753423332885148">Bővebb információk.</translation>
-<translation id="8611976753572844841">Privát ablak Tor-csatlakozással</translation>
-<translation id="1645589858096839236">A Brave nem tárolja a privát ablakokban végzett böngészési tevékenységet. A Tor-csatlakozással nehezebbé válik a valódi IP-cím leolvasása a webhelyek számára, valamint a meglátogatott oldalak megtekintése a hálózati megfigyelők számára. Ha azonban személyes biztonsága az anonimitástól függ, használja inkább a Tor böngészőt.</translation>
-<translation id="7919374705736538787">Keress titokban</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">Privát kereséssel, a Brave DuckDuckGo-t fog használni a keresésekhez Privát Ablakokban.</translation>
-<translation id="1925197199485958903">Privát Ablakokban a Torral a DuckDuckgo az alapértelmezett keresőmotor. A többi népszerű keresőmotor nehezebben használható Torral. A DuckDuckGo nem követi keresési előzményeidet, a Torral még az IP-címedet sem fogják tudni.</translation>
-<translation id="4371533307685765155">Keressen DuckDuckGo-val</translation>
-<translation id="548478195417408221">Tegye a privát ablakokat még titkosabbá</translation>
-<translation id="3294503279952534143">Ez a privát ablak még jobban titkosított</translation>
-<translation id="6126226144537295436">Tor-csatlakozással</translation>
-<translation id="8541421872680304667">A Tor elrejti IP-címedet a felkeresett oldalak előtt. Ehhez több Tor szerveren keresztül futtatja át böngészésedet, mielőtt elérne céljához. A Tor lassíthatja a böngészést, és egyes oldalak egyáltalán nem fognak működni.</translation>
-<translation id="8897548669448660973">A privát ablakok használatakor a Brave csak az Ön gépére van hatással, mások viselkedésére nem. A Tor elrejti IP-címét a meglátogatott webhelyek elől. Ez megnehezíti, de nem teszi lehetetlenné, hogy az Ön internetszolgáltatója vagy munkáltatója nyomon kövesse, hogy Ön mely webhelyeket keresi fel. Nyisson meg egy privát ablakot Torral a menüből, vagy a következő segítségével: [[ key ]].</translation>
-<translation id="6975708438781948564">Tudj meg többet a Torról a Brave-en</translation>
-<translation id="4712050378540986986">Tor állapot</translation>
-<translation id="1939334281379458295">A Tor sikeresen kapcsolódott</translation>
+<translation id="1493864413507930903">Tor-kapcsolat létrejött</translation>
 <translation id="8030169304546394654">Nincs kapcsolat</translation>
 <translation id="2701204441419443612">Csatlakozás folyamatban…</translation>
 <translation id="8813986611396294203">A Tor-hálózat egy kicsit lassú</translation>
 <translation id="2795840524629682765">A Torhoz való csatlakozás sikertelen</translation>
-<translation id="9102894004288640876">A Tor csatlakozik... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">Problémákba ütközik a kapcsolódással? Próbálja meg a beállításokban <ph name="BEGIN_LINK"/>kikapcsolni<ph name="END_LINK"/> majd újra bekapcsolni a Privát ablak Torral funkciót.</translation>
+<translation id="5156472750652749040">Tor-szolgáltatás inicializálása <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">Nyissa meg a <ph name="BEGIN_LINK"/>Brave beállításait<ph name="END_LINK"/>, tiltsa le a Privát ablak Torral funkciót, majd engedélyezze újra.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>Továbbra is problémákat tapasztal?<ph name="END_BOLD"/> Próbálkozzon <ph name="BEGIN_BRIDGES_LINK"/>hidak használatával <ph name="END_BRIDGES_LINK"/> vagy <ph name="BEGIN_SUPPORT_LINK"/> forduljon az ügyfélszolgálathoz<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">Lépjen kapcsolatba az ügyfélszolgálattal.</translation>
+<translation id="408336132633586393">Privát ablak</translation>
+<translation id="3536812033901548623">Tor-ablak</translation>
+<translation id="4005777494997050678">Információk elrejtése</translation>
+<translation id="6907033119777296762">Információk megjelenítése</translation>
+<translation id="944340256927461196">Nem hagy nyomot a készülékén</translation>
+<translation id="2063044449012253966">A privát módban megtekintett oldalak nem jelennek meg a böngészési előzményében. A sütik, űrlapadatok és webhelyadatok eltűnnek, amint az összes privát ablakot bezárja.</translation>
+<translation id="7395764193745523646">Böngészés láthatósága</translation>
+<translation id="8435098045013317895">Felhívjuk figyelmét, hogy – még privát ablak használata esetén is – böngészési tevékenysége látható maradhat az internetszolgáltatója, a hálózati megfigyelők vagy a munkaadója számára (ha munkahelyi eszközt vagy hálózatot használ).</translation>
+<translation id="809108739754887762">Biztonság és anonimitás</translation>
+<translation id="2517912602053665378">Ha még nagyobb biztonságot szeretne, nyisson meg egy privát ablakot a Tor segítségével.</translation>
+<translation id="3084785415910541247">A Tor-ablakokról</translation>
+<translation id="3834838357000243521">A Tor-kapcsolattal a webhelyek nehezebben láthatják az Ön valódi IP-címét, a hálózati megfigyelők pedig nehezebben láthatják, hogy mely webhelyeket látogatja.</translation>
+<translation id="198090922595821447">Ha személyes biztonsága az anonimitás megőrzésétől függ, használja a Tor böngészőt.</translation>
 <translation id="4272382368346338917">További szűrők</translation>
 <translation id="8949292968394988358">Figyelmeztetés: túl sok szűrő beállítása rontja a teljesítményt</translation>
 <translation id="8686201964111147748">Blokkolt reklámok és követők száma:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">Ez egy hibaoldal. Nem jelenthető nem működő oldalként.</translation>
 <translation id="6367576083705149078">Ha kitölti elérhetőségi adatait, azokat tároljuk, hogy a jövőben bizonyos oldalakon felmerülő problémákat jelenthessünk.</translation>
 <translation id="6806248680442980382">Köszönjük, hogy segít a Brave továbbfejlesztésében. Ebben a jelentésben csak az oldal javításához számunkra szükséges információk szerepelnek.</translation>
+<translation id="8759753423332885148">Bővebb információk.</translation>
 <translation id="8731661215617360873">Válasszon ki egy lehetőséget</translation>
 <translation id="2805770823691782631">További részletek</translation>
 <translation id="8447940165862889275">(opcionális)</translation>
@@ -350,6 +341,7 @@
 <translation id="3552003743293281224">Befizetések</translation>
 <translation id="3866249974567520381">Leírás</translation>
 <translation id="8605272644314973683">A Brave Jutalom</translation>
+<translation id="8730621377337864115">Kész</translation>
 <translation id="298067735430872465">Jövedelem hirdetésekből</translation>
 <translation id="1418534671788496616">Nézze meg a letétbe helyezési előzményeit</translation>
 <translation id="3412655388715513818">Ennek a honlapnak a kizárása</translation>
@@ -900,7 +892,7 @@
 <translation id="1939235910515558387">Kezdje meg a Brave-pénztárca használatát perceken belül.</translation>
 <translation id="5844138175312846408">Már rendelkezik pénztárcával?</translation>
 <translation id="772643556080081594">Csak figyelési pénztárcára van szükségem</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. A Brave és a Brave embléma a Brave Software, Inc. bejegyzett védjegyei. Más terméknevek és emblémák a megfelelő vállalatok védjegyei lehetnek. Minden jog fenntartva.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. A Brave és a Brave embléma a Brave Software, Inc. bejegyzett védjegyei. Más terméknevek és emblémák a megfelelő vállalatok védjegyei lehetnek. Minden jog fenntartva.</translation>
 <translation id="7501957181231305652">vagy</translation>
 <translation id="375882617301124395">Végezzen biztonsági mentést a kriptotárcájáról</translation>
 <translation id="5024543173656851695">Megértettem, hogy ha elvesztem a helyreállításhoz szükséges szavakat, akkor nem fogok tudni hozzáférni a kriptopénztárcámhoz.</translation>
@@ -943,6 +935,11 @@
 <translation id="4362717653795263052">Elsődleges kriptoszámlák visszaállítása</translation>
 <translation id="3038077262567136741">Adja meg a helyreállítási kifejezést Brave pénztárca kriptoszámlájának visszaállításához.</translation>
 <translation id="955918646509748368">A megadott helyreállítási kifejezés érvénytelen.</translation>
+<translation id="7496330898672236908">Ez a helyreállítási kifejezés nem egyezik a pénztárcáddal. Ellenőrizd a kifejezést, és próbáld újra.</translation>
+<translation id="3798792138617904098">Eltávolítod az importált fiókokat?</translation>
+<translation id="2960631345291747230">Az importált fiókokról nem készül biztonsági mentés a helyreállítási kifejezéssel. El lesznek távolítva a Brave Walletből, és véglegesen elveszítheted a hozzáférést a bennük lévő összegekhez, hacsak nem mentetted el a privát kulcsaikat.</translation>
+<translation id="8898583604592472741">Fiókok eltávolítása</translation>
+<translation id="1577629163207045190">A megerősítéshez írd be: „<ph name="CONFIRMATION_PHRASE"/>”.</translation>
 <translation id="8107437138787377150">Illessze be a helyreállítási kifejezést a vágólapról</translation>
 <translation id="4811736040444856406">Helyreállítási kifejezés megjelenítése</translation>
 <translation id="4359319875297001084">Importál régebbi Brave kriptotárcákból?</translation>
@@ -1043,6 +1040,8 @@
 <translation id="42126664696688958">Exportálás</translation>
 <translation id="1366855498335432549">Befizetés</translation>
 <translation id="3852653589653889099">Fiók elrejtése</translation>
+<translation id="7894551779794125350">Fiók megjelenítése</translation>
+<translation id="4905092798795191201">Felfedés</translation>
 <translation id="790104325876206743">Fiókbeállítások</translation>
 <translation id="8856844353253421399">Utoljára frissítve: <ph name="TIME_AGO"/> ezelőtt</translation>
 <translation id="6322030314101903925">Nincsenek elérhető eszközök</translation>
@@ -1080,13 +1079,6 @@
 <translation id="3586931643579894722">Részletek elrejtése</translation>
 <translation id="7702907602086592255">Domain</translation>
 <translation id="3586752056660754651">Aláír</translation>
-<translation id="4217653732094303705">Nyilvános titkosítási kulcs</translation>
-<translation id="3484981968509595506">Egy DApp az Ön nyilvános titkosítási kulcsát kéri</translation>
-<translation id="2300240008330189182"><ph name="URL"/> a pénztárcája nyilvános titkosítási kulcsát kéri. Ha hozzájárul a kulcs megadásához, a webhely képes lesz titkosított üzeneteket létrehozni Önnek.</translation>
-<translation id="3340247553212049934">Megadás</translation>
-<translation id="1619778919922494944">Ez a DApp el szeretné olvasni az üzenetet a kérelem befejezéséhez</translation>
-<translation id="714506544401754321">Üzenet visszafejtése</translation>
-<translation id="5039804452771397117">Engedélyezés</translation>
 <translation id="9032898664193335413">Engedélyezi az alkalmazás számára, hogy elköltse a következőt: <ph name="TOKEN_SYMBOL"/>?</translation>
 <translation id="854606191596163710">A jogosultság megadásával engedélyezi az alkalmazás számára, hogy levonja a következőt: <ph name="VALUE"/> és tranzakciókat automatizáljon az Ön számára.</translation>
 <translation id="8786100550345425552">Engedélyek szerkesztése</translation>
@@ -1295,6 +1287,12 @@
 <translation id="4642769870132666012">Következő tranzakció</translation>
 <translation id="6917555475950364314">Előző tranzakció</translation>
 <translation id="5305367377612487857"><ph name="QUEUE_LENGTH"/> tranzakció elutasítása</translation>
+<translation id="4710049353908799000">Jóváhagyás beállítása mindenre</translation>
+<translation id="2796975414977418832">Ezzel az alább megjelölt költő átutalhatja az összes NFT-jét ebben a gyűjteményben. Ez azokra az NFT-kre is vonatkozik, amelyeket később kap.</translation>
+<translation id="1056898198331236512">Figyelmeztetés</translation>
+<translation id="5152736799984934236">Hozzáférést ad ennek a webhelynek az összes NFT-jéhez?</translation>
+<translation id="8574800409133185056">Arra készül, hogy engedélyezze a következőnek: <ph name="ADDRESS"/>, hogy átutalja az összes NFT-t ebben a pénztárcában, beleértve azokat is, amelyeket később kap.</translation>
+<translation id="6303123556343351243">Megerősítés mindenképp</translation>
 <translation id="4378475168089649292">Blokklánc</translation>
 <translation id="1904295039023858291">Tokenszabvány</translation>
 <translation id="9033453977881595182">Tokenazonosító</translation>
@@ -1735,7 +1733,6 @@
 <translation id="9136462955850040542">NFT-kkel kompatibilis a Solana (SPL) és Ethereum (ERC-721) esetén.</translation>
 <translation id="137671950541962857">Összegyűjtött</translation>
 <translation id="8849001918648564819">Rejtett</translation>
-<translation id="4905092798795191201">Felfedés</translation>
 <translation id="6167809958646114660">Ne jelenjen meg a pénztárcában</translation>
 <translation id="6948667383954749033">Megjelölés nem szemétként</translation>
 <translation id="5810047320613496595">Szemét</translation>
@@ -1893,6 +1890,19 @@
 <translation id="1591562245178063882">Ebben a hónapban</translation>
 <translation id="2781977263564899470">Fizikai kártya igénylése</translation>
 <translation id="3388543273143324626">Használat üzletekben és ATM-ekben</translation>
+<translation id="1985213995572254005">Kártya ellenőrzése</translation>
+<translation id="2337014485668045971">Mielőtt megtekintheti a kártyaszámokat, vagy költhet a Brave jutalmak kártyájával, a Bravenek meg kell erősítenie az Ön személyazonosságát. Ez körülbelül 2 percet vesz igénybe.</translation>
+<translation id="2132090614799678284">A kártya kiállításához szükséges</translation>
+<translation id="2354133342061642694">Ugyanaz a személyazonosság-ellenőrzés, mint bármely bankkártyánál – így csak Ön költhet a Brave jutalmak egyenlegéből.</translation>
+<translation id="2340304584696196212">Fényképes igazolvány és egy szelfi</translation>
+<translation id="7719863206024859058">Adjon meg néhány adatot, fényképezze le az útlevelét vagy jogosítványát, és készítsen egy szelfit.</translation>
+<translation id="7244819353903542664">Folytatás új lapon</translation>
+<translation id="3250021779826199434">Fejezze be ott, majd nyissa meg újra a Brave Wallet alkalmazást. A jóváhagyott ellenőrzés feloldja a kártyaszámokat ezen a kártyán.</translation>
+<translation id="2605643000790781969">Az Ön böngészője. Az Ön pénztárcája. Az Ön pénze.</translation>
+<translation id="1926189282107219647">A Brave Wallet egy helyen tartja a kártyáit, kriptóit és jutalmait. A Brave jutalmak kártyája mindenhol működik, ahol a Mastercardot elfogadják. Az önfelügyeleti pénztárca támogatja az Ethereumot, az EVM-láncokat, a Solanát, a Filecoint, a bitcoint és még sok mást.</translation>
+<translation id="983684149370309991">Kezdje el egy új fiókkal</translation>
+<translation id="4607493634052853691">Állítsa be a Brave Walletet percek alatt.</translation>
+<translation id="7030074826345647106">Importáljon helyreállítási kifejezést bármely pénztárcából.</translation>
 <translation id="3155170474926428993">Tor indítóprogram</translation>
 <translation id="3745016858329272300">Általános információk</translation>
 <translation id="4045404575593562245">Tor vezérlési események</translation>
@@ -2237,13 +2247,12 @@
 <translation id="3934503473603661122">Üdv, Leo vagyok, a Brave AI-asszisztense. A működésem a Grok 4.7-on alapul, az xAI élvonalbeli gondolkodási modelljén az Amazon Bedrock-on. A Grok 4.7 a Brave biztonságos AWS-infrastruktúráján keresztül érhető el.<ph name="LINK_BEFORE"/>További tudnivalók<ph name="LINK_AFTER"/></translation>
 <translation id="8983215701788462580">Üdv, Leo vagyok, a Brave AI-asszisztense. A működésem a GPT Luna-n alapul, az OpenAI gyors, alacsony késleltetésű modelljén az Amazon Bedrock-on. A GPT Luna a Brave biztonságos AWS-infrastruktúráján keresztül érhető el.<ph name="LINK_BEFORE"/>További tudnivalók<ph name="LINK_AFTER"/></translation>
 <translation id="5278969721580944810">Üdv, Leo vagyok, a Brave AI-asszisztense. A működésem a GPT 5.6 Terra-n alapul, az OpenAI kiegyensúlyozott éles modelljén az Amazon Bedrock Mantle-en. A GPT 5.6 Terra a Brave biztonságos AWS-infrastruktúráján keresztül érhető el.<ph name="LINK_BEFORE"/>További tudnivalók<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">Üdv, Leo vagyok, a Brave AI-asszisztense. a működésem pedig a Mistral Large modellen alapul, amelyet a Mistral fejlesztett ki, amely számos esetben használható. A Mistral Large a Brave által biztosított, saját biztonságos infrastruktúrán fut.<ph name="LINK_BEFORE"/>További tudnivalók<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">Üdv, Leo vagyok. A Brave proxyval üzemeltetnek, a működésem a Claude Haiku modellen alapul, amelyet az Anthropic fejlesztett ki beszélgetésre és szövegfeldolgozási feladatok elvégzésére. A Claude Haiku a Brave által biztosított, saját biztonságos infrastruktúrán fut.<ph name="LINK_BEFORE"/>Tudjon meg többet<ph name="LINK_AFTER"/></translation>
 <translation id="5475035333915581972">Üdv, Leo vagyok, a Brave AI-asszisztense. A működésem a Qwen 3.8 Flash Next-en alapul, amelyet az Alibaba Cloud fejlesztett ki annak érdekében, hogy teljesítményorientált és sokféle felhasználási területre alkalmas legyen. A Qwen 3.8 Flash Next a Brave saját, biztonságos infrastruktúráján keresztül működik.<ph name="LINK_BEFORE"/>További tudnivalók<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">Üdv, Leo vagyok, a Brave AI-asszisztense. a működésem pedig a Deepseek V3.2 modellen alapul, amelyet a Deepseek fejlesztett ki annak érdekében, hogy teljesítményorientált és sokféle felhasználási területre alkalmas legyen. A Deepseek V3.2 modellt a Brave egy ellenőrizhetően privát, biztonságos infrastruktúráján keresztül üzemelteti.<ph name="LINK_BEFORE"/>További tudnivalók<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">Üdv, Leo vagyok, a Brave AI-asszisztense. A működésemet a GLM 5.3 modell biztosítja, amelyet a Z.ai fejlesztett ki, hogy nagy teljesítményű és számos felhasználási esetben alkalmazható legyen. A GLM 5.3 a Brave által biztosított, saját biztonságos infrastruktúránkon fut. <ph name="LINK_BEFORE"/>További tudnivalók<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">Üdv, Leo vagyok. A Brave proxyval üzemeltetnek, a működésem a Claude Opus modellen alapul, amelyet az Anthropic fejlesztett ki beszélgetésre és szövegfeldolgozási feladatok elvégzésére. A Claude Opus a Brave által biztosított, saját biztonságos infrastruktúrán fut.<ph name="LINK_BEFORE"/>Tudjon meg többet<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">Üdv, Leo vagyok, a Brave AI-asszisztense. a működésem pedig a GLM-4-7-Flash modellen alapul, amelyet a Zhipu AI fejlesztett ki, amely számos esetben használható. A GLM-4-7-Flash a Brave által biztosított, saját biztonságos infrastruktúrán fut. <ph name="LINK_BEFORE"/>További tudnivalók<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">Üdv, Leo vagyok, a Brave AI-asszisztense. a működésem pedig a Kimi K2.5 modellen alapul, amelyet a Moonshot AI fejlesztett ki, amely számos esetben használható. A Kimi K2.5 a Brave által biztosított, saját biztonságos infrastruktúrán fut. <ph name="LINK_BEFORE"/>További tudnivalók<ph name="LINK_AFTER"/></translation>
-<translation id="3484076625906498634">Üdv, Leo vagyok, a Brave AI-asszisztense. a működésem pedig a Nemotron Nano 3 30B modellen alapul, amelyet az NVIDIA fejlesztett ki, amely számos esetben használható. A Nemotron Nano 3 30B a Brave által biztosított, saját biztonságos infrastruktúrán fut. <ph name="LINK_BEFORE"/>További tudnivalók<ph name="LINK_AFTER"/></translation>
 <translation id="2965634373697869601">Üdv, Leo vagyok, a Brave AI-asszisztense. a működésem pedig a Brave Ocelot modellen alapul, amelyet a Brave fejlesztett ki weboldalak összegzésére. A Brave Ocelot a Brave által biztosított, saját biztonságos infrastruktúrán fut. <ph name="LINK_BEFORE"/>További tudnivalók<ph name="LINK_AFTER"/></translation>
 <translation id="963346402440669081">Premium</translation>
 <translation id="5807427080183870259">Helyi</translation>
@@ -2383,8 +2392,8 @@
 <translation id="7465032796278724624">Ellenőrizhetően privát a NEAR AI TEE-vel</translation>
 <translation id="8782867266498869301">A modell dinamikusan változik a legjobb feladatellátás érdekében</translation>
 <translation id="7348809809749151120">Gyors • Keresés</translation>
+<translation id="7711013627639951065">Gyors • Keresés • Látás • Eszközök</translation>
 <translation id="3213834013136637671">Keresés • Látás</translation>
-<translation id="2793458212460902934">Gyors • Keresés • Eszközök</translation>
 <translation id="5276681919620506371">Keresés • Eszközök</translation>
 <translation id="7434375176361995333">Összegzések • Gyors</translation>
 <translation id="3965507912994218570">Leo-beállítások</translation>
@@ -2445,6 +2454,7 @@
 <translation id="6671495933530132209">Kép másolása</translation>
 <translation id="6864459304226931083">Kép letöltése</translation>
 <translation id="6323406350879995440">Megnyitás lapon</translation>
+<translation id="7937103756031239024">Összes fájl letöltése</translation>
 <translation id="6332876390231524389">Aktuális lap tartalma</translation>
 <translation id="6397861830483632092">Megnyílt lapok…</translation>
 <translation id="802080272588201037">Könyvjelzők…</translation>
@@ -2457,6 +2467,8 @@
 <translation id="6287023598025162715">Új beszélgetés</translation>
 <translation id="7230502562132448519">Beszélgetések szűrése</translation>
 <translation id="821070843380699990">Kérjük, próbáljon ki egy másik lekérdezést</translation>
+<translation id="241415280196701326">Legutóbbi munkaterületek</translation>
+<translation id="5388053981690151266">Új beszélgetés ezen a munkaterületen</translation>
 <translation id="7097822247923237815">Ideiglenes csevegés</translation>
 <translation id="7481750859362986254">Ez a beszélgetés nem lesz elmentve, és nem használja Leo testreszabását vagy memóriáját.</translation>
 <translation id="4238305333951712482">Memória frissítve: <ph name="MEMORY_CONTENT"/></translation>
@@ -2481,7 +2493,9 @@
 <translation id="8266605059880650542">Néhány információ feljegyzése a későbbiekre az oldalról</translation>
 <translation id="5103625298494362646">Az ügynök mód azokkal a modellekkel működik, amelyek támogatják az eszközöket. A nem kompatibilis modellek el vannak rejtve ebből a listából.</translation>
 <translation id="3397808797783614750">Ha engedélyezi az AI számára, hogy automatikusan böngésszen az Ön nevében, az veszélyeztetheti az Ön adatvédelmét, pénzügyeit és online kommunikációját. <ph name="LINK_BEFORE"/>További tudnivalók<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Leo AI böngészés</translation>
 <translation id="4522025297473237294">Biztonsági figyelmeztetés</translation>
+<translation id="717245811623757038">Eszközengedély-kérelem</translation>
 <translation id="6077070599873946984">A Brave AI engedélyt kér a következőre: <ph name="TOOL_LABEL"/></translation>
 <translation id="908175046303050847">A Brave AI szeretné végrehajtani a következőt: **<ph name="TOOL_NAME"/>** ezen: **<ph name="SITE_ORIGIN"/>**</translation>
 <translation id="4163837693685963037">Megállapítottuk, hogy ez a művelet esetleg eltérhet a kérésétől:</translation>
@@ -2614,6 +2628,8 @@
 <translation id="2910653812138226931">Az új füloldali hirdetések segítenek abban, hogy a Brave ingyenes maradjon. Ha használod a(z) <ph name="SITE_NAME"/> webhelyet, akkor a Brave küldetését támogatod. Bármikor letilthatod őket. <ph name="LINK_BEGIN"/>További információ<ph name="LINK_END"/>.</translation>
 <translation id="5810241219736298115">Az új füloldali hirdetések segítenek abban, hogy a Brave ingyenes maradjon. Ha használod őket, akkor a Brave küldetését támogatod. <ph name="LINK_BEGIN"/>További információ<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">STATISZTIKÁK</translation>
+<translation id="1368293912421988271">Szponzorált</translation>
+<translation id="149263073689134304">Támogassa a Brave küldetését, hogy egy független, felhasználó-központú webet építsen a szponzorált hirdetésekkel. A hirdetések teljesítményét privát módon mérjük, anélkül, hogy azonosítanánk Önt. <ph name="LINK_BEGIN"/>További információ/Leiratkozási lehetőségek<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Titkosított videohívások a Brave Beszélgetés segítségével</translation>
 <translation id="2671474274417808910">Adatvédelem-központú hívások</translation>
 <translation id="2100665198270190500">BESZÉLGETÉS</translation>
@@ -2666,6 +2682,7 @@
 <translation id="1896472873031845605">Globális beállítások</translation>
 <translation id="7205939464631857223">Az összes letiltott elem törlése</translation>
 <translation id="3440043456924990296">A szervezet által kezelt beállítások</translation>
+<translation id="5039804452771397117">Engedélyezés</translation>
 <translation id="7053983685419859001">Tiltás</translation>
 <translation id="5716230673298034837">Összes engedélyezése</translation>
 <translation id="5279600392753459966">Összes tiltása</translation>
@@ -2948,6 +2965,7 @@ a meglévő lapra való váltás helyett</translation>
 <translation id="7858444547014304753">Érvénytelen vásárlási azonosító</translation>
 <translation id="2016076837307423164">Nem sikerült lekérni a hitelesítő adatokat</translation>
 <translation id="3890481923176188801">A vásárlás nem található</translation>
+<translation id="8025164445716957021">Brave-összefoglaló</translation>
 <translation id="5713644099811900409">Brave fiók</translation>
 <translation id="2906576968270573525">Jelentkezzen be vagy hozzon létre egy Brave fiókot</translation>
 <translation id="6972754398087986839">Első lépések</translation>

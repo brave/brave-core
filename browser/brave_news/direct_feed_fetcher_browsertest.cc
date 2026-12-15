@@ -11,9 +11,9 @@
 #include <utility>
 #include <variant>
 
+#include "base/check.h"
 #include "base/command_line.h"
-#include "base/logging.h"
-#include "base/run_loop.h"
+#include "base/notreached.h"
 #include "base/test/bind.h"
 #include "base/test/test_future.h"
 #include "chrome/browser/browser_process.h"
@@ -90,7 +90,6 @@ class DirectFeedFetcherBrowserTest : public InProcessBrowserTest {
     auto feed_handler = base::BindLambdaForTesting(
         [](const net::test_server::HttpRequest& request)
             -> std::unique_ptr<net::test_server::HttpResponse> {
-          LOG(ERROR) << "request to https " << request.GetURL().path();
           if (request.GetURL().path() == "/feed") {
             auto response =
                 std::make_unique<net::test_server::BasicHttpResponse>();
@@ -105,7 +104,8 @@ class DirectFeedFetcherBrowserTest : public InProcessBrowserTest {
             response->AddCustomHeader("Location", "/feed");
             return response;
           }
-          return nullptr;
+          NOTREACHED() << "Unhandled request: " << request.relative_url
+                       << " body: " << request.content;
         });
     https_server_.RegisterRequestHandler(feed_handler);
     public_server_.RegisterRequestHandler(feed_handler);
@@ -161,20 +161,18 @@ class DirectFeedFetcherBrowserTest : public InProcessBrowserTest {
 };
 
 IN_PROC_BROWSER_TEST_F(DirectFeedFetcherBrowserTest, RedirectToFeed) {
-  base::RunLoop run_loop;
   GURL feed2_url = https_server_.GetURL("/feed2");
 
-  fetcher_->DownloadFeed(
-      feed2_url, std::nullopt, "test_publisher",
-      base::BindLambdaForTesting([&](DirectFeedResponse response) {
-        const auto& result = std::get<DirectFeedResult>(response.result);
-        ASSERT_EQ(1u, result.articles.size());
-        EXPECT_EQ(feed2_url.spec(), response.url.spec());
-        EXPECT_EQ("Hacker News", result.title);
-        run_loop.Quit();
-      }));
+  base::test::TestFuture<DirectFeedResponse> future;
+  fetcher_->DownloadFeed(feed2_url, std::nullopt, "test_publisher",
+                         future.GetCallback());
 
-  run_loop.Run();
+  const DirectFeedResponse& response = future.Get();
+  ASSERT_TRUE(std::holds_alternative<DirectFeedResult>(response.result));
+  const auto& result = std::get<DirectFeedResult>(response.result);
+  ASSERT_EQ(1u, result.articles.size());
+  EXPECT_EQ(feed2_url.spec(), response.url.spec());
+  EXPECT_EQ("Hacker News", result.title);
 }
 
 // Fetches made on behalf of a web page (i.e. with an initiator origin) must not

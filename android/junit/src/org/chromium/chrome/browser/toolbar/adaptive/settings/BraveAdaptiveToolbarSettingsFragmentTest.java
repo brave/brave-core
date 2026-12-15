@@ -99,6 +99,26 @@ public class BraveAdaptiveToolbarSettingsFragmentTest {
         ChromeSharedPreferences.getInstance().removeKey(ADAPTIVE_TOOLBAR_CUSTOMIZATION_ENABLED);
         ChromeSharedPreferences.getInstance().removeKey(ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTINGS);
         ChromeSharedPreferences.getInstance().removeKey(BOTTOM_BAR_ENABLED);
+        BraveRadioButtonGroupAdaptiveToolbarPreference.setWalletDisabledByPolicy(false);
+    }
+
+    @Test
+    public void testWalletHiddenWhenDisabledByPolicy() {
+        BraveRadioButtonGroupAdaptiveToolbarPreference.setWalletDisabledByPolicy(true);
+
+        FragmentScenario<AdaptiveToolbarSettingsFragment> scenario = buildFragmentScenario();
+        scenario.onFragment(
+                fragment -> {
+                    mRadioPreference =
+                            (RadioButtonGroupAdaptiveToolbarPreference)
+                                    fragment.findPreference(
+                                            AdaptiveToolbarSettingsFragment
+                                                    .PREF_ADAPTIVE_RADIO_GROUP);
+
+                    Assert.assertEquals(
+                            View.GONE,
+                            getButton(AdaptiveToolbarButtonVariant.WALLET).getVisibility());
+                });
     }
 
     @Test
@@ -228,8 +248,10 @@ public class BraveAdaptiveToolbarSettingsFragmentTest {
                     Assert.assertEquals(22, AdaptiveToolbarButtonVariant.WALLET);
                     Assert.assertEquals(23, AdaptiveToolbarButtonVariant.NEWS);
                     Assert.assertEquals(24, AdaptiveToolbarButtonVariant.GLIC);
+                    Assert.assertEquals(25, AdaptiveToolbarButtonVariant.TTC);
+                    Assert.assertEquals(26, AdaptiveToolbarButtonVariant.ASK_GOOGLE);
                     Assert.assertEquals(
-                            AdaptiveToolbarButtonVariant.GLIC,
+                            AdaptiveToolbarButtonVariant.ASK_GOOGLE,
                             AdaptiveToolbarButtonVariant.MAX_VALUE);
 
                     // Test Bookmarks button

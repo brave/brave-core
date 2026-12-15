@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 The Brave Authors. All rights reserved.
+     This Source Code Form is subject to the terms of the Mozilla Public
+     License, v. 2.0. If a copy of the MPL was not distributed with this file,
+     You can obtain one at https://mozilla.org/MPL/2.0/. -->
+<!-- Inflated as AppearanceCustomizerBackground, which sets the gradient stops. -->
+<drawable xmlns:android="http://schemas.android.com/apk/res/android"
+    class="org.chromium.chrome.browser.firstrun.AppearanceCustomizerBackground"
+    android:shape="rectangle">
+    <corners android:radius="25dp" />
+    <gradient
+        android:type="radial"
+        android:centerX="0.5"
+        android:centerY="1.47"
+        android:gradientRadius="140%p"
+        android:startColor="@color/schemes_surface_container_highest"
+        android:endColor="@color/schemes_surface_container_lowest" />
+</drawable>

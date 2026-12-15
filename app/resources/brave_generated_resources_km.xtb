@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">ស្វែង​យល់​បន្ថែម​អំពី Widevine</translation>
+<translation id="3318169548229684688">ទាញយកម៉ូដែលសម្គាល់សំឡេង (<ph name="DOWNLOAD_SIZE"/>) ដើម្បីដំណើរការសំឡេងនៅលើឧបករណ៍នេះ</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> កំពុងស្នើរសុំអ្នក</translation>
 <translation id="3218385319396786393">Autoplay ត្រូវបានបិទនៅលើទំព័រនេះ</translation>
 <translation id="4988333904713528597">អនុញ្ញាតអោយ Autoplay នៅលើ <ph name="HOST"/></translation>
@@ -90,6 +91,9 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="2638041073279639246">បើកតំណនៅក្នុងផ្ទាំងឯកជនជាមួយ Tor</translation>
 <translation id="3425600262621021599">បើកតំណភ្ជាប់ក្នុងផ្ទាំងឯកជន Brave ដោយប្រើ Tor</translation>
 <translation id="474217410105706308">ពិការផ្ទាំង</translation>
+<translation id="9157697743260533322">បរាជ័យក្នុងការរៀបចំការអាប់ដេតស្វ័យប្រវត្តិសម្រាប់អ្នកប្រើប្រាស់ទាំងអស់ (កំហុសក្នុងការចាប់ផ្តើមការត្រួតពិនិត្យជាមុន៖ <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">បរាជ័យក្នុងការរៀបចំការអាប់ដេតស្វ័យប្រវត្តិសម្រាប់អ្នកប្រើប្រាស់ទាំងអស់ (កំហុសក្នុងការប្រតិបត្តិការត្រួតពិនិត្យជាមុន៖ <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">ព័ត៌មានលម្អិតអំពីកំហុស៖</translation>
 <translation id="2804710924397009224">លាក់រូបតំណាង Brave Rewards</translation>
 <translation id="5029193871181468990">លាក់រូបតំណាង រង្វាន់ Brave</translation>
 <translation id="2808103541110899519">លាក់រូបតំណាង Brave Wallet</translation>
@@ -414,6 +418,8 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="3718176486689879621">កុងតឺន័រ​គឺ​ជា​ផ្ទាំង​កម្មវិធី​រុករក​ដែល​មាន​ពណ៌​សម្គាល់ ​ដែល​បំបែក​ទិន្នន័យ​រុករក​របស់​អ្នក ​ដូចជា cookie, cache និង storage របស់​គេហទំព័រ​ទៅ​ក្នុង​បរិបទ​ដាច់​ដោយ​ឡែក​ពី​គ្នា។ <ph name="BEGIN_LINK"/>ស្វែងយល់​បន្ថែម<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">បើក​កុងតឺន័រ</translation>
 <translation id="4858772568604670131">ប្រើរូបតំណាងតូចជានិច្ចសម្រាប់ Container</translation>
+<translation id="2150010384574112029">បើកផ្ទាំងថ្មីក្នុង</translation>
+<translation id="6240821072888636753">សួររាល់ពេល</translation>
 <translation id="7773735778926921278">បន្ថែម​កុងតឺន័រ​ថ្មី</translation>
 <translation id="8900907990448657776">កែ​កុងតឺន័រ</translation>
 <translation id="7900511996284443779">លុប​កុងតឺន័រ</translation>
@@ -609,6 +615,8 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="3540231253392253941">ប្រើសេវាកម្ម Google សម្រាប់ការpushសារ</translation>
 <translation id="2224032129673914306">ការស្វែងរកប្រវត្តិតាមន័យ</translation>
 <translation id="6045998903985162478">ធ្វើលិបិក្រមទំព័រដែលអ្នកចូលមើល ដើម្បីឱ្យអ្នកអាចស្វែងរកវាបានយ៉ាងងាយស្រួលនៅក្នុងប្រវត្តិ ផ្ទាំងដែលបើក និង Leo។</translation>
+<translation id="3962946446120925966">ការស្គាល់សំឡេងនៅលើឧបករណ៍</translation>
+<translation id="6408242130028978631">ទាញយកម៉ូដែលស្គាល់សំឡេង (<ph name="DOWNLOAD_SIZE"/>) ដើម្បីឱ្យគេហទំព័រអាចដំណើរការសំឡេងនៅលើឧបករណ៍នេះ។ បិទការកំណត់នេះដើម្បីលុបម៉ូដែលចេញ។</translation>
 <translation id="5813105074916486721">ការរក្សាទុកប្រវត្តិនៅមូលដ្ឋាន</translation>
 <translation id="5671611745062206644">រយៈពេលដែល Brave ផ្ទុកប្រវត្តិការរុករករបស់អ្នកនៅមូលដ្ឋាន</translation>
 <translation id="7184510058087008090">1 ថ្ងៃ</translation>
@@ -622,7 +630,7 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="933652931229970927">ផ្ញើរបាយការណ៍វិភាគដោយស្វ័យប្រវត្តិ</translation>
 <translation id="8868426106596092089">ជួយកែលម្អស្ថិរភាពផលិតផលរបស់ Brave ដោយផ្ញើរបាយការណ៍វិភាគដោយស្វ័យប្រវត្តិ នៅពេលដែលកម្មវិធីរុករក Brave គាំង ឬបង្កក។</translation>
 <translation id="4891600875049212418">ទៅ Off-The-Record នៅពេលចូលទៅគេហទំព័រដែលមានន័យសំខាន់</translation>
-<translation id="1022603984240541480">បង្ហាញការជូនដំណឹងកែសម្រួលការកំណត់ឯកជនភាពនៅលើគេហទំព័រដែលឆបគ្នា</translation>
+<translation id="377654578483958889">បង្ហាញការជូនដំណឹងកែសម្រួលការកំណត់ឯកជនភាពនៅលើគេហទំព័រដែលឆបគ្នា</translation>
 <translation id="3528176629974273019">អនុញ្ញាតឱ្យ Brave ស្នើ (និងកែសម្រួល) ការកំណត់ឯកជនភាពជាក់លាក់តាមគេហទំព័រដោយស្វ័យប្រវត្តិ។</translation>
 <translation id="2740687181110647855">ឧបករណ៍កែសម្រួលការកំណត់ឯកជនភាព</translation>
 <translation id="509873765238158442">ទប់ស្កាត់មុខងាររំលឹកឡើងវិញ Microsoft</translation>
@@ -787,8 +795,6 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="811745063252080651">ដោះស្រាយ CAPTCHA ដើម្បីស្នើរសុំស្ពាន។</translation>
 <translation id="6936835573742749135">មិនអាចស្នើរសុំ CAPTCHA. សាកល្បងម្តងទៀតនៅពេលក្រោយ។</translation>
 <translation id="2653659639078652383">ដាក់ស្នើ</translation>
-<translation id="1294350054292274934">គ្រោង​នានា​ដែល .onion នៅ​ក្នុង Windows tor. តែ​តរ​តែ​ប្រដាប់​នឹង​តារាង​គ្រាណថែម​ថែម​ជាអស់ឆ្នាំ​នីរ​នោះ.</translation>
-<translation id="4745128937437681681">សេវាកម្មអនឡាញនឹងមិនមាននៅខាងក្រៅវីនដូ Tor ទេ។</translation>
 <translation id="6305528566126073902">ប្រើសមាសភាគការគ្រប់គ្រងសិទ្ធិឌីជីថល Widevine (DRM) ដើម្បីមើលវីដេអូស្ទ្រីមដែលមានការការពារ និងមាតិកាផ្សេងទៀតនៅក្នុងកម្មវិធីរុករក។</translation>
 <translation id="1314131187310290315">ផ្លាស់បង់ផ្នែកបន្ថែម V2</translation>
 <translation id="2488433650767270565">មុខងារ​បន្ថែម V2 នានា​ខាង​ក្រោម​នឹង​ត្រូវ​បាន​យកចេញពី Chrome Web Store ប៉ុន្តែ​ភាព​ថ្លាក់​មិន​អាច​ទុកចិត្តបាន​នៅ Brave. ដាក់បញ្ចូលដើម្បីទាញយកនិងដំឡើងឬដោះសោ.</translation>
@@ -810,7 +816,6 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6942354363301686374">ផ្នែកបន្ថែម (គ្មានការ​ឍុំយយ</translation>
 <translation id="702381242110464396">ផ្នែកបន្ថែម (Brave Wallet ផ្លេសបថ្ងា)</translation>
 <translation id="4718664830805652430">រូបិយប័ណ្ណ​គោល​ធម្មតា</translation>
-<translation id="7992507032049865603">គ្រីបតូ​គោល​ធម្មតា</translation>
 <translation id="3044369626313583722">បង្ហាញ​ប៊ូតុង​កាបូប Brave</translation>
 <translation id="7568430944629653319">បើកការរុករក NFT</translation>
 <translation id="970496996377628529">បន្ថែម NFTs ដែល​អ្នកជាម្ចាស់​ចូលទៅកាន់ កាបូប​អ្នកដោយ​ស្វ័យប្រវត្តិ​ដោយ​ប្រើប្រាស់ API ពី​បុគ្គល​ទីមួយបី។</translation>
@@ -1015,4 +1020,9 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6578040791557152233">ផ្ទុករូបភាព profile ផ្ទាល់ខ្លួនឡើង</translation>
 <translation id="9222124079546967592">លុបរូបភាព profile ផ្ទាល់ខ្លួន</translation>
 <translation id="6058660912941570282">Brave មិនអាចប្រើឯកសារនេះបានទេ។ ជ្រើសរើសរូបភាពផ្សេង ហើយសាកល្បងម្ដងទៀត។</translation>
+<translation id="378611282717571199">លទ្ធផលដែលត្រូវគ្នាបំផុតសម្រាប់ "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4785998536350006000">កំពុងស្វែងរក "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4445964943162061557">នេះគឺជាមុខងារពិសោធន៍ ហើយអាចនឹងមិនត្រឹមត្រូវជានិច្ចទេ។</translation>
+<translation id="1755255740225670707">លទ្ធផលដែលត្រូវគ្នាបំផុត</translation>
+<translation id="8445477278091207244">លទ្ធផលដែលត្រូវគ្នាបំផុត</translation>
 </translationbundle>

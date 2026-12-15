@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/side_panel/side_panel_ui_base.h b/chrome/browser/ui/side_panel/side_panel_ui_base.h
+index 49ed68b03c18e16be49a1195607021528c8bf895..594edc0dbf1f1e379fa5f00062301ae04ba27a72 100644
+--- a/chrome/browser/ui/side_panel/side_panel_ui_base.h
++++ b/chrome/browser/ui/side_panel/side_panel_ui_base.h
+@@ -166,6 +166,7 @@ class SidePanelUIBase : public SidePanelUI {
+   SidePanelEntryWaiter* waiter() const;
+ 
+  private:
++  friend class BraveSidePanelCoordinator;
+   const raw_ptr<BrowserWindowInterface> browser_;
+   std::unique_ptr<PanelData> panel_data_;
+   ui::ScopedUnownedUserData<SidePanelUI> scoped_unowned_user_data_;

@@ -3,16 +3,45 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at http://mozilla.org/MPL/2.0/.
 
+import("//build/config/ui.gni")
+
 brave_browser_themes_sources = []
 
 brave_browser_themes_deps = []
+
+# Compiled into //chrome/browser/themes, as BraveThemeService is the base of
+# ThemeServiceAuraLinux, which that target defines.
+brave_chrome_browser_themes_public = []
+
+brave_chrome_browser_themes_sources = []
+
+brave_chrome_browser_themes_deps = []
+
+if (!is_android) {
+  brave_chrome_browser_themes_public +=
+      [ "//brave/browser/themes/brave_theme_service.h" ]
+
+  brave_chrome_browser_themes_sources +=
+      [ "//brave/browser/themes/brave_theme_service.cc" ]
+
+  brave_chrome_browser_themes_deps += [
+    "//base",
+    "//brave/browser/themes",
+    "//brave/components/constants",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/profiles:profile",
+    "//components/prefs",
+  ]
+
+  if (toolkit_views) {
+    brave_chrome_browser_themes_deps += [ "//brave/browser/ui/darker_theme" ]
+  }
+}
 
 if (!is_android) {
   brave_browser_themes_sources += [
     "//brave/browser/themes/brave_private_window_theme_supplier.cc",
     "//brave/browser/themes/brave_private_window_theme_supplier.h",
-    "//brave/browser/themes/brave_theme_service.cc",
-    "//brave/browser/themes/brave_theme_service.h",
   ]
 
   brave_browser_themes_deps += [

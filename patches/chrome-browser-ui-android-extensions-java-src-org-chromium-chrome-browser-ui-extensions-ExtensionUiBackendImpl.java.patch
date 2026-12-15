@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionUiBackendImpl.java b/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionUiBackendImpl.java
+index b24e7a5ac50e001c089456c970e31d2a3912866c..d241fc68248eaee4a476d5083a39ed162db76f22 100644
+--- a/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionUiBackendImpl.java
++++ b/chrome/browser/ui/android/extensions/java/src/org/chromium/chrome/browser/ui/extensions/ExtensionUiBackendImpl.java
+@@ -21,7 +21,7 @@ public class ExtensionUiBackendImpl implements ExtensionUiBackend {
+ 
+     @Override
+     public boolean isEnabled(Profile profile) {
+-        return true;
++        return BraveExtensionUiBackendUtil.isEnabled();
+     }
+ 
+     @Override

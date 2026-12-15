@@ -1,0 +1,42 @@
+diff --git a/base/android/java/src/org/chromium/base/process_launcher/ChildProcessConnection.java b/base/android/java/src/org/chromium/base/process_launcher/ChildProcessConnection.java
+index d578feec5854562768ba77a517014397cd7b672c..9d505233a80cf0aa4ed00520ec093fb9ae64b76c 100644
+--- a/base/android/java/src/org/chromium/base/process_launcher/ChildProcessConnection.java
++++ b/base/android/java/src/org/chromium/base/process_launcher/ChildProcessConnection.java
+@@ -45,6 +45,9 @@ import javax.annotation.concurrent.GuardedBy;
+ /** Manages a connection between the browser activity and a child service. */
+ @NullMarked
+ public class ChildProcessConnection {
++    private final BraveForegroundBindRetry mBraveForegroundBindRetry =
++            new BraveForegroundBindRetry();
++
+     private static final String TAG = "ChildProcessConn";
+     private static final int FALLBACK_TIMEOUT_IN_SECONDS = 10;
+     private static final String HISTOGRAM_NAME = "Android.ChildProcessConectionEventCounts";
+@@ -475,6 +478,12 @@ public class ChildProcessConnection {
+             mServiceCallback = serviceCallback;
+ 
+             if (!bind(initialBindingState)) {
++                if (mBraveForegroundBindRetry.maybeScheduleRetry(
++                        mLauncherHandler,
++                        () -> bind(initialBindingState),
++                        this::notifyChildProcessDied)) {
++                    return;
++                }
+                 Log.e(TAG, "Failed to establish the service connection.");
+                 // We have to notify the caller so that they can free-up associated resources.
+                 // TODO(ppi): Can we hard-fail here?
+@@ -557,12 +566,14 @@ public class ChildProcessConnection {
+      * this multiple times.
+      */
+     public void stop() {
++        mBraveForegroundBindRetry.cancel();
+         assert isRunningOnLauncherThread();
+         unbind();
+         notifyChildProcessDied();
+     }
+ 
+     public void kill() {
++        mBraveForegroundBindRetry.cancel();
+         assert isRunningOnLauncherThread();
+         IChildProcessService service = mService;
+         unbind();

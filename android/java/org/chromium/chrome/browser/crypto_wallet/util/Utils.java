@@ -73,6 +73,7 @@ import org.chromium.chrome.browser.util.TabUtils;
 import org.chromium.components.embedder_support.util.UrlUtilities;
 import org.chromium.ui.text.ChromeClickableSpan;
 import org.chromium.url.GURL;
+import org.chromium.url.Origin;
 
 import java.io.InputStream;
 import java.lang.ref.WeakReference;
@@ -513,7 +514,7 @@ public class Utils {
                                     }
                                 });
                     } catch (Exception exc) {
-                        Log.e(TAG, "Error while setting Bitmap resource exc=" + exc.getMessage());
+                        Log.e(TAG, "Error while setting Bitmap resource", exc);
                         if (textView != null) {
                             Drawable iconDrawable = AppCompatResources.getDrawable(context, iconId);
                             Bitmap bitmap =
@@ -1028,13 +1029,20 @@ public class Utils {
         return originInfo;
     }
 
+    public static OriginInfo getOriginInfo(@Nullable Origin origin) {
+        if (origin == null || origin.isOpaque()) {
+            return getOriginInfo(GURL.emptyGURL());
+        }
+        return getOriginInfo(new GURL(origin.toString()));
+    }
+
     @Nullable
     public static Profile getProfile(boolean isIncognito) {
         ChromeActivity chromeActivity = null;
         try {
             chromeActivity = BraveActivity.getBraveActivity();
         } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "getProfile " + e);
+            Log.e(TAG, "getProfile", e);
         }
         if (chromeActivity == null) {
             chromeActivity = BraveActivity.getChromeTabbedActivity();
@@ -1342,7 +1350,7 @@ public class Utils {
             try {
                 return Double.parseDouble(assetPrice.price);
             } catch (NumberFormatException ex) {
-                Log.e(TAG, "Cannot parse price: " + assetPrice.price, ex);
+                Log.e(TAG, "Cannot parse price: %s", assetPrice.price, ex);
             }
         }
         return 0.0d;

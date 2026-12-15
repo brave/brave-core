@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/profiles/profile_attributes_entry.h b/chrome/browser/profiles/profile_attributes_entry.h
+index c260d92ba4e7c0863514fcdd8025d066e881312a..e350502808da465e51d9ebf70750d3ecbb6ada15 100644
+--- a/chrome/browser/profiles/profile_attributes_entry.h
++++ b/chrome/browser/profiles/profile_attributes_entry.h
+@@ -309,6 +309,8 @@ class ProfileAttributesEntry {
+   static const char kIsGlicEligible[];
+   static const char kAiSubscriptionKey[];
+ 
++  bool HasGAIAPictureFile() const;
++
+  private:
+   friend class ProfileAttributesStorage;
+   FRIEND_TEST_ALL_PREFIXES(ProfileAttributesStorageTest,

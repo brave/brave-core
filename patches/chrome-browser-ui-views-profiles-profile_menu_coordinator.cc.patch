@@ -1,0 +1,22 @@
+diff --git a/chrome/browser/ui/views/profiles/profile_menu_coordinator.cc b/chrome/browser/ui/views/profiles/profile_menu_coordinator.cc
+index dc2cda836c39fda46f4584e618388c93a6064811..ac9427ac1098a82054d6c43db63bbb6b0c355226 100644
+--- a/chrome/browser/ui/views/profiles/profile_menu_coordinator.cc
++++ b/chrome/browser/ui/views/profiles/profile_menu_coordinator.cc
+@@ -164,7 +164,7 @@ void ProfileMenuCoordinator::ShowBubble(
+   std::unique_ptr<ProfileMenuViewBase> bubble;
+   const bool is_incognito = GetProfile()->IsIncognitoProfile();
+   if (is_incognito) {
+-    bubble = std::make_unique<IncognitoMenuView>(anchor, &browser_.get());
++    bubble = std::make_unique<BraveIncognitoMenuView>(anchor, &browser_.get());
+   } else if (GetProfile()->IsEnterpriseIsolatedModeProfile()) {
+     bubble = std::make_unique<IsolatedModeMenuView>(anchor, &browser_.get());
+   } else {
+@@ -172,7 +172,7 @@ void ProfileMenuCoordinator::ShowBubble(
+     // Note: on Ash, only incognito windows have a profile menu.
+     NOTREACHED() << "The profile menu is not implemented on Ash.";
+ #else
+-    bubble = std::make_unique<ProfileMenuView>(anchor, &browser_.get(),
++    bubble = std::make_unique<BraveProfileMenuView>(anchor, &browser_.get(),
+                                                promo_info, from_avatar_promo);
+ #endif  // BUILDFLAG(IS_CHROMEOS)
+   }

@@ -1,0 +1,30 @@
+diff --git a/chrome/browser/ui/views/location_bar/icon_label_bubble_view.h b/chrome/browser/ui/views/location_bar/icon_label_bubble_view.h
+index ef55dfefc5c4c1d915297c82a333bd16fcbeac78..e5b0e31fed98525d9f1f1dfefb5450abec1dd9dd 100644
+--- a/chrome/browser/ui/views/location_bar/icon_label_bubble_view.h
++++ b/chrome/browser/ui/views/location_bar/icon_label_bubble_view.h
+@@ -212,6 +212,8 @@ class IconLabelBubbleView : public views::InkDropObserver,
+     return open_state_fraction_;
+   }
+ 
++  virtual bool ShouldAlwaysShowLabel() const;
++
+  protected:
+   static constexpr int kOpenTimeMS = 150;
+ 
+@@ -283,7 +285,7 @@ class IconLabelBubbleView : public views::InkDropObserver,
+   using LabelButton::SetImageModel;
+   void SetImageModel(const ui::ImageModel& image);
+ 
+-  gfx::Size GetSizeForLabelWidth(int label_width) const;
++  virtual gfx::Size GetSizeForLabelWidth(int label_width) const;
+ 
+   views::ImageView* GetCrossfadeImageView();
+   bool IsAnimationShowing() const;
+@@ -348,6 +350,7 @@ class IconLabelBubbleView : public views::InkDropObserver,
+   gfx::SlideAnimation slide_animation_{this};
+ 
+  private:
++  friend class BraveLocationBarView;
+   class HighlightPathGenerator;
+ 
+   // Returns the width after the icon and before the separator. If the

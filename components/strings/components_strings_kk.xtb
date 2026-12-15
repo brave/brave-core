@@ -1,9 +1,9 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="kk">
-<translation id="1003222766972176318">Еске салғыш: сақталған ұсыныс қолжетімді</translation>
 <translation id="1008557486741366299">Қазір емес</translation>
 <translation id="100957008357583611">Геодерегіңізді пайдалану керек пе?</translation>
+<translation id="4219442846556500284">Brave аккаунтыңызда <ph name="BEGIN_LINK_GAA"/>Gemini тарихы<ph name="END_LINK_GAA"/> сияқты браузерді қолдану тарихының басқа да түрлері болуы мүмкін. Ол <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/> бетінде орналасқан.</translation>
 <translation id="1010200102790553230">Бетті кейінірек жүктеу</translation>
 <translation id="1010225406377140704">Жіберушіге хабарласып, жаңа сілтеме сұраңыз.</translation>
 <translation id="1011206368273183593">Файлдар дайындалуда</translation>
@@ -11,6 +11,7 @@
 <translation id="1015730422737071372">Қосымша мәліметтер беру</translation>
 <translation id="1016671033299705843">Жүргізуші куәлігін қауіпсіз түрде қосу</translation>
 <translation id="1019413721762100891">Өшірулі</translation>
+<translation id="3898257577441589237">Құрылғыңызға сіз немесе әлдекім орнатқан сертификатқа байланысты осы қате шығып тұрған болуы мүмкін. Бұл сертификат сенімді болып саналмайды, әдетте ол желідегі деректерді қадағалауға және ұстап қалуға пайдаланылады. Мұндай әрекеттерге құрылғы оқу орнында немесе жұмыста болған кезде рұқсат етіледі. Қалай болғанда да Brave мұндай сертификаттың болатынын ескертеді. Әрекетті қадағалау интернетке кіретін кез келген браузерде немесе қолданбада жүреді.</translation>
 <translation id="1024111578869940408">Кейде шабуылдаушылар белгілі бір сайттарды көшіріп, олардың вебмекенжайын өзгертіп қояды.</translation>
 <translation id="102916930470544692">Кіру кілті</translation>
 <translation id="1030706264415084469"><ph name="URL"/> үлкен көлемді деректерді құрылғыңызда біржола сақтағысы келеді</translation>
@@ -52,6 +53,7 @@
 <translation id="1080116354587839789">Еніне сәйкестендіру</translation>
 <translation id="1081061862829655580">19-науа</translation>
 <translation id="1082026381988252344">Ортақ қойынды мазмұнын айналдыру және масштабтау</translation>
+<translation id="1083351079082239441">Gemini-дың сіз үшін шолу кезінде орындаған негізгі әрекеттерін көріңіз.</translation>
 <translation id="108859316315249327">Қайталау</translation>
 <translation id="1089439967362294234">Құпия сөзді өзгерту</translation>
 <translation id="1090629319939036170">VR мәзірі</translation>
@@ -95,7 +97,6 @@
 <translation id="1165174597379888365">Кірілген сайт</translation>
 <translation id="7108524493226474140">{COUNT,plural, =0{Жоқ}=1{1 сайтта (Brave аккаунтыңыздан шығарылмайсыз)}other{# сайтта (Brave аккаунтыңыздан шығарылмайсыз)}}</translation>
 <translation id="1167877250265821930"><ph name="LANGUAGE"/> жүктеп алынбады</translation>
-<translation id="1171306609584863516"><ph name="IDP_ORIGIN"/> растаған</translation>
 <translation id="1174644974616730562">Chinese #1 хатқалтасы</translation>
 <translation id="1174723505405632867"><ph name="EMBEDDED_URL"/> сайтына <ph name="TOP_LEVEL_URL"/> сайтында cookie файлдары мен сайт деректерін пайдалануға рұқсат бересіз бе?
 
@@ -117,6 +118,7 @@
 <translation id="1195558154361252544">Сіз рұқсат еткеннен басқа сайттар үшін хабарландырулар автоматты түрде бөгелді.</translation>
 <translation id="1197088940767939838">Қызғылт сары</translation>
 <translation id="1198412233443148072"><ph name="MEMBER_FIRST_NAME"/> "<ph name="WEBSITE_TITLE"/>" қойындысын өшірді.</translation>
+<translation id="119944043368869598">Барлығын өшіру</translation>
 <translation id="1201402288615127009">Келесі</translation>
 <translation id="1201895884277373915">Бұл сайттан толығырақ</translation>
 <translation id="1204184165594298176">{0,plural, =1{Файлды көшіруге блок қойылған}other{<ph name="FILE_COUNT"/> файлды көшіруге блок қойылған}}</translation>
@@ -149,7 +151,6 @@
 <translation id="1247030632403369975">Алюминий</translation>
 <translation id="1249643768796040660">Осы ақпаратты өшіру</translation>
 <translation id="1253846494229886276">Скриншот сақталып жатыр</translation>
-<translation id="1253921432148366685"><ph name="TYPE_1"/>, <ph name="TYPE_2"/> (синхрондалған)</translation>
 <translation id="1255931290436977164">Паспорт</translation>
 <translation id="1256368399071562588">&lt;p&gt;Егер веб-сайт ашылмаса, қатені түзету үшін алдымен мына ақауларды жою қадамдарын жасаңыз:&lt;/p&gt;
     &lt;ol&gt;
@@ -212,6 +213,7 @@
 <translation id="1353546633704510580">Таңдалған аймақ</translation>
 <translation id="1357195169723583938">Құрылғыны жақында пайдаланғандар және пайдаланылған уақыты</translation>
 <translation id="1358187717814494928">Парақ жасау</translation>
+<translation id="5035989418943891979">Brave-дегі іздеу жүйеңіз</translation>
 <translation id="1361528602584216624">Pix бекіткен шектік сома R$ <ph name="TRANSACTION_LIMIT"/></translation>
 <translation id="1363015776076529485">Төлемді жалғастыру үшін таңдауға болатын төлеу әдістері толықтай ашылды.</translation>
 <translation id="1363028406613469049">Бақылау нөмірі</translation>
@@ -236,6 +238,7 @@
 <translation id="3057197202055415269">Сіз кіргелі жатқан сайттағы шабуылдаушылар бағдарламалық құралды алдап орнатқызуы мүмкін немесе құпия сөздер, телефон не несиелік карта нөмірлері сияқты ақпаратты алдап алуы мүмкін. Brave міндетті түрде қауіпсіздікке оралуды ұсынады. <ph name="BEGIN_LEARN_MORE_LINK"/>Бұл ескерту туралы толық ақпарат<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="1397342126322860141">Жеке куәлікті Google Wallet-ке қауіпсіз түрде қосу</translation>
 <translation id="1398743098754840707">Қойынды ашық болса да, мұнда қосылған сайттар жауаптар үшін сілтеме ретінде пайдаланылмайды. Сіз қосқан сайт қазіргі уақытта тізбекте пайдаланылып жатса, тізбектің оған сілтеме жасауын тоқтатуға 30 минутқа дейін уақыт кетуі мүмкін.</translation>
+<translation id="1403359480263156644">Карта иесінің аты-жөні жаңартылды</translation>
 <translation id="1405567553485452995">Ашық жасыл</translation>
 <translation id="1406370515365284486">Төлеу әдістеріңіз сақтала береді.</translation>
 <translation id="1406500794671479665">Расталуда…</translation>
@@ -453,6 +456,7 @@
 <translation id="1746531169546376413">0 градус</translation>
 <translation id="1747777564644667857">Рейс</translation>
 <translation id="1748225549612934682">Жазу бойынша көмек алу үшін мәтінді қысқартыңыз.</translation>
+<translation id="1748985883817578907"><ph name="FULL_NAME"/> – <ph name="EMAIL"/></translation>
 <translation id="1752021286346845558">8-ші пошта жәшігі</translation>
 <translation id="1753706481035618306">Бет нөмірі</translation>
 <translation id="1756026472674246267">Сілтемені жаңа қойындыда ашу</translation>
@@ -537,6 +541,7 @@
 <translation id="1913037223029790376">Бұл виртуалдық карта үшін CVC кодын пайдаланыңыз.</translation>
 <translation id="191374271204266022">JSON етіп көшіру</translation>
 <translation id="1914326953223720820">Мұрағаттан шығару қызметі</translation>
+<translation id="1915335901851260370">Карта иесінің аты-жөнін қазір сақтау мүмкін емес.</translation>
 <translation id="1919367280705858090">Арнайы қате туралы хабар арқылы көмек алу</translation>
 <translation id="1919526244108283799">400 x 600 мм</translation>
 <translation id="192020519938775529">{COUNT,plural, =0{Жоқ}=1{1 сайт}other{# сайт}}</translation>
@@ -554,6 +559,7 @@
 <translation id="1940441167050915935">Сақталған қауіпсіздік кодтарын жою</translation>
 <translation id="1940937679128415504">Маңайдағы мейрамханаларда бүгін кешке бос орындар бар ма?</translation>
 <translation id="194174710521904357">Сіз бұл сайтқа үшінші тарап cookie файлдарын пайдалануға уақытша рұқсат бердіңіз. Бұл жағдайда қорғаныс дәрежесі төмен болады, бірақ сайт функцияларының ойдағыдай жұмыс істеу ықтималдығы артады.</translation>
+<translation id="8515152881111950319">Ұйымның аккаунтына кіре алмай қалуыңыз мүмкін немесе жеке деректеріңіз ұрлануы ықтимал. Brave құпия сөзіңізді қазір өзгертуге кеңес береді.</translation>
 <translation id="1946849748901605102">12 x 15 дюйм</translation>
 <translation id="1947454675006758438">Жоғарғы оң жағын қапсыру</translation>
 <translation id="1954847915560574887">A3x3</translation>
@@ -574,10 +580,10 @@
 <translation id="1978555033938440688">Микробағдарлама нұсқасы</translation>
 <translation id="1979156660928743046">Meдиа туралы ақпарат</translation>
 <translation id="1980625250417123895">Менімен бірге талқыла</translation>
-<translation id="8152900367508796729">Іздеу сұрауларыңыз, ең қолайлы сәйкестіктер және олардың бет контенттері Brave-ға жіберіледі. Оларды тексерушілер осы функцияны жақсарту үшін пайдаланбайды. Ұйымыңыз бұл параметрлерді кез келген уақытта өзгерте алады.</translation>
 <translation id="1988881251331415125">Дұрыс жазылған болса, <ph name="BEGIN_LINK"/>Connectivity Diagnostics құралын іске қосып көріңіз<ph name="END_LINK"/>.</translation>
 <translation id="1991370806334788445">Үшінші тарап cookie файлдарына рұқсат беріп көріңіз. Бұл жағдайда қорғаныс дәрежесі төмен болады, бірақ сайт функцияларының ойдағыдай істеу ықтималдығы артады.</translation>
 <translation id="1992331125980284532">JIS B3</translation>
+<translation id="1996557034791506430">Рұқсатты өшіру қажет пе?</translation>
 <translation id="1997484222658892567"><ph name="URL"/> үлкен көлемді деректерді жергілікті компьютеріңізде біржола сақтағысы келеді</translation>
 <translation id="1997774360448418989">Қағаз (жеңіл)</translation>
 <translation id="2001146170449793414">{COUNT,plural, =1{және тағы 1}other{және тағы #}}</translation>
@@ -610,10 +616,10 @@
 <translation id="2048261947532620704">Бет аударылып жатыр</translation>
 <translation id="2055016614992422886">Әңгіме</translation>
 <translation id="2057654338925604102">Тасымалдаушы домені</translation>
+<translation id="4272901805803707638">Іздеу жүйесін Brave параметрлерінен кез келген уақытта өзгерте аласыз. Қажетті іздеу жүйесін көрмесеңіз, іздеуді оның сайтынан орындауға болады. Оны Brave параметрлерінде соңғы кірген іздеу жүйесі ретінде көресіз. Оны әдепкі іздеу жүйесі етіп орнатуға болады.</translation>
 <translation id="2059166748188874810">Қала әкімшілігі</translation>
 <translation id="2059202684901022309">22 x 34 дюйм</translation>
 <translation id="2063929825539050431">Бұл бетті басқа құрылғыға жылдам жіберу үшін мекенжай жолағын басып тұрыңыз.</translation>
-<translation id="2064691555167957331">{COUNT,plural, =1{1 ұсыныс}other{# ұсыныс}}</translation>
 <translation id="2066969741541525119">Ұйымыңыз сіз ашайын деп жатқан сайтты бөгеді</translation>
 <translation id="2071156619270205202">Бұл нөмір виртуалдық карта нөмірі үшін жарамсыз.</translation>
 <translation id="2071852865256799872">Браузеріңізді ұйымыңыз басқарады және профиліңізді <ph name="PROFILE_DOMAIN"/> басқарады.</translation>
@@ -642,7 +648,6 @@
 <translation id="2102134110707549001">Күрделі құпия сөз жасау…</translation>
 <translation id="2102495993840063010">Android қолданбалары</translation>
 <translation id="2103210856015238101">Толығымен ашылған, түрту арқылы толтыруға болатын тұрақты клиент карталары.</translation>
-<translation id="2104739941682874393">Дұрысталған автотолтыру функциясы үлгілерді жақсы түсінеді және сізден де жылдам толтыра алады.</translation>
 <translation id="2105237910269166838">Осы бет жайында</translation>
 <translation id="2107021941795971877">Баспаны қолдау</translation>
 <translation id="2108755909498034140">Компьютерді қайта іске қосу</translation>
@@ -654,6 +659,7 @@
 <translation id="2118132148597630479">C5 хатқалтасы</translation>
 <translation id="2119505898009119320">Берілетін ұйым: <ph name="ORGANIZATION"/> [<ph name="JURISDICTION"/>]</translation>
 <translation id="2119867082804433120">Төменгі оң жақты тесу</translation>
+<translation id="7981967357122559040">Еленбеді, себебі Brave Browser Cloud Management өшірілген.</translation>
 <translation id="2122214041802369259">Бағасы жоғары</translation>
 <translation id="2122719317867821810">Бұл саясат ойдағыдай жұмыс істеуде, бірақ басқа жерде осы саясат бойынша қабылданбайтын қарама-қайшы мән орнатылған.</translation>
 <translation id="2124081665399116863">Көлікті Google Wallet-те жаңартыңыз</translation>
@@ -683,6 +689,7 @@
 <translation id="2155260325161282517">5 x 7 дюйм</translation>
 <translation id="8044375818484186220">Brave өнімдерінде сақталған мекенжайларды пайдалана аласыз. Бұрыннан бар жұмыс мекенжайы өзгермейді. Ол Brave аккаунтыңызға (<ph name="ACCOUNT"/>) сақталады.</translation>
 <translation id="2157640075051554492">Бағаны қадағалау хабарландырулары</translation>
+<translation id="2158964559178498011">Автотолтыру функциясы көбірек жерде істейді: ақпаратты тауып, толтыру үшін Ctrl пернесін екі рет басыңыз</translation>
 <translation id="2161656808144014275">Мәтін</translation>
 <translation id="2162435186600002085">Негізгі жоғарғы деректеме логотипі</translation>
 <translation id="2162535140284745414">Жасанды интеллект көмегімен шолудың жаңа жолдарын табуға көмектесетін нақты уақыттағы ұсыныстарды алыңыз.</translation>
@@ -706,7 +713,6 @@
 <translation id="2188375229972301266">Төменгі жағын бірнеше рет тесу</translation>
 <translation id="218940509700321686">Үтірмен бөлінген мәндер</translation>
 <translation id="2190094353033916816">Бұл саясаттың құрылғы және пайдаланушы деңгейлерінде қолданылатын әртүрлі мәндері бар. Саясат ойдағыдай қолданылып жатыр.</translation>
-<translation id="219061769324072544">Несиелік, карта, дебеттік</translation>
 <translation id="2191980191135734720">Келесі қадамда экран құлпын ашыңыз (әдетте саусақ ізі қолданылады). Сондай-ақ <ph name="LINK_TEXT"/>.</translation>
 <translation id="2194856509914051091">Ескеретін жайттар</translation>
 <translation id="2195729137168608510">Электрондық поштаны қорғау</translation>
@@ -739,6 +745,7 @@
 <translation id="2236949375853147973">Әрекеттерім</translation>
 <translation id="2239100178324503013">Қазір жіберу</translation>
 <translation id="223921069122391343">Сақталған ұсынысыңыз төлеу кезінде автотолтыру арқылы қолжетімді болады. <ph name="BEGIN_LINK"/>Шарттар мен талаптарды көру<ph name="END_LINK"/></translation>
+<translation id="2241152885794021133">google.com аккаунтынан шығу</translation>
 <translation id="224130779555573777">Қайта қарау нөмірін қосу</translation>
 <translation id="2241693394036365668">Файл жүктеп алынды</translation>
 <translation id="2242389809734574253">Жабылған IBAN нөмірін сақтау.</translation>
@@ -790,6 +797,7 @@
 <translation id="2318594867107319532">Саясаттың соңғы рет жаңартылған уақыт белгісі:</translation>
 <translation id="2321291402658100099">Ақпаратты басқару</translation>
 <translation id="2322254345061973671">{COUNT,plural, =1{1 терезе}other{# терезе}}</translation>
+<translation id="8100082401435090746">Бұл карта Google Pay-де пайдалану үшін сақталған кезде, оны Brave-мен орындалатын сатып алу транзакцияларында автоматты түрде толтырыңыз</translation>
 <translation id="2325722389016720813">Автоматты толтыру үшін жоғары немесе төмен бағыт пернесін басыңыз. Автоматты түрде толтыру үшін теріңіз.</translation>
 <translation id="2326283484705860548">Енді Google Wallet-тен көбірек ақпаратты автоматты түрде толтыруға болады.</translation>
 <translation id="2326747055382936979">Дұрысталған автотолтыру функциясын басқару</translation>
@@ -805,12 +813,14 @@
 <translation id="2348509731468399833">Баға бақылау тоқтатылды.</translation>
 <translation id="2348836501965732644">Параметрлерге өтіп, ақпаратты басқарыңыз немесе бұл ұсыныстарды өшіріңіз.</translation>
 <translation id="2350796302381711542"><ph name="HANDLER_HOSTNAME"/> хостына <ph name="REPLACED_HANDLER_TITLE"/> орнына барлық <ph name="PROTOCOL"/> сілтемелерін ашуға рұқсат бересіз бе?</translation>
+<translation id="6484547507342500969">Бұл сервер өзінің <ph name="DOMAIN"/> екенін дәлелдей алмады, себебі ол интернет трафигін шифрлау үшін Brave сенімді деп санамайтын қауіпсіздік сертификатын немесе жүйе конфигурациясын пайдаланып жатыр. Мұның себебі конфигурацияның қате болуынан не шабуылдаушының қосылымға тосқауыл жасауынан болуы мүмкін.</translation>
 <translation id="2353297238722298836">Камера мен микрофонды пайдалануға рұқсат берілген</translation>
 <translation id="2354001756790975382">Басқа бетбелгілер</translation>
 <translation id="2355395290879513365">Шабуылдаушылар бұл сайтта көріп жатқан кескіндеріңізді біліп, оларды өзгерту арқылы сізді алдауы мүмкін.</translation>
 <translation id="2356941001189392209">Бұрынғы технология оқиғалары орын алатын сіз кіретін беттердің URL мекенжайларының шектеулі тізімі.</translation>
 <translation id="2357312461142072202">{NUM_TABS,plural, =1{1 қойынды ортақ қолданылады}other{{NUM_TABS} қойынды ортақ қолданылады}}</translation>
 <translation id="2357481397660644965">Құрылғыңызды <ph name="DEVICE_MANAGER"/>, ал аккаунтыңызды <ph name="ACCOUNT_MANAGER"/> басқарады.</translation>
+<translation id="3873386935291974050">Осы қойындыда Brave AI іздеу функциясының жауабын көріңіз.</translation>
 <translation id="2359629602545592467">Бірнеше</translation>
 <translation id="2359808026110333948">Жалғастыру</translation>
 <translation id="236000571258713023">Көліктер</translation>
@@ -822,9 +832,9 @@
 <translation id="2367025302166767427">Ақпаратыңызды толтыру кезінде қате шықты</translation>
 <translation id="2367567093518048410">Деңгей</translation>
 <translation id="2370368710215137370">Файлдар жүктеп салу</translation>
-<translation id="2370739752330685659">Кейінірек</translation>
 <translation id="2371084566192454134">Қойындылар мен қойындылар топтары</translation>
 <translation id="237379235388498999">Бейне OneDrive-қа сақталды</translation>
+<translation id="776356972507701422">Аймағыңыздағы заңға байланысты Brave сізден әдепкі іздеу жүйесін таңдауды сұрайды. Бұл іздеу жүйелері аймағыңызда танымал және кездейсоқ ретпен көрсетілген.</translation>
 <translation id="2378084239755710604">Картаны сақтау беті жабылды.</translation>
 <translation id="2380886658946992094">Legal</translation>
 <translation id="5475992123321966556">Brave параметрлерінен арнайы мүмкіндіктер құралдарын жекелендіру</translation>
@@ -836,6 +846,7 @@
 <translation id="239429038616798445">Бұл жөнелту әдісі қолжетімді емес. Басқа әдісті қолданып көріңіз.</translation>
 <translation id="2396249848217231973">&amp;Жоюды болдырмау</translation>
 <translation id="4124760202519850347">Бұл IBAN нөмірі Brave аккаунтыңызға сақталды. Оны Brave қызметтерінде пайдалануға болады.</translation>
+<translation id="336808635693308470">Brave төлеу әдістерін өзгерткісі келеді.</translation>
 <translation id="2400263725572336749">Паспорт қосу</translation>
 <translation id="2400271059665846158">Тұрақты клиент карталарын Google Wallet-те басқарыңыз.</translation>
 <translation id="2400600116338235695">Тізбекті порттарға қосылуға рұқсат сұрайды.</translation>
@@ -853,6 +864,12 @@
 <translation id="4819123264415400027">Бұл картаны Brave аккаунтыңызға сақтау мүмкін болмады. Ол осы құрылғыдағы Brave-ға сақталды.</translation>
 <translation id="2438874542388153331">Оң жағын төрт рет тесу</translation>
 <translation id="2442033148418774391">"Смарт автотолтыру қызметі деректерді құпия сақтайды" туралы ескерту жабылды</translation>
+<translation id="8517215617486022589">Brave келесі ақпаратты <ph name="BEGIN_EMPHASIS"/>сақтамайды<ph name="END_EMPHASIS"/>:
+          <ph name="BEGIN_LIST"/>
+            <ph name="LIST_ITEM"/>браузерді қолдану тарихы;
+            <ph name="LIST_ITEM"/>cookie файлдары және сайт деректері;
+            <ph name="LIST_ITEM"/>үлгілерге енгізілген ақпарат.
+          <ph name="END_LIST"/></translation>
 <translation id="2448295565072560657">Сіз жүйеге кіргенде, осы құрылғыға қосылып тұрған перифериялық құрылғылар</translation>
 <translation id="2450019289047528273">Google Wallet-тегі төлеу әдістері және басқа ақпарат</translation>
 <translation id="2451201933352935301"><ph name="URL"/> барлық дисплейде терезелерді басқарғысы келеді</translation>
@@ -892,6 +909,7 @@
 <translation id="2498091847651709837">Жаңа картаны сканерлеу</translation>
 <translation id="2501270939904835585">Белгілер (сәтен)</translation>
 <translation id="2501278716633472235">Артқа қайту</translation>
+<translation id="250307989715832083">Қолтаңба қосу</translation>
 <translation id="250346157641628208">Қағаз (бүріккіш)</translation>
 <translation id="2505063700931618106">Карта туралы ақпарат сақталды.</translation>
 <translation id="2505268675989099013">Аккаунтты қорғау</translation>
@@ -912,6 +930,7 @@
 <translation id="2530042584066815841">Тінтуірді құлыптап пайдалану</translation>
 <translation id="2535659140340599600">{COUNT,plural, =1{және тағы 1}other{және тағы #}}</translation>
 <translation id="2536110899380797252">Мекенжай енгізу</translation>
+<translation id="2536852576044236667">Алдыңғы сыртқы көрініс</translation>
 <translation id="3140033400151786080">Бұл құрылғыны пайдаланатын басқа адамдар әрекеттеріңізді көрмейді, сол себепті браузерді құпия пайдалана аласыз. Сіз кіретін веб-сайттардың және олар қолданатын қызметтердің (соның ішінде Brave қызметтерінің) деректерді қалай жинайтыны өзгермейді. Жүктеп алынған материалдар және бетбелгілер сақталады.</translation>
 <translation id="775913688704272900">Басқа құрылғылардағы тарихты алу үшін жеке басыңызды растаңыз. Синхрондауды кез келген уақытта параметрлерде тоқтатуға болады. Brave жүйесі Search пен басқа қызметтерді тарихыңызға негіздеп жекелендіре алады.</translation>
 <translation id="2543236854123609690"><ph name="ORIGIN"/> – Толық экран режимінен шығу үшін |<ph name="ACCELERATOR"/>| пернесін басып тұрыңыз</translation>
@@ -949,8 +968,8 @@
 <translation id="2593272815202181319">Моноенді</translation>
 <translation id="2594318783181750337">Жылдам веб-көрініс:</translation>
 <translation id="2595719060046994702">Құрылғы мен аккаунтты компания не басқа ұйым басқармайды.</translation>
+<translation id="6326805297893828864">Қауіпсіз байланыс орнату үшін сағатыңыз дұрыс орнатылуы қажет. Себебі веб-сайттар өзін анықтау үшін пайдаланатын сертификаттар көрсетілген уақыт мерзімінде ғана жарамды. Құрылғыңыздың сағаты дұрыс емес болғандықтан, Brave бұл сертификаттарды растай алмайды.</translation>
 <translation id="2597378329261239068">Бұл құжат құпия сөзбен қорғалған. Құпия сөзді енгізіңіз.</translation>
-<translation id="8100082401435090746">Бұл карта Google Pay-де пайдалану үшін сақталған кезде, оны Brave-мен орындалатын сатып алу транзакцияларында автоматты түрде толтырыңыз</translation>
 <translation id="2602283642570832995">Бұл әрекет <ph name="DOMAIN"/> саясаттарына қайшы болуы мүмкін</translation>
 <translation id="2605979593348332811">Аты-жөнінің транскрипциясы</translation>
 <translation id="2606760465469169465">Автоматты тексеру</translation>
@@ -966,7 +985,6 @@
 <translation id="2625385379895617796">Сағатыңыз алда</translation>
 <translation id="262745152991669301">USB құрылғыларына қосылуға рұқсат сұрайды</translation>
 <translation id="2627847595568876492">PDF-тен мәтін алынып жатыр...</translation>
-<translation id="6484547507342500969">Бұл сервер өзінің <ph name="DOMAIN"/> екенін дәлелдей алмады, себебі ол интернет трафигін шифрлау үшін Brave сенімді деп санамайтын қауіпсіздік сертификатын немесе жүйе конфигурациясын пайдаланып жатыр. Мұның себебі конфигурацияның қате болуынан не шабуылдаушының қосылымға тосқауыл жасауынан болуы мүмкін.</translation>
 <translation id="2628224721443278970">Microsoft OneDrive аккаунтына кіру</translation>
 <translation id="2631059741268498165">Әкімшіңіз бұл құрылғыны өшірулі күйінде тапты. Ол қайта қосылды және пайдалануға дайын.</translation>
 <translation id="2634124572758952069"><ph name="HOST_NAME"/> серверінің IP мекенжайын табу мүмкін емес.</translation>
@@ -1000,7 +1018,6 @@
 <translation id="2687555958734450033">Ең оңтайлы</translation>
 <translation id="2688186765492306706">500 x 760 мм</translation>
 <translation id="2688969097326701645">Иә, жалғастырамын</translation>
-<translation id="2690699652723742414">Соңғы 30 күн</translation>
 <translation id="2691385045260836588">Моделі</translation>
 <translation id="2691924980723297736">Қауіпсіздік туралы ескерту</translation>
 <translation id="8451337154958182027">Brave Enterprise Core браузер саясаттарын, қолданбалар мен кеңейтімдерді бұлттан басқаруға мүмкіндік береді.</translation>
@@ -1031,6 +1048,7 @@
 <translation id="2728127805433021124">Сервер сертификаты әлсіз қолтаңба алгоритмін пайдалану арқылы қол қойылған.</translation>
 <translation id="272937284275742856">Төлем туралы мәлімет қауіпсіз түрде тексеріліп жатыр...</translation>
 <translation id="2730326759066348565"><ph name="BEGIN_LINK"/>Connectivity Diagnostics құралын қосу<ph name="END_LINK"/></translation>
+<translation id="5887670611153282204">Brave-дегі іздеу жүйесі туралы толық ақпарат</translation>
 <translation id="2731382536835015353">44 x 68 дюйм</translation>
 <translation id="2734797989819862638">Көшірмеу</translation>
 <translation id="2738771556149464852">Кейін емес</translation>
@@ -1046,6 +1064,7 @@
 <translation id="277133753123645258">Жөнелту әдісі</translation>
 <translation id="277499241957683684">Құрылғы жазбасы жоқ</translation>
 <translation id="2775884851269838147">Бірінші басып шығарылатын бет</translation>
+<translation id="3173824377856109157">Brave стандартты автотолтыру функциясы толтыра алмайтын қиын өрістерді автоматты түрде толтыра алады.</translation>
 <translation id="2781692009645368755">Google Pay</translation>
 <translation id="2781799097551205934">Төлеуге дайындап жатырмыз</translation>
 <translation id="2784474685437057136">B5 Extra</translation>
@@ -1059,16 +1078,19 @@
 <translation id="2807052079800581569">Кескіннің Y бойынша орналасуы</translation>
 <translation id="2808278141522721006">Windows Hello функциясын "<ph name="SETTINGS"/>" бөлімінен қосуға не өшіруге болады.</translation>
 <translation id="2820957248982571256">Іздеуде...</translation>
+<translation id="282457273878278063">Байланыс ақпаратын реттеу</translation>
 <translation id="2824775600643448204">Мекенжайы және іздеу жолағы</translation>
 <translation id="2826760142808435982">Байланыс <ph name="CIPHER"/> көмегімен шифрланды және аутентификацияланды, сонымен қатар кілт ауыстыру механизмі ретінде <ph name="KX"/> пайдаланады.</translation>
 <translation id="2828797285817981634">Қозғалыс датчиктеріне әзірше рұқсат берілген</translation>
 <translation id="2835907903001172712">Браузер туралы жалпы ақпарат</translation>
+<translation id="2836653778330912701">Келесі сыртқы көрініс</translation>
 <translation id="2837891525090413132">Пернетақтаны құлыптауға және пайдалануға рұқсат сұрай алады.</translation>
 <translation id="2839032553903800133">Хабарландырулар бөгелді.</translation>
 <translation id="2839501879576190149">Назар аударыңыз: жалған сайт</translation>
 <translation id="844810198869599189">Бұл опцияларды ұсыну үшін төлеу бетіндегі контент Brave-ға жіберіледі. Төлем жоспарлары талаптарға сай болуы керек. Автотолтыруда кейін төлеу опцияларын жасыру үшін <ph name="IDS_AUTOFILL_CARD_BNPL_SELECT_PROVIDER_FOOTNOTE_HIDE_OPTION_PAYMENT_SETTINGS_LINK_TEXT"/> бөліміне өтіңіз.</translation>
 <translation id="2843623755398178332">Ортақ қойындыны айналдыру және масштабтау қажет пе?</translation>
 <translation id="2849936225196189499">Маңызды</translation>
+<translation id="2850376380414956858">Барлық аккаунттан шығу</translation>
 <translation id="2851291081585704741">Офлайн режимдесіз</translation>
 <translation id="7250620099767663516">Brave аккаунтында сақталатын Brave ақпаратын басқару</translation>
 <translation id="2858134430383535011">200 x 300 мм</translation>
@@ -1085,6 +1107,7 @@
 <translation id="2881276955470682203">Карта сақталсын ба?</translation>
 <translation id="2882280148032777436">Белгілі жолаушы нөмірін жою</translation>
 <translation id="2882949212241984732">Қақпа тәрізді қос бүктеу</translation>
+<translation id="5539282829066374332">Brave-дағы іздеу жүйеңіз</translation>
 <translation id="2893773853358652045">Төртінші орам</translation>
 <translation id="2894137550885451583">Бұл <ph name="PRODUCT"/> өнімінің <ph name="CURRENCY"/> бойынша бағалары</translation>
 <translation id="2895244606836384727">Еске салғыш: қойындылар топтары</translation>
@@ -1100,7 +1123,9 @@
 <translation id="2910062169995917863">Сеанс уақыты өтіп кетті.</translation>
 <translation id="7165817952874613339">Google Wallet параметрлері Brave-нан сақталған ақпаратқа қолданылады</translation>
 <translation id="2911973620368911614">Тапсырма орындалатын аккаунт пайдаланушысының идентификаторы</translation>
+<translation id="6373940988468425649"><ph name="SITE"/> әдетте ақпаратыңызды қорғау үшін шифрлауды қолданады. Brave осы жолы <ph name="SITE"/> сайтына қосылуға әрекет еткенде, веб-сайт әдеттен тыс және теріс тіркелу деректерін кері жіберді. Бұл жағдай қаскүнем <ph name="SITE"/> болып көрінгісі келгенде немесе Wi-Fi кіру экраны байланысқа кедергі келтірген кезде пайда болуы мүмкін. Дерегіңіз әлі де қауіпсіз күйде, себебі Brave байланысты ешқандай дерек алмасу болмай тұрып үзді.</translation>
 <translation id="2915068235268646559">Бұзылу уақыты: <ph name="CRASH_TIME"/></translation>
+<translation id="291568339791418558">Барлық құрылғы</translation>
 <translation id="2916038427272391327">Басқа бағдарламаларды жабу</translation>
 <translation id="2917630513638801879">Көкшіл 1</translation>
 <translation id="2922350208395188000">Сервердің сертификатын тексеру мүмкін емес.</translation>
@@ -1108,6 +1133,7 @@
 <translation id="2925032407415783182">Іс-шара билетін Wallet-ке сақтау</translation>
 <translation id="2039679058572892861">"Құжат жасау" түймесі, жаңа Brave құжатын жылдам жасау үшін белсендіріңіз</translation>
 <translation id="2925673989565098301">Жеткізу әдісі</translation>
+<translation id="2927328994673424423">2 апта бұрын</translation>
 <translation id="2928426578619531300">Үлестес пайдаланушы</translation>
 <translation id="2929525460561903222">{SHIPPING_ADDRESS,plural, =0{<ph name="SHIPPING_ADDRESS_PREVIEW"/>}=1{<ph name="SHIPPING_ADDRESS_PREVIEW"/> және тағы <ph name="NUMBER_OF_ADDITIONAL_ADDRESSES"/>}other{<ph name="SHIPPING_ADDRESS_PREVIEW"/> және тағы <ph name="NUMBER_OF_ADDITIONAL_ADDRESSES"/>}}</translation>
 <translation id="2930531075747147366">Қойынды басқа құрылғыдан жіберілді</translation>
@@ -1141,12 +1167,14 @@
 <translation id="2977665033722899841">Ағымдағы таңдалғаны: <ph name="ROW_NAME"/>, <ph name="ROW_CONTENT"/></translation>
 <translation id="6172169316494799304">Жылдам төлеу үшін бұл картаның CVC коды шифрланады және Brave аккаунтыңызға сақталады.</translation>
 <translation id="2985398929374701810">Дұрыс мекенжайды енгізіңіз</translation>
+<translation id="2985848978986605722">Дереккөз сілтемелеріне өту үшін сол немесе оң бағыт пернелерін пайдаланыңыз.</translation>
 <translation id="2986485254770343131">Камера файлдары сақталып жатыр</translation>
 <translation id="2987034854559945715">Сәйкес келетін функциялар жоқ.</translation>
 <translation id="2989742184762224133">Жоғарғы жағын екі рет қапсыру</translation>
 <translation id="2991174974383378012">Веб-сайттармен бөлісу</translation>
 <translation id="299122504639061328">Әдепкі іздеу жүйесін және сайттан іздеуді басқару</translation>
 <translation id="2991571918955627853">Қазір <ph name="SITE"/> сайтына кіру мүмкін емес, себебі веб сайт HSTS пайдаланады. Желі қателері мен шабуылдары әдетте уақытша болғандықтан, бұл бет кейінірек жұмыс істеуі мүмкін.</translation>
+<translation id="288933326661929857">Brave төлем туралы ақпаратыңызды толтыруы үшін, жеке басыңызды растаңыз.</translation>
 <translation id="2995121550202354573">Барлық қонақ профиліне қолдану</translation>
 <translation id="2995517112308048736">Файл өлшемі:</translation>
 <translation id="3001783404098700732">Сақталған төлеу әдісімен автоматты түрде толтыру үшін "Төлемді автоматты түрде толтыру" түймесін басыңыз.</translation>
@@ -1170,6 +1198,7 @@
 <translation id="3030331669969285614">Бұл жалаушалар негізгі өзгеріске жол бермейді немесе оны қайтарады. Олар тек шектеулі уақыт қолжетімді болады.</translation>
 <translation id="5877261609750575671">Үй мекенжайы сәйкес іздеу нәтижелері және Brave Maps-тегі бағыттар сияқты Brave қызметтерінде көп тапсырма орындауға мүмкіндік береді. Мекенжайды <ph name="BEGIN_LINK"/>Brave аккаунтында (<ph name="ACCOUNT"/>)<ph name="END_LINK"/> өзгертуге немесе жоюға болады.</translation>
 <translation id="3033777742142108756">Қозғалыс және жарық датчиктерін пайдалануға әзірше рұқсат берілген</translation>
+<translation id="2503604114553969437">Brave-дағы Brave Search</translation>
 <translation id="3034526003882782781">Айналдыру мен масштабтауға рұқсат берілді</translation>
 <translation id="3037177537145227281">Баға бақылануда</translation>
 <translation id="3037605927509011580">Қап!</translation>
@@ -1225,7 +1254,6 @@
 <translation id="31207688938192855"><ph name="BEGIN_LINK"/>Connectivity Diagnostics құралын пайдаланып көріңіз<ph name="END_LINK"/>.</translation>
 <translation id="3120807611504813890">Хатқалта (жеңіл)</translation>
 <translation id="3121994479408824897"><ph name="DOMAIN"/> доменіне өту</translation>
-<translation id="3122696783148405307">Соңғы 30 күндегі нәтижелерді көрсету</translation>
 <translation id="3126023634486644099">Белгілер (тұрақты)</translation>
 <translation id="3131746543143948171">Бұл сайт фишингімен, зиянды бағдарламамен және алаяқтықпен байланысты басқа сайттарға ұқсайтын сияқты. <ph name="BEGIN_LEARN_MORE_LINK"/>Толық ақпарат<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="3132345256151444894">Redress нөмірін сақтаңыз</translation>
@@ -1238,11 +1266,13 @@
 <translation id="3141337053413339205">Осы қойындыға ауысу.</translation>
 <translation id="3144458715650412431">Сынақ саясаттары қолданылды. Оларды chrome://policy/test бетінде қарап шығыңыз және қайта орнатыңыз. Әкімші саясаттары қолданылмайды.</translation>
 <translation id="3145945101586104090">Жауапты шифрсыздандыру сәтсіз аяқталды</translation>
+<translation id="479428530563775053">Ақпаратыңызды <ph name="GOOGLE_WALLET_TITLE"/> қызметіне сақтау арқылы үлгілерді толтыру секілді Brave өнімдеріндегі әрекеттерді жылдам орындай аласыз. <ph name="HOW_INFO_IS_USED_LINK"/> деректерін <ph name="ACCOUNT"/> аккаунтының жеке құжат параметрлерінде басқара аласыз. <ph name="PRIVACY_POLICY_LINK"/></translation>
 <translation id="3150653042067488994">Уақытша сервер қатесі</translation>
 <translation id="6312561205154152917">"Парақ жасау" түймесі, жаңа Brave парағын жылдам жасау үшін белсендіріңіз</translation>
 <translation id="3154506275960390542">Бұл бетте қауіпсіз жіберілмейтін пішін бар. Деректерді тасымалдау кезінде оларды басқалар көре алады, ал шабуылдаушылар сервердің қабылдайтын мәліметтерін өзгертіп жіберуі мүмкін.</translation>
 <translation id="3154987252551138431">Nearby Share функциясын пайдалану кезінде бірдеңе дұрыс болмады.</translation>
 <translation id="315504272643575312">Аккаунтыңызды <ph name="MANAGER"/> басқарады.</translation>
+<translation id="4805806622840861220">Brave қолданбасын қайта іске қосу</translation>
 <translation id="3156511682997763015">10 секунд алға айналдыру</translation>
 <translation id="3157931365184549694">Қалпына келтіру</translation>
 <translation id="3158539265159265653">Диск</translation>
@@ -1306,6 +1336,7 @@
 <translation id="3248329428895535435">Бұл сайтта көрсетпеу</translation>
 <translation id="3249102948665905108"><ph name="CLOUD_PROVIDER"/> қызметіне файл жүктеп салу қателермен аяқталды</translation>
 <translation id="3254301855501243548">18 x 22 дюйм</translation>
+<translation id="907470742420136113">Brave төлеу әдістерін толтыру параметрлерін өзгерткісі келеді.</translation>
 <translation id="6900454207575412115"><ph name="CREATE_GOOGLE_CALENDAR_EVENT_FOCUSED_FRIENDLY_MATCH_TEXT"/>, Brave Calendar-да жылдам жаңа іс-шара жасау үшін Tab, содан кейін Enter пернесін басыңыз.</translation>
 <translation id="3261180263071638338">"Gmail-ден автотолтыру және т.б." хабарландыруы жабылды</translation>
 <translation id="3261488570342242926">Виртуалдық карта туралы толығырақ</translation>
@@ -1328,6 +1359,7 @@
 <translation id="3282085321714087552">Ұйымыңыз (<ph name="ENROLLMENT_DOMAIN"/>) келесі веб-сайттарға бірқатар ақпарат (мысалы, параметрлер немесе саясаттар) жіберді.</translation>
 <translation id="3286372614333682499">портреттік</translation>
 <translation id="3287510313208355388">Онлайн болған кезде жүктеп алу</translation>
+<translation id="3288416906300127968">Gemini чатына өту</translation>
 <translation id="3289578402369490638">Интернеттегі басқа дүкендерден</translation>
 <translation id="3293642807462928945"><ph name="POLICY_NAME"/> саясаты туралы қосымша ақпарат</translation>
 <translation id="5894665462526421022">Brave параметрлерінде құпия сөздерді көріңіз және басқарыңыз.</translation>
@@ -1342,11 +1374,13 @@
 <translation id="33073482541490531">Сіз жаңа ғана қолданған құпия сөз деректердің қолды болуы салдарынан жария етілді. Password Manager оны дереу өзгертуді ұсынады.</translation>
 <translation id="4731386748664539266">"Brave-ды реттеу" түймесі, браузер көрінісін реттеу үшін белсендіріңіз</translation>
 <translation id="3308006649705061278">Ұйымдық бірлік (OU)</translation>
+<translation id="2679746641101586196">Brave браузері <ph name="APP_NAME"/> сайтында құпия ақпаратыңызды толтырғалы жатыр.</translation>
 <translation id="3312952471765023168">Сәтті жүктеп салынды</translation>
 <translation id="3323135197619890621">Жеңіл сауда жасау үшін автотолтыруды қосыңыз.</translation>
 <translation id="3324687287337751929">4 x 6 дюйм</translation>
 <translation id="3325568918769906282">кему ретімен</translation>
 <translation id="3325662270238538525">Файл атауларын, файл мазмұнының цифрлық саусақ іздерін, жүктеп алу көзін және метадеректерді қоса, соңғы файлға қол жеткізу және оның өзгертулері</translation>
+<translation id="3326857361043236066">Gemini-дың негізгі шолу әрекеттері</translation>
 <translation id="3329013043687509092">Қанықтық</translation>
 <translation id="3333762389743153920">Виртуалдық карта үшін жарамсыз</translation>
 <translation id="3338095232262050444">Қауіпсіз</translation>
@@ -1397,6 +1431,7 @@
 <translation id="3423742043356668186">Көрсетілген жүйе</translation>
 <translation id="3426672782316020729">Паспортты Google Wallet-те жаңартыңыз</translation>
 <translation id="3427342743765426898">&amp;Өзгертуді қайталау</translation>
+<translation id="3006790309890592320">Brave басқа сайттарда пайдаланылған құпия сөзіңізді қайта орнатуды ұсынады.</translation>
 <translation id="3428151540071562330">DnsOverHttpsTemplates серверінің бір немесе бірнеше URI үлгісі жарамсыз және пайдаланылмайды.</translation>
 <translation id="3432601291244612633">Бетті жабу</translation>
 <translation id="3044702330949941099">Brave Password Manager қызметіне көбірек рұқсат қажет</translation>
@@ -1425,7 +1460,7 @@
 <translation id="3478033058537426179">Тобы бойынша</translation>
 <translation id="3479552764303398839">Қазір емес</translation>
 <translation id="3481315707647070701">Визуализациялаңыз және өзгертіңіз.</translation>
-<translation id="3484861421501147767">Еске салғыш: сақталған промокодыңыз бар</translation>
+<translation id="7486559383537872796">Brave аккаунтыңызға кіре алмай қалуыңыз мүмкін. Brave браузері құпия сөзді қазір өзгертуге кеңес береді. Сонан соң аккаунтқа кіру сұралады.</translation>
 <translation id="3569096371291033687">Brave аккаунтыңызда сақталған құпия сөздер мен басқа да деректерді пайдалану үшін жеке басыңызды растаңыз.</translation>
 <translation id="3487845404393360112">4-науа</translation>
 <translation id="3493881266323043047">Жарамдылық</translation>
@@ -1524,6 +1559,7 @@
 <translation id="3632503704576938756">Экранды бөлісу жалғастырылды</translation>
 <translation id="3632892046558972264">Экранды бөлісу кідіртілді</translation>
 <translation id="3634530185120165534">5-науа</translation>
+<translation id="1015173303159845845">Жаңа ғана құпия сөзіңізді жалған сайтқа енгіздіңіз. Аккаунттарыңызды қорғау үшін Brave сақталған құпия сөздеріңізді тексеруді ұсынады.</translation>
 <translation id="3638102297696182302">"Жазуға көмек керек" функциясын жалғастырады. Ашу үшін Tab және Enter пернелерін басыңыз.</translation>
 <translation id="5164471176749888807">Бұл IBAN нөмірі Google Wallet-ке сақталды. Енді оны Brave өнімдерінде пайдалануға болады.</translation>
 <translation id="3642196846309122856">Файлдарды қайта жүктеп алып көріңіз</translation>
@@ -1547,6 +1583,7 @@
 <translation id="3671540257457995106">Өлшемін өзгертуге рұқсат берілсін бе?</translation>
 <translation id="3672568546897166916">Қате (<ph name="ERROR_PATH"/>): <ph name="ERROR_MESSAGE"/></translation>
 <translation id="3675563144891642599">Үшінші орам</translation>
+<translation id="3675778643732456976"><ph name="SUGGESTION_TEXT"/>, бүйірлік панельде ашылады.</translation>
 <translation id="3676592649209844519">Құрылғы идентификаторы:</translation>
 <translation id="3677008721441257057">&lt;a href="#" id="dont-proceed-link"&gt;<ph name="DOMAIN"/>&lt;/a&gt; деп жазғыңыз келіп пе еді?</translation>
 <translation id="3678029195006412963">Сұрауға қол қойылмады</translation>
@@ -1558,7 +1595,6 @@
 <translation id="3693516565203081475">Төлеу әдісін таңдау</translation>
 <translation id="3698353241727597930">Әкімші <ph name="FILES"/> кәсіпорын басқаратын <ph name="CLOUD_STORAGE"/> жадында сақталатындай етіп конфигурациялады. Бұл файлдарды жойсаңыз, олар бақылануы, талдануы және сақталуы мүмкін.</translation>
 <translation id="974818914962304978">"Сайт жасау" түймесі, Brave Sites-та жылдам жаңа сайт жасау үшін белсендіріңіз</translation>
-<translation id="3698708128812719147">Қосымша ақпаратты тауып, толтыру үшін интернеттің кез келген жерінде Ctrl пернесін екі рет басыңыз</translation>
 <translation id="3700094625653511150">Кейін төлеу нұсқаларын жасыру үшін <ph name="IDS_AUTOFILL_CARD_BNPL_SELECT_PROVIDER_FOOTNOTE_HIDE_OPTION_PAYMENT_SETTINGS_LINK_TEXT"/> бөліміне өтіңіз.</translation>
 <translation id="3700966190175650601">Құпия сөздерді саусақ ізімен толтырып жатырсыз</translation>
 <translation id="3701427423622901115">Бастапқы күйге қайтару расталды.</translation>
@@ -1594,14 +1630,17 @@
 <translation id="3738166223076830879">Браузеріңізді әкімші басқарады.</translation>
 <translation id="3739842843727261045">"Ұнайды" белгішесін бассаңыз, бұл нәтижелер сізге ұнағанын білдіресіз</translation>
 <translation id="3740447166056383374">Көшіру алдында қарап шығу қажет</translation>
+<translation id="6357650538613458024">Brave серверлерінде деректерді қауіпсіз өңдеу арқылы Brave-ге күрделі үлгілерді жақсырақ түсінуге және толтыруға көмектесіңіз. Ақпаратыңыз құпия болып қалады және оны ешкім тексермейді.</translation>
 <translation id="3744111561329211289">Фондық синхрондау</translation>
 <translation id="3744212718085287312">Келесі жолы қауіпсіздікті виртуалдық картамен күшейту керек пе?</translation>
+<translation id="8896585555528145662">Қазір <ph name="SITE"/> сайтына кіру мүмкін емес, себебі веб-сайт Brave өңдей алмайтын шифрланған есептік деректерді жіберді. Желі қателері мен шабуылдары әдетте уақытша болғандықтан, бұл бет кейінірек жұмыс істеуі мүмкін.</translation>
 <translation id="8500803517201014627">Мәтініңіз және сіз жазып отырған беттің контенті мен URL мекенжайы Brave-ға жіберіледі және оларды тексерушілер тексереді. Бұл ақпарат осы функцияны жақсарту үшін қолданылады. Жеке ақпарат (мысалы, денсаулық туралы не қаржылық мәліметтер) қоспаңыз немесе бұл құралды құпия ақпараты бар сайттарда қолданбаңыз.</translation>
 <translation id="3748009735914587286">Металл (жылтырлығы жоғары)</translation>
 <translation id="3748647055058832337">Бұл сатушы үшін қолжетімсіз</translation>
 <translation id="4084353961109487742">Бұл төлем үшін сақталған автоматты төлеу әдісіңізді пайдалануға болады. Brave-дағы электрондық әмияндарды немесе төлем қолданбасын өшіру үшін <ph name="BEGIN_LINK1"/>төлем параметрлеріне<ph name="END_LINK1"/> өтіңіз.</translation>
 <translation id="3752181611900535304">Мекенжайды аккаунтқа сақтау керек пе?</translation>
 <translation id="3752543821772132562">Еленбеген, себебі <ph name="POLICY_NAME"/> орнатылмаған.</translation>
+<translation id="3753412199586870466">Бүйірлік панельді ашу</translation>
 <translation id="3754210790023674521">"Суреттегі сурет" режимінен шығу</translation>
 <translation id="3757511311058373406">Автоматты түрде шолу сүзгілері</translation>
 <translation id="3759461132968374835">Жақында хабарланған жаңылыстар жоқ. Жаңылыс туралы хабарлау өшірілген кезде орын алған жаңылыстар мұнда көрсетілмейді.</translation>
@@ -1615,12 +1654,10 @@
 <translation id="3769584711865378220"><ph name="URL"/> қолданбасы локацияны пайдалану рұқсатын болжалдыдан нақтыға өзгерткісі келеді.</translation>
 <translation id="3772211998634047851">Қағаз (бонд)</translation>
 <translation id="8247912309816231326"><ph name="CREATE_GOOGLE_KEEP_NOTE_FOCUSED_FRIENDLY_MATCH_TEXT"/>, Brave Keep-те жылдам жаңа ескертпе жасау үшін Tab, содан кейін Enter пернесін басыңыз.</translation>
-<translation id="5647245195700278791">Pix аккаунты <ph name="ACCOUNT_EMAIL"/> поштасымен байланыстырылады. Pix кодын анықтау функциясын өшіру үшін <ph name="BEGIN_LINK1"/>Brave параметрлеріне<ph name="END_LINK1"/> өтіңіз.</translation>
 <translation id="3780694243617746492">Шығу деректері</translation>
 <translation id="3783418713923659662">Mastercard</translation>
 <translation id="3784372983762739446">Bluetooth құрылғылары</translation>
 <translation id="3243782951628874989">Әдетте сайттарға қауіпсіз қосыласыз, бірақ Brave бұл жолы қауіпсіз байланысты пайдалана алмады. Шабуылдаушы желі байланысыңызды ұстап қалуға немесе өзгертуге әрекет жасауы мүмкін. <ph name="LEARN_MORE"/></translation>
-<translation id="378611282717571199">"<ph name="SEARCH_QUERY"/>" сұрауы үшін ең қолайлы сәйкестіктер</translation>
 <translation id="3787429331139352881">Келесі мәтінді жұмыс орнына сай кәсіби, сыпайы және түсінікті етіп қайта жаз. Бастапқы негізгі хабарды сақтай отырып, мәнерін басшылыққа сәйкес келетіндей етіп өзгерт: [Мәтінді осы жерге енгізіңіз]</translation>
 <translation id="3787887386289385215"><ph name="ISSUER_1_NAME"/>, <ph name="ISSUER_2_NAME"/> немесе <ph name="ISSUER_3_NAME"/></translation>
 <translation id="3789841737615482174">Орнату</translation>
@@ -1662,8 +1699,6 @@
 <translation id="3831915413245941253"><ph name="ENROLLMENT_DOMAIN"/> қосымша функцияларға кеңейтімдер орнатты. Кеңейтімдер кейбір деректерді пайдалана алады.</translation>
 <translation id="3832522519263485449">Сол жағын бірнеше рет тесу</translation>
 <translation id="3835233591525155343">Құрылғыны пайдалануыңыз</translation>
-<translation id="383710924053593293">Көбірек өрісті жылдамырақ толтырыңыз.</translation>
-<translation id="3841356782900714251">Смарт картаны оқу құралдары</translation>
 <translation id="3843447501960446468">Тұрақты клиент карталарын реттеу...</translation>
 <translation id="3844725157150297127">RA1</translation>
 <translation id="5749930378398424146"><ph name="CREATE_GOOGLE_DOC_FOCUSED_FRIENDLY_MATCH_TEXT"/>, жаңа Brave құжатын жылдам жасау үшін Tab, содан кейін Enter пернесін басыңыз.</translation>
@@ -1770,7 +1805,6 @@
 <translation id="4047351652147966654">18 x 24 дюйм</translation>
 <translation id="404831776305217138">"<ph name="EXTENSION_ID"/>" идентификаторы бар кеңейтімге арналған жаңарту URL мекенжайы жарамсыз немесе қолдау көрсетілмейтін схеманы пайдаланады. Қолдау көрсетілетін схемалар: <ph name="HTTP_SCHEME"/>, <ph name="HTTPS_SCHEME"/> және <ph name="FILE_SCHEME"/>.</translation>
 <translation id="2635033286761217583">Оны Brave өнімдерінде пайдалана аласыз.</translation>
-<translation id="336808635693308470">Brave төлеу әдістерін өзгерткісі келеді.</translation>
 <translation id="4051369790469504434">Сақталған төлеу әдісімен автоматты түрде толтыру</translation>
 <translation id="4052683751389375539">Өзгерту түймесі, жаңа терезені ашады</translation>
 <translation id="4056223980640387499">Сепия</translation>
@@ -1781,6 +1815,7 @@
 <translation id="4067774859633143413">Толық экран режимінен шығу және жүктеп салынғандарды көру үшін |<ph name="ACCELERATOR"/>| пернесін басып тұрыңыз</translation>
 <translation id="4067947977115446013">Жарамды мекенжайды енгізу</translation>
 <translation id="4072486802667267160">Төлем жасау кезінде қате кетті. Әрекетті қайталаңыз.</translation>
+<translation id="4073293290376142777">Аккаунтқа кіру керек пе?</translation>
 <translation id="4073376909608563327">Құрылғының құлпын ашу функциясын пайдалану мүмкін болмады</translation>
 <translation id="4073797364926776829">Картаны көру</translation>
 <translation id="4075732493274867456">Клиент пен сервер ортақ SSL протоколының нұсқасын немесе шифрлар жиынтығын қолдамайды.</translation>
@@ -1813,6 +1848,7 @@
 <translation id="4107047499377819067">VPN фондық қызметтерін орнату басталды. Ол бірнеше минутқа созылуы мүмкін.</translation>
 <translation id="4110642094637545339">Google Pay, AfterPay логотипі</translation>
 <translation id="4110652170750985508">Төлеміңізді тексеріңіз</translation>
+<translation id="411071007970303441">Барлық қатысушы</translation>
 <translation id="4112140312785995938">Артқа</translation>
 <translation id="270198531912208609">Бұл картаны Brave аккаунтына және осы құрылғыға сақтағыңыз келе ме?</translation>
 <translation id="4114146879518089587">Сайтқа кіру</translation>
@@ -1820,11 +1856,9 @@
 <translation id="4116701314593212016">JIS B7</translation>
 <translation id="4116798170070772848">RA2</translation>
 <translation id="4117700440116928470">Саясат аясына қолдау көрсетілмеген.</translation>
-<translation id="411918202192379658">Автотолтыру функциясы жақсара түсті</translation>
 <translation id="4121428309786185360">Аяқталу күні</translation>
 <translation id="4123572138124678573">Төменгі жағын үш рет тесу</translation>
 <translation id="412601465078863288">Жүктеп салу уақыты өтіп кетті</translation>
-<translation id="4129401438321186435">{COUNT,plural, =1{тағы 1}other{тағы #}}</translation>
 <translation id="4129810348470013900">Бірдеңе дұрыс болмады. Интернет байланысын тексеріп, әрекетті қайталаңыз.</translation>
 <translation id="4130226655945681476">Желі кабельдерін, модем және роутерді тексеру</translation>
 <translation id="4132448310531350254">Қолданбаларда file_extension "<ph name="FILE_EXTENSION"/>" кеңейтімін өңдейтін бірнеше құрал көрсетілген: "<ph name="POLICY_IDS_LIST"/>".</translation>
@@ -1860,7 +1894,6 @@
 <translation id="4185037616931963178">Redress Control Number нөмірін қауіпсіз жаңартыңыз</translation>
 <translation id="4186035307311647330">Баға бақылауды тоқтату</translation>
 <translation id="4191334393248735295">Ұзындық</translation>
-<translation id="4192770747482479191">Қосымша ақпаратты тауып, толтыру үшін интернеттің кез келген жерінде ⌘ пернесін екі рет басыңыз</translation>
 <translation id="9150836098508392713">"Brave кеңестерін көру" түймесі, Brave функциялары туралы білу үшін белсендіріңіз</translation>
 <translation id="4195643157523330669">Жаңа қойындыда ашу</translation>
 <translation id="4196861286325780578">Тасымалдауды &amp;қайта орындау</translation>
@@ -1878,6 +1911,7 @@
 <translation id="4218327733815631046">Болжалды локацияны қалдыру</translation>
 <translation id="4219596572397833317">Тиімді сауда жасау үшін баға тарихын және т.б. ақпаратты көріңіз.</translation>
 <translation id="4220128509585149162">Жаңылыстар</translation>
+<translation id="4220745762102459826">және т.б.</translation>
 <translation id="4223404254440398437">Микрофонға рұқсат берілмеді.</translation>
 <translation id="4226937834893929579"><ph name="BEGIN_LINK"/>Network Diagnostics құралын пайдаланып көріңіз<ph name="END_LINK"/>.</translation>
 <translation id="4230204356098880324">Камераңызды қолдануға және жылжытуға рұқсат сұрай алады</translation>
@@ -1930,6 +1964,7 @@
 <translation id="4297937944457164390"><ph name="ATTRIBUTE_NAME"/> жаңартылды</translation>
 <translation id="4298148761711700950">QR кодын жүктеп салмай бірден төлеңіз</translation>
 <translation id="4298925811540301889">Бұл сайттағы cookie файлдары ChromeOS құрылғыларымен синхрондалады. Синхрондалатын ақпаратты реттеу үшін <ph name="SYNC_SETTINGS"/> бөліміне өтіңіз.</translation>
+<translation id="4299360487321267760"><ph name="APP_NAME"/> қолданбасының <ph name="SOURCE_INDEX"/>-дереккөзі</translation>
 <translation id="4299919199185766032">Жылдам пәрменнің атауы рұқсат етілген максималды <ph name="MAX_LENGTH"/> таңбадан асады.</translation>
 <translation id="4300272766492248925">Қолданбаны ашу</translation>
 <translation id="4300675098767811073">Оң жақтан бірнеше рет тесу</translation>
@@ -1960,6 +1995,7 @@
 <translation id="4333561522337981382">Барлық дисплейде терезелерді басқару</translation>
 <translation id="4333854382783149454">RSA шифрлауына ие PKCS #1 SHA-1</translation>
 <translation id="4336913590841287350">Бұл саясатқа iOS-тегі пайдаланушы саясаты ретінде әзірше қолдау көрсетілмейді.</translation>
+<translation id="1509594448174161374">Brave тарихында Gemini-дың сіз үшін шолу кезінде орындаған негізгі әрекеттерін көре аласыз.</translation>
 <translation id="5792122559159836842">Бұл жарнама құрылғыңыздың тым көп ресурсын пайдаланғандықтан, Brave оны өшірді.</translation>
 <translation id="4340810192899866471">JSON-нан импорттау</translation>
 <translation id="6116812392674177288">Бұл компьютерді кәсіпорын басқармайтындықтан, саясат тек Brave Webstore дүкенінде орналасқан кеңейтімдерді автоматты түрде орната алады. Brave Webstore жаңартылған нұсқасының URL мекенжайы: "<ph name="CWS_UPDATE_URL"/>".</translation>
@@ -1973,6 +2009,7 @@
 <translation id="4357577888320640139">Әрбір тізбекте сәйкес қойындыларды автоматты түрде бөлісу керек пе?</translation>
 <translation id="4358059973562876591">Сіз көрсеткен үлгілер DnsOverHttpsMode саясатындағы қатеге байланысты қолданылмауы мүмкін.</translation>
 <translation id="4358461427845829800">Төлем әдістерін басқару...</translation>
+<translation id="5442778523450464826">Жаңа ғана құпия сөзіңізді алаяқтық сайтқа енгіздіңіз. Brave көмектесе алады. Құпия сөзді өзгертіп, Brave-ға аккаунтқа төніп тұрған қауіп туралы хабарлау үшін "Аккаунтты қорғау" түймесін басыңыз.</translation>
 <translation id="4366943895537458493">Пластина</translation>
 <translation id="4369179505195332608">Жүргізуші куәлігін өзгерту</translation>
 <translation id="437040971055499437">Қауіпсіздік іс-шарасы анықталды</translation>
@@ -1988,6 +2025,7 @@
 <translation id="4387362115623213806">Кездесуге шақыруды сыпайы түрде қабылдамау жауабын жазуға көмектес</translation>
 <translation id="4387692837058041921">Файлды Microsoft OneDrive қызметіне жүктеп салу кідіртілді</translation>
 <translation id="4390472908992056574">Жиек</translation>
+<translation id="4394980935660306080">Осы аптаның басында</translation>
 <translation id="4395550503472021297">Бұл саясат келесі саясаттардың әдепкі әрекетін басқарады: <ph name="POLICIES"/></translation>
 <translation id="4396554829965096368">Жүргізуші куәлігі</translation>
 <translation id="4397978002248035985">Банк веб-сайтында растауға арналған қалқымалы терезені ашады</translation>
@@ -2002,10 +2040,12 @@
 <translation id="4412377069090572315">Адамдардың пікірі</translation>
 <translation id="4414515549596849729">cookie файлдары және сайт деректері</translation>
 <translation id="4415156962929755728">Пластик (жылтырлығы жоғары)</translation>
+<translation id="5749788945734786627">Brave аккаунтын басқару</translation>
 <translation id="4415426530740016218">Алып кету мекенжайы</translation>
 <translation id="4415748029120993980">SECG эллипстік қисық сызығы, secp384r1 (aka NIST P-384)</translation>
 <translation id="4418150423720608641">ML-DSA-87</translation>
 <translation id="4419287616181386201">Құпия сөздерді олардың басқару параметрлерінде жоюға болады.</translation>
+<translation id="4906192414477726331">Бұл сервер өзінің <ph name="DOMAIN"/> екенін дәлелдей алмады; оның қауіпсіздік сертификатына Brave сенім білдірмеген. Бұған қате конфигурация немесе қаскүнемнің байланысты үзуі себеп болуы мүмкін.</translation>
 <translation id="4425137053900958839">Pix ұсынатын барлық ыңғайлы және қауіпсіз мүмкіндікті пайдаланыңыз.</translation>
 <translation id="443121186588148776">Сериялық порт</translation>
 <translation id="6820946380501615505">Brave-нан өшіру керек пе?</translation>
@@ -2018,7 +2058,6 @@
 <translation id="4439665841041786039">Мәселемді шешуге көмектесу үшін менімен бірге идея талқылай аласың ба?</translation>
 <translation id="4441832193888514600">Еленбеді, себебі саясат бұлт пайдаланушысы саясаты ретінде ғана орнатылады.</translation>
 <translation id="3741072729587003870"><ph name="DEVICE_NAME"/> құрылғысындағы Brave-ға жіберіліп қойған.</translation>
-<translation id="4445964943162061557">Бұл — эксперименттік функция және кейде қате жіберуі мүмкін.</translation>
 <translation id="7615139038297294584">"Сайт параметрлерін басқару" түймесі, Brave параметрлерінде сайттарға қатысты сақталған рұқсаттар мен деректерді басқару үшін белсендіріңіз</translation>
 <translation id="4451135742916150903">HID құрылғыларына қосылуға рұқсат сұрайды</translation>
 <translation id="8416018650396907203">Сіз жаңа ғана қолданған құпия сөз деректердің қолды болуы салдарынан жария етілді. Аккаунттарыңызды қорғау үшін Brave Құпия сөздер реттегіші сақталған құпия сөздеріңізді тексеруді ұсынады.</translation>
@@ -2041,6 +2080,7 @@
 <translation id="4497843134750481377">Ұсыныстарды басқару</translation>
 <translation id="4500587658229086076">қорғалмаған контент</translation>
 <translation id="4501939680615452918">Танымал мейрамханалардың ашылу уақытын қара</translation>
+<translation id="4503437956670248875">Жұмыс орны қосылды</translation>
 <translation id="4503459574136856756">Био мәтінімді кәсіби стильде қайта жазып бер</translation>
 <translation id="4504850595255879616"><ph name="ENGINE"/> адам</translation>
 <translation id="4506176782989081258">Тексеру қатесі: <ph name="VALIDATION_ERROR"/></translation>
@@ -2051,6 +2091,7 @@
 <translation id="4510703642214459906">Өтетін жері</translation>
 <translation id="4892470328555495647">Brave браузеріндегі және Brave аккаунтындағы (<ph name="ACCOUNT_EMAIL"/>) карталар мен мекенжайлар. Оларды <ph name="BEGIN_LINK"/>Параметрлер<ph name="END_LINK"/> ішінде басқаруыңызға болады.</translation>
 <translation id="451601984112574365">Жасыл 3</translation>
+<translation id="4519245852815730903">Әр электрондық мекенжайға бөлек рұқсат беруіңіз сұралады.</translation>
 <translation id="4520048001084013693">Әкімші саясаты бұл файлды жүктеп алуға тыйым салды.</translation>
 <translation id="4521157617044179198"><ph name="WIDTH"/> × <ph name="HEIGHT"/> мм (<ph name="ORIENTATION"/>)</translation>
 <translation id="4521280267704259211">Monarch хатқалтасы</translation>
@@ -2061,6 +2102,7 @@
 <translation id="4528888973346221791">Жұмыс профилі туралы ақпарат (пайдаланушы аты сияқты)</translation>
 <translation id="4530347922939905757">Мәтіндік хабар</translation>
 <translation id="4531477351494678589">Виртуалдық карта нөмірі:</translation>
+<translation id="5917968343741192617">Brave үлгілерді жақсы түсінеді және сізден де жылдам толтыра алады.</translation>
 <translation id="4535523368173457420">Бұл іздеу жүйелері аймағыңызда танымал және олар кездейсоқ ретпен көрсетілген.</translation>
 <translation id="4535602490975885745">Фотосуретті OneDrive-қа сақтау мүмкін емес</translation>
 <translation id="4539931187424170595">{NUM_YEARS,plural, =1{1 жыл бұрын жасалды.}other{{NUM_YEARS} жыл бұрын жасалды.}}</translation>
@@ -2081,6 +2123,7 @@
 <translation id="4582595824823167856">Мәтіндік хабар алу</translation>
 <translation id="376109232905238597">Бұл ақпаратты Brave-ның автотолтыру функциясынан өшіру қажет пе?</translation>
 <translation id="4586607503179159908">Төлеу әдісі расталды</translation>
+<translation id="8385639954311581596">Brave браузерінен мекенжайды өшіру қажет пе?</translation>
 <translation id="459089498662672729">Әкімші саясатында <ph name="ORIGIN_NAME"/> орнынан осы орынға қою ұсынылмайды.</translation>
 <translation id="4592951414987517459">Сіздің <ph name="DOMAIN"/> доменіне қосылуыңыз заманауи шифр жиынтығы арқылы шифрланған.</translation>
 <translation id="4594403342090139922">&amp;Жоюды болдырмау</translation>
@@ -2104,7 +2147,6 @@
 <translation id="462989688138616749">Файлды <ph name="CLOUD_PROVIDER"/> қызметіне жүктеп салу <ph name="HOURS"/> сағаттан кейін басталады.</translation>
 <translation id="4635278307999235413">Деректер әкімші консоліне жіберіліп жатыр.</translation>
 <translation id="4636930964841734540">Ақпарат</translation>
-<translation id="4640225694041297329">Соңғы 7 күндегі нәтижелерді көрсету</translation>
 <translation id="1603927605650766014">Бұл қойындылар тобына қосылу үшін Brave-ды жаңартыңыз.</translation>
 <translation id="464342062220857295">Іздеу функциялары</translation>
 <translation id="4644567637638438744">Файлдар Microsoft OneDrive аккаунтына кірген кезіңізде ғана жүктеп алынады</translation>
@@ -2130,6 +2172,7 @@
 <translation id="4678379207584374453"><ph name="BEGIN_LINK"/>Толығырақ<ph name="END_LINK"/></translation>
 <translation id="4682496302933121474">Бет аударылсын ба?</translation>
 <translation id="468314109939257734">Виртуалдық карта нөмірін көру</translation>
+<translation id="4684818564800397688">Автотолтыру функциясы көбірек жерде істейді: ақпаратты тауып, толтыру үшін ⌘ пернесін екі рет басыңыз</translation>
 <translation id="4686942373615810936">Жаңа ғана жасалды.</translation>
 <translation id="4690205240253392065">Кейін төлеуге арналған провайдер таңдау</translation>
 <translation id="4692623383562244444">Іздеу жүйелері</translation>
@@ -2155,13 +2198,14 @@
 <translation id="4725766358270333890">Microsoft OneDrive-қа <ph name="COUNT"/> файл жүктеп салынып жатыр.</translation>
 <translation id="4726672564094551039">Саясаттарды қайта жүктеу</translation>
 <translation id="4728558894243024398">Платформа</translation>
-<translation id="4730773064303503917">Wallet арқылы достарыңызға және компанияларға Pix жіберіңіз.</translation>
 <translation id="4730977633786878901">Пікірлер</translation>
 <translation id="4731638775147756694">Бұл қолданбаны әкімші бөгеді.</translation>
 <translation id="4732860731866514038">Тіл бумасы (<ph name="LANGUAGE"/>) жүктеп алынып жатыр... <ph name="PERCENT"/>%</translation>
 <translation id="4733082559415072992"><ph name="URL"/> құрылғыңыздың орналасқан жер деректерін пайдаланғысы келеді</translation>
 <translation id="473414950835101501">Камераларды пайдалану</translation>
+<translation id="4735688073239574197">Төменге өту</translation>
 <translation id="4736089601076994090">Жарамдылық мерзімі: <ph name="EXPIRATION_DATE"/></translation>
+<translation id="3960299545138990065">Brave браузерін қайта іске қосу</translation>
 <translation id="4736934858538408121">Виртуалдық карта</translation>
 <translation id="473775607612524610">Жаңарту</translation>
 <translation id="4738601419177586157">Ұсынылатын сұрау: <ph name="TEXT"/></translation>
@@ -2179,7 +2223,6 @@
 <translation id="4756501505996488486">PRC 16K</translation>
 <translation id="4757119894147311267">Сақталған ұсыныстарды көру және толтыру үшін промокод өрісін таңдаңыз.</translation>
 <translation id="4757740693289347881">Код жарамсыз.</translation>
-<translation id="1015173303159845845">Жаңа ғана құпия сөзіңізді жалған сайтқа енгіздіңіз. Аккаунттарыңызды қорғау үшін Brave сақталған құпия сөздеріңізді тексеруді ұсынады.</translation>
 <translation id="4758311279753947758">Контакт ақпаратын қосу</translation>
 <translation id="4761326898079498987">Қосымша мәліметтерді қарап шығу</translation>
 <translation id="1980929286541331105">Brave қауіпсіздік шарасын іске қосу</translation>
@@ -2198,7 +2241,6 @@
 <translation id="4785273477715803444">Журналдарды іріктеу</translation>
 <translation id="752757955979594126">Brave аккаунтын басқару</translation>
 <translation id="4785689107224900852">Осы қойындыға ауысу</translation>
-<translation id="4785998536350006000">"<ph name="SEARCH_QUERY"/>" ізделіп жатыр</translation>
 <translation id="4787182171088676626">Хатқалта (жұқа)</translation>
 <translation id="4791134497475588553">Орнатылған Linux қолданбалары және олар соңғы рет пайдаланылған күн</translation>
 <translation id="4792686369684665359">Жібергелі тұрған ақпаратыңыз қорғалмаған</translation>
@@ -2229,11 +2271,11 @@
 <translation id="483241715238664915">Хабарландыруларды қосу</translation>
 <translation id="4833567658337394628">Қою ұсынылмайды</translation>
 <translation id="246176083348620700">Brave тарихын көру</translation>
+<translation id="4842085418602350953">Келесі жолы қолданбалар арасында ауыспай-ақ Pix арқылы төлеңіз</translation>
 <translation id="4842365697443353018">Кейін төлеу үшін үлгіні тазалаңыз</translation>
 <translation id="484462545196658690">Авто</translation>
 <translation id="4844937814014739139">Ортақ қойындыларды айналдыру және масштабтау</translation>
 <translation id="484988093836683706">Құрылғының құлпын ашу функциясын пайдалану</translation>
-<translation id="4850669014075537160">Айналдыру</translation>
 <translation id="4850886885716139402">Көрініс</translation>
 <translation id="3418609161696289726">Brave Keep-те жылдам жаңа ескертпе жасау</translation>
 <translation id="4855395119669662878">Әкімшіңіз файлдарыңызды <ph name="CLOUD_PROVIDER"/> қызметіне жүктеп салуды <ph name="DATE_TIME"/> уақытында бастайды. Файл жүктеп салынғанша құрылғыны қосулы күйінде қалдырыңыз. Жүктеп салу кезінде жергілікті файлдарды тек оқи аласыз.</translation>
@@ -2245,6 +2287,7 @@
 <translation id="486459320933704969">Ата-ана немесе қамқоршы бұл веб-сайтқа кіре алатыныңызды хабарлауы керек.</translation>
 <translation id="4865063548323785458">Сайттар мен қолданбаларға оңай кіру үшін құпия сөздерді сақтап, автоматты түрде толтырыңыз.</translation>
 <translation id="4866506163384898554">Курсорды көрсету үшін |<ph name="ACCELERATOR1"/>| + |<ph name="ACCELERATOR2"/>| пернелерін басыңыз.</translation>
+<translation id="4867297348137739678">Соңғы апта</translation>
 <translation id="705866218143904293">Ортақ қойындылар топтарын пайдалануды жалғастыру үшін Brave-ды жаңартыңыз.</translation>
 <translation id="4873312501243535625">Media File Checker</translation>
 <translation id="4873807733347502026">Тінтуіріңізді құлыптап пайдалану</translation>
@@ -2316,6 +2359,7 @@
 <translation id="4969341057194253438">Жазбаны жою</translation>
 <translation id="4973922308112707173">Жоғарғы жағын екі рет тесу</translation>
 <translation id="4976702386844183910">Cоңғы кіру: <ph name="DATE"/></translation>
+<translation id="4982928820514634045">Байланыс ақпаратына өту</translation>
 <translation id="498323057460789381">Схеманы тексеру қатесі: <ph name="ERROR"/></translation>
 <translation id="4984088539114770594">Микрофон пайдаланылсын ба?</translation>
 <translation id="4989542687859782284">Қолжетімді емес</translation>
@@ -2325,6 +2369,7 @@
 <translation id="4994095017621319069">1 қойындылар тобы енді қолжетімді емес.</translation>
 <translation id="4995474875135717171">Өзгертілген күні:</translation>
 <translation id="4995749490935861684"><ph name="CUSTOMIZE_SEARCH_ENGINES_FOCUSED_FRIENDLY_MATCH_TEXT"/>, сайтта іздеу және әдепкі іздеу жүйесін басқару үшін Tab, содан кейін Enter пернесін басыңыз.</translation>
+<translation id="4996709766489151157">Байланыс ақпараты толтырылды</translation>
 <translation id="4998950033665438990">Жалғыз бет</translation>
 <translation id="2033688757301422080">Brave Search AI режимі</translation>
 <translation id="5001338033791319371">Толық экраннан шығу және жүктеп алынғанды көру үшін жоғарыдан сүйреп, "Артқа" түймесін түртіңіз.</translation>
@@ -2344,6 +2389,7 @@
 <translation id="2013297594801702701">Brave өнімдерінде сақталған мекенжайларды пайдалана аласыз. Бұл мекенжай Brave аккаунтыңызда (<ph name="USER_EMAIL"/>) сақталады.</translation>
 <translation id="5019819206251569004">қозғалыс және жарық датчиктері</translation>
 <translation id="5019952743397118625"><ph name="EXTENSION_DEVELOPER_MODE_SETTINGS_POLICY_NAME"/> саясаты орнатылған. <ph name="DEVELOPER_TOOLS_AVAILABILITY_POLICY_NAME"/> кеңейтімдер бетінде әзірлеуші режимінің қолжетімділігін басқарады.</translation>
+<translation id="502075697789439404">Файл жүктеп алынды</translation>
 <translation id="6910167971652631325">Ұсынысты таңдасаңыз немесе елемесеңіз, Brave сізге тек қатысты контент көрсету үшін бейімделеді.</translation>
 <translation id="5021500396464456616">Бұл сілтемені жіберген адамға хабарласыңыз.</translation>
 <translation id="6516968977334148048">Brave браузерімен бағаларды қадағалау</translation>
@@ -2353,6 +2399,7 @@
 <translation id="5026121202864677765">Ілеспе хат жазып бер</translation>
 <translation id="5030338702439866405">Берген</translation>
 <translation id="503069730517007720">"<ph name="SOFTWARE_NAME"/>" түбірлік сертификаты қажет, бірақ ол орнатылмаған. АТ әкімшіңіз мәселені шешу үшін "<ph name="SOFTWARE_NAME"/>" конфигурациялық нұсқауларын қарауы керек. <ph name="FURTHER_EXPLANATION"/></translation>
+<translation id="4823808348311910890"><ph name="ACTOR_NAME"/> сіздің атыңыздан кіру үшін Brave Password Manager-ді пайдалана алады. <ph name="BEGIN_LINK"/><ph name="ACTOR_NAME"/> деректеріңізді қалай өңдейтіні туралы ақпарат<ph name="END_LINK"/></translation>
 <translation id="5034488401832901795">KTN нөмірін Google Wallet-ке қауіпсіз сақтаңыз</translation>
 <translation id="503498442187459473"><ph name="HOST"/> хосты камераңыз бен микрофоныңызды пайдаланғысы келеді</translation>
 <translation id="503574301575803523">SRA3</translation>
@@ -2366,8 +2413,9 @@
 <translation id="5052488928733955073">Ақпаратыңызды толтыру кезінде қате шықты. Байланысты тексеріңіз.</translation>
 <translation id="5053116470141135293">Нақты мәліметтеріңізді қорғау үшін осы картамен төлеу кезінде виртуалдық карта нөмірі толтырылады. Google Wallet-те реттеңіз. <ph name="IDS_AUTOFILL_VIRTUAL_CARD_ENROLLMENT_LEARN_MORE_LINK_LABEL"/></translation>
 <translation id="5056425809654826431">{NUM_FILES,plural, =1{Бұл файлды Nearby Share арқылы жіберу үшін құрылғыңыздан орын (<ph name="DISK_SPACE_SIZE"/>) босатыңыз.}other{Бұл файлдарды Nearby Share арқылы жіберу үшін құрылғыңыздан орын (<ph name="DISK_SPACE_SIZE"/>) босатыңыз.}}</translation>
+<translation id="5056587122125565772">Сурет жасау</translation>
+<translation id="5056908537436373373"><ph name="WINDOW_INDEX"/>-терезені (1 қойынды) жаңа терезеде ашу</translation>
 <translation id="505757197798929356">Ашу себебін көрсетіңіз (міндетті)</translation>
-<translation id="5058282932481719070">параметрлердегі дұрысталған автотолтыру функциясы туралы толық ақпарат</translation>
 <translation id="5061227663725596739"><ph name="LOOKALIKE_DOMAIN"/> деп жазғыңыз келді ме?</translation>
 <translation id="5066056036849835175">Басып шығару тарихы</translation>
 <translation id="5068524481479508725">A10</translation>
@@ -2385,7 +2433,6 @@
 <translation id="5089810972385038852">Штат</translation>
 <translation id="5093232627742069661">Z тәрізді бүктеу</translation>
 <translation id="5093417502834168387">Аккаунтқа кіру кезінде қиындық туындады ма? Басқа жолмен кіріп көріңіз.</translation>
-<translation id="4906192414477726331">Бұл сервер өзінің <ph name="DOMAIN"/> екенін дәлелдей алмады; оның қауіпсіздік сертификатына Brave сенім артпайды. Бұған қате конфигурация немесе қаскүнемнің байланысты тоқтатуы себеп болуы мүмкін.</translation>
 <translation id="5096066272198024688">Ақпаратыңыз сақталып жатыр...</translation>
 <translation id="5097099694988056070">CPU/RAM пайдалануы сияқты құрылғы статистикасы</translation>
 <translation id="5097468150760963273">27 x 39 дюйм</translation>
@@ -2403,6 +2450,7 @@
 <translation id="5115232566827194440">Шектелген басқарылатын қонақ сеансын қайта анықтау</translation>
 <translation id="5115563688576182185">(64 биттік)</translation>
 <translation id="5116015291385561204">Құпия ақпаратты автоматты түрде толтыру үшін жеке басыңызды растаңыз</translation>
+<translation id="2995025030822668865">Бүйірлік панельдегі Brave Search</translation>
 <translation id="5122786942953798871">Хатқалта (мақта)</translation>
 <translation id="5123063207673082822">Демалыс күндері</translation>
 <translation id="5124797626438336458">Бөліп төлеу қатесінің экраны жартылай ашылды.</translation>
@@ -2425,7 +2473,6 @@
 <translation id="5147633291963801297">Бүйірлік панельде бағаның төмендеуін көресіз</translation>
 <translation id="5148809049217731050">Жоғары қарату</translation>
 <translation id="5148889558173091794">Ұйымыңыз <ph name="BEGIN_BOLD"/><ph name="DOMAIN"/><ph name="END_BOLD"/> доменін блоктады, себебі ол саясатты бұзады. <ph name="BEGIN_LEARN_MORE_LINK"/>Бұл ескерту туралы толық ақпарат<ph name="END_LEARN_MORE_LINK"/></translation>
-<translation id="5153907427821264830"><ph name="STATUS"/> • <ph name="MESSAGE"/></translation>
 <translation id="5154702632169343078">Тақырыбы</translation>
 <translation id="5156995531130738884">Класыма арналған қызықты сессия құрылымы берілген сабақ жоспарының нобайын жаса</translation>
 <translation id="5158275234811857234">Мұқаба</translation>
@@ -2436,7 +2483,6 @@
 <translation id="5164798890604758545">Мәтін енгізілді</translation>
 <translation id="5507530832404660443">Бұл эксперименттік AI құралы кейде қателесуі мүмкін. Оны жақсарту үшін контентіңіз Brave-ға жіберіледі.
     <ph name="BEGIN_LINK"/>Толық ақпарат<ph name="END_LINK"/></translation>
-<translation id="8515152881111950319">Ұйымның аккаунтына кіре алмай қалуыңыз мүмкін немесе жеке деректеріңіз ұрлануы ықтимал. Brave құпия сөзіңізді қазір өзгертуге кеңес береді.</translation>
 <translation id="5171045022955879922">Іздеңіз не URL теріңіз</translation>
 <translation id="5172758083709347301">Машина</translation>
 <translation id="5177076414499237632">Осы беттің дереккөзі мен тақырыбы туралы толығырақ ақпарат</translation>
@@ -2460,6 +2506,7 @@
 <translation id="5216942107514965959">Соңғы кіру: бүгін</translation>
 <translation id="5217759126664161410">Протокол форматы жарамсыз.</translation>
 <translation id="5221377878828867877">Құпия сөздің қайта пайдаланылуын ұйымыңыз бақылайды</translation>
+<translation id="5222676887888702881">Шығу</translation>
 <translation id="5222812217790122047">Электрондық пошта мекенжайы көрсетілуі қажет</translation>
 <translation id="5226979307236834587">Жоспарларды қалай сыпайы түрде қабылдамауға болады?</translation>
 <translation id="5229844812197559338"><ph name="SELECT_PROVIDER_TITLE"/>. <ph name="LOGO_DESCRIPTION"/></translation>
@@ -2521,6 +2568,7 @@
 <translation id="5316812925700871227">Сағат тілінің бағытына қарсы бұру</translation>
 <translation id="5317780077021120954">Сақтау</translation>
 <translation id="5318654747230250818">Код: <ph name="PROMO_CODE"/></translation>
+<translation id="6090573860187511325"><ph name="BEGIN_BOLD"/>Әдепкі іздеу жүйесі интернеттен іздеуге мүмкіндік береді және Brave функцияларының (мысалы, мекенжай жолағынан және веб-беттердегі суреттерден іздеу) жұмысын қамтамасыз етеді.<ph name="END_BOLD"/> Іздеу жүйесі қолдау көрсетпесе, функция қолжетімді болмауы мүмкін.</translation>
 <translation id="5323043727018853753">Ендірілген контент рұқсат етілген</translation>
 <translation id="5323105697514565458"><ph name="FRIENDLY_MATCH_TEXT"/>, <ph name="MATCH_POSITION"/>/<ph name="NUM_MATCHES"/></translation>
 <translation id="2334093076041322971">Brave аккаунтында басқару</translation>
@@ -2584,12 +2632,6 @@
 <translation id="5431318178759467895">Түс</translation>
 <translation id="5433756542371550806">Пәрмендер жолының вариациялары</translation>
 <translation id="5434065355175441495">PKCS #1 RSA шифрлауы</translation>
-<translation id="8517215617486022589">Brave келесі ақпаратты <ph name="BEGIN_EMPHASIS"/>сақтамайды<ph name="END_EMPHASIS"/>:
-        <ph name="BEGIN_LIST"/>
-          <ph name="LIST_ITEM"/>браузерді қолдану тарихы;
-          <ph name="LIST_ITEM"/>cookie файлдары және сайт деректері;
-          <ph name="LIST_ITEM"/>үлгілерге енгізілген ақпарат.
-        <ph name="END_LIST"/></translation>
 <translation id="5434803328547504573">Жылдамырақ төлеу үшін осы CVC кодын Google Wallet-ке (<ph name="ACCOUNT_EMAIL"/>) сақтаңыз.</translation>
 <translation id="5436307623797390637">Құрылғыдағы қолданбалар</translation>
 <translation id="543656192084990644">Қозғалыс датчиктеріне рұқсат жоқ</translation>
@@ -2631,6 +2673,7 @@
     Жүйелік әкімшімен хабарласып көріңіз.</translation>
 <translation id="5496804587179176046">Қауіпсіздік кодтарын сақтаңыз. Әзірше ешқандай қауіпсіздік коды сақталмаған</translation>
 <translation id="5499229993630251170">Осы тізбекті жалғастыру керек пе?</translation>
+<translation id="5500759546320582211">Растау коды: <ph name="OTP"/> (жіберуші: <ph name="EMAIL"/>)</translation>
 <translation id="5506286895894263601">Тізімде жарамды жылдам пәрмендер жоқ.</translation>
 <translation id="5507756662695126555">Бас тартылмайды</translation>
 <translation id="5508515366054931524">Электрондық поштаны растау туралы нұсқау толық ашылды</translation>
@@ -2667,6 +2710,7 @@
 <translation id="555037537507405574">озық принтер функциялары</translation>
 <translation id="555146886889455303">JPEG суреті</translation>
 <translation id="5551890439174915351">100 x 200 мм</translation>
+<translation id="4362225295386962644">Құпия сөзді пайдаланған кезде, ол онлайн жарияланған болса, Brave сізге ескертеді. Тексеру кезінде құпия сөздер мен пайдаланушылар аты шифрланады. Сондықтан оларды ешкім, тіпті Brave да оқи алмайды.</translation>
 <translation id="5556459405103347317">Қайта жүктеу</translation>
 <translation id="5559311991468302423">Мекенжайды жою</translation>
 <translation id="5561747310506483298">Жеке куәліктер</translation>
@@ -2726,7 +2770,6 @@
 <translation id="5644128326840674462">Жарнама баннері</translation>
 <translation id="5645132789250840550">Пластик (жартылай жылтыр)</translation>
 <translation id="5645854190134202180">Екінші кідіріс</translation>
-<translation id="5648166631817621825">Соңғы 7 күн</translation>
 <translation id="5649053991847567735">Автоматты жүктеулер</translation>
 <translation id="5651323159439184939">Үздіксіз беру</translation>
 <translation id="5653681867130739344">Жеке куәлікті Google Wallet-те қауіпсіз жаңартыңыз</translation>
@@ -2737,7 +2780,6 @@
 <translation id="5663955426505430495">Құрылғының әкімшісі қосымша функциялар үшін кеңейтімдер орнатты. Кеңейтімдер кейбір деректерді пайдалана алады.</translation>
 <translation id="5664075349639500330">Оқшау режимде шолу туралы толық ақпарат алыңыз.</translation>
 <translation id="5675650730144413517">Бұл бет жұмыс істемейді</translation>
-<translation id="5675959228867414813">Күн бойынша көрсету</translation>
 <translation id="567604591393105935">Коммерциялық операцияларға қатысты төменгі парақша толық биіктігінің жартысына дейін ашылды</translation>
 <translation id="5676124785522323481">Байланысқан қолданбаларды басқару</translation>
 <translation id="5676641328629468296">Google Pay, Pix</translation>
@@ -2770,7 +2812,6 @@
 <translation id="5725297205162868298">Жылдам пәрмен @ таңбасынан басталмауы керек: "<ph name="SHORTCUT_NAME"/>"</translation>
 <translation id="5725797473946373607">Бұл диалогтік терезені келесі жолы көрсетпеу</translation>
 <translation id="5728246486828755318">Озық принтер функцияларын пайдалануға рұқсат сұрай алады</translation>
-<translation id="3006790309890592320">Brave басқа сайттарда пайдаланылған құпия сөзіңізді қайта орнатуды ұсынады.</translation>
 <translation id="5731983613206445054">Дұрысталған автотолтыру функциясын жақсартуға көмектесіп жатырсыз</translation>
 <translation id="5735174108294025227">Расталған электрондық мекенжайлар осы жерде көрсетіледі.</translation>
 <translation id="5110141686029759199">"Үлгі жасау" түймесі, Brave Forms-да жылдам жаңа үлгі жасау үшін белсендіріңіз</translation>
@@ -2810,6 +2851,7 @@
 <translation id="5794065675298686371">Баға бақылау хабарландыруларын қосу</translation>
 <translation id="5794093550048860249">Бақылау нөмірі</translation>
 <translation id="7504725958983465699">"<ph name="BEGIN_LINK"/>Басқа Brave өнімдеріндегі смарт функциялар<ph name="LINK_END"/>" параметрін қосыңыз.</translation>
+<translation id="5797916798049571144">Ол картаңыз туралы ақпаратпен бірге сақталады, сондықтан төлеу кезінде автоматты түрде толтырылады.</translation>
 <translation id="5797984091151707075">Әкімші саясатымен блокталған</translation>
 <translation id="5804241973901381774">Рұқсаттар</translation>
 <translation id="5806871454498484178">Айналдыру мен масштабтауға тыйым салынды</translation>
@@ -2824,7 +2866,6 @@
 <translation id="5826507051599432481">Ортақ атау (CN)</translation>
 <translation id="5830698870816298009">Камераны пайдалану және жылжыту</translation>
 <translation id="5831217499016131155">Google Wallet</translation>
-<translation id="5832976493438355584">Құлыпталған</translation>
 <translation id="5837220895135257862">Әрекетті қайталамас бұрын, <ph name="CLOUD_PROVIDER"/> қызметінде орын босатыңыз.</translation>
 <translation id="5838278095973806738">Шабуылдаушылар ұрлауы мүмкін болғандықтан, бұл сайтқа ешқандай маңызды ақпаратты (мысалы, құпия сөздер не несиелік карталар) енгізбеңіз.</translation>
 <translation id="5838732667866024867">Графиктен баға өзгерістерін тексеру үшін сол/оң бағыт пернесін пайдалана аласыз.</translation>
@@ -2833,6 +2874,7 @@
 <translation id="5843987376989109187">Бұл тілге әзірше қолдау көрсетілмейді.
     <ph name="BEGIN_LINK"/>Толық ақпарат<ph name="END_LINK"/></translation>
 <translation id="5848445080378515710">Тапсырысыңызды тексергеннен кейін, <ph name="BNPL_ISSUER_NAME"/> аккаунтына кіруіңіз немесе жаңасын жасауыңыз керек. Бұл аккаунт Google Wallet-те автоматты түрде байланыстырылады.</translation>
+<translation id="737051168359496611">Pix аккаунты <ph name="ACCOUNT_EMAIL"/> поштасымен байланыстырылады. Pix кодын анықтау функциясын өшіру үшін <ph name="BEGIN_LINK1"/>Brave параметрлеріне<ph name="END_LINK1"/> өтіңіз.</translation>
 <translation id="5851548754964597211">Қойындылар тізімі</translation>
 <translation id="5851868085455377790">Эмитент</translation>
 <translation id="5852909432155870672">RA4</translation>
@@ -2864,7 +2906,6 @@
 <translation id="5902204772823742902">Жүргізуші куәлігін Google Wallet-ке қауіпсіз түрде қосу</translation>
 <translation id="5903264686717710770">Атауы:</translation>
 <translation id="3704860399319731107">Жұмыс мекенжайы сәйкес іздеу нәтижелері және Brave Maps-тегі бағыттар сияқты Brave қызметтерінде көп тапсырма орындауға мүмкіндік береді. Мекенжайды <ph name="BEGIN_LINK"/>Brave аккаунтында (<ph name="ACCOUNT"/>)<ph name="END_LINK"/> өзгертуге немесе жоюға болады.</translation>
-<translation id="5908541034548427511"><ph name="TYPE_1"/> (синхрондалған)</translation>
 <translation id="5910140988253729859">Автотолтыруды қайтару</translation>
 <translation id="5911110632211230665">Ашуға тыйым салынған</translation>
 <translation id="5912796581727968237">Google Wallet-ті ашу</translation>
@@ -2883,6 +2924,7 @@
 <translation id="5927279462592128805">Microsoft Word</translation>
 <translation id="5930147475897662863">"Жазуға көмек керек" функциясын пайдалану үшін осы параметрді қосыңыз</translation>
 <translation id="5932224571077948991">Сайтта мазалайтын не жалған ақпаратты жарнамалар көрсетіледі</translation>
+<translation id="5933647156166686601">Gemini-ды пайдалану тарихын тексеру</translation>
 <translation id="5937560539988385583">Бет аударылды.</translation>
 <translation id="5938153366081463283">Виртуалдық карта қосыңыз.</translation>
 <translation id="5938793338444039872">Troy</translation>
@@ -2933,7 +2975,6 @@
 <translation id="818107217016701700">Brave параметрлерінен браузерді қолдану тарихын, cookie файлдарын, кэшті және т.б. деректерді жою</translation>
 <translation id="4738711932360196351">Brave Apps Script</translation>
 <translation id="6023960830218262456">Бейнені OneDrive-қа сақтау мүмкін емес</translation>
-<translation id="6025416945513303461"><ph name="TYPE_1"/>, <ph name="TYPE_2"/>, <ph name="TYPE_3"/> (синхрондалған)</translation>
 <translation id="6025471531651464742">Файлдар қосу</translation>
 <translation id="6028591542479806248">Мобильдік және электрондық пошта хабарландырулары басқарылады.</translation>
 <translation id="6029805223627823735"><ph name="LAUNCH_ISOLATED_FOCUSED_FRIENDLY_MATCH_TEXT"/>. Жаңа оқшау терезені ашып, құпия шолу үшін Tab, содан кейін Enter пернесін басыңыз.</translation>
@@ -2960,6 +3001,7 @@
 <translation id="6051221802930200923">Қазір <ph name="SITE"/> сайтына кіру мүмкін емес, себебі веб сайт сертификат бекітуді пайдаланады. Желі қателері мен шабуылдары әдетте уақытша болғандықтан, бұл бет кейінірек жұмыс істеуі мүмкін.</translation>
 <translation id="6051898664905071243">Бет саны:</translation>
 <translation id="605237284704429106">IBAN толтырылып жатыр</translation>
+<translation id="6052557981901634648">Жоспар құрыңыз</translation>
 <translation id="3284406940349582552">Brave өнімдерінде сақталған мекенжайларды пайдалана аласыз. Бұл мекенжай Brave аккаунтыңызда (<ph name="ACCOUNT"/>) сақталады.</translation>
 <translation id="6055392876709372977">RSA шифрлауы бар PKCS #1 SHA-256</translation>
 <translation id="6055982527635883756">Хатқалта (мұрағат)</translation>
@@ -2984,6 +3026,7 @@
 <translation id="6097297436119286254">Төлем туралы ақпаратты толтыру үшін жеке басыңызды растаңыз.</translation>
 <translation id="6099269767116481177">22 x 29,5 дюйм</translation>
 <translation id="6104072995492677441">JIS B6</translation>
+<translation id="6104418023125705346">Бұл саясат құрылғы деңгейінде қолдануға арналған. Оның пайдаланушы саясаты ретінде қолданылғандағы әрекетіне ресми түрде қолдау көрсетілмейді және ол қолданыстан шығарылады.</translation>
 <translation id="6105460996796456817">Сайт жасау</translation>
 <translation id="8265004733555123045">Келесі жолы тікелей Brave-да Pix арқылы төлеу</translation>
 <translation id="6105745639559695088">Жылжыту жолағын көрсету/жасыру</translation>
@@ -2992,8 +3035,6 @@
 <translation id="6107864469867367783"><ph name="USER_DISPLAY_NAME"/> топ атауын өзгертті.</translation>
 <translation id="6107924765192360631">Жазуға қатысты ұсыныстар алу үшін бірнеше сөзден немесе бірінші нобайдан бастаңыз.</translation>
 <translation id="6108580855199168381">Сертификат мәліметтері</translation>
-<translation id="5539282829066374332">Brave-дегі іздеу жүйеңіз</translation>
-<translation id="1715537866439612181">Іздеу сұрауларыңыз, ең қолайлы сәйкестіктер және олардың бет контенттері Brave-ға жіберіліп, оларды тексерушілер осы функцияны жақсарту үшін көруі мүмкін.</translation>
 <translation id="6111759749003439722">Осы құрылғыдағы басқа қолданбалар мен қызметтерді пайдалануға рұқсат сұрай алады.</translation>
 <translation id="6116338172782435947">Буферге көшірілетін мәтіндер мен кескіндерді көру</translation>
 <translation id="3877711530717370768">Аккаунтыңыздағы деректерді басқару түймесі. Brave аккаунтында сақталатын Brave ақпаратын басқару үшін іске қосыңыз.</translation>
@@ -3050,7 +3091,6 @@
 <translation id="6213685130162740188">Белгілі жолаушы нөмірлері</translation>
 <translation id="6215936431492593050">Металл (сәтен)</translation>
 <translation id="6218305986815100395">Виртуалдық картаны қосу мүмкін емес</translation>
-<translation id="8385639954311581596">Мекенжайды Brave жүйесінен алып тастау керек пе?</translation>
 <translation id="622039917539443112">Параллель бүктеу</translation>
 <translation id="6221286101741304627">Толық экран режимінен шығу үшін |<ph name="ACCELERATOR"/>| пернесін басыңыз</translation>
 <translation id="5286511760116495417">Бұл картаны Brave аккаунтыңызға сақтағыңыз келе ме?</translation>
@@ -3070,6 +3110,7 @@
 <translation id="6246316216123107851"><ph name="NUM_DAYS"/> күн бұрын</translation>
 <translation id="6246382863801034910">Көлік құралы</translation>
 <translation id="6246868321321344665">Ұйымыңыз жұмыс және жеке профильдердегі құпия сөздер мен тарих сияқты браузерді пайдалану деректерін көре алады.</translation>
+<translation id="6247135136978128662">Құрылғы қосылды</translation>
 <translation id="6248479108671123143"><ph name="MEMBER_FIRST_NAME"/> осы <ph name="TAB_TITLE"/> қойындысын өзгертті</translation>
 <translation id="6248988683584659830">Іздеу параметрлері</translation>
 <translation id="6251906504834538140">{0,plural, =1{Файлды жылжытуға блок қойылған}other{<ph name="FILE_COUNT"/> файлды жылжытуға блок қойылған}}</translation>
@@ -3095,9 +3136,9 @@
 <translation id="6284292079994426700">26 x 38 дюйм</translation>
 <translation id="6284517535531159884">Вариациялар дереккөзінің түрі</translation>
 <translation id="6287197303017372967">Навигация мүмкіндігін пайдаланып, қадамдық нұсқаулық арқылы баратын жеріңізге бағыттарды алыңыз.</translation>
+<translation id="6287497864845330943"><ph name="WINDOW_NUMBER"/>-терезе · <ph name="NUM_TABS"/> қойынды</translation>
 <translation id="628877850550444614">Жеңілдік табылды</translation>
 <translation id="6289939620939689042">Бет түсі</translation>
-<translation id="5035989418943891979">Brave-дағы іздеу жүйеңіз</translation>
 <translation id="6293309776179964942">JIS B5</translation>
 <translation id="6295618774959045776">CVC:</translation>
 <translation id="629730747756840877">Аккаунт</translation>
@@ -3119,6 +3160,7 @@
 <translation id="6322182122604171028">Windows Hello платформасын пайдалану мүмкін болмады</translation>
 <translation id="5267531627648004734">Brave бағдарламасынан жою</translation>
 <translation id="7962450223988560278">Brave-ды iOS параметрлерінде жүйенің әдепкі браузері етіп орнату</translation>
+<translation id="2003659438159182882">бұл ақпараттың Brave-да қалай пайдаланылатынын</translation>
 <translation id="6328639280570009161">Желілік болжамды өшіруге әрекет ету</translation>
 <translation id="2992154309947281535">Ақпаратты автоматты түрде толтыру үшін Wallet параметрлерінде "Билеттерді Brave-да пайдалану" параметрін қосыңыз.</translation>
 <translation id="6329815962353376655">&lt;Сұрақты теріңіз&gt;</translation>
@@ -3132,6 +3174,7 @@
 <translation id="6341434961864773665">{0,plural, =1{Әкімші саясатына сәйкес бұл файлды <ph name="DESTINATION_NAME"/> жадына жүктеп салу ұсынылмайды.}other{Әкімші саясатына сәйкес бұл файлдарды <ph name="DESTINATION_NAME"/> жадына жүктеп салу ұсынылмайды.}}</translation>
 <translation id="6342069812937806050">Қазір ғана</translation>
 <translation id="634500758737709758">Бағыттар</translation>
+<translation id="6345664705388712774">Іздеу сұрауына суреттер қосу</translation>
 <translation id="6348220984832452017">Белсенді нұсқалар</translation>
 <translation id="6349101878882523185"><ph name="APP_NAME"/> қолданбасын орнату</translation>
 <translation id="6350739641326887427">Pix кодын көшіріп қоймай-ақ төлеңіз. <ph name="BEGIN_LINK1"/>Қалай істейтінін көріңіз.<ph name="END_LINK1"/></translation>
@@ -3140,6 +3183,7 @@
 <translation id="635394585025793320">Біреудің көңілінен шыққым келеді. Қазір барлығы айтып жүрген мейрамханалардан 2 адамға арналған бос үстелдер ізде</translation>
 <translation id="6354918092619878358">SECG эллипстік қисық сызығы secp256r1 (aka ANSI X9.62 prime256v1, NIST P-256)</translation>
 <translation id="6355224247005550277"><ph name="CROSS_DEVICE_TAB_FOCUSED_FRIENDLY_MATCH_TEXT"/>. Басқа құрылғылардағы қосымша қойындыларды көру үшін Tab, содан кейін Enter пернесін басыңыз.</translation>
+<translation id="3582535072753734287">Бұл браузер компания немесе басқа ұйым арқылы басқарылмайды. Құрылғыдағы әрекет Brave браузерінен тыс басқарылуы мүмкін. <ph name="BEGIN_LINK"/>Толығырақ<ph name="END_LINK"/></translation>
 <translation id="6357546827188504216">"<ph name="GROUP_TITLE_1"/>" және "<ph name="GROUP_TITLE_2"/>" қойындылар топтары енді қолжетімді емес.</translation>
 <translation id="6358088212770985041">төлеу әдістерін өзгерткісі келеді</translation>
 <translation id="6358450015545214790">Бұл нені білдіреді?</translation>
@@ -3158,7 +3202,6 @@
 <translation id="638289054711715023">Терможиырылатын фольга</translation>
 <translation id="6383221683286411806">Сізден ақы алынуы мүмкін.</translation>
 <translation id="6384448607821972818">Қалпына келтіру құпия сөзі көрсетілген</translation>
-<translation id="6386120369904791316">{COUNT,plural, =1{1 басқа ұсыныс}other{# басқа ұсыныс}}</translation>
 <translation id="6386565501269869892">You 4 хатқалтасы</translation>
 <translation id="6387645831795005740">Кейде хакерлер белгілі бір сайттарды көшіріп, олардың URL сілтемесіне сіз байқамайтын өзгерістер енгізіп қояды.</translation>
 <translation id="6389470377220713856">Картадағы атау</translation>
@@ -3179,6 +3222,7 @@
 <translation id="6410264514553301377"><ph name="CREDIT_CARD"/> картасының жарамдылық мерзімін және CVC кодын енгізіңіз</translation>
 <translation id="6411107829285739505">A4x8</translation>
 <translation id="6412543105195503444">Ата-ана мақұлдауының диалогтік терезесі</translation>
+<translation id="1426902392270366682">Brave браузері Brave аккаунтыңызды қорғауға және құпия сөзіңізді өзгертуге көмектеседі.</translation>
 <translation id="6416877227920300343">EDP</translation>
 <translation id="6418199314628742460">Маңызды жеке немесе жұмыс деректерін басқа жерге сақтап алыңыз.</translation>
 <translation id="6422648598133086441">Көлік құралы туралы деректерді Google Wallet-те қауіпсіз жаңартыңыз</translation>
@@ -3232,7 +3276,6 @@
 <translation id="6506936645890046535">Cookie файлдарын пайдалануға рұқсат сұрай алады.</translation>
 <translation id="6506959208958864820">Конверт</translation>
 <translation id="6507117483253822672">Интернетте жазба қалдыруға сенімділік береді</translation>
-<translation id="3960299545138990065">Brave-ды өшіріп қосу</translation>
 <translation id="6513005815064132016">Камераңыздың орнын қадағалауға рұқсат сұрай алады</translation>
 <translation id="8939259472484379612">Brave-да банк қолданбасынсыз төлеңіз.</translation>
 <translation id="6517596291481585650">Ескерту: бұл саясат тізім болмағандықтан, саясат бойынша көрсетілгендей тізім ретінде біріктірілмеген.</translation>
@@ -3266,7 +3309,6 @@
 <translation id="3720758671413152948">"Төлеу әдістерін басқару" түймесі, Brave параметрлерінде төлемдеріңіз және несиелік картаңыз туралы ақпаратты басқару үшін белсендіріңіз</translation>
 <translation id="6569060085658103619">Кеңейтім бетін көрудесіз</translation>
 <translation id="6573200754375280815">Оң жағын екі рет тесу</translation>
-<translation id="2679746641101586196">Brave <ph name="APP_NAME"/> сайтында құпия ақпаратыңызды толтырғалы жатыр.</translation>
 <translation id="6578434528542148658">Кеңейтім идентификаторы жарамсыз.</translation>
 <translation id="3157702622633401823">Сіз кіргіңіз келген сайттағы шабуылдаушылар құпия сөздер, фотосуреттер, хабарлар немесе несиелік карта нөмірлері сияқты нәрселерді ұрлайтын не жоятын зиянды бағдарламалық құралды орнатуы мүмкін. Brave міндетті түрде қауіпсіздікке оралуды ұсынады. <ph name="BEGIN_LEARN_MORE_LINK"/>Бұл ескерту туралы толық ақпарат<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="6583309742916093092">Google Wallet-ке сақталған</translation>
@@ -3275,12 +3317,10 @@
 <translation id="6587923378399804057">Көшірілген сілтеме</translation>
 <translation id="6591833882275308647"><ph name="DEVICE_TYPE"/> құрылғыңыз басқарылмайды.</translation>
 <translation id="1981901003428052480">Бұл құрылғыдағы Brave-дың cookie файлдарын жою үшін <ph name="BEGIN_LINK"/>Brave-нан шығыңыз<ph name="END_LINK"/>.</translation>
-<translation id="6596573334527383067">Кешегі нәтижелерді көрсету</translation>
 <translation id="6596816719288285829">IP мекенжайы</translation>
 <translation id="6597665340361269064">90 градус</translation>
 <translation id="6599642189720630047">Қадағаланатын өнімдер</translation>
 <translation id="6613742613135780554">қолды бақылау</translation>
-<translation id="5887670611153282204">Brave-дағы іздеу жүйесі туралы толық ақпарат</translation>
 <translation id="6615297766614333076">2-жинастырушы</translation>
 <translation id="6619496928666593220">IBAN толтырылмады</translation>
 <translation id="662009501953240458">Көлікті Google Wallet-ке қауіпсіз түрде қосу</translation>
@@ -3314,6 +3354,7 @@
 <translation id="6668389483194953109">Қағаз өлшемінің "custom" атауы табылды, бірақ "custom_size" сипаты бос немесе жарамсыз.</translation>
 <translation id="667044980437620424">Автотолтыру қосылды</translation>
 <translation id="6670729408462528018">Галерея</translation>
+<translation id="4670564340385807132">Brave жүйесінен нысан ұсынысын алып тастау керек пе?</translation>
 <translation id="6675846980676550611">AR-ға рұқсат берілмеген.</translation>
 <translation id="6677738644213083042">Осы қойындыға ауысу</translation>
 <translation id="7691784300114873847">Brave браузері <ph name="APP_NAME"/> қолданбасындағы құпия сөзіңізді толтырғалы жатыр.</translation>
@@ -3334,6 +3375,7 @@
 <translation id="6698381487523150993">Жасалған кезі:</translation>
 <translation id="2705279181653063410">Brave-дағы Pix қызметін өшіру үшін <ph name="BEGIN_LINK1"/>төлем параметрлеріне<ph name="END_LINK1"/> өтіңіз.</translation>
 <translation id="67007264085648978">Уақыт сырғытпасы</translation>
+<translation id="67008498521868073">Барлық google.com аккаунтынан шығу</translation>
 <translation id="6702919718839027939">Презентация</translation>
 <translation id="6704458454638854812">"Custom_size" сипаты орнатылды. Болжалды атауы — "custom".</translation>
 <translation id="670477556876354552">Өшіріп қосу қажет.</translation>
@@ -3353,6 +3395,7 @@
 <translation id="6721164594124191969">Белгілер (жылтыр)</translation>
 <translation id="6726832600570791992">(32 биттік эмуляция)</translation>
 <translation id="6727094998759448074">SRA4</translation>
+<translation id="672853333773293432">Аккаунтпен кірді</translation>
 <translation id="6732087373923685049">камера</translation>
 <translation id="6738516213925468394">Деректеріңіз <ph name="TIME"/> күні <ph name="BEGIN_LINK"/>синхрондаудың құпия фразасымен<ph name="END_LINK"/> шифрланған. Синхрондау үшін оны енгізіңіз.</translation>
 <translation id="6740851646645036700">"Жазуға көмек керек" шегіне жеттіңіз. Кейінірек қайталап көріңіз.</translation>
@@ -3367,6 +3410,7 @@
 <translation id="3557432974914530754">Ұсыныс Brave-нан өшірілді.</translation>
 <translation id="6757797048963528358">Құрылғы ұйқы күйіне өтті.</translation>
 <translation id="6758934187792712102"><ph name="URL"/> қозғалыс және жарық датчиктерін пайдаланғысы келеді</translation>
+<translation id="3829555700225710632">Brave Password Manager-ге өту</translation>
 <translation id="6770747695101757579">Қағаз (мақта)</translation>
 <translation id="3576010969994131987">YouTube-ті әрі қарай пайдалану үшін Brave аккаунтыңызға кіріңіз.</translation>
 <translation id="6775759552199460396">JIS B2</translation>
@@ -3375,6 +3419,7 @@
 <translation id="4302311572898487420">Brave Password Manager қызметіне MacOS кілттер тізбегін пайдалануға рұқсат қажет</translation>
 <translation id="4781898271970570523">Әдетте бұл сайтқа қауіпсіз қосыласыз, бірақ Brave бұл жолы қауіпсіз байланысты пайдалана алмады. Шабуылдаушы желі байланысыңызды ұстап қалуға немесе өзгертуге әрекет жасауы мүмкін. <ph name="LEARN_MORE"/></translation>
 <translation id="6783857615096909676"><ph name="HANDLER_HOSTNAME"/> сайтына <ph name="PROTOCOL"/> сілтемелерін ашуға әрқашан рұқсат ету</translation>
+<translation id="8425450156395369987">Іздеу жүйесін Brave параметрлерінен кез келген уақытта өзгерте аласыз.</translation>
 <translation id="6786145470008421571">152 x 229 мм хатқалта</translation>
 <translation id="6786747875388722282">Кеңейтімдер</translation>
 <translation id="6789062271869667677">Үздіксіз (ұзын)</translation>
@@ -3393,6 +3438,7 @@
 <translation id="6808579246645021886">Ортақ қойындылар мен файлдар</translation>
 <translation id="681021252041861472">Міндетті өріс</translation>
 <translation id="6810899417690483278">Реттеу идентификаторы</translation>
+<translation id="6815861164669871832">Қойынды туралы сұрау</translation>
 <translation id="681631578600400068">Жүргізуші куәлігі деректерін сақтаңыз</translation>
 <translation id="6817217109584391709">JavaScript</translation>
 <translation id="6820143000046097424">сериялық порттар</translation>
@@ -3407,6 +3453,7 @@
 <translation id="6834757537110528125">Бұл сайт қауіпсіз байланысқа қолдау көрсетпейді</translation>
 <translation id="6841864657731852591">Формалық цилиндр</translation>
 <translation id="6842196666980060516">184 x 260 мм</translation>
+<translation id="6843919992766261684">Бұдан былай <ph name="ISSUER"/> бұл электрондық мекенжайды автоматты түрде растауды тоқтатады.</translation>
 <translation id="6844746916504777213">Бұл сайттарды ешқашан бөліспеу</translation>
 <translation id="6844998850832008753">Бұл жолы қолды бақылау функциясына рұқсат берілді</translation>
 <translation id="976643339176907534">"Қауіпсіздік параметрлерін басқару" түймесі, Brave параметрлерінен Safe Browsing және т.б. басқару үшін белсендіріңіз</translation>
@@ -3414,6 +3461,7 @@
 <translation id="6852204201400771460">Қолданба қайта жүктелсін бе?</translation>
 <translation id="6854691830678097752">Жылдамырақ төлеу үшін осы CVC кодын <ph name="ACCOUNT_EMAIL"/> аккаунтыңызға сақтаңыз.</translation>
 <translation id="6858034839887287663">A2x4</translation>
+<translation id="6858341433205161172"><ph name="DEVICE_NAME"/> (осы браузер)</translation>
 <translation id="6860888819347870819">"Суреттегі сурет" режимін ашу туралы сұрай алады</translation>
 <translation id="6864189428899665393">267 x 389 мм</translation>
 <translation id="6865412394715372076">Бұл картаны дәл қазір растау мүмкін емес</translation>
@@ -3458,13 +3506,13 @@
 <translation id="6924933062125062950">Жеке куәлікті жою</translation>
 <translation id="6925267999184670015">Солтүстік Америка B+</translation>
 <translation id="6927878187051807444">камера файлдары мен скриншоттар</translation>
-<translation id="6090573860187511325"><ph name="BEGIN_BOLD"/>Әдепкі іздеу жүйесі интернеттен іздеуге мүмкіндік береді және Brave функцияларының (мысалы, мекенжай жолағынан және веб-беттердегі кескіндерден іздеу) жұмысын қамтамасыз етеді.<ph name="END_BOLD"/> Іздеу жүйесі қолдау көрсетпесе, функция қолжетімді болмауы мүмкін.</translation>
 <translation id="6722453239914327220">Бұл атау Brave аккаунтыңызда бар.</translation>
 <translation id="6935077351544118151">Енді тұрақты клиент карталарын Google Wallet-тен автоматты түрде толтыруға болады</translation>
 <translation id="6935179587384421592"><ph name="SIZE"/>. Келесі жолы кейбір сайттар баяу жүктелуі мүмкін.</translation>
 <translation id="6936976777388162184">Бұл құрылғының лицензиясы ендірілген және ол Kiosk and Signage Upgrade лицензиясына тіркелмейді.</translation>
 <translation id="6942444979237658241">Түсініктемелер: – <ph name="GROUP_NAME"/></translation>
 <translation id="6944692733090228304">Құпия сөзіңізді <ph name="BEGIN_BOLD"/><ph name="ORG_NAME"/><ph name="END_BOLD"/> басқармайтын сайтта енгіздіңіз. Аккаунтты қорғау үшін құпия сөзді басқа қолданбалар мен сайттарда пайдаланбаңыз.</translation>
+<translation id="6945116087771548601">Жүктеп алынғандарға өту</translation>
 <translation id="6948051842255602737">Ойын аяқталды, ұпайыңыз: <ph name="SCORE"/>.</translation>
 <translation id="4203796512947064623">Brave-да тауар сатып алатын кезде, Pix опция ретінде көрсетіледі.</translation>
 <translation id="6948701128805548767">Таңдау әдістері мен талаптарын көру үшін мекенжайды таңдаңыз</translation>
@@ -3474,7 +3522,6 @@
 <translation id="695140971690006676">Барлығын бастапқы күйге қайтару</translation>
 <translation id="6954269228996542693">Тіл пакеттері жүктеп алынып жатыр... <ph name="PERCENT"/>%</translation>
 <translation id="695582302419398462">Картон (қос қабырға)</translation>
-<translation id="6957153644870901611">Көбірек өрісті автоматты түрде толтыру үшін дұрысталған автотолтыру функциясын қосыңыз.</translation>
 <translation id="6957887021205513506">Сервер сертификаты жасанды сияқты.</translation>
 <translation id="774679539085757206">Brave аккаунтынан Brave құпиялық параметрлерін басқару</translation>
 <translation id="3446213142631997348">Brave Password Manager бұл кодтарды Gmail <ph name="EMAIL"/> поштаңыздан ала алады. Шешіміңізді өзгертіп, <ph name="IDS_AUTOFILL_GMAIL_OTP_OPT_IN_LEARN_MORE_LINK"/>.</translation>
@@ -3497,6 +3544,7 @@
 <translation id="6978236010531171013">Бәрібір бөлісу</translation>
 <translation id="6979158407327259162">Google Drive</translation>
 <translation id="6979440798594660689">Дыбысын өшіру (әдепкі)</translation>
+<translation id="6979737339423435258">Барлық уақыт</translation>
 <translation id="6983783921975806247">Тіркелген OID</translation>
 <translation id="6984095691972094111">Жаңа тіл үйреніп жатырмын. Сөздік қоры мен грамматиканы жаттықтыруға көмектесетін тест жаса</translation>
 <translation id="698450079873764780">Жауаптарымды алдын ала білуім үшін, менімен бірге рөл сомдап, қиын әңгімеге дайындалуға көмектес</translation>
@@ -3515,6 +3563,7 @@
 <translation id="7013835112918108252">Тінтуірді құлыптауға және пайдалануға рұқсат сұрай алады.</translation>
 <translation id="2871736177221289934">Brave бұл функцияны қалай пайдаланатыныңызды (мысалы, сұрауларыңызды және ұсыныстарды қабылдаған немесе елемеген кездегі әрекеттеріңізді) тіркеп отырады.</translation>
 <translation id="7014741021609395734">Масштабтау деңгейі</translation>
+<translation id="7016016144157344115"><ph name="WINDOW_NUMBER"/>-терезе · 1 қойынды</translation>
 <translation id="7016992613359344582">Бұл ақылар сізге білдіртпей бір рет не қайта-қайта алынуы мүмкін.</translation>
 <translation id="7020464868401003526">Жылдам пәрменнің URL мекенжайы рұқсат етілген максималды <ph name="MAX_LENGTH"/> таңбадан асады.</translation>
 <translation id="7020581144940000377">Болжалды локацияны пайдалану</translation>
@@ -3533,8 +3582,8 @@
 <translation id="7048095965575426564">European Fanfold</translation>
 <translation id="7050187094878475250"><ph name="DOMAIN"/> доменіне қол жеткізуге әрекет еттіңіз, бірақ сервер сенімді болуы үшін жарамдылық мерзімі тым ұзақ болған сертификатты ұсынды.</translation>
 <translation id="7053983685419859001">Блоктау</translation>
+<translation id="7054563057916451424"><ph name="DESTINATION"/> жаңа қойындыда ашылады</translation>
 <translation id="7054717457611655239">Бүгіннен бастап файлдарыңызды <ph name="CLOUD_PROVIDER"/> қызметіне сақтаңыз.</translation>
-<translation id="7057567173736333354">Суретті сипаттаңыз.</translation>
 <translation id="7058163556978339998"><ph name="BROWSER"/> браузері <ph name="ISSUER"/> осы веб-сайттың сертификатын шығарғанын растады.</translation>
 <translation id="7058774143982824355">CSV құпия сөзін талдау қызметі</translation>
 <translation id="7059913660448028407">Дәл қазір қолжетімді емес</translation>
@@ -3554,6 +3603,7 @@
 <translation id="7083258188081898530">9-науа</translation>
 <translation id="70846382339153529">OpenDocument мәтіні</translation>
 <translation id="7086090958708083563">Пайдаланушы жүктеп салуды сұрады.</translation>
+<translation id="7087807086191250928">Gemini қателесуі мүмкін. Түпнұсқа дереккөзді тексеру және бұл ақпараттың дұрыстығына көз жеткізу үшін ұсынысты басып тұрыңыз.</translation>
 <translation id="7089745480771070611">Бүйірлік панельде ашылады.</translation>
 <translation id="7090698782953528257">Математикалық теңдеуді визуализациялау және қисық сызықтың пішінін көру үшін функцияның графигін салуға көмектес</translation>
 <translation id="7092087596499105699">Әкімші ұйымыңыздың жеке веб-қолданбаларына кіру рұқсатын қорғау үшін қауіпсіз шлюз коннекторын конфигурациялады. Ол кіру рұқсатын тексеру үшін жұмыс профиліндегі деректерді пайдалануы мүмкін.</translation>
@@ -3575,7 +3625,6 @@
 <translation id="7120588595737538743">жүктеп алынған файлдар мен скриншоттар</translation>
 <translation id="7124354851782353862">CVC кодыңызды енгізіңіз</translation>
 <translation id="7129409597930077180">Бұл мекенжайға жөнелтілмейді. Басқа мекенжайды таңдаңыз.</translation>
-<translation id="7129809579943936035"><ph name="VALUE_PROP"/> <ph name="DETAILS"/></translation>
 <translation id="7130775116821607281">Жүктеп салуға тыйым салды</translation>
 <translation id="7132939140423847331">Әкімші бұл деректің көшірілуіне тыйым салды.</translation>
 <translation id="7134653428559514680">Әкімші бұл сайттан бөліспеуге кеңес береді</translation>
@@ -3615,6 +3664,7 @@
 <translation id="7195432682252510959">Төлеу кезінде осы кодты пайдаланыңыз. <ph name="DATE"/> күніне дейін жарамды.</translation>
 <translation id="7195852673246414183">Бұл параметрді қосқаннан кейін, жазуды бастау үшін осы қойындыға оралыңыз</translation>
 <translation id="5870336551899264245">Brave жекелендірілген жауаптар алу үшін сұрағыңызға қатысты болуы мүмкін ашық қойындылардың бет контенті мен URL мекенжайларын Brave-ға автоматты түрде жібереді. Brave сіз жұмыс істеп жатқан терезедегі қойындыларды ғана бөліседі.</translation>
+<translation id="5858078029174489466">Бұл карта осы құрылғыда сақталған кезде, оны Brave-мен орындалатын сатып алу транзакцияларында автоматты түрде толтырыңыз</translation>
 <translation id="7199278868241956094">Oficio</translation>
 <translation id="2540471381262404386">Brave-ды жүйенің әдепкі браузері етіп орнату</translation>
 <translation id="7210863904660874423"><ph name="HOST_NAME"/> қауіпсіздік стандарттарына сай емес.</translation>
@@ -3637,7 +3687,6 @@
 <translation id="7240120331469437312">Certificate Subject Alternative Name</translation>
 <translation id="7243010569062352439"><ph name="PASSWORDS"/>; <ph name="SIGNIN_DATA"/></translation>
 <translation id="7243771829620208687">RA0</translation>
-<translation id="7244061187185055290">Не іздеп жатқаныңызды қысқаша сипаттап беріңіз.</translation>
 <translation id="7247459554233215758">Карта мәліметтерін төлеу процесіне қосу үшін түртіңіз.</translation>
 <translation id="7250174481516136841">Карта бонустары туралы <ph name="BEGIN_LINK"/>толық ақпарат<ph name="END_LINK"/></translation>
 <translation id="7251437084390964440">Желі конфигурациясы ONC стандартына сәйкес келмейді. Конфигурацияның кей бөліктері импортталмаған болуы мүмкін.
@@ -3706,7 +3755,6 @@
 <translation id="7372526636730851647">Фотосурет (жылтыр)</translation>
 <translation id="7372973238305370288">іздеу нәтижесі</translation>
 <translation id="7374461526650987610">Протокол өңдегіштері</translation>
-<translation id="3898257577441589237">Құрылғыңызға сіз немесе әлдекім орнатқан сертификатқа байланысты осы қате шығып тұрған болуы мүмкін. Бұл сертификат сенімді болып саналмайды, әдетте ол желідегі деректерді қадағалауға және ұстап қалуға пайдаланылады. Мұндай әрекеттерге құрылғы оқу орнында немесе жұмыста болған кезде рұқсат етіледі. Қалай болғанда да Brave мұндай сертификаттың болатынын ескертеді. Әрекетті қадағалау интернетке кіретін кез келген браузерде немесе қолданбада жүреді.</translation>
 <translation id="73750335798090836">Саяхат және жеке басты растайтын құжаттар сияқты құпия ақпаратты пайдаланған кезде, қорғанысты арттыру үшін үнемі саусақ ізін, бетті анықтау функциясын немесе басқа экран құлпын пайдаланыңыз.</translation>
 <translation id="7375532151824574023">{NUM_COOKIES,plural, =0{Ешбір сайт үшін рұқсат етілмеген}=1{1 сайт үшін рұқсат етілген}other{# сайт үшін рұқсат етілген}}</translation>
 <translation id="7375818412732305729">Файл тіркелді</translation>
@@ -3714,7 +3762,6 @@
 <translation id="7377249249140280793"><ph name="RELATIVE_DATE"/> – <ph name="FULL_DATE"/></translation>
 <translation id="7378594059915113390">Медианы басқару элементтері</translation>
 <translation id="7378810950367401542">/</translation>
-<translation id="3173824377856109157">Brave стандартты автотолтыру функциясы толтыра алмайтын қиын өрістерді автоматты түрде толтыра алады.</translation>
 <translation id="7380398842872229465">10 x 15 дюйм</translation>
 <translation id="7381551826960739226">Төлеу әдістерін автоматты түрде толтыру өшірілді, себебі бұл үлгіде қауіпсіз байланыс қолданылмайды.</translation>
 <translation id="7382980704744807223">Күмәнді</translation>
@@ -3755,7 +3802,7 @@
 <translation id="7425037327577270384">Жазуға көмектесіңіз</translation>
 <translation id="7426745633088095666">Ортақ қойындылар</translation>
 <translation id="7429429656042611765">Executive</translation>
-<translation id="288933326661929857">Brave төлем туралы ақпаратыңызды толтыруы үшін, жеке басыңызды растаңыз.</translation>
+<translation id="7430649113830485349">Негізгі әрекеттерді тексеру</translation>
 <translation id="7437289804838430631">Байланыс ақпаратын енгізу</translation>
 <translation id="7441627299479586546">Қате саясат нысаны</translation>
 <translation id="7442389976360981500">Қолды бақылауға рұқсат беру қажет пе?</translation>
@@ -3767,6 +3814,7 @@
 <translation id="7451311239929941790">Бұл ақау туралы <ph name="BEGIN_LINK"/>толығырақ ақпарат<ph name="END_LINK"/> қарау.</translation>
 <translation id="745208957946308667">Dino ойыны. Ойнау үшін бос орын пернесін басыңыз.</translation>
 <translation id="7453032093368223821">Басқа деректерді басқару</translation>
+<translation id="4065553278464642148">Бұл сервер өзінің <ph name="DOMAIN"/> екенін дәлелдей алмады, себебі ол интернет трафигін шифрлау үшін Brave сенімді деп санамайтын қауіпсіздік сертификатын немесе жүйе конфигурациясын пайдаланып жатыр. Мұның себебі конфигурацияның қате болуынан не шабуылдаушының қосылымға тосқауыл жасауынан болуы мүмкін. <ph name="BEGIN_VIEW_CERTIFICATE_LINK"/>Сертификатты көру<ph name="END_VIEW_CERTIFICATE_LINK"/></translation>
 <translation id="7454377933424667109">Бұлт аккаунты</translation>
 <translation id="745640750744109667">A0x3</translation>
 <translation id="7463068149674892185">Бұл әрекетті орындамаған жөн</translation>
@@ -3792,7 +3840,7 @@
 <translation id="7490622939531327327">Үлгіні жақсырақ түсіну</translation>
 <translation id="7495528107193238112">Бұл контент блокталған. Мәселені шешу үшін сайт иесімен байланыс орнатыңыз.</translation>
 <translation id="1314010941893038514">Brave-да тауар сатып алатын кезде, электрондық әмиян және Pix опциялар ретінде көрсетіледі.</translation>
-<translation id="7500917112031739411">Топ бойынша көрсету</translation>
+<translation id="7499684925421947861"><ph name="ACTOR_NAME"/> сіздің атыңыздан <ph name="DOMAIN"/> қызметіне кіре берсін бе?</translation>
 <translation id="7501663406926337752">Ұйымыңыз сіз ашайын деп жатқан сайтты белгіледі</translation>
 <translation id="7502044688973049724">ақпаратты басқару</translation>
 <translation id="7506748477220312995">Ұсыныс дереккөздері</translation>
@@ -3833,9 +3881,11 @@
 <translation id="7559278538486662777">Бұл қолданбаның өлшемі өзгертілмейді.</translation>
 <translation id="7561202748196702434">оқшау режимде шолу</translation>
 <translation id="7561784249784255101">Цифрлық әмбебап диск</translation>
+<translation id="5304100303568917877"><ph name="ORG_NAME"/> аккаунтыңызға кіру мүмкіндігін жоғалтып алуыңыз немесе жеке мәліметтеріңізді беріп қоюыңыз мүмкін. Brave құпия сөзіңізді дереу өзгертуге кеңес береді.</translation>
 <translation id="7567204685887185387">Бұл сервер өзінің <ph name="DOMAIN"/> екенін дәлелдей алмады; оның қауіпсіздік сертификаты алаяқтық жолмен шығарылған болуы мүмкін. Бұл дұрыс конфигурацияланбағаннан немесе зиянды бағдарламаның байланысқа кедергі келтіргенінен болуы мүмкін.</translation>
 <translation id="8661288256654172117">Brave <ph name="APP_NAME"/> қолданбасында құпия сөзіңізді толтырғысы келеді.</translation>
 <translation id="7569072768465750771">{COUNT,plural, =0{Жоқ}=1{Бұл құрылғыда 1 қойынды}other{Бұл құрылғыда # қойынды}}</translation>
+<translation id="6386821459680628976">Brave браузерінен несиелік картаны өшіру қажет пе?</translation>
 <translation id="7569983096843329377">Қара</translation>
 <translation id="7570524564113479209">Жеке куәлікті Google Wallet-те жаңартыңыз</translation>
 <translation id="7570862164055912832">Қайта қарау нөмірлері</translation>
@@ -3850,7 +3900,6 @@
 <translation id="7584287158780898016">Бағаны бақылау туралы хабарландыруларды қосу</translation>
 <translation id="7586676035079382730">Хабарландыруларға рұқсат берілмеді.</translation>
 <translation id="7588707273764747927">Аудару</translation>
-<translation id="8492508688553753267">Brave аккаунтыңызда <ph name="BEGIN_LINK_GAA"/>Gemini қолданбаларын пайдалану тарихы<ph name="END_LINK_GAA"/> болуы мүмкін</translation>
 <translation id="7591288787774558753">Құпия контент бөлісілсін бе?</translation>
 <translation id="7591636454931265313"><ph name="EMBEDDED_URL"/> сайты <ph name="TOP_LEVEL_URL"/> сайтында cookie файлдарын және сайт деректерін пайдаланға рұқсат сұрайды.</translation>
 <translation id="7592362899630581445">Сервер сертификаты атау шектеулерін бұзады.</translation>
@@ -3879,9 +3928,9 @@
 <translation id="7631072086707140121">URL мекенжайы https болуы керек.</translation>
 <translation id="7633909222644580952">Жұмыс өнімділігі туралы дерек және жаңылыс туралы есеп</translation>
 <translation id="7634963626477752453"><ph name="FOLDER_NAME"/> қалтасына сақталды.</translation>
-<translation id="6386821459680628976">Несие картасын Brave жүйесінен алып тастау керек пе?</translation>
 <translation id="7637586430889951925">{COUNT,plural, =0{Жоқ}=1{Аккаунтыңыздағы 1 құпия сөз (<ph name="DOMAIN_LIST"/> үшін)}other{Аккаунтыңыздағы # құпия сөз (<ph name="DOMAIN_LIST"/> үшін)}}</translation>
 <translation id="7638605456503525968">Сериялық порттар</translation>
+<translation id="7644100755247241229">Google Wallet арқылы достарыңызға және компанияларға Pix жіберіңіз.</translation>
 <translation id="8275603180424408640">Сіз жаңа ғана қолданған құпия сөз деректердің қолды болуы салдарынан жария етілді. Brave Password Manager құпия сөзіңізді дереу өзгертуді ұсынады.</translation>
 <translation id="7647206758853451655">Басып шығару сапасы</translation>
 <translation id="7648133459447652947">Курсорды көрсету үшін қолданбаларды ауыстырыңыз, бетті қайта жүктеңіз немесе артқа оралыңыз.</translation>
@@ -3896,6 +3945,7 @@
 <translation id="7658239707568436148">Бас тарту</translation>
 <translation id="7659327900411729175">Kaku 8 хатқалтасы</translation>
 <translation id="766014026101194726">{0,plural, =1{Әкімші саясаты бұл файлды жүктеп салуға тыйым салды}other{Әкімші саясаты # файлды жүктеп салуға тыйым салды}}</translation>
+<translation id="7660909719765799166">Аккаунтқа кіру бетіне өту</translation>
 <translation id="7661440329832413796">Python тілінде кодтауды үйренуге көмектес</translation>
 <translation id="7662298039739062396">Кеңейтім арқылы реттелетін параметр</translation>
 <translation id="7662911501613893058"><ph name="USER_DISPLAY_NAME"/> топтан шықты.</translation>
@@ -3910,6 +3960,7 @@
 <translation id="7675756033024037212">Айналдыру мен масштабтауға рұқсат берілмеді</translation>
 <translation id="7676643023259824263">Буфер мәтінін (<ph name="TEXT"/>) іздеу</translation>
 <translation id="7676840398262504532">Ұйымыңыз көшіруді бақылайды</translation>
+<translation id="767806704757698045">Тек қолдау көрсетілетін сайттарда істейді.</translation>
 <translation id="7678730592635586336">Бейнені қайта жазу</translation>
 <translation id="7679287273775285018">Электрондық әмиянмен төлеу</translation>
 <translation id="4628681623692678085">Brave параметрлерінен браузерді қолдану тарихын көру және басқару</translation>
@@ -3941,6 +3992,7 @@
 <translation id="7716147886133743102">Әкімші тыйым салған</translation>
 <translation id="7716375162095500223">Әлі жүктеп салынбады немесе еленбеді</translation>
 <translation id="7716424297397655342">Бұл сайтты кэштен жүктеп алу мүмкін емес</translation>
+<translation id="7717821180424994530">Қосылмады</translation>
 <translation id="7718626066800460799">Сканерленген құжат сақталмады</translation>
 <translation id="772128550427553158">CVC картаңыздың алдыңғы жағында орналасқан.</translation>
 <translation id="7724603315864178912">Қиып алу</translation>
@@ -3958,6 +4010,7 @@
 <translation id="921286857694606205">Brave браузеріндегі қаріп өлшемдері мен түрлерін реттеу</translation>
 <translation id="7752995774971033316">Басқарылмайды</translation>
 <translation id="7755624218968747854">Негізгі орам</translation>
+<translation id="3027500266970040515">Бұл карта Google Wallet-ке сақталса, Brave-дағы сатып алу транзакцияларында автоматты түрде толтырылады.</translation>
 <translation id="7758069387465995638">Брандмауэр немесе вирусқа қарсы бағдарламалық құрал байланысты бөгеп қойған болуы мүмкін.</translation>
 <translation id="7759147511335618829">MIDI басқару/қайта бағдарламалау</translation>
 <translation id="7759809451544302770">Қосымша</translation>
@@ -3969,6 +4022,7 @@
 <translation id="7765158879357617694">Жылжыту</translation>
 <translation id="7766518757692125295">Шеті</translation>
 <translation id="776749070095465053">Мата</translation>
+<translation id="7770247511810814330">Рұқсатты өшіру</translation>
 <translation id="7772659560036894129">Өнім атаулары</translation>
 <translation id="7773005668374414287">Бірдей ретпен беткі жағында</translation>
 <translation id="7779418012194492374"><ph name="DEVICE_NAME"/> құрылғысына кіру рұқсатын қайтару</translation>
@@ -3983,6 +4037,7 @@
 <translation id="7791543448312431591">Қосу</translation>
 <translation id="7798389633136518089">Саясатты бұлт қызметі орнатпағандықтан, еленбейді</translation>
 <translation id="7800304661137206267">Байланыс хабар аутентификациясы мен негізгі ауыстыру жүйесі ретіндегі <ph name="KX"/> үшін <ph name="CIPHER"/> көмегімен <ph name="MAC"/> арқылы шифрланған.</translation>
+<translation id="780228007282527248">Іздеуді жақсарту үшін қойынды немесе сурет қосыңыз</translation>
 <translation id="7802523362929240268">Сайт заңды</translation>
 <translation id="7802989406998618639">Банк сіз екеніңізді растауы үшін <ph name="SIDE_OF_CARD"/> бетіне <ph name="NUMBER_OF_DIGITS"/> цифрлы қауіпсіздік кодын енгізіңіз</translation>
 <translation id="780301667611848630">Жоқ, рақмет</translation>
@@ -3992,7 +4047,6 @@
 <translation id="780756914888723112">Бұл саясат әр ережеге <ph name="MAX_HEADERS_PER_RULE_LIMIT"/> тақырыпқа дейін қосуға мүмкіндік береді. Әр ереже үшін алғашқы <ph name="MAX_HEADERS_PER_RULE_LIMIT"/> тақырып қана пайдаланылады.</translation>
 <translation id="7810410097247356677">Келесі жолы жылдамырақ төлеу үшін картаңыз бен шифрланған қауіпсіздік кодын құрылғыға сақтаңыз.</translation>
 <translation id="7812922009395017822">Mir</translation>
-<translation id="4670564340385807132">Brave браузерінен форма ұсынысын өшіру қажет пе?</translation>
 <translation id="781440967107097262">Буфер бөлісілсін бе?</translation>
 <translation id="7814857791038398352">Microsoft OneDrive</translation>
 <translation id="7815352264092918456">Қағаз (қарапайым)</translation>
@@ -4029,6 +4083,7 @@
 <translation id="7885670691503039914">Қандай да бір сайтта баға төмендесе, электрондық пошта хабарландыруларын аласыз. Бұл бет <ph name="LAST_BOOKMARKS_FOLDER"/> бетбелгі қалтасына сақталады.</translation>
 <translation id="7887683347370398519">CVC нөмірін енгізіп, әрекетті қайталаңыз</translation>
 <translation id="7887885240995164102">"Суреттегі сурет" режиміне өту</translation>
+<translation id="7888219259712865185">google.com сияқты электрондық пошта провайдерлері электрондық мекенжайыңызды растай алады, сондықтан кіріс жәшігін тексерудің қажеті жоқ.</translation>
 <translation id="7888367499748383555">Комиссия жоқ немесе жалпы 0%-дық APR (сәйкестік талаптарына байланысты)</translation>
 <translation id="7888575728750733395">Басып шығарудың рендеринг мақсаты</translation>
 <translation id="7890748547282909375">Скриншотты сақтау үшін Microsoft OneDrive аккаунтына кіріңіз.</translation>
@@ -4037,7 +4092,6 @@
 <translation id="7892865709991296481">төлем параметрлері</translation>
 <translation id="7894280532028510793">Дұрыс жазылған болса, <ph name="BEGIN_LINK"/>Network Diagnostics құралын іске қосып көріңіз<ph name="END_LINK"/>.</translation>
 <translation id="7901831439558593470">178 x 229 мм хатқалта</translation>
-<translation id="4362225295386962644">Құпия сөзді пайдаланған кезде, ол онлайн жарияланған болса, Brave сізге ескертеді. Тексеру кезінде құпия сөздер мен пайдаланушылар аты шифрланады. Сондықтан оларды ешкім, тіпті Brave да оқи алмайды.</translation>
 <translation id="7906177144646315659">{NUM_HOURS,plural, =1{1 сағат бұрын жасалды.}other{{NUM_HOURS} сағат бұрын жасалды.}}</translation>
 <translation id="7908648876066812348">Виртуалдық карта қосылып жатыр</translation>
 <translation id="3733419689526948053"><ph name="RUN_CHROME_SAFETY_CHECK_FOCUSED_FRIENDLY_MATCH_TEXT"/>, параметрлердегі Brave қауіпсіздік тексерісі бетіне өту үшін Tab, содан кейін Enter пернесін басыңыз.</translation>
@@ -4045,6 +4099,7 @@
 <translation id="7911651285409665023">Жабу және "<ph name="TAB_TITLE"/>" қойындысына оралу</translation>
 <translation id="7912924955815015552">Safari браузерінен импортталған</translation>
 <translation id="7916162853251942238">Флексографиялық база</translation>
+<translation id="7916802424606434188"><ph name="WINDOW_INDEX"/>-терезені (<ph name="NUM_TABS"/> қойынды) жаңа терезеде ашу</translation>
 <translation id="791698251820376781">Ұйымыңыз кіруге рұқсат бермейді</translation>
 <translation id="4734500727862452300">Толтыратын үлгілерді ғана емес, сіз көрген беттердегі билеттерді, іс-шараларды және басқа ақпаратты сақтаңыз. Содан кейін іс-шара билеттері мен тұрақты клиент карталары сияқты билеттерге жылдам қол жеткізіңіз. Сақталған ақпарат құрылғыларыңызда және Brave өнімдерінде көрсетілуі мүмкін.</translation>
 <translation id="7930282586031445870">Бөліп төлеудің Қызмет көрсету шарттарының экраны жабылды.</translation>
@@ -4078,7 +4133,6 @@
 <translation id="7961015016161918242">Ешқашан</translation>
 <translation id="7961493403319780137">Бұл функция туралы толық ақпарат – Gmail-дегі растау кодтарын автоматты түрде толтыру</translation>
 <translation id="7962467575542381659">Платформа компьютері</translation>
-<translation id="5335890850142030688">Brave қолдау көрсетілетін сайттарда осы электрондық мекенжайды автоматты түрде растамайтын болады.</translation>
 <translation id="7966803981046576691">Тапсырмадағы аккаунттың түрі</translation>
 <translation id="7967973398323409409">Автотолтыру арқылы енгізген ақпаратыңызды ешкім көрмейді.</translation>
 <translation id="79682505114836835">"<ph name="VALUE"/>" мәні – жарамсыз он алтылық түс.</translation>
@@ -4090,7 +4144,6 @@
 <translation id="7979463492896063081">{TIME_DIMENSION,plural, =0{<ph name="TIME_COUNT"/> мин бұрын}=1{<ph name="TIME_COUNT"/> сағ бұрын}other{<ph name="TIME_COUNT"/> күн бұрын}}</translation>
 <translation id="798134797138789862">Виртуалдық шындық құрылғыларын және деректерді пайдалануға рұқсат сұрай алады.</translation>
 <translation id="7983569303268727247">Ақпаратыңыз толтырылып жатыр</translation>
-<translation id="8896585555528145662">Қазір <ph name="SITE"/> сайтына кіру мүмкін емес, себебі веб-сайт Brave өңдей алмайтын шифрланған есептік деректерді жіберді. Желі қателері мен шабуылдары әдетте уақытша болғандықтан, бұл бет кейінірек жұмыс істеуі мүмкін.</translation>
 <translation id="7986319120639858961"><ph name="CARD_TITLE"/> <ph name="TIME"/> <ph name="BOOKMARKED"/> <ph name="TITLE"/> <ph name="DOMAIN"/></translation>
 <translation id="7987087088851949178">Бөліп төлеу қызметтері бар экран толық ашылған.</translation>
 <translation id="7990290316254726169">Бұл сайт HTTPS протоколына қолдау көрсетпейтіндіктен және сіз оқшау режимде болғандығыңыздан, осы ескерту көрсетілді. <ph name="BEGIN_LEARN_MORE_LINK"/>Бұл ескерту туралы толық ақпарат<ph name="END_LEARN_MORE_LINK"/></translation>
@@ -4100,7 +4153,6 @@
 <translation id="7995512525968007366">Көрсетілмеген</translation>
 <translation id="7997855386298213183">ортақ қойындылар</translation>
 <translation id="7999482381722829925">Жиі назардан тыс қалатын жерлерге көңіл бөлетін, әр бөлмеге арналған толық тазалау жұмыстарының тексеру тізімін жаса</translation>
-<translation id="4065553278464642148">Бұл сервер өзінің <ph name="DOMAIN"/> екенін дәлелдей алмады, себебі ол интернет трафигін шифрлау үшін Brave сенімді деп санамайтын қауіпсіздік сертификатын немесе жүйе конфигурациясын пайдаланып жатыр. Мұның себебі конфигурацияның қате болуынан не шабуылдаушының қосылымға тосқауыл жасауынан болуы мүмкін. <ph name="BEGIN_VIEW_CERTIFICATE_LINK"/>Сертификатты көру<ph name="END_VIEW_CERTIFICATE_LINK"/></translation>
 <translation id="800218591365569300">Жадты босату үшін басқа қойындылары не бағдарламаларды жауып көріңіз</translation>
 <translation id="8002230960325005199">Қатысты сайттарды жаңа қойындыда көру</translation>
 <translation id="8003046808285812021">"<ph name="SEARCH_TERMS"/>"</translation>
@@ -4129,13 +4181,11 @@
 <translation id="8063875539456488183">Бағаны сақтау және бақылау</translation>
 <translation id="8065767681506419412">Бұл саясатта ағымдағы платформаңызда қолдау көрсетілмейтін деректер түрлері көрсетілген: <ph name="TYPE_LIST"/>.</translation>
 <translation id="8066225060526005217">Cookie файлдарының параметрлері арқылы басқарылады.</translation>
-<translation id="5442778523450464826">Жаңа ғана құпия сөзіңізді алаяқтық сайтқа енгіздіңіз. Brave көмектесе алады. Құпия сөзді өзгертіп, Brave-ға аккаунтқа төніп тұрған қауіп туралы хабарлау үшін "Аккаунтты қорғау" түймесін басыңыз.</translation>
 <translation id="8070439594494267500">Қолданба белгішесі</translation>
 <translation id="8075588646978457437">Өздігінен жабысатын қағаз</translation>
 <translation id="7738019368151747786">Жаңа Brave парағын жылдам жасау</translation>
 <translation id="8075898834294118863">Сайт параметрлерін басқару</translation>
 <translation id="8076492880354921740">Қойындылар</translation>
-<translation id="546884209099464360"><ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/> мекенжайында Brave аккаунтымен <ph name="BEGIN_LINK_GAA"/>Gemini қолданбаларын пайдалану тарихы<ph name="END_LINK_GAA"/> сияқты браузерді қолдану тарихының басқа да түрлері болуы мүмкін.</translation>
 <translation id="8077465698530018904">Таңдалған аймақты өшіру</translation>
 <translation id="8077669823243888800">Chinese #8 хатқалтасы</translation>
 <translation id="8078006011486731853">{0,plural, =1{Құпия файлды жүктеп салу керек пе?}other{Құпия файлдарды жүктеп салу керек пе?}}</translation>
@@ -4187,6 +4237,7 @@
 <translation id="8163468049564974856">Интернетте қауіпсіз төлеу үшін автотолтыру функциясын қосыңыз. Карта мәліметтері Google Wallet-те шифрланады.</translation>
 <translation id="8163866351304776260">Сол жағын төрт рет тесу</translation>
 <translation id="8164078261547504572">Баға төмендеген кезде электрондық хаттар алғыңыз келе ме?</translation>
+<translation id="8421788092011022584">Brave аккаунтыңызда <ph name="BEGIN_LINK_GAA"/>Gemini тарихы<ph name="END_LINK_GAA"/> болуы мүмкін.</translation>
 <translation id="8169175551046720804">"<ph name="DATA_CONTROLS_KEYS"/>" кілттерін бір сөздікте орнату мүмкін емес</translation>
 <translation id="8172809706700703589">Сапарға қажетті заттар тізімін жаса</translation>
 <translation id="8174047975335711832">Құрылғы туралы ақпарат</translation>
@@ -4194,7 +4245,6 @@
 <translation id="4351627595884993315">Сіз аккаунтқа кіргендіктен, Brave браузері карталарыңызды Brave аккаунтына сақтауды ұсынып отыр. Мұны параметрлерге кіріп өзгертуіңізге болады.</translation>
 <translation id="8176440868214972690">Бұл құрылғының әкімшісі келесі веб-сайттарға бірқатар ақпарат (мысалы, параметрлер немесе саясаттар) жіберді.</translation>
 <translation id="818254048113802060">{0,plural, =1{Саясатқа байланысты <ph name="FILE_NAME"/> файлына блок қойылған}other{Саясатқа байланысты <ph name="FILE_COUNT"/> файлға блок қойылған}}</translation>
-<translation id="4272901805803707638">Іздеу жүйесін Brave параметрлерінен кез келген уақытта өзгерте аласыз. Қажетті іздеу жүйесін көрмесеңіз, іздеуді оның сайтынан орындауға болады. Оны Brave параметрлерінде соңғы кірген іздеу жүйесі ретінде көресіз. Оны әдепкі іздеу жүйесі етіп орнатуға болады.</translation>
 <translation id="8188830160449823068">IBAN тек құрылғыға сақталды</translation>
 <translation id="8189557652711717875">Сіз таңдайтын іздеу жүйесі мекенжай жолағынан және веб-беттердегі кескіндерден іздеу сияқты функциялар үшін қолданылады.</translation>
 <translation id="8190193880870196235">Кеңейтім арқылы басқарылады.</translation>
@@ -4204,10 +4254,12 @@
 <translation id="8199437620497683918">Оптикалық диск (жылтыр)</translation>
 <translation id="8202097416529803614">Тапсырыстың жиынтық мәліметтері</translation>
 <translation id="8202370299023114387">Қайшылық</translation>
+<translation id="912225951896594871">Brave Search панелі</translation>
 <translation id="8208363704094329105">300 x 400 мм</translation>
 <translation id="8208629719488976364">Сіз басып шығаратын беттердің мазмұны және принтеріңіз туралы ақпарат Google Cloud қызметіне немесе үшінші тараптарға талдау үшін жіберіледі. Мысалы, ол құпия деректерді немесе зиянды бағдарламаны анықтау үшін сканерленуі, компания саясаттарына сәйкес сақталуы және әкімшіге көрінуі мүмкін.</translation>
 <translation id="8210490490377416373">Саясат атын таңдау</translation>
 <translation id="8211406090763984747">Қауіпсіз байланыс</translation>
+<translation id="8213803874191593803">{NUM_SOURCES,plural, =1{+ 1 дереккөз}other{+ # дереккөз}}</translation>
 <translation id="8213853114485953510">JIS Exec</translation>
 <translation id="8216640997712497593">14 x 18 дюйм</translation>
 <translation id="8218327578424803826">Тағайындалған орын:</translation>
@@ -4271,6 +4323,7 @@
 <translation id="8298399736867690281">Карта тек құрылғыға сақталды</translation>
 <translation id="8300302621078931927">Жеке куәлікті Google Wallet-ке қауіпсіз сақтаңыз</translation>
 <translation id="8301894345671534559">Кодты енгізу</translation>
+<translation id="830342764194666561">Сайт параметрлері өзгертілді</translation>
 <translation id="830498451218851433">Жартылай бүктеу</translation>
 <translation id="830868413617744215">Бета</translation>
 <translation id="8310477433309274098">Комиссия жоқ немесе жалпы 0%-дық APR</translation>
@@ -4279,7 +4332,6 @@
 <translation id="8316555157357957253">Қазір пайдаланылып жатыр</translation>
 <translation id="8319414634934645341">Кеңейтілген кілтті пайдалану</translation>
 <translation id="831997045666694187">Кеш</translation>
-<translation id="8425450156395369987">Іздеу жүйесін Brave параметрлерінен кез келген уақытта өзгерте аласыз.</translation>
 <translation id="8321476692217554900">хабарландырулар</translation>
 <translation id="8323505966575306467">Құпия сөздеріңізді қорғау дәрежесін арттырыңыз</translation>
 <translation id="832547548543012337">Паспортты жою</translation>
@@ -4291,6 +4343,7 @@
 <translation id="833935588477667012"><ph name="FIELD_LABEL"/> (міндетті)</translation>
 <translation id="8339463238135163999"><ph name="DESCRIPTION"/><ph name="SEPARATOR"/><ph name="TIMESTMAP"/></translation>
 <translation id="8340095855084055290"><ph name="EXPIRATION_MONTH"/>/<ph name="EXPIRATION_YEAR"/></translation>
+<translation id="8340798050747465939">Қосылды, мәліметтер қолжетімді емес</translation>
 <translation id="8344776605855290140">Виртуалдық картаны тіркеудің диалогтік терезесі толық ашылды</translation>
 <translation id="834805203690963649">Сіз сайтқа жіберетін не сайттан алатын ақпаратты шабуылдаушылар көруі және өзгертуі мүмкін.</translation>
 <translation id="8349305172487531364">Бетбелгілер жолағы</translation>
@@ -4311,6 +4364,7 @@
 <translation id="8371841335382565017">Трансляциялауға арналған құрылғылар тізімін көрсету</translation>
 <translation id="8371889962595521444">Арнаулы түбірлік сертификаттар</translation>
 <translation id="8374636051559112948">Әртүрлі</translation>
+<translation id="2790916299775928255">Brave Search бүйірлік панелі</translation>
 <translation id="8377507422902936905">Тапсырыстар</translation>
 <translation id="837840316697671463">Файлды құрылғыдан таба алмасаңыз, оны <ph name="CLOUD_PROVIDER"/> қызметінен іздеңіз.</translation>
 <translation id="8378714024927312812">Ұйым басқарады</translation>
@@ -4330,6 +4384,7 @@
 <translation id="15931837016421186">Синхрондалатын ақпаратты Brave параметрлері арқылы басқару</translation>
 <translation id="8405621913275228683">Сканерленген құжат белгісіз қатеге байланысты жоғалып кетті.</translation>
 <translation id="8406071103346257942">құпия сөздерді толтыру үшін экран құлпын пайдалануды тоқтату</translation>
+<translation id="8407618705357144341">Microsoft Entra-ға қосылу:</translation>
 <translation id="8409413588194360210">төлем өңдегіштері</translation>
 <translation id="8410956920192583322">Ай сайын немесе 4 рет бөліп төлеу</translation>
 <translation id="8412145213513410671">Бұзылу (<ph name="CRASH_COUNT"/>)</translation>
@@ -4357,7 +4412,6 @@
 <translation id="8446884382197647889">Толық ақпарат</translation>
 <translation id="8449036207308062757">Жадты басқару</translation>
 <translation id="8449155699563577224">17 x 24 дюйм</translation>
-<translation id="8449513475775663994">Расталған электрондық мекенжайды өшіру керек пе?</translation>
 <translation id="8449836157089738489">Барлығын жаңа қойындылар тобында ашу</translation>
 <translation id="8451518040456311377">Жеке куәліктерді сақтау және толтыру</translation>
 <translation id="1785963607001474601">Әкімші профиль мен браузерге қашықтан өзгеріс енгізе алады, есеп беру арқылы браузер туралы ақпаратты талдай алады және басқа қажетті тапсырмаларды орындай алады. Бұл құрылғыдағы әрекеттерді Brave браузерінен тыс та басқаруға болады.  <ph name="BEGIN_LINK"/>Толық ақпарат<ph name="END_LINK"/></translation>
@@ -4389,7 +4443,6 @@
 <translation id="8513580896341796021">Жүктеп алу басталды. Оны көру үшін |<ph name="ACCELERATOR"/>| басыңыз.</translation>
 <translation id="8515544520486085367">Төлемді автоматты түрде толтыру</translation>
 <translation id="8519753333133776369">Әкімші рұқсат берген HID құрылғысы</translation>
-<translation id="1426902392270366682">Brave браузері Brave аккаунтыңызды қорғауға және құпия сөзіңізді өзгертуге көмектеседі.</translation>
 <translation id="8523574453888018351">Маған жаңа тіл үйрет</translation>
 <translation id="852450791482410042">Қазір төлеу</translation>
 <translation id="8533411848724153701">Gemini</translation>
@@ -4403,8 +4456,8 @@
 <translation id="8541579497401304453">Телефон қоңырауын бастау арқылы компаниямен хабарласыңыз.</translation>
 <translation id="8542014550340843547">Төменгі жағын үш рет қапсыру</translation>
 <translation id="8542617028204211143">SRA0</translation>
-<translation id="907470742420136113">Brave төлеу әдістерін толтыру параметрлерін өзгерткісі келеді.</translation>
 <translation id="8544303911974837265">Полиэстер</translation>
+<translation id="8545237556624168656">Функцияны пайдалану үшін электрондық пошта аккаунтыңызға кіруіңіз керек.</translation>
 <translation id="854548366864113872">Бағасы жоғары опция</translation>
 <translation id="854583198371106098"><ph name="ATTRIBUTE_VALUE"/>  <ph name="BEGIN_NEW"/>Жаңа<ph name="END_NEW"/></translation>
 <translation id="8546254312340305428">Жүктеп салу себебін көрсетіңіз (міндетті)</translation>
@@ -4418,11 +4471,12 @@
 <translation id="8559762987265718583"><ph name="BEGIN_BOLD"/><ph name="DOMAIN"/><ph name="END_BOLD"/> доменімен жеке байланыс орнату мүмкін емес, себебі құрылғыңыздың күні мен уақыты (<ph name="DATE_AND_TIME"/>) дұрыс емес.</translation>
 <translation id="8564182942834072828">Бөлек құжаттар/реттелмеген көшірмелер</translation>
 <translation id="8564466070529550495">Қазір виртуалдық карта қолжетімсіз. Кейінірек қайталап көріңіз.</translation>
-<translation id="6357650538613458024">Brave серверлерінде деректерді қауіпсіз өңдеу арқылы Brave-ға күрделі үлгілерді жақсырақ түсінуге және толтыруға көмектесіңіз. Ақпаратыңыз құпия болып қалады және оны ешкім тексермейді.</translation>
+<translation id="4764754838347156633">Brave басқа сайттарда пайдаланылған <ph name="BEGIN_BOLD"/><ph name="ORG_NAME"/><ph name="END_BOLD"/> құпия сөзін қайта орнатуды ұсынады.</translation>
 <translation id="8574570240981266561">Элемент жойылды.</translation>
 <translation id="8577192028579836704">Барлық әдеттегі опция: <ph name="TYPICAL_PRICE"/></translation>
 <translation id="8577348305244205642">Виртуалдық карта қолжетімсіз</translation>
 <translation id="8579000896558714521">Пернетақтаны қайта анықтау</translation>
+<translation id="531351359448899534">Password Manager сияқты Brave қызметі арқылы кірдіңіз.</translation>
 <translation id="8581064022803799721">Бұл бет мына жерге сақталды: <ph name="LAST_BOOKMARKS_FOLDER"/>.</translation>
 <translation id="858637041960032120">Телефон нөмірін қосу</translation>
 <translation id="8587100480629037893">Қолды бақылау функциясына тыйым салынды</translation>
@@ -4498,7 +4552,6 @@
 <translation id="8734529307927223492"><ph name="DEVICE_TYPE"/> құрылғыңызды <ph name="MANAGER"/> басқарады</translation>
 <translation id="8736059027199600831">30 x 40 дюйм</translation>
 <translation id="8737685506611670901"><ph name="REPLACED_HANDLER_TITLE"/> орнына <ph name="PROTOCOL"/> сілтемелерін ашу</translation>
-<translation id="6326805297893828864">Қауіпсіз байланыс орнату үшін сағатыңыз дұрыс орнатылуы қажет. Себебі веб-сайттар өзін анықтау үшін пайдаланатын сертификаттар көрсетілген уақыт мерзімінде ғана жарамды. Құрылғыңыздың сағаты дұрыс емес болғандықтан, Brave бұл сертификаттарды растай алмайды.</translation>
 <translation id="8740359287975076522"><ph name="HOST_NAME"/> &lt;abbr id="dnsDefinition"&gt;DNS мекенжайы&lt;/abbr&gt; табылмады. Мәселе анықталуда.</translation>
 <translation id="874918643257405732">Осы қойындыға бетбелгі қойыңыз</translation>
 <translation id="8749274696886550762">Бұл сайт дұрыс емес сияқты</translation>
@@ -4511,6 +4564,7 @@
 <translation id="8759274551635299824">Картаның мерзімі біткен</translation>
 <translation id="87601671197631245">Бұл сайттың қауіпсіздік конфигурациясы ескірген. Бұл сайтқа жіберілетін жеке ақпаратыңыз (мысалы, құпия сөздер, хабарлар не несиелік карта нөмірлері) жария етілуі мүмкін.</translation>
 <translation id="8762871163452985706">Аннотация қайтарылды.</translation>
+<translation id="8762944800272172913">Gemini чатын ашу мүмкін болмады.</translation>
 <translation id="8763676559028782284">{COUNT,plural, =1{<ph name="DEVICE_NAME"/> құрылғысынан сілтеме жіберілді.}other{<ph name="DEVICE_NAME"/> құрылғысынан # сілтеме жіберілді.}}</translation>
 <translation id="8763927697961133303">USB құрылғысы</translation>
 <translation id="8766943070169463815">Қауіпсіз төлем деректерін аутентификациялау парағы ашылды.</translation>
@@ -4529,7 +4583,6 @@
 <translation id="8790007591277257123">&amp;Жоюды қайталау</translation>
 <translation id="8790668801880409584">Саяхат туралы ақпаратты сақтау және толтыру</translation>
 <translation id="8792272652220298572">Пластик (жылтыр)</translation>
-<translation id="5304100303568917877"><ph name="ORG_NAME"/> аккаунтыңызға кіру мүмкіндігін жоғалтып алуыңыз немесе жеке мәліметтеріңізді беріп қоюыңыз мүмкін. Brave құпия сөзіңізді дереу өзгертуге кеңес береді.</translation>
 <translation id="8792626944327216835">микрофон</translation>
 <translation id="9156291179464624174"><ph name="ENROLLMENT_DOMAIN"/> сіздің браузеріңізде Brave Enterprise Connectors функциясын қосып қойды. Бұл коннекторлар кейбір деректеріңізді пайдалануы мүмкін.</translation>
 <translation id="8796062699363039080"><ph name="OPERATING_SYSTEM"/> параметрлері</translation>
@@ -4537,6 +4590,7 @@
 <translation id="8800034312320686233">Сайт жұмыс істемей ме?</translation>
 <translation id="8803251172194676606">Арнаулы фитнес жаттығулары режимін жаса</translation>
 <translation id="8803526663383843427">Қосулы кезде</translation>
+<translation id="8804164990146287819">Құпиялық саясаты</translation>
 <translation id="8805819170075074995">"<ph name="LANGUAGE_ID"/>" тізім жазбасы: жазба еленбейді, себебі ол SpellcheckLanguage саясатына енгізілген.</translation>
 <translation id="8806696968588872703">Пластик (сәтен)</translation>
 <translation id="8807160976559152894">Әр беттен кейін кесу</translation>
@@ -4558,14 +4612,12 @@
 <translation id="883848425547221593">Басқа бетбелгілер</translation>
 <translation id="8842351563145134519">Жартылай ашылған, түрту арқылы толтыруға болатын төлеу әдістері.</translation>
 <translation id="884264119367021077">Жөнелту мекенжайы</translation>
-<translation id="5917968343741192617">Brave үлгілерді жақсы түсінеді және сізден де жылдам толтыра алады.</translation>
 <translation id="8845586173202501576">Помодоро және аралық қайталау техникасын қолдана отырып, алдағы емтиханға арналған 7 күндік оқу кестесін жаса. Емтихан алдындағы күні қатты дайындалғым келмейді, сондықтан сол күні жеңіл қайталау және ұйқы жоспары болуы керек</translation>
 <translation id="8849032795302265570">Қызметкерлердің интернетті шолып қарау әдісін оңай басқарыңыз</translation>
 <translation id="8849231003559822746">130 x 180 мм</translation>
 <translation id="884923133447025588">Қайтарып алу механизмі табылмады.</translation>
 <translation id="8849262850971482943">Қауіпсіздікті арттыру үшін виртуалдық картаны пайдаланыңыз.</translation>
 <translation id="7487066225574140895">Brave-мен бөлісу</translation>
-<translation id="4764754838347156633">Brave басқа сайттарда пайдаланылған <ph name="BEGIN_BOLD"/><ph name="ORG_NAME"/><ph name="END_BOLD"/> құпия сөзін қайта орнатуды ұсынады.</translation>
 <translation id="885906927438988819">Дұрыс жазылған болса, <ph name="BEGIN_LINK"/>Windows Network Diagnostics құралын іске қосып көріңіз<ph name="END_LINK"/>.</translation>
 <translation id="7950428070992438240">Бұл ақпаратты Google Wallet-ке сақтау мүмкін болмады. Ол осы құрылғыдағы Brave-ға сақталды. Келесі жолы пайдаланған кезде, Brave оны Wallet-ке сақтауды ұсынады.</translation>
 <translation id="8863218129525348270">Келесіде жылдамырақ төлеу үшін картаңызды құрылғыңызға сақтаңыз.</translation>
@@ -4598,7 +4650,7 @@
 <translation id="8903998444169664879">Төлем параметрлерін өзгерту үшін жеке басыңызды растаңыз.</translation>
 <translation id="890493561996401738">"Ұсынысты өшіру" түймесі: өшіру үшін Enter пернесін басыңыз, <ph name="REMOVE_BUTTON_FOCUSED_FRIENDLY_MATCH_TEXT"/></translation>
 <translation id="8910898109640902752">8 x 10 дюйм</translation>
-<translation id="4805806622840861220">Brave қолданбасын қайта іске қосу</translation>
+<translation id="2684652081942622950">Brave аккаунты</translation>
 <translation id="8918062451146297192">Виртуалдық картаға арналған CVC</translation>
 <translation id="8919895429178014996">Барлық элементті жасыру</translation>
 <translation id="8919989290032064330">Төлеу әдістерін автоматты түрде толтыру үшін жеке басыңызды растайсыз ба?</translation>
@@ -4689,27 +4741,23 @@
 <translation id="9073799351042754113">Бұл сайт үшін қауіпсіздік хабарландыруларын өшіріп қойғансыз.</translation>
 <translation id="907426083053157749"><ph name="MANUFACTURER"/> телефоны</translation>
 <translation id="9075717835386447447">Қоңырқай 1</translation>
-<translation id="8582968438435503394">Ұсыныстарды қалыптастыру және бұл функцияны жақсарту үшін беттің URL мекенжайы мен контенті Brave-ға жіберіледі. Шешіміңізді кез келген уақытта өзгерте аласыз. <ph name="LEARN_MORE"/>.</translation>
 <translation id="9078964945751709336">Қосымша ақпарат қажет</translation>
 <translation id="9080712759204168376">Тапсырыстың жиынтық мәліметтері</translation>
 <translation id="908365381820697818">Енді Gmail-дегі және басқа жерлердегі ақпаратты тауып, толтыра аласыз</translation>
 <translation id="9084304544887760521">Кез келген сайтта сіз бақылап жүрген тауарлар бағасы төмендегенде, <ph name="EMAIL"/> мекенжайына электрондық хаттар алыңыз.</translation>
 <translation id="9089260154716455634">Жұмыс істемейтін уақыт туралы саясат:</translation>
 <translation id="9090243919347147717">Тіркемелер</translation>
-<translation id="9090548458280093580">Тарихыңыздан жасанды интеллектінің көмегімен іздеңіз</translation>
 <translation id="9094424186948667194">Осы құрылғыдағы басқа қолданбалар мен қызметтерді пайдалану</translation>
 <translation id="9094544726794842788">"Ұнамайды" белгішесін бассаңыз, бұл нәтижелердің ұнамау себебін толықтай жазуға арналған үлгі ашылады</translation>
 <translation id="9094809883254050729">Келесі жолы автоматты түрде толтыруға болады. Карта шифрланып сақталады.</translation>
 <translation id="7650489975492745604"><ph name="SET_CHROME_AS_DEFAULT_BROWSER_FOCUSED_FRIENDLY_MATCH_TEXT"/>. iOS параметрлерінде Brave-ды жүйенің әдепкі браузері етіп орнату үшін Tab, кейін Enter пернесін басыңыз.</translation>
 <translation id="9101450247048146228">Камераны (<ph name="CAMERAS_COUNT"/>) пайдалану және жылжыту</translation>
 <translation id="9101630580131696064">1-науа</translation>
-<translation id="6373940988468425649"><ph name="SITE"/> әдетте ақпаратыңызды қорғау үшін шифрлауды қолданады. Осы жолы Brave <ph name="SITE"/> сайтына қосылуға әрекет еткенде, веб-сайт әдеттен тыс және қате тіркелгі деректерін жіберді. Бұл жағдай қаскүнем <ph name="SITE"/> болып көрінгісі келгенде немесе Wi-Fi кіру экраны байланысқа кедергі болғанда пайда болуы мүмкін. Ақпаратыңыз қауіпсіз күйде, себебі Brave ешқандай дерек алмасу болмай тұрып байланысты үзді.</translation>
 <translation id="9107199998619088551">Профиліңізді <ph name="MANAGER"/> басқарады</translation>
 <translation id="9107467864910557787">Браузеріңізді <ph name="MANAGER"/> басқарады</translation>
 <translation id="91108059142052966">Құпия контент көрініп тұрса, әкімші саясаты <ph name="APPLICATION_TITLE"/> веб-сайтына экранды көрсетпейді.</translation>
 <translation id="9114101423898634479">Белгілі жолаушы нөмірін қосу</translation>
 <translation id="9114524666733003316">Карта расталуда...</translation>
-<translation id="3582535072753734287">Бұл браузер компания немесе басқа ұйым арқылы басқарылмайды. Құрылғыдағы әрекет Brave браузерінен тыс басқарылуы мүмкін. <ph name="BEGIN_LINK"/>Толығырақ<ph name="END_LINK"/></translation>
 <translation id="2628864952962474930">"<ph name="HISTORY_CLUSTERS_SEARCH_FOCUSED_FRIENDLY_MATCH_TEXT"/>". Іздеуді жалғастырып, Brave тарихынан сәйкес сұрауларды көру үшін Tab, сосын Enter пернесін басыңыз.</translation>
 <translation id="9119042192571987207">Жүктеп салынды</translation>
 <translation id="9119764377203471454">Тіркемелер қосу мүмкін емес.</translation>
@@ -4743,7 +4791,6 @@
 <translation id="9168814207360376865">Сайттардың сізде сақталған төлеу әдістері бар-жоғын тексеруіне рұқсат ету</translation>
 <translation id="9169931577761441333">Негізі экранға <ph name="APP_NAME"/> қолданбасын енгізу</translation>
 <translation id="9170848237812810038">&amp;Болдырмау</translation>
-<translation id="9170906125144697215">Қолданбалар арасында ауыспай-ақ Pix-пен төлеңіз</translation>
 <translation id="9171296965991013597">Қолданба жабылсын ба?</translation>
 <translation id="9173282814238175921">Жалғыз құжат/жаңа парақ</translation>
 <translation id="9173995187295789444">Bluetooth құрылғыларын іздеуде...</translation>
@@ -4785,13 +4832,11 @@
 <translation id="931598121743515856">Сатып алу сомасы <ph name="CHECKOUT_AMOUNT_MINIMUM"/> сомасынан көп болуы керек.</translation>
 <translation id="933712198907837967">Diners Club</translation>
 <translation id="934634059306213385"><ph name="APP_NAME"/> қолданбасының Wi-Fi желілерін реттеуіне мүмкіндік беру керек пе?</translation>
-<translation id="7486559383537872796">Brave аккаунтыңызға кіре алмай қалуыңыз мүмкін. Brave құпия сөзді қазір өзгертуге кеңес береді. Сонан соң аккаунтқа кіру сұралады.</translation>
 <translation id="937885410143139026">Деректер әкімші консоліне жіберілді.</translation>
 <translation id="939736085109172342">Жаңа қалта</translation>
 <translation id="940524522703752213">Файлды <ph name="CLOUD_PROVIDER"/> қызметіне жүктеп салу <ph name="MINUTES"/> минуттан кейін басталады.</translation>
 <translation id="943185096918807504">Максималды сатып алу сомасы: <ph name="CHECKOUT_AMOUNT_MAXIMUM"/></translation>
 <translation id="944578681290094302">Төлеген кезде карталарда болатын бонустарды көрсетеді. <ph name="CARD_BENEFIT_HELP_LINK_BEGIN"/>Карта бонустары туралы толық ақпарат<ph name="CARD_BENEFIT_HELP_LINK_END"/></translation>
-<translation id="5858078029174489466">Бұл карта осы құрылғыда сақталған кезде, оны Brave-мен орындалатын сатып алу транзакцияларында автоматты түрде толтырыңыз</translation>
 <translation id="1283739678317676574"><ph name="CREATE_GOOGLE_SITE_FOCUSED_FRIENDLY_MATCH_TEXT"/>, Brave Sites-та жылдам жаңа сайт жасау үшін Tab, содан кейін Enter пернесін басыңыз.</translation>
 <translation id="949026252328034572"><ph name="MEMBER_COUNT"/> қатысушы "<ph name="GROUP_NAME"/>" қойындылар тобына қосылды.</translation>
 <translation id="949314938206378263">Осы сайтқа кіруді сұрадыңыз. Ата-анаңыз Family Link-те жауап бере алады.</translation>
@@ -4809,7 +4854,6 @@
 <translation id="961856697154696964">Браузер деректерін жою</translation>
 <translation id="961930410699694996">Бұл жолы локацияға рұқсат берілген.</translation>
 <translation id="962484866189421427">Бұл контент жалған қолданбалар орнатуы мүмкін, олар басқа біреудің атын жамылуы немесе сізді бақылау үшін пайдаланылатын деректерді жинауы мүмкін. <ph name="BEGIN_LINK"/>Бәрібір көрсету<ph name="END_LINK"/></translation>
-<translation id="776356972507701422">Аймағыңыздағы заңға байланысты Brave сізден әдепкі іздеу жүйесін таңдауды сұрайды. Бұл іздеу жүйелері аймағыңызда танымал және кездейсоқ ретпен көрсетілген.</translation>
 <translation id="963988220224168636">Redress Control Number нөмірін Google Wallet-ке қауіпсіз түрде қосу</translation>
 <translation id="964050462028070434">Құпия сөздер мен кіру кілттерін басқару…</translation>
 <translation id="964681140808832181">Иә, бас тартқым келеді</translation>
@@ -4818,7 +4862,6 @@
 <translation id="973788791897303708">Бұл қойындылар тобында орын жоқ</translation>
 <translation id="975560348586398090">{COUNT,plural, =0{Жоқ}=1{1 элемент}other{# элемент}}</translation>
 <translation id="976522784004777030">5 x 8 дюйм</translation>
-<translation id="3027500266970040515">Бұл карта Google Wallet-ке сақталса, Brave-дегі сатып алу транзакцияларында автоматты түрде толтырылады.</translation>
 <translation id="979107176848483472">Браузеріңіз бен профиліңізді <ph name="DOMAIN"/> басқарады</translation>
 <translation id="981121421437150478">Желіден тыс</translation>
 <translation id="98237783946365638">Жеке куәлікті Google Wallet-ке қауіпсіз сақтаңыз</translation>
@@ -4840,6 +4883,7 @@
     &lt;li&gt;"<ph name="SOFTWARE_NAME"/>" бағдарламалық құралын жойып не өшіріп көріңіз&lt;/li&gt;
     &lt;li&gt;Басқа желіге қосылып көріңіз&lt;/li&gt;
     &lt;/ul&gt;</translation>
+<translation id="380608508438735510">Brave аккаунтыңызда <ph name="BEGIN_LINK_GAA"/>Gemini тарихындағы<ph name="END_LINK_GAA"/> автоматты түрде шолу сияқты браузерді қолдану тарихының басқа да түрлері болуы мүмкін. Ол <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/> бетінде орналасқан.</translation>
 <translation id="994346157028146140">JIS B1</translation>
 <translation id="995755448277384931">IBAN нөмірін қосу</translation>
 <translation id="995782501881226248">YouTube</translation>

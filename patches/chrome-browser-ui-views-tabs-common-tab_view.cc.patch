@@ -1,0 +1,20 @@
+diff --git a/chrome/browser/ui/views/tabs/common/tab_view.cc b/chrome/browser/ui/views/tabs/common/tab_view.cc
+index 4ca301b87ed4379bc33ae5e06814dee826df6b95..3fedda8db097576ba08b33f179443fb7b8a84917 100644
+--- a/chrome/browser/ui/views/tabs/common/tab_view.cc
++++ b/chrome/browser/ui/views/tabs/common/tab_view.cc
+@@ -316,6 +316,7 @@ TabView::TabView(TabCollectionNode* collection_node)
+                                   this,
+                                   kGlowHoverAnimationDuration)
+                             : nullptr) {
++  MaybeInitTreeToggleButton();
+   tabs::TabInterface* tab = const_cast<tabs::TabInterface*>(GetTabInterface());
+   BrowserWindowInterface* browser_window = tab->GetBrowserWindowInterface();
+ 
+@@ -1292,6 +1293,7 @@ void TabView::UpdateBorder() {
+ }
+ 
+ void TabView::UpdateColors() {
++  UpdateTreeToggleButton();
+   UpdateContrastRatioValues();
+   if (auto* theme_provider = GetThemeProvider()) {
+     should_fill_background_tab_color_ = theme_provider->GetDisplayProperty(

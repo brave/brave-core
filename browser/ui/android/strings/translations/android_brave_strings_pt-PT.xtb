@@ -80,6 +80,7 @@
 <translation id="8982438328166986164">Apresenta sugestões de sites com base nos marcadores e no histórico de navegação.</translation>
 <translation id="924029461438529367">Mostrar sugestões de pesquisa</translation>
 <translation id="9148058034647219655">Sair</translation>
+<translation id="2139186145475833000">Adicionar ao ecrã inicial</translation>
 <translation id="7534079972563542000">Unstoppable Domains</translation>
 <translation id="6486983549008741930">Filtragem de conteúdos</translation>
 <translation id="2398817776566547893">Ative filtros personalizados que bloqueiam rastreadores e incómodos regionais e específicos de um idioma</translation>
@@ -221,6 +222,7 @@
 <translation id="6333347122924254968">Apresentar ícone das Recompensas Brave na barra de endereço</translation>
 <translation id="4393974575368329991">Barra de navegação inferior</translation>
 <translation id="1834226716203076292">Mostrar uma barra inferior para acesso rápido à página inicial, marcadores e pesquisa</translation>
+<translation id="4710427589850912983">Barra de ferramentas inferior</translation>
 <translation id="1422686363939271829">Esta configuração é desativada quando a posição da barra de endereços inferior está selecionada</translation>
 <translation id="6587448235155023666">As suas modificações terão efeito da próxima vez que reiniciar o Brave</translation>
 <translation id="8701563696941209024">Reiniciar agora</translation>
@@ -231,10 +233,11 @@
 <translation id="7198716519700700181">Bloqueie interrupções ao fazer streaming</translation>
 <translation id="7095369065154683007">Adira ao Projeto Web Discovery para ajudar a ampliar o índice e a melhorar os resultados de pesquisa. <ph name="LEARN_MORE_START"/>Saiba mais<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Logo do Brave</translation>
-<translation id="4767173360729868049">Ilustração de Ajude a Pesquisa Brave a crescer</translation>
-<translation id="8241918461631453498">Ilustração de bloqueio de interrupções</translation>
-<translation id="8213310572767907663">Ilustração de melhorar o Brave</translation>
 <translation id="2427917529469438577">Bloqueie interrupções incómodas nos seus websites de streaming favoritos.</translation>
+<translation id="4449306641116952869">Personalize o Brave ao seu gosto</translation>
+<translation id="6277590914988156928">Personalize o navegador ao seu gosto: tema, posição da barra de endereços, atalhos e muito mais.</translation>
+<translation id="7180865173735832675">Personalizar</translation>
+<translation id="4485415417734000333">Utilizar predefinições</translation>
 <translation id="7818938154803162778">Quero ajudar</translation>
 <translation id="5298784657468199167">Enviar relatórios de falha</translation>
 <translation id="6188781052835527980">Envie relatórios de diagnóstico anónimos em caso de falha ou congelamento.</translation>
@@ -397,9 +400,10 @@ Tem a certeza de que pretende continuar?</translation>
 <translation id="4546260624932151782">Mostrar favoritos</translation>
 <translation id="5313967007315987356">Adicionar site</translation>
 <translation id="1773147648972887693">Mostrar os visitados frequentemente</translation>
+<translation id="7241895942170201367">Prima sem soltar um ícone para alternar entre os seus favoritos e os sites visitados com frequência</translation>
 <translation id="7134741506051403308">Ocultar widget</translation>
 <translation id="1247759249260562308">Editar favorito em destaque</translation>
-<translation id="6387214885349500492">Fixar este favorito</translation>
+<translation id="7461924472993315131">Fixar</translation>
 <translation id="7462178177755090262">Tela de abertura</translation>
 <translation id="5365434987337264071">Última aba aberta</translation>
 <translation id="6019856124237323989">{HOURS, plural,
@@ -841,9 +845,6 @@ Se não aceitar este pedido, a VPN não voltará a ligar e a sua ligação à In
 <translation id="4305817255990598646">Mudar</translation>
 <translation id="4804818685124855865">Desligar</translation>
 <translation id="8009571545960303544">A sua assinatura é necessária</translation>
-<translation id="3484981968509595506">Uma DApp requer a sua chave de encriptação pública</translation>
-<translation id="2300240008330189182"><ph name="URL"/> está a solicitar a chave de encriptação pública da sua carteira. Se autorizar o fornecimento dessa chave, o site poderá escrever mensagens encriptadas para si.</translation>
-<translation id="3340247553212049934">Providenciar</translation>
 <translation id="1982257600591932657">Nome da rede</translation>
 <translation id="5052727830821470769">URL da rede</translation>
 <translation id="4822132585477111396">ID da Chain</translation>
@@ -851,9 +852,6 @@ Se não aceitar este pedido, a VPN não voltará a ligar e a sua ligação à In
 <translation id="7982789257301363584">Rede</translation>
 <translation id="6936860995365507185">Isto permite utilizar esta rede na Carteira Brave. <ph name="CLICK_START"/>Saber mais<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">Permitir que este site adicione uma rede?</translation>
-<translation id="4857321293515555666">Este DApp deseja ler esta mensagem para concluir sua solicitação.</translation>
-<translation id="714506544401754321">Descodificar mensagem</translation>
-<translation id="5039804452771397117">Permitir</translation>
 <translation id="3378339846292573874">Adicionar token sugerido</translation>
 <translation id="2322227405137827074">Gostaria de importar este token?</translation>
 <translation id="1324417023773393937">Navegador Brave</translation>

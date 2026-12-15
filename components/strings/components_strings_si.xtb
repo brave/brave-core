@@ -1,9 +1,9 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="si">
-<translation id="1003222766972176318">සිහිකැඳවීම: සුරැකි දීමනාව ලබා ගත හැකිය</translation>
 <translation id="1008557486741366299">දැන් නොවේ</translation>
 <translation id="100957008357583611">ඔබේ ස්ථානය භාවිත කරන්නද?</translation>
+<translation id="4219442846556500284">ඔබේ Brave ගිණුමේ <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/> හි ඔබේ <ph name="BEGIN_LINK_GAA"/>Gemini ඉතිහාසය<ph name="END_LINK_GAA"/> වැනි වෙනත් ආකාරයේ බ්‍රවුස් කිරීමේ ඉතිහාසයක් තිබිය හැක</translation>
 <translation id="1010200102790553230">පිටුව පසුව පූරණ කරන්න</translation>
 <translation id="1010225406377140704">නව සබැඳියක් ඉල්ලා සිටීමට යවන්නා අමතන්න</translation>
 <translation id="1011206368273183593">ගොනු සූදානම් කරමින්</translation>
@@ -11,6 +11,7 @@
 <translation id="1015730422737071372">අමතර විස්තර සපයන්න</translation>
 <translation id="1016671033299705843">රියදුරු බලපත්‍රය සුරක්ෂිතව එක් කරන්න</translation>
 <translation id="1019413721762100891">අක්‍රිය</translation>
+<translation id="3898257577441589237">මෙම ගැටලුව සිදු වන්නේ ඔබ හෝ වෙනත් කෙනෙක් ඔබේ උපාංගය මත ස්ථාපන කර ඇති සහතිකයක් හේතුවෙනි. එම සහතිකය ජාල නිරීක්‍ෂණ කිරීමටත් අතුරු ඇරීමටත් භාවිත වන බවට දන්නා අතර, Brave විසින් විශ්වාස නොකෙරේ. පාසල් හෝ සමාගම් ජාලයක් මත වැනි නිරීක්‍ෂණ කිරීම සඳහා යම් නීත්‍යානුකූල සංදර්භ පවතින අතරතුර, ඔබට එය නැවැත්විය නොහැකි නමුත් ඔබ එය සිදු වන බවට දැන සිටීම ගැන Brave කැමති වෙයි. වෙබයට ප්‍රවේශ වන ඕනෑම බ්‍රවුසරයක් හෝ යෙදුමක් තුළ නිරීක්‍ෂණය සිදු විය හැක.</translation>
 <translation id="1024111578869940408">ප්‍රහාරකයින් සමහර විට වෙබ් ලිපිනයට බැලීමට අපහසු වෙනස් කිරීම් සිදු කිරීමෙන් අඩවි අනුකරණය කරයි.</translation>
 <translation id="102916930470544692">මුරයතුර</translation>
 <translation id="1030706264415084469"><ph name="URL"/> හට ඔබේ උපාංගය මත විශාල දත්ත ස්ථිරව ගබඩා කිරීමට අවශ්‍යයි</translation>
@@ -52,6 +53,7 @@
 <translation id="1080116354587839789">පළලට ගැළපෙන</translation>
 <translation id="1081061862829655580">Tray 19</translation>
 <translation id="1082026381988252344">ඔබේ බෙදා ගත් පටිත්තෙහි අන්තර්ගතය අනුචලනය කර විශාලනය කරන්න</translation>
+<translation id="1083351079082239441">ඔබ වෙනුවෙන් බ්‍රවුස් කරන අතරතුර Gemini සම්පූර්ණ කළ ප්‍රධාන ක්‍රියා බලන්න</translation>
 <translation id="108859316315249327">නැවත උත්සාහ කරන්න</translation>
 <translation id="1089439967362294234">මුරපදය වෙනස් කරන්න</translation>
 <translation id="1090629319939036170">VR මෙනුව</translation>
@@ -95,7 +97,6 @@
 <translation id="1165174597379888365">පිටුවට පිවිසේ</translation>
 <translation id="7108524493226474140">{COUNT,plural, =0{කිසිත් නැත}=1{1 අඩවියකින් (ඔබ ඔබේ Brave ගිණුමට පුරනය වී සිටිනු ඇත)}one{අඩවි #කින් (ඔබ ඔබේ Brave ගිණුමට පුරනය වී සිටිනු ඇත)}other{අඩවි #කින් (ඔබ ඔබේ Brave ගිණුමට පුරනය වී සිටිනු ඇත)}}</translation>
 <translation id="1167877250265821930"><ph name="LANGUAGE"/> බාගැනීමට අසමත් විය</translation>
-<translation id="1171306609584863516"><ph name="IDP_ORIGIN"/> මඟින් සත්‍යාපනය කරන ලදි</translation>
 <translation id="1174644974616730562">ලියුම් කවරය චීන #1</translation>
 <translation id="1174723505405632867">ඔබට <ph name="EMBEDDED_URL"/> හට <ph name="TOP_LEVEL_URL"/> මත කුකී සහ අඩවි දත්ත භාවිත කිරීමට ඉඩ දීමට අවශ්‍යද?
 
@@ -117,6 +118,7 @@
 <translation id="1195558154361252544">ඔබ අවසර දෙන ඒවා හැර සියලුම වෙබ් අඩවි සඳහා දැනුම්දීම් ස්වයංක්‍රීයව අවහිර කෙරෙති</translation>
 <translation id="1197088940767939838">තැඹිලි</translation>
 <translation id="1198412233443148072"><ph name="MEMBER_FIRST_NAME"/> “<ph name="WEBSITE_TITLE"/>” පටිත්ත ඉවත් කරන ලදි</translation>
+<translation id="119944043368869598">සියල්ල පිරිසිදු කරන්න</translation>
 <translation id="1201402288615127009">ඊළඟ</translation>
 <translation id="1201895884277373915">මෙම අඩවියෙන් තවත්</translation>
 <translation id="1204184165594298176">{0,plural, =1{ගොනුව පිටපත් කිරීම අවහිර කර ඇත}one{ගොනු <ph name="FILE_COUNT"/>ක් පිටපත් කිරීම අවහිර කර ඇත}other{ගොනු <ph name="FILE_COUNT"/>ක් පිටපත් කිරීම අවහිර කර ඇත}}</translation>
@@ -149,7 +151,6 @@
 <translation id="1247030632403369975">ඇලුමිනියම්</translation>
 <translation id="1249643768796040660">මෙම තතු ඉවත් කරන්න</translation>
 <translation id="1253846494229886276">තිර රුව සුරැකෙමින්</translation>
-<translation id="1253921432148366685"><ph name="TYPE_1"/>, <ph name="TYPE_2"/> (සමමුහුර්තයි)</translation>
 <translation id="1255931290436977164">ගමන් බලපත්‍රය</translation>
 <translation id="1256368399071562588">&lt;p&gt;ඔබ වෙබ් අඩවියකට පිවිසීමට උත්සාහ කරන විට එය විවෘත නොවේ නම්, පළමුව මෙම දෝෂාවේක්ෂණ පියවර සමඟින් දෝෂය නිරාකරණය කිරීමට උත්සාහ කරන්න:&lt;/p&gt;
     &lt;ol&gt;
@@ -212,6 +213,7 @@
 <translation id="1353546633704510580">තෝරාගත් කලාපය</translation>
 <translation id="1357195169723583938">මෑතදී උපාංගය භාවිත කර ඇත්තේ කවුද, කවදාද</translation>
 <translation id="1358187717814494928">පත්‍රය තනන්න</translation>
+<translation id="5035989418943891979">Brave හි ඔබේ සෙවීම් යන්ත්‍රය</translation>
 <translation id="1361528602584216624">Pix R$ <ph name="TRANSACTION_LIMIT"/> සඳහා සීමාව</translation>
 <translation id="1363015776076529485">සම්පූර්ණ උසින් විවෘත කර ඇති ගෙවීම සමග ඉදිරියට යාමට තෝරා ගත හැකි ගෙවීම් ක්‍රම තිබේ.</translation>
 <translation id="1363028406613469049">ඛණ්ඩය</translation>
@@ -236,6 +238,7 @@
 <translation id="3057197202055415269">ඔබ පිවිසීමට උත්සාහ කළ වෙබ් අඩවියට ප්‍රහාරකයින් විසින් මෘදුකාංග ස්ථාපනය කිරීමට හෝ ඔබේ මුරපද, දුරකථනය, හෝ ණය කාඩ්පත් අංක වැනි දේවල් හෙළි කර ගැනීමට ඔබව රැවටිය හැක. සුරක්ෂිතව ආපසු යාමට Brave දැඩි ලෙස නිර්දේශ කරයි. <ph name="BEGIN_LEARN_MORE_LINK"/>මෙම අනතුරු ඇඟවීම ගැන තව දැන ගන්න<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="1397342126322860141">Google Wallet වෙත ID කාඩ්පත ආරක්ෂිතව එක් කරන්න</translation>
 <translation id="1398743098754840707">පටිත්ත විවෘතව තිබුණත්, ඔබ මෙහි එක් කරන වෙබ් අඩවි ප්‍රතිචාර සඳහා යොමු කරනු නොලැබේ. ඔබ එක් කරන අඩවියක් දැනට පොටක භාවිත කරන්නේ නම්, පොට එය යොමු කිරීම නැවැත්වීමට මිනිත්තු 30ක් දක්වා ගත විය හැක.</translation>
+<translation id="1403359480263156644">කාඩ්පත් හිමියාගේ නම යාවත්කාලීන කරන ලදි</translation>
 <translation id="1405567553485452995">ලා කොළ</translation>
 <translation id="1406370515365284486">ඔබේ ගෙවීමේ ක්‍රම තවමත් සුරැකෙනු ඇත</translation>
 <translation id="1406500794671479665">තහවුරු කෙරෙමින්...</translation>
@@ -453,6 +456,7 @@
 <translation id="1746531169546376413">අංශක 0</translation>
 <translation id="1747777564644667857">ගුවන් ගමන</translation>
 <translation id="1748225549612934682">ලිවීමේ උදවු ලබා ගැනීමට ඔබේ පෙළ කෙටි කරන්න</translation>
+<translation id="1748985883817578907"><ph name="FULL_NAME"/> - <ph name="EMAIL"/></translation>
 <translation id="1752021286346845558">තැපැල් පෙට්ටිය 8</translation>
 <translation id="1753706481035618306">පිටු අංකය</translation>
 <translation id="1756026472674246267">සබැඳිය නව පටිත්තක විවෘත කරන්න</translation>
@@ -537,6 +541,7 @@
 <translation id="1913037223029790376">මෙම අතථ්‍ය කාඩ්පත සඳහා CVC භාවිත කරන්න</translation>
 <translation id="191374271204266022">JSON ලෙස පිටපත් කරන්න</translation>
 <translation id="1914326953223720820">සේවාව දිගහරින්න</translation>
+<translation id="1915335901851260370">මේ මොහොතේ කාඩ්පත් හිමිකරුගේ නම සුරැකිය නොහැක</translation>
 <translation id="1919367280705858090">නිශ්චිත දෝෂ පණිවිඩයක් සමඟ උදවු ලබා ගන්න</translation>
 <translation id="1919526244108283799">මිමි 400 x 600</translation>
 <translation id="192020519938775529">{COUNT,plural, =0{කිසිවක් නැත}=1{1 අඩවියක්}one{අඩවි #ක්}other{අඩවි #ක්}}</translation>
@@ -554,6 +559,7 @@
 <translation id="1940441167050915935">සුරැකි සුරැකුම් කේත මකන්නද?</translation>
 <translation id="1940937679128415504">අද රාත්‍රියේ අවට අවන්හල්වල වෙන් නොකළ මේස තිබේ ද?</translation>
 <translation id="194174710521904357">ඔබ තාවකාලිකව මෙම අඩවියට තෙවන පාර්ශ්ව කුකීස් භාවිතා කිරීමට ඉඩ දී ඇති අතර, එයින් අදහස් වන්නේ අඩු බ්‍රවුස් කිරීමේ ආරක්ෂාවක් ඇති නමුත් අඩවි විශේෂාංග බලාපොරොත්තු වූ පරිදි ක්‍රියා කිරීමට වැඩි ඉඩක් ඇති බවයි.</translation>
+<translation id="8515152881111950319">ඔබට ඔබේ සංවිධානයේ ගිණුමට ප්‍රවේශය අහිමි වීමට හෝ අනන්‍යතා සොරකමක් අත්විඳීමට සිදු විය හැකිය. දැන් ඔබේ මුරපදය වෙනස් කිරීම සඳහා Brave නිර්දේශ කරයි.</translation>
 <translation id="1946849748901605102">අඟ 12 x 15</translation>
 <translation id="1947454675006758438">ඉහළ දකුණ ස්ටේපල් කරන්න</translation>
 <translation id="1954847915560574887">A3x3</translation>
@@ -574,10 +580,10 @@
 <translation id="1978555033938440688">නිත්‍ය මෘදුකාංග අනුවාදය</translation>
 <translation id="1979156660928743046">මාධ්‍ය තොරතුරු</translation>
 <translation id="1980625250417123895">මා සමග සාමූහිකව සාකච්ඡා කරන්න</translation>
-<translation id="8152900367508796729">ඔබේ සෙවීම්, හොඳම ගැළපීම් සහ ඒවායේ පිටු අන්තර්ගතය Brave වෙත යවනු ලැබේ. AI වැඩි දියුණු කිරීම සඳහා මානව සමාලෝචකයින් විසින් එය භාවිතා නොකරනු ඇත. ඔබේ සංවිධානය ඕනෑම අවස්ථාවක දී මෙම සැකසීම් වෙනස් කළ හැක.</translation>
 <translation id="1988881251331415125">අක්ෂර වින්‍යාසය නිවැරදි නම්, <ph name="BEGIN_LINK"/>සබැඳුම් හැකියා දෝෂ නිර්ණ ධාවනය කිරීම උත්සාහ කරන්න<ph name="END_LINK"/>.</translation>
 <translation id="1991370806334788445">තෙවන-පාර්ශ්ව කුකි වලට ඉඩ දීමට උත්සාහ කරන්න, එයින් අදහස් කරන්නේ බ්‍රවුස් කිරීමේ ආරක්ෂාව අඩු නමුත් වෙබ් අඩවි විශේෂාංග අපේක්ෂා කළ පරිදි ක්‍රියා කිරීමට වැඩි ඉඩක් ඇති බවයි.</translation>
 <translation id="1992331125980284532">JIS B3</translation>
+<translation id="1996557034791506430">අවසරය ඉවත් කරන්න ද?</translation>
 <translation id="1997484222658892567"><ph name="URL"/> හට විශාල දත්ත ඔබේ ස්ථානීය පරිගණකයේ ස්ථිරව ගබඩා කිරීමට අවශ්‍යයි</translation>
 <translation id="1997774360448418989">කඩදාසි (සැහැල්ලු)</translation>
 <translation id="2001146170449793414">{COUNT,plural, =1{සහ තව 1}one{සහ තව #}other{සහ තව #}}</translation>
@@ -610,10 +616,10 @@
 <translation id="2048261947532620704">පිටුව පරිවර්තනය කරමින්</translation>
 <translation id="2055016614992422886">සංවාදය</translation>
 <translation id="2057654338925604102">වාහක වසම</translation>
+<translation id="4272901805803707638">ඔබට Brave හි සැකසීම් තුළ ඕනෑම වේලාවක ඔබේ සෙවීම් යන්ත්‍රය වෙනස් කළ හැක. ඔබ ඔබේ කැමති සෙවීම් යන්ත්‍රය නොදකින්නේ නම්, ඔබට ඔවුන්ගේ අඩවියෙන් සෙවීමක් සිදු කළ හැක. ඔබ එය Brave සැකසීම් තුළ මෑතක දී පිවිසි සෙවීම් යන්ත්‍රයක් ලෙස ලැයිස්තුගත කර ඇති බව දකිනු ඇති අතර, ඔබට එය ඔබේ පෙරනිමිය බවට පත් කළ හැක.</translation>
 <translation id="2059166748188874810">නගර සභාව</translation>
 <translation id="2059202684901022309">අඟ 22 x 34</translation>
 <translation id="2063929825539050431">මෙම පිටුව ඉක්මනින් වෙනත් උපාංගයකට යැවීමට, ලිපින තීරුව ස්පර්ශ කර අල්ලාගෙන සිටින්න</translation>
-<translation id="2064691555167957331">{COUNT,plural, =1{යෝජනා 1}one{යෝජනා #}other{යෝජනා #}}</translation>
 <translation id="2066969741541525119">ඉදිරි අඩවිය ඔබේ සංවිධානය විසින් අවහිර කර ඇත</translation>
 <translation id="2071156619270205202">මෙම කාඩ්පත අතථ්‍ය කාඩ්පත් අංකයකට සුදුසුකම් නොලබයි.</translation>
 <translation id="2071852865256799872">ඔබේ බ්‍රවුසර කළමනා කරනු ලබන්නේ ඔබේ සංවිධානය විසිනි, ඔබේ පැතිකඩ කළමනා කරනු ලබන්නේ <ph name="PROFILE_DOMAIN"/> විසිනි</translation>
@@ -642,7 +648,6 @@
 <translation id="2102134110707549001">ප්‍රබල මුරපදයක් යෝජනා කරන්න…</translation>
 <translation id="2102495993840063010">Android යෙදුම්</translation>
 <translation id="2103210856015238101">ස්පර්ශ කිරීමෙන් පිරවිය හැකි විශ්වාස කාඩ්පත් සම්පූර්ණ උසින් විවෘත කර ඇත.</translation>
-<translation id="2104739941682874393">ඉහළ නැංවූ ස්වයං පිරවුම මඟින් පෝරම වඩා හොඳින් වටහා ගන්නා අතර ඒවා ඔබට වේගයෙන් ස්වයංව පිරවිය හැක</translation>
 <translation id="2105237910269166838">මෙම පිටුව ගැන විමසන්න</translation>
 <translation id="2107021941795971877">මුද්‍රණ සහය</translation>
 <translation id="2108755909498034140">ඔබේ පරිගණකය යළි අරඹන්න</translation>
@@ -654,6 +659,7 @@
 <translation id="2118132148597630479">ලියුම් කවරය C5</translation>
 <translation id="2119505898009119320">නිකුත් කරනු ලැබුවේ: <ph name="ORGANIZATION"/> [<ph name="JURISDICTION"/>]</translation>
 <translation id="2119867082804433120">පහළ දකුණට අනින්න</translation>
+<translation id="7981967357122559040">Brave බ්‍රව්සර් ක්ලවුඩ් කළමනාකරණය අබල කර ඇති නිසා මෙය නොසලකා හරින ලදි.</translation>
 <translation id="2122214041802369259">මිල ඉහළයි</translation>
 <translation id="2122719317867821810">මෙම ප්‍රතිපත්තිය අපේක්ෂිත පරිදි ක්‍රියාත්මක වන නමුත් ගැටුම්කාරී අගයක් වෙනත් තැනක සකසා ඇති අතර එය මෙම ප්‍රතිපත්තියෙන් අබිබවා යයි.</translation>
 <translation id="2124081665399116863">Google Wallet තුළ වාහනය යාවත්කාලීන කරන්න</translation>
@@ -683,6 +689,7 @@
 <translation id="2155260325161282517">අඟ 5 x 7</translation>
 <translation id="8044375818484186220">ඔබට Brave නිෂ්පාදන හරහා සුරැකි ලිපින භාවිතා කළ හැක. මෙය ඔබේ පවතින රැකියා ලිපිනය වෙනස් නොකරයි. එය ඔබේ Brave ගිණුමේ, <ph name="ACCOUNT"/> සුරැකෙනු ඇත.</translation>
 <translation id="2157640075051554492">මිල නිරීක්ෂණ දැනුම්දීම්</translation>
+<translation id="2158964559178498011">ස්වයං පිරවුම තවත් ස්ථානවල ක්‍රියා කරයි — තොරතුරු සොයා ගැනීමට සහ පිරවීමට Ctrl දෙවරක් ඔබන්න.</translation>
 <translation id="2161656808144014275">පාඨය</translation>
 <translation id="2162435186600002085">ප්‍රාථමික ශීර්ෂක ලාංඡනය</translation>
 <translation id="2162535140284745414">AI සමග බ්‍රවුස් කිරීමට නව ක්‍රම සොයා ගැනීමට ඔබට උදවු කළ හැකි තත්‍ය කාලීන යෝජනා ලබා ගන්න.</translation>
@@ -706,7 +713,6 @@
 <translation id="2188375229972301266">පහළට ඇනීම් බොහොමයක්</translation>
 <translation id="218940509700321686">කොමාවෙන් වෙන් කළ අගයන්</translation>
 <translation id="2190094353033916816">මෙම ප්‍රතිපත්තියට යන්ත්‍ර සහ පරිශීලක මට්ටම්වල යෙදෙන විවිධ අගයන් ඇත. ප්‍රතිපත්තිය අපේක්ෂිත පරිදි ක්‍රියා කරයි.</translation>
-<translation id="219061769324072544">ණය,කාඩ්පත,හර</translation>
 <translation id="2191980191135734720">මීළඟ පියවරේ දී, සාමාන්‍යයෙන් ඔබේ ඇඟිලි සලකුණ භාවිතයෙන් ඔබේ තිරය අගුළු හරින්න. ඔබට <ph name="LINK_TEXT"/> ද කළ හැක.</translation>
 <translation id="2194856509914051091">සලකා බැලිය යුතු කරුණු</translation>
 <translation id="2195729137168608510">ඊමේල් ආරක්ෂාව</translation>
@@ -739,6 +745,7 @@
 <translation id="2236949375853147973">මගේ ක්‍රියාකාරකම්</translation>
 <translation id="2239100178324503013">දැන් යවන්න</translation>
 <translation id="223921069122391343">ඔබේ සුරකින ලද දීමනාව, ස්වයං පිරවුම භාවිතයෙන් ගෙවා පිටවීමේදී ලබා ගත හැකි වනු ඇත. <ph name="BEGIN_LINK"/>නියම සහ කොන්දේසි බලන්න<ph name="END_LINK"/></translation>
+<translation id="2241152885794021133">google.com වෙතින් වරන්න</translation>
 <translation id="224130779555573777">සහන අංකය එක් කරන්න</translation>
 <translation id="2241693394036365668">ගොනුව බාගෙන ඇත</translation>
 <translation id="2242389809734574253">IBAN සුරැකීම වසා ඇත.</translation>
@@ -790,6 +797,7 @@
 <translation id="2318594867107319532">අවසන් ප්‍රතිපත්ති වේලා මුද්‍රාව:</translation>
 <translation id="2321291402658100099">තොරතුරු කළමනාකරණය කරන්න</translation>
 <translation id="2322254345061973671">{COUNT,plural, =1{1 කවුළුවක්}one{කවුළු # ක්}other{කවුළු # ක්}}</translation>
+<translation id="8100082401435090746">මෙම කාඩ්පත Google Pay සමග භාවිතා කිරීමට සුරකින විට Brave හි සිදු කරන ලද මිල දී ගැනීම් සඳහා ස්වයංව පුරවන්න</translation>
 <translation id="2325722389016720813">ස්වයං සම්පූර්ණ කිරීම් සඳහා ඉහළ හෝ පහළ ඊතලය ඔබන්න. ස්වයං සම්පූර්ණ කිරීමට ටයිප් කරන්න.</translation>
 <translation id="2326283484705860548">දැන් ඔබට Google Wallet වෙතින් තවත් තතු ස්වයංව පිරවිය හැක</translation>
 <translation id="2326747055382936979">වැඩිදියුණු කළ ස්වයංක්‍රීය පිරවීම කළමනාකරණය කරන්න</translation>
@@ -805,12 +813,14 @@
 <translation id="2348509731468399833">මිල හඹා යෑම නතර විය.</translation>
 <translation id="2348836501965732644">ඔබේ තොරතුරු කළමනාකරණය කරන්න හෝ සැකසීම් තුළ මෙම යෝජනා ක්‍රියාවිරහිත කරන්න</translation>
 <translation id="2350796302381711542"><ph name="REPLACED_HANDLER_TITLE"/> වෙනුවට සියලු <ph name="PROTOCOL"/> සබැඳි විවෘත කිරීමට <ph name="HANDLER_HOSTNAME"/>ට ඉඩ දෙන්නද?</translation>
+<translation id="6484547507342500969">මෙම සේවාදායකයට එය <ph name="DOMAIN"/> බව ඔප්පු කිරීමට නොහැකි වූයේ එය Brave හෝ වෙබ් ගමනාගමන සංකේතනය සඳහා ඔබේ පද්ධති වින්‍යාසය මගින් විශ්වාස නොකරන ආරක්ෂක සහතිකයක් භාවිතා කරන බැවිනි. මෙය වැරදි වින්‍යාස කිරීමක් හෝ ප්‍රහාරකයෙකු ඔබේ සබැඳුමට බාධා කිරීමක් නිසා විය හැක.</translation>
 <translation id="2353297238722298836">කැමරාව සහ මයික්‍රෆෝනයට ඉඩ දෙන ලදී</translation>
 <translation id="2354001756790975382">වෙනත් පිටු සලකුණු</translation>
 <translation id="2355395290879513365">ප්‍රහාරකයන්ට ඔබ මෙම වෙබ් අඩවියේදී සොයන රූප දැක ඒවා විකරණය කිරීමෙන් ඔබව රැවටීමට හැකි වනු ඇත.</translation>
 <translation id="2356941001189392209">ඔබ පිවිසෙන පිටුවල URL ලිපිනවල සීමිත ලැයිස්තුවක් ලෙගසි තාක්ෂණ සිදුවීම් සිදු වේ</translation>
 <translation id="2357312461142072202">{NUM_TABS,plural, =1{1 පටිත්තක් බෙදා ගනු ඇත}one{පටිති {NUM_TABS}ක් බෙදා ගනු ඇත}other{පටිති {NUM_TABS}ක් බෙදා ගනු ඇත}}</translation>
 <translation id="2357481397660644965">ඔබගේ උපාංගය <ph name="DEVICE_MANAGER"/> විසින් කළමනාකරණය කරන අතර ඔබගේ ගිණුම <ph name="ACCOUNT_MANAGER"/> විසින් කළමනාකරණය කෙරේ.</translation>
+<translation id="3873386935291974050">මෙම පටිත්තෙහි ඔබේ Brave AI සෙවීම් පිළිතුර බලන්න</translation>
 <translation id="2359629602545592467">බහුවිධ</translation>
 <translation id="2359808026110333948">කරගෙන යන්න</translation>
 <translation id="236000571258713023">වාහන</translation>
@@ -822,9 +832,9 @@
 <translation id="2367025302166767427">ඔබේ තතු පිරවීමේ ගැටලුවකි</translation>
 <translation id="2367567093518048410">මට්ටම</translation>
 <translation id="2370368710215137370">ගොනු උඩුගත කිරීම</translation>
-<translation id="2370739752330685659">පසුව විය හැකිය</translation>
 <translation id="2371084566192454134">පටිති සහ පටිති සමූහ</translation>
 <translation id="237379235388498999">වීඩියෝව OneDrive වෙත සුරකින ලදි</translation>
+<translation id="776356972507701422">ඔබේ කලාපයේ නීතියක් මත පදනම්ව, ඔබේ පෙරනිමි සෙවීම් යන්ත්‍රය තෝරා ගැනීමට Brave ඔබෙන් අසයි. මෙම සෙවීම් යන්ත්‍ර ඔබේ කලාපයේ ජනප්‍රිය වන අතර ඒවා අහඹු අනුපිළිවෙලින් පෙන්වනු ලැබේ.</translation>
 <translation id="2378084239755710604">කාඩ්පත සුරැකීම වසා ඇත.</translation>
 <translation id="2380886658946992094">Legal</translation>
 <translation id="5475992123321966556">Brave සැකසීම් තුළ ඔබගේ ප්‍රවේශ්‍යතා මෙවලම් පුද්ගලිකකරණය කරන්න</translation>
@@ -836,6 +846,7 @@
 <translation id="239429038616798445">මෙම නැව්ගත කිරීමේ ක්‍රමය ලබා ගත නොහැකිය. වෙනත් ක්‍රමයක් උත්සාහ කරන්න.</translation>
 <translation id="2396249848217231973">මැකීම &amp;පසුගමනය කරන්න</translation>
 <translation id="4124760202519850347">මෙම IBAN ඔබේ Brave ගිණුමේ සුරකින බැවින් ඔබට එය Brave සේවා හරහා භාවිත කළ හැක.</translation>
+<translation id="336808635693308470">Brave ගෙවීම් ක්‍රම සංස්කරණය කිරීමට උත්සාහ කරයි.</translation>
 <translation id="2400263725572336749">ගමන් බලපත්‍රය එක් කරන්න</translation>
 <translation id="2400271059665846158">Google Wallet තුළ ඔබේ විශ්වාස කාඩ්පත් කළමනාකරණය කරන්න</translation>
 <translation id="2400600116338235695">අනුක්‍රමික තොටවල් වෙත සම්බන්ධ වීමට ඉල්ලිය හැකිය</translation>
@@ -853,6 +864,12 @@
 <translation id="4819123264415400027">මෙම කාඩ්පත ඔබේ Brave ගිණුමේ සුරැකිය නොහැකි විය. එය වෙනුවට මෙම උපාංගයෙහි Brave වෙත සුරැකී ඇත.</translation>
 <translation id="2438874542388153331">දකුණට සිවු වරක් අනින්න</translation>
 <translation id="2442033148418774391">වඩාත් දක්ෂ ස්වයං පිරවුම, පෞද්ගලිකව තබා ඇති දැනුම්දීම වසා ඇත</translation>
+<translation id="8517215617486022589">Brave පහත දේ <ph name="BEGIN_EMPHASIS"/>නොසුරකිනු ඇත<ph name="END_EMPHASIS"/>:
+          <ph name="BEGIN_LIST"/>
+            <ph name="LIST_ITEM"/>ඔබේ බ්‍රවුස් කිරීමේ ඉතිහාසය
+            <ph name="LIST_ITEM"/>කුකී සහ අඩවි දත්ත
+            <ph name="LIST_ITEM"/>පෝරම තුළ ඇතුළු කළ තොරතුරු
+          <ph name="END_LIST"/></translation>
 <translation id="2448295565072560657">ඔබ පුරා සිටින අතරතුර මෙම උපාංගයට පර්යන්ත උපාංග අමුණා ඇත</translation>
 <translation id="2450019289047528273">Google Wallet වෙතින් ගෙවීම් ක්‍රම සහ අනෙකුත් තතු</translation>
 <translation id="2451201933352935301"><ph name="URL"/> හට ඔබේ සියලු සංදර්ශකවල කවුළු කළමනාකරණය කිරීමට අවශ්‍යයි</translation>
@@ -892,6 +909,7 @@
 <translation id="2498091847651709837">නව කාඩ්පත ස්කෑන් කරන්න</translation>
 <translation id="2501270939904835585">ලේබල් (සැටින්)</translation>
 <translation id="2501278716633472235">ආපසු යන්න</translation>
+<translation id="250307989715832083">අත්සන එක් කරන්න</translation>
 <translation id="250346157641628208">කඩදාසි (ඉන්ක්ජෙට්)</translation>
 <translation id="2505063700931618106">කාඩ්පත් තතු සුරකින ලදි</translation>
 <translation id="2505268675989099013">ගිණුම ආරක්‍ෂා කරන්න</translation>
@@ -912,6 +930,7 @@
 <translation id="2530042584066815841">මූසික අගුල සහ භාවිතය</translation>
 <translation id="2535659140340599600">{COUNT,plural, =1{සහ තව 1 ක්}one{සහ තව #ක්}other{සහ තව #ක්}}</translation>
 <translation id="2536110899380797252">ලිපිනය එක් කරන්න</translation>
+<translation id="2536852576044236667">පෙර පිටත දසුන</translation>
 <translation id="3140033400151786080">මෙම උපාංගය භාවිත කරන වෙනත් අය ඔබේ ක්‍රියාකාරකම් නොදකිනු ඇති බැවින්, ඔබට වඩාත් පෞද්ගලිකව බ්‍රවුස් කළ හැක. මෙය ඔබ පිවිසෙන වෙබ් අඩවි සහ Brave ඇතුළු ඔවුන් භාවිතා කරන සේවාවන් මගින් දත්ත රැස් කරන ආකාරය වෙනස් නොකරනු ඇත. බාගැනීම් සහ පිටුසන් සුරැකෙනු ඇත.</translation>
 <translation id="775913688704272900">ඔබේ අනෙකුත් උපාංගවලින් ඔබේ ඉතිහාසය ලබා ගැනීමට, ඒ ඔබ බව සත්‍යාපනය කරන්න. ඔබට සැකසීම් තුළ ඕනෑම වේලාවකට සමමුහූර්ත කිරීම නැවැත්විය හැක. Brave ඔබේ ඉතිහාසය මත පදනම්ව සෙවීම් සහ අනෙකුත් සේවාවන් පුද්ගලායනය කිරීමට ඉඩ ඇත.</translation>
 <translation id="2543236854123609690"><ph name="ORIGIN"/> – පූර්ණ තිරයෙන් පිටවීමට, |<ph name="ACCELERATOR"/>| ඔබා සිටින්න</translation>
@@ -949,8 +968,8 @@
 <translation id="2593272815202181319">Monospace</translation>
 <translation id="2594318783181750337">වේගවත් වෙබ් දසුන:</translation>
 <translation id="2595719060046994702">මෙම උපාංගය සහ ගිණුම සමාගමක් හෝ වෙනත් සංවිධානයක් විසින් කළමනා නොකෙරෙති.</translation>
+<translation id="6326805297893828864">ආරක්ෂිත සම්බන්ධතාවක් ස්ථාපනය කිරීමට, ඔබගේ ඔරලෝසුව නිවැරදිව සකස් කරගැනීමට අවශ්‍යය. මෙයට හේතුව වෙබ් අඩවි ඔවුන්ව හඳුනාගැනීමට භාවිතා කරන සහතිකපත්‍ර වලංගු වන්නේ යම්කිසි කාලයක් සඳහා පමණි. ඔබගේ උපාංගයේ ඔරලෝසුව වැරදි විට, Brave වලට මෙම සහතික සත්‍යාපනය කිරීම කළ නොහැක.</translation>
 <translation id="2597378329261239068">මෙම ලේඛනයේ රහස්වචනය ආරක්ෂා කර තිබේ. කරුණාකර රහස්වචනයක් ඇතුළු කරන්න.</translation>
-<translation id="8100082401435090746">මෙම කාඩ්පත Google Pay සමග භාවිතා කිරීමට සුරකින විට Brave හි සිදු කරන ලද මිල දී ගැනීම් සඳහා ස්වයංව පුරවන්න</translation>
 <translation id="2602283642570832995">මෙම ක්‍රියාව <ph name="DOMAIN"/>ගේ ප්‍රතිපත්ති උල්ලංඝනය කළ හැක</translation>
 <translation id="2605979593348332811">ස්වර නම</translation>
 <translation id="2606760465469169465">ස්වයංව සත්‍යාපනය කරන්න</translation>
@@ -966,7 +985,6 @@
 <translation id="2625385379895617796">ඔබගේ ඔරලෝසුව ඉදිරියෙන් සිටියි</translation>
 <translation id="262745152991669301">USB උපාංග වෙත සම්බන්ධ වීමට ඉල්ලිය හැකිය</translation>
 <translation id="2627847595568876492">PDF වෙතින් පෙළ උපුටා ගනිමින්...</translation>
-<translation id="6484547507342500969">මෙම සේවාදායකයට එය <ph name="DOMAIN"/> බව ඔප්පු කිරීමට නොහැකි වූයේ එය Brave හෝ වෙබ් ගමනාගමන සංකේතනය සඳහා ඔබේ පද්ධති වින්‍යාසය මගින් විශ්වාස නොකරන ආරක්ෂක සහතිකයක් භාවිතා කරන බැවිනි. මෙය වැරදි වින්‍යාස කිරීමක් හෝ ප්‍රහාරකයෙකු ඔබේ සබැඳුමට බාධා කිරීමක් නිසා විය හැක.</translation>
 <translation id="2628224721443278970">Microsoft OneDrive වෙත පුරන්න</translation>
 <translation id="2631059741268498165">ඔබේ පරිපාලකයා මෙම උපාංගය අබල කර ඇති අතරේ එය සොයා ගත්තේ ය. එය නැවත සබල කර ඇති අතර භාවිතයට සූදානම් වේ.</translation>
 <translation id="2634124572758952069"><ph name="HOST_NAME"/> සේවාදායකයේ IP ලිපිනය සොයා ගත නොහැකි විය.</translation>
@@ -1000,7 +1018,6 @@
 <translation id="2687555958734450033">හොඳින්ම ගැළපේ</translation>
 <translation id="2688186765492306706">මිමි 500 x 760</translation>
 <translation id="2688969097326701645">ඔව්, දිගටම කරගෙන යන්න</translation>
-<translation id="2690699652723742414">පසුගිය දින 30</translation>
 <translation id="2691385045260836588">මාදිලිය</translation>
 <translation id="2691924980723297736">ආරක්‍ෂක අවවාදය</translation>
 <translation id="8451337154958182027">Brave Enterprise Core මඟින් ඔබට වලාකුළෙන් බ්‍රවුසර ප්‍රතිපත්ති, යෙදුම් සහ දිගු කළමනාකරණය කිරීමට ඉඩ සලසයි</translation>
@@ -1031,6 +1048,7 @@
 <translation id="2728127805433021124">සේවාදායකයේ සහතිකය දුර්වල අත්සන් ඇල්ගොරිතමයක් භාවිතයෙන් සන් කර ඇත.</translation>
 <translation id="272937284275742856">ඔබේ ගෙවීම් විස්තර සුරක්ෂිතව සත්‍යාපනය කරමින්...</translation>
 <translation id="2730326759066348565"><ph name="BEGIN_LINK"/>සම්බන්ධතා දෝෂහරණ ධාවනය කරමින්<ph name="END_LINK"/></translation>
+<translation id="5887670611153282204">Brave හි ඔබේ සෙවීම් යන්ත්‍රය පිළිබඳව තව දැන ගන්න</translation>
 <translation id="2731382536835015353">අඟ 44 x 68</translation>
 <translation id="2734797989819862638">පිටපත් නොකරන්න</translation>
 <translation id="2738771556149464852">පසුව නොවේ</translation>
@@ -1046,6 +1064,7 @@
 <translation id="277133753123645258">නැව්ගත කිරීමේ ක්‍රමය</translation>
 <translation id="277499241957683684">අහිමි උපාංග වාර්ථාව</translation>
 <translation id="2775884851269838147">පළමු මුද්‍රණ පිටුව</translation>
+<translation id="3173824377856109157">Brave හට සම්මත ස්වයං පිරවීම මඟ හැරිය හැකි දුෂ්කර ක්ෂේත්‍ර ස්වයංව පිරවිය හැක</translation>
 <translation id="2781692009645368755">Google Pay</translation>
 <translation id="2781799097551205934">ගෙවා පිටවීම සඳහා සූදානම් වෙමින්</translation>
 <translation id="2784474685437057136">B5 අමතර</translation>
@@ -1059,16 +1078,19 @@
 <translation id="2807052079800581569">රූපය Y ස්ථානය</translation>
 <translation id="2808278141522721006">ඔබට <ph name="SETTINGS"/> තුළ Windows Hello ක්‍රියාත්මක හෝ ක්‍රියා විරහිත කළ හැක</translation>
 <translation id="2820957248982571256">ස්කෑන් කරමින්...</translation>
+<translation id="282457273878278063">සම්බන්ධතා තතු කළමනාකරණය කරන්න</translation>
 <translation id="2824775600643448204">ලිපිනය සහ සෙවීම් බාර් එක</translation>
 <translation id="2826760142808435982">සම්බන්ධතාවය සංකේතනය කර <ph name="CIPHER"/> භාවිතයෙන් සත්‍යාපනය කර ඇති අතර කේත හුවමාරු ක්‍රමවේදය ලෙස <ph name="KX"/> භාවිතා කරයි.</translation>
 <translation id="2828797285817981634">චලන සංවේදකවලට දැනට ඉඩ දී ඇත</translation>
 <translation id="2835907903001172712">බ්‍රවුසර දළ විශ්ලේෂණය</translation>
+<translation id="2836653778330912701">ඊළඟ පිටත දසුන</translation>
 <translation id="2837891525090413132">ඔබේ යතුරු පුවරුව අගුළු දමා භාවිතා කිරීමට විමසා සිටිය හැක</translation>
 <translation id="2839032553903800133">දැනුම්දීම් අවහිර කර ඇත</translation>
 <translation id="2839501879576190149">ව්‍යාජ අඩවියක් ඉදිරියෙනි</translation>
 <translation id="844810198869599189">මෙම විකල්ප පිරිනැමීමට ගෙවා පිටවීමේ පිටුවෙන් අන්තර්ගතය Brave සමග බෙදා ගනු ලැබේ. ගෙවීම් සැලසුම් සුදුසුකම් ලැබීමට යටත් වේ. ස්වයං පිරවීමේ පසුව ගෙවීමේ විකල්ප සැඟවීමට, <ph name="IDS_AUTOFILL_CARD_BNPL_SELECT_PROVIDER_FOOTNOTE_HIDE_OPTION_PAYMENT_SETTINGS_LINK_TEXT"/> වෙත යන්න.</translation>
 <translation id="2843623755398178332">ඔබේ බෙදා ගත් පටිත්ත අනුචලනය කර විශාලනය කරන්න ද?</translation>
 <translation id="2849936225196189499">තීරණාත්මක</translation>
+<translation id="2850376380414956858">සියලු ගිණුම්වලින් වරන්න</translation>
 <translation id="2851291081585704741">ඔබ නොබැඳි වේ</translation>
 <translation id="7250620099767663516">ඔබ ඔබේ Brave ගිණුමේ සුරකින Brave තතු කළමනාකරණය කරන්න</translation>
 <translation id="2858134430383535011">මිමි 200 x 300</translation>
@@ -1085,6 +1107,7 @@
 <translation id="2881276955470682203">කාඩ්පත සුරකින්න ද?</translation>
 <translation id="2882280148032777436">දන්නා සංචාරක අංකය මකන්න</translation>
 <translation id="2882949212241984732">දෙවරක් දොරටු නැමීම</translation>
+<translation id="5539282829066374332">Brave හි ඔබේ සෙවීම් යන්ත්‍රය</translation>
 <translation id="2893773853358652045">Fourth Roll</translation>
 <translation id="2894137550885451583">මේවා <ph name="PRODUCT"/> නිෂ්පාදන සඳහා <ph name="CURRENCY"/> මිල වේ</translation>
 <translation id="2895244606836384727">සිහිකැඳවීම: ඔබේ පටිති සමූහ</translation>
@@ -1100,7 +1123,9 @@
 <translation id="2910062169995917863">සැසිය කාලය ඉක්මවා ඇත</translation>
 <translation id="7165817952874613339">ඔබේ Google Wallet සැකසීම් Brave වෙතින් සුරකින ලද තතු සඳහා අදාළ වේ</translation>
 <translation id="2911973620368911614">වැඩ ගිණුම්කරණ පරිශීලක හැඳුනුම</translation>
+<translation id="6373940988468425649"><ph name="SITE"/> සාමාන්‍යයෙන් ඔබගේ තොරතුරු ආරක්ෂා කිරීමට සංකේත භාවිත කරයි. මෙම අවස්ථාවේදී Brave <ph name="SITE"/> වෙත සබැඳීමට උත්සාහ කළ විට, වෙබ් අඩවිය නුපුරුදු සහ වැරදි අක්තපත්‍ර ආපසු එවීය. ප්‍රහාරකයෙක් <ph name="SITE"/> මෙන් හැඟවීමට උත්සාහ කරමින් සිටී, නැතහොත් Wi-Fi පිරීම් තිරය සබැඳුමට බාධා කර ඇත. දත්ත කිසිවක් හුවමාරු කර ගැනීමට පෙර Brave සබැඳුම නතර වූ නිසා ඔබගේ තොරතුරු තවමත් සුරක්ෂිතය.</translation>
 <translation id="2915068235268646559"><ph name="CRASH_TIME"/> වෙතින් බිඳ වැටීම්</translation>
+<translation id="291568339791418558">සියලු උපාංග</translation>
 <translation id="2916038427272391327">අනෙකුත් වැඩසටහන් වසන්න</translation>
 <translation id="2917630513638801879">සියන් 1</translation>
 <translation id="2922350208395188000">සේවාදායකයේ සහතිකය සහතික කළ නොහැක</translation>
@@ -1108,6 +1133,7 @@
 <translation id="2925032407415783182">සිදුවීම් ප්‍රවේශපත්‍රය Wallet වෙත සුරකින්න</translation>
 <translation id="2039679058572892861">ලේඛනය තනන්න බොත්තම, ඉක්මනින් නව Brave ලේඛනයක් තැනීමට සක්‍රිය කරන්න</translation>
 <translation id="2925673989565098301">බෙදා හැරීමේ ක්‍රමය</translation>
+<translation id="2927328994673424423">සති 2කට පෙර</translation>
 <translation id="2928426578619531300">පරිශීලක අනුබද්ධ</translation>
 <translation id="2929525460561903222">{SHIPPING_ADDRESS,plural, =0{<ph name="SHIPPING_ADDRESS_PREVIEW"/>}=1{<ph name="SHIPPING_ADDRESS_PREVIEW"/> සහ තව <ph name="NUMBER_OF_ADDITIONAL_ADDRESSES"/>}one{<ph name="SHIPPING_ADDRESS_PREVIEW"/> සහ තව <ph name="NUMBER_OF_ADDITIONAL_ADDRESSES"/>}other{<ph name="SHIPPING_ADDRESS_PREVIEW"/> සහ තව <ph name="NUMBER_OF_ADDITIONAL_ADDRESSES"/>}}</translation>
 <translation id="2930531075747147366">ඔබේ අනෙකුත් උපාංගයේ පටිත්ත</translation>
@@ -1141,12 +1167,14 @@
 <translation id="2977665033722899841"><ph name="ROW_NAME"/>, දැනට තෝරා ඇත. <ph name="ROW_CONTENT"/></translation>
 <translation id="6172169316494799304">මෙම කාඩ්පතේ CVC සංකේතනය කර වේගවත් පිටවීම සඳහා ඔබේ Brave ගිණුමේ සුරකිනු ඇත</translation>
 <translation id="2985398929374701810">වලංගු ලිපිනයක් ඇතුළු කරන්න</translation>
+<translation id="2985848978986605722">මූලාශ්‍ර සබැඳි සංචාලනය කිරීමට වම් හෝ දකුණු ඊතල යතුරු භාවිතා කරන්න.</translation>
 <translation id="2986485254770343131">කැමරා ගොනු සුරැකීම</translation>
 <translation id="2987034854559945715">ගැළපෙන විශේෂාංග නැත</translation>
 <translation id="2989742184762224133">ඉහළට දෙවරක් ස්ටේපල් කරන්න</translation>
 <translation id="2991174974383378012">වෙබ අඩවි සමග බෙදා ගැනීම</translation>
 <translation id="299122504639061328">ඔබගේ පෙරනිමි සෙවීම් යන්ත්‍රය සහ අඩවි සෙවීම කළමනාකරණය කරන්න</translation>
 <translation id="2991571918955627853">වෙබ් අඩවිය HSTS භාවිතා කරන නිසා ඔබට මේ දැන් <ph name="SITE"/> වෙත පිවිසිය නොහැක. ජාල දෝෂ සහ ප්‍රහාර සාමාන්‍යයෙන් තාවකාලිකය, එනිසා මෙම පිටුව සමහර විට පසුව වැඩ කරනු ඇත.</translation>
+<translation id="288933326661929857">Brave හට ඔබේ ගෙවීම් තොරතුරු පිරවිය හැකි පරිදි ඒ ඔබ බව සත්‍යාපනය කරන්න.</translation>
 <translation id="2995121550202354573">සියලු අමුත්තන්ගේ පැතිකඩ සඳහා භාවිතා කරන්න</translation>
 <translation id="2995517112308048736">ගොනු තරම:</translation>
 <translation id="3001783404098700732">සුරකින ලද ගෙවීමේ ක්‍රමයක් භාවිතයෙන් ස්වයංව පිරවීමට, ස්වයං පිරවුම් ගෙවීම් බොත්තම තෝරන්න.</translation>
@@ -1170,6 +1198,7 @@
 <translation id="3030331669969285614">මෙම සලකුණු බිඳෙන වෙනසක් වළක්වන හෝ ආපසු හැරවිය හැකි අතර සීමිත කාලයක් සඳහා පමණක් ලබා ගත හැකි වනු ඇත.</translation>
 <translation id="5877261609750575671">ඔබේ නිවසේ ලිපිනය මඟින් Brave සේවාවන් හරහා දේවල් සිදු කිරීමට ඔබට උදවු වේ, උදාහරණයක් ලෙස Brave සිතියම්වල වඩාත් අදාළ සෙවීම් ප්‍රතිඵල සහ දිශාවන්. ඔබට ඔබේ <ph name="BEGIN_LINK"/>Brave ගිණුම <ph name="ACCOUNT"/><ph name="END_LINK"/> තුළ ඔබේ ලිපිනය සංස්කරණය කිරීමට හෝ මකා දැමීමට හැක.</translation>
 <translation id="3033777742142108756">චලන සහ ආලෝක සංවේදකවලට දැනට ඉඩ දී ඇත</translation>
+<translation id="2503604114553969437">Brave හි Brave සෙවීම</translation>
 <translation id="3034526003882782781">අනුචලනය කිරීමට සහ විශාලනය කිරීමට ඉඩ දී ඇත</translation>
 <translation id="3037177537145227281">මිල හඹා යාම</translation>
 <translation id="3037605927509011580">අනේ, අපොයි!</translation>
@@ -1225,7 +1254,6 @@
 <translation id="31207688938192855"><ph name="BEGIN_LINK"/>සම්බන්ධතා දෝෂහරණ ධාවනය කිරීමට උත්සාහ කරන්න<ph name="END_LINK"/>.</translation>
 <translation id="3120807611504813890">ලියුම් කවරය (සැහැල්ලු)</translation>
 <translation id="3121994479408824897"><ph name="DOMAIN"/> වෙත යන්න</translation>
-<translation id="3122696783148405307">පසුගිය දින 30 න් ප්‍රතිඵල පෙන්වන්න</translation>
 <translation id="3126023634486644099">ලේබල් (ස්ථිර)</translation>
 <translation id="3131746543143948171">මෙම අඩවිය තතුබෑම්, අනිෂ්ට මෘදුකාංග සහ වංචා සමග සම්බන්ධ වෙනත් අඩවි වලට සමාන බව පෙනේ. <ph name="BEGIN_LEARN_MORE_LINK"/>තව දැන ගන්න<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="3132345256151444894">සහන අංකය සුරකින්න</translation>
@@ -1238,11 +1266,13 @@
 <translation id="3141337053413339205">මෙම පටිත්තට මාරු වන්න.</translation>
 <translation id="3144458715650412431">පරීක්ෂණ ප්‍රතිපත්ති යොදවා ඇත. chrome://policy/test හි දී ඒවා සමාලෝචනය කර යළි සකසන්න. පරිපාලක ප්‍රතිපත්ති යොදනු නොලැබේ.</translation>
 <translation id="3145945101586104090">ප්‍රතිචාර විකේතනය කිරීම අසාර්ථකයි</translation>
+<translation id="479428530563775053"><ph name="GOOGLE_WALLET_TITLE"/> හි ඔබේ තතු සුරකින්න සහ Brave නිෂ්පාදන හරහා පෝරම පිරවීම වැනි දේවල් වේගයෙන් සිදු කරන්න. ඔබට <ph name="ACCOUNT"/> සඳහා ඔබේ පෞද්ගලික අවසරපත් සැකසීම් තුළ <ph name="HOW_INFO_IS_USED_LINK"/> පාලනය කළ හැක. <ph name="PRIVACY_POLICY_LINK"/></translation>
 <translation id="3150653042067488994">තාවකාලික සේවාදායක දෝශය</translation>
 <translation id="6312561205154152917">පත්‍ර බොත්තම තනන්න, නව Brave පත්‍රයක් ඉක්මනින් තැනීමට සක්‍රිය කරන්න</translation>
 <translation id="3154506275960390542">මෙම පිටුවෙහි ආරක්ෂිතව යොමු නොකරන පෝරමයක් ඇතුළත් වේ. ඔබ යවන දත්ත සංක්‍රමණය අතරතුර අන්‍යයන් විසින් බැලීමට හෝ සේවාදායකය ලබන දේ වෙනස් කිරීමට ප්‍රහාරකයෙකු විසින් විකරණය කිරීමට හැකිය.</translation>
 <translation id="3154987252551138431">ළඟ බෙදා ගැනීම භාවිත කරන අතරතුර යම් දෙයක් වැරදිණි</translation>
 <translation id="315504272643575312">ඔබගේ ගිණුම <ph name="MANAGER"/> විසින් කළමනාකරණය කෙරේ.</translation>
+<translation id="4805806622840861220">Brave නැවත දියත් කරන්න</translation>
 <translation id="3156511682997763015">තත්පර 10ක් ඉදිරියට</translation>
 <translation id="3157931365184549694">ප්‍රතිසාධනය</translation>
 <translation id="3158539265159265653">Disc</translation>
@@ -1307,6 +1337,7 @@
 <translation id="3248329428895535435">මෙම අඩවිය මත නොපෙන්වන්න</translation>
 <translation id="3249102948665905108"><ph name="CLOUD_PROVIDER"/> වෙත ගොනු උඩුගත කිරීම දෝෂ සහිතව සම්පූර්ණ කර ඇත</translation>
 <translation id="3254301855501243548">අඟ 18 x 22</translation>
+<translation id="907470742420136113">Brave ගෙවීම් ක්‍රම පිරවීම සඳහා සැකසීම් වෙනස් කිරීමට උත්සාහ දරයි.</translation>
 <translation id="6900454207575412115"><ph name="CREATE_GOOGLE_CALENDAR_EVENT_FOCUSED_FRIENDLY_MATCH_TEXT"/>, Brave දින දර්ශනය තුළ නව සිදුවීමක් ඉක්මනින් තැනීමට Tab ඔබා අනතුරුව Enter ඔබන්න</translation>
 <translation id="3261180263071638338">Gmail වෙතින් ස්වයං පිරවුම සහ තවත් දැනුම්දීමක් වසා ඇත</translation>
 <translation id="3261488570342242926">අතථ්‍ය කාඩ්පත් ගැන දැන ගන්න</translation>
@@ -1329,6 +1360,7 @@
 <translation id="3282085321714087552">ඔබගේ සංවිධානය, <ph name="ENROLLMENT_DOMAIN"/>, සැකසීම් හෝ ප්‍රතිපත්ති වැනි, යම් තොරතුරු පහත සඳහන් වෙබ් අඩවි වෙත යවා ඇත.</translation>
 <translation id="3286372614333682499">ප්‍රතිමූර්තිය</translation>
 <translation id="3287510313208355388">සබැඳි විට බාගන්න</translation>
+<translation id="3288416906300127968">Gemini කථාබස් වෙත යන්න</translation>
 <translation id="3289578402369490638">වෙබය පුරා ඇති අනෙකුත් වෙළඳසැල් වලින්</translation>
 <translation id="3293642807462928945"><ph name="POLICY_NAME"/> ප්‍රතිපත්තිය ගැන තව දැන ගන්න</translation>
 <translation id="5894665462526421022">Brave සැකසීම් තුළ ඔබගේ මුරපද බලන්න සහ කළමනාකරණය කරන්න</translation>
@@ -1343,11 +1375,13 @@
 <translation id="33073482541490531">ඔබ මේ දැන් භාවිත කළ මුරපදය දත්ත කඩ කිරීමකින් සොයා ගන්නා ලදී. මුරපද කළමනාකරු මෙම මුරපදය දැන් වෙනස් කිරීම නිර්දේශ කරයි.</translation>
 <translation id="4731386748664539266">Brave අභිරුචිකරණය කරන්න බොත්තම, ඔබේ බ්‍රව්සරයෙහි පෙනුම අභිරුචිකරණය කිරීමට සක්‍රිය කරන්න</translation>
 <translation id="3308006649705061278">සංවිධාන එ්කකය (OU)</translation>
+<translation id="2679746641101586196">Brave <ph name="APP_NAME"/> හි ඔබේ සංවේදී තතු පිරවීමට උත්සාහ කරයි.</translation>
 <translation id="3312952471765023168">උඩුගත කිරීම සාර්ථකයි</translation>
 <translation id="3323135197619890621">ඔබේ සාප්පු සවාරි වඩාත් පහසු කර ගැනීමට ස්වයං පිරවුම ක්‍රියාත්මක කරන්න</translation>
 <translation id="3324687287337751929">අඟ 4 x 6</translation>
 <translation id="3325568918769906282">අවරෝහණ අනුපිළිවෙලින්</translation>
 <translation id="3325662270238538525">ගොනු නාම, ගොනු අන්තර්ගතයේ ඩිජිටල් ඇඟිලි සලකුණු, බාගැනීම් මූලාශ්‍රය සහ පාර-දත්ත ඇතුළුව මෑත කාලීන ගොනු ප්‍රවේශය සහ වෙනස් කිරීම්</translation>
+<translation id="3326857361043236066">Gemini ප්‍රධාන බ්‍රවුස් කිරීමේ ක්‍රියා</translation>
 <translation id="3329013043687509092">සංතෘප්ත වීම</translation>
 <translation id="3333762389743153920">අතථ්‍ය කාඩ්පත සඳහා සුදුසුකම් නොලබයි</translation>
 <translation id="3338095232262050444">සුරක්ෂිතයි</translation>
@@ -1398,6 +1432,7 @@
 <translation id="3423742043356668186">සඳහන් කළ පද්ධතිය</translation>
 <translation id="3426672782316020729">Google Wallet තුළ විදේශ ගමන් බලපත්‍රය යාවත්කාලීන කරන්න</translation>
 <translation id="3427342743765426898">සංස්කරණය &amp;යළි කරන්න</translation>
+<translation id="3006790309890592320">Brave ඔබේ මුරපදය ඔබ වෙනත් අඩවිවල නැවත භාවිත කර තිබේ නම් යළි සැකසීමට නිර්දේශ කරයි.</translation>
 <translation id="3428151540071562330">DnsOverHttpsTemplates සේවාදායක අච්චු URI-වලින් එකක් හෝ වැඩි ගණනක් අවලංගු බැවින් භාවිත නොකෙරේ.</translation>
 <translation id="3432601291244612633">පිටුව වසන්න</translation>
 <translation id="3044702330949941099">Brave මුරපද කළමනාකරුට තවත් ප්‍රවේශයක් අවශ්‍යයි</translation>
@@ -1426,7 +1461,7 @@
 <translation id="3478033058537426179">සමූහය අනුව</translation>
 <translation id="3479552764303398839">දැන් නොවේ</translation>
 <translation id="3481315707647070701">දෘශ්‍යකරණය සහ සංස්කරණය</translation>
-<translation id="3484861421501147767">සිහිකැඳවීම: සුරැකි ප්‍රවර්ධන කේතය තිබේ</translation>
+<translation id="7486559383537872796">ඔබට ඔබේ Brave ගිණුමට ප්‍රවේශය අහිමි විය හැක. Brave දැන් ඔබේ මුරපදය වෙනස් කිරීම නිර්දේශ කරයි. පුරන ලෙස ඔබෙන් අසනු ලැබේ.</translation>
 <translation id="3569096371291033687">ඔබේ Brave ගිණුමේ සුරකින ලද මුරපද සහ තවත් දේ භාවිතා කිරීමට, ඒ ඔබ බව සත්‍යාපනය කරන්න</translation>
 <translation id="3487845404393360112">බඳුන 4</translation>
 <translation id="3493881266323043047">වලංගුතාවය</translation>
@@ -1525,6 +1560,7 @@
 <translation id="3632503704576938756">තිරය බෙදා ගැනීම නැවත පටන් ගෙන ඇත</translation>
 <translation id="3632892046558972264">තිරය බෙදා ගැනීම විරාම කර ඇත</translation>
 <translation id="3634530185120165534">බඳුන 5</translation>
+<translation id="1015173303159845845">ඔබ මේ දැන් වංචනික අඩවියකට ඔබගේ මුරපදය ඇතුළු කළේය. ඔබගේ ගිණුම් ආරක්ෂා කිරීමට, Brave ඔබගේ සුරැකි මුරපද පරීක්ෂා කිරීම නිර්දේශ කරයි.</translation>
 <translation id="3638102297696182302">මට ලිවීමට උදවු කිරීම නැවත පටන් ගන්න. විවෘත කිරීමට පටිත්ත සහ Enter ඔබන්න</translation>
 <translation id="5164471176749888807">ඔබට ඕනෑම Brave නිෂ්පාදනයක් හරහා භාවිත කළ හැකි වන පරිදි මෙම IBAN අංකය Google Wallet හි සුරැකේ.</translation>
 <translation id="3642196846309122856">ඔබේ ගොනු නැවත බාගැනීමට උත්සාහ කරන්න</translation>
@@ -1548,6 +1584,7 @@
 <translation id="3671540257457995106">ප්‍රතිප්‍රමාණ කිරීමට ඉඩ දෙන්නද?</translation>
 <translation id="3672568546897166916"><ph name="ERROR_PATH"/> හි දී දෝෂයකි: <ph name="ERROR_MESSAGE"/></translation>
 <translation id="3675563144891642599">Third Roll</translation>
+<translation id="3675778643732456976"><ph name="SUGGESTION_TEXT"/>, පැති පැනලයේ විවෘත වේ</translation>
 <translation id="3676592649209844519">උපාංග හැඳුනුම:</translation>
 <translation id="3677008721441257057">ඔබ අදහස් කළේ &lt;a href="#" id="dont-proceed-link"&gt;<ph name="DOMAIN"/>&lt;/a&gt; ද?</translation>
 <translation id="3678029195006412963">ඉල්ලීමට අත්සන් කළ නොහැකි විය</translation>
@@ -1559,7 +1596,6 @@
 <translation id="3693516565203081475">ගෙවීමේ ක්‍රමය තෝරා ගන්න</translation>
 <translation id="3698353241727597930">ඔබේ පරිපාලකයා ඔබේ ව්‍යවසාය කළමනා කරන <ph name="CLOUD_STORAGE"/> ආචයනය තුළ <ph name="FILES"/> සුරැකීමට වින්‍යාස කර ඇත. මෙම ගොනු නිරීක්‍ෂණ කිරීම, විගණන කිරීම, සහ ඔබ මේවා මකන විට රඳවා ගැනීම සිදු වේවි.</translation>
 <translation id="974818914962304978">අඩවි තනන්න බොත්තම, Brave අඩවි තුළ ඉක්මනින් නව අඩවියක් තැනීමට සක්‍රිය කරන්න</translation>
-<translation id="3698708128812719147">වැඩිදුර තතු සොයා ගැනීමට සහ පිරවීමට වෙබයේ ඕනෑම තැනක Ctrl දෙවරක් ඔබන්න</translation>
 <translation id="3700094625653511150">පසුව ගෙවීමේ විකල්ප සැඟවීමට, <ph name="IDS_AUTOFILL_CARD_BNPL_SELECT_PROVIDER_FOOTNOTE_HIDE_OPTION_PAYMENT_SETTINGS_LINK_TEXT"/> වෙත යන්න</translation>
 <translation id="3700966190175650601">ඔබ මුරපද පිරවීම සඳහා ඔබේ ඇඟිලි සලකුණ භාවිත කරයි</translation>
 <translation id="3701427423622901115">යළි සැකසීම පිළිගැනිණි.</translation>
@@ -1595,14 +1631,17 @@
 <translation id="3738166223076830879">ඔබේ බ්‍රවුසරය ඔබේ පරිපාලක විසින් කළමනාකරණය කරයි.</translation>
 <translation id="3739842843727261045">ලකුණක් ඉහළට ඔබ මෙම ප්‍රතිඵල වලට කැමති බවට ප්‍රතිපෝෂණය ඉදිරිපත් කරයි</translation>
 <translation id="3740447166056383374">පිටපත් කිරීමට පෙර සමාලෝචනය අවශ්‍යයි</translation>
+<translation id="6357650538613458024">Brave හි සේවාදායකයන් මත දත්ත සුරක්ෂිතව සැකසීමෙන් සංකීර්ණ ආකෘති වඩා හොඳින් තේරුම් ගැනීමට සහ පිරවීමට Brave හට උදවු කරන්න. ඔබේ තොරතුරු පෞද්ගලිකව පවතින අතර කිසිවෙකු විසින් සමාලෝචනය නොකෙරේ.</translation>
 <translation id="3744111561329211289">පසුබිමෙහි සමමුහුර්තකරණය</translation>
 <translation id="3744212718085287312">මීළඟ වතාවේ අතථ්‍ය කාඩ්පතක් සමග එය වඩාත් සුරක්ෂිත කරන්න ද?</translation>
+<translation id="8896585555528145662">Brave වලට ක්‍රියාවලිය කළ නොහැකි අවුල් අක්තපත්‍ර වෙබ් අඩවියට යැවූ නිසා ඔබට දැන් <ph name="SITE"/> වෙත පැමිණිය නොහැක. ජාල දෝෂ සහ ප්‍රහාර සාමාන්‍යයෙන් තාවකාලිකය, පෙනෙන හැටියට මෙම පිටුව පසුව වැඩ කරයි.</translation>
 <translation id="8500803517201014627">ඔබේ පෙළ සහ ඔබ ලියන පිටුවේ අන්තර්ගතය සහ URL Brave වෙත යවා, මිනිසුන් විසින් සමාලෝචනය කර, මෙම විශේෂාංගය වැඩි දියුණු කිරීමට භාවිතා කරනු ඇත. පුද්ගලික තොරතුරු ඇතුළු කිරීමෙන් වළකින්න (වෛද්‍ය හෝ මූල්‍ය විස්තර වැනි) හෝ පුද්ගලික හෝ සංවේදී තොරතුරු අඩංගු අඩවිවල මෙම මෙවලම භාවිතා කිරීම.</translation>
 <translation id="3748009735914587286">ලෝහ (ඉහළ දීප්තිය)</translation>
 <translation id="3748647055058832337">මෙම වෙළෙන්දා සඳහා නොමැත</translation>
 <translation id="4084353961109487742">මෙම ගෙවීම සඳහා ඔවේ සුරකින ලද ස්වයං ගෙවීම් ක්‍රමය භාවිතා කළ හැක. Brave හි ඉ-පසුම්බි හෝ ගෙවීම් යෙදුම ක්‍රියා විරහිත කිරීමට, ඔබේ <ph name="BEGIN_LINK1"/>ගෙවීම් සැකසීම්<ph name="END_LINK1"/> වෙත යන්න</translation>
 <translation id="3752181611900535304">ගිණුමේ ලිපිනය සුරකින්න ද?</translation>
 <translation id="3752543821772132562"><ph name="POLICY_NAME"/> සකසා නැති නිසා නොසලකා හැර ඇත.</translation>
+<translation id="3753412199586870466">පැති පැනලය විවෘත කරන්න</translation>
 <translation id="3754210790023674521">පින්තූරය-තුළ-පින්තූරයෙන් පිටවන්න</translation>
 <translation id="3757511311058373406">ස්වයං බ්‍රවුස් කිරීමේ පෙරහන්</translation>
 <translation id="3759461132968374835">ඔබට මෑතකදී වාර්තා කළ පිපුරුම් නැත.  පිපිරීම් වාර්තා කරන විට හටගත් පිපිරුම් අක්‍රිය කරන ලද අතර නැවත දිස් නොවනු ඇත.</translation>
@@ -1616,12 +1655,10 @@
 <translation id="3769584711865378220"><ph name="URL"/> හට ස්ථාන ප්‍රවේශය ආසන්න සිට නිවැරදි දක්වා වෙනස් කිරීමට අවශ්‍යයි</translation>
 <translation id="3772211998634047851">කඩදාසි (බැඳුණු)</translation>
 <translation id="8247912309816231326"><ph name="CREATE_GOOGLE_KEEP_NOTE_FOCUSED_FRIENDLY_MATCH_TEXT"/>, Brave Keep හි නව සටහනක් ඉක්මනින් තැනීමට Tab ඔබා අනතුරුව Enter ඔබන්න</translation>
-<translation id="5647245195700278791">Pix ගිණුම <ph name="ACCOUNT_EMAIL"/> වෙත සම්බන්ධ කරනු ලැබේ. Pix කේත හඳුනාගැනීම ක්‍රියාවිරහිත කිරීමට, <ph name="BEGIN_LINK1"/>Brave සැකසීම්<ph name="END_LINK1"/> වෙත යන්න</translation>
 <translation id="3780694243617746492">නිමැවුම් කූඩය</translation>
 <translation id="3783418713923659662">මාස්ටර්කාඩ්</translation>
 <translation id="3784372983762739446">බ්ලූටූත් උපාංග</translation>
 <translation id="3243782951628874989">ඔබ සාමාන්‍යයෙන් අඩවිවලට සුරක්ෂිතව සම්බන්ධ වන නමුත්, Brave හට මෙවර සුරක්ෂිත සම්බන්ධතාවක් භාවිත කළ නොහැකි විය. ප්‍රහාරකයෙකු ඔබේ ජාල සම්බන්‍ධතාවට සවන් දීමට හෝ එය වෙනස් කිරීමට උත්සාහ කරමින් සිටීමට ඉඩ ඇත. <ph name="LEARN_MORE"/></translation>
-<translation id="378611282717571199">"<ph name="SEARCH_QUERY"/>" සඳහා හොඳම ගැළපීම්</translation>
 <translation id="3787429331139352881">කාර්යාල සැකසීමක් සඳහා වෘත්තීය, ආචාරශීලී සහ පැහැදිලි ලෙස ශබ්ද කිරීමට පහත පෙළ නැවත ලියන්න. මුල් ප්‍රධාන පණිවිඩය පවත්වා ගෙන විධායක ප්‍රේක්ෂක පිරිසකට සුදුසු වන පරිදි ස්වරය ඉහළ නංවන්න: [ඔබේ පෙළ මෙහි ඇතුළත් කරන්න]</translation>
 <translation id="3787887386289385215"><ph name="ISSUER_1_NAME"/>, <ph name="ISSUER_2_NAME"/>, හෝ <ph name="ISSUER_3_NAME"/></translation>
 <translation id="3789841737615482174">ස්ථාපනය</translation>
@@ -1663,8 +1700,6 @@
 <translation id="3831915413245941253"><ph name="ENROLLMENT_DOMAIN"/> අමතර කාර්ය සඳහා දිගු ස්ථාපන කර ඇත. දිගුවලට ඔබේ දත්තවලින් සමහරකට ප්‍රවේශය තිබේ.</translation>
 <translation id="3832522519263485449">වමට බොහොමයක් අනින්න</translation>
 <translation id="3835233591525155343">ඔබගේ උපාංග භාවිතය</translation>
-<translation id="383710924053593293">තවත් ක්ෂේත්‍ර ඉක්මනින් පුරවන්න</translation>
-<translation id="3841356782900714251">ස්මාර්ට් කාඩ්පත් කියවනයන්</translation>
 <translation id="3843447501960446468">විශ්වාස කාඩ්පත් කළමනාකරණය කරන්න...</translation>
 <translation id="3844725157150297127">RA1</translation>
 <translation id="5749930378398424146"><ph name="CREATE_GOOGLE_DOC_FOCUSED_FRIENDLY_MATCH_TEXT"/>, ඉක්මනින් නව Brave Doc එකක් තැනීමට Tab ඔබා අනතුරුව Enter ඔබන්න</translation>
@@ -1771,7 +1806,6 @@
 <translation id="4047351652147966654">අඟ 18 x 24</translation>
 <translation id="404831776305217138">"<ph name="EXTENSION_ID"/>" යන හැඳුනුම සහිත දිගුව සඳහා යාවත්කාලීන URL වලංගු නොවේ නැතහොත් සහය නොදැක්වෙන ක්‍රමයක් භාවිත කරයි. සහය දැක්වෙන ක්‍රම වන්නේ: <ph name="HTTP_SCHEME"/>, <ph name="HTTPS_SCHEME"/> සහ <ph name="FILE_SCHEME"/>.</translation>
 <translation id="2635033286761217583">ඔබට එය Brave නිෂ්පාදන හරහා භාවිතා කිරීමට හැකි වනු ඇත</translation>
-<translation id="336808635693308470">Brave ගෙවීම් ක්‍රම සංස්කරණය කිරීමට උත්සාහ කරයි.</translation>
 <translation id="4051369790469504434">සුරකින ලද ගෙවීම් ක්‍රමයක් භාවිතයෙන් ස්වයං පිරවීම</translation>
 <translation id="4052683751389375539">සංස්කරණය කරන්න, නව කවුළුවක් විවෘත කරයි</translation>
 <translation id="4056223980640387499">Sepia</translation>
@@ -1782,6 +1816,7 @@
 <translation id="4067774859633143413">පූර්ණ තිරයෙන් පිටවී බාගැනීම බැලීමට, |<ph name="ACCELERATOR"/>| ඔබා සිටින්න</translation>
 <translation id="4067947977115446013">වලංගු ලිපිනයක් එක් කරන්න</translation>
 <translation id="4072486802667267160">ඔබේ ඇණවුම සැකසීමේ දෝෂයක් විය. නැවත උත්සාහ කරන්න.</translation>
+<translation id="4073293290376142777">පුරන්න ද?</translation>
 <translation id="4073376909608563327">උපාංග අගුලු හැරීම භාවිත කළ නොහැකි විය</translation>
 <translation id="4073797364926776829">කාඩ්පත බලන්න</translation>
 <translation id="4075732493274867456">සේවාලාභියා සහ සේවාදායකයා පොදු SSL ප්‍රොටොකෝල අනුවාදයක් හෝ කේතාංක කට්ටලයක් සඳහා සහාය නොදක්වයි.</translation>
@@ -1814,6 +1849,7 @@
 <translation id="4107047499377819067">VPN පසුබිම් සේවා ස්ථාපනය ආරම්භ කර ඇත, මෙයට මිනිත්තු කිහිපයක් ගත වීමට හැක.</translation>
 <translation id="4110642094637545339">Google Pay, AfterPay ලාංඡනය</translation>
 <translation id="4110652170750985508">ඔබේ ගෙවීම සමාලෝචනය කරන්න</translation>
+<translation id="411071007970303441">සියලු නළුවන්</translation>
 <translation id="4112140312785995938">පසුපසට සොයන්න</translation>
 <translation id="270198531912208609">ඔබට ඔබේ Brave ගිණුමේ සහ මෙම උපාංගයේ මෙම කාඩ්පත සුරැකීමට අවශ්‍යයි ද?</translation>
 <translation id="4114146879518089587">අඩවිය වෙත ඉදිරියට යන්න</translation>
@@ -1821,11 +1857,9 @@
 <translation id="4116701314593212016">JIS B7</translation>
 <translation id="4116798170070772848">RA2</translation>
 <translation id="4117700440116928470">ප්‍රතිපත්ති විෂයපථය උපකාර නොකරයි.</translation>
-<translation id="411918202192379658">ස්වයං පිරවුම දැන් හොඳ අතට හැරී ඇත</translation>
 <translation id="4121428309786185360">මෙදින කල්ඉකුත් වේ</translation>
 <translation id="4123572138124678573">පහළට තුන්වරක් අනින්න</translation>
 <translation id="412601465078863288">උඩුගත කිරීමේ කාලය නිමා විය</translation>
-<translation id="4129401438321186435">{COUNT,plural, =1{වෙනත් 1}one{වෙනත් #}other{වෙනත් #}}</translation>
 <translation id="4129810348470013900">යමක් වැරදී ඇත. ඔබේ අන්තර්ජාල සබැඳුම පරීක්ෂා කර නැවත උත්සාහ කරන්න.</translation>
 <translation id="4130226655945681476">ජාල කේබල, මොඩමය, සහ රවුටරය පරීක්ෂා කරමින්</translation>
 <translation id="4132448310531350254">"<ph name="POLICY_IDS_LIST"/>" යෙදුම් මගින් යොමු කරන ලද "<ph name="FILE_EXTENSION"/>" file_extension සඳහා අනුපත් හසුරු.</translation>
@@ -1861,7 +1895,6 @@
 <translation id="4185037616931963178">සහන අංකය ආරක්ෂිතව යාවත්කාලීන කරන්න</translation>
 <translation id="4186035307311647330">මිල හඹා නොයන්න</translation>
 <translation id="4191334393248735295">දිග</translation>
-<translation id="4192770747482479191">තවත් තතු සොයා ගැනීමට සහ පිරවීමට වෙබයේ ඕනෑම තැනක ⌘ දෙවරක් ඔබන්න</translation>
 <translation id="9150836098508392713">Brave ඉඟි බලන්න බොත්තම, Brave විශේෂාංග පිළිබඳව දැන ගැනීමට සක්‍රිය කරන්න</translation>
 <translation id="4195643157523330669">නව ටැබයක විවෘත කරන්න</translation>
 <translation id="4196861286325780578">&amp;ගෙන යාම යළි කරන්න</translation>
@@ -1879,6 +1912,7 @@
 <translation id="4218327733815631046">ආසන්න ස්ථානය තබා ගන්න</translation>
 <translation id="4219596572397833317">ඔබට වඩා හොඳින් සාප්පු යෑමට උදවු කිරීමට මිල ඉතිහාසය සහ තවත් දේ බලන්න.</translation>
 <translation id="4220128509585149162">බිඳවැටීම්</translation>
+<translation id="4220745762102459826">සහ තවත්</translation>
 <translation id="4223404254440398437">මයික්‍රෆෝනයට ඉඩ නොදෙයි</translation>
 <translation id="4226937834893929579"><ph name="BEGIN_LINK"/>ජාල දෝෂහරණ ධාවනය කිරීමට උත්සාහ කරන්න<ph name="END_LINK"/>.</translation>
 <translation id="4230204356098880324">ඔබගේ කැමරාව භාවිත කිරීමට සහ චලනය කිරීමට ඉල්ලිය හැකිය</translation>
@@ -1931,6 +1965,7 @@
 <translation id="4297937944457164390"><ph name="ATTRIBUTE_NAME"/> යාවත්කාලීන කරන ලදි</translation>
 <translation id="4298148761711700950">QR උඩුගත කිරීමකින් තොරව ක්ෂණිකව ගෙවන්න</translation>
 <translation id="4298925811540301889">මෙම අඩවිය සඳහා කුකී ඔබගේ ChromeOS උපාංග හරහා සමමුහුර්ත කර ඇත. ඔබ සමමුහුර්ත කරන දේ කළමනාකරණය කිරීමට, <ph name="SYNC_SETTINGS"/> වෙත යන්න.</translation>
+<translation id="4299360487321267760"><ph name="APP_NAME"/> මූලාශ්‍රය <ph name="SOURCE_INDEX"/></translation>
 <translation id="4299919199185766032">කෙටිමඟෙහි නම උපරිම ඉඩ දුන් අනුලකුණු <ph name="MAX_LENGTH"/> ඉක්මවයි.</translation>
 <translation id="4300272766492248925">යෙදුම විවෘත කරන්න</translation>
 <translation id="4300675098767811073">දකුණට බොහෝ වරක් අනින්න</translation>
@@ -1961,6 +1996,7 @@
 <translation id="4333561522337981382">ඔබේ සියලු සංදර්ශකවල කවුළු කළමනාකරණය කරන්න</translation>
 <translation id="4333854382783149454">PKCS #1 SHA-1 With RSA සංකේතනය</translation>
 <translation id="4336913590841287350">මෙම ප්‍රතිපත්තිය iOS හි පරිශීලක ප්‍රතිපත්තියක් ලෙස තවමත් සහාය නොදක්වයි.</translation>
+<translation id="1509594448174161374">Brave ඉතිහාසය තුළ, ඔබ වෙනුවෙන් බ්‍රවුස් කරන අතරතුර Gemini සම්පූර්ණ කළ ප්‍රධාන ක්‍රියාවන් ඔබට දැක ගත හැකිය</translation>
 <translation id="5792122559159836842">මෙම දැන්වීම ඔබේ උපාංගය සඳහා භාවිත කළ සම්පත් ඉතා වැඩි බැවින්, Brave මෙය ඉවත් කළා.</translation>
 <translation id="4340810192899866471">JSON වෙතින් ආයාත කරන්න</translation>
 <translation id="6116812392674177288">මෙම පරිගණකය ව්‍යවසාය කළමනාකරණය කරනු ලබන ලෙස හදුනා නොගැනේ. එම නිසා ප්‍රතිපත්තියට Brave Webstore හි පමණක් ස්වයංක්‍රියව දිගු ස්ථාපනය කළ හැකිය. Brave Webstore යාවත්කාලීන කිරීමේ URL "<ph name="CWS_UPDATE_URL"/>" වේ.</translation>
@@ -1974,6 +2010,7 @@
 <translation id="4357577888320640139">සෑම සංවාද පෙළකම ඇති අදාළ පටිති ස්වයංක්‍රීයව බෙදා ගන්න</translation>
 <translation id="4358059973562876591">ඔබ සඳහන් කර ඇති අච්චු DnsOverHttpsMode ප්‍රතිපත්තියේ දෝෂයක් හේතුවෙන් නොයෙදිය හැක.</translation>
 <translation id="4358461427845829800">ගෙවීම් ක්‍රම කළමනාකරණය කරන්න...</translation>
+<translation id="5442778523450464826">ඔබ මේ දැන් වංචනික වෙබ් අඩවියක් මත ඔබේ මුරපදය ඇතුළත් කළා. Brave උදවු කළ හැක. ඔබේ මුරපදය වෙනස් කිරීමටත් ඔබේ ගිණුම අවදානමේ තිබිය හැකි බව Brave වෙත දැනුම් දිමටත්, ගිණුම ආරක්‍ෂා කරන්න ක්ලික් කරන්න.</translation>
 <translation id="4366943895537458493">එලකය</translation>
 <translation id="4369179505195332608">රියදුරු බලපත්‍රය සංස්කරණය කරන්න</translation>
 <translation id="437040971055499437">ආරක්ෂක සිදුවීම සිදු වේ</translation>
@@ -1989,6 +2026,7 @@
 <translation id="4387362115623213806">හමුවීමේ සැලසුම් ප්‍රතික්ෂේප කිරීමට ආචාරශීලී පිළිතුරක් කෙටුම්පත් කිරීමට මට උදවු කරන්න</translation>
 <translation id="4387692837058041921">Microsoft OneDrive වෙත ගොනු උඩුගත කිරීම විරාම කර ඇත</translation>
 <translation id="4390472908992056574">ගැට්ට</translation>
+<translation id="4394980935660306080">මෙම සතියේ මුල</translation>
 <translation id="4395550503472021297">මෙම ප්‍රතිපත්තිය පහත ප්‍රතිපත්තිවල පෙරනිමි හැසිරීම පාලනය කරයි: <ph name="POLICIES"/></translation>
 <translation id="4396554829965096368">රියැදුරු බලපත්‍රය</translation>
 <translation id="4397978002248035985">ඔබේ බැංකුවේ වෙබ් අඩවියේ සත්‍යාපනය කිරීමට උත්පතන විවෘත කරයි</translation>
@@ -2003,10 +2041,12 @@
 <translation id="4412377069090572315">පුද්ගලයින් පවසන දේ</translation>
 <translation id="4414515549596849729">කුකී සහ අඩවි දත්ත</translation>
 <translation id="4415156962929755728">ප්ලාස්ටික් (ඉහළ දීප්තිය)</translation>
+<translation id="5749788945734786627">ඔබේ Brave ගිණුම කළමනාකරණය</translation>
 <translation id="4415426530740016218">නංවා ගැනීමේ ලිපිනය</translation>
 <translation id="4415748029120993980">SECG ඉලිප්සාකාර වක්‍ර secp384r1 (එනම් NIST P-384)</translation>
 <translation id="4418150423720608641">ML-DSA-87</translation>
 <translation id="4419287616181386201">මුරපද ඒවායේ කළමනාකරණ සැකසීම් තුළ මකා දැමිය හැක</translation>
+<translation id="4906192414477726331">මෙම සේවාදායකයට එය <ph name="DOMAIN"/> බව සනාථ කිරීමට නොහැකි විය; එහි ආරක්ෂණ සහතිකය Brave මගින් විශ්වාස නොකරයි. මෙය වැරදි වින්‍යාස කිරීමක් හෝ ප්‍රහාරකයකු ඔබගේ සබැඳුමට බාධා කිරීමක් නිසා විය හැකිය.</translation>
 <translation id="4425137053900958839">Pix වෙතින් ඔබ විශ්වාස කරන සියලු පහසුව සහ ආරක්‍ෂාව බුක්ති විඳින්න</translation>
 <translation id="443121186588148776">අනුක්‍රමික තොට</translation>
 <translation id="6820946380501615505">Brave වෙතින් ඉවත් කරන්න ද?</translation>
@@ -2019,7 +2059,6 @@
 <translation id="4439665841041786039">මගේ ප්‍රශ්නය විසඳීමට මට උදවු කිරීම සඳහා ඔබට මා සමග සාමූහිකව ගැටලු විසදීමට හැකි ද?</translation>
 <translation id="4441832193888514600">ප්‍රතිපත්තිය ක්ලවුඩ් පරිශීලක ප්‍රතිපත්තියක් ලෙස පමණක් සැකසිය හැකි බැවින් නොසලකා හරින ලදී.</translation>
 <translation id="3741072729587003870">දැනටමත් ඔබේ <ph name="DEVICE_NAME"/> හි Brave වෙත යවා ඇත</translation>
-<translation id="4445964943162061557">මෙය පරීක්‍ෂණාත්මක විශේෂාංගයක් වන අතර සැම විටම නිවැරදි විය නොහැක.</translation>
 <translation id="7615139038297294584">අඩවි සැකසීම් කළමනාකරණය කරන්න බොත්තම, Brave සැකසීම් තුළ අඩවි හරහා ගබඩා කර ඇති අවසර සහ දත්ත කළමනාකරණය කිරීමට සක්‍රිය කරන්න</translation>
 <translation id="4451135742916150903">HID උපාංග වෙත සම්බන්ධ වීමට ඉල්ලිය හැකිය</translation>
 <translation id="8416018650396907203">ඔබ මේ දැන් භාවිතා කළ මුරපදය දත්ත කඩ කිරීමකින් සොයා ගන්නා ලදී. ඔබගේ ගිණුම් සුරක්ෂිත කිරීමට, Brave මුරපද කළමනාකරු ඔබගේ සුරකින ලද මුරපද පරීක්ෂා කිරීම නිර්දේශ කරයි.</translation>
@@ -2042,6 +2081,7 @@
 <translation id="4497843134750481377">දීමනා කළමනාකරණය කරන්න</translation>
 <translation id="4500587658229086076">අනාරක්ෂිත අන්තර්ගතය</translation>
 <translation id="4501939680615452918">නැගී එන අවන්හල්වල විවෘත කිරීම් සොයන්න</translation>
+<translation id="4503437956670248875">වැඩබිම සම්බන්ධ විය</translation>
 <translation id="4503459574136856756">වඩාත් වෘත්තීය මට්ටමක පෙනෙන පරිදි මගේ කෙටි විස්තරය නැවත ලියා දෙන්න</translation>
 <translation id="4504850595255879616">පුද්ගලයන් <ph name="ENGINE"/></translation>
 <translation id="4506176782989081258">වලංගුකරණ දෝෂය: <ph name="VALIDATION_ERROR"/></translation>
@@ -2052,6 +2092,7 @@
 <translation id="4510703642214459906">ස්ථානය</translation>
 <translation id="4892470328555495647">කාඩ්පත් සහ ලිපින Brave සහ ඔබේ Brave ගිණුම (<ph name="ACCOUNT_EMAIL"/>) වෙතිනි. ඔබට ඒවා <ph name="BEGIN_LINK"/>සැකසීම්<ph name="END_LINK"/> තුළ කළමනාකරණය කළ හැකිය.</translation>
 <translation id="451601984112574365">කොළ 3</translation>
+<translation id="4519245852815730903">එක් එක් ඉ-තැපැල් ලිපිනය වෙන වෙනම ඉඩ දීමට ඔබෙන් අසනු ඇත</translation>
 <translation id="4520048001084013693">පරිපාලක ප්‍රතිපත්තිය මෙම ගොනුව බාගැනීම අවහිර කර ඇත</translation>
 <translation id="4521157617044179198"><ph name="WIDTH"/> × <ph name="HEIGHT"/> mm (<ph name="ORIENTATION"/>)</translation>
 <translation id="4521280267704259211">ලියුම් කවරය මහරජ</translation>
@@ -2062,6 +2103,7 @@
 <translation id="4528888973346221791">කාර්යාල පැතිකඩ තොරතුරු (ඔබේ පරිශීලක නාමය වැනි)</translation>
 <translation id="4530347922939905757">කෙටි පණිවුඩය</translation>
 <translation id="4531477351494678589">අතථ්‍ය කාඩ්පත් අංකය:</translation>
+<translation id="5917968343741192617">Brave විසින් පෝරම වඩා හොඳින් වටහා ගන්නා අතර ඔබ වෙනුවෙන් ඒවා ඉක්මනින් ස්වයංව පුරවා දීමට හැක</translation>
 <translation id="4535523368173457420">මෙම සෙවීම් යන්ත්‍ර ඔබේ කලාපයේ ජනප්‍රිය වන අතර ඒවා අහඹු අනුපිළිවෙලින් පෙන්වනු ලැබේ</translation>
 <translation id="4535602490975885745">ඡායාරූපය OneDrive වෙත සුරැකිය නොහැක</translation>
 <translation id="4539931187424170595">{NUM_YEARS,plural, =1{වසර 1කට පෙර තනන ලදි}one{වසර {NUM_YEARS}කට පෙර තනන ලදි}other{වසර {NUM_YEARS}කට පෙර තනන ලදි}}</translation>
@@ -2082,6 +2124,7 @@
 <translation id="4582595824823167856">කෙටි පණිවිඩයක් ලබා ගන්න</translation>
 <translation id="376109232905238597">Brave ස්වයං පිරවුමෙන් මෙම තතු ඉවත් කරන්න ද?</translation>
 <translation id="4586607503179159908">ගෙවීම් ක්‍රමය සත්‍යාපනය කර ඇත</translation>
+<translation id="8385639954311581596">Brave වෙතින් ලිපිනය ඉවත් කරන්නද?</translation>
 <translation id="459089498662672729"><ph name="ORIGIN_NAME"/> සිට මෙම ස්ථානයට පිටපත් කිරීමට පරිපාලක ප්‍රතිපත්තිය මගින් නිර්දේශ නොකෙරේ</translation>
 <translation id="4592951414987517459"><ph name="DOMAIN"/> වෙත ඔබේ සබැඳුම සංකේතනය කර ඇත්තේ නවීන cipher suite භාවිතයෙනි.</translation>
 <translation id="4594403342090139922">මැකීම &amp;පසුගමනය කරන්න</translation>
@@ -2105,7 +2148,6 @@
 <translation id="462989688138616749"><ph name="CLOUD_PROVIDER"/> වෙත ඔබේ ගොනු උඩුගත කිරීම පැය <ph name="HOURS"/>කින් ආරම්භ වනු ඇත</translation>
 <translation id="4635278307999235413">පරිපාලක කොන්සෝලය වෙත දත්ත යැවීම</translation>
 <translation id="4636930964841734540">තතු</translation>
-<translation id="4640225694041297329">පසුගිය දින 7 න් ප්‍රතිඵල පෙන්වන්න</translation>
 <translation id="1603927605650766014">මෙම පටිති සමූහයට සම්බන්ධ වීමට, Brave යාවත්කාලීන කරන්න</translation>
 <translation id="464342062220857295">විශේෂාංග සොයන්න</translation>
 <translation id="4644567637638438744">ගොනු උඩුගත කළ හැක්කේ ඔබ Microsoft OneDrive වෙත පුරනය වී ඇත්නම් පමණි</translation>
@@ -2131,6 +2173,7 @@
 <translation id="4678379207584374453"><ph name="BEGIN_LINK"/>තව දැනගන්න<ph name="END_LINK"/></translation>
 <translation id="4682496302933121474">පිටුව පරිවර්තනය කරන්නද?</translation>
 <translation id="468314109939257734">ඔබගේ අතථ්‍ය කාඩ්පත් අංකය බලන්න</translation>
+<translation id="4684818564800397688">ස්වයං පිරවුම තවත් ස්ථානවල ක්‍රියා කරයි — තොරතුරු සොයා ගැනීමට සහ පිරවීමට ⌘ දෙවරක් ඔබන්න</translation>
 <translation id="4686942373615810936">මේ දැන් තනන ලදි</translation>
 <translation id="4690205240253392065">පසුව ගෙවීමට සැපයුම්කරුවෙකු තෝරන්න</translation>
 <translation id="4692623383562244444">සෙවුම් යන්ත්‍ර</translation>
@@ -2156,13 +2199,14 @@
 <translation id="4725766358270333890">Microsoft OneDrive වෙත ගොනු <ph name="COUNT"/>ක් උඩුගත කරමින්</translation>
 <translation id="4726672564094551039">ප්‍රතිපත්ති නැවුම් කරන්න</translation>
 <translation id="4728558894243024398">වේදිකාව</translation>
-<translation id="4730773064303503917">Wallet භාවිත කර මිතුරන් සහ ව්‍යාපාර වෙත Pix යවන්න</translation>
 <translation id="4730977633786878901">සමාලෝචන</translation>
 <translation id="4731638775147756694">ඔබේ පරිපාලකයා මෙම යෙදුම අවහිර කර ඇත</translation>
 <translation id="4732860731866514038"><ph name="LANGUAGE"/> භාෂා ඇසුරුම බා ගත කරමින්... <ph name="PERCENT"/>%</translation>
 <translation id="4733082559415072992"><ph name="URL"/> හට ඔබේ උපාංගයෙහි පිහිටීම භාවිතා කිරීමට අවශ්‍යයි</translation>
 <translation id="473414950835101501">ඔබේ කැමරා භාවිතා කරන්න</translation>
+<translation id="4735688073239574197">පහළට යන්න</translation>
 <translation id="4736089601076994090">කල් ඉකුත් වන්නේ: <ph name="EXPIRATION_DATE"/></translation>
+<translation id="3960299545138990065">Brave යළි අරඹන්න</translation>
 <translation id="4736934858538408121">අතථ්‍ය කාඩ්පත</translation>
 <translation id="473775607612524610">යාවත්කාලීනය</translation>
 <translation id="4738601419177586157"><ph name="TEXT"/> සෙවුම් යෝජනාව</translation>
@@ -2180,7 +2224,6 @@
 <translation id="4756501505996488486">PRC 16K</translation>
 <translation id="4757119894147311267">ඔබේ සුරකින ලද දීමනා බැලීමට සහ පිරවීමට ප්‍රවර්ධන කේත ක්ෂේත්‍රය තෝරන්න</translation>
 <translation id="4757740693289347881">කේතය අවලංගුයි</translation>
-<translation id="1015173303159845845">ඔබ මේ දැන් වංචනික අඩවියකට ඔබගේ මුරපදය ඇතුළු කළේය. ඔබගේ ගිණුම් සුරක්ෂිත කිරීමට, ඔබගේ සුරැකි මුරපද පරීක්ෂා කිරීමට Brave නිර්දේශ කරයි.</translation>
 <translation id="4758311279753947758">සම්බන්ධතා තතු එක් කරන්න</translation>
 <translation id="4761326898079498987">වැඩිදුර විස්තර සඳහා සමාලෝචනය කරන්න</translation>
 <translation id="1980929286541331105">Brave ආරක්ෂක පරීක්ෂාව ධාවනය කරන්න</translation>
@@ -2199,7 +2242,6 @@
 <translation id="4785273477715803444">ලොග පෙරහන් කරන්න</translation>
 <translation id="752757955979594126">Brave ගිණුම කළමනාකරණය කරන්න</translation>
 <translation id="4785689107224900852">මෙම පටිත්තට මාරු වන්න</translation>
-<translation id="4785998536350006000">"<ph name="SEARCH_QUERY"/>" සෙවීම</translation>
 <translation id="4787182171088676626">ලියුම් කවරය (සිනිඳු)</translation>
 <translation id="4791134497475588553">ස්ථාපන කළ ලිනක්ස් යෙදුම් සහ ඒවා අවසන් වරට භාවිත කළ අවස්ථාව</translation>
 <translation id="4792686369684665359">ඔබ ඉදිරිපත් කිරීමට යන තොරතුරු ආරක්ෂිත නොවේ</translation>
@@ -2230,11 +2272,11 @@
 <translation id="483241715238664915">අනතුරු ඇඟවීම් ක්‍රියාත්මක කරන්න</translation>
 <translation id="4833567658337394628">ඇලවීම නිර්දේශ නොකරයි</translation>
 <translation id="246176083348620700">ඔබගේ Brave ඉතිහාසය බලන්න</translation>
+<translation id="4842085418602350953">මීළඟ වතාවේ යෙදුම් මාරු නොකර Pix සමග ගෙවන්න</translation>
 <translation id="4842365697443353018">පසුව ගෙවීමට පෝරමය හිස් කරන්න</translation>
 <translation id="484462545196658690">ස්වයං</translation>
 <translation id="4844937814014739139">බෙදා ගත් පටිති අනුචලනය කිරීම සහ විශාලනය කිරීම</translation>
 <translation id="484988093836683706">උපාංග අගුලු හැරීම භාවිත කරන්න</translation>
-<translation id="4850669014075537160">අනුචලනය</translation>
 <translation id="4850886885716139402">දසුන</translation>
 <translation id="3418609161696289726">Brave Keep හි නව සටහනක් ඉක්මනින් තනන්න</translation>
 <translation id="4855395119669662878">ඔබේ පරිපාලක ඔබේ ගොනු <ph name="DATE_TIME"/>ට <ph name="CLOUD_PROVIDER"/> වෙත උඩුගත කිරීම ආරම්භ කරනු ඇත. ඔබේ ගොනු උඩුගත කිරීම සම්පූර්ණ වන තෙක් ඔබේ උපාංගය සම්බන්ධ කර තබන්න. උඩුගත කිරීමේ දී, ඔබට දේශීය ගොනු පමණක් කියවීමට හැකි වනු ඇත.</translation>
@@ -2246,6 +2288,7 @@
 <translation id="486459320933704969">ඔබ මෙම වෙබ් අඩවියට පිවිසීම සුදුසු බව දෙමාපියෙකු හෝ භාරකරුවෙකු පැවසිය යුතු වේ</translation>
 <translation id="4865063548323785458">වෙබ් අඩවි සහ යෙදුම් වෙත පහසුවෙන් පුරනය වීමට ඔබේ මුරපද සුරකින්න සහ ස්වයං පුරවන්න</translation>
 <translation id="4866506163384898554">ඔබගේ කර්සරය පෙන්වීමට |<ph name="ACCELERATOR1"/>| + |<ph name="ACCELERATOR2"/>| ඔබන්න</translation>
+<translation id="4867297348137739678">අවසාන සතිය</translation>
 <translation id="705866218143904293">ඔබේ බෙදා ගත් පටිති සමූහය දිගටම භාවිත කිරීමට, Brave යාවත්කාලීන කරන්න</translation>
 <translation id="4873312501243535625">මාධ්‍ය ගොනු පරීක්ෂක</translation>
 <translation id="4873807733347502026">ඔබේ මූසිකය අගුලු දමා භාවිත කරන්න</translation>
@@ -2317,6 +2360,7 @@
 <translation id="4969341057194253438">පටිගත කිරීම මකන්න</translation>
 <translation id="4973922308112707173">ඉහළට දෙවරක් අනින්න</translation>
 <translation id="4976702386844183910">අවසන් වරට <ph name="DATE"/> පිවිසි</translation>
+<translation id="4982928820514634045">සම්බන්ධතා තතු වෙත යන්න</translation>
 <translation id="498323057460789381">නිරූපණ වලංගු කිරීමේ දෝෂයකි: <ph name="ERROR"/></translation>
 <translation id="4984088539114770594">මයික්‍රෆෝනය භාවිත කරන්නද?</translation>
 <translation id="4989542687859782284">නොතිබේ</translation>
@@ -2326,6 +2370,7 @@
 <translation id="4994095017621319069">1 පටිති සමූහයක් තවදුරටත් නොමැත</translation>
 <translation id="4995474875135717171">වෙනස් කරන ලද්දේ:</translation>
 <translation id="4995749490935861684"><ph name="CUSTOMIZE_SEARCH_ENGINES_FOCUSED_FRIENDLY_MATCH_TEXT"/>, අඩවි සෙවීම සහ ඔබගේ පෙරනිමි සෙවීම් යන්ත්‍රය කළමනාකරණය කිරීමට Tab ඔබා අනතුරුව Enter ඔබන්න</translation>
+<translation id="4996709766489151157">සම්බන්ධතා තතු පුරවා ඇත</translation>
 <translation id="4998950033665438990">තනි මුහුණ</translation>
 <translation id="2033688757301422080">Brave සෙවීම AI මාදිලිය</translation>
 <translation id="5001338033791319371">සම්පූර්ණ තිරයෙන් ඉවත් වී බාගැනීම බැලීමට, ඉහළ සිට ඇදගෙන ආපසු බොත්තම ස්පර්ශ කරන්න</translation>
@@ -2345,6 +2390,7 @@
 <translation id="2013297594801702701">ඔබට Brave නිෂ්පාදන හරහා සුරැකි ලිපින භාවිතා කළ හැක. මෙම ලිපිනය ඔබේ Brave ගිණුමේ, <ph name="USER_EMAIL"/> සුරකිනු ඇත.</translation>
 <translation id="5019819206251569004">චලන සහ ආලෝක සංවේදක</translation>
 <translation id="5019952743397118625"><ph name="EXTENSION_DEVELOPER_MODE_SETTINGS_POLICY_NAME"/> ප්‍රතිපත්තිය සකසා ඇත. <ph name="DEVELOPER_TOOLS_AVAILABILITY_POLICY_NAME"/> දිගු පිටුව මත සංවර්ධක ප්‍රකාරය ලැබීම පාලන නොකරයි.</translation>
+<translation id="502075697789439404">ගොනුව බාගන්නා ලදී</translation>
 <translation id="6910167971652631325">ඔබ යෝජනාවක් තෝරා ගන්නේ නම් හෝ නොසලකා හරින්නේ නම්, ඔබ ඔබට අදාළ දේ පමණක් දකින බව සහතික කර ගැනීමට Brave අනුවර්තනය වනු ඇත</translation>
 <translation id="5021500396464456616">මෙම සබැඳිය එවූ පුද්ගලයා අමතන්න</translation>
 <translation id="6516968977334148048">Brave සමග මිල ගණන් නිරීක්ෂණය කරන්න</translation>
@@ -2354,6 +2400,7 @@
 <translation id="5026121202864677765">මගේ ආවරණ ලිපිය ලියන්න</translation>
 <translation id="5030338702439866405">නිකුත් කළේ</translation>
 <translation id="503069730517007720">"<ph name="SOFTWARE_NAME"/>" සඳහා මූල සහතිකයක් අවශ්‍ය වන නමුත්, එය ස්ථාපිත කර නොමැත. ඔබේ තොරතුරු තාක්ෂණ පරිපාලකයා විසින් මෙම ගැටලුව විසඳීමට "<ph name="SOFTWARE_NAME"/>" සඳහා වින්‍යාස කිරීමේ උපදෙස් බැලිය යුතුය. <ph name="FURTHER_EXPLANATION"/></translation>
+<translation id="4823808348311910890"><ph name="ACTOR_NAME"/> හට ඔබ වෙනුවෙන් පුරනය වීමට Brave මුරපද කළමනාකරු භාවිත කළ හැක. <ph name="BEGIN_LINK"/><ph name="ACTOR_NAME"/> ඔබේ දත්ත හසුරුවන ආකාරය දැන ගන්න<ph name="END_LINK"/></translation>
 <translation id="5034488401832901795">KTN Google Wallet තුළ ආරක්ෂිතව සුරකින්න</translation>
 <translation id="503498442187459473"><ph name="HOST"/> හට ඔබේ කැමරාව සහ මයික්‍රෆෝනය භාවිතා කිරීමට අවශ්‍යයි</translation>
 <translation id="503574301575803523">SRA3</translation>
@@ -2367,8 +2414,9 @@
 <translation id="5052488928733955073">ඔබේ තතු පිරවීමේ ගැටලුවකි. ඔබේ සම්බන්ධතාවය පරීක්ෂා කරන්න.</translation>
 <translation id="5053116470141135293">ඔබේ සැබෑ විස්තර ආරක්ෂා කිරීමට ඔබ මෙම කාඩ්පත සමග පිටවන විට අතථ්‍ය කාඩ්පත් අංකයක් පුරවනු ලැබේ. Google Wallet තුළ කළමනාකරණය කරන්න. <ph name="IDS_AUTOFILL_VIRTUAL_CARD_ENROLLMENT_LEARN_MORE_LINK_LABEL"/></translation>
 <translation id="5056425809654826431">{NUM_FILES,plural, =1{ළඟ බෙදා ගැනීම භාවිතයෙන් මෙම ගොනුව යැවීමට, ඔබගේ උපාංගයෙහි (<ph name="DISK_SPACE_SIZE"/>) හිස් කරන්න}one{ළඟ බෙදා ගැනීම භාවිතයෙන් මෙම ගොනු යැවීමට, ඔබගේ උපාංගයෙහි (<ph name="DISK_SPACE_SIZE"/>) හිස් කරන්න}other{ළඟ බෙදා ගැනීම භාවිතයෙන් මෙම ගොනු යැවීමට, ඔබගේ උපාංගයෙහි (<ph name="DISK_SPACE_SIZE"/>) හිස් කරන්න}}</translation>
+<translation id="5056587122125565772">රූපයක් සාදන්න</translation>
+<translation id="5056908537436373373"><ph name="WINDOW_INDEX"/> කවුළුව (1 පටිත්තක්) නව කවුළුවක විවෘත කරන්න</translation>
 <translation id="505757197798929356">විවෘත කිරීමට හේතුව සපයන්න (අවශ්‍යයි)</translation>
-<translation id="5058282932481719070">සැකසීම් තුළ ඉහළ නැංවූ ස්වයං පිරවුම පිළිබඳ තව දැන ගන්න</translation>
 <translation id="5061227663725596739">ඔබ අදහස් කළේ <ph name="LOOKALIKE_DOMAIN"/> ද?</translation>
 <translation id="5066056036849835175">මුද්‍රණ ඉතිහාසය</translation>
 <translation id="5068524481479508725">A10</translation>
@@ -2386,7 +2434,6 @@
 <translation id="5089810972385038852">ජනපදය</translation>
 <translation id="5093232627742069661">Z-නැමීම</translation>
 <translation id="5093417502834168387">පිරීමේ ගැටලුවක්ද? වෙනත් ආකාරයකින් උත්සාහ කරන්න</translation>
-<translation id="4906192414477726331">මෙම සේවාදායකයට එය <ph name="DOMAIN"/> බව සනාථ කිරීමට නොහැකි විය; එහි ආරක්ෂණ සහතිකය Brave මගින් විශ්වාස නොකරයි. මෙය වැරදි වින්‍යාස කිරීමක් හෝ ප්‍රහාරකයකු ඔබගේ සබැඳුමට බාධා කිරීමක් නිසා විය හැකිය.</translation>
 <translation id="5096066272198024688">ඔබේ තතු සුරකිමින්...</translation>
 <translation id="5097099694988056070">CPU/RAM භාවිතය වැනි උපාංග සංඛ්‍යාන</translation>
 <translation id="5097468150760963273">අඟ 27 x 39</translation>
@@ -2404,6 +2451,7 @@
 <translation id="5115232566827194440">සීමා කළ කළමනාකරණය කළ ආරාධිත සැසි ප්‍රතික්ෂේප කිරීම</translation>
 <translation id="5115563688576182185">(64-bit)</translation>
 <translation id="5116015291385561204">සංවේදී තතු ස්වයංව පිරවීමට ඒ ඔබ බව සත්‍යාපනය කරන්න</translation>
+<translation id="2995025030822668865">පැති පැනලයේ Brave සෙවීම</translation>
 <translation id="5122786942953798871">ලියුම් කවරය (කපු)</translation>
 <translation id="5123063207673082822">සති අන්තය</translation>
 <translation id="5124797626438336458">දැන් මිලදී ගන්න-පසුව ගෙවන්න දෝෂ තිරය අඩක් උසින් විවෘත විය.</translation>
@@ -2426,7 +2474,6 @@
 <translation id="5147633291963801297">පැති පැනලයේ මිල පහත වැටීම් බලන්න</translation>
 <translation id="5148809049217731050">මුහුණ ඉහළට</translation>
 <translation id="5148889558173091794">එය ප්‍රතිපත්තියක් උල්ලංඝනය කරන නිසා ඔබේ සංවිධානය <ph name="BEGIN_BOLD"/><ph name="DOMAIN"/><ph name="END_BOLD"/> අවහිර කර ඇත. <ph name="BEGIN_LEARN_MORE_LINK"/>මෙම අනතුරු ඇඟවීම ගැන තව දැන ගන්න<ph name="END_LEARN_MORE_LINK"/></translation>
-<translation id="5153907427821264830"><ph name="STATUS"/> • <ph name="MESSAGE"/></translation>
 <translation id="5154702632169343078">විෂය</translation>
 <translation id="5156995531130738884">මගේ පන්තිය සඳහා ආකර්ශනීය සැසියක් ගෙනහැර දක්වන පාඩම් සැලැස්මක් කෙටුම්පත් කරන්න</translation>
 <translation id="5158275234811857234">කවරය</translation>
@@ -2437,7 +2484,6 @@
 <translation id="5164798890604758545">පෙළ ඇතුළු කර නැත</translation>
 <translation id="5507530832404660443">මෙම පර්යේෂණාත්මක AI මෙවලම සැම විට ම නිවැරදි නොවනු ඇත. එය වැඩි දියුණු කිරීමට, ඔබේ අන්තර්ගතය Brave වෙත යවනු ලැබේ.
     <ph name="BEGIN_LINK"/>තව දැන ගන්න<ph name="END_LINK"/></translation>
-<translation id="8515152881111950319">ඔබට ඔබේ සංවිධානයේ ගිණුමට ප්‍රවේශය අහිමි වීමට හෝ අනන්‍යතා සොරකමක් අත්විඳීමට සිදු විය හැකිය. දැන් ඔබේ මුරපදය වෙනස් කිරීම සඳහා Brave නිර්දේශ කරයි.</translation>
 <translation id="5171045022955879922">සොයන්න හෝ ලිපිනය යොදන්න</translation>
 <translation id="5172758083709347301">යන්ත්‍රය</translation>
 <translation id="5177076414499237632">මෙම පිටුවේ මූලාශ්‍රය සහ මාතෘකාව ගැන දැන ගන්න</translation>
@@ -2461,6 +2507,7 @@
 <translation id="5216942107514965959">අද අවසන් වරට පිවිසි</translation>
 <translation id="5217759126664161410">අවලංගු ප්‍රොටෝකෝල ආකෘතියක්.</translation>
 <translation id="5221377878828867877">මුරපද නැවත භාවිතය ඔබේ සංවිධානය විසින් නිරීක්ෂණය කරනු ලැබේ</translation>
+<translation id="5222676887888702881">පිටවීම</translation>
 <translation id="5222812217790122047">ඊ-තැපෑල අවශ්‍යයි</translation>
 <translation id="5226979307236834587">මට ආචාරශීලීව සැලසුම් ප්‍රතික්ෂේප කළ හැක්කේ කෙසේද?</translation>
 <translation id="5229844812197559338"><ph name="SELECT_PROVIDER_TITLE"/>. <ph name="LOGO_DESCRIPTION"/></translation>
@@ -2522,6 +2569,7 @@
 <translation id="5316812925700871227">දක්ෂිණාවර්තව කරකවන්න</translation>
 <translation id="5317780077021120954">සුරකින්න</translation>
 <translation id="5318654747230250818">කේතය: <ph name="PROMO_CODE"/></translation>
+<translation id="6090573860187511325"><ph name="BEGIN_BOLD"/>ඔබේ පෙරනිමි සෙවීම් යන්ත්‍රය ඔබට වෙබය සෙවීමට ඉඩ දෙන අතර<ph name="END_BOLD"/> ලිපින තීරුවෙන් සහ වෙබ් පිටුවල රූපවලින් සෙවීම වැනි Brave විශේෂාංග බලගන්වයි. ඔබේ සෙවීම් යන්ත්‍රය එයට සහාය නොදක්වන්නේ නම් විශේෂාංගයක් නොතිබිය හැක.</translation>
 <translation id="5323043727018853753">කාවද්දන ලද අන්තර්ගතයට ඉඩ දී ඇත</translation>
 <translation id="5323105697514565458"><ph name="FRIENDLY_MATCH_TEXT"/>, <ph name="NUM_MATCHES"/>න් <ph name="MATCH_POSITION"/></translation>
 <translation id="2334093076041322971">ඔබේ Brave ගිණුම තුළ කළමනා කරන්න</translation>
@@ -2585,12 +2633,6 @@
 <translation id="5431318178759467895">වර්ණය</translation>
 <translation id="5433756542371550806">විධාන-පේළි ප්‍රභේදනයන්</translation>
 <translation id="5434065355175441495">PKCS #1 RSA ගුප්තකේතනය</translation>
-<translation id="8517215617486022589">Brave පහත දේ <ph name="BEGIN_EMPHASIS"/>නොසුරකිනු ඇත<ph name="END_EMPHASIS"/>:
-          <ph name="BEGIN_LIST"/>
-            <ph name="LIST_ITEM"/>ඔබේ බ්‍රවුස් කිරීමේ ඉතිහාසය
-            <ph name="LIST_ITEM"/>කුකී සහ අඩවි දත්ත
-            <ph name="LIST_ITEM"/>පෝරම තුළ ඇතුළු කළ තොරතුරු
-          <ph name="END_LIST"/></translation>
 <translation id="5434803328547504573">වේගවත් ගෙවා පිටවීම සඳහා, මෙම CVC Google Wallet හි සුරකින්න (<ph name="ACCOUNT_EMAIL"/>)</translation>
 <translation id="5436307623797390637">උපාංගයෙහි යෙදුම්</translation>
 <translation id="543656192084990644">චලන සංවේදකවලට ඉඩ නැත</translation>
@@ -2632,6 +2674,7 @@
     ඔබේ පද්ධති පරිපාලක ඇමතීමට උත්සාහ කරන්න.</translation>
 <translation id="5496804587179176046">ආරක්ෂක කේත සුරකින්න, දැනට සුරැකි ආරක්ෂක කේත නැත</translation>
 <translation id="5499229993630251170">මෙම පොට දිගටම කරගෙන යන්න ද?</translation>
+<translation id="5500759546320582211">සත්‍යාපන කේතය: <ph name="EMAIL"/> වෙතින් <ph name="OTP"/></translation>
 <translation id="5506286895894263601">ලැයිස්තුවේ වලංගු කෙටිමං නොමැත.</translation>
 <translation id="5507756662695126555">නොපිළිගැනීම-නොමැති</translation>
 <translation id="5508515366054931524">සත්‍යාපන ඉ-තැපැල් ප්‍රේරකය සම්පූර්ණ උසින් විවෘත විය</translation>
@@ -2668,6 +2711,7 @@
 <translation id="555037537507405574">උසස් මුද්‍රක විශේෂාංග</translation>
 <translation id="555146886889455303">JPEG රූපය</translation>
 <translation id="5551890439174915351">මිමි 100 x 200</translation>
+<translation id="4362225295386962644">ඔබ මුරපදයක් භාවිතා කරන විට, එය සබැඳිව ප්‍රකාශයට පත් කර ඇත්නම් Brave ඔබට අනතුරු අඟවයි. මෙය සිදු කරන විට, ඔබේ මුරපද සහ පරිශීලක නාම සංකේතනය කරන බැවින්, Brave ඇතුළුව, කිසිවෙකුට ඒවා කියවීමට නොහැකි වේ.</translation>
 <translation id="5556459405103347317">නැවත</translation>
 <translation id="5559311991468302423">ලිපිනය මකන්න</translation>
 <translation id="5561747310506483298">හැඳුනුම්පත්</translation>
@@ -2727,7 +2771,6 @@
 <translation id="5644128326840674462">ප්‍රවර්ධන බැනරය</translation>
 <translation id="5645132789250840550">ප්ලාස්ටික් (අර්ධ දීප්තිය)</translation>
 <translation id="5645854190134202180">දෙවෙනි වැඩ මුරය</translation>
-<translation id="5648166631817621825">පසුගිය දින 7</translation>
 <translation id="5649053991847567735">ස්වයංක්‍රීය බාගැනීම්</translation>
 <translation id="5651323159439184939">ඝර්ෂණ පෝෂණය</translation>
 <translation id="5653681867130739344">Google Wallet හි ආරක්ෂිතව හැඳුනුම්පත යාවත්කාලීන කරන්න</translation>
@@ -2738,7 +2781,6 @@
 <translation id="5663955426505430495">මෙම උපාංගයේ පරිපාලකයා අමතර කාර්ය සඳහා දිගු ස්ථාපන කර ඇත. දිගුවලට ඔබේ දත්තවලින් සමහරකට ප්‍රවේශය තිබේ.</translation>
 <translation id="5664075349639500330">හුදකලා ප්‍රකාරයේ බ්‍රවුස් කිරීම ගැන තව දැන ගන්න.</translation>
 <translation id="5675650730144413517">මෙම පිටුව ක්‍රියා නොකරයි</translation>
-<translation id="5675959228867414813">දිනය අනුව පෙන්වන්න</translation>
 <translation id="567604591393105935">වාණිජ පහළ පත්‍රය අඩක් උසකින් විවෘත විය</translation>
 <translation id="5676124785522323481">සම්බන්‍ධිත යෙදුම් කළමනා කරන්න</translation>
 <translation id="5676641328629468296">Google Pay, Pix</translation>
@@ -2771,7 +2813,6 @@
 <translation id="5725297205162868298">කෙටිමඟ @ අනුලකුණ සමග ආරම්භ කළ නොහැක: "<ph name="SHORTCUT_NAME"/>"</translation>
 <translation id="5725797473946373607">මීළඟ වතාවේ මෙම සංවාදය නොපෙන්වන්න</translation>
 <translation id="5728246486828755318">උසස් මුද්‍රණ යන්ත්‍ර විශේෂාංග භාවිත කිරීමට ඉල්ලා සිටිය හැක</translation>
-<translation id="3006790309890592320">Brave ඔබේ මුරපදය ඔබ වෙනත් අඩවිවල නැවත භාවිත කර තිබේ නම් යළි සැකසීමට නිර්දේශ කරයි.</translation>
 <translation id="5731983613206445054">වැඩිදියුණු කළ ස්වයංක්‍රීය පිරවීම තවදුරටත් දියුණු කිරීමට ඔබ උදවු වෙමින් සිටී</translation>
 <translation id="5735174108294025227">සත්‍යාපිත ඉ-තැපැල් ලිපින මෙහි දිස් වනු ඇත</translation>
 <translation id="5110141686029759199">පෝරමය තනන්න බොත්තම, Brave පෝරම තුළ ඉක්මනින් නව පෝරමයක් තැනීමට සක්‍රිය කරන්න</translation>
@@ -2811,6 +2852,7 @@
 <translation id="5794065675298686371">මිල නිරීක්ෂණ දැනුම්දීම් ක්‍රියාත්මක කරන්න</translation>
 <translation id="5794093550048860249">නිරීක්ෂක අංකය</translation>
 <translation id="7504725958983465699">“<ph name="BEGIN_LINK"/>වෙනත් Brave නිෂ්පාදනවල ස්මාර්ට් විශේෂාංග<ph name="LINK_END"/>” ක්‍රියාත්මක කරන්න</translation>
+<translation id="5797916798049571144">එය ඔබේ කාඩ්පත් තතු සමග සුරකින ලද බැවින් එය ගෙවා පිටවීමේ දී ස්වයංක්‍රීයව පුරවනු ලැබේ</translation>
 <translation id="5797984091151707075">පරිපාලක ප්‍රතිපත්තිය මගින් අවහිර කර ඇත</translation>
 <translation id="5804241973901381774">අවසර</translation>
 <translation id="5806871454498484178">අනුචලනය සහ විශාලනය අවහිර කර ඇත</translation>
@@ -2825,7 +2867,6 @@
 <translation id="5826507051599432481">පොදු නම (CN)</translation>
 <translation id="5830698870816298009">කැමරා භාවිතය සහ චලනය</translation>
 <translation id="5831217499016131155">Google Wallet</translation>
-<translation id="5832976493438355584">අගුළු ලා ඇත</translation>
 <translation id="5837220895135257862">නැවත උත්සාහ කිරීමට පෙර <ph name="CLOUD_PROVIDER"/> හි ඉඩ නිදහස් කරන්න</translation>
 <translation id="5838278095973806738">ප්‍රහාරකයින් විසින් සොරකම් කළ හැකි නිසා ඔබ මෙම අඩවිය මත සංවේදී තොරතුරු ඇතුළු නොකළ යුතුය (උදාහරණයක් ලෙස, මුරපද හෝ ණය කාඩ්පත්).</translation>
 <translation id="5838732667866024867">ප්‍රස්තාරය මත මිල වෙනස්වීම් සමාලෝචනය කිරීමට ඔබට වම්/දකුණු ඊතලය භාවිතා කළ හැක</translation>
@@ -2834,6 +2875,7 @@
 <translation id="5843987376989109187">මෙම භාෂාව තවමත් සහාය නොදක්වයි.
     <ph name="BEGIN_LINK"/>තව දැන ගන්න<ph name="END_LINK"/></translation>
 <translation id="5848445080378515710">ඔබේ ඇණවුම සමාලෝචනය කිරීමෙන් පසු, ඔබ <ph name="BNPL_ISSUER_NAME"/> සමග පුරනය විය යුතු හෝ ගිණුමක් නිර්මාණය කළ යුතු යි. මෙම ගිණුම Google Wallet හි ස්වයංක්‍රීයව සම්බන්ධ වනු ඇත.</translation>
+<translation id="737051168359496611">Pix ගිණුම <ph name="ACCOUNT_EMAIL"/> වෙත සම්බන්ධ කරනු ලැබේ. Pix කේත හඳුනාගැනීම ක්‍රියාවිරහිත කිරීමට, <ph name="BEGIN_LINK1"/>Brave සැකසුම්<ph name="END_LINK1"/> වෙත යන්න.</translation>
 <translation id="5851548754964597211">ටැබ ලැයිස්තුව</translation>
 <translation id="5851868085455377790">නිකුත්කරන්නා</translation>
 <translation id="5852909432155870672">RA4</translation>
@@ -2865,7 +2907,6 @@
 <translation id="5902204772823742902">රියදුරු බලපත්‍රය Google Wallet වෙත සුරක්ෂිතව එක් කරන්න</translation>
 <translation id="5903264686717710770">මාතෘකාව:</translation>
 <translation id="3704860399319731107">ඔබේ කාර්යාල ලිපිනය මඟින් Brave සේවාවන් හරහා දේවල් සිදු කිරීමට ඔබට උදවු වේ, උදාහරණයක් ලෙස Brave සිතියම්වල වඩාත් අදාළ සෙවීම් ප්‍රතිඵල සහ දිශාවන්. ඔබට ඔබේ <ph name="BEGIN_LINK"/>Brave ගිණුම <ph name="ACCOUNT"/><ph name="END_LINK"/> තුළ ඔබේ ලිපිනය සංස්කරණය කිරීමට හෝ මකා දැමීමට හැක.</translation>
-<translation id="5908541034548427511"><ph name="TYPE_1"/> (සමමුහුර්තයි)</translation>
 <translation id="5910140988253729859">ස්වයං පිරවුම අහෝසි කරන්න</translation>
 <translation id="5911110632211230665">විවෘත කිරීම අවහිරයි</translation>
 <translation id="5912796581727968237">Google Wallet විවෘත කරන්න</translation>
@@ -2884,6 +2925,7 @@
 <translation id="5927279462592128805">Microsoft Word</translation>
 <translation id="5930147475897662863">මට ලිවීමට උදවු කිරීම භාවිත කිරීමට මෙම සැකසීම ක්‍රියාත්මක කරන්න</translation>
 <translation id="5932224571077948991">වෙබ් අඩවිය ආක්‍රමණික හෝ නොමඟ යවන දැන්වීම් පෙන්වයි</translation>
+<translation id="5933647156166686601">Gemini ක්‍රියාකාරකම් සමාලෝචනය කරන්න</translation>
 <translation id="5937560539988385583">පිටුව පරිවර්තන කරන ලදි</translation>
 <translation id="5938153366081463283">අතථ්‍ය කාඩ්පත එක් කරන්න</translation>
 <translation id="5938793338444039872">Troy</translation>
@@ -2934,7 +2976,6 @@
 <translation id="818107217016701700">Brave සැකසීම් තුළ ඔබේ බ්‍රවුස් කිරීමේ ඉතිහාසය, කුකී, හැඹිලිය සහ තවත් දේ මකන්න</translation>
 <translation id="4738711932360196351">Brave යෙදුම් ස්ක්‍රිප්ට්</translation>
 <translation id="6023960830218262456">OneDrive වෙත වීඩියෝව සුරැකිය නොහැක</translation>
-<translation id="6025416945513303461"><ph name="TYPE_1"/>, <ph name="TYPE_2"/>, <ph name="TYPE_3"/> (සමමුහුර්තයි)</translation>
 <translation id="6025471531651464742">ගොනු එක් කරන්න</translation>
 <translation id="6028591542479806248">ජංගම සහ ඉ-තැපැල් දැනුම්දීම් කළමනා කරන්න</translation>
 <translation id="6029805223627823735"><ph name="LAUNCH_ISOLATED_FOCUSED_FRIENDLY_MATCH_TEXT"/>, පෞද්ගලිකව බ්‍රවුස් කිරීමට නව හුදකලා කවුළුවක් විවෘත කිරීමට Tab ඔබා අනතුරුව Enter ඔබන්න</translation>
@@ -2961,6 +3002,7 @@
 <translation id="6051221802930200923">වෙබ් අඩවිය සහතික ඇමිණීම් භාවිතා කරන නිසා ඔබට මේ දැන් <ph name="SITE"/> වෙත පිවිසිය නොහැක. ජාල දෝෂ සහ ප්‍රහාර සාමාන්‍යයෙන් තාවකාලිකය, එනිසා මෙම පිටුව සමහර විට පසුව වැඩ කරනු ඇත.</translation>
 <translation id="6051898664905071243">පිටු ගණන:</translation>
 <translation id="605237284704429106">IBAN පිරවීම</translation>
+<translation id="6052557981901634648">සැලසුමක් සාදන්න</translation>
 <translation id="3284406940349582552">ඔබට Brave නිෂ්පාදන හරහා සුරැකි ලිපින භාවිත කළ හැක. මෙම ලිපිනය ඔබේ <ph name="ACCOUNT"/> Brave ගිණුමේ සුරකිනු ලැබේ.</translation>
 <translation id="6055392876709372977">RSA සංකේතනය සහිත PKCS #1 SHA-256</translation>
 <translation id="6055982527635883756">ලියුම් කවරය (ලේඛනාගාරය)</translation>
@@ -2985,6 +3027,7 @@
 <translation id="6097297436119286254">ඔබේ ගෙවීම් තතු පිරවීමට ඒ ඔබ බව සත්‍යාපනය කරන්න</translation>
 <translation id="6099269767116481177">අඟ 22 x 29.5</translation>
 <translation id="6104072995492677441">JIS B6</translation>
+<translation id="6104418023125705346">මෙම ප්‍රතිපත්තිය යන්ත්‍ර මට්ටමින් ක්‍රියාත්මක කිරීමට අදහස් කෙරේ. මෙය පරිශීලක ප්‍රතිපත්තියක් ලෙස යෙදූ විට එහි හැසිරීම නිල වශයෙන් සහය නොදක්වන අතර එය අත්හරිනු ඇත.</translation>
 <translation id="6105460996796456817">අඩවිය තනන්න</translation>
 <translation id="8265004733555123045">මීළඟ වතාවේ Brave හි සෘජුවම Pix සමග ගෙවන්න</translation>
 <translation id="6105745639559695088">පැති තීරුව ටොගල කරන්න</translation>
@@ -2993,8 +3036,6 @@
 <translation id="6107864469867367783"><ph name="USER_DISPLAY_NAME"/> සමූහයේ නම වෙනස් කරන ලදි</translation>
 <translation id="6107924765192360631">ලිවීමේ යෝජනා ලබා ගැනීමට වචන කිහිපයකින් හෝ පළමු කෙටුම්පතකින් ආරම්භ කරන්න.</translation>
 <translation id="6108580855199168381">සහතික විස්තර</translation>
-<translation id="5539282829066374332">Brave හි ඔබේ සෙවීම් යන්ත්‍රය</translation>
-<translation id="1715537866439612181">ඔබේ සෙවීම්, හොඳම ගැළපීම්, සහ ඒවායේ පිටු අන්තර්ගත Brave වෙත යවනු ලබන අතර මෙම විශේෂාංගය දියුණු කිරීමට මානව සමාලෝචකයින් විසින් දකිනු ලැබේවි.</translation>
 <translation id="6111759749003439722">මෙම උපාංගයේ වෙනත් යෙදුම් සහ සේවා වෙත ප්‍රවේශ වීමට විමසිය හැක</translation>
 <translation id="6116338172782435947">පසුරු පුවරුවට පිටපත් කළ පෙළ සහ රූප බලන්න</translation>
 <translation id="3877711530717370768">ඔබේ ගිණුමේ දත්ත කළමනාකරණය කරන්න බොත්තම, ඔබ ඔබේ Brave ගිණුමේ සුරකින Brave තතු කළමනාකරණය කිරීමට සක්‍රිය කරන්න</translation>
@@ -3051,7 +3092,6 @@
 <translation id="6213685130162740188">දන්නා සංචාරක අංක</translation>
 <translation id="6215936431492593050">ලෝහ (සැටින්)</translation>
 <translation id="6218305986815100395">අතථ්‍ය කාඩ්පත ක්‍රියාත්මක කළ නොහැක</translation>
-<translation id="8385639954311581596">Brave වෙතින් ලිපිනය ඉවත් කරන්නද?</translation>
 <translation id="622039917539443112">සමාන්තර නැමීම</translation>
 <translation id="6221286101741304627">පූර්ණ තිරයෙන් පිටවීමට, |<ph name="ACCELERATOR"/>| ඔබන්න</translation>
 <translation id="5286511760116495417">ඔබට ඔබේ Brave ගිණුම තුළ මෙම කාඩ්පත සුරැකීමට අවශ්‍යයි ද?</translation>
@@ -3071,6 +3111,7 @@
 <translation id="6246316216123107851">දින <ph name="NUM_DAYS"/>කට පෙර</translation>
 <translation id="6246382863801034910">වාහනය</translation>
 <translation id="6246868321321344665">ඔබේ සංවිධානයට කාර්යාල සහ පුද්ගලික පැතිකඩ දෙකෙහිම මුරපද සහ ඉතිහාසය වැනි බ්‍රවුස් කිරීමේ දත්ත දැකිය හැක</translation>
+<translation id="6247135136978128662">උපාංගය එක් විය</translation>
 <translation id="6248479108671123143"><ph name="MEMBER_FIRST_NAME"/> මෙම පටිත්ත වෙනස් කරන ලදි,<ph name="TAB_TITLE"/></translation>
 <translation id="6248988683584659830">සෙවීමේ සැකසීම්</translation>
 <translation id="6251906504834538140">{0,plural, =1{ගොනුව ගෙන යාමෙන් අවහිර කර ඇත}one{ගොනු <ph name="FILE_COUNT"/>ක් ගෙන යාමෙන් අවහිර කර ඇත}other{ගොනු <ph name="FILE_COUNT"/>ක් ගෙන යාමෙන් අවහිර කර ඇත}}</translation>
@@ -3096,9 +3137,9 @@
 <translation id="6284292079994426700">අඟ 26 x 38</translation>
 <translation id="6284517535531159884">ප්‍රභේදන බිජ වර්ගය</translation>
 <translation id="6287197303017372967">සංචාලන විශේෂාංගය භාවිතයෙන් හැරවුමෙන් හැරවුම මඟ පෙන්වීම සමග ඔබේ ගමනාන්තයට දිශාවන් ලබා ගන්න.</translation>
+<translation id="6287497864845330943"><ph name="WINDOW_NUMBER"/> කවුළුව · ටැබ <ph name="NUM_TABS"/>ක්</translation>
 <translation id="628877850550444614">වට්ටම හමු විය</translation>
 <translation id="6289939620939689042">පිටුවේ වර්ණය</translation>
-<translation id="5035989418943891979">Brave හි ඔබේ සෙවීම් යන්ත්‍රය</translation>
 <translation id="6293309776179964942">JIS B5</translation>
 <translation id="6295618774959045776">CVC:</translation>
 <translation id="629730747756840877">ගිණුම</translation>
@@ -3120,6 +3161,7 @@
 <translation id="6322182122604171028">Windows Hello භාවිත කළ නොහැක</translation>
 <translation id="5267531627648004734">Brave වෙතින් ඉවත් කරන්න</translation>
 <translation id="7962450223988560278">iOS සැකසීම් තුළ පද්ධතියේ පෙරනිමි බ්‍රවුසරය ලෙස Brave සකසන්න</translation>
+<translation id="2003659438159182882">මෙම තතු Brave හරහා භාවිතා කරන ආකාරය</translation>
 <translation id="6328639280570009161">ජාල අනාවැකි අක්‍රීය කිරීමට උත්සහ ගන්න</translation>
 <translation id="2992154309947281535">ඔබේ තතු ස්වයංව පිරවීමට, Wallet සැකසීම් තුළ "Brave හරහා අවසරපත් භාවිත කරන්න" ක්‍රියාත්මක කරන්න</translation>
 <translation id="6329815962353376655">&lt;ප්‍රශ්නයක් ටයිප් කරන්න&gt;</translation>
@@ -3133,6 +3175,7 @@
 <translation id="6341434961864773665">{0,plural, =1{පරිපාලක ප්‍රතිපත්තිය මෙම ගොනුව <ph name="DESTINATION_NAME"/> වෙත උඩුගත කිරීම නිර්දේශ නොකරයි}one{පරිපාලක ප්‍රතිපත්තිය මෙම ගොනු <ph name="DESTINATION_NAME"/> වෙත උඩුගත කිරීම නිර්දේශ නොකරයි}other{පරිපාලක ප්‍රතිපත්තිය මෙම ගොනු <ph name="DESTINATION_NAME"/> වෙත උඩුගත කිරීම නිර්දේශ නොකරයි}}</translation>
 <translation id="6342069812937806050">මේ දැන්</translation>
 <translation id="634500758737709758">දිශාවන්</translation>
+<translation id="6345664705388712774">ඔබේ සෙවීමට රූප එක් කරන්න</translation>
 <translation id="6348220984832452017">සක්‍රිය විචලන</translation>
 <translation id="6349101878882523185"><ph name="APP_NAME"/> ස්ථාපන කරන්න</translation>
 <translation id="6350739641326887427">Pix කේතය පිටපත් කර ඇලවීමකින් තොරව ගෙවන්න. <ph name="BEGIN_LINK1"/>එය ක්‍රියා කරන ආකාරය බලන්න<ph name="END_LINK1"/></translation>
@@ -3141,6 +3184,7 @@
 <translation id="635394585025793320">මට කෙනෙකුගේ සිත් ඇදගැනීමට අවශ්‍යයි. දැන් සියලු දෙනා කතා කරන අවන්හල්වල 2 දෙනෙකු සඳහා වෙන් කර නොමැති මේස සොයන්න</translation>
 <translation id="6354918092619878358">SECG ඉලිප්සාකාර වක්‍ර secp256r1 (එනම් ANSI X9.62 prime256v1, NIST P-256)</translation>
 <translation id="6355224247005550277"><ph name="CROSS_DEVICE_TAB_FOCUSED_FRIENDLY_MATCH_TEXT"/>, වෙනත් උපාංගවලින් තවත් පටිති සඳහා Tab, පසුව Enter ඔබන්න</translation>
+<translation id="3582535072753734287">මෙම බ්‍රවුසරය සමාගමකින් හෝ වෙනත් සංවිධානයකින් කළමනාකරණය නොකරයි. මෙම උපාංගයේ ක්‍රියාකාරකම් Brave වෙතින් බැහැරව කළමනාකරණය කිරීමට හැකිය. <ph name="BEGIN_LINK"/>තව දැන ගන්න<ph name="END_LINK"/></translation>
 <translation id="6357546827188504216">"<ph name="GROUP_TITLE_1"/>" සහ "<ph name="GROUP_TITLE_2"/>" පටිති සමූහ තවදුරටත් ලබා ගත නොහැක</translation>
 <translation id="6358088212770985041">ගෙවීමේ ක්‍රමය සංස්කරණය කරන්න.</translation>
 <translation id="6358450015545214790">මෙයින් හැඟෙන්නේ කුමක්ද?</translation>
@@ -3159,7 +3203,6 @@
 <translation id="638289054711715023">ලෝපත් හැකිළීම</translation>
 <translation id="6383221683286411806">ඉදිරියට තිබිය හැකි ගාස්තු.</translation>
 <translation id="6384448607821972818">ප්‍රතිසාධන මුරපදය පෙන්වා ඇත</translation>
-<translation id="6386120369904791316">{COUNT,plural, =1{වෙනත් යෝජනා 1}one{වෙනත් යෝජනා #}other{වෙනත් යෝජනාවන් #}}</translation>
 <translation id="6386565501269869892">ලියුම් කවරය ඔබ 4</translation>
 <translation id="6387645831795005740">ප්‍රහාරකයින් සමහර විට URL වෙත කුඩා, බැලීමට අපහසු වෙනස්කම් කිරීමෙන් වෙබ් අඩවි අනුකරණය කරයි.</translation>
 <translation id="6389470377220713856">කාඩ්පතෙහි ඇති නම</translation>
@@ -3180,6 +3223,7 @@
 <translation id="6410264514553301377"><ph name="CREDIT_CARD"/> සඳහා කල් ඉකුත් වීමේ දිනය සහ CVC ඇතුළු කරන්න</translation>
 <translation id="6411107829285739505">A4x8</translation>
 <translation id="6412543105195503444">දෙමාපිය අනුමැති සංවාදය</translation>
+<translation id="1426902392270366682">Brave ඔබට ඔබේ Brave ගිණුම ආරක්‍ෂා කිරීමටත් ඔබේ මුරපදය වෙනස් කිරීමටත් ඔබට උදවු කළ හැක.</translation>
 <translation id="6416877227920300343">EDP</translation>
 <translation id="6418199314628742460">ඕනෑම වැදගත් ව්‍යාපාරික හෝ පුද්ගලික දත්ත බාහිරව ගබඩා කර ඇති බවට වග බලා ගන්න.</translation>
 <translation id="6422648598133086441">Google Wallet හි ආරක්ෂිතව වාහනය යාවත්කාලීන කරන්න</translation>
@@ -3233,7 +3277,6 @@
 <translation id="6506936645890046535">කුකීස් වෙත ප්‍රවේශ වීමට විමසිය හැක</translation>
 <translation id="6506959208958864820">Envelope</translation>
 <translation id="6507117483253822672">වෙබයෙහි ඕනෑම තැනක වඩාත් විශ්වාසයෙන් ලියන්න</translation>
-<translation id="3960299545138990065">Brave යළි අරඹන්න</translation>
 <translation id="6513005815064132016">ඔබගේ කැමරාවේ ස්ථානය හඹා යාමට ඉල්ලිය හැකිය</translation>
 <translation id="8939259472484379612">ඔබේ බැංකු යෙදුම භාවිතා නොකර Brave හි ගෙවන්න</translation>
 <translation id="6517596291481585650">අවවාදයයි: මෙය ලැයිස්තුවක් නොවන බැවින් ප්‍රතිපත්තියෙන් සඳහන් කෙරෙන ලැයිස්තුවක් ලෙස මෙම ප්‍රතිපත්තිය ඒකාබද්ධ කරනු නොලැබීය.</translation>
@@ -3267,7 +3310,6 @@
 <translation id="3720758671413152948">ගෙවීම් ක්‍රම කළමනාකරණය කරන්න බොත්තම, Brave සැකසීම් තුළ ඔබේ ගෙවීම් සහ ණයපත් තොරතුරු කළමනාකරණය කිරීමට සක්‍රිය කරන්න</translation>
 <translation id="6569060085658103619">ඔබ දිගු පිටුවක් බලමින් සිටී</translation>
 <translation id="6573200754375280815">දකුණට දෙවරක් අනින්න</translation>
-<translation id="2679746641101586196">Brave <ph name="APP_NAME"/> හි ඔබේ සංවේදී තතු පිරවීමට උත්සාහ කරයි.</translation>
 <translation id="6578434528542148658">අවලංගු දිගු හැඳුනුම.</translation>
 <translation id="3157702622633401823">ඔබ පිවිසීමට උත්සාහ කළ වෙබ් අඩවියේ ප්‍රහාරකයින් ඔබේ මුරපද, ඡායාරූප, පණිවිඩ, හෝ ණය කාඩ්පත් අංක වැනි දේවල් සොරකම් කරන හෝ මකා දමන හානිකර මෘදුකාංග ස්ථාපනය කළ හැක. සුරක්ෂිතව ආපසු යාමට Brave දැඩි ලෙස නිර්දේශ කරයි. <ph name="BEGIN_LEARN_MORE_LINK"/>මෙම අනතුරු ඇඟවීම ගැන තව දැන ගන්න<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="6583309742916093092">Google Wallet හි ගබඩා කර ඇත</translation>
@@ -3276,12 +3318,10 @@
 <translation id="6587923378399804057">ඔබ පිටපත් කළ සබැඳිය</translation>
 <translation id="6591833882275308647">ඔබේ <ph name="DEVICE_TYPE"/> කළමනා නොකෙරේ</translation>
 <translation id="1981901003428052480">මෙම උපාංගයෙන් Brave කුකීස් මැකීමට, <ph name="BEGIN_LINK"/>Brave වෙතින් වරන්න<ph name="END_LINK"/>.</translation>
-<translation id="6596573334527383067">ඊයේ සිට ප්‍රතිඵල පෙන්වන්න</translation>
 <translation id="6596816719288285829">IP ලිපිනය</translation>
 <translation id="6597665340361269064">අංශක 90</translation>
 <translation id="6599642189720630047">හඹා ගිය නිෂ්පාදන</translation>
 <translation id="6613742613135780554">දෑත් නිරීක්ෂණය</translation>
-<translation id="5887670611153282204">Brave හි ඔබේ සෙවීම් යන්ත්‍රය පිළිබඳව තව දැන ගන්න</translation>
 <translation id="6615297766614333076">අට්ටිය 2</translation>
 <translation id="6619496928666593220">IBAN පුරවා නැත</translation>
 <translation id="662009501953240458">Google Wallet වෙත වාහනය ආරක්ෂිතව එක් කරන්න</translation>
@@ -3315,6 +3355,7 @@
 <translation id="6668389483194953109">කඩදාසි ප්‍රමාණයේ නම "අභිරුචි" හමු විය, නමුත් "custom_size" ගුණය හිස් හෝ වලංගු නැත.</translation>
 <translation id="667044980437620424">ස්වයං පිරවීම ක්‍රියාත්මකයි</translation>
 <translation id="6670729408462528018">ගැලරිය</translation>
+<translation id="4670564340385807132">Brave වෙතින් පෝරම යෝජනා ඉවත් කරන්නද?</translation>
 <translation id="6675846980676550611">AR ඉඩ දී නැත</translation>
 <translation id="6677738644213083042">මෙම පටිත්තට මාරු වන්න</translation>
 <translation id="7691784300114873847">Brave බ්‍රවුසරය <ph name="APP_NAME"/> හි ඔබේ මුරපදය පිරවීමට උත්සාහ කරයි.</translation>
@@ -3335,6 +3376,7 @@
 <translation id="6698381487523150993">නිර්මිත:</translation>
 <translation id="2705279181653063410">Brave හි Pix ක්‍රියා විරහිත කිරීමට, ඔබේ <ph name="BEGIN_LINK1"/>ගෙවීම් සැකසීම්<ph name="END_LINK1"/> වෙත යන්න</translation>
 <translation id="67007264085648978">කාලය පවිත්‍රකරණය</translation>
+<translation id="67008498521868073">සියලු google.com ගිණුම් වලින් වරන්න</translation>
 <translation id="6702919718839027939">ඉදිරිපත් කරන්න</translation>
 <translation id="6704458454638854812">ගුණාංගය "custom_size" සකසා ඇත, අපේක්ෂිත නම "අභිරුචි" වේ.</translation>
 <translation id="670477556876354552">නැවත ආරම්භ කිරීම අවශ්‍යයි</translation>
@@ -3354,6 +3396,7 @@
 <translation id="6721164594124191969">ලේබල් (දීප්තිමත්)</translation>
 <translation id="6726832600570791992">(බිටු 32 ක අනුකරණය විය)</translation>
 <translation id="6727094998759448074">SRA4</translation>
+<translation id="672853333773293432">ගිණුම සමග පුරනය විය</translation>
 <translation id="6732087373923685049">කැමරාව</translation>
 <translation id="6738516213925468394">ඔබේ දත්ත <ph name="TIME"/> වූ විට ඔබේ <ph name="BEGIN_LINK"/>මුර වැකිකඩ<ph name="END_LINK"/> සංකේතන කරනු ලැබුවේය. සමමුහූර්තය ආරම්භ කිරීමට එය ඇතුළත් කරන්න.</translation>
 <translation id="6740851646645036700">ඔබ දැනට ඔබේ ලිවීමේ උදවු සීමාවට ළඟා වී ඇත. පසුව නැවත උත්සාහ කරන්න.</translation>
@@ -3368,6 +3411,7 @@
 <translation id="3557432974914530754">Brave වෙතින් යෝජනාව ඉවත් කරන ලදි</translation>
 <translation id="6757797048963528358">ඔබගේ උපාංගය නින්දට ගියේය.</translation>
 <translation id="6758934187792712102"><ph name="URL"/> හට ඔබේ චලන සහ ආලෝක සංවේදක භාවිත කිරීමට අවශ්‍යයි</translation>
+<translation id="3829555700225710632">Brave මුරපද කළමනාකරු වෙත යන්න</translation>
 <translation id="6770747695101757579">කඩදාසි (කපු)</translation>
 <translation id="3576010969994131987">YouTube භාවිත කිරීමට, ඔබේ Brave ගිණුම සමග ඉදිරියට යන්න</translation>
 <translation id="6775759552199460396">JIS B2</translation>
@@ -3376,6 +3420,7 @@
 <translation id="4302311572898487420">Brave මුරපද කළමනාකරුට MacOS Keychain වෙත ප්‍රවේශය අවශ්‍යයි</translation>
 <translation id="4781898271970570523">ඔබ සාමාන්‍යයෙන් මෙම අඩවියට සුරක්ෂිතව සම්බන්ධ වන නමුත්, Brave හට මෙවර සුරක්ෂිත සම්බන්ධතාවක් භාවිත කළ නොහැකි විය. ප්‍රහාරකයෙකු ඔබේ ජාල සම්බන්‍ධතාවට සවන් දීමට හෝ එය වෙනස් කිරීමට උත්සාහ කරමින් සිටීමට ඉඩ ඇත. <ph name="LEARN_MORE"/></translation>
 <translation id="6783857615096909676"><ph name="HANDLER_HOSTNAME"/> හට <ph name="PROTOCOL"/> සබැඳි විවෘත කිරීමට සැමවිටම ඉඩ දෙන්න</translation>
+<translation id="8425450156395369987">ඔබට Brave හි සැකසීම් තුළ ඕනෑම වේලාවක ඔබේ සෙවීම් යන්ත්‍රය වෙනස් කළ හැක.</translation>
 <translation id="6786145470008421571">ලියුම් කවරය අඟල් 6 x 9</translation>
 <translation id="6786747875388722282">දිගු</translation>
 <translation id="6789062271869667677">අඛණ්ඩ (දිගු)</translation>
@@ -3394,6 +3439,7 @@
 <translation id="6808579246645021886">බෙදා ගත් පටිති සහ ගොනු</translation>
 <translation id="681021252041861472">අත්‍යාවශ්‍ය ක්ෂේත්‍රයකි</translation>
 <translation id="6810899417690483278">අභිරුචිකරණ ID</translation>
+<translation id="6815861164669871832">පටිත්තක් ගැන අසන්න</translation>
 <translation id="681631578600400068">රියදුරු බලපත්‍රය සුරකින්න</translation>
 <translation id="6817217109584391709">ජාවාස්ක්‍රිප්ට්</translation>
 <translation id="6820143000046097424">අනුක්‍රමික තොට</translation>
@@ -3408,6 +3454,7 @@
 <translation id="6834757537110528125">මෙම අඩවිය සුරක්ෂිත සම්බන්ධතාවයකට සහාය නොදක්වයි</translation>
 <translation id="6841864657731852591">ඡායා උත්කීරණ සිලින්ඩරය</translation>
 <translation id="6842196666980060516">මිමි 184 x 260</translation>
+<translation id="6843919992766261684">ඉදිරියට යාමේ දී, <ph name="ISSUER"/> මෙම ඉ-තැපෑල ස්වයංක්‍රීයව තහවුරු කිරීම නවත්වනු ඇත</translation>
 <translation id="6844746916504777213">මෙම අඩවි කිසිවිටෙක බෙදා නොගන්න</translation>
 <translation id="6844998850832008753">මෙවර හස්ත ලුහුබැඳීමට ඉඩ දී ඇත</translation>
 <translation id="976643339176907534">ආරක්ෂක සැකසීම් කළමනාකරණය කරන්න බොත්තම, Brave සැකසීම් තුළ ඔබේ සුරක්ෂිත බ්‍රවුස් කිරීම සහ තවත් දේ කළමනාකරණය කිරීමට සක්‍රිය කරන්න</translation>
@@ -3415,6 +3462,7 @@
 <translation id="6852204201400771460">යෙදුම නැවත පූරණය කරන්න ද?</translation>
 <translation id="6854691830678097752">වේගවත් ගෙවා පිටවීම සඳහා, මෙම CVC එක ඔබේ ගිණුමේ, <ph name="ACCOUNT_EMAIL"/> සුරකින්න</translation>
 <translation id="6858034839887287663">A2x4</translation>
+<translation id="6858341433205161172"><ph name="DEVICE_NAME"/> (මෙම බ්‍රව්සරය)</translation>
 <translation id="6860888819347870819">පින්තූරය-තුළ-පින්තූරයට ඇතුළු වීමට විමසිය හැක</translation>
 <translation id="6864189428899665393">මිමි 267 x 389</translation>
 <translation id="6865412394715372076">මෙම කාඩ්පත දැන් තහවුරු කළ නොහැකිය</translation>
@@ -3459,13 +3507,13 @@
 <translation id="6924933062125062950">හැඳුනුම්පත මකන්න</translation>
 <translation id="6925267999184670015">උතුරු ඇමරිකානු B+</translation>
 <translation id="6927878187051807444">කැමරා ගොනු සහ තිර රූ</translation>
-<translation id="6090573860187511325"><ph name="BEGIN_BOLD"/>ඔබේ පෙරනිමි සෙවීම් යන්ත්‍රය ඔබට වෙබය සෙවීමට ඉඩ දෙන අතර<ph name="END_BOLD"/> ලිපින තීරුවෙන් සහ වෙබ් පිටුවල රූපවලින් සෙවීම වැනි Brave විශේෂාංග බලගන්වයි. ඔබේ සෙවීම් යන්ත්‍රය එයට සහාය නොදක්වන්නේ නම් විශේෂාංගයක් නොතිබිය හැක.</translation>
 <translation id="6722453239914327220">මෙම නම ඔබගේ Brave ගිණුමෙනි</translation>
 <translation id="6935077351544118151">දැන් ඔබට Google Wallet වෙතින් පක්ෂපාතීත්ව කාඩ්පත් ස්වයංක්‍රීයව පිරවිය හැක</translation>
 <translation id="6935179587384421592"><ph name="SIZE"/>. සමහර අඩවි ඔබේ මීළඟ පිවිසීමෙහි වඩා සෙමින් පූරණය විය හැක.</translation>
 <translation id="6936976777388162184">මෙය පොදි බඳින ලද උපාංගයක් වන අතර Kiosk සහ Signage Upgrade සමග ලියාපදිංචි විය නොහැක.</translation>
 <translation id="6942444979237658241">අදහස් - <ph name="GROUP_NAME"/></translation>
 <translation id="6944692733090228304">ඔබ ඔබගේ මුරපදය <ph name="BEGIN_BOLD"/><ph name="ORG_NAME"/><ph name="END_BOLD"/> වෙතින් කළමනාකරණය නොවන අඩවියකට ඇතුළත් කළා. ඔබගේ ගිණුම ආරක්ෂා කිරීමට, ඔබගේ මුරපදය වෙනත් යෙදුම් සහ අඩවිවල නැවත භාවිතා නොකරන්න.</translation>
+<translation id="6945116087771548601">බාගැනීම් වෙත යන්න</translation>
 <translation id="6948051842255602737">ක්‍රීඩාව අවසන්ය, ඔබගේ ලකුණු <ph name="SCORE"/>.</translation>
 <translation id="4203796512947064623">ඔබ Brave හි මිල දී ගැනීම් සිදු කරන විට, විකල්පයක් ලෙස Pix බලන්න</translation>
 <translation id="6948701128805548767">භාර ගැනීමේ ක්‍රම සහ අවශ්‍යතා බැලීමට, ලිපිනයක් තෝරන්න</translation>
@@ -3475,7 +3523,6 @@
 <translation id="695140971690006676">සියල්ල යළි සකසන්න</translation>
 <translation id="6954269228996542693">භාෂා පැකේජ බාගනිමින්... <ph name="PERCENT"/>%</translation>
 <translation id="695582302419398462">කාඩ්බෝඩ් (ද්විත්ව බිත්තිය)</translation>
-<translation id="6957153644870901611">තවත් ක්ෂේත්‍ර ස්වයංක්‍රීයව පිරවීම සඳහා ඉහළ නැංවූ ස්වයං පිරවුම ක්‍රියාත්මක කරන්න</translation>
 <translation id="6957887021205513506">සේවාදායකයෙහි සහතිකය කූටරචනයක් බව පෙනෙන්නට තිබේ.</translation>
 <translation id="774679539085757206">ඔබගේ Brave ගිණුම තුළ Brave පෞද්ගලිකත්ව සැකසීම් කළමනාකරණය කරන්න</translation>
 <translation id="3446213142631997348">Brave මුරපද කළමනාකරුට ඔබේ Gmail <ph name="EMAIL"/> වෙතින් මෙම කේත ලබා දිය හැකිය. ඔබට ඕනෑම වේලාවක ඔබේ අදහස වෙනස් කර <ph name="IDS_AUTOFILL_GMAIL_OTP_OPT_IN_LEARN_MORE_LINK"/> හැක.</translation>
@@ -3498,6 +3545,7 @@
 <translation id="6978236010531171013">කෙසේ වෙතත් බෙදා ගන්න</translation>
 <translation id="6979158407327259162">Google Drive</translation>
 <translation id="6979440798594660689">නිහඬ කරන්න (පෙරනිමි)</translation>
+<translation id="6979737339423435258">සියලු කාලය තුළ</translation>
 <translation id="6983783921975806247">ලියාපදිංචි කළ OID</translation>
 <translation id="6984095691972094111">මම නව භාෂාවක් ඉගෙන ගැනීමට උත්සාහ කරමි. මට වචන මාලාව සහ ව්‍යාකරණ පුහුණු කිරීමට උදවු කිරීමට ප්‍රශ්නාවලියක් සාදන්න</translation>
 <translation id="698450079873764780">මට මගේ ප්‍රතිචාර පුහුණු විය හැකි වන පරිදි, මා සමඟ භූමිකා නිරූපණයක යෙදෙමින් අසීරු සංවාදයකට සූදානම් වීමට මට උදවු කරන්න</translation>
@@ -3516,6 +3564,7 @@
 <translation id="7013835112918108252">ඔබේ මූසිකය අගුළු දමා භාවිතා කිරීමට විමසා සිටිය හැක</translation>
 <translation id="2871736177221289934">ඔබ යෝජනා පිළිගන්නා විට හෝ නොසලකා හරින විට ඔබේ ඉල්ලීම් සහ ඔබේ හැසිරීම වැනි ඔබ විශේෂාංගය භාවිතා කරන ආකාරය Brave ලොග් කරයි</translation>
 <translation id="7014741021609395734">විශාලන මට්ටම</translation>
+<translation id="7016016144157344115">කවුළුව <ph name="WINDOW_NUMBER"/> · 1 ටැබය</translation>
 <translation id="7016992613359344582">මෙම අය කිරීම් එක්-වර හෝ ප්‍රත්‍යාවර්ත විය හැකි අතර, පැහැදිලි නොවිය හැක.</translation>
 <translation id="7020464868401003526">කෙටිමඟෙහි URL එක උපරිම ඉඩ දුන් දිග වන අනුලකුණු <ph name="MAX_LENGTH"/> ඉක්මවයි.</translation>
 <translation id="7020581144940000377">ආසන්න ස්ථානය භාවිතා කරන්න</translation>
@@ -3534,8 +3583,8 @@
 <translation id="7048095965575426564">යුරෝපීය ෆෑන්ෆෝල්ඩ්</translation>
 <translation id="7050187094878475250">ඔබ <ph name="DOMAIN"/> වෙත ළඟා කිරීමට උත්සාහ නමුත්, සේවාදායකයා වලංගු කාලය විශ්වාසවන්ත වීමට දිග වැඩි සහතිකයක් ඉදිරිපත් කළා.</translation>
 <translation id="7053983685419859001">අවහිර කරන්න</translation>
+<translation id="7054563057916451424"><ph name="DESTINATION"/>, නව පටිත්තක විවෘත වේ</translation>
 <translation id="7054717457611655239">මෙතැන් සිට, ඔබේ ගොනු <ph name="CLOUD_PROVIDER"/> වෙත සුරකින්න.</translation>
-<translation id="7057567173736333354">ඔබේ රූපය විස්තර කරන්න</translation>
 <translation id="7058163556978339998">මෙම වෙබ් අඩවියේ සහතිකය නිකුත් කළේ <ph name="ISSUER"/> බව <ph name="BROWSER"/> සත්‍යාපන කළා.</translation>
 <translation id="7058774143982824355">CSV මුරපද විග්‍රහක සේවය</translation>
 <translation id="7059913660448028407">දැන් ලබා ගත නොහැක</translation>
@@ -3555,6 +3604,7 @@
 <translation id="7083258188081898530">බඳුන 9</translation>
 <translation id="70846382339153529">OpenDocument පෙළ</translation>
 <translation id="7086090958708083563">පරිශීලකයා විසින් ඉල්ලනු ලැබූ උඩුගත කිරීම</translation>
+<translation id="7087807086191250928">Gemini අතින් වැරදි සිදු විය හැකිය. මුල් මූලාශ්‍රය සමාලෝචනය කිරීමට සහ මෙම තොරතුරු නිවැරදි බව සහතික කර ගැනීමට යෝජනාව මත දිගු එබීම සිදු කරන්න.</translation>
 <translation id="7089745480771070611">පැති පැනලයේ විවෘත වේ</translation>
 <translation id="7090698782953528257">ගණිත සමීකරණය දෘශ්‍යමාන කිරීමට සහ වක්‍රයේ හැඩය බැලීමට කාර්යයක් ප්‍රස්තාර කිරීමට මට උදවු කරන්න</translation>
 <translation id="7092087596499105699">ඔබේ සංවිධානයේ පෞද්ගලික වෙබ් යෙදුම් වෙත ප්‍රවේශය සුරක්ෂිත කිරීම සඳහා, ඔබේ පරිපාලකයා විසින් ආරක්ෂිත ද්වාර සම්බන්ධකය වින්‍යාස කර ඇත. ප්‍රවේශය සත්‍යාපනය කිරීම සඳහා, එය ඔබගේ කාර්යාල පැතිකඩෙහි ඇති දත්ත භාවිතා කිරීමට ඉඩ ඇත.</translation>
@@ -3576,7 +3626,6 @@
 <translation id="7120588595737538743">බා ගැනීම් සහ තිර රූ</translation>
 <translation id="7124354851782353862">ඔබේ CVC ඇතුළු කරන්න</translation>
 <translation id="7129409597930077180">මෙම ලිපිනයට නැව්ගත කළ නොහැකිය. වෙනත් ලිපිනයක් තෝරන්න.</translation>
-<translation id="7129809579943936035"><ph name="VALUE_PROP"/> <ph name="DETAILS"/></translation>
 <translation id="7130775116821607281">උඩුගත කිරීම අවහිරයි</translation>
 <translation id="7132939140423847331">ඔබගේ පරිපාලක මෙම දත්ත පිටපත් කිරීම තහනම් කර ඇත.</translation>
 <translation id="7134653428559514680">මෙම අඩවියෙන් බෙදා ගැනීම නිර්දේශ නොකරයි</translation>
@@ -3616,6 +3665,7 @@
 <translation id="7195432682252510959">ගෙවා පිටවීමේ දී මෙම කේතය භාවිත කරන්න. <ph name="DATE"/> දක්වා වලංගුයි.</translation>
 <translation id="7195852673246414183">ඔබ මෙම සැකසීම ක්‍රියාත්මක කළ පසු, ලිවීම ආරම්භ කිරීමට මෙම පටිත්ත වෙත ආපසු එන්න</translation>
 <translation id="5870336551899264245">වඩාත් පෞද්ගලීකරණය කළ ප්‍රතිචාර ලබා ගැනීමට Brave ඔබේ ප්‍රශ්නයට අදාළ විය හැකි විවෘත පටිතිවල පිටු අන්තර්ගතය සහ URL ස්වයංක්‍රීයව Brave වෙත යවනු ඇත. Brave ඔබ වැඩ කරන කවුළුවෙන් පමණක් පටිති බෙදා ගනු ඇත.</translation>
+<translation id="5858078029174489466">මෙම උපාංගයේ සුරකින විට Brave හි සිදු කරන ලද මිල දී ගැනීම් සඳහා මෙම කාඩ්පත ස්වයං පුරවන්න</translation>
 <translation id="7199278868241956094">ඔෆිසියෝ</translation>
 <translation id="2540471381262404386">පද්ධතියේ පෙරනිමි බ්‍රව්සරය ලෙස Brave සකසන්න</translation>
 <translation id="7210863904660874423"><ph name="HOST_NAME"/> ආරක්ෂක සම්මත අනුගමනය නොකරයි.</translation>
@@ -3638,7 +3688,6 @@
 <translation id="7240120331469437312">සහතික විෂයේ විකල්ප නම</translation>
 <translation id="7243010569062352439"><ph name="PASSWORDS"/>; <ph name="SIGNIN_DATA"/></translation>
 <translation id="7243771829620208687">RA0</translation>
-<translation id="7244061187185055290">වචන කිහිපයකින්, ඔබ සොයන දේ විස්තර කරන්න</translation>
 <translation id="7247459554233215758">ඒවා ගෙවා පිටවීමට එක් කිරීමට කාඩ්පත් විස්තර තට්ටු කරන්න.</translation>
 <translation id="7250174481516136841">කාඩ්පත් ප්‍රතිලාභ ගැන <ph name="BEGIN_LINK"/>තව දැන ගන්න<ph name="END_LINK"/></translation>
 <translation id="7251437084390964440">ජාල වින්‍යාසය ONC සම්මතයට නොගැළපේ. වින්‍යාසයේ කොටස් ආයාත නොවනු ඇත.
@@ -3707,7 +3756,6 @@
 <translation id="7372526636730851647">ඡායාරූපය (දීප්තිමත්)</translation>
 <translation id="7372973238305370288">සෙවුම් ප්‍රථිපල</translation>
 <translation id="7374461526650987610">නාමාවලි හසුරුවන</translation>
-<translation id="3898257577441589237">මෙම ගැටලුව සිදු වන්නේ ඔබ හෝ වෙනත් කෙනෙක් ඔබේ උපාංගය මත ස්ථාපන කර ඇති සහතිකයක් හේතුවෙනි. එම සහතිකය ජාල නිරීක්‍ෂණ කිරීමටත් අතුරු ඇරීමටත් භාවිත වන බවට දන්නා අතර, Brave විසින් විශ්වාස නොකෙරේ. පාසල් හෝ සමාගම් ජාලයක් මත වැනි නිරීක්‍ෂණ කිරීම සඳහා යම් නීත්‍යානුකූල සංදර්භ පවතින අතරතුර, ඔබට එය නැවැත්විය නොහැකි නමුත් ඔබ එය සිදු වන බවට දැන සිටීම ගැන Brave කැමති වෙයි. වෙබයට ප්‍රවේශ වන ඕනෑම බ්‍රවුසරයක් හෝ යෙදුමක් තුළ නිරීක්‍ෂණය සිදු විය හැක.</translation>
 <translation id="73750335798090836">අමතර ආරක්ෂාවක් සඳහා, ඔබ ගමන් සහ අනන්‍යතා ලේඛන වැනි සංවේදී තතු භාවිතා කරන විට සැම විට ම ඔබේ ඇඟිලි සලකුණ, මුහුණ, හෝ වෙනත් තිර අගුලක් භාවිතා කරන්න</translation>
 <translation id="7375532151824574023">{NUM_COOKIES,plural, =0{අඩවිවලට ඉඩ නැත}=1{1 අඩවියකට ඉඩ දී ඇත}one{අඩවි #කට ඉඩ දී ඇත}other{අඩවි #කට ඉඩ දී ඇත}}</translation>
 <translation id="7375818412732305729">ගොනුව අමුණා ඇත</translation>
@@ -3715,7 +3763,6 @@
 <translation id="7377249249140280793"><ph name="RELATIVE_DATE"/> - <ph name="FULL_DATE"/></translation>
 <translation id="7378594059915113390">මාධ්‍ය පාලක</translation>
 <translation id="7378810950367401542">/</translation>
-<translation id="3173824377856109157">සම්මත ස්වයං පිරවීම මඟ හැරිය හැකි දුෂ්කර ක්ෂේත්‍ර Brave හට ස්වයං පිරවිය හැක</translation>
 <translation id="7380398842872229465">අඟ 10 x 15</translation>
 <translation id="7381551826960739226">මෙම පෝරමය ආරක්ෂිත සම්බන්ධතාවයක් භාවිතා නොකරන නිසා ස්වයංක්‍රීය ගෙවීම් ක්‍රම පිරවීම අබල කර ඇත.</translation>
 <translation id="7382980704744807223">සැක කටයුතු</translation>
@@ -3756,7 +3803,7 @@
 <translation id="7425037327577270384">මට ලිවීමට උදවු කරන්න</translation>
 <translation id="7426745633088095666">බෙදා ගත් පටිති</translation>
 <translation id="7429429656042611765">විධායක</translation>
-<translation id="288933326661929857">Brave හට ඔබේ ගෙවීම් තතු පිරවිය හැකි පරිදි ඒ ඔබ බව සත්‍යාපනය කරන්න.</translation>
+<translation id="7430649113830485349">ප්‍රධාන ක්‍රියාමාර්ග සමාලෝචනය කරන්න</translation>
 <translation id="7437289804838430631">සම්බන්ධතා තතු එක් කරන්න</translation>
 <translation id="7441627299479586546">වැරදි ප්‍රතිපත්ති මාතෘකාව</translation>
 <translation id="7442389976360981500">දෑත් නිරීක්ෂණයට ඉඩ දෙන්න ද?</translation>
@@ -3768,6 +3815,7 @@
 <translation id="7451311239929941790">මෙම ගැටළුව පිළිබඳ <ph name="BEGIN_LINK"/>තවත් දැනගැනීම<ph name="END_LINK"/>.</translation>
 <translation id="745208957946308667">ඩයිනෝ ක්‍රීඩාව, ක්‍රීඩා කිරීමට ඉඩ ඔබන්න</translation>
 <translation id="7453032093368223821">අනෙකුත් දත්ත කළමනාකරණය කරන්න</translation>
+<translation id="4065553278464642148">මෙම සේවාදායකයට එය <ph name="DOMAIN"/> බව ඔප්පු කිරීමට නොහැකි වූයේ එය Brave හෝ වෙබ් ගමනාගමන සංකේතනය සඳහා ඔබේ පද්ධති වින්‍යාසය මගින් විශ්වාස නොකරන ආරක්ෂක සහතිකයක් භාවිතා කරන බැවිනි. මෙය වැරදි වින්‍යාස කිරීමක් හෝ ප්‍රහාරකයෙකු ඔබේ සබැඳුමට බාධා කිරීමක් නිසා විය හැක. <ph name="BEGIN_VIEW_CERTIFICATE_LINK"/>සහතිකය බලන්න<ph name="END_VIEW_CERTIFICATE_LINK"/></translation>
 <translation id="7454377933424667109">ක්ලවුඩ් ගිණුම</translation>
 <translation id="745640750744109667">A0x3</translation>
 <translation id="7463068149674892185">මෙම ක්‍රියාව නිර්දේශ නොකරයි</translation>
@@ -3793,7 +3841,7 @@
 <translation id="7490622939531327327">වඩාත් බුද්ධිමත් පෝරම අවබෝධය</translation>
 <translation id="7495528107193238112">මෙම අන්තර්ගතය අවහිර කර ඇත. ගැටලුව නිවැරදි කිරීමට අඩවි හිමිකරු අමතන්න</translation>
 <translation id="1314010941893038514">ඔබ Brave හි මිල දී ගැනීම් සිදු කරන විට, විකල්ප ලෙස ඉ-පසුම්බිය සහ Pix බලන්න</translation>
-<translation id="7500917112031739411">සමූහය අනුව පෙන්වන්න</translation>
+<translation id="7499684925421947861">ඔබ වෙනුවෙන් <ph name="DOMAIN"/> වෙත පුරනය වීමට <ph name="ACTOR_NAME"/> හට අවසර දෙන්නද?</translation>
 <translation id="7501663406926337752">ඉදිරි අඩවිය ඔබේ සංවිධානය විසින් සලකුණු කර ඇත</translation>
 <translation id="7502044688973049724">ඔබේ තතු කළමනාකරණය කරන්න</translation>
 <translation id="7506748477220312995">යෝජනාව සඳහා මූලාශ්‍ර</translation>
@@ -3834,9 +3882,11 @@
 <translation id="7559278538486662777">මෙම යෙදුම ප්‍රතිප්‍රමාණ කළ නොහැකිය.</translation>
 <translation id="7561202748196702434">හුදකලා ප්‍රකාරයේ බ්‍රවුස් කිරීම</translation>
 <translation id="7561784249784255101">ඩිජිටල් බහුකාර්ය තැටිය</translation>
+<translation id="5304100303568917877">ඔබට ඔබේ <ph name="ORG_NAME"/> ගිණුමට ප්‍රවේශය අහිමි වීමට හෝ අනන්‍යතා සොරකමක් අත්විඳීමට සිදු විය හැකිය. දැන් ඔබේ මුරපදය වෙනස් කිරීම සඳහා Brave නිර්දේශ කරයි.</translation>
 <translation id="7567204685887185387">මෙම සේවාදායකයට එය <ph name="DOMAIN"/> බව සනාථ කිරීමට නොහැකි විය; එහි ආරක්ෂණ සහතිකය වංචාකාරි ලෙස නිකුත් කර තිබිය හැකිය. මෙය වැරදි වින්‍යාස කිරීමක් හෝ ප්‍රහාරකයකු ඔබගේ සබැඳුමට බාධා කිරීමක් නිසා විය හැකිය.</translation>
 <translation id="8661288256654172117">Brave <ph name="APP_NAME"/> හි ඔබේ මුරපදය පිරවීමට උත්සාහ කරයි</translation>
 <translation id="7569072768465750771">{COUNT,plural, =0{කිසිවක් නැත}=1{මෙම උපාංගය මත 1 පටිත්තක්}one{මෙම උපාංගය මත පටිති # ක්}other{මෙම උපාංගය මත පටිති # ක්}}</translation>
+<translation id="6386821459680628976">Brave වෙතින් ණය කාඩ්පත ඉවත් කරන්නද?</translation>
 <translation id="7569983096843329377">කළු</translation>
 <translation id="7570524564113479209">Google Wallet තුළ ID කාඩ්පත යාවත්කාලීන කරන්න</translation>
 <translation id="7570862164055912832">සහන අංක</translation>
@@ -3851,7 +3901,6 @@
 <translation id="7584287158780898016">මිල නිරීක්ෂණ ඇඟවීම් සබල කරන්න</translation>
 <translation id="7586676035079382730">දැනුම්දීම්වලට ඉඩ දී නැත</translation>
 <translation id="7588707273764747927">මාරු කරන්න</translation>
-<translation id="8492508688553753267">ඔබේ Brave ගිණුමේ ඔබේ <ph name="BEGIN_LINK_GAA"/>Gemini යෙදුම් ක්‍රියාකාරකම්<ph name="END_LINK_GAA"/> තිබිය හැක</translation>
 <translation id="7591288787774558753">රහසිගත අන්තර්ගතය බෙදා ගන්නද?</translation>
 <translation id="7591636454931265313"><ph name="EMBEDDED_URL"/> හට <ph name="TOP_LEVEL_URL"/> මත කුකී සහ වෙබ් අඩවි දත්ත භාවිත කිරීමට අවශ්‍යයි</translation>
 <translation id="7592362899630581445">සර්වර් සහතිකය නාමකරණ කොන්දේසි කඩ කරයි</translation>
@@ -3880,9 +3929,9 @@
 <translation id="7631072086707140121">URL එක https විය යුතු යි.</translation>
 <translation id="7633909222644580952">කාර්ය සාධන දත්ත සහ බිඳ වැටීම් වාර්තා</translation>
 <translation id="7634963626477752453">ඔබේ <ph name="FOLDER_NAME"/> ෆෝල්ඩරයට සුරකින ලදි</translation>
-<translation id="6386821459680628976">Brave වෙතින් ණය කාඩ්පත ඉවත් කරන්නද?</translation>
 <translation id="7637586430889951925">{COUNT,plural, =0{කිසිවක් නැත}=1{ඔබේ ගිණුමේ මුරපද 1 (<ph name="DOMAIN_LIST"/> සඳහා)}one{ඔබේ ගිණුමේ මුරපද # (<ph name="DOMAIN_LIST"/> සඳහා)}other{ඔබේ ගිණුමේ මුරපද # (<ph name="DOMAIN_LIST"/> සඳහා)}}</translation>
 <translation id="7638605456503525968">අනුක්‍රමික තොට</translation>
+<translation id="7644100755247241229">Google Wallet භාවිතයෙන් මිතුරන්ට සහ ව්‍යාපාරවලට Pix යවන්න</translation>
 <translation id="8275603180424408640">ඔබ මේ දැන් භාවිතා කළ මුරපදය දත්ත කඩ කිරීමකින් සොයා ගන්නා ලදි. Brave මුරපද කළමනාකරු ඔබේ මුරපදය දැන් වෙනස් කිරීම නිර්දේශ කරයි.</translation>
 <translation id="7647206758853451655">මුද්‍රණ ගුණත්වය</translation>
 <translation id="7648133459447652947">ඔබේ කර්සරය පෙන්වීමට, යෙදුම් මාරු කරන්න, පිටුව නැවත පූරණය කරන්න, නැතහොත් ආපසු යන්න</translation>
@@ -3897,6 +3946,7 @@
 <translation id="7658239707568436148">අවලංගු කරන්න</translation>
 <translation id="7659327900411729175">ලියුම් කවරය කකු 8</translation>
 <translation id="766014026101194726">{0,plural, =1{පරිපාලක ප්‍රතිපත්තිය මෙම ගොනුව උඩුගත කිරීම අවහිර කර ඇත}one{පරිපාලක ප්‍රතිපත්තිය ගොනු # උඩුගත කිරීම අවහිර කර ඇත}other{පරිපාලක ප්‍රතිපත්තිය ගොනු # උඩුගත කිරීම අවහිර කර ඇත}}</translation>
+<translation id="7660909719765799166">ගිණුම් පුරනය වෙත යන්න</translation>
 <translation id="7661440329832413796">Python හි කේතනය කරන ආකාරය ඉගෙන ගැනීමට මට උදවු කරන්න</translation>
 <translation id="7662298039739062396">සැකසීම දිගුවකින් පාලනය කෙරේ</translation>
 <translation id="7662911501613893058"><ph name="USER_DISPLAY_NAME"/> සමූහය හැර යන ලදි</translation>
@@ -3911,6 +3961,7 @@
 <translation id="7675756033024037212">අනුචලනය කිරීමට සහ විශාලනය කිරීමට ඉඩ දී නැත</translation>
 <translation id="7676643023259824263">පසුරු පුවරු පාඨය සොයන්න, <ph name="TEXT"/></translation>
 <translation id="7676840398262504532">ඔබේ සංවිධානය පිටපත් කිරීම නිරීක්ෂණය කරයි</translation>
+<translation id="767806704757698045">සහාය දක්වන වෙබ් අඩවිවල පමණක් ක්‍රියා කරයි</translation>
 <translation id="7678730592635586336">වීඩියෝව යළි ගන්න</translation>
 <translation id="7679287273775285018">ඉ-පසුම්බිය සමග ගෙවන්න</translation>
 <translation id="4628681623692678085">Brave සැකසීම් තුළ ඔබගේ බ්‍රවුස් කිරීමේ ඉතිහාසය බලන්න සහ කළමනාකරණය කරන්න</translation>
@@ -3942,6 +3993,7 @@
 <translation id="7716147886133743102">ඔබේ පරිපාලක විසින් අවහිර කර ඇත</translation>
 <translation id="7716375162095500223">තවමත් උඩුගත කළේ හෝ නොසලකා හැරියේ නැත</translation>
 <translation id="7716424297397655342">මෙම අඩවිය හැඹිලිය වෙතින් පූරණය කළ නොහැකිය</translation>
+<translation id="7717821180424994530">සම්බන්ධ වී නැත</translation>
 <translation id="7718626066800460799">ස්කෑන් කිරීම සුරැකීමට නොහැකි විය</translation>
 <translation id="772128550427553158">CVC ඔබේ කාඩ්පතෙහි ඉදිරිපස පිහිටා ඇත.</translation>
 <translation id="7724603315864178912">කැපීම</translation>
@@ -3959,6 +4011,7 @@
 <translation id="921286857694606205">Brave තුළ අකුරු වර්ග තරම සහ මුහුණත අභිරුචිකරණය කරන්න</translation>
 <translation id="7752995774971033316">කළමනාකරණය නොකළ</translation>
 <translation id="7755624218968747854">Primary Roll</translation>
+<translation id="3027500266970040515">මෙම කාඩ්පත Google Wallet හි සුරකින විට Brave හි සිදු කරන ලද මිල දී ගැනීම් සඳහා ස්වයංව පුරවන්න</translation>
 <translation id="7758069387465995638">සුරැකුම් පවුර හෝ ප්‍රතිවයිරස මෘදුකාංග සබැඳුම අවහිර කර තිබෙනවා විය හැකිය.</translation>
 <translation id="7759147511335618829">MIDI උපාංග පාලනය සහ නැවත වැඩසටහන්කරණය</translation>
 <translation id="7759809451544302770">වෛකල්පිත</translation>
@@ -3970,6 +4023,7 @@
 <translation id="7765158879357617694">චලනය කරන්න</translation>
 <translation id="7766518757692125295">සාය</translation>
 <translation id="776749070095465053">රෙදි</translation>
+<translation id="7770247511810814330">අවසරය ඉවත් කරන්න</translation>
 <translation id="7772659560036894129">නිෂ්පාදන නම්</translation>
 <translation id="7773005668374414287">එකම පිළිවෙළ මුහුණු ඉහළට</translation>
 <translation id="7779418012194492374"><ph name="DEVICE_NAME"/> සඳහා ප්‍රවේශය අහෝසි කරන්න</translation>
@@ -3984,6 +4038,7 @@
 <translation id="7791543448312431591">එක් කරන්න</translation>
 <translation id="7798389633136518089">ක්ලවුඩ් සේවයකින් ප්‍රතිපත්තිය සකසා නැති බැවින් නොසලකා හැරිණි.</translation>
 <translation id="7800304661137206267"><ph name="CIPHER"/> පණිවිඩ සහතික කිරීම සඳහා  සහ <ph name="MAC"/> යතුරු  ලෙස සහිතව <ph name="KX"/> භාවිතයෙන් සබැඳුම සංකේතනය කර ඇත.</translation>
+<translation id="780228007282527248">ඔබේ සෙවීම වැඩි දියුණු කිරීමට ටැබ් එකක් හෝ රූපයක් එක් කරන්න</translation>
 <translation id="7802523362929240268">අඩවිය නිත්‍යානුකූලයි</translation>
 <translation id="7802989406998618639">ඔබේ බැංකුවට ඒ ඔබ බව සත්‍යාපනය කර ගත හැකි පරිදි <ph name="SIDE_OF_CARD"/> හි සංඛ්‍යා <ph name="NUMBER_OF_DIGITS"/>ක ආරක්ෂක කේතය ඇතුළු කරන්න</translation>
 <translation id="780301667611848630">එපා ස්තූතියි</translation>
@@ -3993,7 +4048,6 @@
 <translation id="780756914888723112">මෙම ප්‍රතිපත්තිය රීතියකට ශීර්ෂ <ph name="MAX_HEADERS_PER_RULE_LIMIT"/>ක් දක්වා ඉඩ දෙයි. රීතියකට පළමු ශීර්ෂ <ph name="MAX_HEADERS_PER_RULE_LIMIT"/> පමණක් භාවිතා වේ.</translation>
 <translation id="7810410097247356677">මීළඟ වතාවේ වේගයෙන් ගෙවීම සඳහා, ඔබේ කාඩ්පත සහ සංකේතිත ආරක්ෂක කේතය ඔබේ උපාංගයට සුරකින්න</translation>
 <translation id="7812922009395017822">Mir</translation>
-<translation id="4670564340385807132">Brave වෙතින් වන යෝජනාවලින් ඉවත් කරන්නද?</translation>
 <translation id="781440967107097262">පසුරු පුවරුව බෙදා ගන්නද?</translation>
 <translation id="7814857791038398352">Microsoft OneDrive</translation>
 <translation id="7815352264092918456">කඩදාසි (පැහැදිලි)</translation>
@@ -4030,6 +4084,7 @@
 <translation id="7885670691503039914">ඕනෑම අඩවියක මිල අඩු වුවහොත් ඔබට ඉ-තැපැල් ඇඟවීම් ලැබෙනු ඇත. මෙම පිටුව පිටු සලකුණු ෆෝල්ඩරයට <ph name="LAST_BOOKMARKS_FOLDER"/> සුරකිනු ඇත.</translation>
 <translation id="7887683347370398519">ඔබේ CVC පරීක්ෂා කර නැවත උත්සාහ කරන්න</translation>
 <translation id="7887885240995164102">පින්තූරය-තුළ-පින්තූරයට ඇතුළු වන්න</translation>
+<translation id="7888219259712865185">google.com වැනි ඉ-තැපැල් සපයන්නන්ට ඔබේ ඉ-තැපැල් ලිපිනය තහවුරු කළ හැකි බැවින් ඔබට ඔබේ එන ලිපි පරීක්ෂා කිරීමට අවශ්‍ය නොවේ</translation>
 <translation id="7888367499748383555">ගාස්තු නැත, 0% APR තරම් අඩු (සුදුසුකම්වලට යටත්ව)</translation>
 <translation id="7888575728750733395">මුද්‍රණ විදහීමේ යෙදීම</translation>
 <translation id="7890748547282909375">තිර රුවක් සුරැකීමට Microsoft OneDrive වෙත පුරන්න</translation>
@@ -4038,7 +4093,6 @@
 <translation id="7892865709991296481">ගෙවීම් සැකසීම්</translation>
 <translation id="7894280532028510793">අක්ෂර වින්‍යාසය නිවැරදි නම්, <ph name="BEGIN_LINK"/>ජාල දෝෂ නිර්ණ ධාවනය කිරීම උත්සාහ කරන්න<ph name="END_LINK"/>.</translation>
 <translation id="7901831439558593470">ලියුම් කවරය අඟල් 7 x 9</translation>
-<translation id="4362225295386962644">ඔබ මුරපදයක් භාවිතා කරන විට, එය සබැඳිව ප්‍රකාශයට පත් කර ඇත්නම් Brave ඔබට අනතුරු අඟවයි. මෙය සිදු කරන විට, ඔබේ මුරපද සහ පරිශීලක නාම සංකේතනය කරන බැවින්, Brave ඇතුළුව, කිසිවෙකුට ඒවා කියවීමට නොහැකි වේ.</translation>
 <translation id="7906177144646315659">{NUM_HOURS,plural, =1{පැය 1කට පෙර තනන ලදි}one{පැය {NUM_HOURS}කට පෙර තනන ලදි}other{පැය {NUM_HOURS}කට පෙර තනන ලදි}}</translation>
 <translation id="7908648876066812348">අතථ්‍ය කාඩ්පත ක්‍රියාත්මක කිරීම</translation>
 <translation id="3733419689526948053"><ph name="RUN_CHROME_SAFETY_CHECK_FOCUSED_FRIENDLY_MATCH_TEXT"/>, සැකසීම් තුළ Brave සුරක්ෂිත පිරික්සුම් පිටුවට යාමට පටිත්ත සහ එන්ටර් ඔබන්න</translation>
@@ -4046,6 +4100,7 @@
 <translation id="7911651285409665023">වසා "<ph name="TAB_TITLE"/>" වෙත ආපසු යන්න</translation>
 <translation id="7912924955815015552">Safari වෙතින් ආයාත කරන ලදි</translation>
 <translation id="7916162853251942238">ෆ්ලෙක්සෝ පදනම</translation>
+<translation id="7916802424606434188"><ph name="WINDOW_INDEX"/> කවුළුව (පටිති <ph name="NUM_TABS"/>) නව කවුළුවක විවෘත කරන්න</translation>
 <translation id="791698251820376781">ඔබේ සංවිධානය ඔබට පුරනය වීමට ඉඩ නොදේ</translation>
 <translation id="4734500727862452300">ඔබ පුරවන පෝරම පමණක් නොව — ඔබ බලන පිටුවලින් ටිකට්පත්, සිදුවීම් සහ වෙනත් තතු සුරකින්න. පසුව සිදුවීම් ටිකට්පත් සහ පක්ෂපාතී කාඩ්පත් වැනි ඔබේ අවසරපත් වෙත ඉක්මනින් ප්‍රවේශ වන්න. ඔබේ සුරකින ලද තතු ඔබේ උපාංගවල සහ Brave නිෂ්පාදන හරහා දිස් විය හැක.</translation>
 <translation id="7930282586031445870">දැන් මිල දී ගන්න-පසුව ගෙවන්න සේවා නියම තිරය වසා ඇත.</translation>
@@ -4079,7 +4134,6 @@
 <translation id="7961015016161918242">කිසිවිට එපා</translation>
 <translation id="7961493403319780137">මෙම විශේෂාංගය ගැන තව දැන ගන්න - Gmail වෙතින් සත්‍යාපන කේත ස්වයංව පුරවන්න</translation>
 <translation id="7962467575542381659">වේදිකා යන්ත්‍රය</translation>
-<translation id="5335890850142030688">සහය දක්වන වෙබ් අඩවිවල මෙම ඉ-තැපෑල ස්වයංක්‍රීයව තහවුරු කිරීම Brave විසින් නවත්වනු ඇත.</translation>
 <translation id="7966803981046576691">වැඩ ගිණුම් වර්ගය</translation>
 <translation id="7967973398323409409">ඔබ ස්වයංව පුරවන තතු කිසිවිට කිසිවෙකුට නොපෙනේ</translation>
 <translation id="79682505114836835">"<ph name="VALUE"/>" අගය වලංගු නොවන ෂඩ් වර්ණයකි.</translation>
@@ -4091,7 +4145,6 @@
 <translation id="7979463492896063081">{TIME_DIMENSION,plural, =0{මිනි <ph name="TIME_COUNT"/>කට පෙර}=1{පැය <ph name="TIME_COUNT"/>කට පෙර}one{දින <ph name="TIME_COUNT"/>කට පෙර}other{දින <ph name="TIME_COUNT"/>කට පෙර}}</translation>
 <translation id="798134797138789862">අතථ්‍ය යථාර්ථ උපාංග සහ දත්ත භාවිත කිරීමට ඉල්ලිය හැකිය</translation>
 <translation id="7983569303268727247">ඔබේ තතු පිරවීම</translation>
-<translation id="8896585555528145662">වෙබ් අඩවිය Brave හට සැකසිය නොහැකි ව්‍යාකූල අක්තපත්‍ර එවා ඇති නිසා  ඔබට මේ දැන් <ph name="SITE"/> පිවිසිය නොහැක. ජාල දෝෂ සහ ප්‍රහාර සාමාන්‍ය යෙන් තාවකාලිකය, එනිසා මෙම පිටුව සමහරවිට පසුව වැඩ කරනු ඇත.</translation>
 <translation id="7986319120639858961"><ph name="CARD_TITLE"/> <ph name="TIME"/> <ph name="BOOKMARKED"/> <ph name="TITLE"/> <ph name="DOMAIN"/></translation>
 <translation id="7987087088851949178">"දැන් මිල දී ගන්න-ගෙවන්න-පසුව" කාලයත් සමග ගෙවීම් සඳහා නිකුත් කරන්නන් සම්පූර්ණ උසින් විවෘත වේ.</translation>
 <translation id="7990290316254726169">මෙම වෙබ් අඩවිය HTTPS වෙත සහය නොදක්වන බැවින් සහ ඔබ හුදකලා ප්‍රකාරයේ සිටින බැවින් ඔබට මෙම අනතුරු ඇඟවීම පෙනේ. <ph name="BEGIN_LEARN_MORE_LINK"/>මෙම අනතුරු ඇඟවීම ගැන තව දැන ගන්න<ph name="END_LEARN_MORE_LINK"/></translation>
@@ -4101,7 +4154,6 @@
 <translation id="7995512525968007366">නියම නොකළ</translation>
 <translation id="7997855386298213183">බෙදා ගත් පටිති</translation>
 <translation id="7999482381722829925">සාමාන්‍යයෙන් මඟ හැරෙන ස්ථාන කෙරෙහි අවධානය යොමු කරමින්, එක් එක් කාමරය අනුව ප්‍රමුඛතාව ලබා දුන් ගැඹුරු පිරිසිදු කිරීමේ පිරික්සුම් ලැයිස්තුවක් සාදන්න</translation>
-<translation id="4065553278464642148">මෙම සේවාදායකයට එය <ph name="DOMAIN"/> බව ඔප්පු කිරීමට නොහැකි වූයේ එය Brave හෝ වෙබ් ගමනාගමන සංකේතනය සඳහා ඔබේ පද්ධති වින්‍යාසය මගින් විශ්වාස නොකරන ආරක්ෂක සහතිකයක් භාවිතා කරන බැවිනි. මෙය වැරදි වින්‍යාස කිරීමක් හෝ ප්‍රහාරකයෙකු ඔබේ සබැඳුමට බාධා කිරීමක් නිසා විය හැක. <ph name="BEGIN_VIEW_CERTIFICATE_LINK"/>සහතිකය බලන්න<ph name="END_VIEW_CERTIFICATE_LINK"/></translation>
 <translation id="800218591365569300">මතකය නිදහස් කිරීමට වෙනත් පටිති හෝ වැඩසටහන් වැසීමට උත්සාහ කරන්න.</translation>
 <translation id="8002230960325005199">නව පටිත්තක අදාළ වෙබ් අඩවි බලන්න</translation>
 <translation id="8003046808285812021">“<ph name="SEARCH_TERMS"/>”</translation>
@@ -4130,13 +4182,11 @@
 <translation id="8063875539456488183">සුරැක මිල හඹා යන්න</translation>
 <translation id="8065767681506419412">මෙම ප්‍රතිපත්තිය ඔබේ වත්මන් වේදිකාවේ සහාය නොදක්වන දත්ත වර්ග නිශ්චිත කරයි: <ph name="TYPE_LIST"/>.</translation>
 <translation id="8066225060526005217">කුකීස් සැකසීම් මගින් කළමනාකරණය කරයි</translation>
-<translation id="5442778523450464826">ඔබ මේ දැන් වංචනික වෙබ් අඩවියක් මත ඔබේ මුරපදය ඇතුළත් කළා. Brave උදවු කළ හැක. ඔබේ මුරපදය වෙනස් කිරීමටත් ඔබේ ගිණුම අවදානමේ තිබිය හැකි බව Brave වෙත දැනුම් දිමටත්, ගිණුම ආරක්‍ෂා කරන්න ක්ලික් කරන්න.</translation>
 <translation id="8070439594494267500">යෙදුම් නිරූපකය</translation>
 <translation id="8075588646978457437">ස්වයං ආසක්ත කඩදාසි</translation>
 <translation id="7738019368151747786">ඉක්මනින් නව Brave Sheet එකක් තනන්න</translation>
 <translation id="8075898834294118863">අඩවි සැකසීම් කළමනාකරණය කරන්න</translation>
 <translation id="8076492880354921740">පටිති</translation>
-<translation id="546884209099464360">ඔබේ Brave ගිණුමේ <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/> හි ඔබේ <ph name="BEGIN_LINK_GAA"/>Gemini යෙදුම් ක්‍රියාකාරකම්<ph name="END_LINK_GAA"/> වැනි වෙනත් ආකාරයේ බ්‍රවුස් කිරීමේ ඉතිහාසයක් තිබිය හැක</translation>
 <translation id="8077465698530018904">තෝරාගත් කලාපය ඉවත් කරන්න</translation>
 <translation id="8077669823243888800">ලියුම් කවරය චීන #8</translation>
 <translation id="8078006011486731853">{0,plural, =1{රහස්‍ය ගොනුව උඩුගත කරන්න ද?}one{රහස්‍ය ගොනු උඩුගත කරන්න ද?}other{රහස්‍ය ගොනු උඩුගත කරන්න ද?}}</translation>
@@ -4188,6 +4238,7 @@
 <translation id="8163468049564974856">සබැඳිව ආරක්ෂිතව ගෙවා පිටවීමට ස්වයං පිරවීම ක්‍රියාත්මක කරන්න. ඔබේ කාඩ්පත් විස්තර Google Wallet හි සංකේතනය කර ඇත.</translation>
 <translation id="8163866351304776260">වමට සිවු වරක් අනින්න</translation>
 <translation id="8164078261547504572">මිල පහත වැටෙන විට ඉ-තැපැල් අවශ්‍ය ද?</translation>
+<translation id="8421788092011022584">ඔබේ Brave ගිණුමේ ඔබේ <ph name="BEGIN_LINK_GAA"/>Gemini ඉතිහාසය<ph name="END_LINK_GAA"/> තිබිය හැක</translation>
 <translation id="8169175551046720804">"<ph name="DATA_CONTROLS_KEYS"/>" යතුරු එකම ශබ්දකෝෂයේ සැකසිය නොහැක</translation>
 <translation id="8172809706700703589">මගේ සංචාරය සඳහා ඇසුරුම් ලැයිස්තුවක් සාදන්න</translation>
 <translation id="8174047975335711832">උපාංග තොරතුරු</translation>
@@ -4195,7 +4246,6 @@
 <translation id="4351627595884993315">ඔබ පුරනය වී සිටින බැවින් Brave ඔබට ඔබේ කාඩ්පත් ඔබේ Brave ගිණුමට සුරැකීම පිරිනමයි. ඔබට මෙම හැසිරීම සැකසීම් තුළ වෙනස් කළ හැක.</translation>
 <translation id="8176440868214972690">සැකසීම් හෝ ප්‍රතිපත්ති වැනි, පහත සඳහන් වෙබ් අඩවි වෙත මෙම උපාංගයේ පරිපාලක යම් තොරතුරු යවා ඇත.</translation>
 <translation id="818254048113802060">{0,plural, =1{<ph name="FILE_NAME"/> අන්තර්ගතය නිසා අවහිර කරන ලදි}one{ගොනු <ph name="FILE_COUNT"/>ක් අන්තර්ගතය නිසා අවහිර කරන ලදි}other{ගොනු <ph name="FILE_COUNT"/>ක් අන්තර්ගතය නිසා අවහිර කරන ලදි}}</translation>
-<translation id="4272901805803707638">ඔබට Brave හි සැකසීම් තුළ ඕනෑම වේලාවක ඔබේ සෙවීම් යන්ත්‍රය වෙනස් කළ හැක. ඔබ ඔබේ කැමති සෙවීම් යන්ත්‍රය නොදකින්නේ නම්, ඔබට ඔවුන්ගේ අඩවියෙන් සෙවීමක් සිදු කළ හැක. Brave සැකසීම් තුළ එය මෑතක දී පිවිසි සෙවීම් යන්ත්‍රයක් ලෙස ලැයිස්තුගත කර ඇති බව ඔබට පෙනෙනු ඇති අතර, ඔබට එය ඔබේ පෙරනිමිය බවට පත් කළ හැක.</translation>
 <translation id="8188830160449823068">IBAN සුරකින ලද්දේ උපාංගයට පමණි</translation>
 <translation id="8189557652711717875">ඔබ තෝරන සෙවුම් යන්ත්‍රය ලිපින තීරුවෙන් සහ වෙබ් පිටුවල පින්තූරවලින් සෙවීම වැනි විශේෂාංග සඳහා භාවිත වේ.</translation>
 <translation id="8190193880870196235">දිගුවක් මගින් කළමනාකරණය කෙරේ</translation>
@@ -4205,10 +4255,12 @@
 <translation id="8199437620497683918">ප්‍රකාශ තැටිය (දීප්තිමත්)</translation>
 <translation id="8202097416529803614">ඇණවුම් සාරාංශය</translation>
 <translation id="8202370299023114387">ගැටුම</translation>
+<translation id="912225951896594871">Brave සෙවීම් පැනලය</translation>
 <translation id="8208363704094329105">මිමි 300 x 400</translation>
 <translation id="8208629719488976364">ඔබ මුද්‍රණ කරන පිටුවල අන්තර්ගතය සහ ඔබේ මුද්‍රණ යන්ත්‍රයේ තොරතුරු විශ්ලේෂණය සඳහා Google Cloud හෝ තෙවන පාර්ශ්ව වෙත යවනු ලැබේ. උදාහරණයක් ලෙස, එය සංවේදී දත්ත සඳහා ස්කෑන් කළ හැකි අතර සමාගම් ප්‍රතිපත්ති මත පදනම්ව ගබඩා කර ඔබේ පරිපාලකයාට දෘශ්‍යමාන විය හැක.</translation>
 <translation id="8210490490377416373">ප්‍රතිපත්ති නම තෝරන්න</translation>
 <translation id="8211406090763984747">සම්බන්ධතාවය ආරක්ෂිත වේ</translation>
+<translation id="8213803874191593803">{NUM_SOURCES,plural, =1{+ තවත් 1 මූලාශ්‍රයක්}one{+ තවත් මූලාශ්‍ර #ක්}other{+ තවත් මූලාශ්‍ර #ක්}}</translation>
 <translation id="8213853114485953510">JIS Exec</translation>
 <translation id="8216640997712497593">අඟ 14 x 18</translation>
 <translation id="8218327578424803826">පැවරූ ස්ථානය:</translation>
@@ -4272,6 +4324,7 @@
 <translation id="8298399736867690281">කාඩ්පත උපාංගයේ පමණක් සුරකින ලදි</translation>
 <translation id="8300302621078931927">Google Wallet තුළ ආරක්ෂිතව ID කාඩ්පත සුරකින්න</translation>
 <translation id="8301894345671534559">කේතය ඇතුළත් කරන්න</translation>
+<translation id="830342764194666561">අඩවි සැකසීම් වෙනස් කරන ලදි</translation>
 <translation id="830498451218851433">භාගයට නවන්න</translation>
 <translation id="830868413617744215">බීටා</translation>
 <translation id="8310477433309274098">ගාස්තු නැත, 0% APR තරම් අඩු</translation>
@@ -4280,7 +4333,6 @@
 <translation id="8316555157357957253">දැන් භාවිතා කරයි</translation>
 <translation id="8319414634934645341">දීර්ඝ යතුරු භාවිතය</translation>
 <translation id="831997045666694187">සවස</translation>
-<translation id="8425450156395369987">ඔබට Brave හි සැකසීම් තුළ ඕනෑම වේලාවක ඔබේ සෙවීම් යන්ත්‍රය වෙනස් කළ හැක.</translation>
 <translation id="8321476692217554900">දැනුම්දීම්</translation>
 <translation id="8323505966575306467">ඔබේ මුරපද වලට තවත් ආරක්ෂාවක් එක් කරන්න</translation>
 <translation id="832547548543012337">ගමන් බලපත්‍රය මකන්න</translation>
@@ -4292,6 +4344,7 @@
 <translation id="833935588477667012"><ph name="FIELD_LABEL"/>, අවශ්‍යයි</translation>
 <translation id="8339463238135163999"><ph name="DESCRIPTION"/><ph name="SEPARATOR"/><ph name="TIMESTMAP"/></translation>
 <translation id="8340095855084055290"><ph name="EXPIRATION_MONTH"/>/<ph name="EXPIRATION_YEAR"/></translation>
+<translation id="8340798050747465939">එකතු විය, විස්තර නොමැත</translation>
 <translation id="8344776605855290140">අතථ්‍ය කාඩ්පත් ලියාපදිංචි කිරීම පුර්ණ උසක දී විවෘත විය</translation>
 <translation id="834805203690963649">ඔබ වෙබ් අඩවියෙන් යවන හෝ ලබන තොරතුරු ප්‍රහාරකයින්ට බැලීමට සහ වෙනස් කිරීමට හැක.</translation>
 <translation id="8349305172487531364">පිටු සලකුණු බාර් එක</translation>
@@ -4312,6 +4365,7 @@
 <translation id="8371841335382565017">විකාශය කිරීම සඳහා උපාංග ලැයිස්තුව පෙන්වන්න</translation>
 <translation id="8371889962595521444">අභිරුචි මූල සහතික</translation>
 <translation id="8374636051559112948">වෙනස් වේ</translation>
+<translation id="2790916299775928255">Brave සෙවීම් පැති පැනලය</translation>
 <translation id="8377507422902936905">ඇණවුම්</translation>
 <translation id="837840316697671463">ඔබට ඔබේ උපාංගයේ ගොනුවක් සොයාගත නොහැකි නම්, <ph name="CLOUD_PROVIDER"/> හි එය සොයන්න.</translation>
 <translation id="8378714024927312812">ඔබේ ආයතනය විසින් කළමනා කෙරේ</translation>
@@ -4331,6 +4385,7 @@
 <translation id="15931837016421186">Brave සැකසීම් තුළ ඔබ සමමුමුහුර්ත කරන්නේ කුමන තොරතුරුද යන්න කළමනාකරණය කරන්න</translation>
 <translation id="8405621913275228683">නොදන්නා දෝෂයක් හේතුවෙන් ස්කෑන් කිරීම අහිමි විය</translation>
 <translation id="8406071103346257942">මුරපද පිරවීම සඳහා ඔබේ තිර අගුල භාවිතා කිරීම නවත්වන්න</translation>
+<translation id="8407618705357144341">Microsoft Entra එකතු වීම:</translation>
 <translation id="8409413588194360210">ගෙවීම් හසුරු</translation>
 <translation id="8410956920192583322">මාසිකව හෝ වාරික 4කින්</translation>
 <translation id="8412145213513410671">පිපුරුම් (<ph name="CRASH_COUNT"/>)</translation>
@@ -4358,7 +4413,6 @@
 <translation id="8446884382197647889">තවත් දැනගන්න</translation>
 <translation id="8449036207308062757">ගබඩාව කළමනාකරණය</translation>
 <translation id="8449155699563577224">අඟ 17 x 24</translation>
-<translation id="8449513475775663994">සත්‍යාපිත ඉ-තැපෑල ඉවත් කරන්න ද?</translation>
 <translation id="8449836157089738489">නව ටැබ සමූහයක සියල්ල විවෘත කරන්න</translation>
 <translation id="8451518040456311377">අනන්‍යතා ලේඛන සුරකින්න සහ පුරවන්න</translation>
 <translation id="1785963607001474601">ඔබේ පරිපාලකයාට දුරස්ථව ඔබේ පැතිකඩ සහ බ්‍රවුසරය වෙත වෙනස්කම් කිරීමට, වාර්තා කිරීම හරහා බ්‍රවුසරය ගැන තොරතුරු විශ්ලේෂණ කිරීමට, සහ වෙනත් අත්‍යවශ්‍ය කාර්යභාර ඉටු කිරීමට හැකි ය. මෙම උපාංගය මත ක්‍රියාකාරකම Brave හට පිටතින් ද කළමනා කරනු ලැබිය හැක.  <ph name="BEGIN_LINK"/>තව දැන ගන්න<ph name="END_LINK"/></translation>
@@ -4390,7 +4444,6 @@
 <translation id="8513580896341796021">බාගැනීම ආරම්භ විය. එය බැලීමට, |<ph name="ACCELERATOR"/>| ඔබන්න.</translation>
 <translation id="8515544520486085367">ස්වයං පිරවුම් ගෙවීම</translation>
 <translation id="8519753333133776369">ඔබගේ පරිපාලක විසින් ඉඩ දෙන HID උපාංගය</translation>
-<translation id="1426902392270366682">Brave ඔබට ඔබේ Brave ගිණුම ආරක්‍ෂා කිරීමටත් ඔබේ මුරපදය වෙනස් කිරීමටත් ඔබට උදවු කළ හැක.</translation>
 <translation id="8523574453888018351">මට අලුත් භාෂාවක් උගන්වන්න</translation>
 <translation id="852450791482410042">දැන් ගෙවන්න</translation>
 <translation id="8533411848724153701">Gemini</translation>
@@ -4404,8 +4457,8 @@
 <translation id="8541579497401304453">දුරකථන ඇමතුමක් ආරම්භ කිරීමෙන් ව්‍යාපාරයක් සමග සම්බන්ධ වන්න.</translation>
 <translation id="8542014550340843547">පහළට තුන් වරක් ස්ටේපල් කරන්න</translation>
 <translation id="8542617028204211143">SRA0</translation>
-<translation id="907470742420136113">Brave ගෙවීම් ක්‍රම පිරවීම සඳහා සැකසීම් වෙනස් කිරීමට උත්සාහ දරයි.</translation>
 <translation id="8544303911974837265">පොලියෙස්ටර්</translation>
+<translation id="8545237556624168656">විශේෂාංගය භාවිතා කිරීමට, ඔබ ඔබේ ඉ-තැපැල් ගිණුමට පුරනය වී සිටිය යුතුය</translation>
 <translation id="854548366864113872">ඉහළ මිල විකල්පය</translation>
 <translation id="854583198371106098"><ph name="ATTRIBUTE_VALUE"/>  <ph name="BEGIN_NEW"/>අලුත්<ph name="END_NEW"/></translation>
 <translation id="8546254312340305428">උඩුගත කිරීමට හේතුව සපයන්න (අවශ්‍යයි)</translation>
@@ -4419,11 +4472,12 @@
 <translation id="8559762987265718583">ඔබගේ උපාංගයේ දිනය සහ වේලාව (<ph name="DATE_AND_TIME"/>) නිවැරදි නොවන නිසා <ph name="BEGIN_BOLD"/><ph name="DOMAIN"/><ph name="END_BOLD"/> වෙත පෞද්ගලික සම්බන්ධයක් සෑදිය නොහැකියි.</translation>
 <translation id="8564182942834072828">වෙන් වූ ලේඛන/එකතු නොකළ පිටපත්</translation>
 <translation id="8564466070529550495">අතථ්‍ය කාඩ්පත මේ අවස්ථාවේ දී ලබා ගත නොහැක, පසුව නැවත උත්සාහ කරන්න.</translation>
-<translation id="6357650538613458024">Brave හි සේවාදායකයන් මත දත්ත සුරක්ෂිතව සැකසීමෙන් සංකීර්ණ පෝරම වඩා හොඳින් තේරුම් ගැනීමට සහ පිරවීමට Brave හට උදවු කරන්න. ඔබේ තොරතුරු පෞද්ගලිකව පවතින අතර කිසිවෙකු විසින් සමාලෝචනය නොකෙරේ.</translation>
+<translation id="4764754838347156633">Brave ඔබේ <ph name="BEGIN_BOLD"/><ph name="ORG_NAME"/><ph name="END_BOLD"/> මුරපදය ඔබ වෙනත් අඩවිවල නැවත භාවිත කර තිබේ නම් යළි සැකසීමට නිර්දේශ කරයි.</translation>
 <translation id="8574570240981266561">අයිතමය මකා දමන ලදි</translation>
 <translation id="8577192028579836704">සියලු විකල්ප නියමානුකූලව <ph name="TYPICAL_PRICE"/></translation>
 <translation id="8577348305244205642">අතථ්‍ය කාඩ්පත ලබා ගත නොහැකිය</translation>
 <translation id="8579000896558714521">යතුරු පුවරුව අභිබවා යාම</translation>
+<translation id="531351359448899534">මුරපද කළමනාකරු වැනි Brave සේවාවක් භාවිතයෙන් පුරනය විය</translation>
 <translation id="8581064022803799721">මෙම පිටුව <ph name="LAST_BOOKMARKS_FOLDER"/> හි සුරකින ලදි.</translation>
 <translation id="858637041960032120">දුරකථන අංකය එක් කරන්න</translation>
 <translation id="8587100480629037893">අතින් ලුහුබැඳීමට ඉඩ නැත</translation>
@@ -4499,7 +4553,6 @@
 <translation id="8734529307927223492">ඔබගේ <ph name="DEVICE_TYPE"/> <ph name="MANAGER"/> විසින් කළමනාකරණය කෙරේ</translation>
 <translation id="8736059027199600831">අඟ 30 x 40</translation>
 <translation id="8737685506611670901"><ph name="REPLACED_HANDLER_TITLE"/> වෙනුවට <ph name="PROTOCOL"/> සබැඳිය විවෘත කරන්න</translation>
-<translation id="6326805297893828864">ආරක්ෂිත සම්බන්ධතාවක් ස්ථාපනය කිරීමට, ඔබගේ ඔරලෝසුව නිවැරදිව සකස් කරගැනීමට අවශ්‍යය. මෙයට හේතුව වෙබ් අඩවි ඔවුන්ව හඳුනාගැනීමට භාවිතා කරන සහතිකපත්‍ර වලංගු වන්නේ යම්කිසි කාලයක් සඳහා පමණි. ඔබගේ උපාංගයේ ඔරලෝසුව වැරදි විට, Brave වලට මෙම සහතික සත්‍යාපනය කිරීම කළ නොහැක.</translation>
 <translation id="8740359287975076522"><ph name="HOST_NAME"/> හි &lt;abbr id="dnsDefinition"&gt;DNS ලිපිනය&lt;/abbr&gt; සොයා ගත නොහැකි විය. ගැටලුව නිර්ණය කරමින්.</translation>
 <translation id="874918643257405732">මෙම පටිත්ත පිටුසන් කරන්න</translation>
 <translation id="8749274696886550762">මෙම අඩවිය නිවැරදි බවක් නොපෙනේ</translation>
@@ -4512,6 +4565,7 @@
 <translation id="8759274551635299824">මෙම කාඩ්පත කල් ඉකුත් වී ඇත</translation>
 <translation id="87601671197631245">මෙම වෙබ් අඩවිය යල් පැන ගිය ආරක්‍ෂක වින්‍යාසයක් භාවිත කරයි, එමඟින් ඔබේ තොරතුරු (උදාහරණයක් වශයෙන් මුරපද, පණිවුඩ, හෝ ණය කාඩ්පත්) මෙම වෙබ් අඩවියට යවන විට හෙළි කළ හැක.</translation>
 <translation id="8762871163452985706">අනුසටහන අස් කරන ලදි</translation>
+<translation id="8762944800272172913">Gemini කතාබස් විවෘත කිරීමට නොහැකි විය</translation>
 <translation id="8763676559028782284">{COUNT,plural, =1{<ph name="DEVICE_NAME"/> වෙතින් සබැඳිය යවන ලදි}one{<ph name="DEVICE_NAME"/> වෙතින් සබැඳි #ක් යවන ලදි}other{<ph name="DEVICE_NAME"/> වෙතින් සබැඳි #ක් යවන ලදි}}</translation>
 <translation id="8763927697961133303">USB උපාංගය</translation>
 <translation id="8766943070169463815">ආරක්ෂිත ගෙවීම් අක්තපත්‍ර සත්‍යාපනය කිරීමේ පත්‍රය විවෘත කර ඇත</translation>
@@ -4530,7 +4584,6 @@
 <translation id="8790007591277257123">මැකීම &amp;යළි කරන්න</translation>
 <translation id="8790668801880409584">ගමන් තතු සුරකින්න සහ පුරවන්න</translation>
 <translation id="8792272652220298572">ප්ලාස්ටික් (දීප්තිමත්)</translation>
-<translation id="5304100303568917877">ඔබට ඔබේ <ph name="ORG_NAME"/> ගිණුමට ප්‍රවේශය අහිමි වීමට හෝ අනන්‍යතා සොරකමක් අත්විඳීමට සිදු විය හැකිය. දැන් ඔබේ මුරපදය වෙනස් කිරීම සඳහා Brave නිර්දේශ කරයි.</translation>
 <translation id="8792626944327216835">මයික්‍රෝෆෝනය</translation>
 <translation id="9156291179464624174"><ph name="ENROLLMENT_DOMAIN"/> ඔබේ බ්‍රව්සරයේ Brave Enterprise Connectors ක්‍රියාත්මක කර ඇත. මෙම සම්බන්ධකවලට ඔබේ දත්ත සමහරක් වෙත ප්‍රවේශය තිබේ.</translation>
 <translation id="8796062699363039080"><ph name="OPERATING_SYSTEM"/> සැකසීම්</translation>
@@ -4538,6 +4591,7 @@
 <translation id="8800034312320686233">වෙබ් අඩවිය ක්‍රියා නොකරන්නේද?</translation>
 <translation id="8803251172194676606">අභිරුචි යෝග්‍යතා පුරුද්දක් සැලසුම් කරන්න</translation>
 <translation id="8803526663383843427">ක්‍රියාත්මක විට</translation>
+<translation id="8804164990146287819">පුද්ගලිකත්ව ප්‍රතිපත්තිය</translation>
 <translation id="8805819170075074995">ලැයිස්තු ඇතුළත් කිරීම "<ph name="LANGUAGE_ID"/>": එය SpellcheckLanguage ප්‍රතිපත්තිය තුළ ද ඇතුළු කොට තිබෙන බැවින් ඇතුළත් කිරීම නොසලකා හරිනු ලැබේ.</translation>
 <translation id="8806696968588872703">ප්ලාස්ටික් (සැටින්)</translation>
 <translation id="8807160976559152894">සෑම පිටුවකටම පසුව කප්පාදු කරන්න</translation>
@@ -4559,14 +4613,12 @@
 <translation id="883848425547221593">වෙනත් පිටු සලකුණු</translation>
 <translation id="8842351563145134519">අඩක් උසකින් විවෘත කරන ලද ස්පර්ශයෙන් පිරවිය හැකි ගෙවීම් ක්‍රම තිබේ.</translation>
 <translation id="884264119367021077">නැව්ගත ලිපිනය</translation>
-<translation id="5917968343741192617">Brave විසින් පෝරම වඩා හොඳින් වටහා ගන්නා අතර ඔබ වෙනුවෙන් ඒවා ඉක්මනින් ස්වයංව පුරවා දීමට හැක</translation>
 <translation id="8845586173202501576">පොමෝඩෝරෝ තාක්ෂණය සහ ඉඩකඩ සහිත පුනරාවර්තනය භාවිතයෙන් මගේ ඉදිරි විභාගය සඳහා දින 7ක අධ්‍යයන කාලසටහනක් සාදන්න. පරීක්ෂණයට පෙර දින මට පාඩම් සියල්ල එකවර මතක තබා ගැනීමට උත්සාහ කිරීමට අවශ්‍ය නැත, එබැවින් පෙර දිනට සැහැල්ලු පුනරීක්ෂණ සහ නින්ද ඇතුළත් වන බව සහතික කරන්න.</translation>
 <translation id="8849032795302265570">ඔබේ සේවකයින් වෙබය බ්‍රවුස් කරන ආකාරය පහසුවෙන් කළමනාකරණය කරන්න</translation>
 <translation id="8849231003559822746">මිමි 130 x 180</translation>
 <translation id="884923133447025588">අවලංගු කිරීමේ යාන්ත්‍රණයක් නැත.</translation>
 <translation id="8849262850971482943">අමතර ආරක්ෂාව සඳහා ඔබගේ අතථ්‍ය කාඩ්පත භාවිත කරන්න</translation>
 <translation id="7487066225574140895">Brave සමග බෙදා ගැනීම</translation>
-<translation id="4764754838347156633">Brave ඔබේ <ph name="BEGIN_BOLD"/><ph name="ORG_NAME"/><ph name="END_BOLD"/> මුරපදය ඔබ වෙනත් අඩවිවල නැවත භාවිත කර තිබේ නම් යළි සැකසීමට නිර්දේශ කරයි.</translation>
 <translation id="885906927438988819">අක්ෂර වින්‍යාසය නිවැරදි නම්, <ph name="BEGIN_LINK"/>Windows ජාල දෝෂ නිර්ණ ධාවනය කිරීම උත්සාහ කරන්න<ph name="END_LINK"/>.</translation>
 <translation id="7950428070992438240">මෙම තතු ඔබේ Google Wallet වෙත සුරැකීමට නොහැකි විය. එය වෙනුවට මෙම උපාංගයෙහි Brave වෙත සුරැකී ඇත. ඔබ මීළඟ වතාවේ එය භාවිතා කරන විට එය Wallet වෙත සුරැකීමට Brave ඉදිරිපත් කරයි.</translation>
 <translation id="8863218129525348270">මීළඟ වතාවේ වේගයෙන් ගෙවීමට, ඔබේ කාඩ්පත ඔබේ උපාංගයට සුරකින්න</translation>
@@ -4599,7 +4651,7 @@
 <translation id="8903998444169664879">ඔබේ ගෙවීම් සැකසීම් වෙනස් කිරීමට ඒ ඔබ බව සත්‍යාපනය කරන්න</translation>
 <translation id="890493561996401738">යෝජනා බොත්තම ඉවත් කරන්න, ඉවත් කිරීමට Enter ඔබන්න, <ph name="REMOVE_BUTTON_FOCUSED_FRIENDLY_MATCH_TEXT"/></translation>
 <translation id="8910898109640902752">අඟ 8 x 10</translation>
-<translation id="4805806622840861220">Brave නැවත දියත් කරන්න</translation>
+<translation id="2684652081942622950">Brave ගිණුම</translation>
 <translation id="8918062451146297192">අතථ්‍ය කාඩ්පත සඳහා CVC</translation>
 <translation id="8919895429178014996">සියලුම අයිතම සඟවන්න</translation>
 <translation id="8919989290032064330">ගෙවීම් ක්‍රම ස්වයංක්‍රීයව පිරවීමට ඒ ඔබ බව සත්‍යාපනය කරන්නද?</translation>
@@ -4690,27 +4742,23 @@
 <translation id="9073799351042754113">ඔබ මෙම අඩවිය සඳහා ආරක්ෂක අනතුරු ඇඟවීම් ක්‍රියාවිරහිත කිරීමට තෝරා ඇත.</translation>
 <translation id="907426083053157749"><ph name="MANUFACTURER"/> දුරකථනය</translation>
 <translation id="9075717835386447447">ටෑන් 1</translation>
-<translation id="8582968438435503394">යෝජනා ඉදිරිපත් කිරීමට සහ මෙම විශේෂාංගය වැඩි දියුණු කිරීමට, පිටුවේ URL සහ අන්තර්ගතය Brave සමග බෙදා ගනු ලැබේ. ඕනෑම වේලාවක ඔබේ අදහස වෙනස් කර <ph name="LEARN_MORE"/>.</translation>
 <translation id="9078964945751709336">තවත් තොරතුරු අවශ්‍යයි</translation>
 <translation id="9080712759204168376">ඇණවුම් සාරාංශය</translation>
 <translation id="908365381820697818">දැන් ඔබට Gmail සහ තවත් දේවලින් තතු සොයා පුරවා ගත හැක</translation>
 <translation id="9084304544887760521">ඔබ නිරීක්ෂණය කරන අයිතමවල මිල ඕනෑම අඩවියක පහත වැටෙන විට <ph name="EMAIL"/> වෙත එවන ලද ඉ-තැපැල් ලබා ගන්න.</translation>
 <translation id="9089260154716455634">අක්‍රිය වේලා ප්‍රතිපත්තිය:</translation>
 <translation id="9090243919347147717">ඇමුණුම්</translation>
-<translation id="9090548458280093580">ඔබේ ඉතිහාසයෙන් සොයන්න, AI බලගන්වයි</translation>
 <translation id="9094424186948667194">මෙම උපාංගයෙහි අනෙකුත් යෙදුම් සහ සේවා වෙත ප්‍රවේශ වන්න</translation>
 <translation id="9094544726794842788">ඔබ මෙම ප්‍රතිඵල වලට අකමැති හේතුව පිළිබඳව සවිස්තරාත්මක ප්‍රතිපෝෂණ ඉදිරිපත් කිරීම සඳහා මාපටැඟිල්ලක් පහළට පෝරමයක් විවෘත කරයි</translation>
 <translation id="9094809883254050729">මීළඟ වතාවේ ස්වයං පුරවන්න. සුරකින විට කාඩ්පත සංකේතනය කර ඇත.</translation>
 <translation id="7650489975492745604"><ph name="SET_CHROME_AS_DEFAULT_BROWSER_FOCUSED_FRIENDLY_MATCH_TEXT"/>, iOS සැකසීම් තුළ පද්ධතියේ පෙරනිමි බ්‍රවුසරය ලෙස Brave සැකසීමට ටැබය ඔබා අනතුරුව Enter ඔබන්න</translation>
 <translation id="9101450247048146228">කැමරා භාවිතය සහ චලනය (<ph name="CAMERAS_COUNT"/>)</translation>
 <translation id="9101630580131696064">බඳුන 1</translation>
-<translation id="6373940988468425649"><ph name="SITE"/> සාමාන්‍යයෙන් ඔබගේ තොරතුරු ආරක්ෂා කිරීමට සංකේතනය භාවිත කරයි. මෙම අවස්ථාවේ දී Brave <ph name="SITE"/> වෙත සබැඳීමට උත්සාහ කළ විට, වෙබ් අඩවිය අසාමාන්‍ය සහ වැරදි අක්තපත්‍ර ආපසු එවයි. ප්‍රහාරකයෙක් <ph name="SITE"/> මෙන් ඇඟවීමට උත්සාහ කරමින් සිටින විට, හෝ Wi-Fi පිරීම් තිරයට බාධා වූ විට මෙය සිදු විය හැකිය. දත්ත කිසිවක් හුවමාරු කර ගැනීමට පෙර Brave සබැඳුම නතර කළ නිසා ඔබගේ තොරතුරු තවමත් සුරක්ෂිතය.</translation>
 <translation id="9107199998619088551"><ph name="MANAGER"/> ඔබේ පැතිකඩ කළමනාකරණය කරයි</translation>
 <translation id="9107467864910557787">ඔබගේ බ්‍රවුසරය <ph name="MANAGER"/> විසින් කළමනාකරණය කෙරේ</translation>
 <translation id="91108059142052966">රහසිගත අන්තර්ගතය දෘශ්‍යමාන විට පරිපාලක ප්‍රතිපත්තිය <ph name="APPLICATION_TITLE"/> සමග තිරය බෙදා ගැනීම අබල කරයි</translation>
 <translation id="9114101423898634479">දන්නා සංචාරක අංකයක් එක් කරන්න</translation>
 <translation id="9114524666733003316">කාඩ්පත තහවුරු කරමින්...</translation>
-<translation id="3582535072753734287">මෙම බ්‍රවුසරය සමාගමකින් හෝ වෙනත් සංවිධානයකින් කළමනාකරණය නොකරයි. මෙම උපාංගයේ ක්‍රියාකාරකම් Brave වලින් පිටත ඇතැම් විට කළමනාකරණය කළ හැකිය. <ph name="BEGIN_LINK"/>තව දැන ගන්න<ph name="END_LINK"/></translation>
 <translation id="2628864952962474930"><ph name="HISTORY_CLUSTERS_SEARCH_FOCUSED_FRIENDLY_MATCH_TEXT"/>, ටැබය ඔබන්න, ඉන්පසු ඔබගේ සංචාරය නැවත ආරම්භ කිරීමට ඇතුළු වී ඔබගේ Brave ඉතිහාසයේ අදාළ ක්‍රියාකාරකම් බලන්න</translation>
 <translation id="9119042192571987207">උඩුගත කළා</translation>
 <translation id="9119764377203471454">ඇමුණුම් එක් කිරීමට නොහැකි වේ</translation>
@@ -4744,7 +4792,6 @@
 <translation id="9168814207360376865">ඔබ ගෙවීමේ ක්‍රම සුරැක තිබේ දැයි පරීක්ෂා කිරීමට අඩවිවලට ඉඩ දෙන්න</translation>
 <translation id="9169931577761441333">මුල් තිරය වෙත <ph name="APP_NAME"/> එක් කරන්න</translation>
 <translation id="9170848237812810038">&amp;පසුගමනය</translation>
-<translation id="9170906125144697215">යෙදුම් මාරු නොකර Pix සමග ගෙවන්න</translation>
 <translation id="9171296965991013597">යෙදුම හැර යන්න ද?</translation>
 <translation id="9173282814238175921">තනි ලේඛනය/නව පත්‍රය</translation>
 <translation id="9173995187295789444">බ්ලූටූත් උපාංග සඳහා ස්කෑන් කරමින්...</translation>
@@ -4786,13 +4833,11 @@
 <translation id="931598121743515856">මිල දී ගැනීම <ph name="CHECKOUT_AMOUNT_MINIMUM"/>ට වඩා වැඩි විය යුතු යි</translation>
 <translation id="933712198907837967">ඩයිනර් සමාජය</translation>
 <translation id="934634059306213385">Wi-Fi ජාල පිහිටුවීමට <ph name="APP_NAME"/> යෙදුමට ඉඩ දෙන්න ද?</translation>
-<translation id="7486559383537872796">ඔබට ඔබේ Brave ගිණුමට ප්‍රවේශය අහිමි විය හැක. Brave දැන් ඔබේ මුරපදය වෙනස් කිරීම නිර්දේශ කරයි. පුරන ලෙස ඔබෙන් අසනු ලැබේ.</translation>
 <translation id="937885410143139026">පරිපාලක කොන්සෝලය වෙත දත්ත යවන ලදි</translation>
 <translation id="939736085109172342">නව ෆෝල්ඩරය</translation>
 <translation id="940524522703752213"><ph name="CLOUD_PROVIDER"/> වෙත ඔබේ ගොනු උඩුගත කිරීම මිනිත්තු <ph name="MINUTES"/>කින් ආරම්භ වනු ඇත</translation>
 <translation id="943185096918807504">උපරිම මිල දී ගැනීම <ph name="CHECKOUT_AMOUNT_MAXIMUM"/></translation>
 <translation id="944578681290094302">ගෙවා පිටවීමේ දී ඔබේ කාඩ්පත් සඳහා ලැබෙන ත්‍යාග සහ ප්‍රතිලාභ පෙන්වන්න. <ph name="CARD_BENEFIT_HELP_LINK_BEGIN"/>කාඩ්පත් ප්‍රතිලාභ ගැන දැන ගන්න<ph name="CARD_BENEFIT_HELP_LINK_END"/></translation>
-<translation id="5858078029174489466">මෙම උපාංගයේ සුරකින විට Brave හි සිදු කරන ලද මිල දී ගැනීම් සඳහා මෙම කාඩ්පත ස්වයං පුරවන්න</translation>
 <translation id="1283739678317676574"><ph name="CREATE_GOOGLE_SITE_FOCUSED_FRIENDLY_MATCH_TEXT"/>, Brave Site හි නව අඩවියක් ඉක්මනින් තැනීමට Tab ඔබා අනතුරුව Enter ඔබන්න</translation>
 <translation id="949026252328034572">සාමාජිකයින් <ph name="MEMBER_COUNT"/> "<ph name="GROUP_NAME"/>" පටිති සමූහයට එකතු විය</translation>
 <translation id="949314938206378263">ඔබ මෙම අඩවියට පිවිසීමට විමසා ඇත. ඔබේ මාපියන්ට Family Link තුළ පිළිතුරු දිය හැක.</translation>
@@ -4810,7 +4855,6 @@
 <translation id="961856697154696964">බ්‍රවුස් කිරීමේ දත්ත මකන්න</translation>
 <translation id="961930410699694996">මෙම අවස්ථාවේ දී ස්ථානයට ඉඩ දී ඇත</translation>
 <translation id="962484866189421427">වෙනත් දෙයක් බවට පෙන්වීමට උත්සාහ කරන හෝ ඔබට හඹා යාමට භාවිතා කළ හැකි දත්ත එකතු කරන රැවටිලිකාර යෙදුම් ස්ථාපනය කිරීමට මෙම අන්තර්ගතය මගින් උත්සාහ කිරීමට හැකිය. <ph name="BEGIN_LINK"/>කෙසේ වුවත් පෙන්වන්න<ph name="END_LINK"/></translation>
-<translation id="776356972507701422">ඔබේ කලාපයේ නීතියක් මත පදනම්ව, ඔබේ පෙරනිමි සෙවීම් යන්ත්‍රය තෝරා ගැනීමට Brave ඔබෙන් අසයි. මෙම සෙවීම් යන්ත්‍ර ඔබේ කලාපයේ ජනප්‍රිය වන අතර ඒවා අහඹු අනුපිළිවෙලින් පෙන්වනු ලැබේ.</translation>
 <translation id="963988220224168636">Google Wallet වෙත නිරාකරණ අංකය ආරක්ෂිතව එක් කරන්න</translation>
 <translation id="964050462028070434">මුරපද සහ මුරයතුරු කළමනාකරණය කරන්න…</translation>
 <translation id="964681140808832181">ඔව්, මට අවලංගු කිරීමට අවශ්‍යයි</translation>
@@ -4819,7 +4863,6 @@
 <translation id="973788791897303708">මෙම පටිති සමූහය පිරී ඇත</translation>
 <translation id="975560348586398090">{COUNT,plural, =0{කිසිවක් නැත}=1{අයිතම 1ක්}one{අයිතම #ක්}other{අයිතම #ක්}}</translation>
 <translation id="976522784004777030">අඟ 5 x 8</translation>
-<translation id="3027500266970040515">මෙම කාඩ්පත Google Wallet හි සුරකින විට Brave හි සිදු කරන ලද මිල දී ගැනීම් සඳහා ස්වයංව පුරවන්න</translation>
 <translation id="979107176848483472">ඔබේ බ්‍රවුසරය සහ පැතිකඩ කළමනා කරනු ලබන්නේ <ph name="DOMAIN"/> විසිනි</translation>
 <translation id="981121421437150478">ඕෆ්ලයින්</translation>
 <translation id="98237783946365638">Google Wallet හි අනන්‍යතා කාඩ්පත ආරක්ෂිතව සුරකින්න</translation>
@@ -4841,6 +4884,7 @@
     &lt;li&gt;"<ph name="SOFTWARE_NAME"/>" අස්ථාපනය හෝ අබල කිරීමට උත්සාහ කරන්න&lt;/li&gt;
     &lt;li&gt;වෙනත් ජාලයකට සබැඳීමට උත්සාහ කරන්න&lt;/li&gt;
     &lt;/ul&gt;</translation>
+<translation id="380608508438735510">ඔබගේ Brave ගිණුමේ <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/> හි ඔබේ <ph name="BEGIN_LINK_GAA"/>Gemini ඉතිහාසය<ph name="END_LINK_GAA"/> තුළ ස්වයංක්‍රීය බ්‍රවුස් කිරීම් වැනි වෙනත් ආකාරයේ බ්‍රවුස් කිරීමේ ඉතිහාසයක් තිබිය හැකිය.</translation>
 <translation id="994346157028146140">JIS B1</translation>
 <translation id="995755448277384931">IBAN එක් කරන්න</translation>
 <translation id="995782501881226248">YouTube</translation>

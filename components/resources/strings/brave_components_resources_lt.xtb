@@ -121,38 +121,27 @@
 <translation id="2702801445560668637">Skaitinių sąrašas</translation>
 <translation id="4590997608186539865">Grojaraštis</translation>
 <translation id="8027460023387054992">Pokalbių apibendrintuvas</translation>
-<translation id="8730621377337864115">Atlikta</translation>
-<translation id="730042046912793465">Tai yra</translation>
-<translation id="2055363275850890030">Privatus langas</translation>
-<translation id="9133213713928851646">„Brave“ neįsimena, ką veikiate privačiame lange. Svetainės, kuriose lankotės, nerodomos jūsų istorijoje, o baigus slapukai dingsta. Vis dėlto, privatūs langai visiškai nenuslepia jūsų tapatybės internete.</translation>
-<translation id="5280085559200511517">„Brave“ niekada neprisimena jūsų veiksmų privačiame lange. Svetainės, kuriose lankotės, nebus rodomos jūsų istorijoje. Slapukai, formų duomenys ir svetainės duomenys išnyksta, kai uždarote visus atidarytus privačius langus. Atminkite, kad jūsų veiksmus vis tiek gali matyti jūsų interneto paslaugų teikėjas, pasyvūs tinklo stebėtojai arba darbdavys (jei naudojatės darbo kompiuteriu ar tinklu).</translation>
-<translation id="2517912602053665378">Jei norite daugiau privatumo, galite atidaryti privatų langą naudodami „Tor“.</translation>
-<translation id="8759753423332885148">Sužinokite daugiau.</translation>
-<translation id="8611976753572844841">Privatus langas su „Tor“ prisijungimu</translation>
-<translation id="1645589858096839236">„Brave“ neišsaugo jūsų naršymo veiklos privačiuose languose. Prisijungus prie „Tor“ svetainėms taip pat sunkiau matyti jūsų tikrąjį IP adresą, o tinklo stebėtojams – matyti, kokiose svetainėse lankotės. Tačiau jei nuo anonimiškumo priklauso jūsų asmeninis saugumas, geriau naudokite „Tor“ naršyklę.</translation>
-<translation id="7919374705736538787">Ieškokite privačiai su</translation>
-<translation id="3135655280958284640">„DuckDuckGo“</translation>
-<translation id="218839872518145456">Pasirinkus privačią paiešką, „Brave“ naudos „DuckDuckGo“ paieškai privačiuose languose. „DuckDuckGo“ neseka jūsų paieškos istorijos, todėl galite ieškoti privačiai.</translation>
-<translation id="1925197199485958903">Naudojant privačius langus su „Tor“, „DuckDuckGo“ yra numatytasis paieškos modulis. Kai kuriuos kitus populiarius paieškos modulius su „Tor“ naudoti sunkiau. „DuckDuckGo“ neseka jūsų paieškos istorijos; su „Tor“ jis netgi nežino jūsų IP adreso.</translation>
-<translation id="4371533307685765155">Paieška su „DuckDuckGo“</translation>
-<translation id="548478195417408221">Padarykite privačius langus dar privatesnius</translation>
-<translation id="3294503279952534143">Šis privatus langas yra dar privatesnis</translation>
-<translation id="6126226144537295436">su „Tor“ prisijungimu</translation>
-<translation id="8541421872680304667">„Tor“ slepia jūsų IP adresą nuo svetainių, kuriose lankotės, nukreipdama jūsų naršymą per kelis „Tor“ serverius ir tik po to nuvesdama į paskirties vietą. Dėl „Tor“ naršymas gali sulėtėti, o kai kurios svetainės gali visai neveikti.</translation>
-<translation id="8897548669448660973">Naudojant privačius langus keičiasi tik tai, ką „Brave“ atlieka jūsų įrenginyje —, niekieno kito elgesys nepasikeičia. „Tor“ paslepia jūsų IP adresą nuo svetainių, kuriose lankotės, ir apsunkina (tačiau visiškai nepanaikina) galimybę jūsų interneto paslaugų teikėjui ar darbdaviui matyti svetaines, kuriose lankotės. Privatų langą galite atverti su „Tor“ per meniu arba naudodami [[ key ]].</translation>
-<translation id="6975708438781948564">Daugiau sužinokite apie „Tor“ naršyklėje „Brave“</translation>
-<translation id="4712050378540986986">„Tor“ būsena</translation>
-<translation id="1939334281379458295">Sėkmingai prisijungta prie „Tor“</translation>
+<translation id="1493864413507930903">Ryšys su „Tor“ užmegztas</translation>
 <translation id="8030169304546394654">Atsijungta</translation>
 <translation id="2701204441419443612">Jungiamasi...</translation>
 <translation id="8813986611396294203">„Tor“ tinklas šiek tiek sulėtėjo</translation>
 <translation id="2795840524629682765">Ryšio su „Tor“ užmegzti nepavyko</translation>
-<translation id="9102894004288640876">„Tor“ jungiasi... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">Turite prisijungimo problemų? Nustatymuose <ph name="BEGIN_LINK"/>pabandykite išjungti ir vėl
-įjungti <ph name="END_LINK"/> privatų langą su „Tor“.</translation>
+<translation id="5156472750652749040">Inicijuojama „Tor“ paslauga <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">Atidarykite <ph name="BEGIN_LINK"/>„Brave“ nustatymus<ph name="END_LINK"/>, išjunkite inkognito langą su „Tor“, tada įjunkite iš naujo.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>Vis dar kyla problemų?<ph name="END_BOLD"/> Pabandykite naudoti <ph name="BEGIN_BRIDGES_LINK"/>tiltus<ph name="END_BRIDGES_LINK"/> arba <ph name="BEGIN_SUPPORT_LINK"/>susisiekite su palaikymo komanda<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">Kreipkitės į palaikymo tarnybą</translation>
+<translation id="408336132633586393">Privatus langas</translation>
+<translation id="3536812033901548623">„Tor“ langas</translation>
+<translation id="4005777494997050678">Slėpti informaciją</translation>
+<translation id="6907033119777296762">Rodyti informaciją</translation>
+<translation id="944340256927461196">Nepalikite jokių pėdsakų savo įrenginyje</translation>
+<translation id="2063044449012253966">Svetainės, kuriose lankotės privačiuose languose, nebus rodomos istorijoje. Slapukai, formų duomenys ir svetainės duomenys išnyksta, kai uždaromi visi privatūs langai.</translation>
+<translation id="7395764193745523646">Naršymo matomumas</translation>
+<translation id="8435098045013317895">Atminkite, kad net privačiuose languose jūsų naršymo veikla vis tiek gali būti matoma jūsų IPT, tinklo stebėtojams arba jūsų darbdaviui (jei naudojate darbo įrenginį / tinklą).</translation>
+<translation id="809108739754887762">Saugumas ir anonimiškumas</translation>
+<translation id="2517912602053665378">Jei norite daugiau privatumo, galite atidaryti privatų langą naudodami „Tor“.</translation>
+<translation id="3084785415910541247">Apie „Tor“ langus</translation>
+<translation id="3834838357000243521">Naudojant „Tor“ ryšį, svetainėms tampa sunkiau pamatyti tikrąjį jūsų IP adresą, o tinklo stebėtojams – sužinoti, kokias svetaines lankotės.</translation>
+<translation id="198090922595821447">Jei jūsų asmeninis saugumas priklauso nuo anonimiškumo išsaugojimo, naudokite „Tor Browser“ naršyklę.</translation>
 <translation id="4272382368346338917">Papildomi filtrai</translation>
 <translation id="8949292968394988358">Įspėjimas. Įjungus per daug filtrų sumažėja efektyvumas</translation>
 <translation id="8686201964111147748">Iš viso užblokuotų reklamų ir sekiklių:</translation>
@@ -176,6 +165,7 @@
 <translation id="8740275226259417070">Tai klaidos puslapis. Apie jį negalima pranešti kaip apie neveikiančią interneto svetainę.</translation>
 <translation id="6367576083705149078">Jei pateiksite kontaktinę informaciją, ji bus išsaugota būsimiems pranešimams.</translation>
 <translation id="6806248680442980382">Dėkojame, kad padedate kurti geresnę „Brave“ naršyklę visiems. Šiame pranešime rasite tik tą informaciją, kuri reikalinga, kad galėtume sutvarkyti šią interneto svetainę.</translation>
+<translation id="8759753423332885148">Sužinokite daugiau.</translation>
 <translation id="8731661215617360873">Pasirinkti vieną parinktį</translation>
 <translation id="2805770823691782631">Papildoma informacija</translation>
 <translation id="8447940165862889275">(pasirinktinai)</translation>
@@ -351,6 +341,7 @@
 <translation id="3552003743293281224">Indėliai</translation>
 <translation id="3866249974567520381">Aprašas</translation>
 <translation id="8605272644314973683">„Brave Rewards“ yra</translation>
+<translation id="8730621377337864115">Atlikta</translation>
 <translation id="298067735430872465">Uždarbis iš reklamos</translation>
 <translation id="1418534671788496616">Peržiūrėti įnašų istoriją</translation>
 <translation id="3412655388715513818">Neįtraukti šios svetainės</translation>
@@ -906,7 +897,7 @@
 <translation id="1939235910515558387">Pradėkite naudotis „Brave“ pinigine per kelias minutes.</translation>
 <translation id="5844138175312846408">Jau turite piniginę?</translation>
 <translation id="772643556080081594">Man reikia piniginės, kurią galima tik peržiūrėti</translation>
-<translation id="5324869722853875525">© „Brave Software Inc.“, 2025 m. „Brave“ ir „Brave“ logotipas yra registruotieji „Brave Software, Inc.“ prekių ženklai. Kitų produktų pavadinimai ir logotipai gali būti atitinkamų bendrovių prekių ženklai. Visos teisės saugomos.</translation>
+<translation id="3294769437437719185">© „Brave Software Inc.“, 2026 m. „Brave“ ir „Brave“ logotipas yra registruotieji „Brave Software, Inc.“ prekių ženklai. Kitų produktų pavadinimai ir logotipai gali būti atitinkamų bendrovių prekių ženklai. Visos teisės saugomos.</translation>
 <translation id="7501957181231305652">arba</translation>
 <translation id="375882617301124395">Susikurkite atsarginę kriptovaliutos piniginės kopiją</translation>
 <translation id="5024543173656851695">Suprantu, kad praradęs atkūrimo žodžius neteksiu prieigos prie savo kriptopiniginės.</translation>
@@ -949,6 +940,11 @@
 <translation id="4362717653795263052">Atkurkite pagrindines kriptovaliutų sąskaitas</translation>
 <translation id="3038077262567136741">Įveskite atkūrimo frazę ir atkurkite „Brave“ piniginės kriptovaliutos sąskaitą.</translation>
 <translation id="955918646509748368">Įvesta atkūrimo frazė yra neteisinga.</translation>
+<translation id="7496330898672236908">Ši atkūrimo frazė neatitinka jūsų piniginės. Patikrinkite frazę ir bandykite dar kartą.</translation>
+<translation id="3798792138617904098">Pašalinti importuotas paskyras?</translation>
+<translation id="2960631345291747230">Importuotų paskyrų atsarginė kopija nekuriama naudojant jūsų atkūrimo frazę. Jos bus pašalintos iš „Brave“ piniginės, o jūs galite visam laikui prarasti prieigą prie jų lėšų, nebent būsite sukūrę atsargines jų privačiųjų raktų kopijas.</translation>
+<translation id="8898583604592472741">Pašalinti paskyras</translation>
+<translation id="1577629163207045190">Įveskite „<ph name="CONFIRMATION_PHRASE"/>“, kad patvirtintumėte.</translation>
 <translation id="8107437138787377150">Įklijuoti atkūrimo frazę iš iškarpinės</translation>
 <translation id="4811736040444856406">Rodyti atkūrimo frazę</translation>
 <translation id="4359319875297001084">Importuoti iš senesnių „Brave“ kriptovaliutos piniginių?</translation>
@@ -1049,6 +1045,8 @@
 <translation id="42126664696688958">Eksportuoti</translation>
 <translation id="1366855498335432549">Depozitas</translation>
 <translation id="3852653589653889099">Slėpti paskyrą</translation>
+<translation id="7894551779794125350">Rodyti paskyrą</translation>
+<translation id="4905092798795191201">Neslėpti</translation>
 <translation id="790104325876206743">Paskyros nuostatos</translation>
 <translation id="8856844353253421399">Paskutinį kartą atnaujinta <ph name="TIME_AGO"/> atgal</translation>
 <translation id="6322030314101903925">Nėra turto</translation>
@@ -1086,13 +1084,6 @@
 <translation id="3586931643579894722">Slėpti išsamią informaciją</translation>
 <translation id="7702907602086592255">Domenas</translation>
 <translation id="3586752056660754651">Prisijunkite</translation>
-<translation id="4217653732094303705">Viešasis šifravimo raktas</translation>
-<translation id="3484981968509595506">„DApp“ prašo jūsų viešojo šifravimo rakto</translation>
-<translation id="2300240008330189182"><ph name="URL"/> prašo jūsų piniginės viešojo šifravimo rakto. Jei sutiksite duoti šį raktą, svetainė galės jums kurti šifruotus pranešimus.</translation>
-<translation id="3340247553212049934">Pateikite</translation>
-<translation id="1619778919922494944">Ši „DApp“ norėtų perskaityti šį pranešimą, kad įvykdytų jūsų prašymą</translation>
-<translation id="714506544401754321">Iššifruoti pranešimą</translation>
-<translation id="5039804452771397117">Leisti</translation>
 <translation id="9032898664193335413">Suteikite programai leidimą išleisti jūsų <ph name="TOKEN_SYMBOL"/>?</translation>
 <translation id="854606191596163710">Šiuo leidimu leidžiate šiai  programai atsiimti jūsų <ph name="VALUE"/> ir automatizuoti operacijas.</translation>
 <translation id="8786100550345425552">Redaguoti leidimus</translation>
@@ -1301,6 +1292,12 @@
 <translation id="4642769870132666012">Kita operacija</translation>
 <translation id="6917555475950364314">Ankstesnė operacija</translation>
 <translation id="5305367377612487857">Atmesti <ph name="QUEUE_LENGTH"/> operacijas</translation>
+<translation id="4710049353908799000">Nustatyti patvirtinimą visiems</translation>
+<translation id="2796975414977418832">Tai leidžia toliau nurodytam išlaidautojui perkelti visus jūsų šioje kolekcijoje esančius NFT. Tai apima ir vėliau gautus NFT.</translation>
+<translation id="1056898198331236512">Įspėjimas</translation>
+<translation id="5152736799984934236">Suteikti šiai svetainei prieigą prie visų jūsų NFT?</translation>
+<translation id="8574800409133185056">Ketinate leisti <ph name="ADDRESS"/> perkelti visus šioje piniginėje esančius NFT, įskaitant ir vėliau gautus.</translation>
+<translation id="6303123556343351243">Vis tiek patvirtinti</translation>
 <translation id="4378475168089649292">Blokų grandinė</translation>
 <translation id="1904295039023858291">Standartinis žetonas</translation>
 <translation id="9033453977881595182">Žetono iD</translation>
@@ -1743,7 +1740,6 @@
 <translation id="9136462955850040542">Suderinama su „Solana“ (SPL) ir eterio (ERC-721) NFT.</translation>
 <translation id="137671950541962857">Surinkta</translation>
 <translation id="8849001918648564819">Paslėpta</translation>
-<translation id="4905092798795191201">Neslėpti</translation>
 <translation id="6167809958646114660">Nerodyti piniginėje</translation>
 <translation id="6948667383954749033">Pažymėti kaip ne šlamštą</translation>
 <translation id="5810047320613496595">Šlamštas</translation>
@@ -1901,6 +1897,19 @@
 <translation id="1591562245178063882">Šį mėnesį</translation>
 <translation id="2781977263564899470">Gaukite fizinę kortelę</translation>
 <translation id="3388543273143324626">Naudokite parduotuvėse ir bankomatuose</translation>
+<translation id="1985213995572254005">Patvirtinti kortelę</translation>
+<translation id="2337014485668045971">Kad galėtumėte matyti kortelės numerius ar mokėti savo „Brave Rewards“ kortele, „Brave“ turi patvirtinti, kad tai jūs. Tai užtrunka apie 2 minutes.</translation>
+<translation id="2132090614799678284">Reikalinga kortelei išduoti</translation>
+<translation id="2354133342061642694">Tokia pati tapatybės patikra kaip ir bet kuriai debeto kortelei – kad tik jūs galėtumėte leisti savo „Brave Rewards“ likutį.</translation>
+<translation id="2340304584696196212">Asmens dokumentas su nuotrauka ir asmenukė</translation>
+<translation id="7719863206024859058">Įveskite keletą duomenų, nufotografuokite pasą ar vairuotojo pažymėjimą ir pasidarykite asmenukę.</translation>
+<translation id="7244819353903542664">Tęsiama naujame skirtuke</translation>
+<translation id="3250021779826199434">Užbaikite ten, tada iš naujo atidarykite „Brave Wallet“. Patvirtinus tapatybę, šioje kortelėje bus atrakinti kortelės numeriai.</translation>
+<translation id="2605643000790781969">Jūsų naršyklė. Jūsų piniginė. Jūsų pinigai.</translation>
+<translation id="1926189282107219647">„Brave Wallet“ laiko jūsų korteles, kriptovaliutas ir „Rewards“ vienoje vietoje. Jūsų „Brave Rewards“ kortele galima mokėti visur, kur priimama „Mastercard“. Savarankiškai valdoma piniginė palaiko „Ethereum“, EVM tinklus, „Solana“, „Filecoin“, bitcoin ir kt.</translation>
+<translation id="983684149370309991">Pradėkite naudotis nauja paskyra</translation>
+<translation id="4607493634052853691">Nustatykite „Brave“ piniginę per kelias minutes.</translation>
+<translation id="7030074826345647106">Importuokite atkūrimo frazę iš bet kurios piniginės.</translation>
 <translation id="3155170474926428993">„Tor“ paleidimo priemonė</translation>
 <translation id="3745016858329272300">Bendroji informacija</translation>
 <translation id="4045404575593562245">„Tor“ valdymo įvykiai</translation>
@@ -2245,13 +2254,12 @@
 <translation id="3934503473603661122">Sveiki! Mano vardas Leo. Esu „Brave“ dirbtinio intelekto asistentas. Aš veikiu su „Grok 4.7“ – „xAI“ pažangiu samprotavimo modeliu „Amazon Bedrock“. „Grok 4.7“ pateikiamas per saugią „Brave“ AWS infrastruktūrą.<ph name="LINK_BEFORE"/>Sužinokite daugiau<ph name="LINK_AFTER"/></translation>
 <translation id="8983215701788462580">Sveiki! Mano vardas Leo. Esu „Brave“ dirbtinio intelekto asistentas. Aš veikiu su „GPT Luna“ – „OpenAI“ greitu, mažo delsos laiko modeliu „Amazon Bedrock“. „GPT Luna“ pateikiamas per saugią „Brave“ AWS infrastruktūrą.<ph name="LINK_BEFORE"/>Sužinokite daugiau<ph name="LINK_AFTER"/></translation>
 <translation id="5278969721580944810">Sveiki! Mano vardas Leo. Esu „Brave“ dirbtinio intelekto asistentas. Aš veikiu su „GPT 5.6 Terra“ – „OpenAI“ subalansuotu gamybiniu modeliu „Amazon Bedrock Mantle“. „GPT 5.6 Terra“ pateikiamas per saugią „Brave“ AWS infrastruktūrą.<ph name="LINK_BEFORE"/>Sužinokite daugiau<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">Sveiki! Mano vardas Leo. Esu visišką prieglobą turintis „Brave“ dirbtinio intelekto asistentas. Aš veikiu su „Mistral“ sukurtu „Mistral Large“ modeliu, kuris yra našus ir pritaikomas daugeliui naudojimo atvejų. „Brave“ naudoja „Mistral Large“ modelį savo saugioje infrastruktūroje.<ph name="LINK_BEFORE"/>Sužinokite daugiau<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">Sveiki! Mano vardas Leo. Esu visišką prieglobą turintis „Brave“ dirbtinio intelekto asistentas. Aš veikiu su „Anthropic“ sukurtu „Claude Haiku“ modeliu, skirtu pokalbių ir tekstų apdorojimo užduotims atlikti. „Brave“ naudoja „Claude Haiku“ modelį savo saugioje infrastruktūroje.<ph name="LINK_BEFORE"/>Sužinokite daugiau<ph name="LINK_AFTER"/></translation>
 <translation id="5475035333915581972">Sveiki! Mano vardas Leo. Esu „Brave“ dirbtinio intelekto asistentas. Aš veikiu su „Alibaba Cloud“ sukurtu „Qwen 3.8 Flash Next“ modeliu, kuris yra našus ir pritaikomas daugeliui naudojimo atvejų. „Brave“ naudoja „Qwen 3.8 Flash Next“ modelį savo saugioje infrastruktūroje.<ph name="LINK_BEFORE"/>Sužinokite daugiau<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">Sveiki! Mano vardas Leo. Esu visišką prieglobą turintis „Brave“ dirbtinio intelekto asistentas. Aš veikiu su „Deepseek“ sukurtu „Deepseek V3.2“ modeliu, kuris yra našus ir pritaikomas daugeliui naudojimo atvejų. „Brave“ naudoja „Deepseek V3.2“ modelį savo saugioje infrastruktūroje.<ph name="LINK_BEFORE"/>Sužinokite daugiau<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">Sveiki! Mano vardas Leo. Esu „Brave“ dirbtinio intelekto asistentas. Aš veikiu su „Z.ai“ sukurtu „GLM 5.3“ modeliu, kuris yra našus ir pritaikomas daugeliui naudojimo atvejų. „Brave“ naudoja „GLM 5.3“ modelį savo saugioje infrastruktūroje.<ph name="LINK_BEFORE"/>Sužinokite daugiau<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">Sveiki! Mano vardas Leo. Esu visišką prieglobą turintis „Brave“ dirbtinio intelekto asistentas. Aš veikiu su „Anthropic“ sukurtu „Claude Opus“ modeliu, skirtu pokalbių ir tekstų apdorojimo užduotims atlikti. „Brave“ naudoja „Claude Opus“ modelį savo saugioje infrastruktūroje.<ph name="LINK_BEFORE"/>Sužinokite daugiau<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">Sveiki, esu Leo. Esu „Brave“ DI asistentas. Mane palaiko GLM-4-7-Flash – modelis, sukurtas „Zhipu AI“, kad būtų našus ir pritaikomas daugeliui naudojimo atvejų. GLM-4-7-Flash talpinamas „Brave“ per mūsų pačių saugią infrastruktūrą.<ph name="LINK_BEFORE"/>Sužinokite daugiau<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">Sveiki, esu Leo. Esu „Brave“ DI asistentas. Mane palaiko Kimi K2.5 – modelis, sukurtas „Moonshot AI“, kad būtų našus ir pritaikomas daugeliui naudojimo atvejų. Kimi K2.5 talpinamas „Brave“ per mūsų pačių saugią infrastruktūrą.<ph name="LINK_BEFORE"/>Sužinokite daugiau<ph name="LINK_AFTER"/></translation>
-<translation id="3484076625906498634">Sveiki! Mano vardas Leo. Esu „Brave“ dirbtinio intelekto asistentas. Aš veikiu su „NVIDIA“ sukurtu „Nemotron Nano 3 30B“ modeliu, kuris yra našus ir pritaikomas daugeliui naudojimo atvejų. „Brave“ naudoja „Nemotron Nano 3 30B“ modelį savo saugioje infrastruktūroje.<ph name="LINK_BEFORE"/>Sužinokite daugiau<ph name="LINK_AFTER"/></translation>
 <translation id="2965634373697869601">Sveiki, esu Leo. Esu „Brave“ DI asistentas. Mane palaiko Brave Ocelot – modelis, sukurtas „Brave“ tinklalapiams apibendrinti. Brave Ocelot talpinamas „Brave“ per mūsų pačių saugią infrastruktūrą.<ph name="LINK_BEFORE"/>Sužinokite daugiau<ph name="LINK_AFTER"/></translation>
 <translation id="963346402440669081">„Premium“</translation>
 <translation id="5807427080183870259">Vietinis</translation>
@@ -2391,8 +2399,8 @@
 <translation id="7465032796278724624">Patikimai privatu naudojant NEAR AI TEE</translation>
 <translation id="8782867266498869301">Modelis dinamiškai keičiasi, kad būtų naudojamas geriausias užduočiai atlikti</translation>
 <translation id="7348809809749151120">Greita • Paieška</translation>
+<translation id="7711013627639951065">Greitis • Paieška • Vizija • Įrankiai</translation>
 <translation id="3213834013136637671">Paieška • Vizija</translation>
-<translation id="2793458212460902934">Greita • Paieška • Įrankiai</translation>
 <translation id="5276681919620506371">Paieška • Įrankiai</translation>
 <translation id="7434375176361995333">Santraukos • Greita</translation>
 <translation id="3965507912994218570">"Leo" nustatymai</translation>
@@ -2453,6 +2461,7 @@
 <translation id="6671495933530132209">Kopijuoti vaizdą</translation>
 <translation id="6864459304226931083">Atsisiųsti vaizdą</translation>
 <translation id="6323406350879995440">Atidaryti skirtuke</translation>
+<translation id="7937103756031239024">Atsisiųsti visus failus</translation>
 <translation id="6332876390231524389">Dabartinis kortelės turinys</translation>
 <translation id="6397861830483632092">Atidaryti skirtukai…</translation>
 <translation id="802080272588201037">Žymos…</translation>
@@ -2465,6 +2474,8 @@
 <translation id="6287023598025162715">Naujas pokalbis</translation>
 <translation id="7230502562132448519">Filtruoti pokalbius</translation>
 <translation id="821070843380699990">Pabandykite kitą paieškos užklausą</translation>
+<translation id="241415280196701326">Naujausios darbo sritys</translation>
+<translation id="5388053981690151266">Naujas pokalbis šioje darbo srityje</translation>
 <translation id="7097822247923237815">Laikinas pokalbis</translation>
 <translation id="7481750859362986254">Šis pokalbis nebus išsaugotas jūsų istorijoje ir jame nebus naudojamas joks „Leo“ tinkinimas ar prisiminimai.</translation>
 <translation id="4238305333951712482">Atmintis atnaujinta: <ph name="MEMORY_CONTENT"/></translation>
@@ -2489,7 +2500,9 @@
 <translation id="8266605059880650542">Užsirašyti tam tikrą informaciją apie puslapį, kuri bus pateikta vėliau</translation>
 <translation id="5103625298494362646">AI naršymo režimas veikia su modeliais, palaikančiais įrankius. Nesuderinami modeliai nematomi šiame sąraše.</translation>
 <translation id="3397808797783614750">Leidžiant AI automatiškai naršyti už jus gali kilti nepageidaujamų padarinių jūsų privatumui, finansams ir internetinei komunikacijai.<ph name="LINK_BEFORE"/>Sužinokite daugiau<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">„Leo“ DI naršymas</translation>
 <translation id="4522025297473237294">Saugumo įspėjimas</translation>
+<translation id="717245811623757038">Įrankio leidimo užklausa</translation>
 <translation id="6077070599873946984">„Brave AI“ reikia jūsų leidimo: <ph name="TOOL_LABEL"/></translation>
 <translation id="908175046303050847">Brave AI norėtų įvykdyti **<ph name="TOOL_NAME"/>** svetainėje **<ph name="SITE_ORIGIN"/>**</translation>
 <translation id="4163837693685963037">Veiksmas aptiktas kaip galimai nesutampantis su jūsų užklausa:</translation>
@@ -2622,6 +2635,8 @@
 <translation id="2910653812138226931">Naujos kortelės puslapio reklamos padeda išlaikyti „Brave“ nemokamą. Jei naudojate <ph name="SITE_NAME"/>, palaikote „Brave“ misiją. Bet kada galite jas išjungti. <ph name="LINK_BEGIN"/>Sužinokite daugiau<ph name="LINK_END"/>.</translation>
 <translation id="5810241219736298115">Naujos kortelės puslapio reklamos padeda išlaikyti „Brave“ nemokamą. Jei jas naudojate, palaikote „Brave“ misiją. <ph name="LINK_BEGIN"/>Sužinokite daugiau<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">STATISTIKA</translation>
+<translation id="1368293912421988271">Remiama</translation>
+<translation id="149263073689134304">Padėkite palaikyti „Brave“ misiją kurti nepriklausomą, į naudotoją orientuotą žiniatinklį su remiamais skelbimais. Skelbimų efektyvumą matuojame privačiai, jūsų neidentifikuodami. <ph name="LINK_BEGIN"/>Sužinoti daugiau / atsisakymo pasirinkimai<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Užšifruoti vaizdo skambučiai su „Brave Talk“</translation>
 <translation id="2671474274417808910">Privatūs ir saugūs skambučiai</translation>
 <translation id="2100665198270190500">TALK</translation>
@@ -2674,6 +2689,7 @@
 <translation id="1896472873031845605">Visuotiniai nustatymai</translation>
 <translation id="7205939464631857223">Išvalykite visus užblokuotus elementus</translation>
 <translation id="3440043456924990296">Organizacijos valdomi nustatymai</translation>
+<translation id="5039804452771397117">Leisti</translation>
 <translation id="7053983685419859001">Blokuoti</translation>
 <translation id="5716230673298034837">Leisti visus</translation>
 <translation id="5279600392753459966">Blokuoti visus</translation>
@@ -2956,6 +2972,7 @@ Būkite prisijungę!</translation>
 <translation id="7858444547014304753">Netinkamas pirkimo ID</translation>
 <translation id="2016076837307423164">Nepavyko gauti kredencialų</translation>
 <translation id="3890481923176188801">Pirkimas nerastas</translation>
+<translation id="8025164445716957021">„Brave“ apžvalga</translation>
 <translation id="5713644099811900409">„Brave“ paskyra</translation>
 <translation id="2906576968270573525">Prisijunkite arba sukurkite „Brave“ paskyrą</translation>
 <translation id="6972754398087986839">Pradėkite</translation>

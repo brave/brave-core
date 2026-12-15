@@ -16,6 +16,7 @@ namespace psst {
        DOMString site_name;
        UserScriptTask[] tasks;
        boolean? initial_execution;
+       boolean? unexpected_step;
     };
 
     dictionary PolicyTask {

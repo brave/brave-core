@@ -1,0 +1,79 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+assert(!is_android)
+
+source_set("brave_shields") {
+  sources = [
+    "shields_panel_data_handler.h",
+    "shields_panel_handler.h",
+    "shields_panel_ui.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//brave/browser/brave_shields",
+    "//brave/components/brave_shields/core/common:mojom",
+    "//chrome/browser/ui/tabs:tab_strip_model_observer",
+    "//chrome/browser/ui/webui/top_chrome",
+    "//mojo/public/cpp/bindings",
+  ]
+}
+
+source_set("impl") {
+  visibility = [ "//brave/browser/ui" ]
+
+  sources = [
+    "shields_panel_data_handler.cc",
+    "shields_panel_handler.cc",
+    "shields_panel_ui.cc",
+  ]
+
+  deps = [
+    ":brave_shields",
+    "//brave/browser:browser_process",
+    "//brave/browser/ui/page_info",
+    "//brave/browser/ui/views/brave_actions",
+    "//brave/browser/ui/webui:brave_webui_source",
+    "//brave/browser/ui/webui/webcompat_reporter",
+    "//brave/components/brave_shields/core/common",
+    "//brave/components/brave_shields/resources/panel:brave_shields_panel_generated",
+    "//brave/components/brave_shields/resources/panel_new:generated_resources",
+    "//brave/components/constants",
+    "//brave/components/webcompat/core/common",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/favicon",
+    "//chrome/browser/ui:browser_tabstrip",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/browser/ui/views/interaction",
+    "//chrome/browser/ui/web_applications",
+    "//chrome/browser/ui/webui:favicon_source",
+    "//chrome/browser/ui/webui:theme_source",
+    "//chrome/browser/ui/webui:webui_util",
+    "//components/favicon_base",
+  ]
+}
+
+source_set("interactive_ui_tests") {
+  testonly = true
+  defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+
+  sources = [ "shields_panel_handler_interactive_uitest.cc" ]
+
+  deps = [
+    ":brave_shields",
+    "//base/test:test_support",
+    "//brave/browser/ui/views/brave_actions",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/views/interaction",
+    "//chrome/browser/ui/web_applications:test_support",
+    "//chrome/browser/ui/web_applications/test:test_support_ui",
+    "//chrome/test:test_support",
+    "//chrome/test/base:interactive_test_utils",
+    "//chrome/test/base:ui_test_utils",
+    "//content/test:test_support",
+    "//ui/views",
+  ]
+}

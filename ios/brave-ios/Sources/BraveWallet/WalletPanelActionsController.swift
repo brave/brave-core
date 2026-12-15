@@ -19,6 +19,29 @@ class WalletPanelActionsController: UIHostingController<WalletActionsView> {
         }
       )
     )
+
+    // Presented as a popover in regular width environments, adapting to a sheet in compact width.
+    // The adaptive sheet must be configured prior to presentation for its detents to be respected.
+    modalPresentationStyle = .popover
+    if let popover = popoverPresentationController {
+      let sheet = popover.adaptiveSheetPresentationController
+      sheet.detents = [
+        .custom { [weak self] context in
+          guard let height = self?.viewIfLoaded?.intrinsicContentSize.height, height > 0 else {
+            return context.maximumDetentValue
+          }
+          return height
+        },
+        .large(),
+      ]
+      sheet.prefersGrabberVisible = false
+      sheet.prefersEdgeAttachedInCompactHeight = true
+    }
+  }
+
+  private var sheetController: UISheetPresentationController? {
+    sheetPresentationController
+      ?? popoverPresentationController?.adaptiveSheetPresentationController
   }
 
   required init?(coder: NSCoder) {
@@ -35,19 +58,7 @@ class WalletPanelActionsController: UIHostingController<WalletActionsView> {
   public override func viewIsAppearing(_ animated: Bool) {
     super.viewIsAppearing(animated)
 
-    let size = view.intrinsicContentSize
-    if let controller = sheetPresentationController
-      ?? popoverPresentationController?.adaptiveSheetPresentationController
-    {
-      controller.detents = [
-        .custom(resolver: { context in
-          return size.height
-        }), .large(),
-      ]
-      controller.prefersGrabberVisible = false
-      controller.prefersEdgeAttachedInCompactHeight = true
-    }
-
-    preferredContentSize = CGSize(width: 375, height: size.height)
+    preferredContentSize = CGSize(width: 375, height: view.intrinsicContentSize.height)
+    sheetController?.invalidateDetents()
   }
 }

@@ -13,10 +13,10 @@
 #include "brave/browser/brave_content_browser_client.h"
 #include "brave/browser/brave_shields/ad_block_browser_test_helper.h"
 #include "brave/browser/extensions/brave_base_local_data_files_browsertest.h"
-#include "brave/components/brave_shields/content/browser/ad_block_service.h"
-#include "brave/components/brave_shields/content/test/ad_block_service_test_observer.h"
-#include "brave/components/brave_shields/content/test/test_filters_provider.h"
+#include "brave/components/brave_shields/core/browser/ad_block_service.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
+#include "brave/components/brave_shields/core/test/ad_block_service_test_observer.h"
+#include "brave/components/brave_shields/core/test/test_filters_provider.h"
 #include "brave/components/debounce/core/browser/debounce_component_installer.h"
 #include "brave/components/debounce/core/common/features.h"
 #include "brave/components/debounce/core/common/pref_names.h"
@@ -147,10 +147,8 @@ class DebounceBrowserTest : public BaseLocalDataFilesBrowserTest {
 
   GURL add_base64_redirect_param(const GURL& original_url,
                                  const GURL& landing_url) {
-    std::string encoded_destination;
-    base::Base64UrlEncode(landing_url.spec(),
-                          base::Base64UrlEncodePolicy::OMIT_PADDING,
-                          &encoded_destination);
+    const std::string encoded_destination = base::Base64UrlEncode(
+        landing_url.spec(), base::Base64UrlEncodePolicy::OMIT_PADDING);
     const std::string query = absl::StrFormat("url=%s", encoded_destination);
     GURL::Replacements replacement;
     replacement.SetQueryStr(query);

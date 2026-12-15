@@ -333,4 +333,262 @@ TEST_F(BraveAdsTabManagerTest, DoNotGetIfNoTabs) {
   EXPECT_FALSE(TabManager::GetInstance().MaybeGetForId(1));
 }
 
+TEST_F(BraveAdsTabManagerTest, SetOrderIdExtractedForTab) {
+  // Arrange
+  EXPECT_CALL(tab_manager_observer_mock_, OnDidOpenNewTab);
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabDidChangeFocus);
+  ads_client_notifier_.NotifyTabDidChange(
+      /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com")},
+      /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
+
+  // Act
+  ads_client_notifier_.NotifyOrderIdResolved(
+      /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
+      /*id=*/"336121537");
+
+  // Assert
+  std::optional<TabInfo> tab = TabManager::GetInstance().MaybeGetForId(1);
+  ASSERT_TRUE(tab);
+  EXPECT_EQ("336121537", tab->extracted_order.id);
+}
+
+TEST_F(BraveAdsTabManagerTest, SetOrderValueExtractedForTab) {
+  // Arrange
+  EXPECT_CALL(tab_manager_observer_mock_, OnDidOpenNewTab);
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabDidChangeFocus);
+  ads_client_notifier_.NotifyTabDidChange(
+      /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com")},
+      /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
+
+  // Act
+  ads_client_notifier_.NotifyOrderValueResolved(
+      /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
+      /*value=*/"4.98", /*currency=*/"EUR");
+
+  // Assert
+  std::optional<TabInfo> tab = TabManager::GetInstance().MaybeGetForId(1);
+  ASSERT_TRUE(tab);
+  EXPECT_THAT(tab->extracted_order,
+              ::testing::FieldsAre(/*id=*/std::nullopt, /*value=*/"4.98",
+                                   /*currency=*/"EUR"));
+}
+
+TEST_F(BraveAdsTabManagerTest,
+       RetainsExtractedOrderIdWhenLaterPageFindsNothing) {
+  // Arrange
+  EXPECT_CALL(tab_manager_observer_mock_, OnDidOpenNewTab);
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabDidChangeFocus);
+  ads_client_notifier_.NotifyTabDidChange(
+      /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com")},
+      /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
+  ads_client_notifier_.NotifyOrderIdResolved(
+      /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
+      /*id=*/"336121537");
+
+  // Act
+  ads_client_notifier_.NotifyOrderIdResolved(
+      /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
+      /*id=*/std::nullopt);
+
+  // Assert
+  std::optional<TabInfo> tab = TabManager::GetInstance().MaybeGetForId(1);
+  ASSERT_TRUE(tab);
+  EXPECT_EQ("336121537", tab->extracted_order.id);
+}
+
+TEST_F(BraveAdsTabManagerTest,
+       UpdatesExtractedOrderIdWhenLaterPageFindsAnotherId) {
+  // Arrange
+  EXPECT_CALL(tab_manager_observer_mock_, OnDidOpenNewTab);
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabDidChangeFocus);
+  ads_client_notifier_.NotifyTabDidChange(
+      /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com")},
+      /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
+  ads_client_notifier_.NotifyOrderIdResolved(
+      /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
+      /*id=*/"336121537");
+
+  // Act
+  ads_client_notifier_.NotifyOrderIdResolved(
+      /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
+      /*id=*/"981132465");
+
+  // Assert
+  std::optional<TabInfo> tab = TabManager::GetInstance().MaybeGetForId(1);
+  ASSERT_TRUE(tab);
+  EXPECT_EQ("981132465", tab->extracted_order.id);
+}
+
+TEST_F(BraveAdsTabManagerTest,
+       RetainsExtractedOrderValueWhenLaterPageFindsNothing) {
+  // Arrange
+  EXPECT_CALL(tab_manager_observer_mock_, OnDidOpenNewTab);
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabDidChangeFocus);
+  ads_client_notifier_.NotifyTabDidChange(
+      /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com")},
+      /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
+  ads_client_notifier_.NotifyOrderValueResolved(
+      /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
+      /*value=*/"4.98", /*currency=*/"EUR");
+
+  // Act
+  ads_client_notifier_.NotifyOrderValueResolved(
+      /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
+      /*value=*/std::nullopt, /*currency=*/std::nullopt);
+
+  // Assert
+  std::optional<TabInfo> tab = TabManager::GetInstance().MaybeGetForId(1);
+  ASSERT_TRUE(tab);
+  EXPECT_THAT(tab->extracted_order,
+              ::testing::FieldsAre(/*id=*/std::nullopt, /*value=*/"4.98",
+                                   /*currency=*/"EUR"));
+}
+
+TEST_F(BraveAdsTabManagerTest,
+       SettingOrderIdExtractedForTabDoesNotClearOrderValue) {
+  // Arrange
+  EXPECT_CALL(tab_manager_observer_mock_, OnDidOpenNewTab);
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabDidChangeFocus);
+  ads_client_notifier_.NotifyTabDidChange(
+      /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com")},
+      /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
+  ads_client_notifier_.NotifyOrderValueResolved(
+      /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
+      /*value=*/"4.98", /*currency=*/"EUR");
+
+  // Act
+  ads_client_notifier_.NotifyOrderIdResolved(
+      /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
+      /*id=*/"336121537");
+
+  // Assert
+  std::optional<TabInfo> tab = TabManager::GetInstance().MaybeGetForId(1);
+  ASSERT_TRUE(tab);
+  EXPECT_EQ("4.98", tab->extracted_order.value);
+}
+
+TEST_F(BraveAdsTabManagerTest, RejectsExtractedOrderIdFromPreviousDomain) {
+  // Arrange
+  EXPECT_CALL(tab_manager_observer_mock_, OnDidOpenNewTab);
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabDidChangeFocus);
+  ads_client_notifier_.NotifyTabDidChange(
+      /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com")},
+      /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
+
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabDidChange);
+  ads_client_notifier_.NotifyTabDidChange(
+      /*tab_id=*/1,
+      /*redirect_chain=*/{GURL("https://basicattentiontoken.org")},
+      /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
+
+  // Act
+  ads_client_notifier_.NotifyOrderIdResolved(
+      /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
+      /*id=*/"336121537");
+
+  // Assert
+  std::optional<TabInfo> tab = TabManager::GetInstance().MaybeGetForId(1);
+  ASSERT_TRUE(tab);
+  EXPECT_FALSE(tab->extracted_order.id);
+}
+
+TEST_F(BraveAdsTabManagerTest,
+       ClearsExtractedOrderForTabAfterNotifyingObserversOnDomainChange) {
+  // Arrange
+  EXPECT_CALL(tab_manager_observer_mock_, OnDidOpenNewTab);
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabDidChangeFocus);
+  ads_client_notifier_.NotifyTabDidChange(
+      /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com/checkout")},
+      /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
+
+  ads_client_notifier_.NotifyOrderIdResolved(
+      /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com/checkout"),
+      /*id=*/"336121537");
+
+  // Act & Assert
+  // A conversion deferred for the page just left must still see that page's
+  // extraction, not the clear meant to protect the next page.
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabDidChange)
+      .WillOnce([](const TabInfo& tab) {
+        EXPECT_EQ("336121537", tab.extracted_order.id);
+      });
+  ads_client_notifier_.NotifyTabDidChange(
+      /*tab_id=*/1,
+      /*redirect_chain=*/{GURL("https://basicattentiontoken.org")},
+      /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
+
+  // Confirms the clear still happens, just after observers are notified.
+  std::optional<TabInfo> tab = TabManager::GetInstance().MaybeGetForId(1);
+  ASSERT_TRUE(tab);
+  EXPECT_FALSE(tab->extracted_order.id);
+}
+
+TEST_F(BraveAdsTabManagerTest,
+       AcceptsExtractedOrderIdFromEarlierPageOnSameDomain) {
+  // Arrange
+  EXPECT_CALL(tab_manager_observer_mock_, OnDidOpenNewTab);
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabDidChangeFocus);
+  ads_client_notifier_.NotifyTabDidChange(
+      /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com/checkout")},
+      /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
+
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabDidChange);
+  ads_client_notifier_.NotifyTabDidChange(
+      /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com/thank-you")},
+      /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
+
+  // Act
+  ads_client_notifier_.NotifyOrderIdResolved(
+      /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com/checkout"),
+      /*id=*/"336121537");
+
+  // Assert
+  std::optional<TabInfo> tab = TabManager::GetInstance().MaybeGetForId(1);
+  ASSERT_TRUE(tab);
+  EXPECT_EQ("336121537", tab->extracted_order.id);
+}
+
+TEST_F(BraveAdsTabManagerTest, DoesNotSetOrderIdExtractedForUnknownTab) {
+  // Act
+  ads_client_notifier_.NotifyOrderIdResolved(
+      /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
+      /*id=*/"336121537");
+
+  // Assert
+  EXPECT_FALSE(TabManager::GetInstance().MaybeGetForId(1));
+}
+
+TEST_F(BraveAdsTabManagerTest,
+       DoesNotSetOrderIdExtractedForTabWithNoKnownRedirectChain) {
+  // Arrange
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabDidStartPlayingMedia(
+                                              /*tab_id=*/1));
+  ads_client_notifier_.NotifyTabDidStartPlayingMedia(/*tab_id=*/1);
+
+  // Act
+  ads_client_notifier_.NotifyOrderIdResolved(
+      /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
+      /*id=*/"336121537");
+
+  // Assert
+  std::optional<TabInfo> tab = TabManager::GetInstance().MaybeGetForId(1);
+  ASSERT_TRUE(tab);
+  EXPECT_FALSE(tab->extracted_order.id);
+}
+
+TEST_F(BraveAdsTabManagerTest,
+       DoesNotCrashOnFirstNavigationAfterMediaStartedPlayingForUnknownTab) {
+  // Arrange
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabDidStartPlayingMedia(
+                                              /*tab_id=*/1));
+  ads_client_notifier_.NotifyTabDidStartPlayingMedia(/*tab_id=*/1);
+
+  // Act & Assert
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabDidChange);
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabDidChangeFocus);
+  ads_client_notifier_.NotifyTabDidChange(
+      /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com")},
+      /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
+}
+
 }  // namespace brave_ads

@@ -80,6 +80,7 @@
 <translation id="8982438328166986164">Zobrazuje návrhy webových stránek na základě vašich záložek a historie procházení.</translation>
 <translation id="924029461438529367">Zobrazit návrhy vyhledávání</translation>
 <translation id="9148058034647219655">Ukončit</translation>
+<translation id="2139186145475833000">Přidat na plochu</translation>
 <translation id="7534079972563542000">Unstoppable Domains</translation>
 <translation id="6486983549008741930">Filtrování obsahu</translation>
 <translation id="2398817776566547893">Aktivujte vlastní filtry blokující regionální a jazykově specifické sledovací prvky a nepříjemnosti</translation>
@@ -221,6 +222,7 @@
 <translation id="6333347122924254968">Zobrazit ikonu Odměny Brave v adresním řádku</translation>
 <translation id="4393974575368329991">Spodní navigační lišta</translation>
 <translation id="1834226716203076292">Zobrazit spodní lištu pro rychlý přístup k domovské stránce, záložkám a vyhledávání</translation>
+<translation id="4710427589850912983">Spodní panel nástrojů</translation>
 <translation id="1422686363939271829">Toto nastavení je zakázáno, když je vybrána spodní pozice adresního řádku.</translation>
 <translation id="6587448235155023666">Vaše změny se projeví při příštím spuštění Brave</translation>
 <translation id="8701563696941209024">SPUSTIT ZNOVU NYNÍ</translation>
@@ -231,10 +233,11 @@
 <translation id="7198716519700700181">Blokování přerušení při streamování</translation>
 <translation id="7095369065154683007">Zapojte se do projektu Web Discovery a pomozte tak rozšířit index a zlepšit výsledky vyhledávání. <ph name="LEARN_MORE_START"/>Další informace<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Logo Brave</translation>
-<translation id="4767173360729868049">Ilustrace Pomozte vyhledávači Brave růst</translation>
-<translation id="8241918461631453498">Ilustrace Blokování přerušení</translation>
-<translation id="8213310572767907663">Ilustrace Vylepšení Brave</translation>
 <translation id="2427917529469438577">Zablokujte otravná přerušení na vašich oblíbených streamovacích službách.</translation>
+<translation id="4449306641116952869">Přizpůsobte si Brave</translation>
+<translation id="6277590914988156928">Přizpůsobte si prohlížeč podle sebe: motiv, umístění adresního řádku, zkratky a další.</translation>
+<translation id="7180865173735832675">Přizpůsobit</translation>
+<translation id="4485415417734000333">Použít výchozí</translation>
 <translation id="7818938154803162778">Jistě, pomohu vám</translation>
 <translation id="5298784657468199167">Odeslat zprávy o pádech</translation>
 <translation id="6188781052835527980">Pokud dojde k pádu nebo zamrznutí, odešlete diagnostické hlášení.</translation>
@@ -397,9 +400,10 @@ Jste si jisti, že chcete tuto akci provést?</translation>
 <translation id="4546260624932151782">Zobrazit oblíbené</translation>
 <translation id="5313967007315987356">Přidat web</translation>
 <translation id="1773147648972887693">Zobrazit často navštěvované</translation>
+<translation id="7241895942170201367">Dlouhým stisknutím ikony přepnete mezi oblíbenými a často navštěvovanými stránkami</translation>
 <translation id="7134741506051403308">Skrýt widget</translation>
 <translation id="1247759249260562308">Upravit oblíbené</translation>
-<translation id="6387214885349500492">Připnout tuto oblíbenou položku</translation>
+<translation id="7461924472993315131">Připnout</translation>
 <translation id="7462178177755090262">Úvodní obrazovka</translation>
 <translation id="5365434987337264071">Poslední otevřená záložka</translation>
 <translation id="6019856124237323989">{HOURS, plural, =1 {Nová karta po <ph name="HOURS_ONE"/> hodině nečinnosti} few {Nová karta po <ph name="HOURS_MANY"/> hodinách nečinnosti} many {Nová karta po <ph name="HOURS_MANY"/> hodinách nečinnosti} other {Nová karta po <ph name="HOURS_MANY"/> hodinách nečinnosti}}</translation>
@@ -838,9 +842,6 @@ Pokud tuto žádost nepřijmete, síť VPN se znovu nepřipojí a vaše připoje
 <translation id="4305817255990598646">Přepnout</translation>
 <translation id="4804818685124855865">Odpojit</translation>
 <translation id="8009571545960303544">Je vyžadován váš podpis</translation>
-<translation id="3484981968509595506">Váš veřejný šifrovací klíč je vyžadován ze strany DApp</translation>
-<translation id="2300240008330189182"><ph name="URL"/> žádá o veřejný šifrovací klíč vaší peněženky. Pokud s poskytnutím tohoto klíče souhlasíte, bude vám web moci sestavovat šifrované zprávy.</translation>
-<translation id="3340247553212049934">Poskytnout</translation>
 <translation id="1982257600591932657">Název sítě</translation>
 <translation id="5052727830821470769">Síťová adresa URL</translation>
 <translation id="4822132585477111396">Chain ID</translation>
@@ -848,9 +849,6 @@ Pokud tuto žádost nepřijmete, síť VPN se znovu nepřipojí a vaše připoje
 <translation id="7982789257301363584">Síť</translation>
 <translation id="6936860995365507185">To umožní používat tuto síť v rámci peněženky Brave. <ph name="CLICK_START"/>Více se dozvíte na<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">Chcete tomuto webu povolit přidání sítě?</translation>
-<translation id="4857321293515555666">Tato decentralizovaná aplikace (DApp) chce přečíst tuto zprávu, aby dokončila vaši žádost.</translation>
-<translation id="714506544401754321">Dešifrovat zprávu</translation>
-<translation id="5039804452771397117">Povolit</translation>
 <translation id="3378339846292573874">Přidat navrhovaný token</translation>
 <translation id="2322227405137827074">Přejete si importovat tyto tokeny?</translation>
 <translation id="1324417023773393937">Prohlížeč Brave</translation>

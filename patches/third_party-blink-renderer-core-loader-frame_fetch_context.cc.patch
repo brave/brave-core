@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/core/loader/frame_fetch_context.cc b/third_party/blink/renderer/core/loader/frame_fetch_context.cc
-index 17fce4d9e022fa726c02d01a3b5f46704a1aaa07..b2a1bd175e97cdfbc77a02c6958cacef2224e5c4 100644
+index db9d7af4d6940909e9bcd4e3f753fb00f34c27a5..3b97ae33f978fca9de90b69a800a48dfb961de87 100644
 --- a/third_party/blink/renderer/core/loader/frame_fetch_context.cc
 +++ b/third_party/blink/renderer/core/loader/frame_fetch_context.cc
-@@ -641,6 +641,7 @@ void FrameFetchContext::AddClientHintsIfNecessary(
+@@ -637,6 +637,7 @@ void FrameFetchContext::AddClientHintsIfNecessary(
  
    // Check if |url| is allowed to run JavaScript. If not, client hints are not
    // attached to the requests that initiate on the render side.

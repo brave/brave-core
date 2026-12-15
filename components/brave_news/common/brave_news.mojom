@@ -181,7 +181,6 @@ union FeedItemV2 {
   Cluster cluster;
 };
 
-struct FeedV2AllType {};
 struct FeedV2FollowingType {};
 struct FeedV2PublisherType {
   string publisher_id;
@@ -190,7 +189,6 @@ struct FeedV2ChannelType {
   string channel;
 };
 union FeedV2Type {
-  FeedV2AllType all;
   FeedV2FollowingType following;
   FeedV2PublisherType publisher;
   FeedV2ChannelType channel;
@@ -262,7 +260,6 @@ interface BraveNewsController {
   GetFollowingFeed() => (FeedV2 feed);
   GetChannelFeed(string channel) => (FeedV2 feed);
   GetPublisherFeed(string publisher_id) => (FeedV2 feed);
-  GetFeedV2() => (FeedV2 feed);
   EnsureFeedV2IsUpdating();
   GetSignals() => (map<string, Signal> signals);
 

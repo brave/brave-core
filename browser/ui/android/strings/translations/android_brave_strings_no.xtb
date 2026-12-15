@@ -80,6 +80,7 @@
 <translation id="8982438328166986164">Viser forslag til nettsider basert på bokmerkene og nettleserhistorikken din.</translation>
 <translation id="924029461438529367">Vis søkeforslag</translation>
 <translation id="9148058034647219655">Avslutt</translation>
+<translation id="2139186145475833000">Legg til på startskjermen</translation>
 <translation id="7534079972563542000">Ustoppelige domener</translation>
 <translation id="6486983549008741930">Innholdsfiltrering</translation>
 <translation id="2398817776566547893">Slå på egendefinerte filtre som blokkerer regionale og språkspesifikke sporere og andre uønskede elementer.</translation>
@@ -221,6 +222,7 @@
 <translation id="6333347122924254968">Vis Brave Rewards-ikonet i adresselinjen</translation>
 <translation id="4393974575368329991">Navigasjonslinje nederst</translation>
 <translation id="1834226716203076292">Vis en linje nederst for rask tilgang til hjem, bokmerker og søk</translation>
+<translation id="4710427589850912983">Verktøylinje nederst</translation>
 <translation id="1422686363939271829">Denne innstillingen deaktiveres når navigasjonslinjen er valgt</translation>
 <translation id="6587448235155023666">Endringene trer i kraft neste gang du starter Brave på nytt</translation>
 <translation id="8701563696941209024">START PÅ NYTT NÅ</translation>
@@ -231,10 +233,11 @@
 <translation id="7198716519700700181">Blokker avbrudd når du streamer</translation>
 <translation id="7095369065154683007">Velg å delta i Web Discovery Project for å bidra til å utvide indeksen og forbedre søkeresultatene. <ph name="LEARN_MORE_START"/>Lær mer.<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Brave-logo</translation>
-<translation id="4767173360729868049">Illustrasjon for Hjælp Brave Søk</translation>
-<translation id="8241918461631453498">Illustrasjon for Blokker avbrudd</translation>
-<translation id="8213310572767907663">Illustrasjon for Gjør Brave bedre</translation>
 <translation id="2427917529469438577">Blokker irriterende avbrudd på dine favoritt-streamingsider.</translation>
+<translation id="4449306641116952869">Gjør Brave til din egen</translation>
+<translation id="6277590914988156928">Tilpass nettleseren slik du vil ha den: tema, plassering av adressefeltet, snarveier og mer.</translation>
+<translation id="7180865173735832675">Tilpass</translation>
+<translation id="4485415417734000333">Bruk standard</translation>
 <translation id="7818938154803162778">Klart, jeg kan hjelpe</translation>
 <translation id="5298784657468199167">Send krasjrapporter</translation>
 <translation id="6188781052835527980">Send anonym diagnoserapporter hvis du opplever at systemet krasjer eller henger seg opp.</translation>
@@ -397,9 +400,10 @@ Er du sikker på at du vil gjøre dette?</translation>
 <translation id="4546260624932151782">Vis favoritter</translation>
 <translation id="5313967007315987356">Legg til et nettsted</translation>
 <translation id="1773147648972887693">Vis ofte besøkte</translation>
+<translation id="7241895942170201367">Trykk og hold på et ikon for å bytte mellom favorittene dine og ofte besøkte nettsteder</translation>
 <translation id="7134741506051403308">Skjul widget</translation>
 <translation id="1247759249260562308">Rediger favoritt</translation>
-<translation id="6387214885349500492">Fest denne favoritten</translation>
+<translation id="7461924472993315131">Fest</translation>
 <translation id="7462178177755090262">Startskjerm</translation>
 <translation id="5365434987337264071">Siste åpne fane</translation>
 <translation id="6019856124237323989">{HOURS, plural, =1 {Ny fane etter <ph name="HOURS_ONE"/> time med inaktivitet} other {Ny fane etter <ph name="HOURS_MANY"/> timer med inaktivitet}}</translation>
@@ -838,9 +842,6 @@ Hvis du ikke godtar forespørselen, kobler ikke VPN seg opp igjen, og internetti
 <translation id="4305817255990598646">Bytt</translation>
 <translation id="4804818685124855865">Koble fra</translation>
 <translation id="8009571545960303544">Det bes om signaturen din</translation>
-<translation id="3484981968509595506">En DApp ber om din offentlige krypteringsnøkkel</translation>
-<translation id="2300240008330189182"><ph name="URL"/> ber om den offentlige krypteringsnøkkelen til lommeboken din. Hvis du godtar å oppgi nøkkelen, vil siden kunne opprette krypterte meldinger til deg.</translation>
-<translation id="3340247553212049934">Lever</translation>
 <translation id="1982257600591932657">Nettverksnavn</translation>
 <translation id="5052727830821470769">Nettverks-URL</translation>
 <translation id="4822132585477111396">Blokkjede</translation>
@@ -848,9 +849,6 @@ Hvis du ikke godtar forespørselen, kobler ikke VPN seg opp igjen, og internetti
 <translation id="7982789257301363584">Nettverk</translation>
 <translation id="6936860995365507185">Dette vil tillate at dette nettverket brukes i Brave-lommeboken. <ph name="CLICK_START"/>Finn ut mer<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">Vil du tillate at denne nettsiden legger til et nettverk?</translation>
-<translation id="4857321293515555666">Denne DApp-en vil lese denne meldingen for å fullføre forespørselen din.</translation>
-<translation id="714506544401754321">Dekrypter melding</translation>
-<translation id="5039804452771397117">Tillat</translation>
 <translation id="3378339846292573874">Legg til foreslåtte token</translation>
 <translation id="2322227405137827074">Ønsker du å legge til dette tokenet?</translation>
 <translation id="1324417023773393937">Brave-nettleser</translation>

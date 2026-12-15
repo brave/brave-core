@@ -44,6 +44,7 @@ export default function DeleteConversationModal() {
       >
         <div className={styles.buttonsWrapper}>
           <Button
+            autofocus
             kind='plain-faint'
             size='medium'
             onClick={() => aiChatContext.setDeletingConversationId(null)}

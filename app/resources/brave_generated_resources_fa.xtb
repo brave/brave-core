@@ -49,6 +49,7 @@
 <translation id="2200626478572277092">گاهی برای پخش رسانه در صفحه وب، به Widevine نیاز است. Widevine یک افزونه Google است که از سرورهای Google بارگذاری می‌شود و Brave نمی‌تواند آن را بررسی کند. نصب کردن آن به منزله موافقت شما با شرایط استفاده Google می‌باشد.</translation>
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>. یا بعداً در <ph name="SETTINGS_EXTENIONS_LINK"/> تغییر دهید.</translation>
 <translation id="6229752134959014186">درباره Widevine بیشتر بدانید</translation>
+<translation id="3318169548229684688">یک مدل تشخیص گفتار (<ph name="DOWNLOAD_SIZE"/>) دانلود کند تا گفتار روی این دستگاه پردازش شود</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> از شما می‌خواهد که</translation>
 <translation id="3218385319396786393">پخش خودکار در این صفحه مسدود شد</translation>
 <translation id="4988333904713528597">همیشه در <ph name="HOST"/> به پخش خودکار اجازه داده شود</translation>
@@ -89,6 +90,9 @@
 <translation id="2638041073279639246">باز کردن پیوند در Window with Tor خصوصی</translation>
 <translation id="3425600262621021599">باز کردن پیوند در Window with Tor خصوصی Brave</translation>
 <translation id="474217410105706308">بی‌صدا کردن برگه</translation>
+<translation id="9157697743260533322">راه‌اندازی به‌روزرسانی خودکار برای همه کاربران ناموفق بود (خطای آغاز پیش‌بررسی: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">راه‌اندازی به‌روزرسانی خودکار برای همه کاربران ناموفق بود (خطای اجرای پیش‌بررسی: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">جزئیات خطا:</translation>
 <translation id="2804710924397009224">نماد جوایز بریو را پنهان کن.</translation>
 <translation id="5029193871181468990">مخفی کردن نماد Brave Rewards</translation>
 <translation id="2808103541110899519">پنهان کردن نماد کیف پول Brave</translation>
@@ -414,6 +418,8 @@
 <translation id="3718176486689879621">محفظه‌ها زبانه‌های مرورگر با کد رنگی هستند که داده‌های مرور شما، مانند کوکی‌ها، حافظه پنهان، و فضای ذخیره‌سازی سایت را در زمینه‌های جداگانه جدا می‌کنند. <ph name="BEGIN_LINK"/>بیشتر بدانید<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">فعال کردن محفظه‌ها</translation>
 <translation id="4858772568604670131">همیشه از آیکون کوچک برای کانتینرها استفاده شود</translation>
+<translation id="2150010384574112029">باز کردن زبانه‌های جدید در</translation>
+<translation id="6240821072888636753">هر بار بپرس</translation>
 <translation id="7773735778926921278">افزودن محفظه جدید</translation>
 <translation id="8900907990448657776">ویرایش محفظه</translation>
 <translation id="7900511996284443779">حذف محفظه</translation>
@@ -609,6 +615,8 @@
 <translation id="3540231253392253941">استفاده از سرویس‌های Google برای پیام‌رسانی فشاری</translation>
 <translation id="2224032129673914306">جستجوی معنایی تاریخچه</translation>
 <translation id="6045998903985162478">صفحاتی را که بازدید می‌کنید فهرست‌بندی کنید تا بتوانید به‌راحتی آن‌ها را در تاریخچه، زبانه‌های باز و Leo پیدا کنید.</translation>
+<translation id="3962946446120925966">تشخیص گفتار روی دستگاه</translation>
+<translation id="6408242130028978631">یک مدل تشخیص گفتار (<ph name="DOWNLOAD_SIZE"/>) دانلود کنید تا سایت‌ها بتوانند گفتار را روی این دستگاه پردازش کنند. برای حذف مدل، این گزینه را خاموش کنید.</translation>
 <translation id="5813105074916486721">نگهداری تاریخچه محلی</translation>
 <translation id="5671611745062206644">مدت زمانی که Brave تاریخچه مرور شما را به صورت محلی ذخیره می‌کند</translation>
 <translation id="7184510058087008090">1 روز</translation>
@@ -622,7 +630,7 @@
 <translation id="933652931229970927">ارسال خودکار گزارش‌های عیب‌یابی</translation>
 <translation id="8868426106596092089">وقتی «مروگر Brave» خراب یا متوقف می‌شود، با ارسال خودکار گزارش‌های عیب‌یابی به بهبود پایداری محصول Brave کمک کنید</translation>
 <translation id="4891600875049212418">هنگام بازدید از سایت‌های حساس، به «حالت خصوصی و محرمانه» بروید</translation>
-<translation id="1022603984240541480">نمایش اعلان تنظیم حریم خصوصی در سایت‌های سازگار</translation>
+<translation id="377654578483958889">نمایش اعلان تنظیم حریم خصوصی در سایت‌های سازگار</translation>
 <translation id="3528176629974273019">به Brave اجازه می‌دهد به‌طور خودکار تنظیمات حریم خصوصی مخصوص هر سایت را پیشنهاد دهد (و تنظیم کند).</translation>
 <translation id="2740687181110647855">ابزار تنظیم تنظیمات حریم خصوصی</translation>
 <translation id="509873765238158442">مسدود کردن فراخوانی Microsoft</translation>
@@ -790,8 +798,6 @@
 <translation id="811745063252080651">برای درخواست پل، CAPTCHA را حل کنید.</translation>
 <translation id="6936835573742749135">نمی توان CAPTCHA درخواست کرد. بعدا دوباره تلاش کنید.</translation>
 <translation id="2653659639078652383">ارائه</translation>
-<translation id="1294350054292274934">فقط آدرس‌های .onion را در ویندوز Tor به‌روزرسانی کنید</translation>
-<translation id="4745128937437681681">سرویس‌های Onion خارج از پنجره‌های Tor در دسترس نخواهد بود</translation>
 <translation id="6305528566126073902">از مؤلفه مدیریت حقوق دیجیتال (DRM) Widevine برای مشاهده ویدیوی محافظت‌شده در حال پخش جریانی و سایر محتواها در مرورگر استفاده کنید</translation>
 <translation id="1314131187310290315">افزونه‌های Manifest V2</translation>
 <translation id="2488433650767270565">افزونه‌های Manifest V2 زیر از فروشگاه وب Chrome حذف خواهند شد، اما همچنان در Brave پشتیبانی می‌شوند. برای دانلود و نصب یا حذف نصب تغییر حالت دهید.</translation>
@@ -813,7 +819,6 @@
 <translation id="6942354363301686374">افزونه‌ها (بدون بازگشت)</translation>
 <translation id="702381242110464396">افزونه‌ها (بازگشت کیف پول Brave)</translation>
 <translation id="4718664830805652430">ارز پایه پیش‌فرض</translation>
-<translation id="7992507032049865603">رمزارز پایه پیش‌فرض</translation>
 <translation id="3044369626313583722">نمایش دکمه کیف پول Brave</translation>
 <translation id="7568430944629653319">کشف NFT را فعال کنید</translation>
 <translation id="970496996377628529">NFT‌هایی را که دارید به طور خودکار با استفاده از API‌های شخص ثالث به Wallet اضافه کنید.</translation>
@@ -1018,4 +1023,9 @@
 <translation id="6578040791557152233">بارگذاری یک تصویر نمایه سفارشی</translation>
 <translation id="9222124079546967592">حذف تصویر نمایه سفارشی</translation>
 <translation id="6058660912941570282">Brave نمی‌تواند از این فایل استفاده کند. تصویر دیگری انتخاب کنید و دوباره امتحان کنید.</translation>
+<translation id="378611282717571199">بهترین نتایج برای «<ph name="SEARCH_QUERY"/>»</translation>
+<translation id="4785998536350006000">در حال جستجو برای «<ph name="SEARCH_QUERY"/>»</translation>
+<translation id="4445964943162061557">این یک ویژگی آزمایشی است و ممکن است همیشه نتیجهٔ درست ندهد.</translation>
+<translation id="1755255740225670707">بهترین نتیجه</translation>
+<translation id="8445477278091207244">بهترین نتایج</translation>
 </translationbundle>

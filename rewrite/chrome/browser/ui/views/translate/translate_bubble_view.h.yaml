@@ -1,0 +1,37 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Rename TranslateBubbleView to TranslateBubbleView_ChromiumImpl
+    rename_class:
+      class_name: TranslateBubbleView
+      rename: TranslateBubbleView_ChromiumImpl
+
+  - description: |-
+      Friend the Brave TranslateBubbleView subclass
+
+      The subclass in the shadow header needs to modify
+      is_in_incognito_window_.
+    add_friend:
+      class_name: TranslateBubbleView_ChromiumImpl
+      friend_type: class TranslateBubbleView
+
+  - description: |-
+      Make CreateTranslateIcon virtual
+
+      The Brave TranslateBubbleView subclass overrides it to drop the icon.
+    make_virtual:
+      class_name: TranslateBubbleView_ChromiumImpl
+      method_name: CreateTranslateIcon
+
+  - description: |-
+      Make is_in_incognito_window_ non-const
+
+      The Brave TranslateBubbleView subclass sets it to disable the auto
+      translate UI. regex is used because no rewriter drops `const` from a
+      member declaration.
+    regex:
+      pattern: 'const bool is_in_incognito_window_;'
+      replace: 'bool is_in_incognito_window_;'

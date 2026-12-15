@@ -30,6 +30,7 @@
 #include "chrome/browser/profiles/profile.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_contents.h"
+#include "extensions/buildflags/buildflags.h"
 #include "third_party/widevine/cdm/buildflags.h"
 
 #if BUILDFLAG(ENABLE_BRAVE_ADS)
@@ -47,6 +48,10 @@
 
 #if BUILDFLAG(ENABLE_BRAVE_WALLET)
 #include "brave/browser/brave_wallet/brave_wallet_tab_helper.h"
+#endif
+
+#if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+#include "brave/browser/extensions/android/web_store_desktop_mode_tab_helper.h"
 #endif
 
 #if BUILDFLAG(ENABLE_PLAYLIST)
@@ -158,6 +163,10 @@ BraveTabFeatures::BraveTabFeatures(content::WebContents* web_contents,
 
   youtube_script_injector_ =
       std::make_unique<YouTubeScriptInjectorTabHelper>(tab_interface);
+#if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
+  web_store_desktop_mode_tab_helper_ =
+      extensions::WebStoreDesktopModeTabHelper::MaybeCreate(tab_interface);
+#endif
   perf_predictor_tab_helper_ =
       std::make_unique<brave_perf_predictor::PerfPredictorTabHelper>(
           tab_interface);
@@ -174,16 +183,6 @@ TabFeatures::TabFeatures(content::WebContents* web_contents, Profile* profile)
           std::make_unique<BraveTabFeatures>(web_contents, profile)) {}
 
 TabFeatures::~TabFeatures() = default;
-
-NewTabPagePreloadPipelineManager*
-TabFeatures::new_tab_page_preload_pipeline_manager() {
-  return brave_tab_features_->new_tab_page_preload_pipeline_manager();
-}
-
-enterprise_data_protection::DataProtectionNavigationController*
-TabFeatures::data_protection_controller() {
-  return brave_tab_features_->data_protection_controller();
-}
 
 tasks::TaskTabHelper* TabFeatures::task_tab_helper() {
   return brave_tab_features_->task_tab_helper();

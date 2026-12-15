@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">读取列表</translation>
 <translation id="4590997608186539865">播放单</translation>
 <translation id="8027460023387054992">聊天摘要生成器</translation>
-<translation id="8730621377337864115">已完成</translation>
-<translation id="730042046912793465">这是一个</translation>
-<translation id="2055363275850890030">私人窗口</translation>
-<translation id="9133213713928851646">您在私人窗口中的操作不’会在Brave中留下记录。您访问的网站将不会显示在您的历史记录中，并且当您’结束访问后，Cookie就会消失。不过，私人窗口不会允许您完全匿名在线。</translation>
-<translation id="5280085559200511517">Brave 不会记住您在无痕窗口中的操作。您访问的网站不会显示在您的浏览历史记录中。关闭所有打开的无痕窗口后，cookie、表单数据和网站数据会消失。请注意，互联网服务提供商、被动网络观察者或您的雇主（如果您使用的是工作设备或网络）仍可能会看到您的活动。</translation>
-<translation id="2517912602053665378">如要获得更多隐私保护，请使用 Tor 打开无痕窗口。</translation>
-<translation id="8759753423332885148">了解详情。</translation>
-<translation id="8611976753572844841">带有 Tor 连接的私人窗口</translation>
-<translation id="1645589858096839236">Brave 不会存储来自私人窗口的浏览活动。如果使用 Tor 连接，站点更难查看您的真实 IP 地址；网络观察者也更难查看您访问的站点。但是，如果您的人身安全取决于保持匿名状态，请改用 Tor 浏览器。</translation>
-<translation id="7919374705736538787">私密搜索</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">’进行私人搜索时，Brave将使用DuckDuckGo在私人窗口中进行搜索。DuckDuckGo不会跟踪您的搜索历史记录，因此您的搜索操作具有私密性。</translation>
-<translation id="1925197199485958903">在用Tor打开私人窗口中，DuckDuckGo是默认搜索引擎。因为一些其他流行的搜索引擎更难与Tor一起使用。DuckDuckGo不’会跟踪您的搜索记录; 且在使用Tor时，他们甚至不’会获悉您的IP地址。</translation>
-<translation id="4371533307685765155">用 DuckDuckGo 搜索</translation>
-<translation id="548478195417408221">使私有窗口更加隐秘</translation>
-<translation id="3294503279952534143">此私有窗口更加隐秘</translation>
-<translation id="6126226144537295436">带有 Tor 连接</translation>
-<translation id="8541421872680304667">Tor 通过在您进入网站之前将浏览内容路由到多个 Tor 服务器来隐藏您访问网站的IP地址。Tor 会减慢浏览速度，有些网站可能根本无法运行。</translation>
-<translation id="8897548669448660973">使用私人窗口只会改变 Brave 在您的设备上执行的操作— 它不会改变任何其他人的行为。Tor 会将来自您访问的网站的您的 IP 地址隐藏起来，使您的 ISP 或雇主很难（但并非不可能）看到您正在访问的站点。从菜单中打开一个带 Tor 的私人窗口，或使用 [[ key ]]</translation>
-<translation id="6975708438781948564">了解有关Brave中Tor的更多信息</translation>
-<translation id="4712050378540986986">Tor 状态</translation>
-<translation id="1939334281379458295">Tor 连接成功</translation>
+<translation id="1493864413507930903">Tor 连接已建立</translation>
 <translation id="8030169304546394654">已断开连接</translation>
 <translation id="2701204441419443612">正在连接……</translation>
 <translation id="8813986611396294203">Tor 网络有点慢</translation>
 <translation id="2795840524629682765">Tor 连接失败</translation>
-<translation id="9102894004288640876">Tor 正在连接... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">无法连接？尝试<ph name="BEGIN_LINK"/>关闭<ph name="END_LINK"/>带 Tor 的无痕窗口并回到设置。</translation>
+<translation id="5156472750652749040">正在初始化 Tor 服务 <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">打开 <ph name="BEGIN_LINK"/>Brave 设置<ph name="END_LINK"/>，使用 Tor 禁用私密窗口，然后重新启用。</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>还是有问题？请<ph name="END_BOLD"/>尝试使用 <ph name="BEGIN_BRIDGES_LINK"/>网桥<ph name="END_BRIDGES_LINK"/> 或<ph name="BEGIN_SUPPORT_LINK"/>联系支持团队<ph name="END_SUPPORT_LINK"/>。</translation>
-<translation id="8388043004918289671">联系支持人员</translation>
+<translation id="408336132633586393">无痕式窗口</translation>
+<translation id="3536812033901548623">Tor 窗口</translation>
+<translation id="4005777494997050678">隐藏信息</translation>
+<translation id="6907033119777296762">显示信息</translation>
+<translation id="944340256927461196">在设备上不留痕迹</translation>
+<translation id="2063044449012253966">您在无痕窗口中访问的网站不会出现在您的历史记录中。在关闭无痕窗口时，cookie、表单数据和网站数据会消失。</translation>
+<translation id="7395764193745523646">浏览可见性</translation>
+<translation id="8435098045013317895">请注意——即使在无痕窗口中，您的浏览活动仍可能被 ISP、网络观察员或您的雇主（如果您使用的是工作机器/网络）看到。</translation>
+<translation id="809108739754887762">安全与匿名</translation>
+<translation id="2517912602053665378">如要获得更多隐私保护，请使用 Tor 打开无痕窗口。</translation>
+<translation id="3084785415910541247">关于 Tor 窗口</translation>
+<translation id="3834838357000243521">通过 Tor 连接，网站将更难看到您的真实 IP 地址，网络观察者也更难看到您访问了哪些网站。</translation>
+<translation id="198090922595821447">如果您的人身安全取决于能否保持匿名，请使用 Tor 浏览器。</translation>
 <translation id="4272382368346338917">附加过滤器</translation>
 <translation id="8949292968394988358">警告：开启太多过滤器会降低性能</translation>
 <translation id="8686201964111147748">已拦截的广告和追踪器总数：</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">这是一个错误页面。不能作为网站故障报告。</translation>
 <translation id="6367576083705149078">如果您提供联系信息，这些信息将会被储存起来，在日后的报告中使用。</translation>
 <translation id="6806248680442980382">感谢您帮助我们改善 Brave。本报告仅包含我们修复网站所需的信息。</translation>
+<translation id="8759753423332885148">了解详情。</translation>
 <translation id="8731661215617360873">选择一个选项</translation>
 <translation id="2805770823691782631">其他详细信息</translation>
 <translation id="8447940165862889275">(选填)</translation>
@@ -350,6 +341,7 @@
 <translation id="3552003743293281224">储蓄</translation>
 <translation id="3866249974567520381">说明</translation>
 <translation id="8605272644314973683">Brave 奖励</translation>
+<translation id="8730621377337864115">已完成</translation>
 <translation id="298067735430872465">从广告中赚取的收益</translation>
 <translation id="1418534671788496616">查看存款历史</translation>
 <translation id="3412655388715513818">不包括本站点</translation>
@@ -904,7 +896,7 @@
 <translation id="1939235910515558387">只需几分钟，即可开始使用 Brave 钱包。</translation>
 <translation id="5844138175312846408">已经有钱包？</translation>
 <translation id="772643556080081594">我需要一个仅供查看的钱包</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave 和 Brave 标志是 Brave Software, Inc. 的注册商标。其他产品名称和标志均为其各自公司的商标。保留所有权利。</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave 和 Brave 标志是 Brave Software, Inc. 的注册商标。其他产品名称和标志均为其各自公司的商标。保留所有权利。</translation>
 <translation id="7501957181231305652">或</translation>
 <translation id="375882617301124395">备份加密钱包</translation>
 <translation id="5024543173656851695">我理解一旦我丢失我的恢复语句，我将无法访问我的加密钱包。</translation>
@@ -947,6 +939,11 @@
 <translation id="4362717653795263052">恢复主加密账户</translation>
 <translation id="3038077262567136741">输入恢复短语，恢复您的 Brave 钱包加密账户。</translation>
 <translation id="955918646509748368">输入的恢复短语无效。</translation>
+<translation id="7496330898672236908">此恢复短语与您的钱包不匹配。请检查短语后重试。</translation>
+<translation id="3798792138617904098">要移除导入的账户吗？</translation>
+<translation id="2960631345291747230">导入的账户未通过您的恢复短语备份。它们将从 Brave 钱包中移除，除非您已备份其私钥，否则您可能会永久失去对其中资金的访问权限。</translation>
+<translation id="8898583604592472741">移除账户</translation>
+<translation id="1577629163207045190">输入“<ph name="CONFIRMATION_PHRASE"/>”以确认。</translation>
 <translation id="8107437138787377150">从剪贴板粘贴恢复短语</translation>
 <translation id="4811736040444856406">显示恢复密语</translation>
 <translation id="4359319875297001084">从旧的 Brave 加密钱包导入？</translation>
@@ -1047,6 +1044,8 @@
 <translation id="42126664696688958">导出</translation>
 <translation id="1366855498335432549">存入</translation>
 <translation id="3852653589653889099">隐藏账户</translation>
+<translation id="7894551779794125350">取消隐藏账户</translation>
+<translation id="4905092798795191201">取消隐藏</translation>
 <translation id="790104325876206743">账号设置</translation>
 <translation id="8856844353253421399">上次更新于 <ph name="TIME_AGO"/> 前</translation>
 <translation id="6322030314101903925">没有可用资产</translation>
@@ -1084,13 +1083,6 @@
 <translation id="3586931643579894722">隐藏详细信息</translation>
 <translation id="7702907602086592255">域名</translation>
 <translation id="3586752056660754651">签名</translation>
-<translation id="4217653732094303705">公共加密密钥</translation>
-<translation id="3484981968509595506">DApp 正在请求提供你的公共加密密钥</translation>
-<translation id="2300240008330189182"><ph name="URL"/> 正在请求获取您的钱包的公共加密密钥。如果您同意提供密钥，站点将能够编写发送给您的加密消息。</translation>
-<translation id="3340247553212049934">提供</translation>
-<translation id="1619778919922494944">此 DApp 想读取此消息以完成您的请求</translation>
-<translation id="714506544401754321">解密信息</translation>
-<translation id="5039804452771397117">允许</translation>
 <translation id="9032898664193335413">允许此应用花费您的 <ph name="TOKEN_SYMBOL"/>吗？</translation>
 <translation id="854606191596163710">授予此权限，您将允许该应用提取您的<ph name="VALUE"/>并为您自动处理交易。</translation>
 <translation id="8786100550345425552">编辑权限</translation>
@@ -1299,6 +1291,12 @@
 <translation id="4642769870132666012">下一个交易</translation>
 <translation id="6917555475950364314">上一个交易</translation>
 <translation id="5305367377612487857">拒绝 <ph name="QUEUE_LENGTH"/> 个交易</translation>
+<translation id="4710049353908799000">为全部设置授权</translation>
+<translation id="2796975414977418832">这将允许下方的支出方转移您在此系列中拥有的每一个 NFT，包括您之后收到的所有 NFT。</translation>
+<translation id="1056898198331236512">警告</translation>
+<translation id="5152736799984934236">允许此网站访问您的所有 NFT？</translation>
+<translation id="8574800409133185056">您即将允许 <ph name="ADDRESS"/> 转移此钱包中的每一个 NFT，包括您之后收到的所有 NFT。</translation>
+<translation id="6303123556343351243">仍然确认</translation>
 <translation id="4378475168089649292">区块链</translation>
 <translation id="1904295039023858291">代币标准</translation>
 <translation id="9033453977881595182">代币 ID</translation>
@@ -1739,7 +1737,6 @@
 <translation id="9136462955850040542">兼容 Solana (SPL)和 Ethereum (ERC-721)上的 NFT。</translation>
 <translation id="137671950541962857">已收集</translation>
 <translation id="8849001918648564819">隐藏</translation>
-<translation id="4905092798795191201">取消隐藏</translation>
 <translation id="6167809958646114660">不要在钱包中显示</translation>
 <translation id="6948667383954749033">标记为不是垃圾</translation>
 <translation id="5810047320613496595">垃圾</translation>
@@ -1897,6 +1894,19 @@
 <translation id="1591562245178063882">本月</translation>
 <translation id="2781977263564899470">获取实体卡</translation>
 <translation id="3388543273143324626">在商店和 ATM 中使用</translation>
+<translation id="1985213995572254005">验证卡片</translation>
+<translation id="2337014485668045971">在您查看卡号或使用 Brave 奖励卡消费之前，Brave 需要确认是您本人操作。此过程大约需要 2 分钟。</translation>
+<translation id="2132090614799678284">发卡所需</translation>
+<translation id="2354133342061642694">与任何借记卡相同的身份核验，确保只有您本人才能使用 Brave 奖励余额消费。</translation>
+<translation id="2340304584696196212">证件照片和自拍</translation>
+<translation id="7719863206024859058">输入一些信息，拍摄您的护照或驾照，并拍一张自拍照。</translation>
+<translation id="7244819353903542664">将在新标签页中继续</translation>
+<translation id="3250021779826199434">请在新标签页中完成验证，然后重新打开 Brave 钱包。验证通过后即可解锁此卡的卡号。</translation>
+<translation id="2605643000790781969">您的浏览器。您的钱包。您的资金。</translation>
+<translation id="1926189282107219647">Brave 钱包将您的卡片、加密资产和奖励集中在一起。您的 Brave 奖励卡可在任何支持 Mastercard 的地方使用。自托管钱包支持 Ethereum、EVM 链、Solana、Filecoin、Bitcoin 等。</translation>
+<translation id="983684149370309991">从新账户开始</translation>
+<translation id="4607493634052853691">只需几分钟，即可设置 Brave 钱包。</translation>
+<translation id="7030074826345647106">从任意钱包导入恢复密语。</translation>
 <translation id="3155170474926428993">Tor 启动器</translation>
 <translation id="3745016858329272300">基本信息</translation>
 <translation id="4045404575593562245">Tor 控制活动</translation>
@@ -2241,13 +2251,12 @@ other {# 个来源}
 <translation id="3934503473603661122">嗨，我是 Leo。我是由 Brave 完全托管的 AI 助手。我由 Grok 4.7 提供支持，这是 xAI 在 Amazon Bedrock 上的前沿推理模型。Grok 4.7 通过 Brave 的安全 AWS 基础设施提供服务。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
 <translation id="8983215701788462580">嗨，我是 Leo。我是由 Brave 完全托管的 AI 助手。我由 GPT Luna 提供支持，这是 OpenAI 在 Amazon Bedrock 上的快速、低延迟模型。GPT Luna 通过 Brave 的安全 AWS 基础设施提供服务。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
 <translation id="5278969721580944810">嗨，我是 Leo。我是由 Brave 完全托管的 AI 助手。我由 GPT 5.6 Terra 提供支持，这是 OpenAI 在 Amazon Bedrock Mantle 上的均衡生产模型。GPT 5.6 Terra 通过 Brave 安全的 AWS 基础设施提供服务。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">嗨，我是 Leo。我是由 Brave 完全托管的 AI 助手。我由 Mistral Large 提供支持，这是一个由 Mistral 创建的模型，性能卓越，适用于多种用例。Mistral Large 通过我们自己的安全基础设施由 Brave 托管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">嗨，我是 Leo。我是由 Brave 完全托管的 AI 助手。我由 Claude Haiku 提供支持，这是一个由 Anthropic 创建的模型，用于支持对话和文本处理任务。Claude Haiku 通过我们自己的安全基础设施由 Brave 托管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
 <translation id="5475035333915581972">嗨，我是 Leo。我是由 Brave 完全托管的 AI 助手。我由 Qwen 3.8 Flash Next 提供支持，这是一个由阿里巴巴云创建的模型，性能卓越，适用于多种用例。Qwen 3.8 Flash Next 通过我们自己的安全基础设施由 Brave 托管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">嗨，我是 Leo。我是由 Brave 完全托管的 AI 助手。我由 Deepseek V3.2 提供支持，这是一个由 Deepseek 创建的模型，性能卓越，适用于多种用例。Deepseek V3.2 通过我们自己的安全基础设施由 Brave 托管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">嗨，我是 Leo。我是由 Brave 提供的 AI 助手。我由 GLM 5.3 提供支持，这是一个由 Z.ai 创建的模型，性能卓越，适用于多种用例。GLM 5.3 通过我们自己的安全基础设施由 Brave 托管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">嗨，我是 Leo。我是由 Brave 完全托管的 AI 助手。我由 Claude Opus 提供支持，这是一个由 Anthropic 创建的模型，用于支持对话和文本处理任务。Claude Opus 通过我们自己的安全基础设施由 Brave 托管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">嗨，我是 Leo。我是由 Brave 完全托管的 AI 助手。我由 GLM-4-7-Flash 提供支持，这是一个由 Zhipu AI 创建的模型，性能卓越，适用于多种用例。GLM-4-7-Flash 通过我们自己的安全基础设施由 Brave 托管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">嗨，我是 Leo。我是由 Brave 完全托管的 AI 助手。我由 Kimi K2.5 提供支持，这是一个由 Moonshot AI 创建的模型，性能卓越，适用于多种用例。Kimi K2.5 通过我们自己的安全基础设施由 Brave 托管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
-<translation id="3484076625906498634">嗨，我是 Leo。我是由 Brave 完全托管的 AI 助手。我由 Nemotron Nano 3 30B 提供支持，这是一个由 NVIDIA 创建的模型，性能卓越，适用于多种用例。Nemotron Nano 3 30B 通过我们自己的安全基础设施由 Brave 托管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
 <translation id="2965634373697869601">嗨，我是 Leo。我是由 Brave 完全托管的 AI 助手。我由 Brave Ocelot 提供支持，这是一个由 Brave 创建的模型，用于总结网页。Brave Ocelot 通过我们自己的安全基础设施由 Brave 托管。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
 <translation id="963346402440669081">高级</translation>
 <translation id="5807427080183870259">本地</translation>
@@ -2387,8 +2396,8 @@ other {# 个来源}
 <translation id="7465032796278724624">通过 NEAR AI TEE 实现可验证的隐私保护</translation>
 <translation id="8782867266498869301">模型会动态变化以使用最适合任务的模型</translation>
 <translation id="7348809809749151120">快速 • 搜索</translation>
+<translation id="7711013627639951065">快速 • 搜索 • 视觉 • 工具</translation>
 <translation id="3213834013136637671">搜索 • 视觉</translation>
-<translation id="2793458212460902934">快速 • 搜索 • 工具</translation>
 <translation id="5276681919620506371">搜索 • 工具</translation>
 <translation id="7434375176361995333">总结 • 快速</translation>
 <translation id="3965507912994218570">Leo 设置</translation>
@@ -2449,6 +2458,7 @@ other {# 个来源}
 <translation id="6671495933530132209">复制图片</translation>
 <translation id="6864459304226931083">下载图片</translation>
 <translation id="6323406350879995440">在标签页中打开</translation>
+<translation id="7937103756031239024">下载所有文件</translation>
 <translation id="6332876390231524389">当前标签页内容</translation>
 <translation id="6397861830483632092">打开标签…</translation>
 <translation id="802080272588201037">书签…</translation>
@@ -2461,6 +2471,8 @@ other {# 个来源}
 <translation id="6287023598025162715">新对话</translation>
 <translation id="7230502562132448519">筛选对话</translation>
 <translation id="821070843380699990">请尝试其他查询</translation>
+<translation id="241415280196701326">最近的工作区</translation>
+<translation id="5388053981690151266">在此工作区中新建对话</translation>
 <translation id="7097822247923237815">临时聊天</translation>
 <translation id="7481750859362986254">该聊天不会保存到您的历史记录中，也不会使用 Leo 的任何自定义功能或记忆。</translation>
 <translation id="4238305333951712482">记忆已更新：<ph name="MEMORY_CONTENT"/></translation>
@@ -2485,7 +2497,9 @@ other {# 个来源}
 <translation id="8266605059880650542">记下有关页面的一些信息，以备日后使用</translation>
 <translation id="5103625298494362646">代理模式适用于支持工具的模型。不兼容的模型将从此列表中隐藏。</translation>
 <translation id="3397808797783614750">启用 AI 为您自动浏览可能会对您的隐私、财务和在线通信造成有害且非预期的影响。<ph name="LINK_BEFORE"/>了解更多<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Leo AI 浏览</translation>
 <translation id="4522025297473237294">安全警告</translation>
+<translation id="717245811623757038">工具权限请求</translation>
 <translation id="6077070599873946984">Brave AI 需要您的权限执行操作：<ph name="TOOL_LABEL"/></translation>
 <translation id="908175046303050847">Brave AI 希望在 **<ph name="SITE_ORIGIN"/>** 上执行 **<ph name="TOOL_NAME"/>**</translation>
 <translation id="4163837693685963037">该操作被检测为可能与您的请求不一致：</translation>
@@ -2618,6 +2632,8 @@ other {# 个来源}
 <translation id="2910653812138226931">新标签页广告有助于保持 Brave 免费。如果您使用 <ph name="SITE_NAME"/>，您就是在支持 Brave 的使命。您可以随时禁用它们。<ph name="LINK_BEGIN"/>了解更多<ph name="LINK_END"/>。</translation>
 <translation id="5810241219736298115">新标签页广告有助于保持 Brave 免费。如果您使用它们，您就是在支持 Brave 的使命。<ph name="LINK_BEGIN"/>了解更多<ph name="LINK_END"/>。</translation>
 <translation id="4784802981241664605">统计</translation>
+<translation id="1368293912421988271">赞助</translation>
+<translation id="149263073689134304">通过赞助广告帮助支持 Brave 构建独立、以用户为先的网络的使命。我们以私密方式衡量广告效果，不会识别您的身份。<ph name="LINK_BEGIN"/>了解更多/退出选择<ph name="LINK_END"/>。</translation>
 <translation id="5236080651083907980">使用 Brave 视频通话可进行加密视频通话</translation>
 <translation id="2671474274417808910">隐私优先通话</translation>
 <translation id="2100665198270190500">TALK</translation>
@@ -2670,6 +2686,7 @@ other {# 个来源}
 <translation id="1896472873031845605">全局设置</translation>
 <translation id="7205939464631857223">清除所有已屏蔽的元素</translation>
 <translation id="3440043456924990296">由组织管理的设置</translation>
+<translation id="5039804452771397117">允许</translation>
 <translation id="7053983685419859001">禁止</translation>
 <translation id="5716230673298034837">允许所有</translation>
 <translation id="5279600392753459966">拦截所有</translation>
@@ -2951,6 +2968,7 @@ Brave 有一个帮助服务，通过过滤在 VPN 连接上进行 DNS 查询的�
 <translation id="7858444547014304753">无效的购买 ID</translation>
 <translation id="2016076837307423164">获取凭据失败</translation>
 <translation id="3890481923176188801">未找到购买记录</translation>
+<translation id="8025164445716957021">Brave 回顾</translation>
 <translation id="5713644099811900409">Brave 账户</translation>
 <translation id="2906576968270573525">登录或创建 Brave 账户</translation>
 <translation id="6972754398087986839">开始使用</translation>

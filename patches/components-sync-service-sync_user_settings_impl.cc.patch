@@ -1,8 +1,8 @@
 diff --git a/components/sync/service/sync_user_settings_impl.cc b/components/sync/service/sync_user_settings_impl.cc
-index 2cc72205ef6538f2c183cb215a5fbb4113ba6eed..0ac8ca32914dc6e1213c1680279cee2035e5afbe 100644
+index 9751d6122d107d61cd1b94bb2e35765688e751aa..998b9b8d8f6d0375bd4d73d94c2babd344633b7a 100644
 --- a/components/sync/service/sync_user_settings_impl.cc
 +++ b/components/sync/service/sync_user_settings_impl.cc
-@@ -394,6 +394,7 @@ DataTypeSet SyncUserSettingsImpl::GetPreferredDataTypes() const {
+@@ -404,6 +404,7 @@ DataTypeSet SyncUserSettingsImpl::GetPreferredDataTypes() const {
    if (prefs_->IsLocalSyncEnabled()) {
      types.RetainAll(LocalSyncSupportedTypes());
    }

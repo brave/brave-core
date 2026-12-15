@@ -49,6 +49,7 @@
 <translation id="2200626478572277092">לניגון מדיה בדף אינטרנט לפעמים יש צורך ב-Widevine. זהו תוסף של Google שנטען משרתי Google, ש-Brave לא יכול לבדוק. עליך להסכים לתנאי השימוש של גוגל.</translation>
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>או שנו מאוחר יותר ב-<ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">מידע נוסף אודות Widevine</translation>
+<translation id="3318169548229684688">להוריד מודל לזיהוי דיבור (<ph name="DOWNLOAD_SIZE"/>) כדי לעבד דיבור במכשיר הזה</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/>מבקש מכם</translation>
 <translation id="3218385319396786393">ההפעלה האוטומטית נחסמה בדף זה</translation>
 <translation id="4988333904713528597">הרשו תמיד הפעלה אוטומטית ל-<ph name="HOST"/></translation>
@@ -90,6 +91,9 @@
 <translation id="2638041073279639246">פתח קישור בחלון פרטי ב-Tor</translation>
 <translation id="3425600262621021599">פתח קישור בחלון פרטי ב-Tor</translation>
 <translation id="474217410105706308">השתק כרטיסייה</translation>
+<translation id="9157697743260533322">הגדרת העדכונים האוטומטיים עבור כל המשתמשים נכשלה (שגיאת הפעלה בבדיקה המקדימה: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">הגדרת העדכונים האוטומטיים עבור כל המשתמשים נכשלה (שגיאת ביצוע בבדיקה המקדימה: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">פרטי השגיאה:</translation>
 <translation id="2804710924397009224">הסתר את סמלון Brave Rewards</translation>
 <translation id="5029193871181468990">הסתרת סמל Brave Rewards</translation>
 <translation id="2808103541110899519">הסתרת האייקון של Brave Wallet</translation>
@@ -414,6 +418,8 @@
 <translation id="3718176486689879621">קונטיינרים הם כרטיסיות דפדפן מקודדות בצבע המבודדות את נתוני הגלישה שלכם, כגון עוגיות, מטמון ואחסון אתרים להקשרים נפרדים. <ph name="BEGIN_LINK"/>מידע נוסף<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">הפעל קונטיינרים</translation>
 <translation id="4858772568604670131">השתמש תמיד בסמל מוקטן עבור מכלים</translation>
+<translation id="2150010384574112029">פתיחת כרטיסיות חדשות ב</translation>
+<translation id="6240821072888636753">שאל בכל פעם</translation>
 <translation id="7773735778926921278">הוספת קונטיינר חדש</translation>
 <translation id="8900907990448657776">עריכת קונטיינר</translation>
 <translation id="7900511996284443779">מחיקת קונטיינר</translation>
@@ -609,6 +615,8 @@
 <translation id="3540231253392253941">השתמש בשירותי Google לצורך שליחת הודעות פוש</translation>
 <translation id="2224032129673914306">חיפוש היסטוריה סמנטי</translation>
 <translation id="6045998903985162478">אינדוקס של דפים שאתה מבקר בהם כדי שתוכל למצוא אותם בקלות בהיסטוריה, בכרטיסיות פתוחות וב-Leo.</translation>
+<translation id="3962946446120925966">זיהוי דיבור במכשיר</translation>
+<translation id="6408242130028978631">הורד מודל לזיהוי דיבור (<ph name="DOWNLOAD_SIZE"/>) כדי שאתרים יוכלו לעבד דיבור במכשיר זה. כבה אפשרות זו כדי להסיר את המודל.</translation>
 <translation id="5813105074916486721">שמירת היסטוריה מקומית</translation>
 <translation id="5671611745062206644">למשך כמה זמן Brave שומר את היסטוריית הגלישה שלך באופן מקומי</translation>
 <translation id="7184510058087008090">יום 1</translation>
@@ -622,7 +630,7 @@
 <translation id="933652931229970927">שלחו דוחות באופן אוטומטי</translation>
 <translation id="8868426106596092089">עזור לשפר את יציבות המוצר של Brave על ידי שליחת דוחות אבחון אוטומטית כאשר הדפדפן Brave קורס או קופא</translation>
 <translation id="4891600875049212418">עברו ל-Off-The-Record בעת ביקור באתרים רגישים</translation>
-<translation id="1022603984240541480">הצג התראת כוונון הגדרות פרטיות באתרים תואמים</translation>
+<translation id="377654578483958889">הצג התראת כוונון הגדרות פרטיות באתרים תואמים</translation>
 <translation id="3528176629974273019">מאפשר ל-Brave להציע (ולהתאים) הגדרות פרטיות ספציפיות לאתר באופן אוטומטי.</translation>
 <translation id="2740687181110647855">כלי כוונון הגדרות פרטיות</translation>
 <translation id="509873765238158442">חסימת Microsoft Recall</translation>
@@ -790,8 +798,6 @@
 <translation id="811745063252080651">פתרו את ה-CAPTCHA כדי לבקש גשר.</translation>
 <translation id="6936835573742749135">לא ניתן לבקש CAPTCHA. נסה שוב מאוחר יותר.</translation>
 <translation id="2653659639078652383">שלח</translation>
-<translation id="1294350054292274934">פתור כתובות .onion רק בחלונות Tor</translation>
-<translation id="4745128937437681681">שירותי Onion לא יהיו זמינים מחוץ לחלונות Tor</translation>
 <translation id="6305528566126073902">השתמש/י ברכיב ניהול זכויות דיגיטלית (DRM) Widevine כדי לצפות בסרטון מוגן ובתכנים אחרים בדפדפן</translation>
 <translation id="1314131187310290315">הרחבות V2 Manifest</translation>
 <translation id="2488433650767270565">ההרחבות הבאות של Manifest V2 יוסרו מחנות האינטרנט של Chrome, אך עדיין נתמכות ב-Brave. החלף כדי להוריד ולהתקין, או כדי להסיר את ההתקנה.</translation>
@@ -813,7 +819,6 @@
 <translation id="6942354363301686374">הרחבות (ללא גיבוי)</translation>
 <translation id="702381242110464396">הרחבות (החלפה של ארנק Brave)</translation>
 <translation id="4718664830805652430">ברירת המחדל של מטבע הבסיס</translation>
-<translation id="7992507032049865603">ברירת המחדל של מטבע קריפטו בסיסי</translation>
 <translation id="3044369626313583722">הצג כפתור ארנק אמיץ</translation>
 <translation id="7568430944629653319">אפשר גילוי NFT</translation>
 <translation id="970496996377628529">הוסף אוטומטית NFTs שבבעלותך לארנק באמצעות ממשקי API של צד שלישי.</translation>
@@ -1018,4 +1023,9 @@
 <translation id="6578040791557152233">העלאת תמונת פרופיל מותאמת אישית</translation>
 <translation id="9222124079546967592">הסרת תמונת פרופיל מותאמת אישית</translation>
 <translation id="6058660912941570282">Brave לא יכול להשתמש בקובץ הזה. בחרו תמונה אחרת ונסו שוב.</translation>
+<translation id="378611282717571199">ההתאמות הטובות ביותר עבור "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4785998536350006000">מחפש את "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4445964943162061557">זוהי תכונה ניסיונית ולא תמיד תניב תוצאות מדויקות.</translation>
+<translation id="1755255740225670707">ההתאמה הטובה ביותר</translation>
+<translation id="8445477278091207244">ההתאמות הטובות ביותר</translation>
 </translationbundle>

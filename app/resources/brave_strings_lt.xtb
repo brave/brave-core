@@ -22,7 +22,7 @@ Kai kurios funkcijos gali būti nepasiekiamos ir nuostatų pakeitimai nebus išs
 <translation id="8541922081612557424">Apie „Brave“</translation>
 <translation id="987734326276404793">Gaukite kainų stebėjimo įspėjimus naudodami „Brave“ telefone</translation>
 <translation id="1203500561924088507">Dėkojame už diegimą. Turite iš naujo paleisti naršyklę, prieš naudodami „<ph name="BUNDLE_NAME"/>“.</translation>
-<translation id="1213674046343558619">Laukia <ph name="IMPORTANT_UPDATE"/>. Kad naršytumėte saugiai, „Brave“ bus atnaujinta, kai kitą kartą nebūsite aktyvūs <ph name="IDLE_DURATION"/></translation>
+<translation id="1208896746806402915">Nauja piktograma, tas pats spartusis klavišas: spustelėkite, kad naršydami galėtumėte užduoti klausimų naudodami Paiešką šoniniame skydelyje.</translation>
 <translation id="1232234696885483911">Kai atidarysite vaizdų paiešką, puslapio pavadinimas, URL ir turinys, įskaitant PDF failus, bus automatiškai siunčiami į serverį. <ph name="LEARN_MORE"/></translation>
 <translation id="1934377710648094656">Prisijungus galima naudoti slaptažodžius ir daugiau iš „Brave“ paskyros „Brave“ įrenginyje. Jei norite tai pakeisti, eikite į skiltį „Jūsų paskyra sistemoje „Brave“.</translation>
 <translation id="583633806828413086">Rodyti „Gemini“ naršyklėje „Brave“ kompiuterio „Mac“ meniu juostoje</translation>
@@ -32,6 +32,7 @@ Kai kurios funkcijos gali būti nepasiekiamos ir nuostatų pakeitimai nebus išs
 <translation id="3256289531845594061">Prisijungdami prie „Brave“ paslaugų, pvz., „Gmail“ ar „YouTube“, naudodami <ph name="USER_EMAIL"/>, galite automatiškai prisijungti prie „Brave“ naudodami tą pačią paskyrą</translation>
 <translation id="8508169558526580571">Gaukite „Brave“ telefone</translation>
 <translation id="1290883685122687410">Sąrankos klaida: <ph name="METAINSTALLER_EXIT_CODE"/>. <ph name="WINDOWS_ERROR"/></translation>
+<translation id="9058840494101020071">Yra nauja įrankių juostos mygtuko „Paieška naršyklėje „Brave“ piktograma. Spustelėkite, kad naršydami galėtumėte užduoti klausimų naudodami Paiešką naršyklėje „Brave“.</translation>
 <translation id="4798342026247191171">Nustatykite naują „Brave“ profilį</translation>
 <translation id="4291722755910963157">Išbandyti naudojant „Gemini“ naršyklėje „Brave“</translation>
 <translation id="878572309106296578">„Brave“ reikalinga „Bluetooth“ prieiga, kad galėtų naršyti 
@@ -52,11 +53,13 @@ Kai kurios funkcijos gali būti nepasiekiamos ir nuostatų pakeitimai nebus išs
 <translation id="721261350616678948">Prisijungti prie „Brave“</translation>
 <translation id="1547469039832541117">Baigiama paryškinta užduotis.</translation>
 <translation id="51545890371361355">Prisegti „Brave“</translation>
+<translation id="1572572333538561328">Iš naujo atidaryti Paieškos DI režimą</translation>
 <translation id="6570689355868013775">„Brave“ saugos įrankiai</translation>
 <translation id="1902837727299679178">„Brave“ nori ištrinti jūsų Slaptažodžių tvarkyklės duomenis. Įveskite „Windows“ slaptažodį, kad tai leistumėte.</translation>
 <translation id="1655849915812740665">Išnaudokite visas „Brave“ galimybes, naudodami „Brave“ programą telefone</translation>
 <translation id="4449148723378534338">Peržiūrėkite pagrindinius privatumo ir saugos valdiklius naršyklėje „Brave“</translation>
 <translation id="1640672724030957280">Atsisiunčiama...</translation>
+<translation id="1648201623125974721">Nauja piktograma, tas pats spartusis klavišas: spustelėkite, kad naršydami galėtumėte užduoti klausimų naudodami kontekstines užduotis.</translation>
 <translation id="1665602916345474427">Prisijungta kaip <ph name="USER_NAME"/>, <ph name="USER_EMAIL"/>, narystė. Atidaryti paskyros meniu</translation>
 <translation id="509363484780540563">Galite naudoti „Brave“ bet kada spustelėję nuorodas pranešimuose, dokumentuose ir kitose programose. Ji taip pat bus prisegta prie užduočių juostos.</translation>
 <translation id="1709772298389099340">Suteikia „<ph name="BROWSER_NAME"/>“ aukštesnio lygio privilegijas.</translation>
@@ -74,10 +77,13 @@ Kai kurios funkcijos gali būti nepasiekiamos ir nuostatų pakeitimai nebus išs
 <translation id="1838374766361614909">Išvalyti paiešką</translation>
 <translation id="3541642064306182066">Norėdami ištrinti naršymo duomenis tik iš šio įrenginio ir palikti juos „Brave“ paskyroje, <ph name="BEGIN_LINK"/>atsijunkite nuo „Brave“<ph name="END_LINK"/>.</translation>
 <translation id="5679816001365584346">Atsisiųskite „Brave“ į telefoną, kad galėtumėte atidaryti arba kurti naujas skirtukų grupes keliaudami.</translation>
+<translation id="1858576284142106424">Uždaryti Paieškos DI režimą</translation>
 <translation id="4559627161887338743">Galite tvarkyti „Brave“ paskyras, prie kurių prisijungiate. Jūsų „Brave“ paskyros naudojamos naršyklei „Brave“, „Play“ parduotuvei, „Gmail“ ir kt. Jei norite kam nors pridėti paskyrą, pvz., šeimos grupės nariui, pridėkite naują asmenį prie „<ph name="DEVICE_TYPE"/>“ įrenginio. <ph name="LINK_BEGIN"/>Sužinokite daugiau<ph name="LINK_END"/></translation>
 <translation id="1862852878885210965">Paieška naudojant vaizdų paiešką</translation>
 <translation id="2963742289915075304"><ph name="EXISTING_USER"/> jau prisijungė. Jei norite atskirti naršymą, prisijunkite prie „Brave“ savo profilyje kaip <ph name="USER_EMAIL_ADDRESS"/>. Be to, žymes ir kitus duomenis pasieksite <ph name="DEVICE"/>.</translation>
+<translation id="1880495786739455486">Galite iš naujo atidaryti Paiešką šoniniame skydelyje, kad naršydami galėtumėte užduoti klausimų</translation>
 <translation id="1880677175115548835">Pasirinkti tekstą</translation>
+<translation id="188102464690227119">Yra nauja įrankių juostos mygtuko „Paieška šoniniame skydelyje“ piktograma. Spustelėkite, kad naršydami galėtumėte užduoti klausimų naudodami Paiešką šoniniame skydelyje.</translation>
 <translation id="4528406859989804913">Prisijungiate su valdoma paskyra ir leidžiate jos administratoriui valdyti jūsų „Brave“ profilį. „Brave“ duomenys, pvz., programos, žymės, istorija, slaptažodžiai ir kiti nustatymai, bus visam laikui susieti su <ph name="USER_NAME"/>. Galėsite ištrinti šiuos duomenis naudodami „Brave“ paskyrų informacijos suvestinę, bet negalėsite susieti šių duomenų su kita paskyra. Galite pasirinktinai sukurti naują profilį, kad esami „Brave“ duomenys būtų saugomi atskirai. <ph name="LEARN_MORE"/></translation>
 <translation id="2207454583030080759">„Brave“ taupo akumuliatoriaus energiją, apribodama veiklą fone ir vaizdo efektus, pvz., tolygų slinkimą ir vaizdo įrašų kadrų dažnį. <ph name="BEGIN_LINK"/>Sužinokite daugiau apie Energijos taupymo priemonę<ph name="END_LINK"/></translation>
 <translation id="8643267611122541711">„Brave“ naujinimo priemonės paslauga</translation>
@@ -113,7 +119,9 @@ Kai kurios funkcijos gali būti nepasiekiamos ir nuostatų pakeitimai nebus išs
 <translation id="8745514854244955877">„Brave“ – prisijungimas prie tinklo – „<ph name="PAGE_TITLE"/>“</translation>
 <translation id="2190166659037789668">Naujinio patikros klaida: <ph name="UPDATE_CHECK_ERROR"/>.</translation>
 <translation id="2058539073923004395">Pašalinti paskyrą iš „Brave“</translation>
+<translation id="2176281696309337819">Uždaryti Paiešką naršyklėje „Brave“</translation>
 <translation id="4022045673362955204">Naudokitės geriausiais apsipirkimo įrankiais keliaudami su „Brave“ programa</translation>
+<translation id="2762169539198217373">Izoliuoti „Brave“ nuo kitų programų</translation>
 <translation id="5550942974310218641">Būkite saugesni keliaudami įjungę Sustiprintą saugų naršymą „iOS“ skirtoje „Brave“</translation>
 <translation id="6677253423995557759">Pavojinga svetainė. „Brave“ pašalino pranešimus.</translation>
 <translation id="2236949375853147973">Mano veikla</translation>
@@ -124,6 +132,7 @@ Kai kurios funkcijos gali būti nepasiekiamos ir nuostatų pakeitimai nebus išs
 <translation id="8984404842684436004">{NUM_TABS,plural, =1{„Brave“ rekomenduoja pristabdyti skirtuką, kuris lėtina naršyklę}one{„Brave“ rekomenduoja pristabdyti skirtukus, kurie lėtina naršyklę}few{„Brave“ rekomenduoja pristabdyti skirtukus, kurie lėtina naršyklę}many{„Brave“ rekomenduoja pristabdyti skirtukus, kurie lėtina naršyklę}other{„Brave“ rekomenduoja pristabdyti skirtukus, kurie lėtina naršyklę}}</translation>
 <translation id="2307973900865360088">Palikti doke</translation>
 <translation id="7810992039564280750">Tikrinami URL pagal nesaugių svetainių sąrašą, saugomą naršyklėje „Brave“. Jei svetainė bando pavogti slaptažodį ar atsisiuntėte žalingą failą, „Brave“ taip pat gali siųsti URL, įskaitant puslapio turinio dalis, Saugaus naršymo funkcijai.</translation>
+<translation id="2350411688004301551">Perjungti į „Gemini Enterprise“</translation>
 <translation id="2356070529366658676">Paklausti</translation>
 <translation id="2359808026110333948">Tęskite</translation>
 <translation id="6485997157403727556">Norint naudoti plėtinį „<ph name="EXTENSION_NAME"/>“, reikia prisijungti prie „Brave“</translation>
@@ -142,6 +151,7 @@ Kai kurios funkcijos gali būti nepasiekiamos ir nuostatų pakeitimai nebus išs
 <translation id="6078442581074612226">Naudojant „Brave“</translation>
 <translation id="2485422356828889247">Pašalinti</translation>
 <translation id="2513154137948333830">Būtina paleisti iš naujo: <ph name="INSTALL_SUCCESS"/></translation>
+<translation id="251329670120169391">jūsų organizacija</translation>
 <translation id="2542968102051442371">Pasirinkite tekstą naudodami vaizdų paiešką</translation>
 <translation id="70183448213529602">„Brave“ bando pakeisti esamus slaptažodžius. Įveskite „Windows“ slaptažodį, kad tai leistumėte.</translation>
 <translation id="7798069806040634998">„Brave“ reikia prieigos prie saugyklos, kad būtų galima atsisiųsti failus</translation>
@@ -170,12 +180,14 @@ Kai kurios funkcijos gali būti nepasiekiamos ir nuostatų pakeitimai nebus išs
 <translation id="2799223571221894425">Paleisti iš naujo</translation>
 <translation id="5962774139606909656">Jūsų „Brave“</translation>
 <translation id="2816462166102338036">Ieškoti šiame vaizdo įraše naudojant vaizdų paiešką</translation>
+<translation id="372311051619420953">Įspėjimas: „Brave“ negali neleisti plėtiniams įrašyti naršymo istorijos. Jei norite neleisti šio plėtinio izoliuotu režimu, atšaukite šios parinkties pasirinkimą.</translation>
 <translation id="1992849613617207128">Atraskite produktus naudodami fotoaparatą, stebėkite kainų sumažėjimus ir kt. keliaudami su „Brave“ sistemoje „iOS“.</translation>
 <translation id="2841525013647267359">Versti iš</translation>
 <translation id="2846251086934905009">Diegimo klaida: diegimo programa neužbaigta. Diegimas nutrauktas.</translation>
 <translation id="777113543093865885">Pašalinti iš „Brave“...</translation>
 <translation id="5265419033369521352">Apsaugo jus naršyklėje „Brave“ ir gali būti naudojama apsaugai kitose „Brave“ programose pagerinti, kai esate prisijungę.</translation>
 <translation id="2885378588091291677">Užduočių tvarkytuvė</translation>
+<translation id="2898830646167954300">Perjungti atgal į nevaldomą „Gemini“ padėjėją</translation>
 <translation id="2176825726964012531">Apie &amp;„Brave“</translation>
 <translation id="2915996080311180594">Paleisti iš naujo vėliau</translation>
 <translation id="2481553173340651149">Duomenys užšifruoti naudojant slaptafrazę. Įveskite ją, kad galėtumėte naudoti ir išsaugoti „Brave“ duomenis „Brave“ paskyroje.</translation>
@@ -185,6 +197,7 @@ Kai kurios funkcijos gali būti nepasiekiamos ir nuostatų pakeitimai nebus išs
 <translation id="8208853227947884571">„Brave“ naujausios versijos</translation>
 <translation id="5122472867956731189">Jei svetainė bando pavogti slaptažodį ar atsisiuntėte žalingą failą, „Brave“ taip pat gali siųsti URL, įskaitant puslapio turinio dalis, Saugaus naršymo funkcijai</translation>
 <translation id="3963199983793987097">Jei norite būti saugesni internete naudodami vieno iš tėvų pasirinkimus, prisijunkite prie „Brave“</translation>
+<translation id="2899063771693709315">Apsaugo „Brave“ atmintį nuo kitų programų jūsų kompiuteryje.</translation>
 <translation id="3003694935412297923">Visos užduotys</translation>
 <translation id="7611046016537686219">{count,plural, =1{„Brave“ turi patvirtinti jūsų tapatybę, kad tam tikrus duomenis būtų galima išsaugoti „Brave“ paskyroje ir naudoti visuose jūsų įrenginiuose. Jei atsijungsite dabar, šie duomenys (1 elementas) bus ištrinti.}one{„Brave“ turi patvirtinti jūsų tapatybę, kad tam tikrus duomenis būtų galima išsaugoti „Brave“ paskyroje ir naudoti visuose jūsų įrenginiuose. Jei atsijungsite dabar, šie duomenys ({count} elementas) bus ištrinti.}few{„Brave“ turi patvirtinti jūsų tapatybę, kad tam tikrus duomenis būtų galima išsaugoti „Brave“ paskyroje ir naudoti visuose jūsų įrenginiuose. Jei atsijungsite dabar, šie duomenys ({count} elementai) bus ištrinti.}many{„Brave“ turi patvirtinti jūsų tapatybę, kad tam tikrus duomenis būtų galima išsaugoti „Brave“ paskyroje ir naudoti visuose jūsų įrenginiuose. Jei atsijungsite dabar, šie duomenys ({count} elemento) bus ištrinti.}other{„Brave“ turi patvirtinti jūsų tapatybę, kad tam tikrus duomenis būtų galima išsaugoti „Brave“ paskyroje ir naudoti visuose jūsų įrenginiuose. Jei atsijungsite dabar, šie duomenys ({count} elementų) bus ištrinti.}}</translation>
 <translation id="4202995875619419215">Atidarykite <ph name="URL"/> naujame „Brave“ skirtuke.</translation>
@@ -213,6 +226,7 @@ Kai kurios funkcijos gali būti nepasiekiamos ir nuostatų pakeitimai nebus išs
 <translation id="5949068186379578553">Jei norite bendrinti ekraną, sistemos nustatymuose leiskite įrašyti „Brave“ ekrano vaizdą</translation>
 <translation id="4805806622840861220">Iš naujo paleisti „Brave“</translation>
 <translation id="3161522574479303604">Visos kalbos</translation>
+<translation id="3183555099201190073">Pasiekite Paiešką iš bet kurio skirtuko</translation>
 <translation id="1742948938503172561">Tinkinkite naująjį „Brave“ profilį</translation>
 <translation id="2430807206104224491">Galite toliau kalbėti naudodami DI režimą neperjungdami skirtukų. Jei norite pradėti, prisijunkite prie „Brave“. Be to, slaptažodžius ir kitas funkcijas pasieksite visuose įrenginiuose.</translation>
 <translation id="4805865169608137960">Jei norite pašalinti „Brave“ paskyrą iš „Brave“, atsijunkite nuo „Brave“ puslapyje „Nustatymai“</translation>
@@ -222,10 +236,10 @@ Kai kurios funkcijos gali būti nepasiekiamos ir nuostatų pakeitimai nebus išs
 <ph name="USER_DATA_DIRECTORY"/></translation>
 <translation id="8414435293910785169">Keliaudami pasiimkite mėgstamiausius „Brave“ DI įrankius su savimi, naudodami „Brave“ sistemoje „iOS“.</translation>
 <translation id="7474458067542595245">Jei norite gauti plėtinius ir kt. iš <ph name="DEVICE"/>, prisijunkite prie „Brave“</translation>
+<translation id="5580012425135841547">{COUNT,plural, =1{Pasiekiamas naujas „Brave“ naujinys. Jis bus pritaikytas, kai paleisite „Brave“ iš naujo. Izoliuotas langas nebus atidarytas iš naujo.}one{Pasiekiamas naujas „Brave“ naujinys. Jis bus pritaikytas, kai paleisite „Brave“ iš naujo. # izoliuotas langas nebus atidarytas iš naujo.}few{Pasiekiamas naujas „Brave“ naujinys. Jis bus pritaikytas, kai paleisite „Brave“ iš naujo. # izoliuoti langai nebus atidaryti iš naujo.}many{Pasiekiamas naujas „Brave“ naujinys. Jis bus pritaikytas, kai paleisite „Brave“ iš naujo. # izoliuoto lango nebus atidaryta iš naujo.}other{Pasiekiamas naujas „Brave“ naujinys. Jis bus pritaikytas, kai paleisite „Brave“ iš naujo. # izoliuotų langų nebus atidaryta iš naujo.}}</translation>
 <translation id="3286538390144397061">Paleisti iš naujo dabar</translation>
 <translation id="2339258256897053758">Trūksta „Brave“ API raktų. Bus išjungtos kai kurios „Brave“ funkcijos.</translation>
 <translation id="8926637909431618259">Toliau vykdyti fonines programas, kai „Brave“ uždaroma</translation>
-<translation id="8245661393996028021">„Brave“ bus atnaujinta, kai būsite atsitraukę</translation>
 <translation id="518125528057094977">„Brave“ perspės jus prieš įkeliant bet kokią svetainę, kurioje naudojamas nesaugus ryšys</translation>
 <translation id="8652321858775514885">Būsite atjungti nuo daugelio svetainių, kai uždarysite visus „Brave“ langus, išskyrus „Brave“ paskyrą, jei esate prisijungę prie „Brave“. Jei norite, kad svetainės jus prisimintų, <ph name="SETTINGS_LINK"/>.</translation>
 <translation id="3352986031709923790">viršutinis dešinysis paieškos srities kampas: dešinė – <ph name="RIGHT"/> %, viršus – <ph name="TOP"/> %</translation>
@@ -234,7 +248,6 @@ Kai kurios funkcijos gali būti nepasiekiamos ir nuostatų pakeitimai nebus išs
 <translation id="2645435784669275700">„Brave“ OS</translation>
 <translation id="2297290224191497273">Perjungti į esamą „Brave“ profilį?</translation>
 <translation id="3412460710772753638">Slaptažodžių tvarkyklėje šiame įrenginyje</translation>
-<translation id="172368702860945706">Reikia atnaujinti „Brave“</translation>
 <translation id="5079573433701109938">Jei norite gauti žymes ir kt. iš <ph name="DEVICE"/>, prisijunkite prie „Brave“</translation>
 <translation id="3438772217992559640">Ieškoti šiame skirtuke naudojant vaizdų paiešką</translation>
 <translation id="2491221873705777076">Sustiprinto saugaus naršymo išplėtimas naudojant „Brave“ telefone</translation>
@@ -247,15 +260,16 @@ Kai kurios funkcijos gali būti nepasiekiamos ir nuostatų pakeitimai nebus išs
 <translation id="7624624622436403494">QR kodas, kuriuo galite atsisiųsti „Brave“ naršyklę mobiliuosiuose įrenginiuose</translation>
 <translation id="8478154085901340543">Priminimas: geriausios „Brave“ saugos funkcijos jūsų kišenėje</translation>
 <translation id="8981774130895723211">Jei norite bendrinti ekraną, sistemos nustatymuose leiskite įrašyti „Brave“ ekrano vaizdą.</translation>
-<translation id="2981961446160697133">Sustiprinta apsauga išjungia „JavaScript“ optimizavimą svetainėse, kurių „Brave“ neatpažįsta</translation>
 <translation id="3597003331831379823">Nepavyko vykdyti sąrankos su aukštesnio lygio privilegijomis. <ph name="METAINSTALLER_ERROR"/></translation>
 <translation id="4167284810587724062">Prisijungimas prie „Brave“</translation>
+<translation id="36205707939705218"><ph name="USER_NAME"/>, <ph name="EMAIL"/>. Narystė.</translation>
 <translation id="3066805437003400520">Šio asmens naršymo duomenys bus ištrinti iš šio įrenginio. Jei norite atkurti duomenis, prisijunkite prie „Brave“ kaip <ph name="USER_EMAIL"/>.</translation>
 <translation id="3667616615096815454">Nepavyko įdiegti, nes programa nežinoma serveriui.</translation>
 <translation id="1128485277465085828">Naudokite <ph name="BEGIN_LINK"/>savo slaptafrazę<ph name="END_LINK"/>, kad užšifruotumėte visus „Brave“ duomenis „Brave“ paskyroje. „Google Pay“ mokėjimo metodai ir adresai nebus šifruojami. Naršymo istorija iš „Brave“ nebus sinchronizuojama.</translation>
 <translation id="1807774211756215222">Atidaryti nuorodą naujame „Brave“ &amp;skirtuke</translation>
 <translation id="387105482057676379">Susiekite „Brave“ ir kitas „Brave“ paslaugas, kad būtų galima suasmeninti ir kitais tikslais</translation>
 <translation id="3729187154190517324">Išplėskite paiešką pridėdami kelis skirtukus, failus ir įrankius mygtuku „Pridėti skirtuką ir kt.“</translation>
+<translation id="3751920144677881410">Naudodami įrankių juostos mygtuką „Paieškos šoninis skydelis“ galite iš naujo atidaryti Paieškos šoninį skydelį, kad naršydami galėtumėte užduoti klausimų</translation>
 <translation id="3867175562099983425">Tvarkyti „Brave“ profilius</translation>
 <translation id="308146532933302843">Sužinokite, kodėl „Brave“ blokuoja kai kuriuos atsisiuntimus</translation>
 <translation id="2189149060536531804">„Brave“ praneš, jei reikės ką nors peržiūrėti</translation>
@@ -267,11 +281,13 @@ Kai kurios funkcijos gali būti nepasiekiamos ir nuostatų pakeitimai nebus išs
           **Pasiūlykite klausimų:** sugeneruokite tris–penkis mąstyti skatinančius klausimus, kuriuos naudotojas galėtų užduoti, kad geriau suprastų ekrano kopiją, sąrašą. Šie klausimai turi apimti bent vieną, kuris konkrečiai susijęs su vaizdiniu objektu, jo dizainu ar išdėstymu.</translation>
 <translation id="5381622442243174305">„<ph name="PAGE_TITLE"/>“ – „Brave“</translation>
 <translation id="2715414892112164725">Jei norite pasiekti žymes ir kitas funkcijas visuose įrenginiuose, prisijunkite prie „Brave“</translation>
+<translation id="6824107100463167457">{COUNT,plural, =1{Administratorius prašo paleisti „Brave“ iš naujo, kad būtų galima pritaikyti šį naujinį. Izoliuotas langas nebus atidarytas iš naujo.}one{Administratorius prašo paleisti „Brave“ iš naujo, kad būtų galima pritaikyti šį naujinį. # izoliuotas langas nebus atidarytas iš naujo.}few{Administratorius prašo paleisti „Brave“ iš naujo, kad būtų galima pritaikyti šį naujinį. # izoliuoti langai nebus atidaryti iš naujo.}many{Administratorius prašo paleisti „Brave“ iš naujo, kad būtų galima pritaikyti šį naujinį. # izoliuoto lango nebus atidaryta iš naujo.}other{Administratorius prašo paleisti „Brave“ iš naujo, kad būtų galima pritaikyti šį naujinį. # izoliuotų langų nebus atidaryta iš naujo.}}</translation>
 <translation id="3885770153807205175">Kalbos rinkiklis</translation>
 <translation id="6315734375101223238">Tinkinkite ir valdykite „Brave“. Reikia atkreipti dėmesį – spustelėkite ir peržiūrėkite išsamią informaciją.</translation>
 <translation id="7130675370997202556">Spustelėkite savo vardą, kad atidarytumėte „Brave“ ir pradėtumėte naršyti.</translation>
 <translation id="3892148308691398805">Kopijuoti tekstą</translation>
 <translation id="4920958997042285125">Naudotojas (<ph name="EXISTING_USER"/>) jau yra prisijungęs prie šio „Brave“ profilio. Kad naršytumėte atskirai, „Brave“ gali sukurti jums atskirą profilį.</translation>
+<translation id="3909954316701345612">Nauja piktograma, tas pats spartusis klavišas: spustelėkite, kad naršydami galėtumėte užduoti klausimų naudodami Paieškos skydelį.</translation>
 <translation id="3941890832296813527">Diegimo klaida: diegimo programos failo pavadinimas netinkamas arba nepalaikomas.</translation>
 <translation id="8090497651549769448">„Brave“ bando kopijuoti slaptažodžius. Įveskite „Windows“ slaptažodį, kad tai leistumėte.</translation>
 <translation id="794644331787250140">Jei norite pasiekti išsaugotą informaciją ir kt. visuose įrenginiuose, prisijunkite prie „Brave“</translation>
@@ -282,7 +298,7 @@ Kai kurios funkcijos gali būti nepasiekiamos ir nuostatų pakeitimai nebus išs
 <translation id="1486377520191913768">Kai vedate tekstą adreso juostoje ar paieškos laukelyje, „Brave“ siunčia tai, ką įvedate, organizacijos paieškai, DI ir tarpininko įrankiams, kad gautų pasiūlymų.</translation>
 <translation id="1311808042904310985">Apie &amp;„Brave for Testing“</translation>
 <translation id="1152920704813762236">Apie „Brave“ OS</translation>
-<translation id="8282895427217902177">Kai apsilankote svetainėje, „Brave“ siunčia klaidinančią URL dalį <ph name="BEGIN_LINK"/>„Brave“ saugaus naršymo funkcijai<ph name="END_LINK"/> per privatumo serverį, slepiantį jūsų IP adresą. Jei svetainė atlieka ką nors įtartino, siunčiami ir visi URL bei puslapio turinio dalys.</translation>
+<translation id="399788104667917863">Prisegti prie įrankių juostos</translation>
 <translation id="4016217212818346953">Būkite saugūs naudodami Slaptažodžių tvarkyklę</translation>
 <translation id="3703994572283698466">„Brave“ OS, kaip ir <ph name="BEGIN_LINK_LINUX_OSS"/>„Linux“ kūrimo aplinka<ph name="END_LINK_LINUX_OSS"/>, pasiekiama naudojant papildomą <ph name="BEGIN_LINK_CROS_OSS"/>atvirojo šaltinio programinę įrangą<ph name="END_LINK_CROS_OSS"/>.</translation>
 <translation id="4022972681110646219">Išversti ekrano turinį</translation>
@@ -291,11 +307,13 @@ Kai kurios funkcijos gali būti nepasiekiamos ir nuostatų pakeitimai nebus išs
 <translation id="6056473803837713617">Padėkite tobulinti „Brave“ pateikę ataskaitą apie <ph name="BEGIN_LINK"/>dabartinius nustatymus<ph name="END_LINK"/>.</translation>
 <translation id="4050175100176540509">Naujausios versijos programoje įdiegti svarbūs saugos patobulinimai ir pasiekiamos naujos funkcijos.</translation>
 <translation id="4055805654398742145">Slaptažodžių tvarkyklė</translation>
+<translation id="4062925381179797083">Yra nauja įrankių juostos mygtuko „Paieškos skydelis“ piktograma. Spustelėkite, kad naršydami galėtumėte užduoti klausimų naudodami Paieškos skydelį.</translation>
 <translation id="6217792792122501564">{COUNT,plural, =1{Organizacija automatiškai uždaro „Brave“, kai nenaudojama vieną minutę. Naršymo duomenys ištrinami. Tai gali būti istorija, automatinis pildymas ir atsisiuntimai.}one{Organizacija automatiškai uždaro „Brave“, kai nenaudojama # minutę. Naršymo duomenys ištrinami. Tai gali būti istorija, automatinis pildymas ir atsisiuntimai.}few{Organizacija automatiškai uždaro „Brave“, kai nenaudojama # minutes. Naršymo duomenys ištrinami. Tai gali būti istorija, automatinis pildymas ir atsisiuntimai.}many{Organizacija automatiškai uždaro „Brave“, kai nenaudojama # minutės. Naršymo duomenys ištrinami. Tai gali būti istorija, automatinis pildymas ir atsisiuntimai.}other{Organizacija automatiškai uždaro „Brave“, kai nenaudojama # minučių. Naršymo duomenys ištrinami. Tai gali būti istorija, automatinis pildymas ir atsisiuntimai.}}</translation>
 <translation id="5794951150713244901">Eiti į puslapį „Apie „Brave“</translation>
 <translation id="10925962326134232">Tinkinkite „Brave“ ir suteikite naršyklei naują išvaizdą</translation>
 <translation id="6596295505984504022">„C&amp;hromium“ tinkinimas</translation>
 <translation id="4148957013307229264">Diegiama...</translation>
+<translation id="5632953719793114085">Atnaujinkite „Brave“, kad užtikrintumėte saugą</translation>
 <translation id="4658486203392098459">„<ph name="PAGE_TITLE"/>“ – prisijungimas prie tinklo – „Brave“</translation>
 <translation id="305023898453185745"><ph name="EXISTING_USER"/> jau prisijungė. Jei norite atskirti naršymą, prisijunkite prie „Brave“ savo profilyje kaip <ph name="USER_EMAIL_ADDRESS"/>. Be to, skaitymo sąrašą ir kitus duomenis pasieksite visuose įrenginiuose.</translation>
 <translation id="2871190378186459992">Atraskite puikių „Brave“ programų, žaidimų, plėtinių ir temų.</translation>
@@ -304,9 +322,11 @@ Kai kurios funkcijos gali būti nepasiekiamos ir nuostatų pakeitimai nebus išs
 <translation id="4222932583846282852">Atšaukiama...</translation>
 <translation id="4224210481850767180">Diegimas atšauktas.</translation>
 <translation id="1853997773668795891">Susisieti „Brave“ duomenis su šia paskyra?</translation>
+<translation id="4250620086255466556">Paieškos skydelis</translation>
 <translation id="4732930052828648898">Įspėjama apie pavojingas svetaines, net ir apie tas, apie kurias anksčiau „Brave“ nežinojo, analizuojant daugiau duomenų iš svetainių, nei taikant įprastą apsaugą. Galite pasirinkti praleisti „Brave“ įspėjimus.</translation>
 <translation id="2201661640076600072">Atsijungti nuo „Brave“</translation>
 <translation id="3262506503470845422">Gaukite pagalbos dėl „Brave“</translation>
+<translation id="4275788652681621337">Uždaryti šoninį skydelį</translation>
 <translation id="4281844954008187215">Paslaugų teikimo sąlygos</translation>
 <translation id="7691786510374174420">Diegimas nepavyko dėl nežinomos klaidos. Jei šiuo metu veikia „Brave“, uždarykite ir pabandykite iš naujo.</translation>
 <translation id="6368144843345980623">Slaptažodžių eksportavimas iš „Brave“</translation>
@@ -338,6 +358,7 @@ Kai kurios funkcijos gali būti nepasiekiamos ir nuostatų pakeitimai nebus išs
 <translation id="4594305310729380060">Slaptažodžių tvarkyklei šiame įrenginyje</translation>
 <translation id="3349475100979552835">„Brave“ programos</translation>
 <translation id="4598116752460667024">Ieškokite bet kurio proceso iš sąrašo.</translation>
+<translation id="4602691126289526388">Naršydami galite lengvai užduoti klausimų naudodami Paiešką</translation>
 <translation id="4970880042055371251">„Brave“ OS versija</translation>
 <translation id="2182657378556811785">Beveik atnaujinta! Paleiskite „Brave“ iš naujo, kad būtų užbaigtas naujinimas.</translation>
 <translation id="6311668361877328515">Paspartina svetaines naudojant „Brave“ V8 variklį, bet daro „Brave“ šiek tiek mažiau atsparią atakoms</translation>
@@ -357,6 +378,7 @@ Kai kurios funkcijos gali būti nepasiekiamos ir nuostatų pakeitimai nebus išs
 <translation id="844451748565342664">Jei „Gemini“ naršyklėje „Brave“ atidarytas, kuriant naujus skirtukus šoninis skydelis lieka atidarytas</translation>
 <translation id="215320507915280336">Naudojamas tas pats rašybos tikrinimas kaip ir „Brave“ paieškoje. Tekstas, kurį įvedate naršyklėje, nusiunčiamas „Brave“. Šį veikimą visada galite pakeisti nustatymuose.</translation>
 <translation id="2899369907387169108">Naudoti „Brave“ be paskyros</translation>
+<translation id="4839733921943823254">Prisegti šaukinį</translation>
 <translation id="1912973375560256099">„Brave“ skirta taisyklė, pagal kurią leidžiamas mDNS srautas.</translation>
 <translation id="711601904575862069">Paleisti iš naujo atnaujinant „&amp;Brave“</translation>
 <translation id="4918086044614829423">Priimti</translation>
@@ -371,6 +393,7 @@ Kai kurios funkcijos gali būti nepasiekiamos ir nuostatų pakeitimai nebus išs
 <translation id="504699503110800016">Atidarykite perpildymo meniu</translation>
 <translation id="4877750182157975795">Pasiekite visus mėgstamiausius „Brave“ produktus naudodami „Brave“ įrenginyje „<ph name="DEVICE_TYPE"/>“</translation>
 <translation id="1204184037023366446">„Brave“ reikalingas leidimas stebėti jūsų rankas</translation>
+<translation id="4701039087188216885">Galite perjungti į „Gemini“ padėjėją, kuris iš pradžių buvo susietas su jūsų „Brave“ paskyra ir kurio netvarko „<ph name="DOMAIN"/>“. Atsakymai nebebus pagrįsti failais ar paslaugomis, kuriuos tvarko „<ph name="DOMAIN"/>“, o jūsų pokalbių istorija nebus perkelta. Jis gali būti netinkamas naudoti darbe. Norint perjungti, reikia iš naujo paleisti „Brave“.</translation>
 <translation id="5406591571925937375">Pastaruoju metu nesilankėte. „Brave“ pašalino <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/>, <ph name="PERMISSION_3"/>.</translation>
 <translation id="3576895950897485019">Prisijunkite prie „Brave“</translation>
 <translation id="5174969993834422967">Įprastai blokuojate pranešimus. Jei norite leisti šiai svetainei siųsti pranešimus, spustelėkite pranešimo piktogramą vietos juostos dešiniajame kampe.</translation>
@@ -379,9 +402,11 @@ Kai kurios funkcijos gali būti nepasiekiamos ir nuostatų pakeitimai nebus išs
 <translation id="758175943316138760">Tęskite ten, kur baigėte, naudodami „Brave“ sistemoje „iOS“.</translation>
 <translation id="6234515504547364178">Atsijungimas nuo „Brave“</translation>
 <translation id="5234764350956374838">Atsisakyti</translation>
+<translation id="6447244728789517423">Galite iš naujo atidaryti Paiešką naršyklėje „Brave“, kad naršydami galėtumėte užduoti klausimų</translation>
+<translation id="5251599664870628153">Yra nauja įrankių juostos mygtuko „Paieškos šoninis skydelis“ piktograma. Spustelėkite, kad naršydami galėtumėte užduoti klausimų naudodami Paieškos šoninį skydelį.</translation>
+<translation id="5254294706894496832">Galite prisegti Paieškos skydelį, kad naršydami galėtumėte užduoti klausimų</translation>
 <translation id="7690383309583926074">Gaukite „Brave“ programą, kad galėtumėte išsaugoti slaptažodžius keliaudami</translation>
 <translation id="8586264863973514035">Norėdami pritaikyti pakeitimus, paleiskite „Brave“ iš naujo</translation>
-<translation id="8127050479140582768">Jei norite siųsti šį skirtuką į kitą įrenginį, prisijunkite prie „Brave“ abiejuose įrenginiuose</translation>
 <translation id="5286907366254680517">Aptikta</translation>
 <translation id="7264453786974905915">Gauti „Brave“ programą</translation>
 <translation id="7230006500876504868">Paieška naudojant „Brave“</translation>
@@ -413,6 +438,7 @@ Kai kurios funkcijos gali būti nepasiekiamos ir nuostatų pakeitimai nebus išs
 <translation id="5524890928877629608">viršutinis kairysis paieškos srities kampas: kairė – <ph name="LEFT"/> %, viršus – <ph name="TOP"/> %</translation>
 <translation id="232381795826373334">Atidaryti PDF failus naudojant „Brave“</translation>
 <translation id="5536164441519929134">Klauskite<ph name="LINE_BREAK"/>apie šį skirtuką</translation>
+<translation id="1560453867484809413">Paieška naršyklėje „Brave“ prisegta prie įrankių juostos!</translation>
 <translation id="3940190010522469883">Siekiant užtikrinti saugą, „Brave“ išjungia „JavaScript“ optimizavimą, kai pirmą kartą apsilankote svetainėje.
 
 Jei šis puslapis neveikia taip, kaip tikimasi, pabandykite leisti naudoti optimizavimą.</translation>
@@ -420,15 +446,19 @@ Jei šis puslapis neveikia taip, kaip tikimasi, pabandykite leisti naudoti optim
 <translation id="2938507901464407819"><ph name="EXISTING_USER"/> jau prisijungė. Jei norite atskirti naršymą, prisijunkite prie „Brave“ savo profilyje kaip <ph name="USER_EMAIL_ADDRESS"/>. Be to, išsaugotą informaciją ir kitas funkcijas pasieksite iš <ph name="DEVICE"/>.</translation>
 <translation id="5579324208890605088">Paleisties klaida: diegimo programą paleiskite kaip įprastas naudotojas, o ne administratorius.</translation>
 <translation id="3588973534877826647">„Brave“ naudojimas pagal numatytuosius nustatymus ir jos prisegimas</translation>
+<translation id="3206111743734217439">{COUNT,plural, =1{Administratorius reikalauja paleisti „Brave“ iš naujo, kad būtų galima pritaikyti naujinį. Izoliuotas langas nebus atidarytas iš naujo.}one{Administratorius reikalauja paleisti „Brave“ iš naujo, kad būtų galima pritaikyti naujinį. # izoliuotas langas nebus atidarytas iš naujo.}few{Administratorius reikalauja paleisti „Brave“ iš naujo, kad būtų galima pritaikyti naujinį. # izoliuoti langai nebus atidaryti iš naujo.}many{Administratorius reikalauja paleisti „Brave“ iš naujo, kad būtų galima pritaikyti naujinį. # izoliuoto lango nebus atidaryta iš naujo.}other{Administratorius reikalauja paleisti „Brave“ iš naujo, kad būtų galima pritaikyti naujinį. # izoliuotų langų nebus atidaryta iš naujo.}}</translation>
 <translation id="5596627076506792578">Daugiau parinkčių</translation>
 <translation id="5605834417512968703">Pasirinkite bet ką, ko norite ieškoti naudodami vaizdų paiešką, arba paspauskite „Escape“, kad išeitumėte iš vaizdų paieškos</translation>
+<translation id="1358293207214046774"><ph name="IMPORTANT_UPDATE"/> paruoštas. Galite paleisti iš naujo dabar arba nustatyti, kad „Brave“ būtų atnaujinta, kai kitą kartą ekranas liks įjungtas ir nenaudojamas <ph name="IDLE_DURATION"/>.</translation>
 <translation id="5618818588972826921">Pasirinkite bet kokį tekstą arba vaizdą, kad galėtumėte ieškoti naudodami vaizdų paiešką, arba paspauskite „Escape“, kad išeitumėte iš vaizdų paieškos</translation>
 <translation id="1026406809507858026">{0,plural, =0{Pasiekiamas „Brave“ naujinys}=1{Pasiekiamas „Brave“ naujinys}one{„Brave“ naujinys pasiekiamas # dieną}few{„Brave“ naujinys pasiekiamas # dienas}many{„Brave“ naujinys pasiekiamas # dienos}other{„Brave“ naujinys pasiekiamas # dienų}}</translation>
 <translation id="1023472437588692618">Visada ištrinti svetainių duomenis iš įrenginio uždarius „Brave“</translation>
 <translation id="5646769069113654257">Dabar iš naujo paleiskite „Brave“</translation>
+<translation id="5136537496897792028">Jei norite gauti būsimus „Brave“ naujinius, jums reikės 1809 ar naujesnės versijos „Windows 10“. Šiame kompiuteryje naudojama senesnės versijos „Windows 10“.</translation>
 <translation id="3117204675033805491">Brave LLC</translation>
 <translation id="2335583906071111058">Pateikti „Brave“ šia kalba</translation>
 <translation id="569897634095159764">Nepavyko prisijungti prie interneto. Reikalingas tarpinio serverio autentifikavimas.</translation>
+<translation id="5762954990778294910">Naudodami įrankių juostos mygtuką „Paieškos skydelis“ galite iš naujo atidaryti Paieškos skydelį, kad naršydami galėtumėte užduoti klausimų</translation>
 <translation id="1834213228893578875">„Brave“ atlaisvina atminties iš neaktyvių skirtukų. Taip aktyviems skirtukams ir kitoms programoms suteikiama daugiau kompiuterio išteklių ir „Brave“ veikia sparčiai. Neaktyvūs skirtukai automatiškai vėl tampa aktyvūs, kai grįžtate į juos. <ph name="BEGIN_LINK"/>Sužinokite daugiau apie Atminties taupymo priemonę<ph name="END_LINK"/></translation>
 <translation id="899523323751802352">Jei pamiršote slaptafrazę ar norite pakeisti šį nustatymą, <ph name="SETTINGS_LINK"/> „Brave“ duomenis paskyroje.</translation>
 <translation id="82926023981336111">Tinkinkite ir valdykite „Brave“. Nustatykite „Brave“ kaip numatytąją naršyklę.</translation>
@@ -437,23 +467,26 @@ Jei šis puslapis neveikia taip, kaip tikimasi, pabandykite leisti naudoti optim
 <translation id="95980832839683236">Paspartina svetaines naudojant „Brave“ V8 variklį, bet daro „Brave“ šiek tiek mažiau atsparią atakoms. Šis nustatymas išjungtas.</translation>
 <translation id="1224606669200461217">Jei norite naudoti ir išsaugoti „Brave“ duomenis „Brave“ paskyroje, atnaujinkite „Brave“</translation>
 <translation id="5824893331272123205">Nepavyko įkelti šio skydelio, bandykite dar kartą</translation>
+<translation id="696904231778323756">Atidaryti Paiešką naršyklėje „Brave“</translation>
+<translation id="5840880340010374616">Uždaryti Paieškos skydelį</translation>
 <translation id="7207456302801184289">Sveiki, tai „Brave“</translation>
-<translation id="4026807082142463673">Įjungiamos papildomos funkcijos, kad būtų užtikrinta patikimiausia „Brave“ apsauga</translation>
+<translation id="5862977913729030139">Paieškos DI režimas</translation>
 <translation id="5871205389137001634">Spustelėkite, kad išeitumėte iš vaizdų paieškos</translation>
 <translation id="8054200348483755053">„Brave“ aptiko kenkėjišką programą šiuose elementuose:</translation>
 <translation id="3955583201925082436">„Brave“ reguliariai tikrina, ar naršyklės nustatymai yra saugiausi. Pranešime, jei reikės ką nors peržiūrėti.</translation>
 <translation id="5895138241574237353">Paleisti iš naujo</translation>
 <translation id="5095041423280144434">„Gemini Enterprise“ naršyklėje „Brave“</translation>
+<translation id="240347841419137708">Kad galėtų teikti tokias funkcijas kaip apgavikiškos veiklos aptikimas, „Brave“ gali naudoti DI modelius, kurie veikia tiesiogiai jūsų įrenginyje. Kai tai išjungta, šios funkcijos gali neveikti. <ph name="BEGIN_LINK"/>Sužinokite daugiau apie DI įrenginyje<ph name="END_LINK"/></translation>
 <translation id="5903106910045431592">„<ph name="PAGE_TITLE"/>“ – prisijungimas prie tinklo</translation>
 <translation id="5924017743176219022">Prisijungiama prie interneto...</translation>
 <translation id="5941711191222866238">Sumažinti</translation>
 <translation id="5768962901674164501">Jei norite pasiekti šią žymę ir kt. visuose įrenginiuose, prisijunkite prie „Brave“</translation>
 <translation id="5101892358689285100">„Brave“ suasmeninimas</translation>
 <translation id="5960071705175224773">Nustatymus pakeitė nežinoma programa</translation>
-<translation id="5977420883993828287">Prisegta! Vėl naudokite kontekstines užduotis iš įrankių juostos</translation>
 <translation id="4357808717322635817">{COUNT,plural, =1{Organizacija automatiškai uždaro „Brave“, kai nenaudojama vieną minutę.}one{Organizacija automatiškai uždaro „Brave“, kai nenaudojama # minutę.}few{Organizacija automatiškai uždaro „Brave“, kai nenaudojama # minutes.}many{Organizacija automatiškai uždaro „Brave“, kai nenaudojama # minutės.}other{Organizacija automatiškai uždaro „Brave“, kai nenaudojama # minučių.}}</translation>
 <translation id="3598551856834560515">Atnaujinkite „Brave“, kad galėtumėte pradėti sinchronizuoti</translation>
 <translation id="5990360079535151574">Naudodami įrankių juostos mygtuką „Kontekstinės užduotys“ galite iš naujo atidaryti kontekstines užduotis, kad galėtumėte užduoti klausimų, kol naršote</translation>
+<translation id="5996342273201332056">Galite prisegti Paieškos šoninį skydelį, kad naršydami galėtumėte užduoti klausimų</translation>
 <translation id="6003112304606738118">Atsisiunčiama… Liko <ph name="HOURS"/> val.</translation>
 <translation id="6009821354356307391">Pateikti papildomą paieškos užklausą</translation>
 <translation id="6040143037577758943">Uždaryti</translation>
@@ -462,9 +495,12 @@ Jei šis puslapis neveikia taip, kaip tikimasi, pabandykite leisti naudoti optim
 <translation id="9071554113102421877">&amp;Atidaryti naudojant „Brave“</translation>
 <translation id="6069027071882229820">Kopijuoti kaip vaizdą</translation>
 <translation id="7861579472672677409">„<ph name="EXTENSION_NAME"/>“ pridėtas prie „Brave“</translation>
+<translation id="3284622809990846330">Naudodami įrankių juostos mygtuką „Paieška naršyklėje „Brave“ galite iš naujo atidaryti Paiešką naršyklėje „Brave“, kad naršydami galėtumėte užduoti klausimų</translation>
+<translation id="6090632163254655665">Iš naujo atidaryti Paieškos šoninį skydelį</translation>
 <translation id="5849446944780602366">Tinkinkite ir valdykite „Brave“. Pasiekiamas naujinys.</translation>
 <translation id="5711722515923392428">Įjungta • „Brave“ nepavyko patvirtinti, iš kur gaunamas šis plėtinys</translation>
 <translation id="6355366566986893068">Jūsų paskyra naršyklėje „Brave“</translation>
+<translation id="6114975763361458436">Uždaryti paiešką šoniniame skydelyje</translation>
 <translation id="7433698744896946664">Leisti plėtiniui rodyti prieigos užklausas „Brave“ įrankių juostoje</translation>
 <translation id="4168372721886011198">Failas „<ph name="FILE_NAME"/>“ pavojingas, todėl „Brave“ jį užblokavo.</translation>
 <translation id="991182453936521413">„Brave“ netrukus bus uždaryta ir ištrins duomenis</translation>
@@ -473,11 +509,14 @@ Jei šis puslapis neveikia taip, kaip tikimasi, pabandykite leisti naudoti optim
 <translation id="6165508094623778733">Sužinokite daugiau</translation>
 <translation id="5739368447874065758">Išvalyti „Brave“ duomenis paskyroje</translation>
 <translation id="6685697979743742605">Šis failas gali būti pavojingas<ph name="LINE_BREAK"/>„Brave“ gali patikrinti šį atsisiuntimą už jus, jei pateiksite slaptažodį. Informacija apie failą siunčiama „Brave“ saugaus naršymo paslaugai, bet failo turinys ir slaptažodis lieka įrenginyje.</translation>
+<translation id="644418935605751729">Paieška naršyklėje „Brave“</translation>
 <translation id="6182736845697986886">Įdiegti nepavyko dėl vidinės atnaujinimo serverio klaidos.</translation>
 <translation id="4368341489795135329">Įsitikinkite, kad esate prisijungę prie „Brave“ naudodami „<ph name="TARGET_DEVICE_NAME"/>“, ir bandykite siųsti iš naujo.</translation>
 <translation id="3044046743226566469">Ieškokite ir užduokite klausimų iš bet kur, net kai „Brave“ sumažinta. Leidžiama vykdyti „Brave“ fone.</translation>
+<translation id="6210269448287455102">Iš naujo atidaryti paiešką šoniniame skydelyje</translation>
 <translation id="8320964054148936490">Šiame kompiuteryje jau yra naujesnės versijos „Brave“. Jei programinė įranga neveikia, pašalinkite „Brave“ ir bandykite dar kartą.</translation>
 <translation id="3574823187131579180">{0,plural, =0{„Brave“ bus paleista iš naujo dabar}=1{„Brave“ bus paleista iš naujo po 1 sekundės}one{„Brave“ bus paleista iš naujo po # sekundės}few{„Brave“ bus paleista iš naujo po # sekundžių}many{„Brave“ bus paleista iš naujo po # sekundės}other{„Brave“ bus paleista iš naujo po # sekundžių}}</translation>
+<translation id="3425252093212812635">„Brave“ bus atnaujinta, kai ekranas nebus naudojamas</translation>
 <translation id="5980269616827212166">„Brave“ reikia prieigos prie saugyklos, kad būtų galima atsisiųsti failus</translation>
 <translation id="7651600795135059130">Tikrinami URL pagal nesaugių svetainių sąrašą, saugomą naršyklėje „Brave“</translation>
 <translation id="5019879183386042809">Padaryti „Brave“ numatytąja naršykle</translation>
@@ -503,7 +542,9 @@ Jei šis puslapis neveikia taip, kaip tikimasi, pabandykite leisti naudoti optim
 <translation id="6373767849825830651">„Brave“ – tai žiniatinklio naršyklė, kurią naudojant akimirksniu paleidžiami tinklalapiai ir programos. Ji greita, stabili ir lengvai naudojama. Saugiau naršykite žiniatinklį naudodami į „Brave“ integruotą apsaugą nuo kenkėjiškų programų ir sukčiavimo.</translation>
 <translation id="4091049150278654573">Kad užtikrintumėte, jog visada galėsite naudoti ir išsaugoti „Brave“ duomenis „Brave“ paskyroje, patvirtinkite savo tapatybę</translation>
 <translation id="2532326772258858491">„Brave“ veikia sparčiau, o „JavaScript“ naudojančios funkcijos turėtų veikti, kaip numatyta (rekomenduojama)</translation>
+<translation id="6434631832954028336">Iš naujo atidaryti Paieškos skydelį</translation>
 <translation id="6436260184216827876">Vaizdų paieška nepasiekiama. Bandykite dar kartą vėliau.</translation>
+<translation id="9035655917336817352">Nauja piktograma, tas pats spartusis klavišas: spustelėkite, kad naršydami galėtumėte užduoti klausimų naudodami Paiešką naršyklėje „Brave“.</translation>
 <translation id="2139300032719313227">„Brave“ OS paleidimas iš naujo</translation>
 <translation id="638302211119176182">„Brave“ iš anksto įkelia dar daugiau puslapių, kuriuose galite apsilankyti, kad jie būtų sparčiau įkeliami juose lankantis</translation>
 <translation id="7167975344637731051">Atsisiųskite „Brave“ į telefoną, kad galėtumėte stebėti kainas ir gauti įspėjimus, kai kaina sumažės bet kurioje svetainėje</translation>
@@ -515,6 +556,7 @@ Jei šis puslapis neveikia taip, kaip tikimasi, pabandykite leisti naudoti optim
 <translation id="648319183876919572">Sustiprinto saugaus naršymo funkcija padeda apsaugoti jus nuo pavojingų svetainių ir atsisiuntimų</translation>
 <translation id="5590013613412457132">Pašalinti „Brave“</translation>
 <translation id="7185585387858242335">Spartieji klavišai atidaromi naršyklėje „Brave“</translation>
+<translation id="6534946732446042463">Galite iš naujo atidaryti Paieškos šoninį skydelį, kad naršydami galėtumėte užduoti klausimų</translation>
 <translation id="3617744907966785605">Organizacija uždaro „Brave“, kai ji nenaudojama <ph name="TIMEOUT_DURATION"/>. Naršymo duomenys ištrinti. Tai gali būti istorija, automatinis pildymas ir atsisiuntimai.</translation>
 <translation id="8646609321956191980">Kiekviename profilyje saugoma atskira „Brave“ informacija, pvz., žymės, istorija, slaptažodžiai ir kt.</translation>
 <translation id="6556755379298048869">Ieškokite naudodami spartųjį klavišą.</translation>
@@ -542,10 +584,13 @@ Kai kurios funkcijos gali būti nepasiekiamos. Nurodykite kitą profilio katalog
 <translation id="1505112054322049777">Jei norite naudoti suasmeninimo ir kitas funkcijas, įtraukite „Brave“ į Žiniatinklio ir programų veiklą bei susietas „Brave“ paslaugas</translation>
 <translation id="6666624454809779082">„Brave“ jau įdiegta visiems kompiuterio naudotojams.</translation>
 <translation id="5848830584656405219">Jei norite pasiekti žymes ir kitas funkcijas visuose įrenginiuose, prisijunkite prie „Brave“. Ši žymė bus išsaugota jūsų „Brave“ paskyroje, kai prisijungsite.</translation>
+<translation id="674891594898436429">Uždaryti aktyvią paiešką šiame skirtuke</translation>
 <translation id="4020203987234748583">Paspartina svetaines naudojant „Brave“ V8 variklį, bet daro „Brave“ šiek tiek mažiau atsparią atakoms. Šis nustatymas įjungtas.</translation>
 <translation id="3848421741245997269">{count,plural, =1{Kai kurie „Brave“ duomenys dar neišsaugoti „Brave“ paskyroje. Pabandykite palaukti kelias minutes prieš atsijungdami. Jei atsijungsite dabar, šie duomenys (1 elementas) bus ištrinti.}one{Kai kurie „Brave“ duomenys dar neišsaugoti „Brave“ paskyroje. Pabandykite palaukti kelias minutes prieš atsijungdami. Jei atsijungsite dabar, šie duomenys ({count} elementas) bus ištrinti.}few{Kai kurie „Brave“ duomenys dar neišsaugoti „Brave“ paskyroje. Pabandykite palaukti kelias minutes prieš atsijungdami. Jei atsijungsite dabar, šie duomenys ({count} elementai) bus ištrinti.}many{Kai kurie „Brave“ duomenys dar neišsaugoti „Brave“ paskyroje. Pabandykite palaukti kelias minutes prieš atsijungdami. Jei atsijungsite dabar, šie duomenys ({count} elemento) bus ištrinti.}other{Kai kurie „Brave“ duomenys dar neišsaugoti „Brave“ paskyroje. Pabandykite palaukti kelias minutes prieš atsijungdami. Jei atsijungsite dabar, šie duomenys ({count} elementų) bus ištrinti.}}</translation>
 <translation id="3136039682492230890">„Brave“ rekomenduoja nuskaityti šį failą, nes jis gali būti pavojingas.</translation>
 <translation id="1547295885616600893">„Brave“ OS pasiekiama naudojant papildomą <ph name="BEGIN_LINK_CROS_OSS"/>atvirojo šaltinio programinę įrangą<ph name="END_LINK_CROS_OSS"/>.</translation>
+<translation id="6804256634866838775">Uždaryti aktyvią paiešką</translation>
+<translation id="6818170431027022139"><ph name="USER_NAME_OR_EMAIL"/>. Narystė.</translation>
 <translation id="6831043979455480757">Vertėjas</translation>
 <translation id="8211837073776713955">„Brave“ praneš, jei slaptažodžiai bus pažeisti</translation>
 <translation id="684888714667046800">Nepavyksta prisijungti prie interneto. Jei naudojate užkardą, įsitikinkite, kad „<ph name="PRODUCT_EXE_NAME"/>“ yra leidžiamųjų sąraše.</translation>
@@ -570,6 +615,7 @@ Kai kurios funkcijos gali būti nepasiekiamos. Nurodykite kitą profilio katalog
             • iš naujo nustatyti „Brave“ spartieji klavišai.
             <ph name="LINE_BREAKS"/>
             Tai neturės įtakos žymėms, istorijai ir išsaugotiems slaptažodžiams.</translation>
+<translation id="6930607614725241390">Paieška šoniniame skydelyje</translation>
 <translation id="5529781826378237601">Pasiekėte „Brave“ žymių apribojimą (<ph name="BOOKMARK_LIMIT"/>), todėl kai kurios žymės dar neišsaugotos „Brave“ paskyroje.
 
 Naujų žymių negalima išsaugoti paskyroje, kol ištrinsite kai kurias žymes. Jei atsijungsite dabar, neišsaugotos žymės bus ištrintos.</translation>
@@ -578,8 +624,10 @@ Naujų žymių negalima išsaugoti paskyroje, kol ištrinsite kai kurias žymes.
 <translation id="6643520655691573653">Įveskite slaptafrazę, kad galėtumėte naudoti ir išsaugoti „Brave“ duomenis paskyroje <ph name="ACCOUNT_EMAIL"/></translation>
 <translation id="7011190694940573312">Įdiegti nepavyko, nes ši operacinės sistemos versija nepalaikoma.</translation>
 <translation id="7024536598735240744">Išpakavimo klaida: <ph name="UNPACK_ERROR"/>.</translation>
+<translation id="7752947075250444128">{COUNT,plural, =1{Naudojant Papildomą apsaugą reikia paleisti „Brave“ iš naujo, kad būtų galima pritaikyti naujinį. Izoliuotas langas nebus atidarytas iš naujo.}one{Naudojant Papildomą apsaugą reikia paleisti „Brave“ iš naujo, kad būtų galima pritaikyti naujinį. # izoliuotas langas nebus atidarytas iš naujo.}few{Naudojant Papildomą apsaugą reikia paleisti „Brave“ iš naujo, kad būtų galima pritaikyti naujinį. # izoliuoti langai nebus atidaryti iš naujo.}many{Naudojant Papildomą apsaugą reikia paleisti „Brave“ iš naujo, kad būtų galima pritaikyti naujinį. # izoliuoto lango nebus atidaryta iš naujo.}other{Naudojant Papildomą apsaugą reikia paleisti „Brave“ iš naujo, kad būtų galima pritaikyti naujinį. # izoliuotų langų nebus atidaryta iš naujo.}}</translation>
 <translation id="280382502853897110">Suasmeninkite „Brave“</translation>
 <translation id="7047386856539490735">Ar šie rezultatai naudingi?</translation>
+<translation id="7056949952597412593">Naudodami įrankių juostos mygtuką „Paieška šoniniame skydelyje“ galite iš naujo atidaryti Paiešką šoniniame skydelyje, kad naršydami galėtumėte užduoti klausimų</translation>
 <translation id="1705567146636171298">Atnaujinti „Brave“</translation>
 <translation id="5499063270485366718">Jei nebus naudingo vaizdo aprašo, „Brave“ bandys jums jį pateikti. Kad būtų galima kurti aprašus, vaizdai siunčiami į sistemą „Brave“.</translation>
 <translation id="1196733835766994012">Pasinaudokite DI galia naudodami „Brave“ programą įrenginyje „<ph name="DEVICE_TYPE"/>“</translation>
@@ -593,6 +641,7 @@ Naujų žymių negalima išsaugoti paskyroje, kol ištrinsite kai kurias žymes.
 <translation id="5020151688261063547">Klauskite bet ko, kad ir kur būtumėte, naudodami „Gemini“ naršyklėje „Brave“</translation>
 <translation id="3625983487600668413">Palikite „Brave“ doke, kad bet kada galėtumėte greitai ją pasiekti</translation>
 <translation id="5755581833598928580">Naudokite „Brave“ bet kada spustelėję nuorodas pranešimuose, dokumentuose ir kitose programose</translation>
+<translation id="2503604114553969437">„Brave“ paieška naršyklėje „Brave“</translation>
 <translation id="7216228761061470870">Kai naudojate vaizdų paiešką staliniame kompiuteryje, puslapio pavadinimas, URL ir turinys, įskaitant PDF failus, siunčiami į serverį</translation>
 <translation id="5516268345616100622">Užduočių tvarkytuvė – „Brave“</translation>
 <translation id="4366259698872849085">Klauskite apie turinį ne „Brave“, pvz., kitas programas ar failus</translation>
@@ -630,10 +679,14 @@ Naujų žymių negalima išsaugoti paskyroje, kol ištrinsite kai kurias žymes.
 <translation id="2619516027171717873">Negalima įdiegti tos pačios „Brave“ versijos, kuri šiuo metu paleista. Uždarykite „Brave“ ir bandykite dar kartą.</translation>
 <translation id="6607863494375614497">Priminimas: geriausios „Brave“ funkcijos jūsų kišenėje</translation>
 <translation id="5337027666828618338">Svetainės tikriausiai veiks kaip numatyta. Būsite atjungti nuo daugelio svetainių, kai uždarysite visus „Brave“ langus, išskyrus „Brave“ paskyrą, jei esate prisijungę prie „Brave“.</translation>
+<translation id="7527373353833064142">Galite iš naujo atidaryti Paieškos skydelį, kad naršydami galėtumėte užduoti klausimų</translation>
 <translation id="3186363903915641692">{0,plural, =1{„Brave“ bus paleista iš naujo po 1 minutės}one{„Brave“ bus paleista iš naujo po # minutės}few{„Brave“ bus paleista iš naujo po # minučių}many{„Brave“ bus paleista iš naujo po # minutės}other{„Brave“ bus paleista iš naujo po # minučių}}</translation>
 <translation id="552342471964912391">Kad apsaugotumėte duomenis, leiskite „Brave“ pašalinti svetainių, kuriose pastaruoju metu nesilankėte, leidimus.</translation>
+<translation id="8534284064495617696">Iš naujo atidaryti Paiešką naršyklėje „Brave“</translation>
 <translation id="3826701455067637694">Paleiskite „Brave“ automatiškai, kad galėtumėte iš karto pradėti naršyti.</translation>
 <translation id="7583399374488819119">„<ph name="COMPANY_NAME"/>“ diegimo programa</translation>
+<translation id="7583487342282700781">Nauja piktograma, tas pats spartusis klavišas: spustelėkite, kad naršydami galėtumėte užduoti klausimų naudodami Paieškos šoninį skydelį.</translation>
+<translation id="7603292664535326725">Pavyko! Dabar naršydami galite lengvai užduoti klausimų naudodami Paieškos šoninį skydelį</translation>
 <translation id="3293668930608086049">„Brave“ naudoja jūsų fotoaparatą ir mikrofoną.</translation>
 <translation id="2827121003398607864">„Brave“ dabar dar tobulesnė</translation>
 <translation id="3071313329776323836">Dabar „Brave“ pasiekiama daugiau funkcijų</translation>
@@ -666,14 +719,18 @@ Naujų žymių negalima išsaugoti paskyroje, kol ištrinsite kai kurias žymes.
 <translation id="5545136190679883344">Jei pamiršote slaptafrazę ar norite pakeisti šį nustatymą, <ph name="BEGIN_LINK"/>ištrinkite „Brave“ duomenis paskyroje<ph name="END_LINK"/></translation>
 <translation id="9044562649276955255">Greitai atidaryti „Gemini“ naršyklėje „Brave“, kai tik jo prireikia</translation>
 <translation id="5687542525349822727">„Brave“ nustatymas kaip numatytosios naršyklės</translation>
+<translation id="789179266956577884">Paieškos šoninis skydelis</translation>
 <translation id="6396151137840491551">„Brave“ automatiškai naujovina nesaugius ryšius į HTTPS, kai tai įmanoma</translation>
 <translation id="2925193881330501265">Buvote prisijungę prie „Brave“ kaip <ph name="USER_EMAIL_ADDRESS"/>. Prisijungdami vėl naudokite tą pačią paskyrą.</translation>
 <translation id="3744141798014187630"><ph name="EXISTING_USER"/> jau prisijungė. Jei norite atskirti naršymą, prisijunkite prie „Brave“ savo profilyje kaip <ph name="USER_EMAIL_ADDRESS"/>. Be to, žymes ir kitas funkcijas pasieksite visuose įrenginiuose.</translation>
+<translation id="7947655529129620297">Galite prisegti Paiešką šoniniame skydelyje, kad naršydami galėtumėte užduoti klausimų</translation>
 <translation id="6915252145142862992">Tai yra antrinis „Brave“ diegimas, todėl ji negali būti nustatyta kaip numatytoji naršyklė.</translation>
 <translation id="7766756101194440006">Išnaudokite visas „Brave“ galimybes, naudodami „Brave“ programą įrenginyje „<ph name="DEVICE_TYPE"/>“</translation>
 <translation id="8004582292198964060">Naršyklė</translation>
+<translation id="8008233848513969696">Uždaryti Paieškos šoninį skydelį</translation>
 <translation id="8010081455002666927">Automatinis aptikimas</translation>
 <translation id="7685904775439037072">Kai „Brave“ galės pasiekti duomenis, svetainės taip pat galės prašyti suteikti leidimą juos pasiekti.</translation>
+<translation id="8014387184082426885">Pavyko! Dabar naršydami galite lengvai užduoti klausimų naudodami Paieškos skydelį</translation>
 <translation id="3230755314472063687">Prisekite „Brave“ prie užduočių juostos, kad bet kada galėtumėte greitai ją pasiekti</translation>
 <translation id="80471789339884597">Dėkojame už diegimą. Turite iš naujo paleisti visas naršykles, prieš naudodami „<ph name="BUNDLE_NAME"/>“.</translation>
 <translation id="8054112667659782652">Visada rodyti vaizdų paieškos šaukinį</translation>
@@ -689,6 +746,7 @@ Naujų žymių negalima išsaugoti paskyroje, kol ištrinsite kai kurias žymes.
 <translation id="4449306641116952869">„Brave“ suasmeninimas</translation>
 <translation id="5334309298019785904">„Brave“ OS nepavyko sinchronizuoti duomenų, nes jūsų domene sinchronizavimas nepasiekiamas.</translation>
 <translation id="813913629614996137">Inicijuojama...</translation>
+<translation id="7261206269142629538">Galite prisegti Paiešką naršyklėje „Brave“, kad naršydami galėtumėte užduoti klausimų</translation>
 <translation id="5775051495647233404">Atidarykite „Gemini“ naršyklėje „Brave“ naudodami sparčiuosius klavišus.</translation>
 <translation id="1081849497974110565">„Brave“ papildomos paslaugų teikimo sąlygos</translation>
 <translation id="9067428552314418522">Šis failas pavojingas, todėl „Brave“ jį užblokavo.</translation>
@@ -715,6 +773,7 @@ Naujų žymių negalima išsaugoti paskyroje, kol ištrinsite kai kurias žymes.
 <translation id="2569754604093464025">Jei norite gauti būsimus „Brave“ naujinius, jums reikės 10 ar naujesnės versijos „Windows“. Šiame kompiuteryje naudojama 8 versijos „Windows“.</translation>
 <translation id="8362914115861174987">Versti į</translation>
 <translation id="8367705492654390392">Klauskite ko nors</translation>
+<translation id="8121009781989288430">Autorių teisės „Brave LLC.“, <ph name="YEAR"/> m. Visos teisės saugomos.</translation>
 <translation id="7296197595428914424">Jei norite pasiekti slaptažodžius ir kitas funkcijas visuose įrenginiuose, prisijunkite prie „Brave“. Šis slaptažodis bus išsaugotas jūsų „Brave“ paskyroje, kai prisijungsite.</translation>
 <translation id="9098234372282930719">Tada turėsite iš naujo paleisti „Brave“.</translation>
 <translation id="1327729221471951979">„Brave“ rekomenduoja jį pašalinti. <ph name="BEGIN_LINK"/>Sužinokite daugiau apie palaikomus plėtinius<ph name="END_LINK"/></translation>
@@ -724,24 +783,23 @@ Naujų žymių negalima išsaugoti paskyroje, kol ištrinsite kai kurias žymes.
 <translation id="8438543370129609977">Kai naudojate vaizdų paiešką, puslapio pavadinimas, URL ir turinys, įskaitant PDF failus, siunčiami į serverį. <ph name="LEARN_MORE"/></translation>
 <translation id="2936579431423833666">Sužinokite daugiau apie paiešką naudojant vaizdų paiešką naršyklėje „Brave“</translation>
 <translation id="6914496861676471566">Diegimo programos archyvas sugadintas arba negalioja. Atsisiųskite „Brave“ dar kartą.</translation>
-<translation id="4378573854226202617">Kad būtų galima naudoti „Brave“, reikalinga 10 ar naujesnės versijos „Windows“.</translation>
 <translation id="6431861494713261006">Pasirenkama: padėkite tobulinti „Brave“ OS funkcijas ir našumą automatiškai siųsdami diagnostikos ir naudojimo duomenis sistemai „Brave“.</translation>
 <translation id="8691137711639873980">Jei norite naudoti ir išsaugoti „Brave“ duomenis „Brave“ paskyroje, patvirtinkite savo tapatybę</translation>
+<translation id="623223661468907392">Paleiskite „Brave“ iš naujo, kad perjungtumėte</translation>
 <translation id="3251012123600267109">Rodomi raginimai prisijungti prie „Brave“</translation>
 <translation id="2097604701283463988">„Brave“ versija yra pasenusi</translation>
 <translation id="6080203201796279095">Dėkojame, kad pasirinkote „Brave“ kaip numatytąją naršyklę!</translation>
 <translation id="871233388178581868">„Brave“ gali tikrinti jūsų slaptažodžius, kai juos išsaugote</translation>
 <translation id="8525579356836940628">Diegimas sustabdytas</translation>
 <translation id="909104880763805392">Turėkite slaptažodžius, skirtukus ir kt. su savimi keliaudami, naudodami „Brave“ programą įrenginyje „<ph name="DEVICE_TYPE"/>“</translation>
-<translation id="3667461919057407535">Gaukite įspėjimą, jei „Brave“ aptinka vieną iš jūsų slaptažodžių viešajame duomenų saugos pažeidime</translation>
 <translation id="8555465886620020932">Paslaugos klaida: <ph name="SERVICE_ERROR"/>.</translation>
 <translation id="7998982887712810347">Kai kurioms „Brave“ funkcijoms ir plėtiniams priskirti šaukiniai. Galite pasirinkti vėl juos įjungti.</translation>
 <translation id="8556420416730706394">Galite prisegti vaizdų paiešką, kad lengvai ją pasiektumėte; spustelėkite mygtuką „Prisegti“ šoninio skydelio viršuje</translation>
 <translation id="856656450041460113">Ieškoti kalbų sąrašo</translation>
 <translation id="839677568225616901">Kelios organizacijos tvarko „Brave“</translation>
-<translation id="8121009781989288430">Autorių teisės priklauso „Brave“ autoriams, <ph name="YEAR"/> m. Visos teisės saugomos.</translation>
 <translation id="3052349005266761501">Pristatoma „Brave“...</translation>
 <translation id="8624541899164515475">Nustatymai, atidaroma naujame skirtuke.</translation>
+<translation id="8647316383949836607">Pavyko! Dabar naršydami galite lengvai užduoti klausimų naudodami Paiešką šoniniame skydelyje</translation>
 <translation id="5128665650717824082">„Brave for Testing“ negali būti nustatyta kaip numatytoji naršyklė.</translation>
 <translation id="3053208669360972929">Ieškokite naudodami „Brave“ iš bet kur</translation>
 <translation id="2433912322225810055">Ji taip pat kontroliuoja, koks puslapis rodomas, kai paleidžiate „Brave“ arba ieškote „Omnibox“.</translation>
@@ -762,7 +820,10 @@ Naujų žymių negalima išsaugoti paskyroje, kol ištrinsite kai kurias žymes.
 <translation id="7289323009146924152">Pridėti „Brave“ profilį</translation>
 <translation id="2922281028449999368">„ChromeOS“ nepavyko išsaugoti „Brave“ duomenų „Brave“ paskyroje, nes prisijungiant įvyko klaida</translation>
 <translation id="1150745254876977823">Jūsų organizacija reikalauja prisijungti prie „Brave“</translation>
+<translation id="6845099034750798397">Kad būtų galima naudoti „Brave“, reikalinga 1809 ar naujesnės versijos „Windows 10“.</translation>
 <translation id="8285294305439559616">„Brave“ bando rodyti slaptažodžius. Įveskite „Windows“ slaptažodį, kad tai leistumėte.</translation>
+<translation id="8910309838319708610">Pavyko! Dabar naršydami galite lengvai užduoti klausimų, naudodami Paieškos DI režimą</translation>
+<translation id="3439207057732627225">Ši tvarkoma naršyklė gali naudoti „Gemini“ padėjėją, kurį darbui nustatė <ph name="DOMAIN"/>. Jis gali rasti informacijos ir pateikti atsakymų, pagrįstų organizacijos failais ir patvirtintomis paslaugomis. Nerekomenduojama jo naudoti su asmeniniu profiliu. Pokalbių istorija nebus perkelta. Norint perjungti, reikia iš naujo paleisti „Brave“.</translation>
 <translation id="4684884244620579559">„Brave“ nebėra numatytoji naršyklė. Padaryti „Brave“ numatytąja naršykle?</translation>
 <translation id="6389268239133412586">Nepavyko atnaujinti „Brave“</translation>
 <translation id="8944232836376404813">Atlikus šį veiksmą bus:
@@ -796,10 +857,12 @@ Naujų žymių negalima išsaugoti paskyroje, kol ištrinsite kai kurias žymes.
 <translation id="5190991181158966940">Jei norite gauti būsimus „Brave“ naujinius, jums reikės 10 ar naujesnės versijos „Windows“. Šiame kompiuteryje naudojama 8.1 versijos „Windows“.</translation>
 <translation id="7863882214613921971">Atidaryti nuorodą naujame „Brave“ &amp;skirtuke</translation>
 <translation id="911206726377975832">Ar ištrinti naršymo duomenis?</translation>
+<translation id="9118146721060781133">Įrankių juostos mygtukas „Kontekstinės užduotys“ turi naują piktogramą. Spustelėkite, kad naršydami galėtumėte užduoti klausimų naudodami kontekstines užduotis.</translation>
 <translation id="9134482777260927479">Pagalba atliekant namų darbus</translation>
 <translation id="9148058034647219655">Išeiti</translation>
 <translation id="2792073155252170448">Tęskite nuo ten, kur baigėte: „Brave“ gali atkurti skirtukus kiekvieną kartą, kai paleidžiate iš naujo. Jei norite tai įjungti, eikite į</translation>
 <translation id="2444257125841652328">Sistemos administratorius sukonfigūravo „Brave“ atidaryti alternatyvią naršyklę, kad būtų galima pasiekti <ph name="TARGET_URL_HOSTNAME"/>.</translation>
+<translation id="6263852462900944892">Pavyko! Dabar naršydami galite lengvai užduoti klausimų naudodami Paiešką naršyklėje „Brave“</translation>
 <translation id="7902365066753170041">Paleisti iš naujo atnaujinant „&amp;Brave“</translation>
 <translation id="3350544518197210895">„Brave“ (mDNS-In)</translation>
 <translation id="296137235951584143">Suasmeninkite „Brave“</translation>
@@ -826,13 +889,37 @@ Naujų žymių negalima išsaugoti paskyroje, kol ištrinsite kai kurias žymes.
 <translation id="1069969567644851798">Atidaryti nuorodą „Brave“ naršyklėje &amp;privačiame lange</translation>
 <translation id="6554952862405000915">Atidaryti nuorodą „Brave“ inko&amp;gnito lange</translation>
 <translation id="8274659559228306809">{COUNT,plural, =0{Pasiekiamas naujas „Brave“ naujinys. Jis bus pritaikytas, kai paleisite „Brave“ iš naujo.}=1{Pasiekiamas naujas „Brave“ naujinys. Jis bus pritaikytas, kai paleisite „Brave“ iš naujo. Inkognito langas nebus atidarytas iš naujo.}one{Pasiekiamas naujas „Brave“ naujinys. Jis bus pritaikytas, kai paleisite „Brave“ iš naujo. # inkognito langas nebus atidarytas iš naujo.}few{Pasiekiamas naujas „Brave“ naujinys. Jis bus pritaikytas, kai paleisite „Brave“ iš naujo. # inkognito langai nebus atidaryti iš naujo.}many{Pasiekiamas naujas „Brave“ naujinys. Jis bus pritaikytas, kai paleisite „Brave“ iš naujo. # inkognito lango nebus atidaryta iš naujo.}other{Pasiekiamas naujas „Brave“ naujinys. Jis bus pritaikytas, kai paleisite „Brave“ iš naujo. # inkognito langų nebus atidaryta iš naujo.}}</translation>
+<translation id="6563151024449490316">{COUNT, plural,
+          =1 {Pasiekiamas naujas „Brave“ naujinimas, kuris bus pritaikytas, kai iš naujo paleisite naršyklę. Šiuo metu atidarytas privatus arba izoliuotas langas. Iš naujo paleidus jis nebus atidarytas.}
+          one {Pasiekiamas naujas „Brave“ naujinimas, kuris bus pritaikytas, kai iš naujo paleisite naršyklę. Visuose profiliuose atidarytas # privatus ir izoliuotas langas. Iš naujo paleidus jie nebus atidaryti.}
+          few {Pasiekiamas naujas „Brave“ naujinimas, kuris bus pritaikytas, kai iš naujo paleisite naršyklę. Visuose profiliuose atidaryti # privatūs ir izoliuoti langai. Iš naujo paleidus jie nebus atidaryti.}
+          many {Pasiekiamas naujas „Brave“ naujinimas, kuris bus pritaikytas, kai iš naujo paleisite naršyklę. Visuose profiliuose atidaryta # privataus ir izoliuoto lango. Iš naujo paleidus jie nebus atidaryti.}
+          other {Pasiekiamas naujas „Brave“ naujinimas, kuris bus pritaikytas, kai iš naujo paleisite naršyklę. Visuose profiliuose atidaryta # privačių ir izoliuotų langų. Iš naujo paleidus jie nebus atidaryti.}}</translation>
 <translation id="7347727235538318126">Tai leis jums dalintis turiniu iš Brave su vietiniais įrenginiais, pvz., TV ar garsiakalbiu.</translation>
 <translation id="3829358914761176693">{COUNT,plural, =0{Administratorius prašo paleisti „Brave“ iš naujo, kad būtų galima pritaikyti šį naujinį}=1{Administratorius prašo paleisti „Brave“ iš naujo, kad būtų galima pritaikyti šį naujinį. Inkognito langas nebus atidarytas iš naujo.}one{Administratorius prašo paleisti „Brave“ iš naujo, kad būtų galima pritaikyti šį naujinį. # inkognito langas nebus atidarytas iš naujo.}few{Administratorius prašo paleisti „Brave“ iš naujo, kad būtų galima pritaikyti šį naujinį. # inkognito langai nebus atidaryti iš naujo.}many{Administratorius prašo paleisti „Brave“ iš naujo, kad būtų galima pritaikyti šį naujinį. # inkognito lango nebus atidaryta iš naujo.}other{Administratorius prašo paleisti „Brave“ iš naujo, kad būtų galima pritaikyti šį naujinį. # inkognito langų nebus atidaryta iš naujo.}}</translation>
+<translation id="309471904180192023">{COUNT, plural,
+              =1 {Jūsų administratorius prašo iš naujo paleisti „Brave“, kad būtų pritaikytas šis naujinimas. Šiuo metu atidarytas privatus arba izoliuotas langas. Iš naujo paleidus jis nebus atidarytas.}
+              one {Jūsų administratorius prašo iš naujo paleisti „Brave“, kad būtų pritaikytas šis naujinimas. Visuose profiliuose atidarytas # privatus ir izoliuotas langas. Iš naujo paleidus jie nebus atidaryti.}
+              few {Jūsų administratorius prašo iš naujo paleisti „Brave“, kad būtų pritaikytas šis naujinimas. Visuose profiliuose atidaryti # privatūs ir izoliuoti langai. Iš naujo paleidus jie nebus atidaryti.}
+              many {Jūsų administratorius prašo iš naujo paleisti „Brave“, kad būtų pritaikytas šis naujinimas. Visuose profiliuose atidaryta # privataus ir izoliuoto lango. Iš naujo paleidus jie nebus atidaryti.}
+              other {Jūsų administratorius prašo iš naujo paleisti „Brave“, kad būtų pritaikytas šis naujinimas. Visuose profiliuose atidaryta # privačių ir izoliuotų langų. Iš naujo paleidus jie nebus atidaryti.}}</translation>
 <translation id="552349673358711446">{COUNT,plural, =0{Administratorius reikalauja paleisti „Brave“ iš naujo, kad būtų galima pritaikyti naujinį}=1{Administratorius reikalauja paleisti „Brave“ iš naujo, kad būtų galima pritaikyti naujinį. Inkognito langas nebus atidarytas iš naujo.}one{Administratorius reikalauja paleisti „Brave“ iš naujo, kad būtų galima pritaikyti naujinį. # inkognito langas nebus atidarytas iš naujo.}few{Administratorius reikalauja paleisti „Brave“ iš naujo, kad būtų galima pritaikyti naujinį. # inkognito langai nebus atidaryti iš naujo.}many{Administratorius reikalauja paleisti „Brave“ iš naujo, kad būtų galima pritaikyti naujinį. # inkognito lango nebus atidaryta iš naujo.}other{Administratorius reikalauja paleisti „Brave“ iš naujo, kad būtų galima pritaikyti naujinį. # inkognito langų nebus atidaryta iš naujo.}}</translation>
+<translation id="2001710624712041556">{COUNT, plural,
+              =1 {Jūsų administratorius reikalauja iš naujo paleisti „Brave“, kad būtų pritaikytas naujinimas. Šiuo metu atidarytas privatus arba izoliuotas langas. Iš naujo paleidus jis nebus atidarytas.}
+              one {Jūsų administratorius reikalauja iš naujo paleisti „Brave“, kad būtų pritaikytas naujinimas. Visuose profiliuose atidarytas # privatus ir izoliuotas langas. Iš naujo paleidus jie nebus atidaryti.}
+              few {Jūsų administratorius reikalauja iš naujo paleisti „Brave“, kad būtų pritaikytas naujinimas. Visuose profiliuose atidaryti # privatūs ir izoliuoti langai. Iš naujo paleidus jie nebus atidaryti.}
+              many {Jūsų administratorius reikalauja iš naujo paleisti „Brave“, kad būtų pritaikytas naujinimas. Visuose profiliuose atidaryta # privataus ir izoliuoto lango. Iš naujo paleidus jie nebus atidaryti.}
+              other {Jūsų administratorius reikalauja iš naujo paleisti „Brave“, kad būtų pritaikytas naujinimas. Visuose profiliuose atidaryta # privačių ir izoliuotų langų. Iš naujo paleidus jie nebus atidaryti.}}</translation>
 <translation id="1400696845469684552">{COUNT, plural,
               =0 {Išplėstinė apsauga reikalauja, kad iš naujo paleistumėte "Brave", norėdami pritaikyti naujinį}
               =1 {Išplėstinė apsauga reikalauja, kad iš naujo paleistumėte "Brave", norėdami pritaikyti naujinį. Jūsų privatus langas neatsidaro iš naujo.}
               other {Advanced Protection reikalauja, kad iš naujo paleistumėte "Brave", norėdami pritaikyti atnaujinimą. Jūsų # Privatūs langai neatsidaro iš naujo.}}</translation>
+<translation id="497800257448479081">{COUNT, plural,
+              =1 {Išplėstinė apsauga reikalauja iš naujo paleisti „Brave“, kad būtų pritaikytas naujinimas. Šiuo metu atidarytas privatus arba izoliuotas langas. Iš naujo paleidus jis nebus atidarytas.}
+              one {Išplėstinė apsauga reikalauja iš naujo paleisti „Brave“, kad būtų pritaikytas naujinimas. Visuose profiliuose atidarytas # privatus ir izoliuotas langas. Iš naujo paleidus jie nebus atidaryti.}
+              few {Išplėstinė apsauga reikalauja iš naujo paleisti „Brave“, kad būtų pritaikytas naujinimas. Visuose profiliuose atidaryti # privatūs ir izoliuoti langai. Iš naujo paleidus jie nebus atidaryti.}
+              many {Išplėstinė apsauga reikalauja iš naujo paleisti „Brave“, kad būtų pritaikytas naujinimas. Visuose profiliuose atidaryta # privataus ir izoliuoto lango. Iš naujo paleidus jie nebus atidaryti.}
+              other {Išplėstinė apsauga reikalauja iš naujo paleisti „Brave“, kad būtų pritaikytas naujinimas. Visuose profiliuose atidaryta # privačių ir izoliuotų langų. Iš naujo paleidus jie nebus atidaryti.}}</translation>
 <translation id="5749154344207139683">Padėkite mums pagerinti būseną „Privatu“ dalyvaudami šioje 1 minutės trukmės apklausoje.</translation>
 <translation id="79269250264141507">Siekiant užtikrinti, kad gausite tinkamiausius pasiūlymus, užklausa, kurią įvedate adreso juostoje arba paieškos lauke, perduodama numatytajai paieškos sistemai. Ši funkcija išjungta naršant privačiuoju režimu.</translation>
 <translation id="2589970573128789862">„Brave“ inkognito</translation>

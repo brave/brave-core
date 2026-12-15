@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/chrome_browser_main_mac.mm b/chrome/browser/chrome_browser_main_mac.mm
-index b269f1610a55d31aa58beab694fa7cbb214b58d1..0f634bff8b2264b6bfe7ede6f69587f1b42430a1 100644
+index f36fd4cbb121f6d836ea134069af1d2c5c38887d..0af10db5525449e8fe77d88d544a1f0219359338 100644
 --- a/chrome/browser/chrome_browser_main_mac.mm
 +++ b/chrome/browser/chrome_browser_main_mac.mm
 @@ -101,6 +101,7 @@ void ChromeBrowserMainPartsMac::PreCreateMainMessageLoop() {

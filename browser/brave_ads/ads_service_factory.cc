@@ -94,7 +94,7 @@ AdsServiceFactory::AdsServiceFactory()
 
 AdsServiceFactory::~AdsServiceFactory() = default;
 
-std::unique_ptr<AdsTooltipsDelegateImpl>
+std::unique_ptr<AdsTooltipsDelegate>
 AdsServiceFactory::CreateAdsTooltipsDelegate() const {
 #if BUILDFLAG(IS_ANDROID)
   return nullptr;
@@ -163,6 +163,7 @@ AdsServiceFactory::BuildServiceInstanceForBrowserContext(
       std::make_unique<BatAdsServiceFactoryImpl>(),
       ApplicationStateMonitor::Create(), CreateShutdownMonitor(),
       CHECK_DEREF(g_brave_browser_process->resource_component()),
+      CHECK_DEREF(g_brave_browser_process->sponsored_content_service()),
       history_service,
 #if BUILDFLAG(ENABLE_BRAVE_REWARDS)
       rewards_service,

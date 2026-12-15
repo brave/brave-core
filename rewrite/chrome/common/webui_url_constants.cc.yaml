@@ -29,3 +29,18 @@ substitutions:
               kAdsInternalsHost,
               kNewTabTakeoverHost,
         \2
+
+  - description: |-
+      Include what the substitutions above use
+    add_include:
+      header:
+        - brave/components/constants/webui_url_constants.h
+        - brave/components/brave_wallet/common/buildflags/buildflags.h
+
+  - description: |-
+      Include what the substitutions above use in `ENABLE_BRAVE_WALLET` builds
+    add_after_includes:
+      code: |-
+        #if BUILDFLAG(ENABLE_BRAVE_WALLET)
+        #include "brave/components/brave_wallet/common/web_ui_constants.h"
+        #endif

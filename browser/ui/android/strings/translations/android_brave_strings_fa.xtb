@@ -80,6 +80,7 @@
 <translation id="8982438328166986164">پیشنهادهای وب‌سایت را بر اساس نشانک‌ها و سابقه مرور شما نمایش می‌دهد.</translation>
 <translation id="924029461438529367">نمایش پیشنهادهای جستجو</translation>
 <translation id="9148058034647219655">خروج</translation>
+<translation id="2139186145475833000">افزودن به صفحه اصلی</translation>
 <translation id="7534079972563542000">دامنه‌های توقف‌ناپذیر</translation>
 <translation id="6486983549008741930">فیلتر کردن محتوا</translation>
 <translation id="2398817776566547893">فیلترهای سفارشی را که باعث مسدودسازی ردیاب‌های مختص زبان و منطقه‌ای و مزاحمت‌ها می‌شود فعال کنید</translation>
@@ -223,6 +224,7 @@
 <translation id="6333347122924254968">نمایش نماد Brave Rewards در نوار نشانی</translation>
 <translation id="4393974575368329991">نوار ابزار پیمایش پایین</translation>
 <translation id="1834226716203076292">نمایش نوار پایین برای دسترسی سریع به خانه، نشانک‌ها و جستجو</translation>
+<translation id="4710427589850912983">نوار ابزار پایین</translation>
 <translation id="1422686363939271829">هنگامی که نوار نشانی سمت پایین انتخاب شده باشد، این تنظیمات غیرفعال می‌شود</translation>
 <translation id="6587448235155023666">دفعه بعدی که Brave را راه‌اندازی می‌کنید، تغییرات شما اجرایی می‌شوند.</translation>
 <translation id="8701563696941209024">اکنون مجدداً راه‌اندازی شود</translation>
@@ -233,10 +235,11 @@
 <translation id="7198716519700700181">مسدود کردن وقفه‌ها هنگام پخش جریان</translation>
 <translation id="7095369065154683007">در پروژهٔ کشف وب شرکت کنید تا به رشد نمایه و بهبود نتایج جستجو کمک کنید. <ph name="LEARN_MORE_START"/>اطلاعات بیشتر<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">نشان Brave</translation>
-<translation id="4767173360729868049">تصویر کمک برای رشد جستجوی Brave</translation>
-<translation id="8241918461631453498">تصویر مسدود کردن وقفه‌ها</translation>
-<translation id="8213310572767907663">تصویر بهتر کردن Brave</translation>
 <translation id="2427917529469438577">مسدود کردن وقفه‌های ناخوشایند در سایت‌های پخش‌دهندهٔ محبوب شما.</translation>
+<translation id="4449306641116952869">Brave را مال خودتان کنید</translation>
+<translation id="6277590914988156928">مرورگر را به دلخواه خود شخصی‌سازی کنید: تم، موقعیت نوار آدرس، میان‌برها و موارد بیشتر.</translation>
+<translation id="7180865173735832675">سفارشی کردن</translation>
+<translation id="4485415417734000333">استفاده از پیش‌فرض‌ها</translation>
 <translation id="7818938154803162778">حتماً، کمک خواهم کرد</translation>
 <translation id="5298784657468199167">ارسال گزارش‌های خرابی</translation>
 <translation id="6188781052835527980">اگر با از کار افتادن یا توقف مواجه شدید، گزارش‌های عیب‌یابی را ارسال کنید.</translation>
@@ -399,9 +402,10 @@
 <translation id="4546260624932151782">نمایش موارد دلخواه</translation>
 <translation id="5313967007315987356">افزودن سایت</translation>
 <translation id="1773147648972887693">نمایش اغلب بازدیدشده</translation>
+<translation id="7241895942170201367">برای جابه‌جایی بین موارد دلخواه و سایت‌هایی که اغلب بازدید می‌کنید، روی یک نماد فشار طولانی دهید</translation>
 <translation id="7134741506051403308">پنهان کردن ویجت</translation>
 <translation id="1247759249260562308">ویرایش مورد دلخواه</translation>
-<translation id="6387214885349500492">سنجاق کردن این مورد دلخواه</translation>
+<translation id="7461924472993315131">پین</translation>
 <translation id="7462178177755090262">صفحه‌ی آغازین</translation>
 <translation id="5365434987337264071">آخرین تب بازشده</translation>
 <translation id="6019856124237323989">{HOURS, plural, =1 {تب جدید پس از <ph name="HOURS_ONE"/> ساعت عدم فعالیت} other {تب جدید پس از <ph name="HOURS_MANY"/> ساعت عدم فعالیت}}</translation>
@@ -840,9 +844,6 @@
 <translation id="4305817255990598646">جابجایی</translation>
 <translation id="4804818685124855865">قطع اتصال</translation>
 <translation id="8009571545960303544">امضاء شما درخواست میشود</translation>
-<translation id="3484981968509595506">یک DApp در حال ارائه درخواست برای کلید رمزگذاری عمومی شما است</translation>
-<translation id="2300240008330189182"><ph name="URL"/> در حال درخواست کلید رمزگذاری عمومی کیف پول شما است. اگر با ارائه این کلید موافقت کنید، سایت می‌تواند پیام‌های رمزگذاری‌شده برای شما بنویسد.</translation>
-<translation id="3340247553212049934">تهیه کنید</translation>
 <translation id="1982257600591932657">نام شبکه</translation>
 <translation id="5052727830821470769">نشانی وب شبکه</translation>
 <translation id="4822132585477111396">آی دی زنجیره</translation>
@@ -850,9 +851,6 @@
 <translation id="7982789257301363584">شبکه</translation>
 <translation id="6936860995365507185">این کار به این شبکه اجازه می‌دهد تا در «کیف پول Brave» استفاده شود. <ph name="CLICK_START"/>بیشتر بدانید<ph name="CLICK_END"/></translation>
 <translation id="4717431746210146708">این سایت مجاز به افزودن شبکه شود؟</translation>
-<translation id="4857321293515555666">این DApp می‌خواهد برای تکمیل درخواست شما،‌ این پیام را بخواند.</translation>
-<translation id="714506544401754321">رمزگشایی پیام</translation>
-<translation id="5039804452771397117">اجازه دادن</translation>
 <translation id="3378339846292573874">افزودن توکن پیشنهادی</translation>
 <translation id="2322227405137827074">آیا می‌خواهید این توکن را وارد کنید؟</translation>
 <translation id="1324417023773393937">مرورگر Brave</translation>

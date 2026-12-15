@@ -23,8 +23,8 @@ When integrating Rust code into brave-core, keep the following points in mind:
 ### Updating vendored tool crates
 
 The `tools/crates/` directory vendors Rust CLI tools (`cargo-audit`,
-`wasm-bindgen-cli`, `wasm-opt`, `wasm-pack`). To update a single transitive
-dependency (e.g. for a security advisory) without re-vendoring everything:
+`wasm-bindgen-cli`, `wasm-opt`). To update a single transitive dependency (e.g.
+for a security advisory) without re-vendoring everything:
 
 ```sh
 pnpm run update_brave_tools_crates --update-crate=<name>@<version>

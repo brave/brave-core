@@ -47,7 +47,7 @@ class WindowClosingConfirmDialogView : public views::DialogDelegateView {
   bool ShouldShowCloseButton() const override;
   bool ShouldShowWindowTitle() const override;
 
-  bool close_window_ = true;
+  bool close_window_ = false;
   raw_ptr<BrowserWindowInterface> browser_ = nullptr;
   base::OnceCallback<void(bool)> response_callback_;
   raw_ptr<PrefService> prefs_ = nullptr;

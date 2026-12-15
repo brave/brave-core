@@ -11,9 +11,7 @@ std::unique_ptr<views::ImageView> TranslateBubbleView::CreateTranslateIcon() {
   return std::make_unique<views::ImageView>();
 }
 
-#define TranslateBubbleView TranslateBubbleView_ChromiumImpl
 #include <chrome/browser/ui/views/translate/translate_bubble_view.cc>
-#undef TranslateBubbleView
 
 BEGIN_METADATA(TranslateBubbleView)
 END_METADATA

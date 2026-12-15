@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">રીડિંગ લિસ્ટ</translation>
 <translation id="4590997608186539865">પ્લેલિસ્ટ</translation>
 <translation id="8027460023387054992">ચેટ સમરીઝર</translation>
-<translation id="8730621377337864115">થઈ ગયું</translation>
-<translation id="730042046912793465">આ છે</translation>
-<translation id="2055363275850890030">પ્રાઇવેટ વિન્ડો</translation>
-<translation id="9133213713928851646">Brave તમારા ખાનગી વિંડોમાં કરેલી ગતિવિધિઓને યાદ રાખતું નથી. તમે મુલાકાત લો તે સાઇટ્સ તમારા ઇતિહાસમાં દેખાશે નહીં, અને કૂકીઝ ઘૂંટશે જ્યારે તમે પૂર્ણ કરી લેશો. ખાનગી વિંડોમાં સંપૂર્ણપણે અનામી રહેવું શક્ય નથી.</translation>
-<translation id="5280085559200511517">Brave ક્યારેય યાદ રાખતું નથી કે તમે પ્રાઇવેટ વિંડોમાં શું કરો છો. તમે મુલાકાત લો છો તે સાઇટ્સ તમારા ઇતિહાસમાં દેખાશે નહીં. કૂકીઝ, ફોર્મ ડેટા અને સાઇટ ડેટા બધી ખુલ્લી પ્રાઇવેટ વિંડોઝ બંધ કર્યા પછી અદૃશ્ય થઈ જાય છે. નોંધ કરો કે તમારી પ્રવૃત્તિ હજી પણ તમારા ઇન્ટરનેટ સેવા પ્રદાતા, નિષ્ક્રિય નેટવર્ક નિરીક્ષકો અથવા તમારા નોકરીદાતા (જો તમે વર્ક મશીન અથવા નેટવર્કનો ઉપયોગ કરી રહ્યા છો) ને દેખાઈ શકે છે.</translation>
-<translation id="2517912602053665378">વધુ પ્રાઇવસી માટે, Tor સાથે પ્રાઇવેટ વિન્ડો ખોલો.</translation>
-<translation id="8759753423332885148">વધુ જાણો.</translation>
-<translation id="8611976753572844841">Tor કનેક્ટિવિટી સાથે ખાનગી વિંડો</translation>
-<translation id="1645589858096839236">Brave ખાનગી વિંડોમાં બ્રાઉઝિંગની ગતિવિધિઓ સ્ટોર કરતું નથી. Tor કનેક્ટિવિટી સાથે, વેબસાઇટ્સ માટે તમારું સાચું IP સરનામું જોવું અને નેટવર્ક નિરીક્ષકો માટે તમે કઈ સાઇટ્સ મુલાકાત લો છો તે જોવું વધુ મુશ્કેલ બને છે. જો તમારી વ્યક્તિગત સલામતી અનામી રહેવા પર આધાર રાખે છે, તો Tor Browser નો ઉપયોગ કરો.</translation>
-<translation id="7919374705736538787">ખાનગી રીતે શોધ કરો</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">ખાનગી શોંધી સાથે, Brave ખાનગી વિંડોમાં શોધ માટે DuckDuckGo નો ઉપયોગ કરશે. DuckDuckGo તમારા શોધ ઇતિહાસને ટ્રૅક નથી કરતું, તેથી તમે ખાનગી રીતે શોધ કરી શકો છો.</translation>
-<translation id="1925197199485958903">Tor સાથે ખાનગી વિંડોમાં, DuckDuckGo મૂળભૂત શોધ એન્જિન છે. Tor સાથે કેટલીક અન્ય લોકપ્રિય શોધ એન્જિનોનો ઉપયોગ કરવો મુશ્કેલ છે. DuckDuckGo તમારા શોધ ઇતિહાસને ટ્રૅક નથી કરતું; Tor સાથે, તે તમારા IP સરનામું પણ નહીં જાણે.</translation>
-<translation id="4371533307685765155">DuckDuckGo સાથે શોધો</translation>
-<translation id="548478195417408221">ખાનગી વિંડોને વધુ ખાનગી બનાવો</translation>
-<translation id="3294503279952534143">આ ખાનગી વિંડો વધુ ખાનગી છે</translation>
-<translation id="6126226144537295436">Tor કનેક્ટિવિટી સાથે</translation>
-<translation id="8541421872680304667">Tor તમારા બ્રાઉઝિંગને તમારી મંજિલે પહોંચતા પહેલા ઘણા Tor સર્વર્સ મારફતે રાઉટ કરીને, તમને મુલાકાત લેતા સાઇટ્સને તમારા IP સરનામાંને છુપાવે છે. Tor બ્રાઉઝિંગ ધીમા કરી શકે છે અને કદાચ કેટલીક સાઇટ્સ કાર્ય નથી કરવાની.</translation>
-<translation id="8897548669448660973">ખાલી ખાનગી વિંડો Brave તમારી ડિવાઇસ પર શું કરે છે તે બદલશે છે - તે અન્ય કોઈના વર્તનને બદલું નથી. Tor એવી સાઇટ્સ માટે તમારી IP સરનામું છુપાવે છે જેને તમે મુલાકાત લો છો અને તમારા ISP અથવા નોકરીદાતાને તે કઈ સાઇટ્સ મુલાકાત લે છે તે જોવા માટે થોડુંક વધુ મુશ્કેલ બનાવે છે, પણ અસંભવ નથી. Tor સાથે પ્રારંભ કરવા માટે મેનુમાંથી ખાનગી વિંડો ખોલો, અથવા [[key]] સાથે.</translation>
-<translation id="6975708438781948564">Brave માં Tor વિશે વધુ શીખો</translation>
-<translation id="4712050378540986986">Tor સ્થિતિ</translation>
-<translation id="1939334281379458295">Tor સફળતાપૂર્વક કનેક્ટ થયો</translation>
+<translation id="1493864413507930903">Tor કનેક્શન સ્થાપિત થયું</translation>
 <translation id="8030169304546394654">ડિસ્કનેક્ટ થયું</translation>
 <translation id="2701204441419443612">હજુ પણ કનેક્ટ થઇ રહ્યું છે...</translation>
 <translation id="8813986611396294203">Tor નેટવર્કમાં થોડું ધીમું ચાલે છે</translation>
 <translation id="2795840524629682765">Tor કનેક્ટ કરી શક્યું નથી</translation>
-<translation id="9102894004288640876">Tor જોડાઈ રહ્યું છે... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">કનેક્ટ થવામાં સમસ્યાઓ આવી રહી છે? <ph name="BEGIN_LINK"/>Tor સાથે ખાનગી વિંડો બંધ કરો<ph name="END_LINK"/> અને ફરીથી સેટિંગ્સમાં ચાલુ કરો.</translation>
+<translation id="5156472750652749040">Tor સેવા શરૂ થઈ રહી છે <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380"><ph name="BEGIN_LINK"/>Brave Settings<ph name="END_LINK"/> ખોલો, Tor સાથે ખાનગી વિંડો નિષ્ક્રિય કરો, પછી પુન: સક્રિય કરો.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>હજુ સુધી સમસ્યા છે?<ph name="END_BOLD"/> <ph name="BEGIN_BRIDGES_LINK"/>બ્રિજીસ<ph name="END_BRIDGES_LINK"/> નો ઉપયોગ કરવા પ્રયાસ કરો અથવા <ph name="BEGIN_SUPPORT_LINK"/>સપોર્ટ સાથે સંપર્ક કરો<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">સપોર્ટ સક્રિયાનું સંપર્ક કરો.</translation>
+<translation id="408336132633586393">પ્રાઇવેટ વિન્ડો</translation>
+<translation id="3536812033901548623">Tor વિન્ડો</translation>
+<translation id="4005777494997050678">માહિતી છુપાવો</translation>
+<translation id="6907033119777296762">માહિતી બતાવો</translation>
+<translation id="944340256927461196">તમારા ડિવાઇસ પર કોઈ પગેરું ન છોડો</translation>
+<translation id="2063044449012253966">તમે પ્રાઇવેટ વિન્ડો પર જે સાઇટની મુલાકાત લો છો તે તમારી હિસ્ટ્રીમાં નહીં દેખાય. તમામ પ્રાઇવેટ વિન્ડો બંધ કરવામાં આવે ત્યારે કૂકીઝ, ફોર્મ ડેટા અને સાઇટ ડેટા નાશ પામે છે.</translation>
+<translation id="7395764193745523646">બ્રાઉઝિંગ દ્રશ્યતા</translation>
+<translation id="8435098045013317895">નોંધ કરો કે—પ્રાઇવેટ વિન્ડોમાં પણ—તમારી બ્રાઉઝિંગ પ્રવૃત્તિ તમારા ISP, નેટવર્ક નિરીક્ષકો અથવા તમારા નિયોક્તાને હજી પણ દેખાય એમ બની શકે છે (જો તમે કાર્ય માટે આપવામાં આવેલ મશીન/નેટવર્કનો ઉપયોગ કરી રહ્યા હોવ).</translation>
+<translation id="809108739754887762">સુરક્ષા અને અનામીપણું</translation>
+<translation id="2517912602053665378">વધુ પ્રાઇવસી માટે, Tor સાથે પ્રાઇવેટ વિન્ડો ખોલો.</translation>
+<translation id="3084785415910541247">Tor વિન્ડોઝ વિશે</translation>
+<translation id="3834838357000243521">Tor કનેક્ટિવિટી સાથે, સાઇટ્સ માટે તમારું સાચું IP સરનામું જોવું અને નેટવર્ક નિરીક્ષકો માટે તમે કઈ સાઇટ્સની મુલાકાત લો છો તે જોવું વધુ મુશ્કેલ બને છે.</translation>
+<translation id="198090922595821447">જો તમારી વ્યક્તિગત સુરક્ષા અનામી રહેવા પર આધારિત હોય, તો Tor Browser નો ઉપયોગ કરો.</translation>
 <translation id="4272382368346338917">વૈકલ્પિક ફિલ્ટર્સ</translation>
 <translation id="8949292968394988358">ચેતવણી: ઘણી બધી ફિલ્ટર્સ ચાલુ કરવાથી કામગીરી કમજોર થશે</translation>
 <translation id="8686201964111147748">કુલ એડ્સ અને ટ્રેકર્સ બ્લોક થયા:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">આ એક એરર પેજ છે. તેને બ્રેક થયેલી સાઇટ તરીકે રિપોર્ટ કરી શકાતી નથી.</translation>
 <translation id="6367576083705149078">જો તમે સંપર્ક માહિતી પૂરી પાડો છો તો તે ભવિષ્યના રિપોર્ટ્સ માટે સંગ્રહિત થશે.</translation>
 <translation id="6806248680442980382">Brave ને બધી માટે સારી બનાવવામાં મદદ કરવા માટે આભાર. આ અહેવાલમાં અમારી સિસ્ટમને ઠીક કરવા માટે જરૂરી માહિતી જ શામેલ હશે.</translation>
+<translation id="8759753423332885148">વધુ જાણો.</translation>
 <translation id="8731661215617360873">એક વિકલ્પ પસંદ કરો</translation>
 <translation id="2805770823691782631">વધુ વિગતો</translation>
 <translation id="8447940165862889275">(વૈકલ્પિક)</translation>
@@ -350,6 +341,7 @@
 <translation id="3552003743293281224">ડિપોજિટ્સ</translation>
 <translation id="3866249974567520381">વર્ણન</translation>
 <translation id="8605272644314973683">Brave Rewards</translation>
+<translation id="8730621377337864115">થઈ ગયું</translation>
 <translation id="298067735430872465">જાહેરાતો દ્વારા કમાણી</translation>
 <translation id="1418534671788496616">ડિપોઝિટ ઇતિહાસ જુઓ</translation>
 <translation id="3412655388715513818">આ સાઇટને બેની</translation>
@@ -904,7 +896,7 @@
 <translation id="1939235910515558387">મિનિટોમાં Brave Wallet સાથે શરૂઆત કરો.</translation>
 <translation id="5844138175312846408">પહેલાથી જ વૉલેટ ધરાવો છો?</translation>
 <translation id="772643556080081594">મને એક વોચ-માત્ર વોલેટની જરૂર છે</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave અને Brave લોગો Brave Software, Inc. ની નોંધાયેલ ટ્રેડમાર્ક છે. અન્ય પ્રોડક્ટ નામ અને લોગો તેમના અનુરૂપ કંપનીઓના ટ્રેડમાર્ક હોઈ શકે છે. બધા હક આદરશત.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave અને Brave લોગો Brave Software, Inc. ની નોંધાયેલ ટ્રેડમાર્ક છે. અન્ય પ્રોડક્ટ નામ અને લોગો તેમના અનુરૂપ કંપનીઓના ટ્રેડમાર્ક હોઈ શકે છે. બધા હક આદરશત.</translation>
 <translation id="7501957181231305652">અથવા</translation>
 <translation id="375882617301124395">તમારા ક્રિપ્ટો વોલેટનો બેકઅપ લો</translation>
 <translation id="5024543173656851695">મને સમજાય છે કે જો હું મારી રીકવરી વર્ડ્સ ગુમાવું છું, તો હું મારા ક્રિપ્ટો વોલેટ ઍક્સેસ કરવા સમર્થ નથી.</translation>
@@ -947,6 +939,11 @@
 <translation id="4362717653795263052">પ્રાથમિક ક્રિપ્ટો એકાઉન્ટ્સ પુનર્સ્થાપિત કરો</translation>
 <translation id="3038077262567136741">તમારા Brave વૉલેટ ક્રિપ્ટોના એકાઉન્ટને પુનઃપ્રાપ્ત કરવા માટે તમારી રિકવરી ફ્રેઝ દાખલ કરો.</translation>
 <translation id="955918646509748368">ડિલવામાં આવેલી રિકવરી ફ્રેઝ અમાન્ય છે.</translation>
+<translation id="7496330898672236908">આ રિકવરી ફ્રેઝ તમારા વૉલેટ સાથે મેળ ખાતો નથી. ફ્રેઝ તપાસો અને ફરી પ્રયાસ કરો.</translation>
+<translation id="3798792138617904098">આયાત કરેલા એકાઉન્ટ્સ દૂર કરવા છે?</translation>
+<translation id="2960631345291747230">આયાત કરેલા એકાઉન્ટ્સનો તમારા રિકવરી ફ્રેઝ દ્વારા બેકઅપ લેવાયેલો નથી. તેમને Brave વૉલેટમાંથી દૂર કરવામાં આવશે, અને જો તમે તેમની પ્રાઇવેટ કીનો બેકઅપ લીધો ન હોય તો તમે તેમના ફંડ્સની ઍક્સેસ કાયમ માટે ગુમાવી શકો છો.</translation>
+<translation id="8898583604592472741">એકાઉન્ટ્સ દૂર કરો</translation>
+<translation id="1577629163207045190">પુષ્ટિ કરવા માટે "<ph name="CONFIRMATION_PHRASE"/>" ટાઇપ કરો.</translation>
 <translation id="8107437138787377150">ક્લિપબોર્ડમાંથી રિકવરી ફ્રેઝ પેસ્ટ કરો</translation>
 <translation id="4811736040444856406">રિકવરી ફ્રેઝ બતાવો</translation>
 <translation id="4359319875297001084">લેગસી Brave ક્રિપ્ટો વૉલેટ્સમાંથી આયાત કરીએ?</translation>
@@ -1047,6 +1044,8 @@
 <translation id="42126664696688958">નિકાસ</translation>
 <translation id="1366855498335432549">ડિપોઝિટ</translation>
 <translation id="3852653589653889099">એકાઉન્ટ છુપાવો</translation>
+<translation id="7894551779794125350">એકાઉન્ટ બતાવો</translation>
+<translation id="4905092798795191201">અનહાઇડ કરો</translation>
 <translation id="790104325876206743">એકાઉન્ટ સેટિંગ્સ</translation>
 <translation id="8856844353253421399">છેલ્લે અપડેટ કર્યું <ph name="TIME_AGO"/> પહેલાં</translation>
 <translation id="6322030314101903925">ઉપલબ્ધ એસેટ્સ નથી</translation>
@@ -1084,13 +1083,6 @@
 <translation id="3586931643579894722">વિગતો છુપાવો</translation>
 <translation id="7702907602086592255">ડોમેન</translation>
 <translation id="3586752056660754651">સાઇન</translation>
-<translation id="4217653732094303705">સજ્ઞોડિત એનક્રિપ્શન કી</translation>
-<translation id="3484981968509595506">એક DApp તમારી જાહેર એન્ક્રિપ્શન કીની વિનંતી કરી રહ્યું છે</translation>
-<translation id="2300240008330189182"><ph name="URL"/> તમારા વૉલેટની જાહેર એન્ક્રિપ્શન કીની વિનંતી કરી રહી છે. જો તમે આ કી પ્રદાન કરવા સંમત થાઓ, તો સાઇટ તમને એન્ક્રિપ્ટેડ મેસેજ મોકલી શકશે.</translation>
-<translation id="3340247553212049934">પ્રદાન કરો</translation>
-<translation id="1619778919922494944">આ DApp તમારા વિનંતી પૂર્ણ કરવા માટે આ સંદેશ વાંચવા માંગે છે</translation>
-<translation id="714506544401754321">મેસેજને ડીક્રિપ્ટ કરો</translation>
-<translation id="5039804452771397117">મંજૂરી આપો</translation>
 <translation id="9032898664193335413">તમે તમારા <ph name="TOKEN_SYMBOL"/> ખર્ચવા આ એપ્લિકેશનને મંજૂરી આપો છો?</translation>
 <translation id="854606191596163710">આ મંજૂરી આપે છે, <ph name="VALUE"/> અથવા ટ્રાન્ઝેક્શનને આપમેળે બનાવતાં વખતે આ એપલિકેશનને મંજૂરી આપશે.</translation>
 <translation id="8786100550345425552">પરવાનગીઓ સંપાદિત કરો</translation>
@@ -1299,6 +1291,12 @@
 <translation id="4642769870132666012">આગામી ટ્રાન્ઝેક્શન</translation>
 <translation id="6917555475950364314">પાછલું ટ્રાન્ઝેક્શન</translation>
 <translation id="5305367377612487857"><ph name="QUEUE_LENGTH"/> ટ્રાન્ઝેક્શન નકારો</translation>
+<translation id="4710049353908799000">બધા માટે મંજૂરી સેટ કરો</translation>
+<translation id="2796975414977418832">આનાથી નીચેનો સ્પેન્ડર આ કલેક્શનમાં તમારી માલિકીના દરેક NFT ટ્રાન્સફર કરી શકશે. તેમાં તમને પછીથી પ્રાપ્ત થતા કોઈપણ NFT પણ શામેલ છે.</translation>
+<translation id="1056898198331236512">ચેતવણી</translation>
+<translation id="5152736799984934236">શું આ સાઇટને તમારા બધા NFT નો ઍક્સેસ આપવો છે?</translation>
+<translation id="8574800409133185056">તમે <ph name="ADDRESS"/> ને આ વૉલેટમાંના દરેક NFT ટ્રાન્સફર કરવાની મંજૂરી આપવા જઈ રહ્યા છો, જેમાં તમને પછીથી પ્રાપ્ત થતા કોઈપણ NFT પણ શામેલ છે.</translation>
+<translation id="6303123556343351243">તેમ છતાં પુષ્ટિ કરો</translation>
 <translation id="4378475168089649292">બ્લોકચેન</translation>
 <translation id="1904295039023858291">ટોકન સ્ટાન્ડર્ડ</translation>
 <translation id="9033453977881595182">ટોકન ID</translation>
@@ -1739,7 +1737,6 @@
 <translation id="9136462955850040542">Solana (SPL) અને Ethereum (ERC-721) પર NFTs સાથે સુસંગત.</translation>
 <translation id="137671950541962857">સંગ્રહિત</translation>
 <translation id="8849001918648564819">ઊમેટમ</translation>
-<translation id="4905092798795191201">અનહાઇડ કરો</translation>
 <translation id="6167809958646114660">વૉલેટમાં બતાવશો નહીં</translation>
 <translation id="6948667383954749033">જંક તરીકે ચિહ્નિત કરો નહિ</translation>
 <translation id="5810047320613496595">જંક</translation>
@@ -1897,6 +1894,19 @@
 <translation id="1591562245178063882">આ મહિને</translation>
 <translation id="2781977263564899470">ભૌતિક કાર્ડ મેળવો</translation>
 <translation id="3388543273143324626">સ્ટોર્સ અને ATMsમાં ઉપયોગ કરો</translation>
+<translation id="1985213995572254005">કાર્ડ ચકાસો</translation>
+<translation id="2337014485668045971">તમે કાર્ડ નંબર જુઓ અથવા તમારા Brave રિવોર્ડ્સ કાર્ડથી ખર્ચ કરો તે પહેલાં, Brave એ પુષ્ટિ કરવાની જરૂર છે કે તે તમે જ છો. આમાં લગભગ 2 મિનિટ લાગે છે.</translation>
+<translation id="2132090614799678284">કાર્ડ જારી કરવા માટે જરૂરી</translation>
+<translation id="2354133342061642694">કોઈપણ ડેબિટ કાર્ડ જેવી જ ઓળખ તપાસ—જેથી ફક્ત તમે જ તમારા Brave રિવોર્ડ્સ બૅલેન્સમાંથી ખર્ચ કરી શકો.</translation>
+<translation id="2340304584696196212">ફોટો ID અને સેલ્ફી</translation>
+<translation id="7719863206024859058">થોડી વિગતો દાખલ કરો, તમારા પાસપોર્ટ અથવા લાઇસન્સનો ફોટો પાડો અને સેલ્ફી લો.</translation>
+<translation id="7244819353903542664">નવા ટૅબમાં ચાલુ રહે છે</translation>
+<translation id="3250021779826199434">ત્યાં પૂર્ણ કરો, પછી Brave Wallet ફરીથી ખોલો. મંજૂર થયેલ ચકાસણી આ કાર્ડ પર કાર્ડ નંબર અનલૉક કરે છે.</translation>
+<translation id="2605643000790781969">તમારું બ્રાઉઝર. તમારું વૉલેટ. તમારા પૈસા.</translation>
+<translation id="1926189282107219647">Brave Wallet તમારા કાર્ડ, ક્રિપ્ટો અને રિવોર્ડ્સને એક સાથે રાખે છે. તમારું Brave રિવોર્ડ્સ કાર્ડ જ્યાં પણ Mastercard સ્વીકારાય છે ત્યાં કામ કરે છે. સેલ્ફ-કસ્ટડી વૉલેટ Ethereum, EVM ચેઇન્સ, Solana, Filecoin, bitcoin અને વધુને સપોર્ટ કરે છે.</translation>
+<translation id="983684149370309991">નવા એકાઉન્ટ સાથે પ્રારંભ કરો</translation>
+<translation id="4607493634052853691">મિનિટોમાં Brave Wallet સેટ અપ કરો.</translation>
+<translation id="7030074826345647106">કોઈપણ વૉલેટમાંથી રિકવરી ફ્રેઝ ઇમ્પોર્ટ કરો.</translation>
 <translation id="3155170474926428993">Tor લોન્ચર</translation>
 <translation id="3745016858329272300">જાહેર માહિતી</translation>
 <translation id="4045404575593562245">Tor નિયંત્રણ ઇવેન્ટ્સ</translation>
@@ -2241,13 +2251,12 @@
 <translation id="3934503473603661122">હાય, હું Leo છું. હું Brave નો AI સહાયક છું. હું Grok 4.7 દ્વારા સંચાલિત છું, જે Amazon Bedrock પર xAI નું ફ્રન્ટિયર રીઝનિંગ મોડેલ છે. Grok 4.7 Brave ના સુરક્ષિત AWS ઢાંચા દ્વારા સેવા આપવામાં આવે છે.<ph name="LINK_BEFORE"/>વધુ જાણો<ph name="LINK_AFTER"/></translation>
 <translation id="8983215701788462580">હાય, હું Leo છું. હું Brave નો AI સહાયક છું. હું GPT Luna દ્વારા સંચાલિત છું, જે Amazon Bedrock પર OpenAI નું ઝડપી, લો-લેટન્સી મોડેલ છે. GPT Luna Brave ના સુરક્ષિત AWS ઢાંચા દ્વારા સેવા આપવામાં આવે છે.<ph name="LINK_BEFORE"/>વધુ જાણો<ph name="LINK_AFTER"/></translation>
 <translation id="5278969721580944810">હાય, હું લિયો છું. હું Brave નો AI સહાયક છું. હું GPT 5.6 Terra દ્વારા સંચાલિત છું, જે Amazon Bedrock Mantle પર OpenAI નું સંતુલિત પ્રોડક્શન મોડેલ છે. GPT 5.6 Terra Brave ના સુરક્ષિત AWS ઢાંચા દ્વારા સેવા આપવામાં આવે છે.<ph name="LINK_BEFORE"/>વધુ જાણો<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">હાય, હું લિયો છું. હું Brave નો AI સહાયક છું. હું Mistral Large દ્વારા સંચાલિત છું, જે Mistral દ્વારા શ્રેષ્ઠ કાર્યક્ષમતા અને વિવિધ ઉપયોગ માટે લાગુ પડતા મૉડેલ તરીકે વિકસાવવામાં આવ્યું છે. Brave ના પોતાના સુરક્ષિત ઢાંચા દ્વારા Mistral Large હોસ્ટ કરવામાં આવે છે.<ph name="LINK_BEFORE"/>વધુ જાણો<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">હાય, હું લિયો છું. હું Brave નો AI સહાયક છું. હું Claude Haiku દ્વારા સંચાલિત છું, જે Anthropic દ્વારા વાર્તાલાપ અને ટેક્સ્ટ પ્રક્રિયા કાર્યો માટે બનાવવામાં આવ્યું છે. Brave માં અમારાં પોતનાં સુરક્ષિત ઢાંચા દ્વારા Claude Haiku હોસ્ટ કરવામાં આવે છે.<ph name="LINK_BEFORE"/>વધુ જાણો<ph name="LINK_AFTER"/></translation>
 <translation id="5475035333915581972">હાય, હું લિયો છું. હું Brave નો AI સહાયક છું. હું Qwen 3.8 Flash Next દ્વારા સંચાલિત છું, જે Alibaba Cloud દ્વારા શ્રેષ્ઠ પ્રદર્શન અને વિવિધ ઉપયોગકેસ માટે બનાવવામાં આવ્યું છે. Qwen 3.8 Flash Next Brave ના પોતાના સુરક્ષિત ઢાંચા દ્વારા હોસ્ટ કરવામાં આવે છે.<ph name="LINK_BEFORE"/>વધુ જાણો<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">હાય, હું લિયો છું. હું Brave નો AI સહાયક છું. હું DeepSeek V3.2 દ્વારા સંચાલિત છું, જે DeepSeek દ્વારા ઉત્કૃષ્ટ પ્રદર્શન અને વિવિધ માળખાકીય ઉદ્દેશ્ય માટે બનાવવામાં આવ્યું છે. DeepSeek V3.2 Brave માં અમારાં પોતાના સુરક્ષિત ઢાંચા દ્વારા હોસ્ટ કરવામાં આવે છે.<ph name="LINK_BEFORE"/>વધુ જાણો<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">હાય, હું Leo છું. હું Brave નો AI સહાયક છું. હું GLM 5.3 દ્વારા સંચાલિત છું, જે Z.ai દ્વારા શ્રેષ્ઠ પ્રદર્શન અને વિવિધ ઉપયોગકેસ માટે બનાવવામાં આવેલું મોડેલ છે. GLM 5.3 અમારા પોતાના સુરક્ષિત ઇન્ફ્રાસ્ટ્રક્ચર દ્વારા Brave દ્વારા હોસ્ટ કરવામાં આવે છે.<ph name="LINK_BEFORE"/>વધુ જાણો<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">હાય, હું લિયો છું. હું Brave નો AI સહાયક છું. હું Claude Opus દ્વારા સંચાલિત છું, જે Anthropic દ્વારાવાર્તાલાપ અને લખાણ પ્રક્રિયા કાર્યો માટે બનાવવામાં આવ્યું છે. Brave એ Claude Opus ને પોતાનાં સુરક્ષિત ઢાંખાં દ્વારા હોસ્ટ કર્યું છે.<ph name="LINK_BEFORE"/>વધુ જાણો<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">હાય, હું લિયો છું. હું Brave નો AI સહાયક છું. હું GLM-4-7-Flash દ્વારા સંચાલિત છું, જે Zhipu AI દ્વારા ઉત્કૃષ્ટ પ્રદર્શન અને વિવિધ ઉપયોગકેસ માટે બનાવવામાં આવ્યું છે. GLM-4-7-Flash Brave ના પોતાના સુરક્ષિત ઢાંચા દ્વારા હોસ્ટ કરવામાં આવે છે.<ph name="LINK_BEFORE"/>વધુ જાણો<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">હાય, હું લિયો છું. હું Brave નો AI સહાયક છું. હું Kimi K2.5 દ્વારા સંચાલિત છું, જે Moonshot AI દ્વારા ઉત્કૃષ્ટ પ્રદર્શન અને વિવિધ ઉપયોગકેસ માટે બનાવવામાં આવ્યું છે. Kimi K2.5 Brave ના પોતાના સુરક્ષિત ઢાંચા દ્વારા હોસ્ટ કરવામાં આવે છે.<ph name="LINK_BEFORE"/>વધુ જાણો<ph name="LINK_AFTER"/></translation>
-<translation id="3484076625906498634">હાય, હું લિયો છું. હું Brave નો AI સહાયક છું. હું Nemotron Nano 3 30B દ્વારા સંચાલિત છું, જે NVIDIA દ્વારા શ્રેષ્ઠ પ્રદર્શન અને વિવિધ ઉપયોગકેસ માટે બનાવવામાં આવ્યું છે. Nemotron Nano 3 30B Brave ના પોતાના સુરક્ષિત ઢાંચા દ્વારા હોસ્ટ કરવામાં આવે છે.<ph name="LINK_BEFORE"/>વધુ જાણો<ph name="LINK_AFTER"/></translation>
 <translation id="2965634373697869601">હાય, હું લિયો છું. હું Brave નો AI સહાયક છું. હું Brave Ocelot દ્વારા સંચાલિત છું, જે Brave દ્વારા વેબ પૃષ્ઠોનો સારાંશ આપવા માટે બનાવવામાં આવ્યું છે. Brave Ocelot Brave ના પોતાના સુરક્ષિત ઢાંચા દ્વારા હોસ્ટ કરવામાં આવે છે.<ph name="LINK_BEFORE"/>વધુ જાણો<ph name="LINK_AFTER"/></translation>
 <translation id="963346402440669081">પ્રાઈમ</translation>
 <translation id="5807427080183870259">લોકલ</translation>
@@ -2387,8 +2396,8 @@
 <translation id="7465032796278724624">NEAR AI TEE સાથે ચકાસણીપૂર્વક ખાનગી</translation>
 <translation id="8782867266498869301">મોડલને ક્રિયાપ્રતિક્રિયાઓ માટે શ્રેષ્ઠ વિડીયો ઉપયોગ કરવા માટે ગતિશીલપણે બદલાય છે.</translation>
 <translation id="7348809809749151120">ઝડપભર્યું • શોધ</translation>
+<translation id="7711013627639951065">ઝડપી • શોધ • વિઝન • ટૂલ્સ</translation>
 <translation id="3213834013136637671">શોધ • વિઝન</translation>
-<translation id="2793458212460902934">ઝડપભર્યું • શોધ • ટૂલ્સ</translation>
 <translation id="5276681919620506371">શોધ • ટૂલ્સ</translation>
 <translation id="7434375176361995333">સારાંશ • ઝડપભર્યું</translation>
 <translation id="3965507912994218570">લિઓ સેટિંગ્સ</translation>
@@ -2449,6 +2458,7 @@
 <translation id="6671495933530132209">ઇમેજ કૉપિ કરો</translation>
 <translation id="6864459304226931083">ઇમેજ ડાઉનલોડ કરો</translation>
 <translation id="6323406350879995440">ટૅબમાં ખોલો</translation>
+<translation id="7937103756031239024">બધી ફાઇલો ડાઉનલોડ કરો</translation>
 <translation id="6332876390231524389">વર્તમાન ટેબની સામગ્રી</translation>
 <translation id="6397861830483632092">ટૅબ્સ ખોલો…</translation>
 <translation id="802080272588201037">બુકમાર્ક્સ…</translation>
@@ -2461,6 +2471,8 @@
 <translation id="6287023598025162715">નવી વાતચીત</translation>
 <translation id="7230502562132448519">વાતચીતોને ફિલ્ટર કરો</translation>
 <translation id="821070843380699990">કૃપા કરી કોઇ અલગ પ્રશ્ન અજમાવો</translation>
+<translation id="241415280196701326">તાજેતરના વર્કસ્પેસ</translation>
+<translation id="5388053981690151266">આ વર્કસ્પેસમાં નવી વાતચીત</translation>
 <translation id="7097822247923237815">કામચલાઉ ચેટ</translation>
 <translation id="7481750859362986254">આ ચેટ તમારા ઇતિહાસમાં સેવ નહીં થાય કે Leoના કોઈ કસ્ટમાઇઝેશન અથવા મેમરીનો ઉપયોગ નહીં કરે.</translation>
 <translation id="4238305333951712482">મેમરી અપડેટ કરી: <ph name="MEMORY_CONTENT"/></translation>
@@ -2485,7 +2497,9 @@
 <translation id="8266605059880650542">પેજ વિશે માહિતી નોંધવી</translation>
 <translation id="5103625298494362646">એજન્ટ મોડ ટૂલ સપોર્ટ ધરાવતા મોડેલ્સ સાથે કાર્ય કરે છે. અસંગત મોડેલ્સ આ યાદીમાં છુપાય છે.</translation>
 <translation id="3397808797783614750">તમારું બ્રાઉઝિંગ સ્વચાલિત રીતે સાફર કરવા માટે AI ને સક્રિય કરવા છતાં, તે તમારી ખાનગીતા, નાણાકીય બાબતો અને ઑનલાઇન સંચાર માટે હાનિકારક કે અનિચ્છિત પરિણામો આપી શકે છે. <ph name="LINK_BEFORE"/>વધુ જાણો<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Leo AI બ્રાઉઝિંગ</translation>
 <translation id="4522025297473237294">સુરક્ષા ચેતવણી</translation>
+<translation id="717245811623757038">ટૂલ પરવાનગી વિનંતી</translation>
 <translation id="6077070599873946984">Brave AI ને તમારી મંજૂરી જોઈએ છે: <ph name="TOOL_LABEL"/></translation>
 <translation id="908175046303050847">Brave AI **<ph name="SITE_ORIGIN"/>** પર **<ph name="TOOL_NAME"/>** એક્ઝિક્યુટ કરવા માંગે છે</translation>
 <translation id="4163837693685963037">ચાલું ઑપરેશન તમારી વિનંતી સાથે સંભવિત રીતે વિસંગત હોય એવું શોધાયું છે:</translation>
@@ -2618,6 +2632,8 @@
 <translation id="2910653812138226931">નવા ટેબ પેજની જાહેરાતો Braveને મફત રાખવામાં મદદ કરે છે. જો તમે <ph name="SITE_NAME"/> નો ઉપયોગ કરો છો, તો તમે Braveના મિશનને સપોર્ટ કરી રહ્યા છો. તેમને કોઈપણ સમયે અક્ષમ કરો. <ph name="LINK_BEGIN"/>વધુ જાણો<ph name="LINK_END"/>.</translation>
 <translation id="5810241219736298115">નવા ટેબ પેજની જાહેરાતો Braveને મફત રાખવામાં મદદ કરે છે. જો તમે તેમનો ઉપયોગ કરો છો, તો તમે Braveના મિશનને સપોર્ટ કરી રહ્યા છો. <ph name="LINK_BEGIN"/>વધુ જાણો<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">આંકડા</translation>
+<translation id="1368293912421988271">પ્રાયોજિત</translation>
+<translation id="149263073689134304">પ્રાયોજિત એડ્સ સાથે એક સ્વતંત્ર, વપરાશકર્તા-પ્રથમ વેબ બનાવવાના Braveના મિશનને સહાય કરો. અમે તમને ઓળખ્યા વગર, ખાનગી રીતે એડ પ્રદર્શન માપીએ છીએ. <ph name="LINK_BEGIN"/>વધુ જાણો/નાપસંદ કરવાના વિકલ્પો<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Brave Talk સાથે એન્ક્રિપ્ટ કરેલ વીડિયો કૉલ</translation>
 <translation id="2671474274417808910">ગોપનિયતા-પ્રથમ કૉલ્સ</translation>
 <translation id="2100665198270190500">TALK</translation>
@@ -2670,6 +2686,7 @@
 <translation id="1896472873031845605">વૈશ્વિક સેટિંગ્સ</translation>
 <translation id="7205939464631857223">બધા બ્લોક કરેલા એલિમેંટ સાફ કરો</translation>
 <translation id="3440043456924990296">સંગઠન દ્વારા મેનેજ દ્વારા સેટિંગ્સ</translation>
+<translation id="5039804452771397117">મંજૂરી આપો</translation>
 <translation id="7053983685419859001">અવરોધિત કરો</translation>
 <translation id="5716230673298034837">બધા માટે મંજૂરી આપો</translation>
 <translation id="5279600392753459966">બધા બ્લોક કરો</translation>
@@ -2950,6 +2967,7 @@ Brave પાસે એક મદદ પણ છે જે DNS ક્વેરી�
 <translation id="7858444547014304753">અમાન્ય ખરીદ ID</translation>
 <translation id="2016076837307423164">ક્રેડેન્શિયલ્સ મેળવવામાં નિષ્ફળ</translation>
 <translation id="3890481923176188801">ખરીદી મળી નહીં</translation>
+<translation id="8025164445716957021">Brave રીકેપ</translation>
 <translation id="5713644099811900409">Brave અકાઉન્ટ</translation>
 <translation id="2906576968270573525">Brave ખાતામાં લોગ ઇન કરો અથવા બનાવો</translation>
 <translation id="6972754398087986839">પ્રારંભ કરો</translation>

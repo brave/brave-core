@@ -5,6 +5,7 @@
 
 import BraveCore
 import BraveShared
+import BraveStrings
 import BraveUI
 import DesignSystem
 import Favicon
@@ -19,6 +20,8 @@ public struct ShieldsPanelView: View {
   private let displayHost: String
   @ObservedObject private var viewModel: ShieldsPanelViewModel
   private var action: (ShieldsPanelAction) -> Void
+  @Environment(\.dismiss) private var dismiss
+  @Environment(\.accessibilityVoiceOverEnabled) private var isVoiceOverEnabled
 
   @ScaledMetric private var faviconCircleSize = 32
 
@@ -61,7 +64,8 @@ public struct ShieldsPanelView: View {
         }
       }
       .listSectionSpacing(.compact)
-      .contentMargins(.top, 16, for: .scrollContent)
+      // navigation bar shown when voice over is enabled, less top padding needed
+      .contentMargins(.top, isVoiceOverEnabled ? 8 : 16, for: .scrollContent)
       // `isAdvancedControlsExpanded` is backed by UserDefaults, so it's change
       // lands outside of a `withAnimation` transaction. Need to animate off
       // value instead.
@@ -69,9 +73,33 @@ public struct ShieldsPanelView: View {
       // A `Form` has no usable ideal size (it always fills its container),
       // so pull height from underlying ScrollView instead.
       .onScrollGeometryChange(for: CGFloat.self) { geometry in
-        geometry.contentSize.height
+        // Insets include the navigation bar, which sits outside the content
+        geometry.contentSize.height + geometry.contentInsets.top
       } action: { _, height in
         onContentHeightChanged?(height)
+      }
+      .navigationTitle(Strings.Shields.shieldsPanelTitle)
+      .navigationBarTitleDisplayMode(.inline)
+      .toolbarVisibility(isVoiceOverEnabled ? .visible : .hidden, for: .navigationBar)
+      .toolbar {
+        if isVoiceOverEnabled {
+          ToolbarItem(placement: .confirmationAction) {
+            if #available(iOS 26.0, *) {
+              Button(role: .close) {
+                dismiss()
+              } label: {
+                Label(Strings.done, braveSystemImage: "leo.check.normal")
+              }
+            } else {
+              Button {
+                dismiss()
+              } label: {
+                Label(Strings.done, braveSystemImage: "leo.check.normal")
+                  .labelStyle(.titleOnly)
+              }
+            }
+          }
+        }
       }
     }
     .environment(
@@ -208,6 +236,42 @@ public struct ShieldsPanelView: View {
       }
     }
 
+    // The element picker is driven by a Chromium JavaScriptFeature, which is
+    // only wired up under the profile web view configuration.
+    if FeatureList.kUseProfileWebViewConfiguration.enabled,
+      FeatureList.kBraveShieldsElementPicker.enabled,
+      !viewModel.isPrivateBrowsing
+    {
+      Button {
+        action(.blockElement)
+      } label: {
+        Text(Strings.Shields.blockElementButtonTitle)
+          .frame(maxWidth: .infinity, alignment: .leading)
+          .multilineTextAlignment(.leading)
+          .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+    }
+
+    if viewModel.hasBlockedElements {
+      Button {
+        action(.clearBlockedElements)
+      } label: {
+        HStack {
+          Text(Strings.Shields.clearBlockedElementsButtonTitle)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .multilineTextAlignment(.leading)
+            .contentShape(Rectangle())
+          Spacer()
+          if viewModel.isClearingBlockedElements {
+            ProgressView()
+          }
+        }
+      }
+      .buttonStyle(.plain)
+      .disabled(viewModel.isClearingBlockedElements)
+    }
+
     if FeatureList.kBraveIOSDebugAdblock.enabled {
       NavigationLink {
         AdblockBlockedRequestsView(
@@ -300,6 +364,27 @@ public class ShieldsPanelViewController: UIHostingController<ShieldsPanelView> {
     rootView.onContentHeightChanged = { [weak self] height in
       self?.updateContentHeight(height)
     }
+
+    // Presented as a popover in regular width environments, adapting to a sheet in compact width.
+    // The adaptive sheet must be configured prior to presentation for its detents to be respected.
+    modalPresentationStyle = .popover
+    if let popover = popoverPresentationController {
+      popover.popoverLayoutMargins = .init(equalInset: 4)
+      popover.permittedArrowDirections = [.up, .down]
+
+      let sheet = popover.adaptiveSheetPresentationController
+      sheet.detents = [
+        .custom(identifier: .fitsContent) { [weak self] context in
+          guard let height = self?.contentHeight, height > 0 else {
+            return context.maximumDetentValue
+          }
+          return min(context.maximumDetentValue, height)
+        },
+        .large(),
+      ]
+      sheet.prefersGrabberVisible = true
+      sheet.prefersEdgeAttachedInCompactHeight = true
+    }
   }
 
   @MainActor required dynamic init?(coder aDecoder: NSCoder) {
@@ -329,24 +414,6 @@ public class ShieldsPanelViewController: UIHostingController<ShieldsPanelView> {
       sheetController.animateChanges {
         sheetController.invalidateDetents()
       }
-    }
-  }
-
-  public override func viewIsAppearing(_ animated: Bool) {
-    super.viewIsAppearing(animated)
-
-    if let sheetController {
-      sheetController.detents = [
-        .custom(identifier: .fitsContent) { [weak self] context in
-          guard let height = self?.contentHeight, height > 0 else {
-            return context.maximumDetentValue
-          }
-          return min(context.maximumDetentValue, height)
-        },
-        .large(),
-      ]
-      sheetController.prefersGrabberVisible = true
-      sheetController.prefersEdgeAttachedInCompactHeight = true
     }
   }
 }

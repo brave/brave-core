@@ -1,0 +1,22 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+# Brave's scopes for Chromium's `device` rules, read as part of Chromium's
+# knowledge base: paths and rules are relative to Chromium's `src`, Brave's own
+# files are `brave/...`, and an override counts under the path of the file it
+# overrides.
+
+agentic_review {
+  capability_groups {
+    # Brave's own contexts in brave/components/permissions/contexts (Brave
+    # Wallet's, Google sign-in's) grant per-origin permissions as Chrome's
+    # chooser contexts do. The other device rules cover Device APIs Brave
+    # doesn't implement.
+    path_expression: "brave/components/permissions/contexts/.*\\.(?:cc|h|mm)"
+    path_expression_exclusion: ".*(?:_unittest|_browsertest|_interactive_uitest|_test_util)\\.(?:cc|h|mm)"
+    content_patterns: "\\b(?:ChooserContext|ObjectPermissionContextBase|IsValidObject|Grant\\w*Permission\\w*|Revoke\\w*Permission\\w*|StoragePartition|GetDefaultStoragePartition|ForEachLoadedStoragePartition|ephemeral_\\w*|UnguessableToken)\\b"
+    rules: "agents/knowledge_base/rules/device/isolate-chooser-permissions-across-origins-and-storage-partitions.md"
+  }
+}

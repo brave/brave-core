@@ -5,6 +5,9 @@
 
 #include "chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.h"
 
+#include <algorithm>
+#include <optional>
+
 #include "base/check.h"
 #include "base/dcheck_is_on.h"
 #include "base/logging.h"
@@ -12,6 +15,7 @@
 #include "brave/browser/ui/color/brave_color_id.h"
 #include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
 #include "brave/browser/ui/views/tabs/brave_tab.h"
+#include "brave/browser/ui/views/tabs/brave_tab_strip_layout_helper.h"
 #include "chrome/browser/ui/layout_constants.h"
 #include "chrome/browser/ui/tabs/features.h"
 #include "chrome/browser/ui/views/tabs/tab_container.h"
@@ -19,14 +23,45 @@
 #include "ui/gfx/color_utils.h"
 #include "ui/views/view_utils.h"
 
+namespace {
+
+// Brave's separator bounds for a tab: the trailing separator sits on the tab's
+// right edge. `aligned_bounds` are `tab_bounds` scaled and aligned to pixels.
+// Returns nullopt, to use upstream's, for views other than tabs, such as the
+// tab group headers that paint separators the same way.
+std::optional<TabStyle::SeparatorBounds> GetBraveSeparatorBounds(
+    const views::View* view,
+    const gfx::Rect& tab_bounds,
+    const gfx::RectF& aligned_bounds,
+    float scale) {
+  if (!views::IsViewClass<Tab>(view)) {
+    return std::nullopt;
+  }
+
+  gfx::SizeF size(TabStyle::Get()->GetSeparatorSize());
+  size.Scale(scale);
+
+  // Note: `leading` bounds are used for rect corner radius calculation and so
+  // must be non-empty, even if we don't want to show it.
+  TabStyle::SeparatorBounds bounds;
+  bounds.leading = gfx::RectF(aligned_bounds.right(),
+                              (aligned_bounds.height() - size.height()) / 2,
+                              size.width(), size.height());
+  bounds.trailing = bounds.leading;
+  bounds.trailing.set_x(aligned_bounds.right() - size.width());
+
+  gfx::PointF origin(tab_bounds.origin());
+  origin.Scale(scale);
+  bounds.trailing.Offset(-origin.x(), -origin.y());
+  return bounds;
+}
+
+}  // namespace
+
 #include <chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc>
 
 namespace {
 
-using tabs::HorizontalTabsUpdateEnabled;
-
-constexpr auto kPaddingForVerticalTabInTile = 4;
-constexpr int kPaddingForHorizontalTabInTile = 4;
 
 // Returns a value indicating if the browser frame view is "condensed", i.e.
 // that its frame border is somehow collapsed, as in fullscreen or when
@@ -88,7 +123,6 @@ class BraveVerticalTabStyle : public HorizontalTabStyleViews {
                  const TabPathFlags& flags) const override;
   bool IsHovering() const override;
   gfx::Insets GetContentsInsets() const override;
-  TabStyle::SeparatorBounds GetSeparatorBounds(float scale) const override;
   float GetSeparatorOpacity(bool for_layout, bool leading) const override;
   int GetStrokeThickness() const override;
   void PaintTab(gfx::Canvas* canvas) const override;
@@ -111,6 +145,23 @@ class BraveVerticalTabStyle : public HorizontalTabStyleViews {
 
   // true when |tab| is shown at the beginning of split view.
   bool IsStartSplitTab(const Tab* tab) const;
+
+  // true when the other tab in the same split is laid out in the same row,
+  // e.g. pinned tabs in the vertical tab strip's grid.
+  bool IsSplitTabPartnerInSameRow() const;
+
+  // Returns the padding between the split view tile's bounding box and the
+  // tab's shape. It's also used as the gap between the tabs in the tile.
+  int GetPaddingInSplitTile() const;
+
+  // Returns the insets between the tab's bounds and its visible shape so that
+  // the tab is GetPaddingInSplitTile() away from the split view tile's edges
+  // and from the other tab in the tile.
+  gfx::Insets GetInsetsInSplitTile() const;
+
+  // Returns the corner radius that makes the tab's shape concentric with the
+  // split view tile's bounding box.
+  int GetCornerRadiusInSplitTile() const;
 
   // Return tab background color for certain tab states.
   std::optional<SkColor> GetTargetTabBackgroundColor(
@@ -152,10 +203,6 @@ SkPath BraveVerticalTabStyle::GetPath(TabStyle::PathType path_type,
                                       float scale,
                                       const TabPathFlags& flags,
                                       bool inset_tab_accent_area) const {
-  if (!HorizontalTabsUpdateEnabled() && !ShouldShowVerticalTabs()) {
-    return HorizontalTabStyleViews::GetPath(path_type, scale, flags);
-  }
-
   const int stroke_thickness = GetStrokeThickness();
   gfx::RectF aligned_bounds =
       ScaleAndAlignBounds(tab()->bounds(), scale, stroke_thickness);
@@ -182,7 +229,7 @@ SkPath BraveVerticalTabStyle::GetPath(TabStyle::PathType path_type,
     // rectangle.
     aligned_bounds.Inset(
         gfx::InsetsF::VH(tabs::GetHorizontalTabVerticalSpacing() * scale,
-                         tabs::kHorizontalTabInset * scale));
+                         tabs::GetHorizontalTabInset() * scale));
 
     // For hit testing, expand the rectangle so that the visual margins around
     // tabs can be used to select the tab. This will ensure that there is no
@@ -191,7 +238,7 @@ SkPath BraveVerticalTabStyle::GetPath(TabStyle::PathType path_type,
     if (path_type == TabStyle::PathType::kHitTest) {
       auto hit_test_outsets =
           gfx::OutsetsF::VH(tabs::GetHorizontalTabVerticalSpacing() * scale,
-                            tabs::kHorizontalTabGap / 2 * scale);
+                            tabs::GetHorizontalTabGap() / 2 * scale);
 
       // Note that upstream's `ShouldExtendHitTest` does not currently take into
       // account some "condensed" frame scenarios on Linux.
@@ -213,9 +260,9 @@ SkPath BraveVerticalTabStyle::GetPath(TabStyle::PathType path_type,
       if (frame_condensed && tab_container &&
           tab_container->GetModelIndexOf(tab()) == 0) {
         if (tab()->GetMirrored()) {
-          hit_test_outsets.set_right(tabs::kHorizontalTabInset * scale);
+          hit_test_outsets.set_right(tabs::GetHorizontalTabInset() * scale);
         } else {
-          hit_test_outsets.set_left(tabs::kHorizontalTabInset * scale);
+          hit_test_outsets.set_left(tabs::GetHorizontalTabInset() * scale);
         }
       }
 
@@ -251,25 +298,13 @@ SkPath BraveVerticalTabStyle::GetPath(TabStyle::PathType path_type,
     }
   }
 
-  if (!is_pinned && IsSplitTab(tab()) &&
-      path_type != TabStyle::PathType::kHitTest) {
-    if (ShouldShowVerticalTabs()) {
-      IsStartSplitTab(tab())
-          ? tab_top += scale* kPaddingForVerticalTabInTile
-          : tab_bottom -= scale * kPaddingForVerticalTabInTile;
-      tab_left += scale * kPaddingForVerticalTabInTile;
-      tab_right -= scale * kPaddingForVerticalTabInTile;
-    } else {
-      constexpr int kAdditionalVerticalPadding =
-          tabs::kHorizontalSplitViewTabVerticalSpacing -
-          tabs::kHorizontalTabGap;
-      tab_top += scale * kAdditionalVerticalPadding;
-      tab_bottom -= scale * kAdditionalVerticalPadding;
-
-      IsStartSplitTab(tab())
-          ? tab_left += scale* kPaddingForHorizontalTabInTile
-          : tab_right -= scale * kPaddingForHorizontalTabInTile;
-    }
+  if (IsSplitTab(tab()) && path_type != TabStyle::PathType::kHitTest) {
+    const gfx::Insets insets = GetInsetsInSplitTile();
+    tab_top += scale * insets.top();
+    tab_left += scale * insets.left();
+    tab_right -= scale * insets.right();
+    tab_bottom -= scale * insets.bottom();
+    radius = GetCornerRadiusInSplitTile();
   }
 
   SkPathBuilder builder(
@@ -321,46 +356,12 @@ gfx::Insets BraveVerticalTabStyle::GetContentsInsets() const {
   add_extra_left_padding(insets);
 
   if (!is_pinned && is_vertical_tabs && IsSplitTab(tab())) {
-    const bool is_first_tab = IsStartSplitTab(tab());
-    return insets + gfx::Insets::TLBR(
-                        is_first_tab ? kPaddingForVerticalTabInTile : 0, 0,
-                        is_first_tab ? 0 : kPaddingForVerticalTabInTile, 0);
+    const gfx::Insets split_insets = GetInsetsInSplitTile();
+    return insets +
+           gfx::Insets::TLBR(split_insets.top(), 0, split_insets.bottom(), 0);
   }
 
-  if (HorizontalTabsUpdateEnabled()) {
-    return insets;
-  }
-
-  auto result = HorizontalTabStyleViews::GetContentsInsets();
-  add_left_padding_for_accent_icon(result);
-  add_extra_left_padding(result);
-  return result;
-}
-
-TabStyle::SeparatorBounds BraveVerticalTabStyle::GetSeparatorBounds(
-    float scale) const {
-  if (!HorizontalTabsUpdateEnabled()) {
-    return HorizontalTabStyleViews::GetSeparatorBounds(scale);
-  }
-
-  gfx::SizeF size(tab_style()->GetSeparatorSize());
-  size.Scale(scale);
-  const gfx::RectF aligned_bounds =
-      ScaleAndAlignBounds(tab()->bounds(), scale, GetStrokeThickness());
-
-  // Note: `leading` bounds are used for rect corner radius calculation and so
-  // must be non-empty, even if we don't want to show it.
-  TabStyle::SeparatorBounds bounds;
-  bounds.leading = gfx::RectF(aligned_bounds.right(),
-                              (aligned_bounds.height() - size.height()) / 2,
-                              size.width(), size.height());
-  bounds.trailing = bounds.leading;
-  bounds.trailing.set_x(aligned_bounds.right() - size.width());
-
-  gfx::PointF origin(tab()->bounds().origin());
-  origin.Scale(scale);
-  bounds.trailing.Offset(-origin.x(), -origin.y());
-  return bounds;
+  return insets;
 }
 
 float BraveVerticalTabStyle::GetSeparatorOpacity(bool for_layout,
@@ -377,10 +378,6 @@ float BraveVerticalTabStyle::GetSeparatorOpacity(bool for_layout,
   const auto is_next_tab_tiled = IsSplitTab(next_tab);
   if (is_next_tab_tiled) {
     return 0;
-  }
-
-  if (!HorizontalTabsUpdateEnabled()) {
-    return HorizontalTabStyleViews::GetSeparatorOpacity(for_layout, leading);
   }
 
   if (leading) {
@@ -422,9 +419,6 @@ float BraveVerticalTabStyle::GetSeparatorOpacity(bool for_layout,
 }
 
 int BraveVerticalTabStyle::GetStrokeThickness() const {
-  if (!HorizontalTabsUpdateEnabled() && !ShouldShowVerticalTabs()) {
-    return HorizontalTabStyleViews::GetStrokeThickness();
-  }
   return 0;
 }
 
@@ -446,12 +440,6 @@ void BraveVerticalTabStyle::PaintTab(gfx::Canvas* canvas) const {
   }
 
   const bool should_paint_tab_accent = brave_tab->ShouldPaintTabAccent();
-  if (!HorizontalTabsUpdateEnabled() && !ShouldShowVerticalTabs() &&
-      !should_paint_tab_accent) {
-    // No additional painting is needed.
-    return;
-  }
-
   // Paint a stroke for pinned tabs.
   if (tab()->data().pinned) {
     const auto* widget = tab()->GetWidget();
@@ -608,6 +596,56 @@ bool BraveVerticalTabStyle::IsStartSplitTab(const Tab* tab) const {
                               [&tab_to_left](const Tab* split_tab) {
                                 return split_tab == tab_to_left;
                               });
+}
+
+bool BraveVerticalTabStyle::IsSplitTabPartnerInSameRow() const {
+  return std::ranges::any_of(
+      tab()->controller()->GetTabsInSplit(tab()), [this](const Tab* split_tab) {
+        return split_tab != tab() && split_tab->y() == tab()->y();
+      });
+}
+
+int BraveVerticalTabStyle::GetPaddingInSplitTile() const {
+  return tabs::kSplitViewTilePadding;
+}
+
+gfx::Insets BraveVerticalTabStyle::GetInsetsInSplitTile() const {
+  const bool is_start = IsStartSplitTab(tab());
+  const int padding = GetPaddingInSplitTile();
+
+  if (!ShouldShowVerticalTabs()) {
+    // The tab's shape is already inset by GetHorizontalTabInset()
+    // horizontally, the same as the tile's bounding box, which leaves
+    // GetHorizontalTabGap() between adjacent tabs. Adjust the inner edge so
+    // that the gap between split tabs matches the padding.
+    const int inner = (padding - tabs::GetHorizontalTabGap()) / 2;
+    // The tab's shape is already inset vertically by
+    // GetHorizontalTabVerticalSpacing() while the tile's bounding box is inset
+    // by kHorizontalSplitViewTileVerticalMargin.
+    const int vertical = tabs::kHorizontalSplitViewTileVerticalMargin +
+                         padding - tabs::GetHorizontalTabVerticalSpacing();
+    return gfx::Insets::TLBR(vertical, is_start ? padding : inner, vertical,
+                             is_start ? inner : padding);
+  }
+
+  // In vertical tabs, the tile's bounding box is the union of the tabs' bounds.
+  // Inset the inner edge so that the gap between split tabs matches the
+  // padding.
+  const bool is_pinned = tab()->data().pinned;
+  const int inner = padding / 2;
+
+  // Pinned tabs are laid out in a grid, so split tabs can be placed side by
+  // side or stacked when the grid has a single column.
+  if (is_pinned && IsSplitTabPartnerInSameRow()) {
+    return gfx::Insets::TLBR(padding, is_start ? padding : inner, padding,
+                             is_start ? inner : padding);
+  }
+  return gfx::Insets::TLBR(is_start ? padding : inner, padding,
+                           is_start ? inner : padding, padding);
+}
+
+int BraveVerticalTabStyle::GetCornerRadiusInSplitTile() const {
+  return tabs::GetSplitViewTabCornerRadius(*tab());
 }
 
 TabStyle::TabColors BraveVerticalTabStyle::CalculateTargetColors() const {

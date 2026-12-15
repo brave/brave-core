@@ -6,12 +6,7 @@
 #ifndef BRAVE_CHROMIUM_SRC_CHROME_BROWSER_UI_LAYOUT_CONSTANTS_H_
 #define BRAVE_CHROMIUM_SRC_CHROME_BROWSER_UI_LAYOUT_CONSTANTS_H_
 
-// Use our own version of GetLayoutConstant to include Brave values.
-#define GetLayoutConstant GetLayoutConstant_ChromiumImpl
 #include <chrome/browser/ui/layout_constants.h>  // IWYU pragma: export
-#undef GetLayoutConstant
-
-int GetLayoutConstant(LayoutConstant constant);
 
 // Rounded corners.
 // The padding between the main content area and the window edges (and other
@@ -39,18 +34,15 @@ int GetHorizontalTabHeight();
 // be occupied by tab group underlines.
 int GetHorizontalTabVerticalSpacing();
 
-// The amount of space before the first tab view.
-inline constexpr int kHorizontalTabStripLeftMargin = 3;
-
-// The amount of visual spacing between the top and bottom of tabs and the
-// bounds of the tab strip region for a split view tab.
-inline constexpr int kHorizontalSplitViewTabVerticalSpacing = 6;
+// The amount of space before the first tab view. Together with the tab inset,
+// it makes the space before the first tab match the gap between tabs.
+int GetHorizontalTabStripLeftMargin();
 
 // The height of the tab strip in horizontal mode.
 int GetHorizontalTabStripHeight();
 
 // The visual gap between tabs.
-inline constexpr int kHorizontalTabGap = 4;
+int GetHorizontalTabGap();
 
 // The amount of overlap between tabs. Based on upstream assumptions, tab views
 // must have a non-negative overlap. Furthermore, tab separators will not render
@@ -59,8 +51,7 @@ inline constexpr int kHorizontalTabOverlap = 2;
 
 // The horizontal difference between the edge of the tab view and the visual
 // edge of the rendered tab.
-inline constexpr int kHorizontalTabInset =
-    (kHorizontalTabGap + kHorizontalTabOverlap) / 2;
+int GetHorizontalTabInset();
 
 // The horizontal content padding within a tab.
 int GetHorizontalTabPadding();
@@ -71,16 +62,6 @@ inline constexpr int kHorizontalGroupUnderlineInset = 2;
 
 // The tab border radius.
 inline constexpr int kTabBorderRadius = 8;
-
-// The line height of the tab group header text.
-inline constexpr int kTabGroupLineHeight = 24;
-
-// The amount of padding at the top and bottom of tab group header "chips"
-// (i.e. the rectangle enclosing the tab group title).
-int GetTabGroupTitleVerticalInset();
-
-// The amount of padding at sides of tab group header "chips".
-int GetTabGroupTitleHorizontalInset();
 
 // The amount of space at the top of inactive tabs where mouse clicks are
 // treated as clicks in the "caption" area, i.e. the draggable part of the

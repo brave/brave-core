@@ -6,14 +6,16 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_WALLET_BROWSER_PERMISSION_UTILS_H_
 #define BRAVE_COMPONENTS_BRAVE_WALLET_BROWSER_PERMISSION_UTILS_H_
 
-#include <cstdint>
 #include <optional>
 #include <queue>
 #include <string>
 #include <string_view>
 #include <vector>
 
+#include "brave/components/brave_wallet/common/brave_wallet.mojom-forward.h"
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
+#include "brave/components/brave_wallet/common/mojom/brave_wallet_common.mojom-forward.h"
+#include "components/content_settings/core/common/content_settings_types.h"
 
 static_assert(BUILDFLAG(ENABLE_BRAVE_WALLET));
 class GURL;
@@ -21,18 +23,7 @@ namespace url {
 class Origin;
 }
 
-namespace blink {
-enum class PermissionType;
-}
-
-namespace permissions {
-enum class RequestType;
-}
-
 namespace brave_wallet {
-namespace mojom {
-enum class CoinType : int32_t;
-}
 
 /**
  * Parse the overwritten requesting origins from wallet permission
@@ -42,19 +33,19 @@ enum class CoinType : int32_t;
  * https://origin as the original requesting_origin and 0x123... as the account
  * address.
  */
-bool ParseRequestingOriginFromSubRequest(permissions::RequestType type,
+bool ParseRequestingOriginFromSubRequest(ContentSettingsType type,
                                          const url::Origin& origin,
                                          url::Origin* requesting_origin,
                                          std::string* account);
 
 /**
- * Given old_origin, adding account info to its host part and return as
- * new_origin. If type != kBraveEthereum, there would be separator like
- * https://origin__BrG4...
+ * Given old_origin, adding the permission identifier of `account_id` to its
+ * host part and return as new_origin. For coins other than ETH there would be
+ * a separator like https://origin__BrG4...
  */
-std::optional<url::Origin> GetSubRequestOrigin(permissions::RequestType type,
-                                               const url::Origin& old_origin,
-                                               std::string_view account);
+std::optional<url::Origin> GetSubRequestOrigin(
+    const url::Origin& old_origin,
+    const mojom::AccountIdPtr& account_id);
 
 /**
  * Given accounts, and origin, return the WebUI URL for connecting with site
@@ -66,10 +57,7 @@ GURL GetConnectWithSiteWebUIURL(const GURL& webui_base_url,
                                 const std::vector<std::string>& accounts,
                                 const url::Origin& origin);
 
-std::optional<blink::PermissionType> CoinTypeToPermissionType(
-    mojom::CoinType coin_type);
-
-std::optional<permissions::RequestType> CoinTypeToPermissionRequestType(
+std::optional<ContentSettingsType> CoinTypeToContentSettingsType(
     mojom::CoinType coin_type);
 
 }  // namespace brave_wallet

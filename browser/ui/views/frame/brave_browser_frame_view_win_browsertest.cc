@@ -134,8 +134,8 @@ IN_PROC_BROWSER_TEST_P(BraveBrowserFrameViewWinVerticalTabsLayoutTest,
 
   const bool show_title = GetParam();
   auto* prefs = browser()->GetProfile()->GetPrefs();
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowTitleOnWindow, show_title);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
+  prefs->SetBoolean(prefs::kVerticalTabsShowTitleOnWindow, show_title);
   browser_view()->InvalidateLayout();
   RunScheduledLayouts();
 

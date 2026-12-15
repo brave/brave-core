@@ -3,12 +3,47 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
+source_set("url_sanitizer") {
+  sources = [
+    "url_sanitizer_js_helper.cc",
+    "url_sanitizer_js_helper.h",
+    "url_sanitizer_service_factory.cc",
+    "url_sanitizer_service_factory.h",
+  ]
+
+  public_deps = [ "//components/keyed_service/content" ]
+
+  deps = [
+    "//base",
+    "//brave/browser:brave_browser_features",
+    "//brave/browser:browser_process",
+    "//brave/components/url_sanitizer/core/browser",
+    "//chrome/browser/profiles",
+    "//chrome/browser/profiles:profile",
+    "//components/keyed_service/core",
+    "//content/public/browser",
+    "//url",
+  ]
+
+  if (is_android) {
+    sources += [ "android/url_sanitizer_service_factory_android.cc" ]
+
+    deps += [
+      "//brave/browser/url_sanitizer/android:jni_headers",
+      "//mojo/public/cpp/bindings",
+    ]
+  }
+}
+
 source_set("browser_tests") {
   testonly = true
   defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
 
   sources = [ "url_sanitizer_browsertest.cc" ]
   deps = [
+    ":url_sanitizer",
+    "//base/test:test_support",
+    "//brave/browser:brave_browser_features",
     "//brave/components/url_sanitizer/core/browser",
     "//chrome/browser",
     "//chrome/browser/profiles:profile",
@@ -19,4 +54,13 @@ source_set("browser_tests") {
     "//testing/gtest",
     "//ui/base/clipboard:clipboard_test_support",
   ]
+
+  if (is_mac) {
+    sources += [ "share_service_sanitizer_browsertest.cc" ]
+    deps += [
+      "//chrome/browser/webshare",
+      "//third_party/blink/public/mojom:mojom_platform",
+      "//url",
+    ]
+  }
 }

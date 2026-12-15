@@ -6,7 +6,6 @@
 <translation id="1014083013111769343">Pilihan mod membaca dibuka pada ketinggian penuh</translation>
 <translation id="1014147525163127655">Tiada apa-apa kunci laluan untuk <ph name="ORIGIN"/> pada peranti ini</translation>
 <translation id="1016498331642356377">Cari menggunakan suara anda dengan pantas. Untuk mengedit pintasan ini, sentuh dan tahan.</translation>
-<translation id="1028699632127661925">Menghantar ke <ph name="DEVICE_NAME"/>...</translation>
 <translation id="103269572468856066">Kosongkan data?</translation>
 <translation id="1035113036584565771">Pemberitahuan petua promosi ditutup</translation>
 <translation id="1036348656032585052">Matikan</translation>
@@ -39,6 +38,7 @@
 <translation id="1142732900304639782">Jangan tawarkan untuk menterjemahkan tapak ini</translation>
 <translation id="1143193470214071120">Tutup tetingkap atau urus tetingkap</translation>
 <translation id="1143486892058798649">Simpan pautan sebagai…</translation>
+<translation id="738393714577080438">Simpan kata laluan dalam Brave</translation>
 <translation id="1149725087019908252">Mengimbas <ph name="FILE_NAME"/></translation>
 <translation id="7083341910267693582"><ph name="APP_NAME"/> akan dibuka dalam Brave. Dengan meneruskan penggunaan, anda bersetuju menerima <ph name="BEGIN_LINK1"/>Syarat Perkhidmatan Brave<ph name="END_LINK1"/> dan <ph name="BEGIN_LINK2"/>Syarat Perkhidmatan Tambahan Brave dan Chrome OS<ph name="END_LINK2"/>.</translation>
 <translation id="7443574521624544928">Anda tiada kata laluan yang disimpan dalam Brave Password Manager.</translation>
@@ -48,6 +48,7 @@
 <translation id="1165109137568919258">Ambil foto atau tambahkan imej daripada galeri foto anda untuk membuat carian</translation>
 <translation id="1173894706177603556">Namakan semula</translation>
 <translation id="7947699437047020219">Brave akan meminta laman mudah alih apabila skrin sempit</translation>
+<translation id="4077881064206141073">Akses Brave</translation>
 <translation id="3336989427111006280">Pentadbir anda boleh membuat perubahan pada profil dan penyemak imbas anda dari jauh, menganalisis maklumat tentang penyemak imbas melalui pelaporan dan melaksanakan tugas penting yang lain. Aktiviti pada peranti ini mungkin turut diurus di luar Brave.</translation>
 <translation id="1177863135347784049">Tersuai</translation>
 <translation id="1181037720776840403">Alih keluar</translation>
@@ -60,6 +61,7 @@
 <translation id="1197761954713363183">Helaian pengesahan kunci laluan ditutup</translation>
 <translation id="1197933394627598677">Tunjukkan Mod membaca</translation>
 <translation id="1197935538609051549">Nyahaktifkan</translation>
+<translation id="119944043368869598">Kosongkan semua</translation>
 <translation id="1201402288615127009">Seterusnya</translation>
 <translation id="1202892408424955784">Produk yang dijejaki</translation>
 <translation id="1204037785786432551">Muat turun pautan</translation>
@@ -88,7 +90,6 @@
 <translation id="6773423637732432200">Brave tidak dapat dikemas kini. Lagi pilihan</translation>
 <translation id="3169981355900570544">Pintasan ciri Brave</translation>
 <translation id="1333491156693005331">Telah disemak baru-baru ini</translation>
-<translation id="1336996151357442890">Telah menyahlanggan daripada <ph name="SITE_NAME"/>. Anda akan ditanya lagi pada lawatan akan datang.</translation>
 <translation id="1340839264183302272">Tinggalkan kumpulan</translation>
 <translation id="873343310451048603">Untuk menyemak kata laluan yang terjejas, akses Brave Password Manager</translation>
 <translation id="4167284810587724062">Log masuk ke Brave</translation>
@@ -96,8 +97,8 @@
 <translation id="1355088659320425659">Sejarah dan tab</translation>
 <translation id="1363028406613469049">Penjejakan</translation>
 <translation id="1366525380420346469">Apabila dihidupkan</translation>
-<translation id="1372840539168747818">{NUM_SITES,plural, =1{Anda boleh menghentikan laman ini daripada menghantar pemberitahuan masa hadapan}other{Anda boleh menghentikan laman ini daripada menghantar pemberitahuan masa hadapan}}</translation>
 <translation id="137496472437646183">Pilih Perlindungan dipertingkatkan</translation>
+<translation id="1375217160772234287">Tukar kembali</translation>
 <translation id="1376578503827013741">Mengira...</translation>
 <translation id="138181280295369883">Log masuk untuk mendapatkan maklumat anda yang disimpan dan pelbagai lagi pada semua peranti anda</translation>
 <translation id="1381838868249179644">Untuk memastikan anda selamat, kebenaran dialih keluar daripada beberapa laman</translation>
@@ -125,6 +126,7 @@ Untuk mendapatkan lebih banyak tetapan yang menggunakan data untuk meningkatkan 
 <translation id="1460751212339734034">Jimatkan masa, kurangkan menaip</translation>
 <translation id="146522654774760805">Kata laluan dan autolengkap</translation>
 <translation id="5598889255595678761">Pilih bahasa Brave</translation>
+<translation id="1473344277210704336">Gemini dan item penting anda pada bar alat bawah yang baharu</translation>
 <translation id="1477626028522505441">Muat turun <ph name="FILE_NAME"/> gagal disebabkan oleh masalah pelayan.</translation>
 <translation id="147982357559798527">Diubah</translation>
 <translation id="5970766554644855317">Sesetengah sejarah anda mungkin tidak dipaparkan di sini. Untuk melihat semua sejarah Brave anda, buka sejarah Brave penuh.</translation>
@@ -149,6 +151,7 @@ Orang yang mengetahui ungkapan laluan anda sahaja yang dapat membaca data anda y
 <translation id="1705567146636171298">Kemas Kini Brave</translation>
 <translation id="1554352084785952638"><ph name="SEARCH_ENGINE"/> untuk "<ph name="SEARCH_TERMS"/>"</translation>
 <translation id="2509230690562869141">Membantu jadikan Brave lebih baik untuk orang yang menggunakannya seperti yang anda lakukan</translation>
+<translation id="1557806604681757705">komputer anda</translation>
 <translation id="1568636008098739136">Dengar halaman ini. Untuk mengedit pintasan ini, sentuh dan tahan butang.</translation>
 <translation id="1571041387761170095">Tiada kata laluan lemah atau digunakan semula</translation>
 <translation id="1574831985137643109">360°</translation>
@@ -160,6 +163,7 @@ Orang yang mengetahui ungkapan laluan anda sahaja yang dapat membaca data anda y
 <translation id="1600756129506222718"><ph name="TAB_TITLE"/>, Tab Perkongsian</translation>
 <translation id="1601378265092360672">Data semakan imbas termasuk sejarah penyemakan imbas, kuki dan data laman lain, imej dan fail dicache serta tab terbuka anda</translation>
 <translation id="1851107663393500801">Apabila dihidupkan, gunakan dan simpan data dalam Brave sync chain anda. Apabila dimatikan, data disimpan pada peranti ini sahaja.</translation>
+<translation id="7206159703314941733">Selamat datang ke Brave, penyemak imbas paling selamat di dunia</translation>
 <translation id="1628019612362412531">{NUM_SELECTED,plural, =1{Alih keluar 1 item yang dipilih}other{Alih keluar # item yang dipilih}}</translation>
 <translation id="1639239467298939599">Memuatkan</translation>
 <translation id="1641113438599504367">Penyemakan Imbas Selamat</translation>
@@ -178,10 +182,10 @@ Orang yang mengetahui ungkapan laluan anda sahaja yang dapat membaca data anda y
 <translation id="6493900814829428590">Anda boleh menyemak imbas dan mencari dengan lebih pantas apabila Brave mempramuat halaman yang diramal akan anda lawati</translation>
 <translation id="1732514748744806741">Jika kata laluan anda terjejas, kami akan memberitahu anda</translation>
 <translation id="2514812079175971391">Keselamatan Brave paling kukuh</translation>
-<translation id="1747593111377567311">{NUM_SITES,plural, =1{1 laman menghantar banyak pemberitahuan baru-baru ini}other{# laman menghantar banyak pemberitahuan baru-baru ini}}</translation>
 <translation id="1749561566933687563">Segerakkan penanda halaman anda</translation>
 <translation id="12433225238423439">Kekal menggunakan kata laluan dalam Brave sync chain anda</translation>
 <translation id="1753744496844366747">Aa</translation>
+<translation id="1760139219747062315">Pulihkan tetingkap <ph name="TITLE_OF_WINDOW"/>.</translation>
 <translation id="1760873718737761808">{FILE_COUNT,plural, =1{Halaman, 1 halaman dalam senarai}other{Halaman, # halaman dalam senarai}}</translation>
 <translation id="9142246815232811613">Maklumat tentang penggunaan Brave anda dihantar kepada Brave tetapi maklumat itu tidak terikat dengan anda\n\nJika berlaku ranap sistem pada Brave, butiran tentang ranap sistem mungkin menyertakan beberapa maklumat peribadi\n\nJika anda menyegerakkan sejarah kepada Brave sync chain anda, metrik juga mungkin menyertakan maklumat tentang URL yang anda lawati</translation>
 <translation id="1778457539567749232">Tandai sebagai belum dibaca</translation>
@@ -197,6 +201,7 @@ Orang yang mengetahui ungkapan laluan anda sahaja yang dapat membaca data anda y
 <translation id="1807709131360304325">Buka tetingkap baharu</translation>
 <translation id="1812027881030482584"><ph name="SITE_ETLD_PLUS_ONE"/> tidak dapat diteruskan dengan menggunakan <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/></translation>
 <translation id="1815975907734103433"><ph name="TAB_TITLE"/>, Tab Rakaman</translation>
+<translation id="1817594121551034302">Pintasan bar alamat</translation>
 <translation id="1820408774134375111">Helaian bawah log masuk</translation>
 <translation id="1824902652744048041">Ketik Padamkan data semakan imbas</translation>
 <translation id="1829244130665387512">Cari dalam halaman</translation>
@@ -243,6 +248,7 @@ Orang yang mengetahui ungkapan laluan anda sahaja yang dapat membaca data anda y
 <translation id="1984417487208496350">Tiada perlindungan (tidak disyorkan)</translation>
 <translation id="1986685561493779662">Nama sudah wujud</translation>
 <translation id="1992244793717364584">Apl telah dinyahpasang</translation>
+<translation id="1999115740519098545">Pada permulaan</translation>
 <translation id="6968892567705775281">Sertakan teks sekitar dalam carian Brave?</translation>
 <translation id="2021896219286479412">Kawalan tapak skrin penuh</translation>
 <translation id="6412450189646164330">Manfaatkan Gemini daripada bar alat Brave anda. Tekan lama untuk membuat penyesuaian.</translation>
@@ -255,7 +261,6 @@ Orang yang mengetahui ungkapan laluan anda sahaja yang dapat membaca data anda y
 <translation id="2056878612599315956">Tapak dijeda</translation>
 <translation id="2063047797624276601">Organisasi anda telah menghidupkan Penyemakan Imbas Selamat Dipertingkat</translation>
 <translation id="2065944887543506430">{FILE_COUNT,plural, =1{1 muat turun gagal}other{# muat turun gagal}}</translation>
-<translation id="2066690553719545730">Sentiasa Paparkan AI Mode</translation>
 <translation id="2067805253194386918">teks</translation>
 <translation id="2079545284768500474">Buat asal</translation>
 <translation id="2082238445998314030">Hasil carian <ph name="RESULT_NUMBER"/> daripada <ph name="TOTAL_RESULTS"/></translation>
@@ -282,17 +287,20 @@ Orang yang mengetahui ungkapan laluan anda sahaja yang dapat membaca data anda y
 <translation id="2172905120685242547">Tutup tetingkap?</translation>
 <translation id="2173302385160625112">Periksa sambungan Internet anda</translation>
 <translation id="2175927920773552910">Kod QR</translation>
+<translation id="21762520333561690">Lihat semua tab anda</translation>
 <translation id="2184272387334793084">Log masuk untuk mendapatkan kata laluan anda dan pelbagai lagi pada semua peranti anda</translation>
 <translation id="218608176142494674">Perkongsian</translation>
 <translation id="9047236051556228042">Anda boleh memilih data yang disimpan pada Brave sync chain anda.\nAnda juga boleh melihat dan mengurus item ini dalam penanda halaman, senarai bacaan atau pengurus kata laluan anda.</translation>
 <translation id="2190355936436201913">(kosong)</translation>
 <translation id="219283042927675668">Tab dalam kumpulan</translation>
 <translation id="2194856509914051091">Perkara yang perlu dipertimbangkan</translation>
+<translation id="3842811252050200766">Dapatkan keselamatan Brave yang paling kukuh</translation>
 <translation id="2196695604589508993">Buka sejarah</translation>
 <translation id="2205701497928406883"><ph name="TAB_TITLE"/>, Tab Perkongsian Yang Tersemat</translation>
 <translation id="22091350895006575">Tambahkan nama pengguna</translation>
 <translation id="2211043920024403606">Maklumat profil</translation>
 <translation id="4075202346699640887">Tindakan membuka Brave tanpa kunci profil akan mengalih keluar kata laluan dan kaedah pembayaran anda yang disimpan daripada kereta. Penggunaan kunci profil memastikan data ini selamat.</translation>
+<translation id="2220529011494928058">Laporkan isu</translation>
 <translation id="2226826835915474236">Pintasan tidak aktif</translation>
 <translation id="2227179592712503583">Alih keluar cadangan</translation>
 <translation id="2227444325776770048">Teruskan sebagai <ph name="USER_FULL_NAME"/></translation>
@@ -325,6 +333,7 @@ Orang yang mengetahui ungkapan laluan anda sahaja yang dapat membaca data anda y
 <translation id="2332515770639153015">Penyemakan Imbas Selamat Dipertingkat dihidupkan</translation>
 <translation id="233375395665273385">Padamkan dan log keluar</translation>
 <translation id="1241732115914452718">Keselamatan Brave yang dikuasakan AI melindungi anda daripada ancaman dalam talian serta memberi anda keyakinan semasa anda menyemak imbas</translation>
+<translation id="2335758110242123814">Buka kumpulan</translation>
 <translation id="2341410551640223969">Tidak dapat memasang <ph name="WEBAPK_NAME"/>.</translation>
 <translation id="3587672679800759167">Jumlah data yang digunakan oleh Brave, termasuk akaun, penanda halaman dan tetapan yang disimpan</translation>
 <translation id="2354001756790975382">Penanda halaman lain</translation>
@@ -336,7 +345,6 @@ Orang yang mengetahui ungkapan laluan anda sahaja yang dapat membaca data anda y
 <translation id="2367818124433749493">Pintasan pembangun</translation>
 <translation id="2369058545741334020">Buka dalam mod membaca</translation>
 <translation id="2235826960717515993">Tahap perlindungan tertinggi Brave terhadap ancaman dalam talian</translation>
-<translation id="2385605401818128172">Anda boleh menyemak laman yang menghantar banyak pemberitahuan dan menghentikan laman tersebut daripada menghantar lebih banyak pemberitahuan pada masa hadapan</translation>
 <translation id="2386938421315164605">Sembunyikan dan nyahsembunyikan topik</translation>
 <translation id="2390510615457643724">Adakah anda ingin memuat turun <ph name="FILE_NAME"/> <ph name="FILE_SIZE"/> sekali lagi?</translation>
 <translation id="2391579633712104609">180°</translation>
@@ -377,7 +385,6 @@ Orang yang mengetahui ungkapan laluan anda sahaja yang dapat membaca data anda y
 <translation id="2532336938189706096">Paparan Web</translation>
 <translation id="2535807170289627159">Semua tab</translation>
 <translation id="2536728043171574184">Melihat salinan luar talian halaman ini</translation>
-<translation id="2537574774089209541">Beberapa alatan telah dialihkan untuk memberi anda akses mudah kepada Gemini semasa anda menyemak imbas kandungan</translation>
 <translation id="2539002604555291451">Sans serif</translation>
 <translation id="2542548955756682219"><ph name="TAB_TITLE"/>, Tab</translation>
 <translation id="2546283357679194313">Kuki dan data tapak</translation>
@@ -434,11 +441,11 @@ Orang yang mengetahui ungkapan laluan anda sahaja yang dapat membaca data anda y
 <translation id="1708222144403389505">Hidupkan pemberitahuan untuk mendapatkan petua berguna yang membantu anda memanfaatkan Brave sepenuhnya</translation>
 <translation id="2798977804328097977">Teruskan dengan lancar pada mana-mana peranti</translation>
 <translation id="2805210243313393104">Dapatkan penanda halaman dan pelbagai lagi pada semua peranti anda</translation>
-<translation id="2819849308549746319">Nyahlanggan semua</translation>
 <translation id="5702802474992520892">Anda boleh memilih data yang disimpan pada Brave sync chain anda, <ph name="ACCOUNT_EMAIL"/>.\nAnda juga boleh melihat dan mengurus item ini dalam penanda halaman, senarai bacaan atau pengurus kata laluan anda.</translation>
 <translation id="2826576843404243001">Untuk laman yang tidak menyokong sambungan selamat, dapatkan amaran sebelum melawat laman tersebut. Anda tidak boleh menukar tetapan ini kerana anda telah mendayakan Perlindungan Lanjutan.</translation>
 <translation id="2827278682606527653">Feed card menu half height</translation>
 <translation id="2830783625999891985">Kandungan papan keratan disembunyikan</translation>
+<translation id="2832220615205666541">Rupa baharu untuk akses mudah kepada item penting anda</translation>
 <translation id="9087158967432747643">Tetapan, ralat Brave sync chain</translation>
 <translation id="2838367486340230368">Penjelasan panduan privasi dibuka pada ketinggian separuh</translation>
 <translation id="2839604041336226596"><ph name="TAB_TITLE"/>, Tab Tersemat Berbilang Pilihan</translation>
@@ -451,6 +458,7 @@ Orang yang mengetahui ungkapan laluan anda sahaja yang dapat membaca data anda y
 <translation id="2876136027428473467"><ph name="CHILD_NAME"/> mahu anda meluluskan laman web ini:</translation>
 <translation id="2876556152483133018">Carian laman</translation>
 <translation id="6756656512757374876">Ketahui lebih lanjut tentang <ph name="BEGIN_LINK"/>cara Brave mengekalkan data anda peribadi<ph name="END_LINK"/></translation>
+<translation id="2877922074420892347">Minta Gemini tentang apa-apa sahaja pada halaman anda</translation>
 <translation id="2885355868600171871">Langkau kepada bar alamat</translation>
 <translation id="8541922081612557424">Perihal Brave</translation>
 <translation id="2891154217021530873">Hentikan pemuatan halaman</translation>
@@ -535,6 +543,7 @@ Orang yang mengetahui ungkapan laluan anda sahaja yang dapat membaca data anda y
 <translation id="3189635831478931757">Kumpulan tab <ph name="GROUP_TITLE"/></translation>
 <translation id="3200536777393523575">Tutup tetingkap semasa anda?</translation>
 <translation id="3207960819495026254">Ditandai halaman</translation>
+<translation id="3208321278970793882">Apl</translation>
 <translation id="3208584281581115441">Semak sekarang</translation>
 <translation id="3211426585530211793"><ph name="ITEM_TITLE"/> dipadamkan</translation>
 <translation id="3232293466644486101">Padamkan data semakan imbas…</translation>
@@ -586,6 +595,7 @@ Orang yang mengetahui ungkapan laluan anda sahaja yang dapat membaca data anda y
 <translation id="7384339501748168186">Untuk melindungi privasi anda, Brave tidak akan mengisi kata laluan anda ke dalam medan ini secara automatik.</translation>
 <translation id="3474624961160222204">Teruskan sebagai <ph name="NAME"/></translation>
 <translation id="3478363558367712427">Anda boleh memilih enjin carian anda</translation>
+<translation id="3479552764303398839">Bukan sekarang</translation>
 <translation id="6165882953768534820">Fail yang dieksport mungkin boleh diakses oleh orang lain, termasuk apl. Setelah anda mengeksport kata laluan anda, kata laluan tersebut akan dipadamkan daripada Brave.</translation>
 <translation id="3488199663160411179">nama</translation>
 <translation id="3493531032208478708"><ph name="BEGIN_LINK"/>Ketahui lebih lanjut<ph name="END_LINK"/> tentang kandungan yang disyorkan</translation>
@@ -640,6 +650,7 @@ Orang yang mengetahui ungkapan laluan anda sahaja yang dapat membaca data anda y
 <translation id="2064782115955508856">{BOOKMARKS_COUNT,plural, =1{1 penanda halaman disimpan pada peranti ini sahaja. Untuk menggunakan kata laluan ini pada peranti anda yang lain, simpan kata laluan dalam Brave sync chain anda.}other{# penanda halaman disimpan pada peranti ini sahaja. Untuk menggunakan item ini pada peranti anda yang lain, simpan item dalam Brave sync chain anda.}}</translation>
 <translation id="3692944402865947621">Muat turun <ph name="FILE_NAME"/> gagal kerana lokasi storan tidak dapat dicapai.</translation>
 <translation id="3699022356773522638">Muat turun fail?</translation>
+<translation id="3701167022068948696">Betulkan sekarang</translation>
 <translation id="3701515417135397388">Memberi anda amaran jika terdapat kata laluan terjejas dalam pelanggaran data</translation>
 <translation id="3703166520839776970">Jika masalah ini tetap berlaku, pilih "Lagi butiran" di bawah untuk mendapatkan maklumat lanjut daripada <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/>.</translation>
 <translation id="3708100450779900829">Apabila peranti anda dilipat, anda boleh membuat pilihan atau menyentuh dan menahan bar alamat untuk menukar kedudukan</translation>
@@ -730,7 +741,6 @@ Orang yang mengetahui ungkapan laluan anda sahaja yang dapat membaca data anda y
 <translation id="405399507749852140">Dapatkan makluman sekiranya harga jatuh pada mana-mana laman</translation>
 <translation id="4056223980640387499">Sepia</translation>
 <translation id="4062305924942672200">Maklumat undang-undang</translation>
-<translation id="4070897657850712662">{NUM_SITES,plural, =1{Kira-kira 1 pemberitahuan sehari}other{Kira-kira # pemberitahuan sehari}}</translation>
 <translation id="4072805772816336153">Cuba lagi nanti</translation>
 <translation id="4084682180776658562">Penanda halaman</translation>
 <translation id="4521874409998847950">Daripada <ph name="PUBLISHER_ORIGIN"/> – <ph name="BEGIN_DEEMPHASIZED"/>disampaikan oleh Brave<ph name="END_DEEMPHASIZED"/></translation>
@@ -740,6 +750,7 @@ Orang yang mengetahui ungkapan laluan anda sahaja yang dapat membaca data anda y
 <translation id="2967753255515860650">Untuk melindungi kerja anda pada Brave, organisasi anda akan dapat melihat atau mengurus maklumat tertentu apabila anda log masuk ke Brave</translation>
 <translation id="1523634703470981382">Kemaskinian Brave Password Manager dibuka</translation>
 <translation id="4107207375883769436">Organisasi anda mungkin perlu melihat dan mengurus data penyemakan imbas dalam profil kerja anda, seperti sejarah penyemakan imbas dan kata laluan anda</translation>
+<translation id="1773869214902782076">Persetujuan untuk menyambungkan Brave Workspace kepada perkhidmatan Search</translation>
 <translation id="4113030288477039509">Diurus oleh pentadbir anda</translation>
 <translation id="4116038641877404294">Muat turun halaman untuk digunakan di luar talian</translation>
 <translation id="37459938731864814">Anda tidak perlu mengingati kata laluan ini. Kata laluan ini akan disimpan pada Brave Password Manager untuk <ph name="USERNAME"/>.</translation>
@@ -748,6 +759,7 @@ Orang yang mengetahui ungkapan laluan anda sahaja yang dapat membaca data anda y
 <translation id="4137746084635924146">Bahasa peranti semasa</translation>
 <translation id="414128724510021958">Laman desktop diminta secara lalai</translation>
 <translation id="4150837143272125910">Kemaskinian telah dimuat turun</translation>
+<translation id="1420403815227361031">Pratonton rupa baharu Brave, yang dibina untuk kemudahan</translation>
 <translation id="4162867837470729563">Senarai pilihan perkongsian pada ketinggian penuh.</translation>
 <translation id="4164642020717536140">Penyemakan imbas web yang pantas dan selamat</translation>
 <translation id="4165077084524712774">Lagi alatan</translation>
@@ -763,6 +775,7 @@ Orang yang mengetahui ungkapan laluan anda sahaja yang dapat membaca data anda y
 <translation id="4188638484665452040">Gemini dinyahsematkan</translation>
 <translation id="6423270958351890725">{NUM_REVOKED_PERMISSIONS,plural, =1{Brave menghentikan laman ini daripada menghantar pemberitahuan disebabkan oleh spam atau kandungan berbentuk penipuan}other{Brave menghentikan laman ini daripada menghantar pemberitahuan disebabkan oleh spam atau kandungan berbentuk penipuan}}</translation>
 <translation id="4195643157523330669">Buka dalam tab baharu</translation>
+<translation id="4195814663415092787">Sambung semula dari tempat anda berhenti</translation>
 <translation id="4197828496439691735">{NUM_TABS,plural, =1{1 tab pada peranti ini}other{# tab pada peranti ini}}</translation>
 <translation id="4198268995694216131">Laman tambahan</translation>
 <translation id="4198423547019359126">Tiada lokasi muat turun tersedia</translation>
@@ -771,8 +784,8 @@ Orang yang mengetahui ungkapan laluan anda sahaja yang dapat membaca data anda y
 <translation id="421517251707893998">Ketik sematkan pintasan ini</translation>
 <translation id="421590277191613555"><ph name="GROUP_DESCRIPTION"/> - <ph name="COLLAPSED_STATE"/></translation>
 <translation id="4216511743389425832">Dengar halaman ini</translation>
+<translation id="421881184879612737">Anda boleh menyesuaikan Halaman utama anda dalam <ph name="BEGIN_LINK"/>tetapan<ph name="END_LINK"/>. Ditetapkan kepada halaman Tab Baharu secara lalai jika tiada halaman utama ditetapkan.</translation>
 <translation id="4225895483398857530">Pintasan bar alat</translation>
-<translation id="4232376164796433044">Kata laluan dan Autolengkap</translation>
 <translation id="4242533952199664413">Buka tetapan</translation>
 <translation id="7445061995866044926">Log keluar daripada Brave?</translation>
 <translation id="425582637250725228">Perubahan yang anda buat mungkin tidak disimpan.</translation>
@@ -785,6 +798,7 @@ Orang yang mengetahui ungkapan laluan anda sahaja yang dapat membaca data anda y
 <translation id="6553929648301062677">Organisasi anda, <ph name="MANAGED_DOMAIN"/>, mengurus akaun yang anda log masuk dan cara Brave boleh digunakan. Pentadbir anda boleh menyediakan atau mengehadkan ciri tertentu.</translation>
 <translation id="4285498937028063278">Menyahpin</translation>
 <translation id="4285846616383034558">Kuki, cache dan data laman lain</translation>
+<translation id="1221676301856788957">Enjin carian yang anda pilih akan digunakan secara lalai dalam Brave</translation>
 <translation id="4291407919474070700"><ph name="BEGIN_LINK"/>Hidupkan kunci skrin dalam tetapan Android<ph name="END_LINK"/></translation>
 <translation id="4293154608148215505">telefon anda</translation>
 <translation id="6832281010376434074">Sambungan anda disimpan dalam Brave sync chain anda tetapi sebarang data yang disimpan pada peranti ini sahaja mungkin dipadamkan</translation>
@@ -812,6 +826,7 @@ Orang yang mengetahui ungkapan laluan anda sahaja yang dapat membaca data anda y
 <translation id="4374192654218566997">\n\nAnda juga boleh mengalih keluar data ini daripada peranti ini:</translation>
 <translation id="4378154925671717803">Telefon</translation>
 <translation id="4380055775103003110">Jika masalah ini tetap berlaku, anda boleh mencuba cara lain untuk meneruskan pada <ph name="SITE_ETLD_PLUS_ONE"/>.</translation>
+<translation id="4381351546374507910">Log masuk untuk mendapatkan penanda halaman, kata laluan dan maklumat Autolengkap anda merentas semua peranti anda.</translation>
 <translation id="4384468725000734951">Menggunakan Sogou untuk carian</translation>
 <translation id="4387647248986092471">Buat kunci profil kereta</translation>
 <translation id="4387817230000841154">Buka Muat Turun</translation>
@@ -855,12 +870,15 @@ Brave sync chain anda mungkin mempunyai sejarah penyemakan imbas dalam bentuk la
 <translation id="4537137366307982887">Pilihan ikut serta pemberitahuan petua dibuka pada ketinggian penuh</translation>
 <translation id="4537987892902330164">Anda kekal log masuk sebagai <ph name="NAME_OR_EMAIL"/>.</translation>
 <translation id="4558311620361989323">Pintasan halaman web</translation>
+<translation id="4558547432122102499"><ph name="USER_NAME"/>, <ph name="EMAIL"/>. Keahlian <ph name="SUBSCRIPTION_NAME"/>.</translation>
 <translation id="4572422548854449519">Log masuk ke akaun terurus</translation>
 <translation id="4577115723294378384">Isih mengikut A hingga Z</translation>
 <translation id="4578289292431526768">Mari mulakan</translation>
 <translation id="4583164079174244168">{MINUTES,plural, =1{# minit yang lalu}other{# minit yang lalu}}</translation>
 <translation id="4585751637295612750">Buka tab baharu untuk menambahkan imej pada soalan anda</translation>
+<translation id="4585793705637313973">Edit halaman</translation>
 <translation id="4587589328781138893">Tapak</translation>
+<translation id="248909535888660225">Brave mengandungi bar alat bawah baharu, yang dibina untuk kemudahan. Anda boleh bertukar kembali pada bila-bila masa dalam <ph name="BEGIN_LINK"/>tetapan<ph name="END_LINK"/>.</translation>
 <translation id="4594952190837476234">Halaman luar talian ini dari <ph name="CREATION_TIME"/> dan mungkin berbeza daripada versi dalam talian.</translation>
 <translation id="4595237294768457124">Buka halaman Tab baharu</translation>
 <translation id="4595276580892809760">Lampirkan imej daripada galeri</translation>
@@ -925,10 +943,13 @@ Brave sync chain anda mungkin mempunyai sejarah penyemakan imbas dalam bentuk la
 <translation id="4807098396393229769">Nama pada kad</translation>
 <translation id="2417506209221736982">Log masuk ke laman ini dan Brave untuk mendapatkan maklumat anda yang disimpan dan pelbagai lagi pada semua peranti anda</translation>
 <translation id="480990236307250886">Buka halaman utama</translation>
+<translation id="4812684235631257312">Hos</translation>
 <translation id="4816492930507672669">Muat halaman</translation>
+<translation id="4819558594335204796">Buka Halaman utama</translation>
 <translation id="4822710610088666676"><ph name="TAB_GROUP_TITLE"/> kumpulan tab ditutup dan disimpan</translation>
 <translation id="2593289874938379417">Brave tidak boleh mengakses sumber yang diminta.</translation>
 <translation id="483742037940503070">{TAB_COUNT,plural, =1{Pulihkan kumpulan tab <ph name="TAB_COUNT_ONE"/> tab, warna <ph name="COLOR_NAME"/>, sebagai kumpulan tab latar baharu.}other{Pulihkan kumpulan tab <ph name="TAB_COUNT_MANY"/> tab, warna <ph name="COLOR_NAME"/>, sebagai kumpulan tab latar baharu.}}</translation>
+<translation id="48431900345921167">Sesetengah perkhidmatan tidak tersedia untuk <ph name="ACCOUNT_EMAIL"/></translation>
 <translation id="4849731766219625109">Gunakan akaun <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> anda</translation>
 <translation id="4850886885716139402">Lihat</translation>
 <translation id="4860895144060829044">Hubungi</translation>
@@ -985,6 +1006,7 @@ Brave sync chain anda mungkin mempunyai sejarah penyemakan imbas dalam bentuk la
 <translation id="5052017727857614804">{WINDOW_COUNT,plural, =1{<ph name="WINDOW_COUNT_ONE"/> Tetingkap Dipilih}other{<ph name="WINDOW_COUNT_NORMAL"/> Tetingkap Dipilih}}</translation>
 <translation id="5058506215037547387">Pratonton halaman</translation>
 <translation id="506254248375231072">Tiada tab</translation>
+<translation id="5065494736868031814">Dalam bar alat</translation>
 <translation id="5075939510584558547">Simpan tanpa penyulitan</translation>
 <translation id="5078638979202084724">Tanda halaman semua tab</translation>
 <translation id="6518666204737985156">Log masuk ke laman ini dan Brave untuk mendapatkan penanda halaman anda dan pelbagai lagi pada semua peranti anda</translation>
@@ -992,6 +1014,7 @@ Brave sync chain anda mungkin mempunyai sejarah penyemakan imbas dalam bentuk la
 <translation id="5096775069898886423">Untuk laman yang tidak menyokong sambungan selamat, dapatkan amaran sebelum melawat laman tersebut</translation>
 <translation id="510275257476243843">1 jam lagi</translation>
 <translation id="1006701764546698765">Urus data Brave lain</translation>
+<translation id="5111326646107464148">Buka kumpulan dalam tetingkap baharu</translation>
 <translation id="5114895953710637392">Helaian penapis apl ditutup.</translation>
 <translation id="5115811374190515607">ke <ph name="PRODUCT_NAME"/></translation>
 <translation id="7143053178237996319">Anda boleh menggunakan Brave pada bila-bila masa anda mengetik pautan dalam mesej, dokumen dan apl lain</translation>
@@ -1034,7 +1057,6 @@ Brave sync chain anda mungkin mempunyai sejarah penyemakan imbas dalam bentuk la
 <translation id="5284295735376057059">Sifat dokumen</translation>
 <translation id="5286907366254680517">Dikesan</translation>
 <translation id="5290322819358431297">Autolengkap kata laluan anda</translation>
-<translation id="5292796745632149097">Hantar ke</translation>
 <translation id="1078957913029848404">Anda log masuk sebagai <ph name="EMAIL"/>. Anda boleh menghentikan penyegerakan pada bila-bila masa dalam tetapan ini. Brave mungkin memeribadikan Search dan perkhidmatan lain berdasarkan sejarah anda.</translation>
 <translation id="5304593522240415983">Medan ini tidak boleh kosong</translation>
 <translation id="5306014156308790439">Tambahkan pada koleksi dilumpuhkan</translation>
@@ -1052,9 +1074,9 @@ Brave sync chain anda mungkin mempunyai sejarah penyemakan imbas dalam bentuk la
 <translation id="5355191726083956201">Perlindungan Dipertingkat dihidupkan</translation>
 <translation id="5375374982898812658">Anda akan kehilangan akses kepada kumpulan tab “<ph name="GROUP_NAME"/>” dengan serta-merta dan kumpulan tab ini akan dipadamkan daripada semua peranti anda</translation>
 <translation id="537865165090710757">Simpan dan kongsi</translation>
-<translation id="5385892579392932755">komputer riba anda</translation>
 <translation id="5390367025924544771"><ph name="WEBSITE_ORIGIN"/> mahu menggunakan maklumat peribadi daripada dompet digital anda. Teruskan hanya jika anda mempercayai laman ini. Laman berbahaya mungkin memperdaya anda untuk mendedahkan maklumat seperti nama sah atau nombor ID anda.</translation>
 <translation id="4799771635362945886">Pastikan anda dapat menggunakan data Brave pada bila-bila masa dalam Brave sync chain anda</translation>
+<translation id="5397794290049113714">Anda</translation>
 <translation id="539881862970320163">Kata laluan kukuh dicadangkan. Papan kekunci tersembunyi.</translation>
 <translation id="5404274604891474619">Tidak dapat mengedit PDF</translation>
 <translation id="5409881200985013443">Serahkan <ph name="ONE_TIME_CODE"/> pada <ph name="CLIENT_NAME"/>?</translation>
@@ -1097,6 +1119,7 @@ Brave sync chain anda mungkin mempunyai sejarah penyemakan imbas dalam bentuk la
 <translation id="5568069709869097550">Tidak boleh log masuk</translation>
 <translation id="557018954714092179">Buat folder baharu</translation>
 <translation id="5578795271662203820">Cari imej ini di <ph name="SEARCH_ENGINE"/></translation>
+<translation id="558563010977877295">Buka halaman tertentu atau satu set halaman.</translation>
 <translation id="5596627076506792578">Lagi pilihan</translation>
 <translation id="6894318537270274409">Untuk mendapatkan lebih banyak tetapan yang menggunakan data untuk meningkatkan pengalaman Brave anda, akses <ph name="BEGIN_LINK"/>Perkhidmatan Brave<ph name="END_LINK"/>.</translation>
 <translation id="5601924940067278327">Dapatkan tab anda dan pelbagai lagi pada semua peranti anda</translation>
@@ -1126,6 +1149,7 @@ Brave sync chain anda mungkin mempunyai sejarah penyemakan imbas dalam bentuk la
 <translation id="5715150588940290235">Padamkan kod keselamatan yang disimpan?</translation>
 <translation id="572328651809341494">Tab terbaharu</translation>
 <translation id="2628630689312565278">Perkhidmatan Brave terpaut</translation>
+<translation id="5733447028358645932">Pengguna yang menyemak imbas</translation>
 <translation id="5744751019568455640">Yang berikut ialah suara yang boleh anda pilih untuk membacakan halaman web anda. Jika anda suka suara ini dan mahu saya terus menggunakan suara itu, ketik nama suara tersebut.</translation>
 <translation id="574845902699630049">Kongsi sebagai <ph name="OWNER_FULL_NAME"/></translation>
 <translation id="3088191967551450609">Brave memerlukan akses storan untuk memuat turun fail.</translation>
@@ -1165,6 +1189,7 @@ Brave sync chain anda mungkin mempunyai sejarah penyemakan imbas dalam bentuk la
 <translation id="6538479075382111079">Menghantar perangkaan penggunaan dan laporan ranap sistem secara automatik kepada Brave</translation>
 <translation id="5869522115854928033">Kata laluan disimpan</translation>
 <translation id="5870416898561279542">Tab dan kumpulan pendua atau tab dan kumpulan yang tidak digunakan selama <ph name="DAYS_INACTIVE"/> hari dialihkan ke sini<ph name="AUTODELETE_SECTION"/>. Anda boleh menukar pilihan ini pada bila-bila masa dalam <ph name="DECLUTTER_SETTINGS_TITLE"/>.</translation>
+<translation id="5882488054564514114">Log masuk untuk mendapatkan data anda merentas peranti anda dan memeribadikan pengalaman anda.</translation>
 <translation id="2496394743292988533">Pemberitahuan <ph name="SEPARATOR"/> Brave telah mengalih keluar kebenaran ini kerana laman ini berbahaya</translation>
 <translation id="5895138241574237353">Mulakan Semula</translation>
 <translation id="5896944002928653773">Helaian bawah penafian isyarat perusahaan ditutup</translation>
@@ -1186,12 +1211,14 @@ Brave sync chain anda mungkin mempunyai sejarah penyemakan imbas dalam bentuk la
 <translation id="2373832261299530145"><ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/> <ph name="SEPARATOR"/> Brave telah mengalih keluar kebenaran ini kerana anda belum melawati laman web ini baru-baru ini</translation>
 <translation id="5995726099713306770">Muat turun halaman sekali lagi?</translation>
 <translation id="6456271171669383967">Kekalkan Brave</translation>
+<translation id="6000860861660592745">Pilihan disimpan</translation>
 <translation id="6002122790816966947">Peranti anda</translation>
 <translation id="6011308810877101166">Tingkatkan cadangan carian</translation>
 <translation id="6013305291643746595">Mengisih mengikut tertib paling lama</translation>
 <translation id="296137235951584143">Peribadikan Brave anda</translation>
 <translation id="6023820583797130428">Buka menu untuk kembali</translation>
 <translation id="6026538407078977628">Kembangkan kepada skrin penuh</translation>
+<translation id="6027619584715411062">Log masuk untuk mendapatkan penanda halaman, kata laluan dan pelbagai lagi pada semua peranti anda.</translation>
 <translation id="6039379616847168523">Lompat ke tab seterusnya</translation>
 <translation id="6040143037577758943">Tutup</translation>
 <translation id="604124094241169006">Automatik</translation>
@@ -1211,6 +1238,7 @@ Brave sync chain anda mungkin mempunyai sejarah penyemakan imbas dalam bentuk la
 <translation id="4726571606794511368">Jika Brave juga merupakan enjin carian lalai anda, anda dapat melihat cadangan yang lebih baik dan berkaitan secara kontekstual</translation>
 <translation id="6104768972315313991">Kod QR dijana</translation>
 <translation id="610630277578876674">Buka pautan dengan pantas dalam mesej dan pelbagai lagi</translation>
+<translation id="1938645193923819024">Berdasarkan undang-undang di rantau anda, anda perlu memilih enjin carian anda untuk Brave</translation>
 <translation id="6112702117600201073">Memuat semula halaman</translation>
 <translation id="612221930823678863">URL dengan <ph name="QUERY"/> sebagai ganti pertanyaan</translation>
 <translation id="6122831415929794347">Matikan Penyemakan Imbas Selamat?</translation>
@@ -1228,14 +1256,12 @@ Brave sync chain anda mungkin mempunyai sejarah penyemakan imbas dalam bentuk la
 <translation id="6140948187512243695">Tunjukkan butiran</translation>
 <translation id="6142183503755612900">Anda boleh menukar enjin carian lalai anda pada bila-bila masa dalam tetapan</translation>
 <translation id="6146563240635539929">Video</translation>
-<translation id="614890671148262506">Sentiasa benarkan pemberitahuan daripada laman ini</translation>
 <translation id="6150320133806434356">Penanda halaman disimpan</translation>
 <translation id="1224606669200461217">Untuk menggunakan dan menyimpan data Brave dalam Brave sync chain anda, kemas kinikan Brave</translation>
 <translation id="6154478581116148741">Hidupkan kunci skrin dalam Tetapan untuk mengeksport kata laluan anda daripada peranti ini</translation>
 <translation id="6156323911414505561">Tunjukkan bar penanda halaman</translation>
 <translation id="7087658909840709934">Mempramuat halaman yang diramal oleh Brave akan anda lawati.</translation>
 <translation id="6165508094623778733">Ketahui lebih lanjut</translation>
-<translation id="6170675927290506430">Akses tetapan pemberitahuan</translation>
 <translation id="6186394685773237175">Tiada kata laluan yang terjejas ditemukan</translation>
 <translation id="6192907950379606605">Dapatkan perihalan imej</translation>
 <translation id="6193448654517602979">Pilih tab</translation>
@@ -1253,6 +1279,7 @@ Sebagai contoh, sesetengah laman web mungkin memberi respons kepada permintaan i
 <translation id="6246073558347462570">Tetingkap timbul konteks</translation>
 <translation id="8883879481897424949">Brave Password Manager</translation>
 <translation id="6248988683584659830">Tetapan carian</translation>
+<translation id="6250046936554288508">Pintasan AI Mode</translation>
 <translation id="2715956954609894918">Lihat sejarah Brave anda di sini</translation>
 <translation id="6254139308321626268">Anda sedang melihat fail PDF</translation>
 <translation id="725280687245147974">Dengan alatan daripada Brave, anda boleh menyemak imbas dengan selamat dan mengekalkan kawalan anda</translation>
@@ -1352,6 +1379,7 @@ Sebagai contoh, sesetengah laman web mungkin memberi respons kepada permintaan i
 <translation id="6573096386450695060">Sentiasa benarkan</translation>
 <translation id="1571495184426713852">Versi baharu Brave tersedia</translation>
 <translation id="658099107946526506">Lindungi penyemakan imbas peribadi anda dengan PIN untuk mengelakkan akses yang tidak diingini</translation>
+<translation id="65829135876155327">Tempoh masa</translation>
 <translation id="6583199322650523874">Tandai halaman semasa</translation>
 <translation id="6588043302623806746">Gunakan DNS selamat</translation>
 <translation id="6590471736817333463">Jimat sehingga 60% data</translation>
@@ -1360,17 +1388,18 @@ Sebagai contoh, sesetengah laman web mungkin memberi respons kepada permintaan i
 <translation id="2466982615210189224">Imej dihantar kepada Brave untuk meningkatkan perihalan untuk anda.</translation>
 <translation id="6602173570135186741">Autolengkap dan kata laluan</translation>
 <translation id="661266467055912436">Meningkatkan keselamatan untuk anda dan semua orang yang melayari web.</translation>
-<translation id="6615455863669487791">Tunjukkan kepada saya</translation>
 <translation id="8127050479140582768">Untuk menghantar tab ini ke peranti lain, log masuk ke Brave pada kedua-dua peranti</translation>
 <translation id="6627583120233659107">Edit folder</translation>
 <translation id="6636623428211296678">Terokai lebih banyak tetapan di bawah atau selesaikan sekarang</translation>
 <translation id="7939692063031538305">Untuk membantu dalam usaha meningkatkan apl, Brave menghantar data penggunaan dan ranap sistem kepada Brave. <ph name="BEGIN_UMA_LINK"/>Urus<ph name="END_UMA_LINK"/></translation>
+<translation id="6640259500074236510">Item penting anda, terus pada bar alat bawah. Anda boleh bertukar kembali pada bila-bila masa dalam <ph name="BEGIN_LINK"/>tetapan<ph name="END_LINK"/>.</translation>
 <translation id="6642299196749785472">Lampirkan tab</translation>
 <translation id="7556503430569358637">URL yang anda lawati dihantar kepada Brave untuk meramal laman yang mungkin anda lawati seterusnya</translation>
 <translation id="6648977384226967773">{CONTACT,plural, =1{<ph name="CONTACT_PREVIEW"/>\u2026 dan <ph name="NUMBER_OF_ADDITIONAL_CONTACTS"/> lagi}other{<ph name="CONTACT_PREVIEW"/>\u2026 dan <ph name="NUMBER_OF_ADDITIONAL_CONTACTS"/> lagi}}</translation>
 <translation id="6659594942844771486">Tab</translation>
 <translation id="666731172850799929">Buka dalam <ph name="APP_NAME"/></translation>
 <translation id="6669390930482049506">Beritahu saya</translation>
+<translation id="6670742294143102726">Pilih satu atau beberapa tab untuk ditambahkan pada carian anda</translation>
 <translation id="6671495933530132209">Salin imej</translation>
 <translation id="6672697278890207089">Masukkan ungkapan laluan anda</translation>
 <translation id="6675622031235530028">Tahan Ctrl+Q untuk keluar</translation>
@@ -1385,6 +1414,7 @@ Sebagai contoh, sesetengah laman web mungkin memberi respons kepada permintaan i
 <translation id="671481426037969117">Pemasa <ph name="FQDN"/> anda sudah tamat. Pemasa akan bermula lagi esok.</translation>
 <translation id="6716434912087331834">Untuk memulihkan tetingkap baharu, kurangkan jumlah tetingkap aktif kepada <ph name="MAX_WINDOW_COUNT_MINUS_ONE"/> atau kurang. Tetingkap tidak aktif akan dipadamkan selepas 6 bulan.</translation>
 <translation id="7499197548870160669">Dalam Brave sync chain anda</translation>
+<translation id="6725340821578440069">Tapis mengikut peranti</translation>
 <translation id="6734310707649923383">Anda boleh melihat halaman yang telah dilawati atau memadamkan halaman tersebut daripada sejarah anda</translation>
 <translation id="6738867403308150051">Memuat turun…</translation>
 <translation id="6745063744988317486">Mono</translation>
@@ -1402,7 +1432,6 @@ Sebagai contoh, sesetengah laman web mungkin memberi respons kepada permintaan i
 <translation id="679845623837196966">Paparkan senarai bacaan</translation>
 <translation id="679956319013005046">Untuk menetapkan autolengkap bagi perkhidmatan pilihan anda, tambahkan perkhidmatan tersebut dalam <ph name="BEGIN_LINK"/>Tetapan Android<ph name="END_LINK"/> dahulu.</translation>
 <translation id="6802555630140434547">Tetingkap akan ditutup</translation>
-<translation id="6803791793483522764">Semak pemberitahuan</translation>
 <translation id="6811034713472274749">Halaman sedia untuk dipaparkan</translation>
 <translation id="6813359536773993594">{FILE_COUNT,plural, =1{Imej, 1 imej dalam senarai}other{Imej, # imej dalam senarai}}</translation>
 <translation id="8418237809013783651">Log masuk ke Brave, dibuka.</translation>
@@ -1432,9 +1461,7 @@ Sebagai contoh, sesetengah laman web mungkin memberi respons kepada permintaan i
 <translation id="6880903702195291049">Kebenaran nampak baik</translation>
 <translation id="6883204995689174413">Kongsi</translation>
 <translation id="8975140877370364494">{ITEMS_COUNT,plural, =1{1 item disimpan pada peranti ini sahaja. Untuk menggunakan kata laluan ini pada peranti anda yang lain, simpan kata laluan dalam Brave sync chain anda.}other{# item disimpan pada peranti ini sahaja. Untuk menggunakan item ini pada peranti anda yang lain, simpan item dalam Brave sync chain anda.}}</translation>
-<translation id="6883906387682976294">Nyahlanggan pemberitahuan daripada laman ini</translation>
 <translation id="688398477366397178">Benarkan laman web mengetahui bahasa tuturan anda. Laman web ini akan menunjukkan kandungan dalam bahasa tersebut, jika boleh.</translation>
-<translation id="6885933993535178919">{NUM_SITES,plural, =1{Telah menyahlanggan daripada 1 laman}other{Telah menyahlanggan daripada # laman}}</translation>
 <translation id="6886500155621657325">{ITEMS_COUNT,plural, =1{1 Kata laluan}other{# kata laluan}}</translation>
 <translation id="5241784838196645561">Untuk menggunakan sambungan ini, log masuk ke Brave. Anda juga akan dapat menggunakan dan menyimpan kata laluan anda dan pelbagai lagi daripada Brave sync chain anda.</translation>
 <translation id="6896758677409633944">Salin</translation>
@@ -1442,7 +1469,6 @@ Sebagai contoh, sesetengah laman web mungkin memberi respons kepada permintaan i
 <translation id="6900532703269623216">Perlindungan dipertingkat</translation>
 <translation id="6900654715912436255">Adakah anda pasti mahu memadamkan enjin carian ini?</translation>
 <translation id="748044163560741026">Pastikan anda dapat menggunakan kata laluan pada bila-bila masa dalam Brave sync chain anda</translation>
-<translation id="6908230663105268638">Pemberitahuan dibenarkan untuk <ph name="SITE_NAME"/></translation>
 <translation id="6908998565271542516">Pilihan untuk meluluskan atau tidak meluluskan laman web yang dibuka pada ketinggian penuh</translation>
 <translation id="6909589135458168665">Halaman Pramuat</translation>
 <translation id="6910211073230771657">Dipadamkan</translation>
@@ -1462,6 +1488,7 @@ Sebagai contoh, sesetengah laman web mungkin memberi respons kepada permintaan i
 <translation id="6963766334940102469">Padamkan penanda halaman</translation>
 <translation id="6964300328304469089"><ph name="NAME"/>, <ph name="EMAIL"/> dipilih pada masa ini. Pilih akaun.</translation>
 <translation id="6965382102122355670">OK</translation>
+<translation id="6965978654500191972">Peranti</translation>
 <translation id="6968350777423863208">{NUMBER_OF_TABS,plural, =1{Lihat <ph name="TABS_COUNT_ONE"/> tab dengan aktiviti baharu dalam kumpulan tab dikongsi}other{Lihat <ph name="TABS_COUNT_MANY"/> tab dengan aktiviti baharu dalam kumpulan tab dikongsi}}</translation>
 <translation id="6971555615916967190">Pilihan mod membaca dibuka pada ketinggian separuh</translation>
 <translation id="6971862865055170158">Jangan luluskan</translation>
@@ -1473,6 +1500,7 @@ Sebagai contoh, sesetengah laman web mungkin memberi respons kepada permintaan i
 <translation id="6996145122199359148">Muat turun halaman ini</translation>
 <translation id="7007648447224463482">Buka semua dalam tetingkap baharu</translation>
 <translation id="7013762323294215682">Kunci laluan akan disimpan pada Password Manager anda. Sesiapa sahaja yang boleh mengakses Password Manager anda akan dapat menggunakan kunci laluan ini.</translation>
+<translation id="7017219178341817193">Tambah halaman baharu</translation>
 <translation id="7022756207310403729">Buka dalam penyemak imbas</translation>
 <translation id="7029809446516969842">Kata laluan</translation>
 <translation id="8400061599399680870">Jadikan Brave sebagai lalai</translation>
@@ -1495,6 +1523,7 @@ Sebagai contoh, sesetengah laman web mungkin memberi respons kepada permintaan i
 <translation id="7119984597597798764">Tutup <ph name="INSTANCE_TITLE"/></translation>
 <translation id="721261350616678948">Log masuk ke Brave</translation>
 <translation id="7130633106249192408">Padamkan data semakan imbas daripada peranti ini</translation>
+<translation id="7134511521562699550">Dalam bar alamat</translation>
 <translation id="7136694880210472378">Jadikan lalai</translation>
 <translation id="7136902389402789299">{NUM_SITES,plural, =1{Kebenaran telah disemak untuk 1 laman}other{Kebenaran telah disemak untuk # laman}}</translation>
 <translation id="7138678301420049075">Lain-lain</translation>
@@ -1522,10 +1551,12 @@ Untuk menukar tetapan ini, <ph name="BEGIN_LINK"/>padamkan data Brave dalam akau
 <translation id="7190921792980745354">Sekat <ph name="MEMBER_FULL_NAME"/>?</translation>
 <translation id="7191430249889272776">Tab dibuka di latar belakang.</translation>
 <translation id="7192397795254933433">{NUM_PASSWORDS,plural, =1{Anda perlu menukar kata laluan ini sekarang}other{Anda perlu menukar kata laluan ini sekarang}}</translation>
+<translation id="7192569620455808130">{TAB_COUNT,plural, =1{Pulihkan tetingkap <ph name="TAB_COUNT_ONE"/> tab.}other{Pulihkan tetingkap <ph name="TAB_COUNT_MANY"/> tab.}}</translation>
 <translation id="7196215469483532480">Penjelasan panduan privasi dibuka pada ketinggian penuh</translation>
 <translation id="7196455519852483601">Anda boleh padamkan beberapa atau semua sejarah, kuki dan data laman anda serta pelbagai lagi</translation>
 <translation id="7197682514647286393">Padamkan data semakan imbas</translation>
 <translation id="719791532916917144">Pintasan papan kekunci</translation>
+<translation id="7198747540865146057">Pilih enjin carian lalai anda</translation>
 <translation id="7203150201908454328">Diperluas</translation>
 <translation id="7207760545532569765">Pulihkan <ph name="TAB_COUNT"/> tab sebagai tab latar baharu.</translation>
 <translation id="7221869452894271364">Muatkan semula halaman ini</translation>
@@ -1536,6 +1567,7 @@ Untuk menukar tetapan ini, <ph name="BEGIN_LINK"/>padamkan data Brave dalam akau
 <translation id="72415438529550637">Cadangan kata laluan telah ditutup.</translation>
 <translation id="724510009481365878">Halaman ini tidak dapat dicetak</translation>
 <translation id="7248671827512403053">Aplikasi</translation>
+<translation id="7253205084599155458">Paparkan navigasi dan alatan dalam bar alat bawah untuk akses mudah</translation>
 <translation id="7253951228444156601">Menyemak kata laluan…</translation>
 <translation id="7265857422443387781">Tab Carian dengan Google Lens <ph name="BEGIN_NEW"/>Baharu<ph name="END_NEW"/></translation>
 <translation id="727288900855680735">Serahkan <ph name="ONE_TIME_CODE"/> ke <ph name="ORIGIN"/>?</translation>
@@ -1548,13 +1580,12 @@ Untuk menukar tetapan ini, <ph name="BEGIN_LINK"/>padamkan data Brave dalam akau
 <translation id="7291910923717764901">Perihalan imej ditambah untuk halaman ini</translation>
 <translation id="7293429513719260019">Pilih bahasa</translation>
 <translation id="7298319215489933099"><ph name="TAB_TITLE"/>, Tab Perkongsian Yang Tersemat Dan Dipilih</translation>
-<translation id="7304003340539141201">Minta Gemini membantu anda berkenaan dengan tab dan tugasan anda</translation>
 <translation id="7311244614769792472">Tiada hasil ditemukan</translation>
 <translation id="7314734791127433392">Tidak dapat menyemak kata laluan</translation>
+<translation id="4772371993855445159">Brave berpenampilan baharu, yang dibina untuk kemudahan. Anda boleh bertukar kembali pada bila-bila masa dalam <ph name="BEGIN_LINK"/>tetapan<ph name="END_LINK"/>.</translation>
 <translation id="7324354302972299151">Hantar permintaan "Do Not Track"</translation>
 <translation id="7333041109965360609">Nyahlanggan daripada pemberitahuan</translation>
 <translation id="7335766481146072567">Tekan teruskan</translation>
-<translation id="7336259382292148213">Pemberitahuan nampak baik</translation>
 <translation id="7339898014177206373">Tetingkap baharu</translation>
 <translation id="2756680520962912541">Buka halaman web dalam penyemak imbas Brave</translation>
 <translation id="7352339641508007922">Seret untuk mengambil tangkapan skrin panjang</translation>
@@ -1602,6 +1633,7 @@ Untuk menukar tetapan ini, <ph name="BEGIN_LINK"/>padamkan data Brave dalam akau
 <translation id="7499065150275272675"><ph name="TAB_TITLE"/>, Tab Yang Diredamkan Dan Tersemat</translation>
 <translation id="7500851014030446046">Memuat turun PDF</translation>
 <translation id="7501135638693251872">Semua penanda halaman</translation>
+<translation id="7504076214066136798">Tidak dapat menyimpan pengeditan</translation>
 <translation id="7507207699631365376">Lihat <ph name="BEGIN_LINK"/>dasar privasi<ph name="END_LINK"/> penyedia ini</translation>
 <translation id="750886945254958667">Simpan kumpulan ini untuk menambahkan tab kemudian atau keluar daripada kumpulan ini jika anda tidak mahu akses kepada kumpulan ini lagi</translation>
 <translation id="7514365320538308">Muat Turun</translation>
@@ -1651,6 +1683,7 @@ Untuk menukar tetapan ini, <ph name="BEGIN_LINK"/>padamkan data Brave dalam akau
 <translation id="7697383401610880082">Pemegang seret</translation>
 <translation id="7698359219371678927">Buat e-mel dalam <ph name="APP_NAME"/></translation>
 <translation id="7702420606070050505">Helaian bawah aktiviti baru-baru ini dibuka pada ketinggian penuh</translation>
+<translation id="7706590516064393665"><ph name="USER_NAME_OR_EMAIL"/>. Keahlian <ph name="SUBSCRIPTION_NAME"/>.</translation>
 <translation id="7707922173985738739">Gunakan data mudah alih</translation>
 <translation id="7708994397325774423">Dapatkan akses kepada semua kata laluan anda</translation>
 <translation id="1864444014110998467">Buka Menu Brave</translation>
@@ -1682,6 +1715,7 @@ Untuk menukar tetapan ini, <ph name="BEGIN_LINK"/>padamkan data Brave dalam akau
 <translation id="7821130663268546430">Anda boleh menemukan semua tab yang dibuka dalam penukar tab</translation>
 <translation id="8439902729344548970">Apabila anda log masuk, data ini akan dipautkan kepada Brave sync chain anda untuk melindungi anda merentas perkhidmatan Brave, contohnya meningkatkan perlindungan dalam Gmail selepas insiden keselamatan.</translation>
 <translation id="7824665136384946951">Organisasi anda mematikan Penyemakan Imbas Selamat</translation>
+<translation id="782590969421016895">Gunakan halaman semasa</translation>
 <translation id="7825973332242257878">Kumpulan tab</translation>
 <translation id="7845155831233417403">Anda boleh membuka hingga <ph name="MAX_INSTANCE_COUNT"/> tetingkap. Tutup tetingkap untuk teruskan.</translation>
 <translation id="7846161022626028328">Terdapat ralat. Cuba lagi.</translation>
@@ -1711,6 +1745,7 @@ Untuk menukar tetapan ini, <ph name="BEGIN_LINK"/>padamkan data Brave dalam akau
 <translation id="7956713633345437162">Penanda halaman mudah alih</translation>
 <translation id="7957413488482743710">Kad maya menyembunyikan kad sebenar anda untuk melindungi anda daripada kemungkinan penipuan. <ph name="BEGIN_LINK1"/>Ketahui lebih lanjut tentang kad maya<ph name="END_LINK1"/></translation>
 <translation id="7959485987650214982">Tab pada peranti ini</translation>
+<translation id="7959802829514004148">Tidak dapat memuat turun PDF</translation>
 <translation id="7961926449547174351">Anda telah melumpuhkan akses Storan, sila pergi ke Tetapan untuk mendayakan akses itu.</translation>
 <translation id="2939504940637874963">Anda boleh menggunakan kata laluan yang disimpan pada mana-mana peranti. Kata laluan tersebut disimpan pada Brave Password Manager untuk <ph name="ACCOUNT"/>.</translation>
 <translation id="7968014550143838305">Ditambahkan pada senarai bacaan</translation>
@@ -1721,6 +1756,7 @@ Untuk menukar tetapan ini, <ph name="BEGIN_LINK"/>padamkan data Brave dalam akau
 <translation id="799576009106109668">Anda akan menyemak imbas dengan lebih pantas kerana kandungan dimuatkan secara proaktif berdasarkan lawatan halaman web semasa anda</translation>
 <translation id="7997875520309653083">Leret dari tepi sebelah kanan untuk kembali</translation>
 <translation id="7998918019931843664">Buka semula tab yang ditutup</translation>
+<translation id="8000020256436988724">Bar alat</translation>
 <translation id="8001245658307297681">Anda sedang melihat fail setempat</translation>
 <translation id="800155843932969169">Buat dan simpan kata laluan anda dengan selamat, log masuk dengan lebih pantas dan kenal pasti masalah keselamatan kata laluan untuk memastikan anda selamat</translation>
 <translation id="8004582292198964060">Penyemak Imbas</translation>
@@ -1732,6 +1768,7 @@ Untuk menukar tetapan ini, <ph name="BEGIN_LINK"/>padamkan data Brave dalam akau
 <translation id="637056629897848211">Sesetengah sambungan boleh menambahkan enjin carian pada Brave.</translation>
 <translation id="8037750541064988519"><ph name="DAYS"/> hari lagi</translation>
 <translation id="8037801708772278989">Disemak sebentar tadi</translation>
+<translation id="8038975372993801438">Tapis mengikut tempoh masa</translation>
 <translation id="804335162455518893">Kad SD tidak ditemui</translation>
 <translation id="8051695050440594747"><ph name="MEGABYTES"/> MB tersedia</translation>
 <translation id="2317945146070194624">Buka dalam tab Brave baharu</translation>
@@ -1793,6 +1830,7 @@ Untuk menukar tetapan ini, <ph name="BEGIN_LINK"/>padamkan data Brave dalam akau
 <translation id="8244387390464017490">Sesuaikan halaman tab baharu</translation>
 <translation id="8244444485683708655">Lampirkan gambar kamera</translation>
 <translation id="8250920743982581267">Dokumen</translation>
+<translation id="8254205582828322729">Ketik Simpan untuk menggunakan kata laluan ini dengan mudah apabila anda log masuk selepas ini</translation>
 <translation id="8257429805444572809">Telah menyahlanggan daripada <ph name="DOMAIN"/></translation>
 <translation id="8258999165172757081">Ditambah</translation>
 <translation id="2876689296031086375">Oleh sebab halaman pramuat disulitkan, Brave tidak akan mempelajari apa-apa tentang kandungan halaman yang dipramuat. Pelayan Brave akan mengetahui laman yang dipramuat secara peribadi. Maklumat ini hanya digunakan untuk pramuat halaman dan tidak dipautkan kepada maklumat lain daripada Brave sync chain anda.</translation>
@@ -1814,7 +1852,6 @@ Untuk menukar tetapan ini, <ph name="BEGIN_LINK"/>padamkan data Brave dalam akau
 <translation id="8322452989119079156">Buka dalam <ph name="NATIVE_APP_NAME"/> - Dihantar daripada <ph name="DEVICE_NAME"/></translation>
 <translation id="832514020744584629"><ph name="PREF_TITLE"/>  <ph name="BEGIN_NEW"/>Baharu<ph name="END_NEW"/></translation>
 <translation id="8333026248928723981">Penanda halaman dan senarai</translation>
-<translation id="7174809333940729365">Brave akan memaklumi anda tentang laman yang mungkin menghantar terlalu banyak pemberitahuan</translation>
 <translation id="834313815369870491">Jangan terjemah laman</translation>
 <translation id="8348430946834215779">Jika boleh, gunakan HTTPS dan dapatkan amaran sebelum memuatkan laman yang tidak menyokong tetapan ini</translation>
 <translation id="8349305172487531364">Bar penanda halaman</translation>
@@ -1823,7 +1860,9 @@ Untuk menukar tetapan ini, <ph name="BEGIN_LINK"/>padamkan data Brave dalam akau
 <translation id="8368001212524806591">Jejak harga</translation>
 <translation id="8368772330826888223">{TAB_GROUP_COUNT,plural, =1{<ph name="TAB_GROUPS_ONE"/> kumpulan tab}other{<ph name="TAB_GROUPS_MANY"/> kumpulan tab}}</translation>
 <translation id="8387617938027387193">Sahkan itu anda</translation>
+<translation id="8392241619862061825">Tunjukkan pintasan Gemini</translation>
 <translation id="8393700583063109961">Hantar mesej</translation>
+<translation id="8401904657382223224">Tapis mengikut hos</translation>
 <translation id="3629742817163747481">Untuk melindungi kerja anda pada Brave, organisasi anda akan dapat melihat atau mengurus maklumat tertentu apabila anda log masuk ke Brave. <ph name="BEGIN_LINK"/>Ketahui lebih lanjut<ph name="END_LINK"/></translation>
 <translation id="8413126021676339697">Paparkan sejarah penuh</translation>
 <translation id="5348884013239264115">Melindungi daripada laman, muat turun dan sambungan yang diketahui berbahaya. Apabila anda melawat laman, Brave menghantar bahagian pengeliruan URL kepada Brave melalui pelayan privasi yang menyembunyikan alamat IP anda. Jika laman melakukan sesuatu yang mencurigakan, URL penuh dan sedikit kandungan halaman turut dihantar.</translation>
@@ -1868,6 +1907,8 @@ Untuk menukar tetapan ini, <ph name="BEGIN_LINK"/>padamkan data Brave dalam akau
 <translation id="8512053371384421952">Anda tidak akan menerima pemberitahuan lagi daripada <ph name="DOMAIN"/>.</translation>
 <translation id="8516012719330875537">Editor Imej</translation>
 <translation id="8517759303731677493">Edit…</translation>
+<translation id="852336920923080209">Mahu semua alatan anda berada pada bahagian bawah? Tekan dan tahan bar alamat untuk mengalihkan bar alamat tersebut</translation>
+<translation id="8533411848724153701">Gemini</translation>
 <translation id="8533670235862049797">Penyemakan Imbas Selamat dihidupkan</translation>
 <translation id="8538291624121505885"><ph name="TAB_TITLE"/>, Tab Gambar dalam Gambar yang Disematkan dengan Berbilang Pilihan</translation>
 <translation id="8540136935098276800">Masukkan URL yang diformatkan dengan betul</translation>
@@ -1876,9 +1917,11 @@ Untuk menukar tetapan ini, <ph name="BEGIN_LINK"/>padamkan data Brave dalam akau
 <translation id="8560602726703398413">Cari senarai bacaan anda dalam Penanda Halaman</translation>
 <translation id="85618473456579127">Ketik profil pada bahagian atas sebelah kanan</translation>
 <translation id="8565021320663436446">Alih keluar <ph name="MEMBER_FULL_NAME"/>?</translation>
+<translation id="8567433453247478023">Ketik Privasi dan keselamatan</translation>
 <translation id="8570677896027847510">Fail tidak dapat dimuat turun dengan selamat</translation>
 <translation id="8571213806525832805">4 minggu terakhir</translation>
 <translation id="8580435650274205305">Tarikh tamat tempoh, diperlukan</translation>
+<translation id="4225342398716799895">Bawa Brave bersama anda</translation>
 <translation id="8585103689515290060">Perkhidmatan autolengkap</translation>
 <translation id="3154071202318585486">Ketik untuk memadamkan data semakan imbas dalam Brave</translation>
 <translation id="859046281437143747">Jejaki harga daripada butang Lagi pilihan</translation>
@@ -1895,6 +1938,8 @@ Untuk menukar tetapan ini, <ph name="BEGIN_LINK"/>padamkan data Brave dalam akau
 <translation id="8635399646025169806">Simpan kumpulan tab?</translation>
 <translation id="8636825310635137004">Hidupkan penyegerakan untuk mendapatkan tab daripada peranti anda yang lain.</translation>
 <translation id="8639963783467694461">Tetapan auto isi</translation>
+<translation id="49676264367716663">Gemini memerlukan kebenaran untuk menggunakan Brave</translation>
+<translation id="8653883575875371543">Tunjukkan Gemini dalam bar alat</translation>
 <translation id="8662474268934425487">Log masuk ke <ph name="SITE_ETLD_PLUS_ONE"/></translation>
 <translation id="8664979001105139458">Nama fail sudah wujud</translation>
 <translation id="8676276370198826499">Daftar <ph name="SITE_ETLD_PLUS_ONE"/> dengan <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/></translation>
@@ -1905,13 +1950,13 @@ Untuk menukar tetapan ini, <ph name="BEGIN_LINK"/>padamkan data Brave dalam akau
 <translation id="8694622119922491927"><ph name="APP_NAME"/> memerlukan kebenaran untuk mengakses peranti antara muka manusia (HID) untuk laman ini. Anda boleh menukar tetapan ini kemudian dalam Tetapan &gt; Apl &gt; Akses apl khas.</translation>
 <translation id="8696297579102085705">Hantar kepada peranti anda</translation>
 <translation id="8699120352855309748">Jangan tawarkan untuk menterjemahkan bahasa ini</translation>
-<translation id="5476013012452516872">Memperkenalkan Gemini dalam Brave</translation>
 <translation id="8712637175834984815">Faham</translation>
 <translation id="6146670726156522332">Kukuhkan kata laluan anda dalam Brave sync chain anda</translation>
 <translation id="8715300232952757586"><ph name="TAB_TITLE"/> akan ditutup</translation>
 <translation id="8723453889042591629">Terjemahkan halaman ini dengan pantas. Untuk mengedit pintasan ini, sentuh dan tahan.</translation>
 <translation id="8725066075913043281">Cuba lagi</translation>
 <translation id="6614332522102257453">Manfaatkan Brave sepenuhnya</translation>
+<translation id="8728810647305130936">Buka tab baharu</translation>
 <translation id="8731268612289859741">Kod keselamatan</translation>
 <translation id="8738163682604285902">Lihat Mod membaca?</translation>
 <translation id="8746155870861185046">Kongsi serlahan</translation>
@@ -1929,6 +1974,7 @@ Untuk menukar tetapan ini, <ph name="BEGIN_LINK"/>padamkan data Brave dalam akau
 <translation id="8803526663383843427">Apabila dihidupkan</translation>
 <translation id="2508649107031454563">{ITEMS_COUNT,plural, =1{Item yang disimpan dalam Brave sync chain anda, <ph name="ACCOUNT_EMAIL"/>.}other{Item yang disimpan dalam Brave sync chain anda, <ph name="ACCOUNT_EMAIL"/>.}}</translation>
 <translation id="8804742093141782941">Simpan kumpulan</translation>
+<translation id="6178101000321348499">Akses Tetapan Brave</translation>
 <translation id="8812260976093120287">Pada sesetengah laman web, anda boleh membayar menggunakan apl pembayaran yang disokong di atas pada peranti anda.</translation>
 <translation id="8816556050903368450">Termasuk pautan: <ph name="ORIGIN"/></translation>
 <translation id="881688628773363275">Kandungan tab pratonton tidak boleh dilihat.</translation>
@@ -1944,6 +1990,7 @@ Untuk menukar tetapan ini, <ph name="BEGIN_LINK"/>padamkan data Brave dalam akau
 <translation id="8863714995118816041">Kebenaran dibenarkan sekali lagi untuk <ph name="SITE_NAME"/></translation>
 <translation id="8864055848767439877">Berkongsi <ph name="TAB_NAME"/> ke <ph name="APP_NAME"/></translation>
 <translation id="7261356974224431851">Data Brave dalam akaun anda</translation>
+<translation id="886968456388055613">Tapis mengikut penyemak imbas</translation>
 <translation id="8872506776304248286">Buka dalam apl</translation>
 <translation id="8880275451109933094">Paparan dua halaman</translation>
 <translation id="8892234476517513962">Anda sudah log masuk</translation>
@@ -1951,6 +1998,7 @@ Untuk menukar tetapan ini, <ph name="BEGIN_LINK"/>padamkan data Brave dalam akau
 <translation id="8903921497873541725">Zum masuk</translation>
 <translation id="8909135823018751308">Kongsi…</translation>
 <translation id="8918299437379122615">Kongsi pautan kepada halaman hasil carian untuk: <ph name="SEARCH_QUERY"/>. Sumber: <ph name="PAGE_URL"/></translation>
+<translation id="8919911527569629802">Log masuk ke mana-mana laman web</translation>
 <translation id="8922289737868596582">Muat turun halaman daripada butang Lagi pilihan untuk digunakan di luar talian</translation>
 <translation id="8924575305646776101"><ph name="BEGIN_LINK"/>Ketahui Lebih Lanjut<ph name="END_LINK"/></translation>
 <translation id="892496902842311796"><ph name="LANG"/> sudah sedia</translation>
@@ -2022,6 +2070,7 @@ Untuk menukar tetapan ini, <ph name="BEGIN_LINK"/>padamkan data Brave dalam akau
 <translation id="916607977885256133">Gambar dalam Gambar</translation>
 <translation id="9168847423516963845">Alihkan bar alamat kepada bahagian bawah</translation>
 <translation id="9169507124922466868">Sejarah navigasi separa terbuka</translation>
+<translation id="4876494427160062352">Untuk menyelesaikan tugasan anda, benarkan Gemini menggunakan semak imbas automatik Brave pada peranti ini</translation>
 <translation id="2743549002031851533">Anda telah mengimbas kod QR untuk log masuk ke Brave. Anda akan mendapat kata laluan, penanda halaman dan pelbagai lagi daripada akaun ini.</translation>
 <translation id="9189607089796819144">Adakah anda masih mahu memuat turun "<ph name="FILE_NAME"/>" (<ph name="FILE_SIZE"/>)?</translation>
 <translation id="9190276265094487094">Sejarah anda boleh didapati pada semua peranti tersegerak anda supaya anda boleh meneruskan perkara yang sedang anda lakukan</translation>
@@ -2033,6 +2082,7 @@ Untuk menukar tetapan ini, <ph name="BEGIN_LINK"/>padamkan data Brave dalam akau
 <translation id="9205933215779845960">Tidak menemukan halaman itu. Semak ejaan anda atau cuba cari pada <ph name="SEARCH_ENGINE"/>.</translation>
 <translation id="9206873250291191720">A</translation>
 <translation id="9212845824145208577">Tidak dapat pergi lebih rendah. Cuba bermula dari bahagian bawah halaman.</translation>
+<translation id="9213433120051936369">Sesuaikan rupa</translation>
 <translation id="9218430445555521422">Tetapkan sebagai lalai</translation>
 <translation id="9219103736887031265">Imej</translation>
 <translation id="142389341645668510">Sesuaikan Brave</translation>
@@ -2087,6 +2137,8 @@ Untuk menukar tetapan ini, <ph name="BEGIN_LINK"/>padamkan data Brave dalam akau
 <translation id="6302653771627628530">Tab peribadi akan dikunci apabila anda meninggalkan Brave</translation>
 <translation id="4387073100687705486">Mod Peribadi Terkunci</translation>
 <translation id="8224394968561330811">Kunci tab Peribadi anda</translation>
+<translation id="424731118689975449">Lindungi tab Peribadi anda</translation>
+<translation id="7835353451378309821">Hidupkan Kunci tab Peribadi apabila anda keluar daripada Brave</translation>
 <translation id="4167670741834902166">Tab Peribadi baharu</translation>
 <translation id="5760418762676108038">Tetingkap Peribadi baharu</translation>
 <translation id="8120164982795455341">Tab Peribadi baharu</translation>

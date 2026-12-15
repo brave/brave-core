@@ -6,6 +6,8 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_SHIELDS_CORE_BROWSER_BRAVE_SHIELDS_SETTINGS_SERVICE_H_
 #define BRAVE_COMPONENTS_BRAVE_SHIELDS_CORE_BROWSER_BRAVE_SHIELDS_SETTINGS_SERVICE_H_
 
+#include <vector>
+
 #include "base/containers/span.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/raw_ref.h"
@@ -15,8 +17,8 @@
 #include "brave/components/brave_shields/core/common/shields_settings.mojom.h"
 #include "components/content_settings/core/browser/cookie_settings.h"
 #include "components/keyed_service/core/keyed_service.h"
+#include "url/gurl.h"
 
-class GURL;
 class HostContentSettingsMap;
 class PrefService;
 
@@ -59,6 +61,7 @@ class BraveShieldsSettingsService : public KeyedService {
 #if !BUILDFLAG(IS_IOS)
   bool GetForgetFirstPartyStorageEnabled(const GURL& url);
   void SetForgetFirstPartyStorageEnabled(bool is_enabled, const GURL& url);
+  void ResetForgetFirstPartyStorageEnabled(const GURL& url);
 #endif
 
   void SetDefaultAutoShredMode(mojom::AutoShredMode mode);
@@ -66,6 +69,7 @@ class BraveShieldsSettingsService : public KeyedService {
 
   void SetAutoShredMode(mojom::AutoShredMode mode, const GURL& url);
   mojom::AutoShredMode GetAutoShredMode(const GURL& url);
+  std::vector<GURL> GetUrlsWithAutoShredMode(mojom::AutoShredMode mode);
 
   bool IsJsBlockingEnforced(const GURL& url);
   mojom::ContentSettingsOverriddenDataPtr GetJsContentSettingOverriddenData(
@@ -90,6 +94,8 @@ class BraveShieldsSettingsService : public KeyedService {
   // is enabled.
   base::Token GetFarblingToken(const GURL& url,
                                base::span<const uint8_t> additional_entropy);
+
+  bool IsQueryFilteringEnabled(const GURL& url);
 
  private:
   const raw_ref<HostContentSettingsMap>

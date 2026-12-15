@@ -1,0 +1,24 @@
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #import=./item_list-chromium.css.js
+ * #scheme=relative
+ * #include=item-list-chromium
+ * #css_wrapper_metadata_end */
+
+/* <if expr="is_android"> */
+/* Cards narrow to fit phones, which are narrower than one card. */
+#content-wrapper {
+  min-width: 0;
+  padding-inline: var(--leo-spacing-xl);
+}
+
+.items-container {
+  grid-template-columns: repeat(auto-fill,
+      min(var(--extensions-card-width), 100%));
+}
+/* </if> */

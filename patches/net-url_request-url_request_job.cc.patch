@@ -1,8 +1,8 @@
 diff --git a/net/url_request/url_request_job.cc b/net/url_request/url_request_job.cc
-index 80a9c132c2939c1750ae5b1cb6832c095dd75272..c02685f213d0e841365a835638ec53500392a2a6 100644
+index 9b5b607958e7a9e4cb13ef2e377c06cedd1521a4..0877fc7ee799a850c1ca0303c4f2b779c8ccec4a 100644
 --- a/net/url_request/url_request_job.cc
 +++ b/net/url_request/url_request_job.cc
-@@ -317,6 +317,7 @@ GURL URLRequestJob::ComputeReferrerForPolicy(
+@@ -318,6 +318,7 @@ GURL URLRequestJob::ComputeReferrerForPolicy(
      const GURL& original_referrer,
      const GURL& destination,
      bool* same_origin_out_for_metrics) {

@@ -36,10 +36,28 @@ LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
 // icons.  To avoid breaking existing shortcuts, add new icons at the end
 // (following the ordering described above).
 #if defined(OFFICIAL_BUILD)
+// The first icon is the one Windows shows for the .exe file itself (Explorer,
+// Task Manager, Process Explorer), so it must match the channel.
 #if defined(IS_BRAVE_ORIGIN_BRANDED)
+#if defined(BRAVE_CHANNEL_BETA)
+IDR_MAINFRAME           ICON       "theme\\brave_origin\\win\\brave_beta.ico"
+#elif defined(BRAVE_CHANNEL_DEV)
+IDR_MAINFRAME           ICON       "theme\\brave_origin\\win\\brave_dev.ico"
+#elif defined(BRAVE_CHANNEL_NIGHTLY)
+IDR_MAINFRAME           ICON       "theme\\brave_origin\\win\\brave_canary.ico"
+#else
 IDR_MAINFRAME           ICON       "theme\\brave_origin\\win\\brave.ico"
+#endif
+#else
+#if defined(BRAVE_CHANNEL_BETA)
+IDR_MAINFRAME           ICON       "theme\\brave\\win\\brave_beta.ico"
+#elif defined(BRAVE_CHANNEL_DEV)
+IDR_MAINFRAME           ICON       "theme\\brave\\win\\brave_dev.ico"
+#elif defined(BRAVE_CHANNEL_NIGHTLY)
+IDR_MAINFRAME           ICON       "theme\\brave\\win\\brave_canary.ico"
 #else
 IDR_MAINFRAME           ICON       "theme\\brave\\win\\brave.ico"
+#endif
 #endif
 // These three are no longer used, but remain as placeholders. (They cannot be
 // removed, or existing shortcuts to the later resources will break.)

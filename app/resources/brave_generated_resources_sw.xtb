@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Au badilisha baadaye kwenye<ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Jifunze zaidi kuhusu Widevine</translation>
+<translation id="3318169548229684688">Pakua modeli ya utambuzi wa usemi (<ph name="DOWNLOAD_SIZE"/>) ili kuchakata usemi kwenye kifaa hiki</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> inataka</translation>
 <translation id="3218385319396786393">Kufungua kiotomati kumezuiwa kwenye ukurasa huu</translation>
 <translation id="4988333904713528597">Daima ruhusu kufungua kiotomati kwenye <ph name="HOST"/></translation>
@@ -90,6 +91,9 @@ Au badilisha baadaye kwenye<ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="2638041073279639246">Fungua kiungo kwenye dirisha la binafsi na Tor</translation>
 <translation id="3425600262621021599">Fungua kiungo kwenye dirisha la binafsi la Brave na Tor</translation>
 <translation id="474217410105706308">Nyamazisha Kichupo</translation>
+<translation id="9157697743260533322">Imeshindwa kusanidi masasisho ya kiotomatiki kwa watumiaji wote (hitilafu ya kuzindua ukaguzi wa awali: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">Imeshindwa kusanidi masasisho ya kiotomatiki kwa watumiaji wote (hitilafu ya utekelezaji wa ukaguzi wa awali: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">Maelezo ya hitilafu:</translation>
 <translation id="2804710924397009224">Ficha Aikoni ya Zawadi za Brave</translation>
 <translation id="5029193871181468990">Ficha ikoni ya Brave Rewards</translation>
 <translation id="2808103541110899519">Ficha Ikoni ya Pochi ya Brave</translation>
@@ -415,6 +419,8 @@ Au badilisha baadaye kwenye<ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="3718176486689879621">Kontena ni vichupo vya kivinjari vyenye rangi maalum vinavyotenga data yako ya kuvinjari, kama vile cookie, cache, na storage ya tovuti katika muktadha tofauti. <ph name="BEGIN_LINK"/>Jifunze zaidi<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">Washa Kontena</translation>
 <translation id="4858772568604670131">Tumia aikoni ndogo kila wakati kwa vyombo</translation>
+<translation id="2150010384574112029">Fungua vichupo vipya katika</translation>
+<translation id="6240821072888636753">Uliza kila wakati</translation>
 <translation id="7773735778926921278">Ongeza kontena mpya</translation>
 <translation id="8900907990448657776">Hariri kontena</translation>
 <translation id="7900511996284443779">Futa kontena</translation>
@@ -610,6 +616,8 @@ Au badilisha baadaye kwenye<ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="3540231253392253941">Tumia huduma za Google kwa ujumbe wa programu</translation>
 <translation id="2224032129673914306">Utafutaji wa historia wa kisemantiki</translation>
 <translation id="6045998903985162478">Orodhesha kurasa unazotembelea ili uweze kuzipata kwa urahisi katika historia, vichupo vilivyofunguliwa na Leo.</translation>
+<translation id="3962946446120925966">Utambuzi wa usemi kwenye kifaa</translation>
+<translation id="6408242130028978631">Pakua modeli ya utambuzi wa usemi (<ph name="DOWNLOAD_SIZE"/>) ili tovuti ziweze kuchakata usemi kwenye kifaa hiki. Zima mpangilio huu ili kuondoa modeli.</translation>
 <translation id="5813105074916486721">Uhifadhi wa historia ya ndani</translation>
 <translation id="5671611745062206644">Muda ambao Brave huhifadhi historia yako ya kuvinjari kwa ndani</translation>
 <translation id="7184510058087008090">siku 1</translation>
@@ -623,7 +631,7 @@ Au badilisha baadaye kwenye<ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="933652931229970927">Tuma ripoti za uchunguzi kiotomatiki</translation>
 <translation id="8868426106596092089">Saidia kuimarisha uthabiti wa bidhaa ya Brave kwa kutuma ripoti za uchunguzi kiotomatiki Kivinjari cha Brave kinapoacha kufanya kazi au kukwama</translation>
 <translation id="4891600875049212418">Nenda Chembani unapotembelea tovuti nyeti</translation>
-<translation id="1022603984240541480">Onyesha arifa ya urekebishaji wa mipangilio ya Faragha kwenye tovuti zinazooana</translation>
+<translation id="377654578483958889">Onyesha arifa ya urekebishaji wa mipangilio ya faragha kwenye tovuti zinazooana</translation>
 <translation id="3528176629974273019">Huruhusu Brave kupendekeza kiotomatiki (na kurekebisha) mipangilio ya faragha mahususi kwa tovuti.</translation>
 <translation id="2740687181110647855">Zana ya Kurekebisha Mipangilio ya Faragha</translation>
 <translation id="509873765238158442">Zuia Microsoft Recall</translation>
@@ -791,8 +799,6 @@ Au badilisha baadaye kwenye<ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="811745063252080651">Tatua CAPTCHA ili uombe daraja.</translation>
 <translation id="6936835573742749135">Haiwezi kuomba CAPTCHA. Jaribu tena baadaye.</translation>
 <translation id="2653659639078652383">Wasilisha</translation>
-<translation id="1294350054292274934">Rekebisha tu anwani za .onion katika madirisha ya Tor</translation>
-<translation id="4745128937437681681">Huduma za Onion hazitapatikana nje ya madirisha ya Tor</translation>
 <translation id="6305528566126073902">Tumia kipengee cha idevine digital rights management (DRM) kutazama video iliyodhibitiwa na vipengele vingine kwenye kisakuzi</translation>
 <translation id="1314131187310290315">Viendelezi  vya Manifest V2</translation>
 <translation id="2488433650767270565">Viendelezi vifuatavyo vya Manifest V2 vitaondolewa kwenye Chrome Web Store, lakini bado vinaweza kutumika katika Brave. Geuza ili kupakua na kusakinisha, au kusanidua.</translation>
@@ -814,7 +820,6 @@ Au badilisha baadaye kwenye<ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6942354363301686374">Viendelezi (hakuna mbadala)</translation>
 <translation id="702381242110464396">Viendelezi (mbadala wa Pochi ya Brave)</translation>
 <translation id="4718664830805652430">Sarafu chaguomsingi</translation>
-<translation id="7992507032049865603">Sarafuya dijitali chaguomsingi</translation>
 <translation id="3044369626313583722">Onyesha kitufe cha Pochi ya Brave</translation>
 <translation id="7568430944629653319">Wezesha ugunduzi wa NFT</translation>
 <translation id="970496996377628529">Ongeza NFT unazomiliki kiotomatiki kwenye Pochi ukitumia API za wahusika wengine.</translation>
@@ -1020,4 +1025,9 @@ Zawadi za Avatar Paladin</translation>
 <translation id="6578040791557152233">Pakia picha maalum ya wasifu</translation>
 <translation id="9222124079546967592">Ondoa picha maalum ya wasifu</translation>
 <translation id="6058660912941570282">Brave haiwezi kutumia faili hili. Chagua picha nyingine na ujaribu tena.</translation>
+<translation id="378611282717571199">Matokeo bora zaidi ya "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4785998536350006000">Inatafuta "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4445964943162061557">Hiki ni kipengele cha majaribio na huenda kisiwe sahihi kila wakati.</translation>
+<translation id="1755255740225670707">matokeo bora zaidi</translation>
+<translation id="8445477278091207244">matokeo bora zaidi</translation>
 </translationbundle>

@@ -1,14 +1,16 @@
-use std::{sync::RwLock, time::Duration};
+use std::{ffi::OsString, sync::RwLock, time::Duration};
 
 use alloc::string::ToString;
 
+use jcore::tz::posix;
+
 use crate::{
-    error::{err, Error, ErrorContext},
-    tz::{posix::PosixTzEnv, TimeZone, TimeZoneDatabase},
+    error::{Error, ErrorContext, tz::system::Error as E},
+    tz::{TimeZone, TimeZoneDatabase},
     util::cache::Expiration,
 };
 
-#[cfg(all(unix, not(target_os = "android")))]
+#[cfg(all(unix, not(any(target_os = "android", target_os = "emscripten"))))]
 #[path = "unix.rs"]
 mod sys;
 
@@ -26,6 +28,10 @@ mod sys;
     target_os = "unknown"
 ))]
 #[path = "wasm_js.rs"]
+mod sys;
+
+#[cfg(all(target_family = "wasm", target_os = "emscripten"))]
+#[path = "wasm_emscripten.rs"]
 mod sys;
 
 #[cfg(not(any(
@@ -99,6 +105,35 @@ impl Cache {
     const fn empty() -> Cache {
         Cache { tz: None, expiration: Expiration::expired() }
     }
+
+    /// Retrieve the cached system time zone if it exists and isn't expired.
+    fn get(&self) -> Option<TimeZone> {
+        if let Some(ref tz) = self.tz {
+            if !self.expiration.is_expired() {
+                return Some(tz.clone());
+            }
+        }
+        None
+    }
+
+    /// Set the given time zone in the cache.
+    fn set(&mut self, tz: TimeZone) {
+        self.tz = Some(tz);
+        self.expiration = Expiration::after(TTL);
+    }
+
+    /// Resets the cache back to its initial state.
+    fn reset(&mut self) {
+        *self = Cache::empty();
+    }
+}
+
+/// Clears the system time zone cache.
+///
+/// The next request for the system time zone will be forced to re-fetch it.
+pub(crate) fn reset() {
+    let mut cache = CACHE.write().unwrap();
+    cache.reset();
 }
 
 /// Retrieve the "system" time zone.
@@ -114,49 +149,53 @@ impl Cache {
 /// it is just impractical to determine the time zone name. For example, when
 /// `/etc/localtime` is a hard link to a TZif file instead of a symlink and
 /// when the time zone name isn't recorded in any of the other obvious places.
-pub(crate) fn get(db: &TimeZoneDatabase) -> Result<TimeZone, Error> {
-    {
+pub(crate) fn get(
+    db: &TimeZoneDatabase,
+    custom_tz_env: Option<Option<&[u8]>>,
+) -> Result<TimeZone, Error> {
+    // We only support caching when we own reading from the `TZ` environment
+    // variable itself.
+    if custom_tz_env.is_none() {
         let cache = CACHE.read().unwrap();
-        if let Some(ref tz) = cache.tz {
-            if !cache.expiration.is_expired() {
-                return Ok(tz.clone());
-            }
+        if let Some(tz) = cache.get() {
+            return Ok(tz);
         }
     }
-    let tz = get_force(db)?;
-    {
+    let tz = get_force(db, custom_tz_env)?;
+    if custom_tz_env.is_none() {
+        let tz = tz.clone();
         // It's okay that we race here. We basically assume that any
         // sufficiently close but approximately simultaneous detection of
         // "system" time will lead to the same result. Of course, this is not
         // strictly true, but since we invalidate the cache after a TTL, it
         // will eventually be true in any sane environment.
         let mut cache = CACHE.write().unwrap();
-        cache.tz = Some(tz.clone());
-        cache.expiration = Expiration::after(TTL);
+        cache.set(tz);
     }
     Ok(tz)
 }
 
 /// Always attempt retrieve the system time zone. This never uses a cache.
-pub(crate) fn get_force(db: &TimeZoneDatabase) -> Result<TimeZone, Error> {
-    match get_env_tz(db) {
+fn get_force(
+    db: &TimeZoneDatabase,
+    custom_tz_env: Option<Option<&[u8]>>,
+) -> Result<TimeZone, Error> {
+    match get_env_tz(db, custom_tz_env) {
         Ok(Some(tz)) => {
-            debug!("checked TZ environment variable and found {tz:?}");
+            debug!("checked `TZ` environment variable and found {tz:?}");
             return Ok(tz);
         }
         Ok(None) => {
-            debug!("TZ environment variable is not set");
+            debug!("`TZ` environment variable is not set");
         }
         Err(err) => {
-            return Err(err.context(
-                "TZ environment variable set, but failed to read value",
-            ));
+            return Err(err.context(E::FailedEnvTz));
         }
     }
     if let Some(tz) = sys::get(db) {
         return Ok(tz);
     }
-    Err(err!("failed to find system time zone"))
+    Err(Error::from(E::FailedSystemTimeZone))
 }
 
 /// Materializes a `TimeZone` from a `TZ` environment variable.
@@ -172,43 +211,60 @@ pub(crate) fn get_force(db: &TimeZoneDatabase) -> Result<TimeZone, Error> {
 ///
 /// This routine only returns `Ok(None)` when `TZ` is not set. If it is set
 /// but a `TimeZone` could not be extracted, then an error is returned.
-fn get_env_tz(db: &TimeZoneDatabase) -> Result<Option<TimeZone>, Error> {
+///
+/// Note that when `custom_tz_env` is set to a non-None value, then that value
+/// is used instead of looking up the `TZ` environment variable.
+fn get_env_tz(
+    db: &TimeZoneDatabase,
+    custom_tz_env: Option<Option<&[u8]>>,
+) -> Result<Option<TimeZone>, Error> {
     // This routine is pretty Unix-y, but there's no reason it can't
     // partially work on Windows. For example, setting TZ=America/New_York
     // should work totally fine on Windows. I don't see a good reason not to
     // support it anyway.
 
-    let Some(tzenv) = std::env::var_os("TZ") else { return Ok(None) };
+    let tzenv = if let Some(custom_tz_env) = custom_tz_env {
+        debug!("using custom `TZ` environment variable value");
+        if custom_tz_env.is_none() {
+            debug!("custom `TZ` environment variable is not set");
+            return Ok(None);
+        }
+        OsString::new()
+    } else {
+        debug!("looking up `TZ` environment variable value");
+        let Some(tzenv) = std::env::var_os("TZ") else {
+            debug!("`TZ` environment variable is not set");
+            return Ok(None);
+        };
+        tzenv
+    };
+    let tzenv =
+        custom_tz_env.flatten().unwrap_or_else(|| tzenv.as_encoded_bytes());
+
     // It is commonly agreed (across GNU and BSD tooling at least), but
     // not standard, that setting an empty `TZ=` is indistinguishable from
     // `TZ=UTC`.
     if tzenv.is_empty() {
         debug!(
-            "TZ environment variable set to empty value, \
-             assuming TZ=UTC in order to conform to \
+            "`TZ` environment variable set to empty value, \
+             assuming `TZ=UTC` in order to conform to \
              widespread convention among Unix tooling",
         );
         return Ok(Some(TimeZone::UTC));
     }
-    let tz_name_or_path = match PosixTzEnv::parse_os_str(&tzenv) {
+    let tz_name_or_path = match posix::TzEnv::parse(&tzenv) {
         Err(_err) => {
             debug!(
                 "failed to parse {tzenv:?} as POSIX TZ rule \
                  (attempting to treat it as an IANA time zone): {_err}",
             );
-            tzenv
-                .to_str()
-                .ok_or_else(|| {
-                    err!(
-                        "failed to parse {tzenv:?} as a POSIX TZ transition \
-                         string, or as valid UTF-8",
-                    )
-                })?
+            std::str::from_utf8(tzenv)
+                .map_err(|_| E::FailedPosixTzAndUtf8)?
                 .to_string()
         }
-        Ok(PosixTzEnv::Implementation(string)) => string.to_string(),
-        Ok(PosixTzEnv::Rule(tz)) => {
-            return Ok(Some(TimeZone::from_posix_tz(tz)))
+        Ok(posix::TzEnv::Implementation(string)) => string.to_string(),
+        Ok(posix::TzEnv::Rule(tz)) => {
+            return Ok(Some(TimeZone::from_posix_tz(tz)));
         }
     };
     // At this point, TZ is set to something that is definitively not a
@@ -231,26 +287,20 @@ fn get_env_tz(db: &TimeZoneDatabase) -> Result<Option<TimeZone>, Error> {
         // No zoneinfo means this is probably a IANA Time Zone name. But...
         // it could just be a file path.
         debug!(
-            "could not find {needle:?} in TZ={tz_name_or_path:?}, \
-             therefore attempting lookup in {db:?}",
+            "could not find {needle:?} in `TZ={tz_name_or_path:?}`, \
+             therefore attempting lookup in `{db:?}`",
         );
         return match db.get(&tz_name_or_path) {
             Ok(tz) => Ok(Some(tz)),
             Err(_err) => {
                 debug!(
-                    "using TZ={tz_name_or_path:?} as time zone name failed, \
-                     could not find time zone in zoneinfo database {db:?} \
+                    "using `TZ={tz_name_or_path:?}` as time zone name failed, \
+                     could not find time zone in zoneinfo database `{db:?}` \
                      (continuing to try and read `{tz_name_or_path}` as \
                       a TZif file)",
                 );
                 sys::read(db, &tz_name_or_path)
-                    .ok_or_else(|| {
-                        err!(
-                            "failed to read TZ={tz_name_or_path:?} \
-                             as a TZif file after attempting a tzdb \
-                             lookup for `{tz_name_or_path}`",
-                        )
-                    })
+                    .ok_or_else(|| Error::from(E::FailedEnvTzAsTzif))
                     .map(Some)
             }
         };
@@ -260,16 +310,16 @@ fn get_env_tz(db: &TimeZoneDatabase) -> Result<Option<TimeZone>, Error> {
     // `zoneinfo/`. Once we have that, we try to look it up in our tzdb.
     let name = &tz_name_or_path[rpos + needle.len()..];
     debug!(
-        "extracted {name:?} from TZ={tz_name_or_path:?} \
+        "extracted `{name}` from `TZ={tz_name_or_path}` \
          and assuming it is an IANA time zone name",
     );
     match db.get(&name) {
         Ok(tz) => return Ok(Some(tz)),
         Err(_err) => {
             debug!(
-                "using {name:?} from TZ={tz_name_or_path:?}, \
-                 could not find time zone in zoneinfo database {db:?} \
-                 (continuing to try and use {tz_name_or_path:?})",
+                "using `{name}` from `TZ={tz_name_or_path}`, \
+                 could not find time zone in zoneinfo database `{db:?}` \
+                 (continuing to try and use `{tz_name_or_path}`)",
             );
         }
     }
@@ -279,13 +329,7 @@ fn get_env_tz(db: &TimeZoneDatabase) -> Result<Option<TimeZone>, Error> {
     // and read the data as TZif. This will give us time zone data if it works,
     // but without a name.
     sys::read(db, &tz_name_or_path)
-        .ok_or_else(|| {
-            err!(
-                "failed to read TZ={tz_name_or_path:?} \
-                 as a TZif file after attempting a tzdb \
-                 lookup for `{name}`",
-            )
-        })
+        .ok_or_else(|| Error::from(E::FailedEnvTzAsTzif))
         .map(Some)
 }
 
@@ -298,8 +342,8 @@ fn get_env_tz(db: &TimeZoneDatabase) -> Result<Option<TimeZone>, Error> {
 fn read_unnamed_tzif_file(path: &str) -> Result<TimeZone, Error> {
     let data = std::fs::read(path)
         .map_err(Error::io)
-        .with_context(|| err!("failed to read {path:?} as TZif file"))?;
-    let tz = TimeZone::tzif_system(&data)
-        .with_context(|| err!("found invalid TZif data at {path:?}"))?;
+        .context(E::FailedUnnamedTzifRead)?;
+    let tz =
+        TimeZone::tzif_system(&data).context(E::FailedUnnamedTzifInvalid)?;
     Ok(tz)
 }

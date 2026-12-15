@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">Seznam čtení</translation>
 <translation id="4590997608186539865">Seznam stop</translation>
 <translation id="8027460023387054992">Tvůrce shrnutí chatu</translation>
-<translation id="8730621377337864115">Hotovo</translation>
-<translation id="730042046912793465">Toto je</translation>
-<translation id="2055363275850890030">Soukromé okno</translation>
-<translation id="9133213713928851646">Brave si nepamatuje, co jste dělali v soukromém okně. Navštívené stránky se nezobrazí ve vaší historii a soubory cookies po dokončení procházení zmizí. Soukromá okna ovšem neznamenají naprostou anonymitu na internetu.</translation>
-<translation id="5280085559200511517">Brave si nikdy nepamatuje, co děláte v soukromém okně. Vámi navštívené stránky se nezobrazí v historii. Soubory cookie, údaje z formulářů a data stránky zmizí, jakmile zavřete všechna otevřená soukromá okna. Mějte prosím na paměti, že vaše činnost může být stále viditelná pro vašeho poskytovatele internetových služeb, pasivní pozorovatele sítě nebo vašeho zaměstnavatele (pokud používáte pracovní počítač nebo síť).</translation>
-<translation id="2517912602053665378">Abyste získali větší soukromí, otevřete soukromé okno pomocí služby Tor.</translation>
-<translation id="8759753423332885148">Learn more.</translation>
-<translation id="8611976753572844841">Soukromé okno s připojením k Toru</translation>
-<translation id="1645589858096839236">Služba Brave neukládá aktivitu procházení ze soukromých oken. S připojením Tor je pro weby obtížnější zjistit vaši skutečnou IP adresu a pro pozorovatele sítě je obtížnější zjistit, jaké weby navštěvujete. Pokud však vaše osobní bezpečnost závisí na zachování anonymity, používejte raději prohlížeč Tor.</translation>
-<translation id="7919374705736538787">Vyhledávejte v soukromí s</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">Pro vyhledávání v soukromých oknech bude Brave využívat DuckDuckGo. Vyhledávač DuckDuckGo nesleduje vaši historii vyhledávání, takže můžete vyhledávat v soukromí.</translation>
-<translation id="1925197199485958903">V soukromých oknech prohlížeče Tor je výchozím vyhledávačem DuckDuckGo. Použití jiných populárních vyhledávačů v prohlížeči Tor je obtížné. DuckDuckGo nesleduje vaši historii vyhledávání a spolu s prohlížečem Tor neznají ani vaši IP adresu.</translation>
-<translation id="4371533307685765155">Vyhledávejte pomocí DuckDuckGo</translation>
-<translation id="548478195417408221">Zajistěte ještě lepší soukromí soukromých oken</translation>
-<translation id="3294503279952534143">Toto soukromé okno je ještě soukromější</translation>
-<translation id="6126226144537295436">s připojením k Toru</translation>
-<translation id="8541421872680304667">Tor skryje vaši IP adresu před weby, které navštěvujete, přesměrováním procházení prostřednictvím několika serverů sítě Tor, než se dostanete do cíle. Síť Tor může zpomalit procházení a některé weby nemusí fungovat.</translation>
-<translation id="8897548669448660973">Používání anonymních oken mění pouze to, co prohlížeč Brave dělá na vašem zařízení — nemění chování nikoho jiného. Software Tor skryje vaši IP adresu pro stránky, které navštěvujete, a vašemu poskytovateli internetových služeb nebo zaměstnavateli o něco ztíží, avšak neznemožní zjistit, jaké stránky navštěvujete. Anonymní okno otevřete pomocí softwaru Tor z nabídky nebo pomocí [[ key ]].</translation>
-<translation id="6975708438781948564">Zjistěte více o prohlížeči Tor v Brave</translation>
-<translation id="4712050378540986986">Status Toru</translation>
-<translation id="1939334281379458295">Systém Tor byl úspěšně připojen.</translation>
+<translation id="1493864413507930903">Připojení Tor navázáno</translation>
 <translation id="8030169304546394654">Odpojeno</translation>
 <translation id="2701204441419443612">Stále probíhá připojování…</translation>
 <translation id="8813986611396294203">V síti Tor dochází k určitému zpomalení.</translation>
 <translation id="2795840524629682765">Připojení Tor selhalo</translation>
-<translation id="9102894004288640876">Tor se připojuje... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">Máte problém s připojením? Zkuste v nastavení<ph name="BEGIN_LINK"/>vypnout<ph name="END_LINK"/> a znovu zapnout Soukromé okno s Tor.</translation>
+<translation id="5156472750652749040">Inicializace služby Tor <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">Otevřete <ph name="BEGIN_LINK"/> Brave Settings <ph name="END_LINK"/>, vypněte Soukromé okno s Tor a poté znovu povolte.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/> máte potíže? <ph name="END_BOLD"/> Zkuste použít <ph name="BEGIN_BRIDGES_LINK"/> mosty <ph name="END_BRIDGES_LINK"/> nebo <ph name="BEGIN_SUPPORT_LINK"/> kontaktujte podporu <ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">Obraťte se na podporu.</translation>
+<translation id="408336132633586393">Soukromé okno</translation>
+<translation id="3536812033901548623">Okno Tor</translation>
+<translation id="4005777494997050678">Skrýt informace</translation>
+<translation id="6907033119777296762">Zobrazit informace</translation>
+<translation id="944340256927461196">Nezanechejte ve svém zařízení žádné stopy</translation>
+<translation id="2063044449012253966">Stránky navštívené v soukromých oknech se nezobrazí v historii. Soubory cookie, údaje z formulářů a údaje o stránkách zmizí po zavření všech soukromých oken.</translation>
+<translation id="7395764193745523646">Viditelnost procházení webu</translation>
+<translation id="8435098045013317895">Upozorňujeme, že i v soukromých oknech může být vaše procházení webu viditelné pro vaše poskytovatele internetových služeb, pozorovatele sítě nebo vašeho zaměstnavatele (pokud používáte pracovní zařízení/síť).</translation>
+<translation id="809108739754887762">Bezpečí a anonymita</translation>
+<translation id="2517912602053665378">Abyste získali větší soukromí, otevřete soukromé okno pomocí služby Tor.</translation>
+<translation id="3084785415910541247">O oknech Tor</translation>
+<translation id="3834838357000243521">S připojením přes Tor je pro weby těžší zjistit vaši skutečnou IP adresu a pro pozorovatele sítě zjistit, jaké weby navštěvujete.</translation>
+<translation id="198090922595821447">Pokud vaše osobní bezpečnost závisí na zachování anonymity, použijte prohlížeč Tor Browser.</translation>
 <translation id="4272382368346338917">Další filtry</translation>
 <translation id="8949292968394988358">Varování: Po zapnutí příliš mnoha filtrů dojde ke snížení výkonu</translation>
 <translation id="8686201964111147748">Počet blokovaných reklam a sledovačů:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">Toto je chybová stránka. Nelze ji nahlásit jako nefunkční stránku.</translation>
 <translation id="6367576083705149078">Pokud poskytnete kontaktní údaje, budou uloženy pro budoucí hlášení.</translation>
 <translation id="6806248680442980382">Děkujeme, že pomáháte dělat Brave lepší pro všechny. Toto hlášení obsahuje pouze informace, které jsou pro nás nezbytné k opravě tohoto webu.</translation>
+<translation id="8759753423332885148">Learn more.</translation>
 <translation id="8731661215617360873">Vyberte jednu možnost</translation>
 <translation id="2805770823691782631">Další informace</translation>
 <translation id="8447940165862889275">(volitelné)</translation>
@@ -350,6 +341,7 @@
 <translation id="3552003743293281224">Vklady</translation>
 <translation id="3866249974567520381">Popis</translation>
 <translation id="8605272644314973683">Odměny Brave jsou</translation>
+<translation id="8730621377337864115">Hotovo</translation>
 <translation id="298067735430872465">Zisk z reklam</translation>
 <translation id="1418534671788496616">Zobrazit historii vkladů</translation>
 <translation id="3412655388715513818">Kromě těchto stránek</translation>
@@ -909,7 +901,7 @@
 <translation id="1939235910515558387">Seznamte se s Peněženkou Brave během několika minut.</translation>
 <translation id="5844138175312846408">Už máte peněženku?</translation>
 <translation id="772643556080081594">Potřebuji peněženku pouze k pozorování</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave a logo Brave jsou registrované ochranné známky společnosti Brave Software, Inc. Ostatní názvy produktů a loga mohou být ochrannými známkami příslušných společností. Všechna práva vyhrazena.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave a logo Brave jsou registrované ochranné známky společnosti Brave Software, Inc. Ostatní názvy produktů a loga mohou být ochrannými známkami příslušných společností. Všechna práva vyhrazena.</translation>
 <translation id="7501957181231305652">nebo</translation>
 <translation id="375882617301124395">Zálohujte si kryptopeněženku</translation>
 <translation id="5024543173656851695">Chápu, že pokud ztratím obnovovací slova, ztratím přístup ke své kryptopeněžence.</translation>
@@ -952,6 +944,11 @@
 <translation id="4362717653795263052">Obnovení primárních účtů kryptoměn</translation>
 <translation id="3038077262567136741">Zadejte frázi pro obnovení a obnovte svůj účet s kryptoměnami v peněžence Brave Wallet.</translation>
 <translation id="955918646509748368">Zadaná fráze pro obnovení je neplatná.</translation>
+<translation id="7496330898672236908">Tato obnovovací fráze neodpovídá vaší peněžence. Zkontrolujte frázi a zkuste to znovu.</translation>
+<translation id="3798792138617904098">Odebrat importované účty?</translation>
+<translation id="2960631345291747230">Importované účty nejsou zálohovány vaší obnovovací frází. Budou odebrány z Peněženky Brave a pokud jste nezálohovali jejich soukromé klíče, můžete trvale ztratit přístup k jejich prostředkům.</translation>
+<translation id="8898583604592472741">Odebrat účty</translation>
+<translation id="1577629163207045190">Pro potvrzení napište „<ph name="CONFIRMATION_PHRASE"/>“.</translation>
 <translation id="8107437138787377150">Vložit frázi pro obnovení ze schránky</translation>
 <translation id="4811736040444856406">Zobrazit frázi pro obnovení</translation>
 <translation id="4359319875297001084">Chcete provést import ze starších kryptopeněženek Brave?</translation>
@@ -1052,6 +1049,8 @@
 <translation id="42126664696688958">Export</translation>
 <translation id="1366855498335432549">Vklad</translation>
 <translation id="3852653589653889099">Skrýt účet</translation>
+<translation id="7894551779794125350">Zobrazit účet</translation>
+<translation id="4905092798795191201">Zobrazit</translation>
 <translation id="790104325876206743">Nastavení účtu</translation>
 <translation id="8856844353253421399">Naposledy aktualizováno <ph name="TIME_AGO"/> ago</translation>
 <translation id="6322030314101903925">Nejsou k dispozici žádná aktiva</translation>
@@ -1089,13 +1088,6 @@
 <translation id="3586931643579894722">Skrýt podrobnosti</translation>
 <translation id="7702907602086592255">Doména</translation>
 <translation id="3586752056660754651">Podepsat</translation>
-<translation id="4217653732094303705">Veřejný šifrovací klíč</translation>
-<translation id="3484981968509595506">Váš veřejný šifrovací klíč je vyžadován ze strany DApp</translation>
-<translation id="2300240008330189182"><ph name="URL"/> žádá o veřejný šifrovací klíč vaší peněženky. Pokud s poskytnutím tohoto klíče souhlasíte, bude vám web moci sestavovat šifrované zprávy.</translation>
-<translation id="3340247553212049934">Poskytnout</translation>
-<translation id="1619778919922494944">Tato decentralizovaná aplikace (DApp) chce přečíst tuto zprávu, aby dokončila vaši žádost</translation>
-<translation id="714506544401754321">Dešifrovat zprávu</translation>
-<translation id="5039804452771397117">Povolit</translation>
 <translation id="9032898664193335413">Povolit této aplikaci utratit vaše <ph name="TOKEN_SYMBOL"/></translation>
 <translation id="854606191596163710">Udělením tohoto oprávnění povolujete této aplikaci vybírat vaše <ph name="VALUE"/> a provádět za vás automatické transakce.</translation>
 <translation id="8786100550345425552">Oprávnění k úpravám</translation>
@@ -1304,6 +1296,12 @@
 <translation id="4642769870132666012">Další transakce</translation>
 <translation id="6917555475950364314">Předchozí transakce</translation>
 <translation id="5305367377612487857">Odmítnout transakce <ph name="QUEUE_LENGTH"/></translation>
+<translation id="4710049353908799000">Nastavit schválení pro vše</translation>
+<translation id="2796975414977418832">Tím umožníte níže uvedené adrese převádět všechna NFT, která v této kolekci vlastníte. To zahrnuje i všechna NFT, která získáte později.</translation>
+<translation id="1056898198331236512">Varování</translation>
+<translation id="5152736799984934236">Udělit tomuto webu přístup ke všem vašim NFT?</translation>
+<translation id="8574800409133185056">Chystáte se povolit adrese <ph name="ADDRESS"/> převádět všechna NFT v této peněžence, včetně těch, která získáte později.</translation>
+<translation id="6303123556343351243">Přesto potvrdit</translation>
 <translation id="4378475168089649292">Blockchain</translation>
 <translation id="1904295039023858291">Standard tokenu</translation>
 <translation id="9033453977881595182">ID tokenu</translation>
@@ -1747,7 +1745,6 @@
 <translation id="9136462955850040542">Kompatibilní s NFT v síti Solana (SPL) a Ethereum (ERC-721).</translation>
 <translation id="137671950541962857">Shromážděno</translation>
 <translation id="8849001918648564819">Skryté</translation>
-<translation id="4905092798795191201">Zobrazit</translation>
 <translation id="6167809958646114660">Nezobrazovat v peněžence</translation>
 <translation id="6948667383954749033">Označit jako legitimní</translation>
 <translation id="5810047320613496595">Nevyžádané</translation>
@@ -1905,6 +1902,19 @@
 <translation id="1591562245178063882">Tento měsíc</translation>
 <translation id="2781977263564899470">Získat fyzickou kartu</translation>
 <translation id="3388543273143324626">Použít v obchodech a bankomatech</translation>
+<translation id="1985213995572254005">Ověřit kartu</translation>
+<translation id="2337014485668045971">Než budete moci zobrazit čísla karty nebo platit pomocí karty Odměny Brave, musí Brave ověřit, že jste to vy. Zabere to asi 2 minuty.</translation>
+<translation id="2132090614799678284">Vyžadováno pro vydání karty</translation>
+<translation id="2354133342061642694">Stejné ověření totožnosti jako u každé debetní karty – aby mohli utrácet z vašeho zůstatku Odměn Brave jen vy.</translation>
+<translation id="2340304584696196212">Doklad totožnosti s fotografií a selfie</translation>
+<translation id="7719863206024859058">Zadejte několik údajů, vyfoťte svůj pas nebo řidičský průkaz a pořiďte selfie.</translation>
+<translation id="7244819353903542664">Pokračuje v nové kartě</translation>
+<translation id="3250021779826199434">Dokončete ověření tam a poté znovu otevřete Peněženku Brave. Po schválení ověření se na této kartě odemknou čísla karty.</translation>
+<translation id="2605643000790781969">Váš prohlížeč. Vaše peněženka. Vaše peníze.</translation>
+<translation id="1926189282107219647">Peněženka Brave drží vaše karty, krypto a Odměny pohromadě. Vaše karta Odměny Brave funguje všude, kde se akceptuje Mastercard. Peněženka s vlastní správou klíčů podporuje Ethereum, sítě EVM, Solana, Filecoin, bitcoin a další.</translation>
+<translation id="983684149370309991">Začněte s novým účtem</translation>
+<translation id="4607493634052853691">Nastavte si Peněženku Brave během několika minut.</translation>
+<translation id="7030074826345647106">Importujte obnovovací frázi z jakékoli peněženky.</translation>
 <translation id="3155170474926428993">Tor Launcher</translation>
 <translation id="3745016858329272300">Obecné info</translation>
 <translation id="4045404575593562245">Kontrolní události Toru</translation>
@@ -2254,13 +2264,12 @@ other {# zdrojů}
 <translation id="3934503473603661122">Dobrý den, jsem Leo. Jsem AI asistentem od Brave. Využívám model Grok 4.7, špičkový uvažovací model společnosti xAI na službě Amazon Bedrock. Model Grok 4.7 je poskytován prostřednictvím zabezpečené infrastruktury AWS společnosti Brave.<ph name="LINK_BEFORE"/>Zjistit více<ph name="LINK_AFTER"/></translation>
 <translation id="8983215701788462580">Dobrý den, jsem Leo. Jsem AI asistentem od Brave. Využívám model GPT Luna, rychlý model společnosti OpenAI s nízkou latencí na službě Amazon Bedrock. Model GPT Luna je poskytován prostřednictvím zabezpečené infrastruktury AWS společnosti Brave.<ph name="LINK_BEFORE"/>Zjistit více<ph name="LINK_AFTER"/></translation>
 <translation id="5278969721580944810">Dobrý den, jsem Leo. Jsem AI asistentem od Brave. Využívám model GPT 5.6 Terra, vyvážený produkční model společnosti OpenAI na službě Amazon Bedrock Mantle. Model GPT 5.6 Terra je poskytován prostřednictvím zabezpečené infrastruktury AWS společnosti Brave.<ph name="LINK_BEFORE"/>Zjistit více<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">Dobrý den, jsem Leo. Jsem AI asistentem od Brave. Využívám model Mistral Large, který vytvořila společnost Mistral, aby byl výkonný a použitelný v mnoha případech. Model Mistral Large je hostován společností Brave prostřednictvím vlastní zabezpečené infrastruktury.<ph name="LINK_BEFORE"/>Zjistit více<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">Dobrý den, jsem Leo. Jsem AI asistentem od Brave. Využívám model Claude Haiku, který vytvořila společnost Anthropic ke zpracování úloh konverzace a zpracování textu. Model Claude Haiku je hostován společností Brave prostřednictvím vlastní zabezpečené infrastruktury.<ph name="LINK_BEFORE"/>Zjistit více<ph name="LINK_AFTER"/></translation>
 <translation id="5475035333915581972">Dobrý den, jsem Leo. Jsem AI asistentem od Brave. Využívám model Qwen 3.8 Flash Next, který vytvořila společnost Alibaba Cloud, aby byl výkonný a použitelný v mnoha případech. Model Qwen 3.8 Flash Next je hostován společností Brave prostřednictvím vlastní zabezpečené infrastruktury.<ph name="LINK_BEFORE"/>Zjistit více<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">Dobrý den, jsem Leo. Jsem AI asistentem od Brave. Využívám model Deepseek V3.2, který vytvořila společnost Deepseek, aby byl výkonný a použitelný v mnoha případech. Model Deepseek V3.2 je hostován společností Brave prostřednictvím vlastní zabezpečené infrastruktury.<ph name="LINK_BEFORE"/>Zjistit více<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">Dobrý den, jsem Leo. Jsem AI asistentem od Brave. Využívám model GLM 5.3, který vytvořila společnost Z.ai, aby byl výkonný a použitelný v mnoha případech. Model GLM 5.3 je hostován společností Brave prostřednictvím vlastní zabezpečené infrastruktury.<ph name="LINK_BEFORE"/>Zjistit více<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">Dobrý den, jsem Leo. Jsem AI asistentem od Brave. Využívám model Claude Opus, který vytvořila společnost Anthropic ke zpracování úloh konverzace a zpracování textu. Model Claude Opus je hostován společností Brave prostřednictvím vlastní zabezpečené infrastruktury.<ph name="LINK_BEFORE"/>Zjistit více<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">Dobrý den, jsem Leo. Jsem AI asistentem od Brave. Využívám model GLM-4-7-Flash, který vytvořila společnost Zhipu AI, aby byl výkonný a použitelný v mnoha případech. Model GLM-4-7-Flash je hostován společností Brave prostřednictvím vlastní zabezpečené infrastruktury.<ph name="LINK_BEFORE"/>Zjistit více<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">Dobrý den, jsem Leo. Jsem AI asistentem od Brave. Využívám model Kimi K2.5, který vytvořila společnost Moonshot AI, aby byl výkonný a použitelný v mnoha případech. Model Kimi K2.5 je hostován společností Brave prostřednictvím vlastní zabezpečené infrastruktury.<ph name="LINK_BEFORE"/>Zjistit více<ph name="LINK_AFTER"/></translation>
-<translation id="3484076625906498634">Dobrý den, jsem Leo. Jsem AI asistentem od Brave. Využívám model Nemotron Nano 3 30B, který vytvořila společnost NVIDIA, aby byl výkonný a použitelný v mnoha případech. Model Nemotron Nano 3 30B je hostován společností Brave prostřednictvím vlastní zabezpečené infrastruktury.<ph name="LINK_BEFORE"/>Zjistit více<ph name="LINK_AFTER"/></translation>
 <translation id="2965634373697869601">Dobrý den, jsem Leo. Jsem AI asistentem od Brave. Využívám model Brave Ocelot, který vytvořila společnost Brave pro shrnutí webových stránek. Model Brave Ocelot je hostován společností Brave prostřednictvím vlastní zabezpečené infrastruktury.<ph name="LINK_BEFORE"/>Zjistit více<ph name="LINK_AFTER"/></translation>
 <translation id="963346402440669081">Premium</translation>
 <translation id="5807427080183870259">Místní</translation>
@@ -2400,8 +2409,8 @@ other {# zdrojů}
 <translation id="7465032796278724624">Ověřitelný soukromý režim s NEAR AI TEE</translation>
 <translation id="8782867266498869301">Model se dynamicky mění, aby použil ten nejlepší pro danou úlohu</translation>
 <translation id="7348809809749151120">Rychlý • Vyhledávač</translation>
+<translation id="7711013627639951065">Rychlý • Vyhledávač • Vize • Nástroje</translation>
 <translation id="3213834013136637671">Vyhledávač • Vize</translation>
-<translation id="2793458212460902934">Rychlý • Vyhledávač • Nástroje</translation>
 <translation id="5276681919620506371">Vyhledávač • Nástroje</translation>
 <translation id="7434375176361995333">Shrnutí • Rychlý</translation>
 <translation id="3965507912994218570">Nastavení asistenta Leo</translation>
@@ -2462,6 +2471,7 @@ other {# zdrojů}
 <translation id="6671495933530132209">Kopírovat obrázek</translation>
 <translation id="6864459304226931083">Stáhnout obrázek</translation>
 <translation id="6323406350879995440">Otevřít na kartě</translation>
+<translation id="7937103756031239024">Stáhnout všechny soubory</translation>
 <translation id="6332876390231524389">Obsah aktuální karty</translation>
 <translation id="6397861830483632092">Otevřené karty…</translation>
 <translation id="802080272588201037">Záložky…</translation>
@@ -2474,6 +2484,8 @@ other {# zdrojů}
 <translation id="6287023598025162715">Nová konverzace</translation>
 <translation id="7230502562132448519">Filtrovat konverzace</translation>
 <translation id="821070843380699990">Zkuste jiný dotaz</translation>
+<translation id="241415280196701326">Nedávné pracovní prostory</translation>
+<translation id="5388053981690151266">Nová konverzace v tomto pracovním prostoru</translation>
 <translation id="7097822247923237815">Dočasný chat</translation>
 <translation id="7481750859362986254">Tento chat nebude uložen do vaší historie ani nebude používat Leova přizpůsobení či paměti.</translation>
 <translation id="4238305333951712482">Paměť aktualizována: <ph name="MEMORY_CONTENT"/></translation>
@@ -2498,7 +2510,9 @@ other {# zdrojů}
 <translation id="8266605059880650542">Zaznamenání některých informací o stránce pro pozdější použití</translation>
 <translation id="5103625298494362646">Režim AI procházení funguje s modely, které podporují nástroje. Nepodporované modely jsou v tomto seznamu skryty.</translation>
 <translation id="3397808797783614750">Povolení AI, aby pro vás automaticky prohledávala web, může mít škodlivé a nechtěné důsledky pro vaše soukromí, finanční prostředky a online komunikaci. <ph name="LINK_BEFORE"/>Zjistit více<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Prohlížení pomocí Leo AI</translation>
 <translation id="4522025297473237294">Bezpečnostní varování</translation>
+<translation id="717245811623757038">Žádost o oprávnění pro nástroj</translation>
 <translation id="6077070599873946984">Brave AI potřebuje vaše oprávnění k: <ph name="TOOL_LABEL"/></translation>
 <translation id="908175046303050847">Brave AI by chtěla spustit **<ph name="TOOL_NAME"/>** na **<ph name="SITE_ORIGIN"/>**</translation>
 <translation id="4163837693685963037">Operace byla vyhodnocena jako potenciálně neodpovídající vašemu požadavku:</translation>
@@ -2631,6 +2645,8 @@ other {# zdrojů}
 <translation id="2910653812138226931">Reklamy na nové stránce pomáhají udržet Brave zdarma. Pokud používáte <ph name="SITE_NAME"/>, podporujete misi Brave. Kdykoli je můžete vypnout. <ph name="LINK_BEGIN"/>Více informací<ph name="LINK_END"/>.</translation>
 <translation id="5810241219736298115">Reklamy na nové stránce pomáhají udržet Brave zdarma. Pokud je používáte, podporujete misi Brave. <ph name="LINK_BEGIN"/>Více informací<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">STATISTIKY</translation>
+<translation id="1368293912421988271">Sponzorováno</translation>
+<translation id="149263073689134304">Pomozte podpořit misi Brave vybudovat nezávislý web, který dává uživatele na první místo, prostřednictvím sponzorovaných reklam. Výkon reklam měříme soukromě, aniž bychom vás identifikovali. <ph name="LINK_BEGIN"/>Zjistit více/Možnosti odhlášení<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Šifrované videohovory přes Brave Talk</translation>
 <translation id="2671474274417808910">Hovory zaměřené na ochranu soukromí</translation>
 <translation id="2100665198270190500">TALK</translation>
@@ -2683,6 +2699,7 @@ other {# zdrojů}
 <translation id="1896472873031845605">Globální nastavení</translation>
 <translation id="7205939464631857223">Vymazat všechny zablokované prvky</translation>
 <translation id="3440043456924990296">Nastavení jsou ve správě vaší organizace</translation>
+<translation id="5039804452771397117">Povolit</translation>
 <translation id="7053983685419859001">Blokovat</translation>
 <translation id="5716230673298034837">Povolit vše</translation>
 <translation id="5279600392753459966">Blokovat vše</translation>
@@ -2966,6 +2983,7 @@ Pojďme vás připojit!</translation>
 <translation id="7858444547014304753">Neplatné ID nákupu</translation>
 <translation id="2016076837307423164">Nepodařilo se načíst ověřovací údaje</translation>
 <translation id="3890481923176188801">Nákup nenalezen</translation>
+<translation id="8025164445716957021">Přehled Brave</translation>
 <translation id="5713644099811900409">Brave účet</translation>
 <translation id="2906576968270573525">Přihlaste se nebo si vytvořte Brave účet</translation>
 <translation id="6972754398087986839">Get Started</translation>

@@ -1,9 +1,10 @@
 diff --git a/tracing/tracing/value/diagnostics/reserved_infos.py b/tracing/tracing/value/diagnostics/reserved_infos.py
-index 50e3f0aa9e64841dfc1facd932f1e5dbf248210a..b3d0588d530ec01e24b8856919fad8de4acf3020 100644
+index 50e3f0aa9e64841dfc1facd932f1e5dbf248210a..913feb3ec4b4fa98d97e4d01ac07e22be6c3b617 100644
 --- a/tracing/tracing/value/diagnostics/reserved_infos.py
 +++ b/tracing/tracing/value/diagnostics/reserved_infos.py
-@@ -116,3 +116,4 @@ def AllInfos():
+@@ -116,3 +116,5 @@ def AllInfos():
  def AllNames():
    for info in AllInfos():
      yield info.name
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
 +from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())

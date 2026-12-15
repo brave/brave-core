@@ -1,0 +1,9 @@
+diff --git a/front_end/panels/application/ReportingApiView.ts b/front_end/panels/application/ReportingApiView.ts
+index 8ac15344db1ea9a9e9ec0ced378fa3e6930e883f..aecf70b53a9fb152f0f72afc40a81bb2b2b17fb6 100644
+--- a/front_end/panels/application/ReportingApiView.ts
++++ b/front_end/panels/application/ReportingApiView.ts
+@@ -179,3 +179,4 @@ export class ReportingApiView extends UI.Widget.VBox implements
+     }
+   }
+ }
++import { PatchReportingApiView } from './ReportingApiView.patch.js'; (ReportingApiView as any) = PatchReportingApiView(ReportingApiView);

@@ -12,6 +12,7 @@ import { BraveWallet } from '../../../constants/types'
 
 // utils
 import { getLocale } from '../../../../common/locale'
+import { useDisabledDelay } from '../../../common/hooks/use_disabled_delay'
 import {
   useAcknowledgePendingAddChainRequestMutation,
   useAcknowledgeSwitchChainRequestMutation,
@@ -41,6 +42,7 @@ import {
   ArrowIconWrapper,
   ArrowIcon,
   Card,
+  ButtonRow,
 } from './allow_add_change_network_panel.style'
 import { Column, Row, VerticalDivider } from '../../shared/style'
 
@@ -108,8 +110,14 @@ export function AllowAddChangeNetworkPanel(props: Props) {
   const [acknowledgePendingAddChainRequest] =
     useAcknowledgePendingAddChainRequestMutation()
 
+  const isConfirmDelayed = useDisabledDelay(
+    addChainRequest
+      ? addChainRequest.networkInfo.chainId
+      : switchChainRequest?.requestId,
+  )
+
   const onApproveAddNetwork = async () => {
-    if (!addChainRequest) {
+    if (isConfirmDelayed || !addChainRequest) {
       return
     }
     await acknowledgePendingAddChainRequest({
@@ -119,7 +127,7 @@ export function AllowAddChangeNetworkPanel(props: Props) {
   }
 
   const onApproveChangeNetwork = async () => {
-    if (!switchChainRequest) {
+    if (isConfirmDelayed || !switchChainRequest) {
       return
     }
     await acknowledgeSwitchChainRequest({
@@ -346,10 +354,7 @@ export function AllowAddChangeNetworkPanel(props: Props) {
               </Button>
             )}
           </Column>
-          <Row
-            padding='16px'
-            gap='8px'
-          >
+          <ButtonRow>
             <Button
               kind='outline'
               size='medium'
@@ -362,6 +367,8 @@ export function AllowAddChangeNetworkPanel(props: Props) {
             <Button
               kind='filled'
               size='medium'
+              disabled={isConfirmDelayed}
+              isDisabled={isConfirmDelayed}
               onClick={
                 addChainRequest ? onApproveAddNetwork : onApproveChangeNetwork
               }
@@ -370,7 +377,7 @@ export function AllowAddChangeNetworkPanel(props: Props) {
                 ? getLocale(S.BRAVE_WALLET_ALLOW_CHANGE_NETWORK_BUTTON)
                 : getLocale(S.BRAVE_WALLET_ALLOW_ADD_NETWORK_BUTTON)}
             </Button>
-          </Row>
+          </ButtonRow>
         </Card>
       </Column>
       <BottomSheet

@@ -26,14 +26,6 @@ using internal::MakeClientError;
 using internal::MakeRequest;
 using internal::MakeServerError;
 
-ResetPassword::ResetPassword(
-    AccountStatePrefs& account_state_prefs,
-    scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
-    const os_crypt_async::Encryptor& encryptor)
-    : FlowBase(account_state_prefs, std::move(url_loader_factory), encryptor) {}
-
-ResetPassword::~ResetPassword() = default;
-
 void ResetPassword::Step1(
     const std::string& email,
     mojom::Authentication::ResetPasswordStep1Callback callback) {
@@ -48,9 +40,7 @@ void ResetPassword::Step1(
   request.body.service = kServiceToString.at(mojom::Service::kAccounts);
 
   SendFlowOwnedRequest<endpoints::VerifyInit>(
-      std::move(request),
-      base::BindOnce(&ResetPassword::OnStep1, weak_factory_.GetWeakPtr(),
-                     std::move(callback)));
+      std::move(request), &ResetPassword::OnStep1, std::move(callback));
 }
 
 void ResetPassword::Step2(
@@ -72,9 +62,7 @@ void ResetPassword::Step2(
   request.body.code = code;
 
   SendFlowOwnedRequest<endpoints::VerifyComplete>(
-      std::move(request),
-      base::BindOnce(&ResetPassword::OnStep2, weak_factory_.GetWeakPtr(),
-                     std::move(callback)));
+      std::move(request), &ResetPassword::OnStep2, std::move(callback));
 }
 
 void ResetPassword::Step3(
@@ -97,9 +85,7 @@ void ResetPassword::Step3(
   request.body.serialize_response = true;
 
   SendFlowOwnedRequest<endpoints::PasswordInit>(
-      std::move(request),
-      base::BindOnce(&ResetPassword::OnStep3, weak_factory_.GetWeakPtr(),
-                     std::move(callback)));
+      std::move(request), &ResetPassword::OnStep3, std::move(callback));
 }
 
 void ResetPassword::Step4(
@@ -124,9 +110,7 @@ void ResetPassword::Step4(
   request.body.serialized_record = serialized_record;
 
   SendFlowOwnedRequest<endpoints::PasswordFinalize>(
-      std::move(request),
-      base::BindOnce(&ResetPassword::OnStep4, weak_factory_.GetWeakPtr(),
-                     std::move(callback), email));
+      std::move(request), &ResetPassword::OnStep4, std::move(callback), email);
 }
 
 void ResetPassword::OnStep1(

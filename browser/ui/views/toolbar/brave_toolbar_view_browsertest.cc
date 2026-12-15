@@ -93,6 +93,7 @@
 #endif
 
 #if BUILDFLAG(ENABLE_BRAVE_VPN)
+#include "brave/browser/ui/brave_vpn/brave_vpn_controller.h"
 #include "brave/browser/ui/views/toolbar/brave_vpn_button.h"
 #include "brave/components/brave_vpn/common/brave_vpn_utils.h"
 #include "brave/components/brave_vpn/common/features.h"
@@ -253,13 +254,13 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest_VPNEnabled, VPNButtonVisibility) {
   // Button is visible by default.
   EXPECT_TRUE(prefs->GetBoolean(brave_vpn::prefs::kBraveVPNShowButton));
   EXPECT_TRUE(toolbar->brave_vpn_button()->GetVisible());
-  EXPECT_EQ(browser_view->GetAnchorViewForBraveVPNPanel(),
+  EXPECT_EQ(BraveVPNController::From(browser())->GetAnchorViewForTesting(),
             toolbar->brave_vpn_button());
 
   // Hide button.
   prefs->SetBoolean(brave_vpn::prefs::kBraveVPNShowButton, false);
   EXPECT_FALSE(toolbar->brave_vpn_button()->GetVisible());
-  EXPECT_EQ(browser_view->GetAnchorViewForBraveVPNPanel(),
+  EXPECT_EQ(BraveVPNController::From(browser())->GetAnchorViewForTesting(),
             static_cast<views::View*>(toolbar->app_menu_button()));
   // Show button.
   prefs->SetBoolean(brave_vpn::prefs::kBraveVPNShowButton, true);
@@ -434,7 +435,6 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest_AIChatEnabled,
   EXPECT_EQ(1U, GlobalBrowserCollection::GetInstance()->GetSize());
   ui_test_utils::BrowserCreatedObserver browser_creation_observer;
   profiles::SwitchToGuestProfile(base::DoNothing());
-  base::RunLoop().RunUntilIdle();
   browser_creation_observer.Wait();
   EXPECT_EQ(2U, GlobalBrowserCollection::GetInstance()->GetSize());
 
@@ -444,7 +444,7 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest_AIChatEnabled,
 
   // Access the browser with the Guest profile and re-init test for it.
   BrowserWindowInterface* browser = ui_test_utils::FindAnyBrowser(guest, true);
-  EXPECT_TRUE(browser);
+  ASSERT_TRUE(browser);
   Init(browser);
   EXPECT_EQ(false, is_ai_chat_button_shown(browser));
 }
@@ -565,7 +565,6 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest, AvatarButtonIsShownGuestProfile) {
   EXPECT_EQ(1U, GlobalBrowserCollection::GetInstance()->GetSize());
   ui_test_utils::BrowserCreatedObserver browser_creation_observer;
   profiles::SwitchToGuestProfile(base::DoNothing());
-  base::RunLoop().RunUntilIdle();
   browser_creation_observer.Wait();
   EXPECT_EQ(2U, GlobalBrowserCollection::GetInstance()->GetSize());
 
@@ -575,7 +574,7 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest, AvatarButtonIsShownGuestProfile) {
 
   // Access the browser with the Guest profile and re-init test for it.
   BrowserWindowInterface* browser = ui_test_utils::FindAnyBrowser(guest, true);
-  EXPECT_TRUE(browser);
+  ASSERT_TRUE(browser);
   Init(browser);
   EXPECT_EQ(true, is_avatar_button_shown());
 }
@@ -605,14 +604,13 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest,
       base::DoNothing(),
       /*always_create=*/false,
       /*is_new_profile=*/true, /*open_command_line_urls=*/false, &new_profile);
-  base::RunLoop().RunUntilIdle();
   browser_creation_observer.Wait();
   EXPECT_EQ(2U, GlobalBrowserCollection::GetInstance()->GetSize());
 
   // Check it's shown in second profile
   BrowserWindowInterface* browser =
       ui_test_utils::FindAnyBrowser(&new_profile, true);
-  EXPECT_TRUE(browser);
+  ASSERT_TRUE(browser);
   Init(browser);
   EXPECT_EQ(true, is_avatar_button_shown());
 
@@ -622,8 +620,11 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest,
   ASSERT_TRUE(!!avatar);
   views::View* app_menu = toolbar_view_->app_menu_button();
   ASSERT_TRUE(!!app_menu);
-  EXPECT_EQ(toolbar_view_->GetIndexOf(avatar).value(),
-            toolbar_view_->GetIndexOf(app_menu).value() - 1ul);
+  const auto avatar_index = toolbar_view_->GetIndexOf(avatar);
+  const auto app_menu_index = toolbar_view_->GetIndexOf(app_menu);
+  ASSERT_TRUE(avatar_index.has_value());
+  ASSERT_TRUE(app_menu_index.has_value());
+  EXPECT_EQ(*avatar_index + 1, *app_menu_index);
 
   // Check avatar button's size.
   const int avatar_size =
@@ -725,24 +726,24 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest,
   ASSERT_TRUE(button);
 
   // By default, vertical tabs is disabled, so button is not visible.
-  EXPECT_FALSE(prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled));
+  EXPECT_FALSE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
   EXPECT_FALSE(button->GetVisible());
 
   // Enable vertical tabs - button should become visible.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
   EXPECT_TRUE(button->GetVisible());
 
   // Disable vertical tabs - button should be hidden again.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled, false);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled, false);
   EXPECT_FALSE(button->GetVisible());
 }
 
 IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest,
                        VerticalTabTogglePlacementRespectsTabsOnRight) {
   auto* prefs = browser()->GetProfile()->GetPrefs();
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
 
-  prefs->SetBoolean(brave_tabs::kVerticalTabsOnRight, false);
+  prefs->SetBoolean(prefs::kVerticalTabsOnRight, false);
   RunScheduledLayouts();
   auto* toggle = toolbar_view_->vertical_tab_toggle_button();
   ASSERT_TRUE(toggle) << "vertical tabs enabled, kVerticalTabsOnRight=false";
@@ -753,7 +754,7 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest,
       << "with kVerticalTabsOnRight=false, toggle should be pinned to child "
          "index 0 (leading toolbar edge), not derived from back button index";
 
-  prefs->SetBoolean(brave_tabs::kVerticalTabsOnRight, true);
+  prefs->SetBoolean(prefs::kVerticalTabsOnRight, true);
   RunScheduledLayouts();
   const auto ix_on_right = toolbar_view_->GetIndexOf(toggle);
   ASSERT_TRUE(ix_on_right.has_value())
@@ -794,13 +795,13 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewRTLTest,
       << "--force-ui-direction=rtl should make IsRTL() true";
 
   auto* prefs = browser()->GetProfile()->GetPrefs();
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
 
   // In RTL, the strip placed by kVerticalTabsOnRight=false is physically on
   // the left; the toolbar mirrors child indices, so a toggle that
   // should appear visually on the left needs to sit at the trailing logical
   // slot (just before the app menu).
-  prefs->SetBoolean(brave_tabs::kVerticalTabsOnRight, false);
+  prefs->SetBoolean(prefs::kVerticalTabsOnRight, false);
   RunScheduledLayouts();
   auto* toggle = toolbar_view_->vertical_tab_toggle_button();
   ASSERT_TRUE(toggle) << "vertical tabs enabled in RTL with on-left pref";
@@ -821,7 +822,7 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewRTLTest,
 
   // In RTL, the strip placed by kVerticalTabsOnRight=true is physically on the
   // right; logical child index 0 mirrors to the visual right edge.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsOnRight, true);
+  prefs->SetBoolean(prefs::kVerticalTabsOnRight, true);
   RunScheduledLayouts();
   const auto ix_rtl_on_right = toolbar_view_->GetIndexOf(toggle);
   ASSERT_TRUE(ix_rtl_on_right.has_value())
@@ -879,8 +880,8 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest,
       << "default state (vertical tabs disabled)";
 
   // Enable vertical tabs, hide title bar.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowTitleOnWindow, false);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
+  prefs->SetBoolean(prefs::kVerticalTabsShowTitleOnWindow, false);
   RunScheduledLayouts();
 
   auto [expected_left, expected_right] =
@@ -896,14 +897,14 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest,
       << "after enabling vertical tabs, hiding title bar";
 
   // Show title bar → padding cleared.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowTitleOnWindow, true);
+  prefs->SetBoolean(prefs::kVerticalTabsShowTitleOnWindow, true);
   RunScheduledLayouts();
   EXPECT_FALSE(toolbar_view_->GetBorder())
       << "after enabling vertical tabs, showing title bar";
 
   // Hide title bar again, then disable vertical tabs → padding cleared.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsShowTitleOnWindow, false);
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled, false);
+  prefs->SetBoolean(prefs::kVerticalTabsShowTitleOnWindow, false);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled, false);
   RunScheduledLayouts();
   EXPECT_FALSE(toolbar_view_->GetBorder()) << "after disabling vertical tabs";
 }
@@ -920,8 +921,18 @@ class BraveToolbarViewTest_WorkspacesEnabled : public BraveToolbarViewTest {
   base::test::ScopedFeatureList scoped_feature_list_;
 };
 
+class BraveToolbarViewTest_WorkspacesDisabled : public BraveToolbarViewTest {
+ public:
+  BraveToolbarViewTest_WorkspacesDisabled() {
+    scoped_feature_list_.InitAndDisableFeature(features::kWorkspaces);
+  }
+
+ protected:
+  base::test::ScopedFeatureList scoped_feature_list_;
+};
+
 // Without kWorkspaces the button is never created.
-IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest,
+IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest_WorkspacesDisabled,
                        WorkspacesButtonAbsentWhenFeatureDisabled) {
   EXPECT_EQ(toolbar_view_->workspaces_button_for_testing(), nullptr);
 }
@@ -934,15 +945,15 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest_WorkspacesEnabled,
   ASSERT_TRUE(button);
 
   // Vertical tabs are off by default — button should be hidden.
-  EXPECT_FALSE(prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled));
+  EXPECT_FALSE(prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled));
   EXPECT_FALSE(button->GetVisible());
 
   // Enable vertical tabs — button should become visible.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
   EXPECT_TRUE(button->GetVisible());
 
   // Disable vertical tabs — button should hide again.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled, false);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled, false);
   EXPECT_FALSE(button->GetVisible());
 }
 
@@ -960,8 +971,8 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest_WorkspacesEnabled,
   ASSERT_TRUE(workspaces);
 
   // ---- Tabs on the left (default) ----
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled, true);
-  prefs->SetBoolean(brave_tabs::kVerticalTabsOnRight, false);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled, true);
+  prefs->SetBoolean(prefs::kVerticalTabsOnRight, false);
   RunScheduledLayouts();
 
   const auto toggle_ix_left = toolbar_view_->GetIndexOf(toggle);
@@ -974,7 +985,7 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest_WorkspacesEnabled,
       << "workspaces button should be immediately after toggle (tabs on left)";
 
   // ---- Tabs on the right ----
-  prefs->SetBoolean(brave_tabs::kVerticalTabsOnRight, true);
+  prefs->SetBoolean(prefs::kVerticalTabsOnRight, true);
   RunScheduledLayouts();
 
   const auto toggle_ix_right = toolbar_view_->GetIndexOf(toggle);
@@ -989,7 +1000,7 @@ IN_PROC_BROWSER_TEST_F(BraveToolbarViewTest_WorkspacesEnabled,
   // ---- Toggle hidden (vertical tabs disabled) ----
   // Both buttons become invisible, but they stay in the hierarchy. The child
   // order must still be maintained so re-enabling snaps back correctly.
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled, false);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled, false);
   RunScheduledLayouts();
 
   EXPECT_FALSE(toggle->GetVisible()) << "toggle should be hidden";

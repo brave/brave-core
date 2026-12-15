@@ -1,8 +1,8 @@
 diff --git a/components/safe_browsing/core/common/features.cc b/components/safe_browsing/core/common/features.cc
-index 60addcf8865ae47a5b48a543caffd5376a0d84ca..a9e8c7cd46b9b5cf3bc37bf38b5b936d867ccdaf 100644
+index 5d39538256c00001ef1e815853d345188bd7a7c5..6f59ccadc0db7c1c1ebf5dbf19958a8d98f97914 100644
 --- a/components/safe_browsing/core/common/features.cc
 +++ b/components/safe_browsing/core/common/features.cc
-@@ -41,7 +41,7 @@ BASE_FEATURE(kAdSamplerTriggerFeature,
+@@ -42,7 +42,7 @@ BASE_FEATURE(kAdSamplerTriggerFeature,
  BASE_FEATURE(kAddWarningShownTSToClientSafeBrowsingReport,
               base::FEATURE_ENABLED_BY_DEFAULT);
  
@@ -11,7 +11,7 @@ index 60addcf8865ae47a5b48a543caffd5376a0d84ca..a9e8c7cd46b9b5cf3bc37bf38b5b936d
               base::FEATURE_DISABLED_BY_DEFAULT);
  
  BASE_FEATURE(kAutoRevokeSuspiciousNotification,
-@@ -73,12 +73,9 @@ constexpr base::FeatureParam<std::string> kClientSideDetectionBypassTiersList{
+@@ -71,12 +71,9 @@ constexpr base::FeatureParam<std::string> kClientSideDetectionBypassTiersList{
      &kClientSideDetectionBypassTiers, "ClientSideDetectionBypassTiersList",
      /*default_value=*/""};
  
@@ -25,7 +25,7 @@ index 60addcf8865ae47a5b48a543caffd5376a0d84ca..a9e8c7cd46b9b5cf3bc37bf38b5b936d
  constexpr base::FeatureParam<double> kCsdClipboardCopyApiHCAcceptanceRate{
      &kClientSideDetectionClipboardCopyApi, "HCAcceptanceRate",
      /*default_value=*/1.0};
-@@ -359,9 +356,9 @@ constexpr base::FeatureParam<double>
+@@ -391,9 +388,9 @@ constexpr base::FeatureParam<double>
  BASE_FEATURE(kGlobalCacheListForGatingNotificationProtections,
               base::FEATURE_ENABLED_BY_DEFAULT);
  
@@ -37,7 +37,16 @@ index 60addcf8865ae47a5b48a543caffd5376a0d84ca..a9e8c7cd46b9b5cf3bc37bf38b5b936d
  
  BASE_FEATURE(kGooglePlayProtectReducesWarnings,
               "SafeBrowsingGooglePlayProtectReducesWarnings",
-@@ -447,7 +444,7 @@ BASE_FEATURE_PARAM(bool,
+@@ -445,7 +442,7 @@ BASE_FEATURE(kLocalListsUseSBv5,
+              base::FEATURE_DISABLED_BY_DEFAULT);
+ 
+ #if BUILDFLAG(IS_ANDROID)
+-BASE_FEATURE(kMaliciousApkDownloadCheck, base::FEATURE_ENABLED_BY_DEFAULT);
++BASE_OVERRIDDEN_FEATURE(kMaliciousApkDownloadCheck, base::FEATURE_DISABLED_BY_DEFAULT);
+ BASE_FEATURE_PARAM(bool,
+                    kMaliciousApkDownloadCheckTelemetryOnly,
+                    &kMaliciousApkDownloadCheck,
+@@ -482,7 +479,7 @@ BASE_FEATURE_PARAM(bool,
  
  BASE_FEATURE(kNoticeQueueForEsb, base::FEATURE_ENABLED_BY_DEFAULT);
  

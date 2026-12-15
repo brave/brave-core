@@ -1,8 +1,8 @@
 diff --git a/chrome/installer/linux/rpm/chrome.spec.template b/chrome/installer/linux/rpm/chrome.spec.template
-index c76a259c77fa4f22432c986ab549ffb1f83cf32d..bdd7b1b128a313e539a11422fd173d280b6c68bb 100644
+index 42e22d022ff0b08aa32b91658f0e07dc5c69e25f..db3085a130cda46d82cdb9a357676b50ba3380f7 100644
 --- a/chrome/installer/linux/rpm/chrome.spec.template
 +++ b/chrome/installer/linux/rpm/chrome.spec.template
-@@ -129,7 +129,8 @@ if [ ! -e "$DEFAULTS_FILE" ]; then
+@@ -134,7 +134,8 @@ if [ ! -e "$DEFAULTS_FILE" ]; then
    echo 'repo_add_once="true"' > "$DEFAULTS_FILE"
  fi
  

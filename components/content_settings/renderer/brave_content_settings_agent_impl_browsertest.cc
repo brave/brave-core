@@ -7,6 +7,8 @@
 
 #include "base/feature_list.h"
 #include "base/path_service.h"
+#include "base/token.h"
+#include "brave/components/brave_shields/core/browser/brave_shields_test_utils.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/constants/brave_paths.h"
@@ -14,8 +16,8 @@
 #include "build/build_config.h"
 #include "chrome/browser/content_settings/host_content_settings_map_factory.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/test/base/in_process_browser_test.h"
-#include "chrome/test/base/ui_test_utils.h"
+#include "chrome/test/base/chrome_test_utils.h"
+#include "chrome/test/base/platform_browser_test.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
 #include "components/content_settings/core/common/content_settings.h"
 #include "components/content_settings/core/common/content_settings_types.h"
@@ -52,6 +54,23 @@ constexpr char kGetImageDataScript[] =
     "var data = ctx.createImageData(canvas.width, canvas.height);"
     "ctx.putImageData(data, 0, 0);"
     "ctx.getImageData(0, 0, canvas.width, canvas.height).data.reduce(adder);";
+
+constexpr char kGetImageDataWithSettingsScript[] =
+    "var adder = (a, x) => a + x;"
+    "var canvas = document.createElement('canvas');"
+    "canvas.width = 16;"
+    "canvas.height = 16;"
+    "var ctx = canvas.getContext('2d');"
+    "var data = ctx.createImageData(canvas.width, canvas.height);"
+    "ctx.putImageData(data, 0, 0);"
+    "ctx.getImageData(0, 0, canvas.width, canvas.height, {colorSpace: 'srgb'})"
+    "    .data.reduce(adder);";
+
+constexpr char kMeasureTextHasWidthScript[] = R"(
+  var ctx = document.createElement('canvas').getContext('2d');
+  ctx.font = '16px sans-serif';
+  ctx.measureText('Brave').width > 0;
+)";
 
 constexpr char kImageScript[] = R"(
   let frame = document.createElement('img');
@@ -92,7 +111,7 @@ GURL GetOriginURL(const GURL& url) {
 
 }  // namespace
 
-class BraveContentSettingsAgentImplBrowserTest : public InProcessBrowserTest {
+class BraveContentSettingsAgentImplBrowserTest : public PlatformBrowserTest {
  public:
   BraveContentSettingsAgentImplBrowserTest()
       : https_server_(net::EmbeddedTestServer::TYPE_HTTPS) {
@@ -105,7 +124,7 @@ class BraveContentSettingsAgentImplBrowserTest : public InProcessBrowserTest {
   }
 
   void SetUpOnMainThread() override {
-    InProcessBrowserTest::SetUpOnMainThread();
+    PlatformBrowserTest::SetUpOnMainThread();
 
     host_resolver()->AddRule("*", "127.0.0.1");
 
@@ -195,7 +214,7 @@ class BraveContentSettingsAgentImplBrowserTest : public InProcessBrowserTest {
 
   HostContentSettingsMap* content_settings() {
     return HostContentSettingsMapFactory::GetForProfile(
-        browser()->GetProfile());
+        chrome_test_utils::GetProfile(this));
   }
 
   void BlockReferrers() {
@@ -222,19 +241,19 @@ class BraveContentSettingsAgentImplBrowserTest : public InProcessBrowserTest {
 
   void Block3PCookies() {
     brave_shields::SetCookieControlType(
-        content_settings(), browser()->GetProfile()->GetPrefs(),
+        content_settings(), chrome_test_utils::GetProfile(this)->GetPrefs(),
         ControlType::BLOCK_THIRD_PARTY, top_level_page_url());
   }
 
   void BlockCookies() {
     brave_shields::SetCookieControlType(
-        content_settings(), browser()->GetProfile()->GetPrefs(),
+        content_settings(), chrome_test_utils::GetProfile(this)->GetPrefs(),
         ControlType::BLOCK, top_level_page_url());
   }
 
   void AllowCookies() {
     brave_shields::SetCookieControlType(
-        content_settings(), browser()->GetProfile()->GetPrefs(),
+        content_settings(), chrome_test_utils::GetProfile(this)->GetPrefs(),
         ControlType::ALLOW, top_level_page_url());
   }
 
@@ -280,7 +299,7 @@ class BraveContentSettingsAgentImplBrowserTest : public InProcessBrowserTest {
   }
 
   content::WebContents* contents() {
-    return browser()->tab_strip_model()->GetActiveWebContents();
+    return chrome_test_utils::GetActiveWebContents(this);
   }
 
   content::RenderFrameHost* child_frame() {
@@ -293,7 +312,7 @@ class BraveContentSettingsAgentImplBrowserTest : public InProcessBrowserTest {
     const std::string link_query =
         referrer_policy.empty() ? "" : "?policy=" + referrer_policy;
     GURL link(link_url().spec() + link_query);
-    EXPECT_TRUE(ui_test_utils::NavigateToURL(browser(), link));
+    EXPECT_TRUE(content::NavigateToURL(contents(), link));
 
     EXPECT_EQ(true,
               content::EvalJs(contents(),
@@ -310,7 +329,7 @@ class BraveContentSettingsAgentImplBrowserTest : public InProcessBrowserTest {
   }
 
   void NavigateToPageWithIframe() {
-    ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url()));
+    ASSERT_TRUE(content::NavigateToURL(contents(), url()));
     ASSERT_EQ(CollectAllRenderFrameHosts(contents()).size(), 2u)
         << "Two frames (main + iframe) should be created.";
     content::RenderFrameHost* main_frame = contents()->GetPrimaryMainFrame();
@@ -319,8 +338,8 @@ class BraveContentSettingsAgentImplBrowserTest : public InProcessBrowserTest {
 
   void NavigateToURLUntilLoadStop(const std::string& origin,
                                   const std::string& path) {
-    ASSERT_TRUE(ui_test_utils::NavigateToURL(
-        browser(), https_server().GetURL(origin, path)));
+    ASSERT_TRUE(content::NavigateToURL(contents(),
+                                       https_server().GetURL(origin, path)));
   }
 
   void NavigateIframe(const GURL& url) {
@@ -374,6 +393,8 @@ class BraveContentSettingsAgentImplBrowserTest : public InProcessBrowserTest {
   base::test::ScopedFeatureList feature_list_;
 
  private:
+  brave_shields::ScopedStableFarblingTokensForTesting
+      scoped_stable_farbling_tokens_{1, base::Token()};
   GURL url_;
   GURL cross_site_url_;
   GURL cross_site_image_url_;
@@ -419,6 +440,28 @@ IN_PROC_BROWSER_TEST_F(BraveContentSettingsAgentImplBrowserTest,
   NavigateToPageWithIframe();
   EXPECT_EQ(kExpectedImageDataHashFarblingOff,
             content::EvalJs(contents(), kGetImageDataScript));
+}
+
+IN_PROC_BROWSER_TEST_F(BraveContentSettingsAgentImplBrowserTest,
+                       FarbleGetImageDataWithSettings) {
+  NavigateToPageWithIframe();
+  EXPECT_EQ(kExpectedImageDataHashFarblingBalanced,
+            content::EvalJs(contents(), kGetImageDataWithSettingsScript));
+
+  AllowFingerprinting();
+  NavigateToPageWithIframe();
+  EXPECT_EQ(kExpectedImageDataHashFarblingOff,
+            content::EvalJs(contents(), kGetImageDataWithSettingsScript));
+}
+
+IN_PROC_BROWSER_TEST_F(BraveContentSettingsAgentImplBrowserTest,
+                       MeasureTextStrictFingerprinting) {
+  NavigateToPageWithIframe();
+  EXPECT_EQ(true, content::EvalJs(contents(), kMeasureTextHasWidthScript));
+
+  BlockFingerprinting();
+  NavigateToPageWithIframe();
+  EXPECT_EQ(false, content::EvalJs(contents(), kMeasureTextHasWidthScript));
 }
 
 IN_PROC_BROWSER_TEST_F(BraveContentSettingsAgentImplBrowserTest,
@@ -846,19 +889,21 @@ IN_PROC_BROWSER_TEST_F(BraveContentSettingsAgentImplBrowserTest, AllowCookies) {
 
   NavigateToPageWithIframe();
   CheckCookie(contents(), kTestCookie);
-  EXPECT_EQ(COOKIE_STR, content::GetCookies(browser()->GetProfile(), url()));
+  EXPECT_EQ(COOKIE_STR,
+            content::GetCookies(chrome_test_utils::GetProfile(this), url()));
 
   NavigateIframe(cross_site_url());
   Check3PCookie(child_frame(), kTestCookie);
-  EXPECT_EQ(COOKIE_STR,
-            content::GetCookies(browser()->GetProfile(), cross_site_url()));
+  EXPECT_EQ(COOKIE_STR, content::GetCookies(chrome_test_utils::GetProfile(this),
+                                            cross_site_url()));
 }
 
 IN_PROC_BROWSER_TEST_F(BraveContentSettingsAgentImplBrowserTest,
                        ChromiumCookieBlockOverridesBraveAllowCookiesTopLevel) {
   AllowCookies();
   HostContentSettingsMap* content_settings =
-      HostContentSettingsMapFactory::GetForProfile(browser()->GetProfile());
+      HostContentSettingsMapFactory::GetForProfile(
+          chrome_test_utils::GetProfile(this));
   content_settings->SetContentSettingCustomScope(
       top_level_page_pattern(), ContentSettingsPattern::Wildcard(),
       ContentSettingsType::COOKIES, CONTENT_SETTING_BLOCK);
@@ -876,7 +921,8 @@ IN_PROC_BROWSER_TEST_F(BraveContentSettingsAgentImplBrowserTest,
                        ChromiumCookieBlockOverridesBraveAllowCookiesIframe) {
   AllowCookies();
   HostContentSettingsMap* content_settings =
-      HostContentSettingsMapFactory::GetForProfile(browser()->GetProfile());
+      HostContentSettingsMapFactory::GetForProfile(
+          chrome_test_utils::GetProfile(this));
   content_settings->SetContentSettingCustomScope(
       iframe_pattern(), ContentSettingsPattern::Wildcard(),
       ContentSettingsType::COOKIES, CONTENT_SETTING_BLOCK);
@@ -966,13 +1012,13 @@ IN_PROC_BROWSER_TEST_F(BraveContentSettingsAgentImplBrowserTest,
 
   // Throws when used on a data url.
   const GURL data_url("data:text/html,<title>Data URL</title>");
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), data_url));
+  ASSERT_TRUE(content::NavigateToURL(contents(), data_url));
   CheckLocalStorageThrows(contents());
 
   // Throws in a sandboxed iframe.
   const GURL sandboxed(
       https_server().GetURL("a.test", "/sandboxed_iframe.html"));
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), sandboxed));
+  ASSERT_TRUE(content::NavigateToURL(contents(), sandboxed));
   CheckLocalStorageThrows(child_frame());
 }
 

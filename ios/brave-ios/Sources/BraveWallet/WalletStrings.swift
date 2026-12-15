@@ -299,13 +299,13 @@ extension Strings {
       comment:
         "The button title of the unlock wallet button. As in to enter a password and gain access to your wallet's assets."
     )
-    public static let restoreWalletButtonTitle = NSLocalizedString(
-      "wallet.restoreWalletButtonTitle",
+    public static let recoverWalletButtonTitle = NSLocalizedString(
+      "wallet.recoverWalletButtonTitle",
       tableName: "BraveWallet",
       bundle: .module,
-      value: "Restore",
+      value: "Recover",
       comment:
-        "The button title for showing the restore wallet screen. As in to use your recovery phrase to bring a wallet into Brave"
+        "The button title on the unlock screen for recovering access to an existing locked Brave Wallet."
     )
     public static let cryptoTitle = NSLocalizedString(
       "wallet.cryptoTitle",
@@ -613,6 +613,78 @@ extension Strings {
       value: "Invalid recovery phrase",
       comment:
         "The error message displayed when a user enters an invalid phrase to restore from. By phrase we mean 'recovery phrase' or 'recovery mnemonic'"
+    )
+    public static let recoverWalletTitle = NSLocalizedString(
+      "wallet.recoverWalletTitle",
+      tableName: "BraveWallet",
+      bundle: .module,
+      value: "Recover Your Wallet",
+      comment:
+        "The title shown when a user recovers access to an existing locked Brave Wallet."
+    )
+    public static let recoverWalletSubtitle = NSLocalizedString(
+      "wallet.recoverWalletSubtitle",
+      tableName: "BraveWallet",
+      bundle: .module,
+      value: "Enter your recovery phrase and a password to regain access to your wallet.",
+      comment:
+        "The description shown when a user recovers access to an existing locked Brave Wallet."
+    )
+    public static let recoveryPhraseMismatchError = NSLocalizedString(
+      "wallet.recoveryPhraseMismatchError",
+      tableName: "BraveWallet",
+      bundle: .module,
+      value: "This recovery phrase doesn't match your wallet. Check the phrase and try again.",
+      comment:
+        "The error message displayed when the recovery phrase does not match the existing locked wallet."
+    )
+    public static let recoveryWalletInternalError = NSLocalizedString(
+      "wallet.recoveryWalletInternalError",
+      tableName: "BraveWallet",
+      bundle: .module,
+      value: "Unable to recover wallet. Please try again.",
+      comment: "The error message displayed when wallet recovery fails for an unexpected reason."
+    )
+    public static let recoveryImportedAccountsWarningTitle = NSLocalizedString(
+      "wallet.recoveryImportedAccountsWarningTitle",
+      tableName: "BraveWallet",
+      bundle: .module,
+      value: "Remove imported accounts?",
+      comment:
+        "The title of the confirmation shown when recovering a locked wallet that has imported accounts."
+    )
+    public static let recoveryImportedAccountsWarningDescription = NSLocalizedString(
+      "wallet.recoveryImportedAccountsWarningDescription",
+      tableName: "BraveWallet",
+      bundle: .module,
+      value:
+        "Imported accounts are not backed up by your recovery phrase. They will be removed from Brave Wallet, and you may permanently lose access to their funds unless you have backed up their private keys.",
+      comment:
+        "The description of the confirmation shown when recovering a locked wallet that has imported accounts."
+    )
+    public static let recoveryImportedAccountsWarningConfirm = NSLocalizedString(
+      "wallet.recoveryImportedAccountsWarningConfirm",
+      tableName: "BraveWallet",
+      bundle: .module,
+      value: "Remove accounts",
+      comment:
+        "The confirm button title for removing imported accounts while recovering a locked wallet."
+    )
+    public static let recoveryImportedAccountsConfirmation = NSLocalizedString(
+      "wallet.recoveryImportedAccountsConfirmation",
+      tableName: "BraveWallet",
+      bundle: .module,
+      value: "Type \"%@\" to confirm.",
+      comment:
+        "The label above the confirmation field for removing imported accounts. The placeholder is the localized confirmation phrase displayed to and entered by the user."
+    )
+    public static let recoveryImportedAccountsConfirmationPhrase = NSLocalizedString(
+      "wallet.recoveryImportedAccountsConfirmationPhrase",
+      tableName: "BraveWallet",
+      bundle: .module,
+      value: "Yes",
+      comment:
+        "The phrase displayed to and entered by the user to confirm imported account removal. Translate consistently with the recovery imported accounts confirmation label."
     )
     public static let passwordDoesNotMeetRequirementsError = NSLocalizedString(
       "wallet.passwordDoesNotMeetRequirementsError",
@@ -2198,22 +2270,6 @@ extension Strings {
       comment:
         "The title of the button for users to click so that they disconnect wallet account to the dapp site(also permission removed). It will be displayed at the right hand side of each account option in edit site connection screen."
     )
-    public static let editSiteConnectionAccountActionTrust = NSLocalizedString(
-      "wallet.editSiteConnectionAccountActionTrust",
-      tableName: "BraveWallet",
-      bundle: .module,
-      value: "Trust",
-      comment:
-        "The title of the button for users to click so that they grant wallet account permission for the Solana Dapp. It will be displayed at the right hand side of each account option in edit site connection screen."
-    )
-    public static let editSiteConnectionAccountActionRevoke = NSLocalizedString(
-      "wallet.editSiteConnectionAccountActionRevoke",
-      tableName: "BraveWallet",
-      bundle: .module,
-      value: "Revoke",
-      comment:
-        "The title of the button for users to click so that they remove wallet account permission from the Solana Dapp. It will be displayed at the right hand side of each account option in edit site connection screen"
-    )
     public static let walletPanelConnected = NSLocalizedString(
       "wallet.walletPanelConnected",
       tableName: "BraveWallet",
@@ -2821,21 +2877,13 @@ extension Strings {
       comment:
         "The title on top of a separater, and the transaction details will be displayed below the separater."
     )
-    public static let signMessageRequestUnknownUnicodeWarning = NSLocalizedString(
-      "wallet.signMessageRequestUnknownUnicodeWarning",
+    public static let signMessageUnexpectedCharactersWarning = NSLocalizedString(
+      "wallet.signMessageUnexpectedCharactersWarning",
       tableName: "BraveWallet",
       bundle: .module,
-      value: "Non-ASCII characters detected!",
+      value: "Unexpected characters detected",
       comment:
-        "A warning message to tell users that the sign request message contains non-ascii characters."
-    )
-    public static let signMessageConsecutiveNewlineWarning = NSLocalizedString(
-      "wallet.signMessageConsecutiveNewlineWarning",
-      tableName: "BraveWallet",
-      bundle: .module,
-      value: "Consecutive newline characters detected!",
-      comment:
-        "A warning message to tell users that the sign request message contains consecutive new-line characters."
+        "A warning message to tell users that the sign request message contains null bytes, newlines, or non-ascii characters."
     )
     public static let signMessageShowUnknownUnicode = NSLocalizedString(
       "wallet.signMessageShowUnknownUnicode",
@@ -3561,6 +3609,14 @@ extension Strings {
       comment:
         "Blockchain function name for Solana Sign DApp transactions."
     )
+    public static let txFunctionTypeERC721SetApprovalForAllTransaction = NSLocalizedString(
+      "wallet.txFunctionTypeERC721SetApprovalForAllTransaction",
+      tableName: "BraveWallet",
+      bundle: .module,
+      value: "Set Approval for All",
+      comment:
+        "Blockchain function name for ERC721 Set Approval for All transactions."
+    )
     public static let txStatusSending = NSLocalizedString(
       "wallet.txStatusSending",
       tableName: "BraveWallet",
@@ -3841,6 +3897,55 @@ extension Strings {
       bundle: .module,
       value: "Continue with %lld Networks",
       comment: "The title of the continue button in onboarding network selection screen. '%lld' refers to a number (for example \"Continue with 8 Networks\")"
+    )
+    public static let erc721SetApprovalForAllWarningTitle = NSLocalizedString(
+      "wallet.erc721SetApprovalForAllWarningTitle",
+      tableName: "BraveWallet",
+      bundle: .module,
+      value: "Set approval for all",
+      comment: "The title of a warning banner for ERC721 Set approval for all Transaction that will be displayed in pending tx panel."
+    )
+    public static let erc721SetApprovalForAllWarningDescription = NSLocalizedString(
+      "wallet.erc721SetApprovalForAllWarningDescription",
+      tableName: "BraveWallet",
+      bundle: .module,
+      value: "This lets the spender below transfer every NFT you own in this collection. This includes any NFTs you receive later.",
+      comment: "The description of a warning banner for ERC721 Set approval for all Transaction that will be displayed in pending tx panel."
+    )
+    public static let erc721SetApprovalForAllConfirmationWarningTitle = NSLocalizedString(
+      "wallet.erc721SetApprovalForAllConfirmationWarningTitle",
+      tableName: "BraveWallet",
+      bundle: .module,
+      value: "Give this site access to all your NFTs?",
+      comment: "The title of a warning/confirmation step for ERC721 Set approval for all Transaction after user confirms in previous pending tx panel."
+    )
+    public static let erc721SetApprovalForAllConfirmationWarningDescription = NSLocalizedString(
+      "wallet.erc721SetApprovalForAllConfirmationWarningDescription",
+      tableName: "BraveWallet",
+      bundle: .module,
+      value: "You're about to let **%@** transfer every **NFT** in this wallet, including any you receive later.",
+      comment: "The description of a warning/confirmation step for ERC721 Set approval for all Transaction after user confirms in previous pending tx panel."
+    )
+    public static let erc721SetApprovalForAllCancelButtonTitle = NSLocalizedString(
+      "wallet.erc721SetApprovalForAllCancelButtonTitle",
+      tableName: "BraveWallet",
+      bundle: .module,
+      value: "Cancel transaction",
+      comment: "The button title in warning/confirmation step for ERC721 Set approval for all Transaction for user to cancel this transaction."
+    )
+    public static let erc721SetApprovalForAllConfirmButtonTitle = NSLocalizedString(
+      "wallet.erc721SetApprovalForAllConfirmButtonTitle",
+      tableName: "BraveWallet",
+      bundle: .module,
+      value: "Confirm anyway",
+      comment: "The button title in warning/confirmation step for ERC721 Set approval for all Transaction for user to confirm this transaction."
+    )
+    public static let erc721SetApprovalForAllNavTitle = NSLocalizedString(
+      "wallet.erc721SetApprovalForAllNavTitle",
+      tableName: "BraveWallet",
+      bundle: .module,
+      value: "Warning",
+      comment: "The navigation title in warning/confirmation step for ERC721 Set approval for all Transaction for user to confirm/cancel this transaction."
     )
   }
 }

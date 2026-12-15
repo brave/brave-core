@@ -1,8 +1,8 @@
 diff --git a/net/url_request/url_request_http_job.cc b/net/url_request/url_request_http_job.cc
-index c909310d202002b724941bd4e2b4fede56b69d45..9bc156f5abbe222591d2be125fa82d4c9c8a7263 100644
+index 8c551d16326a27012746d423793b30d29613affc..90ab57314565ba91855e4f3707cceee1213c71ba 100644
 --- a/net/url_request/url_request_http_job.cc
 +++ b/net/url_request/url_request_http_job.cc
-@@ -353,7 +353,7 @@ std::unique_ptr<URLRequestJob> URLRequestHttpJob::Create(URLRequest* request) {
+@@ -370,7 +370,7 @@ std::unique_ptr<URLRequestJob> URLRequestHttpJob::Create(URLRequest* request) {
    SSLUpgradeDecision upgrade_decision = SSLUpgradeDecision::kNoUpgrade;
    if (TransportSecurityState* hsts =
            request->context()->transport_security_state()) {
@@ -11,7 +11,7 @@ index c909310d202002b724941bd4e2b4fede56b69d45..9bc156f5abbe222591d2be125fa82d4c
          url.GetHost(),
          /*is_top_level_nav=*/
          request->isolation_info().IsOutermostMainFrameRequest(),
-@@ -746,6 +746,7 @@ void URLRequestHttpJob::AddExtraHeaders() {
+@@ -795,6 +795,7 @@ void URLRequestHttpJob::AddExtraHeaders() {
        request()->context()->enable_brotli(),
        request()->context()->enable_zstd());
  
@@ -19,7 +19,7 @@ index c909310d202002b724941bd4e2b4fede56b69d45..9bc156f5abbe222591d2be125fa82d4c
    if (http_user_agent_settings_) {
      // Only add default Accept-Language if the request didn't have it
      // specified.
-@@ -1185,7 +1186,7 @@ void URLRequestHttpJob::ProcessStrictTransportSecurityHeader() {
+@@ -1297,7 +1298,7 @@ void URLRequestHttpJob::ProcessStrictTransportSecurityHeader() {
    std::optional<std::string_view> value;
    if ((value =
             headers->EnumerateHeader(nullptr, "Strict-Transport-Security"))) {
@@ -28,7 +28,7 @@ index c909310d202002b724941bd4e2b4fede56b69d45..9bc156f5abbe222591d2be125fa82d4c
    }
  }
  
-@@ -1265,7 +1266,7 @@ void URLRequestHttpJob::OnStartCompleted(int result) {
+@@ -1377,7 +1378,7 @@ void URLRequestHttpJob::OnStartCompleted(int result) {
      TransportSecurityState* state = context->transport_security_state();
      NotifySSLCertificateError(
          result, transaction_->GetResponseInfo()->ssl_info,

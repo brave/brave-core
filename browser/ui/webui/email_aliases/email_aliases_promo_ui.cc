@@ -5,22 +5,20 @@
 
 #include "brave/browser/ui/webui/email_aliases/email_aliases_promo_ui.h"
 
-#include "brave/browser/resources/settings/grit/brave_settings_resources.h"
-#include "brave/browser/ui/webui/settings/brave_settings_localized_strings_provider.h"
+#include "brave/browser/resources/settings/grit/brave_settings_resources_map.h"
 #include "chrome/browser/profiles/profile.h"
-#include "chrome/browser/ui/webui/theme_source.h"
 #include "components/grit/brave_components_resources.h"
+#include "components/grit/brave_components_webui_strings.h"
 #include "content/public/browser/web_ui.h"
 #include "content/public/browser/web_ui_data_source.h"
 #include "content/public/common/url_constants.h"
 #include "ui/webui/webui_util.h"
 
-namespace {
+#if !BUILDFLAG(IS_ANDROID)
+#include "brave/browser/ui/webui/email_aliases/theme_helper.h"
+#endif
 
-constexpr webui::ResourcePath kEmailAliasesPromoResources[] = {
-    {"email_aliases_promo.bundle.js",
-     IDR_EMAIL_ALIASES_EMAIL_ALIASES_PROMO_BUNDLE_JS},
-};
+namespace {
 
 inline constexpr char kEmailAliasesPromoHost[] = "email-aliases.promo";
 
@@ -31,13 +29,15 @@ EmailAliasesPromoUI::EmailAliasesPromoUI(content::WebUI* web_ui)
   auto* profile = Profile::FromWebUI(web_ui);
   auto* source =
       content::WebUIDataSource::CreateAndAdd(profile, kEmailAliasesPromoHost);
-  settings::BraveAddLocalizedStrings(source, profile);
+  source->AddLocalizedStrings(webui::kEmailAliasesStrings);
   // Allow styled-components and theming in the Top Chrome panel.
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::StyleSrc,
       "style-src 'self' 'unsafe-inline' chrome://resources chrome://theme;");
-  content::URLDataSource::Add(profile, std::make_unique<ThemeSource>(profile));
-  webui::SetupWebUIDataSource(source, kEmailAliasesPromoResources,
+#if !BUILDFLAG(IS_ANDROID)
+  email_aliases::AddWebUIThemeSource(profile);
+#endif
+  webui::SetupWebUIDataSource(source, kBraveSettingsResources,
                               IDR_EMAIL_ALIASES_PROMO_HTML);
 }
 
@@ -64,6 +64,14 @@ void EmailAliasesPromoUI::OnPromoClosed() {
   }
 
   delegate_->OnPromoClosed();
+}
+
+void EmailAliasesPromoUI::OnGetStarted() {
+  if (!delegate_) {
+    return;
+  }
+
+  delegate_->OnGetStarted();
 }
 
 EmailAliasesPromoUIConfig::EmailAliasesPromoUIConfig()

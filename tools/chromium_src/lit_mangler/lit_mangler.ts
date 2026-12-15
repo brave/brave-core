@@ -312,7 +312,8 @@ export const mangle = (
 }
 
 /**
- * Mangles all templates that match the given predicate.
+ * Mangles all templates that match the given predicate. Like `mangle`, it
+ * throws if none does, since mangling isn't going to work.
  *
  * @param mangler The function to use to mangle the template.
  * @param matchTemplate The predicate to use to find the templates to mangle.
@@ -321,7 +322,13 @@ export const mangleAll = (
   mangler: (element: DocumentFragment) => void,
   matchTemplate: (template: HTMLTemplateTags) => boolean,
 ) => {
-  for (const template of findTemplates(matchTemplate)) {
+  const templates = [...findTemplates(matchTemplate)]
+  if (templates.length === 0) {
+    throw new Error(
+      `Failed to find any template matching ${matchTemplate}. If this was working before upstream may have changed.`,
+    )
+  }
+  for (const template of templates) {
     mangle(mangler, template)
   }
 }

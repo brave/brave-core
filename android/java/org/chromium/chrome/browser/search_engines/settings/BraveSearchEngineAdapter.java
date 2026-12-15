@@ -15,7 +15,6 @@ import org.chromium.base.Log;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.profiles.Profile;
-import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.chrome.browser.search_engines.R;
 import org.chromium.chrome.browser.search_engines.TemplateUrlServiceFactory;
 import org.chromium.components.search_engines.TemplateUrl;
@@ -42,6 +41,11 @@ public class BraveSearchEngineAdapter extends SearchEngineAdapter {
                 .writeString(
                         profile.isOffTheRecord() ? PRIVATE_DSE_SHORTNAME : STANDARD_DSE_SHORTNAME,
                         templateUrlShortName);
+    }
+
+    public static void setStandardDSEPrefs(String templateUrlShortName) {
+        ChromeSharedPreferences.getInstance()
+                .writeString(STANDARD_DSE_SHORTNAME, templateUrlShortName);
     }
 
     // The private DSE short name is a Java-only pref. Read/write it without materializing the OTR
@@ -98,8 +102,7 @@ public class BraveSearchEngineAdapter extends SearchEngineAdapter {
             // overwrite.
             if (BraveSearchEnginePrefHelper.getInstance().getFetchSEFromNative()) {
                 // Set it for normal tab only
-                setDSEPrefs(
-                        dseTemplateUrl.getShortName(), ProfileManager.getLastUsedRegularProfile());
+                setStandardDSEPrefs(dseTemplateUrl.getShortName());
                 BraveSearchEnginePrefHelper.getInstance().setFetchSEFromNative(false);
             }
         }

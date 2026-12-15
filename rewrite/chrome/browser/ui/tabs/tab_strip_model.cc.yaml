@@ -10,7 +10,7 @@ substitutions:
       Avoids enumeration values not handled in switch error.
     regex:
       re_pattern: |
-        (bool\ TabStripModel::IsContextMenuCommandEnabled\(.*?switch\s*\(command_id\)\s*\{)
+        (bool\ TabStripModel::IsContextMenuCommandEnabled\(\s*tabs::TabHandle\ context_tab,.*?switch\s*\(command_id\)\s*\{)
       re_flags: ['DOTALL']
       replace: |-
         \1
@@ -30,7 +30,7 @@ substitutions:
       Avoids enumeration values not handled in switch error.
     regex:
       re_pattern: |
-        (void\ TabStripModel::ExecuteContextMenuCommand\(.*switch\s*\(command_id\)\s*\{)
+        (void\ TabStripModel::ExecuteContextMenuCommand\(\s*tabs::TabHandle\ context_tab,.*?switch\s*\(command_id\)\s*\{)
       re_flags: ['DOTALL']
       replace: |-
         \1
@@ -45,12 +45,35 @@ substitutions:
               NOTREACHED();\n
 
   - description: |
-      Rename `DraggingTabsSession` to `DraggingTabsSessionChromium`.
+      Add Brave's ContextMenuCommand entries to ShouldActivateWindowForContextMenuCommand().
+
+      Avoids enumeration values not handled in switch error. Brave's tab menu
+      model executes these commands itself, so they never reach
+      TabStripModel::ExecuteContextMenuCommand().
+    regex:
+      re_pattern:
+        '(bool
+        ShouldActivateWindowForContextMenuCommand\(.*?switch\s*\(command_id\)\s*\{)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+            case TabStripModel::CommandRestoreTab:
+            case TabStripModel::CommandBookmarkAllTabs:
+            case TabStripModel::CommandShowVerticalTabs:
+            case TabStripModel::CommandToggleTabMuted:
+            case TabStripModel::CommandBringAllTabsToThisWindow:
+            case TabStripModel::CommandCloseDuplicateTabs:
+            case TabStripModel::CommandOpenInContainer:
+            case TabStripModel::CommandRenameTab:
+              NOTREACHED();
+
+  - description: |
+      Rename `DraggingTabsSession` to `DraggingTabsSession_ChromiumImpl`.
 
       This avoids a name collision with Brave's `DraggingTabsSession` class.
     rename_class:
       class_name: DraggingTabsSession
-      rename: DraggingTabsSessionChromium
+      rename: DraggingTabsSession_ChromiumImpl
 
   - description: |
       Set opener_was_set_for_empty_new_tab() flag for new tabs with TYPED transition at last index.
@@ -99,10 +122,41 @@ substitutions:
       replace: |-
         if (tab_interface->GetParentCollection()->type() ==
                   tabs::TabCollection::Type::TREE_NODE &&
-              contents_data_->ShouldDetachAsTreeSubtreeRoot(GetTabAtIndex(index),
+              contents_data_->ShouldDetachAsTreeSubtreeRoot(tab_interface,
                                                             tab_interfaces)) {
                 owned_tabs_and_collections.emplace_back(DetachTreeTabNodeForInsertion(
-                    GetTabAtIndex(index), tab_interfaces));
+                    tab_interface, tab_interfaces));
                 continue;
               }
               \1
+
+  - description: |
+      Matching signature change for DetermineNewSelectedIndex().
+    regex:
+      re_pattern: '(TabStripModel::DetermineNewSelectedIndex\(.*?)(\)\s*const\s*\{)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1,
+            base::FunctionRef<bool(int)> extra_is_eligible\2
+
+  - description: |
+      Fold extra_is_eligible into the candidate check when picking a
+      replacement selection.
+
+      Inserts extra_is_eligible(index) as the first condition after `return`,
+      rather than matching the exact existing conditions, so this stays
+      correct if the body changes upstream.
+    regex:
+      re_pattern:
+        '(auto\ is_eligible\ =\s*\[.*?)(\]\(int\ index\)\s*\{\s*return\s*)'
+      re_flags: [DOTALL]
+      replace: '\1, &extra_is_eligible\2extra_is_eligible(index) && '
+
+  - description: |
+      Capture extra_is_eligible in the enclosing find_candidate lambda too, so
+      the nested is_eligible lambda (rewritten by the 'Fold extra_is_eligible
+      into the candidate check' substitution) is actually allowed to capture it.
+    regex:
+      re_pattern: '(auto\ find_candidate\ =\s*\[.*?)(\])'
+      re_flags: [DOTALL]
+      replace: '\1, &extra_is_eligible\2'

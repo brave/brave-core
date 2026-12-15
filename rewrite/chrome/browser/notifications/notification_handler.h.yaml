@@ -5,7 +5,7 @@
 
 substitutions:
   - description: |-
-      Add notification handler types for Brave Ads and Brave Wallet.
+      Add notification handler types for Brave Ads, Brave Wallet and AI Chat.
 
       These are registered with NotificationDisplayServiceImpl so Brave's own
       notifications can be dispatched to their own handlers, the same way
@@ -16,3 +16,4 @@ substitutions:
       entries:
         - BRAVE_ADS
         - BRAVE_WALLET
+        - AI_CHAT

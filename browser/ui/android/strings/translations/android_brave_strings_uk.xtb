@@ -4,8 +4,8 @@
 <translation id="7630214457764713113">Копіювати чисте посилання</translation>
 <translation id="721490496276866468">Імпортувати паролі</translation>
 <translation id="8178175542325151321">Виберіть файл .csv з вашими паролями, щоб імпортувати їх у Менеджер паролів Brave.</translation>
-<translation id="6112331814131703370">Блокувати сповіщення «Відкрити в застосунку»</translation>
-<translation id="4744921452903670666">Поділіться своїми враженнями!</translation>
+<translation id="6112331814131703370">Блокувати сповіщення «Перемкнути програму»</translation>
+<translation id="4744921452903670666">Поділіться з нами своїми думками!</translation>
 <translation id="2524310205387880526">Оцінити Brave</translation>
 <translation id="4104400246019119780">Дякуємо!</translation>
 <translation id="5202255382948179481">Додайте свої пропозиції</translation>
@@ -80,6 +80,7 @@
 <translation id="8982438328166986164">Показ рекомендованих вебсайтів на основі ваших закладок та історії перегляду.</translation>
 <translation id="924029461438529367">Показувати пошукові підказки</translation>
 <translation id="9148058034647219655">Вийти</translation>
+<translation id="2139186145475833000">Додати на головний екран</translation>
 <translation id="7534079972563542000">Unstoppable Domains</translation>
 <translation id="6486983549008741930">Фільтрування контенту</translation>
 <translation id="2398817776566547893">Увімкніть користувацькі фільтри, які блокують стеження й надокучливі елементи для певного регіону чи мови</translation>
@@ -221,6 +222,7 @@
 <translation id="6333347122924254968">Показувати піктограму Винагороди Brave у панелі адреси</translation>
 <translation id="4393974575368329991">Нижня панель навігації</translation>
 <translation id="1834226716203076292">Показувати нижню панель для швидкого доступу до головної сторінки, закладок і пошуку</translation>
+<translation id="4710427589850912983">Нижня панель інструментів</translation>
 <translation id="1422686363939271829">Ця опція вимкнена, якщо адресний рядок розміщено внизу</translation>
 <translation id="6587448235155023666">Ваші зміни застосуються після наступного перезапуску Brave</translation>
 <translation id="8701563696941209024">ПЕРЕЗАПУСТИТИ ЗАРАЗ</translation>
@@ -231,10 +233,11 @@
 <translation id="7198716519700700181">Блокуйте рекламу під час онлайн-трансляції</translation>
 <translation id="7095369065154683007">Приєднайтеся до проєкту Web Discovery, щоб допомогти розширити індекс та покращити результати пошуку. <ph name="LEARN_MORE_START"/>Дізнатися більше<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Логотип Brave</translation>
-<translation id="4767173360729868049">Ілюстрація Пошуку Brave</translation>
-<translation id="8241918461631453498">Ілюстрація блокування переривань</translation>
-<translation id="8213310572767907663">Ілюстрація покращення Brave</translation>
 <translation id="2427917529469438577">Блокуйте докучливу рекламу на улюблених веб-сайтах.</translation>
+<translation id="4449306641116952869">Налаштуйте Brave під себе</translation>
+<translation id="6277590914988156928">Налаштуйте браузер на свій смак: тема, розташування адресного рядка, ярлики та інше.</translation>
+<translation id="7180865173735832675">Персоналізувати</translation>
+<translation id="4485415417734000333">Використовувати за замовчуванням</translation>
 <translation id="7818938154803162778">Звісно, я допоможу</translation>
 <translation id="5298784657468199167">Надсилання звітів про збої</translation>
 <translation id="6188781052835527980">Надсилайте діагностичні звіти після збоїв чи зависань.</translation>
@@ -397,9 +400,10 @@
 <translation id="4546260624932151782">Показати обране</translation>
 <translation id="5313967007315987356">Додати сайт</translation>
 <translation id="1773147648972887693">Показати часто відвідувані</translation>
+<translation id="7241895942170201367">Натисніть і утримуйте значок, щоб перемикатися між улюбленими та часто відвідуваними сайтами</translation>
 <translation id="7134741506051403308">Приховати віджет</translation>
 <translation id="1247759249260562308">Редагувати вибране</translation>
-<translation id="6387214885349500492">Закріпити цей обраний сайт</translation>
+<translation id="7461924472993315131">Закріпити</translation>
 <translation id="7462178177755090262">Початковий екран</translation>
 <translation id="5365434987337264071">Остання відкрита вкладка</translation>
 <translation id="6019856124237323989">{HOURS, plural,
@@ -841,9 +845,6 @@
 <translation id="4305817255990598646">Перемкнути</translation>
 <translation id="4804818685124855865">Від'єднатись</translation>
 <translation id="8009571545960303544">Надійшов запит вашого підпису</translation>
-<translation id="3484981968509595506">DApp запитує ваш відкритий ключ шифрування</translation>
-<translation id="2300240008330189182"><ph name="URL"/> хоче отримати відкритий ключ шифрування вашого гаманця. Якщо ви погодитеся надати цей ключ, вебсайт зможе створювати зашифровані повідомлення для вас.</translation>
-<translation id="3340247553212049934">Надати</translation>
 <translation id="1982257600591932657">Назва мережі</translation>
 <translation id="5052727830821470769">URL-адреса мережі</translation>
 <translation id="4822132585477111396">ID мережі</translation>
@@ -851,9 +852,6 @@
 <translation id="7982789257301363584">Мережа</translation>
 <translation id="6936860995365507185">Це дасть змогу використовувати цю мережу в гаманці Brave. <ph name="CLICK_START"/>Дізнатися більше<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">Дозволити цьому сайту додати мережу?</translation>
-<translation id="4857321293515555666">Децентралізований додаток запитує доступ на читання цього повідомлення, щоб завершити ваш запит.</translation>
-<translation id="714506544401754321">Розшифрувати повідомлення</translation>
-<translation id="5039804452771397117">Дозволити</translation>
 <translation id="3378339846292573874">Додавання рекомендованого токена</translation>
 <translation id="2322227405137827074">Імпортувати цей токен?</translation>
 <translation id="1324417023773393937">Браузер Brave</translation>

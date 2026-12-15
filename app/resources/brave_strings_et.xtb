@@ -20,7 +20,7 @@
 <translation id="8541922081612557424">Teave Bravei kohta</translation>
 <translation id="987734326276404793">Hinnajälgimise märguanded Braveiga telefonis</translation>
 <translation id="1203500561924088507">Täname teid installimise eest. Enne brauseri <ph name="BUNDLE_NAME"/> kasutamist peate selle taaskäivitama.</translation>
-<translation id="1213674046343558619"><ph name="IMPORTANT_UPDATE"/> on ootel. Sirvimise turvalisuse tagamiseks värskendatakse Bravei järgmine kord, kui olete <ph name="IDLE_DURATION"/> inaktiivne.</translation>
+<translation id="1208896746806402915">Uus ikoon, sama otsetee: klõpsake, et külgpaneelil oleva otsingu kaudu sirvimise ajal küsimusi esitada.</translation>
 <translation id="1232234696885483911">Kui avate pildiotsingu, saadetakse lehe pealkiri, URL ja sisu (sh PDF-id) automaatselt serverisse. <ph name="LEARN_MORE"/></translation>
 <translation id="1934377710648094656">Kui olete sisse logitud, siis saate Braveis kasutada oma paroole ja oma Brave'i konto teisi võimalusi. Selle muutmiseks avage valik „Teie konto Braveis“.</translation>
 <translation id="583633806828413086">Kuva Gemini Braveis Maci menüüribal</translation>
@@ -30,6 +30,7 @@
 <translation id="3256289531845594061">E-posti aadressiga <ph name="USER_EMAIL"/> Brave'i teenustesse (nt Gmaili või Youtube'i) sisse logides saate Bravei automaatselt sisse logida sama kontoga</translation>
 <translation id="8508169558526580571">Hankige Brave oma telefoni</translation>
 <translation id="1290883685122687410">Seadistuse viga: <ph name="METAINSTALLER_EXIT_CODE"/>. <ph name="WINDOWS_ERROR"/></translation>
+<translation id="9058840494101020071">Tööriistariba nupul „Otsing Brave'is“ on uus ikoon. Klõpsake sellel, et Brave'i otsingu kaudu sirvimise ajal küsimusi esitada.</translation>
 <translation id="4798342026247191171">Uue Bravei profiili seadistamine</translation>
 <translation id="4291722755910963157">Proovige Geminiga Braveis</translation>
 <translation id="878572309106296578">Brave vajab Bluetooth-seadmete avastamiseks 
@@ -50,11 +51,13 @@
 <translation id="721261350616678948">Logige Bravei sisse</translation>
 <translation id="1547469039832541117">Lõpetab esiletõstetud ülesande.</translation>
 <translation id="51545890371361355">Kinnita Brave</translation>
+<translation id="1572572333538561328">Otsingu AI-režiimi uuesti avamine</translation>
 <translation id="6570689355868013775">Bravei ohutustööriistad</translation>
 <translation id="1902837727299679178">Brave soovib kustutada teie Paroolihalduri andmed. Selle lubamiseks sisestage oma Windowsi parool.</translation>
 <translation id="1655849915812740665">Kasutage Bravei telefonirakenduses Brave'i parimaid funktsioone</translation>
 <translation id="4449148723378534338">Vaadake üle Bravei peamised privaatsus- ja turvaseaded</translation>
 <translation id="1640672724030957280">Allalaadimine ...</translation>
+<translation id="1648201623125974721">Uus ikoon, sama otsetee: klõpsake, et kontekstipõhiste toimingute funktsiooni kaudu sirvimise ajal küsimusi esitada.</translation>
 <translation id="1665602916345474427">Sisse logitud kasutajana <ph name="USER_NAME"/>, <ph name="USER_EMAIL"/>, liikmesus. Ava kontomenüü</translation>
 <translation id="509363484780540563">Saate kasutada Bravei sõnumites, dokumentides ja teistes rakendustes olevatel linkidel klõpsates. See kinnitatakse ka teie tegumiribale.</translation>
 <translation id="1709772298389099340">Annab brauserile <ph name="BROWSER_NAME"/> administraatoriõigused.</translation>
@@ -72,10 +75,13 @@
 <translation id="1838374766361614909">Otsingu kustutamine</translation>
 <translation id="3541642064306182066">Sirvimisandmete kustutamiseks ainult sellest seadmest, kuid jättes need oma Brave'i kontole alles, <ph name="BEGIN_LINK"/>logige Braveist välja<ph name="END_LINK"/>.</translation>
 <translation id="5679816001365584346">Laadige oma telefoni alla Brave, et liikvel olles uusi vahelehegruppe avada või luua.</translation>
+<translation id="1858576284142106424">Sule otsingu AI-režiim</translation>
 <translation id="4559627161887338743">Saate oma sisselogitud Brave'i kontosid hallata. Teie Brave'i kontosid kasutatakse Bravei brauseris, Play poes, Gmailis ja mujal. Kui soovite lisada konto kellegi teise (näiteks pereliikme) jaoks, lisage selle asemel oma seadmesse <ph name="DEVICE_TYPE"/> uus inimene. <ph name="LINK_BEGIN"/>Lisateave<ph name="LINK_END"/></translation>
 <translation id="1862852878885210965">Otsing pildiotsinguga</translation>
 <translation id="2963742289915075304"><ph name="EXISTING_USER"/> on juba sisse logitud. Sirvimise eraldi hoidmiseks logige Bravei sisse omaenda profiilil kasutajana <ph name="USER_EMAIL_ADDRESS"/>. Lisaks pääsete juurde oma järjehoidjatele ja muule järgmises seadmes: <ph name="DEVICE"/>.</translation>
+<translation id="1880495786739455486">Saate otsingu külgpaneelil uuesti avada, et sirvimise ajal küsimusi esitada</translation>
 <translation id="1880677175115548835">Valige tekst</translation>
+<translation id="188102464690227119">Tööriistariba nupul „Otsi külgpaneelil“ on uus ikoon. Klõpsake sellel, et külgpaneelil oleva otsingu kaudu sirvimise ajal küsimusi esitada.</translation>
 <translation id="4528406859989804913">Logite sisse hallatud kontoga ja annate selle administraatorile üle Bravei profiili juhtimise. Teie Bravei andmed, näiteks rakendused, järjehoidjad, ajalugu, paroolid ja muud seaded seotakse jäädavalt kasutajaga <ph name="USER_NAME"/>. Saate need andmed kustutada Brave'i kontode juhtpaneeli kaudu, kuid te ei saa neid seostada teise kontoga. Võite olemasolevate Brave'i andmete eraldi hoidmiseks luua aga uue profiili. <ph name="LEARN_MORE"/></translation>
 <translation id="2207454583030080759">Brave säästab akutoidet, piirates taustal toimuvaid tegevusi ja visuaalseid efekte, nagu sujuv kerimine ja video kaadrisagedus. <ph name="BEGIN_LINK"/>Lisateave energiasäästja kohta<ph name="END_LINK"/></translation>
 <translation id="8643267611122541711">Brave Updater Service</translation>
@@ -111,7 +117,9 @@
 <translation id="8745514854244955877">Brave – võrku sisselogimine – <ph name="PAGE_TITLE"/></translation>
 <translation id="2190166659037789668">Värskenduse kontrolli viga: <ph name="UPDATE_CHECK_ERROR"/>.</translation>
 <translation id="2058539073923004395">Eemalda konto Braveist</translation>
+<translation id="2176281696309337819">Sule otsing Brave'is</translation>
 <translation id="4022045673362955204">Kasutage Bravei rakendust, et parimaid ostutööriistad liikvel olles kaasa võtta.</translation>
+<translation id="2762169539198217373">Bravei isoleerimine muudest rakendustest</translation>
 <translation id="5550942974310218641">iOS-i Brave pakub täiustatud ohutut sirvimist, mis kaitseb teid liikvel olles paremini</translation>
 <translation id="6677253423995557759">Ohtlik sait. Brave eemaldas märguanded.</translation>
 <translation id="2236949375853147973">Minu tegevused</translation>
@@ -122,6 +130,7 @@
 <translation id="8984404842684436004">{NUM_TABS,plural, =1{Brave soovitab teie brauserit aeglustava vahelehe peatada}other{Brave soovitab teie brauserit aeglustavad vahelehed peatada}}</translation>
 <translation id="2307973900865360088">Hoia dokis</translation>
 <translation id="7810992039564280750">Kontrollib URL-e Bravei talletatud ohtlike saitide loendi alusel. Kui sait üritab teie parooli varastada või laadite alla kahjuliku faili, võib Brave saata URL-id ja lehe sisu osad teenusesse Brave'i ohutu sirvimine.</translation>
+<translation id="2350411688004301551">Lülitu Gemini Enterprise’ile</translation>
 <translation id="2356070529366658676">Küsi</translation>
 <translation id="2359808026110333948">Jätka</translation>
 <translation id="6485997157403727556">Laiendus „<ph name="EXTENSION_NAME"/>“ soovib, et logiksite Braveisse sisse</translation>
@@ -140,6 +149,7 @@
 <translation id="6078442581074612226">Braveis</translation>
 <translation id="2485422356828889247">Desinstalli</translation>
 <translation id="2513154137948333830">Vajalik on taaskäivitamine: <ph name="INSTALL_SUCCESS"/></translation>
+<translation id="251329670120169391">teie organisatsioon</translation>
 <translation id="2542968102051442371">Valige pildiotsinguga tekst</translation>
 <translation id="70183448213529602">Brave püüab olemasolevaid paroole asendada. Selle lubamiseks sisestage oma Windowsi parool.</translation>
 <translation id="7798069806040634998">Brave vajab failide allalaadimiseks juurdepääsu salvestusruumile</translation>
@@ -168,12 +178,14 @@
 <translation id="2799223571221894425">Taaskäivita</translation>
 <translation id="5962774139606909656">Teie Brave</translation>
 <translation id="2816462166102338036">Otsige seda videot pildiotsinguga</translation>
+<translation id="372311051619420953">Hoiatus. Brave ei saa takistada laiendustel teie sirvimisajalugu salvestada. Kui soovite laienduse isoleeritud režiimis keelata, siis tühistage see valik.</translation>
 <translation id="1992849613617207128">Avastage liikvel olles tooteid oma kaameraga, jälgige hinnamuutusi ja tehke muudki Bravei iOS-i rakendusega.</translation>
 <translation id="2841525013647267359">Tõlke lähtekeel</translation>
 <translation id="2846251086934905009">Installimisviga: installiprogrammi ei viidud lõpule. Installimine katkestati.</translation>
 <translation id="777113543093865885">Braveist eemaldamine ...</translation>
 <translation id="5265419033369521352">Kaitseb teid Braveis ja seda võidakse kasutada teie turvalisuse suurendamiseks muudes Brave'i rakendustes, kui olete sisse logitud.</translation>
 <translation id="2885378588091291677">Tegumihaldur</translation>
+<translation id="2898830646167954300">Lülituge tagasi mittehallatavale Gemini assistendile</translation>
 <translation id="2176825726964012531">Teave &amp;Bravei kohta</translation>
 <translation id="2915996080311180594">Taaskäivita hiljem</translation>
 <translation id="2481553173340651149">Teie andmed on krüpteeritud teie parooliga. Bravei andmete kasutamiseks ja salvestamiseks oma Brave’i kontole sisestage parool.</translation>
@@ -183,6 +195,7 @@
 <translation id="8208853227947884571">Brave on ajakohane</translation>
 <translation id="5122472867956731189">Kui sait üritab teie parooli varastada või laadite alla kahjuliku faili, võib Brave saata URL-id ja lehe sisu osad teenusele Brave'i ohutu sirvimine.</translation>
 <translation id="3963199983793987097">Selleks et end veebis vanema valikute abil kaitata, logi Braveisse sisse</translation>
+<translation id="2899063771693709315">Kaitseb Bravei mälu teie arvutis olevate muude rakenduste eest.</translation>
 <translation id="3003694935412297923">Kõik ülesanded</translation>
 <translation id="7611046016537686219">{count,plural, =1{Selleks et teatud andmeid saaks teie Brave'i kontole salvestada ja kõigis teie seadmetes kasutada, peab Brave teie isiku kinnitama. Kui logite kohe välja, siis need andmed (üks üksus) kustutatakse.}other{Selleks et teatud andmeid saaks teie Brave'i kontole salvestada ja kõigis teie seadmetes kasutada, peab Brave teie isiku kinnitama. Kui logite kohe välja, siis need andmed ({count} üksust) kustutatakse.}}</translation>
 <translation id="4202995875619419215">Avage <ph name="URL"/> Braveis uuel vahelehel.</translation>
@@ -211,6 +224,7 @@
 <translation id="5949068186379578553">Oma ekraani jagamiseks lubage menüüs System Settings Bravei puhul ekraani salvestamine.</translation>
 <translation id="4805806622840861220">Bravei taaskäivitamine</translation>
 <translation id="3161522574479303604">Kõik keeled</translation>
+<translation id="3183555099201190073">Juurdepääs otsingule mis tahes vahelehelt</translation>
 <translation id="1742948938503172561">Kohandage oma uut Bravei profiili</translation>
 <translation id="2430807206104224491">Saate AI-režiimis vestlemist jätkata vahelehti vahetamata. Alustamiseks logige Braveis sisse. Lisaks saate kõigis oma seadmetes oma paroole ja muud kasutada.</translation>
 <translation id="4805865169608137960">Brave'i konto Braveist eemaldamiseks logige lehel Seaded Braveist välja</translation>
@@ -220,10 +234,10 @@
 <ph name="USER_DATA_DIRECTORY"/></translation>
 <translation id="8414435293910785169">Võtke oma Brave'i AI lemmiktööriistad liikvel olles iOS-i Braveiga kaasa.</translation>
 <translation id="7474458067542595245">Seadmes <ph name="DEVICE"/> oma laiendustele ja muule sisule juurdepääsemiseks logige sisse Bravei.</translation>
+<translation id="5580012425135841547">{COUNT,plural, =1{Saadaval on uus Bravei värskendus, mis rakendatakse taaskäivitamisel. Teie isoleeritud akent ei avata uuesti.}other{Saadaval on uus Bravei värskendus, mis rakendatakse taaskäivitamisel. Teie # isoleeritud akent ei avata uuesti.}}</translation>
 <translation id="3286538390144397061">Taaskäivitada kohe</translation>
 <translation id="2339258256897053758">Brave API võtmed on puudu. Teatud Bravei funktsioonid keelatakse.</translation>
 <translation id="8926637909431618259">Jätka taustarakenduste käitamist pärast Bravei sulgemist</translation>
-<translation id="8245661393996028021">Braveit värskendatakse, kui olete eemal.</translation>
 <translation id="518125528057094977">Brave hoiatab teid enne mis tahes saidi laadimist ebaturvalise ühenduse kaudu</translation>
 <translation id="8652321858775514885">Kõikide Bravei akende sulgemise korral logitakse teid välja enamikust saitidest, v.a Brave’i kontolt, kui olete Braveis sisse logitud. Kui soovite lubada saitidel ennast meelde jätta, <ph name="SETTINGS_LINK"/>.</translation>
 <translation id="3352986031709923790">otsinguala parem ülanurk: <ph name="RIGHT"/>% paremal, <ph name="TOP"/>% üleval</translation>
@@ -232,7 +246,6 @@
 <translation id="2645435784669275700">Chrome OS</translation>
 <translation id="2297290224191497273">Kas lülituda olemasolevale Bravei profiilile?</translation>
 <translation id="3412460710772753638">Selle seadme paroolihalduris</translation>
-<translation id="172368702860945706">Brave soovib värskendada</translation>
 <translation id="5079573433701109938">Seadmes <ph name="DEVICE"/> oma järjehoidjatele ja muule sisule juurdepääsemiseks logige sisse Bravei.</translation>
 <translation id="3438772217992559640">Otsi sellelt vahelehelt pildiotsinguga</translation>
 <translation id="2491221873705777076">Laiendage Braveiga telefonis täiustatud ohutut sirvimist</translation>
@@ -245,15 +258,16 @@
 <translation id="7624624622436403494">QR-kood Bravei brauseri allalaadimiseks mobiilseadmetes</translation>
 <translation id="8478154085901340543">Meeldetuletus: Brave'i parimad ohutusfunktsioonid on teie taskus</translation>
 <translation id="8981774130895723211">Oma ekraani jagamiseks lubage menüüs System Settings Bravei puhul ekraani salvestamine.</translation>
-<translation id="2981961446160697133">Täiustatud kaitse lülitab JavaScripti optimeerimise välja saitide puhul, mis on Bravei jaoks tundmatud.</translation>
 <translation id="3597003331831379823">Installiprogrammi käitamine administraatoriõigustega ebaõnnestus. <ph name="METAINSTALLER_ERROR"/></translation>
 <translation id="4167284810587724062">Bravei sisselogimine</translation>
+<translation id="36205707939705218"><ph name="USER_NAME"/>, <ph name="EMAIL"/>. Liikmesus.</translation>
 <translation id="3066805437003400520">Selle isiku sirvimisandmed kustutatakse seadmest. Andmete taastamiseks logige Bravei sisse kasutajana <ph name="USER_EMAIL"/>.</translation>
 <translation id="3667616615096815454">Ei saa installida, rakendus on serverile tundmatu.</translation>
 <translation id="1128485277465085828">Kasuta kõigi Bravei andmete krüpteerimiseks Brave'i kontol <ph name="BEGIN_LINK"/>minu parooli<ph name="END_LINK"/> Google Payst pärinevaid makseviise ja aadresse ei krüpteerita. Bravei sirvimisajalugu ei sünkroonita.</translation>
 <translation id="1807774211756215222">Ava link Bravei uuel &amp;vahekaardil</translation>
 <translation id="387105482057676379">Linkige Brave ja teised Brave’i teenused isikupärastamiseks ja muudel eesmärkidel</translation>
 <translation id="3729187154190517324">Otsingu süvendamiseks lisage mitu vahekaarti, faili ja tööriista, kasutades nuppu „Vahekaardi lisamine ja muu“.</translation>
+<translation id="3751920144677881410">Tööriistaribal oleva nupu „Otsingu külgpaneel“ abil saate otsingu külgpaneeli uuesti avada, et sirvimise ajal küsimusi esitada</translation>
 <translation id="3867175562099983425">Halda Bravei profiile</translation>
 <translation id="308146532933302843">Vaadake, miks Brave mõned allalaadimised blokeerib</translation>
 <translation id="2189149060536531804">Brave annab teile teada, kui midagi tuleb üle vaadata</translation>
@@ -265,11 +279,13 @@
           **Soovita küsimusi.** Genereeri täpploend 3–5 mõtlemapaneva küsimusega, mille kasutaja võiks ekraanipildi paremaks mõistmiseks esitada. Nende küsimuste hulgas peaks olema vähemalt üks selline, mis käsitleb konkreetselt visuaalset objekti, selle kujundust või paigutust.</translation>
 <translation id="5381622442243174305"><ph name="PAGE_TITLE"/> – Brave</translation>
 <translation id="2715414892112164725">Kõigis oma seadmetes järjehoidjatele ja muule sisule juurdepääsemiseks logige sisse Bravei.</translation>
+<translation id="6824107100463167457">{COUNT,plural, =1{Administraator palub teil Bravei selle värskenduse rakendamiseks uuesti käivitada. Teie isoleeritud akent ei avata uuesti.}other{Administraator palub teil Bravei selle värskenduse rakendamiseks uuesti käivitada. Teie # isoleeritud akent ei avata uuesti.}}</translation>
 <translation id="3885770153807205175">Keelevalija</translation>
 <translation id="6315734375101223238">Bravei kohandamine ja haldamine. Miski vajab teie tähelepanu – klõpsake üksikasjade nägemiseks.</translation>
 <translation id="7130675370997202556">Bravei avamiseks ja sirvimise alustamiseks klõpsake oma nimel.</translation>
 <translation id="3892148308691398805">Kopeeri tekst</translation>
 <translation id="4920958997042285125"><ph name="EXISTING_USER"/> on juba sellele Bravei profiilile sisse logitud. Teie sirvimise eraldi hoidmiseks saab Brave teile luua oma profiili.</translation>
+<translation id="3909954316701345612">Uus ikoon, sama otsetee: klõpsake, et otsingupaneeli kaudu sirvimise ajal küsimusi esitada.</translation>
 <translation id="3941890832296813527">Installimisviga: installiprogrammi failinimi on sobimatu või seda ei toetata.</translation>
 <translation id="8090497651549769448">Brave püüab kopeerida paroole. Selle lubamiseks sisestage Windowsi parool.</translation>
 <translation id="794644331787250140">Kõigis oma seadmetes salvestatud teabele ja muule sisule juurdepääsemiseks logige sisse Bravei.</translation>
@@ -280,7 +296,7 @@
 <translation id="1486377520191913768">Kui sisestate midagi aadressiribale või otsingukasti, saadab Brave teie sisestuse soovituste hankimiseks teie organisatsiooni otsingu-, AI- ja agenditööriistadele.</translation>
 <translation id="1311808042904310985">&amp;Brave for Testingu teave</translation>
 <translation id="1152920704813762236">Teave &amp;Chrome OS-i kohta</translation>
-<translation id="8282895427217902177">Kui külastate saiti, saadab Brave URL-i hägustatud osa <ph name="BEGIN_LINK"/>Brave'i ohutule sirvimisele<ph name="END_LINK"/> privaatsusserveri kaudu, mis varjab teie IP-aadressi. Kui sait teeb midagi kahtlast, saadetakse nii täielikud URL-id kui ka osa lehe sisust.</translation>
+<translation id="399788104667917863">Kinnita tööriistaribale</translation>
 <translation id="4016217212818346953">Kaitske end paroolihalduriga</translation>
 <translation id="3703994572283698466">Chrome OS-i ja ka <ph name="BEGIN_LINK_LINUX_OSS"/>Linuxi arenduskeskkonna<ph name="END_LINK_LINUX_OSS"/> aluseks on <ph name="BEGIN_LINK_CROS_OSS"/>avatud lähtekoodiga lisatarkvara<ph name="END_LINK_CROS_OSS"/>.</translation>
 <translation id="4022972681110646219">Tõlgi kuva</translation>
@@ -289,11 +305,13 @@
 <translation id="6056473803837713617">Aidake Bravei paremaks muuta, teavitades meid <ph name="BEGIN_LINK"/>praegustest seadetest<ph name="END_LINK"/></translation>
 <translation id="4050175100176540509">Uusimas versioonis on saadaval olulised turvatäiendused ja uued funktsioonid.</translation>
 <translation id="4055805654398742145">Paroolihaldur</translation>
+<translation id="4062925381179797083">Tööriistariba nupul „Otsingupaneel“ on uus ikoon. Klõpsake sellel, et otsingupaneeli kaudu sirvimise ajal küsimusi esitada.</translation>
 <translation id="6217792792122501564">{COUNT,plural, =1{Teie organisatsioon sulgeb Bravei automaatselt, kui seda ei kasutata 1 minuti jooksul. Sirvimisandmed kustutatakse. Need võivad hõlmata ajalugu, automaattäidet ja allalaadimisi.}other{Teie organisatsioon sulgeb Bravei automaatselt, kui seda ei kasutata # minuti jooksul. Sirvimisandmed kustutatakse. Need võivad hõlmata ajalugu, automaattäidet ja allalaadimisi.}}</translation>
 <translation id="5794951150713244901">Minemine lehele Teave Bravei kohta</translation>
 <translation id="10925962326134232">Oma brauserile uue ilme andmiseks saate Bravei kohandada.</translation>
 <translation id="6596295505984504022">K&amp;ohandage oma Braveit</translation>
 <translation id="4148957013307229264">Installimine ...</translation>
+<translation id="5632953719793114085">Turvalisuse tagamiseks värskendage Bravei</translation>
 <translation id="4658486203392098459"><ph name="PAGE_TITLE"/> – võrku sisselogimine – Brave</translation>
 <translation id="305023898453185745"><ph name="EXISTING_USER"/> on juba sisse logitud. Sirvimise eraldi hoidmiseks logige Bravei sisse omaenda profiilil kasutajana <ph name="USER_EMAIL_ADDRESS"/>. Lisaks pääsete kõigis seadmetes juurde oma lugemisloendile ja muule.</translation>
 <translation id="2871190378186459992">Avastage Bravei jaoks suurepäraseid rakendusi, mänge, laiendusi ja teemasid.</translation>
@@ -302,9 +320,11 @@
 <translation id="4222932583846282852">Tühistamine …</translation>
 <translation id="4224210481850767180">Installimine on tühistatud.</translation>
 <translation id="1853997773668795891">Kas soovite linkida Bravei andmed selle kontoga?</translation>
+<translation id="4250620086255466556">Otsingupaneel</translation>
 <translation id="4732930052828648898">Hoiatab teid ohtlike saitide eest, isegi nende eest, millest Brave varem ei teadnud, analüüsides standardse kaitsega võrreldes rohkem saitidelt pärinevaid andmeid. Soovi korral saate Bravei hoiatused vahele jätta.</translation>
 <translation id="2201661640076600072">Logi Braveist välja</translation>
 <translation id="3262506503470845422">Bravei puhul abi hankimine</translation>
+<translation id="4275788652681621337">Sule külgpaneel</translation>
 <translation id="4281844954008187215">Teenusetingimused</translation>
 <translation id="7691786510374174420">Installimine ebaõnnestus tundmatu vea tõttu. Kui Brave praegu töötab, siis sulgege see ja proovige uuesti.</translation>
 <translation id="6368144843345980623">Paroolide eksportimine Braveist</translation>
@@ -336,6 +356,7 @@
 <translation id="4594305310729380060">Selle seadme paroolihaldurisse</translation>
 <translation id="3349475100979552835">Bravei rakendused</translation>
 <translation id="4598116752460667024">Otsige loendist mis tahes protsessi.</translation>
+<translation id="4602691126289526388">Otsingu abil sirvides saate hõlpsalt küsimusi esitada</translation>
 <translation id="4970880042055371251">Chrome OS-i versioon</translation>
 <translation id="2182657378556811785">Rakendus on peaaegu ajakohane! Värskenduse lõpuleviimiseks taaskäivitage Brave.</translation>
 <translation id="6311668361877328515">Kiirendab Bravei V8 mootoriga saite, kuid muudab Bravei rünnetele veidi vähem vastupidavaks</translation>
@@ -355,6 +376,7 @@
 <translation id="844451748565342664">Kui Gemini on Braveis avatud, jääb külgpaneel uute vahelehtede loomisel avatuks</translation>
 <translation id="215320507915280336">See kasutab sama õigekirjakontrolli, mida kasutatakse Brave'i otsingus. Brauseris sisestatav tekst saadetakse Brave'ile. Seda käitumist saab seadetes alati muuta.</translation>
 <translation id="2899369907387169108">Kasuta Braveit ilma kontota</translation>
+<translation id="4839733921943823254">Kinnita otsetee</translation>
 <translation id="1912973375560256099">Sissetuleku reegel Braveile mDNS-liikluse lubamiseks.</translation>
 <translation id="711601904575862069">Taaskäivitage &amp;Bravei värskendamiseks</translation>
 <translation id="4918086044614829423">Nõustu</translation>
@@ -369,6 +391,7 @@
 <translation id="504699503110800016">Avage ületäitemenüü</translation>
 <translation id="4877750182157975795">Pääsege seadmes <ph name="DEVICE_TYPE"/> kõigile oma Brave'i lemmikutele juurde Braveiga.</translation>
 <translation id="1204184037023366446">Brave vajab teie käeliigutuste jälgimiseks luba</translation>
+<translation id="4701039087188216885">Saate lülituda teie Brave'i kontoga algselt seotud Gemini assistendile, mida <ph name="DOMAIN"/> ei halda. Vastused ei põhine enam failidel ega teenustel, mida haldab <ph name="DOMAIN"/>, ja teie vestlusajalugu ei kanta üle. See ei pruugi olla töö jaoks sobilik. Vahetamiseks tuleb Brave uuesti käivitada.</translation>
 <translation id="5406591571925937375">Te pole hiljuti külastanud. Brave eemaldas load <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/>, <ph name="PERMISSION_3"/>.</translation>
 <translation id="3576895950897485019">Logige Bravei sisse</translation>
 <translation id="5174969993834422967">Tavaliselt blokeerite märguanded. Kui soovite lubada sellel saidil endale märguandeid saata, klõpsake oma asukoha lüliti paremas nurgas märguande ikoonil.</translation>
@@ -377,9 +400,11 @@
 <translation id="758175943316138760">Jätkake iOS-i Braveiga täpselt sealt, kus pooleli jäite.</translation>
 <translation id="6234515504547364178">Braveist väljalogimine</translation>
 <translation id="5234764350956374838">Loobu</translation>
+<translation id="6447244728789517423">Saate funktsiooni „Otsing Brave'is“ uuesti avada, et sirvimise ajal küsimusi esitada</translation>
+<translation id="5251599664870628153">Tööriistariba nupul „Otsingu külgpaneel“ on uus ikoon. Klõpsake sellel, et otsingu külgpaneeli kaudu sirvimise ajal küsimusi esitada.</translation>
+<translation id="5254294706894496832">Saate otsingupaneeli kinnitada, et sirvimise ajal küsimusi esitada</translation>
 <translation id="7690383309583926074">Hankige Bravei rakendus, et liikvel olles paroole salvestada</translation>
 <translation id="8586264863973514035">Muudatuste rakendamiseks käivitage Brave uuesti</translation>
-<translation id="8127050479140582768">Selle vahelehe saatmiseks teise seadmesse logige mõlemas seadmes Bravei sisse.</translation>
 <translation id="5286907366254680517">Tuvastatud</translation>
 <translation id="7264453786974905915">Hankige Bravei rakendus</translation>
 <translation id="7230006500876504868">Otsige Braveiga</translation>
@@ -411,6 +436,7 @@
 <translation id="5524890928877629608">otsinguala vasak ülanurk: <ph name="LEFT"/>% vasakul, <ph name="TOP"/>% üleval</translation>
 <translation id="232381795826373334">Ava PDF-id Braveis</translation>
 <translation id="5536164441519929134">Küsige<ph name="LINE_BREAK"/>selle vahelehe kohta</translation>
+<translation id="1560453867484809413">Otsing Brave'is on tööriistaribale kinnitatud!</translation>
 <translation id="3940190010522469883">Turvalisuse huvides lülitab Brave JavaScripti optimeerimise välja, kui külastate saiti esimest korda.
 
 Kui see leht ei tööta ootuspäraselt, proovige optimeerimine lubada.</translation>
@@ -418,15 +444,19 @@ Kui see leht ei tööta ootuspäraselt, proovige optimeerimine lubada.</translat
 <translation id="2938507901464407819"><ph name="EXISTING_USER"/> on juba sisse logitud. Sirvimise eraldi hoidmiseks logige Bravei sisse omaenda profiilil kasutajana <ph name="USER_EMAIL_ADDRESS"/>. Lisaks pääsete juurde oma salvestatud teabele ja muule järgmises seadmes: <ph name="DEVICE"/>.</translation>
 <translation id="5579324208890605088">Käivitamisel ilmnes viga: käitage installiprogrammi tavakasutajana, mitte administraatorina.</translation>
 <translation id="3588973534877826647">Kasutage vaikimisi Braveit ja laske see kinnitada</translation>
+<translation id="3206111743734217439">{COUNT,plural, =1{Administraator nõuab, et käivitaksite Bravei värskenduse rakendamiseks uuesti. Teie isoleeritud akent ei avata uuesti.}other{Administraator nõuab, et käivitaksite Bravei värskenduse rakendamiseks uuesti. Teie # isoleeritud akent ei avata uuesti.}}</translation>
 <translation id="5596627076506792578">Rohkem valikuid</translation>
 <translation id="5605834417512968703">Valige midagi, mida pildiotsinguga otsida, või vajutage pildiotsingust väljumiseks paoklahvi</translation>
+<translation id="1358293207214046774"><ph name="IMPORTANT_UPDATE"/> on valmis. Võite kohe uuesti käivitada või seadistada Bravei värskendama järgmine kord, kui teie ekraan jääb sisselülitatuks ja seda ei kasutata <ph name="IDLE_DURATION"/>.</translation>
 <translation id="5618818588972826921">Valige pildiotsinguga otsimiseks mis tahes tekst või pilt või vajutage pildiotsingust väljumiseks paoklahvi</translation>
 <translation id="1026406809507858026">{0,plural, =0{Bravei värskendus on saadaval}=1{Bravei värskendus on saadaval}other{Bravei värskendus on # päeva saadaval olnud}}</translation>
 <translation id="1023472437588692618">Saidiandmed kustutatakse alati seadmest, kui Bravei sulgete</translation>
 <translation id="5646769069113654257">Käivitage Brave kohe uuesti</translation>
+<translation id="5136537496897792028">Bravei tulevaste värskenduste saamiseks on teil vaja operatsioonisüsteemi Windows 10 versiooni 1809 või uuemat versiooni. See arvuti kasutab Windows 10 vanemat versiooni.</translation>
 <translation id="3117204675033805491">Brave LLC</translation>
 <translation id="2335583906071111058">Kuva Brave selles keeles</translation>
 <translation id="569897634095159764">Internetiga ei õnnestu ühendust luua. Puhverserver nõuab autentimist.</translation>
+<translation id="5762954990778294910">Tööriistaribal oleva nupu „Otsingupaneel“ abil saate otsingupaneeli uuesti avada, et sirvimise ajal küsimusi esitada</translation>
 <translation id="1834213228893578875">Brave vabastab inaktiivsete vahelehtede mälu. See annab aktiivsetele vahelehtedele ja muudele rakendustele rohkem arvutiressursse ja tagab Bravei kiiruse. Teie inaktiivsed vahelehed muutuvad automaatselt aktiivseks niipea, kui nendele naasete. <ph name="BEGIN_LINK"/>Lisateave mälusäästja kohta<ph name="END_LINK"/></translation>
 <translation id="899523323751802352">Kui unustasite parooli või soovite seda seadet muuta, <ph name="SETTINGS_LINK"/> oma kontol Bravei andmed</translation>
 <translation id="82926023981336111">Kohandage ja hallake Bravei. Määrake Brave vaikebrauseriks.</translation>
@@ -435,23 +465,26 @@ Kui see leht ei tööta ootuspäraselt, proovige optimeerimine lubada.</translat
 <translation id="95980832839683236">Kiirendab Bravei V8 mootoriga saite, kuid muudab Bravei rünnetele veidi vähem vastupidavaks. See seade on välja lülitatud.</translation>
 <translation id="1224606669200461217">Bravei andmete kasutamiseks ja salvestamiseks oma Brave'i kontol värskendage Bravei</translation>
 <translation id="5824893331272123205">Seda paneeli ei õnnestunud laadida. Proovige uuesti</translation>
+<translation id="696904231778323756">Ava otsing Brave'is</translation>
+<translation id="5840880340010374616">Sule otsingupaneel</translation>
 <translation id="7207456302801184289">Tere tulemast Bravei</translation>
-<translation id="4026807082142463673">Lülitab sisse lisafunktsioonid, et pakkuda Bravei tugevaimat kaitset.</translation>
+<translation id="5862977913729030139">Otsingu AI-režiim</translation>
 <translation id="5871205389137001634">Klõpsake pildiotsingust väljumiseks</translation>
 <translation id="8054200348483755053">Brave leidis, et need üksused sisaldavad pahavara:</translation>
 <translation id="3955583201925082436">Brave kontrollib regulaarselt, kas teie brauseril on kõige turvalisemad seaded. Anname teile teada, kui midagi tuleb üle vaadata.</translation>
 <translation id="5895138241574237353">Taaskäivitamine</translation>
 <translation id="5095041423280144434">Gemini Enterprise Braveis</translation>
+<translation id="240347841419137708">Pettuste tuvastamise ja muude funktsioonide toetamiseks võib Brave kasutada AI-mudeleid, mis töötavad otse teie seadmes. Kui see on välja lülitatud, ei pruugi need funktsioonid töötada. <ph name="BEGIN_LINK"/>Lugege lisaks seadmes oleva AI kohta.<ph name="END_LINK"/></translation>
 <translation id="5903106910045431592"><ph name="PAGE_TITLE"/> – võrku sisselogimine</translation>
 <translation id="5924017743176219022">Internetiga ühenduse loomine …</translation>
 <translation id="5941711191222866238">Minimeeri</translation>
 <translation id="5768962901674164501">Selle järjehoidja ja muu saamiseks kõikidesse oma seadmetesse logige Bravei sisse</translation>
 <translation id="5101892358689285100">Muutke Brave enda omaks</translation>
 <translation id="5960071705175224773">Tundmatu rakendus muutis teie seadeid</translation>
-<translation id="5977420883993828287">Kinnitatud! Järgmine kord saate kontekstipõhiseid toiminguid kasutada tööriistariba kaudu.</translation>
 <translation id="4357808717322635817">{COUNT,plural, =1{Teie organisatsioon sulgeb Bravei automaatselt, kui seda ei kasutata 1 minuti jooksul.}other{Teie organisatsioon sulgeb Bravei automaatselt, kui seda ei kasutata # minuti jooksul.}}</translation>
 <translation id="3598551856834560515">Sünkroonimise alustamiseks värskendage Bravei</translation>
 <translation id="5990360079535151574">Tööriistariba nupu „Kontekstipõhised toimingud“ kaudu saate kontekstipõhised toimingud uuesti avada, et sirvimise ajal küsimusi esitada.</translation>
+<translation id="5996342273201332056">Saate otsingu külgpaneeli kinnitada, et sirvimise ajal küsimusi esitada</translation>
 <translation id="6003112304606738118">Allalaadimine … <ph name="HOURS"/> tund(i) on jäänud</translation>
 <translation id="6009821354356307391">Küsige täpsemalt</translation>
 <translation id="6040143037577758943">Sulge</translation>
@@ -460,9 +493,12 @@ Kui see leht ei tööta ootuspäraselt, proovige optimeerimine lubada.</translat
 <translation id="9071554113102421877">&amp;Ava Braveis</translation>
 <translation id="6069027071882229820">Kopeeri pildina</translation>
 <translation id="7861579472672677409"><ph name="EXTENSION_NAME"/> on Bravei lisatud</translation>
+<translation id="3284622809990846330">Tööriistariba nupu „Otsing Brave'is“ abil saate otsingu Brave'is uuesti avada, et sirvimise ajal küsimusi esitada</translation>
+<translation id="6090632163254655665">Otsingu külgpaneeli uuesti avamine</translation>
 <translation id="5849446944780602366">Kohandage ja juhtige Bravei. Saadaval on värskendus.</translation>
 <translation id="5711722515923392428">Sees • Brave ei suuda tuvastada, kust see laiendus pärineb</translation>
 <translation id="6355366566986893068">Teie konto Braveis</translation>
+<translation id="6114975763361458436">Sulgege külgpaneelil otsing.</translation>
 <translation id="7433698744896946664">Lubage laiendus, et juurdepääsutaotlused Bravei tööriistaribal kuvada</translation>
 <translation id="4168372721886011198"><ph name="FILE_NAME"/> on ohtlik, mistõttu Brave blokeeris selle.</translation>
 <translation id="991182453936521413">Brave sulgub peagi ja kustutab andmed</translation>
@@ -471,11 +507,14 @@ Kui see leht ei tööta ootuspäraselt, proovige optimeerimine lubada.</translat
 <translation id="6165508094623778733">Lisateave</translation>
 <translation id="5739368447874065758">Kustutage oma kontol Bravei andmed</translation>
 <translation id="6685697979743742605">See fail võib olla ohtlik<ph name="LINE_BREAK"/>Brave võib seda allalaadimist teie eest kontrollida, kui sisestate parooli. Failiga seotud teave saadetakse teenusesse Brave'i ohutu sirvimine, aga faili sisu ja parool jäävad teie seadmesse.</translation>
+<translation id="644418935605751729">Otsing Brave'ist</translation>
 <translation id="6182736845697986886">Installimine ebaõnnestus, kuna värskendusserveris ilmnes sisemine viga.</translation>
 <translation id="4368341489795135329">Veenduge, et oleksite seadmes <ph name="TARGET_DEVICE_NAME"/> Bravei sisse logitud, ja proovige siis uuesti saata.</translation>
 <translation id="3044046743226566469">Otsige ja esitage küsimusi kõikjal, isegi kui Brave on minimeeritud. Lubab Braveil taustal töötada.</translation>
+<translation id="6210269448287455102">Avage otsing uuesti külgpaneelil.</translation>
 <translation id="8320964054148936490">Arvutis on juba Bravei uuem versioon. Kui tarkvara ei tööta, siis desinstallige Brave ja proovige uuesti.</translation>
 <translation id="3574823187131579180">{0,plural, =0{Brave käivitatakse kohe uuesti}=1{Brave käivitatakse uuesti 1 sekundi pärast}other{Brave käivitatakse uuesti # sekundi pärast}}</translation>
+<translation id="3425252093212812635">Braveit värskendatakse, kui teie ekraani ei kasutata.</translation>
 <translation id="5980269616827212166">Brave vajab failide allalaadimiseks juurdepääsu salvestusruumile</translation>
 <translation id="7651600795135059130">Kontrollib URL-e Bravei talletatud ohtlike saitide loendi alusel.</translation>
 <translation id="5019879183386042809">Määra Brave vaikebrauseriks</translation>
@@ -501,7 +540,9 @@ Kui see leht ei tööta ootuspäraselt, proovige optimeerimine lubada.</translat
 <translation id="6373767849825830651">Brave on veebibrauser, mis avab veebilehti ja rakendusi välgukiirusel. See on kiire, stabiilne ja hõlpsasti kasutatav. Sirvige veebi turvalisemalt tänu Bravei sisseehitatud pahavara- ja andmepüügikaitsele.</translation>
 <translation id="4091049150278654573">Selleks et saaksite oma Brave'i kontol alati kasutada ja salvestada Bravei andmeid, kinnitage oma isik.</translation>
 <translation id="2532326772258858491">Brave töötab kiiremini ja JavaScripti kasutavad funktsioonid peaksid töötama kavandatud viisil (soovitatav)</translation>
+<translation id="6434631832954028336">Otsingupaneeli uuesti avamine</translation>
 <translation id="6436260184216827876">Pildiotsing pole saadaval. Proovige hiljem uuesti.</translation>
+<translation id="9035655917336817352">Uus ikoon, sama otsetee: klõpsake, et funktsiooni „Otsing Brave'is“ kaudu sirvimise ajal küsimusi esitada.</translation>
 <translation id="2139300032719313227">Chrome OS-i taaskäivitamine</translation>
 <translation id="638302211119176182">Brave eellaadib veelgi rohkem lehti, mida tõenäoliselt külastada soovite, et need laaditaks avamisel kiiremini</translation>
 <translation id="7167975344637731051">Laadige oma telefoni alla Brave, et jälgida hindu ja saada märguandeid, kui hind mõnel saidil langeb.</translation>
@@ -513,6 +554,7 @@ Kui see leht ei tööta ootuspäraselt, proovige optimeerimine lubada.</translat
 <translation id="648319183876919572">Täiustatud ohutu sirvimine kaitseb teid paremini ohtlike veebisaitide ja allalaadimiste eest</translation>
 <translation id="5590013613412457132">Desinstalli Brave</translation>
 <translation id="7185585387858242335">Otseteed avanevad Braveis</translation>
+<translation id="6534946732446042463">Saate otsingu külgpaneeli uuesti avada, et sirvimise ajal küsimusi esitada</translation>
 <translation id="3617744907966785605">Teie organisatsioon suleb Bravei, kui seda ei kasutata <ph name="TIMEOUT_DURATION"/> jooksul. Sirvimisandmed kustutati. Need võivad hõlmata ajalugu, automaattäidet ja allalaadimisi.</translation>
 <translation id="8646609321956191980">Igal profiilil on oma Bravei teave, nagu järjehoidjad, ajalugu, paroolid ja muu</translation>
 <translation id="6556755379298048869">Otsige klaviatuuri otsetee abil.</translation>
@@ -540,10 +582,13 @@ On võimalik, et mõni funktsioon ei ole saadaval. Määrake muu profiilikataloo
 <translation id="1505112054322049777">Isikupärastatud kasutuskogemuse saamiseks ja muude funktsioonide kasutamiseks kaasake Brave veebi- ja rakendustegevustesse ning lingitud Brave'i teenustesse</translation>
 <translation id="6666624454809779082">Brave on arvutisse kõigi kasutajate jaoks juba installitud.</translation>
 <translation id="5848830584656405219">Kõigis seadmetes oma järjehoidjate ja muu sisu kasutamiseks logige Braveisse sisse. See järjehoidja salvestatakse pärast sisselogimist teie Brave’i kontole.</translation>
+<translation id="674891594898436429">Loobu aktiivsest otsingust sellel vahelehel</translation>
 <translation id="4020203987234748583">Kiirendab Bravei V8 mootoriga saite, kuid muudab Bravei rünnetele veidi vähem vastupidavaks. See seade on sisse lülitatud.</translation>
 <translation id="3848421741245997269">{count,plural, =1{Teatud Bravei andmeid pole veel teie Brave'i kontole salvestatud. Oodake enne väljalogimist paar minutit. Kui logite kohe välja, siis need andmed (üks üksus) kustutatakse.}other{Teatud Bravei andmeid pole veel teie Brave'i kontole salvestatud. Oodake enne väljalogimist paar minutit. Kui logite kohe välja, siis need andmed ({count} üksust) kustutatakse.}}</translation>
 <translation id="3136039682492230890">Brave soovitab seda faili skannida, kuna see võib olla ohtlik.</translation>
 <translation id="1547295885616600893">Chrome OS-i aluseks on täiendav <ph name="BEGIN_LINK_CROS_OSS"/>avatud lähtekoodiga tarkvara<ph name="END_LINK_CROS_OSS"/>.</translation>
+<translation id="6804256634866838775">Loobu aktiivsest otsingust</translation>
+<translation id="6818170431027022139"><ph name="USER_NAME_OR_EMAIL"/>. Liikmesus.</translation>
 <translation id="6831043979455480757">Tõlgi</translation>
 <translation id="8211837073776713955">Brave annab teile teada, kui teie paroolid ohtu satuvad</translation>
 <translation id="684888714667046800">Internetiga ei saa ühendust. Kui kasutate tulemüüri, veenduge, et <ph name="PRODUCT_EXE_NAME"/> oleks lubamisloendis.</translation>
@@ -568,6 +613,7 @@ On võimalik, et mõni funktsioon ei ole saadaval. Määrake muu profiilikataloo
             • Lähtestatakse Bravei otseteed.
             <ph name="LINE_BREAKS"/>
             Toiming ei mõjuta järjehoidjaid, ajalugu ega salvestatud paroole.</translation>
+<translation id="6930607614725241390">Otsimine külgpaneelilt</translation>
 <translation id="5529781826378237601">Bravei <ph name="BOOKMARK_LIMIT"/> järjehoidja limiit on täis, seega pole mõnda järjehoidjat veel teie Brave’i kontole salvestatud.
 
 Uusi järjehoidjaid ei saa teie kontole salvestada, enne kui mõned kustutate. Kui logite praegu välja, siis salvestamata järjehoidjad kustutatakse.</translation>
@@ -576,8 +622,10 @@ Uusi järjehoidjaid ei saa teie kontole salvestada, enne kui mõned kustutate. K
 <translation id="6643520655691573653">Sisestage pääsukood, et oma kontol <ph name="ACCOUNT_EMAIL"/> Bravei andmeid kasutada ja salvestada</translation>
 <translation id="7011190694940573312">Installimine ebaõnnestus, kuna operatsioonisüsteemi seda versiooni ei toetata.</translation>
 <translation id="7024536598735240744">Viga lahtipakkimisel: <ph name="UNPACK_ERROR"/>.</translation>
+<translation id="7752947075250444128">{COUNT,plural, =1{Täiustatud kaitse nõuab, et käivitaksite Bravei värskenduse rakendamiseks uuesti. Teie isoleeritud akent ei avata uuesti.}other{Täiustatud kaitse nõuab, et käivitaksite Bravei värskenduse rakendamiseks uuesti. Teie # isoleeritud akent ei avata uuesti.}}</translation>
 <translation id="280382502853897110">Isikupärastage Bravei</translation>
 <translation id="7047386856539490735">Kas need tulemused on kasulikud?</translation>
+<translation id="7056949952597412593">Tööriistaribal oleva nupu „Otsing külgpaneelil“ abil saate otsingu külgpaneelil uuesti avada, et sirvimise ajal küsimusi esitada</translation>
 <translation id="1705567146636171298">Värskenda Bravei</translation>
 <translation id="5499063270485366718">Kui pildil puudub kasulik kirjeldus, üritab Brave selle ise luua. Kirjelduste loomiseks saadetakse pildid Brave'ile.</translation>
 <translation id="1196733835766994012">Kasutage Bravei rakendust oma seadmes <ph name="DEVICE_TYPE"/> ja saate juurdepääsu AI-le</translation>
@@ -591,6 +639,7 @@ Uusi järjehoidjaid ei saa teie kontole salvestada, enne kui mõned kustutate. K
 <translation id="5020151688261063547">Saate Geminilt Braveis küsida kõike, just seal, kus olete</translation>
 <translation id="3625983487600668413">Hoidke Bravei oma dokis, et sellele igal ajal kiiresti juurde pääseda.</translation>
 <translation id="5755581833598928580">Kasutage Bravei iga kord, kui klõpsate sõnumites, dokumentides ja teistes rakendustes linkidel</translation>
+<translation id="2503604114553969437">Brave’i otsing Braveis</translation>
 <translation id="7216228761061470870">Kui kasutate pildiotsingut lauaarvutis, saadetakse lehe pealkiri, URL ja sisu (sh PDF-id) serverisse</translation>
 <translation id="5516268345616100622">Tegumihaldur – Brave</translation>
 <translation id="4366259698872849085">Esitage küsimusi Bravei-välise sisu kohta, näiteks muude rakenduste või failide kohta.</translation>
@@ -628,10 +677,14 @@ Brave ei saa teie seadeid taastada.</translation>
 <translation id="2619516027171717873">Ei saa installida sama Bravei versiooni, mis praegu töötab. Sulgege Brave ja proovige uuesti.</translation>
 <translation id="6607863494375614497">Meeldetuletus: võtke Brave'i parimad funktsioonid taskus kaasa</translation>
 <translation id="5337027666828618338">Tõenäoliselt töötavad saidid ootuspäraselt. Kui sulgete kõik Bravei aknad, logitakse teid välja enamikust saitidest, v.a Brave'i kontost, kui olete Braveis sisse logitud.</translation>
+<translation id="7527373353833064142">Saate otsingupaneeli uuesti avada, et sirvimise ajal küsimusi esitada</translation>
 <translation id="3186363903915641692">{0,plural, =1{Brave käivitatakse uuesti 1 minuti pärast}other{Brave käivitatakse uuesti # minuti pärast}}</translation>
 <translation id="552342471964912391">Andmete kaitsmiseks laske Braveil eemaldada load saitidelt, mida te pole hiljuti külastanud.</translation>
+<translation id="8534284064495617696">Funktsiooni „Otsing Brave'is“ uuesti avamine</translation>
 <translation id="3826701455067637694">Käivitage Brave automaatselt, et kohe sirvimist alustada.</translation>
 <translation id="7583399374488819119">Brauseri <ph name="COMPANY_NAME"/> installiprogramm</translation>
+<translation id="7583487342282700781">Uus ikoon, sama otsetee: klõpsake, et otsingu külgpaneeli kaudu sirvimise ajal küsimusi esitada.</translation>
+<translation id="7603292664535326725">Õnnestus! Nüüd saate otsingu külgpaneeli kaudu sirvimise ajal hõlpsasti küsimusi esitada</translation>
 <translation id="3293668930608086049">Brave kasutab kaamerat ja mikrofoni.</translation>
 <translation id="2827121003398607864">Brave muutus just paremaks</translation>
 <translation id="3071313329776323836">Nüüd on teil Braveis rohkem funktsioone saadaval.</translation>
@@ -664,14 +717,18 @@ Brave ei saa teie seadeid taastada.</translation>
 <translation id="5545136190679883344">Kui parooli unustasite või soovite seda seadet muuta, <ph name="BEGIN_LINK"/>kustutage oma kontol Bravei andmed<ph name="END_LINK"/>.</translation>
 <translation id="9044562649276955255">Avage Gemini Braveis kiiresti just siis, kui seda vajate</translation>
 <translation id="5687542525349822727">Määrake Brave vaikebrauseriks</translation>
+<translation id="789179266956577884">Otsingu külgpaneel</translation>
 <translation id="6396151137840491551">Brave uuendab võimalusel ebaturvalised ühendused automaatselt HTTPS-ile</translation>
 <translation id="2925193881330501265">Olite Braveisse sisse logitud kasutajana <ph name="USER_EMAIL_ADDRESS"/>. Kasutage uuesti sisselogimiseks sama kontot.</translation>
 <translation id="3744141798014187630"><ph name="EXISTING_USER"/> on juba sisse logitud. Sirvimise eraldi hoidmiseks logige Bravei sisse omaenda profiilil kasutajana <ph name="USER_EMAIL_ADDRESS"/>. Lisaks pääsete kõigis seadmetes juurde oma järjehoidjatele ja muule.</translation>
+<translation id="7947655529129620297">Saate otsingu külgpaneelile kinnitada, et sirvimise ajal küsimusi esitada</translation>
 <translation id="6915252145142862992">See on Bravei sekundaarne install ja seda ei saa määrata vaikebrauseriks.</translation>
 <translation id="7766756101194440006">Kasutage seadmes <ph name="DEVICE_TYPE"/> Bravei rakendust, et pääseda juurde Brave'i parimatele funktsioonidele</translation>
 <translation id="8004582292198964060">Brauser</translation>
+<translation id="8008233848513969696">Sule otsingu külgpaneel</translation>
 <translation id="8010081455002666927">Automaatne tuvastus</translation>
 <translation id="7685904775439037072">Kui annate Braveile juurdepääsu, saavad veebisaidid küsida teilt juurdepääsuluba.</translation>
+<translation id="8014387184082426885">Õnnestus! Nüüd saate otsingupaneeli kaudu sirvimise ajal hõlpsasti küsimusi esitada</translation>
 <translation id="3230755314472063687">Kinnitage Brave tegumiribale, et sellele igal ajal kiiresti juurde pääseda.</translation>
 <translation id="80471789339884597">Täname teid installimise eest. Enne brauseri <ph name="BUNDLE_NAME"/> kasutamist peate taaskäivitama kõik brauserid.</translation>
 <translation id="8054112667659782652">Kuva alati pildiotsingu otsetee</translation>
@@ -687,6 +744,7 @@ Brave ei saa teie seadeid taastada.</translation>
 <translation id="4449306641116952869">Muutke Brave enda omaks</translation>
 <translation id="5334309298019785904">Chrome OS ei saanud teie andmeid sünkroonida, sest teie domeenil pole sünkroonimine saadaval.</translation>
 <translation id="813913629614996137">Lähtestamine …</translation>
+<translation id="7261206269142629538">Saate funktsiooni „Otsing Brave'is“ kinnitada, et sirvimise ajal küsimusi esitada</translation>
 <translation id="5775051495647233404">Avage Gemini Braveis klaviatuuri otsetee abil.</translation>
 <translation id="1081849497974110565">Bravei täiendavad teenusetingimused</translation>
 <translation id="9067428552314418522">Brave blokeeris faili, kuna see on ohtlik.</translation>
@@ -713,6 +771,7 @@ Brave ei saa teie seadeid taastada.</translation>
 <translation id="2569754604093464025">Bravei tulevaste värskenduste saamiseks on teil vaja operatsioonisüsteemi Windows 10 või uuemat versiooni. See arvuti kasutab operatsioonisüsteemi Windows 8.</translation>
 <translation id="8362914115861174987">Tõlke sihtkeel</translation>
 <translation id="8367705492654390392">Küsige midagi</translation>
+<translation id="8121009781989288430">Autoriõigus <ph name="YEAR"/> Brave LLC. Kõik õigused on kaitstud.</translation>
 <translation id="7296197595428914424">Kõigis seadmetes paroolide ja muude võimaluste kasutamiseks logige sisse Bravei. See parool salvestatakse pärast sisselogimist teie Brave'i kontole.</translation>
 <translation id="9098234372282930719">Seejärel peate Bravei taaskäivitama.</translation>
 <translation id="1327729221471951979">Brave soovitab selle eemaldada. <ph name="BEGIN_LINK"/>Lisateave toetatud laienduste kohta<ph name="END_LINK"/></translation>
@@ -722,24 +781,23 @@ Brave ei saa teie seadeid taastada.</translation>
 <translation id="8438543370129609977">Kui kasutate pildiotsingut, saadetakse lehe pealkiri, URL ja sisu (sh PDF-id) serverisse. <ph name="LEARN_MORE"/></translation>
 <translation id="2936579431423833666">Lisateave Braveis pildiotsinguga otsimise kohta</translation>
 <translation id="6914496861676471566">Installeri arhiiv on rikutud või kehtetu. Laadige Brave uuesti alla.</translation>
-<translation id="4378573854226202617">Brave vajab operatsioonisüsteemi Windows 10 või uuemat versiooni.</translation>
 <translation id="6431861494713261006">Valikuline. Aidake Chrome OS-i funktsioone ning toimivust täiustada, saates Brave'ile automaatselt diagnostika- ja kasutusandmeid.</translation>
 <translation id="8691137711639873980">Bravei andmete kasutamiseks ja salvestamiseks oma Brave’i kontole kinnitage, et see olete teie</translation>
+<translation id="623223661468907392">Vahetamiseks käivita Brave uuesti</translation>
 <translation id="3251012123600267109">Kuvatakse viibad Braveisse sisselogimiseks</translation>
 <translation id="2097604701283463988">Brave on aegunud</translation>
 <translation id="6080203201796279095">Täname, et valisite Bravei oma vaikebrauseriks!</translation>
 <translation id="871233388178581868">Brave saab teie paroole kontrollida, kui olete need salvestanud</translation>
 <translation id="8525579356836940628">Installimine on peatatud</translation>
 <translation id="909104880763805392">Võtke paroolid, vahelehed ja muu endaga kaasa, kasutades seadmes <ph name="DEVICE_TYPE"/> Bravei rakendust</translation>
-<translation id="3667461919057407535">Teid hoiatatakse, kui Brave leiab avalikust andmetega seotud rikkumisest mõne teie parooli.</translation>
 <translation id="8555465886620020932">Teenuse viga: <ph name="SERVICE_ERROR"/>.</translation>
 <translation id="7998982887712810347">Mõned Bravei funktsioonid ja laiendused hõlmavad otseteid. Saate need soovi korral uuesti sisse lülitada.</translation>
 <translation id="8556420416730706394">Saate pildiotsingu hõlpsaks juurdepääsuks kinnitada; klõpsake külgpaneeli ülaosas nupul Kinnita</translation>
 <translation id="856656450041460113">Keeleloendi otsing</translation>
 <translation id="839677568225616901">Bravei haldab mitu organisatsiooni</translation>
-<translation id="8121009781989288430">Autoriõigus <ph name="YEAR"/> Brave Software Inc. Kõik õigused on kaitstud.</translation>
 <translation id="3052349005266761501">Bravei käivitamine …</translation>
 <translation id="8624541899164515475">Seaded, avaneb uuel vahelehel.</translation>
+<translation id="8647316383949836607">Õnnestus! Nüüd saate külgpaneelil oleva otsingu kaudu sirvimise ajal hõlpsasti küsimusi esitada</translation>
 <translation id="5128665650717824082">Brauserit Brave for Testing ei saa teie vaikebrauseriks määrata.</translation>
 <translation id="3053208669360972929">Braveiga kõikjalt otsimine</translation>
 <translation id="2433912322225810055">Lisaks juhib see seda, mis leht kuvatakse Bravei käivitamisel või omnikastikeses otsingu tegemisel.</translation>
@@ -760,7 +818,10 @@ Brave ei saa teie seadeid taastada.</translation>
 <translation id="7289323009146924152">Bravei profiili lisamine</translation>
 <translation id="2922281028449999368">Chrome OS ei saanud sisselogimisvea tõttu Bravei andmeid teie Brave'i kontole salvestada.</translation>
 <translation id="1150745254876977823">Teie organisatsioon nõuab, et logiksite Bravei sisse</translation>
+<translation id="6845099034750798397">Brave vajab operatsioonisüsteemi Windows 10 versiooni 1809 või uuemat versiooni.</translation>
 <translation id="8285294305439559616">Brave proovib kuvada paroole. Selle lubamiseks sisestage Windowsi parool.</translation>
+<translation id="8910309838319708610">Õnnestus! Nüüd saate otsingu AI-režiimi abil sirvimise ajal hõlpsasti küsimusi esitada</translation>
+<translation id="3439207057732627225">See hallatav brauser saab kasutada Gemini assistenti, mille <ph name="DOMAIN"/> on töö jaoks seadistanud. See saab otsida teavet ja anda organisatsiooni failide ja kinnitatud teenuste põhjal maandatud vastuseid. Selle kasutamine isikliku profiiliga ei pruugi olla soovitatav. Vestlusajalugu ei kanta üle. Vahetamiseks tuleb Brave uuesti käivitada.</translation>
 <translation id="4684884244620579559">Brave ei ole enam teie vaikebrauser. Kas määrata Brave vaikebrauseriks?</translation>
 <translation id="6389268239133412586">Bravei ei saa värskendada</translation>
 <translation id="8944232836376404813">Selle toiminguga kaasneb järgmine.
@@ -794,10 +855,12 @@ Brave ei saa teie seadeid taastada.</translation>
 <translation id="5190991181158966940">Bravei tulevaste värskenduste saamiseks on teil vaja operatsioonisüsteemi Windows 10 või uuemat versiooni. See arvuti kasutab operatsioonisüsteemi Windows 8.1.</translation>
 <translation id="7863882214613921971">Ava link Bravei uuel &amp;vahekaardil</translation>
 <translation id="911206726377975832">Kas kustutada ka teie sirvimisandmed?</translation>
+<translation id="9118146721060781133">Tööriistariba nupul „Kontekstipõhised toimingud“ on uus ikoon. Klõpsake sellel, et kontekstipõhiste toimingute funktsiooni abil sirvimise ajal küsimusi esitada.</translation>
 <translation id="9134482777260927479">Abi koduste ülesannetega</translation>
 <translation id="9148058034647219655">Välju</translation>
 <translation id="2792073155252170448">Jätkake sealt, kus pooleli jäite: Brave saab teie vahelehed taastada iga kord, kui brauseri uuesti käivitate. Selle sisselülitamiseks avage</translation>
 <translation id="2444257125841652328">Teie süsteemiadministraator on konfigureerinud Bravei avama alternatiivset brauserit, et saada juurdepääs lehele <ph name="TARGET_URL_HOSTNAME"/>.</translation>
+<translation id="6263852462900944892">Õnnestus! Nüüd saate funktsiooni „Otsing Brave'is“ kaudu sirvimise ajal hõlpsasti küsimusi esitada</translation>
 <translation id="7902365066753170041">Taaskäivitage &amp;Bravei värskendamiseks</translation>
 <translation id="3350544518197210895">Brave (mDNS-In)</translation>
 <translation id="296137235951584143">Isikupärastage Brave</translation>
@@ -824,13 +887,25 @@ Brave ei saa teie seadeid taastada.</translation>
 <translation id="1069969567644851798">Ava link Brave’is &amp;privaatses aknas</translation>
 <translation id="6554952862405000915">Ava link Bravei inko&amp;gnito aknas</translation>
 <translation id="8274659559228306809">{COUNT,plural, =0{Saadaval on uus Bravei värskendus, mis rakendatakse taaskäivitamisel.}=1{Saadaval on uus Bravei värskendus, mis rakendatakse taaskäivitamisel. Teie inkognito akent ei avata uuesti.}other{Saadaval on uus Bravei värskendus, mis rakendatakse taaskäivitamisel. Teie # inkognito akent ei avata uuesti.}}</translation>
+<translation id="6563151024449490316">{COUNT, plural,
+          =1 {Brave'ile on saadaval uus värskendus, mis rakendub kohe pärast taaskäivitamist. Avatud on privaatne või isoleeritud aken. See ei avane pärast taaskäivitamist uuesti.}
+          other {Brave'ile on saadaval uus värskendus, mis rakendub kohe pärast taaskäivitamist. Profiilide lõikes on avatud # privaatset ja isoleeritud akent. Need ei avane pärast taaskäivitamist uuesti.}}</translation>
 <translation id="7347727235538318126">See võimaldab teil jagada sisu Brave'ist oma kohalikele seadmetele, nagu TV või kõlar.</translation>
 <translation id="3829358914761176693">{COUNT,plural, =0{Administraator palub teil Bravei selle värskenduse rakendamiseks uuesti käivitada}=1{Administraator palub teil Bravei selle värskenduse rakendamiseks uuesti käivitada. Teie inkognito akent ei avata uuesti.}other{Administraator palub teil Bravei selle värskenduse rakendamiseks uuesti käivitada. Teie # inkognito akent ei avata uuesti.}}</translation>
+<translation id="309471904180192023">{COUNT, plural,
+              =1 {Teie administraator palub teil selle värskenduse rakendamiseks Brave'i taaskäivitada. Avatud on privaatne või isoleeritud aken. See ei avane pärast taaskäivitamist uuesti.}
+              other {Teie administraator palub teil selle värskenduse rakendamiseks Brave'i taaskäivitada. Profiilide lõikes on avatud # privaatset ja isoleeritud akent. Need ei avane pärast taaskäivitamist uuesti.}}</translation>
 <translation id="552349673358711446">{COUNT,plural, =0{Administraator nõuab, et käivitaksite Bravei värskenduse rakendamiseks uuesti}=1{Administraator nõuab, et käivitaksite Bravei värskenduse rakendamiseks uuesti. Teie inkognito akent ei avata uuesti.}other{Administraator nõuab, et käivitaksite Bravei värskenduse rakendamiseks uuesti. Teie # inkognito akent ei avata uuesti.}}</translation>
+<translation id="2001710624712041556">{COUNT, plural,
+              =1 {Teie administraator nõuab, et taaskäivitaksite värskenduse rakendamiseks Brave'i. Avatud on privaatne või isoleeritud aken. See ei avane pärast taaskäivitamist uuesti.}
+              other {Teie administraator nõuab, et taaskäivitaksite värskenduse rakendamiseks Brave'i. Profiilide lõikes on avatud # privaatset ja isoleeritud akent. Need ei avane pärast taaskäivitamist uuesti.}}</translation>
 <translation id="1400696845469684552">{COUNT, plural,
               =0 {Täiustatud kaitse eeldab, et uuenduse kohaldamiseks käivitate Brave'i uuesti}
               =1 {Täiustatud kaitse eeldab, et uuenduse kohaldamiseks käivitate Brave'i uuesti. Teie privaatne aken ei avane uuesti.}
               other {Täiustatud kaitse nõuab, et te käivitaksite Brave'i uuenduse kohaldamiseks uuesti. Teie # Privaatne aken ei avane uuesti.}}</translation>
+<translation id="497800257448479081">{COUNT, plural,
+              =1 {Täiustatud kaitse nõuab värskenduse rakendamiseks Brave'i taaskäivitamist. Avatud on privaatne või isoleeritud aken. See ei avane pärast taaskäivitamist uuesti.}
+              other {Täiustatud kaitse nõuab värskenduse rakendamiseks Brave'i taaskäivitamist. Profiilide lõikes on avatud # privaatset ja isoleeritud akent. Need ei avane pärast taaskäivitamist uuesti.}}</translation>
 <translation id="5749154344207139683">Aita meil parandada privaatset režiimi, osaledes 1-minutilises uuringus.</translation>
 <translation id="79269250264141507">Kui sisestate midagi aadressiribale või otsingukasti, saadab Brave sisestatava teie vaikeotsingumootorile, et saada paremaid soovitusi. Privaatses režiimis on see välja lülitatud.</translation>
 <translation id="2589970573128789862">Brave’i privaatrežiim</translation>

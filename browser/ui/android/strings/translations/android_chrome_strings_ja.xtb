@@ -6,7 +6,6 @@
 <translation id="1014083013111769343">リーディング モードの設定が画面全体に表示されています</translation>
 <translation id="1014147525163127655">このデバイスに <ph name="ORIGIN"/> のパスキーがありません</translation>
 <translation id="1016498331642356377">音声ですばやく検索します。このショートカットを編集するには、長押ししてください。</translation>
-<translation id="1028699632127661925"><ph name="DEVICE_NAME"/> に送信しています...</translation>
 <translation id="103269572468856066">これらのサイトやアプリのデータも削除しますか？</translation>
 <translation id="1035113036584565771">ヒント通知のプロモーションが閉じられました</translation>
 <translation id="1036348656032585052">オフにする</translation>
@@ -24,7 +23,7 @@
 <translation id="1086486568852410168">Brave レンズで検索</translation>
 <translation id="1087799850623149508">アドレスバーを長押しすると、一番下に移動できます</translation>
 <translation id="1089606299949659462">確認が終わりました</translation>
-<translation id="1094555143448724771">他のデバイスのタブを表示するには、タブと履歴を同期します</translation>
+<translation id="1094555143448724771">他のデバイスのタブを表示するには、タブと履歴の同期をオンにしてください</translation>
 <translation id="1100066534610197918">新しいタブをグループで開く</translation>
 <translation id="4660777881054855091">Brave の改善にご協力ください</translation>
 <translation id="1105960400813249514">スクリーン キャプチャ</translation>
@@ -39,6 +38,7 @@
 <translation id="1142732900304639782">これらのサイトを翻訳するか尋ねない</translation>
 <translation id="1143193470214071120">ウィンドウを閉じるか、管理してください</translation>
 <translation id="1143486892058798649">名前を付けてリンクを保存…</translation>
+<translation id="738393714577080438">Brave でパスワードを保存</translation>
 <translation id="1149725087019908252"><ph name="FILE_NAME"/> をスキャンしています</translation>
 <translation id="7083341910267693582">Brave で <ph name="APP_NAME"/> を開きます。続行すると、<ph name="BEGIN_LINK1"/>Brave 利用規約<ph name="END_LINK1"/>と <ph name="BEGIN_LINK2"/>Brave および ChromeOS 追加利用規約<ph name="END_LINK2"/>に同意したものと見なされます。</translation>
 <translation id="7443574521624544928">パスワードは Brave パスワード マネージャーに保存されていません。</translation>
@@ -48,6 +48,7 @@
 <translation id="1165109137568919258">写真を撮るか、フォト ギャラリーから画像を追加して検索</translation>
 <translation id="1173894706177603556">名前を変更</translation>
 <translation id="7947699437047020219">画面の幅が狭い場合、Brave はモバイルサイトをリクエストします</translation>
+<translation id="4077881064206141073">Brave に移動する</translation>
 <translation id="3336989427111006280">管理者は、ユーザーのプロフィールやブラウザをリモートで変更したり、レポートを通じてブラウザに関する情報を分析したり、その他の必要なタスクを行ったりすることができます。このデバイスでのアクティビティは、Brave 以外でも管理されている可能性があります。</translation>
 <translation id="1177863135347784049">カスタム</translation>
 <translation id="1181037720776840403">削除</translation>
@@ -60,6 +61,7 @@
 <translation id="1197761954713363183">パスキー確認シートを閉じました</translation>
 <translation id="1197933394627598677">リーディング モード</translation>
 <translation id="1197935538609051549">無効にする</translation>
+<translation id="119944043368869598">すべて削除</translation>
 <translation id="1201402288615127009">次へ</translation>
 <translation id="1202892408424955784">トラッキングしている商品</translation>
 <translation id="1204037785786432551">リンクをダウンロード</translation>
@@ -88,7 +90,6 @@
 <translation id="6773423637732432200">Brave を更新できません。その他のオプション</translation>
 <translation id="3169981355900570544">Brave 機能のショートカット</translation>
 <translation id="1333491156693005331">最近確認済み</translation>
-<translation id="1336996151357442890"><ph name="SITE_NAME"/> の登録を解除しました。次回のアクセス時に再度確認メッセージが表示されます。</translation>
 <translation id="1340839264183302272">グループから退出</translation>
 <translation id="873343310451048603">Brave パスワード マネージャーに移動して、不正使用されたパスワードを確認してください。</translation>
 <translation id="4167284810587724062">Brave にログイン</translation>
@@ -96,8 +97,8 @@
 <translation id="1355088659320425659">履歴とタブ</translation>
 <translation id="1363028406613469049">トラック</translation>
 <translation id="1366525380420346469">オンにした場合</translation>
-<translation id="1372840539168747818">{NUM_SITES,plural, =1{今後、このサイトからの通知の送信を停止できます}other{今後、これらのサイトからの通知の送信を停止できます}}</translation>
 <translation id="137496472437646183">[保護強化機能] を選択</translation>
+<translation id="1375217160772234287">戻す</translation>
 <translation id="1376578503827013741">計算中...</translation>
 <translation id="138181280295369883">ログインすると、すべてのデバイスで保存した情報などを使用できます</translation>
 <translation id="1381838868249179644">安全を確保するため、いくつかのサイトから権限を削除しました</translation>
@@ -122,9 +123,10 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="1437543266176261764"><ph name="APP_NAME"/> で実行中</translation>
 <translation id="1452651021404174820">デバイスを選択</translation>
 <translation id="1455845192930279203">このまま <ph name="DOWNLOAD_DOMAIN"/> から「<ph name="FILE_NAME"/>」（<ph name="FILE_SIZE"/>）をダウンロードしますか？</translation>
-<translation id="1460751212339734034">入力を省いて、時間を節約</translation>
+<translation id="1460751212339734034">入力せずに効率化</translation>
 <translation id="146522654774760805">パスワードと自動入力</translation>
 <translation id="5598889255595678761">Brave の言語を選択</translation>
+<translation id="1473344277210704336">Gemini とよく使う機能を集約した下部の新しいツールバー</translation>
 <translation id="1477626028522505441">サーバーで問題が発生したため、<ph name="FILE_NAME"/> をダウンロードできませんでした。</translation>
 <translation id="147982357559798527">変更</translation>
 <translation id="5970766554644855317">一部の履歴はここに表示されない場合があります。すべての Brave 履歴を表示するには、全体の Brave 履歴を開いてください。</translation>
@@ -149,6 +151,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="1705567146636171298">Brave を更新</translation>
 <translation id="1554352084785952638">「<ph name="SEARCH_TERMS"/>」を <ph name="SEARCH_ENGINE"/></translation>
 <translation id="2509230690562869141">同じように Brave を使用する他のユーザーの利便性向上に役立てられます</translation>
+<translation id="1557806604681757705">パソコン</translation>
 <translation id="1568636008098739136">このページを読み上げます。このショートカットを編集するには、長押ししてください。</translation>
 <translation id="1571041387761170095">脆弱なパスワードや使い回されているパスワードはありません</translation>
 <translation id="1574831985137643109">360°</translation>
@@ -160,6 +163,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="1600756129506222718"><ph name="TAB_TITLE"/>、共有タブ</translation>
 <translation id="1601378265092360672">閲覧データには、閲覧履歴、Cookie やその他のサイトデータ、キャッシュされた画像とファイル、開いているタブが含まれます</translation>
 <translation id="1851107663393500801">オンにすると、Brave アカウントのデータが使用、保存されます。オフにすると、データはこのデバイスのみに保存されます。</translation>
+<translation id="7206159703314941733">世界で最も安全なブラウザ、Brave へようこそ</translation>
 <translation id="1628019612362412531">{NUM_SELECTED,plural, =1{選択された 1 件のアイテムを削除します}other{選択された # 件のアイテムを削除します}}</translation>
 <translation id="1639239467298939599">読み込んでいます</translation>
 <translation id="1641113438599504367">セーフ ブラウジング</translation>
@@ -178,10 +182,10 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="6493900814829428590">アクセスが想定されるページを Brave がプリロードすると、より高速に閲覧と検索を行えます</translation>
 <translation id="1732514748744806741">パスワードが不正使用された場合はお知らせします</translation>
 <translation id="2514812079175971391">Brave の最高水準のセキュリティで保護</translation>
-<translation id="1747593111377567311">{NUM_SITES,plural, =1{1 件のサイトが最近多くの通知を送信しています}other{# 件のサイトが最近多くの通知を送信しています}}</translation>
 <translation id="1749561566933687563">ブックマークの同期</translation>
 <translation id="12433225238423439">Brave アカウントのパスワードを引き続き使用してください</translation>
 <translation id="1753744496844366747">Aあ</translation>
+<translation id="1760139219747062315">ウィンドウ <ph name="TITLE_OF_WINDOW"/> を復元します。</translation>
 <translation id="1760873718737761808">{FILE_COUNT,plural, =1{ページ、リストの 1 件のページ}other{ページ、リストの # 件のページ}}</translation>
 <translation id="9142246815232811613">Brave の使用状況に関する情報が Brave に送信されますが、ユーザーとは関連付けられません\n\nBrave がクラッシュした場合、クラッシュに関する情報として一部の個人情報が送信されることがあります\n\n履歴を Brave アカウントと同期した場合、アクセスした URL に関する情報も送信されることがあります</translation>
 <translation id="1778457539567749232">未読にする</translation>
@@ -197,6 +201,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="1807709131360304325">新しいウィンドウを開く</translation>
 <translation id="1812027881030482584"><ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> を使用して <ph name="SITE_ETLD_PLUS_ONE"/> で続行できません</translation>
 <translation id="1815975907734103433"><ph name="TAB_TITLE"/>、録画中のタブ</translation>
+<translation id="1817594121551034302">アドレスバーのショートカット</translation>
 <translation id="1820408774134375111">ログインのボトムシート</translation>
 <translation id="1824902652744048041">[閲覧履歴データの削除] をタップ</translation>
 <translation id="1829244130665387512">ページ内検索</translation>
@@ -243,6 +248,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="1984417487208496350">保護なし（非推奨）</translation>
 <translation id="1986685561493779662">この名前はすでに存在しています</translation>
 <translation id="1992244793717364584">アプリをアンインストールしました</translation>
+<translation id="1999115740519098545">起動時</translation>
 <translation id="6968892567705775281">Brave 検索に周辺のテキストを含めますか？</translation>
 <translation id="2021896219286479412">全画面表示時のサイトの操作項目</translation>
 <translation id="6412450189646164330">Brave ツールバーから Gemini を最大限に活用しましょう。長押しするとカスタマイズできます。</translation>
@@ -255,7 +261,6 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="2056878612599315956">サイト一時停止中</translation>
 <translation id="2063047797624276601">セーフ ブラウジング保護強化機能は組織によってオンにされています</translation>
 <translation id="2065944887543506430">{FILE_COUNT,plural, =1{1 件のダウンロードが失敗しました}other{# 件のダウンロードが失敗しました}}</translation>
-<translation id="2066690553719545730">AI モードを常に表示する</translation>
 <translation id="2067805253194386918">テキスト</translation>
 <translation id="2079545284768500474">元に戻す</translation>
 <translation id="2082238445998314030">結果 <ph name="TOTAL_RESULTS"/> 件中 <ph name="RESULT_NUMBER"/> 件目</translation>
@@ -282,17 +287,20 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="2172905120685242547">ウィンドウを閉じますか？</translation>
 <translation id="2173302385160625112">インターネット接続を確認してください</translation>
 <translation id="2175927920773552910">QR コード</translation>
+<translation id="21762520333561690">すべてのタブを表示</translation>
 <translation id="2184272387334793084">ログインすると、保存済みのパスワードなどをすべてのデバイスで使用できるようになります</translation>
 <translation id="218608176142494674">共有</translation>
 <translation id="9047236051556228042">Brave アカウントに保存するデータを選択できます。\nこれらのデータは、ブックマーク、リーディング リスト、パスワード マネージャーで表示、管理することもできます。</translation>
 <translation id="2190355936436201913">(なし)</translation>
 <translation id="219283042927675668">グループ内のタブ</translation>
 <translation id="2194856509914051091">留意事項</translation>
+<translation id="3842811252050200766">Brave の最高水準のセキュリティで保護する</translation>
 <translation id="2196695604589508993">履歴を開く</translation>
 <translation id="2205701497928406883"><ph name="TAB_TITLE"/>、固定の共有タブ</translation>
 <translation id="22091350895006575">ユーザー名を追加</translation>
 <translation id="2211043920024403606">プロファイル情報</translation>
 <translation id="4075202346699640887">プロフィールのロックを設定せずに Brave を開くと、保存したパスワードとお支払い方法が車から削除されます。プロフィールのロックを使用すると、このデータを安全に保護できます。</translation>
+<translation id="2220529011494928058">問題を報告</translation>
 <translation id="2226826835915474236">無効なショートカット</translation>
 <translation id="2227179592712503583">候補を削除</translation>
 <translation id="2227444325776770048"><ph name="USER_FULL_NAME"/> として続行</translation>
@@ -325,6 +333,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="2332515770639153015">セーフ ブラウジング保護強化機能はオンになっています</translation>
 <translation id="233375395665273385">削除してログアウト</translation>
 <translation id="1241732115914452718">Brave の AI を活用したセキュリティ機能により、オンラインの脅威から保護されるので、安心してブラウジングできます</translation>
+<translation id="2335758110242123814">グループを開く</translation>
 <translation id="2341410551640223969"><ph name="WEBAPK_NAME"/> をインストールできませんでした。</translation>
 <translation id="3587672679800759167">Brave が使用するデータ全体（アカウント、ブックマーク、保存済みの設定など）</translation>
 <translation id="2354001756790975382">その他のブックマーク</translation>
@@ -336,7 +345,6 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="2367818124433749493">デベロッパーのショートカット</translation>
 <translation id="2369058545741334020">リーディング モードで開く</translation>
 <translation id="2235826960717515993">Brave の最高レベルの保護機能でオンラインの脅威から保護</translation>
-<translation id="2385605401818128172">多くの通知を送信しているサイトを確認して、通知をブロックできます</translation>
 <translation id="2386938421315164605">トピックの表示と非表示を切り替えます</translation>
 <translation id="2390510615457643724"><ph name="FILE_NAME"/><ph name="FILE_SIZE"/>を再ダウンロードしますか？</translation>
 <translation id="2391579633712104609">180°</translation>
@@ -377,7 +385,6 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="2532336938189706096">ウェブ表示</translation>
 <translation id="2535807170289627159">すべてのタブ</translation>
 <translation id="2536728043171574184">このページのオフライン コピーを表示しています</translation>
-<translation id="2537574774089209541">一部のツールが移動し、ブラウジング中に Gemini に簡単にアクセスできるようになりました</translation>
 <translation id="2539002604555291451">Sans serif</translation>
 <translation id="2542548955756682219"><ph name="TAB_TITLE"/>、タブ</translation>
 <translation id="2546283357679194313">Cookie とサイトデータ</translation>
@@ -434,11 +441,11 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="1708222144403389505">Brave を最大限に活用するためのヒントを受け取るには、通知をオンにしてください</translation>
 <translation id="2798977804328097977">複数のデバイスでシームレスに作業を引き継げる</translation>
 <translation id="2805210243313393104">すべてのデバイスで同じブックマークやその他の設定を使用できます</translation>
-<translation id="2819849308549746319">すべてブロック</translation>
 <translation id="5702802474992520892">Brave アカウント（<ph name="ACCOUNT_EMAIL"/>）に保存するデータを選択できます。\nこれらのデータは、ブックマーク、リーディング リスト、パスワード マネージャーで表示、管理することもできます。</translation>
 <translation id="2826576843404243001">サイトで安全な接続がサポートされていない場合は、サイトにアクセスする前に警告が表示されます。高度な保護機能が有効になっているため、この設定は変更できません。</translation>
 <translation id="2827278682606527653">フィードカード メニューが画面の下半分に開いています</translation>
 <translation id="2830783625999891985">クリップボードの内容は非表示になっています</translation>
+<translation id="2832220615205666541">よく使う機能に簡単にアクセスできる新しいデザイン</translation>
 <translation id="9087158967432747643">設定、Brave アカウントのエラー</translation>
 <translation id="2838367486340230368">プライバシー ガイドの説明が画面の下半分に表示されています</translation>
 <translation id="2839604041336226596"><ph name="TAB_TITLE"/>、複数選択された固定タブ</translation>
@@ -451,6 +458,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="2876136027428473467"><ph name="CHILD_NAME"/> さんが次のウェブサイトの承認を求めています。</translation>
 <translation id="2876556152483133018">サイト内検索</translation>
 <translation id="6756656512757374876"><ph name="BEGIN_LINK"/>Brave でユーザーデータのプライバシーを保護する方法<ph name="END_LINK"/>についての詳細</translation>
+<translation id="2877922074420892347">ページ上のあらゆることについて Gemini に質問</translation>
 <translation id="2885355868600171871">アドレスバーに移動</translation>
 <translation id="8541922081612557424">Brave について</translation>
 <translation id="2891154217021530873">ページの読み込みを停止</translation>
@@ -535,6 +543,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="3189635831478931757"><ph name="GROUP_TITLE"/> タブグループ</translation>
 <translation id="3200536777393523575">現在のウィンドウを閉じますか？</translation>
 <translation id="3207960819495026254">ブックマークしました</translation>
+<translation id="3208321278970793882">アプリ</translation>
 <translation id="3208584281581115441">今すぐ確認</translation>
 <translation id="3211426585530211793"><ph name="ITEM_TITLE"/> を削除しました</translation>
 <translation id="3232293466644486101">閲覧履歴データを削除...</translation>
@@ -586,6 +595,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="7384339501748168186">プライバシー保護のため、Brave ではこの欄のパスワードの自動入力は行われません。</translation>
 <translation id="3474624961160222204"><ph name="NAME"/> として続行</translation>
 <translation id="3478363558367712427">検索エンジンを選択できます</translation>
+<translation id="3479552764303398839">後で</translation>
 <translation id="6165882953768534820">エクスポートしたファイルは、他のユーザー（アプリを含む）がアクセスできる可能性があります。エクスポートすると、パスワードは Brave から削除されます。</translation>
 <translation id="3488199663160411179">名前</translation>
 <translation id="3493531032208478708">詳しくは、<ph name="BEGIN_LINK"/>おすすめのコンテンツ<ph name="END_LINK"/>についての説明をご覧ください</translation>
@@ -640,6 +650,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="2064782115955508856">{BOOKMARKS_COUNT,plural, =1{1 件のブックマークがこのデバイスのみに保存されています。他のデバイスで使用するには、Brave アカウントに保存してください。}other{# 件のブックマークがこのデバイスのみに保存されています。他のデバイスで使用するには、Brave アカウントに保存してください。}}</translation>
 <translation id="3692944402865947621">保存場所にアクセスできないため、<ph name="FILE_NAME"/> をダウンロードできませんでした。</translation>
 <translation id="3699022356773522638">ファイルをダウンロードしますか？</translation>
+<translation id="3701167022068948696">今すぐ修正</translation>
 <translation id="3701515417135397388">データ侵害によりパスワードが漏洩した場合に警告する</translation>
 <translation id="3703166520839776970">問題が解消しない場合は、下の [詳細] を選択して <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> の詳細をご覧ください。</translation>
 <translation id="3708100450779900829">デバイスが折りたたまれた状態のときに、オプションを選択するか、アドレスバーを長押しして位置を変更できます</translation>
@@ -730,7 +741,6 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="405399507749852140">値下げしたサイトがある場合に通知します</translation>
 <translation id="4056223980640387499">セピア</translation>
 <translation id="4062305924942672200">法的情報</translation>
-<translation id="4070897657850712662">{NUM_SITES,plural, =1{1 日あたり約 1 件の通知}other{1 日あたり約 # 件の通知}}</translation>
 <translation id="4072805772816336153">しばらくしてからもう一度お試しください</translation>
 <translation id="4084682180776658562">ブックマーク</translation>
 <translation id="4521874409998847950"><ph name="PUBLISHER_ORIGIN"/> のコンテンツ - <ph name="BEGIN_DEEMPHASIZED"/>Brave により配信<ph name="END_DEEMPHASIZED"/></translation>
@@ -740,6 +750,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="2967753255515860650">Brave での作業を保護するため、ユーザーが Brave にログインしているとき、組織は特定の情報を表示または管理できます</translation>
 <translation id="1523634703470981382">Brave パスワード マネージャーの更新メッセージが表示されました</translation>
 <translation id="4107207375883769436">組織で必要に応じて仕事用プロファイルの閲覧データ（閲覧履歴やパスワードなど）を確認、管理する場合があります</translation>
+<translation id="1773869214902782076">Brave Workspace と検索サービスの接続に関する同意</translation>
 <translation id="4113030288477039509">管理者により管理されています</translation>
 <translation id="4116038641877404294">ページをダウンロードするとオフラインで使用できるようになります</translation>
 <translation id="37459938731864814">このパスワードを覚えておく必要はありません。パスワードは、<ph name="USERNAME"/> の Brave パスワード マネージャーに保存されます。</translation>
@@ -748,6 +759,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="4137746084635924146">現在のデバイスの言語</translation>
 <translation id="414128724510021958">PC 版サイトをデフォルトでリクエスト</translation>
 <translation id="4150837143272125910">アップデートがダウンロードされました</translation>
+<translation id="1420403815227361031">より便利になった Brave の新しいデザインをお試しください</translation>
 <translation id="4162867837470729563">共有オプションのリストが画面全体に表示されています。</translation>
 <translation id="4164642020717536140">高速で安全なウェブ ブラウジング</translation>
 <translation id="4165077084524712774">その他のツール</translation>
@@ -763,6 +775,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="4188638484665452040">Gemini の固定を解除しました</translation>
 <translation id="6423270958351890725">{NUM_REVOKED_PERMISSIONS,plural, =1{スパムまたは虚偽のコンテンツのため、このサイトからの通知の送信を停止しました}other{スパムまたは虚偽のコンテンツのため、これらのサイトからの通知の送信を停止しました}}</translation>
 <translation id="4195643157523330669">新しいタブで開く</translation>
+<translation id="4195814663415092787">前回開いていたページを開く</translation>
 <translation id="4197828496439691735">{NUM_TABS,plural, =1{このデバイスの 1 個のタブ}other{このデバイスの # 個のタブ}}</translation>
 <translation id="4198268995694216131">追加のサイト</translation>
 <translation id="4198423547019359126">ダウンロードの保存先はありません</translation>
@@ -771,8 +784,8 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="421517251707893998">[このショートカットを固定] をタップ</translation>
 <translation id="421590277191613555"><ph name="GROUP_DESCRIPTION"/> - <ph name="COLLAPSED_STATE"/></translation>
 <translation id="4216511743389425832">このページを読み上げ</translation>
+<translation id="421881184879612737">ホームページは [<ph name="BEGIN_LINK"/>設定<ph name="END_LINK"/>] でカスタマイズできます。設定されていない場合は、デフォルトで新しいタブページが開きます。</translation>
 <translation id="4225895483398857530">ツールバー ショートカット</translation>
-<translation id="4232376164796433044">パスワードと自動入力</translation>
 <translation id="4242533952199664413">設定を開く</translation>
 <translation id="7445061995866044926">Brave からログアウトしますか？</translation>
 <translation id="425582637250725228">行った変更が保存されない可能性があります。</translation>
@@ -785,6 +798,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="6553929648301062677">ログインしようとしているアカウントおよび Brave の使用方法は、組織（<ph name="MANAGED_DOMAIN"/>）によって管理されています。管理者は特定の機能を設定または制限できます。</translation>
 <translation id="4285498937028063278">固定を解除</translation>
 <translation id="4285846616383034558">Cookie、キャッシュ、その他のサイトデータ</translation>
+<translation id="1221676301856788957">選択した検索エンジンが Brave でデフォルトで使用されます</translation>
 <translation id="4291407919474070700"><ph name="BEGIN_LINK"/>Android の設定で画面ロックをオンにする<ph name="END_LINK"/></translation>
 <translation id="4293154608148215505">スマートフォン</translation>
 <translation id="6832281010376434074">拡張機能は Brave アカウントに保存されていますが、このデバイスにのみ保存されているデータは削除される可能性があります</translation>
@@ -812,6 +826,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="4374192654218566997">\n\nこのデバイスから次のデータも削除できます。</translation>
 <translation id="4378154925671717803">電話</translation>
 <translation id="4380055775103003110">問題が解消しない場合は、<ph name="SITE_ETLD_PLUS_ONE"/> で続行するための別の方法をお試しください。</translation>
+<translation id="4381351546374507910">ログインすると、すべてのデバイスで同じブックマーク、パスワード、自動入力情報を使用できます。</translation>
 <translation id="4384468725000734951">検索に Sogou を使用します</translation>
 <translation id="4387647248986092471">車のプロフィールのロックを作成</translation>
 <translation id="4387817230000841154">ダウンロードを開く</translation>
@@ -826,7 +841,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="4412123112245770507">セクションを閉じる</translation>
 <translation id="4412698727486357573">ヘルプセンター</translation>
 <translation id="4414179633735763985"><ph name="TAB_GROUPS_AND_TABS_PART"/> を削除しました</translation>
-<translation id="5749788945734786627">Brave アカウントの管理</translation>
+<translation id="5749788945734786627">Brave アカウントを管理</translation>
 <translation id="4425140285732600465">価格をトラッキングします。値下げしたサイトがある場合に通知します。</translation>
 <translation id="4425173294238317796">パスキー確認シート</translation>
 <translation id="442518031075347249">Google Pay で仮想カードを使用できなくなります。<ph name="BEGIN_LINK1"/>仮想カードの詳細<ph name="END_LINK1"/></translation>
@@ -855,12 +870,15 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="4537137366307982887">ヒントの通知のオプトイン メッセージが画面全体に表示されています</translation>
 <translation id="4537987892902330164">現在、<ph name="NAME_OR_EMAIL"/> としてログインしています。</translation>
 <translation id="4558311620361989323">ウェブページのショートカット</translation>
+<translation id="4558547432122102499"><ph name="USER_NAME"/>、<ph name="EMAIL"/>。<ph name="SUBSCRIPTION_NAME"/> メンバーシップ。</translation>
 <translation id="4572422548854449519">管理対象アカウントにログイン</translation>
 <translation id="4577115723294378384">昇順で並べ替え</translation>
 <translation id="4578289292431526768">始める</translation>
 <translation id="4583164079174244168">{MINUTES,plural, =1{# 分前}other{# 分前}}</translation>
 <translation id="4585751637295612750">質問に追加するには新しいタブを開いてください</translation>
+<translation id="4585793705637313973">ページの編集</translation>
 <translation id="4587589328781138893">ウェブサイト</translation>
+<translation id="248909535888660225">Brave の下部に新しいツールバーが登場。さらに便利になりました。[<ph name="BEGIN_LINK"/>設定<ph name="END_LINK"/>] でいつでも元に戻せます。</translation>
 <translation id="4594952190837476234">このオフライン ページは <ph name="CREATION_TIME"/> 時点のものであり、オンライン版とは異なる可能性があります。</translation>
 <translation id="4595237294768457124">新しいタブページを開く</translation>
 <translation id="4595276580892809760">ギャラリーの画像を添付</translation>
@@ -925,10 +943,13 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="4807098396393229769">カード名義人（半角英文字）</translation>
 <translation id="2417506209221736982">このサイトと Brave にログインすると、すべてのデバイスで保存した情報などを使用できます</translation>
 <translation id="480990236307250886">ホームページを開く</translation>
+<translation id="4812684235631257312">ホスト</translation>
 <translation id="4816492930507672669">ページサイズに合わせる</translation>
+<translation id="4819558594335204796">ホームページを開く</translation>
 <translation id="4822710610088666676">「<ph name="TAB_GROUP_TITLE"/>」タブグループを閉じて保存しました</translation>
 <translation id="2593289874938379417">Brave はリクエストされたリソースにアクセスできません。</translation>
 <translation id="483742037940503070">{TAB_COUNT,plural, =1{<ph name="TAB_COUNT_ONE"/> 個のタブのタブグループ（<ph name="COLOR_NAME"/>）を新しいバックグラウンドのタブグループとして復元します。}other{<ph name="TAB_COUNT_MANY"/> 個のタブのタブグループ（<ph name="COLOR_NAME"/>）を新しいバックグラウンドのタブグループとして復元します。}}</translation>
+<translation id="48431900345921167"><ph name="ACCOUNT_EMAIL"/> では一部のサービスをご利用いただけません</translation>
 <translation id="4849731766219625109"><ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> アカウントを使用する</translation>
 <translation id="4850886885716139402">表示</translation>
 <translation id="4860895144060829044">通話</translation>
@@ -985,6 +1006,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="5052017727857614804">{WINDOW_COUNT,plural, =1{<ph name="WINDOW_COUNT_ONE"/> 個のウィンドウを選択しました}other{<ph name="WINDOW_COUNT_NORMAL"/> 個のウィンドウを選択しました}}</translation>
 <translation id="5058506215037547387">ページをプレビュー</translation>
 <translation id="506254248375231072">タブはありません</translation>
+<translation id="5065494736868031814">ツールバー内</translation>
 <translation id="5075939510584558547">暗号化せずに保存</translation>
 <translation id="5078638979202084724">すべてのタブをブックマークに追加する</translation>
 <translation id="6518666204737985156">このサイトと Brave にログインすると、すべてのデバイスで同じブックマークやその他の設定を使用できます</translation>
@@ -992,6 +1014,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="5096775069898886423">サイトで安全な接続がサポートされていない場合は、サイトにアクセスする前に警告が表示されます</translation>
 <translation id="510275257476243843">残り 1 時間</translation>
 <translation id="1006701764546698765">その他の Brave データを管理する</translation>
+<translation id="5111326646107464148">新しいウィンドウでグループを開く</translation>
 <translation id="5114895953710637392">アプリのフィルタシートが閉じています。</translation>
 <translation id="5115811374190515607"><ph name="PRODUCT_NAME"/> に移動</translation>
 <translation id="7143053178237996319">メッセージ、ドキュメント、他のアプリでタップしたリンクを常に Brave で開くよう設定できます</translation>
@@ -1034,7 +1057,6 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="5284295735376057059">ドキュメント プロパティ</translation>
 <translation id="5286907366254680517">検出しました</translation>
 <translation id="5290322819358431297">パスワードを自動入力</translation>
-<translation id="5292796745632149097">送信先</translation>
 <translation id="1078957913029848404"><ph name="EMAIL"/> でログインしています。同期は [設定] でいつでも停止できます。Brave では、履歴に基づいて検索やその他のサービスをパーソナライズすることがあります。</translation>
 <translation id="5304593522240415983">この項目は必須です</translation>
 <translation id="5306014156308790439">コレクションへの追加を無効にしました</translation>
@@ -1052,9 +1074,9 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="5355191726083956201">保護強化機能がオンになっています</translation>
 <translation id="5375374982898812658">「<ph name="GROUP_NAME"/>」タブグループに直ちにアクセスできなくなり、すべてのデバイスから削除されます</translation>
 <translation id="537865165090710757">保存して共有</translation>
-<translation id="5385892579392932755">ノートパソコン</translation>
 <translation id="5390367025924544771"><ph name="WEBSITE_ORIGIN"/> は、デジタル ウォレットの個人情報の使用を求めています。このサイトを信頼できる場合のみ続行してください。危険なサイトでは、ユーザーを騙して戸籍上の姓名や ID 番号などを開示させる可能性があります。</translation>
 <translation id="4799771635362945886">Brave アカウントの Brave データを常に使用できるようにしてください</translation>
+<translation id="5397794290049113714">あなた</translation>
 <translation id="539881862970320163">安全なパスワードが提案されています。キーボードは非表示です。</translation>
 <translation id="5404274604891474619">PDF を編集できません</translation>
 <translation id="5409881200985013443"><ph name="CLIENT_NAME"/> に <ph name="ONE_TIME_CODE"/> を送信しますか？</translation>
@@ -1097,6 +1119,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="5568069709869097550">ログインできない</translation>
 <translation id="557018954714092179">新規フォルダを作成</translation>
 <translation id="5578795271662203820">この画像を <ph name="SEARCH_ENGINE"/> で検索</translation>
+<translation id="558563010977877295">特定のページまたはページセットを開く</translation>
 <translation id="5596627076506792578">その他のオプション</translation>
 <translation id="6894318537270274409">Brave を使いやすくするためにデータを使用するその他の設定については、<ph name="BEGIN_LINK"/>Brave サービス<ph name="END_LINK"/>をご覧ください。</translation>
 <translation id="5601924940067278327">すべてのデバイスで同じタブやその他の設定を使用できます</translation>
@@ -1126,6 +1149,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="5715150588940290235">保存済みのセキュリティ コードを削除しますか？</translation>
 <translation id="572328651809341494">最近使ったタブ</translation>
 <translation id="2628630689312565278">リンクされている Brave サービス</translation>
+<translation id="5733447028358645932">閲覧したユーザー</translation>
 <translation id="5744751019568455640">ウェブページの読み上げに選択できる音声はこちらです。この音声を気に入って引き続き使用する場合は、音声の名前をタップしてください。</translation>
 <translation id="574845902699630049"><ph name="OWNER_FULL_NAME"/> として共有</translation>
 <translation id="3088191967551450609">Brave でファイルをダウンロードするにはストレージへのアクセス権が必要です。</translation>
@@ -1165,6 +1189,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="6538479075382111079">使用統計情報や障害レポートを Brave に自動送信します</translation>
 <translation id="5869522115854928033">保存したパスワード</translation>
 <translation id="5870416898561279542">重複しているタブとグループや <ph name="DAYS_INACTIVE"/> 日間使用していないタブとグループはここに移動され、<ph name="AUTODELETE_SECTION"/>。これは [<ph name="DECLUTTER_SETTINGS_TITLE"/>] でいつでも変更できます。</translation>
+<translation id="5882488054564514114">ログインすると、デバイス間でデータを共有したり、エクスペリエンスをカスタマイズしたりできます。</translation>
 <translation id="2496394743292988533">通知 <ph name="SEPARATOR"/> このサイトは危険なため、権限を削除しました</translation>
 <translation id="5895138241574237353">再起動</translation>
 <translation id="5896944002928653773">Enterprise シグナルに関する免責事項のボトムシートは閉じています</translation>
@@ -1186,12 +1211,14 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="2373832261299530145"><ph name="PERMISSION_1"/>、<ph name="PERMISSION_2"/> <ph name="SEPARATOR"/> 最近アクセスしていないため、サイトから権限を削除しました</translation>
 <translation id="5995726099713306770">ページを再ダウンロードしますか？</translation>
 <translation id="6456271171669383967">Brave のままにする</translation>
+<translation id="6000860861660592745">選択内容を保存しました</translation>
 <translation id="6002122790816966947">他のデバイス</translation>
 <translation id="6011308810877101166">検索候補の関連性を高める</translation>
 <translation id="6013305291643746595">古い順に並べ替え</translation>
 <translation id="296137235951584143">Brave を自分用にカスタマイズ</translation>
 <translation id="6023820583797130428">戻るにはメニューを開きます</translation>
 <translation id="6026538407078977628">フルスクリーンで拡大表示</translation>
+<translation id="6027619584715411062">ログインすると、すべてのデバイスで同じブックマーク、パスワード、その他の設定を使用できます。</translation>
 <translation id="6039379616847168523">次のタブに移動する</translation>
 <translation id="6040143037577758943">閉じる</translation>
 <translation id="604124094241169006">自動設定</translation>
@@ -1211,6 +1238,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="4726571606794511368">既定の検索エンジンが Brave の場合は、コンテンツとより関連性の高い候補が表示されます</translation>
 <translation id="6104768972315313991">QR コードを生成しました</translation>
 <translation id="610630277578876674">メッセージなどのリンクをすばやく開きます</translation>
+<translation id="1938645193923819024">お住まいの地域の法律に基づき、Brave で使用する検索エンジンを選択する必要があります</translation>
 <translation id="6112702117600201073">ページを更新しています</translation>
 <translation id="612221930823678863">URL（<ph name="QUERY"/>=検索語句）</translation>
 <translation id="6122831415929794347">セーフ ブラウジングをオフにしますか？</translation>
@@ -1228,14 +1256,12 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="6140948187512243695">詳細を表示</translation>
 <translation id="6142183503755612900">既定の検索エンジンは [設定] でいつでも変更できます</translation>
 <translation id="6146563240635539929">動画</translation>
-<translation id="614890671148262506">このサイトからの通知を常に許可する</translation>
 <translation id="6150320133806434356">ブックマークを保存しました</translation>
 <translation id="1224606669200461217">Brave アカウントで Brave のデータを使用、保存するには、Brave を更新してください</translation>
 <translation id="6154478581116148741">このデバイスからパスワードをエクスポートするには、[設定] で画面ロックをオンにしてください。</translation>
 <translation id="6156323911414505561">ブックマーク バーを表示する</translation>
 <translation id="7087658909840709934">Brave によってアクセスする可能性があると判断されたページをプリロードします。</translation>
 <translation id="6165508094623778733">詳細</translation>
-<translation id="6170675927290506430">通知設定に移動</translation>
 <translation id="6186394685773237175">漏洩した可能性のあるパスワードは見つかりませんでした</translation>
 <translation id="6192907950379606605">画像の説明文を取得する</translation>
 <translation id="6193448654517602979">タブを選択</translation>
@@ -1253,6 +1279,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="6246073558347462570">コンテキスト ポップアップ ウィンドウ</translation>
 <translation id="8883879481897424949">Brave パスワード マネージャー</translation>
 <translation id="6248988683584659830">設定項目を検索</translation>
+<translation id="6250046936554288508">AI モードのショートカット</translation>
 <translation id="2715956954609894918">Brave 履歴がここに表示されます</translation>
 <translation id="6254139308321626268">PDF ファイルを表示しています</translation>
 <translation id="725280687245147974">Brave のツールを使って、自分で管理しながら安全にブラウジングできます</translation>
@@ -1352,6 +1379,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="6573096386450695060">常に許可</translation>
 <translation id="1571495184426713852">Brave の新しいバージョンを利用できます</translation>
 <translation id="658099107946526506">PIN を使ってシークレット ブラウジングを保護し、不要なアクセスを防ぎます</translation>
+<translation id="65829135876155327">期間</translation>
 <translation id="6583199322650523874">現在のページをブックマークする</translation>
 <translation id="6588043302623806746">セキュア DNS を使用する</translation>
 <translation id="6590471736817333463">最大 60% のデータを節約</translation>
@@ -1360,17 +1388,18 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="2466982615210189224">説明文を生成するために画像が Brave に送信されます。</translation>
 <translation id="6602173570135186741">自動入力とパスワード</translation>
 <translation id="661266467055912436">すべてのウェブユーザーの安全性を高めます。</translation>
-<translation id="6615455863669487791">表示</translation>
 <translation id="8127050479140582768">このタブを別のデバイスに送信するには、両方のデバイスで Brave にログインしてください</translation>
 <translation id="6627583120233659107">フォルダを編集</translation>
 <translation id="6636623428211296678">下で他の設定を確認するか、ここで終了できます</translation>
 <translation id="7939692063031538305">アプリを改善するため、Brave では使用状況とクラッシュに関するデータが Brave に送信されます。<ph name="BEGIN_UMA_LINK"/>管理<ph name="END_UMA_LINK"/></translation>
+<translation id="6640259500074236510">よく使う機能に下部のツールバーからすばやくアクセス。[<ph name="BEGIN_LINK"/>設定<ph name="END_LINK"/>] でいつでも元に戻せます。</translation>
 <translation id="6642299196749785472">タブを添付</translation>
 <translation id="7556503430569358637">アクセスした URL が Brave に送信され、次にアクセスするサイトの予測が行われます</translation>
 <translation id="6648977384226967773">{CONTACT,plural, =1{<ph name="CONTACT_PREVIEW"/>\u2026 他 <ph name="NUMBER_OF_ADDITIONAL_CONTACTS"/> 件}other{<ph name="CONTACT_PREVIEW"/>\u2026 他 <ph name="NUMBER_OF_ADDITIONAL_CONTACTS"/> 件}}</translation>
 <translation id="6659594942844771486">タブ</translation>
 <translation id="666731172850799929"><ph name="APP_NAME"/>で開く</translation>
 <translation id="6669390930482049506">通知する</translation>
+<translation id="6670742294143102726">検索に追加するタブを 1 つ以上選択してください</translation>
 <translation id="6671495933530132209">画像をコピー</translation>
 <translation id="6672697278890207089">パスフレーズの入力</translation>
 <translation id="6675622031235530028">終了するには Ctrl+Q キーを押します</translation>
@@ -1384,7 +1413,8 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="6710213216561001401">前へ</translation>
 <translation id="671481426037969117"><ph name="FQDN"/> のタイマーが切れました。タイマーはまた明日開始されます。</translation>
 <translation id="6716434912087331834">新しいウィンドウを復元するには、アクティブなウィンドウの合計数を <ph name="MAX_WINDOW_COUNT_MINUS_ONE"/> 個以下に減らしてください。アクティブでないウィンドウは 6 か月後に削除されます。</translation>
-<translation id="7499197548870160669">Brave アカウント</translation>
+<translation id="7499197548870160669">Brave アカウントに保存</translation>
+<translation id="6725340821578440069">デバイスでフィルタ</translation>
 <translation id="6734310707649923383">アクセスしたページを確認したり履歴から削除したりできます</translation>
 <translation id="6738867403308150051">ダウンロードしています…</translation>
 <translation id="6745063744988317486">Mono</translation>
@@ -1402,7 +1432,6 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="679845623837196966">リーディング リストを表示</translation>
 <translation id="679956319013005046">自動入力サービスを設定するには、まず使用するサービスを <ph name="BEGIN_LINK"/>Android 設定<ph name="END_LINK"/>で追加します。</translation>
 <translation id="6802555630140434547">ウィンドウが閉じられます</translation>
-<translation id="6803791793483522764">通知の確認</translation>
 <translation id="6811034713472274749">ページを表示できます</translation>
 <translation id="6813359536773993594">{FILE_COUNT,plural, =1{画像、リストの 1 件の画像}other{画像、リストの # 件の画像}}</translation>
 <translation id="8418237809013783651">Brave にログイン、の画面が開きました。</translation>
@@ -1432,9 +1461,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="6880903702195291049">権限に問題は見受けられません</translation>
 <translation id="6883204995689174413">共有</translation>
 <translation id="8975140877370364494">{ITEMS_COUNT,plural, =1{1 件の項目がこのデバイスのみに保存されています。他のデバイスで使用するには、Brave アカウントに保存してください。}other{# 件の項目がこのデバイスのみに保存されています。他のデバイスで使用するには、Brave アカウントに保存してください。}}</translation>
-<translation id="6883906387682976294">このサイトからの通知をブロックする</translation>
 <translation id="688398477366397178">お使いの言語を指定すると、可能な場合はウェブサイトのコンテンツが指定した言語で表示されます。</translation>
-<translation id="6885933993535178919">{NUM_SITES,plural, =1{1 件のサイトの登録を解除しました}other{# 件のサイトの登録を解除しました}}</translation>
 <translation id="6886500155621657325">{ITEMS_COUNT,plural, =1{1 件のパスワード}other{# 件のパスワード}}</translation>
 <translation id="5241784838196645561">この拡張機能を使用するには、Brave にログインしてください。Brave アカウントのパスワードなどの使用や保存もできるようになります。</translation>
 <translation id="6896758677409633944">コピー</translation>
@@ -1442,7 +1469,6 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="6900532703269623216">保護強化機能</translation>
 <translation id="6900654715912436255">この検索エンジンを削除してもよろしいですか？</translation>
 <translation id="748044163560741026">Brave アカウントのパスワードを常に使用できるようにしてください</translation>
-<translation id="6908230663105268638"><ph name="SITE_NAME"/> の通知が許可されています</translation>
 <translation id="6908998565271542516">ウェブサイトを承認するかどうかを決定するオプション（最大の高さで表示）</translation>
 <translation id="6909589135458168665">ページをプリロードする</translation>
 <translation id="6910211073230771657">削除済み</translation>
@@ -1462,6 +1488,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="6963766334940102469">ブックマークを削除</translation>
 <translation id="6964300328304469089"><ph name="NAME"/>、<ph name="EMAIL"/> が現在選択されています。アカウントを選択してください。</translation>
 <translation id="6965382102122355670">OK</translation>
+<translation id="6965978654500191972">デバイス</translation>
 <translation id="6968350777423863208">{NUMBER_OF_TABS,plural, =1{新しいアクティビティがある共有タブグループの <ph name="TABS_COUNT_ONE"/> 個のタブを表示}other{新しいアクティビティがある共有タブグループの <ph name="TABS_COUNT_MANY"/> 個のタブを表示}}</translation>
 <translation id="6971555615916967190">リーディング モードの設定が画面の下半分に表示されています</translation>
 <translation id="6971862865055170158">承認しない</translation>
@@ -1473,6 +1500,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="6996145122199359148">このページをダウンロード</translation>
 <translation id="7007648447224463482">すべてを新しいウィンドウで開く</translation>
 <translation id="7013762323294215682">このパスキーはパスワード マネージャーに保存されます。パスワード マネージャーにアクセスできるユーザーなら誰でも、このパスキーを使用できます。</translation>
+<translation id="7017219178341817193">新しいページを追加</translation>
 <translation id="7022756207310403729">ブラウザで開く</translation>
 <translation id="7029809446516969842">パスワード</translation>
 <translation id="8400061599399680870">Brave をデフォルトに設定</translation>
@@ -1495,6 +1523,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="7119984597597798764"><ph name="INSTANCE_TITLE"/> を閉じる</translation>
 <translation id="721261350616678948">Brave にログイン</translation>
 <translation id="7130633106249192408">このデバイスから閲覧データを削除する</translation>
+<translation id="7134511521562699550">アドレスバー内</translation>
 <translation id="7136694880210472378">デフォルトに設定</translation>
 <translation id="7136902389402789299">{NUM_SITES,plural, =1{1 件のサイトの権限を確認しました}other{# 件のサイトの権限を確認しました}}</translation>
 <translation id="7138678301420049075">その他</translation>
@@ -1517,15 +1546,17 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="7182051712900867547">別のアカウントを使用</translation>
 <translation id="7182520625618447753">アドレスバーの位置を上または下に変更して、ブラウジング環境をカスタマイズできます</translation>
 <translation id="7183517696921903380">アプリのフィルタシートが開いています。</translation>
-<translation id="6475793992224120104">Brave サービス全体で閲覧履歴を他のデータと関連付けて使用する方法を管理する</translation>
+<translation id="6475793992224120104">Brave サービス全体で閲覧履歴を他のデータと関連付けて使用する方法を管理します</translation>
 <translation id="7189516830800112767">{NUM_TABS,plural, =1{固定タブを閉じるには、もう一度 ^W キーを押してください}other{固定タブを閉じるには、もう一度 ^W キーを押してください}}</translation>
 <translation id="7190921792980745354"><ph name="MEMBER_FULL_NAME"/> さんをブロックしますか？</translation>
 <translation id="7191430249889272776">バックグラウンドでタブを開きました。</translation>
 <translation id="7192397795254933433">{NUM_PASSWORDS,plural, =1{今すぐ変更してください}other{今すぐ変更してください}}</translation>
+<translation id="7192569620455808130">{TAB_COUNT,plural, =1{<ph name="TAB_COUNT_ONE"/> 個のタブのウィンドウを復元します。}other{<ph name="TAB_COUNT_MANY"/> 個のタブのウィンドウを復元します。}}</translation>
 <translation id="7196215469483532480">プライバシー ガイドの説明が画面全体に表示されています</translation>
 <translation id="7196455519852483601">履歴、Cookie、サイトデータなどの一部またはすべてを削除できます</translation>
 <translation id="7197682514647286393">閲覧データをすばやく削除</translation>
 <translation id="719791532916917144">キーボード ショートカット</translation>
+<translation id="7198747540865146057">デフォルトの検索エンジンを選択してください</translation>
 <translation id="7203150201908454328">展開表示中</translation>
 <translation id="7207760545532569765"><ph name="TAB_COUNT"/> 個のタブを新しいバックグラウンドのタブとして復元します。</translation>
 <translation id="7221869452894271364">ページを再読み込み</translation>
@@ -1536,6 +1567,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="72415438529550637">パスワードの候補が閉じられています。</translation>
 <translation id="724510009481365878">このページは印刷できません</translation>
 <translation id="7248671827512403053">アプリケーション</translation>
+<translation id="7253205084599155458">下部のツールバーにナビゲーションとツールを表示して、簡単にアクセスできるようにします</translation>
 <translation id="7253951228444156601">パスワードを確認しています…</translation>
 <translation id="7265857422443387781">Brave レンズでタブを検索<ph name="BEGIN_NEW"/>New<ph name="END_NEW"/></translation>
 <translation id="727288900855680735"><ph name="ONE_TIME_CODE"/> を <ph name="ORIGIN"/> に送信しますか？</translation>
@@ -1548,13 +1580,12 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="7291910923717764901">このページの画像の説明が追加されました</translation>
 <translation id="7293429513719260019">言語を選択</translation>
 <translation id="7298319215489933099"><ph name="TAB_TITLE"/>、選択された固定の共有タブ</translation>
-<translation id="7304003340539141201">タブとタスクについて Gemini に聞く</translation>
 <translation id="7311244614769792472">一致する結果は見つかりませんでした</translation>
 <translation id="7314734791127433392">パスワードを確認できません</translation>
+<translation id="4772371993855445159">Brave のデザインが新しくなり、さらに便利になりました。[<ph name="BEGIN_LINK"/>設定<ph name="END_LINK"/>] でいつでも元に戻せます。</translation>
 <translation id="7324354302972299151">「Do Not Track」リクエストを送信する</translation>
 <translation id="7333041109965360609">通知への登録を解除しました</translation>
 <translation id="7335766481146072567">[続行] を選択</translation>
-<translation id="7336259382292148213">通知に問題は見受けられません</translation>
 <translation id="7339898014177206373">新しいウィンドウ</translation>
 <translation id="2756680520962912541">Brave ブラウザでカスタムタブではなく、ウェブページを開きます</translation>
 <translation id="7352339641508007922">ロング スクリーンショットを撮るにはドラッグしてください</translation>
@@ -1602,6 +1633,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="7499065150275272675"><ph name="TAB_TITLE"/>、ミュート中の固定のタブ</translation>
 <translation id="7500851014030446046">PDF をダウンロードしています</translation>
 <translation id="7501135638693251872">すべてのブックマーク</translation>
+<translation id="7504076214066136798">編集内容を保存できません</translation>
 <translation id="7507207699631365376">このプロバイダの<ph name="BEGIN_LINK"/>プライバシー ポリシー<ph name="END_LINK"/>をご覧ください</translation>
 <translation id="750886945254958667">後でタブを追加できるようにこのグループを保持するか、今後使用しない場合は退出します</translation>
 <translation id="7514365320538308">ダウンロード</translation>
@@ -1651,6 +1683,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="7697383401610880082">ドラッグ ハンドル</translation>
 <translation id="7698359219371678927"><ph name="APP_NAME"/> でメールを作成</translation>
 <translation id="7702420606070050505">最近のアクティビティのボトムシートが画面全体に表示されています</translation>
+<translation id="7706590516064393665"><ph name="USER_NAME_OR_EMAIL"/>。<ph name="SUBSCRIPTION_NAME"/> メンバーシップ。</translation>
 <translation id="7707922173985738739">モバイルデータを使用します</translation>
 <translation id="7708994397325774423">すべてのパスワードにアクセス</translation>
 <translation id="1864444014110998467">Brave メニューを開く</translation>
@@ -1682,6 +1715,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="7821130663268546430">開いているタブはすべてタブ切り替えに表示されます</translation>
 <translation id="8439902729344548970">ログイン中は、このデータを Brave アカウントにリンクして、すべての Brave サービスで保護します（セキュリティ インシデント後に Gmail で保護を強化するなど）。</translation>
 <translation id="7824665136384946951">セーフ ブラウジングは組織によってオフにされています</translation>
+<translation id="782590969421016895">現在のページを使用</translation>
 <translation id="7825973332242257878">タブグループ</translation>
 <translation id="7845155831233417403">同時に開くことができるウィンドウは最大 <ph name="MAX_INSTANCE_COUNT"/> 個です。続行するには、ウィンドウを閉じてください。</translation>
 <translation id="7846161022626028328">エラーが発生しました。もう一度お試しください。</translation>
@@ -1711,6 +1745,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="7956713633345437162">モバイルのブックマーク</translation>
 <translation id="7957413488482743710">仮想カードを使用すると、実際のカードを非表示にして、不正行為から保護できます。<ph name="BEGIN_LINK1"/>仮想カードの詳細<ph name="END_LINK1"/></translation>
 <translation id="7959485987650214982">このデバイスのタブ</translation>
+<translation id="7959802829514004148">PDF をダウンロードできませんでした</translation>
 <translation id="7961926449547174351">ストレージへのアクセスは無効になっています。[設定] で有効にしてください。</translation>
 <translation id="2939504940637874963">保存したパスワードは他のデバイスで使用できます。パスワードは、<ph name="ACCOUNT"/> の Brave パスワード マネージャーに保存されます。</translation>
 <translation id="7968014550143838305">リーディング リストに追加しました</translation>
@@ -1721,6 +1756,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="799576009106109668">表示中のウェブページに基づいてコンテンツが事前に読み込まれるので、すばやくブラウジングできます</translation>
 <translation id="7997875520309653083">右端からスワイプすると前の画面に戻ります</translation>
 <translation id="7998918019931843664">閉じたタブを開く</translation>
+<translation id="8000020256436988724">ツールバー</translation>
 <translation id="8001245658307297681">ローカル ファイルを表示しています</translation>
 <translation id="800155843932969169">パスワードの安全な作成と保存、すばやいログインが可能になるほか、パスワードのセキュリティに関する問題を特定して安全を確保できます</translation>
 <translation id="8004582292198964060">ブラウザ</translation>
@@ -1732,6 +1768,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="637056629897848211">拡張機能によって Brave に検索エンジンが追加される場合があります。</translation>
 <translation id="8037750541064988519">残り <ph name="DAYS"/> 日</translation>
 <translation id="8037801708772278989">前回の確認: たった今</translation>
+<translation id="8038975372993801438">期間でフィルタ</translation>
 <translation id="804335162455518893">SD カードが見つかりません</translation>
 <translation id="8051695050440594747"><ph name="MEGABYTES"/> MB 利用可</translation>
 <translation id="2317945146070194624">新しい Brave タブで開く</translation>
@@ -1793,6 +1830,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="8244387390464017490">新しいタブページを編集</translation>
 <translation id="8244444485683708655">カメラの写真を添付</translation>
 <translation id="8250920743982581267">ドキュメント</translation>
+<translation id="8254205582828322729">[保存] をタップすると、次回ログイン時にこのパスワードを簡単に使用できます</translation>
 <translation id="8257429805444572809"><ph name="DOMAIN"/> の登録を解除しました</translation>
 <translation id="8258999165172757081">追加済み</translation>
 <translation id="2876689296031086375">プリロードされたページは暗号化されているため、Brave はプリロードされたページのコンテンツを一切把握できません。Brave サーバーは、どのサイトが非公開でプリロードされたかを把握します。この情報はページをプリロードするためにのみ使用され、Brave アカウントから他の情報にリンクされることはありません。</translation>
@@ -1814,7 +1852,6 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="8322452989119079156"><ph name="NATIVE_APP_NAME"/> で開く - 送信元: <ph name="DEVICE_NAME"/></translation>
 <translation id="832514020744584629"><ph name="PREF_TITLE"/>  <ph name="BEGIN_NEW"/>New<ph name="END_NEW"/></translation>
 <translation id="8333026248928723981">ブックマークとリスト</translation>
-<translation id="7174809333940729365">過剰な数の通知を送信しているサイトがあれば、Brave でお知らせします</translation>
 <translation id="834313815369870491">翻訳しないサイト</translation>
 <translation id="8348430946834215779">可能な限り HTTPS を使用し、HTTPS をサポートしていないサイトは読み込む前に警告を表示します</translation>
 <translation id="8349305172487531364">ブックマーク バー</translation>
@@ -1823,7 +1860,9 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="8368001212524806591">価格のトラッキング</translation>
 <translation id="8368772330826888223">{TAB_GROUP_COUNT,plural, =1{<ph name="TAB_GROUPS_ONE"/> 個のタブグループ}other{<ph name="TAB_GROUPS_MANY"/> 個のタブグループ}}</translation>
 <translation id="8387617938027387193">本人確認</translation>
+<translation id="8392241619862061825">Gemini ショートカットを表示</translation>
 <translation id="8393700583063109961">メッセージを送信</translation>
+<translation id="8401904657382223224">ホストでフィルタ</translation>
 <translation id="3629742817163747481">Brave での作業を保護するため、Brave へのログイン中、組織は特定の情報を表示または管理できます。<ph name="BEGIN_LINK"/>詳細<ph name="END_LINK"/></translation>
 <translation id="8413126021676339697">全履歴を表示</translation>
 <translation id="5348884013239264115">危険だと認識されているサイト、ダウンロード、拡張機能から保護します。ユーザーがサイトにアクセスすると、Brave はユーザーの IP アドレスを隠すプライバシー サーバーを介して、URL の一部を難読化して Brave に送信します。サイトで不審な動作が検出された場合は、URL 全体とページ コンテンツの一部も送信されます。</translation>
@@ -1868,6 +1907,8 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="8512053371384421952">今後 <ph name="DOMAIN"/> から通知が届くことはありません。</translation>
 <translation id="8516012719330875537">画像エディタ</translation>
 <translation id="8517759303731677493">編集…</translation>
+<translation id="852336920923080209">すべてのツールを画面下部に表示しますか？アドレスバーを長押しすると移動できます</translation>
+<translation id="8533411848724153701">Gemini</translation>
 <translation id="8533670235862049797">セーフ ブラウジングはオンになっています</translation>
 <translation id="8538291624121505885"><ph name="TAB_TITLE"/>、複数選択されたピクチャー イン ピクチャーの固定タブ</translation>
 <translation id="8540136935098276800">正しい形式の URL を入力してください</translation>
@@ -1876,9 +1917,11 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="8560602726703398413">リーディング リストはブックマークからアクセスできます</translation>
 <translation id="85618473456579127">右上のプロフィールをタップ</translation>
 <translation id="8565021320663436446"><ph name="MEMBER_FULL_NAME"/> を削除しますか？</translation>
+<translation id="8567433453247478023">[プライバシーとセキュリティ] をタップします</translation>
 <translation id="8570677896027847510">ファイルを安全にダウンロードできません</translation>
 <translation id="8571213806525832805">過去 4 週間</translation>
 <translation id="8580435650274205305">有効期限、必須です</translation>
+<translation id="4225342398716799895">どこでも Brave と一緒に</translation>
 <translation id="8585103689515290060">自動入力サービス</translation>
 <translation id="3154071202318585486">タップすると、Brave の閲覧データを削除できます</translation>
 <translation id="859046281437143747">[その他のオプション] から価格をトラッキングできます</translation>
@@ -1895,6 +1938,8 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="8635399646025169806">タブグループを保持しますか？</translation>
 <translation id="8636825310635137004">他のデバイスと同じタブを使用するには、同期を有効にします。</translation>
 <translation id="8639963783467694461">自動入力の設定</translation>
+<translation id="49676264367716663">Gemini に Brave の使用を許可する必要があります</translation>
+<translation id="8653883575875371543">ツールバーに Gemini を表示</translation>
 <translation id="8662474268934425487"><ph name="SITE_ETLD_PLUS_ONE"/> にログイン</translation>
 <translation id="8664979001105139458">同じ名前のファイルが存在します</translation>
 <translation id="8676276370198826499"><ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> を使用して <ph name="SITE_ETLD_PLUS_ONE"/> にログイン</translation>
@@ -1905,13 +1950,13 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="8694622119922491927">このサイトを利用するには、<ph name="APP_NAME"/> でヒューマン インターフェース デバイス（HID）の使用を許可する必要があります。この設定は、[設定] &gt; [アプリ] &gt; [特別なアプリアクセス] でいつでも変更できます。</translation>
 <translation id="8696297579102085705">デバイスに送信</translation>
 <translation id="8699120352855309748">これらの言語を翻訳するか尋ねない</translation>
-<translation id="5476013012452516872">Gemini in Brave のご紹介</translation>
 <translation id="8712637175834984815">理解しました</translation>
 <translation id="6146670726156522332">Brave アカウントのパスワードを強化する</translation>
 <translation id="8715300232952757586"><ph name="TAB_TITLE"/> を閉じます</translation>
 <translation id="8723453889042591629">このページをすばやく翻訳します。このショートカットを編集するには、長押ししてください。</translation>
 <translation id="8725066075913043281">もう一度試す</translation>
 <translation id="6614332522102257453">Brave を最大限に活用</translation>
+<translation id="8728810647305130936">新しいタブを開く</translation>
 <translation id="8731268612289859741">セキュリティ コード</translation>
 <translation id="8738163682604285902">リーディング モードを表示しますか？</translation>
 <translation id="8746155870861185046">選択箇所を共有</translation>
@@ -1929,6 +1974,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="8803526663383843427">有効にした場合</translation>
 <translation id="2508649107031454563">{ITEMS_COUNT,plural, =1{Brave アカウント（<ph name="ACCOUNT_EMAIL"/>）にアイテムを保存しました。}other{Brave アカウント（<ph name="ACCOUNT_EMAIL"/>）にアイテムを保存しました。}}</translation>
 <translation id="8804742093141782941">グループを保持</translation>
+<translation id="6178101000321348499">Brave 設定に移動します</translation>
 <translation id="8812260976093120287">一部のウェブサイトでは、デバイスでサポートされている上記のお支払いアプリを使って支払いができます。</translation>
 <translation id="8816556050903368450">リンク: <ph name="ORIGIN"/> を含む</translation>
 <translation id="881688628773363275">タブのコンテンツのプレビューを表示できません。</translation>
@@ -1944,6 +1990,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="8863714995118816041"><ph name="SITE_NAME"/> にもう一度権限を許可しました</translation>
 <translation id="8864055848767439877"><ph name="TAB_NAME"/> を <ph name="APP_NAME"/> に共有しています</translation>
 <translation id="7261356974224431851">アカウント内の Brave のデータ</translation>
+<translation id="886968456388055613">閲覧したユーザーでフィルタ</translation>
 <translation id="8872506776304248286">アプリで開く</translation>
 <translation id="8880275451109933094">2 ページ表示</translation>
 <translation id="8892234476517513962">すでにログインしています</translation>
@@ -1951,6 +1998,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="8903921497873541725">拡大する</translation>
 <translation id="8909135823018751308">共有...</translation>
 <translation id="8918299437379122615">「<ph name="SEARCH_QUERY"/>」の検索結果ページへのリンクを共有します。ソース: <ph name="PAGE_URL"/></translation>
+<translation id="8919911527569629802">任意のウェブサイトにログインします</translation>
 <translation id="8922289737868596582">[その他のオプション] からページをダウンロードするとオフラインで使用できるようになります</translation>
 <translation id="8924575305646776101"><ph name="BEGIN_LINK"/>詳細<ph name="END_LINK"/></translation>
 <translation id="892496902842311796"><ph name="LANG"/> を使用できるようになりました</translation>
@@ -2022,6 +2070,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="916607977885256133">ピクチャー イン ピクチャー</translation>
 <translation id="9168847423516963845">アドレスバーを下部に移動</translation>
 <translation id="9169507124922466868">ナビゲーション履歴が半分開いています</translation>
+<translation id="4876494427160062352">タスクを処理するには、Gemini がこのデバイスで Brave の自動ブラウジングを使用することを許可してください</translation>
 <translation id="2743549002031851533">Brave にログインするため、QR コードをスキャンしました。このアカウントのパスワードやブックマークなどを使用できるようになります。</translation>
 <translation id="9189607089796819144">「<ph name="FILE_NAME"/>」（<ph name="FILE_SIZE"/>）をダウンロードしますか？</translation>
 <translation id="9190276265094487094">同期しているすべてのデバイスから履歴にアクセスして、作業の続きを行うことができます</translation>
@@ -2033,6 +2082,7 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="9205933215779845960">該当のページは見つかりません。つづりを確認するか、<ph name="SEARCH_ENGINE"/> で検索してみてください。</translation>
 <translation id="9206873250291191720">A</translation>
 <translation id="9212845824145208577">下に移動できません。ページの下のほうから始めてみてください。</translation>
+<translation id="9213433120051936369">デザインをカスタマイズする</translation>
 <translation id="9218430445555521422">デフォルトに設定</translation>
 <translation id="9219103736887031265">画像</translation>
 <translation id="142389341645668510">Brave をカスタマイズ</translation>
@@ -2087,6 +2137,8 @@ Brave を使いやすくするためにデータを使用するその他の設�
 <translation id="6302653771627628530">Braveを終了すると、プライベートタブがロックされます</translation>
 <translation id="4387073100687705486">ロックされたプライベートモード</translation>
 <translation id="8224394968561330811">プライベートタブをロック</translation>
+<translation id="424731118689975449">プライベートタブを保護する</translation>
+<translation id="7835353451378309821">「Braveを離れるときにプライベートタブをロックする」をオンにします</translation>
 <translation id="4167670741834902166">新しいプライベートタブ</translation>
 <translation id="5760418762676108038">新しいプライベートウィンドウ</translation>
 <translation id="8120164982795455341">新しいプライベートタブ</translation>

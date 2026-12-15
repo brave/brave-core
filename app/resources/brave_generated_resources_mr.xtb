@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 किंवा नंतर बदलण्यासाठी <ph name="SETTINGS_EXTENIONS_LINK"/></translation>
 <translation id="6229752134959014186">Widevine बद्दल अधिक जाणून घ्या</translation>
+<translation id="3318169548229684688">या डिव्हाइसवर स्पीच प्रोसेस करण्यासाठी स्पीच रेकग्निशन मॉडेल (<ph name="DOWNLOAD_SIZE"/>) डाउनलोड करा</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> तुम्हाला विचारत आहे</translation>
 <translation id="3218385319396786393">या पृष्ठावर स्वतःहून खेळणे अवरोधित केले गेले</translation>
 <translation id="4988333904713528597"><ph name="HOST"/> वर स्वतःहून खेळणेस नेहमी अनुमत करा</translation>
@@ -90,6 +91,9 @@
 <translation id="2638041073279639246">Tor सह गुप्त विंडो मध्ये लिंक उघडा</translation>
 <translation id="3425600262621021599">लिंक Brave गुप्त विंडो मध्ये उघडा Tor</translation>
 <translation id="474217410105706308">टॅब निःशब्द करा</translation>
+<translation id="9157697743260533322">सर्व वापरकर्त्यांसाठी स्वयंचलित अपडेट सेट करण्यात अयशस्वी (प्रीफ्लाइट लाँच त्रुटी: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">सर्व वापरकर्त्यांसाठी स्वयंचलित अपडेट सेट करण्यात अयशस्वी (प्रीफ्लाइट कार्यान्वयन त्रुटी: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">त्रुटी तपशील:</translation>
 <translation id="2804710924397009224">Brave रीवॉर्ड्स चिन्ह लपवा</translation>
 <translation id="5029193871181468990">Brave रीवॉर्ड्स चिन्ह लपवा</translation>
 <translation id="2808103541110899519">Brave Wallet चिन्ह लपवा</translation>
@@ -415,6 +419,8 @@
 <translation id="3718176486689879621">कंटेनर हे रंग-कोडेड browser टॅब्स आहेत जे तुमचा ब्राउझिंग डेटा, जसे की cookies, cache, आणि site storage वेगवेगळ्या संदर्भांमध्ये विलग करतात. <ph name="BEGIN_LINK"/>अधिक जाणून घ्या<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">कंटेनर सक्षम करा</translation>
 <translation id="4858772568604670131">कंटेनरसाठी नेहमी मिनी आयकॉन वापरा</translation>
+<translation id="2150010384574112029">नवीन टॅब येथे उघडा</translation>
+<translation id="6240821072888636753">प्रत्येक वेळी विचारा</translation>
 <translation id="7773735778926921278">नवीन कंटेनर जोडा</translation>
 <translation id="8900907990448657776">कंटेनर संपादित करा</translation>
 <translation id="7900511996284443779">कंटेनर हटवा</translation>
@@ -610,6 +616,8 @@
 <translation id="3540231253392253941">गुगल सेवांचा वापर पुश मेसेजिंगसाठी</translation>
 <translation id="2224032129673914306">सिमेंटिक इतिहास शोध</translation>
 <translation id="6045998903985162478">तुम्ही भेट देता त्या पृष्ठांची अनुक्रमणिका तयार करा जेणेकरून तुम्ही ती इतिहास, उघड्या टॅब आणि Leo मध्ये सहज शोधू शकता.</translation>
+<translation id="3962946446120925966">डिव्हाइसवरील स्पीच रेकग्निशन</translation>
+<translation id="6408242130028978631">साइट्सना या डिव्हाइसवर स्पीचवर प्रक्रिया करता यावी यासाठी स्पीच रेकग्निशन मॉडेल (<ph name="DOWNLOAD_SIZE"/>) डाउनलोड करा. मॉडेल काढून टाकण्यासाठी हे बंद करा.</translation>
 <translation id="5813105074916486721">स्थानिक इतिहास धारणा</translation>
 <translation id="5671611745062206644">Brave तुमचा ब्राउझिंग इतिहास स्थानिकरित्या किती काळ संग्रहित करते</translation>
 <translation id="7184510058087008090">1 दिवस</translation>
@@ -623,7 +631,7 @@
 <translation id="933652931229970927">आपोआप निदान अहवाल पाठवा</translation>
 <translation id="8868426106596092089">Brave क्रॅश किंवा फ्रीझ होतो तेव्हा आपोआप डायग्नोस्टिक रिपोर्ट्स पाठवून Brave च्या उत्पादन स्थैर्यात सुधारणा करण्यास मदत करा.</translation>
 <translation id="4891600875049212418">संवेदनशील साइट्सना भेट देताना ऑफ-द-रेकॉर्ड जा</translation>
-<translation id="1022603984240541480">सुसंगत साइट्सवर गोपनीयता सेटिंग्ज ट्युनिंग सूचना दर्शवा</translation>
+<translation id="377654578483958889">सुसंगत साइट्सवर गोपनीयता सेटिंग्ज ट्युनिंग सूचना दर्शवा</translation>
 <translation id="3528176629974273019">Brave ला साइट-विशिष्ट गोपनीयता सेटिंग्ज आपोआप सुचवण्याची (आणि समायोजित करण्याची) परवानगी देते.</translation>
 <translation id="2740687181110647855">गोपनीयता सेटिंग्ज ट्यूनिंग टूल</translation>
 <translation id="509873765238158442">Microsoft रीकॉल ब्लॉक करा</translation>
@@ -790,8 +798,6 @@
 <translation id="811745063252080651">ब्रिजचा अनुरोध करण्यासाठी CAPTCHA सोडवा.</translation>
 <translation id="6936835573742749135">CAPTCHA अनुरोध करू शकत नाही. नंतर पुन्हा प्रयत्न करा.</translation>
 <translation id="2653659639078652383">सबमिट करा</translation>
-<translation id="1294350054292274934">Tor विंडोजमध्ये फक्त .onion पत्त्यांचे निराकरण करा</translation>
-<translation id="4745128937437681681">Onion सेवा Tor विंडोज बाहेर उपलब्ध असणार नाहीत</translation>
 <translation id="6305528566126073902">ब्राऊझरमध्ये संरक्षित स्ट्रीमिंग व्हिडिओ आणि इतर काँटेंट पाहण्यासाठी Widevine डिजिटल अधिकार व्यवस्थापन (DRM) घटक वापरा.</translation>
 <translation id="1314131187310290315">Manifest V2 विस्तार</translation>
 <translation id="2488433650767270565">खालील Manifest V2 विस्तार Chrome वेब स्टोअरमधून काढून टाकले जातील, परंतु Brave मध्ये अजूनही समर्थित आहेत. डाउनलोड आणि स्थापित करण्यासाठी किंवा विस्थापित करण्यासाठी टॉगल करा.</translation>
@@ -813,7 +819,6 @@
 <translation id="6942354363301686374">विस्तार (कोणताही पर्याय नाही)</translation>
 <translation id="702381242110464396">विस्तार (Brave Wallet पर्याय)</translation>
 <translation id="4718664830805652430">डीफॉल्ट बेस चलन</translation>
-<translation id="7992507032049865603">डीफॉल्ट बेस क्रिप्टोकरेंसी</translation>
 <translation id="3044369626313583722">Brave Wallet बटण दाखवा</translation>
 <translation id="7568430944629653319">NFT शोध चालू करा</translation>
 <translation id="970496996377628529">तुमच्या मालकीचे NFTs तृतीय पक्षाच्या APIs वापरून Wallet मध्ये स्वयंचलितपणे जोडा.</translation>
@@ -1018,4 +1023,9 @@
 <translation id="6578040791557152233">कस्टम profile इमेज अपलोड करा</translation>
 <translation id="9222124079546967592">कस्टम profile इमेज काढा</translation>
 <translation id="6058660912941570282">Brave ही फाईल वापरू शकत नाही. दुसरी इमेज निवडा आणि पुन्हा प्रयत्न करा.</translation>
+<translation id="378611282717571199">"<ph name="SEARCH_QUERY"/>" साठी सर्वोत्तम जुळण्या</translation>
+<translation id="4785998536350006000">"<ph name="SEARCH_QUERY"/>" शोधत आहे</translation>
+<translation id="4445964943162061557">हे एक प्रायोगिक वैशिष्ट्य आहे आणि ते नेहमी अचूक निकाल देईलच असे नाही.</translation>
+<translation id="1755255740225670707">सर्वोत्तम जुळणी</translation>
+<translation id="8445477278091207244">सर्वोत्तम जुळण्या</translation>
 </translationbundle>

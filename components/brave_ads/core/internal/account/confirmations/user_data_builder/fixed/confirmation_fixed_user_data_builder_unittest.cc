@@ -57,6 +57,29 @@ TEST_F(BraveAdsFixedUserDataBuilderTest, BuildFixedUserData) {
             BuildFixedUserData(transaction));
 }
 
+TEST_F(BraveAdsFixedUserDataBuilderTest,
+       BuildFixedUserDataForConversionWithRewardsUser) {
+  // Arrange
+  const TransactionInfo transaction = test::BuildUnreconciledTransaction(
+      /*value=*/0.01, mojom::AdType::kNotificationAd,
+      mojom::ConfirmationType::kConversion,
+      /*use_random_uuids=*/false);
+
+  // Act & Assert
+
+  // Matches a genuine non-Rewards user's shape; see
+  // `BuildFixedUserDataForNonRewardsUser`.
+  EXPECT_EQ(base::test::ParseJsonDict(
+                R"JSON(
+                    {
+                      "buildChannel": "release",
+                      "countryCode": "US",
+                      "platform": "windows",
+                      "versionNumber": "1.2.0.0"
+                    })JSON"),
+            BuildFixedUserData(transaction));
+}
+
 TEST_F(BraveAdsFixedUserDataBuilderTest, BuildFixedUserDataForNonRewardsUser) {
   // Arrange
   test::DisableBraveRewards();

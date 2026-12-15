@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 ຫຼືປັບແກ້ໃນຮ່າງ <ph name="SETTINGS_EXTENIONS_LINK"/> ຕໍ່ມາ.</translation>
 <translation id="6229752134959014186">ຮຽນຮູ້ເພີ່ມເຕີມກ່ຽວກັບ Widevine</translation>
+<translation id="3318169548229684688">ດາວໂຫລດໂມເດວການຮັບຮູ້ສຽງເວົ້າ (<ph name="DOWNLOAD_SIZE"/>) ເພື່ອປະມວນຜົນສຽງເວົ້າໃນອຸປະກອນນີ້</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> ກຳລັງຂໍຂໍ້ມູນ</translation>
 <translation id="3218385319396786393">ການເລັ່ນອັກຕະໂລມົນຖືກບລັອກໃນໜ້ານີ້</translation>
 <translation id="4988333904713528597">ອນຸຍາດໃຫ້ເລັ່ນອັກຕະໂລມົນເບື້ອງ <ph name="HOST"/></translation>
@@ -90,6 +91,9 @@
 <translation id="2638041073279639246">ເປີດລິ້ງໃນໜ້າສ່ວນຕົວກັບ Tor</translation>
 <translation id="3425600262621021599">ເປີດລິ້ງໃນຫ້ອງສ່ວນຕົວຂອງ Brave ກັບ Tor</translation>
 <translation id="474217410105706308">ປິດບ້ານ</translation>
+<translation id="9157697743260533322">ຕັ້ງຄ່າການອັບເດດອັດຕະໂນມັດສຳລັບຜູ້ໃຊ້ທັງໝົດບໍ່ສຳເລັດ (ຂໍ້ຜິດພາດໃນການເປີດ preflight: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">ຕັ້ງຄ່າການອັບເດດອັດຕະໂນມັດສຳລັບຜູ້ໃຊ້ທັງໝົດບໍ່ສຳເລັດ (ຂໍ້ຜິດພາດໃນການດຳເນີນການ preflight: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">ລາຍລະອຽດຂໍ້ຜິດພາດ:</translation>
 <translation id="2804710924397009224">ເຊື່ອບັນຫາ Brave Rewards Icon</translation>
 <translation id="5029193871181468990">ເຊື່ອບັນຫາ Brave Rewards icon</translation>
 <translation id="2808103541110899519">ເຊື່ອບັນຫາ Brave Wallet Icon</translation>
@@ -414,6 +418,8 @@
 <translation id="3718176486689879621">ກ່ອງເກັບແມ່ນແຖບ browser ທີ່ມີລະຫັດສີ ເຊິ່ງແຍກຂໍ້ມູນການທ່ອງເວັບຂອງທ່ານ ເຊັ່ນ: cookie, cache, ແລະ storage ຂອງ site ອອກເປັນບໍລິບົດແຍກກັນ. <ph name="BEGIN_LINK"/>ສຶກສາເພີ່ມເຕີມ<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">ເປີດໃຊ້ກ່ອງເກັບ</translation>
 <translation id="4858772568604670131">ໃຊ້ໄອຄອນຂະໜາດນ້ອຍສະເໝີສຳລັບ containers</translation>
+<translation id="2150010384574112029">ເປີດແຖບໃໝ່ໃນ</translation>
+<translation id="6240821072888636753">ຖາມທຸກຄັ້ງ</translation>
 <translation id="7773735778926921278">ເພີ່ມເອນເນອຍໃໝ່</translation>
 <translation id="8900907990448657776">ແກ້ໄຂເອນເນອຍ</translation>
 <translation id="7900511996284443779">ລົບເອນເນອຍ</translation>
@@ -609,6 +615,8 @@
 <translation id="3540231253392253941">ໃຊ້ບໍລິການ Google ສໍາຫັດຂໍ້ຄວາມ Push</translation>
 <translation id="2224032129673914306">ການຄົ້ນຫາ history ຕາມຄວາມໝາຍ</translation>
 <translation id="6045998903985162478">ຈັດດັດຊະນີໜ້າເວັບທີ່ທ່ານໄດ້ເຂົ້າເບິ່ງ ເພື່ອໃຫ້ທ່ານສາມາດຄົ້ນຫາມັນໄດ້ຢ່າງງ່າຍດາຍໃນ history, ແຖບທີ່ເປີດຢູ່ ແລະ Leo.</translation>
+<translation id="3962946446120925966">ການຮັບຮູ້ສຽງເວົ້າຢູ່ໃນອຸປະກອນ</translation>
+<translation id="6408242130028978631">ດາວໂຫຼດໂມເດວການຮັບຮູ້ສຽງເວົ້າ (<ph name="DOWNLOAD_SIZE"/>) ເພື່ອໃຫ້ເວັບໄຊຕ່າງໆສາມາດປະມວນຜົນສຽງເວົ້າຢູ່ໃນອຸປະກອນນີ້ໄດ້. ປິດການຕັ້ງຄ່ານີ້ເພື່ອລຶບໂມເດວອອກ.</translation>
 <translation id="5813105074916486721">ການເກັບຮັກສາ history ໃນເຄື່ອງ</translation>
 <translation id="5671611745062206644">Brave ເກັບຮັກສາ browsing history ຂອງທ່ານໄວ້ໃນເຄື່ອງດົນເທົ່າໃດ</translation>
 <translation id="7184510058087008090">1 ວັນ</translation>
@@ -622,7 +630,7 @@
 <translation id="933652931229970927">ສົ່ງລາຍງານວິນິດໄສໂດຍອັດຕະໂນມັດ</translation>
 <translation id="8868426106596092089">ຊ່ວຍປະເສີດຄວາມເສີຍຫາຍໂຄງຄືອງຂອງ Brave ໂດຍການສົ່ງລາຍງານວິສັດຕອບນົວ່າຂອງບຣາວເມືອ Brave Browser ເປັນໜ້້ອງສາຍ ຫຼືຄ້າງ</translation>
 <translation id="4891600875049212418">ເຂົ້າເລືອກ Off-The-Record ເມື່ອໄປເທິງເວັບໄຊທ໌ທີ່ມີຄວາມອ່ອນໄຫວ</translation>
-<translation id="1022603984240541480">ສະແດງການແຈ້ງເຕືອນການປັບການຕັ້ງຄ່າຄວາມເປັນສ່ວນຕົວໃນ sites ທີ່ເຂົ້າກັນໄດ້</translation>
+<translation id="377654578483958889">ສະແດງການແຈ້ງເຕືອນການປັບການຕັ້ງຄ່າຄວາມເປັນສ່ວນຕົວໃນ sites ທີ່ເຂົ້າກັນໄດ້</translation>
 <translation id="3528176629974273019">ອະນຸຍາດໃຫ້ Brave ແນະນຳ (ແລະ ປັບ) ການຕັ້ງຄ່າຄວາມເປັນສ່ວນຕົວສະເພາະ site ໂດຍອັດຕະໂນມັດ.</translation>
 <translation id="2740687181110647855">ເຄື່ອງມືປັບແຕ່ງການຕັ້ງຄ່າຄວາມເປັນສ່ວນຕົວ</translation>
 <translation id="509873765238158442">ບລັອກ Microsoft Recall</translation>
@@ -785,8 +793,6 @@
 <translation id="811745063252080651">ແກ້ໄຂ CAPTCHA ເພື່ອຂໍ Bridge.</translation>
 <translation id="6936835573742749135">ບໍ່ສາມາດຂໍ CAPTCHA ໄດ້. ກະລຸນາລອງອີກຄັ້ງ.</translation>
 <translation id="2653659639078652383">ສົມຄວມ</translation>
-<translation id="1294350054292274934">ເພາະບໍ່ໃຫ້ເຄືອຂ່າຍ .onion ໃນຫນ້າໃຊ້ Tor</translation>
-<translation id="4745128937437681681">ບໍລິການ Onion ຈະບໍ່ສາມາດໃຊ້ງານໄດ້ນອກໜ້າຕ່າງ Tor</translation>
 <translation id="6305528566126073902">ໃຊ້ສ່ວນປະກອບ Widevine DRM (ລະບົບຈັດການສິດດິຈິຕອລ) ເພື່ອເບິ່ງວິດີໂອສະຕຣີມມິ່ງ ແລະ ເນື້ອຫາອື່ນໆທີ່ມີການປ້ອງກັນສິດໃນບຣາວເຊີ້.</translation>
 <translation id="1314131187310290315">Manifest V2 extensions</translation>
 <translation id="2488433650767270565">Manifest V2 ທີ່ອອກສຳມະພາບນີ້ຈະຖືກບັດເປັນຫນ່ວຍງານທີ່ອອກຈາກ Chrome Web Store, ແຕ່ຍັງຄົງຮອງຮັບ ໃນ Brave. ເປີດເພື່ອດາວໂຫລດແລະຕິດຕັ້ງ, ໃຊ້</translation>
@@ -808,7 +814,6 @@
 <translation id="6942354363301686374">ເລລີຍ extensions</translation>
 <translation id="702381242110464396">extensions (Wallet Solana default)</translation>
 <translation id="4718664830805652430">Default base currency</translation>
-<translation id="7992507032049865603">ສະກຸນເງິນດິຈິຕອນພື້ນຖານເລີ່ມຕົ້ນ</translation>
 <translation id="3044369626313583722">ສະແດງປຸ່ມ Brave Wallet</translation>
 <translation id="7568430944629653319">ເປິດໃຊ້ງານການຄົ້ນຫາ NFT</translation>
 <translation id="970496996377628529">ເພີ່ມອັດຕະໂນມັດ NFT ທີ່ທ່ານເປັນເຈົ້າຂອງລົງຄືນ Wallet ຜ່ານ API ຂອງທ່ານທີ່ສາມ.</translation>
@@ -1013,4 +1018,9 @@
 <translation id="6578040791557152233">ອັບໂຫຼດຮູບພາບ profile ແບບກໍານົດເອງ</translation>
 <translation id="9222124079546967592">ລຶບຮູບພາບ profile ແບບກໍານົດເອງ</translation>
 <translation id="6058660912941570282">Brave ບໍ່ສາມາດໃຊ້ໄຟລ໌ນີ້ໄດ້. ເລືອກຮູບພາບອື່ນ ແລ້ວລອງໃໝ່ອີກຄັ້ງ.</translation>
+<translation id="378611282717571199">ຜົນລັບທີ່ກົງທີ່ສຸດສຳລັບ "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4785998536350006000">ກຳລັງຊອກຫາ "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4445964943162061557">ນີ້ແມ່ນຄຸນສົມບັດທົດລອງ ແລະ ອາດຈະບໍ່ຖືກຕ້ອງສະເໝີໄປ.</translation>
+<translation id="1755255740225670707">ຜົນລັບທີ່ກົງທີ່ສຸດ</translation>
+<translation id="8445477278091207244">ຜົນລັບທີ່ກົງທີ່ສຸດ</translation>
 </translationbundle>

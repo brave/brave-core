@@ -9,7 +9,6 @@
 
 #include "brave/third_party/blink/renderer/bindings/core/webgl/webgl_farbled_extension_handler.h"
 #include "brave/third_party/blink/renderer/core/farbling/brave_session_cache.h"
-#include "third_party/blink/public/common/features.h"
 #include "third_party/blink/renderer/bindings/modules/v8/webgl_any.h"
 #include "third_party/blink/renderer/core/dom/document.h"
 #include "third_party/blink/renderer/core/frame/local_dom_window.h"
@@ -57,10 +56,7 @@ blink::ScriptValue GetWebGLDebugInfoValue(
     case BraveFarblingLevel::OFF:
       return original_script_value;
     case BraveFarblingLevel::BALANCED:
-      return base::FeatureList::IsEnabled(
-                 blink::features::kWebGLBalancedFingerprintingProtection)
-                 ? blink::WebGLAny(script_state, blink::String("Brave"))
-                 : original_script_value;
+      return blink::WebGLAny(script_state, blink::String("Brave"));
     case BraveFarblingLevel::MAXIMUM:
       return blink::WebGLAny(
           script_state,
@@ -173,10 +169,8 @@ WebGLRenderingContextBase::getSupportedExtensions() {
                    BraveFarblingLevel::OFF)
              : BraveFarblingLevel::OFF;
 
-  // Balanced case + feature flag: Farble the extension set.
-  if (level == BraveFarblingLevel::BALANCED &&
-      base::FeatureList::IsEnabled(
-          features::kWebGLBalancedFingerprintingProtection)) {
+  // Balanced case: Farble the extension set.
+  if (level == BraveFarblingLevel::BALANCED) {
     WebGLFarbledExtensionHandler* handler = CreateOrGetFarblingExtensionHandler(
         Host()->GetTopExecutionContext(), IsWebGL2());
     real_extensions.value().push_back(handler->GetExtensionName());
@@ -218,9 +212,7 @@ ScriptObject WebGLRenderingContextBase::getExtension(ScriptState* script_state,
   }
 
   // Special case if the |name| was farbled.
-  if (level == BraveFarblingLevel::BALANCED &&
-      base::FeatureList::IsEnabled(
-          features::kWebGLBalancedFingerprintingProtection)) {
+  if (level == BraveFarblingLevel::BALANCED) {
     WebGLFarbledExtensionHandler* handler = CreateOrGetFarblingExtensionHandler(
         Host()->GetTopExecutionContext(), IsWebGL2());
     // Client is asking for the farbled script value. EqualIgnoringAsciiCase to

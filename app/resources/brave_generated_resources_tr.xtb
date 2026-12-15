@@ -51,6 +51,7 @@
 .
 Veya şu adresten daha sonra değiştirin: <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Widevine hakkında daha fazla bilgi edinin</translation>
+<translation id="3318169548229684688">Bu cihazda konuşmayı işlemek için bir konuşma tanıma modeli (<ph name="DOWNLOAD_SIZE"/>) indirme</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> sizden şunu istiyor:</translation>
 <translation id="3218385319396786393">Bu sayfada otomatik oynatma engellenmiş</translation>
 <translation id="4988333904713528597"><ph name="HOST"/> her zaman otomatik oynatmaya izin ver</translation>
@@ -91,6 +92,9 @@ Veya şu adresten daha sonra değiştirin: <ph name="SETTINGS_EXTENIONS_LINK"/>.
 <translation id="2638041073279639246">Bağlantıyı Tor ile birlikte gizli pencerede aç</translation>
 <translation id="3425600262621021599">Bağlantıyı Brave’in Tor ile birlikte gizli penceresinde aç</translation>
 <translation id="474217410105706308">Sekmenin Sesini Kapat</translation>
+<translation id="9157697743260533322">Tüm kullanıcılar için otomatik güncellemeler ayarlanamadı (ön kontrol başlatma hatası: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">Tüm kullanıcılar için otomatik güncellemeler ayarlanamadı (ön kontrol yürütme hatası: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">Hata ayrıntıları:</translation>
 <translation id="2804710924397009224">Brave Ödülleri Simgesini Gizle</translation>
 <translation id="5029193871181468990">Brave Ödülleri simgesini gizle</translation>
 <translation id="2808103541110899519">Brave Cüzdanı Simgesini gizle</translation>
@@ -416,6 +420,8 @@ Veya şu adresten daha sonra değiştirin: <ph name="SETTINGS_EXTENIONS_LINK"/>.
 <translation id="3718176486689879621">Konteynerler, çerezler, önbellek ve site depolaması gibi tarama verilerinizi ayrı bağlamlarda izole eden renk kodlu tarayıcı sekmeleridir. <ph name="BEGIN_LINK"/>Daha fazla bilgi<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">Konteynerleri Etkinleştir</translation>
 <translation id="4858772568604670131">Konteynerler için her zaman mini simge kullan</translation>
+<translation id="2150010384574112029">Yeni sekmeleri şurada aç:</translation>
+<translation id="6240821072888636753">Her seferinde sor</translation>
 <translation id="7773735778926921278">Yeni konteyner ekle</translation>
 <translation id="8900907990448657776">Konteyneri düzenle</translation>
 <translation id="7900511996284443779">Konteyneri sil</translation>
@@ -611,6 +617,8 @@ Veya şu adresten daha sonra değiştirin: <ph name="SETTINGS_EXTENIONS_LINK"/>.
 <translation id="3540231253392253941">Anında mesajlaşma için Google hizmetlerini kullanın</translation>
 <translation id="2224032129673914306">Anlamsal geçmiş araması</translation>
 <translation id="6045998903985162478">Ziyaret ettiğiniz sayfaları dizine ekleyin; böylece bunları geçmişte, açık sekmelerde ve Leo'da kolayca bulabilirsiniz.</translation>
+<translation id="3962946446120925966">Cihaz üzerinde konuşma tanıma</translation>
+<translation id="6408242130028978631">Sitelerin konuşmayı bu cihazda işleyebilmesi için bir konuşma tanıma modeli (<ph name="DOWNLOAD_SIZE"/>) indirin. Modeli kaldırmak için bunu kapatın.</translation>
 <translation id="5813105074916486721">Yerel geçmiş saklama</translation>
 <translation id="5671611745062206644">Brave'in tarama geçmişinizi yerel olarak ne kadar süre sakladığı</translation>
 <translation id="7184510058087008090">1 gün</translation>
@@ -624,7 +632,7 @@ Veya şu adresten daha sonra değiştirin: <ph name="SETTINGS_EXTENIONS_LINK"/>.
 <translation id="933652931229970927">Tanı raporlarını otomatik olarak gönder</translation>
 <translation id="8868426106596092089">Brave Tarayıcı çöktüğünde veya donduğunda tanı raporlarını otomatik olarak göndererek, Brave'in ürün stabilitesini iyileştirmeye yardımcı olun</translation>
 <translation id="4891600875049212418">Hassas siteleri ziyaret ederken Kayıt Dışına çık</translation>
-<translation id="1022603984240541480">Uyumlu sitelerde Gizlilik ayarları ince ayar bildirimini göster</translation>
+<translation id="377654578483958889">Uyumlu sitelerde gizlilik ayarları ince ayar bildirimini göster</translation>
 <translation id="3528176629974273019">Brave'in siteye özel gizlilik ayarlarını otomatik olarak önermesine (ve ayarlamasına) izin verir.</translation>
 <translation id="2740687181110647855">Gizlilik Ayarları İnce Ayar Aracı</translation>
 <translation id="509873765238158442">Microsoft Recall'u Engelle</translation>
@@ -792,8 +800,6 @@ Veya şu adresten daha sonra değiştirin: <ph name="SETTINGS_EXTENIONS_LINK"/>.
 <translation id="811745063252080651">Bir köprü istemek için CAPTCHA'yı çözün.</translation>
 <translation id="6936835573742749135">CAPTCHA isteğinde bulunulamıyor. Daha sonra tekrar deneyin.</translation>
 <translation id="2653659639078652383">Gönder</translation>
-<translation id="1294350054292274934">.onion adreslerini yalnızca Tor pencerelerinde çözümle</translation>
-<translation id="4745128937437681681">Onion hizmetleri Tor pencerelerinin dışında kullanılamayacak</translation>
 <translation id="6305528566126073902">Tarayıcıda korumalı video akışı ve diğer içerikleri görmek için dijital hak yönetim (DRM) bileşeni Widevine'ı kullan</translation>
 <translation id="1314131187310290315">Manifest V2 uzantıları</translation>
 <translation id="2488433650767270565">Aşağıdaki Manifest V2 uzantıları Chrome Web Mağazasından kaldırılacak fakat Brave'de desteklenmeye devam edecektir. İndirmek ve kurmak için veya kurulumu kaldırmak için açın/kapatın.</translation>
@@ -815,7 +821,6 @@ Veya şu adresten daha sonra değiştirin: <ph name="SETTINGS_EXTENIONS_LINK"/>.
 <translation id="6942354363301686374">Uzantılar (geri çekilme yok)</translation>
 <translation id="702381242110464396">Uzantılar (Brave Cüzdanı geri çekilmesi)</translation>
 <translation id="4718664830805652430">Varsayılan temel para birimi</translation>
-<translation id="7992507032049865603">Varsayılan temel kripto para</translation>
 <translation id="3044369626313583722">Brave Cüzdanı butonunu göster</translation>
 <translation id="7568430944629653319">NFT keşfini etkinleştir</translation>
 <translation id="970496996377628529">Üçüncü taraf API'leri kullanarak otomatik olarak sahip olduğunuz NFT'leri Cüzdanınıza ekleyin.</translation>
@@ -1020,4 +1025,9 @@ Veya şu adresten daha sonra değiştirin: <ph name="SETTINGS_EXTENIONS_LINK"/>.
 <translation id="6578040791557152233">Özel bir profil resmi yükle</translation>
 <translation id="9222124079546967592">Özel profil resmini kaldır</translation>
 <translation id="6058660912941570282">Brave bu dosyayı kullanamıyor. Başka bir resim seçip tekrar deneyin.</translation>
+<translation id="378611282717571199">"<ph name="SEARCH_QUERY"/>" için en iyi eşleşmeler</translation>
+<translation id="4785998536350006000">"<ph name="SEARCH_QUERY"/>" aranıyor</translation>
+<translation id="4445964943162061557">Bu deneysel bir özelliktir ve her zaman doğru sonuç vermeyebilir.</translation>
+<translation id="1755255740225670707">en iyi eşleşme</translation>
+<translation id="8445477278091207244">en iyi eşleşmeler</translation>
 </translationbundle>

@@ -14,7 +14,7 @@
 #include "base/task/sequenced_task_runner.h"
 #include "base/task/thread_pool.h"
 #include "brave/components/brave_origin/brave_origin_policy_manager.h"
-#include "brave/components/brave_shields/content/browser/ad_block_service.h"
+#include "brave/components/brave_shields/core/browser/ad_block_service.h"
 #include "brave/components/brave_vpn/common/buildflags/buildflags.h"
 #include "brave/components/tor/buildflags/buildflags.h"
 
@@ -158,6 +158,11 @@ brave_ads::ResourceComponent* TestingBraveBrowserProcess::resource_component() {
 
 ntp_background_images::NTPBackgroundImagesService*
 TestingBraveBrowserProcess::ntp_background_images_service() {
+  return nullptr;
+}
+
+sponsored_content::SponsoredContentService*
+TestingBraveBrowserProcess::sponsored_content_service() {
   return nullptr;
 }
 

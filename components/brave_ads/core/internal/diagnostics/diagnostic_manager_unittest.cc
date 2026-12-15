@@ -21,6 +21,7 @@
 #include "brave/components/brave_ads/core/internal/diagnostics/entries/last_unidle_time_diagnostic_entry_util.h"
 #include "brave/components/brave_ads/core/internal/settings/test/settings_test_util.h"
 #include "brave/components/brave_ads/core/public/ads_callback.h"
+#include "testing/gmock/include/gmock/gmock.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
 
 // pnpm test brave_unit_tests --filter=BraveAds.*
@@ -114,7 +115,7 @@ TEST_F(BraveAdsDiagnosticManagerTest, GetDiagnostics) {
             "storageEntries": [
               {
                 "name": "Schema version",
-                "value": "61"
+                "value": "65"
               },
               {
                 "name": "Last migration failure reason",
@@ -144,6 +145,10 @@ TEST_F(BraveAdsDiagnosticManagerTest, GetDiagnostics) {
               },
               {
                 "name": "Anti targeting resource",
+                "value": "Not loaded"
+              },
+              {
+                "name": "Order extraction patterns resource",
                 "value": "Not loaded"
               }
             ],
@@ -206,26 +211,25 @@ TEST_F(BraveAdsDiagnosticManagerTest,
   test::DisableNotificationAds();
 
   // Act
-  base::test::TestFuture<std::optional<base::DictValue>> future;
-  DiagnosticManager::GetInstance().GetDiagnostics(future.GetCallback());
-  const std::optional<base::DictValue>& diagnostics = future.Get();
+  base::test::TestFuture<std::optional<base::DictValue>> test_future;
+  DiagnosticManager::GetInstance().GetDiagnostics(test_future.GetCallback());
+  const std::optional<base::DictValue>& diagnostics = test_future.Get();
   ASSERT_TRUE(diagnostics);
 
   const base::ListValue* const permission_rules_entries =
       diagnostics->FindList("permissionRulesEntries");
   ASSERT_TRUE(permission_rules_entries);
 
-  bool found_catalog_permission_entry = false;
-  for (const base::Value& entry : *permission_rules_entries) {
-    const std::string* const name = entry.GetDict().FindString("name");
-    if (name && *name == "Catalog permission") {
-      found_catalog_permission_entry = true;
-
-      // Assert
-      EXPECT_EQ("true", *entry.GetDict().FindString("value"));
-    }
-  }
-  ASSERT_TRUE(found_catalog_permission_entry);
+  // Assert
+  EXPECT_THAT(
+      *permission_rules_entries,
+      ::testing::Contains(base::test::DictionaryHasValue(
+                              "name", base::Value("Catalog permission")))
+          .Times(1));
+  EXPECT_THAT(
+      *permission_rules_entries,
+      ::testing::Contains(base::test::IsJson(
+          R"JSON({"name": "Catalog permission", "value": "true"})JSON")));
 }
 
 TEST_F(BraveAdsDiagnosticManagerTest, GetConditionMatchers) {

@@ -1,0 +1,29 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description:
+      Omit the channel suffix from the changelog doc directory on stable.
+    add_before_line:
+      line: 'gzlog_dir.mkdir(parents=True, exist_ok=True)'
+      code: |2-
+            if config.channel == "stable":
+                gzlog_dir = (config.staging_dir / f"usr/share/doc/{config.info_vars['PACKAGE']}")
+
+  - description: Add `package_and_channel` field to `InstallerConfig`.
+    add_after_line:
+      line: 'include_setuid_sandbox: bool = True'
+      code: '    package_and_channel: str = ""'
+
+  - description: Use Brave's channel icon suffixes for Brave brandings.
+    add_after_line:
+      line: 'icon_suffix = "_canary"'
+      code:
+        '        icon_suffix = {"beta": "_beta", "dev": "_dev", "nightly":
+        "_nightly", "unstable": "_dev"}.get(self.channel, "") if self.branding
+        in ("brave", "brave_origin") else ""'
+
+  - description: Load the Brave chromium_src override.
+    inline_chromium_src_override: {}

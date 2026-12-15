@@ -20,29 +20,29 @@ namespace brave_tabs {
 
 void RegisterBraveProfilePrefs(PrefRegistrySimple* registry) {
   registry->RegisterIntegerPref(kTabHoverMode, TabHoverMode::CARD);
-  registry->RegisterBooleanPref(kVerticalTabsEnabled, false);
-  registry->RegisterBooleanPref(kVerticalTabsCollapsed, false);
-  registry->RegisterBooleanPref(kVerticalTabsExpandedStatePerWindow, false);
+#if !BUILDFLAG(IS_ANDROID)
 #if BUILDFLAG(IS_WIN)
   // On Windows, we show window title by default
   // https://github.com/brave/brave-browser/issues/30027
-  registry->RegisterBooleanPref(kVerticalTabsShowTitleOnWindow, true);
+  registry->RegisterBooleanPref(prefs::kVerticalTabsShowTitleOnWindow, true);
 #else
-  registry->RegisterBooleanPref(kVerticalTabsShowTitleOnWindow, false);
+  registry->RegisterBooleanPref(prefs::kVerticalTabsShowTitleOnWindow, false);
 #endif
 
-#if !BUILDFLAG(IS_ANDROID)
   if (base::FeatureList::IsEnabled(tabs::kBraveVerticalTabHideCompletely)) {
-    registry->RegisterBooleanPref(kVerticalTabsHideCompletelyWhenCollapsed,
-                                  false);
+    registry->RegisterBooleanPref(
+        prefs::kVerticalTabsHideCompletelyWhenCollapsed, false);
   }
-  registry->RegisterBooleanPref(kVerticalTabsOnRight, false);
+  registry->RegisterBooleanPref(prefs::kVerticalTabsCollapsed, false);
+  registry->RegisterBooleanPref(prefs::kVerticalTabsExpandedStatePerWindow,
+                                false);
+  registry->RegisterBooleanPref(prefs::kVerticalTabsOnRight, false);
+  registry->RegisterBooleanPref(prefs::kVerticalTabsShowToggleButton, true);
+  registry->RegisterBooleanPref(prefs::kVerticalTabsShowScrollbar, false);
+  registry->RegisterBooleanPref(prefs::kVerticalTabsFloatingEnabled, true);
+  registry->RegisterIntegerPref(prefs::kVerticalTabsExpandedWidth, 220);
 #endif
 
-  registry->RegisterBooleanPref(kVerticalTabsFloatingEnabled, true);
-  registry->RegisterBooleanPref(kVerticalTabsShowToggleButton, true);
-  registry->RegisterIntegerPref(kVerticalTabsExpandedWidth, 220);
-  registry->RegisterBooleanPref(kVerticalTabsShowScrollbar, false);
   registry->RegisterBooleanPref(kShowHorizontalTabScrollButtons, false);
 
   registry->RegisterBooleanPref(kSharedPinnedTab, false);
@@ -60,18 +60,31 @@ void RegisterBraveProfilePrefs(PrefRegistrySimple* registry) {
 }
 
 void MigrateBraveProfilePrefs(PrefService* prefs) {
-  if (auto* pref = prefs->FindPreference(kVerticalTabsShowScrollbar);
-      pref && pref->IsDefaultValue() &&
-      base::FeatureList::IsEnabled(tabs::kBraveVerticalTabScrollBar)) {
-    prefs->SetBoolean(kVerticalTabsShowScrollbar, true);
-  }
-
   // Added 10/2026.
   if (auto* pref = prefs->FindPreference(kMRUCyclingEnabled);
       pref && !pref->IsDefaultValue()) {
     prefs->SetBoolean(prefs::kCtrlTabMru, pref->GetValue()->GetBool());
     prefs->ClearPref(kMRUCyclingEnabled);
   }
+
+#if !BUILDFLAG(IS_ANDROID)
+  if (auto* pref = prefs->FindPreference(prefs::kVerticalTabsShowScrollbar);
+      pref && pref->IsDefaultValue() &&
+      base::FeatureList::IsEnabled(tabs::kBraveVerticalTabScrollBar)) {
+    prefs->SetBoolean(prefs::kVerticalTabsShowScrollbar, true);
+  }
+
+  // When upstream vertical tabs are forced, move Brave's vertical tabs pref to
+  // upstream's one and clear it.
+  if (tabs::IsUpstreamVerticalTabsForceEnabled()) {
+    if (auto* pref = prefs->FindPreference(prefs::kBraveVerticalTabsEnabled);
+        pref && !pref->IsDefaultValue()) {
+      prefs->SetBoolean(prefs::kVerticalTabsEnabled,
+                        pref->GetValue()->GetBool());
+      prefs->ClearPref(prefs::kBraveVerticalTabsEnabled);
+    }
+  }
+#endif  // !BUILDFLAG(IS_ANDROID)
 }
 
 #if !BUILDFLAG(IS_ANDROID)

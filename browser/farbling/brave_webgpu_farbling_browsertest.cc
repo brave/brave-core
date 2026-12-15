@@ -21,7 +21,6 @@
 #include "gpu/config/gpu_switches.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
-#include "third_party/blink/public/common/features.h"
 #include "url/gurl.h"
 
 using brave_shields::ControlType;
@@ -135,33 +134,7 @@ class BraveWebGPUDeveloperFeaturesTest : public BraveWebGPUFarblingBrowserTest {
   }
 };
 
-// Parameterized over whether kWebGLBalancedFingerprintingProtection is enabled,
-// which controls whether BALANCED farbling level scrubs WebGPU adapter info.
-class BraveWebGPUAdapterInfoTest : public BraveWebGPUFarblingBrowserTest,
-                                   public testing::WithParamInterface<bool> {
- public:
-  BraveWebGPUAdapterInfoTest() {
-    if (GetParam()) {
-      gpu_feature_list_.InitWithFeatures(
-          {blink::features::kWebGLBalancedFingerprintingProtection}, {});
-    } else {
-      gpu_feature_list_.InitWithFeatures(
-          {}, {blink::features::kWebGLBalancedFingerprintingProtection});
-    }
-  }
-
- private:
-  base::test::ScopedFeatureList gpu_feature_list_;
-};
-
-INSTANTIATE_TEST_SUITE_P(
-    /* no prefix */,
-    BraveWebGPUAdapterInfoTest,
-    testing::Bool(),
-    [](const testing::TestParamInfo<bool>& info) {
-      return info.param ? "WebGLBalancedFingerprintingProtection_Enabled"
-                        : "WebGLBalancedFingerprintingProtection_Disabled";
-    });
+using BraveWebGPUAdapterInfoTest = BraveWebGPUFarblingBrowserTest;
 
 // Windows doesn't seem to have the WebGPU adapter support.
 #if BUILDFLAG(IS_WIN)
@@ -171,78 +144,48 @@ INSTANTIATE_TEST_SUITE_P(
 #endif
 
 // Tests that navigator.gpu.requestAdapter() → adapter.info fields (vendor,
-// architecture, device) are emptied under BALANCED (feature on) and MAXIMUM
-// farbling, and are returned as-is under OFF and BALANCED (feature off).
-IN_PROC_BROWSER_TEST_P(BraveWebGPUAdapterInfoTest,
+// architecture, device) are emptied under BALANCED and MAXIMUM farbling.
+IN_PROC_BROWSER_TEST_F(BraveWebGPUAdapterInfoTest,
                        NON_WIN_TEST(FarbleAdapterInfo)) {
   const std::string domain = "a.com";
   const GURL url = https_server_.GetURL(domain, "/adapter-info.html");
 
-  // Farbling level: off — collect the real adapter info as a baseline.
-  AllowFingerprinting(domain);
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
-  const std::string actual_off =
-      EvalJs(contents(), kGPUAdapterInfoScript).ExtractString();
-
   // Farbling level: maximum (BlockFingerprinting → BraveFarblingLevel::MAXIMUM)
-  // All three adapter info fields must be empty regardless of the feature flag.
+  // All three adapter info fields must be empty.
   BlockFingerprinting(domain);
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
   EXPECT_EQ(EvalJs(contents(), kGPUAdapterInfoScript).ExtractString(),
             kEmptyAdapterInfo);
 
   // Farbling level: balanced (SetFingerprintingDefault →
-  // BraveFarblingLevel::BALANCED). Behaviour depends on the feature flag.
+  // BraveFarblingLevel::BALANCED). All three fields must be empty.
   SetFingerprintingDefault(domain);
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
-  const std::string actual_balanced =
-      EvalJs(contents(), kGPUAdapterInfoScript).ExtractString();
-
-  if (GetParam()) {
-    // kWebGLBalancedFingerprintingProtection enabled: fields must be empty.
-    EXPECT_EQ(actual_balanced, kEmptyAdapterInfo);
-  } else {
-    // kWebGLBalancedFingerprintingProtection disabled: fields must be real.
-    EXPECT_EQ(actual_balanced, actual_off);
-  }
+  EXPECT_EQ(EvalJs(contents(), kGPUAdapterInfoScript).ExtractString(),
+            kEmptyAdapterInfo);
 }
 
 // Tests that after adapter.requestDevice() the device.adapterInfo fields
-// (vendor, architecture, device) are emptied under BALANCED (feature on) and
-// MAXIMUM farbling, and are returned as-is under OFF and BALANCED (feature
-// off).
-IN_PROC_BROWSER_TEST_P(BraveWebGPUAdapterInfoTest,
+// (vendor, architecture, device) are emptied under BALANCED and MAXIMUM
+// farbling.
+IN_PROC_BROWSER_TEST_F(BraveWebGPUAdapterInfoTest,
                        NON_WIN_TEST(FarbleDeviceAdapterInfo)) {
   const std::string domain = "a.com";
   const GURL url = https_server_.GetURL(domain, "/device-adapter-info.html");
 
-  // Farbling level: off — collect the real adapter info as a baseline.
-  AllowFingerprinting(domain);
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
-  const std::string actual_off =
-      EvalJs(contents(), kGPUAdapterInfoScript).ExtractString();
-
   // Farbling level: maximum (BlockFingerprinting → BraveFarblingLevel::MAXIMUM)
-  // All three adapter info fields must be empty regardless of the feature flag.
+  // All three adapter info fields must be empty.
   BlockFingerprinting(domain);
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
   EXPECT_EQ(EvalJs(contents(), kGPUAdapterInfoScript).ExtractString(),
             kEmptyAdapterInfo);
 
   // Farbling level: balanced (SetFingerprintingDefault →
-  // BraveFarblingLevel::BALANCED). Behaviour depends on the feature flag.
+  // BraveFarblingLevel::BALANCED). All three fields must be empty.
   SetFingerprintingDefault(domain);
   ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
-  const std::string actual_balanced =
-      EvalJs(contents(), kGPUAdapterInfoScript).ExtractString();
-
-  if (GetParam()) {
-    // kWebGLBalancedFingerprintingProtection enabled: fields must be empty.
-    EXPECT_EQ(actual_balanced, kEmptyAdapterInfo);
-  } else {
-    // kWebGLBalancedFingerprintingProtection disabled: fields must be real.
-    EXPECT_EQ(actual_balanced, actual_off);
-  }
+  EXPECT_EQ(EvalJs(contents(), kGPUAdapterInfoScript).ExtractString(),
+            kEmptyAdapterInfo);
 }
 
 // Tests that adapter.info fields (vendor, architecture, device) are NOT

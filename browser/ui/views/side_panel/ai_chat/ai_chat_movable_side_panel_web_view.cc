@@ -10,11 +10,13 @@
 
 #include "base/check.h"
 #include "base/functional/callback.h"
-#include "brave/browser/ui/views/side_panel/ai_chat/ai_chat_side_panel_link_opener.h"
 #include "brave/browser/ui/views/side_panel/ai_chat/ai_chat_side_panel_tab_transfer_bridge.h"
+#include "brave/browser/ui/views/side_panel/side_panel_link_opener.h"
 #include "brave/components/ai_chat/core/common/ai_chat_urls.h"
+#include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/constants/webui_url_constants.h"
 #include "chrome/browser/file_select_helper.h"
+#include "chrome/browser/media/webrtc/media_capture_devices_dispatcher.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/side_panel/side_panel_entry_id.h"
@@ -31,13 +33,14 @@
 #include "content/public/common/referrer.h"
 #include "extensions/buildflags/buildflags.h"
 #include "ui/base/metadata/metadata_impl_macros.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/base/page_transition_types.h"
-#include "ui/base/window_open_disposition.h"
 #include "ui/compositor/layer.h"
 #include "url/gurl.h"
 
 #if BUILDFLAG(ENABLE_EXTENSIONS_CORE)
 #include "extensions/browser/view_type_utils.h"
+#include "extensions/common/mojom/view_type.mojom.h"
 #endif
 
 namespace {
@@ -191,7 +194,7 @@ content::WebContents* AIChatMovableSidePanelWebView::AddNewContents(
     content::WebContents* source,
     std::unique_ptr<content::WebContents> new_contents,
     const GURL& target_url,
-    WindowOpenDisposition disposition,
+    ui::mojom::WindowOpenDisposition disposition,
     const blink::mojom::WindowFeatures& window_features,
     bool user_gesture,
     bool* was_blocked) {
@@ -206,9 +209,12 @@ content::WebContents* AIChatMovableSidePanelWebView::AddNewContents(
     return nullptr;
   }
 
-  return ai_chat::OpenSidePanelLinkContents(browser, std::move(new_contents),
-                                            target_url, window_features,
-                                            user_gesture);
+  return brave::OpenSidePanelLinkContents(
+      browser, std::move(new_contents), target_url, window_features,
+      user_gesture,
+      ai_chat::features::IsAIChatGlobalSidePanelEverywhereEnabled()
+          ? brave::SidePanelLinkTarget::kActiveTab
+          : brave::SidePanelLinkTarget::kNewForegroundTab);
 }
 
 void AIChatMovableSidePanelWebView::DidOpenRequestedURL(
@@ -216,12 +222,12 @@ void AIChatMovableSidePanelWebView::DidOpenRequestedURL(
     content::RenderFrameHost* source_render_frame_host,
     const GURL& url,
     const content::Referrer& referrer,
-    WindowOpenDisposition disposition,
+    ui::mojom::WindowOpenDisposition disposition,
     ui::PageTransition transition,
     bool started_from_context_menu,
     bool renderer_initiated) {
-  ai_chat::RecordSidePanelLinkOpener(new_contents, source_render_frame_host,
-                                     referrer);
+  brave::RecordSidePanelLinkOpener(new_contents, source_render_frame_host,
+                                   referrer);
 }
 
 content::WebContents* AIChatMovableSidePanelWebView::OpenURLFromTab(
@@ -231,10 +237,12 @@ content::WebContents* AIChatMovableSidePanelWebView::OpenURLFromTab(
         navigation_handle_callback) {
   BrowserWindowInterface* browser = webui::GetBrowserWindowInterface(source);
   if (browser &&
-      (params.disposition == WindowOpenDisposition::kNewForegroundTab ||
-       params.disposition == WindowOpenDisposition::kNewBackgroundTab ||
-       params.disposition == WindowOpenDisposition::kNewWindow ||
-       params.disposition == WindowOpenDisposition::kOffTheRecord)) {
+      (params.disposition ==
+           ui::mojom::WindowOpenDisposition::kNewForegroundTab ||
+       params.disposition ==
+           ui::mojom::WindowOpenDisposition::kNewBackgroundTab ||
+       params.disposition == ui::mojom::WindowOpenDisposition::kNewWindow ||
+       params.disposition == ui::mojom::WindowOpenDisposition::kOffTheRecord)) {
     return browser->OpenURL(params, std::move(navigation_handle_callback));
   }
   return nullptr;
@@ -246,6 +254,14 @@ void AIChatMovableSidePanelWebView::RunFileChooser(
     const blink::mojom::FileChooserParams& params) {
   FileSelectHelper::RunFileChooser(render_frame_host, std::move(listener),
                                    params);
+}
+
+void AIChatMovableSidePanelWebView::RequestMediaAccessPermission(
+    content::WebContents* web_contents,
+    const content::MediaStreamRequest& request,
+    content::MediaResponseCallback callback) {
+  MediaCaptureDevicesDispatcher::GetInstance()->ProcessMediaAccessRequest(
+      web_contents, request, std::move(callback), /*extension=*/nullptr);
 }
 
 bool AIChatMovableSidePanelWebView::HandleKeyboardEvent(

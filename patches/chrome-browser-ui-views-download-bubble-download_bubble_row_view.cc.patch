@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/download/bubble/download_bubble_row_view.cc b/chrome/browser/ui/views/download/bubble/download_bubble_row_view.cc
-index 877765717be2283831e309fcf32e23424c867014..5f4d72aa4ecb6ebbb9839f1c7c08d64b030d1f77 100644
+index 288a747807d9f41a963743a34a14d4fa42349247..cbed3f2aa4d86b99bb65a6b5d9402493d34a9926 100644
 --- a/chrome/browser/ui/views/download/bubble/download_bubble_row_view.cc
 +++ b/chrome/browser/ui/views/download/bubble/download_bubble_row_view.cc
 @@ -451,6 +451,7 @@ DownloadBubbleRowView::DownloadBubbleRowView(

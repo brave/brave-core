@@ -1,9 +1,9 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="ca">
-<translation id="1003222766972176318">Recordatori: oferta desada disponible</translation>
 <translation id="1008557486741366299">Ara no</translation>
 <translation id="100957008357583611">Vols utilitzar la teva ubicació?</translation>
+<translation id="4219442846556500284">A <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/> trobaràs altres maneres d'explorar l'historial de navegació del teu Compte de Brave, com ara <ph name="BEGIN_LINK_GAA"/>Historial de Gemini<ph name="END_LINK_GAA"/></translation>
 <translation id="1010200102790553230">Carrega la pàgina més tard</translation>
 <translation id="1010225406377140704">Contacta amb el remitent per demanar-li un enllaç nou</translation>
 <translation id="1011206368273183593">S'estan preparant els fitxers</translation>
@@ -11,6 +11,7 @@
 <translation id="1015730422737071372">Proporcioneu més informació</translation>
 <translation id="1016671033299705843">Afegeix el permís de conduir de manera segura</translation>
 <translation id="1019413721762100891">Desactivat</translation>
+<translation id="3898257577441589237">Aquest problema es produeix a causa d'un certificat que tu o una altra persona heu instal·lat al dispositiu. Se sap que aquest certificat s'utilitza per supervisar i interceptar xarxes, i Brave no hi confia. Tot i que hi ha casos en què és legítim dur a terme una supervisió, per exemple, en el cas d'una empresa o d'un centre educatiu, Brave vol assegurar-se que estiguis al cas d'aquesta situació, encara que no la puguis evitar. La supervisió es pot produir en qualsevol navegador o aplicació que accedeixi al web.</translation>
 <translation id="1024111578869940408">De vegades, els atacants imiten llocs web introduint canvis difícils de veure a l'adreça web.</translation>
 <translation id="102916930470544692">Clau d'accés</translation>
 <translation id="1030706264415084469"><ph name="URL"/> vol emmagatzemar una gran quantitat de dades al dispositiu de manera permanent</translation>
@@ -52,6 +53,7 @@
 <translation id="1080116354587839789">Ajusta a l'amplada</translation>
 <translation id="1081061862829655580">Safata 19</translation>
 <translation id="1082026381988252344">Desplaçar-se pel contingut de la pestanya compartida i fer-hi zoom</translation>
+<translation id="1083351079082239441">Consulta les accions clau que Gemini ha completat mentre navegava per tu</translation>
 <translation id="108859316315249327">Torna-ho a provar</translation>
 <translation id="1089439967362294234">Canvia la contrasenya</translation>
 <translation id="1090629319939036170">Menú de RV</translation>
@@ -95,7 +97,6 @@
 <translation id="1165174597379888365">Es visita una pàgina</translation>
 <translation id="7108524493226474140">{COUNT,plural, =0{Cap}=1{D'1 lloc web (continuaràs tenint la sessió iniciada al teu Compte de Brave)}other{De # llocs web (continuaràs tenint la sessió iniciada al teu Compte de Brave)}}</translation>
 <translation id="1167877250265821930">Hi ha hagut un error en baixar el paquet d'idioma en <ph name="LANGUAGE"/></translation>
-<translation id="1171306609584863516">Amb la verificació de <ph name="IDP_ORIGIN"/></translation>
 <translation id="1174644974616730562">Sobre xinès número 1</translation>
 <translation id="1174723505405632867">Vols permetre que <ph name="EMBEDDED_URL"/> utilitzi les galetes i les dades del lloc web a <ph name="TOP_LEVEL_URL"/>?
 
@@ -117,6 +118,7 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="1195558154361252544">Les notificacions de tots els llocs web estan bloquejades automàticament excepte les que permetis</translation>
 <translation id="1197088940767939838">Taronja</translation>
 <translation id="1198412233443148072"><ph name="MEMBER_FIRST_NAME"/> ha suprimit la pestanya "<ph name="WEBSITE_TITLE"/>"</translation>
+<translation id="119944043368869598">Esborra-ho tot</translation>
 <translation id="1201402288615127009">Següent</translation>
 <translation id="1201895884277373915">Més entrades d'aquest lloc</translation>
 <translation id="1204184165594298176">{0,plural, =1{S'ha bloquejat el fitxer perquè no es pugui copiar}other{S'han bloquejat <ph name="FILE_COUNT"/> fitxers perquè no es puguin copiar}}</translation>
@@ -149,7 +151,6 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="1247030632403369975">Alumini</translation>
 <translation id="1249643768796040660">Suprimeix aquesta informació</translation>
 <translation id="1253846494229886276">S'està desant la captura de pantalla</translation>
-<translation id="1253921432148366685"><ph name="TYPE_1"/>, <ph name="TYPE_2"/> (informació sincronitzada)</translation>
 <translation id="1255931290436977164">Passaport</translation>
 <translation id="1256368399071562588">&lt;p&gt;Si proveu de visitar un lloc web i no s'obre, en primer lloc mireu de resoldre el problema amb aquests passos:&lt;/p&gt;
     &lt;ol&gt;
@@ -212,6 +213,7 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="1353546633704510580">Regió seleccionada</translation>
 <translation id="1357195169723583938">Qui ha utilitzat el dispositiu recentment i quan</translation>
 <translation id="1358187717814494928">Crea un full de càlcul</translation>
+<translation id="5035989418943891979">El teu motor de cerca a Brave</translation>
 <translation id="1361528602584216624">Límit de <ph name="TRANSACTION_LIMIT"/> R$ per Pix</translation>
 <translation id="1363015776076529485">Formes de pagament disponibles per seleccionar i continuar el pagament obertes a alçada completa.</translation>
 <translation id="1363028406613469049">Fes un seguiment</translation>
@@ -236,6 +238,7 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="3057197202055415269">Els atacants del lloc web que has provat de visitar poden enganyar-te perquè instal·lis programari o perquè revelis dades com ara la contrasenya, el telèfon o números de targeta de crèdit. Brave et recomana que tornis a un lloc web segur. <ph name="BEGIN_LEARN_MORE_LINK"/>Més informació sobre aquest advertiment<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="1397342126322860141">Afegeix el document d'identitat de manera segura a Google Wallet</translation>
 <translation id="1398743098754840707">Els llocs web que afegeixis aquí no es faran servir com a referència per a les respostes, encara que la pestanya estigui oberta. Si un lloc web que afegeixes s'està utilitzant en un fil de discussió, pot tardar fins a 30 minuts perquè el fil de discussió deixi de fer-hi referència.</translation>
+<translation id="1403359480263156644">Nom del titular de la targeta actualitzat</translation>
 <translation id="1405567553485452995">Verd clar</translation>
 <translation id="1406370515365284486">Les teves formes de pagament continuaran desades</translation>
 <translation id="1406500794671479665">S'està verificant...</translation>
@@ -453,6 +456,7 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="1746531169546376413">0 graus</translation>
 <translation id="1747777564644667857">Vol</translation>
 <translation id="1748225549612934682">Escurça el text per obtenir ajuda per escriure</translation>
+<translation id="1748985883817578907"><ph name="FULL_NAME"/> - <ph name="EMAIL"/></translation>
 <translation id="1752021286346845558">Bústia de correu 8</translation>
 <translation id="1753706481035618306">Número de pàgina</translation>
 <translation id="1756026472674246267">Obre l'enllaç en una pestanya nova</translation>
@@ -537,6 +541,7 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="1913037223029790376">Utilitza el CVC per a aquesta targeta virtual</translation>
 <translation id="191374271204266022">Copia com a JSON</translation>
 <translation id="1914326953223720820">Descomprimeix el servei</translation>
+<translation id="1915335901851260370">Ara mateix no es pot desar el nom del titular de la targeta</translation>
 <translation id="1919367280705858090">Obtenir ajuda amb un missatge d'error específic</translation>
 <translation id="1919526244108283799">400 x 600 mm</translation>
 <translation id="192020519938775529">{COUNT,plural, =0{Cap}=1{1 lloc}other{# llocs}}</translation>
@@ -545,7 +550,7 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="4527827173940627753">Brave registra com utilitzes la funció, com ara les teves sol·licituds i el teu comportament quan acceptes o ignores els suggeriments</translation>
 <translation id="1932098463447129402">No abans</translation>
 <translation id="1932629105611536854">Codi postal d'entrega</translation>
-<translation id="1935353813610900265">Envia suggeriments per a la cerca a l'historial amb tecnologia d'IA</translation>
+<translation id="1935353813610900265">Envia comentaris per a la cerca a l'historial amb tecnologia d'IA</translation>
 <translation id="1935995810530254458">Copia igualment</translation>
 <translation id="1938580037092872316">Afegeix informació nova a l'adreça desada</translation>
 <translation id="1938812296371201896">No es pot desar el vídeo</translation>
@@ -554,6 +559,7 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="1940441167050915935">Suprimeix els codis de seguretat desats</translation>
 <translation id="1940937679128415504">Hi ha taules disponibles en restaurants propers aquesta nit?</translation>
 <translation id="194174710521904357">Has permès temporalment que aquest lloc web utilitzi galetes de tercers. Això implica menys protecció de navegació, però és més probable que les funcions del lloc web funcionin de la manera prevista.</translation>
+<translation id="8515152881111950319">Podries perdre l'accés al compte de la teva organització o ser víctima d'un robatori d'identitat. Brave et recomana que canviïs la contrasenya ara.</translation>
 <translation id="1946849748901605102">12 x 15 polzades</translation>
 <translation id="1947454675006758438">Grapat a la part superior dreta</translation>
 <translation id="1954847915560574887">A3x3</translation>
@@ -574,10 +580,10 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="1978555033938440688">Versió del microprogramari</translation>
 <translation id="1979156660928743046">Informació del contingut multimèdia</translation>
 <translation id="1980625250417123895">Fes una pluja d'idees amb mi</translation>
-<translation id="8152900367508796729">Les teves cerques, les millors coincidències i el contingut de les pàgines associades s'envien a Brave. Els revisors humans no utilitzaran aquestes dades per millorar la IA. La teva organització pot canviar aquestes opcions de configuració en qualsevol moment.</translation>
 <translation id="1988881251331415125">Si està ben escrit, <ph name="BEGIN_LINK"/>prova d'executar el diagnòstic de connectivitat<ph name="END_LINK"/>.</translation>
 <translation id="1991370806334788445">Prova de permetre les galetes de tercers. Això implica menys protecció de navegació, però és més probable que les funcions del lloc web funcionin de la manera prevista.</translation>
 <translation id="1992331125980284532">JIS B3</translation>
+<translation id="1996557034791506430">Vols suprimir el permís?</translation>
 <translation id="1997484222658892567"><ph name="URL"/> vol emmagatzemar una gran quantitat de dades a l'ordinador local de manera permanent</translation>
 <translation id="1997774360448418989">Paper (baix gramatge)</translation>
 <translation id="2001146170449793414">{COUNT,plural, =1{i 1 aplicació més}other{i # aplicacions més}}</translation>
@@ -610,10 +616,10 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="2048261947532620704">S'està traduint la pàgina</translation>
 <translation id="2055016614992422886">Conversa</translation>
 <translation id="2057654338925604102">Domini del transportista</translation>
+<translation id="4272901805803707638">Pots canviar el motor de cerca en qualsevol moment a la configuració de Brave. Si no veus el teu motor de cerca preferit, pots fer una cerca des del seu lloc web. Veuràs que apareix com a motor de cerca visitat recentment a la configuració de Brave i podràs establir-lo com a motor de cerca predeterminat.</translation>
 <translation id="2059166748188874810">Municipi</translation>
 <translation id="2059202684901022309">22 x 34 polzades</translation>
 <translation id="2063929825539050431">Per enviar ràpidament aquesta pàgina a un altre dispositiu, mantén premuda la barra d'adreces</translation>
-<translation id="2064691555167957331">{COUNT,plural, =1{1 suggeriment}other{# suggeriments}}</translation>
 <translation id="2066969741541525119">La teva organització ha bloquejat aquest lloc web</translation>
 <translation id="2071156619270205202">Aquesta targeta no és apta per a un número de targeta virtual.</translation>
 <translation id="2071852865256799872">La teva organització gestiona el navegador i <ph name="PROFILE_DOMAIN"/> gestiona el perfil</translation>
@@ -642,7 +648,6 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="2102134110707549001">Suggereix una contrasenya segura…</translation>
 <translation id="2102495993840063010">Aplicacions per a Android</translation>
 <translation id="2103210856015238101">Les targetes de fidelització que es poden emplenar amb un toc s'han obert a alçada completa.</translation>
-<translation id="2104739941682874393">L'emplenament automàtic millorat entén millor els formularis i pot emplenar-los automàticament més de pressa</translation>
 <translation id="2105237910269166838">Pregunta sobre aquesta pàgina</translation>
 <translation id="2107021941795971877">Suports d'impressió</translation>
 <translation id="2108755909498034140">Reinicia l'ordinador</translation>
@@ -654,6 +659,7 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="2118132148597630479">Sobre C5</translation>
 <translation id="2119505898009119320">Emès per a: <ph name="ORGANIZATION"/> [<ph name="JURISDICTION"/>]</translation>
 <translation id="2119867082804433120">Encunyació a la part inferior dreta</translation>
+<translation id="7981967357122559040">S'ha ignorat perquè la Gestió de navegadors Brave al núvol està desactivada.</translation>
 <translation id="2122214041802369259">El preu és alt</translation>
 <translation id="2122719317867821810">Aquesta política funciona correctament, però s'ha establert un valor en conflicte en un altre lloc i s'ha substituït per la política.</translation>
 <translation id="2124081665399116863">Actualitza el vehicle a Google Wallet</translation>
@@ -683,6 +689,7 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="2155260325161282517">5 x 7 polzades</translation>
 <translation id="8044375818484186220">Pots utilitzar les adreces desades en tots els productes de Brave. Això no canviarà l'adreça de la feina existent. Es desarà al teu Compte de Brave, <ph name="ACCOUNT"/>.</translation>
 <translation id="2157640075051554492">Notificacions de seguiment de preus</translation>
+<translation id="2158964559178498011">Emplenament automàtic funciona en més llocs: prem Ctrl dues vegades per cercar i emplenar informació</translation>
 <translation id="2161656808144014275">Text</translation>
 <translation id="2162435186600002085">Logotip principal de la capçalera</translation>
 <translation id="2162535140284745414">Obtén suggeriments en temps real que et poden ajudar a trobar noves maneres de navegar amb la IA.</translation>
@@ -706,13 +713,12 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="2188375229972301266">Encunyació múltiple a la part inferior</translation>
 <translation id="218940509700321686">Valors separats per comes</translation>
 <translation id="2190094353033916816">Aquesta política té diferents valors aplicats als nivells d'equip i d'usuari. La política funciona de la manera prevista.</translation>
-<translation id="219061769324072544">Crèdit,Targeta,Dèbit</translation>
 <translation id="2191980191135734720">Desbloqueja la pantalla al pas següent, normalment amb l'empremta digital. També pots <ph name="LINK_TEXT"/>.</translation>
 <translation id="2194856509914051091">Aspectes que cal tenir en compte</translation>
 <translation id="2195729137168608510">Protecció del correu electrònic</translation>
 <translation id="2198183835992354675">Número de viatger conegut</translation>
 <translation id="2198215508485017216">Hi ha hagut un error inesperat. <ph name="BEGIN_LINK"/>Més informació sobre les pujades de Drive<ph name="END_LINK"/></translation>
-<translation id="2200678913752027654">Botó No m'agrada: prem Retorn per obrir un formulari i enviar comentaris detallats sobre per què indiques que no t'agrada aquest suggeriment</translation>
+<translation id="2200678913752027654">Botó No m'agrada: prem Retorn per obrir un formulari i enviar comentaris detallats sobre per què indiques que no t'agrada aquest comentari</translation>
 <translation id="2202627062836089804">al revers de la targeta</translation>
 <translation id="2207770355672215546">Permet sempre amb qualsevol targeta</translation>
 <translation id="2208053750671792556">No has rebut el codi? <ph name="IDS_AUTOFILL_CARD_UNMASK_OTP_INPUT_DIALOG_NEW_CODE_MESSAGE"/></translation>
@@ -739,6 +745,7 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="2236949375853147973">La meva activitat</translation>
 <translation id="2239100178324503013">Envia ara</translation>
 <translation id="223921069122391343">L'oferta desada estarà disponible en tramitar la compra mitjançant l'emplenament automàtic. <ph name="BEGIN_LINK"/>Mostra els termes i condicions<ph name="END_LINK"/></translation>
+<translation id="2241152885794021133">Tanca la sessió de google.com</translation>
 <translation id="224130779555573777">Afegeix un número Redress</translation>
 <translation id="2241693394036365668">Es baixa un fitxer</translation>
 <translation id="2242389809734574253">Desa l'IBAN s'ha tancat.</translation>
@@ -790,6 +797,7 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="2318594867107319532">Darrera marca de temps de la política:</translation>
 <translation id="2321291402658100099">Gestiona la informació</translation>
 <translation id="2322254345061973671">{COUNT,plural, =1{1 finestra}other{# finestres}}</translation>
+<translation id="8100082401435090746">Emplena automàticament aquesta targeta per a les compres fetes a Brave quan s'hagi desat per utilitzar-se amb Google Pay</translation>
 <translation id="2325722389016720813">Prem les fletxes amunt i avall per navegar per les opcions de compleció automàtica. Escriu per completar automàticament.</translation>
 <translation id="2326283484705860548">Ara pots emplenar automàticament més informació de Google Wallet</translation>
 <translation id="2326747055382936979">Gestiona l'emplenament automàtic millorat</translation>
@@ -805,12 +813,14 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="2348509731468399833">S'ha aturat el seguiment dels preus.</translation>
 <translation id="2348836501965732644">Gestiona la teva informació o desactiva aquests suggeriments a Configuració</translation>
 <translation id="2350796302381711542">Voleu permetre que <ph name="HANDLER_HOSTNAME"/> obri tots els enllaços de <ph name="PROTOCOL"/> en comptes de <ph name="REPLACED_HANDLER_TITLE"/>?</translation>
+<translation id="6484547507342500969">Aquest servidor no ha pogut comprovar que sigui <ph name="DOMAIN"/> perquè utilitza un certificat de seguretat que Brave o la configuració del sistema per a l'encriptació del trànsit web no consideren de confiança. Això pot ser a causa d'una configuració incorrecta o d'un atacant que ha interceptat la teva connexió.</translation>
 <translation id="2353297238722298836">La càmera i el micròfon es poden utilitzar</translation>
 <translation id="2354001756790975382">Altres adreces d'interès</translation>
 <translation id="2355395290879513365">És possible que els atacants puguin veure les imatges que miris en aquest lloc i que les modifiquin per enganyar-te.</translation>
 <translation id="2356941001189392209">Una llista limitada d'URL de les pàgines que visites en què es produeixen esdeveniments tecnològics heretats</translation>
 <translation id="2357312461142072202">{NUM_TABS,plural, =1{Es compartirà 1 pestanya}other{Es compartiran {NUM_TABS} pestanyes}}</translation>
 <translation id="2357481397660644965">El dispositiu està gestionat per <ph name="DEVICE_MANAGER"/> i el compte està gestionat per <ph name="ACCOUNT_MANAGER"/>.</translation>
+<translation id="3873386935291974050">Consulta la resposta de la Cerca amb IA de Brave en aquesta pestanya</translation>
 <translation id="2359629602545592467">Diverses</translation>
 <translation id="2359808026110333948">Continua</translation>
 <translation id="236000571258713023">Vehicles</translation>
@@ -822,9 +832,9 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="2367025302166767427">Hi ha hagut un problema en emplenar la teva informació</translation>
 <translation id="2367567093518048410">Nivell</translation>
 <translation id="2370368710215137370">Pujada de fitxers</translation>
-<translation id="2370739752330685659">Potser més tard</translation>
 <translation id="2371084566192454134">Pestanyes i grups de pestanyes</translation>
 <translation id="237379235388498999">El vídeo s'ha desat a OneDrive</translation>
+<translation id="776356972507701422">D'acord amb una llei de la teva regió, Brave et demana que triïs un motor de cerca predeterminat. Aquests motors de cerca són populars a la teva regió i es mostren en ordre aleatori.</translation>
 <translation id="2378084239755710604">Desa la targeta tancada.</translation>
 <translation id="2380886658946992094">Legal</translation>
 <translation id="5475992123321966556">Personalitza les eines d'accessibilitat a la configuració de Brave</translation>
@@ -836,6 +846,7 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="239429038616798445">Aquest mètode d'enviament no està disponible. Prova'n un altre.</translation>
 <translation id="2396249848217231973">&amp;Desfés la supressió</translation>
 <translation id="4124760202519850347">Aquest IBAN s'ha desat al teu Compte de Brave perquè el puguis utilitzar en tots els serveis de Brave.</translation>
+<translation id="336808635693308470">Brave està provant d'editar les formes de pagament.</translation>
 <translation id="2400263725572336749">Afegeix el passaport</translation>
 <translation id="2400271059665846158">Gestiona les targetes de fidelització a Google Wallet</translation>
 <translation id="2400600116338235695">Pot demanar permís per connectar-se a ports en sèrie</translation>
@@ -853,6 +864,12 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="4819123264415400027">Aquesta targeta no s'ha pogut desar al teu Compte de Brave. S'ha desat a Brave en aquest dispositiu.</translation>
 <translation id="2438874542388153331">Encunyació quàdruple a la dreta</translation>
 <translation id="2442033148418774391">L'avís Emplenament automàtic més intel·ligent mantenint la privadesa s'ha tancat</translation>
+<translation id="8517215617486022589">Brave <ph name="BEGIN_EMPHASIS"/>no desarà<ph name="END_EMPHASIS"/>:
+          <ph name="BEGIN_LIST"/>
+            <ph name="LIST_ITEM"/>El teu historial de navegació
+            <ph name="LIST_ITEM"/>Les galetes i les dades de llocs web
+            <ph name="LIST_ITEM"/>La informació introduïda en formularis
+          <ph name="END_LIST"/></translation>
 <translation id="2448295565072560657">Perifèrics connectats a aquest dispositiu mentre tens la sessió iniciada</translation>
 <translation id="2450019289047528273">Formes de pagament i altres dades de Google Wallet</translation>
 <translation id="2451201933352935301"><ph name="URL"/> vol gestionar finestres en totes les pantalles</translation>
@@ -892,6 +909,7 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="2498091847651709837">Escaneja una targeta nova</translation>
 <translation id="2501270939904835585">Etiquetes (setinades)</translation>
 <translation id="2501278716633472235">Torna</translation>
+<translation id="250307989715832083">Afegeix una signatura</translation>
 <translation id="250346157641628208">Paper (tinta d'injecció)</translation>
 <translation id="2505063700931618106">S'ha desat la informació de la targeta</translation>
 <translation id="2505268675989099013">Protegeix el compte</translation>
@@ -912,6 +930,7 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="2530042584066815841">Bloqueig i ús del ratolí</translation>
 <translation id="2535659140340599600">{COUNT,plural, =1{i 1 més}other{i # més}}</translation>
 <translation id="2536110899380797252">Afegeix una adreça</translation>
+<translation id="2536852576044236667">Anterior fora de la visualització</translation>
 <translation id="3140033400151786080">La resta de persones que utilitzin aquest dispositiu no veuran la teva activitat, de manera que pots navegar de manera més privada. Això no afectarà la manera com recullen les dades els llocs web que visites ni els serveis que utilitzen, incloent-hi Brave. Les baixades i les adreces d'interès sí que es desaran.</translation>
 <translation id="775913688704272900">Per accedir a l'historial dels teus altres dispositius, verifica la teva identitat. Pots aturar la sincronització en qualsevol moment a la configuració. És possible que Brave personalitzi la Cerca i altres serveis en funció del teu historial.</translation>
 <translation id="2543236854123609690"><ph name="ORIGIN"/>. Per sortir de la pantalla completa, mantén premut |<ph name="ACCELERATOR"/>|.</translation>
@@ -949,8 +968,8 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="2593272815202181319">Monospace</translation>
 <translation id="2594318783181750337">Visualització web ràpida:</translation>
 <translation id="2595719060046994702">Aquest dispositiu i aquest compte no estan gestionats per una empresa ni per una altra organització.</translation>
+<translation id="6326805297893828864">Per establir una connexió segura, el rellotge ha d'estar ben ajustat, perquè els certificats que els llocs web fan servir per identificar-se només són vàlids per a períodes de temps concrets. Com que el rellotge del dispositiu no està ben ajustat, Brave no pot verificar aquests certificats.</translation>
 <translation id="2597378329261239068">Aquest document està protegit mitjançant contrasenya. Introduïu una contrasenya.</translation>
-<translation id="8100082401435090746">Emplena automàticament aquesta targeta per a les compres fetes a Brave quan s'hagi desat per utilitzar-se amb Google Pay</translation>
 <translation id="2602283642570832995">És possible que aquesta acció infringeixi les polítiques de <ph name="DOMAIN"/></translation>
 <translation id="2605979593348332811">Nom fonètic</translation>
 <translation id="2606760465469169465">Verificació automàtica</translation>
@@ -966,7 +985,6 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="2625385379895617796">El rellotge està avançat</translation>
 <translation id="262745152991669301">Pot demanar permís per connectar-se a dispositius USB</translation>
 <translation id="2627847595568876492">S'està extraient el text del PDF...</translation>
-<translation id="6484547507342500969">Aquest servidor no ha pogut comprovar que sigui <ph name="DOMAIN"/> perquè utilitza un certificat de seguretat que Brave o la configuració del sistema per a l'encriptació del trànsit web no consideren de confiança. Això pot ser a causa d'una configuració incorrecta o d'un atacant que ha interceptat la teva connexió.</translation>
 <translation id="2628224721443278970">Inicia la sessió a Microsoft OneDrive</translation>
 <translation id="2631059741268498165">El teu administrador ha localitzat aquest dispositiu mentre estava desactivat. S'ha tornat a activar i ja es pot utilitzar.</translation>
 <translation id="2634124572758952069">No s'ha trobat l'adreça IP del servidor de l'amfitrió <ph name="HOST_NAME"/>.</translation>
@@ -996,11 +1014,10 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="2679216653373462289">Utilitzar els sensors de moviment i de llum</translation>
 <translation id="2679659833697380">La teva informació es desa al dispositiu</translation>
 <translation id="2683195745483370038">S'han trobat altres resultats</translation>
-<translation id="2686919536310834199">Envia suggeriments sobre la funció Ajuda'm a escriure.</translation>
+<translation id="2686919536310834199">Envia comentaris sobre la funció Ajuda'm a escriure.</translation>
 <translation id="2687555958734450033">Mida òptima</translation>
 <translation id="2688186765492306706">500 x 760 mm</translation>
 <translation id="2688969097326701645">Sí, continua</translation>
-<translation id="2690699652723742414">30 darrers dies</translation>
 <translation id="2691385045260836588">Model</translation>
 <translation id="2691924980723297736">Advertiment de seguretat</translation>
 <translation id="8451337154958182027">Brave Enterprise Core et permet gestionar les polítiques, les aplicacions i les extensions del navegador des del núvol</translation>
@@ -1031,6 +1048,7 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="2728127805433021124">El certificat del servidor està signat mitjançant un algoritme de signatura dèbil.</translation>
 <translation id="272937284275742856">S'estan verificant les dades de pagament de manera segura...</translation>
 <translation id="2730326759066348565"><ph name="BEGIN_LINK"/>Executar el Diagnòstic de connectivitat<ph name="END_LINK"/></translation>
+<translation id="5887670611153282204">Més informació sobre el teu motor de cerca a Brave</translation>
 <translation id="2731382536835015353">44 x 68 polzades</translation>
 <translation id="2734797989819862638">No copiïs</translation>
 <translation id="2738771556149464852">No després</translation>
@@ -1046,6 +1064,7 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="277133753123645258">Mètode d'enviament</translation>
 <translation id="277499241957683684">Falta el registre del dispositiu</translation>
 <translation id="2775884851269838147">Primera pàgina d'impressió</translation>
+<translation id="3173824377856109157">Brave pot emplenar automàticament els camps difícils que l'emplenament automàtic estàndard podria ometre</translation>
 <translation id="2781692009645368755">Brave Pay</translation>
 <translation id="2781799097551205934">S'està preparant la tramitació de compra</translation>
 <translation id="2784474685437057136">B5 Extra</translation>
@@ -1059,16 +1078,19 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="2807052079800581569">Posició de la imatge a l'eix Y</translation>
 <translation id="2808278141522721006">Pots activar o desactivar Windows Hello a <ph name="SETTINGS"/></translation>
 <translation id="2820957248982571256">S'està cercant...</translation>
+<translation id="282457273878278063">Gestiona la informació de contacte</translation>
 <translation id="2824775600643448204">Barra d'adreces i de cerca</translation>
 <translation id="2826760142808435982">La connexió s'ha encriptat i autenticat mitjançant <ph name="CIPHER"/> i fa servir <ph name="KX"/> com a mecanisme d'intercanvi clau.</translation>
 <translation id="2828797285817981634">Els sensors de moviment estan permesos ara mateix</translation>
 <translation id="2835907903001172712">Informació general del navegador</translation>
+<translation id="2836653778330912701">Següent fora de la visualització</translation>
 <translation id="2837891525090413132">Pot demanar permís per bloquejar i utilitzar el teclat</translation>
 <translation id="2839032553903800133">Notificacions bloquejades</translation>
 <translation id="2839501879576190149">Aquest lloc web és fals</translation>
 <translation id="844810198869599189">El contingut de la pàgina de tramitació de la compra es comparteix amb Brave per oferir aquestes opcions. Els plans de pagament estan subjectes a la idoneïtat. Per amagar les opcions que permeten pagar més tard a Emplenament automàtic, ves a <ph name="IDS_AUTOFILL_CARD_BNPL_SELECT_PROVIDER_FOOTNOTE_HIDE_OPTION_PAYMENT_SETTINGS_LINK_TEXT"/>.</translation>
 <translation id="2843623755398178332">Vols desplaçar-te i fer zoom a la pestanya compartida?</translation>
 <translation id="2849936225196189499">Crítica</translation>
+<translation id="2850376380414956858">Tanca la sessió de tots els comptes</translation>
 <translation id="2851291081585704741">No tens connexió</translation>
 <translation id="7250620099767663516">Gestiona quina informació de Brave deses al teu Compte de Brave</translation>
 <translation id="2858134430383535011">200 x 300 mm</translation>
@@ -1085,6 +1107,7 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="2881276955470682203">Vols desar la targeta?</translation>
 <translation id="2882280148032777436">Suprimeix el número de viatger conegut</translation>
 <translation id="2882949212241984732">Plegat en finestra doble</translation>
+<translation id="5539282829066374332">El teu motor de cerca a Brave</translation>
 <translation id="2893773853358652045">Quart corró</translation>
 <translation id="2894137550885451583">Aquests són els preus en <ph name="CURRENCY"/> per al producte <ph name="PRODUCT"/></translation>
 <translation id="2895244606836384727">Recordatori: els grups de pestanyes</translation>
@@ -1100,7 +1123,9 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="2910062169995917863">S'ha esgotat el temps d'espera de la sessió</translation>
 <translation id="7165817952874613339">La configuració de Google Wallet s'aplica a la informació desada des de Brave</translation>
 <translation id="2911973620368911614">Identificador d'usuari del compte de treball</translation>
+<translation id="6373940988468425649">Normalment, al lloc web <ph name="SITE"/> es fa servir l'encriptació per protegir la vostra informació. En aquesta ocasió, quan Brave ha provat de connectar-se a <ph name="SITE"/>, el lloc web ha enviat credencials poc comunes i incorrectes. Pot ser que un atacant estigui provant de fer-se passar per <ph name="SITE"/> o que una pantalla d'inici de sessió a la xarxa Wi-Fi hagi interromput la connexió. En qualsevol cas, la vostra informació continua estant segura, perquè Brave ha aturat la connexió abans no s'intercanviés cap dada.</translation>
 <translation id="2915068235268646559">Inici del bloqueig: <ph name="CRASH_TIME"/></translation>
+<translation id="291568339791418558">Tots els dispositius</translation>
 <translation id="2916038427272391327">Tanca altres programes</translation>
 <translation id="2917630513638801879">Cian 1</translation>
 <translation id="2922350208395188000">No es pot comprovar el certificat del servidor.</translation>
@@ -1108,6 +1133,7 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="2925032407415783182">Desa l'entrada per a l'esdeveniment a Wallet</translation>
 <translation id="2039679058572892861">Botó Crea un document: activa'l per crear ràpidament un document nou de Brave</translation>
 <translation id="2925673989565098301">Mètode d'entrega</translation>
+<translation id="2927328994673424423">Fa 2 setmanes</translation>
 <translation id="2928426578619531300">Usuari afiliat</translation>
 <translation id="2929525460561903222">{SHIPPING_ADDRESS,plural, =0{<ph name="SHIPPING_ADDRESS_PREVIEW"/>}=1{<ph name="SHIPPING_ADDRESS_PREVIEW"/> i <ph name="NUMBER_OF_ADDITIONAL_ADDRESSES"/> més}other{<ph name="SHIPPING_ADDRESS_PREVIEW"/> i <ph name="NUMBER_OF_ADDITIONAL_ADDRESSES"/> més}}</translation>
 <translation id="2930531075747147366">Pestanya del teu altre dispositiu</translation>
@@ -1141,12 +1167,14 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="2977665033722899841">S'ha seleccionat <ph name="ROW_NAME"/>. <ph name="ROW_CONTENT"/></translation>
 <translation id="6172169316494799304">El CVC d'aquesta targeta s'encriptarà i es desarà al teu Compte de Brave per tramitar les compres més ràpidament</translation>
 <translation id="2985398929374701810">Introdueix una adreça vàlida</translation>
+<translation id="2985848978986605722">Utilitza les tecles de fletxa esquerra o dreta per navegar pels enllaços de les fonts.</translation>
 <translation id="2986485254770343131">S'estan desant els fitxers de la càmera</translation>
 <translation id="2987034854559945715">No hi ha cap funció que coincideixi</translation>
 <translation id="2989742184762224133">Grapat doble a la part superior</translation>
 <translation id="2991174974383378012">Comparteix informació amb llocs web</translation>
 <translation id="299122504639061328">Gestiona el motor de cerca predeterminat i la cerca de llocs web</translation>
 <translation id="2991571918955627853">En aquest moments no pots visitar la pàgina <ph name="SITE"/> perquè el lloc web fa servir HSTS. Els atacs i els errors de xarxa acostumen a ser temporals, o sigui que probablement la pàgina funcionarà més endavant.</translation>
+<translation id="288933326661929857">Verifica la teva identitat perquè Brave pugui emplenar la informació de pagament.</translation>
 <translation id="2995121550202354573">Utilitza per a tots els perfils de convidat</translation>
 <translation id="2995517112308048736">Mida del fitxer:</translation>
 <translation id="3001783404098700732">Per emplenar automàticament amb una forma de pagament desada, selecciona el botó Emplena el pagament automàticament.</translation>
@@ -1170,6 +1198,7 @@ En cas contrari, la configuració de privadesa el bloquejarà. Això permetrà q
 <translation id="3030331669969285614">Aquestes marques impedeixen o reverteixen un canvi conflictiu i només estaran disponibles durant un temps limitat.</translation>
 <translation id="5877261609750575671">L'adreça de casa et pot ajudar a enllestir tasques amb els serveis de Brave, fent més rellevants els resultats de la Cerca i les indicacions a Brave Maps, entre d'altres. Pots editar o suprimir l'adreça <ph name="BEGIN_LINK"/>al teu Compte de Brave <ph name="ACCOUNT"/><ph name="END_LINK"/>.</translation>
 <translation id="3033777742142108756">Els sensors de moviment i de llum estan permesos ara mateix</translation>
+<translation id="2503604114553969437">Cerca de Brave a Brave</translation>
 <translation id="3034526003882782781">Es permet desplaçar-se i fer zoom</translation>
 <translation id="3037177537145227281">Estàs fent un seguiment del preu</translation>
 <translation id="3037605927509011580">Vaja!</translation>
@@ -1225,7 +1254,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="31207688938192855"><ph name="BEGIN_LINK"/>Proveu d'executar el Diagnòstic de connectivitat<ph name="END_LINK"/>.</translation>
 <translation id="3120807611504813890">Sobre (baix gramatge)</translation>
 <translation id="3121994479408824897">Ves a <ph name="DOMAIN"/></translation>
-<translation id="3122696783148405307">Mostra els resultats dels 30 darrers dies</translation>
 <translation id="3126023634486644099">Etiquetes (permanents)</translation>
 <translation id="3131746543143948171">Aquest lloc web sembla similar a altres associats a la pesca de credencials, al programari maliciós i a les estafes. <ph name="BEGIN_LEARN_MORE_LINK"/>Més informació<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="3132345256151444894">Desa el número Redress</translation>
@@ -1238,11 +1266,13 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="3141337053413339205">Canvia a aquesta pestanya.</translation>
 <translation id="3144458715650412431">S'han aplicat polítiques de prova. Revisa-les i restableix-les a chrome://policy/test. Les polítiques d'administració no s'aplicaran.</translation>
 <translation id="3145945101586104090">No s'ha pogut descodificar la resposta</translation>
+<translation id="479428530563775053">Desa la informació a <ph name="GOOGLE_WALLET_TITLE"/> i enllesteix més ràpidament les tasques, com ara emplenar formularis en tots els productes de Brave. Pots controlar <ph name="HOW_INFO_IS_USED_LINK"/> a la configuració dels passis privats per a <ph name="ACCOUNT"/>. <ph name="PRIVACY_POLICY_LINK"/></translation>
 <translation id="3150653042067488994">Error temporal del servidor</translation>
 <translation id="6312561205154152917">Botó Crea un full de càlcul: activa'l per crear ràpidament un full de càlcul nou de Brave</translation>
 <translation id="3154506275960390542">Aquesta pàgina inclou un formulari que pot ser que no s'enviï de manera segura. La resta d'usuaris poden veure les dades que enviïs mentre estiguin en trànsit o un atacant podria modificar-les per canviar el contingut que rep el servidor.</translation>
 <translation id="3154987252551138431">Hi ha hagut un error en utilitzar Compartició Nearby</translation>
 <translation id="315504272643575312">El teu compte està gestionat per <ph name="MANAGER"/>.</translation>
+<translation id="4805806622840861220">Torna a iniciar Brave</translation>
 <translation id="3156511682997763015">Avança 10 segons</translation>
 <translation id="3157931365184549694">Restaura</translation>
 <translation id="3158539265159265653">Disc</translation>
@@ -1307,6 +1337,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="3248329428895535435">No ho mostris en aquest lloc web</translation>
 <translation id="3249102948665905108">La pujada dels fitxers a <ph name="CLOUD_PROVIDER"/> s'ha completat amb errors</translation>
 <translation id="3254301855501243548">18 x 22 polzades</translation>
+<translation id="907470742420136113">Brave està provant de modificar la configuració per emplenar les formes de pagament.</translation>
 <translation id="6900454207575412115"><ph name="CREATE_GOOGLE_CALENDAR_EVENT_FOCUSED_FRIENDLY_MATCH_TEXT"/>: prem Tab i després Retorn per crear un esdeveniment ràpidament a Brave Calendar</translation>
 <translation id="3261180263071638338">S'ha tancat l'avís sobre l'emplenament automàtic de Gmail i més</translation>
 <translation id="3261488570342242926">Informació sobre les targetes virtuals</translation>
@@ -1329,6 +1360,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="3282085321714087552">La teva organització, <ph name="ENROLLMENT_DOMAIN"/>, ha enviat informació als llocs web següents, com ara opcions de configuració o polítiques.</translation>
 <translation id="3286372614333682499">vertical</translation>
 <translation id="3287510313208355388">Baixa quan estigui en línia</translation>
+<translation id="3288416906300127968">Ves al xat amb Gemini</translation>
 <translation id="3289578402369490638">D'altres botigues de tot el web</translation>
 <translation id="3293642807462928945">Més informació sobre la política <ph name="POLICY_NAME"/></translation>
 <translation id="5894665462526421022">Consulta i gestiona les teves contrasenyes a la configuració de Brave</translation>
@@ -1343,11 +1375,13 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="33073482541490531">La contrasenya que acabes d'utilitzar s'ha trobat en una violació de les dades. El gestor de contrasenyes recomana que la canviïs ara.</translation>
 <translation id="4731386748664539266">Botó Personalitza Brave: activa'l per personalitzar l'aspecte del navegador</translation>
 <translation id="3308006649705061278">Unitat organitzativa (OU)</translation>
+<translation id="2679746641101586196">Brave està intentant emplenar la teva informació sensible a <ph name="APP_NAME"/>.</translation>
 <translation id="3312952471765023168">La pujada s'ha completat correctament</translation>
 <translation id="3323135197619890621">Activa l'emplenament automàtic per facilitar les compres</translation>
 <translation id="3324687287337751929">4 x 6 polzades</translation>
 <translation id="3325568918769906282">en ordre descendent</translation>
 <translation id="3325662270238538525">Accessos i modificacions recents als fitxers, incloent-hi els noms dels fitxers, les empremtes digitals del contingut dels fitxers, l'origen de les baixades i les metadades</translation>
+<translation id="3326857361043236066">Accions de navegació clau de Gemini</translation>
 <translation id="3329013043687509092">Saturació</translation>
 <translation id="3333762389743153920">No és apta per a una targeta virtual</translation>
 <translation id="3338095232262050444">Segur</translation>
@@ -1398,6 +1432,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="3423742043356668186">Especificat pel sistema</translation>
 <translation id="3426672782316020729">Actualitza el passaport a Google Wallet</translation>
 <translation id="3427342743765426898">&amp;Refés la modificació</translation>
+<translation id="3006790309890592320">Brave et recomana que restableixis la contrasenya si l'has fet servir en altres llocs web.</translation>
 <translation id="3428151540071562330">Un o més dels URI de plantilla de servidor corresponents a DnsOverHttpsTemplates no són vàlids i no s'utilitzaran.</translation>
 <translation id="3432601291244612633">Tanca la pàgina</translation>
 <translation id="3044702330949941099">El gestor de contrasenyes de Brave necessita un accés més ampli</translation>
@@ -1426,7 +1461,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="3478033058537426179">Per grup</translation>
 <translation id="3479552764303398839">Ara no</translation>
 <translation id="3481315707647070701">Visualitza i edita</translation>
-<translation id="3484861421501147767">Recordatori: tens disponible un codi promocional desat</translation>
+<translation id="7486559383537872796">Podries perdre l'accés al Compte de Brave. Brave et recomana que canviïs la contrasenya ara. Se't demanarà que iniciïs la sessió.</translation>
 <translation id="3569096371291033687">Per utilitzar les contrasenyes i altres elements desats al teu Compte de Brave, verifica la teva identitat</translation>
 <translation id="3487845404393360112">Safata 4</translation>
 <translation id="3493881266323043047">Validesa</translation>
@@ -1525,6 +1560,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="3632503704576938756">S'ha reprès la compartició de pantalla</translation>
 <translation id="3632892046558972264">S'ha posat en pausa la compartició de pantalla</translation>
 <translation id="3634530185120165534">Safata 5</translation>
+<translation id="1015173303159845845">Acabes d'introduir la contrasenya en un lloc web enganyós. Per protegir els teus comptes, Brave et recomana que comprovis les contrasenyes desades.</translation>
 <translation id="3638102297696182302">Reprèn la funció Ajuda'm a escriure. Prem el tabulador i Retorn per obrir-la.</translation>
 <translation id="5164471176749888807">Aquest IBAN s'ha desat a Google Wallet perquè el puguis utilitzar en tots els productes de Brave.</translation>
 <translation id="3642196846309122856">Prova de tornar a baixar els fitxers</translation>
@@ -1548,6 +1584,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="3671540257457995106">Vols permetre que canviï de mida?</translation>
 <translation id="3672568546897166916">Error a <ph name="ERROR_PATH"/>: <ph name="ERROR_MESSAGE"/></translation>
 <translation id="3675563144891642599">Tercer corró</translation>
+<translation id="3675778643732456976"><ph name="SUGGESTION_TEXT"/>, s'obre al tauler lateral</translation>
 <translation id="3676592649209844519">Identificador del dispositiu:</translation>
 <translation id="3677008721441257057">Volies dir &lt;a href="#" id="dont-proceed-link"&gt;<ph name="DOMAIN"/>&lt;/a&gt;?</translation>
 <translation id="3678029195006412963">La sol·licitud no s'ha pogut signar</translation>
@@ -1559,7 +1596,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="3693516565203081475">Tria la forma de pagament</translation>
 <translation id="3698353241727597930">El teu administrador ha configurat que les <ph name="FILES"/> es desin a l'emmagatzematge de <ph name="CLOUD_STORAGE"/> gestionat per l'empresa. És possible que aquests fitxers se supervisin, s'auditin i es conservin quan els suprimeixis.</translation>
 <translation id="974818914962304978">Botó Crea un lloc web: activa'l per crear un lloc web ràpidament a Brave Sites</translation>
-<translation id="3698708128812719147">Prem Ctrl dues vegades en qualsevol lloc del web per trobar i emplenar més informació</translation>
 <translation id="3700094625653511150">Per amagar les opcions de Paga més tard, ves a <ph name="IDS_AUTOFILL_CARD_BNPL_SELECT_PROVIDER_FOOTNOTE_HIDE_OPTION_PAYMENT_SETTINGS_LINK_TEXT"/></translation>
 <translation id="3700966190175650601">Fas servir l'empremta digital per emplenar contrasenyes</translation>
 <translation id="3701427423622901115">Restabliment acceptat.</translation>
@@ -1595,14 +1631,17 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="3738166223076830879">El teu administrador gestiona el navegador.</translation>
 <translation id="3739842843727261045">El botó M'agrada indica que aquests resultats t'agraden</translation>
 <translation id="3740447166056383374">Abans de copiar-los, cal dur a terme una revisió</translation>
+<translation id="6357650538613458024">Ajuda Brave a entendre i emplenar millor els formularis complexos processant les dades de manera segura als servidors de Brave. La teva informació continua sent privada i ningú no la revisa.</translation>
 <translation id="3744111561329211289">Sincronització en segon pla</translation>
 <translation id="3744212718085287312">Vols augmentar la seguretat amb una targeta virtual la pròxima vegada?</translation>
+<translation id="8896585555528145662">En aquest moments no podeu visitar la pàgina <ph name="SITE"/> perquè el lloc web ha enviat credencials aleatòries que Brave no pot processar. Els atacs i els errors de xarxa acostumen a ser temporals, o sigui que probablement la pàgina funcionarà més endavant.</translation>
 <translation id="8500803517201014627">El teu text i el contingut i l'URL de la pàgina en què escrius s'enviaran a Brave, un equip de persones els revisarà i s'utilitzaran per millorar aquesta funció. No introdueixis informació personal, com ara dades mèdiques o financeres, ni utilitzis aquesta eina en llocs web que continguin informació privada o sensible.</translation>
 <translation id="3748009735914587286">Metall (brillantor alta)</translation>
 <translation id="3748647055058832337">No disponible per a aquest comerciant</translation>
 <translation id="4084353961109487742">És possible que la teva forma de pagament automàtic desada s'utilitzi per a aquest pagament. Per desactivar les carteres electròniques o l'aplicació de pagaments a Brave, ves a la <ph name="BEGIN_LINK1"/>configuració de pagament<ph name="END_LINK1"/>.</translation>
 <translation id="3752181611900535304">Vols desar l'adreça al compte?</translation>
 <translation id="3752543821772132562">S'ha ignorat perquè la política <ph name="POLICY_NAME"/> no està establerta.</translation>
+<translation id="3753412199586870466">Obre el tauler lateral</translation>
 <translation id="3754210790023674521">Surt d'imatge sobre imatge</translation>
 <translation id="3757511311058373406">Filtres de navegació automàtica</translation>
 <translation id="3759461132968374835">No has informat de cap error recentment. Els errors que s'hagin produït mentre la creació d'informes d'error estava desactivada no es mostraran aquí.</translation>
@@ -1616,12 +1655,10 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="3769584711865378220"><ph name="URL"/> vol canviar l'accés a la ubicació d'aproximada a precisa</translation>
 <translation id="3772211998634047851">Paper (valors)</translation>
 <translation id="8247912309816231326"><ph name="CREATE_GOOGLE_KEEP_NOTE_FOCUSED_FRIENDLY_MATCH_TEXT"/>: prem Tab i després Retorn per crear una nota ràpidament a Brave Keep</translation>
-<translation id="5647245195700278791">El compte de Pix s'enllaçarà a <ph name="ACCOUNT_EMAIL"/>. Per desactivar la detecció de codis Pix, ves a <ph name="BEGIN_LINK1"/>Configuració de Brave<ph name="END_LINK1"/></translation>
 <translation id="3780694243617746492">Safata de sortida</translation>
 <translation id="3783418713923659662">Mastercard</translation>
 <translation id="3784372983762739446">Dispositius Bluetooth</translation>
 <translation id="3243782951628874989">Normalment et connectes a llocs web de manera segura, però aquesta vegada Brave no ha pogut utilitzar una connexió segura. És possible que un atacant estigui provant d'espiar o de modificar la connexió a la xarxa. <ph name="LEARN_MORE"/></translation>
-<translation id="378611282717571199">Millors coincidències per a "<ph name="SEARCH_QUERY"/>"</translation>
 <translation id="3787429331139352881">Reescriu el text següent perquè soni professional, respectuós i clar en un context laboral. Mantén el missatge principal original, però millora el to perquè sigui adequat per a un públic executiu: [insereix el text aquí].</translation>
 <translation id="3787887386289385215"><ph name="ISSUER_1_NAME"/>, <ph name="ISSUER_2_NAME"/> o <ph name="ISSUER_3_NAME"/></translation>
 <translation id="3789841737615482174">Instal·la</translation>
@@ -1663,8 +1700,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="3831915413245941253"><ph name="ENROLLMENT_DOMAIN"/> ha instal·lat extensions per obtenir funcions addicionals. Les extensions tenen accés a algunes de les teves dades.</translation>
 <translation id="3832522519263485449">Encunyació múltiple a l'esquerra</translation>
 <translation id="3835233591525155343">Ús del teu dispositiu</translation>
-<translation id="383710924053593293">Emplena més camps més ràpidament</translation>
-<translation id="3841356782900714251">Lectors de targetes intel·ligents</translation>
 <translation id="3843447501960446468">Gestiona les targetes de fidelització...</translation>
 <translation id="3844725157150297127">RA1</translation>
 <translation id="5749930378398424146"><ph name="CREATE_GOOGLE_DOC_FOCUSED_FRIENDLY_MATCH_TEXT"/>: prem Tab i després Retorn per crear un document de Brave ràpidament</translation>
@@ -1771,7 +1806,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="4047351652147966654">18 x 24 polzades</translation>
 <translation id="404831776305217138">L'URL d'actualització de l'extensió amb l'identificador "<ph name="EXTENSION_ID"/>" no és vàlid o utilitza un esquema no admès. S'admeten els esquemes següents: <ph name="HTTP_SCHEME"/>, <ph name="HTTPS_SCHEME"/> i <ph name="FILE_SCHEME"/>.</translation>
 <translation id="2635033286761217583">Podràs utilitzar-la en tots els productes de Brave</translation>
-<translation id="336808635693308470">Brave està provant d'editar les formes de pagament.</translation>
 <translation id="4051369790469504434">Emplena automàticament amb una forma de pagament desada</translation>
 <translation id="4052683751389375539">Edita (s'obre en una finestra nova)</translation>
 <translation id="4056223980640387499">Sèpia</translation>
@@ -1782,6 +1816,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="4067774859633143413">Per sortir de la pantalla completa i veure la baixada, mantén premut |<ph name="ACCELERATOR"/>|</translation>
 <translation id="4067947977115446013">Afegeix una adreça vàlida</translation>
 <translation id="4072486802667267160">S’ha produït un error en processar la comanda. Torna-ho a provar.</translation>
+<translation id="4073293290376142777">Vols iniciar la sessió?</translation>
 <translation id="4073376909608563327">No s'ha pogut utilitzar el desbloqueig del dispositiu</translation>
 <translation id="4073797364926776829">Mostra la targeta</translation>
 <translation id="4075732493274867456">El client i el servidor no admeten cap versió de protocol SSL ni cap sistema de xifratge comuns.</translation>
@@ -1814,6 +1849,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="4107047499377819067">S'han començat a instal·lar els serveis en segon pla de la VPN. Aquest procés pot tardar uns quants minuts.</translation>
 <translation id="4110642094637545339">Logotip de Google Pay, logotip d'AfterPay</translation>
 <translation id="4110652170750985508">Revisa el pagament</translation>
+<translation id="411071007970303441">Tots els actors</translation>
 <translation id="4112140312785995938">Retrocedeix</translation>
 <translation id="270198531912208609">Vols desar aquesta targeta al teu compte de Brave i en aquest dispositiu?</translation>
 <translation id="4114146879518089587">Ves al lloc web</translation>
@@ -1821,11 +1857,9 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="4116701314593212016">JIS B7</translation>
 <translation id="4116798170070772848">RA2</translation>
 <translation id="4117700440116928470">L'àmbit de la política no s'admet.</translation>
-<translation id="411918202192379658">Emplenament automàtic és encara millor</translation>
 <translation id="4121428309786185360">Caduca el</translation>
 <translation id="4123572138124678573">Encunyació triple a la part inferior</translation>
 <translation id="412601465078863288">S'ha esgotat el temps d'espera per a la pujada</translation>
-<translation id="4129401438321186435">{COUNT,plural, =1{1 element més}other{# elements més}}</translation>
 <translation id="4129810348470013900">Hi ha hagut un error. Comprova la connexió a Internet i torna-ho a provar.</translation>
 <translation id="4130226655945681476">Comprova els cables de xarxa, el mòdem i l'encaminador.</translation>
 <translation id="4132448310531350254">Hi ha gestors duplicats per a l'extensió de fitxer "<ph name="FILE_EXTENSION"/>" a què fan referència les aplicacions de "<ph name="POLICY_IDS_LIST"/>".</translation>
@@ -1861,7 +1895,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="4185037616931963178">Actualitza el número de rectificació de manera segura</translation>
 <translation id="4186035307311647330">Deixa de seguir el preu</translation>
 <translation id="4191334393248735295">Llargada</translation>
-<translation id="4192770747482479191">Prem ⌘ dues vegades en qualsevol lloc del web per trobar i emplenar més informació</translation>
 <translation id="9150836098508392713">Botó Mostra consells per a Brave: activa'l per obtenir informació sobre les funcions de Brave</translation>
 <translation id="4195643157523330669">Obre en una pestanya nova</translation>
 <translation id="4196861286325780578">&amp;Refés el moviment</translation>
@@ -1879,6 +1912,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="4218327733815631046">Mantén la ubicació aproximada</translation>
 <translation id="4219596572397833317">Consulta l'historial de preus i més per poder comprar de manera més intel·ligent.</translation>
 <translation id="4220128509585149162">Bloqueigs</translation>
+<translation id="4220745762102459826">i més</translation>
 <translation id="4223404254440398437">No està permès utilitzar el micròfon</translation>
 <translation id="4226937834893929579"><ph name="BEGIN_LINK"/>Prova d'executar el diagnòstic de xarxes<ph name="END_LINK"/>.</translation>
 <translation id="4230204356098880324">Pot demanar permís per utilitzar i moure la càmera</translation>
@@ -1931,6 +1965,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="4297937944457164390">S'ha actualitzat <ph name="ATTRIBUTE_NAME"/></translation>
 <translation id="4298148761711700950">Paga a l'instant sense penjar cap QR</translation>
 <translation id="4298925811540301889">Les galetes d'aquest lloc web se sincronitzen en tots els teus dispositius ChromeOS. Per gestionar què sincronitzes, ves a <ph name="SYNC_SETTINGS"/>.</translation>
+<translation id="4299360487321267760">Font <ph name="SOURCE_INDEX"/> de <ph name="APP_NAME"/></translation>
 <translation id="4299919199185766032">El nom de la drecera supera la longitud màxima permesa de <ph name="MAX_LENGTH"/> caràcters.</translation>
 <translation id="4300272766492248925">Obre l'aplicació</translation>
 <translation id="4300675098767811073">Encunyació múltiple a la dreta</translation>
@@ -1961,6 +1996,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="4333561522337981382">Gestionar finestres en totes les pantalles</translation>
 <translation id="4333854382783149454">PKCS #1 SHA-1 amb encriptació RSA</translation>
 <translation id="4336913590841287350">Aquesta política encara no s'admet com a política de l'usuari a iOS.</translation>
+<translation id="1509594448174161374">A l'historial de Brave, pots veure les accions clau que Gemini ha completat mentre navegava per tu</translation>
 <translation id="5792122559159836842">Com que aquest anunci feia servir massa recursos per al dispositiu, Brave l'ha suprimit.</translation>
 <translation id="4340810192899866471">Importa des de JSON</translation>
 <translation id="6116812392674177288">No ens consta que aquest ordinador estigui gestionat per una empresa. Per tant, la política només pot instal·lar automàticament extensions allotjades a Brave Web Store. L'URL d'actualització de Brave Web Store és <ph name="CWS_UPDATE_URL"/>.</translation>
@@ -1974,6 +2010,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="4357577888320640139">Vols compartir automàticament les pestanyes rellevants de cada fil de discussió?</translation>
 <translation id="4358059973562876591">Pot ser que les plantilles que has especificat no s'apliquin a causa d'un error amb la política DnsOverHttpsMode.</translation>
 <translation id="4358461427845829800">Gestiona les formes de pagament...</translation>
+<translation id="5442778523450464826">Acabes d'introduir la contrasenya en un lloc web enganyós. Brave pot ajudar-te. Per canviar la contrasenya i notificar a Brave que el compte pot estar en perill, fes clic a Protegeix el compte.</translation>
 <translation id="4366943895537458493">Làmina</translation>
 <translation id="4369179505195332608">Edita el permís de conduir</translation>
 <translation id="437040971055499437">Es produeix un esdeveniment de seguretat</translation>
@@ -1989,6 +2026,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="4387362115623213806">Ajuda'm a redactar l'esborrany d'una resposta respectuosa per rebutjar un pla per quedar</translation>
 <translation id="4387692837058041921">La pujada de fitxers a Microsoft OneDrive s'ha posat en pausa</translation>
 <translation id="4390472908992056574">Brim</translation>
+<translation id="4394980935660306080">Aquesta setmana</translation>
 <translation id="4395550503472021297">Aquesta política controla el comportament predeterminat de les polítiques següents: <ph name="POLICIES"/></translation>
 <translation id="4396554829965096368">Permís de conduir</translation>
 <translation id="4397978002248035985">Obre una finestra emergent per fer la verificació al lloc web del teu banc</translation>
@@ -2003,10 +2041,12 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="4412377069090572315">Què en diuen altres persones</translation>
 <translation id="4414515549596849729">dades de llocs web i galetes</translation>
 <translation id="4415156962929755728">Plàstic (brillantor alta)</translation>
+<translation id="5749788945734786627">Gestiona el teu Compte de Brave</translation>
 <translation id="4415426530740016218">Adreça de recollida</translation>
 <translation id="4415748029120993980">Corba el·líptica secp384r1 d'SECG (també coneguda com a NIST P-384)</translation>
 <translation id="4418150423720608641">ML-DSA-87</translation>
 <translation id="4419287616181386201">Les contrasenyes es poden suprimir a la configuració de gestió corresponent</translation>
+<translation id="4906192414477726331">Aquest servidor no ha pogut comprovar que sigui <ph name="DOMAIN"/> perquè Brave considera que el seu certificat de seguretat no és de confiança. Això pot ser a causa d'una configuració incorrecta o d'un atacant que intercepta la vostra connexió.</translation>
 <translation id="4425137053900958839">Gaudeix de tota la comoditat i seguretat que t'ofereix Pix</translation>
 <translation id="443121186588148776">Port en sèrie</translation>
 <translation id="6820946380501615505">Vols suprimir-ho de Brave?</translation>
@@ -2019,7 +2059,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="4439665841041786039">Pots fer una pluja d'idees amb mi per ajudar-me a resoldre un problema?</translation>
 <translation id="4441832193888514600">S'ha ignorat perquè la política només es pot establir com a política d'usuari basada en el núvol.</translation>
 <translation id="3741072729587003870">Ja s'ha enviat a Brave al teu <ph name="DEVICE_NAME"/></translation>
-<translation id="4445964943162061557">Aquesta funció és experimental i no sempre l'encertarà.</translation>
 <translation id="7615139038297294584">Botó Gestiona la configuració del lloc web: activa'l per gestionar els permisos i les dades emmagatzemades als llocs web des de la configuració de Brave</translation>
 <translation id="4451135742916150903">Pot demanar permís per connectar-se a dispositius HID</translation>
 <translation id="8416018650396907203">La contrasenya que acabes d'utilitzar s'ha trobat en una violació de les dades. Per protegir els teus comptes, el gestor de contrasenyes de Brave recomana que comprovis les contrasenyes desades.</translation>
@@ -2042,6 +2081,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="4497843134750481377">Gestiona les ofertes</translation>
 <translation id="4500587658229086076">contingut no segur</translation>
 <translation id="4501939680615452918">Cerca taula en restaurants de moda</translation>
+<translation id="4503437956670248875">S'ha unit al lloc de treball</translation>
 <translation id="4503459574136856756">Reescriu la meva biografia perquè soni més professional</translation>
 <translation id="4504850595255879616">Persones de <ph name="ENGINE"/></translation>
 <translation id="4506176782989081258">Error de validació: <ph name="VALIDATION_ERROR"/></translation>
@@ -2052,6 +2092,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="4510703642214459906">Lloc</translation>
 <translation id="4892470328555495647">Les targetes i les adreces s'obtenen de Brave i del teu Compte de Brave (<ph name="ACCOUNT_EMAIL"/>). Pots gestionar-les des de <ph name="BEGIN_LINK"/>Configuració<ph name="END_LINK"/>.</translation>
 <translation id="451601984112574365">Verd 3</translation>
+<translation id="4519245852815730903">Se't demanarà que permetis cada adreça electrònica per separat</translation>
 <translation id="4520048001084013693">La política de l'administrador ha bloquejat l'opció de baixar aquest fitxer</translation>
 <translation id="4521157617044179198"><ph name="WIDTH"/> × <ph name="HEIGHT"/> mm (<ph name="ORIENTATION"/>)</translation>
 <translation id="4521280267704259211">Sobre Monarch</translation>
@@ -2062,6 +2103,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="4528888973346221791">Informació del perfil de treball (com ara el nom d'usuari)</translation>
 <translation id="4530347922939905757">Missatge de text</translation>
 <translation id="4531477351494678589">Número de targeta virtual:</translation>
+<translation id="5917968343741192617">Brave entén millor els formularis i pot emplenar-los automàticament més ràpid</translation>
 <translation id="4535523368173457420">Aquests motors de cerca són populars a la teva regió i es mostren en ordre aleatori</translation>
 <translation id="4535602490975885745">No es pot desar la foto a OneDrive</translation>
 <translation id="4539931187424170595">{NUM_YEARS,plural, =1{Creat fa 1 any}other{Creat fa {NUM_YEARS} anys}}</translation>
@@ -2082,6 +2124,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="4582595824823167856">Rep un missatge de text</translation>
 <translation id="376109232905238597">Vols suprimir aquesta informació de l'emplenament automàtic de Brave?</translation>
 <translation id="4586607503179159908">S'ha verificat la forma de pagament</translation>
+<translation id="8385639954311581596">Voleu suprimir l'adreça de Brave?</translation>
 <translation id="459089498662672729">La política de l'administrador no recomana enganxar contingut de <ph name="ORIGIN_NAME"/> en aquesta ubicació</translation>
 <translation id="4592951414987517459">La connexió a <ph name="DOMAIN"/> s'ha encriptat amb un sistema de xifratge modern.</translation>
 <translation id="4594403342090139922">&amp;Desfés la supressió</translation>
@@ -2105,7 +2148,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="462989688138616749">La pujada de fitxers a <ph name="CLOUD_PROVIDER"/> començarà d'aquí a <ph name="HOURS"/> hores</translation>
 <translation id="4635278307999235413">S'estan enviant dades a la consola d'administració</translation>
 <translation id="4636930964841734540">Informació</translation>
-<translation id="4640225694041297329">Mostra els resultats dels 7 darrers dies</translation>
 <translation id="1603927605650766014">Per unir-te a aquest grup de pestanyes, actualitza Brave</translation>
 <translation id="464342062220857295">Funcions de cerca</translation>
 <translation id="4644567637638438744">Els fitxers només es poden penjar si tens la sessió iniciada a Microsoft OneDrive</translation>
@@ -2131,6 +2173,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="4678379207584374453"><ph name="BEGIN_LINK"/>Més informació<ph name="END_LINK"/></translation>
 <translation id="4682496302933121474">Vols traduir la pàgina?</translation>
 <translation id="468314109939257734">Mostra el número de la targeta virtual</translation>
+<translation id="4684818564800397688">Emplenament automàtic funciona en més llocs: prem ⌘ dues vegades per cercar i emplenar informació</translation>
 <translation id="4686942373615810936">Creat ara mateix</translation>
 <translation id="4690205240253392065">Tria un proveïdor de Paga més tard</translation>
 <translation id="4692623383562244444">Motors de cerca</translation>
@@ -2156,13 +2199,14 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="4725766358270333890">S'estan penjant <ph name="COUNT"/> fitxers a Microsoft OneDrive</translation>
 <translation id="4726672564094551039">Torna a carregar les polítiques</translation>
 <translation id="4728558894243024398">Plataforma</translation>
-<translation id="4730773064303503917">Utilitza Pix per pagar a amics i empreses amb Wallet</translation>
 <translation id="4730977633786878901">Ressenyes</translation>
 <translation id="4731638775147756694">L'administrador ha bloquejat l'aplicació</translation>
 <translation id="4732860731866514038">S'està baixant el paquet d'idioma en <ph name="LANGUAGE"/>... <ph name="PERCENT"/> %</translation>
 <translation id="4733082559415072992"><ph name="URL"/> vol utilitzar la ubicació del dispositiu</translation>
 <translation id="473414950835101501">Utilitzar les càmeres</translation>
+<translation id="4735688073239574197">Ves a la part inferior</translation>
 <translation id="4736089601076994090">Data de caducitat: <ph name="EXPIRATION_DATE"/></translation>
+<translation id="3960299545138990065">Reinicia Brave</translation>
 <translation id="4736934858538408121">Targeta virtual</translation>
 <translation id="473775607612524610">Actualitza</translation>
 <translation id="4738601419177586157">Suggeriment de cerca de <ph name="TEXT"/></translation>
@@ -2180,7 +2224,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="4756501505996488486">PRC 16K</translation>
 <translation id="4757119894147311267">Selecciona el camp del codi promocional per veure i emplenar les ofertes desades</translation>
 <translation id="4757740693289347881">El codi no és vàlid</translation>
-<translation id="1015173303159845845">Acabes d'introduir la contrasenya en un lloc web enganyós. Per protegir els teus comptes, Brave et recomana que comprovis les contrasenyes desades.</translation>
 <translation id="4758311279753947758">Afegiu informació de contacte</translation>
 <translation id="4761326898079498987">Revisa per obtenir més informació</translation>
 <translation id="1980929286541331105">Executa la comprovació de seguretat de Brave</translation>
@@ -2199,7 +2242,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="4785273477715803444">Filtra els registres</translation>
 <translation id="752757955979594126">Gestiona el compte de Brave</translation>
 <translation id="4785689107224900852">Canvia a aquesta pestanya</translation>
-<translation id="4785998536350006000">S'està cercant "<ph name="SEARCH_QUERY"/>"</translation>
 <translation id="4787182171088676626">Sobre (fi)</translation>
 <translation id="4791134497475588553">Aplicacions per a Linux instal·lades i data en què s'han utilitzat per darrera vegada</translation>
 <translation id="4792686369684665359">La informació que estàs a punt d'enviar no és segura</translation>
@@ -2230,11 +2272,11 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="483241715238664915">Activa els advertiments</translation>
 <translation id="4833567658337394628">No es recomana enganxar</translation>
 <translation id="246176083348620700">Mostra l'historial de Brave</translation>
+<translation id="4842085418602350953">Paga amb Pix sense canviar d'aplicació la propera vegada</translation>
 <translation id="4842365697443353018">Esborra el formulari a fi d'utilitzar l'opció per pagar més tard</translation>
 <translation id="484462545196658690">Automàtic</translation>
 <translation id="4844937814014739139">Desplaçar-se i fer zoom a les pestanyes compartides</translation>
 <translation id="484988093836683706">Utilitza el desbloqueig del dispositiu</translation>
-<translation id="4850669014075537160">Desplaçament</translation>
 <translation id="4850886885716139402">Mostra</translation>
 <translation id="3418609161696289726">Crea una nota nova a Brave Keep ràpidament</translation>
 <translation id="4855395119669662878">L'administrador començarà a penjar els fitxers a <ph name="CLOUD_PROVIDER"/> el dia <ph name="DATE_TIME"/>. Mantén el dispositiu connectat fins que la pujada de fitxers s'hagi completat. Durant la pujada, només podràs llegir els fitxers locals.</translation>
@@ -2246,6 +2288,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="486459320933704969">El teu pare, mare o tutor ha de dir si pots visitar aquest lloc web</translation>
 <translation id="4865063548323785458">Desa les contrasenyes i emplena-les automàticament per iniciar la sessió fàcilment en llocs web i aplicacions</translation>
 <translation id="4866506163384898554">Prem |<ph name="ACCELERATOR1"/>|+|<ph name="ACCELERATOR2"/>| perquè es mostri el cursor</translation>
+<translation id="4867297348137739678">Darrera setmana</translation>
 <translation id="705866218143904293">Per continuar utilitzant els grups de pestanyes compartits, actualitza Brave</translation>
 <translation id="4873312501243535625">Comprovador de fitxers multimèdia</translation>
 <translation id="4873807733347502026">Bloquejar i utilitzar el ratolí</translation>
@@ -2317,6 +2360,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="4969341057194253438">Suprimeix la gravació</translation>
 <translation id="4973922308112707173">Encunyació doble a la part superior</translation>
 <translation id="4976702386844183910">Darrera visita: <ph name="DATE"/></translation>
+<translation id="4982928820514634045">Ves a la informació de contacte</translation>
 <translation id="498323057460789381">Error de validació de l'esquema: <ph name="ERROR"/></translation>
 <translation id="4984088539114770594">Vols utilitzar el micròfon?</translation>
 <translation id="4989542687859782284">No disponibles</translation>
@@ -2326,6 +2370,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="4994095017621319069">1 grup de pestanyes ja no està disponible</translation>
 <translation id="4995474875135717171">Data de modificació:</translation>
 <translation id="4995749490935861684"><ph name="CUSTOMIZE_SEARCH_ENGINES_FOCUSED_FRIENDLY_MATCH_TEXT"/>: prem Tab i després Retorn per gestionar les cerques al lloc web i el motor de cerca predeterminat</translation>
+<translation id="4996709766489151157">S'ha emplenat la informació de contacte</translation>
 <translation id="4998950033665438990">Cara única</translation>
 <translation id="2033688757301422080">Mode IA de la Cerca de Brave</translation>
 <translation id="5001338033791319371">Per sortir de la pantalla completa i veure la baixada, arrossega des de la part superior i toca el botó Enrere</translation>
@@ -2345,6 +2390,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="2013297594801702701">Pots utilitzar les adreces desades en tots els productes de Brave. Aquesta adreça es desarà al teu Compte de Brave, <ph name="USER_EMAIL"/>.</translation>
 <translation id="5019819206251569004">sensors de moviment i de llum</translation>
 <translation id="5019952743397118625">La política <ph name="EXTENSION_DEVELOPER_MODE_SETTINGS_POLICY_NAME"/> està establerta. <ph name="DEVELOPER_TOOLS_AVAILABILITY_POLICY_NAME"/> no controlarà la disponibilitat del mode de desenvolupador a la pàgina d'extensions.</translation>
+<translation id="502075697789439404">S'ha baixat el fitxer</translation>
 <translation id="6910167971652631325">Si selecciones o ignores un suggeriment, Brave s'adaptarà per assegurar-se que només vegis el que és rellevant per a tu</translation>
 <translation id="5021500396464456616">Contacta amb la persona que t'ha enviat aquest enllaç</translation>
 <translation id="6516968977334148048">Fes un seguiment dels preus amb Brave</translation>
@@ -2354,6 +2400,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="5026121202864677765">Escriu la meva carta de presentació</translation>
 <translation id="5030338702439866405">Emès per</translation>
 <translation id="503069730517007720"><ph name="SOFTWARE_NAME"/> requereix un certificat arrel, però no està instal·lat. Per resoldre aquest problema, l'administrador de TI ha de consultar les instruccions per configurar <ph name="SOFTWARE_NAME"/>. <ph name="FURTHER_EXPLANATION"/></translation>
+<translation id="4823808348311910890"><ph name="ACTOR_NAME"/> pot utilitzar el gestor de contrasenyes de Brave per iniciar la sessió en nom teu. <ph name="BEGIN_LINK"/>Informació sobre com <ph name="ACTOR_NAME"/> gestiona les teves dades<ph name="END_LINK"/></translation>
 <translation id="5034488401832901795">Desa el KTN de manera segura a Google Wallet</translation>
 <translation id="503498442187459473"><ph name="HOST"/> vol utilitzar la càmera i el micròfon</translation>
 <translation id="503574301575803523">SRA3</translation>
@@ -2367,8 +2414,9 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="5052488928733955073">Hi ha hagut un problema en emplenar la teva informació. Comprova la connexió.</translation>
 <translation id="5053116470141135293">S'utilitzarà un número de targeta virtual per a l'emplenament quan tramitis una compra amb aquesta targeta a fi de protegir les teves dades reals. Gestiona-ho a Google Wallet. <ph name="IDS_AUTOFILL_VIRTUAL_CARD_ENROLLMENT_LEARN_MORE_LINK_LABEL"/></translation>
 <translation id="5056425809654826431">{NUM_FILES,plural, =1{Per enviar aquest fitxer amb Compartició Nearby, allibera espai (<ph name="DISK_SPACE_SIZE"/>) al dispositiu}other{Per enviar aquests fitxers amb Compartició Nearby, allibera espai (<ph name="DISK_SPACE_SIZE"/>) al dispositiu}}</translation>
+<translation id="5056587122125565772">Crea una imatge</translation>
+<translation id="5056908537436373373">Obre la finestra <ph name="WINDOW_INDEX"/> (1 pestanya) en una finestra nova</translation>
 <translation id="505757197798929356">Indica el motiu pel qual el vols obrir (obligatori)</translation>
-<translation id="5058282932481719070">Més informació sobre l'emplenament automàtic millorat a Configuració</translation>
 <translation id="5061227663725596739">Volies dir <ph name="LOOKALIKE_DOMAIN"/>?</translation>
 <translation id="5066056036849835175">Historial d'impressions</translation>
 <translation id="5068524481479508725">A10</translation>
@@ -2386,7 +2434,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="5089810972385038852">Estat</translation>
 <translation id="5093232627742069661">Plegat en Z</translation>
 <translation id="5093417502834168387">No pots iniciar la sessió? Prova una altra manera.</translation>
-<translation id="4906192414477726331">Aquest servidor no ha pogut comprovar que sigui <ph name="DOMAIN"/> perquè Brave considera que el seu certificat de seguretat no és de confiança. Això pot ser a causa d'una configuració incorrecta o d'un atacant que intercepta la vostra connexió.</translation>
 <translation id="5096066272198024688">S'està desant la teva informació...</translation>
 <translation id="5097099694988056070">Estadístiques del dispositiu, com ara l'ús de CPU o RAM</translation>
 <translation id="5097468150760963273">27 x 39 polzades</translation>
@@ -2404,6 +2451,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="5115232566827194440">Substitució de la sessió de convidat gestionada restringida</translation>
 <translation id="5115563688576182185">(64 bits)</translation>
 <translation id="5116015291385561204">Verifica la teva identitat per emplenar automàticament informació sensible</translation>
+<translation id="2995025030822668865">Cerca de Brave al tauler lateral</translation>
 <translation id="5122786942953798871">Sobre (cotó)</translation>
 <translation id="5123063207673082822">Cap de setmana</translation>
 <translation id="5124797626438336458">La pantalla d'error de Compra ara, paga més tard està oberta a mitja alçada.</translation>
@@ -2426,7 +2474,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="5147633291963801297">Consulta les baixades de preu al tauler lateral</translation>
 <translation id="5148809049217731050">Cara amunt</translation>
 <translation id="5148889558173091794">La teva organització ha bloquejat <ph name="BEGIN_BOLD"/><ph name="DOMAIN"/><ph name="END_BOLD"/> perquè infringeix una política. <ph name="BEGIN_LEARN_MORE_LINK"/>Més informació sobre aquest advertiment<ph name="END_LEARN_MORE_LINK"/></translation>
-<translation id="5153907427821264830"><ph name="STATUS"/> • <ph name="MESSAGE"/></translation>
 <translation id="5154702632169343078">Assumpte</translation>
 <translation id="5156995531130738884">Redacta l'esborrany d'un pla de lliçó que esquematitzi una sessió atractiva per a la meva classe</translation>
 <translation id="5158275234811857234">Portada</translation>
@@ -2437,7 +2484,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="5164798890604758545">S'introdueix text</translation>
 <translation id="5507530832404660443">Aquesta eina experimental d'IA no sempre ho fa bé. Per millorar-la, el teu contingut s'envia a Brave.
     <ph name="BEGIN_LINK"/>Més informació<ph name="END_LINK"/></translation>
-<translation id="8515152881111950319">Podries perdre l'accés al compte de la teva organització o ser víctima d'un robatori d'identitat. Brave et recomana que canviïs la contrasenya ara.</translation>
 <translation id="5171045022955879922">Cerca o escriu l'URL</translation>
 <translation id="5172758083709347301">Automàtica</translation>
 <translation id="5177076414499237632">Informació sobre la font i el tema d'aquesta pàgina</translation>
@@ -2461,6 +2507,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="5216942107514965959">Darrera visita: avui</translation>
 <translation id="5217759126664161410">El format del protocol no és vàlid.</translation>
 <translation id="5221377878828867877">La teva organització supervisa la reutilització de contrasenyes</translation>
+<translation id="5222676887888702881">Tanca la sessió</translation>
 <translation id="5222812217790122047">El correu electrònic és obligatori</translation>
 <translation id="5226979307236834587">Com puc rebutjar plans de manera educada?</translation>
 <translation id="5229844812197559338"><ph name="SELECT_PROVIDER_TITLE"/> <ph name="LOGO_DESCRIPTION"/>.</translation>
@@ -2522,6 +2569,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="5316812925700871227">Gira en sentit antihorari</translation>
 <translation id="5317780077021120954">Desa</translation>
 <translation id="5318654747230250818">Codi: <ph name="PROMO_CODE"/></translation>
+<translation id="6090573860187511325"><ph name="BEGIN_BOLD"/>El motor de cerca predeterminat et permet fer cerques al web i proporciona les funcions de Brave<ph name="END_BOLD"/>, com ara la cerca des de la barra d'adreces i des d'imatges de pàgines web. Si el teu motor de cerca no admet una funció, és possible que no estigui disponible.</translation>
 <translation id="5323043727018853753">El contingut incrustat està permès</translation>
 <translation id="5323105697514565458"><ph name="FRIENDLY_MATCH_TEXT"/>, <ph name="MATCH_POSITION"/> de <ph name="NUM_MATCHES"/></translation>
 <translation id="2334093076041322971">Gestiona al meu Compte de Brave</translation>
@@ -2585,12 +2633,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="5431318178759467895">Color</translation>
 <translation id="5433756542371550806">Variacions de la línia d'ordres</translation>
 <translation id="5434065355175441495">PKCS #1 amb encriptació RSA</translation>
-<translation id="8517215617486022589">Brave <ph name="BEGIN_EMPHASIS"/>no desarà<ph name="END_EMPHASIS"/>:
-          <ph name="BEGIN_LIST"/>
-            <ph name="LIST_ITEM"/>El teu historial de navegació
-            <ph name="LIST_ITEM"/>Les galetes i les dades de llocs web
-            <ph name="LIST_ITEM"/>La informació introduïda en formularis
-          <ph name="END_LIST"/></translation>
 <translation id="5434803328547504573">Per tramitar les compres més ràpid, desa aquest CVC a Google Wallet (<ph name="ACCOUNT_EMAIL"/>)</translation>
 <translation id="5436307623797390637">Aplicacions al dispositiu</translation>
 <translation id="543656192084990644">Els sensors de moviment no estan permesos</translation>
@@ -2632,6 +2674,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
     Proveu de contactar amb l'administrador del sistema.</translation>
 <translation id="5496804587179176046">Desa codis de seguretat (en aquest moment no hi ha cap codi de seguretat desat)</translation>
 <translation id="5499229993630251170">Vols continuar amb aquest fil de discussió?</translation>
+<translation id="5500759546320582211">Codi de verificació: <ph name="OTP"/> de <ph name="EMAIL"/></translation>
 <translation id="5506286895894263601">La llista no conté cap drecera vàlida.</translation>
 <translation id="5507756662695126555">No repudiació</translation>
 <translation id="5508515366054931524">La sol·licitud de verificació de l'adreça electrònica s'ha obert a alçada completa</translation>
@@ -2668,6 +2711,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="555037537507405574">funcions avançades de la impressora</translation>
 <translation id="555146886889455303">Imatge JPEG</translation>
 <translation id="5551890439174915351">100 x 200 mm</translation>
+<translation id="4362225295386962644">Quan utilitzes una contrasenya, Brave t'avisa si s'ha publicat en línia. Quan ho fa, les teves contrasenyes i els teus noms d'usuari s'encripten i, per tant, ningú no els pot llegir (ni tan sols Brave).</translation>
 <translation id="5556459405103347317">Torna a carregar</translation>
 <translation id="5559311991468302423">Suprimeix l'adreça</translation>
 <translation id="5561747310506483298">Documents d'identitat</translation>
@@ -2727,7 +2771,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="5644128326840674462">Bàner de promoció</translation>
 <translation id="5645132789250840550">Plàstic (semibrillant)</translation>
 <translation id="5645854190134202180">Segon torn</translation>
-<translation id="5648166631817621825">7 darrers dies</translation>
 <translation id="5649053991847567735">Baixades automàtiques</translation>
 <translation id="5651323159439184939">Alimentació per tracció</translation>
 <translation id="5653681867130739344">Actualitza el document d'identitat de manera segura a Google Wallet</translation>
@@ -2738,7 +2781,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="5663955426505430495">L'administrador del dispositiu ha instal·lat extensions per obtenir funcions addicionals. Les extensions tenen accés a algunes de les teves dades.</translation>
 <translation id="5664075349639500330">Obtén més informació sobre la navegació en mode aïllat.</translation>
 <translation id="5675650730144413517">Aquesta pàgina no funciona</translation>
-<translation id="5675959228867414813">Mostra per data</translation>
 <translation id="567604591393105935">Full inferior de comerç obert a mitja alçada</translation>
 <translation id="5676124785522323481">Gestiona les aplicacions connectades</translation>
 <translation id="5676641328629468296">Google Pay, Pix</translation>
@@ -2771,7 +2813,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="5725297205162868298">La drecera no pot començar amb el caràcter @: "<ph name="SHORTCUT_NAME"/>"</translation>
 <translation id="5725797473946373607">No mostris aquest quadre de diàleg la propera vegada</translation>
 <translation id="5728246486828755318">Pot demanar permís per utilitzar funcions avançades de la impressora</translation>
-<translation id="3006790309890592320">Brave et recomana que restableixis la contrasenya si l'has fet servir en altres llocs web.</translation>
 <translation id="5731983613206445054">Estàs ajudant a perfeccionar l'emplenament automàtic millorat</translation>
 <translation id="5735174108294025227">Les adreces electròniques verificades es mostraran aquí</translation>
 <translation id="5110141686029759199">Botó Crea un formulari: activa'l per crear ràpidament un formulari nou a Formularis de Brave</translation>
@@ -2811,6 +2852,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="5794065675298686371">Activa les notificacions de seguiment de preus</translation>
 <translation id="5794093550048860249">Número de seguiment</translation>
 <translation id="7504725958983465699">Activa <ph name="BEGIN_LINK"/>Funcions intel·ligents en altres productes de Brave<ph name="LINK_END"/></translation>
+<translation id="5797916798049571144">S'ha desat amb la informació de la targeta perquè s'empleni automàticament en tramitar la compra</translation>
 <translation id="5797984091151707075">Bloquejat per la política de l'administrador</translation>
 <translation id="5804241973901381774">Permisos</translation>
 <translation id="5806871454498484178">El desplaçament i el zoom s'han bloquejat</translation>
@@ -2825,7 +2867,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="5826507051599432481">Nom comú (CN)</translation>
 <translation id="5830698870816298009">ús i moviment de la càmera</translation>
 <translation id="5831217499016131155">Google Wallet</translation>
-<translation id="5832976493438355584">Bloquejat</translation>
 <translation id="5837220895135257862">Allibera espai a <ph name="CLOUD_PROVIDER"/> abans de tornar-ho a provar</translation>
 <translation id="5838278095973806738">És recomanable que no introdueixis informació sensible en aquest lloc web (com ara contrasenyes o targetes de crèdit), ja que alguns atacants podrien robar-la.</translation>
 <translation id="5838732667866024867">Pots fer servir les fletxes esquerra o dreta per consultar els canvis de preu al gràfic</translation>
@@ -2834,6 +2875,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="5843987376989109187">Aquest idioma encara no s'admet.
     <ph name="BEGIN_LINK"/>Més informació<ph name="END_LINK"/></translation>
 <translation id="5848445080378515710">Després de revisar la comanda, has d'iniciar la sessió al compte de <ph name="BNPL_ISSUER_NAME"/> o crear-ne un. Aquest compte s'enllaçarà automàticament a Google Wallet.</translation>
+<translation id="737051168359496611">El compte de Pix s'enllaçarà a <ph name="ACCOUNT_EMAIL"/>. Per desactivar la detecció de codis Pix, ves a la <ph name="BEGIN_LINK1"/>configuració de Brave<ph name="END_LINK1"/>.</translation>
 <translation id="5851548754964597211">Llista de pestanyes</translation>
 <translation id="5851868085455377790">Emissor</translation>
 <translation id="5852909432155870672">RA4</translation>
@@ -2865,7 +2907,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="5902204772823742902">Afegeix el permís de conduir de manera segura a Google Wallet</translation>
 <translation id="5903264686717710770">Títol:</translation>
 <translation id="3704860399319731107">L'adreça de la feina et pot ajudar a enllestir tasques amb els serveis de Brave, fent més rellevants els resultats de la Cerca i les indicacions a Brave Maps, entre d'altres. Pots editar o suprimir l'adreça <ph name="BEGIN_LINK"/>al teu Compte de Brave <ph name="ACCOUNT"/><ph name="END_LINK"/>.</translation>
-<translation id="5908541034548427511"><ph name="TYPE_1"/> (informació sincronitzada)</translation>
 <translation id="5910140988253729859">Desfés l'emplenament automàtic</translation>
 <translation id="5911110632211230665">Opció d'obrir bloquejada</translation>
 <translation id="5912796581727968237">Obre Google Wallet</translation>
@@ -2884,6 +2925,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="5927279462592128805">Microsoft Word</translation>
 <translation id="5930147475897662863">Activa aquesta opció de configuració per utilitzar la funció Ajuda'm a escriure</translation>
 <translation id="5932224571077948991">El lloc web mostra anuncis intrusius o enganyosos</translation>
+<translation id="5933647156166686601">Revisa l'activitat de Gemini</translation>
 <translation id="5937560539988385583">S'ha traduït la pàgina</translation>
 <translation id="5938153366081463283">Afegeix una targeta virtual</translation>
 <translation id="5938793338444039872">Troy</translation>
@@ -2934,7 +2976,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="818107217016701700">Suprimeix l'historial de navegació, les galetes, la memòria cau i altres dades a la configuració de Brave</translation>
 <translation id="4738711932360196351">Brave Apps Script</translation>
 <translation id="6023960830218262456">No es pot desar el vídeo a OneDrive</translation>
-<translation id="6025416945513303461"><ph name="TYPE_1"/>, <ph name="TYPE_2"/>, <ph name="TYPE_3"/> (informació sincronitzada)</translation>
 <translation id="6025471531651464742">Afegeix fitxers</translation>
 <translation id="6028591542479806248">Gestiona les notificacions al mòbil i per correu electrònic</translation>
 <translation id="6029805223627823735"><ph name="LAUNCH_ISOLATED_FOCUSED_FRIENDLY_MATCH_TEXT"/>: prem Tab i després Retorn per obrir una finestra aïllada nova i navegar en privat</translation>
@@ -2961,6 +3002,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="6051221802930200923">En aquests moments no pots visitar <ph name="SITE"/> perquè el lloc web fa servir una fixació de certificat. Els atacs i els errors de xarxa acostumen a ser temporals, o sigui que probablement la pàgina funcionarà més endavant.</translation>
 <translation id="6051898664905071243">Nombre de pàgines:</translation>
 <translation id="605237284704429106">S'està emplenant l'IBAN</translation>
+<translation id="6052557981901634648">Elabora un pla</translation>
 <translation id="3284406940349582552">Pots utilitzar les adreces desades en tots els productes de Brave. Aquesta adreça s'ha desat al teu Compte de Brave, <ph name="ACCOUNT"/>.</translation>
 <translation id="6055392876709372977">PKCS #1 SHA-256 amb encriptació RSA</translation>
 <translation id="6055982527635883756">Sobre (arxiu)</translation>
@@ -2985,6 +3027,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="6097297436119286254">Verifica la teva identitat per emplenar la informació de pagament</translation>
 <translation id="6099269767116481177">22 x 29,5 polzades</translation>
 <translation id="6104072995492677441">JIS B6</translation>
+<translation id="6104418023125705346">Aquesta política està pensada per aplicar-se al nivell d'equip. El seu comportament quan s'aplica com a política d'usuari no s'admet oficialment i es discontinuarà.</translation>
 <translation id="6105460996796456817">Crea un lloc web</translation>
 <translation id="8265004733555123045">La propera vegada, paga amb Pix directament a Brave</translation>
 <translation id="6105745639559695088">Commuta la barra lateral</translation>
@@ -2993,8 +3036,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="6107864469867367783"><ph name="USER_DISPLAY_NAME"/> ha canviat el nom del grup</translation>
 <translation id="6107924765192360631">Comença amb unes quantes paraules o amb un primer esborrany per obtenir suggeriments d'escriptura.</translation>
 <translation id="6108580855199168381">Detalls del certificat</translation>
-<translation id="5539282829066374332">El teu motor de cerca a Brave</translation>
-<translation id="1715537866439612181">Les teves cerques, les millors coincidències i el contingut de les seves pàgines s'envien a Brave i és possible que els revisors humans els vegin per millorar aquesta funció.</translation>
 <translation id="6111759749003439722">Pot demanar permís per accedir a altres aplicacions i serveis d'aquest dispositiu</translation>
 <translation id="6116338172782435947">Veure el text i les imatges copiats al porta-retalls</translation>
 <translation id="3877711530717370768">Botó Gestiona les dades del teu compte; activa'l per gestionar quina informació de Brave deses al teu Compte de Brave.</translation>
@@ -3051,7 +3092,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="6213685130162740188">Números de viatgers coneguts</translation>
 <translation id="6215936431492593050">Metall (setinat)</translation>
 <translation id="6218305986815100395">No es pot activar la targeta virtual</translation>
-<translation id="8385639954311581596">Voleu suprimir l'adreça de Brave?</translation>
 <translation id="622039917539443112">Plegat en paral·lel</translation>
 <translation id="6221286101741304627">Per sortir de la pantalla completa, prem |<ph name="ACCELERATOR"/>|</translation>
 <translation id="5286511760116495417">Vols desar aquesta targeta al teu Compte de Brave?</translation>
@@ -3071,6 +3111,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="6246316216123107851">Fa <ph name="NUM_DAYS"/> dies</translation>
 <translation id="6246382863801034910">Vehicle</translation>
 <translation id="6246868321321344665">La teva organització pot veure les dades de navegació, com ara les contrasenyes i l'historial, tant al perfil de treball com al personal</translation>
+<translation id="6247135136978128662">El dispositiu s'hi ha unit</translation>
 <translation id="6248479108671123143"><ph name="MEMBER_FIRST_NAME"/> ha canviat aquesta pestanya, <ph name="TAB_TITLE"/></translation>
 <translation id="6248988683584659830">Cerca a la configuració</translation>
 <translation id="6251906504834538140">{0,plural, =1{S'ha bloquejat el fitxer perquè no es pugui moure}other{S'han bloquejat <ph name="FILE_COUNT"/> fitxers perquè no es puguin moure}}</translation>
@@ -3096,9 +3137,9 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="6284292079994426700">26 x 38 polzades</translation>
 <translation id="6284517535531159884">Tipus d'origen de les variacions</translation>
 <translation id="6287197303017372967">Obtén indicacions fins a la teva destinació amb instruccions pas a pas amb la funció de navegació.</translation>
+<translation id="6287497864845330943">Finestra <ph name="WINDOW_NUMBER"/> · <ph name="NUM_TABS"/> pestanyes</translation>
 <translation id="628877850550444614">S'ha trobat un descompte</translation>
 <translation id="6289939620939689042">Color de la pàgina</translation>
-<translation id="5035989418943891979">El teu motor de cerca a Brave</translation>
 <translation id="6293309776179964942">JIS B5</translation>
 <translation id="6295618774959045776">CVC:</translation>
 <translation id="629730747756840877">Compte</translation>
@@ -3120,6 +3161,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="6322182122604171028">No s'ha pogut fer servir Windows Hello</translation>
 <translation id="5267531627648004734">Suprimeix de Brave</translation>
 <translation id="7962450223988560278">Estableix Brave com a navegador predeterminat del sistema a la configuració d'iOS</translation>
+<translation id="2003659438159182882">com s'utilitza aquesta informació a Brave</translation>
 <translation id="6328639280570009161">Proveu de desactivar la predicció de xarxa</translation>
 <translation id="2992154309947281535">Per emplenar automàticament la teva informació, activa l'opció "Utilitza passis en tot Brave" a la configuració de Wallet</translation>
 <translation id="6329815962353376655">&lt;Escriu una pregunta&gt;</translation>
@@ -3133,6 +3175,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="6341434961864773665">{0,plural, =1{La política de l'administrador no recomana penjar aquest fitxer a <ph name="DESTINATION_NAME"/>}other{La política de l'administrador no recomana penjar aquests fitxers a <ph name="DESTINATION_NAME"/>}}</translation>
 <translation id="6342069812937806050">Ara mateix</translation>
 <translation id="634500758737709758">Indicacions</translation>
+<translation id="6345664705388712774">Afegeix imatges a la cerca</translation>
 <translation id="6348220984832452017">Variacions actives</translation>
 <translation id="6349101878882523185">Instal·la <ph name="APP_NAME"/></translation>
 <translation id="6350739641326887427">Paga sense copiar ni enganxar el codi Pix. <ph name="BEGIN_LINK1"/>Mira com funciona<ph name="END_LINK1"/></translation>
@@ -3141,6 +3184,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="635394585025793320">Vull impressionar algú. Cerca taula per a 2 persones als restaurants de què tothom parla ara mateix.</translation>
 <translation id="6354918092619878358">Corba el·líptica secp256r1 d'SECG (també coneguda com a X9.62 prime256v1 d'ANSI o NIST P-256)</translation>
 <translation id="6355224247005550277"><ph name="CROSS_DEVICE_TAB_FOCUSED_FRIENDLY_MATCH_TEXT"/>: prem Tab i, a continuació, Retorn per veure més pestanyes d'altres dispositius</translation>
+<translation id="3582535072753734287">Cap empresa ni cap altra organització no gestiona aquest navegador. És possible que l'activitat d'aquest dispositiu es gestioni fora de Brave. <ph name="BEGIN_LINK"/>Més informació<ph name="END_LINK"/></translation>
 <translation id="6357546827188504216">Els grups de pestanyes "<ph name="GROUP_TITLE_1"/>" i "<ph name="GROUP_TITLE_2"/>" ja no estan disponibles</translation>
 <translation id="6358088212770985041">editar les formes de pagament</translation>
 <translation id="6358450015545214790">Què vol dir tot això?</translation>
@@ -3159,7 +3203,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="638289054711715023">Làmina de degoteig reduïda</translation>
 <translation id="6383221683286411806">Aquest lloc web et pot fer càrrecs.</translation>
 <translation id="6384448607821972818">S'ha mostrat la contrasenya de recuperació</translation>
-<translation id="6386120369904791316">{COUNT,plural, =1{1 suggeriment més}other{# suggeriments més}}</translation>
 <translation id="6386565501269869892">Sobre You 4</translation>
 <translation id="6387645831795005740">De vegades, els atacants imiten llocs web introduint petits canvis difícils de veure a l'URL.</translation>
 <translation id="6389470377220713856">Titular de la targeta</translation>
@@ -3180,6 +3223,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="6410264514553301377">Introdueix la data de caducitat i el CVC de la targeta <ph name="CREDIT_CARD"/></translation>
 <translation id="6411107829285739505">A4x8</translation>
 <translation id="6412543105195503444">Quadre de diàleg d'aprovació parental</translation>
+<translation id="1426902392270366682">Brave et pot ajudar a protegir el Compte de Brave i a canviar la contrasenya.</translation>
 <translation id="6416877227920300343">EDP</translation>
 <translation id="6418199314628742460">Assegura't que totes les dades empresarials o personals essencials s'emmagatzemin externament.</translation>
 <translation id="6422648598133086441">Actualitza el vehicle de manera segura a Google Wallet</translation>
@@ -3233,7 +3277,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="6506936645890046535">Pot demanar permís per accedir a les galetes</translation>
 <translation id="6506959208958864820">Sobre</translation>
 <translation id="6507117483253822672">Escriu amb més confiança en qualsevol lloc del web</translation>
-<translation id="3960299545138990065">Reinicia Brave</translation>
 <translation id="6513005815064132016">Pot demanar permís per fer un seguiment de la posició de la càmera</translation>
 <translation id="8939259472484379612">Paga a Brave sense utilitzar l'aplicació del banc</translation>
 <translation id="6517596291481585650">Advertiment: aquesta política no s'ha combinat com a llista segons el que s'especifica a la política perquè no és una llista.</translation>
@@ -3267,7 +3310,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="3720758671413152948">Botó Gestiona les formes de pagament: activa'l per gestionar la informació dels pagaments i de les targetes de crèdit a la configuració de Brave</translation>
 <translation id="6569060085658103619">Estàs consultant la pàgina d'una extensió</translation>
 <translation id="6573200754375280815">Encunyació doble a la dreta</translation>
-<translation id="2679746641101586196">Brave està intentant emplenar la teva informació sensible a <ph name="APP_NAME"/>.</translation>
 <translation id="6578434528542148658">L'identificador d'extensió no és vàlid.</translation>
 <translation id="3157702622633401823">Els atacants del lloc web que has provat de visitar poden instal·lar programari nociu que et robi o suprimeixi dades com ara la contrasenya, fotos, missatges o números de targeta de crèdit. Brave et recomana que tornis a un lloc web segur. <ph name="BEGIN_LEARN_MORE_LINK"/>Més informació sobre aquest advertiment<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="6583309742916093092">Emmagatzemat a Google Wallet</translation>
@@ -3276,12 +3318,10 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="6587923378399804057">Enllaç que has copiat</translation>
 <translation id="6591833882275308647">El dispositiu <ph name="DEVICE_TYPE"/> no està gestionat</translation>
 <translation id="1981901003428052480">Per suprimir les galetes de Brave d'aquest dispositiu, <ph name="BEGIN_LINK"/>tanca la sessió de Brave<ph name="END_LINK"/>.</translation>
-<translation id="6596573334527383067">Mostra els resultats d'ahir</translation>
 <translation id="6596816719288285829">Adreça IP</translation>
 <translation id="6597665340361269064">90 graus</translation>
 <translation id="6599642189720630047">Productes que segueixes</translation>
 <translation id="6613742613135780554">seguiment de mans</translation>
-<translation id="5887670611153282204">Més informació sobre el teu motor de cerca a Brave</translation>
 <translation id="6615297766614333076">Apiladora 2</translation>
 <translation id="6619496928666593220">IBAN no emplenat</translation>
 <translation id="662009501953240458">Afegeix el vehicle de manera segura a Google Wallet</translation>
@@ -3315,6 +3355,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="6668389483194953109">S'ha trobat el nom de la mida del paper "custom", però la propietat "custom_size" està buida o no és vàlida.</translation>
 <translation id="667044980437620424">S'ha activat Emplenament automàtic</translation>
 <translation id="6670729408462528018">Galeria</translation>
+<translation id="4670564340385807132">Voleu suprimir el suggeriment de formulari de Brave?</translation>
 <translation id="6675846980676550611">No es permet la RA</translation>
 <translation id="6677738644213083042">Canvia a aquesta pestanya</translation>
 <translation id="7691784300114873847">El navegador Brave està provant d'emplenar la teva contrasenya a <ph name="APP_NAME"/>.</translation>
@@ -3335,6 +3376,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="6698381487523150993">Creat:</translation>
 <translation id="2705279181653063410">Per desactivar Pix a Brave, ves a la <ph name="BEGIN_LINK1"/>configuració de pagament<ph name="END_LINK1"/></translation>
 <translation id="67007264085648978">Control lliscant de posició del temps</translation>
+<translation id="67008498521868073">Tanca la sessió de tots els comptes de google.com</translation>
 <translation id="6702919718839027939">Presenta</translation>
 <translation id="6704458454638854812">S'ha establert la propietat "custom_size" i s'espera que el nom sigui "custom".</translation>
 <translation id="670477556876354552">Cal reiniciar</translation>
@@ -3354,6 +3396,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="6721164594124191969">Etiquetes (brillants)</translation>
 <translation id="6726832600570791992">(emula un dispositiu de 32 bits)</translation>
 <translation id="6727094998759448074">SRA4</translation>
+<translation id="672853333773293432">Sessió iniciada amb el compte</translation>
 <translation id="6732087373923685049">càmera</translation>
 <translation id="6738516213925468394">Les teves dades es van encriptar el dia <ph name="TIME"/> amb la teva <ph name="BEGIN_LINK"/>frase de contrasenya de sincronització<ph name="END_LINK"/>. Introdueix-la per començar la sincronització.</translation>
 <translation id="6740851646645036700">Has arribat al límit d'ajuda amb l'escriptura per ara. Torna-ho a provar més tard.</translation>
@@ -3368,6 +3411,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="3557432974914530754">S'ha suprimit el suggeriment de Brave</translation>
 <translation id="6757797048963528358">El dispositiu ha entrat en mode de repòs.</translation>
 <translation id="6758934187792712102"><ph name="URL"/> vol utilitzar els sensors de moviment i de llum</translation>
+<translation id="3829555700225710632">Ves al gestor de contrasenyes de Brave</translation>
 <translation id="6770747695101757579">Paper (cotó)</translation>
 <translation id="3576010969994131987">Per utilitzar YouTube, continua al teu Compte de Brave</translation>
 <translation id="6775759552199460396">JIS B2</translation>
@@ -3376,6 +3420,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="4302311572898487420">El gestor de contrasenyes de Brave necessita accés al clauer de macOS</translation>
 <translation id="4781898271970570523">Normalment et connectes a aquest lloc web de manera segura, però aquesta vegada Brave no ha pogut utilitzar una connexió segura. És possible que un atacant estigui provant d'espiar o de modificar la connexió a la xarxa. <ph name="LEARN_MORE"/></translation>
 <translation id="6783857615096909676">Permet sempre que <ph name="HANDLER_HOSTNAME"/> obri els enllaços de <ph name="PROTOCOL"/></translation>
+<translation id="8425450156395369987">Pots canviar el motor de cerca en qualsevol moment a la configuració de Brave.</translation>
 <translation id="6786145470008421571">Sobre de 6 x 9 polzades</translation>
 <translation id="6786747875388722282">Extensions</translation>
 <translation id="6789062271869667677">Continu (llarg)</translation>
@@ -3394,6 +3439,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="6808579246645021886">Pestanyes i fitxers compartits</translation>
 <translation id="681021252041861472">Camp obligatori</translation>
 <translation id="6810899417690483278">Identificador de personalització</translation>
+<translation id="6815861164669871832">Pregunta sobre una pestanya</translation>
 <translation id="681631578600400068">Desa el permís de conduir</translation>
 <translation id="6817217109584391709">JavaScript</translation>
 <translation id="6820143000046097424">ports en sèrie</translation>
@@ -3408,6 +3454,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="6834757537110528125">Aquest lloc web no admet una connexió segura</translation>
 <translation id="6841864657731852591">Cilindre de gravat</translation>
 <translation id="6842196666980060516">184 x 260 mm</translation>
+<translation id="6843919992766261684">A partir d'ara, <ph name="ISSUER"/> deixarà de confirmar automàticament aquesta adreça electrònica</translation>
 <translation id="6844746916504777213">No comparteixis mai aquests llocs web</translation>
 <translation id="6844998850832008753">S'ha permès el seguiment de mans aquesta vegada</translation>
 <translation id="976643339176907534">Botó Gestiona la configuració de seguretat: activa'l per gestionar Navegació segura i altres opcions de la configuració de Brave</translation>
@@ -3415,6 +3462,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="6852204201400771460">Vols tornar a carregar l'aplicació?</translation>
 <translation id="6854691830678097752">Per pagar ràpidament, desa aquest CVC al teu compte, <ph name="ACCOUNT_EMAIL"/></translation>
 <translation id="6858034839887287663">A2x4</translation>
+<translation id="6858341433205161172"><ph name="DEVICE_NAME"/> (aquest navegador)</translation>
 <translation id="6860888819347870819">Pot demanar permís per entrar al mode d'imatge sobre imatge</translation>
 <translation id="6864189428899665393">267 x 389 mm</translation>
 <translation id="6865412394715372076">En aquests moments no es pot verificar la targeta</translation>
@@ -3459,13 +3507,13 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="6924933062125062950">Suprimeix el document d'identitat</translation>
 <translation id="6925267999184670015">B+ nord-americà</translation>
 <translation id="6927878187051807444">fitxers de la càmera i captures de pantalla</translation>
-<translation id="6090573860187511325"><ph name="BEGIN_BOLD"/>El motor de cerca predeterminat et permet fer cerques al web i proporciona les funcions de Brave<ph name="END_BOLD"/>, com ara la cerca des de la barra d'adreces i des d'imatges de pàgines web. Si el teu motor de cerca no admet una funció, és possible que no estigui disponible.</translation>
 <translation id="6722453239914327220">Aquest nom prové del teu Compte de Brave</translation>
 <translation id="6935077351544118151">Ara pots emplenar automàticament les targetes de fidelització de Google Wallet</translation>
 <translation id="6935179587384421592"><ph name="SIZE"/>. És possible que alguns llocs web es carreguin més a poc a poc la propera vegada que els visitis.</translation>
 <translation id="6936976777388162184">Aquest és un dispositiu amb llicència integrada i no es pot inscriure amb la Llicència de Kiosk i Signage.</translation>
 <translation id="6942444979237658241">Comentaris - <ph name="GROUP_NAME"/></translation>
 <translation id="6944692733090228304">Has introduït la contrasenya en un lloc web que no està gestionat per <ph name="BEGIN_BOLD"/><ph name="ORG_NAME"/><ph name="END_BOLD"/>. Per protegir el teu compte, no facis servir la mateixa contrasenya en altres aplicacions ni llocs web.</translation>
+<translation id="6945116087771548601">Ves a les baixades</translation>
 <translation id="6948051842255602737">S'ha acabat la partida. La teva puntuació és <ph name="SCORE"/>.</translation>
 <translation id="4203796512947064623">Quan facis compres a Brave, veuràs Pix com a opció</translation>
 <translation id="6948701128805548767">Per veure els mètodes i els requisits de recollida, selecciona una adreça</translation>
@@ -3475,7 +3523,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="695140971690006676">Reinicia-ho tot</translation>
 <translation id="6954269228996542693">S'estan baixant els paquets d'idioma... <ph name="PERCENT"/> %</translation>
 <translation id="695582302419398462">Cartró (doble doble)</translation>
-<translation id="6957153644870901611">Activa Emplenament automàtic millorat per emplenar automàticament més camps</translation>
 <translation id="6957887021205513506">Sembla que el certificat del servidor és una falsificació.</translation>
 <translation id="774679539085757206">Gestiona la configuració de privadesa de Brave al teu Compte de Brave</translation>
 <translation id="3446213142631997348">El gestor de contrasenyes de Brave pot obtenir aquests codis per a tu des del teu compte de Gmail <ph name="EMAIL"/>. Pots canviar d'opinió i <ph name="IDS_AUTOFILL_GMAIL_OTP_OPT_IN_LEARN_MORE_LINK"/>.</translation>
@@ -3498,6 +3545,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="6978236010531171013">Comparteix igualment</translation>
 <translation id="6979158407327259162">Google Drive</translation>
 <translation id="6979440798594660689">Silencia (opció predeterminada)</translation>
+<translation id="6979737339423435258">Des de sempre</translation>
 <translation id="6983783921975806247">OID registrat</translation>
 <translation id="6984095691972094111">Estic intentant aprendre un idioma nou. Crea un test per ajudar-me a practicar el vocabulari i la gramàtica.</translation>
 <translation id="698450079873764780">Ajuda'm a preparar-me per a una conversa difícil fent un joc de rol amb mi perquè pugui practicar les respostes</translation>
@@ -3516,6 +3564,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="7013835112918108252">Pot demanar permís per bloquejar i utilitzar el ratolí</translation>
 <translation id="2871736177221289934">Brave registra com utilitzes la funció, com ara les teves sol·licituds i el teu comportament quan acceptes o ignores els suggeriments</translation>
 <translation id="7014741021609395734">Nivell de zoom</translation>
+<translation id="7016016144157344115">Finestra <ph name="WINDOW_NUMBER"/> · 1 pestanya</translation>
 <translation id="7016992613359344582">Aquests càrrecs poden ser únics o periòdics i és possible que no s'indiquin d'una manera evident.</translation>
 <translation id="7020464868401003526">L'URL de la drecera supera la longitud màxima permesa de <ph name="MAX_LENGTH"/> caràcters.</translation>
 <translation id="7020581144940000377">Utilitza la ubicació aproximada</translation>
@@ -3534,8 +3583,8 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="7048095965575426564">European Fanfold</translation>
 <translation id="7050187094878475250">Has provat de connectar-te a <ph name="DOMAIN"/>, però el servidor ha presentat un certificat amb un període de validesa massa llarg per poder confiar-hi.</translation>
 <translation id="7053983685419859001">Bloqueja</translation>
+<translation id="7054563057916451424"><ph name="DESTINATION"/>, s'obre en una pestanya nova</translation>
 <translation id="7054717457611655239">A partir d'ara, desa els fitxers a <ph name="CLOUD_PROVIDER"/>.</translation>
-<translation id="7057567173736333354">Descriu la imatge</translation>
 <translation id="7058163556978339998"><ph name="BROWSER"/> ha verificat que <ph name="ISSUER"/> ha emès el certificat d'aquest lloc web.</translation>
 <translation id="7058774143982824355">Servei d'anàlisi de contrasenyes de CSV</translation>
 <translation id="7059913660448028407">No disponible ara mateix</translation>
@@ -3555,6 +3604,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="7083258188081898530">Safata 9</translation>
 <translation id="70846382339153529">Text d'OpenDocument</translation>
 <translation id="7086090958708083563">Pujada sol·licitada per l'usuari</translation>
+<translation id="7087807086191250928">Gemini pot cometre errors. Mantén premut el suggeriment per revisar la font original i assegurar-te que aquesta informació sigui correcta.</translation>
 <translation id="7089745480771070611">S'obre al tauler lateral</translation>
 <translation id="7090698782953528257">Ajuda'm a fer un gràfic d'una funció per visualitzar l'equació matemàtica i veure la forma de la corba</translation>
 <translation id="7092087596499105699">L'administrador ha configurat el connector de passarel·la segura per protegir l'accés a les aplicacions web privades de la teva organització. És possible que utilitzi dades del teu perfil de treball per verificar l'accés.</translation>
@@ -3576,7 +3626,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="7120588595737538743">baixades i captures de pantalla</translation>
 <translation id="7124354851782353862">Introdueix el CVC</translation>
 <translation id="7129409597930077180">No es pot enviar a aquesta adreça. Selecciona'n una altra.</translation>
-<translation id="7129809579943936035"><ph name="VALUE_PROP"/> <ph name="DETAILS"/></translation>
 <translation id="7130775116821607281">Pujada bloquejada</translation>
 <translation id="7132939140423847331">L'administrador ha prohibit copiar aquestes dades.</translation>
 <translation id="7134653428559514680">No es recomana compartir contingut d'aquest lloc web</translation>
@@ -3617,6 +3666,7 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="7195432682252510959">Utilitza aquest codi en el moment de tramitar la compra. Vàlid fins al dia <ph name="DATE"/>.</translation>
 <translation id="7195852673246414183">Un cop hagis activat aquesta opció de configuració, torna a aquesta pestanya per començar a escriure</translation>
 <translation id="5870336551899264245">Brave enviarà automàticament a Brave el contingut de la pàgina i els URL de les pestanyes obertes que puguin ser rellevants per a la teva pregunta a fi d'obtenir respostes més personalitzades. Brave només compartirà les pestanyes de la finestra en què estàs treballant.</translation>
+<translation id="5858078029174489466">Emplena automàticament aquesta targeta per a les compres fetes a Brave quan s'hagi desat en aquest dispositiu</translation>
 <translation id="7199278868241956094">Oficio</translation>
 <translation id="2540471381262404386">Estableix Brave com a navegador predeterminat del sistema</translation>
 <translation id="7210863904660874423"><ph name="HOST_NAME"/> no compleix la normativa de seguretat.</translation>
@@ -3639,7 +3689,6 @@ Per amagar les opcions de Paga més tard, ves a la <ph name="BEGIN_LINK"/>config
 <translation id="7240120331469437312">Nom alternatiu del subjecte del certificat</translation>
 <translation id="7243010569062352439"><ph name="PASSWORDS"/>; <ph name="SIGNIN_DATA"/></translation>
 <translation id="7243771829620208687">RA0</translation>
-<translation id="7244061187185055290">Descriu breument el que cerques</translation>
 <translation id="7247459554233215758">Toca els detalls de la targeta per afegir-los en tramitar la compra.</translation>
 <translation id="7250174481516136841"><ph name="BEGIN_LINK"/>Més informació<ph name="END_LINK"/> sobre els avantatges de les targetes</translation>
 <translation id="7251437084390964440">La configuració de la xarxa no compleix l'estàndard ONC. Pot ser que algunes opcions de configuració no s'hagin importat.
@@ -3708,7 +3757,6 @@ Detalls addicionals:
 <translation id="7372526636730851647">Foto (brillant)</translation>
 <translation id="7372973238305370288">resultat de la cerca</translation>
 <translation id="7374461526650987610">Gestors de protocol</translation>
-<translation id="3898257577441589237">Aquest problema es produeix a causa d'un certificat que tu o una altra persona heu instal·lat al dispositiu. Se sap que aquest certificat s'utilitza per supervisar i interceptar xarxes, i Brave no hi confia. Tot i que hi ha casos en què és legítim dur a terme una supervisió, per exemple, en el cas d'una empresa o d'un centre educatiu, Brave vol assegurar-se que estiguis al cas d'aquesta situació, encara que no la puguis evitar. La supervisió es pot produir en qualsevol navegador o aplicació que accedeixi al web.</translation>
 <translation id="73750335798090836">Per millorar la protecció, utilitza sempre l'empremta digital, la cara o un altre bloqueig de pantalla quan facis servir informació sensible, com ara documents de viatge i d'identitat</translation>
 <translation id="7375532151824574023">{NUM_COOKIES,plural, =0{No es permet cap lloc web}=1{Es permet 1 lloc web}other{Es permeten # llocs web}}</translation>
 <translation id="7375818412732305729">S'adjunta un fitxer</translation>
@@ -3716,7 +3764,6 @@ Detalls addicionals:
 <translation id="7377249249140280793"><ph name="RELATIVE_DATE"/> - <ph name="FULL_DATE"/></translation>
 <translation id="7378594059915113390">Controls multimèdia</translation>
 <translation id="7378810950367401542">/</translation>
-<translation id="3173824377856109157">Brave pot emplenar automàticament els camps difícils que l'emplenament automàtic estàndard podria ometre</translation>
 <translation id="7380398842872229465">10 x 15 polzades</translation>
 <translation id="7381551826960739226">L'emplenament automàtic de formes de pagament està desactivat perquè aquest formulari no utilitza una connexió segura.</translation>
 <translation id="7382980704744807223">Baixada sospitosa</translation>
@@ -3757,7 +3804,7 @@ Detalls addicionals:
 <translation id="7425037327577270384">Ajuda'm a escriure</translation>
 <translation id="7426745633088095666">Pestanyes compartides</translation>
 <translation id="7429429656042611765">Executive</translation>
-<translation id="288933326661929857">Verifica la teva identitat perquè Brave pugui emplenar la informació de pagament.</translation>
+<translation id="7430649113830485349">Revisa les accions clau</translation>
 <translation id="7437289804838430631">Afegeix informació de contacte</translation>
 <translation id="7441627299479586546">Usuari de la política incorrecte</translation>
 <translation id="7442389976360981500">Vols permetre el seguiment de mans?</translation>
@@ -3769,6 +3816,7 @@ Detalls addicionals:
 <translation id="7451311239929941790"><ph name="BEGIN_LINK"/>Obtenir més informació<ph name="END_LINK"/> sobre aquest problema</translation>
 <translation id="745208957946308667">Joc del dinosaure. Prem la barra espaiadora per jugar-hi.</translation>
 <translation id="7453032093368223821">Gestiona altres dades</translation>
+<translation id="4065553278464642148">Aquest servidor no ha pogut comprovar que sigui <ph name="DOMAIN"/> perquè utilitza un certificat de seguretat que Brave o la configuració del sistema per a l'encriptació del trànsit web no consideren de confiança. Això pot ser a causa d'una configuració incorrecta o d'un atacant que ha interceptat la teva connexió. <ph name="BEGIN_VIEW_CERTIFICATE_LINK"/>Mostra el certificat<ph name="END_VIEW_CERTIFICATE_LINK"/></translation>
 <translation id="7454377933424667109">Compte al núvol</translation>
 <translation id="745640750744109667">A0x3</translation>
 <translation id="7463068149674892185">No es recomana aquesta acció</translation>
@@ -3794,7 +3842,7 @@ Detalls addicionals:
 <translation id="7490622939531327327">Comprensió més intel·ligent dels formularis</translation>
 <translation id="7495528107193238112">Aquest contingut està bloquejat. Contacta amb el propietari del lloc web per resoldre el problema.</translation>
 <translation id="1314010941893038514">Quan facis compres a Brave, veuràs la cartera electrònica i Pix com a opcions</translation>
-<translation id="7500917112031739411">Mostra per grup</translation>
+<translation id="7499684925421947861">Vols permetre que <ph name="ACTOR_NAME"/> iniciï la sessió a <ph name="DOMAIN"/> per tu?</translation>
 <translation id="7501663406926337752">La teva organització ha marcat aquest lloc web</translation>
 <translation id="7502044688973049724">gestionar la teva informació</translation>
 <translation id="7506748477220312995">Fonts del suggeriment</translation>
@@ -3835,9 +3883,11 @@ Detalls addicionals:
 <translation id="7559278538486662777">No es pot canviar la mida d'aquesta aplicació.</translation>
 <translation id="7561202748196702434">la navegació en mode aïllat</translation>
 <translation id="7561784249784255101">Disc digital versàtil</translation>
+<translation id="5304100303568917877">Podries perdre l'accés al compte de <ph name="ORG_NAME"/> o tenir problemes de suplantació d'identitat. Brave et recomana que canviïs la contrasenya ara.</translation>
 <translation id="7567204685887185387">Aquest servidor no ha pogut comprovar que sigui <ph name="DOMAIN"/> perquè és possible que el seu certificat de seguretat s'hagi emès de manera fraudulenta. Això pot ser a causa d'una configuració incorrecta o d'un atacant que intercepta la vostra connexió.</translation>
 <translation id="8661288256654172117">Brave està provant d'emplenar la teva contrasenya a <ph name="APP_NAME"/>.</translation>
 <translation id="7569072768465750771">{COUNT,plural, =0{Cap}=1{1 pestanya en aquest dispositiu}other{# pestanyes en aquest dispositiu}}</translation>
+<translation id="6386821459680628976">Voleu suprimir la targeta de crèdit de Brave?</translation>
 <translation id="7569983096843329377">Negre</translation>
 <translation id="7570524564113479209">Actualitza el document d'identitat a Google Wallet</translation>
 <translation id="7570862164055912832">Números Redress</translation>
@@ -3852,7 +3902,6 @@ Detalls addicionals:
 <translation id="7584287158780898016">Activa les alertes de seguiment de preus</translation>
 <translation id="7586676035079382730">No està permès utilitzar les notificacions</translation>
 <translation id="7588707273764747927">Transferència</translation>
-<translation id="8492508688553753267">És possible que el teu Compte de Brave tingui l'opció <ph name="BEGIN_LINK_GAA"/>Activitat en aplicacions de Gemini<ph name="END_LINK_GAA"/></translation>
 <translation id="7591288787774558753">Vols compartir contingut confidencial?</translation>
 <translation id="7591636454931265313"><ph name="EMBEDDED_URL"/> vol utilitzar galetes i dades del lloc web a <ph name="TOP_LEVEL_URL"/></translation>
 <translation id="7592362899630581445">El certificat del servidor incompleix les restriccions de nom.</translation>
@@ -3881,9 +3930,9 @@ Detalls addicionals:
 <translation id="7631072086707140121">L'URL ha de ser https.</translation>
 <translation id="7633909222644580952">Dades de rendiment i informes d'errors</translation>
 <translation id="7634963626477752453">S'ha desat a la carpeta <ph name="FOLDER_NAME"/></translation>
-<translation id="6386821459680628976">Voleu suprimir la targeta de crèdit de Brave?</translation>
 <translation id="7637586430889951925">{COUNT,plural, =0{Cap}=1{1 contrasenya al compte (per a <ph name="DOMAIN_LIST"/>)}other{# contrasenyes al compte (per a <ph name="DOMAIN_LIST"/>)}}</translation>
 <translation id="7638605456503525968">Ports en sèrie</translation>
+<translation id="7644100755247241229">Utilitza Pix per pagar a amics i empreses amb Google Wallet</translation>
 <translation id="8275603180424408640">La contrasenya que acabes d'utilitzar s'ha trobat en una violació de les dades. El gestor de contrasenyes de Brave et recomana que la canviïs ara.</translation>
 <translation id="7647206758853451655">Qualitat d'impressió</translation>
 <translation id="7648133459447652947">Per mostrar el cursor, canvia d'aplicació, torna a carregar la pàgina o torna enrere</translation>
@@ -3898,6 +3947,7 @@ Detalls addicionals:
 <translation id="7658239707568436148">Cancel·la</translation>
 <translation id="7659327900411729175">Sobre Kaku 8</translation>
 <translation id="766014026101194726">{0,plural, =1{La política de l'administrador ha bloquejat l'opció de penjar aquest fitxer}other{La política de l'administrador ha bloquejat l'opció de penjar # fitxers}}</translation>
+<translation id="7660909719765799166">Ves a l'inici de sessió del compte</translation>
 <translation id="7661440329832413796">Ajuda'm a aprendre a programar en Python</translation>
 <translation id="7662298039739062396">Configuració controlada per una extensió</translation>
 <translation id="7662911501613893058"><ph name="USER_DISPLAY_NAME"/> ha marxat del grup</translation>
@@ -3912,6 +3962,7 @@ Detalls addicionals:
 <translation id="7675756033024037212">No es permet desplaçar-se ni fer zoom</translation>
 <translation id="7676643023259824263">Cerca el text (<ph name="TEXT"/>) del porta-retalls</translation>
 <translation id="7676840398262504532">La teva organització supervisa la còpia</translation>
+<translation id="767806704757698045">Només funciona en llocs web admesos</translation>
 <translation id="7678730592635586336">Torna a fer el vídeo</translation>
 <translation id="7679287273775285018">Paga amb la cartera electrònica</translation>
 <translation id="4628681623692678085">Consulta i gestiona l'historial de navegació a la configuració de Brave</translation>
@@ -3943,6 +3994,7 @@ Detalls addicionals:
 <translation id="7716147886133743102">Bloquejat per l'administrador</translation>
 <translation id="7716375162095500223">Ignorat o encara no penjat</translation>
 <translation id="7716424297397655342">Aquest lloc no es pot carregar des de la memòria cau</translation>
+<translation id="7717821180424994530">No s'hi ha unit</translation>
 <translation id="7718626066800460799">No es pot desar l'escaneig</translation>
 <translation id="772128550427553158">El CVC és a la part davantera de la targeta.</translation>
 <translation id="7724603315864178912">Retalla</translation>
@@ -3960,6 +4012,7 @@ Detalls addicionals:
 <translation id="921286857694606205">Personalitza la mida i els tipus de lletra a Brave</translation>
 <translation id="7752995774971033316">Sense gestionar</translation>
 <translation id="7755624218968747854">Corró principal</translation>
+<translation id="3027500266970040515">Emplena automàticament aquesta targeta per a les compres fetes a Brave quan s'hagi desat a Google Wallet</translation>
 <translation id="7758069387465995638">És possible que l'antivirus o el tallafoc hagi bloquejat la connexió.</translation>
 <translation id="7759147511335618829">Control i reprogramació disp. MIDI</translation>
 <translation id="7759809451544302770">Opcional</translation>
@@ -3971,6 +4024,7 @@ Detalls addicionals:
 <translation id="7765158879357617694">Mou</translation>
 <translation id="7766518757692125295">Skirt</translation>
 <translation id="776749070095465053">Tela</translation>
+<translation id="7770247511810814330">Suprimeix el permís</translation>
 <translation id="7772659560036894129">Noms de producte</translation>
 <translation id="7773005668374414287">Ordre idèntic de cara amunt</translation>
 <translation id="7779418012194492374">Revoca l'accés a <ph name="DEVICE_NAME"/></translation>
@@ -3985,6 +4039,7 @@ Detalls addicionals:
 <translation id="7791543448312431591">Afegeix</translation>
 <translation id="7798389633136518089">S'ha ignorat perquè la política no s'ha establert al núvol.</translation>
 <translation id="7800304661137206267">La connexió està encriptada mitjançant <ph name="CIPHER"/>, amb <ph name="MAC"/> per a l'autenticació de missatges i amb <ph name="KX"/> com a mecanisme d'intercanvi clau.</translation>
+<translation id="780228007282527248">Afegeix una pestanya o una imatge per millorar la cerca</translation>
 <translation id="7802523362929240268">El lloc web és legítim</translation>
 <translation id="7802989406998618639">Introdueix el codi de seguretat de <ph name="NUMBER_OF_DIGITS"/> dígits que es troba <ph name="SIDE_OF_CARD"/> perquè el banc pugui verificar la teva identitat</translation>
 <translation id="780301667611848630">No, gràcies</translation>
@@ -3994,7 +4049,6 @@ Detalls addicionals:
 <translation id="780756914888723112">Aquesta política permet fins a <ph name="MAX_HEADERS_PER_RULE_LIMIT"/> capçaleres per regla. Només s'utilitzaran les primeres <ph name="MAX_HEADERS_PER_RULE_LIMIT"/> capçaleres per regla.</translation>
 <translation id="7810410097247356677">Perquè la propera vegada puguis pagar més ràpidament, desa la targeta i el codi de seguretat encriptat al teu dispositiu</translation>
 <translation id="7812922009395017822">Mir</translation>
-<translation id="4670564340385807132">Voleu suprimir el suggeriment de formulari de Brave?</translation>
 <translation id="781440967107097262">Vols compartir el porta-retalls?</translation>
 <translation id="7814857791038398352">Microsoft OneDrive</translation>
 <translation id="7815352264092918456">Paper (llis)</translation>
@@ -4031,6 +4085,7 @@ Detalls addicionals:
 <translation id="7885670691503039914">Si el preu baixa en qualsevol lloc web, rebràs una alerta per correu electrònic. Aquesta pàgina es desarà a la carpeta d'adreces d'interès <ph name="LAST_BOOKMARKS_FOLDER"/>.</translation>
 <translation id="7887683347370398519">Comproveu el CVC i torneu-ho a provar</translation>
 <translation id="7887885240995164102">Entra a imatge sobre imatge</translation>
+<translation id="7888219259712865185">Els proveïdors de correu electrònic, com ara google.com, poden confirmar la teva adreça electrònica perquè no hagis de consultar la safata d'entrada</translation>
 <translation id="7888367499748383555">Sense comissions, TAE del 0 % (subjecte a idoneïtat)</translation>
 <translation id="7888575728750733395">Intent de renderització d'impressió</translation>
 <translation id="7890748547282909375">Inicia la sessió a Microsoft OneDrive per desar la captura de pantalla</translation>
@@ -4039,7 +4094,6 @@ Detalls addicionals:
 <translation id="7892865709991296481">configuració de pagament</translation>
 <translation id="7894280532028510793">Si està ben escrit, <ph name="BEGIN_LINK"/>prova d'executar el diagnòstic de xarxes<ph name="END_LINK"/>.</translation>
 <translation id="7901831439558593470">Sobre de 7 x 9 polzades</translation>
-<translation id="4362225295386962644">Quan utilitzes una contrasenya, Brave t'avisa si s'ha publicat en línia. Quan ho fa, les teves contrasenyes i els teus noms d'usuari s'encripten perquè ningú no els pugui llegir (ni tan sols Brave).</translation>
 <translation id="7906177144646315659">{NUM_HOURS,plural, =1{Creat fa 1 hora}other{Creat fa {NUM_HOURS} hores}}</translation>
 <translation id="7908648876066812348">S'està activant la targeta virtual</translation>
 <translation id="3733419689526948053"><ph name="RUN_CHROME_SAFETY_CHECK_FOCUSED_FRIENDLY_MATCH_TEXT"/>. Prem Tab i després Retorn per anar a la pàgina de comprovació de seguretat de Brave a la configuració.</translation>
@@ -4047,6 +4101,7 @@ Detalls addicionals:
 <translation id="7911651285409665023">Tanca i torna a <ph name="TAB_TITLE"/></translation>
 <translation id="7912924955815015552">Importat de Safari</translation>
 <translation id="7916162853251942238">Base flexogràfica</translation>
+<translation id="7916802424606434188">Obre la finestra <ph name="WINDOW_INDEX"/> (<ph name="NUM_TABS"/> pestanyes) en una finestra nova</translation>
 <translation id="791698251820376781">La teva organització no et permet iniciar la sessió</translation>
 <translation id="4734500727862452300">Desa entrades, esdeveniments i altra informació de les pàgines que consultes, no només dels formularis que emplenes. Després, accedeix ràpidament als teus passis, com ara entrades per a esdeveniments i targetes de fidelització. La informació desada es pot mostrar als teus dispositius i en tots els productes de Brave.</translation>
 <translation id="7930282586031445870">La pantalla de les condicions del servei de Compra ara, paga més tard està tancada.</translation>
@@ -4080,7 +4135,6 @@ Detalls addicionals:
 <translation id="7961015016161918242">Mai</translation>
 <translation id="7961493403319780137">Més informació sobre aquesta funció - Emplena automàticament els codis de verificació de Gmail</translation>
 <translation id="7962467575542381659">Màquina de la plataforma</translation>
-<translation id="5335890850142030688">Brave deixarà de confirmar automàticament aquesta adreça electrònica en llocs web compatibles.</translation>
 <translation id="7966803981046576691">Tipus de compte de treball</translation>
 <translation id="7967973398323409409">La informació d'emplenament automàtic no la veu mai ningú</translation>
 <translation id="79682505114836835">El valor "<ph name="VALUE"/>" no és un color hexadecimal vàlid.</translation>
@@ -4092,7 +4146,6 @@ Detalls addicionals:
 <translation id="7979463492896063081">{TIME_DIMENSION,plural, =0{Fa <ph name="TIME_COUNT"/> min}=1{Fa <ph name="TIME_COUNT"/> h}other{Fa <ph name="TIME_COUNT"/> d}}</translation>
 <translation id="798134797138789862">Pot demanar permís per utilitzar dispositius i dades de realitat virtual</translation>
 <translation id="7983569303268727247">S'està emplenant la teva informació</translation>
-<translation id="8896585555528145662">En aquest moment no podeu visitar <ph name="SITE"/> perquè el lloc web ha enviat credencials barrejades que Brave no pot processar. Els errors i els atacs de xarxa solen ser temporals, de manera que és probable que aquesta pàgina torni a funcionar més tard.</translation>
 <translation id="7986319120639858961"><ph name="CARD_TITLE"/> <ph name="TIME"/> <ph name="BOOKMARKED"/> <ph name="TITLE"/> <ph name="DOMAIN"/></translation>
 <translation id="7987087088851949178">La llista d'emissors de Compra ara, paga més tard disponibles per pagar a terminis està oberta a alçada completa.</translation>
 <translation id="7990290316254726169">Estàs veient aquest advertiment perquè aquest lloc web no admet HTTPS i estàs en mode aïllat. <ph name="BEGIN_LEARN_MORE_LINK"/>Més informació sobre aquest advertiment<ph name="END_LEARN_MORE_LINK"/></translation>
@@ -4102,7 +4155,6 @@ Detalls addicionals:
 <translation id="7995512525968007366">No especificat</translation>
 <translation id="7997855386298213183">pestanyes compartides</translation>
 <translation id="7999482381722829925">Crea una llista de comprovació per fer una neteja a fons. Ordena-la per prioritats i habitacions i centra-la en els llocs que se solen passar per alt.</translation>
-<translation id="4065553278464642148">Aquest servidor no ha pogut comprovar que sigui <ph name="DOMAIN"/> perquè utilitza un certificat de seguretat que Brave o la configuració del sistema per a l'encriptació del trànsit web no consideren de confiança. Això pot ser a causa d'una configuració incorrecta o d'un atacant que ha interceptat la teva connexió. <ph name="BEGIN_VIEW_CERTIFICATE_LINK"/>Mostra el certificat<ph name="END_VIEW_CERTIFICATE_LINK"/></translation>
 <translation id="800218591365569300">Prova de tancar altres pestanyes o programes per alliberar memòria.</translation>
 <translation id="8002230960325005199">Mostra llocs web relacionats en una pestanya nova</translation>
 <translation id="8003046808285812021">"<ph name="SEARCH_TERMS"/>"</translation>
@@ -4123,7 +4175,7 @@ Detalls addicionals:
 <translation id="8037117624646282037">Qui ha utilitzat el dispositiu recentment</translation>
 <translation id="803771048473350947">Fitxer</translation>
 <translation id="8038182528865038593">Vermell 2</translation>
-<translation id="8041089156583427627">Envia suggeriments</translation>
+<translation id="8041089156583427627">Envia comentaris</translation>
 <translation id="8043255123207491407">Consulta els termes i condicions del venedor</translation>
 <translation id="8044986521421349135">La teva pestanya més recent</translation>
 <translation id="8052898407431791827">S'ha copiat al porta-retalls</translation>
@@ -4131,13 +4183,11 @@ Detalls addicionals:
 <translation id="8063875539456488183">Desa el preu i fes-ne un seguiment</translation>
 <translation id="8065767681506419412">Aquesta política especifica els tipus de dades que no s'admeten a la plataforma actual: <ph name="TYPE_LIST"/>.</translation>
 <translation id="8066225060526005217">Gestionat per la configuració de galetes</translation>
-<translation id="5442778523450464826">Acabes d'introduir la contrasenya en un lloc web enganyós. Brave pot ajudar-te. Per canviar la contrasenya i notificar a Brave que el compte pot estar en perill, fes clic a Protegeix el compte.</translation>
 <translation id="8070439594494267500">Icona de l'aplicació</translation>
 <translation id="8075588646978457437">Paper autoadhesiu</translation>
 <translation id="7738019368151747786">Crea un full de càlcul de Brave ràpidament</translation>
 <translation id="8075898834294118863">Gestiona la configuració del lloc web</translation>
 <translation id="8076492880354921740">Pestanyes</translation>
-<translation id="546884209099464360">A <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/> trobaràs altres maneres d'explorar l'historial de navegació del teu Compte de Brave, com ara <ph name="BEGIN_LINK_GAA"/>Activitat en aplicacions de Gemini<ph name="END_LINK_GAA"/></translation>
 <translation id="8077465698530018904">Suprimeix la regió seleccionada</translation>
 <translation id="8077669823243888800">Sobre xinès número 8</translation>
 <translation id="8078006011486731853">{0,plural, =1{Vols penjar el fitxer confidencial?}other{Vols penjar els fitxers confidencials?}}</translation>
@@ -4162,7 +4212,7 @@ Detalls addicionals:
 <translation id="810875025413331850">No s'ha trobat cap dispositiu a prop.</translation>
 <translation id="8116925261070264013">Silenciats</translation>
 <translation id="8118489163946903409">Mètode de pagament</translation>
-<translation id="8118506371121007279">Envia suggeriments</translation>
+<translation id="8118506371121007279">Envia comentaris</translation>
 <translation id="812020627659652807">Suprimeix els fitxers ara</translation>
 <translation id="8120720167840853945">Aquesta política no controla el comportament predeterminat de cap altra política.</translation>
 <translation id="8120827570827570666">Domini del comerciant</translation>
@@ -4189,6 +4239,7 @@ Detalls addicionals:
 <translation id="8163468049564974856">Activa l'emplenament automàtic per tramitar compres en línia de manera segura. Els detalls de la targeta s'encripten a Google Wallet.</translation>
 <translation id="8163866351304776260">Encunyació quàdruple a l'esquerra</translation>
 <translation id="8164078261547504572">Vols rebre correus electrònics quan baixin els preus?</translation>
+<translation id="8421788092011022584">És possible que el teu Compte de Brave tingui l'opció <ph name="BEGIN_LINK_GAA"/>Historial de Gemini<ph name="END_LINK_GAA"/></translation>
 <translation id="8169175551046720804">Les claus "<ph name="DATA_CONTROLS_KEYS"/>" no es poden establir en el mateix diccionari</translation>
 <translation id="8172809706700703589">Crea una llista d'equipatge per al meu viatge</translation>
 <translation id="8174047975335711832">Informació del dispositiu</translation>
@@ -4196,7 +4247,6 @@ Detalls addicionals:
 <translation id="4351627595884993315">Brave t'està oferint desar les targetes al Compte de Brave perquè tens la sessió iniciada. Pots canviar aquest comportament a la configuració.</translation>
 <translation id="8176440868214972690">L'administrador d'aquest dispositiu ha enviat informació als llocs web següents, com ara opcions de configuració o polítiques.</translation>
 <translation id="818254048113802060">{0,plural, =1{S'ha bloquejat <ph name="FILE_NAME"/> a causa del contingut}other{S'han bloquejat <ph name="FILE_COUNT"/> fitxers a causa del contingut}}</translation>
-<translation id="4272901805803707638">Pots canviar el motor de cerca en qualsevol moment a la configuració de Brave. Si no veus el teu motor de cerca preferit, pots fer una cerca des del seu lloc web. Veuràs que apareix com a motor de cerca visitat recentment a la configuració de Brave i podràs establir-lo com a motor de cerca predeterminat.</translation>
 <translation id="8188830160449823068">L'IBAN només s'ha desat al dispositiu</translation>
 <translation id="8189557652711717875">El motor de cerca que triïs s'utilitzarà per a funcions com ara fer cerques des de la barra d'adreces i a partir d'imatges en pàgines web.</translation>
 <translation id="8190193880870196235">Gestionat per una extensió</translation>
@@ -4206,10 +4256,12 @@ Detalls addicionals:
 <translation id="8199437620497683918">Disc òptic (brillant)</translation>
 <translation id="8202097416529803614">Resum de la comanda</translation>
 <translation id="8202370299023114387">Conflicte</translation>
+<translation id="912225951896594871">Tauler de la Cerca de Brave</translation>
 <translation id="8208363704094329105">300 x 400 mm</translation>
 <translation id="8208629719488976364">El contingut de les pàgines que imprimeixes i la informació sobre la impressora s'envien a Google Cloud o a tercers perquè l'analitzin. Per exemple, pot ser que s'analitzi per detectar-hi dades sensibles, que s'emmagatzemi d'acord amb les polítiques de l'empresa i que el teu administrador el pugui veure.</translation>
 <translation id="8210490490377416373">Selecciona el nom de la política</translation>
 <translation id="8211406090763984747">La connexió és segura</translation>
+<translation id="8213803874191593803">{NUM_SOURCES,plural, =1{+ 1 font més}other{+ # fonts més}}</translation>
 <translation id="8213853114485953510">JIS Exec</translation>
 <translation id="8216640997712497593">14 x 18 polzades</translation>
 <translation id="8218327578424803826">Ubicació assignada:</translation>
@@ -4273,6 +4325,7 @@ Detalls addicionals:
 <translation id="8298399736867690281">La targeta s'ha desat només al dispositiu</translation>
 <translation id="8300302621078931927">Desa el document d'identitat de manera segura a Google Wallet</translation>
 <translation id="8301894345671534559">Introdueix el codi</translation>
+<translation id="830342764194666561">S'ha canviat la configuració del lloc web</translation>
 <translation id="830498451218851433">Plegat per la meitat</translation>
 <translation id="830868413617744215">Beta</translation>
 <translation id="8310477433309274098">Sense comissions, TAE del 0 %</translation>
@@ -4281,7 +4334,6 @@ Detalls addicionals:
 <translation id="8316555157357957253">S'està utilitzant</translation>
 <translation id="8319414634934645341">Ús ampliat de claus</translation>
 <translation id="831997045666694187">Tarda</translation>
-<translation id="8425450156395369987">Pots canviar el motor de cerca en qualsevol moment a la configuració de Brave.</translation>
 <translation id="8321476692217554900">notificacions</translation>
 <translation id="8323505966575306467">Afegeix més protecció a les contrasenyes</translation>
 <translation id="832547548543012337">Suprimeix el passaport</translation>
@@ -4293,6 +4345,7 @@ Detalls addicionals:
 <translation id="833935588477667012"><ph name="FIELD_LABEL"/> (obligatori)</translation>
 <translation id="8339463238135163999"><ph name="DESCRIPTION"/><ph name="SEPARATOR"/><ph name="TIMESTMAP"/></translation>
 <translation id="8340095855084055290"><ph name="EXPIRATION_MONTH"/>/<ph name="EXPIRATION_YEAR"/></translation>
+<translation id="8340798050747465939">S'hi ha unit, detalls no disponibles</translation>
 <translation id="8344776605855290140">S'ha obert la inscripció de targetes virtuals a alçada completa</translation>
 <translation id="834805203690963649">Els atacants poden veure i canviar la informació que envies o reps del lloc web.</translation>
 <translation id="8349305172487531364">Barra d'adreces d'interès</translation>
@@ -4313,6 +4366,7 @@ Detalls addicionals:
 <translation id="8371841335382565017">Mostra la llista de dispositius per emetre</translation>
 <translation id="8371889962595521444">Certificats arrel personalitzats</translation>
 <translation id="8374636051559112948">Varia</translation>
+<translation id="2790916299775928255">Tauler lateral de la Cerca de Brave</translation>
 <translation id="8377507422902936905">Comandes</translation>
 <translation id="837840316697671463">Si no trobes un fitxer al dispositiu, cerca'l a <ph name="CLOUD_PROVIDER"/>.</translation>
 <translation id="8378714024927312812">Gestionat per la teva organització</translation>
@@ -4332,6 +4386,7 @@ Detalls addicionals:
 <translation id="15931837016421186">Gestiona la informació que sincronitzes a la configuració de Brave</translation>
 <translation id="8405621913275228683">L'escaneig s'ha perdut a causa d'un error desconegut</translation>
 <translation id="8406071103346257942">deixar d'utilitzar el bloqueig de pantalla per emplenar les contrasenyes</translation>
+<translation id="8407618705357144341">Unió a Microsoft Entra:</translation>
 <translation id="8409413588194360210">gestors de pagament</translation>
 <translation id="8410956920192583322">Mensual o 4 terminis</translation>
 <translation id="8412145213513410671">Bloqueigs (<ph name="CRASH_COUNT"/>)</translation>
@@ -4359,7 +4414,6 @@ Detalls addicionals:
 <translation id="8446884382197647889">Més informació</translation>
 <translation id="8449036207308062757">Gestiona l'emmagatzematge</translation>
 <translation id="8449155699563577224">17 x 24 polzades</translation>
-<translation id="8449513475775663994">Vols suprimir l'adreça electrònica verificada?</translation>
 <translation id="8449836157089738489">Obre'ls tots en un grup de pestanyes nou</translation>
 <translation id="8451518040456311377">Desa i emplena documents d'identitat</translation>
 <translation id="1785963607001474601">L'administrador pot fer canvis al perfil i al navegador de manera remota, analitzar informació sobre el navegador mitjançant informes i dur a terme altres tasques necessàries. És possible que l'activitat d'aquest dispositiu també es gestioni fora de Brave.  <ph name="BEGIN_LINK"/>Més informació<ph name="END_LINK"/></translation>
@@ -4391,7 +4445,6 @@ Detalls addicionals:
 <translation id="8513580896341796021">S'ha iniciat la baixada. Per veure-la, prem |<ph name="ACCELERATOR"/>|.</translation>
 <translation id="8515544520486085367">Emplena automàticament el pagament</translation>
 <translation id="8519753333133776369">Dispositiu d'interfície humana permès pel teu administrador</translation>
-<translation id="1426902392270366682">Brave et pot ajudar a protegir el Compte de Brave i a canviar la contrasenya.</translation>
 <translation id="8523574453888018351">Ensenya'm un idioma nou</translation>
 <translation id="852450791482410042">Paga ara</translation>
 <translation id="8533411848724153701">Gemini</translation>
@@ -4405,8 +4458,8 @@ Detalls addicionals:
 <translation id="8541579497401304453">Connecta amb una empresa iniciant una trucada telefònica.</translation>
 <translation id="8542014550340843547">Grapat triple a la part inferior</translation>
 <translation id="8542617028204211143">SRA0</translation>
-<translation id="907470742420136113">Brave està provant de modificar la configuració per emplenar les formes de pagament.</translation>
 <translation id="8544303911974837265">Polièster</translation>
+<translation id="8545237556624168656">Per utilitzar la funció, has de tenir la sessió iniciada al teu compte de correu electrònic</translation>
 <translation id="854548366864113872">Opció de preu alt</translation>
 <translation id="854583198371106098"><ph name="ATTRIBUTE_VALUE"/>  <ph name="BEGIN_NEW"/>Nou<ph name="END_NEW"/></translation>
 <translation id="8546254312340305428">Indica el motiu pel qual el vols penjar (obligatori)</translation>
@@ -4420,11 +4473,12 @@ Detalls addicionals:
 <translation id="8559762987265718583">No es pot establir una connexió privada amb <ph name="BEGIN_BOLD"/><ph name="DOMAIN"/><ph name="END_BOLD"/> perquè la data i l'hora (<ph name="DATE_AND_TIME"/>) del dispositiu són incorrectes.</translation>
 <translation id="8564182942834072828">Documents independents / Còpies sense recopilar</translation>
 <translation id="8564466070529550495">La targeta virtual no està disponible en aquests moments. Torna-ho a provar més tard.</translation>
-<translation id="6357650538613458024">Ajuda Brave a entendre i emplenar millor els formularis complexos processant les dades de manera segura als servidors de Brave. La teva informació continua sent privada i ningú no la revisa.</translation>
+<translation id="4764754838347156633">Brave et recomana que restableixis la contrasenya per a <ph name="BEGIN_BOLD"/><ph name="ORG_NAME"/><ph name="END_BOLD"/> si l'has fet servir en altres llocs web.</translation>
 <translation id="8574570240981266561">S'ha suprimit l'element</translation>
 <translation id="8577192028579836704">Preu habitual de totes les opcions: <ph name="TYPICAL_PRICE"/></translation>
 <translation id="8577348305244205642">La targeta virtual no està disponible</translation>
 <translation id="8579000896558714521">Anul·lació del teclat</translation>
+<translation id="531351359448899534">Has iniciat la sessió amb un servei de Brave, com ara el gestor de contrasenyes</translation>
 <translation id="8581064022803799721">Aquesta pàgina s'ha desat a <ph name="LAST_BOOKMARKS_FOLDER"/>.</translation>
 <translation id="858637041960032120">Afegeix un número de telèfon</translation>
 <translation id="8587100480629037893">No es permet el seguiment de mans</translation>
@@ -4500,7 +4554,6 @@ Detalls addicionals:
 <translation id="8734529307927223492">El teu dispositiu <ph name="DEVICE_TYPE"/> està gestionat per <ph name="MANAGER"/></translation>
 <translation id="8736059027199600831">30 x 40 polzades</translation>
 <translation id="8737685506611670901">Obrir els enllaços del protocol <ph name="PROTOCOL"/> en lloc del gestor <ph name="REPLACED_HANDLER_TITLE"/></translation>
-<translation id="6326805297893828864">Per establir una connexió segura, el rellotge ha d'estar ben ajustat, perquè els certificats que els llocs web fan servir per identificar-se només són vàlids per a períodes de temps concrets. Com que el rellotge del dispositiu no està ben ajustat, Brave no pot verificar aquests certificats.</translation>
 <translation id="8740359287975076522">No s'ha trobat l'&lt;abbr id="dnsDefinition"&gt;adreça DNS&lt;/abbr&gt; de <ph name="HOST_NAME"/>. S'està diagnosticant el problema.</translation>
 <translation id="874918643257405732">Afegeix aquesta pestanya a les adreces d'interès</translation>
 <translation id="8749274696886550762">Aquest lloc web no sembla correcte</translation>
@@ -4513,6 +4566,7 @@ Detalls addicionals:
 <translation id="8759274551635299824">Aquesta targeta ha caducat</translation>
 <translation id="87601671197631245">Aquest lloc web utilitza una configuració de seguretat obsoleta i, per tant, la informació que hi enviïs podria quedar exposada (per exemple, les contrasenyes, els missatges o les targetes de crèdit).</translation>
 <translation id="8762871163452985706">S'ha desfet l'anotació</translation>
+<translation id="8762944800272172913">No s'ha pogut obrir el xat amb Gemini</translation>
 <translation id="8763676559028782284">{COUNT,plural, =1{S'ha enviat un enllaç des de: <ph name="DEVICE_NAME"/>}other{S'han enviat # enllaços des de: <ph name="DEVICE_NAME"/>}}</translation>
 <translation id="8763927697961133303">Dispositiu USB</translation>
 <translation id="8766943070169463815">El full d'autenticació de credencials de pagament segur està obert</translation>
@@ -4531,7 +4585,6 @@ Detalls addicionals:
 <translation id="8790007591277257123">&amp;Refés la supressió</translation>
 <translation id="8790668801880409584">Desa i emplena la informació de viatge</translation>
 <translation id="8792272652220298572">Plàstic (brillant)</translation>
-<translation id="5304100303568917877">Podries perdre l'accés al compte de <ph name="ORG_NAME"/> o tenir problemes de suplantació d'identitat. Brave et recomana que canviïs la contrasenya ara.</translation>
 <translation id="8792626944327216835">micròfon</translation>
 <translation id="9156291179464624174"><ph name="ENROLLMENT_DOMAIN"/> ha activat Brave Enterprise Connectors al navegador. Aquests connectors tenen accés a algunes de les teves dades.</translation>
 <translation id="8796062699363039080">Configuració de <ph name="OPERATING_SYSTEM"/></translation>
@@ -4539,6 +4592,7 @@ Detalls addicionals:
 <translation id="8800034312320686233">El lloc web no funciona?</translation>
 <translation id="8803251172194676606">Dissenya una rutina de fitnes personalitzada</translation>
 <translation id="8803526663383843427">Quan està activada</translation>
+<translation id="8804164990146287819">Política de privadesa</translation>
 <translation id="8805819170075074995">Entrada "<ph name="LANGUAGE_ID"/>" de la llista: l'entrada s'ha ignorat perquè també s'inclou a la política SpellcheckLanguage.</translation>
 <translation id="8806696968588872703">Plàstic (setinat)</translation>
 <translation id="8807160976559152894">Retalla després de cada pàgina</translation>
@@ -4560,14 +4614,12 @@ Detalls addicionals:
 <translation id="883848425547221593">Altres adreces d'interès</translation>
 <translation id="8842351563145134519">Les formes de pagament disponibles que es poden emplenar amb un toc s'han obert a mitja alçada.</translation>
 <translation id="884264119367021077">Adreça d’enviament</translation>
-<translation id="5917968343741192617">Brave entén millor els formularis i pot emplenar-los automàticament més ràpid</translation>
 <translation id="8845586173202501576">Crea un horari d'estudi de 7 dies per al meu proper examen utilitzant la tècnica Pomodoro i la repetició espaiada. No vull fer colzes el dia abans de l'examen, així que assegura't que el dia anterior inclogui un repàs lleuger i dormir.</translation>
 <translation id="8849032795302265570">Gestiona fàcilment com els teus empleats naveguen pel web</translation>
 <translation id="8849231003559822746">130 x 180 mm</translation>
 <translation id="884923133447025588">No s'ha trobat cap mecanisme de revocació.</translation>
 <translation id="8849262850971482943">Utilitza la teva targeta virtual per millorar la seguretat</translation>
 <translation id="7487066225574140895">Comparteix informació amb Brave</translation>
-<translation id="4764754838347156633">Brave et recomana que restableixis la contrasenya per a <ph name="BEGIN_BOLD"/><ph name="ORG_NAME"/><ph name="END_BOLD"/> si l'has fet servir en altres llocs web.</translation>
 <translation id="885906927438988819">Si està ben escrit, <ph name="BEGIN_LINK"/>prova d'executar el diagnòstic de xarxes de Windows<ph name="END_LINK"/>.</translation>
 <translation id="7950428070992438240">No s'ha pogut desar aquesta informació a Google Wallet. S'ha desat a Brave en aquest dispositiu. Brave t'oferirà desar-la a Wallet la propera vegada que l'utilitzis.</translation>
 <translation id="8863218129525348270">Perquè la propera vegada puguis pagar més ràpidament, desa la targeta al dispositiu</translation>
@@ -4600,7 +4652,7 @@ Detalls addicionals:
 <translation id="8903998444169664879">Verifica la teva identitat per canviar la configuració de pagament</translation>
 <translation id="890493561996401738">Botó Suprimeix el suggeriment, prem Retorn per suprimir, <ph name="REMOVE_BUTTON_FOCUSED_FRIENDLY_MATCH_TEXT"/></translation>
 <translation id="8910898109640902752">8 x 10 polzades</translation>
-<translation id="4805806622840861220">Torna a iniciar Brave</translation>
+<translation id="2684652081942622950">Compte de Brave</translation>
 <translation id="8918062451146297192">CVC de la targeta virtual</translation>
 <translation id="8919895429178014996">Amaga tots els elements</translation>
 <translation id="8919989290032064330">Vols verificar la teva identitat per emplenar automàticament les formes de pagament?</translation>
@@ -4691,27 +4743,23 @@ Detalls addicionals:
 <translation id="9073799351042754113">Has decidit desactivar els advertiments de seguretat per a aquest lloc web.</translation>
 <translation id="907426083053157749">Telèfon <ph name="MANUFACTURER"/></translation>
 <translation id="9075717835386447447">Canyella 1</translation>
-<translation id="8582968438435503394">Per oferir suggeriments i millorar aquesta funció, l'URL i el contingut de la pàgina es comparteixen amb Brave. Pots canviar d'opinió en qualsevol moment i <ph name="LEARN_MORE"/>.</translation>
 <translation id="9078964945751709336">Necessitem més informació</translation>
 <translation id="9080712759204168376">Resum de la comanda</translation>
 <translation id="908365381820697818">Ara pots trobar i emplenar informació a partir de Gmail i més</translation>
 <translation id="9084304544887760521">Rep correus electrònics a <ph name="EMAIL"/> quan el preu dels elements que segueixes baixi en qualsevol lloc web.</translation>
 <translation id="9089260154716455634">Política fora de l'horari:</translation>
 <translation id="9090243919347147717">Fitxers adjunts</translation>
-<translation id="9090548458280093580">Cerca al teu historial, amb tecnologia d'IA</translation>
 <translation id="9094424186948667194">Accedeix a altres aplicacions i serveis d'aquest dispositiu</translation>
 <translation id="9094544726794842788">El botó No m'agrada obre un formulari per enviar comentaris detallats sobre per què no t'agraden aquests resultats</translation>
 <translation id="9094809883254050729">Emplena automàticament la propera vegada. Les dades de la targeta s'encripten quan es desen.</translation>
 <translation id="7650489975492745604"><ph name="SET_CHROME_AS_DEFAULT_BROWSER_FOCUSED_FRIENDLY_MATCH_TEXT"/>: prem Tab i, a continuació, Retorn per establir Brave com a navegador predeterminat del sistema a la configuració d'iOS.</translation>
 <translation id="9101450247048146228">Ús i moviment de les càmeres (<ph name="CAMERAS_COUNT"/>)</translation>
 <translation id="9101630580131696064">Safata 1</translation>
-<translation id="6373940988468425649"><ph name="SITE"/> utilitza normalment l'encriptació per protegir la vostra informació. En aquesta ocasió, quan Brave ha provat de connectar-se a <ph name="SITE"/>, el lloc web ha enviat credencials poc comunes i incorrectes. Pot ser que un atacant estigui provant de fer-se passar per <ph name="SITE"/> o que una pantalla d'inici de sessió a la xarxa Wi-Fi hagi interromput la connexió. En qualsevol cas, la vostra informació continua estant segura, perquè Brave ha aturat la connexió abans no s'intercanviés cap dada.</translation>
 <translation id="9107199998619088551"><ph name="MANAGER"/> gestiona el teu perfil</translation>
 <translation id="9107467864910557787">El navegador està gestionat per <ph name="MANAGER"/></translation>
 <translation id="91108059142052966">La política de l'administrador desactiva la compartició de pantalla amb <ph name="APPLICATION_TITLE"/> quan es mostra contingut confidencial</translation>
 <translation id="9114101423898634479">Afegeix el número de viatger conegut</translation>
 <translation id="9114524666733003316">S'està confirmant la targeta...</translation>
-<translation id="3582535072753734287">Cap empresa ni cap altra organització no gestiona aquest navegador. És possible que l'activitat d'aquest dispositiu es gestioni fora de Brave. <ph name="BEGIN_LINK"/>Més informació<ph name="END_LINK"/></translation>
 <translation id="2628864952962474930"><ph name="HISTORY_CLUSTERS_SEARCH_FOCUSED_FRIENDLY_MATCH_TEXT"/>: prem Tab i després Retorn per reprendre el recorregut i veure activitat rellevant a l'historial de Brave</translation>
 <translation id="9119042192571987207">Penjat</translation>
 <translation id="9119764377203471454">No es poden afegir fitxers adjunts</translation>
@@ -4745,7 +4793,6 @@ Detalls addicionals:
 <translation id="9168814207360376865">Permet que els llocs web comprovin si tens formes de pagament desades</translation>
 <translation id="9169931577761441333">Afegeix <ph name="APP_NAME"/> a la pantalla d'inici</translation>
 <translation id="9170848237812810038">&amp;Desfés</translation>
-<translation id="9170906125144697215">Paga amb Pix sense canviar d'aplicació</translation>
 <translation id="9171296965991013597">Vols sortir de l'aplicació?</translation>
 <translation id="9173282814238175921">Document únic / Full nou</translation>
 <translation id="9173995187295789444">S'estan cercant dispositius Bluetooth...</translation>
@@ -4787,13 +4834,11 @@ Detalls addicionals:
 <translation id="931598121743515856">La compra ha de ser superior a <ph name="CHECKOUT_AMOUNT_MINIMUM"/></translation>
 <translation id="933712198907837967">Diners Club</translation>
 <translation id="934634059306213385">Vols permetre que l'aplicació <ph name="APP_NAME"/> configuri xarxes Wi‐Fi?</translation>
-<translation id="7486559383537872796">Podries perdre l'accés al Compte de Brave. Brave et recomana que canviïs la contrasenya ara. Se't demanarà que iniciïs la sessió.</translation>
 <translation id="937885410143139026">S'han enviat dades a la consola d'administració</translation>
 <translation id="939736085109172342">Carpeta nova</translation>
 <translation id="940524522703752213">La pujada de fitxers a <ph name="CLOUD_PROVIDER"/> començarà d'aquí a <ph name="MINUTES"/> minuts</translation>
 <translation id="943185096918807504">Compra màxima: <ph name="CHECKOUT_AMOUNT_MAXIMUM"/></translation>
 <translation id="944578681290094302">Mostra quines recompenses i quins avantatges tens disponibles per a les targetes en el moment de tramitar la compra. <ph name="CARD_BENEFIT_HELP_LINK_BEGIN"/>Informació sobre els avantatges de les targetes<ph name="CARD_BENEFIT_HELP_LINK_END"/></translation>
-<translation id="5858078029174489466">Emplena automàticament aquesta targeta per a les compres fetes a Brave quan s'hagi desat en aquest dispositiu</translation>
 <translation id="1283739678317676574"><ph name="CREATE_GOOGLE_SITE_FOCUSED_FRIENDLY_MATCH_TEXT"/>: prem Tab i després Retorn per crear un lloc web a Brave Sites ràpidament</translation>
 <translation id="949026252328034572"><ph name="MEMBER_COUNT"/> membres s'han unit al grup de pestanyes "<ph name="GROUP_NAME"/>"</translation>
 <translation id="949314938206378263">Has demanat visitar aquest lloc web. El teu pare o mare pot respondre a Family Link.</translation>
@@ -4811,7 +4856,6 @@ Detalls addicionals:
 <translation id="961856697154696964">Suprimeix dades de navegació</translation>
 <translation id="961930410699694996">S'ha permès l'ús de la ubicació aquesta vegada</translation>
 <translation id="962484866189421427">Pot ser que aquest contingut provi d'instal·lar aplicacions enganyoses que es facin passar per d'altres o que recullin dades que podrien utilitzar-se per fer un seguiment de la teva activitat. <ph name="BEGIN_LINK"/>Mostra igualment<ph name="END_LINK"/></translation>
-<translation id="776356972507701422">D'acord amb una llei de la teva regió, Brave et demana que triïs un motor de cerca predeterminat. Aquests motors de cerca són populars a la teva regió i es mostren en ordre aleatori.</translation>
 <translation id="963988220224168636">Afegeix el número de rectificació de manera segura a Google Wallet</translation>
 <translation id="964050462028070434">Gestiona les contrasenyes i les claus d'accés…</translation>
 <translation id="964681140808832181">Sí, vull cancel·lar-lo</translation>
@@ -4820,7 +4864,6 @@ Detalls addicionals:
 <translation id="973788791897303708">Aquest grup de pestanyes és ple</translation>
 <translation id="975560348586398090">{COUNT,plural, =0{Cap}=1{1 element}other{# elements}}</translation>
 <translation id="976522784004777030">5 x 8 polzades</translation>
-<translation id="3027500266970040515">Emplena automàticament aquesta targeta per a les compres fetes a Brave quan s'hagi desat a Google Wallet</translation>
 <translation id="979107176848483472"><ph name="DOMAIN"/> gestiona el navegador i el perfil</translation>
 <translation id="981121421437150478">Sense connexió</translation>
 <translation id="98237783946365638">Desa el document d'identitat de manera segura a Google Wallet</translation>
@@ -4842,6 +4885,7 @@ Detalls addicionals:
     &lt;li&gt;Prova de desinstal·lar o desactivar <ph name="SOFTWARE_NAME"/>&lt;/li&gt;
     &lt;li&gt;Prova de connectar-te a una altra xarxa&lt;/li&gt;
     &lt;/ul&gt;</translation>
+<translation id="380608508438735510">A <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/> trobaràs altres maneres d'explorar l'historial de navegació del teu Compte de Brave, com ara les visites de navegació automàtica a <ph name="BEGIN_LINK_GAA"/>Historial de Gemini<ph name="END_LINK_GAA"/></translation>
 <translation id="994346157028146140">JIS B1</translation>
 <translation id="995755448277384931">Afegeix un IBAN</translation>
 <translation id="995782501881226248">YouTube</translation>

@@ -80,6 +80,7 @@
 <translation id="8982438328166986164">Tregon sugjerimet e faqeve të internetit bazuar në faqeshënuesit dhe historikun tënd të shfletimit.</translation>
 <translation id="924029461438529367">Trego sugjerimet e kërkimit</translation>
 <translation id="9148058034647219655">Dil</translation>
+<translation id="2139186145475833000">Shtoje te ekrani "Faqja kryesore"</translation>
 <translation id="7534079972563542000">Unstoppable Domains</translation>
 <translation id="6486983549008741930">Filtrimi i Përmbajtjes</translation>
 <translation id="2398817776566547893">Aktivizo filtra vetjakë që bllokojnë gjurmuesit dhe bezdisjet specifike rajonale dhe gjuhësore</translation>
@@ -221,6 +222,7 @@
 <translation id="6333347122924254968">Shfaq ikonën e Shpërblimeve Brave në shiritin e adresës</translation>
 <translation id="4393974575368329991">Shiriti i poshtëm i navigacionit</translation>
 <translation id="1834226716203076292">Shfaq një shirit të poshtëm për qasje të shpejtë te faqja kryesore, faqeruajtësit dhe kërkimi</translation>
+<translation id="4710427589850912983">Shiriti i poshtëm i veglave</translation>
 <translation id="1422686363939271829">Kjo cilësim është e çaktivizuar kur po ndodh zgjedhja e pozicionit të shiritit të adresave të poshtme</translation>
 <translation id="6587448235155023666">Ndryshimet e bëra do të jenë efektive herën tjetër kur do të rinisësh Brave-n</translation>
 <translation id="8701563696941209024">RINISE TANI</translation>
@@ -231,10 +233,11 @@
 <translation id="7198716519700700181">Blokoni ndërprerjet kur transmetoni</translation>
 <translation id="7095369065154683007">Përfshihuni në Projektin e Zbulimit në Ueb për të ndihmuar në rritjen e indeksit dhe përmirësimin e rezultateve të kërkimit. <ph name="LEARN_MORE_START"/>Mëso më shumë<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Logoja e Brave</translation>
-<translation id="4767173360729868049">Ilustrimi i ndihmës për Kërkimin Brave</translation>
-<translation id="8241918461631453498">Ilustrimi i bllokimit të ndërprerjeve</translation>
-<translation id="8213310572767907663">Ilustrimi i përmirësimit të Brave</translation>
 <translation id="2427917529469438577">Blokoni ndërprerjet e irrituese në sajtet tuaja të preferuara të transmetimit.</translation>
+<translation id="4449306641116952869">Bëje Brave-in tëndin</translation>
+<translation id="6277590914988156928">Përshtate shfletuesin sipas dëshirës: temën, pozicionin e shiritit të adresës, shkurtoret dhe më shumë.</translation>
+<translation id="7180865173735832675">Përshtateni</translation>
+<translation id="4485415417734000333">Përdor parazgjedhjet</translation>
 <translation id="7818938154803162778">Do t'ju ndihmoj, sigurisht</translation>
 <translation id="5298784657468199167">Dërgoni raporte rrëzimi</translation>
 <translation id="6188781052835527980">Dërgo raporte diagnostikuese anonime, nëse has në rënie ose ngrirje të programit.</translation>
@@ -397,9 +400,10 @@ A jeni të sigurtë që dëshironi të bëni këtë?</translation>
 <translation id="4546260624932151782">Shfaq të preferuarat</translation>
 <translation id="5313967007315987356">Shto një sajt</translation>
 <translation id="1773147648972887693">Shfaq të vizituara shpesh</translation>
+<translation id="7241895942170201367">Shtyp gjatë mbi një ikonë për të kaluar mes të preferuarave dhe sajteve të vizituara shpesh</translation>
 <translation id="7134741506051403308">Fshih widget-in</translation>
 <translation id="1247759249260562308">Përpuno të preferuarën</translation>
-<translation id="6387214885349500492">Gozhdoje këtë të preferuar</translation>
+<translation id="7461924472993315131">Ngjite</translation>
 <translation id="7462178177755090262">Ekrani i Hapjes</translation>
 <translation id="5365434987337264071">Skeda e fundit e hapur</translation>
 <translation id="6019856124237323989">{HOURS, plural, =1 {Skedë e re pas <ph name="HOURS_ONE"/> ore pasiviteti} other {Skedë e re pas <ph name="HOURS_MANY"/> orësh pasiviteti}}</translation>
@@ -834,9 +838,6 @@ Nëse nuk e pranoni këtë kërkesë, VPN nuk do të rindërlidhet dhe lidhja ju
 <translation id="4305817255990598646">Kalo</translation>
 <translation id="4804818685124855865">Shkëput</translation>
 <translation id="8009571545960303544">Po kërkohet nënshkrimi juaj</translation>
-<translation id="3484981968509595506">Një DApp po kërkon çelësin tuaj publik të enkriptimit</translation>
-<translation id="2300240008330189182"><ph name="URL"/> po kërkon çelësin tuaj publik të enkriptimit të kuletës suaj. Nëse pranoni t'i jepni këtë çelës, sajti do të jetë në gjendje të krijojë mesazhe të enkriptuara për ju.</translation>
-<translation id="3340247553212049934">Furnizo</translation>
 <translation id="1982257600591932657">Emri i rrjetit</translation>
 <translation id="5052727830821470769">URL e rrjetit</translation>
 <translation id="4822132585477111396">ID e zinxhirit</translation>
@@ -844,9 +845,6 @@ Nëse nuk e pranoni këtë kërkesë, VPN nuk do të rindërlidhet dhe lidhja ju
 <translation id="7982789257301363584">Rrjeti</translation>
 <translation id="6936860995365507185">Kjo do të lejojë përdorimin e këtij rrjeti brenda Kuletës Brave. <ph name="CLICK_START"/>Mëso më shumë<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">Lejojë këtë faqe të shtojë një rrjet?</translation>
-<translation id="4857321293515555666">Kjo DApp dëshiron të lexojë këtë mesazh për të plotësuar kërkesën tuaj.</translation>
-<translation id="714506544401754321">Dekriptoni mesazhin</translation>
-<translation id="5039804452771397117">Lejoje</translation>
 <translation id="3378339846292573874">Shto tokenin e sugjeruar</translation>
 <translation id="2322227405137827074">A do të dëshironit të importoni këtë token?</translation>
 <translation id="1324417023773393937">Shfletuesi Brave</translation>

@@ -1,11 +1,12 @@
 diff --git a/tools/json_schema_compiler/feature_compiler.py b/tools/json_schema_compiler/feature_compiler.py
-index 2d6f5529aba3d24ff3f768e079202ccc8bd20df3..932f1ae986f98341f858cee6df8e5ccaf1ef446d 100644
+index 9a801679415ec50851beeaef9353bbe9b6cef1fa..6783bd2d063ffa01aea8811cccbe20b3c69991c4 100644
 --- a/tools/json_schema_compiler/feature_compiler.py
 +++ b/tools/json_schema_compiler/feature_compiler.py
-@@ -1225,6 +1225,7 @@ class FeatureCompiler(object):
+@@ -1261,6 +1261,8 @@ class FeatureCompiler(object):
        f.write(cc_file.Render().strip())
  
  
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
 +from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
  if __name__ == '__main__':
    parser = argparse.ArgumentParser(description='Compile json feature files')

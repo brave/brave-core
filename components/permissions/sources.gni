@@ -37,6 +37,8 @@ if (enable_widevine) {
 
 if (enable_brave_wallet) {
   brave_components_permissions_sources += [
+    "//brave/components/permissions/contexts/brave_wallet_account_permission_context.cc",
+    "//brave/components/permissions/contexts/brave_wallet_account_permission_context.h",
     "//brave/components/permissions/contexts/brave_wallet_permission_context.cc",
     "//brave/components/permissions/contexts/brave_wallet_permission_context.h",
   ]
@@ -44,7 +46,7 @@ if (enable_brave_wallet) {
 
 brave_components_permissions_deps = [
   "//base",
-  "//brave/brave_domains",
+  "//brave/components/brave_domains",
   "//brave/components/brave_wallet/common/buildflags",
   "//brave/components/constants",
   "//brave/components/containers/buildflags",
@@ -60,10 +62,14 @@ brave_components_permissions_deps = [
   "//url",
 ]
 
+brave_components_permissions_public_deps = []
+
 if (enable_brave_wallet) {
+  brave_components_permissions_public_deps +=
+      [ "//brave/components/brave_wallet/common:mojom" ]
   brave_components_permissions_deps += [
+    "//brave/components/brave_wallet/browser",
     "//brave/components/brave_wallet/browser:permission_utils",
-    "//brave/components/brave_wallet/common:mojom",
   ]
 }
 

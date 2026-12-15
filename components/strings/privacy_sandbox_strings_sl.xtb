@@ -1,15 +1,12 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="sl">
-<translation id="5725339460980108526">V anonimnem načinu Brave spletnim mestom onemogoči uporabo piškotkov tretjih oseb</translation>
 <translation id="1365023215312302966">Spletna mesta ne morejo uporabljati piškotkov tretjih oseb za osebno prilagajanje vsebine in oglasov ter za pridobivanje podatkov o dejanjih, ki jih izvajate na drugih spletnih mestih</translation>
-<translation id="7271018957317922139">V anonimnem načinu spletna mesta ne morejo uporabljati piškotkov tretjih oseb. Če spletno mesto, ki temelji na teh piškotkih, ne deluje, lahko <ph name="BEGIN_LINK"/>poskusite temu spletnemu mestu omogočiti začasni dostop do piškotkov tretjih oseb<ph name="END_LINK"/>.</translation>
 <translation id="2004697686368036666">Funkcije na nekaterih spletnih mestih morda ne bodo delovale</translation>
 <translation id="2183376768278472507">Če spletno mesto ne deluje po pričakovanjih, lahko poskusite omogočiti piškotke tretjih oseb za določeno spletno mesto, ki ga obiščete</translation>
 <translation id="2235344399760031203">Piškotki tretjih oseb so blokirani</translation>
 <translation id="2360633687155619995">Spletna mesta ne morejo uporabljati piškotkov tretjih oseb za osebno prilagajanje vsebine in oglasov ter za pridobivanje podatkov o dejanjih, ki jih izvajate na drugih spletnih mestih. Nekatere funkcije spletnega mesta morda ne bodo delovale po pričakovanjih.</translation>
 <translation id="2496115946829713659">Spletna mesta lahko uporabljajo piškotke tretjih oseb za osebno prilagajanje vsebine in oglasov ter za pridobivanje podatkov o dejanjih, ki jih izvajate na drugih spletnih mestih</translation>
-<translation id="7220743783949410550">V anonimnem načinu spletna mesta ne morejo uporabljati piškotkov tretjih oseb. Če spletno mesto, ki temelji na teh piškotkih, ne deluje, lahko <ph name="START_LINK"/>poskusite temu spletnemu mestu omogočiti začasni dostop do piškotkov tretjih oseb<ph name="END_LINK"/>.</translation>
 <translation id="3425311689852411591">Spletna mesta, ki temeljijo na piškotkih tretjih oseb, bi morala delovati po pričakovanjih</translation>
 <translation id="3624583033347146597">Izberite nastavitve piškotkov tretjih oseb</translation>
 <translation id="3918378745482005425">Nekatere funkcije morda ne bodo delovale. Sorodna spletna mesta lahko še vedno uporabljajo piškotke tretjih oseb.</translation>
@@ -25,4 +22,7 @@
 <translation id="7538480403395139206">Več o možnosti »Omogoči piškotke tretjih oseb«</translation>
 <translation id="8200078544056087897">Funkcije spletnega mesta, ki temeljijo na piškotkih tretjih oseb, bi morale delovati po pričakovanjih</translation>
 <translation id="839994149685752920">Spletna mesta lahko uporabljajo piškotke tretjih oseb za osebno prilagajanje vsebine in oglasov</translation>
+<translation id="5725339460980108526">Ko ste v zasebnem načinu, Brave spletnim mestom blokira uporabo piškotkov tretjih oseb</translation>
+<translation id="7220743783949410550">Ko ste v zasebnem načinu, spletna mesta ne morejo uporabljati piškotkov tretjih oseb. Če spletno mesto, ki je odvisno od teh piškotkov, ne deluje, lahko <ph name="START_LINK"/>poskusite temu mestu omogočiti začasen dostop do piškotkov tretjih oseb<ph name="END_LINK"/>.</translation>
+<translation id="7271018957317922139">Ko ste v zasebnem načinu, spletna mesta ne morejo uporabljati piškotkov tretjih oseb. Če spletno mesto, ki je odvisno od teh piškotkov, ne deluje, lahko <ph name="BEGIN_LINK"/>poskusite temu mestu omogočiti začasen dostop do piškotkov tretjih oseb<ph name="END_LINK"/>.</translation>
 </translationbundle>

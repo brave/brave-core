@@ -7,6 +7,9 @@
 /* A button title shown on the menu that presents the Brave Leo AI feature. */
 "ActionTitles.leoAIChat" = "AI Chat";
 
+/* A button title shown on the menu that when tapped plays the video on the current page in Picture in Picture mode */
+"ActionTitles.pictureInPicture" = "Slika u slici";
+
 /* A button title shown on the menu that presents the Brave Playlist feature */
 "ActionTitles.playlist" = "Popis za reprodukciju";
 
@@ -14,7 +17,7 @@
 "ActionTitles.print" = "Ispis";
 
 /* A button title shown on the menu that presents the Brave Rewards feature. */
-"ActionTitles.rewards" = "Nagrade Brave";
+"ActionTitles.rewards" = "Rewards";
 
 /* A button title shown on the menu that when tapped lets the user share the current URL or document they're viewing */
 "ActionTitles.share" = "Podijelite…";

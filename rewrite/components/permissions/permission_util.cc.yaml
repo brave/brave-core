@@ -1,0 +1,87 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Map grouped Brave permission requests to their UMA values.
+
+      These requests may be batched together, and
+      `GetUmaValueForMultipleRequests()` expects only a few specific request
+      types to be batched, so Brave's are handled explicitly.
+    preempt_function_impl:
+      function_name: PermissionUtil::GetUmaValueForMultipleRequests
+      code: |-
+        if (first_request >= RequestType::kBraveMinValue &&
+            first_request <= RequestType::kBraveMaxValue) {
+          return GetUmaValueForRequestType(first_request);
+        }
+
+  - description: |-
+      Map Brave request types to the UMA value of a VR permission.
+
+      Brave doesn't record UMA for its own request types, so they reuse an
+      existing UMA type instead of adding one.
+    regex:
+      re_pattern: '(PermissionUtil::GetUmaValueForRequestType\(.*?\bswitch\s*\(request_type\)\s*\{)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+            case RequestType::kWidevine:
+            case RequestType::kBraveEthereum:
+            case RequestType::kBraveSolana:
+            case RequestType::kBraveCardano:
+            case RequestType::kBravePolkadot:
+            case RequestType::kBraveGoogleSignInPermission:
+            case RequestType::kBraveOnDeviceSpeechModel:
+            case RequestType::kBraveOpenAIChat:
+              return RequestTypeForUma::PERMISSION_VR;
+
+  - description: |-
+      Map Brave permission types to their content settings.
+
+      The wallet permission types map only when Brave Wallet is built. Without
+      it they are still listed, so that the switch stays exhaustive, and map
+      to nothing.
+    regex:
+      re_pattern: '(PermissionUtil::PermissionTypeToContentSettingsTypeSafe\(.*?\bswitch\s*\(permission\)\s*\{)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+            case PermissionType::BRAVE_ADS:
+              return ContentSettingsType::BRAVE_ADS;
+            case PermissionType::BRAVE_TRACKERS:
+              return ContentSettingsType::BRAVE_TRACKERS;
+            case PermissionType::BRAVE_HTTP_UPGRADABLE_RESOURCES:
+              return ContentSettingsType::BRAVE_HTTP_UPGRADABLE_RESOURCES;
+            case PermissionType::BRAVE_FINGERPRINTING_V2:
+              return ContentSettingsType::BRAVE_FINGERPRINTING_V2;
+            case PermissionType::BRAVE_SHIELDS:
+              return ContentSettingsType::BRAVE_SHIELDS;
+            case PermissionType::BRAVE_REFERRERS:
+              return ContentSettingsType::BRAVE_REFERRERS;
+            case PermissionType::BRAVE_COOKIES:
+              return ContentSettingsType::BRAVE_COOKIES;
+            case PermissionType::BRAVE_SPEEDREADER:
+              return ContentSettingsType::BRAVE_SPEEDREADER;
+            case PermissionType::BRAVE_GOOGLE_SIGN_IN:
+              return ContentSettingsType::BRAVE_GOOGLE_SIGN_IN;
+            case PermissionType::BRAVE_OPEN_AI_CHAT:
+              return ContentSettingsType::BRAVE_OPEN_AI_CHAT;
+        #if BUILDFLAG(ENABLE_BRAVE_WALLET)
+            case PermissionType::BRAVE_ETHEREUM:
+              return ContentSettingsType::BRAVE_ETHEREUM;
+            case PermissionType::BRAVE_SOLANA:
+              return ContentSettingsType::BRAVE_SOLANA;
+            case PermissionType::BRAVE_CARDANO:
+              return ContentSettingsType::BRAVE_CARDANO;
+            case PermissionType::BRAVE_POLKADOT:
+              return ContentSettingsType::BRAVE_POLKADOT;
+        #else
+            case PermissionType::BRAVE_ETHEREUM:
+            case PermissionType::BRAVE_SOLANA:
+            case PermissionType::BRAVE_CARDANO:
+            case PermissionType::BRAVE_POLKADOT:
+              break;
+        #endif

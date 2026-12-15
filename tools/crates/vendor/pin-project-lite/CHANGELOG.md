@@ -12,43 +12,87 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 ## [Unreleased]
 
+## [0.2.19] - 2026-12-02
+
+This release fixes bugs on parsing where the pin-project-lite incorrectly accepts syntaxes that pin-project rejects. The first one allows situations that violate [drop guarantee](https://doc.rust-lang.org/stable/std/pin/index.html#drop-guarantee), while the others allow checks to be bypassed.
+
+- Fix an issue where `project_replace` and `PinnedDrop` are accepted at the same time. ([#100](https://github.com/taiki-e/pin-project-lite/issues/100))
+
+- Fix an issue where a handwritten `Drop` implementation is accepted when `PinnedDrop` implementation is disabled by cfg.
+
+- Reject `PinnedDrop` implementations for different types.
+
+- Reject unsupported trait names in `#[project(!Unpin)]`.
+
+## [0.2.18] - 2026-11-19
+
+**Note:** This release has been yanked due to a bug fixed in 0.2.19.
+
+- Fix `Drop` impl check with always unsized type. ([#96](https://github.com/taiki-e/pin-project-lite/pull/96), thanks @wyfo)
+
+## [0.2.17] - 2026-02-27
+
+**Note:** This release has been yanked due to a bug fixed in 0.2.19.
+
+- Enable [release immutability](https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/immutable-releases).
+
 ## [0.2.16] - 2025-01-06
+
+**Note:** This release has been yanked due to a bug fixed in 0.2.19.
 
 - Suppress `clippy::absolute_paths`, `clippy::min_ident_chars`, and `clippy::single_char_lifetime_names` lints in generated code.
 
 ## [0.2.15] - 2024-10-24
 
+**Note:** This release has been yanked due to a bug fixed in 0.2.19.
+
 - Work around an issue on negative_impls that allows unsound overlapping `Unpin` implementations. ([#84](https://github.com/taiki-e/pin-project-lite/pull/84))
 
 ## [0.2.14] - 2024-03-29
+
+**Note:** This release has been yanked due to a bug fixed in 0.2.19.
 
 - Document `PinnedDrop`. ([#83](https://github.com/taiki-e/pin-project-lite/pull/83), thanks @jbr)
 
 ## [0.2.13] - 2023-08-25
 
+**Note:** This release has been yanked due to a bug fixed in 0.2.19.
+
 - Allow attributes in impl and method of `PinnedDrop` implementation.
 
 ## [0.2.12] - 2023-08-09
+
+**Note:** This release has been yanked due to a bug fixed in 0.2.19.
 
 - Work around an issue where the projected types/methods appear in the documentation as if they were part of the public API if the visibility is not correctly parsed due to the rustc bug. See [#77](https://github.com/taiki-e/pin-project-lite/issues/77#issuecomment-1671540180) for details.
 
 ## [0.2.11] - 2023-08-06
 
+**Note:** This release has been yanked due to a bug fixed in 0.2.19.
+
 - Add support for `#[project(!Unpin)]`. This is equivalent to pin-project's [!Unpin](https://docs.rs/pin-project/latest/pin_project/attr.pin_project.html#unpin) option. ([#76](https://github.com/taiki-e/pin-project-lite/pull/76), thanks @matheus-consoli)
 
 ## [0.2.10] - 2023-07-02
+
+**Note:** This release has been yanked due to a bug fixed in 0.2.19.
 
 - Inline project methods. ([#74](https://github.com/taiki-e/pin-project-lite/pull/74), thanks @EFanZh)
 
 ## [0.2.9] - 2022-04-26
 
+**Note:** This release has been yanked due to a bug fixed in 0.2.19.
+
 - Improve compile time of `pin_project!` calls. ([#71](https://github.com/taiki-e/pin-project-lite/pull/71), thanks @nnethercote)
 
 ## [0.2.8] - 2021-12-31
 
+**Note:** This release has been yanked due to a bug fixed in 0.2.19.
+
 - Fix handling of trailing commas in `PinnedDrop` impl. ([#64](https://github.com/taiki-e/pin-project-lite/pull/64), thanks @Michael-J-Ward)
 
 ## [0.2.7] - 2021-06-26
+
+**Note:** This release has been yanked due to a bug fixed in 0.2.19.
 
 - [Support custom Drop implementation.](https://github.com/taiki-e/pin-project-lite/pull/25) See [#25](https://github.com/taiki-e/pin-project-lite/pull/25) for details.
 
@@ -226,7 +270,10 @@ Note: In this file, do not use the hard wrap in the middle of a sentence for com
 
 Initial release
 
-[Unreleased]: https://github.com/taiki-e/pin-project-lite/compare/v0.2.16...HEAD
+[Unreleased]: https://github.com/taiki-e/pin-project-lite/compare/v0.2.19...HEAD
+[0.2.19]: https://github.com/taiki-e/pin-project-lite/compare/v0.2.18...v0.2.19
+[0.2.18]: https://github.com/taiki-e/pin-project-lite/compare/v0.2.17...v0.2.18
+[0.2.17]: https://github.com/taiki-e/pin-project-lite/compare/v0.2.16...v0.2.17
 [0.2.16]: https://github.com/taiki-e/pin-project-lite/compare/v0.2.15...v0.2.16
 [0.2.15]: https://github.com/taiki-e/pin-project-lite/compare/v0.2.14...v0.2.15
 [0.2.14]: https://github.com/taiki-e/pin-project-lite/compare/v0.2.13...v0.2.14

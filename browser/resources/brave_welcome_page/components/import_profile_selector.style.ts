@@ -3,7 +3,12 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { color, radius, spacing } from '@brave/nala/tokens/css/variables'
+import {
+  color,
+  easing,
+  radius,
+  spacing,
+} from '@brave/nala/tokens/css/variables'
 import { scoped } from '$web-common/scoped_css'
 import { wideBreakpoint } from './breakpoints'
 
@@ -54,10 +59,19 @@ export const style = scoped.css`
       display: flex;
       gap: ${spacing['2Xl']};
       align-items: center;
+      cursor: pointer;
+      transition:
+        background-color 150ms ${easing.out},
+        transform 160ms ${easing.out};
 
-      &:hover {
-        background: ${color.material.thick};
-        cursor: pointer;
+      @media (hover: hover) and (pointer: fine) {
+        &:hover {
+          background-color: ${color.material.thick};
+        }
+      }
+
+      &:active {
+        transform: scale(0.99);
       }
 
       h4 {

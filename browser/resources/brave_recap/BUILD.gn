@@ -8,8 +8,6 @@ import("//brave/resources/brave_grit.gni")
 import("//tools/grit/repack.gni")
 import("//ui/webui/resources/tools/generate_grd.gni")
 
-assert(!is_android)
-
 resource_name = "brave_recap"
 
 transpile_web_ui("js_resources") {

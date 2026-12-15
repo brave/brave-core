@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/app_controller_mac.mm b/chrome/browser/app_controller_mac.mm
-index f251259f8293dfda0bae845202d0f4776020a618..7c1901a39423ea12c3280f91a56a4bae019f7b43 100644
+index 448c4bbef8f005b7cb1ae62a813281a2c9ce051e..4028a8eb9a8a7c1e431dbdc6b237102419cece4d 100644
 --- a/chrome/browser/app_controller_mac.mm
 +++ b/chrome/browser/app_controller_mac.mm
-@@ -794,7 +794,7 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+@@ -793,7 +793,7 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
  
  + (AppController*)sharedController {
    static AppController* sharedController = [] {
@@ -11,7 +11,7 @@ index f251259f8293dfda0bae845202d0f4776020a618..7c1901a39423ea12c3280f91a56a4bae
      NSApp.delegate = sharedController;
      return sharedController;
    }();
-@@ -1544,7 +1544,7 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
+@@ -1551,7 +1551,7 @@ class AppControllerProfileObserver : public ProfileAttributesStorage::Observer,
    }
  
    auto it = _profileBookmarkMenuBridgeMap.find(profilePath);

@@ -264,7 +264,7 @@ export function useProvideConversationContext(props: ConversationContextProps) {
   }
 
   const submitInputTextToAPI = () => {
-    if (!inputText) return
+    if (stringifyContent(inputText) === '') return
     if (shouldDisableUserInput) return
 
     if (!aiChat.isStorageNoticeDismissed && aiChat.hasAcceptedAgreement) {
@@ -607,11 +607,6 @@ export function useProvideConversationContext(props: ConversationContextProps) {
       setSelectedActionType(undefined)
     }
   }, [inputText, selectedSkill, selectedActionType])
-
-  // TODO(https://github.com/brave/brave-browser/issues/52542): Handle this conversation's deletion:
-  // Disable everything and show undismissable dialog when
-  // the conversation is deleted on the backend.
-  // const isDeleted = api.useCurrentOnConversationDeleted().hasEmitted
 
   const [previewUploadedFile, setPreviewUploadedFile] =
     React.useState<Mojom.UploadedFile | null>(null)

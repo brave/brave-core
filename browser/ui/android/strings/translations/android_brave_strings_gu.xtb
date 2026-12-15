@@ -80,6 +80,7 @@
 <translation id="8982438328166986164">તમારા બુકમાર્ક્સ અને બ્રાઉઝિંગ ઇતિહાસના આધારે વેબસાઇટ સૂચનો દર્શાવશે.</translation>
 <translation id="924029461438529367">શોધ સૂચનો બતાવો</translation>
 <translation id="9148058034647219655">બહાર નીકળો</translation>
+<translation id="2139186145475833000">હોમ સ્ક્રીન પર ઉમેરો</translation>
 <translation id="7534079972563542000">અનસ્ટોપેબલ ડોમેન</translation>
 <translation id="6486983549008741930">સંશોધન કન્ટેન્ટ</translation>
 <translation id="2398817776566547893">કે કસ્ટમ ફિલ્ટર્સને સક્રિય કરે છે જે પ્રાદેશિક અને ભાષા વિશિષ્ટ ટ્રેકર્સ અને કંટેલી ભાગવટાને બ્લોક કરે છે</translation>
@@ -221,6 +222,7 @@
 <translation id="6333347122924254968">સરનામા પટ્ટીમાં Brave રિવોર્ડ્સ ચિહ્ન બતાવો</translation>
 <translation id="4393974575368329991">નીચેનું નૅવિગેશન ટૂલબાર</translation>
 <translation id="1834226716203076292">હોમ, બુકમાર્ક્સ, અને શોધ માટે ઝડપી ઍક્સેસ કરવા નીચે એક બાર બતાવો</translation>
+<translation id="4710427589850912983">નીચેનો ટૂલબાર</translation>
 <translation id="1422686363939271829">જો નીચેનું સરનામું બાર વિરામ પર પસંદ કરવામાં આવે છે તો આ સેટિંગ અક્ષમ છે</translation>
 <translation id="6587448235155023666">આગલા વખતે જ્યારે તમે Brave ને ફરીથી લોન્ચ કરો ત્યારે તમારા ફેરફારો પ્રભાવમાં આવશે</translation>
 <translation id="8701563696941209024">હમણાં ફરીથી લોન્ચ કરો</translation>
@@ -231,10 +233,11 @@
 <translation id="7198716519700700181">જ્યારે તમે સ્ટ્રીમ કરો ત્યારે વિક્ષેપને બ્લોક કરો</translation>
 <translation id="7095369065154683007">ઇન્ડેક્સ વધારવા અને શોધ પરિણામો સુધારવા માટે વેબ ડિસ્કવરી પ્રોજેક્ટમાં જોડાઓ. <ph name="LEARN_MORE_START"/>વધુ જાણો<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Brave લોગો</translation>
-<translation id="4767173360729868049">Brave સર્ચને મદદ કરો ચિત્રણ</translation>
-<translation id="8241918461631453498">વિક્ષેપને બ્લોક કરો ચિત્રણ</translation>
-<translation id="8213310572767907663">Brave ને વધુ સારું બનાવો ચિત્રણ</translation>
 <translation id="2427917529469438577">તમારી પસંદીની સ્ટ્રીમિંગ સાઇટ્સ પર짜짜ધોધ વિક્ષેપને બ્લોક કરો.</translation>
+<translation id="4449306641116952869">Brave ને તમારું બનાવો</translation>
+<translation id="6277590914988156928">બ્રાઉઝરને તમારી પસંદ મુજબ કસ્ટમાઇઝ કરો: થીમ, એડ્રેસ બારની સ્થિતિ, શૉર્ટકટ અને ઘણું બધું.</translation>
+<translation id="7180865173735832675">કસ્ટમાઇઝ કરો</translation>
+<translation id="4485415417734000333">ડિફોલ્ટ ઉપયોગ કરો</translation>
 <translation id="7818938154803162778">ચોક્કસ, હું મદદ કરીશ</translation>
 <translation id="5298784657468199167">ક્રેશ રિપોર્ટ્સ મોકલો</translation>
 <translation id="6188781052835527980">જો તમને કોઈ ક્રેશ થવા કે અટકવાનો અનુભવ થાય તો અનામી ડાયગ્નોસ્ટિક્સ રિપોર્ટ મોકલો.</translation>
@@ -404,9 +407,10 @@
 <translation id="4546260624932151782">મનપસંદ બતાવો</translation>
 <translation id="5313967007315987356">સાઈટ ઉમેરો</translation>
 <translation id="1773147648972887693">વારંવાર મુલાકાત લીધેલ બતાવો</translation>
+<translation id="7241895942170201367">તમારા મનપસંદ અને વારંવાર મુલાકાત લીધેલી સાઇટ્સ વચ્ચે સ્વિચ કરવા માટે આઇકન પર લાંબો સમય દબાવી રાખો</translation>
 <translation id="7134741506051403308">વિજેટ છુપાવો</translation>
 <translation id="1247759249260562308">મનપસંદમાં ફેરફાર કરો</translation>
-<translation id="6387214885349500492">આ મનપસંદને પિન કરો</translation>
+<translation id="7461924472993315131">પિન કરો</translation>
 <translation id="7462178177755090262">પ્રારંભ સ્ક્રીન</translation>
 <translation id="5365434987337264071">છેલ્લો ખુલેલ ટૅબ</translation>
 <translation id="6019856124237323989">{HOURS, plural, =1 {અપ્રવૃત્તિ પછી <ph name="HOURS_ONE"/> કલાકમાં નવો ટૅબ} other {અપ્રવૃત્તિ પછી <ph name="HOURS_MANY"/> કલાકોમાં નવો ટૅબ}}</translation>
@@ -843,9 +847,6 @@
 <translation id="4305817255990598646">બદલો</translation>
 <translation id="4804818685124855865">ડિસ્કનેક્ટ કરો</translation>
 <translation id="8009571545960303544">તમારી સહીની વિનંતી કરવામાં આવી રહી છે</translation>
-<translation id="3484981968509595506">એક DApp તમારી જાહેર એન્ક્રિપ્શન કીની વિનંતી કરી રહ્યું છે</translation>
-<translation id="2300240008330189182"><ph name="URL"/> તમારા વૉલેટની જાહેર એન્ક્રિપ્શન કીની વિનંતી કરી રહી છે. જો તમે આ કી પ્રદાન કરવા સંમત થાઓ, તો સાઇટ તમને એન્ક્રિપ્ટેડ મેસેજ મોકલી શકશે.</translation>
-<translation id="3340247553212049934">પ્રદાન કરો</translation>
 <translation id="1982257600591932657">નેટવર્કનું નામ</translation>
 <translation id="5052727830821470769">નેટવર્ક URL</translation>
 <translation id="4822132585477111396">ચેન ID</translation>
@@ -853,9 +854,6 @@
 <translation id="7982789257301363584">નેટવર્ક</translation>
 <translation id="6936860995365507185">આ નેટવર્કને Brave વૉલેટમાં ઉપયોગ કરવા માટે મંજૂરી આપશે. <ph name="CLICK_START"/>વધુ જાણો<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">આ સાઇટને નેટવર્ક ઉમેરવાની પરવાનગી આપીએ?</translation>
-<translation id="4857321293515555666">આ DApp તમારો વિનંતી પૂર્ણ કરવા માટે આ સંદેશ વાંચવા માંગે છે.</translation>
-<translation id="714506544401754321">મેસેજને ડીક્રિપ્ટ કરો</translation>
-<translation id="5039804452771397117">મંજૂરી આપો</translation>
 <translation id="3378339846292573874">સૂચિત ટોકન ઉમેરો</translation>
 <translation id="2322227405137827074">શું તમે આ ટોકન આયાત કરવા માગો છો?</translation>
 <translation id="1324417023773393937">Brave Browser</translation>

@@ -15,6 +15,7 @@
 #include "base/json/json_reader.h"
 #include "base/json/json_writer.h"
 #include "base/strings/string_number_conversions.h"
+#include "brave/components/brave_wallet/browser/blockchain_registry.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
 #include "brave/components/brave_wallet/browser/keyring_service.h"
 #include "brave/components/brave_wallet/browser/polkadot/polkadot_dapp_utils.h"
@@ -68,8 +69,7 @@ PolkadotApiImpl::~PolkadotApiImpl() {
 }
 
 bool PolkadotApiImpl::IsGrantedAccountAllowed() {
-  return delegate_->IsAccountAllowed(
-      mojom::CoinType::DOT, GetAccountPermissionIdentifier(granted_account_));
+  return delegate_->IsAccountAllowed(granted_account_);
 }
 
 void PolkadotApiImpl::GetAccounts(bool any_type, GetAccountsCallback callback) {
@@ -144,6 +144,12 @@ void PolkadotApiImpl::SignPayload(const std::string& payload_json,
   // safe to reject this transaction.
   if (!pubkey || !decoded_address || decoded_address->public_key != *pubkey) {
     std::move(callback).Run(nullptr, RejectedError());
+    return;
+  }
+
+  if (BlockchainRegistry::GetInstance()->IsRestrictedSubstratePublicKey(
+          *pubkey)) {
+    std::move(callback).Run(nullptr, InternalError());
     return;
   }
 

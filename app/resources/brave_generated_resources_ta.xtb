@@ -42,7 +42,7 @@
 <translation id="1310330626680091210"><ph name="WINDOW_COUNT"/> சாளரங்கள்</translation>
 <translation id="3326655241685890930">இடங்கள்</translation>
 <translation id="1990886731975529483">Google Widevine-ஐ நிறுவி இயக்கவும்</translation>
-<translation id="8926389886865778422">மீண்டும் கேட்காதே</translation>
+<translation id="8926389886865778422">மீண்டும் கேட்கவேண்டாம்</translation>
 <translation id="4900351245762303149">Google Widevine-ஐ நிறுவவும்</translation>
 <translation id="2313383941300459392">Google Widevine ஐ இயக்கு உலாவியை மறுதொடக்கம் செய்க</translation>
 <translation id="8342816622062204340"><ph name="URL"/> பாதுகாக்கப்பட்ட Google Widevine உள்ளடக்கத்தை இயக்க விரும்புகிறார், இதற்கு Widevine-க்கான Android சிஸ்டம் ஆதரவை நீங்கள் அனுமதிக்க வேண்டும். அதை அனுமதிப்பதன் மூலம், Google-இன் பயன்பாட்டு விதிமுறைகளை நீங்கள் ஒப்புக்கொள்கிறீர்கள்.</translation>
@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 அல்லது பின்னர் <ph name="SETTINGS_EXTENIONS_LINK"/> இல் மாற்றவும்.</translation>
 <translation id="6229752134959014186">Widevine பற்றி மேலும் கற்றுக்கொள்ளவும்</translation>
+<translation id="3318169548229684688">இந்தச் சாதனத்திலேயே பேச்சைச் செயலாக்க, பேச்சு அறிதல் மாதிரியைப் (<ph name="DOWNLOAD_SIZE"/>) பதிவிறக்க</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> உங்களுக்கு கேட்கிறது</translation>
 <translation id="3218385319396786393">தானாக-இயங்குதல் இப்பக்கத்தில் தடுக்கப்பட்டது</translation>
 <translation id="4988333904713528597">எப்போதும் <ph name="HOST"/> இல் autoplay ஐ அனுமதிக்கவும்</translation>
@@ -90,6 +91,9 @@
 <translation id="2638041073279639246">Tor உடனான மறைநிலைச் சாளரத்தில் தொடுப்பை திற</translation>
 <translation id="3425600262621021599">Tor உடனான பிரேவ் மறைநிலைச் சாளரத்தில் தொடுப்பை திற</translation>
 <translation id="474217410105706308">ஒலி வேண்டாம்</translation>
+<translation id="9157697743260533322">அனைத்து பயனர்களுக்கும் தானியங்கி புதுப்பிப்புகளை அமைக்க முடியவில்லை (முன்சோதனை தொடக்கப் பிழை: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">அனைத்து பயனர்களுக்கும் தானியங்கி புதுப்பிப்புகளை அமைக்க முடியவில்லை (முன்சோதனை செயலாக்கப் பிழை: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">பிழை விவரங்கள்:</translation>
 <translation id="2804710924397009224">பிரேவ் வெகுமதிகள் சின்னத்தை மறை</translation>
 <translation id="5029193871181468990">Brave வெகுமதிகள் சின்னத்தை மறை</translation>
 <translation id="2808103541110899519">Brave பணப்பை சின்னத்தை மறை</translation>
@@ -414,6 +418,8 @@
 <translation id="3718176486689879621">உள்ளடக்கங்கள் என்பவை, உங்கள் உலாவல் தரவான cookies, cache மற்றும் site storage போன்றவற்றைத் தனித்தனி சூழல்களாகப் பிரிக்கும் வண்ண-குறியிடப்பட்ட browser தாவல்கள் ஆகும். <ph name="BEGIN_LINK"/>மேலும் அறிக<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">உள்ளடக்கங்களை இயக்கு</translation>
 <translation id="4858772568604670131">கண்டெய்னர்களுக்கு எப்போதும் மினி ஐகானைப் பயன்படுத்து</translation>
+<translation id="2150010384574112029">புதிய தாவல்களைத் திறக்கும் இடம்</translation>
+<translation id="6240821072888636753">ஒவ்வொரு முறையும் கேள்</translation>
 <translation id="7773735778926921278">புதிய உள்ளடக்கத்தை சேர்</translation>
 <translation id="8900907990448657776">உள்ளடக்கத்தை திருத்து</translation>
 <translation id="7900511996284443779">உள்ளடக்கத்தை நீக்கு</translation>
@@ -609,6 +615,8 @@
 <translation id="3540231253392253941">புஷ் செய்திகளுக்காக Google சேவைகளைப் பயன்படுத்தவும்</translation>
 <translation id="2224032129673914306">பொருள்சார் வரலாறு தேடல்</translation>
 <translation id="6045998903985162478">நீங்கள் பார்வையிடும் பக்கங்களை அட்டவணைப்படுத்துங்கள், இதனால் அவற்றை வரலாற்றில், திறந்த தாவல்களில் மற்றும் லியோவில் எளிதாகக் கண்டறியலாம்.</translation>
+<translation id="3962946446120925966">சாதனத்திலேயே பேச்சு அறிதல்</translation>
+<translation id="6408242130028978631">தளங்கள் இந்தச் சாதனத்திலேயே பேச்சைச் செயலாக்கும் வகையில், பேச்சு அறிதல் மாதிரியைப் (<ph name="DOWNLOAD_SIZE"/>) பதிவிறக்கவும். மாதிரியை அகற்ற இதை முடக்கவும்.</translation>
 <translation id="5813105074916486721">உள்ளூர் வரலாறு தக்கவைப்பு</translation>
 <translation id="5671611745062206644">உங்கள் உலாவல் வரலாற்றை Brave உள்ளூரில் எவ்வளவு காலம் சேமிக்கிறது</translation>
 <translation id="7184510058087008090">1 நாள்</translation>
@@ -622,7 +630,7 @@
 <translation id="933652931229970927">பழுதறிதல் அறிக்கைகளைத் தானாகவே அனுப்பவும்</translation>
 <translation id="8868426106596092089">Brave உலாவி வேலை செய்யாதபோது அல்லது முடங்கும்போது தானாகவே பழுதறி அறிக்கைகளை அனுப்புவதன் மூலம் Brave-இன் தயாரிப்பு நிலைத்தன்மையை மேம்படுத்த உதவவும்.</translation>
 <translation id="4891600875049212418">உணர்ச்சிப்பூர்வ இணையதளங்களைப் பார்வையிடும்போது அதிகாரப்பூர்வமற்ற பார்வையிடலை மேற்கொள்ளவும்</translation>
-<translation id="1022603984240541480">இணக்கமான தளங்களில் தனியுரிமை அமைப்புகள் ட்யூனிங் அறிவிப்பைக் காட்டு</translation>
+<translation id="377654578483958889">இணக்கமான தளங்களில் தனியுரிமை அமைப்புகள் ட்யூனிங் அறிவிப்பைக் காட்டு</translation>
 <translation id="3528176629974273019">தள சார்ந்த தனியுரிமை அமைப்புகளை Brave தானாக பரிந்துரைக்க (மற்றும் சரிசெய்ய) அனுமதிக்கிறது.</translation>
 <translation id="2740687181110647855">தனியுரிமை அமைப்புகள் சரிசெய்யும் கருவி</translation>
 <translation id="509873765238158442">Microsoft நினைவுகூர்தலைத் தடுக்கவும்</translation>
@@ -785,8 +793,6 @@
 <translation id="811745063252080651">பிரிட்ஜ் கோருவதற்கான CAPTCHA ஐ தீர்க்கவும்.</translation>
 <translation id="6936835573742749135">CAPTCHA ஐ கோர முடியவில்லை. பின்னது முயலவும்.</translation>
 <translation id="2653659639078652383">சமர்ப்பி</translation>
-<translation id="1294350054292274934">Tor சாளரங்களில் .onion முகவரிகள் மட்டும் தீர್ಮானிக்கப்படுகின்றன</translation>
-<translation id="4745128937437681681">Tor சாளரங்களுக்கு வெளியே ஒனியன் சேவைகள் கிடைக்காது</translation>
 <translation id="6305528566126073902">பாதுகாக்கப்பட்ட ஸ்ட்ரீமிங் காணொளி மற்றும் உலாவியில் உள்ள பிற உள்ளடக்கத்தைக் காண Widevine மின்னிலக்க உரிமைகள் மேலாண்மை (DRM)–ஐப் பயன்படுத்தவும்.</translation>
 <translation id="1314131187310290315">Manifest V2 நீட்சிகள்</translation>
 <translation id="2488433650767270565">கீழ்க்காணும் Manifest V2 நீட்சிகள் Chrome Web Store இலிருந்து அகற்றப்படும், ஆனால் Brave இல் ஆதரிக்கப்படுகின்றன. பதிவிறக்க மற்றும் நிறுவ உங்கள் விருப்பங்களுக்கு மாற்றவும்.</translation>
@@ -808,7 +814,6 @@
 <translation id="6942354363301686374">நீட்சிகள் (மீள் சேவை இல்லை)</translation>
 <translation id="702381242110464396">நீட்சிகள் (Brave பணப்பை மீள் சேவை)</translation>
 <translation id="4718664830805652430">இயல்புநிலை அடிப்படை நாணயம்</translation>
-<translation id="7992507032049865603">பணப்பை விலைகளுக்கான இயல்புநிலை அடிப்படை நாணயநிலை</translation>
 <translation id="3044369626313583722">கருவிப்பட்டியில் Brave பணப்பை பொத்தானை காட்டவும்</translation>
 <translation id="7568430944629653319">NFT கண்டுப்பிடிப்பை இயக்கவும்</translation>
 <translation id="970496996377628529">மூன்றாம் பக்கம் ஊடாக நீங்கள் வைத்துள்ள NFTs ஐ பணப்பையில் தானாகச் சேர்க்கவும்.</translation>
@@ -1013,4 +1018,9 @@
 <translation id="6578040791557152233">தனிப்பயன் சுயவிவரப் படத்தை ஏற்று</translation>
 <translation id="9222124079546967592">தனிப்பயன் சுயவிவரப் படத்தை அகற்று</translation>
 <translation id="6058660912941570282">Brave-ஆல் இந்தக் கோப்பைப் பயன்படுத்த முடியாது. வேறு படத்தைத் தேர்ந்தெடுத்து மீண்டும் முயற்சிக்கவும்.</translation>
+<translation id="378611282717571199">"<ph name="SEARCH_QUERY"/>" என்பதற்கான சிறந்த பொருத்தங்கள்</translation>
+<translation id="4785998536350006000">"<ph name="SEARCH_QUERY"/>" என்பதைத் தேடுகிறது</translation>
+<translation id="4445964943162061557">இது ஒரு சோதனை அம்சம், எப்போதும் சரியான முடிவுகளைத் தராமல் போகலாம்.</translation>
+<translation id="1755255740225670707">சிறந்த பொருத்தம்</translation>
+<translation id="8445477278091207244">சிறந்த பொருத்தங்கள்</translation>
 </translationbundle>

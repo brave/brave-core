@@ -5,6 +5,7 @@
 ## why the filter is required and create an associated tracking issue.
 ##
 
+# #native-messaging-dir
 # MacOS overrides `DIR_USER_NATIVE_MESSAGING` to use Google dir
 -NativeMessagingTest.EchoConnect
 -NativeMessagingTest.ReconnectArgs
@@ -12,25 +13,34 @@
 -NativeMessagingTest.ReconnectArgs_Disabled
 -NativeMessagingTest.UserLevel
 
+# #recent-tabs-extra-item
 # We have a different number of items in the menu model
 -All/RecentTabsSubMenuModelTest.NoTabs/0
 -All/RecentTabsSubMenuModelTest.OtherDevices/0
 -All/RecentTabsSubMenuModelTest.OtherDevicesDynamicUpdate/0
 
+# #brave-colors
 # UI specific colors and themes that we change
 -All/NewTabPageHandlerThemeTest.*
+-All/ThemeColorPickerHandlerSetThemeTest.*
 -MaterialNewTabPageColorMixerTest.*
 -ThemeColorPickerHandlerTest.*
--All/ThemeColorPickerHandlerSetThemeTest.*
 
+# #first-run-modified
 # We modify first dialog run behavior
 -FirstRunServiceTest.ShouldOpenFirstRun
 
+# #mac-accelerator-modifiers
 # We are incorrectly adding modifiers to accelerators somewhere - need to investigate
 -AcceleratorTableTest.CheckMacOSAccelerators
 
-# Still need investigation for failures
+# #undiagnosed
+# Tests below this point have not been diagnosed or had issues created yet.
 -AcceleratorTableTest.CheckNoDuplicatesGlobalKeyboardShortcutsMac
+-All/IntentPickerBubbleViewLayoutTest.*
+-ApplicationLifetimeTest.AttemptRestart
+-AudioStreamCoordinatorTest.ConnectToAudioCapturerAndReceiveBuses
+-FirstRunServiceTest.ShouldPopulateProfileNameFromPrimaryAccount
 -MacHistorySwiperTest.MagicMouseStateResetsCorrectly
 -MacHistorySwiperTest.SwipeLeft
 -MacHistorySwiperTest.SwipeLeftSmallAmount
@@ -39,12 +49,6 @@
 -MacHistorySwiperTest.SwipeRightEventOrdering
 -MacHistorySwiperTest.TouchEventAfterGestureFinishes
 -NtpCustomBackgroundServiceTest.TestUpdateCustomBackgroundColorGM3
-
-# Still need to investigate for crashes
--All/IntentPickerBubbleViewLayoutTest.*
--ApplicationLifetimeTest.AttemptRestart
--AudioStreamCoordinatorTest.ConnectToAudioCapturerAndReceiveBuses
--FirstRunServiceTest.ShouldPopulateProfileNameFromPrimaryAccount
 -ProfileColorsUtilTest.GenerateNewProfileColorWithMultipleColoredProfiles
 -UntrustedSourceTest.OneGoogleBarRequest_DefaultABPAsyncParam
 -VideoStreamCoordinatorTest.ConnectToFrameHandlerAndReceiveFrames

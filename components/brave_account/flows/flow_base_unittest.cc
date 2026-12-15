@@ -32,7 +32,8 @@ namespace brave_account {
 namespace {
 
 struct TestEndpoint {
-  using Request = endpoint_client::Post<endpoint_client::JSONRequestBody>;
+  using Request =
+      endpoint_client::Post<endpoint_client::JSONNonEmptyRequestBody>;
   using Response = endpoint_client::Response<endpoint_client::JSONSuccessBody,
                                              endpoint_client::JSONErrorBody>;
   static GURL URL() { return GURL("https://example.com/api/query"); }
@@ -40,14 +41,13 @@ struct TestEndpoint {
 
 class TestFlow : public FlowBase {
  public:
-  TestFlow(AccountStatePrefs& account_state_prefs,
-           scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory,
-           const os_crypt_async::Encryptor& encryptor)
-      : FlowBase(account_state_prefs,
-                 std::move(url_loader_factory),
-                 encryptor) {}
-
+  using FlowBase::FlowBase;
   using FlowBase::SendFlowOwnedRequest;
+
+  void OnResponse(base::OnceCallback<void(TestEndpoint::Response)> callback,
+                  TestEndpoint::Response response) {
+    std::move(callback).Run(std::move(response));
+  }
 };
 
 class FlowBaseTest : public testing::Test {
@@ -80,8 +80,8 @@ TEST_F(FlowBaseTest, FlowOwnedRequest_DeliversResponse) {
                                                      .net_error = net::OK,
                                                  });
   base::test::TestFuture<TestEndpoint::Response> future;
-  flow_->SendFlowOwnedRequest<TestEndpoint>(TestEndpoint::Request(),
-                                            future.GetCallback());
+  flow_->SendFlowOwnedRequest<TestEndpoint>(
+      TestEndpoint::Request(), &TestFlow::OnResponse, future.GetCallback());
   EXPECT_TRUE(future.Wait());
 }
 
@@ -90,8 +90,8 @@ TEST_F(FlowBaseTest, FlowOwnedRequest_DeliversResponse) {
 // destroyed, and the user callback must never run.
 TEST_F(FlowBaseTest, FlowOwnedRequest_DestructionCancelsPendingRequest) {
   base::test::TestFuture<TestEndpoint::Response> future;
-  flow_->SendFlowOwnedRequest<TestEndpoint>(TestEndpoint::Request(),
-                                            future.GetCallback());
+  flow_->SendFlowOwnedRequest<TestEndpoint>(
+      TestEndpoint::Request(), &TestFlow::OnResponse, future.GetCallback());
   flow_.reset();
   EXPECT_FALSE(future.IsReady());
 }

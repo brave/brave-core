@@ -9,6 +9,7 @@
 #include "brave/components/brave_ads/buildflags/buildflags.h"
 #include "brave/components/brave_component_updater/browser/features.h"
 #include "brave/components/brave_origin/features.h"
+#include "brave/components/brave_recap/common/features.h"
 #include "brave/components/brave_rewards/core/features.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/brave_sync/features.h"
@@ -21,8 +22,10 @@
 #include "brave/ios/browser/api/translate/features.h"
 #include "brave/ios/browser/most_visited_sites/features.h"
 #include "brave/ios/browser/playlist/features.h"
+#include "brave/ios/browser/saved_tab_groups/features.h"
 #include "brave/ios/browser/search_engines/features.h"
 #include "brave/ios/browser/toolbar/features.h"
+#include "brave/ios/browser/ui/quick_search/features.h"
 #include "brave/ios/browser/ui/quick_view/features.h"
 #include "brave/ios/browser/ui/web_view/features.h"
 #include "build/build_config.h"
@@ -426,11 +429,33 @@ const flags_ui::FeatureEntry::FeatureVariation
           FEATURE_VALUE_TYPE(brave::features::kUseChromiumSearchEngines),      \
       },                                                                       \
       {                                                                        \
+          "brave-tab-groups",                                                  \
+          "Enable tab groups",                                                 \
+          "Enables organizing tabs into groups in the tab tray",               \
+          flags_ui::kOsIos,                                                    \
+          FEATURE_VALUE_TYPE(brave::features::kTabGroupsEnabled),              \
+      },                                                                       \
+      {                                                                        \
+          "brave-search-engines-verticals-in-quick-search",                    \
+          "Enable 5 Brave Search Verticals in Quick Search",                   \
+          "Enable 5 Brave Search Verticals in Quick Search",                   \
+          flags_ui::kOsIos,                                                    \
+          FEATURE_VALUE_TYPE(brave::features::kBraveSearchVerticalsEnabled),   \
+      },                                                                       \
+      {                                                                        \
           "brave-origin",                                                      \
           "Enable Brave Origin",                                               \
           "Enables Brave Origin features and settings.",                       \
           flags_ui::kOsIos,                                                    \
           FEATURE_VALUE_TYPE(brave_origin::features::kBraveOrigin),            \
+      },                                                                       \
+      {                                                                        \
+          "brave-recap",                                                       \
+          "Brave Recap",                                                       \
+          "Enables brave://recap, a shareable summary of what Shields has "    \
+          "blocked over the lifetime of the profile",                          \
+          flags_ui::kOsIos,                                                    \
+          FEATURE_VALUE_TYPE(brave_recap::features::kBraveRecap),              \
       })                                                                       \
   BRAVE_SHIELDS_FEATURE_ENTRIES                                                \
   ADS_INTERNALS_VERBOSE_MODE_FEATURE_ENTRIES                                   \

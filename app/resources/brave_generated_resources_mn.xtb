@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Дараа нь <ph name="SETTINGS_EXTENIONS_LINK"/>-т өөрчилж болно.</translation>
 <translation id="6229752134959014186">Widevine-ийн талаар дэлгэрэнгүй</translation>
+<translation id="3318169548229684688">Энэ төхөөрөмж дээр яриаг боловсруулахын тулд яриа танилтын загварыг (<ph name="DOWNLOAD_SIZE"/>) татаж авах</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> таныг</translation>
 <translation id="3218385319396786393">Энэ хуудсан дээр autoplay хориглогдсон</translation>
 <translation id="4988333904713528597"><ph name="HOST"/> дээр үргэлж autoplay-г зөвшөөрөх</translation>
@@ -90,6 +91,9 @@
 <translation id="2638041073279639246">Tor ашиглан хувийн цонхонд холбоос нээх</translation>
 <translation id="3425600262621021599">Open link in Brave нууцлалтай цонхонд Tor ашиглан</translation>
 <translation id="474217410105706308">Табыг таглах</translation>
+<translation id="9157697743260533322">Бүх хэрэглэгчдэд зориулсан автомат шинэчлэлтийг тохируулж чадсангүй (урьдчилсан эхлүүлэх алдаа: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">Бүх хэрэглэгчдэд зориулсан автомат шинэчлэлтийг тохируулж чадсангүй (урьдчилсан гүйцэтгэлийн алдаа: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">Алдааны дэлгэрэнгүй:</translation>
 <translation id="2804710924397009224">Brave урамшууллын дүрсийг нуух</translation>
 <translation id="5029193871181468990">Brave урамшууллын дүрсийг нуух</translation>
 <translation id="2808103541110899519">Brave түрийвчний дүрсийг нуух</translation>
@@ -414,6 +418,8 @@
 <translation id="3718176486689879621">Багцууд нь таны хөтчийн өгөгдлийг, тухайлбал cookie, кэш болон сайтын хадгалалтыг тусдаа орчинд тусгаарладаг өнгөөр кодлогдсон хөтчийн табууд юм. <ph name="BEGIN_LINK"/>Дэлгэрэнгүй<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">Багцуудыг идэвхжүүлэх</translation>
 <translation id="4858772568604670131">Контейнеруудад үргэлж жижиг дүрс тэмдэг ашиглах</translation>
+<translation id="2150010384574112029">Шинэ табуудыг дараахад нээх</translation>
+<translation id="6240821072888636753">Тухай бүрд асуух</translation>
 <translation id="7773735778926921278">Шинэ багц нэмэх</translation>
 <translation id="8900907990448657776">Багц засах</translation>
 <translation id="7900511996284443779">Савыг устгах</translation>
@@ -609,6 +615,8 @@
 <translation id="3540231253392253941">Push зурваслахад Google үйлчилгээг ашиглах</translation>
 <translation id="2224032129673914306">Утга санааны түүхийн хайлт</translation>
 <translation id="6045998903985162478">Зочилсон хуудсуудаа индексжүүлснээр түүх, нээлттэй табууд болон Leo-гоос амархан олох боломжтой.</translation>
+<translation id="3962946446120925966">Төхөөрөмж дээрх ярианы таних</translation>
+<translation id="6408242130028978631">Сайтууд энэ төхөөрөмж дээр яриаг боловсруулах боломжтой болохын тулд ярианы таних загварыг (<ph name="DOWNLOAD_SIZE"/>) татаж авна уу. Загварыг устгахын тулд үүнийг унтраана уу.</translation>
 <translation id="5813105074916486721">Локал түүх хадгалах хугацаа</translation>
 <translation id="5671611745062206644">Brave таны browsing history-г локал байдлаар хэр удаан хадгалах</translation>
 <translation id="7184510058087008090">1 өдөр</translation>
@@ -622,7 +630,7 @@
 <translation id="933652931229970927">Алдааны тайланг автоматаар илгээх</translation>
 <translation id="8868426106596092089">Brave хөтөч унтарч, гацах үед алдааны мэдээллийг автоматаар явуулснаар Brave-ийн бүтээгдэхүүний тогтвортой байдлыг сайжруулахад туслана уу</translation>
 <translation id="4891600875049212418">Эмзэг мэдээлэл бүхий сайтууд руу нууцлалтай орох</translation>
-<translation id="1022603984240541480">Тохирох сайтууд дээр Нууцлалын тохиргоо тохируулах мэдэгдэл харуулах</translation>
+<translation id="377654578483958889">Тохирох сайтууд дээр Нууцлалын тохиргоо тохируулах мэдэгдэл харуулах</translation>
 <translation id="3528176629974273019">Brave-д сайт бүрийн нууцлалын тохиргоог автоматаар санал болгож (мөн тохируулах) боломж олгоно.</translation>
 <translation id="2740687181110647855">Нууцлалын тохиргоо тааруулах хэрэгсэл</translation>
 <translation id="509873765238158442">Microsoft Recall-ийг хаах</translation>
@@ -789,8 +797,6 @@
 <translation id="811745063252080651">Bridge авахын тулд CAPTCHA-г шийдвэрлэнэ үү.</translation>
 <translation id="6936835573742749135">CAPTCHA хүсэж чадахгүй. Дараа дахин оролдоно уу.</translation>
 <translation id="2653659639078652383">Илгээх</translation>
-<translation id="1294350054292274934">Зөвхөн .onion хаягийг Tor цонхнуудад шийдвэрлэнэ</translation>
-<translation id="4745128937437681681">Сонгино үйлчилгээ нь Tor цонхоос гадна боломжгүй байна</translation>
 <translation id="6305528566126073902">Widevine-ны цахим эрхийн удирдлагын (ЦЭУ) хэсгийг ашиглан хөтөч дээрээ хамгаалалтай видео, бусад контент үзэх</translation>
 <translation id="1314131187310290315">Manifest V2 өргөтгөлүүд</translation>
 <translation id="2488433650767270565">Chrome Web Store-с устах боловч Brave-д дэмжигдэж буй Manifest V2 өргөтгөлүүд. Татаж суулгах эсвэл устгахын тулд сольж болно.</translation>
@@ -812,7 +818,6 @@
 <translation id="6942354363301686374">Өргөтгөлүүд (нөөцгүй)</translation>
 <translation id="702381242110464396">Өргөтгөлүүд (Brave Wallet нөөцтэй)</translation>
 <translation id="4718664830805652430">Үндсэн валютын зам</translation>
-<translation id="7992507032049865603">Үндсэн криптовалютын зам</translation>
 <translation id="3044369626313583722">Brave Wallet товчийг харуулах</translation>
 <translation id="7568430944629653319">NFT нээлтийг идэвхжүүлэх</translation>
 <translation id="970496996377628529">NFT нээлтийг автоматаар идэвхжүүлж, гуравдагч этгээдийн API-с ашиглан Wallet дээрээ эзэмшсэн NFTs-г нэмнэ.</translation>
@@ -1017,4 +1022,9 @@
 <translation id="6578040791557152233">Хувийн профайл зураг байршуулах</translation>
 <translation id="9222124079546967592">Хувийн профайл зургийг устгах</translation>
 <translation id="6058660912941570282">Brave энэ файлыг ашиглаж чадахгүй байна. Өөр зураг сонгоод дахин оролдоно уу.</translation>
+<translation id="378611282717571199">"<ph name="SEARCH_QUERY"/>" хайлтын хамгийн тохирох үр дүнгүүд</translation>
+<translation id="4785998536350006000">Хайж байна: "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4445964943162061557">Энэ нь туршилтын онцлог бөгөөд үргэлж зөв үр дүн өгөхгүй байж болно.</translation>
+<translation id="1755255740225670707">хамгийн тохирох үр дүн</translation>
+<translation id="8445477278091207244">хамгийн тохирох үр дүнгүүд</translation>
 </translationbundle>

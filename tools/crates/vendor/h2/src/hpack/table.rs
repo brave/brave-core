@@ -220,7 +220,7 @@ impl Table {
 
             if self.slots[real_idx].header.value_eq(&header) {
                 // We have a full match!
-                return Index::Indexed(real_idx + DYN_OFFSET, header);
+                return Index::dynamic_match(real_idx + DYN_OFFSET, header);
             }
 
             if let Some(next) = self.slots[real_idx].next {
@@ -306,13 +306,10 @@ impl Table {
 
         let pos_idx = 0usize.wrapping_sub(self.inserted);
 
-        let prev = mem::replace(
-            &mut self.indices[probe],
-            Some(Pos {
-                index: pos_idx,
-                hash,
-            }),
-        );
+        let prev = self.indices[probe].replace(Pos {
+            index: pos_idx,
+            hash,
+        });
 
         if let Some(mut prev) = prev {
             // Shift forward
@@ -321,7 +318,7 @@ impl Table {
             probe_loop!(probe < self.indices.len(), {
                 let pos = &mut self.indices[probe];
 
-                prev = match mem::replace(pos, Some(prev)) {
+                prev = match pos.replace(prev) {
                     Some(p) => p,
                     None => break,
                 };
@@ -353,9 +350,7 @@ impl Table {
         if size == 0 {
             self.size = 0;
 
-            for i in &mut self.indices {
-                *i = None;
-            }
+            self.indices.fill(None);
 
             self.slots.clear();
             self.inserted = 0;
@@ -635,6 +630,23 @@ impl Table {
 }
 
 impl Index {
+    /// Index for a full match in the dynamic table.
+    ///
+    /// A sensitive header must not become an index reference: whether its
+    /// value is already in the table depends on earlier, possibly
+    /// attacker-influenced, headers, so a short index versus a literal would
+    /// leak equality through the encoded length (RFC 7541 section 7.1).
+    /// Reuse the name index and emit a never-indexed literal instead,
+    /// leaving the table untouched. Static table entries hold no secrets,
+    /// so static full matches stay indexed.
+    fn dynamic_match(n: usize, header: Header) -> Index {
+        if header.is_sensitive() {
+            Index::Name(n, header)
+        } else {
+            Index::Indexed(n, header)
+        }
+    }
+
     fn new(v: Option<(usize, bool)>, e: Header) -> Index {
         match v {
             None => Index::NotIndexed(e),

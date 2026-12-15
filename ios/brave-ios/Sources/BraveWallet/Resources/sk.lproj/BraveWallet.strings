@@ -61,9 +61,6 @@
 /* The title that appears before an auto-lock interval. Example: Automatically lock after 5 minutes */
 "wallet.autoLockTitle" = "Automaticky uzamknúť po";
 
-/* The title that will be displayed when long-pressing the back button in the navigation bar. As in the a list of words to recovery your account on another device/wallet */
-"wallet.backupRecoveryPhraseBackButtonTitle" = "Fráza obnovenia";
-
 /* The subtitle of the backup recovery phrase screen */
 "wallet.backupRecoveryPhraseSubtitle" = "Vaša fráza na obnovenie je kľúčom k prístupu k vašej peňaženke v prípade, že zabudnete heslo alebo stratíte svoje zariadenie.\n\nUchovávajte ju na bezpečnom mieste, ktoré nie je prístupné ostatným, a s nikým ju nezdieľajte.";
 
@@ -487,6 +484,27 @@
 /* The title displayed on the screen to enter password to enable biometrics unlock from wallet settings. */
 "wallet.enterPasswordForBiometricsTitle" = "Ak chcete povoliť biometriu pre peňaženku, zadajte heslo svojej peňaženky (budete o to požiadaní iba raz)";
 
+/* The button title in warning/confirmation step for ERC721 Set approval for all Transaction for user to cancel this transaction. */
+"wallet.erc721SetApprovalForAllCancelButtonTitle" = "Zrušiť transakciu";
+
+/* The description of a warning/confirmation step for ERC721 Set approval for all Transaction after user confirms in previous pending tx panel. */
+"wallet.erc721SetApprovalForAllConfirmationWarningDescription" = "Chystáte sa umožniť **%@** prenášať každé **NFT** v tejto peňaženke vrátane tých, ktoré získate neskôr.";
+
+/* The title of a warning/confirmation step for ERC721 Set approval for all Transaction after user confirms in previous pending tx panel. */
+"wallet.erc721SetApprovalForAllConfirmationWarningTitle" = "Udeliť tejto stránke prístup ku všetkým vašim NFT?";
+
+/* The button title in warning/confirmation step for ERC721 Set approval for all Transaction for user to confirm this transaction. */
+"wallet.erc721SetApprovalForAllConfirmButtonTitle" = "Napriek tomu potvrdiť";
+
+/* The navigation title in warning/confirmation step for ERC721 Set approval for all Transaction for user to confirm/cancel this transaction. */
+"wallet.erc721SetApprovalForAllNavTitle" = "Upozornenie";
+
+/* The description of a warning banner for ERC721 Set approval for all Transaction that will be displayed in pending tx panel. */
+"wallet.erc721SetApprovalForAllWarningDescription" = "Týmto umožníte nižšie uvedenému subjektu prenášať každé NFT, ktoré vlastníte v tejto kolekcii. Týka sa to aj všetkých NFT, ktoré získate neskôr.";
+
+/* The title of a warning banner for ERC721 Set approval for all Transaction that will be displayed in pending tx panel. */
+"wallet.erc721SetApprovalForAllWarningTitle" = "Nastaviť schválenie pre všetky";
+
 /* A title displayed in an alert above the error message or description. */
 "wallet.errorAlertTitle" = "Chyba";
 
@@ -792,9 +810,6 @@
 
 /* The title of a button that Selects all visible options. */
 "wallet.selectAllButtonTitle" = "Vybrať všetko";
-
-/* The accessibility label for the selected account picker */
-"wallet.selectedAccount" = "Vybraný účet";
 
 /* The label of the filter option that allows users to select which networks to filter assets by. Used in Portfolio/NFT filters and display settings. */
 "wallet.selectNetworksTitle" = "Vybrať položku siete";
@@ -1257,6 +1272,9 @@
 
 /* Blockchain function name for ERC-20 token approvals. */
 "wallet.txFunctionTypeERC20Approve" = "Schválit";
+
+/* Blockchain function name for ERC721 Set Approval for All transactions. */
+"wallet.txFunctionTypeERC721SetApprovalForAllTransaction" = "Nastaviť schválenie pre všetky";
 
 /* Blockchain function name for moving FIL from an  Ethereum-based f4 address to a Filecoin address of a different type. Don't need to translate the symbol `FIL`. */
 "wallet.txFunctionTypeForwardFil" = "Presunúť FIL";

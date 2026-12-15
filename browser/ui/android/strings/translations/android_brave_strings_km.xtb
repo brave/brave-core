@@ -80,6 +80,7 @@
 <translation id="8982438328166986164">បង្ហាញ​ណែនាំ​របាយការណ៍គេហទំព័រ​ដោយដាក់ចូល​ក្នុង​បញ្ជី​ទាំងចាស់ និង​ Browsing History</translation>
 <translation id="924029461438529367">បង្ហាញការណែនាំក្នុងការស្វែងរក</translation>
 <translation id="9148058034647219655">ចាកចេញ</translation>
+<translation id="2139186145475833000">បន្ថែមទៅអេក្រង់ដើម</translation>
 <translation id="7534079972563542000">Domainយ៉ាងអាចលោតបាន</translation>
 <translation id="6486983549008741930">តម្រងមាតិកា</translation>
 <translation id="2398817776566547893">បើក​ការបើក​ការ​តំរង​ប្ដូរ​លើ​ការតាមដាន</translation>
@@ -221,6 +222,7 @@
 <translation id="6333347122924254968">បង្ហាញរូបតំណាងរង្វាន់ Brave នៅក្នុងរបារព្រួញ</translation>
 <translation id="4393974575368329991">របារឧបករណ៍រុករកខាងក្រោម</translation>
 <translation id="1834226716203076292">បង្ហាញរបារខាងក្រោមសម្រាប់ការចូលប្រើយ៉ាងរហ័សទៅកាន់គេហទំព័រ ចំណាំ និងស្វែងរក</translation>
+<translation id="4710427589850912983">របារឧបករណ៍ខាងក្រោម</translation>
 <translation id="1422686363939271829">ការកំណត់នេះត្រូវបានផ្ដាច់ នៅពេលដែលបានជ្រើសរើសទីតាំងរបារអាសយដ្ឋានខាងក្រោម</translation>
 <translation id="6587448235155023666">ការផ្លាស់ប្តូររបស់អ្នកនឹងមានប្រសិទ្ធភាពនៅពេលដែលបើកដំណើរការ Brave ឡើងវិញពេលក្រោយ។</translation>
 <translation id="8701563696941209024">បើកដំណើរការឡើងវិញឥឡូវនេះ</translation>
@@ -230,10 +232,11 @@
 <translation id="2888496576732880897">ជួយកែប្រើ Brave ស្វែងរក</translation>
 <translation id="7198716519700700181">ទប់ស្កាត់ការរំខានពេលអ្នក stream</translation>
 <translation id="4847979153841887006">និមិត្តសញ្ញា Brave</translation>
-<translation id="4767173360729868049">ឧបករណ៍ប្រើប្រាស់សម្រាប់ជួយ Brave ស្វែងរក</translation>
-<translation id="8241918461631453498">ឧបករណ៍ប្រើប្រាស់សម្រាប់ទប់ស្កាត់ការរំខាន</translation>
-<translation id="8213310572767907663">ឧបករណ៍ប្រើប្រាស់សម្រាប់ធ្វើឱ្យ Brave កាន់តែប្រសើរ</translation>
 <translation id="2427917529469438577">ទប់ស្កាត់ការរំខានដ៏烦 annoying នៅលើគេហទំព័រ stream 즐즐 ដែលអ្នកចូលចិត្ត។</translation>
+<translation id="4449306641116952869">ធ្វើឱ្យ Brave ជារបស់អ្នក</translation>
+<translation id="6277590914988156928">ប្ដូរកម្មវិធីរុករកតាមចំណូលចិត្តរបស់អ្នក៖ ស្បែក ទីតាំងរបារអាសយដ្ឋាន ផ្លូវកាត់ និងអ្វីៗជាច្រើនទៀត។</translation>
+<translation id="7180865173735832675">កែសម្រួល</translation>
+<translation id="4485415417734000333">ប្រើលំនាំដើម</translation>
 <translation id="7818938154803162778">ប្រាកដណាស់ ខ្ញុំនឹងជួយ</translation>
 <translation id="5298784657468199167">ផ្ញើរបាយការណ៍គាំង</translation>
 <translation id="6188781052835527980">ផ្ញើរបាយការណ៍វិភាគ ប្រសិនបើអ្នកជួបប្រទះការគាំង ឬបង្កក។</translation>
@@ -403,9 +406,10 @@
 <translation id="4546260624932151782">បង្ហាញសំណព្វចិត្ត</translation>
 <translation id="5313967007315987356">បន្ថែមគេហទំព័រ</translation>
 <translation id="1773147648972887693">បង្ហាញតំបន់ដែលបានទស្សនាញឹកញាប់</translation>
+<translation id="7241895942170201367">ចុចឱ្យយូរលើរូបតំណាងមួយ ដើម្បីប្ដូររវាងគេហទំព័រដែលអ្នកចូលចិត្ត និងគេហទំព័រដែលអ្នកចូលមើលញឹកញាប់</translation>
 <translation id="7134741506051403308">លាក់វិចិត្រទៀត</translation>
 <translation id="1247759249260562308">កែសម្រួលសំណព្វចិត្ត</translation>
-<translation id="6387214885349500492">ខ្ទាស់សំណព្វចិត្តនេះ</translation>
+<translation id="7461924472993315131">ភ្ជាប់</translation>
 <translation id="7462178177755090262">អេក្រង់បើក</translation>
 <translation id="5365434987337264071">ផ្ទាំងបើកចុងក្រោយ</translation>
 <translation id="6019856124237323989">{HOURS, plural,
@@ -849,9 +853,6 @@
 <translation id="4305817255990598646">ប្ដូរ</translation>
 <translation id="4804818685124855865">ផ្ដាច់</translation>
 <translation id="8009571545960303544">ហត្ថលេខារបស់អ្នកកំពុងត្រូវបានស្នើ</translation>
-<translation id="3484981968509595506">DApp កំពុងស្នើសុំកូនសោហ្ស៊ីមាផ្ទាល់របស់អ្នក</translation>
-<translation id="2300240008330189182"><ph name="URL"/> កំពុង​ស្នើ​សុំ​គ្រាប់ចុច​សម្ងាត់​របស់អ្នក។ ប្រសិន​បើ​អ្នក​នឹងផ្តល់​លេខសម្ងាត់នេះ គេហទំព័រ​នឹង អាច​ដកស្រង់​សារ​ដែល​បាន​ចុចទៅអ្នក។</translation>
-<translation id="3340247553212049934">ផ្ដល់</translation>
 <translation id="1982257600591932657">ឈ្មោះបណ្តាញ</translation>
 <translation id="5052727830821470769">URL បណ្តាញ</translation>
 <translation id="4822132585477111396">លេខសម្គាល់ច្រក</translation>
@@ -859,9 +860,6 @@
 <translation id="7982789257301363584">បណ្តាញ</translation>
 <translation id="6936860995365507185">នេះនឹងអនុញ្ញាតបណ្ដាញនេះដើម្បីប្រើនៅក្នុងកាបូប Brave។ <ph name="CLICK_START"/>ស្វែង​យល់បន្ថែម<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">អនុញ្ញាតគេហទំព័រនេះដើម្បីបន្ថែមបណ្តាញ?</translation>
-<translation id="4857321293515555666">DApp នេះចង់អានសារនេះដើម្បីបំពេញសំណើរបស់អ្នក។</translation>
-<translation id="714506544401754321">បកស្រាយសារដែលបានអុបទិក</translation>
-<translation id="5039804452771397117">អនុញ្ញាត</translation>
 <translation id="3378339846292573874">បន្ថែមម៉ាញ័ធនាគិតថលដែលបានណែនាំ</translation>
 <translation id="2322227405137827074">តើអ្នកចង់នាំចូលម៉ាញ័​ធ្នុង?</translation>
 <translation id="1324417023773393937">Brave Browser</translation>

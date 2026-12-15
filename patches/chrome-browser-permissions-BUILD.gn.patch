@@ -1,0 +1,26 @@
+diff --git a/chrome/browser/permissions/BUILD.gn b/chrome/browser/permissions/BUILD.gn
+index 05404340fe52331937cc8768f6263aabef8a3a20..230fbd910be07b5b614a6ea1dcb09b8a09e994ef 100644
+--- a/chrome/browser/permissions/BUILD.gn
++++ b/chrome/browser/permissions/BUILD.gn
+@@ -2,6 +2,7 @@
+ # Use of this source code is governed by a BSD-style license that can be
+ # found in the LICENSE file.
+ 
++import("//brave/components/brave_wallet/common/buildflags/buildflags.gni")
+ import("//build/config/ui.gni")
+ import("//components/safe_browsing/buildflags.gni")
+ import("//device/vr/buildflags/buildflags.gni")
+@@ -215,6 +216,13 @@ source_set("permissions") {
+       "prediction_service/contextual_notification_permission_ui_selector.h",
+     ]
+   }
++  deps += [ "//brave/components/brave_wallet/common/buildflags" ]
++  if (enable_brave_wallet) {
++    deps += [
++      "//brave/components/brave_wallet/common",
++      "//brave/browser/permissions",
++    ]
++  }
+ }
+ 
+ proto_library("permissions_proto") {

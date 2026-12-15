@@ -3,17 +3,13 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import { kReadFileRequest, kReadFileResponse } from './message_handler'
-
-const kScheme = 'chrome-untrusted://'
-
-// chrome-untrusted://view.<uuid>.leo-workspace -> chrome-untrusted://<uuid>.leo-workspace
-export function workspaceOrigin(viewerOrigin: string): string {
-  const viewPrefix = `${kScheme}view.`
-  return viewerOrigin.startsWith(viewPrefix)
-    ? viewerOrigin.replace(viewPrefix, kScheme)
-    : ''
-}
+import {
+  kFileDisplayed,
+  kFileDisplayFailed,
+  kReadFileRequest,
+  kReadFileResponse,
+  workspaceOrigin,
+} from './message_handler'
 
 // Parses the #file=<filename> fragment from the URL.
 export function parseFileFragment(hash: string): string | null {
@@ -22,6 +18,21 @@ export function parseFileFragment(hash: string): string | null {
   }
   const params = new URLSearchParams(hash.slice(1))
   return params.get('file')
+}
+
+// The URL path the service worker serves |filename| from. Each segment is
+// escaped so that a name containing e.g. a space, '#' or '?' reaches the
+// service worker intact; it unescapes them again.
+export function filePathToUrlPath(filename: string): string {
+  return '/' + filename.split('/').map(encodeURIComponent).join('/')
+}
+
+// Tells the workspace whether the file it asked for has been displayed, e.g. so
+// that it can be printed.
+function notifyParent(message: Record<string, unknown>) {
+  if (pendingParent && pendingWsOrigin) {
+    pendingParent.postMessage(message, pendingWsOrigin)
+  }
 }
 
 function setupParentBridge(
@@ -94,6 +105,24 @@ async function initializeServiceWorker(
   })
 }
 
+// The HTTP status the document in |iframe| was served with, or null if it isn't
+// known. The service worker answers a file it can't read with an error status
+// and page, which loads just like a file does.
+export function documentResponseStatus(
+  iframe: HTMLIFrameElement,
+): number | null {
+  try {
+    const [entry] = (iframe.contentWindow?.performance.getEntriesByType(
+      'navigation',
+    ) ?? []) as PerformanceNavigationTiming[]
+    // 0 when the status isn't exposed.
+    return entry?.responseStatus || null
+  } catch {
+    // The document isn't same-origin with the viewer.
+    return null
+  }
+}
+
 let contentIframe: HTMLIFrameElement | null = null
 
 function displayFileInIframe(filename: string) {
@@ -111,8 +140,23 @@ function displayFileInIframe(filename: string) {
     contentIframe = document.createElement('iframe')
   }
 
-  contentIframe.src = `/${filename}`
-  root.appendChild(contentIframe)
+  // Fires once the file and its subresources have loaded, or once the service
+  // worker's error page has, if the file couldn't be read.
+  const iframe = contentIframe
+  iframe.onload = () => {
+    const status = documentResponseStatus(iframe)
+    if (status !== null && (status < 200 || status > 299)) {
+      notifyParent({
+        type: kFileDisplayFailed,
+        file: filename,
+        error: `The file could not be loaded (HTTP ${status})`,
+      })
+      return
+    }
+    notifyParent({ type: kFileDisplayed, file: filename })
+  }
+  iframe.src = filePathToUrlPath(filename)
+  root.appendChild(iframe)
 
   console.debug('[leo-workspace-view] displaying file:', filename)
 }
@@ -121,16 +165,17 @@ let serviceWorkerReady = false
 let pendingParent: Window | null = null
 let pendingWsOrigin: string | null = null
 
-async function initialize() {
-  console.debug('[leo-workspace-view] bundle loaded at', window.location.origin)
+// Starts the viewer, served from |viewerOrigin|, for the workspace |parent|.
+// Exported for tests, which can't give the page a viewer origin of its own.
+export async function initialize(viewerOrigin: string, parent: Window | null) {
+  console.debug('[leo-workspace-view] bundle loaded at', viewerOrigin)
 
-  const wsOrigin = workspaceOrigin(window.location.origin)
+  const wsOrigin = workspaceOrigin(viewerOrigin)
   if (!wsOrigin) {
     console.error('[leo-workspace-view] invalid viewer origin')
     return
   }
 
-  const parent = window.parent !== window ? window.parent : window.opener
   if (!parent) {
     console.error('[leo-workspace-view] cannot access parent workspace')
     return
@@ -172,7 +217,17 @@ async function displayFile(filename: string) {
     displayFileInIframe(filename)
   } catch (error) {
     console.error('[leo-workspace-view] Failed to display file:', error)
+    notifyParent({
+      type: kFileDisplayFailed,
+      file: filename,
+      error: error instanceof Error ? error.message : String(error),
+    })
   }
 }
 
-document.addEventListener('DOMContentLoaded', initialize)
+document.addEventListener('DOMContentLoaded', () =>
+  initialize(
+    window.location.origin,
+    window.parent !== window ? window.parent : window.opener,
+  ),
+)

@@ -4,10 +4,8 @@
 // you can obtain one at https://mozilla.org/MPL/2.0/.
 
 .container {
-  // 100% width won't always grow
-  width: calc(100vw - 30px);
-  height: 95vh;
-  border: 1px solid var(--leo-color-divider-subtle);
+  width: 100vw;
+  height: 100vh;
   font-family: Poppins, sans-serif;
   font-size: 14px;
   font-weight: 400;
@@ -24,6 +22,6 @@
 }
 
 .containerFull {
-  width: calc(100vw - 30px);
-  height: 95vh;
+  width: 100vw;
+  height: 100vh;
 }

@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">Listahan ng Babasahin</translation>
 <translation id="4590997608186539865">Playlist</translation>
 <translation id="8027460023387054992">Pambuod ng Chat</translation>
-<translation id="8730621377337864115">Tapos na</translation>
-<translation id="730042046912793465">Ito ay isang</translation>
-<translation id="2055363275850890030">Pribadong Window</translation>
-<translation id="9133213713928851646">Hindi tinatandaan ng Brave kung anong ginagawa mo sa isang Pribadong Window. Ang mga site na binibisita mo ay hindi lalabas sa iyong history, at naglalaho ang cookies kapag tapos ka na. Gayunpaman, hindi ka ginagawang ganap na anonymous ng mga Private Window.</translation>
-<translation id="5280085559200511517">Hindi tinatandaan ng Brave ang ginagawa mo sa isang Private Window. Hindi makikita sa history mo ang mga site na binisita mo. Mawawala ang cookies, form data, at site data kapag isinara mo ang lahat ng nakabukas na private window. Tandaan na posibleng nakikita pa rin ang aktibidad mo sa internet service provider mo, mga passive na network observer, o employer mo (kung gumagamit ka ng work machine o network).</translation>
-<translation id="2517912602053665378">Para sa higit pang privacy, magbukas ng private window gamit ang Tor.</translation>
-<translation id="8759753423332885148">Matuto pa.</translation>
-<translation id="8611976753572844841">Pribadong Window na may koneksyon sa Tor</translation>
-<translation id="1645589858096839236">Hindi sino-store ng Brave ang aktibidad sa browser mula sa Mga Pribadong Window. Sa pamamagitan ng koneksyon sa Tor, mas nahihirapan ang mga site na makita ang iyong totoong IP address at ang mga tagasubaybay ng network na makita ang mga site na binibisita mo. Gayunpaman, kung nakadepende ang iyong personal na kaligtasan sa pananatiling anonymous, gumamit na lang ng Tor Browser.</translation>
-<translation id="7919374705736538787">Maghanap ng Pribado gamit ang</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">Sa pribadong paghahanap, gagamitin ng Brave ang DuckDuckGo para sa mga paghahanap sa mga Pribadong Window. Hindi tina-track ng DuckDuckGo ang iyong history ng paghahanap para makapaghanap ka nang pribado.</translation>
-<translation id="1925197199485958903">Sa mga Pribadong Window na may Tor, ang DuckDuckGo ay ang default na search engine. Ang ilan sa mas sikat na mga search engine ay mas mahirap gamitin sa Tor. Hindi tina-track ng DuckDuckGo ang iyong history ng paghahanap; gamit ang Tor, kahit ang iyong IP address ay hindi nila malalaman.</translation>
-<translation id="4371533307685765155">Maghanap gamit ang DuckDuckGo</translation>
-<translation id="548478195417408221">Gawing mas pribado ang Mga Pribadong Window</translation>
-<translation id="3294503279952534143">Mas pribado ang Pribadong Window na ito</translation>
-<translation id="6126226144537295436">sa pamamagitan ng koneksyon sa Tor</translation>
-<translation id="8541421872680304667">Itinatago ng Tor ang iyong IP address mula sa mga site na binibisita mo sa pamamagitan ng pag-route sa iyong pag-browse sa maraming server ng Tor bago nito maabot ang iyong destinasyon. Puwedeng mapabagal ng Tor ang pag-browse at posibleng hindi gumana ang ilang site.</translation>
-<translation id="8897548669448660973">Kapag gumamit ng Mga Pribadong Window, nababago lang kung ano ang ginagawa ng Brave sa iyong device — hindi nito nababago ang gawi ng ibang tao. Itinatago ng Tor ang IP address mo mula sa mga site na binibisita mo at ginagawa nitong mas mahirap nang kaunti, pero hindi imposible, para sa iyong ISP o employer na makita kung anong mga site ang binibisita mo. Magbukas ng Pribadong Window sa pamamagitan ng Tor mula sa menu, o sa pamamagitan ng [[ key ]].</translation>
-<translation id="6975708438781948564">Matuto pa tungkol sa Tor sa Brave</translation>
-<translation id="4712050378540986986">Status ng Tor</translation>
-<translation id="1939334281379458295">Matagumpay na nakakonekta ang Tor</translation>
+<translation id="1493864413507930903">Naitatag na ang koneksyon sa Tor</translation>
 <translation id="8030169304546394654">Nadiskonekta</translation>
 <translation id="2701204441419443612">Kumokonekta pa...</translation>
 <translation id="8813986611396294203">Medyo mabagal ang Tor network</translation>
 <translation id="2795840524629682765">Hindi nakakonekta sa Tor</translation>
-<translation id="9102894004288640876">Kumokonekta ang Tor... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">Nagkakaproblema sa pagkonekta? Subukang <ph name="BEGIN_LINK"/>i-off<ph name="END_LINK"/> ang Pribadong Window na may Tor at i-on ulit ito sa mga setting.</translation>
+<translation id="5156472750652749040">Ini-initialize ang serbisyo ng Tor <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">Buksan ang <ph name="BEGIN_LINK"/>Mga Setting ng Brave<ph name="END_LINK"/>, i-disable ang Pribadong Window gamit ang Tor, at saka ito i-enable ulit.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>Nagkakaproblema pa rin?<ph name="END_BOLD"/> Subukang gumamit ng <ph name="BEGIN_BRIDGES_LINK"/>mga bridge<ph name="END_BRIDGES_LINK"/> o <ph name="BEGIN_SUPPORT_LINK"/>makipag-ugnayan sa suporta<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">Makipag-ugnayan sa suporta.</translation>
+<translation id="408336132633586393">Private window</translation>
+<translation id="3536812033901548623">Tor window</translation>
+<translation id="4005777494997050678">Itago ang impormasyon</translation>
+<translation id="6907033119777296762">Ipakita ang impormasyon</translation>
+<translation id="944340256927461196">Huwag mag-iwan ng trace sa iyong device</translation>
+<translation id="2063044449012253966">Hindi makikita sa history ang mga site na binisita mo sa mga private window. Mawawala ang cookies, form data, at site data kapag naisara na ang lahat ng mga private window.</translation>
+<translation id="7395764193745523646">Visibility ng pag-browse</translation>
+<translation id="8435098045013317895">Tandaan na—kahit sa mga private window—posibleng nakikita pa rin ng iyong ISP, mga network observer, o ng iyong employer (kung gumagamit ka ng work machine/network) ang iyong aktibidad sa pag-browse.</translation>
+<translation id="809108739754887762">Kaligtasan at pagiging anonymous</translation>
+<translation id="2517912602053665378">Para sa higit pang privacy, magbukas ng private window gamit ang Tor.</translation>
+<translation id="3084785415910541247">Tungkol sa mga Tor window</translation>
+<translation id="3834838357000243521">Sa koneksyon ng Tor, nagiging mas mahirap para sa mga site na makita ang tunay mong IP address at para sa mga nagmamasid sa network na makita kung anong mga site ang binibisita mo.</translation>
+<translation id="198090922595821447">Kung nakasalalay sa pagiging anonymous ang personal mong kaligtasan, gamitin ang Tor Browser.</translation>
 <translation id="4272382368346338917">Mga Karagdagang Filter</translation>
 <translation id="8949292968394988358">Babala: Ang pag-on sa masyadong maraming filter ay makakabawas sa performance</translation>
 <translation id="8686201964111147748">Kabuuang mga ad at tracker na na-block:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">Isa itong page ng error. Hindi ito mare-report bilang sirang site.</translation>
 <translation id="6367576083705149078">Kung magbibigay ka ng contact info, maii-store ito para sa mga susunod na report.</translation>
 <translation id="6806248680442980382">Salamat sa pagtulong na mas pagandahin ang Brave para sa lahat. Ang impormasyon lang na kailangan namin para ayusin ng site na ito ang makikita sa report na ito.</translation>
+<translation id="8759753423332885148">Matuto pa.</translation>
 <translation id="8731661215617360873">Pumili ng isang opsyon</translation>
 <translation id="2805770823691782631">Mga karagdagang detalye</translation>
 <translation id="8447940165862889275">(opsyonal)</translation>
@@ -350,6 +341,7 @@
 <translation id="3552003743293281224">Mga deposito</translation>
 <translation id="3866249974567520381">Paglalarawan</translation>
 <translation id="8605272644314973683">Ang Mga Reward ng Brave ay</translation>
+<translation id="8730621377337864115">Tapos na</translation>
 <translation id="298067735430872465">Mga kita mula sa Mga Ad</translation>
 <translation id="1418534671788496616">Tingnan ang history ng pag-deposit</translation>
 <translation id="3412655388715513818">Huwag isama ang site na ito</translation>
@@ -904,7 +896,7 @@
 <translation id="1939235910515558387">Magsimula sa Brave Wallet sa loob lang ng ilang minuto.</translation>
 <translation id="5844138175312846408">Mayroon na bang wallet?</translation>
 <translation id="772643556080081594">Kailangan ko ng watch-only wallet</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Nakarehistrong mga trademark ng Brave Software, Inc. ang Brave at ang logo ng Brave. Ang iba pang mga pangalan ng produkto at logo ay maaaring mga trademark ng kani-kanilang mga kumpanya. Nakalaan ang lahat ng karapatan.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Nakarehistrong mga trademark ng Brave Software, Inc. ang Brave at ang logo ng Brave. Ang iba pang mga pangalan ng produkto at logo ay maaaring mga trademark ng kani-kanilang mga kumpanya. Nakalaan ang lahat ng karapatan.</translation>
 <translation id="7501957181231305652">o</translation>
 <translation id="375882617301124395">I-back up ang iyong wallet ng cryptocurrency</translation>
 <translation id="5024543173656851695">Nauunawaan ko na kung mawala ko ang aking mga salita para sa pag-recover, hindi ko maa-access ang aking crypto wallet.</translation>
@@ -947,6 +939,11 @@
 <translation id="4362717653795263052">Ibalik ang mga pangunahing account sa cryptocurrency</translation>
 <translation id="3038077262567136741">Ilagay ang iyong parirala sa pag-recover para ibalik ang iyong account sa cryptocurrency ng Brave wallet.</translation>
 <translation id="955918646509748368">Hindi valid ang nailagay na parirala sa pag-recover.</translation>
+<translation id="7496330898672236908">Hindi tugma ang recovery phrase na ito sa iyong wallet. Suriin ang phrase at subukang muli.</translation>
+<translation id="3798792138617904098">Alisin ang mga na-import na account?</translation>
+<translation id="2960631345291747230">Hindi naka-back up ng iyong recovery phrase ang mga na-import na account. Aalisin ang mga ito sa Brave Wallet, at maaari kang permanenteng mawalan ng access sa kanilang pondo maliban kung na-back up mo ang kanilang mga private key.</translation>
+<translation id="8898583604592472741">Alisin ang mga account</translation>
+<translation id="1577629163207045190">I-type ang "<ph name="CONFIRMATION_PHRASE"/>" para kumpirmahin.</translation>
 <translation id="8107437138787377150">I-paste mula sa clipboard ang parirala sa pag-recover</translation>
 <translation id="4811736040444856406">Ipakita ang parirala sa pag-recover</translation>
 <translation id="4359319875297001084">Mag-import mula sa mga legacy na wallet ng cryptocurrency ng Brave?</translation>
@@ -1047,6 +1044,8 @@
 <translation id="42126664696688958">I-export</translation>
 <translation id="1366855498335432549">Deposit</translation>
 <translation id="3852653589653889099">Itago ang account</translation>
+<translation id="7894551779794125350">Ipakita muli ang account</translation>
+<translation id="4905092798795191201">I-unhide</translation>
 <translation id="790104325876206743">Mga setting ng account</translation>
 <translation id="8856844353253421399">Huling na-update <ph name="TIME_AGO"/> na ang nakaraang</translation>
 <translation id="6322030314101903925">Walang available na asset</translation>
@@ -1084,13 +1083,6 @@
 <translation id="3586931643579894722">Magtago ng mga detalye</translation>
 <translation id="7702907602086592255">Domain</translation>
 <translation id="3586752056660754651">I-sign</translation>
-<translation id="4217653732094303705">Pampublikong encryption key</translation>
-<translation id="3484981968509595506">Hinihingi ng DApp ang iyong public encryption key</translation>
-<translation id="2300240008330189182">Hinihiling ng <ph name="URL"/> ang pampublikong encryption key ng iyong wallet. Kung papayag kang ibigay ang key na ito, makakabuo ang site ng mga naka-encrypt na mensahe para sa iyo.</translation>
-<translation id="3340247553212049934">Magbigay ng</translation>
-<translation id="1619778919922494944">Gusto ng DApp na ito na basahin ang mensaheng ito para makumpleto ang iyong kahilingan</translation>
-<translation id="714506544401754321">I-decrypt ang mensahe</translation>
-<translation id="5039804452771397117">Payagan</translation>
 <translation id="9032898664193335413">Payagan ang app na ito para gamitin ang iyong <ph name="TOKEN_SYMBOL"/>?</translation>
 <translation id="854606191596163710">Sa pagpayag sa pahintulot na ito, pinapayagan mo ang app na ito na i-withdraw ang iyong <ph name="VALUE"/> at i-automate ang mga transaksyon para sa iyo.</translation>
 <translation id="8786100550345425552">I-edit ang mga pahintulot</translation>
@@ -1299,6 +1291,12 @@
 <translation id="4642769870132666012">Susunod na transaksyon</translation>
 <translation id="6917555475950364314">Naunang transaksyon</translation>
 <translation id="5305367377612487857">Tinanggihan ang <ph name="QUEUE_LENGTH"/> (na) transaksyon</translation>
+<translation id="4710049353908799000">Itakda ang pag-apruba para sa lahat</translation>
+<translation id="2796975414977418832">Nagbibigay-daan ito sa spender sa ibaba na ilipat ang bawat NFT na pagmamay-ari mo sa koleksyong ito. Kasama rito ang anumang NFT na matatanggap mo sa hinaharap.</translation>
+<translation id="1056898198331236512">Babala</translation>
+<translation id="5152736799984934236">Bigyan ang site na ito ng access sa lahat ng iyong NFT?</translation>
+<translation id="8574800409133185056">Papayagan mo ang <ph name="ADDRESS"/> na ilipat ang bawat NFT sa wallet na ito, kasama ang anumang matatanggap mo sa hinaharap.</translation>
+<translation id="6303123556343351243">Kumpirmahin pa rin</translation>
 <translation id="4378475168089649292">Blockchain</translation>
 <translation id="1904295039023858291">Pamantayan ng token</translation>
 <translation id="9033453977881595182">ID ng token</translation>
@@ -1739,7 +1737,6 @@
 <translation id="9136462955850040542">Compatible sa mga NFT sa Solana (SPL) at Ethereum (ERC-721).</translation>
 <translation id="137671950541962857">Nakolekta</translation>
 <translation id="8849001918648564819">Nakatago</translation>
-<translation id="4905092798795191201">I-unhide</translation>
 <translation id="6167809958646114660">Huwag ipakita sa wallet</translation>
 <translation id="6948667383954749033">Markahan bilang hindi junk</translation>
 <translation id="5810047320613496595">Junk</translation>
@@ -1897,6 +1894,19 @@
 <translation id="1591562245178063882">Ngayong buwan</translation>
 <translation id="2781977263564899470">Kumuha ng physical card</translation>
 <translation id="3388543273143324626">Gamitin sa mga tindahan at ATM</translation>
+<translation id="1985213995572254005">I-verify ang card</translation>
+<translation id="2337014485668045971">Bago mo makita ang mga numero ng card o makagastos gamit ang iyong Brave Rewards Card, kailangang kumpirmahin ng Brave na ikaw ito. Tumatagal ito ng mga 2 minuto.</translation>
+<translation id="2132090614799678284">Kinakailangan para maibigay ang card</translation>
+<translation id="2354133342061642694">Kaparehong pagsusuri ng pagkakakilanlan tulad ng sa anumang debit card—para ikaw lang ang makagastos mula sa iyong balanse sa Mga Reward ng Brave.</translation>
+<translation id="2340304584696196212">Photo ID at selfie</translation>
+<translation id="7719863206024859058">Maglagay ng ilang detalye, kunan ng larawan ang iyong pasaporte o lisensya, at kumuha ng selfie.</translation>
+<translation id="7244819353903542664">Magpapatuloy sa isang bagong tab</translation>
+<translation id="3250021779826199434">Tapusin doon, pagkatapos ay buksan muli ang Brave Wallet. Ina-unlock ng naaprubahang verification ang mga numero ng card sa card na ito.</translation>
+<translation id="2605643000790781969">Ang iyong browser. Ang iyong wallet. Ang iyong pera.</translation>
+<translation id="1926189282107219647">Pinagsasama-sama ng Brave Wallet ang iyong mga card, crypto, at Mga Reward. Gumagana ang iyong Brave Rewards Card kahit saan tinatanggap ang Mastercard. Sinusuportahan ng self-custody wallet ang Ethereum, mga EVM chain, Solana, Filecoin, bitcoin at marami pa.</translation>
+<translation id="983684149370309991">Magsimula sa isang bagong account</translation>
+<translation id="4607493634052853691">I-set up ang Brave Wallet sa loob lang ng ilang minuto.</translation>
+<translation id="7030074826345647106">Mag-import ng recovery phrase mula sa anumang wallet.</translation>
 <translation id="3155170474926428993">Launcher ng Tor</translation>
 <translation id="3745016858329272300">Pangkalahatang Impormasyon</translation>
 <translation id="4045404575593562245">Mga Control Event ng Tor</translation>
@@ -2241,13 +2251,12 @@
 <translation id="3934503473603661122">Hi, ako si Leo. Ako ay isang AI assistant ng Brave. Pinapagana ako ng Grok 4.7, ang frontier reasoning model ng xAI sa Amazon Bedrock. Inihahatid ang Grok 4.7 sa pamamagitan ng secure na AWS infrastructure ng Brave.<ph name="LINK_BEFORE"/>Alamin ang higit pa<ph name="LINK_AFTER"/></translation>
 <translation id="8983215701788462580">Hi, ako si Leo. Ako ay isang AI assistant ng Brave. Pinapagana ako ng GPT Luna, ang mabilis at mababang latency na model ng OpenAI sa Amazon Bedrock. Inihahatid ang GPT Luna sa pamamagitan ng secure na AWS infrastructure ng Brave.<ph name="LINK_BEFORE"/>Alamin ang higit pa<ph name="LINK_AFTER"/></translation>
 <translation id="5278969721580944810">Hi, ako si Leo. Ako ay isang AI assistant ng Brave. Pinapagana ako ng GPT 5.6 Terra, ang balanced production model ng OpenAI sa Amazon Bedrock Mantle. Inihahatid ang GPT 5.6 Terra sa pamamagitan ng secure na AWS infrastructure ng Brave.<ph name="LINK_BEFORE"/>Alamin ang higit pa<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">Hi, ako si Leo. Ako ay isang AI assistant ng Brave. Pinapagana ako ng Mistral Large, isang modelo na ginawa ng Mistral para maging gumaganap at nagagamit sa maraming paraan. Naka-host sa Brave ang Mistral Large sa pamamagitan ng sarili naming secure na infrastructure.<ph name="LINK_BEFORE"/>Alamin ang higit pa<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">Hi, ako si Leo. Ako ay isang AI assistant ng Brave. Pinapagana ako ng Claude Haiku, isang model na ginawa ng Anthropic para magpagana ng conversational at text processing na task. Naka-host sa Brave ang Claude Haiku sa pamamagitan ng sarili naming secure na infrastructure <ph name="LINK_BEFORE"/>Alamin ang higit pa<ph name="LINK_AFTER"/></translation>
 <translation id="5475035333915581972">Hi, ako si Leo. Ako ay isang AI assistant ng Brave. Pinapagana ako ng Qwen 3.8 Flash Next, isang modelo na ginawa ng Alibaba Cloud para maging gumaganap at nagagamit sa maraming paraan. Naka-host sa Brave ang Qwen 3.8 Flash Next sa pamamagitan ng sarili naming secure na infrastructure.<ph name="LINK_BEFORE"/>Alamin ang higit pa<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">Hi, ako si Leo. Ako ay isang AI assistant ng Brave. Pinapagana ako ng Deepseek V3.2, isang modelo na ginawa ng Deepseek para maging gumaganap at nagagamit sa maraming paraan. Naka-host sa Brave ang Deepseek V3.2 sa pamamagitan ng sarili naming secure na infrastructure.<ph name="LINK_BEFORE"/>Alamin ang higit pa<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">Hi, ako si Leo. Ako ay isang AI assistant ng Brave. Pinapagana ako ng GLM 5.3, isang modelo na ginawa ng Z.ai para maging gumaganap at nagagamit sa maraming paraan. Naka-host sa Brave ang GLM 5.3 sa pamamagitan ng sarili naming secure na infrastructure.<ph name="LINK_BEFORE"/>Alamin ang higit pa<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">Hi, ako si Leo. Ako ay isang AI assistant ng Brave. Pinapagana ako ng Claude Opus, isang model na ginawa ng Anthropic para magpagana ng conversational at text processing na task. Naka-host sa Brave ang Claude Opus sa pamamagitan ng sarili naming secure na infrastructure <ph name="LINK_BEFORE"/>Alamin ang higit pa<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">Hi, ako si Leo. Ako ay isang AI assistant ng Brave. Pinapagana ako ng GLM-4-7-Flash, isang modelo na ginawa ng Zhipu AI para maging gumaganap at nagagamit sa maraming paraan. Naka-host sa Brave ang GLM-4-7-Flash sa pamamagitan ng sarili naming secure na infrastructure.<ph name="LINK_BEFORE"/>Alamin ang higit pa<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">Hi, ako si Leo. Ako ay isang AI assistant ng Brave. Pinapagana ako ng Kimi K2.5, isang modelo na ginawa ng Moonshot AI para maging gumaganap at nagagamit sa maraming paraan. Naka-host sa Brave ang Kimi K2.5 sa pamamagitan ng sarili naming secure na infrastructure.<ph name="LINK_BEFORE"/>Alamin ang higit pa<ph name="LINK_AFTER"/></translation>
-<translation id="3484076625906498634">Hi, ako si Leo. Ako ay isang AI assistant ng Brave. Pinapagana ako ng Nemotron Nano 3 30B, isang modelo na ginawa ng NVIDIA para maging gumaganap at nagagamit sa maraming paraan. Naka-host sa Brave ang Nemotron Nano 3 30B sa pamamagitan ng sarili naming secure na infrastructure.<ph name="LINK_BEFORE"/>Alamin ang higit pa<ph name="LINK_AFTER"/></translation>
 <translation id="2965634373697869601">Hi, ako si Leo. Ako ay isang AI assistant ng Brave. Pinapagana ako ng Brave Ocelot, isang modelo na ginawa ng Brave para sa pagbubuod ng mga web page. Naka-host sa Brave ang Brave Ocelot sa pamamagitan ng sarili naming secure na infrastructure.<ph name="LINK_BEFORE"/>Alamin ang higit pa<ph name="LINK_AFTER"/></translation>
 <translation id="963346402440669081">Premium</translation>
 <translation id="5807427080183870259">Local</translation>
@@ -2387,8 +2396,8 @@
 <translation id="7465032796278724624">Maaaring mapribatong ma-verify gamit ang NEAR AI TEE</translation>
 <translation id="8782867266498869301">Dynamic na nagbabago ang model para gamitin ang pinakamaganda para sa task</translation>
 <translation id="7348809809749151120">Mabilis • Maghanap</translation>
+<translation id="7711013627639951065">Mabilis • Paghahanap • Paningin • Mga Tool</translation>
 <translation id="3213834013136637671">Maghanap • Paningin</translation>
-<translation id="2793458212460902934">Mabilis • Maghanap • Mga Tool</translation>
 <translation id="5276681919620506371">Maghanap • Mga Tool</translation>
 <translation id="7434375176361995333">Mga Buod • Mabilis</translation>
 <translation id="3965507912994218570">Mga Setting ni Leo</translation>
@@ -2449,6 +2458,7 @@
 <translation id="6671495933530132209">Kopyahin ang larawan</translation>
 <translation id="6864459304226931083">I-download ang larawan</translation>
 <translation id="6323406350879995440">Buksan sa tab</translation>
+<translation id="7937103756031239024">I-download ang lahat ng file</translation>
 <translation id="6332876390231524389">Kasalukuyang mga content ng tab</translation>
 <translation id="6397861830483632092">Buksan ang mga tab…</translation>
 <translation id="802080272588201037">Mga Bookmark…</translation>
@@ -2461,6 +2471,8 @@
 <translation id="6287023598025162715">Bagong pag-uusap</translation>
 <translation id="7230502562132448519">I-filter ang mga pag-uusap</translation>
 <translation id="821070843380699990">Subukang magkaiba ng query</translation>
+<translation id="241415280196701326">Mga kamakailang workspace</translation>
+<translation id="5388053981690151266">Bagong usapan sa workspace na ito</translation>
 <translation id="7097822247923237815">Pansamantalang chat</translation>
 <translation id="7481750859362986254">Hindi ise-save ang chat na ito sa iyong history o gagamitin ang anuman sa customization o mga memory ng Leo.</translation>
 <translation id="4238305333951712482">Na-update ang memory: <ph name="MEMORY_CONTENT"/></translation>
@@ -2485,7 +2497,9 @@
 <translation id="8266605059880650542">Nagno-note ng ilang impormasyon para sa susunod tungkol sa page</translation>
 <translation id="5103625298494362646">Ang Agent mode ay gumagana lamang sa mga model na may suportang tool. Ang mga model na hindi compatible ay nakatago sa listahang ito.</translation>
 <translation id="3397808797783614750">Ang pagpapagana sa AI upang awtomatikong mag-browse para sa iyo ay maaaring magdulot ng mapaminsalang hindi inaasahang epekto sa iyong privacy, pananalapi, at mga komunikasyong online. <ph name="LINK_BEFORE"/>Alamin ang higit pa<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Pag-browse ng Leo AI</translation>
 <translation id="4522025297473237294">Babala sa seguridad</translation>
+<translation id="717245811623757038">Kahilingan ng pahintulot para sa tool</translation>
 <translation id="6077070599873946984">Kailangan ng pahintulot ng Brave AI para sa: <ph name="TOOL_LABEL"/></translation>
 <translation id="908175046303050847">Nais ng Brave AI na isagawa ang **<ph name="TOOL_NAME"/>** sa **<ph name="SITE_ORIGIN"/>**</translation>
 <translation id="4163837693685963037">Ang operasyon ay nakita bilang posibleng hindi tumutugma sa iyong hinihiling:</translation>
@@ -2618,6 +2632,8 @@
 <translation id="2910653812138226931">Nakakatulong ang mga ad sa page ng bagong tab para manatiling libre ang Brave. Kung ginagamit mo ang <ph name="SITE_NAME"/>, sinusuportahan mo ang misyon ng Brave. I-disable ang mga ito anumang oras. <ph name="LINK_BEGIN"/>Matuto pa<ph name="LINK_END"/>.</translation>
 <translation id="5810241219736298115">Nakakatulong ang mga ad sa page ng bagong tab para manatiling libre ang Brave. Kung ginagamit mo ang mga ito, sinusuportahan mo ang misyon ng Brave. <ph name="LINK_BEGIN"/>Matuto pa<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">MGA STAT</translation>
+<translation id="1368293912421988271">Sponsored</translation>
+<translation id="149263073689134304">Tumulong na suportahan ang misyon ng Brave na bumuo ng isang independiyente, user-first na Web sa pamamagitan ng Sponsored Ads. Sinusukat namin ang performance ng ad nang pribado, nang hindi kinikilala ka. <ph name="LINK_BEGIN"/>Matuto pa/Mga opsyon sa pag-opt out<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Encrypted na mga video call sa Brave Talk</translation>
 <translation id="2671474274417808910">Mga Pagtawag na Inuuna ang Privacy</translation>
 <translation id="2100665198270190500">MAGSALITA</translation>
@@ -2670,6 +2686,7 @@
 <translation id="1896472873031845605">Mga Pangkalahatang Setting</translation>
 <translation id="7205939464631857223">I-clear ang lahat ng mga naka-block na element</translation>
 <translation id="3440043456924990296">Pinapamahalaan ng organisasyon ang mga setting</translation>
+<translation id="5039804452771397117">Payagan</translation>
 <translation id="7053983685419859001">I-block</translation>
 <translation id="5716230673298034837">Payagan lahat</translation>
 <translation id="5279600392753459966">I-block lahat</translation>
@@ -2952,6 +2969,7 @@ Ikonekta ka natin!</translation>
 <translation id="7858444547014304753">Hindi valid ang purchase ID</translation>
 <translation id="2016076837307423164">Hindi na-fetch ang mga credential</translation>
 <translation id="3890481923176188801">Hindi nakita ang pagbili</translation>
+<translation id="8025164445716957021">Brave Recap</translation>
 <translation id="5713644099811900409">Brave Account</translation>
 <translation id="2906576968270573525">Mag-log in o lumikha ng Brave account</translation>
 <translation id="6972754398087986839">Magsimula</translation>

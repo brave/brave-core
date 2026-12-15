@@ -1,0 +1,22 @@
+diff --git a/chrome/version.gni b/chrome/version.gni
+index f84460cf10a9937d7dddab39122566be2bd981fe..33165f888a21df0898619243347465088ac8e47d 100644
+--- a/chrome/version.gni
++++ b/chrome/version.gni
+@@ -17,6 +17,8 @@
+ 
+ # Give version.py a pattern that will expand to a GN scope consisting of
+ # all values we need at once.
++import("//brave/build/version.gni")
++
+ _version_dictionary_template = "full = \"@MAJOR@.@MINOR@.@BUILD@.@PATCH@\" " +
+                                "major = \"@MAJOR@\" minor = \"@MINOR@\" " +
+                                "build = \"@BUILD@\" patch = \"@PATCH@\" "
+@@ -239,7 +241,7 @@ if (is_mac) {
+                            "webview_auto_64_32_high_version_code",
+                          ])
+ 
+-  chrome_version_name = chrome_version_full
++  chrome_version_name = brave_version
+ 
+   # There is a different version code only for arm64.
+   if (is_high_end_android && target_cpu != "arm64") {

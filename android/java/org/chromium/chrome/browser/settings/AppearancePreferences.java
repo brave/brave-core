@@ -28,6 +28,7 @@ import org.chromium.chrome.browser.BraveRewardsPolicy;
 import org.chromium.chrome.browser.appearance.settings.AppearanceSettingsFragment;
 import org.chromium.chrome.browser.bookmarks.bar.BookmarkBarUtils;
 import org.chromium.chrome.browser.brave_leo.BraveLeoPrefUtils;
+import org.chromium.chrome.browser.crypto_wallet.BraveWalletPolicy;
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.homepage.HomepageManager;
 import org.chromium.chrome.browser.homepage.settings.BraveHomepageSettings;
@@ -246,8 +247,9 @@ public class AppearancePreferences extends AppearanceSettingsFragment
         // Check if Brave Rewards is disabled by policy and hide the icon preference if so
         checkRewardsPolicyAndUpdatePreference();
 
-        // Check if Leo is disabled by policy for toolbar shortcut settings
+        // Check if Leo or Wallet are disabled by policy for toolbar shortcut settings
         checkLeoPolicyForToolbarShortcut();
+        checkWalletPolicyForToolbarShortcut();
 
         if (ToolbarPositionController.isToolbarPositionCustomizationEnabled(getContext(), false)) {
             updatePreferenceTitle(
@@ -285,6 +287,9 @@ public class AppearancePreferences extends AppearanceSettingsFragment
                     .setEnabled(BottomToolbarConfiguration.isToolbarTopAnchored());
         }
 
+        updatePreferenceTitle(
+                AppearanceSettingsFragment.PREF_BOTTOM_BAR_SWITCH,
+                getString(R.string.brave_bottom_bar_setting_title));
         updatePreferenceIcon(
                 AppearanceSettingsFragment.PREF_BOTTOM_BAR_SWITCH,
                 R.drawable.ic_browser_mobile_bottom_toolbar);
@@ -330,7 +335,7 @@ public class AppearancePreferences extends AppearanceSettingsFragment
             shouldRelaunch = true;
         } else if (PREF_SHOW_BRAVE_REWARDS_ICON.equals(key)) {
             ChromeSharedPreferences.getInstance()
-                    .writeBoolean(PREF_SHOW_BRAVE_REWARDS_ICON, !(boolean) newValue);
+                    .writeBoolean(PREF_SHOW_BRAVE_REWARDS_ICON, (boolean) newValue);
             shouldRelaunch = true;
         } else if (PREF_BRAVE_NIGHT_MODE_ENABLED.equals(key)) {
             BraveFeatureUtil.enableFeature(
@@ -431,10 +436,10 @@ public class AppearancePreferences extends AppearanceSettingsFragment
         setPreferenceOrder(PREF_BRAVE_CUSTOMIZE_MENU, 3);
         setPreferenceOrder(AppearanceSettingsFragment.PREF_TOOLBAR_SHORTCUT, 4);
         setPreferenceOrder(PREF_ADDRESS_BAR, 5);
-        setPreferenceOrder(AppearanceSettingsFragment.PREF_HOMEPAGE, 6);
         // Only one of the two bottom navigation toolbar switches is present, so they share a slot.
-        setPreferenceOrder(BravePreferenceKeys.BRAVE_BOTTOM_TOOLBAR_ENABLED_KEY, 7);
-        setPreferenceOrder(AppearanceSettingsFragment.PREF_BOTTOM_BAR_SWITCH, 7);
+        setPreferenceOrder(BravePreferenceKeys.BRAVE_BOTTOM_TOOLBAR_ENABLED_KEY, 6);
+        setPreferenceOrder(AppearanceSettingsFragment.PREF_BOTTOM_BAR_SWITCH, 6);
+        setPreferenceOrder(AppearanceSettingsFragment.PREF_HOMEPAGE, 7);
         setPreferenceOrder(PREF_ENABLE_MULTI_WINDOWS, 8);
         setPreferenceOrder(PREF_GENERAL_SECTION, 9);
         setPreferenceOrder(PREF_BRAVE_NIGHT_MODE_ENABLED, 10);
@@ -472,18 +477,37 @@ public class AppearancePreferences extends AppearanceSettingsFragment
     private void checkLeoPolicyForToolbarShortcut() {
         boolean isDisabled = BraveLeoPrefUtils.isLeoDisabledByPolicy(getProfile());
         BraveRadioButtonGroupAdaptiveToolbarPreference.setLeoDisabledByPolicy(isDisabled);
-        // If Leo was selected and is now disabled, reset to default
-        if (isDisabled
-                && BraveAdaptiveToolbarPrefs.getCustomizationSetting()
-                        == AdaptiveToolbarButtonVariant.LEO) {
-            @AdaptiveToolbarButtonVariant
-            int defaultVariant =
-                    DeviceFormFactor.isNonMultiDisplayContextOnTablet(
-                                    ContextUtils.getApplicationContext())
-                            ? AdaptiveToolbarButtonVariant.SHARE
-                            : AdaptiveToolbarButtonVariant.NEW_TAB;
-            AdaptiveToolbarPrefs.saveToolbarButtonManualOverride(defaultVariant);
+        if (isDisabled) {
+            resetToolbarShortcutIfSelected(AdaptiveToolbarButtonVariant.LEO);
         }
+    }
+
+    /**
+     * Checks if Wallet is disabled by policy and updates the static flag in
+     * BraveRadioButtonGroupAdaptiveToolbarPreference. This is checked before the user can navigate
+     * to toolbar shortcut settings, so the flag will be set when the preference screen opens.
+     */
+    private void checkWalletPolicyForToolbarShortcut() {
+        boolean isDisabled = BraveWalletPolicy.isDisabledByPolicy(getProfile());
+        BraveRadioButtonGroupAdaptiveToolbarPreference.setWalletDisabledByPolicy(isDisabled);
+        if (isDisabled) {
+            resetToolbarShortcutIfSelected(AdaptiveToolbarButtonVariant.WALLET);
+        }
+    }
+
+    /** Resets the toolbar shortcut to its default if the given one, now disabled, was selected. */
+    private static void resetToolbarShortcutIfSelected(
+            @AdaptiveToolbarButtonVariant int disabledVariant) {
+        if (BraveAdaptiveToolbarPrefs.getCustomizationSetting() != disabledVariant) {
+            return;
+        }
+        @AdaptiveToolbarButtonVariant
+        int defaultVariant =
+                DeviceFormFactor.isNonMultiDisplayContextOnTablet(
+                                ContextUtils.getApplicationContext())
+                        ? AdaptiveToolbarButtonVariant.SHARE
+                        : AdaptiveToolbarButtonVariant.NEW_TAB;
+        AdaptiveToolbarPrefs.saveToolbarButtonManualOverride(defaultVariant);
     }
 
     public static final ChromeBaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
@@ -502,6 +526,10 @@ public class AppearancePreferences extends AppearanceSettingsFragment
                     // duplicate ID.
                     indexData.removeEntryForKey(
                             AppearancePreferences.class.getName(), PREF_ADDRESS_BAR);
+                    // Brave never offers Gemini, so its toolbar toggle is never shown.
+                    indexData.removeEntryForKey(
+                            AppearancePreferences.class.getName(),
+                            AppearanceSettingsFragment.PREF_GLIC_BOTTOM_BAR_BUTTON_SWITCH);
                     // Unless the bottom bar moves the "Homepage" row here, Brave keeps it in main
                     // settings and the upstream copy would be a second search result for the same
                     // screen.
@@ -570,6 +598,11 @@ public class AppearancePreferences extends AppearanceSettingsFragment
                     if (!BottomBarConfigUtils.shouldShowSettingsToggle(context)) {
                         indexData.removeEntryForKey(
                                 frag, AppearanceSettingsFragment.PREF_BOTTOM_BAR_SWITCH);
+                    } else {
+                        indexData.updateEntryForKey(
+                                frag,
+                                AppearanceSettingsFragment.PREF_BOTTOM_BAR_SWITCH,
+                                R.string.brave_bottom_bar_setting_title);
                     }
 
                     if (BraveRewardsPolicy.isDisabledByPolicy(profile)) {

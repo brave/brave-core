@@ -1045,7 +1045,7 @@ const HEADER_CHARS_H2: [u8; 256] = [
         0,     0,     0,     0,     0,     0,     0,     0,     0,     0, //   x
         0,     0,     0,     0,     0,     0,     0,     0,     0,     0, //  1x
         0,     0,     0,     0,     0,     0,     0,     0,     0,     0, //  2x
-        0,     0,     0,  b'!',  b'"',  b'#',  b'$',  b'%',  b'&', b'\'', //  3x
+        0,     0,     0,  b'!',     0,  b'#',  b'$',  b'%',  b'&', b'\'', //  3x
         0,     0,  b'*',  b'+',     0,  b'-',  b'.',     0,  b'0',  b'1', //  4x
      b'2',  b'3',  b'4',  b'5',  b'6',  b'7',  b'8',  b'9',     0,     0, //  5x
         0,     0,     0,     0,     0,     0,     0,     0,     0,     0, //  6x
@@ -1095,7 +1095,13 @@ fn parse_hdr<'a>(
                 }
             }
         }
-        SCRATCH_BUF_OVERFLOW..=super::MAX_HEADER_NAME_LEN => Ok(HdrName::custom(data, false)),
+        SCRATCH_BUF_OVERFLOW..=super::MAX_HEADER_NAME_LEN => {
+            if data.iter().any(|&b| table[b as usize] == 0) {
+                Err(InvalidHeaderName::new())
+            } else {
+                Ok(HdrName::custom(data, false))
+            }
+        }
         _ => Err(InvalidHeaderName::new()),
     }
 }
@@ -1319,8 +1325,8 @@ impl InvalidHeaderName {
     }
 }
 
-impl<'a> From<&'a HeaderName> for HeaderName {
-    fn from(src: &'a HeaderName) -> HeaderName {
+impl From<&HeaderName> for HeaderName {
+    fn from(src: &HeaderName) -> HeaderName {
         src.clone()
     }
 }
@@ -1345,26 +1351,26 @@ impl From<Custom> for Bytes {
     }
 }
 
-impl<'a> TryFrom<&'a str> for HeaderName {
+impl TryFrom<&str> for HeaderName {
     type Error = InvalidHeaderName;
     #[inline]
-    fn try_from(s: &'a str) -> Result<Self, Self::Error> {
+    fn try_from(s: &str) -> Result<Self, Self::Error> {
         Self::from_bytes(s.as_bytes())
     }
 }
 
-impl<'a> TryFrom<&'a String> for HeaderName {
+impl TryFrom<&String> for HeaderName {
     type Error = InvalidHeaderName;
     #[inline]
-    fn try_from(s: &'a String) -> Result<Self, Self::Error> {
+    fn try_from(s: &String) -> Result<Self, Self::Error> {
         Self::from_bytes(s.as_bytes())
     }
 }
 
-impl<'a> TryFrom<&'a [u8]> for HeaderName {
+impl TryFrom<&[u8]> for HeaderName {
     type Error = InvalidHeaderName;
     #[inline]
-    fn try_from(s: &'a [u8]) -> Result<Self, Self::Error> {
+    fn try_from(s: &[u8]) -> Result<Self, Self::Error> {
         Self::from_bytes(s)
     }
 }
@@ -1405,14 +1411,14 @@ impl From<Custom> for HeaderName {
     }
 }
 
-impl<'a> PartialEq<&'a HeaderName> for HeaderName {
+impl PartialEq<&HeaderName> for HeaderName {
     #[inline]
-    fn eq(&self, other: &&'a HeaderName) -> bool {
+    fn eq(&self, other: &&HeaderName) -> bool {
         *self == **other
     }
 }
 
-impl<'a> PartialEq<HeaderName> for &'a HeaderName {
+impl PartialEq<HeaderName> for &HeaderName {
     #[inline]
     fn eq(&self, other: &HeaderName) -> bool {
         *other == *self
@@ -1457,16 +1463,16 @@ impl PartialEq<HeaderName> for str {
     }
 }
 
-impl<'a> PartialEq<&'a str> for HeaderName {
+impl PartialEq<&str> for HeaderName {
     /// Performs a case-insensitive comparison of the string against the header
     /// name
     #[inline]
-    fn eq(&self, other: &&'a str) -> bool {
+    fn eq(&self, other: &&str) -> bool {
         *self == **other
     }
 }
 
-impl<'a> PartialEq<HeaderName> for &'a str {
+impl PartialEq<HeaderName> for &str {
     /// Performs a case-insensitive comparison of the string against the header
     /// name
     #[inline]
@@ -1664,6 +1670,27 @@ mod tests {
                 "{} invalid header chars did not fail",
                 i
             );
+        }
+    }
+
+    #[test]
+    fn test_parse_invalid_long_headers() {
+        // Names longer than the scratch buffer take a separate parsing path.
+        // Invalid bytes must be rejected regardless of where they occur.
+        for len in [SCRATCH_BUF_OVERFLOW, SCRATCH_BUF_OVERFLOW + 1, 256] {
+            for index in [0, SCRATCH_BUF_SIZE - 1, SCRATCH_BUF_SIZE, len - 1] {
+                for invalid in [0, b' ', b'\n', 127, 128, 255] {
+                    let mut hdr = vec![b'a'; len];
+                    hdr[index] = invalid;
+                    assert!(
+                        HdrName::from_bytes(&hdr, |_| ()).is_err(),
+                        "invalid byte {} at index {} in a {}-byte name was accepted",
+                        invalid,
+                        index,
+                        len,
+                    );
+                }
+            }
         }
     }
 
@@ -1891,5 +1918,13 @@ mod tests {
         HeaderName::from_lowercase(&[b'A'; 100]).unwrap_err();
         HeaderName::from_lowercase(&[0x1; 100]).unwrap_err();
         HeaderName::from_lowercase(&[0xFF; 100]).unwrap_err();
+    }
+
+    #[test]
+    fn test_from_lowercase_rejects_double_quote() {
+        // HEADER_CHARS_H2 must reject `"` just like HEADER_CHARS does for
+        // from_bytes(), per the tchar grammar in RFC 9110 5.6.2 (reused by
+        // RFC 9113 8.2.1 for HTTP/2 field names).
+        HeaderName::from_lowercase(b"x-evil\"name").unwrap_err();
     }
 }

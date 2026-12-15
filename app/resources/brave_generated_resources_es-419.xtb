@@ -51,6 +51,7 @@
 .
 O cambia los permisos más adelante en <ph name="SETTINGS_EXTENIONS_LINK"/></translation>
 <translation id="6229752134959014186">Más información sobre Widevine</translation>
+<translation id="3318169548229684688">descargar un modelo de reconocimiento de voz (<ph name="DOWNLOAD_SIZE"/>) para procesar la voz en este dispositivo</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> quiere</translation>
 <translation id="3218385319396786393">La reproducción automática está bloqueada en esta página</translation>
 <translation id="4988333904713528597">Siempre permitir la reproducción automática en <ph name="HOST"/></translation>
@@ -91,6 +92,9 @@ O cambia los permisos más adelante en <ph name="SETTINGS_EXTENIONS_LINK"/></tra
 <translation id="2638041073279639246">Abrir vínculo en una ventana privada con Tor</translation>
 <translation id="3425600262621021599">Abrir vínculo en una ventana privada de Brave con Tor</translation>
 <translation id="474217410105706308">Silenciar pestaña</translation>
+<translation id="9157697743260533322">No se pudieron configurar las actualizaciones automáticas para todos los usuarios (error de inicio de la verificación previa: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">No se pudieron configurar las actualizaciones automáticas para todos los usuarios (error de ejecución de la verificación previa: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">Detalles del error:</translation>
 <translation id="2804710924397009224">Ocultar Icono de Recompensas de Brave</translation>
 <translation id="5029193871181468990">Ocultar icono de Recompensas de Brave</translation>
 <translation id="2808103541110899519">Ocultar el ícono de Billetera de Brave</translation>
@@ -416,6 +420,8 @@ O cambia los permisos más adelante en <ph name="SETTINGS_EXTENIONS_LINK"/></tra
 <translation id="3718176486689879621">Los contenedores son pestañas del navegador con códigos de color que aíslan tus datos de navegación, como las cookies, la caché y el almacenamiento del sitio, en contextos separados. <ph name="BEGIN_LINK"/>Más información<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">Habilitar Contenedores</translation>
 <translation id="4858772568604670131">Usar siempre el ícono mini para los contenedores</translation>
+<translation id="2150010384574112029">Abrir pestañas nuevas en</translation>
+<translation id="6240821072888636753">Preguntar siempre</translation>
 <translation id="7773735778926921278">Agregar contenedor nuevo</translation>
 <translation id="8900907990448657776">Editar contenedor</translation>
 <translation id="7900511996284443779">Eliminar contenedor</translation>
@@ -611,6 +617,8 @@ O cambia los permisos más adelante en <ph name="SETTINGS_EXTENIONS_LINK"/></tra
 <translation id="3540231253392253941">Usar servicios de Google para mensajes de inserción</translation>
 <translation id="2224032129673914306">Búsqueda semántica en el historial</translation>
 <translation id="6045998903985162478">Indexa las páginas que visitas para que puedas encontrarlas fácilmente en el historial, las pestañas abiertas y Leo.</translation>
+<translation id="3962946446120925966">Reconocimiento de voz en el dispositivo</translation>
+<translation id="6408242130028978631">Descarga un modelo de reconocimiento de voz (<ph name="DOWNLOAD_SIZE"/>) para que los sitios puedan procesar la voz en este dispositivo. Desactiva esta opción para eliminar el modelo.</translation>
 <translation id="5813105074916486721">Retención del historial local</translation>
 <translation id="5671611745062206644">Cuánto tiempo almacena Brave tu historial de navegación localmente</translation>
 <translation id="7184510058087008090">1 día</translation>
@@ -624,7 +632,7 @@ O cambia los permisos más adelante en <ph name="SETTINGS_EXTENIONS_LINK"/></tra
 <translation id="933652931229970927">Enviar automáticamente informes de diagnóstico</translation>
 <translation id="8868426106596092089">Ayuda a mejorar la estabilidad de Brave enviando automáticamente informes de diagnóstico cuando el navegador falle o se bloquee</translation>
 <translation id="4891600875049212418">Navega de forma segura y anónima cuando visites sitios de naturaleza confidencial</translation>
-<translation id="1022603984240541480">Mostrar la notificación de ajuste de la configuración de privacidad en sitios compatibles</translation>
+<translation id="377654578483958889">Mostrar la notificación de ajuste de la configuración de privacidad en sitios compatibles</translation>
 <translation id="3528176629974273019">Permite que Brave sugiera (y ajuste) automáticamente la configuración de privacidad específica de cada sitio.</translation>
 <translation id="2740687181110647855">Herramienta de ajuste de configuración de privacidad</translation>
 <translation id="509873765238158442">Bloquear Microsoft Recall</translation>
@@ -792,8 +800,6 @@ volver a usar Sync de nuevo, deberás crear otra cuenta y volver a agregar cada 
 <translation id="811745063252080651">Resuelva el CAPTCHA para solicitar un puente.</translation>
 <translation id="6936835573742749135">No se puede solicitar un CAPTCHA. Vuelva a intentarlo más tarde.</translation>
 <translation id="2653659639078652383">Enviar</translation>
-<translation id="1294350054292274934">Solo resolver direcciones .onion en ventanas de Tor</translation>
-<translation id="4745128937437681681">Los servicios onion no estarán disponibles fuera de las ventanas de Tor</translation>
 <translation id="6305528566126073902">Usa el componente Widevine de gestión de derechos digitales (DRM, por sus siglas en inglés) para ver transmisión de video protegida y otro contenido en el navegador</translation>
 <translation id="1314131187310290315">Extensiones Manifest V2</translation>
 <translation id="2488433650767270565">Las siguientes extensiones Manifest V2 se eliminarán de la Chrome Web Store, pero siguen siendo compatibles con Brave. Activa o desactiva la opción para descargar e instalar, o para desinstalar.</translation>
@@ -815,7 +821,6 @@ volver a usar Sync de nuevo, deberás crear otra cuenta y volver a agregar cada 
 <translation id="6942354363301686374">Extensiones (sin copia de seguridad)</translation>
 <translation id="702381242110464396">Extensiones (copia de seguridad de billetera de Brave)</translation>
 <translation id="4718664830805652430">Divisa base por defecto</translation>
-<translation id="7992507032049865603">Criptomoneda base por defecto</translation>
 <translation id="3044369626313583722">Mostrar botón de Billetera de Brave</translation>
 <translation id="7568430944629653319">Activar la detección de NFT</translation>
 <translation id="970496996377628529">Añade automáticamente NFT de tu propiedad a la billetera utilizando API de terceros.</translation>
@@ -1020,4 +1025,9 @@ volver a usar Sync de nuevo, deberás crear otra cuenta y volver a agregar cada 
 <translation id="6578040791557152233">Subir una imagen de perfil personalizada</translation>
 <translation id="9222124079546967592">Eliminar imagen de perfil personalizada</translation>
 <translation id="6058660912941570282">Brave no puede usar este archivo. Elige otra imagen e inténtalo de nuevo.</translation>
+<translation id="378611282717571199">Mejores resultados para "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4785998536350006000">Buscando "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4445964943162061557">Esta es una función experimental y no siempre acertará.</translation>
+<translation id="1755255740225670707">mejor resultado</translation>
+<translation id="8445477278091207244">mejores resultados</translation>
 </translationbundle>

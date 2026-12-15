@@ -9,18 +9,12 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import post_process
-from PB.recipes.brave.toolchains.windows.build_windows_toolchain import (
+from PB.recipes.browser.toolchains.windows.build_windows_toolchain import (
     InputProperties,
 )
 from recipe_api import RecipeScriptApi
-from recipe_modules import (
-    brave_core_checkout,
-    depot_tools,
-    git,
-    path,
-    platform,
-    step,
-)
+from recipe_modules.base import depot_tools, git, path, platform, step
+from recipe_modules.browser import brave_core_checkout
 from recipe_test_api import RecipeTestApi
 
 
@@ -72,7 +66,6 @@ def GenTests(api: TEST_DEPS):
     yield api.test(
         'win',
         api.platform.name('win'),
-        api.brave_core_checkout.with_git_cache(),
         api.brave_core_checkout.deployed('tools/cr'),
         api.properties(chromium_ref='refs/tags/150.0.7841.1'),
         api.post_process(post_process.MustRun, 'build windows toolchain'),

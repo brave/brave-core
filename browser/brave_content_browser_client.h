@@ -21,6 +21,7 @@
 #include "mojo/public/cpp/bindings/pending_remote.h"
 #include "services/metrics/public/cpp/ukm_source_id.h"
 #include "third_party/blink/public/mojom/loader/referrer.mojom.h"
+#include "ui/base/mojom/window_open_disposition.mojom-forward.h"
 #include "url/origin.h"
 
 class BraveBluetoothDelegate;
@@ -145,7 +146,9 @@ class BraveContentBrowserClient : public ChromeContentBrowserClient {
   content::ContentBrowserClient::WebSocketOptions GetWebSocketOptions(
       content::RenderFrameHost* frame) override;
 
-  bool WillInterceptWebSocket(content::RenderFrameHost* frame) override;
+  bool WillInterceptWebSocket(
+      content::RenderFrameHost* frame,
+      content::BrowserContext* browser_context) override;
 
   void WillCreateWebTransport(
       int process_id,
@@ -205,7 +208,7 @@ class BraveContentBrowserClient : public ChromeContentBrowserClient {
                        const GURL& target_url,
                        const content::Referrer& referrer,
                        const std::string& frame_name,
-                       WindowOpenDisposition disposition,
+                       ui::mojom::WindowOpenDisposition disposition,
                        const blink::mojom::WindowFeatures& features,
                        bool user_gesture,
                        bool opener_suppressed,
@@ -257,6 +260,7 @@ class BraveContentBrowserClient : public ChromeContentBrowserClient {
   template <template <typename> class T>
   void CreateChromeWebSocket(
       content::RenderFrameHost* frame,
+      content::BrowserContext* browser_context,
       const GURL& url,
       const net::SiteForCookies& site_for_cookies,
       const std::optional<std::string>& user_agent,

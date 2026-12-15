@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/ui/views/overlay/BUILD.gn b/chrome/browser/ui/views/overlay/BUILD.gn
+index 25bc7a69d9bc397873baec45607930cd4e8eb8b3..f6086f69741627f6677dd65f1fa8d07e913d7936 100644
+--- a/chrome/browser/ui/views/overlay/BUILD.gn
++++ b/chrome/browser/ui/views/overlay/BUILD.gn
+@@ -74,6 +74,7 @@ source_set("impl") {
+ 
+   deps = [
+     ":overlay",
++    "//brave/components/vector_icons",
+     "//chrome/browser:shell_integration",
+     "//chrome/browser/media",
+     "//chrome/browser/ui:browser_init_state",

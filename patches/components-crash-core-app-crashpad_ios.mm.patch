@@ -1,5 +1,5 @@
 diff --git a/components/crash/core/app/crashpad_ios.mm b/components/crash/core/app/crashpad_ios.mm
-index e9af03bcf67e307f7f1c5b703feb20f82d07b90f..1bd407296814ae7944a0c4ef0106568539d5c681 100644
+index a909996ea62a32315b61c3c931af4e2e616a243b..419e1bc9700e0205eff9b5bf7591ba03398c72ae 100644
 --- a/components/crash/core/app/crashpad_ios.mm
 +++ b/components/crash/core/app/crashpad_ios.mm
 @@ -38,7 +38,7 @@ const std::map<std::string, std::string>& GetProcessSimpleAnnotations() {

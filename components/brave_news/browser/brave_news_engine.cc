@@ -120,15 +120,6 @@ void BraveNewsEngine::GetFeed(SubscriptionsSnapshot snapshot,
   }
 }
 
-void BraveNewsEngine::GetFeedV2(SubscriptionsSnapshot snapshot,
-                                m::GetFeedV2Callback callback) {
-  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  auto* builder = MaybeFeedV2Builder();
-  CHECK(builder);
-
-  builder->BuildAllFeed(snapshot, std::move(callback));
-}
-
 void BraveNewsEngine::GetFollowingFeed(SubscriptionsSnapshot snapshot,
                                        m::GetFollowingFeedCallback callback) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
@@ -176,7 +167,7 @@ void BraveNewsEngine::CheckForFeedsUpdate(SubscriptionsSnapshot snapshot,
 void BraveNewsEngine::PrefetchFeed(SubscriptionsSnapshot snapshot) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   if (auto* builder = MaybeFeedV2Builder()) {
-    builder->BuildAllFeed(snapshot, base::DoNothing());
+    builder->BuildFollowingFeed(snapshot, base::DoNothing());
     return;
   }
 

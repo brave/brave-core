@@ -38,6 +38,7 @@ with brave_chromium_utils.sys_path('//tools/rust'):
     )
 REMOVE_CRATES = ['winapi-*gnu*', 'windows_*gnu*']
 FILTER_CHECKSUM_PATTERNS = ['.git', '**/.git']
+MIN_PUBLISH_AGE = ['--config', 'registry.global-min-publish-age="48 hours"']
 
 _CRATE_NAME_RE = re.compile(r'^[a-zA-Z0-9_-]+$')
 _VERSION_RE = re.compile(r'^\d+\.\d+\.\d+')
@@ -100,15 +101,16 @@ def add_dependencies():
         'cargo-audit',
         'wasm-bindgen-cli',
         'wasm-opt',
-        'wasm-pack',
     ]
     dict = vars(versions)
     for dep in dependencies:
         version = dict[f'{dep.replace("-", "_").upper()}_VERSION']
-        subprocess.run([CARGO, 'add', f'{dep}@{version}'], check=True)
+        subprocess.run(
+            [CARGO, 'add', f'{dep}@{version}', *MIN_PUBLISH_AGE], check=True
+        )
 
     # Update dependencies
-    subprocess.run([CARGO, 'update'], check=True)
+    subprocess.run([CARGO, 'update', *MIN_PUBLISH_AGE], check=True)
 
     # Vendor dependencies
     subprocess.run([CARGO, 'vendor'], check=True)
@@ -347,6 +349,24 @@ def filter_dependencies():
     print()
 
 
+def check_backports():
+    """Fails if vendoring dropped a fix backported into a vendored crate.
+
+    Binaryen made `renameFunctions()` non-templated in
+    https://github.com/WebAssembly/binaryen/pull/9411, without which linking
+    wasm-opt with the hermetic clang fails on an undefined symbol. Once
+    wasm-opt bundles a binaryen with the fix, this check passes by itself and
+    can go.
+    """
+    header = Path('vendor/wasm-opt-sys/binaryen/src/ir/module-utils.h')
+    if 'template<typename T> void renameFunctions(' in header.read_text():
+        raise RuntimeError(
+            f'{header} lacks binaryen#9411: backport it to module-utils.h and '
+            'module-utils.cpp, and update their hashes in '
+            'vendor/wasm-opt-sys/.cargo-checksum.json'
+        )
+
+
 def create_cargo_config():
     # Create .cargo directory and write config.toml
     cargo_config = {
@@ -387,6 +407,7 @@ def main():
         filter_dependencies()
         create_dependency_placeholders()
         create_cargo_config()
+    check_backports()
 
 
 if __name__ == '__main__':

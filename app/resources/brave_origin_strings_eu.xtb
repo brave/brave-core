@@ -22,7 +22,7 @@ Eginbide batzuk agian dira erabilgarri egongo eta hobespenei egindako aldaketak 
 <translation id="8541922081612557424">Brave arakatzaileari buruz</translation>
 <translation id="987734326276404793">Jaso prezioen jarraipenari buruzko alertak telefonoan Brave bidez</translation>
 <translation id="1203500561924088507">Eskerrik asko instalatzeagatik. <ph name="BUNDLE_NAME"/> erabiltzeko, arakatzailea berrabiarazi behar duzu.</translation>
-<translation id="1213674046343558619"><ph name="IMPORTANT_UPDATE"/> egin behar da. Arakatze-jarduerak seguru mantentzeko, <ph name="IDLE_DURATION"/> inaktibo igarotzen dituzun hurrengo aldian eguneratuko da Brave.</translation>
+<translation id="1208896746806402915">Ikono berria, lasterbide bera: saka ezazu arakatu bitartean alboko paneleko Bilaketa zerbitzuarekin galderak egiteko.</translation>
 <translation id="1232234696885483911">Irudi-bilaketa irekitzen duzunean, orriaren izena, URLa eta edukia (PDFak barne) zerbitzariari bidaliko zaizkio automatikoki. <ph name="LEARN_MORE"/></translation>
 <translation id="1934377710648094656">Saioa hasita daukazunean, Brave-ko kontuko pasahitzak eta beste erabil ditzakezu Brave-en. Hori aldatzeko, joan "Zure kontua Brave-en" atalera.</translation>
 <translation id="583633806828413086">Erakutsi Brave-eko Gemini Mac-eko menu-barran</translation>
@@ -32,6 +32,7 @@ Eginbide batzuk agian dira erabilgarri egongo eta hobespenei egindako aldaketak 
 <translation id="3256289531845594061"><ph name="USER_EMAIL"/> kontuarekin Brave-ren zerbitzuetan saioa hastean (adibidez, Gmail-en edo YouTube-n), Brave-en ere automatikoki has dezakezu saioa kontu berarekin</translation>
 <translation id="8508169558526580571">Lortu Brave telefonoan</translation>
 <translation id="1290883685122687410">Konfigurazio-errorea: <ph name="METAINSTALLER_EXIT_CODE"/>. <ph name="WINDOWS_ERROR"/></translation>
+<translation id="9058840494101020071">Tresna-barrako "Brave-ko Bilaketa" botoiak ikono berri bat du. Saka ezazu arakatu bitartean Brave-ko Bilaketa zerbitzuarekin galderak egiteko.</translation>
 <translation id="4798342026247191171">Konfiguratu Brave-eko profil berria</translation>
 <translation id="4291722755910963157">Probatu Brave-eko Gemini-rekin</translation>
 <translation id="878572309106296578">Bluetooth bidezko gailuak arakatzeko, Bluetootha erabiltzeko baimena behar du Brave-ek. <ph name="IDS_SERIAL_DEVICE_CHOOSER_AUTHORIZE_BLUETOOTH_LINK"/></translation>
@@ -51,11 +52,13 @@ Eginbide batzuk agian dira erabilgarri egongo eta hobespenei egindako aldaketak 
 <translation id="721261350616678948">Hasi saioa Brave-en</translation>
 <translation id="1547469039832541117">Nabarmendutako zeregina amaitzen du.</translation>
 <translation id="51545890371361355">Ainguratu Brave</translation>
+<translation id="1572572333538561328">Ireki berriro Bilaketa zerbitzuaren AA modua</translation>
 <translation id="6570689355868013775">Brave-en segurtasun-tresnak</translation>
 <translation id="1902837727299679178">Brave-ek Pasahitz-kudeatzailea zerbitzuan dauzkazun datuak ezabatu behar ditu. Horretarako baimena emateko, idatzi Windows-eko pasahitza.</translation>
 <translation id="1655849915812740665">Atera etekinik handiena Brave-ri telefonoan Brave aplikazioa erabiliz</translation>
 <translation id="4449148723378534338">Berrikusi pribatutasuna eta segurtasuna kontrolatzeko aukera garrantzitsuenak Brave-en</translation>
 <translation id="1640672724030957280">Deskargatzen…</translation>
+<translation id="1648201623125974721">Ikono berria, lasterbide bera: sakatu ezazu arakatu bitartean testuinguruaren araberako zereginak erabilita galderak egiteko.</translation>
 <translation id="1665602916345474427"><ph name="USER_NAME"/> (<ph name="USER_EMAIL"/>) gisa hasi duzu saioa. Kidetza bat duzu. Ireki kontuaren menua</translation>
 <translation id="509363484780540563">Brave erabili ahalko duzu mezu, dokumentu eta aplikazioetako estekak sakatzen dituzunean. Zereginen barran ere ainguratuko da.</translation>
 <translation id="1709772298389099340"><ph name="BROWSER_NAME"/> arakatzailerako gehiegizko baimenak ematen ditu.</translation>
@@ -73,10 +76,13 @@ Eginbide batzuk agian dira erabilgarri egongo eta hobespenei egindako aldaketak 
 <translation id="1838374766361614909">Garbitu bilaketa</translation>
 <translation id="3541642064306182066">Zure arakatze-datuak gailu honetatik soilik ezabatzeko, baina haiek Brave-ko kontuan mantentzeko, <ph name="BEGIN_LINK"/>amaitu saioa Brave-en<ph name="END_LINK"/>.</translation>
 <translation id="5679816001365584346">Deskargatu Brave telefonoan, fitxa taldeak edonoiz eta edonon ireki edo sortu ahal izateko.</translation>
+<translation id="1858576284142106424">Itxi Bilaketa zerbitzuaren AA modua</translation>
 <translation id="4559627161887338743">Saioa hasita daukaten Brave-ko kontuak kudea ditzakezu. Brave-ko kontuak Brave arakatzaile, Google Play Store, Gmail eta abarrerako erabiltzen dira. Kontu bat beste norbaitentzat gehitu nahi baduzu (adibidez, familiako kide batentzat), gehitu beste pertsona bat <ph name="DEVICE_TYPE"/> gailuan. <ph name="LINK_BEGIN"/>Lortu informazio gehiago<ph name="LINK_END"/></translation>
 <translation id="1862852878885210965">Bilatu irudi-bilaketaren bidez</translation>
 <translation id="2963742289915075304"><ph name="EXISTING_USER"/> erabiltzaileak hasita dauka saioa jada. Arakatze-jarduerak bereizita edukitzeko, hasi saioa Brave-en zeure profilarekin (<ph name="USER_EMAIL_ADDRESS"/>). Gainera, <ph name="DEVICE"/> gailuko laster-markak eta bestelako elementuak lortuko dituzu.</translation>
+<translation id="1880495786739455486">Alboko paneleko Bilaketa berriro ireki dezakezu, arakatu bitartean galderak egiteko</translation>
 <translation id="1880677175115548835">Hautatu testua</translation>
+<translation id="188102464690227119">Tresna-barrako "alboko paneleko Bilaketa" botoiak ikono berri bat du. Saka ezazu arakatu bitartean alboko paneleko Bilaketa zerbitzuarekin galderak egiteko.</translation>
 <translation id="4528406859989804913">Kontu kudeatu batekin hasten ari zara saioa eta kontuaren administratzaileari zure Brave profila kontrolatzeko ahalmena ematera zoaz. Brave aplikazioan dituzun datuak, esaterako, aplikazioak, laster-markak, historia, pasahitzak eta beste ezarpen batzuk betiko lotuko zaizkio <ph name="USER_NAME"/> erabiltzaileari. Brave-ko kontuetako Panelaren bidez ezabatu ahalko dituzu datu horiek, baina ezingo dituzu beste kontu batekin lotu. <ph name="LEARN_MORE"/></translation>
 <translation id="2207454583030080759">Brave-ek bateria aurrezten du atzeko planoko jarduerak eta ikusizko efektuak mugatuta (esaterako, gora eta behera modu leunean egiteko aukera eta bideoen irudi-abiadurak). <ph name="BEGIN_LINK"/>Lortu energia-aurreztaileari buruzko informazio gehiago<ph name="END_LINK"/></translation>
 <translation id="8643267611122541711">Brave eguneratzeko zerbitzua</translation>
@@ -112,7 +118,9 @@ Eginbide batzuk agian dira erabilgarri egongo eta hobespenei egindako aldaketak 
 <translation id="8841019650931243995">Brave Origin - Hasi saioa sarean - <ph name="PAGE_TITLE"/></translation>
 <translation id="2190166659037789668">Eguneratzearen egiaztapenaren errorea: <ph name="UPDATE_CHECK_ERROR"/>.</translation>
 <translation id="2058539073923004395">Kendu kontua Brave-etik</translation>
+<translation id="2176281696309337819">Itxi Brave-ko Bilaketa</translation>
 <translation id="4022045673362955204">Erabili Brave aplikazioa erosketak egiteko tresna onenak edonoiz eta edonon erabiltzeko</translation>
+<translation id="2762169539198217373">Isolatu Brave beste aplikazioetatik</translation>
 <translation id="5550942974310218641">Egon seguruago edonoiz eta edonon iOS-erako Brave-eko arakatze seguru hobetuarekin</translation>
 <translation id="6677253423995557759">Webgune arriskutsua. Brave-ek jakinarazpenak erabiltzeko baimena kendu dio.</translation>
 <translation id="2236949375853147973">Nire jarduerak</translation>
@@ -123,6 +131,7 @@ Eginbide batzuk agian dira erabilgarri egongo eta hobespenei egindako aldaketak 
 <translation id="8984404842684436004">{NUM_TABS,plural, =1{Arakatzailea mantsotzen duen fitxa pausatzea gomendatzen du Brave-ek}other{Arakatzailea mantsotzen duten fitxak pausatzea gomendatzen du Brave-ek}}</translation>
 <translation id="2307973900865360088">Mantendu Dock-ean</translation>
 <translation id="7810992039564280750">URLak Brave-en gordetako webgune ez-seguruen zerrendan dauden ala ez egiaztatzen du. Webguneren bat pasahitza lapurtzen saiatzen bada, edo fitxategi kaltegarriren bat deskargatzen baduzu, baliteke Brave-ek URLak ere bidaltzea (orriko edukiaren zati batzuk barne) Arakatze segurua eginbideari.</translation>
+<translation id="2350411688004301551">Aldatu Gemini Enterprise-ra</translation>
 <translation id="2356070529366658676">Galdetu</translation>
 <translation id="2359808026110333948">Egin aurrera</translation>
 <translation id="6485997157403727556">"<ph name="EXTENSION_NAME"/>" luzapenak Brave-en saioa has dezazun behar du</translation>
@@ -141,6 +150,7 @@ Eginbide batzuk agian dira erabilgarri egongo eta hobespenei egindako aldaketak 
 <translation id="6078442581074612226">Brave-en</translation>
 <translation id="2485422356828889247">Desinstalatu</translation>
 <translation id="2513154137948333830">Berrabiarazi egin behar da: <ph name="INSTALL_SUCCESS"/></translation>
+<translation id="251329670120169391">zure erakundea</translation>
 <translation id="2542968102051442371">Hautatu testua irudi-bilaketaren bidez</translation>
 <translation id="70183448213529602">Lehendik dauden pasahitzak ordezten saiatzen ari da Brave. Horretarako baimena emateko, idatzi Windows-eko pasahitza.</translation>
 <translation id="7798069806040634998">Brave-ek fitxategiak deskargatzearren memorian sartzeko baimena behar du</translation>
@@ -169,12 +179,14 @@ Eginbide batzuk agian dira erabilgarri egongo eta hobespenei egindako aldaketak 
 <translation id="2799223571221894425">Abiarazi berriro</translation>
 <translation id="5962774139606909656">Zure Brave</translation>
 <translation id="2816462166102338036">Egin bilaketak bideo honetan irudi-bilaketarekin</translation>
+<translation id="372311051619420953">Abisua: Brave-ek ezin du eragotzi luzapenek arakatze-historia erregistratzea. Luzapena modu isolatuan desgaitzeko, desautatu aukera hau.</translation>
 <translation id="1992849613617207128">Aurkitu produktuak kamerarekin, egin prezio-jaitsieren jarraipena eta abar edonon iOS-erako Brave-ekin.</translation>
 <translation id="2841525013647267359">Itzuli hizkuntza honetatik</translation>
 <translation id="2846251086934905009">Instalazio-errorea: instalatzailea ez da osatu. Instalazioa bertan behera utzi da.</translation>
 <translation id="777113543093865885">Kendu Brave-etik…</translation>
 <translation id="5265419033369521352">Babestuta mantentzen zaitu Brave-en, eta segurtasuna hobetzeko erabil daiteke Brave-ren beste aplikazio batzuetan saioa hasita daukazunean</translation>
 <translation id="2885378588091291677">Zereginen kudeatzailea</translation>
+<translation id="2898830646167954300">Itzuli kudeatu gabeko Gemini laguntzailera</translation>
 <translation id="2176825726964012531">&amp;Brave arakatzaileari buruz</translation>
 <translation id="2915996080311180594">Berrabiarazi geroago</translation>
 <translation id="2481553173340651149">Datuak pasaesaldiarekin enkriptatuta daude. Brave-eko datuak Brave-ko kontuan gordetzeko eta erabiltzeko, idatz ezazu.</translation>
@@ -184,6 +196,7 @@ Eginbide batzuk agian dira erabilgarri egongo eta hobespenei egindako aldaketak 
 <translation id="8208853227947884571">Eguneratuta dago Brave</translation>
 <translation id="5122472867956731189">Webguneren bat pasahitza lapurtzen saiatzen bada edo fitxategi kaltegarriren bat deskargatzen baduzu, baliteke Brave-ek URLak ere bidaltzea (orriko edukiaren zati batzuk barne) Arakatze segurua eginbideari.</translation>
 <translation id="3963199983793987097">Gurasoen aukerekin sarean seguruago egoteko, hasi saioa Brave-en</translation>
+<translation id="2899063771693709315">Brave-en memoria ordenagailuko beste aplikazioetatik babesten du.</translation>
 <translation id="3003694935412297923">Zeregin guztiak</translation>
 <translation id="7611046016537686219">{count,plural, =1{Brave-ek zeu zarela egiaztatu behar du datu batzuk zure Brave-ko kontuan gorde, eta gailu guztietan erabili ahal izan baino lehen. Orain amaitzen baduzu saioa, datu horiek (elementu bat) ezabatuko dira.}other{Brave-ek zeu zarela egiaztatu behar du datu batzuk zure Brave-ko kontuan gorde, eta gailu guztietan erabili ahal izan baino lehen. Orain amaitzen baduzu saioa, datu horiek ({count} elementu) ezabatuko dira.}}</translation>
 <translation id="4202995875619419215">Ireki <ph name="URL"/> Brave-eko fitxa berri batean.</translation>
@@ -212,6 +225,7 @@ Eginbide batzuk agian dira erabilgarri egongo eta hobespenei egindako aldaketak 
 <translation id="5949068186379578553">Pantaila partekatzeko, eman pantaila grabatzeko baimena Brave-i sistemaren ezarpenetan</translation>
 <translation id="4805806622840861220">Berrabiarazi Brave</translation>
 <translation id="3161522574479303604">Hizkuntza guztiak</translation>
+<translation id="3183555099201190073">Atzitu Bilaketa edozein fitxatatik</translation>
 <translation id="1742948938503172561">Pertsonalizatu Brave-eko profil berria</translation>
 <translation id="2430807206104224491">AA moduarekin elkarrizketak izaten jarrai dezakezu fitxaz aldatu gabe. Hasteko, hasi saioa Brave-en. Pasahitzak eta beste ere izango dituzu gailu guztietan.</translation>
 <translation id="4805865169608137960">Zure Brave-ko kontua Brave-etik kentzeko, amaitu Brave-eko saioa Ezarpenak orrian</translation>
@@ -221,10 +235,10 @@ Eginbide batzuk agian dira erabilgarri egongo eta hobespenei egindako aldaketak 
 <ph name="USER_DATA_DIRECTORY"/></translation>
 <translation id="8414435293910785169">Eraman Brave-ren AA bidezko gogoko tresnak edonora iOS-erako Brave-ekin.</translation>
 <translation id="7474458067542595245"><ph name="DEVICE"/> gailuko luzapenak eta bestelako datuak eskuratzeko, hasi saioa Brave-en</translation>
+<translation id="5580012425135841547">{COUNT,plural, =1{Brave-en eguneratze bat erabilgarri dago eta berriro exekutatzen duzunean aplikatuko da. Leiho isolatua ez da irekiko berriro.}other{Brave-en eguneratze bat erabilgarri dago eta berriro exekutatzen duzunean aplikatuko da. # leiho isolatu ez dira irekiko berriro.}}</translation>
 <translation id="3286538390144397061">Berrabiarazi orain</translation>
 <translation id="2339258256897053758">Brave APIko gakoak falta dira. Brave-en funtzionalitate batzuk desgaitu egingo dira.</translation>
 <translation id="8926637909431618259">Mantendu atzeko planoko aplikazioak abian Brave ixten denean</translation>
-<translation id="8245661393996028021">Kanpoan zaudenean eguneratuko da Brave</translation>
 <translation id="518125528057094977">Brave-ek abisatu egingo dizu webgune bat konexio ez-seguru batekin kargatu aurretik</translation>
 <translation id="8652321858775514885">Brave-eko leiho guztiak ixtean, webgune gehienetako saioa amaituko da Brave-ko kontuarena izan ezik, baldin eta Brave-en saioa hasita badaukazu. Webguneek gogora zaitzaten, <ph name="SETTINGS_LINK"/>.</translation>
 <translation id="3352986031709923790">bilaketa-eremuaren goiko eskuineko ertza: % <ph name="RIGHT"/> eskuinean, % <ph name="TOP"/> goian</translation>
@@ -233,7 +247,6 @@ Eginbide batzuk agian dira erabilgarri egongo eta hobespenei egindako aldaketak 
 <translation id="2645435784669275700">Chrome OS</translation>
 <translation id="2297290224191497273">Lehendik dagoen Brave-eko profil batera aldatu nahi duzu?</translation>
 <translation id="3412460710772753638">Gailuko Pasahitz-kudeatzailea zerbitzuan</translation>
-<translation id="172368702860945706">Brave-ek eguneratu egin nahi du</translation>
 <translation id="5079573433701109938"><ph name="DEVICE"/> gailuko laster-markak eta bestelako datuak eskuratzeko, hasi saioa Brave-en</translation>
 <translation id="3438772217992559640">Bilatu fitxa honetan irudi-bilaketarekin</translation>
 <translation id="2491221873705777076">Hedatu Arakatze seguru hobetua telefonoan Brave-ekin</translation>
@@ -246,15 +259,16 @@ Eginbide batzuk agian dira erabilgarri egongo eta hobespenei egindako aldaketak 
 <translation id="7624624622436403494">Brave arakatzailea gailu mugikorretan deskargatzeko QR kodea</translation>
 <translation id="8478154085901340543">Gogorarazpena: Brave-ren segurtasun-eginbide onenak poltsikoan</translation>
 <translation id="8981774130895723211">Pantaila partekatzeko, eman pantaila grabatzeko baimena Brave-i sistemaren ezarpenetan.</translation>
-<translation id="2981961446160697133">Babes hobetuak JavaScript-en optimizazioa desaktibatzen du Brave-ek ezagutzen ez dituen webguneetan</translation>
 <translation id="3597003331831379823">Ezin izan da exekutatu konfigurazioa gehiegizko baimenekin. <ph name="METAINSTALLER_ERROR"/></translation>
 <translation id="4167284810587724062">Hasi saioa Brave-en</translation>
+<translation id="36205707939705218"><ph name="USER_NAME"/>, <ph name="EMAIL"/>. Kidetza.</translation>
 <translation id="3066805437003400520">Pertsona honen arakatze-datuak gailutik ezabatuko dira. Datuak berreskuratzeko, hasi saioa Brave-en <ph name="USER_EMAIL"/> gisa.</translation>
 <translation id="3667616615096815454">Ezin da instalatu, zerbitzariak ez duelako ezagutzen aplikazioa.</translation>
 <translation id="1128485277465085828">Erabili <ph name="BEGIN_LINK"/>zeure pasaesaldia<ph name="END_LINK"/> Brave-ko kontuko Brave-eko datu guztiak enkriptatzeko. Google Pay-ko ordainketa-metodoak eta helbideak ez dira enkriptatuko. Brave-eko arakatze-historia ez da sinkronizatuko.</translation>
 <translation id="1807774211756215222">Ireki esteka Brave-eko beste &amp;fitxa batean</translation>
 <translation id="387105482057676379">Lotu Brave eta Brave-ren beste zerbitzuak pertsonalizaziorako eta bestelako helburu batzuetarako</translation>
 <translation id="3729187154190517324">Sakondu bilaketan fitxa, fitxategi eta tresna bat baino gehiago gehituta "Gehitu fitxa bat eta gauza gehiago" botoiaren bidez.</translation>
+<translation id="3751920144677881410">Tresna-barran dagoen "Bilaketa zerbitzuaren alboko panela" botoiaren bidez, Bilaketa zerbitzuaren alboko panela berriro ireki dezakezu, arakatu bitartean galderak egiteko</translation>
 <translation id="3867175562099983425">Kudeatu Brave-eko profilak</translation>
 <translation id="308146532933302843">Ikusi zergatik blokeatzen dituen Brave-ek deskarga batzuk</translation>
 <translation id="2189149060536531804">Brave-ek jakinaraziko dizu ezerk zure berrikuspena behar badu</translation>
@@ -266,11 +280,13 @@ Eginbide batzuk agian dira erabilgarri egongo eta hobespenei egindako aldaketak 
           **Iradoki galderak:** sortu pentsarazten duten 3-5 galdera dituen zerrenda buletdun bat, erabiltzaile batek pantaila-argazkia hobeki ulertzeko galdetuko lituzkeenak. Galdera horietako batek gutxienez objektu bisual bati buruzkoa izan behar du, edo haren diseinuari edo kokapenari buruzkoa.</translation>
 <translation id="6899774208752247219"><ph name="PAGE_TITLE"/> - Brave Origin</translation>
 <translation id="2715414892112164725">Laster-markak eta bestelako datuak gailu guztietan eskuratzeko, hasi saioa Brave-en</translation>
+<translation id="6824107100463167457">{COUNT,plural, =1{Brave berriro exekutatzeko eskatu dizu administratzaileak, eguneratzea aplikatzeko. Leiho isolatua ez da irekiko berriro.}other{Brave berriro exekutatzeko eskatu dizu administratzaileak, eguneratzea aplikatzeko. # leiho isolatu ez dira irekiko berriro.}}</translation>
 <translation id="3885770153807205175">Hizkuntza-hautatzailea</translation>
 <translation id="6315734375101223238">Pertsonalizatu eta kontrolatu Brave. Zure arreta behar duen zerbait dago. Sakatu informazio gehiago ikusteko.</translation>
 <translation id="7130675370997202556">Brave irekitzeko eta arakatzen hasteko, egin klik zure izenean.</translation>
 <translation id="3892148308691398805">Kopiatu testua</translation>
 <translation id="4920958997042285125"><ph name="EXISTING_USER"/> erabiltzaileak Brave-eko profil honetan hasi du saioa dagoeneko. Arakatze-datuak bereizita edukitzeko, Brave-ek profil bat sor dezake zuretzat.</translation>
+<translation id="3909954316701345612">Ikono berria, lasterbide bera: saka ezazu arakatu bitartean Bilaketa zerbitzuaren panelarekin galderak egiteko.</translation>
 <translation id="3941890832296813527">Instalazio-errorea: instalatzailearen fitxategi-izenak ez du balio edo ez da onartzen.</translation>
 <translation id="8090497651549769448">Pasahitzak kopiatzen saiatzen ari da Brave. Hori baimentzeko, idatzi Windows-eko pasahitza.</translation>
 <translation id="794644331787250140">Gordetako informazioa eta bestelako datuak gailu guztietan eskuratzeko, hasi saioa Brave-en</translation>
@@ -281,7 +297,7 @@ Eginbide batzuk agian dira erabilgarri egongo eta hobespenei egindako aldaketak 
 <translation id="1486377520191913768">Helbide-barran edo bilaketa-koadroan zerbait idazten duzunean, Brave-ek erakundearen bilaketa- eta agente-tresnetara, eta AA bidezkoetara bidaltzen du idatzitakoa, iradokizunak lortzeko.</translation>
 <translation id="1311808042904310985">Brave for Testing-i buruz</translation>
 <translation id="1152920704813762236">Chrome OS-ri buruz</translation>
-<translation id="8282895427217902177">Webgune bat bisitatzen duzunean, Brave-ek URLaren zati nahasi bat bidaltzen dio <ph name="BEGIN_LINK"/>Brave-ren Arakatze segurua<ph name="END_LINK"/> eginbideari, zure IP helbidea ezkutatzen duen pribatutasun-zerbitzari baten bidez. Webgune batek susmagarria den zerbait egiten badu, URL osoak eta orriaren edukiaren zati batzuk ere bidaltzen dira.</translation>
+<translation id="399788104667917863">Ainguratu tresna-barran</translation>
 <translation id="4016217212818346953">Egon seguru Pasahitz-kudeatzailea zerbitzuarekin</translation>
 <translation id="3703994572283698466"><ph name="BEGIN_LINK_CROS_OSS"/>Kode irekiko software<ph name="END_LINK_CROS_OSS"/> gehigarriari esker da posible Chrome OS; adibidez, <ph name="BEGIN_LINK_LINUX_OSS"/>Linux-eko garapen-ingurunea<ph name="END_LINK_LINUX_OSS"/> erabiltzen da.</translation>
 <translation id="4022972681110646219">Itzuli pantaila</translation>
@@ -290,11 +306,13 @@ Eginbide batzuk agian dira erabilgarri egongo eta hobespenei egindako aldaketak 
 <translation id="6056473803837713617">Lagundu Brave hobetzen <ph name="BEGIN_LINK"/>oraingo ezarpenen<ph name="END_LINK"/> berri emanda</translation>
 <translation id="4050175100176540509">Segurtasun-hobekuntza garrantzitsuak eta eginbide berriak dituzu erabilgarri azken bertsioan.</translation>
 <translation id="4055805654398742145">Pasahitz-kudeatzailea</translation>
+<translation id="4062925381179797083">Tresna-barrako "Bilaketa zerbitzuaren panela" botoiak ikono berri bat du. Saka ezazu arakatu bitartean Bilaketa zerbitzuaren panelarekin galderak egiteko.</translation>
 <translation id="6217792792122501564">{COUNT,plural, =1{Erakundeak automatikoki itxiko du Brave minutu batez erabiltzen ez bada. Arakatze-datuak ezabatuko dira. Arakatze-datuetan, historia, automatikoki betetako datuak eta deskargak daude.}other{Erakundeak automatikoki itxiko du Brave # minutuz erabiltzen ez bada. Arakatze-datuak ezabatuko dira. Arakatze-datuetan, historia, automatikoki betetako datuak eta deskargak daude.}}</translation>
 <translation id="5794951150713244901">Joan "Brave arakatzaileari buruz" orrira</translation>
 <translation id="10925962326134232">Arakatzaileari itxura berria emateko, pertsonalizatu Brave</translation>
 <translation id="6596295505984504022">Pertsonalizat&amp;u Brave</translation>
 <translation id="4148957013307229264">Instalatzen…</translation>
+<translation id="5632953719793114085">Eguneratu Brave seguru egoteko</translation>
 <translation id="5011704081781303429"><ph name="PAGE_TITLE"/> - Hasi saioa sarean - Brave Origin</translation>
 <translation id="305023898453185745"><ph name="EXISTING_USER"/> erabiltzaileak hasita dauka saioa jada. Arakatze-jarduerak bereizita edukitzeko, hasi saioa Brave-en zeure profilarekin (<ph name="USER_EMAIL_ADDRESS"/>). Irakurketa-zerrenda eta bestelako datuak ere eskuratuko dituzu gailu guztietan.</translation>
 <translation id="2871190378186459992">Ezagutu Brave-erako aplikazio, joko, luzapen eta gai bikainak.</translation>
@@ -303,9 +321,11 @@ Eginbide batzuk agian dira erabilgarri egongo eta hobespenei egindako aldaketak 
 <translation id="4222932583846282852">Bertan behera uzten…</translation>
 <translation id="4224210481850767180">Bertan behera utzi da instalazioa.</translation>
 <translation id="1853997773668795891">Brave datuak kontu honekin lotu nahi dituzu?</translation>
+<translation id="4250620086255466556">Bilaketa zerbitzuaren panela</translation>
 <translation id="4732930052828648898">Webgune arriskutsuen berri ematen dizu, Brave-k ezagutzen ez zituenak barne, webguneetan babes estandarrak baino datu gehiago aztertuz. Brave-en abisuak saltatzea aukera dezakezu.</translation>
 <translation id="2201661640076600072">Amaitu Brave-eko saioa</translation>
 <translation id="3262506503470845422">Lortu Brave erabiltzeko laguntza</translation>
+<translation id="4275788652681621337">Itxi alboko panela</translation>
 <translation id="4281844954008187215">Zerbitzu-baldintzak</translation>
 <translation id="7691786510374174420">Instalazioak huts egin du zehaztu gabeko errore batengatik. Brave abian bada, itxi eta ireki berriro.</translation>
 <translation id="6368144843345980623">Esportatu pasahitzak Brave-etik</translation>
@@ -337,6 +357,7 @@ Eginbide batzuk agian dira erabilgarri egongo eta hobespenei egindako aldaketak 
 <translation id="4594305310729380060">Gailuko Pasahitz-kudeatzailea zerbitzuan</translation>
 <translation id="7776200949522126045">Brave Origin aplikazioak</translation>
 <translation id="4598116752460667024">Bilatu zerrendako edozein prozesu.</translation>
+<translation id="4602691126289526388">Egin galderak erraz Bilaketa zerbitzuarekin arakatu bitartean</translation>
 <translation id="4970880042055371251">Chrome OS-ren bertsioa</translation>
 <translation id="2182657378556811785">Ia amaitu dugu! Eguneratzen amaitzeko, exekutatu Brave berriro.</translation>
 <translation id="6311668361877328515">Webguneen abiadura handitzen du Brave-en V8 motorrarekin, baina erasoen aurrean Brave apur bat ahultzen du</translation>
@@ -356,6 +377,7 @@ Eginbide batzuk agian dira erabilgarri egongo eta hobespenei egindako aldaketak 
 <translation id="844451748565342664">Brave-eko Gemini irekita badago, alboko panela irekita geratzen da fitxak sortzean</translation>
 <translation id="215320507915280336">Brave Bilaketa zerbitzuan erabiltzen den ortografia-zuzentzaile bera erabiltzen da. Arakatzailean idazten duzun testua Brave-ri bidaltzen zaio. Aukera horiek aldatzeko, joan ezarpenetara.</translation>
 <translation id="2899369907387169108">Erabili Brave saioa hasi gabe</translation>
+<translation id="4839733921943823254">Ainguratu lasterbidea</translation>
 <translation id="1833893255023048385">Brave Origin-ek mDNS trafikoa baimentzeko sarrerako araua.</translation>
 <translation id="711601904575862069">Exekuta ezazu berriro &amp;Brave eguneratzeko</translation>
 <translation id="4918086044614829423">Onartu</translation>
@@ -370,6 +392,7 @@ Eginbide batzuk agian dira erabilgarri egongo eta hobespenei egindako aldaketak 
 <translation id="504699503110800016">Ireki luzapen-menua</translation>
 <translation id="4877750182157975795">Atzitu gogoko dituzun Brave-ren zerbitzu guztiak Brave bidez <ph name="DEVICE_TYPE"/> gailuan</translation>
 <translation id="1204184037023366446">Brave-ek zure eskuen jarraipena egiteko baimena behar du</translation>
+<translation id="4701039087188216885"><ph name="DOMAIN"/> erakundeak kudeatzen ez duen eta aurrez zure Brave-ko kontuarekin lotuta zegoen Gemini laguntzailera alda zaitezke. Aurrerantzean, erantzunak ez dira oinarrituko <ph name="DOMAIN"/> enpresak kudeatutako fitxategi edo zerbitzuetan, eta ez da mantenduko elkarrizketa-historia. Baliteke lanerako egokia ez izatea. Aldatzeko, Brave berriro exekutatu behar da.</translation>
 <translation id="5406591571925937375">Azkenaldian ez duzu bisitatu webgune hau. Brave-ek <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/> eta <ph name="PERMISSION_3"/> erabiltzeko baimena kendu dio.</translation>
 <translation id="3576895950897485019">Hasi saioa Brave-en</translation>
 <translation id="5174969993834422967">Jakinarazpenak blokeatu ohi dituzu. Webgune honen jakinarazpenak jasotzeko, sakatu kokapenaren barrako eskuineko izkinan dagoen jakinarazpen-ikonoa.</translation>
@@ -378,9 +401,11 @@ Eginbide batzuk agian dira erabilgarri egongo eta hobespenei egindako aldaketak 
 <translation id="758175943316138760">Berrekin bideoei utzitako tokitik iOS-erako Brave-ekin.</translation>
 <translation id="6234515504547364178">Amaitu Brave-eko saioa</translation>
 <translation id="5234764350956374838">Baztertu</translation>
+<translation id="6447244728789517423">Brave-ko Bilaketa berriro ireki dezakezu, arakatu bitartean galderak egiteko</translation>
+<translation id="5251599664870628153">Tresna-barrako "Bilaketa zerbitzuaren alboko panela" botoiak ikono berri bat du. Saka ezazu arakatu bitartean Bilaketa zerbitzuaren alboko panelarekin galderak egiteko.</translation>
+<translation id="5254294706894496832">Bilaketa zerbitzuaren panela ainguratu egin dezakezu, arakatu bitartean galderak egiteko</translation>
 <translation id="7690383309583926074">Lortu Brave aplikazioa pasahitzak edonoiz eta edonon gordetzeko</translation>
 <translation id="8586264863973514035">Aldaketak aplikatzeko, exekutatu Brave berriro</translation>
-<translation id="8127050479140582768">Fitxa beste gailu batera bidaltzeko, hasi saioa Brave-en 2 gailuetan</translation>
 <translation id="5286907366254680517">Hautemanda</translation>
 <translation id="7264453786974905915">Lortu Brave aplikazioa</translation>
 <translation id="7230006500876504868">Bilatu Brave-ekin</translation>
@@ -412,6 +437,7 @@ Eginbide batzuk agian dira erabilgarri egongo eta hobespenei egindako aldaketak 
 <translation id="5524890928877629608">bilaketa-eremuaren goiko ezkerreko ertza: % <ph name="LEFT"/> ezkerrean, % <ph name="TOP"/> goian</translation>
 <translation id="232381795826373334">Ireki PDFak Brave-en</translation>
 <translation id="5536164441519929134">Galdetu<ph name="LINE_BREAK"/>fitxa honi buruz</translation>
+<translation id="1560453867484809413">Ainguratu da Brave-ko Bilaketa tresna-barran!</translation>
 <translation id="3940190010522469883">Segurtasunagatik, Brave-ek JavaScript-en optimizazioa desaktibatzen du webgune bat lehen aldiz bisitatzen duzunean.
 
 Orri honek espero bezala funtzionatzen ez badu, eman optimizatzeko baimena.</translation>
@@ -419,15 +445,19 @@ Orri honek espero bezala funtzionatzen ez badu, eman optimizatzeko baimena.</tra
 <translation id="2938507901464407819"><ph name="EXISTING_USER"/> erabiltzaileak hasita dauka saioa jada. Arakatze-jarduerak bereizita edukitzeko, hasi saioa Brave-en zeure profilarekin (<ph name="USER_EMAIL_ADDRESS"/>). Gainera, <ph name="DEVICE"/> gailuan gordetako informazioa eta bestelako datuak lortuko dituzu.</translation>
 <translation id="5579324208890605088">Abiarazte-errorea: exekutatu instalatzailea erabiltzaile arrunt gisa, ez administratzaile gisa.</translation>
 <translation id="3588973534877826647">Erabili Brave modu lehenetsian eta aingura ezazu</translation>
+<translation id="3206111743734217439">{COUNT,plural, =1{Brave berriro exekuta dezazun behar du administratzaileak, eguneratzea aplikatzeko. Leiho isolatua ez da irekiko berriro.}other{Brave berriro exekuta dezazun behar du administratzaileak, eguneratzea aplikatzeko. # leiho isolatu ez dira irekiko berriro.}}</translation>
 <translation id="5596627076506792578">Aukera gehiago</translation>
 <translation id="5605834417512968703">Hautatu edozer, irudi-bilaketarekin bilatzeko. Irudi-bilaketatik irteteko, sakatu Ihes.</translation>
+<translation id="1358293207214046774"><ph name="IMPORTANT_UPDATE"/> prest dago. Orain berriro exekutatu dezakezu, edo Brave pantaila piztuta eta <ph name="IDLE_DURATION"/> inaktibo igarotzen dituzun hurrengo aldian eguneratzeko ezarri.</translation>
 <translation id="5618818588972826921">Hautatu testu bat edo irudi bat, hura irudi-bilaketarekin bilatzeko. Irudi-bilaketatik irteteko, sakatu Ihes.</translation>
 <translation id="1026406809507858026">{0,plural, =0{Brave arakatzailearen eguneratze bat dago erabilgarri}=1{Brave arakatzailearen eguneratze bat dago erabilgarri}other{Brave arakatzailearen eguneratze batek # egun daramatza erabilgarri}}</translation>
 <translation id="1023472437588692618">Brave ixten duzunean, ezabatu beti webguneetako datuak gailutik</translation>
 <translation id="5646769069113654257">Berrabiarazi Brave</translation>
+<translation id="5136537496897792028">Etorkizunean Brave-en eguneratzeak jasotzeko, Windows 10-en 1809 bertsioa edo berriago bat beharko duzu. Ordenagailu honek Windows 10-en bertsio zaharrago bat darabil.</translation>
 <translation id="3117204675033805491">Brave LLC</translation>
 <translation id="2335583906071111058">Bistaratu Brave hizkuntza honetan</translation>
 <translation id="569897634095159764">Ezin da konektatu Internetera. Proxy-zerbitzariak autentifikazioa behar du.</translation>
+<translation id="5762954990778294910">Tresna-barran dagoen "Bilaketa zerbitzuaren panela" botoiaren bidez, Bilaketa zerbitzuaren panela berriro ireki dezakezu, arakatu bitartean galderak egiteko</translation>
 <translation id="1834213228893578875">Brave-ek tokia egiten du fitxa inaktiboei dagokienez. Horrela, fitxa aktiboek eta gainerako aplikazioek ordenagailuaren baliabide gehiago izango dituzte, eta bizkorrago ibiliko da Brave. Fitxa inaktiboak haietara itzultzen zarenean aktibatuko dira berriro. <ph name="BEGIN_LINK"/>Lortu memoria-aurreztaileari buruzko informazio gehiago<ph name="END_LINK"/></translation>
 <translation id="899523323751802352">Pasaesaldia ahazten bazaizu edo ezarpena aldatu nahi baduzu, <ph name="SETTINGS_LINK"/> kontuko Brave-eko datuak</translation>
 <translation id="82926023981336111">Pertsonalizatu eta kontrolatu Brave. Ezarri Brave arakatzaile lehenetsi gisa</translation>
@@ -436,23 +466,26 @@ Orri honek espero bezala funtzionatzen ez badu, eman optimizatzeko baimena.</tra
 <translation id="95980832839683236">Webguneen abiadura handitzen du Brave-en V8 motorrarekin, baina erasoen aurrean Brave apur bat ahulagoa da. Desaktibatuta dago ezarpena.</translation>
 <translation id="1224606669200461217">Brave-eko datuak zure Brave-ko kontuan erabiltzeko eta gordetzeko, eguneratu Brave</translation>
 <translation id="5824893331272123205">Ezin izan da kargatu panel hau, saiatu berriro</translation>
+<translation id="696904231778323756">Ireki Bilaketa Brave-n</translation>
+<translation id="5840880340010374616">Itxi Bilaketa zerbitzuaren panela</translation>
 <translation id="4467664627714200493">Ongi etorri Brave Origin-era</translation>
-<translation id="4026807082142463673">Brave-en babesik sendoenak eskaintzeko eginbide gehigarriak aktibatzen ditu</translation>
+<translation id="5862977913729030139">Bilaketa zerbitzuaren AA modua</translation>
 <translation id="5871205389137001634">Irudi-bilaketatik irteteko, sakatu hau</translation>
 <translation id="8054200348483755053">Elementuok malwarea dutela hauteman du Brave-ek:</translation>
 <translation id="3955583201925082436">Brave-ek maiz begiratzen die arakatzailearen ezarpenei, ahalik eta seguruenak direla ziurtatzeko. Ezarpenen bat berrikustea komeni bazaizu, jakinarazpen bat bidaliko dizugu.</translation>
 <translation id="5895138241574237353">Berrabiarazi</translation>
 <translation id="5095041423280144434">Brave-eko Gemini Enterprise</translation>
+<translation id="240347841419137708">Azpikeria-hautematea eta antzeko eginbideak eskaintzeko, Brave-ek gailuan zuzenean exekutatzen diren AAko ereduak erabil ditzake. Desaktibatuta badago, baliteke eginbide horiek ez funtzionatzea. <ph name="BEGIN_LINK"/>Lortu gailuko AAri buruzko informazio gehiago<ph name="END_LINK"/></translation>
 <translation id="5903106910045431592"><ph name="PAGE_TITLE"/> - Hasi saioa sarean</translation>
 <translation id="5924017743176219022">Internetera konektatzen…</translation>
 <translation id="5941711191222866238">Minimizatu</translation>
 <translation id="5768962901674164501">Laster-marka hau eta abar gailu guztietan lortzeko, hasi saioa Brave-en</translation>
 <translation id="5101892358689285100">Zeureganatu Brave</translation>
 <translation id="5960071705175224773">Aplikazio ezezagun batek zure ezarpenak aldatu ditu</translation>
-<translation id="5977420883993828287">Ainguratu da! Erabili testuinguruaren araberako zereginak berriro tresna-barraren bidez</translation>
 <translation id="4357808717322635817">{COUNT,plural, =1{Erakundeak automatikoki itxiko du Brave minutu batez erabiltzen ez bada.}other{Erakundeak automatikoki itxiko du Brave # minutuz erabiltzen ez bada.}}</translation>
 <translation id="3598551856834560515">Eguneratu Brave sinkronizatzen hasteko</translation>
 <translation id="5990360079535151574">Tresna-barrako "Testuinguruaren araberako zereginak" botoiaren bidez, testuinguruaren araberako zereginak berriro ireki ditzakezu, arakatu bitartean galderak egiteko</translation>
+<translation id="5996342273201332056">Bilaketa zerbitzuaren alboko panela ainguratu egin dezakezu, arakatu bitartean galderak egiteko</translation>
 <translation id="6003112304606738118">Deskargatzen… <ph name="HOURS"/> ordu geratzen dira.</translation>
 <translation id="6009821354356307391">Eskatu jarraipena egiteko</translation>
 <translation id="6040143037577758943">Itxi</translation>
@@ -461,9 +494,12 @@ Orri honek espero bezala funtzionatzen ez badu, eman optimizatzeko baimena.</tra
 <translation id="9071554113102421877">&amp;Ireki Brave-en</translation>
 <translation id="6069027071882229820">Kopiatu irudi gisa</translation>
 <translation id="7861579472672677409">Gehitu da <ph name="EXTENSION_NAME"/> luzapena Brave-en</translation>
+<translation id="3284622809990846330">Tresna-barran dagoen "Brave-ko Bilaketa" botoiaren bidez, Brave-ko Bilaketa berriro ireki dezakezu, arakatu bitartean galderak egiteko</translation>
+<translation id="6090632163254655665">Ireki berriro Bilaketa zerbitzuaren alboko panela</translation>
 <translation id="5849446944780602366">Pertsonalizatu eta kontrolatu Brave. Eguneratze bat erabilgarri dago.</translation>
 <translation id="5711722515923392428">Aktibatuta • Brave-ek ezin du egiaztatu luzapena nondik datorren</translation>
 <translation id="6355366566986893068">Zure kontua Brave-en</translation>
+<translation id="6114975763361458436">Itxi alboko paneleko Bilaketa</translation>
 <translation id="7433698744896946664">Eman Brave-eko tresna-barran sarbide-eskaerak erakusteko baimena luzapenari</translation>
 <translation id="4168372721886011198"><ph name="FILE_NAME"/> arriskutsua da; horregatik, blokeatu egin du Brave-ek.</translation>
 <translation id="991182453936521413">Brave-ek arakatze-datuak ezabatuko ditu eta itxi egingo da laster</translation>
@@ -472,11 +508,14 @@ Orri honek espero bezala funtzionatzen ez badu, eman optimizatzeko baimena.</tra
 <translation id="6165508094623778733">Lortu informazio gehiago</translation>
 <translation id="5739368447874065758">Garbitu Brave-eko datuak kontutik</translation>
 <translation id="6685697979743742605">Baliteke fitxategi hau arriskutsua izatea<ph name="LINE_BREAK"/>Brave-ek deskarga hau egiazta dezake pasahitza idazten baduzu. Fitxategiari buruzko informazioa Brave-ren Arakatze segurua eginbidera bidaliko da, baina fitxategiaren edukia eta pasahitza zure gailuan geratuko dira.</translation>
+<translation id="644418935605751729">Bilatu Brave-n</translation>
 <translation id="6182736845697986886">Instalazioak huts egin du, eguneratze-zerbitzariak barneko errore bat izan duelako.</translation>
 <translation id="4368341489795135329">Ziurtatu Brave-eko saioa hasita daukazula <ph name="TARGET_DEVICE_NAME"/> gailuan eta saiatu berriro bidaltzen.</translation>
 <translation id="3044046743226566469">Bilatu eta egin galderak edonondik, baita Brave minimizatuta badago ere. Atzeko planoan exekutatzeko baimena ematen dio Brave-i.</translation>
+<translation id="6210269448287455102">Ireki berriro alboko paneleko Bilaketa</translation>
 <translation id="8320964054148936490">Ordenagailuak Brave arakatzailearen bertsio berriagoa du. Softwareak ez badu funtzionatzean, desinstalatu Brave eta saiatu berriro.</translation>
 <translation id="3574823187131579180">{0,plural, =0{Orain exekutatuko da Brave berriro}=1{1 segundo barru exekutatuko da Brave berriro}other{# segundo barru exekutatuko da Brave berriro}}</translation>
+<translation id="3425252093212812635">Brave eguneratu egingo da pantaila erabiltzen ez denean</translation>
 <translation id="5980269616827212166">Brave-ek biltegia erabiltzeko baimena behar du fitxategiak deskargatu ahal izateko</translation>
 <translation id="7651600795135059130">URLak Brave-en gordetako webgune ez-seguruen zerrendan dauden ala ez egiaztatzen du.</translation>
 <translation id="5019879183386042809">Ezarri Brave arakatzaile lehenetsi gisa</translation>
@@ -502,7 +541,9 @@ Orri honek espero bezala funtzionatzen ez badu, eman optimizatzeko baimena.</tra
 <translation id="5880764554173582719">Web-orriak eta aplikazioak tximista bezain azkar abiarazten dituen web-arakatzailea da Brave Origin. Bizkorra, egonkorra eta erabiltzeko erraza da. Brave Origin-ek malwarearen eta phishingaren aurka dituen babes inkorporatuei esker, seguruago ibiliko zara Interneten.</translation>
 <translation id="4091049150278654573">Brave-eko datuak Brave-ko kontuan beti gorde eta erabili ahal izango dituzula ziurtatzeko, egiaztatu zeu zarela</translation>
 <translation id="2532326772258858491">Brave-ek bizkorrago funtzionatzen du, eta JavaScript darabilten eginbideek behar bezala funtzionatu beharko lukete</translation>
+<translation id="6434631832954028336">Ireki berriro Bilaketa zerbitzuaren panela</translation>
 <translation id="6436260184216827876">Irudi-bilaketa ez dago erabilgarri. Saiatu berriro geroago.</translation>
+<translation id="9035655917336817352">Ikono berria, lasterbide bera: saka ezazu arakatu bitartean Brave-ko Bilaketa zerbitzuarekin galderak egiteko.</translation>
 <translation id="2139300032719313227">Berrabiarazi Chrome OS</translation>
 <translation id="638302211119176182">Ziurrenik bisitatuko dituzun are orri gehiago aurrez kargatzen ditu Brave-ek, bisitatzen dituzunean bizkorrago karga daitezen</translation>
 <translation id="7167975344637731051">Deskargatu Brave telefonoan, prezioen jarraipena egiteko eta alertak jasotzeko edozein webgunetan prezio-jaitsierak egotean</translation>
@@ -514,6 +555,7 @@ Orri honek espero bezala funtzionatzen ez badu, eman optimizatzeko baimena.</tra
 <translation id="648319183876919572">Arakatze seguru hobetuak are gehiago babesten zaitu webgune eta deskarga arriskutsuen aurka</translation>
 <translation id="5590013613412457132">Desinstalatu Brave</translation>
 <translation id="7185585387858242335">Brave-en irekita dauden lasterbideak</translation>
+<translation id="6534946732446042463">Bilaketa zerbitzuaren alboko panela berriro ireki dezakezu, arakatu bitartean galderak egiteko</translation>
 <translation id="3617744907966785605">Erakundeak Brave ixten du <ph name="TIMEOUT_DURATION"/>z erabiltzen ez denean. Arakatze-datuak ezabatu dira. Arakatze-datuen barnean daude historia, automatikoki betetako datuak eta deskargak.</translation>
 <translation id="8646609321956191980">Profil bakoitzak Brave-eko informazio propioa dauka; adibidez, laster-markak, historia, pasahitzak eta beste</translation>
 <translation id="6556755379298048869">Bilatu lasterbide batekin.</translation>
@@ -541,10 +583,13 @@ Baliteke eginbide batzuk erabilgarri ez egotea. Adierazi beste profil-direktorio
 <translation id="1505112054322049777">Pertsonalizazioa eta beste eginbide batzuk eskuratzeko, sartu Brave sareko eta aplikazioetako jardueretan eta lotutako Brave-ren zerbitzuetan</translation>
 <translation id="6666624454809779082">Ordenagailuko erabiltzaile guztientzat dago instalatuta Brave.</translation>
 <translation id="5848830584656405219">Laster-markak eta bestelako datuak zure gailu guztietan erabili ahal izateko, hasi saioa Brave-en. Saioa hasi ondoren, laster-marka hau zure Brave-ko kontuan gordeko da.</translation>
+<translation id="674891594898436429">Baztertu fitxa honetako bilaketa aktiboa</translation>
 <translation id="4020203987234748583">Webguneen abiadura handitzen du Brave-en V8 motorrarekin, baina erasoen aurrean Brave apur bat ahulagoa da. Aktibatuta dago ezarpena.</translation>
 <translation id="3848421741245997269">{count,plural, =1{Brave-eko datu batzuk ez dira gorde Brave-ko kontuan oraindik. Saioa amaitu aurretik, itxaron minutu batzuk. Orain amaitzen baduzu saioa, datu horiek (elementu bat) ezabatuko dira.}other{Brave-eko datu batzuk ez dira gorde Brave-ko kontuan oraindik. Saioa amaitu aurretik, itxaron minutu batzuk. Orain amaitzen baduzu saioa, datu horiek ({count} elementu) ezabatuko dira.}}</translation>
 <translation id="3136039682492230890">Brave-ek fitxategia aztertzea gomendatzen du, agian arriskutsua delako.</translation>
 <translation id="1547295885616600893"><ph name="BEGIN_LINK_CROS_OSS"/>Kode irekiko software<ph name="END_LINK_CROS_OSS"/> gehigarriari esker da posible Chrome OS.</translation>
+<translation id="6804256634866838775">Baztertu bilaketa aktiboa</translation>
+<translation id="6818170431027022139"><ph name="USER_NAME_OR_EMAIL"/>. Kidetza.</translation>
 <translation id="6831043979455480757">Itzuli</translation>
 <translation id="8211837073776713955">Brave-ek abisatu egingo dizu pasahitzak inoiz arriskuan badaude</translation>
 <translation id="684888714667046800">Ezin da konektatu Internetera. Suebaki bat erabiltzen baduzu, ziurtatu <ph name="PRODUCT_EXE_NAME"/> baimendutakoen zerrendan dagoela.</translation>
@@ -569,6 +614,7 @@ Baliteke eginbide batzuk erabilgarri ez egotea. Adierazi beste profil-direktorio
             • Brave-en lasterbideak berrezarriko dira.
             <ph name="LINE_BREAKS"/>
             Ekintzak ez die eragingo laster-markei, historiari eta gordetako pasahitzei.</translation>
+<translation id="6930607614725241390">Bilatu alboko panelean</translation>
 <translation id="5529781826378237601">Brave-ek onartzen dituen laster-marken mugara iritsi zara (<ph name="BOOKMARK_LIMIT"/>). Beraz, laster-marka batzuk ez dira gorde Brave-ko kontuan oraindik.
 
 Laster-marka batzuk ezabatu arte, ezingo da beste laster-markarik gorde kontuan. Orain saioa amaitzen baduzu, gorde gabeko laster-markak ezabatuko dira.</translation>
@@ -577,8 +623,10 @@ Laster-marka batzuk ezabatu arte, ezingo da beste laster-markarik gorde kontuan.
 <translation id="6643520655691573653">Brave-eko datuak zure kontuan (<ph name="ACCOUNT_EMAIL"/>) erabiltzeko eta gordetzeko, idatzi pasaesaldia</translation>
 <translation id="7011190694940573312">Instalazioak huts egin du, sistema eragilearen bertsio hau bateragarria ez delako.</translation>
 <translation id="7024536598735240744">Despaketatze-errorea: <ph name="UNPACK_ERROR"/>.</translation>
+<translation id="7752947075250444128">{COUNT,plural, =1{Eguneratzea aplikatzeko, Brave berriro exekuta dezazun behar du Babes aurreratua ezarpenak. Leiho isolatua ez da irekiko berriro.}other{Eguneratzea aplikatzeko, Brave berriro exekuta dezazun behar du Babes aurreratua ezarpenak. # leiho isolatu ez dira irekiko berriro.}}</translation>
 <translation id="280382502853897110">Pertsonalizatu Brave</translation>
 <translation id="7047386856539490735">Erabilgarriak al dira emaitzak?</translation>
+<translation id="7056949952597412593">Tresna-barran dagoen "Alboko paneleko Bilaketa" botoiaren bidez, alboko paneleko Bilaketa berriro ireki dezakezu, arakatu bitartean galderak egiteko</translation>
 <translation id="1705567146636171298">Eguneratu Brave</translation>
 <translation id="5499063270485366718">Irudiren batek ez badu azalpen lagungarririk, halako bat lortzen ahaleginduko da Brave. Azalpen horiek sortzeko, irudiak Brave-ri bidaltzen zaizkio.</translation>
 <translation id="1196733835766994012">Lortu AAren ahalmena Brave aplikazioa <ph name="DEVICE_TYPE"/> gailuan erabiltzean</translation>
@@ -592,6 +640,7 @@ Laster-marka batzuk ezabatu arte, ezingo da beste laster-markarik gorde kontuan.
 <translation id="5020151688261063547">Galdetu edozer gauza, zauden tokitik bertatik, Brave-eko Gemini-rekin</translation>
 <translation id="3625983487600668413">Mantendu Brave Dock-ean, hura bizkor atzitzeko edonoiz</translation>
 <translation id="5755581833598928580">Erabili Brave mezu, dokumentu edo beste aplikazioetako estekak sakatzean</translation>
+<translation id="2503604114553969437">Brave Bilaketa Brave-en</translation>
 <translation id="7216228761061470870">Ordenagailuan Irudi-bilaketa erabiltzen duzunean, orriaren izena, URLa eta edukia (PDFak barne) zerbitzariari bidaltzen zaizkio</translation>
 <translation id="5516268345616100622">Ataza-kudeatzailea - Brave</translation>
 <translation id="4366259698872849085">Egin Brave-etik kanpoko edukiari buruzko galderak, hala nola beste aplikazio edo fitxategi batzuetako edukiari buruzkoak</translation>
@@ -629,10 +678,14 @@ Brave-ek ezin ditu ezarpenak berreskuratu.</translation>
 <translation id="2619516027171717873">Ezin da instalatu une honetan abian den Brave-en bertsio bera. Itxi Brave eta saiatu berriro.</translation>
 <translation id="6607863494375614497">Gogorarazpena: Brave-ren onena poltsikoan</translation>
 <translation id="5337027666828618338">Webguneek espero bezala funtzionatuko dute ziurrenik. Brave-eko leiho guztiak ixtean, webgune gehienetako saioa amaituko da Brave-ko kontuarena izan ezik, baldin eta Brave-en saioa hasita badaukazu.</translation>
+<translation id="7527373353833064142">Bilaketa zerbitzuaren panela berriro ireki dezakezu, arakatu bitartean galderak egiteko</translation>
 <translation id="3186363903915641692">{0,plural, =1{1 minutu barru exekutatuko da Brave berriro}other{# minutu barru exekutatuko da Brave berriro}}</translation>
 <translation id="552342471964912391">Datuak babesteko, eman azkenaldian bisitatu ez dituzun webguneei baimenak kentzeko baimena Brave-i.</translation>
+<translation id="8534284064495617696">Ireki berriro Bilaketa Brave-n</translation>
 <translation id="3826701455067637694">Exekutatu Brave automatikoki berehala arakatzen hasteko.</translation>
 <translation id="7583399374488819119"><ph name="COMPANY_NAME"/> zerbitzuaren instalatzailea</translation>
+<translation id="7583487342282700781">Ikono berria, lasterbide bera: saka ezazu arakatu bitartean Bilaketa zerbitzuaren alboko panelarekin galderak egiteko.</translation>
+<translation id="7603292664535326725">Eginda! Orain, arakatu bitartean galderak egin ditzakezu erraz, Bilaketa zerbitzuaren alboko panelarekin.</translation>
 <translation id="3293668930608086049">Brave kamera eta mikrofonoa erabiltzen ari da.</translation>
 <translation id="2827121003398607864">Brave hobetu egin dugu</translation>
 <translation id="3071313329776323836">Orain, eginbide gehiago dituzu Brave-en</translation>
@@ -665,14 +718,18 @@ Brave-ek ezin ditu ezarpenak berreskuratu.</translation>
 <translation id="5545136190679883344">Pasaesaldia ahazten bazaizu edo ezarpena aldatu nahi baduzu, <ph name="BEGIN_LINK"/>ezabatu kontuko Brave-eko datuak<ph name="END_LINK"/></translation>
 <translation id="9044562649276955255">Ireki bizkor Brave-eko Gemini, behar duzunean</translation>
 <translation id="5687542525349822727">Ezarri Brave arakatzaile lehenetsi gisa</translation>
+<translation id="789179266956577884">Bilaketa zerbitzuaren alboko panela</translation>
 <translation id="6396151137840491551">Brave-ek konexio ez-seguruen maila HTTPSra igotzen du automatikoki posible denean</translation>
 <translation id="2925193881330501265">Brave-en <ph name="USER_EMAIL_ADDRESS"/> gisa hasi duzu saioa. Saioa berriro hasteko, erabili hasiera batean erabilitako kontu bera.</translation>
 <translation id="3744141798014187630"><ph name="EXISTING_USER"/> erabiltzaileak hasita dauka saioa jada. Arakatze-jarduerak bereizita edukitzeko, hasi saioa Brave-en zeure profilarekin (<ph name="USER_EMAIL_ADDRESS"/>). Gainera, laster-markak eta bestelako datuak gailu guztietan izango dituzu.</translation>
+<translation id="7947655529129620297">Bilaketa alboko panelean aingura dezakezu, arakatu bitartean galderak egiteko</translation>
 <translation id="6915252145142862992">Brave-en bigarren mailako instalazio bat da hau; beraz, ezin duzu ezarri arakatzaile lehenetsi gisa.</translation>
 <translation id="7766756101194440006">Atera etekinik handiena Brave-ri Brave aplikazioarekin <ph name="DEVICE_TYPE"/> gailuan</translation>
 <translation id="8004582292198964060">Arakatzailea</translation>
+<translation id="8008233848513969696">Itxi Bilaketa zerbitzuaren alboko panela</translation>
 <translation id="8010081455002666927">Hautemate automatikoa</translation>
 <translation id="7685904775439037072">Brave-ek sarbidea duenean, webguneek sarbidea eskatuko dizute.</translation>
+<translation id="8014387184082426885">Eginda! Orain, arakatu bitartean galderak egin ditzakezu erraz, Bilaketa zerbitzuaren panelarekin.</translation>
 <translation id="3230755314472063687">Ainguratu Brave zereginen barran, hura bizkor atzitzeko edonoiz</translation>
 <translation id="80471789339884597">Eskerrik asko instalatzeagatik. <ph name="BUNDLE_NAME"/> erabiltzeko, arakatzaile guztiak berrabiarazi behar dituzu.</translation>
 <translation id="8054112667659782652">Erakutsi beti irudi-bilaketaren lasterbidea</translation>
@@ -688,6 +745,7 @@ Brave-ek ezin ditu ezarpenak berreskuratu.</translation>
 <translation id="4449306641116952869">Zeureganatu Brave</translation>
 <translation id="5334309298019785904">Chrome OS-k ezin izan ditu sinkronizatu zure datuak sinkronizazioa ez dagoelako erabilgarri zure domeinuan.</translation>
 <translation id="813913629614996137">Hasieratzen…</translation>
+<translation id="7261206269142629538">Brave-ko Bilaketa ainguratu egin dezakezu, arakatu bitartean galderak egiteko</translation>
 <translation id="5775051495647233404">Ireki Brave-eko Gemini lasterbide batekin.</translation>
 <translation id="1081849497974110565">Brave-en zerbitzu-baldintza gehigarriak</translation>
 <translation id="9067428552314418522">Fitxategia arriskutsua da; horregatik, blokeatu egin du Brave-ek.</translation>
@@ -714,6 +772,7 @@ Brave-ek ezin ditu ezarpenak berreskuratu.</translation>
 <translation id="2569754604093464025">Etorkizunean Brave-en eguneratzeak eskuratzeko, Windows 10 edo bertsio berriago bat beharko duzu. Ordenagailua Windows 8 erabiltzen ari da.</translation>
 <translation id="8362914115861174987">Itzuli hizkuntza honetara:</translation>
 <translation id="8367705492654390392">Galdetu edozer</translation>
+<translation id="8121009781989288430">Copyright © <ph name="YEAR"/> Brave LLC. Eskubide guztiak erreserbatuta.</translation>
 <translation id="7296197595428914424">Pasahitzak eta bestelako datuak zure gailu guztietan gordeta edukitzeko, hasi saioa Brave-en. Saioa hasi ondoren, pasahitz hau zure Brave-ko kontuan gordeko da.</translation>
 <translation id="9098234372282930719">Brave berrabiarazi beharko duzu ondoren.</translation>
 <translation id="1327729221471951979">Kentzea gomendatzen dizu Brave-ek. <ph name="BEGIN_LINK"/>Lortu onartzen diren luzapenei buruzko informazio gehiago<ph name="END_LINK"/></translation>
@@ -723,24 +782,23 @@ Brave-ek ezin ditu ezarpenak berreskuratu.</translation>
 <translation id="8438543370129609977">Irudi-bilaketa erabiltzen duzunean, orriaren izena, URLa eta edukia, PDFak barne, zerbitzariari bidaltzen zaizkio. <ph name="LEARN_MORE"/></translation>
 <translation id="2936579431423833666">Lortu Brave-en irudi-bilaketa erabiltzeari buruzko informazio gehiago</translation>
 <translation id="6914496861676471566">Instalatzailearen artxiboa hondatuta dago edo baliogabea da. Deskargatu Brave berriro.</translation>
-<translation id="4378573854226202617">Windows 10 edo sistema berriagoa behar da Brave erabiltzeko.</translation>
 <translation id="6431861494713261006">Aukerakoa: lagundu Chrome OS-ren eginbideak eta errendimendua hobetzen Brave-ri diagnostiko- eta erabilera-datuak automatikoki bidalita.</translation>
 <translation id="8691137711639873980">Brave-eko datuak Brave-ko kontuan gordetzeko eta erabiltzeko, egiaztatu zeu zarela</translation>
+<translation id="623223661468907392">Aldatzeko, exekutatu berriro Brave</translation>
 <translation id="3251012123600267109">Brave-n saioa hasteko eskaera-mezuak erakusten ditu</translation>
 <translation id="2097604701283463988">Brave zaharkituta dago</translation>
 <translation id="6080203201796279095">Eskerrik asko Brave arakatzaile lehenetsi gisa aukeratzeagatik!</translation>
 <translation id="871233388178581868">Gordetzen dituzun pasahitzak egiaztatzeko gai da Brave</translation>
 <translation id="8525579356836940628">Gelditu da instalazioa</translation>
 <translation id="909104880763805392">Eraman pasahitzak, fitxak eta bestelako datuak edonora <ph name="DEVICE_TYPE"/> gailuko Brave aplikazioarekin</translation>
-<translation id="3667461919057407535">Jaso abisu bat Brave-ek zure pasahitzetako bat datuen isilpekotasunaren urratze publiko batean aurkitzen badu</translation>
 <translation id="8555465886620020932">Zerbitzuaren errorea: <ph name="SERVICE_ERROR"/></translation>
 <translation id="7998982887712810347">Brave-en eginbide eta luzapen batzuek lasterbideak dituzte. Haiek berriro aktibatzea aukera dezakezu.</translation>
 <translation id="8556420416730706394">Irudi-bilaketa erraz erabiltzeko, aingura ezazu. Horretarako, sakatu ainguratzeko botoia alboko panelaren goialdean.</translation>
 <translation id="856656450041460113">Bilatu hizkuntzen zerrendan</translation>
 <translation id="839677568225616901">Erakunde batek baino gehiagok kudeatzen dute Brave</translation>
-<translation id="8121009781989288430">Copyright © <ph name="YEAR"/> Brave-en egileak. Eskubide guztiak erreserbatuta.</translation>
 <translation id="3052349005266761501">Brave abiarazten…</translation>
 <translation id="8624541899164515475">Ezarpenak, beste fitxa batean irekitzen da.</translation>
+<translation id="8647316383949836607">Eginda! Orain, arakatu bitartean galderak egin ditzakezu erraz, alboko paneleko Bilaketa zerbitzuarekin.</translation>
 <translation id="5128665650717824082">Brave for Testing ezin da ezarri arakatzaile lehenetsi gisa.</translation>
 <translation id="3053208669360972929">Bilatu Brave-ekin edonondik</translation>
 <translation id="2433912322225810055">Brave hasten duzunean edo Omnibox-etik bilaketak egiten dituzunean erakusten den orria ere kontrolatzen du.</translation>
@@ -761,7 +819,10 @@ Brave-ek ezin ditu ezarpenak berreskuratu.</translation>
 <translation id="7289323009146924152">Gehitu Brave-eko profil bat</translation>
 <translation id="2922281028449999368">Saioa hastean gertatu den errore bat dela eta, Chrome OS-ek ezin izan ditu gorde Brave-eko datuak zure Brave-ko kontuan</translation>
 <translation id="1150745254876977823">Brave-en saioa hasteko eskatzen dizu zure erakundeak</translation>
+<translation id="6845099034750798397">Windows 10-en 1809 bertsioa edo berriago bat behar da Brave erabiltzeko.</translation>
 <translation id="8285294305439559616">Brave pasahitzak erakusten saiatzen ari da. Hori baimentzeko, idatzi Windows pasahitza.</translation>
+<translation id="8910309838319708610">Eginda! Orain, arakatu bitartean galderak egin ditzakezu erraz, Bilaketa zerbitzuaren AA moduarekin.</translation>
+<translation id="3439207057732627225">Kudeatutako arakatzaile honek <ph name="DOMAIN"/> erakundeak lanerako konfiguratutako Gemini laguntzaile bat erabil dezake. Erakundearen fitxategietan eta onartutako zerbitzuetan oinarrituta informazioa aurkitu eta erantzunak eman ditzake. Agian ez da gomendagarria profil pertsonal batekin erabiltzea. Elkarrizketa-historia ez da mantenduko. Aldatzeko, Brave berriro exekutatu behar da.</translation>
 <translation id="4684884244620579559">Brave jada ez da arakatzaile lehenetsia. Brave arakatzaile lehenetsi gisa ezarri nahi duzu?</translation>
 <translation id="6389268239133412586">Ezin da eguneratu Brave</translation>
 <translation id="8944232836376404813">Ekintza honen bidez:
@@ -795,10 +856,12 @@ Brave-ek ezin ditu ezarpenak berreskuratu.</translation>
 <translation id="5190991181158966940">Etorkizunean Brave-en eguneratzeak eskuratzeko, Windows 10 edo bertsio berriago bat beharko duzu. Ordenagailu hau Windows 8.1 erabiltzen ari da.</translation>
 <translation id="7863882214613921971">Ireki esteka Brave-eko beste &amp;fitxa batean</translation>
 <translation id="911206726377975832">Arakatze-datuak ere ezabatu nahi dituzu?</translation>
+<translation id="9118146721060781133">Tresna-barrako "Testuinguruaren araberako zereginak" botoiak ikono berri bat du. Saka ezazu arakatu bitartean testuinguruaren araberako zereginak erabilita galderak egiteko.</translation>
 <translation id="9134482777260927479">Laguntza etxeko lanekin</translation>
 <translation id="9148058034647219655">Irten</translation>
 <translation id="2792073155252170448">Jarraitu utzi zenuen tokitik: Brave-ek fitxak lehenera ditzake berrabiarazten duzun bakoitzean. Aukera hori aktibatzeko, joan hona:</translation>
 <translation id="2444257125841652328">Sistemaren administratzailearen konfigurazioaren arabera, Brave-ek beste arakatzaile bat ireki behar du <ph name="TARGET_URL_HOSTNAME"/> helbidera joateko.</translation>
+<translation id="6263852462900944892">Eginda! Orain, arakatu bitartean galderak egin ditzakezu erraz, Brave-ko Bilaketa zerbitzuarekin.</translation>
 <translation id="7902365066753170041">Exekuta ezazu berriro &amp;Brave eguneratzeko</translation>
 <translation id="538146372587193686">Brave Origin (mDNS-In)</translation>
 <translation id="296137235951584143">Pertsonalizatu Brave</translation>
@@ -825,13 +888,25 @@ Brave-ek ezin ditu ezarpenak berreskuratu.</translation>
 <translation id="1069969567644851798">Irek ezazu esteka Brave-n &amp;leiho pribatuan</translation>
 <translation id="6554952862405000915">Ireki Esteka Brave &amp;Pribatu Leihoan</translation>
 <translation id="8274659559228306809">{COUNT, plural, =0 {Braveri eskuragarri dago eguneraketa berri bat eta berrelan egiterakoan aplikatuko da.} =1 {Braveri eskuragarri dago eguneraketa berri bat eta berrelan egiterakoan aplikatuko da. Zure Pribatu leihoa ez da berriro ireki.} other {Braveri eskuragarri dago eguneraketa berri bat eta berrelan egiterakoan aplikatuko da. Zure # Pribatu leihoak ez dira berriro ireki.}}</translation>
+<translation id="6563151024449490316">{COUNT, plural,
+          =1 {Brave-ren eguneraketa berri bat dago eskuragarri eta berrabiarazten duzunean aplikatuko da. Leiho Pribatu edo Isolatu bat irekita dago. Ez da berriro irekiko berrabiarazten duzunean.}
+          other {Brave-ren eguneraketa berri bat dago eskuragarri eta berrabiarazten duzunean aplikatuko da. # leiho Pribatu eta Isolatu daude irekita profil guztien artean. Ez dira berriro irekiko berrabiarazten duzunean.}}</translation>
 <translation id="7347727235538318126">Honek zuri aukera emango dizu Brave-tik zure tokiko gailuetara edukia partekatzeko, hala nola telebista edo bozgorailua.</translation>
 <translation id="3829358914761176693">{COUNT, plural, =0 {Zure administratzaileak Braveri eguneraketa aplikatzeko berlan egitea eskatzen du.} =1 {Zure administratzaileak Braveri eguneraketa aplikatzeko berlan egitea eskatzen du. Zure Pribatu leihoa ez da berriro ireki.} other {Zure administratzaileak Braveri eguneraketa aplikatzeko berlan egitea eskatzen du. Zure # Pribatu leihoak ez dira berriro ireki.}}</translation>
+<translation id="309471904180192023">{COUNT, plural,
+              =1 {Zure administratzaileak Brave berrabiaraztea eskatzen du eguneraketa hau aplikatzeko. Leiho Pribatu edo Isolatu bat irekita dago. Ez da berriro irekiko berrabiarazten duzunean.}
+              other {Zure administratzaileak Brave berrabiaraztea eskatzen du eguneraketa hau aplikatzeko. # leiho Pribatu eta Isolatu daude irekita profil guztien artean. Ez dira berriro irekiko berrabiarazten duzunean.}}</translation>
 <translation id="552349673358711446">{COUNT, plural, =0 {Zure administratzaileak Braveri eguneraketa aplikatzeko berlan egitea eskatzen du.} =1 {Zure administratzaileak Braveri eguneraketa aplikatzeko berlan egitea eskatzen du. Zure Pribatu leihoa ez da berriro ireki.} other {Zure administratzaileak Braveri eguneraketa aplikatzeko berlan egitea eskatzen du. Zure # Pribatu leihoak ez dira berriro ireki.}}</translation>
+<translation id="2001710624712041556">{COUNT, plural,
+              =1 {Zure administratzaileak Brave berrabiaraztea eskatzen du eguneraketa bat aplikatzeko. Leiho Pribatu edo Isolatu bat irekita dago. Ez da berriro irekiko berrabiarazten duzunean.}
+              other {Zure administratzaileak Brave berrabiaraztea eskatzen du eguneraketa bat aplikatzeko. # leiho Pribatu eta Isolatu daude irekita profil guztien artean. Ez dira berriro irekiko berrabiarazten duzunean.}}</translation>
 <translation id="1400696845469684552">{COUNT, plural,
               =0 {Advanced Protection funtzioak Brave berrabiaraztea eskatzen du eguneraketa bat ezartzeko}
               =1 {Advanced Protection funtzioak Brave berrabiaraztea eskatzen du eguneraketa bat ezartzeko. Zure Leiho Pribatua ez da berriro irekiko.}
               other {Advanced Protection funtzioak Brave berrabiaraztea eskatzen du eguneraketa bat ezartzeko. Zure # Leiho Pribatuak ez dira berriro irekiko.}}</translation>
+<translation id="497800257448479081">{COUNT, plural,
+              =1 {Babes aurreratuak Brave berrabiaraztea eskatzen du eguneraketa bat aplikatzeko. Leiho Pribatu edo Isolatu bat irekita dago. Ez da berriro irekiko berrabiarazten duzunean.}
+              other {Babes aurreratuak Brave berrabiaraztea eskatzen du eguneraketa bat aplikatzeko. # leiho Pribatu eta Isolatu daude irekita profil guztien artean. Ez dira berriro irekiko berrabiarazten duzunean.}}</translation>
 <translation id="5749154344207139683">Lagundu Private hobetzen minutu bateko inkesta hau eginez.</translation>
 <translation id="79269250264141507">Helbide-barran edo bilaketa-koadroan idazten duzunean, Bravek zuk idatzitakoa zure lehenetsitako bilatzaileari bidaltzen dio iradokizun hoberenak lortzeko. Hau Pribatuan itzalita dago.</translation>
 <translation id="2589970573128789862">Brave Pribatua</translation>

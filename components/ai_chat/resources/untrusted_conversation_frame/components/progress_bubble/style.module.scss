@@ -11,6 +11,11 @@ $stickyMargin: var(--leo-spacing-m);
 
 .bubble {
   --bubble-content-color: var(--leo-color-systemfeedback-success-text);
+  --bubble-status-background: var(
+    --leo-color-systemfeedback-success-background
+  );
+  --bubble-status-border-color: transparent;
+  --bubble-status-icon-color: var(--leo-color-systemfeedback-success-icon);
   z-index: 99;
   position: sticky;
   margin-left: -10px;
@@ -43,16 +48,46 @@ $stickyMargin: var(--leo-spacing-m);
     cursor: pointer;
   }
 
+  &.isActive {
+    --bubble-status-background: var(--leo-color-container-background);
+    --bubble-status-border-color: var(--leo-color-divider-subtle);
+  }
+
   &.isInterrupted {
     --bubble-content-color: var(--leo-color-systemfeedback-error-text);
+    --bubble-status-background: var(
+      --leo-color-systemfeedback-error-background
+    );
+    --bubble-status-icon-color: var(--leo-color-systemfeedback-error-icon);
+  }
+
+  &.isAwaitingApproval {
+    --bubble-content-color: var(--leo-color-systemfeedback-warning-text);
+    // Figma uses solid Yellow/40 here; the systemfeedback warning background
+    // is a pale tint.
+    --bubble-status-background: var(--leo-color-yellow-40);
+    --bubble-status-icon-color: var(--leo-color-yellow-5);
   }
 }
 
+.status {
+  flex: none;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--leo-icon-s);
+  height: var(--leo-icon-s);
+  border: solid 1px var(--bubble-status-border-color);
+  border-radius: var(--leo-radius-full);
+  background: var(--bubble-status-background);
+}
+
 .icon {
-  --leo-progressring-size: var(--leo-icon-s);
+  --leo-progressring-size: var(--leo-icon-xs);
   --leo-progressring-color: #434fcf;
-  --leo-icon-size: var(--leo-icon-s);
-  --leo-icon-color: var(--bubble-content-color);
+  --leo-icon-size: var(--leo-icon-xs);
+  --leo-icon-color: var(--bubble-status-icon-color);
 }
 
 .description {

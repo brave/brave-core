@@ -77,6 +77,24 @@ public class BraveMainSettingsFragmentTest {
         DeveloperSettings.setIsEnabledForTests(true);
     }
 
+    @Test
+    @SmallTest
+    @EnableFeatures(BraveFeatureList.EMAIL_ALIASES)
+    public void testEmailAliasesPreferenceFollowsAutofill() {
+        // Enable the email aliases user preference so the preference is visible
+        ChromeSharedPreferences.getInstance().writeBoolean("brave.email_aliases.enabled", true);
+
+        startSettings();
+
+        Preference autofillPreference = mMainSettings.findPreference("autofill_and_passwords");
+        Preference emailAliasesPreference = mMainSettings.findPreference("email_aliases");
+
+        assertNotNull(autofillPreference);
+        assertNotNull(emailAliasesPreference);
+        assertTrue(emailAliasesPreference.isVisible());
+        assertEquals(autofillPreference.getOrder() + 1, emailAliasesPreference.getOrder());
+    }
+
     @After
     public void tearDown() {
         // Undo the per-test PolicyService injection and Origin-active cache so they don't leak
@@ -85,6 +103,7 @@ public class BraveMainSettingsFragmentTest {
         PolicyServiceFactory.setPolicyServiceForTest(null);
         ChromeSharedPreferences.getInstance()
                 .removeKey(BravePreferenceKeys.BRAVE_ORIGIN_CREDENTIAL_SUMMARY_CACHED);
+        ChromeSharedPreferences.getInstance().removeKey("brave.email_aliases.enabled");
     }
 
     private static final String[] sSortedPrefKeys = {
@@ -101,6 +120,7 @@ public class BraveMainSettingsFragmentTest {
         "brave_stats",
         "content_settings",
         "brave_downloads",
+        "brave_browser_lock",
         "closing_all_tabs_closes_brave",
         "default_browser",
         "display_section",
@@ -259,8 +279,8 @@ public class BraveMainSettingsFragmentTest {
         // settings screen in that case.
         int expectedCount =
                 ChromeFeatureList.isEnabled(BraveFeatureList.BRAVE_ANDROID_TAB_GROUPS_SETTINGS)
-                        ? 29
-                        : 30;
+                        ? 30
+                        : 31;
 
         assertEquals(
                 "Number of preferences has changed, please check and update preferenceCount"

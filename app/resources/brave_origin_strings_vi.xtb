@@ -20,7 +20,7 @@
 <translation id="8541922081612557424">Giới thiệu về Brave</translation>
 <translation id="987734326276404793">Nhận thông báo theo dõi giá từ Brave trên điện thoại</translation>
 <translation id="1203500561924088507">Cảm ơn bạn đã cài đặt. Bạn phải khởi động lại trình duyệt trước khi sử dụng <ph name="BUNDLE_NAME"/>.</translation>
-<translation id="1213674046343558619">Có một <ph name="IMPORTANT_UPDATE"/> đang chờ xử lý. Để đảm bảo an toàn cho hoạt động duyệt web của bạn, Brave sẽ cập nhật vào lần tới khi bạn không hoạt động trong <ph name="IDLE_DURATION"/>.</translation>
+<translation id="1208896746806402915">Biểu tượng mới, lối tắt không đổi: Nhấp vào biểu tượng này để đặt câu hỏi trong khi duyệt web bằng Tìm kiếm trong bảng điều khiển bên.</translation>
 <translation id="1232234696885483911">Khi bạn mở tính năng Tìm kiếm hình ảnh, thì tiêu đề, URL và nội dung của trang, bao gồm cả tệp PDF, sẽ được tự động gửi đến máy chủ. <ph name="LEARN_MORE"/></translation>
 <translation id="1934377710648094656">Khi đăng nhập, bạn có thể sử dụng mật khẩu và nhiều nội dung khác từ Tài khoản Brave của mình trong Brave. Để thay đổi chế độ cài đặt này, hãy chuyển đến phần "Tài khoản của bạn trong Brave".</translation>
 <translation id="583633806828413086">Hiện Gemini trong Brave trên thanh trình đơn của máy Mac</translation>
@@ -30,6 +30,7 @@
 <translation id="3256289531845594061">Khi đăng nhập vào các dịch vụ của Brave như Gmail hoặc YouTube bằng <ph name="USER_EMAIL"/>, bạn có thể tự động được đăng nhập vào Brave bằng cùng một tài khoản</translation>
 <translation id="8508169558526580571">Tải Brave về điện thoại</translation>
 <translation id="1290883685122687410">Lỗi thiết lập: <ph name="METAINSTALLER_EXIT_CODE"/>. <ph name="WINDOWS_ERROR"/></translation>
+<translation id="9058840494101020071">Nút "Tìm kiếm trong Brave" trên thanh công cụ vừa có biểu tượng mới. Hãy nhấp vào biểu tượng này để đặt câu hỏi trong khi duyệt web bằng Tìm kiếm trong Brave.</translation>
 <translation id="4798342026247191171">Thiết lập hồ sơ Brave mới</translation>
 <translation id="4291722755910963157">Dùng thử với Gemini trong Brave</translation>
 <translation id="878572309106296578">Brave cần có quyền truy cập Bluetooth để tìm 
@@ -50,11 +51,13 @@
 <translation id="721261350616678948">Đăng nhập vào Brave</translation>
 <translation id="1547469039832541117">Kết thúc tác vụ được làm nổi bật.</translation>
 <translation id="51545890371361355">Ghim Brave</translation>
+<translation id="1572572333538561328">Mở lại Chế độ AI của Tìm kiếm</translation>
 <translation id="6570689355868013775">Công cụ đảm bảo an toàn của Brave</translation>
 <translation id="1902837727299679178">Brave muốn xoá dữ liệu của bạn trong Trình quản lý mật khẩu. Nhập mật khẩu Windows của bạn để cho phép việc này.</translation>
 <translation id="1655849915812740665">Tận hưởng những tính năng tuyệt vời nhất của Brave nhờ ứng dụng Brave trên điện thoại</translation>
 <translation id="4449148723378534338">Xem các chế độ kiểm soát quan trọng đối với quyền riêng tư và tính bảo mật trong Brave</translation>
 <translation id="1640672724030957280">Đang tải xuống...</translation>
+<translation id="1648201623125974721">Biểu tượng mới, lối tắt không đổi: Nhấp vào biểu tượng này để đặt câu hỏi trong khi duyệt web bằng tính năng Thao tác theo ngữ cảnh.</translation>
 <translation id="1665602916345474427">Đã đăng nhập bằng tài khoản <ph name="USER_NAME"/>, <ph name="USER_EMAIL"/>, gói thành viên. Mở trình đơn tài khoản</translation>
 <translation id="509363484780540563">Bạn có thể sử dụng Brave mỗi khi bạn nhấp vào đường liên kết trong thư/tin nhắn, tài liệu và các ứng dụng khác. Brave cũng sẽ được ghim vào thanh tác vụ.</translation>
 <translation id="1709772298389099340">Cung cấp đặc quyền cấp cao cho <ph name="BROWSER_NAME"/>.</translation>
@@ -72,10 +75,13 @@
 <translation id="1838374766361614909">Xóa tìm kiếm</translation>
 <translation id="3541642064306182066">Để xoá dữ liệu duyệt web chỉ trên thiết bị này mà không xoá trong Tài khoản Brave, hãy <ph name="BEGIN_LINK"/>đăng xuất khỏi Brave<ph name="END_LINK"/>.</translation>
 <translation id="5679816001365584346">Tải Brave xuống điện thoại để mở hoặc tạo nhóm thẻ mới trong khi di chuyển.</translation>
+<translation id="1858576284142106424">Đóng Chế độ AI của Tìm kiếm</translation>
 <translation id="4559627161887338743">Bạn có thể quản lý các Tài khoản Brave đã đăng nhập của mình. Tài khoản Brave của bạn được sử dụng cho trình duyệt Brave, Cửa hàng Play, Gmail, v.v. Nếu bạn muốn thêm tài khoản cho người khác, chẳng hạn như thành viên gia đình, hãy thêm người dùng mới trên chiếc <ph name="DEVICE_TYPE"/> của bạn. <ph name="LINK_BEGIN"/>Tìm hiểu thêm<ph name="LINK_END"/></translation>
 <translation id="1862852878885210965">Tìm kiếm bằng tính năng Tìm kiếm hình ảnh</translation>
 <translation id="2963742289915075304"><ph name="EXISTING_USER"/> đã đăng nhập. Để tách biệt hoạt động duyệt web của bạn, hãy đăng nhập vào Brave bằng hồ sơ của riêng bạn qua địa chỉ <ph name="USER_EMAIL_ADDRESS"/>. Bạn cũng có thể sử dụng dấu trang và nhiều dữ liệu khác trên <ph name="DEVICE"/>.</translation>
+<translation id="1880495786739455486">Bạn có thể mở lại Tìm kiếm trong bảng điều khiển bên để đặt câu hỏi trong khi duyệt web</translation>
 <translation id="1880677175115548835">Chọn văn bản</translation>
+<translation id="188102464690227119">Nút "Tìm kiếm trong bảng điều khiển bên" trên thanh công cụ vừa có biểu tượng mới. Hãy nhấp vào biểu tượng này để đặt câu hỏi trong khi duyệt web bằng Tìm kiếm trong bảng điều khiển bên.</translation>
 <translation id="4528406859989804913">Bạn đang đăng nhập bằng tài khoản được quản lý và cấp cho quản trị viên của tài khoản quyền kiểm soát cấu hình Brave của bạn. Dữ liệu Brave của bạn, chẳng hạn như ứng dụng, dấu trang, lịch sử, mật khẩu và các cài đặt khác sẽ vĩnh viễn được liên kết với <ph name="USER_NAME"/>. Bạn có thể xóa dữ liệu này thông qua Trang tổng quan của tài khoản Brave nhưng không thể liên kết dữ liệu này với tài khoản khác. Bạn có thể tùy chọn tạo cấu hình mới để giữ cho dữ liệu Brave hiện có của bạn riêng biệt. <ph name="LEARN_MORE"/></translation>
 <translation id="2207454583030080759">Brave sẽ tiết kiệm pin bằng cách hạn chế hoạt động trong nền và hiệu ứng hình ảnh, chẳng hạn như hiệu ứng cuộn mượt mà và tốc độ khung hình của video. <ph name="BEGIN_LINK"/>Tìm hiểu thêm về Trình tiết kiệm pin<ph name="END_LINK"/></translation>
 <translation id="8643267611122541711">Dịch vụ Trình cập nhật Brave</translation>
@@ -111,7 +117,9 @@
 <translation id="8841019650931243995">Brave Origin – Đăng nhập vào mạng – <ph name="PAGE_TITLE"/></translation>
 <translation id="2190166659037789668">Lỗi khi kiểm tra bản cập nhật: <ph name="UPDATE_CHECK_ERROR"/>.</translation>
 <translation id="2058539073923004395">Xoá tài khoản khỏi Brave</translation>
+<translation id="2176281696309337819">Đóng Tìm kiếm trong Brave</translation>
 <translation id="4022045673362955204">Dùng ứng dụng Brave để mang theo các công cụ mua sắm tốt nhất mọi lúc, mọi nơi</translation>
+<translation id="2762169539198217373">Cô lập Brave khỏi các ứng dụng khác</translation>
 <translation id="5550942974310218641">An toàn hơn khi di chuyển nhờ tính năng Duyệt web an toàn có tăng cường bảo vệ trên Brave cho iOS</translation>
 <translation id="6677253423995557759">Đây là trang web nguy hiểm. Brave đã xoá quyền thông báo.</translation>
 <translation id="2236949375853147973">Hoạt động của tôi</translation>
@@ -122,6 +130,7 @@
 <translation id="8984404842684436004">{NUM_TABS,plural, =1{Brave đề xuất tạm dừng thẻ làm chậm trình duyệt của bạn}other{Brave đề xuất tạm dừng các thẻ làm chậm trình duyệt của bạn}}</translation>
 <translation id="2307973900865360088">Ghim vào thanh Dock</translation>
 <translation id="7810992039564280750">Kiểm tra đối chiếu các URL với danh sách trang web không an toàn được lưu trữ trong Brave. Nếu một trang web cố ăn cắp mật khẩu của bạn hoặc nếu bạn tải một tệp gây hại xuống, thì Brave cũng có thể gửi các URL đến tính năng Duyệt web an toàn, bao gồm cả các đoạn nội dung trên trang.</translation>
+<translation id="2350411688004301551">Chuyển sang Gemini Enterprise</translation>
 <translation id="2356070529366658676">Yêu cầu</translation>
 <translation id="2359808026110333948">Tiếp tục</translation>
 <translation id="6485997157403727556">Tiện ích "<ph name="EXTENSION_NAME"/>" muốn bạn đăng nhập vào Brave</translation>
@@ -140,6 +149,7 @@
 <translation id="6078442581074612226">Trong Brave</translation>
 <translation id="2485422356828889247">Gỡ cài đặt</translation>
 <translation id="2513154137948333830">Yêu cầu khởi động lại: <ph name="INSTALL_SUCCESS"/></translation>
+<translation id="251329670120169391">tổ chức của bạn</translation>
 <translation id="2542968102051442371">Chọn văn bản bằng tính năng Tìm kiếm hình ảnh</translation>
 <translation id="70183448213529602">Brave đang cố gắng thay thế các mật khẩu hiện tại. Nhập mật khẩu Windows của bạn để cho phép việc này.</translation>
 <translation id="7798069806040634998">Brave cần quyền truy cập vào bộ nhớ để tải tệp xuống</translation>
@@ -168,12 +178,14 @@
 <translation id="2799223571221894425">Chạy lại</translation>
 <translation id="5962774139606909656">Brave của bạn</translation>
 <translation id="2816462166102338036">Sử dụng tính năng Tìm kiếm hình ảnh để tìm kiếm video này</translation>
+<translation id="372311051619420953">Cảnh báo: Brave không thể ngăn các tiện ích ghi lại nhật ký duyệt web của bạn. Để tắt tiện ích này trong Chế độ biệt lập, hãy bỏ chọn mục này.</translation>
 <translation id="1992849613617207128">Khám phá sản phẩm bằng camera, theo dõi thông tin giảm giá và thực hiện nhiều việc khác mọi lúc, mọi nơi nhờ Brave trên iOS.</translation>
 <translation id="2841525013647267359">Dịch từ</translation>
 <translation id="2846251086934905009">Lỗi cài đặt: Chưa hoàn tất trình cài đặt. Hoạt động cài đặt đã bị huỷ.</translation>
 <translation id="777113543093865885">Xóa khỏi Brave...</translation>
 <translation id="5265419033369521352">Giúp bạn an toàn trên Brave và có thể dùng để cải thiện mức độ bảo mật cho bạn trong các ứng dụng khác của Brave sau khi đăng nhập</translation>
 <translation id="2885378588091291677">Trình quản lý tác vụ</translation>
+<translation id="2898830646167954300">Chuyển về trợ lý Gemini không được quản lý</translation>
 <translation id="2176825726964012531">Giới thiệu về &amp;Brave</translation>
 <translation id="2915996080311180594">Khởi động lại sau</translation>
 <translation id="2481553173340651149">Dữ liệu của bạn được mã hoá bằng cụm mật khẩu. Nhập cụm mật khẩu để sử dụng và lưu dữ liệu trên Brave vào Tài khoản Brave của bạn.</translation>
@@ -183,6 +195,7 @@
 <translation id="8208853227947884571">Brave đã được cập nhật</translation>
 <translation id="5122472867956731189">Nếu một trang web cố ăn cắp mật khẩu của bạn hoặc nếu bạn tải một tệp gây hại xuống, thì Brave cũng có thể gửi các URL đến tính năng Duyệt web an toàn, bao gồm cả các đoạn nội dung trên trang</translation>
 <translation id="3963199983793987097">Đăng nhập vào Brave để an toàn hơn trên mạng nhờ các lựa chọn của cha mẹ bạn</translation>
+<translation id="2899063771693709315">Bảo vệ bộ nhớ của Brave khỏi các ứng dụng khác trên máy tính của bạn.</translation>
 <translation id="3003694935412297923">Tất cả tác vụ</translation>
 <translation id="7611046016537686219">{count,plural, =1{Brave cần xác minh danh tính của bạn thì mới có thể lưu một số dữ liệu vào Tài khoản Brave và cho phép bạn sử dụng dữ liệu đó trên tất cả các thiết bị. Nếu bạn đăng xuất ngay, dữ liệu này (1 mục) sẽ bị xoá.}other{Brave cần xác minh danh tính của bạn thì mới có thể lưu một số dữ liệu vào Tài khoản Brave và cho phép bạn sử dụng dữ liệu đó trên tất cả các thiết bị. Nếu bạn đăng xuất ngay, dữ liệu này ({count}) sẽ bị xoá.}}</translation>
 <translation id="4202995875619419215">Mở <ph name="URL"/> trong một thẻ mới trên Brave.</translation>
@@ -211,6 +224,7 @@
 <translation id="5949068186379578553">Để chia sẻ màn hình, hãy cho phép Brave ghi màn hình trong phần Cài đặt hệ thống</translation>
 <translation id="4805806622840861220">Chạy lại Brave</translation>
 <translation id="3161522574479303604">Tất cả ngôn ngữ</translation>
+<translation id="3183555099201190073">Truy cập Tìm kiếm từ thẻ bất kỳ</translation>
 <translation id="1742948938503172561">Tùy chỉnh hồ sơ mới của bạn trên Brave</translation>
 <translation id="2430807206104224491">Bạn có thể tiếp tục trò chuyện với Chế độ AI mà không cần chuyển đổi giữa các thẻ. Để bắt đầu, hãy đăng nhập vào Brave. Bạn cũng có thể sử dụng mật khẩu và nhiều dữ liệu khác trên mọi thiết bị của mình.</translation>
 <translation id="4805865169608137960">Để xoá Tài khoản Brave của bạn khỏi Brave, hãy vào trang Cài đặt rồi đăng xuất khỏi Brave</translation>
@@ -220,10 +234,10 @@
 <ph name="USER_DATA_DIRECTORY"/></translation>
 <translation id="8414435293910785169">Mang theo các công cụ AI của Brave mà bạn yêu thích mọi lúc, mọi nơi nhờ Brave trên iOS.</translation>
 <translation id="7474458067542595245">Để sử dụng tiện ích và nhiều dữ liệu khác trên <ph name="DEVICE"/>, hãy đăng nhập vào Brave</translation>
+<translation id="5580012425135841547">{COUNT,plural, =1{Đã có bản cập nhật Brave mới và bản cập nhật này sẽ áp dụng ngay khi bạn chạy lại Brave. Cửa sổ biệt lập của bạn sẽ không mở lại.}other{Đã có bản cập nhật Brave mới và bản cập nhật này sẽ áp dụng ngay khi bạn chạy lại Brave. # cửa sổ biệt lập của bạn sẽ không mở lại.}}</translation>
 <translation id="3286538390144397061">Khởi động lại Ngay bây giờ</translation>
 <translation id="2339258256897053758">Khóa API của Brave bị thiếu. Một số chức năng của Brave sẽ bị tắt.</translation>
 <translation id="8926637909431618259">Tiếp tục chạy các ứng dụng dưới nền khi Brave bị đóng</translation>
-<translation id="8245661393996028021">Brave sẽ cập nhật khi bạn rời đi</translation>
 <translation id="518125528057094977">Brave sẽ cảnh báo bạn trước khi tải trang web bằng kết nối không an toàn</translation>
 <translation id="8652321858775514885">Khi đóng tất cả các cửa sổ Brave, bạn sẽ bị đăng xuất khỏi hầu hết các trang web, ngoại trừ Tài khoản Brave nếu bạn đã đăng nhập vào Brave. Để cho phép trang web ghi nhớ bạn, hãy <ph name="SETTINGS_LINK"/>.</translation>
 <translation id="3352986031709923790">góc trên cùng bên phải của khu vực tìm kiếm: <ph name="RIGHT"/>% từ bên phải sang, <ph name="TOP"/>% từ trên cùng xuống</translation>
@@ -232,7 +246,6 @@
 <translation id="2645435784669275700">ChromeOS</translation>
 <translation id="2297290224191497273">Chuyển sang hồ sơ hiện có trên Brave?</translation>
 <translation id="3412460710772753638">Trong Trình quản lý mật khẩu trên thiết bị này</translation>
-<translation id="172368702860945706">Brave cần cập nhật</translation>
 <translation id="5079573433701109938">Để sử dụng dấu trang và nhiều dữ liệu khác trên <ph name="DEVICE"/>, hãy đăng nhập vào Brave</translation>
 <translation id="3438772217992559640">Tìm kiếm thẻ này bằng tính năng Tìm kiếm hình ảnh</translation>
 <translation id="2491221873705777076">Mở rộng phạm vi của tính năng Duyệt web an toàn có tăng cường bảo vệ với Brave trên điện thoại</translation>
@@ -245,15 +258,16 @@
 <translation id="7624624622436403494">Mã QR để tải trình duyệt Brave xuống thiết bị di động</translation>
 <translation id="8478154085901340543">Lời nhắc: Các tính năng an toàn tốt nhất của Brave ngay trên điện thoại của bạn</translation>
 <translation id="8981774130895723211">Để chia sẻ màn hình, hãy cho phép Brave ghi màn hình trong phần Cài đặt hệ thống.</translation>
-<translation id="2981961446160697133">Chế độ bảo vệ nâng cao sẽ tắt tính năng tối ưu hoá JavaScript đối với những trang web mà Brave không nhận ra</translation>
 <translation id="3597003331831379823">Không thể chạy quy trình thiết lập bằng đặc quyền cấp cao. <ph name="METAINSTALLER_ERROR"/></translation>
 <translation id="4167284810587724062">Đăng nhập vào Brave</translation>
+<translation id="36205707939705218"><ph name="USER_NAME"/>, <ph name="EMAIL"/>. Gói thành viên.</translation>
 <translation id="3066805437003400520">Dữ liệu duyệt web của người này sẽ bị xóa khỏi thiết bị này. Để khôi phục dữ liệu, hãy đăng nhập vào Brave bằng <ph name="USER_EMAIL"/>.</translation>
 <translation id="3667616615096815454">Không thể cài đặt, máy chủ không xác định được ứng dụng.</translation>
 <translation id="1128485277465085828">Sử dụng <ph name="BEGIN_LINK"/>cụm mật khẩu của riêng bạn<ph name="END_LINK"/> để mã hoá tất cả dữ liệu Brave trong Tài khoản Brave Các địa chỉ và phương thức thanh toán từ Google Pay sẽ không được mã hoá. Nhật ký duyệt web trên Brave sẽ không đồng bộ hoá.</translation>
 <translation id="1807774211756215222">Mở đường liên kết trong thẻ mới của Brave</translation>
 <translation id="387105482057676379">Liên kết Brave và các dịch vụ khác của Brave cho mục đích cá nhân hoá và các mục đích khác</translation>
 <translation id="3729187154190517324">Mở rộng phạm vi tìm kiếm bằng cách thêm nhiều thẻ, tệp và công cụ bằng nút "Thêm một thẻ và các nội dung khác".</translation>
+<translation id="3751920144677881410">Từ nút "Bảng điều khiển bên của Tìm kiếm" trên thanh công cụ, bạn có thể mở lại bảng điều khiển bên của Tìm kiếm để đặt câu hỏi trong khi duyệt web</translation>
 <translation id="3867175562099983425">Quản lý hồ sơ trên Brave</translation>
 <translation id="308146532933302843">Tìm hiểu lý do Brave chặn một số nội dung tải xuống</translation>
 <translation id="2189149060536531804">Brave sẽ thông báo cho bạn nếu có vấn đề cần bạn xem xét</translation>
@@ -265,11 +279,13 @@
           **Đề xuất câu hỏi:** Tạo một danh sách có dấu đầu dòng gồm 3 đến 5 câu hỏi gợi mở mà người dùng có thể đặt ra để hiểu rõ hơn về ảnh chụp màn hình này. Danh sách này phải có ít nhất một câu hỏi cụ thể về một đối tượng trực quan trong ảnh và thiết kế hoặc vị trí của đối tượng đó.</translation>
 <translation id="6899774208752247219"><ph name="PAGE_TITLE"/> - Brave Origin</translation>
 <translation id="2715414892112164725">Để sử dụng dấu trang và nhiều dữ liệu khác trên mọi thiết bị của bạn, hãy đăng nhập vào Brave</translation>
+<translation id="6824107100463167457">{COUNT,plural, =1{Quản trị viên yêu cầu bạn chạy lại Brave để áp dụng bản cập nhật này. Cửa sổ biệt lập của bạn sẽ không mở lại.}other{Quản trị viên yêu cầu bạn chạy lại Brave để áp dụng bản cập nhật này. # cửa sổ biệt lập của bạn sẽ không mở lại.}}</translation>
 <translation id="3885770153807205175">Bộ chọn ngôn ngữ</translation>
 <translation id="6315734375101223238">Tùy chỉnh và kiểm soát Brave. Bạn cần lưu ý - nhấp để xem thông tin chi tiết.</translation>
 <translation id="7130675370997202556">Nhấp vào tên của bạn để mở Brave và bắt đầu duyệt web.</translation>
 <translation id="3892148308691398805">Sao chép văn bản</translation>
 <translation id="4920958997042285125"><ph name="EXISTING_USER"/> đã đăng nhập vào hồ sơ này trên Brave. Để tách biệt hoạt động duyệt web của bạn, Brave có thể tạo hồ sơ riêng cho bạn.</translation>
+<translation id="3909954316701345612">Biểu tượng mới, lối tắt không đổi: Nhấp vào biểu tượng này để đặt câu hỏi trong khi duyệt web bằng bảng điều khiển Tìm kiếm.</translation>
 <translation id="3941890832296813527">Lỗi cài đặt: Tên tệp của trình cài đặt không hợp lệ hoặc không được hỗ trợ.</translation>
 <translation id="8090497651549769448">Brave đang cố gắng sao chép mật khẩu. Hãy nhập mật khẩu Windows của bạn để cho phép việc này.</translation>
 <translation id="794644331787250140">Để sử dụng thông tin đã lưu và nhiều dữ liệu khác trên mọi thiết bị của bạn, hãy đăng nhập vào Brave</translation>
@@ -280,7 +296,7 @@
 <translation id="1486377520191913768">Khi bạn nhập vào thanh địa chỉ hoặc hộp tìm kiếm, Brave sẽ gửi nội dung bạn nhập đến công cụ tìm kiếm, AI và công cụ hỗ trợ của tổ chức bạn để đưa ra đề xuất.</translation>
 <translation id="1311808042904310985">Giới thiệu về &amp;Brave for Testing</translation>
 <translation id="1152920704813762236">Giới thiệu về ChromeOS</translation>
-<translation id="8282895427217902177">Khi bạn truy cập vào một trang web, Brave sẽ gửi một phần URL đã làm rối mã nguồn cho tính năng <ph name="BEGIN_LINK"/>Duyệt web An toàn của Brave<ph name="END_LINK"/> thông qua một máy chủ đảm bảo quyền riêng tư giúp ẩn địa chỉ IP của bạn. Nếu một trang web có hành vi đáng ngờ, Brave cũng sẽ gửi URL đầy đủ và các đoạn nội dung trên trang cho Brave.</translation>
+<translation id="399788104667917863">Ghim vào thanh công cụ</translation>
 <translation id="4016217212818346953">Giữ an toàn với Trình quản lý mật khẩu</translation>
 <translation id="3703994572283698466">ChromeOS có thể hoạt động được là nhờ <ph name="BEGIN_LINK_CROS_OSS"/>phần mềm nguồn mở<ph name="END_LINK_CROS_OSS"/> bổ sung, tương tự như <ph name="BEGIN_LINK_LINUX_OSS"/>môi trường phát triển Linux<ph name="END_LINK_LINUX_OSS"/>.</translation>
 <translation id="4022972681110646219">Dịch màn hình</translation>
@@ -289,11 +305,13 @@
 <translation id="6056473803837713617">Giúp cải thiện Brave bằng cách báo cáo <ph name="BEGIN_LINK"/>cài đặt hiện tại<ph name="END_LINK"/></translation>
 <translation id="4050175100176540509">Cải thiện bảo mật quan trọng và tính năng mới có trong phiên bản mới nhất.</translation>
 <translation id="4055805654398742145">Trình quản lý mật khẩu</translation>
+<translation id="4062925381179797083">Nút "Bảng điều khiển Tìm kiếm" trên thanh công cụ vừa có biểu tượng mới. Hãy nhấp vào biểu tượng này để đặt câu hỏi trong khi duyệt web bằng bảng điều khiển Tìm kiếm.</translation>
 <translation id="6217792792122501564">{COUNT,plural, =1{Tổ chức sẽ tự động đóng Brave sau 1 phút bạn không dùng đến. Dữ liệu duyệt web sẽ bị xoá. Dữ liệu này có thể bao gồm nhật ký, nội dung tự động điền và tệp đã tải xuống.}other{Tổ chức sẽ tự động đóng Brave sau # phút bạn không dùng đến. Dữ liệu duyệt web sẽ bị xoá. Dữ liệu này có thể bao gồm nhật ký, nội dung tự động điền và tệp đã tải xuống.}}</translation>
 <translation id="5794951150713244901">Chuyển đến trang Giới thiệu về Brave</translation>
 <translation id="10925962326134232">Tuỳ chỉnh Brave để mang lại giao diện mới cho trình duyệt</translation>
 <translation id="6596295505984504022">Tuỳ chỉnh Brave</translation>
 <translation id="4148957013307229264">Đang cài đặt...</translation>
+<translation id="5632953719793114085">Cập nhật Brave để đảm bảo an toàn</translation>
 <translation id="5011704081781303429"><ph name="PAGE_TITLE"/> – Đăng nhập vào mạng – Brave Origin</translation>
 <translation id="305023898453185745"><ph name="EXISTING_USER"/> đã đăng nhập. Để tách biệt hoạt động duyệt web của bạn, hãy đăng nhập vào Brave bằng hồ sơ của riêng bạn qua địa chỉ <ph name="USER_EMAIL_ADDRESS"/>. Bạn cũng có thể sử dụng danh sách đọc và nhiều nội dung khác trên mọi thiết bị của mình.</translation>
 <translation id="2871190378186459992">Khám phá các ứng dụng, trò chơi, tiện ích và chủ đề tuyệt vời cho Brave.</translation>
@@ -302,9 +320,11 @@
 <translation id="4222932583846282852">Đang hủy...</translation>
 <translation id="4224210481850767180">Quá trình cài đặt đã bị huỷ.</translation>
 <translation id="1853997773668795891">Bạn muốn liên kết dữ liệu Brave của bạn với tài khoản này?</translation>
+<translation id="4250620086255466556">Bảng điều khiển Tìm kiếm</translation>
 <translation id="4732930052828648898">Cảnh báo cho bạn về các trang web nguy hiểm, kể cả trang web mà Brave chưa từng biết, bằng cách phân tích nhiều dữ liệu trên các trang web hơn so với chế độ bảo vệ tiêu chuẩn. Bạn có thể chọn bỏ qua cảnh báo của Brave.</translation>
 <translation id="2201661640076600072">Đăng xuất khỏi Brave</translation>
 <translation id="3262506503470845422">Nhận trợ giúp về Brave</translation>
+<translation id="4275788652681621337">Đóng bảng điều khiển bên</translation>
 <translation id="4281844954008187215">Điều khoản dịch vụ</translation>
 <translation id="7691786510374174420">Không thể cài đặt do lỗi chưa xác định. Nếu Brave hiện đang chạy, hãy đóng Brave và thử lại.</translation>
 <translation id="6368144843345980623">Xuất mật khẩu từ Brave</translation>
@@ -336,6 +356,7 @@
 <translation id="4594305310729380060">Vào Trình quản lý mật khẩu trên thiết bị này</translation>
 <translation id="7776200949522126045">Ứng dụng Brave Origin</translation>
 <translation id="4598116752460667024">Tìm quy trình bất kỳ trong danh sách.</translation>
+<translation id="4602691126289526388">Dễ dàng đặt câu hỏi trong khi duyệt web bằng Tìm kiếm</translation>
 <translation id="4970880042055371251">Phiên bản ChromeOS</translation>
 <translation id="2182657378556811785">Gần được cập nhật! Hãy khởi chạy lại Brave để hoàn tất cập nhật.</translation>
 <translation id="6311668361877328515">Tăng tốc độ tải trang web bằng công cụ V8 của Brave nhưng làm giảm khả năng chống lại các cuộc tấn công của Brave</translation>
@@ -355,6 +376,7 @@
 <translation id="844451748565342664">Nếu Gemini trong Brave đang mở, thì bảng điều khiển bên sẽ vẫn mở khi bạn tạo thẻ mới</translation>
 <translation id="215320507915280336">Dịch vụ này sử dụng cùng một trình kiểm tra chính tả dùng trong Brave Tìm kiếm. Thông tin bạn nhập vào trình duyệt sẽ được gửi tới Brave. Bạn luôn có thể thay đổi hành động này trong phần cài đặt.</translation>
 <translation id="2899369907387169108">Dùng Brave mà không cần tài khoản</translation>
+<translation id="4839733921943823254">Ghim lối tắt</translation>
 <translation id="1833893255023048385">Quy tắc kết nối để Brave Origin cho phép lưu lượng truy cập mDNS.</translation>
 <translation id="711601904575862069">Chạy lại để cập nhật &amp;Brave</translation>
 <translation id="4918086044614829423">Chấp nhận</translation>
@@ -369,6 +391,7 @@
 <translation id="504699503110800016">Mở trình đơn mục bổ sung</translation>
 <translation id="4877750182157975795">Truy cập vào tất cả tính năng của Brave mà bạn yêu thích nhờ Brave trên <ph name="DEVICE_TYPE"/></translation>
 <translation id="1204184037023366446">Brave cần có quyền theo dõi cử chỉ tay của bạn</translation>
+<translation id="4701039087188216885">Bạn có thể chuyển sang trợ lý Gemini ban đầu được liên kết với Tài khoản Brave của bạn và không do <ph name="DOMAIN"/> quản lý. Câu trả lời sẽ không còn dựa trên các tệp hoặc dịch vụ do <ph name="DOMAIN"/> quản lý và nhật ký trò chuyện của bạn sẽ không được chuyển sang tài khoản mới. Tính năng này có thể không phù hợp để dùng cho công việc. Bạn cần chạy lại Brave để chuyển đổi.</translation>
 <translation id="5406591571925937375">Gần đây bạn không truy cập trang web này. Brave đã xoá <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/>, <ph name="PERMISSION_3"/>.</translation>
 <translation id="3576895950897485019">Đăng nhập vào Brave</translation>
 <translation id="5174969993834422967">Bạn thường chặn các thông báo. Để trang web này có thể gửi thông báo cho bạn, hãy nhấp vào biểu tượng thông báo ở góc bên phải của thanh vị trí.</translation>
@@ -377,9 +400,11 @@
 <translation id="758175943316138760">Tiếp tục ngay tại nơi bạn đã dừng lại với Brave trên iOS.</translation>
 <translation id="6234515504547364178">Đăng xuất khỏi Brave</translation>
 <translation id="5234764350956374838">Đóng</translation>
+<translation id="6447244728789517423">Bạn có thể mở lại Tìm kiếm trong Brave để đặt câu hỏi trong khi duyệt web</translation>
+<translation id="5251599664870628153">Nút "Bảng điều khiển bên của Tìm kiếm" trên thanh công cụ vừa có biểu tượng mới. Hãy nhấp vào biểu tượng này để đặt câu hỏi trong khi duyệt web bằng bảng điều khiển bên của Tìm kiếm.</translation>
+<translation id="5254294706894496832">Bạn có thể ghim bảng điều khiển Tìm kiếm để đặt câu hỏi trong khi duyệt web</translation>
 <translation id="7690383309583926074">Tải ứng dụng Brave để lưu mật khẩu mọi lúc, mọi nơi</translation>
 <translation id="8586264863973514035">Để áp dụng các mục thay đổi của bạn, hãy chạy lại Brave</translation>
-<translation id="8127050479140582768">Để gửi thẻ này tới một thiết bị khác, hãy đăng nhập vào Brave trên cả hai thiết bị</translation>
 <translation id="5286907366254680517">Đã phát hiện</translation>
 <translation id="7264453786974905915">Tải ứng dụng Brave</translation>
 <translation id="7230006500876504868">Tìm kiếm bằng Brave</translation>
@@ -411,6 +436,7 @@
 <translation id="5524890928877629608">góc trên cùng bên trái của khu vực tìm kiếm: <ph name="LEFT"/>% từ bên trái sang, <ph name="TOP"/>% từ trên cùng xuống</translation>
 <translation id="232381795826373334">Mở tệp PDF trong Brave</translation>
 <translation id="5536164441519929134">Hỏi<ph name="LINE_BREAK"/>về thẻ này</translation>
+<translation id="1560453867484809413">Đã ghim Tìm kiếm trong Brave vào thanh công cụ!</translation>
 <translation id="3940190010522469883">Để đảm bảo an toàn, Brave sẽ tắt tính năng tối ưu hoá JavaScript khi bạn truy cập vào một trang web lần đầu tiên.
 
 Nếu trang này không hoạt động như mong đợi, hãy thử cho phép tính năng tối ưu hoá.</translation>
@@ -418,15 +444,19 @@ Nếu trang này không hoạt động như mong đợi, hãy thử cho phép t�
 <translation id="2938507901464407819"><ph name="EXISTING_USER"/> đã đăng nhập. Để tách biệt hoạt động duyệt web của bạn, hãy đăng nhập vào Brave bằng hồ sơ của riêng bạn qua địa chỉ <ph name="USER_EMAIL_ADDRESS"/>. Bạn cũng sẽ nhận được thông tin đã lưu và nhiều dữ liệu khác trên <ph name="DEVICE"/>.</translation>
 <translation id="5579324208890605088">Lỗi khi khởi động: vui lòng chạy trình cài đặt với tư cách người dùng thông thường, không phải quản trị viên.</translation>
 <translation id="3588973534877826647">Sử dụng Brave theo mặc định và ghim Brave</translation>
+<translation id="3206111743734217439">{COUNT,plural, =1{Quản trị viên yêu cầu bạn chạy lại Brave để áp dụng bản cập nhật. Cửa sổ biệt lập của bạn sẽ không mở lại.}other{Quản trị viên yêu cầu bạn chạy lại Brave để áp dụng bản cập nhật. # cửa sổ biệt lập của bạn sẽ không mở lại.}}</translation>
 <translation id="5596627076506792578">Tuỳ chọn khác</translation>
 <translation id="5605834417512968703">Chọn nội dung bạn muốn tìm bằng tính năng Tìm kiếm hình ảnh hoặc nhấn phím Escape để thoát khỏi chế độ Tìm kiếm hình ảnh</translation>
+<translation id="1358293207214046774">Đã có <ph name="IMPORTANT_UPDATE"/>. Bạn có thể chạy lại ngay hoặc thiết lập để Brave cập nhật vào lần tới khi màn hình vẫn bật và không được sử dụng trong <ph name="IDLE_DURATION"/>.</translation>
 <translation id="5618818588972826921">Chọn văn bản hoặc hình ảnh bất kỳ mà bạn muốn tìm kiếm bằng tính năng Tìm kiếm hình ảnh hoặc nhấn phím Escape để thoát khỏi chế độ Tìm kiếm hình ảnh</translation>
 <translation id="1026406809507858026">{0,plural, =0{Đã có bản cập nhật Brave}=1{Đã có bản cập nhật Brave}other{Đã có bản cập nhật Brave từ # ngày trước}}</translation>
 <translation id="1023472437588692618">Luôn xoá dữ liệu trang web khỏi thiết bị của bạn khi bạn đóng Brave</translation>
 <translation id="5646769069113654257">Vui lòng khởi động lại Brave ngay bây giờ</translation>
+<translation id="5136537496897792028">Để nhận các bản cập nhật Brave sau này, bạn cần có Windows 10 phiên bản 1809 trở lên. Máy tính này đang sử dụng một phiên bản Windows 10 cũ.</translation>
 <translation id="3117204675033805491">Brave LLC</translation>
 <translation id="2335583906071111058">Hiển thị Brave bằng ngôn ngữ này</translation>
 <translation id="569897634095159764">Không thể kết nối với Internet. Máy chủ proxy yêu cầu xác thực.</translation>
+<translation id="5762954990778294910">Từ nút "Bảng điều khiển Tìm kiếm" trên thanh công cụ, bạn có thể mở lại bảng điều khiển Tìm kiếm để đặt câu hỏi trong khi duyệt web</translation>
 <translation id="1834213228893578875">Brave giải phóng bộ nhớ khỏi các thẻ không hoạt động. Nhờ đó, các thẻ đang hoạt động và ứng dụng khác sẽ được sử dụng nhiều tài nguyên máy tính hơn, còn Brave thì hoạt động nhanh chóng. Các thẻ không hoạt động sẽ tự động hoạt động trở lại khi bạn quay lại các thẻ đó. <ph name="BEGIN_LINK"/>Tìm hiểu thêm về Trình tiết kiệm bộ nhớ<ph name="END_LINK"/></translation>
 <translation id="899523323751802352">Nếu bạn quên cụm mật khẩu hoặc muốn thay đổi chế độ cài đặt này, hãy <ph name="SETTINGS_LINK"/> dữ liệu Brave trong tài khoản của bạn</translation>
 <translation id="82926023981336111">Tuỳ chỉnh và kiểm soát Brave. Đặt Brave làm trình duyệt mặc định.</translation>
@@ -435,23 +465,26 @@ Nếu trang này không hoạt động như mong đợi, hãy thử cho phép t�
 <translation id="95980832839683236">Tăng tốc độ tải trang web bằng công cụ V8 của Brave nhưng làm giảm khả năng chống lại các cuộc tấn công của Brave. Chế độ cài đặt này đang tắt.</translation>
 <translation id="1224606669200461217">Để sử dụng và lưu dữ liệu Brave trong Tài khoản Brave, hãy cập nhật Brave</translation>
 <translation id="5824893331272123205">Không tải được bảng điều khiển này, hãy thử lại</translation>
+<translation id="696904231778323756">Mở Tìm kiếm trong Brave</translation>
+<translation id="5840880340010374616">Đóng bảng điều khiển Tìm kiếm</translation>
 <translation id="4467664627714200493">Chào mừng bạn đến với Brave Origin</translation>
-<translation id="4026807082142463673">Bật các tính năng bổ sung để sử dụng các biện pháp bảo vệ mạnh nhất của Brave</translation>
+<translation id="5862977913729030139">Chế độ AI của Tìm kiếm</translation>
 <translation id="5871205389137001634">Nhấp để thoát khỏi chế độ Tìm kiếm hình ảnh</translation>
 <translation id="8054200348483755053">Brave nhận thấy rằng các mục này chứa phần mềm độc hại:</translation>
 <translation id="3955583201925082436">Brave thường xuyên kiểm tra để đảm bảo trình duyệt của bạn có các chế độ cài đặt an toàn nhất. Chúng tôi sẽ thông báo cho bạn biết nếu có nội dung nào cần bạn xem xét.</translation>
 <translation id="5895138241574237353">Khởi động lại</translation>
 <translation id="5095041423280144434">Gemini Enterprise trong Brave</translation>
+<translation id="240347841419137708">Để hỗ trợ các tính năng như phát hiện lừa đảo, Brave có thể sử dụng các mô hình AI chạy trực tiếp trên thiết bị của bạn. Khi bạn tắt chế độ này, các tính năng này có thể không hoạt động. <ph name="BEGIN_LINK"/>Tìm hiểu thêm về AI trên thiết bị<ph name="END_LINK"/></translation>
 <translation id="5903106910045431592"><ph name="PAGE_TITLE"/> – Đăng nhập vào mạng</translation>
 <translation id="5924017743176219022">Đang kết nối Internet...</translation>
 <translation id="5941711191222866238">Thu nhỏ</translation>
 <translation id="5768962901674164501">Để sử dụng dấu trang này và các dữ liệu khác trên mọi thiết bị của bạn, hãy đăng nhập vào Brave</translation>
 <translation id="5101892358689285100">Biến Brave thành trình duyệt của riêng bạn</translation>
 <translation id="5960071705175224773">Một ứng dụng lạ đã thay đổi chế độ cài đặt của bạn</translation>
-<translation id="5977420883993828287">Đã ghim! Bạn có thể sử dụng lại tính năng Tác vụ theo bối cảnh trên thanh công cụ</translation>
 <translation id="4357808717322635817">{COUNT,plural, =1{Tổ chức sẽ tự động đóng Brave sau 1 phút bạn không dùng đến.}other{Tổ chức sẽ tự động đóng Brave sau # phút bạn không dùng đến.}}</translation>
 <translation id="3598551856834560515">Cập nhật Brave để bắt đầu đồng bộ hóa</translation>
 <translation id="5990360079535151574">Từ nút "Thao tác theo ngữ cảnh" trên thanh công cụ, bạn có thể mở lại Thao tác theo ngữ cảnh để đặt câu hỏi trong khi duyệt web</translation>
+<translation id="5996342273201332056">Bạn có thể ghim bảng điều khiển bên của Tìm kiếm để đặt câu hỏi trong khi duyệt web</translation>
 <translation id="6003112304606738118">Đang tải xuống... Còn <ph name="HOURS"/> giờ.</translation>
 <translation id="6009821354356307391">Đặt câu hỏi nối tiếp</translation>
 <translation id="6040143037577758943">Đóng</translation>
@@ -460,9 +493,12 @@ Nếu trang này không hoạt động như mong đợi, hãy thử cho phép t�
 <translation id="9071554113102421877">&amp;Mở trong Brave</translation>
 <translation id="6069027071882229820">Sao chép dưới dạng hình ảnh</translation>
 <translation id="7861579472672677409"><ph name="EXTENSION_NAME"/> đã được thêm vào Brave</translation>
+<translation id="3284622809990846330">Từ nút "Tìm kiếm trong Brave" trên thanh công cụ, bạn có thể mở lại Tìm kiếm trong Brave để đặt câu hỏi trong khi duyệt web</translation>
+<translation id="6090632163254655665">Mở lại bảng điều khiển bên của Tìm kiếm</translation>
 <translation id="5849446944780602366">Tùy chỉnh và kiểm soát Brave. Đã có bản cập nhật.</translation>
 <translation id="5711722515923392428">Bật • Brave không thể xác minh nguồn gốc của tiện ích này</translation>
 <translation id="6355366566986893068">Tài khoản của bạn trong Brave</translation>
+<translation id="6114975763361458436">Đóng tính năng Tìm kiếm trong bảng điều khiển bên</translation>
 <translation id="7433698744896946664">Cho phép tiện ích hiện các yêu cầu truy cập trong thanh công cụ của Brave</translation>
 <translation id="4168372721886011198"><ph name="FILE_NAME"/> nguy hiểm, do đó Brave đã chặn tệp.</translation>
 <translation id="991182453936521413">Brave sắp đóng và xoá dữ liệu</translation>
@@ -471,11 +507,14 @@ Nếu trang này không hoạt động như mong đợi, hãy thử cho phép t�
 <translation id="6165508094623778733">Tìm hiểu thêm</translation>
 <translation id="5739368447874065758">Xoá dữ liệu Brave trong tài khoản của bạn</translation>
 <translation id="6685697979743742605">Tệp này có thể nguy hiểm<ph name="LINE_BREAK"/>Brave có thể giúp bạn kiểm tra nội dung tải xuống này nếu bạn cung cấp mật khẩu. Thông tin về tệp sẽ được gửi tới dịch vụ Duyệt web An toàn của Brave nhưng nội dung tệp và mật khẩu vẫn nằm trên thiết bị của bạn.</translation>
+<translation id="644418935605751729">Tìm trong Brave</translation>
 <translation id="6182736845697986886">Không cài đặt được do lỗi nội bộ của máy chủ cập nhật.</translation>
 <translation id="4368341489795135329">Đảm bảo bạn đã đăng nhập vào Brave trên <ph name="TARGET_DEVICE_NAME"/> của mình rồi thử gửi lại.</translation>
 <translation id="3044046743226566469">Tìm kiếm và đặt câu hỏi ở bất cứ đâu, ngay cả khi Brave đang ở trạng thái thu nhỏ. Cho phép Brave chạy ở chế độ nền.</translation>
+<translation id="6210269448287455102">Mở lại tính năng Tìm kiếm trong bảng điều khiển bên</translation>
 <translation id="8320964054148936490">Máy tính này đã có phiên bản Brave mới hơn. Nếu phần mềm không hoạt động, hãy gỡ cài đặt Brave và thử lại.</translation>
 <translation id="3574823187131579180">{0,plural, =0{Brave sẽ khởi động lại ngay bây giờ}=1{Brave sẽ khởi động lại sau 1 giây}other{Brave sẽ khởi động lại sau # giây}}</translation>
+<translation id="3425252093212812635">Brave sẽ cập nhật khi bạn không sử dụng màn hình</translation>
 <translation id="5980269616827212166">Brave cần có quyền truy cập vào bộ nhớ để tải tệp xuống</translation>
 <translation id="7651600795135059130">Kiểm tra đối chiếu các URL với danh sách trang web không an toàn được lưu trữ trong Brave</translation>
 <translation id="5019879183386042809">Đặt Brave làm trình duyệt mặc định</translation>
@@ -501,7 +540,9 @@ Nếu trang này không hoạt động như mong đợi, hãy thử cho phép t�
 <translation id="5880764554173582719">Brave Origin là trình duyệt web chạy các trang web và ứng dụng với tốc độ cực nhanh. Đây là một trình duyệt web nhanh, ổn định và dễ sử dụng. Duyệt web trở nên an toàn hơn với tính năng bảo vệ chống lại phần mềm độc hại và lừa đảo được tích hợp sẵn vào Brave Origin.</translation>
 <translation id="4091049150278654573">Xác minh danh tính của bạn để đảm bảo bạn luôn sử dụng và lưu dữ liệu Brave trong Tài khoản Brave</translation>
 <translation id="2532326772258858491">Brave sẽ hoạt động nhanh hơn và các tính năng sử dụng JavaScript sẽ hoạt động như dự kiến</translation>
+<translation id="6434631832954028336">Mở lại bảng điều khiển Tìm kiếm</translation>
 <translation id="6436260184216827876">Không dùng được tính năng Tìm kiếm hình ảnh. Hãy thử lại sau.</translation>
+<translation id="9035655917336817352">Biểu tượng mới, lối tắt không đổi: Nhấp vào biểu tượng này để đặt câu hỏi trong khi duyệt web bằng Tìm kiếm trong Brave.</translation>
 <translation id="2139300032719313227">Khởi động lại ChromeOS</translation>
 <translation id="638302211119176182">Brave tải trước thêm nhiều trang mà bạn có thể sẽ truy cập để những trang đó tải nhanh hơn khi bạn truy cập</translation>
 <translation id="7167975344637731051">Tải Brave xuống điện thoại để theo dõi giá và nhận thông báo khi có chương trình giảm giá trên bất cứ trang web nào</translation>
@@ -513,6 +554,7 @@ Nếu trang này không hoạt động như mong đợi, hãy thử cho phép t�
 <translation id="648319183876919572">Tính năng Duyệt web an toàn có tăng cường bảo vệ hoạt động hiệu quả hơn để bảo vệ bạn khỏi các tệp đã tải xuống và trang web nguy hiểm</translation>
 <translation id="5590013613412457132">Gỡ cài đặt Brave</translation>
 <translation id="7185585387858242335">Phím tắt mở ra trong Brave</translation>
+<translation id="6534946732446042463">Bạn có thể mở lại bảng điều khiển bên của Tìm kiếm để đặt câu hỏi trong khi duyệt web</translation>
 <translation id="3617744907966785605">Tổ chức của bạn sẽ đóng Brave khi Brave không được dùng đến trong <ph name="TIMEOUT_DURATION"/>. Dữ liệu duyệt web đã bị xoá. Dữ liệu này có thể bao gồm nhật ký, nội dung tự động điền và tệp đã tải xuống.</translation>
 <translation id="8646609321956191980">Mỗi hồ sơ đều có thông tin riêng trên Brave, chẳng hạn như dấu trang, các trang web đã truy cập, mật khẩu và nhiều thông tin khác</translation>
 <translation id="6556755379298048869">Tìm kiếm bằng phím tắt.</translation>
@@ -540,10 +582,13 @@ Một số tính năng có thể không khả dụng. Hãy chỉ định thư m�
 <translation id="1505112054322049777">Để sử dụng chế độ cá nhân hoá và các tính năng khác, hãy thêm Brave vào mục Hoạt động trên web và ứng dụng cũng như các dịch vụ của Brave được liên kết</translation>
 <translation id="6666624454809779082">Brave đã được cài đặt cho tất cả người dùng trên máy tính của bạn.</translation>
 <translation id="5848830584656405219">Để sử dụng mật khẩu, dấu trang và các dữ liệu khác trên mọi thiết bị của bạn, hãy đăng nhập vào Brave. Dấu trang này sẽ được lưu trong Tài khoản Brave của bạn sau khi bạn đăng nhập.</translation>
+<translation id="674891594898436429">Đóng phiên tìm kiếm đang diễn ra trong thẻ này</translation>
 <translation id="4020203987234748583">Tăng tốc độ tải trang web bằng công cụ V8 của Brave nhưng làm giảm khả năng chống lại các cuộc tấn công của Brave. Chế độ cài đặt này đang bật.</translation>
 <translation id="3848421741245997269">{count,plural, =1{Một số dữ liệu Brave của bạn chưa được lưu vào Tài khoản Brave. Hãy đợi một vài phút trước khi đăng xuất. Nếu bạn đăng xuất ngay, dữ liệu này (1 mục) sẽ bị xoá.}other{Một số dữ liệu Brave của bạn chưa được lưu vào Tài khoản Brave. Hãy đợi một vài phút trước khi đăng xuất. Nếu bạn đăng xuất ngay, dữ liệu này ({count}) sẽ bị xoá.}}</translation>
 <translation id="3136039682492230890">Brave đề xuất quét tệp này vì tệp này có thể nguy hiểm.</translation>
 <translation id="1547295885616600893">ChromeOS có thể hoạt động được là nhờ <ph name="BEGIN_LINK_CROS_OSS"/>phần mềm nguồn mở<ph name="END_LINK_CROS_OSS"/> bổ sung.</translation>
+<translation id="6804256634866838775">Đóng phiên tìm kiếm đang diễn ra</translation>
+<translation id="6818170431027022139"><ph name="USER_NAME_OR_EMAIL"/>. Gói thành viên.</translation>
 <translation id="6831043979455480757">Dịch</translation>
 <translation id="8211837073776713955">Brave cho bạn biết mật khẩu của bạn có bị đánh cắp hay không</translation>
 <translation id="684888714667046800">Không kết nối được với Internet. Nếu bạn sử dụng tường lửa, vui lòng đảm bảo <ph name="PRODUCT_EXE_NAME"/> có trong danh sách cho phép.</translation>
@@ -568,6 +613,7 @@ Một số tính năng có thể không khả dụng. Hãy chỉ định thư m�
             • Đặt lại phím tắt Brave
             <ph name="LINE_BREAKS"/>
             Dấu trang, nhật ký và mật khẩu đã lưu sẽ không bị ảnh hưởng.</translation>
+<translation id="6930607614725241390">Tìm kiếm trong bảng điều khiển bên</translation>
 <translation id="5529781826378237601">Bạn đã đạt đến hạn mức <ph name="BOOKMARK_LIMIT"/> dấu trang của Brave nên một số dấu trang chưa được lưu vào Tài khoản Brave của bạn.
 
 Bạn phải xoá bớt một số dấu trang thì mới có thể lưu dấu trang mới vào tài khoản. Nếu bạn đăng xuất ngay bây giờ, các dấu trang chưa lưu sẽ bị xoá.</translation>
@@ -576,8 +622,10 @@ Bạn phải xoá bớt một số dấu trang thì mới có thể lưu dấu t
 <translation id="6643520655691573653">Nhập cụm mật khẩu để sử dụng và lưu dữ liệu Brave trong tài khoản <ph name="ACCOUNT_EMAIL"/> của bạn</translation>
 <translation id="7011190694940573312">Cài đặt không thành công vì phiên bản hệ điều hành này không được hỗ trợ.</translation>
 <translation id="7024536598735240744">Lỗi khi giải nén: <ph name="UNPACK_ERROR"/>.</translation>
+<translation id="7752947075250444128">{COUNT,plural, =1{Chế độ Bảo vệ nâng cao yêu cầu bạn chạy lại Brave để áp dụng bản cập nhật. Cửa sổ biệt lập của bạn sẽ không mở lại.}other{Chế độ Bảo vệ nâng cao yêu cầu bạn chạy lại Brave để áp dụng bản cập nhật. # cửa sổ biệt lập của bạn sẽ không mở lại.}}</translation>
 <translation id="280382502853897110">Biến Brave thành trình duyệt của riêng bạn</translation>
 <translation id="7047386856539490735">Những kết quả này có hữu ích không?</translation>
+<translation id="7056949952597412593">Từ nút "Tìm kiếm trong bảng điều khiển bên" trên thanh công cụ, bạn có thể mở lại Tìm kiếm trong bảng điều khiển bên để đặt câu hỏi trong khi duyệt web</translation>
 <translation id="1705567146636171298">Cập nhật Brave</translation>
 <translation id="5499063270485366718">Brave sẽ cố gắng mô tả cho bạn những hình ảnh không có nội dung mô tả hữu ích. Để tạo nội dung mô tả, các hình ảnh sẽ được gửi đến Brave.</translation>
 <translation id="1196733835766994012">Khai thác sức mạnh của AI khi bạn dùng ứng dụng Brave trên <ph name="DEVICE_TYPE"/></translation>
@@ -591,6 +639,7 @@ Bạn phải xoá bớt một số dấu trang thì mới có thể lưu dấu t
 <translation id="5020151688261063547">Hỏi bất cứ điều gì và từ bất cứ đâu với Gemini trong Brave</translation>
 <translation id="3625983487600668413">Ghim Brave vào thanh Dock để truy cập nhanh chóng bất kỳ lúc nào</translation>
 <translation id="5755581833598928580">Dùng Brave mỗi khi bạn nhấp vào đường liên kết trong thư/tin nhắn, tài liệu và các ứng dụng khác</translation>
+<translation id="2503604114553969437">Brave Tìm kiếm trong Brave</translation>
 <translation id="7216228761061470870">Khi bạn sử dụng tính năng Tìm kiếm hình ảnh trên máy tính thì nội dung, URL và tiêu đề của trang, bao gồm cả tệp PDF, sẽ được gửi đến máy chủ</translation>
 <translation id="5516268345616100622">Trình quản lý tác vụ - Brave</translation>
 <translation id="4366259698872849085">Hỏi về nội dung bên ngoài Brave, chẳng hạn như các ứng dụng hoặc tệp khác</translation>
@@ -628,10 +677,14 @@ Brave không thể khôi phục cài đặt của bạn.</translation>
 <translation id="2619516027171717873">Không thể cài đặt phiên bản Brave giống với phiên bản hiện đang chạy. Hãy đóng Brave và thử lại.</translation>
 <translation id="6607863494375614497">Lời nhắc: Các tính năng tốt nhất của Brave ngay trên điện thoại của bạn</translation>
 <translation id="5337027666828618338">Các trang web có thể sẽ hoạt động như dự kiến. Khi đóng tất cả các cửa sổ Brave, bạn sẽ bị đăng xuất khỏi hầu hết các trang web, ngoại trừ Tài khoản Brave nếu bạn đã đăng nhập vào Brave.</translation>
+<translation id="7527373353833064142">Bạn có thể mở lại bảng điều khiển Tìm kiếm để đặt câu hỏi trong khi duyệt web</translation>
 <translation id="3186363903915641692">{0,plural, =1{Brave sẽ khởi động lại sau 1 phút}other{Brave sẽ khởi động lại sau # phút}}</translation>
 <translation id="552342471964912391">Để bảo vệ dữ liệu của bạn, hãy cho phép Brave loại bỏ quyền của các trang web mà gần đây bạn không truy cập.</translation>
+<translation id="8534284064495617696">Mở lại Tìm kiếm trong Brave</translation>
 <translation id="3826701455067637694">Tự động khởi chạy Brave để bắt đầu duyệt web ngay lập tức.</translation>
 <translation id="7583399374488819119">Trình cài đặt <ph name="COMPANY_NAME"/></translation>
+<translation id="7583487342282700781">Biểu tượng mới, lối tắt không đổi: Nhấp vào biểu tượng này để đặt câu hỏi trong khi duyệt web bằng bảng điều khiển bên của Tìm kiếm.</translation>
+<translation id="7603292664535326725">Thành công! Giờ đây, bạn có thể dễ dàng đặt câu hỏi trong khi duyệt web bằng bảng điều khiển bên của Tìm kiếm</translation>
 <translation id="3293668930608086049">Brave đang sử dụng máy ảnh và micrô của bạn.</translation>
 <translation id="2827121003398607864">Brave được cải tiến hơn</translation>
 <translation id="3071313329776323836">Giờ đây, bạn có thể sử dụng nhiều tính năng hơn trong Brave</translation>
@@ -664,14 +717,18 @@ Brave không thể khôi phục cài đặt của bạn.</translation>
 <translation id="5545136190679883344">Nếu bạn quên cụm mật khẩu hoặc muốn thay đổi chế độ cài đặt này, hãy <ph name="BEGIN_LINK"/>xoá dữ liệu Brave khỏi tài khoản của bạn<ph name="END_LINK"/></translation>
 <translation id="9044562649276955255">Nhanh chóng mở Gemini trong Brave bất cứ khi nào bạn cần</translation>
 <translation id="5687542525349822727">Đặt Brave làm trình duyệt mặc định</translation>
+<translation id="789179266956577884">Bảng điều khiển bên của Tìm kiếm</translation>
 <translation id="6396151137840491551">Brave tự động nâng cấp các kết nối không an toàn lên HTTPS mỗi khi có thể</translation>
 <translation id="2925193881330501265">Bạn đã đăng nhập vào Brave là <ph name="USER_EMAIL_ADDRESS"/>. Vui lòng sử dụng cùng tài khoản để đăng nhập lại.</translation>
 <translation id="3744141798014187630"><ph name="EXISTING_USER"/> đã đăng nhập. Để tách biệt hoạt động duyệt web của bạn, hãy đăng nhập vào Brave bằng hồ sơ của riêng bạn qua địa chỉ <ph name="USER_EMAIL_ADDRESS"/>. Bạn cũng có thể truy cập dấu trang và nhiều dữ liệu khác trên mọi thiết bị của mình.</translation>
+<translation id="7947655529129620297">Bạn có thể ghim Tìm kiếm trong bảng điều khiển bên để đặt câu hỏi trong khi duyệt web</translation>
 <translation id="6915252145142862992">Đây là cài đặt thứ cấp của Brave và không thể trở thành trình duyệt mặc định của bạn.</translation>
 <translation id="7766756101194440006">Tận hưởng những tính năng tốt nhất của Brave nhờ ứng dụng Brave trên <ph name="DEVICE_TYPE"/></translation>
 <translation id="8004582292198964060">Trình duyệt</translation>
+<translation id="8008233848513969696">Đóng bảng điều khiển bên của Tìm kiếm</translation>
 <translation id="8010081455002666927">Tự động phát hiện</translation>
 <translation id="7685904775439037072">Sau khi Brave có quyền truy cập, các trang web sẽ có thể yêu cầu bạn cấp quyền truy cập.</translation>
+<translation id="8014387184082426885">Thành công! Giờ đây, bạn có thể dễ dàng đặt câu hỏi trong khi duyệt web bằng bảng điều khiển Tìm kiếm</translation>
 <translation id="3230755314472063687">Ghim Brave vào thanh tác vụ để truy cập nhanh bất cứ lúc nào</translation>
 <translation id="80471789339884597">Cảm ơn bạn đã cài đặt. Bạn phải khởi động lại tất cả trình duyệt trước khi sử dụng <ph name="BUNDLE_NAME"/>.</translation>
 <translation id="8054112667659782652">Luôn hiện lối tắt Tìm kiếm hình ảnh</translation>
@@ -687,6 +744,7 @@ Brave không thể khôi phục cài đặt của bạn.</translation>
 <translation id="4449306641116952869">Biến Brave thành trình duyệt của riêng bạn</translation>
 <translation id="5334309298019785904">ChromeOS không thể đồng bộ hoá dữ liệu của bạn vì miền của bạn không dùng được tính năng Đồng bộ hoá.</translation>
 <translation id="813913629614996137">Đang khởi chạy...</translation>
+<translation id="7261206269142629538">Bạn có thể ghim Tìm kiếm trong Brave để đặt câu hỏi trong khi duyệt web</translation>
 <translation id="5775051495647233404">Mở Gemini trong Brave bằng một phím tắt.</translation>
 <translation id="1081849497974110565">Điều khoản dịch vụ bổ sung của Brave</translation>
 <translation id="9067428552314418522">Tệp này nguy hiểm, do đó Brave đã chặn tệp.</translation>
@@ -713,6 +771,7 @@ Brave không thể khôi phục cài đặt của bạn.</translation>
 <translation id="2569754604093464025">Để nhận các bản cập nhật Brave sau này, bạn cần có Windows 10 trở lên. Máy tính này đang sử dụng Windows 8.</translation>
 <translation id="8362914115861174987">Dịch sang</translation>
 <translation id="8367705492654390392">Đặt câu hỏi bất kỳ</translation>
+<translation id="8121009781989288430">Bản quyền <ph name="YEAR"/> Brave LLC. Mọi quyền được bảo lưu.</translation>
 <translation id="7296197595428914424">Để sử dụng mật khẩu và các dữ liệu khác trên mọi thiết bị của bạn, hãy đăng nhập vào Brave. Mật khẩu này sẽ được lưu trong Tài khoản Brave của bạn sau khi bạn đăng nhập.</translation>
 <translation id="9098234372282930719">Sau đó, bạn cần khởi động lại Brave.</translation>
 <translation id="1327729221471951979">Brave khuyên bạn nên loại bỏ tiện ích này. <ph name="BEGIN_LINK"/>Tìm hiểu thêm về các tiện ích được hỗ trợ<ph name="END_LINK"/></translation>
@@ -722,24 +781,23 @@ Brave không thể khôi phục cài đặt của bạn.</translation>
 <translation id="8438543370129609977">Khi bạn sử dụng tính năng Tìm kiếm hình ảnh thì nội dung, URL và tiêu đề của trang, bao gồm cả tệp PDF, sẽ được gửi đến máy chủ. <ph name="LEARN_MORE"/></translation>
 <translation id="2936579431423833666">Tìm hiểu thêm về cách tìm kiếm bằng tính năng Tìm kiếm hình ảnh trong Brave</translation>
 <translation id="6914496861676471566">Tệp lưu trữ trình cài đặt bị hỏng hoặc không hợp lệ. Hãy tải xuống Brave lại lần nữa.</translation>
-<translation id="4378573854226202617">Brave yêu cầu Windows 10 trở lên.</translation>
 <translation id="6431861494713261006">Không bắt buộc: Giúp cải thiện hiệu suất và các tính năng của ChromeOS bằng cách tự động gửi dữ liệu sử dụng và chẩn đoán cho Brave.</translation>
 <translation id="8691137711639873980">Để sử dụng và lưu dữ liệu Brave trong Tài khoản Brave, hãy xác minh danh tính của bạn</translation>
+<translation id="623223661468907392">Chạy lại Brave để chuyển đổi</translation>
 <translation id="3251012123600267109">Hiện lời nhắc đăng nhập vào Brave</translation>
 <translation id="2097604701283463988">Brave đã lỗi thời</translation>
 <translation id="6080203201796279095">Cảm ơn bạn đã chọn Brave làm trình duyệt mặc định!</translation>
 <translation id="871233388178581868">Brave có thể kiểm tra mật khẩu của bạn khi bạn lưu các mật khẩu đó</translation>
 <translation id="8525579356836940628">Đã dừng cài đặt</translation>
 <translation id="909104880763805392">Mang theo mật khẩu, thẻ và nhiều dữ liệu khác mọi lúc, mọi nơi nhờ ứng dụng Brave trên <ph name="DEVICE_TYPE"/></translation>
-<translation id="3667461919057407535">Nhận cảnh báo nếu Brave phát hiện một trong những mật khẩu của bạn bị lộ trong sự cố rò rỉ dữ liệu công khai</translation>
 <translation id="8555465886620020932">Lỗi dịch vụ: <ph name="SERVICE_ERROR"/>.</translation>
 <translation id="7998982887712810347">Một số tính năng và tiện ích của Brave đi kèm lối tắt. Bạn có thể chọn bật lại các lối tắt này.</translation>
 <translation id="8556420416730706394">Bạn có thể ghim tính năng Tìm kiếm hình ảnh để thuận tiện sử dụng; hãy nhấp vào nút Ghim ở đầu bảng điều khiển bên</translation>
 <translation id="856656450041460113">Tìm kiếm trong danh sách ngôn ngữ</translation>
 <translation id="839677568225616901">Nhiều tổ chức quản lý Brave</translation>
-<translation id="8121009781989288430">Bản quyền <ph name="YEAR"/> Tác giả Brave. Mọi quyền được bảo lưu.</translation>
 <translation id="3052349005266761501">Đang khởi động Brave...</translation>
 <translation id="8624541899164515475">Trang Cài đặt, mở trong thẻ mới.</translation>
+<translation id="8647316383949836607">Thành công! Giờ đây, bạn có thể dễ dàng đặt câu hỏi trong khi duyệt web bằng Tìm kiếm trong bảng điều khiển bên</translation>
 <translation id="5128665650717824082">Bạn không thể đặt Brave for Testing làm trình duyệt mặc định.</translation>
 <translation id="3053208669360972929">Tìm kiếm bằng Brave ở bất cứ đâu</translation>
 <translation id="2433912322225810055">Tiện ích này cũng điều khiển trang nào được hiển thị khi bạn khởi động Brave hoặc tìm kiếm từ Thanh địa chỉ.</translation>
@@ -760,7 +818,10 @@ Brave không thể khôi phục cài đặt của bạn.</translation>
 <translation id="7289323009146924152">Thêm Hồ sơ Brave</translation>
 <translation id="2922281028449999368">ChromeOS không thể lưu dữ liệu Brave vào Tài khoản Brave của bạn do xảy ra lỗi khi đăng nhập</translation>
 <translation id="1150745254876977823">Tổ chức của bạn yêu cầu bạn đăng nhập vào Brave</translation>
+<translation id="6845099034750798397">Brave yêu cầu Windows 10 phiên bản 1809 trở lên.</translation>
 <translation id="8285294305439559616">Brave đang cố gắng hiển thị mật khẩu. Nhập mật khẩu Windows của bạn để cho phép thực hiện việc này.</translation>
+<translation id="8910309838319708610">Thành công! Giờ đây, bạn có thể dễ dàng đặt câu hỏi trong khi duyệt web bằng Chế độ AI của Tìm kiếm</translation>
+<translation id="3439207057732627225">Trình duyệt được quản lý này có thể sử dụng trợ lý Gemini được thiết lập <ph name="DOMAIN"/> cho công việc. Trợ lý này có thể tìm kiếm thông tin và đưa ra câu trả lời dựa trên các tệp và dịch vụ đã được phê duyệt của tổ chức này. Bạn không nên sử dụng tính năng này với hồ sơ cá nhân. Nhật ký trò chuyện sẽ không được chuyển sang tài khoản mới. Bạn cần chạy lại Brave để chuyển đổi.</translation>
 <translation id="4684884244620579559">Brave không còn là trình duyệt mặc định của bạn. Đặt Brave làm trình duyệt mặc định?</translation>
 <translation id="6389268239133412586">Không thể cập nhật Brave</translation>
 <translation id="8944232836376404813">Hành động này sẽ:
@@ -794,10 +855,12 @@ Brave không thể khôi phục cài đặt của bạn.</translation>
 <translation id="5190991181158966940">Để nhận các bản cập nhật Brave sau này, bạn cần có Windows 10 trở lên. Máy tính này đang sử dụng Windows 8.1.</translation>
 <translation id="7863882214613921971">Mở đường liên kết trong thẻ mới của Brave</translation>
 <translation id="911206726377975832">Bạn cũng muốn xóa dữ liệu duyệt web của mình?</translation>
+<translation id="9118146721060781133">Nút "Thao tác theo ngữ cảnh" trên thanh công cụ vừa có biểu tượng mới. Hãy nhấp vào biểu tượng này để đặt câu hỏi trong khi duyệt web bằng tính năng Thao tác theo ngữ cảnh.</translation>
 <translation id="9134482777260927479">Trợ giúp làm bài tập về nhà</translation>
 <translation id="9148058034647219655">Thoát</translation>
 <translation id="2792073155252170448">Tiếp tục từ nơi bạn đã dừng lại: Brave có thể khôi phục các thẻ của bạn mỗi khi bạn khởi động lại. Để bật tính năng này, hãy chuyển đến</translation>
 <translation id="2444257125841652328">Quản trị viên hệ thống của bạn đã định cấu hình Brave để mở một trình duyệt thay thế khi truy cập vào <ph name="TARGET_URL_HOSTNAME"/>.</translation>
+<translation id="6263852462900944892">Thành công! Giờ đây, bạn có thể dễ dàng đặt câu hỏi trong khi duyệt web bằng Tìm kiếm trong Brave</translation>
 <translation id="7902365066753170041">Chạy lại để cập nhật &amp;Brave</translation>
 <translation id="538146372587193686">Brave Origin (mDNS-In)</translation>
 <translation id="296137235951584143">Biến Brave thành trình duyệt của riêng bạn</translation>
@@ -824,13 +887,25 @@ Brave không thể khôi phục cài đặt của bạn.</translation>
 <translation id="1069969567644851798">Mở liên kết trong cửa sổ riêng tư của Brave &amp;</translation>
 <translation id="6554952862405000915">Mở liên kết trong cửa sổ ẩn danh của Brave</translation>
 <translation id="8274659559228306809">{COUNT,plural, =0{Đã có bản cập nhật Brave mới và bản cập nhật này sẽ áp dụng ngay khi bạn chạy lại Brave.}=1{Đã có bản cập nhật Brave mới và bản cập nhật này sẽ áp dụng ngay khi bạn chạy lại Brave. Cửa sổ ẩn danh của bạn sẽ không mở lại.}other{Đã có bản cập nhật Brave mới và bản cập nhật này sẽ áp dụng ngay khi bạn chạy lại Brave. # cửa sổ ẩn danh của bạn sẽ không mở lại.}}</translation>
+<translation id="6563151024449490316">{COUNT, plural,
+          =1 {Đã có bản cập nhật mới cho Brave và sẽ được áp dụng ngay khi bạn khởi chạy lại. Có một cửa sổ Riêng tư hoặc Biệt lập đang mở. Cửa sổ này sẽ không được mở lại sau khi bạn khởi chạy lại.}
+          other {Đã có bản cập nhật mới cho Brave và sẽ được áp dụng ngay khi bạn khởi chạy lại. Có # cửa sổ Riêng tư và Biệt lập đang mở trên các hồ sơ. Các cửa sổ này sẽ không được mở lại sau khi bạn khởi chạy lại.}}</translation>
 <translation id="7347727235538318126">Điều này sẽ cho phép bạn chia sẻ nội dung từ Brave tới các thiết bị cục bộ của bạn, chẳng hạn như TV hoặc loa.</translation>
 <translation id="3829358914761176693">{COUNT,plural, =0{Quản trị viên của bạn yêu cầu bạn chạy lại Brave để áp dụng bản cập nhật này}=1{Quản trị viên của bạn yêu cầu bạn chạy lại Brave để áp dụng bản cập nhật này. Cửa sổ ẩn danh của bạn sẽ không mở lại.}other{Quản trị viên của bạn yêu cầu bạn chạy lại Brave để áp dụng bản cập nhật này. # cửa sổ ẩn danh của bạn sẽ không mở lại.}}</translation>
+<translation id="309471904180192023">{COUNT, plural,
+              =1 {Quản trị viên của bạn yêu cầu bạn khởi chạy lại Brave để áp dụng bản cập nhật này. Có một cửa sổ Riêng tư hoặc Biệt lập đang mở. Cửa sổ này sẽ không được mở lại sau khi bạn khởi chạy lại.}
+              other {Quản trị viên của bạn yêu cầu bạn khởi chạy lại Brave để áp dụng bản cập nhật này. Có # cửa sổ Riêng tư và Biệt lập đang mở trên các hồ sơ. Các cửa sổ này sẽ không được mở lại sau khi bạn khởi chạy lại.}}</translation>
 <translation id="552349673358711446">{COUNT,plural, =0{Quản trị viên của bạn yêu cầu bạn chạy lại Brave để áp dụng bản cập nhật}=1{Quản trị viên của bạn yêu cầu bạn chạy lại Brave để áp dụng bản cập nhật. Cửa sổ ẩn danh của bạn sẽ không mở lại.}other{Quản trị viên của bạn yêu cầu bạn chạy lại Brave để áp dụng bản cập nhật. # cửa sổ ẩn danh của bạn sẽ không mở lại.}}</translation>
+<translation id="2001710624712041556">{COUNT, plural,
+              =1 {Quản trị viên của bạn yêu cầu bắt buộc phải khởi chạy lại Brave để áp dụng bản cập nhật. Có một cửa sổ Riêng tư hoặc Biệt lập đang mở. Cửa sổ này sẽ không được mở lại sau khi bạn khởi chạy lại.}
+              other {Quản trị viên của bạn yêu cầu bắt buộc phải khởi chạy lại Brave để áp dụng bản cập nhật. Có # cửa sổ Riêng tư và Biệt lập đang mở trên các hồ sơ. Các cửa sổ này sẽ không được mở lại sau khi bạn khởi chạy lại.}}</translation>
 <translation id="1400696845469684552">{COUNT, plural,
               =0 {Chế độ Bảo vệ Nâng cao yêu cầu bạn khởi động lại Brave để áp dụng bản cập nhật}
               =1 {Chế độ Bảo vệ Nâng cao yêu cầu bạn khởi động lại Brave để áp dụng bản cập nhật. Cửa sổ Riêng tư của bạn sẽ không mở lại.}
               other {Chế độ Bảo vệ Nâng cao yêu cầu bạn khởi động lại Brave để áp dụng bản cập nhật. Các cửa sổ Riêng tư của bạn sẽ không mở lại.}}</translation>
+<translation id="497800257448479081">{COUNT, plural,
+              =1 {Tính năng Bảo vệ nâng cao yêu cầu bạn khởi chạy lại Brave để áp dụng bản cập nhật. Có một cửa sổ Riêng tư hoặc Biệt lập đang mở. Cửa sổ này sẽ không được mở lại sau khi bạn khởi chạy lại.}
+              other {Tính năng Bảo vệ nâng cao yêu cầu bạn khởi chạy lại Brave để áp dụng bản cập nhật. Có # cửa sổ Riêng tư và Biệt lập đang mở trên các hồ sơ. Các cửa sổ này sẽ không được mở lại sau khi bạn khởi chạy lại.}}</translation>
 <translation id="5749154344207139683">Hãy giúp chúng tôi cải thiện chế độ duyệt riêng tư bằng cách tham gia khảo sát dài 1 phút này.</translation>
 <translation id="79269250264141507">Khi bạn nhập vào thanh địa chỉ hoặc hộp tìm kiếm, Brave sẽ gửi nội dung bạn nhập tới công cụ tìm kiếm mặc định của bạn để nhận các đề xuất tốt hơn. Điều này được tắt trong Riêng tư.</translation>
 <translation id="2589970573128789862">Brave Riêng tư</translation>

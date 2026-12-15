@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Sau modificați permisinile ulterior în <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Aflați mai multe despre Widevine</translation>
+<translation id="3318169548229684688">să descarce un model de recunoaștere vocală (<ph name="DOWNLOAD_SIZE"/>) pentru a procesa vocea pe acest dispozitiv</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> vă solicită să</translation>
 <translation id="3218385319396786393">Redarea automată a fost blocată pe această pagină</translation>
 <translation id="4988333904713528597">Redare automată întotdeauna pe <ph name="HOST"/></translation>
@@ -90,6 +91,9 @@ Sau modificați permisinile ulterior în <ph name="SETTINGS_EXTENIONS_LINK"/>.</
 <translation id="2638041073279639246">Deschideți linkul în fereastră privată cu Tor</translation>
 <translation id="3425600262621021599">Deschideți linkul în fereastră privată Brave cu Tor</translation>
 <translation id="474217410105706308">Dezactivează sunetul filei</translation>
+<translation id="9157697743260533322">Nu s-au putut configura actualizările automate pentru toți utilizatorii (eroare la lansarea verificării preliminare: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">Nu s-au putut configura actualizările automate pentru toți utilizatorii (eroare la execuția verificării preliminare: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">Detalii despre eroare:</translation>
 <translation id="2804710924397009224">Ascunde iconița recompenselor Brave</translation>
 <translation id="5029193871181468990">Ascundeți pictograma privind recompensele Brave</translation>
 <translation id="2808103541110899519">Ascundeți pictograma Brave Wallet</translation>
@@ -415,6 +419,8 @@ Sau modificați permisinile ulterior în <ph name="SETTINGS_EXTENIONS_LINK"/>.</
 <translation id="3718176486689879621">Containerele sunt file de browser codificate prin culori, care izolează datele tale de navigare, precum cookie-uri, cache și stocarea site-urilor, în contexte separate. <ph name="BEGIN_LINK"/>Află mai multe<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">Activează containerele</translation>
 <translation id="4858772568604670131">Utilizează întotdeauna pictograma mini pentru containere</translation>
+<translation id="2150010384574112029">Deschide file noi în</translation>
+<translation id="6240821072888636753">Întreabă de fiecare dată</translation>
 <translation id="7773735778926921278">Adaugă un nou container</translation>
 <translation id="8900907990448657776">Editează containerul</translation>
 <translation id="7900511996284443779">Șterge containerul</translation>
@@ -610,6 +616,8 @@ Sau modificați permisinile ulterior în <ph name="SETTINGS_EXTENIONS_LINK"/>.</
 <translation id="3540231253392253941">Utilizați serviciile Google pentru mesageria push</translation>
 <translation id="2224032129673914306">Căutare semantică în istoric</translation>
 <translation id="6045998903985162478">Indexează paginile pe care le vizitezi, astfel încât să le poți găsi cu ușurință în istoric, în filele deschise și în Leo.</translation>
+<translation id="3962946446120925966">Recunoaștere vocală pe dispozitiv</translation>
+<translation id="6408242130028978631">Descarcă un model de recunoaștere vocală (<ph name="DOWNLOAD_SIZE"/>) pentru ca site-urile să poată procesa vocea pe acest dispozitiv. Dezactivează această opțiune pentru a elimina modelul.</translation>
 <translation id="5813105074916486721">Reținerea istoricului local</translation>
 <translation id="5671611745062206644">Cât timp stochează Brave istoria de navigare local</translation>
 <translation id="7184510058087008090">1 zi</translation>
@@ -623,7 +631,7 @@ Sau modificați permisinile ulterior în <ph name="SETTINGS_EXTENIONS_LINK"/>.</
 <translation id="933652931229970927">Trimiteți automat rapoarte de diagnosticare</translation>
 <translation id="8868426106596092089">Contribuiți la îmbunătățirea stabilității Brave prin trimiterea automată de rapoarte de diagnosticare când apar erori ale browserului Brave sau când acesta se blochează</translation>
 <translation id="4891600875049212418">Activați modul Off-The-Record când accesați site-uri sensibile</translation>
-<translation id="1022603984240541480">Afișează notificarea de reglare a setărilor de confidențialitate pe site-urile compatibile</translation>
+<translation id="377654578483958889">Afișează notificarea de reglare a setărilor de confidențialitate pe site-urile compatibile</translation>
 <translation id="3528176629974273019">Permite Brave să sugereze automat (și să ajusteze) setările de confidențialitate specifice site-ului.</translation>
 <translation id="2740687181110647855">Instrument de reglare a setărilor de confidențialitate</translation>
 <translation id="509873765238158442">Blochează Microsoft Recall</translation>
@@ -791,8 +799,6 @@ Sau modificați permisinile ulterior în <ph name="SETTINGS_EXTENIONS_LINK"/>.</
 <translation id="811745063252080651">Rezolvați CAPTCHA pentru a solicita o punte.</translation>
 <translation id="6936835573742749135">Nu se poate solicita un CAPTCHA. Încercați din nou mai târziu.</translation>
 <translation id="2653659639078652383">Trimite</translation>
-<translation id="1294350054292274934">Deschideți doar adresele .onion în ferestrele Tor</translation>
-<translation id="4745128937437681681">Serviciile onion nu vor fi disponibile în afara ferestrelor Tor</translation>
 <translation id="6305528566126073902">Folosiți componenta de management a drepturilor digitale (DRM) Widevine pentru a vedea conținut video protejat în streaming și alte conținuturi în browser</translation>
 <translation id="1314131187310290315">Extensii Manifest V2</translation>
 <translation id="2488433650767270565">Următoarele extensii Manifest V2 vor fi eliminate din magazinul web Chrome, însă sunt încă acceptate în Brave. Comutați la descărcare și instalare sau la dezinstalare.</translation>
@@ -814,7 +820,6 @@ Sau modificați permisinile ulterior în <ph name="SETTINGS_EXTENIONS_LINK"/>.</
 <translation id="6942354363301686374">Extensii (fără rezervă)</translation>
 <translation id="702381242110464396">Extensii (rezervă portofel Brave)</translation>
 <translation id="4718664830805652430">Moneda de bază implicită</translation>
-<translation id="7992507032049865603">Criptomoneda de bază implicită</translation>
 <translation id="3044369626313583722">Afișați butonul Brave Wallet</translation>
 <translation id="7568430944629653319">Activați descoperirea NFT-urilor</translation>
 <translation id="970496996377628529">Adăugați în mod automat NFT-urile pe care le dețineți în portofel folosind API-uri terțe.</translation>
@@ -1019,4 +1024,9 @@ Sau modificați permisinile ulterior în <ph name="SETTINGS_EXTENIONS_LINK"/>.</
 <translation id="6578040791557152233">Încarcă o imagine de profil personalizată</translation>
 <translation id="9222124079546967592">Elimină imaginea de profil personalizată</translation>
 <translation id="6058660912941570282">Brave nu poate utiliza acest fișier. Alegeți o altă imagine și încercați din nou.</translation>
+<translation id="378611282717571199">Cele mai bune rezultate pentru "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4785998536350006000">Se caută "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4445964943162061557">Aceasta este o funcție experimentală și nu va nimeri întotdeauna rezultatul corect.</translation>
+<translation id="1755255740225670707">cel mai bun rezultat</translation>
+<translation id="8445477278091207244">cele mai bune rezultate</translation>
 </translationbundle>

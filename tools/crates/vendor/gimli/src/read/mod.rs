@@ -41,12 +41,10 @@
 //!
 //! Full example programs:
 //!
-//!   * [A simple `.debug_info` parser](https://github.com/gimli-rs/gimli/blob/master/crates/examples/src/bin/simple.rs)
-//!
-//!   * [A simple `.debug_line` parser](https://github.com/gimli-rs/gimli/blob/master/crates/examples/src/bin/simple_line.rs)
+//!   * [A simple parser](https://github.com/gimli-rs/gimli/blob/master/examples/simple.rs)
 //!
 //!   * [A `dwarfdump`
-//!     clone](https://github.com/gimli-rs/gimli/blob/master/crates/examples/src/bin/dwarfdump.rs)
+//!     clone](https://github.com/gimli-rs/gimli/blob/master/examples/dwarfdump.rs)
 //!
 //!   * [An `addr2line` clone](https://github.com/gimli-rs/addr2line)
 //!
@@ -57,7 +55,7 @@
 //!     compilers used to create each compilation unit within a shared library or
 //!     executable (via `DW_AT_producer`)
 //!
-//!   * [`dwarf-validate`](https://github.com/gimli-rs/gimli/blob/master/crates/examples/src/bin/dwarf-validate.rs),
+//!   * [`dwarf-validate`](https://github.com/gimli-rs/gimli/blob/master/examples/dwarf-validate.rs),
 //!     a program to validate the integrity of some DWARF and its references
 //!     between sections and compilation units.
 //!
@@ -66,22 +64,18 @@
 //! * Basic familiarity with DWARF is assumed.
 //!
 //! * The [`Dwarf`](./struct.Dwarf.html) type contains the commonly used DWARF
-//!   sections. It has methods that simplify access to debugging data that spans
-//!   multiple sections. Use of this type is optional, but recommended.
-//!
-//! * The [`DwarfPackage`](./struct.Dwarf.html) type contains the DWARF
-//!   package (DWP) sections. It has methods to find a DWARF object (DWO)
-//!   within the package.
+//! sections. It has methods that simplify access to debugging data that spans
+//! multiple sections. Use of this type is optional, but recommended.
 //!
 //! * Each section gets its own type. Consider these types the entry points to
-//!   the library:
+//! the library:
 //!
 //!   * [`DebugAbbrev`](./struct.DebugAbbrev.html): The `.debug_abbrev` section.
 //!
 //!   * [`DebugAddr`](./struct.DebugAddr.html): The `.debug_addr` section.
 //!
 //!   * [`DebugAranges`](./struct.DebugAranges.html): The `.debug_aranges`
-//!     section.
+//!   section.
 //!
 //!   * [`DebugFrame`](./struct.DebugFrame.html): The `.debug_frame` section.
 //!
@@ -96,10 +90,10 @@
 //!   * [`DebugLocLists`](./struct.DebugLocLists.html): The `.debug_loclists` section.
 //!
 //!   * [`DebugPubNames`](./struct.DebugPubNames.html): The `.debug_pubnames`
-//!     section.
+//!   section.
 //!
 //!   * [`DebugPubTypes`](./struct.DebugPubTypes.html): The `.debug_pubtypes`
-//!     section.
+//!   section.
 //!
 //!   * [`DebugRanges`](./struct.DebugRanges.html): The `.debug_ranges` section.
 //!
@@ -120,15 +114,15 @@
 //!   * [`EhFrameHdr`](./struct.EhFrameHdr.html): The `.eh_frame_hdr` section.
 //!
 //! * Each section type exposes methods for accessing the debugging data encoded
-//!   in that section. For example, the [`DebugInfo`](./struct.DebugInfo.html)
-//!   struct has the [`units`](./struct.DebugInfo.html#method.units) method for
-//!   iterating over the compilation units defined within it.
+//! in that section. For example, the [`DebugInfo`](./struct.DebugInfo.html)
+//! struct has the [`units`](./struct.DebugInfo.html#method.units) method for
+//! iterating over the compilation units defined within it.
 //!
 //! * Offsets into a section are strongly typed: an offset into `.debug_info` is
-//!   the [`DebugInfoOffset`](./struct.DebugInfoOffset.html) type. It cannot be
-//!   used to index into the [`DebugLine`](./struct.DebugLine.html) type because
-//!   `DebugLine` represents the `.debug_line` section. There are similar types
-//!   for offsets relative to a compilation unit rather than a section.
+//! the [`DebugInfoOffset`](./struct.DebugInfoOffset.html) type. It cannot be
+//! used to index into the [`DebugLine`](./struct.DebugLine.html) type because
+//! `DebugLine` represents the `.debug_line` section. There are similar types
+//! for offsets relative to a compilation unit rather than a section.
 //!
 //! ## Using with `FallibleIterator`
 //!
@@ -208,9 +202,6 @@ pub use self::endian_reader::*;
 mod reader;
 pub use self::reader::*;
 
-mod relocate;
-pub use self::relocate::*;
-
 #[cfg(feature = "read")]
 mod abbrev;
 #[cfg(feature = "read")]
@@ -234,11 +225,6 @@ pub use self::loclists::*;
 
 #[cfg(feature = "read")]
 mod lookup;
-
-#[cfg(feature = "read")]
-mod macros;
-#[cfg(feature = "read")]
-pub use self::macros::*;
 
 mod op;
 pub use self::op::*;
@@ -282,7 +268,6 @@ pub type EndianBuf<'input, Endian> = EndianSlice<'input, Endian>;
 
 /// An error that occurred when parsing.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
 pub enum Error {
     /// An I/O error occurred while reading.
     Io,
@@ -313,7 +298,7 @@ pub enum Error {
     /// The specified length is impossible.
     BadLength,
     /// Found an unknown `DW_FORM_*` type.
-    UnknownForm(constants::DwForm),
+    UnknownForm,
     /// Expected a zero, found something else.
     ExpectedZero,
     /// Found an abbreviation code that has already been used.
@@ -325,7 +310,7 @@ pub enum Error {
     /// Found an unknown DWARF version.
     UnknownVersion(u64),
     /// Found a record with an unknown abbreviation code.
-    UnknownAbbreviation(u64),
+    UnknownAbbreviation,
     /// Hit the end of input before it was expected.
     UnexpectedEof(ReaderOffsetId),
     /// Read a null entry before it was expected.
@@ -334,10 +319,6 @@ pub enum Error {
     UnknownStandardOpcode(constants::DwLns),
     /// Found an unknown extended opcode.
     UnknownExtendedOpcode(constants::DwLne),
-    /// Found an unknown location-lists format.
-    UnknownLocListsEntry(constants::DwLle),
-    /// Found an unknown range-lists format.
-    UnknownRangeListsEntry(constants::DwRle),
     /// The specified address size is not supported.
     UnsupportedAddressSize(u8),
     /// The specified offset size is not supported.
@@ -390,17 +371,12 @@ pub enum Error {
     UnsupportedTypeOperation,
     /// The shift value in an expression must be a non-negative integer.
     InvalidShiftExpression,
-    /// The size of a deref expression must not be larger than the size of an address.
-    InvalidDerefSize(u8),
     /// An unknown DW_CFA_* instruction.
     UnknownCallFrameInstruction(constants::DwCfa),
     /// The end of an address range was before the beginning.
     InvalidAddressRange,
-    /// An address calculation overflowed.
-    ///
-    /// This is returned in cases where the address is expected to be
-    /// larger than a previous address, but the calculation overflowed.
-    AddressOverflow,
+    /// The end offset of a loc list entry was before the beginning.
+    InvalidLocationAddressRange,
     /// Encountered a call frame instruction in a context in which it is not
     /// valid.
     CfiInstructionInInvalidContext,
@@ -412,7 +388,7 @@ pub enum Error {
     /// An offset value was larger than the maximum supported value.
     UnsupportedOffset,
     /// The given pointer encoding is either unknown or invalid.
-    UnknownPointerEncoding(constants::DwEhPe),
+    UnknownPointerEncoding,
     /// Did not find an entry at the given offset.
     NoEntryAtGivenOffset,
     /// The given offset is out of bounds.
@@ -454,20 +430,12 @@ pub enum Error {
     /// Invalid hash row in `.dwp` index.
     InvalidIndexRow,
     /// Unknown section type in `.dwp` index.
-    UnknownIndexSection(constants::DwSect),
-    /// Unknown section type in version 2 `.dwp` index.
-    UnknownIndexSectionV2(constants::DwSectV2),
-    /// Invalid macinfo type in `.debug_macinfo`.
-    InvalidMacinfoType(constants::DwMacinfo),
-    /// Invalid macro type in `.debug_macro`.
-    InvalidMacroType(constants::DwMacro),
-    /// The optional `opcode_operands_table` in `.debug_macro` is currently not supported.
-    UnsupportedOpcodeOperandsTable,
+    UnknownIndexSection,
 }
 
 impl fmt::Display for Error {
     #[inline]
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> ::core::result::Result<(), fmt::Error> {
+    fn fmt(&self, f: &mut fmt::Formatter) -> ::core::result::Result<(), fmt::Error> {
         write!(f, "{}", self.description())
     }
 }
@@ -507,7 +475,7 @@ impl Error {
                  `DW_CHILDREN_{yes,no}`"
             }
             Error::BadLength => "The specified length is impossible",
-            Error::UnknownForm(_) => "Found an unknown `DW_FORM_*` type",
+            Error::UnknownForm => "Found an unknown `DW_FORM_*` type",
             Error::ExpectedZero => "Expected a zero, found something else",
             Error::DuplicateAbbreviationCode => {
                 "Found an abbreviation code that has already been used"
@@ -515,13 +483,11 @@ impl Error {
             Error::DuplicateArange => "Found a duplicate arange",
             Error::UnknownReservedLength => "Found an unknown reserved length value",
             Error::UnknownVersion(_) => "Found an unknown DWARF version",
-            Error::UnknownAbbreviation(_) => "Found a record with an unknown abbreviation code",
+            Error::UnknownAbbreviation => "Found a record with an unknown abbreviation code",
             Error::UnexpectedEof(_) => "Hit the end of input before it was expected",
             Error::UnexpectedNull => "Read a null entry before it was expected.",
             Error::UnknownStandardOpcode(_) => "Found an unknown standard opcode",
             Error::UnknownExtendedOpcode(_) => "Found an unknown extended opcode",
-            Error::UnknownLocListsEntry(_) => "Found an unknown location lists entry",
-            Error::UnknownRangeListsEntry(_) => "Found an unknown range lists entry",
             Error::UnsupportedAddressSize(_) => "The specified address size is not supported",
             Error::UnsupportedOffsetSize(_) => "The specified offset size is not supported",
             Error::UnsupportedFieldSize(_) => "The specified field size is not supported",
@@ -560,14 +526,13 @@ impl Error {
             Error::InvalidShiftExpression => {
                 "The shift value in an expression must be a non-negative integer."
             }
-            Error::InvalidDerefSize(_) => {
-                "The size of a deref expression must not be larger than the size of an address."
-            }
-            Error::UnknownCallFrameInstruction(_) => "An unknown DW_CFA_* instruction",
+            Error::UnknownCallFrameInstruction(_) => "An unknown DW_CFA_* instructiion",
             Error::InvalidAddressRange => {
                 "The end of an address range must not be before the beginning."
             }
-            Error::AddressOverflow => "An address calculation overflowed.",
+            Error::InvalidLocationAddressRange => {
+                "The end offset of a location list entry must not be before the beginning."
+            }
             Error::CfiInstructionInInvalidContext => {
                 "Encountered a call frame instruction in a context in which it is not valid."
             }
@@ -579,7 +544,7 @@ impl Error {
             Error::UnsupportedOffset => {
                 "An offset value was larger than the maximum supported value."
             }
-            Error::UnknownPointerEncoding(_) => {
+            Error::UnknownPointerEncoding => {
                 "The given pointer encoding is either unknown or invalid."
             }
             Error::NoEntryAtGivenOffset => "Did not find an entry at the given offset.",
@@ -614,13 +579,7 @@ impl Error {
             Error::InvalidIndexSectionCount => "Invalid section count in `.dwp` index.",
             Error::InvalidIndexSlotCount => "Invalid slot count in `.dwp` index.",
             Error::InvalidIndexRow => "Invalid hash row in `.dwp` index.",
-            Error::UnknownIndexSection(_) => "Unknown section type in `.dwp` index.",
-            Error::UnknownIndexSectionV2(_) => "Unknown section type in version 2 `.dwp` index.",
-            Error::InvalidMacinfoType(_) => "Invalid macinfo type in `.debug_macinfo`.",
-            Error::InvalidMacroType(_) => "Invalid macro type in `.debug_macro`.",
-            Error::UnsupportedOpcodeOperandsTable => {
-                "The optional `opcode_operands_table` in `.debug_macro` is currently not supported."
-            }
+            Error::UnknownIndexSection => "Unknown section type in `.dwp` index.",
         }
     }
 }
@@ -663,12 +622,6 @@ pub trait Section<R>: From<R> {
     /// file.
     fn dwo_section_name() -> Option<&'static str> {
         Self::id().dwo_name()
-    }
-
-    /// Returns the XCOFF section name (if any) for this type when used in a XCOFF
-    /// file.
-    fn xcoff_section_name() -> Option<&'static str> {
-        Self::id().xcoff_name()
     }
 
     /// Try to load the section using the given loader function.
@@ -775,7 +728,7 @@ mod tests {
 
         let input = &mut EndianSlice::new(&buf, LittleEndian);
         match input.read_initial_length() {
-            Err(Error::UnknownReservedLength) => {}
+            Err(Error::UnknownReservedLength) => assert!(true),
             otherwise => panic!("Unexpected result: {:?}", otherwise),
         };
     }
@@ -786,7 +739,7 @@ mod tests {
 
         let input = &mut EndianSlice::new(&buf, LittleEndian);
         match input.read_initial_length() {
-            Err(Error::UnexpectedEof(_)) => {}
+            Err(Error::UnexpectedEof(_)) => assert!(true),
             otherwise => panic!("Unexpected result: {:?}", otherwise),
         };
     }
@@ -802,7 +755,7 @@ mod tests {
 
         let input = &mut EndianSlice::new(&buf, LittleEndian);
         match input.read_initial_length() {
-            Err(Error::UnexpectedEof(_)) => {}
+            Err(Error::UnexpectedEof(_)) => assert!(true),
             otherwise => panic!("Unexpected result: {:?}", otherwise),
         };
     }
@@ -861,7 +814,7 @@ mod tests {
 
         let input = &mut EndianSlice::new(&buf, LittleEndian);
         match input.read_offset(Format::Dwarf64) {
-            Err(Error::UnsupportedOffset) => {}
+            Err(Error::UnsupportedOffset) => assert!(true),
             otherwise => panic!("Unexpected result: {:?}", otherwise),
         };
     }

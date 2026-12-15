@@ -80,6 +80,7 @@
 <translation id="8982438328166986164">Prikazuje predloge spletnih mest na podlagi vaših zaznamkov in zgodovine brskanja.</translation>
 <translation id="924029461438529367">Pokaži predloge za iskanje</translation>
 <translation id="9148058034647219655">Zapri</translation>
+<translation id="2139186145475833000">Dodaj na začetni zaslon</translation>
 <translation id="7534079972563542000">Neustavljive domene</translation>
 <translation id="6486983549008741930">Filtriranje vsebine</translation>
 <translation id="2398817776566547893">Omogočite filtre po meri, ki blokirajo regionalne in jezikovne sledilnike in motnje</translation>
@@ -222,6 +223,7 @@
 <translation id="6333347122924254968">Pokaži ikono Brave Rewards v naslovni vrstici</translation>
 <translation id="4393974575368329991">Spodnja navigacijska orodna vrstica</translation>
 <translation id="1834226716203076292">Pokažite spodnjo vrstico za hitri dostop do domače strani, zaznamkov in iskanja</translation>
+<translation id="4710427589850912983">Spodnja orodna vrstica</translation>
 <translation id="1422686363939271829">Ta nastavitev je onemogočena, če je izbran spodnji položaj naslovne vrstice.</translation>
 <translation id="6587448235155023666">Spremembe bodo začele veljati ob ponovnem zagonu brskalnika Brave</translation>
 <translation id="8701563696941209024">PONOVNO ZAŽENITE ZDAJ</translation>
@@ -232,10 +234,11 @@
 <translation id="7198716519700700181">Blokirajte motnje med pretakanjem</translation>
 <translation id="7095369065154683007">Pridružite se projektu Web Discovery in pomagajte pri širitvi indeksa ter izboljšanju rezultatov iskanja. <ph name="LEARN_MORE_START"/>Več informacij<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Logotip Brave</translation>
-<translation id="4767173360729868049">Ilustracija Brave Iskanja</translation>
-<translation id="8241918461631453498">Ilustracija blokiranja motenj</translation>
-<translation id="8213310572767907663">Ilustracija izboljšanja Brave</translation>
 <translation id="2427917529469438577">Blokirajte nadležne motnje na svojih priljubljenih spletnih mestih za pretakanje.</translation>
+<translation id="4449306641116952869">Prilagodite Brave po svoje</translation>
+<translation id="6277590914988156928">Prilagodite brskalnik po svojem okusu: tema, položaj naslovne vrstice, bližnjice in več.</translation>
+<translation id="7180865173735832675">Prilagodi</translation>
+<translation id="4485415417734000333">Uporabi privzeto</translation>
 <translation id="7818938154803162778">Seveda, pomagal bom</translation>
 <translation id="5298784657468199167">Pošljite poročila o zrušitvah</translation>
 <translation id="6188781052835527980">Pošljite anonimna diagnostična poročila, če pride do okvare ali zamrznitve.</translation>
@@ -398,9 +401,10 @@ Ali ste prepričani, da želite to storiti?</translation>
 <translation id="4546260624932151782">Pokaži priljubljene</translation>
 <translation id="5313967007315987356">Dodajanje mesta</translation>
 <translation id="1773147648972887693">Pokaži pogosto obiskane</translation>
+<translation id="7241895942170201367">Dolgo pritisnite ikono za preklop med priljubljenimi in pogosto obiskanimi stranmi</translation>
 <translation id="7134741506051403308">Skrij pripomoček</translation>
 <translation id="1247759249260562308">Uredi priljubljeno</translation>
-<translation id="6387214885349500492">Pripni ta priljubljeni</translation>
+<translation id="7461924472993315131">Pripni</translation>
 <translation id="7462178177755090262">Začetni zaslon</translation>
 <translation id="5365434987337264071">Zadnji odprt zavihek</translation>
 <translation id="6019856124237323989">{HOURS, plural, =1 {Nova kartica po <ph name="HOURS_ONE"/> uri neaktivnosti} two {Nova kartica po <ph name="HOURS_MANY"/> urah neaktivnosti} few {Nova kartica po <ph name="HOURS_MANY"/> urah neaktivnosti} other {Nova kartica po <ph name="HOURS_MANY"/> urah neaktivnosti}}</translation>
@@ -839,9 +843,6 @@ Ali ste prepričani, da želite to storiti?</translation>
 <translation id="4305817255990598646">Zamenjaj</translation>
 <translation id="4804818685124855865">Prekini povezavo</translation>
 <translation id="8009571545960303544">Zahtevan je bil vaš podpis</translation>
-<translation id="3484981968509595506">Aplikacija DApp zahteva vaš javni šifrirni ključ</translation>
-<translation id="2300240008330189182"><ph name="URL"/> zahteva javni šifrirni ključ vaše denarnice. Če se strinjate s posredovanjem tega ključa, vam bo spletno mesto lahko pripravilo šifrirana sporočila.</translation>
-<translation id="3340247553212049934">Zagotovite</translation>
 <translation id="1982257600591932657">Ime omrežja</translation>
 <translation id="5052727830821470769">URL omrežja</translation>
 <translation id="4822132585477111396">ID verige</translation>
@@ -849,9 +850,6 @@ Ali ste prepričani, da želite to storiti?</translation>
 <translation id="7982789257301363584">Omrežje</translation>
 <translation id="6936860995365507185">To bo omogočilo uporabo tega omrežja v denarnici Brave. <ph name="CLICK_START"/>Več o tem<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">Ali dovolite temu mestu, da doda omrežje?</translation>
-<translation id="4857321293515555666">Ta aplikacija želi prebrati to sporočilo, da bi izpolnila vašo zahtevo.</translation>
-<translation id="714506544401754321">Dešifriraj sporočilo</translation>
-<translation id="5039804452771397117">Dovoli</translation>
 <translation id="3378339846292573874">Dodajte predlagani žeton</translation>
 <translation id="2322227405137827074">Ali želite ta element uvoziti?</translation>
 <translation id="1324417023773393937">Brskalnik Brave</translation>

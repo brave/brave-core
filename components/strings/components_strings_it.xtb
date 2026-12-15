@@ -1,9 +1,9 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="it">
-<translation id="1003222766972176318">Promemoria: offerta salvata disponibile</translation>
 <translation id="1008557486741366299">Non adesso</translation>
 <translation id="100957008357583611">Usare la tua posizione?</translation>
+<translation id="4219442846556500284">Il tuo Account Brave potrebbe avere altre forme di cronologia di navigazione all'indirizzo <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/>, ad esempio la tua <ph name="BEGIN_LINK_GAA"/>Cronologia di Gemini<ph name="END_LINK_GAA"/></translation>
 <translation id="1010200102790553230">Carica la pagina più tardi</translation>
 <translation id="1010225406377140704">Contatta l'utente che ha inviato l'invito per chiedergli di inviarti un nuovo link</translation>
 <translation id="1011206368273183593">Preparazione file</translation>
@@ -11,6 +11,7 @@
 <translation id="1015730422737071372">Fornisci ulteriori dettagli</translation>
 <translation id="1016671033299705843">Aggiungi la patente di guida in modo sicuro</translation>
 <translation id="1019413721762100891">Off</translation>
+<translation id="3898257577441589237">Questo problema si verifica a causa di un certificato installato sul dispositivo da te o da un'altra persona. È noto che il certificato viene usato per monitorare e intercettare le reti e non è considerato attendibile da Brave. Esistono alcuni casi leciti per il monitoraggio, ad esempio su una rete scolastica o aziendale, ma Brave vuole assicurarsi che tu sappia che viene effettuato, anche se non puoi interromperlo. Il monitoraggio potrebbe essere effettuato in qualsiasi browser o applicazione che accede al Web.</translation>
 <translation id="1024111578869940408">A volte gli attaccanti imitano i siti modificando l'indirizzo web in modo poco evidente.</translation>
 <translation id="102916930470544692">Passkey</translation>
 <translation id="1030706264415084469"><ph name="URL"/> vuole memorizzare in modo definitivo grandi quantità di dati sul dispositivo</translation>
@@ -52,6 +53,7 @@
 <translation id="1080116354587839789">Adatta in larghezza</translation>
 <translation id="1081061862829655580">Vassoio 19</translation>
 <translation id="1082026381988252344">Scorrere e zoomare sui contenuti della scheda condivisa</translation>
+<translation id="1083351079082239441">Visualizza le azioni principali completate da Gemini durante la navigazione per te</translation>
 <translation id="108859316315249327">Riprova</translation>
 <translation id="1089439967362294234">Cambia password</translation>
 <translation id="1090629319939036170">Menu VR</translation>
@@ -95,7 +97,6 @@
 <translation id="1165174597379888365">Pagina visitata</translation>
 <translation id="7108524493226474140">{COUNT,plural, =0{Nessuno}=1{Da 1 sito (manterrai l'accesso al tuo Account Brave)}other{Da # siti (manterrai l'accesso al tuo Account Brave)}}</translation>
 <translation id="1167877250265821930">Download di <ph name="LANGUAGE"/> non riuscito</translation>
-<translation id="1171306609584863516">Verificata da <ph name="IDP_ORIGIN"/></translation>
 <translation id="1174644974616730562">Busta Chinese #1</translation>
 <translation id="1174723505405632867">Vuoi consentire al sito <ph name="EMBEDDED_URL"/> di usare cookie e dati del sito su <ph name="TOP_LEVEL_URL"/>?
 
@@ -117,6 +118,7 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="1195558154361252544">Le notifiche vengono bloccate automaticamente per tutti i siti, tranne per quelli autorizzati da te</translation>
 <translation id="1197088940767939838">Arancione</translation>
 <translation id="1198412233443148072"><ph name="MEMBER_FIRST_NAME"/> ha rimosso la scheda "<ph name="WEBSITE_TITLE"/>"</translation>
+<translation id="119944043368869598">Cancella tutto</translation>
 <translation id="1201402288615127009">Avanti</translation>
 <translation id="1201895884277373915">Altri dal sito</translation>
 <translation id="1204184165594298176">{0,plural, =1{Copia del file bloccata}other{Copia di <ph name="FILE_COUNT"/> file bloccata}}</translation>
@@ -149,7 +151,6 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="1247030632403369975">Alluminio</translation>
 <translation id="1249643768796040660">Rimuovi queste informazioni</translation>
 <translation id="1253846494229886276">Salvataggio screenshot in corso…</translation>
-<translation id="1253921432148366685"><ph name="TYPE_1"/>, <ph name="TYPE_2"/> (sincronizzati)</translation>
 <translation id="1255931290436977164">Passaporto</translation>
 <translation id="1256368399071562588">&lt;p&gt;Se il sito web che intendi visitare non si apre, prova innanzitutto a correggere l'errore con questi passaggi per la risoluzione dei problemi:&lt;/p&gt;
     &lt;ol&gt;
@@ -212,6 +213,7 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="1353546633704510580">Regione selezionata</translation>
 <translation id="1357195169723583938">Utenti che hanno usato il dispositivo di recente e quando</translation>
 <translation id="1358187717814494928">Crea foglio</translation>
+<translation id="5035989418943891979">Il tuo motore di ricerca in Brave</translation>
 <translation id="1361528602584216624">Limite per Pix: <ph name="TRANSACTION_LIMIT"/> R$</translation>
 <translation id="1363015776076529485">Metodi di pagamento disponibili da selezionare per procedere con il pagamento aperti a schermo intero.</translation>
 <translation id="1363028406613469049">Traccia</translation>
@@ -236,6 +238,7 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="3057197202055415269">Gli attaccanti sul sito che hai cercato di visitare potrebbero indurti con l'inganno a installare software o a rivelare informazioni come password, numeri di telefono o delle carte di credito. Brave consiglia vivamente di tornare indietro. <ph name="BEGIN_LEARN_MORE_LINK"/>Scopri di più sull'avviso<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="1397342126322860141">Aggiungi il documento d'identità in modo sicuro a Google Wallet</translation>
 <translation id="1398743098754840707">I siti aggiunti qui non verranno utilizzati come riferimento per le risposte, anche se la scheda è aperta. Se un sito che aggiungi è attualmente utilizzato in una conversazione, potrebbero essere necessari fino a 30 minuti prima che la conversazione smetta di farvi riferimento.</translation>
+<translation id="1403359480263156644">Nome del titolare della carta aggiornato</translation>
 <translation id="1405567553485452995">Verde chiaro</translation>
 <translation id="1406370515365284486">I tuoi metodi di pagamento verranno comunque salvati</translation>
 <translation id="1406500794671479665">Verifica in corso...</translation>
@@ -453,6 +456,7 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="1746531169546376413">0 gradi</translation>
 <translation id="1747777564644667857">Volo</translation>
 <translation id="1748225549612934682">Abbrevia il testo per ricevere aiuto per la scrittura</translation>
+<translation id="1748985883817578907"><ph name="FULL_NAME"/> - <ph name="EMAIL"/></translation>
 <translation id="1752021286346845558">Mailbox 8</translation>
 <translation id="1753706481035618306">Numero di pagina</translation>
 <translation id="1756026472674246267">Apri link in un'altra scheda</translation>
@@ -537,6 +541,7 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="1913037223029790376">Usa il CVC della carta virtuale</translation>
 <translation id="191374271204266022">Copia come JSON</translation>
 <translation id="1914326953223720820">Servizio di decompressione</translation>
+<translation id="1915335901851260370">Impossibile salvare il nome del titolare della carta in questo momento</translation>
 <translation id="1919367280705858090">Assistenza per un messaggio di errore specifico</translation>
 <translation id="1919526244108283799">400 x 600 mm</translation>
 <translation id="192020519938775529">{COUNT,plural, =0{Nessun sito}=1{1 sito}other{# siti}}</translation>
@@ -554,6 +559,7 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="1940441167050915935">Elimina i codici di sicurezza salvati</translation>
 <translation id="1940937679128415504">Ci sono tavoli liberi nei ristoranti nelle vicinanze stasera?</translation>
 <translation id="194174710521904357">Hai consentito temporaneamente a questo sito di utilizzare i cookie di terze parti. Ciò comporta una minore protezione della navigazione, ma una maggiore probabilità che le funzionalità del sito operino come previsto.</translation>
+<translation id="8515152881111950319">Potresti perdere l'accesso all'account della tua organizzazione oppure subire un furto d'identità. Brave ti consiglia di cambiare subito la password.</translation>
 <translation id="1946849748901605102">12 x 15 in</translation>
 <translation id="1947454675006758438">Pinzatura in alto a destra</translation>
 <translation id="1954847915560574887">A3x3</translation>
@@ -574,10 +580,10 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="1978555033938440688">Versione firmware</translation>
 <translation id="1979156660928743046">Informazioni sui contenuti multimediali</translation>
 <translation id="1980625250417123895">Fai brainstorming con me</translation>
-<translation id="8152900367508796729">Le tue ricerche, i risultati più pertinenti e i contenuti delle pagine corrispondenti vengono inviati a Brave. Questi dati non verranno utilizzati da revisori per migliorare l'AI. La tua organizzazione può modificare queste impostazioni in qualsiasi momento.</translation>
 <translation id="1988881251331415125">Se l'ortografia è corretta, <ph name="BEGIN_LINK"/>prova a eseguire lo strumento Diagnostica della connettività<ph name="END_LINK"/>.</translation>
 <translation id="1991370806334788445">Prova a consentire i cookie di terze parti. In questo modo avrai meno protezione durante la navigazione, ma è più probabile che le funzionalità del sito operino come previsto.</translation>
 <translation id="1992331125980284532">JIS B3</translation>
+<translation id="1996557034791506430">Rimuovere autorizzazione?</translation>
 <translation id="1997484222658892567"><ph name="URL"/> vuole memorizzare in modo definitivo grandi quantità di dati sul computer locale</translation>
 <translation id="1997774360448418989">Carta (Leggera)</translation>
 <translation id="2001146170449793414">{COUNT,plural, =1{e 1 altra}other{e altre #}}</translation>
@@ -610,10 +616,10 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="2048261947532620704">Traduzione della pagina in corso…</translation>
 <translation id="2055016614992422886">Conversazione</translation>
 <translation id="2057654338925604102">Dominio del corriere</translation>
+<translation id="4272901805803707638">Puoi modificare il motore di ricerca in qualsiasi momento nelle impostazioni di Brave. Se non vedi il tuo motore di ricerca preferito, puoi eseguire una ricerca dal sito. Lo vedrai elencato come motore di ricerca visitato di recente nelle impostazioni di Brave e potrai impostarlo come predefinito.</translation>
 <translation id="2059166748188874810">Comune</translation>
 <translation id="2059202684901022309">55,8 × 86,3 cm</translation>
 <translation id="2063929825539050431">Per inviare rapidamente questa pagina a un altro dispositivo, tocca e tieni premuta la barra degli indirizzi</translation>
-<translation id="2064691555167957331">{COUNT,plural, =1{1 suggerimento}other{# suggerimenti}}</translation>
 <translation id="2066969741541525119">Il sito che stai per visitare è stato bloccato dalla tua organizzazione</translation>
 <translation id="2071156619270205202">Questa carta non è idonea per un numero di carta virtuale.</translation>
 <translation id="2071852865256799872">Il tuo browser è gestito dalla tua organizzazione e il tuo profilo è gestito da <ph name="PROFILE_DOMAIN"/></translation>
@@ -642,7 +648,6 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="2102134110707549001">Suggerisci password efficace…</translation>
 <translation id="2102495993840063010">App Android</translation>
 <translation id="2103210856015238101">Carte fedeltà che è possibile compilare tramite tocco aperte a schermo intero.</translation>
-<translation id="2104739941682874393">La compilazione automatica avanzata comprende meglio i moduli e può compilarli automaticamente per te in modo più rapido</translation>
 <translation id="2105237910269166838">Chiedi informazioni su questa pagina</translation>
 <translation id="2107021941795971877">Supporti di stampa</translation>
 <translation id="2108755909498034140">Riavvia il computer</translation>
@@ -654,6 +659,7 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="2118132148597630479">Busta C5</translation>
 <translation id="2119505898009119320">Rilasciato a: <ph name="ORGANIZATION"/> [<ph name="JURISDICTION"/>]</translation>
 <translation id="2119867082804433120">Perforatura in basso a destra</translation>
+<translation id="7981967357122559040">Ignorata perché Brave Browser Cloud Management è disattivato.</translation>
 <translation id="2122214041802369259">Prezzo alto</translation>
 <translation id="2122719317867821810">Questa policy funziona come previsto, ma altrove è impostato un valore in conflitto che viene sostituito da questa policy.</translation>
 <translation id="2124081665399116863">Aggiorna il veicolo in Google Wallet</translation>
@@ -683,6 +689,7 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="2155260325161282517">5 x 7 in</translation>
 <translation id="8044375818484186220">Puoi usare gli indirizzi salvati in tutti i prodotti Brave. L'indirizzo di lavoro esistente non verrà modificato. Il nuovo indirizzo verrà salvato nel tuo Account Brave, <ph name="ACCOUNT"/>.</translation>
 <translation id="2157640075051554492">Notifiche per il monitoraggio dei prezzi</translation>
+<translation id="2158964559178498011">La compilazione automatica è disponibile in più punti: premi Ctrl due volte per trovare e inserire le informazioni</translation>
 <translation id="2161656808144014275">Testo</translation>
 <translation id="2162435186600002085">Logo intestazione principale</translation>
 <translation id="2162535140284745414">Ricevi suggerimenti in tempo reale che possono aiutarti a trovare nuovi modi per navigare con l'AI.</translation>
@@ -706,7 +713,6 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="2188375229972301266">Perforatura multipla in basso</translation>
 <translation id="218940509700321686">Valori separati da virgola</translation>
 <translation id="2190094353033916816">Questa policy ha valori differenti applicati a livello di macchina e utente. La policy funziona come previsto.</translation>
-<translation id="219061769324072544">Credito,Carta,Debito</translation>
 <translation id="2191980191135734720">Sblocca lo schermo nel passaggio successivo, in genere usando la tua impronta. Puoi anche <ph name="LINK_TEXT"/>.</translation>
 <translation id="2194856509914051091">Aspetti da considerare</translation>
 <translation id="2195729137168608510">Protezione email</translation>
@@ -739,6 +745,7 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="2236949375853147973">Le mie attività</translation>
 <translation id="2239100178324503013">Invia ora</translation>
 <translation id="223921069122391343">L'offerta salvata sarà disponibile al momento del checkout utilizzando la compilazione automatica. <ph name="BEGIN_LINK"/>Visualizza i Termini e condizioni<ph name="END_LINK"/></translation>
+<translation id="2241152885794021133">Esci da google.com</translation>
 <translation id="224130779555573777">Aggiungi Redress Number</translation>
 <translation id="2241693394036365668">Viene scaricato un file</translation>
 <translation id="2242389809734574253">Salva IBAN chiuso.</translation>
@@ -790,6 +797,7 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="2318594867107319532">Timestamp ultimo aggiornamento delle norme:</translation>
 <translation id="2321291402658100099">Gestisci le informazioni</translation>
 <translation id="2322254345061973671">{COUNT,plural, =1{1 finestra}other{# finestre}}</translation>
+<translation id="8100082401435090746">Compila automaticamente i dati di questa carta per gli acquisti effettuati in Brave quando la salvi per l'uso con Google Pay</translation>
 <translation id="2325722389016720813">Premi i tasti freccia su o giù per i suggerimenti di compilazione automatica. Digita per attivare il completamento automatico.</translation>
 <translation id="2326283484705860548">Ora puoi compilare automaticamente altre informazioni da Google Wallet</translation>
 <translation id="2326747055382936979">Gestisci la compilazione automatica avanzata</translation>
@@ -805,12 +813,14 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="2348509731468399833">Monitoraggio del prezzo interrotto.</translation>
 <translation id="2348836501965732644">Gestisci le tue informazioni o disattiva questi suggerimenti nelle Impostazioni</translation>
 <translation id="2350796302381711542">Consentire a <ph name="HANDLER_HOSTNAME"/> di aprire tutti i link <ph name="PROTOCOL"/> al posto di <ph name="REPLACED_HANDLER_TITLE"/>?</translation>
+<translation id="6484547507342500969">Questo server non è riuscito a dimostrare che si tratta di <ph name="DOMAIN"/> perché usa un certificato di sicurezza non considerato attendibile da Brave o dalla configurazione di sistema per la crittografia del traffico web. Il problema potrebbe essere dovuto a un'errata configurazione o a un attaccante che intercetta la tua connessione.</translation>
 <translation id="2353297238722298836">Videocamera e microfono consentiti</translation>
 <translation id="2354001756790975382">Altri preferiti</translation>
 <translation id="2355395290879513365">Gli attaccanti potrebbero riuscire a vedere le immagini che visualizzi in questo sito e ingannarti modificandole.</translation>
 <translation id="2356941001189392209">Un elenco limitato di URL di pagine visitate in cui si verificano eventi tecnologici legacy</translation>
 <translation id="2357312461142072202">{NUM_TABS,plural, =1{Verrà condivisa 1 scheda}other{Verranno condivise {NUM_TABS} schede}}</translation>
 <translation id="2357481397660644965">Il tuo dispositivo è gestito da <ph name="DEVICE_MANAGER"/> e il tuo account da <ph name="ACCOUNT_MANAGER"/>.</translation>
+<translation id="3873386935291974050">Visualizza la risposta della Ricerca Brave AI in questa scheda</translation>
 <translation id="2359629602545592467">Multiple</translation>
 <translation id="2359808026110333948">Continua</translation>
 <translation id="236000571258713023">Veicoli</translation>
@@ -822,9 +832,9 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="2367025302166767427">Si è verificato un problema durante l'inserimento delle informazioni</translation>
 <translation id="2367567093518048410">Livello</translation>
 <translation id="2370368710215137370">Caricamento file</translation>
-<translation id="2370739752330685659">Magari più tardi</translation>
 <translation id="2371084566192454134">Schede e gruppi di schede</translation>
 <translation id="237379235388498999">Video salvato su OneDrive</translation>
+<translation id="776356972507701422">In base a una legge della tua regione, Brave ti chiede di scegliere il motore di ricerca predefinito. Questi motori di ricerca sono popolari nella tua regione e vengono mostrati in ordine casuale.</translation>
 <translation id="2378084239755710604">Salva scheda chiusa.</translation>
 <translation id="2380886658946992094">Legal</translation>
 <translation id="5475992123321966556">Personalizza i tuoi strumenti di accessibilità nelle impostazioni di Brave</translation>
@@ -836,6 +846,7 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="239429038616798445">Questo metodo di spedizione non è disponibile. Prova un metodo diverso.</translation>
 <translation id="2396249848217231973">&amp;Annulla eliminazione</translation>
 <translation id="4124760202519850347">Questo IBAN è stato salvato nel tuo Account Brave per consentirti di utilizzarlo sui servizi Brave.</translation>
+<translation id="336808635693308470">Brave sta tentando di modificare i metodi di pagamento.</translation>
 <translation id="2400263725572336749">Aggiungi passaporto</translation>
 <translation id="2400271059665846158">Gestisci le tue carte fedeltà in Google Wallet</translation>
 <translation id="2400600116338235695">Può chiedere di connettersi alle porte seriali</translation>
@@ -853,6 +864,12 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="4819123264415400027">Impossibile salvare questa carta nel tuo Account Brave. È invece salvata su Brave su questo dispositivo.</translation>
 <translation id="2438874542388153331">Perforatura quadrupla a destra</translation>
 <translation id="2442033148418774391">Notifica di Compilazione automatica più intelligente, sempre nel rispetto della tua privacy chiusa</translation>
+<translation id="8517215617486022589">Brave <ph name="BEGIN_EMPHASIS"/>non salverà quanto segue<ph name="END_EMPHASIS"/>:
+          <ph name="BEGIN_LIST"/>
+            <ph name="LIST_ITEM"/>Cronologia di navigazione
+            <ph name="LIST_ITEM"/>Cookie e dati dei siti
+            <ph name="LIST_ITEM"/>Informazioni inserite nei moduli
+          <ph name="END_LIST"/></translation>
 <translation id="2448295565072560657">Periferiche collegate a questo dispositivo mentre hai eseguito l'accesso</translation>
 <translation id="2450019289047528273">Metodi di pagamento e altre informazioni da Google Wallet</translation>
 <translation id="2451201933352935301">Il sito <ph name="URL"/> vuole gestire le finestre su tutti i tuoi display</translation>
@@ -892,6 +909,7 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="2498091847651709837">Scansiona una nuova carta</translation>
 <translation id="2501270939904835585">Etichette (satinate)</translation>
 <translation id="2501278716633472235">Indietro</translation>
+<translation id="250307989715832083">Aggiungi firma</translation>
 <translation id="250346157641628208">Carta (getto di inchiostro)</translation>
 <translation id="2505063700931618106">Dati della carta salvati</translation>
 <translation id="2505268675989099013">Proteggi account</translation>
@@ -912,6 +930,7 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="2530042584066815841">Blocco e uso del mouse</translation>
 <translation id="2535659140340599600">{COUNT,plural, =1{e 1 altra}other{e altre #}}</translation>
 <translation id="2536110899380797252">Aggiungi indirizzo</translation>
+<translation id="2536852576044236667">Precedente fuori dalla visualizzazione</translation>
 <translation id="3140033400151786080">Le altre persone che usano questo dispositivo non vedranno la tua attività, di conseguenza potrai navigare in modo più privato. La modalità di raccolta dei dati da parte dei siti web visitati e dei servizi utilizzati, incluso Brave, rimane invariata. I download e i preferiti verranno salvati.</translation>
 <translation id="775913688704272900">Per vedere la cronologia degli altri tuoi dispositivi, conferma la tua identità. Puoi interrompere la sincronizzazione in qualsiasi momento nelle impostazioni. Brave potrebbe personalizzare la Ricerca e altri servizi in base alla tua cronologia.</translation>
 <translation id="2543236854123609690"><ph name="ORIGIN"/> - Per uscire dalla modalità a schermo intero, tieni premuto |<ph name="ACCELERATOR"/>|</translation>
@@ -949,8 +968,8 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="2593272815202181319">Monospace</translation>
 <translation id="2594318783181750337">Visualizzazione web rapida:</translation>
 <translation id="2595719060046994702">Il dispositivo e l'account in uso non sono gestiti da un'azienda o da un'altra organizzazione.</translation>
+<translation id="6326805297893828864">Per poter stabilire una connessione protetta, l'orologio deve essere impostato correttamente perché i certificati utilizzati dai siti web per identificarsi sono validi soltanto per determinati periodi di tempo. L'orologio del dispositivo è sbagliato, pertanto Brave non può verificare i certificati.</translation>
 <translation id="2597378329261239068">Questo documento è protetto da password. Inserisci una password.</translation>
-<translation id="8100082401435090746">Compila automaticamente i dati di questa carta per gli acquisti effettuati in Brave quando la salvi per l'uso con Google Pay</translation>
 <translation id="2602283642570832995">Questa azione potrebbe violare le norme di <ph name="DOMAIN"/></translation>
 <translation id="2605979593348332811">Nome fonetico</translation>
 <translation id="2606760465469169465">Verifica automatica</translation>
@@ -966,7 +985,6 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="2625385379895617796">L'orologio è avanti</translation>
 <translation id="262745152991669301">Può chiedere di connettersi ai dispositivi USB</translation>
 <translation id="2627847595568876492">Estrazione del testo dal PDF in corso…</translation>
-<translation id="6484547507342500969">Questo server non è riuscito a dimostrare che si tratta di <ph name="DOMAIN"/> perché utilizza un certificato di sicurezza non considerato attendibile da Brave o dalla configurazione di sistema per la crittografia del traffico web. Il problema potrebbe essere dovuto a un'errata configurazione o a un attaccante che intercetta la connessione.</translation>
 <translation id="2628224721443278970">Accedi a Microsoft OneDrive</translation>
 <translation id="2631059741268498165">L'amministratore ha localizzato questo dispositivo mentre era disattivato. È stato riattivato ed è pronto all'uso.</translation>
 <translation id="2634124572758952069">Impossibile trovare l'indirizzo IP del server di <ph name="HOST_NAME"/>.</translation>
@@ -1000,7 +1018,6 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="2687555958734450033">Dimensioni predefinite</translation>
 <translation id="2688186765492306706">500 x 760 mm</translation>
 <translation id="2688969097326701645">Sì, continua</translation>
-<translation id="2690699652723742414">Ultimi 30 giorni</translation>
 <translation id="2691385045260836588">Modello</translation>
 <translation id="2691924980723297736">Avviso di sicurezza</translation>
 <translation id="8451337154958182027">Brave Enterprise Core ti consente di gestire le policy, le app e le estensioni del browser dal cloud</translation>
@@ -1031,6 +1048,7 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="2728127805433021124">Il certificato del server è stato firmato utilizzando un algoritmo di firma debole.</translation>
 <translation id="272937284275742856">Verifica sicura dei dati di pagamento in corso…</translation>
 <translation id="2730326759066348565"><ph name="BEGIN_LINK"/>Eseguire lo strumento Diagnostica della connettività<ph name="END_LINK"/></translation>
+<translation id="5887670611153282204">Scopri di più sul tuo motore di ricerca in Brave</translation>
 <translation id="2731382536835015353">111,7 × 172,7 cm</translation>
 <translation id="2734797989819862638">Non copiare</translation>
 <translation id="2738771556149464852">Non dopo</translation>
@@ -1046,6 +1064,7 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="277133753123645258">Metodo di spedizione</translation>
 <translation id="277499241957683684">Record del dispositivo mancante</translation>
 <translation id="2775884851269838147">Prima pagina di stampa</translation>
+<translation id="3173824377856109157">Brave può compilare automaticamente i campi difficili che la compilazione automatica standard potrebbe non riuscire a compilare</translation>
 <translation id="2781692009645368755">Google Pay</translation>
 <translation id="2781799097551205934">Preparazione del pagamento in corso…</translation>
 <translation id="2784474685437057136">B5 Extra</translation>
@@ -1059,16 +1078,19 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="2807052079800581569">Posizione Y immagine</translation>
 <translation id="2808278141522721006">Puoi attivare o disattivare Windows Hello nelle <ph name="SETTINGS"/></translation>
 <translation id="2820957248982571256">Scansione…</translation>
+<translation id="282457273878278063">Gestisci i dati di contatto</translation>
 <translation id="2824775600643448204">Barra degli indirizzi e di ricerca</translation>
 <translation id="2826760142808435982">La connessione è stata criptata e autenticata utilizzando <ph name="CIPHER"/> e <ph name="KX"/> come meccanismo di scambio delle chiavi.</translation>
 <translation id="2828797285817981634">Sensori di movimento consentiti per ora</translation>
 <translation id="2835907903001172712">Panoramica del browser</translation>
+<translation id="2836653778330912701">Successiva fuori dalla visualizzazione</translation>
 <translation id="2837891525090413132">Può chiedere di bloccare e usare la tastiera</translation>
 <translation id="2839032553903800133">Notifiche bloccate</translation>
 <translation id="2839501879576190149">Sito falso</translation>
 <translation id="844810198869599189">I contenuti della pagina di pagamento vengono condivisi con Brave per offrire queste opzioni. I piani di pagamento sono soggetti a idoneità. Per nascondere le opzioni di pagamento posticipato nella compilazione automatica, vai alle <ph name="IDS_AUTOFILL_CARD_BNPL_SELECT_PROVIDER_FOOTNOTE_HIDE_OPTION_PAYMENT_SETTINGS_LINK_TEXT"/>.</translation>
 <translation id="2843623755398178332">Consentire scorrimento e zoom della scheda condivisa?</translation>
 <translation id="2849936225196189499">Critica</translation>
+<translation id="2850376380414956858">Esci da tutti gli account</translation>
 <translation id="2851291081585704741">Sei offline</translation>
 <translation id="7250620099767663516">Decidi quali informazioni di Brave salvare nel tuo Account Brave.</translation>
 <translation id="2858134430383535011">200 x 300 mm</translation>
@@ -1085,6 +1107,7 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="2881276955470682203">Salvare la carta?</translation>
 <translation id="2882280148032777436">Elimina Known Traveler Number</translation>
 <translation id="2882949212241984732">Piegatura a doppia finestra</translation>
+<translation id="5539282829066374332">Il tuo motore di ricerca in Brave</translation>
 <translation id="2893773853358652045">Quarto rullo</translation>
 <translation id="2894137550885451583">Questi sono i prezzi in <ph name="CURRENCY"/> per il prodotto <ph name="PRODUCT"/></translation>
 <translation id="2895244606836384727">Promemoria: i tuoi gruppi di schede</translation>
@@ -1100,7 +1123,9 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="2910062169995917863">Sessione scaduta</translation>
 <translation id="7165817952874613339">Le impostazioni di Google Wallet si applicano alle informazioni salvate da Brave</translation>
 <translation id="2911973620368911614">ID utente Job Accounting</translation>
+<translation id="6373940988468425649">In genere <ph name="SITE"/> utilizza la crittografia per proteggere le tue informazioni. Questa volta, quando Brave ha provato a connettersi a <ph name="SITE"/>, il sito web ha restituito credenziali insolite e non corrette. È possibile che un attaccante stia cercando di spacciarsi per il sito <ph name="SITE"/> oppure che una schermata di accesso alla rete Wi-Fi abbia interrotto la connessione. Le tue informazioni sono ancora al sicuro perché Brave ha interrotto la connessione prima che avvenissero scambi di dati.</translation>
 <translation id="2915068235268646559">Arresto anomalo dalle ore <ph name="CRASH_TIME"/></translation>
+<translation id="291568339791418558">Tutti i dispositivi</translation>
 <translation id="2916038427272391327">Chiudi altri programmi</translation>
 <translation id="2917630513638801879">Ciano 1</translation>
 <translation id="2922350208395188000">Il certificato del server non può essere verificato.</translation>
@@ -1108,6 +1133,7 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="2925032407415783182">Salva il biglietto per un evento su Wallet</translation>
 <translation id="2039679058572892861">Pulsante Crea documento, attiva per creare rapidamente un nuovo documento Brave</translation>
 <translation id="2925673989565098301">Metodo di consegna</translation>
+<translation id="2927328994673424423">2 settimane fa</translation>
 <translation id="2928426578619531300">Utente affiliato</translation>
 <translation id="2929525460561903222">{SHIPPING_ADDRESS,plural, =0{<ph name="SHIPPING_ADDRESS_PREVIEW"/>}=1{<ph name="SHIPPING_ADDRESS_PREVIEW"/> e <ph name="NUMBER_OF_ADDITIONAL_ADDRESSES"/> altro}other{<ph name="SHIPPING_ADDRESS_PREVIEW"/> e altri <ph name="NUMBER_OF_ADDITIONAL_ADDRESSES"/>}}</translation>
 <translation id="2930531075747147366">Scheda dall'altro dispositivo</translation>
@@ -1141,12 +1167,14 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="2977665033722899841"><ph name="ROW_NAME"/>, attualmente selezionata. <ph name="ROW_CONTENT"/></translation>
 <translation id="6172169316494799304">Il CVC di questa carta verrà criptato e salvato nel tuo Account Brave per velocizzare i pagamenti</translation>
 <translation id="2985398929374701810">Inserisci un indirizzo valido</translation>
+<translation id="2985848978986605722">Usa i tasti Freccia sinistra o destra per navigare tra i link alle fonti.</translation>
 <translation id="2986485254770343131">Salvataggio dei file della fotocamera in corso…</translation>
 <translation id="2987034854559945715">Nessuna funzionalità corrispondente</translation>
 <translation id="2989742184762224133">Doppia pinzatura in alto</translation>
 <translation id="2991174974383378012">Condivisione con i siti web</translation>
 <translation id="299122504639061328">Gestisci il motore di ricerca predefinito e la ricerca su siti</translation>
 <translation id="2991571918955627853">Al momento non puoi visitare il sito web <ph name="SITE"/> perché utilizza HSTS. In genere gli errori di rete e gli attacchi sono temporanei, pertanto questa pagina potrebbe funzionare più tardi.</translation>
+<translation id="288933326661929857">Verifica la tua identità per consentire a Brave di inserire i tuoi dati di pagamento.</translation>
 <translation id="2995121550202354573">Utilizza per tutti i profili ospite</translation>
 <translation id="2995517112308048736">Dimensioni file:</translation>
 <translation id="3001783404098700732">Per la compilazione automatica con un metodo di pagamento salvato, seleziona il pulsante Compila automaticamente pagamento.</translation>
@@ -1170,6 +1198,7 @@ In caso contrario l'uso sarà bloccato dalle impostazioni sulla privacy. I conte
 <translation id="3030331669969285614">Questi flag impediscono o ripristinano una modifica che provoca un errore e saranno disponibili solo per un periodo di tempo limitato.</translation>
 <translation id="5877261609750575671">Il tuo indirizzo di casa può aiutarti a svolgere attività sui servizi Brave, ad esempio a ricevere risultati di ricerca più pertinenti e indicazioni stradali in Brave Maps. Puoi modificare o eliminare il tuo indirizzo <ph name="BEGIN_LINK"/>nel tuo Account Brave <ph name="ACCOUNT"/><ph name="END_LINK"/>.</translation>
 <translation id="3033777742142108756">Sensori di movimento e di luce consentiti per ora</translation>
+<translation id="2503604114553969437">Ricerca Brave in Brave</translation>
 <translation id="3034526003882782781">Scorrimento e zoom consentiti</translation>
 <translation id="3037177537145227281">Monitoraggio del prezzo</translation>
 <translation id="3037605927509011580">Uffa!</translation>
@@ -1225,7 +1254,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="31207688938192855"><ph name="BEGIN_LINK"/>Prova a eseguire lo strumento Diagnostica della connettività<ph name="END_LINK"/>.</translation>
 <translation id="3120807611504813890">Busta (leggera)</translation>
 <translation id="3121994479408824897">Vai a <ph name="DOMAIN"/></translation>
-<translation id="3122696783148405307">Mostra i risultati degli ultimi 30 giorni</translation>
 <translation id="3126023634486644099">Etichette (fisse)</translation>
 <translation id="3131746543143948171">Questo sito sembra simile ad altri siti associati a phishing, malware e truffe. <ph name="BEGIN_LEARN_MORE_LINK"/>Scopri di più<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="3132345256151444894">Salva Redress Number</translation>
@@ -1238,11 +1266,13 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="3141337053413339205">Passa a questa scheda.</translation>
 <translation id="3144458715650412431">Sono state applicate policy di test. Controllale e reimpostale all'indirizzo chrome://policy/test. Le policy amministrative non verranno applicate.</translation>
 <translation id="3145945101586104090">Decodifica della risposta non riuscita</translation>
+<translation id="479428530563775053">Salva le tue informazioni in <ph name="GOOGLE_WALLET_TITLE"/> e velocizza le attività, ad esempio la compilazione dei moduli nei prodotti Brave. Puoi controllare <ph name="HOW_INFO_IS_USED_LINK"/> nelle impostazioni del tuo documento personale per <ph name="ACCOUNT"/>. <ph name="PRIVACY_POLICY_LINK"/></translation>
 <translation id="3150653042067488994">Errore temporaneo del server</translation>
 <translation id="6312561205154152917">Pulsante Crea foglio, attiva per creare rapidamente un nuovo foglio Brave</translation>
 <translation id="3154506275960390542">Questa pagina include un modulo che potrebbe non essere inviato in modo sicuro. I dati inviati possono essere visualizzati da altri durante il transito o potrebbero essere modificati da un attaccante al fine di modificare i dati ricevuti dal server.</translation>
 <translation id="3154987252551138431">Si è verificato un errore durante l'utilizzo di Condivisione nelle vicinanze</translation>
 <translation id="315504272643575312">Il tuo account è gestito da <ph name="MANAGER"/>.</translation>
+<translation id="4805806622840861220">Riavvia Brave</translation>
 <translation id="3156511682997763015">Avanti di 10 secondi</translation>
 <translation id="3157931365184549694">Ripristina</translation>
 <translation id="3158539265159265653">Disco</translation>
@@ -1304,6 +1334,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="3248329428895535435">Non mostrare per questo sito</translation>
 <translation id="3249102948665905108">Caricamento del file su <ph name="CLOUD_PROVIDER"/> completato con errori</translation>
 <translation id="3254301855501243548">18 x 22 in</translation>
+<translation id="907470742420136113">Brave sta cercando di modificare le impostazioni per la compilazione dei metodi di pagamento.</translation>
 <translation id="6900454207575412115"><ph name="CREATE_GOOGLE_CALENDAR_EVENT_FOCUSED_FRIENDLY_MATCH_TEXT"/>, premi Tab e poi Invio per creare rapidamente un nuovo evento in Brave Calendar</translation>
 <translation id="3261180263071638338">Notifica di Compilazione automatica da Gmail e altro chiusa</translation>
 <translation id="3261488570342242926">Scopri di più sulle carte virtuali</translation>
@@ -1326,6 +1357,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="3282085321714087552">La tua organizzazione, <ph name="ENROLLMENT_DOMAIN"/>, ha inviato alcune informazioni, quali impostazioni o policy, ai siti web indicati di seguito.</translation>
 <translation id="3286372614333682499">verticale</translation>
 <translation id="3287510313208355388">Scarica quando è online</translation>
+<translation id="3288416906300127968">Vai alla chat con Gemini</translation>
 <translation id="3289578402369490638">Da altri negozi sul web</translation>
 <translation id="3293642807462928945">Scopri di più sulla norma <ph name="POLICY_NAME"/></translation>
 <translation id="5894665462526421022">Visualizza e gestisci le tue password nelle impostazioni di Brave</translation>
@@ -1340,11 +1372,13 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="33073482541490531">La password appena usata è stata compromessa nell'ambito di una violazione dei dati. Il Gestore delle password consiglia di cambiarla subito.</translation>
 <translation id="4731386748664539266">Pulsante Personalizza Brave, attiva per personalizzare l'aspetto del browser</translation>
 <translation id="3308006649705061278">Unità organizzativa (OU)</translation>
+<translation id="2679746641101586196">Brave sta cercando di inserire le tue informazioni sensibili su <ph name="APP_NAME"/>.</translation>
 <translation id="3312952471765023168">Caricamento riuscito</translation>
 <translation id="3323135197619890621">Attiva la compilazione automatica per semplificare gli acquisti</translation>
 <translation id="3324687287337751929">4 x 6 in</translation>
 <translation id="3325568918769906282">in ordine decrescente</translation>
 <translation id="3325662270238538525">Accessi e modifiche recenti ai file, inclusi nomi dei file, impronte digitali dei contenuti dei file, origine del download e metadati</translation>
+<translation id="3326857361043236066">Azioni chiave di Gemini durante la navigazione</translation>
 <translation id="3329013043687509092">Saturazione</translation>
 <translation id="3333762389743153920">Non idonea per carta virtuale</translation>
 <translation id="3338095232262050444">Sicuro</translation>
@@ -1395,6 +1429,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="3423742043356668186">Sistema specificato</translation>
 <translation id="3426672782316020729">Aggiorna il passaporto in Google Wallet</translation>
 <translation id="3427342743765426898">&amp;Ripeti modifica</translation>
+<translation id="3006790309890592320">Brave ti consiglia di reimpostare la password, se l'hai utilizzata su altri siti.</translation>
 <translation id="3428151540071562330">Uno o più URI del modello server DnsOverHttpsTemplates non sono validi e non verranno utilizzati.</translation>
 <translation id="3432601291244612633">Chiudi pagina</translation>
 <translation id="3044702330949941099">Gestore delle password di Brave richiede un maggiore accesso</translation>
@@ -1423,7 +1458,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="3478033058537426179">Per gruppo</translation>
 <translation id="3479552764303398839">Non adesso</translation>
 <translation id="3481315707647070701">Visualizza e modifica</translation>
-<translation id="3484861421501147767">Promemoria: codice promozionale salvato disponibile</translation>
+<translation id="7486559383537872796">Potresti non riuscire più ad accedere al tuo Account Brave. Brave consiglia di cambiare subito la password. Ti verrà chiesto di eseguire l'accesso.</translation>
 <translation id="3569096371291033687">Per usare le password e altri dati salvati nel tuo Account Brave, verifica la tua identità</translation>
 <translation id="3487845404393360112">Vassoio 4</translation>
 <translation id="3493881266323043047">Validità</translation>
@@ -1522,6 +1557,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="3632503704576938756">Condivisione schermo riattivata</translation>
 <translation id="3632892046558972264">Condivisione schermo in pausa</translation>
 <translation id="3634530185120165534">Vassoio 5</translation>
+<translation id="1015173303159845845">Hai appena inserito la tua password su un sito ingannevole. Per proteggere i tuoi account, Brave ti consiglia di controllare le password salvate.</translation>
 <translation id="3638102297696182302">Riprendi Aiutami a scrivere. Premi Tab e premi Invio per aprire</translation>
 <translation id="5164471176749888807">Questo IBAN è stato salvato in Google Wallet per consentirti di utilizzarlo sui prodotti Brave.</translation>
 <translation id="3642196846309122856">Riprova a scaricare i file</translation>
@@ -1545,6 +1581,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="3671540257457995106">Consentire ridimensionamento?</translation>
 <translation id="3672568546897166916">Errore in <ph name="ERROR_PATH"/>: <ph name="ERROR_MESSAGE"/></translation>
 <translation id="3675563144891642599">Terzo rullo</translation>
+<translation id="3675778643732456976"><ph name="SUGGESTION_TEXT"/>, si apre nel riquadro laterale</translation>
 <translation id="3676592649209844519">ID dispositivo:</translation>
 <translation id="3677008721441257057">Forse intendevi &lt;a href="#" id="dont-proceed-link"&gt;<ph name="DOMAIN"/>&lt;/a&gt;?</translation>
 <translation id="3678029195006412963">Impossibile firmare la richiesta</translation>
@@ -1556,7 +1593,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="3693516565203081475">Scegli metodo di pagamento</translation>
 <translation id="3698353241727597930">L'amministratore ha configurato il salvataggio di <ph name="FILES"/> nello spazio di archiviazione <ph name="CLOUD_STORAGE"/> gestito dall'azienda. Questi file potrebbero essere monitorati, controllati e conservati quando li elimini.</translation>
 <translation id="974818914962304978">Pulsante Crea sito, attiva per creare rapidamente un nuovo sito in Brave Sites</translation>
-<translation id="3698708128812719147">Premi Ctrl due volte in qualsiasi punto del web per trovare e inserire altri dati</translation>
 <translation id="3700094625653511150">Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="IDS_AUTOFILL_CARD_BNPL_SELECT_PROVIDER_FOOTNOTE_HIDE_OPTION_PAYMENT_SETTINGS_LINK_TEXT"/></translation>
 <translation id="3700966190175650601">Stai usando l'impronta per inserire le password</translation>
 <translation id="3701427423622901115">Reimpostazione confermata.</translation>
@@ -1592,14 +1628,17 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="3738166223076830879">Il tuo browser è gestito dal tuo amministratore.</translation>
 <translation id="3739842843727261045">Mi piace invia un feedback positivo relativo a questi risultati</translation>
 <translation id="3740447166056383374">La revisione è obbligatoria prima della copia</translation>
+<translation id="6357650538613458024">Aiuta Brave a comprendere e compilare meglio i moduli complessi elaborando in modo sicuro i dati sui server di Brave. Le tue informazioni rimangono private e non vengono esaminate da nessuno.</translation>
 <translation id="3744111561329211289">Sincronizzazione in background</translation>
 <translation id="3744212718085287312">La prossima volta vuoi pagare in modo più sicuro con una carta virtuale?</translation>
+<translation id="8896585555528145662">Al momento non puoi visitare il sito <ph name="SITE"/> perché tale sito web ha inviato credenziali criptate che Brave non è riuscito a elaborare. Gli attacchi e gli errori di rete in genere sono temporanei, pertanto è possibile che questa pagina funzioni più tardi.</translation>
 <translation id="8500803517201014627">Il testo, i contenuti e l'URL della pagina su cui stai scrivendo verranno inviati a Brave, esaminati da persone e utilizzati per migliorare questa funzionalità. Evita di inserire informazioni personali (come dettagli medici o finanziari) o di utilizzare questo strumento su siti che contengono informazioni private o sensibili.</translation>
 <translation id="3748009735914587286">Metallo (lucido)</translation>
 <translation id="3748647055058832337">Non disponibile per questo commerciante</translation>
 <translation id="4084353961109487742">Il metodo di pagamento automatico salvato potrebbe essere utilizzato per questo pagamento. Per disattivare gli e-wallet o l'app per pagamenti in Brave, vai alle <ph name="BEGIN_LINK1"/>impostazioni di pagamento<ph name="END_LINK1"/></translation>
 <translation id="3752181611900535304">Salvare l'indirizzo nell'account?</translation>
 <translation id="3752543821772132562">Ignorata perché la policy <ph name="POLICY_NAME"/> non è stata configurata.</translation>
+<translation id="3753412199586870466">Apri riquadro laterale</translation>
 <translation id="3754210790023674521">Esci da Picture in picture</translation>
 <translation id="3757511311058373406">Filtri di navigazione automatica</translation>
 <translation id="3759461132968374835">Non hai segnalato arresti anomali di recente. Quelli che si sono verificati quando la segnalazione degli arresti anomali era disabilitata non verranno visualizzati qui.</translation>
@@ -1613,12 +1652,10 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="3769584711865378220"><ph name="URL"/> vuole modificare l'accesso alla posizione da approssimativa a esatta</translation>
 <translation id="3772211998634047851">Carta (per scrivere)</translation>
 <translation id="8247912309816231326"><ph name="CREATE_GOOGLE_KEEP_NOTE_FOCUSED_FRIENDLY_MATCH_TEXT"/>, premi Tab e poi Invio per creare rapidamente una nuova nota in Brave Keep</translation>
-<translation id="5647245195700278791">L'account Pix verrà collegato a <ph name="ACCOUNT_EMAIL"/>. Per disattivare il rilevamento del codice Pix, vai alle <ph name="BEGIN_LINK1"/>Impostazioni di Brave<ph name="END_LINK1"/></translation>
 <translation id="3780694243617746492">Raccoglitore</translation>
 <translation id="3783418713923659662">Mastercard</translation>
 <translation id="3784372983762739446">Dispositivi Bluetooth</translation>
 <translation id="3243782951628874989">In genere ti connetti ai siti in modo sicuro, ma questa volta Brave non ha potuto usare una connessione sicura. Un attaccante potrebbe tentare di intercettare o modificare la connessione di rete. <ph name="LEARN_MORE"/></translation>
-<translation id="378611282717571199">I risultati più pertinenti per "<ph name="SEARCH_QUERY"/>"</translation>
 <translation id="3787429331139352881">Riscrivi il seguente testo in modo che sia professionale, cortese e chiaro per un ambiente di lavoro. Mantieni il messaggio principale originale, ma eleva il tono in modo che sia appropriato per un pubblico di dirigenti: [Inserisci qui il testo]</translation>
 <translation id="3787887386289385215"><ph name="ISSUER_1_NAME"/>, <ph name="ISSUER_2_NAME"/> o <ph name="ISSUER_3_NAME"/></translation>
 <translation id="3789841737615482174">Installa</translation>
@@ -1660,8 +1697,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="3831915413245941253"><ph name="ENROLLMENT_DOMAIN"/> ha installato estensioni relative a funzioni aggiuntive. Le estensioni hanno accesso ad alcuni tuoi dati.</translation>
 <translation id="3832522519263485449">Perforatura multipla a sinistra</translation>
 <translation id="3835233591525155343">Utilizzo del dispositivo</translation>
-<translation id="383710924053593293">Compila più campi più velocemente</translation>
-<translation id="3841356782900714251">Lettori di smart card</translation>
 <translation id="3843447501960446468">Gestisci le carte fedeltà…</translation>
 <translation id="3844725157150297127">RA1</translation>
 <translation id="5749930378398424146"><ph name="CREATE_GOOGLE_DOC_FOCUSED_FRIENDLY_MATCH_TEXT"/>, premi Tab e poi Invio per creare rapidamente un nuovo documento Brave</translation>
@@ -1768,7 +1803,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="4047351652147966654">45,7 × 60,9 cm</translation>
 <translation id="404831776305217138">L'URL di aggiornamento per l'estensione con ID "<ph name="EXTENSION_ID"/>" non è valido o utilizza uno schema non supportato. Gli schemi supportati sono: <ph name="HTTP_SCHEME"/>, <ph name="HTTPS_SCHEME"/> e <ph name="FILE_SCHEME"/>.</translation>
 <translation id="2635033286761217583">Potrai usarlo su tutti i prodotti Brave</translation>
-<translation id="336808635693308470">Brave sta cercando di modificare i metodi di pagamento.</translation>
 <translation id="4051369790469504434">Compila automaticamente utilizzando un metodo di pagamento salvato</translation>
 <translation id="4052683751389375539">Modifica, si apre in una nuova finestra</translation>
 <translation id="4056223980640387499">Seppia</translation>
@@ -1779,6 +1813,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="4067774859633143413">Per uscire dalla modalità a schermo intero e visualizzare il download, tieni premuto |<ph name="ACCELERATOR"/>|</translation>
 <translation id="4067947977115446013">Aggiungi un indirizzo valido</translation>
 <translation id="4072486802667267160">Si è verificato un errore durante l'elaborazione dell'ordine. Riprova.</translation>
+<translation id="4073293290376142777">Accedere?</translation>
 <translation id="4073376909608563327">Impossibile usare lo sblocco del dispositivo</translation>
 <translation id="4073797364926776829">Visualizza carta</translation>
 <translation id="4075732493274867456">Il client e il server non supportano una suite di crittografia o una versione del protocollo SSL comuni.</translation>
@@ -1811,6 +1846,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="4107047499377819067">È iniziata l'installazione dei servizi in background della VPN. L'operazione potrebbe richiedere alcuni minuti.</translation>
 <translation id="4110642094637545339">Logo di Google Pay e AfterPay</translation>
 <translation id="4110652170750985508">Verifica il pagamento</translation>
+<translation id="411071007970303441">Tutti gli attori</translation>
 <translation id="4112140312785995938">Vai indietro</translation>
 <translation id="270198531912208609">Vuoi salvare questa carta nel tuo Account Brave e su questo dispositivo?</translation>
 <translation id="4114146879518089587">Continua sul sito</translation>
@@ -1818,11 +1854,9 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="4116701314593212016">JIS B7</translation>
 <translation id="4116798170070772848">RA2</translation>
 <translation id="4117700440116928470">L'ambito della norma non è supportato.</translation>
-<translation id="411918202192379658">La compilazione automatica è migliorata</translation>
 <translation id="4121428309786185360">Scade in data</translation>
 <translation id="4123572138124678573">Tripla perforatura in basso</translation>
 <translation id="412601465078863288">Timeout del caricamento</translation>
-<translation id="4129401438321186435">{COUNT,plural, =1{1 altro}other{# altri}}</translation>
 <translation id="4129810348470013900">Si è verificato un problema. Controlla la connessione a internet e riprova.</translation>
 <translation id="4130226655945681476">Controllare i cavi di rete, il modem e il router</translation>
 <translation id="4132448310531350254">Gestori duplicati per file_extension "<ph name="FILE_EXTENSION"/>" indicati dalle app "<ph name="POLICY_IDS_LIST"/>".</translation>
@@ -1858,7 +1892,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="4185037616931963178">Aggiorna il numero di rettifica in modo sicuro</translation>
 <translation id="4186035307311647330">Annulla monitoraggio prezzo</translation>
 <translation id="4191334393248735295">Lunghezza</translation>
-<translation id="4192770747482479191">Premi ⌘ due volte ovunque sul web per trovare e inserire altre informazioni</translation>
 <translation id="9150836098508392713">Pulsante Leggi i suggerimenti di Brave, attiva per scoprire di più sulle funzionalità di Brave</translation>
 <translation id="4195643157523330669">Apri in un'altra scheda</translation>
 <translation id="4196861286325780578">&amp;Ripeti spostamento</translation>
@@ -1876,6 +1909,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="4218327733815631046">Mantieni posizione approssimativa</translation>
 <translation id="4219596572397833317">Visualizza la cronologia dei prezzi e altro ancora per fare acquisti più intelligenti.</translation>
 <translation id="4220128509585149162">Arresti anomali</translation>
+<translation id="4220745762102459826">e altro</translation>
 <translation id="4223404254440398437">Microfono non consentito</translation>
 <translation id="4226937834893929579"><ph name="BEGIN_LINK"/>Prova a eseguire lo strumento Diagnostica di rete<ph name="END_LINK"/>.</translation>
 <translation id="4230204356098880324">Può chiedere di usare e muovere la videocamera</translation>
@@ -1928,6 +1962,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="4297937944457164390"><ph name="ATTRIBUTE_NAME"/> aggiornato</translation>
 <translation id="4298148761711700950">Paga istantaneamente senza caricare il QR</translation>
 <translation id="4298925811540301889">I cookie di questo sito sono sincronizzati su tutti i tuoi dispositivi ChromeOS. Per gestire i dati da sincronizzare, vai a <ph name="SYNC_SETTINGS"/>.</translation>
+<translation id="4299360487321267760"><ph name="APP_NAME"/> fonte <ph name="SOURCE_INDEX"/></translation>
 <translation id="4299919199185766032">Il nome della scorciatoia supera la lunghezza massima consentita di <ph name="MAX_LENGTH"/> caratteri.</translation>
 <translation id="4300272766492248925">Apri app</translation>
 <translation id="4300675098767811073">Perforatura multipla a destra</translation>
@@ -1958,6 +1993,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="4333561522337981382">Gestire le finestre su tutti i tuoi schermi</translation>
 <translation id="4333854382783149454">PKCS #1 SHA-1 con crittografia RSA</translation>
 <translation id="4336913590841287350">Questa policy non è ancora supportata come policy relativa agli utenti su iOS.</translation>
+<translation id="1509594448174161374">Nella cronologia di Brave, puoi vedere le azioni chiave completate da Gemini durante la navigazione per te</translation>
 <translation id="5792122559159836842">Questo annuncio usava troppe risorse per il tuo dispositivo, pertanto Brave l'ha rimosso.</translation>
 <translation id="4340810192899866471">Importa da JSON</translation>
 <translation id="6116812392674177288">Questo computer sembra non essere gestito dall'azienda, pertanto la norma consente di installare automaticamente soltanto le estensioni ospitate sul Brave Web Store. L'URL di aggiornamento del Brave Web Store è "<ph name="CWS_UPDATE_URL"/>".</translation>
@@ -1971,6 +2007,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="4357577888320640139">Condividere automaticamente le schede pertinenti in ogni conversazione?</translation>
 <translation id="4358059973562876591">I modelli che hai specificato potrebbero non essere applicati a causa di un errore con la policy DnsOverHttpsMode.</translation>
 <translation id="4358461427845829800">Gestisci metodi di pagamento…</translation>
+<translation id="5442778523450464826">Hai appena inserito la tua password su un sito ingannevole. Brave può aiutarti. Per cambiare la password e informare Brave che il tuo account potrebbe essere a rischio, fai clic su Proteggi account.</translation>
 <translation id="4366943895537458493">Lastra</translation>
 <translation id="4369179505195332608">Modifica patente di guida</translation>
 <translation id="437040971055499437">Si verifica un evento di sicurezza</translation>
@@ -1986,6 +2023,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="4387362115623213806">Aiutami a scrivere una bozza di risposta cortese per declinare un appuntamento</translation>
 <translation id="4387692837058041921">Il caricamento del file su Microsoft OneDrive è stato messo in pausa</translation>
 <translation id="4390472908992056574">Brim</translation>
+<translation id="4394980935660306080">Questa settimana</translation>
 <translation id="4395550503472021297">Questa policy controlla il comportamento predefinito delle seguenti policy: <ph name="POLICIES"/></translation>
 <translation id="4396554829965096368">Patente di guida</translation>
 <translation id="4397978002248035985">Apre un popup di verifica sul sito web della tua banca</translation>
@@ -2000,10 +2038,12 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="4412377069090572315">Cosa dicono le persone</translation>
 <translation id="4414515549596849729">cookie e dati dei siti</translation>
 <translation id="4415156962929755728">Plastica (lucida)</translation>
+<translation id="5749788945734786627">Gestisci il tuo Account Brave</translation>
 <translation id="4415426530740016218">Indirizzo di ritiro</translation>
 <translation id="4415748029120993980">Curva ellittica SECG secp384r1 (anche nota come NIST P-384)</translation>
 <translation id="4418150423720608641">ML-DSA-87</translation>
 <translation id="4419287616181386201">Le password possono essere eliminate nelle relative impostazioni di gestione</translation>
+<translation id="4906192414477726331">Questo server non è riuscito a dimostrare che si tratta di <ph name="DOMAIN"/>; il relativo certificato di sicurezza non è considerato attendibile da Brave. Il problema potrebbe essere dovuto a un'errata configurazione o a un attaccante che intercetta la connessione.</translation>
 <translation id="4425137053900958839">Approfitta di tutta la comodità e la sicurezza di Pix su cui puoi sempre contare</translation>
 <translation id="443121186588148776">Porta seriale</translation>
 <translation id="6820946380501615505">Rimuovere da Brave?</translation>
@@ -2016,7 +2056,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="4439665841041786039">Possiamo fare brainstorming insieme per aiutarmi a risolvere il mio problema?</translation>
 <translation id="4441832193888514600">Ignorata perché la policy può essere impostata solo da un utente cloud.</translation>
 <translation id="3741072729587003870">Già inviato a Brave sul tuo <ph name="DEVICE_NAME"/></translation>
-<translation id="4445964943162061557">Si tratta di una funzionalità sperimentale e potrebbe commettere errori.</translation>
 <translation id="7615139038297294584">Pulsante Gestisci impostazioni dei siti, attiva per gestire le autorizzazioni e i dati memorizzati sui siti nelle impostazioni di Brave</translation>
 <translation id="4451135742916150903">Può chiedere di connettersi ai dispositivi HID</translation>
 <translation id="8416018650396907203">La password appena usata è stata compromessa nell'ambito di una violazione dei dati. Per proteggere i tuoi account, Gestore delle password di Brave consiglia di controllare le password salvate.</translation>
@@ -2039,6 +2078,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="4497843134750481377">Gestisci le offerte</translation>
 <translation id="4500587658229086076">contenuti non sicuri</translation>
 <translation id="4501939680615452918">Trova tavoli disponibili nei ristoranti di tendenza</translation>
+<translation id="4503437956670248875">Connesso all'azienda</translation>
 <translation id="4503459574136856756">Riscrivi la mia biografia per renderla più professionale</translation>
 <translation id="4504850595255879616"><ph name="ENGINE"/> persone</translation>
 <translation id="4506176782989081258">Errore di convalida. <ph name="VALIDATION_ERROR"/></translation>
@@ -2049,6 +2089,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="4510703642214459906">Sede</translation>
 <translation id="4892470328555495647">Carte di credito e indirizzi provengono da Brave e dall'Account Brave (<ph name="ACCOUNT_EMAIL"/>). Puoi gestirli in <ph name="BEGIN_LINK"/>Impostazioni<ph name="END_LINK"/>.</translation>
 <translation id="451601984112574365">Verde 3</translation>
+<translation id="4519245852815730903">Ti verrà richiesta l'autorizzazione per ogni indirizzo email separatamente</translation>
 <translation id="4520048001084013693">Il download di questo file è bloccato dalla policy dell'amministratore</translation>
 <translation id="4521157617044179198"><ph name="WIDTH"/> × <ph name="HEIGHT"/> mm (<ph name="ORIENTATION"/>)</translation>
 <translation id="4521280267704259211">Busta Monarch</translation>
@@ -2059,6 +2100,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="4528888973346221791">Informazioni del profilo di lavoro (ad esempio, nome utente)</translation>
 <translation id="4530347922939905757">SMS</translation>
 <translation id="4531477351494678589">Numero di carta virtuale:</translation>
+<translation id="5917968343741192617">Brave comprende meglio i moduli e può compilarli automaticamente per te in modo più rapido</translation>
 <translation id="4535523368173457420">I seguenti motori di ricerca sono molto usati nella tua regione e sono mostrati in ordine casuale</translation>
 <translation id="4535602490975885745">Impossibile salvare la foto su OneDrive</translation>
 <translation id="4539931187424170595">{NUM_YEARS,plural, =1{Creato 1 anno fa}other{Creato {NUM_YEARS} anni fa}}</translation>
@@ -2079,6 +2121,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="4582595824823167856">Ricevi un SMS</translation>
 <translation id="376109232905238597">Rimuovere queste informazioni dalla compilazione automatica di Brave?</translation>
 <translation id="4586607503179159908">Metodo di pagamento verificato</translation>
+<translation id="8385639954311581596">Rimuovere l'indirizzo da Brave?</translation>
 <translation id="459089498662672729">La policy dell'amministratore sconsiglia di incollare da <ph name="ORIGIN_NAME"/> in questa posizione</translation>
 <translation id="4592951414987517459">La connessione a <ph name="DOMAIN"/> è criptata tramite una suite di crittografia moderna.</translation>
 <translation id="4594403342090139922">&amp;Annulla eliminazione</translation>
@@ -2102,7 +2145,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="462989688138616749">Il caricamento del file su <ph name="CLOUD_PROVIDER"/> inizierà tra <ph name="HOURS"/> ore</translation>
 <translation id="4635278307999235413">Invio dei dati alla Console di amministrazionein corso…</translation>
 <translation id="4636930964841734540">Info</translation>
-<translation id="4640225694041297329">Mostra i risultati degli ultimi 7 giorni</translation>
 <translation id="1603927605650766014">Per partecipare a questo gruppo di schede, aggiorna Brave</translation>
 <translation id="464342062220857295">Funzionalità di ricerca</translation>
 <translation id="4644567637638438744">I file possono essere caricati solo se hai eseguito l'accesso a Microsoft OneDrive</translation>
@@ -2128,6 +2170,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="4678379207584374453"><ph name="BEGIN_LINK"/>Ulteriori informazioni<ph name="END_LINK"/></translation>
 <translation id="4682496302933121474">Vuoi tradurre la pagina?</translation>
 <translation id="468314109939257734">Visualizza il numero della tua carta virtuale</translation>
+<translation id="4684818564800397688">La compilazione automatica è disponibile in più punti: premi ⌘ due volte per trovare e inserire le informazioni</translation>
 <translation id="4686942373615810936">Creato un attimo fa</translation>
 <translation id="4690205240253392065">Scegli un fornitore di servizi di pagamento posticipato</translation>
 <translation id="4692623383562244444">Motori di ricerca</translation>
@@ -2153,13 +2196,14 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="4725766358270333890">Caricamento di <ph name="COUNT"/> file su Microsoft OneDrive in corso…</translation>
 <translation id="4726672564094551039">Ricarica policy</translation>
 <translation id="4728558894243024398">Piattaforma</translation>
-<translation id="4730773064303503917">Invia Pix ad amici e attività commerciali utilizzando Wallet</translation>
 <translation id="4730977633786878901">Recensioni</translation>
 <translation id="4731638775147756694">Questa applicazione è stata bloccata dal tuo amministratore</translation>
 <translation id="4732860731866514038">Download del language pack <ph name="LANGUAGE"/> in corso… <ph name="PERCENT"/>%</translation>
 <translation id="4733082559415072992"><ph name="URL"/> vuole usare la posizione del dispositivo</translation>
 <translation id="473414950835101501">Utilizzare le fotocamere</translation>
+<translation id="4735688073239574197">Vai alla fine</translation>
 <translation id="4736089601076994090">Scadenza: <ph name="EXPIRATION_DATE"/></translation>
+<translation id="3960299545138990065">Riavvia Brave</translation>
 <translation id="4736934858538408121">Carta virtuale</translation>
 <translation id="473775607612524610">Aggiorna</translation>
 <translation id="4738601419177586157"><ph name="TEXT"/> suggerimento di ricerca</translation>
@@ -2177,7 +2221,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="4756501505996488486">PRC 16K</translation>
 <translation id="4757119894147311267">Seleziona il campo del codice promozionale per visualizzare e inserire le tue offerte salvate</translation>
 <translation id="4757740693289347881">Il codice non è valido</translation>
-<translation id="1015173303159845845">Hai appena inserito la tua password su un sito ingannevole. Per proteggere i tuoi account, Brave ti consiglia di controllare le password salvate.</translation>
 <translation id="4758311279753947758">Aggiungi dati di contatto</translation>
 <translation id="4761326898079498987">Rivedi per ulteriori dettagli</translation>
 <translation id="1980929286541331105">Esegui il controllo di sicurezza di Brave</translation>
@@ -2196,7 +2239,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="4785273477715803444">Filtra log</translation>
 <translation id="752757955979594126">Gestisci l'Account Brave</translation>
 <translation id="4785689107224900852">Passa a questa scheda</translation>
-<translation id="4785998536350006000">Ricerca di "<ph name="SEARCH_QUERY"/>"</translation>
 <translation id="4787182171088676626">Busta (sottile)</translation>
 <translation id="4791134497475588553">App Linux installate e loro ultimo utilizzo</translation>
 <translation id="4792686369684665359">Le informazioni che stai per inviare non sono protette</translation>
@@ -2227,11 +2269,11 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="483241715238664915">Attiva gli avvisi</translation>
 <translation id="4833567658337394628">Azione di incollare non consigliata</translation>
 <translation id="246176083348620700">Visualizza la tua cronologia di Brave</translation>
+<translation id="4842085418602350953">La prossima volta paga con Pix senza cambiare app</translation>
 <translation id="4842365697443353018">Cancella il modulo per utilizzare il pagamento posticipato</translation>
 <translation id="484462545196658690">Automatico</translation>
 <translation id="4844937814014739139">Scorrimento e zoom delle schede condivise</translation>
 <translation id="484988093836683706">Usa sblocco dispositivo</translation>
-<translation id="4850669014075537160">Scorrimento</translation>
 <translation id="4850886885716139402">Visualizza</translation>
 <translation id="3418609161696289726">Crea rapidamente una nuova nota in Brave Keep</translation>
 <translation id="4855395119669662878">L'amministratore inizierà a caricare i tuoi file su <ph name="CLOUD_PROVIDER"/> il giorno <ph name="DATE_TIME"/>. Mantieni il dispositivo connesso finché il caricamento del file non è completo. Durante il caricamento, potrai leggere solo i file locali.</translation>
@@ -2243,6 +2285,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="486459320933704969">Un genitore o tutore deve autorizzarti a visitare questo sito web</translation>
 <translation id="4865063548323785458">Salva e compila automaticamente le password per accedere facilmente a siti e app</translation>
 <translation id="4866506163384898554">Premi |<ph name="ACCELERATOR1"/>| + |<ph name="ACCELERATOR2"/>| per mostrare il cursore</translation>
+<translation id="4867297348137739678">Settimana scorsa</translation>
 <translation id="705866218143904293">Per continuare a utilizzare i tuoi gruppi di schede condivisi, aggiorna Brave</translation>
 <translation id="4873312501243535625">Media File Checker</translation>
 <translation id="4873807733347502026">Blocca e usa il mouse</translation>
@@ -2314,6 +2357,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="4969341057194253438">Elimina la registrazione</translation>
 <translation id="4973922308112707173">Perforatura doppia in alto</translation>
 <translation id="4976702386844183910">Ultima visita: <ph name="DATE"/></translation>
+<translation id="4982928820514634045">Vai ai dati di contatto</translation>
 <translation id="498323057460789381">Errore di convalida dello schema: <ph name="ERROR"/></translation>
 <translation id="4984088539114770594">Usare il microfono?</translation>
 <translation id="4989542687859782284">Non disponibili</translation>
@@ -2323,6 +2367,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="4994095017621319069">1 gruppo di schede non più disponibile</translation>
 <translation id="4995474875135717171">Ultima modifica:</translation>
 <translation id="4995749490935861684"><ph name="CUSTOMIZE_SEARCH_ENGINES_FOCUSED_FRIENDLY_MATCH_TEXT"/>, premi Tab e poi Invio per gestire la ricerca sul sito e il tuo motore di ricerca predefinito</translation>
+<translation id="4996709766489151157">Dati di contatto compilati</translation>
 <translation id="4998950033665438990">Solo fronte</translation>
 <translation id="2033688757301422080">AI Mode nella Ricerca Brave</translation>
 <translation id="5001338033791319371">Per uscire dalla modalità a schermo intero e visualizzare il download, trascina dall'alto e tocca il pulsante Indietro</translation>
@@ -2342,6 +2387,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="2013297594801702701">Puoi usare gli indirizzi salvati in tutti i prodotti Brave. Questo indirizzo verrà salvato nel tuo Account Brave <ph name="USER_EMAIL"/>.</translation>
 <translation id="5019819206251569004">sensori di movimento e della luce</translation>
 <translation id="5019952743397118625">La policy <ph name="EXTENSION_DEVELOPER_MODE_SETTINGS_POLICY_NAME"/> è impostata. <ph name="DEVELOPER_TOOLS_AVAILABILITY_POLICY_NAME"/> non controllerà la disponibilità della modalità sviluppatore nella pagina delle estensioni.</translation>
+<translation id="502075697789439404">File scaricato</translation>
 <translation id="6910167971652631325">Se selezioni o ignori un suggerimento, Brave si adatterà per fare in modo che tu veda solo ciò che è pertinente per te</translation>
 <translation id="5021500396464456616">Contatta la persona che ha inviato questo link</translation>
 <translation id="6516968977334148048">Monitora i prezzi con Brave</translation>
@@ -2351,6 +2397,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="5026121202864677765">Scrivi la mia lettera di presentazione</translation>
 <translation id="5030338702439866405">Emesso da</translation>
 <translation id="503069730517007720">Per "<ph name="SOFTWARE_NAME"/>" è richiesto un certificato radice che non è installato. L'amministratore IT deve consultare le istruzioni di configurazione relative a "<ph name="SOFTWARE_NAME"/>" per risolvere il problema. <ph name="FURTHER_EXPLANATION"/></translation>
+<translation id="4823808348311910890"><ph name="ACTOR_NAME"/> può usare Gestore delle password di Brave per accedere per conto tuo. <ph name="BEGIN_LINK"/>Scopri come <ph name="ACTOR_NAME"/> gestisce i tuoi dati<ph name="END_LINK"/></translation>
 <translation id="5034488401832901795">Salva il KTN in modo sicuro in Google Wallet</translation>
 <translation id="503498442187459473"><ph name="HOST"/> vuole usare la fotocamera e il microfono</translation>
 <translation id="503574301575803523">SRA3</translation>
@@ -2364,8 +2411,9 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="5052488928733955073">Si è verificato un problema durante l'inserimento delle informazioni. Controlla la connessione.</translation>
 <translation id="5053116470141135293">Quando effettui un pagamento con questa carta, verrà inserito un numero di carta virtuale per proteggere i tuoi dati effettivi. Gestisci in Google Wallet. <ph name="IDS_AUTOFILL_VIRTUAL_CARD_ENROLLMENT_LEARN_MORE_LINK_LABEL"/></translation>
 <translation id="5056425809654826431">{NUM_FILES,plural, =1{Per inviare questo file tramite Condivisione nelle vicinanze, libera spazio (<ph name="DISK_SPACE_SIZE"/>) sul tuo dispositivo}other{Per inviare questi file tramite Condivisione nelle vicinanze, libera spazio (<ph name="DISK_SPACE_SIZE"/>) sul tuo dispositivo}}</translation>
+<translation id="5056587122125565772">Crea immagine</translation>
+<translation id="5056908537436373373">Apri la finestra <ph name="WINDOW_INDEX"/> (1 scheda) in una nuova finestra</translation>
 <translation id="505757197798929356">Specifica il motivo dell'apertura (obbligatorio)</translation>
-<translation id="5058282932481719070">Scopri di più sulla compilazione automatica avanzata nelle impostazioni</translation>
 <translation id="5061227663725596739">Forse cercavi: <ph name="LOOKALIKE_DOMAIN"/></translation>
 <translation id="5066056036849835175">Cronologia di stampa</translation>
 <translation id="5068524481479508725">A10</translation>
@@ -2383,7 +2431,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="5089810972385038852">Stato</translation>
 <translation id="5093232627742069661">Piegatura a Z standard</translation>
 <translation id="5093417502834168387">Problemi di accesso? Prova un altro metodo</translation>
-<translation id="4906192414477726331">Questo server non è riuscito a dimostrare che si tratta di <ph name="DOMAIN"/>; il relativo certificato di sicurezza non è considerato attendibile da Brave. Il problema potrebbe essere dovuto a un'errata configurazione o a un attaccante che intercetta la connessione.</translation>
 <translation id="5096066272198024688">Salvataggio delle informazioni in corso…</translation>
 <translation id="5097099694988056070">Statistiche del dispositivo quali l'utilizzo di CPU/RAM</translation>
 <translation id="5097468150760963273">68,5 × 99 cm</translation>
@@ -2401,6 +2448,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="5115232566827194440">Override della sessione Ospite gestita limitata</translation>
 <translation id="5115563688576182185">(a 64 bit)</translation>
 <translation id="5116015291385561204">Verifica la tua identità per la compilazione automatica di informazioni sensibili</translation>
+<translation id="2995025030822668865">Ricerca Brave nel riquadro laterale</translation>
 <translation id="5122786942953798871">Busta (cotone)</translation>
 <translation id="5123063207673082822">Weekend</translation>
 <translation id="5124797626438336458">Schermata di errore di Buy now, pay later aperta nella parte inferiore dello schermo.</translation>
@@ -2423,7 +2471,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="5147633291963801297">Visualizza i cali di prezzo nel riquadro laterale</translation>
 <translation id="5148809049217731050">A faccia in su</translation>
 <translation id="5148889558173091794">La tua organizzazione ha bloccato <ph name="BEGIN_BOLD"/><ph name="DOMAIN"/><ph name="END_BOLD"/> perché viola una policy. <ph name="BEGIN_LEARN_MORE_LINK"/>Scopri di più sull'avviso<ph name="END_LEARN_MORE_LINK"/>.</translation>
-<translation id="5153907427821264830"><ph name="STATUS"/> • <ph name="MESSAGE"/></translation>
 <translation id="5154702632169343078">Oggetto</translation>
 <translation id="5156995531130738884">Crea una bozza del programma della lezione, strutturando una sessione con coinvolgimento per il mio corso</translation>
 <translation id="5158275234811857234">Copertina</translation>
@@ -2434,7 +2481,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="5164798890604758545">Viene inserito del testo</translation>
 <translation id="5507530832404660443">Questo strumento di AI sperimentale non funzionerà sempre correttamente. Per migliorarlo, i tuoi contenuti vengono inviati a Brave.
     <ph name="BEGIN_LINK"/>Scopri di più<ph name="END_LINK"/></translation>
-<translation id="8515152881111950319">Potresti perdere l'accesso all'account della tua organizzazione o subire un furto d'identità. Brave ti consiglia di cambiare subito la password.</translation>
 <translation id="5171045022955879922">Cerca o digita un URL</translation>
 <translation id="5172758083709347301">Computer</translation>
 <translation id="5177076414499237632">Scopri di più sulla fonte e sull'argomento di questa pagina</translation>
@@ -2458,6 +2504,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="5216942107514965959">Ultima visita: oggi</translation>
 <translation id="5217759126664161410">Formato del protocollo non valido.</translation>
 <translation id="5221377878828867877">Il riutilizzo delle password è monitorato dalla tua organizzazione</translation>
+<translation id="5222676887888702881">Esci</translation>
 <translation id="5222812217790122047">Email obbligatoria</translation>
 <translation id="5226979307236834587">Come posso rifiutare un invito in modo educato?</translation>
 <translation id="5229844812197559338"><ph name="SELECT_PROVIDER_TITLE"/>. <ph name="LOGO_DESCRIPTION"/></translation>
@@ -2519,6 +2566,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="5316812925700871227">Ruota in senso antiorario</translation>
 <translation id="5317780077021120954">Salva</translation>
 <translation id="5318654747230250818">Codice: <ph name="PROMO_CODE"/></translation>
+<translation id="6090573860187511325"><ph name="BEGIN_BOLD"/>Il motore di ricerca predefinito ti consente di eseguire ricerche sul web e supporta le funzionalità di Brave<ph name="END_BOLD"/>, come la ricerca dalla barra degli indirizzi e dalle immagini nelle pagine web. Una funzionalità potrebbe non essere disponibile se il tuo motore di ricerca non la supporta.</translation>
 <translation id="5323043727018853753">Contenuti incorporati consentiti</translation>
 <translation id="5323105697514565458"><ph name="FRIENDLY_MATCH_TEXT"/>, <ph name="MATCH_POSITION"/> di <ph name="NUM_MATCHES"/></translation>
 <translation id="2334093076041322971">Gestisci nel tuo Account Brave</translation>
@@ -2582,12 +2630,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="5431318178759467895">A colori</translation>
 <translation id="5433756542371550806">Varianti nella riga di comando</translation>
 <translation id="5434065355175441495">PKCS #1 con crittografia RSA</translation>
-<translation id="8517215617486022589">Brave <ph name="BEGIN_EMPHASIS"/>non salverà quanto segue<ph name="END_EMPHASIS"/>:
-          <ph name="BEGIN_LIST"/>
-            <ph name="LIST_ITEM"/>Cronologia di navigazione
-            <ph name="LIST_ITEM"/>Cookie e dati dei siti
-            <ph name="LIST_ITEM"/>Informazioni inserite nei moduli
-          <ph name="END_LIST"/></translation>
 <translation id="5434803328547504573">Per velocizzare i pagamenti, salva questo CVC in Google Wallet (<ph name="ACCOUNT_EMAIL"/>)</translation>
 <translation id="5436307623797390637">App sul dispositivo</translation>
 <translation id="543656192084990644">Sensori di movimento non consentiti</translation>
@@ -2629,6 +2671,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
     Prova a contattare l'amministratore di sistema.</translation>
 <translation id="5496804587179176046">Salva i codici di sicurezza, nessun codice di sicurezza attualmente salvato</translation>
 <translation id="5499229993630251170">Continuare questo thread?</translation>
+<translation id="5500759546320582211">Codice di verifica: <ph name="OTP"/> da <ph name="EMAIL"/></translation>
 <translation id="5506286895894263601">L'elenco non contiene scorciatoie valide.</translation>
 <translation id="5507756662695126555">Non ripudio</translation>
 <translation id="5508515366054931524">Richiesta di verifica dell'email aperta a schermo intero</translation>
@@ -2665,6 +2708,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="555037537507405574">funzionalità avanzate della stampante</translation>
 <translation id="555146886889455303">Immagine JPEG</translation>
 <translation id="5551890439174915351">100 x 200 mm</translation>
+<translation id="4362225295386962644">Quando utilizzi una password, Brave ti avvisa se è stata pubblicata online. Durante questa operazione, le tue password e i tuoi nomi utente vengono criptati, quindi non possono essere letti da nessuno, Brave compresa.</translation>
 <translation id="5556459405103347317">Ricarica</translation>
 <translation id="5559311991468302423">Elimina indirizzo</translation>
 <translation id="5561747310506483298">Carte di identità</translation>
@@ -2724,7 +2768,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="5644128326840674462">Banner di promozione</translation>
 <translation id="5645132789250840550">Plastica (semilucida)</translation>
 <translation id="5645854190134202180">Secondo turno</translation>
-<translation id="5648166631817621825">Ultima settimana</translation>
 <translation id="5649053991847567735">Download automatici</translation>
 <translation id="5651323159439184939">Alimentatore a trattore</translation>
 <translation id="5653681867130739344">Aggiorna la carta d'identità in modo sicuro in Google Wallet</translation>
@@ -2735,7 +2778,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="5663955426505430495">L'amministratore di questo dispositivo ha installato estensioni relative a funzioni aggiuntive. Le estensioni hanno accesso ad alcuni tuoi dati.</translation>
 <translation id="5664075349639500330">Scopri di più sulla navigazione in modalità Isolata.</translation>
 <translation id="5675650730144413517">La pagina non funziona</translation>
-<translation id="5675959228867414813">Mostra per data</translation>
 <translation id="567604591393105935">Riquadro inferiore di informazioni sul prodotto aperto nella parte inferiore dello schermo</translation>
 <translation id="5676124785522323481">Gestisci le App connesse</translation>
 <translation id="5676641328629468296">Google Pay, Pix</translation>
@@ -2768,7 +2810,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="5725297205162868298">La scorciatoia non può iniziare con il carattere @: "<ph name="SHORTCUT_NAME"/>"</translation>
 <translation id="5725797473946373607">Non mostrare questa finestra di dialogo la prossima volta</translation>
 <translation id="5728246486828755318">Può chiedere di utilizzare le funzionalità avanzate della stampante</translation>
-<translation id="3006790309890592320">Brave ti consiglia di reimpostare la password, se l'hai utilizzata su altri siti.</translation>
 <translation id="5731983613206445054">Stai contribuendo a migliorare la compilazione automatica avanzata</translation>
 <translation id="5735174108294025227">Gli indirizzi email verificati verranno visualizzati qui</translation>
 <translation id="5110141686029759199">Pulsante Crea modulo, attiva per creare rapidamente un nuovo modulo in Moduli Brave</translation>
@@ -2808,6 +2849,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="5794065675298686371">Attiva le notifiche per il monitoraggio dei prezzi</translation>
 <translation id="5794093550048860249">Numero di tracciamento</translation>
 <translation id="7504725958983465699">Attiva "<ph name="BEGIN_LINK"/>Funzionalità intelligenti in altri prodotti Brave<ph name="LINK_END"/>"</translation>
+<translation id="5797916798049571144">È stato salvato insieme ai dati della tua carta, così verrà inserito automaticamente al momento del checkout</translation>
 <translation id="5797984091151707075">Bloccato dalla policy dell'amministratore</translation>
 <translation id="5804241973901381774">Autorizzazioni</translation>
 <translation id="5806871454498484178">Scorrimento e zoom bloccati</translation>
@@ -2822,7 +2864,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="5826507051599432481">Nome comune (CN)</translation>
 <translation id="5830698870816298009">uso e movimento della videocamera</translation>
 <translation id="5831217499016131155">Google Wallet</translation>
-<translation id="5832976493438355584">Bloccato</translation>
 <translation id="5837220895135257862">Libera spazio su <ph name="CLOUD_PROVIDER"/> prima di riprovare</translation>
 <translation id="5838278095973806738">Non dovresti inserire informazioni sensibili in questo sito (ad esempio password o carte di credito) perché potrebbero essere intercettati da attaccanti.</translation>
 <translation id="5838732667866024867">Puoi utilizzare la Freccia sinistra/destra per esaminare le variazioni di prezzo nel grafico</translation>
@@ -2831,6 +2872,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="5843987376989109187">Questa lingua non è ancora supportata.
     <ph name="BEGIN_LINK"/>Scopri di più<ph name="END_LINK"/></translation>
 <translation id="5848445080378515710">Dopo aver esaminato l'ordine, devi accedere o creare un account con <ph name="BNPL_ISSUER_NAME"/>. Questo account verrà collegato automaticamente in Google Wallet.</translation>
+<translation id="737051168359496611">L'account Pix verrà collegato a <ph name="ACCOUNT_EMAIL"/>. Per disattivare il rilevamento del codice Pix, vai alle <ph name="BEGIN_LINK1"/>Impostazioni di Brave<ph name="END_LINK1"/>.</translation>
 <translation id="5851548754964597211">Elenco schede</translation>
 <translation id="5851868085455377790">Autorità emittente</translation>
 <translation id="5852909432155870672">RA4</translation>
@@ -2862,7 +2904,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="5902204772823742902">Aggiungi la patente di guida in modo sicuro a Google Wallet</translation>
 <translation id="5903264686717710770">Titolo:</translation>
 <translation id="3704860399319731107">Il tuo indirizzo di lavoro può aiutarti a svolgere attività sui servizi Brave, ad esempio a ricevere risultati di ricerca più pertinenti e indicazioni stradali in Brave Maps. Puoi modificare o eliminare il tuo indirizzo <ph name="BEGIN_LINK"/>nel tuo Account Brave <ph name="ACCOUNT"/><ph name="END_LINK"/>.</translation>
-<translation id="5908541034548427511"><ph name="TYPE_1"/> (sincronizzati)</translation>
 <translation id="5910140988253729859">Annulla la compilazione automatica</translation>
 <translation id="5911110632211230665">Apertura bloccata</translation>
 <translation id="5912796581727968237">Apri Google Wallet</translation>
@@ -2881,6 +2922,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="5927279462592128805">Microsoft Word</translation>
 <translation id="5930147475897662863">Attiva questa impostazione per usare Aiutami a scrivere</translation>
 <translation id="5932224571077948991">Il sito mostra annunci invasivi o fuorvianti</translation>
+<translation id="5933647156166686601">Esamina l'attività di Gemini</translation>
 <translation id="5937560539988385583">Pagina tradotta</translation>
 <translation id="5938153366081463283">Aggiungi carta virtuale</translation>
 <translation id="5938793338444039872">Troy</translation>
@@ -2931,7 +2973,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="818107217016701700">Elimina la cronologia di navigazione, i cookie e altri dati e svuota la cache nelle impostazioni di Brave</translation>
 <translation id="4738711932360196351">Brave Apps Script</translation>
 <translation id="6023960830218262456">Impossibile salvare il video su OneDrive</translation>
-<translation id="6025416945513303461"><ph name="TYPE_1"/>, <ph name="TYPE_2"/>, <ph name="TYPE_3"/> (sincronizzati)</translation>
 <translation id="6025471531651464742">Aggiungi file</translation>
 <translation id="6028591542479806248">Gestisci le notifiche mobile e via email</translation>
 <translation id="6029805223627823735"><ph name="LAUNCH_ISOLATED_FOCUSED_FRIENDLY_MATCH_TEXT"/>, premi Tab e poi Invio per aprire una nuova finestra isolata per navigare in privato</translation>
@@ -2958,6 +2999,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="6051221802930200923">Al momento non puoi visitare il sito web <ph name="SITE"/> perché utilizza il blocco dei certificati. In genere gli errori di rete e gli attacchi sono temporanei, pertanto questa pagina potrebbe funzionare più tardi.</translation>
 <translation id="6051898664905071243">Numero di pagine:</translation>
 <translation id="605237284704429106">Compilazione dell'IBAN in corso…</translation>
+<translation id="6052557981901634648">Definisci un piano</translation>
 <translation id="3284406940349582552">Puoi usare gli indirizzi salvati in tutti i prodotti Brave. Questo indirizzo viene salvato nel tuo Account Brave <ph name="ACCOUNT"/>.</translation>
 <translation id="6055392876709372977">PKCS #1 SHA-256 con crittografia RSA</translation>
 <translation id="6055982527635883756">Busta (archivio)</translation>
@@ -2982,6 +3024,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="6097297436119286254">Verifica la tua identità per inserire i tuoi dati di pagamento</translation>
 <translation id="6099269767116481177">22 x 29,5 in</translation>
 <translation id="6104072995492677441">JIS B6</translation>
+<translation id="6104418023125705346">Questa policy è stata pensata per essere applicata a livello di macchina. Il suo comportamento quando viene applicata come policy per gli utenti non è supportato ufficialmente e verrà ritirato.</translation>
 <translation id="6105460996796456817">Crea sito</translation>
 <translation id="8265004733555123045">La prossima volta paga con Pix direttamente in Brave</translation>
 <translation id="6105745639559695088">Attiva/disattiva barra laterale</translation>
@@ -2990,8 +3033,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="6107864469867367783"><ph name="USER_DISPLAY_NAME"/> ha modificato il nome del gruppo</translation>
 <translation id="6107924765192360631">Inizia con poche parole o una prima bozza per ottenere suggerimenti di scrittura.</translation>
 <translation id="6108580855199168381">Dettagli certificato</translation>
-<translation id="5539282829066374332">Il tuo motore di ricerca in Brave</translation>
-<translation id="1715537866439612181">Le tue ricerche, i risultati più pertinenti e i contenuti delle pagine corrispondenti vengono inviati a Brave e potrebbero essere esaminati da revisori per migliorare questa funzionalità.</translation>
 <translation id="6111759749003439722">Può chiedere di accedere ad altri servizi e app su questo dispositivo</translation>
 <translation id="6116338172782435947">Leggere testi e immagini copiati negli appunti</translation>
 <translation id="3877711530717370768">Pulsante Gestisci i dati nel tuo account, attivalo per decidere quali informazioni di Brave salvare nel tuo Account Brave.</translation>
@@ -3047,7 +3088,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="6213685130162740188">Known Traveler Number</translation>
 <translation id="6215936431492593050">Metallo (satinato)</translation>
 <translation id="6218305986815100395">Impossibile attivare la carta virtuale</translation>
-<translation id="8385639954311581596">Rimuovere l'indirizzo da Brave?</translation>
 <translation id="622039917539443112">Piegatura parallela</translation>
 <translation id="6221286101741304627">Per uscire dalla modalità a schermo intero, premi |<ph name="ACCELERATOR"/>|</translation>
 <translation id="5286511760116495417">Vuoi salvare questa carta nel tuo Account Brave?</translation>
@@ -3067,6 +3107,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="6246316216123107851"><ph name="NUM_DAYS"/> giorni fa</translation>
 <translation id="6246382863801034910">Veicolo</translation>
 <translation id="6246868321321344665">La tua organizzazione può vedere i dati di navigazione, ad esempio le password e la cronologia, sia nel profilo di lavoro sia in quello personale</translation>
+<translation id="6247135136978128662">Dispositivo aggiunto</translation>
 <translation id="6248479108671123143"><ph name="MEMBER_FIRST_NAME"/> ha modificato questa scheda, <ph name="TAB_TITLE"/></translation>
 <translation id="6248988683584659830">Cerca nelle impostazioni</translation>
 <translation id="6251906504834538140">{0,plural, =1{Spostamento del file bloccato}other{Spostamento di <ph name="FILE_COUNT"/> file bloccato}}</translation>
@@ -3092,9 +3133,9 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="6284292079994426700">66,0 × 96,5 cm</translation>
 <translation id="6284517535531159884">Tipo di origine varianti</translation>
 <translation id="6287197303017372967">Usa la funzionalità di navigazione per ricevere indicazioni stradali passo passo per raggiungere la tua destinazione.</translation>
+<translation id="6287497864845330943">Finestra <ph name="WINDOW_NUMBER"/> · <ph name="NUM_TABS"/> schede</translation>
 <translation id="628877850550444614">È stato trovato uno sconto</translation>
 <translation id="6289939620939689042">Colore pagina</translation>
-<translation id="5035989418943891979">Il tuo motore di ricerca in Brave</translation>
 <translation id="6293309776179964942">JIS B5</translation>
 <translation id="6295618774959045776">CVC:</translation>
 <translation id="629730747756840877">Account</translation>
@@ -3116,6 +3157,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="6322182122604171028">Impossibile usare Windows Hello</translation>
 <translation id="5267531627648004734">Rimuovi da Brave</translation>
 <translation id="7962450223988560278">Imposta Brave come browser predefinito del sistema nelle impostazioni di iOS</translation>
+<translation id="2003659438159182882">come vengono utilizzate queste informazioni su Brave</translation>
 <translation id="6328639280570009161">Prova a disattivare la previsione della rete</translation>
 <translation id="2992154309947281535">Per compilare automaticamente le tue informazioni, attiva "Utilizza le tessere su Brave" nelle impostazioni di Wallet</translation>
 <translation id="6329815962353376655">&lt;Digita una domanda&gt;</translation>
@@ -3129,6 +3171,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="6341434961864773665">{0,plural, =1{La policy dell'amministratore sconsiglia di caricare questo file su <ph name="DESTINATION_NAME"/>}other{La policy dell'amministratore sconsiglia di caricare questi file su <ph name="DESTINATION_NAME"/>}}</translation>
 <translation id="6342069812937806050">In questo momento</translation>
 <translation id="634500758737709758">Indicazioni stradali</translation>
+<translation id="6345664705388712774">Aggiungi immagini alla tua ricerca</translation>
 <translation id="6348220984832452017">Varianti attive</translation>
 <translation id="6349101878882523185">Installa <ph name="APP_NAME"/></translation>
 <translation id="6350739641326887427">Paga senza copiare e incollare il codice Pix. <ph name="BEGIN_LINK1"/>Scopri come funziona<ph name="END_LINK1"/></translation>
@@ -3137,6 +3180,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="635394585025793320">Voglio fare colpo su qualcuno. Cerca tavoli liberi per 2 nei ristoranti di cui tutti parlano in questo momento</translation>
 <translation id="6354918092619878358">Curva ellittica SECG secp256r1 (anche nota come ANSI X9.62 prime256v1, NIST P-256)</translation>
 <translation id="6355224247005550277"><ph name="CROSS_DEVICE_TAB_FOCUSED_FRIENDLY_MATCH_TEXT"/>, premi Tab e poi Invio per altre schede di altri dispositivi</translation>
+<translation id="3582535072753734287">Questo browser non è gestito da un'azienda o da un'altra organizzazione. L'attività svolta su questo dispositivo potrebbe essere gestita al di fuori di Brave. <ph name="BEGIN_LINK"/>Scopri di più<ph name="END_LINK"/></translation>
 <translation id="6357546827188504216">I gruppi di schede "<ph name="GROUP_TITLE_1"/>" e "<ph name="GROUP_TITLE_2"/>" non sono più disponibili</translation>
 <translation id="6358088212770985041">modificare i metodi di pagamento</translation>
 <translation id="6358450015545214790">Che cosa significano?</translation>
@@ -3155,7 +3199,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="638289054711715023">Pellicola termoretraibile</translation>
 <translation id="6383221683286411806">Potrebbe essere applicato un addebito.</translation>
 <translation id="6384448607821972818">Password di recupero mostrata</translation>
-<translation id="6386120369904791316">{COUNT,plural, =1{1 altro suggerimento}other{# altri suggerimenti}}</translation>
 <translation id="6386565501269869892">Busta You 4</translation>
 <translation id="6387645831795005740">A volte gli attaccanti imitano i siti modificando leggermente e in modo poco evidente l'URL.</translation>
 <translation id="6389470377220713856">Nome sulla carta</translation>
@@ -3176,6 +3219,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="6410264514553301377">Inserisci la data di scadenza e il codice CVC della carta <ph name="CREDIT_CARD"/></translation>
 <translation id="6411107829285739505">A4x8</translation>
 <translation id="6412543105195503444">Finestra di dialogo per l'approvazione dei genitori</translation>
+<translation id="1426902392270366682">Brave può aiutarti a proteggere il tuo Account Brave e a modificare la password.</translation>
 <translation id="6416877227920300343">EDP</translation>
 <translation id="6418199314628742460">Assicurati che tutti i dati aziendali o personali critici siano archiviati esternamente.</translation>
 <translation id="6422648598133086441">Aggiorna il veicolo in modo sicuro in Google Wallet</translation>
@@ -3229,7 +3273,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="6506936645890046535">Può chiedere di accedere ai cookie</translation>
 <translation id="6506959208958864820">Busta</translation>
 <translation id="6507117483253822672">Scrivi in tutta sicurezza ovunque sul web</translation>
-<translation id="3960299545138990065">Riavvia Brave</translation>
 <translation id="6513005815064132016">Può chiedere di monitorare la posizione della videocamera</translation>
 <translation id="8939259472484379612">Paga in Brave senza utilizzare l'app della tua banca</translation>
 <translation id="6517596291481585650">Avviso: questa policy non è stata unita come elenco come specificato dalla policy perché non è un elenco.</translation>
@@ -3263,7 +3306,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="3720758671413152948">Pulsante Gestisci metodi di pagamento, attiva per gestire i tuoi pagamenti e i dati delle carte di credito nelle impostazioni di Brave</translation>
 <translation id="6569060085658103619">È visualizzata la pagina di un'estensione</translation>
 <translation id="6573200754375280815">Perforatura doppia a destra</translation>
-<translation id="2679746641101586196">Brave sta cercando di inserire le tue informazioni sensibili su <ph name="APP_NAME"/>.</translation>
 <translation id="6578434528542148658">ID estensione non valido.</translation>
 <translation id="3157702622633401823">Gli attaccanti sul sito che hai cercato di visitare potrebbero installare un software dannoso che ruba o elimina dati come password, foto, messaggi o numeri delle carte di credito. Brave consiglia vivamente di tornare indietro. <ph name="BEGIN_LEARN_MORE_LINK"/>Scopri di più sull'avviso<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="6583309742916093092">Archiviate in Google Wallet</translation>
@@ -3272,12 +3314,10 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="6587923378399804057">Link copiato</translation>
 <translation id="6591833882275308647">Il tuo dispositivo <ph name="DEVICE_TYPE"/> non è gestito</translation>
 <translation id="1981901003428052480">Per eliminare i cookie di Brave da questo dispositivo, <ph name="BEGIN_LINK"/>esci da Brave<ph name="END_LINK"/></translation>
-<translation id="6596573334527383067">Mostra i risultati di ieri</translation>
 <translation id="6596816719288285829">Indirizzo IP</translation>
 <translation id="6597665340361269064">90 gradi</translation>
 <translation id="6599642189720630047">Prodotti monitorati</translation>
 <translation id="6613742613135780554">tracciamento delle mani</translation>
-<translation id="5887670611153282204">Scopri di più sul tuo motore di ricerca in Brave</translation>
 <translation id="6615297766614333076">Fascicolatore 2</translation>
 <translation id="6619496928666593220">IBAN non compilato</translation>
 <translation id="662009501953240458">Aggiungi il veicolo in modo sicuro a Google Wallet</translation>
@@ -3311,6 +3351,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="6668389483194953109">Trovato formato carta "custom", ma la proprietà "custom_size" è vuota o non valida.</translation>
 <translation id="667044980437620424">Compilazione automatica attivata</translation>
 <translation id="6670729408462528018">Galleria</translation>
+<translation id="4670564340385807132">Rimuovere il suggerimento per i moduli da Brave?</translation>
 <translation id="6675846980676550611">AR non consentita</translation>
 <translation id="6677738644213083042">Passa a questa scheda</translation>
 <translation id="7691784300114873847">Il browser Brave sta cercando di inserire la password su <ph name="APP_NAME"/>.</translation>
@@ -3331,6 +3372,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="6698381487523150993">Data creazione:</translation>
 <translation id="2705279181653063410">Per disattivare Pix in Brave, vai alle <ph name="BEGIN_LINK1"/>impostazioni di pagamento<ph name="END_LINK1"/></translation>
 <translation id="67007264085648978">Dispositivo di scorrimento temporale</translation>
+<translation id="67008498521868073">Esci da tutti gli account google.com</translation>
 <translation id="6702919718839027939">Presentazione</translation>
 <translation id="6704458454638854812">La proprietà "custom_size" è impostata, il nome previsto è "custom".</translation>
 <translation id="670477556876354552">Riavvio necessario</translation>
@@ -3350,6 +3392,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="6721164594124191969">Etichette (lucide)</translation>
 <translation id="6726832600570791992">(32-bit emulated)</translation>
 <translation id="6727094998759448074">SRA4</translation>
+<translation id="672853333773293432">Accesso fatto con l'account</translation>
 <translation id="6732087373923685049">fotocamera</translation>
 <translation id="6738516213925468394">I tuoi dati sono stati criptati con la tua <ph name="BEGIN_LINK"/>passphrase di sincronizzazione<ph name="END_LINK"/> in data <ph name="TIME"/>. Inseriscila per avviare la sincronizzazione.</translation>
 <translation id="6740851646645036700">Per il momento, hai raggiunto il limite di aiuto per la scrittura. Riprova più tardi.</translation>
@@ -3364,6 +3407,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="3557432974914530754">Suggerimento rimosso da Brave</translation>
 <translation id="6757797048963528358">Il dispositivo è entrato in modalità sospensione.</translation>
 <translation id="6758934187792712102"><ph name="URL"/> vuole usare i sensori di movimento e di luce</translation>
+<translation id="3829555700225710632">Vai a Gestore delle password di Brave</translation>
 <translation id="6770747695101757579">Carta (cotone)</translation>
 <translation id="3576010969994131987">Per usare YouTube, continua con il tuo Account Brave</translation>
 <translation id="6775759552199460396">JIS B2</translation>
@@ -3372,6 +3416,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="4302311572898487420">Gestore delle password di Brave richiede l'accesso al Portachiavi di macOS</translation>
 <translation id="4781898271970570523">In genere ti connetti a questo sito in modo sicuro, ma questa volta Brave non è riuscito a utilizzare una connessione sicura. Un attaccante potrebbe tentare di intercettare o modificare la connessione di rete. <ph name="LEARN_MORE"/></translation>
 <translation id="6783857615096909676">Consenti sempre a <ph name="HANDLER_HOSTNAME"/> di aprire i link <ph name="PROTOCOL"/></translation>
+<translation id="8425450156395369987">Puoi modificare il motore di ricerca in qualsiasi momento nelle impostazioni di Brave.</translation>
 <translation id="6786145470008421571">Busta 6 x 9 pollici</translation>
 <translation id="6786747875388722282">Estensioni</translation>
 <translation id="6789062271869667677">Continuo (lungo)</translation>
@@ -3390,6 +3435,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="6808579246645021886">Schede e file condivisi</translation>
 <translation id="681021252041861472">Campo obbligatorio</translation>
 <translation id="6810899417690483278">ID personalizzazione</translation>
+<translation id="6815861164669871832">Chiedi informazioni su una scheda</translation>
 <translation id="681631578600400068">Salva la patente di guida</translation>
 <translation id="6817217109584391709">JavaScript</translation>
 <translation id="6820143000046097424">porte seriali</translation>
@@ -3404,6 +3450,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="6834757537110528125">Questo sito non supporta una connessione sicura</translation>
 <translation id="6841864657731852591">Cilindro per rotocalco</translation>
 <translation id="6842196666980060516">184 x 260 mm</translation>
+<translation id="6843919992766261684">In futuro, <ph name="ISSUER"/> non verificherà più automaticamente questa email</translation>
 <translation id="6844746916504777213">Non condividere mai questi siti</translation>
 <translation id="6844998850832008753">Tracciamento delle mani consentito questa volta</translation>
 <translation id="976643339176907534">Pulsante Gestisci le impostazioni di sicurezza, attiva per gestire Navigazione sicura e altre opzioni nelle impostazioni di Brave</translation>
@@ -3411,6 +3458,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="6852204201400771460">Ricaricare l'app?</translation>
 <translation id="6854691830678097752">Per velocizzare i pagamenti, salva questo CVC nel tuo account <ph name="ACCOUNT_EMAIL"/></translation>
 <translation id="6858034839887287663">A2x4</translation>
+<translation id="6858341433205161172"><ph name="DEVICE_NAME"/> (questo browser)</translation>
 <translation id="6860888819347870819">Può chiedere l'autorizzazione ad attivare la modalità Picture in picture</translation>
 <translation id="6864189428899665393">267 x 389 mm</translation>
 <translation id="6865412394715372076">Al momento non è possibile verificare questa carta.</translation>
@@ -3455,13 +3503,13 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="6924933062125062950">Elimina la carta di identità</translation>
 <translation id="6925267999184670015">B+ (America del Nord)</translation>
 <translation id="6927878187051807444">file della fotocamera e screenshot</translation>
-<translation id="6090573860187511325"><ph name="BEGIN_BOLD"/>Il motore di ricerca predefinito ti consente di eseguire ricerche sul web e supporta le funzionalità di Brave<ph name="END_BOLD"/>, come la ricerca dalla barra degli indirizzi e dalle immagini nelle pagine web. Una funzionalità potrebbe non essere disponibile se il tuo motore di ricerca non la supporta.</translation>
 <translation id="6722453239914327220">Questo nome proviene dal tuo Account Brave</translation>
 <translation id="6935077351544118151">Ora puoi compilare automaticamente le carte fedeltà da Google Wallet</translation>
 <translation id="6935179587384421592"><ph name="SIZE"/>. Alcuni siti potrebbero caricarsi più lentamente alla prossima visita.</translation>
 <translation id="6936976777388162184">Questo è un dispositivo in bundle e non può essere registrato con Kiosk &amp; Signage Upgrade.</translation>
 <translation id="6942444979237658241">Commenti - <ph name="GROUP_NAME"/></translation>
 <translation id="6944692733090228304">Hai inserito la password in un sito non gestito da <ph name="BEGIN_BOLD"/><ph name="ORG_NAME"/><ph name="END_BOLD"/>. Per proteggere il tuo account, non riutilizzare la password con altri siti e app.</translation>
+<translation id="6945116087771548601">Vai ai download</translation>
 <translation id="6948051842255602737">Game over, il tuo punteggio è <ph name="SCORE"/>.</translation>
 <translation id="4203796512947064623">Quando fai acquisti su Brave, vedi l'opzione Pix</translation>
 <translation id="6948701128805548767">Seleziona un indirizzo per conoscere i requisiti e i metodi di ritiro</translation>
@@ -3471,7 +3519,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="695140971690006676">Reimposta tutto</translation>
 <translation id="6954269228996542693">Download dei pacchetti di lingua in corso… <ph name="PERCENT"/>%</translation>
 <translation id="695582302419398462">Cartone (a doppia parete)</translation>
-<translation id="6957153644870901611">Attiva la compilazione automatica avanzata per compilare automaticamente più campi</translation>
 <translation id="6957887021205513506">Il certificato del server risulta essere un falso.</translation>
 <translation id="774679539085757206">Gestisci le impostazioni sulla privacy di Brave nel tuo Account Brave</translation>
 <translation id="3446213142631997348">Gestore delle password di Brave può ottenere questi codici per te da Gmail <ph name="EMAIL"/>. Puoi cambiare idea e <ph name="IDS_AUTOFILL_GMAIL_OTP_OPT_IN_LEARN_MORE_LINK"/>.</translation>
@@ -3494,6 +3541,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="6978236010531171013">Condividi comunque</translation>
 <translation id="6979158407327259162">Google Drive</translation>
 <translation id="6979440798594660689">Disattivazione audio (impostazione predefinita)</translation>
+<translation id="6979737339423435258">Dall'inizio</translation>
 <translation id="6983783921975806247">OID registrato</translation>
 <translation id="6984095691972094111">Sto cercando di imparare una nuova lingua. Crea un quiz per aiutarmi a fare pratica con il lessico e la grammatica</translation>
 <translation id="698450079873764780">Aiutami a prepararmi per una conversazione difficile facendo un gioco di ruolo con me, così posso esercitarmi con le mie risposte</translation>
@@ -3512,6 +3560,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="7013835112918108252">Può chiedere di bloccare e usare il mouse</translation>
 <translation id="2871736177221289934">Brave registra il modo in cui utilizzi la funzionalità, ad esempio le tue richieste e il tuo comportamento quando accetti o ignori i suggerimenti</translation>
 <translation id="7014741021609395734">Livello di zoom</translation>
+<translation id="7016016144157344115">Finestra <ph name="WINDOW_NUMBER"/> · 1 scheda</translation>
 <translation id="7016992613359344582">L'addebito potrebbe essere singolo oppure ricorrente e potrebbe non essere evidente.</translation>
 <translation id="7020464868401003526">L'URL della scorciatoia supera la lunghezza massima consentita di <ph name="MAX_LENGTH"/> caratteri.</translation>
 <translation id="7020581144940000377">Usa posizione approssimativa</translation>
@@ -3530,8 +3579,8 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="7048095965575426564">European Fanfold</translation>
 <translation id="7050187094878475250">Hai tentato di visitare il sito <ph name="DOMAIN"/>, ma il server ha presentato un certificato con periodo di validità troppo lungo per poter essere ritenuto attendibile.</translation>
 <translation id="7053983685419859001">Blocca</translation>
+<translation id="7054563057916451424"><ph name="DESTINATION"/>, si apre in una nuova scheda</translation>
 <translation id="7054717457611655239">D'ora in poi, salva i tuoi file su <ph name="CLOUD_PROVIDER"/>.</translation>
-<translation id="7057567173736333354">Descrivi la tua immagine</translation>
 <translation id="7058163556978339998"><ph name="BROWSER"/> ha verificato che <ph name="ISSUER"/>ha rilasciato il certificato di questo sito web.</translation>
 <translation id="7058774143982824355">Servizio parser delle password CSV</translation>
 <translation id="7059913660448028407">Non disponibile al momento</translation>
@@ -3551,6 +3600,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="7083258188081898530">Vassoio 9</translation>
 <translation id="70846382339153529">Testo OpenDocument</translation>
 <translation id="7086090958708083563">Caricamento richiesto dall'utente</translation>
+<translation id="7087807086191250928">Gemini può commettere errori. Tieni premuto il suggerimento per esaminare la fonte originale e assicurarti che queste informazioni siano accurate.</translation>
 <translation id="7089745480771070611">Si apre nel riquadro laterale</translation>
 <translation id="7090698782953528257">Aiutami a creare un grafico di una funzione per visualizzare l'equazione matematica e vedere la forma della curva</translation>
 <translation id="7092087596499105699">L'amministratore ha configurato il connettore gateway sicuro per proteggere l'accesso alle applicazioni web private della tua organizzazione. Potrebbe utilizzare i dati del tuo profilo di lavoro per verificare l'accesso.</translation>
@@ -3572,7 +3622,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="7120588595737538743">download e screenshot</translation>
 <translation id="7124354851782353862">Inserisci il CVC</translation>
 <translation id="7129409597930077180">Impossibile spedire all'indirizzo specificato. Seleziona un indirizzo diverso.</translation>
-<translation id="7129809579943936035"><ph name="VALUE_PROP"/> <ph name="DETAILS"/></translation>
 <translation id="7130775116821607281">Caricamento bloccato</translation>
 <translation id="7132939140423847331">Il tuo amministratore ha impedito la copia di questi dati.</translation>
 <translation id="7134653428559514680">La condivisione da questo sito non è consigliata</translation>
@@ -3613,6 +3662,7 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="7195432682252510959">Utilizza questo codice al momento del pagamento. Data di fine validità: <ph name="DATE"/>.</translation>
 <translation id="7195852673246414183">Dopo aver attivato questa impostazione, torna in questa scheda per iniziare a scrivere</translation>
 <translation id="5870336551899264245">Brave invierà automaticamente a Brave i contenuti delle pagine e gli URL delle schede aperte che potrebbero essere pertinenti alla tua domanda per ricevere risposte più personalizzate. Brave condividerà solo le schede della finestra in cui stai lavorando.</translation>
+<translation id="5858078029174489466">Compila automaticamente i dati di questa carta per gli acquisti effettuati in Brave quando la salvi su questo dispositivo</translation>
 <translation id="7199278868241956094">Oficio</translation>
 <translation id="2540471381262404386">Imposta Brave come browser predefinito del sistema</translation>
 <translation id="7210863904660874423"><ph name="HOST_NAME"/> non è conforme agli standard di sicurezza.</translation>
@@ -3635,7 +3685,6 @@ Per nascondere le opzioni di pagamento posticipato, vai alle <ph name="BEGIN_LIN
 <translation id="7240120331469437312">Nome alternativo del soggetto del certificato</translation>
 <translation id="7243010569062352439"><ph name="PASSWORDS"/>; <ph name="SIGNIN_DATA"/></translation>
 <translation id="7243771829620208687">RA0</translation>
-<translation id="7244061187185055290">Descrivi in poche parole ciò che stai cercando</translation>
 <translation id="7247459554233215758">Tocca i dati della carta per aggiungerli al pagamento.</translation>
 <translation id="7250174481516136841"><ph name="BEGIN_LINK"/>Scopri di più<ph name="END_LINK"/> sui vantaggi della carta</translation>
 <translation id="7251437084390964440">La configurazione di rete non è conforme allo standard ONC. Parti della configurazione potrebbero non essere importate.
@@ -3704,7 +3753,6 @@ Ulteriori dettagli:
 <translation id="7372526636730851647">Foto (patinata)</translation>
 <translation id="7372973238305370288">risultato della ricerca</translation>
 <translation id="7374461526650987610">Gestori di protocollo</translation>
-<translation id="3898257577441589237">Questo problema si verifica a causa di un certificato installato sul dispositivo da te o da un'altra persona. È noto che il certificato viene usato per monitorare e intercettare le reti e non è considerato attendibile da Brave. Esistono alcuni casi leciti per il monitoraggio, ad esempio su una rete scolastica o aziendale, ma Brave vuole assicurarsi che tu sappia che viene effettuato, anche se non puoi interromperlo. Il monitoraggio potrebbe essere effettuato in qualsiasi browser o applicazione che accede al web.</translation>
 <translation id="73750335798090836">Per una maggiore protezione, usa sempre l'impronta, il volto o un altro metodo di blocco schermo quando usi informazioni sensibili come documenti di viaggio e di identità</translation>
 <translation id="7375532151824574023">{NUM_COOKIES,plural, =0{Nessun sito autorizzato}=1{1 sito autorizzato}other{# siti autorizzati}}</translation>
 <translation id="7375818412732305729">Viene allegato un file</translation>
@@ -3712,7 +3760,6 @@ Ulteriori dettagli:
 <translation id="7377249249140280793"><ph name="RELATIVE_DATE"/> - <ph name="FULL_DATE"/></translation>
 <translation id="7378594059915113390">Controlli multimediali</translation>
 <translation id="7378810950367401542">/</translation>
-<translation id="3173824377856109157">Brave può compilare automaticamente i campi difficili che la compilazione automatica standard potrebbe non riuscire a compilare</translation>
 <translation id="7380398842872229465">10 x 15 in</translation>
 <translation id="7381551826960739226">La compilazione automatica dei metodi di pagamento è disattivata perché questo modulo non utilizza una connessione sicura.</translation>
 <translation id="7382980704744807223">Download sospetto</translation>
@@ -3753,7 +3800,7 @@ Ulteriori dettagli:
 <translation id="7425037327577270384">Aiutami a scrivere</translation>
 <translation id="7426745633088095666">Schede condivise</translation>
 <translation id="7429429656042611765">Executive</translation>
-<translation id="288933326661929857">Verifica la tua identità per consentire a Brave di inserire i tuoi dati di pagamento.</translation>
+<translation id="7430649113830485349">Esamina le azioni chiave</translation>
 <translation id="7437289804838430631">Aggiungi dati di contatto</translation>
 <translation id="7441627299479586546">Oggetto della policy errato</translation>
 <translation id="7442389976360981500">Consentire il tracciamento delle mani?</translation>
@@ -3765,6 +3812,7 @@ Ulteriori dettagli:
 <translation id="7451311239929941790"><ph name="BEGIN_LINK"/>Leggere ulteriori informazioni<ph name="END_LINK"/> sul problema.</translation>
 <translation id="745208957946308667">Gioco Dino, premi la barra spaziatrice per giocare</translation>
 <translation id="7453032093368223821">Gestisci altri dati</translation>
+<translation id="4065553278464642148">Questo server non è riuscito a dimostrare che si tratta di <ph name="DOMAIN"/> perché utilizza un certificato di sicurezza non considerato attendibile da Brave o dalla configurazione di sistema per la crittografia del traffico web. Il problema potrebbe essere dovuto a un'errata configurazione o a un attaccante che intercetta la connessione. <ph name="BEGIN_VIEW_CERTIFICATE_LINK"/>Visualizza certificato<ph name="END_VIEW_CERTIFICATE_LINK"/></translation>
 <translation id="7454377933424667109">Account cloud</translation>
 <translation id="745640750744109667">A0x3</translation>
 <translation id="7463068149674892185">Questa azione non è consigliata</translation>
@@ -3790,7 +3838,7 @@ Ulteriori dettagli:
 <translation id="7490622939531327327">Comprensione più intelligente del modulo</translation>
 <translation id="7495528107193238112">Questi contenuti sono bloccati. Contatta il proprietario del sito per risolvere il problema.</translation>
 <translation id="1314010941893038514">Quando fai acquisti su Brave, vedi le opzioni e-wallet e Pix</translation>
-<translation id="7500917112031739411">Mostra per gruppo</translation>
+<translation id="7499684925421947861">Consentire a <ph name="ACTOR_NAME"/> di accedere a <ph name="DOMAIN"/> per te?</translation>
 <translation id="7501663406926337752">Il sito che stai per visitare è stato segnalato dalla tua organizzazione</translation>
 <translation id="7502044688973049724">gestire le tue informazioni</translation>
 <translation id="7506748477220312995">Fonti per suggerimento</translation>
@@ -3831,9 +3879,11 @@ Ulteriori dettagli:
 <translation id="7559278538486662777">Non è possibile ridimensionare questa app.</translation>
 <translation id="7561202748196702434">navigazione in modalità Isolata</translation>
 <translation id="7561784249784255101">Disco versatile digitale</translation>
+<translation id="5304100303568917877">Potresti non riuscire più ad accedere al tuo account <ph name="ORG_NAME"/> o subire un furto d'identità. Brave ti consiglia di cambiare subito la password.</translation>
 <translation id="7567204685887185387">Questo server non è riuscito a dimostrare che si tratta di <ph name="DOMAIN"/>; il relativo certificato di sicurezza potrebbe essere stato emesso in modo fraudolento. Il problema potrebbe essere dovuto a un'errata configurazione o a un attaccante che intercetta la connessione.</translation>
 <translation id="8661288256654172117">Brave sta cercando di inserire la password su <ph name="APP_NAME"/>.</translation>
 <translation id="7569072768465750771">{COUNT,plural, =0{Nessuna}=1{1 scheda su questo dispositivo}other{# schede su questo dispositivo}}</translation>
+<translation id="6386821459680628976">Rimuovere la carta di credito da Brave?</translation>
 <translation id="7569983096843329377">Nero</translation>
 <translation id="7570524564113479209">Aggiorna il documento d'identità in Google Wallet</translation>
 <translation id="7570862164055912832">Redress Number</translation>
@@ -3848,7 +3898,6 @@ Ulteriori dettagli:
 <translation id="7584287158780898016">Attiva gli avvisi per il monitoraggio dei prezzi</translation>
 <translation id="7586676035079382730">Notifiche non consentite</translation>
 <translation id="7588707273764747927">Decalcomania</translation>
-<translation id="8492508688553753267">Il tuo Account Brave potrebbe avere la tua <ph name="BEGIN_LINK_GAA"/>Attività delle app Gemini<ph name="END_LINK_GAA"/></translation>
 <translation id="7591288787774558753">Vuoi condividere contenuti riservati?</translation>
 <translation id="7591636454931265313"><ph name="EMBEDDED_URL"/> vorrebbe usare cookie e dati del sito su <ph name="TOP_LEVEL_URL"/></translation>
 <translation id="7592362899630581445">Il certificato del server vìola i vincoli relativi ai nomi.</translation>
@@ -3877,9 +3926,9 @@ Ulteriori dettagli:
 <translation id="7631072086707140121">L'URL deve essere HTTPS.</translation>
 <translation id="7633909222644580952">Dati sulle prestazioni e report sugli arresti anomali</translation>
 <translation id="7634963626477752453">Salvato nella cartella <ph name="FOLDER_NAME"/></translation>
-<translation id="6386821459680628976">Rimuovere la carta di credito da Brave?</translation>
 <translation id="7637586430889951925">{COUNT,plural, =0{Nessuna}=1{1 password nel tuo account (per <ph name="DOMAIN_LIST"/>)}other{# password nel tuo account (per <ph name="DOMAIN_LIST"/>)}}</translation>
 <translation id="7638605456503525968">Porte seriali</translation>
+<translation id="7644100755247241229">Invia Pix ad amici e attività commerciali utilizzando Google Wallet</translation>
 <translation id="8275603180424408640">La password appena usata è stata compromessa nell'ambito di una violazione dei dati. Gestore delle password di Brave consiglia di cambiarla subito.</translation>
 <translation id="7647206758853451655">Qualità di stampa</translation>
 <translation id="7648133459447652947">Per mostrare il cursore, cambia app, ricarica la pagina o torna indietro</translation>
@@ -3894,6 +3943,7 @@ Ulteriori dettagli:
 <translation id="7658239707568436148">Annulla</translation>
 <translation id="7659327900411729175">Busta Kaku 8</translation>
 <translation id="766014026101194726">{0,plural, =1{Il caricamento di questo file è bloccato in base alla policy dell'amministratore}other{Il caricamento di # file è bloccato in base alla policy dell'amministratore}}</translation>
+<translation id="7660909719765799166">Vai alla pagina di accesso dell'account</translation>
 <translation id="7661440329832413796">Aiutami a imparare a programmare in Python</translation>
 <translation id="7662298039739062396">Impostazione controllata da un'estensione</translation>
 <translation id="7662911501613893058"><ph name="USER_DISPLAY_NAME"/> ha lasciato il gruppo</translation>
@@ -3908,6 +3958,7 @@ Ulteriori dettagli:
 <translation id="7675756033024037212">Scorrimento e zoom non consentiti</translation>
 <translation id="7676643023259824263">Cerca testo negli appunti, <ph name="TEXT"/></translation>
 <translation id="7676840398262504532">La tua organizzazione monitora le operazioni di copia</translation>
+<translation id="767806704757698045">Funziona solo sui siti supportati</translation>
 <translation id="7678730592635586336">Nuova ripresa video</translation>
 <translation id="7679287273775285018">Paga con e-wallet</translation>
 <translation id="4628681623692678085">Visualizza e gestisci la tua cronologia di navigazione nelle impostazioni di Brave</translation>
@@ -3939,6 +3990,7 @@ Ulteriori dettagli:
 <translation id="7716147886133743102">Bloccata dall'amministratore</translation>
 <translation id="7716375162095500223">Non ancora caricato o ignorato</translation>
 <translation id="7716424297397655342">Impossibile caricare il sito dalla cache</translation>
+<translation id="7717821180424994530">Non aggiunto</translation>
 <translation id="7718626066800460799">Impossibile salvare la scansione</translation>
 <translation id="772128550427553158">Il CVC è indicato sulla parte anteriore della carta.</translation>
 <translation id="7724603315864178912">Taglia</translation>
@@ -3956,6 +4008,7 @@ Ulteriori dettagli:
 <translation id="921286857694606205">Personalizza le dimensioni dei caratteri e i caratteri tipografici in Brave</translation>
 <translation id="7752995774971033316">Non gestito</translation>
 <translation id="7755624218968747854">Rullo principale</translation>
+<translation id="3027500266970040515">Compila automaticamente i dati di questa carta per gli acquisti effettuati in Brave quando la salvi in Google Wallet</translation>
 <translation id="7758069387465995638">Il software antivirus o il firewall potrebbe avere bloccato la connessione.</translation>
 <translation id="7759147511335618829">Controllo e riprogr. disp. MIDI</translation>
 <translation id="7759809451544302770">Facoltativo</translation>
@@ -3967,6 +4020,7 @@ Ulteriori dettagli:
 <translation id="7765158879357617694">Sposta</translation>
 <translation id="7766518757692125295">Skirt</translation>
 <translation id="776749070095465053">Tessuto</translation>
+<translation id="7770247511810814330">Rimuovi autorizzazione</translation>
 <translation id="7772659560036894129">Nomi dei prodotti</translation>
 <translation id="7773005668374414287">Stesso ordine a faccia in su</translation>
 <translation id="7779418012194492374">Revoca l'accesso per <ph name="DEVICE_NAME"/></translation>
@@ -3981,6 +4035,7 @@ Ulteriori dettagli:
 <translation id="7791543448312431591">Aggiungi</translation>
 <translation id="7798389633136518089">Ignorata perché la policy non è stata impostata da un'origine cloud.</translation>
 <translation id="7800304661137206267">La connessione è stata criptata utilizzando <ph name="CIPHER"/>, con <ph name="MAC"/> per l'autenticazione dei messaggi e <ph name="KX"/> come meccanismo principale di scambio delle chiavi.</translation>
+<translation id="780228007282527248">Aggiungi una scheda o un'immagine per migliorare la ricerca</translation>
 <translation id="7802523362929240268">Il sito è legittimo</translation>
 <translation id="7802989406998618639">Inserisci il codice di sicurezza a <ph name="NUMBER_OF_DIGITS"/> cifre che trovi sul <ph name="SIDE_OF_CARD"/> della carta per consentire alla banca di verificare la tua identità</translation>
 <translation id="780301667611848630">No, grazie</translation>
@@ -3990,7 +4045,6 @@ Ulteriori dettagli:
 <translation id="780756914888723112">Questa policy consente fino a <ph name="MAX_HEADERS_PER_RULE_LIMIT"/> intestazioni per ciascuna regola. Verranno utilizzate solo le prime <ph name="MAX_HEADERS_PER_RULE_LIMIT"/> intestazioni per ciascuna regola.</translation>
 <translation id="7810410097247356677">Per pagare più velocemente la prossima volta, salva la carta e il codice di sicurezza criptato sul tuo dispositivo</translation>
 <translation id="7812922009395017822">Mir</translation>
-<translation id="4670564340385807132">Rimuovere il suggerimento per i moduli da Brave?</translation>
 <translation id="781440967107097262">Condividere gli appunti?</translation>
 <translation id="7814857791038398352">Microsoft OneDrive</translation>
 <translation id="7815352264092918456">Carta (semplice)</translation>
@@ -4027,6 +4081,7 @@ Ulteriori dettagli:
 <translation id="7885670691503039914">Riceverai avvisi via email se il prezzo calerà su qualsiasi sito. Questa pagina verrà salvata nella cartella dei preferiti "<ph name="LAST_BOOKMARKS_FOLDER"/>".</translation>
 <translation id="7887683347370398519">Controlla il tuo codice CVC e riprova</translation>
 <translation id="7887885240995164102">Attiva Picture in picture</translation>
+<translation id="7888219259712865185">I provider email come google.com possono confermare il tuo indirizzo email, così non dovrai controllare la posta in arrivo</translation>
 <translation id="7888367499748383555">Nessuna commissione, TAEG minimo dello 0% (soggetto a idoneità)</translation>
 <translation id="7888575728750733395">Stampa intent di rendering</translation>
 <translation id="7890748547282909375">Accedi a Microsoft OneDrive per salvare lo screenshot</translation>
@@ -4035,7 +4090,6 @@ Ulteriori dettagli:
 <translation id="7892865709991296481">impostazioni di pagamento</translation>
 <translation id="7894280532028510793">Se l'ortografia è corretta, <ph name="BEGIN_LINK"/>prova a eseguire lo strumento Diagnostica di rete<ph name="END_LINK"/>.</translation>
 <translation id="7901831439558593470">Busta 7 x 9 pollici</translation>
-<translation id="4362225295386962644">Quando utilizzi una password, Brave ti avvisa se è stata pubblicata online. Durante questa operazione, le tue password e i tuoi nomi utente vengono criptati, quindi non possono essere letti da nessuno, Brave compresa.</translation>
 <translation id="7906177144646315659">{NUM_HOURS,plural, =1{Creato 1 ora fa}other{Creato {NUM_HOURS} ore fa}}</translation>
 <translation id="7908648876066812348">Attivazione carta virtuale in corso…</translation>
 <translation id="3733419689526948053"><ph name="RUN_CHROME_SAFETY_CHECK_FOCUSED_FRIENDLY_MATCH_TEXT"/>, premi Tab e poi Invio per accedere alla pagina del controllo di sicurezza di Brave nelle impostazioni</translation>
@@ -4043,6 +4097,7 @@ Ulteriori dettagli:
 <translation id="7911651285409665023">Chiudi e torna a "<ph name="TAB_TITLE"/>"</translation>
 <translation id="7912924955815015552">Importati da Safari</translation>
 <translation id="7916162853251942238">Base flexo</translation>
+<translation id="7916802424606434188">Apri la finestra <ph name="WINDOW_INDEX"/> (<ph name="NUM_TABS"/> schede) in una nuova finestra</translation>
 <translation id="791698251820376781">La tua organizzazione non ti consente di accedere</translation>
 <translation id="4734500727862452300">Salva biglietti, eventi e altre informazioni dalle pagine che visualizzi, non solo dai moduli che compili. Accedi rapidamente alle tue tessere, come biglietti per un evento e carte fedeltà. Le informazioni salvate possono essere visualizzate sui tuoi dispositivi e nei prodotti Brave.</translation>
 <translation id="7930282586031445870">La schermata dei Termini di servizio di Buy now, pay later è chiusa.</translation>
@@ -4076,7 +4131,6 @@ Ulteriori dettagli:
 <translation id="7961015016161918242">Mai</translation>
 <translation id="7961493403319780137">Scopri di più su questa funzionalità: Compilazione automatica dei codici di verifica da Gmail</translation>
 <translation id="7962467575542381659">Macchina della piattaforma</translation>
-<translation id="5335890850142030688">Brave non confermerà più automaticamente questa email sui siti supportati.</translation>
 <translation id="7966803981046576691">Tipo di account lavoro</translation>
 <translation id="7967973398323409409">Nessuno può vedere le informazioni che compili automaticamente</translation>
 <translation id="79682505114836835">Il valore "<ph name="VALUE"/>" è un colore esadecimale non valido.</translation>
@@ -4088,7 +4142,6 @@ Ulteriori dettagli:
 <translation id="7979463492896063081">{TIME_DIMENSION,plural, =0{<ph name="TIME_COUNT"/> min fa}=1{<ph name="TIME_COUNT"/> h fa}other{<ph name="TIME_COUNT"/> g fa}}</translation>
 <translation id="798134797138789862">Può chiedere di usare dati e dispositivi per realtà virtuale</translation>
 <translation id="7983569303268727247">Inserimento delle informazioni in corso…</translation>
-<translation id="8896585555528145662">Al momento non puoi visitare il sito web <ph name="SITE"/> perché ha inviato strane credenziali che Brave non riesce a elaborare. In genere gli errori di rete e gli attacchi sono temporanei, pertanto questa pagina potrebbe funzionare più tardi.</translation>
 <translation id="7986319120639858961"><ph name="CARD_TITLE"/> <ph name="TIME"/> <ph name="BOOKMARKED"/> <ph name="TITLE"/> <ph name="DOMAIN"/></translation>
 <translation id="7987087088851949178">Emittenti di Buy now, pay later disponibili per il pagamento dilazionato nel tempo aperti a schermo intero.</translation>
 <translation id="7990290316254726169">Questo avviso è stato visualizzato perché il sito non supporta HTTPS e sei in modalità Isolata. <ph name="BEGIN_LEARN_MORE_LINK"/>Scopri di più sull'avviso<ph name="END_LEARN_MORE_LINK"/>.</translation>
@@ -4098,7 +4151,6 @@ Ulteriori dettagli:
 <translation id="7995512525968007366">Non specificato</translation>
 <translation id="7997855386298213183">schede condivise</translation>
 <translation id="7999482381722829925">Crea un elenco di controllo per la pulizia profonda stanza per stanza, con priorità e indicazioni sui punti spesso trascurati</translation>
-<translation id="4065553278464642148">Questo server non è riuscito a dimostrare che si tratta di <ph name="DOMAIN"/> perché usa un certificato di sicurezza non considerato attendibile da Brave o dalla configurazione di sistema per la crittografia del traffico web. Il problema potrebbe essere dovuto a un'errata configurazione o a un attaccante che intercetta la tua connessione. <ph name="BEGIN_VIEW_CERTIFICATE_LINK"/>Visualizza certificato<ph name="END_VIEW_CERTIFICATE_LINK"/></translation>
 <translation id="800218591365569300">Prova a chiudere altri programmi o schede per liberare spazio in memoria.</translation>
 <translation id="8002230960325005199">Visualizza i siti correlati in una nuova scheda</translation>
 <translation id="8003046808285812021">"<ph name="SEARCH_TERMS"/>"</translation>
@@ -4127,13 +4179,11 @@ Ulteriori dettagli:
 <translation id="8063875539456488183">Salva e monitora i prezzi</translation>
 <translation id="8065767681506419412">Questa policy specifica tipi di dati non supportati sulla piattaforma attuale: <ph name="TYPE_LIST"/>.</translation>
 <translation id="8066225060526005217">Gestito dalle impostazioni dei cookie</translation>
-<translation id="5442778523450464826">Hai appena inserito la tua password su un sito ingannevole. Brave può aiutarti. Per cambiare la password e informare Brave che il tuo account potrebbe essere a rischio, fai clic su Proteggi account.</translation>
 <translation id="8070439594494267500">Icona dell'app</translation>
 <translation id="8075588646978457437">Carta autoadesiva</translation>
 <translation id="7738019368151747786">Crea rapidamente un nuovo foglio Brave</translation>
 <translation id="8075898834294118863">Gestisci impostazioni dei siti</translation>
 <translation id="8076492880354921740">Schede</translation>
-<translation id="546884209099464360">Il tuo Account Brave potrebbe avere altre forme di cronologia di navigazione all'indirizzo <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/>, ad esempio la tua <ph name="BEGIN_LINK_GAA"/>Attività delle app Gemini<ph name="END_LINK_GAA"/></translation>
 <translation id="8077465698530018904">Rimuovi regione selezionata</translation>
 <translation id="8077669823243888800">Busta Chinese #8</translation>
 <translation id="8078006011486731853">{0,plural, =1{Vuoi caricare un file riservato?}other{Vuoi caricare file riservati?}}</translation>
@@ -4185,6 +4235,7 @@ Ulteriori dettagli:
 <translation id="8163468049564974856">Attiva la compilazione automatica per fare il checkout online in sicurezza. I dati della carta sono criptati in Google Wallet.</translation>
 <translation id="8163866351304776260">Perforatura quadrupla a sinistra</translation>
 <translation id="8164078261547504572">Vuoi ricevere email in caso di calo dei prezzo?</translation>
+<translation id="8421788092011022584">Il tuo Account Brave potrebbe contenere la tua <ph name="BEGIN_LINK_GAA"/>Cronologia di Gemini<ph name="END_LINK_GAA"/></translation>
 <translation id="8169175551046720804">Impossibile impostare le chiavi "<ph name="DATA_CONTROLS_KEYS"/>" nello stesso dizionario</translation>
 <translation id="8172809706700703589">Crea una lista di cose da portare per il mio viaggio</translation>
 <translation id="8174047975335711832">Informazioni del dispositivo</translation>
@@ -4192,7 +4243,6 @@ Ulteriori dettagli:
 <translation id="4351627595884993315">Brave chiede se vuoi salvare le tue carte nel tuo Account Brave perché hai eseguito l'accesso. Puoi modificare questo comportamento nelle impostazioni.</translation>
 <translation id="8176440868214972690">L'amministratore di questo dispositivo ha inviato alcune informazioni, quali impostazioni o policy, ai siti web indicati di seguito.</translation>
 <translation id="818254048113802060">{0,plural, =1{Blocco del file <ph name="FILE_NAME"/> a causa di contenuti}other{Blocco di <ph name="FILE_COUNT"/> file a causa di contenuti}}</translation>
-<translation id="4272901805803707638">Puoi modificare il motore di ricerca in qualsiasi momento nelle impostazioni di Brave. Se non vedi il tuo motore di ricerca preferito, puoi eseguire una ricerca dal sito. Lo vedrai elencato come motore di ricerca visitato di recente nelle impostazioni di Brave e potrai impostarlo come predefinito.</translation>
 <translation id="8188830160449823068">IBAN salvato solo sul dispositivo</translation>
 <translation id="8189557652711717875">Il motore di ricerca scelto verrà utilizzato per funzionalità quali la ricerca dalla barra degli indirizzi e dalle immagini nelle pagine web.</translation>
 <translation id="8190193880870196235">Gestita tramite un'estensione</translation>
@@ -4202,10 +4252,12 @@ Ulteriori dettagli:
 <translation id="8199437620497683918">Disco ottico (lucido)</translation>
 <translation id="8202097416529803614">Riepilogo dell’ordine</translation>
 <translation id="8202370299023114387">Conflitto</translation>
+<translation id="912225951896594871">Riquadro della Ricerca Brave</translation>
 <translation id="8208363704094329105">300 x 400 mm</translation>
 <translation id="8208629719488976364">I contenuti delle pagine che stampi e le informazioni sulla stampante vengono inviati a Google Cloud o a terze parti per essere analizzati. Ad esempio, potrebbero essere analizzati per rilevare dati sensibili, essere archiviati in base alle policy aziendali ed essere visibili al tuo amministratore.</translation>
 <translation id="8210490490377416373">Seleziona il nome della policy</translation>
 <translation id="8211406090763984747">La connessione è sicura</translation>
+<translation id="8213803874191593803">{NUM_SOURCES,plural, =1{+ 1 altra fonte}other{+ # altre fonti}}</translation>
 <translation id="8213853114485953510">JIS Exec</translation>
 <translation id="8216640997712497593">14 x 18 in</translation>
 <translation id="8218327578424803826">Posizione assegnata:</translation>
@@ -4269,6 +4321,7 @@ Ulteriori dettagli:
 <translation id="8298399736867690281">Carta salvata solo sul dispositivo</translation>
 <translation id="8300302621078931927">Salva il documento d'identità in modo sicuro in Google Wallet</translation>
 <translation id="8301894345671534559">Inserisci codice</translation>
+<translation id="830342764194666561">Impostazioni sito modificate</translation>
 <translation id="830498451218851433">Piegatura a metà</translation>
 <translation id="830868413617744215">Beta</translation>
 <translation id="8310477433309274098">Nessuna commissione, TAEG minimo dello 0%</translation>
@@ -4277,7 +4330,6 @@ Ulteriori dettagli:
 <translation id="8316555157357957253">In uso</translation>
 <translation id="8319414634934645341">Utilizzo chiave esteso</translation>
 <translation id="831997045666694187">Sera</translation>
-<translation id="8425450156395369987">Puoi modificare il motore di ricerca in qualsiasi momento nelle impostazioni di Brave.</translation>
 <translation id="8321476692217554900">Notifiche</translation>
 <translation id="8323505966575306467">Aggiungi più protezione alle tue password</translation>
 <translation id="832547548543012337">Elimina il passaporto</translation>
@@ -4289,6 +4341,7 @@ Ulteriori dettagli:
 <translation id="833935588477667012">Campo obbligatorio: <ph name="FIELD_LABEL"/></translation>
 <translation id="8339463238135163999"><ph name="DESCRIPTION"/><ph name="SEPARATOR"/><ph name="TIMESTMAP"/></translation>
 <translation id="8340095855084055290"><ph name="EXPIRATION_MONTH"/>/<ph name="EXPIRATION_YEAR"/></translation>
+<translation id="8340798050747465939">Aggiunto, dettagli non disponibili</translation>
 <translation id="8344776605855290140">Registrazione della carta virtuale aperta a schermo intero</translation>
 <translation id="834805203690963649">Gli attaccanti possono visualizzare e modificare le informazioni che invii o ricevi dal sito.</translation>
 <translation id="8349305172487531364">Barra dei preferiti</translation>
@@ -4309,6 +4362,7 @@ Ulteriori dettagli:
 <translation id="8371841335382565017">Mostra l'elenco dei dispositivi per la trasmissione</translation>
 <translation id="8371889962595521444">Certificati radice personalizzati</translation>
 <translation id="8374636051559112948">Varia</translation>
+<translation id="2790916299775928255">Riquadro laterale della Ricerca Brave</translation>
 <translation id="8377507422902936905">Ordini</translation>
 <translation id="837840316697671463">Se non riesci a trovare un file sul dispositivo, cercalo su <ph name="CLOUD_PROVIDER"/>.</translation>
 <translation id="8378714024927312812">Gestito dalla tua organizzazione</translation>
@@ -4328,6 +4382,7 @@ Ulteriori dettagli:
 <translation id="15931837016421186">Gestisci le informazioni da sincronizzare nelle impostazioni di Brave</translation>
 <translation id="8405621913275228683">Scansione persa a causa di un errore sconosciuto</translation>
 <translation id="8406071103346257942">non usare più il blocco schermo per inserire le password</translation>
+<translation id="8407618705357144341">Aggiunta a Microsoft Entra:</translation>
 <translation id="8409413588194360210">gestori dei pagamenti</translation>
 <translation id="8410956920192583322">Mensile o in 4 rate</translation>
 <translation id="8412145213513410671">Arresti anomali (<ph name="CRASH_COUNT"/>)</translation>
@@ -4355,7 +4410,6 @@ Ulteriori dettagli:
 <translation id="8446884382197647889">Scopri di più</translation>
 <translation id="8449036207308062757">Gestisci spazio di archiviazione</translation>
 <translation id="8449155699563577224">17 x 24 in</translation>
-<translation id="8449513475775663994">Rimuovere l'email verificata?</translation>
 <translation id="8449836157089738489">Apri tutto in un nuovo gruppo di schede</translation>
 <translation id="8451518040456311377">Salva e compila documenti di identità</translation>
 <translation id="1785963607001474601">L'amministratore può apportare modifiche al profilo e al browser da remoto, analizzare le informazioni sul browser tramite i report ed eseguire altre attività necessarie. L'attività svolta su questo dispositivo potrebbe essere gestita anche al di fuori di Brave.  <ph name="BEGIN_LINK"/>Scopri di più<ph name="END_LINK"/></translation>
@@ -4387,7 +4441,6 @@ Ulteriori dettagli:
 <translation id="8513580896341796021">Download iniziato. Per visualizzarlo, premi |<ph name="ACCELERATOR"/>|.</translation>
 <translation id="8515544520486085367">Compilazione automatica del pagamento</translation>
 <translation id="8519753333133776369">Dispositivo HID consentito dal tuo amministratore</translation>
-<translation id="1426902392270366682">Brave può aiutarti a proteggere il tuo Account Brave e a modificare la password.</translation>
 <translation id="8523574453888018351">Insegnami una nuova lingua</translation>
 <translation id="852450791482410042">Paga ora</translation>
 <translation id="8533411848724153701">Gemini</translation>
@@ -4401,8 +4454,8 @@ Ulteriori dettagli:
 <translation id="8541579497401304453">Comunica con un'attività avviando una telefonata.</translation>
 <translation id="8542014550340843547">Tripla pinzatura in basso</translation>
 <translation id="8542617028204211143">SRA0</translation>
-<translation id="907470742420136113">Brave sta cercando di modificare le impostazioni per la compilazione dei metodi di pagamento.</translation>
 <translation id="8544303911974837265">Poliestere</translation>
+<translation id="8545237556624168656">Per utilizzare la funzionalità, devi aver fatto l'accesso al tuo account email</translation>
 <translation id="854548366864113872">Opzione prezzo alto</translation>
 <translation id="854583198371106098"><ph name="ATTRIBUTE_VALUE"/>  <ph name="BEGIN_NEW"/>Novità<ph name="END_NEW"/></translation>
 <translation id="8546254312340305428">Specifica il motivo del caricamento (obbligatorio)</translation>
@@ -4416,11 +4469,12 @@ Ulteriori dettagli:
 <translation id="8559762987265718583">Impossibile stabilire una connessione privata con il sito <ph name="BEGIN_BOLD"/><ph name="DOMAIN"/><ph name="END_BOLD"/> perché data e ora del dispositivo (<ph name="DATE_AND_TIME"/>) sono sbagliate.</translation>
 <translation id="8564182942834072828">Documenti separati/Copie non fascicolate</translation>
 <translation id="8564466070529550495">La carta virtuale non è al momento disponibile. Riprova più tardi.</translation>
-<translation id="6357650538613458024">Aiuta Brave a comprendere e compilare meglio i moduli complessi elaborando in modo sicuro i dati sui server di Brave. Le tue informazioni rimangono private e non vengono esaminate da nessuno.</translation>
+<translation id="4764754838347156633">Brave ti consiglia di reimpostare la password di <ph name="BEGIN_BOLD"/><ph name="ORG_NAME"/><ph name="END_BOLD"/>, se l'hai utilizzata su altri siti.</translation>
 <translation id="8574570240981266561">Elemento eliminato</translation>
 <translation id="8577192028579836704">Tutte le opzioni in genere <ph name="TYPICAL_PRICE"/></translation>
 <translation id="8577348305244205642">Carta virtuale non disponibile</translation>
 <translation id="8579000896558714521">Override tastiera</translation>
+<translation id="531351359448899534">Accesso fatto utilizzando un servizio Brave come Gestore delle password</translation>
 <translation id="8581064022803799721">La pagina è salvata in <ph name="LAST_BOOKMARKS_FOLDER"/>.</translation>
 <translation id="858637041960032120">Aggiungi telefono</translation>
 <translation id="8587100480629037893">Tracciamento delle mani non consentito</translation>
@@ -4496,7 +4550,6 @@ Ulteriori dettagli:
 <translation id="8734529307927223492">Il tuo dispositivo <ph name="DEVICE_TYPE"/> è gestito da <ph name="MANAGER"/></translation>
 <translation id="8736059027199600831">30 x 40 in</translation>
 <translation id="8737685506611670901">Aprire link <ph name="PROTOCOL"/> anziché <ph name="REPLACED_HANDLER_TITLE"/></translation>
-<translation id="6326805297893828864">Per poter stabilire una connessione protetta, l'orologio deve essere impostato correttamente perché i certificati utilizzati dai siti web per identificarsi sono validi soltanto per determinati periodi di tempo. L'orologio del dispositivo è sbagliato, pertanto Brave non può verificare i certificati.</translation>
 <translation id="8740359287975076522">Impossibile trovare l'&lt;abbr id="dnsDefinition"&gt;indirizzo DNS&lt;/abbr&gt; di <ph name="HOST_NAME"/>. Stiamo analizzando il problema.</translation>
 <translation id="874918643257405732">Aggiungi questa scheda ai preferiti</translation>
 <translation id="8749274696886550762">Questo sito non sembra corretto</translation>
@@ -4509,6 +4562,7 @@ Ulteriori dettagli:
 <translation id="8759274551635299824">La carta è scaduta</translation>
 <translation id="87601671197631245">Le tue informazioni (ad esempio password, messaggi o numeri di carte di credito) inviate a questo sito potrebbero essere a rischio, poiché il sito utilizza una configurazione di sicurezza obsoleta.</translation>
 <translation id="8762871163452985706">Annotazione annullata</translation>
+<translation id="8762944800272172913">Impossibile aprire la chat con Gemini</translation>
 <translation id="8763676559028782284">{COUNT,plural, =1{Link inviato da <ph name="DEVICE_NAME"/>}other{# link inviati da <ph name="DEVICE_NAME"/>}}</translation>
 <translation id="8763927697961133303">Dispositivo USB</translation>
 <translation id="8766943070169463815">Il foglio per l'autenticazione delle credenziali di pagamento sicure è aperto</translation>
@@ -4527,7 +4581,6 @@ Ulteriori dettagli:
 <translation id="8790007591277257123">&amp;Ripeti eliminazione</translation>
 <translation id="8790668801880409584">Salva e compila le informazioni di viaggio</translation>
 <translation id="8792272652220298572">Plastica (lucida)</translation>
-<translation id="5304100303568917877">Potresti non riuscire più ad accedere al tuo account <ph name="ORG_NAME"/> o subire un furto d'identità. Brave ti consiglia di cambiare subito la password.</translation>
 <translation id="8792626944327216835">microfono</translation>
 <translation id="9156291179464624174"><ph name="ENROLLMENT_DOMAIN"/> ha attivato Brave Enterprise Connectors sul tuo browser. Questi connettori hanno accesso ad alcuni dei tuoi dati.</translation>
 <translation id="8796062699363039080">Impostazioni di <ph name="OPERATING_SYSTEM"/></translation>
@@ -4535,6 +4588,7 @@ Ulteriori dettagli:
 <translation id="8800034312320686233">Il sito non funziona?</translation>
 <translation id="8803251172194676606">Crea una routine di allenamento personalizzata</translation>
 <translation id="8803526663383843427">Quando attiva</translation>
+<translation id="8804164990146287819">Norme sulla privacy</translation>
 <translation id="8805819170075074995">Voce "<ph name="LANGUAGE_ID"/>": voce ignorata perché è inclusa anche nella norma SpellcheckLanguage.</translation>
 <translation id="8806696968588872703">Plastica (satinata)</translation>
 <translation id="8807160976559152894">Taglia dopo ciascuna pagina</translation>
@@ -4556,14 +4610,12 @@ Ulteriori dettagli:
 <translation id="883848425547221593">Altri Preferiti</translation>
 <translation id="8842351563145134519">Metodi di pagamento che è possibile compilare tramite tocco aperti nella parte inferiore dello schermo.</translation>
 <translation id="884264119367021077">Indirizzo di spedizione</translation>
-<translation id="5917968343741192617">Brave comprende meglio i moduli e può compilarli automaticamente per te in modo più rapido</translation>
 <translation id="8845586173202501576">Crea un piano di studio di 7 giorni per il mio prossimo esame utilizzando la tecnica del pomodoro e la ripetizione dilazionata. Non voglio ridurmi all'ultimo il giorno prima dell'esame, quindi assicurati che la vigilia preveda solo un ripasso leggero e il giusto riposo</translation>
 <translation id="8849032795302265570">Gestisci facilmente il modo in cui i tuoi dipendenti navigano sul web</translation>
 <translation id="8849231003559822746">130 x 180 mm</translation>
 <translation id="884923133447025588">Nessun sistema di revoca trovato.</translation>
 <translation id="8849262850971482943">Usa la carta virtuale per una maggiore sicurezza</translation>
 <translation id="7487066225574140895">Condivisione con Brave</translation>
-<translation id="4764754838347156633">Brave ti consiglia di reimpostare la password di <ph name="BEGIN_BOLD"/><ph name="ORG_NAME"/><ph name="END_BOLD"/>, se l'hai utilizzata su altri siti.</translation>
 <translation id="885906927438988819">Se l'ortografia è corretta, <ph name="BEGIN_LINK"/>prova a eseguire lo strumento Diagnostica di rete Windows<ph name="END_LINK"/>.</translation>
 <translation id="7950428070992438240">Non è stato possibile salvare queste informazioni in Google Wallet. Sono state invece salvate in Brave su questo dispositivo. Brave ti proporrà di salvarle in Wallet la prossima volta che le utilizzerai.</translation>
 <translation id="8863218129525348270">Per pagare più velocemente la prossima volta, salva la carta sul tuo dispositivo</translation>
@@ -4596,7 +4648,7 @@ Ulteriori dettagli:
 <translation id="8903998444169664879">Verifica la tua identità per modificare le impostazioni di pagamento</translation>
 <translation id="890493561996401738">Rimuovi il pulsante Suggerimento, premi INVIO per rimuovere, <ph name="REMOVE_BUTTON_FOCUSED_FRIENDLY_MATCH_TEXT"/></translation>
 <translation id="8910898109640902752">8 x 10 in</translation>
-<translation id="4805806622840861220">Riavvia Brave</translation>
+<translation id="2684652081942622950">Brave sync chain</translation>
 <translation id="8918062451146297192">CVC della carta virtuale</translation>
 <translation id="8919895429178014996">Nascondi tutti gli elementi</translation>
 <translation id="8919989290032064330">Verificare la tua identità per la compilazione automatica dei metodi di pagamento?</translation>
@@ -4687,27 +4739,23 @@ Ulteriori dettagli:
 <translation id="9073799351042754113">Hai deciso di disattivare gli avvisi di sicurezza per questo sito.</translation>
 <translation id="907426083053157749">Smartphone <ph name="MANUFACTURER"/></translation>
 <translation id="9075717835386447447">Marrone chiaro 1</translation>
-<translation id="8582968438435503394">Per poterti offrire suggerimenti e migliorare questa funzionalità, l'URL e i contenuti della pagina vengono condivisi con Brave. Puoi cambiare idea in qualsiasi momento e <ph name="LEARN_MORE"/>.</translation>
 <translation id="9078964945751709336">Sono necessarie maggiori informazioni</translation>
 <translation id="9080712759204168376">Riepilogo dell'ordine</translation>
 <translation id="908365381820697818">Ora puoi trovare e inserire informazioni da Gmail e altro</translation>
 <translation id="9084304544887760521">Ricevi email all'indirizzo <ph name="EMAIL"/> quando il prezzo degli articoli monitorati cala su qualsiasi sito.</translation>
 <translation id="9089260154716455634">Policy Orari di disattivazione:</translation>
 <translation id="9090243919347147717">Allegati</translation>
-<translation id="9090548458280093580">Cerca nella cronologia con l'AI</translation>
 <translation id="9094424186948667194">Accedere ad altri servizi e app su questo dispositivo</translation>
 <translation id="9094544726794842788">Non mi piace apre un modulo per inviare un feedback dettagliato sul motivo per cui non ti piacciono questi risultati</translation>
 <translation id="9094809883254050729">La prossima volta i dati verranno compilati automaticamente. La carta viene criptata al momento del salvataggio.</translation>
 <translation id="7650489975492745604"><ph name="SET_CHROME_AS_DEFAULT_BROWSER_FOCUSED_FRIENDLY_MATCH_TEXT"/>, premi Tab e poi Invio per impostare Brave come browser predefinito del sistema nelle impostazioni di iOS</translation>
 <translation id="9101450247048146228">Uso e movimento della videocamera (<ph name="CAMERAS_COUNT"/>)</translation>
 <translation id="9101630580131696064">Vassoio 1</translation>
-<translation id="6373940988468425649"><ph name="SITE"/> in genere utilizza la crittografia per proteggere le tue informazioni. Questa volta, quando Brave ha provato a connettersi a <ph name="SITE"/>, il sito web ha restituito credenziali insolite e sbagliate. È possibile che un attaccante stia cercando di spacciarsi per il sito <ph name="SITE"/> oppure che una schermata di accesso alla rete Wi-Fi abbia interrotto la connessione. Le tue informazioni sono ancora al sicuro perché Brave ha interrotto la connessione prima che avvenissero scambi di dati.</translation>
 <translation id="9107199998619088551"><ph name="MANAGER"/> gestisce il tuo profilo</translation>
 <translation id="9107467864910557787">Il browser in uso è gestito da <ph name="MANAGER"/></translation>
 <translation id="91108059142052966">La policy dell'amministratore disattiva la condivisione dello schermo con <ph name="APPLICATION_TITLE"/> quando sono visibili contenuti riservati</translation>
 <translation id="9114101423898634479">Aggiungi Known Traveler Number</translation>
 <translation id="9114524666733003316">Conferma della carta...</translation>
-<translation id="3582535072753734287">Questo browser non è gestito da un'azienda o da un'altra organizzazione. L'attività svolta su questo dispositivo potrebbe essere gestita al di fuori di Brave. <ph name="BEGIN_LINK"/>Ulteriori informazioni<ph name="END_LINK"/></translation>
 <translation id="2628864952962474930"><ph name="HISTORY_CLUSTERS_SEARCH_FOCUSED_FRIENDLY_MATCH_TEXT"/>, premi Tab poi Invio per riprendere il percorso e visualizzare le attività pertinenti nella tua cronologia di Brave</translation>
 <translation id="9119042192571987207">Caricato</translation>
 <translation id="9119764377203471454">Impossibile aggiungere allegati</translation>
@@ -4741,7 +4789,6 @@ Ulteriori dettagli:
 <translation id="9168814207360376865">Consenti ai siti di controllare se hai metodi di pagamento salvati</translation>
 <translation id="9169931577761441333">Aggiungi <ph name="APP_NAME"/> alla schermata Home</translation>
 <translation id="9170848237812810038">&amp;Annulla</translation>
-<translation id="9170906125144697215">Paga con Pix senza cambiare app</translation>
 <translation id="9171296965991013597">Uscire dall'app?</translation>
 <translation id="9173282814238175921">Documento singolo/Nuovo foglio</translation>
 <translation id="9173995187295789444">Ricerca di dispositivi Bluetooth...</translation>
@@ -4783,13 +4830,11 @@ Ulteriori dettagli:
 <translation id="931598121743515856">L'acquisto deve avere un importo superiore a <ph name="CHECKOUT_AMOUNT_MINIMUM"/></translation>
 <translation id="933712198907837967">Diners Club</translation>
 <translation id="934634059306213385">Vuoi consentire all'app <ph name="APP_NAME"/> di configurare le reti Wi-Fi?</translation>
-<translation id="7486559383537872796">Potresti non riuscire più ad accedere al tuo Account Brave. Brave consiglia di cambiare subito la password. Ti verrà chiesto di eseguire l'accesso.</translation>
 <translation id="937885410143139026">Dati inviati alla Console di amministrazione</translation>
 <translation id="939736085109172342">Nuova cartella</translation>
 <translation id="940524522703752213">Il caricamento del file su <ph name="CLOUD_PROVIDER"/> inizierà tra <ph name="MINUTES"/> minuti</translation>
 <translation id="943185096918807504">Acquisto massimo <ph name="CHECKOUT_AMOUNT_MAXIMUM"/></translation>
 <translation id="944578681290094302">Mostra i premi e i vantaggi disponibili per le tue carte al momento del pagamento. <ph name="CARD_BENEFIT_HELP_LINK_BEGIN"/>Scopri di più sui vantaggi delle carte<ph name="CARD_BENEFIT_HELP_LINK_END"/></translation>
-<translation id="5858078029174489466">Compila automaticamente i dati di questa carta per gli acquisti effettuati in Brave quando la salvi su questo dispositivo</translation>
 <translation id="1283739678317676574"><ph name="CREATE_GOOGLE_SITE_FOCUSED_FRIENDLY_MATCH_TEXT"/>, premi Tab e poi Invio per creare rapidamente un nuovo sito in Brave Sites</translation>
 <translation id="949026252328034572"><ph name="MEMBER_COUNT"/> membri fanno ora parte del gruppo di schede "<ph name="GROUP_NAME"/>"</translation>
 <translation id="949314938206378263">Hai chiesto di poter visitare questo sito. Uno dei tuoi genitori può rispondere in Family Link.</translation>
@@ -4807,7 +4852,6 @@ Ulteriori dettagli:
 <translation id="961856697154696964">Elimina dati navigazione</translation>
 <translation id="961930410699694996">Posizione consentita questa volta</translation>
 <translation id="962484866189421427">Questi contenuti potrebbero installare app ingannevoli che si spacciano per qualcos'altro o raccolgono dati che potrebbero essere usati per monitorare la tua attività. <ph name="BEGIN_LINK"/>Mostra comunque<ph name="END_LINK"/></translation>
-<translation id="776356972507701422">In base a una legge della tua regione, Brave ti chiede di scegliere il motore di ricerca predefinito. Questi motori di ricerca sono diffusi nella tua regione e vengono mostrati in ordine casuale.</translation>
 <translation id="963988220224168636">Aggiungi il numero di rettifica in modo sicuro a Google Wallet</translation>
 <translation id="964050462028070434">Gestisci password e passkey…</translation>
 <translation id="964681140808832181">Sì, voglio annullare</translation>
@@ -4816,7 +4860,6 @@ Ulteriori dettagli:
 <translation id="973788791897303708">Questo gruppo di schede è al completo</translation>
 <translation id="975560348586398090">{COUNT,plural, =0{Nessuno}=1{1 elemento}other{# elementi}}</translation>
 <translation id="976522784004777030">5 x 8 in</translation>
-<translation id="3027500266970040515">Compila automaticamente i dati di questa carta per gli acquisti effettuati in Brave quando la salvi in Google Wallet</translation>
 <translation id="979107176848483472">Il tuo browser e il tuo profilo sono gestiti da <ph name="DOMAIN"/></translation>
 <translation id="981121421437150478">Offline</translation>
 <translation id="98237783946365638">Salva la carta d'identità in modo sicuro in Google Wallet</translation>
@@ -4838,6 +4881,7 @@ Ulteriori dettagli:
     &lt;li&gt;Prova a disinstallare o disattivare "<ph name="SOFTWARE_NAME"/>"&lt;/li&gt;
     &lt;li&gt;Prova a collegarti a un'altra rete&lt;/li&gt;
     &lt;/ul&gt;</translation>
+<translation id="380608508438735510">Il tuo Account Brave potrebbe avere altre forme di cronologia di navigazione all'indirizzo <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/>, ad esempio le visite di navigazione automatica nella tua <ph name="BEGIN_LINK_GAA"/>Cronologia di Gemini<ph name="END_LINK_GAA"/></translation>
 <translation id="994346157028146140">JIS B1</translation>
 <translation id="995755448277384931">Aggiungi IBAN</translation>
 <translation id="995782501881226248">YouTube</translation>

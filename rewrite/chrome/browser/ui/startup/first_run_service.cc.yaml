@@ -1,0 +1,24 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Keep the original profile name when finishing the first run.
+
+      Because kSigninAllowed is set to false ComputeDevicePolicyEffect returns
+      PolicyEffect::kDisabled and TryMarkFirstRunAlreadyFinished calls
+      FinishFirstRun with FinishedReason::kSkippedByPolicies. Because we don't
+      have a primary account, FirstRunService::FinishFirstRun ends up in the
+      code path that picks the enterprise profile name ("Work"). We don't want
+      this change to happen, so use the original profile name instead.
+
+      BraveKeepOriginalProfileName() is defined in the chromium_src shadow,
+      above the re-included upstream file. It ignores the name it is given,
+      reads the original one from the profile attributes and calls
+      FinalizeNewProfileSetup() with it. The call is a single-site literal
+      swap, so no rewriter for function bodies fits.
+    regex:
+      pattern: 'FinalizeNewProfileSetup('
+      replace: 'BraveKeepOriginalProfileName('

@@ -6,13 +6,17 @@
 #include "brave/components/brave_vpn/browser/v2/agent/test/fake_agent.h"
 
 #include <memory>
+#include <string>
+#include <string_view>
 #include <utility>
 
 #include "base/check.h"
 #include "base/functional/bind.h"
 #include "base/location.h"
+#include "base/strings/strcat.h"
 #include "base/task/sequenced_task_runner.h"
-#include "brave/components/brave_vpn/browser/v2/agent/test/fake_agent_identity.h"
+#include "brave/components/brave_vpn/common/v2/server_process_identity.h"
+#include "brave/components/brave_vpn/common/v2/test/fake_server_process_identity.h"
 #include "build/build_config.h"
 
 namespace brave_vpn::v2 {
@@ -23,7 +27,65 @@ constexpr wchar_t kFakeServerName[] = L"fake-agent";
 #else
 constexpr char kFakeServerName[] = "fake-agent";
 #endif
+
+std::string DescribeCall(std::string_view method, std::string_view value) {
+  return base::StrCat({method, "(", value, ")"});
+}
+
+std::string DescribeCall(std::string_view method, bool value) {
+  return base::StrCat({method, value ? "(true)" : "(false)"});
+}
 }  // namespace
+
+FakeBrowserHost::FakeBrowserHost() = default;
+
+FakeBrowserHost::~FakeBrowserHost() = default;
+
+void FakeBrowserHost::Connect() {
+  calls_.push_back("Connect");
+}
+
+void FakeBrowserHost::Disconnect() {
+  calls_.push_back("Disconnect");
+}
+
+void FakeBrowserHost::ResetConnectionState() {
+  calls_.push_back("ResetConnectionState");
+}
+
+void FakeBrowserHost::GetAllRegions(GetAllRegionsCallback callback) {
+  calls_.push_back("GetAllRegions");
+  if (!all_regions_) {
+    held_get_all_regions_replies_.push_back(std::move(callback));
+    return;
+  }
+  std::vector<mojom::VpnRegionPtr> regions;
+  regions.reserve(all_regions_->size());
+  for (const auto& region : *all_regions_) {
+    regions.push_back(region.Clone());
+  }
+  std::move(callback).Run(std::move(regions));
+}
+
+void FakeBrowserHost::SelectRegion(const std::string& name) {
+  calls_.push_back(DescribeCall("SelectRegion", name));
+}
+
+void FakeBrowserHost::SelectRegionAutomatically() {
+  calls_.push_back("SelectRegionAutomatically");
+}
+
+void FakeBrowserHost::SetAutoReconnectState(bool enable) {
+  calls_.push_back(DescribeCall("SetAutoReconnectState", enable));
+}
+
+void FakeBrowserHost::SetSmartProxyRoutingState(bool enable) {
+  calls_.push_back(DescribeCall("SetSmartProxyRoutingState", enable));
+}
+
+void FakeBrowserHost::SetAllowLanTrafficState(bool enable) {
+  calls_.push_back(DescribeCall("SetAllowLanTrafficState", enable));
+}
 
 FakeAgent::FakeAgent() {
   // The real agent drops its per-connection state when the connection goes
@@ -53,13 +115,12 @@ void FakeAgent::set_initialize_result(
 }
 
 void FakeAgent::set_bind_browser_host_result(
-    std::optional<mojom::BindBrowserHostResult> result) {
+    std::optional<mojom::BindHostResult> result) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   bind_browser_host_result_ = result;
 }
 
-void FakeAgent::AnswerHeldBindBrowserHostRequest(
-    mojom::BindBrowserHostResult result) {
+void FakeAgent::AnswerHeldBindBrowserHostRequest(mojom::BindHostResult result) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   CHECK(held_bind_browser_host_reply_)
       << "No withheld BindBrowserHost() to answer";
@@ -69,7 +130,20 @@ void FakeAgent::AnswerHeldBindBrowserHostRequest(
 void FakeAgent::DropSessionHandles() {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   browser_endpoints_.clear();
-  parked_hosts_.clear();
+  host_receivers_.Clear();
+  browser_host_.DropHeldGetAllRegionsReplies();
+}
+
+void FakeAgent::set_all_regions(
+    std::optional<std::vector<mojom::VpnRegionPtr>> regions) {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  browser_host_.set_all_regions(std::move(regions));
+}
+
+mojom::BrowserEndpoint* FakeAgent::browser_endpoint() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  CHECK(!browser_endpoints_.empty()) << "No session to call the browser on";
+  return browser_endpoints_.back().get();
 }
 
 void FakeAgent::CloseAllConnections() {
@@ -116,6 +190,21 @@ bool FakeAgent::has_held_bind_browser_host_request() const {
   return !held_bind_browser_host_reply_.is_null();
 }
 
+bool FakeAgent::has_held_get_all_regions_request() const {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  return browser_host_.has_held_get_all_regions_request();
+}
+
+const std::vector<std::string>& FakeAgent::browser_host_calls() const {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  return browser_host_.calls();
+}
+
+void FakeAgent::FlushBrowserHostForTesting() {
+  DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
+  host_receivers_.FlushForTesting();
+}
+
 void FakeAgent::OnProviderDisconnected() {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   initialized_.erase(provider_receivers_.current_receiver());
@@ -124,11 +213,7 @@ void FakeAgent::OnProviderDisconnected() {
 std::optional<mojo::NamedPlatformChannel::ServerName>
 FakeAgent::GetServerName() {
   // Deliberately no sequence check: runs on the thread pool. The name is never
-  // looked up - Connect() ignores it - so its only job is to be present or
-  // absent.
-  if (!server_name_available_.load()) {
-    return std::nullopt;
-  }
+  // looked up - Connect() ignores it - so its only job is to be present.
   return mojo::NamedPlatformChannel::ServerName(kFakeServerName);
 }
 
@@ -136,18 +221,15 @@ std::optional<AgentClient::Transport> FakeAgent::Connect(
     scoped_refptr<base::SequencedTaskRunner> agent_task_runner,
     const mojo::NamedPlatformChannel::ServerName& server_name) {
   // Deliberately no sequence check: this runs on the thread pool, like the
-  // production connector. Touches only the atomics and the fake identity it
-  // builds from them.
+  // production connector. Touches only the atomics and what it creates.
   connect_attempts_.fetch_add(1);
   if (transport_fails_.load()) {
     return std::nullopt;
   }
 
   AgentClient::Transport transport;
-  if (const std::optional<AgentIdentity::VerificationResult> result =
-          identity_result_.load()) {
-    transport.identity = std::make_unique<FakeAgentIdentity>(*result);
-  }
+  transport.identity = std::make_unique<FakeServerProcessIdentity>(
+      ServerProcessIdentity::VerificationResult::kAccepted);
 
   // Stands in for a connected channel plus an accepted invitation. Created here
   // rather than on the agent's sequence so that the handle reaches the client
@@ -206,7 +288,7 @@ void FakeAgent::BindBrowserHost(
     // The real agent has no per-connection entry to bind against until
     // Initialize() succeeds. Both handles go out of scope here, as they do
     // there.
-    std::move(callback).Run(mojom::BindBrowserHostResult::kUninitialized);
+    std::move(callback).Run(mojom::BindHostResult::kUninitialized);
     return;
   }
 
@@ -223,7 +305,7 @@ void FakeAgent::BindBrowserHost(
     return;
   }
 
-  if (*bind_browser_host_result_ == mojom::BindBrowserHostResult::kSuccess) {
+  if (*bind_browser_host_result_ == mojom::BindHostResult::kSuccess) {
     KeepSession(std::move(browser_endpoint), std::move(host));
   }
   // On any other reply both handles go out of scope here, as they do in the
@@ -236,7 +318,7 @@ void FakeAgent::KeepSession(
     mojo::PendingReceiver<mojom::BrowserHost> host) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   browser_endpoints_.emplace_back(std::move(browser_endpoint));
-  parked_hosts_.push_back(std::move(host));
+  host_receivers_.Add(&browser_host_, std::move(host));
 }
 
 }  // namespace brave_vpn::v2

@@ -395,6 +395,40 @@ describe('AssistantTask', () => {
   })
 })
 
+describe('AssistantTask pending tool', () => {
+  test('Progress view puts a pending permission card first, under the header', () => {
+    const { container } = render(
+      <MockContext>
+        <AssistantTask
+          assistantEntries={[
+            createConversationTurnWithDefaults({
+              characterType: Mojom.CharacterType.ASSISTANT,
+              events: [
+                getToolUseEvent({
+                  toolName: Mojom.NAVIGATE_TOOL_NAME,
+                  id: '1',
+                  argumentsJson: '{"website_url":"https://example.com"}',
+                  output: undefined,
+                  permissionChallenge: {
+                    plan: 'plan',
+                  } as Mojom.PermissionChallenge,
+                }),
+              ],
+            }),
+          ]}
+          isActiveTask={true}
+          allowedLinks={[]}
+        />
+      </MockContext>,
+    )
+
+    const card = screen.getByTestId('tool-permission-challenge')
+    const pendingTool = card.closest('.pendingTool')
+    expect(pendingTool).toBeInTheDocument()
+    expect(pendingTool?.parentElement?.firstElementChild).toBe(pendingTool)
+  })
+})
+
 describe('AssistantTask web sources', () => {
   // Simulates the scenario where a server search tool
   // emits sources in an earlier entry and the completion

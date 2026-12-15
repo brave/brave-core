@@ -31,7 +31,7 @@ extension BrowserViewController {
   @discardableResult
   func evaluateWebsiteSupportOpenSearchEngine(in tab: some TabState) -> Bool {
     if let openSearchMetaData = tab.pageMetadataHelper?.metadata?.search,
-      let url = tab.visibleURL,
+      let url = tab.lastCommittedURL,
       url.isSecureWebPage()
     {
       return updateAddOpenSearchEngine(
@@ -141,8 +141,8 @@ extension BrowserViewController {
       return
     }
 
-    guard let scheme = tabManager.selectedTab?.visibleURL?.scheme,
-      let host = tabManager.selectedTab?.visibleURL?.host
+    guard let scheme = tabManager.selectedTab?.lastCommittedURL?.scheme,
+      let host = tabManager.selectedTab?.lastCommittedURL?.host
     else {
       Logger.module.error("Selected Tab doesn't have URL")
       return

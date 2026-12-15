@@ -17,6 +17,7 @@ source_set("page_action") {
   # Other page action icons sources should be added here, not from
   # //b/b/ui/BUILD.gn
   sources = []
+  public_deps = []
   deps = []
 
   if (enable_containers) {
@@ -40,6 +41,7 @@ source_set("page_action") {
       "//components/tabs:public",
       "//ui/views",
     ]
+    public_deps += [ "//ui/base/unowned_user_data" ]
   }
 
   if (enable_psst) {
@@ -58,6 +60,7 @@ source_set("page_action") {
       "//ui/base",
       "//ui/menus",
     ]
+    public_deps += [ "//ui/base/unowned_user_data" ]
   }
 
   if (enable_speedreader) {
@@ -76,6 +79,7 @@ source_set("page_action") {
       "//components/prefs",
       "//ui/base",
     ]
+    public_deps += [ "//ui/base/unowned_user_data" ]
   }
 
   if (enable_tor) {
@@ -102,6 +106,7 @@ source_set("page_action") {
       "//ui/color",
       "//url",
     ]
+    public_deps += [ "//ui/base/unowned_user_data" ]
   }
 
   if (enable_brave_wayback_machine) {
@@ -111,7 +116,10 @@ source_set("page_action") {
       "wayback_machine_page_action_controller.h",
     ]
 
-    public_deps = [ "//chrome/browser/ui/views/location_bar" ]
+    public_deps += [
+      "//chrome/browser/ui/views/location_bar",
+      "//ui/base/unowned_user_data",
+    ]
 
     deps += [
       "//brave/app:brave_generated_resources_grit_grit",

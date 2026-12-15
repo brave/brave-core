@@ -71,8 +71,8 @@ static_library("browser") {
   deps = [
     ":rust_lib",
     "//base",
-    "//brave/brave_domains",
     "//brave/components/api_request_helper",
+    "//brave/components/brave_domains",
     "//brave/components/brave_news/api",
     "//brave/components/brave_policy:policy_initialization_waiter",
     "//brave/components/brave_private_cdn",
@@ -109,7 +109,6 @@ rust_static_library("rust_lib") {
     # For the parse_feed_bytes fuzzer, which calls into the bridge directly.
     "//brave/fuzzers:*",
   ]
-  crate_name = "brave_news_cxx"
   crate_root = "lib.rs"
   allow_unsafe = true
   sources = [ "lib.rs" ]

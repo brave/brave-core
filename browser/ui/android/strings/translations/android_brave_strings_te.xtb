@@ -80,6 +80,7 @@
 <translation id="8982438328166986164">మీ బుక్‌మార్క్‌లు మరియు బ్రౌజింగ్ చరిత్ర ఆధారంగా వెబ్‌సైట్ సూచనలు చూపిస్తుంది.</translation>
 <translation id="924029461438529367">సెర్చ్ సూచనలను చూపించు</translation>
 <translation id="9148058034647219655">నిష్క్రమించు</translation>
+<translation id="2139186145475833000">హోమ్ స్క్రీన్‌కు జోడించండి</translation>
 <translation id="7534079972563542000">ఛేదించని డొమెయిన్స్</translation>
 <translation id="6486983549008741930">కంటెంట్ ఫిల్టరింగ్</translation>
 <translation id="2398817776566547893">ప్రాంతీయ మరియు భాషాపరమైన ట్రాకర్లు మరియు ఆందోళనలు నిరోధించే అనుకూల ఫిల్టర్లను ప్రారంభించండి</translation>
@@ -224,6 +225,7 @@
 <translation id="6333347122924254968">చిరునామా భాగంలో Brave Rewards చిహ్నాన్ని చూపించు</translation>
 <translation id="4393974575368329991">దిగువ నావిగేషన్ టూల్‌బార్</translation>
 <translation id="1834226716203076292">హోమ్, బుక్‌మార్క్‌లు మరియు సెర్చ్‌ను త్వరగా యాక్సెస్ చేయడానికి దిగువ బార్‌ను చూపించండి</translation>
+<translation id="4710427589850912983">దిగువ టూల్‌బార్</translation>
 <translation id="1422686363939271829">ఈ సెట్టింగ్ కింద అడ్రస్ బార్ స్థానం ఎంపిక చేసుకుంటే ఆగిపోతుంది</translation>
 <translation id="6587448235155023666">మీ మార్పులు మీరు Braveని మరుసటిసారి ప్రారంభించినప్పుడు ప్రభావాన్ని చూపుతాయి.</translation>
 <translation id="8701563696941209024">ఇప్పుడే రీ.launch చేయి</translation>
@@ -234,10 +236,11 @@
 <translation id="7198716519700700181">స్ట్రీమ్ చేస్తున్నప్పుడు అంతరాయాలను బ్లాక్ చేయండి</translation>
 <translation id="7095369065154683007">సూచికను పెంచడానికి మరియు శోధన ఫలితాలను మెరుగుపరచడానికి వెబ్ డిస్కవరీ ప్రాజెక్ట్‌లో చేరండి. <ph name="LEARN_MORE_START"/>మరింత తెలుసుకోండి<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Brave లోగో</translation>
-<translation id="4767173360729868049">Brave Search సహాయం దృష్టాంతం</translation>
-<translation id="8241918461631453498">అంతరాయాలను బ్లాక్ చేయండి దృష్టాంతం</translation>
-<translation id="8213310572767907663">Brave ను మెరుగుపరచండి దృష్టాంతం</translation>
 <translation id="2427917529469438577">మీ ఇష్టమైన స్ట్రీమింగ్ సైట్‌లలో చెందిన烦人 అంతరాయాలను బ్లాక్ చేయండి.</translation>
+<translation id="4449306641116952869">Braveను మీ సొంతం చేసుకోండి</translation>
+<translation id="6277590914988156928">బ్రౌజర్‌ను మీ ఇష్టానుసారం అనుకూలీకరించండి: థీమ్, అడ్రస్ బార్ స్థానం, షార్ట్‌కట్‌లు మరియు మరిన్ని.</translation>
+<translation id="7180865173735832675">అనుకూలీకరించు</translation>
+<translation id="4485415417734000333">డిఫాల్ట్‌లను ఉపయోగించండి</translation>
 <translation id="7818938154803162778">సరే, సహాయం చేస్తాను</translation>
 <translation id="5298784657468199167">క్రాష్ రిపోర్ట్‌లను పంపండి</translation>
 <translation id="6188781052835527980">క్రాష్ లేదా ఫ్రీజ్ ఎదురయ్యే వస్తే అనామక డయాగ్నోస్టిక్ రిపోర్ట్‌లను పంపండి.</translation>
@@ -407,9 +410,10 @@
 <translation id="4546260624932151782">ఫేవరెట్‌లను చూపించు</translation>
 <translation id="5313967007315987356">సైట్‌ను జోడించు</translation>
 <translation id="1773147648972887693">తరచుగా సందర్శించిన</translation>
+<translation id="7241895942170201367">మీ ఇష్టమైనవి మరియు తరచుగా సందర్శించే సైట్‌ల మధ్య మారడానికి ఐకాన్‌ను ఎక్కువసేపు నొక్కండి</translation>
 <translation id="7134741506051403308">విడ్జెట్‌ను దాచు</translation>
 <translation id="1247759249260562308">ఫేవరెట్‌ను సవరించు</translation>
-<translation id="6387214885349500492">ఈ ఫేవరెట్‌ను పిన్ చేయి</translation>
+<translation id="7461924472993315131">పిన్ చేయి</translation>
 <translation id="7462178177755090262">ప్రారంభ స్క్రీన్</translation>
 <translation id="5365434987337264071">చివరిగా తెరిచిన ట్యాబ్</translation>
 <translation id="6019856124237323989">{HOURS, plural, =1 {అపరిమితంగా <ph name="HOURS_ONE"/> గంట తర్వాత కొత్త ట్యాబ్} other {అపరిమితంగా <ph name="HOURS_MANY"/> గంటల తర్వాత కొత్త ట్యాబ్}}</translation>
@@ -856,9 +860,6 @@ Brave వాడుకొని, మీరు వినియోగ నియమ�
 <translation id="4305817255990598646">మార్చు</translation>
 <translation id="4804818685124855865">డిస్‌కనెక్ట్ చెయ్యి</translation>
 <translation id="8009571545960303544">మీరు వ్రాసినందుకు సంతకం కోరుతున్నారు</translation>
-<translation id="3484981968509595506">ఒక DApp మీ పబ్లిక్ ఎన్‌క్రిప్షన్ కీని అభ్యర్థిస్తోంది</translation>
-<translation id="2300240008330189182"><ph name="URL"/> మీ వాలెట్ యొక్క పబ్లిక్ ఎన్క్రిప్షన్ కీని అభ్యర్ధిస్తోంది. మీరు ఈ కీని అందించడానికి సమ్మతిస్తే, ఈ సైట్ మీకు కోడ్ చేస్తున్న గోప్య సందేశాలను రాయగలదు.</translation>
-<translation id="3340247553212049934">ప్రदानించండి</translation>
 <translation id="1982257600591932657">నెట్వర్క్ పేరు</translation>
 <translation id="5052727830821470769">నెట్వర్క్ URL</translation>
 <translation id="4822132585477111396">చైన్ ID</translation>
@@ -866,9 +867,6 @@ Brave వాడుకొని, మీరు వినియోగ నియమ�
 <translation id="7982789257301363584">నెట్‌వర్క్</translation>
 <translation id="6936860995365507185">ఇది Brave Walletలో ఈ నెట్‌వర్క్‌ని వాడాలనివ్వబడుతుంది. <ph name="CLICK_START"/>మరింత తెలుసుకోండి<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">ఈ సైట్ ని నెట్వర్క్ కలుపడానికి అనుమతించాలా?</translation>
-<translation id="4857321293515555666">ఈ DApp మీ అభ్యర్థనను పూర్తి చేయడానికి ఈ సందేశాన్ని చదవాలని కోరుకుంటోంది.</translation>
-<translation id="714506544401754321">సందేశాన్ని డిక్రిప్ట్ చేయండి</translation>
-<translation id="5039804452771397117">అనుమతించు</translation>
 <translation id="3378339846292573874">సూచించిన టోకెన్‌ను చేర్చండి</translation>
 <translation id="2322227405137827074">మీరు ఈ టోకెన్‌ను దిగుమతి చేసుకోవాలనుకుంటున్నారా?</translation>
 <translation id="1324417023773393937">Brave బ్రౌజర్</translation>

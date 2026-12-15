@@ -1,0 +1,35 @@
+error: no rules expected identifier `StructProjReplace`
+  --> tests/ui/pinned_drop/project_replace.rs:5:1
+   |
+ 5 | / pin_project! { //~ ERROR no rules expected identifier `StructProjReplace`
+ 6 | |     #[project_replace = StructProjReplace]
+ 7 | |     struct Struct<T> {
+ 8 | |         #[pin]
+...  |
+15 | | }
+   | |_^ no rules expected this token in macro call
+   |
+note: while trying to match `]`
+  --> src/lib.rs
+   |
+   |         [] // PinnedDrop is incompatible with project_replace.
+   |          ^
+   = note: this error originates in the macro `$crate::__pin_project_constant` which comes from the expansion of the macro `pin_project` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: no rules expected identifier `EnumProjReplace`
+  --> tests/ui/pinned_drop/project_replace.rs:17:1
+   |
+17 | / pin_project! { //~ ERROR no rules expected identifier `EnumProjReplace`
+18 | |     #[project_replace = EnumProjReplace]
+19 | |     enum Enum {
+20 | |         Variant,
+...  |
+27 | | }
+   | |_^ no rules expected this token in macro call
+   |
+note: while trying to match `]`
+  --> src/lib.rs
+   |
+   |         [] // PinnedDrop is incompatible with project_replace.
+   |          ^
+   = note: this error originates in the macro `$crate::__pin_project_constant` which comes from the expansion of the macro `pin_project` (in Nightly builds, run with -Z macro-backtrace for more info)

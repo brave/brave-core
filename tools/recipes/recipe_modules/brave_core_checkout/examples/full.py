@@ -10,14 +10,8 @@ from dataclasses import dataclass
 
 import post_process
 from recipe_api import RecipeScriptApi
-from recipe_modules import (
-    brave_core_checkout,
-    chromium_checkout,
-    env,
-    path,
-    raw_io,
-    step,
-)
+from recipe_modules.base import env, path, raw_io, step
+from recipe_modules.browser import brave_core_checkout, chromium_checkout
 from recipe_test_api import RecipeTestApi
 
 
@@ -40,24 +34,27 @@ class TEST_DEPS(RecipeTestApi):
 def RunSteps(api: DEPS):
     mode = api.env.get('MODE')
     if mode == 'dotenv':
-        api.brave_core_checkout.set_config('brave')
-        api.brave_core_checkout.apply_config('asan')
+        api.brave_core_checkout.set_config('deprecated_brave')
+        api.brave_core_checkout.apply_config('deprecated_asan')
         api.brave_core_checkout.ensure_checkout()
         return
     if mode == 'rbe':
         # Without the `use_remoteexec` property, RBE is opted into by item.
-        api.brave_core_checkout.set_config('brave')
+        api.brave_core_checkout.set_config('deprecated_brave')
         api.brave_core_checkout.apply_config('rbe')
         api.brave_core_checkout.ensure_checkout()
         return
     if mode == 'target_os':
-        api.brave_core_checkout.set_config('brave')
-        api.brave_core_checkout.apply_config('linux')
-        api.brave_core_checkout.apply_config('android')
+        api.brave_core_checkout.set_config('deprecated_brave')
+        api.brave_core_checkout.apply_config('deprecated_linux')
+        api.brave_core_checkout.apply_config('deprecated_android')
         api.brave_core_checkout.ensure_checkout()
         return
     if mode == 'ensure_checkout':
         api.brave_core_checkout.ensure_checkout()
+        return
+    if mode == 'ensure_checkout_no_sync':
+        api.brave_core_checkout.ensure_checkout(sync=False)
         return
     if mode == 'commit_hook':
         api.brave_core_checkout.ensure_checkout()
@@ -236,17 +233,17 @@ def GenTests(api: TEST_DEPS):
     )
     # Chromium missing: deployed through `chromium_checkout`, then
     # `pnpm run sync` runs. The mirror lookups are seeded per call, as
-    # brave-core and Chromium each run `git cache exists`.
+    # brave-core and Chromium each populate a mirror.
     yield api.test(
         'ensure_checkout deploys chromium',
         api.env.set('MODE', 'ensure_checkout'),
         api.brave_core_checkout.with_git_cache(),
         api.step_data(
-            'git cache exists',
+            'git cache populate exists (after)',
             stdout=api.raw_io.output_text('/b/cache/brave-core'),
         ),
         api.step_data(
-            'git cache exists (2)',
+            'git cache populate exists (after) (2)',
             stdout=api.raw_io.output_text('/b/cache/chromium'),
         ),
         api.brave_core_checkout.chromium_tag('155.0.8059.16'),
@@ -265,6 +262,18 @@ def GenTests(api: TEST_DEPS):
         api.post_process(post_process.MustRun, 'pnpm run sync'),
         api.post_process(post_process.DoesNotRun, 'pnpm run sync (2)'),
         api.post_process(post_process.StatusSuccess),
+    )
+    # A recipe that moves Chromium itself skips the sync.
+    yield api.test(
+        'ensure_checkout without sync',
+        api.env.set('MODE', 'ensure_checkout_no_sync'),
+        api.brave_core_checkout.with_git_cache(),
+        api.brave_core_checkout.git_cache_populated(),
+        api.chromium_checkout.existing_checkout(),
+        api.post_process(post_process.MustRun, 'brave-core checkout ref'),
+        api.post_process(post_process.DoesNotRun, 'pnpm run sync'),
+        api.post_process(post_process.StatusSuccess),
+        api.post_process(post_process.DropExpectation),
     )
     # Chromium already deployed (`chrome/VERSION` present), maybe on another
     # version: synced all the same, once.

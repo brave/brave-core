@@ -80,6 +80,7 @@
 <translation id="8982438328166986164">Таны хадгалсан хуудсууд болон вэб хуудасны түүх дээр үндэслэсэн сайтын саналуудыг харуулна.</translation>
 <translation id="924029461438529367">Хайлтын саналыг харуулах</translation>
 <translation id="9148058034647219655">Гарах</translation>
+<translation id="2139186145475833000">Үндсэн дэлгэцэнд нэмэх</translation>
 <translation id="7534079972563542000">Unstoppable Domains</translation>
 <translation id="6486983549008741930">Агуулга шүүх</translation>
 <translation id="2398817776566547893">Аймгийн болон хэлний анхаарлын сурталчилгаануудыг блоклох зориулсан хувийн шүүлтүүрүүдийг асаах</translation>
@@ -223,6 +224,7 @@
 <translation id="6333347122924254968">Хаягийн мөрөнд Brave Урамшуулал-н дүрс харуулах</translation>
 <translation id="4393974575368329991">Доод навигацийн хэрэгслийн баар</translation>
 <translation id="1834226716203076292">Нүүр хуудас, хавчуурга, хайлт руу хурдан хандах доод баарыг харуулах</translation>
+<translation id="4710427589850912983">Доод хэрэгслийн самбар</translation>
 <translation id="1422686363939271829">Доод хаягийн баарыг сонгосон үед энэ тохиргоо идэвхгүй болно</translation>
 <translation id="6587448235155023666">Өөрчлөлтүүд чинь Brave-г дахин эхлүүлэх үед мөрдөх болно</translation>
 <translation id="8701563696941209024">ОДОО ДАХИН ЭХЛҮҮЛЭХ</translation>
@@ -233,10 +235,11 @@
 <translation id="7198716519700700181">Урсгал үед сүйтгэлээс сэргийлэх</translation>
 <translation id="7095369065154683007">Web Discovery төсөлд нэгдэж индексийг өсгөж, хайлтын үр дүнг сайжруулахад туслаарай. <ph name="LEARN_MORE_START"/>Дэлгэрэнгүй мэдээлэл<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Brave логотип</translation>
-<translation id="4767173360729868049">Brave хайлтын системийг туслах иллюстрейшн</translation>
-<translation id="8241918461631453498">Сүйтгэлээс сэргийлэх иллюстрейшн</translation>
-<translation id="8213310572767907663">Brave-г сайжруулах иллюстрейшн</translation>
 <translation id="2427917529469438577">Таны дуртай урсгалын сайтуудаас烦恼 сүйтгэлүүдээс сэргийлэх.</translation>
+<translation id="4449306641116952869">Brave-ийг өөрийнхөөрөө болго</translation>
+<translation id="6277590914988156928">Хөтчийг өөрийн хүссэнээр тохируул: загвар, хаягийн мөрийн байрлал, товчлол болон бусад.</translation>
+<translation id="7180865173735832675">Тусгайлан өөрчлөх</translation>
+<translation id="4485415417734000333">Өгөгдмөлийг ашиглах</translation>
 <translation id="7818938154803162778">Мэдээж, би тусалъя</translation>
 <translation id="5298784657468199167">Системийн алдааны тайлан илгээх</translation>
 <translation id="6188781052835527980">Системийн алдаа гарах эсвэл "фрийз" болох тохиолдолд алдааны тайлан илгээх.</translation>
@@ -400,9 +403,10 @@
 <translation id="4546260624932151782">Дуртай сонголтуудыг харуулах</translation>
 <translation id="5313967007315987356">Сайт нэмэх</translation>
 <translation id="1773147648972887693">Ихэвчлэн ордгийг харуулах</translation>
+<translation id="7241895942170201367">Дуртай болон байнга зочилдог сайтуудынхаа хооронд сэлгэхийн тулд дүрсийг удаан дарна уу</translation>
 <translation id="7134741506051403308">Виджетийг нуух</translation>
 <translation id="1247759249260562308">Дуртай сонголтыг засах</translation>
-<translation id="6387214885349500492">Энэ дуртай сонголтыг бэхлэх</translation>
+<translation id="7461924472993315131">Бэхлэх</translation>
 <translation id="7462178177755090262">Нээх дэлгэц</translation>
 <translation id="5365434987337264071">Сүүлд нээсэн таб</translation>
 <translation id="6019856124237323989">{HOURS, plural,=1 {Идэвхгүй <ph name="HOURS_ONE"/> цагийн дараа шинэ таб нээнэ}other {Идэвхгүй <ph name="HOURS_MANY"/> цагийн дараа шинэ таб нээнэ}}</translation>
@@ -845,9 +849,6 @@
 <translation id="4305817255990598646">Солих</translation>
 <translation id="4804818685124855865">Салгах</translation>
 <translation id="8009571545960303544">Таны гарын үсгийг асууж байна</translation>
-<translation id="3484981968509595506">DApp таны нийтийн шифрлэгдсэн түлхүүрийг асууж байна</translation>
-<translation id="2300240008330189182"><ph name="URL"/> нь таны хэтэвчийн нийтийн шифрлэлтийн түлхүүрийг асууж байна. Та энэ түлхүүрийг өгөхөөр зөвшөөрсөн тохиолдолд сайт танд шифрлэгдсэн мессеж илгээх боломжтой болно.</translation>
-<translation id="3340247553212049934">Өгөх</translation>
 <translation id="1982257600591932657">Сүлжээний нэр</translation>
 <translation id="5052727830821470769">Сүлжээний URL</translation>
 <translation id="4822132585477111396">Сүлжээний ID</translation>
@@ -855,9 +856,6 @@
 <translation id="7982789257301363584">Сүлжээ</translation>
 <translation id="6936860995365507185">Энэ нь энэ сүлжээг Brave хэтэвчинд ашиглах боломжийг олгоно. <ph name="CLICK_START"/>Дэлгэрэнгүйг үзэх<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">Энэ сайт сүлжээ нэмэхийг зөвшөөрөх үү?</translation>
-<translation id="4857321293515555666">Энэхүү DApp таны хүсэлтийг гүйцээхийн тулд энэ захиасыг уншихыг хүсч байна.</translation>
-<translation id="714506544401754321">Зурвасыг тайлах</translation>
-<translation id="5039804452771397117">Зөвшөөрөх</translation>
 <translation id="3378339846292573874">Санал болгосон токеныг нэмэх</translation>
 <translation id="2322227405137827074">Та энэ token-г импортлохыг хүсэж байна уу?</translation>
 <translation id="1324417023773393937">Brave Хөтөч</translation>

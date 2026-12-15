@@ -30,6 +30,9 @@ protocol TabManagerDelegate: AnyObject {
   func tabManagerDidRestoreTabs(_ tabManager: TabManager)
   func tabManagerDidAddTabs(_ tabManager: TabManager)
   func tabManagerDidRemoveAllTabs(_ tabManager: TabManager, toast: ButtonToast?)
+  /// Called when a group is created, renamed or dissolved, or when tabs join or leave a group.
+  /// Not called when a group disappears because its last tab was closed, `didRemoveTab` covers that.
+  func tabManagerDidChangeTabGroups(_ tabManager: TabManager)
 }
 
 protocol TabManagerStateDelegate: AnyObject {
@@ -77,6 +80,12 @@ class TabManager: NSObject {
   }
 
   private(set) var allTabs = [any TabState]()
+  private(set) var tabGroups: [TabGroup] = []
+  /// Whether tab groups are available. Until they are, no group is created or restored, and any
+  /// persisted group is left untouched, so tabs are shown ungrouped.
+  var isTabGroupsEnabled = FeatureList.kTabGroupsEnabled.enabled
+  private var groupIDsByTabID: [TabState.ID: TabGroup.ID] = [:]
+
   private var _selectedIndex = -1
   private(set) var isRestoring = false
   private(set) var isBulkDeleting = false
@@ -88,7 +97,6 @@ class TabManager: NSObject {
   var privateTabSelectedIndex: Int?
   var tempTabs: [any TabState]?
   private weak var rewards: BraveRewards?
-  private var braveCore: BraveProfileController?
   private let profile: any Profile
   private weak var tabGeneratorAPI: BraveTabGeneratorAPI?
   private var domainFrc = Domain.frc()
@@ -126,7 +134,6 @@ class TabManager: NSObject {
 
     self.windowId = windowId
     self.rewards = rewards
-    self.braveCore = braveCore
     self.profile = profile
     self.tabGeneratorAPI = braveCore?.tabGeneratorAPI
     self.historyAPI = braveCore?.historyAPI
@@ -272,7 +279,7 @@ class TabManager: NSObject {
       tabManagersInConnectedWindows
       .flatMap { $0.tabs(isPrivate: isPrivate) }
       .filter { $0 !== excludedTab }
-      .compactMap { $0.visibleURL }
+      .compactMap { $0.lastCommittedURL }
     let dormantWindowIds = Self.dormantWindowIds.filter { !excludedWindowIds.contains($0) }
     let dormantURLs =
       dormantWindowIds.isEmpty
@@ -402,10 +409,12 @@ class TabManager: NSObject {
     UIImpactFeedbackGenerator(style: .light).vibrate()
 
     if let selectedTab = selectedTab,
-      selectedTab.lastCommittedURL == nil,
+      selectedTab.isWebViewCreated,
+      selectedTab.currentInitialURL == nil,
       !selectedTab.isLoading
     {
-      // Realize a zombie tab with restoration data
+      // Realize a zombie tab with restoration data. `lastCommittedURL` can't be used here since it
+      // falls back to the tab's last known URL before the web view commits.
       restoreTab(selectedTab)
     }
 
@@ -520,7 +529,7 @@ class TabManager: NSObject {
         isPrivate: isPrivate
       )
       tab.lastTitle = url.absoluteDisplayString
-      tab.setVirtualURL(url)
+      tab.setLastKnownURL(url)
       tabs.append(tab)
     }
 
@@ -691,6 +700,7 @@ class TabManager: NSObject {
 
     delegates.forEach { $0.get()?.tabManager(self, willAddTab: tab) }
 
+    let selectedTabBeforeInsert = selectedTab
     if parent == nil || parent?.isPrivate != tab.isPrivate {
       allTabs.append(tab)
     } else if let parent = parent, var insertIndex = allTabs.firstIndex(where: { $0 === parent }) {
@@ -706,6 +716,10 @@ class TabManager: NSObject {
       allTabs.insert(tab, at: insertIndex)
     }
 
+    if let selectedTabBeforeInsert, selectedTab !== selectedTabBeforeInsert {
+      _selectedIndex = allTabs.firstIndex(where: { $0 === selectedTabBeforeInsert }) ?? -1
+    }
+
     delegates.forEach { $0.get()?.tabManager(self, didAddTab: tab) }
 
     if !zombie {
@@ -717,11 +731,11 @@ class TabManager: NSObject {
         tab.loadRequest(PrivilegedRequest(url: TabManager.ntpInteralURL) as URLRequest)
       }
     } else {
-      // Set virtual urls for unrealized/zombie tabs
+      // Set last known urls for unrealized/zombie tabs
       if let request = request {
-        tab.setVirtualURL(request.url)
+        tab.setLastKnownURL(request.url)
       } else if !isPopup {
-        tab.setVirtualURL(TabManager.ntpInteralURL)
+        tab.setLastKnownURL(TabManager.ntpInteralURL)
       }
     }
 
@@ -791,11 +805,11 @@ class TabManager: NSObject {
       var urlsToShred: Set<URL> = []
       guard let braveShieldsSettings = BraveShieldsSettingsServiceFactory.get(profile: profile)
       else { return }
-      // Auto Shred settings are per domain, but history can hold many URLs per domain, so
-      // cache the lookups.
+      // Auto Shred settings are per host, but history can hold many URLs per host, so cache the
+      // lookups.
       var shredLevelCache: [String: SiteShredLevel] = [:]
       func shouldShred(_ url: URL, considerAllShieldsOption: Bool) -> Bool {
-        let cacheKey = "\(url.domainURL.absoluteString)\(considerAllShieldsOption)"
+        let cacheKey = "\(url.host ?? url.absoluteString)\(considerAllShieldsOption)"
         let shredLevel: SiteShredLevel
         if let cachedShredLevel = shredLevelCache[cacheKey] {
           shredLevel = cachedShredLevel
@@ -961,13 +975,13 @@ class TabManager: NSObject {
   }
 
   private func websiteDataStore(isPrivate isPrivateBrowsing: Bool) -> WKWebsiteDataStore {
-    if FeatureList.kUseProfileWebViewConfiguration.enabled, let braveCore {
-      let configuration =
-        isPrivateBrowsing
-        ? braveCore.defaultWebViewConfiguration : braveCore.nonPersistentWebViewConfiguration
+    let profile = isPrivateBrowsing ? profile.offTheRecordProfile : profile
+    if FeatureList.kUseProfileWebViewConfiguration.enabled {
+      let configuration = BraveWebViewConfiguration(profile: profile)
       return configuration.websiteDataStore
     } else {
-      let configuration = isPrivateBrowsing ? Self.privateConfiguration : Self.defaultConfiguration
+      let configuration =
+        profile.isOffTheRecord ? Self.privateConfiguration : Self.defaultConfiguration
       return configuration.websiteDataStore
     }
   }
@@ -986,7 +1000,7 @@ class TabManager: NSObject {
     where shouldClose: @escaping (URL) -> Bool
   ) -> [any TabState] {
     let tabsToClose = tabs(isPrivate: isPrivate).filter {
-      $0.visibleURL.map(shouldClose) ?? false
+      $0.lastCommittedURL.map(shouldClose) ?? false
     }
     return removeTabsToShred(tabsToClose)
   }
@@ -1044,7 +1058,7 @@ class TabManager: NSObject {
   /// Shreds data for a set of tabs and returns tabs that are to be shredded/removed.
   @MainActor func shredDataForTabs(_ tabs: [any TabState]) -> Set<TabState.ID> {
     let isPrivateBrowsing = privateBrowsingManager.isPrivateBrowsing
-    let urlsToShred = Set(tabs.compactMap(\.visibleURL?.urlToShred))
+    let urlsToShred = Set(tabs.compactMap(\.lastCommittedURL?.urlToShred))
     let tabsToRemove = closeTabsToShredInAllWindows(isPrivate: isPrivateBrowsing) {
       $0.urlToShred.map(urlsToShred.contains) ?? false
     }
@@ -1056,7 +1070,9 @@ class TabManager: NSObject {
 
   @MainActor func shredAllTabsForCurrentMode() {
     let isPrivateBrowsing = privateBrowsingManager.isPrivateBrowsing
-    let urlsToShred = Set(tabs(isPrivate: isPrivateBrowsing).compactMap(\.visibleURL?.urlToShred))
+    let urlsToShred = Set(
+      tabs(isPrivate: isPrivateBrowsing).compactMap(\.lastCommittedURL?.urlToShred)
+    )
     let baseDomainsToShred = Set(urlsToShred.compactMap(\.baseDomain))
     isBulkDeleting = true
     removeTabsToShred(tabs(isPrivate: isPrivateBrowsing))
@@ -1076,13 +1092,16 @@ class TabManager: NSObject {
       let baseDomain = url.baseDomain
     else { return }
 
+    let dataStore = websiteDataStore(isPrivate: tab.isPrivate)
     closeTabsToShredInAllWindows(isPrivate: tab.isPrivate) {
       $0.urlToShred?.baseDomain == baseDomain
     }
-
+    // Closing the tabs may have scheduled a delayed Auto Shred, which
+    // this Shred makes redundant.
+    cancelForgetData(for: url, in: tab)
     Task {
       // Forget all the data
-      await forgetData(for: url, in: tab)
+      await forgetData(for: [url], dataStore: dataStore)
     }
   }
 
@@ -1097,7 +1116,7 @@ class TabManager: NSObject {
       let baseDomain = url.baseDomain
     else { return }
     let isPrivate = tab.isPrivate
-    let dataStore = tab.configuration?.websiteDataStore
+    let dataStore = websiteDataStore(isPrivate: isPrivate)
     forgetTasks[isPrivate] = forgetTasks[isPrivate] ?? [:]
     // Start a task to delete all data for this etldP1
     // The task may be delayed in case we want to cancel it
@@ -1114,15 +1133,6 @@ class TabManager: NSObject {
       }
       await self.forgetData(for: [url], dataStore: dataStore)
       self.forgetTasks[isPrivate]?.removeValue(forKey: baseDomain)
-    }
-  }
-
-  @MainActor private func forgetData(for url: URL, in tab: (any TabState)?) async {
-    await forgetData(for: [url], dataStore: tab?.configuration?.websiteDataStore)
-
-    ContentBlockerManager.log.debug("Cleared website data for `\(url.baseDomain ?? "")`")
-    if let baseDomain = url.baseDomain, let tab {
-      forgetTasks[tab.isPrivate]?.removeValue(forKey: baseDomain)
     }
   }
 
@@ -1192,7 +1202,7 @@ class TabManager: NSObject {
       return
     }
 
-    if let url = tab.visibleURL {
+    if let url = tab.lastCommittedURL {
       // Check if this data needs to be forgotten
       forgetDataIfNeeded(for: url, in: tab)
     }
@@ -1227,8 +1237,14 @@ class TabManager: NSObject {
 
     let prevCount = count
     allTabs.remove(at: removalIndex)
+    let wasInTabGroup = groupIDsByTabID[tab.id] != nil
+    removeFromTabGroup(tab)
 
     SessionTab.delete(tabId: tab.id)
+    if wasInTabGroup {
+      // Deleting a persisted tab doesn't delete its group, a group is deleted with its last tab
+      SessionTabGroup.deleteAllEmpty()
+    }
 
     currentTabs = tabs(isPrivate: tab.isPrivate)
 
@@ -1285,6 +1301,19 @@ class TabManager: NSObject {
     }
   }
 
+  @MainActor static func resetPrivateDataStoreIfNoPrivateTabs(
+    excluding excludedTabManager: TabManager? = nil
+  ) {
+    let privateTabsOpen = tabManagersInConnectedWindows.contains(where: {
+      $0 !== excludedTabManager && $0.tabsCountForMode(isPrivate: true) > 0
+    })
+    guard !privateTabsOpen else {
+      return
+    }
+    nonPersistentDataStore = nil
+    privateConfiguration = getNewConfiguration(isPrivate: true)
+  }
+
   private static var nonPersistentDataStore: WKWebsiteDataStore?
   static func sharedNonPersistentStore() -> WKWebsiteDataStore {
     if let dataStore = nonPersistentDataStore {
@@ -1319,12 +1348,8 @@ class TabManager: NSObject {
     _ tab: some TabState,
     completionHandler: @escaping () -> Void = {}
   ) {
-    guard let configuration = tab.configuration else {
-      completionHandler()
-      return
-    }
     let dataTypes = WKWebsiteDataStore.allWebsiteDataTypes()
-    configuration.websiteDataStore.removeData(
+    websiteDataStore(isPrivate: tab.isPrivate).removeData(
       ofTypes: dataTypes,
       modifiedSince: Date.distantPast,
       completionHandler: completionHandler
@@ -1503,7 +1528,7 @@ class TabManager: NSObject {
     /// Checks if we should shred a Tab
     let shouldShredDomain: (_ tabURL: URL, _ isPrivate: Bool) -> Bool = { url, isPrivate in
       var shouldShredTab = false
-      let cacheKey = "\(url.domainURL.absoluteString)\(isPrivate)"
+      let cacheKey = "\(url.host ?? url.absoluteString)\(isPrivate)"
       if let shouldShredDomain = shouldShredDomainCache[cacheKey] {
         shouldShredTab = shouldShredDomain
       } else {
@@ -1573,6 +1598,8 @@ class TabManager: NSObject {
         }
       }
     }
+
+    restoreTabGroups(from: savedTabs)
 
     if let tabToSelect = tabToSelect ?? tabsForCurrentMode.last {
       // Only tell our delegates that we restored tabs if we actually restored something
@@ -1775,6 +1802,145 @@ extension TabManagerDelegate {
   func tabManager(_ tabManager: TabManager, willRemoveTab tab: some TabState) {}
   func tabManagerDidAddTabs(_ tabManager: TabManager) {}
   func tabManagerDidRemoveAllTabs(_ tabManager: TabManager, toast: ButtonToast?) {}
+  func tabManagerDidChangeTabGroups(_ tabManager: TabManager) {}
+}
+
+// MARK: - Tab Groups
+
+extension TabManager {
+  /// The group the tab belongs to, if any
+  func tabGroup(for tab: some TabState) -> TabGroup? {
+    guard let groupID = groupIDsByTabID[tab.id] else { return nil }
+    return tabGroups.first(where: { $0.id == groupID })
+  }
+
+  /// The tabs in the group, in tab order
+  func tabs(in group: TabGroup) -> [any TabState] {
+    allTabs.filter { groupIDsByTabID[$0.id] == group.id }
+  }
+
+  /// Whether tabs of the current browsing mode can be grouped. Only regular tabs can be, as they
+  /// are the only ones persisted.
+  var canGroupTabsForCurrentMode: Bool {
+    isTabGroupsEnabled && !privateBrowsingManager.isPrivateBrowsing
+      && !Preferences.Privacy.privateBrowsingOnly.value
+  }
+
+  /// Creates a group out of the given tabs, moving them out of any group they are in.
+  /// - Returns: The new group, or nil if none of the tabs can be grouped.
+  @discardableResult
+  func createTabGroup(title: String, adding tabs: [any TabState]) -> TabGroup? {
+    let tabs = groupableTabs(from: tabs)
+    guard !tabs.isEmpty else { return nil }
+
+    let group = TabGroup(id: UUID(), title: title)
+    tabGroups.append(group)
+    assign(tabs, to: group)
+    SessionTabGroup.create(
+      groupId: group.id,
+      windowId: windowId,
+      title: title,
+      tabIds: tabs.map(\.id)
+    )
+    delegates.forEach { $0.get()?.tabManagerDidChangeTabGroups(self) }
+    return group
+  }
+
+  /// Moves the given tabs into an existing group
+  func addTabs(_ tabs: [any TabState], to group: TabGroup) {
+    let tabs = groupableTabs(from: tabs)
+    guard !tabs.isEmpty, tabGroups.contains(group) else { return }
+
+    assign(tabs, to: group)
+    SessionTabGroup.add(tabIds: tabs.map(\.id), toGroup: group.id)
+    delegates.forEach { $0.get()?.tabManagerDidChangeTabGroups(self) }
+  }
+
+  /// Changes the title of the group. An empty title is ignored.
+  func renameTabGroup(_ group: TabGroup, to title: String) {
+    let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !title.isEmpty, let index = tabGroups.firstIndex(of: group),
+      tabGroups[index].title != title
+    else { return }
+
+    tabGroups[index].title = title
+    SessionTabGroup.rename(groupId: group.id, title: title)
+    delegates.forEach { $0.get()?.tabManagerDidChangeTabGroups(self) }
+  }
+
+  /// Adds a new tab right after the last tab of the group, and selects it. The tab joins the group
+  /// as it's created, so it is never seen outside of it.
+  @discardableResult
+  @MainActor func addTabAndSelect(in group: TabGroup) -> (any TabState)? {
+    guard canGroupTabsForCurrentMode, tabGroups.contains(group) else { return nil }
+
+    let tabID = UUID()
+    groupIDsByTabID[tabID] = group.id
+    let tab = addTab(afterTab: tabs(in: group).last, id: tabID, isPrivate: false)
+    SessionTabGroup.add(tabIds: [tab.id], toGroup: group.id)
+    selectTab(tab)
+    delegates.forEach { $0.get()?.tabManagerDidChangeTabGroups(self) }
+    return tab
+  }
+
+  /// Dissolves the group. Its tabs are kept.
+  func ungroupTabs(in group: TabGroup) {
+    guard tabGroups.contains(group) else { return }
+
+    groupIDsByTabID = groupIDsByTabID.filter { $0.value != group.id }
+    tabGroups.removeAll(where: { $0.id == group.id })
+    SessionTabGroup.delete(groupId: group.id)
+    delegates.forEach { $0.get()?.tabManagerDidChangeTabGroups(self) }
+  }
+
+  /// Drops a closed tab's membership, and its group if it was the last tab. Persisted state is
+  /// handled when the `SessionTab` is deleted.
+  func removeFromTabGroup(_ tab: some TabState) {
+    guard let groupID = groupIDsByTabID.removeValue(forKey: tab.id) else { return }
+    if !groupIDsByTabID.values.contains(groupID) {
+      tabGroups.removeAll(where: { $0.id == groupID })
+    }
+  }
+
+  /// Rebuilds groups from persisted state. Must be called once the saved tabs are restored.
+  func restoreTabGroups(from savedTabs: [SessionTab]) {
+    guard isTabGroupsEnabled else { return }
+    let restoredTabIDs = Set(allTabs.map(\.id))
+    var restoredGroups: [(group: TabGroup, index: Int32)] = []
+    for savedTab in savedTabs {
+      guard let sessionGroup = savedTab.sessionTabGroup,
+        !savedTab.isPrivate,
+        restoredTabIDs.contains(savedTab.tabId)
+      else { continue }
+
+      if !restoredGroups.contains(where: { $0.group.id == sessionGroup.groupId }) {
+        restoredGroups.append(
+          (TabGroup(id: sessionGroup.groupId, title: sessionGroup.title), sessionGroup.index)
+        )
+      }
+      groupIDsByTabID[savedTab.tabId] = sessionGroup.groupId
+    }
+    tabGroups = restoredGroups.sorted(by: { $0.index < $1.index }).map(\.group)
+    // Groups whose tabs were all discarded (e.g. by auto close) shouldn't linger, in any window
+    SessionTabGroup.deleteAllEmpty()
+  }
+
+  private func groupableTabs(from tabs: [any TabState]) -> [any TabState] {
+    guard canGroupTabsForCurrentMode else { return [] }
+    return tabs.filter { tab in !tab.isPrivate && allTabs.contains(where: { $0 === tab }) }
+  }
+
+  private func assign(_ tabs: [any TabState], to group: TabGroup) {
+    let previousGroupIDs = Set(tabs.compactMap { groupIDsByTabID[$0.id] })
+    for tab in tabs {
+      groupIDsByTabID[tab.id] = group.id
+    }
+    // A group emptied by moving its tabs out goes away
+    let remainingGroupIDs = Set(groupIDsByTabID.values)
+    tabGroups.removeAll(where: {
+      previousGroupIDs.contains($0.id) && !remainingGroupIDs.contains($0.id)
+    })
+  }
 }
 
 extension TabManager: PreferencesObserver {
@@ -1803,7 +1969,10 @@ extension TabManager: NSFetchedResultsControllerDelegate {
       // wallet settings / manage web3 site connections, we need to
       // fire `accountsChanged` event on open tabs for this `Domain`
       let tabsForDomain = self.allTabs.filter {
-        $0.visibleURL?.domainURL.absoluteString.caseInsensitiveCompare(domainURL) == .orderedSame
+        $0.lastCommittedURL.flatMap { URLOrigin(url: $0).serialized }?.caseInsensitiveCompare(
+          domainURL
+        )
+          == .orderedSame
       }
       tabsForDomain.forEach { tab in
         Task { @MainActor in
@@ -1815,16 +1984,14 @@ extension TabManager: NSFetchedResultsControllerDelegate {
           // iOS does not have `HostContentSettingsMap`, so we must
           // implement `SolanaProviderImpl::OnContentSettingChanged`
           if let selectedSolAccount = allAccounts.solDappSelectedAccount,
-            // currently connected
-            tab.wallet?.isSolanaAccountConnected(selectedSolAccount.address) == true,
             tab.wallet?.isAccountAllowed(.sol, account: selectedSolAccount.address) == false
           {  // user revoked access
             tab.wallet?.walletSolProvider?.disconnect()
           }
 
-          let ethAccountAddressess = allAccounts.accounts.filter { $0.coin == .eth }.map(\.address)
+          let ethAccountAddresses = allAccounts.accounts.filter { $0.coin == .eth }.map(\.address)
           let allowedEthAccountAddresses =
-            tab.wallet?.getAllowedAccounts(.eth, accounts: ethAccountAddressess) ?? []
+            tab.wallet?.getAllowedAccounts(.eth, accounts: ethAccountAddresses) ?? []
           tab.wallet?.accountsChangedEvent(accounts: Array(allowedEthAccountAddresses))
         }
       }

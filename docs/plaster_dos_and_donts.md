@@ -293,38 +293,76 @@ subclassing:
 
 ## Don't use plaster for mere additions
 
-A `chromium_src` shadow file can introduce any file-scope code (headers,
-anonymous-namespace helpers, types, etc) before and after re-including the
-upstream source. They serve us well as hosts for code that does not need to be
-placed in a plaster to achieve the same effect.
+A `chromium_src` shadow file can introduce file-scope code (anonymous-namespace
+helpers, types, etc) before and after re-including the upstream source. They
+serve us well as hosts for code that does not need to be placed in a plaster to
+achieve the same effect.
 
-Do:
+For header includes, apply include-what-you-use (IWYU) to each file: the
+original Chromium source file and its `chromium_src` shadow file. When only the
+shadow file requires a header, add its `#include` in `chromium_src`. When only
+code added to the original Chromium file requires a header, add its `#include`
+through the plaster. If both files require the header, add its `#include` only
+in `chromium_src` ([PLSTR-006](./best-practices/plaster.md#PLSTR-006)).
+
+Do (when the header is needed by code in `chromium_src`):
 
 ```cpp
 // chromium_src/foo/foo.cc
 #include "brave/bar/bar.h"
 
 namespace {
-constexpr int kFooMax = 42;
+
+bool IsBraveFoo(const Foo& foo) {
+  return bar::IsBraveUrl(foo.url());
+}
+
 }  // namespace
 
 #include <foo/foo.cc>
 ```
 
-Don't:
+Don't (for that same case):
 
 ```yaml
 # rewrite/foo/foo.cc.yaml
 substitutions:
-  - description: 'Add bar header'
-    regex:
-      re_pattern: '(#include "foo/foo.h"\n)'
-      replace: '\1#include "brave/bar/bar.h"\n'
+  - description: Add the Brave check for Foo.
+    add_after_includes:
+      code: |-
+        namespace {
 
-  - description: 'Add kFooMax constant'
-    regex:
-      re_pattern: '(constexpr int kBaz = 1;\n)'
-      replace: '\1constexpr int kFooMax = 42;\n'
+        bool IsBraveFoo(const Foo& foo) {
+          return bar::IsBraveUrl(foo.url());
+        }
+
+        }  // namespace
+```
+
+The exception is a header inclusion or a forward declaration that only the
+plaster's own code in the upstream file needs. A `chromium_src` shadow file
+would have no use for it, and would exist merely to carry it. Add it with
+`add_include` or `add_after_includes` instead, which place it where it belongs
+without anchoring on neighbouring lines.
+
+Do:
+
+```yaml
+# rewrite/foo/foo.h.yaml
+substitutions:
+  - description: Include what the hook below needs.
+    add_include:
+      header:
+        - <memory>
+
+  - description: Forward declare the Brave delegate the hook below takes.
+    add_after_includes:
+      code: class BraveFooDelegate;
+
+  - description: Let the Brave delegate observe Foo.
+    add_to_public:
+      class_name: Foo
+      code: void SetBraveDelegate(std::unique_ptr<BraveFooDelegate> delegate);
 ```
 
 ## Use `chromium_src` to host substantive C++

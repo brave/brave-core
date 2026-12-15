@@ -9,3 +9,10 @@ substitutions:
     regex:
       pattern: 'if (enable_desktop_android_extensions) {'
       replace: 'if (is_android && enable_extensions_core) {'
+
+  - description: Depend on the Brave strings the install prompt uses.
+    insert_into_list:
+      target: browser_sources
+      list_name: deps
+      values:
+        - //brave/app:brave_generated_resources_grit

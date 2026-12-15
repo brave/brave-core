@@ -25,6 +25,12 @@ public final class Favicon: Codable, Sendable {
     backgroundColor: .clear
   )
 
+  package static let brave = Favicon(
+    image: UIImage(named: "braveWebUIFavicon", in: .module, compatibleWith: nil),
+    isMonogramImage: false,
+    backgroundColor: .clear
+  )
+
   public var hasTransparentBackground: Bool {
     backgroundColor.rgba == UIColor.clear.rgba
   }

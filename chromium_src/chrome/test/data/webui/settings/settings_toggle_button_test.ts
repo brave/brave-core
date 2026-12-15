@@ -130,7 +130,7 @@ const pageInitialPrefs: Array<[string, chrome.settingsPrivate.PrefType,
   ['signin.allowed_on_next_startup', B, true],
   ['tor.onion_only_in_tor_windows', B, true],
   ['webrtc.ip_handling_policy', S, 'default'],
-  ['brave.local_ai.on_device_speech_model_enabled', B, false],
+  ['brave.local_ai.on_device_speech_model', N, 0],
   ['brave.shields.fb_embed_default', B, true],
 ]
 const pagePrefObjects =
@@ -178,7 +178,7 @@ suite('BraveSettingsToggleButtonPagesRender', () => {
 })
 
 // Brave's Polymer pages `include="md-select"`, whose rules Brave overrides in
-// chromium_src/chrome/browser/resources/settings_shared/md_select.css.
+// chromium_src/chrome/browser/resources/settings/site_settings/md_select.css.
 suite('BraveMdSelectStyle', () => {
   setup(async () => {
     PrefsBrowserProxy.setInstance(new TestPrefsBrowserProxy(pagePrefObjects))

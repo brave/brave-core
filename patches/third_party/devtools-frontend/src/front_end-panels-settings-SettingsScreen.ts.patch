@@ -1,0 +1,22 @@
+diff --git a/front_end/panels/settings/SettingsScreen.ts b/front_end/panels/settings/SettingsScreen.ts
+index 7525e60128031fc1c172b6ae7785bf5e07772c46..99925d07d09439fa123e98fb71aaf7410fccda1f 100644
+--- a/front_end/panels/settings/SettingsScreen.ts
++++ b/front_end/panels/settings/SettingsScreen.ts
+@@ -2,6 +2,7 @@
+ // Use of this source code is governed by a BSD-style license that can be
+ // found in the LICENSE file.
+ 
++import './SettingsScreen.patch.js';
+ import '../../ui/kit/kit.js';
+ 
+ import * as Common from '../../core/common/common.js';
+@@ -520,6 +521,9 @@ export class GenericSettingsTab extends UI.Widget.VBox implements SettingsTab {
+   }
+ 
+   static isSettingVisible(setting: SettingUIRegistration.SettingUIRegistration.RegisteredSettingUI): boolean {
++    if (setting.uiDescriptor.category === Common.Settings.SettingCategory.ACCOUNT) {
++      return false;
++    }
+     return Boolean(setting.uiDescriptor.title?.()) && Boolean(setting.uiDescriptor.category);
+   }
+ 

@@ -23,10 +23,10 @@ source_set("brave_origin_startup") {
   ]
 
   deps = [
-    "//brave/brave_domains",
     "//brave/browser/resources/brave_origin_startup:pack_js_resources",
     "//brave/browser/resources/brave_origin_startup:pack_static_resources",
     "//brave/browser/skus",
+    "//brave/components/brave_domains",
     "//brave/components/brave_origin:pref_names",
     "//brave/components/resources:strings_grit",
     "//brave/components/skus/browser",

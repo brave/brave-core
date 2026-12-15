@@ -9,3 +9,12 @@ substitutions:
     regex:
       pattern: 'IDS_EXTENSION_INSTALL_PROMPT_TITLE'
       replace: 'IDS_UNVETTED_EXTENSION_INSTALL_PROMPT_TITLE'
+
+  - description: |-
+      Include what the substitutions above use
+
+      It declares `IDS_UNVETTED_EXTENSION_INSTALL_PROMPT_TITLE`, which the
+      early return added to `InstallPromptData::GetDialogTitle()` uses.
+    add_include:
+      header:
+        - brave/grit/brave_generated_resources.h

@@ -31,6 +31,7 @@ import androidx.annotation.DimenRes;
 import androidx.annotation.LayoutRes;
 
 import org.chromium.base.Log;
+import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
 
 // This class has many fields reported as unused:
@@ -76,6 +77,7 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
     private boolean mDismissed;
     private final int mWidth;
     private final int mHeight;
+    private @Nullable Long mFadeInDurationMs;
 
     private PopupWindowTooltip(Builder builder) {
         mContext = builder.mContext;
@@ -179,6 +181,11 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
                 });
     }
 
+    public void showWithFadeIn(long durationMs) {
+        mFadeInDurationMs = durationMs;
+        show();
+    }
+
     private void dimBackgroundPopupWindow() {
         View container = mPopupWindow.getContentView().getRootView();
         Context context = mPopupWindow.getContentView().getContext();
@@ -247,6 +254,7 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
 
         mArrowView = new ImageView(mContext);
         mArrowView.setImageDrawable(mArrowColorDrawable);
+        mArrowView.setElevation(mContentView.getElevation());
         LinearLayout.LayoutParams arrowLayoutParams;
 
         if (mArrowDirection == ArrowColorDrawable.TOP
@@ -284,6 +292,7 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
         if (mDismissed) return;
 
         mDismissed = true;
+        mContentLayout.animate().cancel();
         if (mPopupWindow != null) {
             mPopupWindow.dismiss();
         }
@@ -304,6 +313,15 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
 
     public boolean isShowing() {
         return mPopupWindow != null && mPopupWindow.isShowing();
+    }
+
+    public void updateLocation() {
+        PopupWindow popup = mPopupWindow;
+        if (popup == null || mDismissed || !popup.isShowing()) {
+            return;
+        }
+        PointF location = calculePopupLocation();
+        popup.update((int) location.x, (int) location.y, popup.getWidth(), popup.getHeight());
     }
 
     @SuppressWarnings("unchecked")
@@ -420,6 +438,11 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
                     if (mOnShowListener != null) mOnShowListener.onShow(PopupWindowTooltip.this);
                     mOnShowListener = null;
                     mContentLayout.setVisibility(View.VISIBLE);
+                    Long fadeInDurationMs = mFadeInDurationMs;
+                    if (fadeInDurationMs != null) {
+                        mContentLayout.setAlpha(0f);
+                        mContentLayout.animate().alpha(1f).setDuration(fadeInDurationMs).start();
+                    }
                 }
             };
     private final ViewTreeObserver.OnGlobalLayoutListener mAutoDismissLayoutListener =
@@ -518,6 +541,11 @@ public class PopupWindowTooltip implements PopupWindow.OnDismissListener {
             LayoutInflater inflater =
                     (LayoutInflater) mContext.getSystemService(Context.LAYOUT_INFLATER_SERVICE);
             mContentView = inflater.inflate(contentViewId, null, false);
+            return this;
+        }
+
+        public Builder contentView(View contentView) {
+            mContentView = contentView;
             return this;
         }
 

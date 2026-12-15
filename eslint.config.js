@@ -116,6 +116,10 @@ export default defineConfig([
     '**/*.d.ts',
     'tools/chromium_src/lit_mangler/*.ts',
 
+    // Built and type-checked by GN's `build_webui_tests`, with `chrome://`
+    // path mappings that `tsconfig-lint.json` can't resolve.
+    'test/data/webui/',
+
     // External or vendored code; not maintained in this repo
     'vendor/',
     'third_party/',
@@ -303,6 +307,30 @@ export default defineConfig([
       // extension. For example, if a file is named config.ts, importing it as
       // './config.js' is an error.
       'import/no-unresolved': 'error',
+    },
+  },
+  {
+    // The isolate runner is copied out of the checkout and run on test hosts
+    // without node_modules, so it may only import Node.js built-ins and files
+    // of build/isolate/runner/.
+    files: [
+      'build/isolate/run.mts',
+      'build/isolate/runner/**/*.{js,cjs,mjs,ts,cts,mts}',
+    ],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^(?!node:|\\./(?:runner/)?[^/]+$)',
+              message:
+                'The isolate runner may only import node: built-ins and '
+                + 'files of build/isolate/runner/.',
+            },
+          ],
+        },
+      ],
     },
   },
   {

@@ -2,7 +2,7 @@
 <!DOCTYPE translationbundle>
 <translationbundle lang="ko">
 <translation id="10146536653536065">"<ph name="EXTENSION_NAME"/>" 설치</translation>
-<translation id="6654312501894761082">컴퓨터의 다른 프로그램에서 Brave 작동에 영향을 줄 수 있는 확장 프로그램을 추가했습니다.
+<translation id="6654312501894761082">컴퓨터의 다른 프로그램에서 Brave 작동에 영향을 줄 수 있는 확장 프로그램을 추가했습니다. 
 
 <ph name="EXTENSION_NAME"/></translation>
 <translation id="1076698951459398590">테마 사용</translation>
@@ -19,7 +19,7 @@
 <translation id="1483493594462132177">보내기</translation>
 <translation id="1485015260175968628">앱의 현재 권한:</translation>
 <translation id="1556537182262721003">확장 프로그램 디렉터리를 프로필로 이동하지 못했습니다.</translation>
-<translation id="3225882094369124157">컴퓨터의 다른 프로그램에서 Brave 작동에 영향을 줄 수 있는 테마를 추가했습니다.
+<translation id="3225882094369124157">컴퓨터의 다른 프로그램에서 Brave 작동에 영향을 줄 수 있는 테마를 추가했습니다. 
 
 <ph name="EXTENSION_NAME"/></translation>
 <translation id="1610570795592207282">스크립트의 '<ph name="RELATIVE_PATH"/>' css를 로드할 수 없습니다.</translation>
@@ -37,7 +37,6 @@
 <translation id="2327492829706409234">앱 사용</translation>
 <translation id="2350172092385603347">번역한 언어를 이용하였지만 매니페스트에 기본 언어(default_locale)를 지정하지 않았습니다.</translation>
 <translation id="2576842806987913196">동일한 이름의 CRX 파일이 이미 있습니다.</translation>
-<translation id="8808478386290700967">Brave Web Store</translation>
 <translation id="2678063897982469759">다시 사용</translation>
 <translation id="2743583586211388067">조직의 확장 프로그램 위험 정책에 따라 이 확장 프로그램에 대한 액세스가 차단되었습니다.</translation>
 <translation id="2766161002040448006">부모님에게 묻기</translation>
@@ -136,4 +135,5 @@
 <translation id="9102610709270966160">확장 프로그램 사용</translation>
 <translation id="93766956588638423">확장 프로그램 복구</translation>
 <translation id="941543339607623937">비공개 키가 잘못되었습니다.</translation>
+<translation id="8808478386290700967">온라인 스토어</translation>
 </translationbundle>

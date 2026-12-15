@@ -16,9 +16,6 @@ namespace {
 // removed and its value inlined as a constant, so we adjust it here at its
 // point of use instead.
 int GetBraveDragHandleExtension(int drag_handle_extension) {
-  if (!tabs::HorizontalTabsUpdateEnabled()) {
-    return drag_handle_extension;
-  }
   return tabs::GetDragHandleExtensionHeight();
 }
 

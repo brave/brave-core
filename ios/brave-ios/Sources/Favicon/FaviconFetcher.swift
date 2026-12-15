@@ -4,6 +4,7 @@
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import BraveCore
+import BraveShared
 import FaviconModels
 import Foundation
 import SDWebImage
@@ -37,6 +38,10 @@ public class FaviconFetcher {
     persistent: Bool
   ) async throws -> Favicon {
     try Task.checkCancellation()
+
+    if url.isBraveApplicationURL {
+      return .brave
+    }
 
     if let favicon = await getFromCache(for: url) {
       return favicon
@@ -78,6 +83,10 @@ public class FaviconFetcher {
   ) async throws -> Favicon {
     try Task.checkCancellation()
 
+    if url.isBraveApplicationURL {
+      return .brave
+    }
+
     if let favicon = await getFromCache(for: url) {
       return favicon
     }
@@ -95,6 +104,9 @@ public class FaviconFetcher {
 
   /// Retrieves a Favicon from the cache
   @concurrent public static func getIconFromCache(for url: URL) async -> Favicon? {
+    if url.isBraveApplicationURL {
+      return .brave
+    }
     // Handle internal URLs
     var url = url
     if let internalURL = InternalURL(url),

@@ -10,12 +10,14 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "base/containers/flat_map.h"
 #include "base/files/file_path.h"
 #include "base/functional/callback.h"
 #include "base/functional/callback_forward.h"
 #include "base/functional/callback_helpers.h"
+#include "base/memory/scoped_refptr.h"
 #include "base/time/time.h"
 #include "base/types/expected.h"
 #include "base/values.h"
@@ -23,7 +25,13 @@
 #include "net/traffic_annotation/network_traffic_annotation.h"
 #include "services/network/public/cpp/simple_url_loader.h"
 #include "services/network/public/cpp/simple_url_loader_stream_consumer.h"
+#include "services/network/public/mojom/url_response_head.mojom-forward.h"
 #include "url/gurl.h"
+
+namespace net {
+class HttpResponseHeaders;
+struct RedirectInfo;
+}  // namespace net
 
 namespace network {
 class SharedURLLoaderFactory;
@@ -71,7 +79,10 @@ class APIRequestResult {
   // `net::Error` code
   int error_code() const { return error_code_; }
   // Actual url requested. May differ from original request url in case of
-  // redirects happened.
+  // redirects happened. For a request aborted at a cross-origin redirect (see
+  // `APIRequestOptions::same_origin_redirects_only`), the url it was
+  // redirected to. Net also reports `net::ERR_UNSAFE_REDIRECT` for a redirect
+  // to a scheme it won't follow, leaving this the url that redirected.
   GURL final_url() const { return final_url_; }
 
  private:
@@ -87,8 +98,34 @@ class APIRequestResult {
 struct APIRequestOptions {
   bool auto_retry_on_network_change = false;
   bool enable_cache = false;
-  size_t max_body_size = -1u;
+  // When exceeded, the request is aborted and the result has error code
+  // `net::ERR_INSUFFICIENT_RESOURCES`. The result keeps the response's HTTP
+  // status, so check `error_code()` and not only `Is2XXResponseCode()`. Unset
+  // means `SimpleURLLoader::kMaxBoundedStringDownloadSize` for `RequestSSE()`,
+  // and unbounded for `Request()`. To stream without a limit, use
+  // `std::numeric_limits<size_t>::max()`.
+  std::optional<size_t> max_body_size;
   std::optional<base::TimeDelta> timeout;
+  // A redirect to another origin, which would also receive any
+  // `Authorization` header, aborts with `net::ERR_UNSAFE_REDIRECT`.
+  bool same_origin_redirects_only = false;
+};
+
+// What is known about a response once its headers arrive.
+struct ResponseStartedInfo {
+  ResponseStartedInfo();
+  ResponseStartedInfo(const ResponseStartedInfo&);
+  ResponseStartedInfo& operator=(const ResponseStartedInfo&);
+  ResponseStartedInfo(ResponseStartedInfo&&) noexcept;
+  ResponseStartedInfo& operator=(ResponseStartedInfo&&) noexcept;
+  ~ResponseStartedInfo();
+
+  GURL final_url;
+  // -1 if unknown.
+  int64_t content_length = -1;
+  std::string mime_type;
+  // Names are lowercase, as in `APIRequestResult::headers()`.
+  base::flat_map<std::string, std::string> headers;
 };
 
 using ValueOrError = base::expected<base::Value, std::string>;
@@ -103,8 +140,7 @@ class APIRequestHelper {
       base::RepeatingCallback<void(ValueOrError result)>;
   using ResultCallback = base::OnceCallback<void(APIRequestResult)>;
   using ResponseStartedCallback =
-      base::OnceCallback<void(const std::string& url,
-                              const int64_t content_length)>;
+      base::OnceCallback<void(const ResponseStartedInfo& info)>;
   using ResponseConversionCallback =
       base::OnceCallback<std::optional<std::string>(
           const std::string& raw_response)>;
@@ -131,10 +167,9 @@ class APIRequestHelper {
     void ParseJsonImpl(std::string json,
                        base::OnceCallback<void(ValueOrError)> callback);
 
-    // Run completion callback if there are no operations in progress.
-    // If Cancel is needed even if url or data operations are in progress,
-    // then call |APIRequestHelper::Cancel|.
-    void MaybeSendResult();
+    // Runs the completion callback with the loader's result, which deletes
+    // this handler. To stop without a result, call |APIRequestHelper::Cancel|.
+    void SendResult();
     void OnSSEValueReceived(ValueOrError result);
 
     // network::SimpleURLLoaderStreamConsumer implementation:
@@ -162,6 +197,18 @@ class APIRequestHelper {
     // return).
     bool MaybeParseErrorBody();
 
+    // Rejects a redirect to another origin.
+    void OnRedirect(const GURL& url_before_redirect,
+                    const net::RedirectInfo& redirect_info,
+                    const network::mojom::URLResponseHead& response_head,
+                    std::vector<std::string>* removed_headers);
+
+    // Cancels the request, then sends a failed result once the events already
+    // received are delivered.
+    void Abort(int error_code,
+               const net::HttpResponseHeaders* headers,
+               GURL url);
+
     std::unique_ptr<network::SimpleURLLoader> url_loader_;
     raw_ptr<APIRequestHelper> api_request_helper_;
 
@@ -180,7 +227,14 @@ class APIRequestHelper {
     // calls. Parsed in OnComplete via MaybeParseErrorBody.
     std::string error_body_buffer_;
 
-    bool request_is_finished_ = false;
+    // Limit on streamed body bytes, if any.
+    std::optional<size_t> max_body_size_;
+    size_t body_bytes_received_ = 0;
+
+    // Captured at response start for results of requests aborted before
+    // completion, since `url_loader_` only exposes them once finished.
+    GURL final_url_;
+    scoped_refptr<net::HttpResponseHeaders> response_headers_;
 
     const scoped_refptr<base::SequencedTaskRunner> task_runner_;
 
@@ -238,6 +292,8 @@ class APIRequestHelper {
 
   void Cancel(const Ticket& ticket);
   void CancelAll();
+
+  bool HasPendingRequestsForTesting() const { return !url_loaders_.empty(); }
 
   void SetUrlLoaderFactoryForTesting(
       scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory);

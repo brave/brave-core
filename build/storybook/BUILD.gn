@@ -27,16 +27,17 @@ group("storybook_deps") {
     "//brave/components/brave_rewards/core/mojom:webui_js",
     "//brave/components/brave_shields/core/common:mojom_js",
     "//brave/components/brave_vpn/common/mojom:mojom_js",
+    "//brave/components/brave_vpn/common/mojom:mojom_ts__generator",
     "//brave/components/brave_welcome_ui:welcome_background",
     "//brave/components/brave_welcome_ui:welcome_hill",
     "//brave/components/brave_welcome_ui:welcome_logo",
     "//brave/components/brave_welcome_ui:welcome_pyramid",
     "//brave/components/brave_welcome_ui:welcome_sky",
     "//brave/components/resources:strings",
-    "//components/omnibox/composebox:mojo_bindings_js",
     "//mojo/public/js:bindings",
     "//mojo/public/js:resources",
     "//ui/webui/resources/js:build_ts",
+    "//ui/webui/resources/mojo:build_ts",
   ]
 
   if (!is_android) {
@@ -62,8 +63,8 @@ group("storybook_deps") {
 
   if (enable_email_aliases) {
     deps += [
-      "//brave/components/brave_account/mojom:mojom_js",
-      "//brave/components/email_aliases:mojom_js",
+      "//brave/components/brave_account/mojom:mojom_ts__generator",
+      "//brave/components/email_aliases:mojom_ts__generator",
     ]
   }
 
@@ -72,10 +73,10 @@ group("storybook_deps") {
   }
 
   if (enable_psst) {
-    deps += [ "//brave/components/psst/core/common:mojom_js" ]
+    deps += [ "//brave/components/psst/core/common:mojom_ts__generator" ]
   }
 
   if (enable_speedreader) {
-    deps += [ "//brave/components/speedreader/common:mojom_js" ]
+    deps += [ "//brave/components/speedreader/common:mojom_ts__generator" ]
   }
 }

@@ -48,6 +48,7 @@ class BraveBrowserFrameViewWin : public BrowserFrameViewWin,
   std::unique_ptr<BraveWindowFrameGraphic> frame_graphic_;
 
   BooleanPrefMember using_vertical_tabs_;
+  BooleanPrefMember using_upstream_vertical_tabs_;
   BooleanPrefMember showing_window_title_for_vertical_tabs_;
 
   base::ScopedObservation<FocusModeController, FocusModeController::Observer>

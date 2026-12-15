@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 أو تغيير في وقت لاحق <ph name="SETTINGS_EXTENIONS_LINK"/></translation>
 <translation id="6229752134959014186">معرفة المزيد حول برنامج Widevine</translation>
+<translation id="3318169548229684688">تنزيل نموذج التعرف على الكلام (<ph name="DOWNLOAD_SIZE"/>) لمعالجة الكلام على هذا الجهاز</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> يطلب منك أن</translation>
 <translation id="3218385319396786393">تم حظر التشغيل التلقائي في هذه الصفحة</translation>
 <translation id="4988333904713528597">اسمح دائماً بالتشغيل الأوتوماتيكي على <ph name="HOST"/></translation>
@@ -90,6 +91,9 @@
 <translation id="2638041073279639246">افتح الرابط في نافذة خاصة، باستخدام Tor</translation>
 <translation id="3425600262621021599">افتح الرابط في نافذة Brave خاصة، باستخدام Tor</translation>
 <translation id="474217410105706308">تجاهل علامة التبويب</translation>
+<translation id="9157697743260533322">تعذّر إعداد التحديثات التلقائية لجميع المستخدمين (خطأ في بدء الفحص المبدئي: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">تعذّر إعداد التحديثات التلقائية لجميع المستخدمين (خطأ في تنفيذ الفحص المبدئي: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">تفاصيل الخطأ:</translation>
 <translation id="2804710924397009224">إخفاء أيقونة مكافآت Brave</translation>
 <translation id="5029193871181468990">إخفاء أيقونة Brave Rewards</translation>
 <translation id="2808103541110899519">إخفاء أيقونة محفظة Brave</translation>
@@ -416,6 +420,8 @@
 <translation id="3718176486689879621">الحاويات هي علامات تبويب متصفح مرمزة بالألوان تعزل بيانات تصفحك، مثل ملفات تعريف الارتباط والذاكرة المؤقتة وتخزين الموقع، في سياقات منفصلة. <ph name="BEGIN_LINK"/>معرفة المزيد<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">تمكين الحاويات</translation>
 <translation id="4858772568604670131">استخدم دائماً الأيقونة المصغرة للحاويات</translation>
+<translation id="2150010384574112029">فتح علامات التبويب الجديدة في</translation>
+<translation id="6240821072888636753">اسأل في كل مرة</translation>
 <translation id="7773735778926921278">إضافة حاوية جديدة</translation>
 <translation id="8900907990448657776">تعديل الحاوية</translation>
 <translation id="7900511996284443779">حذف الحاوية</translation>
@@ -611,6 +617,8 @@
 <translation id="3540231253392253941">استخدم خدمات Google لإرسال الرسائل</translation>
 <translation id="2224032129673914306">البحث الدلالي في السجل</translation>
 <translation id="6045998903985162478">فهرسة الصفحات التي تزورها حتى تتمكن من العثور عليها بسهولة في السجل والعلامات المفتوحة و Leo.</translation>
+<translation id="3962946446120925966">التعرّف على الكلام على الجهاز</translation>
+<translation id="6408242130028978631">نزِّل نموذجًا للتعرّف على الكلام (<ph name="DOWNLOAD_SIZE"/>) حتى تتمكن المواقع من معالجة الكلام على هذا الجهاز. أوقف تشغيل هذا الخيار لإزالة النموذج.</translation>
 <translation id="5813105074916486721">الاحتفاظ بالسجل المحلي</translation>
 <translation id="5671611745062206644">المدة التي يخزن فيها Brave سجل التصفح محليًا</translation>
 <translation id="7184510058087008090">يوم واحد</translation>
@@ -624,7 +632,7 @@
 <translation id="933652931229970927">إرسال تقارير التشخيص تلقائيًا</translation>
 <translation id="8868426106596092089">ساعد في تحسين استقرار منتج Brave عن طريق إرسال تقارير تشخيصية تلقائيًا عند تعطل متصفح Brave أو توقفه</translation>
 <translation id="4891600875049212418">استمتع بالخصوصية عند زيارة المواقع التي تتضمن محتوى حساسًا</translation>
-<translation id="1022603984240541480">عرض إشعار ضبط إعدادات الخصوصية على المواقع المتوافقة</translation>
+<translation id="377654578483958889">عرض إشعار ضبط إعدادات الخصوصية على المواقع المتوافقة</translation>
 <translation id="3528176629974273019">يسمح لمتصفّح Brave باقتراح (وضبط) إعدادات الخصوصية الخاصة بكل موقع تلقائيًا.</translation>
 <translation id="2740687181110647855">أداة ضبط إعدادات الخصوصية</translation>
 <translation id="509873765238158442">حظر Microsoft Recall</translation>
@@ -792,8 +800,6 @@
 <translation id="811745063252080651">قم بحلّ اختبار CAPTCHA لتتمكن من طلب جسر.</translation>
 <translation id="6936835573742749135">لا يمكن طلب اختبار CAPTCHA. حاول مرة أخرى لاحقًا.</translation>
 <translation id="2653659639078652383">إرسال</translation>
-<translation id="1294350054292274934">حل عناوين ‎.onion فقط في نوافذ متصفح Tor</translation>
-<translation id="4745128937437681681">لن تكون خدمات Onion متاحة خارج نوافذ Tor</translation>
 <translation id="6305528566126073902">استخدم مكون Widevine لإدارة الحقوق الرقمية (DRM) لعرض دفق الفيديو المحمي والمحتويات الأخرى في المستعرض</translation>
 <translation id="1314131187310290315">إضافات Manifest V2</translation>
 <translation id="2488433650767270565">ستتم إزالة إضافات Manifest V2 التالية من متجر Chrome على الويب، ولكنها ستظل مدعومة في Brave. قم بالتبديل لتنزيلها وتثبيتها أو لإلغاء التثبيت.</translation>
@@ -815,7 +821,6 @@
 <translation id="6942354363301686374">الإضافات (لا يوجد بديل احتياطي)</translation>
 <translation id="702381242110464396">الإضافات (بديل احتياطي لمحفظة Brave)</translation>
 <translation id="4718664830805652430">العملة الأساسية الافتراضية</translation>
-<translation id="7992507032049865603">العملة المشفرة الأساسية الافتراضية</translation>
 <translation id="3044369626313583722">عرض زر Brave Wallet</translation>
 <translation id="7568430944629653319">تمكين اكتشاف الرمز المميز غير القابل للاستبدال</translation>
 <translation id="970496996377628529">أضف الرموز المميزة غير قابل للاستبدال التي تملكها بشكل تلقائي إلى المحفظة باستخدام واجهات برمجة التطبيقات التابعة لجهات خارجية.</translation>
@@ -1021,4 +1026,9 @@ Leo AI في المستقبل وستقوم أيضًا بمحو سجل الدرد�
 <translation id="6578040791557152233">تحميل صورة ملف شخصي مخصصة</translation>
 <translation id="9222124079546967592">إزالة صورة الملف الشخصي المخصصة</translation>
 <translation id="6058660912941570282">‏لا يمكن لـ Brave استخدام هذا الملف. اختر صورة أخرى وحاول مرة أخرى.</translation>
+<translation id="378611282717571199">أفضل النتائج المطابقة لـ "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4785998536350006000">جارٍ البحث عن "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4445964943162061557">هذه ميزة تجريبية وقد لا تكون نتائجها دقيقة دائمًا.</translation>
+<translation id="1755255740225670707">أفضل نتيجة مطابقة</translation>
+<translation id="8445477278091207244">أفضل النتائج المطابقة</translation>
 </translationbundle>

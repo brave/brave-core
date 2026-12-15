@@ -40,7 +40,6 @@
 #include "ui/views/widget/widget.h"
 #endif
 
-using tabs::HorizontalTabsUpdateEnabled;
 
 namespace {
 
@@ -80,9 +79,6 @@ class BraveNewTabButtonHighlightPathGenerator
 
 // static
 gfx::Size BraveNewTabButton::GetButtonSize() {
-  if (!HorizontalTabsUpdateEnabled()) {
-    return {24, 24};
-  }
   return {28, 28};
 }
 

@@ -205,13 +205,8 @@ extension BrowserViewController {
         }
       }
     )
-    if UIDevice.current.userInterfaceIdiom == .pad {
-      browserMenu.modalPresentationStyle = .popover
-    }
     browserMenu.popoverPresentationController?.sourceView = sourceView
     browserMenu.popoverPresentationController?.sourceRect = sourceView.bounds
-    browserMenu.popoverPresentationController?.popoverLayoutMargins = .init(equalInset: 4)
-    browserMenu.popoverPresentationController?.permittedArrowDirections = [.up, .down]
     present(browserMenu, animated: true)
     return
   }
@@ -295,12 +290,14 @@ extension BrowserViewController {
       }
     }
     if BraveCore.FeatureList.kBraveShredFeature.enabled {
-      let isShredAvailable = tabManager.selectedTab?.visibleURL?.isShredAvailable ?? false
+      let isShredAvailable = tabManager.selectedTab?.lastCommittedURL?.isShredAvailable ?? false
       actions.append(
         .init(id: .shredData, attributes: isShredAvailable ? [] : [.disabled]) {
           @MainActor [unowned self] _ in
           self.dismiss(animated: true) {
-            guard let tab = self.tabManager.selectedTab, let url = tab.visibleURL else { return }
+            guard let tab = self.tabManager.selectedTab, let url = tab.lastCommittedURL else {
+              return
+            }
             let alert = UIAlertController.shredDataAlert(url: url) { _ in
               self.shredData(for: url, in: tab)
             }
@@ -475,6 +472,7 @@ extension BrowserViewController {
           folder: bookmarkManager.lastVisitedFolder(),
           bookmarkManager: bookmarkManager,
           bookmarkImporter: BookmarkImporterFactory.get(profile: profileController.profile),
+          bookmarkExporter: .init(profile: profileController.profile),
           isPrivateBrowsing: privateBrowsingManager.isPrivateBrowsing
         )
         vc.toolbarUrlActionsDelegate = self

@@ -22,7 +22,7 @@ Sommige functies zijn wellicht niet beschikbaar en wijzigingen in voorkeuren wor
 <translation id="8541922081612557424">Over Brave</translation>
 <translation id="987734326276404793">Krijg meldingen voor het volgen van prijzen met Brave op je telefoon</translation>
 <translation id="1203500561924088507">Bedankt voor het installeren. Je moet de browser opnieuw opstarten voordat je <ph name="BUNDLE_NAME"/> kunt gebruiken.</translation>
-<translation id="1213674046343558619">Er is een <ph name="IMPORTANT_UPDATE"/> in behandeling. Brave krijgt de volgende keer dat je <ph name="IDLE_DURATION"/> inactief bent een update om je browse-activiteit te beschermen.</translation>
+<translation id="1208896746806402915">Nieuw icoon, dezelfde sneltoets: klik om vragen te stellen terwijl je browst met Zoeken in het zijvenster.</translation>
 <translation id="1232234696885483911">Als je Afbeeldingen zoeken opent, worden de paginatitel, URL en content, waaronder pdf's, automatisch naar de server gestuurd. <ph name="LEARN_MORE"/></translation>
 <translation id="1934377710648094656">Terwijl je bent ingelogd, kun je onder andere de wachtwoorden uit je Brave-account gebruiken in Brave. Als je dit wilt wijzigen, ga je naar Je account in Brave.</translation>
 <translation id="583633806828413086">Gemini in Brave tonen in de Mac-menubalk</translation>
@@ -32,6 +32,7 @@ Sommige functies zijn wellicht niet beschikbaar en wijzigingen in voorkeuren wor
 <translation id="3256289531845594061">Als je met <ph name="USER_EMAIL"/> inlogt bij Brave-services zoals Gmail of YouTube, kun je met hetzelfde account automatisch inloggen bij Brave</translation>
 <translation id="8508169558526580571">Download Brave op je telefoon</translation>
 <translation id="1290883685122687410">Configuratiefout: <ph name="METAINSTALLER_EXIT_CODE"/>. <ph name="WINDOWS_ERROR"/></translation>
+<translation id="9058840494101020071">De knop Zoeken in Brave op de werkbalk heeft een nieuw icoon. Klik erop om vragen te stellen terwijl je browst met Zoeken in Brave.</translation>
 <translation id="4798342026247191171">Je nieuwe Brave-profiel instellen</translation>
 <translation id="4291722755910963157">Probeer het met Gemini in Brave</translation>
 <translation id="878572309106296578">Brave heeft bluetooth-toegang nodig om bluetooth-apparaten te verkennen. <ph name="IDS_SERIAL_DEVICE_CHOOSER_AUTHORIZE_BLUETOOTH_LINK"/></translation>
@@ -51,11 +52,13 @@ Sommige functies zijn wellicht niet beschikbaar en wijzigingen in voorkeuren wor
 <translation id="721261350616678948">Inloggen bij Brave</translation>
 <translation id="1547469039832541117">Beëindigd de gemarkeerde taak.</translation>
 <translation id="51545890371361355">Brave vastzetten</translation>
+<translation id="1572572333538561328">AI-modus van Zoeken opnieuw openen</translation>
 <translation id="6570689355868013775">Veiligheidstools van Brave</translation>
 <translation id="1902837727299679178">Brave wil je Wachtwoordmanager-gegevens verwijderen. Typ je Windows-wachtwoord om dit toe te staan.</translation>
 <translation id="1655849915812740665">Krijg het beste van Brave met de Brave-app op je telefoon</translation>
 <translation id="4449148723378534338">Neem belangrijke privacy- en beveiligingsopties in Brave door</translation>
 <translation id="1640672724030957280">Bezig met downloaden...</translation>
+<translation id="1648201623125974721">Nieuw icoon, dezelfde snelkoppeling: klik om vragen te stellen terwijl je browst met Contextuele taken.</translation>
 <translation id="1665602916345474427">Ingelogd als <ph name="USER_NAME"/>, <ph name="USER_EMAIL"/>, lidmaatschap. Het accountmenu openen</translation>
 <translation id="509363484780540563">Je kunt Brave gebruiken als je op links in berichten, documenten en andere apps klikt. Het wordt ook vastgezet op je taakbalk.</translation>
 <translation id="1709772298389099340">Biedt rechten op hoger niveau voor <ph name="BROWSER_NAME"/>.</translation>
@@ -73,10 +76,13 @@ Sommige functies zijn wellicht niet beschikbaar en wijzigingen in voorkeuren wor
 <translation id="1838374766361614909">Zoekopdracht wissen</translation>
 <translation id="3541642064306182066">Als je browsegegevens alleen van dit apparaat wilt verwijderen, maar ze in je Brave-account wilt houden, <ph name="BEGIN_LINK"/>log je uit van Brave<ph name="END_LINK"/>.</translation>
 <translation id="5679816001365584346">Download Brave op je telefoon om onderweg nieuwe tabbladgroepen te openen of te maken.</translation>
+<translation id="1858576284142106424">Zoeken met de AI-modus sluiten</translation>
 <translation id="4559627161887338743">Je kunt je ingelogde Brave-accounts beheren. Je Brave-accounts worden gebruikt voor onder andere de Brave-browser, Play Store, en Gmail. Als je een account wilt toevoegen voor iemand anders, bijvoorbeeld een gezinslid, voeg je een nieuw persoon toe aan je <ph name="DEVICE_TYPE"/>. <ph name="LINK_BEGIN"/>Meer informatie<ph name="LINK_END"/></translation>
 <translation id="1862852878885210965">Zoeken met afbeelding</translation>
 <translation id="2963742289915075304"><ph name="EXISTING_USER"/> is al ingelogd. Als je je browsegegevens gescheiden wilt houden, log je in Brave in op je eigen profiel bij als <ph name="USER_EMAIL_ADDRESS"/>. Je krijgt ook onder andere je bookmarks van <ph name="DEVICE"/>.</translation>
+<translation id="1880495786739455486">Je kunt Zoeken in zijvenster opnieuw openen om vragen te stellen terwijl je browst</translation>
 <translation id="1880677175115548835">Tekst selecteren</translation>
+<translation id="188102464690227119">De knop Zoeken in zijvenster op de werkbalk heeft een nieuw icoon. Klik erop om vragen te stellen terwijl je browst met Zoeken in het zijvenster.</translation>
 <translation id="4528406859989804913">Je logt in op een beheerd account waarmee de eigenaar van dat account beheer krijgt over je Brave-profiel. Je Brave-gegevens zoals je apps, bookmarks, geschiedenis, wachtwoorden en andere instellingen worden permanent gekoppeld aan <ph name="USER_NAME"/>. Je kunt deze gegevens verwijderen via het Brave sync chains Dashboard, maar je kunt deze gegevens niet koppelen aan een ander account. Je kunt een nieuw profiel maken om je bestaande Brave-gegevens apart te houden. <ph name="LEARN_MORE"/></translation>
 <translation id="2207454583030080759">Brave spaart de batterij door achtergrondactiviteit en visuele effecten te beperken, zoals vloeiend scrollen en videoframesnelheden. <ph name="BEGIN_LINK"/>Meer informatie over Energiebesparing<ph name="END_LINK"/></translation>
 <translation id="8643267611122541711">Brave Updater-service</translation>
@@ -112,7 +118,9 @@ Sommige functies zijn wellicht niet beschikbaar en wijzigingen in voorkeuren wor
 <translation id="8841019650931243995">Brave Origin - Inloggen bij netwerk - <ph name="PAGE_TITLE"/></translation>
 <translation id="2190166659037789668">Fout bij updaten: <ph name="UPDATE_CHECK_ERROR"/>.</translation>
 <translation id="2058539073923004395">Account verwijderen uit Brave</translation>
+<translation id="2176281696309337819">Zoeken in Brave sluiten</translation>
 <translation id="4022045673362955204">Gebruik de Brave-app om de beste shoppingtools onderweg te gebruiken</translation>
+<translation id="2762169539198217373">Brave isoleren van andere apps</translation>
 <translation id="5550942974310218641">Blijf onderweg beter beveiligd met de uitgebreide versie van Safe Browsing op Brave voor iOS</translation>
 <translation id="6677253423995557759">Gevaarlijke site. Brave heeft meldingen verwijderd.</translation>
 <translation id="2236949375853147973">Mijn activiteit</translation>
@@ -123,6 +131,7 @@ Sommige functies zijn wellicht niet beschikbaar en wijzigingen in voorkeuren wor
 <translation id="8984404842684436004">{NUM_TABS,plural, =1{Brave raadt aan het tabblad dat je browser vertraagt te onderbreken}other{Brave raadt aan de tabbladen die je browser vertragen te onderbreken}}</translation>
 <translation id="2307973900865360088">In Dock houden</translation>
 <translation id="7810992039564280750">Checkt URL's aan de hand van een lijst met onveilige sites die is opgeslagen in Brave. Als een site je wachtwoord probeert te stelen of als je een schadelijk bestand downloadt, kan Brave ook URL's, inclusief delen van de paginacontent, naar Safe Browsing sturen.</translation>
+<translation id="2350411688004301551">Overstappen op Gemini Enterprise</translation>
 <translation id="2356070529366658676">Vragen</translation>
 <translation id="2359808026110333948">Doorgaan</translation>
 <translation id="6485997157403727556">De extensie <ph name="EXTENSION_NAME"/> wil dat je inlogt bij Brave</translation>
@@ -141,6 +150,7 @@ Sommige functies zijn wellicht niet beschikbaar en wijzigingen in voorkeuren wor
 <translation id="6078442581074612226">In Brave</translation>
 <translation id="2485422356828889247">Verwijderen</translation>
 <translation id="2513154137948333830">Opnieuw opstarten vereist: <ph name="INSTALL_SUCCESS"/></translation>
+<translation id="251329670120169391">je organisatie</translation>
 <translation id="2542968102051442371">Tekst selecteren met Zoeken met afbeelding</translation>
 <translation id="70183448213529602">Brave probeert bestaande wachtwoorden te vervangen. Typ je Windows-wachtwoord om dit toe te staan.</translation>
 <translation id="7798069806040634998">Brave heeft toegang tot de opslag nodig om bestanden te downloaden</translation>
@@ -169,12 +179,14 @@ Sommige functies zijn wellicht niet beschikbaar en wijzigingen in voorkeuren wor
 <translation id="2799223571221894425">Opnieuw starten</translation>
 <translation id="5962774139606909656">Je Brave</translation>
 <translation id="2816462166102338036">Deze video doorzoeken met Zoeken met afbeelding</translation>
+<translation id="372311051619420953">Waarschuwing: Brave kan niet voorkomen dat extensies je browsergeschiedenis vastleggen. Als je deze extensie in de geïsoleerde modus wilt uitzetten, verwijder je het vinkje bij deze optie.</translation>
 <translation id="1992849613617207128">Ontdek producten met je camera en volg prijsdalingen als je onderweg bent met Brave op iOS.</translation>
 <translation id="2841525013647267359">Vertalen uit het</translation>
 <translation id="2846251086934905009">Installatiefout: Het installatieprogramma is niet afgerond. De installatie is afgebroken.</translation>
 <translation id="777113543093865885">Verwijderen uit Brave…</translation>
 <translation id="5265419033369521352">Beschermt je op Brave en kan worden gebruikt om de beveiliging in andere Brave-apps te verbeteren als je bent ingelogd.</translation>
 <translation id="2885378588091291677">Taakbeheer</translation>
+<translation id="2898830646167954300">Terugschakelen naar je onbeheerde Gemini-assistent</translation>
 <translation id="2176825726964012531">Over &amp;Brave</translation>
 <translation id="2915996080311180594">Later opnieuw opstarten</translation>
 <translation id="2481553173340651149">Je gegevens zijn versleuteld met je wachtwoordzin. Voer deze in om Brave-gegevens te gebruiken en op te slaan in je Brave-account.</translation>
@@ -184,6 +196,7 @@ Sommige functies zijn wellicht niet beschikbaar en wijzigingen in voorkeuren wor
 <translation id="8208853227947884571">Brave is up-to-date</translation>
 <translation id="5122472867956731189">Als een site je wachtwoord probeert te stelen of als je een schadelijk bestand downloadt, kan Brave ook URL's, inclusief delen van de paginacontent, naar Safe Browsing sturen</translation>
 <translation id="3963199983793987097">Log in bij Brave om online veiliger te blijven met de keuzes van je ouder</translation>
+<translation id="2899063771693709315">Beschermt het geheugen van Brave tegen andere apps op je computer.</translation>
 <translation id="3003694935412297923">Alle taken</translation>
 <translation id="7611046016537686219">{count,plural, =1{Brave moet verifiëren dat jij het bent voordat bepaalde gegevens kunnen worden opgeslagen in je Brave-account en op al je apparaten kunnen worden gebruikt. Als je nu uitlogt, worden deze gegevens (1 item) verwijderd.}other{Brave moet verifiëren dat jij het bent voordat bepaalde gegevens kunnen worden opgeslagen in je Brave-account en op al je apparaten kunnen worden gebruikt. Als je nu uitlogt, worden deze gegevens ({count} items) verwijderd.}}</translation>
 <translation id="4202995875619419215">Open <ph name="URL"/> op een nieuw tabblad in Brave.</translation>
@@ -212,6 +225,7 @@ Sommige functies zijn wellicht niet beschikbaar en wijzigingen in voorkeuren wor
 <translation id="5949068186379578553">Als je je scherm wilt delen, sta je schermopname voor Brave toe in Systeeminstellingen</translation>
 <translation id="4805806622840861220">Brave opnieuw starten</translation>
 <translation id="3161522574479303604">Alle talen</translation>
+<translation id="3183555099201190073">Toegang tot Zoeken vanaf elk tabblad</translation>
 <translation id="1742948938503172561">Je nieuwe Brave-profiel aanpassen</translation>
 <translation id="2430807206104224491">Je kunt blijven chatten met de AI-modus zonder van tabblad te wisselen. Log in bij Brave om aan de slag te gaan. Je kunt ook onder andere je wachtwoorden op al je apparaten gebruiken.</translation>
 <translation id="4805865169608137960">Als je je Brave-account uit Brave wilt verwijderen, log je uit bij Brave via de pagina Instellingen</translation>
@@ -221,10 +235,10 @@ Sommige functies zijn wellicht niet beschikbaar en wijzigingen in voorkeuren wor
 <ph name="USER_DATA_DIRECTORY"/></translation>
 <translation id="8414435293910785169">Neem je favoriete AI-tools van Brave overal mee naartoe met Brave op iOS.</translation>
 <translation id="7474458067542595245">Log in bij Brave om onder andere je extensies van <ph name="DEVICE"/> te gebruiken</translation>
+<translation id="5580012425135841547">{COUNT,plural, =1{Er is een nieuwe update voor Brave beschikbaar die wordt uitgevoerd zodra je het programma opnieuw start. Je geïsoleerde venster wordt niet opnieuw geopend.}other{Er is een nieuwe update voor Brave beschikbaar die wordt uitgevoerd zodra je het programma opnieuw start. Je # geïsoleerde vensters worden niet opnieuw geopend.}}</translation>
 <translation id="3286538390144397061">Nu herstarten</translation>
 <translation id="2339258256897053758">Brave API-sleutels ontbreken. Sommige functies van Brave worden uitgezet.</translation>
 <translation id="8926637909431618259">Achtergrondapps actief houden als Brave is gesloten</translation>
-<translation id="8245661393996028021">Brave krijgt een update als je niet actief bent</translation>
 <translation id="518125528057094977">Brave waarschuwt je voordat een site wordt geladen via een niet-beveiligde verbinding</translation>
 <translation id="8652321858775514885">Je wordt uitgelogd van de meeste sites als je alle Brave-vensters sluit, behalve van je Brave-account als je bent ingelogd bij Brave. Als je wilt dat sites je onthouden, <ph name="SETTINGS_LINK"/>.</translation>
 <translation id="3352986031709923790">rechterbovenhoek van zoekgebied: rechts <ph name="RIGHT"/>%, boven <ph name="TOP"/>%</translation>
@@ -233,7 +247,6 @@ Sommige functies zijn wellicht niet beschikbaar en wijzigingen in voorkeuren wor
 <translation id="2645435784669275700">Brave OS</translation>
 <translation id="2297290224191497273">Overschakelen naar bestaand Brave-profiel?</translation>
 <translation id="3412460710772753638">In Wachtwoordmanager op dit apparaat</translation>
-<translation id="172368702860945706">Brave wil updaten</translation>
 <translation id="5079573433701109938">Log in bij Brave om onder andere je bookmarks van <ph name="DEVICE"/> te gebruiken</translation>
 <translation id="3438772217992559640">Dit tabblad doorzoeken met Afbeeldingen zoeken</translation>
 <translation id="2491221873705777076">Gebruik de uitgebreide versie van Safe Browsing met Brave op je telefoon</translation>
@@ -246,15 +259,16 @@ Sommige functies zijn wellicht niet beschikbaar en wijzigingen in voorkeuren wor
 <translation id="7624624622436403494">QR-code om de Brave-browser te downloaden op mobiele apparaten</translation>
 <translation id="8478154085901340543">Herinnering: de beste beveiligingsfuncties van Brave in je broekzak</translation>
 <translation id="8981774130895723211">Als je je scherm wilt delen, sta je schermopname voor Brave toe in Systeeminstellingen.</translation>
-<translation id="2981961446160697133">Geoptimaliseerde beveiliging zet JavaScript-optimalisatie uit voor sites die Brave niet herkent</translation>
 <translation id="3597003331831379823">Kan configuratie met rechten op hoger niveau niet uitvoeren. <ph name="METAINSTALLER_ERROR"/></translation>
 <translation id="4167284810587724062">Inloggen bij Brave</translation>
+<translation id="36205707939705218"><ph name="USER_NAME"/>, <ph name="EMAIL"/>. Lidmaatschap.</translation>
 <translation id="3066805437003400520">De browsegegevens van deze persoon worden verwijderd van dit apparaat. Als je de gegevens wilt herstellen, log je in bij Brave als <ph name="USER_EMAIL"/>.</translation>
 <translation id="3667616615096815454">Kan niet installeren. De app is niet bekend bij de server.</translation>
 <translation id="1128485277465085828">Gebruik je <ph name="BEGIN_LINK"/>eigen wachtwoordzin<ph name="END_LINK"/> om alle Brave-gegevens in je Brave-account te versleutelen. Betaalmethoden en adressen van Brave Pay worden niet versleuteld. De browsegeschiedenis in Brave wordt niet gesynchroniseerd.</translation>
 <translation id="1807774211756215222">Link openen op een nieuw Brave-&amp;tabblad</translation>
 <translation id="387105482057676379">Koppel Brave en andere Brave-services voor personalisatie en andere doeleinden</translation>
 <translation id="3729187154190517324">Verfijn je zoekopdracht door meerdere tabbladen, bestanden en tools toe te voegen met de knop Tabblad en meer toevoegen.</translation>
+<translation id="3751920144677881410">Via de knop Zoeken in zijvenster op de werkbalk kun je Zoeken in het zijvenster opnieuw openen om vragen te stellen terwijl je browst</translation>
 <translation id="3867175562099983425">Brave-profielen beheren</translation>
 <translation id="308146532933302843">Meer informatie over waarom Brave bepaalde downloads blokkeert</translation>
 <translation id="2189149060536531804">Brave laat het je weten als je iets moet controleren</translation>
@@ -266,11 +280,13 @@ Sommige functies zijn wellicht niet beschikbaar en wijzigingen in voorkeuren wor
           **Vragen voorstellen:** Genereer een lijst met 3 tot 5 prikkelende vragen die een gebruiker kan stellen om het screenshot beter te begrijpen. Deze vragen moeten minstens één vraag bevatten die specifiek over een visueel object, het ontwerp of de plaatsing ervan gaat.</translation>
 <translation id="6899774208752247219"><ph name="PAGE_TITLE"/> - Brave Origin</translation>
 <translation id="2715414892112164725">Log in bij Brave om onder andere je bookmarks op al je apparaten te gebruiken</translation>
+<translation id="6824107100463167457">{COUNT,plural, =1{Je beheerder vraagt je Brave opnieuw te starten om deze update uit te voeren. Je geïsoleerde venster wordt niet opnieuw geopend.}other{Je beheerder vraagt je Brave opnieuw te starten om deze update uit te voeren. Je # geïsoleerde vensters worden niet opnieuw geopend.}}</translation>
 <translation id="3885770153807205175">Taalkiezer</translation>
 <translation id="6315734375101223238">Pas Brave aan en beheer de instellingen. Je aandacht is vereist. Klik voor meer informatie.</translation>
 <translation id="7130675370997202556">Klik op je naam om Brave te openen en begin met surfen.</translation>
 <translation id="3892148308691398805">Tekst kopiëren</translation>
 <translation id="4920958997042285125"><ph name="EXISTING_USER"/> is al ingelogd bij dit Brave-profiel. Als je je browsegegevens gescheiden wilt houden, kan Brave een eigen profiel voor je maken.</translation>
+<translation id="3909954316701345612">Nieuw icoon, dezelfde sneltoets: klik om vragen te stellen terwijl je browst met het Zoeken-deelvenster.</translation>
 <translation id="3941890832296813527">Installatiefout: De bestandsnaam van het installatieprogramma is ongeldig of wordt niet ondersteund.</translation>
 <translation id="8090497651549769448">Brave probeert wachtwoorden te kopiëren. Geef je Windows-wachtwoord op om dit toe te staan.</translation>
 <translation id="794644331787250140">Log in bij Brave om onder andere je opgeslagen informatie op al je apparaten te gebruiken</translation>
@@ -281,7 +297,7 @@ Sommige functies zijn wellicht niet beschikbaar en wijzigingen in voorkeuren wor
 <translation id="1486377520191913768">Als je in de adresbalk of het zoekvak typt, stuurt Brave wat je typt naar de zoek-, AI- en agenttools van je organisatie om suggesties te krijgen.</translation>
 <translation id="1311808042904310985">Over &amp;Brave for Testing</translation>
 <translation id="1152920704813762236">Over Brave OS</translation>
-<translation id="8282895427217902177">Als je een site bezoekt, stuurt Brave een geobfusceerd gedeelte van de URL naar <ph name="BEGIN_LINK"/>Google Safe Browsing<ph name="END_LINK"/> via een privacyserver die je IP-adres verbergt. Doet een site iets verdachts, dan worden ook volledige URL's en delen van de paginacontent verstuurd.</translation>
+<translation id="399788104667917863">Vastzetten op werkbalk</translation>
 <translation id="4016217212818346953">Blijf beschermd met Wachtwoordmanager</translation>
 <translation id="3703994572283698466">Brave OS wordt mogelijk gemaakt door aanvullende <ph name="BEGIN_LINK_CROS_OSS"/>opensource-software<ph name="END_LINK_CROS_OSS"/>, net als de <ph name="BEGIN_LINK_LINUX_OSS"/>Linux-ontwikkelomgeving<ph name="END_LINK_LINUX_OSS"/>.</translation>
 <translation id="4022972681110646219">Scherm vertalen</translation>
@@ -290,11 +306,13 @@ Sommige functies zijn wellicht niet beschikbaar en wijzigingen in voorkeuren wor
 <translation id="6056473803837713617">Help Brave beter te maken door de <ph name="BEGIN_LINK"/>huidige instellingen<ph name="END_LINK"/> te melden</translation>
 <translation id="4050175100176540509">Er zijn belangrijke beveiligingsverbeteringen en nieuwe functies beschikbaar in de nieuwste versie.</translation>
 <translation id="4055805654398742145">W&amp;achtwoordmanager</translation>
+<translation id="4062925381179797083">De knop Zoeken-deelvenster op de werkbalk heeft een nieuw icoon. Klik erop om vragen te stellen terwijl je browst met het Zoeken-deelvenster.</translation>
 <translation id="6217792792122501564">{COUNT,plural, =1{Je organisatie sluit Brave automatisch als deze 1 minuut niet wordt gebruikt. Browsegegevens worden verwijderd. Dit kunnen onder andere de geschiedenis, gegevens voor automatisch invullen en downloads zijn.}other{Je organisatie sluit Brave automatisch als deze # minuten niet wordt gebruikt. Browsegegevens worden verwijderd. Dit kunnen onder andere de geschiedenis, gegevens voor automatisch invullen en downloads zijn.}}</translation>
 <translation id="5794951150713244901">Naar de pagina Over Brave</translation>
 <translation id="10925962326134232">Pas Brave aan om je browser een nieuwe look te geven</translation>
 <translation id="6596295505984504022">Brave &amp;personaliseren</translation>
 <translation id="4148957013307229264">Installeren...</translation>
+<translation id="5632953719793114085">Brave updaten om beveiligd te blijven</translation>
 <translation id="5011704081781303429"><ph name="PAGE_TITLE"/> - Inloggen bij netwerk - Brave Origin</translation>
 <translation id="305023898453185745"><ph name="EXISTING_USER"/> is al ingelogd. Als je je browsegegevens gescheiden wilt houden, log je in Brave in op je eigen profiel bij als <ph name="USER_EMAIL_ADDRESS"/>. Je kunt ook onder andere je leeslijst op al je apparaten gebruiken.</translation>
 <translation id="2871190378186459992">Ontdek fantastische apps, games, extensies en thema's voor Brave.</translation>
@@ -303,9 +321,11 @@ Sommige functies zijn wellicht niet beschikbaar en wijzigingen in voorkeuren wor
 <translation id="4222932583846282852">Annuleren…</translation>
 <translation id="4224210481850767180">De installatie is geannuleerd.</translation>
 <translation id="1853997773668795891">Wil je je Brave-gegevens aan dit account koppelen?</translation>
+<translation id="4250620086255466556">Zoekvenster</translation>
 <translation id="4732930052828648898">Geeft je waarschuwingen over gevaarlijke sites, zelfs sites die Brave niet eerder kende, door meer gegevens van sites te analyseren dan de standaardbeveiliging. Je kunt ervoor kiezen om waarschuwingen voor Brave over te slaan.</translation>
 <translation id="2201661640076600072">Uitloggen bij Brave</translation>
 <translation id="3262506503470845422">Hulp bij Brave</translation>
+<translation id="4275788652681621337">Zijvenster sluiten</translation>
 <translation id="4281844954008187215">Servicevoorwaarden</translation>
 <translation id="7691786510374174420">De installatie is mislukt wegens een onbekende fout. Als Brave momenteel actief is, moet je Brave sluiten en het opnieuw proberen.</translation>
 <translation id="6368144843345980623">Wachtwoorden exporteren uit Brave</translation>
@@ -337,6 +357,7 @@ Sommige functies zijn wellicht niet beschikbaar en wijzigingen in voorkeuren wor
 <translation id="4594305310729380060">Naar Wachtwoordmanager op dit apparaat</translation>
 <translation id="7776200949522126045">Brave Origin-apps</translation>
 <translation id="4598116752460667024">Zoek naar een proces in de lijst.</translation>
+<translation id="4602691126289526388">Stel makkelijk vragen terwijl je browst met Zoeken</translation>
 <translation id="4970880042055371251">Brave OS-versie</translation>
 <translation id="2182657378556811785">Updaten bijna voltooid. Start Brave opnieuw op om de update te voltooien.</translation>
 <translation id="6311668361877328515">Versnelt sites met de V8-engine van Brave, maar maakt Brave iets minder goed bestand tegen aanvallen</translation>
@@ -356,6 +377,7 @@ Sommige functies zijn wellicht niet beschikbaar en wijzigingen in voorkeuren wor
 <translation id="844451748565342664">Als Gemini in Brave open is, blijft het zijvenster open als je nieuwe tabbladen maakt</translation>
 <translation id="215320507915280336">Hiervoor wordt dezelfde spellingcontrole gebruikt als voor Brave Zoeken. Tekst die je in de browser typt, wordt naar Brave gestuurd. Je kunt dit altijd wijzigen in de instellingen.</translation>
 <translation id="2899369907387169108">Brave gebruiken zonder account</translation>
+<translation id="4839733921943823254">Snelkoppeling vastzetten</translation>
 <translation id="1833893255023048385">Inkomende regel zodat Brave Origin mDNS-verkeer toestaat.</translation>
 <translation id="711601904575862069">Opnieuw starten om &amp;Brave te updaten</translation>
 <translation id="4918086044614829423">Accepteren</translation>
@@ -370,6 +392,7 @@ Sommige functies zijn wellicht niet beschikbaar en wijzigingen in voorkeuren wor
 <translation id="504699503110800016">Open het overloopmenu</translation>
 <translation id="4877750182157975795">Krijg toegang tot al je Brave-favorieten met Brave op je <ph name="DEVICE_TYPE"/></translation>
 <translation id="1204184037023366446">Brave heeft rechten nodig om je handen te volgen</translation>
+<translation id="4701039087188216885">Je kunt overschakelen naar de Gemini-assistent die oorspronkelijk aan je Brave-account was gekoppeld en niet wordt beheerd door <ph name="DOMAIN"/>. Antwoorden worden niet meer gebaseerd op bestanden of services die worden beheerd door <ph name="DOMAIN"/> en je gespreksgeschiedenis wordt niet overgezet. De assistent is misschien niet geschikt voor gebruik op het werk. Als je wilt overschakelen, moet je Brave herstarten.</translation>
 <translation id="5406591571925937375">Je bent hier niet recent geweest. Brave heeft <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/> en <ph name="PERMISSION_3"/> verwijderd.</translation>
 <translation id="3576895950897485019">Inloggen bij Brave</translation>
 <translation id="5174969993834422967">Meestal blokkeer je meldingen. Klik op het meldingsicoon in de rechterhoek van de locatiebalk om toe te staan dat deze site meldingen stuurt.</translation>
@@ -378,9 +401,11 @@ Sommige functies zijn wellicht niet beschikbaar en wijzigingen in voorkeuren wor
 <translation id="758175943316138760">Ga verder waar je gebleven was met Brave op iOS.</translation>
 <translation id="6234515504547364178">Uitloggen bij Brave</translation>
 <translation id="5234764350956374838">Sluiten</translation>
+<translation id="6447244728789517423">Je kunt Zoeken in Brave opnieuw openen om vragen te stellen terwijl je browst</translation>
+<translation id="5251599664870628153">De knop Zoeken in zijvenster op de werkbalk heeft een nieuw icoon. Klik erop om vragen te stellen terwijl je browst met Zoeken in het zijvenster.</translation>
+<translation id="5254294706894496832">Je kunt het Zoeken-deelvenster vastzetten om vragen te stellen terwijl je browst</translation>
 <translation id="7690383309583926074">Download de Brave-app om onderweg wachtwoorden op te slaan</translation>
 <translation id="8586264863973514035">Als je de wijzigingen wilt toepassen, start je Brave opnieuw</translation>
-<translation id="8127050479140582768">Als je dit tabblad naar een ander apparaat wilt sturen, log je op beide apparaten in bij Brave</translation>
 <translation id="5286907366254680517">Herkend</translation>
 <translation id="7264453786974905915">De Brave-app downloaden</translation>
 <translation id="7230006500876504868">Zoeken met Brave</translation>
@@ -412,6 +437,7 @@ Sommige functies zijn wellicht niet beschikbaar en wijzigingen in voorkeuren wor
 <translation id="5524890928877629608">linkerbovenhoek van zoekgebied: links <ph name="LEFT"/>%, boven <ph name="TOP"/>%</translation>
 <translation id="232381795826373334">Pdf's openen in Brave</translation>
 <translation id="5536164441519929134">Stel vragen<ph name="LINE_BREAK"/>over dit tabblad</translation>
+<translation id="1560453867484809413">Zoeken in Brave vastgezet op werkbalk.</translation>
 <translation id="3940190010522469883">Om veiligheidsredenen zet Brave JavaScript-optimalisatie uit als je een site voor het eerst bezoekt.
 
 Als deze pagina niet werkt zoals verwacht, kun je optimalisatie toestaan.</translation>
@@ -419,15 +445,19 @@ Als deze pagina niet werkt zoals verwacht, kun je optimalisatie toestaan.</trans
 <translation id="2938507901464407819"><ph name="EXISTING_USER"/> is al ingelogd. Als je je browsegegevens gescheiden wilt houden, log je in Brave in op je eigen profiel bij als <ph name="USER_EMAIL_ADDRESS"/>. Je krijgt ook onder andere je opgeslagen informatie van <ph name="DEVICE"/>.</translation>
 <translation id="5579324208890605088">Opstartfout: voer het installatieprogramma uit als normale gebruiker, niet als beheerder.</translation>
 <translation id="3588973534877826647">Brave standaard gebruiken en vastzetten</translation>
+<translation id="3206111743734217439">{COUNT,plural, =1{Je beheerder vereist dat je Brave opnieuw start om een update uit te voeren. Je geïsoleerde venster wordt niet opnieuw geopend.}other{Je beheerder vereist dat je Brave opnieuw start om een update uit te voeren. Je # geïsoleerde vensters worden niet opnieuw geopend.}}</translation>
 <translation id="5596627076506792578">Meer opties</translation>
 <translation id="5605834417512968703">Selecteer iets om te zoeken met Zoeken met afbeelding of druk op Escape om Zoeken met afbeelding te sluiten</translation>
+<translation id="1358293207214046774">Er staat een <ph name="IMPORTANT_UPDATE"/> klaar. Je kunt nu opnieuw opstarten of instellen dat de update voor Brave wordt doorgevoerd als je scherm <ph name="IDLE_DURATION"/> aanstaat en niet wordt gebruikt.</translation>
 <translation id="5618818588972826921">Selecteer tekst of een afbeelding om te zoeken met Zoeken met afbeelding of druk op Escape om Zoeken met afbeelding te sluiten</translation>
 <translation id="1026406809507858026">{0,plural, =0{Er is een Brave-update beschikbaar}=1{Er is een Brave-update beschikbaar}other{Er is al # dagen een Brave-update beschikbaar}}</translation>
 <translation id="1023472437588692618">Sitegegevens altijd verwijderen van je apparaat als je Brave sluit</translation>
 <translation id="5646769069113654257">Brave nu opnieuw opstarten</translation>
+<translation id="5136537496897792028">Als je toekomstige Brave-updates wilt krijgen, heb je Windows 10 versie 1809 of hoger nodig. Deze computer gebruikt een oudere versie van Windows 10.</translation>
 <translation id="3117204675033805491">Brave LLC</translation>
 <translation id="2335583906071111058">Brave bekijken in deze taal</translation>
 <translation id="569897634095159764">Kan geen verbinding maken met internet. Proxyserver vereist verificatie.</translation>
+<translation id="5762954990778294910">Via de knop Zoeken-deelvenster op de werkbalk kun je het Zoeken-deelvenster opnieuw openen om vragen te stellen terwijl je browst</translation>
 <translation id="1834213228893578875">Brave maakt geheugen van inactieve tabbladen vrij. Zo krijgen actieve tabbladen en andere apps meer computerbronnen en blijft Brave snel. Je inactieve tabbladen worden automatisch weer actief als je ernaar terugkeert. <ph name="BEGIN_LINK"/>Meer informatie over Geheugenbesparing<ph name="END_LINK"/></translation>
 <translation id="899523323751802352">Als je je wachtwoordzin bent vergeten of deze instelling wilt wijzigen, moet je de Brave-gegevens in je account <ph name="SETTINGS_LINK"/></translation>
 <translation id="82926023981336111">Pas Brave aan en beheer de instellingen. Stel Brave in als je standaardbrowser.</translation>
@@ -436,23 +466,26 @@ Als deze pagina niet werkt zoals verwacht, kun je optimalisatie toestaan.</trans
 <translation id="95980832839683236">Versnelt sites met de V8-engine van Brave, maar maakt Brave iets minder goed bestand tegen aanvallen. Deze instelling staat uit.</translation>
 <translation id="1224606669200461217">Update Brave om Brave-gegevens te gebruiken en op te slaan in je Brave-account</translation>
 <translation id="5824893331272123205">Kan dit deelvenster niet laden. Probeer het opnieuw.</translation>
+<translation id="696904231778323756">Zoeken in Brave openen</translation>
+<translation id="5840880340010374616">Zoekvenster sluiten</translation>
 <translation id="4467664627714200493">Welkom bij Brave Origin</translation>
-<translation id="4026807082142463673">Zet extra functies aan om de beste beveiliging van Brave te bieden</translation>
+<translation id="5862977913729030139">AI-modus voor zoeken</translation>
 <translation id="5871205389137001634">Klik om Zoeken met afbeelding te sluiten</translation>
 <translation id="8054200348483755053">Brave heeft vastgesteld dat deze items malware bevatten:</translation>
 <translation id="3955583201925082436">Brave checkt regelmatig of je browser de veiligste instellingen heeft. We laten het je weten als je iets moet controleren.</translation>
 <translation id="5895138241574237353">Opnieuw starten</translation>
 <translation id="5095041423280144434">Gemini Enterprise in Brave</translation>
+<translation id="240347841419137708">Voor functies zoals scamdetectie kan Brave AI-modellen gebruiken die rechtstreeks op je apparaat worden uitgevoerd. Als dit uitstaat, werken deze functies misschien niet. <ph name="BEGIN_LINK"/>Meer informatie over AI op het apparaat<ph name="END_LINK"/></translation>
 <translation id="5903106910045431592"><ph name="PAGE_TITLE"/> - Inloggen bij netwerk</translation>
 <translation id="5924017743176219022">Verbinding maken met internet...</translation>
 <translation id="5941711191222866238">Minimaliseren</translation>
 <translation id="5768962901674164501">Log in bij Brave om onder andere deze bookmark te gebruiken op al je apparaten</translation>
 <translation id="5101892358689285100">Brave personaliseren</translation>
 <translation id="5960071705175224773">Je instellingen zijn gewijzigd door een onbekende app</translation>
-<translation id="5977420883993828287">Vastgezet. Gebruik Contextuele taken opnieuw via de werkbalk</translation>
 <translation id="4357808717322635817">{COUNT,plural, =1{Je organisatie sluit Brave automatisch als deze 1 minuut niet wordt gebruikt.}other{Je organisatie sluit Brave automatisch als deze # minuten niet wordt gebruikt.}}</translation>
 <translation id="3598551856834560515">Brave updaten om de synchronisatie te starten</translation>
 <translation id="5990360079535151574">Via de knop Contextuele taken op de werkbalk kun je Contextuele taken opnieuw openen om vragen te stellen terwijl je browst</translation>
+<translation id="5996342273201332056">Je kunt het zijvenster met Zoeken vastzetten om vragen te stellen terwijl je browst</translation>
 <translation id="6003112304606738118">Downloaden... Nog <ph name="HOURS"/> uur</translation>
 <translation id="6009821354356307391">Stel een vervolgvraag</translation>
 <translation id="6040143037577758943">Sluiten</translation>
@@ -461,9 +494,12 @@ Als deze pagina niet werkt zoals verwacht, kun je optimalisatie toestaan.</trans
 <translation id="9071554113102421877">&amp;Openen in Brave</translation>
 <translation id="6069027071882229820">Kopiëren als afbeelding</translation>
 <translation id="7861579472672677409"><ph name="EXTENSION_NAME"/> is toegevoegd aan Brave</translation>
+<translation id="3284622809990846330">Via de knop Zoeken in Brave op de werkbalk kun je Zoeken opnieuw openen in Brave om vragen te stellen terwijl je browst</translation>
+<translation id="6090632163254655665">Zoeken-zijvenster opnieuw openen</translation>
 <translation id="5849446944780602366">Brave aanpassen en beheren. Update is beschikbaar</translation>
 <translation id="5711722515923392428">Aan • Brave kan niet verifiëren waar deze extensie vandaan komt</translation>
 <translation id="6355366566986893068">Je account in Brave</translation>
+<translation id="6114975763361458436">Zoeken in zijvenster sluiten</translation>
 <translation id="7433698744896946664">Toestaan dat de extensie toegangsverzoeken toont op de Brave-werkbalk</translation>
 <translation id="4168372721886011198"><ph name="FILE_NAME"/> is gevaarlijk en is daarom door Brave geblokkeerd.</translation>
 <translation id="991182453936521413">Brave wordt zo meteen gesloten en de gegevens worden verwijderd</translation>
@@ -472,11 +508,14 @@ Als deze pagina niet werkt zoals verwacht, kun je optimalisatie toestaan.</trans
 <translation id="6165508094623778733">Meer informatie</translation>
 <translation id="5739368447874065758">De Brave-gegevens in je account wissen</translation>
 <translation id="6685697979743742605">Dit bestand kan gevaarlijk zijn<ph name="LINE_BREAK"/>Brave kan deze download voor je checken als je het wachtwoord verstrekt. Informatie over het bestand wordt naar Google Safe Browsing gestuurd, maar de content en het wachtwoord van het bestand blijven op je apparaat staan.</translation>
+<translation id="644418935605751729">Zoeken in Brave</translation>
 <translation id="6182736845697986886">De installatie is mislukt vanwege een interne fout met de updateserver.</translation>
 <translation id="4368341489795135329">Zorg dat je bent ingelogd bij Brave op je <ph name="TARGET_DEVICE_NAME"/> en probeer opnieuw te sturen.</translation>
 <translation id="3044046743226566469">Zoek en stel vragen vanaf elke locatie, zelfs als Brave is geminimaliseerd. Hiermee kan Brave op de achtergrond worden uitgevoerd.</translation>
+<translation id="6210269448287455102">Zoeken in zijvenster opnieuw openen</translation>
 <translation id="8320964054148936490">Deze computer beschikt al over een recentere versie van Brave. Als de software niet werkt, moet je Brave verwijderen en het opnieuw proberen.</translation>
 <translation id="3574823187131579180">{0,plural, =0{Brave wordt nu opnieuw gestart}=1{Brave wordt over één seconde opnieuw gestart}other{Brave wordt over # seconden opnieuw gestart}}</translation>
+<translation id="3425252093212812635">Brave krijgt een update als je scherm niet wordt gebruikt</translation>
 <translation id="5980269616827212166">Brave heeft toegang tot de opslag nodig om bestanden te downloaden</translation>
 <translation id="7651600795135059130">Checkt URL's aan de hand van een lijst met onveilige sites die is opgeslagen in Brave</translation>
 <translation id="5019879183386042809">Brave als standaardbrowser instellen</translation>
@@ -502,7 +541,9 @@ Als deze pagina niet werkt zoals verwacht, kun je optimalisatie toestaan.</trans
 <translation id="5880764554173582719">Brave Origin is een webbrowser die webpagina's en applicaties bliksemsnel uitvoert. Brave Origin is snel, stabiel en eenvoudig in gebruik. Surf veiliger op internet met de in Brave Origin ingebouwde beveiliging tegen malware en phishing.</translation>
 <translation id="4091049150278654573">Laat verifiëren dat jij het bent om Brave-gegevens altijd te kunnen gebruiken en opslaan in je Brave-account</translation>
 <translation id="2532326772258858491">Brave werkt sneller en functies die JavaScript gebruiken, zouden naar behoren moeten werken</translation>
+<translation id="6434631832954028336">Zoekvenster opnieuw openen</translation>
 <translation id="6436260184216827876">Zoeken met afbeelding is niet beschikbaar. Probeer het later opnieuw.</translation>
+<translation id="9035655917336817352">Nieuw icoon, dezelfde sneltoets: klik om vragen te stellen terwijl je browst met Zoeken in Brave.</translation>
 <translation id="2139300032719313227">Brave OS opnieuw opstarten</translation>
 <translation id="638302211119176182">Brave laadt vooraf nog meer pagina's die je waarschijnlijk gaat bezoeken, zodat de pagina's sneller laden als je ze bezoekt.</translation>
 <translation id="7167975344637731051">Download Brave op je telefoon om prijzen te volgen en meldingen te krijgen als de prijs daalt op een site</translation>
@@ -514,6 +555,7 @@ Als deze pagina niet werkt zoals verwacht, kun je optimalisatie toestaan.</trans
 <translation id="648319183876919572">De uitgebreide versie van Safe Browsing doet meer om je te beschermen tegen gevaarlijke websites en downloads</translation>
 <translation id="5590013613412457132">Brave verwijderen</translation>
 <translation id="7185585387858242335">Snelkoppelingen worden geopend in Brave</translation>
+<translation id="6534946732446042463">Je kunt het zijvenster met Zoeken opnieuw openen om vragen te stellen terwijl je browst</translation>
 <translation id="3617744907966785605">Je organisatie sluit Brave als deze <ph name="TIMEOUT_DURATION"/> niet wordt gebruikt. Browsegegevens zijn verwijderd. Dit kunnen onder andere de geschiedenis, gegevens voor automatisch invullen en downloads zijn.</translation>
 <translation id="8646609321956191980">Elk profiel heeft eigen Brave-informatie, zoals bookmarks, geschiedenis en wachtwoorden</translation>
 <translation id="6556755379298048869">Zoeken met een sneltoets.</translation>
@@ -541,10 +583,13 @@ Sommige functies zijn mogelijk niet beschikbaar. Geef een andere profieldirector
 <translation id="1505112054322049777">Als je personalisatie en andere functies wilt krijgen, neem je Brave op in Web- en app-activiteit en gekoppelde Brave-services</translation>
 <translation id="6666624454809779082">Brave is al geïnstalleerd voor alle gebruikers op je computer.</translation>
 <translation id="5848830584656405219">Log in bij Brave om onder andere je bookmarks op al je apparaten te gebruiken Deze bookmark wordt opgeslagen in je Brave-account nadat je bent ingelogd.</translation>
+<translation id="674891594898436429">Actieve zoekopdracht in dit tabblad sluiten</translation>
 <translation id="4020203987234748583">Versnelt sites met de V8-engine van Brave, maar maakt Brave iets minder goed bestand tegen aanvallen. Deze instelling staat aan.</translation>
 <translation id="3848421741245997269">{count,plural, =1{Sommige van je Brave-gegevens zijn nog niet opgeslagen in je Brave-account. Wacht een paar minuten voordat je uitlogt. Als je nu uitlogt, worden deze gegevens (1 item) verwijderd.}other{Sommige van je Brave-gegevens zijn nog niet opgeslagen in je Brave-account. Wacht een paar minuten voordat je uitlogt. Als je nu uitlogt, worden deze gegevens ({count} items) verwijderd.}}</translation>
 <translation id="3136039682492230890">Brave raadt aan dit bestand te scannen omdat het misschien gevaarlijk is.</translation>
 <translation id="1547295885616600893">Brave OS wordt mogelijk gemaakt door aanvullende <ph name="BEGIN_LINK_CROS_OSS"/>opensource-software<ph name="END_LINK_CROS_OSS"/>.</translation>
+<translation id="6804256634866838775">Actieve zoekopdracht sluiten</translation>
+<translation id="6818170431027022139"><ph name="USER_NAME_OR_EMAIL"/>. Lidmaatschap.</translation>
 <translation id="6831043979455480757">Vertalen</translation>
 <translation id="8211837073776713955">Brave laat het je weten als je wachtwoorden mogelijk niet veilig meer zijn</translation>
 <translation id="684888714667046800">Kan geen verbinding maken met internet. Als je een firewall gebruikt, zorg je dat <ph name="PRODUCT_EXE_NAME"/> op de toelatingslijst staat.</translation>
@@ -569,6 +614,7 @@ Sommige functies zijn mogelijk niet beschikbaar. Geef een andere profieldirector
             • Brave-snelkoppelingen worden gereset
             <ph name="LINE_BREAKS"/>
             Dit heeft geen gevolgen voor bookmarks, geschiedenis en opgeslagen wachtwoorden.</translation>
+<translation id="6930607614725241390">Zoeken in zijvenster</translation>
 <translation id="5529781826378237601">Je hebt de limiet van Brave van <ph name="BOOKMARK_LIMIT"/> bookmarks bereikt. Sommige van je bookmarks zijn daarom nog niet opgeslagen in je Brave-account.
 
 Je kunt pas nieuwe bookmarks opslaan in je account als je er een paar hebt verwijderd. Als je nu uitlogt, worden niet-opgeslagen bookmarks verwijderd.</translation>
@@ -577,8 +623,10 @@ Je kunt pas nieuwe bookmarks opslaan in je account als je er een paar hebt verwi
 <translation id="6643520655691573653">Voer je wachtwoordzin in om Brave-gegevens in je account <ph name="ACCOUNT_EMAIL"/> te gebruiken en op te slaan</translation>
 <translation id="7011190694940573312">De installatie is mislukt omdat deze versie van het besturingssysteem niet wordt ondersteund.</translation>
 <translation id="7024536598735240744">Fout bij uitpakken: <ph name="UNPACK_ERROR"/>.</translation>
+<translation id="7752947075250444128">{COUNT,plural, =1{Voor Geavanceerde beveiliging moet je Brave herstarten om een update toe te passen. Je geïsoleerde venster wordt niet opnieuw geopend.}other{Voor Geavanceerde beveiliging moet je Brave herstarten om een update toe te passen. Je # geïsoleerde vensters worden niet opnieuw geopend.}}</translation>
 <translation id="280382502853897110">Brave personaliseren</translation>
 <translation id="7047386856539490735">Zijn deze resultaten nuttig?</translation>
+<translation id="7056949952597412593">Via de knop Zoeken in zijvenster op de werkbalk kun je Zoeken opnieuw openen in het zijvenster om vragen te stellen terwijl je browst</translation>
 <translation id="1705567146636171298">Brave updaten</translation>
 <translation id="5499063270485366718">Als een afbeelding geen nuttige beschrijving bevat, probeert Brave je er een te geven. Afbeeldingen worden naar Brave verzonden om beschrijvingen te maken.</translation>
 <translation id="1196733835766994012">Profiteer van de kracht van AI door de Brave-app te gebruiken op je <ph name="DEVICE_TYPE"/></translation>
@@ -592,6 +640,7 @@ Je kunt pas nieuwe bookmarks opslaan in je account als je er een paar hebt verwi
 <translation id="5020151688261063547">Stel een vraag met Gemini in Brave, zonder je tabblad te verlaten</translation>
 <translation id="3625983487600668413">Houd Brave in je Dock om er op elk moment snel toegang toe te hebben</translation>
 <translation id="5755581833598928580">Brave gebruiken als je op links in berichten, documenten en andere apps klikt</translation>
+<translation id="2503604114553969437">Brave Zoeken in Brave</translation>
 <translation id="7216228761061470870">Als je Zoeken met afbeelding gebruikt, worden de paginatitel, URL en content, waaronder pdf's, naar de server gestuurd</translation>
 <translation id="5516268345616100622">Taakbeheer - Brave</translation>
 <translation id="4366259698872849085">Stel vragen over content buiten Brave, zoals andere apps of bestanden</translation>
@@ -629,10 +678,14 @@ Brave kan je instellingen niet herstellen.</translation>
 <translation id="2619516027171717873">Kan niet dezelfde Brave-versie installeren, omdat deze versie nu actief is. Sluit Brave en probeer het opnieuw.</translation>
 <translation id="6607863494375614497">Herinnering: het beste van Brave in je broekzak</translation>
 <translation id="5337027666828618338">Sites werken waarschijnlijk zoals verwacht. Je wordt uitgelogd van de meeste sites als je alle Brave-vensters sluit, behalve van je Brave-account als je bent ingelogd bij Brave.</translation>
+<translation id="7527373353833064142">Je kunt het Zoeken-deelvenster opnieuw openen om vragen te stellen terwijl je browst</translation>
 <translation id="3186363903915641692">{0,plural, =1{Brave wordt over één minuut opnieuw gestart}other{Brave wordt over # minuten opnieuw gestart}}</translation>
 <translation id="552342471964912391">Ter bescherming van je gegevens kun je Brave de rechten laten verwijderen voor sites die je niet recent hebt bezocht.</translation>
+<translation id="8534284064495617696">Zoeken in Brave opnieuw openen</translation>
 <translation id="3826701455067637694">Start Brave automatisch om meteen te browsen.</translation>
 <translation id="7583399374488819119"><ph name="COMPANY_NAME"/>-installatieprogramma</translation>
+<translation id="7583487342282700781">Nieuw icoon, dezelfde sneltoets: klik om vragen te stellen terwijl je browst met Zoeken in het zijvenster.</translation>
+<translation id="7603292664535326725">Gelukt. Je kunt nu makkelijk vragen stellen terwijl je browst met het Zoeken-zijvenster</translation>
 <translation id="3293668930608086049">Brave gebruikt je camera en microfoon.</translation>
 <translation id="2827121003398607864">Brave is nu nog beter</translation>
 <translation id="3071313329776323836">Er zijn nu meer functies beschikbaar voor je in Brave</translation>
@@ -665,14 +718,18 @@ Brave kan je instellingen niet herstellen.</translation>
 <translation id="5545136190679883344">Als je je wachtwoordzin bent vergeten of deze instelling wilt wijzigen, <ph name="BEGIN_LINK"/>verwijder je de Brave-gegevens in je account<ph name="END_LINK"/>.</translation>
 <translation id="9044562649276955255">Gemini snel openen in Brave wanneer je het nodig hebt</translation>
 <translation id="5687542525349822727">Brave instellen als je standaardbrowser</translation>
+<translation id="789179266956577884">Zijvenster voor zoeken</translation>
 <translation id="6396151137840491551">Brave upgradet niet-beveiligde verbindingen automatisch naar HTTPS als dat mogelijk is</translation>
 <translation id="2925193881330501265">Je bent ingelogd bij Brave als <ph name="USER_EMAIL_ADDRESS"/>. Gebruik hetzelfde account om opnieuw in te loggen.</translation>
 <translation id="3744141798014187630"><ph name="EXISTING_USER"/> is al ingelogd. Als je je browsegegevens gescheiden wilt houden, log je in Brave in op je eigen profiel bij als <ph name="USER_EMAIL_ADDRESS"/>. Je kunt ook onder andere je bookmarks op al je apparaten gebruiken.</translation>
+<translation id="7947655529129620297">Je kunt Zoeken vastzetten in het zijvenster om vragen te stellen terwijl je browst</translation>
 <translation id="6915252145142862992">Dit is een tweede installatie van Brave en kan niet als standaardbrowser worden ingesteld.</translation>
 <translation id="7766756101194440006">Krijg het beste van Brave met de Brave-app op je <ph name="DEVICE_TYPE"/></translation>
 <translation id="8004582292198964060">Browser</translation>
+<translation id="8008233848513969696">Zijvenster van Zoeken sluiten</translation>
 <translation id="8010081455002666927">Automatisch herkennen</translation>
 <translation id="7685904775439037072">Zodra Brave toegang heeft, kunnen websites je om toegang vragen.</translation>
+<translation id="8014387184082426885">Gelukt. Je kunt nu makkelijk vragen stellen terwijl je browst met het Zoeken-deelvenster</translation>
 <translation id="3230755314472063687">Zet Brave vast op je taakbalk om er op elk moment snel toegang toe te hebben</translation>
 <translation id="80471789339884597">Bedankt voor het installeren. Je moet alle browsers opnieuw opstarten voordat je <ph name="BUNDLE_NAME"/> kunt gebruiken.</translation>
 <translation id="8054112667659782652">Snelkoppeling voor Zoeken met afbeelding altijd tonen</translation>
@@ -688,6 +745,7 @@ Brave kan je instellingen niet herstellen.</translation>
 <translation id="4449306641116952869">Brave personaliseren</translation>
 <translation id="5334309298019785904">Brave OS kan je gegevens niet synchroniseren, omdat synchronisatie niet beschikbaar is voor je domein.</translation>
 <translation id="813913629614996137">Starten...</translation>
+<translation id="7261206269142629538">Je kunt Zoeken vastzetten in Brave om vragen te stellen terwijl je browst</translation>
 <translation id="5775051495647233404">Open Gemini in Brave met een sneltoets.</translation>
 <translation id="1081849497974110565">Aanvullende Servicevoorwaarden van Brave</translation>
 <translation id="9067428552314418522">Dit bestand is gevaarlijk en is daarom door Brave geblokkeerd.</translation>
@@ -714,6 +772,7 @@ Brave kan je instellingen niet herstellen.</translation>
 <translation id="2569754604093464025">Als je toekomstige Brave-updates wilt krijgen, heb je Windows 10 of hoger nodig. Deze computer gebruikt Windows 8.</translation>
 <translation id="8362914115861174987">Vertalen naar het</translation>
 <translation id="8367705492654390392">Vraag iets</translation>
+<translation id="8121009781989288430">Copyright © <ph name="YEAR"/> Brave LLC. Alle rechten voorbehouden.</translation>
 <translation id="7296197595428914424">Log in bij Brave om onder andere je wachtwoorden te gebruiken op al je apparaten. Dit wachtwoord wordt opgeslagen in je Brave-account nadat je bent ingelogd.</translation>
 <translation id="9098234372282930719">Start Brave daarna opnieuw op.</translation>
 <translation id="1327729221471951979">Brave raadt je aan deze extensie te verwijderen. <ph name="BEGIN_LINK"/>Meer informatie over ondersteunde extensies<ph name="END_LINK"/></translation>
@@ -723,24 +782,23 @@ Brave kan je instellingen niet herstellen.</translation>
 <translation id="8438543370129609977">Als je Zoeken met afbeelding gebruikt, worden de paginatitel, URL en content, waaronder pdf's, naar de server gestuurd. <ph name="LEARN_MORE"/></translation>
 <translation id="2936579431423833666">Meer informatie over zoeken met Afbeeldingen zoeken in Brave</translation>
 <translation id="6914496861676471566">Het archief van het installatieprogramma is beschadigd of ongeldig. Download Brave opnieuw.</translation>
-<translation id="4378573854226202617">Voor Brave is Windows 10 of hoger vereist.</translation>
 <translation id="6431861494713261006">Optioneel: Help de functies en prestaties van Brave OS te verbeteren door automatisch diagnostische en gebruiksgegevens naar Brave te sturen.</translation>
 <translation id="8691137711639873980">Laat verifiëren dat jij het bent om Brave-gegevens te gebruiken en op te slaan in je Brave-account</translation>
+<translation id="623223661468907392">Brave herstarten om te wisselen</translation>
 <translation id="3251012123600267109">Toont prompts om in te loggen bij Brave</translation>
 <translation id="2097604701283463988">Brave is verouderd</translation>
 <translation id="6080203201796279095">Bedankt dat je Brave hebt gekozen als je standaardbrowser.</translation>
 <translation id="871233388178581868">Brave kan je wachtwoorden checken als je deze hebt opgeslagen</translation>
 <translation id="8525579356836940628">Installatie gestopt</translation>
 <translation id="909104880763805392">Neem je wachtwoorden, tabbladen en meer overal mee naartoe met de Brave-app op je <ph name="DEVICE_TYPE"/></translation>
-<translation id="3667461919057407535">Krijg een waarschuwing als Brave een van je wachtwoorden vindt bij een openbaar gegevenslek</translation>
 <translation id="8555465886620020932">Servicefout: <ph name="SERVICE_ERROR"/>.</translation>
 <translation id="7998982887712810347">Sommige Brave-functies en -extensies hebben snelkoppelingen. Je kunt deze weer aanzetten.</translation>
 <translation id="8556420416730706394">Je kunt Zoeken met afbeelding vastzetten voor snelle toegang. Klik op de knop Vastzetten bovenaan het zijvenster.</translation>
 <translation id="856656450041460113">Zoeken in lijst met talen</translation>
 <translation id="839677568225616901">Meerdere organisaties beheren Brave</translation>
-<translation id="8121009781989288430">Copyright © <ph name="YEAR"/> De auteurs van Brave. Alle rechten voorbehouden.</translation>
 <translation id="3052349005266761501">Brave starten…</translation>
 <translation id="8624541899164515475">Instellingen, wordt geopend in een nieuw tabblad.</translation>
+<translation id="8647316383949836607">Gelukt. Je kunt nu makkelijk vragen stellen terwijl je browst met Zoeken in het zijvenster</translation>
 <translation id="5128665650717824082">Brave for Testing kan niet worden ingesteld als je standaardbrowser.</translation>
 <translation id="3053208669360972929">Overal zoeken met Brave</translation>
 <translation id="2433912322225810055">Hiermee wordt ook gecontroleerd welke pagina wordt getoond wanneer je Brave start of vanuit de omnibox zoekt.</translation>
@@ -761,7 +819,10 @@ Brave kan je instellingen niet herstellen.</translation>
 <translation id="7289323009146924152">Brave-profiel toevoegen</translation>
 <translation id="2922281028449999368">ChromeOS kan Brave-gegevens niet opslaan in je Brave-account vanwege een fout tijdens het inloggen</translation>
 <translation id="1150745254876977823">Je organisatie vereist dat je inlogt bij Brave</translation>
+<translation id="6845099034750798397">Voor Brave is Windows 10 versie 1809 of hoger vereist.</translation>
 <translation id="8285294305439559616">Brave probeert wachtwoorden te bekijken. Geef je Windows-wachtwoord op om dit toe te staan.</translation>
+<translation id="8910309838319708610">Je kunt nu makkelijk vragen stellen terwijl je browst met de AI-modus van Zoeken</translation>
+<translation id="3439207057732627225">Deze beheerde browser kan een Gemini-assistent gebruiken die is ingesteld voor werk door <ph name="DOMAIN"/>. Deze kan informatie vinden en antwoorden geven op basis van de bestanden en goedgekeurde services van de organisatie. Het wordt misschien niet aanbevolen om deze te gebruiken met een persoonlijk profiel. De gespreksgeschiedenis wordt niet overgezet. Als je wilt overschakelen, moet je Brave herstarten.</translation>
 <translation id="4684884244620579559">Brave is niet meer je standaardbrowser. Brave als standaardbrowser instellen?</translation>
 <translation id="6389268239133412586">Kan Brave niet updaten</translation>
 <translation id="8944232836376404813">Door deze actie gebeurt het volgende:
@@ -795,10 +856,12 @@ Brave kan je instellingen niet herstellen.</translation>
 <translation id="5190991181158966940">Als je toekomstige Brave-updates wilt krijgen, heb je Windows 10 of hoger nodig. Deze computer gebruikt Windows 8.1.</translation>
 <translation id="7863882214613921971">Link openen op een nieuw Brave-&amp;tabblad</translation>
 <translation id="911206726377975832">Ook browsegegevens wissen?</translation>
+<translation id="9118146721060781133">De knop Contextuele taken op de werkbalk heeft een nieuw icoon. Klik erop om vragen te stellen terwijl je browst met Contextuele taken.</translation>
 <translation id="9134482777260927479">Huiswerkbegeleiding</translation>
 <translation id="9148058034647219655">Sluiten</translation>
 <translation id="2792073155252170448">Ga verder waar je gebleven was: Brave kan je tabbladen herstellen elke keer dat je opnieuw opstart. Als je dit wilt aanzetten, ga je naar</translation>
 <translation id="2444257125841652328">Je systeembeheerder heeft geconfigureerd dat Brave een alternatieve browser opent voor toegang tot <ph name="TARGET_URL_HOSTNAME"/>.</translation>
+<translation id="6263852462900944892">Gelukt. Je kunt nu makkelijk vragen stellen terwijl je browst met Zoeken in Brave</translation>
 <translation id="7902365066753170041">Opnieuw starten om &amp;Brave te updaten</translation>
 <translation id="538146372587193686">Brave Origin (mDNS-In)</translation>
 <translation id="296137235951584143">Personaliseer Brave</translation>
@@ -825,13 +888,25 @@ Brave kan je instellingen niet herstellen.</translation>
 <translation id="1069969567644851798">Open de link in Brave &amp;in een privévenster</translation>
 <translation id="6554952862405000915">Link openen in een Brave-inco&amp;gnitovenster</translation>
 <translation id="8274659559228306809">{COUNT,plural, =0{Er is een nieuwe update voor Brave beschikbaar die wordt uitgevoerd zodra je het programma opnieuw start.}=1{Er is een nieuwe update voor Brave beschikbaar die wordt uitgevoerd zodra je het programma opnieuw start. Je incognitovenster kan niet opnieuw worden geopend.}other{Er is een nieuwe update voor Brave beschikbaar die wordt uitgevoerd zodra je het programma opnieuw start. Je # incognitovensters kunnen niet opnieuw worden geopend.}}</translation>
+<translation id="6563151024449490316">{COUNT, plural,
+          =1 {Er is een nieuwe update voor Brave beschikbaar die wordt toegepast zodra je de browser opnieuw start. Er is een privévenster of geïsoleerd venster geopend. Dit wordt na het opnieuw starten niet opnieuw geopend.}
+          other {Er is een nieuwe update voor Brave beschikbaar die wordt toegepast zodra je de browser opnieuw start. Er zijn # privévensters en geïsoleerde vensters geopend in alle profielen. Deze worden na het opnieuw starten niet opnieuw geopend.}}</translation>
 <translation id="7347727235538318126">Hiermee kun je inhoud van Brave delen met je lokale apparaten, zoals een tv of speaker.</translation>
 <translation id="3829358914761176693">{COUNT,plural, =0{Je beheerder vraagt je Brave opnieuw te starten om deze update uit te voeren.}=1{Je beheerder vraagt je Brave opnieuw te starten om deze update uit te voeren. Je incognitovenster kan niet opnieuw worden geopend.}other{Je beheerder vraagt je Brave opnieuw te starten om deze update uit te voeren. Je # incognitovensters kunnen niet opnieuw worden geopend.}}</translation>
+<translation id="309471904180192023">{COUNT, plural,
+              =1 {Je beheerder vraagt je om Brave opnieuw te starten om deze update toe te passen. Er is een privévenster of geïsoleerd venster geopend. Dit wordt na het opnieuw starten niet opnieuw geopend.}
+              other {Je beheerder vraagt je om Brave opnieuw te starten om deze update toe te passen. Er zijn # privévensters en geïsoleerde vensters geopend in alle profielen. Deze worden na het opnieuw starten niet opnieuw geopend.}}</translation>
 <translation id="552349673358711446">{COUNT,plural, =0{Je beheerder vereist dat je Brave opnieuw start om een update uit te voeren.}=1{Je beheerder vereist dat je Brave opnieuw start om een update uit te voeren. Je incognitovenster kan niet opnieuw worden geopend.}other{Je beheerder vereist dat je Brave opnieuw start om een update uit te voeren. Je # incognitovensters kunnen niet opnieuw worden geopend.}}</translation>
+<translation id="2001710624712041556">{COUNT, plural,
+              =1 {Je beheerder vereist dat je Brave opnieuw start om een update toe te passen. Er is een privévenster of geïsoleerd venster geopend. Dit wordt na het opnieuw starten niet opnieuw geopend.}
+              other {Je beheerder vereist dat je Brave opnieuw start om een update toe te passen. Er zijn # privévensters en geïsoleerde vensters geopend in alle profielen. Deze worden na het opnieuw starten niet opnieuw geopend.}}</translation>
 <translation id="1400696845469684552">{COUNT, plural,
               =0 {Advanced Protection vereist dat u Brave opnieuw start om een update toe te passen}
               =1 {Advanced Protection vereist dat u Brave opnieuw start om een update toe te passen. Uw privévenster wordt niet opnieuw geopend.}
               other {Advanced Protection vereist dat u Brave opnieuw start om een update toe te passen. Uw # privévenster gaat niet meer open.}}</translation>
+<translation id="497800257448479081">{COUNT, plural,
+              =1 {Geavanceerde bescherming vereist dat je Brave opnieuw start om een update toe te passen. Er is een privévenster of geïsoleerd venster geopend. Dit wordt na het opnieuw starten niet opnieuw geopend.}
+              other {Geavanceerde bescherming vereist dat je Brave opnieuw start om een update toe te passen. Er zijn # privévensters en geïsoleerde vensters geopend in alle profielen. Deze worden na het opnieuw starten niet opnieuw geopend.}}</translation>
 <translation id="5749154344207139683">Help ons de Privémodus te verbeteren door deel te nemen aan deze enquête. Dit neemt maar 1 minuut in beslag.</translation>
 <translation id="79269250264141507">Wanneer u iets in de adresbalk of het zoekveld typt, stuurt Brave dat naar uw standaard zoekmachine voor betere suggesties. Dit is uitgeschakeld in Privé.</translation>
 <translation id="2589970573128789862">Brave Privé</translation>

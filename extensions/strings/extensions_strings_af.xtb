@@ -37,7 +37,6 @@
 <translation id="2327492829706409234">Aktiveer app</translation>
 <translation id="2350172092385603347">Lokalisering is gebruik, maar verstek_ligging is nie in die manifes gespesifiseer nie.</translation>
 <translation id="2576842806987913196">Daar is reeds 'n CRX-lêer met hierdie naam.</translation>
-<translation id="8808478386290700967">Brave Webwinkel</translation>
 <translation id="2678063897982469759">Heraktiveer</translation>
 <translation id="2743583586211388067">Toegang tot hierdie uitbreiding word onder jou organisasie se uitbreidingrisikobeleid geblokkeer.</translation>
 <translation id="2766161002040448006">Vra 'n ouer</translation>
@@ -136,4 +135,5 @@
 <translation id="9102610709270966160">Aktiveer uitbreiding</translation>
 <translation id="93766956588638423">Herstel uitbreiding</translation>
 <translation id="941543339607623937">Ongeldige private sleutel.</translation>
+<translation id="8808478386290700967">Brave Webwinkel</translation>
 </translationbundle>

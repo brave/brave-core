@@ -31,7 +31,9 @@
 #include "brave/browser/debounce/debounce_service_factory.h"
 #include "brave/browser/ui/bookmark/brave_bookmark_prefs.h"
 #include "brave/browser/ui/focus_mode/focus_mode_controller.h"
+#include "brave/browser/ui/omnibox/clean_link_utils.h"
 #include "brave/browser/ui/sidebar/sidebar_service_factory.h"
+#include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/brave_tab_strip_model.h"
 #include "brave/browser/ui/tabs/public/closing_last_tab_controller.h"
@@ -59,8 +61,12 @@
 #include "chrome/browser/ui/browser_window.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/global_browser_collection.h"
+#include "chrome/browser/ui/location_bar/location_bar.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
+#include "chrome/browser/ui/omnibox/omnibox_controller.h"
+#include "chrome/browser/ui/omnibox/omnibox_edit_model.h"
+#include "chrome/browser/ui/omnibox/omnibox_view.h"
 #include "chrome/browser/ui/profiles/profile_picker.h"
 #include "chrome/browser/ui/tabs/features.h"
 #include "chrome/browser/ui/tabs/tab_enums.h"
@@ -85,7 +91,7 @@
 #include "content/public/browser/web_contents.h"
 #include "ui/base/clipboard/clipboard_buffer.h"
 #include "ui/base/clipboard/scoped_clipboard_writer.h"
-#include "ui/base/window_open_disposition.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/shell_dialogs/select_file_dialog.h"
 #include "ui/shell_dialogs/select_file_policy.h"
 #include "ui/shell_dialogs/selected_file_info.h"
@@ -136,14 +142,12 @@
 #endif
 
 #if BUILDFLAG(ENABLE_PLAYLIST_WEBUI)
-#include "brave/browser/ui/tabs/public/brave_tab_features.h"
 #include "brave/browser/ui/views/page_action/playlist_page_action_controller.h"
 #include "brave/browser/ui/views/playlist/playlist_bubbles_controller.h"
 #endif
 
 #if BUILDFLAG(ENABLE_CONTAINERS)
 #include "brave/browser/containers/containers_service_factory.h"
-#include "brave/browser/ui/tabs/public/brave_tab_features.h"
 #include "brave/browser/ui/views/page_action/partitioned_storage_page_action_controller.h"
 #include "brave/components/containers/content/browser/storage_partition_utils.h"
 #include "brave/components/containers/core/browser/containers_service.h"
@@ -154,7 +158,6 @@
 #endif
 
 #if BUILDFLAG(ENABLE_PSST)
-#include "brave/browser/ui/tabs/public/brave_tab_features.h"
 #include "brave/browser/ui/views/page_action/psst_action_controller.h"
 #include "chrome/browser/ui/views/frame/browser_view.h"
 #endif
@@ -438,9 +441,8 @@ void CopyLinkWithStrictCleaning(BrowserWindowInterface* browser,
 void ToggleWindowTitleVisibilityForVerticalTabs(
     BrowserWindowInterface* browser) {
   auto* prefs = browser->GetProfile()->GetOriginalProfile()->GetPrefs();
-  prefs->SetBoolean(
-      brave_tabs::kVerticalTabsShowTitleOnWindow,
-      !prefs->GetBoolean(brave_tabs::kVerticalTabsShowTitleOnWindow));
+  prefs->SetBoolean(prefs::kVerticalTabsShowTitleOnWindow,
+                    !prefs->GetBoolean(prefs::kVerticalTabsShowTitleOnWindow));
 }
 
 void ToggleVerticalTabStrip(BrowserWindowInterface* browser) {
@@ -451,26 +453,25 @@ void ToggleVerticalTabStrip(BrowserWindowInterface* browser) {
   auto* profile = browser->GetProfile()->GetOriginalProfile();
   auto* prefs = profile->GetPrefs();
   const bool was_using_vertical_tab_strip =
-      prefs->GetBoolean(brave_tabs::kVerticalTabsEnabled);
-  prefs->SetBoolean(brave_tabs::kVerticalTabsEnabled,
+      prefs->GetBoolean(prefs::kBraveVerticalTabsEnabled);
+  prefs->SetBoolean(prefs::kBraveVerticalTabsEnabled,
                     !was_using_vertical_tab_strip);
 }
 
 void ToggleVerticalTabStripFloatingMode(BrowserWindowInterface* browser) {
   auto* prefs = browser->GetProfile()->GetOriginalProfile()->GetPrefs();
-  prefs->SetBoolean(
-      brave_tabs::kVerticalTabsFloatingEnabled,
-      !prefs->GetBoolean(brave_tabs::kVerticalTabsFloatingEnabled));
+  prefs->SetBoolean(prefs::kVerticalTabsFloatingEnabled,
+                    !prefs->GetBoolean(prefs::kVerticalTabsFloatingEnabled));
 }
 
 void ToggleVerticalTabStripExpanded(BrowserWindowInterface* browser) {
   auto* prefs = browser->GetProfile()->GetPrefs();
   bool expanded_state_per_window =
-      prefs->GetBoolean(brave_tabs::kVerticalTabsExpandedStatePerWindow);
+      prefs->GetBoolean(prefs::kVerticalTabsExpandedStatePerWindow);
   // Toggle preference if all tabs share the same state (derived from prefs)
   if (!expanded_state_per_window) {
-    prefs->SetBoolean(brave_tabs::kVerticalTabsCollapsed,
-                      !prefs->GetBoolean(brave_tabs::kVerticalTabsCollapsed));
+    prefs->SetBoolean(prefs::kVerticalTabsCollapsed,
+                      !prefs->GetBoolean(prefs::kVerticalTabsCollapsed));
     return;
   }
   // Otherwise, retrieve current vertical tab strip region view
@@ -506,7 +507,8 @@ void ToggleSidebarPosition(BrowserWindowInterface* browser) {
 
 void ToggleSidebar(BrowserWindowInterface* browser) {
 #if defined(TOOLKIT_VIEWS)
-  if (!browser || !sidebar::SidebarController::From(browser)) {
+  // WebUI browser windows have no sidebar UI to toggle.
+  if (!CHECK_DEREF(sidebar::SidebarController::From(browser)).sidebar()) {
     return;
   }
 
@@ -515,21 +517,36 @@ void ToggleSidebar(BrowserWindowInterface* browser) {
 }
 
 bool HasSelectedURL(BrowserWindowInterface* browser) {
-  if (!browser) {
+  LocationBar& location_bar =
+      *BrowserWindow::FromBrowser(browser)->GetLocationBar();
+  // WebUI browser windows have no omnibox, and a WebUI location bar has none
+  // until its toolbar has loaded.
+  OmniboxView* omnibox_view = location_bar.GetOmniboxView();
+  if (!omnibox_view) {
     return false;
   }
-  auto* brave_browser_window = BraveBrowserWindow::FromBrowser(browser);
-  return brave_browser_window && brave_browser_window->HasSelectedURL();
+  OmniboxEditModel& edit_model =
+      *location_bar.GetOmniboxController()->edit_model();
+  return edit_model.has_focus() &&
+         GetSelectedURLForCleanLink(*omnibox_view, edit_model).has_value();
 }
 
 void CleanAndCopySelectedURL(BrowserWindowInterface* browser) {
-  if (!browser) {
+  LocationBar& location_bar =
+      *BrowserWindow::FromBrowser(browser)->GetLocationBar();
+  // See HasSelectedURL().
+  OmniboxView* omnibox_view = location_bar.GetOmniboxView();
+  if (!omnibox_view) {
     return;
   }
-  auto* brave_browser_window = BraveBrowserWindow::FromBrowser(browser);
-  if (brave_browser_window) {
-    brave_browser_window->CleanAndCopySelectedURL();
+  const auto url = GetSelectedURLForCleanLink(
+      *omnibox_view, *location_bar.GetOmniboxController()->edit_model());
+  if (!url) {
+    return;
   }
+  omnibox_view->OnBeforePossibleChange();
+  CopySanitizedURL(browser, *url);
+  omnibox_view->OnAfterPossibleChange(true);
 }
 
 void ToggleFocusMode(BrowserWindowInterface* browser) {
@@ -592,8 +609,7 @@ void ShowPlaylistBubble(BrowserWindowInterface* browser) {
   }
 
   if (auto* controller =
-          tabs::BraveTabFeatures::FromTabFeatures(tab->GetTabFeatures())
-              ->playlist_page_action_controller()) {
+          page_actions::PlaylistPageActionController::From(tab)) {
     controller->ShowBubble(
         playlist::PlaylistBubblesController::BubbleType::kInfer);
   }
@@ -1133,6 +1149,12 @@ bool CanOpenNewSplitTabsWithSideBySide(BrowserWindowInterface* browser) {
     return false;
   }
 
+  // A new split pairs the active tab with the new one, and the web panel's tab
+  // must never join a split.
+  if (sidebar::IsWebPanelTabActive(browser)) {
+    return false;
+  }
+
   return !tab_strip_model->GetSplitForTab(active_index).has_value();
 }
 
@@ -1148,7 +1170,8 @@ bool CanSplitTabsWithSideBySide(BrowserWindowInterface* browser) {
   }
 
   return std::ranges::none_of(selected_indices, [&](auto index) {
-    return tab_strip_model->GetSplitForTab(index).has_value();
+    return tab_strip_model->GetSplitForTab(index).has_value() ||
+           sidebar::IsWebPanelTab(tab_strip_model->GetTabAtIndex(index));
   });
 }
 
@@ -1272,8 +1295,9 @@ bool MaybeAddTabAtInheritingActiveContainer(
 
   // Use Navigate directly to set storage_partition_config
   NavigateParams params(browser, url, ui::PAGE_TRANSITION_TYPED);
-  params.disposition = foreground ? WindowOpenDisposition::kNewForegroundTab
-                                  : WindowOpenDisposition::kNewBackgroundTab;
+  params.disposition =
+      foreground ? ui::mojom::WindowOpenDisposition::kNewForegroundTab
+                 : ui::mojom::WindowOpenDisposition::kNewBackgroundTab;
   params.tabstrip_index = index;
   params.group = group;
   if (pinned) {
@@ -1316,7 +1340,7 @@ void OpenUrlInContainer(BrowserWindowInterface* bwi,
 
   NavigateParams params(
       bwi, url, is_link ? ui::PAGE_TRANSITION_LINK : ui::PAGE_TRANSITION_TYPED);
-  params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params.initiator_origin = std::move(initiator_origin);
   params.started_from_context_menu = started_from_context_menu;
   params.storage_partition_config = content::StoragePartitionConfig::Create(
@@ -1352,7 +1376,7 @@ void OpenUrlWithoutContainer(BrowserWindowInterface* bwi,
 
   NavigateParams params(
       bwi, url, is_link ? ui::PAGE_TRANSITION_LINK : ui::PAGE_TRANSITION_TYPED);
-  params.disposition = WindowOpenDisposition::kNewForegroundTab;
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
   params.initiator_origin = std::move(initiator_origin);
   params.started_from_context_menu = started_from_context_menu;
   Navigate(&params);
@@ -1399,13 +1423,9 @@ void OpenContainerMenuOnPageActionView(BrowserWindowInterface* bwi,
     return;
   }
 
-  tabs::BraveTabFeatures* brave_tab_features =
-      tabs::BraveTabFeatures::FromTabFeatures(
-          bwi->GetActiveTabInterface()->GetTabFeatures());
-  CHECK(brave_tab_features);
-
   page_actions::PartitionedStoragePageActionController* const controller =
-      brave_tab_features->partitioned_storage_page_action_controller();
+      page_actions::PartitionedStoragePageActionController::From(
+          bwi->GetActiveTabInterface());
   CHECK(controller);
   controller->ExecuteAction(browser_view->toolbar_button_provider(), item);
 #endif
@@ -1422,13 +1442,8 @@ void OpenPsstMenuOnPageActionView(BrowserWindowInterface* bwi,
     return;
   }
 
-  tabs::BraveTabFeatures* brave_tab_features =
-      tabs::BraveTabFeatures::FromTabFeatures(
-          bwi->GetActiveTabInterface()->GetTabFeatures());
-  CHECK(brave_tab_features);
-
   page_actions::PsstActionController* const controller =
-      brave_tab_features->psst_page_action_controller();
+      page_actions::PsstActionController::From(bwi->GetActiveTabInterface());
   CHECK(controller);
   controller->ExecuteAction(browser_view->toolbar_button_provider(), item,
                             event_flags);

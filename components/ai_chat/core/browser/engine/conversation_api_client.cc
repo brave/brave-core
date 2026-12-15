@@ -36,6 +36,7 @@
 #include "brave/components/brave_service_keys/brave_service_key_utils.h"
 #include "brave/components/constants/brave_services_key.h"
 #include "brave/components/l10n/common/locale_util.h"
+#include "net/base/net_errors.h"
 #include "net/http/http_request_headers.h"
 #include "net/http/http_status_code.h"
 #include "net/traffic_annotation/network_traffic_annotation.h"
@@ -452,10 +453,12 @@ void ConversationAPIClient::PerformRequestWithCredentials(
                        weak_ptr_factory_.GetWeakPtr(), std::move(credential),
                        std::move(completed_callback));
 
+    api_request_helper::APIRequestOptions options;
+    options.max_body_size = kMaxStreamedResponseBytes;
     api_request_helper_->RequestSSE(net::HttpRequestHeaders::kPostMethod,
                                     api_url, request_body, "application/json",
                                     std::move(on_received),
-                                    std::move(on_complete), headers, {});
+                                    std::move(on_complete), headers, options);
   } else {
     DVLOG(2) << "Making non-streaming AI Chat Conversation API Request";
     auto on_complete =
@@ -473,6 +476,19 @@ void ConversationAPIClient::OnQueryCompleted(
     std::optional<CredentialCacheEntry> credential,
     GenerationCompletedCallback callback,
     api_request_helper::APIRequestResult result) {
+  // A response over the size limit keeps its HTTP status. It isn't a
+  // connection issue, as a retry would reach the limit again, and the server
+  // accepted the request, so its credential is spent.
+  if (result.error_code() == net::ERR_INSUFFICIENT_RESOURCES) {
+    auto details =
+        mojom::APIErrorDetails::New(result.error_code(), /*error_type=*/"",
+                                    /*inner_status_code=*/0,
+                                    /*rate_limit_expires_at=*/std::nullopt);
+    std::move(callback).Run(base::unexpected(EngineConsumer::Error(
+        mojom::APIError::InternalError, std::move(details))));
+    return;
+  }
+
   const bool success = result.Is2XXResponseCode();
   // Handle successful request
   if (success) {

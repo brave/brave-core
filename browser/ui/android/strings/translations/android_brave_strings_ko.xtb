@@ -80,6 +80,7 @@
 <translation id="8982438328166986164">북마크 및 인터넷 사용 기록을 기반으로 한 추천 웹사이트를 표시합니다.</translation>
 <translation id="924029461438529367">추천 검색어 표시</translation>
 <translation id="9148058034647219655">나가기</translation>
+<translation id="2139186145475833000">홈 화면에 추가</translation>
 <translation id="7534079972563542000">Unstoppable Domains</translation>
 <translation id="6486983549008741930">콘텐츠 필터링</translation>
 <translation id="2398817776566547893">맞춤 필터를 활성화하여 특정 지역 및 언어에 특화된 트래커 등 짜증 나는 요소를 차단합니다.</translation>
@@ -221,6 +222,7 @@
 <translation id="6333347122924254968">주소 표시줄에 Brave 리워드 아이콘 표시</translation>
 <translation id="4393974575368329991">하단 탐색 도구 모음</translation>
 <translation id="1834226716203076292">홈, 북마크, 검색에 빠르게 접근할 수 있는 하단 표시줄 표시</translation>
+<translation id="4710427589850912983">하단 도구 모음</translation>
 <translation id="1422686363939271829">하단 주소 표시줄 위치를 선택하면 이 설정이 비활성화됩니다.</translation>
 <translation id="6587448235155023666">변경 사항은 다음번에 Brave를 재실행할 때 적용됩니다</translation>
 <translation id="8701563696941209024">지금 재실행</translation>
@@ -231,10 +233,11 @@
 <translation id="7198716519700700181">스트리밍 서비스 이용 시 방해 요소 차단</translation>
 <translation id="7095369065154683007">웹 디스커버리 프로젝트에 참여하여 색인 확장과 검색 결과 개선을 도와주세요. <ph name="LEARN_MORE_START"/>자세히 알아보기<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Brave 로고</translation>
-<translation id="4767173360729868049">Brave 검색 지원 일러스트레이션</translation>
-<translation id="8241918461631453498">방해 요소 차단 일러스트레이션</translation>
-<translation id="8213310572767907663">Brave 개선 일러스트레이션</translation>
 <translation id="2427917529469438577">즐겨 찾는 스트리밍 사이트에서 성가신 방해 요소를 차단하세요.</translation>
+<translation id="4449306641116952869">나만의 Brave 만들기</translation>
+<translation id="6277590914988156928">테마, 주소창 위치, 바로가기 등 브라우저를 원하는 대로 맞춤 설정하세요.</translation>
+<translation id="7180865173735832675">사용자 정의</translation>
+<translation id="4485415417734000333">기본값 사용</translation>
 <translation id="7818938154803162778">좋아요, 도울게요</translation>
 <translation id="5298784657468199167">충돌 보고서 보내기</translation>
 <translation id="6188781052835527980">충돌 또는 프리징이 발생하면 진단 보고서를 보냅니다.</translation>
@@ -397,9 +400,10 @@
 <translation id="4546260624932151782">즐겨찾기 표시</translation>
 <translation id="5313967007315987356">사이트 추가</translation>
 <translation id="1773147648972887693">자주 방문하는 사이트 표시</translation>
+<translation id="7241895942170201367">아이콘을 길게 눌러 즐겨찾기와 자주 방문하는 사이트 간에 전환하세요</translation>
 <translation id="7134741506051403308">위젯 숨기기</translation>
 <translation id="1247759249260562308">즐겨찾기 편집</translation>
-<translation id="6387214885349500492">이 즐겨찾기 고정</translation>
+<translation id="7461924472993315131">고정</translation>
 <translation id="7462178177755090262">시작 화면</translation>
 <translation id="5365434987337264071">마지막으로 열었던 탭</translation>
 <translation id="6019856124237323989">{HOURS, plural,
@@ -841,9 +845,6 @@
 <translation id="4305817255990598646">전환</translation>
 <translation id="4804818685124855865">연결 해제</translation>
 <translation id="8009571545960303544">서명을 요청 중입니다.</translation>
-<translation id="3484981968509595506">DApp이 공개 암호화 키를 요청합니다.</translation>
-<translation id="2300240008330189182"><ph name="URL"/>에서 월렛 공개 암호화 키를 요청합니다. 키 제공에 동의하시면 이 사이트가 암호화된 메시지를 작성하여 보내드릴 수 있습니다.</translation>
-<translation id="3340247553212049934">제공</translation>
 <translation id="1982257600591932657">네트워크 이름</translation>
 <translation id="5052727830821470769">네트워크 URL</translation>
 <translation id="4822132585477111396">체인 ID</translation>
@@ -851,9 +852,6 @@
 <translation id="7982789257301363584">네트워크</translation>
 <translation id="6936860995365507185">Brave 월렛 내에 이 네트워크가 사용됩니다. <ph name="CLICK_START"/>자세히 알아보기<ph name="CLICK_END"/></translation>
 <translation id="4717431746210146708">이 사이트가 네트워크를 추가할 수 있게 허용하시겠습니까?</translation>
-<translation id="4857321293515555666">이 DApp이 이 메시지를 읽고 요청을 완료하고자 합니다.</translation>
-<translation id="714506544401754321">메시지 암호 해독</translation>
-<translation id="5039804452771397117">허용</translation>
 <translation id="3378339846292573874">추천 토큰 추가</translation>
 <translation id="2322227405137827074">이 토큰을 가져오시겠습니까?</translation>
 <translation id="1324417023773393937">Brave 브라우저</translation>

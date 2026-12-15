@@ -1,0 +1,22 @@
+diff --git a/chrome/browser/ui/web_applications/app_browser_controller.cc b/chrome/browser/ui/web_applications/app_browser_controller.cc
+index 5a3ee4ec391f5990555c7a885d5573f2bd651b17..08fcd2858c015d03165afa500082b1f8a3ec7da2 100644
+--- a/chrome/browser/ui/web_applications/app_browser_controller.cc
++++ b/chrome/browser/ui/web_applications/app_browser_controller.cc
+@@ -267,6 +267,7 @@ AppBrowserController::FindTopLevelBrowsingContextForWebApp(
+ std::u16string AppBrowserController::FormatUrlOrigin(
+     const GURL& url,
+     url_formatter::FormatUrlTypes format_types) {
++  std::u16string url_string = [&]() -> std::u16string {
+   if (url.IsAboutBlank()) {
+     return url::kAboutBlankURL16;
+   }
+@@ -284,6 +285,9 @@ std::u16string AppBrowserController::FormatUrlOrigin(
+   return url_formatter::FormatUrl(url_to_format, format_types,
+                                   base::UnescapeRule::SPACES, nullptr, nullptr,
+                                   nullptr);
++  }();
++  brave_utils::ReplaceChromeToBraveScheme(url_string);
++  return url_string;
+ }
+ 
+ const ui::ThemeProvider* AppBrowserController::GetThemeProvider() const {

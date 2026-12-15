@@ -1,8 +1,8 @@
 diff --git a/extensions/browser/extensions_browser_client.h b/extensions/browser/extensions_browser_client.h
-index 59c522279caf40bdd3334e9362d723b62d3fca9c..67b491679164737747dccb01d4d97726df7ff235 100644
+index acab3151895f140477b9f78ca04b7fc21a79d781..fd4d3a667752f0208334a87a6a26d4b11bf5b654 100644
 --- a/extensions/browser/extensions_browser_client.h
 +++ b/extensions/browser/extensions_browser_client.h
-@@ -740,6 +740,10 @@ class ExtensionsBrowserClient {
+@@ -745,6 +745,10 @@ class ExtensionsBrowserClient {
    // extension API resource manager and dispatcher services.
    virtual bool IsLazyChromeOSResourceKeyedServiceInstantiationEnabled() const;
  

@@ -5,6 +5,7 @@
 
 import("//brave/components/ai_chat/core/common/buildflags/buildflags.gni")
 import("//brave/components/local_ai/buildflags/buildflags.gni")
+import("//printing/buildflags/buildflags.gni")
 
 assert(enable_ai_chat)
 
@@ -20,20 +21,25 @@ source_set("ai_chat") {
     "chart_display_ui.h",
     "code_sandbox_ui.cc",
     "code_sandbox_ui.h",
+    "leo_workspace_page_handler.cc",
+    "leo_workspace_page_handler.h",
     "leo_workspace_ui.cc",
     "leo_workspace_ui.h",
     "workspace_folder_chooser.cc",
     "workspace_folder_chooser.h",
   ]
 
-  # workspace_folder_chooser.h derives from ui::SelectFileDialog::Listener.
-  public_deps = [ "//ui/shell_dialogs" ]
+  public_deps = [
+    "//chrome/browser/ui/webui/top_chrome",
+    "//ui/shell_dialogs",
+  ]
 
   deps = [
     "//brave/browser:tab_helpers_header",
     "//brave/browser/ai_chat",
     "//brave/browser/ai_chat/ollama",
     "//brave/browser/misc_metrics",
+    "//brave/browser/ui/side_panel/ai_chat",
     "//brave/browser/ui/webui:brave_webui_source",
     "//brave/browser/ui/webui:untrusted_sanitized_image_source",
     "//brave/common:webui_url_constants",
@@ -51,10 +57,10 @@ source_set("ai_chat") {
     "//brave/components/resources:strings_grit",
     "//brave/components/screenshot/core/browser",
     "//brave/components/version_info",
+    "//chrome/browser:browser_process",
     "//chrome/browser/bookmarks",
     "//chrome/browser/favicon",
     "//chrome/browser/history",
-    "//chrome/browser/history_embeddings",
     "//chrome/browser/profiles:profile",
     "//chrome/browser/ui/browser_window",
     "//chrome/browser/ui/navigator",
@@ -63,16 +69,19 @@ source_set("ai_chat") {
     "//chrome/browser/ui/webui:theme_source",
     "//components/favicon/core",
     "//components/favicon_base",
-    "//components/history_embeddings/content",
-    "//components/history_embeddings/core",
     "//components/keyed_service/core",
     "//components/prefs",
     "//components/strings:components_strings",
     "//components/user_prefs",
     "//content/public/browser",
+    "//mojo/public/cpp/base",
+    "//net",
     "//pdf:buildflags",
     "//printing",
+    "//printing/buildflags",
     "//services/data_decoder/public/cpp",
+    "//services/network/public/cpp",
+    "//services/network/public/mojom",
     "//third_party/abseil-cpp:absl",
     "//ui/base",
     "//ui/gfx/codec",
@@ -80,26 +89,48 @@ source_set("ai_chat") {
   ]
 
   if (!is_android) {
+    sources += [
+      "dictation_handler.cc",
+      "dictation_handler.h",
+    ]
+
     deps += [
       "//chrome/browser/ui:chrome_pages",
       "//chrome/browser/ui:singleton_tabs",
       "//chrome/browser/ui/tabs:tab_model",
       "//chrome/browser/ui/tabs:tab_strip",
       "//chrome/browser/ui/thumbnails",
-      "//chrome/browser/ui/webui/top_chrome",
       "//chrome/browser/ui/webui/util",
+      "//chrome/common",
     ]
   } else {
     deps += [
+      "//brave/browser/ui/android/ai_chat",
       "//chrome/browser/android:tabs_public",
       "//chrome/browser/ui/android/tab_model",
+    ]
+  }
+
+  if (enable_printing) {
+    # LeoWorkspacePageHandler prints workspace files to PDF.
+    deps += [
+      "//chrome/browser/printing",
+      "//components/printing/browser/headless",
+      "//components/printing/browser/print_to_pdf",
+      "//components/printing/common:mojo_interfaces",
     ]
   }
 
   if (enable_local_ai) {
     # SearchForTabs ranks the user's open tabs with on-device history
     # embeddings; open_tab_search is desktop only.
-    deps += [ "//brave/browser/history_embeddings:open_tab_search" ]
+    deps += [
+      "//brave/browser/history_embeddings:open_tab_search",
+      "//brave/browser/history_embeddings:service",
+      "//brave/components/history_embeddings/content",
+      "//brave/components/history_embeddings/core",
+      "//brave/components/local_ai/core",
+    ]
   }
 
   if (enable_brave_ai_chat_agent_profile) {
@@ -122,25 +153,44 @@ source_set("unit_tests") {
     ":ai_chat",
     "//brave/browser/ai_chat",
     "//brave/browser/brave_shields",
+    "//brave/browser/ephemeral_storage",
     "//brave/components/ai_chat/content/browser",
     "//brave/components/ai_chat/core/browser",
     "//brave/components/ai_chat/core/common",
     "//brave/components/ai_chat/core/common/mojom",
     "//chrome/browser/favicon",
+    "//chrome/browser/profiles:profile",
     "//chrome/test:test_support",
     "//chrome/test/base:chrome_render_view_host_test_harness",
+    "//components/prefs",
+    "//components/prefs:test_support",
     "//components/tabs:public",
     "//components/tabs:test_support",
+    "//content/public/browser",
+    "//content/public/common",
     "//content/test:test_support",
+    "//mojo/public/cpp/base",
+    "//mojo/public/cpp/bindings",
+    "//net",
     "//pdf:buildflags",
     "//services/data_decoder/public/cpp:test_support",
+    "//testing/gmock",
     "//testing/gtest",
     "//ui/gfx:test_support",
     "//ui/gfx/codec",
     "//ui/shell_dialogs",
+    "//url",
   ]
 
-  sources = [ "ai_chat_ui_page_handler_unittest.cc" ]
+  sources = [
+    "ai_chat_ui_page_handler_unittest.cc",
+    "leo_workspace_page_handler_unittest.cc",
+  ]
+
+  if (enable_local_ai) {
+    sources += [ "dictation_handler_unittest.cc" ]
+    deps += [ "//brave/components/local_ai/core" ]
+  }
 }
 
 source_set("browser_tests") {
@@ -161,12 +211,16 @@ source_set("browser_tests") {
     "//chrome/test/base:chrome_test_utils",
     "//content/test:test_support",
     "//net:test_support",
+    "//testing/gmock",
+    "//testing/gtest",
   ]
 
   if (!is_android) {
     deps += [
       "//chrome/browser/ui/tabs:tab_strip",
-      "//chrome/test:test_support_ui",
+      "//chrome/test/base:in_process_browser_test",
+      "//chrome/test/base:platform_browser_test",
+      "//chrome/test/base:ui_test_utils",
     ]
   }
 

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/resources/settings/search_page/search_page.ts b/chrome/browser/resources/settings/search_page/search_page.ts
-index 4ff134a9d81f2c6562a35fab51d077de2f9ee03c..e8b0dc4a418ae3b5a34ba9c2b805c9cdb9e8b409 100644
+index c9483e02b17feca33835cf45f2f3d7a3c2a43119..5754d19c07046a1520eadac6df49a6c5ead63622 100644
 --- a/chrome/browser/resources/settings/search_page/search_page.ts
 +++ b/chrome/browser/resources/settings/search_page/search_page.ts
-@@ -267,4 +267,3 @@ declare global {
+@@ -286,4 +286,3 @@ declare global {
    }
  }
  

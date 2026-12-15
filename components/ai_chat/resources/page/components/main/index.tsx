@@ -36,6 +36,7 @@ import WelcomeGuide from '../welcome_guide'
 import styles from './style.module.scss'
 import Attachments from '../attachments'
 import useHasConversationStarted from '../../hooks/useHasConversationStarted'
+import useIsDocumentVisible from '../../hooks/useIsDocumentVisible'
 import { useExtractedQuery } from '../filter_menu/query'
 import TabsMenu from '../filter_menu/attachments_menu'
 import { stringifyContent } from '../input_box/editable_content'
@@ -49,6 +50,32 @@ function Main() {
   const [isSharedConversationsDialogOpen, setIsSharedConversationsDialogOpen] =
     React.useState(false)
   const { isDragActive, isDragOver } = conversationContext
+
+  // Deleting the open conversation, usually from this list, starts a new one.
+  // Show it, as starting a new conversation from the list does.
+  conversationContext.api.useOnConversationDeleted(() => {
+    setIsConversationsListOpen(false)
+  }, [conversationContext.api])
+
+  // In the side panel the conversations list is an overlay that covers the
+  // whole conversation. In the full page it is beside it.
+  const isConversationListOverlayShown =
+    isConversationListOpen && !aiChatContext.isStandalone
+
+  // The conversation is viewed only while it is on screen: the page is visible
+  // and the list overlay doesn't cover it.
+  const isDocumentVisible = useIsDocumentVisible()
+  const { reportConversationIsVisible } =
+    conversationContext.api.conversationHandler
+  React.useEffect(() => {
+    reportConversationIsVisible(
+      isDocumentVisible && !isConversationListOverlayShown,
+    )
+  }, [
+    reportConversationIsVisible,
+    isDocumentVisible,
+    isConversationListOverlayShown,
+  ])
 
   const showAttachments = !!conversationContext.attachmentsDialog
 
@@ -169,8 +196,11 @@ function Main() {
       })}
     >
       <DragOverlay />
-      {isConversationListOpen && !aiChatContext.isStandalone && (
-        <div className={styles.conversationsList}>
+      {isConversationListOverlayShown && (
+        <div
+          className={styles.conversationsList}
+          data-testid='conversations-list'
+        >
           <div
             className={classnames({
               [styles.conversationsListHeader]: true,

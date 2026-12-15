@@ -213,9 +213,14 @@ public class OnboardingStepAdapterTest {
                 holder.itemView.getContext().getString(R.string.use_defaults_onboarding),
                 rightButton.getText().toString());
 
+        leftButton.performClick();
+        assertEquals(1, mListener.mOpenAppearanceCustomizerCount);
+        verifyNoInteractions(mPageBounceAnimator);
+
         rightButton.performClick();
         verify(mPageBounceAnimator).animateToPosition(CUSTOMIZE_BRAVE + 1);
         assertEquals(0, mListener.mDismissCount);
+        assertEquals(1, mListener.mOpenAppearanceCustomizerCount);
     }
 
     @Test
@@ -236,9 +241,14 @@ public class OnboardingStepAdapterTest {
                 holder.itemView.getContext().getString(R.string.customize_onboarding),
                 rightButton.getText().toString());
 
+        rightButton.performClick();
+        assertEquals(1, mListener.mOpenAppearanceCustomizerCount);
+        verifyNoInteractions(mPageBounceAnimator);
+
         leftButton.performClick();
         verify(mPageBounceAnimator).animateToPosition(CUSTOMIZE_BRAVE + 1);
         assertEquals(0, mListener.mDismissCount);
+        assertEquals(1, mListener.mOpenAppearanceCustomizerCount);
     }
 
     @Test
@@ -252,6 +262,16 @@ public class OnboardingStepAdapterTest {
         useDefaults.performClick();
         verify(mPageBounceAnimator, never()).animateToPosition(anyInt());
         assertEquals(1, mListener.mDismissCount);
+    }
+
+    @Test
+    public void testPositionAfterCustomizeStep() {
+        assertEquals(
+                CUSTOMIZE_BRAVE + 1,
+                createAdapter(DAY_ZERO_VARIANT_Y, false).getPositionAfterCustomizeStep());
+
+        // The customize step is the last one when Make Brave better is skipped.
+        assertEquals(-1, createAdapter(DAY_ZERO_VARIANT_Z, true).getPositionAfterCustomizeStep());
     }
 
     @Test
@@ -437,6 +457,7 @@ public class OnboardingStepAdapterTest {
     private static final class TestListener
             implements OnboardingStepAdapter.OnboardingNavigationListener {
         int mDismissCount;
+        int mOpenAppearanceCustomizerCount;
         int mWebDiscoverEnabledCount;
         int mCrashReportingChangeCount;
         int mP3aChangeCount;
@@ -446,6 +467,11 @@ public class OnboardingStepAdapterTest {
         @Override
         public void onDismiss() {
             mDismissCount++;
+        }
+
+        @Override
+        public void onOpenAppearanceCustomizer() {
+            mOpenAppearanceCustomizerCount++;
         }
 
         @Override

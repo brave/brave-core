@@ -21,8 +21,10 @@
 #include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
+#include "brave/components/ai_chat/core/common/pref_names.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/test/base/chrome_render_view_host_test_harness.h"
+#include "components/prefs/pref_service.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
 namespace ai_chat {
@@ -142,6 +144,29 @@ TEST_F(AttachWorkspaceToolTest, ProvidedByBrowserToolProvider) {
     found |= tool && tool->Name() == mojom::kAttachWorkspaceToolName;
   }
   EXPECT_TRUE(found);
+}
+
+// Turning the setting off withholds the tool, including from a provider
+// created before the change, and turning it back on offers it again.
+TEST_F(AttachWorkspaceToolTest, NotProvidedWhenSettingDisabled) {
+  BrowserToolProvider provider(profile(), conversation_);
+  auto has_tool = [&provider] {
+    for (const auto& tool : provider.GetTools()) {
+      if (tool && tool->Name() == mojom::kAttachWorkspaceToolName) {
+        return true;
+      }
+    }
+    return false;
+  };
+  EXPECT_TRUE(has_tool());
+
+  profile()->GetPrefs()->SetBoolean(prefs::kBraveAIChatWorkspaceCreationEnabled,
+                                    false);
+  EXPECT_FALSE(has_tool());
+
+  profile()->GetPrefs()->SetBoolean(prefs::kBraveAIChatWorkspaceCreationEnabled,
+                                    true);
+  EXPECT_TRUE(has_tool());
 }
 
 class AttachWorkspaceToolDisabledTest : public ChromeRenderViewHostTestHarness {

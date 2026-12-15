@@ -179,8 +179,7 @@ IN_PROC_BROWSER_TEST_F(BraveWalletEventEmitterTest,
       browser()->tab_strip_model()->GetActiveWebContents();
 
   auto sub_request_origin = brave_wallet::GetSubRequestOrigin(
-      permissions::RequestType::kBraveEthereum, GetLastCommitedOrigin(),
-      eth_account->address);
+      GetLastCommitedOrigin(), eth_account->account_id);
   ASSERT_TRUE(sub_request_origin);
   host_content_settings_map()->SetContentSettingDefaultScope(
       sub_request_origin->GetURL(), GetLastCommitedOrigin().GetURL(),

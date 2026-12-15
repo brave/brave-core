@@ -94,13 +94,22 @@ views::BubbleAnchor GetAnchorForBubble(tabs::TabInterface& tab) {
 
 }  // namespace
 
+DEFINE_USER_DATA(WaybackMachinePageActionController);
+
+// static
+WaybackMachinePageActionController* WaybackMachinePageActionController::From(
+    tabs::TabInterface* tab) {
+  return tab ? Get(tab->GetUnownedUserDataHost()) : nullptr;
+}
+
 WaybackMachinePageActionController::WaybackMachinePageActionController(
     tabs::TabInterface& tab,
     page_actions::PageActionController& page_action_controller)
     : tab_(tab),
       page_action_controller_(
           static_cast<page_actions::PageActionControllerImpl&>(
-              page_action_controller)) {}
+              page_action_controller)),
+      scoped_unowned_user_data_(tab.GetUnownedUserDataHost(), *this) {}
 
 WaybackMachinePageActionController::~WaybackMachinePageActionController() {
   if (bubble_tracker_.view()) {
@@ -143,19 +152,6 @@ void WaybackMachinePageActionController::OnWaybackStateChanged(
   UpdatePageAction(tab_->GetContents());
   if (state == WaybackState::kNeedToCheck) {
     MaybeAutoShowBubble();
-  } else if (state == WaybackState::kFound) {
-    NavigateToSnapshot();
-  }
-}
-
-void WaybackMachinePageActionController::NavigateToSnapshot() {
-  content::WebContents* contents = tab_->GetContents();
-  if (!contents) {
-    return;
-  }
-  auto* tab_helper = BraveWaybackMachineTabHelper::From(&tab_.get());
-  if (tab_helper && tab_helper->wayback_state() == WaybackState::kFound) {
-    tab_helper->NavigateToSnapshot();
   }
 }
 

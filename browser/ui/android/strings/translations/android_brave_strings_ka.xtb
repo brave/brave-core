@@ -80,6 +80,7 @@
 <translation id="8982438328166986164">აჩვენებს ვებსაიტის შეთავაზებებს თქვენი სანიშნების და ბრაუზერისტორიის მიხედვით.</translation>
 <translation id="924029461438529367">აჩვენე ძიების შემოთავაზებები</translation>
 <translation id="9148058034647219655">გამოსვლა</translation>
+<translation id="2139186145475833000">მთავარ ეკრანზე დამატება</translation>
 <translation id="7534079972563542000">Unstoppable Domains</translation>
 <translation id="6486983549008741930">კონტენტის ფილტრაცია</translation>
 <translation id="2398817776566547893">გაააქტიურეთ საკუთარი ფილტრები, რომ დაბლოკოთ საერო და ენობრივი სპეციფიკური ტრეკერები</translation>
@@ -223,6 +224,7 @@
 <translation id="6333347122924254968">Brave Rewards ხატულა მისამართის ზოლში დახატვა</translation>
 <translation id="4393974575368329991">ქვედა ნავიგაციის ხელსაწყოების ზოლი</translation>
 <translation id="1834226716203076292">აჩვენე ქვედა ზოლი მთავარ გვერდზე, სანიშნეებზე და ძიებაზე სწრაფი წვდომისთვის</translation>
+<translation id="4710427589850912983">ქვედა ხელსაწყოთა პანელი</translation>
 <translation id="1422686363939271829">ეს პარამეტრი გათიშულია, როდესაც ქვედა მისამართის ზოლის პოზიციაა შერჩეული</translation>
 <translation id="6587448235155023666">თქვენი ცვლილებები ძალაში შევა მომდევნო ჯერ Brave-ის გადატვირთვისას</translation>
 <translation id="8701563696941209024">გადატვირთვა ახლა</translation>
@@ -233,10 +235,11 @@
 <translation id="7198716519700700181">დაბლოკეთ შეფერხებები სტრიმინგის დროს</translation>
 <translation id="7095369065154683007">შეუერთდით Web Discovery Project-ს ინდექსის ზრდასა და საძიებო შედეგების გაუმჯობესებაში დასახმარებლად. <ph name="LEARN_MORE_START"/>გაიგეთ მეტი<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Brave ლოგო</translation>
-<translation id="4767173360729868049">დაეხმარეთ Brave ძიებას ილუსტრაცია</translation>
-<translation id="8241918461631453498">დაბლოკეთ შეფერხებები ილუსტრაცია</translation>
-<translation id="8213310572767907663">გააკეთეთ Brave უკეთესი ილუსტრაცია</translation>
 <translation id="2427917529469438577">დაბლოკეთ დამ烦 შეფერხებები თქვენი საყვარელი სტრიმინგ საიტებზე.</translation>
+<translation id="4449306641116952869">გახადეთ Brave თქვენებური</translation>
+<translation id="6277590914988156928">მოარგეთ ბრაუზერი თქვენს გემოვნებას: თემა, მისამართების ზოლის მდებარეობა, მალსახმობები და სხვა.</translation>
+<translation id="7180865173735832675">დარეგულირება</translation>
+<translation id="4485415417734000333">ნაგულისხმევის გამოყენება</translation>
 <translation id="7818938154803162778">რა თქმა უნდა</translation>
 <translation id="5298784657468199167">დიაგნოსტიკური რეპორტების გაგზავნა</translation>
 <translation id="6188781052835527980">დიაგნოსტიკური რეპორტების გაგზავნა რაიმე ხარვეზის წარმოშობის დროს.</translation>
@@ -406,9 +409,10 @@
 <translation id="4546260624932151782">ფავორიტების ჩვენება</translation>
 <translation id="5313967007315987356">საიტის დამატება</translation>
 <translation id="1773147648972887693">ხშირად მონახულებულთა ჩვენება</translation>
+<translation id="7241895942170201367">ხანგრძლივად დააჭირეთ ხატულას, რომ გადაერთოთ რჩეულებსა და ხშირად მონახულებულ საიტებს შორის</translation>
 <translation id="7134741506051403308">ვიჯეტის დამალვა</translation>
 <translation id="1247759249260562308">ფავორიტის ჩასწორება</translation>
-<translation id="6387214885349500492">ამ ფავორიტის მიმაგრება</translation>
+<translation id="7461924472993315131">დამაგრება</translation>
 <translation id="7462178177755090262">საწყისი ეკრანი</translation>
 <translation id="5365434987337264071">ბოლო გახსნილი ჩანართი</translation>
 <translation id="6019856124237323989">{HOURS, plural, =1 {ახალი ჩანართი იქმნება <ph name="HOURS_ONE"/>-საათიანი უმოქმედობის შემდეგ} other {ახალი ჩანართი იქმნება <ph name="HOURS_MANY"/> საათიანი უმოქმედობის შემდეგ}}</translation>
@@ -854,9 +858,6 @@
 <translation id="4305817255990598646">გადართვა</translation>
 <translation id="4804818685124855865">გათიშვა</translation>
 <translation id="8009571545960303544">თქვენი ხელმოწერა მოთხოვნილია</translation>
-<translation id="3484981968509595506">DApp-ს სჭირდება თქვენი საჯარო შიფვრის გასაღები</translation>
-<translation id="2300240008330189182"><ph name="URL"/> ითხოვს თქვენი საფულის საჯარო დაშიფვრის გასაღების მიწოდებას. თუ დაეთანხმებით, საიტს ექნება საშუალება გამოგიგზავნოთ დაშიფრული შეტყობინებები.</translation>
-<translation id="3340247553212049934">მიწოდება</translation>
 <translation id="1982257600591932657">ქსელის სახელი</translation>
 <translation id="5052727830821470769">ქსელის URL</translation>
 <translation id="4822132585477111396">ჯაჭვის ID</translation>
@@ -864,9 +865,6 @@
 <translation id="7982789257301363584">ქსელი</translation>
 <translation id="6936860995365507185">ეს საშუალებას მისცემს ამ ქსელს გამოიყენოს Brave საფულე. <ph name="CLICK_START"/>გაიგეთ მეტი<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">დავუშვათ ამ საიტის მიერ ქსელის დამატება?</translation>
-<translation id="4857321293515555666">ეს DApp სურს წაიკითხოს ეს შეტყობინება თქვენი მოთხოვნის დასრულებისთვის.</translation>
-<translation id="714506544401754321">შეტყობინების გაშიფრვა</translation>
-<translation id="5039804452771397117">დაშვება</translation>
 <translation id="3378339846292573874">შემოთავაზებული ტოკენის დამატება</translation>
 <translation id="2322227405137827074">გსურთ ამ ტოკენის იმპორტი?</translation>
 <translation id="1324417023773393937">Brave ბრაუზერი</translation>

@@ -1,0 +1,15 @@
+diff --git a/chrome/browser/extensions/extension_tab_util.cc b/chrome/browser/extensions/extension_tab_util.cc
+index 263c9d4d7442d337c217310dc8f1c0bee843608d..6ccc39d8bc50acbdae0e96607b638013882c1f19 100644
+--- a/chrome/browser/extensions/extension_tab_util.cc
++++ b/chrome/browser/extensions/extension_tab_util.cc
+@@ -952,7 +952,9 @@ std::optional<api::tab_groups::TabGroup> ExtensionTabUtil::CreateTabGroupObject(
+   if (!browser) {
+     return std::nullopt;
+   }
+-  CHECK(SupportsTabGroups(browser));
++  if (!SupportsTabGroups(browser)) {
++    return std::nullopt;
++  }
+   TabListInterface* tab_list = TabListInterface::From(browser);
+   if (!tab_list) {
+     return std::nullopt;

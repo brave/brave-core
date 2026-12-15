@@ -15,10 +15,12 @@
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/constants/pref_names.h"
+#include "brave/components/query_filter/common/pref_names.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
 #include "components/content_settings/core/common/content_settings.h"
 #include "components/content_settings/core/common/content_settings_types.h"
 #include "components/sync_preferences/testing_pref_service_syncable.h"
+#include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 #include "url/gurl.h"
 
@@ -35,6 +37,8 @@ class BraveShieldsSettingsServiceTest : public testing::Test {
     HostContentSettingsMap::RegisterProfilePrefs(profile_prefs_.registry());
     brave_shields::RegisterShieldsP3AProfilePrefs(profile_prefs_.registry());
     brave_shields::RegisterShieldsP3ALocalPrefs(local_state_.registry());
+    profile_prefs_.registry()->RegisterBooleanPref(
+        query_filter::kTrackingQueryParametersFilteringEnabled, true);
     host_content_settings_map_ = new HostContentSettingsMap(
         &profile_prefs_, false /* is_off_the_record */,
         false /* store_last_modified */, false /* restore_session */,
@@ -68,10 +72,6 @@ class BraveShieldsSettingsServiceTest : public testing::Test {
   }
 
  private:
-  // These tests are part of the "brave_components_unittests" target and the
-  // test runner inherits from base::TestSuite rather than ChromeTestSuite.
-  // The latter is the one that automatically adds this seed for tests.
-  // See chrome_test_suite.h for the equivalent seed.
   brave_shields::ScopedStableFarblingTokensForTesting stable_farbling_seed_{
       1, base::Token()};
   base::test::TaskEnvironment task_environment_;
@@ -99,6 +99,24 @@ TEST_F(BraveShieldsSettingsServiceTest, BraveShieldsEnabled) {
       GURL("https://example.com")));
   EXPECT_TRUE(brave_shields::IsBraveShieldsEnabled(
       GetHostContentSettingsMap(), GURL("https://example.com")));
+}
+
+TEST_F(BraveShieldsSettingsServiceTest, IsQueryFilteringEnabled) {
+  const GURL other_url("https://example.com");
+  EXPECT_TRUE(brave_shields_settings()->IsQueryFilteringEnabled(kTestUrl));
+
+  // Disabling Brave Shields for a site only affects that site.
+  brave_shields_settings()->SetBraveShieldsEnabled(false, kTestUrl);
+  EXPECT_FALSE(brave_shields_settings()->IsQueryFilteringEnabled(kTestUrl));
+  EXPECT_TRUE(brave_shields_settings()->IsQueryFilteringEnabled(other_url));
+
+  // Disabling the pref turns query filtering off for every site.
+  GetProfilePrefs()->SetBoolean(
+      query_filter::kTrackingQueryParametersFilteringEnabled, false);
+  EXPECT_FALSE(brave_shields_settings()->IsQueryFilteringEnabled(other_url));
+  GetProfilePrefs()->SetBoolean(
+      query_filter::kTrackingQueryParametersFilteringEnabled, true);
+  EXPECT_TRUE(brave_shields_settings()->IsQueryFilteringEnabled(other_url));
 }
 
 TEST_F(BraveShieldsSettingsServiceTest, IsBraveShieldsManaged) {
@@ -225,6 +243,9 @@ TEST_F(BraveShieldsSettingsServiceTest, FingerprintMode) {
   // iOS does not support FingerprintMode::STRICT_MODE
 #if !BUILDFLAG(IS_IOS)
   // when kBraveShowStrictFingerprintingMode flag is disabled
+  base::test::ScopedFeatureList scoped_feature_list;
+  scoped_feature_list.InitAndDisableFeature(
+      brave_shields::features::kBraveShowStrictFingerprintingMode);
   brave_shields_settings()->SetFingerprintMode(FingerprintMode::STRICT_MODE,
                                                kTestUrl);
   // verify it returns FingerprintMode::STANDARD_MODE
@@ -236,7 +257,7 @@ TEST_F(BraveShieldsSettingsServiceTest, FingerprintMode) {
             brave_shields::ControlType::DEFAULT);
 
   // enable kBraveShowStrictFingerprintingMode flag
-  base::test::ScopedFeatureList scoped_feature_list;
+  scoped_feature_list.Reset();
   scoped_feature_list.InitAndEnableFeature(
       brave_shields::features::kBraveShowStrictFingerprintingMode);
   brave_shields_settings()->SetFingerprintMode(FingerprintMode::STRICT_MODE,
@@ -427,6 +448,58 @@ TEST_F(BraveShieldsSettingsServiceShredFeatureTest, DefaultAutoShredMode) {
                 kTestUrl, GURL(),
                 brave_shields::AutoShredSetting::kContentSettingsType),
             AutoShredDictFrom(AutoShredMode::NEVER));
+}
+
+TEST_F(BraveShieldsSettingsServiceShredFeatureTest, GetUrlsWithAutoShredMode) {
+  const GURL kAppExitUrl{"https://app-exit.com"};
+  const GURL kLastTabUrl{"https://last-tab.com/some/path"};
+
+  EXPECT_THAT(brave_shields_settings()->GetUrlsWithAutoShredMode(
+                  AutoShredMode::APP_EXIT),
+              testing::IsEmpty());
+
+  brave_shields_settings()->SetAutoShredMode(AutoShredMode::APP_EXIT,
+                                             kAppExitUrl);
+  brave_shields_settings()->SetAutoShredMode(AutoShredMode::LAST_TAB_CLOSED,
+                                             kLastTabUrl);
+  brave_shields_settings()->SetAutoShredMode(AutoShredMode::NEVER, kTestUrl);
+
+  // Urls are returned in their representative (scheme + host) form.
+  EXPECT_THAT(brave_shields_settings()->GetUrlsWithAutoShredMode(
+                  AutoShredMode::APP_EXIT),
+              testing::ElementsAre(GURL("https://app-exit.com/")));
+  EXPECT_THAT(brave_shields_settings()->GetUrlsWithAutoShredMode(
+                  AutoShredMode::LAST_TAB_CLOSED),
+              testing::ElementsAre(GURL("https://last-tab.com/")));
+  EXPECT_THAT(
+      brave_shields_settings()->GetUrlsWithAutoShredMode(AutoShredMode::NEVER),
+      testing::ElementsAre(GURL("https://brave.com/")));
+
+  // A mode change moves the url to the other bucket.
+  brave_shields_settings()->SetAutoShredMode(AutoShredMode::APP_EXIT,
+                                             kLastTabUrl);
+  EXPECT_THAT(brave_shields_settings()->GetUrlsWithAutoShredMode(
+                  AutoShredMode::LAST_TAB_CLOSED),
+              testing::IsEmpty());
+  EXPECT_THAT(brave_shields_settings()->GetUrlsWithAutoShredMode(
+                  AutoShredMode::APP_EXIT),
+              testing::UnorderedElementsAre(GURL("https://app-exit.com/"),
+                                            GURL("https://last-tab.com/")));
+}
+
+TEST_F(BraveShieldsSettingsServiceShredFeatureTest,
+       GetUrlsWithAutoShredModeSkipsDefault) {
+  brave_shields_settings()->SetDefaultAutoShredMode(AutoShredMode::APP_EXIT);
+
+  // The default (wildcard) setting has no url associated with it.
+  EXPECT_THAT(brave_shields_settings()->GetUrlsWithAutoShredMode(
+                  AutoShredMode::APP_EXIT),
+              testing::IsEmpty());
+
+  brave_shields_settings()->SetAutoShredMode(AutoShredMode::APP_EXIT, kTestUrl);
+  EXPECT_THAT(brave_shields_settings()->GetUrlsWithAutoShredMode(
+                  AutoShredMode::APP_EXIT),
+              testing::ElementsAre(GURL("https://brave.com/")));
 }
 
 #if !BUILDFLAG(IS_IOS)

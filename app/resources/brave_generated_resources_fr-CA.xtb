@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 ou modifiez les autorisations plus tard à l'adresse <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Apprenez-en davantage sur Widevine</translation>
+<translation id="3318169548229684688">Télécharger un modèle de reconnaissance vocale (<ph name="DOWNLOAD_SIZE"/>) pour traiter la voix sur cet appareil</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> vous demande de</translation>
 <translation id="3218385319396786393">La lecture automatique a été bloquée sur cette page</translation>
 <translation id="4988333904713528597">Autorisez toujours l'activation de la lecture automatique <ph name="HOST"/></translation>
@@ -90,6 +91,9 @@ ou modifiez les autorisations plus tard à l'adresse <ph name="SETTINGS_EXTENION
 <translation id="2638041073279639246">Ouvrir le lien dans une fenêtre privée avec Tor</translation>
 <translation id="3425600262621021599">Ouvrir le lien dans la fenêtre privée de Brave avec Tor</translation>
 <translation id="474217410105706308">Couper le son de l'onglet</translation>
+<translation id="9157697743260533322">Échec de la configuration des mises à jour automatiques pour tous les utilisateurs (erreur de lancement de la prévérification : <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">Échec de la configuration des mises à jour automatiques pour tous les utilisateurs (erreur d’exécution de la prévérification : <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">Détails de l'erreur :</translation>
 <translation id="2804710924397009224">Masquer l’icône du programme de récompenses Brave</translation>
 <translation id="5029193871181468990">Masquer l’icône du programme de récompenses Brave</translation>
 <translation id="2808103541110899519">Masquer l'icône du portefeuille Brave</translation>
@@ -415,6 +419,8 @@ ou modifiez les autorisations plus tard à l'adresse <ph name="SETTINGS_EXTENION
 <translation id="3718176486689879621">Les dossiers sont des onglets de navigateur à code couleur qui isolent vos données de navigation, telles que les cookies, le cache et le stockage du site, dans des contextes distincts. <ph name="BEGIN_LINK"/>En savoir plus<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">Activer les dossiers</translation>
 <translation id="4858772568604670131">Toujours utiliser la mini icône pour les conteneurs</translation>
+<translation id="2150010384574112029">Ouvrir les nouveaux onglets dans</translation>
+<translation id="6240821072888636753">Demander à chaque fois</translation>
 <translation id="7773735778926921278">Ajouter un dossier</translation>
 <translation id="8900907990448657776">Modifier le dossier</translation>
 <translation id="7900511996284443779">Supprimer le dossier</translation>
@@ -610,6 +616,8 @@ ou modifiez les autorisations plus tard à l'adresse <ph name="SETTINGS_EXTENION
 <translation id="3540231253392253941">Utiliser les services de Google pour la messagerie poussée</translation>
 <translation id="2224032129673914306">Recherche sémantique dans l'historique</translation>
 <translation id="6045998903985162478">Indexez les pages que vous visitez afin de les retrouver facilement dans l'historique, les onglets ouverts et Leo.</translation>
+<translation id="3962946446120925966">Reconnaissance vocale sur l'appareil</translation>
+<translation id="6408242130028978631">Téléchargez un modèle de reconnaissance vocale (<ph name="DOWNLOAD_SIZE"/>) pour que les sites puissent traiter la voix sur cet appareil. Désactivez cette option pour supprimer le modèle.</translation>
 <translation id="5813105074916486721">Conservation locale de l'historique</translation>
 <translation id="5671611745062206644">Durée pendant laquelle Brave stocke votre historique de navigation localement</translation>
 <translation id="7184510058087008090">1 jour</translation>
@@ -623,7 +631,7 @@ ou modifiez les autorisations plus tard à l'adresse <ph name="SETTINGS_EXTENION
 <translation id="933652931229970927">Envoyer automatiquement les rapports de diagnostic</translation>
 <translation id="8868426106596092089">Contribuez à améliorer la stabilité des produits de Brave en envoyant automatiquement des rapports de diagnostic lorsque le navigateur Brave plante ou se bloque</translation>
 <translation id="4891600875049212418">Protégez votre vie privée lorsque vous consultez des sites sensibles</translation>
-<translation id="1022603984240541480">Afficher la notification d'ajustement des paramètres de confidentialité sur les sites compatibles</translation>
+<translation id="377654578483958889">Afficher la notification d'ajustement des paramètres de confidentialité sur les sites compatibles</translation>
 <translation id="3528176629974273019">Permet à Brave de suggérer (et d'ajuster) automatiquement des paramètres de confidentialité propres au site.</translation>
 <translation id="2740687181110647855">Outil d'ajustement des paramètres de confidentialité</translation>
 <translation id="509873765238158442">Bloquer la fonction Recall de Microsoft</translation>
@@ -791,8 +799,6 @@ ou modifiez les autorisations plus tard à l'adresse <ph name="SETTINGS_EXTENION
 <translation id="811745063252080651">Résolvez le CAPTCHA pour demander un pont.</translation>
 <translation id="6936835573742749135">Impossible de demander un CAPTCHA. Réessayez plus tard.</translation>
 <translation id="2653659639078652383">Envoyer</translation>
-<translation id="1294350054292274934">Résoudre uniquement les adresses .onion dans les fenêtres Tor</translation>
-<translation id="4745128937437681681">Les services onion ne seront pas disponibles en dehors des fenêtres Tor</translation>
 <translation id="6305528566126073902">Utilisez le composant de gestion des droits numériques (DRM) Widevine pour visualiser des vidéos en streaming protégées et d'autres contenus dans le navigateur</translation>
 <translation id="1314131187310290315">Extensions Manifest V2</translation>
 <translation id="2488433650767270565">Les extensions Manifest V2 seront supprimées du Chrome Web Store, mais sont toujours prises en charge dans Brave. Activez/Désactivez pour télécharger et installer, ou pour désinstaller.</translation>
@@ -814,7 +820,6 @@ ou modifiez les autorisations plus tard à l'adresse <ph name="SETTINGS_EXTENION
 <translation id="6942354363301686374">Extensions (pas de solution de secours)</translation>
 <translation id="702381242110464396">Extensions (solution de secours du portefeuille Brave)</translation>
 <translation id="4718664830805652430">Devise de base par défaut</translation>
-<translation id="7992507032049865603">Cryptomonnaie de base par défaut</translation>
 <translation id="3044369626313583722">Bouton Afficher le portefeuille Brave</translation>
 <translation id="7568430944629653319">Activer la détection des NFT</translation>
 <translation id="970496996377628529">Ajoutez automatiquement les NFT que vous possédez au portefeuille à l'aide d'API tierces.</translation>
@@ -1019,4 +1024,9 @@ ou modifiez les autorisations plus tard à l'adresse <ph name="SETTINGS_EXTENION
 <translation id="6578040791557152233">Téléverser une image de profil personnalisée</translation>
 <translation id="9222124079546967592">Supprimer l'image de profil personnalisée</translation>
 <translation id="6058660912941570282">Brave ne peut pas utiliser ce fichier. Choisissez une autre image et réessayez.</translation>
+<translation id="378611282717571199">Meilleures correspondances pour « <ph name="SEARCH_QUERY"/> »</translation>
+<translation id="4785998536350006000">Recherche de « <ph name="SEARCH_QUERY"/> » en cours</translation>
+<translation id="4445964943162061557">Il s'agit d'une fonctionnalité expérimentale qui ne trouvera pas toujours les bons résultats.</translation>
+<translation id="1755255740225670707">meilleure correspondance</translation>
+<translation id="8445477278091207244">meilleures correspondances</translation>
 </translationbundle>

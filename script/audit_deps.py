@@ -42,7 +42,6 @@ NPM_EXCLUDE_PATHS = [
 CARGO_INCLUDE_PATHS = [
     os.path.join('third_party', 'rust', 'chromium_crates_io'),
     os.path.join('tools', 'crates'),
-    os.path.join('components', 'skus', 'browser', 'rs', 'wasm'),
 ]
 
 

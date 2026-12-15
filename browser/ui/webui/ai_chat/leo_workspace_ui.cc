@@ -7,12 +7,14 @@
 
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include "base/check.h"
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "base/logging.h"
 #include "base/strings/strcat.h"
+#include "brave/browser/ui/webui/ai_chat/leo_workspace_page_handler.h"
 #include "brave/components/ai_chat/core/browser/utils.h"
 #include "brave/components/ai_chat/core/common/constants.h"
 #include "brave/components/ai_chat/core/common/features.h"
@@ -29,6 +31,7 @@
 #include "content/public/browser/web_ui.h"
 #include "content/public/browser/web_ui_data_source.h"
 #include "content/public/common/url_constants.h"
+#include "printing/buildflags/buildflags.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
 #include "third_party/blink/public/common/service_worker/service_worker_status_code.h"
 #include "third_party/blink/public/common/storage_key/storage_key.h"
@@ -95,7 +98,9 @@ void CreateAndAddViewerDataSource(content::BrowserContext* browser_context,
 
   // Viewer-specific CSP overrides: allow 'unsafe-inline' styles for dynamic
   // content, allow framing itself for file display, allow being framed by
-  // workspace and AI Chat page, and allow service worker.
+  // workspace, the AI Chat page and its conversation frame (frame-ancestors is
+  // checked against every ancestor, and the workspace is framed by either),
+  // and allow service worker.
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::StyleSrc,
       "style-src 'self' 'unsafe-inline' chrome-untrusted://resources;");
@@ -103,8 +108,9 @@ void CreateAndAddViewerDataSource(content::BrowserContext* browser_context,
       network::mojom::CSPDirectiveName::FrameSrc, "frame-src 'self';");
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::FrameAncestors,
-      absl::StrFormat("frame-ancestors %s %s;", UntrustedOrigin(workspace_host),
-                      kAIChatUIURL));
+      absl::StrFormat("frame-ancestors %s %s %s;",
+                      UntrustedOrigin(workspace_host), kAIChatUIURL,
+                      kAIChatUntrustedConversationUIURL));
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::WorkerSrc, "worker-src 'self';");
   source->OverrideContentSecurityPolicy(
@@ -118,6 +124,10 @@ void CreateAndAddWorkspaceDataSource(content::BrowserContext* browser_context,
   content::WebUIDataSource* source = CreateAndAddDataSource(
       browser_context, url.host(), IDR_AI_CHAT_LEO_WORKSPACE_HTML);
 
+  // Whether LeoWorkspaceHandler.PrintFileToPdf can print, so that the page
+  // only offers html_to_pdf where it works.
+  source->AddBoolean("isPrintToPdfSupported", BUILDFLAG(ENABLE_PRINTING));
+
   // Workspace-specific CSP overrides: allow inline styles and framing the
   // viewer origin.
   source->OverrideContentSecurityPolicy(
@@ -126,13 +136,14 @@ void CreateAndAddWorkspaceDataSource(content::BrowserContext* browser_context,
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::FrameSrc,
       absl::StrFormat("frame-src %s;",
-                      UntrustedOrigin(base::StrCat(
-                          {kAIChatLeoWorkspaceViewUIHostPrefix, url.host()}))));
+                      GetLeoWorkspaceViewerOrigin(url.host()).Serialize()));
 
-  // Allow being framed by the AI Chat page for the workspace file lightbox.
+  // Allow being framed by the AI Chat page for the workspace file lightbox, and
+  // by its conversation frame for `::workspace[path]{inline}` directives.
   source->OverrideContentSecurityPolicy(
       network::mojom::CSPDirectiveName::FrameAncestors,
-      absl::StrFormat("frame-ancestors %s;", kAIChatUIURL));
+      absl::StrFormat("frame-ancestors %s %s;", kAIChatUIURL,
+                      kAIChatUntrustedConversationUIURL));
 }
 
 // Registers the service worker from the browser since chrome-untrusted://
@@ -168,6 +179,11 @@ void RegisterViewerServiceWorker(content::BrowserContext* browser_context,
 }
 
 }  // namespace
+
+url::Origin GetLeoWorkspaceViewerOrigin(std::string_view workspace_host) {
+  return url::Origin::Create(GURL(UntrustedOrigin(
+      base::StrCat({kAIChatLeoWorkspaceViewUIHostPrefix, workspace_host}))));
+}
 
 bool LeoWorkspaceUIConfig::IsWebUIEnabled(
     content::BrowserContext* browser_context) {
@@ -215,6 +231,14 @@ LeoWorkspaceUI::LeoWorkspaceUI(content::WebUI* web_ui, const GURL& url)
 }
 
 LeoWorkspaceUI::~LeoWorkspaceUI() = default;
+
+void LeoWorkspaceUI::BindInterface(
+    mojo::PendingReceiver<mojom::LeoWorkspaceHandler> receiver) {
+  page_handler_ =
+      std::make_unique<LeoWorkspacePageHandler>(web_ui(), std::move(receiver));
+}
+
+WEB_UI_CONTROLLER_TYPE_IMPL(LeoWorkspaceUI)
 
 LeoWorkspaceViewUI::LeoWorkspaceViewUI(content::WebUI* web_ui, const GURL& url)
     : ui::UntrustedWebUIController(web_ui) {

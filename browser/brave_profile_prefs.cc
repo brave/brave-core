@@ -418,6 +418,11 @@ void RegisterProfilePrefsForMigration(
 #if BUILDFLAG(ENABLE_TOR)
   tor::TorProfileService::RegisterProfilePrefsForMigration(registry);
 #endif
+
+#if !BUILDFLAG(IS_ANDROID)
+  // Added 2026-11
+  registry->RegisterBooleanPref(prefs::kBraveVerticalTabsEnabled, false);
+#endif
 }
 
 void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
@@ -429,6 +434,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
       registry);
   // autofill
   registry->RegisterBooleanPref(kBraveAutofillPrivateWindows, true);
+  registry->RegisterBooleanPref(kBravePasswordManagerFillEnabled, true);
   // appearance
   registry->RegisterBooleanPref(kShowBookmarksButton, true);
 
@@ -498,6 +504,7 @@ void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
   registry->RegisterBooleanPref(kNewTabPageShowClock, false);
   registry->RegisterStringPref(kNewTabPageClockFormat, "");
   registry->RegisterBooleanPref(kNewTabPageShowStats, true);
+  registry->RegisterIntegerPref(kNewTabPageRecapPromoDismissedVersion, 0);
   registry->RegisterBooleanPref(kNewTabPageShowRewards, true);
 
 #if BUILDFLAG(ENABLE_BRAVE_TALK)

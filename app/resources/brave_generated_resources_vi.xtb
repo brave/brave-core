@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Hoặc thay đổi sau tại <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Tìm hiểu thêm về Widevine</translation>
+<translation id="3318169548229684688">tải xuống mô hình nhận dạng giọng nói (<ph name="DOWNLOAD_SIZE"/>) để xử lý giọng nói trên thiết bị này</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> đang yêu cầu bạn</translation>
 <translation id="3218385319396786393">Tự động phát bị chặn trên trang này</translation>
 <translation id="4988333904713528597">Luôn cho phép tự động phát trên <ph name="HOST"/></translation>
@@ -90,6 +91,9 @@ Hoặc thay đổi sau tại <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="2638041073279639246">Mở liên kết trong cửa sổ cá nhân mới với công nghệ Tor</translation>
 <translation id="3425600262621021599">Mở liên kết trong cửa sổ cá nhân Brave với công nghệ Tor</translation>
 <translation id="474217410105706308">Tắt tiếng tab</translation>
+<translation id="9157697743260533322">Không thể thiết lập cập nhật tự động cho tất cả người dùng (lỗi khởi chạy quy trình kiểm tra trước: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">Không thể thiết lập cập nhật tự động cho tất cả người dùng (lỗi thực thi quy trình kiểm tra trước: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">Chi tiết lỗi:</translation>
 <translation id="2804710924397009224">Ẩn Biểu tượng Phần thưởng Brave</translation>
 <translation id="5029193871181468990">Ẩn biểu tượng Brave Phần thưởng</translation>
 <translation id="2808103541110899519">Ẩn biểu tượng Ví Brave</translation>
@@ -415,6 +419,8 @@ Hoặc thay đổi sau tại <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="3718176486689879621">Vùng chứa là các thẻ trình duyệt được mã hóa màu giúp cô lập dữ liệu duyệt web của bạn, chẳng hạn như cookie, cache và storage của site vào các ngữ cảnh riêng biệt. <ph name="BEGIN_LINK"/>Tìm hiểu thêm<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">Bật vùng chứa</translation>
 <translation id="4858772568604670131">Luôn dùng biểu tượng nhỏ cho vùng chứa</translation>
+<translation id="2150010384574112029">Mở thẻ mới trong</translation>
+<translation id="6240821072888636753">Hỏi mỗi lần</translation>
 <translation id="7773735778926921278">Thêm vùng chứa mới</translation>
 <translation id="8900907990448657776">Chỉnh sửa vùng chứa</translation>
 <translation id="7900511996284443779">Xóa vùng chứa</translation>
@@ -610,6 +616,8 @@ Hoặc thay đổi sau tại <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="3540231253392253941">Sử dụng các dịch vụ của Google để nhắn tin đẩy</translation>
 <translation id="2224032129673914306">Tìm kiếm lịch sử theo ngữ nghĩa</translation>
 <translation id="6045998903985162478">Lập chỉ mục các trang bạn truy cập để bạn có thể dễ dàng tìm thấy chúng trong lịch sử, các thẻ đang mở và Leo.</translation>
+<translation id="3962946446120925966">Nhận dạng giọng nói trên thiết bị</translation>
+<translation id="6408242130028978631">Tải xuống mô hình nhận dạng giọng nói (<ph name="DOWNLOAD_SIZE"/>) để các trang web có thể xử lý giọng nói trên thiết bị này. Tắt tùy chọn này để xóa mô hình.</translation>
 <translation id="5813105074916486721">Lưu giữ lịch sử tại chỗ</translation>
 <translation id="5671611745062206644">Brave lưu trữ lịch sử duyệt web của bạn tại chỗ trong bao lâu</translation>
 <translation id="7184510058087008090">1 ngày</translation>
@@ -623,7 +631,7 @@ Hoặc thay đổi sau tại <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="933652931229970927">Tự động gửi báo cáo chẩn đoán</translation>
 <translation id="8868426106596092089">Giúp cải thiện độ ổn định của sản phẩm Brave bằng cách tự động gửi báo cáo chẩn đoán khi Trình duyệt Brave gặp sự cố hoặc đóng băng</translation>
 <translation id="4891600875049212418">Để chế độ ẩn danh khi truy cập các trang web nhạy cảm</translation>
-<translation id="1022603984240541480">Hiển thị thông báo điều chỉnh cài đặt Quyền riêng tư trên các trang tương thích</translation>
+<translation id="377654578483958889">Hiển thị thông báo điều chỉnh cài đặt quyền riêng tư trên các trang tương thích</translation>
 <translation id="3528176629974273019">Cho phép Brave tự động đề xuất (và điều chỉnh) các cài đặt quyền riêng tư dành riêng cho trang.</translation>
 <translation id="2740687181110647855">Công cụ Tinh chỉnh cài đặt quyền riêng tư</translation>
 <translation id="509873765238158442">Chặn Microsoft Recall</translation>
@@ -791,8 +799,6 @@ Hoặc thay đổi sau tại <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="811745063252080651">Giải mã CAPTCHA để yêu cầu cầu nối.</translation>
 <translation id="6936835573742749135">Không thể yêu cầu CAPTCHA. Thử lại sau.</translation>
 <translation id="2653659639078652383">Gửi</translation>
-<translation id="1294350054292274934">Chỉ giải quyết các địa chỉ .onion trong cửa sổ Tor</translation>
-<translation id="4745128937437681681">Dịch vụ Onion sẽ không khả dụng bên ngoài cửa sổ Tor</translation>
 <translation id="6305528566126073902">Sử dụng thành phần quản lý bản quyền kỹ thuật số Widevine (DRM) để xem video phát trực tuyến được bảo vệ và nội dung khác trong trình duyệt</translation>
 <translation id="1314131187310290315">Tiện ích mở rộng Manifest V2</translation>
 <translation id="2488433650767270565">Các tiện ích mở rộng Manifest V2 sau đây sẽ bị xóa khỏi Cửa hàng Chrome trực tuyến nhưng vẫn được hỗ trợ trong Brave. Chuyển đổi để tải xuống và cài đặt hoặc để gỡ cài đặt.</translation>
@@ -814,7 +820,6 @@ Hoặc thay đổi sau tại <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6942354363301686374">Tiện ích mở rộng (không dự phòng)</translation>
 <translation id="702381242110464396">Tiện ích mở rộng (Dự phòng Ví Brave)</translation>
 <translation id="4718664830805652430">Tiền tệ cơ sở mặc định</translation>
-<translation id="7992507032049865603">Tiền mã hóa cơ sở mặc định</translation>
 <translation id="3044369626313583722">Hiển thị nút Ví Brave</translation>
 <translation id="7568430944629653319">Bật khám phá NFT</translation>
 <translation id="970496996377628529">Tự động thêm NFT mà bạn sở hữu vào Ví bằng API của bên thứ ba.</translation>
@@ -1020,4 +1025,9 @@ Leo AI trong tương lai và cũng sẽ xóa lịch sử trò chuyện, các tù
 <translation id="6578040791557152233">Tải lên ảnh hồ sơ tùy chỉnh</translation>
 <translation id="9222124079546967592">Xóa ảnh hồ sơ tùy chỉnh</translation>
 <translation id="6058660912941570282">Brave không thể sử dụng tập tin này. Hãy chọn ảnh khác và thử lại.</translation>
+<translation id="378611282717571199">Kết quả phù hợp nhất cho "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4785998536350006000">Đang tìm kiếm "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4445964943162061557">Đây là tính năng thử nghiệm và không phải lúc nào cũng cho kết quả chính xác.</translation>
+<translation id="1755255740225670707">kết quả phù hợp nhất</translation>
+<translation id="8445477278091207244">các kết quả phù hợp nhất</translation>
 </translationbundle>

@@ -63,6 +63,7 @@ source_set("unit_tests") {
     "//brave/components/new_tab_takeover/mojom",
     "//brave/components/ntp_background_images/browser",
     "//brave/components/ntp_background_images/browser:test_support",
+    "//brave/components/sponsored_content:test_support",
     "//chrome/browser/autocomplete",
     "//chrome/browser/profiles:profile",
     "//chrome/browser/search_engines",

@@ -37,7 +37,6 @@
 <translation id="2327492829706409234">Uygulamayı etkinleştir</translation>
 <translation id="2350172092385603347">Yerelleştirme kullanıldı, ancak bildiride default_locale belirtilmedi.</translation>
 <translation id="2576842806987913196">Bu adla bir CRX dosyası zaten var.</translation>
-<translation id="8808478386290700967">Brave Web Store</translation>
 <translation id="2678063897982469759">Tekrar etkinleştir</translation>
 <translation id="2743583586211388067">Bu uzantıya erişim, kuruluşunuzun uzantı risk politikası kapsamında engellendi.</translation>
 <translation id="2766161002040448006">Ebeveyninize sorun</translation>
@@ -136,4 +135,5 @@
 <translation id="9102610709270966160">Uzantıyı Etkinleştir</translation>
 <translation id="93766956588638423">Uzantıyı onar</translation>
 <translation id="941543339607623937">Geçersiz özel anahtar.</translation>
+<translation id="8808478386290700967">İnternet Mağazası</translation>
 </translationbundle>

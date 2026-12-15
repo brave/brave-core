@@ -5,7 +5,9 @@
 
 #include "brave/components/brave_wallet/browser/tx_manager.h"
 
+#include <memory>
 #include <optional>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -15,6 +17,7 @@
 #include "brave/components/brave_wallet/browser/keyring_service.h"
 #include "brave/components/brave_wallet/browser/tx_meta.h"
 #include "brave/components/brave_wallet/browser/tx_service.h"
+#include "url/origin.h"
 
 namespace brave_wallet {
 
@@ -64,6 +67,42 @@ void TxManager::RejectTransaction(const std::string& tx_meta_id,
   meta->set_status(mojom::TransactionStatus::Rejected);
   tx_state_manager_->AddOrUpdateTx(*meta);
   std::move(callback).Run(true);
+}
+
+bool TxManager::RevalidateTransactionForApproval(
+    const std::string& tx_meta_id) {
+  std::unique_ptr<TxMeta> meta = tx_state_manager_->GetTx(tx_meta_id);
+  if (!meta) {
+    return false;
+  }
+
+  // We only ever approve Unapproved transactions.
+  if (meta->status() != mojom::TransactionStatus::Unapproved) {
+    return false;
+  }
+
+  const std::optional<url::Origin>& dapp_origin = meta->dapp_origin();
+  if (!dapp_origin) {
+    // Wallet-initiated transaction, no dApp permission to re-check.
+    return true;
+  }
+
+  if (tx_service_->HasOriginPermission(*dapp_origin, meta->from())) {
+    return true;
+  }
+
+  meta->set_status(mojom::TransactionStatus::Rejected);
+  tx_state_manager_->AddOrUpdateTx(*meta);
+  return false;
+}
+
+bool TxManager::MarkTransactionApproved(TxMeta& meta) {
+  if (!RevalidateTransactionForApproval(meta.id())) {
+    return false;
+  }
+
+  meta.set_status(mojom::TransactionStatus::Approved);
+  return true;
 }
 
 void TxManager::CheckIfBlockTrackerShouldRun(

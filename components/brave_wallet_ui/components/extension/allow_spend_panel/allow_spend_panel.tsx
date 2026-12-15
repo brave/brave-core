@@ -324,6 +324,7 @@ export const AllowSpendPanel = () => {
               onConfirm={onConfirm}
               onReject={onReject}
               isConfirmButtonDisabled={isConfirmButtonDisabled}
+              confirmationId={selectedPendingTransaction.id}
             />
           </Card>
         </ContentWrapper>

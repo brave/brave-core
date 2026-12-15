@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Arba vėliau pakeiskite dalyje <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Daugiau sužinokite apie „Widevine“</translation>
+<translation id="3318169548229684688">atsisiųsti kalbos atpažinimo modelį (<ph name="DOWNLOAD_SIZE"/>), kad kalba būtų apdorojama šiame įrenginyje</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> prašo jūsų</translation>
 <translation id="3218385319396786393">Šiame puslapyje automatinio leidimo funkcija buvo užblokuota</translation>
 <translation id="4988333904713528597">Visada leisti automatinį leidimą svetainėje <ph name="HOST"/></translation>
@@ -90,6 +91,9 @@ Arba vėliau pakeiskite dalyje <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="2638041073279639246">Atidaryti saitą privačiame lange su Tor</translation>
 <translation id="3425600262621021599">Atidaryti saitą Brave privačiame lange su Tor</translation>
 <translation id="474217410105706308">Nutildyti skirtuko garsą</translation>
+<translation id="9157697743260533322">Nepavyko nustatyti automatinių naujinimų visiems naudotojams (išankstinio paleidimo klaida: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">Nepavyko nustatyti automatinių naujinimų visiems naudotojams (išankstinio vykdymo klaida: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">Išsami klaidos informacija:</translation>
 <translation id="2804710924397009224">Slėpti „Brave Rewards“ piktogramą</translation>
 <translation id="5029193871181468990">Slėpti „Brave Rewards“ piktogramą</translation>
 <translation id="2808103541110899519">Slėpti „Brave“ piniginės piktogramą</translation>
@@ -415,6 +419,8 @@ Arba vėliau pakeiskite dalyje <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="3718176486689879621">Konteineriai yra spalvomis koduotos naršyklės kortelės, kurios atskiruose kontekstuose izoliuoja jūsų naršymo duomenis, tokius kaip slapukus, podėlį ir svetainės saugyklą. <ph name="BEGIN_LINK"/>Sužinokite daugiau<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">Įgalinti konteinerius</translation>
 <translation id="4858772568604670131">Konteineriams visada naudoti mažą piktogramą</translation>
+<translation id="2150010384574112029">Atidaryti naujus skirtukus konteineryje</translation>
+<translation id="6240821072888636753">Klausti kiekvieną kartą</translation>
 <translation id="7773735778926921278">Pridėti naują konteinerį</translation>
 <translation id="8900907990448657776">Redaguoti konteinerį</translation>
 <translation id="7900511996284443779">Ištrinti konteinerį</translation>
@@ -610,6 +616,8 @@ Arba vėliau pakeiskite dalyje <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="3540231253392253941">Naudoti „Google“ paslaugas su „Push“ pranešimais</translation>
 <translation id="2224032129673914306">Semantinė istorijos paieška</translation>
 <translation id="6045998903985162478">Indeksuokite lankomus puslapius, kad galėtumėte juos lengvai rasti istorijoje, atidarytose kortelėse ir Leo.</translation>
+<translation id="3962946446120925966">Kalbos atpažinimas įrenginyje</translation>
+<translation id="6408242130028978631">Atsisiųskite kalbos atpažinimo modelį (<ph name="DOWNLOAD_SIZE"/>), kad svetainės galėtų apdoroti kalbą šiame įrenginyje. Išjunkite, kad pašalintumėte modelį.</translation>
 <translation id="5813105074916486721">Vietinės istorijos saugojimas</translation>
 <translation id="5671611745062206644">Kiek ilgai „Brave“ saugo jūsų naršymo istoriją vietoje</translation>
 <translation id="7184510058087008090">1 diena</translation>
@@ -623,7 +631,7 @@ Arba vėliau pakeiskite dalyje <ph name="SETTINGS_EXTENIONS_LINK"/>.</translatio
 <translation id="933652931229970927">Automatiškai siųsti diagnostikos ataskaitas</translation>
 <translation id="8868426106596092089">Padėkite tobulinti „Brave“ produktų stabilumą, automatiškai siųsdami diagnostikos ataskaitas, kai „Brave“ naršyklė užstringa</translation>
 <translation id="4891600875049212418">Naršyti išnykstančiuoju režimu lankant jautrias svetaines</translation>
-<translation id="1022603984240541480">Suderinamose svetainėse rodyti privatumo nustatymų derinimo pranešimą</translation>
+<translation id="377654578483958889">Suderinamose svetainėse rodyti privatumo nustatymų derinimo pranešimą</translation>
 <translation id="3528176629974273019">Leidžia „Brave“ automatiškai siūlyti (ir koreguoti) konkrečioms svetainėms skirtus privatumo nustatymus.</translation>
 <translation id="2740687181110647855">Privatumo nustatymų derinimo įrankis</translation>
 <translation id="509873765238158442">Blokuoti „Microsoft Recall“</translation>
@@ -791,8 +799,6 @@ vėl naudoti sinchronizavimą, turėsite susikurti naują paskyrą ir pridėti �
 <translation id="811745063252080651">Išspręskite CAPTCHA, kad paprašytumėte tilto.</translation>
 <translation id="6936835573742749135">Nepavyko pateikti CAPTCHA užklausos. Bandykite dar kartą vėliau.</translation>
 <translation id="2653659639078652383">Pateikti</translation>
-<translation id="1294350054292274934">Ieškoti .onion adresų tik „Tor“ languose</translation>
-<translation id="4745128937437681681">„Onion“ paslaugos nebus teikiamos už „Tor“ langų</translation>
 <translation id="6305528566126073902">Naudokite „Widevine“ skaitmeninių teisių valdymo (DRM) komponentą, jei norite naršyklėje peržiūrėti apsaugotus transliuojamus vaizdo įrašus ir kitą turinį</translation>
 <translation id="1314131187310290315">Deklaracijos V2 plėtiniai</translation>
 <translation id="2488433650767270565">Šie deklaracijos V2 plėtiniai bus pašalinti iš „Chrome“ žiniatinklio parduotuvės, bet juos vis dar palaikys „Brave“. Perjunkite, kad atsisiųstumėte ir įdiegtumėte arba pašalintumėte.</translation>
@@ -814,7 +820,6 @@ vėl naudoti sinchronizavimą, turėsite susikurti naują paskyrą ir pridėti �
 <translation id="6942354363301686374">Plėtiniai (nėra rezervinio varianto)</translation>
 <translation id="702381242110464396">Plėtiniai (rezervinis „Brave“ piniginės variantas)</translation>
 <translation id="4718664830805652430">Numatytoji bazinė valiuta</translation>
-<translation id="7992507032049865603">Numatytoji bazinė kriptovaliuta</translation>
 <translation id="3044369626313583722">Rodyti „Brave“ piniginės mygtuką</translation>
 <translation id="7568430944629653319">Įjungti NFT aptikimo funkciją</translation>
 <translation id="970496996377628529">Automatiškai įtraukite savo valdomą NFT į piniginę naudodami trečiųjų šalių API.</translation>
@@ -1019,4 +1024,9 @@ vėl naudoti sinchronizavimą, turėsite susikurti naują paskyrą ir pridėti �
 <translation id="6578040791557152233">Įkelti pasirinktinį profilio vaizdą</translation>
 <translation id="9222124079546967592">Pašalinti pasirinktinį profilio vaizdą</translation>
 <translation id="6058660912941570282">„Brave“ negali naudoti šio failo. Pasirinkite kitą vaizdą ir bandykite dar kartą.</translation>
+<translation id="378611282717571199">Geriausi atitikmenys pagal užklausą „<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4785998536350006000">Ieškoma „<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4445964943162061557">Tai eksperimentinė funkcija, todėl ne visada veiks tiksliai.</translation>
+<translation id="1755255740225670707">geriausias atitikmuo</translation>
+<translation id="8445477278091207244">geriausi atitikmenys</translation>
 </translationbundle>

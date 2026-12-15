@@ -22,7 +22,7 @@ Baadhi ya vipengele huenda visipatikane na mabadiliko katika mapendeleo hayatahi
 <translation id="8541922081612557424">Kuhusu Brave</translation>
 <translation id="987734326276404793">Pata arifa za ufuatiliaji wa bei ukitumia Brave kwenye simu yako</translation>
 <translation id="1203500561924088507">Asante kwa kusakinisha. Ni lazima uzime kisha uwashe tena kivinjari chako kabla ya kutumia <ph name="BUNDLE_NAME"/>.</translation>
-<translation id="1213674046343558619"><ph name="IMPORTANT_UPDATE"/> linashughulikiwa. Ili uendelee kuvinjari kwa njia salama, Brave itasasishwa wakati mwingine ambapo hautumii kifaa kwa <ph name="IDLE_DURATION"/>.</translation>
+<translation id="1208896746806402915">Aikoni mpya, njia ile ile ya mkato: Bofya ili uulize maswali unapovinjari ukitumia huduma ya Tafuta katika kidirisha cha pembeni.</translation>
 <translation id="1232234696885483911">Ukifungua kipengele cha Kutafuta kwa Picha, jina la ukurasa, URL na maudhui, ikiwa ni pamoja na PDF, yatatumwa kiotomatiki kwenye seva. <ph name="LEARN_MORE"/></translation>
 <translation id="1934377710648094656">Wakati umeingia katika akaunti, unaweza kutumia manenosiri yako na mengineyo kwenye Akaunti yako ya Brave katika Brave. Ili ubadilishe mipangilio hii, nenda kwenye “Akaunti yako katika Brave”.</translation>
 <translation id="583633806828413086">Onyesha Gemini kwenye Brave katika upau wa menyu wa Mac</translation>
@@ -32,6 +32,7 @@ Baadhi ya vipengele huenda visipatikane na mabadiliko katika mapendeleo hayatahi
 <translation id="3256289531845594061">Unapoingia katika akaunti za huduma za Brave kama Gmail au YouTube ukitumia <ph name="USER_EMAIL"/>, unaweza kuingia katika akaunti kiotomatiki kwenye Brave ukitumia akaunti ile ile</translation>
 <translation id="8508169558526580571">Pakua Brave kwenye simu yako</translation>
 <translation id="1290883685122687410">Hitilafu ya kuweka mipangilio: <ph name="METAINSTALLER_EXIT_CODE"/>. <ph name="WINDOWS_ERROR"/></translation>
+<translation id="9058840494101020071">Kitufe cha "Huduma ya Tafuta katika Brave" kwenye upau wa vidhibiti kina aikoni mpya. Ibofye ili uulize maswali unapovinjari ukitumia huduma ya Tafuta katika Brave.</translation>
 <translation id="4798342026247191171">Weka mipangilio ya wasifu wako mpya wa Brave</translation>
 <translation id="4291722755910963157">Jaribu ukitumia Gemini kwenye Brave</translation>
 <translation id="878572309106296578">Brave inahitaji ruhusa ya kufikia Bluetooth ili kugundua 
@@ -52,11 +53,13 @@ Baadhi ya vipengele huenda visipatikane na mabadiliko katika mapendeleo hayatahi
 <translation id="721261350616678948">Ingia katika Brave</translation>
 <translation id="1547469039832541117">Hukamilisha jukumu lililoangaziwa.</translation>
 <translation id="51545890371361355">Bandika Brave</translation>
+<translation id="1572572333538561328">Fungua tena Modi ya AI kwenye huduma ya Tafuta</translation>
 <translation id="6570689355868013775">Zana usalama za Brave</translation>
 <translation id="1902837727299679178">Brave ingependa kufuta data yako ya Kidhibiti cha Manenosiri. Weka nenosiri lako la Windows ili uruhusu hatua hii.</translation>
 <translation id="1655849915812740665">Nufaika zaidi na Brave ukitumia programu ya Brave kwenye simu yako</translation>
 <translation id="4449148723378534338">Kagua vidhibiti muhimu vya faragha na usalama katika Brave</translation>
 <translation id="1640672724030957280">Inapakua...</translation>
+<translation id="1648201623125974721">Aikoni mpya, njia ile ile ya mkato: Bofya ili uulize maswali unapovinjari ukitumia Majukumu ya Kimuktadha.</translation>
 <translation id="1665602916345474427">Umeingia ukitumia akaunti ya <ph name="USER_NAME"/>, <ph name="USER_EMAIL"/>, uanachama. Fungua menyu ya akaunti</translation>
 <translation id="509363484780540563">Unaweza kutumia Brave wakati wowote unapobofya viungo kwenye ujumbe, hati na programu nyingine. Pia itabandikwa kwenye upauzana wako.</translation>
 <translation id="1709772298389099340">Huwezesha ufikiaji maalum wa <ph name="BROWSER_NAME"/>.</translation>
@@ -74,10 +77,13 @@ Baadhi ya vipengele huenda visipatikane na mabadiliko katika mapendeleo hayatahi
 <translation id="1838374766361614909">Futa utafutaji</translation>
 <translation id="3541642064306182066">Ili ufute data ya kuvinjari kwenye kifaa hiki pekee, bila kuifuta katika Akaunti yako ya Brave, <ph name="BEGIN_LINK"/>ondoka kwenye akaunti ya Brave<ph name="END_LINK"/>.</translation>
 <translation id="5679816001365584346">Pakua Brave kwenye simu yako ili ufungue au uanzishe vikundi vipya vya vichupo popote ulipo.</translation>
+<translation id="1858576284142106424">Funga Modi ya AI katika huduma ya Tafuta</translation>
 <translation id="4559627161887338743">Unaweza kudhibiti Akaunti zako za Brave ulizotumia kuingia katika tovuti na programu. Akaunti zako za Brave hutumiwa kwenye kivinjari cha Brave, Duka la Google Play, Gmail na kwingineko. Iwapo ungependa kuweka akaunti ya mtu mwingine, kama vile mwanafamilia, ongeza mtu mpya kwenye <ph name="DEVICE_TYPE"/> yako badala yake. <ph name="LINK_BEGIN"/>Pata maelezo zaidi<ph name="LINK_END"/></translation>
 <translation id="1862852878885210965">Tafuta ukitumia kipengele cha Kutafuta kwa Picha</translation>
 <translation id="2963742289915075304">Tayari umeingia katika akaunti ya <ph name="EXISTING_USER"/>. Ili utenganishe shughuli zako za kuvinjari, ingia katika akaunti ya Brave kwenye wasifu wako binafsi ukitumia <ph name="USER_EMAIL_ADDRESS"/>. Pia utapata alamisho zako na zaidi kwenye <ph name="DEVICE"/>.</translation>
+<translation id="1880495786739455486">Unaweza kufungua tena huduma ya Tafuta kwenye kidirisha cha pembeni ili uulize maswali unapovinjari</translation>
 <translation id="1880677175115548835">Chagua maandishi</translation>
+<translation id="188102464690227119">Kitufe cha "Huduma ya Tafuta katika kidirisha cha pembeni" kwenye upau wa vidhibiti kina aikoni mpya. Ibofye ili uulize maswali unapovinjari ukitumia huduma ya Tafuta kwenye kidirisha cha pembeni.</translation>
 <translation id="4528406859989804913">Unaingia katika akaunti ukitumia akaunti inayodhibitiwa na kumpa msimamizi wa akaunti hiyo udhibiti wa wasifu wako kwenye Brave. Data yako ya Brave, kama vile programu zako, alamisho, historia, manenosiri, na mipangilio nyingine itahusishwa na<ph name="USER_NAME"/> kabisa. Utaweza kufuta data hii kupitia Dashibodi ya Akaunti za Brave, lakini hutaweza  kuunganisha data hii na akaunti nyingine. Unaweza kwa hiari kuunda wasifu mpya ili kuweka data yako ya Brave iliyo kando. <ph name="LEARN_MORE"/></translation>
 <translation id="2207454583030080759">Brave huhifadhi chaji ya betri kwa kudhibiti shughuli za chinichini na madoido ya picha, kama vile usogezaji rahisi na kasi za picha za video. <ph name="BEGIN_LINK"/>Pata maelezo zaidi kuhusu Kiokoa Nishati<ph name="END_LINK"/></translation>
 <translation id="8643267611122541711">Huduma ya Kisasishaji cha Brave</translation>
@@ -113,7 +119,9 @@ Baadhi ya vipengele huenda visipatikane na mabadiliko katika mapendeleo hayatahi
 <translation id="8841019650931243995">Brave Origin - Kuingia katika Akaunti ya Mtandao - <ph name="PAGE_TITLE"/></translation>
 <translation id="2190166659037789668">Hitilafu ya ukaguzi wa sasisho: <ph name="UPDATE_CHECK_ERROR"/>.</translation>
 <translation id="2058539073923004395">Ondoa akaunti kwenye Brave</translation>
+<translation id="2176281696309337819">Funga huduma ya Tafuta katika Brave</translation>
 <translation id="4022045673362955204">Tumia programu ya Brave ili upate zana bora za ununuzi popote ulipo</translation>
+<translation id="2762169539198217373">Tenga Brave dhidi ya programu nyingine</translation>
 <translation id="5550942974310218641">Imarisha usalama wako popote ulipo kwa kutumia Kipengele cha Kuvinjari Salama Kilichoboreshwa katika Brave kwenye iOS</translation>
 <translation id="6677253423995557759">Tovuti hatari. Brave imeondoa arifa.</translation>
 <translation id="2236949375853147973">Shughuli Zangu</translation>
@@ -124,6 +132,7 @@ Baadhi ya vipengele huenda visipatikane na mabadiliko katika mapendeleo hayatahi
 <translation id="8984404842684436004">{NUM_TABS,plural, =1{Brave inapendekeza usitishe kichupo kinachopunguza kasi ya kivinjari chako}other{Brave inapendekeza usitishe vichupo vinavyopunguza kasi ya kivinjari chako}}</translation>
 <translation id="2307973900865360088">Weka katika sehemu ya Kupachika</translation>
 <translation id="7810992039564280750">Hukagua URL ili kuona iwapo zipo kwenye orodha ya tovuti zisizo salama zilizohifadhiwa katika Brave. Ikiwa tovuti inajaribu kuiba nenosiri lako au unapopakua faili hatari, Brave inaweza pia kutuma URL, ikiwa ni pamoja na sehemu za maudhui ya ukurasa, kwa kipengele cha Kuvinjari Salama.</translation>
+<translation id="2350411688004301551">Badili utumie Gemini Enterprise</translation>
 <translation id="2356070529366658676">Uliza</translation>
 <translation id="2359808026110333948">Endelea</translation>
 <translation id="6485997157403727556">Kiendelezi cha "<ph name="EXTENSION_NAME"/>" kinakuhitaji uingie katika Brave</translation>
@@ -142,6 +151,7 @@ Baadhi ya vipengele huenda visipatikane na mabadiliko katika mapendeleo hayatahi
 <translation id="6078442581074612226">Katika Brave</translation>
 <translation id="2485422356828889247">Ondoa</translation>
 <translation id="2513154137948333830">Unahitaji kuwashwa tena: <ph name="INSTALL_SUCCESS"/></translation>
+<translation id="251329670120169391">shirika lako</translation>
 <translation id="2542968102051442371">Chagua maandishi ukitumia kipengele cha Kutafuta kwa Picha</translation>
 <translation id="70183448213529602">Brave inajaribu kubadilisha manenosiri yaliyopo. Andika nenosiri lako la Windows ili uiruhusu.</translation>
 <translation id="7798069806040634998">Brave inahitaji ruhusa ya kufikia hifadhi ili ipakue faili</translation>
@@ -170,12 +180,14 @@ Baadhi ya vipengele huenda visipatikane na mabadiliko katika mapendeleo hayatahi
 <translation id="2799223571221894425">Funga na ufungue</translation>
 <translation id="5962774139606909656">Brave yako</translation>
 <translation id="2816462166102338036">Tafuta video hii ukitumia kipengele cha Kutafuta kwa Picha</translation>
+<translation id="372311051619420953">Onyo: Brave haiwezi kuzuia viendelezi kurekodi historia yako ya kuvinjari. Ili uzime kiendelezi hiki katika Hali iliyotengwa, ondoa alama ya kuteua chaguo hili.</translation>
 <translation id="1992849613617207128">Gundua bidhaa ukitumia kamera yako, fuatilia mapunguzo ya bei na mengineyo popote ulipo ukitumia Brave kwenye iOS.</translation>
 <translation id="2841525013647267359">Tafsiri kutoka</translation>
 <translation id="2846251086934905009">Hitilafu ya kusakinisha: Kisakinishaji hakikukamilisha mchakato. Usakinishaji umeghairiwa.</translation>
 <translation id="777113543093865885">Ondoa kwenye Brave...</translation>
 <translation id="5265419033369521352">Hulinda usalama wako kwenye Brave na inaweza kutumiwa kuboresha usalama wako kwenye programu nyingine za Brave unapokuwa umeingia katika akaunti</translation>
 <translation id="2885378588091291677">Kidhibiti cha Shughuli</translation>
+<translation id="2898830646167954300">Rejea kwenye kiratibu chako cha Gemini kisichodhibitiwa</translation>
 <translation id="2176825726964012531">Kuhusu Brave</translation>
 <translation id="2915996080311180594">Ifunge kisha Uifungue Baadaye</translation>
 <translation id="2481553173340651149">Data yako imesimbwa kwa njia fiche kwa kutumia kauli yako ya siri. Iweke ili utumie na kuhifadhi data ya Brave kwenye Akaunti yako ya Brave.</translation>
@@ -185,6 +197,7 @@ Baadhi ya vipengele huenda visipatikane na mabadiliko katika mapendeleo hayatahi
 <translation id="8208853227947884571">Brave imesasishwa</translation>
 <translation id="5122472867956731189">Ikiwa tovuti inajaribu kuiba nenosiri lako au unapopakua faili hatari, Brave inaweza pia kutuma URL, ikiwa ni pamoja na sehemu za maudhui ya ukurasa, kwenye kipengele cha Kuvinjari Salama</translation>
 <translation id="3963199983793987097">Ingia katika Brave udumishe usalama wako mtandaoni ukitumia chaguo za mzazi wako</translation>
+<translation id="2899063771693709315">Hulinda hifadhi ya Brave dhidi ya programu nyingine kwenye kompyuta yako.</translation>
 <translation id="3003694935412297923">Majukumu yote</translation>
 <translation id="7611046016537686219">{count,plural, =1{Brave inahitaji kuthibitisha kuwa ni wewe kabla ya kuhifadhi baadhi ya data kwenye Akaunti yako ya Brave na kuitumia kwenye vifaa vyako vyote. Ukiondoka kwenye akaunti sasa, data hii (kipengee 1) itafutwa.}other{Brave inahitaji kuthibitisha kuwa ni wewe kabla ya kuhifadhi baadhi ya data kwenye Akaunti yako ya Brave na kuitumia kwenye vifaa vyako vyote. Ukiondoka kwenye akaunti sasa, data hii (vipengee {count}) itafutwa.}}</translation>
 <translation id="4202995875619419215">Fungua <ph name="URL"/> kwenye kichupo kipya katika Brave.</translation>
@@ -213,6 +226,7 @@ Baadhi ya vipengele huenda visipatikane na mabadiliko katika mapendeleo hayatahi
 <translation id="5949068186379578553">Ili uonyeshe skrini yako, washa kinasa skrini katika Brave kwenye Mipangilio ya Mfumo</translation>
 <translation id="4805806622840861220">Zindua upya Brave</translation>
 <translation id="3161522574479303604">Lugha zote</translation>
+<translation id="3183555099201190073">Fikia huduma ya Tafuta kwenye kichupo chochote</translation>
 <translation id="1742948938503172561">Weka wasifu wako mpya wa Brave uwe upendavyo</translation>
 <translation id="2430807206104224491">Unaweza kuendelea kupiga gumzo na Modi ya AI bila kubadilisha vichupo. Ili uanze, ingia katika akaunti ya Brave. Pia utapata manenosiri yako na zaidi kwenye vifaa vyako vyote.</translation>
 <translation id="4805865169608137960">Ili uondoe Akaunti yako ya Brave kwenye Brave, ondoka kwenye Brave katika ukurasa wa Mipangilio</translation>
@@ -222,10 +236,10 @@ Baadhi ya vipengele huenda visipatikane na mabadiliko katika mapendeleo hayatahi
 <ph name="USER_DATA_DIRECTORY"/></translation>
 <translation id="8414435293910785169">Pata zana upendazo za akiliunde kutoka Brave popote ulipo ukitumia Brave kwenye iOS.</translation>
 <translation id="7474458067542595245">Ili upate viendelezi vyako na mengineyo kutoka <ph name="DEVICE"/>, ingia katika Brave</translation>
+<translation id="5580012425135841547">{COUNT,plural, =1{Sasisho jipya la Brave linapatikana na litaanza kutumika pindi utakapofungua tena. Dirisha lako Huru halitafunguka upya.}other{Sasisho jipya la Brave linapatikana na litaanza kutumika pindi utakapofungua tena. Madirisha yako # Huru hayatafunguka upya.}}</translation>
 <translation id="3286538390144397061">Zima na uwashe sasa</translation>
 <translation id="2339258256897053758">Funguo za Brave API zinakosekana. Utendaji fulani wa Brave utazimwa.</translation>
 <translation id="8926637909431618259">Endelea kuendesha programu za mandharinyuma wakati Brave imefungwa</translation>
-<translation id="8245661393996028021">Brave itasasishwa wakati hauitumii</translation>
 <translation id="518125528057094977">Brave itakutahadharisha kabla ya kupakia tovuti yoyote kwa kutumia muunganisho usio salama</translation>
 <translation id="8652321858775514885">Utaondolewa kwenye tovuti nyingi ukifunga madirisha yote ya Brave, isipokuwa katika Akaunti yako ya Brave ikiwa umeingia katika Brave. Ili uruhusu tovuti zikukumbuke, <ph name="SETTINGS_LINK"/>.</translation>
 <translation id="3352986031709923790">kona ya juu kulia ya eneo la utafutaji: kulia asilimia <ph name="RIGHT"/>, juu asilimia <ph name="TOP"/></translation>
@@ -234,7 +248,6 @@ Baadhi ya vipengele huenda visipatikane na mabadiliko katika mapendeleo hayatahi
 <translation id="2645435784669275700">Mfumo wa uendeshaji wa Brave</translation>
 <translation id="2297290224191497273">Ungependa kutumia wasifu uliopo wa Brave?</translation>
 <translation id="3412460710772753638">Katika Kidhibiti cha Manenosiri kwenye kifaa hiki</translation>
-<translation id="172368702860945706">Brave inataka kusasisha</translation>
 <translation id="5079573433701109938">Ili upate alamisho zako na mengineyo kutoka <ph name="DEVICE"/>, ingia katika Brave</translation>
 <translation id="3438772217992559640">Tafuta Kichupo Hiki ukitumia kipengele cha Kutafuta kwa Picha</translation>
 <translation id="2491221873705777076">Panua idhini ya kutumia Kipengele cha Kuvinjari Salama Kilichoboreshwa ukitumia Brave kwenye simu yako</translation>
@@ -247,15 +260,16 @@ Baadhi ya vipengele huenda visipatikane na mabadiliko katika mapendeleo hayatahi
 <translation id="7624624622436403494">Msimbo wa QR wa kupakua kivinjari cha Brave kwenye vifaa vya mkononi</translation>
 <translation id="8478154085901340543">Kikumbusho: Vipengele bora vya usalama vya Brave kiganjani mwako</translation>
 <translation id="8981774130895723211">Ili uonyeshe skrini yako, washa kinasa skrini katika Brave kwenye Mipangilio ya Mfumo.</translation>
-<translation id="2981961446160697133">Mipangilio ya ulinzi ulioboreshwa huzima kipengele cha uboreshaji wa JavaScript kwenye tovuti zisizotambuliwa na Brave</translation>
 <translation id="3597003331831379823">Imeshindwa kuweka mipangilio ikitumia ufikiaji maalum. <ph name="METAINSTALLER_ERROR"/></translation>
 <translation id="4167284810587724062">Ingia katika Brave</translation>
+<translation id="36205707939705218"><ph name="USER_NAME"/>, <ph name="EMAIL"/>. Uanachama.</translation>
 <translation id="3066805437003400520">Data ya kuvinjari ya mtu huyu itafutwa kwenye kifaa hiki. Ili kurejesha data, ingia katika Brave ukitumia <ph name="USER_EMAIL"/>.</translation>
 <translation id="3667616615096815454">Imeshindwa kusakinisha, seva haitambui programu hii.</translation>
 <translation id="1128485277465085828">Tumia <ph name="BEGIN_LINK"/>kauli yako ya siri<ph name="END_LINK"/> ili usimbe data yote ya Brave kwa njia fiche katika Akaunti yako ya Brave. Njia za kulipa na anwani katika Google Pay hazitasimbwa kwa njia fiche. Historia ya kuvinjari kwenye Brave haitasawazishwa.</translation>
 <translation id="1807774211756215222">Fungua kiungo katika kichupo kipya cha Brave</translation>
 <translation id="387105482057676379">Unganisha Brave na huduma nyingine za Brave ili upate mapendeleo na madhumuni mengine</translation>
 <translation id="3729187154190517324">Boresha utafutaji wako kwa kuweka vichupo, faili na zana nyingi ukitumia kitufe cha "Weka kichupo na zaidi".</translation>
+<translation id="3751920144677881410">Kwenye kitufe cha "Kidirisha cha pembeni cha huduma ya Tafuta" katika upau wa vidhibiti, unaweza kufungua tena kidirisha cha pembeni cha huduma ya Tafuta ili uulize maswali unapovinjari</translation>
 <translation id="3867175562099983425">Dhibiti Wasifu wa Brave</translation>
 <translation id="308146532933302843">Fahamu kwa nini Brave huzuia baadhi ya vipakuliwa</translation>
 <translation id="2189149060536531804">Brave itakufahamisha ikiwa kuna chochote kinachohitaji ukague</translation>
@@ -267,11 +281,13 @@ Baadhi ya vipengele huenda visipatikane na mabadiliko katika mapendeleo hayatahi
           **Pendekeza Maswali:** Tayarisha orodha iliyowekewa vitone yenye maswali 3 hadi 5 ya kuchochea mawazo ambayo mtumiaji anaweza kuuliza ili kuelewa vyema zaidi kuhusu picha ya skrini. Maswali haya yanapaswa kujumuisha angalau swali moja mahususi kwa kipengee cha picha, muundo wake au sehemu kilipowekwa.</translation>
 <translation id="6899774208752247219"><ph name="PAGE_TITLE"/> - Brave Origin</translation>
 <translation id="2715414892112164725">Ili upate alamisho zako na mengineyo kwenye vifaa vyako vyote, ingia katika Brave</translation>
+<translation id="6824107100463167457">{COUNT,plural, =1{Msimamizi wako anataka ufungue Brave tena ili utumie sasisho hili. Dirisha lako Huru halitafunguka upya.}other{Msimamizi wako anataka ufungue Brave tena ili utumie sasisho hili. Madirisha yako # Huru hayatafunguka upya.}}</translation>
 <translation id="3885770153807205175">Kiteua lugha</translation>
 <translation id="6315734375101223238">Dhibiti na uweke mapendeleo kwenye Brave. Unahitaji kushughulikia jambo fulani. Bofya ili upate maelezo.</translation>
 <translation id="7130675370997202556">Bofya jina lako ili ufungue Brave na uanze kuvinjari.</translation>
 <translation id="3892148308691398805">Nakili maandishi</translation>
 <translation id="4920958997042285125">Tayari <ph name="EXISTING_USER"/> ameingia katika akaunti kwenye wasifu huu kwenye Brave. Ili utenganishe shughuli zako za kuvinjari, Brave inaweza kukutengenezea wasifu wako mwenyewe.</translation>
+<translation id="3909954316701345612">Aikoni mpya, njia ile ile ya mkato: Bofya ili uulize maswali unapovinjari ukitumia kidirisha cha huduma ya Tafuta.</translation>
 <translation id="3941890832296813527">Hitilafu ya kusakinisha: Jina la faili ya kisakinishaji si sahihi au haliwezi kutumika.</translation>
 <translation id="8090497651549769448">Brave inajaribu kunakili manenosiri. Andika nenosiri lako la Windows ili uiruhusu.</translation>
 <translation id="794644331787250140">Ili upate taarifa ulizohifadhi na mengineyo kwenye vifaa vyako vyote, ingia katika Brave</translation>
@@ -282,7 +298,7 @@ Baadhi ya vipengele huenda visipatikane na mabadiliko katika mapendeleo hayatahi
 <translation id="1486377520191913768">Unapoandika kwenye sehemu ya anwani au katika kisanduku cha kutafutia, Brave hutuma unachokiandika kwenye zana za utafutaji zinazotumiwa na shirika lako, za mifumo tekelezi na za AI ili kupata mapendekezo.</translation>
 <translation id="1311808042904310985">Kuhusu &amp;Brave ya Majaribio</translation>
 <translation id="1152920704813762236">Kuhusu Mfumo wa Uendeshaji wa Brave</translation>
-<translation id="8282895427217902177">Unapotembelea tovuti, Brave hutuma sehemu ya URL iliyofumbwa kwa <ph name="BEGIN_LINK"/>Kipengele cha Kuvinjari Salama na Brave<ph name="END_LINK"/> kupitia seva ya faragha inayoficha anwani yako ya IP. Iwapo tovuti itafanya kitu cha kutiliwa shaka, URL kamili na sehemu za maudhui ya ukurasa pia zitatumwa.</translation>
+<translation id="399788104667917863">Bandika kwenye upau wa vidhibiti</translation>
 <translation id="4016217212818346953">Kuwa salama ukitumia Kidhibiti cha Manenosiri</translation>
 <translation id="3703994572283698466">Mfumo wa Uendeshaji wa Brave unawezeshwa na <ph name="BEGIN_LINK_CROS_OSS"/>programu huria<ph name="END_LINK_CROS_OSS"/> za ziada, kama vile <ph name="BEGIN_LINK_LINUX_OSS"/>mazingira ya wasanidi programu wa Linux<ph name="END_LINK_LINUX_OSS"/>.</translation>
 <translation id="4022972681110646219">Tafsiri skrini</translation>
@@ -291,11 +307,13 @@ Baadhi ya vipengele huenda visipatikane na mabadiliko katika mapendeleo hayatahi
 <translation id="6056473803837713617">Saidia kuboresha Brave kwa kuripoti kuhusu <ph name="BEGIN_LINK"/>mipangilio ya sasa<ph name="END_LINK"/></translation>
 <translation id="4050175100176540509">Maboresho muhimu ya usalama na vipengele vipya vinapatikana katika toleo jipya.</translation>
 <translation id="4055805654398742145">Kidhibiti cha Nenosiri</translation>
+<translation id="4062925381179797083">Kitufe cha "Kidirisha cha huduma ya Tafuta" kwenye upau wa vidhibiti kina aikoni mpya. Ibofye ili uulize maswali unapovinjari ukitumia kidirisha cha huduma ya Tafuta.</translation>
 <translation id="6217792792122501564">{COUNT,plural, =1{Shirika lako hufunga Brave kiotomatiki isipotumika kwa dakika 1. Data ya kuvinjari hufutwa. Data hii inaweza kujumuisha historia, maelezo yaliyojazwa kiotomatiki na vipakuliwa.}other{Shirika lako hufunga Brave kiotomatiki isipotumika kwa dakika #. Data ya kuvinjari hufutwa. Data hii inaweza kujumuisha historia, maelezo yaliyojazwa kiotomatiki na vipakuliwa.}}</translation>
 <translation id="5794951150713244901">Nenda kwenye ukurasa wa Kuhusu Brave</translation>
 <translation id="10925962326134232">Badilisha Brave upendavyo ili ukipe kivinjari chako mwonekano mpya</translation>
 <translation id="6596295505984504022">Badilisha Brave upendavyo</translation>
 <translation id="4148957013307229264">Inasakinisha...</translation>
+<translation id="5632953719793114085">Sasisha Brave ili udumishe usalama</translation>
 <translation id="5011704081781303429"><ph name="PAGE_TITLE"/> - Kuingia katika Akaunt ya Mtandao - Brave Origin</translation>
 <translation id="305023898453185745">Tayari umeingia katika akaunti ya <ph name="EXISTING_USER"/>. Ili utenganishe shughuli zako za kuvinjari, ingia katika akaunti kwenye Brave katika wasifu wako binafsi ukitumia <ph name="USER_EMAIL_ADDRESS"/>. Pia utapata orodha yako ya kusoma na zaidi kwenye vifaa vyako vyote.</translation>
 <translation id="2871190378186459992">Gundua programu, michezo, viendelezi na mandhari bora ya Brave.</translation>
@@ -304,9 +322,11 @@ Baadhi ya vipengele huenda visipatikane na mabadiliko katika mapendeleo hayatahi
 <translation id="4222932583846282852">Inaghairi...</translation>
 <translation id="4224210481850767180">Mchakato wa kuweka kwenye kifaa umekatishwa.</translation>
 <translation id="1853997773668795891">Ungependa kuunganisha data yako ya Brave kwenye akaunti hii?</translation>
+<translation id="4250620086255466556">Kidirisha cha huduma ya Tafuta</translation>
 <translation id="4732930052828648898">Hukutahadharisha kuhusu tovuti hatari, hata zile ambazo hazikutambuliwa na Brave hapo awali, kwa kuchambua data zaidi kutoka kwenye tovuti kuliko ulinzi wa kawaida. Unaweza kuchagua kuruka tahadhari za Brave.</translation>
 <translation id="2201661640076600072">Ondoka kwenye Brave</translation>
 <translation id="3262506503470845422">Pata usaidizi wa kutumia Brave</translation>
+<translation id="4275788652681621337">Funga kidirisha cha pembeni</translation>
 <translation id="4281844954008187215">Sheria na Masharti</translation>
 <translation id="7691786510374174420">Usanidi umeshindwa kwa sababu ya hitilafu isiyojulikana. Ikiwa Brave inaendesha sasa, tafadhali ifunge na ujaribu tena.</translation>
 <translation id="6368144843345980623">Hamisha Manenosiri Kutoka Brave</translation>
@@ -338,6 +358,7 @@ Baadhi ya vipengele huenda visipatikane na mabadiliko katika mapendeleo hayatahi
 <translation id="4594305310729380060">Kwenye Kidhibiti cha Manenosiri katika kifaa hiki</translation>
 <translation id="7776200949522126045">Programu za Brave Origin</translation>
 <translation id="4598116752460667024">Tafuta mchakato wowote kwenye orodha.</translation>
+<translation id="4602691126289526388">Uliza maswali kwa urahisi unapovinjari ukitumia huduma ya Tafuta</translation>
 <translation id="4970880042055371251">Toleo la Mfumo wa Uendeshaji wa Brave</translation>
 <translation id="2182657378556811785">Inakaribia kukamilisha kusasishwa! Anzisha Brave upya ili ukamilishe kusasisha.</translation>
 <translation id="6311668361877328515">Huongeza kasi ya tovuti kwa kutumia mtambo wa V8 wa Brave lakini huifanya Brave iwe na uwezo mdogo wa kustahimili mashambulio</translation>
@@ -357,6 +378,7 @@ Baadhi ya vipengele huenda visipatikane na mabadiliko katika mapendeleo hayatahi
 <translation id="844451748565342664">Iwapo Gemini kwenye Brave imefunguliwa, kidirisha cha pembeni kitasalia wazi wakati unafungua vichupo vipya</translation>
 <translation id="215320507915280336">Huduma hii hutumia kikagua tahajia sawa na kinachotumika kwenye Huduma ya Tafuta na Brave. Maandishi unayoandika kwenye kivinjari yanatumwa kwa Brave. Unaweza kubadilisha hali hii katika mipangilio wakati wowote.</translation>
 <translation id="2899369907387169108">Tumia Brave bila akaunti</translation>
+<translation id="4839733921943823254">Bandika Njia ya Mkato</translation>
 <translation id="1833893255023048385">Sheria ya ndani ya Brave Origin ili kuruhusu trafiki ya mDNS.</translation>
 <translation id="711601904575862069">Fungua tena ili Usasishe &amp;Brave</translation>
 <translation id="4918086044614829423">Kubali</translation>
@@ -371,6 +393,7 @@ Baadhi ya vipengele huenda visipatikane na mabadiliko katika mapendeleo hayatahi
 <translation id="504699503110800016">Fungua menyu ya vipengee vya ziada</translation>
 <translation id="4877750182157975795">Fikia vipengele vyote unavyopenda vya Brave ukitumia Brave kwenye <ph name="DEVICE_TYPE"/> yako</translation>
 <translation id="1204184037023366446">Brave inahitaji ruhusa ya kufuatilia mijongeo ya mikono</translation>
+<translation id="4701039087188216885">Unaweza kubadili utumie kiratibu cha Gemini kilichohusishwa awali na Akaunti yako ya Brave na kisichodhibitiwa na <ph name="DOMAIN"/>. Majibu hayatayakinishwa tena na faili au huduma zinazodhibitiwa na <ph name="DOMAIN"/> na historia yako ya gumzo haitahamishwa. Huenda kisifae kutumiwa kazini. Unahitaji kufungua Brave tena ili ubadili.</translation>
 <translation id="5406591571925937375">Hujazitembelea hivi majuzi. Brave imeondoa <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/> na <ph name="PERMISSION_3"/>.</translation>
 <translation id="3576895950897485019">Ingia Katika Akaunti kwenye Brave</translation>
 <translation id="5174969993834422967">Kawaida unazuia arifa. Ili uruhusu tovuti hii ikuarifu, bofya aikoni ya arifa kwenye kona ya kulia ya upau wa eneo uliko.</translation>
@@ -379,9 +402,11 @@ Baadhi ya vipengele huenda visipatikane na mabadiliko katika mapendeleo hayatahi
 <translation id="758175943316138760">Endelea ulipoachia kwenye Brave katika iOS.</translation>
 <translation id="6234515504547364178">Ondoka kwenye Brave</translation>
 <translation id="5234764350956374838">Ondoa</translation>
+<translation id="6447244728789517423">Unaweza kufungua tena huduma ya Tafuta katika Brave ili uulize maswali unapovinjari</translation>
+<translation id="5251599664870628153">Kitufe cha "Kidirisha cha pembeni cha huduma ya Tafuta" kwenye upau wa vidhibiti kina aikoni mpya. Ibofye ili uulize maswali unapovinjari ukitumia kidirisha cha pembeni cha huduma ya Tafuta.</translation>
+<translation id="5254294706894496832">Unaweza kubandika kidirisha cha huduma ya Tafuta ili uulize maswali unapovinjari</translation>
 <translation id="7690383309583926074">Pakua programu ya Brave ili uhifadhi manenosiri popote ulipo</translation>
 <translation id="8586264863973514035">Ili utumie mabadiliko uliyofanya, fungua Brave upya</translation>
-<translation id="8127050479140582768">Ili utume kichupo hiki kwenye kifaa kingine, ingia katika Brave kwenye vifaa vyote viwili</translation>
 <translation id="5286907366254680517">Imetambua</translation>
 <translation id="7264453786974905915">Pakua programu ya Brave</translation>
 <translation id="7230006500876504868">Tafuta ukitumia Brave</translation>
@@ -413,6 +438,7 @@ Baadhi ya vipengele huenda visipatikane na mabadiliko katika mapendeleo hayatahi
 <translation id="5524890928877629608">kona ya juu kushoto ya eneo la utafutaji: kushoto asilimia <ph name="LEFT"/>, juu asilimia <ph name="TOP"/></translation>
 <translation id="232381795826373334">Fungua PDF katika Brave</translation>
 <translation id="5536164441519929134">Uliza<ph name="LINE_BREAK"/>kuhusu kichupo hiki</translation>
+<translation id="1560453867484809413">Huduma ya Tafuta katika Brave imebandikwa kwenye upau wa vidhibiti!</translation>
 <translation id="3940190010522469883">Brave huzima kipengele cha uboreshaji wa JavaScript wakati unatembelea tovuti mara ya kwanza ili kudumisha usalama.
 
 Jaribu kuruhusu uboreshaji ikiwa ukurasa huu haufanyi kazi inavyotarajiwa.</translation>
@@ -420,15 +446,19 @@ Jaribu kuruhusu uboreshaji ikiwa ukurasa huu haufanyi kazi inavyotarajiwa.</tran
 <translation id="2938507901464407819">Tayari umeingia katika akaunti ya <ph name="EXISTING_USER"/>. Ili utenganishe shughuli zako za kuvinjari, ingia katika akaunti ya Brave kwenye wasifu wako binafsi ukitumia <ph name="USER_EMAIL_ADDRESS"/>. Pia utapata taarifa zako zilizohifadhiwa na zaidi kwenye <ph name="DEVICE"/>.</translation>
 <translation id="5579324208890605088">Hitilafu ya kuwasha: tafadhali washa kisakinishaji kama mtumiaji wa kawaida, si kama msimamizi.</translation>
 <translation id="3588973534877826647">Kutumia Brave kwa chaguomsingi na kuibandika</translation>
+<translation id="3206111743734217439">{COUNT,plural, =1{Msimamizi wako anahitaji ufungue Brave tena ili utumie sasisho. Dirisha lako Huru halitafunguka upya.}other{Msimamizi wako anahitaji ufungue Brave tena ili utumie sasisho. Madirisha yako # Huru hayatafunguka upya.}}</translation>
 <translation id="5596627076506792578">Chaguo zaidi</translation>
 <translation id="5605834417512968703">Chagua chochote ili utafute ukitumia kipengele cha Kutafuta kwa Picha au ubonyeze escape ili uondoke kwenye kipengele hicho</translation>
+<translation id="1358293207214046774"><ph name="IMPORTANT_UPDATE"/> iko tayari. Unaweza kufungua tena sasa au uweke Brave isasishe wakati mwingine ambapo skrini yako itasalia imewashwa na haitumiki kwa <ph name="IDLE_DURATION"/>.</translation>
 <translation id="5618818588972826921">Chagua maandishi au picha yoyote ya kutafuta ukitumia kipengele cha Kutafuta kwa Picha au ubonyeze 'escape' ili uondoke kwenye kipengele hicho</translation>
 <translation id="1026406809507858026">{0,plural, =0{Sasisho la Brave linapatikana}=1{Sasisho la Brave linapatikana}other{Sasisho la Brave limekuwepo kwa siku #}}</translation>
 <translation id="1023472437588692618">Futa data ya tovuti kila wakati kwenye kifaa chako unapofunga Brave</translation>
 <translation id="5646769069113654257">Tafadhali zima kisha uwashe Brave sasa</translation>
+<translation id="5136537496897792028">Ili upate masasisho ya Brave ya siku zijazo, utahitaji toleo la Windows 10 la 1809 au matoleo mapya zaidi. Kompyuta hii inatumia toleo la zamani la Windows 10.</translation>
 <translation id="3117204675033805491">Brave LLC</translation>
 <translation id="2335583906071111058">Onyesha Brave katika lugha hii</translation>
 <translation id="569897634095159764">Imeshindwa kuunganisha kwenye Intaneti. Seva mbadala inahitaji uthibitishaji.</translation>
+<translation id="5762954990778294910">Kwenye kitufe cha "Kidirisha cha huduma ya Tafuta" katika upau wa vidhibiti, unaweza kufungua tena kidirisha cha huduma ya Tafuta ili uulize maswali unapovinjari</translation>
 <translation id="1834213228893578875">Brave hurejesha hifadhi iliyopo kwenye vichupo visivyotumika. Hii hufanya vichupo vinavyotumika na programu nyinginezo ziwe na nyenzo zaidi za kompyuta na hufanya Brave iwe na kasi ya utendaji. Vichupo ambavyo hutumii vitaanza kutumika tena kiotomatiki utakaporudi kwenye vichupo hivyo. <ph name="BEGIN_LINK"/>Pata maelezo zaidi kuhusu Kiokoa Hifadhi<ph name="END_LINK"/></translation>
 <translation id="899523323751802352">Ikiwa ulisahau kauli yako ya siri au ungependa kubadilisha mipangilio hii, <ph name="SETTINGS_LINK"/> data ya Brave kwenye akaunti yako</translation>
 <translation id="82926023981336111">Dhibiti na uweke mapendeleo kwenye Brave. Ifanye Brave iwe kivinjari chako chaguomsingi.</translation>
@@ -437,23 +467,26 @@ Jaribu kuruhusu uboreshaji ikiwa ukurasa huu haufanyi kazi inavyotarajiwa.</tran
 <translation id="95980832839683236">Huongeza kasi ya tovuti kwa kutumia mtambo wa V8 wa Brave lakini hufanya Brave isistahimili kwa muda murefu mashambulio. Mipangilio hii imezimwa.</translation>
 <translation id="1224606669200461217">Ili utumie na uhifadhi data ya Brave kwenye Akaunti ya Brave, sasisha Brave</translation>
 <translation id="5824893331272123205">Imeshindwa kupakia kidirisha hiki, jaribu tena</translation>
+<translation id="696904231778323756">Fungua huduma ya Tafuta katika Brave</translation>
+<translation id="5840880340010374616">Funga kidirisha cha huduma ya Tafuta</translation>
 <translation id="4467664627714200493">Karibu kwenye Brave Origin</translation>
-<translation id="4026807082142463673">Huwasha vipengele vya ziada ili kutoa ulinzi thabiti zaidi wa Brave</translation>
+<translation id="5862977913729030139">Modi ya AI kwenye huduma ya Tafuta</translation>
 <translation id="5871205389137001634">Bofya ili uondoke kwenye kipengele cha Kutafuta kwa Picha</translation>
 <translation id="8054200348483755053">Brave imegundua kwamba vipengee hivi vina programu hasidi:</translation>
 <translation id="3955583201925082436">Brave hukagua mara kwa mara ili kuhakikisha kuwa kivinjari chako kina mipangilio salama zaidi. Tutakufahamisha ikiwa kuna chochote kinachohitaji ukague.</translation>
 <translation id="5895138241574237353">Zima na uwashe</translation>
 <translation id="5095041423280144434">Gemini Enterprise kwenye Brave</translation>
+<translation id="240347841419137708">Ili kuwezesha vipengele kama vile utambuzi wa ulaghai, Brave inaweza kutumia mifumo ya AI inayotekelezwa moja kwa moja kwenye kifaa chako. Ukizima mipangilio hii, huenda vipengele hivi visifanye kazi. <ph name="BEGIN_LINK"/>Pata maelezo zaidi kuhusu AI kwenye kifaa<ph name="END_LINK"/></translation>
 <translation id="5903106910045431592"><ph name="PAGE_TITLE"/> - Kuingia katika Akaunti ya Mtandao</translation>
 <translation id="5924017743176219022">Inaunganisha kwenye Intaneti...</translation>
 <translation id="5941711191222866238">Punguza</translation>
 <translation id="5768962901674164501">Ili utumie alamisho hii na zaidi kwenye vifaa vyako vyote, ingia katika Brave</translation>
 <translation id="5101892358689285100">Fanya Brave Ikufae</translation>
 <translation id="5960071705175224773">Mipangilio yako ilibadilishwa na programu isiyojulikana</translation>
-<translation id="5977420883993828287">Yamebandikwa! Tumia Majukumu ya Kimuktadha tena kwenye upau wa vidhibiti</translation>
 <translation id="4357808717322635817">{COUNT,plural, =1{Shirika lako hufunga Brave kiotomatiki isipotumika kwa dakika 1.}other{Shirika lako hufunga Brave kiotomatiki isipotumika kwa dakika #.}}</translation>
 <translation id="3598551856834560515">Sasisha Brave ili uanze kusawazisha</translation>
 <translation id="5990360079535151574">Kupitia kitufe cha "Majukumu ya Kimuktadha" kwenye upau wa vidhibiti, unaweza kufungua tena Majukumu ya Kimuktadha ili uulize maswali unapovinjari</translation>
+<translation id="5996342273201332056">Unaweza kubandika kidirisha cha pembeni cha huduma ya Tafuta ili uulize maswali unapovinjari</translation>
 <translation id="6003112304606738118">Inapakua... Zimesalia saa <ph name="HOURS"/></translation>
 <translation id="6009821354356307391">Uliza swali la nyongeza</translation>
 <translation id="6040143037577758943">Funga</translation>
@@ -462,9 +495,12 @@ Jaribu kuruhusu uboreshaji ikiwa ukurasa huu haufanyi kazi inavyotarajiwa.</tran
 <translation id="9071554113102421877">Fungua katika Brave</translation>
 <translation id="6069027071882229820">Nakili ikiwa picha</translation>
 <translation id="7861579472672677409"><ph name="EXTENSION_NAME"/> imeongezwa kwenye Brave</translation>
+<translation id="3284622809990846330">Kwenye kitufe cha "Huduma ya Tafuta katika Brave" kwenye upau wa vidhibiti, unaweza kufungua tena huduma ya Tafuta katika Brave ili uulize maswali unapovinjari</translation>
+<translation id="6090632163254655665">Fungua tena kidirisha cha pembeni cha huduma ya Tafuta</translation>
 <translation id="5849446944780602366">Weka mapendeleo na udhibiti Brave. Sasisho linapatikana.</translation>
 <translation id="5711722515923392428">Kimewashwa • Brave haiwezi kuthibitisha sehemu kinapotoka kiendelezi hiki</translation>
 <translation id="6355366566986893068">Akaunti yako katika Brave</translation>
+<translation id="6114975763361458436">Funga huduma ya Tafuta katika kidirisha cha pembeni</translation>
 <translation id="7433698744896946664">Ruhusu kiendelezi kionyeshe maombi ya ufikiaji katika upau wa vidhibiti wa Brave</translation>
 <translation id="4168372721886011198"><ph name="FILE_NAME"/> ni hatari, kwa hivyo Brave imeizuia.</translation>
 <translation id="991182453936521413">Brave itafungwa na kufuta data hivi karibuni</translation>
@@ -473,11 +509,14 @@ Jaribu kuruhusu uboreshaji ikiwa ukurasa huu haufanyi kazi inavyotarajiwa.</tran
 <translation id="6165508094623778733">Pata maelezo zaidi</translation>
 <translation id="5739368447874065758">Futa data ya Brave kwenye akaunti yako</translation>
 <translation id="6685697979743742605">Huenda faili hii ni hatari<ph name="LINE_BREAK"/>Brave inaweza kukagua kipakuliwa hiki kwa niaba yako ikiwa utaweka nenosiri. Maelezo kuhusu faili hutumwa katika Kipengele cha Kuvinjari Salama na Brave, lakini maudhui ya faili na nenosiri husalia kwenye kifaa chako.</translation>
+<translation id="644418935605751729">Tafuta katika Brave</translation>
 <translation id="6182736845697986886">Imeshindwa kusakinisha kwa sababu ya hitilafu ya ndani ya seva ya usasishaji.</translation>
 <translation id="4368341489795135329">Hakikisha kwamba umeingia katika akaunti kwenye Brave kwa kutumia <ph name="TARGET_DEVICE_NAME"/> yako kisha ujaribu kutuma tena.</translation>
 <translation id="3044046743226566469">Tafuta na uulize maswali mahali popote, hata wakati kidirisha cha Brave kimepunguzwa. Huruhusu Brave itumike chinichini.</translation>
+<translation id="6210269448287455102">Fungua upya huduma ya Tafuta katika kidirisha cha pembeni</translation>
 <translation id="8320964054148936490">Kompyuta hii tayari ina toleo la hivi punde la Brave. Ikiwa programu haifanyikazi, tafadhali ondoa Brave kisha ujaribu tena.</translation>
 <translation id="3574823187131579180">{0,plural, =0{Brave itafunguka upya hivi sasa}=1{Brave itafunguka upya ndani ya sekunde 1}other{Brave itafunguka upya ndani ya sekunde #}}</translation>
+<translation id="3425252093212812635">Brave itasasishwa wakati hutumii skrini yako</translation>
 <translation id="5980269616827212166">Brave inahitaji ruhusa ya kufikia nafasi ya hifadhi ili ipakue faili</translation>
 <translation id="7651600795135059130">Hukagua URL ili kuona iwapo zipo kwenye orodha ya tovuti zisizo salama zilizohifadhiwa katika Brave</translation>
 <translation id="5019879183386042809">Fanya Brave kuwa kivinjari chaguomsingi</translation>
@@ -503,7 +542,9 @@ Jaribu kuruhusu uboreshaji ikiwa ukurasa huu haufanyi kazi inavyotarajiwa.</tran
 <translation id="5880764554173582719">Brave Origin ni kivinjari cha wavuti kinachoendesha kurasa za wavuti na programu kwa kasi ya umeme. Ni ya haraka, imara, na rahisi kutumia. Vinjari wavuti kwa usalama zaidi dhidi ya hadaa na programu hasidi ukiwa na ulinzi uliojengwa ndani ya Brave Origin.</translation>
 <translation id="4091049150278654573">Ili uhakikishe kuwa unaweza kutumia na kuhifadhi data ya Brave katika Akaunti yako ya Brave kila wakati, thibitisha kuwa ni wewe</translation>
 <translation id="2532326772258858491">Brave hufanya kazi haraka zaidi na vipengele vinavyotumia JavaScript vinapaswa kufanya kazi kama vilivyokusudiwa</translation>
+<translation id="6434631832954028336">Fungua tena kidirisha cha huduma ya Tafuta</translation>
 <translation id="6436260184216827876">Kipengele cha Kutafuta kwa Picha hakipatikani. Jaribu tena baadaye.</translation>
+<translation id="9035655917336817352">Aikoni mpya, njia ile ile ya mkato: Bofya ili uulize maswali unapovinjari ukitumia huduma ya Tafuta katika Brave.</translation>
 <translation id="2139300032719313227">Zima kisha uwashe Mfumo wa Uendeshaji wa Brave</translation>
 <translation id="638302211119176182">Brave hupakia mapema kurasa nyingi zaidi ambazo huenda ukatembelea, ili zipakiwe kwa haraka zaidi unapozitembelea</translation>
 <translation id="7167975344637731051">Pakua Brave kwenye simu yako ili ufuatilie bei na upate arifa bei inaposhuka kwenye tovuti yoyote</translation>
@@ -515,6 +556,7 @@ Jaribu kuruhusu uboreshaji ikiwa ukurasa huu haufanyi kazi inavyotarajiwa.</tran
 <translation id="648319183876919572">Kipengele cha Kuvinjari Salama Kilichoboreshwa hufanya mengi zaidi ili kukulinda dhidi ya tovuti na vipakuliwa hatarishi.</translation>
 <translation id="5590013613412457132">Ondoa Brave</translation>
 <translation id="7185585387858242335">Njia za mkato hufunguka kwenye Brave</translation>
+<translation id="6534946732446042463">Unaweza kufungua tena kidirisha cha pembeni cha huduma ya Tafuta ili uulize maswali unapovinjari</translation>
 <translation id="3617744907966785605">Shirika lako hufunga Brave isipotumika kwa <ph name="TIMEOUT_DURATION"/>. Data ya kuvinjari ilifutwa. Data hii inaweza kujumuisha historia, maelezo yaliyojazwa kiotomatiki na vipakuliwa.</translation>
 <translation id="8646609321956191980">Kila wasifu una maelezo yake ya Brave kama vile alamisho, historia, manenosiri na mengine</translation>
 <translation id="6556755379298048869">Tafuta ukitumia mikato ya kibodi.</translation>
@@ -542,10 +584,13 @@ Baadhi ya vipengele huenda visipatikane. Tafadhali bainisha saraka tofauti ya wa
 <translation id="1505112054322049777">Ili upate mapendeleo na vipengele vingine, jumuisha Brave katika Historia ya Shughuli kwenye Wavuti na Programu pamoja na huduma za Brave zilizounganishwa</translation>
 <translation id="6666624454809779082">Tayari Brave imesakinishwa kwa watumiaji wote kwenye kompyuta yako.</translation>
 <translation id="5848830584656405219">Ili upate alamisho zako na mengineyo kwenye vifaa vyako vyote, ingia katika Brave. Alamisho hii itahifadhiwa kwenye Akaunti yako ya Brave ukishaingia katika akaunti.</translation>
+<translation id="674891594898436429">Ondoa utafutaji unaoendelea kwenye kichupo hiki</translation>
 <translation id="4020203987234748583">Huongeza kasi ya tovuti kwa kutumia mtambo wa V8 wa Brave lakini hufanya Brave isistahimili kwa muda murefu mashambulio. Mipangilio hii imewashwa.</translation>
 <translation id="3848421741245997269">{count,plural, =1{Baadhi ya data yako ya Brave bado haijahifadhiwa kwenye Akaunti yako ya Brave. Jaribu kusubiri kwa dakika chache kabla ya kuondoka kwenye akaunti. Ukiondoka kwenye akaunti sasa, data hii (kipengee 1) itafutwa.}other{Baadhi ya data yako ya Brave bado haijahifadhiwa kwenye Akaunti yako ya Brave. Jaribu kusubiri kwa dakika chache kabla ya kuondoka kwenye akaunti. Ukiondoka kwenye akaunti sasa, data hii (vipengee {count}) itafutwa.}}</translation>
 <translation id="3136039682492230890">Brave inapendekeza kuchanganua faili hii kwa sababu huenda isiwe salama.</translation>
 <translation id="1547295885616600893">Mfumo wa uendeshaji wa Brave umewezeshwa na <ph name="BEGIN_LINK_CROS_OSS"/>programu huria<ph name="END_LINK_CROS_OSS"/> za ziada.</translation>
+<translation id="6804256634866838775">Ondoa utafutaji unaoendelea</translation>
+<translation id="6818170431027022139"><ph name="USER_NAME_OR_EMAIL"/>. Uanachama.</translation>
 <translation id="6831043979455480757">Tafsiri</translation>
 <translation id="8211837073776713955">Brave hukuruhusu ujue iwapo manenosiri yako yameathiriwa</translation>
 <translation id="684888714667046800">Imeshindwa kuunganisha kwenye Intaneti. Iwapo unatumia kinga mtandao, tafadhali hakikisha <ph name="PRODUCT_EXE_NAME"/> iko kwenye orodha ya zilizoruhusiwa.</translation>
@@ -570,6 +615,7 @@ Baadhi ya vipengele huenda visipatikane. Tafadhali bainisha saraka tofauti ya wa
             • Kitaweka upya njia za mkato za Brave
             <ph name="LINE_BREAKS"/>
             Alamisho, historia na manenosiri uliyohifadhi hayataathiriwa.</translation>
+<translation id="6930607614725241390">Tafuta kwenye kidirisha cha pembeni</translation>
 <translation id="5529781826378237601">Umefikia kikomo cha Brave cha alamisho <ph name="BOOKMARK_LIMIT"/>, kwa hivyo baadhi ya alamisho zako bado hazijahifadhiwa kwenye Akaunti yako ya Brave.
 
 Huwezi kuhifadhi alamisho mpya kwenye akaunti yako hadi ufute baadhi ya alamisho. Ukiondoka kwenye akaunti sasa, alamisho ambazo hazijahifadhiwa zitafutwa.</translation>
@@ -578,8 +624,10 @@ Huwezi kuhifadhi alamisho mpya kwenye akaunti yako hadi ufute baadhi ya alamisho
 <translation id="6643520655691573653">Weka kauli yako ya siri ili utumie na uhifadhi data ya Brave katika akaunti yako, <ph name="ACCOUNT_EMAIL"/></translation>
 <translation id="7011190694940573312">Imeshindwa kusakinisha kwa sababu toleo hili la mfumo wa uendeshaji halitumiki.</translation>
 <translation id="7024536598735240744">Hitilafu ya kutekeleza kiendelezi cha ndani: <ph name="UNPACK_ERROR"/>.</translation>
+<translation id="7752947075250444128">{COUNT,plural, =1{Mipangilio ya Ulinzi wa Hali ya Juu huhitaji ufungue Brave tena ili utumie sasisho. Dirisha lako Huru halitafunguka upya.}other{Mipangilio ya Ulinzi wa Hali ya Juu huhitaji ufungue Brave tena ili utumie sasisho. Madirisha yako # Huru hayatafunguka upya.}}</translation>
 <translation id="280382502853897110">Weka Mipangilio ya Brave Upendavyo</translation>
 <translation id="7047386856539490735">Je, matokeo haya yanakufaa?</translation>
+<translation id="7056949952597412593">Kwenye kitufe cha "Huduma ya Tafuta katika kidirisha cha pembeni" kwenye upau wa vidhibiti, unaweza kufungua tena huduma ya Tafuta katika kidirisha cha pembeni ili uulize maswali unapovinjari</translation>
 <translation id="1705567146636171298">Sasisha Brave</translation>
 <translation id="5499063270485366718">Ikiwa picha haina ufafanuzi muhimu, Brave itajaribu kukuwekea. Ili kuweka ufafanuzi, tutatuma picha kwa Brave.</translation>
 <translation id="1196733835766994012">Nufaika na uwezo wa AI unapotumia programu ya Brave kwenye <ph name="DEVICE_TYPE"/> yako</translation>
@@ -593,6 +641,7 @@ Huwezi kuhifadhi alamisho mpya kwenye akaunti yako hadi ufute baadhi ya alamisho
 <translation id="5020151688261063547">Uliza chochote, popote ulipo, ukitumia Gemini kwenye Brave</translation>
 <translation id="3625983487600668413">Weka Brave katika sehemu yako ya Kupachika ili uifikie haraka wakati wowote</translation>
 <translation id="5755581833598928580">Tumia Brave wakati wowote unabofya viungo kwenye ujumbe, hati na programu nyinginezo</translation>
+<translation id="2503604114553969437">Huduma ya Tafuta na Brave kwenye Brave</translation>
 <translation id="7216228761061470870">Unapotumia kipengele cha Kutafuta kwa Picha katika kompyuta ya mezani, jina la ukurasa, URL na maudhui, ikiwa ni pamoja na PDF hutumwa kwenye seva</translation>
 <translation id="5516268345616100622">Kidhibiti cha Shughuli - Brave</translation>
 <translation id="4366259698872849085">Uliza kuhusu maudhui yaliyo nje ya Brave, kama vile programu au faili nyingine</translation>
@@ -630,10 +679,14 @@ Brave haiwezi kufufua mipangilio yako.</translation>
 <translation id="2619516027171717873">Haiwezi kusakinisha toleo sawia la Brave ambalo linaendeshwa hivi sasa. Tafadhali funga Brave na ujaribu tena.</translation>
 <translation id="6607863494375614497">Kikumbusho: Vipengele bora vya Brave kiganjani mwako</translation>
 <translation id="5337027666828618338">Huenda tovuti zitafanya kazi kama inavyotarajiwa. Utaondolewa kwenye tovuti nyingi ukifunga madirisha yote ya Brave, isipokuwa katika Akaunti yako ya Brave ikiwa umeingia katika Brave.</translation>
+<translation id="7527373353833064142">Unaweza kufungua tena kidirisha cha huduma ya Tafuta ili uulize maswali unapovinjari</translation>
 <translation id="3186363903915641692">{0,plural, =1{Brave itafunguka upya ndani ya dakika 1}other{Brave itafunguka upya ndani ya dakika #}}</translation>
 <translation id="552342471964912391">Ili kulinda data yako, ruhusu Brave iondoe ruhusa kwenye tovuti ambazo hujatembelea hivi karibuni.</translation>
+<translation id="8534284064495617696">Fungua tena huduma ya Tafuta katika Brave</translation>
 <translation id="3826701455067637694">Fungua Brave kiotomatiki ili uanze kuvinjari papo hapo.</translation>
 <translation id="7583399374488819119">Kisakinishaji cha <ph name="COMPANY_NAME"/></translation>
+<translation id="7583487342282700781">Aikoni mpya, njia ile ile ya mkato: Bofya ili uulize maswali unapovinjari ukitumia kidirisha cha pembeni cha huduma ya Tafuta.</translation>
+<translation id="7603292664535326725">Umemaliza! Sasa unaweza kuuliza maswali kwa urahisi unapovinjari ukitumia kidirisha cha pembeni cha huduma ya Tafuta</translation>
 <translation id="3293668930608086049">Brave inatumia kamera na maikrofoni yako.</translation>
 <translation id="2827121003398607864">Brave imeboreshwa</translation>
 <translation id="3071313329776323836">Sasa una vipengele zaidi vinavyopatikana katika Brave</translation>
@@ -666,14 +719,18 @@ Brave haiwezi kufufua mipangilio yako.</translation>
 <translation id="5545136190679883344">Ikiwa umesahau kauli yako ya siri au ungependa kubadilisha mipangilio hii, <ph name="BEGIN_LINK"/>futa data ya Brave kwenye akaunti yako<ph name="END_LINK"/></translation>
 <translation id="9044562649276955255">Fungua Gemini kwa haraka kwenye Brave wakati unaihitaji</translation>
 <translation id="5687542525349822727">Ifanye Brave iwe kivinjari chako chaguomsingi</translation>
+<translation id="789179266956577884">Kidirisha cha pembeni cha huduma ya Tafuta</translation>
 <translation id="6396151137840491551">Brave husasisha kiotomatiki miunganisho isiyo salama kuwa HTTPS inapowezekana</translation>
 <translation id="2925193881330501265">Uliingia kwenye Brave kama <ph name="USER_EMAIL_ADDRESS"/>. Tafadhali tumia akaunti hiyo hiyo kuingia tena.</translation>
 <translation id="3744141798014187630">Tayari umeingia katika akaunti ya <ph name="EXISTING_USER"/>. Ili utenganishe shughuli zako za kuvinjari, ingia katika akaunti ya Brave kwenye wasifu wako binafsi ukitumia <ph name="USER_EMAIL_ADDRESS"/>. Pia utapata alamisho zako na zaidi kwenye vifaa vyako vyote.</translation>
+<translation id="7947655529129620297">Unaweza kubandika huduma ya Tafuta kwenye kidirisha cha pembeni ili uulize maswali unapovinjari</translation>
 <translation id="6915252145142862992">Huu ni usakinishaji wa pili wa Brave, na haiwezi kufanywa kuwa kivinjari chako chaguomsingi.</translation>
 <translation id="7766756101194440006">Nufaika zaidi na Brave ukitumia programu ya Brave kwenye <ph name="DEVICE_TYPE"/> yako</translation>
 <translation id="8004582292198964060">Kivinjari</translation>
+<translation id="8008233848513969696">Funga kidirisha cha pembeni cha huduma ya Tafuta</translation>
 <translation id="8010081455002666927">Tambua kiotomatiki</translation>
 <translation id="7685904775439037072">Brave itakapopata idhini, tovuti zitaweza kukuomba idhini ya kufikia.</translation>
+<translation id="8014387184082426885">Umemaliza! Sasa unaweza kuuliza maswali kwa urahisi unapovinjari ukitumia kidirisha cha huduma ya Tafuta</translation>
 <translation id="3230755314472063687">Bandika Brave kwenye upauzana wako ili uifikie kwa haraka wakati wowote</translation>
 <translation id="80471789339884597">Asante kwa kusakinisha. Ni lazima uzime kisha uwashe tena vivinjari vyako kabla ya kutumia <ph name="BUNDLE_NAME"/>.</translation>
 <translation id="8054112667659782652">Onyesha njia mkato ya Kutafuta kwa Picha kila wakati</translation>
@@ -689,6 +746,7 @@ Brave haiwezi kufufua mipangilio yako.</translation>
 <translation id="4449306641116952869">Tumia Brave inavyokufaa</translation>
 <translation id="5334309298019785904">Mfumo wa Uendeshaji wa Brave haukusawazisha data yako kwa sababu Usawazishaji haupatikani kwa kikoa chako.</translation>
 <translation id="813913629614996137">Inaanzisha…</translation>
+<translation id="7261206269142629538">Unaweza kubandika huduma ya Tafuta katika Brave ili uulize maswali unapovinjari</translation>
 <translation id="5775051495647233404">Tumia mikato ya kibodi kufungua Gemini kwenye Brave.</translation>
 <translation id="1081849497974110565">Sheria na Masharti ya Ziada ya Brave</translation>
 <translation id="9067428552314418522">Faili hii ni hatari, kwa hivyo Brave imeizuia.</translation>
@@ -715,6 +773,7 @@ Brave haiwezi kufufua mipangilio yako.</translation>
 <translation id="2569754604093464025">Ili upate masasisho yajayo ya Brave, utahitaji kutumia toleo la Windows 10 au toleo jipya zaidi. Kompyuta hii inatumia toleo la Windows 8.</translation>
 <translation id="8362914115861174987">Tafsiri kwa</translation>
 <translation id="8367705492654390392">Uliza chochote</translation>
+<translation id="8121009781989288430">Hakimiliki <ph name="YEAR"/> Brave LLC. Haki zote zimehifadhiwa.</translation>
 <translation id="7296197595428914424">Ili upate manenosiri yako na zaidi kwenye vifaa vyako vyote, ingia katika akaunti kwenye Brave. Ukishaingia katika akaunti, nenosiri hili litahifadhiwa kwenye Akaunti yako ya Brave.</translation>
 <translation id="9098234372282930719">Na utahitaji kuzima kisha uwashe Brave.</translation>
 <translation id="1327729221471951979">Brave inapendekeza ukiondoe. <ph name="BEGIN_LINK"/>Pata maelezo zaidi kuhusu viendelezi vinavyotumika<ph name="END_LINK"/></translation>
@@ -724,24 +783,23 @@ Brave haiwezi kufufua mipangilio yako.</translation>
 <translation id="8438543370129609977">Unapotumia kipengele cha Kutafuta kwa Picha, jina la ukurasa, URL na maudhui, ikiwa ni pamoja na PDF hutumwa kwenye seva. <ph name="LEARN_MORE"/></translation>
 <translation id="2936579431423833666">Pata maelezo zaidi kuhusu kutafuta ukitumia kipengele cha Kutafuta kwa Picha kwenye Brave</translation>
 <translation id="6914496861676471566">Kumbukumbu ya kisakinishi imeharibika au ni batili. Tafadhali pakua Brave tena.</translation>
-<translation id="4378573854226202617">Brave inahitaji Windows 10 au toleo jipya zaidi.</translation>
 <translation id="6431861494713261006">Si lazima: Tusaidie kuboresha utendaji na vipengele vya Mfumo wa Uendeshaji wa Brave kwa kutuma kiotomatiki data ya matumizi na uchunguzi kwa Brave.</translation>
 <translation id="8691137711639873980">Ili utumie na uhifadhi data ya Brave katika Akaunti yako ya Brave, thibitisha kuwa ni wewe</translation>
+<translation id="623223661468907392">Fungua Brave tena ili ubadili</translation>
 <translation id="3251012123600267109">Huonyesha vidokezo vya kuingia katika Brave</translation>
 <translation id="2097604701283463988">Brave Imepitwa na Wakati</translation>
 <translation id="6080203201796279095">Asante kwa kuchagua Brave iwe kivinjari chako chaguomsingi!</translation>
 <translation id="871233388178581868">Brave inaweza kukagua manenosiri yako unapoyahifadhi</translation>
 <translation id="8525579356836940628">Uwekaji Umesimamishwa</translation>
 <translation id="909104880763805392">Pata manenosiri, vichupo na mengineyo popote ulipo ukitumia programu ya Brave kwenye <ph name="DEVICE_TYPE"/> yako</translation>
-<translation id="3667461919057407535">Pata onyo Brave ikipata mojawapo ya manenosiri yako katika ufichuzi haramu wa data kwa umma</translation>
 <translation id="8555465886620020932">Hitilafu ya huduma: <ph name="SERVICE_ERROR"/>.</translation>
 <translation id="7998982887712810347">Baadhi ya vipengele na viendelezi vya Brave vinajumuisha njia za mkato. Unaweza kuchagua kuviwasha tena.</translation>
 <translation id="8556420416730706394">Unaweza kubandika kipengele cha Kutafuta kwa Picha ili uweze kukifikia kwa urahisi; bofya kitufe cha Bandika katika sehemu ya juu ya kidirisha cha pembeni</translation>
 <translation id="856656450041460113">Tafuta orodha ya lugha</translation>
 <translation id="839677568225616901">Mashirika mengi yanadhibiti Brave</translation>
-<translation id="8121009781989288430">Hakimiliki <ph name="YEAR"/> Wasanidi wa Brave. Haki zote zimehifadhiwa.</translation>
 <translation id="3052349005266761501">Inaanzisha Brave...</translation>
 <translation id="8624541899164515475">Mipangilio, hufunguka katika kichupo kipya.</translation>
+<translation id="8647316383949836607">Umemaliza! Sasa unaweza kuuliza maswali kwa urahisi unapovinjari ukitumia huduma ya Tafuta kwenye kidirisha cha pembeni</translation>
 <translation id="5128665650717824082">Huwezi kufanya Brave ya Majaribio iwe kivinjari chako chaguomsingi.</translation>
 <translation id="3053208669360972929">Tafuta ukitumia Brave popote ulipo</translation>
 <translation id="2433912322225810055">Pia inadhibiti ukurasa unaoonyeshwa unapoanzisha Brave au unapotafuta kutoka Sanduku Kuu.</translation>
@@ -762,7 +820,10 @@ Brave haiwezi kufufua mipangilio yako.</translation>
 <translation id="7289323009146924152">Weka Wasifu wa Brave</translation>
 <translation id="2922281028449999368">ChromeOS imeshindwa kuhifadhi data ya Brave kwenye Akaunti yako ya Brave kutokana na hitilafu wakati wa kuingia katika akaunti</translation>
 <translation id="1150745254876977823">Shirika lako linataka uingie katika akaunti ya Brave</translation>
+<translation id="6845099034750798397">Brave inahitaji Windows 10 toleo la 1809 au toleo jipya zaidi.</translation>
 <translation id="8285294305439559616">Brave inajaribu kuonyesha manenosiri. Chapa nenosiri lako la Windows ili uruhusu hili.</translation>
+<translation id="8910309838319708610">Umemaliza! Sasa unaweza kuuliza maswali kwa urahisi unapovinjari ukitumia Modi ya AI katika huduma ya Tafuta</translation>
+<translation id="3439207057732627225">Kivinjari hiki kinachodhibitiwa kinaweza kutumia kiratibu cha Gemini kilichowekewa mipangilio ya kazini na <ph name="DOMAIN"/>. Kinaweza kupata maelezo na kutoa majibu yanayoyakinishwa na faili na huduma zilizoidhinishwa za shirika. Haipendekezwi kukitumia kwenye wasifu wa binafsi. Historia ya gumzo haitahamishwa. Unahitaji kufungua Brave tena ili ubadili.</translation>
 <translation id="4684884244620579559">Brave haitumiki tena kama kivinjari chako chaguomsingi. Ungependa kuifanya Brave kuwa kivinjari chaguomsingi?</translation>
 <translation id="6389268239133412586">Imeshindwa kusasisha Brave</translation>
 <translation id="8944232836376404813">Kitendo hiki:
@@ -796,10 +857,12 @@ Brave haiwezi kufufua mipangilio yako.</translation>
 <translation id="5190991181158966940">Ili upate masasisho yajayo ya Brave, utahitaji kutumia toleo la Windows 10 au toleo jipya zaidi. Kompyuta hii inatumia toleo Windows 8.1.</translation>
 <translation id="7863882214613921971">Fungua Kiungo katika kichupo kipya cha Brave</translation>
 <translation id="911206726377975832">Futa historia yako ya kuvinjari pia?</translation>
+<translation id="9118146721060781133">Kitufe cha "Majukumu ya Kimuktadha" kwenye upau wa vidhibiti kina aikoni mpya. Kibofye ili uulize maswali unapovinjari ukitumia Majukumu ya Kimuktadha.</translation>
 <translation id="9134482777260927479">Usaidizi kwenye kazi ya shuleni ya kufanyia nyumbani</translation>
 <translation id="9148058034647219655">Ondoka</translation>
 <translation id="2792073155252170448">Endelea ulikoachia: Brave inaweza kurejesha vichupo vyako kila wakati unapoianzisha upya. Ili uwashe, nenda kwenye</translation>
 <translation id="2444257125841652328">Msimamizi wa mfumo unaotumia ameweka mipangilio ya Brave ifungue kivinjari mbadala ili ufikie<ph name="TARGET_URL_HOSTNAME"/>.</translation>
+<translation id="6263852462900944892">Umemaliza! Sasa unaweza kuuliza maswali kwa urahisi unapovinjari ukitumia huduma ya Tafuta katika Brave</translation>
 <translation id="7902365066753170041">Fungua tena ili usasishe &amp;Brave</translation>
 <translation id="538146372587193686">Brave Origin (mDNS-In)</translation>
 <translation id="296137235951584143">Badilisha Brave upendavyo</translation>
@@ -826,10 +889,22 @@ Brave haiwezi kufufua mipangilio yako.</translation>
 <translation id="1069969567644851798">Fungua kiungo katika dirisha la faragha la Brave &amp;</translation>
 <translation id="6554952862405000915">Fungua Kiungo katika Dirisha Fiche la Brave</translation>
 <translation id="8274659559228306809">{COUNT,plural, =0{Sasisho jipya la Brave linapatikana na litaanza kutumika pindi utakapofungua tena.}=1{Sasisho jipya la Brave linapatikana na litaanza kutumika pindi utakapofungua tena. Haitafungua upya dirisha fiche.}other{Sasisho jipya la Brave linapatikana na litaanza kutumika pindi utakapofungua tena. Haitafungua upya madirisha # fiche.}}</translation>
+<translation id="6563151024449490316">{COUNT, plural,
+          =1 {Sasisho jipya la Brave linapatikana na litatumika mara tu utakapoanzisha upya. Kuna dirisha moja la Faragha au la Pekee lililo wazi. Halitafunguka tena baada ya kuanzisha upya.}
+          other {Sasisho jipya la Brave linapatikana na litatumika mara tu utakapoanzisha upya. Kuna madirisha # ya Faragha na ya Pekee yaliyo wazi katika wasifu mbalimbali. Hayatafunguka tena baada ya kuanzisha upya.}}</translation>
 <translation id="7347727235538318126">Hii itakuwezesha kushiriki maudhui kutoka kwa Brave kwenye vifaa vyako vya kawaida, kama vile Televisheni au spika.</translation>
 <translation id="3829358914761176693">{COUNT,plural, =0{Msimamizi wako anataka ufungue Brave tena ili utumie sasisho hili}=1{Msimamizi wako anataka ufungue Brave tena ili utumie sasisho hili. Haitafungua upya dirisha fiche.}other{Msimamizi wako anataka ufungue Brave tena ili utumie sasisho hili. Haitafungua upya madirisha # fiche.}}</translation>
+<translation id="309471904180192023">{COUNT, plural,
+              =1 {Msimamizi wako anakuomba uanzishe upya Brave ili kutumia sasisho hili. Kuna dirisha moja la Faragha au la Pekee lililo wazi. Halitafunguka tena baada ya kuanzisha upya.}
+              other {Msimamizi wako anakuomba uanzishe upya Brave ili kutumia sasisho hili. Kuna madirisha # ya Faragha na ya Pekee yaliyo wazi katika wasifu mbalimbali. Hayatafunguka tena baada ya kuanzisha upya.}}</translation>
 <translation id="552349673358711446">{COUNT,plural, =0{Msimamizi wako anataka ufungue Brave tena ili utumie sasisho}=1{Msimamizi wako anataka ufungue Brave tena ili utumie sasisho. Haitafungua upya dirisha fiche.}other{Msimamizi wako anataka ufungue Brave tena ili utumie sasisho. Haitafungua upya madirisha # fiche.}}</translation>
+<translation id="2001710624712041556">{COUNT, plural,
+              =1 {Msimamizi wako anakutaka uanzishe upya Brave ili kutumia sasisho. Kuna dirisha moja la Faragha au la Pekee lililo wazi. Halitafunguka tena baada ya kuanzisha upya.}
+              other {Msimamizi wako anakutaka uanzishe upya Brave ili kutumia sasisho. Kuna madirisha # ya Faragha na ya Pekee yaliyo wazi katika wasifu mbalimbali. Hayatafunguka tena baada ya kuanzisha upya.}}</translation>
 <translation id="1400696845469684552">{COUNT, plural,=0 {Ulinzi wa Juu unahitaji uanzishe tena Brave ili kutekeleza masasisho}=1 {Ulinzi wa Juu unahitaji uanzishe tena Brave ili kutekeleza masasisho. Dirisha lako la Faragha halitafunguliwa tena.}other {Ulinzi wa Juu unahitaji uanzishe tena Brave ili kutekeleza masasisho. Madirisha yako ya Faragha # hayatatafunguliwa tena.}}</translation>
+<translation id="497800257448479081">{COUNT, plural,
+              =1 {Ulinzi wa Hali ya Juu unakutaka uanzishe upya Brave ili kutumia sasisho. Kuna dirisha moja la Faragha au la Pekee lililo wazi. Halitafunguka tena baada ya kuanzisha upya.}
+              other {Ulinzi wa Hali ya Juu unakutaka uanzishe upya Brave ili kutumia sasisho. Kuna madirisha # ya Faragha na ya Pekee yaliyo wazi katika wasifu mbalimbali. Hayatafunguka tena baada ya kuanzisha upya.}}</translation>
 <translation id="5749154344207139683">Tusaidie kuboresha Private kwa kuchukua utafiti huu wa dakika 1.</translation>
 <translation id="79269250264141507">Unapoandika kwenye upau wa anwani au kisanduku cha utafutaji, Brave hutuma unachoandika kwenye injini yako chaguomsingi ya utafutaji ili kupata mapendekezo bora zaidi. Hili limezimwa katika Faragha.</translation>
 <translation id="2589970573128789862">Brave ya Faragha</translation>

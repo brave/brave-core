@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Saate muuta ka hiljem veebilehel <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Lisateave Widevine'i kohta</translation>
+<translation id="3318169548229684688">laadida alla kõnetuvastusmudel (<ph name="DOWNLOAD_SIZE"/>), et töödelda kõnet selles seadmes</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> palub teil</translation>
 <translation id="3218385319396786393">Automaatesitus blokeeriti sellel lehel</translation>
 <translation id="4988333904713528597">Luba alati automaatesitust saidil <ph name="HOST"/></translation>
@@ -90,6 +91,9 @@ Saate muuta ka hiljem veebilehel <ph name="SETTINGS_EXTENIONS_LINK"/>.</translat
 <translation id="2638041073279639246">Ava link Tor'iga privaatses aknas</translation>
 <translation id="3425600262621021599">Ava link Brave'i Tor'iga privaatses aknas</translation>
 <translation id="474217410105706308">Summuta vahekaart</translation>
+<translation id="9157697743260533322">Automaatsete värskenduste seadistamine kõigile kasutajatele ebaõnnestus (eelkontrolli käivitusviga: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">Automaatsete värskenduste seadistamine kõigile kasutajatele ebaõnnestus (eelkontrolli täitmisviga: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">Vea üksikasjad:</translation>
 <translation id="2804710924397009224">Peida Brave'i preemiate ikoon</translation>
 <translation id="5029193871181468990">Peida Brave'i preemiate ikoon</translation>
 <translation id="2808103541110899519">Peida Brave'i rahakoti ikoon</translation>
@@ -415,6 +419,8 @@ Saate muuta ka hiljem veebilehel <ph name="SETTINGS_EXTENIONS_LINK"/>.</translat
 <translation id="3718176486689879621">Ümbrised on värvikoodidega brauseri vahekaardid, mis eraldavad sirvimisandmed, näiteks küpsised, vahemälu ja saidi salvestusruumi, eraldi kontekstidesse. <ph name="BEGIN_LINK"/>Lisateave<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">Luba ümbrised</translation>
 <translation id="4858772568604670131">Kasuta konteineritel alati miniikooni</translation>
+<translation id="2150010384574112029">Ava uued vahekaardid konteineris</translation>
+<translation id="6240821072888636753">Küsi iga kord</translation>
 <translation id="7773735778926921278">Lisa uus ümbris</translation>
 <translation id="8900907990448657776">Muuda ümbrist</translation>
 <translation id="7900511996284443779">Kustuta ümbris</translation>
@@ -610,6 +616,8 @@ Saate muuta ka hiljem veebilehel <ph name="SETTINGS_EXTENIONS_LINK"/>.</translat
 <translation id="3540231253392253941">Kasuta tõukesõnumite saatmiseks Google’i teenuseid</translation>
 <translation id="2224032129673914306">Semantiline ajaloo otsing</translation>
 <translation id="6045998903985162478">Indekseeri külastatud lehed, et leiaksid need hõlpsalt ajaloost, avatud kaartidelt ja Leolt.</translation>
+<translation id="3962946446120925966">Seadmes toimuv kõnetuvastus</translation>
+<translation id="6408242130028978631">Laadige alla kõnetuvastusmudel (<ph name="DOWNLOAD_SIZE"/>), et saidid saaksid kõnet selles seadmes töödelda. Mudeli eemaldamiseks lülitage see säte välja.</translation>
 <translation id="5813105074916486721">Lokaalse ajaloo säilitamine</translation>
 <translation id="5671611745062206644">Kui kaua Brave sinu sirvimisajalugu lokaalselt säilitab</translation>
 <translation id="7184510058087008090">1 päev</translation>
@@ -623,7 +631,7 @@ Saate muuta ka hiljem veebilehel <ph name="SETTINGS_EXTENIONS_LINK"/>.</translat
 <translation id="933652931229970927">Saada diagnostikaaruanded automaatselt</translation>
 <translation id="8868426106596092089">Aidake parandada Brave'i toote stabiilsust, saates automaatselt diagnostikaaruandeid, kui Brave'i brauser läheb krahhi või hangub</translation>
 <translation id="4891600875049212418">Lülita tundlike saitide külastamisel sisse suvand „Mitteametlikult“</translation>
-<translation id="1022603984240541480">Kuva ühilduvatel saitidel privaatsusseadete häälestamise teavitus</translation>
+<translation id="377654578483958889">Kuva ühilduvatel saitidel privaatsusseadete häälestamise teavitus</translation>
 <translation id="3528176629974273019">Võimaldab Brave'il automaatselt soovitada (ja kohandada) saidipõhiseid privaatsusseadeid.</translation>
 <translation id="2740687181110647855">Privaatsusseadete häälestamise tööriist</translation>
 <translation id="509873765238158442">Blokeeri Microsofti tagasikutsumine</translation>
@@ -791,8 +799,6 @@ Saate muuta ka hiljem veebilehel <ph name="SETTINGS_EXTENIONS_LINK"/>.</translat
 <translation id="811745063252080651">Silla taotlemiseks lahendage CAPTCHA.</translation>
 <translation id="6936835573742749135">CAPTCHA taotlemine ei õnnestu. Proovige hiljem uuesti.</translation>
 <translation id="2653659639078652383">Esita</translation>
-<translation id="1294350054292274934">Teisenda .onion aadresse ainult Tori akendes</translation>
-<translation id="4745128937437681681">Onioni teenused ei ole väljaspool Tori aknaid saadaval</translation>
 <translation id="6305528566126073902">Kasutage kaitstud voogesitatava video ja muu sisu brauseris vaatamiseks Widevine'i digitaalõiguste halduse (DRM) komponenti</translation>
 <translation id="1314131187310290315">Manifest V2 laiendused</translation>
 <translation id="2488433650767270565">Järgmised Manifest V2 laiendused eemaldatakse Chrome’i veebipoest, kuid Brave toetab neid edasi. Lülitage allalaadimiseks ja installimiseks või desinstallimiseks.</translation>
@@ -815,7 +821,6 @@ Loe Brave'i plaane Manifest V2 jaoks <ph name="BEGIN_LINK"/>siit<ph name="END_LI
 <translation id="6942354363301686374">Laiendused (ilma varunduseta)</translation>
 <translation id="702381242110464396">Laiendused (Brave’i rahakoti varundus)</translation>
 <translation id="4718664830805652430">Vaike-põhivaluuta</translation>
-<translation id="7992507032049865603">Vaike-põhikrüptoraha</translation>
 <translation id="3044369626313583722">Kuva Brave’i rahakoti nupp</translation>
 <translation id="7568430944629653319">Luba NFT tuvastamine</translation>
 <translation id="970496996377628529">Teile kuuluvad NFT-d lisatakse kolmanda osapoole API-de abil automaatselt rahakotti.</translation>
@@ -1020,4 +1025,9 @@ Loe Brave'i plaane Manifest V2 jaoks <ph name="BEGIN_LINK"/>siit<ph name="END_LI
 <translation id="6578040791557152233">Laadi üles kohandatud profiilipilt</translation>
 <translation id="9222124079546967592">Eemalda kohandatud profiilipilt</translation>
 <translation id="6058660912941570282">Brave ei saa seda faili kasutada. Vali teine pilt ja proovi uuesti.</translation>
+<translation id="378611282717571199">Parimad vasted päringule "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4785998536350006000">Otsimine: "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4445964943162061557">See on eksperimentaalne funktsioon ega pruugi alati õigesti töötada.</translation>
+<translation id="1755255740225670707">parim vaste</translation>
+<translation id="8445477278091207244">parimad vasted</translation>
 </translationbundle>

@@ -4,6 +4,7 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 #include <array>
+#include <memory>
 #include <optional>
 
 #include "base/containers/flat_map.h"
@@ -24,7 +25,9 @@
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "brave/components/brave_wallet/common/brave_wallet_constants.h"
 #include "brave/components/brave_wallet/common/encoding_utils.h"
+#include "brave/components/brave_wallet/renderer/js_solana_provider.h"
 #include "brave/components/brave_wallet/renderer/resource_helper.h"
+#include "brave/components/brave_wallet/renderer/v8_helper.h"
 #include "brave/components/constants/brave_paths.h"
 #include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
@@ -35,9 +38,11 @@
 #include "components/grit/brave_components_strings.h"
 #include "content/public/browser/global_routing_id.h"
 #include "content/public/common/content_client.h"
+#include "content/public/renderer/render_frame.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/content_mock_cert_verifier.h"
+#include "content/public/test/render_view_test.h"
 #include "mojo/public/cpp/bindings/binder_map.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
 #include "mojo/public/cpp/bindings/remote.h"
@@ -45,7 +50,10 @@
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
+#include "third_party/blink/public/web/web_frame.h"
+#include "third_party/blink/public/web/web_local_frame.h"
 #include "ui/base/l10n/l10n_util.h"
+#include "ui/base/mojom/window_open_disposition.mojom.h"
 
 // IDR_BRAVE_WALLET_SOLANA_WEB3_JS_FOR_TEST is excluded from Android build to
 // save space. Ensure this test is not build on Android. If it will be required
@@ -339,17 +347,6 @@ class TestSolanaProvider final : public brave_wallet::mojom::SolanaProvider {
       events_listener_->AccountChangedEvent(kTestPublicKey);
     }
   }
-  void IsConnected(IsConnectedCallback callback) override {
-    if (error_ == SolanaProviderError::kSuccess) {
-      std::move(callback).Run(true);
-    } else {
-      std::move(callback).Run(false);
-      ClearError();
-    }
-  }
-  void GetPublicKey(GetPublicKeyCallback callback) override {
-    std::move(callback).Run(kTestPublicKey);
-  }
   void SignTransaction(brave_wallet::mojom::SolanaSignTransactionParamPtr param,
                        SignTransactionCallback callback) override {
     EXPECT_EQ(param->encoded_serialized_msg,
@@ -584,7 +581,7 @@ class SolanaProviderRendererTest : public InProcessBrowserTest {
   }
 
   void ReloadAndWaitForLoadStop(BrowserWindowInterface* browser) {
-    chrome::Reload(browser, WindowOpenDisposition::kCurrentTab);
+    chrome::Reload(browser, ui::mojom::WindowOpenDisposition::kCurrentTab);
     ASSERT_TRUE(content::WaitForLoadStop(web_contents(browser)));
   }
 
@@ -759,25 +756,43 @@ IN_PROC_BROWSER_TEST_F(SolanaProviderRendererTest, OnConnect) {
 }
 
 IN_PROC_BROWSER_TEST_F(SolanaProviderRendererTest, IsConnected) {
+  // The page is not connected until it calls connect().
   auto result =
       EvalJs(web_contents(browser()), "window.braveSolana.isConnected");
-  EXPECT_EQ(base::Value(true), result);
+  EXPECT_EQ(base::Value(false), result);
+
+  auto result2 = EvalJs(web_contents(browser()),
+                        R"(async function connect() {
+                  await window.braveSolana.connect();
+                  return window.braveSolana.isConnected;
+                }
+                connect();)");
+  EXPECT_EQ(base::Value(true), result2);
 
   TestSolanaProvider* provider = test_content_browser_client_.GetProvider(
       web_contents(browser())->GetPrimaryMainFrame());
   ASSERT_TRUE(provider);
+  // Disconnect emits an empty account, otherwise the mock would reconnect the
+  // page with kTestPublicKey.
+  provider->SetEmitEmptyAccountChanged(true);
 
-  // just make TestSolanaProvider::IsConnected to return false
-  provider->SetError(SolanaProviderError::kUserRejectedRequest, "");
-
-  auto result2 =
-      EvalJs(web_contents(browser()), "window.braveSolana.isConnected");
-  EXPECT_EQ(base::Value(false), result2);
+  auto result3 = EvalJs(web_contents(browser()),
+                        R"(async function disconnect() {
+                  await window.braveSolana.disconnect();
+                  return window.braveSolana.isConnected;
+                }
+                disconnect();)");
+  EXPECT_EQ(base::Value(false), result3);
 }
 
 IN_PROC_BROWSER_TEST_F(SolanaProviderRendererTest, GetPublicKey) {
+  // publicKey is only set once the page is connected.
   auto result = EvalJs(web_contents(browser()),
-                       "window.braveSolana.publicKey.toString()");
+                       R"(async function getPublicKey() {
+                  await window.braveSolana.connect();
+                  return window.braveSolana.publicKey.toString();
+                }
+                getPublicKey();)");
   EXPECT_EQ(base::Value(kTestPublicKey), result);
 }
 
@@ -1019,7 +1034,7 @@ IN_PROC_BROWSER_TEST_F(SolanaProviderRendererTest, Request) {
   const std::string request3 =
       base::StrCat({"(", GetRequestObject("signTransaction"), ", 123)"});
   auto result3 = EvalJs(web_contents(browser()), RequestScript(request3));
-  EXPECT_EQ(base::Value(true), result2);
+  EXPECT_EQ(base::Value(true), result3);
 
   // no arg
   auto result4 = EvalJs(web_contents(browser()), RequestScript("()"));
@@ -1183,4 +1198,89 @@ IN_PROC_BROWSER_TEST_F(SolanaProviderRendererTest,
   ASSERT_TRUE(ExecJs(web_contents(browser()), "Object.freeze = ()=>{}"));
   auto result = EvalJs(web_contents(browser()), ConnectScript(""));
   EXPECT_EQ(base::Value(kTestPublicKey), result);
+}
+
+// The installer is called directly, not from DidClearWindowObject(), so that a
+// frame removed by the test doesn't also reach Blink code that doesn't expect
+// it.
+class SolanaFrameRemovalTest : public content::RenderViewTest {
+ public:
+  void SetUp() override {
+    content::RenderViewTest::SetUp();
+    LoadHTMLWithUrlOverride(
+        R"(<html><body><iframe id="child"></iframe></body></html>)",
+        "https://example.test");
+    blink::WebFrame* child = GetMainFrame()->FirstChild();
+    ASSERT_TRUE(child);
+    lifetime_observer_ =
+        std::make_unique<brave_wallet::RenderFrameLifetimeObserver>(
+            content::RenderFrame::FromWebFrame(child->ToWebLocalFrame()));
+  }
+
+  void TearDown() override {
+    lifetime_observer_.reset();
+    content::RenderViewTest::TearDown();
+  }
+
+ protected:
+  std::unique_ptr<brave_wallet::RenderFrameLifetimeObserver> lifetime_observer_;
+};
+
+// An installer that runs after another one that removed the frame is called
+// with a frame that is already gone.
+TEST_F(SolanaFrameRemovalTest, SkipsAFrameThatIsAlreadyGone) {
+  base::WeakPtr<content::RenderFrame> frame = lifetime_observer_->GetWeakPtr();
+  ASSERT_TRUE(frame.get());
+  ExecuteJavaScriptForTests("document.getElementById('child').remove()");
+  ASSERT_EQ(nullptr, frame.get());
+
+  brave_wallet::JSSolanaProvider::Install(
+      /*allow_overwrite_window_solana=*/true, frame);
+}
+
+// A page's accessor on window.braveSolana must not run: it could remove the
+// frame.
+TEST_F(SolanaFrameRemovalTest, DoesNotRunPageGetter) {
+  ExecuteJavaScriptForTests(R"((() => {
+    const f = document.getElementById('child');
+    window.accessorRuns = 0;
+    Object.defineProperty(f.contentWindow, 'braveSolana', {
+      get() { ++window.accessorRuns; f.remove(); }
+    });
+  })())");
+  base::WeakPtr<content::RenderFrame> frame = lifetime_observer_->GetWeakPtr();
+  ASSERT_TRUE(frame.get());
+
+  brave_wallet::JSSolanaProvider::Install(
+      /*allow_overwrite_window_solana=*/true, frame);
+
+  EXPECT_NE(nullptr, frame.get());
+  int runs = -1;
+  ASSERT_TRUE(
+      ExecuteJavaScriptAndReturnIntValue(u"window.accessorRuns", &runs));
+  EXPECT_EQ(0, runs);
+}
+
+// A page's setter on window.solana must not run when the installer overwrites
+// it: it could remove the frame.
+TEST_F(SolanaFrameRemovalTest, DoesNotRunPageSetter) {
+  ExecuteJavaScriptForTests(R"((() => {
+    const f = document.getElementById('child');
+    window.accessorRuns = 0;
+    Object.defineProperty(f.contentWindow, 'solana', {
+      get() {},
+      set(value) { ++window.accessorRuns; f.remove(); }
+    });
+  })())");
+  base::WeakPtr<content::RenderFrame> frame = lifetime_observer_->GetWeakPtr();
+  ASSERT_TRUE(frame.get());
+
+  brave_wallet::JSSolanaProvider::Install(
+      /*allow_overwrite_window_solana=*/true, frame);
+
+  EXPECT_NE(nullptr, frame.get());
+  int runs = -1;
+  ASSERT_TRUE(
+      ExecuteJavaScriptAndReturnIntValue(u"window.accessorRuns", &runs));
+  EXPECT_EQ(0, runs);
 }

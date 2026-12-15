@@ -1,5 +1,5 @@
 diff --git a/ui/views/widget/widget.h b/ui/views/widget/widget.h
-index 30114c58ff96a3a4c3ecb56d1423a6aee9c03e77..26dfc828e9a1edf6df5c1b973ce9516f3170ff52 100644
+index 4bb2cab987aa8a8445f3e773d6d1d7a844eb9517..db44ccf12f99e4191a138524f317aa19da68e2f3 100644
 --- a/ui/views/widget/widget.h
 +++ b/ui/views/widget/widget.h
 @@ -660,7 +660,7 @@ class VIEWS_EXPORT Widget : public internal::NativeWidgetDelegate,

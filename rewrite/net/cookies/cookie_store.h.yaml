@@ -1,0 +1,27 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+# NET_EXPORT sits between `class` and the class name.
+blank_macros_for_ast_parsing: true
+
+substitutions:
+  - description: |-
+      Add an ephemeral-storage-aware change dispatcher accessor.
+
+      Observers of a frame that uses Brave's ephemeral (per-top-frame) cookie
+      jar must subscribe to that jar's dispatcher, otherwise the site's
+      first-party cookie changes in the main jar are delivered to embedded
+      third-party frames. The default returns the regular dispatcher;
+      CookieMonster overrides it to return the backing jar's dispatcher.
+    add_to_public:
+      class_name: CookieStore
+      code: |-
+        // Variant of GetChangeDispatcher() used by observers that honor
+        // Brave's ephemeral storage: returns the change dispatcher for the
+        // cookie jar that backs `options`, so a frame using the separate
+        // ephemeral jar observes only that jar. Defaults to the regular
+        // dispatcher.
+        virtual CookieChangeDispatcher& GetChangeDispatcherForOptions(
+            const CookieOptions& options);

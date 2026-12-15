@@ -37,7 +37,8 @@ const FORWARD_ENV_CONFIG_VARS_TO_GN_ARGS = [
 
 export function getBuildArgs(config: Config) {
   let args: Record<string, any> = {
-    'import("//brave/build/args/brave_defaults.gni")': null,
+    'import("//brave/infra/config/generated/defaults/brave_defaults.gni")':
+      null,
     is_asan: config.isAsan(),
     is_lsan: config.isLsan(),
     enable_full_stack_frames_for_profiling: config.isAsan(),
@@ -61,21 +62,31 @@ export function getBuildArgs(config: Config) {
   }
 
   if (config.targetOS !== 'ios') {
-    args['import("//brave/build/args/blink_platform_defaults.gni")'] = null
+    args[
+      'import("//brave/infra/config/generated/defaults/blink_platform_defaults.gni")'
+    ] = null
     if (config.isBraveOriginBranded) {
-      args['import("//brave/build/args/brave_origin/branding_defaults.gni")'] =
-        null
+      args[
+        'import("//brave/infra/config/generated/defaults/brave_origin/branding_defaults.gni")'
+      ] = null
     } else {
-      args['import("//brave/build/args/branding_defaults.gni")'] = null
+      args[
+        'import("//brave/infra/config/generated/defaults/branding_defaults.gni")'
+      ] = null
     }
   } else {
-    args['import("//brave/build/args/ios_defaults.gni")'] = null
+    args['import("//brave/infra/config/generated/defaults/ios_defaults.gni")'] =
+      null
   }
   if (config.targetOS === 'android') {
-    args['import("//brave/build/args/android_defaults.gni")'] = null
+    args[
+      'import("//brave/infra/config/generated/defaults/android_defaults.gni")'
+    ] = null
   }
   if (config.targetOS !== 'ios' && config.targetOS !== 'android') {
-    args['import("//brave/build/args/desktop_defaults.gni")'] = null
+    args[
+      'import("//brave/infra/config/generated/defaults/desktop_defaults.gni")'
+    ] = null
   }
 
   config.forwardEnvConfigVarsToObject(FORWARD_ENV_CONFIG_VARS_TO_GN_ARGS, args)
@@ -159,38 +170,39 @@ export function getBuildArgs(config: Config) {
     args.enable_profiling = true
   }
 
-  // Adjust symbol_level to 1 to workaround size restrictions:
-  // 1. On Linux x86, ELF32 cannot be > 4GiB.
-  // 2. On Linux Static builds, enable symbols (symbol_level is 0 by default in
-  //    config). symbol_level = 2 cannot be used because of "relocation
-  //    R_X86_64_32 out of range" errors.
-  // 3. On Android Release x64/arm64, debug sections exceed 4GiB causing
-  //    "relocation R_X86_64_32 out of range" linker errors.
-  if (
-    (config.targetOS === 'linux'
-      && (config.targetArch === 'x86'
-        || (!config.isDebug()
-          && !config.isComponentBuild()
-          && !config.isReleaseBuild())))
-    || (config.targetOS === 'android'
-      && config.isReleaseBuild()
-      && (config.targetArch === 'x64' || config.targetArch === 'arm64'))
-  ) {
+  // Adjust symbol_level. Prefer to use upstream defaults
+  // from //build/config/compiler/compiler.gni where possible.
+  if (config.isOfficialBuild()) {
+    switch (config.targetOS) {
+      case 'android':
+        if (['x64', 'arm64'].includes(config.targetArch)) {
+          // Official Android disables use_debug_fission because dwp cannot
+          // archive the split DWARF (https://crbug.com/40203231). Debug info
+          // stays in the library, and on x64/arm64 it exceeds 4GiB and the link
+          // fails with "relocation R_X86_64_32 out of range".
+          args.symbol_level = 1
+        }
+        break
+      case 'linux':
+        // The current linux official builders have not enough memory to build
+        // with symbol_level 2.
+        args.symbol_level = 1
+        break
+    }
+  } else if (isCI) {
+    // We don't need full symbols for CI non-official builds (2 by default).
     args.symbol_level = 1
+  } else {
+    // Enable symbols for Static and Component builds on Linux (0 by default).
+    if (config.targetOS === 'linux' && !config.isDebug()) {
+      args.symbol_level = 1
+    }
   }
 
   if (config.use_clang_coverage) {
     const buildDir = path.relative(config.srcDir, config.outputDir)
     args.use_clang_coverage = true
     args.coverage_instrumentation_input_file = `//${buildDir}/files-to-instrument.txt`
-  }
-
-  // For Linux Release builds, upstream doesn't want to use symbol_level = 2
-  // unless use_debug_fission is set.
-  if (config.targetOS === 'linux' && config.isReleaseBuild()) {
-    // use_debug_fission requires symbol_level >= 1
-    args.symbol_level = 1
-    args.use_debug_fission = true
   }
 
   if (
@@ -245,7 +257,6 @@ export function getBuildArgs(config: Config) {
     args.target_android_output_format =
       config.targetAndroidOutputFormat
       || (config.buildConfig === 'Release' ? 'aab' : 'apk')
-    args.android_override_version_name = config.androidOverrideVersionName
 
     args.brave_android_developer_options_code =
       config.braveAndroidDeveloperOptionsCode

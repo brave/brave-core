@@ -30,21 +30,50 @@ import json
 import logging
 from pathlib import Path
 import re
-import subprocess
 import sys
 import time
 from typing import TYPE_CHECKING
 
 import gevent
+from google.protobuf import json_format as jsonpb
 
 import config_types
 import engine
 from engine_types import PerGreenletStateRegistry
 import simulation
 from recipe_test_api import TestData
+import recipes_repo
 
 if TYPE_CHECKING:
     import coverage
+
+
+Repos = tuple[recipes_repo.RecipesRepo, ...]
+
+
+def _module_repos(repos: Repos) -> dict[str, recipes_repo.RecipesRepo]:
+    """The repository each module is in, by module name.
+
+    A test id names a module's example by the module's name alone, so module
+    names are unique across the repositories tested together.
+
+    Args:
+        repos: The repositories tested.
+
+    Raises:
+        ValueError: Two repositories have a module of the same name.
+    """
+    found: dict[str, recipes_repo.RecipesRepo] = {}
+    for repo in repos:
+        for module in repo.module_names():
+            if module in found:
+                raise ValueError(
+                    f'recipe module {module!r} is in both the '
+                    f'{found[module].name} and {repo.name} repositories'
+                )
+            found[module] = repo
+    return found
+
 
 # -- Recipe discovery ---------------------------------------------------------
 
@@ -59,19 +88,27 @@ def _is_resource(path: Path) -> bool:
     return any(part.endswith('.resources') for part in path.parts)
 
 
-def _iter_recipe_ids() -> list[str]:
-    """Every candidate recipe id, from `recipes/` and module examples/tests."""
-    root = engine.RECIPES_ROOT
-    ids: list[str] = []
+def _iter_recipe_ids(
+    repos: Repos,
+) -> list[tuple[str, recipes_repo.RecipesRepo]]:
+    """Every candidate recipe id of the repositories, from `recipes/` and
+    module examples/tests, with the repository it is in."""
+    ids: list[tuple[str, recipes_repo.RecipesRepo]] = []
 
-    recipes_root = root / engine.RECIPES_PKG
-    for path in sorted(recipes_root.rglob('*.py')):
-        if path.name == '__init__.py' or _is_resource(path):
-            continue
-        ids.append(path.relative_to(recipes_root).with_suffix('').as_posix())
+    for repo in repos:
+        recipes_root = repo.recipes_dir
+        for path in sorted(recipes_root.rglob('*.py')):
+            if path.name == '__init__.py' or _is_resource(path):
+                continue
+            ids.append(
+                (
+                    path.relative_to(recipes_root).with_suffix('').as_posix(),
+                    repo,
+                )
+            )
 
-    modules_root = root / engine.MODULES_PKG
-    for module in sorted(engine._module_names()):  # pylint: disable=protected-access
+    for module, repo in sorted(_module_repos(repos).items()):
+        modules_root = repo.modules_dir
         for sub in ('examples', 'tests'):
             directory = modules_root / module / sub
             if not directory.is_dir():
@@ -80,16 +117,23 @@ def _iter_recipe_ids() -> list[str]:
                 if path.name == '__init__.py' or _is_resource(path):
                     continue
                 ids.append(
-                    path.relative_to(modules_root).with_suffix('').as_posix()
+                    (
+                        path.relative_to(modules_root)
+                        .with_suffix('')
+                        .as_posix(),
+                        repo,
+                    )
                 )
     return ids
 
 
-def _testable_recipes() -> list[tuple[str, object]]:
-    """(id, module) for every recipe defining both RunSteps and GenTests."""
+def _testable_recipes(repos: Repos) -> list[tuple[str, object]]:
+    """(id, module) for every recipe of the repositories defining both
+    RunSteps and GenTests."""
     recipes = []
-    for recipe_id in _iter_recipe_ids():
-        recipe = engine._import_recipe(recipe_id)  # pylint: disable=protected-access
+    for recipe_id, repo in _iter_recipe_ids(repos):
+        # pylint: disable-next=protected-access
+        recipe = engine._import_recipe(recipe_id, repo)
         if hasattr(recipe, 'RunSteps') and hasattr(recipe, 'GenTests'):
             recipes.append((recipe_id, recipe))
     return recipes
@@ -126,7 +170,7 @@ def _write_expectation(path: Path, text: str) -> None:
 
 def _rel(path: Path) -> str:
     try:
-        return str(path.relative_to(engine.RECIPES_ROOT))
+        return str(path.relative_to(recipes_repo.ENGINE_ROOT))
     except ValueError:
         return str(path)
 
@@ -183,22 +227,21 @@ def _simulate(
     eng = engine._Engine(  # pylint: disable=protected-access
         test=ctx
     )
-    # `failure` becomes the `$result` payload: None on success; a non-infra
-    # failure carries an inner `{'failure': {}}`; an infra failure/exception
-    # carries only `humanReason`.
-    failure: dict | None = None
-    try:
-        eng.run_loaded_recipe(recipe, recipe_id, test_data.properties)
-    except subprocess.CalledProcessError:
-        # A checked step returned non-zero: the recipe failed as designed. The
-        # failing step is the last one the runner recorded before it raised.
-        recorded = ctx.step_runner.recorded_steps
-        name = recorded[-1]['name'] if recorded else '<unknown>'
-        failure = {'failure': {}, 'humanReason': f'Step({name!r}) failed'}
-    except Exception as exc:  # pylint: disable=broad-except
-        # Any other exception is an infra/logic error (bad input, missing dep).
-        failure = {'humanReason': str(exc)}
-    steps = simulation.build_steps(ctx.step_runner, failure)
+    raw_result = eng.run_loaded_recipe(recipe, recipe_id, test_data.properties)
+    import legacy  # Late proto import: `PB` is compiled by the run above.
+
+    # `failure` becomes the `$result` payload, in its legacy `Result` form:
+    # None on success; a non-infra failure carries an inner `{'failure': {}}`;
+    # an infra failure carries only `humanReason`.
+    result = legacy.to_legacy_result(raw_result)
+    failure = (
+        jsonpb.MessageToDict(result.failure)
+        if result.HasField('failure')
+        else None
+    )
+    steps = simulation.build_steps(
+        ctx.step_runner, failure, raw_result.summary_markdown
+    )
     return steps, ctx
 
 
@@ -304,15 +347,15 @@ def _run_case(
 # -- Coverage & structural gates ----------------------------------------------
 
 
-def _start_coverage() -> coverage.Coverage:
-    """Start a run-wide `coverage` session over recipe/module source.
+def _start_coverage(repos: Repos) -> coverage.Coverage:
+    """Start a run-wide `coverage` session over the repositories' recipe and
+    module source.
 
     Must be called before recipes/modules are imported so their import-time
     definitions count as covered. Returns the started `Coverage` object.
     """
     import coverage  # Local import: only the full-run path needs the wheel.
 
-    root = engine.RECIPES_ROOT
     cov = coverage.Coverage(
         config_file=False,
         data_file=None,
@@ -323,8 +366,9 @@ def _start_coverage() -> coverage.Coverage:
         # recipes-py's own `runner.py`.
         concurrency='gevent',
         include=[
-            str(root / engine.RECIPES_PKG / '*'),
-            str(root / engine.MODULES_PKG / '*'),
+            str(directory / '*')
+            for repo in repos
+            for directory in (repo.recipes_dir, repo.modules_dir)
         ],
     )
     # `if TYPE_CHECKING:` blocks never execute at runtime; the default
@@ -355,12 +399,12 @@ def _report_coverage(cov: coverage.Coverage) -> bool:
     return False
 
 
-def _uncovered_modules() -> list[str]:
-    """Modules with no test coverage at all (no examples/tests, not exempt)."""
-    modules_root = engine.RECIPES_ROOT / engine.MODULES_PKG
+def _uncovered_modules(repos: Repos) -> list[str]:
+    """Modules of the repositories with no test coverage at all (no
+    examples/tests, not exempt)."""
     uncovered: list[str] = []
-    for module in sorted(engine._module_names()):  # pylint: disable=protected-access
-        mod_dir = modules_root / module
+    for module, repo in sorted(_module_repos(repos).items()):
+        mod_dir = repo.modules_dir / module
         has_tests = any(
             (mod_dir / sub).is_dir()
             and any(
@@ -370,20 +414,22 @@ def _uncovered_modules() -> list[str]:
         )
         if has_tests:
             continue
-        package = importlib.import_module(f'{engine.MODULES_PKG}.{module}')
+        package = importlib.import_module(
+            recipes_repo.ModuleId(repo.name, module).package
+        )
         if getattr(package, 'DISABLE_STRICT_COVERAGE', False):
             continue
         uncovered.append(module)
     return uncovered
 
 
-def _all_expectation_files() -> list[Path]:
-    root = engine.RECIPES_ROOT
+def _all_expectation_files(repos: Repos) -> list[Path]:
     files: list[Path] = []
-    for base in (engine.RECIPES_PKG, engine.MODULES_PKG):
-        for expect_dir in (root / base).rglob('*.expected'):
-            if expect_dir.is_dir():
-                files.extend(expect_dir.glob('*.json'))
+    for repo in repos:
+        for base in (repo.recipes_dir, repo.modules_dir):
+            for expect_dir in base.rglob('*.expected'):
+                if expect_dir.is_dir():
+                    files.extend(expect_dir.glob('*.json'))
     return files
 
 
@@ -395,8 +441,23 @@ def run_tests(
     filter_: str | None = None,
     list_only: bool = False,
     verbose: bool = False,
+    repos: Repos | None = None,
 ) -> int:
-    """Run (or train, or list) all recipe simulation tests; return an exit code."""
+    """Run (or train, or list) the recipe simulation tests of repositories.
+
+    Args:
+        train: Write the expectations rather than compare with them.
+        filter_: Only the cases whose id contains this.
+        list_only: Print the case ids.
+        verbose: Print a line for each case.
+        repos: The repositories to test, those that come with the engine
+            unless given. The modules of repositories they depend on are
+            loaded but neither tested nor measured.
+
+    Returns:
+        The exit code.
+    """
+    repos = recipes_repo.BUILT_IN if repos is None else repos
     engine._ensure_on_sys_path()  # pylint: disable=protected-access
     results = _Results(verbose=verbose)
 
@@ -404,11 +465,11 @@ def run_tests(
     # Start coverage before any recipe/module import so import-time definitions
     # are measured.
     gated = not filter_ and not list_only
-    cov = _start_coverage() if gated else None
+    cov = _start_coverage(repos) if gated else None
 
     start = time.monotonic()
     seen_all: set[Path] = set()
-    for recipe_id, recipe in _testable_recipes():
+    for recipe_id, recipe in _testable_recipes(repos):
         root_api = engine.build_root_test_api(recipe)
         seen: set[Path] = set()
         for test_data in recipe.GenTests(root_api):
@@ -444,13 +505,13 @@ def run_tests(
             []
             if train
             else sorted(
-                p for p in _all_expectation_files() if p not in seen_all
+                p for p in _all_expectation_files(repos) if p not in seen_all
             )
         )
         if gated
         else []
     )
-    uncovered = _uncovered_modules() if gated else []
+    uncovered = _uncovered_modules(repos) if gated else []
     return _report(results, train, duration, cov, uncovered, unused)
 
 
@@ -535,12 +596,29 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help='only cases whose "<recipe>.<test>" id contains this substring',
     )
+    engine.add_repo_arguments(parser)
+    parser.add_argument(
+        '--repo',
+        action='append',
+        default=[],
+        metavar='NAME',
+        help=(
+            'a repository to test, which may be one given with --recipes-repo '
+            '(default: the ones that come with the engine, '
+            f'{", ".join(r.name for r in recipes_repo.BUILT_IN)}). Repeatable.'
+        ),
+    )
     parser.add_argument(
         '--verbose',
         action='store_true',
         help='enable step/debug logging (noisy)',
     )
     args = parser.parse_args(argv)
+    engine.register_repos(parser, args.recipes_repo)
+    try:
+        repos = tuple(recipes_repo.get(name) for name in args.repo) or None
+    except recipes_repo.UnknownRepoError as e:
+        parser.error(str(e))
 
     # We disable gevent's exception stream because it prints tracebacks for
     # every exception thrown, when actually the exception is still caught and
@@ -556,6 +634,7 @@ def main(argv: list[str] | None = None) -> int:
         filter_=args.filter,
         list_only=args.subcommand == 'list',
         verbose=args.verbose,
+        repos=repos,
     )
 
 

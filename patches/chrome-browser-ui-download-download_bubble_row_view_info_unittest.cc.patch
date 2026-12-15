@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/download/download_bubble_row_view_info_unittest.cc b/chrome/browser/ui/download/download_bubble_row_view_info_unittest.cc
+index f344f52d79ccf8c8b7ea9721cb286a410b186067..7e87ab87be0c75f1dabf7362dea632a128e9bafe 100644
+--- a/chrome/browser/ui/download/download_bubble_row_view_info_unittest.cc
++++ b/chrome/browser/ui/download/download_bubble_row_view_info_unittest.cc
+@@ -204,7 +204,7 @@ TEST_F(DownloadBubbleRowViewInfoTest, InProgressOrCompletedInfo) {
+   EXPECT_THAT(
+       quick_action_commands,
+       UnorderedElementsAre(DownloadCommands::Command::SHOW_IN_FOLDER,
+-                           DownloadCommands::Command::OPEN_WHEN_COMPLETE));
++                           DownloadCommands::Command::OPEN_WHEN_COMPLETE, DownloadCommands::Command::DELETE_LOCAL_FILE));
+   EXPECT_FALSE(info().primary_button_command().has_value());
+ 
+   ON_CALL(item(), GetState())

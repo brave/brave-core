@@ -5,13 +5,15 @@
 
 substitutions:
   - description: |-
-      Skip the Material Chrome mixer here.
+      Skip the Material Chrome mixer here on non-Android.
 
       Brave registers it from AddBravifiedChromeThemeColorMixer() instead,
-      where call order matters.
+      where call order matters. That path doesn't run on Android, so the
+      upstream call is kept there; it defines WebUI colors such as
+      kColorWebuiPageBackground.
     regex:
       pattern: 'AddMaterialChromeColorMixer(provider, key);'
-      replace: 'EmptyColorMixer(provider, key);'
+      replace: 'MaybeAddMaterialChromeColorMixer(provider, key);'
   - description: |-
       Skip the Material Omnibox mixer here.
 

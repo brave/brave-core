@@ -36,8 +36,18 @@ deps = {
     "condition": "checkout_android",
     "dep_type": "cipd",
   },
+  "third_party/pixz": {
+    "packages": [
+      {
+        "package": "chromiumos/infra/tools/pixz",
+        "version": "VE3Jcg6BVel2ylKC8T2H7aQhc7WhUO6_Sz2IkOzhStIC",
+      },
+    ],
+    "condition": 'host_os == "linux" and host_cpu == "x64"',
+    "dep_type": "cipd",
+  },
   "vendor/omaha": {
-    "url": "https://github.com/brave/omaha.git@846b535b45365499c9097059502aaae2ed69fc85",
+    "url": "https://github.com/brave/omaha.git@3c78eb778ac53a2eef1ec3699ec4328f39f7c418",
     "condition": "checkout_win",
   },
   "vendor/sparkle": {
@@ -46,7 +56,7 @@ deps = {
   },
   "vendor/bat-native-tweetnacl": "https://github.com/brave-intl/bat-native-tweetnacl.git@8b424ccf29957fe01c88c36076fd32006a357887",
   "vendor/gn-project-generators": "https://github.com/brave/gn-project-generators.git@b76e14b162aa0ce40f11920ec94bfc12da29e5d0",
-  "vendor/web-discovery-project": "https://github.com/brave/web-discovery-project@30044d0f3c3874b7bed05306a1a2243a256310ee",
+  "vendor/web-discovery-project": "https://github.com/brave/web-discovery-project@a550ae78be8d535ce297d0764732d8e6956343b3",
   "third_party/bip39wally-core-native": "https://github.com/brave-intl/bat-native-bip39wally-core.git@547a7810333d821e29b8f55126aba031aa0d5fcd",
   "third_party/ethash/src": "https://github.com/chfast/ethash.git@e4a15c3d76dc09392c7efd3e30d84ee3b871e9ce",
   "third_party/bitcoin-core/src": "https://github.com/bitcoin/bitcoin.git@8105bce5b384c72cf08b25b7c5343622754e7337", # v25.0
@@ -68,8 +78,9 @@ recursedeps = [
 hooks = [
   {
     # Link Brave's checked-in agent skills (agents/skills/) into the Claude Code
-    # discovery dir (.claude/skills/) so every developer discovers them with no
-    # manual step. Idempotent; the generated links are gitignored. See
+    # discovery dir (.claude/skills/) and .agents/skills/ (for agent tools that
+    # discover skills there, e.g. Codex) so every developer discovers them with
+    # no manual step. Idempotent; the generated links are gitignored. See
     # agents/skills/setup.py.
     'name': 'link_agent_skills',
     'pattern': '.',
@@ -123,6 +134,15 @@ hooks = [
                'src/brave/third_party/updater/mac',
                'src/third_party/updater/chromium_mac_amd64/cipd/BraveUpdater_test.app',
                'src/third_party/updater/chromium_mac_arm64/cipd/BraveUpdater_test.app']
+  },
+  {
+    'name': 'download_omaha3',
+    'pattern': '.',
+    'condition': 'checkout_win',
+    'action': ['vpython3',
+               'tools/cr/install_extra_deps.py',
+               'sync',
+               'src/brave/third_party/updater/omaha3']
   },
   {
     # Remove files and directories no longer needed, whose leftover copies
@@ -189,7 +209,7 @@ hooks = [
     'action': ['python3', '../build/util/lastchange.py',
                '--output', '../build/util/LASTCHANGE',
                '--source-dir', '.',
-               '--filter', '^[0-9]\{{1,\}}\.[0-9]\{{1,\}}\.[0-9]\{{1,\}}$'],
+               '--filter', r'^[0-9]\{{1,\}}\.[0-9]\{{1,\}}\.[0-9]\{{1,\}}$'],
   },
   {
     # Generate //brave/build/version.gni from chrome/VERSION.
@@ -271,5 +291,5 @@ include_rules = [
 
   # Everybody can use some things.
   "+brave/base",
-  "+brave/brave_domains",
+  "+brave/components/brave_domains",
 ]

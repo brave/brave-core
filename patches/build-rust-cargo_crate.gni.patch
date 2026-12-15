@@ -1,12 +1,12 @@
 diff --git a/build/rust/cargo_crate.gni b/build/rust/cargo_crate.gni
-index 52b0420b6d800057cbcf9a8e9e7b8e2a8c294e44..416bc04b5579ea24732d6ba68b3916d22eb6484f 100644
+index 4244d2673ace0e2ed8eae42a00f2b9dbc99484da..ba19acd4ee60dc7e1f0b997c47e548f6f89aebee 100644
 --- a/build/rust/cargo_crate.gni
 +++ b/build/rust/cargo_crate.gni
-@@ -281,6 +281,7 @@ template("cargo_crate") {
+@@ -283,6 +283,7 @@ template("cargo_crate") {
        testonly = _testonly
        if (defined(invoker.visibility)) {
          visibility = invoker.visibility
 +        visibility += [ "//brave/components/*", "//brave/third_party/*" ]
        }
-       crate_name = _crate_name
- 
+       if (_target_type == "rust_executable") {
+         # `rust_executable` uses `crate_name` because executables cannot be

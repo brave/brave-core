@@ -1,0 +1,48 @@
+diff --git a/chrome/browser/ui/page_action/test_support/mock_page_action_model.h b/chrome/browser/ui/page_action/test_support/mock_page_action_model.h
+index 43678155a4fd9404d2d951771723a9215e701e98..e029f094d4a610f92b364c41804763c4bfe7a285 100644
+--- a/chrome/browser/ui/page_action/test_support/mock_page_action_model.h
++++ b/chrome/browser/ui/page_action/test_support/mock_page_action_model.h
+@@ -207,6 +207,43 @@ class MockPageActionModel : public PageActionModelInterface {
+               (PageActionPassKey, bool show),
+               (override));
+   MOCK_METHOD(bool, IsEphemeral, (), (const, override));
++  MOCK_METHOD(void, SetAlwaysShowLabel, (PageActionPassKey, bool), (override));
++  MOCK_METHOD(void,
++              SetOverrideChipColors,
++              (PageActionPassKey,
++               std::optional<SkColor>,
++               std::optional<SkColor>),
++              (override));
++  MOCK_METHOD(std::optional<SkColor>,
++              GetOverrideBackgroundColor,
++              (),
++              (const, override));
++  MOCK_METHOD(std::optional<SkColor>,
++              GetOverrideForegroundColor,
++              (),
++              (const, override));
++  MOCK_METHOD(bool, GetAlwaysShowLabel, (), (const, override));
++  MOCK_METHOD(void,
++              SetOverrideHeight,
++              (PageActionPassKey, std::optional<int>),
++              (override));
++  MOCK_METHOD(std::optional<int>, GetOverrideHeight, (), (const, override));
++  MOCK_METHOD(void,
++              SetOverrideTriggerableEvent,
++              (PageActionPassKey, std::optional<int>),
++              (override));
++  MOCK_METHOD(std::optional<int>,
++              GetOverrideTriggerableEvent,
++              (),
++              (const, override));
++  MOCK_METHOD(void,
++              SetOverrideBorder,
++              (PageActionPassKey, std::optional<gfx::Insets>),
++              (override));
++  MOCK_METHOD(std::optional<gfx::Insets>,
++              GetOverrideBorder,
++              (),
++              (const, override));
+ };
+ 
+ template <typename PageActionModelType>

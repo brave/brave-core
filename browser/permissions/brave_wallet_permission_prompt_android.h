@@ -7,10 +7,10 @@
 #define BRAVE_BROWSER_PERMISSIONS_BRAVE_WALLET_PERMISSION_PROMPT_ANDROID_H_
 
 #include <memory>
-#include <string>
 #include <vector>
 
 #include "base/memory/raw_ptr.h"
+#include "base/memory/weak_ptr.h"
 #include "brave/browser/permissions/brave_dapp_permission_prompt_dialog_controller_android.h"
 #include "brave/components/brave_wallet/common/brave_wallet.mojom.h"
 #include "components/permissions/permissions_client.h"
@@ -40,6 +40,13 @@ class BraveWalletPermissionPrompt
     base::WeakPtr<permissions::PermissionPromptAndroid> permission_prompt_;
   };
 
+  // Returns the prompt for a Brave Wallet request, or null for any other.
+  static std::unique_ptr<
+      permissions::PermissionsClient::PermissionMessageDelegate>
+  MaybeCreate(
+      content::WebContents* web_contents,
+      const base::WeakPtr<permissions::PermissionPromptAndroid>& prompt);
+
   BraveWalletPermissionPrompt(content::WebContents* web_contents,
                               std::unique_ptr<Delegate> delegate,
                               brave_wallet::mojom::CoinType coin_type,
@@ -49,7 +56,7 @@ class BraveWalletPermissionPrompt
  protected:
   // BraveDappPermissionPromptDialogController::Delegate:
   void OnDialogDismissed() override;
-  void ConnectToSite(const std::vector<std::string>& accounts,
+  void ConnectToSite(std::vector<brave_wallet::mojom::AccountIdPtr> accounts,
                      int permission_lifetime_option) override;
   void CancelConnectToSite() override;
 

@@ -1,0 +1,18 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Add a Show() overload taking the parent view, and GetModalType().
+    add_to_public:
+      class_name: ImportLockDialogView
+      code: |-
+        static void Show(gfx::NativeView parent_view,
+                         gfx::NativeWindow parent,
+                         base::OnceCallback<void(bool)> callback,
+                         int importer_lock_title_id = IDS_IMPORTER_LOCK_TITLE,
+                         int importer_lock_text_id = IDS_IMPORTER_LOCK_TEXT);
+
+        ui::mojom::ModalType GetModalType() const override;

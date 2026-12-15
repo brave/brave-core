@@ -1,3 +1,27 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [2.1.4](https://github.com/rust-lang/rustc-hash/compare/v2.1.3...v2.1.4) - 2026-12-04
+
+- [Improve quality on 32 bit](https://github.com/rust-lang/rustc-hash/pull/85)
+- Fix tests on architectures without wide multiplication
+- Improve CI and publishing setup for better security
+
+# 2.1.3
+
+- [Use derive_const to fix `feature = "nightly"` build](https://github.com/rust-lang/rustc-hash/pull/77)
+- [Internally update to rand 0.9](https://github.com/rust-lang/rustc-hash/pull/64)
+
+# 2.1.2
+
+- [Refactor byte hashing to remove unreachable panic](https://github.com/rust-lang/rustc-hash/pull/65)
+
 # 2.1.1
 
 - Change the internal algorithm to better accomodate large hashmaps.

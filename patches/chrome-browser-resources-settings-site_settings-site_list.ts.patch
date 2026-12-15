@@ -1,0 +1,32 @@
+diff --git a/chrome/browser/resources/settings/site_settings/site_list.ts b/chrome/browser/resources/settings/site_settings/site_list.ts
+index 1d6ed183bcde548ef1e02477f1ba72b8ca5c5ba4..f6fcb30e88917edeaf2836d243f57332e7db1893 100644
+--- a/chrome/browser/resources/settings/site_settings/site_list.ts
++++ b/chrome/browser/resources/settings/site_settings/site_list.ts
+@@ -310,6 +310,13 @@ export class SiteListElement extends SiteListElementBase {
+       case ContentSettingsTypes.WEB_PRINTING:
+       case ContentSettingsTypes.WINDOW_MANAGEMENT:
+       case ContentSettingsTypes.ZOOM_LEVELS:
++      case ContentSettingsTypes.AUTOPLAY:
++      case ContentSettingsTypes.BRAVE_OPEN_AI_CHAT:
++      case ContentSettingsTypes.BRAVE_SHIELDS:
++      case ContentSettingsTypes.CARDANO:
++      case ContentSettingsTypes.ETHEREUM:
++      case ContentSettingsTypes.GOOGLE_SIGN_IN:
++      case ContentSettingsTypes.SOLANA:
+         this.systemPermissionWarningKey_ = null;
+         break;
+       default:
+@@ -462,6 +469,13 @@ export class SiteListElement extends SiteListElementBase {
+         case ContentSettingsTypes.WEB_PRINTING:
+         case ContentSettingsTypes.WINDOW_MANAGEMENT:
+         case ContentSettingsTypes.ZOOM_LEVELS:
++        case ContentSettingsTypes.AUTOPLAY:
++        case ContentSettingsTypes.BRAVE_OPEN_AI_CHAT:
++        case ContentSettingsTypes.BRAVE_SHIELDS:
++        case ContentSettingsTypes.CARDANO:
++        case ContentSettingsTypes.ETHEREUM:
++        case ContentSettingsTypes.GOOGLE_SIGN_IN:
++        case ContentSettingsTypes.SOLANA:
+         case undefined:
+           break;
+         default:

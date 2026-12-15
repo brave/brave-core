@@ -1,0 +1,26 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Include what the settings-in-tab check below needs.
+    add_include:
+      header:
+        - base/android/device_info.h
+
+  - description: |-
+      Only open the settings URL when settings can open in a tab.
+
+      chrome://settings only resolves to the native page where
+      SettingsInTab.isFeatureEnabled() holds, which is off outside desktop
+      Android by default. Elsewhere, e.g. on phones and tablets, the URL opened
+      a blank tab instead of the extension's site settings.
+    regex:
+      pattern: 'IsEnabled(chrome::android::kSettingsInTabUrlNav)'
+      replace: |-
+        IsEnabled(chrome::android::kSettingsInTabUrlNav) ||
+              !base::FeatureList::IsEnabled(
+                  base::android::device_info::is_desktop()
+                      ? chrome::android::kSettingsInTabDesktop
+                      : chrome::android::kSettingsInTab)

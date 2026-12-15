@@ -1,0 +1,14 @@
+diff --git a/chrome/browser/ui/views/global_media_controls/media_item_ui_helper.cc b/chrome/browser/ui/views/global_media_controls/media_item_ui_helper.cc
+index 5be62646efba0e17dda9b06c60af0cb5301c2a87..e660bf34e03cbe87547ddb9a102e00a407210805 100644
+--- a/chrome/browser/ui/views/global_media_controls/media_item_ui_helper.cc
++++ b/chrome/browser/ui/views/global_media_controls/media_item_ui_helper.cc
+@@ -187,7 +187,8 @@ BuildDeviceSelector(
+     Profile* profile,
+     global_media_controls::GlobalMediaControlsEntryPoint entry_point,
+     media_message_center::MediaColorTheme media_color_theme,
+-    bool show_devices) {
++    bool show_devices, Profile* profile_to_check) {
++  if (profile_to_check && profile_to_check->IsTor()) return nullptr;
+   if (!ShouldShowDeviceSelectorView(profile, device_service, id, item,
+                                     selector_delegate)) {
+     return nullptr;

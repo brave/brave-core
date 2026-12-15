@@ -1,0 +1,31 @@
+diff --git a/chrome/browser/ui/toolbar/app_menu_model.cc b/chrome/browser/ui/toolbar/app_menu_model.cc
+index 5948689e73c2d41c2a2ed141cfdba1d6a76198e0..0846bff6eb4f4ed2c14c75ad55222a19034a7956 100644
+--- a/chrome/browser/ui/toolbar/app_menu_model.cc
++++ b/chrome/browser/ui/toolbar/app_menu_model.cc
+@@ -2212,7 +2212,7 @@ void AppMenuModel::Build() {
+   // available, it will be shown in disabled state. (crbug.com/40703208)
+   if (!browser_->GetProfile()->IsGuestSession()) {
+     AddItemWithStringIdAndVectorIcon(
+-        this, IDC_NEW_INCOGNITO_WINDOW, IDS_NEW_INCOGNITO_WINDOW,
++        this, IDC_NEW_INCOGNITO_WINDOW, IDS_BRAVE_NEW_INCOGNITO_WINDOW,
+         features::IsRoundedIconsEnabled() ? kIncognitoIcon
+                                           : kIncognitoRefreshMenuOldIcon);
+     SetElementIdentifierAt(
+@@ -2267,7 +2267,7 @@ void AppMenuModel::Build() {
+ 
+   if (!browser_->GetProfile()->IsOffTheRecord()) {
+     auto recent_tabs_sub_menu =
+-        std::make_unique<RecentTabsSubMenuModel>(provider_, browser_);
++        std::make_unique<BraveRecentTabsSubMenuModel>(provider_, browser_);
+     recent_tabs_sub_menu->RegisterLogMenuMetricsCallback(base::BindRepeating(
+         &AppMenuModel::LogMenuMetrics, base::Unretained(this)));
+     sub_menus_.push_back(std::move(recent_tabs_sub_menu));
+@@ -2484,7 +2484,7 @@ void AppMenuModel::Build() {
+   sub_menus_.push_back(
+       std::make_unique<SaveAndShareSubMenuModel>(this, browser_));
+   int string_id = media_router::MediaRouterEnabled(browser()->GetProfile())
+-                      ? IDS_CAST_SAVE_AND_SHARE_MENU
++                      ? IDS_SAVE_AND_SHARE_MENU
+                       : IDS_SAVE_AND_SHARE_MENU;
+   AddSubMenuWithStringIdAndVectorIcon(
+       this, kSaveAndShareMenuPlaceholder, string_id, sub_menus_.back().get(),

@@ -77,7 +77,11 @@ void BitcoinTxManager::ProcessBtcHardwareSignature(
     return;
   }
 
-  meta->set_status(mojom::TransactionStatus::Approved);
+  if (!MarkTransactionApproved(*meta)) {
+    std::move(callback).Run(false);
+    return;
+  }
+
   if (!tx_state_manager().AddOrUpdateTx(*meta)) {
     std::move(callback).Run(false);
     return;
@@ -158,7 +162,15 @@ void BitcoinTxManager::ApproveTransaction(const std::string& tx_meta_id,
     return;
   }
 
-  meta->set_status(mojom::TransactionStatus::Approved);
+  if (!MarkTransactionApproved(*meta)) {
+    std::move(callback).Run(
+        false,
+        mojom::ProviderErrorUnion::NewBitcoinProviderError(
+            mojom::BitcoinProviderError::kInternalError),
+        l10n_util::GetStringUTF8(IDS_BRAVE_WALLET_TRANSACTION_NOT_FOUND));
+    return;
+  }
+
   if (!tx_state_manager().AddOrUpdateTx(*meta)) {
     std::move(callback).Run(false,
                             mojom::ProviderErrorUnion::NewBitcoinProviderError(

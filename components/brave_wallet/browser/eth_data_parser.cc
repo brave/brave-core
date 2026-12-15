@@ -5,12 +5,15 @@
 
 #include "brave/components/brave_wallet/browser/eth_data_parser.h"
 
+#include <algorithm>
 #include <optional>
+#include <string_view>
 #include <tuple>
 #include <utility>
 
 #include "base/check_op.h"
 #include "base/notreached.h"
+#include "base/strings/string_util.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_constants.h"
 #include "brave/components/brave_wallet/browser/eth_abi_decoder.h"
 #include "brave/components/brave_wallet/common/eth_abi_utils.h"
@@ -32,16 +35,6 @@ constexpr char kFilForwarderTransferSelector[] =
 
 // CowSwap function selectors
 constexpr char kCowOrderSellEthSelector[] = "0x322bba21";
-
-// 0x function selectors
-constexpr char kSellEthForTokenToUniswapV3Selector[] = "0x3598d8ab";
-constexpr char kSellTokenForEthToUniswapV3Selector[] = "0x803ba26d";
-constexpr char kSellTokenForTokenToUniswapV3Selector[] = "0x6af479b2";
-constexpr char kSellToUniswapSelector[] = "0xd9627aa4";
-constexpr char kTransformERC20Selector[] = "0x415565b0";
-constexpr char kFillOtcOrderForEthSelector[] = "0xa578efaf";
-constexpr char kFillOtcOrderWithEthSelector[] = "0x706394d5";
-constexpr char kFillOtcOrderSelector[] = "0xdac748d4";
 
 // LiFi uses the zero address to represent the native EVM asset.
 constexpr char kLiFiNativeEVMAssetContractAddress[] =
@@ -153,9 +146,11 @@ constexpr char kLiFiSwapAndStartBridgeTokensViaSymbiosis[] = "0x6e067161";
 constexpr char kLiFiStartBridgeTokensViaThorSwap[] = "0x2541ec57";
 constexpr char kLiFiSwapAndStartBridgeTokensViaThorSwap[] = "0xad673d88";
 
-// Squid function selectors
+// Squid function selectors, called on the SquidRouter proxy. Its
+// implementation is upgradable and differs per chain.
 // Ref:
-// https://etherscan.io/address/0x9c01172bdbed2eea06e4e18ad534bf651c9089ea#code#F1#L87
+// https://docs.squidrouter.com/additional-resources/contracts
+// https://etherscan.io/address/0xce16F69375520ab01377ce7B88f5BA8C48F8D666#code
 constexpr char kSquidFundAndRunMulticall[] = "0x58181a80";
 constexpr char kSquidExactInputSingle[] = "0x04e45aaf";
 constexpr char kSquidExactInputSingleV2[] = "0xbc651188";
@@ -536,13 +531,8 @@ std::optional<LiFiBridgeData> LiFiBridgeDataDecode(
   };
 }
 
-}  // namespace
-
-std::optional<std::tuple<mojom::TransactionType,    // tx_type
-                         std::vector<std::string>,  // tx_params
-                         std::vector<std::string>,  // tx_args
-                         mojom::SwapInfoPtr>>       // swap_info
-GetTransactionInfoFromData(const std::vector<uint8_t>& data) {
+std::optional<DecodedTransaction> DecodeTransactionData(
+    const std::vector<uint8_t>& data) {
   if (data.empty() || data == std::vector<uint8_t>{0x0}) {
     return std::make_tuple(mojom::TransactionType::ETHSend,
                            std::vector<std::string>(),
@@ -661,339 +651,6 @@ GetTransactionInfoFromData(const std::vector<uint8_t>& data) {
         std::vector<std::string>{decoded.value()[0].GetString(),
                                  decoded.value()[1].GetBool() ? "0x1" : "0x0"},
         nullptr);
-  } else if (selector == kSellEthForTokenToUniswapV3Selector) {
-    // Function:
-    // sellEthForTokenToUniswapV3(bytes encodedPath,
-    //                            uint256 minBuyAmount,
-    //                            address recipient)
-    //
-    // Ref:
-    // https://github.com/0xProject/protocol/blob/b46eeadc64485288add5940a210e1a7d0bcb5481/contracts/zero-ex/contracts/src/features/interfaces/IUniswapV3Feature.sol#L29-L41
-    auto type = eth_abi::Tuple()
-                    .AddTupleType(eth_abi::Bytes())
-                    .AddTupleType(eth_abi::Uint(256))
-                    .AddTupleType(eth_abi::Address())
-                    .build();
-    auto decoded_calldata = ABIDecode(type, calldata);
-    if (!decoded_calldata) {
-      return std::nullopt;
-    }
-
-    auto decoded_path =
-        UniswapEncodedPathDecode(decoded_calldata.value()[0].GetString());
-    if (!decoded_path) {
-      return std::nullopt;
-    }
-
-    if (decoded_path->size() < 2) {
-      return std::nullopt;
-    }
-
-    auto from_asset = decoded_path->front();
-    auto to_asset = decoded_path->back();
-
-    auto swap_info = mojom::SwapInfo::New();
-    swap_info->source_coin = mojom::CoinType::ETH;
-    // source_chain_id and destination_chain_id are filled by caller.
-    swap_info->source_chain_id = "";
-    swap_info->source_token_address = kNativeEVMAssetContractAddress;
-    swap_info->source_amount = "";  // asset is ETH, amount is txn value
-    swap_info->destination_coin = mojom::CoinType::ETH;
-    swap_info->destination_chain_id = "";
-    swap_info->destination_token_address = to_asset;
-    swap_info->destination_amount = "";
-    swap_info->destination_amount_min = decoded_calldata.value()[1].GetString();
-    swap_info->recipient =
-        TransformEoaAddress(decoded_calldata.value()[2].GetString());
-    swap_info->provider = mojom::SwapProvider::kZeroEx;
-
-    return std::make_tuple(mojom::TransactionType::ETHSwap,
-                           std::vector<std::string>{},
-                           std::vector<std::string>{}, std::move(swap_info));
-  } else if (selector == kSellTokenForEthToUniswapV3Selector ||
-             selector == kSellTokenForTokenToUniswapV3Selector) {
-    // Function: 0x803ba26d
-    // sellTokenForEthToUniswapV3(bytes encodedPath,
-    //                            uint256 sellAmount,
-    //                            uint256 minBuyAmount,
-    //                            address recipient)
-    //
-    // Ref:
-    // https://github.com/0xProject/protocol/blob/b46eeadc64485288add5940a210e1a7d0bcb5481/contracts/zero-ex/contracts/src/features/interfaces/IUniswapV3Feature.sol#L43-L56
-    //
-    //
-    // Function: 0x6af479b2
-    // sellTokenForTokenToUniswapV3(bytes encodedPath,
-    //                              uint256 sellAmount,
-    //                              uint256 minBuyAmount,
-    //                              address recipient)
-    //
-    // Ref:
-    // https://github.com/0xProject/protocol/blob/b46eeadc64485288add5940a210e1a7d0bcb5481/contracts/zero-ex/contracts/src/features/interfaces/IUniswapV3Feature.sol#L58-L71
-    auto type = eth_abi::Tuple()
-                    .AddTupleType(eth_abi::Bytes())
-                    .AddTupleType(eth_abi::Uint(256))
-                    .AddTupleType(eth_abi::Uint(256))
-                    .AddTupleType(eth_abi::Address())
-                    .build();
-    auto decoded_calldata = ABIDecode(type, calldata);
-    if (!decoded_calldata) {
-      return std::nullopt;
-    }
-
-    auto decoded_path =
-        UniswapEncodedPathDecode(decoded_calldata.value()[0].GetString());
-    if (!decoded_path) {
-      return std::nullopt;
-    }
-
-    if (decoded_path->size() < 2) {
-      return std::nullopt;
-    }
-
-    auto from_asset = decoded_path->front();
-    auto to_asset = decoded_path->back();
-
-    auto swap_info = mojom::SwapInfo::New();
-    // source_chain_id and destination_chain_id are filled by caller.
-    swap_info->source_coin = mojom::CoinType::ETH;
-    swap_info->source_chain_id = "";
-    swap_info->source_token_address = from_asset;
-    swap_info->source_amount = decoded_calldata.value()[1].GetString();
-    swap_info->destination_coin = mojom::CoinType::ETH;
-    swap_info->destination_chain_id = "";
-    swap_info->destination_token_address = to_asset;
-    swap_info->destination_amount = "";
-    swap_info->destination_amount_min = decoded_calldata.value()[2].GetString();
-    swap_info->recipient =
-        TransformEoaAddress(decoded_calldata.value()[3].GetString());
-    swap_info->provider = mojom::SwapProvider::kZeroEx;
-
-    return std::make_tuple(mojom::TransactionType::ETHSwap,
-                           std::vector<std::string>{},
-                           std::vector<std::string>{}, std::move(swap_info));
-  } else if (selector == kSellToUniswapSelector) {
-    // Function:
-    // sellToUniswap(address[] tokens,
-    //               uint256 sellAmount,
-    //               uint256 minBuyAmount,
-    //               bool isSushi)
-    //
-    // Ref:
-    // https://github.com/0xProject/protocol/blob/8d6f6e76e053f7b065d3315ddb31d2c35caddca7/contracts/zero-ex/contracts/src/features/UniswapFeature.sol#L93-L104
-    auto type =
-        eth_abi::Tuple()
-            .AddTupleType(
-                eth_abi::Array().SetArrayType(eth_abi::Address()).build())
-            .AddTupleType(eth_abi::Uint(256))
-            .AddTupleType(eth_abi::Uint(256))
-            .AddTupleType(eth_abi::Bool())
-            .build();
-    auto decoded_calldata = ABIDecode(type, calldata);
-    if (!decoded_calldata) {
-      return std::nullopt;
-    }
-
-    if (decoded_calldata.value()[0].GetList().size() < 2) {
-      return std::nullopt;
-    }
-
-    auto& from_asset = decoded_calldata.value()[0].GetList().front();
-    if (!from_asset.is_string()) {
-      return std::nullopt;
-    }
-
-    auto& to_asset = decoded_calldata.value()[0].GetList().back();
-    if (!to_asset.is_string()) {
-      return std::nullopt;
-    }
-
-    auto swap_info = mojom::SwapInfo::New();
-    // source_chain_id and destination_chain_id are filled by caller.
-    swap_info->source_coin = mojom::CoinType::ETH;
-    swap_info->source_chain_id = "";
-    swap_info->source_token_address = from_asset.GetString();
-    swap_info->source_amount = decoded_calldata.value()[1].GetString();
-    swap_info->destination_coin = mojom::CoinType::ETH;
-    swap_info->destination_chain_id = "";
-    swap_info->destination_token_address = to_asset.GetString();
-    swap_info->destination_amount = "";
-    swap_info->destination_amount_min = decoded_calldata.value()[2].GetString();
-    swap_info->recipient = "";  // unknown receiver
-    swap_info->provider = mojom::SwapProvider::kZeroEx;
-
-    return std::make_tuple(mojom::TransactionType::ETHSwap,
-                           std::vector<std::string>{},
-                           std::vector<std::string>{}, std::move(swap_info));
-  } else if (selector == kTransformERC20Selector) {
-    // Function:
-    // transformERC20(address inputToken,
-    //                address outputToken,
-    //                uint256 inputTokenAmount,
-    //                uint256 minOutputTokenAmount,
-    //                (uint32,bytes)[] transformations)
-    //
-    // Ref:
-    // https://github.com/0xProject/protocol/blob/b46eeadc64485288add5940a210e1a7d0bcb5481/contracts/zero-ex/contracts/src/features/interfaces/ITransformERC20Feature.sol#L113-L134
-    auto type =
-        eth_abi::Tuple()
-            .AddTupleType(eth_abi::Address())
-            .AddTupleType(eth_abi::Address())
-            .AddTupleType(eth_abi::Uint(256))
-            .AddTupleType(eth_abi::Uint(256))
-            .AddTupleType(eth_abi::Array()
-                              .SetArrayType(eth_abi::Tuple()
-                                                .AddTupleType(eth_abi::Uint(32))
-                                                .AddTupleType(eth_abi::Bytes())
-                                                .build())
-                              .build())
-            .build();
-    auto decoded_calldata = ABIDecode(type, calldata);
-    if (!decoded_calldata) {
-      return std::nullopt;
-    }
-
-    auto swap_info = mojom::SwapInfo::New();
-    // source_chain_id and destination_chain_id are filled by caller.
-    swap_info->source_coin = mojom::CoinType::ETH;
-    swap_info->source_chain_id = "";
-    swap_info->source_token_address = decoded_calldata.value()[0].GetString();
-    swap_info->source_amount = decoded_calldata.value()[2].GetString();
-    swap_info->destination_coin = mojom::CoinType::ETH;
-    swap_info->destination_chain_id = "";
-    swap_info->destination_token_address =
-        decoded_calldata.value()[1].GetString();
-    swap_info->destination_amount = "";
-    swap_info->destination_amount_min = decoded_calldata.value()[3].GetString();
-    swap_info->recipient = "";  // unknown receiver
-    swap_info->provider = mojom::SwapProvider::kZeroEx;
-
-    return std::make_tuple(mojom::TransactionType::ETHSwap,
-                           std::vector<std::string>{},
-                           std::vector<std::string>{}, std::move(swap_info));
-  } else if (selector == kFillOtcOrderForEthSelector ||
-             selector == kFillOtcOrderWithEthSelector ||
-             selector == kFillOtcOrderSelector) {
-    // The following block handles decoding of calldata for 0x OTC orders.
-    // These orders are filled by professional market makers using the RFQ-T
-    // system by 0x.
-
-    // TXN: token → ETH
-    // Function:
-    // fillOtcOrderForEth((address buyToken,
-    //                     address sellToken,
-    //                     uint128 buyAmount,
-    //                     uint128 sellAmount,
-    //                     address maker,
-    //                     address taker,
-    //                     address txOrigin,
-    //                     uint256 expiryAndNonce),
-    //                    (uint8 signatureType,
-    //                     uint8 v,
-    //                     bytes32 r,
-    //                     bytes32 s),
-    //                    uint128 takerTokenFillAmount)
-    //
-    // Ref:
-    // https://github.com/0xProject/protocol/blob/bcbfbfa16c2ec98e64cd1f2f2f55a134baf3dbf6/contracts/zero-ex/contracts/src/features/OtcOrdersFeature.sol#L109-L113
-
-    // TXN: ETH → token
-    // Function:
-    // fillOtcOrderWithEth((address buyToken,
-    //                      address sellToken,
-    //                      uint128 buyAmount,
-    //                      uint128 sellAmount,
-    //                      address maker,
-    //                      address taker,
-    //                      address txOrigin,
-    //                      uint256 expiryAndNonce),
-    //                     (uint8 signatureType,
-    //                      uint8 v,
-    //                      bytes32 r,
-    //                      bytes32 s))
-    //
-    // Ref:
-    // https://github.com/0xProject/protocol/blob/bcbfbfa16c2ec98e64cd1f2f2f55a134baf3dbf6/contracts/zero-ex/contracts/src/features/OtcOrdersFeature.sol#L139-L148
-
-    // TXN: token → token
-    // Function:
-    // fillOtcOrder((address buyToken,
-    //               address sellToken,
-    //               uint128 buyAmount,
-    //               uint128 sellAmount,
-    //               address maker,
-    //               address taker,
-    //               address txOrigin,
-    //               uint256 expiryAndNonce),
-    //              (uint8 signatureType,
-    //               uint8 v,
-    //               bytes32 r,
-    //               bytes32 s),
-    //              uint128 takerTokenFillAmount)
-    //
-    // Ref:
-    // https://github.com/0xProject/protocol/blob/bcbfbfa16c2ec98e64cd1f2f2f55a134baf3dbf6/contracts/zero-ex/contracts/src/features/OtcOrdersFeature.sol#L68C6-L79
-
-    // NOTE: tuples with static types can be flattened for easier decoding.
-    // For example, fillOtcOrder() takes three arguments, the first two being
-    // tuples. However, we can also consider this function to be taking 13
-    // arguments.
-    //
-    // For the purpose of parsing transaction data corresponding to ETHSwap, we
-    // are only interested in the first four fields. Ignore the rest of the
-    // arguments as extraneous data.
-    auto type = eth_abi::Tuple()
-                    .AddTupleType(eth_abi::Address())
-                    .AddTupleType(eth_abi::Address())
-                    .AddTupleType(eth_abi::Uint(128))
-                    .AddTupleType(eth_abi::Uint(128))
-                    .build();
-    auto decoded_calldata = ABIDecode(type, calldata);
-    if (!decoded_calldata) {
-      return std::nullopt;
-    }
-
-    std::vector<std::string> tx_args;
-    auto swap_info = mojom::SwapInfo::New();
-
-    if (selector == kFillOtcOrderForEthSelector) {
-      // The output of the swap is actually WETH but fillOtcOrderForEth()
-      // automatically unwraps it to ETH. The buyToken is therefore the
-      // 0x native asset contract.
-      swap_info->source_token_address = decoded_calldata.value()[1].GetString();
-      swap_info->destination_token_address = kNativeEVMAssetContractAddress;
-    } else if (selector == kFillOtcOrderWithEthSelector) {
-      // The input of the swap is actually ETH but fillOtcOrderWithEth()
-      // automatically wraps it to WETH. The sellToken is therefore the 0x
-      // native asset contract.
-      //
-      // Clients are free to use the sellAmount extracted from calldata or
-      // the value field of the swap transaction. The latter is more reliable
-      // since OTC trades may include protocol fees payable in ETH that get
-      // added to the sellAmount.
-      swap_info->source_token_address = kNativeEVMAssetContractAddress;
-      swap_info->destination_token_address =
-          decoded_calldata.value()[0].GetString();
-    } else if (selector == kFillOtcOrderSelector) {
-      swap_info->source_token_address = decoded_calldata.value()[1].GetString();
-      swap_info->destination_token_address =
-          decoded_calldata.value()[0].GetString();
-    }
-
-    // source_chain_id and destination_chain_id are filled by caller.
-    swap_info->source_coin = mojom::CoinType::ETH;
-    swap_info->source_chain_id = "";
-    swap_info->source_amount = decoded_calldata.value()[3].GetString();
-    swap_info->destination_coin = mojom::CoinType::ETH;
-    swap_info->destination_chain_id = "";
-    swap_info->destination_amount = "";
-    swap_info->destination_amount_min = decoded_calldata.value()[2].GetString();
-    swap_info->recipient = "";  // unknown receiver
-    swap_info->provider = mojom::SwapProvider::kZeroEx;
-
-    return std::make_tuple(mojom::TransactionType::ETHSwap,
-                           std::vector<std::string>{},
-                           std::vector<std::string>{}, std::move(swap_info));
   } else if (selector == kCowOrderSellEthSelector) {
     // The following block handles decoding of calldata for CoW swap orders,
     // when the sell asset is the native asset (ETH, XDAI, etc).
@@ -1349,8 +1006,8 @@ GetTransactionInfoFromData(const std::vector<uint8_t>& data) {
     //                      bytes callData,
     //                      bytes payload)[] calls)
     //
-    // Ref:
-    // https://etherscan.io/address/0x9c01172bdbed2eea06e4e18ad534bf651c9089ea#code#F1#L88
+    // Ref (SquidRouter implementation on Ethereum as of 2026-11):
+    // https://etherscan.io/address/0xd1373e7ffc30486079f7215b90c49c2251c0d8f8#code
     auto type = eth_abi::Tuple()
                     .AddTupleType(eth_abi::Address())
                     .AddTupleType(eth_abi::Uint(256))
@@ -1423,6 +1080,143 @@ GetTransactionInfoFromData(const std::vector<uint8_t>& data) {
                            std::vector<std::string>(),
                            std::vector<std::string>(), nullptr);
   }
+}
+
+// CoW Protocol EthFlow, the target of createOrder() for native asset sells.
+// Same address on every chain CoW Protocol supports.
+// Ref:
+// https://github.com/cowprotocol/cow-sdk/blob/main/packages/config/src/chains/const/contracts.ts
+// https://docs.cow.fi/cow-protocol/reference/contracts/periphery
+constexpr char kCowSwapEthFlow[] = "0xbA3cB449bD2B4ADddBc894D8697F5170800EAdeC";
+// EthFlow on Ethereum before the 2025 redeploy, still receiving orders.
+// Ref: https://github.com/cowprotocol/ethflowcontract/commit/e1817b31
+constexpr char kCowSwapEthFlowLegacyMainnet[] =
+    "0x40A50cf069e992AA4536211B23F286eF88752187";
+
+// LiFi Diamond. zkSync Era uses a different address.
+// Ref:
+// https://github.com/lifinance/contracts/tree/main/deployments
+// https://li.quest/v1/chains (diamondAddress)
+constexpr char kLiFiDiamond[] = "0x1231DEB6f5749EF6cE6943a275A1D3E7486F4EaE";
+constexpr char kLiFiDiamondZkSync[] =
+    "0x341e94069f53234fE6DabeF707aD424830525715";
+
+// SquidRouter proxy.
+// Ref:
+// https://docs.squidrouter.com/additional-resources/contracts
+// https://v2.api.squidrouter.com/v2/chains (squidContracts.squidRouter)
+constexpr char kSquidRouter[] = "0xce16F69375520ab01377ce7B88f5BA8C48F8D666";
+
+// FilForwarder, the target of forward(bytes). Same address on Filecoin EVM
+// mainnet and Calibration testnet.
+// Ref: https://github.com/lotus-web3/FilForwarder
+constexpr char kFilForwarder[] = "0x2B3ef6906429b580b7b2080de5CA893BC282c225";
+
+struct SwapRouter {
+  mojom::SwapProvider provider;
+  std::string_view chain_id;
+  std::string_view address;
+};
+
+// Contracts that the swap calldata decoded by DecodeTransactionData() is meant
+// for. Calldata sent anywhere else is not a swap with that provider, whatever
+// it decodes to. Only chains where the provider currently serves routes are
+// listed.
+constexpr SwapRouter kTrustedSwapRouters[] = {
+    {mojom::SwapProvider::kCowSwap, mojom::kMainnetChainId, kCowSwapEthFlow},
+    {mojom::SwapProvider::kCowSwap, mojom::kMainnetChainId,
+     kCowSwapEthFlowLegacyMainnet},
+    {mojom::SwapProvider::kCowSwap, mojom::kGnosisChainId, kCowSwapEthFlow},
+    {mojom::SwapProvider::kCowSwap, mojom::kArbitrumMainnetChainId,
+     kCowSwapEthFlow},
+    {mojom::SwapProvider::kCowSwap, mojom::kBaseMainnetChainId,
+     kCowSwapEthFlow},
+    {mojom::SwapProvider::kCowSwap, mojom::kPolygonMainnetChainId,
+     kCowSwapEthFlow},
+    {mojom::SwapProvider::kCowSwap, mojom::kAvalancheMainnetChainId,
+     kCowSwapEthFlow},
+    {mojom::SwapProvider::kCowSwap, mojom::kBnbSmartChainMainnetChainId,
+     kCowSwapEthFlow},
+    {mojom::SwapProvider::kCowSwap, mojom::kLineaChainId, kCowSwapEthFlow},
+    {mojom::SwapProvider::kCowSwap, mojom::kSepoliaChainId, kCowSwapEthFlow},
+
+    {mojom::SwapProvider::kLiFi, mojom::kMainnetChainId, kLiFiDiamond},
+    {mojom::SwapProvider::kLiFi, mojom::kOptimismMainnetChainId, kLiFiDiamond},
+    {mojom::SwapProvider::kLiFi, mojom::kBnbSmartChainMainnetChainId,
+     kLiFiDiamond},
+    {mojom::SwapProvider::kLiFi, mojom::kAvalancheMainnetChainId, kLiFiDiamond},
+    {mojom::SwapProvider::kLiFi, mojom::kGnosisChainId, kLiFiDiamond},
+    {mojom::SwapProvider::kLiFi, mojom::kArbitrumMainnetChainId, kLiFiDiamond},
+    {mojom::SwapProvider::kLiFi, mojom::kPolygonMainnetChainId, kLiFiDiamond},
+    {mojom::SwapProvider::kLiFi, mojom::kBaseMainnetChainId, kLiFiDiamond},
+    {mojom::SwapProvider::kLiFi, mojom::kZkSyncEraChainId, kLiFiDiamondZkSync},
+
+    {mojom::SwapProvider::kSquid, mojom::kMainnetChainId, kSquidRouter},
+    {mojom::SwapProvider::kSquid, mojom::kArbitrumMainnetChainId, kSquidRouter},
+    {mojom::SwapProvider::kSquid, mojom::kAvalancheMainnetChainId,
+     kSquidRouter},
+    {mojom::SwapProvider::kSquid, mojom::kOptimismMainnetChainId, kSquidRouter},
+    {mojom::SwapProvider::kSquid, mojom::kPolygonMainnetChainId, kSquidRouter},
+    {mojom::SwapProvider::kSquid, mojom::kBaseMainnetChainId, kSquidRouter},
+    {mojom::SwapProvider::kSquid, mojom::kLineaChainId, kSquidRouter},
+    {mojom::SwapProvider::kSquid, mojom::kBnbSmartChainMainnetChainId,
+     kSquidRouter},
+    {mojom::SwapProvider::kSquid, mojom::kFantomMainnetChainId, kSquidRouter},
+    {mojom::SwapProvider::kSquid, mojom::kCeloMainnetChainId, kSquidRouter},
+    {mojom::SwapProvider::kSquid, mojom::kScrollChainId, kSquidRouter},
+    {mojom::SwapProvider::kSquid, mojom::kFilecoinEthereumMainnetChainId,
+     kSquidRouter},
+    {mojom::SwapProvider::kSquid, mojom::kImmutableZkEVMChainId, kSquidRouter},
+};
+
+bool IsTrustedSwapRouter(mojom::SwapProvider provider,
+                         std::string_view chain_id,
+                         std::string_view to) {
+  return std::ranges::any_of(kTrustedSwapRouters, [&](const SwapRouter& r) {
+    return r.provider == provider && r.chain_id == chain_id &&
+           base::EqualsCaseInsensitiveASCII(r.address, to);
+  });
+}
+
+bool IsFilForwarder(std::string_view chain_id, std::string_view to) {
+  return (chain_id == mojom::kFilecoinEthereumMainnetChainId ||
+          chain_id == mojom::kFilecoinEthereumTestnetChainId) &&
+         base::EqualsCaseInsensitiveASCII(kFilForwarder, to);
+}
+
+}  // namespace
+
+std::optional<DecodedTransaction> GetTransactionInfoFromData(
+    std::string_view chain_id,
+    std::string_view to,
+    const std::vector<uint8_t>& data) {
+  auto tx_info = DecodeTransactionData(data);
+  if (!tx_info) {
+    return std::nullopt;
+  }
+
+  // Swap calldata only describes a swap when it is sent to that provider's
+  // router. Anything else is an arbitrary contract call, and must not get
+  // the swap confirmation UI built from attacker-controlled calldata.
+  const auto& swap_info = std::get<3>(*tx_info);
+  const bool is_untrusted_swap =
+      swap_info && !IsTrustedSwapRouter(swap_info->provider, chain_id, to);
+
+  // Likewise, forward(bytes) only moves FIL when sent to FilForwarder.
+  // Elsewhere the FIL recipient in the calldata means nothing and must not
+  // be shown in place of |to|.
+  const bool is_untrusted_fil_forward =
+      std::get<0>(*tx_info) ==
+          mojom::TransactionType::ETHFilForwarderTransfer &&
+      !IsFilForwarder(chain_id, to);
+
+  if (is_untrusted_swap || is_untrusted_fil_forward) {
+    return std::make_tuple(mojom::TransactionType::Other,
+                           std::vector<std::string>(),
+                           std::vector<std::string>(), nullptr);
+  }
+
+  return tx_info;
 }
 
 std::optional<std::string> GetFinalRecipient(

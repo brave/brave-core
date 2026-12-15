@@ -80,6 +80,7 @@
 <translation id="8982438328166986164">আপনার বুকমার্ক ও ব্রাউজিংয়ের ইতিহাসের ভিত্তিতে ডিসপ্লে ওয়েবসাইটের পরামর্শ দেওয়া হয়।</translation>
 <translation id="924029461438529367">অনুসন্ধানের পরামর্শ দেখান</translation>
 <translation id="9148058034647219655">প্রস্থান করুন</translation>
+<translation id="2139186145475833000">হোম স্ক্রিনে যোগ করুন</translation>
 <translation id="7534079972563542000">অপ্রতিরোধ্য ডোমেইনসমূহ</translation>
 <translation id="6486983549008741930">কনটেন্ট ফিল্টার করা</translation>
 <translation id="2398817776566547893">কাস্টম ফিল্টার চালু করুন যা আঞ্চলিক ও ভাষা-নির্দিষ্ট ট্র্যাকার ও অ্যানয়েন্স ব্লক করে</translation>
@@ -221,6 +222,7 @@
 <translation id="6333347122924254968">Brave রিওয়ার্ডগুলো দেখাতে বলছে</translation>
 <translation id="4393974575368329991">নিচের নেভিগেশন টুলবার</translation>
 <translation id="1834226716203076292">হোম, বুকমার্ক এবং সার্চে দ্রুত প্রবেশের জন্য একটি নিচের বার দেখান</translation>
+<translation id="4710427589850912983">নিচের টুলবার</translation>
 <translation id="1422686363939271829">নিচের অ্যাড্রেস বারের অবস্থান নির্বাচন করা হলে এই সেটিংটি নিষ্ক্রিয় হয়ে যায়</translation>
 <translation id="6587448235155023666">আপনি পরবর্তীকালে Brave পুনরায় চালু করার সময় আপনার পরিবর্তনগুলি কার্যকর হবে</translation>
 <translation id="8701563696941209024">এখনই পুনরায় চালু করুন</translation>
@@ -231,10 +233,11 @@
 <translation id="7198716519700700181">আপনি যখন স্ট্রিম করেন তখন বাধা ব্লক করুন</translation>
 <translation id="7095369065154683007">ইন্ডেক্স বৃদ্ধি করতে এবং অনুসন্ধান ফলাফল উন্নত করতে ওয়েব ডিসকভারি প্রকল্পে অংশগ্রহণ করুন। <ph name="LEARN_MORE_START"/>আরও জানুন<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Brave লোগো</translation>
-<translation id="4767173360729868049">Brave সার্চ সাহায্যের চিত্র</translation>
-<translation id="8241918461631453498">বাধা ব্লক করার চিত্র</translation>
-<translation id="8213310572767907663">Brave-কে আরও ভালো করার চিত্র</translation>
 <translation id="2427917529469438577">আপনার প্রিয় স্ট্রিমিং সাইটে বিরক্তিকর বাধা ব্লক করুন।</translation>
+<translation id="4449306641116952869">Brave-কে নিজের মতো করে সাজান</translation>
+<translation id="6277590914988156928">ব্রাউজারটিকে আপনার পছন্দমতো কাস্টমাইজ করুন: থিম, ঠিকানা দণ্ডের অবস্থান, শর্টকাট এবং আরও অনেক কিছু।</translation>
+<translation id="7180865173735832675">কাস্টমাইজ করুন</translation>
+<translation id="4485415417734000333">ডিফল্ট ব্যবহার করুন</translation>
 <translation id="7818938154803162778">অবশ্যই আমি সাহায্য করব</translation>
 <translation id="5298784657468199167">ক্র্যাশ রিপোর্ট পাঠান</translation>
 <translation id="6188781052835527980">আপনি ক্র্যাশ বা ফ্রিজের অভিজ্ঞতা লাভ করে থাকলে ডায়াগোনস্টিক রিপোর্ট পাঠান।</translation>
@@ -397,9 +400,10 @@
 <translation id="4546260624932151782">ফেবরিটগুলো দেখান</translation>
 <translation id="5313967007315987356">সাইট যোগ করুন</translation>
 <translation id="1773147648972887693">প্রায়শই পরিদর্শন করা সাইটগুলো দেখান</translation>
+<translation id="7241895942170201367">আপনার পছন্দের এবং ঘন ঘন দেখা সাইটগুলোর মধ্যে পরিবর্তন করতে কোনো আইকন দীর্ঘক্ষণ চেপে ধরে রাখুন</translation>
 <translation id="7134741506051403308">উইজেট লুকান</translation>
 <translation id="1247759249260562308">ফেবরিট সম্পাদনা করুন</translation>
-<translation id="6387214885349500492">এই ফেবরিট পিন করুন</translation>
+<translation id="7461924472993315131">পিন</translation>
 <translation id="7462178177755090262">প্রাথমিক স্ক্রিন</translation>
 <translation id="5365434987337264071">সর্বশেষ খোলা ট্যাব</translation>
 <translation id="6019856124237323989">{HOURS, plural, =1 {নিষ্ক্রিয় থাকার <ph name="HOURS_ONE"/> ঘন্টা পর নতুন ট্যাব} other {নিষ্ক্রিয় থাকার <ph name="HOURS_MANY"/> ঘন্টা পর নতুন ট্যাব}}</translation>
@@ -838,9 +842,6 @@
 <translation id="4305817255990598646">পাল্টান</translation>
 <translation id="4804818685124855865">সংযোগ বিচ্ছিন্ন করুন</translation>
 <translation id="8009571545960303544">আপনার স্বাক্ষরের অনুরোধ জানানো হয়েছে</translation>
-<translation id="3484981968509595506">একটি DApp আপনাকে সর্বজনীন এনক্রিপশন কী পাঠানোর অনুরোধ করছে।</translation>
-<translation id="2300240008330189182"><ph name="URL"/> আপনার ওয়ালেটের সর্বজনীন এনক্রিপশন কী অনুরোধ করছে। আপনি যদি এই কী প্রদান করতে সম্মত হন, তাহলে সাইটটি আপনাকে এনক্রিপ্ট করা বার্তা রচনা করতে সক্ষম হবে।</translation>
-<translation id="3340247553212049934">সরবরাহ করুন</translation>
 <translation id="1982257600591932657">নেটওয়ার্কের নাম</translation>
 <translation id="5052727830821470769">নেটওয়ার্ক URL</translation>
 <translation id="4822132585477111396">চেন আইডি</translation>
@@ -848,9 +849,6 @@
 <translation id="7982789257301363584">নেটওয়ার্ক</translation>
 <translation id="6936860995365507185">এটি Brave ওয়ালেটের মধ্যে এই নেটওয়ার্কটি ব্যবহার করার অনুমতি দেবে। <ph name="CLICK_START"/>আরও জানুন<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">এই সাইটটিকে একটি নেটওয়ার্ক যুক্ত করার অনুমতি দেবেন?</translation>
-<translation id="4857321293515555666">আপনার অনুরোধ সম্পূর্ণ করতে এই DApp এই বার্তাটি পড়তে চায়।</translation>
-<translation id="714506544401754321">ডিক্রিপ্ট বার্তা</translation>
-<translation id="5039804452771397117">অনুমতি দিন</translation>
 <translation id="3378339846292573874">প্রস্তাবিত টোকেন যোগ করুন</translation>
 <translation id="2322227405137827074">আপনি কি এই টোকেনটি ইম্পোর্ট করতে চান?</translation>
 <translation id="1324417023773393937">Brave ব্রাউজার</translation>

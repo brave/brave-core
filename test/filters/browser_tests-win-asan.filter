@@ -5,6 +5,7 @@
 ## why the filter is required and create an associated tracking issue if needed.
 ##
 
+# #asan-iph-discard-ring
 # Intermittent failure on Windows ASAN due to IPH_DiscardRing attempting to show
 # before browser initialization is complete. Not a bug in the code under test.
 # Brave suppresses AddAccessibilityLabelsServiceItem entirely.

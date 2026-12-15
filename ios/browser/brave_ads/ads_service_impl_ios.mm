@@ -312,6 +312,19 @@ void AdsServiceImplIOS::TriggerSearchResultAdEvent(
                                    mojom_ad_event_type, std::move(callback));
 }
 
+void AdsServiceImplIOS::MaybeGetOrderPatterns(
+    int32_t tab_id,
+    const GURL& url,
+    std::optional<std::string> detected_language,
+    MaybeGetOrderPatternsCallback callback) {
+  if (!IsInitialized()) {
+    return std::move(callback).Run(/*mojom_order_patterns=*/{});
+  }
+
+  ads_->MaybeGetOrderPatterns(tab_id, url, std::move(detected_language),
+                              std::move(callback));
+}
+
 void AdsServiceImplIOS::PurgeOrphanedAdEventsForType(
     mojom::AdType mojom_ad_type,
     ResultCallback callback) {
@@ -427,6 +440,26 @@ void AdsServiceImplIOS::NotifyTabDidFailToLoad(int32_t tab_id) {
 
 void AdsServiceImplIOS::NotifyDidCloseTab(int32_t tab_id) {
   ads_client_notifier_->NotifyDidCloseTab(tab_id);
+}
+
+void AdsServiceImplIOS::NotifyOrderIdResolved(int32_t tab_id,
+                                              const GURL& extracted_for_url,
+                                              std::optional<std::string> id) {
+  ads_client_notifier_->NotifyOrderIdResolved(tab_id, extracted_for_url,
+                                              std::move(id));
+}
+
+void AdsServiceImplIOS::NotifyOrderValueResolved(
+    int32_t tab_id,
+    const GURL& extracted_for_url,
+    std::optional<std::string> value,
+    std::optional<std::string> currency) {
+  ads_client_notifier_->NotifyOrderValueResolved(
+      tab_id, extracted_for_url, std::move(value), std::move(currency));
+}
+
+void AdsServiceImplIOS::NotifyOrderExtractionWillNotResolve(int32_t tab_id) {
+  ads_client_notifier_->NotifyOrderExtractionWillNotResolve(tab_id);
 }
 
 void AdsServiceImplIOS::NotifyUserGestureEventTriggered(

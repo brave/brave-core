@@ -49,6 +49,7 @@
 <translation id="2200626478572277092">Widevine dažkārt ir vajadzīgs, lai atskaņotu mediju failus tīmekļa vietnē. Tas ir Google paplašinājums, ko ielādē no Google serveriem, bet ko Brave nevar pārbaudīt. Instalējot jūs piekrītat Google lietošanas noteikumiem.</translation>
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/> vai mainīt vēlāk <ph name="SETTINGS_EXTENIONS_LINK"/></translation>
 <translation id="6229752134959014186">Uzzināt vairāk par Widevine</translation>
+<translation id="3318169548229684688">lejupielādēt runas atpazīšanas modeli (<ph name="DOWNLOAD_SIZE"/>), lai apstrādātu runu šajā ierīcē</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> vēlas, lai jūs</translation>
 <translation id="3218385319396786393">Automātiskā atskaņošana šajā lapā tika bloķēta</translation>
 <translation id="4988333904713528597">Vienmēr atļaut automātisku ieslēgšanu vietnē <ph name="HOST"/></translation>
@@ -89,6 +90,9 @@
 <translation id="2638041073279639246">Atvērt saiti inkognito logā, izmantojot Tor</translation>
 <translation id="3425600262621021599">Atvērt saiti Brave inkognito logā, izmantojot Tor</translation>
 <translation id="474217410105706308">Izslēgt cilnes skaņu</translation>
+<translation id="9157697743260533322">Neizdevās iestatīt automātiskos atjauninājumus visiem lietotājiem (priekšpalaides startēšanas kļūda: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">Neizdevās iestatīt automātiskos atjauninājumus visiem lietotājiem (priekšpalaides izpildes kļūda: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">Kļūdas informācija:</translation>
 <translation id="2804710924397009224">Paslēpt Brave Rewards ikonu</translation>
 <translation id="5029193871181468990">Paslēpt Brave Rewards ikonu</translation>
 <translation id="2808103541110899519">Paslēpt Brave maka ikonu</translation>
@@ -414,6 +418,8 @@
 <translation id="3718176486689879621">Konteineri ir krāsu kodēti pārlūka cilnes, kas izolē jūsu pārlūkošanas datus, piemēram, sīkdatnes, kešatmiņu un vietņu krātuvi atsevišķos kontekstos. <ph name="BEGIN_LINK"/>Uzzināt vairāk<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">Iespējot Konteinerus</translation>
 <translation id="4858772568604670131">Konteineriem vienmēr izmantot mini ikonu</translation>
+<translation id="2150010384574112029">Atvērt jaunas cilnes konteinerā</translation>
+<translation id="6240821072888636753">Vaicāt katru reizi</translation>
 <translation id="7773735778926921278">Pievienot jaunu konteineri</translation>
 <translation id="8900907990448657776">Rediģēt konteineri</translation>
 <translation id="7900511996284443779">Dzēst konteineri</translation>
@@ -609,6 +615,8 @@
 <translation id="3540231253392253941">Informatīvajiem paziņojumiem lietot Google pakalpojumus</translation>
 <translation id="2224032129673914306">Semantiskā vēstures meklēšana</translation>
 <translation id="6045998903985162478">Indeksējiet apmeklētās lapas, lai tās viegli atrastu vēsturē, atvērtajās cilnēs un Leo.</translation>
+<translation id="3962946446120925966">Ierīcē veikta runas atpazīšana</translation>
+<translation id="6408242130028978631">Lejupielādējiet runas atpazīšanas modeli (<ph name="DOWNLOAD_SIZE"/>), lai vietnes varētu apstrādāt runu šajā ierīcē. Izslēdziet šo opciju, lai noņemtu modeli.</translation>
 <translation id="5813105074916486721">Lokālās vēstures saglabāšana</translation>
 <translation id="5671611745062206644">Cik ilgi Brave lokāli glabā jūsu pārlūkošanas vēsturi</translation>
 <translation id="7184510058087008090">1 diena</translation>
@@ -622,7 +630,7 @@
 <translation id="933652931229970927">Automātiski nosūtīt diagnostikas ziņojumus</translation>
 <translation id="8868426106596092089">Palīdziet uzlabot Brave produktu stabilitāti, automātiski nosūtot diagnostikas ziņojumus, kad Brave pārlūks avarē vai pārstāj darboties</translation>
 <translation id="4891600875049212418">Apmeklējot sensitīvas vietnes, pāriet neredzamajā režīmā</translation>
-<translation id="1022603984240541480">Rādīt paziņojumu par konfidencialitātes iestatījumu pielāgošanu saderīgās vietnēs</translation>
+<translation id="377654578483958889">Rādīt paziņojumu par konfidencialitātes iestatījumu pielāgošanu saderīgās vietnēs</translation>
 <translation id="3528176629974273019">Ļauj Brave automātiski ieteikt (un pielāgot) vietnēm specifiskus konfidencialitātes iestatījumus.</translation>
 <translation id="2740687181110647855">Privātuma iestatījumu pielāgošanas rīks</translation>
 <translation id="509873765238158442">Bloķēt Microsoft funkciju "Recall"</translation>
@@ -790,8 +798,6 @@ Vai tiešām vēlaties to darīt?</translation>
 <translation id="811745063252080651">Atrisiniet CAPTCHA, lai pieprasītu tiltu.</translation>
 <translation id="6936835573742749135">Nevar pieprasīt CAPTCHA. Mēģiniet vēlreiz vēlāk.</translation>
 <translation id="2653659639078652383">Iesniegt</translation>
-<translation id="1294350054292274934">Atrisināt tikai .onion adreses Tor logos</translation>
-<translation id="4745128937437681681">Onion pakalpojumi nebūs pieejami ārpus Tor logiem</translation>
 <translation id="6305528566126073902">Izmantojiet Widevine digitālā satura tiesību pārvaldības (DRM) komponentu, lai pārlūkā skatītu aizsargātu videostraumējumu un citu saturu</translation>
 <translation id="1314131187310290315">Manifest V2 paplašinājumi</translation>
 <translation id="2488433650767270565">Norādītie Manifest V2 paplašinājumi tiks izņemti no Chrome Web Store, bet tiks joprojām atbalstīti Brave. Nospiediet pogu, lai lejupielādētu un instalētu vai atinstalētu.</translation>
@@ -813,7 +819,6 @@ Vai tiešām vēlaties to darīt?</translation>
 <translation id="6942354363301686374">Paplašinājumi (bez atkāpšanās)</translation>
 <translation id="702381242110464396">Paplašinājumi (atkāpšanās uz Brave maku)</translation>
 <translation id="4718664830805652430">Noklusējuma pamata valūta</translation>
-<translation id="7992507032049865603">Noklusējuma pamata kriptovalūta</translation>
 <translation id="3044369626313583722">Rādīt Brave maka pogu</translation>
 <translation id="7568430944629653319">Iespējot NFT noteikšanu</translation>
 <translation id="970496996377628529">Automātiski pievienot NFT savam makam, izmantojot trešo pušu API.</translation>
@@ -1018,4 +1023,9 @@ Vai tiešām vēlaties to darīt?</translation>
 <translation id="6578040791557152233">Augšupielādēt pielāgotu profila attēlu</translation>
 <translation id="9222124079546967592">Noņemt pielāgoto profila attēlu</translation>
 <translation id="6058660912941570282">Brave nevar izmantot šo failu. Izvēlieties citu attēlu un mēģiniet vēlreiz.</translation>
+<translation id="378611282717571199">Labākie rezultāti vaicājumam "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4785998536350006000">Notiek meklēšana: "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4445964943162061557">Šī ir eksperimentāla funkcija, un tā ne vienmēr darbosies pareizi.</translation>
+<translation id="1755255740225670707">labākais rezultāts</translation>
+<translation id="8445477278091207244">labākie rezultāti</translation>
 </translationbundle>

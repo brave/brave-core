@@ -1,0 +1,22 @@
+diff --git a/chrome/browser/ui/views/profiles/profile_menu_view.cc b/chrome/browser/ui/views/profiles/profile_menu_view.cc
+index fe8ee0e09f1818c291bfc6ce31fd5ee77dd61719..fdf3ade676bb66a906fea87ca51b9a77a3c76048 100644
+--- a/chrome/browser/ui/views/profiles/profile_menu_view.cc
++++ b/chrome/browser/ui/views/profiles/profile_menu_view.cc
+@@ -637,7 +637,7 @@ void ProfileMenuView::BuildGuestIdentity() {
+   params.title = menu_title_;
+   params.profile_image_padding = std::nearbyint(kIdentityInfoImageSize * 0.25f);
+   params.profile_image = profiles::GetGuestAvatar();
+-  SetProfileIdentityWithCallToAction(std::move(params));
++  SetProfileIdentityWithCallToAction(BraveAdjustIdentitySectionParams(std::move(params)));
+ 
+   if (GetWidget()) {
+     GetWidget()->UpdateAccessibleNameForRootView();
+@@ -943,7 +943,7 @@ void ProfileMenuView::BuildIdentityWithCallToAction() {
+     return;
+   }
+ 
+-  SetProfileIdentityWithCallToAction(GetIdentitySectionParams(*entry));
++  SetProfileIdentityWithCallToAction(BraveAdjustIdentitySectionParams(GetIdentitySectionParams(*entry)));
+ }
+ 
+ void ProfileMenuView::MaybeBuildBatchUploadButton() {

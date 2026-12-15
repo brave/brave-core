@@ -27,7 +27,8 @@ std::string GetAssetRatioBaseURL() {
   return ratios_url;
 }
 
-// See https://0x.org/docs/introduction/0x-cheat-sheet#allowanceholder-address
+// Ref:
+// https://docs.0x.org/docs/core-concepts/0x-cheat-sheet#allowanceholder-recommended
 std::optional<std::string_view> GetZeroExAllowanceHolderAddress(
     std::string_view chain_id) {
   // key = chain_id, value = allowance_holder_contract_address
@@ -35,14 +36,14 @@ std::optional<std::string_view> GetZeroExAllowanceHolderAddress(
       base::MakeFixedFlatMap<std::string_view, std::string_view>(
           {{mojom::kMainnetChainId, kZeroExAllowanceHolderCancun},
            {mojom::kArbitrumMainnetChainId, kZeroExAllowanceHolderCancun},
-           {mojom::kAvalancheMainnetChainId, kZeroExAllowanceHolderShanghai},
+           {mojom::kAvalancheMainnetChainId, kZeroExAllowanceHolderCancun},
            {mojom::kBaseMainnetChainId, kZeroExAllowanceHolderCancun},
            {mojom::kBlastMainnetChainId, kZeroExAllowanceHolderCancun},
            {mojom::kBnbSmartChainMainnetChainId, kZeroExAllowanceHolderCancun},
-           {mojom::kLineaChainId, kZeroExAllowanceHolderLondon},
+           {mojom::kLineaChainId, kZeroExAllowanceHolderCancun},
            {mojom::kOptimismMainnetChainId, kZeroExAllowanceHolderCancun},
            {mojom::kPolygonMainnetChainId, kZeroExAllowanceHolderCancun},
-           {mojom::kScrollChainId, kZeroExAllowanceHolderShanghai}});
+           {mojom::kScrollChainId, kZeroExAllowanceHolderCancun}});
 
   return base::OptionalFromPtr(
       base::FindOrNull(kAllowanceHolderAddress, chain_id));

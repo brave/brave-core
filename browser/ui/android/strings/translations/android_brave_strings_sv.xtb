@@ -80,6 +80,7 @@
 <translation id="8982438328166986164">Visa förslag på webbplatser baserat på dina bokmärken och webbhistorik.</translation>
 <translation id="924029461438529367">Visa sök förslag</translation>
 <translation id="9148058034647219655">Avsluta</translation>
+<translation id="2139186145475833000">Lägg till på startskärmen</translation>
 <translation id="7534079972563542000">Ostoppbara domäner</translation>
 <translation id="6486983549008741930">Innehållsfiltrering</translation>
 <translation id="2398817776566547893">Aktivera anpassade filter som blockerar regionala och språkspecifika spårare och irritationsmoment.</translation>
@@ -221,6 +222,7 @@
 <translation id="6333347122924254968">Visa ikonen Brave-belöningar i adressfältet</translation>
 <translation id="4393974575368329991">Nedre navigeringsfält</translation>
 <translation id="1834226716203076292">Visa ett nedre fält för snabb åtkomst till hem, bokmärken och sökning</translation>
+<translation id="4710427589850912983">Nedre verktygsfält</translation>
 <translation id="1422686363939271829">Denna inställning är inaktiverad när den nedre adressfältspositionen är vald</translation>
 <translation id="6587448235155023666">Dina ändringar träder i kraft nästa gång du startar om Brave</translation>
 <translation id="8701563696941209024">STARTA OM NU</translation>
@@ -231,10 +233,11 @@
 <translation id="7198716519700700181">Blockera avbrott när du streamar</translation>
 <translation id="7095369065154683007">Anmäl dig till Web Discovery-projektet för att bidra till att utöka indexet och förbättra sökresultaten. <ph name="LEARN_MORE_START"/>Läs mer<ph name="LEARN_MORE_END"/>.</translation>
 <translation id="4847979153841887006">Brave-logotyp</translation>
-<translation id="4767173360729868049">Illustrationen Hjälp Brave Sök</translation>
-<translation id="8241918461631453498">Illustrationen Blockera avbrott</translation>
-<translation id="8213310572767907663">Illustrationen Gör Brave bättre</translation>
 <translation id="2427917529469438577">Blockera irriterande avbrott på dina favorit-streamingwebbplatser.</translation>
+<translation id="4449306641116952869">Gör Brave till ditt eget</translation>
+<translation id="6277590914988156928">Anpassa webbläsaren efter dina önskemål: tema, adressfältets placering, genvägar med mera.</translation>
+<translation id="7180865173735832675">Anpassa</translation>
+<translation id="4485415417734000333">Använd standardinställningar</translation>
 <translation id="7818938154803162778">Ok, jag hjälper till.</translation>
 <translation id="5298784657468199167">Skicka kraschrapporter</translation>
 <translation id="6188781052835527980">Skicka anonyma diagnostikrapporter om du upplever en krasch eller frysning.</translation>
@@ -397,9 +400,10 @@ Dubbelkolla att dessa kodord genererades av en enhet som du äger.
 <translation id="4546260624932151782">Visa favoriter</translation>
 <translation id="5313967007315987356">Lägg till webbplats</translation>
 <translation id="1773147648972887693">Visa ofta besökta</translation>
+<translation id="7241895942170201367">Tryck länge på en ikon för att växla mellan dina favoriter och ofta besökta webbplatser</translation>
 <translation id="7134741506051403308">Dölj widget</translation>
 <translation id="1247759249260562308">Ändra favorit</translation>
-<translation id="6387214885349500492">Fäst denna favorit</translation>
+<translation id="7461924472993315131">Fäst</translation>
 <translation id="7462178177755090262">Startskärm</translation>
 <translation id="5365434987337264071">Senast öppnade flik</translation>
 <translation id="6019856124237323989">{HOURS, plural, =1 {Ny flik efter <ph name="HOURS_ONE"/> timmes inaktivitet} other {Ny flik efter <ph name="HOURS_MANY"/> timmars inaktivitet}}</translation>
@@ -838,9 +842,6 @@ Om du inte accepterar denna begäran kommer VPN inte att ansluta igen och din in
 <translation id="4305817255990598646">Växla</translation>
 <translation id="4804818685124855865">Koppla från</translation>
 <translation id="8009571545960303544">En begäran om din signatur har skickats</translation>
-<translation id="3484981968509595506">En DApp begär att få din offentliga krypteringsnyckel</translation>
-<translation id="2300240008330189182"><ph name="URL"/> begär din plånboks offentliga krypteringsnyckel. Om du samtycker till att tillhandahålla den här nyckeln kan webbplatsen skriva krypterade meddelanden till dig.</translation>
-<translation id="3340247553212049934">Förse</translation>
 <translation id="1982257600591932657">Nätverksnamn</translation>
 <translation id="5052727830821470769">Nätverk URL</translation>
 <translation id="4822132585477111396">Chain ID</translation>
@@ -848,9 +849,6 @@ Om du inte accepterar denna begäran kommer VPN inte att ansluta igen och din in
 <translation id="7982789257301363584">Nätverk</translation>
 <translation id="6936860995365507185">Det här låter nätverket användas med Brave-plånboken. <ph name="CLICK_START"/>Läs mer<ph name="CLICK_END"/>.</translation>
 <translation id="4717431746210146708">Tillåta denna webbplats att lägga till ett nätverk?</translation>
-<translation id="4857321293515555666">Denna DApp vill läsa detta meddelande för att slutföra din förfrågan.</translation>
-<translation id="714506544401754321">Dekryptera meddelande</translation>
-<translation id="5039804452771397117">Tillåt</translation>
 <translation id="3378339846292573874">Lägg till föreslagna token</translation>
 <translation id="2322227405137827074">Vill du importera denna token?</translation>
 <translation id="1324417023773393937">Brave-webbläsaren</translation>

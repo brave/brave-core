@@ -1,0 +1,17 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: Include Brave specific header includes
+    add_include:
+      header:
+        - brave/grit/brave_generated_resources.h
+
+  - description: |-
+      Use the Brave string for the "controlled by your organization" policy
+      indicator - Mapped to "controlledSettingPolicy" key
+    regex:
+      pattern: 'IDS_SETTINGS_ACCOUNT_SYNC_DISABLED'
+      replace: 'IDS_BRAVE_CONTROLLED_SETTING_POLICY'

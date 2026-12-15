@@ -3,7 +3,13 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { color, radius, spacing } from '@brave/nala/tokens/css/variables'
+import {
+  color,
+  duration,
+  easing,
+  radius,
+  spacing,
+} from '@brave/nala/tokens/css/variables'
 import { scoped } from '$web-common/scoped_css'
 import { wideBreakpoint } from './breakpoints'
 
@@ -25,6 +31,23 @@ export const style = scoped.css`
 `
 
 style.passthrough.css`
+  .step-ui[data-animate-view-changes] > * {
+    transition:
+      opacity ${duration.m} ${easing.out},
+      transform ${duration.m} ${easing.out};
+
+    @starting-style {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .step-ui[data-animate-view-changes] > * {
+      transition: opacity ${duration.m} ${easing.out};
+    }
+  }
+
   .data-types {
     padding: ${spacing['3Xl']};
     border-radius: ${radius.xl};

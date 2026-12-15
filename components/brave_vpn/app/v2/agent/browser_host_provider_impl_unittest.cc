@@ -18,7 +18,7 @@
 #include "base/task/sequenced_task_runner.h"
 #include "base/test/gtest_util.h"
 #include "base/test/task_environment.h"
-#include "brave/components/brave_vpn/app/v2/agent/test/fake_browser.h"
+#include "brave/components/brave_vpn/app/v2/agent/test/fake_browser_peer.h"
 #include "brave/components/brave_vpn/common/mojom/browser_agent.mojom.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "mojo/public/cpp/bindings/pending_remote.h"
@@ -43,7 +43,8 @@ class FakeBrowserHost : public mojom::BrowserHost {
   void GetAllRegions(GetAllRegionsCallback callback) override {
     std::move(callback).Run({});
   }
-  void SetSelectedRegion(mojom::VpnRegionPtr region) override {}
+  void SelectRegion(const std::string& name) override {}
+  void SelectRegionAutomatically() override {}
   void SetAutoReconnectState(bool enable) override {}
   void SetSmartProxyRoutingState(bool enable) override {}
   void SetAllowLanTrafficState(bool enable) override {}
@@ -80,7 +81,7 @@ class FakeBrowserHostProviderImplDelegate
     initialize_results_.insert_or_assign(protocol_version, result);
   }
 
-  void SetBindBrowserHostResult(mojom::BindBrowserHostResult result) {
+  void SetBindBrowserHostResult(mojom::BindHostResult result) {
     default_bind_browser_host_result_ = result;
   }
 
@@ -106,8 +107,7 @@ class FakeBrowserHostProviderImplDelegate
   void BindBrowserHost(
       mojo::PendingRemote<mojom::BrowserEndpoint> browser_endpoint,
       mojo::PendingReceiver<mojom::BrowserHost> host,
-      base::OnceCallback<void(mojom::BindBrowserHostResult)> callback)
-      override {
+      base::OnceCallback<void(mojom::BindHostResult)> callback) override {
     bind_browser_host_calls_.push_back(
         BindBrowserHostCall{.browser_endpoint = std::move(browser_endpoint),
                             .host = std::move(host)});
@@ -124,8 +124,8 @@ class FakeBrowserHostProviderImplDelegate
 
   mojom::InitializeResult default_initialize_result_ =
       mojom::InitializeResult::kSuccess;
-  mojom::BindBrowserHostResult default_bind_browser_host_result_ =
-      mojom::BindBrowserHostResult::kSuccess;
+  mojom::BindHostResult default_bind_browser_host_result_ =
+      mojom::BindHostResult::kSuccess;
   base::flat_map<uint32_t, mojom::InitializeResult> initialize_results_;
   std::vector<InitializeCall> initialize_calls_;
   std::vector<BindBrowserHostCall> bind_browser_host_calls_;
@@ -138,7 +138,7 @@ struct InitializeResultParam {
 };
 
 struct BindBrowserHostResultParam {
-  mojom::BindBrowserHostResult result;
+  mojom::BindHostResult result;
   const char* name;
 };
 
@@ -163,7 +163,7 @@ TEST_F(BrowserHostProviderImplTest, ForwardsInitializeToDelegate) {
   constexpr uint32_t kProtocolVersion = 1;
 
   mojo::Remote<mojom::BrowserHostProvider> client = ConnectClient();
-  FakeBrowser browser;
+  FakeBrowserPeer browser;
   client->Initialize(kProtocolVersion, browser.BindIdentityChannel(),
                      browser.GetInitializeReplyCallback());
 
@@ -181,7 +181,7 @@ TEST_F(BrowserHostProviderImplTest, ForwardsInitializeToDelegate) {
 // call.
 TEST_F(BrowserHostProviderImplTest, ForwardsNullIdentityChannelToDelegate) {
   mojo::Remote<mojom::BrowserHostProvider> client = ConnectClient();
-  FakeBrowser browser;
+  FakeBrowserPeer browser;
   client->Initialize(mojom::kProtocolVersion, mojo::PlatformHandle(),
                      browser.GetInitializeReplyCallback());
 
@@ -193,12 +193,11 @@ TEST_F(BrowserHostProviderImplTest, ForwardsNullIdentityChannelToDelegate) {
 
 TEST_F(BrowserHostProviderImplTest, ForwardsBindBrowserHostToDelegate) {
   mojo::Remote<mojom::BrowserHostProvider> client = ConnectClient();
-  FakeBrowser browser;
+  FakeBrowserPeer browser;
   client->BindBrowserHost(browser.BindEndpoint(), browser.BindHost(),
-                          browser.GetBindBrowserHostReplyCallback());
+                          browser.GetBindHostReplyCallback());
 
-  EXPECT_EQ(mojom::BindBrowserHostResult::kSuccess,
-            browser.WaitForBindBrowserHostReply());
+  EXPECT_EQ(mojom::BindHostResult::kSuccess, browser.WaitForBindHostReply());
   ASSERT_EQ(1u, delegate_.bind_browser_host_calls().size());
   FakeBrowserHostProviderImplDelegate::BindBrowserHostCall& call =
       delegate_.bind_browser_host_calls()[0];
@@ -231,8 +230,8 @@ TEST_F(BrowserHostProviderImplTest, ServesConcurrentInitializeCalls) {
 
   mojo::Remote<mojom::BrowserHostProvider> first_client = ConnectClient();
   mojo::Remote<mojom::BrowserHostProvider> second_client = ConnectClient();
-  FakeBrowser first_browser;
-  FakeBrowser second_browser;
+  FakeBrowserPeer first_browser;
+  FakeBrowserPeer second_browser;
 
   first_client->Initialize(kFirstVersion, mojo::PlatformHandle(),
                            first_browser.GetInitializeReplyCallback());
@@ -252,21 +251,21 @@ TEST_F(BrowserHostProviderImplTest, ServesConcurrentInitializeCalls) {
 TEST_F(BrowserHostProviderImplTest, ServesConcurrentBindBrowserHostCalls) {
   mojo::Remote<mojom::BrowserHostProvider> first_client = ConnectClient();
   mojo::Remote<mojom::BrowserHostProvider> second_client = ConnectClient();
-  FakeBrowser first_browser;
-  FakeBrowser second_browser;
+  FakeBrowserPeer first_browser;
+  FakeBrowserPeer second_browser;
 
-  first_client->BindBrowserHost(
-      first_browser.BindEndpoint(), first_browser.BindHost(),
-      first_browser.GetBindBrowserHostReplyCallback());
-  second_client->BindBrowserHost(
-      second_browser.BindEndpoint(), second_browser.BindHost(),
-      second_browser.GetBindBrowserHostReplyCallback());
+  first_client->BindBrowserHost(first_browser.BindEndpoint(),
+                                first_browser.BindHost(),
+                                first_browser.GetBindHostReplyCallback());
+  second_client->BindBrowserHost(second_browser.BindEndpoint(),
+                                 second_browser.BindHost(),
+                                 second_browser.GetBindHostReplyCallback());
 
   // One reply per call, whichever order they were dispatched in.
-  EXPECT_EQ(mojom::BindBrowserHostResult::kSuccess,
-            first_browser.WaitForBindBrowserHostReply());
-  EXPECT_EQ(mojom::BindBrowserHostResult::kSuccess,
-            second_browser.WaitForBindBrowserHostReply());
+  EXPECT_EQ(mojom::BindHostResult::kSuccess,
+            first_browser.WaitForBindHostReply());
+  EXPECT_EQ(mojom::BindHostResult::kSuccess,
+            second_browser.WaitForBindHostReply());
   ASSERT_EQ(2u, delegate_.bind_browser_host_calls().size());
 
   first_browser.WatchHost();
@@ -330,7 +329,7 @@ TEST_P(BrowserHostProviderImplInitializeResultTest,
   delegate_.SetInitializeResult(GetParam().result);
 
   mojo::Remote<mojom::BrowserHostProvider> client = ConnectClient();
-  FakeBrowser browser;
+  FakeBrowserPeer browser;
   client->Initialize(mojom::kProtocolVersion, mojo::PlatformHandle(),
                      browser.GetInitializeReplyCallback());
 
@@ -344,13 +343,12 @@ class BrowserHostProviderImplBindBrowserHostResultTest
 INSTANTIATE_TEST_SUITE_P(
     ,
     BrowserHostProviderImplBindBrowserHostResultTest,
-    testing::Values(
-        BindBrowserHostResultParam{mojom::BindBrowserHostResult::kSuccess,
-                                   "Success"},
-        BindBrowserHostResultParam{mojom::BindBrowserHostResult::kUninitialized,
-                                   "Uninitialized"},
-        BindBrowserHostResultParam{mojom::BindBrowserHostResult::kAlreadyBound,
-                                   "AlreadyBound"}),
+    testing::Values(BindBrowserHostResultParam{mojom::BindHostResult::kSuccess,
+                                               "Success"},
+                    BindBrowserHostResultParam{
+                        mojom::BindHostResult::kUninitialized, "Uninitialized"},
+                    BindBrowserHostResultParam{
+                        mojom::BindHostResult::kAlreadyBound, "AlreadyBound"}),
     [](const testing::TestParamInfo<BindBrowserHostResultParam>& info) {
       return std::string(info.param.name);
     });
@@ -360,11 +358,11 @@ TEST_P(BrowserHostProviderImplBindBrowserHostResultTest,
   delegate_.SetBindBrowserHostResult(GetParam().result);
 
   mojo::Remote<mojom::BrowserHostProvider> client = ConnectClient();
-  FakeBrowser browser;
+  FakeBrowserPeer browser;
   client->BindBrowserHost(browser.BindEndpoint(), browser.BindHost(),
-                          browser.GetBindBrowserHostReplyCallback());
+                          browser.GetBindHostReplyCallback());
 
-  EXPECT_EQ(GetParam().result, browser.WaitForBindBrowserHostReply());
+  EXPECT_EQ(GetParam().result, browser.WaitForBindHostReply());
 }
 
 TEST(BrowserHostProviderImplDeathTest, NullDelegateChecks) {

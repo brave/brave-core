@@ -9,6 +9,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <variant>
 #include <vector>
 
 #include "base/files/file_path.h"
@@ -17,7 +18,10 @@
 #include "brave/browser/speech/brave_soda_installer.h"
 #include "brave/components/local_ai/core/features.h"
 #include "brave/components/local_ai/core/on_device_speech_models_state.h"
+#include "brave/components/local_ai/core/on_device_speech_recognition.mojom-shared.h"
 #include "brave/components/local_ai/core/pref_names.h"
+#include "brave/components/local_ai/core/utils.h"
+#include "brave/grit/brave_generated_resources.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/test/base/chrome_render_view_host_test_harness.h"
 #include "chrome/test/base/testing_browser_process.h"
@@ -28,13 +32,16 @@
 #include "content/public/test/web_contents_tester.h"
 #include "media/mojo/mojom/speech_recognizer.mojom.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "ui/base/l10n/l10n_util.h"
 #include "url/gurl.h"
 
 namespace speech {
 
 namespace {
 
+using local_ai::OnDeviceSpeechModel;
 using ResponseType = permissions::PermissionRequestManager::AutoResponseType;
+using AvailabilityStatus = media::mojom::AvailabilityStatus;
 
 }  // namespace
 
@@ -44,8 +51,9 @@ class BraveOnDeviceSpeechInstallPromptUnitTest
     : public ChromeRenderViewHostTestHarness {
  public:
   BraveOnDeviceSpeechInstallPromptUnitTest() {
-    feature_list_.InitAndEnableFeature(
-        local_ai::kBraveOnDeviceSpeechRecognition);
+    feature_list_.InitWithFeatures({local_ai::kBraveOnDeviceSpeechRecognition,
+                                    local_ai::kBraveOnDeviceSpeechMultilingual},
+                                   {});
   }
 
  protected:
@@ -59,10 +67,12 @@ class BraveOnDeviceSpeechInstallPromptUnitTest
     DeleteContents();
     guest_profile_.reset();
     soda_installer_.reset();
-    local_ai::OnDeviceSpeechModelsState::GetInstance()->SetInstallDir(
-        local_ai::OnDeviceSpeechModel::kEnglish, base::FilePath());
-    local_state()->ClearPref(
-        local_ai::prefs::kOnDeviceSpeechEnglishModelEnabled);
+    auto* state = local_ai::OnDeviceSpeechModelsState::GetInstance();
+    state->SetInstallDir(local_ai::OnDeviceSpeechModel::kEnglish,
+                         base::FilePath());
+    state->SetInstallDir(local_ai::OnDeviceSpeechModel::kMultilingual,
+                         base::FilePath());
+    local_state()->ClearPref(local_ai::prefs::kOnDeviceSpeechModel);
     ChromeRenderViewHostTestHarness::TearDown();
   }
 
@@ -94,6 +104,7 @@ class BraveOnDeviceSpeechInstallPromptUnitTest
 
   // Opens a page that answers the prompt with `response`.
   void OpenPage(ResponseType response) {
+    prompt_factory_.reset();
     NavigateAndCommit(GURL("https://example.com/"));
     permissions::PermissionRequestManager::CreateForWebContents(web_contents());
     prompt_factory_ =
@@ -121,11 +132,26 @@ class BraveOnDeviceSpeechInstallPromptUnitTest
     return installed.Get();
   }
 
+  // Calls `available()` from the open page.
+  AvailabilityStatus Available(const std::vector<std::string>& languages) {
+    base::test::TestFuture<AvailabilityStatus> status;
+    OnDeviceSpeechRecognitionImpl::GetOrCreateForCurrentDocument(main_rfh())
+        ->Available(languages, media::mojom::SpeechRecognitionQuality::kCommand,
+                    status.GetCallback());
+    return status.Get();
+  }
+
+  // Enables `model` and puts it on disk.
+  void InstallModel(OnDeviceSpeechModel model) {
+    local_ai::EnableOnDeviceSpeechModel(*local_state(), model);
+    local_ai::OnDeviceSpeechModelsState::GetInstance()->SetInstallDir(
+        model, base::FilePath(FILE_PATH_LITERAL("/brave/speech/models")));
+  }
+
   int show_count() { return prompt_factory_->show_count(); }
 
-  bool IsEnabled() {
-    return local_state()->GetBoolean(
-        local_ai::prefs::kOnDeviceSpeechEnglishModelEnabled);
+  bool IsEnabled(OnDeviceSpeechModel model) {
+    return local_ai::GetEnabledOnDeviceSpeechModel(local_state()) == model;
   }
 
   bool AsksAgain() {
@@ -145,27 +171,82 @@ class BraveOnDeviceSpeechInstallPromptUnitTest
 TEST_F(BraveOnDeviceSpeechInstallPromptUnitTest, AllowEnablesTheModel) {
   Install({"en-US"});
   EXPECT_EQ(1, show_count());
-  EXPECT_TRUE(IsEnabled());
+  EXPECT_TRUE(IsEnabled(OnDeviceSpeechModel::kEnglish));
+}
+
+// With the English model installed, a page that also needs the multilingual
+// model gets the prompt for the multilingual model. The prompt says that the
+// multilingual model replaces the English model.
+TEST_F(BraveOnDeviceSpeechInstallPromptUnitTest,
+       PromptsForTheModelThatIsNotInstalled) {
+  InstallModel(OnDeviceSpeechModel::kEnglish);
+  OpenPage(ResponseType::NONE);
+  base::test::TestFuture<bool> installed;
+  StartInstall({"en-US", "es-US"}, installed.GetCallback());
+  prompt_factory_->WaitForPermissionBubble();
+
+  auto* manager =
+      permissions::PermissionRequestManager::FromWebContents(web_contents());
+  ASSERT_EQ(1u, manager->Requests().size());
+  EXPECT_EQ(
+      l10n_util::GetStringUTF16(
+          IDS_ON_DEVICE_SPEECH_MULTILINGUAL_MODEL_REPLACES_ENGLISH_PERMISSION_FRAGMENT),
+      manager->Requests()[0]->GetMessageTextFragment());
+
+  manager->Accept(std::monostate());
+  ASSERT_TRUE(installed.Wait());
+  EXPECT_EQ(1, show_count());
+  EXPECT_TRUE(IsEnabled(OnDeviceSpeechModel::kMultilingual));
 }
 
 TEST_F(BraveOnDeviceSpeechInstallPromptUnitTest, DenyPromptsOnce) {
   EXPECT_FALSE(Install({"en-US"}, ResponseType::DENY_ALL));
   EXPECT_EQ(1, show_count());
-  EXPECT_FALSE(IsEnabled());
+  EXPECT_FALSE(IsEnabled(OnDeviceSpeechModel::kEnglish));
 }
 
 TEST_F(BraveOnDeviceSpeechInstallPromptUnitTest, NoPromptWhenEnabled) {
-  local_state()->SetBoolean(local_ai::prefs::kOnDeviceSpeechEnglishModelEnabled,
-                            true);
+  local_ai::EnableOnDeviceSpeechModel(*local_state(),
+                                      local_ai::OnDeviceSpeechModel::kEnglish);
   Install({"en-US"});
   EXPECT_EQ(0, show_count());
 }
 
-// Upstream refuses these, so a prompt would be for nothing.
+// The multilingual model also serves English, so `install()` does not prompt
+// for the English model while the multilingual model downloads. The page
+// denies any prompt, so `install()` always answers.
+TEST_F(BraveOnDeviceSpeechInstallPromptUnitTest,
+       NoPromptForEnglishWithTheMultilingualModelEnabled) {
+  local_ai::EnableOnDeviceSpeechModel(*local_state(),
+                                      OnDeviceSpeechModel::kMultilingual);
+  Install({"en-US"}, ResponseType::DENY_ALL);
+  EXPECT_EQ(0, show_count());
+}
+
+// A model on disk needs no download, so `install()` does not prompt for it.
+// Its pref is not set, so only its place on disk stops the prompt. The page
+// denies any prompt, so `install()` always answers.
+TEST_F(BraveOnDeviceSpeechInstallPromptUnitTest, NoPromptForAModelOnDisk) {
+  local_ai::OnDeviceSpeechModelsState::GetInstance()->SetInstallDir(
+      OnDeviceSpeechModel::kEnglish,
+      base::FilePath(FILE_PATH_LITERAL("/brave/speech/models")));
+  Install({"en-US"}, ResponseType::DENY_ALL);
+  EXPECT_EQ(0, show_count());
+}
+
+// `install()` refuses these, so a prompt would be for nothing.
 TEST_F(BraveOnDeviceSpeechInstallPromptUnitTest, NoPromptForWhatIsRefused) {
   EXPECT_FALSE(Install({}));
   EXPECT_EQ(0, show_count());
-  EXPECT_FALSE(Install({"en-US", "fr-FR"}));
+  EXPECT_FALSE(Install({"en-US", "th-TH"}));
+  EXPECT_EQ(0, show_count());
+
+  // en-US is downloadable, but es-US is unavailable while
+  // `kBraveOnDeviceSpeechMultilingual` is off.
+  base::test::ScopedFeatureList multilingual_off;
+  multilingual_off.InitAndDisableFeature(
+      local_ai::kBraveOnDeviceSpeechMultilingual);
+  EXPECT_FALSE(Install({"en-US", "es-US"}));
   EXPECT_EQ(0, show_count());
 }
 
@@ -186,15 +267,15 @@ TEST_F(BraveOnDeviceSpeechInstallPromptUnitTest,
     EXPECT_FALSE(Install({"en-US"}));
     EXPECT_EQ(0, show_count());
   }
-  EXPECT_FALSE(IsEnabled());
+  EXPECT_FALSE(IsEnabled(OnDeviceSpeechModel::kEnglish));
 }
 
 // They get false with the model turned on and on disk too, where a regular
 // profile gets true.
 TEST_F(BraveOnDeviceSpeechInstallPromptUnitTest,
        RefusedOutsideRegularProfilesWithTheModel) {
-  local_state()->SetBoolean(local_ai::prefs::kOnDeviceSpeechEnglishModelEnabled,
-                            true);
+  local_ai::EnableOnDeviceSpeechModel(*local_state(),
+                                      local_ai::OnDeviceSpeechModel::kEnglish);
   local_ai::OnDeviceSpeechModelsState::GetInstance()->SetInstallDir(
       local_ai::OnDeviceSpeechModel::kEnglish,
       base::FilePath(FILE_PATH_LITERAL("/brave/speech/models")));
@@ -206,6 +287,46 @@ TEST_F(BraveOnDeviceSpeechInstallPromptUnitTest,
     EXPECT_FALSE(Install({"en-US"}));
     EXPECT_EQ(0, show_count());
   }
+}
+
+// `install()` records the locale of the page's language for the origin, and
+// only that one, although one model serves all of them. "es-MX" gives "es-US",
+// where SODA's own match on the language gives "es-ES".
+TEST_F(BraveOnDeviceSpeechInstallPromptUnitTest, InstallRecordsItsLocale) {
+  InstallModel(OnDeviceSpeechModel::kMultilingual);
+  EXPECT_TRUE(Install({"es-MX"}));
+  EXPECT_EQ(0, show_count());
+  EXPECT_EQ(AvailabilityStatus::kAvailable, Available({"es-US"}));
+  EXPECT_EQ(AvailabilityStatus::kDownloadable, Available({"es-ES"}));
+}
+
+// `available()` answers for the locale of the page's language. "es-MX" gives
+// the "es-US" that `install()` recorded, where SODA's own match on the language
+// gives "es-ES".
+TEST_F(BraveOnDeviceSpeechInstallPromptUnitTest,
+       AvailableAnswersForTheLocaleOfItsTag) {
+  InstallModel(OnDeviceSpeechModel::kMultilingual);
+  ASSERT_TRUE(Install({"es-US"}));
+  EXPECT_EQ(AvailabilityStatus::kAvailable, Available({"es-MX"}));
+}
+
+// `install()` refuses a tag that no locale serves, also with the model of its
+// language on disk. No locale serves "ja-Latn". SODA's own match on the
+// language gives "ja-JP".
+TEST_F(BraveOnDeviceSpeechInstallPromptUnitTest,
+       InstallRefusesATagThatNoLocaleServes) {
+  InstallModel(OnDeviceSpeechModel::kMultilingual);
+  EXPECT_FALSE(Install({"ja-Latn"}));
+}
+
+// `available()` refuses a tag that no locale serves, also with the model of its
+// language on disk. No locale serves "ja-Latn". SODA's own match on the
+// language gives "ja-JP".
+TEST_F(BraveOnDeviceSpeechInstallPromptUnitTest,
+       AvailableRefusesATagThatNoLocaleServes) {
+  InstallModel(OnDeviceSpeechModel::kMultilingual);
+  OpenPage(ResponseType::NONE);
+  EXPECT_EQ(AvailabilityStatus::kUnavailable, Available({"ja-Latn"}));
 }
 
 // A tab closing with the prompt open still answers `install()`, and saves
@@ -221,7 +342,7 @@ TEST_F(BraveOnDeviceSpeechInstallPromptUnitTest, TabClosedWithPromptOpen) {
 
   ASSERT_TRUE(installed.IsReady());
   EXPECT_FALSE(installed.Get());
-  EXPECT_FALSE(IsEnabled());
+  EXPECT_FALSE(IsEnabled(OnDeviceSpeechModel::kEnglish));
   EXPECT_TRUE(AsksAgain());
 }
 
@@ -237,7 +358,24 @@ TEST_F(BraveOnDeviceSpeechInstallPromptUnitTest, TwoInstallsShareOnePrompt) {
   ASSERT_TRUE(first.Wait());
   ASSERT_TRUE(second.Wait());
   EXPECT_EQ(1, show_count());
-  EXPECT_TRUE(IsEnabled());
+  EXPECT_TRUE(IsEnabled(OnDeviceSpeechModel::kEnglish));
+}
+
+// An English `install()` joins the open prompt of an `install()` for the
+// multilingual model. Allowing the prompt keeps the multilingual model, which
+// also serves English.
+TEST_F(BraveOnDeviceSpeechInstallPromptUnitTest,
+       JoinedEnglishInstallKeepsTheMultilingualModel) {
+  OpenPage(ResponseType::ACCEPT_ALL);
+  base::test::TestFuture<bool> multilingual;
+  base::test::TestFuture<bool> english;
+  StartInstall({"de-DE"}, multilingual.GetCallback());
+  StartInstall({"en-US"}, english.GetCallback());
+
+  ASSERT_TRUE(multilingual.Wait());
+  ASSERT_TRUE(english.Wait());
+  EXPECT_EQ(1, show_count());
+  EXPECT_TRUE(IsEnabled(OnDeviceSpeechModel::kMultilingual));
 }
 
 }  // namespace speech

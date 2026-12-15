@@ -20,7 +20,7 @@
 <translation id="8541922081612557424">Om Brave</translation>
 <translation id="987734326276404793">Få varsler om prissporing med Brave på telefonen</translation>
 <translation id="1203500561924088507">Installasjonen er fullført. Start nettleseren på nytt før du tar i bruk <ph name="BUNDLE_NAME"/>.</translation>
-<translation id="1213674046343558619">En <ph name="IMPORTANT_UPDATE"/> venter. For å holde surfingen din trygg oppdateres Brave neste gang du er inaktiv i <ph name="IDLE_DURATION"/>.</translation>
+<translation id="1208896746806402915">Nytt ikon, samme snarvei: Klikk for å stille spørsmål mens du surfer, med Søk i sidepanelet.</translation>
 <translation id="1232234696885483911">Når du åpner bildesøk, sendes sidetittel, nettadresse og innhold, inkludert PDF-filer, automatisk til tjeneren. <ph name="LEARN_MORE"/></translation>
 <translation id="1934377710648094656">Når du er logget på, kan du bruke passord med mer fra Brave-kontoen din i Brave. Gå til «Kontoen din i Brave» for å endre dette.</translation>
 <translation id="583633806828413086">Vis Gemini i Brave på Mac-menylinjen</translation>
@@ -30,6 +30,7 @@
 <translation id="3256289531845594061">Når du logger på Brave-tjenester som Gmail eller YouTube med <ph name="USER_EMAIL"/>, kan du automatisk logge på Brave med den samme kontoen</translation>
 <translation id="8508169558526580571">Skaff deg Brave på telefonen</translation>
 <translation id="1290883685122687410">Konfigureringsfeil: <ph name="METAINSTALLER_EXIT_CODE"/>. <ph name="WINDOWS_ERROR"/></translation>
+<translation id="9058840494101020071">Knappen «Søk i Brave» på verktøylinjen har fått nytt ikon. Klikk på den for å stille spørsmål mens du surfer, med Søk i Brave.</translation>
 <translation id="4798342026247191171">Konfigurer den nye Brave-profilen din</translation>
 <translation id="4291722755910963157">Prøv med Gemini i Brave</translation>
 <translation id="878572309106296578">Brave trenger Bluetooth-tilgang for å utforske 
@@ -50,11 +51,13 @@
 <translation id="721261350616678948">Logg på Brave</translation>
 <translation id="1547469039832541117">Avslutter den fremhevede oppgaven.</translation>
 <translation id="51545890371361355">Fest Brave</translation>
+<translation id="1572572333538561328">Åpne AI-modus for Søk på nytt</translation>
 <translation id="6570689355868013775">Sikkerhetsverktøyene i Brave</translation>
 <translation id="1902837727299679178">Brave vil slette Passordlagring-dataene dine. Skriv inn Windows-passordet ditt for å tillate dette.</translation>
 <translation id="1655849915812740665">Få det beste fra Brave med Brave-appen på telefonen</translation>
 <translation id="4449148723378534338">Gjennomgå viktige personvern- og sikkerhetskontroller i Brave</translation>
 <translation id="1640672724030957280">Laster ned …</translation>
+<translation id="1648201623125974721">Nytt ikon, samme snarvei: Klikk for å stille spørsmål mens du surfer, med Kontekstuelle oppgaver.</translation>
 <translation id="1665602916345474427">Logget på som <ph name="USER_NAME"/>, <ph name="USER_EMAIL"/>, medlem. Åpne kontomenyen</translation>
 <translation id="509363484780540563">Du kan bruke Brave hver gang du klikker på linker i meldinger, dokumenter og andre apper. Den festes også til oppgavelinjen.</translation>
 <translation id="1709772298389099340">Gir overordnet rettighet til <ph name="BROWSER_NAME"/>.</translation>
@@ -72,10 +75,13 @@
 <translation id="1838374766361614909">Fjern søket</translation>
 <translation id="3541642064306182066">For å slette nettlesingsdata kun på denne enheten og beholde dem i Brave-kontoen, <ph name="BEGIN_LINK"/>logg av Brave<ph name="END_LINK"/>.</translation>
 <translation id="5679816001365584346">Last ned Brave på telefonen for å åpne eller opprette nye fanegrupper uansett hvor du er.</translation>
+<translation id="1858576284142106424">Lukk AI-modus for Søk</translation>
 <translation id="4559627161887338743">Du kan administrere de påloggede Brave-kontoene dine. Brave-kontoene dine brukes i Brave-nettleseren, Play-butikken, Gmail med mer. Hvis du vil legge til en konto for noen andre, for eksempel et familiemedlem, legger du til en ny person på <ph name="DEVICE_TYPE"/> i stedet. <ph name="LINK_BEGIN"/>Finn ut mer<ph name="LINK_END"/></translation>
 <translation id="1862852878885210965">Søk med bildesøk</translation>
 <translation id="2963742289915075304"><ph name="EXISTING_USER"/> er allerede logget på. For å holde surfingen din atskilt, logg på Brave i din egen profil som <ph name="USER_EMAIL_ADDRESS"/>. Du får også bokmerkene dine med mer fra <ph name="DEVICE"/>.</translation>
+<translation id="1880495786739455486">Du kan åpne Søk i sidepanelet igjen for å stille spørsmål mens du surfer</translation>
 <translation id="1880677175115548835">Merk tekst</translation>
+<translation id="188102464690227119">Knappen «Søk i sidepanelet» på verktøylinjen har fått nytt ikon. Klikk på den for å stille spørsmål mens du surfer, med Søk i sidepanelet.</translation>
 <translation id="4528406859989804913">Du logger deg på med en administrert konto og gir tilhørende administratorer kontroll over Brave-profilen din. Brave-dataene dine, slik som apper, bokmerker, loggen, passord og andre innstillinger knyttes permanent til <ph name="USER_NAME"/>. Du kan slette disse dataene via oversikten for Brave-kontoer, men du kan ikke knytte disse dataene til en annen konto. Du kan velge om du vil opprette en ny profil for å holde de eksisterende Brave-dataene atskilte. <ph name="LEARN_MORE"/></translation>
 <translation id="2207454583030080759">Brave sparer batteri ved å begrense bakgrunnsaktivitet og visuelle effekter, for eksempel jevn rulling og bildefrekvensen til videoer. <ph name="BEGIN_LINK"/>Finn ut mer om strømsparing<ph name="END_LINK"/></translation>
 <translation id="8643267611122541711">Brave-oppdateringstjeneste</translation>
@@ -111,7 +117,9 @@
 <translation id="8841019650931243995">Brave Origin – nettverkspålogging – <ph name="PAGE_TITLE"/></translation>
 <translation id="2190166659037789668">Feil ved oppdateringssjekk: <ph name="UPDATE_CHECK_ERROR"/>.</translation>
 <translation id="2058539073923004395">Fjern kontoen fra Brave</translation>
+<translation id="2176281696309337819">Lukk Søk i Brave</translation>
 <translation id="4022045673362955204">Bruk Brave-appen for å ta med deg de beste shoppingverktøyene uansett hvor du er</translation>
+<translation id="2762169539198217373">Isoler Brave fra andre apper</translation>
 <translation id="5550942974310218641">Hold deg tryggere på farten med Safe Browsing med økt beskyttelse for iOS.</translation>
 <translation id="6677253423995557759">Farlig nettsted. Brave har fjernet varsler.</translation>
 <translation id="2236949375853147973">Min aktivitet</translation>
@@ -122,6 +130,7 @@
 <translation id="8984404842684436004">{NUM_TABS,plural, =1{Brave anbefaler at du setter fanen som gjør nettleseren treg, på pause}other{Brave anbefaler at du setter fanene som gjør nettleseren treg, på pause}}</translation>
 <translation id="2307973900865360088">Behold i dokken</translation>
 <translation id="7810992039564280750">Kontrollerer nettadresser opp mot en liste i Brave over utrygge nettsteder. Hvis nettsteder prøver å stjele passordet ditt, eller når du laster ned skadelige filer, kan Brave også sende nettadresser, inkludert deler av sideinnholdet, til Safe Browsing.</translation>
+<translation id="2350411688004301551">Bytt til Gemini Enterprise</translation>
 <translation id="2356070529366658676">Spør</translation>
 <translation id="2359808026110333948">Fortsett</translation>
 <translation id="6485997157403727556">Utvidelsen «<ph name="EXTENSION_NAME"/>» vil at du skal logge på Brave</translation>
@@ -140,6 +149,7 @@
 <translation id="6078442581074612226">I Brave</translation>
 <translation id="2485422356828889247">Avinstaller</translation>
 <translation id="2513154137948333830">Enheten må startes på nytt: <ph name="INSTALL_SUCCESS"/></translation>
+<translation id="251329670120169391">organisasjonen din</translation>
 <translation id="2542968102051442371">Marker tekst med bildesøk</translation>
 <translation id="70183448213529602">Brave prøver å erstatte eksisterende passord. Skriv inn Windows-passordet ditt for å tillate dette.</translation>
 <translation id="7798069806040634998">Brave må ha lagringstilgang for å laste ned filer</translation>
@@ -168,12 +178,14 @@
 <translation id="2799223571221894425">Start på nytt</translation>
 <translation id="5962774139606909656">Din Brave</translation>
 <translation id="2816462166102338036">Søk i denne videoen med Bildesøk</translation>
+<translation id="372311051619420953">Advarsel: Brave kan ikke forhindre utvidelser fra å registrere nettleserloggen din. For å deaktivere denne utvidelsen i isolert modus, fjern merkingen for dette alternativet.</translation>
 <translation id="1992849613617207128">Oppdag produkter med kameraet, spor prisfall og enda mer med Brave på iOS, uansett hvor du er.</translation>
 <translation id="2841525013647267359">Oversett fra</translation>
 <translation id="2846251086934905009">Installasjonsfeil: Installasjonsprogrammet ble ikke fullført. Installasjonen er avbrutt.</translation>
 <translation id="777113543093865885">Fjern fra Brave</translation>
 <translation id="5265419033369521352">Holder deg trygg i Brave og kan brukes til å øke sikkerheten din i andre Brave-apper når du er pålogget</translation>
 <translation id="2885378588091291677">Oppgavebehandling</translation>
+<translation id="2898830646167954300">Bytt tilbake til den ikke-administrerte Gemini-assistenten</translation>
 <translation id="2176825726964012531">Om &amp;Brave</translation>
 <translation id="2915996080311180594">Start på nytt senere</translation>
 <translation id="2481553173340651149">Dataene dine er kryptert med passordfrasen din. Skriv den inn for å bruke og lagre Brave-data i Brave-kontoen din.</translation>
@@ -183,6 +195,7 @@
 <translation id="8208853227947884571">Brave er oppdatert</translation>
 <translation id="5122472867956731189">Hvis nettsteder prøver å stjele passordet ditt, eller når du laster ned skadelige filer, kan Brave også sende nettadresser, inkludert deler av sideinnholdet, til Safe Browsing</translation>
 <translation id="3963199983793987097">For å holde deg tryggere på nettet med innstillingene som forelderen din har valgt, logg på Brave</translation>
+<translation id="2899063771693709315">Beskytter Brave-minnet mot andre apper på datamaskinen.</translation>
 <translation id="3003694935412297923">Alle gjøremål</translation>
 <translation id="7611046016537686219">{count,plural, =1{Brave må bekrefte at det er deg, før enkelte data kan lagres i Brave-kontoen din og brukes på alle enhetene dine. Hvis du logger av nå, slettes disse dataene (1 element).}other{Brave må bekrefte at det er deg, før enkelte data kan lagres i Brave-kontoen din og brukes på alle enhetene dine. Hvis du logger av nå, slettes disse dataene ({count} elementer).}}</translation>
 <translation id="4202995875619419215">Åpne <ph name="URL"/> i en ny fane i Brave.</translation>
@@ -211,6 +224,7 @@
 <translation id="5949068186379578553">For å dele skjermen, tillat skjermopptak for Brave i Systeminnstillinger</translation>
 <translation id="4805806622840861220">Start Brave på nytt</translation>
 <translation id="3161522574479303604">Alle språk</translation>
+<translation id="3183555099201190073">Bruk Søk fra alle faner</translation>
 <translation id="1742948938503172561">Tilpass den nye Brave-profilen din</translation>
 <translation id="2430807206104224491">Du kan fortsette å chatte med AI-modus uten å bytte fane. Logg på Brave for å komme i gang. Du får også passordene dine med mer på alle enhetene dine.</translation>
 <translation id="4805865169608137960">For å fjerne Brave-kontoen din fra Brave, logg av Brave på Innstillinger-siden</translation>
@@ -220,10 +234,10 @@
 <ph name="USER_DATA_DIRECTORY"/></translation>
 <translation id="8414435293910785169">Ta med deg favorittverktøyene dine fra Brave AI på farten med Brave på iOS.</translation>
 <translation id="7474458067542595245">Logg på Brave for å få utvidelsene med mer fra <ph name="DEVICE"/>.</translation>
+<translation id="5580012425135841547">{COUNT,plural, =1{En ny oppdatering for Brave er tilgjengelig og tas i bruk når du starter Brave på nytt. Det isolerte vinduet gjenåpnes ikke.}other{En ny oppdatering for Brave er tilgjengelig og tas i bruk når du starter Brave på nytt. De # isolerte vinduene gjenåpnes ikke.}}</translation>
 <translation id="3286538390144397061">Start på nytt nå</translation>
 <translation id="2339258256897053758">API-nøkler for Brave mangler. Noe funksjonalitet i Brave blir deaktivert.</translation>
 <translation id="8926637909431618259">Fortsett å kjøre bakgrunnsprogrammer når Brave er lukket</translation>
-<translation id="8245661393996028021">Brave oppdateres når du er borte</translation>
 <translation id="518125528057094977">Brave advarer deg før all innlasting av nettsteder via usikre tilkoblinger</translation>
 <translation id="8652321858775514885">Du logges av de fleste nettsteder når du lukker alle Brave-vinduer, men du blir ikke logget av Brave-kontoen din hvis du er logget på Brave. For å la nettsteder huske deg, <ph name="SETTINGS_LINK"/>.</translation>
 <translation id="3352986031709923790">øverst til høyre i søkefeltet: høyre <ph name="RIGHT"/> %, øverst <ph name="TOP"/> %</translation>
@@ -232,7 +246,6 @@
 <translation id="2645435784669275700">ChromeOS</translation>
 <translation id="2297290224191497273">Vil du bytte til den eksisterende Brave-profilen?</translation>
 <translation id="3412460710772753638">I Passordlagring på denne enheten</translation>
-<translation id="172368702860945706">Brave vil oppdatere</translation>
 <translation id="5079573433701109938">Logg på Brave for å få bokmerkene med mer fra <ph name="DEVICE"/>.</translation>
 <translation id="3438772217992559640">Søk på denne fanen med Bildesøk</translation>
 <translation id="2491221873705777076">Utvid Safe Browsing med økt beskyttelse med Brave på telefonen</translation>
@@ -245,15 +258,16 @@
 <translation id="7624624622436403494">QR-kode for å laste ned Brave-nettleseren på mobilenheter</translation>
 <translation id="8478154085901340543">Påminnelse: Braves beste sikkerhetsfunksjoner rett i lommen</translation>
 <translation id="8981774130895723211">For å dele skjermen, tillat skjermopptak for Brave i Systeminnstillinger.</translation>
-<translation id="2981961446160697133">Økt beskyttelse slår av JavaScript-optimalisering for nettsteder som Brave ikke gjenkjenner</translation>
 <translation id="3597003331831379823">Kunne ikke kjøre konfigureringen med overordnede rettigheter. <ph name="METAINSTALLER_ERROR"/></translation>
 <translation id="4167284810587724062">Logg på Brave</translation>
+<translation id="36205707939705218"><ph name="USER_NAME"/>, <ph name="EMAIL"/>. Abonnement.</translation>
 <translation id="3066805437003400520">Denne personens nettlesingsdata slettes fra denne enheten. For å gjenopprette dataene, logg på Brave som <ph name="USER_EMAIL"/>.</translation>
 <translation id="3667616615096815454">Kan ikke installere programmet fordi det er ukjent for tjeneren.</translation>
 <translation id="1128485277465085828">Bruk din <ph name="BEGIN_LINK"/>egen passordfrase<ph name="END_LINK"/> for å kryptere alle Brave-dataene i Brave-kontoen din. Betalingsmåter og adresser fra Google Pay krypteres ikke. Nettleserloggen fra Brave synkroniseres ikke.</translation>
 <translation id="1807774211756215222">Åpne linken i en ny fane i Brave</translation>
 <translation id="387105482057676379">Knytt sammen Brave og andre Brave-tjenester for personlig tilpasning og andre formål</translation>
 <translation id="3729187154190517324">Gjør søket mer omfattende ved å legge til flere faner, filer og verktøy med «Legg til en fane med mer»-knappen.</translation>
+<translation id="3751920144677881410">Med knappen «Søk-sidepanelet» på verktøylinjen kan du åpne Søk-sidepanelet igjen for å stille spørsmål mens du surfer</translation>
 <translation id="3867175562099983425">Administrer Brave-profiler</translation>
 <translation id="308146532933302843">Finn ut hvorfor Brave blokkerer enkelte nedlastinger</translation>
 <translation id="2189149060536531804">Brave gir deg beskjed hvis noe må gjennomgås</translation>
@@ -265,11 +279,13 @@
           **Foreslå spørsmål:** Generer en punktliste med tre til fem tankevekkende spørsmål en bruker kan stille for å forstå skjermbildet bedre. Disse spørsmålene må inneholde minst ett som handler spesifikt om et visuelt objekt, utformingen av det eller plasseringen av det.</translation>
 <translation id="6899774208752247219"><ph name="PAGE_TITLE"/> – Brave Origin</translation>
 <translation id="2715414892112164725">Logg på Brave for å få bokmerkene med mer på alle enhetene.</translation>
+<translation id="6824107100463167457">{COUNT,plural, =1{Administratoren din ber deg om å starte Brave på nytt for å ta i bruk denne oppdateringen. Det isolerte vinduet gjenåpnes ikke.}other{Administratoren din ber deg om å starte Brave på nytt for å ta i bruk denne oppdateringen. De # isolerte vinduene gjenåpnes ikke.}}</translation>
 <translation id="3885770153807205175">Språkvelger</translation>
 <translation id="6315734375101223238">Tilpass og kontroller Brave. Det er noe du må se på – klikk for mer informasjon.</translation>
 <translation id="7130675370997202556">Klikk på navnet ditt for å åpne Brave og starte surfingen.</translation>
 <translation id="3892148308691398805">Kopier teksten</translation>
 <translation id="4920958997042285125"><ph name="EXISTING_USER"/> er allerede logget på denne Brave-profilen. For å holde surfingen din atskilt kan Brave opprette en egen profil til deg.</translation>
+<translation id="3909954316701345612">Nytt ikon, samme snarvei: Klikk for å stille spørsmål mens du surfer, med Søk-panelet.</translation>
 <translation id="3941890832296813527">Installasjonsfeil: Navnet på installasjonsprogrammet er ugyldig eller støttes ikke.</translation>
 <translation id="8090497651549769448">Brave prøver å kopiere passord. Skriv inn Windows-passordet ditt for å tillate dette.</translation>
 <translation id="794644331787250140">Logg på Brave for å få den lagrede informasjonen med mer på alle enhetene.</translation>
@@ -280,7 +296,7 @@
 <translation id="1486377520191913768">Når du skriver i adressefeltet eller søkefeltet, sender Brave det du skriver, til organisasjonens søke-, AI- og agentverktøy for å få forslag.</translation>
 <translation id="1311808042904310985">Om &amp;Brave for testing</translation>
 <translation id="1152920704813762236">Om ChromeOS</translation>
-<translation id="8282895427217902177">Når du besøker nettsteder, sender Brave en obfuskert del av nettadressen til <ph name="BEGIN_LINK"/>Google Safe Browsing<ph name="END_LINK"/> via en personverntjener som skjuler IP-adressen din. Hvis nettsteder gjør noe mistenkelig, sendes også fullstendige nettadresser og deler av sideinnholdet.</translation>
+<translation id="399788104667917863">Fest til verktøyraden</translation>
 <translation id="4016217212818346953">Hold deg trygg med Passordlagring</translation>
 <translation id="3703994572283698466">ChromeOS er basert på <ph name="BEGIN_LINK_CROS_OSS"/>tilleggsprogramvare med åpen kildekode<ph name="END_LINK_CROS_OSS"/>, i likhet med <ph name="BEGIN_LINK_LINUX_OSS"/>Linux-utviklingsmiljøet<ph name="END_LINK_LINUX_OSS"/>.</translation>
 <translation id="4022972681110646219">Oversett skjermen</translation>
@@ -289,11 +305,13 @@
 <translation id="6056473803837713617">Bidra til å gjøre Brave bedre ved å rapportere de <ph name="BEGIN_LINK"/>nåværende innstillingene<ph name="END_LINK"/></translation>
 <translation id="4050175100176540509">Viktige sikkerhetsforbedringer og nye funksjoner er tilgjengelige i den nyeste versjonen.</translation>
 <translation id="4055805654398742145">P&amp;assordlagring</translation>
+<translation id="4062925381179797083">Knappen «Søk-panelet» på verktøylinjen har fått nytt ikon. Klikk på den for å stille spørsmål mens du surfer, med Søk-panelet.</translation>
 <translation id="6217792792122501564">{COUNT,plural, =1{Organisasjonen din lukker Brave-nettleseren automatisk når den ikke har vært i bruk på ett minutt. Nettlesingsdata slettes. Dette kan omfatte loggen, autofyll og nedlastinger.}other{Organisasjonen din lukker Brave-nettleseren automatisk når den ikke har vært i bruk på # minutter. Nettlesingsdata slettes. Dette kan omfatte loggen, autofyll og nedlastinger.}}</translation>
 <translation id="5794951150713244901">Gå til Om Brave-siden</translation>
 <translation id="10925962326134232">Tilpass Brave for å gi nettleseren et nytt utseende</translation>
 <translation id="6596295505984504022">Tilpass Brave</translation>
 <translation id="4148957013307229264">Installerer ...</translation>
+<translation id="5632953719793114085">Oppdater Brave for å holde deg trygg</translation>
 <translation id="5011704081781303429"><ph name="PAGE_TITLE"/> – nettverkspålogging – Brave Origin</translation>
 <translation id="305023898453185745"><ph name="EXISTING_USER"/> er allerede logget på. For å holde surfingen din atskilt, logg på Brave i din egen profil som <ph name="USER_EMAIL_ADDRESS"/>. Du får også leselisten med mer på alle enhetene dine.</translation>
 <translation id="2871190378186459992">Oppdag flotte apper, spill, utvidelser og temaer for Brave.</translation>
@@ -302,9 +320,11 @@
 <translation id="4222932583846282852">Avbryter …</translation>
 <translation id="4224210481850767180">Installasjonen er avbrutt.</translation>
 <translation id="1853997773668795891">Vil du koble Brave-dataene dine til denne kontoen?</translation>
+<translation id="4250620086255466556">Søk-panelet</translation>
 <translation id="4732930052828648898">Advarer deg om farlige nettsteder, også nettsteder som Brave ikke kjenner til fra før, ved å analysere mer data fra nettsteder enn ved standardbeskyttelse. Du kan velge å hoppe over Brave-advarsler.</translation>
 <translation id="2201661640076600072">Logg av Brave</translation>
 <translation id="3262506503470845422">Få hjelp med Brave</translation>
+<translation id="4275788652681621337">Lukk sidepanelet</translation>
 <translation id="4281844954008187215">Vilkår for bruk</translation>
 <translation id="7691786510374174420">Installeringen mislyktes på grunn av en uspesifisert feil. Lukk Brave hvis nettleseren kjører, og prøv på nytt.</translation>
 <translation id="6368144843345980623">Eksporter passord fra Brave</translation>
@@ -336,6 +356,7 @@
 <translation id="4594305310729380060">I Passordlagring på denne enheten</translation>
 <translation id="7776200949522126045">Brave Origin-apper</translation>
 <translation id="4598116752460667024">Søk etter en prosess på listen.</translation>
+<translation id="4602691126289526388">Still spørsmål mens du surfer, med Søk</translation>
 <translation id="4970880042055371251">ChromeOS-versjon</translation>
 <translation id="2182657378556811785">Nå er oppdateringen snart ferdig! Start Brave på nytt for å fullføre oppdateringen.</translation>
 <translation id="6311668361877328515">Gjør nettsteder raskere med V8-motoren i Brave, men gjør Brave litt mindre motstandsdyktig mot angrep</translation>
@@ -355,6 +376,7 @@
 <translation id="844451748565342664">Hvis Gemini i Brave er åpent, forblir sidepanelet åpent når du åpner nye faner</translation>
 <translation id="215320507915280336">Denne funksjonen bruker den samme stavekontrollen som Brave Søk. Tekst du skriver inn i nettleseren, sendes til Brave. Du kan når som helst endre dette i innstillingene.</translation>
 <translation id="2899369907387169108">Bruk Brave uten noen konto</translation>
+<translation id="4839733921943823254">Fest snarveien</translation>
 <translation id="1833893255023048385">Regel om innkommende trafikk for Brave Origin for å tillate mDNS-trafikk.</translation>
 <translation id="711601904575862069">Start på nytt for å oppdatere &amp;Brave</translation>
 <translation id="4918086044614829423">Godta</translation>
@@ -369,6 +391,7 @@
 <translation id="504699503110800016">Åpne overflytsmenyen</translation>
 <translation id="4877750182157975795">Bruk alle Brave-favorittene dine med Brave på <ph name="DEVICE_TYPE"/></translation>
 <translation id="1204184037023366446">Brave trenger tillatelse til å spore hendene dine</translation>
+<translation id="4701039087188216885">Du kan bytte til Gemini-assistenten som opprinnelig er tilknyttet Brave-kontoen din, og som ikke administreres av <ph name="DOMAIN"/>. Svarene blir ikke lenger basert på filer eller tjenester som administreres av <ph name="DOMAIN"/>, og chatloggen din blir ikke overført. Den er kanskje ikke egnet for bruk i jobbsammenheng. Du må starte Brave på nytt for å bytte.</translation>
 <translation id="5406591571925937375">Du har ikke vært her i det siste. Brave har fjernet <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/> og <ph name="PERMISSION_3"/>.</translation>
 <translation id="3576895950897485019">Logg på Brave</translation>
 <translation id="5174969993834422967">Du blokkerer vanligvis varsler. For å la dette nettstedet sende deg varsler, klikk på varselikonet i høyre hjørne av adressefeltet.</translation>
@@ -377,9 +400,11 @@
 <translation id="758175943316138760">Fortsett der du slapp med Brave på iOS.</translation>
 <translation id="6234515504547364178">Vil du logge av Brave?</translation>
 <translation id="5234764350956374838">Lukk</translation>
+<translation id="6447244728789517423">Du kan åpne Søk i Brave igjen for å stille spørsmål mens du surfer</translation>
+<translation id="5251599664870628153">Knappen «Søk-sidepanelet» på verktøylinjen har fått nytt ikon. Klikk på den for å stille spørsmål mens du surfer, med Søk-sidepanelet.</translation>
+<translation id="5254294706894496832">Du kan feste Søk-panelet for å stille spørsmål mens du surfer</translation>
 <translation id="7690383309583926074">Skaff deg Brave-appen for å lagre passord uansett hvor du er</translation>
 <translation id="8586264863973514035">For å bruke endringene dine må du starte Brave på nytt</translation>
-<translation id="8127050479140582768">For å sende denne fanen til en annen enhet, logg på Brave på begge enhetene</translation>
 <translation id="5286907366254680517">Registrert</translation>
 <translation id="7264453786974905915">Skaff deg Brave-appen</translation>
 <translation id="7230006500876504868">Søk med Brave</translation>
@@ -411,6 +436,7 @@
 <translation id="5524890928877629608">øverst til venstre i søkefeltet: venstre<ph name="LEFT"/> %, øverst <ph name="TOP"/> %</translation>
 <translation id="232381795826373334">Åpne PDF-filer i Brave</translation>
 <translation id="5536164441519929134">Spør<ph name="LINE_BREAK"/>om denne fanen</translation>
+<translation id="1560453867484809413">Søk i Brave er festet til verktøylinjen.</translation>
 <translation id="3940190010522469883">Av sikkerhetsgrunner slår Brave av JavaScript-optimalisering når du besøker et nettsted for første gang.
 
 Hvis denne siden ikke fungerer som forventet, kan du prøve å tillate optimalisering.</translation>
@@ -418,15 +444,19 @@ Hvis denne siden ikke fungerer som forventet, kan du prøve å tillate optimalis
 <translation id="2938507901464407819"><ph name="EXISTING_USER"/> er allerede logget på. For å holde surfingen din atskilt, logg på Brave i din egen profil som <ph name="USER_EMAIL_ADDRESS"/>. Du får også den lagrede informasjonen din med mer fra <ph name="DEVICE"/>.</translation>
 <translation id="5579324208890605088">Oppstartsfeil: Kjør installasjonsprogrammet som vanlig bruker, ikke som administrator.</translation>
 <translation id="3588973534877826647">Bruk Brave som standard, og fest den</translation>
+<translation id="3206111743734217439">{COUNT,plural, =1{Administratoren din krever at du starter Brave på nytt for å ta i bruk en oppdatering. Det isolerte vinduet gjenåpnes ikke.}other{Administratoren din krever at du starter Brave på nytt for å ta i bruk en oppdatering. De # isolerte vinduene gjenåpnes ikke.}}</translation>
 <translation id="5596627076506792578">Flere alternativer</translation>
 <translation id="5605834417512968703">Velg hva som helst for å søke med bildesøk, eller trykk på Esc for å avslutte bildesøk</translation>
+<translation id="1358293207214046774">En <ph name="IMPORTANT_UPDATE"/> er klar. Du kan starte på nytt nå eller angi at Brave skal oppdateres neste gang skjermen er på og ikke i bruk i <ph name="IDLE_DURATION"/>.</translation>
 <translation id="5618818588972826921">Velg tekst eller bilder for å søke med bildesøk, eller trykk på Esc for å avslutte bildesøk</translation>
 <translation id="1026406809507858026">{0,plural, =0{En Brave-oppdatering er tilgjengelig}=1{En Brave-oppdatering er tilgjengelig}other{En Brave-oppdatering har vært tilgjengelig i # dager}}</translation>
 <translation id="1023472437588692618">Slett alltid nettstedsdata fra enheten når du lukker Brave</translation>
 <translation id="5646769069113654257">Start Brave på nytt nå</translation>
+<translation id="5136537496897792028">For å få fremtidige Brave-oppdateringer må du ha Windows 10 versjon 1809 eller nyere. Denne datamaskinen bruker en eldre versjon av Windows 10.</translation>
 <translation id="3117204675033805491">Brave LLC</translation>
 <translation id="2335583906071111058">Vis Brave på dette språket</translation>
 <translation id="569897634095159764">Kan ikke koble til internett. Proxy-tjeneren krever autentisering.</translation>
+<translation id="5762954990778294910">Med knappen «Søk-panelet» på verktøylinjen kan du åpne søkepanelet igjen for å stille spørsmål mens du surfer</translation>
 <translation id="1834213228893578875">Brave frigjør minne fra inaktive faner. Dette gir aktive faner og andre apper flere datamaskinressurser og holder Brave rask. De inaktive fanene dine blir automatisk aktive igjen når du går tilbake til dem. <ph name="BEGIN_LINK"/>Finn ut mer om minnesparing<ph name="END_LINK"/></translation>
 <translation id="899523323751802352">Hvis du har glemt passordfrasen eller vil endre denne innstillingen, kan du <ph name="SETTINGS_LINK"/> Brave-dataene i kontoen din</translation>
 <translation id="82926023981336111">Tilpass og kontroller Brave. Angi Brave som standard.</translation>
@@ -435,23 +465,26 @@ Hvis denne siden ikke fungerer som forventet, kan du prøve å tillate optimalis
 <translation id="95980832839683236">Gjør nettsteder raskere med V8-motoren i Brave, men gjør Brave litt mindre motstandsdyktig mot angrep. Denne innstillingen er slått av.</translation>
 <translation id="1224606669200461217">Oppdater Brave for å bruke og lagre Brave-data i Brave-kontoen din.</translation>
 <translation id="5824893331272123205">Kunne ikke laste inn dette panelet – prøv på nytt</translation>
+<translation id="696904231778323756">Åpne Søk i Brave</translation>
+<translation id="5840880340010374616">Lukk Søk-panelet</translation>
 <translation id="4467664627714200493">Velkommen til Brave Origin</translation>
-<translation id="4026807082142463673">Slår på flere funksjoner for å gi Brave den sterkeste beskyttelsen</translation>
+<translation id="5862977913729030139">AI-modus for Søk</translation>
 <translation id="5871205389137001634">Klikk for å avslutte bildesøk</translation>
 <translation id="8054200348483755053">Brave har oppdaget at disse elementene inneholder skadelig programvare:</translation>
 <translation id="3955583201925082436">Brave sjekker regelmessig at nettleseren din har de tryggeste innstillingene. Vi gir deg beskjed hvis det er noe du må se nærmere på.</translation>
 <translation id="5895138241574237353">Start på nytt</translation>
 <translation id="5095041423280144434">Gemini Enterprise i Brave</translation>
+<translation id="240347841419137708">For å drive funksjoner som svindeloppdagelse kan Brave bruke AI-modeller som kjøres direkte på enheten din. Når dette er av, fungerer kanskje ikke disse funksjonene. <ph name="BEGIN_LINK"/>Finn ut mer om AI på enheten<ph name="END_LINK"/></translation>
 <translation id="5903106910045431592"><ph name="PAGE_TITLE"/> – nettverkspålogging</translation>
 <translation id="5924017743176219022">Kobler til internett …</translation>
 <translation id="5941711191222866238">Minimer</translation>
 <translation id="5768962901674164501">For å få dette bokmerket med mer på alle enhetene dine, logg på Brave</translation>
 <translation id="5101892358689285100">Gi Brave et personlig preg</translation>
 <translation id="5960071705175224773">Innstillingene dine er endret av en ukjent app</translation>
-<translation id="5977420883993828287">Festet. Bruk Kontekstuelle oppgaver igjen fra verktøylinjen</translation>
 <translation id="4357808717322635817">{COUNT,plural, =1{Organisasjonen din lukker Brave-nettleseren automatisk når den ikke har vært i bruk på ett minutt.}other{Organisasjonen din lukker Brave-nettleseren automatisk når den ikke har vært i bruk på # minutter.}}</translation>
 <translation id="3598551856834560515">Oppdater Brave for å starte synkroniseringen</translation>
 <translation id="5990360079535151574">Fra «Kontekstuelle oppgaver»-knappen på verktøylinjen kan du åpne Kontekstuelle oppgaver på nytt for å stille spørsmål mens du surfer</translation>
+<translation id="5996342273201332056">Du kan feste Søk-sidepanelet for å stille spørsmål mens du surfer</translation>
 <translation id="6003112304606738118">Laster ned … <ph name="HOURS"/> time(r) igjen</translation>
 <translation id="6009821354356307391">Be om oppfølging</translation>
 <translation id="6040143037577758943">Lukk</translation>
@@ -460,9 +493,12 @@ Hvis denne siden ikke fungerer som forventet, kan du prøve å tillate optimalis
 <translation id="9071554113102421877">&amp;Åpne i Brave</translation>
 <translation id="6069027071882229820">Kopier som bilde</translation>
 <translation id="7861579472672677409"><ph name="EXTENSION_NAME"/> er lagt til i Brave</translation>
+<translation id="3284622809990846330">Med knappen «Søk i Brave» på verktøylinjen kan du åpne Søk i Brave igjen for å stille spørsmål mens du surfer</translation>
+<translation id="6090632163254655665">Åpne Søk-sidepanelet på nytt</translation>
 <translation id="5849446944780602366">Tilpass og kontroller Brave. Oppdatering er tilgjengelig.</translation>
 <translation id="5711722515923392428">På • Brave kan ikke bekrefte hvor denne utvidelsen kommer fra</translation>
 <translation id="6355366566986893068">Kontoen din i Brave</translation>
+<translation id="6114975763361458436">Lukk Søk i sidepanelet</translation>
 <translation id="7433698744896946664">Tillat at utvidelsen viser tilgangsforespørsler på Brave-verktøylinjen</translation>
 <translation id="4168372721886011198"><ph name="FILE_NAME"/> er farlig, så Brave har blokkert den.</translation>
 <translation id="991182453936521413">Brave lukkes snart og sletter data</translation>
@@ -471,11 +507,14 @@ Hvis denne siden ikke fungerer som forventet, kan du prøve å tillate optimalis
 <translation id="6165508094623778733">Finn ut mer</translation>
 <translation id="5739368447874065758">Slett Brave-dataene i kontoen din</translation>
 <translation id="6685697979743742605">Denne filen kan være farlig<ph name="LINE_BREAK"/>Brave kan sjekke denne nedlastingen for deg hvis du oppgir passordet. Informasjon om filen blir sendt til Google Safe Browsing, men filinnholdet og passordet blir værende på enheten.</translation>
+<translation id="644418935605751729">Søk i Brave</translation>
 <translation id="6182736845697986886">Installasjonen mislyktes på grunn av en intern feil i oppdateringstjeneren.</translation>
 <translation id="4368341489795135329">Sørg for at du er logget på Brave på <ph name="TARGET_DEVICE_NAME"/>, og prøv å sende på nytt.</translation>
 <translation id="3044046743226566469">Søk og still spørsmål fra hvor som helst, selv om Brave er minimert. Lar Brave kjøre i bakgrunnen.</translation>
+<translation id="6210269448287455102">Åpne Søk i sidepanelet på nytt</translation>
 <translation id="8320964054148936490">Denne datamaskinen har allerede en nyere versjon av Brave. Hvis programvaren ikke fungerer, må du avinstallere Brave og prøve på nytt.</translation>
 <translation id="3574823187131579180">{0,plural, =0{Brave startes på nytt nå}=1{Brave startes på nytt om 1 sekund}other{Brave startes på nytt om # sekunder}}</translation>
+<translation id="3425252093212812635">Brave oppdateres når skjermen ikke er i bruk</translation>
 <translation id="5980269616827212166">Brave må ha lagringstilgang for å kunne laste ned filer</translation>
 <translation id="7651600795135059130">Kontrollerer nettadresser opp mot en liste i Brave over utrygge nettsteder</translation>
 <translation id="5019879183386042809">Gjør Brave til standardnettleser</translation>
@@ -501,7 +540,9 @@ Hvis denne siden ikke fungerer som forventet, kan du prøve å tillate optimalis
 <translation id="5880764554173582719">Brave Origin er en nettleser som kjører nettsider og programmer i lynets hastighet. Den er rask, stabil og enkel å bruke. Surf på nettet på en tryggere måte med Brave Origin, som har innebygd beskyttelse mot skadelig programvare og nettfisking.</translation>
 <translation id="4091049150278654573">For å sikre at du alltid kan bruke og lagre Brave-data i Brave-kontoen din, må du bekrefte at det er deg</translation>
 <translation id="2532326772258858491">Brave kjører raskere, og funksjoner som bruker JavaScript, skal fungere som tilsiktet</translation>
+<translation id="6434631832954028336">Åpne Søk-panelet igjen</translation>
 <translation id="6436260184216827876">Bildesøk er ikke tilgjengelig. Prøv på nytt senere.</translation>
+<translation id="9035655917336817352">Nytt ikon, samme snarvei: Klikk for å stille spørsmål mens du surfer, med Søk i Brave.</translation>
 <translation id="2139300032719313227">Start ChromeOS på nytt</translation>
 <translation id="638302211119176182">Brave forhåndslaster enda flere sider du sannsynligvis kommer til å besøke, slik at de lastes inn raskere når du faktisk besøker dem</translation>
 <translation id="7167975344637731051">Last ned Brave på telefonen for å spore priser og få varsler ved prisfall på et nettsted</translation>
@@ -513,6 +554,7 @@ Hvis denne siden ikke fungerer som forventet, kan du prøve å tillate optimalis
 <translation id="648319183876919572">Safe Browsing med økt beskyttelse gjør mer for å beskytte deg mot farlige nettsteder og nedlastinger</translation>
 <translation id="5590013613412457132">Avinstaller Brave</translation>
 <translation id="7185585387858242335">Snarveier åpnes i Brave</translation>
+<translation id="6534946732446042463">Du kan åpne Søk-sidepanelet igjen for å stille spørsmål mens du surfer</translation>
 <translation id="3617744907966785605">Organisasjonen din lukker Brave når den ikke har vært i bruk på <ph name="TIMEOUT_DURATION"/>. Nettlesingsdataene ble slettet. Dette kan omfatte loggen, autofyll og nedlastinger.</translation>
 <translation id="8646609321956191980">Hver profil har sin egen Brave-informasjon, som bokmerker, logg, passord med mer</translation>
 <translation id="6556755379298048869">Søk med en hurtigtast.</translation>
@@ -540,10 +582,13 @@ Det er mulig at enkelte funksjoner ikke er tilgjengelige. Angi en annen profilka
 <translation id="1505112054322049777">For å få personlig tilpasning og andre funksjoner må du inkludere Brave i Nett- og appaktivitet og tilknyttede Brave-tjenester</translation>
 <translation id="6666624454809779082">Brave er allerede installert for alle brukerne på datamaskinen din.</translation>
 <translation id="5848830584656405219">For å få bokmerkene dine med mer på alle enhetene dine, logg på Brave. Dette bokmerket lagres i Brave-kontoen din når du logger på.</translation>
+<translation id="674891594898436429">Avvis det aktive søket i denne fanen</translation>
 <translation id="4020203987234748583">Gjør nettsteder raskere med V8-motoren i Brave, men gjør Brave litt mindre motstandsdyktig mot angrep. Denne innstillingen er på.</translation>
 <translation id="3848421741245997269">{count,plural, =1{Noen av Brave-dataene dine er ikke lagret i Brave-kontoen din ennå. Prøv å vente i noen minutter før du logger av. Hvis du logger av nå, slettes disse dataene (1 element).}other{Noen av Brave-dataene dine er ikke lagret i Brave-kontoen din ennå. Prøv å vente i noen minutter før du logger av. Hvis du logger av nå, slettes disse dataene ({count} elementer).}}</translation>
 <translation id="3136039682492230890">Brave anbefaler å skanne denne filen ettersom den kan være farlig.</translation>
 <translation id="1547295885616600893">ChromeOS er basert på <ph name="BEGIN_LINK_CROS_OSS"/>tilleggsprogramvare med åpen kildekode<ph name="END_LINK_CROS_OSS"/>.</translation>
+<translation id="6804256634866838775">Avvis det aktive søket</translation>
+<translation id="6818170431027022139"><ph name="USER_NAME_OR_EMAIL"/>. Abonnement.</translation>
 <translation id="6831043979455480757">Oversett</translation>
 <translation id="8211837073776713955">Med Brave får du beskjed hvis passordene dine noensinne utsettes for sikkerhetsbrudd</translation>
 <translation id="684888714667046800">Kan ikke koble til internett. Hvis du bruker en brannmur, må du sørge for at <ph name="PRODUCT_EXE_NAME"/> står på godkjenningslisten.</translation>
@@ -568,6 +613,7 @@ Det er mulig at enkelte funksjoner ikke er tilgjengelige. Angi en annen profilka
             • tilbakestille Brave-snarveier
             <ph name="LINE_BREAKS"/>
             Bokmerker, loggen og lagrede passord vil ikke bli påvirket.</translation>
+<translation id="6930607614725241390">Søk i sidepanelet</translation>
 <translation id="5529781826378237601">Du har nådd Braves grense på <ph name="BOOKMARK_LIMIT"/> bokmerker, så noen av bokmerkene dine er ikke lagret i Brave-kontoen din ennå.
 
 Du kan ikke lagre nye bokmerker i kontoen din før du sletter noen. Hvis du logger av nå, slettes bokmerker som ikke er lagret.</translation>
@@ -576,8 +622,10 @@ Du kan ikke lagre nye bokmerker i kontoen din før du sletter noen. Hvis du logg
 <translation id="6643520655691573653">Skriv inn passordfrasen din for å bruke og lagre Brave-data i kontoen din, <ph name="ACCOUNT_EMAIL"/></translation>
 <translation id="7011190694940573312">Installasjonen mislyktes fordi denne versjonen av operativsystemet ikke støttes.</translation>
 <translation id="7024536598735240744">Feil ved utpakking: <ph name="UNPACK_ERROR"/>.</translation>
+<translation id="7752947075250444128">{COUNT,plural, =1{Avansert beskyttelse krever at du starter Brave på nytt for å ta i bruk en oppdatering. Det isolerte vinduet gjenåpnes ikke.}other{Avansert beskyttelse krever at du starter Brave på nytt for å ta i bruk en oppdatering. De # isolerte vinduene gjenåpnes ikke.}}</translation>
 <translation id="280382502853897110">Gi Brave et personlig preg</translation>
 <translation id="7047386856539490735">Er disse resultatene nyttige?</translation>
+<translation id="7056949952597412593">Med knappen «Søk i sidepanelet» på verktøylinjen kan du åpne Søk i sidepanelet igjen for å stille spørsmål mens du surfer</translation>
 <translation id="1705567146636171298">Oppdater Brave</translation>
 <translation id="5499063270485366718">Hvis et bilde ikke har noen nyttig beskrivelse, prøver Brave å finne en til deg. For å opprette beskrivelser blir bilder sendt til Brave.</translation>
 <translation id="1196733835766994012">Opplev kraften i AI når du bruker Brave-appen på <ph name="DEVICE_TYPE"/></translation>
@@ -591,6 +639,7 @@ Du kan ikke lagre nye bokmerker i kontoen din før du sletter noen. Hvis du logg
 <translation id="5020151688261063547">Spør om hva som helst, akkurat der du er, med Gemini i Brave</translation>
 <translation id="3625983487600668413">Ha Brave i dokken for å få rask tilgang til den når som helst</translation>
 <translation id="5755581833598928580">Bruk Brave hver gang du klikker på linker i meldinger, dokumenter og andre apper</translation>
+<translation id="2503604114553969437">Brave Søk i Brave</translation>
 <translation id="7216228761061470870">Når du bruker bildesøk på datamaskiner, sendes sidetittel, nettadresse og innhold, inkludert PDF-filer, til tjeneren</translation>
 <translation id="5516268345616100622">Oppgavebehandling – Brave</translation>
 <translation id="4366259698872849085">Spør om innhold utenfor Brave, for eksempel andre apper eller filer</translation>
@@ -628,10 +677,14 @@ Brave kan ikke gjenopprette innstillingen dine.</translation>
 <translation id="2619516027171717873">Kan ikke installere den samme Brave-versjonen som kjører. Lukk Brave og prøv på nytt.</translation>
 <translation id="6607863494375614497">Påminnelse: Det beste fra Brave rett i lommen</translation>
 <translation id="5337027666828618338">Nettsteder fungerer sannsynligvis som forventet. Du blir logget av de fleste nettsteder når du lukker alle Brave-vinduer, unntatt Brave-kontoen din hvis du er logget på Brave.</translation>
+<translation id="7527373353833064142">Du kan åpne Søk-panelet igjen for å stille spørsmål mens du surfer</translation>
 <translation id="3186363903915641692">{0,plural, =1{Brave startes på nytt om 1 minutt}other{Brave startes på nytt om # minutter}}</translation>
 <translation id="552342471964912391">Du kan beskytte dataene dine ved å la Brave fjerne tillatelser fra nettsteder du ikke har besøkt nylig.</translation>
+<translation id="8534284064495617696">Åpne Søk i Brave igjen</translation>
 <translation id="3826701455067637694">Start Brave automatisk for å begynne å surfe med en gang.</translation>
 <translation id="7583399374488819119"><ph name="COMPANY_NAME"/>-installasjonsprogram</translation>
+<translation id="7583487342282700781">Nytt ikon, samme snarvei: Klikk for å stille spørsmål mens du surfer, med Søk-sidepanelet.</translation>
+<translation id="7603292664535326725">Fullført. Nå kan du enkelt stille spørsmål mens du surfer, med Søk-sidepanelet</translation>
 <translation id="3293668930608086049">Brave bruker kameraet og mikrofonen din.</translation>
 <translation id="2827121003398607864">Nå er Brave blitt enda bedre</translation>
 <translation id="3071313329776323836">Nå har du flere funksjoner tilgjengelig i Brave</translation>
@@ -664,14 +717,18 @@ Brave kan ikke gjenopprette innstillingen dine.</translation>
 <translation id="5545136190679883344">Hvis du har glemt passordfrasen eller vil endre denne innstillingen, kan du <ph name="BEGIN_LINK"/>slette Brave-dataene i kontoen din<ph name="END_LINK"/></translation>
 <translation id="9044562649276955255">Få rask tilgang til Gemini i Brave når du trenger det</translation>
 <translation id="5687542525349822727">Angi Brave som standard</translation>
+<translation id="789179266956577884">Søk i sidepanelet</translation>
 <translation id="6396151137840491551">Brave oppgraderer usikre tilkoblinger til HTTPS automatisk når det er mulig</translation>
 <translation id="2925193881330501265">Du ble logget på Brave som <ph name="USER_EMAIL_ADDRESS"/>. Du må logge deg på igjen med samme konto.</translation>
 <translation id="3744141798014187630"><ph name="EXISTING_USER"/> er allerede logget på. For å holde surfingen din atskilt, logg på Brave i din egen profil som <ph name="USER_EMAIL_ADDRESS"/>. Du får også bokmerkene dine med mer på alle enhetene dine.</translation>
+<translation id="7947655529129620297">Du kan feste Søk i sidepanelet for å stille spørsmål mens du surfer</translation>
 <translation id="6915252145142862992">Dette er en sekundær installering av Brave. Den kan ikke brukes som standardnettleser.</translation>
 <translation id="7766756101194440006">Få det beste fra Brave med Brave-appen på <ph name="DEVICE_TYPE"/></translation>
 <translation id="8004582292198964060">Nettleser</translation>
+<translation id="8008233848513969696">Lukk Søk-sidepanelet</translation>
 <translation id="8010081455002666927">Oppdag automatisk</translation>
 <translation id="7685904775439037072">Når Brave har fått tilgang, kan nettsteder spørre deg om tilgang.</translation>
+<translation id="8014387184082426885">Fullført. Nå kan du enkelt stille spørsmål mens du surfer, med Søk-panelet</translation>
 <translation id="3230755314472063687">Fest Brave til oppgavelinjen for å få rask tilgang til den når som helst</translation>
 <translation id="80471789339884597">Installasjonen er fullført. Start alle nettlesere på nytt før du tar i bruk <ph name="BUNDLE_NAME"/>.</translation>
 <translation id="8054112667659782652">Vis alltid snarveien til bildesøk</translation>
@@ -687,6 +744,7 @@ Brave kan ikke gjenopprette innstillingen dine.</translation>
 <translation id="4449306641116952869">Gi Brave et personlig preg</translation>
 <translation id="5334309298019785904">ChromeOS kunne ikke synkronisere dataene dine, ettersom synkronisering ikke er tilgjengelig for domenet ditt.</translation>
 <translation id="813913629614996137">Initialiserer …</translation>
+<translation id="7261206269142629538">Du kan feste Søk i Brave for å stille spørsmål mens du surfer</translation>
 <translation id="5775051495647233404">Åpne Gemini i Brave med en hurtigtast.</translation>
 <translation id="1081849497974110565">Tilleggsvilkår for bruk av Brave</translation>
 <translation id="9067428552314418522">Denne filen er farlig, så Brave har blokkert den.</translation>
@@ -713,6 +771,7 @@ Brave kan ikke gjenopprette innstillingen dine.</translation>
 <translation id="2569754604093464025">For å få fremtidige Brave-oppdateringer må du ha Windows 10 eller nyere. Denne datamaskinen bruker Windows 8.</translation>
 <translation id="8362914115861174987">Oversett til</translation>
 <translation id="8367705492654390392">Spør om hva som helst</translation>
+<translation id="8121009781989288430">Copyright © <ph name="YEAR"/> Brave LLC. Med enerett.</translation>
 <translation id="7296197595428914424">For å få passordene dine med mer på alle enhetene dine, logg på Brave. Dette passordet blir lagret i Brave-kontoen din når du logger på.</translation>
 <translation id="9098234372282930719">Deretter må du starte Brave på nytt.</translation>
 <translation id="1327729221471951979">Brave anbefaler at du fjerner den. <ph name="BEGIN_LINK"/>Finn ut mer om utvidelser som støttes<ph name="END_LINK"/></translation>
@@ -722,24 +781,23 @@ Brave kan ikke gjenopprette innstillingen dine.</translation>
 <translation id="8438543370129609977">Når du bruker bildesøk, sendes sidens tittel, nettadresse og innhold, inkludert PDF-filer, til tjeneren. <ph name="LEARN_MORE"/></translation>
 <translation id="2936579431423833666">Finn ut mer om å søke med bildesøk i Brave</translation>
 <translation id="6914496861676471566">Installasjonsarkivet er skadet eller ugyldig. Last ned Brave på nytt.</translation>
-<translation id="4378573854226202617">Brave krever Windows 10 eller nyere.</translation>
 <translation id="6431861494713261006">Valgfritt: Bidra til å gjøre funksjonene og ytelsen til ChromeOS bedre ved å sende diagnostikk og bruksdata automatisk til Brave.</translation>
 <translation id="8691137711639873980">For å bruke og lagre Brave-data i Brave-kontoen din, bekreft at det er deg</translation>
+<translation id="623223661468907392">Start Brave på nytt for å bytte</translation>
 <translation id="3251012123600267109">Viser oppfordringer som ber deg logge på Brave.</translation>
 <translation id="2097604701283463988">Brave er utdatert</translation>
 <translation id="6080203201796279095">Takk for at du har valgt Brave som standardnettleser!</translation>
 <translation id="871233388178581868">Brave kan sjekke passordene dine når du lagrer dem</translation>
 <translation id="8525579356836940628">Installasjonen er stoppet</translation>
 <translation id="909104880763805392">Ta med deg passordene, fanene og mer med Brave-appen på <ph name="DEVICE_TYPE"/></translation>
-<translation id="3667461919057407535">Få en advarsel hvis Brave finner et av passordene dine i et offentlig databrudd</translation>
 <translation id="8555465886620020932">Tjenestefeil: ‏<ph name="SERVICE_ERROR"/>.</translation>
 <translation id="7998982887712810347">Noen Brave-funksjoner og -utvidelser har snarveier. Du kan velge å slå dem på igjen.</translation>
 <translation id="8556420416730706394">Du kan feste bildesøk for enklere tilgang. Klikk på Fest-knappen øverst i sidepanelet.</translation>
 <translation id="856656450041460113">Søk på språklisten</translation>
 <translation id="839677568225616901">Flere organisasjoner administrerer Brave</translation>
-<translation id="8121009781989288430">Copyright © <ph name="YEAR"/> – Brave Software Inc. Med enerett.</translation>
 <translation id="3052349005266761501">Starter Brave ...</translation>
 <translation id="8624541899164515475">Innstillinger (åpnes i en ny fane).</translation>
+<translation id="8647316383949836607">Fullført. Nå kan du enkelt stille spørsmål mens du surfer, med Søk i sidepanelet</translation>
 <translation id="5128665650717824082">Brave for testing kan ikke brukes som standardnettleser.</translation>
 <translation id="3053208669360972929">Søk med Brave fra hvor som helst</translation>
 <translation id="2433912322225810055">Den styrer også hvilken side som vises når du starter Brave eller søker fra multifunksjonsfeltet.</translation>
@@ -760,7 +818,10 @@ Brave kan ikke gjenopprette innstillingen dine.</translation>
 <translation id="7289323009146924152">Legg til en Brave-profil</translation>
 <translation id="2922281028449999368">ChromeOS kunne ikke lagre Brave-data i Brave-kontoen din på grunn av en påloggingsfeil</translation>
 <translation id="1150745254876977823">Organisasjonen din krever at du logger på Brave</translation>
+<translation id="6845099034750798397">Brave krever Windows 10 versjon 1809 eller nyere.</translation>
 <translation id="8285294305439559616">Brave forsøker å vise passord. Skriv inn Windows-passordet ditt for å tillate dette.</translation>
+<translation id="8910309838319708610">Fullført. Nå kan du enkelt stille spørsmål mens du surfer, med AI-modus for Søk</translation>
+<translation id="3439207057732627225">Denne administrerte nettleseren kan bruke en Gemini-assistent som er konfigurert til arbeid for <ph name="DOMAIN"/>. Den kan finne informasjon og gi svar basert på organisasjonens filer og godkjente tjenester. Det anbefales ikke å bruke den med en personlig profil. Chatloggen blir ikke overført. Du må starte Brave på nytt for å bytte.</translation>
 <translation id="4684884244620579559">Brave er ikke lenger standardnettleseren din. Vil du gjøre Brave til standardnettleseren?</translation>
 <translation id="6389268239133412586">Kan ikke oppdatere Brave</translation>
 <translation id="8944232836376404813">Denne handlingen vil:
@@ -794,10 +855,12 @@ Brave kan ikke gjenopprette innstillingen dine.</translation>
 <translation id="5190991181158966940">For å få fremtidige Brave-oppdateringer må du ha Windows 10 eller nyere. Denne datamaskinen bruker Windows 8.1.</translation>
 <translation id="7863882214613921971">Åpne linken i en ny &amp;fane i Brave</translation>
 <translation id="911206726377975832">Vil du slette all nettlesingsdata også?</translation>
+<translation id="9118146721060781133">Knappen «Kontekstuelle oppgaver» på verktøylinjen har fått nytt ikon. Klikk på den for å stille spørsmål mens du surfer, med Kontekstuelle oppgaver.</translation>
 <translation id="9134482777260927479">Leksehjelp</translation>
 <translation id="9148058034647219655">Avslutt</translation>
 <translation id="2792073155252170448">Fortsett der du avsluttet: Brave kan gjenopprette fanene dine hver gang du starter på nytt. For å slå på dette, gå til</translation>
 <translation id="2444257125841652328">Systemadministratoren din har konfigurert Brave til å åpne en annen nettleser når du går til <ph name="TARGET_URL_HOSTNAME"/>.</translation>
+<translation id="6263852462900944892">Fullført. Nå kan du enkelt stille spørsmål mens du surfer, med Søk i Brave</translation>
 <translation id="7902365066753170041">Start på nytt for å oppdatere &amp;Brave</translation>
 <translation id="538146372587193686">Brave Origin (mDNS-Inn)</translation>
 <translation id="296137235951584143">Gi Brave et personlig preg</translation>
@@ -824,10 +887,22 @@ Brave kan ikke gjenopprette innstillingen dine.</translation>
 <translation id="1069969567644851798">Åpne linken i et inkognitovindu i &amp;Brave</translation>
 <translation id="6554952862405000915">Åpne linken i et inkognitovindu i Brave</translation>
 <translation id="8274659559228306809">{COUNT,plural, =0{En ny oppdatering for Brave er tilgjengelig og tas i bruk når du starter Brave på nytt.}=1{En ny oppdatering for Brave er tilgjengelig og tas i bruk når du starter Brave på nytt. Inkognitovinduet ditt blir ikke gjenåpnet.}other{En ny oppdatering for Brave er tilgjengelig og tas i bruk når du starter Brave på nytt. De # inkognitovinduene dine blir ikke gjenåpnet.}}</translation>
+<translation id="6563151024449490316">{COUNT, plural,
+          =1 {En ny oppdatering for Brave er tilgjengelig og blir tatt i bruk så snart du starter på nytt. Det er ett privat vindu eller isolert vindu åpent. Det åpnes ikke igjen etter omstart.}
+          other {En ny oppdatering for Brave er tilgjengelig og blir tatt i bruk så snart du starter på nytt. Det er # private og isolerte vinduer åpne på tvers av profiler. De åpnes ikke igjen etter omstart.}}</translation>
 <translation id="7347727235538318126">Dette lar deg dele innhold fra Brave til dine lokale enheter, for eksempel en TV eller høyttaler.</translation>
 <translation id="3829358914761176693">{COUNT,plural, =0{Administratoren din ber deg om å starte Brave på nytt for å ta i bruk denne oppdateringen}=1{Administratoren din ber deg om å starte Brave på nytt for å ta i bruk denne oppdateringen. Inkognitovinduet ditt blir ikke gjenåpnet.}other{Administratoren din ber deg om å starte Brave på nytt for å ta i bruk denne oppdateringen. De # inkognitovinduene dine blir ikke gjenåpnet.}}</translation>
+<translation id="309471904180192023">{COUNT, plural,
+              =1 {Administratoren din ber deg om å starte Brave på nytt for å ta i bruk denne oppdateringen. Det er ett privat vindu eller isolert vindu åpent. Det åpnes ikke igjen etter omstart.}
+              other {Administratoren din ber deg om å starte Brave på nytt for å ta i bruk denne oppdateringen. Det er # private og isolerte vinduer åpne på tvers av profiler. De åpnes ikke igjen etter omstart.}}</translation>
 <translation id="552349673358711446">{COUNT,plural, =0{Administratoren din krever at du starter Brave på nytt for å ta i bruk en oppdatering}=1{Administratoren din krever at du starter Brave på nytt for å ta i bruk en oppdatering. Inkognitovinduet ditt blir ikke gjenåpnet.}other{Administratoren din krever at du starter Brave på nytt for å ta i bruk en oppdatering. De # inkognitovinduene dine blir ikke gjenåpnet.}}</translation>
+<translation id="2001710624712041556">{COUNT, plural,
+              =1 {Administratoren din krever at du starter Brave på nytt for å ta i bruk en oppdatering. Det er ett privat vindu eller isolert vindu åpent. Det åpnes ikke igjen etter omstart.}
+              other {Administratoren din krever at du starter Brave på nytt for å ta i bruk en oppdatering. Det er # private og isolerte vinduer åpne på tvers av profiler. De åpnes ikke igjen etter omstart.}}</translation>
 <translation id="1400696845469684552">{COUNT, plural, =0{Advanced Protection krever at du starter Brave på nytt for å ta i bruk en oppdatering}=1{Advanced Protection krever at du starter Brave på nytt for å ta i bruk en oppdatering. Inkognitovinduet ditt blir ikke gjenåpnet.}other{Advanced Protection krever at du starter Brave på nytt for å ta i bruk en oppdatering. De # inkognitovinduene dine blir ikke gjenåpnet.}}</translation>
+<translation id="497800257448479081">{COUNT, plural,
+              =1 {Avansert beskyttelse krever at du starter Brave på nytt for å ta i bruk en oppdatering. Det er ett privat vindu eller isolert vindu åpent. Det åpnes ikke igjen etter omstart.}
+              other {Avansert beskyttelse krever at du starter Brave på nytt for å ta i bruk en oppdatering. Det er # private og isolerte vinduer åpne på tvers av profiler. De åpnes ikke igjen etter omstart.}}</translation>
 <translation id="5749154344207139683">Hjelp oss med å gjøre den private nettleseren vår bedre ved å svare på et par spørsmål.</translation>
 <translation id="79269250264141507">Når du skriver i adressefeltet eller søkefeltet, sender Brave det du skriver inn, til søkemotoren du har som standard, for å få opp bedre forslag. Dette er deaktivert i Privat modus.</translation>
 <translation id="2589970573128789862">Brave Privat</translation>

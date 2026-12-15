@@ -1,5 +1,5 @@
 diff --git a/chrome/tools/build/win/create_installer_archive.py b/chrome/tools/build/win/create_installer_archive.py
-index d11825421ef5018875aac86d11109cfd68178438..1332c953a727278b6ab507de819e884f0c046221 100755
+index d11825421ef5018875aac86d11109cfd68178438..b5ae173f1686af3fb932ce8cbfa4ee8887c59f96 100755
 --- a/chrome/tools/build/win/create_installer_archive.py
 +++ b/chrome/tools/build/win/create_installer_archive.py
 @@ -961,6 +961,7 @@ def _ParseOptions():
@@ -10,11 +10,12 @@ index d11825421ef5018875aac86d11109cfd68178438..1332c953a727278b6ab507de819e884f
  
      options, _ = parser.parse_args()
      if not options.build_dir:
-@@ -994,6 +995,7 @@ def _ParseOptions():
- 
+@@ -995,6 +996,8 @@ def _ParseOptions():
      return options
  
-+from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
  
++import pathlib, sys; sys.path.append(str(next(p / 'brave/script' for p in pathlib.Path(__file__).resolve().parents if (p / 'brave/script').is_dir())))
++from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
  if '__main__' == __name__:
      options = _ParseOptions()
+     if options.verbose:

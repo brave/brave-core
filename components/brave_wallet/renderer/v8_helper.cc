@@ -6,9 +6,11 @@
 #include "brave/components/brave_wallet/renderer/v8_helper.h"
 
 #include <string_view>
+#include <tuple>
 #include <utility>
 
 #include "brave/components/safe_builtins/renderer/safe_builtins_helpers.h"
+#include "content/public/renderer/render_frame.h"
 #include "gin/converter.h"
 #include "third_party/blink/public/web/web_local_frame.h"
 #include "v8/include/v8-function.h"
@@ -16,6 +18,29 @@
 #include "v8/include/v8-object.h"
 
 namespace brave_wallet {
+
+RenderFrameLifetimeObserver::RenderFrameLifetimeObserver(
+    content::RenderFrame* render_frame)
+    : content::RenderFrameObserver(render_frame),
+      weak_ptr_factory_(render_frame) {}
+
+RenderFrameLifetimeObserver::~RenderFrameLifetimeObserver() = default;
+
+base::WeakPtr<content::RenderFrame> RenderFrameLifetimeObserver::GetWeakPtr() {
+  return weak_ptr_factory_.GetWeakPtr();
+}
+
+void RenderFrameLifetimeObserver::OnDestruct() {
+  weak_ptr_factory_.InvalidateWeakPtrs();
+}
+
+ScopedDisallowPageScript::ScopedDisallowPageScript(v8::Isolate* isolate)
+    : no_script_(
+          isolate,
+          v8::Isolate::DisallowJavascriptExecutionScope::THROW_ON_FAILURE),
+      try_catch_(isolate) {}
+
+ScopedDisallowPageScript::~ScopedDisallowPageScript() = default;
 
 v8::MaybeLocal<v8::Value> GetProperty(v8::Local<v8::Context> context,
                                       v8::Local<v8::Value> object,
@@ -98,6 +123,16 @@ v8::MaybeLocal<v8::Value> ExecuteScript(blink::WebLocalFrame* web_frame,
   return brave::LoadScriptWithSafeBuiltins(web_frame, script);
 }
 
+v8::MaybeLocal<v8::Value> ExecuteScript(
+    const base::WeakPtr<content::RenderFrame>& weak_render_frame,
+    const std::string& script) {
+  if (!weak_render_frame) {
+    return v8::MaybeLocal<v8::Value>();
+  }
+
+  return ExecuteScript(weak_render_frame->GetWebFrame(), script);
+}
+
 void SetProviderNonWritable(v8::Local<v8::Context> context,
                             v8::Local<v8::Object> global,
                             v8::Local<v8::Value> provider_obj,
@@ -106,7 +141,7 @@ void SetProviderNonWritable(v8::Local<v8::Context> context,
   v8::PropertyDescriptor desc(provider_obj, false);
   desc.set_configurable(false);
   desc.set_enumerable(is_enumerable);
-  global->DefineProperty(context, provider_name, desc).Check();
+  std::ignore = global->DefineProperty(context, provider_name, desc);
 }
 
 void SetOwnPropertyWritable(v8::Local<v8::Context> context,
@@ -120,6 +155,23 @@ void SetOwnPropertyWritable(v8::Local<v8::Context> context,
 
   v8::PropertyDescriptor desc(property, writable);
   provider_object->DefineProperty(context, property_name, desc).Check();
+}
+void SealOwnProperty(v8::Local<v8::Context> context,
+                     v8::Local<v8::Object> object,
+                     v8::Local<v8::String> name) {
+  if (!object->HasOwnProperty(context, name).FromMaybe(false)) {
+    return;
+  }
+
+  v8::Local<v8::Value> value;
+  if (!object->Get(context, name).ToLocal(&value)) {
+    return;
+  }
+
+  v8::PropertyDescriptor desc(value, /*writable=*/false);
+  desc.set_enumerable(true);
+  desc.set_configurable(false);
+  object->DefineProperty(context, name, desc).Check();
 }
 
 }  // namespace brave_wallet

@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">የንባብ ዝርዝር</translation>
 <translation id="4590997608186539865">አጫዋች ዝርዝር</translation>
 <translation id="8027460023387054992">ውይይትን የሚጠቀልል</translation>
-<translation id="8730621377337864115">ተከናውኗል</translation>
-<translation id="730042046912793465">ይሄ</translation>
-<translation id="2055363275850890030">የግል መስኮት</translation>
-<translation id="9133213713928851646">ብሬቭ’ ግል መስኮትዎ ምን እንዳደረጉ አያስታውስም። የጎበኟቸው ገፆች በፍለጋ ታሪኮ ላይ አይታዩም እንዲሁም ’ ሲጠናቀቅ ኩኪዎች ይጠፋሉ። የግል መስኮቶች በቀጥታ መስመር ላይ  ሙሉ በሙሉም የማይታወቁ አያደርጎትም።</translation>
-<translation id="5280085559200511517">Brave በግል መስኮት ውስጥ ያደረጉትን አትቋም። እንደገና የጎበኙቸው ጣቢያዎች በታሪኩ አይታዩም። ኩኪዎች, የቅጽ ዳታዎች እና የጣቢያ መረጃዎች መስኮቶችን ሲዘጉ ይባረማሉ። እንዲሁም, ባለስልጣን የኢንተርኔት አቅራቢዎ ወይም አስተዳደር (ከሥራ መሣሪያ ወይም ኔትዎርክ በሚጠቀመው ከሆነ) ይህ እንቅስቃሴ አስተርጓሚዎች ወይም ሰራተኛዎች ይታየዋል።</translation>
-<translation id="2517912602053665378">ለተሻለ ግል የመረጃ ጠባቂነት, በTor ጋር ግል መስኮት ክፈት።</translation>
-<translation id="8759753423332885148">ተጨማሪ ይማሩ</translation>
-<translation id="8611976753572844841">የ Tor ግንኙነት ያለው የግል መስኮት</translation>
-<translation id="1645589858096839236">Brave በግል መስኮት ውስጥ የአሰሳ እንቅስቃሴን አያከማችም። በ Tor ግንኙነት፣ ጣቢያዎች ትክክለኛውን የ IP አድራሻዎን ለማየት እና ለአውታረ መረብ ተመልካቾች የትኞቹን ጣቢያዎች እንደሚጎበኙ ለማየት የበለጠ ከባድ ይሆናል። ሆኖም የግል ደህንነትዎ የሚቀሩት ማንነትን በማይገልፅ ላይ የተመሠረተ ከሆነ፣ በምትኩ የ Tor አሳሹን ይጠቀሙ።</translation>
-<translation id="7919374705736538787">ለብቻዎ ይፈልጉ</translation>
-<translation id="3135655280958284640">ደክደክጎ</translation>
-<translation id="218839872518145456">ከግል ፍለጋዎ ጋር፤ በግል መስኮትዎ ብሬቭ ደክደክጎን ይጠቀማል፡፡ ደክደክጎ የ’ የፍለጋ ታሪክ ስለማይመዘግብ በግሎ መፈለግ ይችላሉ፡፡</translation>
-<translation id="1925197199485958903">ከቶር ጋር የግል መስኮቶች ሲጠቀሙ ደክደክጎ ነባር የመፈለግያ መሳሪያ ነው፡፡ ሌሎች የተወሰኑ ታዋቂ የመፈለጊያ መሳሪያዎች ን ከቶር ጋር መጠቀም ከበድ ይላል፡፡  ገክገክጎ የ’ የፍለጋ ታሪኮን አይመዘግብም፡ ከቶር ጋር  የ’ አይፒዎን እንኳ አያውቅም፡፡</translation>
-<translation id="4371533307685765155">ከደክደክጎ ጋር ይፈልጉ</translation>
-<translation id="548478195417408221">የግል መስኮትን የበለጠ ግላዊ ያድርጉት</translation>
-<translation id="3294503279952534143">ይህ የግል መስኮት የበለጠ ግላዊ ነው</translation>
-<translation id="6126226144537295436">ከ Tor ግንኙነት ጋር</translation>
-<translation id="8541421872680304667">Tor መድረሻዎ ከመድረሱ በፊት የእርስዎን አሰሳ በበርካታ የTor አገልጋዮች ውስጥ በማስተላልፍ የእርሶን የአይፒ አድራሻ ከሚጎበኟቸው ጣቢያዎች ይደብቃል። Tor አሰሳውን ሊያዘገየው ይችላል እንዲሁም አንዳንድ ጣቢያዎች ጭራሽ ላይሰሩ ይችላሉ።</translation>
-<translation id="8897548669448660973">የግል ዊንዶውዎችን መጠቀም Brave በመሣሪያዎ ላይ የሚያደርገውን ብቻ ይለውጣል - የሌላውን ሰው ባህሪ አይለውጠውም። Tor የ IP የአድራሻዎን ከጎበኝዋቸው ጣቢያዎች ይደብቃል እንዲሁም ለ ISP ወይም አሠሪዎ እርስዎ የሚጎበኝዋቸውን ጣቢያዎች ለማየት ትንሽ አስቸጋሪ ያደርገዋል ፣ ግን የማይቻል አያደርግም። ከምናሌው በ Tor ወይም በ [[ key ]] የግል መስኮት ይክፈቱ።</translation>
-<translation id="6975708438781948564">በብሬቭ ውስጥ ስለ ቶር የበለጠ ይወቁ</translation>
-<translation id="4712050378540986986">የቶር ሁኔታ</translation>
-<translation id="1939334281379458295">ቲኦር በተሳካ ሁኔታ ተያይዟል።</translation>
+<translation id="1493864413507930903">የቶር ግንኙነት ተመስርቷል</translation>
 <translation id="8030169304546394654">ግንኙነቱ ተቋርጧል</translation>
 <translation id="2701204441419443612">አሁንም በመገናኘት ላይ...</translation>
 <translation id="8813986611396294203">በቶር አውታረመረብ ውስጥ መጠነኛ መዘግየት አለ</translation>
 <translation id="2795840524629682765">የቶር ግንኙነት አልተሳካም።</translation>
-<translation id="9102894004288640876">ሲገናኝ <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">መገናኘት ላይ ችግር እየገጠሞት ነው? <ph name="BEGIN_LINK"/>ቲኦር ያለው የግል መስኮት ማጥፋት <ph name="END_LINK"/> እና መልሶ ማብራትን በቅንብር ውስጥ ይሞክሩ።</translation>
+<translation id="5156472750652749040">የቶር አገልግሎትን በማስጀመር ላይ <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380"><ph name="BEGIN_LINK"/>የBrave ቅንብሮች<ph name="END_LINK"/> ይክፈቱ፣ የግል መስኮትን በቶር ያሰናክሉ፣ ከዚያ እንደገና ያንቁ።</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>አሁንም ችግር እያጋጠምዎት ነው?<ph name="END_BOLD"/> <ph name="BEGIN_BRIDGES_LINK"/>ድልድዮችን ለመጠቀም ይሞክሩ። <ph name="END_BRIDGES_LINK"/> ወይም <ph name="BEGIN_SUPPORT_LINK"/>ድጋፍ ሰጪ ያነጋግሩ<ph name="END_SUPPORT_LINK"/>።</translation>
-<translation id="8388043004918289671">ድጋፍ ሰጭዎችን ያግኙ።</translation>
+<translation id="408336132633586393">የግል መስኮት</translation>
+<translation id="3536812033901548623">የቶር መስኮት</translation>
+<translation id="4005777494997050678">መረጃ ደብቅ</translation>
+<translation id="6907033119777296762">መረጃ አሳይ</translation>
+<translation id="944340256927461196">በመሣሪያዎ ላይ ምንም እርምጃ አይታወቅም</translation>
+<translation id="2063044449012253966">በግል መስኮቶች ላይ ያገኛቸውን ጣቢያዎች በታሪክዎ ውስጥ አይመጡም። ኩኪዎች፣ ፎርም መረጃ እና የጣቢያ መረጃ አንድ ግል መስኮት ሲገባ እንዲሰርዝ ይሄድናል።</translation>
+<translation id="7395764193745523646">የድር ፊዝብለት</translation>
+<translation id="8435098045013317895">በግል መስኮቶች ውስጥ እንኳን—የእርስዎ የአሰሳ እንቅስቃሴ አሁንም ለISP፣ ለኔትወርክ ተመልካቾች ወይም ለቀጣሪዎ (የስራ ማሽን/ኔትወርክ እየተጠቀሙ ከሆነ) ሊታይ እንደሚችል ልብ ይበሉ።</translation>
+<translation id="809108739754887762">ደህንነት እና ማንነትን መደበቅ</translation>
+<translation id="2517912602053665378">ለተሻለ ግል የመረጃ ጠባቂነት, በTor ጋር ግል መስኮት ክፈት።</translation>
+<translation id="3084785415910541247">ስለ ቶር መስኮቶች</translation>
+<translation id="3834838357000243521">በቶር ግንኙነት አማካኝነት ድር ጣቢያዎች እውነተኛ የአይፒ አድራሻዎን ለማየት እና የኔትወርክ ተመልካቾች የሚጎበኟቸውን ድር ጣቢያዎች ለማየት ይበልጥ አስቸጋሪ ይሆንባቸዋል።</translation>
+<translation id="198090922595821447">የግል ደህንነትዎ ማንነትዎ በመደበቁ ላይ የሚወሰን ከሆነ የቶር ብራውዘርን ይጠቀሙ።</translation>
 <translation id="4272382368346338917">ተጨማሪ ማጣሪያዎች</translation>
 <translation id="8949292968394988358">ማስጠንቀቂያ፡ ብዙ ማጣሪያዎችን ማብራት አፈጻጸምን ዝቅ ያደርጋል።</translation>
 <translation id="8686201964111147748">አጠቃላይ የታገዱ ማስታወቂያዎችና ዱካ ተከታታዮች ብዛት</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">ይህ አንድ የስህተት ገጽ ነው። እንደተጠፋ ድር ጣቢያ መሪ፥ላንን አይደርስም።</translation>
 <translation id="6367576083705149078">ማንኛውም መለኮት እንዲመዛዝ እንዲውለ ግሃውን ማንጠቀም እንደሚቀፍ፣ በመናት</translation>
 <translation id="6806248680442980382">ለሁሉም ማሻሻል ስላበለጠው እናመሰግናለን። ይህ እንደአማካይ መጠቀሚያ እንዲሆን ብቻ ማህበረ-ሰብ መርሃግብር ጋር አንድነት መረጃ እናሳለፍልን።</translation>
+<translation id="8759753423332885148">ተጨማሪ ይማሩ</translation>
 <translation id="8731661215617360873">አንዱን ምርጫ ይምረጡ</translation>
 <translation id="2805770823691782631">ተጨማሪ ዝርዝሮች</translation>
 <translation id="8447940165862889275">(በአማራጭነት የቀረበ)</translation>
@@ -350,6 +341,7 @@
 <translation id="3552003743293281224">ማጠራቀም</translation>
 <translation id="3866249974567520381">ማብራሪያ</translation>
 <translation id="8605272644314973683">የ Brave ሽልማት ማለት</translation>
+<translation id="8730621377337864115">ተከናውኗል</translation>
 <translation id="298067735430872465">እባክዎ ከማስተዋቅያ ያግኙ</translation>
 <translation id="1418534671788496616">የተቀማጭ ታሪክን ይመልከቱ</translation>
 <translation id="3412655388715513818">ይህን ገፅ አያካቱ</translation>
@@ -909,7 +901,7 @@
 <translation id="1939235910515558387">በጥቂት ደቂቃዎች በBrave ዋሌት መጀመር።</translation>
 <translation id="5844138175312846408">ቀድሞውኑ የገንዘብ መያዣ አለዎት?</translation>
 <translation id="772643556080081594">ተከታታይ ማሰብ በብቻ የሚሆን ዋሌት እፈልጋለሁ።</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave እና የ Brave አርማ የተመደቡ እንደ ''እናንተው የተመለከቱት የማለታ''. እንድከዱበታል.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave እና የBrave አርማ የBrave Software, Inc. የተመዘገቡ የንግድ ምልክቶች ናቸው። ሌሎች የምርት ስሞች እና አርማዎች የየራሳቸው ኩባንያዎች የንግድ ምልክቶች ሊሆኑ ይችላሉ። ሁሉም መብቶች የተጠበቁ ናቸው።</translation>
 <translation id="7501957181231305652">ወይም</translation>
 <translation id="375882617301124395">የ crypto walletዎን ምትኬ ወይም መጠባበቂያ ያስቀምጡ</translation>
 <translation id="5024543173656851695">የማገገሚያ ቃላቶቼ ከጠፋብኝ የእኔን የክሪብቶ ዋሌተን መድረስ እንደማልችል ተረድቻለሁ።</translation>
@@ -952,6 +944,11 @@
 <translation id="4362717653795263052">የመጀመሪያ ደረጃ crypto ሂሳቦችን(መለያዎችን) ወደነበሩበት ይመልሱ</translation>
 <translation id="3038077262567136741">የBrave ዋሌት የክሪፕቶ መለያን ዳግም ለመመለስ የዳግም መመለሻ ሀረግዎን ያስገቡ።</translation>
 <translation id="955918646509748368">የገባው የመልሶ ማግኛ ሐረግ ልክ ያልሆነ ነው።</translation>
+<translation id="7496330898672236908">ይህ የመልሶ ማግኛ ሐረግ ከቦርሳዎ ጋር አይዛመድም። ሐረጉን ያረጋግጡና እንደገና ይሞክሩ።</translation>
+<translation id="3798792138617904098">ከሌላ የመጡ መለያዎች ይወገዱ?</translation>
+<translation id="2960631345291747230">ከሌላ የመጡ መለያዎች በመልሶ ማግኛ ሐረግዎ አልተቀመጡም። ከBrave Wallet ይወገዳሉ፣ እና የግል ቁልፎቻቸውን ካላስቀመጡ በስተቀር ገንዘባቸውን ለዘለቄታው ሊያጡ ይችላሉ።</translation>
+<translation id="8898583604592472741">መለያዎችን ያስወግዱ</translation>
+<translation id="1577629163207045190">ለማረጋገጥ "<ph name="CONFIRMATION_PHRASE"/>" ብለው ይተይቡ።</translation>
 <translation id="8107437138787377150">የመልሶ ማግኛ ሐረግን ከቅንጥብ ሰሌዳ ይለጥፉ</translation>
 <translation id="4811736040444856406">የመልሶ ማግኛ ደረጃ ያሳዩ</translation>
 <translation id="4359319875297001084">ከነባር Brave Crypto wallets ይምጡ?</translation>
@@ -1052,6 +1049,8 @@
 <translation id="42126664696688958">ላክ</translation>
 <translation id="1366855498335432549">ማጠራቀም</translation>
 <translation id="3852653589653889099">መለያ ደብቅ</translation>
+<translation id="7894551779794125350">መለያ አሳይ</translation>
+<translation id="4905092798795191201">አትደብቅ</translation>
 <translation id="790104325876206743">የ አካውንት ማቀናቸል</translation>
 <translation id="8856844353253421399">መጨረሻ የተሻሻለው <ph name="TIME_AGO"/> በፊት</translation>
 <translation id="6322030314101903925">ምንም የሚገኙ ንብረቶች የሉም</translation>
@@ -1089,13 +1088,6 @@
 <translation id="3586931643579894722">ዝርዝር ደብቅ</translation>
 <translation id="7702907602086592255">ጎራ</translation>
 <translation id="3586752056660754651">ፈርም</translation>
-<translation id="4217653732094303705">የህዝብ መሻሻል ቁልፍ</translation>
-<translation id="3484981968509595506">DApp ይፋዊ ምስጠራ ቁልፍዎን እየጠየቀ ነው።</translation>
-<translation id="2300240008330189182"><ph name="URL"/> የዋሌትዎን ይፋዊ ምስጠራዊ ቁልፍ እየጠየቀ ነው። ይህን ቁልፍ ለማቅረብ ፍቃደኛ ከሆኑ፣ ድረገፁ የተመሰጠሩ መልእክቶችን ለእርስዎ መፃፍ ይችላል።</translation>
-<translation id="3340247553212049934">ያቅርቡ</translation>
-<translation id="1619778919922494944">ይህ DApp እርምጃዎን ለማጠናቀቅ ይህንን መልእክት ለማንበብ ይፈልጋል</translation>
-<translation id="714506544401754321">ዲክሪፕት መልእክት</translation>
-<translation id="5039804452771397117">ፍቀድ</translation>
 <translation id="9032898664193335413">ይህ መተግበሪያ የእርስዎ <ph name="TOKEN_SYMBOL"/>እንዲጠቀምበት ይፍቀዱ?</translation>
 <translation id="854606191596163710">ይህን ፈቃድ በመስጠትዎ ይህ መተግበሪያ <ph name="VALUE"/> እንዲያወጣ እና ግብይቶችን በራስ ሰር እንዲያደርግልዎ እየፈቀዱለት ነው።</translation>
 <translation id="8786100550345425552">ፈቃዶችን ያርትዑ</translation>
@@ -1304,6 +1296,12 @@
 <translation id="4642769870132666012">ቀጣይን ወጪ</translation>
 <translation id="6917555475950364314">ያለፈውን ወጪ</translation>
 <translation id="5305367377612487857">እንቆቅልሽ <ph name="QUEUE_LENGTH"/> ወጪዎች</translation>
+<translation id="4710049353908799000">ለሁሉም ፈቃድ ስጥ</translation>
+<translation id="2796975414977418832">ይህ ከታች የተጠቀሰው ወጪ አድራጊ በዚህ ስብስብ ውስጥ ያሉዎትን እያንዳንዱን NFT እንዲያስተላልፍ ያስችለዋል። ይህ በኋላ የሚቀበሏቸውንም NFTዎች ያካትታል።</translation>
+<translation id="1056898198331236512">ማስጠንቀቂያ</translation>
+<translation id="5152736799984934236">ይህ ጣቢያ ሁሉንም NFTዎችዎን እንዲደርስ ይፈቀድለት?</translation>
+<translation id="8574800409133185056"><ph name="ADDRESS"/> በዚህ ዋሌት ውስጥ ያለውን እያንዳንዱን NFT፣ በኋላ የሚቀበሏቸውን ጨምሮ፣ እንዲያስተላልፍ ሊፈቅዱለት ነው።</translation>
+<translation id="6303123556343351243">ቢሆንም ያረጋግጡ</translation>
 <translation id="4378475168089649292">Blockchain</translation>
 <translation id="1904295039023858291">የ Token ደረጃ</translation>
 <translation id="9033453977881595182">የ Token መታወቂያ</translation>
@@ -1742,7 +1740,6 @@
 <translation id="9136462955850040542">NFTs በ Solana (SPL) እና Ethereum (ERC-721) ጋር ተስማሚ ነው።</translation>
 <translation id="137671950541962857">የተሰበሰበ</translation>
 <translation id="8849001918648564819">ተደብቋል</translation>
-<translation id="4905092798795191201">አትደብቅ</translation>
 <translation id="6167809958646114660">በዋሌት ውስጥ አታሳይ</translation>
 <translation id="6948667383954749033">ቆሻሻ ያልሆነ በሚል ምልክት ያድርጉበት</translation>
 <translation id="5810047320613496595">ቆሻሻ</translation>
@@ -1902,6 +1899,19 @@
 <translation id="1591562245178063882">በዚህ ወር</translation>
 <translation id="2781977263564899470">ፊዚካዊ ካርድ ያግኙ</translation>
 <translation id="3388543273143324626">በመደብሮች እና ATMs ይጠቀሙ</translation>
+<translation id="1985213995572254005">ካርድ አረጋግጥ</translation>
+<translation id="2337014485668045971">የካርድ ቁጥሮችን ከማየትዎ ወይም በBrave Rewards ካርድዎ ከመክፈልዎ በፊት Brave እርስዎ መሆንዎን ማረጋገጥ ይኖርበታል። ይህ ወደ 2 ደቂቃ ያህል ይወስዳል።</translation>
+<translation id="2132090614799678284">ካርዱን ለማውጣት ያስፈልጋል</translation>
+<translation id="2354133342061642694">እንደ ማንኛውም ዴቢት ካርድ ተመሳሳይ የማንነት ማረጋገጫ ነው—ስለዚህ ከBrave Rewards ቀሪ ሂሳብዎ መክፈል የሚችሉት እርስዎ ብቻ ነዎት።</translation>
+<translation id="2340304584696196212">የፎቶ መታወቂያ እና ሴልፊ</translation>
+<translation id="7719863206024859058">ጥቂት ዝርዝሮችን ያስገቡ፣ ፓስፖርትዎን ወይም መንጃ ፈቃድዎን ፎቶ ያንሱ እና ሴልፊ ይነሱ።</translation>
+<translation id="7244819353903542664">በአዲስ ትር ውስጥ ይቀጥላል</translation>
+<translation id="3250021779826199434">እዚያ ይጨርሱ፣ ከዚያ Brave ዋሌትን እንደገና ይክፈቱ። የጸደቀ ማረጋገጫ በዚህ ካርድ ላይ የካርድ ቁጥሮችን ይከፍታል።</translation>
+<translation id="2605643000790781969">የእርስዎ ብራውዘር። የእርስዎ ዋሌት። የእርስዎ ገንዘብ።</translation>
+<translation id="1926189282107219647">Brave ዋሌት ካርዶችዎን፣ ክሪፕቶዎን እና ሽልማቶችዎን በአንድ ላይ ያስቀምጣል። የእርስዎ Brave Rewards ካርድ Mastercard ተቀባይነት ባለበት ሁሉ ይሰራል። በራስ የሚጠበቅ ዋሌት Ethereum፣ EVM ሰንሰለቶችን፣ Solana፣ Filecoin፣ Bitcoin እና ሌሎችንም ይደግፋል።</translation>
+<translation id="983684149370309991">በአዲስ መለያ ይጀምሩ</translation>
+<translation id="4607493634052853691">Brave ዋሌትን በደቂቃዎች ውስጥ ያዋቅሩ።</translation>
+<translation id="7030074826345647106">ከማንኛውም ዋሌት የመልሶ ማግኛ ሐረግ ያስገቡ።</translation>
 <translation id="3155170474926428993">ቶር ማስጀመርያ</translation>
 <translation id="3745016858329272300">አጠቃላይ መረጃ</translation>
 <translation id="4045404575593562245">በ ቶር ቁጥጥር ያሉ ክስተቶች</translation>
@@ -2240,13 +2250,12 @@
 <translation id="3934503473603661122">ሰላም ፣ እኔ ሊዮ ነኝ። እኔ የ Brave የ AI ረዳት ነኝ። በ Grok 4.7 እገዛ ነኝ የሚሰራው፣ የ xAI ዘመናዊ የማሰብ ሞዴል በ Amazon Bedrock ላይ። Grok 4.7 በ Brave አስተማማኝ የ AWS መሠረተ ልማት በኩል ይቀርባል።<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
 <translation id="8983215701788462580">ሰላም ፣ እኔ ሊዮ ነኝ። እኔ የ Brave የ AI ረዳት ነኝ። በ GPT Luna እገዛ ነኝ የሚሰራው፣ የ OpenAI ፈጣንና አነስተኛ ዘገምተኝነት ያለው ሞዴል በ Amazon Bedrock ላይ። GPT Luna በ Brave አስተማማኝ የ AWS መሠረተ ልማት በኩል ይቀርባል።<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
 <translation id="5278969721580944810">ሰላም ፣ እኔ ሊዮ ነኝ። እኔ የ Brave የ AI ረዳት ነኝ። በ GPT 5.6 Terra እገዛ ነኝ የሚሰራው፣ የ OpenAI ሚዛናዊ የምርት ሞዴል በ Amazon Bedrock Mantle ላይ። GPT 5.6 Terra በ Brave አስተማማኝ የ AWS መሠረተ ልማት በኩል ይቀርባል።<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">ሰላም ፣ እኔ ሊዮ ነኝ ። እኔ የአእምሮ ማስተማር ባህሪ የባልደረሰበት ብሬቭ ነኝ ። በMistral ተፈጥሮ ብዙ ችሎታዎችን ለመከናወን እጅግ የተሟላ እና አስተገባባቂ የሆነ Mistral Large ሞዴል ተጠቃሚ ነኝ። Mistral Large በራሳችን ደህንነታዊ መረብ እያለ በBrave ይጠቀማል።<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">ሰላም ፣ እኔ ሊዮ ነኝ ። እኔ የአእምሮ ማስተማር ባህሪ የባልደረሰበት ብሬቭ ነኝ ። በClaude Haiku ታውቆ በአንድ ልማድ እና በጽሁፍ ማስማር ተግባር እንዲሁም እንዲሁም በብቸኝነት እንዲሁም በፍላጎት እኛ ጊዜ እያደርገው አሥክ ነኝ ። <ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
 <translation id="5475035333915581972">ሰላም ፣ እኔ ሊዮ ነኝ። እኔ የ Brave የ AI ረዳት ነኝ። በ Qwen 3.8 Flash Next እገዛ ነኝ የሚሰራው፣ በ Alibaba Cloud የተፈጠረ ሞዴል ሆኖ ለብዙ ጉዳዮች ተፈፃሚ እና ውጤታማ ነው። Qwen 3.8 Flash Next በ Brave በራሳችን አስተማማኝ መሠረተ ልማት በኩል ይስተናገዳል።<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">ሰላም ፣ እኔ ሊዮ ነኝ ። እኔ የAI 助手 በBrave ነኝ ። በDeepseek ታውቆ በብዙ ጉዳዮች ላይ ሥራ የሚያደርግ ባህሪ ሞዴል ነበር አሸንፊ የሆነው Deepseek V3.2 Label ነኝ ። Deepseek V3.2 በብቸኝነት በFbrave ጊዜ <ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">ሰላም፣ እኔ ሊዮ ነኝ። በBrave የተሰራ የAI ረዳት ነኝ። በZ.ai የተፈጠረ፣ ጥሩ አፈጻጸም ያለውና ለብዙ አጠቃቀሞች የሚሆን ሞዴል በሆነው GLM 5.3 የተጎላበትኩ ነኝ። GLM 5.3 በራሳችን ደህንነቱ በተጠበቀ መሠረተ ልማት በBrave ይስተናገዳል።<ph name="LINK_BEFORE"/>ተጨማሪ ይወቁ<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">ሰላም ፣ እኔ ሊዮ ነኝ ። እኔ የአእምሮ ማስተማር ባህሪ የባልደረሰበት ብሬቭ ነኝ ። በClaude Opus ተፈጥሮ ፍቺ ተደርጎ ሚና እና ከጽሁፍ ከመረጃ እንዲሁም የንግግር ጉዳዮችን ማስተናገድ የሚችል ሞዴል ነው። Claude Opus በBrave በራሱ የሥራ መረብ እና ተመልከት ያለው ነው።<ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">ሰላም ፣ እኔ ሊዮ ነኝ ። እኔ የአእምሮ ማስተማር ባህሪ የባልደረሰበት ብሬቭ ነኝ ። በMeta ታውቆ በብዙ ጉዳዮች ላይ ሥራ የሚያደርግ ባህሪ ሞዴል ነበር አሸንፊ የሆነው Llama  3.1 8B Label ነኝ ። Llama በብቸኝነት በፍላጎት እኛ ጊዜ <ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">ሰላም ፣ እኔ ሊዮ ነኝ ። እኔ የአእምሮ ማስተማር ባህሪ የባልደረሰበት ብሬቭ ነኝ ። በDeepSeek ታውቆ በብዙ ጉዳዮች ላይ ሥራ የሚያደርግ ባህሪ ሞዴል ነበር አሸንፊ የሆነው DeepSeek R1 Label ነኝ ። DeepSeek በብቸኝነት በፍላጎት እኛ ጊዜ <ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
-<translation id="3484076625906498634">ሰላም ፣ እኔ ሊዮ ነኝ ። እኔ የBrave አኤ አገዝ ነኝ ። በNVIDIA የተፈጠረ ፣ አፈጻጸም ያለው እና ለብዙ ጉዳዮች ተግባራዊ የሚሆን ሞዴል በሆነው Nemotron Nano 3 30B እሰራለሁ ። Nemotron Nano 3 30B በራሳችን ደህንነታዊ መሠረተ ልማት በኩል Brave-ተስተናጋጅ ነው ።<ph name="LINK_BEFORE"/>ተጨማሪ ይወቁ<ph name="LINK_AFTER"/></translation>
 <translation id="2965634373697869601">ሰላም ፣ እኔ ሊዮ ነኝ ። እኔ የአእምሮ ማስተማር ባህሪ የባልደረሰበት ብሬቭ ነኝ ። በBrave ታውቆ ድረ-ገጾች ለማጠቃለል የተሰራ ባህሪ ሞዴል ነበር አሸንፊ የሆነው Brave Ocelot Label ነኝ ። Brave Ocelot በብቸኝነት በፍላጎት እኛ ጊዜ <ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
 <translation id="963346402440669081">Premium</translation>
 <translation id="5807427080183870259">አካባቢ</translation>
@@ -2386,9 +2395,9 @@
 <translation id="7465032796278724624">በNEAR AI TEE ወይ ተረጋግጠው የግል</translation>
 <translation id="8782867266498869301">ሞዴሉ ስለምልክት ተርጂውን እንዲጠብቅ ተቀይሯል።</translation>
 <translation id="7348809809749151120">ፈጣን • ፍለጋ</translation>
+<translation id="7711013627639951065">ፈጣን • ፍለጋ • እይታ • መሳሪያዎች</translation>
 <translation id="3213834013136637671">ፍለጋ • እይታ</translation>
-<translation id="2793458212460902934">ፈጣን • ፍለጋ • መሳሪያዎች</translation>
-<translation id="5276681919620506371">ፈጣን • ፍለጋ • መሳሪያዎች</translation>
+<translation id="5276681919620506371">ፍለጋ • መሳሪያዎች</translation>
 <translation id="7434375176361995333">ማጠቃለሎች • ፈጣን</translation>
 <translation id="3965507912994218570">Leo ቅንብሮች</translation>
 <translation id="3754337604877048671">Leo AI እንደ አዲስ ያቀርቡት</translation>
@@ -2448,6 +2457,7 @@
 <translation id="6671495933530132209">ምስል ቅዳ</translation>
 <translation id="6864459304226931083">ምስል አውርድ</translation>
 <translation id="6323406350879995440">በትር ክፈት</translation>
+<translation id="7937103756031239024">ሁሉንም ፋይሎች ያውርዱ</translation>
 <translation id="6332876390231524389">አሁን የሚኖር እስትንት</translation>
 <translation id="6397861830483632092">ክፈቱ ያሉ ትሮች...</translation>
 <translation id="802080272588201037">ዕልባቶች...</translation>
@@ -2460,6 +2470,8 @@
 <translation id="6287023598025162715">አዲስ ውይይት</translation>
 <translation id="7230502562132448519">ውይይቶችን ይጣሙ</translation>
 <translation id="821070843380699990">እባክዎን ሌላ ፍለጋ ይሞክሩ</translation>
+<translation id="241415280196701326">የቅርብ ጊዜ የስራ ቦታዎች</translation>
+<translation id="5388053981690151266">በዚህ የስራ ቦታ ውስጥ አዲስ ውይይት</translation>
 <translation id="7097822247923237815">ጊዜያዊ ውይይት</translation>
 <translation id="7481750859362986254">ይህ ውይይት በታሪክዎ ውስጥ አይቀርም ወይም በኩርክሮ ከፈጥመት ወይም ዅቅ በጣሪከ እንዲሁ አይገለምጥም።</translation>
 <translation id="4238305333951712482">የትውልድ ማሻሻያ: <ph name="MEMORY_CONTENT"/></translation>
@@ -2484,7 +2496,9 @@
 <translation id="8266605059880650542">ስለ ገጹ አንዳንድ መረጃ ማስታወሻ እየተቀጠለ</translation>
 <translation id="5103625298494362646">የተለያዩ መሳሪያዎችን የሚደግፉ ሞዴሎች ከሆኑ ብቻ የAgent ሁነኛ ስር ይሰራል። የማይገባው ሞዴሎች ከዚሁ ዝርዝር ይሰወራሉ።</translation>
 <translation id="3397808797783614750">ለእርስዎ በራስዎ በራስዎ የሚፈፀሙ ንግዶችን በራስዎ መቃኘት ለቀደመው መተያየቢያ፣ ለውስጥ መረብ፣ እና ለመስመራዊ ውይይቶች የተከሰተ አደጋ፣ ያልተጋለጡ ወይም ያልተቃወመ ተጽእኖ ሊኖርቦት ይችላል። <ph name="LINK_BEFORE"/>Learn more<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">የLeo AI ማሰስ</translation>
 <translation id="4522025297473237294">የደህንነት ማስጠንቀቂያ</translation>
+<translation id="717245811623757038">የመሳሪያ ፈቃድ ጥያቄ</translation>
 <translation id="6077070599873946984">የBrave አእምሮ ማስተማሪ ለ: <ph name="TOOL_LABEL"/> ፈቃድዎን ይፈልጋል</translation>
 <translation id="908175046303050847">Brave AI በ **<ph name="SITE_ORIGIN"/>** ላይ **<ph name="TOOL_NAME"/>** ማስፈጸም ይፈልጋል</translation>
 <translation id="4163837693685963037">ይከናወነ የነበረው ተግባር ከተፈለገው ጥያቄዎ ጋር ምናልባት ሊልማድ ይችላል፡፡</translation>
@@ -2617,6 +2631,8 @@
 <translation id="2910653812138226931">የአዲስ ትር ገጽ ማስታወቂያዎች Brave ነጻ ሆኖ እንዲቆይ ይረዳሉ። <ph name="SITE_NAME"/> ከተጠቀሙ፣ የBrave ተልእኮን እየደገፉ ነው። በማንኛውም ጊዜ ያሰናክሏቸው። <ph name="LINK_BEGIN"/>ተጨማሪ ይወቁ<ph name="LINK_END"/>።</translation>
 <translation id="5810241219736298115">የአዲስ ትር ገጽ ማስታወቂያዎች Brave ነጻ ሆኖ እንዲቆይ ይረዳሉ። ከተጠቀሙባቸው፣ የBrave ተልእኮን እየደገፉ ነው። <ph name="LINK_BEGIN"/>ተጨማሪ ይወቁ<ph name="LINK_END"/>።</translation>
 <translation id="4784802981241664605">መቚያ</translation>
+<translation id="1368293912421988271">የተደገፈ</translation>
+<translation id="149263073689134304">Brave ገለልተኛ የሆነ፣ ተጠቃሚን ቅድሚያ የሚሰጥ ድር ለመገንባት ያለውን ተልእኮ በተደገፉ ማስታወቂያዎች ይደግፉ። የማስታወቂያ አፈጻጸምን በግል እንለካለን፣ እርስዎን ሳንለይ። <ph name="LINK_BEGIN"/>ተጨማሪ ይወቁ/የመውጫ አማራጮች<ph name="LINK_END"/>።</translation>
 <translation id="5236080651083907980">በBrave Talk ከደብዛዊ የቪዲዮ ጥሪዎች ጋር</translation>
 <translation id="2671474274417808910">ሚዛን-ቀይ ዝርገት</translation>
 <translation id="2100665198270190500">ዉይያት</translation>
@@ -2669,6 +2685,7 @@
 <translation id="1896472873031845605">ዓለም አቀፍ ቅንብሮች</translation>
 <translation id="7205939464631857223">ሁሉንም የታገዱ እቃዎችን ጽዳ</translation>
 <translation id="3440043456924990296">በድርጅት የሚተዳደሩ ቅንብሮች</translation>
+<translation id="5039804452771397117">ፍቀድ</translation>
 <translation id="7053983685419859001">አግድ</translation>
 <translation id="5716230673298034837">ሁሉንም ፍቀድ</translation>
 <translation id="5279600392753459966">ሁሉንም አግድ</translation>
@@ -2944,6 +2961,7 @@ Brave የDNS ጥያቄዎች በእርስዎ VPN ግንኙነት ላይ በሚ�
 <translation id="7858444547014304753">ልክ ያልሆነ የግዥ ID</translation>
 <translation id="2016076837307423164">ማስረጃዎችን ማምጣት አልተሳካም</translation>
 <translation id="3890481923176188801">ግዥ አልተገኘም</translation>
+<translation id="8025164445716957021">Brave ማጠቃለያ</translation>
 <translation id="5713644099811900409">የBrave መለያ</translation>
 <translation id="2906576968270573525">ግባ ወይም የBrave አካውንት ፍጠር</translation>
 <translation id="6972754398087986839">ይጀምሩ</translation>

@@ -12,14 +12,13 @@
 #include <vector>
 
 #include "base/functional/callback.h"
-#include "base/run_loop.h"
-#include "base/test/bind.h"
 #include "base/test/run_until.h"
 #include "base/test/task_environment.h"
 #include "base/test/test_future.h"
-#include "brave/components/brave_vpn/app/v2/agent/test/fake_browser.h"
 #include "brave/components/brave_vpn/app/v2/agent/test/fake_browser_endpoint.h"
+#include "brave/components/brave_vpn/app/v2/agent/test/fake_browser_peer.h"
 #include "brave/components/brave_vpn/app/v2/agent/test/fake_connection_manager.h"
+#include "brave/components/brave_vpn/app/v2/agent/test/vpn_region_test_util.h"
 #include "brave/components/brave_vpn/common/mojom/browser_agent.mojom.h"
 #include "mojo/public/cpp/bindings/receiver.h"
 #include "mojo/public/cpp/bindings/remote.h"
@@ -63,7 +62,7 @@ class BrowserHostImplTest : public testing::Test {
 
   base::test::TaskEnvironment task_environment_;
   FakeConnectionManager connection_manager_;
-  FakeBrowser browser_;
+  FakeBrowserPeer browser_;
   std::unique_ptr<BrowserHostImpl> host_;
   base::test::TestFuture<void> disconnected_;
 };
@@ -88,29 +87,8 @@ TEST_F(BrowserHostImplTest, DroppingEndpointReportsDisconnect) {
   EXPECT_TRUE(disconnected_.Wait());
 }
 
-// Both pipes closing must still report exactly once, since the report is what
-// tears the session down. The handler here deliberately keeps the host alive,
-// so the surviving pipe's handler really does run and find the report consumed.
-TEST_F(BrowserHostImplTest, ReportsDisconnectOnceWhenBothPipesClose) {
-  int report_count = 0;
-  base::RunLoop first_report;
-  CreateHost(base::BindLambdaForTesting([&] {
-    ++report_count;
-    first_report.Quit();
-  }));
-
-  browser_.DropEndpoint();
-  first_report.Run();
-  ASSERT_EQ(1, report_count);
-
-  browser_.DropHost();
-  FlushSequence();
-
-  EXPECT_EQ(1, report_count);
-}
-
 // The registry destroys sessions itself when a connection goes away, and must
-// not get a report back for a host it has already deleted.
+// not get a report back for a session it is deleting.
 TEST_F(BrowserHostImplTest, DestructionDoesNotReportDisconnect) {
   CreateHost();
   browser_.WatchHost();
@@ -139,10 +117,10 @@ TEST_F(BrowserHostImplTest, StopsObservingManagerOnDestruction) {
 TEST_F(BrowserHostImplTest, SendsCurrentStateOnCreation) {
   connection_manager_.UpdateConnectionState(
       mojom::VpnConnectionState::kConnectFailed, "Server unreachable");
-  connection_manager_.UpdateSelectedRegion(mojom::VpnRegion::New("Europe"));
+  connection_manager_.UpdateRegionSelection(MakeTestPickedSelection("Europe"));
   connection_manager_.UpdateAutoReconnectState(true);
   connection_manager_.UpdateSmartProxyRoutingState(true);
-  connection_manager_.UpdateAllowLanTrafficState(true, true);
+  connection_manager_.UpdateAllowLanTrafficState(true);
   connection_manager_.UpdateLastHostname("eu-1.example.com");
 
   CreateHost();
@@ -157,18 +135,16 @@ TEST_F(BrowserHostImplTest, SendsCurrentStateOnCreation) {
   EXPECT_EQ(mojom::VpnConnectionState::kConnectFailed, states[0].state);
   EXPECT_EQ("Server unreachable", states[0].error_message);
 
-  const auto& regions = endpoint.selected_region_updates();
+  const auto& regions = endpoint.region_selection_updates();
   ASSERT_EQ(1u, regions.size());
-  EXPECT_EQ("Europe", regions[0]->name);
+  ASSERT_TRUE(regions[0]->region);
+  EXPECT_EQ("Europe", regions[0]->region->name);
 
   EXPECT_EQ(std::vector<bool>{true}, endpoint.auto_reconnect_state_updates());
   EXPECT_EQ(std::vector<bool>{true},
             endpoint.smart_proxy_routing_state_updates());
-
-  const auto& lan = endpoint.allow_lan_traffic_state_updates();
-  ASSERT_EQ(1u, lan.size());
-  EXPECT_TRUE(lan[0].available);
-  EXPECT_TRUE(lan[0].enabled);
+  EXPECT_EQ(std::vector<bool>{true},
+            endpoint.allow_lan_traffic_state_updates());
 
   EXPECT_EQ(std::vector<std::string>{"eu-1.example.com"},
             endpoint.last_hostname_updates());
@@ -184,10 +160,10 @@ TEST_F(BrowserHostImplTest, RelaysStateChangesToEndpoint) {
       mojom::VpnConnectionState::kConnecting, std::nullopt);
   connection_manager_.UpdateConnectionState(
       mojom::VpnConnectionState::kConnectFailed, "Server unreachable");
-  connection_manager_.UpdateSelectedRegion(mojom::VpnRegion::New("Asia"));
+  connection_manager_.UpdateRegionSelection(MakeTestPickedSelection("Asia"));
   connection_manager_.UpdateAutoReconnectState(true);
   connection_manager_.UpdateSmartProxyRoutingState(true);
-  connection_manager_.UpdateAllowLanTrafficState(true, false);
+  connection_manager_.UpdateAllowLanTrafficState(true);
   connection_manager_.UpdateLastHostname("as-1.example.com");
   ASSERT_TRUE(WaitForHostnameUpdates(2));
 
@@ -201,19 +177,17 @@ TEST_F(BrowserHostImplTest, RelaysStateChangesToEndpoint) {
   EXPECT_EQ(mojom::VpnConnectionState::kConnectFailed, states[2].state);
   EXPECT_EQ("Server unreachable", states[2].error_message);
 
-  const auto& regions = endpoint.selected_region_updates();
+  const auto& regions = endpoint.region_selection_updates();
   ASSERT_EQ(2u, regions.size());
-  EXPECT_EQ("Asia", regions[1]->name);
+  ASSERT_TRUE(regions[1]->region);
+  EXPECT_EQ("Asia", regions[1]->region->name);
 
   EXPECT_EQ((std::vector<bool>{false, true}),
             endpoint.auto_reconnect_state_updates());
   EXPECT_EQ((std::vector<bool>{false, true}),
             endpoint.smart_proxy_routing_state_updates());
-
-  const auto& lan = endpoint.allow_lan_traffic_state_updates();
-  ASSERT_EQ(2u, lan.size());
-  EXPECT_TRUE(lan[1].available);
-  EXPECT_FALSE(lan[1].enabled);
+  EXPECT_EQ((std::vector<bool>{false, true}),
+            endpoint.allow_lan_traffic_state_updates());
 
   ASSERT_EQ(2u, endpoint.last_hostname_updates().size());
   EXPECT_EQ("as-1.example.com", endpoint.last_hostname_updates()[1]);
@@ -225,7 +199,8 @@ TEST_F(BrowserHostImplTest, ForwardsCallsToConnectionManager) {
   browser_.host()->Connect();
   browser_.host()->Disconnect();
   browser_.host()->ResetConnectionState();
-  browser_.host()->SetSelectedRegion(mojom::VpnRegion::New("Europe"));
+  browser_.host()->SelectRegion("Europe");
+  browser_.host()->SelectRegionAutomatically();
   browser_.host()->SetAutoReconnectState(true);
   browser_.host()->SetSmartProxyRoutingState(true);
   // False rather than true: proves the request was recorded, not just that the
@@ -236,8 +211,8 @@ TEST_F(BrowserHostImplTest, ForwardsCallsToConnectionManager) {
   EXPECT_EQ(1, connection_manager_.connect_calls());
   EXPECT_EQ(1, connection_manager_.disconnect_calls());
   EXPECT_EQ(1, connection_manager_.reset_connection_state_calls());
-  ASSERT_TRUE(connection_manager_.last_selected_region());
-  EXPECT_EQ("Europe", connection_manager_.last_selected_region()->name);
+  EXPECT_EQ("Europe", connection_manager_.last_selected_region_name());
+  EXPECT_EQ(1, connection_manager_.select_region_automatically_calls());
   EXPECT_EQ(true, connection_manager_.last_auto_reconnect_request());
   EXPECT_EQ(true, connection_manager_.last_smart_proxy_routing_request());
   EXPECT_EQ(false, connection_manager_.last_allow_lan_traffic_request());
@@ -245,8 +220,8 @@ TEST_F(BrowserHostImplTest, ForwardsCallsToConnectionManager) {
 
 TEST_F(BrowserHostImplTest, ReturnsRegionsFromConnectionManager) {
   std::vector<mojom::VpnRegionPtr> regions;
-  regions.push_back(mojom::VpnRegion::New("Europe"));
-  regions.push_back(mojom::VpnRegion::New("Asia"));
+  regions.push_back(MakeTestRegion("Europe"));
+  regions.push_back(MakeTestRegion("Asia"));
   connection_manager_.set_regions(std::move(regions));
   CreateHost();
 

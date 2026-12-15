@@ -9,7 +9,6 @@
 #include <tuple>
 #include <utility>
 
-#include "base/check.h"
 #include "base/functional/bind.h"
 #include "base/types/pass_key.h"
 #include "brave/components/brave_wallet/renderer/js_polkadot_injected.h"
@@ -60,20 +59,6 @@ v8::Local<v8::Value> ToV8Error(v8::Isolate* isolate, std::string_view message) {
   return v8::Exception::Error(gin::StringToV8(isolate, message));
 }
 
-void SealOwnProperty(v8::Local<v8::Context> context,
-                     v8::Local<v8::Object> object,
-                     v8::Local<v8::String> name) {
-  v8::Local<v8::Value> value;
-  if (!object->Get(context, name).ToLocal(&value)) {
-    return;
-  }
-
-  v8::PropertyDescriptor desc(value, /*writable=*/false);
-  desc.set_enumerable(true);
-  desc.set_configurable(false);
-  object->DefineProperty(context, name, desc).Check();
-}
-
 v8::Local<v8::Promise> RejectedPromise(v8::Isolate* isolate,
                                        std::string_view message) {
   v8::Local<v8::Context> context = isolate->GetCurrentContext();
@@ -106,16 +91,19 @@ const gin::WrapperInfo* JSPolkadotProvider::wrapper_info() const {
 }
 
 // static
-void JSPolkadotProvider::Install(content::RenderFrame* render_frame) {
-  CHECK(render_frame);
-
+void JSPolkadotProvider::Install(
+    base::WeakPtr<content::RenderFrame> weak_render_frame) {
+  // An earlier installer may have removed the frame.
+  if (!weak_render_frame) {
+    return;
+  }
   v8::Isolate* isolate =
-      render_frame->GetWebFrame()->GetAgentGroupScheduler()->Isolate();
+      weak_render_frame->GetWebFrame()->GetAgentGroupScheduler()->Isolate();
 
   v8::HandleScope handle_scope(isolate);
 
   v8::Local<v8::Context> context =
-      render_frame->GetWebFrame()->MainWorldScriptContext();
+      weak_render_frame->GetWebFrame()->MainWorldScriptContext();
   if (context.IsEmpty()) {
     return;
   }
@@ -126,10 +114,15 @@ void JSPolkadotProvider::Install(content::RenderFrame* render_frame) {
   v8::Context::Scope context_scope(context);
   v8::Local<v8::Object> global = context->Global();
 
+  // Page script mustn't run while installing: it could remove the frame. A
+  // property operation that would run it fails instead.
   v8::Local<v8::Value> injected_web3;
-  if (!global->Get(context, gin::StringToV8(isolate, kInjectedWeb3))
-           .ToLocal(&injected_web3)) {
-    return;
+  {
+    ScopedDisallowPageScript no_page_script(isolate);
+    if (!global->Get(context, gin::StringToV8(isolate, kInjectedWeb3))
+             .ToLocal(&injected_web3)) {
+      return;
+    }
   }
 
   // The registry is shared with every other Polkadot wallet, so append
@@ -166,18 +159,28 @@ void JSPolkadotProvider::Install(content::RenderFrame* render_frame) {
         context, gin::StringToV8(isolate, kInjectedWeb3), injected_web3_desc);
   }
 
+  // The provider observes the frame, so it must still exist.
+  if (!weak_render_frame) {
+    return;
+  }
   JSPolkadotProvider* polkadot_provider =
       cppgc::MakeGarbageCollected<JSPolkadotProvider>(
-          isolate->GetCppHeap()->GetAllocationHandle(), render_frame);
+          isolate->GetCppHeap()->GetAllocationHandle(),
+          weak_render_frame.get());
 
   v8::Local<v8::Object> polkadot_provider_object =
       polkadot_provider->GetWrapper(isolate).ToLocalChecked();
 
-  // Set window.injectedWeb3['brave-wallet']. Our own entry is read-only so
-  // that another injecting wallet can't take it over.
-  SetProviderNonWritable(
-      context, injected_web3_object, polkadot_provider_object,
-      gin::StringToV8(isolate, kBraveWallet), /*is_enumerable=*/true);
+  {
+    // The registry can be a page's Proxy, whose trap would run script.
+    ScopedDisallowPageScript no_page_script(isolate);
+
+    // Set window.injectedWeb3['brave-wallet']. Our own entry is read-only so
+    // that another injecting wallet can't take it over.
+    SetProviderNonWritable(
+        context, injected_web3_object, polkadot_provider_object,
+        gin::StringToV8(isolate, kBraveWallet), /*is_enumerable=*/true);
+  }
 
   // Seal our own properties so that a script sharing the page can't swap out
   // `enable`/`connect` to intercept a dApp's permission request.
@@ -374,6 +377,18 @@ void JSPolkadotProvider::OnEnableResponse(
            .IsNothing())) {
     reject(kRequestFailedError);
     return;
+  }
+
+  if (with_extension_info) {
+    for (std::string_view property : {"name", "version"}) {
+      SealOwnProperty(context, injected_object,
+                      gin::StringToV8(isolate, property));
+    }
+  }
+
+  for (std::string_view property : {"signer", "accounts"}) {
+    SealOwnProperty(context, injected_object,
+                    gin::StringToV8(isolate, property));
   }
 
   std::ignore = resolver->Resolve(context, injected_object);

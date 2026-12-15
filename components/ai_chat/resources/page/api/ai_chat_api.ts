@@ -34,6 +34,9 @@ export default function createAIChatApi(
   bookmarksService: Closable<Mojom.BookmarksPageHandlerInterface>,
   historyService: Closable<Mojom.HistoryUIHandlerInterface>,
   metrics: Closable<Mojom.MetricsInterface>,
+  // <if expr="is_desktop">
+  dictationHandler: Closable<Mojom.DictationHandlerInterface>,
+  // </if>
 ) {
   // Hang on to some receiver references as in some cases we're passed
   // the remote from an event on another receiver.
@@ -124,6 +127,19 @@ export default function createAIChatApi(
         },
       }),
 
+      // <if expr="is_desktop">
+      ...endpointsFor(dictationHandler, {
+        getDictationLocales: {
+          response: (result) => result,
+          placeholderData: {
+            locales: [] as string[],
+            selectedLocale: '',
+            canDownloadMoreLocales: false,
+          },
+        },
+      }),
+      // </if>
+
       ...endpointsFor(bookmarksService, {
         getBookmarks: {
           response: (result) => result.bookmarks,
@@ -181,9 +197,15 @@ export default function createAIChatApi(
         Mojom.MetricsInterface,
         VoidMethodKeys<Mojom.MetricsInterface>
       >,
+      // <if expr="is_desktop">
+      dictationHandler: dictationHandler as Pick<
+        Mojom.DictationHandlerInterface,
+        VoidMethodKeys<Mojom.DictationHandlerInterface>
+      >,
+      // </if>
     },
 
-    // Events are subscribable data and offers an easy hook to wrap the subscription
+    // Events are subscribable data and offer an easy hook to wrap the subscription
     events: {
       // Provide a partial implementation of a receiver,
       // and eventsFor will optionally generate events
@@ -194,6 +216,11 @@ export default function createAIChatApi(
           onConversationListChanged: (conversations) => {
             api.getConversations.update(conversations)
           },
+          // Every conversation that isn't idle, read with
+          // useCurrentOnConversationGenerationStateChanged().
+          onConversationGenerationStateChanged(generationStates: {
+            [uuid: string]: Mojom.ConversationGenerationState
+          }) {},
           onStateChanged: (state) => {
             api.state.update(state)
           },
@@ -229,7 +256,7 @@ export default function createAIChatApi(
           // TODO(https://github.com/brave/brave-browser/issues/52540): rename
           // in mojom to `OnConversationEntriesFrameHeightChanged`, etc.
           childHeightChanged(height) {},
-          rateMessage(turnUuid, isLiked) {},
+          rateMessage(turnUuid, isLiked, threadUuid) {},
           dragStart() {},
           // <if expr="is_ios">
           dismissMenus() {},
@@ -239,6 +266,7 @@ export default function createAIChatApi(
           showWorkspaceFileLightbox(filePath: string) {},
           requestNewConversation() {},
           handleResetError() {},
+          openThread(threadUuid) {},
         },
         (observer) => {
           conversationEntriesFrameObserver = observer

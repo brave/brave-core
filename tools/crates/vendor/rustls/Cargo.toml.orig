@@ -1,6 +1,6 @@
 [package]
 name = "rustls"
-version = "0.23.35"
+version = "0.23.48"
 edition = "2021"
 rust-version = "1.71"
 license = "Apache-2.0 OR ISC OR MIT"
@@ -23,7 +23,7 @@ brotli = ["dep:brotli", "dep:brotli-decompressor", "std"]
 custom-provider = []
 fips = ["aws_lc_rs", "aws-lc-rs?/fips", "webpki/aws-lc-rs-fips"]
 logging = ["log"]
-prefer-post-quantum = ["aws_lc_rs"]
+prefer-post-quantum = ["aws_lc_rs"] # This feature no longer has any effect beyond enabling aws_lc_rs
 read_buf = ["rustversion", "std"]
 ring = ["dep:ring", "webpki/ring"]
 std = ["webpki/std", "pki-types/std", "once_cell/std"]
@@ -68,7 +68,7 @@ x509-parser = { workspace = true }
 name = "benchmarks"
 path = "benches/benchmarks.rs"
 harness = false
-required-features = ["ring"]
+required-features = ["aws_lc_rs"]
 
 [[example]]
 name = "test_ca"

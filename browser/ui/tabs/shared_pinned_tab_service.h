@@ -7,9 +7,13 @@
 #define BRAVE_BROWSER_UI_TABS_SHARED_PINNED_TAB_SERVICE_H_
 
 #include <memory>
+#include <optional>
 #include <vector>
 
+#include "base/callback_list.h"
+#include "base/containers/flat_map.h"
 #include "base/memory/raw_ptr.h"
+#include "base/memory/weak_ptr.h"
 #include "base/scoped_observation.h"
 #include "chrome/browser/profiles/profile_observer.h"
 #include "chrome/browser/ui/browser_window/public/browser_collection_observer.h"
@@ -32,6 +36,12 @@ class BrowserCollection;
 // pinned tabs to share a single web contents instance.
 // This service will be created when profile is created, so we don't have to
 // create this explicitly.
+//
+// Indices come in two flavors, named accordingly throughout this class:
+// "raw" indices are positions within one window's TabStripModel; "canonical"
+// indices are positions within |pinned_tab_data_|. The two only differ when
+// that window has an excluded pinned tab (see FindExcludedPinnedIndex());
+// ToCanonicalIndex()/ToRawIndex() convert between them.
 class SharedPinnedTabService : public KeyedService,
                                public BrowserCollectionObserver,
                                public TabStripModelObserver,
@@ -57,7 +67,7 @@ class SharedPinnedTabService : public KeyedService,
 
   // Returns nullptr if it's not dummy contents or the data isn't ready yet.
   const tabs::TabData* GetTabDataForDummyContents(
-      int index,
+      int raw_index,
       content::WebContents* maybe_dummy_contents);
 
   void TabDraggingEnded(BrowserWindowInterface* browser);
@@ -80,10 +90,13 @@ class SharedPinnedTabService : public KeyedService,
       TabStripModel* tab_strip_model,
       const TabStripModelChange& change,
       const TabStripSelectionChange& selection) override;
-  void OnTabPinnedStateChanged(tabs::TabInterface* tab, int index) override;
+  void OnTabPinnedStateChanged(tabs::TabHandle handle) override;
   void OnTabChangedAt(tabs::TabInterface* tab,
                       TabChangeType change_type) override;
-  void OnTabBlockedStateChanged(tabs::TabInterface* tab) override;
+  void OnTabBlockedStateChanged(tabs::TabHandle handle) override;
+  void OnTabAudioChanged(tabs::TabInterface* tab) override;
+  void OnSplitTabChanged(const SplitTabChange& change) override;
+  void OnTabStripModelDestroyed(TabStripModel* tab_strip_model) override;
 
   // ProfileWillBeDestroyed;
   void OnProfileWillBeDestroyed(Profile* profile) override;
@@ -95,21 +108,39 @@ class SharedPinnedTabService : public KeyedService,
                   const TabStripModelChange::Move* move);
   void OnTabRemoved(TabStripModel* tab_strip_model,
                     const TabStripModelChange::Remove* remove);
-  void OnActiveTabChanged(TabStripModel* tab_strip_model);
+
+  // Brings the shared contents of every shared pinned tab
+  // |tab_strip_model|'s window displays into that window, unless it owns them
+  // already. See GetDisplayedCanonicalIndices().
+  void SynchronizeDisplayedPinnedTabs(TabStripModel* tab_strip_model);
+
+  // Upstream reports needs-attention changes only through TabUIHelper, not
+  // through OnTabChangedAt(), so we subscribe to it for every tab.
+  void ObserveTabAttention(tabs::TabInterface* tab);
 
   void OnTabUnpinned(TabStripModel* tab_strip_model,
                      base::WeakPtr<content::WebContents> contents,
-                     int index);
+                     int raw_index);
 
-  void SynchronizeNewPinnedTab(int index);
-  void SynchronizeDeletedPinnedTab(int index);
-  void SynchronizeMovedPinnedTab(int from, int to);
+  void SynchronizeNewPinnedTab(int canonical_index);
+  void SynchronizeDeletedPinnedTab(int canonical_index);
+  void SynchronizeMovedPinnedTab(int canonical_from, int canonical_to);
   void SynchronizeNewBrowser(BrowserWindowInterface* browser);
 
-  void MoveSharedWebContentsToActiveBrowser(int index);
+  // Retries SynchronizeNewBrowser() for a browser whose synchronization was
+  // deferred behind a pending unpin.
+  void SynchronizeDeferredBrowser(
+      base::WeakPtr<BrowserWindowInterface> browser);
+
+  void MoveSharedWebContentsToActiveBrowser(
+      std::vector<base::WeakPtr<content::WebContents>> shared_contentses);
   void MoveSharedWebContentsToBrowser(BrowserWindowInterface* browser,
-                                      int index,
+                                      int canonical_index,
                                       bool is_last_closing_browser = false);
+
+  // Installs the "open in another window" placeholder in every pane |model|'s
+  // window is displaying a dummy contents in.
+  void SynchronizeDummyViews(TabStripModel* model);
 
   void OnSharedPinnedTabPrefChanged();
   void OnSharedPinnedTabEnabled();
@@ -119,6 +150,34 @@ class SharedPinnedTabService : public KeyedService,
       content::WebContents* shared_contents);
 
   bool IsBrowserInTabDragging(BrowserWindowInterface* browser) const;
+
+  // Whether |contents| is |shared_contents| itself or a dummy for it.
+  bool IsTrackedContentsFor(content::WebContents* contents,
+                            content::WebContents* shared_contents) const;
+
+  // Indices into |pinned_tab_data_| of the shared pinned tabs |model|'s window
+  // is currently displaying. A window can display a pinned tab that isn't
+  // TabStripModel::active_index(): the active tab's split siblings are on
+  // screen beside it, and activating the web panel's tab leaves the content
+  // panes showing whichever tabs they already had.
+  std::vector<int> GetDisplayedCanonicalIndices(TabStripModel* model);
+
+  // A window may contain one pinned tab that must never be tracked in
+  // |pinned_tab_data_| (see SharedPinnedTabExclusionMarker), which offsets
+  // every raw pinned-tab index in that window relative to |pinned_tab_data_|.
+  // These three helpers translate between the two index spaces.
+
+  // Raw pinned-tab index of |model|'s excluded tab, or std::nullopt if it has
+  // none. Assume at most one excluded pinned tab in the tab strip model.
+  std::optional<int> FindExcludedPinnedIndex(TabStripModel* model) const;
+
+  // Raw pinned-tab index in |model| (must not be the excluded tab's own
+  // index) -> the corresponding index into |pinned_tab_data_|.
+  int ToCanonicalIndex(TabStripModel* model, int raw_index) const;
+
+  // Index into |pinned_tab_data_| -> the raw pinned-tab index to use in
+  // |model|, accounting for |model|'s own excluded tab (if any).
+  int ToRawIndex(TabStripModel* model, int canonical_index) const;
 
   raw_ptr<Profile> profile_;
 
@@ -134,6 +193,16 @@ class SharedPinnedTabService : public KeyedService,
   std::vector<PinnedTabData> pinned_tab_data_;
 
   raw_ptr<TabStripModel> change_source_model_ = nullptr;
+
+  // Holds exactly the tabs of the observed tab strips.
+  base::flat_map<raw_ptr<tabs::TabInterface>, base::CallbackListSubscription>
+      tab_attention_subscriptions_;
+
+  // Tab strips with an unpin whose OnTabUnpinned() is posted but hasn't run
+  // yet. Until it runs, such a tab strip has fewer pinned tabs than
+  // |pinned_tab_data_|, which must not be mistaken for an out-of-sync browser.
+  // There is one entry per pending unpin, so a model may appear more than once.
+  std::vector<raw_ptr<TabStripModel>> pending_unpin_models_;
 
   bool profile_will_be_destroyed_ = false;
 

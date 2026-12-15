@@ -18,3 +18,12 @@ substitutions:
           ToolbarButton::UpdateIcon();
           return;
         }
+
+  - description: |-
+      Color the not secure icon from the action item's image.
+
+      Done ahead of the icon update so a newly created button has the right
+      icon and color.
+    preempt_function_impl:
+      function_name: PinnedActionToolbarButtonActionViewInterface::ActionItemChangedImpl
+      code: BraveUpdateInsecureIconColor(action_view_, action_item);

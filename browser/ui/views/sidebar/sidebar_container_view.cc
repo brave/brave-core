@@ -104,15 +104,11 @@ class SidebarContainerView::BrowserWindowEventObserver
   const raw_ref<SidebarContainerView> host_;
 };
 
-SidebarContainerView::SidebarContainerView(
-    BrowserWindowInterface* browser,
-    base::RepeatingClosure sidebar_control_view_visibility_changed_callback)
+SidebarContainerView::SidebarContainerView(BrowserWindowInterface* browser)
     : views::AnimationDelegateViews(this),
       browser_(browser),
       browser_window_event_observer_(
-          std::make_unique<BrowserWindowEventObserver>(*this)),
-      sidebar_control_view_visibility_changed_callback_(
-          std::move(sidebar_control_view_visibility_changed_callback)) {
+          std::make_unique<BrowserWindowEventObserver>(*this)) {
   constexpr int kAnimationDurationMS = 150;
   width_animation_.SetSlideDuration(base::Milliseconds(kAnimationDurationMS));
 
@@ -141,13 +137,6 @@ void SidebarContainerView::SetSidebarOnLeft(bool sidebar_on_left) {
 
 bool SidebarContainerView::IsSidebarVisible() const {
   return sidebar_control_view_ && sidebar_control_view_->GetVisible();
-}
-
-void SidebarContainerView::ChildVisibilityChanged(views::View* child) {
-  if (child == sidebar_control_view_ &&
-      sidebar_control_view_visibility_changed_callback_) {
-    sidebar_control_view_visibility_changed_callback_.Run();
-  }
 }
 
 void SidebarContainerView::ShowSidebarOnMouseOver(

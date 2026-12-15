@@ -50,6 +50,7 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Oppure cambia in seguito la tua scelta su <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Scopri di più su Widevine</translation>
+<translation id="3318169548229684688">Scaricare un modello di riconoscimento vocale (<ph name="DOWNLOAD_SIZE"/>) per elaborare il parlato su questo dispositivo</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> ti chiede di</translation>
 <translation id="3218385319396786393">La riproduzione automatica è stata bloccata su questa pagina</translation>
 <translation id="4988333904713528597">Permetti la riproduzione automatica su <ph name="HOST"/></translation>
@@ -90,6 +91,9 @@ Oppure cambia in seguito la tua scelta su <ph name="SETTINGS_EXTENIONS_LINK"/>.<
 <translation id="2638041073279639246">Apri il link in una finestra privata con Tor</translation>
 <translation id="3425600262621021599">Apri il link in una finestra privata Brave con Tor</translation>
 <translation id="474217410105706308">Disattiva audio scheda</translation>
+<translation id="9157697743260533322">Impossibile configurare gli aggiornamenti automatici per tutti gli utenti (errore di avvio del controllo preliminare: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6828860976882136098">Impossibile configurare gli aggiornamenti automatici per tutti gli utenti (errore di esecuzione del controllo preliminare: <ph name="ERROR_NUMBER"/>)</translation>
+<translation id="6361850914223837199">Dettagli dell'errore:</translation>
 <translation id="2804710924397009224">Nascondi l'icona di Ricompense Brave</translation>
 <translation id="5029193871181468990">Nascondi l'icona di Ricompense Brave</translation>
 <translation id="2808103541110899519">Nascondi l’icona del portafoglio di Brave</translation>
@@ -415,6 +419,8 @@ Oppure cambia in seguito la tua scelta su <ph name="SETTINGS_EXTENIONS_LINK"/>.<
 <translation id="3718176486689879621">I contenitori sono schede del browser con codifica a colori che isolano i tuoi dati di navigazione, come cookie, cache e storage del sito, in contesti separati. <ph name="BEGIN_LINK"/>Scopri di più<ph name="END_LINK"/></translation>
 <translation id="3721778624267551248">Abilita contenitori</translation>
 <translation id="4858772568604670131">Usa sempre l'icona mini per i contenitori</translation>
+<translation id="2150010384574112029">Apri le nuove schede in</translation>
+<translation id="6240821072888636753">Chiedi ogni volta</translation>
 <translation id="7773735778926921278">Aggiungi nuovo contenitore</translation>
 <translation id="8900907990448657776">Modifica contenitore</translation>
 <translation id="7900511996284443779">Elimina contenitore</translation>
@@ -610,6 +616,8 @@ Oppure cambia in seguito la tua scelta su <ph name="SETTINGS_EXTENIONS_LINK"/>.<
 <translation id="3540231253392253941">Utilizza i servizi Google per la messaggistica push</translation>
 <translation id="2224032129673914306">Ricerca semantica nella cronologia</translation>
 <translation id="6045998903985162478">Indicizza le pagine che visiti così da ritrovarle facilmente nella cronologia, nelle schede aperte e in Leo.</translation>
+<translation id="3962946446120925966">Riconoscimento vocale sul dispositivo</translation>
+<translation id="6408242130028978631">Scarica un modello di riconoscimento vocale (<ph name="DOWNLOAD_SIZE"/>) in modo che i siti possano elaborare la voce su questo dispositivo. Disattiva questa opzione per rimuovere il modello.</translation>
 <translation id="5813105074916486721">Conservazione della cronologia locale</translation>
 <translation id="5671611745062206644">Per quanto tempo Brave memorizza localmente la tua cronologia di navigazione</translation>
 <translation id="7184510058087008090">1 giorno</translation>
@@ -623,7 +631,7 @@ Oppure cambia in seguito la tua scelta su <ph name="SETTINGS_EXTENIONS_LINK"/>.<
 <translation id="933652931229970927">Invia automaticamente i rapporti di diagnostica</translation>
 <translation id="8868426106596092089">Contribuisci ad aumentare la stabilità di Brave inviando automaticamente i rapporti di diagnostica quando il browser di Brave si arresta in modo anomalo o resta bloccato</translation>
 <translation id="4891600875049212418">Mantieni un profilo confidenziale quando visiti siti sensibili</translation>
-<translation id="1022603984240541480">Mostra la notifica di ottimizzazione delle impostazioni sulla privacy sui siti compatibili</translation>
+<translation id="377654578483958889">Mostra la notifica di ottimizzazione delle impostazioni sulla privacy sui siti compatibili</translation>
 <translation id="3528176629974273019">Consente a Brave di suggerire (e modificare) automaticamente le impostazioni sulla privacy specifiche del sito.</translation>
 <translation id="2740687181110647855">Strumento di regolazione delle impostazioni sulla privacy</translation>
 <translation id="509873765238158442">Blocca Microsoft Recall</translation>
@@ -791,8 +799,6 @@ Oppure cambia in seguito la tua scelta su <ph name="SETTINGS_EXTENIONS_LINK"/>.<
 <translation id="811745063252080651">Risolvi il CAPTCHA per richiedere un bridge.</translation>
 <translation id="6936835573742749135">Non è possibile richiedere un CAPTCHA. Riprova più tardi.</translation>
 <translation id="2653659639078652383">Invia</translation>
-<translation id="1294350054292274934">Risolvi indirizzi .onion solo nelle finestre Tor</translation>
-<translation id="4745128937437681681">I servizi Onion non saranno disponibili al di fuori delle finestre Tor</translation>
 <translation id="6305528566126073902">Usa il componente Widevine per la gestione dei diritti digitali (DRM) per visualizzate video in streaming e altri contenuti protetti all'interno del browser</translation>
 <translation id="1314131187310290315">Estensioni Manifest V2</translation>
 <translation id="2488433650767270565">Le seguenti estensioni Manifest V2 saranno rimosse dal Chrome Web Store ma sono ancora supportate su Brave. Attiva per scaricare e installare o disattiva per disinstallare.</translation>
@@ -814,7 +820,6 @@ Oppure cambia in seguito la tua scelta su <ph name="SETTINGS_EXTENIONS_LINK"/>.<
 <translation id="6942354363301686374">Estensioni (nessun backup)</translation>
 <translation id="702381242110464396">Estensioni (backup del Portafoglio Brave)</translation>
 <translation id="4718664830805652430">Valuta base predefinita</translation>
-<translation id="7992507032049865603">Criptovaluta base predefinita</translation>
 <translation id="3044369626313583722">Mostra il pulsante Portafoglio Brave</translation>
 <translation id="7568430944629653319">Abilita la scoperta di NFT</translation>
 <translation id="970496996377628529">Aggiungi automaticamente gli NFT che possiedi al tuo portafoglio utilizzando le API di terze parti.</translation>
@@ -1019,4 +1024,9 @@ Oppure cambia in seguito la tua scelta su <ph name="SETTINGS_EXTENIONS_LINK"/>.<
 <translation id="6578040791557152233">Carica un'immagine del profilo personalizzata</translation>
 <translation id="9222124079546967592">Rimuovi immagine del profilo personalizzata</translation>
 <translation id="6058660912941570282">Brave non può usare questo file. Scegli un'altra immagine e riprova.</translation>
+<translation id="378611282717571199">Risultati migliori per "<ph name="SEARCH_QUERY"/>"</translation>
+<translation id="4785998536350006000">Ricerca di "<ph name="SEARCH_QUERY"/>" in corso</translation>
+<translation id="4445964943162061557">Questa è una funzionalità sperimentale e non sempre darà il risultato corretto.</translation>
+<translation id="1755255740225670707">risultato migliore</translation>
+<translation id="8445477278091207244">risultati migliori</translation>
 </translationbundle>

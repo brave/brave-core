@@ -1,5 +1,32 @@
 # Releases
 
+## Version 2.12.3
+
+* Keep IPv4 and IPv6 JSON schema alternatives disjoint - #75
+* Select allocation-free serialization with the heapless feature - #76
+* Reject compressed IPv6 addresses with too many groups - #77
+* Reject IPv4 octets with a leading zero - #78
+* Parse IpNet without calling closures through dyn FnMut - #79
+* Fix depecration warnings for `core::usize::MAX`, and `max_value()` and `min_value()`.
+* Gate `IpNet::aggregate()` functions behind `alloc` feature. Issue #63 and PR #72
+
+## Version 2.12.2
+
+* Fixes bug with `IpNet::aggregate()` where if a network containing `u32::MAX-1` or `u128::MAX-1` is provided, then `u32::MAX` and `u128::MAX` respectively are always included in the output. See issue #71.
+
+## Version 2.12.1
+
+* Fixes bug where Ipv4Subnets(0.0.0.0, u32::MAX-1, 0) and Ipv6Subnets(::, u128::MAX-1, 0) incorrectly included u32::MAX and u128::MAX. See issue #70.
+* Fixes some typos in documentation and error messages
+
+## Version 2.12.0
+
+* Backwards compatible schemars 1.* support using version specific features#67
+
+## Version 2.11.0
+
+*  Remove nightly features for no_std #58 
+
 ## Version 2.10.1
 
 * ipnet-2.10.0 Rust crate has executable permission on source files. #59

@@ -22,7 +22,7 @@ Maaaring hindi available ang ilang tampok at hindi mase-save ang mga pagbabago s
 <translation id="8541922081612557424">Tungkol sa Brave</translation>
 <translation id="987734326276404793">Makatanggap ng mga alerto sa pagsubaybay sa presyo gamit ang Brave sa iyong telepono</translation>
 <translation id="1203500561924088507">Salamat sa pag-install. Dapat mong i-restart ang iyong browser bago gamitin ang <ph name="BUNDLE_NAME"/>.</translation>
-<translation id="1213674046343558619">May nakabinbing <ph name="IMPORTANT_UPDATE"/>. Para mapanatiling ligtas ang iyong pag-browse, mag-a-update ang Brave sa susunod na hindi ka aktibo sa loob ng <ph name="IDLE_DURATION"/>.</translation>
+<translation id="1208896746806402915">Bagong icon, parehong shortcut: I-click para magtanong habang nagba-browse ka gamit ang Search sa panel sa gilid.</translation>
 <translation id="1232234696885483911">Kapag binuksan mo ang Paghahanap ng Larawan, awtomatikong ipapadala sa server ang pamagat ng page, URL, at content, kabilang ang mga PDF. <ph name="LEARN_MORE"/></translation>
 <translation id="1934377710648094656">Habang naka-sign in ka, magagamit mo ang iyong mga password at higit pa mula sa Brave sync chain mo sa Brave. Para baguhin ito, pumunta sa “Iyong account sa Brave.”</translation>
 <translation id="583633806828413086">Ipakita ang Gemini sa Brave sa menu bar ng Mac</translation>
@@ -32,6 +32,7 @@ Maaaring hindi available ang ilang tampok at hindi mase-save ang mga pagbabago s
 <translation id="3256289531845594061">Kapag nagsa-sign in sa mga serbisyo ng Brave tulad ng Gmail o YouTube gamit ang <ph name="USER_EMAIL"/>, puwede kang awtomatikong mag-sign in sa Brave gamit ang parehong account</translation>
 <translation id="8508169558526580571">I-download ang Brave sa iyong telepono</translation>
 <translation id="1290883685122687410">Error sa pag-set up: <ph name="METAINSTALLER_EXIT_CODE"/>. <ph name="WINDOWS_ERROR"/></translation>
+<translation id="9058840494101020071">May bagong icon ang button na "Search sa Brave" sa toolbar. I-click ito para magtanong habang nagba-browse ka gamit ang Search sa Brave.</translation>
 <translation id="4798342026247191171">I-set up ang iyong bagong profile sa Brave</translation>
 <translation id="4291722755910963157">Subukan sa Gemini sa Brave</translation>
 <translation id="878572309106296578">Kailangan ng Brave ng access sa Bluetooth para i-explore ang 
@@ -52,11 +53,13 @@ Maaaring hindi available ang ilang tampok at hindi mase-save ang mga pagbabago s
 <translation id="721261350616678948">Mag-sign in sa Brave</translation>
 <translation id="1547469039832541117">Tatapusin ang naka-highlight na gawain.</translation>
 <translation id="51545890371361355">I-pin ang Brave</translation>
+<translation id="1572572333538561328">Buksan ulit ang AI Mode ng Search</translation>
 <translation id="6570689355868013775">Mga tool sa kaligtasan ng Brave</translation>
 <translation id="1902837727299679178">Gustong i-delete ng Brave ang iyong data sa Password Manager. I-type ang iyong password sa Windows para payagan ito.</translation>
 <translation id="1655849915812740665">Sulitin ang Brave gamit ang Brave app sa iyong telepono</translation>
 <translation id="4449148723378534338">Suriin ang mga pangunahing kontrol sa privacy at seguridad sa Brave</translation>
 <translation id="1640672724030957280">Dina-download...</translation>
+<translation id="1648201623125974721">Bagong icon, parehong shortcut: I-click para magtanong habang nagba-browse ka gamit ang Mga Gawaing Batay sa Konteksto.</translation>
 <translation id="1665602916345474427">Naka-sign in bilang <ph name="USER_NAME"/>, <ph name="USER_EMAIL"/>, membership. Buksan ang menu ng account</translation>
 <translation id="509363484780540563">Magagamit mo ang Brave sa tuwing magki-click ka ng mga link sa mga mensahe, dokumento, at iba pang app. Mapi-pin din ito sa iyong taskbar.</translation>
 <translation id="1709772298389099340">Nagbibigay ng mga mas mataas na pribilehiyo para sa <ph name="BROWSER_NAME"/>.</translation>
@@ -74,10 +77,13 @@ Maaaring hindi available ang ilang tampok at hindi mase-save ang mga pagbabago s
 <translation id="1838374766361614909">I-clear ang paghahanap</translation>
 <translation id="3541642064306182066">Para ma-delete ang data mula sa pag-browse sa device lang na ito, habang pinapanatili ito sa iyong Brave sync chain, <ph name="BEGIN_LINK"/>mag-sign out sa Brave<ph name="END_LINK"/>.</translation>
 <translation id="5679816001365584346">I-download ang Brave sa iyong telepono para magbukas o gumawa ng mga bagong grupo ng tab nang on the go.</translation>
+<translation id="1858576284142106424">Isara ang AI Mode ng Search</translation>
 <translation id="4559627161887338743">Puwede mong pamahalaan ang iyong mga naka-sign in na Brave sync chain. Ginagamit ang iyong mga Brave sync chain para sa Brave browser, Play Store, Gmail, at higit pa. Kung gusto mong magdagdag ng account para sa ibang tao, tulad ng miyembro ng pamilya, magdagdag na lang ng bagong tao sa iyong <ph name="DEVICE_TYPE"/>. <ph name="LINK_BEGIN"/>Matuto pa<ph name="LINK_END"/></translation>
 <translation id="1862852878885210965">Maghanap gamit ang Paghahanap ng Larawan</translation>
 <translation id="2963742289915075304">Naka-sign in na si <ph name="EXISTING_USER"/>. Para panatilihing hiwalay ang iyong pag-browse, mag-sign in sa Brave sa sarili mong profile bilang <ph name="USER_EMAIL_ADDRESS"/>. Makukuha mo rin ang iyong mga bookmark at higit pa mula sa <ph name="DEVICE"/>.</translation>
+<translation id="1880495786739455486">Puwede mong buksan ulit ang Search sa panel sa gilid para magtanong habang nagba-browse ka</translation>
 <translation id="1880677175115548835">Piliin ang text</translation>
+<translation id="188102464690227119">May bagong icon ang button na "Search sa panel sa gilid" sa toolbar. I-click ito para magtanong habang nagba-browse ka gamit ang Search sa panel sa gilid.</translation>
 <translation id="4528406859989804913">Nagsa-sign in ka gamit ang isang pinamamahalaang account at nagbibigay sa administrator nito ng kontrol sa iyong profile sa Brave. Permanenteng mauugnay ang iyong data sa Brave, gaya ng iyong apps, mga bookmark, kasaysayan, password, at iba pang mga setting sa <ph name="USER_NAME"/>. Matatanggal mo ang data na ito sa Brave sync chains Dashboard, ngunit hindi mo maiuugnay ang data na ito sa isa pang account. Maaari ka ring gumawa ng bagong profile upang ihiwalay ang iyong umiiral na data sa Brave. <ph name="LEARN_MORE"/></translation>
 <translation id="2207454583030080759">Nakakatipid ng baterya ang Brave sa pamamagitan ng paglimita sa aktibidad sa background at mga visual effect, gaya ng smooth na pag-scroll at mga frame rate ng video. <ph name="BEGIN_LINK"/>Matuto pa tungkol sa Energy Saver<ph name="END_LINK"/></translation>
 <translation id="8643267611122541711">Brave Updater Service</translation>
@@ -113,7 +119,9 @@ Maaaring hindi available ang ilang tampok at hindi mase-save ang mga pagbabago s
 <translation id="8841019650931243995">Brave Origin - Pag-sign in sa Network - <ph name="PAGE_TITLE"/></translation>
 <translation id="2190166659037789668">Error sa pagtingin kung may update: <ph name="UPDATE_CHECK_ERROR"/>.</translation>
 <translation id="2058539073923004395">Alisin ang account sa Brave</translation>
+<translation id="2176281696309337819">Isara ang Search sa Brave</translation>
 <translation id="4022045673362955204">Gamitin ang Brave app para dalhin ang pinakamahuhusay na tool sa pamimili nang on the go</translation>
+<translation id="2762169539198217373">Ihiwalay ang Brave sa iba pang app</translation>
 <translation id="5550942974310218641">Manatiling mas ligtas on the go gamit ang Pinahusay na Ligtas na Pag-browse sa Brave para sa iOS</translation>
 <translation id="6677253423995557759">Mapanganib na site. Inalis ng Brave ang mga notification.</translation>
 <translation id="2236949375853147973">Aking Aktibidad</translation>
@@ -124,6 +132,7 @@ Maaaring hindi available ang ilang tampok at hindi mase-save ang mga pagbabago s
 <translation id="8984404842684436004">{NUM_TABS,plural, =1{Inirerekomenda ng Brave na i-pause ang tab na nagpapabagal sa iyong browser}one{Inirerekomenda ng Brave na i-pause ang mga tab na nagpapabagal sa iyong browser}other{Inirerekomenda ng Brave na i-pause ang mga tab na nagpapabagal sa iyong browser}}</translation>
 <translation id="2307973900865360088">Panatilihin sa Dock</translation>
 <translation id="7810992039564280750">Sinusuri ang mga URL sa pamamagitan ng listahan ng mga hindi ligtas na site na naka-store sa Brave. Kung susubukan ng site na nakawin ang iyong password, o kapag nag-download ka ng mapaminsalang file, posible ring magpadala ang Brave sa Ligtas na Pag-browse ng mga URL, kabilang ang ilang content ng page.</translation>
+<translation id="2350411688004301551">Lumipat sa Gemini Enterprise</translation>
 <translation id="2356070529366658676">Magtanong</translation>
 <translation id="2359808026110333948">Magpatuloy</translation>
 <translation id="6485997157403727556">Gusto ng extension na "<ph name="EXTENSION_NAME"/>" na mag-sign in ka sa Brave</translation>
@@ -142,6 +151,7 @@ Maaaring hindi available ang ilang tampok at hindi mase-save ang mga pagbabago s
 <translation id="6078442581074612226">Sa Brave</translation>
 <translation id="2485422356828889247">I-uninstall</translation>
 <translation id="2513154137948333830">Nire-require na i-reboot: <ph name="INSTALL_SUCCESS"/></translation>
+<translation id="251329670120169391">iyong organisasyon</translation>
 <translation id="2542968102051442371">Pumili ng text gamit ang Paghahanap ng Larawan</translation>
 <translation id="70183448213529602">Sinusubukang palitan ng Brave ang mga kasalukuyang password. I-type ang iyong password sa Windows para payagan ito.</translation>
 <translation id="7798069806040634998">Kailangan ng Brave ang access sa storage upang maka-download ng mga file</translation>
@@ -170,12 +180,14 @@ Maaaring hindi available ang ilang tampok at hindi mase-save ang mga pagbabago s
 <translation id="2799223571221894425">Ilunsad Muli</translation>
 <translation id="5962774139606909656">Iyong Brave</translation>
 <translation id="2816462166102338036">Hanapin ang video na ito gamit ang Paghahanap ng Larawan</translation>
+<translation id="372311051619420953">Babala: Hindi mapipigilan ng Brave ang pag-record ng mga extension sa iyong history ng pag-browse. Para i-disable ang extension na ito sa Isolated mode, i-unselect ang opsyong ito.</translation>
 <translation id="1992849613617207128">Tuklasin ang mga produkto gamit ang iyong camera, subaybayan ang mga pagbaba ng presyo at higit pa nang on the go gamit ang Brave sa iOS.</translation>
 <translation id="2841525013647267359">Isalin mula sa</translation>
 <translation id="2846251086934905009">Error sa pag-install: Hindi natapos ang installer. Na-abort ang pag-install.</translation>
 <translation id="777113543093865885">Alisin sa Brave...</translation>
 <translation id="5265419033369521352">Pinapanatili kang ligtas sa Brave at puwedeng gamitin para paigtingin ang iyong seguridad sa iba pang Brave app kapag naka-sign in ka</translation>
 <translation id="2885378588091291677">Task Manager</translation>
+<translation id="2898830646167954300">Bumalik sa iyong hindi pinapamahalaang Gemini assistant</translation>
 <translation id="2176825726964012531">Tungkol sa &amp;Brave</translation>
 <translation id="2915996080311180594">I-restart sa Ibang Pagkakataon</translation>
 <translation id="2481553173340651149">Naka-encrypt ang iyong data gamit ang passphrase mo. Ilagay ito para magamit at ma-save ang data sa Brave sa iyong Brave sync chain.</translation>
@@ -185,6 +197,7 @@ Maaaring hindi available ang ilang tampok at hindi mase-save ang mga pagbabago s
 <translation id="8208853227947884571">Napapanahon ang Brave</translation>
 <translation id="5122472867956731189">Kung susubukan ng site na nakawin ang iyong password, o kapag nag-download ka ng mapaminsalang file, posible ring magpadala ang Brave sa Ligtas na Pag-browse ng mga URL, kabilang ang ilang content ng page</translation>
 <translation id="3963199983793987097">Para manatiling mas ligtas online sa pamamagitan ng mga pinili ng iyong magulang, mag-sign in sa Brave</translation>
+<translation id="2899063771693709315">Pinoprotektahan ang memory ng Brave mula sa iba pang application sa iyong computer.</translation>
 <translation id="3003694935412297923">Lahat ng gawain</translation>
 <translation id="7611046016537686219">{count,plural, =1{Kailangang i-verify ng Brave na ikaw ito bago ma-save ang ilang data sa iyong Brave sync chain at magamit ito sa lahat ng device mo. Kung magsa-sign out ka ngayon, made-delete ang data na ito (1 item).}one{Kailangang i-verify ng Brave na ikaw ito bago ma-save ang ilang data sa iyong Brave sync chain at magamit ito sa lahat ng device mo. Kung magsa-sign out ka ngayon, made-delete ang data na ito ({count} item).}other{Kailangang i-verify ng Brave na ikaw ito bago ma-save ang ilang data sa iyong Brave sync chain at magamit ito sa lahat ng device mo. Kung magsa-sign out ka ngayon, made-delete ang data na ito ({count} na item).}}</translation>
 <translation id="4202995875619419215">Buksan ang <ph name="URL"/> sa bagong tab sa Brave.</translation>
@@ -213,6 +226,7 @@ Maaaring hindi available ang ilang tampok at hindi mase-save ang mga pagbabago s
 <translation id="5949068186379578553">Para i-share ang iyong screen, payagan ang pag-record ng screen para sa Brave sa System Settings</translation>
 <translation id="4805806622840861220">Muling ilunsad ang Brave</translation>
 <translation id="3161522574479303604">Lahat ng wika</translation>
+<translation id="3183555099201190073">I-access ang Search mula sa anumang tab</translation>
 <translation id="1742948938503172561">I-customize ang iyong bagong profile sa Brave</translation>
 <translation id="2430807206104224491">Puwede kang patuloy na makipag-chat sa AI Mode nang hindi lumilipat ng tab. Para magsimula, mag-sign in sa Brave. Makukuha mo rin ang iyong mga password at higit pa sa lahat ng device mo.</translation>
 <translation id="4805865169608137960">Para alisin ang iyong Brave sync chain sa Brave, mag-sign out sa Brave sa page na Mga Setting</translation>
@@ -222,10 +236,10 @@ Maaaring hindi available ang ilang tampok at hindi mase-save ang mga pagbabago s
 <ph name="USER_DATA_DIRECTORY"/></translation>
 <translation id="8414435293910785169">Dalhin ang mga paborito mong Brave AI tool nang on the go gamit ang Brave sa iOS.</translation>
 <translation id="7474458067542595245">Para makuha ang iyong mga extension at higit pa mula sa <ph name="DEVICE"/>, mag-sign in sa Brave</translation>
+<translation id="5580012425135841547">{COUNT,plural, =1{May available na bagong update para sa Brave at ia-apply ito sa sandaling maglunsad ka ulit. Hindi na magbubukas ulit ang iyong Isolated window.}one{May available na bagong update para sa Brave at ia-apply ito sa sandaling maglunsad ka ulit. Hindi na magbubukas ulit ang iyong # Isolated window.}other{May available na bagong update para sa Brave at ia-apply ito sa sandaling maglunsad ka ulit. Hindi na magbubukas ulit ang iyong # na Isolated window.}}</translation>
 <translation id="3286538390144397061">I-restart Ngayon</translation>
 <translation id="2339258256897053758">Nawawala ang mga Brave API key. Madi-disable ang ilang pagpapagana ng Brave.</translation>
 <translation id="8926637909431618259">Patuloy na magpatakbo ng background na apps kapag nakasara ang Brave</translation>
-<translation id="8245661393996028021">Mag-a-update ang Brave kapag wala ka</translation>
 <translation id="518125528057094977">Bibigyan ka ng babala ng Brave bago nito i-load ang anumang site na gumagamit ng hindi secure na koneksyon</translation>
 <translation id="8652321858775514885">Masa-sign out ka sa karamihan ng mga site kapag isinara mo ang lahat ng window ng Brave, maliban sa iyong Brave sync chain kung naka-sign in ka sa Brave. Para payagan ang mga site na matandaan ka, <ph name="SETTINGS_LINK"/>.</translation>
 <translation id="3352986031709923790">kanang sulok sa itaas ng lugar para sa paghahanap: kanan <ph name="RIGHT"/>%, itaas <ph name="TOP"/>%</translation>
@@ -234,7 +248,6 @@ Maaaring hindi available ang ilang tampok at hindi mase-save ang mga pagbabago s
 <translation id="2645435784669275700">ChromeOS</translation>
 <translation id="2297290224191497273">Lumipat sa kasalukuyang profile sa Brave?</translation>
 <translation id="3412460710772753638">Sa Password Manager sa device na ito</translation>
-<translation id="172368702860945706">Gustong mag-update ng Brave</translation>
 <translation id="5079573433701109938">Para makuha ang iyong mga bookmark at higit pa mula sa <ph name="DEVICE"/>, mag-sign in sa Brave</translation>
 <translation id="3438772217992559640">Hanapin ang Tab na Ito gamit ang Paghahanap ng Larawan</translation>
 <translation id="2491221873705777076">I-extend ang Pinahusay na Ligtas na Pag-browse gamit ang Brave sa iyong telepono</translation>
@@ -247,15 +260,16 @@ Maaaring hindi available ang ilang tampok at hindi mase-save ang mga pagbabago s
 <translation id="7624624622436403494">QR code para ma-download ang Brave browser sa mga mobile device</translation>
 <translation id="8478154085901340543">Paalala: Pinakamahuhusay na pangkaligtasang feature ng Brave na madadala mo kahit saan</translation>
 <translation id="8981774130895723211">Para i-share ang iyong screen, payagan ang pag-record ng screen para sa Brave sa System Settings.</translation>
-<translation id="2981961446160697133">Ino-off ng pinaigting na proteksyon ang pag-optimize ng JavaScript para sa mga site na hindi nakikilala ng Brave</translation>
 <translation id="3597003331831379823">Hindi napagana ang pag-set up na may mga mas mataas na pribilehiyo. <ph name="METAINSTALLER_ERROR"/></translation>
 <translation id="4167284810587724062">Mag-sign in sa Brave</translation>
+<translation id="36205707939705218"><ph name="USER_NAME"/>, <ph name="EMAIL"/>. Membership.</translation>
 <translation id="3066805437003400520">Made-delete sa device na ito ang data sa pag-browse ng taong ito. Para ma-recover ang data, mag-sign in sa Brave bilang <ph name="USER_EMAIL"/>.</translation>
 <translation id="3667616615096815454">Hindi na-install, hindi kilala ng server ang application.</translation>
 <translation id="1128485277465085828">Gamitin ang iyong <ph name="BEGIN_LINK"/>sariling passphrase<ph name="END_LINK"/> para i-encrypt ang lahat ng data sa Brave sa Brave sync chain mo. Hindi mae-encrypt ang mga paraan ng pagbabayad at address mula sa Google Pay. Hindi masi-sync ang history ng pag-browse mula sa Brave.</translation>
 <translation id="1807774211756215222">Buksan ang link sa bagong &amp;tab ng Brave</translation>
 <translation id="387105482057676379">I-link ang Brave at iba pang serbisyo ng Brave para sa pag-personalize at iba pang layunin</translation>
 <translation id="3729187154190517324">Palalimin ang iyong paghahanap sa pamamagitan ng pagdaragdag ng maraming tab, file, at tool gamit ang button na "Magdagdag ng tab at higit pa."</translation>
+<translation id="3751920144677881410">Mula sa button na "Panel sa gilid ng Search" sa toolbar, mabubuksan mo ulit ang panel sa gilid ng Search para magtanong habang nagba-browse ka</translation>
 <translation id="3867175562099983425">Pamahalaan ang Mga Profile sa Brave</translation>
 <translation id="308146532933302843">Alamin kung bakit bina-block ng Brave ang ilang pag-download</translation>
 <translation id="2189149060536531804">Ipapaalam sa iyo ng Brave kung may anumang nangangailangan ng iyong pagsusuri</translation>
@@ -267,11 +281,13 @@ Maaaring hindi available ang ilang tampok at hindi mase-save ang mga pagbabago s
           **Magmungkahi ng Mga Tanong:** Bumuo ng naka-bullet na listahan ng 3-5 nagpapaisip na tanong na puwedeng magamit ng isang user para mas maintindihan ang screenshot. Ang mga tanong na ito ay dapat may kasamang kahit isang partikular na tanong na tungkol sa visual na object, o sa disenyo o placement nito.</translation>
 <translation id="6899774208752247219"><ph name="PAGE_TITLE"/> - Brave Origin</translation>
 <translation id="2715414892112164725">Para makuha ang iyong mga bookmark at higit pa sa lahat ng device mo, mag-sign in sa Brave</translation>
+<translation id="6824107100463167457">{COUNT,plural, =1{Hinihiling ng iyong administrator na ilunsad mo ulit ang Brave para ma-apply ang update na ito. Hindi na magbubukas ulit ang iyong Isolated window.}one{Hinihiling ng iyong administrator na ilunsad mo ulit ang Brave para ma-apply ang update na ito. Hindi na magbubukas ulit ang iyong # Isolated window.}other{Hinihiling ng iyong administrator na ilunsad mo ulit ang Brave para ma-apply ang update na ito. Hindi na magbubukas ulit ang iyong # na Isolated window.}}</translation>
 <translation id="3885770153807205175">Picker ng wika</translation>
 <translation id="6315734375101223238">I-customize at kontrolin ang Brave. May kailangan kang pagtuunan ng pansin - mag-click para sa mga detalye.</translation>
 <translation id="7130675370997202556">I-click ang iyong pangalan upang buksan ang Brave at simulan ang pagba-browse.</translation>
 <translation id="3892148308691398805">Kopyahin ang text</translation>
 <translation id="4920958997042285125">Naka-sign in na si <ph name="EXISTING_USER"/> sa profile sa Brave na ito. Para panatilihing hiwalay ang iyong pag-browse, puwedeng gumawa ang Brave ng sarili mong profile para sa iyo.</translation>
+<translation id="3909954316701345612">Bagong icon, parehong shortcut: I-click para magtanong habang nagba-browse ka gamit ang panel ng Search.</translation>
 <translation id="3941890832296813527">Error sa pag-install: Invalid o hindi sinusuportahan ang filename ng installer.</translation>
 <translation id="8090497651549769448">Sinusubukan ng Brave na kopyahin ang mga password. I-type ang iyong password sa Windows para payagan ito.</translation>
 <translation id="794644331787250140">Para makuha ang iyong naka-save na impormasyon at higit pa sa lahat ng device mo, mag-sign in sa Brave</translation>
@@ -282,7 +298,7 @@ Maaaring hindi available ang ilang tampok at hindi mase-save ang mga pagbabago s
 <translation id="1486377520191913768">Kapag nag-type ka sa address bar o box para sa paghahanap, ipinapadala ng Brave kung ano ang tina-type mo sa tool sa paghahanap, AI tool, at tool ng ahente ng iyong organisasyon para makakuha ng mga suhestyon.</translation>
 <translation id="1311808042904310985">Tungkol sa &amp;Brave na Pang-test</translation>
 <translation id="1152920704813762236">Tungkol sa ChromeOS</translation>
-<translation id="8282895427217902177">Kapag bumisita ka sa isang site, magpapadala ang Brave ng na-obfuscate na bahagi ng URL sa <ph name="BEGIN_LINK"/>Ligtas na Pag-browse sa Brave<ph name="END_LINK"/> sa pamamagitan ng server ng privacy na nagha-hide ng iyong IP address. Kung may gagawing kahina-hinala ang isang site, ipapadala rin ang mga buong URL at bahagi ng content ng page.</translation>
+<translation id="399788104667917863">I-pin sa toolbar</translation>
 <translation id="4016217212818346953">Manatiling ligtas gamit ang Password Manager</translation>
 <translation id="3703994572283698466">Pinapagana ng karagdagang <ph name="BEGIN_LINK_CROS_OSS"/>open source na software<ph name="END_LINK_CROS_OSS"/> ang ChromeOS, pati na rin ang <ph name="BEGIN_LINK_LINUX_OSS"/>environment sa pag-develop ng Linux<ph name="END_LINK_LINUX_OSS"/>.</translation>
 <translation id="4022972681110646219">Isalin ang screen</translation>
@@ -291,11 +307,13 @@ Maaaring hindi available ang ilang tampok at hindi mase-save ang mga pagbabago s
 <translation id="6056473803837713617">Tulungang pahusayin ang Brave sa pamamagitan ng pag-ulat sa <ph name="BEGIN_LINK"/>mga kasalukuyang setting<ph name="END_LINK"/></translation>
 <translation id="4050175100176540509">May available na mahahalagang pagpapahusay sa seguridad at mga bagong feature sa pinakabagong bersyon.</translation>
 <translation id="4055805654398742145">P&amp;assword Manager</translation>
+<translation id="4062925381179797083">May bagong icon ang button na "Panel ng Search" sa toolbar. I-click ito para magtanong habang nagba-browse ka gamit ang panel ng Search.</translation>
 <translation id="6217792792122501564">{COUNT,plural, =1{Awtomatikong isinasara ng iyong organisasyon ang Brave kapag hindi ito nagamit nang 1 minuto. Ide-delete ang data mula sa pag-browse. Posibleng kasama rito ang history, autofill, at mga download.}one{Awtomatikong isinasara ng iyong organisasyon ang Brave kapag hindi ito nagamit nang # minuto. Ide-delete ang data mula sa pag-browse. Posibleng kasama rito ang history, autofill, at mga download.}other{Awtomatikong isinasara ng iyong organisasyon ang Brave kapag hindi ito nagamit nang # na minuto. Ide-delete ang data mula sa pag-browse. Posibleng kasama rito ang history, autofill, at mga download.}}</translation>
 <translation id="5794951150713244901">Pumunta sa page na Tungkol sa Brave</translation>
 <translation id="10925962326134232">I-customize ang Brave para bigyan ng bagong hitsura ang iyong browser</translation>
 <translation id="6596295505984504022">I-c&amp;ustomize ang iyong Brave</translation>
 <translation id="4148957013307229264">Ini-install...</translation>
+<translation id="5632953719793114085">I-update ang Brave para manatiling secure</translation>
 <translation id="5011704081781303429"><ph name="PAGE_TITLE"/> - Pag-sign in sa Network - Brave Origin</translation>
 <translation id="305023898453185745">Naka-sign in na si <ph name="EXISTING_USER"/>. Para panatilihing hiwalay ang iyong pag-browse, mag-sign in sa Brave sa sarili mong profile bilang <ph name="USER_EMAIL_ADDRESS"/>. Makukuha mo rin ang iyong listahan ng babasahin at higit pa sa lahat ng device mo.</translation>
 <translation id="2871190378186459992">Tumuklas ng mahuhusay na app, laro, extension at tema para sa Brave.</translation>
@@ -304,9 +322,11 @@ Maaaring hindi available ang ilang tampok at hindi mase-save ang mga pagbabago s
 <translation id="4222932583846282852">Kinakansela...</translation>
 <translation id="4224210481850767180">Nakansela ang pag-install.</translation>
 <translation id="1853997773668795891">I-link ang iyong data sa Brave sa account na ito?</translation>
+<translation id="4250620086255466556">Panel ng Search</translation>
 <translation id="4732930052828648898">Babalaan ka tungkol sa mga mapanganib na site, kahit iyong mga hindi alam ng Brave noon, sa pamamagitan ng pagsusuri sa higit pang data mula sa mga site kaysa sa karaniwang proteksyon. Puwede mong piliing laktawan ang mga babala ng Brave.</translation>
 <translation id="2201661640076600072">Mag-sign Out sa Brave</translation>
 <translation id="3262506503470845422">Humingi ng tulong sa Brave</translation>
+<translation id="4275788652681621337">Isara ang panel sa gilid</translation>
 <translation id="4281844954008187215">Mga Tuntunin ng Serbisyo</translation>
 <translation id="7691786510374174420">Nabigo ang pag-install dahil sa hindi natukoy na error. Kung kasalukuyang tumatakbo ang Brave, pakisara ito at subukan ulit.</translation>
 <translation id="6368144843345980623">Mag-export ng Mga Password mula sa Brave</translation>
@@ -338,6 +358,7 @@ Maaaring hindi available ang ilang tampok at hindi mase-save ang mga pagbabago s
 <translation id="4594305310729380060">Sa Password Manager sa device na ito</translation>
 <translation id="7776200949522126045">Brave Origin Apps</translation>
 <translation id="4598116752460667024">Maghanap ng anumang proseso mula sa listahan.</translation>
+<translation id="4602691126289526388">Madaling makapagtanong habang nagba-browse ka gamit ang Search</translation>
 <translation id="4970880042055371251">Bersyon ng ChromeOS</translation>
 <translation id="2182657378556811785">Halos napapanahon na! Muling ilunsad ang Brave upang tapusin ang pag-a-update.</translation>
 <translation id="6311668361877328515">Pinapabilis ang mga site gamit ang V8 na engine ng Brave pero ginagawang bahagyang hindi gaanong resistant sa mga attack ang Brave</translation>
@@ -357,6 +378,7 @@ Maaaring hindi available ang ilang tampok at hindi mase-save ang mga pagbabago s
 <translation id="844451748565342664">Kung nakabukas ang Gemini sa Brave, mananatiling nakabukas ang panel sa gilid kapag gumagawa ng mga bagong tab</translation>
 <translation id="215320507915280336">Ginagamit nito ang parehong spellchecker na ginagamit sa paghahanap sa Brave. Ipinapadala sa Brave ang text na tina-type mo sa browser. Puwede mong baguhin ang gawing ito sa mga setting sa lahat ng oras.</translation>
 <translation id="2899369907387169108">Gamitin ang Brave nang walang account</translation>
+<translation id="4839733921943823254">I-pin ang Shortcut</translation>
 <translation id="1833893255023048385">Inbound na panuntunan para sa Brave Origin upang payagan ang trapiko ng mDNS.</translation>
 <translation id="711601904575862069">Ilunsad Ulit para Ma-update ang Brave</translation>
 <translation id="4918086044614829423">Tanggapin</translation>
@@ -371,6 +393,7 @@ Maaaring hindi available ang ilang tampok at hindi mase-save ang mga pagbabago s
 <translation id="504699503110800016">Buksan ang overflow menu</translation>
 <translation id="4877750182157975795">I-access ang lahat ng iyong paborito sa Brave gamit ang Brave sa <ph name="DEVICE_TYPE"/> mo</translation>
 <translation id="1204184037023366446">Kailangan ng Brave ng pahintulot para i-track ang iyong mga kamay</translation>
+<translation id="4701039087188216885">Puwede kang lumipat sa Gemini assistant na orihinal na nauugnay sa iyong Brave sync chain at hindi pinapamahalaan ng <ph name="DOMAIN"/>. Hindi na ibabatay ang mga sagot sa mga file o serbisyong pinapamahalaan ng <ph name="DOMAIN"/> at hindi maililipat ang iyong history ng chat. Posibleng hindi ito naaangkop na gamitin para sa trabaho. Nire-require sa paglipat na ilunsad ulit ang Brave.</translation>
 <translation id="5406591571925937375">Hindi mo ito binisita kamakailan. Inalis ng Brave ang <ph name="PERMISSION_1"/>, <ph name="PERMISSION_2"/>, <ph name="PERMISSION_3"/>.</translation>
 <translation id="3576895950897485019">Mag-sign In sa Brave</translation>
 <translation id="5174969993834422967">Kadalasan mong bina-block ang mga notification. Para hayaan ang site na itong abisuhan ka, i-click ang icon ng notification sa kanang sulok ng iyong bar ng lokasyon.</translation>
@@ -379,10 +402,12 @@ Maaaring hindi available ang ilang tampok at hindi mase-save ang mga pagbabago s
 <translation id="758175943316138760">Magpatuloy kung saan ka mismo huminto gamit ang Brave sa iOS.</translation>
 <translation id="6234515504547364178">Mag-sign out sa Brave</translation>
 <translation id="5234764350956374838">Huwag pansinin</translation>
+<translation id="6447244728789517423">Puwede mong buksan ulit ang Search sa Brave para magtanong habang nagba-browse ka</translation>
 <translation id="1069969567644851798">Buksan ang link sa Inco&amp;gnito window ng Brave</translation>
+<translation id="5251599664870628153">May bagong icon ang button na "Panel sa gilid ng Search" sa toolbar. I-click ito para magtanong habang nagba-browse ka gamit ang panel sa gilid ng Search.</translation>
+<translation id="5254294706894496832">Puwede mong i-pin ang panel ng Search para magtanong habang nagba-browse ka</translation>
 <translation id="7690383309583926074">I-download ang Brave app para mag-save ng mga password on the go</translation>
 <translation id="8586264863973514035">Para ilapat ang iyong mga pagbabago, muling ilunsad ang Brave</translation>
-<translation id="8127050479140582768">Para maipadala ang tab na ito sa ibang device, mag-sign in sa Brave sa parehong device</translation>
 <translation id="5286907366254680517">Na-detect</translation>
 <translation id="7264453786974905915">Kunin ang Brave app</translation>
 <translation id="7230006500876504868">Maghanap gamit ang Brave</translation>
@@ -414,6 +439,7 @@ Maaaring hindi available ang ilang tampok at hindi mase-save ang mga pagbabago s
 <translation id="5524890928877629608">kaliwang sulok sa itaas ng lugar para sa paghahanap: kaliwa <ph name="LEFT"/>%, itaas <ph name="TOP"/>%</translation>
 <translation id="232381795826373334">Magbukas ng mga PDF sa Brave</translation>
 <translation id="5536164441519929134">Magtanong<ph name="LINE_BREAK"/>tungkol sa tab na ito</translation>
+<translation id="1560453867484809413">Naka-pin sa toolbar ang Search sa Brave!</translation>
 <translation id="3940190010522469883">Para sa seguridad, ino-off ng Brave ang pag-optimize ng JavaScript kapag bumisita ka sa isang site sa unang pagkakataon.
 
 Kung hindi gumagana ang page na ito gaya ng inaasahan, subukang payagan ang pag-optimize.</translation>
@@ -421,15 +447,19 @@ Kung hindi gumagana ang page na ito gaya ng inaasahan, subukang payagan ang pag-
 <translation id="2938507901464407819">Naka-sign in na si <ph name="EXISTING_USER"/>. Para panatilihing hiwalay ang iyong pag-browse, mag-sign in sa Brave sa sarili mong profile bilang <ph name="USER_EMAIL_ADDRESS"/>. Makukuha mo rin ang iyong naka-save na impormasyon at higit pa mula sa <ph name="DEVICE"/>.</translation>
 <translation id="5579324208890605088">Nagkaroon ng error sa startup: patakbuhin ang installer bilang karaniwang user, hindi bilang administrator.</translation>
 <translation id="3588973534877826647">Gamitin ang Brave bilang default at i-pin ito</translation>
+<translation id="3206111743734217439">{COUNT,plural, =1{Nire-require ng iyong administrator na ilunsad mo ulit ang Brave para ma-apply ang update. Hindi na magbubukas ulit ang iyong Isolated window.}one{Nire-require ng iyong administrator na ilunsad mo ulit ang Brave para ma-apply ang update. Hindi na magbubukas ulit ang iyong # Isolated window.}other{Nire-require ng iyong administrator na ilunsad mo ulit ang Brave para ma-apply ang update. Hindi na magbubukas ulit ang iyong # na Isolated window.}}</translation>
 <translation id="5596627076506792578">Higit pang opsyon</translation>
 <translation id="5605834417512968703">Pumili ng kahit anong bagay na hahanapin gamit ang Paghahanap ng Larawan o pindutin ang escape para lumabas sa Paghahanap ng Larawan</translation>
+<translation id="1358293207214046774">Handa na ang <ph name="IMPORTANT_UPDATE"/>. Puwede kang maglunsad ulit ngayon, o itakda ang Brave na mag-update sa susunod na mananatiling naka-on at hindi ginagamit ang iyong screen sa loob ng <ph name="IDLE_DURATION"/>.</translation>
 <translation id="5618818588972826921">Pumili ng anumang text o larawan na hahanapin gamit ang Paghahanap ng Larawan o pindutin ang escape para lumabas sa Paghahanap ng Larawan</translation>
 <translation id="1026406809507858026">{0,plural, =0{May available na update sa Brave}=1{May available na update sa Brave}one{# araw nang may available na update sa Brave}other{# na araw nang may available na update sa Brave}}</translation>
 <translation id="1023472437588692618">Palaging i-delete ang data ng site mula sa iyong device kapag isinasara mo ang Brave</translation>
 <translation id="5646769069113654257">Paki-restart ang Brave ngayon</translation>
+<translation id="5136537496897792028">Para makatanggap ng mga update sa Brave sa hinaharap, kakailanganin mo ng Windows 10 na bersyon 1809 o mas bago. Gumagamit ng mas lumang bersyon ng Windows 10 ang computer na ito.</translation>
 <translation id="3117204675033805491">Brave LLC</translation>
 <translation id="2335583906071111058">Ipakita ang Brave sa wikang ito</translation>
 <translation id="569897634095159764">Hindi makakonekta sa Internet. Nagre-require ng pag-authenticate ang proxy server.</translation>
+<translation id="5762954990778294910">Mula sa button na "Panel ng Search" sa toolbar, mabubuksan mo ulit ang panel ng Search para magtanong habang nagba-browse ka</translation>
 <translation id="1834213228893578875">Nagbabakante ng memory ang Brave mula sa mga hindi aktibong tab. Binibigyan nito ang mga aktibong tab at iba pang app ng higit pang resource ng computer at pinapanatili nitong mabilis ang Brave. Awtomatikong nagiging aktibo ulit ang iyong mga hindi aktibong tab kapag bumalik ka sa mga ito. <ph name="BEGIN_LINK"/>Matuto pa tungkol sa Memory Saver<ph name="END_LINK"/></translation>
 <translation id="899523323751802352">Kung nakalimutan mo ang iyong passphrase o gusto mong baguhin ang setting na ito, <ph name="SETTINGS_LINK"/> ang data sa Brave sa iyong account</translation>
 <translation id="82926023981336111">I-customize at kontrolin ang Brave. Itakda ang Brave bilang default mo.</translation>
@@ -438,23 +468,26 @@ Kung hindi gumagana ang page na ito gaya ng inaasahan, subukang payagan ang pag-
 <translation id="95980832839683236">Pinapabilis ang mga site gamit ang V8 na engine ng Brave pero ginagawang bahagyang hindi gaanong resistant sa mga attack ang Brave. Naka-off ang setting na ito.</translation>
 <translation id="1224606669200461217">Para gamitin at i-save ang data sa Brave sa iyong Brave sync chain, i-update ang Brave</translation>
 <translation id="5824893331272123205">Hindi ma-load ang panel na ito, subukan ulit</translation>
+<translation id="696904231778323756">Buksan ang Search sa Brave</translation>
+<translation id="5840880340010374616">Isara ang panel ng Search</translation>
 <translation id="4467664627714200493">Maligayang Pagdating sa Brave Origin</translation>
-<translation id="4026807082142463673">Nag-o-on ng mga karagdagang feature para maibigay ang pinakamalalakas na proteksyon ng Brave</translation>
+<translation id="5862977913729030139">AI Mode ng Search</translation>
 <translation id="5871205389137001634">I-click para lumabas sa Paghahanap ng Larawan</translation>
 <translation id="8054200348483755053">Napag-alaman ng Brave na naglalaman ng malware ang mga item na ito:</translation>
 <translation id="3955583201925082436">Regular na nagsusuri ang Brave para tiyaking may mga pinakaligtas na setting ang iyong browser. Ipapaalam namin sa iyo kung may anumang nangangailangan ng iyong pagsusuri.</translation>
 <translation id="5895138241574237353">I-restart</translation>
 <translation id="5095041423280144434">Gemini Enterprise sa Brave</translation>
+<translation id="240347841419137708">Para paganahin ang mga feature tulad ng pag-detect ng scam, puwedeng gumamit ang Brave ng mga AI model na direktang tumatakbo sa iyong device. Kapag naka-off ito, posibleng hindi gumana ang mga feature na ito. <ph name="BEGIN_LINK"/>Matuto pa tungkol sa on-device na AI<ph name="END_LINK"/></translation>
 <translation id="5903106910045431592"><ph name="PAGE_TITLE"/> - Pag-sign in sa Network</translation>
 <translation id="5924017743176219022">Kumokonekta sa Internet...</translation>
 <translation id="5941711191222866238">I-minimize</translation>
 <translation id="5768962901674164501">Para makuha ang bookmark na ito at higit pa sa lahat ng iyong device, mag-sign in sa Brave</translation>
 <translation id="5101892358689285100">I-personalize ang Brave</translation>
 <translation id="5960071705175224773">Binago ng hindi kilalang app ang iyong mga setting</translation>
-<translation id="5977420883993828287">Na-pin na! Gamitin ulit ang Mga Gawaing Batay sa Konteksto mula sa toolbar</translation>
 <translation id="4357808717322635817">{COUNT,plural, =1{Awtomatikong isinasara ng iyong organisasyon ang Brave kapag hindi ito nagamit nang 1 minuto.}one{Awtomatikong isinasara ng iyong organisasyon ang Brave kapag hindi ito nagamit nang # minuto.}other{Awtomatikong isinasara ng iyong organisasyon ang Brave kapag hindi ito nagamit nang # na minuto.}}</translation>
 <translation id="3598551856834560515">I-update ang Brave upang simulan ang pag-sync</translation>
 <translation id="5990360079535151574">Mula sa button na "Mga Gawaing Batay sa Konteksto" sa toolbar, mabubuksan mo ulit ang Mga Gawaing Batay sa Konteksto para makapagtanong habang nagba-browse ka</translation>
+<translation id="5996342273201332056">Puwede mong i-pin ang panel sa gilid ng Search para magtanong habang nagba-browse ka</translation>
 <translation id="6003112304606738118">Nagda-download... <ph name="HOURS"/> (na) oras na lang ang natitira</translation>
 <translation id="6009821354356307391">Mag-follow up</translation>
 <translation id="6040143037577758943">Isara</translation>
@@ -463,9 +496,12 @@ Kung hindi gumagana ang page na ito gaya ng inaasahan, subukang payagan ang pag-
 <translation id="9071554113102421877">&amp;Buksan sa Brave</translation>
 <translation id="6069027071882229820">Kopyahin bilang larawan</translation>
 <translation id="7861579472672677409">Naidagdag na ang <ph name="EXTENSION_NAME"/> sa Brave</translation>
+<translation id="3284622809990846330">Mula sa button na "Search sa Brave" sa toolbar, mabubuksan mo ulit ang Search sa Brave para magtanong habang nagba-browse ka</translation>
+<translation id="6090632163254655665">Buksan ulit ang panel sa gilid ng Search</translation>
 <translation id="5849446944780602366">I-customize at kontrolin ang Brave. May available na update.</translation>
 <translation id="5711722515923392428">Naka-on • Hindi ma-verify ng Brave kung saan galing ang extension na ito</translation>
 <translation id="6355366566986893068">Iyong account sa Brave</translation>
+<translation id="6114975763361458436">Isara ang Paghahanap sa panel sa gilid</translation>
 <translation id="7433698744896946664">Payagan ang extension na ipakita ang mga kahilingan sa access sa toolbar ng Brave</translation>
 <translation id="4168372721886011198">Mapanganib ang <ph name="FILE_NAME"/>, kaya na-block ito ng Brave.</translation>
 <translation id="991182453936521413">Magsasara at magde-delete na ng data ang Brave sa ilang saglit</translation>
@@ -474,11 +510,14 @@ Kung hindi gumagana ang page na ito gaya ng inaasahan, subukang payagan ang pag-
 <translation id="6165508094623778733">Matuto pa</translation>
 <translation id="5739368447874065758">I-clear ang data sa Brave sa iyong account</translation>
 <translation id="6685697979743742605">Posibleng mapanganib ang file na ito<ph name="LINE_BREAK"/>Puwedeng suriin ng Brave ang download na ito para sa iyo kung ibibigay mo ang password. Ipapadala sa Ligtas na Pag-browse sa Brave ang impormasyon tungkol sa file, pero mananatili sa iyong device ang content ng file at ang password.</translation>
+<translation id="644418935605751729">Search in Brave</translation>
 <translation id="6182736845697986886">Hindi na-install dahil sa isang internal na error sa server ng update.</translation>
 <translation id="4368341489795135329">Tiyaking naka-sign in ka sa Brave sa iyong <ph name="TARGET_DEVICE_NAME"/> at pagkatapos ay subukang ipadala ulit.</translation>
 <translation id="3044046743226566469">Maghanap at magtanong mula sa kahit saan, kahit na naka-minimize ang Brave. Pinapayagan ang Brave na tumakbo sa background.</translation>
+<translation id="6210269448287455102">Buksan ulit ang Search sa panel sa gilid</translation>
 <translation id="8320964054148936490">May mas bagong bersyon ng Brave na ang computer na ito. Kung hindi gumagana ang software, mangyaring i-uninstall ang Brave at subukan ulit.</translation>
 <translation id="3574823187131579180">{0,plural, =0{Muli nang ilulunsad ang Brave ngayon}=1{Muli nang ilulunsad ang Brave sa loob ng 1 segundo}one{Muli nang ilulunsad ang Brave sa loob ng # segundo}other{Muli nang ilulunsad ang Brave sa loob ng # na segundo}}</translation>
+<translation id="3425252093212812635">Mag-a-update ang Brave kapag hindi ginagamit ang iyong screen</translation>
 <translation id="5980269616827212166">Kailangan ng Brave ng pahintulot sa access sa storage para makapag-download ng mga file</translation>
 <translation id="7651600795135059130">Sinusuri ang mga URL sa pamamagitan ng listahan ng mga hindi ligtas na site na naka-store sa Brave</translation>
 <translation id="5019879183386042809">Gawing default na browser ang Brave</translation>
@@ -504,7 +543,9 @@ Kung hindi gumagana ang page na ito gaya ng inaasahan, subukang payagan ang pag-
 <translation id="5880764554173582719">Ang Brave Origin ay isang web browser na nagpapatakbo ng mga webpage at application sa bilis ng kidlat. Ito ay mabilis, maaasahan, at madaling gamitin. Mas maingat na mag-browse sa web gamit ang proteksyon ng Brave Origin laban sa malware at phishing.</translation>
 <translation id="4091049150278654573">Para matiyak na magagamit at mase-save mo ang data ng Brave sa iyong Brave sync chain anumang oras, i-verify na ikaw ito</translation>
 <translation id="2532326772258858491">Mas mabilis na tatakbo ang Brave at gagana ang mga feature na gumagamit ng JavaScript ayon sa pagkakadisenyo sa mga ito</translation>
+<translation id="6434631832954028336">Buksan ulit ang panel ng Search</translation>
 <translation id="6436260184216827876">Hindi available ang Paghahanap ng Larawan. Subukan ulit sa ibang pagkakataon.</translation>
+<translation id="9035655917336817352">Bagong icon, parehong shortcut: I-click para magtanong habang nagba-browse ka gamit ang Search sa Brave.</translation>
 <translation id="2139300032719313227">I-restart ang ChromeOS</translation>
 <translation id="638302211119176182">Nagpi-preload ang Brave ng mas marami pang page na malamang na bibisitahin mo, para mas mabilis na mag-load ang mga ito kapag binisita mo.</translation>
 <translation id="7167975344637731051">I-download ang Brave sa iyong telepono para i-track ang mga presyo at makatanggap ng mga alerto kapag bumaba ang presyo sa anumang site</translation>
@@ -516,6 +557,7 @@ Kung hindi gumagana ang page na ito gaya ng inaasahan, subukang payagan ang pag-
 <translation id="648319183876919572">Mas maraming magagawa ang Pinahusay na Ligtas na Pag-browse para protektahan ka laban sa mga mapanganib na website at download</translation>
 <translation id="5590013613412457132">I-uninstall ang Brave</translation>
 <translation id="7185585387858242335">Magbubukas ang mga shortcut sa Brave</translation>
+<translation id="6534946732446042463">Puwede mong buksan ulit ang panel sa gilid ng Search para magtanong habang nagba-browse ka</translation>
 <translation id="3617744907966785605">Isinasara ng iyong organisasyon ang Brave kapag hindi ito ginagamit sa loob ng <ph name="TIMEOUT_DURATION"/>. Na-delete ang data mula sa pag-browse. Posibleng kasama rito ang history, autofill, at mga download.</translation>
 <translation id="8646609321956191980">Ang bawat profile ay may sariling impormasyon sa Brave tulad ng mga bookmark, history, mga password, at iba pa</translation>
 <translation id="6556755379298048869">Maghanap gamit ang keyboard shortcut.</translation>
@@ -543,10 +585,13 @@ Maaaring hindi available ang ilang tampok. Mangyaring tumukoy ng ibang direktory
 <translation id="1505112054322049777">Para makuha ang pag-personalize at iba pang feature, isama ang Brave sa Aktibidad sa Web at App at mga naka-link na serbisyo ng Brave</translation>
 <translation id="6666624454809779082">Naka-install na ang Brave para sa lahat ng user sa iyong computer.</translation>
 <translation id="5848830584656405219">Para makuha ang iyong mga bookmark at higit pa sa lahat ng device mo, mag-sign in sa Brave. Mase-save ang bookmark na ito sa iyong Brave sync chain pagkatapos mong mag-sign in.</translation>
+<translation id="674891594898436429">I-dismiss ang aktibong paghahanap sa tab na ito</translation>
 <translation id="4020203987234748583">Pinapabilis ang mga site gamit ang V8 na engine ng Brave pero ginagawang bahagyang hindi gaanong resistant sa mga attack ang Brave. Naka-on ang setting na ito.</translation>
 <translation id="3848421741245997269">{count,plural, =1{Hindi pa nase-save sa Brave sync chain mo ang ilan sa iyong data sa Brave. Subukang maghintay nang ilang minuto bago mag-sign out. Kung magsa-sign out ka ngayon, made-delete ang data na ito (1 item).}one{Hindi pa nase-save sa Brave sync chain mo ang ilan sa iyong data sa Brave. Subukang maghintay nang ilang minuto bago mag-sign out. Kung magsa-sign out ka ngayon, made-delete ang data na ito ({count} item).}other{Hindi pa nase-save sa Brave sync chain mo ang ilan sa iyong data sa Brave. Subukang maghintay nang ilang minuto bago mag-sign out. Kung magsa-sign out ka ngayon, made-delete ang data na ito ({count} na item).}}</translation>
 <translation id="3136039682492230890">Inirerekomenda ng Brave na i-scan ang file na ito dahil posibleng mapanganib ito.</translation>
 <translation id="1547295885616600893">Pinapagana ng karagdagang <ph name="BEGIN_LINK_CROS_OSS"/>open source na software<ph name="END_LINK_CROS_OSS"/> ang ChromeOS.</translation>
+<translation id="6804256634866838775">I-dismiss ang aktibong paghahanap</translation>
+<translation id="6818170431027022139"><ph name="USER_NAME_OR_EMAIL"/>. Membership.</translation>
 <translation id="6831043979455480757">Isalin</translation>
 <translation id="8211837073776713955">Ipinapaalam sa iyo ng Brave kung nakompromiso ang mga password mo</translation>
 <translation id="684888714667046800">Hindi makakonekta sa Internet. Kung gumagamit ka ng firewall, tiyaking nasa allowlist ang <ph name="PRODUCT_EXE_NAME"/>.</translation>
@@ -571,6 +616,7 @@ Maaaring hindi available ang ilang tampok. Mangyaring tumukoy ng ibang direktory
             • I-reset ang mga shortcut ng Brave
             <ph name="LINE_BREAKS"/>
             Hindi maaapektuhan ang mga bookmark, history, at naka-save na password.</translation>
+<translation id="6930607614725241390">Maghanap sa panel sa gilid</translation>
 <translation id="5529781826378237601">Naabot mo ang limitasyon ng Brave na <ph name="BOOKMARK_LIMIT"/> (na) bookmark, kaya hindi pa nase-save sa iyong Brave sync chain ang ilan sa mga bookmark mo.
 
 Hindi mase-save ang mga bagong bookmark sa iyong account hangga't hindi ka nagde-delete ng ilan. Kung magsa-sign out ka ngayon, made-delete ang mga hindi na-save na bookmark.</translation>
@@ -579,8 +625,10 @@ Hindi mase-save ang mga bagong bookmark sa iyong account hangga't hindi ka nagde
 <translation id="6643520655691573653">Ilagay ang iyong passphrase para magamit at ma-save ang data sa Brave sa account mo, <ph name="ACCOUNT_EMAIL"/></translation>
 <translation id="7011190694940573312">Hindi na-install dahil hindi sinusuportahan ang bersyong ito ng operating system.</translation>
 <translation id="7024536598735240744">Error sa pag-unpack: <ph name="UNPACK_ERROR"/>.</translation>
+<translation id="7752947075250444128">{COUNT,plural, =1{Nire-require ng Advanced na Proteksyon na ilunsad mo ulit ang Brave para ma-apply ang update. Hindi na magbubukas ulit ang iyong Isolated window.}one{Nire-require ng Advanced na Proteksyon na ilunsad mo ulit ang Brave para ma-apply ang update. Hindi na magbubukas ulit ang iyong # Isolated window.}other{Nire-require ng Advanced na Proteksyon na ilunsad mo ulit ang Brave para ma-apply ang update. Hindi na magbubukas ulit ang iyong # na Isolated window.}}</translation>
 <translation id="280382502853897110">Gawing Iyo ang Brave</translation>
 <translation id="7047386856539490735">Kapaki-pakinabang ba ang mga resultang ito?</translation>
+<translation id="7056949952597412593">Mula sa button na "Search sa panel sa gilid" sa toolbar, mabubuksan mo ulit ang Search sa panel sa gilid para magtanong habang nagba-browse ka</translation>
 <translation id="1705567146636171298">I-update ang Brave</translation>
 <translation id="5499063270485366718">Kung hindi sapat ang deskripsyon ng isang larawan, susubukan ng Brave na ayusin ito para sa iyo. Para gumawa ng mga deskripsyon, ipinapadala ang mga larawan sa Brave.</translation>
 <translation id="1196733835766994012">Gamitin ang kakayahan ng AI kapag ginamit mo ang Brave app sa iyong <ph name="DEVICE_TYPE"/></translation>
@@ -594,6 +642,7 @@ Hindi mase-save ang mga bagong bookmark sa iyong account hangga't hindi ka nagde
 <translation id="5020151688261063547">Magtanong, nasaan ka man, gamit ang Gemini sa Brave</translation>
 <translation id="3625983487600668413">Panatilihin ang Brave sa iyong Dock para mabilis itong mapuntahan anumang oras</translation>
 <translation id="5755581833598928580">Gamitin ang Brave sa tuwing magki-click ka ng mga link sa mga mensahe, dokumento, at iba pang app</translation>
+<translation id="2503604114553969437">Brave Search sa Brave</translation>
 <translation id="7216228761061470870">Kapag ginamit mo ang Paghahanap ng Larawan sa desktop, ipapadala sa server ang pamagat ng page, URL, at content, kasama ang mga PDF.</translation>
 <translation id="5516268345616100622">Task Manager - Brave</translation>
 <translation id="4366259698872849085">Magtanong tungkol sa content sa labas ng Brave, tulad ng iba pang app o file</translation>
@@ -631,10 +680,14 @@ Hindi mabawi ng Brave ang iyong mga setting.</translation>
 <translation id="2619516027171717873">Hindi ma-install ang parehong Bersyon ng Brave na kasalukuyang tumatakbo. Pakisara ang Brave at subukan ulit.</translation>
 <translation id="6607863494375614497">Paalala: Ang pinakamahusay sa Brave na madadala mo kahit saan</translation>
 <translation id="5337027666828618338">Malamang na gagana ang mga site na gaya ng inaasahan. Masa-sign out ka sa karamihan ng mga site kapag isinara mo ang lahat ng window ng Brave, maliban sa iyong Brave sync chain kung naka-sign in ka sa Brave.</translation>
+<translation id="7527373353833064142">Puwede mong buksan ulit ang panel ng Search para magtanong habang nagba-browse ka</translation>
 <translation id="3186363903915641692">{0,plural, =1{Muling ilulunsad ang Brave sa loob ng 1 minuto}one{Muling ilulunsad ang Brave sa loob ng # minuto}other{Muling ilulunsad ang Brave sa loob ng # na minuto}}</translation>
 <translation id="552342471964912391">Para protektahan ang iyong data, hayaan ang Brave na mag-alis ng mga pahintulot sa mga site na hindi mo binisita kamakailan.</translation>
+<translation id="8534284064495617696">Buksan ulit ang Search sa Brave</translation>
 <translation id="3826701455067637694">Awtomatikong ilunsad ang Brave para magsimulang mag-browse kaagad.</translation>
 <translation id="7583399374488819119">Installer ng <ph name="COMPANY_NAME"/></translation>
+<translation id="7583487342282700781">Bagong icon, parehong shortcut: I-click para magtanong habang nagba-browse ka gamit ang panel sa gilid ng Search.</translation>
+<translation id="7603292664535326725">Tagumpay! Madali ka na ngayong makakapagtanong habang nagba-browse ka gamit ang panel sa gilid ng Search</translation>
 <translation id="3293668930608086049">Ginagamit ng Brave ang iyong camera at mikropono.</translation>
 <translation id="2827121003398607864">Mas mahusay na ang Brave</translation>
 <translation id="3071313329776323836">Mayroon ka na ngayong mas maraming feature na available sa Brave</translation>
@@ -667,14 +720,18 @@ Hindi mabawi ng Brave ang iyong mga setting.</translation>
 <translation id="5545136190679883344">Kung nakalimutan mo ang iyong passphrase o gusto mong baguhin ang setting na ito, <ph name="BEGIN_LINK"/>i-delete ang data sa Brave sa iyong account<ph name="END_LINK"/>.</translation>
 <translation id="9044562649276955255">Mabilisang buksan ang Gemini sa Brave sa tuwing kailangan mo ito</translation>
 <translation id="5687542525349822727">Itakda ang Brave bilang iyong default</translation>
+<translation id="789179266956577884">Panel sa gilid ng Search</translation>
 <translation id="6396151137840491551">Awtomatikong ina-upgrade ng Brave ang mga hindi secure na koneksyon sa HTTPS kapag posible</translation>
 <translation id="2925193881330501265">Naka-sign in ka sa Brave bilang <ph name="USER_EMAIL_ADDRESS"/>. Pakigamit ang parehong account upang mag-sign in muli.</translation>
 <translation id="3744141798014187630">Naka-sign in na si <ph name="EXISTING_USER"/>. Para panatilihing hiwalay ang iyong pag-browse, mag-sign in sa Brave sa sarili mong profile bilang <ph name="USER_EMAIL_ADDRESS"/>. Makukuha mo rin ang iyong mga bookmark at higit pa sa lahat ng device mo.</translation>
+<translation id="7947655529129620297">Puwede mong i-pin ang Search sa panel sa gilid para magtanong habang nagba-browse ka</translation>
 <translation id="6915252145142862992">Pangalawang pag-install ito ng Brave at hindi ito maaaring gawing iyong default na browser.</translation>
 <translation id="7766756101194440006">Sulitin ang Brave gamit ang Brave app sa iyong <ph name="DEVICE_TYPE"/></translation>
 <translation id="8004582292198964060">Browser</translation>
+<translation id="8008233848513969696">Isara ang panel sa gilid ng Search</translation>
 <translation id="8010081455002666927">I-autodetect</translation>
 <translation id="7685904775439037072">Kapag mayroon nang access ang Brave, makakahingi na ang mga website ng access sa iyo.</translation>
+<translation id="8014387184082426885">Tagumpay! Madali ka na ngayong makakapagtanong habang nagba-browse ka gamit ang panel ng Search</translation>
 <translation id="3230755314472063687">I-pin ang Brave sa iyong taskbar para mabilis itong mapuntahan anumang oras</translation>
 <translation id="80471789339884597">Salamat sa pag-install. Dapat mong i-restart ang lahat ng iyong browser bago gamitin ang <ph name="BUNDLE_NAME"/>.</translation>
 <translation id="8054112667659782652">Palaging ipakita ang shortcut ng Paghahanap ng Larawan</translation>
@@ -690,6 +747,7 @@ Hindi mabawi ng Brave ang iyong mga setting.</translation>
 <translation id="4449306641116952869">Gawing iyo ang Brave</translation>
 <translation id="5334309298019785904">Hindi ma-sync ng ChromeOS ang iyong data dahil hindi available ang Pag-sync para sa domain mo.</translation>
 <translation id="813913629614996137">Sinisimulan...</translation>
+<translation id="7261206269142629538">Puwede mong i-pin ang Search sa Brave para magtanong habang nagba-browse ka</translation>
 <translation id="5775051495647233404">Buksan ang Gemini sa Brave gamit ang keyboard shortcut.</translation>
 <translation id="1081849497974110565">Mga Karagdagang Tuntunin ng Serbisyo ng Brave</translation>
 <translation id="9067428552314418522">Mapanganib ang file na ito, kaya na-block ito ng Brave.</translation>
@@ -716,6 +774,7 @@ Hindi mabawi ng Brave ang iyong mga setting.</translation>
 <translation id="2569754604093464025">Para makatanggap ng mga update sa Brave sa hinaharap, kakailanganin mo ng Windows 10 o mas bago. Gumagamit ng Windows 8 ang computer na ito.</translation>
 <translation id="8362914115861174987">Isalin sa</translation>
 <translation id="8367705492654390392">Magtanong ng kahit na ano</translation>
+<translation id="8121009781989288430">Copyright © <ph name="YEAR"/> Brave LLC. Nakalaan ang lahat ng karapatan.</translation>
 <translation id="7296197595428914424">Para makuha ang iyong mga password at higit pa sa lahat ng device mo, mag-sign in sa Brave. Mase-save ang password na ito sa iyong Brave sync chain pagkatapos mong mag-sign in.</translation>
 <translation id="9098234372282930719">Pagkatapos, kakailanganin mong i-restart ang Brave.</translation>
 <translation id="1327729221471951979">Inirerekomenda ng Brave na alisin mo ito. <ph name="BEGIN_LINK"/>Matuto pa tungkol sa mga sinusuportahang extension<ph name="END_LINK"/></translation>
@@ -725,24 +784,23 @@ Hindi mabawi ng Brave ang iyong mga setting.</translation>
 <translation id="8438543370129609977">Kapag ginamit mo ang Paghahanap ng Larawan, ipapadala sa server ang pamagat ng page, URL, at content, pati ang mga PDF. <ph name="LEARN_MORE"/></translation>
 <translation id="2936579431423833666">Matuto pa tungkol sa paghahanap gamit ang Paghahanap ng Larawan sa Brave</translation>
 <translation id="6914496861676471566">Sira o di-wasto ang archive ng installer. Mangyaring i-download muli ang Brave.</translation>
-<translation id="4378573854226202617">Nagre-require ang Brave ng Windows 10 o mas bago.</translation>
 <translation id="6431861494713261006">Opsyonal: Tumulong na pahusayin ang mga feature at performance ng ChromeOS sa pamamagitan ng awtomatikong pagpapadala sa Brave ng data ng diagnostic at paggamit.</translation>
 <translation id="8691137711639873980">Para magamit at ma-save ang data ng Brave sa iyong Brave sync chain, i-verify na ikaw ito</translation>
+<translation id="623223661468907392">Ilunsad ulit ang Brave para lumipat</translation>
 <translation id="3251012123600267109">Nagpapakita ng mga prompt na mag-sign in sa Brave</translation>
 <translation id="2097604701283463988">Luma na ang Brave</translation>
 <translation id="6080203201796279095">Salamat sa pagpili sa Brave bilang iyong default browser!</translation>
 <translation id="871233388178581868">Masusuri ng Brave ang iyong mga password kapag na-save mo ang mga ito</translation>
 <translation id="8525579356836940628">Inihinto ang Pag-install</translation>
 <translation id="909104880763805392">Dalhin ang iyong mga password, tab, at higit pa nang on the go gamit ang Brave app sa <ph name="DEVICE_TYPE"/> mo</translation>
-<translation id="3667461919057407535">Mabigyan ng babala kung makikita ng Brave ang isa sa iyong mga password sa isang pampublikong breach sa data</translation>
 <translation id="8555465886620020932">Error sa serbisyo: <ph name="SERVICE_ERROR"/>.</translation>
 <translation id="7998982887712810347">May mga shortcut ang ilang feature at extension ng Brave. Puwede mong piliing i-on ulit ang mga ito.</translation>
 <translation id="8556420416730706394">Puwede mong i-pin ang Paghahanap ng Larawan para madali itong ma-access; i-click ang button na I-pin sa itaas ng panel sa gilid</translation>
 <translation id="856656450041460113">Maghanap sa listahan ng wika</translation>
 <translation id="839677568225616901">Maraming organisasyon ang namamahala sa Brave</translation>
-<translation id="8121009781989288430">Copyright © <ph name="YEAR"/> Ang Mga May-akda ng Brave. Nakalaan ang lahat ng karapatan.</translation>
 <translation id="3052349005266761501">Inilulunsad ang Brave...</translation>
 <translation id="8624541899164515475">Mga setting, magbubukas sa bagong tab.</translation>
+<translation id="8647316383949836607">Tagumpay! Madali ka na ngayong makakapagtanong habang nagba-browse ka gamit ang Search sa panel sa gilid</translation>
 <translation id="5128665650717824082">Hindi puwedeng gawing default na browser mo ang Brave na Pang-test.</translation>
 <translation id="3053208669360972929">Maghanap gamit ang Brave mula sa kahit saan</translation>
 <translation id="2433912322225810055">Kinokontrol din nito kung anong pahina ang ipinapakita kapag sinimulan mo ang Brave o naghanap mula sa Omnibox.</translation>
@@ -763,7 +821,10 @@ Hindi mabawi ng Brave ang iyong mga setting.</translation>
 <translation id="7289323009146924152">Magdagdag ng Profile sa Brave</translation>
 <translation id="2922281028449999368">Hindi ma-save ng ChromeOS ang data ng Brave sa iyong Brave sync chain dahil sa isang error sa pag-sign in</translation>
 <translation id="1150745254876977823">Nire-require sa iyo ng organisasyon mo na mag-sign in sa Brave</translation>
+<translation id="6845099034750798397">Nagre-require ang Brave ng Windows 10 na bersyon 1809 o mas bago.</translation>
 <translation id="8285294305439559616">Sinusubukan ng Brave na ipakita ang mga password. I-type ang password sa Windows upang payagan ito.</translation>
+<translation id="8910309838319708610">Tagumpay! Madali ka na ngayong makakapagtanong habang nagba-browse ka gamit ang AI Mode ng Search</translation>
+<translation id="3439207057732627225">Puwedeng gumamit ang pinapamahalaang browser na ito ng Gemini assistant na na-set up para sa trabaho ng <ph name="DOMAIN"/>. Puwede itong maghanap ng impormasyon at magbigay ng mga sagot na nakabatay sa mga file at naaprubahang serbisyo ng organisasyon. Posibleng hindi inirerekomenda ang paggamit nito sa personal na profile. Hindi maililipat ang history ng chat. Nire-require sa paglipat na ilunsad ulit ang Brave.</translation>
 <translation id="4684884244620579559">Hindi na Brave ang iyong default browser. Gawing default browser ang Brave?</translation>
 <translation id="6389268239133412586">Hindi ma-update ang Brave</translation>
 <translation id="8944232836376404813">Magagawa ng aksyong ito na:
@@ -797,10 +858,12 @@ Hindi mabawi ng Brave ang iyong mga setting.</translation>
 <translation id="5190991181158966940">Para makatanggap ng mga update sa Brave sa hinaharap, mangangailangan ka ng Windows 10 o mas bago. Ang computer na ito ay gumagamit ng Windows 8.1.</translation>
 <translation id="7863882214613921971">Buksan ang Link sa bagong &amp;tab ng Brave</translation>
 <translation id="911206726377975832">Tatanggalin din ang iyong data sa pag-browse?</translation>
+<translation id="9118146721060781133">May bagong icon ang button na "Mga Gawaing Batay sa Konteksto" sa toolbar. I-click ito para magtanong habang nagba-browse ka gamit ang Mga Gawaing Batay sa Konteksto.</translation>
 <translation id="9134482777260927479">Tulong sa homework</translation>
 <translation id="9148058034647219655">Lumabas</translation>
 <translation id="2792073155252170448">Magpatuloy kung saan ka huminto: Puwedeng i-restore ng Brave ang iyong mga tab sa tuwing magre-restart ka. Para i-on ito, pumunta sa</translation>
 <translation id="2444257125841652328">Na-configure ng iyong system administrator ang Brave na magbukas ng alternatibong browser para i-access ang <ph name="TARGET_URL_HOSTNAME"/>.</translation>
+<translation id="6263852462900944892">Tagumpay! Madali ka na ngayong makakapagtanong habang nagba-browse ka gamit ang Search sa Brave</translation>
 <translation id="7902365066753170041">Ilunsad ulit para ma-update ang Brave</translation>
 <translation id="538146372587193686">Brave Origin (mDNS-In)</translation>
 <translation id="296137235951584143">Gawing iyo ang Brave</translation>
@@ -826,13 +889,25 @@ Hindi mabawi ng Brave ang iyong mga setting.</translation>
 <translation id="4624945300945265642">Buksan ang link sa inco&amp;gnito window ng Brave</translation>
 <translation id="6554952862405000915">Buksan ang Link sa Inco&amp;gnito Window ng Brave</translation>
 <translation id="8274659559228306809">{COUNT,plural, =0{May available na bagong update para sa Brave at ilalapat ito sa sandaling maglunsad ka ulit.}=1{May available na bagong update para sa Brave at ilalapat ito sa sandaling maglunsad ka ulit. Hindi bubukas ulit ang iyong Incognito window.}one{May available na bagong update para sa Brave at ilalapat ito sa sandaling maglunsad ka ulit. Hindi bubukas ulit ang iyong # Incognito window.}other{May available na bagong update para sa Brave at ilalapat ito sa sandaling maglunsad ka ulit. Hindi bubukas ulit ang iyong # na Incognito window.}}</translation>
+<translation id="6563151024449490316">{COUNT, plural,
+          =1 {May available na bagong update para sa Brave at mailalapat ito sa sandaling mag-relaunch ka. May nakabukas na Private o Isolated na window. Hindi na ito muling magbubukas pagkatapos mong mag-relaunch.}
+          other {May available na bagong update para sa Brave at mailalapat ito sa sandaling mag-relaunch ka. May # Private at Isolated na window na nakabukas sa iba't ibang profile. Hindi na muling magbubukas ang mga ito pagkatapos mong mag-relaunch.}}</translation>
 <translation id="7347727235538318126">Magagawa nito kayong magbahagi ng content mula sa Brave sa inyong local devices, tulad ng TV o speaker.</translation>
 <translation id="3829358914761176693">{COUNT,plural, =0{Hinihiling ng iyong administrator na ilunsad mo ulit ang Brave para mailapat ang update na ito}=1{Hinihiling ng iyong administrator na ilunsad mo ulit ang Brave para mailapat ang update na ito. Hindi bubukas ulit ang iyong Incognito window.}one{Hinihiling ng iyong administrator na ilunsad mo ulit ang Brave para mailapat ang update na ito. Hindi bubukas ulit ang iyong # Incognito window.}other{Hinihiling ng iyong administrator na ilunsad mo ulit ang Brave para mailapat ang update na ito. Hindi bubukas ulit ang iyong # na Incognito window.}}</translation>
+<translation id="309471904180192023">{COUNT, plural,
+              =1 {Hinihiling ng iyong administrator na i-relaunch mo ang Brave para mailapat ang update na ito. May nakabukas na Private o Isolated na window. Hindi na ito muling magbubukas pagkatapos mong mag-relaunch.}
+              other {Hinihiling ng iyong administrator na i-relaunch mo ang Brave para mailapat ang update na ito. May # Private at Isolated na window na nakabukas sa iba't ibang profile. Hindi na muling magbubukas ang mga ito pagkatapos mong mag-relaunch.}}</translation>
 <translation id="552349673358711446">{COUNT,plural, =0{Ipinag-aatas ng iyong administrator na ilunsad mo ulit ang Brave para mailapat ang isang update}=1{Ipinag-aatas ng iyong administrator na ilunsad mo ulit ang Brave para mailapat ang isang update. Hindi bubukas ulit ang iyong Incognito window.}one{Ipinag-aatas ng iyong administrator na ilunsad mo ulit ang Brave para mailapat ang isang update. Hindi bubukas ulit ang iyong # Incognito window.}other{Ipinag-aatas ng iyong administrator na ilunsad mo ulit ang Brave para mailapat ang isang update. Hindi bubukas ulit ang iyong # na Incognito window.}}</translation>
+<translation id="2001710624712041556">{COUNT, plural,
+              =1 {Kinakailangan ng iyong administrator na i-relaunch mo ang Brave para mailapat ang isang update. May nakabukas na Private o Isolated na window. Hindi na ito muling magbubukas pagkatapos mong mag-relaunch.}
+              other {Kinakailangan ng iyong administrator na i-relaunch mo ang Brave para mailapat ang isang update. May # Private at Isolated na window na nakabukas sa iba't ibang profile. Hindi na muling magbubukas ang mga ito pagkatapos mong mag-relaunch.}}</translation>
 <translation id="1400696845469684552">{COUNT, plural,
               =0 {Kinakailangan ng Advanced Protection na i-relaunch ang Brave upang mailapat ang update}
               =1 {Kinakailangan ng Advanced Protection na i-relaunch ang Brave upang mailapat ang update. Hindi muling bubuksan ang iyong Private na window.}
               other {Kinakailangan ng Advanced Protection na i-relaunch ang Brave upang mailapat ang update. Hindi muling bubuksan ang iyong # Private na mga window.}}</translation>
+<translation id="497800257448479081">{COUNT, plural,
+              =1 {Kinakailangan ng Advanced Protection na i-relaunch mo ang Brave para mailapat ang isang update. May nakabukas na Private o Isolated na window. Hindi na ito muling magbubukas pagkatapos mong mag-relaunch.}
+              other {Kinakailangan ng Advanced Protection na i-relaunch mo ang Brave para mailapat ang isang update. May # Private at Isolated na window na nakabukas sa iba't ibang profile. Hindi na muling magbubukas ang mga ito pagkatapos mong mag-relaunch.}}</translation>
 <translation id="5749154344207139683">Tulungan kaming mapahusay ang Pribado sa pamamagitan ng pagsagot sa 1 minutong survey na ito.</translation>
 <translation id="79269250264141507">Kapag nag-type ka sa address bar o box para sa paghahanap, ipinapadala ng Brave ang tina-type mo sa iyong default na search engine para makakuha ng mas mahuhusay na suhestyon. Naka-off ito sa Pribado.</translation>
 <translation id="2589970573128789862">Brave Private</translation>

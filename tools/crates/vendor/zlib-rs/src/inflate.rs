@@ -20,7 +20,7 @@ use crate::{
     adler32::adler32,
     c_api::{gz_header, z_checksum, z_size, z_stream, Z_DEFLATED},
     inflate::writer::Writer,
-    Code, InflateFlush, ReturnCode, DEF_WBITS, MAX_WBITS, MIN_WBITS,
+    traceln, Code, InflateFlush, ReturnCode, DEF_WBITS, MAX_WBITS, MIN_WBITS,
 };
 
 use crate::crc32::{crc32, Crc32Fold};
@@ -152,8 +152,24 @@ impl<'a> InflateStream<'a> {
 
 const MAX_BITS: u8 = 15; // maximum number of bits in a code
 const MAX_DIST_EXTRA_BITS: u8 = 13; // maximum number of extra distance bits
-                                    //
-pub fn uncompress_slice<'a>(
+
+/// Decompresses `input` into the provided `output` buffer.
+///
+/// Returns a subslice of `output` containing the decompressed bytes and a
+/// [`ReturnCode`] indicating the result of the operation. Returns [`ReturnCode::BufError`] if
+/// there is insufficient output space.
+///
+/// # Example
+///
+/// ```
+/// # use zlib_rs::*;
+/// # fn foo(compressed: &[u8]) {
+/// let mut buffer = [0u8; 1024];
+/// let (decompressed, rc) = decompress_slice(&mut buffer, compressed, InflateConfig::default());
+/// assert_eq!(rc, ReturnCode::Ok);
+/// # }
+/// ```
+pub fn decompress_slice<'a>(
     output: &'a mut [u8],
     input: &[u8],
     config: InflateConfig,
@@ -663,7 +679,7 @@ impl State<'_> {
                         } else if here.op & 32 != 0 {
                             // end of block
 
-                            // eprintln!("inflate:         end of block");
+                            traceln!("inflate:         end of block");
 
                             self.back = usize::MAX;
                             mode = Mode::Type;
@@ -691,8 +707,7 @@ impl State<'_> {
                         // NOTE: this branch must be kept in sync with its counterpart in `dispatch`
                         if writer.is_full() {
                             restore!();
-                            #[cfg(all(test, feature = "std"))]
-                            eprintln!("Ok: writer is full ({} bytes)", self.writer.capacity());
+                            traceln!("Ok: writer is full ({} bytes)", self.writer.capacity());
                             return ControlFlow::Break(ReturnCode::Ok);
                         }
 
@@ -718,7 +733,7 @@ impl State<'_> {
                             self.back += extra;
                         }
 
-                        // eprintln!("inflate: length {}", state.length);
+                        traceln!("inflate: length {}", self.length);
 
                         self.was = self.length;
 
@@ -765,6 +780,7 @@ impl State<'_> {
                         }
 
                         bit_reader.drop_bits(here.bits);
+                        self.back += here.bits as usize;
 
                         if here.op & 64 != 0 {
                             restore!();
@@ -803,7 +819,7 @@ impl State<'_> {
                             );
                         }
 
-                        // eprintln!("inflate: distance {}", state.offset);
+                        traceln!("inflate: distance {}", self.offset);
 
                         break 'top Mode::Match;
                     }
@@ -811,8 +827,7 @@ impl State<'_> {
                         // NOTE: this branch must be kept in sync with its counterpart in `dispatch`
                         if writer.is_full() {
                             restore!();
-                            #[cfg(all(feature = "std", test))]
-                            eprintln!(
+                            traceln!(
                                 "BufError: writer is full ({} bytes)",
                                 self.writer.capacity()
                             );
@@ -954,6 +969,7 @@ impl State<'_> {
 
                         if self.wbits == 0 {
                             self.wbits = len;
+                            self.window.set_size(1 << len);
                         }
 
                         if len as i32 > MAX_WBITS || len > self.wbits {
@@ -1277,21 +1293,20 @@ impl State<'_> {
                         }
 
                         need_bits!(self, 3);
-                        // self.last = self.bit_reader.bits(1) != 0;
-                        self.flags
-                            .update(Flags::IS_LAST_BLOCK, self.bit_reader.bits(1) != 0);
+                        let last = self.bit_reader.bits(1) != 0;
+                        self.flags.update(Flags::IS_LAST_BLOCK, last);
                         self.bit_reader.drop_bits(1);
 
                         match self.bit_reader.bits(2) {
                             0b00 => {
-                                // eprintln!("inflate:     stored block (last = {last})");
+                                traceln!("inflate:     stored block (last = {last})");
 
                                 self.bit_reader.drop_bits(2);
 
                                 break 'blk Mode::Stored;
                             }
                             0b01 => {
-                                // eprintln!("inflate:     fixed codes block (last = {last})");
+                                traceln!("inflate:     fixed codes block (last = {last})");
 
                                 self.len_table = Table {
                                     codes: Codes::Fixed,
@@ -1314,14 +1329,14 @@ impl State<'_> {
                                 }
                             }
                             0b10 => {
-                                // eprintln!("inflate:     dynamic codes block (last = {last})");
+                                traceln!("inflate:     dynamic codes block (last = {last})");
 
                                 self.bit_reader.drop_bits(2);
 
                                 break 'blk Mode::Table;
                             }
                             0b11 => {
-                                // eprintln!("inflate:     invalid block type");
+                                traceln!("inflate:     invalid block type");
 
                                 self.bit_reader.drop_bits(2);
 
@@ -1341,7 +1356,7 @@ impl State<'_> {
 
                         let hold = self.bit_reader.bits(32) as u32;
 
-                        // eprintln!("hold {hold:#x}");
+                        traceln!("hold {hold:#x}");
 
                         if hold as u16 != !((hold >> 16) as u16) {
                             mode = Mode::Bad;
@@ -1349,7 +1364,7 @@ impl State<'_> {
                         }
 
                         self.length = hold as usize & 0xFFFF;
-                        // eprintln!("inflate:     stored length {}", state.length);
+                        traceln!("inflate:     stored length {}", self.length);
 
                         self.bit_reader.init_bits();
 
@@ -1386,7 +1401,7 @@ impl State<'_> {
                         if !cfg!(feature = "__internal-fuzz-disable-checksum") && self.wrap != 0 {
                             need_bits!(self, 32);
 
-                            self.total += self.writer.len();
+                            self.total = self.total.wrapping_add(self.writer.len());
 
                             if self.wrap & 4 != 0 {
                                 if self.gzip_flags != 0 {
@@ -1439,7 +1454,7 @@ impl State<'_> {
                             self.back += extra;
                         }
 
-                        // eprintln!("inflate: length {}", state.length);
+                        traceln!("inflate: length {}", self.length);
 
                         self.was = self.length;
 
@@ -1448,8 +1463,7 @@ impl State<'_> {
                     Mode::Lit => {
                         // NOTE: this branch must be kept in sync with its counterpart in `len_and_friends`
                         if self.writer.is_full() {
-                            #[cfg(all(test, feature = "std"))]
-                            eprintln!("Ok: writer is full ({} bytes)", self.writer.capacity());
+                            traceln!("Ok: writer is full ({} bytes)", self.writer.capacity());
                             break 'label self.inflate_leave(ReturnCode::Ok);
                         }
 
@@ -1493,6 +1507,7 @@ impl State<'_> {
                         }
 
                         self.bit_reader.drop_bits(here.bits);
+                        self.back += here.bits as usize;
 
                         if here.op & 64 != 0 {
                             mode = Mode::Bad;
@@ -1521,7 +1536,7 @@ impl State<'_> {
                             break 'label self.bad("invalid distance code too far back\0");
                         }
 
-                        // eprintln!("inflate: distance {}", state.offset);
+                        traceln!("inflate: distance {}", self.offset);
 
                         break 'blk Mode::Match;
                     }
@@ -1530,8 +1545,7 @@ impl State<'_> {
 
                         'match_: loop {
                             if self.writer.is_full() {
-                                #[cfg(all(feature = "std", test))]
-                                eprintln!(
+                                traceln!(
                                     "BufError: writer is full ({} bytes)",
                                     self.writer.capacity()
                                 );
@@ -1630,8 +1644,7 @@ impl State<'_> {
 
                         let InflateTable::Success { root, used } = inflate_table(
                             CodeType::Codes,
-                            &self.lens,
-                            19,
+                            &self.lens[..19],
                             &mut self.codes_codes,
                             7,
                             &mut self.work,
@@ -1729,8 +1742,7 @@ impl State<'_> {
 
                         let InflateTable::Success { root, used } = inflate_table(
                             CodeType::Lens,
-                            &self.lens,
-                            self.nlen,
+                            &self.lens[..self.nlen],
                             &mut self.len_codes,
                             10,
                             &mut self.work,
@@ -1745,8 +1757,7 @@ impl State<'_> {
 
                         let InflateTable::Success { root, used } = inflate_table(
                             CodeType::Dists,
-                            &self.lens[self.nlen..],
-                            self.ndist,
+                            &self.lens[self.nlen..][..self.ndist],
                             &mut self.dist_codes,
                             9,
                             &mut self.work,
@@ -1793,7 +1804,7 @@ impl State<'_> {
                         let msg = "repeated call with bad state\0";
                         #[cfg(all(feature = "std", test))]
                         dbg!(msg);
-                        self.error_message = Some(msg);
+                        self.error_message.get_or_insert(msg);
 
                         break 'label ReturnCode::DataError;
                     }
@@ -2173,24 +2184,29 @@ impl InflateAllocOffsets {
     fn new() -> Self {
         use core::mem::size_of;
 
-        // 64B padding for SIMD operations
+        // 64B padding for SIMD operations. This allows unaligned operations (up to 512-bit) to run
+        // off the end of the object without issue.
         const WINDOW_PAD_SIZE: usize = 64;
 
+        // 64B alignment of individual items in the alloc.
+        // Note that changing this also requires changes in 'init' and 'copy'.
+        const ALIGN_SIZE: usize = 64;
         let mut curr_size = 0usize;
 
         /* Define sizes */
-        let window_size = (1 << MAX_WBITS) + WINDOW_PAD_SIZE;
         let state_size = size_of::<State>();
+        let window_size = (1 << MAX_WBITS) + WINDOW_PAD_SIZE;
 
         /* Calculate relative buffer positions and paddings */
-        let window_pos = curr_size.next_multiple_of(WINDOW_PAD_SIZE);
-        curr_size += window_pos + window_size;
+        let state_pos = curr_size.next_multiple_of(ALIGN_SIZE);
+        curr_size = state_pos + state_size;
 
-        let state_pos = curr_size.next_multiple_of(64);
-        curr_size += state_pos + state_size;
+        let window_pos = curr_size.next_multiple_of(ALIGN_SIZE);
+        curr_size = window_pos + window_size;
 
-        /* Add 64-1 or 4096-1 to allow window alignment, and round size of buffer up to multiple of 64 */
-        let total_size = (curr_size + (WINDOW_PAD_SIZE - 1)).next_multiple_of(64);
+        /* Add ALIGN_SIZE-1 to allow alignment (done in the 'init' and 'copy' functions), and round
+         * size of buffer up to next multiple of ALIGN_SIZE */
+        let total_size = (curr_size + (ALIGN_SIZE - 1)).next_multiple_of(ALIGN_SIZE);
 
         Self {
             total_size,
@@ -2200,6 +2216,9 @@ impl InflateAllocOffsets {
     }
 }
 
+/// Configuration for decompresssion.
+///
+/// Used with [`decompress_slice`].
 #[derive(Debug, Clone, Copy, Hash, PartialEq, Eq)]
 pub struct InflateConfig {
     pub window_bits: i32,
@@ -2256,7 +2275,9 @@ pub fn init(stream: &mut z_stream, config: InflateConfig) -> ReturnCode {
     let buf = unsafe { allocation_start.as_ptr().add(align_offset) };
 
     let window_allocation = unsafe { buf.add(allocs.window_pos) };
-    let window = unsafe { Window::from_raw_parts(window_allocation, (1 << MAX_WBITS) + 64) };
+    let window = unsafe {
+        Window::from_padded_raw_parts(window_allocation, (1 << MAX_WBITS) + 64, 1 << MAX_WBITS)
+    };
     state.window = window;
 
     let state_allocation = unsafe { buf.add(allocs.state_pos).cast::<State>() };
@@ -2300,13 +2321,19 @@ pub fn reset_with_config(stream: &mut InflateStream, config: InflateConfig) -> R
     }
 
     if window_bits != 0 && !(MIN_WBITS..=MAX_WBITS).contains(&window_bits) {
-        #[cfg(feature = "std")]
-        eprintln!("invalid windowBits");
+        traceln!("invalid windowBits");
         return ReturnCode::StreamError;
     }
 
     stream.state.wrap = wrap as u8;
     stream.state.wbits = window_bits as _;
+    stream.state.window.set_size(
+        1 << if window_bits == 0 {
+            MAX_WBITS
+        } else {
+            window_bits
+        },
+    );
 
     reset(stream)
 }
@@ -2360,7 +2387,7 @@ pub fn codes_used(stream: &InflateStream) -> usize {
 
 pub unsafe fn inflate(stream: &mut InflateStream, flush: InflateFlush) -> ReturnCode {
     if stream.next_out.is_null() || (stream.next_in.is_null() && stream.avail_in != 0) {
-        return ReturnCode::StreamError as _;
+        return ReturnCode::StreamError;
     }
 
     let state = &mut stream.state;
@@ -2388,8 +2415,8 @@ pub unsafe fn inflate(stream: &mut InflateStream, flush: InflateFlush) -> Return
     let in_read = state.bit_reader.as_ptr() as usize - stream.next_in as usize;
     let out_written = state.out_available - (state.writer.capacity() - state.writer.len());
 
-    stream.total_in += in_read as z_size;
-    state.total += out_written;
+    stream.total_in = stream.total_in.wrapping_add(in_read as z_size);
+    state.total = state.total.wrapping_add(out_written);
     stream.total_out = state.total as _;
 
     stream.avail_in = state.bit_reader.bytes_remaining() as u32;
@@ -2432,12 +2459,12 @@ pub unsafe fn inflate(stream: &mut InflateStream, flush: InflateFlush) -> Return
 
     stream.data_type = state.decoding_state();
 
-    if ((in_read == 0 && out_written == 0) || flush == InflateFlush::Finish as _)
-        && err == (ReturnCode::Ok as _)
+    if ((in_read == 0 && out_written == 0) || flush == InflateFlush::Finish)
+        && err == ReturnCode::Ok
     {
-        ReturnCode::BufError as _
+        ReturnCode::BufError
     } else {
-        err as _
+        err
     }
 }
 
@@ -2475,15 +2502,19 @@ pub fn sync(stream: &mut InflateStream) -> ReturnCode {
     }
 
     // search available input
-    // SAFETY: user guarantees that pointer and length are valid.
-    let slice = unsafe { core::slice::from_raw_parts(stream.next_in, stream.avail_in as usize) };
+    let slice = if stream.next_in.is_null() || stream.avail_in == 0 {
+        &[]
+    } else {
+        // SAFETY: user guarantees that pointer and length are valid.
+        unsafe { core::slice::from_raw_parts(stream.next_in, stream.avail_in as usize) }
+    };
 
     let len;
     (state.have, len) = syncsearch(state.have, slice);
     // SAFETY: syncsearch() returns an index that is in-bounds of the slice.
     stream.next_in = unsafe { stream.next_in.add(len) };
     stream.avail_in -= len as u32;
-    stream.total_in += len as z_size;
+    stream.total_in = stream.total_in.wrapping_add(len as z_size);
 
     /* return no joy or set up to restart inflate() on a new block */
     if state.have != 4 {
@@ -2713,7 +2744,45 @@ mod tests {
 
         let config = InflateConfig { window_bits: 15 };
 
-        let (_decompressed, err) = uncompress_slice(&mut output, &input, config);
+        let (_decompressed, err) = decompress_slice(&mut output, &input, config);
         assert_eq!(err, ReturnCode::DataError);
+    }
+
+    #[test]
+    fn check_total_wraps() {
+        const ORIGINAL: &str = "The quick brown fox jumped over the lazy dog";
+
+        const COMPRESSED: [u8; 52] = [
+            0x78, 0x9c, 0x0b, 0xc9, 0x48, 0x55, 0x28, 0x2c, 0xcd, 0x4c, 0xce, 0x56, 0x48, 0x2a,
+            0xca, 0x2f, 0xcf, 0x53, 0x48, 0xcb, 0xaf, 0x50, 0xc8, 0x2a, 0xcd, 0x2d, 0x48, 0x4d,
+            0x51, 0xc8, 0x2f, 0x4b, 0x2d, 0x52, 0x28, 0xc9, 0x48, 0x55, 0xc8, 0x49, 0xac, 0xaa,
+            0x54, 0x48, 0xc9, 0x4f, 0x07, 0x00, 0x6b, 0x93, 0x10, 0x30,
+        ];
+
+        let mut stream = z_stream::default();
+        let err = init(&mut stream, InflateConfig { window_bits: 15 });
+        assert_eq!(err, ReturnCode::Ok);
+
+        let stream = unsafe { InflateStream::from_stream_mut(&mut stream) }.unwrap();
+        let start = usize::MAX - 10;
+        stream.state.total = start;
+
+        let mut output = [0u8; 64];
+        stream.next_in = COMPRESSED.as_ptr() as *mut u8;
+        stream.avail_in = COMPRESSED.len() as _;
+        stream.next_out = output.as_mut_ptr();
+        stream.avail_out = output.len() as _;
+
+        let err = unsafe { inflate(stream, InflateFlush::NoFlush) };
+        assert_eq!(err, ReturnCode::StreamEnd);
+
+        assert_eq!(stream.avail_out as usize, output.len() - ORIGINAL.len());
+        assert_eq!(&output[..ORIGINAL.len()], ORIGINAL.as_bytes());
+        assert_eq!(
+            stream.total_out,
+            start.wrapping_add(ORIGINAL.len()) as crate::c_api::z_size
+        );
+
+        end(stream);
     }
 }

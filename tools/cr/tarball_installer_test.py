@@ -20,6 +20,7 @@ import os
 import sys
 import tarfile
 import tempfile
+import time
 import unittest
 import zipfile
 from pathlib import Path
@@ -121,6 +122,7 @@ class TarballInstallerTest(unittest.TestCase):
         sha256sum: str | None = None,
         size_bytes: int | None = None,
         owns_dest: bool = True,
+        preserve_mtime: bool = True,
     ) -> m.TarballInstaller:
         """A `TarballInstaller` for `data`, defaulting to its true size/sha256."""
         return m.TarballInstaller(
@@ -130,6 +132,7 @@ class TarballInstallerTest(unittest.TestCase):
             sha256sum=_sha256(data) if sha256sum is None else sha256sum,
             size_bytes=len(data) if size_bytes is None else size_bytes,
             owns_dest=owns_dest,
+            preserve_mtime=preserve_mtime,
         )
 
     def _download(self, data: bytes):
@@ -283,6 +286,62 @@ class TarballInstallerTest(unittest.TestCase):
         installer = self._installer(data, object_name='pkg.zip')
         self.assertTrue(installer.install(self._download(data)))
         self.assertEqual((self.dest / 'f').read_bytes(), b'x')
+
+    def _mtime_zero_tar(self):
+        file_info = tarfile.TarInfo('dir/f')
+        file_info.size = 1
+        file_info.mtime = 0
+        dir_info = _tar_member('dir', tarfile.DIRTYPE)
+        dir_info.mode = 0o755
+        dir_info.mtime = 0
+        buf = io.BytesIO()
+        with tarfile.open(fileobj=buf, mode='w:gz') as tar:
+            tar.addfile(dir_info)
+            tar.addfile(file_info, io.BytesIO(b'x'))
+        return buf.getvalue()
+
+    def test_install_preserves_archive_member_mtimes_by_default(self):
+        data = self._mtime_zero_tar()
+        self._installer(data).install(self._download(data))
+        self.assertEqual((self.dest / 'dir/f').stat().st_mtime, 0)
+        self.assertEqual((self.dest / 'dir').stat().st_mtime, 0)
+
+    def test_install_without_preserve_mtime_keeps_write_times(self):
+        data = self._mtime_zero_tar()
+        before = time.time() - 1
+        self._installer(data, preserve_mtime=False).install(
+            self._download(data)
+        )
+        self.assertGreater((self.dest / 'dir/f').stat().st_mtime, before)
+        self.assertGreater((self.dest / 'dir').stat().st_mtime, before)
+
+    _ZIP_DATE_TIME = (2000, 1, 1, 12, 0, 0)
+
+    def _dated_zip(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, 'w') as archive:
+            archive.writestr(zipfile.ZipInfo('f', self._ZIP_DATE_TIME), 'x')
+        return buf.getvalue()
+
+    @unittest.skipIf(
+        sys.platform == 'win32', 'zipfile never restores mtimes on Windows'
+    )
+    def test_install_preserves_zip_mtimes_by_default(self):
+        data = self._dated_zip()
+        self._installer(data, object_name='pkg.zip').install(
+            self._download(data)
+        )
+        # Zip times are local time, not UTC.
+        expected = time.mktime((*self._ZIP_DATE_TIME, 0, 0, -1))
+        self.assertEqual((self.dest / 'f').stat().st_mtime, expected)
+
+    def test_install_without_preserve_mtime_keeps_zip_write_times(self):
+        data = self._dated_zip()
+        before = time.time() - 1
+        self._installer(
+            data, object_name='pkg.zip', preserve_mtime=False
+        ).install(self._download(data))
+        self.assertGreater((self.dest / 'f').stat().st_mtime, before)
 
     def test_install_is_idempotent(self):
         data = _make_tar([('f', b'x')])
@@ -514,6 +573,20 @@ class ForObjectTest(unittest.TestCase):
             },
         )
         self.assertFalse(inst.owns_dest)
+
+    def test_preserve_mtime_defaults_on_and_passes_through(self):
+        obj = {'object_name': 'x.tar.gz', 'sha256sum': 'abc', 'size_bytes': 1}
+        base = 'https://example.com/'
+        self.assertTrue(
+            m.TarballInstaller.for_object(
+                Path('/dest'), base, obj
+            ).preserve_mtime
+        )
+        self.assertFalse(
+            m.TarballInstaller.for_object(
+                Path('/dest'), base, obj, preserve_mtime=False
+            ).preserve_mtime
+        )
 
 
 class MainTest(unittest.TestCase):

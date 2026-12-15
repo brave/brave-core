@@ -6,10 +6,14 @@
 #include <algorithm>
 #include <array>
 
+#include "base/command_line.h"
 #include "base/files/file_path.h"
+#include "base/location.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/path_service.h"
 #include "base/run_loop.h"
+#include "base/strings/strcat.h"
+#include "base/strings/to_string.h"
 #include "base/test/scoped_feature_list.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_utils.h"
 #include "brave/components/constants/brave_paths.h"
@@ -19,8 +23,11 @@
 #include "chrome/browser/ui/browser_window.h"
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "content/public/browser/render_frame_host.h"
+#include "content/public/common/content_switches.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
+#include "content/public/test/hit_test_region_observer.h"
 #include "extensions/test/test_extension_dir.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
@@ -40,6 +47,28 @@ constexpr auto kAllowedScreenSizes = std::to_array<const gfx::Size>(
     {gfx::Size(1280, 800), gfx::Size(1366, 768), gfx::Size(1440, 900),
      gfx::Size(1680, 1050), gfx::Size(1920, 1080), gfx::Size(2560, 1440),
      gfx::Size(3840, 2160)});
+
+// Matches ChromeClientImpl::BraveGetScreenInfos: the smallest allowed
+// resolution that can fit the (already farbled) window.
+gfx::Size SmallestAllowedScreenSizeFor(int width, int height) {
+  for (const auto& size : kAllowedScreenSizes) {
+    if (size.width() >= width && size.height() >= height) {
+      return size;
+    }
+  }
+  return kAllowedScreenSizes.back();
+}
+
+// Farbling spoofs screenX/screenY to [0, 8]. EXPECT_GE(8, value) is not
+// enough: it also passes for unfarbled negative coordinates (e.g. -189
+// on a secondary display).
+void ExpectFarbledScreenCoordinate(
+    int value,
+    base::Location location = base::Location::Current()) {
+  SCOPED_TRACE(location.ToString());
+  EXPECT_GE(value, 0);
+  EXPECT_LE(value, 8);
+}
 
 }  // namespace
 
@@ -89,6 +118,12 @@ class WidgetBoundsChangeWaiter final : public views::WidgetObserver {
 
 class BraveScreenFarblingBrowserTest : public InProcessBrowserTest {
  public:
+  void SetUpCommandLine(base::CommandLine* command_line) override {
+    InProcessBrowserTest::SetUpCommandLine(command_line);
+    command_line->AppendSwitchASCII(switches::kEnableBlinkFeatures,
+                                    "WindowOpenSplitTab");
+  }
+
   void SetUpOnMainThread() override {
     InProcessBrowserTest::SetUpOnMainThread();
 
@@ -102,13 +137,18 @@ class BraveScreenFarblingBrowserTest : public InProcessBrowserTest {
     ASSERT_TRUE(embedded_test_server()->Start());
 
     parent_url_ = embedded_test_server()->GetURL("a.com", "/iframe.html");
+    cross_site_parent_url_ =
+        embedded_test_server()->GetURL("a.com", "/cross_site_iframe.html");
   }
 
   std::string LoadExtension(const base::FilePath& path) {
     extensions::ChromeTestExtensionLoader loader(browser()->GetProfile());
     scoped_refptr<const extensions::Extension> extension =
         loader.LoadExtension(path);
-    EXPECT_TRUE(extension);
+    if (!extension) {
+      ADD_FAILURE() << "Failed to load extension";
+      return std::string();
+    }
     return extension->id();
   }
 
@@ -281,22 +321,32 @@ class BraveScreenFarblingBrowserTest : public InProcessBrowserTest {
     }
   }
 
-  enum class TestMode { kIframe, kWindowSize, kWindowPosition };
+  enum class TestMode { kIframe, kWindowSize, kWindowPosition, kAnchor };
 
   void FarbleScreenPopupPosition(const gfx::Rect& bounds) {
     const gfx::Rect parent_bounds = SetBounds(bounds);
     for (bool allow_fingerprinting : {false, true}) {
       SetFingerprintingSetting(allow_fingerprinting);
       ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), parent_url()));
-      for (TestMode test_mode : {TestMode::kIframe, TestMode::kWindowSize,
-                                 TestMode::kWindowPosition}) {
-        const char* script =
-            "open('/simple.html', '', `"
-            "left=30,"
+      for (TestMode test_mode :
+           {TestMode::kIframe, TestMode::kWindowSize, TestMode::kWindowPosition,
+            TestMode::kAnchor}) {
+        const char* features =
+            "`popup,left=30,"
             "top=30,"
             "width=${outerWidth + 20},"
-            "height=${outerHeight + 20}"
-            "`);";
+            "height=${outerHeight + 20}`";
+        const std::string script =
+            test_mode == TestMode::kAnchor
+                ? base::StrCat({"const a = document.createElement('a');"
+                                "a.href = '/simple.html';"
+                                "a.target = '_blank';"
+                                "a.setAttribute('windowfeatures', ",
+                                features,
+                                ");"
+                                "document.body.appendChild(a);"
+                                "a.click();"})
+                : base::StrCat({"open('/simple.html', '', ", features, ");"});
         content::RenderFrameHost* host =
             test_mode == TestMode::kIframe ? Parent() : IFrame();
         BrowserWindowInterface* popup =
@@ -313,7 +363,8 @@ class BraveScreenFarblingBrowserTest : public InProcessBrowserTest {
         }
         EXPECT_GE(EvalJs(host, "screen.width"), child_bounds.width());
         EXPECT_GE(EvalJs(host, "screen.height"), child_bounds.height());
-        if (test_mode != TestMode::kIframe) {
+        if (test_mode == TestMode::kWindowSize ||
+            test_mode == TestMode::kWindowPosition) {
           auto* widget = views::Widget::GetWidgetForNativeWindow(
               BrowserWindow::FromBrowser(popup)->GetNativeWindow());
           auto bounds_before = BrowserWindow::FromBrowser(popup)->GetBounds();
@@ -340,13 +391,112 @@ class BraveScreenFarblingBrowserTest : public InProcessBrowserTest {
     }
   }
 
+  // Verifies that a cross-site iframe receives the same farbled screen values
+  // as its (cross-origin) top frame, instead of leaking the real display.
+  void FarbleScreenSizeCrossSiteIframe() {
+    for (const auto& test_bounds : kTestWindowBounds) {
+      SetBounds(test_bounds);
+      for (bool allow_fingerprinting : {false, true}) {
+        SCOPED_TRACE(base::StrCat(
+            {test_bounds.ToString(),
+             " allow_fingerprinting=", base::ToString(allow_fingerprinting)}));
+        SetFingerprintingSetting(allow_fingerprinting);
+        ASSERT_TRUE(
+            ui_test_utils::NavigateToURL(browser(), cross_site_parent_url()));
+        content::RenderFrameHost* main_frame = Parent();
+        content::RenderFrameHost* cross_site_iframe = IFrame();
+        ASSERT_TRUE(cross_site_iframe);
+        ASSERT_TRUE(WaitForRenderFrameReady(cross_site_iframe));
+        content::WaitForHitTestData(cross_site_iframe);
+        // Sanity check that the iframe is actually a cross-site OOPIF.
+        ASSERT_NE(main_frame->GetLastCommittedOrigin(),
+                  cross_site_iframe->GetLastCommittedOrigin());
+        ASSERT_TRUE(cross_site_iframe->IsCrossProcessSubframe());
+
+        const int main_inner_width =
+            EvalJs(main_frame, "window.innerWidth").ExtractInt();
+        const int main_inner_height =
+            EvalJs(main_frame, "window.innerHeight").ExtractInt();
+        const int main_outer_width =
+            EvalJs(main_frame, "window.outerWidth").ExtractInt();
+        const int main_outer_height =
+            EvalJs(main_frame, "window.outerHeight").ExtractInt();
+        const int iframe_outer_width =
+            EvalJs(cross_site_iframe, "window.outerWidth").ExtractInt();
+        const int iframe_outer_height =
+            EvalJs(cross_site_iframe, "window.outerHeight").ExtractInt();
+        const int main_screen_width =
+            EvalJs(main_frame, "window.screen.width").ExtractInt();
+        const int main_screen_height =
+            EvalJs(main_frame, "window.screen.height").ExtractInt();
+        const int iframe_screen_width =
+            EvalJs(cross_site_iframe, "window.screen.width").ExtractInt();
+        const int iframe_screen_height =
+            EvalJs(cross_site_iframe, "window.screen.height").ExtractInt();
+        const int iframe_screen_x =
+            EvalJs(cross_site_iframe, "window.screenX").ExtractInt();
+        const int iframe_screen_y =
+            EvalJs(cross_site_iframe, "window.screenY").ExtractInt();
+
+        // Whether or not farbling is active, a cross-site iframe must report
+        // the same screen dimensions as its top frame.
+        EXPECT_EQ(main_screen_width, iframe_screen_width);
+        EXPECT_EQ(main_screen_height, iframe_screen_height);
+
+        if (!allow_fingerprinting && !IsFlagDisabled()) {
+          // Shields up: spoof outer* to the top viewport, not the real window.
+          EXPECT_NEAR(iframe_outer_width, main_inner_width, 16);
+          EXPECT_NEAR(iframe_outer_height, main_inner_height, 16);
+          EXPECT_NEAR(iframe_outer_width, main_outer_width, 16);
+          EXPECT_NEAR(iframe_outer_height, main_outer_height, 16);
+          const gfx::Size expected_screen = SmallestAllowedScreenSizeFor(
+              iframe_outer_width, iframe_outer_height);
+          EXPECT_EQ(expected_screen.width(), iframe_screen_width);
+          EXPECT_EQ(expected_screen.height(), iframe_screen_height);
+          EXPECT_EQ(0,
+                    EvalJs(cross_site_iframe,
+                           "window.screen.width - window.screen.availWidth"));
+          EXPECT_EQ(0,
+                    EvalJs(cross_site_iframe,
+                           "window.screen.height - window.screen.availHeight"));
+          ExpectFarbledScreenCoordinate(iframe_screen_x);
+          ExpectFarbledScreenCoordinate(iframe_screen_y);
+          // device-{width,height} must follow the spoofed outer size, not the
+          // real display (e.g. 1920x1080).
+          EXPECT_EQ(
+              true,
+              EvalJs(cross_site_iframe,
+                     "matchMedia(`(min-device-width: ${outerWidth - 2}px) "
+                     "and (max-device-width: ${outerWidth + 2}px)`)"
+                     ".matches"));
+          EXPECT_EQ(
+              true,
+              EvalJs(
+                  cross_site_iframe,
+                  "matchMedia(`(min-device-height: ${outerHeight - 2}px) and "
+                  "(max-device-height: ${outerHeight + 2}px)`).matches"));
+        } else {
+          // Shields down / flag off: real window chrome and screen, not the
+          // viewport-sized spoof. This is what distinguishes farbling from
+          // "iframe simply matches parent".
+          EXPECT_LT(8, iframe_outer_height - main_inner_height);
+          EXPECT_LT(8, iframe_screen_width - main_inner_width);
+          EXPECT_LT(8, iframe_screen_height - main_inner_height);
+          EXPECT_LT(8, main_outer_height - main_inner_height);
+        }
+      }
+    }
+  }
+
   GURL& parent_url() { return parent_url_; }
+  GURL& cross_site_parent_url() { return cross_site_parent_url_; }
 
  protected:
   base::test::ScopedFeatureList feature_list_;
 
  private:
   GURL parent_url_;
+  GURL cross_site_parent_url_;
 };
 
 class BraveScreenFarblingBrowserTest_EnableFlag
@@ -379,6 +529,16 @@ IN_PROC_BROWSER_TEST_F(BraveScreenFarblingBrowserTest_EnableFlag,
 IN_PROC_BROWSER_TEST_F(BraveScreenFarblingBrowserTest_DisableFlag,
                        FarbleScreenSize_DisableFlag) {
   FarbleScreenSize(parent_url(), true);
+}
+
+IN_PROC_BROWSER_TEST_F(BraveScreenFarblingBrowserTest_EnableFlag,
+                       FarbleScreenSizeCrossSiteIframe_EnableFlag) {
+  FarbleScreenSizeCrossSiteIframe();
+}
+
+IN_PROC_BROWSER_TEST_F(BraveScreenFarblingBrowserTest_DisableFlag,
+                       FarbleScreenSizeCrossSiteIframe_DisableFlag) {
+  FarbleScreenSizeCrossSiteIframe();
 }
 
 IN_PROC_BROWSER_TEST_F(BraveScreenFarblingBrowserTest_EnableFlag,
@@ -461,7 +621,7 @@ IN_PROC_BROWSER_TEST_F(BraveScreenFarblingBrowserTest_EnableFlag,
   test_extension_dir.WriteFile(FILE_PATH_LITERAL("popup.html"),
                                "<!doctype html><html>This is a popup</html>");
   std::string extension_id = LoadExtension(test_extension_dir.UnpackedPath());
-  base::RunLoop().RunUntilIdle();  // Ensure the extension is fully loaded.
+  ASSERT_FALSE(extension_id.empty());
   const GURL extension_url("chrome-extension://" + extension_id +
                            "/popup.html");
   FarbleScreenSize(extension_url, false);

@@ -10,6 +10,7 @@
 ## why the filter is required and create an associated tracking issue.
 ##
 
+# #dbus-pending-task
 # These upstream Chromium tests abort in ~BrowserTaskEnvironment with
 # "Check failed: MainThreadIsIdle()" and a single pending UI task posted from
 # dbus::ObjectProxy::OnPendingCallIsComplete; the test bodies themselves pass.

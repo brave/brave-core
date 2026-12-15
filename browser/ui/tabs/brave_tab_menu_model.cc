@@ -12,6 +12,7 @@
 #include "base/feature_list.h"
 #include "brave/browser/containers/containers_service_factory.h"
 #include "brave/browser/ui/browser_commands.h"
+#include "brave/browser/ui/sidebar/sidebar_utils.h"
 #include "brave/browser/ui/tabs/brave_split_tab_menu_model.h"
 #include "brave/browser/ui/tabs/brave_tab_strip_model.h"
 #include "brave/browser/ui/tabs/public/vertical_tab_controller.h"
@@ -40,10 +41,14 @@ BraveTabMenuModel::BraveTabMenuModel(
     ui::SimpleMenuModel::Delegate* delegate,
     TabMenuModelDelegate* tab_menu_model_delegate,
     TabStripModel* tab_strip_model,
-    int index)
-    : TabMenuModel(delegate, tab_menu_model_delegate, tab_strip_model, index) {
-  auto* tab = tab_strip_model->GetTabAtIndex(index);
+    tabs::TabHandle context_tab)
+    : TabMenuModel(delegate,
+                   tab_menu_model_delegate,
+                   tab_strip_model,
+                   context_tab) {
+  auto* tab = context_tab.Get();
   CHECK(tab);
+  const int index = tab_strip_model->GetIndexOfTab(tab);
   auto* browser_window = tab->GetBrowserWindowInterface();
   CHECK(browser_window);
 
@@ -180,6 +185,21 @@ void BraveTabMenuModel::BuildSplitTabEntry(TabStripModel* tab_strip_model,
     return;
   }
 
+  // The web panel's tab is a plain pinned tab, so upstream offers to split it
+  // like any other. It must never join a split. Drop the entry both when the
+  // panel is the clicked tab and when it's the active tab, because
+  // CommandAddToSplit pairs the clicked tab with the active one.
+  // CommandArrangeSplit is exempt: it only rearranges an existing split and
+  // never adds a tab, so it has to keep working on a real split tab while the
+  // panel is open beside it.
+  auto* tab = tab_strip_model->GetTabAtIndex(selected_index);
+  if (*split_cmd != TabStripModel::CommandArrangeSplit &&
+      (sidebar::IsWebPanelTab(tab) ||
+       sidebar::IsWebPanelTabActive(tab->GetBrowserWindowInterface()))) {
+    RemoveItemAt(split_index);
+    return;
+  }
+
   // Capture item properties before removal so we can re-insert at the target.
   const auto label = GetLabelAt(split_index);
   const auto icon = GetIconAt(split_index);
@@ -202,7 +222,7 @@ void BraveTabMenuModel::BuildSplitTabEntry(TabStripModel* tab_strip_model,
   if (*split_cmd == TabStripModel::CommandArrangeSplit) {
     arrange_split_view_submenu_ = std::make_unique<BraveSplitTabMenuModel>(
         tab_strip_model, SplitTabMenuModel::MenuSource::kTabContextMenu,
-        selected_index);
+        tab->GetHandle());
     InsertSubMenuWithStringIdAt(
         insert_index, TabStripModel::CommandArrangeSplit,
         IDS_TAB_CXMENU_ARRANGE_SPLIT, arrange_split_view_submenu_.get());

@@ -10,7 +10,6 @@ import org.jni_zero.JNINamespace;
 import org.jni_zero.NativeMethods;
 
 import org.chromium.chrome.browser.profiles.Profile;
-import org.chromium.chrome.browser.profiles.ProfileManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -177,47 +176,12 @@ public class BraveShieldsContentSettings {
     }
 
     /**
-     * Resets all per-site shields settings for the given URL to the global defaults. Calls each JNI
-     * getter/setter pair directly to avoid broken value conversions in the setShieldsValue
-     * abstraction.
+     * Resets all per-site shields settings for the given URL, so the site follows the global
+     * defaults from this point on -- including any changed later -- rather than freezing in
+     * whatever the defaults happened to be at the moment of the reset.
      */
     public static void resetSiteToDefaults(Profile profile, String siteUrl) {
-        boolean defaultShieldsEnabled =
-                BraveShieldsContentSettingsJni.get().isBraveShieldsEnabled("", profile);
-        BraveShieldsContentSettingsJni.get()
-                .setBraveShieldsEnabled(defaultShieldsEnabled, siteUrl, profile);
-
-        String defaultScripts =
-                BraveShieldsContentSettingsJni.get().getNoScriptControlType("", profile);
-        BraveShieldsContentSettingsJni.get()
-                .setNoScriptControlType(defaultScripts, siteUrl, profile);
-
-        boolean defaultForgetMe =
-                BraveShieldsContentSettingsJni.get().getForgetFirstPartyStorageEnabled("", profile);
-        BraveShieldsContentSettingsJni.get()
-                .setForgetFirstPartyStorageEnabled(defaultForgetMe, siteUrl, profile);
-
-        String defaultFingerprinting =
-                BraveShieldsContentSettingsJni.get().getFingerprintingControlType("", profile);
-        BraveShieldsContentSettingsJni.get()
-                .setFingerprintingControlType(defaultFingerprinting, siteUrl, profile);
-
-        String defaultHttpsUpgrade =
-                BraveShieldsContentSettingsJni.get().getHttpsUpgradeControlType("", profile);
-        BraveShieldsContentSettingsJni.get()
-                .setHttpsUpgradeControlType(defaultHttpsUpgrade, siteUrl, profile);
-
-        String defaultCookies =
-                BraveShieldsContentSettingsJni.get().getCookieControlType("", profile);
-        BraveShieldsContentSettingsJni.get().setCookieControlType(defaultCookies, siteUrl, profile);
-
-        String defaultCosmeticFiltering =
-                BraveShieldsContentSettingsJni.get().getCosmeticFilteringControlType("", profile);
-        String defaultAdControl =
-                BraveShieldsContentSettingsJni.get().getAdControlType("", profile);
-        BraveShieldsContentSettingsJni.get()
-                .setCosmeticFilteringControlType(defaultCosmeticFiltering, siteUrl, profile);
-        BraveShieldsContentSettingsJni.get().setAdControlType(defaultAdControl, siteUrl, profile);
+        BraveShieldsContentSettingsJni.get().resetSiteToDefaults(siteUrl, profile);
     }
 
     public static void setShieldsValue(
@@ -296,63 +260,59 @@ public class BraveShieldsContentSettings {
         return settings;
     }
 
-    public static void setAutoShredPref(String value) {
+    public static void setAutoShredPref(Profile profile, String value) {
         setShieldsValue(
-                ProfileManager.getLastUsedRegularProfile(),
+                profile,
                 "",
                 BraveShieldsContentSettings.RESOURCE_IDENTIFIER_SHRED_SITE_DATA,
                 value,
                 false);
     }
 
-    public static void setFingerprintingPref(String value) {
+    public static void setFingerprintingPref(Profile profile, String value) {
         setShieldsValue(
-                ProfileManager.getLastUsedRegularProfile(),
+                profile,
                 "",
                 BraveShieldsContentSettings.RESOURCE_IDENTIFIER_FINGERPRINTING,
                 value,
                 false);
     }
 
-    public static void setHttpsUpgradePref(String value) {
+    public static void setHttpsUpgradePref(Profile profile, String value) {
         setShieldsValue(
-                ProfileManager.getLastUsedRegularProfile(),
+                profile,
                 "",
                 BraveShieldsContentSettings.RESOURCE_IDENTIFIER_HTTPS_UPGRADE,
                 value,
                 false);
     }
 
-    public static void setCookiesPref(String value) {
+    public static void setCookiesPref(Profile profile, String value) {
         setShieldsValue(
-                ProfileManager.getLastUsedRegularProfile(),
-                "",
-                BraveShieldsContentSettings.RESOURCE_IDENTIFIER_COOKIES,
-                value,
-                false);
+                profile, "", BraveShieldsContentSettings.RESOURCE_IDENTIFIER_COOKIES, value, false);
     }
 
-    public static void setTrackersPref(String value) {
+    public static void setTrackersPref(Profile profile, String value) {
         setShieldsValue(
-                ProfileManager.getLastUsedRegularProfile(),
+                profile,
                 "",
                 BraveShieldsContentSettings.RESOURCE_IDENTIFIER_TRACKERS,
                 value,
                 false);
     }
 
-    public static void setJavascriptPref(boolean value) {
+    public static void setJavascriptPref(Profile profile, boolean value) {
         setShields(
-                ProfileManager.getLastUsedRegularProfile(),
+                profile,
                 "",
                 BraveShieldsContentSettings.RESOURCE_IDENTIFIER_JAVASCRIPTS,
                 value,
                 false);
     }
 
-    public static void setForgetFirstPartyStoragePref(boolean value) {
+    public static void setForgetFirstPartyStoragePref(Profile profile, boolean value) {
         setShields(
-                ProfileManager.getLastUsedRegularProfile(),
+                profile,
                 "",
                 BraveShieldsContentSettings.RESOURCE_IDENTIFIER_FORGET_FIRST_PARTY_STORAGE,
                 value,
@@ -375,44 +335,33 @@ public class BraveShieldsContentSettings {
                 BraveShieldsContentSettings.RESOURCE_IDENTIFIER_ALLOW_ELEMENT_BLOCKER_IN_PRIVATE);
     }
 
-    public static boolean getJavascriptPref() {
+    public static boolean getJavascriptPref(Profile profile) {
+        return getShields(profile, "", BraveShieldsContentSettings.RESOURCE_IDENTIFIER_JAVASCRIPTS);
+    }
+
+    public static String getTrackersPref(Profile profile) {
+        return getShieldsValue(
+                profile, "", BraveShieldsContentSettings.RESOURCE_IDENTIFIER_TRACKERS);
+    }
+
+    public static String getAutoShredPref(Profile profile) {
+        return getShieldsValue(
+                profile, "", BraveShieldsContentSettings.RESOURCE_IDENTIFIER_SHRED_SITE_DATA);
+    }
+
+    public static String getFingerprintingPref(Profile profile) {
+        return getShieldsValue(
+                profile, "", BraveShieldsContentSettings.RESOURCE_IDENTIFIER_FINGERPRINTING);
+    }
+
+    public static String getHttpsUpgradePref(Profile profile) {
+        return getShieldsValue(
+                profile, "", BraveShieldsContentSettings.RESOURCE_IDENTIFIER_HTTPS_UPGRADE);
+    }
+
+    public static boolean getForgetFirstPartyStoragePref(Profile profile) {
         return getShields(
-                ProfileManager.getLastUsedRegularProfile(),
-                "",
-                BraveShieldsContentSettings.RESOURCE_IDENTIFIER_JAVASCRIPTS);
-    }
-
-    public static String getTrackersPref() {
-        return getShieldsValue(
-                ProfileManager.getLastUsedRegularProfile(),
-                "",
-                BraveShieldsContentSettings.RESOURCE_IDENTIFIER_TRACKERS);
-    }
-
-    public static String getAutoShredPref() {
-        return getShieldsValue(
-                ProfileManager.getLastUsedRegularProfile(),
-                "",
-                BraveShieldsContentSettings.RESOURCE_IDENTIFIER_SHRED_SITE_DATA);
-    }
-
-    public static String getFingerprintingPref() {
-        return getShieldsValue(
-                ProfileManager.getLastUsedRegularProfile(),
-                "",
-                BraveShieldsContentSettings.RESOURCE_IDENTIFIER_FINGERPRINTING);
-    }
-
-    public static String getHttpsUpgradePref() {
-        return getShieldsValue(
-                ProfileManager.getLastUsedRegularProfile(),
-                "",
-                BraveShieldsContentSettings.RESOURCE_IDENTIFIER_HTTPS_UPGRADE);
-    }
-
-    public static boolean getForgetFirstPartyStoragePref() {
-        return getShields(
-                ProfileManager.getLastUsedRegularProfile(),
+                profile,
                 "",
                 BraveShieldsContentSettings.RESOURCE_IDENTIFIER_FORGET_FIRST_PARTY_STORAGE);
     }
@@ -453,6 +402,8 @@ public class BraveShieldsContentSettings {
         void setBraveShieldsEnabled(boolean enabled, String url, Profile profile);
 
         boolean isBraveShieldsEnabled(String url, Profile profile);
+
+        void resetSiteToDefaults(String url, Profile profile);
 
         void setAdControlType(String type, String url, Profile profile);
 

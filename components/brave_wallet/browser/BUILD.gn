@@ -380,9 +380,7 @@ static_library("browser") {
     "//url",
   ]
 
-  if (use_blink) {
-    deps += [ ":permission_utils" ]
-  }
+  deps += [ ":permission_utils" ]
 
   public_deps = [
     ":utils",
@@ -436,24 +434,21 @@ static_library("browser") {
 
 # TODO(https://github.com/brave/brave-browser/issues/47669) this should be
 # in content/browser subfolder of a layered brave_wallet component.
-if (use_blink) {
-  static_library("permission_utils") {
-    sources = [
-      "permission_utils.cc",
-      "permission_utils.h",
-    ]
+static_library("permission_utils") {
+  sources = [
+    "permission_utils.cc",
+    "permission_utils.h",
+  ]
 
-    deps = [
-      ":utils",
-      "//base",
-      "//brave/components/brave_wallet/common:mojom",
-      "//brave/components/brave_wallet/common/buildflags",
-      "//components/permissions:permissions_common",
-      "//third_party/blink/public/common",
-      "//third_party/re2",
-      "//url",
-    ]
-  }
+  deps = [
+    ":utils",
+    "//base",
+    "//brave/components/brave_wallet/common:mojom",
+    "//brave/components/brave_wallet/common/buildflags",
+    "//components/content_settings/core/common",
+    "//third_party/re2",
+    "//url",
+  ]
 }
 
 source_set("constants") {
@@ -470,7 +465,7 @@ source_set("constants") {
   ]
 
   public_deps = [
-    "//brave/brave_domains:urls",
+    "//brave/components/brave_domains:urls",
     "//brave/components/brave_wallet/common",
   ]
 }
@@ -768,6 +763,7 @@ source_set("unit_tests") {
     "eth_data_parser_unittest.cc",
     "eth_gas_utils_unittest.cc",
     "eth_nonce_tracker_unittest.cc",
+    "eth_pending_tx_tracker_unittest.cc",
     "eth_requests_unittest.cc",
     "eth_response_parser_unittest.cc",
     "eth_transaction_unittest.cc",
@@ -865,14 +861,18 @@ source_set("unit_tests") {
   if (!is_ios) {
     # TODO(https://github.com/brave/brave-browser/issues/50734) Investigate why these tests fail on ios
     sources += [
+      "asset_discovery_manager_unittest.cc",
+      "asset_discovery_task_unittest.cc",
       "asset_ratio_response_parser_unittest.cc",
       "asset_ratio_service_unittest.cc",
       "bitcoin/bitcoin_hardware_keyring_unittest.cc",
       "blockchain_registry_unittest.cc",
+      "brave_wallet_service_unittest.cc",
       "brave_wallet_utils_unittest.cc",
       "cardano/cardano_api_impl_unittest.cc",
       "cardano/cardano_provider_impl_unittest.cc",
       "cardano/cardano_rpc_unittest.cc",
+      "eth_allowance_manager_unittest.cc",
       "eth_block_tracker_unittest.cc",
       "eth_tx_manager_unittest.cc",
       "ethereum_keyring_unittest.cc",
@@ -924,6 +924,7 @@ source_set("unit_tests") {
     "//components/sync_preferences:test_support",
     "//components/update_client",
     "//net:test_support",
+    "//net/traffic_annotation:test_support",
     "//services/data_decoder/public/cpp:test_support",
     "//services/network:test_support",
     "//testing/gtest",
@@ -962,7 +963,6 @@ source_set("unit_tests") {
     deps += [
       ":permission_utils",
       "//components/permissions",
-      "//third_party/blink/public/common",
     ]
   }
 

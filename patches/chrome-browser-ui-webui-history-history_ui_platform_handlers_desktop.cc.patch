@@ -1,0 +1,13 @@
+diff --git a/chrome/browser/ui/webui/history/history_ui_platform_handlers_desktop.cc b/chrome/browser/ui/webui/history/history_ui_platform_handlers_desktop.cc
+index a521e97de24379653bf249ed7d9cbd7e8476f09a..9a9c6e80412966912474c660387981b081db8ce2 100644
+--- a/chrome/browser/ui/webui/history/history_ui_platform_handlers_desktop.cc
++++ b/chrome/browser/ui/webui/history/history_ui_platform_handlers_desktop.cc
+@@ -142,7 +142,7 @@ void PopulatePlatformDataSource(content::WebUIDataSource* source,
+ void InitializePlatformHandlers(content::WebUI* web_ui,
+                                 content::WebUIDataSource* source) {
+   Profile* profile = Profile::FromWebUI(web_ui);
+-  ManagedUIHandler::Initialize(web_ui, source);
++  BraveHistoryUIInitializer::Initialize(web_ui, source);
+   content::URLDataSource::Add(profile, std::make_unique<ThemeSource>(profile));
+ }
+ 

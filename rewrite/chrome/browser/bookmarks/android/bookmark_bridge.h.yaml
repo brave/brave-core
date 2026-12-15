@@ -22,3 +22,18 @@ substitutions:
             const base::android::JavaRef<jobject>& obj,
             const base::android::JavaRef<jobject>& java_window,
             const base::android::JavaRef<jstring>& export_file_path);
+
+  - description: |-
+      Include what the substitutions above use
+    add_include:
+      header:
+        - base/threading/sequence_bound.h
+        - components/user_data_importer/utility/bookmark_parser.h
+
+  - description: |-
+      Forward declare the types the substitutions above use
+    add_after_includes:
+      code: |-
+        namespace user_data_importer {
+        class ContentBookmarkParser;
+        }  // namespace user_data_importer

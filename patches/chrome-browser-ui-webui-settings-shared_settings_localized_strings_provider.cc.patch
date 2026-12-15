@@ -1,0 +1,21 @@
+diff --git a/chrome/browser/ui/webui/settings/shared_settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/shared_settings_localized_strings_provider.cc
+index 731f355d12a66c7adf4fcbecdcfa94139dcb6a70..a46cb700e9d07b3bc41446856b470a387a31819a 100644
+--- a/chrome/browser/ui/webui/settings/shared_settings_localized_strings_provider.cc
++++ b/chrome/browser/ui/webui/settings/shared_settings_localized_strings_provider.cc
+@@ -218,6 +218,7 @@ void AddSharedSyncPageStrings(content::WebUIDataSource* html_source) {
+ }
+ 
+ void AddSecureDnsStrings(content::WebUIDataSource* html_source) {
++  [&]() -> void {
+   webui::LocalizedString kLocalizedStrings[] = {
+       {"secureDns", IDS_SETTINGS_SECURE_DNS},
+       {"secureDnsDescription", IDS_SETTINGS_SECURE_DNS_DESCRIPTION},
+@@ -244,6 +245,8 @@ void AddSecureDnsStrings(content::WebUIDataSource* html_source) {
+   };
+ 
+   html_source->AddLocalizedStrings(kLocalizedStrings);
++  }();
++  BraveAddSecureDnsStrings(html_source);
+ }
+ 
+ }  // namespace settings

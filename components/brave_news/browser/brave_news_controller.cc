@@ -340,24 +340,6 @@ void BraveNewsController::EnsureFeedV2IsUpdating() {
   CheckForFeedsUpdate();
 }
 
-void BraveNewsController::GetFeedV2(GetFeedV2Callback callback) {
-  DVLOG(1) << __FUNCTION__;
-  if (!pref_manager_.IsEnabled()) {
-    std::move(callback).Run(mojom::FeedV2::New());
-    return;
-  }
-
-  // See the note in GetFollowingFeed.
-  if (!initialization_promise_.complete()) {
-    initialization_promise_.OnceInitialized(
-        base::BindOnce(&BraveNewsController::GetFeedV2,
-                       weak_ptr_factory_.GetWeakPtr(), std::move(callback)));
-    return;
-  }
-
-  IN_ENGINE(GetFeedV2, std::move(callback));
-}
-
 void BraveNewsController::GetSignals(GetSignalsCallback callback) {
   DVLOG(1) << __FUNCTION__;
   if (!pref_manager_.IsEnabled()) {

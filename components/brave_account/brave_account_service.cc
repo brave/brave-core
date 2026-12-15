@@ -8,12 +8,10 @@
 #include <utility>
 #include <variant>
 
-#include "absl/functional/overload.h"
 #include "base/check.h"
 #include "base/check_deref.h"
 #include "base/check_is_test.h"
 #include "base/functional/bind.h"
-#include "base/notreached.h"
 #include "components/os_crypt/async/browser/os_crypt_async.h"
 #include "components/prefs/pref_service.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
@@ -37,9 +35,9 @@ BraveAccountService::~BraveAccountService() = default;
 
 void BraveAccountService::BindInterface(
     mojo::PendingReceiver<mojom::Authentication> pending_receiver) {
-  const bool initializing = std::holds_alternative<std::monostate>(state_);
-  initializing ? pending_receivers_.push_back(std::move(pending_receiver))
-               : ActiveState().AddReceiver(std::move(pending_receiver));
+  std::visit(
+      [&](auto& state) { state.AddReceiver(std::move(pending_receiver)); },
+      state_);
 }
 
 base::OneShotTimer* BraveAccountService::UpdateEmailTimerForTesting() {
@@ -82,24 +80,14 @@ void BraveAccountService::EnsureState(mojom::AccountState::Tag which) {
       return;
     }
 
-    // The receivers to bind to the new state come from either
-    // `pending_receivers_` (initial transition from `std::monostate`, where
-    // `BindInterface()` queued them while waiting for
-    // `FinishInitialization()`), or the outgoing state (state-to-state
-    // transition). See class comment in the header for the full migration
-    // story.
-    auto receivers = std::visit(
-        absl::Overload{[](StateBase& state) { return state.TakeReceivers(); },
-                       [&](std::monostate) {
-                         return std::exchange(pending_receivers_, {});
-                       }},
-        state_);
-    state_.emplace<State>(account_state_prefs_, url_loader_factory_,
-                          *encryptor_,
-                          base::BindRepeating(&BraveAccountService::AddObserver,
-                                              base::Unretained(this)));
+    auto receivers =
+        std::visit([](auto& state) { return state.TakeReceivers(); }, state_);
+    auto& new_state = state_.emplace<State>(
+        account_state_prefs_, url_loader_factory_, *encryptor_,
+        base::BindRepeating(&BraveAccountService::AddObserver,
+                            base::Unretained(this)));
     for (auto& receiver : receivers) {
-      ActiveState().AddReceiver(std::move(receiver));
+      new_state.AddReceiver(std::move(receiver));
     }
   };
   // NOLINTEND(readability/braces)
@@ -110,20 +98,6 @@ void BraveAccountService::EnsureState(mojom::AccountState::Tag which) {
     case mojom::AccountState::Tag::kLoggedIn:
       return ensure_state_fn.operator()<LoggedInState>();
   }
-}
-
-StateBase& BraveAccountService::ActiveState() {
-  return std::visit(
-      absl::Overload{[](StateBase& state) -> StateBase& { return state; },
-                     [](std::monostate) -> StateBase& {
-                       // `BindInterface()` queues receivers and
-                       // `FinishInitialization()` drains them
-                       // only after emplacing the initial state,
-                       // so the variant cannot hold
-                       // `std::monostate` at this point.
-                       NOTREACHED();
-                     }},
-      state_);
 }
 
 }  // namespace brave_account

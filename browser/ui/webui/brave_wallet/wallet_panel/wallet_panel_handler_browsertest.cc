@@ -7,6 +7,8 @@
 
 #include <memory>
 #include <string>
+#include <utility>
+#include <vector>
 
 #include "base/memory/raw_ptr.h"
 #include "base/test/run_until.h"
@@ -30,25 +32,12 @@
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "testing/gtest/include/gtest/gtest.h"
-#include "third_party/blink/public/common/permissions/permission_utils.h"
 #include "url/gurl.h"
 #include "url/origin.h"
 
 namespace {
 
 constexpr char kTestEthAccount[] = "0xaf5Ad1E10926C0Ee4af4eDAC61DD60E853753f8A";
-constexpr char kTestSolAccount[] =
-    "BrG44HdsEhzapvs8bEqzvkq4egwevS3fRE6ze2ENo6S8";
-
-bool HasEthereumPermission(content::BrowserContext* context,
-                           const url::Origin& origin,
-                           const std::string& account) {
-  bool has_permission = false;
-  return permissions::BraveWalletPermissionContext::HasPermission(
-             blink::PermissionType::BRAVE_ETHEREUM, context, origin, account,
-             &has_permission) &&
-         has_permission;
-}
 
 }  // namespace
 
@@ -116,9 +105,8 @@ class WalletPanelHandlerBrowserTest : public InProcessBrowserTest {
     return main_frame()->GetLastCommittedOrigin().Serialize();
   }
 
-  // RequestPermission, ConnectToSite and IsSolanaAccountConnected never touch
-  // the WebUI controller, so the panel does not need to be instantiated to
-  // drive them.
+  // RequestPermission and ConnectToSite never touch the WebUI controller, so
+  // the panel does not need to be instantiated to drive them.
   std::unique_ptr<WalletPanelHandler> CreateHandler() {
     return std::make_unique<WalletPanelHandler>(
         handler_remote_.BindNewPipeAndPassReceiver(),
@@ -147,59 +135,30 @@ IN_PROC_BROWSER_TEST_F(
 
   auto handler = CreateHandler();
 
+  auto account_id = brave_wallet::MakeAccountId(
+      brave_wallet::mojom::CoinType::ETH,
+      brave_wallet::mojom::KeyringId::kDefault,
+      brave_wallet::mojom::AccountKind::kDerived, kTestEthAccount);
+
   permissions::PermissionRequestObserver prompt_observer(web_contents());
   base::test::TestFuture<bool> granted;
-  handler->RequestPermission(
-      brave_wallet::MakeAccountId(brave_wallet::mojom::CoinType::ETH,
-                                  brave_wallet::mojom::KeyringId::kDefault,
-                                  brave_wallet::mojom::AccountKind::kDerived,
-                                  kTestEthAccount),
-      granted.GetCallback());
+  handler->RequestPermission(account_id.Clone(), granted.GetCallback());
   prompt_observer.Wait();
   ASSERT_TRUE(prompt_observer.request_shown());
 
+  std::vector<brave_wallet::mojom::AccountIdPtr> accounts;
+  accounts.push_back(account_id.Clone());
   handler->ConnectToSite(
-      {kTestEthAccount},
+      std::move(accounts),
       brave_wallet::mojom::PermissionLifetimeOption::kForever);
   EXPECT_TRUE(granted.Get());
 
   auto* context = browser()->GetProfile();
-  EXPECT_TRUE(HasEthereumPermission(context, displayed_origin, kTestEthAccount))
+  EXPECT_TRUE(permissions::BraveWalletPermissionContext::HasPermission(
+      context, displayed_origin, account_id))
       << "the panel named " << displayed_origin << " but did not grant to it";
-  EXPECT_FALSE(HasEthereumPermission(context, focused_origin, kTestEthAccount))
+  EXPECT_FALSE(permissions::BraveWalletPermissionContext::HasPermission(
+      context, focused_origin, account_id))
       << "granted to focused subframe " << focused_origin
       << ", an origin the panel never named";
-}
-
-// The connected indicator must describe the origin the panel displays, not
-// whichever frame holds the focus.
-IN_PROC_BROWSER_TEST_F(WalletPanelHandlerBrowserTest,
-                       IsSolanaAccountConnected_ReportsMainFrameNotSubframe) {
-  ASSERT_NO_FATAL_FAILURE(LoadPageAndFocusSubframe());
-  ASSERT_EQ(url::Origin::Create(main_frame_url_).Serialize(),
-            GetDisplayedOriginSpec());
-
-  auto* tab_helper = brave_wallet::BraveWalletTabHelper::From(
-      tabs::TabInterface::MaybeGetFromContents(web_contents()));
-  ASSERT_TRUE(tab_helper);
-  auto handler = CreateHandler();
-
-  auto is_connected = [&] {
-    base::test::TestFuture<bool> future;
-    handler->IsSolanaAccountConnected(kTestSolAccount, future.GetCallback());
-    return future.Get();
-  };
-
-  EXPECT_FALSE(is_connected());
-
-  // A connection held by the focused subframe is not a connection of the top
-  // level site the panel names.
-  tab_helper->AddSolanaConnectedAccount(subframe()->GetGlobalId(),
-                                        kTestSolAccount);
-  EXPECT_FALSE(is_connected());
-
-  // A main frame connection is still reported.
-  tab_helper->AddSolanaConnectedAccount(main_frame()->GetGlobalId(),
-                                        kTestSolAccount);
-  EXPECT_TRUE(is_connected());
 }

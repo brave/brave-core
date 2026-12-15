@@ -121,37 +121,27 @@
 <translation id="2702801445560668637">Lista de leitura</translation>
 <translation id="4590997608186539865">Playlist</translation>
 <translation id="8027460023387054992">Resumo de conversas</translation>
-<translation id="8730621377337864115">Concluído</translation>
-<translation id="730042046912793465">Isto é um</translation>
-<translation id="2055363275850890030">Janela Privada</translation>
-<translation id="9133213713928851646">O Brave não’ registra o que você faz em uma Janela Privada. Os sites que você visita não aparecem em seu histórico, e os cookies desaparecem quando você’ termina. No entanto, as Janelas Privadas não tornam você completamente anônimo online.</translation>
-<translation id="5280085559200511517">Seus dados de navegação em uma janela privada nunca serão lembrados pelo Brave. Os sites que você visitou não aparecerão em seu histórico. Os cookies, formulários de dados e dados do site desaparecerão quando você fechar todas as janelas privadas. Saiba que sua atividade ainda pode ficar visível para o seu provedor de serviços na internet, observadores de rede passiva ou seu empregador (caso esteja usando um dispositivo ou rede de trabalho).</translation>
-<translation id="2517912602053665378">Para ter mais privacidade, abra uma janela privada com o Tor.</translation>
-<translation id="8759753423332885148">Saiba mais.</translation>
-<translation id="8611976753572844841">Janela privada com conectividade Tor</translation>
-<translation id="1645589858096839236">O Brave não armazena a atividade de navegação em janelas privadas. Com a conectividade Tor, também fica mais difícil para que os sites vejam seu endereço IP e para que os observadores da rede vejam os sites que você acessa. No entanto, se sua segurança pessoal depende do anonimato, use o navegador Tor.</translation>
-<translation id="7919374705736538787">Pesquise Privadamente com</translation>
-<translation id="3135655280958284640">DuckDuckGo</translation>
-<translation id="218839872518145456">Com a pesquisa privada, o Brave usará o DuckDuckGo para pesquisas em Janelas Privadas. O DuckDuckGo não’ rastreia o seu histórico de pesquisas para que você possa pesquisar de modo privado.</translation>
-<translation id="1925197199485958903">Em Janelas Privadas com o Tor, o DuckDuckGo é o mecanismo de pesquisa padrão. Alguns dos outros mecanismos de busca populares são mais difíceis de usar com o Tor. O DuckDuckGo não’ rastreia seu histórico de pesquisa; com o Tor, eles não’ sabem nem o seu endereço IP.</translation>
-<translation id="4371533307685765155">Pesquisar com DuckDuckGo</translation>
-<translation id="548478195417408221">Torne as Janelas Privadas mais privadas</translation>
-<translation id="3294503279952534143">Esta Janela Privada é mais privada</translation>
-<translation id="6126226144537295436">com conectividade Tor</translation>
-<translation id="8541421872680304667">O Tor oculta seu endereço de IP dos sites que você acessa roteando sua navegação por diversos servidores Tor antes de chegar ao destino. Ele pode reduzir a velocidade de navegação e alguns sites podem não funcionar.</translation>
-<translation id="8897548669448660973">O uso de Janelas Privadas só muda o que o Brave faz no seu dispositivo, não alterando o comportamento de mais ninguém. O Tor oculta seu endereço IP dos sites que você acessa e dificulta um pouco, mas não impossibilita, que seu provedor de internet ou empregador veja quais sites você acessa. Abra uma Janela Privada com o Tor por meio do menu ou com [[ key ]].</translation>
-<translation id="6975708438781948564">Saiba mais sobre o Tor no Brave</translation>
-<translation id="4712050378540986986">Situação do Tor</translation>
-<translation id="1939334281379458295">O Tor foi conectado</translation>
+<translation id="1493864413507930903">Conexão com o Tor estabelecida</translation>
 <translation id="8030169304546394654">Desconectado</translation>
 <translation id="2701204441419443612">Ainda conectando...</translation>
 <translation id="8813986611396294203">Há uma certa lentidão na rede Tor</translation>
 <translation id="2795840524629682765">Falha na conexão com o Tor</translation>
-<translation id="9102894004288640876">O Tor está se conectando... <ph name="PERCENTAGE"/>%</translation>
-<translation id="3651192084771403430">Está tendo dificuldades para se conectar? Tente <ph name="BEGIN_LINK"/>desativar<ph name="END_LINK"/> e ativar novamente a Janela privada com o Tor nas configurações.</translation>
+<translation id="5156472750652749040">Inicializando o serviço Tor <ph name="PERCENTAGE"/>%</translation>
 <translation id="8834376622642889380">Abra as <ph name="BEGIN_LINK"/>configurações do Brave<ph name="END_LINK"/>, desative a Janela privada com Tor e, em seguida, ative-a novamente.</translation>
 <translation id="1576202729986800142"><ph name="BEGIN_BOLD"/>Ainda está com dificuldades?<ph name="END_BOLD"/> Tente usar <ph name="BEGIN_BRIDGES_LINK"/>pontes<ph name="END_BRIDGES_LINK"/> ou <ph name="BEGIN_SUPPORT_LINK"/>entre em contato com o suporte<ph name="END_SUPPORT_LINK"/>.</translation>
-<translation id="8388043004918289671">Entre em contato com o suporte.</translation>
+<translation id="408336132633586393">Janela privada</translation>
+<translation id="3536812033901548623">Janela Tor</translation>
+<translation id="4005777494997050678">Ocultar informações</translation>
+<translation id="6907033119777296762">Mostrar informações</translation>
+<translation id="944340256927461196">Não deixe nenhum rastro no seu dispositivo</translation>
+<translation id="2063044449012253966">Os sites que você visita em janelas privadas não aparecerão no seu histórico. Os cookies, dados de formulário e dados do site desaparecerão assim que todas as janelas privadas estiverem fechadas.</translation>
+<translation id="7395764193745523646">Visiblidade de navegação</translation>
+<translation id="8435098045013317895">Saiba que, mesmo em janelas privadas, sua atividade de navegação pode ainda estar visível para seu ISP, observadores de rede ou seu empregador (se estiver usando um aparelho/rede de trabalho).</translation>
+<translation id="809108739754887762">Segurança e anonimato</translation>
+<translation id="2517912602053665378">Para ter mais privacidade, abra uma janela privada com o Tor.</translation>
+<translation id="3084785415910541247">Sobre as janelas Tor</translation>
+<translation id="3834838357000243521">Com a conectividade do Tor, fica mais difícil para os sites verem seu endereço IP verdadeiro e para observadores da rede verem quais sites você visita.</translation>
+<translation id="198090922595821447">Se sua segurança pessoal depende de permanecer anônimo, use o Navegador Tor.</translation>
 <translation id="4272382368346338917">Filtros Adicionais</translation>
 <translation id="8949292968394988358">Aviso: Ativar muitos filtros pode prejudicar o desempenho</translation>
 <translation id="8686201964111147748">Total de anúncios e rastreadores bloqueados:</translation>
@@ -175,6 +165,7 @@
 <translation id="8740275226259417070">Esta é uma página de erro. Não pode ser reportada como um site ruim.</translation>
 <translation id="6367576083705149078">Se você fornecer informações de contato, elas serão armazenadas para relatórios futuros.</translation>
 <translation id="6806248680442980382">Agradecemos por você ajudar a deixar o Brave melhor para todos. Este relatório conterá apenas as informações necessárias para que possamos consertar este site.</translation>
+<translation id="8759753423332885148">Saiba mais.</translation>
 <translation id="8731661215617360873">Selecione uma opção</translation>
 <translation id="2805770823691782631">Detalhes adicionais</translation>
 <translation id="8447940165862889275">(opcional)</translation>
@@ -350,6 +341,7 @@
 <translation id="3552003743293281224">Depósitos</translation>
 <translation id="3866249974567520381">Descrição</translation>
 <translation id="8605272644314973683">O Brave Rewards é</translation>
+<translation id="8730621377337864115">Concluído</translation>
 <translation id="298067735430872465">Ganhos de Anúncios</translation>
 <translation id="1418534671788496616">Ver histórico de depósitos</translation>
 <translation id="3412655388715513818">Excluir este site</translation>
@@ -904,7 +896,7 @@
 <translation id="1939235910515558387">Comece a usar a Carteira Brave em minutos.</translation>
 <translation id="5844138175312846408">Já tem uma carteira?</translation>
 <translation id="772643556080081594">Preciso de uma carteira só de visualização</translation>
-<translation id="5324869722853875525">©2025 Brave Software Inc. Brave e o logotipo Brave são marcas registradas da Brave Software, Inc. Outros nomes de produtos e logotipos podem ser marcas registradas de suas respectivas empresas. Todos os direitos reservados.</translation>
+<translation id="3294769437437719185">©2026 Brave Software Inc. Brave e o logotipo Brave são marcas registradas da Brave Software, Inc. Outros nomes de produtos e logotipos podem ser marcas registradas de suas respectivas empresas. Todos os direitos reservados.</translation>
 <translation id="7501957181231305652">ou</translation>
 <translation id="375882617301124395">Fazer backup da sua carteira de criptomoedas</translation>
 <translation id="5024543173656851695">Entendo que, se eu perder minhas palavras de recuperação, não conseguirei acessar minha carteira de criptomoedas.</translation>
@@ -947,6 +939,11 @@
 <translation id="4362717653795263052">Restaurar contas de criptomoedas principais</translation>
 <translation id="3038077262567136741">Insira sua frase de recuperação para restaurar sua conta de criptomoedas da Carteira Brave.</translation>
 <translation id="955918646509748368">A frase de recuperação inserida é inválida.</translation>
+<translation id="7496330898672236908">Esta frase de recuperação não corresponde à sua carteira. Verifique a frase e tente novamente.</translation>
+<translation id="3798792138617904098">Remover contas importadas?</translation>
+<translation id="2960631345291747230">As contas importadas não têm cópia de segurança na sua frase de recuperação. Elas serão removidas da Carteira Brave, e você poderá perder permanentemente o acesso aos fundos delas, a menos que tenha feito backup das chaves privadas.</translation>
+<translation id="8898583604592472741">Remover contas</translation>
+<translation id="1577629163207045190">Digite "<ph name="CONFIRMATION_PHRASE"/>" para confirmar.</translation>
 <translation id="8107437138787377150">Colar a frase de recuperação da área de transferência</translation>
 <translation id="4811736040444856406">Mostrar frase de recuperação</translation>
 <translation id="4359319875297001084">Importar das carteiras de criptomoedas legadas do Brave?</translation>
@@ -1047,6 +1044,8 @@
 <translation id="42126664696688958">Exportar</translation>
 <translation id="1366855498335432549">Depositar</translation>
 <translation id="3852653589653889099">Ocultar conta</translation>
+<translation id="7894551779794125350">Reexibir conta</translation>
+<translation id="4905092798795191201">Mostrar</translation>
 <translation id="790104325876206743">Configurações de conta</translation>
 <translation id="8856844353253421399">Atualizado pela última vez <ph name="TIME_AGO"/> atrás</translation>
 <translation id="6322030314101903925">Nenhum ativo disponível</translation>
@@ -1084,13 +1083,6 @@
 <translation id="3586931643579894722">Ocultar detalhes</translation>
 <translation id="7702907602086592255">Domínio</translation>
 <translation id="3586752056660754651">Assinar</translation>
-<translation id="4217653732094303705">Chave de criptografia pública</translation>
-<translation id="3484981968509595506">Um DApp está solicitando sua chave de criptografia pública</translation>
-<translation id="2300240008330189182"><ph name="URL"/> está solicitando a chave de criptografia pública da sua carteira. Se você consentir com o fornecimento dessa chave, o site poderá criar mensagens criptografadas para você.</translation>
-<translation id="3340247553212049934">Providenciar</translation>
-<translation id="1619778919922494944">Este DApp deseja ler esta mensagem para concluir sua solicitação</translation>
-<translation id="714506544401754321">Descriptografar mensagem</translation>
-<translation id="5039804452771397117">Permitir</translation>
 <translation id="9032898664193335413">Permitir que este app gaste seus <ph name="TOKEN_SYMBOL"/>?</translation>
 <translation id="854606191596163710">Ao conceder essa permissão, você permitirá que este app saque <ph name="VALUE"/> e automatize transações para você.</translation>
 <translation id="8786100550345425552">Editar permissões</translation>
@@ -1299,6 +1291,12 @@
 <translation id="4642769870132666012">Próxima transação</translation>
 <translation id="6917555475950364314">Transação anterior</translation>
 <translation id="5305367377612487857">Rejeitar <ph name="QUEUE_LENGTH"/> transações</translation>
+<translation id="4710049353908799000">Definir aprovação para todos</translation>
+<translation id="2796975414977418832">Isso permite que o gastador abaixo transfira todos os NFTs que você possui nesta coleção, inclusive os que você receber depois.</translation>
+<translation id="1056898198331236512">Aviso</translation>
+<translation id="5152736799984934236">Dar a este site acesso a todos os seus NFTs?</translation>
+<translation id="8574800409133185056">Você está prestes a permitir que <ph name="ADDRESS"/> transfira todos os NFTs desta carteira, inclusive os que você receber depois.</translation>
+<translation id="6303123556343351243">Confirmar mesmo assim</translation>
 <translation id="4378475168089649292">Blockchain</translation>
 <translation id="1904295039023858291">Padrão de token</translation>
 <translation id="9033453977881595182">ID do token</translation>
@@ -1738,7 +1736,6 @@
 <translation id="9136462955850040542">Compatível com NFTs em Solana (SPL) e Ethereum (ERC-721).</translation>
 <translation id="137671950541962857">Recolhido</translation>
 <translation id="8849001918648564819">Oculto</translation>
-<translation id="4905092798795191201">Mostrar</translation>
 <translation id="6167809958646114660">Não mostrar na carteira</translation>
 <translation id="6948667383954749033">Marcar como não lixo</translation>
 <translation id="5810047320613496595">Lixo</translation>
@@ -1896,6 +1893,19 @@
 <translation id="1591562245178063882">Este mês</translation>
 <translation id="2781977263564899470">Obter cartão físico</translation>
 <translation id="3388543273143324626">Use em lojas e caixas eletrônicos</translation>
+<translation id="1985213995572254005">Verificar cartão</translation>
+<translation id="2337014485668045971">Antes de poder ver os números do cartão ou gastar com seu Cartão Recompensas Brave, a Brave precisa confirmar que é você. Isso leva cerca de 2 minutos.</translation>
+<translation id="2132090614799678284">Necessário para emitir o cartão</translation>
+<translation id="2354133342061642694">A mesma verificação de identidade de qualquer cartão de débito, para que somente você possa gastar seu saldo das Recompensas Brave.</translation>
+<translation id="2340304584696196212">Documento com foto e uma selfie</translation>
+<translation id="7719863206024859058">Informe alguns dados, fotografe seu passaporte ou carteira de habilitação e tire uma selfie.</translation>
+<translation id="7244819353903542664">Continua em uma nova aba</translation>
+<translation id="3250021779826199434">Conclua lá e depois reabra a Carteira Brave. A verificação aprovada desbloqueia os números deste cartão.</translation>
+<translation id="2605643000790781969">Seu navegador. Sua carteira. Seu dinheiro.</translation>
+<translation id="1926189282107219647">A Carteira Brave reúne seus cartões, cripto e Recompensas. Seu Cartão Recompensas Brave funciona em qualquer lugar que aceite Mastercard. Uma carteira de autocustódia é compatível com Ethereum, cadeias EVM, Solana, Filecoin, bitcoin e muito mais.</translation>
+<translation id="983684149370309991">Comece com uma nova conta</translation>
+<translation id="4607493634052853691">Configure a Carteira Brave em minutos.</translation>
+<translation id="7030074826345647106">Importe uma frase de recuperação de qualquer carteira.</translation>
 <translation id="3155170474926428993">Inicializador Tor</translation>
 <translation id="3745016858329272300">Informação Geral</translation>
 <translation id="4045404575593562245">Eventos de Controle do Tor</translation>
@@ -2240,13 +2250,12 @@
 <translation id="3934503473603661122">Olá, eu sou o Leo. Sou um assistente de IA da Brave. Uso tecnologia Grok 4.7, o modelo de raciocínio de ponta da xAI no Amazon Bedrock. O Grok 4.7 é fornecido por meio da infraestrutura segura AWS da Brave.<ph name="LINK_BEFORE"/>Saiba mais<ph name="LINK_AFTER"/></translation>
 <translation id="8983215701788462580">Olá, eu sou o Leo. Sou um assistente de IA da Brave. Uso tecnologia GPT Luna, o modelo rápido e de baixa latência da OpenAI no Amazon Bedrock. O GPT Luna é fornecido por meio da infraestrutura segura AWS da Brave.<ph name="LINK_BEFORE"/>Saiba mais<ph name="LINK_AFTER"/></translation>
 <translation id="5278969721580944810">Olá, eu sou o Leo. Sou um assistente de IA da Brave. Uso tecnologia GPT 5.6 Terra, o modelo de produção equilibrado da OpenAI no Amazon Bedrock Mantle. O GPT 5.6 Terra é fornecido por meio da infraestrutura segura AWS da Brave.<ph name="LINK_BEFORE"/>Saiba mais<ph name="LINK_AFTER"/></translation>
-<translation id="5037359072717016032">Olá, eu sou o Leo. Sou um assistente de IA integralmente alojado no Brave. Uso tecnologia Mistral Large, um modelo criado pela Mistral para ter um bom desempenho e ser aplicável a muitos casos de uso. O Mistral Large é alojado no Brave por meio de nossa própria infraestrutura de segurança.<ph name="LINK_BEFORE"/>Saiba mais<ph name="LINK_AFTER"/></translation>
+<translation id="3789772321824682783">Olá, eu sou o Léo. Sou representado pelo Brave e desenvolvido por Claude Haiku, um modelo criado pela Anthropic para potencializar tarefas de conversação e processamento de texto. O Claude Haiku é alojado no Brave por meio de nossa própria infraestrutura de segurança. <ph name="LINK_BEFORE"/>Saiba mais<ph name="LINK_AFTER"/></translation>
 <translation id="5475035333915581972">Olá, eu sou o Leo. Sou um assistente de IA da Brave. Uso tecnologia Qwen 3.8 Flash Next, um modelo criado pela Alibaba Cloud para ter um bom desempenho e ser aplicável a muitos casos de uso. O Qwen 3.8 Flash Next é alojado no Brave por meio de nossa própria infraestrutura de segurança.<ph name="LINK_BEFORE"/>Saiba mais<ph name="LINK_AFTER"/></translation>
-<translation id="8720758690351028307">Olá, eu sou o Leo. Sou um assistente de IA integralmente alojado no Brave. Uso tecnologia Deepseek V3.2, um modelo criado pela Deepseek para ter um bom desempenho e ser aplicável a muitos casos de uso. O Deepseek V3.2 é alojado no Brave por meio de nossa própria infraestrutura de segurança.<ph name="LINK_BEFORE"/>Saiba mais<ph name="LINK_AFTER"/></translation>
+<translation id="4193502496998779919">Olá, eu sou o Leo. Sou um assistente de IA do Brave. Uso tecnologia GLM 5.3, um modelo criado pela Z.ai para ter um bom desempenho e ser aplicável a muitos casos de uso. O GLM 5.3 é hospedado pelo Brave por meio de nossa própria infraestrutura segura.<ph name="LINK_BEFORE"/>Saiba mais<ph name="LINK_AFTER"/></translation>
 <translation id="3369866806475938617">Olá, eu sou o Leo. Sou um assistente de IA integralmente alojado no Brave. Uso tecnologia Claude Opus, um modelo criado pela Anthropic para potencializar tarefas de conversação e processamento de texto. O Claude Opus é alojado no Brave por meio de nossa própria infraestrutura de segurança.<ph name="LINK_BEFORE"/>Saiba mais<ph name="LINK_AFTER"/></translation>
 <translation id="7238858567393403597">Olá, eu sou o Leo. Sou um assistente de IA integralmente alojado no Brave. Uso tecnologia GLM-4-7-Flash, um modelo criado pela Zhipu AI para ter um bom desempenho e ser aplicável a muitos casos de uso. O GLM-4-7-Flash é alojado no Brave por meio de nossa própria infraestrutura de segurança.<ph name="LINK_BEFORE"/>Saiba mais<ph name="LINK_AFTER"/></translation>
 <translation id="6983410749026920122">Olá, eu sou o Leo. Sou um assistente de IA integralmente alojado no Brave. Uso tecnologia Kimi K2.5, um modelo criado pelo Moonshot AI para ter um bom desempenho e ser aplicável a muitos casos de uso. O Kimi K2.5 é alojado no Brave por meio de nossa própria infraestrutura de segurança.<ph name="LINK_BEFORE"/>Saiba mais<ph name="LINK_AFTER"/></translation>
-<translation id="3484076625906498634">Olá, eu sou o Leo. Sou um assistente de IA integralmente alojado no Brave. Uso tecnologia Nemotron Nano 3 30B, um modelo criado pela NVIDIA para ter um bom desempenho e ser aplicável a muitos casos de uso. O Nemotron Nano 3 30B é alojado no Brave por meio de nossa própria infraestrutura de segurança.<ph name="LINK_BEFORE"/>Saiba mais<ph name="LINK_AFTER"/></translation>
 <translation id="2965634373697869601">Olá, eu sou o Leo. Sou um assistente de IA integralmente alojado no Brave. Uso tecnologia Brave Ocelot, um modelo criado pelo Brave para resumir páginas da web. O Brave Ocelot é alojado no Brave por meio de nossa própria infraestrutura de segurança.<ph name="LINK_BEFORE"/>Saiba mais<ph name="LINK_AFTER"/></translation>
 <translation id="963346402440669081">Premium</translation>
 <translation id="5807427080183870259">Local</translation>
@@ -2386,8 +2395,8 @@
 <translation id="7465032796278724624">Verificadamente privado com IA NEAR TEE</translation>
 <translation id="8782867266498869301">O modelo muda dinamicamente para usar o melhor para a tarefa</translation>
 <translation id="7348809809749151120">Rápido • Pesquisa</translation>
+<translation id="7711013627639951065">Rápido • Pesquisa • Visão • Ferramentas</translation>
 <translation id="3213834013136637671">Pesquisa • Visão</translation>
-<translation id="2793458212460902934">Rápido • Pesquisa • Ferramentas</translation>
 <translation id="5276681919620506371">Pesquisa • Ferramentas</translation>
 <translation id="7434375176361995333">Resumos • Rápido</translation>
 <translation id="3965507912994218570">Configurações do Leo</translation>
@@ -2448,6 +2457,7 @@
 <translation id="6671495933530132209">Copiar imagem</translation>
 <translation id="6864459304226931083">Baixar imagem</translation>
 <translation id="6323406350879995440">Abrir na guia</translation>
+<translation id="7937103756031239024">Baixar todos os arquivos</translation>
 <translation id="6332876390231524389">Conteúdos da guia atual</translation>
 <translation id="6397861830483632092">Abrir guias…</translation>
 <translation id="802080272588201037">Favoritos…</translation>
@@ -2460,6 +2470,8 @@
 <translation id="6287023598025162715">Nova conversa</translation>
 <translation id="7230502562132448519">Filtrar conversas</translation>
 <translation id="821070843380699990">Tente uma busca diferente</translation>
+<translation id="241415280196701326">Espaços de trabalho recentes</translation>
+<translation id="5388053981690151266">Nova conversa neste espaço de trabalho</translation>
 <translation id="7097822247923237815">Chat temporário</translation>
 <translation id="7481750859362986254">Esse chat não será salvo em seu histórico nem usará nenhuma das personalizações ou memórias do Leo.</translation>
 <translation id="4238305333951712482">Memória atualizada: <ph name="MEMORY_CONTENT"/></translation>
@@ -2484,7 +2496,9 @@
 <translation id="8266605059880650542">Anotar algumas informações sobre a página para uso posterior</translation>
 <translation id="5103625298494362646">O modo Agente funciona com modelos compatíveis com ferramentas. Modelos incompatíveis são ocultados desta lista.</translation>
 <translation id="3397808797783614750">Permitir que a IA navegue automaticamente por você pode causar consequências prejudiciais e não intencionais para sua privacidade, finanças e comunicações on-line. <ph name="LINK_BEFORE"/>Saiba mais<ph name="LINK_AFTER"/></translation>
+<translation id="168285844337181022">Navegação da IA do Leo</translation>
 <translation id="4522025297473237294">Aviso de segurança</translation>
+<translation id="717245811623757038">Solicitação de permissão de ferramenta</translation>
 <translation id="6077070599873946984">O Brave IA precisa da sua permissão para: <ph name="TOOL_LABEL"/></translation>
 <translation id="908175046303050847">A Brave AI gostaria de executar **<ph name="TOOL_NAME"/>** em **<ph name="SITE_ORIGIN"/>**</translation>
 <translation id="4163837693685963037">A operação foi detectada como potencialmente desalinhada com sua solicitação:</translation>
@@ -2617,6 +2631,8 @@
 <translation id="2910653812138226931">Os anúncios na página nova guia ajudam a manter o Brave gratuito. Se você usa o <ph name="SITE_NAME"/>, você está apoiando a missão do Brave. Desative-os a qualquer momento. <ph name="LINK_BEGIN"/>Saiba mais<ph name="LINK_END"/>.</translation>
 <translation id="5810241219736298115">Os anúncios na página nova guia ajudam a manter o Brave gratuito. Se você os usa, você está apoiando a missão do Brave. <ph name="LINK_BEGIN"/>Saiba mais<ph name="LINK_END"/>.</translation>
 <translation id="4784802981241664605">ESTATÍSTICAS</translation>
+<translation id="1368293912421988271">Patrocinado</translation>
+<translation id="149263073689134304">Ajude a apoiar a missão da Brave de criar uma Web independente e centrada no usuário com os Anúncios Patrocinados. Medimos o desempenho dos anúncios de forma privada, sem identificar você. <ph name="LINK_BEGIN"/>Saiba mais/Opções de desativação<ph name="LINK_END"/>.</translation>
 <translation id="5236080651083907980">Chamadas de vídeo criptografadas com o Brave Talk</translation>
 <translation id="2671474274417808910">Chamadas com privacidade em primeiro lugar</translation>
 <translation id="2100665198270190500">TALK</translation>
@@ -2669,6 +2685,7 @@
 <translation id="1896472873031845605">Configurações globais</translation>
 <translation id="7205939464631857223">Limpar todos os elementos bloqueados</translation>
 <translation id="3440043456924990296">Configurações gerenciadas pela organização</translation>
+<translation id="5039804452771397117">Permitir</translation>
 <translation id="7053983685419859001">Bloquear</translation>
 <translation id="5716230673298034837">Permitir tudo</translation>
 <translation id="5279600392753459966">Bloquear todos</translation>
@@ -2951,6 +2968,7 @@ Vamos conectar você!</translation>
 <translation id="7858444547014304753">ID de compra inválido</translation>
 <translation id="2016076837307423164">Falha ao buscar as credenciais</translation>
 <translation id="3890481923176188801">Compra não encontrada</translation>
+<translation id="8025164445716957021">Resumo Brave</translation>
 <translation id="5713644099811900409">Conta Brave</translation>
 <translation id="2906576968270573525">Faça login ou crie uma conta Brave</translation>
 <translation id="6972754398087986839">Começar</translation>

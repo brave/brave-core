@@ -6,12 +6,16 @@
 package org.chromium.chrome.browser.settings;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 import android.os.Bundle;
 import android.view.View;
 import android.widget.FrameLayout;
 
+import androidx.activity.ComponentDialog;
 import androidx.core.graphics.Insets;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.RecyclerView;
@@ -22,6 +26,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.annotation.Config;
 
+import org.chromium.base.Callback;
 import org.chromium.base.test.BaseRobolectricTestRunner;
 import org.chromium.brave.browser.custom_search_engines.settings.AddCustomSearchEnginePreferenceFragment;
 import org.chromium.chrome.R;
@@ -29,10 +34,15 @@ import org.chromium.chrome.browser.autofill.settings.AutofillLocalCardEditor;
 import org.chromium.chrome.browser.browsing_data.BraveClearBrowsingDataFragment;
 import org.chromium.components.browser_ui.site_settings.AllSiteSettings;
 import org.chromium.components.browser_ui.site_settings.SiteSettingsCategory;
+import org.chromium.ui.modaldialog.DialogDismissalCause;
+import org.chromium.ui.modaldialog.ModalDialogManager;
+import org.chromium.ui.modaldialog.ModalDialogManager.ModalDialogType;
+import org.chromium.ui.modaldialog.ModalDialogProperties;
+import org.chromium.ui.modelutil.PropertyModel;
 
 import java.util.Map;
 
-/** Tests inset handling on Settings pages with footer buttons. */
+/** Tests inset handling on Settings pages with footer buttons, and Settings dialogs. */
 @RunWith(BaseRobolectricTestRunner.class)
 @Config(manifest = Config.NONE)
 public class BraveSettingsActivityTest {
@@ -112,6 +122,50 @@ public class BraveSettingsActivityTest {
         BraveSettingsActivity.applyContentInsets(mRoot, originalBottomPaddings, insets.build());
         assertEquals(0, mRoot.getPaddingBottom());
         assertEquals(56, mList.getPaddingBottom());
+    }
+
+    @Test
+    public void testTabModalDialogShowsAsAppModal() {
+        ModalDialogManager.Presenter presenter = createPresenter();
+        ModalDialogManager manager = BraveSettingsActivity.createAppModalDialogManager(presenter);
+        PropertyModel model = createDialog(mock(ModalDialogProperties.Controller.class));
+
+        manager.showDialog(model, ModalDialogType.TAB);
+        assertEquals(ModalDialogType.APP, manager.getCurrentType());
+        assertSame(model, presenter.getDialogModel());
+    }
+
+    @Test
+    public void testTabModalDialogDismissesOnBackOrTouchOutside() {
+        ModalDialogManager manager =
+                BraveSettingsActivity.createAppModalDialogManager(createPresenter());
+        ModalDialogProperties.Controller controller = mock(ModalDialogProperties.Controller.class);
+        PropertyModel model = createDialog(controller);
+
+        manager.showDialog(model, ModalDialogType.TAB);
+        // Asserts if the dialog was shown as tab modal.
+        manager.dismissDialog(model, DialogDismissalCause.NAVIGATE_BACK_OR_TOUCH_OUTSIDE);
+        assertFalse(manager.isShowing());
+        verify(controller).onDismiss(model, DialogDismissalCause.NAVIGATE_BACK_OR_TOUCH_OUTSIDE);
+    }
+
+    private static ModalDialogManager.Presenter createPresenter() {
+        return new ModalDialogManager.Presenter() {
+            @Override
+            protected void addDialogView(
+                    PropertyModel model,
+                    Callback<ComponentDialog> onDialogCreatedCallback,
+                    Callback<View> onDialogShownCallback) {}
+
+            @Override
+            protected void removeDialogView(PropertyModel model) {}
+        };
+    }
+
+    private static PropertyModel createDialog(ModalDialogProperties.Controller controller) {
+        return new PropertyModel.Builder(ModalDialogProperties.ALL_KEYS)
+                .with(ModalDialogProperties.CONTROLLER, controller)
+                .build();
     }
 
     private static AllSiteSettings createSiteSettings(@SiteSettingsCategory.Type int category) {

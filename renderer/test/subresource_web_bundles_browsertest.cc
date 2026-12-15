@@ -5,9 +5,8 @@
 
 #include "base/strings/strcat.h"
 #include "base/strings/string_util.h"
-#include "chrome/browser/ui/tabs/tab_strip_model.h"
-#include "chrome/test/base/in_process_browser_test.h"
-#include "chrome/test/base/ui_test_utils.h"
+#include "chrome/test/base/chrome_test_utils.h"
+#include "chrome/test/base/platform_browser_test.h"
 #include "components/web_package/web_bundle_builder.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
@@ -90,24 +89,24 @@ bool URLLoaderInterceptorCallback(
 
 }  // namespace
 
-class SubresourceWebBundlesBrowserTest : public InProcessBrowserTest {
+class SubresourceWebBundlesBrowserTest : public PlatformBrowserTest {
  public:
   SubresourceWebBundlesBrowserTest() = default;
   ~SubresourceWebBundlesBrowserTest() override = default;
 
   void SetUpOnMainThread() override {
-    InProcessBrowserTest::SetUpOnMainThread();
+    PlatformBrowserTest::SetUpOnMainThread();
     url_loader_interceptor_ = std::make_unique<content::URLLoaderInterceptor>(
         base::BindRepeating(&URLLoaderInterceptorCallback));
   }
 
   void TearDownOnMainThread() override {
     url_loader_interceptor_.reset();
-    InProcessBrowserTest::TearDownOnMainThread();
+    PlatformBrowserTest::TearDownOnMainThread();
   }
 
   content::WebContents* web_contents() {
-    return browser()->tab_strip_model()->GetActiveWebContents();
+    return chrome_test_utils::GetActiveWebContents(this);
   }
 
   content::RenderFrameHost* primary_main_frame() {
@@ -121,8 +120,8 @@ class SubresourceWebBundlesBrowserTest : public InProcessBrowserTest {
 
 IN_PROC_BROWSER_TEST_F(SubresourceWebBundlesBrowserTest,
                        SubresourceWebBundles) {
-  ASSERT_TRUE(ui_test_utils::NavigateToURL(
-      browser(), GURL(base::JoinString({kTestHostname, kPage}, "/"))));
+  ASSERT_TRUE(content::NavigateToURL(
+      web_contents(), GURL(base::JoinString({kTestHostname, kPage}, "/"))));
 
   EXPECT_EQ(false, content::EvalJs(primary_main_frame(), kLoadPassJs));
 }

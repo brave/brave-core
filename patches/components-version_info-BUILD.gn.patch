@@ -1,0 +1,12 @@
+diff --git a/components/version_info/BUILD.gn b/components/version_info/BUILD.gn
+index b26d5b7bdd2ec6f2d63f258e85f05bb4a73799f2..222259aac7fc1c78817ebe7eb4c471a1c4e3d899 100644
+--- a/components/version_info/BUILD.gn
++++ b/components/version_info/BUILD.gn
+@@ -29,6 +29,7 @@ source_set("version_info_with_user_agent") {
+     ":generate_version_info",
+     "//base",
+     "//base/version_info",
++    "//brave/components/version_info:generate_version_info",
+   ]
+ }
+ 

@@ -50,6 +50,7 @@ import {
 } from '../../../stories/mock-data/mock-asset-options'
 import {
   mockETHSwapTransaction,
+  mockETHTokenSwapWithNativeValueTransaction,
   mockETHNativeTokenSendTransaction,
   mockFilSendTransaction,
   mockTransactionInfo,
@@ -190,6 +191,7 @@ export class MockedWalletApiProxy {
     deserializeTransaction(mockedErc20ApprovalTransaction),
     deserializeTransaction(mockETHNativeTokenSendTransaction),
     mockETHSwapTransaction,
+    mockETHTokenSwapWithNativeValueTransaction,
   ]
 
   // name service lookups
@@ -202,6 +204,10 @@ export class MockedWalletApiProxy {
 
   private signSolTransactionsRequests =
     [] as BraveWallet.SignSolTransactionsRequest[]
+
+  signMessageRequests: BraveWallet.SignMessageRequest[] = [
+    mockSignMessageRequest,
+  ]
 
   private signCardanoTransactionRequests =
     [] as BraveWallet.SignCardanoTransactionRequest[]
@@ -234,6 +240,8 @@ export class MockedWalletApiProxy {
     this.signCardanoTransactionRequests =
       overrides.signCardanoTransactionRequests
       ?? this.signCardanoTransactionRequests
+    this.signMessageRequests =
+      overrides.signMessageRequests ?? this.signMessageRequests
     this.isWalletCreated = overrides.isWalletCreated ?? this.isWalletCreated
   }
 
@@ -381,7 +389,7 @@ export class MockedWalletApiProxy {
     },
     getPendingSignMessageRequests: async () => {
       return {
-        requests: [mockSignMessageRequest],
+        requests: this.signMessageRequests,
       }
     },
     getPendingSignMessageErrors: async () => {
@@ -513,6 +521,9 @@ export class MockedWalletApiProxy {
     },
     validatePassword: async (password: string) => ({
       result: password === 'password',
+    }),
+    verifyMnemonicForRecovery: async () => ({
+      result: BraveWallet.RecoverWalletResult.kSuccess,
     }),
     recoverWallet: async () => ({
       result: BraveWallet.RecoverWalletResult.kSuccess,
@@ -1551,6 +1562,23 @@ export class MockedWalletApiProxy {
         errorMessage: null,
       }
     },
+  }
+
+  // Rewards card freeze state. No core API yet. A missing id is not frozen.
+  frozenRewardsCardIds = new Set<string>()
+
+  getIsRewardsCardFrozen = async (cardId: string) => {
+    return this.frozenRewardsCardIds.has(cardId)
+  }
+
+  freezeRewardsCard = async (cardId: string) => {
+    this.frozenRewardsCardIds.add(cardId)
+    return true
+  }
+
+  unfreezeRewardsCard = async (cardId: string) => {
+    this.frozenRewardsCardIds.delete(cardId)
+    return true
   }
 
   setMockedQuote(newQuote: typeof this.mockZeroExQuote) {

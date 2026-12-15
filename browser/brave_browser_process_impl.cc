@@ -30,8 +30,8 @@
 #include "brave/components/brave_component_updater/browser/local_data_files_service.h"
 #include "brave/components/brave_origin/brave_origin_policy_manager.h"
 #include "brave/components/brave_policy/ad_block_only_mode/ad_block_only_mode_policy_manager.h"
-#include "brave/components/brave_shields/content/browser/ad_block_service.h"
-#include "brave/components/brave_shields/content/browser/ad_block_subscription_service_manager.h"
+#include "brave/components/brave_shields/core/browser/ad_block_service.h"
+#include "brave/components/brave_shields/core/browser/ad_block_subscription_service_manager.h"
 #include "brave/components/brave_shields/core/common/features.h"
 #include "brave/components/brave_stats/browser/brave_stats_updater_util.h"
 #include "brave/components/brave_sync/network_time_helper.h"
@@ -45,6 +45,7 @@
 #include "brave/components/p3a/histograms_braveizer.h"
 #include "brave/components/p3a/p3a_config.h"
 #include "brave/components/p3a/p3a_service.h"
+#include "brave/components/sponsored_content/sponsored_content_service.h"
 #include "brave/components/webcompat/content/browser/webcompat_exceptions_service.h"
 #include "brave/components/webcompat/core/common/features.h"
 #include "brave/services/network/public/cpp/system_request_handler.h"
@@ -265,6 +266,12 @@ void BraveBrowserProcessImpl::StartTearDown() {
   brave_stats_updater_.reset();
 #endif
   brave_referrals_service_.reset();
+  if (sponsored_content_service_) {
+    // Must run before `BrowserProcessImpl::StartTearDown()` below resets
+    // `metrics_services_manager_`, which owns `VariationsService`, so the
+    // raw pointer to it cannot dangle.
+    sponsored_content_service_->StartTearDown();
+  }
   if (ntp_background_images_service_) {
     ntp_background_images_service_->StartTearDown();
   }
@@ -382,11 +389,22 @@ BraveBrowserProcessImpl::ntp_background_images_service() {
   if (!ntp_background_images_service_) {
     ntp_background_images_service_ =
         std::make_unique<NTPBackgroundImagesService>(
-            variations_service(), component_updater(), local_state());
+            component_updater(), *sponsored_content_service());
     ntp_background_images_service_->Init();
   }
 
   return ntp_background_images_service_.get();
+}
+
+sponsored_content::SponsoredContentService*
+BraveBrowserProcessImpl::sponsored_content_service() {
+  if (!sponsored_content_service_) {
+    sponsored_content_service_ =
+        std::make_unique<sponsored_content::SponsoredContentService>(
+            variations_service(), component_updater(), *local_state());
+  }
+
+  return sponsored_content_service_.get();
 }
 
 https_upgrade_exceptions::HttpsUpgradeExceptionsService*

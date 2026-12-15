@@ -1,0 +1,20 @@
+diff --git a/chrome/browser/ui/views/toolbar/pinned_toolbar_actions_container.cc b/chrome/browser/ui/views/toolbar/pinned_toolbar_actions_container.cc
+index 1d4a7dfa23a59890c14324ef8f38e1618497de20..67ad0411afce0fd116a7734f42c56e5b3b564cf7 100644
+--- a/chrome/browser/ui/views/toolbar/pinned_toolbar_actions_container.cc
++++ b/chrome/browser/ui/views/toolbar/pinned_toolbar_actions_container.cc
+@@ -210,6 +210,7 @@ PinnedToolbarActionsContainer::~PinnedToolbarActionsContainer() = default;
+ 
+ void PinnedToolbarActionsContainer::UpdateActionState(actions::ActionId id,
+                                                       bool is_active) {
++  if ((true)) return;
+   auto* button = GetPinnedButtonFor(id);
+   bool pinned = button != nullptr;
+ 
+@@ -244,6 +245,7 @@ void PinnedToolbarActionsContainer::UpdateActionState(actions::ActionId id,
+ void PinnedToolbarActionsContainer::ShowActionEphemerallyInToolbar(
+     actions::ActionId id,
+     bool show) {
++  if (id != kActionShowDownloads && id != kActionSendTabToSelf) return;
+   auto* button = GetButtonFor(id);
+   // If the button doesn't exist and shouldn't be shown, do nothing.
+   if (!button && !show) {
