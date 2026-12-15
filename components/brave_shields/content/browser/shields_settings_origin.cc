@@ -154,17 +154,18 @@ ShieldsSettingsOrigin KeyOfInitiatorPage(content::NavigationHandle& handle) {
 class ShieldsSettingsOrigin::SessionHandler
     : public sessions::ExtendedInfoHandler {
  public:
-  using Member = ShieldsSettingsOrigin DocumentValues::*;
+  enum class SessionField { kKey, kOpener };
 
-  explicit SessionHandler(Member member) : member_(member) {}
+  explicit SessionHandler(SessionField field) : field_(field) {}
 
   std::string GetExtendedInfo(content::NavigationEntry* entry) const override {
     const auto* data = GetSavedValues(entry);
     if (!data) {
       return std::string();
     }
-    DocumentValues values{*data->value, data->opener};
-    const GURL& url = (values.*member_).GetURL();
+    const ShieldsSettingsOrigin& value =
+        field_ == SessionField::kKey ? *data->value : data->opener;
+    const GURL& url = value.GetURL();
     return url.is_empty() ? url::Origin().Serialize() : url.spec();
   }
 
@@ -185,7 +186,7 @@ class ShieldsSettingsOrigin::SessionHandler
       entry->SetUserData(&NavigationEntrySettingsOrigin::kKey,
                          std::move(created));
     }
-    if (member_ == &DocumentValues::key) {
+    if (field_ == SessionField::kKey) {
       data->value = value;
     } else {
       data->opener = value;
@@ -193,21 +194,19 @@ class ShieldsSettingsOrigin::SessionHandler
   }
 
  private:
-  const Member member_;
+  const SessionField field_;
 };
 
+// static
 void ShieldsSettingsOrigin::RegisterSessionHandler() {
   auto* driver = sessions::ContentSerializedNavigationDriver::GetInstance();
   driver->RegisterExtendedInfoHandler(
       kShieldsSettingsOriginSessionKey,
-      std::make_unique<SessionHandler>(&DocumentValues::key));
+      std::make_unique<SessionHandler>(SessionHandler::SessionField::kKey));
   driver->RegisterExtendedInfoHandler(
       kShieldsSettingsOriginOpenerSessionKey,
-      std::make_unique<SessionHandler>(&DocumentValues::opener));
+      std::make_unique<SessionHandler>(SessionHandler::SessionField::kOpener));
 }
-
-ShieldsSettingsOrigin::ShieldsSettingsOrigin(const url::Origin& origin)
-    : url_(origin.GetURL()) {}
 
 // static
 ShieldsSettingsOrigin ShieldsSettingsOrigin::ForFrame(
@@ -229,43 +228,6 @@ ShieldsSettingsOrigin ShieldsSettingsOrigin::ForCommittingDocument(
   CHECK(ShouldTrack(&handle));
   CHECK(handle.IsWaitingToCommit() || handle.HasCommitted());
   return GetOrCreateCommitValues(handle).key;
-}
-
-// static
-ShieldsSettingsOrigin ShieldsSettingsOrigin::ForUrl(
-    const GURL& url,
-    const ShieldsSettingsOrigin& opener) {
-  const auto origin = url::Origin::Create(url);
-  return IsKey(origin) ? ShieldsSettingsOrigin(origin) : opener;
-}
-
-// static
-ShieldsSettingsOrigin::DocumentValues ShieldsSettingsOrigin::ForCommit(
-    content::NavigationHandle& handle) {
-  // Back/Forward, reloads, and session restore return to an entry that already
-  // has its document's values. A server redirect commits a different URL in
-  // the same entry, so only the opener value still applies.
-  if (const auto* saved = GetSavedValues(handle.GetNavigationEntry())) {
-    return {handle.WasServerRedirect() ? ForUrl(handle.GetURL(), saved->opener)
-                                       : *saved->value,
-            saved->opener};
-  }
-  // `OnNavigationCreated()` records the opener value for every outermost
-  // main-frame navigation, so it is missing only if the embedder did not call
-  // it.
-  const auto* data =
-      NavigationOpenerSettingsOrigin::GetForNavigationHandle(handle);
-  const ShieldsSettingsOrigin opener =
-      data ? data->opener : ShieldsSettingsOrigin();
-  return {ForUrl(handle.GetURL(), opener), opener};
-}
-
-// static
-const ShieldsSettingsOrigin::DocumentValues&
-ShieldsSettingsOrigin::GetOrCreateCommitValues(
-    content::NavigationHandle& handle) {
-  return NavigationCommitSettingsOrigin::GetOrCreateForNavigationHandle(handle)
-      ->values;
 }
 
 // static
@@ -364,6 +326,46 @@ void ShieldsSettingsOrigin::OnNavigationFinished(
   if (session_data_changed) {
     controller.NotifyEntryChanged(entry);
   }
+}
+
+ShieldsSettingsOrigin::ShieldsSettingsOrigin(const url::Origin& origin)
+    : url_(origin.GetURL()) {}
+
+// static
+ShieldsSettingsOrigin ShieldsSettingsOrigin::ForUrl(
+    const GURL& url,
+    const ShieldsSettingsOrigin& opener) {
+  const auto origin = url::Origin::Create(url);
+  return IsKey(origin) ? ShieldsSettingsOrigin(origin) : opener;
+}
+
+// static
+ShieldsSettingsOrigin::DocumentValues ShieldsSettingsOrigin::ForCommit(
+    content::NavigationHandle& handle) {
+  // Back/Forward, reloads, and session restore return to an entry that already
+  // has its document's values. A server redirect commits a different URL in
+  // the same entry, so only the opener value still applies.
+  if (const auto* saved = GetSavedValues(handle.GetNavigationEntry())) {
+    return {handle.WasServerRedirect() ? ForUrl(handle.GetURL(), saved->opener)
+                                       : *saved->value,
+            saved->opener};
+  }
+  // `OnNavigationCreated()` records the opener value for every outermost
+  // main-frame navigation, so it is missing only if the embedder did not call
+  // it.
+  const auto* data =
+      NavigationOpenerSettingsOrigin::GetForNavigationHandle(handle);
+  const ShieldsSettingsOrigin opener =
+      data ? data->opener : ShieldsSettingsOrigin();
+  return {ForUrl(handle.GetURL(), opener), opener};
+}
+
+// static
+const ShieldsSettingsOrigin::DocumentValues&
+ShieldsSettingsOrigin::GetOrCreateCommitValues(
+    content::NavigationHandle& handle) {
+  return NavigationCommitSettingsOrigin::GetOrCreateForNavigationHandle(handle)
+      ->values;
 }
 
 }  // namespace brave_shields
