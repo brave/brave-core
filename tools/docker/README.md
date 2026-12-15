@@ -2,7 +2,6 @@
 
 `Dockerfile` and `build_brave_image.py` build a reusable Linux x64 image with
 Brave and dependencies for macOS x64, Windows x64, Linux x64, and Android arm64.
-The image includes ripgrep (`rg`) and ast-grep (`ast-grep`) for code searches.
 
 Node and pnpm versions come from `package.json` in the container's checkout,
 after the requested ref is selected. Setup chooses the minimum stable version in
