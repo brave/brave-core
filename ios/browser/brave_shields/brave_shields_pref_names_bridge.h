@@ -14,6 +14,9 @@ OBJC_EXPORT NSString* const kAdsBlockedPrefName;
 OBJC_EXPORT NSString* const kTrackersBlockedPrefName;
 OBJC_EXPORT NSString* const kFingerprintingBlockedPrefName;
 OBJC_EXPORT NSString* const kBandwidthSavedBytesPrefName;
+OBJC_EXPORT NSString* const kNewTabPageRecapPromoDismissedVersionPrefName;
+OBJC_EXPORT const NSInteger kCurrentRecapPromoVersion;
+OBJC_EXPORT const NSInteger kMinBlockedForRecapPromo;
 
 NS_ASSUME_NONNULL_END
 

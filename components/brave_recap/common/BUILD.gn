@@ -5,8 +5,10 @@
 
 static_library("common") {
   sources = [
+    "constants.h",
     "features.cc",
     "features.h",
+    "pref_names.h",
     "webui_constants.h",
   ]
 

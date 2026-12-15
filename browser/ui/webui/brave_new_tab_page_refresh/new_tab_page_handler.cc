@@ -21,7 +21,9 @@
 #include "brave/browser/ui/webui/brave_new_tab_page_refresh/vpn_facade.h"
 #include "brave/components/brave_ads/buildflags/buildflags.h"
 #include "brave/components/brave_perf_predictor/common/pref_names.h"
+#include "brave/components/brave_recap/common/constants.h"
 #include "brave/components/brave_recap/common/features.h"
+#include "brave/components/brave_recap/common/pref_names.h"
 #include "brave/components/brave_search/common/brave_search_utils.h"
 #include "brave/components/brave_search_conversion/pref_names.h"
 #include "brave/components/brave_shields/core/common/pref_names.h"
@@ -63,9 +65,6 @@
 namespace brave_new_tab_page_refresh {
 
 namespace {
-
-constexpr int kCurrentRecapPromoVersion = 1;
-constexpr uint64_t kMinBlockedForRecapPromo = 100;
 
 bool IsSponsoredAdsEnabled(const PrefService& pref_service) {
 #if BUILDFLAG(ENABLE_BRAVE_ADS)
@@ -609,15 +608,15 @@ void NewTabPageHandler::GetShowRecapPromo(GetShowRecapPromoCallback callback) {
     if (!base::FeatureList::IsEnabled(brave_recap::features::kBraveRecap)) {
       return false;
     }
-    int last_dismissed =
-        pref_service_->GetInteger(kNewTabPageRecapPromoDismissedVersion);
-    if (last_dismissed >= kCurrentRecapPromoVersion) {
+    int last_dismissed = pref_service_->GetInteger(
+        brave_recap::prefs::kNewTabPageRecapPromoDismissedVersion);
+    if (last_dismissed >= brave_recap::kCurrentRecapPromoVersion) {
       return false;
     }
     uint64_t ads_blocked =
         pref_service_->GetUint64(brave_shields::prefs::kAdsBlocked) +
         pref_service_->GetUint64(brave_shields::prefs::kTrackersBlocked);
-    if (ads_blocked < kMinBlockedForRecapPromo) {
+    if (ads_blocked < brave_recap::kMinBlockedForRecapPromo) {
       return false;
     }
     return true;
@@ -627,8 +626,9 @@ void NewTabPageHandler::GetShowRecapPromo(GetShowRecapPromoCallback callback) {
 }
 
 void NewTabPageHandler::DismissRecapPromo(DismissRecapPromoCallback callback) {
-  pref_service_->SetInteger(kNewTabPageRecapPromoDismissedVersion,
-                            kCurrentRecapPromoVersion);
+  pref_service_->SetInteger(
+      brave_recap::prefs::kNewTabPageRecapPromoDismissedVersion,
+      brave_recap::kCurrentRecapPromoVersion);
   std::move(callback).Run();
 }
 

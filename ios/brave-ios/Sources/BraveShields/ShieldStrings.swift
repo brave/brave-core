@@ -8,6 +8,26 @@ import Strings
 
 extension Strings {
   public struct Shields {
+    public static let recapNTPBannerTitle = NSLocalizedString(
+      "RecapNTPBannerTitle",
+      bundle: .module,
+      value: "Your Shields recap is ready",
+      comment:
+        "Title of a banner on the new tab page. Tapping it opens a recap of what Brave Shields blocked."
+    )
+    public static let recapNTPBannerDescription = NSLocalizedString(
+      "RecapNTPBannerDescription",
+      bundle: .module,
+      value: "Brave has been busy blocking the bad stuff for you!",
+      comment: "Description shown below the title of the Shields recap banner on the new tab page."
+    )
+    public static let recapNTPBannerAction = NSLocalizedString(
+      "RecapNTPBannerAction",
+      bundle: .module,
+      value: "See your recap",
+      comment:
+        "Underlined text at the end of the Shields recap banner description. Tapping the banner opens the recap."
+    )
     public static let shieldsAdAndTrackerStats = NSLocalizedString(
       "AdsAndTrackersrBlocked",
       bundle: .module,
