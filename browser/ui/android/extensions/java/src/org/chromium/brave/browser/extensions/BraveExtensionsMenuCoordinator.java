@@ -91,6 +91,10 @@ public class BraveExtensionsMenuCoordinator implements ChromeAndroidTaskFeature 
                 @Override
                 public void onActionUpdated(String actionId) {
                     updateList();
+                    // E.g. a VPN extension's icon changing as it connects.
+                    if (mPopupSheet != null && actionId.equals(mPopupActionId)) {
+                        mPopupSheet.setIcon(getIcon(actionId, getCurrentWebContents()));
+                    }
                     if (mActionUpdatedListener != null) {
                         mActionUpdatedListener.onResult(actionId);
                     }
@@ -109,6 +113,7 @@ public class BraveExtensionsMenuCoordinator implements ChromeAndroidTaskFeature 
 
     private @Nullable SheetContent mSheetContent;
     private @Nullable BraveExtensionPopupSheet mPopupSheet;
+    private @Nullable String mPopupActionId;
     // Native posts a menu close after a "can't run" tap too, but the list stays open for it.
     // Counted, as quick taps can queue several closes.
     private int mMenuClosesToSkip;
@@ -296,9 +301,12 @@ public class BraveExtensionsMenuCoordinator implements ChromeAndroidTaskFeature 
                             mOpenUrl.onResult(UrlConstants.CHROME_EXTENSIONS_ID_URL + actionId);
                         },
                         () -> {
-                            if (mPopupSheet == popupSheet[0]) mPopupSheet = null;
+                            if (mPopupSheet != popupSheet[0]) return;
+                            mPopupSheet = null;
+                            mPopupActionId = null;
                         });
         mPopupSheet = popupSheet[0];
+        mPopupActionId = actionId;
         mPopupSheet.load();
     }
 

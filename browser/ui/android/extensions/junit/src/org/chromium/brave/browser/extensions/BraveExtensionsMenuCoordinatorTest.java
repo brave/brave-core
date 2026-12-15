@@ -8,6 +8,7 @@ package org.chromium.brave.browser.extensions;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyBoolean;
@@ -24,13 +25,17 @@ import static org.mockito.Mockito.when;
 
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.drawable.BitmapDrawable;
 import android.os.Handler;
 import android.os.Looper;
+import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
@@ -52,6 +57,7 @@ import org.chromium.base.test.util.Features.DisableFeatures;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.ui.extensions.ExtensionAction;
 import org.chromium.chrome.browser.ui.extensions.ExtensionAction.HoverCardState;
+import org.chromium.chrome.browser.ui.extensions.ExtensionActionPopupContents;
 import org.chromium.chrome.browser.ui.extensions.ExtensionsToolbarBridge;
 import org.chromium.chrome.browser.ui.extensions.ExtensionsToolbarBridge.ActionListDelegate;
 import org.chromium.chrome.browser.ui.extensions.ExtensionsToolbarBridge.MenuDelegate;
@@ -63,6 +69,8 @@ import org.chromium.chrome.browser.ui.toolbar.InvocationSource;
 import org.chromium.chrome.browser.ui.toolbar.SiteAccess;
 import org.chromium.components.browser_ui.bottomsheet.BottomSheetContent;
 import org.chromium.components.browser_ui.bottomsheet.BottomSheetController;
+import org.chromium.components.thinwebview.ThinWebView;
+import org.chromium.components.thinwebview.ThinWebViewFactory;
 import org.chromium.content_public.browser.WebContents;
 import org.chromium.ui.base.ActivityWindowAndroid;
 import org.chromium.ui.display.DisplayAndroid;
@@ -87,6 +95,9 @@ public class BraveExtensionsMenuCoordinatorTest {
     @Mock private Tab mTab;
     @Mock private Tab mOtherTab;
     @Mock private WebContents mWebContents;
+    @Mock private ExtensionActionPopupContents mPopupContents;
+    @Mock private WebContents mPopupWebContents;
+    @Mock private ThinWebView mThinWebView;
 
     private final SettableNullableObservableSupplier<Tab> mTabSupplier =
             ObservableSuppliers.createNullable();
@@ -96,6 +107,7 @@ public class BraveExtensionsMenuCoordinatorTest {
     private BraveExtensionsMenuCoordinator mCoordinator;
     private ActionListDelegate mActionListDelegate;
     private MenuDelegate mMenuDelegate;
+    private ExtensionsToolbarBridge.Observer mBridgeObserver;
 
     @Before
     public void setUp() {
@@ -106,6 +118,14 @@ public class BraveExtensionsMenuCoordinatorTest {
         when(mWindowAndroid.getDisplay()).thenReturn(mDisplay);
         when(mWindowAndroid.getUnownedUserDataHost()).thenReturn(mUserDataHost);
         SnackbarManagerProvider.attach(mWindowAndroid, mSnackbarManager);
+
+        // With the sheet controller mocked, its sizes are 0, so the popup sheet doesn't reach
+        // into native for its bounds or zoom.
+        when(mPopupContents.getWebContents()).thenReturn(mPopupWebContents);
+        // Keeps the popup's ContentView from using the mock as a real WebContents, e.g. on focus.
+        when(mPopupWebContents.isDestroyed()).thenReturn(true);
+        when(mThinWebView.getView()).thenReturn(new View(mActivity));
+        ThinWebViewFactory.setInstanceForTesting(mThinWebView);
 
         when(mTab.getWebContents()).thenReturn(mWebContents);
         mTabSupplier.set(mTab);
@@ -159,6 +179,16 @@ public class BraveExtensionsMenuCoordinatorTest {
         ArgumentCaptor<MenuDelegate> menuDelegate = ArgumentCaptor.forClass(MenuDelegate.class);
         verify(mBridge).setMenuDelegate(menuDelegate.capture());
         mMenuDelegate = menuDelegate.getValue();
+        ArgumentCaptor<ExtensionsToolbarBridge.Observer> observer =
+                ArgumentCaptor.forClass(ExtensionsToolbarBridge.Observer.class);
+        verify(mBridge).addObserver(observer.capture());
+        mBridgeObserver = observer.getValue();
+    }
+
+    // Releases any popup, which owns a real window.
+    @After
+    public void tearDown() {
+        mCoordinator.onFeatureRemoved();
     }
 
     @Test
@@ -289,9 +319,54 @@ public class BraveExtensionsMenuCoordinatorTest {
     }
 
     @Test
+    public void testActionUpdated_updatesPopupIcon() {
+        ImageView icon = getPopupIcon(showPopup(RUNNABLE_ID));
+        Bitmap updated = stubNextIcon();
+
+        mBridgeObserver.onActionUpdated(RUNNABLE_ID);
+
+        assertSame(updated, ((BitmapDrawable) icon.getDrawable()).getBitmap());
+    }
+
+    @Test
+    public void testOtherActionUpdated_keepsPopupIcon() {
+        ImageView icon = getPopupIcon(showPopup(RUNNABLE_ID));
+        Bitmap original = ((BitmapDrawable) icon.getDrawable()).getBitmap();
+        stubNextIcon();
+
+        mBridgeObserver.onActionUpdated(CANT_RUN_ID);
+
+        assertSame(original, ((BitmapDrawable) icon.getDrawable()).getBitmap());
+    }
+
+    @Test
     public void testGetActionName() {
         assertEquals(CANT_RUN_NAME, mCoordinator.getActionName(CANT_RUN_ID));
         assertNull(mCoordinator.getActionName("unknown"));
+    }
+
+    private Bitmap stubNextIcon() {
+        Bitmap icon = Bitmap.createBitmap(16, 16, Bitmap.Config.ARGB_8888);
+        when(mBridge.getIcon(anyString(), any(), anyInt(), anyInt(), anyFloat())).thenReturn(icon);
+        return icon;
+    }
+
+    // Opens the popup as native does, and returns the sheet once it has loaded.
+    private BottomSheetContent showPopup(String actionId) {
+        mActionListDelegate.triggerPopup(
+                actionId, mPopupContents, /* inspectWithDevTools= */ false);
+        ArgumentCaptor<ExtensionActionPopupContents.Delegate> delegate =
+                ArgumentCaptor.forClass(ExtensionActionPopupContents.Delegate.class);
+        verify(mPopupContents).setDelegate(delegate.capture());
+        delegate.getValue().onLoaded();
+        ArgumentCaptor<BottomSheetContent> content =
+                ArgumentCaptor.forClass(BottomSheetContent.class);
+        verify(mBottomSheetController).requestShowContent(content.capture(), eq(true));
+        return content.getValue();
+    }
+
+    private static ImageView getPopupIcon(BottomSheetContent content) {
+        return content.getContentView().findViewById(R.id.extensions_popup_icon);
     }
 
     private void postCloseMenu() {
