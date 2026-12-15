@@ -11,6 +11,7 @@
 
 #include "net/base/registry_controlled_domains/registry_controlled_domain.h"
 #include "net/base/url_util.h"
+#include "url/url_canon.h"
 
 namespace ephemeral_storage {
 
@@ -23,8 +24,12 @@ std::optional<url::Origin> URLToEphemeralStorageOrigin(const GURL& url) {
       net::registry_controlled_domains::GetDomainAndRegistry(
           url, net::registry_controlled_domains::INCLUDE_PRIVATE_REGISTRIES);
   if (!domain.empty()) {
-    return url::Origin::CreateFromNormalizedTuple(
-        url.GetScheme(), std::move(domain), url.EffectiveIntPort());
+    const int default_port = url::DefaultPortForScheme(url.scheme());
+    const uint16_t port = default_port == url::PORT_UNSPECIFIED
+                              ? url.EffectiveIntPort()
+                              : default_port;
+    return url::Origin::CreateFromNormalizedTuple(url.GetScheme(),
+                                                   std::move(domain), port);
   }
 
   // The storage domain is the serialized origin in this case, so the origin
