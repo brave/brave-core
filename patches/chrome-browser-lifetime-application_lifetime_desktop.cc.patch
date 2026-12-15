@@ -1,0 +1,20 @@
+diff --git a/chrome/browser/lifetime/application_lifetime_desktop.cc b/chrome/browser/lifetime/application_lifetime_desktop.cc
+index b97213e707d288de29f95d5dbe50f24eba759cdc..7d18a1d0a645e9c47cc122c32af92c8c4ef7aa7e 100644
+--- a/chrome/browser/lifetime/application_lifetime_desktop.cc
++++ b/chrome/browser/lifetime/application_lifetime_desktop.cc
+@@ -415,6 +415,7 @@ void CloseAllBrowsers() {
+ }
+ 
+ void AttemptRestart(RestartReason reason) {
++  if (RelaunchHandledBySparkle()) return;
+   AttemptRestartInternal(IgnoreUnloadHandlers(false), RelaunchMode::kNormal,
+                          reason);
+ }
+@@ -425,6 +426,7 @@ void AttemptRestartWithMode(RelaunchMode mode, RestartReason reason) {
+ 
+ #if !BUILDFLAG(IS_CHROMEOS)
+ void RelaunchIgnoreUnloadHandlers(RestartReason reason) {
++  if (RelaunchHandledBySparkle()) return;
+   AttemptRestartInternal(IgnoreUnloadHandlers(true), RelaunchMode::kNormal,
+                          reason);
+ }
