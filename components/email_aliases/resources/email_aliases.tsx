@@ -26,6 +26,7 @@ import {
   getLoggedInEmail,
   isAccountLoggedIn,
 } from './content/use_email_aliases'
+import { EmailAliasesLayoutContext } from './content/email_aliases_layout'
 import { shouldForwardProp } from '$web-common/StyledComponentsProvider'
 
 export const ManagePageConnected = ({
@@ -77,6 +78,8 @@ export const EmailAliasesManagePage = ({
 export type EmailAliasesMountOptions = {
   onLoggedInChange: (loggedIn: boolean) => void
   styleTarget?: HTMLElement | ShadowRoot
+  // Show the "New alias" button in the list header instead of below the list.
+  createButtonInHeader?: boolean
 }
 
 export const mount = (
@@ -116,11 +119,15 @@ export const mount = (
       target={styleTarget}
       shouldForwardProp={shouldForwardProp}
     >
-      <EmailAliasesManagePage
-        emailAliasesService={emailAliasesService}
-        bindObserver={bindObserver}
-        metrics={emailAliasesMetrics}
-      />
+      <EmailAliasesLayoutContext.Provider
+        value={{ createButtonInHeader: options.createButtonInHeader ?? false }}
+      >
+        <EmailAliasesManagePage
+          emailAliasesService={emailAliasesService}
+          bindObserver={bindObserver}
+          metrics={emailAliasesMetrics}
+        />
+      </EmailAliasesLayoutContext.Provider>
     </StyleSheetManager>,
   )
 }
