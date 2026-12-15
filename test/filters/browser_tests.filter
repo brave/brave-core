@@ -486,9 +486,11 @@
 # #translate-disabled
 # Google translate is disabled
 -TranslateAgentBrowserTest.*
+-TranslateManagerBackForwardCacheBrowserTest.*
 -TranslateManagerBrowserTest.*
 -TranslateManagerReadingModeBrowserTest.*
 -TranslateManagerRenderViewHostNoOverrideTest.*
+-TranslateManagerRenderViewHostTest.*
 -TranslateScriptBrowserTest.*
 
 # #chromium-ads-disabled
