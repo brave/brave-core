@@ -43,7 +43,7 @@ substitutions:
       line: 'super.onSaveInstanceState(outState);'
       code: |2-
                     if (mIsRecreating) {
-                        SessionStateCryptorLazyHolder.sSessionStateCryptor.ensureGcmKey();
+                        getSessionStateCryptor().ensureGcmKey();
                     }
   - description: |-
       Treat Brave's launcher aliases as tabbed mode components.
