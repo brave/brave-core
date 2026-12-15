@@ -28,6 +28,16 @@ open class Download: NSObject {
   public internal(set) var totalBytesExpected: Int64?
   public internal(set) var bytesDownloaded: Int64
 
+  /// If set, the download cancels itself on the first progress update that shows it has received,
+  /// or is expected to receive, more than this many bytes.
+  public var maxBytes: Int64?
+
+  var exceedsMaxBytes: Bool {
+    guard let maxBytes else { return false }
+    // An unknown total size is negative, so it never exceeds the limit.
+    return bytesDownloaded > maxBytes || (totalBytesExpected ?? 0) > maxBytes
+  }
+
   init(
     suggestedFilename: String,
     originalURL: URL?,
