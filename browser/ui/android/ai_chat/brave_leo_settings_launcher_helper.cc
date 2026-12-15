@@ -22,11 +22,6 @@ void GoPremium(content::WebContents* web_contents) {
       base::android::AttachCurrentThread(), web_contents->GetJavaWebContents());
 }
 
-void ManagePremium(content::WebContents* web_contents) {
-  Java_BraveLeoSettingsLauncherHelper_managePremium(
-      base::android::AttachCurrentThread(), web_contents->GetJavaWebContents());
-}
-
 void HandleVoiceRecognition(content::WebContents* web_contents,
                             const std::string& conversation_uuid) {
   Java_BraveLeoSettingsLauncherHelper_handleVoiceRecognition(

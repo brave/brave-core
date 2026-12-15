@@ -68,11 +68,20 @@
 #include "ui/gfx/geometry/size.h"
 
 #if BUILDFLAG(IS_ANDROID)
+#include "base/memory/weak_ptr.h"
 #include "base/notimplemented.h"
 #include "brave/browser/ui/android/ai_chat/brave_leo_settings_launcher_helper.h"
+#include "brave/components/ai_chat/core/common/pref_names.h"
 #include "chrome/browser/android/tab_android.h"
+#include "chrome/browser/platform_util.h"
 #include "chrome/browser/ui/android/tab_model/tab_model.h"
 #include "chrome/browser/ui/android/tab_model/tab_model_list.h"
+#include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
+#include "chrome/browser/ui/navigator/browser_navigator.h"
+#include "chrome/browser/ui/navigator/browser_navigator_params.h"
+#include "components/prefs/pref_service.h"
+#include "content/public/browser/navigation_handle.h"
+#include "ui/base/base_window.h"
 #else
 #include "chrome/browser/ui/chrome_pages.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
@@ -85,8 +94,10 @@
 #endif
 
 namespace {
-#if !BUILDFLAG(IS_ANDROID)
 constexpr char kURLManagePremium[] = "https://account.brave.com/";
+#if BUILDFLAG(IS_ANDROID)
+constexpr char kURLManagePlaySubscription[] =
+    "https://play.google.com/store/account/subscriptions";
 #endif
 }  // namespace
 
@@ -582,7 +593,41 @@ void AIChatUIPageHandler::ManagePremium() {
 #if !BUILDFLAG(IS_ANDROID)
   OpenURLInNewTab(GURL(kURLManagePremium));
 #else
-  ai_chat::ManagePremium(owner_web_contents_.get());
+  if (!owner_web_contents_) {
+    return;
+  }
+  Profile* profile =
+      Profile::FromBrowserContext(owner_web_contents_->GetBrowserContext());
+  if (profile->GetPrefs()->GetBoolean(
+          ai_chat::prefs::kBraveChatSubscriptionActiveAndroid)) {
+    // The subscription was bought through Google Play, so it's managed there.
+    platform_util::OpenExternal(GURL(kURLManagePlaySubscription));
+    return;
+  }
+  // AI Chat runs in a Custom Tab, so open the account page in the tabbed
+  // browser and bring that to the front. Navigate() creates a browser window
+  // if there isn't one, which it only does asynchronously on Android.
+  auto params = std::make_unique<NavigateParams>(
+      profile, GURL(kURLManagePremium), ui::PAGE_TRANSITION_LINK);
+  params->disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
+  NavigateParams* params_ptr = params.get();
+  Navigate(params_ptr, base::BindOnce(
+                           [](std::unique_ptr<NavigateParams> params,
+                              base::WeakPtr<content::NavigationHandle> handle) {
+                             if (!handle) {
+                               return;
+                             }
+                             tabs::TabInterface* tab =
+                                 tabs::TabInterface::MaybeGetFromContents(
+                                     handle->GetWebContents());
+                             BrowserWindowInterface* browser =
+                                 tab ? tab->GetBrowserWindowInterface()
+                                     : nullptr;
+                             if (browser) {
+                               browser->GetWindow()->Activate();
+                             }
+                           },
+                           std::move(params)));
 #endif
 }
 

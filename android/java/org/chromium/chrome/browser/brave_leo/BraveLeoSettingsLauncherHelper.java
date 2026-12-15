@@ -11,18 +11,14 @@ import android.view.inputmethod.InputMethodManager;
 
 import org.jni_zero.CalledByNative;
 
-import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.settings.BraveLeoPreferences;
 import org.chromium.chrome.browser.settings.SettingsNavigationFactory;
-import org.chromium.chrome.browser.tab.TabLaunchType;
-import org.chromium.chrome.browser.tabmodel.document.ChromeAsyncTabLauncher;
 import org.chromium.components.browser_ui.settings.SettingsNavigation;
 import org.chromium.content_public.browser.WebContents;
 import org.chromium.ui.base.WindowAndroid;
 
 /** Launches Brave Leo settings page or subscription. */
 public class BraveLeoSettingsLauncherHelper {
-    private static final String ACCOUNT_PAGE_URL = "https://account.brave.com/";
     private static SettingsNavigation sLauncher;
 
     @CalledByNative
@@ -37,18 +33,6 @@ public class BraveLeoSettingsLauncherHelper {
     @CalledByNative
     private static void goPremium(WebContents webContents) {
         BraveLeoUtils.goPremium(webContents.getTopLevelNativeWindow().getActivity().get());
-    }
-
-    @CalledByNative
-    private static void managePremium(WebContents webContents) {
-        if (BraveLeoPrefUtils.getIsSubscriptionActive(Profile.fromWebContents(webContents))) {
-            BraveLeoUtils.openManageSubscription();
-        } else {
-            WindowAndroid window = webContents.getTopLevelNativeWindow();
-            Activity activity = window != null ? window.getActivity().get() : null;
-            new ChromeAsyncTabLauncher(/* incognito= */ false, activity)
-                    .launchUrl(ACCOUNT_PAGE_URL, TabLaunchType.FROM_CHROME_UI);
-        }
     }
 
     @CalledByNative

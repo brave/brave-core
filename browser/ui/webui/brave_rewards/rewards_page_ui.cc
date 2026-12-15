@@ -5,9 +5,11 @@
 
 #include "brave/browser/ui/webui/brave_rewards/rewards_page_ui.h"
 
+#include <memory>
 #include <utility>
 
 #include "base/check.h"
+#include "base/functional/bind.h"
 #include "base/memory/raw_ref.h"
 #include "brave/browser/brave_adaptive_captcha/brave_adaptive_captcha_service_factory.h"
 #include "brave/browser/brave_rewards/rewards_service_factory.h"
@@ -18,9 +20,12 @@
 #include "chrome/browser/profiles/profile.h"
 
 #if BUILDFLAG(IS_ANDROID)
+#include "base/memory/weak_ptr.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
+#include "components/tabs/public/tab_interface.h"
+#include "content/public/browser/navigation_handle.h"
 #include "ui/base/base_window.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/base/page_transition_types.h"
@@ -47,14 +52,34 @@ class AndroidBubbleDelegate : public RewardsPageHandler::BubbleDelegate {
   void ShowUI() override {}
 
   void OpenTab(const std::string& url) override {
-    // The Rewards page runs in a Custom Tab, so open the link in the tabbed
-    // browser and bring that to the front.
-    NavigateParams params(&profile_.get(), GURL(url), ui::PAGE_TRANSITION_LINK);
-    params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
-    Navigate(&params);
-    if (params.browser) {
-      params.browser->GetWindow()->Activate();
+    GURL target_url(url);
+    if (!target_url.is_valid()) {
+      return;
     }
+    // The Rewards page runs in a Custom Tab, so open the link in the tabbed
+    // browser and bring that to the front. Navigate() creates a browser window
+    // if there isn't one, which it only does asynchronously on Android.
+    auto params = std::make_unique<NavigateParams>(&profile_.get(), target_url,
+                                                   ui::PAGE_TRANSITION_LINK);
+    params->disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
+    NavigateParams* params_ptr = params.get();
+    Navigate(params_ptr,
+             base::BindOnce(
+                 [](std::unique_ptr<NavigateParams> params,
+                    base::WeakPtr<content::NavigationHandle> handle) {
+                   if (!handle) {
+                     return;
+                   }
+                   tabs::TabInterface* tab =
+                       tabs::TabInterface::MaybeGetFromContents(
+                           handle->GetWebContents());
+                   BrowserWindowInterface* browser =
+                       tab ? tab->GetBrowserWindowInterface() : nullptr;
+                   if (browser) {
+                     browser->GetWindow()->Activate();
+                   }
+                 },
+                 std::move(params)));
   }
 
   std::string GetPublisherIdForActiveTab() override { return ""; }
