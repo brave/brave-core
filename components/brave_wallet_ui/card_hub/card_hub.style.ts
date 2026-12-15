@@ -3,8 +3,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-import * as leo from '@brave/nala/tokens/css/variables'
+import * as nala from '@brave/nala/tokens/css/variables'
 import styled from 'styled-components'
+import NalaButton from '@brave/nala/react/button'
 
 // Assets
 import WalletLogoLight from '$wallet/assets/svg-icons/wallet_logo_light.svg'
@@ -16,14 +17,14 @@ import { Column, WalletButton } from '$wallet/components/shared/style'
 export const Wrapper = styled(Column)<{ $clip?: boolean }>`
   position: relative;
   overflow: ${(p) => (p.$clip ? 'hidden' : 'visible')};
-  background-color: ${leo.color.page.background};
+  background-color: ${nala.color.page.background};
 `
 
 export const HubChrome = styled.div<{ $inactive?: boolean }>`
   width: 100%;
   opacity: ${(p) => (p.$inactive ? 0 : 1)};
   pointer-events: ${(p) => (p.$inactive ? 'none' : 'auto')};
-  transition: opacity ${leo.duration.m} ${leo.easing.out};
+  transition: opacity ${nala.duration.m} ${nala.easing.out};
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
@@ -41,7 +42,7 @@ export const ScreenPane = styled.div`
   display: flex;
   flex-direction: column;
   overflow: auto;
-  background-color: ${leo.color.page.background};
+  background-color: ${nala.color.page.background};
 `
 
 export const DetailsPane = styled.div<{ $visible?: boolean }>`
@@ -53,7 +54,7 @@ export const DetailsPane = styled.div<{ $visible?: boolean }>`
   align-items: stretch;
   pointer-events: ${(p) => (p.$visible ? 'auto' : 'none')};
   opacity: ${(p) => (p.$visible ? 1 : 0)};
-  transition: opacity ${leo.duration.m} ${leo.easing.out};
+  transition: opacity ${nala.duration.m} ${nala.easing.out};
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
@@ -74,8 +75,8 @@ export const StackItem = styled.div<{ $faded?: boolean }>`
   pointer-events: ${(p) => (p.$faded ? 'none' : 'auto')};
   transform: translateY(var(--stack-shift, 0px));
   transition:
-    opacity ${leo.duration.m} ${leo.easing.out},
-    transform 140ms ${leo.easing.out};
+    opacity ${nala.duration.m} ${nala.easing.out},
+    transform 140ms ${nala.easing.out};
 
   &[data-selected='true'] {
     z-index: 2;
@@ -140,7 +141,7 @@ export const CardStack = styled.div<{ $frozen?: boolean }>`
 
 export const FabButton = styled(WalletButton)`
   --leo-icon-size: 20px;
-  --leo-icon-color: ${leo.color.icon.default};
+  --leo-icon-color: ${nala.color.icon.default};
   display: flex;
   align-items: center;
   justify-content: center;
@@ -152,7 +153,7 @@ export const FabButton = styled(WalletButton)`
   padding: 0px;
 
   background-color: rgba(255, 255, 255, 0.5);
-  border-radius: ${leo.radius.full};
+  border-radius: ${nala.radius.full};
   box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.05);
   height: 32px;
   width: 32px;
@@ -161,11 +162,22 @@ export const FabButton = styled(WalletButton)`
     box-shadow: 0px 0px 16px rgba(0, 0, 0, 0.08);
   }
   @media (prefers-color-scheme: dark) {
-    background-color: ${leo.color.container.highlight};
-    border: 1px solid ${leo.color.divider.subtle};
+    background-color: ${nala.color.container.highlight};
+    border: 1px solid ${nala.color.divider.subtle};
     box-shadow: none;
     &:hover {
-      background-color: ${leo.color.divider.faint};
+      background-color: ${nala.color.divider.faint};
     }
+  }
+`
+
+export const Button = styled(NalaButton)`
+  --leo-button-color: ${nala.color.black};
+  @media (prefers-color-scheme: dark) {
+    /* A set --leo-button-color forces the filled label to white. */
+    --leo-button-color: unset;
+    --leo-color-button-background: ${nala.color.primitive.neutral['90']};
+    --leo-color-schemes-on-primary: ${nala.color.black};
+    --leo-color-text-interactive: ${nala.color.text.primary};
   }
 `
