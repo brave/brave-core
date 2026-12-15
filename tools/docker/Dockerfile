@@ -12,9 +12,36 @@ ARG DEBIAN_FRONTEND=noninteractive
 ARG BUILD_UID=1001
 ARG BUILD_GID=1001
 
+# Only what's needed before install-build-deps.sh, which installs Chromium's
+# build dependencies after `pnpm run init`, or what it doesn't install itself.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential ca-certificates curl file fuse lsb-release \
-    openssh-client python3 python-is-python3 software-properties-common sudo unzip xz-utils \
+    # Required for Ubuntu by the Linux development wiki.
+    build-essential \
+    # HTTPS for the clone, the Node download, npm, and cipd.
+    ca-certificates \
+    # depot_tools' cipd bootstrap downloads the cipd client with curl.
+    curl \
+    # install-build-deps.py runs `file -L /sbin/init` to pick packages.
+    file \
+    # ciopfs mount for the Windows SDK, in its sync hook and the entrypoint.
+    fuse \
+    # install-build-deps.py checks the distribution with lsb_release.
+    lsb-release \
+    # GitHub SSH authentication and SSH commit signing.
+    openssh-client \
+    # depot_tools, install-build-deps, and the Node/pnpm setup.
+    python3 \
+    # Scripts with `#!/usr/bin/env python`, such as script/deps.py.
+    python-is-python3 \
+    # add-apt-repository for the Git PPA below.
+    software-properties-common \
+    # install-build-deps.py runs `sudo apt-get` even as root.
+    sudo \
+    # Brave sync hooks: script/lib/util.py and tools/cr/tarball_installer.py.
+    unzip \
+    # Extracting Node's .tar.xz during the Node/pnpm setup.
+    xz-utils \
+    # Chromium requires Git later than 2.46.0; Ubuntu 24.04 ships 2.43.
     && add-apt-repository --yes ppa:git-core/ppa \
     && apt-get update && apt-get install -y --no-install-recommends git \
     && git --version \
