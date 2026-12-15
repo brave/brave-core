@@ -1,0 +1,82 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//brave/components/playlist/core/common/buildflags/buildflags.gni")
+
+assert(enable_playlist_webui)
+
+source_set("playlist") {
+  sources = [
+    "playlist_action_dialogs.h",
+    "playlist_add_bubble_view.cc",
+    "playlist_add_bubble_view.h",
+    "playlist_browser_finder_views.cc",
+    "playlist_bubble_view.cc",
+    "playlist_bubble_view.h",
+    "playlist_bubbles_controller.cc",
+    "playlist_bubbles_controller.h",
+    "playlist_edit_bubble_view.cc",
+    "playlist_edit_bubble_view.h",
+    "selectable_list_view.cc",
+    "selectable_list_view.h",
+    "thumbnail_provider.cc",
+    "thumbnail_provider.h",
+    "thumbnail_view.cc",
+    "thumbnail_view.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//brave/components/playlist/content/browser",
+    "//brave/components/playlist/core/common/mojom",
+    "//brave/components/resources:strings",
+    "//chrome/app:generated_resources",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//components/constrained_window",
+    "//content/public/browser",
+    "//ui/base",
+    "//ui/gfx",
+    "//ui/views",
+  ]
+
+  deps = [
+    "//brave/app/theme:brave_theme_resources",
+    "//brave/app/vector_icons",
+    "//brave/browser/playlist",
+    "//brave/browser/ui/playlist",
+    "//brave/browser/ui/views/side_panel/playlist",
+    "//brave/components/vector_icons",
+    "//brave/ui/color:nala_color_id",
+    "//chrome/browser/ui/browser_window",
+    "//chrome/browser/ui/color:mixers",
+    "//components/tabs:public",
+    "//net",
+    "//skia",
+    "//ui/color",
+  ]
+}
+
+source_set("impl") {
+  sources = [ "playlist_action_dialogs.cc" ]
+
+  deps = [
+    ":playlist",
+    "//base",
+    "//brave/browser/playlist",
+    "//brave/browser/ui/playlist",
+    "//brave/browser/ui/views/location_bar",
+    "//brave/browser/ui/views/side_panel/playlist",
+    "//brave/components/playlist/content/browser",
+    "//chrome/browser/ui:singleton_tabs",
+    "//chrome/browser/ui/color:mixers",
+    "//chrome/browser/ui/side_panel",
+    "//chrome/browser/ui/tabs:tab_strip",
+    "//chrome/browser/ui/views/frame:browser_view_header",
+    "//components/tabs:public",
+    "//third_party/abseil-cpp:absl",
+    "//ui/base",
+    "//ui/views",
+  ]
+}

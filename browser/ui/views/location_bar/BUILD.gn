@@ -4,6 +4,7 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 import("//brave/components/commander/common/buildflags/buildflags.gni")
+import("//brave/components/playlist/core/common/buildflags/buildflags.gni")
 import("//build/config/features.gni")
 import("//extensions/buildflags/buildflags.gni")
 
@@ -68,6 +69,10 @@ source_set("location_bar") {
 
   if (enable_extensions) {
     deps += [ "//brave/browser/ui/views/brave_actions" ]
+  }
+
+  if (enable_playlist_webui) {
+    deps += [ "//brave/browser/ui/views/playlist" ]
   }
 }
 
