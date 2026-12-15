@@ -16,9 +16,8 @@ namespace brave_ads {
 
 namespace {
 
-// Returns the page type `campaign_conversion` is otherwise eligible to
-// extract from `url`, ignoring the precedence `GetOrderExtraction` applies
-// afterward, or `std::nullopt` if it is not eligible.
+// Returns the page type `campaign_conversion` is eligible to extract from
+// `url`, ignoring `GetOrderExtraction`'s own precedence; `std::nullopt` if not.
 std::optional<OrderExtractionPageType> MaybeGetEligibleMatchPageType(
     const CampaignConversionInfo& campaign_conversion,
     const GURL& url,

@@ -176,9 +176,9 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
-       MatchesCheckoutUrlPatternOverThankYouUrlPatternWhenBothMatch) {
-  // Arrange: an overlapping configuration should still resolve to one page
-  // type deterministically, checkout takes precedence as the earlier step.
+       MatchesThankYouUrlPatternOverCheckoutUrlPatternWhenBothMatch) {
+  // Arrange: an overlapping configuration resolves to thank you, since a
+  // page is never genuinely both.
   CampaignConversionInfo campaign_conversion = test::BuildCampaignConversion(
       /*campaign_id=*/"6ee347cb-6b51-4e44-a0e5-c8fc21bca9bf",
       /*thank_you_url_pattern=*/"https://brave.com/order/*",
@@ -192,7 +192,7 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
 
   // Assert
   ASSERT_TRUE(matched_page_type);
-  EXPECT_EQ(OrderExtractionPageType::kCheckout, *matched_page_type);
+  EXPECT_EQ(OrderExtractionPageType::kThankYou, *matched_page_type);
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
