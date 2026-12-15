@@ -16,6 +16,7 @@
         android:layout_height="@dimen/appearance_customizer_preview_height"
         android:paddingVertical="8dp"
         android:background="@drawable/appearance_customizer_background"
+        android:src="@drawable/customize_menu_illustration"
         android:contentDescription="@null"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toTopOf="@+id/appearance_customizer_content"
