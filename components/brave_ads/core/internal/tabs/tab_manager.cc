@@ -137,11 +137,8 @@ void TabManager::NotifyTabDidChange(const TabInfo& tab) {
   observers_.Notify(&TabManagerObserver::OnTabDidChange, tab);
 }
 
-void TabManager::NotifyTabExtractedOrder(
-    const TabInfo& tab,
-    ExtractedOrderFieldType extracted_order_field_type) {
-  observers_.Notify(&TabManagerObserver::OnTabExtractedOrder, tab,
-                    extracted_order_field_type);
+void TabManager::NotifyTabExtractedOrder(const TabInfo& tab) {
+  observers_.Notify(&TabManagerObserver::OnTabExtractedOrder, tab);
 }
 
 void TabManager::NotifyTextContentDidChange(
@@ -345,12 +342,7 @@ void TabManager::OnNotifyOrderExtractionHasResolved(
     }
   }
 
-  if (id_requested) {
-    NotifyTabExtractedOrder(*tab, ExtractedOrderFieldType::kId);
-  }
-  if (value_requested) {
-    NotifyTabExtractedOrder(*tab, ExtractedOrderFieldType::kValue);
-  }
+  NotifyTabExtractedOrder(*tab);
 }
 
 }  // namespace brave_ads

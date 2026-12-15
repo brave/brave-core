@@ -9,7 +9,7 @@
 #include <utility>
 
 #include "base/check.h"
-#include "base/containers/flat_map.h"
+#include "base/containers/flat_set.h"
 #include "base/containers/map_util.h"
 #include "base/functional/bind.h"
 #include "base/time/time.h"
@@ -40,20 +40,25 @@ namespace brave_ads {
 
 namespace {
 
-// Empty patterns rather than none at all, so the renderer always receives a
-// well formed request and simply finds nothing to extract.
-void RunCallbackWithoutExtractionRequests(
-    Conversions::MaybeGetOrderPatternsCallback callback) {
-  OrderIdExtractionRequestInfo order_id_extraction_request;
-  order_id_extraction_request.extraction_patterns =
-      mojom::OrderIdExtractionPatternsInfo::New();
+// With no validation pattern, any ID found would be discarded by
+// `OrderFetcher`'s authoritative check anyway, and with neither a selector
+// nor a regex, nothing would be found at all; either way, asking the
+// renderer to scrape the DOM for it is wasted work.
+bool CanExtractOrderId(
+    const mojom::OrderIdExtractionPatternsInfo& order_id_extraction_patterns) {
+  return order_id_extraction_patterns.validation_pattern &&
+         (!order_id_extraction_patterns.selectors.empty() ||
+          !order_id_extraction_patterns.regexes.empty());
+}
 
-  OrderValueExtractionRequestInfo order_value_extraction_request;
-  order_value_extraction_request.extraction_patterns =
-      mojom::OrderValueExtractionPatternsInfo::New();
-
-  std::move(callback).Run(std::move(order_id_extraction_request),
-                          std::move(order_value_extraction_request));
+// A selector alone can resolve a value without a currency; the
+// regex-fallback path needs both a currency and a keyword regex to find one
+// at all.
+bool CanExtractOrderValue(const mojom::OrderValueExtractionPatternsInfo&
+                              order_value_extraction_patterns) {
+  return !order_value_extraction_patterns.selectors.empty() ||
+         (!order_value_extraction_patterns.currency_regexes.empty() &&
+          !order_value_extraction_patterns.keyword_regexes.empty());
 }
 
 }  // namespace
@@ -83,71 +88,373 @@ void Conversions::MaybeConvert(int32_t tab_id,
   BLOG(1, "Checking for campaign conversions");
 
   // Drawn from a single ever-increasing counter, not incremented per tab, so
-  // a number is never reissued even if `tab_id` is later reused.
+  // a number is never reissued even if `tab_id` is later reused; see
+  // `AdsTabHelper::OnDiscardContents`.
   const size_t conversion_check_sequence_number =
       ++next_conversion_check_sequence_number_;
   conversion_check_sequence_number_by_tab_id_[tab_id] =
       conversion_check_sequence_number;
 
-  GetCampaignConversions(tab_id, conversion_check_sequence_number,
-                         redirect_chain);
+  GetCampaignConversionsAndAdEvents(base::BindOnce(
+      &Conversions::GetCampaignConversionsAndAdEventsForConversionCheckCallback,
+      weak_factory_.GetWeakPtr(), tab_id, conversion_check_sequence_number,
+      redirect_chain));
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 
-void Conversions::GetCampaignConversions(
-    int32_t tab_id,
-    size_t conversion_check_sequence_number,
-    const std::vector<GURL>& redirect_chain) {
-  campaign_conversions_database_table_.GetUnexpired(base::BindOnce(
-      &Conversions::GetCampaignConversionsCallback, weak_factory_.GetWeakPtr(),
-      tab_id, conversion_check_sequence_number, redirect_chain));
+void Conversions::GetCampaignConversionsAndAdEvents(
+    CampaignConversionsAndAdEventsCallback callback) {
+  campaign_conversions_database_table_.GetUnexpired(
+      base::BindOnce(&Conversions::GetCampaignConversionsCallback,
+                     weak_factory_.GetWeakPtr(), std::move(callback)));
 }
 
 void Conversions::GetCampaignConversionsCallback(
-    int32_t tab_id,
-    size_t conversion_check_sequence_number,
-    const std::vector<GURL>& redirect_chain,
+    CampaignConversionsAndAdEventsCallback callback,
     bool success,
     const CampaignConversionList& campaign_conversions) {
   if (!success) {
-    return BLOG(0, "Failed to get campaign conversions");
+    BLOG(0, "Failed to get campaign conversions");
+
+    return std::move(callback).Run(/*campaign_conversions=*/{},
+                                   /*ad_events=*/{});
   }
 
   if (campaign_conversions.empty()) {
-    return BLOG(1, "There are no campaign conversions");
+    BLOG(1, "There are no campaign conversions");
+
+    return std::move(callback).Run(/*campaign_conversions=*/{},
+                                   /*ad_events=*/{});
   }
 
-  GetAdEvents(tab_id, conversion_check_sequence_number, redirect_chain,
-              campaign_conversions);
-}
-
-void Conversions::GetAdEvents(
-    int32_t tab_id,
-    size_t conversion_check_sequence_number,
-    const std::vector<GURL>& redirect_chain,
-    const CampaignConversionList& campaign_conversions) {
   ad_events_database_table_.GetUnexpired(
       kAdEventsTimeWindow.Get(),
       base::BindOnce(&Conversions::GetAdEventsCallback,
-                     weak_factory_.GetWeakPtr(), tab_id,
-                     conversion_check_sequence_number, redirect_chain,
-                     campaign_conversions));
+                     weak_factory_.GetWeakPtr(), campaign_conversions,
+                     std::move(callback)));
 }
 
 void Conversions::GetAdEventsCallback(
-    int32_t tab_id,
-    size_t conversion_check_sequence_number,
-    const std::vector<GURL>& redirect_chain,
-    const CampaignConversionList& campaign_conversions,
+    CampaignConversionList campaign_conversions,
+    CampaignConversionsAndAdEventsCallback callback,
     bool success,
     const AdEventList& ad_events) {
   if (!success) {
-    return BLOG(0, "Failed to get ad events");
+    BLOG(0, "Failed to get ad events");
+
+    return std::move(callback).Run(/*campaign_conversions=*/{},
+                                   /*ad_events=*/{});
   }
 
-  CheckForConversions(tab_id, conversion_check_sequence_number, redirect_chain,
-                      campaign_conversions, ad_events);
+  std::move(callback).Run(std::move(campaign_conversions), ad_events);
+}
+
+std::pair<mojom::OrderIdExtractionPatternsInfoPtr,
+          mojom::OrderValueExtractionPatternsInfoPtr>
+Conversions::BuildOrderExtractionPatterns(
+    const GURL& url,
+    const OrderExtractionInfo& order_extraction,
+    base::optional_ref<const std::string> detected_language) const {
+  // Empty patterns that match nothing until the component delivers a real
+  // set, see `OrderExtractionPatternsResource`.
+  const OrderExtractionPatternsInfo& order_extraction_patterns =
+      order_extraction_patterns_resource_.GetPatterns();
+
+  const std::vector<std::string> site_candidates = BuildSiteCandidates(url);
+
+  // Resolved once across both fields, so a page's settings always come from
+  // one site level rather than mixing fields across levels.
+  std::optional<std::string> resolved_site = ResolveSiteForCandidates(
+      order_extraction_patterns.id, order_extraction_patterns.value,
+      site_candidates);
+
+  // Flattening only runs for a requested field, so the renderer gets empty
+  // patterns, and skips real extraction work, for the other one.
+  mojom::OrderIdExtractionPatternsInfoPtr order_id_extraction_patterns =
+      order_extraction.should_extract_id
+          ? ToOrderIdExtractionPatterns(
+                order_extraction_patterns.id, resolved_site,
+                order_extraction.matched_id_page_types, detected_language)
+          : mojom::OrderIdExtractionPatternsInfo::New();
+
+  mojom::OrderValueExtractionPatternsInfoPtr order_value_extraction_patterns =
+      order_extraction.should_extract_value
+          ? ToOrderValueExtractionPatterns(
+                order_extraction_patterns.value, resolved_site,
+                order_extraction.matched_value_page_types, detected_language)
+          : mojom::OrderValueExtractionPatternsInfo::New();
+
+  return {std::move(order_id_extraction_patterns),
+          std::move(order_value_extraction_patterns)};
+}
+
+void Conversions::GetCampaignConversionsAndAdEventsForConversionCheckCallback(
+    int32_t tab_id,
+    size_t conversion_check_sequence_number,
+    std::vector<GURL> redirect_chain,
+    CampaignConversionList campaign_conversions,
+    AdEventList ad_events) {
+  // Resolved before anything else touches pending state or cached order
+  // details, so a superseded response cannot interfere with a newer one.
+  const bool allow_reading_extracted_order =
+      IsCurrentConversionCheckAttempt(tab_id, conversion_check_sequence_number);
+
+  const CampaignConversionList matching_campaign_conversions =
+      GetMatchingCampaignConversions(campaign_conversions, redirect_chain);
+  CampaignConversionBucketMap campaign_conversion_buckets =
+      SortCampaignConversionsIntoBuckets(matching_campaign_conversions);
+
+  // Runs even for a superseded check, since pruning depends only on this call's
+  // own redirect chain, and a stale key would block later reconversion.
+  PruneAttemptedAdEventKeysForTab(tab_id, campaign_conversion_buckets);
+
+  if (campaign_conversion_buckets.empty()) {
+    return BLOG(1, "There are no matching campaign conversions");
+  }
+
+  const OrderExtractionInfo order_extraction = GetOrderExtraction(
+      campaign_conversions, ad_events, redirect_chain.back());
+
+  const size_t campaign_conversion_cap = kCampaignConversionCap.Get();
+  CampaignConversionCountMap campaign_conversion_counts =
+      GetCampaignConversionCounts(ad_events);
+
+  // Pattern usability belongs to the extraction request path, which has the
+  // detected language and is notified when nothing is usable.
+
+  // Gated on `CouldCampaignStillConvert`, since a campaign would otherwise
+  // wait on a notification for a conversion that was never going to happen.
+  base::flat_set<std::string> requiring_extraction_campaign_ids;
+  for (const MatchingCampaignConversionInfo& matching_campaign_conversion :
+       order_extraction.matching_campaign_conversions) {
+    if ((matching_campaign_conversion.should_extract_id ||
+         matching_campaign_conversion.should_extract_value) &&
+        CouldCampaignStillConvert(
+            tab_id, matching_campaign_conversion.campaign_id, ad_events,
+            campaign_conversion_buckets, campaign_conversion_cap,
+            campaign_conversion_counts)) {
+      requiring_extraction_campaign_ids.insert(
+          matching_campaign_conversion.campaign_id);
+    }
+  }
+
+  CampaignConversionBucketMap not_requiring_extraction_buckets;
+  CampaignConversionBucketMap requiring_extraction_buckets;
+  for (auto& [campaign_id, campaign_conversion_bucket] :
+       campaign_conversion_buckets) {
+    CampaignConversionBucketMap& destination =
+        requiring_extraction_campaign_ids.contains(campaign_id)
+            ? requiring_extraction_buckets
+            : not_requiring_extraction_buckets;
+    destination[campaign_id] = std::move(campaign_conversion_bucket);
+  }
+
+  if (!not_requiring_extraction_buckets.empty()) {
+    // Campaigns not requiring extraction proceed immediately, rather than
+    // waiting on the campaigns that do.
+    ConvertMatchingAdEvents(tab_id, ad_events,
+                            std::move(not_requiring_extraction_buckets),
+                            campaign_conversion_cap, campaign_conversion_counts,
+                            allow_reading_extracted_order);
+  }
+
+  if (requiring_extraction_buckets.empty()) {
+    return;
+  }
+
+  if (!allow_reading_extracted_order) {
+    // This check's own page is no longer current, so convert without the
+    // extracted order rather than silently dropping an eligible match.
+    return ConvertMatchingAdEvents(
+        tab_id, ad_events, std::move(requiring_extraction_buckets),
+        campaign_conversion_cap, std::move(campaign_conversion_counts),
+        /*allow_reading_extracted_order=*/false);
+  }
+
+  if (const GURL* const order_extraction_resolved_url =
+          base::FindOrNull(order_extraction_resolved_url_by_tab_id_, tab_id);
+      order_extraction_resolved_url &&
+      *order_extraction_resolved_url == redirect_chain.back()) {
+    // Extraction for this page already resolved, and will not fire again,
+    // so resolve now instead of waiting on a trigger that will never come.
+    return ConvertMatchingAdEvents(
+        tab_id, ad_events, std::move(requiring_extraction_buckets),
+        campaign_conversion_cap, std::move(campaign_conversion_counts),
+        /*allow_reading_extracted_order=*/true);
+  }
+
+  // Held back rather than convert ahead of the order it needs; resumed by
+  // `OnTabExtractedOrder`, or best-effort on the next navigation or close.
+  PendingConversionInfo pending_conversion;
+  pending_conversion.ad_events = std::move(ad_events);
+  pending_conversion.campaign_conversion_buckets =
+      std::move(requiring_extraction_buckets);
+  pending_conversion.campaign_conversion_cap = campaign_conversion_cap;
+  pending_conversion.campaign_conversion_counts =
+      std::move(campaign_conversion_counts);
+  pending_conversion_by_tab_id_[tab_id] = std::move(pending_conversion);
+}
+
+bool Conversions::CouldCampaignStillConvert(
+    int32_t tab_id,
+    const std::string& campaign_id,
+    const AdEventList& ad_events,
+    const CampaignConversionBucketMap& campaign_conversion_buckets,
+    size_t campaign_conversion_cap,
+    const CampaignConversionCountMap& campaign_conversion_counts) {
+  if (campaign_conversion_cap > 0) {
+    const auto count_iter = campaign_conversion_counts.find(campaign_id);
+    if (count_iter != campaign_conversion_counts.cend() &&
+        count_iter->second >= campaign_conversion_cap) {
+      // No future ad event can convert this campaign again.
+      return false;
+    }
+  }
+
+  const auto bucket_iter = campaign_conversion_buckets.find(campaign_id);
+  if (bucket_iter == campaign_conversion_buckets.cend()) {
+    return false;
+  }
+  const CampaignConversionList& campaign_conversion_bucket =
+      bucket_iter->second;
+
+  // `ConvertMatchingAdEvents` erases a campaign's bucket right after its
+  // most recent qualifying ad event, win or lose; an older one is unreachable.
+  for (const auto& ad_event : std::views::reverse(ad_events)) {
+    if (ad_event.campaign_id != campaign_id ||
+        !IsAllowedToConvertAdEvent(ad_event)) {
+      continue;
+    }
+
+    if (!HasCampaignConversionWithinObservationWindow(
+            campaign_conversion_bucket, ad_event)) {
+      return false;
+    }
+
+    const AttemptedAdEventKey attempted_ad_event_key =
+        BuildAttemptedAdEventKey(ad_event);
+    const auto* const attempted_ad_event_keys =
+        FindAttemptedAdEventKeys(tab_id, campaign_id);
+    return !attempted_ad_event_keys ||
+           !attempted_ad_event_keys->contains(attempted_ad_event_key);
+  }
+
+  return false;
+}
+
+void Conversions::GetCampaignConversionsAndAdEventsForPatternsCallback(
+    int32_t tab_id,
+    const GURL& url,
+    base::optional_ref<const std::string> detected_language,
+    MaybeGetOrderPatternsCallback callback,
+    CampaignConversionList campaign_conversions,
+    AdEventList ad_events) {
+  const OrderExtractionInfo order_extraction =
+      GetOrderExtraction(campaign_conversions, ad_events, url);
+
+  if (!order_extraction.should_extract_id &&
+      !order_extraction.should_extract_value) {
+    OrderIdExtractionRequestInfo order_id_extraction_request;
+    order_id_extraction_request.extraction_patterns =
+        mojom::OrderIdExtractionPatternsInfo::New();
+    OrderValueExtractionRequestInfo order_value_extraction_request;
+    order_value_extraction_request.extraction_patterns =
+        mojom::OrderValueExtractionPatternsInfo::New();
+    return std::move(callback).Run(std::move(order_id_extraction_request),
+                                   std::move(order_value_extraction_request));
+  }
+
+  auto [order_id_extraction_patterns, order_value_extraction_patterns] =
+      BuildOrderExtractionPatterns(url, order_extraction, detected_language);
+
+  const bool can_extract_order_id =
+      CanExtractOrderId(*order_id_extraction_patterns);
+  const bool can_extract_order_value =
+      CanExtractOrderValue(*order_value_extraction_patterns);
+
+  // The tab may have navigated away since this resolved; `AdsTabHelper`
+  // would reject patterns for a page it is no longer on anyway.
+  std::optional<TabInfo> tab = TabManager::GetInstance().MaybeGetForId(tab_id);
+  if (!tab || tab->redirect_chain.empty() ||
+      tab->redirect_chain.back() != url) {
+    OrderIdExtractionRequestInfo order_id_extraction_request;
+    order_id_extraction_request.extraction_patterns =
+        mojom::OrderIdExtractionPatternsInfo::New();
+    OrderValueExtractionRequestInfo order_value_extraction_request;
+    order_value_extraction_request.extraction_patterns =
+        mojom::OrderValueExtractionPatternsInfo::New();
+    return std::move(callback).Run(std::move(order_id_extraction_request),
+                                   std::move(order_value_extraction_request));
+  }
+
+  const CampaignConversionBucketMap campaign_conversion_buckets =
+      SortCampaignConversionsIntoBuckets(campaign_conversions);
+  const CampaignConversionCountMap campaign_conversion_counts =
+      GetCampaignConversionCounts(ad_events);
+  const size_t campaign_conversion_cap = kCampaignConversionCap.Get();
+
+  // Kept per field, not flattened into one combined list, so a campaign
+  // requesting only one field is never credited with the other.
+  bool should_extract_id = false;
+  bool should_extract_value = false;
+  OrderIdExtractionRequestInfo order_id_extraction_request;
+  OrderValueExtractionRequestInfo order_value_extraction_request;
+  for (const MatchingCampaignConversionInfo& matching_campaign_conversion :
+       order_extraction.matching_campaign_conversions) {
+    if (!CouldCampaignStillConvert(
+            tab_id, matching_campaign_conversion.campaign_id, ad_events,
+            campaign_conversion_buckets, campaign_conversion_cap,
+            campaign_conversion_counts)) {
+      // This campaign's own conversion check will never convert from any
+      // currently known ad event, so asking the renderer to extract for it
+      // is wasted work.
+      continue;
+    }
+
+    if (matching_campaign_conversion.should_extract_id) {
+      should_extract_id = true;
+      order_id_extraction_request.campaign_ids.push_back(
+          matching_campaign_conversion.campaign_id);
+    }
+    if (matching_campaign_conversion.should_extract_value) {
+      should_extract_value = true;
+      order_value_extraction_request.campaign_ids.push_back(
+          matching_campaign_conversion.campaign_id);
+    }
+  }
+  order_id_extraction_request.should_extract =
+      should_extract_id && can_extract_order_id;
+  order_id_extraction_request.extraction_patterns =
+      std::move(order_id_extraction_patterns);
+  order_value_extraction_request.should_extract =
+      should_extract_value && can_extract_order_value;
+  order_value_extraction_request.extraction_patterns =
+      std::move(order_value_extraction_patterns);
+
+  std::move(callback).Run(std::move(order_id_extraction_request),
+                          std::move(order_value_extraction_request));
+}
+
+void Conversions::FinishOrderExtraction(int32_t tab_id) {
+  PendingConversionInfo* const pending_conversion_entry =
+      base::FindOrNull(pending_conversion_by_tab_id_, tab_id);
+  if (!pending_conversion_entry) {
+    return;
+  }
+
+  PendingConversionInfo pending_conversion =
+      std::move(*pending_conversion_entry);
+  pending_conversion_by_tab_id_.erase(tab_id);
+
+  // Always resolved synchronously from a tab lifecycle event, so nothing
+  // has had a chance to write a newer page's extracted order yet.
+  ConvertMatchingAdEvents(
+      tab_id, pending_conversion.ad_events,
+      std::move(pending_conversion.campaign_conversion_buckets),
+      pending_conversion.campaign_conversion_cap,
+      std::move(pending_conversion.campaign_conversion_counts),
+      /*allow_reading_extracted_order=*/true);
 }
 
 bool Conversions::IsCurrentConversionCheckAttempt(
@@ -159,68 +466,41 @@ bool Conversions::IsCurrentConversionCheckAttempt(
          *current_sequence_number == conversion_check_sequence_number;
 }
 
-void Conversions::CheckForConversions(
+void Conversions::ConvertMatchingAdEvents(
     int32_t tab_id,
-    size_t conversion_check_sequence_number,
-    const std::vector<GURL>& redirect_chain,
-    const CampaignConversionList& campaign_conversions,
-    const AdEventList& ad_events) {
-  TRACE_EVENT(kTraceEventCategory, "Conversions::CheckForConversions",
-              "redirect_chain", redirect_chain.size(), "campaign_conversions",
-              campaign_conversions.size(), "ad_events", ad_events.size());
-
-  // Resolved before anything else touches pending state or cached order
-  // details, so a superseded response cannot interfere with a newer one.
-  const bool allow_reading_extracted_order =
-      IsCurrentConversionCheckAttempt(tab_id, conversion_check_sequence_number);
-
-  const CampaignConversionList matching_campaign_conversions =
-      GetMatchingCampaignConversions(campaign_conversions, redirect_chain);
-
-  CampaignConversionBucketMap campaign_conversion_buckets =
-      SortCampaignConversionsIntoBuckets(matching_campaign_conversions);
-
-  // Runs even for a superseded check, since pruning depends only on this call's
-  // own redirect chain, and a stale key would block later reconversion.
-  PruneAttemptedAdEventKeysForTab(tab_id, campaign_conversion_buckets);
-
-  if (matching_campaign_conversions.empty()) {
-    return BLOG(1, "There are no matching campaign conversions");
-  }
-
-  CampaignConversionCountMap campaign_conversion_counts =
-      GetCampaignConversionCounts(ad_events);
-
-  const size_t campaign_conversion_cap = kCampaignConversionCap.Get();
+    const AdEventList& ad_events,
+    CampaignConversionBucketMap campaign_conversion_buckets,
+    size_t campaign_conversion_cap,
+    CampaignConversionCountMap campaign_conversion_counts,
+    bool allow_reading_extracted_order) {
+  TRACE_EVENT(kTraceEventCategory, "Conversions::ConvertMatchingAdEvents",
+              "ad_events", ad_events.size(), "campaign_conversion_buckets",
+              campaign_conversion_buckets.size());
 
   FilterCampaignConversionBucketsThatExceedTheCap(campaign_conversion_counts,
                                                   campaign_conversion_cap,
                                                   campaign_conversion_buckets);
 
-  BLOG(1, matching_campaign_conversions.size()
-              << " out of " << campaign_conversions.size()
-              << " matching campaign conversions are sorted into "
-              << campaign_conversion_buckets.size() << " buckets");
+  BLOG(1, campaign_conversion_buckets.size()
+              << " campaign conversion buckets are eligible to convert");
 
-  // Click-through conversions should take priority over view-through
-  // conversions. Ad events are ordered in chronological order by `created_at`;
-  // click events are guaranteed to occur after view impression events.
-  // Conversions are based on the last touch attribution model.
+  // Click-through conversions take priority over view-through conversions,
+  // since click events are ordered after view impressions by `created_at`.
   bool did_convert = false;
 
   for (const auto& ad_event : std::views::reverse(ad_events)) {
-    // Do we have campaign conversions for this ad event?
-    const auto iter = campaign_conversion_buckets.find(ad_event.campaign_id);
-    if (iter == campaign_conversion_buckets.cend()) {
+    // Do we have a campaign conversion bucket for this ad event?
+    const CampaignConversionList* const campaign_conversion_bucket =
+        base::FindOrNull(campaign_conversion_buckets, ad_event.campaign_id);
+    if (!campaign_conversion_bucket) {
       // No, so skip this ad event.
       continue;
     }
-    const auto& [campaign_id, campaign_conversion_bucket] = *iter;
 
     const AdEventConversionResult result = MaybeConvertAdEvent(
-        tab_id, redirect_chain, ad_event, campaign_id,
-        campaign_conversion_bucket, campaign_conversion_cap,
-        campaign_conversion_counts, allow_reading_extracted_order);
+        tab_id, ad_event, ad_event.campaign_id, *campaign_conversion_bucket,
+        campaign_conversion_cap, campaign_conversion_counts,
+        allow_reading_extracted_order);
     if (result == AdEventConversionResult::kSkipped) {
       // Not yet resolved, so an older ad event for this campaign still gets
       // a chance.
@@ -231,11 +511,9 @@ void Conversions::CheckForConversions(
       did_convert = true;
     }
 
-    // Remove the bucket for this campaign now that its most recent
-    // qualifying ad event has been resolved, whether newly converted or
-    // already attempted, so last-touch attribution deduplicates the
-    // remainder of the ad events.
-    campaign_conversion_buckets.erase(campaign_id);
+    // This campaign's most recent qualifying ad event is now resolved, so
+    // last-touch attribution deduplicates the remainder of the ad events.
+    campaign_conversion_buckets.erase(ad_event.campaign_id);
   }
 
   if (!did_convert) {
@@ -245,7 +523,6 @@ void Conversions::CheckForConversions(
 
 Conversions::AdEventConversionResult Conversions::MaybeConvertAdEvent(
     int32_t tab_id,
-    const std::vector<GURL>& redirect_chain,
     const AdEventInfo& ad_event,
     const std::string& campaign_id,
     const CampaignConversionList& campaign_conversion_bucket,
@@ -258,7 +535,8 @@ Conversions::AdEventConversionResult Conversions::MaybeConvertAdEvent(
     return AdEventConversionResult::kSkipped;
   }
 
-  // Are we allowed to convert this ad event?
+  // Not a genuine impression or click, e.g. a past `kConversion`; an older
+  // ad event for this campaign still gets a chance.
   if (!IsAllowedToConvertAdEvent(ad_event)) {
     return AdEventConversionResult::kSkipped;
   }
@@ -293,17 +571,9 @@ Conversions::AdEventConversionResult Conversions::MaybeConvertAdEvent(
       .should_extract_id = should_extract_id,
       .should_extract_value = should_extract_value};
 
-  if (ShouldDeferConversionForOrderExtraction(tab_id, redirect_chain.back(),
-                                              should_extract_id,
-                                              should_extract_value)) {
-    // Hold the ad event back rather than convert it incomplete; flushed once
-    // `OnTabExtractedOrder` reports the order is ready.
-    deferred_ad_events_by_tab_id_[tab_id].push_back(
-        std::move(conversion_attempt));
-  } else {
-    Convert(tab_id, std::move(conversion_attempt),
-            allow_reading_extracted_order);
-  }
+  // By the time this runs, order extraction for this campaign either
+  // already resolved or was never required.
+  Convert(tab_id, std::move(conversion_attempt), allow_reading_extracted_order);
 
   // Track the conversion count for this campaign so later checks can
   // enforce the cap.
@@ -345,19 +615,21 @@ void Conversions::Convert(int32_t tab_id,
                           ConversionAttemptInfo conversion_attempt,
                           bool allow_reading_extracted_order) {
   // Read once here, not at the async write, since a later conversion could
-  // overwrite it first; skipped when the page is no longer current, since a
-  // superseded check's own cached order can no longer be trusted.
+  // overwrite it first; skipped when the page is no longer current.
   ExtractedOrderInfo extracted_order;
   if (allow_reading_extracted_order) {
     if (std::optional<TabInfo> tab =
             TabManager::GetInstance().MaybeGetForId(tab_id)) {
-      // Each campaign keeps its own cached order, so a different campaign's
-      // extraction, or an earlier page's that this campaign already used,
-      // can never be attributed to this one.
       if (const auto* const campaign_extracted_order =
               base::FindOrNull(tab->extracted_orders_by_campaign_id,
                                conversion_attempt.ad_event.campaign_id)) {
-        extracted_order = *campaign_extracted_order;
+        if (conversion_attempt.should_extract_id) {
+          extracted_order.id = campaign_extracted_order->id;
+        }
+        if (conversion_attempt.should_extract_value) {
+          extracted_order.value = campaign_extracted_order->value;
+          extracted_order.currency = campaign_extracted_order->currency;
+        }
       }
     }
   }
@@ -378,14 +650,14 @@ void Conversions::Convert(int32_t tab_id,
   rebuilt_ad_event.has_order_id = extracted_order.id.has_value();
   rebuilt_ad_event.has_order_value = extracted_order.value.has_value();
 
-  RecordAdEvent(
-      rebuilt_ad_event,
-      base::BindOnce(&Conversions::ConvertCallback, weak_factory_.GetWeakPtr(),
-                     tab_id, std::move(conversion_attempt),
-                     std::move(extracted_order)));
+  RecordAdEvent(rebuilt_ad_event,
+                base::BindOnce(&Conversions::RecordAdEventCallback,
+                               weak_factory_.GetWeakPtr(), tab_id,
+                               std::move(conversion_attempt),
+                               std::move(extracted_order)));
 }
 
-void Conversions::ConvertCallback(
+void Conversions::RecordAdEventCallback(
     int32_t tab_id,
     const ConversionAttemptInfo& conversion_attempt,
     ExtractedOrderInfo extracted_order,
@@ -431,280 +703,65 @@ void Conversions::MaybeGetOrderPatterns(
     MaybeGetOrderPatternsCallback callback) {
   CHECK(url.is_valid());
 
-  campaign_conversions_database_table_.GetUnexpired(base::BindOnce(
-      &Conversions::MaybeGetOrderPatternsForCampaignConversionsCallback,
+  GetCampaignConversionsAndAdEvents(base::BindOnce(
+      &Conversions::GetCampaignConversionsAndAdEventsForPatternsCallback,
       weak_factory_.GetWeakPtr(), tab_id, url, std::move(detected_language),
       std::move(callback)));
-}
-
-void Conversions::MaybeGetOrderPatternsForCampaignConversionsCallback(
-    int32_t tab_id,
-    const GURL& url,
-    std::optional<std::string> detected_language,
-    MaybeGetOrderPatternsCallback callback,
-    bool success,
-    const CampaignConversionList& campaign_conversions) {
-  if (!success || campaign_conversions.empty()) {
-    return RunCallbackWithoutExtractionRequests(std::move(callback));
-  }
-
-  ad_events_database_table_.GetUnexpired(
-      kAdEventsTimeWindow.Get(),
-      base::BindOnce(&Conversions::MaybeGetOrderPatternsForAdEventsCallback,
-                     weak_factory_.GetWeakPtr(), tab_id, url,
-                     std::move(detected_language), std::move(callback),
-                     campaign_conversions));
-}
-
-void Conversions::MaybeGetOrderPatternsForAdEventsCallback(
-    int32_t tab_id,
-    const GURL& url,
-    std::optional<std::string> detected_language,
-    MaybeGetOrderPatternsCallback callback,
-    const CampaignConversionList& campaign_conversions,
-    bool success,
-    const AdEventList& ad_events) {
-  if (!success) {
-    return RunCallbackWithoutExtractionRequests(std::move(callback));
-  }
-
-  const OrderExtractionInfo order_extraction =
-      GetOrderExtraction(campaign_conversions, ad_events, url);
-  if (!order_extraction.should_extract_id &&
-      !order_extraction.should_extract_value) {
-    return RunCallbackWithoutExtractionRequests(std::move(callback));
-  }
-
-  // Empty until the component delivers a valid resource, see
-  // `OrderExtractionPatternsResource`.
-  const OrderExtractionPatternsInfo& order_extraction_patterns =
-      order_extraction_patterns_resource_.GetPatterns();
-
-  const std::vector<std::string> site_candidates = BuildSiteCandidates(url);
-
-  // Chosen once for both fields, so a page's settings always come from one
-  // site level rather than mixing fields across levels.
-  const std::optional<std::string> site = ResolveSiteForCandidates(
-      order_extraction_patterns.id, order_extraction_patterns.value,
-      site_candidates);
-
-  // With no value, tries every language in schema order; see
-  // `MaybeGetOrderPatterns`.
-  const std::optional<std::string> language = std::move(detected_language);
-
-  // Flattening only runs for a requested field, so the renderer gets empty
-  // patterns, and skips real extraction work, for the other one.
-  OrderIdExtractionRequestInfo order_id_extraction_request;
-  order_id_extraction_request.should_extract =
-      order_extraction.should_extract_id;
-  order_id_extraction_request.extraction_patterns =
-      order_extraction.should_extract_id
-          ? ToOrderIdExtractionPatterns(order_extraction_patterns.id, site,
-                                        order_extraction.matched_id_page_types,
-                                        language)
-          : mojom::OrderIdExtractionPatternsInfo::New();
-
-  OrderValueExtractionRequestInfo order_value_extraction_request;
-  order_value_extraction_request.should_extract =
-      order_extraction.should_extract_value;
-  order_value_extraction_request.extraction_patterns =
-      order_extraction.should_extract_value
-          ? ToOrderValueExtractionPatterns(
-                order_extraction_patterns.value, site,
-                order_extraction.matched_value_page_types, language)
-          : mojom::OrderValueExtractionPatternsInfo::New();
-
-  // So the result can be tagged to the specific campaigns that asked for it,
-  // not just the page as a whole; see
-  // `TabManager::OnNotifyOrderExtractionHasResolved`.
-  for (const MatchingCampaignConversionInfo& matching_campaign_conversion :
-       order_extraction.matching_campaign_conversions) {
-    if (matching_campaign_conversion.should_extract_id) {
-      order_id_extraction_request.campaign_ids.push_back(
-          matching_campaign_conversion.campaign_id);
-    }
-    if (matching_campaign_conversion.should_extract_value) {
-      order_value_extraction_request.campaign_ids.push_back(
-          matching_campaign_conversion.campaign_id);
-    }
-  }
-
-  // The tab may have moved on while the campaign conversions and ad events DB
-  // reads were in flight, so skip marking pending for a page it left.
-  const std::optional<TabInfo> tab =
-      TabManager::GetInstance().MaybeGetForId(tab_id);
-  if (!tab || tab->redirect_chain.empty() ||
-      tab->redirect_chain.back() != url) {
-    return RunCallbackWithoutExtractionRequests(std::move(callback));
-  }
-
-  MarkOrderExtractionPending(tab_id, order_extraction.should_extract_id,
-                             order_extraction.should_extract_value);
-
-  std::move(callback).Run(std::move(order_id_extraction_request),
-                          std::move(order_value_extraction_request));
-}
-
-void Conversions::MarkOrderExtractionPending(int32_t tab_id,
-                                             bool should_extract_id,
-                                             bool should_extract_value) {
-  if (should_extract_id) {
-    tab_ids_awaiting_extracted_order_id_.insert(tab_id);
-  }
-  if (should_extract_value) {
-    tab_ids_awaiting_extracted_order_value_.insert(tab_id);
-  }
-}
-
-bool Conversions::ShouldDeferConversionForOrderExtraction(
-    int32_t tab_id,
-    const GURL& url,
-    bool should_extract_id,
-    bool should_extract_value) {
-  if (!url.SchemeIsCryptographic()) {
-    // Extraction is never attempted for a non-HTTPS page, so a deferral
-    // here could never resolve; see
-    // `AdsTabHelper::RequestOrderExtractionPatterns`.
-    return false;
-  }
-
-  // A conversion check that resumes after the tab has already moved past
-  // this page must not mark pending on its behalf -- the page it would be
-  // waiting for is already gone, so convert now with whatever is cached
-  // instead of waiting for an extraction that will never arrive.
-  const std::optional<TabInfo> tab =
-      TabManager::GetInstance().MaybeGetForId(tab_id);
-  if (!tab || tab->redirect_chain.empty() ||
-      tab->redirect_chain.back() != url) {
-    return false;
-  }
-
-  // Checked before calling `MarkOrderExtractionPending`, so a field that
-  // already resolved for this page isn't defeated by this call's own marking.
-  const bool still_needs_id =
-      should_extract_id &&
-      !tab_ids_with_resolved_extracted_order_id_.contains(tab_id);
-  const bool still_needs_value =
-      should_extract_value &&
-      !tab_ids_with_resolved_extracted_order_value_.contains(tab_id);
-
-  if (still_needs_id || still_needs_value) {
-    MarkOrderExtractionPending(tab_id, still_needs_id, still_needs_value);
-  }
-
-  return still_needs_id || still_needs_value;
-}
-
-void Conversions::FlushDeferredConversionsForTab(int32_t tab_id) {
-  auto iter = deferred_ad_events_by_tab_id_.find(tab_id);
-  if (iter == deferred_ad_events_by_tab_id_.cend()) {
-    return;
-  }
-
-  std::vector<ConversionAttemptInfo> deferred_conversions =
-      std::move(iter->second);
-  deferred_ad_events_by_tab_id_.erase(iter);
-
-  // Releases only a deferred conversion whose own requested field the
-  // caller already cleared from the pending sets below, leaving one still
-  // awaiting its other field deferred rather than tying its release to an
-  // unrelated field.
-  std::vector<ConversionAttemptInfo> still_deferred_conversions;
-  for (auto& deferred_conversion : deferred_conversions) {
-    const bool is_awaiting_id =
-        deferred_conversion.should_extract_id &&
-        tab_ids_awaiting_extracted_order_id_.contains(tab_id);
-    const bool is_awaiting_value =
-        deferred_conversion.should_extract_value &&
-        tab_ids_awaiting_extracted_order_value_.contains(tab_id);
-    if (is_awaiting_id || is_awaiting_value) {
-      still_deferred_conversions.push_back(std::move(deferred_conversion));
-      continue;
-    }
-
-    // Not subject to the async conversion-check race `Convert`'s other
-    // caller guards against, so always safe to read.
-    Convert(tab_id, std::move(deferred_conversion),
-            /*allow_reading_extracted_order=*/true);
-  }
-
-  if (!still_deferred_conversions.empty()) {
-    deferred_ad_events_by_tab_id_[tab_id] =
-        std::move(still_deferred_conversions);
-  }
 }
 
 void Conversions::OnDidOpenNewTab(const TabInfo& tab) {
   // `TabManager` fires this, not `OnTabDidChange`, for a tab's very first
   // navigation, e.g. an ad opening straight into a new tab.
-  tab_ids_awaiting_extracted_order_id_.erase(tab.id);
-  tab_ids_awaiting_extracted_order_value_.erase(tab.id);
-  tab_ids_with_resolved_extracted_order_id_.erase(tab.id);
-  tab_ids_with_resolved_extracted_order_value_.erase(tab.id);
-  FlushDeferredConversionsForTab(tab.id);
+  FinishOrderExtraction(tab.id);
+
+  // See `order_extraction_resolved_url_by_tab_id_`.
+  order_extraction_resolved_url_by_tab_id_.erase(tab.id);
 
   MaybeConvert(tab.id, tab.redirect_chain);
 }
 
 void Conversions::OnTabDidChange(const TabInfo& tab) {
-  // A conversion deferred for the page just navigated away from can never
-  // resolve, so flush it best-effort rather than leave it stuck forever.
-  tab_ids_awaiting_extracted_order_id_.erase(tab.id);
-  tab_ids_awaiting_extracted_order_value_.erase(tab.id);
-  tab_ids_with_resolved_extracted_order_id_.erase(tab.id);
-  tab_ids_with_resolved_extracted_order_value_.erase(tab.id);
-  FlushDeferredConversionsForTab(tab.id);
+  // Finish best-effort with whatever order details already resolved, since
+  // this page's own extraction can never complete after this navigation.
+  FinishOrderExtraction(tab.id);
+
+  // See `order_extraction_resolved_url_by_tab_id_`.
+  order_extraction_resolved_url_by_tab_id_.erase(tab.id);
 
   // `TabManager` only calls this for a genuine new navigation, never a
-  // reload, back/forward, or restored tab; `OnTabOrderExtractionWillNotResolve`
-  // is what catches those instead.
+  // reload, back/forward, or restored tab, so those can never reconvert.
   MaybeConvert(tab.id, tab.redirect_chain);
 }
 
-void Conversions::OnTabExtractedOrder(
-    const TabInfo& tab,
-    ExtractedOrderFieldType extracted_order_field_type) {
-  switch (extracted_order_field_type) {
-    case ExtractedOrderFieldType::kId: {
-      tab_ids_awaiting_extracted_order_id_.erase(tab.id);
-      tab_ids_with_resolved_extracted_order_id_.insert(tab.id);
-      break;
-    }
-    case ExtractedOrderFieldType::kValue: {
-      tab_ids_awaiting_extracted_order_value_.erase(tab.id);
-      tab_ids_with_resolved_extracted_order_value_.insert(tab.id);
-      break;
-    }
+void Conversions::OnTabExtractedOrder(const TabInfo& tab) {
+  if (!tab.redirect_chain.empty()) {
+    order_extraction_resolved_url_by_tab_id_[tab.id] =
+        tab.redirect_chain.back();
   }
 
-  FlushDeferredConversionsForTab(tab.id);
+  FinishOrderExtraction(tab.id);
 }
 
 void Conversions::OnTabOrderExtractionWillNotResolve(int32_t tab_id) {
-  // A reload or back/forward navigation abandons the page an outstanding
-  // extraction was for, without `OnTabDidChange` ever firing for it; this
-  // is the only other point that can report it will never resolve.
-  tab_ids_awaiting_extracted_order_id_.erase(tab_id);
-  tab_ids_awaiting_extracted_order_value_.erase(tab_id);
-  tab_ids_with_resolved_extracted_order_id_.erase(tab_id);
-  tab_ids_with_resolved_extracted_order_value_.erase(tab_id);
+  // Any in-flight `MaybeConvert` callback finds its sequence number gone
+  // and converts now, without an order it would never receive.
+  conversion_check_sequence_number_by_tab_id_.erase(tab_id);
 
-  FlushDeferredConversionsForTab(tab_id);
+  // A conversion already held back awaiting this tab's order would
+  // otherwise wait forever for a trigger that will never come.
+  FinishOrderExtraction(tab_id);
 }
 
 void Conversions::OnDidCloseTab(int32_t tab_id) {
+  // Finish best-effort, same as `OnTabDidChange`, while the dedup state it
+  // may still need is intact.
+  FinishOrderExtraction(tab_id);
+
   attempted_ad_event_keys_by_tab_id_.erase(tab_id);
   // Safe to erase, since a conversion check for a reused `tab_id` draws a
   // fresh sequence number that no pending callback can already hold.
   conversion_check_sequence_number_by_tab_id_.erase(tab_id);
-  tab_ids_with_resolved_extracted_order_id_.erase(tab_id);
-  tab_ids_with_resolved_extracted_order_value_.erase(tab_id);
-
-  // A conversion deferred for the closed tab can never resolve either, so
-  // flush it best-effort the same as `OnTabDidChange` rather than drop it.
-  tab_ids_awaiting_extracted_order_id_.erase(tab_id);
-  tab_ids_awaiting_extracted_order_value_.erase(tab_id);
-  FlushDeferredConversionsForTab(tab_id);
+  order_extraction_resolved_url_by_tab_id_.erase(tab_id);
 }
 
 }  // namespace brave_ads

@@ -15,7 +15,6 @@
 #include "base/observer_list.h"
 #include "base/scoped_observation.h"
 #include "base/types/optional_ref.h"
-#include "brave/components/brave_ads/core/internal/tabs/extracted_order_field_type.h"
 #include "brave/components/brave_ads/core/internal/tabs/tab_info.h"
 #include "brave/components/brave_ads/core/internal/tabs/tab_manager_observer.h"
 #include "brave/components/brave_ads/core/public/ads_client/ads_client_notifier_observer.h"
@@ -61,9 +60,7 @@ class TabManager final : public AdsClientNotifierObserver {
 
   void NotifyTabDidChangeFocus(int32_t tab_id);
   void NotifyTabDidChange(const TabInfo& tab);
-  void NotifyTabExtractedOrder(
-      const TabInfo& tab,
-      ExtractedOrderFieldType extracted_order_field_type);
+  void NotifyTabExtractedOrder(const TabInfo& tab);
   void NotifyTabDidLoad(const TabInfo& tab, int http_status_code);
   void NotifyTabDidFailToLoad(const TabInfo& tab);
   void NotifyDidOpenNewTab(const TabInfo& tab);
