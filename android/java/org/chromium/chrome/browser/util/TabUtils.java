@@ -139,29 +139,4 @@ public class TabUtils {
             Log.e(TAG, "openURLWithBraveActivity error", e);
         }
     }
-
-    /**
-     * Open link in a custom tab
-     *
-     * @param context packageContext/source of the intent
-     * @param url to be opened
-     */
-    public static void openUrlInCustomTab(Context context, String url) {
-        CustomTabsIntent customTabIntent =
-                new CustomTabsIntent.Builder()
-                        .setShowTitle(true)
-                        .setColorScheme(ColorUtils.inNightMode(context) ? COLOR_SCHEME_DARK
-                                                                        : COLOR_SCHEME_LIGHT)
-                        .build();
-        customTabIntent.intent.setData(Uri.parse(url));
-
-        Intent intent = LaunchIntentDispatcher.createCustomTabActivityIntent(
-                context, customTabIntent.intent);
-        intent.setPackage(context.getPackageName());
-        intent.putExtra(Browser.EXTRA_APPLICATION_ID, context.getPackageName());
-        if (!(context instanceof Activity)) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        IntentUtils.addTrustedIntentExtras(intent);
-
-        context.startActivity(intent);
-    }
 }
