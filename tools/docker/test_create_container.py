@@ -129,6 +129,22 @@ class SSHCredentialTests(unittest.TestCase):
             container_tools.agent_identity("ssh-ed25519 AAAA first\n")
         )
 
+    def test_agent_matches_configured_key_without_private_key_file(self):
+        agent_only = self.ssh / "agent-only-key"
+        (self.ssh / "config").write_text(
+            f"Host github.com\n  IdentityFile {self.key}\n"
+            f"  IdentityFile {agent_only}\n"
+        )
+        Path(str(agent_only) + ".pub").write_text(
+            "ssh-ed25519 BBBB agent-only\n", encoding="utf-8"
+        )
+        self.assertEqual(
+            container_tools.agent_identity(
+                "ssh-ed25519 AAAA first\nssh-ed25519 BBBB second\n"
+            ),
+            "ssh-ed25519 BBBB",
+        )
+
     def test_agent_without_config_uses_first_public_identity(self):
         self.assertEqual(
             container_tools.agent_identity(

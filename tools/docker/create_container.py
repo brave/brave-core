@@ -24,7 +24,9 @@ requires a key usable without an agent or passphrase prompt.
 Both modes mount ~/.ssh/known_hosts read-only; it must contain verified GitHub
 host keys. Source files must be accessible to the Docker daemon and readable
 by the image's builder. The chosen SSH mounts persist for the container's
-lifetime. Probe containers are removed immediately after checking the agent.
+lifetime; agent-mode containers need the original socket and selected identity
+to stay available. Probe containers are removed immediately after checking the
+agent.
 
 The container enables GitHub SSH authentication and SSH commit signing using
 that identity, and copies the host's Git user.name and user.email, which must be
@@ -40,7 +42,8 @@ Node and pnpm are installed from the checked-out package.json. For supported
 stable version ranges, setup selects the minimum version. devEngines takes
 precedence over legacy engines; an exact pnpm packageManager pin takes
 precedence over its engine range. Missing or unsupported requirements fail
-instead of falling back to hardcoded versions. After selecting another ref,
+instead of falling back to hardcoded versions. Matching installed versions are
+reused without downloading them again. After selecting another ref,
 run --setup-toolchain --name NAME before init, sync, or build. This does not
 select refs or synchronize sources. --install-toolchain runs the same setup
 locally inside the Linux container as root, without Docker or credentials.
@@ -298,7 +301,11 @@ def install_toolchain(package_path):
 
 
 def agent_identity(output):
-    """Select a configured public identity, or the agent's first key."""
+    """Select a configured public identity, or the agent's first key.
+
+    Configured identities need only a readable .pub file, so keys held only
+    in the agent are matched. Without one, the agent's first key is used.
+    """
     keys = [
         " ".join(parts[:2])
         for line in output.splitlines()
@@ -307,17 +314,20 @@ def agent_identity(output):
     ]
     if not keys:
         return None
-    try:
-        identity = resolve_ssh_key()
-    except RuntimeError:
+    configured = []
+    for identity in configured_identity_files():
+        public = (
+            identity
+            if identity.suffix == ".pub"
+            else Path(str(identity) + ".pub")
+        )
+        if public.is_file() and os.access(public, os.R_OK):
+            configured.append(
+                " ".join(public.read_text(encoding="utf-8").split()[:2])
+            )
+    if not configured:
         return keys[0]
-    public = (
-        identity if identity.suffix == ".pub" else Path(str(identity) + ".pub")
-    )
-    if not public.is_file() or not os.access(public, os.R_OK):
-        return keys[0]
-    configured = " ".join(public.read_text(encoding="utf-8").split()[:2])
-    return configured if configured in keys else None
+    return next((key for key in configured if key in keys), None)
 
 
 def find_ssh_agent(docker, env, image_info):
@@ -382,15 +392,14 @@ def find_ssh_agent(docker, env, image_info):
     return None
 
 
-def resolve_ssh_key(override=None):
-    """Return the supplied key or github.com's configured SSH identity."""
-    if override is not None:
-        return Path(override).expanduser().resolve()
+def configured_identity_files():
+    """Return github.com's IdentityFile paths from ~/.ssh/config, in order.
+
+    Paths are returned whether or not the files exist.
+    """
     config = Path.home() / ".ssh/config"
     if not config.is_file():
-        raise RuntimeError(
-            "No ~/.ssh/config for github.com; supply --ssh-key PATH"
-        )
+        return []
     effective = subprocess.check_output(
         [
             "ssh",
@@ -417,14 +426,30 @@ def resolve_ssh_key(override=None):
         "%u": getpass.getuser(),
         "%%": "%",
     }
-    paths = set()
+    paths = []
     for key, value in settings:
         if key != "identityfile" or value == "none":
             continue
         value = re.sub(r"%[%dhnru]", lambda match: tokens[match.group()], value)
         path = Path(value).expanduser().resolve()
-        if path.is_file() and os.access(path, os.R_OK):
-            paths.add(path)
+        if path not in paths:
+            paths.append(path)
+    return paths
+
+
+def resolve_ssh_key(override=None):
+    """Return the supplied key or github.com's configured SSH identity."""
+    if override is not None:
+        return Path(override).expanduser().resolve()
+    if not (Path.home() / ".ssh/config").is_file():
+        raise RuntimeError(
+            "No ~/.ssh/config for github.com; supply --ssh-key PATH"
+        )
+    paths = {
+        path
+        for path in configured_identity_files()
+        if path.is_file() and os.access(path, os.R_OK)
+    }
     if len(paths) != 1:
         raise RuntimeError(
             "Cannot determine one readable github.com SSH key "
