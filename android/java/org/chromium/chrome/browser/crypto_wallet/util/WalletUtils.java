@@ -100,8 +100,9 @@ public class WalletUtils {
      * @param forceNewTab when {@code true} it closes all Wallet tabs starting with {@link
      *     BraveActivity#BRAVE_WALLET_BASE_URL} before opening a new tab. Otherwise, it tries to
      *     refresh an old tab whose URL starts with @link BraveActivity#BRAVE_WALLET_BASE_URL}.
+     * @return whether a Wallet tab was opened or refreshed and brought to the front.
      */
-    public static void openWebWallet(final boolean forceNewTab) {
+    public static boolean openWebWallet(final boolean forceNewTab) {
         try {
             BraveActivity activity = BraveActivity.getBraveActivity();
             if (forceNewTab) {
@@ -112,7 +113,7 @@ public class WalletUtils {
                     activity.openNewOrRefreshExistingTab(
                             BraveActivity.BRAVE_WALLET_ORIGIN, BraveActivity.BRAVE_WALLET_URL);
             if (tab == null) {
-                return;
+                return false;
             }
             // Bring the Wallet tab's window to the front, as
             // ActivityTabWebContentsDelegateAndroid.bringActivityToForeground() does.
@@ -124,8 +125,10 @@ public class WalletUtils {
                     || !MultiWindowUtils.launchIntentInInstance(intent, windowId)) {
                 ApiCompatibilityUtils.moveTaskToFront(activity, activity.getTaskId(), 0);
             }
+            return true;
         } catch (BraveActivity.BraveActivityNotFoundException e) {
             Log.e(TAG, "Error while opening wallet tab.", e);
+            return false;
         }
     }
 
