@@ -6,6 +6,7 @@
 #ifndef BRAVE_BROWSER_MISC_METRICS_DOH_METRICS_H_
 #define BRAVE_BROWSER_MISC_METRICS_DOH_METRICS_H_
 
+#include <cstdint>
 #include <memory>
 
 #include "base/gtest_prod_util.h"
@@ -49,6 +50,10 @@ class DohMetrics {
  private:
   friend class DohMetricsTest;
   FRIEND_TEST_ALL_PREFIXES(DohMetricsTest, AutoSecureRequests);
+  FRIEND_TEST_ALL_PREFIXES(DohMetricsTest,
+                           CountsAreNotWrittenToLocalStateOnEveryReport);
+  FRIEND_TEST_ALL_PREFIXES(DohMetricsTest,
+                           PendingCountsAreFlushedOnDestruction);
 
   void HandleDnsOverHttpsMode();
 
@@ -61,14 +66,23 @@ class DohMetrics {
   void StopListeningToDnsRequests();
   void OnDnsRequestCounts(network::mojom::DnsRequestCountsPtr counts);
 
+  // Persists the counts buffered in memory to local state.
+  void FlushPendingCounts();
+
   std::unique_ptr<WeeklyStorage> total_request_storage_;
   std::unique_ptr<WeeklyStorage> upgraded_request_storage_;
+
+  // Counts received since the last flush. Kept in memory so that local state
+  // is not rewritten on every report.
+  uint64_t pending_total_count_ = 0;
+  uint64_t pending_upgraded_count_ = 0;
 
   PrefChangeRegistrar pref_change_registrar_;
   raw_ptr<PrefService> local_state_;
 
   base::OneShotTimer init_timer_;
   base::RepeatingTimer report_interval_timer_;
+  base::RepeatingTimer flush_timer_;
 
   base::WeakPtrFactory<DohMetrics> weak_ptr_factory_{this};
 };
