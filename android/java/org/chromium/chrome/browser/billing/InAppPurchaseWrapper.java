@@ -7,6 +7,7 @@ package org.chromium.chrome.browser.billing;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.Spanned;
