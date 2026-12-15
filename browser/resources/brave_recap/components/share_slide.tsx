@@ -17,8 +17,8 @@ import { LANDSCAPE_QUERY } from './app.style'
 import { style } from './share_slide.style'
 import '../strings'
 
-// TODO: replace with an attributed download link once growth provides one.
-const DOWNLOAD_URL = 'https://brave.com/download/'
+const DOWNLOAD_URL =
+  'https://brave.com/download/?mtm_campaign=recap-26&ref=REC026'
 
 function getShareText(stats: RecapStats) {
   const text = formatLocale(S.BRAVE_RECAP_SHARE_POST_TEXT, {
