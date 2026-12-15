@@ -45,6 +45,7 @@
 #include "components/omnibox/browser/autocomplete_match_type.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/security_principal.h"
+#include "content/public/browser/weak_document_ptr.h"
 #include "content/public/browser/web_contents.h"
 #include "net/base/filename_util.h"
 #include "ui/base/models/menu_separator_types.h"
@@ -161,7 +162,23 @@ void OnGetImageForTextCopy(base::WeakPtr<content::WebContents> web_contents,
 constexpr char kAIChatRewriteDataKey[] = "ai_chat_rewrite_data";
 
 struct AIChatRewriteData : public base::SupportsUserData::Data {
+  explicit AIChatRewriteData(content::WeakDocumentPtr source_document)
+      : source_document(std::move(source_document)) {}
+
+  // Undo() and Replace() act on the focused frame, so edits stop for good once
+  // it isn't the document the rewrite started on.
+  bool CanEdit(content::WebContents* web_contents) {
+    if (can_edit) {
+      content::RenderFrameHost* source =
+          source_document.AsRenderFrameHostIfValid();
+      can_edit = source && web_contents->GetFocusedFrame() == source;
+    }
+    return can_edit;
+  }
+
   std::string accumulated_text;
+  const content::WeakDocumentPtr source_document;
+  bool can_edit = true;
 };
 
 // Opens (or focuses) AI Chat for `conversation` from a context-menu action on
@@ -252,7 +269,7 @@ void OnRewriteSuggestionDataReceived(
 
   auto* rewrite_data = static_cast<AIChatRewriteData*>(
       web_contents->GetUserData(kAIChatRewriteDataKey));
-  if (!rewrite_data) {
+  if (!rewrite_data || !rewrite_data->CanEdit(web_contents.get())) {
     return;
   }
 
@@ -284,7 +301,8 @@ void OnRewriteSuggestionCompleted(
       return;
     }
 
-    if (!rewrite_data->accumulated_text.empty()) {
+    if (!rewrite_data->accumulated_text.empty() &&
+        rewrite_data->CanEdit(web_contents.get())) {
       web_contents->Undo();
     }
 
@@ -511,13 +529,15 @@ void RenderViewContextMenu::ExecuteAIChatCommand(int command) {
   // 6) Not in the case of MimeHandlerView (ex: PDF) where
   // embedder_web_contents_ is different from source_web_contents_.
   // 7) There's no in-progress in-place rewrite.
+  // 8) The menu's frame is still the focused frame, which the edits go to.
   bool rewrite_in_place =
       params_.is_editable &&
       ai_chat::HasUserOptedIn(GetProfile()->GetPrefs()) &&
       ai_chat::features::IsContextMenuRewriteInPlaceEnabled() &&
       ai_chat::features::kAIChatSSE.Get() && IsRewriteCommand(command) &&
       source_web_contents_ == embedder_web_contents_ &&
-      !source_web_contents_->GetUserData(kAIChatRewriteDataKey);
+      !source_web_contents_->GetUserData(kAIChatRewriteDataKey) &&
+      CanSendEditCommandToSourceFrame();
 
   auto [action_type, p3a_action] = GetActionTypeAndP3A(command);
   auto selected_text = base::UTF16ToUTF8(params_.selection_text);
@@ -537,8 +557,9 @@ void RenderViewContextMenu::ExecuteAIChatCommand(int command) {
   }
 
   if (rewrite_in_place) {
-    source_web_contents_->SetUserData(kAIChatRewriteDataKey,
-                                      std::make_unique<AIChatRewriteData>());
+    source_web_contents_->SetUserData(
+        kAIChatRewriteDataKey,
+        std::make_unique<AIChatRewriteData>(source_document_at_menu_open_));
     if (!ai_engine_) {
       ai_engine_ = ai_chat::AIChatServiceFactory::GetForBrowserContext(
                        source_web_contents_->GetBrowserContext())
