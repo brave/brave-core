@@ -447,11 +447,14 @@ public class BraveToolbarManager extends ToolbarManager
         Resources res = mBottomControls.getResources();
         int bottomToolbarHeight = res.getDimensionPixelSize(R.dimen.brave_bottom_toolbar_height);
 
+        Callback<Integer> onMenuItemSelected =
+                id -> ((ChromeActivity) mActivity).onOptionsItemSelected(id, null);
         var bottomControlsCoordinator =
                 new BraveBottomControlsCoordinator(
                         mLayoutStateProviderSupplier,
+                        onMenuItemSelected,
                         BottomTabSwitcherActionMenuCoordinator.createOnLongClickListener(
-                                id -> ((ChromeActivity) mActivity).onOptionsItemSelected(id, null),
+                                onMenuItemSelected,
                                 mProfileSupplier,
                                 mTabModelSelectorSupplier,
                                 (tabModel, currentTabGroupId) -> {

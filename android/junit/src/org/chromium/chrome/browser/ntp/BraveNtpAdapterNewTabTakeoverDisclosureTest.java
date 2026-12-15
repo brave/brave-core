@@ -36,7 +36,6 @@ import org.chromium.base.test.BaseRobolectricTestRunner;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.brave_news.models.FeedItemsCard;
 import org.chromium.chrome.browser.preferences.BravePref;
-import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.components.prefs.PrefService;
 
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -73,7 +72,7 @@ public class BraveNtpAdapterNewTabTakeoverDisclosureTest {
                         mActivity,
                         /* profile= */ null,
                         mPrefService,
-                        mock(Tab.class),
+                        mock(NewTabPageManager.class),
                         mOnBraveNtpListener,
                         /* glide= */ null,
                         new CopyOnWriteArrayList<FeedItemsCard>(),

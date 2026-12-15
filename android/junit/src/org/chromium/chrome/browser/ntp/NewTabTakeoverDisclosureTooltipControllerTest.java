@@ -34,7 +34,6 @@ import org.robolectric.Robolectric;
 import org.chromium.base.test.BaseRobolectricTestRunner;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.preferences.BravePref;
-import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.components.prefs.PrefService;
 
 import java.util.ArrayList;
@@ -48,7 +47,7 @@ public class NewTabTakeoverDisclosureTooltipControllerTest {
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
 
     @Mock private PrefService mPrefService;
-    @Mock private Tab mTab;
+    @Mock private NewTabPageManager mNewTabPageManager;
 
     private int mRemainingDisplayCount = REMAINING_DISPLAY_COUNT;
     private boolean mIsRewardsEnabled;
@@ -95,7 +94,7 @@ public class NewTabTakeoverDisclosureTooltipControllerTest {
                 mRootView,
                 mPrefService,
                 () -> mIsRewardsEnabled,
-                mTab,
+                mNewTabPageManager,
                 this::createTooltip,
                 this::runWhenDisclosureLabelSettles,
                 shouldAutoDisplay);

@@ -23,7 +23,6 @@ import androidx.annotation.Nullable;
 
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.BraveDialogFragment;
-import org.chromium.chrome.browser.app.ChromeActivity;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.ui.base.DeviceFormFactor;
 
@@ -38,6 +37,7 @@ public class BraveBookmarkImportExportDialogFragment
     private boolean mIsImport;
     private boolean mIsSuccess;
     private String mExportFilePath;
+    private @Nullable Tab mTabToReload;
 
     public static BraveBookmarkImportExportDialogFragment newInstance(
             boolean isImport, boolean isSuccess, String exportFilePath) {
@@ -49,6 +49,11 @@ public class BraveBookmarkImportExportDialogFragment
         args.putString(EXPORT_FILE_PATH, exportFilePath);
         fragment.setArguments(args);
         return fragment;
+    }
+
+    /** Sets the tab to reload after a successful import on tablets. */
+    public void setTabToReload(@Nullable Tab tab) {
+        mTabToReload = tab;
     }
 
     @Override
@@ -126,12 +131,8 @@ public class BraveBookmarkImportExportDialogFragment
             Activity activity = getActivity();
             if (activity != null) {
                 if (DeviceFormFactor.isNonMultiDisplayContextOnTablet(activity)) {
-                    Tab tab =
-                            activity instanceof ChromeActivity
-                                    ? ((ChromeActivity) activity).getActivityTab()
-                                    : null;
-                    if (tab != null) {
-                        tab.reloadIgnoringCache();
+                    if (mTabToReload != null) {
+                        mTabToReload.reloadIgnoringCache();
                     }
                 } else {
                     activity.finish();

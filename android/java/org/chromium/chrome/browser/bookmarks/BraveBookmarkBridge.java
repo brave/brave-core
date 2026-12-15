@@ -24,6 +24,7 @@ import org.chromium.base.ThreadUtils;
 import org.chromium.base.task.PostTask;
 import org.chromium.base.task.TaskTraits;
 import org.chromium.chrome.browser.profiles.Profile;
+import org.chromium.chrome.browser.tabmodel.TabModelSelectorSupplier;
 import org.chromium.ui.base.WindowAndroid;
 
 import java.io.File;
@@ -47,14 +48,20 @@ class BraveBookmarkBridge extends BookmarkBridge {
     public void bookmarksImported(boolean isSuccess) {
         if (mWindowAndroid != null && mWindowAndroid.getContext().get() != null
                 && mWindowAndroid.getContext().get() instanceof AppCompatActivity) {
-            ((AppCompatActivity) mWindowAndroid.getContext().get()).runOnUiThread(new Runnable() {
-                @Override
-                public void run() {
-                    BraveBookmarkUtils.showBookmarkImportExportDialog(
-                            (AppCompatActivity) mWindowAndroid.getContext().get(), true, isSuccess,
-                            null);
-                }
-            });
+            ((AppCompatActivity) mWindowAndroid.getContext().get())
+                    .runOnUiThread(
+                            new Runnable() {
+                                @Override
+                                public void run() {
+                                    BraveBookmarkUtils.showBookmarkImportExportDialog(
+                                            (AppCompatActivity) mWindowAndroid.getContext().get(),
+                                            true,
+                                            isSuccess,
+                                            null,
+                                            TabModelSelectorSupplier.getCurrentTabFrom(
+                                                    mWindowAndroid));
+                                }
+                            });
         }
     }
 
@@ -138,7 +145,8 @@ class BraveBookmarkBridge extends BookmarkBridge {
                                         (AppCompatActivity) mWindowAndroid.getContext().get(),
                                         false,
                                         isSuccess,
-                                        mExportFilePath);
+                                        mExportFilePath,
+                                        /* tabToReload= */ null);
                             }
                         });
     }

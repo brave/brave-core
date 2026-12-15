@@ -5,10 +5,8 @@
 
 package org.chromium.chrome.browser.settings;
 
-import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.drawable.BitmapDrawable;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 
@@ -27,8 +25,8 @@ import org.chromium.brave.browser.extensions.ExtensionsSettingsBridge.ExtensionI
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
-import org.chromium.chrome.browser.IntentHandler;
-import org.chromium.chrome.browser.document.ChromeLauncherActivity;
+import org.chromium.chrome.browser.tab.TabLaunchType;
+import org.chromium.chrome.browser.tabmodel.document.ChromeAsyncTabLauncher;
 import org.chromium.components.browser_ui.settings.SettingsUtils;
 import org.chromium.components.browser_ui.settings.search.BaseSearchIndexProvider;
 import org.chromium.components.embedder_support.util.UrlConstants;
@@ -124,13 +122,8 @@ public class BraveExtensionsPreferences extends BravePreferenceFragment
         if (preference == null) return;
         preference.setOnPreferenceClickListener(
                 p -> {
-                    Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-                    intent.putExtra(
-                            IntentHandler.EXTRA_TAB_OPEN_TYPE,
-                            IntentHandler.TabOpenType.REUSE_URL_MATCHING_TAB_ELSE_NEW_TAB);
-                    intent.setClass(requireActivity(), ChromeLauncherActivity.class);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                    IntentHandler.startActivityForTrustedIntent(requireActivity(), intent);
+                    new ChromeAsyncTabLauncher(/* incognito= */ false, requireActivity())
+                            .launchUrl(url, TabLaunchType.FROM_CHROME_UI);
                     return true;
                 });
     }
@@ -223,22 +216,12 @@ public class BraveExtensionsPreferences extends BravePreferenceFragment
 
                             @Override
                             public void showSitePermissions() {
-                                Intent intent =
-                                        new Intent(
-                                                Intent.ACTION_VIEW,
-                                                Uri.parse(
-                                                        UrlConstants.CHROME_EXTENSIONS_URL
-                                                                + "sitePermissions"));
-                                intent.putExtra(
-                                        IntentHandler.EXTRA_TAB_OPEN_TYPE,
-                                        IntentHandler.TabOpenType
-                                                .REUSE_URL_MATCHING_TAB_ELSE_NEW_TAB);
-                                intent.setClass(requireActivity(), ChromeLauncherActivity.class);
-                                intent.addFlags(
-                                        Intent.FLAG_ACTIVITY_NEW_TASK
-                                                | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                                IntentHandler.startActivityForTrustedIntent(
-                                        requireActivity(), intent);
+                                new ChromeAsyncTabLauncher(
+                                                /* incognito= */ false, requireActivity())
+                                        .launchUrl(
+                                                UrlConstants.CHROME_EXTENSIONS_URL
+                                                        + "sitePermissions",
+                                                TabLaunchType.FROM_CHROME_UI);
                             }
 
                             @Override
@@ -249,20 +232,10 @@ public class BraveExtensionsPreferences extends BravePreferenceFragment
                             @Override
                             public void showOptions() {
                                 if (info.optionsUrl != null) {
-                                    Intent intent =
-                                            new Intent(
-                                                    Intent.ACTION_VIEW, Uri.parse(info.optionsUrl));
-                                    intent.putExtra(
-                                            IntentHandler.EXTRA_TAB_OPEN_TYPE,
-                                            IntentHandler.TabOpenType
-                                                    .REUSE_URL_MATCHING_TAB_ELSE_NEW_TAB);
-                                    intent.setClass(
-                                            requireActivity(), ChromeLauncherActivity.class);
-                                    intent.addFlags(
-                                            Intent.FLAG_ACTIVITY_NEW_TASK
-                                                    | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                                    IntentHandler.startActivityForTrustedIntent(
-                                            requireActivity(), intent);
+                                    new ChromeAsyncTabLauncher(
+                                                    /* incognito= */ false, requireActivity())
+                                            .launchUrl(
+                                                    info.optionsUrl, TabLaunchType.FROM_CHROME_UI);
                                 }
                             }
 

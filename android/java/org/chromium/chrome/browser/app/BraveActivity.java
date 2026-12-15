@@ -2511,6 +2511,7 @@ public abstract class BraveActivity extends ChromeActivity
     private void openYtInBraveDialog() {
         OpenYtInBraveDialogFragment mOpenYtInBraveDialogFragment =
                 new OpenYtInBraveDialogFragment();
+        mOpenYtInBraveDialogFragment.setTab(getActivityTab());
         mOpenYtInBraveDialogFragment.show(
                 getSupportFragmentManager(), "OpenYtInBraveDialogFragment");
     }

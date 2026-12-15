@@ -56,7 +56,6 @@ import org.chromium.chrome.browser.preferences.BravePref;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.settings.BackgroundImagesPreferences;
-import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.chrome.browser.util.BraveTouchUtils;
 import org.chromium.components.browser_ui.widget.BrowserUiListMenuUtils;
 import org.chromium.components.browser_ui.widget.ListItemBuilder;
@@ -79,7 +78,7 @@ public class BraveNtpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     private final Activity mActivity;
     private final Profile mProfile;
     private final PrefService mPrefService;
-    private final Tab mTab;
+    private final NewTabPageManager mNewTabPageManager;
     private final RequestManager mGlide;
     private BraveNewsController mBraveNewsController;
     private final View mMvTilesContainerLayout;
@@ -142,7 +141,7 @@ public class BraveNtpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             Activity activity,
             Profile profile,
             PrefService prefService,
-            Tab tab,
+            NewTabPageManager newTabPageManager,
             OnBraveNtpListener onBraveNtpListener,
             RequestManager glide,
             CopyOnWriteArrayList<FeedItemsCard> newsItems,
@@ -162,7 +161,7 @@ public class BraveNtpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
         mActivity = activity;
         mProfile = profile;
         mPrefService = prefService;
-        mTab = tab;
+        mNewTabPageManager = newTabPageManager;
         mOnBraveNtpListener = onBraveNtpListener;
         mGlide = glide;
         mNewsItems = newsItems;
@@ -247,7 +246,8 @@ public class BraveNtpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
             recapBannerViewHolder.mBannerLayout.setLayoutParams(layoutParams);
             recapBannerViewHolder.mBannerLayout.setOnClickListener(
                     view -> {
-                        mTab.loadUrl(new LoadUrlParams(BRAVE_RECAP_URL));
+                        mNewTabPageManager.loadUrl(
+                                new LoadUrlParams(BRAVE_RECAP_URL), /* incognito= */ false);
                     });
 
             mStatsHeight = NTPImageUtil.getViewHeight(recapBannerViewHolder.itemView) + margin;
@@ -330,9 +330,10 @@ public class BraveNtpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                         imageCreditViewHolder.mCreditTv.setOnClickListener(
                                 view -> {
                                     if (backgroundImage.getImageCredit() != null) {
-                                        mTab.loadUrl(
+                                        mNewTabPageManager.loadUrl(
                                                 new LoadUrlParams(
-                                                        backgroundImage.getImageCredit().getUrl()));
+                                                        backgroundImage.getImageCredit().getUrl()),
+                                                /* incognito= */ false);
                                     }
                                 });
                     }
@@ -439,7 +440,9 @@ public class BraveNtpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
 
             newsOptinViewHolder.mOptinLearnMore.setOnClickListener(
                     view -> {
-                        mTab.loadUrl(new LoadUrlParams(BraveConstants.BRAVE_NEWS_LEARN_MORE_URL));
+                        mNewTabPageManager.loadUrl(
+                                new LoadUrlParams(BraveConstants.BRAVE_NEWS_LEARN_MORE_URL),
+                                /* incognito= */ false);
                     });
 
             newsOptinViewHolder.mOptinButton.setOnClickListener(
@@ -816,7 +819,8 @@ public class BraveNtpAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                             if (id == R.id.ntp_stats_menu_privacy_report) {
                                 mOnBraveNtpListener.checkForBraveStats();
                             } else if (id == R.id.ntp_stats_menu_launch_recap) {
-                                mTab.loadUrl(new LoadUrlParams(BRAVE_RECAP_URL));
+                                mNewTabPageManager.loadUrl(
+                                        new LoadUrlParams(BRAVE_RECAP_URL), /* incognito= */ false);
                             } else if (id == R.id.ntp_stats_menu_hide) {
                                 ChromeSharedPreferences.getInstance()
                                         .writeBoolean(
