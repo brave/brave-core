@@ -1390,6 +1390,16 @@ test("brave_browser_tests") {
       "//chrome/browser/ui/toasts/api:toasts",
       "//chrome/browser/ui/webui/bookmarks",
     ]
+
+    if (enable_ai_chat) {
+      sources += [
+        "//brave/browser/renderer_context_menu/rewrite_in_place_browsertest.cc",
+      ]
+      deps += [
+        "//brave/components/ai_chat/core/browser:test_support",
+        "//brave/components/ai_chat/core/common/mojom",
+      ]
+    }
   }
 
   if (enable_widevine) {
