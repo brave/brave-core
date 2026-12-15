@@ -1,0 +1,5 @@
+# Vendored crates must be committed verbatim: cargo verifies the checksum of
+# every file, so override ignore rules from parent .gitignore files.
+!*
+!.*
+!*/
