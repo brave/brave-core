@@ -27,17 +27,26 @@ const AliasItemRow = styled(Row)`
   }
 `
 
+const AliasDetails = styled(Col)`
+  flex: 1 1 auto;
+  min-width: 0;
+`
+
 const AliasAnnotation = styled.div`
   font: ${font.small.regular};
   color: ${color.text.secondary};
+  overflow-wrap: anywhere;
 `
 
 const EmailContainer = styled.div`
   cursor: pointer;
   font: ${font.default.regular};
+  overflow-wrap: anywhere;
 `
 
 const AliasControls = styled(Row)`
+  flex: 0 0 auto;
+  margin-inline-start: ${spacing.m};
   user-select: none;
   column-gap: ${spacing.m};
   * {
@@ -118,7 +127,7 @@ export const AliasItem = ({
   onDelete: () => void
 }) => (
   <AliasItemRow>
-    <Col>
+    <AliasDetails>
       <CopyToast
         text={alias.email}
         onCopy={onCopy}
@@ -139,7 +148,7 @@ export const AliasItem = ({
             })}
         </AliasAnnotation>
       )}
-    </Col>
+    </AliasDetails>
     <AliasControls>
       <CopyToast
         text={alias.email}
