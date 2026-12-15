@@ -80,6 +80,7 @@ class WalletPanelHandler : public brave_wallet::mojom::PanelHandler,
 
   void OnPolkadotFeeEstimated(
       std::string as_human,
+      brave_wallet::mojom::uint128Ptr tip,
       GetPolkadotSignRequestDetailsCallback callback,
       base::expected<brave_wallet::uint128_t, std::string> partial_fee);
 

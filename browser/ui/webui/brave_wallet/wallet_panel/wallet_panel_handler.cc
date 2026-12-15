@@ -355,19 +355,22 @@ void WalletPanelHandler::OnPolkadotPayloadDecoded(
       request_id, std::move(decoded->signature_payload));
 
   auto as_human = std::move(decoded->as_human);
+  auto tip = std::move(decoded->tip);
   polkadot_service->GetPolkadotRpc()->GetPaymentInfo(
       request->chain_id->chain_id, decoded->mock_signed_extrinsic,
       base::BindOnce(&WalletPanelHandler::OnPolkadotFeeEstimated,
                      weak_ptr_factory_.GetWeakPtr(), std::move(as_human),
-                     std::move(callback)));
+                     std::move(tip), std::move(callback)));
 }
 
 void WalletPanelHandler::OnPolkadotFeeEstimated(
     std::string as_human,
+    brave_wallet::mojom::uint128Ptr tip,
     GetPolkadotSignRequestDetailsCallback callback,
     base::expected<brave_wallet::uint128_t, std::string> partial_fee) {
   auto details = brave_wallet::mojom::PolkadotSignRequestDetails::New();
   details->as_human = std::move(as_human);
+  details->tip = std::move(tip);
   if (partial_fee.has_value()) {
     details->fee = brave_wallet::mojom::PolkadotFeeEstimate::New(
         brave_wallet::Uint128ToMojom(partial_fee.value()));

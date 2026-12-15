@@ -2299,6 +2299,11 @@ struct PolkadotFeeEstimate {
 struct PolkadotSignRequestDetails {
   // The result of `.toHuman()` on the parsed Call.
   string as_human;
+
+  // The dApp-supplied priority tip, which the signer pays on top of `fee`.
+  // Because it comes to us from over the bridge, it's not null like `as_human`.
+  uint128 tip;
+
   PolkadotFeeEstimate? fee;
 };
 

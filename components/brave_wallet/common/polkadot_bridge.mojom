@@ -19,6 +19,10 @@ struct PolkadotDecodedPayload {
   // The unhashed version of the signature payload, which enables us to do
   // things like Call-based prefix checking.
   array<uint8> signature_payload;
+
+  // The dApp-supplied tip, read off the same decoded ExtrinsicPayload
+  // that produced `signature_payload`.
+  uint128 tip;
 };
 
 interface PolkadotBridge {
