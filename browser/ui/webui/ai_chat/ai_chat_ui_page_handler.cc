@@ -468,11 +468,16 @@ void AIChatUIPageHandler::OpenWorkspaceFile(const GURL& workspace_url,
     return;
   }
 
-  // AI Chat is itself the current tab, so don't navigate it away from the
-  // conversation. Move the conversation into the side panel (when supported)
-  // and open the file in a tab in its place, as for other links.
-  ai_chat::MaybeMoveFullPageChatToSidePanel(owner_web_contents_);
-  OpenURLInNewTab(*file_url);
+  // Detaching Leo before opening the file would close a single-tab window.
+  auto chat = owner_web_contents_->GetWeakPtr();
+  auto* file_contents =
+      chat->OpenURL({*file_url, content::Referrer(),
+                     ui::mojom::WindowOpenDisposition::kNewForegroundTab,
+                     ui::PAGE_TRANSITION_LINK, false},
+                    /*navigation_handle_callback=*/{});
+  if (file_contents && chat) {
+    ai_chat::MaybeMoveFullPageChatToSidePanel(chat.get());
+  }
 }
 
 void AIChatUIPageHandler::OpenAIChatSettings() {
