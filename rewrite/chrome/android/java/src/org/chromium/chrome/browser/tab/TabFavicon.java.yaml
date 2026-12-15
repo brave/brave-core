@@ -1,0 +1,40 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Key the favicon on the displayed page instead of the visible URL
+
+      Tab#getUrl() is the visible URL, which is already the URL of a pending
+      browser-initiated navigation, while the favicon the native side reports
+      and the page on screen are still the last committed page's. An icon for
+      the page being left was cached as the icon of the page being opened.
+      Every read of the tab URL that identifies a favicon now goes through
+      getDisplayedPageUrl(). This must run before the helper is added so the
+      helper's own read of the visible URL is kept.
+    count: 8
+    regex:
+      pattern: 'mTab.getUrl()'
+      replace: 'getDisplayedPageUrl()'
+
+  - description: |-
+      Add the URL of the page a favicon belongs to
+
+      This is the last committed page's URL while a navigation to another page
+      is pending, and the visible URL otherwise.
+    add_after_line:
+      line: 'public class TabFavicon extends TabWebContentsUserData {'
+      code: |4
+              private GURL getDisplayedPageUrl() {
+                  GURL visibleUrl = mTab.getUrl();
+                  WebContents webContents = mTab.getWebContents();
+                  if (webContents == null) return visibleUrl;
+                  org.chromium.content_public.browser.NavigationController controller =
+                          webContents.getNavigationController();
+                  if (controller == null || controller.getPendingEntry() == null) return visibleUrl;
+                  org.chromium.content_public.browser.NavigationEntry committed =
+                          controller.getEntryAtIndex(controller.getLastCommittedEntryIndex());
+                  return committed != null ? committed.getVirtualUrl() : visibleUrl;
+              }

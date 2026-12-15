@@ -125,6 +125,28 @@ if (is_android) {
     ]
   }
 
+  robolectric_library("brave_junit_tests_org.chromium.chrome.browser.tab") {
+    sources = [
+      "//chrome/android/java/src/org/chromium/chrome/browser/tab/TabFaviconTest.java",
+      "src/org/chromium/chrome/browser/tab/TabFaviconStaleIconTest.java",
+    ]
+
+    deps = [
+      "//base:base_java",
+      "//base:base_junit_test_support",
+      "//chrome/android:chrome_java",
+      "//chrome/android/junit:chrome_junit_tests_helper",
+      "//chrome/browser/flags:java",
+      "//chrome/browser/preferences:java",
+      "//chrome/browser/tab:java",
+      "//chrome/browser/ui/android/favicon:java",
+      "//content/public/android:content_java",
+      "//third_party/mockito:mockito_java",
+      "//url:gurl_java",
+      "//url:gurl_junit_test_support",
+    ]
+  }
+
   robolectric_library(
       "brave_junit_tests_org.chromium.chrome.browser.tab_ui.undo_tab_close_snackbar") {
     sources = [ "src/org/chromium/chrome/browser/tab_ui/undo_tab_close_snackbar/BraveUndoBarControllerTest.java" ]
