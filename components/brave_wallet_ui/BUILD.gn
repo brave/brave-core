@@ -24,6 +24,10 @@ repack("resources") {
     "$root_gen_dir/brave/components/market_display/resources/market_display_generated.pak",
     "$root_gen_dir/brave/components/nft_display/resources/nft_display_generated.pak",
   ]
+  if (enable_zcash_wasm_core) {
+    deps += [ "//brave/components/brave_wallet_ui/zcash_core:zcash_core_generated" ]
+    sources += [ "$root_gen_dir/brave/components/zcash_core/resources/zcash_core_generated.pak" ]
+  }
   if (!is_android && !is_ios) {
     deps += [
       "//brave/components/brave_wallet_ui/ledger:ledger_bridge_generated",
