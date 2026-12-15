@@ -1,0 +1,39 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+// The ZCash wallet core (Rust compiled to wasm) runs in a hidden
+// chrome-untrusted://zcash-core/ page. The page binds ZCashCoreHost and hands
+// the browser a ZCashCore remote.
+//
+// Struct field names match the wasm core's results
+// (components/brave_wallet/browser/zcash/rust/wasm/src/lib.rs), so the page
+// passes them through unchanged. Every reply carries either a value or an
+// `error`.
+module brave_wallet.mojom;
+
+// Implemented by the browser, bound by the zcash-core page on start.
+interface ZCashCoreHost {
+  BindCore(pending_remote<ZCashCore> core);
+};
+
+struct ZCashCoreOrchardAccountKeys {
+  uint32 account;
+  array<uint8, 96> fvk;
+  array<uint8, 32> spending_key;
+  // Raw Orchard receivers at diversifier index 0, the only ones the wallet
+  // uses.
+  array<uint8, 43> external_address;
+  array<uint8, 43> internal_address;
+};
+
+// Implemented by the zcash-core page. Calls are processed one at a time.
+interface ZCashCore {
+  // Derives m/32'/coin'/account' keys from `seed`. The page wipes its
+  // copies of the seed before replying.
+  DeriveOrchardAccounts(array<uint8> seed,
+                        bool testnet,
+                        array<uint32> accounts)
+      => (array<ZCashCoreOrchardAccountKeys>? keys, string? error);
+};

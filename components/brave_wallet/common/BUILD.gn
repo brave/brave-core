@@ -130,6 +130,7 @@ mojom("mojom") {
     "meld_integration.mojom",
     "mojom/brave_wallet_common.mojom",
     "polkadot_bridge.mojom",
+    "zcash_core.mojom",
   ]
   public_deps = [
     "//mojo/public/mojom/base",
