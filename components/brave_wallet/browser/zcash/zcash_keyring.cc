@@ -14,6 +14,7 @@
 #include "brave/components/brave_wallet/common/common_utils.h"
 #include "brave/components/brave_wallet/common/hash_utils.h"
 #include "brave/components/brave_wallet/common/zcash_utils.h"
+#include "crypto/secure_util.h"
 
 namespace brave_wallet {
 
@@ -54,21 +55,82 @@ std::unique_ptr<HDKeyZip32> ConstructOrchardAccountsRootKey(
 
 }  // namespace
 
+ZCashOrchardAccountKeys::ZCashOrchardAccountKeys() = default;
+ZCashOrchardAccountKeys::~ZCashOrchardAccountKeys() {
+  crypto::SecureZeroBuffer(spending_key);
+}
+ZCashOrchardAccountKeys::ZCashOrchardAccountKeys(ZCashOrchardAccountKeys&&) =
+    default;
+ZCashOrchardAccountKeys& ZCashOrchardAccountKeys::operator=(
+    ZCashOrchardAccountKeys&&) = default;
+
 ZCashKeyring::ZCashKeyring(
     base::span<const uint8_t> seed,
     mojom::KeyringId keyring_id,
-    base::RepeatingCallback<bool(const std::string&)> is_address_allowed)
+    base::RepeatingCallback<bool(const std::string&)> is_address_allowed,
+    bool orchard_keys_from_core)
     : Secp256k1HDKeyring(std::move(is_address_allowed)),
-      keyring_id_(keyring_id) {
+      keyring_id_(keyring_id),
+      orchard_keys_from_core_(orchard_keys_from_core) {
   CHECK(IsZCashKeyring(keyring_id));
   accounts_root_ = ConstructAccountsRootKey(seed, IsTestnet());
 
   if (!seed.empty() && IsZCashShieldedTransactionsEnabled()) {
-    orchard_accounts_root_ = ConstructOrchardAccountsRootKey(seed, IsTestnet());
+    if (orchard_keys_from_core_) {
+      seed_ = base::ToVector(seed);
+    } else {
+      orchard_accounts_root_ =
+          ConstructOrchardAccountsRootKey(seed, IsTestnet());
+    }
   }
 }
 
-ZCashKeyring::~ZCashKeyring() = default;
+ZCashKeyring::~ZCashKeyring() {
+  crypto::SecureZeroBuffer(seed_);
+}
+
+bool ZCashKeyring::HasOrchardAccountKeys(uint32_t account) const {
+  return orchard_account_keys_.contains(account);
+}
+
+void ZCashKeyring::SetOrchardAccountKeys(uint32_t account,
+                                         ZCashOrchardAccountKeys keys) {
+  CHECK(orchard_keys_from_core_);
+  orchard_account_keys_.insert_or_assign(account, std::move(keys));
+}
+
+bool ZCashKeyring::IsOrchardAccountKeysPending(uint32_t account) const {
+  return pending_orchard_accounts_.contains(account);
+}
+
+void ZCashKeyring::SetOrchardAccountKeysPending(uint32_t account,
+                                                bool pending) {
+  if (pending) {
+    pending_orchard_accounts_.insert(account);
+  } else {
+    pending_orchard_accounts_.erase(account);
+  }
+}
+
+std::optional<OrchardAddrRawPart> ZCashKeyring::GetOrchardAddress(
+    const mojom::ZCashKeyId& key_id) {
+  if (orchard_keys_from_core_) {
+    auto it = orchard_account_keys_.find(key_id.account);
+    if (it == orchard_account_keys_.end() || key_id.index != 0) {
+      return std::nullopt;
+    }
+    return key_id.change ? it->second.internal_address
+                         : it->second.external_address;
+  }
+
+  auto esk = DeriveOrchardAccount(key_id.account);
+  if (!esk) {
+    return std::nullopt;
+  }
+  return esk->GetDiversifiedAddress(
+      key_id.index, key_id.change ? OrchardAddressKind::Internal
+                                  : OrchardAddressKind::External);
+}
 
 mojom::ZCashAddressPtr ZCashKeyring::GetTransparentAddress(
     const mojom::ZCashKeyId& key_id) {
@@ -117,17 +179,7 @@ std::unique_ptr<HDKeyZip32> ZCashKeyring::DeriveOrchardAccount(
 std::optional<std::string> ZCashKeyring::GetUnifiedAddress(
     const mojom::ZCashKeyId& transparent_key_id,
     const mojom::ZCashKeyId& orchard_key_id) {
-  auto esk = DeriveOrchardAccount(orchard_key_id.account);
-  if (!esk) {
-    return std::nullopt;
-  }
-
-  auto orchard_addr_bytes =
-      orchard_key_id.change
-          ? esk->GetDiversifiedAddress(orchard_key_id.index,
-                                       OrchardAddressKind::Internal)
-          : esk->GetDiversifiedAddress(orchard_key_id.index,
-                                       OrchardAddressKind::External);
+  auto orchard_addr_bytes = GetOrchardAddress(orchard_key_id);
   if (!orchard_addr_bytes) {
     return std::nullopt;
   }
@@ -148,16 +200,7 @@ std::optional<std::string> ZCashKeyring::GetUnifiedAddress(
 
 mojom::ZCashAddressPtr ZCashKeyring::GetShieldedAddress(
     const mojom::ZCashKeyId& key_id) {
-  auto esk = DeriveOrchardAccount(key_id.account);
-  if (!esk) {
-    return nullptr;
-  }
-
-  auto addr_bytes = key_id.change
-                        ? esk->GetDiversifiedAddress(
-                              key_id.index, OrchardAddressKind::Internal)
-                        : esk->GetDiversifiedAddress(
-                              key_id.index, OrchardAddressKind::External);
+  auto addr_bytes = GetOrchardAddress(key_id);
   if (!addr_bytes) {
     return nullptr;
   }
@@ -171,21 +214,19 @@ mojom::ZCashAddressPtr ZCashKeyring::GetShieldedAddress(
 
 std::optional<OrchardAddrRawPart> ZCashKeyring::GetOrchardRawBytes(
     const mojom::ZCashKeyId& key_id) {
-  auto esk = DeriveOrchardAccount(key_id.account);
-  if (!esk) {
-    return std::nullopt;
-  }
-
-  auto orchard_addr_bytes =
-      key_id.change ? esk->GetDiversifiedAddress(key_id.index,
-                                                 OrchardAddressKind::Internal)
-                    : esk->GetDiversifiedAddress(key_id.index,
-                                                 OrchardAddressKind::External);
-  return orchard_addr_bytes;
+  return GetOrchardAddress(key_id);
 }
 
 std::optional<OrchardFullViewKey> ZCashKeyring::GetOrchardFullViewKey(
     const uint32_t& account_id) {
+  if (orchard_keys_from_core_) {
+    auto it = orchard_account_keys_.find(account_id);
+    if (it == orchard_account_keys_.end()) {
+      return std::nullopt;
+    }
+    return it->second.fvk;
+  }
+
   auto esk = DeriveOrchardAccount(account_id);
   if (!esk) {
     return std::nullopt;
@@ -196,6 +237,14 @@ std::optional<OrchardFullViewKey> ZCashKeyring::GetOrchardFullViewKey(
 
 std::optional<OrchardSpendingKey> ZCashKeyring::GetOrchardSpendingKey(
     const uint32_t& account_id) {
+  if (orchard_keys_from_core_) {
+    auto it = orchard_account_keys_.find(account_id);
+    if (it == orchard_account_keys_.end()) {
+      return std::nullopt;
+    }
+    return it->second.spending_key;
+  }
+
   auto esk = DeriveOrchardAccount(account_id);
   if (!esk) {
     return std::nullopt;

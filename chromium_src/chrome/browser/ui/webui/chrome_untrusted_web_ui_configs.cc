@@ -26,6 +26,9 @@
 #if BUILDFLAG(ENABLE_SNAP)
 #include "brave/browser/ui/webui/brave_wallet/snap_host/snap_host_ui.h"
 #endif  // BUILDFLAG(ENABLE_SNAP)
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+#include "brave/browser/ui/webui/brave_wallet/zcash_core/zcash_core_ui.h"
+#endif  // BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
 #endif
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
@@ -84,6 +87,10 @@ void RegisterBraveUntrustedWebUIConfigs() {
   content::WebUIConfigMap::GetInstance().AddUntrustedWebUIConfig(
       std::make_unique<polkadot::UntrustedPolkadotUIConfig>());
 #endif  // !BUILDFLAG(IS_ANDROID)
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+  content::WebUIConfigMap::GetInstance().AddUntrustedWebUIConfig(
+      std::make_unique<brave_wallet::UntrustedZCashCoreUIConfig>());
+#endif  // BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
 #endif  // BUILDFLAG(ENABLE_BRAVE_WALLET)
 #if BUILDFLAG(ENABLE_LOCAL_AI)
   if (base::FeatureList::IsEnabled(local_ai::kBraveOnDeviceSpeechRecognition)) {

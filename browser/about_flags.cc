@@ -358,6 +358,21 @@ const char* const kBraveSyncImplLink[1] = {"https://github.com/brave/go-sync"};
 #define BRAVE_NATIVE_WALLET_FEATURE_ENTRIES
 #endif
 
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+#define BRAVE_ZCASH_WASM_CORE_FEATURE_ENTRIES                                 \
+  EXPAND_FEATURE_ENTRIES({                                                    \
+      "brave-wallet-zcash-wasm-core",                                         \
+      "Run BraveWallet ZCash core in wasm",                                   \
+      "Derives ZCash Orchard keys in a sandboxed wasm page instead of the "   \
+      "browser process. Restart and unlock the wallet after changing.",       \
+      kOsDesktop | kOsAndroid,                                                \
+      FEATURE_VALUE_TYPE(                                                     \
+          brave_wallet::features::kBraveWalletZCashWasmCoreFeature),          \
+  })
+#else
+#define BRAVE_ZCASH_WASM_CORE_FEATURE_ENTRIES
+#endif
+
 #if BUILDFLAG(ENABLE_BRAVE_NEWS)
 #define BRAVE_NEWS_FEATURE_ENTRIES                                             \
   EXPAND_FEATURE_ENTRIES(                                                      \
@@ -1840,6 +1855,7 @@ constexpr flags_ui::FeatureEntry::Choice kVerticalTabMigrationChoices[] = {
           FEATURE_VALUE_TYPE(features::kBraveRequestInfoUniquePtr),            \
       })                                                                       \
   BRAVE_NATIVE_WALLET_FEATURE_ENTRIES                                          \
+  BRAVE_ZCASH_WASM_CORE_FEATURE_ENTRIES                                        \
   BRAVE_NEWS_FEATURE_ENTRIES                                                   \
   SPEEDREADER_FEATURE_ENTRIES                                                  \
   REQUEST_OTR_FEATURE_ENTRIES                                                  \

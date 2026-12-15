@@ -72,3 +72,4 @@ test/data/tor/tor_control/*_win/controlport   text eol=crlf
 tools/crates/vendor/** -text
 third_party/boringtun/vendor/** -text
 third_party/wasm/vendor/** -text
+third_party/zcash_wasm/vendor/** -text

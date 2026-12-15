@@ -1,0 +1,6 @@
+Name: serde
+URL: https://crates.io/crates/serde
+Version: 1.0.229
+License: MIT, Apache-2.0
+License File: //brave/third_party/zcash_wasm/vendor/serde/LICENSE-APACHE
+Description: A generic serialization/deserialization framework

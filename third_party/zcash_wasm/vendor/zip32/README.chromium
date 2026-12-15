@@ -1,0 +1,6 @@
+Name: zip32
+URL: https://crates.io/crates/zip32
+Version: 0.3.0
+License: MIT, Apache-2.0
+License File: //brave/third_party/zcash_wasm/vendor/zip32/LICENSE-APACHE
+Description: Common types for implementing shielded hierarchical deterministic wallets

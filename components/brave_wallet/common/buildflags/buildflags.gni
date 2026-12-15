@@ -16,6 +16,11 @@ declare_args() {
 declare_args() {
   # MetaMask Snaps support is desktop-only.
   enable_snap = enable_brave_wallet && !is_android && !is_ios
+
+  # Runs parts of the ZCash wallet core as wasm in a hidden
+  # chrome-untrusted://zcash-core/ page instead of the browser process.
+  # Not on iOS yet: it needs a hidden WebState host.
+  enable_zcash_wasm_core = enable_brave_wallet && !is_ios
 }
 
 if (is_official_build) {

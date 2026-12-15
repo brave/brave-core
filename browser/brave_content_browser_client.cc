@@ -413,6 +413,10 @@ using extensions::ChromeContentBrowserClientExtensionsPart;
 #if BUILDFLAG(ENABLE_SNAP)
 #include "brave/browser/ui/webui/brave_wallet/snaps_container/snaps_container_ui.h"
 #endif
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+#include "brave/browser/ui/webui/brave_wallet/zcash_core/zcash_core_ui.h"
+#include "brave/components/brave_wallet/common/zcash_core.mojom.h"
+#endif
 #endif
 
 namespace {
@@ -980,6 +984,11 @@ void BraveContentBrowserClient::RegisterUntrustedWebUIInterfaceBrokers(
   }
   registry.ForWebUI<polkadot::UntrustedPolkadotUI>()
       .Add<brave_wallet::mojom::PolkadotBridgeUIHandler>();
+#endif
+
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+  registry.ForWebUI<brave_wallet::UntrustedZCashCoreUI>()
+      .Add<brave_wallet::mojom::ZCashCoreHost>();
 #endif
 
 #if BUILDFLAG(ENABLE_AI_CHAT)

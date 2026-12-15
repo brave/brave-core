@@ -1334,13 +1334,16 @@ void KeyringService::CreateKeyrings(const KeyringSeed& keyring_seed) {
             KeyringId::kBitcoinHardwareTestnet);
   }
 
+  const bool orchard_keys_from_core = !zcash_orchard_keys_deriver_.is_null();
   if (IsKeyringEnabled(KeyringId::kZCashMainnet)) {
     zcash_hd_mainnet_keyring_ = std::make_unique<ZCashKeyring>(
-        keyring_seed.seed, KeyringId::kZCashMainnet, is_address_allowed);
+        keyring_seed.seed, KeyringId::kZCashMainnet, is_address_allowed,
+        orchard_keys_from_core);
   }
   if (IsKeyringEnabled(KeyringId::kZCashTestnet)) {
     zcash_hd_testnet_keyring_ = std::make_unique<ZCashKeyring>(
-        keyring_seed.seed, KeyringId::kZCashTestnet, is_address_allowed);
+        keyring_seed.seed, KeyringId::kZCashTestnet, is_address_allowed,
+        orchard_keys_from_core);
   }
 
   if (IsKeyringEnabled(KeyringId::kCardanoMainnet)) {
@@ -2408,7 +2411,11 @@ std::optional<std::string> KeyringService::AddHDAccountForKeyringInternal(
   }
 
   if (auto* keyring = GetKeyring<ZCashKeyring>(keyring_id)) {
-    return keyring->AddNewHDAccount(index);
+    auto address = keyring->AddNewHDAccount(index);
+    if (address) {
+      RequestZCashOrchardKeys(*keyring, index);
+    }
+    return address;
   }
 
   if (auto* keyring = GetKeyring<CardanoHDKeyring>(keyring_id)) {
@@ -3346,7 +3353,7 @@ std::optional<OrchardAddrRawPart> KeyringService::GetOrchardRawBytes(
   CHECK(key_id);
   CHECK(IsZCashAccount(account_id));
 
-  auto* zcash_keyring = GetKeyring<ZCashKeyring>(account_id->keyring_id);
+  auto* zcash_keyring = GetZCashKeyringForOrchard(account_id);
   if (!zcash_keyring) {
     return std::nullopt;
   }
@@ -3356,7 +3363,7 @@ std::optional<OrchardAddrRawPart> KeyringService::GetOrchardRawBytes(
 
 std::optional<OrchardFullViewKey> KeyringService::GetOrchardFullViewKey(
     const mojom::AccountIdPtr& account_id) {
-  auto* zcash_keyring = GetKeyring<ZCashKeyring>(account_id->keyring_id);
+  auto* zcash_keyring = GetZCashKeyringForOrchard(account_id);
   if (!zcash_keyring) {
     return std::nullopt;
   }
@@ -3366,12 +3373,58 @@ std::optional<OrchardFullViewKey> KeyringService::GetOrchardFullViewKey(
 
 std::optional<OrchardSpendingKey> KeyringService::GetOrchardSpendingKey(
     const mojom::AccountIdPtr& account_id) {
-  auto* zcash_keyring = GetKeyring<ZCashKeyring>(account_id->keyring_id);
+  auto* zcash_keyring = GetZCashKeyringForOrchard(account_id);
   if (!zcash_keyring) {
     return std::nullopt;
   }
 
   return zcash_keyring->GetOrchardSpendingKey(account_id->account_index);
+}
+
+void KeyringService::SetZCashOrchardKeysDeriver(
+    ZCashOrchardKeysDeriver deriver) {
+  zcash_orchard_keys_deriver_ = std::move(deriver);
+}
+
+ZCashKeyring* KeyringService::GetZCashKeyringForOrchard(
+    const mojom::AccountIdPtr& account_id) {
+  auto* zcash_keyring = GetKeyring<ZCashKeyring>(account_id->keyring_id);
+  if (zcash_keyring) {
+    // Retries a derivation that failed (e.g. the core was unavailable).
+    RequestZCashOrchardKeys(*zcash_keyring, account_id->account_index);
+  }
+  return zcash_keyring;
+}
+
+void KeyringService::RequestZCashOrchardKeys(ZCashKeyring& keyring,
+                                             uint32_t account) {
+  if (!keyring.orchard_keys_from_core() || keyring.seed().empty() ||
+      !zcash_orchard_keys_deriver_ || keyring.HasOrchardAccountKeys(account) ||
+      keyring.IsOrchardAccountKeysPending(account)) {
+    return;
+  }
+  keyring.SetOrchardAccountKeysPending(account, true);
+  zcash_orchard_keys_deriver_.Run(
+      keyring.seed(), keyring.IsTestnet(), account,
+      base::BindOnce(&KeyringService::OnZCashOrchardKeys,
+                     weak_ptr_factory_.GetWeakPtr(), keyring.GetWeakPtr(),
+                     account));
+}
+
+void KeyringService::OnZCashOrchardKeys(
+    base::WeakPtr<ZCashKeyring> keyring,
+    uint32_t account,
+    std::optional<ZCashOrchardAccountKeys> keys) {
+  // Locked (or reset) meanwhile.
+  if (!keyring) {
+    return;
+  }
+  keyring->SetOrchardAccountKeysPending(account, false);
+  if (!keys) {
+    return;
+  }
+  keyring->SetOrchardAccountKeys(account, std::move(*keys));
+  NotifyAccountsChanged();
 }
 
 void KeyringService::UpdateNextUnusedAddressForCardanoAccount(
@@ -3855,7 +3908,7 @@ mojom::ZCashAccountInfoPtr KeyringService::GetZCashAccountInfo(
 
   auto keyring_id = account_id->keyring_id;
 
-  auto* zcash_keyring = GetKeyring<ZCashKeyring>(keyring_id);
+  auto* zcash_keyring = GetZCashKeyringForOrchard(account_id);
   if (!zcash_keyring) {
     return {};
   }

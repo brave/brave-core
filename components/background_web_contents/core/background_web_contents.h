@@ -13,7 +13,7 @@ namespace background_web_contents {
 // through this interface -- they never see WebContents, BrowserContext, or any
 // content-layer type.
 //
-// Desktop: implemented by BackgroundWebContentsImpl (content/).
+// Desktop and Android: implemented by BackgroundWebContentsImpl (content/).
 // iOS: would be implemented by a WKWebView-based equivalent.
 class BackgroundWebContents {
  public:

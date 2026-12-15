@@ -44,6 +44,10 @@ class ZCashGetZCashChainTipStatusTask;
 class ZCashResolveBalanceTask;
 class ZCashResolveTransactionStatusTask;
 class ZCashTxMeta;
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+class ZCashCoreClient;
+class ZCashCoreLauncher;
+#endif
 
 class ZCashWalletService : public mojom::ZCashWalletService,
                            public ZCashShieldSyncService::Observer,
@@ -81,6 +85,14 @@ class ZCashWalletService : public mojom::ZCashWalletService,
                               std::unique_ptr<OrchardSyncState> sync_state);
 
   void Bind(mojo::PendingReceiver<mojom::ZCashWalletService> receiver);
+
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+  // Runs Orchard key derivation in the wasm core hosted by `launcher`. ZCash
+  // keyrings created from now on (unlock, restore) get their Orchard keys
+  // from it.
+  void SetupZCashCore(std::unique_ptr<ZCashCoreLauncher> launcher);
+  ZCashCoreClient* zcash_core_client() { return zcash_core_client_.get(); }
+#endif
 
   // Returns transparent balance for the account
   void GetBalance(mojom::AccountIdPtr account_id, GetBalanceCallback) override;
@@ -456,6 +468,10 @@ class ZCashWalletService : public mojom::ZCashWalletService,
       auto_sync_managers_;
   TaskContainer<ZCashGetZCashChainTipStatusTask>
       get_zcash_chain_tip_status_tasks_;
+
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+  std::unique_ptr<ZCashCoreClient> zcash_core_client_;
+#endif
 
   mojo::RemoteSet<mojom::ZCashWalletServiceObserver> observers_;
   mojo::ReceiverSet<mojom::ZCashWalletService> receivers_;

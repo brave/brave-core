@@ -1,0 +1,6 @@
+Name: orchard
+URL: https://crates.io/crates/orchard
+Version: 0.16.0
+License: MIT, Apache-2.0
+License File: //brave/third_party/zcash_wasm/vendor/orchard/LICENSE-APACHE
+Description: The Orchard shielded transaction protocol

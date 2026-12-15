@@ -11,6 +11,7 @@ buildflag_header("buildflags") {
   flags = [
     "ENABLE_BRAVE_WALLET=$enable_brave_wallet",
     "ENABLE_SNAP=$enable_snap",
+    "ENABLE_ZCASH_WASM_CORE=$enable_zcash_wasm_core",
   ]
 }
 
