@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/tab_group_sync/android/java/src/org/chromium/chrome/browser/tab_group_sync/LocalTabGroupMutationHelper.java b/chrome/browser/tab_group_sync/android/java/src/org/chromium/chrome/browser/tab_group_sync/LocalTabGroupMutationHelper.java
-index 351fff926e82b2838b15246c353df33e9e31f10a..02f3bbd44be9d653c4490a470b074f16fd388249 100644
+index 351fff926e82b2838b15246c353df33e9e31f10a..277d3ddcb3322624fb67e682d7c3866ac405e27f 100644
 --- a/chrome/browser/tab_group_sync/android/java/src/org/chromium/chrome/browser/tab_group_sync/LocalTabGroupMutationHelper.java
 +++ b/chrome/browser/tab_group_sync/android/java/src/org/chromium/chrome/browser/tab_group_sync/LocalTabGroupMutationHelper.java
 @@ -13,6 +13,7 @@ import android.util.Pair;
@@ -20,16 +20,16 @@ index 351fff926e82b2838b15246c353df33e9e31f10a..02f3bbd44be9d653c4490a470b074f16
              if (!TabGroupSyncUtils.isSavableUrl(url)) {
                  title = TabGroupSyncUtils.UNSAVEABLE_TAB_TITLE;
                  url = TabGroupSyncUtils.UNSAVEABLE_URL_OVERRIDE;
-@@ -99,6 +103,9 @@ public class LocalTabGroupMutationHelper {
-             tabIdMappings.put(assertNonNull(savedTab.syncId), newTab.getId());
+@@ -100,6 +104,9 @@ public class LocalTabGroupMutationHelper {
              RecordUserAction.record("TabGroups.Sync.CreatedNewTab");
          }
+ 
 +        if (tabs.isEmpty()) {
 +            return;
 +        }
- 
          // Create a new tab group and add the tabs just created. Group ID is the ID of the first new
          // tab.
+         Tab rootTab = tabs.get(0);
 @@ -216,6 +223,9 @@ public class LocalTabGroupMutationHelper {
                  localTab =
                          createTabAndAddToGroup(
@@ -59,13 +59,13 @@ index 351fff926e82b2838b15246c353df33e9e31f10a..02f3bbd44be9d653c4490a470b074f16
  
 +    /**
 +     * Returns whether {@code url}'s domain is already scheduled for Forgetful Browsing
-+     * (ephemeral storage) cleanup, in which case a tab group member pointing at it should not be
-+     * (re)created.
++     * (ephemeral storage) cleanup, in which case a tab group member pointing at it should not
++     * be (re)created.
 +     */
 +    private boolean isScheduledForCleanup(GURL url) {
 +        Profile profile = mTabModel.getProfile();
 +        return profile != null
-+                && EphemeralStorageAndroidUtils.isScheduledForCleanup(profile, url.getSpec());
++            && EphemeralStorageAndroidUtils.isScheduledForCleanup(profile, url.getSpec());
 +    }
 +
      private static ScopedStorageBatch createStorageBatch(@Nullable Profile profile) {

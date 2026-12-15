@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/tab_group_sync/android/java/src/org/chromium/chrome/browser/tab_group_sync/RemoteTabGroupMutationHelper.java b/chrome/browser/tab_group_sync/android/java/src/org/chromium/chrome/browser/tab_group_sync/RemoteTabGroupMutationHelper.java
-index b3733365e38693e085b0ecd8e609f3b58d6718a1..141b6cfc4c95e79334a3c5cbb07f4f91e793f0c3 100644
+index b3733365e38693e085b0ecd8e609f3b58d6718a1..b34be055f6ea5b0ff78c5309f0b73cc7703deee6 100644
 --- a/chrome/browser/tab_group_sync/android/java/src/org/chromium/chrome/browser/tab_group_sync/RemoteTabGroupMutationHelper.java
 +++ b/chrome/browser/tab_group_sync/android/java/src/org/chromium/chrome/browser/tab_group_sync/RemoteTabGroupMutationHelper.java
 @@ -15,6 +15,8 @@ import org.chromium.base.task.PostTask;
@@ -33,8 +33,8 @@ index b3733365e38693e085b0ecd8e609f3b58d6718a1..141b6cfc4c95e79334a3c5cbb07f4f91
          for (int i = 0; i < group.savedTabs.size() && i < tabs.size(); i++) {
              SavedTabGroupTab savedTab = group.savedTabs.get(i);
              mTabGroupSyncService.updateLocalTabId(
-@@ -258,6 +266,27 @@ public class RemoteTabGroupMutationHelper {
-         }
+@@ -436,6 +444,27 @@ public class RemoteTabGroupMutationHelper {
+         return true;
      }
  
 +    /**
@@ -51,13 +51,13 @@ index b3733365e38693e085b0ecd8e609f3b58d6718a1..141b6cfc4c95e79334a3c5cbb07f4f91
 +        for (int i = localTabCount; i < savedTabs.size(); i++) {
 +            GURL url = savedTabs.get(i).url;
 +            if (url != null
-+                    && EphemeralStorageAndroidUtils.isScheduledForCleanup(profile, url.getSpec())) {
++                && EphemeralStorageAndroidUtils.isScheduledForCleanup(profile, url.getSpec())) {
 +                count++;
 +            }
 +        }
 +        return count;
 +    }
 +
-     /**
-      * Handle a tab group starting to close.
-      *
+     boolean hasAnyPendingTabGroupClosuresForTesting() {
+         return !mPendingTabGroupClosures.isEmpty(); // IN-TEST
+     }

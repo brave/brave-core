@@ -1,0 +1,66 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: 'Import the Forgetful Browsing cleanup check used below.'
+    add_after_line:
+      line: 'import org.chromium.build.annotations.Nullable;'
+      code: |-
+        import org.chromium.chrome.browser.ephemeral_storage.EphemeralStorageAndroidUtils;
+        import org.chromium.chrome.browser.profiles.Profile;
+
+  - description: |-
+      Explain that a lower local tab count is expected when some tabs were
+      intentionally skipped during restore, and compute how many.
+    regex:
+      pattern: '// We just reconciled local state with sync. The tabs should match.'
+      replace: |2-
+        // We just reconciled local state with sync. The local count should match, unless some
+                // tabs were intentionally skipped during restore (e.g. scheduled for Forgetful Browsing
+                // cleanup); account for exactly those before asserting.
+                int skippedForCleanup = countTabsSkippedForCleanup(group.savedTabs, tabs.size());
+
+  - description: 'Tolerate exactly the gap caused by tabs skipped for cleanup.'
+    regex:
+      pattern: 'assert tabs.size() == group.savedTabs.size()'
+      replace: 'assert tabs.size() == group.savedTabs.size() - skippedForCleanup'
+
+  - description: 'Note the expected skip count in the assertion failure message.'
+    regex:
+      pattern: '+ group.savedTabs.size();'
+      replace: |2-
+        + group.savedTabs.size()
+                                + " (expected "
+                                + skippedForCleanup
+                                + " skipped for cleanup)";
+
+  - description: |-
+      Count how many tab group members past the local tab count are
+      scheduled for Forgetful Browsing (ephemeral storage) cleanup, and were
+      therefore intentionally not restored.
+    add_before_line:
+      line: 'boolean hasAnyPendingTabGroupClosuresForTesting() {'
+      code: |2
+            /**
+             * Returns how many {@code savedTabs} entries past {@code localTabCount} (the ones that would
+             * need a new local tab, matching {@link LocalTabGroupMutationHelper}'s position-based
+             * matching on startup) are scheduled for Forgetful Browsing cleanup, and were therefore
+             * intentionally not restored.
+             */
+            private int countTabsSkippedForCleanup(List<SavedTabGroupTab> savedTabs, int localTabCount) {
+                Profile profile = mTabModel.getProfile();
+                if (profile == null) return 0;
+
+                int count = 0;
+                for (int i = localTabCount; i < savedTabs.size(); i++) {
+                    GURL url = savedTabs.get(i).url;
+                    if (url != null
+                        && EphemeralStorageAndroidUtils.isScheduledForCleanup(profile, url.getSpec())) {
+                        count++;
+                    }
+                }
+                return count;
+            }
+
