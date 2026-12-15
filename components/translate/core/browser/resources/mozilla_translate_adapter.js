@@ -63,6 +63,22 @@ const remoteWorkarounds = {
 // that translate_script.cc defines.
 let apiKey = ''
 
+// Elements the on-device backend keeps untranslated, as TranslationsDocument's
+// contentExcludedNodeSelector. Set per page. The remote backend gets them as
+// is: it drops translate="no" elements, and empty ones lose their place.
+let excludedSelector = ''
+
+function excludedSelectorFor(sourceLanguage) {
+  return [
+    `[lang]:not([lang|="${sourceLanguage}"])`,
+    '[translate=no]',
+    '.notranslate',
+    '[contenteditable="true"]',
+    '[contenteditable=""]',
+    ...CONTENT_EXCLUDED_TAGS,
+  ].join(',')
+}
+
 function toRemote({ sourceText, isHTML }) {
   if (!isHTML) {
     return sourceText.replace(/[&<>]/g, (c) => kHtmlEscapes[c])
@@ -151,9 +167,6 @@ const localBackend = {
   size: () => 0,
   // The Translator for the page's language pair.
   translator: null,
-  // Elements to keep untranslated, as TranslationsDocument's
-  // contentExcludedNodeSelector.
-  excludedSelector: '',
 
   translate(batch) {
     return Promise.all(batch.map((request) => this.translateOne(request)))
@@ -186,7 +199,7 @@ const localBackend = {
           const n = elements.push(child) - 1
           // Content the Mozilla script does not translate (e.g. <style>)
           // stays as is.
-          if (child.matches(this.excludedSelector)) {
+          if (child.matches(excludedSelector)) {
             return `<${n}/>`
           }
           if (child.hasChildNodes()) {
@@ -207,7 +220,7 @@ const localBackend = {
       if (!element) {
         open.at(-1).node.append(text)
       } else if (!closing) {
-        const clone = element.cloneNode(element.matches(this.excludedSelector))
+        const clone = element.cloneNode(element.matches(excludedSelector))
         open.at(-1).node.append(clone)
         if (!empty) {
           open.push({ node: clone, n })
@@ -231,14 +244,6 @@ async function pickBackend(sourceLanguage, targetLanguage) {
         setTimeout(() => reject(new Error('Timeout')), kLocalBackendTimeoutMs),
       ),
     ])
-    localBackend.excludedSelector = [
-      `[lang]:not([lang|="${sourceLanguage}"])`,
-      '[translate=no]',
-      '.notranslate',
-      '[contenteditable="true"]',
-      '[contenteditable=""]',
-      ...CONTENT_EXCLUDED_TAGS,
-    ].join(',')
     return localBackend
   } catch (error) {
     // translate_script.cc sets kOnDeviceTranslationOnly.
@@ -402,6 +407,7 @@ function TranslateService(options) {
         }
       }
       setTimeout(finish, kFinishFallbackMs)
+      excludedSelector = excludedSelectorFor(sourceLang)
       const newPort = () => createPort(sourceLang, targetLang, finish)
       // The Mozilla script reads the throttle when it starts, so pick first.
       pickBackend(sourceLang, targetLang).then(
