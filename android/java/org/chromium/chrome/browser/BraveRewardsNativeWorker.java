@@ -6,7 +6,6 @@
  */
 package org.chromium.chrome.browser;
 
-import android.app.Activity;
 import android.os.Handler;
 
 import androidx.annotation.Nullable;
@@ -20,11 +19,7 @@ import org.json.JSONException;
 import org.chromium.brave_rewards.mojom.PublisherStatus;
 import org.chromium.chrome.browser.rewards.adaptive_captcha.AdaptiveCaptchaHelper;
 import org.chromium.chrome.browser.tab.Tab;
-import org.chromium.chrome.browser.tab.TabLaunchType;
-import org.chromium.chrome.browser.tabmodel.document.ChromeAsyncTabLauncher;
 import org.chromium.components.embedder_support.util.UrlConstants;
-import org.chromium.content_public.browser.WebContents;
-import org.chromium.ui.base.WindowAndroid;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -74,14 +69,6 @@ public class BraveRewardsNativeWorker {
             }
         }
         return sInstance;
-    }
-
-    @CalledByNative
-    private static void openURL(WebContents webContents, String url) {
-        WindowAndroid window = webContents.getTopLevelNativeWindow();
-        Activity activity = window != null ? window.getActivity().get() : null;
-        new ChromeAsyncTabLauncher(/* incognito= */ false, activity)
-                .launchUrl(url, TabLaunchType.FROM_CHROME_UI);
     }
 
     private BraveRewardsNativeWorker() {
