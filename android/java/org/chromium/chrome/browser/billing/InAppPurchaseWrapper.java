@@ -39,9 +39,9 @@ import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.BraveConstants;
+import org.chromium.chrome.browser.ChromeTabbedActivity;
 import org.chromium.chrome.browser.app.BraveActivity;
 import org.chromium.chrome.browser.brave_leo.BraveLeoPrefUtils;
-import org.chromium.chrome.browser.brave_leo.BraveLeoUtils;
 import org.chromium.chrome.browser.brave_origin.BraveOriginSubscriptionPrefs;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.util.LiveDataUtil;
@@ -670,6 +670,7 @@ public class InAppPurchaseWrapper {
                 BraveVpnUtils.openBraveVpnProfileActivity(activity);
             }
         } else if (isLeoProduct && activity != null) {
+            final BraveActivity finalActivity = activity;
             activity.runOnUiThread(
                     new Runnable() {
                         @Override
@@ -679,7 +680,10 @@ public class InAppPurchaseWrapper {
                             BraveLeoPrefUtils.setChatProductId(
                                     purchase.getProducts().get(0).toString());
                             BraveLeoPrefUtils.setChatPurchaseToken(purchase.getPurchaseToken());
-                            BraveLeoUtils.bringMainActivityOnTop();
+                            Intent intent = new Intent(finalActivity, ChromeTabbedActivity.class);
+                            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                            intent.setAction(Intent.ACTION_VIEW);
+                            finalActivity.startActivity(intent);
                         }
                     });
         } else if (isOriginProduct && activity != null) {
