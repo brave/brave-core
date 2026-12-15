@@ -20,6 +20,13 @@ class ZCashCoreImpl implements ZCashCoreInterface {
   ): Promise<{ result: string | null; error: string | null }> {
     return { result: kMockCallPrefix + input, error: null }
   }
+
+  async holdMockCallForTesting(): Promise<{
+    result: string | null
+    error: string | null
+  }> {
+    return new Promise<never>(() => {})
+  }
 }
 
 const receiver = new ZCashCoreReceiver(new ZCashCoreImpl())
