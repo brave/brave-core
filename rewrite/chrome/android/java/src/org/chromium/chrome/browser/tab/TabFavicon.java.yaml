@@ -22,19 +22,16 @@ substitutions:
   - description: |-
       Add the URL of the page a favicon belongs to
 
-      This is the last committed page's URL while a navigation to another page
-      is pending, and the visible URL otherwise.
+      This is the last committed page's URL, which is the page on screen while
+      a navigation to another page is pending. Tab#getUrl() is already the
+      pending page's URL by then. The two are the same when nothing is pending.
     add_after_line:
       line: 'public class TabFavicon extends TabWebContentsUserData {'
       code: |4
               private GURL getDisplayedPageUrl() {
                   GURL visibleUrl = mTab.getUrl();
                   WebContents webContents = mTab.getWebContents();
-                  if (webContents == null) return visibleUrl;
-                  org.chromium.content_public.browser.NavigationController controller =
-                          webContents.getNavigationController();
-                  if (controller == null || controller.getPendingEntry() == null) return visibleUrl;
-                  org.chromium.content_public.browser.NavigationEntry committed =
-                          controller.getEntryAtIndex(controller.getLastCommittedEntryIndex());
-                  return committed != null ? committed.getVirtualUrl() : visibleUrl;
+                  if (webContents == null || mTab.getPendingLoadParams() != null) return visibleUrl;
+                  GURL committedUrl = webContents.getLastCommittedUrl();
+                  return committedUrl == null || committedUrl.isEmpty() ? visibleUrl : committedUrl;
               }

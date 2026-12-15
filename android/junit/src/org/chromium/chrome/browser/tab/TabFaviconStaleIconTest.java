@@ -36,8 +36,6 @@ import org.chromium.base.Promise;
 import org.chromium.base.UserDataHost;
 import org.chromium.base.test.BaseRobolectricTestRunner;
 import org.chromium.chrome.browser.ui.favicon.FaviconHelper;
-import org.chromium.content_public.browser.NavigationController;
-import org.chromium.content_public.browser.NavigationEntry;
 import org.chromium.content_public.browser.RenderFrameHost;
 import org.chromium.content_public.browser.WebContents;
 import org.chromium.url.GURL;
@@ -64,9 +62,6 @@ public class TabFaviconStaleIconTest {
     @Mock private Resources mResources;
     @Mock private WebContents mWebContents;
     @Mock private RenderFrameHost mMainFrame;
-    @Mock private NavigationController mNavigationController;
-    @Mock private NavigationEntry mCommittedEntry;
-    @Mock private NavigationEntry mPendingEntry;
     @Mock private FaviconHelper mFaviconHelper;
 
     private TabFavicon mTabFavicon;
@@ -86,9 +81,6 @@ public class TabFaviconStaleIconTest {
         doReturn(null).when(mTab).getPendingLoadParams();
         doReturn(new ObserverList<>()).when(mTab).getTabObservers();
         doReturn(mMainFrame).when(mWebContents).getMainFrame();
-        doReturn(mNavigationController).when(mWebContents).getNavigationController();
-        doReturn(0).when(mNavigationController).getLastCommittedEntryIndex();
-        doReturn(mCommittedEntry).when(mNavigationController).getEntryAtIndex(0);
 
         mTabFavicon = TabFavicon.from(mTab);
     }
@@ -117,11 +109,7 @@ public class TabFaviconStaleIconTest {
     /** The committed document is {@code committed}; the tab's visible URL is {@code visible}. */
     private void setUrls(GURL committed, GURL visible) {
         doReturn(committed).when(mMainFrame).getLastCommittedURL();
-        doReturn(committed).when(mCommittedEntry).getVirtualUrl();
-        // A browser-initiated navigation has a pending entry, and the visible URL is its URL.
-        doReturn(committed.equals(visible) ? null : mPendingEntry)
-                .when(mNavigationController)
-                .getPendingEntry();
+        doReturn(committed).when(mWebContents).getLastCommittedUrl();
         doReturn(visible).when(mTab).getUrl();
     }
 
