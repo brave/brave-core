@@ -901,6 +901,31 @@ TEST_F(BraveAdsOrderExtractorRenderViewTest,
 }
 
 TEST_F(BraveAdsOrderExtractorRenderViewTest,
+       DoesNotOverrideVisibleValueWithMixedCaseAriaHiddenDuplicate) {
+  // Arrange
+  LoadHTML(R"HTML(
+    <div>
+      <span>Total</span>
+      <span>$29.85</span>
+      <span aria-hidden="TRUE">$999.99</span>
+    </div>)HTML");
+
+  mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
+  mojom_order_patterns->value_keyword_regexes = {"(?i)^Total$"};
+  mojom_order_patterns->value_currency_regexes = {
+      {"USD", R"RE2(\$\d+\.\d{2})RE2"}};
+
+  // Act
+  const mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+      ExtractOrder(std::move(mojom_order_patterns));
+  ASSERT_TRUE(mojom_extracted_order);
+
+  // Assert
+  ASSERT_TRUE(mojom_extracted_order->value);
+  EXPECT_EQ("29.85", *mojom_extracted_order->value);
+}
+
+TEST_F(BraveAdsOrderExtractorRenderViewTest,
        DoesNotOverrideVisibleValueWithAriaHiddenDuplicate) {
   // Arrange
   LoadHTML(R"HTML(
