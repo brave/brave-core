@@ -143,8 +143,8 @@ bool WalletPanelOcclusionDetector::ComputeOccluded() const {
   // every window is treated as more recent.
   bool activated_after_panel_window = true;
   GlobalBrowserCollection::GetInstance()->ForEach(
-      [this, &occluded, &activated_after_panel_window](
-          BrowserWindowInterface* browser) {
+      [this, &occluded,
+       &activated_after_panel_window](BrowserWindowInterface* browser) {
         const views::Widget* widget = GetBrowserWidget(browser);
         if (!widget) {
           return true;
