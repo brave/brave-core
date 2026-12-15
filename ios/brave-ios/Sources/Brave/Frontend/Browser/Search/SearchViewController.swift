@@ -2,6 +2,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import BraveCore
 import CoreData
 import Data
 import DesignSystem
@@ -524,6 +525,8 @@ public class SearchViewController: UIViewController, LoaderListener {
           self?.didSelectEngine(engine)
         case .braveVertical(let vertical):
           self?.didSelectBraveSearchVertical(vertical)
+        case .searchEngine(let searchEngine):
+          self?.didSelectSearchEngine(searchEngine)
         }
       },
       onOpenMore: { [weak self] in
@@ -761,6 +764,22 @@ public class SearchViewController: UIViewController, LoaderListener {
     }
 
     submitQuickSearch(url: url, query: localSearchQuery, p3aOption: .searchEngine(engine))
+  }
+
+  private func didSelectSearchEngine(_ searchEngine: SearchEngine) {
+    let localSearchQuery = dataSource.searchQuery.lowercased()
+    guard
+      let url = dataSource.searchURL(
+        for: searchEngine,
+        query: localSearchQuery,
+        isWidgetSearchAttribution: hasPendingWidgetSearchAttribution
+      )
+    else {
+      assertionFailure()
+      return
+    }
+
+    submitQuickSearch(url: url, query: localSearchQuery, p3aOption: .searchProvider(searchEngine))
   }
 
   private func didSelectBraveSearchVertical(_ vertical: BraveSearchVertical) {
@@ -1098,6 +1117,10 @@ extension SearchViewController: SearchSuggestionDataSourceDelegate {
   func searchSuggestionDataSourceReloaded() {
     collectionView.reloadData()
   }
+
+  func searchSuggestionDataSourceEnginesChanged() {
+    reloadSearchEngines()
+  }
 }
 
 // MARK: - KeyboardHelperDelegate
@@ -1180,6 +1203,7 @@ private enum QuickSearchP3AAnswer: Int, CaseIterable {
 private enum P3AQuickSearchOption {
   case leo
   case searchEngine(OpenSearchEngine)
+  case searchProvider(SearchEngine)
   case braveVertical
 }
 
@@ -1227,6 +1251,22 @@ extension SearchViewController {
         answer = .youtube
       } else {
         answer = .other
+      }
+    case .searchProvider(let searchEngine):
+      if searchEngine.id == dataSource.defaultSearchProvider?.id {
+        answer = .defaultEngine
+      } else {
+        switch searchEngine.prepopulateID {
+        case .google: answer = .google
+        case .bing: answer = .bing
+        case .ecosia: answer = .ecosia
+        case .duckDuckGo: answer = .duckduckgo
+        case .qwant: answer = .qwant
+        case .startpage: answer = .startpage
+        case .brave: answer = .brave
+        case .youtube: answer = .youtube
+        default: answer = .other
+        }
       }
     }
     var storages = Dictionary(

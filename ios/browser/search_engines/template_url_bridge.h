@@ -20,6 +20,13 @@ NS_ASSUME_NONNULL_BEGIN
 typedef NSInteger BravePrepopulatedEngineID NS_TYPED_EXTENSIBLE_ENUM;
 
 OBJC_EXPORT const BravePrepopulatedEngineID BravePrepopulatedEngineIDBrave;
+OBJC_EXPORT const BravePrepopulatedEngineID BravePrepopulatedEngineIDGoogle;
+OBJC_EXPORT const BravePrepopulatedEngineID BravePrepopulatedEngineIDBing;
+OBJC_EXPORT const BravePrepopulatedEngineID BravePrepopulatedEngineIDDuckDuckGo;
+OBJC_EXPORT const BravePrepopulatedEngineID BravePrepopulatedEngineIDEcosia;
+OBJC_EXPORT const BravePrepopulatedEngineID BravePrepopulatedEngineIDQwant;
+OBJC_EXPORT const BravePrepopulatedEngineID BravePrepopulatedEngineIDStartpage;
+OBJC_EXPORT const BravePrepopulatedEngineID BravePrepopulatedEngineIDYoutube;
 
 /// A `TemplateURL` represents a single "search engine".
 ///

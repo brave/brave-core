@@ -23,6 +23,28 @@ struct SearchEngine: Identifiable, Hashable {
   /// The search results page URL for an empty query, used to fetch the engine's favicon
   var faviconPageURL: URL?
   var isPrepopulated: Bool
+  /// `TemplateURL.prepopulateID`
+  var prepopulateID: BravePrepopulatedEngineID
+
+  init(templateURL: TemplateURL, searchTermsData: SearchTermsData) {
+    self.id = templateURL.syncGUID
+    self.shortName = templateURL.shortName
+    self.url = templateURL.url
+    self.faviconPageURL = templateURL.urlRef.replaceSearchTerms(
+      .init(searchTerms: ""),
+      searchTermsData: searchTermsData
+    )
+    self.isPrepopulated = templateURL.isPrepopulated
+    self.prepopulateID = templateURL.prepopulateID
+  }
+}
+
+extension TemplateURLService {
+  /// Snapshots the service's current engines for display.
+  var searchEngines: [SearchEngine] {
+    let searchTermsData = self.searchTermsData
+    return templateURLs.map { SearchEngine(templateURL: $0, searchTermsData: searchTermsData) }
+  }
 }
 
 @MainActor
@@ -136,19 +158,7 @@ class SearchSettingsViewModel {
   }
 
   private func update() {
-    let searchTermsData = templateURLService.searchTermsData
-    let engines = templateURLService.templateURLs.map { templateURL in
-      SearchEngine(
-        id: templateURL.syncGUID,
-        shortName: templateURL.shortName,
-        url: templateURL.url,
-        faviconPageURL: templateURL.urlRef.replaceSearchTerms(
-          .init(searchTerms: ""),
-          searchTermsData: searchTermsData
-        ),
-        isPrepopulated: templateURL.isPrepopulated
-      )
-    }
+    let engines = templateURLService.searchEngines
     // Prepopulated engines are listed first in the order provided by the service
     searchEngines =
       engines.filter(\.isPrepopulated)

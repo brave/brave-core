@@ -3,6 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import Favicon
 import Strings
 import SwiftUI
 
@@ -22,12 +23,12 @@ struct QuickSearchView: View {
 
   @ViewBuilder
   private func quickSearchButton(_ item: QuickSearchItem) -> some View {
-    switch item.id {
+    switch item.source {
     case .aiChat:
       Button {
         onSelection(item)
       } label: {
-        item.icon
+        Image(braveSystemName: "leo.product.brave-leo")
           .font(.system(size: 20))
           .foregroundStyle(.white)
           .frame(width: 28.0, height: 28.0)
@@ -39,11 +40,11 @@ struct QuickSearchView: View {
           .contentShape(.rect)
       }
       .accessibilityLabel(item.accessibilityTitle)
-    case .braveVertical:
+    case .braveVertical(let vertical):
       Button {
         onSelection(item)
       } label: {
-        item.icon
+        vertical.icon
           .font(.system(size: 20))
           .foregroundStyle(LinearGradient(braveSystemName: .hero))
           .padding(4)
@@ -57,17 +58,36 @@ struct QuickSearchView: View {
       }
       .accessibilityLabel(item.accessibilityTitle)
       .buttonStyle(.plain)
-    case .engine, .customEngine:
+    case .engine(let openSearchEngine):
       Button {
         onSelection(item)
       } label: {
-        item.icon
+        Image(uiImage: openSearchEngine.image)
           .resizable()
           .scaledToFit()
           .frame(width: 28.0, height: 28.0)
-          .clipShape(.rect(cornerRadius: 8))
+          .clipShape(.rect(cornerRadius: 8, style: .continuous))
           .padding(8)
           .contentShape(.rect)
+      }
+      .accessibilityLabel(item.accessibilityTitle)
+    case .searchEngine(let searchEngine):
+      Button {
+        onSelection(item)
+      } label: {
+        Group {
+          if let faviconPageURL = searchEngine.faviconPageURL {
+            FaviconImage(url: faviconPageURL, isPrivateBrowsing: false)
+          } else {
+            Image(uiImage: Favicon.defaultImage)
+              .resizable()
+              .aspectRatio(contentMode: .fit)
+          }
+        }
+        .frame(width: 28.0, height: 28.0)
+        .clipShape(.rect(cornerRadius: 8, style: .continuous))
+        .padding(8)
+        .contentShape(.rect)
       }
       .accessibilityLabel(item.accessibilityTitle)
     }

@@ -3,6 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import BraveCore
 import Shared
 import Strings
 import SwiftUI
@@ -12,12 +13,14 @@ enum QuickSearchItemID: Hashable {
   case customEngine(String)
   case aiChat
   case braveVertical(String)
+  case searchEngine(String)
 
   private enum Prefix {
     static let engine = "engine:"
     static let customEngine = "custom:"
     static let braveVertical = "vertical:"
     static let aiChat = "ai-chat"
+    static let searchEngine = "searchEngine:"
   }
 
   var rawValue: String {
@@ -26,6 +29,7 @@ enum QuickSearchItemID: Hashable {
     case .customEngine(let id): return Prefix.customEngine + id
     case .aiChat: return Prefix.aiChat
     case .braveVertical(let id): return Prefix.braveVertical + id
+    case .searchEngine(let id): return Prefix.searchEngine + id
     }
   }
 
@@ -39,14 +43,13 @@ enum QuickSearchItemID: Hashable {
       self = .customEngine(engine.searchTemplate)
     }
   }
+
+  init(searchEngine: SearchEngine) {
+    self = .searchEngine(searchEngine.id)
+  }
 }
 
 extension QuickSearchItemID {
-  /// The bundled Brave Search engine, which the Brave Search verticals are introduced behind.
-  static let braveSearchEngine = QuickSearchItemID.engine(
-    InitialSearchEngines.SearchEngineID.braveSearch.rawValue.lowercased()
-  )
-
   var isBraveVertical: Bool {
     if case .braveVertical = self {
       return true
@@ -69,6 +72,8 @@ extension QuickSearchItemID {
       self = .customEngine(id)
     } else if let id = value(after: Prefix.braveVertical) {
       self = .braveVertical(id)
+    } else if let id = value(after: Prefix.searchEngine) {
+      self = .searchEngine(id)
     } else {
       return nil
     }
@@ -142,6 +147,7 @@ struct QuickSearchItem: Identifiable {
     case engine(OpenSearchEngine)
     case aiChat
     case braveVertical(BraveSearchVertical)
+    case searchEngine(SearchEngine)
   }
 
   let source: Source
@@ -154,6 +160,22 @@ struct QuickSearchItem: Identifiable {
       return .aiChat
     case .braveVertical(let vertical):
       return .braveVertical(vertical.id)
+    case .searchEngine(let searchEngine):
+      return QuickSearchItemID(searchEngine: searchEngine)
+    }
+  }
+
+  /// Whether this is the bundled Brave Search engine, which the verticals are introduced behind.
+  var isBraveSearch: Bool {
+    switch source {
+    case .engine(let openSearchEngine):
+      return openSearchEngine.engineID?.caseInsensitiveCompare(
+        InitialSearchEngines.SearchEngineID.braveSearch.rawValue
+      ) == .orderedSame
+    case .searchEngine(let searchEngine):
+      return searchEngine.prepopulateID == .brave
+    case .aiChat, .braveVertical:
+      return false
     }
   }
 
@@ -174,6 +196,11 @@ struct QuickSearchItem: Identifiable {
         format: Strings.searchEngineFormatText,
         vertical.displayName
       )
+    case .searchEngine(let searchEngine):
+      return String(
+        format: Strings.searchEngineFormatText,
+        searchEngine.shortName
+      )
     }
   }
 
@@ -185,6 +212,8 @@ struct QuickSearchItem: Identifiable {
       return Strings.quickSearchAskLeoAccessibility
     case .braveVertical(let vertical):
       return vertical.displayName
+    case .searchEngine(let searchEngine):
+      return searchEngine.shortName
     }
   }
 
@@ -196,17 +225,8 @@ struct QuickSearchItem: Identifiable {
       return ""
     case .braveVertical(let vertical):
       return searchTemplateHost(for: vertical.searchTemplate)
-    }
-  }
-
-  var icon: Image {
-    switch source {
-    case .engine(let openSearchEngine):
-      return Image(uiImage: openSearchEngine.image)
-    case .aiChat:
-      return Image(braveSystemName: "leo.product.brave-leo")
-    case .braveVertical(let vertical):
-      return vertical.icon
+    case .searchEngine(let searchEngine):
+      return searchTemplateHost(for: searchEngine.url)
     }
   }
 

@@ -388,6 +388,7 @@ extension SearchSettingsViewController {
       let controller = UIHostingController(
         rootView: QuickSearchEditView(
           profile: profile,
+          templateURLService: nil,
           onUpdate: { [weak self] in
             self?.tableView.reloadData()
           }

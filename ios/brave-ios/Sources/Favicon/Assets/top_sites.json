@@ -299,6 +299,13 @@
     "domain": "dailybeast.com"
   },
   {
+    "title": "daum",
+    "url": "https://www.daum.net/",
+    "image_url": "daum-net.png",
+    "background_color": "#ffffff",
+    "domain": "daum.net"
+  },
+  {
     "title": "delta",
     "url": "https://www.delta.com/",
     "image_url": "delta-com.png",
@@ -348,6 +355,13 @@
     "domain": "drudgereport.com"
   },
   {
+    "title": "duckduckgo",
+    "url": ["https://duckduckgo.com/"],
+    "image_url": "duckduckgo-com.png",
+    "background_color": "#FFF",
+    "domain": "duckduckgo.com"
+  },
+  {
     "title": "ebates",
     "url": "https://www.ebates.com/",
     "image_url": "ebates-com.png",
@@ -360,6 +374,13 @@
     "image_url": "ebay-com.png",
     "background_color": "#ededed",
     "domain": "ebay.com"
+  },
+  {
+    "title": "ecosia",
+    "url": "https://www.ecosia.org",
+    "image_url": "ecosia-org.png",
+    "background_color": "#FFF",
+    "domain": "ecosia.org"
   },
   {
     "title": "espn.go",
@@ -986,6 +1007,13 @@
     "domain": "qq.com"
   },
   {
+    "title": "qwant",
+    "url": "https://www.qwant.com",
+    "image_url": "qwant-com.png",
+    "background_color": "#FFF",
+    "domain": "qwant.com"
+  },
+  {
     "title": "realtor",
     "url": "https://www.realtor.com/",
     "image_url": "realtor-com.png",
@@ -1082,6 +1110,13 @@
     "image_url": "staples-com.png",
     "background_color": "#F3F1F3",
     "domain": "staples.com"
+  },
+  {
+    "title": "startpage",
+    "url": "https://www.startpage.com",
+    "image_url": "startpage-com.png",
+    "background_color": "#F3F1F3",
+    "domain": "startpage.com"
   },
   {
     "title": "strava",
@@ -1376,6 +1411,13 @@
     "image_url": "yahoo-jp.png",	
     "background_color": "#ffffff",	
     "domain": "yahoo.co.jp"	
+  },
+  {
+    "title": "yandex",
+    "url": "https://yandex.com/",
+    "image_url": "yandex-com.png",
+    "background_color": "#ffffff",
+    "domain": "yandex.com"
   },
   {
     "title": "yelp",

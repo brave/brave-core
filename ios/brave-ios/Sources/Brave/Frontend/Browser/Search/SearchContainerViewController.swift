@@ -53,6 +53,7 @@ class SearchContainerViewController: UIViewController {
     tileSource: TopSitesTileSource,
     privateBrowsingManager: PrivateBrowsingManager,
     speechRecognizer: SpeechRecognizer,
+    templateURLService: (any TemplateURLService)?,
     isAIChatAvailable: Bool,
     isPlaylistAvailable: Bool,
     searchDelegate: SearchViewControllerDelegate,
@@ -67,7 +68,8 @@ class SearchContainerViewController: UIViewController {
         isPrivate: privateBrowsingManager.isPrivateBrowsing,
         isAIChatAvailable: isAIChatAvailable,
         isPlaylistAvailable: isPlaylistAvailable,
-        searchEngines: searchEngines
+        searchEngines: searchEngines,
+        templateURLService: templateURLService
       ),
       browserColors: privateBrowsingManager.browserColors
     )
@@ -224,10 +226,14 @@ class SearchContainerViewController: UIViewController {
   }
 
   /// The delegate for the quick-search-engines settings screen.
-  func presentQuickSearchEnginesViewController(profile: LegacyBrowserProfile) {
+  func presentQuickSearchEnginesViewController(
+    profile: LegacyBrowserProfile,
+    templateURLService: (any TemplateURLService)?
+  ) {
     let controller = UIHostingController(
       rootView: QuickSearchEditView(
         profile: profile,
+        templateURLService: templateURLService,
         onUpdate: { [weak self] in
           self?.searchController.reloadSearchEngines()
         },

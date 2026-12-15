@@ -9,7 +9,7 @@ import Web
 
 extension BrowserViewController {
   /// The `TemplateURLService` used for search when `kUseChromiumSearchEngines` is enabled
-  private var searchTemplateURLService: (any TemplateURLService)? {
+  var searchTemplateURLService: (any TemplateURLService)? {
     guard let templateURLService = TemplateURLServiceFactory.get(profile: profileController.profile)
     else {
       return nil

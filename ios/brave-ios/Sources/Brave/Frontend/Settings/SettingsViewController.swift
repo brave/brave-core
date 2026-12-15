@@ -552,7 +552,12 @@ class SettingsViewController: TableViewController {
                   viewModel: .init(templateURLService: templateURLService),
                   openQuickSearchEngines: { [unowned self] in
                     self.navigationController?.pushViewController(
-                      UIHostingController(rootView: QuickSearchEditView(profile: profile)),
+                      UIHostingController(
+                        rootView: QuickSearchEditView(
+                          profile: profile,
+                          templateURLService: templateURLService
+                        )
+                      ),
                       animated: true
                     )
                   }
