@@ -193,6 +193,7 @@ export const Swap = () => {
           tokenColor={tokenColor}
           fullWidth={true}
           justifyContent='space-between'
+          isSidePanel={isSidePanel}
         >
           <ToSectionWrapper fullWidth={true}>
             <ToAsset
