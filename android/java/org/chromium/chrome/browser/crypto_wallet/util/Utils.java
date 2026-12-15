@@ -32,7 +32,6 @@ import android.widget.TextView;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.StringRes;
 import androidx.annotation.VisibleForTesting;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.hardware.fingerprint.FingerprintManagerCompat;
 
@@ -908,7 +907,7 @@ public class Utils {
     }
 
     public static void openAddress(
-            String toAppend, AppCompatActivity activity, int coinType, NetworkInfo networkInfo) {
+            String toAppend, Activity activity, int coinType, NetworkInfo networkInfo) {
         String blockExplorerUrl = Arrays.toString(networkInfo.blockExplorerUrls);
         if (blockExplorerUrl.length() > 2) {
             blockExplorerUrl = blockExplorerUrl.substring(1, blockExplorerUrl.length() - 1);
