@@ -5,6 +5,7 @@
 
 #include "brave/browser/browsing_data/brave_clear_browsing_data.h"
 
+#include <memory>
 #include <optional>
 #include <tuple>
 
@@ -41,10 +42,27 @@
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_navigation_observer.h"
+#include "ui/base/clipboard/clipboard.h"
+#include "ui/base/clipboard/test/test_clipboard.h"
 #include "url/url_constants.h"
 
 using content::BraveClearBrowsingData;
 using content::WebContents;
+
+namespace {
+
+class ShutdownTrackingClipboard : public ui::TestClipboard {
+ public:
+  explicit ShutdownTrackingClipboard(bool* pre_shutdown_called)
+      : pre_shutdown_called_(pre_shutdown_called) {}
+
+  void OnPreShutdown() override { *pre_shutdown_called_ = true; }
+
+ private:
+  raw_ptr<bool> pre_shutdown_called_;
+};
+
+}  // namespace
 
 class BraveClearDataOnExitTest
     : public InProcessBrowserTest,
@@ -56,6 +74,10 @@ class BraveClearDataOnExitTest
 
   void SetUpOnMainThread() override {
     BraveClearBrowsingData::SetOnExitTestingCallback(this);
+    ui::Clipboard::DestroyClipboardForCurrentThread();
+    ui::Clipboard::SetClipboardForCurrentThread(
+        std::make_unique<ShutdownTrackingClipboard>(
+            &clipboard_pre_shutdown_called_));
   }
 
   void TearDownOnMainThread() override {
@@ -141,6 +163,10 @@ class BraveClearDataOnExitTest
                                    uint64_t origin_mask) override {
     remove_data_call_count_++;
 
+    // Clear-on-exit runs a nested run loop, which must not outlive the
+    // clipboard's platform backing.
+    EXPECT_FALSE(clipboard_pre_shutdown_called_);
+
     if (expected_remove_mask_) {
       EXPECT_EQ(expected_remove_mask_, remove_mask);
     }
@@ -152,6 +178,7 @@ class BraveClearDataOnExitTest
  protected:
   unsigned int browsers_count_ = 1u;
   int remove_data_call_count_ = 0;
+  bool clipboard_pre_shutdown_called_ = false;
   int expected_remove_data_call_count_ = 0;
   std::optional<uint64_t> expected_remove_mask_;
   std::optional<uint64_t> expected_origin_mask_;

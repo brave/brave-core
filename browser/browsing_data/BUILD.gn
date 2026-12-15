@@ -124,6 +124,8 @@ source_set("browser_tests") {
       "//content/public/browser",
       "//content/public/common",
       "//content/test:test_support",
+      "//ui/base/clipboard",
+      "//ui/base/clipboard:clipboard_test_support",
     ]
   }
 }
