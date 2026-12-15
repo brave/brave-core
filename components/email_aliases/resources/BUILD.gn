@@ -11,20 +11,10 @@ assert(enable_email_aliases)
 transpile_web_ui("email_aliases_ui") {
   generate_grdp = true
 
-  entry_points = [
-    [
-      "email_aliases",
-      rebase_path("email_aliases.tsx"),
-    ],
-    [
-      "email_aliases_panel",
-      rebase_path("email_aliases_panel.tsx"),
-    ],
-    [
-      "email_aliases_promo",
-      rebase_path("email_aliases_promo.tsx"),
-    ],
-  ]
+  entry_points = [ [
+        "email_aliases",
+        rebase_path("email_aliases.tsx"),
+      ] ]
 
   if (is_android) {
     entry_points += [ [
@@ -45,4 +35,37 @@ transpile_web_ui("email_aliases_ui") {
     "//brave/components/email_aliases:mojom_ts__generator",
     "//brave/components/resources:strings",
   ]
+}
+
+transpile_web_ui("email_aliases_popups") {
+  entry_points = [
+    [
+      "email_aliases_panel",
+      rebase_path("email_aliases_panel.tsx"),
+    ],
+    [
+      "email_aliases_promo",
+      rebase_path("email_aliases_promo.tsx"),
+    ],
+  ]
+
+  imports_from = [
+    "//brave/browser/resources/settings/email_aliases_page/",
+    "//brave/components/email_aliases/resources/",
+  ]
+
+  resource_name = "email_aliases_popups"
+
+  deps = [
+    "//brave/components/brave_account/mojom:mojom_ts__generator",
+    "//brave/components/email_aliases:mojom_ts__generator",
+    "//brave/components/resources:strings",
+  ]
+}
+
+pack_web_resources("email_aliases_popups_generated_resources") {
+  resource_name = "email_aliases_popups"
+  output_dir = "$root_gen_dir/brave/components/email_aliases/resources"
+
+  deps = [ ":email_aliases_popups" ]
 }

@@ -7,6 +7,7 @@ import("//brave/components/ai_chat/core/common/buildflags/buildflags.gni")
 import("//brave/components/brave_education/buildflags.gni")
 import("//brave/components/brave_origin/buildflags/buildflags.gni")
 import("//brave/components/brave_rewards/core/buildflags/buildflags.gni")
+import("//brave/components/email_aliases/buildflags/buildflags.gni")
 import("//brave/components/psst/buildflags/buildflags.gni")
 import("//brave/components/tor/buildflags/buildflags.gni")
 import("//build/config/locales.gni")
@@ -135,6 +136,11 @@ template("brave_extra_paks") {
     if (enable_psst) {
       sources += [ "$root_gen_dir/brave/components/psst/resources/brave_psst_resources.pak" ]
       deps += [ "//brave/components/psst/resources" ]
+    }
+
+    if (enable_email_aliases) {
+      sources += [ "$root_gen_dir/brave/components/email_aliases/resources/email_aliases_popups_generated.pak" ]
+      deps += [ "//brave/components/email_aliases/resources:email_aliases_popups_generated_resources" ]
     }
 
     if (enable_extensions) {
