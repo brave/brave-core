@@ -11,6 +11,7 @@
 #include <string_view>
 #include <utility>
 
+#include "base/functional/bind.h"
 #include "base/functional/callback.h"
 #include "base/memory/raw_ptr.h"
 #include "base/test/task_environment.h"
@@ -23,23 +24,23 @@ namespace brave_wallet {
 
 namespace {
 
-// Echoes MockCall input back, or holds the reply (to test replies lost with
-// the host).
+// Echoes MockCall input back, or holds HoldMockCallForTesting's reply (to test
+// replies lost with the host).
 class FakeZCashCore : public mojom::ZCashCore {
  public:
   void MockCall(const std::string& input, MockCallCallback callback) override {
     received_input = input;
-    if (hold_reply) {
-      held_reply = std::move(callback);
-      std::move(on_held).Run();
-      return;
-    }
     std::move(callback).Run("echo:" + input, std::nullopt);
   }
 
-  bool hold_reply = false;
+  void HoldMockCallForTesting(
+      HoldMockCallForTestingCallback callback) override {
+    held_reply = std::move(callback);
+    std::move(on_held).Run();
+  }
+
   std::string received_input;
-  MockCallCallback held_reply;
+  HoldMockCallForTestingCallback held_reply;
   base::OnceClosure on_held;
 };
 
@@ -105,35 +106,32 @@ class ZCashCoreClientTest : public testing::Test {
 };
 
 TEST_F(ZCashCoreClientTest, QueuesUntilBound) {
-  EXPECT_EQ(launcher_->launches, 0);
-
-  MockCallFuture result;
-  Call(result, "hello");
+  MockCallFuture first;
+  MockCallFuture second;
+  Call(first, "first");
+  Call(second, "second");
   EXPECT_EQ(launcher_->launches, 1);
-  EXPECT_FALSE(result.IsReady());
-
-  launcher_->Bind();
-  EXPECT_EQ(result.Get<0>(), "echo:hello");
-  EXPECT_EQ(result.Get<1>(), std::nullopt);
-  EXPECT_EQ(launcher_->core.received_input, "hello");
   EXPECT_FALSE(client_->IsBoundForTesting());
+  EXPECT_FALSE(first.IsReady());
+  EXPECT_FALSE(second.IsReady());
 
-  // Idle after the reply: the next call relaunches.
-  MockCallFuture result2;
-  Call(result2);
-  EXPECT_EQ(launcher_->launches, 2);
   launcher_->Bind();
-  EXPECT_EQ(result2.Get<0>(), "echo:ping");
+  EXPECT_EQ(first.Get<0>(), "echo:first");
+  EXPECT_EQ(first.Get<1>(), std::nullopt);
+  EXPECT_EQ(second.Get<0>(), "echo:second");
+  EXPECT_EQ(second.Get<1>(), std::nullopt);
+  EXPECT_EQ(launcher_->core.received_input, "second");
+  EXPECT_FALSE(client_->IsBoundForTesting());
 }
 
 TEST_F(ZCashCoreClientTest, LostHostRepliesWithErrorAndRelaunches) {
   base::test::TestFuture<void> held;
-  launcher_->core.hold_reply = true;
   launcher_->core.on_held = held.GetCallback();
   MockCallFuture result;
-  Call(result);
+  client_->HoldMockCallForTesting(result.GetCallback());
   launcher_->Bind();
   ASSERT_TRUE(held.Wait());
+  EXPECT_TRUE(client_->IsBoundForTesting());
 
   // Close the pipe first: mojo forbids dropping a responder on a live pipe.
   launcher_->Crash();
@@ -143,7 +141,6 @@ TEST_F(ZCashCoreClientTest, LostHostRepliesWithErrorAndRelaunches) {
   EXPECT_FALSE(client_->IsBoundForTesting());
 
   // The next call starts a new host.
-  launcher_->core.hold_reply = false;
   MockCallFuture result2;
   Call(result2);
   EXPECT_EQ(launcher_->launches, 2);
@@ -162,6 +159,24 @@ TEST_F(ZCashCoreClientTest, LaunchTimeoutFailsQueuedCalls) {
   EXPECT_GE(launcher_->shutdowns, 1);
 }
 
+TEST_F(ZCashCoreClientTest, RetryFromLaunchTimeoutCallback) {
+  MockCallFuture first;
+  MockCallFuture retry;
+  auto retry_call =
+      base::BindOnce(&ZCashCoreClient::MockCall, client_->GetWeakPtr(), "retry",
+                     retry.GetCallback());
+  client_->MockCall("first", first.GetCallback().Then(std::move(retry_call)));
+
+  task_environment_.FastForwardBy(ZCashCoreClient::kLaunchTimeout);
+  ASSERT_TRUE(first.IsReady());
+  EXPECT_EQ(first.Get<1>(), ZCashCoreClient::kCoreUnavailableError);
+  ASSERT_EQ(launcher_->launches, 2);
+  ASSERT_TRUE(launcher_->has_pending_launch());
+  launcher_->Bind();
+  EXPECT_EQ(retry.Get<0>(), "echo:retry");
+  EXPECT_EQ(retry.Get<1>(), std::nullopt);
+}
+
 TEST_F(ZCashCoreClientTest, StopsWhenIdle) {
   MockCallFuture result;
   Call(result);
@@ -169,6 +184,12 @@ TEST_F(ZCashCoreClientTest, StopsWhenIdle) {
   ASSERT_TRUE(result.Wait());
   EXPECT_FALSE(client_->IsBoundForTesting());
   EXPECT_GE(launcher_->shutdowns, 1);
+
+  MockCallFuture next;
+  Call(next);
+  EXPECT_EQ(launcher_->launches, 2);
+  launcher_->Bind();
+  EXPECT_EQ(next.Get<0>(), "echo:ping");
 }
 
 TEST_F(ZCashCoreClientTest, DestructionRepliesToQueuedCalls) {

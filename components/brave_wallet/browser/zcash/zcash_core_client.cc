@@ -10,7 +10,6 @@
 #include <string>
 #include <string_view>
 #include <utility>
-#include <vector>
 
 #include "base/check.h"
 #include "base/check_op.h"
@@ -26,12 +25,6 @@ std::optional<std::string> UnavailableError() {
   return std::string(ZCashCoreClient::kCoreUnavailableError);
 }
 
-void RunMockCall(std::string input,
-                 mojom::ZCashCore::MockCallCallback callback,
-                 mojom::ZCashCore* core) {
-  core->MockCall(input, std::move(callback));
-}
-
 }  // namespace
 
 ZCashCoreClient::ZCashCoreClient(std::unique_ptr<ZCashCoreLauncher> launcher)
@@ -41,12 +34,9 @@ ZCashCoreClient::ZCashCoreClient(std::unique_ptr<ZCashCoreLauncher> launcher)
 
 ZCashCoreClient::~ZCashCoreClient() {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  // Queued tasks own wrapped reply callbacks; dropping them replies with an
-  // error. Keep `this` out of those replies.
+  // Dropping pending replies must not call back into the dying client.
   weak_ptr_factory_.InvalidateWeakPtrs();
-  queued_.clear();
-  core_.reset();
-  launcher_->Shutdown();
+  Stop();
 }
 
 template <typename... Args>
@@ -71,87 +61,61 @@ base::OnceCallback<void(Args...)> ZCashCoreClient::TrackCall(
       std::move(tracked), std::forward<Defaults>(defaults)...);
 }
 
-void ZCashCoreClient::Run(Task task) {
+void ZCashCoreClient::EnsureLaunched() {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   if (core_.is_bound()) {
-    std::move(task).Run(core_.get());
     return;
   }
-  queued_.push_back(std::move(task));
-  EnsureLaunched();
-}
 
-void ZCashCoreClient::EnsureLaunched() {
-  if (core_.is_bound() || launching_) {
-    return;
-  }
-  launching_ = true;
-  launch_timer_.Start(FROM_HERE, kLaunchTimeout,
-                      base::BindOnce(&ZCashCoreClient::OnLaunchTimeout,
-                                     weak_ptr_factory_.GetWeakPtr()));
+  // Mojo buffers calls until OnBound joins this pipe to the page's pipe.
+  auto receiver = core_.BindNewPipeAndPassReceiver();
+  core_.set_disconnect_handler(
+      base::BindOnce(&ZCashCoreClient::Stop, weak_ptr_factory_.GetWeakPtr()));
+  launch_timer_.Start(
+      FROM_HERE, kLaunchTimeout,
+      base::BindOnce(&ZCashCoreClient::Stop, weak_ptr_factory_.GetWeakPtr()));
   launcher_->Launch(base::BindOnce(&ZCashCoreClient::OnBound,
-                                   weak_ptr_factory_.GetWeakPtr()));
+                                   weak_ptr_factory_.GetWeakPtr(),
+                                   std::move(receiver)));
 }
 
-void ZCashCoreClient::OnBound(mojo::PendingRemote<mojom::ZCashCore> core) {
+void ZCashCoreClient::OnBound(mojo::PendingReceiver<mojom::ZCashCore> receiver,
+                              mojo::PendingRemote<mojom::ZCashCore> core) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
-  launching_ = false;
-  launch_timer_.Stop();
-  core_.Bind(std::move(core));
-  core_.set_disconnect_handler(base::BindOnce(&ZCashCoreClient::OnDisconnected,
-                                              weak_ptr_factory_.GetWeakPtr()));
-
-  draining_ = true;
-  auto queued = std::move(queued_);
-  for (auto& task : queued) {
-    std::move(task).Run(core_.get());
-  }
-  draining_ = false;
-  MaybeStop();
-}
-
-void ZCashCoreClient::OnLaunchTimeout() {
-  // Fail what is waiting rather than retrying a host that does not come up.
-  Stop();
-  queued_.clear();
-}
-
-void ZCashCoreClient::OnDisconnected() {
-  // In-flight replies are dropped by mojo and answered with errors.
-  core_.reset();
-  launcher_->Shutdown();
-  if (!queued_.empty()) {
-    EnsureLaunched();
+  // Failed fusion closes the receiver and triggers the disconnect handler.
+  if (core && mojo::FusePipes(std::move(receiver), std::move(core))) {
+    launch_timer_.Stop();
   }
 }
 
 void ZCashCoreClient::OnCallDone() {
   DCHECK_GT(pending_calls_, 0u);
   --pending_calls_;
-  MaybeStop();
-}
-
-void ZCashCoreClient::MaybeStop() {
-  if (draining_ || pending_calls_ != 0 || !queued_.empty() ||
-      !core_.is_bound()) {
-    return;
+  if (pending_calls_ == 0 && core_.is_bound()) {
+    Stop();
   }
-  Stop();
 }
 
 void ZCashCoreClient::Stop() {
-  launching_ = false;
   launch_timer_.Stop();
-  core_.reset();
   launcher_->Shutdown();
+  // Reset last: dropped replies can synchronously start a new launch.
+  core_.reset();
 }
 
 void ZCashCoreClient::MockCall(std::string_view input,
                                mojom::ZCashCore::MockCallCallback callback) {
-  Run(base::BindOnce(
-      &RunMockCall, std::string(input),
-      TrackCall(std::move(callback), std::optional<std::string>(),
-                UnavailableError())));
+  EnsureLaunched();
+  core_->MockCall(std::string(input),
+                  TrackCall(std::move(callback), std::optional<std::string>(),
+                            UnavailableError()));
+}
+
+void ZCashCoreClient::HoldMockCallForTesting(
+    mojom::ZCashCore::HoldMockCallForTestingCallback callback) {
+  EnsureLaunched();
+  core_->HoldMockCallForTesting(TrackCall(
+      std::move(callback), std::optional<std::string>(), UnavailableError()));
 }
 
 }  // namespace brave_wallet

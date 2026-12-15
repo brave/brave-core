@@ -302,5 +302,14 @@ source_set("browser_tests") {
       sources += [ "snap_service_browsertest.cc" ]
       deps += [ "//chrome/browser/profiles:profile" ]
     }
+
+    if (enable_zcash_wasm_core) {
+      sources += [ "zcash_core/zcash_core_browsertest.cc" ]
+      deps += [
+        "//brave/browser/brave_wallet/zcash_core",
+        "//brave/browser/ui/webui/brave_wallet/zcash_core",
+        "//chrome/browser/profiles:profile",
+      ]
+    }
   }
 }  # source_set("browser_tests")
