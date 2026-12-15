@@ -28,6 +28,13 @@ source_set("core") {
     "helper_app.h",
   ]
 
+  if (is_win) {
+    sources += [
+      "win/process_access_win.cc",
+      "win/process_access_win.h",
+    ]
+  }
+
   public_deps = [
     "//base",
     "//brave/components/brave_vpn/app/v2/shared",
@@ -168,6 +175,10 @@ source_set("unit_tests") {
     "agent_host_provider_impl_unittest.cc",
     "agent_registry_unittest.cc",
   ]
+
+  if (is_win) {
+    sources += [ "win/process_access_win_unittest.cc" ]
+  }
 
   deps = [
     ":core",
