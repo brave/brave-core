@@ -10,6 +10,7 @@
 #include "brave/browser/misc_metrics/process_misc_metrics.h"
 #include "brave/browser/misc_metrics/uptime_monitor_impl.h"
 #include "brave/components/brave_shields/core/browser/brave_shields_p3a.h"
+#include "brave/components/ofac_regions/ofac_regions_service.h"
 #include "brave/components/p3a/p3a_service.h"
 #include "components/metrics/metrics_pref_names.h"
 #include "components/prefs/pref_service.h"
@@ -61,6 +62,9 @@ BraveBrowserMainExtraParts::BraveBrowserMainExtraParts() = default;
 BraveBrowserMainExtraParts::~BraveBrowserMainExtraParts() = default;
 
 void BraveBrowserMainExtraParts::PreProfileInit() {
+  ofac_regions::OfacRegionsService::GetInstance()->Initialize(
+      g_browser_process->local_state());
+
   // Early initialize referrals
   g_brave_browser_process->brave_referrals_service();
 
@@ -95,6 +99,10 @@ void BraveBrowserMainExtraParts::PreMainMessageLoopRun() {
   brave::BraveWindowTracker::CreateInstance(g_browser_process->local_state());
 #endif  // !BUILDFLAG(IS_ANDROID)
   g_brave_browser_process->process_misc_metrics()->uptime_monitor()->Init();
+}
+
+void BraveBrowserMainExtraParts::PostMainMessageLoopRun() {
+  ofac_regions::OfacRegionsService::GetInstance()->Shutdown();
 }
 
 void BraveBrowserMainExtraParts::PostDestroyThreads() {

@@ -1,0 +1,50 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+static_library("ofac_regions") {
+  sources = [
+    "ofac_regions_component_installer.cc",
+    "ofac_regions_component_installer.h",
+    "ofac_regions_constants.h",
+    "ofac_regions_parser.cc",
+    "ofac_regions_parser.h",
+    "ofac_regions_service.cc",
+    "ofac_regions_service.h",
+    "pref_names.h",
+  ]
+
+  public_deps = [
+    "//base",
+    "//components/component_updater",
+    "//components/update_client",
+  ]
+
+  deps = [
+    "//brave/components/brave_component_updater/browser:public",
+    "//components/prefs",
+  ]
+}
+
+source_set("unit_tests") {
+  testonly = true
+
+  sources = [
+    "ofac_regions_component_installer_unittest.cc",
+    "ofac_regions_parser_unittest.cc",
+    "ofac_regions_service_unittest.cc",
+  ]
+
+  deps = [
+    ":ofac_regions",
+    "//base",
+    "//base/test:test_support",
+    "//brave/components/brave_component_updater/browser:test_support",
+    "//components/component_updater:test_support",
+    "//components/prefs:test_support",
+    "//components/update_client",
+    "//testing/gmock",
+    "//testing/gtest",
+  ]
+}

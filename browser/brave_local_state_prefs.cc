@@ -37,6 +37,7 @@
 #include "brave/components/misc_metrics/quick_search_metrics.h"
 #include "brave/components/ntp_background_images/browser/ntp_background_images_service.h"
 #include "brave/components/ntp_background_images/common/view_counter_pref_registry.h"
+#include "brave/components/ofac_regions/ofac_regions_service.h"
 #include "brave/components/p3a/metric_log_store.h"
 #include "brave/components/p3a/p3a_service.h"
 #include "brave/components/p3a/rotation_scheduler.h"
@@ -193,6 +194,7 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
   ntp_background_images::RegisterLocalStatePrefs(registry);
   RegisterPrefsForBraveReferralsService(registry);
   brave_l10n::RegisterLocalStatePrefsForMigration(registry);
+  ofac_regions::OfacRegionsService::RegisterLocalStatePrefs(registry);
 #if BUILDFLAG(IS_MAC)
   // Turn off super annoying 'Hold to quit'
   registry->SetDefaultPrefValue(prefs::kConfirmToQuitEnabled,

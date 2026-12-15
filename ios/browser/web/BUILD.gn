@@ -24,6 +24,7 @@ source_set("web") {
     "//brave/components/brave_wallet/common/buildflags",
     "//brave/components/constants",
     "//brave/components/global_privacy_control",
+    "//brave/components/ofac_regions",
     "//brave/components/playlist/core/common/buildflags",
     "//brave/components/query_filter/browser",
     "//brave/components/query_filter/common",

@@ -19,6 +19,7 @@ class BraveWebMainParts : public IOSChromeMainParts {
   // web::WebMainParts implementation.
   void PreCreateMainMessageLoop() override;
   void PreMainMessageLoopRun() override;
+  void PostMainMessageLoopRun() override;
 };
 
 #endif  // BRAVE_IOS_BROWSER_WEB_BRAVE_WEB_MAIN_PARTS_H_

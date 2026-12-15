@@ -9,6 +9,7 @@ include_rules = [
   "+brave/components/extension_malware_blocklist/browser",
   "+brave/components/query_filter/browser",
   "+brave/components/local_ai/core",
+  "+brave/components/ofac_regions",
   "+brave/components/psst/buildflags",
   "+brave/components/brave_wallet",
   "+brave/components/p3a",

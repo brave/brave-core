@@ -14,6 +14,7 @@
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/extension_malware_blocklist/browser/extension_malware_blocklist_component_installer.h"
 #include "brave/components/local_ai/buildflags/buildflags.h"
+#include "brave/components/ofac_regions/ofac_regions_component_installer.h"
 #include "brave/components/p3a/component_installer.h"
 #include "brave/components/psst/buildflags/buildflags.h"
 #include "brave/components/query_filter/browser/query_filter_component_installer.h"
@@ -112,6 +113,7 @@ void RegisterBraveComponentsForUpdate() {
       cus, g_browser_process->local_state());
 #endif
   RegisterQueryFilterComponent(cus);
+  ofac_regions::RegisterOfacRegionsComponent(cus);
 }
 
 }  // namespace

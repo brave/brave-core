@@ -22,6 +22,7 @@ class BraveBrowserMainExtraParts : public ChromeBrowserMainExtraParts {
   void PostBrowserStart() override;
   void PreMainMessageLoopRun() override;
   void PreProfileInit() override;
+  void PostMainMessageLoopRun() override;
   void PostDestroyThreads() override;
 };
 

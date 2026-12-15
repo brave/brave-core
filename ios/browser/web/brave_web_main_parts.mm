@@ -14,6 +14,8 @@
 #include "brave/components/brave_component_updater/browser/brave_on_demand_updater.h"
 #include "brave/components/brave_user_agent/browser/brave_user_agent_component_installer.h"
 #include "brave/components/brave_wallet/browser/wallet_data_files_installer.h"
+#include "brave/components/ofac_regions/ofac_regions_component_installer.h"
+#include "brave/components/ofac_regions/ofac_regions_service.h"
 #include "brave/components/playlist/core/browser/playlist_exclusions_component_installer.h"
 #include "brave/components/query_filter/browser/query_filter_component_installer.h"
 #include "brave/ios/browser/application_context/brave_application_context_impl.h"
@@ -34,6 +36,7 @@ void RegisterComponentsForUpdate(
   brave_user_agent::RegisterBraveUserAgentComponent(cus);
   playlist::MaybeRegisterPlaylistExclusionsComponent(cus);
   component_updater::RegisterQueryFilterComponent(cus);
+  ofac_regions::RegisterOfacRegionsComponent(cus);
   RegisterZxcvbnDataComponent(cus);
 }
 }  // namespace
@@ -57,6 +60,9 @@ void BraveWebMainParts::PreCreateMainMessageLoop() {
 void BraveWebMainParts::PreMainMessageLoopRun() {
   IOSChromeMainParts::PreMainMessageLoopRun();
 
+  ofac_regions::OfacRegionsService::GetInstance()->Initialize(
+      application_context_->GetLocalState());
+
   // Setup Component Updater
   component_updater::ComponentUpdateService* cus =
       application_context_->GetComponentUpdateService();
@@ -67,4 +73,9 @@ void BraveWebMainParts::PreMainMessageLoopRun() {
               "disable-component-update"),
           &cus->GetOnDemandUpdater());
   RegisterComponentsForUpdate(cus);
+}
+
+void BraveWebMainParts::PostMainMessageLoopRun() {
+  ofac_regions::OfacRegionsService::GetInstance()->Shutdown();
+  IOSChromeMainParts::PostMainMessageLoopRun();
 }
