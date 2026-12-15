@@ -1,5 +1,5 @@
 diff --git a/net/BUILD.gn b/net/BUILD.gn
-index 67db0dea153d1b0344de2f2b6b1a663f207ea136..1b5ff26f9db7f09eca6ba52d21ea5535b891ce6f 100644
+index 5a36a90a6c4e7d8fd54bd8a344b123a0eb273b6a..c6711d362fa02cae679bdaa3d551995126713c9a 100644
 --- a/net/BUILD.gn
 +++ b/net/BUILD.gn
 @@ -1253,6 +1253,7 @@ component("net") {

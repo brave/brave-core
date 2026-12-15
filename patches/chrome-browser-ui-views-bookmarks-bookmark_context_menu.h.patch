@@ -1,8 +1,34 @@
 diff --git a/chrome/browser/ui/views/bookmarks/bookmark_context_menu.h b/chrome/browser/ui/views/bookmarks/bookmark_context_menu.h
-index 9eccce7d56080d7b59116482e850e906cfd9d44e..fb650b2bd36dc304ec0371ea10746cb14f54de63 100644
+index 81f4913c5541777e0071345b74ecf33b464cb1f4..f80995ce9156b25b089174b7d87641aabfb63b06 100644
 --- a/chrome/browser/ui/views/bookmarks/bookmark_context_menu.h
 +++ b/chrome/browser/ui/views/bookmarks/bookmark_context_menu.h
-@@ -92,7 +92,7 @@ class BookmarkContextMenu : public BookmarkContextMenuControllerDelegate,
+@@ -25,7 +25,7 @@ class BookmarkContextMenuObserver : public base::CheckedObserver {
+  public:
+   // Invoked before the specified items are removed from the bookmark model.
+   virtual void WillRemoveBookmarks(
+-      const BookmarkContextMenuController::Selection& bookmarks) = 0;
++      const BraveBookmarkContextMenuController::Selection& bookmarks) = 0;
+ 
+   // Invoked after the items have been removed from the model.
+   virtual void DidRemoveBookmarks() = 0;
+@@ -46,7 +46,7 @@ class BookmarkContextMenu : public BookmarkContextMenuControllerDelegate,
+                       BrowserWindowInterface* browser,
+                       Profile* profile,
+                       BookmarkLaunchLocation opened_from,
+-                      const BookmarkContextMenuController::Selection& selection,
++                      const BraveBookmarkContextMenuController::Selection& selection,
+                       bool close_on_remove,
+                       bool can_paste);
+ 
+@@ -83,14 +83,14 @@ class BookmarkContextMenu : public BookmarkContextMenuControllerDelegate,
+   void CloseMenu() override;
+   void WillExecuteCommand(
+       int command_id,
+-      const BookmarkContextMenuController::Selection& bookmarks) override;
++      const BraveBookmarkContextMenuController::Selection& bookmarks) override;
+ 
+   void DidExecuteCommand(int command_id) override;
+ 
    void UpdateSubMenuState();
  
   private:

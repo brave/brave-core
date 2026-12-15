@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/renderer/platform/runtime_enabled_features.json5 b/third_party/blink/renderer/platform/runtime_enabled_features.json5
-index 4a254ce2672c819d0f66311540cb6467b745de86..8a656059733140596a009f08c70b59519673d541 100644
+index 1ecb4016cb92ed1f9a25f2783f173940efd6b561..a8ce38f9549acec47530488cbd2ae3b85a731a1c 100644
 --- a/third_party/blink/renderer/platform/runtime_enabled_features.json5
 +++ b/third_party/blink/renderer/platform/runtime_enabled_features.json5
 @@ -185,6 +185,14 @@
@@ -111,7 +111,7 @@ index 4a254ce2672c819d0f66311540cb6467b745de86..8a656059733140596a009f08c70b5951
        depends_on: ["ApproximateGeolocationPermission"],
      },
      {
-@@ -1455,7 +1479,7 @@
+@@ -1460,7 +1484,7 @@
        // objects that live on the compositor thread.
        // [1] https://drafts.csswg.org/css-animations-2/#timeline-triggers
        name: "CompositorTimelineTrigger",
@@ -120,7 +120,7 @@ index 4a254ce2672c819d0f66311540cb6467b745de86..8a656059733140596a009f08c70b5951
      },
      {
        name: "CompressionDictionaryTransport",
-@@ -1533,6 +1557,8 @@
+@@ -1538,6 +1562,8 @@
        // https://github.com/WICG/controlled-frame/blob/main/README.md for more
        // info.
        name: "ControlledFrame",
@@ -129,7 +129,7 @@ index 4a254ce2672c819d0f66311540cb6467b745de86..8a656059733140596a009f08c70b5951
        public: true,
        status: "stable",
      },
-@@ -3008,6 +3034,8 @@
+@@ -3024,6 +3050,8 @@
      },
      {
        name: "ExtensionScriptTagging",
@@ -138,7 +138,7 @@ index 4a254ce2672c819d0f66311540cb6467b745de86..8a656059733140596a009f08c70b5951
        public: true,
        status: "stable",
        base_feature: "ExtensionScriptTagging",
-@@ -3141,7 +3169,9 @@
+@@ -3157,7 +3185,9 @@
      },
      {
        name: "FencedFrames",
@@ -149,7 +149,7 @@ index 4a254ce2672c819d0f66311540cb6467b745de86..8a656059733140596a009f08c70b5951
        // This helps enable and expose the <fencedframe> element, but note that
        // blink::features::kFencedFrames must be enabled as well, as we require
        // the support of the browser process to fully enable the feature.
-@@ -3237,6 +3267,7 @@
+@@ -3253,6 +3283,7 @@
      {
        // In-development features for the File System Access API.
        name: "FileSystemAccessAPIExperimental",
@@ -157,7 +157,7 @@ index 4a254ce2672c819d0f66311540cb6467b745de86..8a656059733140596a009f08c70b5951
        status: "experimental",
      },
      {
-@@ -3251,6 +3282,7 @@
+@@ -3267,6 +3298,7 @@
      {
        // Non-OPFS File System Access API.
        name: "FileSystemAccessLocal",
@@ -165,7 +165,7 @@ index 4a254ce2672c819d0f66311540cb6467b745de86..8a656059733140596a009f08c70b5951
        status: {"default": "stable"},
      },
      {
-@@ -4060,6 +4092,8 @@
+@@ -4082,6 +4114,8 @@
      {
        // https://chromestatus.com/feature/5152834368700416
        name: "InstallElement",
@@ -174,7 +174,7 @@ index 4a254ce2672c819d0f66311540cb6467b745de86..8a656059733140596a009f08c70b5951
        status: {
          "Android": "",
          "iOS": "",
-@@ -4159,7 +4193,8 @@
+@@ -4181,7 +4215,8 @@
          "Android": "stable",
          "default": "",
        },
@@ -184,7 +184,7 @@ index 4a254ce2672c819d0f66311540cb6467b745de86..8a656059733140596a009f08c70b5951
        copied_from_base_feature_if: "overridden",
      },
      {
-@@ -5305,6 +5340,8 @@
+@@ -5353,6 +5388,8 @@
        //
        // It also has some feature params defined throughout the codebase.
        name: "Prerender2",
@@ -193,7 +193,7 @@ index 4a254ce2672c819d0f66311540cb6467b745de86..8a656059733140596a009f08c70b5951
        status: "stable",
      },
      {
-@@ -5379,6 +5416,8 @@
+@@ -5427,6 +5464,8 @@
      },
      {
        name: "ProfilerAPI",
@@ -202,7 +202,7 @@ index 4a254ce2672c819d0f66311540cb6467b745de86..8a656059733140596a009f08c70b5951
        status: "stable",
      },
      {
-@@ -5521,6 +5560,8 @@
+@@ -5569,6 +5608,8 @@
      // but we still keep this flag for future phase tests.
      {
        name: "ReduceUserAgentMinorVersion",
@@ -211,7 +211,7 @@ index 4a254ce2672c819d0f66311540cb6467b745de86..8a656059733140596a009f08c70b5951
        status: "stable",
      },
      {
-@@ -7137,7 +7178,8 @@
+@@ -7219,7 +7260,8 @@
          "ChromeOS": "stable",
          "default": "",
        },
@@ -221,7 +221,7 @@ index 4a254ce2672c819d0f66311540cb6467b745de86..8a656059733140596a009f08c70b5951
        copied_from_base_feature_if: "overridden",
      },
      {
-@@ -7325,6 +7367,8 @@
+@@ -7407,6 +7449,8 @@
      },
      {
        name: "UserMediaElement",
@@ -230,7 +230,7 @@ index 4a254ce2672c819d0f66311540cb6467b745de86..8a656059733140596a009f08c70b5951
        status: "stable",
        public: true,
      },
-@@ -7467,6 +7511,8 @@
+@@ -7549,6 +7593,8 @@
      {
        // https://chromestatus.com/feature/5183481574850560
        name: "WebAppInstallation",
@@ -239,7 +239,7 @@ index 4a254ce2672c819d0f66311540cb6467b745de86..8a656059733140596a009f08c70b5951
        status: {
          "Android": "",
          "iOS": "",
-@@ -8265,5 +8311,10 @@
+@@ -8347,5 +8393,10 @@
        // crbug.com/435623334.
        name: "XSLTSpecialTrial",
      },

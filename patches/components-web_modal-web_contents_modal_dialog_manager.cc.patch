@@ -1,8 +1,8 @@
 diff --git a/components/web_modal/web_contents_modal_dialog_manager.cc b/components/web_modal/web_contents_modal_dialog_manager.cc
-index 94340c80ac8ead843d2070dc816788afd98f9927..8e1fcf307553ebc83db831c53a5d823e4854c177 100644
+index 85c2cb1f315a0bf61a1f59e1f0da75bf6edf7f97..9df0cdb374ef4d0cd1cbb8a2350fcd2a2c068a57 100644
 --- a/components/web_modal/web_contents_modal_dialog_manager.cc
 +++ b/components/web_modal/web_contents_modal_dialog_manager.cc
-@@ -206,6 +206,7 @@ void WebContentsModalDialogManager::OnVisibilityChanged(
+@@ -284,6 +284,7 @@ void WebContentsModalDialogManager::OnVisibilityChanged(
    const content::Visibility previous_web_contents_visibility =
        web_contents_visibility_;
    web_contents_visibility_ = visibility;
