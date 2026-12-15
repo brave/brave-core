@@ -4,7 +4,6 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this
  * file, You can obtain one at https://mozilla.org/MPL/2.0/.
  */
-
 package org.chromium.chrome.browser.vpn.fragments;
 
 import android.os.Bundle;
@@ -18,7 +17,8 @@ import org.chromium.chrome.R;
 import org.chromium.chrome.browser.BraveDialogFragment;
 import org.chromium.chrome.browser.billing.InAppPurchaseWrapper;
 import org.chromium.chrome.browser.billing.LinkSubscriptionUtils;
-import org.chromium.chrome.browser.util.TabUtils;
+import org.chromium.chrome.browser.tab.TabLaunchType;
+import org.chromium.chrome.browser.tabmodel.document.ChromeAsyncTabLauncher;
 import org.chromium.chrome.browser.vpn.utils.BraveVpnPrefUtils;
 
 public class LinkVpnSubscriptionDialogFragment extends BraveDialogFragment
@@ -43,9 +43,11 @@ public class LinkVpnSubscriptionDialogFragment extends BraveDialogFragment
     @Override
     public void onClick(View view) {
         if (view.getId() == R.id.btn_done) {
-            TabUtils.openURLWithBraveActivity(
-                    LinkSubscriptionUtils.getBraveAccountLinkUrl(
-                            InAppPurchaseWrapper.SubscriptionProduct.VPN));
+            new ChromeAsyncTabLauncher(/* incognito= */ false, requireActivity())
+                    .launchUrl(
+                            LinkSubscriptionUtils.getBraveAccountLinkUrl(
+                                    InAppPurchaseWrapper.SubscriptionProduct.VPN),
+                            TabLaunchType.FROM_CHROME_UI);
         }
         dismiss();
     }
