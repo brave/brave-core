@@ -69,7 +69,7 @@ AdBlockPrefServiceFactory::BuildServiceInstanceForBrowserContext(
 
 content::BrowserContext* AdBlockPrefServiceFactory::GetBrowserContextToUse(
     content::BrowserContext* context) const {
-  return GetBrowserContextRedirectedInIncognito(context);
+  return GetBrowserContextOwnInstanceInIncognito(context);
 }
 
 bool AdBlockPrefServiceFactory::ServiceIsCreatedWithBrowserContext() const {
