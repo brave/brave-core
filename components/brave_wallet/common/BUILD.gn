@@ -94,7 +94,10 @@ source_set("common_constants") {
     "web3_provider_constants.h",
     "web_ui_constants.h",
   ]
-  deps = [ ":mojom" ]
+  deps = [
+    ":mojom",
+    "//brave/components/brave_wallet/common/buildflags",
+  ]
 }
 
 generated_types("generated_json_rpc_requests") {

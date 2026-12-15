@@ -7,6 +7,8 @@
 #ifndef BRAVE_COMPONENTS_BRAVE_WALLET_COMMON_WEB_UI_CONSTANTS_H_
 #define BRAVE_COMPONENTS_BRAVE_WALLET_COMMON_WEB_UI_CONSTANTS_H_
 
+#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
+
 inline constexpr char kBraveUIWalletURL[] = "chrome://wallet/";
 inline constexpr char kBraveUIWalletAccountCreationURL[] =
     "brave://wallet/crypto/accounts/add-account/create/";
@@ -38,6 +40,11 @@ inline constexpr char kTrezorConnectURL[] = "https://connect.trezor.io/";
 inline constexpr char kUntrustedPolkadotHost[] = "polkadot-bridge";
 inline constexpr char kUntrustedPolkadotURL[] =
     "chrome-untrusted://polkadot-bridge/";
+#if BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
+inline constexpr char kUntrustedZCashCoreHost[] = "zcash-core";
+inline constexpr char kUntrustedZCashCoreURL[] =
+    "chrome-untrusted://zcash-core/";
+#endif  // BUILDFLAG(ENABLE_ZCASH_WASM_CORE)
 inline constexpr char kUntrustedSnapHost[] = "snap-host";
 inline constexpr char kUntrustedSnapURL[] = "chrome-untrusted://snap-host/";
 inline constexpr char kSnapsContainerHost[] = "snaps-container";
