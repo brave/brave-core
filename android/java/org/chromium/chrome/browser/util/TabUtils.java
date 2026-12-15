@@ -15,8 +15,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.provider.Browser;
-import android.view.View;
-import android.widget.PopupMenu;
 
 import androidx.browser.customtabs.CustomTabsIntent;
 
@@ -24,68 +22,17 @@ import org.jni_zero.CalledByNative;
 
 import org.chromium.base.IntentUtils;
 import org.chromium.base.Log;
-import org.chromium.base.supplier.MonotonicObservableSupplier;
 import org.chromium.build.annotations.NullMarked;
-import org.chromium.chrome.R;
 import org.chromium.chrome.browser.ChromeTabbedActivity;
 import org.chromium.chrome.browser.LaunchIntentDispatcher;
 import org.chromium.chrome.browser.app.BraveActivity;
-import org.chromium.chrome.browser.night_mode.GlobalNightModeStateProviderHolder;
 import org.chromium.chrome.browser.tab.TabLaunchType;
-import org.chromium.chrome.browser.tabmodel.TabModelSelector;
 import org.chromium.content_public.browser.LoadUrlParams;
 import org.chromium.ui.util.ColorUtils;
 
 @NullMarked
 public class TabUtils {
     private static final String TAG = "TabUtils";
-
-    public static void showTabPopupMenu(Context context, View view) {
-        try {
-            BraveActivity braveActivity = BraveActivity.getBraveActivity();
-            Context wrapper = new ContextThemeWrapper(context,
-                    GlobalNightModeStateProviderHolder.getInstance().isInNightMode()
-                            ? R.style.NewTabPopupMenuDark
-                            : R.style.NewTabPopupMenuLight);
-            // Creating the instance of PopupMenu
-            PopupMenu popup = new PopupMenu(wrapper, view);
-            // Inflating the Popup using xml file
-            popup.getMenuInflater().inflate(R.menu.new_tab_menu, popup.getMenu());
-
-            if (braveActivity != null && braveActivity.getCurrentTabModel().isIncognito()) {
-                popup.getMenu().findItem(R.id.new_tab_menu_id).setVisible(false);
-            }
-            // registering popup with OnMenuItemClickListener
-            popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
-                @Override
-                public boolean onMenuItemClick(MenuItem item) {
-                    int id = item.getItemId();
-                    if (id == R.id.new_tab_menu_id) {
-                        openNewTab(braveActivity, false);
-                    } else if (id == R.id.new_incognito_tab_menu_id) {
-                        openNewTab(braveActivity, true);
-                    }
-                    return true;
-                }
-            });
-            popup.show(); // showing popup menu
-        } catch (BraveActivity.BraveActivityNotFoundException e) {
-            Log.e(TAG, "showTabPopupMenu", e);
-        }
-    }
-
-    private static void openNewTab(BraveActivity braveActivity, boolean isIncognito) {
-        if (braveActivity == null) return;
-
-        MonotonicObservableSupplier<TabModelSelector> supplier =
-                braveActivity.getTabModelSelectorSupplier();
-        TabModelSelector selector = supplier.get();
-        if (selector == null) {
-            return;
-        }
-        selector.getModel(isIncognito).commitAllTabClosures();
-        braveActivity.getTabCreator(isIncognito).launchNtp(TabLaunchType.FROM_CHROME_UI);
-    }
 
     public static void openUrlInNewTab(boolean isIncognito, String url) {
         try {
