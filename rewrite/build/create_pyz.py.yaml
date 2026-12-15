@@ -25,8 +25,5 @@ substitutions:
       re_pattern: 'depfile_deps = \[\]'
       replace: 'depfile_deps = [os.path.relpath(p) for p in brave_overrides]'
 
-  - description: Load the Brave chromium_src override before the script runs.
-    add_before_line:
-      line: "if __name__ == '__main__':"
-      code: |-
-        from brave_chromium_utils import inline_chromium_src_override; inline_chromium_src_override(globals(), locals())
+  - description: Load the Brave chromium_src override.
+    inline_chromium_src_override: {}
