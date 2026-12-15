@@ -29,7 +29,7 @@ std::optional<url::Origin> URLToEphemeralStorageOrigin(const GURL& url) {
                               ? url.EffectiveIntPort()
                               : default_port;
     return url::Origin::CreateFromNormalizedTuple(url.GetScheme(),
-                                                   std::move(domain), port);
+                                                  std::move(domain), port);
   }
 
   // The storage domain is the serialized origin in this case, so the origin
