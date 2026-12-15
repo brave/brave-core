@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "base/check.h"
+#include "base/memory/raw_ref.h"
 #include "brave/browser/brave_adaptive_captcha/brave_adaptive_captcha_service_factory.h"
 #include "brave/browser/brave_rewards/rewards_service_factory.h"
 #include "brave/browser/ui/webui/brave_rewards/rewards_page_data_source.h"
@@ -34,25 +35,31 @@ namespace {
 
 class AndroidBubbleDelegate : public RewardsPageHandler::BubbleDelegate {
  public:
-  AndroidBubbleDelegate() = default;
+  explicit AndroidBubbleDelegate(content::WebContents& web_contents)
+      : web_contents_(web_contents) {}
   ~AndroidBubbleDelegate() override = default;
 
   void ShowUI() override {}
 
   void OpenTab(const std::string& url) override {
-    brave_rewards::OpenURLForRewardsPage(url);
+    brave_rewards::OpenURLForRewardsPage(*web_contents_, url);
   }
 
   std::string GetPublisherIdForActiveTab() override { return ""; }
+
+ private:
+  const raw_ref<content::WebContents> web_contents_;
 };
 
-std::unique_ptr<RewardsPageHandler::BubbleDelegate> MakeBubbleDelegate() {
-  return std::make_unique<AndroidBubbleDelegate>();
+std::unique_ptr<RewardsPageHandler::BubbleDelegate> MakeBubbleDelegate(
+    content::WebContents& web_contents) {
+  return std::make_unique<AndroidBubbleDelegate>(web_contents);
 }
 
 #else
 
-std::unique_ptr<RewardsPageHandler::BubbleDelegate> MakeBubbleDelegate() {
+std::unique_ptr<RewardsPageHandler::BubbleDelegate> MakeBubbleDelegate(
+    content::WebContents&) {
   return nullptr;
 }
 
@@ -73,7 +80,7 @@ void RewardsPageUI::BindInterface(
   CHECK(profile);
 
   handler_ = std::make_unique<RewardsPageHandler>(
-      std::move(receiver), MakeBubbleDelegate(),
+      std::move(receiver), MakeBubbleDelegate(*web_ui()->GetWebContents()),
       RewardsServiceFactory::GetForProfile(profile),
 #if BUILDFLAG(ENABLE_BRAVE_ADS)
       brave_ads::AdsServiceFactory::GetForProfile(profile),

@@ -12,10 +12,15 @@
 
 static_assert(BUILDFLAG(ENABLE_BRAVE_REWARDS));
 
+namespace content {
+class WebContents;
+}
+
 namespace brave_rewards {
 
 // Opens any other URL
-void OpenURLForRewardsPage(const std::string& url);
+void OpenURLForRewardsPage(content::WebContents& web_contents,
+                           const std::string& url);
 
 }  // namespace brave_rewards
 

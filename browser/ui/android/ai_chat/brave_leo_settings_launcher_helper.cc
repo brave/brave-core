@@ -27,9 +27,9 @@ void ManagePremium(content::WebContents* web_contents) {
       base::android::AttachCurrentThread(), web_contents->GetJavaWebContents());
 }
 
-void OpenURL(const std::string& url) {
+void OpenURL(content::WebContents* web_contents, const std::string& url) {
   Java_BraveLeoSettingsLauncherHelper_openURL(
-      base::android::AttachCurrentThread(),
+      base::android::AttachCurrentThread(), web_contents->GetJavaWebContents(),
       base::android::ConvertUTF8ToJavaString(
           base::android::AttachCurrentThread(), url));
 }

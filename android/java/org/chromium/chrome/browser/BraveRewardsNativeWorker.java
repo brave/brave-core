@@ -4,9 +4,11 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/.
  */
-
 package org.chromium.chrome.browser;
 
+import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Handler;
 
 import androidx.annotation.Nullable;
@@ -18,9 +20,12 @@ import org.jni_zero.NativeMethods;
 import org.json.JSONException;
 
 import org.chromium.brave_rewards.mojom.PublisherStatus;
+import org.chromium.chrome.browser.document.ChromeLauncherActivity;
 import org.chromium.chrome.browser.rewards.adaptive_captcha.AdaptiveCaptchaHelper;
 import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.components.embedder_support.util.UrlConstants;
+import org.chromium.content_public.browser.WebContents;
+import org.chromium.ui.base.WindowAndroid;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -70,6 +75,21 @@ public class BraveRewardsNativeWorker {
             }
         }
         return sInstance;
+    }
+
+    @CalledByNative
+    private static void openURL(WebContents webContents, String url) {
+        WindowAndroid window = webContents.getTopLevelNativeWindow();
+        if (window == null) return;
+        Activity activity = window.getActivity().get();
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+        intent.setClass(activity, ChromeLauncherActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        intent.putExtra(
+                IntentHandler.EXTRA_TAB_OPEN_TYPE,
+                IntentHandler.TabOpenType.REUSE_URL_MATCHING_TAB_ELSE_NEW_TAB);
+        IntentHandler.startActivityForTrustedIntent(activity, intent);
     }
 
     private BraveRewardsNativeWorker() {

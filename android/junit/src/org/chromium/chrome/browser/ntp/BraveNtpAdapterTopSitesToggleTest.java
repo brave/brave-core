@@ -6,6 +6,7 @@
 package org.chromium.chrome.browser.ntp;
 
 import static org.junit.Assert.assertEquals;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import android.app.Activity;
@@ -28,6 +29,7 @@ import org.robolectric.Robolectric;
 import org.chromium.base.test.BaseRobolectricTestRunner;
 import org.chromium.chrome.browser.brave_news.models.FeedItemsCard;
 import org.chromium.chrome.browser.preferences.BravePref;
+import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.components.prefs.PrefService;
 import org.chromium.ui.base.ViewUtils;
 
@@ -69,6 +71,7 @@ public class BraveNtpAdapterTopSitesToggleTest {
                         mActivity,
                         /* profile= */ null,
                         mPrefService,
+                        mock(Tab.class),
                         /* onBraveNtpListener= */ null,
                         /* glide= */ null,
                         new CopyOnWriteArrayList<FeedItemsCard>(),

@@ -426,7 +426,7 @@ class UIHandler : public ai_chat::mojom::UntrustedUIHandler {
 #else
     // We handle open link different on Android as we need to close the chat
     // window because it's always full screen
-    ai_chat::OpenURL(url.spec());
+    ai_chat::OpenURL(web_ui_->GetWebContents(), url.spec());
 #endif
   }
 

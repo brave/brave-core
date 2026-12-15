@@ -23,7 +23,8 @@ import androidx.annotation.Nullable;
 
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.BraveDialogFragment;
-import org.chromium.chrome.browser.util.TabUtils;
+import org.chromium.chrome.browser.app.ChromeActivity;
+import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.ui.base.DeviceFormFactor;
 
 import java.io.File;
@@ -125,7 +126,13 @@ public class BraveBookmarkImportExportDialogFragment
             Activity activity = getActivity();
             if (activity != null) {
                 if (DeviceFormFactor.isNonMultiDisplayContextOnTablet(activity)) {
-                    TabUtils.reloadIgnoringCache();
+                    Tab tab =
+                            activity instanceof ChromeActivity
+                                    ? ((ChromeActivity) activity).getActivityTab()
+                                    : null;
+                    if (tab != null) {
+                        tab.reloadIgnoringCache();
+                    }
                 } else {
                     activity.finish();
                     activity.overridePendingTransition(0, 0);
