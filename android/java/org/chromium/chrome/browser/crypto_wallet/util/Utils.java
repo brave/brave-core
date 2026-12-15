@@ -65,11 +65,11 @@ import org.chromium.chrome.R;
 import org.chromium.chrome.browser.app.BraveActivity;
 import org.chromium.chrome.browser.app.ChromeActivity;
 import org.chromium.chrome.browser.crypto_wallet.activities.BraveWalletBaseActivity;
+import org.chromium.chrome.browser.customtabs.CustomTabLauncherImpl;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.profiles.ProfileManager;
 import org.chromium.chrome.browser.tabmodel.TabModelSelector;
-import org.chromium.chrome.browser.util.TabUtils;
 import org.chromium.components.embedder_support.util.UrlUtilities;
 import org.chromium.ui.text.ChromeClickableSpan;
 import org.chromium.url.GURL;
@@ -926,7 +926,7 @@ public class Utils {
                 blockExplorerUrl += toAppend;
             }
         }
-        TabUtils.openUrlInCustomTab(activity, blockExplorerUrl);
+        new CustomTabLauncherImpl().openUrlInCct(activity, blockExplorerUrl);
     }
 
     /**

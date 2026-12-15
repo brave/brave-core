@@ -471,7 +471,6 @@ brave_java_sources = [
   "../../brave/android/java/org/chromium/chrome/browser/util/KeyboardVisibilityHelper.java",
   "../../brave/android/java/org/chromium/chrome/browser/util/LiveDataUtil.java",
   "../../brave/android/java/org/chromium/chrome/browser/util/PackageUtils.java",
-  "../../brave/android/java/org/chromium/chrome/browser/util/TabUtils.java",
   "../../brave/android/java/org/chromium/chrome/browser/util/TouchDelegateComposite.java",
   "../../brave/android/java/org/chromium/chrome/browser/util/Triple.java",
   "../../brave/android/java/org/chromium/chrome/browser/util/UsageMonitor.java",

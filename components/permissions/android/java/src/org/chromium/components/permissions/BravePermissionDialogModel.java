@@ -217,7 +217,6 @@ class BravePermissionDialogModel {
         layout.addView(radioGroup);
     }
 
-    /* Cannot use TabUtils because no chrome packages access from here */
     private static void openUrlInCustomTab(Context context, String url) {
         CustomTabsIntent customTabIntent =
                 new CustomTabsIntent.Builder()
