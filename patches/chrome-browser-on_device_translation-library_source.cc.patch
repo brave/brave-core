@@ -1,0 +1,12 @@
+diff --git a/chrome/browser/on_device_translation/library_source.cc b/chrome/browser/on_device_translation/library_source.cc
+index 2b93de1819d913171f033d11d910321cbdb1ac64..dfc404129c4bf2ffe422caa874392964ba0ca106 100644
+--- a/chrome/browser/on_device_translation/library_source.cc
++++ b/chrome/browser/on_device_translation/library_source.cc
+@@ -15,6 +15,7 @@ namespace on_device_translation {
+ 
+ // static
+ std::unique_ptr<TranslateKitLibrarySource> TranslateKitLibrarySource::Create() {
++  if (GetTranslateKitBinaryPathFromCommandLine().empty()) return std::make_unique<FixedPathLibrarySource>(base::FilePath());
+   base::FilePath library_path = GetTranslateKitBinaryPathFromCommandLine();
+   if (!library_path.empty()) {
+     return std::make_unique<FixedPathLibrarySource>(std::move(library_path));

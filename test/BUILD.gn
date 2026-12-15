@@ -36,6 +36,7 @@ import("//build/config/vpython.gni")
 import("//chrome/common/features.gni")
 import("//components/captive_portal/core/features.gni")
 import("//components/gcm_driver/config.gni")
+import("//components/on_device_translation/buildflags/features.gni")
 import("//extensions/buildflags/buildflags.gni")
 import("//testing/test.gni")
 import("//third_party/widevine/cdm/widevine.gni")
@@ -1165,6 +1166,11 @@ test("brave_browser_tests") {
 
   if (enable_web_discovery) {
     deps += [ "//brave/browser/web_discovery:browser_tests" ]
+  }
+
+  deps += [ "//components/on_device_translation/buildflags" ]
+  if (enable_on_device_translation) {
+    deps += [ "//components/on_device_translation/service:test_support" ]
   }
 
   if (enable_session_service) {

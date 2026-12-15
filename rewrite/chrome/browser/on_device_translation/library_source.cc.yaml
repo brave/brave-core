@@ -1,0 +1,16 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Never download Google's TranslateKit library.
+
+      Brave runs its own (//brave/components/translate/translate_kit), given
+      with --translate-kit-binary-path. Without it, on-device translation is
+      unsupported.
+    preempt_function_impl:
+      function_name: TranslateKitLibrarySource::Create
+      return_if: 'GetTranslateKitBinaryPathFromCommandLine().empty()'
+      return_value: 'std::make_unique<FixedPathLibrarySource>(base::FilePath())'

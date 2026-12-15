@@ -1,0 +1,27 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//components/on_device_translation/buildflags/features.gni")
+
+assert(enable_on_device_translation)
+
+# Load with --translate-kit-binary-path. See README.md.
+loadable_module("brave_translate_kit") {
+  _configs = configs
+  configs = []
+  configs = [ "//third_party/tflite:tflite_shim_config" ] + _configs
+  sources = [
+    "//components/on_device_translation/service/translate_kit_structs.h",
+    "brave_translate_kit.cc",
+  ]
+  deps = [
+    "//base",
+    "//components/on_device_translation/service:translate_kit_api_proto",
+    "//third_party/sentencepiece",
+    "//third_party/sentencepiece:sentencepiece_proto",
+    "//third_party/tflite",
+    "//third_party/tflite:tflite_public_headers",
+  ]
+}

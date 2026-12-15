@@ -13,6 +13,8 @@
 // translate.js waits for completion. Pages with nothing to translate send no
 // request, so report done after this long anyway.
 const kFinishFallbackMs = 3000
+// Translator.create() may wait for a language pack download indefinitely.
+const kLocalBackendTimeoutMs = 2000
 
 // Remote backend: securityOrigin + /translate_a/t.
 const kRemotePath = '/translate_a/t'
@@ -23,6 +25,9 @@ const kRemoteParams = { client: 'te', v: '1.0', format: 'html' }
 const kTagRegExp = /<([a-z][^\s/>]*)[^>]*?(\/?)>/gi
 const kTranslationsIdRegExp = / data-moz-translations-id="[^"]*"/
 const kHtmlEscapes = { '&': '&amp;', '<': '&lt;', '>': '&gt;' }
+
+// Local backend: an element tag (<N>, </N> or <N/>) or text.
+const kLocalMarkupRegExp = /<(\/?)(\d+)(\/?)>|[^<]+|</g
 
 // Quirks of the translate.brave.com backend. Firefox needs none of this: it
 // translates locally.
@@ -86,9 +91,8 @@ function fromRemote({ sourceText, isHTML }, translated) {
 
 // A backend translates a batch of requests ({sourceText, isHTML}) to one
 // string per request, or null to leave the node as is. It also sets the
-// Mozilla script's request throttle. Firefox's values suit one local engine
-// (activeRequestThreshold: 1, requestsPerPriority: 2); a server wants few
-// large requests instead.
+// Mozilla script's request throttle and the batching here. Firefox's values
+// suit one local engine (localBackend); a server wants few large requests.
 const remoteBackend = {
   // The Mozilla script posts requests only while at most
   // activeRequestThreshold are in flight, and at most requestsPerPriority per
@@ -135,7 +139,121 @@ const remoteBackend = {
   },
 }
 
-const backend = remoteBackend
+// On-device backend: Chromium's Translator API (//brave/components/translate/
+// translate_kit). It translates text, so HTML goes text node by text node.
+const localBackend = {
+  // Firefox's throttle, one request at a time.
+  activeRequestThreshold: 1,
+  requestsPerPriority: 2,
+  batchDelayMs: 0,
+  batchItems: 1,
+  batchBytes: Infinity,
+  size: () => 0,
+  // The Translator for the page's language pair.
+  translator: null,
+  // Elements to keep untranslated, as TranslationsDocument's
+  // contentExcludedNodeSelector.
+  excludedSelector: '',
+
+  translate(batch) {
+    return Promise.all(batch.map((request) => this.translateOne(request)))
+  },
+
+  // Elements go as <N>...</N> or <N/>, numbered in document order:
+  // brave_translate_kit translates the text in one piece and puts each tag
+  // around the translation of what it wrapped.
+  async translateOne({ sourceText, isHTML }) {
+    // The model drops U+00A0 at the end of a sentence.
+    const spaces = (text) => text.replaceAll('\u00a0', ' ')
+    if (!isHTML) {
+      return this.translator.translate(spaces(sourceText))
+    }
+    // DOMParser documents are inert. <body> keeps leading whitespace.
+    const doc = new DOMParser().parseFromString(
+      '<body>' + sourceText,
+      'text/html',
+    )
+    const elements = []
+    const encode = (node) =>
+      [...node.childNodes]
+        .map((child) => {
+          if (child.nodeType === Node.TEXT_NODE) {
+            return spaces(child.data)
+          }
+          if (child.nodeType !== Node.ELEMENT_NODE) {
+            return ''
+          }
+          const n = elements.push(child) - 1
+          // Content the Mozilla script does not translate (e.g. <style>)
+          // stays as is.
+          if (child.matches(this.excludedSelector)) {
+            return `<${n}/>`
+          }
+          if (child.hasChildNodes()) {
+            return `<${n}>${encode(child)}</${n}>`
+          }
+          // A line break ends the sentence: "Commons<br>Free media" is two.
+          return child.tagName === 'BR' ? `\n<${n}/>` : `<${n}/>`
+        })
+        .join('')
+    const translated = await this.translator.translate(encode(doc.body))
+    // Shallow clones keep the data-moz-translations-id that merge() needs.
+    const body = doc.createElement('body')
+    const open = [{ node: body }]
+    for (const [text, closing, n, empty] of translated.matchAll(
+      kLocalMarkupRegExp,
+    )) {
+      const element = elements[n]
+      if (!element) {
+        open.at(-1).node.append(text)
+      } else if (!closing) {
+        const clone = element.cloneNode(element.matches(this.excludedSelector))
+        open.at(-1).node.append(clone)
+        if (!empty) {
+          open.push({ node: clone, n })
+        }
+      } else if (open.length > 1 && open.at(-1).n === n) {
+        open.pop()
+      }
+    }
+    return body.innerHTML
+  },
+}
+
+// The on-device backend if it translates the pair, else the remote one.
+// create() fails if Translator is not exposed (the TranslationAPI feature),
+// or the pair has no language pack.
+async function pickBackend(sourceLanguage, targetLanguage) {
+  try {
+    localBackend.translator = await Promise.race([
+      Translator.create({ sourceLanguage, targetLanguage }),
+      new Promise((resolve, reject) =>
+        setTimeout(() => reject(new Error('Timeout')), kLocalBackendTimeoutMs),
+      ),
+    ])
+    localBackend.excludedSelector = [
+      `[lang]:not([lang|="${sourceLanguage}"])`,
+      '[translate=no]',
+      '.notranslate',
+      '[contenteditable="true"]',
+      '[contenteditable=""]',
+      ...CONTENT_EXCLUDED_TAGS,
+    ].join(',')
+    return localBackend
+  } catch (error) {
+    // translate_script.cc sets kOnDeviceTranslationOnly.
+    if (kOnDeviceTranslationOnly) {
+      console.error('Brave translate: on-device translation failed:', error)
+      throw error
+    }
+    // E.g. NotAllowedError: Chromium hides packs for languages outside the
+    // browser languages, and then create() needs a user gesture.
+    console.warn('Brave translate: no on-device translation:', error)
+    return remoteBackend
+  }
+}
+
+let backend = remoteBackend
 
 // Firefox globals the Mozilla script uses.
 const AppConstants = {
@@ -285,23 +403,38 @@ function TranslateService(options) {
       }
       setTimeout(finish, kFinishFallbackMs)
       const newPort = () => createPort(sourceLang, targetLang, finish)
-      translationsDocument = new TranslationsDocument(
-        document,
-        sourceLang,
-        targetLang,
-        /* innerWindowId= */ 1,
-        newPort(),
-        /* requestNewPort= */ () => translationsDocument.acquirePort(newPort()),
-        /* reportVisibleChange= */ () => {},
-        new LRUCache({
-          sourceLanguage: sourceLang,
-          targetLanguage: targetLang,
-        }),
-        /* isFindBarOpen= */ false,
+      // The Mozilla script reads the throttle when it starts, so pick first.
+      pickBackend(sourceLang, targetLang).then(
+        (picked) => {
+          backend = picked
+          translationsDocument = new TranslationsDocument(
+            document,
+            sourceLang,
+            targetLang,
+            /* innerWindowId= */ 1,
+            newPort(),
+            /* requestNewPort= */ () =>
+              translationsDocument.acquirePort(newPort()),
+            /* reportVisibleChange= */ () => {},
+            new LRUCache({
+              sourceLanguage: sourceLang,
+              targetLanguage: targetLang,
+            }),
+            /* isFindBarOpen= */ false,
+          )
+        },
+        // No backend: translate.js reports a translation error.
+        () => {
+          if (!finished) {
+            finished = true
+            onProgress(0, true, true)
+          }
+        },
       )
     },
-    // Firefox restores by reloading the page.
-    restore: () => location.reload(),
+    // Firefox restores by reloading the page. Nothing to restore if the
+    // translation never started.
+    restore: () => translationsDocument && location.reload(),
   }
 }
 
