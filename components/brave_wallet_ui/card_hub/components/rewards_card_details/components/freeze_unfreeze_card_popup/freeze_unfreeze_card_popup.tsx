@@ -22,8 +22,9 @@ import {
 import { WalletCardOptions } from '$wallet/options/wallet-card-options'
 
 // Styles
-import { Dialog, Button } from './freeze_unfreeze_card_popup.style'
+import { Dialog } from './freeze_unfreeze_card_popup.style'
 import { Row } from '$wallet/components/shared/style'
+import { Button } from '$wallet/card_hub/card_hub.style'
 
 interface Props {
   cardId: WalletCardIds
