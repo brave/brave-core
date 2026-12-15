@@ -106,12 +106,9 @@ std::vector<ElementTextRangeInfo> CollectElementTextRanges(
       continue;
     }
 
-    // Excluded by default for the same reason `CollectTextNodes` excludes
-    // it, since `aria-hidden="true"` can mark decorative or alternate
-    // content assistive technology never actually exposes.
-    if (!include_aria_hidden_elements &&
-        child_element.GetAttribute(blink::WebString::FromUtf8("aria-hidden"))
-                .Utf8() == "true") {
+    // Excluded by default for the same reason `CollectTextNodes` excludes it,
+    // since an `aria-hidden` element can mark a decorative duplicate.
+    if (!include_aria_hidden_elements && IsAriaHiddenElement(child_element)) {
       continue;
     }
 

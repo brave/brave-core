@@ -951,6 +951,243 @@ TEST_F(BraveAdsOrderExtractorRenderViewTest,
 }
 
 TEST_F(BraveAdsOrderExtractorRenderViewTest,
+       DoesNotOverrideVisibleValueWithUnrecognizedAriaHiddenDuplicate) {
+  // Arrange: Blink hides an element from the accessibility tree for any
+  // `aria-hidden` value that is not `false` or `undefined`, not only `true`.
+  LoadHTML(R"HTML(
+    <div>
+      <span>Total</span>
+      <span>$29.85</span>
+      <span aria-hidden="yes">$999.99</span>
+    </div>)HTML");
+
+  mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
+  mojom_order_patterns->value_keyword_regexes = {"(?i)^Total$"};
+  mojom_order_patterns->value_currency_regexes = {
+      {"USD", R"RE2(\$\d+\.\d{2})RE2"}};
+
+  // Act
+  const mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+      ExtractOrder(std::move(mojom_order_patterns));
+  ASSERT_TRUE(mojom_extracted_order);
+
+  // Assert
+  ASSERT_TRUE(mojom_extracted_order->value);
+  EXPECT_EQ("29.85", *mojom_extracted_order->value);
+}
+
+TEST_F(BraveAdsOrderExtractorRenderViewTest,
+       DoesNotOverrideVisibleValueWithZeroValuedAriaHiddenDuplicate) {
+  // Arrange: only `false` and `undefined` turn `aria-hidden` off, so `0` is
+  // an invalid value that still hides the element.
+  LoadHTML(R"HTML(
+    <div>
+      <span>Total</span>
+      <span>$29.85</span>
+      <span aria-hidden="0">$999.99</span>
+    </div>)HTML");
+
+  mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
+  mojom_order_patterns->value_keyword_regexes = {"(?i)^Total$"};
+  mojom_order_patterns->value_currency_regexes = {
+      {"USD", R"RE2(\$\d+\.\d{2})RE2"}};
+
+  // Act
+  const mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+      ExtractOrder(std::move(mojom_order_patterns));
+  ASSERT_TRUE(mojom_extracted_order);
+
+  // Assert
+  ASSERT_TRUE(mojom_extracted_order->value);
+  EXPECT_EQ("29.85", *mojom_extracted_order->value);
+}
+
+TEST_F(BraveAdsOrderExtractorRenderViewTest,
+       IgnoresAriaHiddenOnBodyWhenExcludingAriaHiddenElements) {
+  // Arrange: `aria-hidden` is invalid on `<body>`, so the accessible pass must
+  // still prefer the visible value rather than exclude the whole document.
+  LoadHTML(R"HTML(
+    <body aria-hidden="true">
+      <div>
+        <span>Total</span>
+        <span>$29.85</span>
+        <span aria-hidden="true">$999.99</span>
+      </div>
+    </body>)HTML");
+
+  mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
+  mojom_order_patterns->value_keyword_regexes = {"(?i)^Total$"};
+  mojom_order_patterns->value_currency_regexes = {
+      {"USD", R"RE2(\$\d+\.\d{2})RE2"}};
+
+  // Act
+  const mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+      ExtractOrder(std::move(mojom_order_patterns));
+  ASSERT_TRUE(mojom_extracted_order);
+
+  // Assert
+  ASSERT_TRUE(mojom_extracted_order->value);
+  EXPECT_EQ("29.85", *mojom_extracted_order->value);
+}
+
+TEST_F(BraveAdsOrderExtractorRenderViewTest,
+       IgnoresAriaHiddenOnDocumentElementWhenExcludingAriaHiddenElements) {
+  // Arrange: `aria-hidden` is equally invalid on the document element.
+  LoadHTML(R"HTML(
+    <html aria-hidden="true">
+      <body>
+        <div>
+          <span>Total</span>
+          <span>$29.85</span>
+          <span aria-hidden="true">$999.99</span>
+        </div>
+      </body>
+    </html>)HTML");
+
+  mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
+  mojom_order_patterns->value_keyword_regexes = {"(?i)^Total$"};
+  mojom_order_patterns->value_currency_regexes = {
+      {"USD", R"RE2(\$\d+\.\d{2})RE2"}};
+
+  // Act
+  const mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+      ExtractOrder(std::move(mojom_order_patterns));
+  ASSERT_TRUE(mojom_extracted_order);
+
+  // Assert
+  ASSERT_TRUE(mojom_extracted_order->value);
+  EXPECT_EQ("29.85", *mojom_extracted_order->value);
+}
+
+TEST_F(BraveAdsOrderExtractorRenderViewTest,
+       IgnoresAriaHiddenOnOptionWhenExcludingAriaHiddenElements) {
+  // Arrange: `aria-hidden` cannot stop an `<option>` being selected, so Blink
+  // ignores it there and its text stays exposed.
+  LoadHTML(R"HTML(
+    <div>
+      <span>Total</span>
+      <select>
+        <option aria-hidden="true">$29.85</option>
+      </select>
+      <span aria-hidden="true">$999.99</span>
+    </div>)HTML");
+
+  mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
+  mojom_order_patterns->value_keyword_regexes = {"(?i)^Total$"};
+  mojom_order_patterns->value_currency_regexes = {
+      {"USD", R"RE2(\$\d+\.\d{2})RE2"}};
+
+  // Act
+  const mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+      ExtractOrder(std::move(mojom_order_patterns));
+  ASSERT_TRUE(mojom_extracted_order);
+
+  // Assert
+  ASSERT_TRUE(mojom_extracted_order->value);
+  EXPECT_EQ("29.85", *mojom_extracted_order->value);
+}
+
+TEST_F(BraveAdsOrderExtractorRenderViewTest,
+       ExtractsValueFromElementWithAriaHiddenFalse) {
+  // Arrange: `aria-hidden="false"` exposes the element to the accessibility
+  // tree, so its value must not be excluded.
+  LoadHTML(R"HTML(
+    <div>
+      <span>Total</span>
+      <span aria-hidden="false">$29.85</span>
+    </div>)HTML");
+
+  mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
+  mojom_order_patterns->value_keyword_regexes = {"(?i)^Total$"};
+  mojom_order_patterns->value_currency_regexes = {
+      {"USD", R"RE2(\$\d+\.\d{2})RE2"}};
+
+  // Act
+  const mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+      ExtractOrder(std::move(mojom_order_patterns));
+  ASSERT_TRUE(mojom_extracted_order);
+
+  // Assert
+  ASSERT_TRUE(mojom_extracted_order->value);
+  EXPECT_EQ("29.85", *mojom_extracted_order->value);
+}
+
+TEST_F(BraveAdsOrderExtractorRenderViewTest,
+       ExtractsValueFromElementWithMixedCaseAriaHiddenFalse) {
+  // Arrange: the values that turn `aria-hidden` off are matched without
+  // regard to case, just like the values that turn it on.
+  LoadHTML(R"HTML(
+    <div>
+      <span>Total</span>
+      <span aria-hidden="FALSE">$29.85</span>
+    </div>)HTML");
+
+  mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
+  mojom_order_patterns->value_keyword_regexes = {"(?i)^Total$"};
+  mojom_order_patterns->value_currency_regexes = {
+      {"USD", R"RE2(\$\d+\.\d{2})RE2"}};
+
+  // Act
+  const mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+      ExtractOrder(std::move(mojom_order_patterns));
+  ASSERT_TRUE(mojom_extracted_order);
+
+  // Assert
+  ASSERT_TRUE(mojom_extracted_order->value);
+  EXPECT_EQ("29.85", *mojom_extracted_order->value);
+}
+
+TEST_F(BraveAdsOrderExtractorRenderViewTest,
+       ExtractsValueFromElementWithUndefinedAriaHidden) {
+  // Arrange: `undefined` is the explicit spelling of the unset state, so it
+  // must not be excluded.
+  LoadHTML(R"HTML(
+    <div>
+      <span>Total</span>
+      <span aria-hidden="undefined">$29.85</span>
+    </div>)HTML");
+
+  mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
+  mojom_order_patterns->value_keyword_regexes = {"(?i)^Total$"};
+  mojom_order_patterns->value_currency_regexes = {
+      {"USD", R"RE2(\$\d+\.\d{2})RE2"}};
+
+  // Act
+  const mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+      ExtractOrder(std::move(mojom_order_patterns));
+  ASSERT_TRUE(mojom_extracted_order);
+
+  // Assert
+  ASSERT_TRUE(mojom_extracted_order->value);
+  EXPECT_EQ("29.85", *mojom_extracted_order->value);
+}
+
+TEST_F(BraveAdsOrderExtractorRenderViewTest,
+       ExtractsValueFromElementWithEmptyAriaHidden) {
+  // Arrange: an empty `aria-hidden` is undefined rather than true, so its
+  // value must not be excluded.
+  LoadHTML(R"HTML(
+    <div>
+      <span>Total</span>
+      <span aria-hidden="">$29.85</span>
+    </div>)HTML");
+
+  mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
+  mojom_order_patterns->value_keyword_regexes = {"(?i)^Total$"};
+  mojom_order_patterns->value_currency_regexes = {
+      {"USD", R"RE2(\$\d+\.\d{2})RE2"}};
+
+  // Act
+  const mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+      ExtractOrder(std::move(mojom_order_patterns));
+  ASSERT_TRUE(mojom_extracted_order);
+
+  // Assert
+  ASSERT_TRUE(mojom_extracted_order->value);
+  EXPECT_EQ("29.85", *mojom_extracted_order->value);
+}
+
+TEST_F(BraveAdsOrderExtractorRenderViewTest,
        ExtractsIdFromAriaHiddenElementWhenVisibleAlternativeDoesNotMatch) {
   // Arrange
   LoadHTML(
@@ -997,6 +1234,52 @@ TEST_F(BraveAdsOrderExtractorRenderViewTest,
   LoadHTML(R"HTML(
     <span>Order Number: ABC123456</span>
     <span aria-hidden="true">Order Number: ZZZ000000</span>)HTML");
+
+  mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
+  mojom_order_patterns->id_regexes = {R"RE2(Order Number: (\w+))RE2"};
+
+  // Act
+  const mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+      ExtractOrder(std::move(mojom_order_patterns));
+  ASSERT_TRUE(mojom_extracted_order);
+
+  // Assert
+  ASSERT_TRUE(mojom_extracted_order->id);
+  EXPECT_EQ("ABC123456", *mojom_extracted_order->id);
+}
+
+TEST_F(BraveAdsOrderExtractorRenderViewTest,
+       DoesNotOverrideVisibleIdWithMixedCaseAriaHiddenDuplicate) {
+  // Arrange: the hidden duplicate precedes the visible id, so only excluding
+  // it can prevent it from being returned first.
+  LoadHTML(R"HTML(
+    <span aria-hidden="TRUE">Order Number: ZZZ000000</span>
+    <span>Order Number: ABC123456</span>)HTML");
+
+  mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
+  mojom_order_patterns->id_regexes = {R"RE2(Order Number: (\w+))RE2"};
+
+  // Act
+  const mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+      ExtractOrder(std::move(mojom_order_patterns));
+  ASSERT_TRUE(mojom_extracted_order);
+
+  // Assert
+  ASSERT_TRUE(mojom_extracted_order->id);
+  EXPECT_EQ("ABC123456", *mojom_extracted_order->id);
+}
+
+TEST_F(BraveAdsOrderExtractorRenderViewTest,
+       DoesNotOverrideVisibleIdWithMixedCaseAriaHiddenCombinedTextDuplicate) {
+  // Arrange: neither id matches a single text node, so both resolve only
+  // through the combined text search, with the hidden duplicate first.
+  LoadHTML(R"HTML(
+    <div aria-hidden="TRUE">
+      <span>Order Number: </span><span>ZZZ000000</span>
+    </div>
+    <div>
+      <span>Order Number: </span><span>ABC123456</span>
+    </div>)HTML");
 
   mojom::OrderPatternsInfoPtr mojom_order_patterns = BuildOrderPatterns();
   mojom_order_patterns->id_regexes = {R"RE2(Order Number: (\w+))RE2"};

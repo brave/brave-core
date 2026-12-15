@@ -6,9 +6,11 @@
 #include "brave/components/brave_ads/content/renderer/order_extractor_selector_util.h"
 
 #include <cstddef>
+#include <string>
 #include <utility>
 #include <vector>
 
+#include "base/strings/string_util.h"
 #include "brave/components/brave_ads/content/common/mojom/order_extractor.mojom.h"
 #include "brave/components/brave_ads/content/renderer/order_selector_match_info.h"
 #include "third_party/blink/public/platform/web_string.h"
@@ -66,21 +68,38 @@ bool IsScriptOrStyleElement(const blink::WebNode& web_node) {
          web_element.HasHTMLTagName("style");
 }
 
-// Returns true if the given web node is hidden from the accessibility tree.
-// `aria-hidden="true"` does not necessarily hide the element from the page
-// itself, and can mark a decorative or alternate rendering of content that
-// a different, non-`aria-hidden` element also exposes to assistive
-// technology.
-bool IsAriaHiddenElement(const blink::WebNode& web_node) {
-  if (!web_node.IsElementNode()) {
+// Returns true if the subtree under the given web node should not be walked,
+// because it is a `<script>`/`<style>` or an excluded `aria-hidden` element.
+bool ShouldSkipSubtree(const blink::WebNode& web_node,
+                       bool include_aria_hidden_elements) {
+  if (IsScriptOrStyleElement(web_node)) {
+    return true;
+  }
+  if (include_aria_hidden_elements || !web_node.IsElementNode()) {
     return false;
   }
-  const blink::WebElement web_element = web_node.To<blink::WebElement>();
-  return web_element.GetAttribute(blink::WebString::FromUtf8("aria-hidden"))
-             .Utf8() == "true";
+  return IsAriaHiddenElement(web_node.To<blink::WebElement>());
 }
 
 }  // namespace
+
+bool IsAriaHiddenElement(const blink::WebElement& web_element) {
+  // Mirrors `AXObject::IsAriaAttributeTrue`, since an ARIA attribute is true
+  // when it is non-empty and neither `undefined` nor `false`.
+  const std::string value =
+      web_element.GetAttribute(blink::WebString::FromUtf8("aria-hidden"))
+          .Utf8();
+  if (value.empty() || base::EqualsCaseInsensitiveASCII(value, "undefined") ||
+      base::EqualsCaseInsensitiveASCII(value, "false")) {
+    return false;
+  }
+
+  // Mirrors `AXObject::IsAriaHiddenRoot`, which ignores `aria-hidden` on
+  // these elements since hiding them would make the page unusable.
+  return !web_element.HasHTMLTagName("body") &&
+         !web_element.HasHTMLTagName("option") &&
+         web_element != web_element.GetDocument().DocumentElement();
+}
 
 std::optional<std::string> MaybeExtractConcatenatedGroups(
     std::string_view text,
@@ -128,8 +147,7 @@ std::vector<blink::WebNode> CollectTextNodes(
       text_nodes.push_back(web_node);
     }
     blink::WebNode next_web_node =
-        (IsScriptOrStyleElement(web_node) ||
-         (!include_aria_hidden_elements && IsAriaHiddenElement(web_node)))
+        ShouldSkipSubtree(web_node, include_aria_hidden_elements)
             ? blink::WebNode()
             : web_node.FirstChild();
     while (next_web_node.IsNull() && web_node != root_web_node) {
