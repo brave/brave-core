@@ -609,8 +609,8 @@
 
 - (IOSBookmarkNode*)getNodeById:(NSInteger)nodeId {
   DCHECK_CURRENTLY_ON(web::WebThread::UI);
-  const bookmarks::BookmarkNode* node = bookmarks::GetBookmarkNodeByID(
-      bookmark_model_, static_cast<std::int64_t>(nodeId));
+  const bookmarks::BookmarkNode* node =
+      bookmark_model_->GetNodeById(static_cast<std::int64_t>(nodeId));
   if (node) {
     return [[IOSBookmarkNode alloc] initWithNode:node model:bookmark_model_];
   }
