@@ -72,7 +72,8 @@ void BuildCommandsForTreeTab(
 }
 
 // This will be called in SessionTabBase::BuildCommandsForBrowser(). Plaster
-// will insert this function there. It also covers the other Brave per-tab data.
+// will insert this function there. Rebuilds the extra data Brave stores for
+// each tab: tree tab metadata and the URL a pinned tab was pinned with.
 void BuildCommandsForTabs(
     TabStripModel* tab_strip_model,
     sessions::CommandStorageManager* command_storage_manager) {
