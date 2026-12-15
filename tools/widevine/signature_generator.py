@@ -5,23 +5,16 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
-from os.path import dirname, realpath, join, exists
-from shutil import which
-
 import argparse
 import os
+from pathlib import Path
+from shutil import which
+import subprocess
 import sys
 
-from lib.util import execute
-
-SIGNATURE_GENERATOR_PY = realpath(
-    join(
-        dirname(dirname(dirname(dirname(__file__)))),
-        'third_party',
-        'widevine',
-        'scripts',
-        'signature_generator.py',
-    )
+SIGNATURE_GENERATOR_PY = (
+    Path(__file__).resolve().parents[3]
+    / 'third_party/widevine/scripts/signature_generator.py'
 )
 
 SIGN_WIDEVINE_CERT = os.getenv('SIGN_WIDEVINE_CERT')
@@ -48,7 +41,7 @@ def main():
 
 def can_generate_sig_file():
     return (
-        exists(SIGNATURE_GENERATOR_PY)
+        SIGNATURE_GENERATOR_PY.exists()
         and SIGN_WIDEVINE_CERT
         and SIGN_WIDEVINE_KEY
         and SIGN_WIDEVINE_PASSPHRASE
@@ -59,10 +52,15 @@ def generate_sig_file(input_file, output_file, flags):
     # signature_generator.py carries a vpython spec for its dependencies.
     # On Windows, depot_tools only provides vpython3.bat, which subprocess
     # cannot find by its bare name. which() resolves it via PATHEXT.
-    execute(
+    vpython3 = which('vpython3')
+    if not vpython3:
+        raise RuntimeError('vpython3 not found in PATH')
+    # Avoid check=True/check_call so CalledProcessError doesn't log the command
+    # line (which contains SIGN_WIDEVINE_PASSPHRASE).
+    result = subprocess.run(
         [
-            which('vpython3'),
-            SIGNATURE_GENERATOR_PY,
+            vpython3,
+            str(SIGNATURE_GENERATOR_PY),
             '--input_file',
             input_file,
             '--output_file',
@@ -75,9 +73,14 @@ def generate_sig_file(input_file, output_file, flags):
             SIGN_WIDEVINE_KEY,
             '--private_key_passphrase',
             SIGN_WIDEVINE_PASSPHRASE,
-        ]
+        ],
+        check=False,
     )
-    assert exists(output_file)
+    if result.returncode != 0:
+        raise RuntimeError(
+            f'signature_generator.py failed with exit code {result.returncode}'
+        )
+    assert os.path.exists(output_file)
 
 
 if __name__ == '__main__':
