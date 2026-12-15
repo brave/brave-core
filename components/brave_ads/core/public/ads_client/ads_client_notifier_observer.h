@@ -97,8 +97,11 @@ class AdsClientNotifierObserver : public base::CheckedObserver {
   // Invoked when a browser tab with the specified `tab_id` is closed.
   virtual void OnNotifyDidCloseTab(int32_t tab_id) {}
 
-  // Invoked when order extraction for `tab_id` resolves; a requested field
-  // with no value was not found on this attempt.
+  // Invoked when order extraction for `tab_id` resolves. `extracted_for_url`
+  // lets an observer discard a result a later navigation has made stale. Each
+  // campaign ID list names the campaigns that requested that field, and
+  // applies only when the matching `id_requested`/`value_requested` is set. A
+  // requested field with no value is unresolved.
   virtual void OnNotifyOrderExtractionHasResolved(
       int32_t tab_id,
       const GURL& extracted_for_url,

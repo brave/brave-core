@@ -1315,6 +1315,46 @@ IN_PROC_BROWSER_TEST_F(
 }
 
 IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
+                       NotifiesOrderExtractionWillNotResolveOnBack) {
+  // Arrange
+  NavigateToRelativeURL(kMultiPageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  NavigateToRelativeURL(kSinglePageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+
+  // Act & Assert: a back navigation leaves the page, so it abandons any
+  // outstanding extraction for it, the same as a forward cross-page one.
+  base::RunLoop run_loop;
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionWillNotResolve(TabId()))
+      .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
+  GoBack();
+  run_loop.Run();
+}
+
+IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
+                       NotifiesOrderExtractionWillNotResolveOnForward) {
+  // Arrange
+
+  // The back navigation settles, and any call it caused is cleared, before
+  // `GoForward`, so only its own call is asserted on.
+  NavigateToRelativeURL(kMultiPageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  NavigateToRelativeURL(kSinglePageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  GoBack();
+  EXPECT_TRUE(WaitForActiveWebContentsToLoad());
+  ::testing::Mock::VerifyAndClearExpectations(&GetAdsServiceMock());
+
+  // Act & Assert: a forward navigation leaves the page, so it abandons any
+  // outstanding extraction for it, the same as a back cross-page one.
+  base::RunLoop run_loop;
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionWillNotResolve(TabId()))
+      .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
+  GoForward();
+  run_loop.Run();
+}
+
+IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
                        DoesNotAbandonExtractionForAnUncommittedNavigation) {
   // Arrange
   NavigateToRelativeURL(kMultiPageApplicationWebpage,
@@ -1448,9 +1488,8 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
                         /*has_user_gesture=*/true);
   ASSERT_TRUE(first_page_callback);
 
-  // Act & Assert: an identical URL does not guarantee an identical order,
-  // so a reload before this page's own extraction resolves is no longer
-  // excluded from invalidation, unlike `MaybeNotifyOrderExtractionHasResolved`.
+  // Act & Assert: an identical URL does not guarantee an identical order, so
+  // a reload before this page's own extraction resolves invalidates it.
   base::test::TestFuture<void> notified_test_future;
   EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionWillNotResolve(TabId()))
       .WillOnce([&notified_test_future] { notified_test_future.SetValue(); });

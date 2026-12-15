@@ -273,8 +273,12 @@ class AdsService : public KeyedService {
   // Called when a browser tab with the specified `tab_id` is closed.
   virtual void NotifyDidCloseTab(int32_t tab_id) = 0;
 
-  // Called when order extraction for `tab_id` resolves; `extracted_for_url`
-  // is the URL extraction ran against, not the tab's current URL.
+  // Called when order extraction for `tab_id` resolves. `extracted_for_url`
+  // is the URL extraction ran against, not the tab's current URL, letting an
+  // observer discard a result that a later navigation has made stale. Each
+  // campaign ID list names the campaigns that requested that field, and
+  // applies only when the matching `id_requested`/`value_requested` is set.
+  // A requested field with no value is unresolved.
   virtual void NotifyOrderExtractionHasResolved(
       int32_t tab_id,
       const GURL& extracted_for_url,

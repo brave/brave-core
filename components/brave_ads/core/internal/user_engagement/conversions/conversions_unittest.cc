@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <tuple>
 
+#include "base/containers/map_util.h"
 #include "base/run_loop.h"
 #include "base/strings/strcat.h"
 #include "base/test/gmock_callback_support.h"
@@ -1610,9 +1611,10 @@ TEST_F(BraveAdsConversionsTest,
   std::optional<TabInfo> tab =
       TabManager::GetInstance().MaybeGetForId(test::kTabId);
   ASSERT_TRUE(tab);
-  const auto iter = tab->extracted_orders_by_campaign_id.find(ad.campaign_id);
-  ASSERT_NE(tab->extracted_orders_by_campaign_id.cend(), iter);
-  EXPECT_EQ("order-id-from-second-page", iter->second.id);
+  const ExtractedOrderInfo* const extracted_order =
+      base::FindOrNull(tab->extracted_orders_by_campaign_id, ad.campaign_id);
+  ASSERT_TRUE(extracted_order);
+  EXPECT_EQ("order-id-from-second-page", extracted_order->id);
 }
 
 TEST_F(BraveAdsConversionsTest,
@@ -2332,25 +2334,25 @@ TEST_F(BraveAdsConversionsTest,
   std::optional<TabInfo> tab_1 =
       TabManager::GetInstance().MaybeGetForId(test::kTabId);
   ASSERT_TRUE(tab_1);
-  const auto ad_1_iter =
-      tab_1->extracted_orders_by_campaign_id.find(ad_1.campaign_id);
-  ASSERT_NE(tab_1->extracted_orders_by_campaign_id.cend(), ad_1_iter);
-  EXPECT_EQ("order-id-ad-1-tab-1", ad_1_iter->second.id);
+  const ExtractedOrderInfo* const ad_1_extracted_order = base::FindOrNull(
+      tab_1->extracted_orders_by_campaign_id, ad_1.campaign_id);
+  ASSERT_TRUE(ad_1_extracted_order);
+  EXPECT_EQ("order-id-ad-1-tab-1", ad_1_extracted_order->id);
 
   // `ad_2`'s own cache entry on the same tab is retained.
-  const auto ad_2_iter =
-      tab_1->extracted_orders_by_campaign_id.find(ad_2.campaign_id);
-  ASSERT_NE(tab_1->extracted_orders_by_campaign_id.cend(), ad_2_iter);
-  EXPECT_EQ("order-id-ad-2-tab-1", ad_2_iter->second.id);
+  const ExtractedOrderInfo* const ad_2_extracted_order = base::FindOrNull(
+      tab_1->extracted_orders_by_campaign_id, ad_2.campaign_id);
+  ASSERT_TRUE(ad_2_extracted_order);
+  EXPECT_EQ("order-id-ad-2-tab-1", ad_2_extracted_order->id);
 
   // `ad_1`'s own cache entry on the other tab is retained.
   std::optional<TabInfo> tab_2 =
       TabManager::GetInstance().MaybeGetForId(test::kAnotherTabId);
   ASSERT_TRUE(tab_2);
-  const auto ad_1_tab_2_iter =
-      tab_2->extracted_orders_by_campaign_id.find(ad_1.campaign_id);
-  ASSERT_NE(tab_2->extracted_orders_by_campaign_id.cend(), ad_1_tab_2_iter);
-  EXPECT_EQ("order-id-ad-1-tab-2", ad_1_tab_2_iter->second.id);
+  const ExtractedOrderInfo* const ad_1_tab_2_extracted_order = base::FindOrNull(
+      tab_2->extracted_orders_by_campaign_id, ad_1.campaign_id);
+  ASSERT_TRUE(ad_1_tab_2_extracted_order);
+  EXPECT_EQ("order-id-ad-1-tab-2", ad_1_tab_2_extracted_order->id);
 }
 
 }  // namespace brave_ads
