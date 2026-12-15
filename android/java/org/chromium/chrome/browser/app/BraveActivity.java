@@ -2296,15 +2296,15 @@ public abstract class BraveActivity extends ChromeActivity
         }
     }
 
-    public void openNewOrRefreshExistingTab(
+    public @Nullable Tab openNewOrRefreshExistingTab(
             @NonNull final String origin, @NonNull final String url) {
         Tab tab = selectExistingUrlOriginTab(origin);
         if (tab != null) {
             tab.reload();
-        } else {
-            // Open a new tab.
-            getTabCreator(false).launchUrl(url, TabLaunchType.FROM_CHROME_UI);
+            return tab;
         }
+        // Open a new tab.
+        return getTabCreator(false).launchUrl(url, TabLaunchType.FROM_CHROME_UI);
     }
 
     public Tab openNewOrSelectExistingTab(String url) {
