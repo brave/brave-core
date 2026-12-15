@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
-index b388cbb2c10d9830970efa078cf56de6a69699df..075457a447fbc4ac8d62851087c3b153f23254ac 100644
+index b388cbb2c10d9830970efa078cf56de6a69699df..6f3298773d8924f93f0acabafd299eb33cc1de83 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/ChromeTabbedActivity.java
 @@ -1037,6 +1037,14 @@ public class ChromeTabbedActivity extends ChromeActivity implements PreAttachInt
@@ -34,7 +34,7 @@ index b388cbb2c10d9830970efa078cf56de6a69699df..075457a447fbc4ac8d62851087c3b153
          try (TraceEvent e = TraceEvent.scoped("ChromeTabbedActivity.onSaveInstanceState")) {
              super.onSaveInstanceState(outState);
 +            if (mIsRecreating) {
-+                SessionStateCryptorLazyHolder.sSessionStateCryptor.ensureGcmKey();
++                getSessionStateCryptor().ensureGcmKey();
 +            }
              getSessionStateCryptor().saveToBundle(outState);
              saveToBaseBundle(outState);
