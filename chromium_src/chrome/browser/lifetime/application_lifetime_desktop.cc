@@ -8,33 +8,21 @@
 #include "brave/browser/sparkle_buildflags.h"
 
 #if BUILDFLAG(ENABLE_SPARKLE)
-
 #include "brave/browser/ui/webui/settings/brave_relaunch_handler_mac.h"
-
-#define AttemptRestart AttemptRestart_ChromiumImpl
-#define RelaunchIgnoreUnloadHandlers RelaunchIgnoreUnloadHandlers_ChromiumImpl
-
-#include <chrome/browser/lifetime/application_lifetime_desktop.cc>
-
-#undef RelaunchIgnoreUnloadHandlers
-#undef AttemptRestart
+#endif
 
 namespace chrome {
+namespace {
 
-void AttemptRestart(RestartReason reason) {
-  if (!brave_relaunch_handler::RelaunchOnMac()) {
-    AttemptRestart_ChromiumImpl(reason);
-  }
+bool RelaunchHandledBySparkle() {
+#if BUILDFLAG(ENABLE_SPARKLE)
+  return brave_relaunch_handler::RelaunchOnMac();
+#else
+  return false;
+#endif
 }
 
-void RelaunchIgnoreUnloadHandlers(RestartReason reason) {
-  if (!brave_relaunch_handler::RelaunchOnMac()) {
-    RelaunchIgnoreUnloadHandlers_ChromiumImpl(reason);
-  }
-}
-
+}  // namespace
 }  // namespace chrome
 
-#else
 #include <chrome/browser/lifetime/application_lifetime_desktop.cc>
-#endif  // BUILDFLAG(ENABLE_SPARKLE)
