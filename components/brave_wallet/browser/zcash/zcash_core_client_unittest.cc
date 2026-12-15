@@ -1,0 +1,182 @@
+// Copyright (c) 2026 The Brave Authors. All rights reserved.
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this file,
+// You can obtain one at https://mozilla.org/MPL/2.0/.
+
+#include "brave/components/brave_wallet/browser/zcash/zcash_core_client.h"
+
+#include <memory>
+#include <optional>
+#include <string>
+#include <string_view>
+#include <utility>
+
+#include "base/functional/callback.h"
+#include "base/memory/raw_ptr.h"
+#include "base/test/task_environment.h"
+#include "base/test/test_future.h"
+#include "brave/components/brave_wallet/browser/zcash/zcash_core_launcher.h"
+#include "mojo/public/cpp/bindings/receiver.h"
+#include "testing/gtest/include/gtest/gtest.h"
+
+namespace brave_wallet {
+
+namespace {
+
+// Echoes MockCall input back, or holds the reply (to test replies lost with
+// the host).
+class FakeZCashCore : public mojom::ZCashCore {
+ public:
+  void MockCall(const std::string& input, MockCallCallback callback) override {
+    received_input = input;
+    if (hold_reply) {
+      held_reply = std::move(callback);
+      std::move(on_held).Run();
+      return;
+    }
+    std::move(callback).Run("echo:" + input, std::nullopt);
+  }
+
+  bool hold_reply = false;
+  std::string received_input;
+  MockCallCallback held_reply;
+  base::OnceClosure on_held;
+};
+
+class FakeLauncher : public ZCashCoreLauncher {
+ public:
+  void Launch(BoundCallback on_bound) override {
+    ++launches;
+    on_bound_ = std::move(on_bound);
+  }
+  void Shutdown() override {
+    ++shutdowns;
+    on_bound_.Reset();
+    receiver_.reset();
+  }
+
+  // Simulates the page binding the core.
+  void Bind() {
+    ASSERT_TRUE(on_bound_);
+    std::move(on_bound_).Run(receiver_.BindNewPipeAndPassRemote());
+  }
+
+  // Simulates the renderer going away.
+  void Crash() { receiver_.reset(); }
+
+  bool has_pending_launch() const { return !on_bound_.is_null(); }
+
+  FakeZCashCore core;
+  int launches = 0;
+  int shutdowns = 0;
+
+ private:
+  BoundCallback on_bound_;
+  mojo::Receiver<mojom::ZCashCore> receiver_{&core};
+};
+
+using MockCallFuture =
+    base::test::TestFuture<const std::optional<std::string>&,
+                           const std::optional<std::string>&>;
+
+}  // namespace
+
+class ZCashCoreClientTest : public testing::Test {
+ protected:
+  void SetUp() override {
+    auto launcher = std::make_unique<FakeLauncher>();
+    launcher_ = launcher.get();
+    client_ = std::make_unique<ZCashCoreClient>(std::move(launcher));
+  }
+
+  void TearDown() override {
+    launcher_ = nullptr;
+    client_.reset();
+  }
+
+  void Call(MockCallFuture& future, std::string_view input = "ping") {
+    client_->MockCall(input, future.GetCallback());
+  }
+
+  base::test::TaskEnvironment task_environment_{
+      base::test::TaskEnvironment::TimeSource::MOCK_TIME};
+  raw_ptr<FakeLauncher> launcher_ = nullptr;
+  std::unique_ptr<ZCashCoreClient> client_;
+};
+
+TEST_F(ZCashCoreClientTest, QueuesUntilBound) {
+  EXPECT_EQ(launcher_->launches, 0);
+
+  MockCallFuture result;
+  Call(result, "hello");
+  EXPECT_EQ(launcher_->launches, 1);
+  EXPECT_FALSE(result.IsReady());
+
+  launcher_->Bind();
+  EXPECT_EQ(result.Get<0>(), "echo:hello");
+  EXPECT_EQ(result.Get<1>(), std::nullopt);
+  EXPECT_EQ(launcher_->core.received_input, "hello");
+  EXPECT_FALSE(client_->IsBoundForTesting());
+
+  // Idle after the reply: the next call relaunches.
+  MockCallFuture result2;
+  Call(result2);
+  EXPECT_EQ(launcher_->launches, 2);
+  launcher_->Bind();
+  EXPECT_EQ(result2.Get<0>(), "echo:ping");
+}
+
+TEST_F(ZCashCoreClientTest, LostHostRepliesWithErrorAndRelaunches) {
+  base::test::TestFuture<void> held;
+  launcher_->core.hold_reply = true;
+  launcher_->core.on_held = held.GetCallback();
+  MockCallFuture result;
+  Call(result);
+  launcher_->Bind();
+  ASSERT_TRUE(held.Wait());
+
+  // Close the pipe first: mojo forbids dropping a responder on a live pipe.
+  launcher_->Crash();
+  launcher_->core.held_reply.Reset();
+  EXPECT_EQ(result.Get<0>(), std::nullopt);
+  EXPECT_EQ(result.Get<1>(), ZCashCoreClient::kCoreUnavailableError);
+  EXPECT_FALSE(client_->IsBoundForTesting());
+
+  // The next call starts a new host.
+  launcher_->core.hold_reply = false;
+  MockCallFuture result2;
+  Call(result2);
+  EXPECT_EQ(launcher_->launches, 2);
+  launcher_->Bind();
+  EXPECT_EQ(result2.Get<0>(), "echo:ping");
+}
+
+TEST_F(ZCashCoreClientTest, LaunchTimeoutFailsQueuedCalls) {
+  MockCallFuture result;
+  Call(result);
+  EXPECT_TRUE(launcher_->has_pending_launch());
+
+  task_environment_.FastForwardBy(ZCashCoreClient::kLaunchTimeout);
+  EXPECT_EQ(result.Get<0>(), std::nullopt);
+  EXPECT_EQ(result.Get<1>(), ZCashCoreClient::kCoreUnavailableError);
+  EXPECT_GE(launcher_->shutdowns, 1);
+}
+
+TEST_F(ZCashCoreClientTest, StopsWhenIdle) {
+  MockCallFuture result;
+  Call(result);
+  launcher_->Bind();
+  ASSERT_TRUE(result.Wait());
+  EXPECT_FALSE(client_->IsBoundForTesting());
+  EXPECT_GE(launcher_->shutdowns, 1);
+}
+
+TEST_F(ZCashCoreClientTest, DestructionRepliesToQueuedCalls) {
+  MockCallFuture result;
+  Call(result);
+  launcher_ = nullptr;
+  client_.reset();
+  EXPECT_EQ(result.Get<1>(), ZCashCoreClient::kCoreUnavailableError);
+}
+
+}  // namespace brave_wallet
