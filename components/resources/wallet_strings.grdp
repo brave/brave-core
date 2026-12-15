@@ -558,6 +558,7 @@
   <message name="IDS_BRAVE_WALLET_ZCASH_INVALID_TRANSPARENT_ADDRESS" desc="Invalid recipient zcash address error - wrong transparent address" formatter_data="webui=Wallet">Wrong transparent address</message>
   <message name="IDS_BRAVE_WALLET_ZCASH_INVALID_ADDRESS_NETWORK_MISMATCH" desc="Invalid recipient zcash unified address error - network mismatch" formatter_data="webui=Wallet">Network mismatch</message>
   <message name="IDS_BRAVE_WALLET_ZCASH_INVALID_UNIFIED_ADDRESS" desc="Invalid recipient zcash unified address error" formatter_data="webui=Wallet">Wrong unified address format</message>
+  <message name="IDS_BRAVE_WALLET_ZCASH_INVALID_RECIPIENT_TYPE" desc="Send error when the receiver type in a Zcash unified address is unknown or not allowed for the selected transaction" formatter_data="webui=Wallet">This Zcash address has a receiver type that isn’t supported for this transaction.</message>
   <message name="IDS_BRAVE_WALLET_ZCASH_INVALID_UNIFIED_ADDRESS_MISSING_ORCHARD_PART" desc="Invalid recipient zcash unified address error - orchard part missing" formatter_data="webui=Wallet">Orchard part is missing</message>
   <message name="IDS_BRAVE_WALLET_ZCASH_INVALID_UNIFIED_ADDRESS_MISSING_TRANSPARENT_PART" desc="Invalid recipient zcash unified address error - transparent part missing" formatter_data="webui=Wallet">Transparent part is missing</message>
   <message name="IDS_BRAVE_WALLET_CHECKSUM_MODAL_TITLE" desc="Invalid checksum modal title" formatter_data="webui=Wallet">How can I find the right address?</message>
