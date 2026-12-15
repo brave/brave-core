@@ -68,11 +68,13 @@ public class BraveBookmarkUtils extends BookmarkUtils {
             AppCompatActivity appCompatActivity,
             boolean isImport,
             boolean isSuccess,
-            String exportFilePath) {
+            String exportFilePath,
+            @Nullable Tab tabToReload) {
         try {
             BraveBookmarkImportExportDialogFragment dialogFragment =
                     BraveBookmarkImportExportDialogFragment.newInstance(
                             isImport, isSuccess, exportFilePath);
+            dialogFragment.setTabToReload(tabToReload);
             dialogFragment.show(
                     appCompatActivity.getSupportFragmentManager(),
                     "BraveBookmarkImportExportDialogFragment");

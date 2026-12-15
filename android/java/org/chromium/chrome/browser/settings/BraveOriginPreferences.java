@@ -6,9 +6,7 @@
 package org.chromium.chrome.browser.settings;
 
 import android.content.Context;
-import android.content.Intent;
 import android.graphics.Rect;
-import android.net.Uri;
 import android.os.Bundle;
 import android.text.SpannableString;
 import android.text.Spanned;
@@ -38,15 +36,15 @@ import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.BraveConfig;
 import org.chromium.chrome.browser.BraveRelaunchUtils;
-import org.chromium.chrome.browser.IntentHandler;
 import org.chromium.chrome.browser.billing.InAppPurchaseWrapper;
 import org.chromium.chrome.browser.billing.LinkSubscriptionUtils;
 import org.chromium.chrome.browser.brave_origin.BraveOriginSubscriptionPrefs;
 import org.chromium.chrome.browser.brave_origin.BraveOriginSubscriptionPrefs.CredentialFetchResult;
-import org.chromium.chrome.browser.document.ChromeLauncherActivity;
 import org.chromium.chrome.browser.flags.ChromeFeatureList;
 import org.chromium.chrome.browser.policy.BravePolicyConstants;
 import org.chromium.chrome.browser.profiles.Profile;
+import org.chromium.chrome.browser.tab.TabLaunchType;
+import org.chromium.chrome.browser.tabmodel.document.ChromeAsyncTabLauncher;
 import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
 import org.chromium.components.browser_ui.settings.SettingsUtils;
 import org.chromium.components.browser_ui.settings.search.BaseSearchIndexProvider;
@@ -171,20 +169,11 @@ public class BraveOriginPreferences extends BravePreferenceFragment
 
             linkPurchase.setOnPreferenceClickListener(
                     preference -> {
-                        Intent intent =
-                                new Intent(
-                                        Intent.ACTION_VIEW,
-                                        Uri.parse(
-                                                LinkSubscriptionUtils.getBraveAccountLinkUrl(
-                                                        InAppPurchaseWrapper.SubscriptionProduct
-                                                                .ORIGIN)));
-                        intent.putExtra(
-                                IntentHandler.EXTRA_TAB_OPEN_TYPE,
-                                IntentHandler.TabOpenType.REUSE_URL_MATCHING_TAB_ELSE_NEW_TAB);
-                        intent.setClass(requireActivity(), ChromeLauncherActivity.class);
-                        intent.addFlags(
-                                Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                        IntentHandler.startActivityForTrustedIntent(requireActivity(), intent);
+                        new ChromeAsyncTabLauncher(/* incognito= */ false, requireActivity())
+                                .launchUrl(
+                                        LinkSubscriptionUtils.getBraveAccountLinkUrl(
+                                                InAppPurchaseWrapper.SubscriptionProduct.ORIGIN),
+                                        TabLaunchType.FROM_CHROME_UI);
                         return true;
                     });
         }
@@ -450,15 +439,8 @@ public class BraveOriginPreferences extends BravePreferenceFragment
                     new ClickableSpan() {
                         @Override
                         public void onClick(View widget) {
-                            Intent intent =
-                                    new Intent(Intent.ACTION_VIEW, Uri.parse(BRAVE_SUPPORT_URL));
-                            intent.putExtra(
-                                    IntentHandler.EXTRA_TAB_OPEN_TYPE,
-                                    IntentHandler.TabOpenType.REUSE_URL_MATCHING_TAB_ELSE_NEW_TAB);
-                            intent.setClass(requireActivity(), ChromeLauncherActivity.class);
-                            intent.addFlags(
-                                    Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                            IntentHandler.startActivityForTrustedIntent(requireActivity(), intent);
+                            new ChromeAsyncTabLauncher(/* incognito= */ false, requireActivity())
+                                    .launchUrl(BRAVE_SUPPORT_URL, TabLaunchType.FROM_CHROME_UI);
                         }
                     },
                     start,

@@ -5,8 +5,6 @@
 
 package org.chromium.chrome.browser.brave_origin;
 
-import android.content.Intent;
-import android.net.Uri;
 import android.view.View;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -21,14 +19,14 @@ import org.chromium.base.supplier.OneshotSupplier;
 import org.chromium.base.task.PostTask;
 import org.chromium.base.task.TaskTraits;
 import org.chromium.chrome.R;
-import org.chromium.chrome.browser.IntentHandler;
 import org.chromium.chrome.browser.billing.InAppPurchaseWrapper;
 import org.chromium.chrome.browser.billing.LinkSubscriptionUtils;
-import org.chromium.chrome.browser.document.ChromeLauncherActivity;
 import org.chromium.chrome.browser.init.ActivityProfileProvider;
 import org.chromium.chrome.browser.init.AsyncInitializationActivity;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.profiles.ProfileProvider;
+import org.chromium.chrome.browser.tab.TabLaunchType;
+import org.chromium.chrome.browser.tabmodel.document.ChromeAsyncTabLauncher;
 import org.chromium.chrome.browser.util.LiveDataUtil;
 
 /**
@@ -89,20 +87,12 @@ public class BraveOriginPlansActivity extends AsyncInitializationActivity {
         // Set up click listener for get login code button
         getLoginCodeButton.setOnClickListener(
                 v -> {
-                    Intent intent =
-                            new Intent(
-                                    Intent.ACTION_VIEW,
-                                    Uri.parse(
-                                            LinkSubscriptionUtils.getBraveAccountRecoverUrl(
-                                                    InAppPurchaseWrapper.SubscriptionProduct
-                                                            .ORIGIN)));
-                    intent.putExtra(
-                            IntentHandler.EXTRA_TAB_OPEN_TYPE,
-                            IntentHandler.TabOpenType.REUSE_URL_MATCHING_TAB_ELSE_NEW_TAB);
-                    intent.setClass(BraveOriginPlansActivity.this, ChromeLauncherActivity.class);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                    IntentHandler.startActivityForTrustedIntent(
-                            BraveOriginPlansActivity.this, intent);
+                    new ChromeAsyncTabLauncher(
+                                    /* incognito= */ false, BraveOriginPlansActivity.this)
+                            .launchUrl(
+                                    LinkSubscriptionUtils.getBraveAccountRecoverUrl(
+                                            InAppPurchaseWrapper.SubscriptionProduct.ORIGIN),
+                                    TabLaunchType.FROM_CHROME_UI);
                 });
 
         onInitialLayoutInflationComplete();

@@ -46,9 +46,7 @@ import org.chromium.chrome.browser.homepage.HomepageManager;
 import org.chromium.chrome.browser.layouts.LayoutStateProvider;
 import org.chromium.chrome.browser.layouts.LayoutType;
 import org.chromium.chrome.browser.night_mode.GlobalNightModeStateProviderHolder;
-import org.chromium.chrome.browser.tab.TabLaunchType;
 import org.chromium.chrome.browser.tabmodel.IncognitoStateProvider;
-import org.chromium.chrome.browser.tabmodel.TabModel;
 import org.chromium.chrome.browser.tabmodel.TabModelSelector;
 import org.chromium.chrome.browser.theme.ThemeColorProvider;
 import org.chromium.chrome.browser.toolbar.LocationBarModel;
@@ -96,6 +94,7 @@ class BottomToolbarCoordinator implements View.OnLongClickListener {
     private final BookmarkManagerOpener mBookmarkManagerOpener;
     private boolean mIsInTabSwitcherMode;
     private @Nullable TabModelSelector mTabModelSelector;
+    private final Callback<Integer> mOnMenuItemSelected;
 
     private final Context mContext = ContextUtils.getApplicationContext();
 
@@ -103,6 +102,7 @@ class BottomToolbarCoordinator implements View.OnLongClickListener {
             ScrollingBottomViewResourceFrameLayout scrollingBottomView,
             View root,
             ActivityTabProvider tabProvider,
+            Callback<Integer> onMenuItemSelected,
             OnLongClickListener tabsSwitcherLongClickListner,
             ThemeColorProvider themeColorProvider,
             Runnable openHomepageAction,
@@ -112,6 +112,7 @@ class BottomToolbarCoordinator implements View.OnLongClickListener {
             BottomControlsMediator bottomControlsMediator,
             NullableObservableSupplier<BookmarkModel> bookmarkModelSupplier,
             LocationBarModel locationBarModel) {
+        mOnMenuItemSelected = onMenuItemSelected;
         layoutStateProviderSupplier.onAvailable(
                 mCallbackController.makeCancelable(this::setLayoutStateProvider));
 
@@ -415,13 +416,7 @@ class BottomToolbarCoordinator implements View.OnLongClickListener {
                 .setVisible(!selector.isIncognitoBrandedModelSelected());
         popup.setOnMenuItemClickListener(
                 item -> {
-                    int id = item.getItemId();
-                    if (id != R.id.new_tab_menu_id && id != R.id.new_incognito_tab_menu_id) {
-                        return false;
-                    }
-                    TabModel model = selector.getModel(id == R.id.new_incognito_tab_menu_id);
-                    model.commitAllTabClosures();
-                    model.getTabCreator().launchNtp(TabLaunchType.FROM_CHROME_UI);
+                    mOnMenuItemSelected.onResult(item.getItemId());
                     return true;
                 });
         popup.show();

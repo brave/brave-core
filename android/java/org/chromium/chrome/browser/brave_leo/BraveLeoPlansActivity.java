@@ -5,8 +5,6 @@
 
 package org.chromium.chrome.browser.brave_leo;
 
-import android.content.Intent;
-import android.net.Uri;
 import android.text.SpannableString;
 import android.view.View;
 import android.widget.LinearLayout;
@@ -20,13 +18,13 @@ import com.android.billingclient.api.ProductDetails;
 
 import org.chromium.base.supplier.OneshotSupplier;
 import org.chromium.chrome.R;
-import org.chromium.chrome.browser.IntentHandler;
 import org.chromium.chrome.browser.billing.InAppPurchaseWrapper;
 import org.chromium.chrome.browser.billing.LinkSubscriptionUtils;
-import org.chromium.chrome.browser.document.ChromeLauncherActivity;
 import org.chromium.chrome.browser.init.ActivityProfileProvider;
 import org.chromium.chrome.browser.init.AsyncInitializationActivity;
 import org.chromium.chrome.browser.profiles.ProfileProvider;
+import org.chromium.chrome.browser.tab.TabLaunchType;
+import org.chromium.chrome.browser.tabmodel.document.ChromeAsyncTabLauncher;
 import org.chromium.chrome.browser.util.LiveDataUtil;
 
 /** Brave's Activity for AI Chat Plans */
@@ -95,18 +93,11 @@ public class BraveLeoPlansActivity extends AsyncInitializationActivity {
         TextView refreshCredentialsButton = findViewById(R.id.refresh_credentials_button);
         refreshCredentialsButton.setOnClickListener(
                 v -> {
-                    Intent intent =
-                            new Intent(
-                                    Intent.ACTION_VIEW,
-                                    Uri.parse(
-                                            LinkSubscriptionUtils.getBraveAccountRecoverUrl(
-                                                    InAppPurchaseWrapper.SubscriptionProduct.LEO)));
-                    intent.putExtra(
-                            IntentHandler.EXTRA_TAB_OPEN_TYPE,
-                            IntentHandler.TabOpenType.REUSE_URL_MATCHING_TAB_ELSE_NEW_TAB);
-                    intent.setClass(BraveLeoPlansActivity.this, ChromeLauncherActivity.class);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                    IntentHandler.startActivityForTrustedIntent(BraveLeoPlansActivity.this, intent);
+                    new ChromeAsyncTabLauncher(/* incognito= */ false, BraveLeoPlansActivity.this)
+                            .launchUrl(
+                                    LinkSubscriptionUtils.getBraveAccountRecoverUrl(
+                                            InAppPurchaseWrapper.SubscriptionProduct.LEO),
+                                    TabLaunchType.FROM_CHROME_UI);
                 });
 
         onInitialLayoutInflationComplete();

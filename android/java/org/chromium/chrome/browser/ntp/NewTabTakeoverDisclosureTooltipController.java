@@ -14,7 +14,6 @@ import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.preferences.BravePref;
-import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.components.prefs.PrefService;
 import org.chromium.content_public.browser.LoadUrlParams;
 
@@ -35,7 +34,7 @@ class NewTabTakeoverDisclosureTooltipController {
     }
 
     private final View mRootView;
-    private final Tab mTab;
+    private final NewTabPageManager mNewTabPageManager;
     private final PrefService mPrefService;
     private final BooleanSupplier mIsRewardsEnabled;
     private final TooltipFactory mTooltipFactory;
@@ -54,7 +53,9 @@ class NewTabTakeoverDisclosureTooltipController {
                 public void onLearnMoreClicked(NewTabTakeoverDisclosureTooltip tooltip) {
                     dismiss();
                     suppressAutoDisplay();
-                    mTab.loadUrl(new LoadUrlParams(NewTabTakeoverDisclosureTooltip.LEARN_MORE_URL));
+                    mNewTabPageManager.loadUrl(
+                            new LoadUrlParams(NewTabTakeoverDisclosureTooltip.LEARN_MORE_URL),
+                            /* incognito= */ false);
                 }
 
                 @Override
@@ -71,12 +72,12 @@ class NewTabTakeoverDisclosureTooltipController {
             View rootView,
             PrefService prefService,
             BooleanSupplier isRewardsEnabled,
-            Tab tab,
+            NewTabPageManager newTabPageManager,
             TooltipFactory tooltipFactory,
             Consumer<Runnable> runWhenDisclosureLabelSettles,
             boolean shouldAutoDisplay) {
         mRootView = rootView;
-        mTab = tab;
+        mNewTabPageManager = newTabPageManager;
         mPrefService = prefService;
         mIsRewardsEnabled = isRewardsEnabled;
         mTooltipFactory = tooltipFactory;

@@ -29,7 +29,6 @@ import org.robolectric.Robolectric;
 import org.chromium.base.test.BaseRobolectricTestRunner;
 import org.chromium.chrome.browser.brave_news.models.FeedItemsCard;
 import org.chromium.chrome.browser.preferences.BravePref;
-import org.chromium.chrome.browser.tab.Tab;
 import org.chromium.components.prefs.PrefService;
 import org.chromium.ui.base.ViewUtils;
 
@@ -71,7 +70,7 @@ public class BraveNtpAdapterTopSitesToggleTest {
                         mActivity,
                         /* profile= */ null,
                         mPrefService,
-                        mock(Tab.class),
+                        mock(NewTabPageManager.class),
                         /* onBraveNtpListener= */ null,
                         /* glide= */ null,
                         new CopyOnWriteArrayList<FeedItemsCard>(),

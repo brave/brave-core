@@ -7,9 +7,7 @@ package org.chromium.chrome.browser.vpn.activities;
 
 import static android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE;
 
-import android.content.Intent;
 import android.graphics.Paint;
-import android.net.Uri;
 import android.text.SpannableString;
 import android.text.style.StyleSpan;
 import android.text.style.TextAppearanceSpan;
@@ -28,10 +26,10 @@ import androidx.appcompat.widget.Toolbar;
 import com.android.billingclient.api.ProductDetails;
 
 import org.chromium.chrome.R;
-import org.chromium.chrome.browser.IntentHandler;
 import org.chromium.chrome.browser.billing.InAppPurchaseWrapper;
 import org.chromium.chrome.browser.billing.LinkSubscriptionUtils;
-import org.chromium.chrome.browser.document.ChromeLauncherActivity;
+import org.chromium.chrome.browser.tab.TabLaunchType;
+import org.chromium.chrome.browser.tabmodel.document.ChromeAsyncTabLauncher;
 import org.chromium.chrome.browser.util.LiveDataUtil;
 import org.chromium.chrome.browser.vpn.utils.BraveVpnUtils;
 import org.chromium.ui.text.SpanApplier;
@@ -124,18 +122,11 @@ public class VpnPaywallActivity extends BraveVpnParentActivity {
         TextView refreshCredentialsButton = findViewById(R.id.refresh_credentials_button);
         refreshCredentialsButton.setOnClickListener(
                 v -> {
-                    Intent intent =
-                            new Intent(
-                                    Intent.ACTION_VIEW,
-                                    Uri.parse(
-                                            LinkSubscriptionUtils.getBraveAccountRecoverUrl(
-                                                    InAppPurchaseWrapper.SubscriptionProduct.VPN)));
-                    intent.putExtra(
-                            IntentHandler.EXTRA_TAB_OPEN_TYPE,
-                            IntentHandler.TabOpenType.REUSE_URL_MATCHING_TAB_ELSE_NEW_TAB);
-                    intent.setClass(VpnPaywallActivity.this, ChromeLauncherActivity.class);
-                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                    IntentHandler.startActivityForTrustedIntent(VpnPaywallActivity.this, intent);
+                    new ChromeAsyncTabLauncher(/* incognito= */ false, VpnPaywallActivity.this)
+                            .launchUrl(
+                                    LinkSubscriptionUtils.getBraveAccountRecoverUrl(
+                                            InAppPurchaseWrapper.SubscriptionProduct.VPN),
+                                    TabLaunchType.FROM_CHROME_UI);
                 });
 
         mBtnVpnPlanAction = findViewById(R.id.vpn_plan_action_button);
