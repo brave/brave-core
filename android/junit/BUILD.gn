@@ -415,14 +415,26 @@ if (is_android) {
   }
 
   robolectric_library("brave_junit_tests_org.chromium.chrome.browser.omnibox") {
-    sources = [ "src/org/chromium/chrome/browser/omnibox/BraveLocationBarFocusScrimHandlerUnitTest.java" ]
+    sources = [
+      "src/org/chromium/chrome/browser/omnibox/BraveLocationBarFocusScrimHandlerUnitTest.java",
+      "src/org/chromium/chrome/browser/omnibox/BraveSearchEngineServiceUnitTest.java",
+    ]
 
     deps = [
       "//base:base_java_test_support",
       "//chrome/android/junit:chrome_junit_tests_helper",
       "//chrome/browser/flags:java",
+      "//chrome/browser/locale:java",
+      "//chrome/browser/profiles/android:java",
+      "//chrome/browser/search_engines/android:java",
+      "//chrome/browser/ui/android/favicon:java",
       "//chrome/browser/ui/android/omnibox:java",
       "//chrome/browser/ui/android/theme:java",
+      "//components/image_fetcher:java",
+      "//components/search_engines/android:java",
+      "//third_party/jni_zero:jni_zero_java",
+      "//third_party/mockito:mockito_java",
+      "//url:gurl_java",
     ]
   }
 

@@ -1,0 +1,16 @@
+diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/SearchEngineService.java b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/SearchEngineService.java
+index 35c99d133cf0c7bf695a02496af07a5cc12a05b4..1444466e4874ab373377a75082f26755ce2ff8e9 100644
+--- a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/SearchEngineService.java
++++ b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/SearchEngineService.java
+@@ -530,6 +530,11 @@ public class SearchEngineService implements Destroyable, TemplateUrlServiceObser
+     @VisibleForTesting
+     void retrieveFaviconFromDefaultResources(
+             TemplateUrl templateUrl, Callback<@Nullable StatusIconResource> callback) {
++        if ("search.brave.com".equals(new GURL(templateUrl.getURL()).getHost())) {
++            callback.onResult(new StatusIconResource(R.drawable.ic_brave, Resources.ID_NULL));
++            return;
++        }
++
+         if (mTemplateUrlService.getSearchEngineTypeFromTemplateUrl(templateUrl.getKeyword())
+                 != SearchEngineType.SEARCH_ENGINE_GOOGLE) {
+             // Fall back to next source.
