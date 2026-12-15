@@ -131,6 +131,9 @@ mojom("mojom") {
     "mojom/brave_wallet_common.mojom",
     "polkadot_bridge.mojom",
   ]
+  if (enable_zcash_wasm_core) {
+    sources += [ "zcash_core.mojom" ]
+  }
   public_deps = [
     "//mojo/public/mojom/base",
     "//url/mojom:url_mojom_gurl",
