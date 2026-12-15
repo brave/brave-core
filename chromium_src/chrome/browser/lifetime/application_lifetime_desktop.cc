@@ -21,15 +21,15 @@
 
 namespace chrome {
 
-void AttemptRestart() {
+void AttemptRestart(RestartReason reason) {
   if (!brave_relaunch_handler::RelaunchOnMac()) {
-    AttemptRestart_ChromiumImpl();
+    AttemptRestart_ChromiumImpl(reason);
   }
 }
 
-void RelaunchIgnoreUnloadHandlers() {
+void RelaunchIgnoreUnloadHandlers(RestartReason reason) {
   if (!brave_relaunch_handler::RelaunchOnMac()) {
-    RelaunchIgnoreUnloadHandlers_ChromiumImpl();
+    RelaunchIgnoreUnloadHandlers_ChromiumImpl(reason);
   }
 }
 
