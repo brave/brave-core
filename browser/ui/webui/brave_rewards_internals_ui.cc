@@ -398,7 +398,7 @@ void RewardsInternalsDOMHandler::ToggleVerboseLoggingAndRestart(
   flags_ui::PrefServiceFlagsStorage flags_storage(
       g_browser_process->local_state());
   about_flags::SetFeatureEntryEnabled(&flags_storage, internal_name, true);
-  chrome::AttemptRestart();
+  chrome::AttemptRestart(chrome::RestartReason::kConfigurationChanged);
 }
 
 void RewardsInternalsDOMHandler::GetEnvironment(const base::ListValue& args) {
