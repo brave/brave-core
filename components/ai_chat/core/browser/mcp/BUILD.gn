@@ -11,8 +11,12 @@ static_library("mcp") {
   visibility = [ ":unit_tests" ]
 
   sources = [
+    "mcp_client.cc",
+    "mcp_client.h",
     "mcp_endpoint_validator.cc",
     "mcp_endpoint_validator.h",
+    "mcp_json_rpc.cc",
+    "mcp_json_rpc.h",
     "mcp_streamable_http_transport.cc",
     "mcp_streamable_http_transport.h",
     "mcp_transport.cc",
@@ -24,14 +28,17 @@ static_library("mcp") {
   public_deps = [
     "//base",
     "//brave/components/api_request_helper",
+    "//third_party/abseil-cpp:absl",
     "//url",
   ]
 
   deps = [
     "//brave/components/ai_chat/core/common",
+    "//brave/components/version_info",
     "//net",
     "//net/traffic_annotation",
     "//services/network/public/cpp",
+    "//third_party/icu",
   ]
 }
 
@@ -63,7 +70,9 @@ source_set("test_support") {
 source_set("unit_tests") {
   testonly = true
   sources = [
+    "mcp_client_unittest.cc",
     "mcp_endpoint_validator_unittest.cc",
+    "mcp_json_rpc_unittest.cc",
     "mcp_streamable_http_transport_unittest.cc",
     "mcp_types_unittest.cc",
   ]
@@ -74,11 +83,13 @@ source_set("unit_tests") {
     "//base",
     "//base/test:test_support",
     "//brave/components/ai_chat/core/common",
+    "//brave/components/version_info",
     "//mojo/public/cpp/system",
     "//net",
     "//services/network:test_support",
     "//services/network/public/cpp",
     "//services/network/public/mojom",
+    "//testing/gmock",
     "//testing/gtest",
     "//url",
   ]
