@@ -12,24 +12,15 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
 
-import androidx.annotation.Nullable;
-
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.preferences.BravePrefServiceBridge;
-import org.chromium.chrome.browser.tab.Tab;
-import org.chromium.content_public.browser.LoadUrlParams;
+import org.chromium.chrome.browser.tab.TabLaunchType;
+import org.chromium.chrome.browser.tabmodel.document.ChromeAsyncTabLauncher;
 
 public class OpenYtInBraveDialogFragment extends BraveDialogFragment
         implements View.OnClickListener {
 
     public static final String YOUTUBE_URL = "https://youtube.com";
-
-    private @Nullable Tab mTab;
-
-    /** Sets the tab that YouTube opens in. */
-    public void setTab(@Nullable Tab tab) {
-        mTab = tab;
-    }
 
     @Override
     public View onCreateView(
@@ -50,9 +41,8 @@ public class OpenYtInBraveDialogFragment extends BraveDialogFragment
     public void onClick(View view) {
         if (view.getId() == R.id.btn_done) {
             BravePrefServiceBridge.getInstance().setPlayYTVideoInBrowserEnabled(true);
-            if (mTab != null) {
-                mTab.loadUrl(new LoadUrlParams(YOUTUBE_URL));
-            }
+            new ChromeAsyncTabLauncher(/* incognito= */ false, requireActivity())
+                    .launchUrl(YOUTUBE_URL, TabLaunchType.FROM_CHROME_UI);
         }
         dismiss();
     }
