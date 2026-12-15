@@ -1,0 +1,48 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Add the Brave helper that retries binds refused in the background.
+    add_after_line:
+      line: 'public class ChildProcessConnection {'
+      code: |2
+            private final BraveForegroundBindRetry mBraveForegroundBindRetry =
+                    new BraveForegroundBindRetry();
+
+  - description: |-
+      Retry a bind refused in the background once the app is foregrounded.
+
+      MagicOS iAware refuses the GPU and renderer service binds when the
+      browser is cold-started in the background (e.g. by a Custom Tabs
+      warmup). Upstream reports the failure with a zero pid, which the
+      launcher ignores, so the GPU process is never started and the browser
+      later crashes with "Timed out waiting for GPU channel".
+      See https://github.com/brave/brave-browser/issues/61880.
+    regex:
+      re_pattern: '(void start\(.*?\{.*?if \(!bind\(initialBindingState\)\) \{)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+                        if (mBraveForegroundBindRetry.maybeScheduleRetry(
+                                mLauncherHandler,
+                                () -> bind(initialBindingState),
+                                this::notifyChildProcessDied)) {
+                            return;
+                        }
+
+  - description: |-
+      Drop a pending bind retry when the connection is stopped.
+    add_after_line:
+      line: 'public void stop() {'
+      code: |2-
+                mBraveForegroundBindRetry.cancel();
+
+  - description: |-
+      Drop a pending bind retry when the connection is killed.
+    add_after_line:
+      line: 'public void kill() {'
+      code: |2-
+                mBraveForegroundBindRetry.cancel();

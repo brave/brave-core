@@ -13,10 +13,13 @@ if (is_android) {
   robolectric_library("brave_junit_tests_org.chromium.base") {
     sources = [
       "src/org/chromium/base/BraveCommandLineInitUtilTest.java",
+      "src/org/chromium/base/process_launcher/BraveChildProcessConnectionTest.java",
+      "src/org/chromium/base/process_launcher/BraveForegroundBindRetryTest.java",
       "src/org/chromium/base/version_info/BraveVersionInfoTest.java",
     ]
 
     deps = [
+      "//base:process_launcher_java",
       "//base/version_info/android:version_constants_java",
       "//chrome/android/junit:chrome_junit_tests_helper",
     ]
