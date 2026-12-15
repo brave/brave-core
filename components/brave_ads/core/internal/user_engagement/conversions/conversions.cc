@@ -61,21 +61,31 @@ void Conversions::MaybeConvert(int32_t tab_id,
 
   BLOG(1, "Checking for campaign conversions");
 
-  GetCampaignConversions(tab_id, redirect_chain);
+  // Drawn from a single ever-increasing counter, not incremented per tab, so
+  // a number is never reissued even if `tab_id` is later reused.
+  const size_t conversion_check_sequence_number =
+      ++next_conversion_check_sequence_number_;
+  conversion_check_sequence_number_by_tab_id_[tab_id] =
+      conversion_check_sequence_number;
+
+  GetCampaignConversions(tab_id, conversion_check_sequence_number,
+                         redirect_chain);
 }
 
 ///////////////////////////////////////////////////////////////////////////////
 
 void Conversions::GetCampaignConversions(
     int32_t tab_id,
+    size_t conversion_check_sequence_number,
     const std::vector<GURL>& redirect_chain) {
-  campaign_conversions_database_table_.GetUnexpired(
-      base::BindOnce(&Conversions::GetCampaignConversionsCallback,
-                     weak_factory_.GetWeakPtr(), tab_id, redirect_chain));
+  campaign_conversions_database_table_.GetUnexpired(base::BindOnce(
+      &Conversions::GetCampaignConversionsCallback, weak_factory_.GetWeakPtr(),
+      tab_id, conversion_check_sequence_number, redirect_chain));
 }
 
 void Conversions::GetCampaignConversionsCallback(
     int32_t tab_id,
+    size_t conversion_check_sequence_number,
     const std::vector<GURL>& redirect_chain,
     bool success,
     const CampaignConversionList& campaign_conversions) {
@@ -87,22 +97,26 @@ void Conversions::GetCampaignConversionsCallback(
     return BLOG(1, "There are no campaign conversions");
   }
 
-  GetAdEvents(tab_id, redirect_chain, campaign_conversions);
+  GetAdEvents(tab_id, conversion_check_sequence_number, redirect_chain,
+              campaign_conversions);
 }
 
 void Conversions::GetAdEvents(
     int32_t tab_id,
+    size_t conversion_check_sequence_number,
     const std::vector<GURL>& redirect_chain,
     const CampaignConversionList& campaign_conversions) {
   ad_events_database_table_.GetUnexpired(
       kAdEventsTimeWindow.Get(),
       base::BindOnce(&Conversions::GetAdEventsCallback,
-                     weak_factory_.GetWeakPtr(), tab_id, redirect_chain,
+                     weak_factory_.GetWeakPtr(), tab_id,
+                     conversion_check_sequence_number, redirect_chain,
                      campaign_conversions));
 }
 
 void Conversions::GetAdEventsCallback(
     int32_t tab_id,
+    size_t conversion_check_sequence_number,
     const std::vector<GURL>& redirect_chain,
     const CampaignConversionList& campaign_conversions,
     bool success,
@@ -111,11 +125,22 @@ void Conversions::GetAdEventsCallback(
     return BLOG(0, "Failed to get ad events");
   }
 
-  CheckForConversions(tab_id, redirect_chain, campaign_conversions, ad_events);
+  CheckForConversions(tab_id, conversion_check_sequence_number, redirect_chain,
+                      campaign_conversions, ad_events);
+}
+
+bool Conversions::IsCurrentConversionCheckAttempt(
+    int32_t tab_id,
+    size_t conversion_check_sequence_number) const {
+  const size_t* const current_sequence_number =
+      base::FindOrNull(conversion_check_sequence_number_by_tab_id_, tab_id);
+  return current_sequence_number != nullptr &&
+         *current_sequence_number == conversion_check_sequence_number;
 }
 
 void Conversions::CheckForConversions(
     int32_t tab_id,
+    size_t conversion_check_sequence_number,
     const std::vector<GURL>& redirect_chain,
     const CampaignConversionList& campaign_conversions,
     const AdEventList& ad_events) {
@@ -123,14 +148,21 @@ void Conversions::CheckForConversions(
               "redirect_chain", redirect_chain.size(), "campaign_conversions",
               campaign_conversions.size(), "ad_events", ad_events.size());
 
+  // Resolved before anything else touches pending state or cached order
+  // details, so a superseded response cannot interfere with a newer one.
+  const bool allow_reading_extracted_order =
+      IsCurrentConversionCheckAttempt(tab_id, conversion_check_sequence_number);
+
   const CampaignConversionList matching_campaign_conversions =
       GetMatchingCampaignConversions(campaign_conversions, redirect_chain);
 
   CampaignConversionBucketMap campaign_conversion_buckets =
       SortCampaignConversionsIntoBuckets(matching_campaign_conversions);
 
-  // Must run even when nothing matches, as navigating to an unrelated page
-  // is exactly when a tab's stale attempted ad events need pruning.
+  // Always runs, even when superseded by a newer attempt already in flight;
+  // it reflects this call's own redirect chain, not cached state the race
+  // guard elsewhere protects, and skipping it here left a stale attempted
+  // ad event key in place, permanently blocking a later reconversion.
   PruneAttemptedAdEventKeysForTab(tab_id, campaign_conversion_buckets);
 
   if (matching_campaign_conversions.empty()) {
@@ -166,10 +198,10 @@ void Conversions::CheckForConversions(
     }
     const auto& [campaign_id, campaign_conversion_bucket] = *iter;
 
-    const AdEventConversionResult result =
-        MaybeConvertAdEvent(tab_id, redirect_chain, ad_event, campaign_id,
-                            campaign_conversion_bucket, campaign_conversion_cap,
-                            campaign_conversion_counts);
+    const AdEventConversionResult result = MaybeConvertAdEvent(
+        tab_id, redirect_chain, ad_event, campaign_id,
+        campaign_conversion_bucket, campaign_conversion_cap,
+        campaign_conversion_counts, allow_reading_extracted_order);
     if (result == AdEventConversionResult::kSkipped) {
       // Not yet resolved, so an older ad event for this campaign still gets
       // a chance.
@@ -199,7 +231,8 @@ Conversions::AdEventConversionResult Conversions::MaybeConvertAdEvent(
     const std::string& campaign_id,
     const CampaignConversionList& campaign_conversion_bucket,
     size_t campaign_conversion_cap,
-    CampaignConversionCountMap& campaign_conversion_counts) {
+    CampaignConversionCountMap& campaign_conversion_counts,
+    bool allow_reading_extracted_order) {
   // Have we exceeded the limit for campaign conversions?
   if (campaign_conversion_cap > 0 &&
       campaign_conversion_counts[campaign_id] == campaign_conversion_cap) {
@@ -249,7 +282,8 @@ Conversions::AdEventConversionResult Conversions::MaybeConvertAdEvent(
     deferred_ad_events_by_tab_id_[tab_id].push_back(
         std::move(conversion_attempt));
   } else {
-    Convert(tab_id, std::move(conversion_attempt));
+    Convert(tab_id, std::move(conversion_attempt),
+            allow_reading_extracted_order);
   }
 
   // Track the conversion count for this campaign so later checks can
@@ -289,13 +323,17 @@ base::flat_set<AttemptedAdEventKey>* Conversions::FindAttemptedAdEventKeys(
 }
 
 void Conversions::Convert(int32_t tab_id,
-                          ConversionAttemptInfo conversion_attempt) {
-  // Read the resolved order once here, not when `RecordAdEvent` finishes, since
-  // a later extraction on this same tab could overwrite it first.
+                          ConversionAttemptInfo conversion_attempt,
+                          bool allow_reading_extracted_order) {
+  // Read once here, not at the async write, since a later conversion could
+  // overwrite it first; skipped when the page is no longer current, since a
+  // superseded check's own cached order can no longer be trusted.
   ExtractedOrderInfo extracted_order;
-  if (std::optional<TabInfo> tab =
-          TabManager::GetInstance().MaybeGetForId(tab_id)) {
-    extracted_order = std::move(tab->extracted_order);
+  if (allow_reading_extracted_order) {
+    if (std::optional<TabInfo> tab =
+            TabManager::GetInstance().MaybeGetForId(tab_id)) {
+      extracted_order = std::move(tab->extracted_order);
+    }
   }
 
   // Only attach what this campaign itself requested, since the tab's cached
@@ -551,7 +589,10 @@ void Conversions::FlushDeferredConversionsForTab(int32_t tab_id) {
       continue;
     }
 
-    Convert(tab_id, std::move(deferred_conversion));
+    // Not subject to the async conversion-check race `Convert`'s other
+    // caller guards against, so always safe to read.
+    Convert(tab_id, std::move(deferred_conversion),
+            /*allow_reading_extracted_order=*/true);
   }
 
   if (!still_deferred_conversions.empty()) {
@@ -620,6 +661,9 @@ void Conversions::OnTabOrderExtractionWillNotResolve(int32_t tab_id) {
 
 void Conversions::OnDidCloseTab(int32_t tab_id) {
   attempted_ad_event_keys_by_tab_id_.erase(tab_id);
+  // Safe to erase, since a conversion check for a reused `tab_id` draws a
+  // fresh sequence number that no pending callback can already hold.
+  conversion_check_sequence_number_by_tab_id_.erase(tab_id);
   tab_ids_with_resolved_extracted_order_id_.erase(tab_id);
   tab_ids_with_resolved_extracted_order_value_.erase(tab_id);
 

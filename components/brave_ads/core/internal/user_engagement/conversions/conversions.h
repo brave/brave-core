@@ -76,26 +76,38 @@ class Conversions final : public TabManagerObserver {
 
  private:
   void GetCampaignConversions(int32_t tab_id,
+                              size_t conversion_check_sequence_number,
                               const std::vector<GURL>& redirect_chain);
   void GetCampaignConversionsCallback(
       int32_t tab_id,
+      size_t conversion_check_sequence_number,
       const std::vector<GURL>& redirect_chain,
       bool success,
       const CampaignConversionList& campaign_conversions);
 
   void GetAdEvents(int32_t tab_id,
+                   size_t conversion_check_sequence_number,
                    const std::vector<GURL>& redirect_chain,
                    const CampaignConversionList& campaign_conversions);
   void GetAdEventsCallback(int32_t tab_id,
+                           size_t conversion_check_sequence_number,
                            const std::vector<GURL>& redirect_chain,
                            const CampaignConversionList& campaign_conversions,
                            bool success,
                            const AdEventList& ad_events);
 
   void CheckForConversions(int32_t tab_id,
+                           size_t conversion_check_sequence_number,
                            const std::vector<GURL>& redirect_chain,
                            const CampaignConversionList& campaign_conversions,
                            const AdEventList& ad_events);
+
+  // Whether `conversion_check_sequence_number` is still the most recent
+  // `MaybeConvert` attempt for `tab_id`, so a superseded async response
+  // can tell it is no longer current before acting on stale state.
+  bool IsCurrentConversionCheckAttempt(
+      int32_t tab_id,
+      size_t conversion_check_sequence_number) const;
 
   // `kSkipped` means the cap, allow-list, or observation window rejected
   // `ad_event` before it was even attempted, so an older ad event for the
@@ -109,7 +121,8 @@ class Conversions final : public TabManagerObserver {
   };
 
   // Converts or defers `ad_event` for `campaign_id` if it is still within
-  // the cap and allowed to convert.
+  // the cap and allowed to convert. It converts either way, attaching the
+  // extracted order only when `allow_reading_extracted_order` is set.
   AdEventConversionResult MaybeConvertAdEvent(
       int32_t tab_id,
       const std::vector<GURL>& redirect_chain,
@@ -117,7 +130,8 @@ class Conversions final : public TabManagerObserver {
       const std::string& campaign_id,
       const CampaignConversionList& campaign_conversion_bucket,
       size_t campaign_conversion_cap,
-      CampaignConversionCountMap& campaign_conversion_counts);
+      CampaignConversionCountMap& campaign_conversion_counts,
+      bool allow_reading_extracted_order);
 
   void MaybeGetOrderPatternsForCampaignConversionsCallback(
       int32_t tab_id,
@@ -164,8 +178,11 @@ class Conversions final : public TabManagerObserver {
       const std::string& campaign_id);
 
   // Reads `conversion_attempt`'s own extraction request once here, so the
-  // attached order reflects what was true now, not at the async write.
-  void Convert(int32_t tab_id, ConversionAttemptInfo conversion_attempt);
+  // attached order reflects what was true now, not at the async write;
+  // skipped entirely when the page is no longer current.
+  void Convert(int32_t tab_id,
+               ConversionAttemptInfo conversion_attempt,
+               bool allow_reading_extracted_order);
   void ConvertCallback(int32_t tab_id,
                        const ConversionAttemptInfo& conversion_attempt,
                        ExtractedOrderInfo extracted_order,
@@ -184,6 +201,15 @@ class Conversions final : public TabManagerObserver {
   void OnTabOrderExtractionWillNotResolve(int32_t tab_id) override;
 
   base::ObserverList<ConversionsObserver> observers_;
+
+  // The most recent `MaybeConvert` attempt's sequence number for a tab, so a
+  // superseded attempt's callback can tell it is no longer the current one.
+  base::flat_map</*tab_id*/ int32_t, size_t>
+      conversion_check_sequence_number_by_tab_id_;
+
+  // Source of the values in `conversion_check_sequence_number_by_tab_id_`,
+  // shared across tabs so a value is never reissued, even after an erase.
+  size_t next_conversion_check_sequence_number_ = 0;
 
   // Per tab and campaign, ad events already converted since the tab last
   // matched the conversion URL pattern, so repeat matches cannot reconvert.
