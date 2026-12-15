@@ -22,8 +22,6 @@ import android.widget.PopupMenu;
 
 import androidx.browser.customtabs.CustomTabsIntent;
 
-import org.jni_zero.CalledByNative;
-
 import org.chromium.base.IntentUtils;
 import org.chromium.base.Log;
 import org.chromium.base.supplier.MonotonicObservableSupplier;
