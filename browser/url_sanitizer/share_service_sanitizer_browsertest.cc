@@ -183,7 +183,6 @@ IN_PROC_BROWSER_TEST_F(ShareServiceSanitizerBrowserTest, ShareUrl) {
 
   // A page without the JS permission is never sanitized.
   ASSERT_TRUE(ui_test_utils::NavigateToURL(
-      browser(),
-      GURL("https://no_permission.com/url_sanitizer/js_api.html")));
+      browser(), GURL("https://no_permission.com/url_sanitizer/js_api.html")));
   ShareAndExpectForwardedURL(tracking_url, tracking_url);
 }
