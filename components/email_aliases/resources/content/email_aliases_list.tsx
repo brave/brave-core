@@ -33,14 +33,17 @@ const AliasListIntro = styled(Row)`
   padding: ${spacing.l} ${spacing['2Xl']};
 `
 
+// The --email-aliases-* variables let a host page (e.g. the Android settings
+// page) override the list layout; the fallbacks are the desktop values.
 const Aliases = styled.div`
   border: ${color.divider.subtle} 1px solid;
-  border-radius: ${radius.m};
-  margin: ${spacing.l} ${spacing.xl} ${spacing.xl};
+  border-radius: var(--email-aliases-list-radius, ${radius.m});
+  margin: ${spacing.l} var(--email-aliases-list-margin-inline, ${spacing.xl})
+    ${spacing.xl};
 `
 
 const CreateButton = styled(Button)`
-  padding-left: ${spacing.xl};
+  padding-left: var(--email-aliases-list-margin-inline, ${spacing.xl});
   padding-bottom: ${spacing.xl};
   width: fit-content;
 `

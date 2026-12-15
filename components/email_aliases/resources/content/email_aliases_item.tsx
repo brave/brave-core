@@ -18,7 +18,8 @@ import Tooltip from '@brave/nala/react/tooltip'
 
 const AliasItemRow = styled(Row)`
   font: ${font.default.regular};
-  padding: ${spacing.l} ${spacing['2Xl']};
+  padding: ${spacing.l}
+    var(--email-aliases-item-padding-inline, ${spacing['2Xl']});
   border-top: ${color.divider.subtle} 1px solid;
   justify-content: space-between;
 
