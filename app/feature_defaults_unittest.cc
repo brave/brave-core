@@ -243,7 +243,6 @@ TEST(FeatureDefaultsTest, DisabledFeatures) {
 #endif
       &heap_profiling::kHeapProfilerReporting,
       &history::kOrganicRepeatableQueries,
-      &history_clusters::internal::kHistoryClustersInternalsPage,
       &history_clusters::internal::kJourneysImages,
       &history_clusters::internal::kOmniboxHistoryClusterProvider,
       &lens::features::kLensOverlay,
