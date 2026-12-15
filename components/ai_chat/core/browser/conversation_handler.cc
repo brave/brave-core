@@ -1395,6 +1395,8 @@ void ConversationHandler::StopGenerationAndMaybeGetHumanEntry(
 
   StopTask();
 
+  // A loop still waiting for its tools doesn't generate.
+  ++generation_loop_id_;
   connection_issue_retry_timer_.Stop();
   connection_issue_retry_count_ = 0;
   is_request_in_progress_ = false;
@@ -1808,21 +1810,36 @@ void ConversationHandler::InitToolsForNewGenerationLoop(
 
   // We can reset any already-created tools that don't want state to
   // survive between loops (i.e. when a new user message is received).
-  // Wait for all providers to finish before continuing.
-  auto barrier =
-      base::BarrierClosure(tool_providers_.size(), std::move(on_updated));
+  // Wait for all providers to finish before continuing, unless the loop is
+  // stopped or replaced meanwhile.
+  auto barrier = base::BarrierClosure(
+      tool_providers_.size(),
+      base::BindOnce(&ConversationHandler::RunIfGenerationLoopIsCurrent,
+                     weak_ptr_factory_.GetWeakPtr(), ++generation_loop_id_,
+                     std::move(on_updated)));
   for (auto& tool_provider : tool_providers_) {
     tool_provider->UpdateToolsForNewGenerationLoop(barrier);
+  }
+}
+
+void ConversationHandler::RunIfGenerationLoopIsCurrent(
+    uint64_t generation_loop_id,
+    base::OnceClosure closure) {
+  if (generation_loop_id == generation_loop_id_) {
+    std::move(closure).Run();
   }
 }
 
 void ConversationHandler::PerformAssistantGenerationWithPossibleContent(
     const std::optional<std::string>& thread_uuid) {
   if (associated_content_manager_->HasAssociatedContent()) {
-    // Fetch updated page content before performing generation
-    GeneratePageContent(
+    // Fetch updated page content before performing generation, unless the
+    // loop's stopped meanwhile.
+    GeneratePageContent(base::BindOnce(
+        &ConversationHandler::RunIfGenerationLoopIsCurrent,
+        weak_ptr_factory_.GetWeakPtr(), generation_loop_id_,
         base::BindOnce(&ConversationHandler::PerformAssistantGeneration,
-                       weak_ptr_factory_.GetWeakPtr(), thread_uuid));
+                       weak_ptr_factory_.GetWeakPtr(), thread_uuid)));
   } else {
     // Now the conversation is committed, we can remove some unneccessary data
     // if we're not associated with a page.
