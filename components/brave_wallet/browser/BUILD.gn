@@ -421,6 +421,14 @@ static_library("browser") {
     "//sql",
   ]
 
+  if (enable_zcash_wasm_core) {
+    sources += [
+      "zcash/zcash_core_client.cc",
+      "zcash/zcash_core_client.h",
+      "zcash/zcash_core_launcher.h",
+    ]
+  }
+
   if (enable_snap) {
     sources += [
       "snap_service.cc",
@@ -957,6 +965,10 @@ source_set("unit_tests") {
     "//brave/components/brave_wallet/browser/internal/orchard_storage",
     "//sql",
   ]
+
+  if (enable_zcash_wasm_core) {
+    sources += [ "zcash/zcash_core_client_unittest.cc" ]
+  }
 
   if (use_blink) {
     sources += [ "permission_utils_unittest.cc" ]
