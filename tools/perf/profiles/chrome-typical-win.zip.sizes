@@ -1,29 +1,30 @@
-Total size 95519K
+Total size 96413K
 
-GROUP chromium [71312K total]
+GROUP chromium [72135K total]
   2575K listdata.json 9.8200.9609 [ActorSafetyLists]
      2K Amount Extraction Heuristic Regexes 4 [AmountExtractionHeuristicRegexes]
      2K captcha_providers.json 8.5419.4434 [CaptchaProviders]
-  9385K crl-set-5369149932557800182.data 10974 [CertificateRevocation]
+  9440K crl-set-14437169644117769960.data 10993 [CertificateRevocation]
     31K chromeCommerceHeuristics 2023.3.30.1305 [CommerceHeuristics]
    237K Crowd Deny 2026.11.16.121 [Crowd Deny]
      9K fileTypePolicies 159.0.8152.0 [FileTypePolicies]
      9K MEI Preload 1.1.0.3 [MEIPreload]
   7744K OnDeviceHeadSuggestENUS500000 20251024.824731831.14 [OnDeviceHeadSuggestModel]
-    32K Geolocation Permission Predictions Model 2026.12.7.1609 [OptGuidePredictionModels]
+    65K Geolocation Permission Predictions Model 2026.12.14.1611 [OptGuidePredictionModels]
    128K Model Manifest 1.20261206.2 [OptimizationGuideModelsManifest]
-   557K Optimization Hints 791 [OptimizationHints]
+   551K Optimization Hints 795 [OptimizationHints]
      1K Origin Trials Updates 1.0.0.20 [OriginTrials]
-   429K pkiMetadata 1859 [PKIMetadata]
+   438K pkiMetadata 1863 [PKIMetadata]
      4K sslErrorAssistant 7 [SSLErrorAssistant]
    176K safetyTips 3092 [SafetyTips]
    426K Subresource Filtering Rules 9.74.0 [Subresource Filter]
      6K trustToken 2026.10.12.1 [TrustTokenKeyCommitments]
- 23743K WASM TTS Engine 20261110.1 [WasmTtsEngine]
+ 24476K WASM TTS Engine 20261214.1 [WasmTtsEngine]
  22435K WidevineCdm 4.10.3112.0 [WidevineCdm]
   1642K zxcvbnData 3 [ZxcvbnData]
   1728K hyphens-data 120.0.6050.0 [hyphen-data]
 
-GROUP large_files [17248K total]
-  1824K Safe Browsing\ChromeExtMalware.store.32_13441221261547772
- 15424K Safe Browsing\UrlSoceng.store.4_13441221262462004
+GROUP large_files [18150K total]
+  1823K Safe Browsing\ChromeExtMalware.store.32_13441825532540191
+  1031K Safe Browsing\UrlMalware.store.4_13441825532689987
+ 15294K Safe Browsing\UrlSoceng.store.4_13441825533450496
