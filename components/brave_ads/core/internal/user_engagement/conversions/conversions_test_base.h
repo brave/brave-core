@@ -7,6 +7,7 @@
 #define BRAVE_COMPONENTS_BRAVE_ADS_CORE_INTERNAL_USER_ENGAGEMENT_CONVERSIONS_CONVERSIONS_TEST_BASE_H_
 
 #include "base/functional/callback.h"
+#include "base/types/optional_ref.h"
 #include "brave/components/brave_ads/core/internal/common/test/test_base.h"
 #include "brave/components/brave_ads/core/internal/user_engagement/conversions/actions/conversion_action_types.h"
 #include "brave/components/brave_ads/core/internal/user_engagement/conversions/test/conversions_observer_mock.h"
@@ -44,6 +45,13 @@ class BraveAdsConversionsTestBase : public TestBase {
       base::OnceClosure did_convert_ad_closure);
 
   void VerifyOnDidNotConvertAdExpectation();
+
+  // Finds the recorded conversion ad event, the one for `campaign_id` if
+  // given, and asserts it carries the given order flags.
+  void VerifyConversionAdEventOrderFlagsExpectation(
+      base::optional_ref<const std::string> campaign_id,
+      bool has_order_id,
+      bool has_order_value);
 
   ConversionsObserverMock conversions_observer_mock_;
 };

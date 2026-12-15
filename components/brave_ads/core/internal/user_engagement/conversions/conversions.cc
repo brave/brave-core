@@ -295,7 +295,7 @@ void Conversions::Convert(int32_t tab_id,
   ExtractedOrderInfo extracted_order;
   if (std::optional<TabInfo> tab =
           TabManager::GetInstance().MaybeGetForId(tab_id)) {
-    extracted_order = tab->extracted_order;
+    extracted_order = std::move(tab->extracted_order);
   }
 
   // Only attach what this campaign itself requested, since the tab's cached

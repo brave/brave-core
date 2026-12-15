@@ -754,16 +754,9 @@ TEST_F(BraveAdsConversionsTest,
 
   // The recorded conversion event must reflect that no order ID/value was
   // found, rather than looking the same as one that was never requested.
-  base::test::TestFuture<bool, AdEventList> get_all_test_future;
-  test::GetAll(get_all_test_future.GetCallback<bool, const AdEventList&>());
-  const auto [success, ad_events] = get_all_test_future.Take();
-  ASSERT_TRUE(success);
-  const auto iter =
-      std::ranges::find(ad_events, mojom::ConfirmationType::kConversion,
-                        &AdEventInfo::confirmation_type);
-  ASSERT_NE(ad_events.cend(), iter);
-  EXPECT_FALSE(iter->has_order_id);
-  EXPECT_FALSE(iter->has_order_value);
+  VerifyConversionAdEventOrderFlagsExpectation(/*campaign_id=*/std::nullopt,
+                                               /*has_order_id=*/false,
+                                               /*has_order_value=*/false);
 }
 
 TEST_F(BraveAdsConversionsTest,
@@ -1173,16 +1166,9 @@ TEST_F(BraveAdsConversionsTest,
 
   // The recorded conversion event must persist that an order ID was found,
   // not just report it on this one notification.
-  base::test::TestFuture<bool, AdEventList> get_all_test_future;
-  test::GetAll(get_all_test_future.GetCallback<bool, const AdEventList&>());
-  const auto [success, ad_events] = get_all_test_future.Take();
-  ASSERT_TRUE(success);
-  const auto iter =
-      std::ranges::find(ad_events, mojom::ConfirmationType::kConversion,
-                        &AdEventInfo::confirmation_type);
-  ASSERT_NE(ad_events.cend(), iter);
-  EXPECT_TRUE(iter->has_order_id);
-  EXPECT_FALSE(iter->has_order_value);
+  VerifyConversionAdEventOrderFlagsExpectation(/*campaign_id=*/std::nullopt,
+                                               /*has_order_id=*/true,
+                                               /*has_order_value=*/false);
 }
 
 TEST_F(BraveAdsConversionsTest,
@@ -1260,15 +1246,10 @@ TEST_F(BraveAdsConversionsTest,
   EXPECT_EQ(1,
             std::ranges::count(ad_events, mojom::ConfirmationType::kConversion,
                                &AdEventInfo::confirmation_type));
-  const auto iter =
-      std::ranges::find_if(ad_events, [&ad_1](const AdEventInfo& ad_event) {
-        return ad_event.confirmation_type ==
-                   mojom::ConfirmationType::kConversion &&
-               ad_event.campaign_id == ad_1.campaign_id;
-      });
-  ASSERT_NE(ad_events.cend(), iter);
-  EXPECT_TRUE(iter->has_order_id);
-  EXPECT_FALSE(iter->has_order_value);
+
+  VerifyConversionAdEventOrderFlagsExpectation(ad_1.campaign_id,
+                                               /*has_order_id=*/true,
+                                               /*has_order_value=*/false);
 }
 
 TEST_F(BraveAdsConversionsTest,
