@@ -25,13 +25,13 @@ import org.chromium.base.ThreadUtils;
 import org.chromium.base.supplier.OneshotSupplier;
 import org.chromium.chrome.R;
 import org.chromium.chrome.browser.BraveLandscapeHelper;
-import org.chromium.chrome.browser.ChromeTabbedActivity;
 import org.chromium.chrome.browser.billing.InAppPurchaseWrapper;
 import org.chromium.chrome.browser.billing.PurchaseModel;
 import org.chromium.chrome.browser.init.ActivityProfileProvider;
 import org.chromium.chrome.browser.init.AsyncInitializationActivity;
 import org.chromium.chrome.browser.profiles.ProfileProvider;
 import org.chromium.chrome.browser.util.LiveDataUtil;
+import org.chromium.chrome.browser.util.TabUtils;
 import org.chromium.chrome.browser.vpn.BraveVpnNativeWorker;
 import org.chromium.chrome.browser.vpn.BraveVpnObserver;
 import org.chromium.chrome.browser.vpn.models.BraveVpnPrefModel;
@@ -318,11 +318,7 @@ public abstract class BraveVpnParentActivity extends AsyncInitializationActivity
                     // Only bring Chrome to the top when not in the server selection dialogs
                     // This is needed when user is registering/reactivating their account
                     if (shouldBringChromeToTop()) {
-                        Intent browserIntent =
-                                new Intent(BraveVpnParentActivity.this, ChromeTabbedActivity.class);
-                        browserIntent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                        browserIntent.setAction(Intent.ACTION_VIEW);
-                        startActivity(browserIntent);
+                        TabUtils.bringChromeTabbedActivityToTheTop(BraveVpnParentActivity.this);
                     }
                 } catch (Exception e) {
                     BraveVpnUtils.dismissProgressDialog();
