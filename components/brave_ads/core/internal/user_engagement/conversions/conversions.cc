@@ -252,6 +252,22 @@ void Conversions::GetCampaignConversionsAndAdEventsForConversionCheckCallback(
         /*allow_reading_extracted_order=*/true);
   }
 
+  // The tab has already left the page this check was for, without a newer
+  // check superseding this one, e.g. a back/forward or reload navigation to
+  // another domain, which `TabManager` reports through
+  // `OnTabWillClearExtractedOrder` alone. This page's extraction can never
+  // resolve now, and the only order a later trigger could carry belongs to
+  // another page, so convert without one rather than hold back.
+  if (const std::optional<TabInfo> tab =
+          TabManager::GetInstance().MaybeGetForId(tab_id);
+      !tab || tab->redirect_chain.empty() ||
+      tab->redirect_chain.back() != redirect_chain.back()) {
+    return ConvertMatchingAdEvents(
+        tab_id, ad_events, std::move(requiring_extraction_buckets),
+        campaign_conversion_cap, std::move(campaign_conversion_counts),
+        /*allow_reading_extracted_order=*/false);
+  }
+
   // Held back rather than convert ahead of the order it needs; resumed by
   // `OnTabExtractedOrder`, or best-effort on the next navigation or close.
   PendingConversionInfo pending_conversion;
