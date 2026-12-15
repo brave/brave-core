@@ -22,6 +22,7 @@ import org.chromium.chrome.browser.app.BraveActivity;
 import org.chromium.chrome.browser.billing.InAppPurchaseWrapper;
 import org.chromium.chrome.browser.billing.PurchaseModel;
 import org.chromium.chrome.browser.util.LiveDataUtil;
+import org.chromium.chrome.browser.util.TabUtils;
 import org.chromium.content_public.browser.WebContents;
 
 @JNINamespace("ai_chat")
@@ -92,6 +93,14 @@ public class BraveLeoUtils {
         braveLeoPlansIntent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         braveLeoPlansIntent.setAction(Intent.ACTION_VIEW);
         activity.startActivity(braveLeoPlansIntent);
+    }
+
+    public static void bringMainActivityOnTop() {
+        try {
+            TabUtils.bringChromeTabbedActivityToTheTop(BraveActivity.getBraveActivity());
+        } catch (BraveActivity.BraveActivityNotFoundException e) {
+            Log.e(TAG, "bringMainActivityOnTop error", e);
+        }
     }
 
     @NativeMethods
