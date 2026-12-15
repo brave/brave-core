@@ -176,6 +176,26 @@ TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
 }
 
 TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
+       MatchesThankYouUrlPatternOverCheckoutUrlPatternWhenBothMatch) {
+  // Arrange: an overlapping configuration resolves to thank you, since a
+  // page is never genuinely both.
+  CampaignConversionInfo campaign_conversion = test::BuildCampaignConversion(
+      /*campaign_id=*/"6ee347cb-6b51-4e44-a0e5-c8fc21bca9bf",
+      /*thank_you_url_pattern=*/"https://brave.com/order/*",
+      /*observation_window=*/base::Days(1));
+  campaign_conversion.checkout_url_pattern = "https://brave.com/order/*";
+
+  // Act
+  const std::optional<OrderExtractionPageType> matched_page_type =
+      MatchesUrl(campaign_conversion,
+                 /*url=*/GURL("https://brave.com/order/confirmation"));
+
+  // Assert
+  ASSERT_TRUE(matched_page_type);
+  EXPECT_EQ(OrderExtractionPageType::kThankYou, *matched_page_type);
+}
+
+TEST_F(BraveAdsOrderExtractionPatternsMatcherUtilTest,
        DoesNotMatchUrlForUnrelatedUrl) {
   // Arrange
   const CampaignConversionInfo campaign_conversion =

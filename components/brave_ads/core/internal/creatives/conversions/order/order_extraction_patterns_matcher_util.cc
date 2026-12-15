@@ -35,13 +35,13 @@ bool IsOrderExtractionEnabled(
 std::optional<OrderExtractionPageType> MatchesUrl(
     const CampaignConversionInfo& campaign_conversion,
     const GURL& url) {
+  if (MatchUrlPattern(url, campaign_conversion.thank_you_url_pattern)) {
+    return OrderExtractionPageType::kThankYou;
+  }
+
   if (campaign_conversion.checkout_url_pattern &&
       MatchUrlPattern(url, *campaign_conversion.checkout_url_pattern)) {
     return OrderExtractionPageType::kCheckout;
-  }
-
-  if (MatchUrlPattern(url, campaign_conversion.thank_you_url_pattern)) {
-    return OrderExtractionPageType::kThankYou;
   }
 
   return std::nullopt;
