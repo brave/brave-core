@@ -159,10 +159,8 @@ void Conversions::CheckForConversions(
   CampaignConversionBucketMap campaign_conversion_buckets =
       SortCampaignConversionsIntoBuckets(matching_campaign_conversions);
 
-  // Always runs, even when superseded by a newer attempt already in flight;
-  // it reflects this call's own redirect chain, not cached state the race
-  // guard elsewhere protects, and skipping it here left a stale attempted
-  // ad event key in place, permanently blocking a later reconversion.
+  // Runs even for a superseded check, since pruning depends only on this call's
+  // own redirect chain, and a stale key would block later reconversion.
   PruneAttemptedAdEventKeysForTab(tab_id, campaign_conversion_buckets);
 
   if (matching_campaign_conversions.empty()) {
