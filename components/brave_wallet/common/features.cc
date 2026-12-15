@@ -68,6 +68,10 @@ const base::FeatureParam<bool> kZCashShieldedTransactionsEnabled{
 const base::FeatureParam<bool> kZCashIronwoodEnabled{
     &kBraveWalletZCashFeature, "zcash_ironwood_enabled", true};
 
+const base::FeatureParam<bool> kZCashSaplingReceiverValidationEnabled{
+    &kBraveWalletZCashFeature, "zcash_sapling_receiver_validation_enabled",
+    false};
+
 BASE_FEATURE(kBraveWalletAnkrBalancesFeature,
              "BraveWalletAnkrBalances",
              base::FEATURE_DISABLED_BY_DEFAULT);

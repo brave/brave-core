@@ -5,12 +5,125 @@
 
 #include "brave/components/brave_wallet/common/zcash_utils.h"
 
+#include <algorithm>
+#include <string>
 #include <string_view>
+#include <vector>
 
+#include "base/containers/span.h"
+#include "base/strings/string_number_conversions.h"
+#include "base/strings/string_util.h"
+#include "base/test/scoped_feature_list.h"
+#include "brave/components/brave_wallet/common/features.h"
 #include "brave/components/brave_wallet/common/hex_utils.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
 namespace brave_wallet {
+
+namespace {
+
+// https://github.com/zcash/zcash-test-vectors/blob/b9f09e30590647bc3d6f80d7aa5b810d6882edd8/test-vectors/json/unified_address.json#L24
+constexpr char kUnifiedAddressWithUnsupportedReceiver[] =
+    "u1ln90fvpdtyjapnsqpa2xjsarmhu3k2qvdr6uc6upurnuvzh382jzmfyw40yu8avd2lj7"
+    "arvq57n0qmryy0flp7tm0fw05h366587mzzwwrls85da6l2sr7tuazmv5s02avxaxrl4j7"
+    "pau0u9xyp470y9hkca5m9g4735208w6957p82lxajzq4l2pqkam86y6jfx8cd8ecw2e05q"
+    "nh0qq95dr09sgz9hqmflzac7hsxj47yvjd69ej06ewdg97wsu2x9wg3ahfh6s4nvk65elw"
+    "cu5wl092ta38028p4lc2d6l7ea63s6uh4ek0ry9lg50acxuw2sdv02jh90tzh783d59gne"
+    "u8ue3wqefjmtndyquwq9kkxaedhtqh2yyjew93ua38vp8uchug0q7kg7qvp4l65t9yqaz2"
+    "w2p";
+
+struct ShieldedReceiverVector {
+  std::string_view sapling;
+  std::string_view orchard;
+};
+
+constexpr ShieldedReceiverVector kShieldedReceiverVectors[] = {
+    // https://github.com/zcash/zcash-test-vectors/blob/b9f09e30590647bc3d6f80d7aa5b810d6882edd8/test-vectors/json/unified_address.json#L6
+    {"9f6e0bf90a18fc0b9b83ae9f23ad4358648638482b5def8975635b66fd8a7083"
+     "35f9235a3186ec0f033f84",
+     "cecbe5e689a453a3fe10ccf7617e6c1fb382819d7fc9200a1f42092ac84a3037"
+     "8f8c1fb90dff71a6d5042d"},
+    // https://github.com/zcash/zcash-test-vectors/blob/b9f09e30590647bc3d6f80d7aa5b810d6882edd8/test-vectors/json/unified_address.json#L7
+    {"e1adf156a07d56bcac91bdb2f7bb3ea7c44569dcfee54273c09e8065807b6823"
+     "faa94a77219554d0f6e017",
+     "24f8a60cbd97e012618d56054ad39241411a28fdd50ee35efa91152f60d5fa211"
+     "72e5d458ddbcb6b709896"},
+    // https://github.com/zcash/zcash-test-vectors/blob/b9f09e30590647bc3d6f80d7aa5b810d6882edd8/test-vectors/json/unified_address.json#L8
+    {"60ba572f8e379312d86897025decdd64b4b95e2c4afa9d13726b8cc393edb498"
+     "8c51b976028f890f108bd2",
+     "1f24294ed1b405c7b3b1c3f13db5b9b27b5d0f2aca9d589a69e5be00eb978621"
+     "e6776e87ea326d47a34c1a"},
+    // https://github.com/zcash/zcash-test-vectors/blob/b9f09e30590647bc3d6f80d7aa5b810d6882edd8/test-vectors/json/unified_address.json#L9
+    {"88533c398a49c2513dc85162bf220abaf47dc983f14e908ddaaa7322dba16531"
+     "bc62efe750fe575c8d149b",
+     "953f3c78d103c32b60559299462ebb27348964b892acad10482fe502c99f0d524"
+     "959ba7be4f188e3a27138"},
+    // https://github.com/zcash/zcash-test-vectors/blob/b9f09e30590647bc3d6f80d7aa5b810d6882edd8/test-vectors/json/unified_address.json#L10
+    {"616fe1a9d887148d6ca10f48ccd92d0dcad24f7c4c9d73ee8122b1766459b04"
+     "dac4dc07e80edb9d229bbbc",
+     "cc802699330bc4748e34dd598c7124e72299e6a6d5bcc32e90409c8024868b270"
+     "5aadfab6068d458f69b0c"},
+    // https://github.com/zcash/zcash-test-vectors/blob/b9f09e30590647bc3d6f80d7aa5b810d6882edd8/test-vectors/json/unified_address.json#L11
+    {"9304f6e3c889829a0a48f2ebdc0803bbbd393ebf4264e45cb7db793e9376fa8"
+     "5ddf31f5024e0bf796672be",
+     "3ed501c9c63abaf4d0136821f9647e764555a47033ad91d734df12d046c969751"
+     "330bbf493a241ec4b88bc"},
+};
+
+}  // namespace
+
+TEST(ZCashUtilsUnitTest, ValidateShieldedReceivers) {
+  for (const auto& vector : kShieldedReceiverVectors) {
+    SCOPED_TRACE(vector.sapling);
+    std::vector<uint8_t> sapling;
+    std::vector<uint8_t> orchard;
+    ASSERT_TRUE(base::HexStringToBytes(vector.sapling, &sapling));
+    ASSERT_TRUE(base::HexStringToBytes(vector.orchard, &orchard));
+    EXPECT_TRUE(ValidateSaplingReceiver(sapling));
+    EXPECT_TRUE(ValidateOrchardReceiver(orchard));
+  }
+}
+
+TEST(ZCashUtilsUnitTest, RejectInvalidOrchardReceivers) {
+  // Mutations of the first receiver:
+  // https://github.com/zcash/zcash-test-vectors/blob/b9f09e30590647bc3d6f80d7aa5b810d6882edd8/test-vectors/json/unified_address.json#L6
+  std::vector<uint8_t> receiver;
+  ASSERT_TRUE(
+      base::HexStringToBytes(kShieldedReceiverVectors[0].orchard, &receiver));
+  ASSERT_TRUE(ValidateOrchardReceiver(receiver));
+  EXPECT_FALSE(ValidateOrchardReceiver(base::span(receiver).first<42>()));
+
+  auto oversized = receiver;
+  oversized.push_back(0);
+  EXPECT_FALSE(ValidateOrchardReceiver(oversized));
+
+  auto key = base::span(receiver).last<32>();
+  std::ranges::fill(key, uint8_t{0});  // Pallas identity.
+  EXPECT_FALSE(ValidateOrchardReceiver(receiver));
+  std::ranges::fill(key, uint8_t{0xff});  // Non-canonical field encoding.
+  EXPECT_FALSE(ValidateOrchardReceiver(receiver));
+}
+
+TEST(ZCashUtilsUnitTest, RejectInvalidSaplingReceivers) {
+  // Mutations of the first receiver:
+  // https://github.com/zcash/zcash-test-vectors/blob/b9f09e30590647bc3d6f80d7aa5b810d6882edd8/test-vectors/json/unified_address.json#L6
+  std::vector<uint8_t> receiver;
+  ASSERT_TRUE(
+      base::HexStringToBytes(kShieldedReceiverVectors[0].sapling, &receiver));
+  ASSERT_TRUE(ValidateSaplingReceiver(receiver));
+  EXPECT_FALSE(ValidateSaplingReceiver(base::span(receiver).first<42>()));
+
+  auto invalid_diversifier = receiver;
+  std::ranges::fill(base::span(invalid_diversifier).first<11>(), uint8_t{1});
+  EXPECT_FALSE(ValidateSaplingReceiver(invalid_diversifier));
+
+  auto key = base::span(receiver).last<32>();
+  std::ranges::fill(key, uint8_t{0});
+  key.front() = 1;  // Canonical Jubjub identity.
+  EXPECT_FALSE(ValidateSaplingReceiver(receiver));
+  std::ranges::fill(key, uint8_t{0xff});  // Non-canonical field encoding.
+  EXPECT_FALSE(ValidateSaplingReceiver(receiver));
+}
 
 TEST(ZCashUtilsUnitTest, ValidateTransparentRecepientAddress) {
   EXPECT_TRUE(ValidateTransparentRecipientAddress(
@@ -194,18 +307,14 @@ TEST(ZCashUtilsUnitTest, ExtractTransparentPart) {
         transparent_part);
   }
 
-  // Multily transparent addresses
+  // Duplicate transparent receivers invalidate the entire address.
   {
     auto transparent_part = ExtractTransparentPart(
         "u1gfg995k4rre49al7x6m2u0t6rfhyjaecw9duhsmn4f7mdqeavfc3crny504e69yers2e"
         "7fzy8fwet0r0pt4wkdfs794ycqrvhe2hc97tkevpjr8rh3uenj3kz3rdqy78hmsmsx69dw"
         "raxwgy42xuhjh249uckn2elfwwhg36t7f9ms",
         false);
-    EXPECT_EQ(PubkeyHashToTransparentAddress(
-                  std::vector<uint8_t>({0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-                                        0, 0, 0, 0, 0, 0, 0, 0, 0, 0}),
-                  false),
-              transparent_part);
+    EXPECT_FALSE(transparent_part);
   }
 
   // No transparent addresses
@@ -242,6 +351,118 @@ TEST(ZCashUtilsUnitTest, ExtractTransparentPart) {
   }
 }
 
+TEST(ZCashUtilsUnitTest, RejectMalformedOrchardUnifiedAddress) {
+  const auto invalid_orchard =
+      GetOrchardUnifiedAddress(OrchardAddrRawPart{}, /*testnet=*/false);
+  ASSERT_TRUE(invalid_orchard);
+  auto result = ParseZCashUnifiedAddress(*invalid_orchard, false);
+  ASSERT_FALSE(result.has_value());
+  EXPECT_EQ(result.error(), mojom::ZCashAddressError::kInvalidUnifiedAddress);
+  EXPECT_FALSE(GetOrchardRawBytes(*invalid_orchard, false));
+  EXPECT_FALSE(GetTransparentRawBytes(*invalid_orchard, false));
+}
+
+TEST(ZCashUtilsUnitTest, RejectOutOfOrderUnifiedReceivers) {
+  // https://github.com/zcash/zcash-test-vectors/blob/b9f09e30590647bc3d6f80d7aa5b810d6882edd8/test-vectors/json/unified_address.json#L9
+  constexpr std::string_view kAddress =
+      "u1ay3aawlldjrmxqnjf5medr5ma6p3acnet464ht8lmwplq5cd3"
+      "ugytcmlf96rrmtgwldc75x94qn4n8pgen36y8tywlq6yjk7lkf3"
+      "fa8wzjrav8z2xpxqnrnmjxh8tmz6jhfh425t7f3vy6p4pd3zmqa"
+      "yq49efl2c4xydc0gszg660q9p";
+  auto parts = ParseZCashUnifiedAddress(kAddress, false);
+  ASSERT_TRUE(parts.has_value());
+  ASSERT_EQ(parts->size(), 2u);
+  ASSERT_EQ(parts->front().first, ZCashAddrType::kSapling);
+  ASSERT_EQ(parts->back().first, ZCashAddrType::kOrchard);
+  std::ranges::reverse(*parts);
+  auto address = GetMergedUnifiedAddress(*parts, false);
+  ASSERT_TRUE(address);
+  auto result = ParseZCashUnifiedAddress(*address, false);
+  ASSERT_FALSE(result.has_value());
+  EXPECT_EQ(result.error(), mojom::ZCashAddressError::kInvalidUnifiedAddress);
+  EXPECT_FALSE(GetOrchardRawBytes(*address, false));
+}
+
+TEST(ZCashUtilsUnitTest, UnifiedRecipientAddressCase) {
+  // https://github.com/zcash/zcash-test-vectors/blob/b9f09e30590647bc3d6f80d7aa5b810d6882edd8/test-vectors/json/unified_address.json#L6
+  constexpr char kAddress[] =
+      "u1pg2aaph7jp8rpf6yhsza25722sg5fcn3vaca6ze27hqjw7jvvhhuxkpcg0ge9xh6drsg"
+      "dkda8qjq5chpehkcpxf87rnjryjqwymdheptpvnljqqrjqzjwkc2ma6hcq666kgwfytxwac"
+      "8eyex6ndgr6ezte66706e3vaqrd25dzvzkc69kw0jgywtd0cmq52q5lkw6uh7hyvzjse8ksx";
+  const std::string uppercase = base::ToUpperASCII(kAddress);
+  EXPECT_TRUE(ValidateTransparentRecipientAddress(false, uppercase).has_value());
+  EXPECT_TRUE(ValidateOrchardRecipientAddress(false, uppercase).has_value());
+
+  std::string mixed_case = uppercase;
+  mixed_case[0] = 'u';
+  auto result = ValidateTransparentRecipientAddress(false, mixed_case);
+  ASSERT_FALSE(result.has_value());
+  EXPECT_EQ(result.error(), mojom::ZCashAddressError::kInvalidUnifiedAddress);
+}
+
+TEST(ZCashUtilsUnitTest, SaplingReceiverValidation) {
+  std::vector<uint8_t> sapling;
+  ASSERT_TRUE(
+      base::HexStringToBytes(kShieldedReceiverVectors[0].sapling, &sapling));
+  const std::vector<ParsedAddress> parts = {{ZCashAddrType::kSapling, sapling}};
+  const auto valid_address = GetMergedUnifiedAddress(parts, false);
+  ASSERT_TRUE(valid_address);
+
+  auto short_receiver = parts;
+  short_receiver.front().second.pop_back();
+  auto long_receiver = parts;
+  long_receiver.front().second.push_back(0);
+  auto invalid_diversifier = parts;
+  // This 11-byte diversifier does not hash to a Jubjub point.
+  std::ranges::fill(base::span(invalid_diversifier.front().second).first<11>(),
+                    uint8_t{1});
+  auto invalid_key = parts;
+  // The canonical Jubjub identity is not a valid Sapling transmission key.
+  auto key = base::span(invalid_key.front().second).last<32>();
+  std::ranges::fill(key, uint8_t{0});
+  key.front() = 1;
+  const auto short_address = GetMergedUnifiedAddress(short_receiver, false);
+  const auto long_address = GetMergedUnifiedAddress(long_receiver, false);
+  const auto invalid_diversifier_address =
+      GetMergedUnifiedAddress(invalid_diversifier, false);
+  const auto invalid_key_address = GetMergedUnifiedAddress(invalid_key, false);
+  ASSERT_TRUE(short_address);
+  ASSERT_TRUE(long_address);
+  ASSERT_TRUE(invalid_diversifier_address);
+  ASSERT_TRUE(invalid_key_address);
+
+  auto mixed_receivers = parts;
+  mixed_receivers.emplace(mixed_receivers.begin(), ZCashAddrType::kP2PKH,
+                          std::vector<uint8_t>(20));
+  const auto mixed_address = GetMergedUnifiedAddress(mixed_receivers, false);
+  ASSERT_TRUE(mixed_address);
+
+  const auto expect_parses = [](std::string_view address, bool valid) {
+    SCOPED_TRACE(address);
+    auto result = ParseZCashUnifiedAddress(address, false);
+    ASSERT_EQ(result.has_value(), valid);
+    if (!valid) {
+      EXPECT_EQ(result.error(), mojom::ZCashAddressError::kInvalidUnifiedAddress);
+    }
+  };
+  for (bool enabled : {false, true}) {
+    SCOPED_TRACE(enabled);
+    base::test::ScopedFeatureList feature_list;
+    feature_list.InitAndEnableFeatureWithParameters(
+        features::kBraveWalletZCashFeature,
+        {{features::kZCashSaplingReceiverValidationEnabled.name,
+          enabled ? "true" : "false"}});
+
+    expect_parses(*valid_address, true);
+    expect_parses(*short_address, false);
+    expect_parses(*long_address, false);
+    expect_parses(*invalid_diversifier_address, !enabled);
+    expect_parses(*invalid_key_address, !enabled);
+    EXPECT_EQ(ExtractTransparentPart(*mixed_address, false),
+              PubkeyHashToTransparentAddress(std::vector<uint8_t>(20), false));
+  }
+}
+
 TEST(ZCashUtilsUnitTest, GetOrchardRawBytes) {
   // https://github.com/zcash/librustzcash/blob/zcash_address-0.3.1/components/zcash_address/src/kind/unified/address/test_vectors.rs#L832
   {
@@ -264,21 +485,6 @@ TEST(ZCashUtilsUnitTest, GetOrchardRawBytes) {
     auto orchard_raw_bytes = GetOrchardRawBytes("u11", false);
     EXPECT_FALSE(orchard_raw_bytes.has_value());
   }
-
-  // Unknown typecode
-  // https://github.com/zcash/librustzcash/blob/zcash_address-0.3.1/components/zcash_address/src/kind/unified/address/test_vectors.rs#L472
-  {
-    auto orchard_raw_bytes = GetOrchardRawBytes(
-        "u1ln90fvpdtyjapnsqpa2xjsarmhu3k2qvdr6uc6upurnuvzh382jzmfyw40yu8avd2lj7"
-        "arvq57n0qmryy0flp7tm0fw05h366587mzzwwrls85da6l2sr7tuazmv5s02avxaxrl4j7"
-        "pau0u9xyp470y9hkca5m9g4735208w6957p82lxajzq4l2pqkam86y6jfx8cd8ecw2e05q"
-        "nh0qq95dr09sgz9hqmflzac7hsxj47yvjd69ej06ewdg97wsu2x9wg3ahfh6s4nvk65elw"
-        "cu5wl092ta38028p4lc2d6l7ea63s6uh4ek0ry9lg50acxuw2sdv02jh90tzh783d59gne"
-        "u8ue3wqefjmtndyquwq9kkxaedhtqh2yyjew93ua38vp8uchug0q7kg7qvp4l65t9yqaz2"
-        "w2p",
-        false);
-    EXPECT_FALSE(orchard_raw_bytes);
-  }
 }
 
 TEST(ZCashUtilsUnitTest, GetTransparentRawBytes) {
@@ -295,26 +501,76 @@ TEST(ZCashUtilsUnitTest, GetTransparentRawBytes) {
               transparent_raw_bytes);
   }
 
-  // Unknown typecode
-  // https://github.com/zcash/librustzcash/blob/zcash_address-0.3.1/components/zcash_address/src/kind/unified/address/test_vectors.rs#L400
-  {
-    auto transparent_raw_bytes = GetTransparentRawBytes(
-        "u1ln90fvpdtyjapnsqpa2xjsarmhu3k2qvdr6uc6upurnuvzh382jzmfyw40yu8avd2lj7"
-        "arvq57n0qmryy0flp7tm0fw05h366587mzzwwrls85da6l2sr7tuazmv5s02avxaxrl4j7"
-        "pau0u9xyp470y9hkca5m9g4735208w6957p82lxajzq4l2pqkam86y6jfx8cd8ecw2e05q"
-        "nh0qq95dr09sgz9hqmflzac7hsxj47yvjd69ej06ewdg97wsu2x9wg3ahfh6s4nvk65elw"
-        "cu5wl092ta38028p4lc2d6l7ea63s6uh4ek0ry9lg50acxuw2sdv02jh90tzh783d59gne"
-        "u8ue3wqefjmtndyquwq9kkxaedhtqh2yyjew93ua38vp8uchug0q7kg7qvp4l65t9yqaz2"
-        "w2p",
-        false);
-    EXPECT_FALSE(transparent_raw_bytes);
-  }
-
   // Wrong
   {
     auto transparent_raw_bytes = GetTransparentRawBytes("u11", false);
     EXPECT_FALSE(transparent_raw_bytes.has_value());
   }
+}
+
+TEST(ZCashUtilsUnitTest, UnifiedAddressWithUnsupportedReceiverType) {
+  const auto receivers =
+      ParseZCashUnifiedAddress(kUnifiedAddressWithUnsupportedReceiver, false);
+  ASSERT_FALSE(receivers.has_value());
+  EXPECT_EQ(receivers.error(), mojom::ZCashAddressError::kInvalidRecipientType);
+  EXPECT_FALSE(
+      GetOrchardRawBytes(kUnifiedAddressWithUnsupportedReceiver, false));
+  EXPECT_FALSE(
+      GetTransparentRawBytes(kUnifiedAddressWithUnsupportedReceiver, false));
+
+  // A network mismatch is reported before the unsupported receiver type.
+  const auto testnet_receivers =
+      ParseZCashUnifiedAddress(kUnifiedAddressWithUnsupportedReceiver, true);
+  ASSERT_FALSE(testnet_receivers.has_value());
+  EXPECT_EQ(testnet_receivers.error(),
+            mojom::ZCashAddressError::kInvalidAddressNetworkMismatch);
+}
+
+TEST(ZCashUtilsUnitTest, GetTransparentReceiverAddress) {
+  constexpr char kTransparentAddress[] = "t1dYrsWYsYMMMfm85AkRcvpPw8ieiTGCpab";
+  auto decoded = DecodeZCashTransparentAddress(kTransparentAddress);
+  ASSERT_TRUE(decoded);
+  const std::vector<uint8_t> sapling(43);
+
+  auto address = GetTransparentReceiverAddress(
+      std::vector<ParsedAddress>{{ZCashAddrType::kP2PKH, decoded->pubkey_hash},
+                                 {ZCashAddrType::kSapling, sapling}},
+      false);
+  ASSERT_TRUE(address.has_value());
+  EXPECT_EQ(*address, kTransparentAddress);
+
+  // P2SH receivers are not supported.
+  address = GetTransparentReceiverAddress(
+      std::vector<ParsedAddress>{{ZCashAddrType::kP2PSH, decoded->pubkey_hash},
+                                 {ZCashAddrType::kSapling, sapling}},
+      false);
+  ASSERT_FALSE(address.has_value());
+  EXPECT_EQ(address.error(), mojom::ZCashAddressError::kInvalidRecipientType);
+
+  address = GetTransparentReceiverAddress(
+      std::vector<ParsedAddress>{{ZCashAddrType::kSapling, sapling}}, false);
+  ASSERT_FALSE(address.has_value());
+  EXPECT_EQ(
+      address.error(),
+      mojom::ZCashAddressError::kInvalidUnifiedAddressMissingTransparentPart);
+
+  address = GetTransparentReceiverAddress({}, false);
+  ASSERT_FALSE(address.has_value());
+  EXPECT_EQ(
+      address.error(),
+      mojom::ZCashAddressError::kInvalidUnifiedAddressMissingTransparentPart);
+}
+
+TEST(ZCashUtilsUnitTest, ValidateTransparentRecipientWithP2shReceiver) {
+  const auto unified_address = GetMergedUnifiedAddress(
+      {{ZCashAddrType::kP2PSH, std::vector<uint8_t>(20)},
+       {ZCashAddrType::kSapling, std::vector<uint8_t>(43)}},
+      false);
+  ASSERT_TRUE(unified_address);
+  const auto result =
+      ValidateTransparentRecipientAddress(false, *unified_address);
+  ASSERT_FALSE(result.has_value());
+  EXPECT_EQ(result.error(), mojom::ZCashAddressError::kInvalidRecipientType);
 }
 
 TEST(ZCashUtilsUnitTest, OrchardAddress) {
