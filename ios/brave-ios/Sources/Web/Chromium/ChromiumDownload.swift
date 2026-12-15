@@ -62,6 +62,12 @@ class ChromiumDownload: Download, CWVDownloadTaskDelegate {
   func downloadTaskProgressDidChange(_ downloadTask: CWVDownloadTask) {
     totalBytesExpected = downloadTask.totalBytes
     bytesDownloaded = downloadTask.receivedBytes
+    // Not checked when starting, as cancelling there would finish the download before the caller
+    // has finished setting it up.
+    guard !exceedsMaxBytes else {
+      cancel()
+      return
+    }
     delegate?.downloadDidUpgradeProgress(self)
   }
 }
