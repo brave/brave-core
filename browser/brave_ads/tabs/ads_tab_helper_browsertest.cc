@@ -1682,6 +1682,11 @@ IN_PROC_BROWSER_TEST_F(
 
   GetAutofillManager()->WaitForFormsSeen();
 
+  // Unlike a plain navigation, restoring a browser does not clear paint
+  // holding on its own, so the click below could otherwise be silently
+  // dropped.
+  content::SimulateEndOfPaintHoldingOnPrimaryMainFrame(GetActiveWebContents());
+
   // Act & Assert: credit card field focus still triggers order extraction
   // after `was_restored_` is cleared, since `is_order_extraction_allowed_`
   // persists for the rest of the page's lifetime.
