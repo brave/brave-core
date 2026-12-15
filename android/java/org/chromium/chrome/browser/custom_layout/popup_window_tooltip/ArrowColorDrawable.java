@@ -25,13 +25,27 @@ public class ArrowColorDrawable extends ColorDrawable {
     public static final int AUTO = 4;
 
     private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint mBorderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final int mBackgroundColor;
     private Path mPath;
+    private Path mBorderPath;
     private final int mDirection;
 
     ArrowColorDrawable(@ColorInt int foregroundColor, int direction) {
+        this(foregroundColor, direction, Color.TRANSPARENT, /* borderWidth= */ 0f);
+    }
+
+    ArrowColorDrawable(
+            @ColorInt int foregroundColor,
+            int direction,
+            @ColorInt int borderColor,
+            float borderWidth) {
         this.mBackgroundColor = Color.TRANSPARENT;
         this.mPaint.setColor(foregroundColor);
+        this.mBorderPaint.setStyle(Paint.Style.STROKE);
+        this.mBorderPaint.setStrokeJoin(Paint.Join.ROUND);
+        this.mBorderPaint.setColor(borderColor);
+        this.mBorderPaint.setStrokeWidth(borderWidth);
         this.mDirection = direction;
     }
 
@@ -42,35 +56,36 @@ public class ArrowColorDrawable extends ColorDrawable {
     }
 
     private synchronized void updatePath(Rect bounds) {
-        mPath = new Path();
+        mBorderPath = new Path();
+
+        float inset = mBorderPaint.getStrokeWidth() / 2;
+        float width = bounds.width();
+        float height = bounds.height();
 
         switch (mDirection) {
             case LEFT:
-                mPath.moveTo(bounds.width(), bounds.height());
-                mPath.lineTo(0, (float) bounds.height() / 2);
-                mPath.lineTo(bounds.width(), 0);
-                mPath.lineTo(bounds.width(), bounds.height());
+                mBorderPath.moveTo(width, height - inset);
+                mBorderPath.lineTo(inset, height / 2);
+                mBorderPath.lineTo(width, inset);
                 break;
             case TOP:
-                mPath.moveTo(0, bounds.height());
-                mPath.lineTo((float) bounds.width() / 2, 0);
-                mPath.lineTo(bounds.width(), bounds.height());
-                mPath.lineTo(0, bounds.height());
+                mBorderPath.moveTo(inset, height);
+                mBorderPath.lineTo(width / 2, inset);
+                mBorderPath.lineTo(width - inset, height);
                 break;
             case RIGHT:
-                mPath.moveTo(0, 0);
-                mPath.lineTo(bounds.width(), (float) bounds.height() / 2);
-                mPath.lineTo(0, bounds.height());
-                mPath.lineTo(0, 0);
+                mBorderPath.moveTo(0, inset);
+                mBorderPath.lineTo(width - inset, height / 2);
+                mBorderPath.lineTo(0, height - inset);
                 break;
             case BOTTOM:
-                mPath.moveTo(0, 0);
-                mPath.lineTo((float) bounds.width() / 2, bounds.height());
-                mPath.lineTo(bounds.width(), 0);
-                mPath.lineTo(0, 0);
+                mBorderPath.moveTo(inset, 0);
+                mBorderPath.lineTo(width / 2, height - inset);
+                mBorderPath.lineTo(width - inset, 0);
                 break;
         }
 
+        mPath = new Path(mBorderPath);
         mPath.close();
     }
 
@@ -79,11 +94,15 @@ public class ArrowColorDrawable extends ColorDrawable {
         canvas.drawColor(mBackgroundColor);
         if (mPath == null) updatePath(getBounds());
         canvas.drawPath(mPath, mPaint);
+        if (mBorderPaint.getStrokeWidth() > 0) {
+            canvas.drawPath(mBorderPath, mBorderPaint);
+        }
     }
 
     @Override
     public void setAlpha(int alpha) {
         mPaint.setAlpha(alpha);
+        mBorderPaint.setAlpha(alpha);
     }
 
     @Override
@@ -94,6 +113,7 @@ public class ArrowColorDrawable extends ColorDrawable {
     @Override
     public void setColorFilter(ColorFilter colorFilter) {
         mPaint.setColorFilter(colorFilter);
+        mBorderPaint.setColorFilter(colorFilter);
     }
 
     @Override
