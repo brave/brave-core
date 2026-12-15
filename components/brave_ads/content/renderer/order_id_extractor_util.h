@@ -47,21 +47,25 @@ std::optional<std::string> MaybeFindCapturedIdInTextNodes(
     base::optional_ref<const std::string> validation_pattern);
 
 // Tries `id_regexes` in order and returns the first validated ID found;
-// an earlier regex takes precedence over a later one.
+// an earlier regex takes precedence over a later one. `text_nodes` and
+// `include_aria_hidden_elements` must agree on `aria-hidden` scope.
 std::optional<std::string> MaybeFindCapturedIdUsingRegexes(
     const blink::WebDocument& web_document,
     base::span<const blink::WebNode> text_nodes,
     base::span<const std::string> id_regexes,
     size_t max_combined_text_length_to_search,
     size_t number_of_descendant_levels_to_search,
-    base::optional_ref<const std::string> validation_pattern);
+    base::optional_ref<const std::string> validation_pattern,
+    bool include_aria_hidden_elements);
 
 // Returns the order ID extracted from the document, either via selectors or
-// regexes, or `std::nullopt` if none is found.
+// regexes, or `std::nullopt` if none is found. `text_nodes` and
+// `include_aria_hidden_elements` must agree on `aria-hidden` scope.
 std::optional<std::string> MaybeExtractOrderId(
     const blink::WebDocument& web_document,
     base::span<const blink::WebNode> text_nodes,
-    const mojom::OrderPatternsInfo& mojom_order_patterns);
+    const mojom::OrderPatternsInfo& mojom_order_patterns,
+    bool include_aria_hidden_elements);
 
 }  // namespace brave_ads
 
