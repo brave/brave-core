@@ -5,6 +5,7 @@
 
 package org.chromium.chrome.browser.crypto_wallet.util;
 
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 
@@ -18,8 +19,9 @@ import org.chromium.brave_wallet.mojom.AccountInfo;
 import org.chromium.brave_wallet.mojom.CoinType;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.chrome.R;
+import org.chromium.chrome.browser.ChromeTabbedActivity;
 import org.chromium.chrome.browser.app.BraveActivity;
-import org.chromium.chrome.browser.util.TabUtils;
+import org.chromium.chrome.browser.customtabs.CustomTabLauncherImpl;
 
 import java.nio.ByteBuffer;
 import java.util.Arrays;
@@ -91,11 +93,13 @@ public class WalletUtils {
     /**
      * Opens a web Wallet tab.
      *
+     * @param sourceActivity the activity that starts the browser intent bringing the Wallet tab to
+     *     the front.
      * @param forceNewTab when {@code true} it closes all Wallet tabs starting with {@link
      *     BraveActivity#BRAVE_WALLET_BASE_URL} before opening a new tab. Otherwise, it tries to
      *     refresh an old tab whose URL starts with @link BraveActivity#BRAVE_WALLET_BASE_URL}.
      */
-    public static void openWebWallet(final boolean forceNewTab) {
+    public static void openWebWallet(Activity sourceActivity, final boolean forceNewTab) {
         try {
             BraveActivity activity = BraveActivity.getBraveActivity();
             if (forceNewTab) {
@@ -104,7 +108,10 @@ public class WalletUtils {
 
             activity.openNewOrRefreshExistingTab(
                     BraveActivity.BRAVE_WALLET_ORIGIN, BraveActivity.BRAVE_WALLET_URL);
-            TabUtils.bringChromeTabbedActivityToTheTop(activity);
+            Intent intent = new Intent(sourceActivity, ChromeTabbedActivity.class);
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            intent.setAction(Intent.ACTION_VIEW);
+            sourceActivity.startActivity(intent);
         } catch (BraveActivity.BraveActivityNotFoundException e) {
             Log.e(TAG, "Error while opening wallet tab.", e);
         }
@@ -122,6 +129,6 @@ public class WalletUtils {
 
     public static void openWalletHelpCenter(@Nullable Context context) {
         if (context == null) return;
-        TabUtils.openUrlInCustomTab(context, WalletConstants.WALLET_HELP_CENTER);
+        new CustomTabLauncherImpl().openUrlInCct(context, WalletConstants.WALLET_HELP_CENTER);
     }
 }
