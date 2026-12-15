@@ -233,9 +233,8 @@ SyncDeviceFormFactor const SyncDeviceFormFactorTablet =
                                session->GetDeviceFormFactor())];
 
       // Add tabs to the distant session
-      std::vector<const sessions::SessionTab*> open_tabs;
-      open_tabs_delegate->GetForeignSessionTabs(session->GetSessionTag(),
-                                                &open_tabs);
+      std::vector<const sessions::SessionTab*> open_tabs =
+          open_tabs_delegate->GetForeignSessionTabs(session->GetSessionTag());
       for (const sessions::SessionTab* session_tab : open_tabs) {
         [distant_session addTab:*session_tab
                      sessionTag:session->GetSessionTag()];
