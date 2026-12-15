@@ -99,16 +99,18 @@ void BindModifiedTime(sql::Statement& statement, int index, base::Time time) {
 }
 
 // Reads the result of a query for one row's modified_time. Returns nullopt
-// when the query fails, and the null time when there is no such row.
-std::optional<base::Time> ReadModifiedTime(sql::Statement& statement) {
+// when the query fails.
+std::optional<AIChatDatabase::ModifiedTime> ReadModifiedTime(
+    sql::Statement& statement) {
   if (statement.Step()) {
     // A NULL column reads as 0, which is the null time.
-    return statement.ColumnTime(0);
+    return AIChatDatabase::ModifiedTime{.exists = true,
+                                        .time = statement.ColumnTime(0)};
   }
   if (!statement.Succeeded()) {
     return std::nullopt;
   }
-  return base::Time();
+  return AIChatDatabase::ModifiedTime();
 }
 
 bool MigrateFrom1To2(sql::Database* db) {
@@ -674,7 +676,8 @@ AIChatDatabase::GetConversationEntryUuids(std::string_view conversation_uuid) {
   return entry_uuids;
 }
 
-std::optional<base::Time> AIChatDatabase::GetConversationModifiedTime(
+std::optional<AIChatDatabase::ModifiedTime>
+AIChatDatabase::GetConversationModifiedTime(
     std::string_view conversation_uuid) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   if (!LazyInit()) {
@@ -682,15 +685,16 @@ std::optional<base::Time> AIChatDatabase::GetConversationModifiedTime(
   }
 
   static constexpr char kQuery[] =
-      "SELECT modified_time FROM conversation WHERE uuid=?";
+      "SELECT modified_time FROM conversation"
+      " WHERE uuid=? AND NOT is_sync_stub";
   sql::Statement statement(GetDB().GetCachedStatement(SQL_FROM_HERE, kQuery));
   CHECK(statement.is_valid());
   statement.BindString(0, conversation_uuid);
   return ReadModifiedTime(statement);
 }
 
-std::optional<base::Time> AIChatDatabase::GetEntryModifiedTime(
-    std::string_view conversation_entry_uuid) {
+std::optional<AIChatDatabase::ModifiedTime>
+AIChatDatabase::GetEntryModifiedTime(std::string_view conversation_entry_uuid) {
   DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
   if (!LazyInit()) {
     return std::nullopt;
@@ -2543,6 +2547,8 @@ bool AIChatDatabase::ApplyRemoteEntry(
   // row that ApplyRemoteConversationMetadata fills in when the metadata
   // record arrives. Until then the stub is hidden from GetAllConversations(),
   // so it can't be shown, replied to, or uploaded with placeholder metadata.
+  // GetConversationModifiedTime() reports a stub as no row, so the metadata
+  // record is always written over it.
   static constexpr char kInsertStubConversationQuery[] =
       "INSERT OR IGNORE INTO conversation"
       "  (uuid, title, model_key, total_tokens, trimmed_tokens, is_sync_stub)"
