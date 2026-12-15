@@ -1363,7 +1363,15 @@ extension Strings {
         "Write the search url and replace the query with %s.\nFor example: https://youtube.com/search?q=%s \n(If the site supports OpenSearch an option to add automatically will be provided while editing this field.)",
       comment: "Label explaining how to add search engine."
     )
-
+    
+    public static let customEngineAddDescriptionWithoutAutoDetect = NSLocalizedString(
+      "customSearchEngine.addEngineDescriptionWithoutAutoDetect",
+      tableName: "BraveShared",
+      bundle: .module,
+      value:
+        "Write the search url and replace the query with %s.\nFor example: https://youtube.com/search?q=%s",
+      comment: "Label explaining how to add search engine."
+    )
 
     public static let thirdPartySearchEngineAddErrorTitle = NSLocalizedString(
       "customSearchEngine.thirdPartySearchEngineAddErrorTitle",
