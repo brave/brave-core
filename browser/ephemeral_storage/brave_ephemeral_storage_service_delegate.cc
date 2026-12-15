@@ -172,7 +172,7 @@ void BraveEphemeralStorageServiceDelegate::CleanupTLDEphemeralArea(
       content::BrowsingDataFilterBuilder::Mode::kDelete,
       content::BrowsingDataFilterBuilder::OriginMatchingMode::
           kThirdPartiesOnly);
-  filter_builder->AddOrigin(key.origin.value());
+  filter_builder->AddRegisterableDomain(key.origin.value().host());
   filter_builder->SetStoragePartitionConfig(key.storage_partition_config);
 
   content::BrowsingDataRemover* remover = context_->GetBrowsingDataRemover();

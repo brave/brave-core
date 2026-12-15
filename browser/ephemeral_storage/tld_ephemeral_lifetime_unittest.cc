@@ -42,7 +42,7 @@ TEST_F(TLDEphemeralLifetimeTest, SameAreaForSiblingSubdomains) {
   const TLDEphemeralLifetimeKey key = MakeKey("https://sub1.a.com/path");
 
   EXPECT_EQ(key, MakeKey("https://sub2.a.com/other"));
-  EXPECT_NE(key, MakeKey("http://a.com"));
+  EXPECT_EQ(key, MakeKey("https://a.com"));
   EXPECT_EQ("a.com", key.area_key.storage_domain);
   EXPECT_EQ(url::Origin::Create(GURL("https://a.com")), key.area_key.origin);
 }
