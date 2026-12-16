@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <memory>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -316,14 +317,16 @@ class BraveTabDoubleClickCloseTest : public BraveTabTest {
  public:
   void SetUp() override {
     BraveTabTest::SetUp();
-    ON_CALL(browser_window_, GetProfile())
-        .WillByDefault(testing::Return(&profile_));
-    ON_CALL(testing::Const(browser_window_), GetProfile())
-        .WillByDefault(testing::Return(&profile_));
-    ON_CALL(browser_window_, GetType())
+    profile_.emplace();
+    browser_window_.emplace(profile_->GetPrefs());
+    ON_CALL(*browser_window_, GetProfile())
+        .WillByDefault(testing::Return(&*profile_));
+    ON_CALL(testing::Const(*browser_window_), GetProfile())
+        .WillByDefault(testing::Return(&*profile_));
+    ON_CALL(*browser_window_, GetType())
         .WillByDefault(testing::Return(BrowserWindowInterface::TYPE_NORMAL));
     ON_CALL(tab_slot_controller_, GetBrowserWindowInterface())
-        .WillByDefault(testing::Return(&browser_window_));
+        .WillByDefault(testing::Return(&*browser_window_));
 
     widget_ = CreateTestWidget(views::Widget::InitParams::CLIENT_OWNS_WIDGET);
     tab_ = widget_->SetContentsView(
@@ -334,14 +337,18 @@ class BraveTabDoubleClickCloseTest : public BraveTabTest {
   }
 
   void TearDown() override {
+    tab_slot_controller_.set_active_tab(nullptr);
     tab_ = nullptr;
     widget_.reset();
+    testing::Mock::VerifyAndClear(&tab_slot_controller_);
+    browser_window_.reset();
+    profile_.reset();
     BraveTabTest::TearDown();
   }
 
   void SetDoubleClickCloseEnabled(bool enabled) {
-    profile_.GetPrefs()->SetBoolean(brave_tabs::kDoubleClickCloseTabEnabled,
-                                    enabled);
+    profile_->GetPrefs()->SetBoolean(brave_tabs::kDoubleClickCloseTabEnabled,
+                                     enabled);
   }
 
   void Click(int click_count, int flags) {
@@ -361,17 +368,18 @@ class BraveTabDoubleClickCloseTest : public BraveTabTest {
   }
 
  protected:
-  TestingProfile profile_;
-  testing::NiceMock<MockBrowserWindowInterfaceWithVerticalTabController>
-      browser_window_{profile_.GetPrefs()};
+  std::optional<TestingProfile> profile_;
+  std::optional<
+      testing::NiceMock<MockBrowserWindowInterfaceWithVerticalTabController>>
+      browser_window_;
   testing::NiceMock<MockTabSlotController> tab_slot_controller_;
   std::unique_ptr<views::Widget> widget_;
   raw_ptr<BraveTab> tab_ = nullptr;
 };
 
 TEST_F(BraveTabDoubleClickCloseTest, DisabledByDefault) {
-  EXPECT_FALSE(
-      profile_.GetPrefs()->GetBoolean(brave_tabs::kDoubleClickCloseTabEnabled));
+  EXPECT_FALSE(profile_->GetPrefs()->GetBoolean(
+      brave_tabs::kDoubleClickCloseTabEnabled));
   EXPECT_CALL(tab_slot_controller_, CloseTab(testing::_, testing::_)).Times(0);
   DoubleClick();
 }
