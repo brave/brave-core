@@ -1,5 +1,6 @@
 include_rules = [
   "+components/on_device_translation/service",
+  "+third_party/icu/source/common/unicode",
   "+third_party/sentencepiece",
   "+third_party/tflite",
 ]

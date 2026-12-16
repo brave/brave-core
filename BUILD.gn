@@ -10,7 +10,6 @@ import("//brave/tools/crates/build_crate.gni")
 import("//build/config/locales.gni")
 import("//build/config/zip.gni")
 import("//chrome/browser/buildflags.gni")
-import("//components/on_device_translation/buildflags/features.gni")
 import("//extensions/buildflags/buildflags.gni")
 import("//media/media_options.gni")
 import("//third_party/icu/config.gni")
@@ -251,12 +250,6 @@ if (!is_ios) {
 
     if (enable_brave_vpn_v2_apps) {
       data_deps += [ ":brave_vpn_data_deps" ]
-    }
-
-    # Loaded with --translate-kit-binary-path. See its README.md.
-    if (enable_on_device_translation) {
-      data_deps +=
-          [ "//brave/components/translate/translate_kit:brave_translate_kit" ]
     }
 
     if (!is_ios) {

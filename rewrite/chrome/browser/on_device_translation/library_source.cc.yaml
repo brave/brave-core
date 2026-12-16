@@ -4,13 +4,18 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
+  - description: Include BuiltInLibrarySource.
+    add_include:
+      header:
+        - brave/browser/translate/built_in_library_source.h
+
   - description: |-
       Never download Google's TranslateKit library.
 
-      Brave runs its own (//brave/components/translate/translate_kit), given
-      with --translate-kit-binary-path. Without it, on-device translation is
-      unsupported.
+      Brave links its own engine (//brave/components/translate/translate_kit)
+      into the browser. --translate-kit-binary-path still loads a library
+      file, which tests use.
     preempt_function_impl:
       function_name: TranslateKitLibrarySource::Create
       return_if: 'GetTranslateKitBinaryPathFromCommandLine().empty()'
-      return_value: 'std::make_unique<FixedPathLibrarySource>(base::FilePath())'
+      return_value: 'std::make_unique<BuiltInLibrarySource>()'

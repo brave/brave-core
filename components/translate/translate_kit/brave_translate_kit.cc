@@ -3,9 +3,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-// A TranslateKit library: the ABI of
+// The built-in TranslateKit engine: the ABI of
 // components/on_device_translation/service/translate_kit_structs.h, as
-// test/mock_translate_kit_lib.cc there implements it for tests. It runs
+// test/mock_translate_kit_lib.cc there implements it for tests. It is linked
+// into the browser, and Chromium's TranslateKitClient gets the functions from
+// GetBuiltInFunction() instead of dlsym(). It runs
 // Firefox Translations models (Marian) converted to TFLite by
 // make_language_pack.py. A language pack holds one model per direction:
 // <pack>/<source>-<target>/{encoder,decoder_init,decoder}.tflite and
@@ -34,8 +36,12 @@
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
 #include "base/strings/string_util.h"
+#include "brave/components/translate/translate_kit/built_in.h"
 #include "components/on_device_translation/service/proto/translate_kit_api.pb.h"
 #include "components/on_device_translation/service/translate_kit_structs.h"
+#include "third_party/icu/source/common/unicode/brkiter.h"
+#include "third_party/icu/source/common/unicode/locid.h"
+#include "third_party/icu/source/common/unicode/utext.h"
 #include "third_party/sentencepiece/src/src/sentencepiece.pb.h"
 #include "third_party/sentencepiece/src/src/sentencepiece_processor.h"
 #include "third_party/tflite/src/tensorflow/lite/interpreter.h"
@@ -43,12 +49,6 @@
 #include "third_party/tflite/src/tensorflow/lite/kernels/builtin_op_kernels.h"
 #include "third_party/tflite/src/tensorflow/lite/model_builder.h"
 #include "third_party/tflite/src/tensorflow/lite/mutable_op_resolver.h"
-
-#if BUILDFLAG(IS_WIN)
-#define TRANSLATE_KIT_EXPORT __declspec(dllexport)
-#else
-#define TRANSLATE_KIT_EXPORT __attribute__((visibility("default")))
-#endif
 
 using chrome::on_device_translation::TranslateKitLanguagePackageConfig;
 
@@ -215,20 +215,6 @@ bool IsWordByte(char c) {
 bool IsSpace(std::string_view text) {
   return text.find_first_not_of(base::kWhitespaceASCII) ==
          std::string_view::npos;
-}
-
-// Sentences end after . ! ? and whitespace, and at line breaks. Returns where
-// the sentence at `start` (not whitespace) ends.
-size_t SentenceEnd(std::string_view text, size_t start) {
-  size_t end = start;
-  for (; end < text.size() && text[end] != '\n'; ++end) {
-    if (std::string_view(".!?").find(text[end]) != std::string_view::npos &&
-        end + 1 < text.size() && base::IsAsciiWhitespace(text[end + 1])) {
-      return end + 1;
-    }
-  }
-  // Trailing whitespace stays out of the sentence.
-  return text.find_last_not_of(base::kWhitespaceASCII, end - 1) + 1;
 }
 
 // Inline markup: <N>...</N> and <N/> with a number N, as
@@ -548,8 +534,17 @@ class Markup {
 // sentence at a time.
 class Translator {
  public:
-  static std::unique_ptr<Translator> Create(std::string_view dir) {
+  static std::unique_ptr<Translator> Create(std::string_view dir,
+                                            const std::string& source_lang) {
     auto translator = base::WrapUnique(new Translator());
+    // ICU's sentence rules, not thread-safe: the translator is used from one
+    // sequence. Without them, every line is a sentence.
+    UErrorCode status = U_ZERO_ERROR;
+    translator->sentences_.reset(icu::BreakIterator::createSentenceInstance(
+        icu::Locale(source_lang.c_str()), status));
+    if (U_FAILURE(status)) {
+      translator->sentences_.reset();
+    }
     const auto path = [&](std::string_view name) {
       return base::StrCat({dir, "/", name});
     };
@@ -605,6 +600,41 @@ class Translator {
   bool TranslateText(std::string_view text,
                      std::vector<std::unique_ptr<std::string>>& translations,
                      std::vector<Piece>& pieces) {
+    // The boundaries of a UText over UTF-8 are byte offsets.
+    UErrorCode status = U_ZERO_ERROR;
+    UText utext = UTEXT_INITIALIZER;
+    utext_openUTF8(&utext, text.data(), text.size(), &status);
+    if (sentences_ && U_SUCCESS(status)) {
+      sentences_->setText(&utext, status);
+    }
+    const bool has_boundaries = sentences_ && U_SUCCESS(status);
+    const bool result =
+        TranslateSentences(text, has_boundaries, translations, pieces);
+    utext_close(&utext);
+    return result;
+  }
+
+  // The end of the sentence at `start` (not whitespace), without the
+  // whitespace that ends it.
+  size_t SentenceEnd(std::string_view text, size_t start, bool has_boundaries) {
+    size_t end = text.find('\n', start);
+    if (has_boundaries) {
+      const int32_t boundary = sentences_->following(start);
+      end = boundary == icu::BreakIterator::DONE
+                ? text.size()
+                : std::min<size_t>(boundary, text.size());
+    }
+    if (end == std::string_view::npos) {
+      end = text.size();
+    }
+    return text.find_last_not_of(base::kWhitespaceASCII, end - 1) + 1;
+  }
+
+  bool TranslateSentences(
+      std::string_view text,
+      bool has_boundaries,
+      std::vector<std::unique_ptr<std::string>>& translations,
+      std::vector<Piece>& pieces) {
     size_t pos = 0;
     size_t sentence_end = 0;
     while (pos < text.size()) {
@@ -617,7 +647,7 @@ class Translator {
         break;
       }
       if (start >= sentence_end) {
-        sentence_end = SentenceEnd(text, start);
+        sentence_end = SentenceEnd(text, start, has_boundaries);
       }
       translations.push_back(std::make_unique<std::string>());
       const auto translated =
@@ -758,6 +788,7 @@ class Translator {
     return translated;
   }
 
+  std::unique_ptr<icu::BreakIterator> sentences_;
   Model encoder_;
   Model decoder_init_;
   Model decoder_;
@@ -767,9 +798,9 @@ class Translator {
 
 }  // namespace
 
-extern "C" {
+namespace brave_translate {
 
-TRANSLATE_KIT_EXPORT bool GetTranslateKitVersion(TranslateKitVersion* version) {
+bool GetTranslateKitVersion(TranslateKitVersion* version) {
   CHECK(version);
   CHECK(version->buffer);
   CHECK_GE(version->buffer_size, sizeof(kVersion));
@@ -779,7 +810,7 @@ TRANSLATE_KIT_EXPORT bool GetTranslateKitVersion(TranslateKitVersion* version) {
   return true;
 }
 
-TRANSLATE_KIT_EXPORT void InitializeStorageBackend(
+void InitializeStorageBackend(
     FileExistsFn,
     OpenForReadOnlyMemoryMapFn open_for_read_only_memory_map,
     DeleteReadOnlyMemoryRegionFn delete_read_only_memory_region,
@@ -791,25 +822,23 @@ TRANSLATE_KIT_EXPORT void InitializeStorageBackend(
                user_data};
 }
 
-TRANSLATE_KIT_EXPORT uintptr_t CreateTranslateKit() {
+uintptr_t CreateTranslateKit() {
   return reinterpret_cast<uintptr_t>(new TranslateKitLanguagePackageConfig());
 }
 
-TRANSLATE_KIT_EXPORT void DeleteTranslateKit(uintptr_t kit_ptr) {
+void DeleteTranslateKit(uintptr_t kit_ptr) {
   delete reinterpret_cast<TranslateKitLanguagePackageConfig*>(kit_ptr);
 }
 
-TRANSLATE_KIT_EXPORT bool TranslateKitSetLanguagePackages(
-    uintptr_t kit_ptr,
-    TranslateKitSetLanguagePackagesArgs args) {
+bool TranslateKitSetLanguagePackages(uintptr_t kit_ptr,
+                                     TranslateKitSetLanguagePackagesArgs args) {
   return reinterpret_cast<TranslateKitLanguagePackageConfig*>(kit_ptr)
       ->ParseFromArray(args.package_config, args.package_config_size);
 }
 
-TRANSLATE_KIT_EXPORT uintptr_t
-TranslateKitCreateTranslator(uintptr_t kit_ptr,
-                             TranslateKitLanguage source_lang,
-                             TranslateKitLanguage target_lang) {
+uintptr_t TranslateKitCreateTranslator(uintptr_t kit_ptr,
+                                       TranslateKitLanguage source_lang,
+                                       TranslateKitLanguage target_lang) {
   const std::string_view source(source_lang.language_code,
                                 source_lang.language_code_size);
   const std::string_view target(target_lang.language_code,
@@ -822,23 +851,23 @@ TranslateKitCreateTranslator(uintptr_t kit_ptr,
         (package.language1() == target && package.language2() == source)) {
       return reinterpret_cast<uintptr_t>(
           Translator::Create(
-              base::StrCat({package.package_path(), "/", source, "-", target}))
+              base::StrCat({package.package_path(), "/", source, "-", target}),
+              std::string(source))
               .release());
     }
   }
   return 0;
 }
 
-TRANSLATE_KIT_EXPORT void DeleteTranslator(uintptr_t translator_ptr) {
+void DeleteTranslator(uintptr_t translator_ptr) {
   delete reinterpret_cast<Translator*>(translator_ptr);
 }
 
 typedef void (*TranslateCallbackFn)(TranslateKitOutputText, std::uintptr_t);
-DISABLE_CFI_DLSYM TRANSLATE_KIT_EXPORT bool TranslatorTranslate(
-    uintptr_t translator_ptr,
-    TranslateKitInputText input,
-    TranslateCallbackFn callback,
-    std::uintptr_t user_data) {
+DISABLE_CFI_DLSYM bool TranslatorTranslate(uintptr_t translator_ptr,
+                                           TranslateKitInputText input,
+                                           TranslateCallbackFn callback,
+                                           std::uintptr_t user_data) {
   const auto output = reinterpret_cast<Translator*>(translator_ptr)
                           ->Translate(std::string_view(input.input_text,
                                                        input.input_text_size));
@@ -849,4 +878,30 @@ DISABLE_CFI_DLSYM TRANSLATE_KIT_EXPORT bool TranslatorTranslate(
   return true;
 }
 
-}  // extern "C"
+void* GetBuiltInFunction(std::string_view name) {
+  // The ABI names, as TranslateKitClient looks them up in a library.
+  // TranslateKitSplitSentences is optional and not provided: the client then
+  // translates a text as one chunk.
+  static const std::pair<std::string_view, void*> kFunctions[] = {
+      {"GetTranslateKitVersion",
+       reinterpret_cast<void*>(&GetTranslateKitVersion)},
+      {"InitializeStorageBackend",
+       reinterpret_cast<void*>(&InitializeStorageBackend)},
+      {"CreateTranslateKit", reinterpret_cast<void*>(&CreateTranslateKit)},
+      {"DeleteTranslateKit", reinterpret_cast<void*>(&DeleteTranslateKit)},
+      {"TranslateKitSetLanguagePackages",
+       reinterpret_cast<void*>(&TranslateKitSetLanguagePackages)},
+      {"TranslateKitCreateTranslator",
+       reinterpret_cast<void*>(&TranslateKitCreateTranslator)},
+      {"DeleteTranslator", reinterpret_cast<void*>(&DeleteTranslator)},
+      {"TranslatorTranslate", reinterpret_cast<void*>(&TranslatorTranslate)},
+  };
+  for (const auto& [function_name, function] : kFunctions) {
+    if (function_name == name) {
+      return function;
+    }
+  }
+  return nullptr;
+}
+
+}  // namespace brave_translate
