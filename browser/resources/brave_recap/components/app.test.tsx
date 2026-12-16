@@ -496,7 +496,9 @@ function stubGlobals(target: object, values: Record<string, unknown>) {
 }
 
 describe('brave recap share slide', () => {
-  const SHARE_TEXT = 'BRAVE_RECAP_SHARE_POST_TEXT https://brave.com/download/'
+  const SHARE_TEXT =
+    'BRAVE_RECAP_SHARE_POST_TEXT'
+    + ' https://brave.com/download/?mtm_campaign=recap-26&ref=REC026'
 
   let card: Blob
   let createObjectURL: jest.Mock
