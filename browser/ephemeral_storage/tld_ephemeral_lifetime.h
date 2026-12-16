@@ -31,15 +31,10 @@ struct TLDEphemeralLifetimeKey {
   raw_ptr<content::BrowserContext> browser_context;
   TLDEphemeralAreaKey area_key;
 
-  auto operator<=>(const TLDEphemeralLifetimeKey& other) const {
-    auto tie = [](const TLDEphemeralLifetimeKey& key) {
-      return std::tie(key.browser_context, key.area_key);
-    };
-    return tie(*this) <=> tie(other);
-  }
-
   friend bool operator==(const TLDEphemeralLifetimeKey&,
                          const TLDEphemeralLifetimeKey&) = default;
+  friend auto operator<=>(const TLDEphemeralLifetimeKey&,
+                          const TLDEphemeralLifetimeKey&) = default;
 };
 
 // This class is responsible for managing the lifetime of ephemeral storage
