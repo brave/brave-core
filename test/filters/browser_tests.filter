@@ -19,6 +19,7 @@
 -All/CustomizeToolbarHandlerSmartSelectionBrowserTest.ListedInToolsOnlyWithSmartSelection/1
 -BrowserActuatorActorFlowDelegateActorTaskUiBrowserTest.*
 -BrowserActuatorActorFlowDelegateBrowserTest.*
+-BrowserActuatorActorFlowDelegateWindowlessTabBrowserTest.*
 -ExplainSuggestionBrowserTest.*
 -GeicClipboardPolicyBrowserTest.*
 -HorizontalTabStripRegionViewNewTest.TabStripActionContainerIsNotInWindowCaption
@@ -68,6 +69,7 @@
 -SidePanelCoordinatorTest.SidePanelTitleUpdates
 -SidePanelCoordinatorTest.SidePanelUsesEntryDefaultWidth
 -SidePanelCoordinatorTest.VerifyFocusOrder
+-TabsFromOtherDevicesSidePanelBrowserTest.LoadsLocalizedStrings
 
 # #manta-service-missing
 # These crash due to what looks like an upstream bug of
@@ -179,6 +181,7 @@
 -DictationEditContextBrowserTest.EditContextPopulatedOnListedHost
 -DictationEditContextBrowserTest.EditContextReadWhenAlreadyPopulated
 -DictationEditContextOnDemandBrowserTest.*
+-DictationKeyedServiceOnDeviceBrowserTest.*
 -DictationPageEligibilityBrowserTest.EligiblePageContextCaptured
 -DictationPageEligibilityBrowserTest.IneligiblePageContextElided
 -DictationTargetBrowserTest.PreservesTrailingPeriodWhenSelectionEndsWithPeriod
@@ -239,6 +242,7 @@
 -TtcPageContextProtocolBrowserTest.*
 -TtcProtocolBrowserTest.*
 -TtcSpeakerStateBrowserTest.*
+-YieldScreenshotBrowserTest.*
 -ZeroStateSuggestionsBFCacheConfusionBrowserTest.BFCacheRegressionTest
 
 # #soda-no-languages
@@ -288,8 +292,11 @@
 -AccountSwitchingManagerCompetingUiBrowserTest.PRE_DoesNotOverlapModalSigninDialog
 -AccountsPolicyManagerStartupBrowserTest.PRE_ProfileSigninAllowedPrefChanged_Managed
 -AccountsPolicyManagerStartupBrowserTest.ProfileSigninAllowedPrefChanged_Managed
+-ActionAppMenuWithDeviceVisibilityBrowserTest.*
+-ActionAppMenuWithDeviceVisibilityFlagOffBrowserTest.*
 -ActionAppMenuWithOtherDeviceTabsBrowserTest.*
 -ActionAppMenuWithoutOtherDeviceTabsBrowserTest.*
+-AddressBubblesControllerCrossDeviceSigninPromoBrowserTest.*
 -All/AvatarToolbarButtonAsyncPromoRaceRegressionTest.*/*
 -All/AvatarToolbarButtonBrowserTest.*
 -All/AvatarToolbarButtonEnterpriseIsolatedBrowserTest.*/*
@@ -313,6 +320,10 @@
 -AppMenuAiRingBrowserTest.InvokeUi_main_signedin_profile_signin_pending_state
 -AppMenuAiRingBrowserTest.InvokeUi_main_signedin_profile_with_ai_subscription
 -AppMenuModelPasskeysLockedTest.*
+-AppMenuOtherDeviceTabsBrowserTest.OtherDeviceTabsSubmenuLiveRebuild
+-AppMenuOtherDeviceTabsBrowserTest.OtherDeviceTabsSubmenuOpenMetrics
+-AppMenuOtherDeviceTabsVisibilityBrowserTest.InvokeUi_other_device_tabs_no_devices
+-AppMenuOtherDeviceTabsVisibilityBrowserTest.InvokeUi_other_device_tabs_with_devices
 -AppMenuProfileGradientRingBrowserTest.ProfileMenuIconDottedRingPrecedenceOverGradientRing
 -AppMenuProfileGradientRingBrowserTest.ProfileMenuIconHasGradientRing
 -AutofillAiImportDataControllerImplEquallyWeightedButtonsDisabledTest.MustShowEquallyWeightedButtons_*
@@ -338,6 +349,7 @@
 -BookmarkEditorViewBrowserTestWithAccountBookmarks.InvokeUi_OnlyLocalNodes
 -BookmarkMessageHandler*Test.*
 -BookmarkMessageHandlerBatchUploadTest.BatchUploadPromoNotShownIfSubsetUploaded
+-ChromePaymentsAutofillClientCrossDeviceSigninPromo*BrowserTest.*
 -ChromeSigninClientHatsSurveyBrowserTest.*
 -ComposeEnablingBrowserTest.EnableComposeViaSettings
 -DevToolsConsoleInsightsTest.CanBeDisabledByEnterprisePolicy
@@ -384,6 +396,7 @@
 -IOSPromosUtilsTest.InvokeUi_payments
 -IdentityManagerFactoryIsolatedModeBrowserTest.IsolatedModeIdentityManagerInitialization
 -IndigoPolicyTest.*
+-ManagePasswordsUIControllerCrossDeviceSigninPromo*BrowserTest.*
 -ManagementUIManagedStatusTest.*
 -MetricsConsentMigrationBrowserTest.*MigrateSignedIn_*
 -MetricsConsentMigrationMultiProfileBrowserTest.*
@@ -393,9 +406,20 @@
 -MultistepFilterDisabledBrowserTest.ServiceNotCreatedWhenFeatureDisabled
 -MultistepFilterOptimizationGuideBrowserTest.*
 -OrganizerPanelUIBrowserTest.GetProfileLoadTimeData
+-OtherDeviceTabsSubMenuModel14DayExpiryTest.*
+-OtherDeviceTabsSubMenuModelCrossDeviceSigninOffTest.*
+-OtherDeviceTabsSubMenuModelDeviceVisibilityDisambiguationTest.*
+-OtherDeviceTabsSubMenuModelDeviceVisibilityFlagOffTest.*
+-OtherDeviceTabsSubMenuModelDeviceVisibilityTest.*
+-OtherDeviceTabsSubMenuModelDiceDisabledTest.*
+-OtherDeviceTabsSubMenuModelDisambiguationTest.*
 -OtherDeviceTabsSubMenuModelFlagOffTest.*
+-OtherDeviceTabsSubMenuModelPassphraseTest.AppMenuRowHiddenWhenPassphraseRequired
+-OtherDeviceTabsSubMenuModelPassphraseTest.AppMenuRowHiddenWhenPassphraseRequiredAndHistorySyncOff
+-OtherDeviceTabsSubMenuModelPassphraseTest.AppMenuRowHiddenWhenSyncingUserNeedsPassphrase
 -OtherDeviceTabsSubMenuModelPolicyTest.*
 -OtherDeviceTabsSubMenuModelTest.*
+-PasswordManagerDriverFillFieldBrowserTest.*
 -PdfViewerPrivateBrowserTestGlicEnabled.GlicSummarize
 -PlusAddressServiceBrowserTest.VerifyShouldShowManualFallback
 -PolicyManagedUITestInstance/PolicyUIManagedStatusTest.*/*
@@ -407,6 +431,8 @@
 -ProfilePickerDeviceSignalsDisclaimerBrowserTest.*
 -ProfilePickerDeviceSignalsDisclaimerEditProfileBrowserTest.*
 -RecentTabsSubMenuModelWithoutOtherDeviceTabsInAppMenuTest.OtherDevicesAvailability
+-RemoteActorManualEntryDialogBrowserTest.ControllerExtractsPrimaryAccountEmailAndSubmits
+-RemoteActorManualEntryDialogBrowserTest.ControllerOmitsEmailWhenAccountCannotDisplayEmail
 -SaveCardBubbleViewsFullFormBrowserTest.CardholderNameUpdate_*/*
 -SaveCardBubbleViewsFullFormBrowserTest.Upload_*/*
 -SendTabToSelfBubbleDialogTest.InvokeUi_ShowVerifyPromo
@@ -438,6 +464,8 @@
 -SyncConfirmationUIDialogPixelTest.InvokeUi_default/*
 -SyncConfirmationUIWindowPixelTest.InvokeUi_default/*
 -TabContextDecryptionTokenBinder*BrowserTest.*
+-ToolbarAvatarThumbnailBrowserTest.AccountPhotoAfterRestart
+-ToolbarAvatarThumbnailBrowserTest.PRE_AccountPhotoAfterRestart
 
 # #google-signin-disabled
 # Google signin is disabled
@@ -498,10 +526,17 @@
 -AdClickMetricsBrowserTest.*
 -AdDensityViolationBrowserTest.*
 -AdNavigationEntryBrowserTest.*
+-AdScriptNavigationDisabledBrowserTest.LocationAssign_AllowedAndLogsMetric
+-AdScriptNavigationDisabledBrowserTest.LocationAssign_BackgroundAllowedAndLogsMetric
+-AdScriptNavigationInterventionBrowserTest.CrossOriginChildFrame_BlockedAndReportsToMainFrame
+-AdScriptNavigationInterventionBrowserTest.LocationAssign_BlockedBackground
+-AdScriptNavigationInterventionBrowserTest.LocationAssign_BlockedForeground
+-AdScriptNavigationInterventionBrowserTest.SameOriginChildFrame_BlockedAndReportsToMainFrame
 -AdTaggingBrowserTest.*
 -AdTaggingFencedFrameBrowserTest.*
 -AdsPageLoadMetricsObserverBrowserTest.*
 -AdsPageLoadMetricsObserverResourceBrowserTest.*
+-AdsPageLoadMetricsObserverResourceBrowserTestWithoutHeavyAdIntervention.*
 -AdsPageLoadMetricsObserverSurfaceBrowserTest.DetectedAsAd/*
 -All/AdsPageLoadMetricsObserverRecordedUKMMetricsTest.*
 -BackToAdInterventionDisabledBrowserTest.*
@@ -599,7 +634,7 @@
 -ManifestV3WebRequestServiceWorkerAutoPreloadTest.DeclarativeNetRequestNavigation/EnabledAllowDNR
 
 # #p3a-infobar-count
-# These tests fail because they expect the infobar count to be 1, but we
+# These tests fail because they expect a given number of infobars, but we
 # display an additional confirmation infobar for P3A
 -All/DefaultBrowserInfoBarManagerBrowserTest.DestroyingWithoutCloseAllDetachesFromTabs/*
 -All/DefaultBrowserInfoBarManagerBrowserTest.DismissRecordsTheInteractionAndPrefs/*
@@ -621,6 +656,8 @@
 -HeadlessModeInfobarBrowserTest.InfoBarsCanBeDisabled/*
 -InfoBarContainerPriorityTest.*
 -InfoBarContainerSplitTabTest.InfobarsAreIndependentInSplitTabs
+-InfoBarContainerViewBrowserTest.AnimatedAddDoesNotFlashVisibleBeforeLayout
+-InfoBarContainerViewBrowserTest.AnimatedAddWhilePreviousClosingAtZeroHeightDoesNotFlash
 -InfoBarRefreshViewBrowserTest.InfoBarBackgroundColorUpdatesOnThemeChange
 -InfoBarViewBrowserTest.AlertAccessibleEvent
 -InfoBarViewBrowserTest.ThemeAppliesToContentContainerLabels
@@ -743,6 +780,7 @@
 -NavigationCapturingBrowserNavigatorBrowserTest.NavigateBrowserUsedForNavigateExistingAppWindow
 -NavigationCapturingBrowserNavigatorBrowserTest.NavigateBrowserUsedForNavigateExistingToAppBrowserTabStandalone
 -NavigationCapturingBrowserNavigatorBrowserTest.NavigateBrowserUsedForNavigateExistingToBrowserTab
+-NavigationCapturingBrowserNavigatorBrowserTest.NavigateBrowserUsedForNavigateNewTabbedApp
 -NavigationCapturingBrowserNavigatorBrowserTest.NavigateBrowserUserForBrowserTabAppLaunch
 -NavigationCapturingBrowserNavigatorBrowserTest.NavigateExistingIgnoresNonHtml
 -NavigationCapturingBrowserNavigatorBrowserTest.ReusesBrowserWhenWindowCreationBecomesDisallowed
@@ -911,6 +949,7 @@
 -RealboxSearchPreloadWithoutSearchStatsBrowserTest.SearchPreloadSuccess
 -SBNavigationObserverBrowserTest.PrerenderReferrerChains
 -SadTabHelperBrowserTest.NoStatePrefetchEvictedForMemory_DoesNotCrash
+-SadTabHelperBrowserTest.PrerenderDoesNotRemoveSadTab
 -SafeBrowsingBlockingPageAsyncChecksPrerenderingTest.PostCommitInterstitialReportThreatDetails_DontContainPrerenderingInfo
 -SafetyTipPageInfoBubbleViewBrowserTest.MetricsOnlyHeuristicDoesntShowInPageInfo
 -SafetyTipPageInfoBubbleViewPrerenderBrowserTest.*
@@ -997,8 +1036,10 @@
 -PrivacySandboxNoticeConfirmationTest.*/*
 
 # #accept-language-reduced
-# These tests fail because we've already implemented similar changes to prevent
-# language fingerprinting, regardless of the feature flag state
+# These tests fail because we already reduce the languages pages see
+# (Accept-Language and navigator.languages) to prevent language fingerprinting,
+# regardless of the feature flag state.
+-ForcedLanguagesPolicyTest.AcceptLanguageAndNavigatorLanguages
 -ReduceAcceptLanguageCountBrowserTest.Iframe
 -ReduceAcceptLanguageCountBrowserTest.RegularRequest
 
@@ -1303,7 +1344,11 @@
 -PredictionSettingsPageBrowserTest.*
 -SearchEnginePreconnectorDeviceBoundSessionModeBrowserTest.*/*
 -SearchNavigationPrefetchIncognitoBrowserTest.NavigationPrefetchIsServedMouseDown
+-SearchPrefetchActivationBeaconBrowserTest.ActivationBeaconOmitsCookiesWhenCookiesBlocked
+-SearchPrefetchActivationBeaconBrowserTest.ActivationBeaconRetainsCookiesWhenSessionOnly
+-SearchPrefetchActivationBeaconBrowserTest.ActivationBeaconSendsFilteredCookies
 -SearchPrefetchActivationBeaconBrowserTest.ActivationBeaconSent
+-SearchPrefetchActivationBeaconBrowserTest.SearchPrefetchToPrerenderUpgradeActivationBeaconSendsFilteredCookies
 -SearchPrefetchActivationBeaconBrowserTest.SearchPrefetchToPrerenderUpgradeActivationBeaconSent
 -SearchPrefetchPrivacyHeadersDisabledBrowserTest.*
 -SearchPrefetchPrivacyHeadersEnabledBrowserTest.*
@@ -1319,6 +1364,8 @@
 -All/SearchEnginePreconnectorInvalidKeepAliveTimeoutsBrowserTest.*
 -All/SearchEnginePreconnectorLifecycleBrowserTest.*
 -All/SearchEnginePreconnectorWithAdjustPreconnectRetryIntervalFeatureBrowserTest.CalculateBackoffMultiplier/*
+-AnchorElementPreloaderTargetNakBrowserTest.*
+-AnchorElementPreloaderTargetNakDisabledBrowserTest.*
 -AnchorElementSetIsNavigationInDomainBrowserTest.TestPointerDownOnAnchor
 -ConnectionAllowlistPacLoadingPredictorBrowserTest.*
 -Flags/LCPPTimingPredictorBrowserFlagTest.WithKCriticalPathFlag/*
@@ -1524,7 +1571,9 @@
 -DiceBrowserTestWithSyncOptinScreen.SignInAndEnableHistorySyncWhenSignedOut
 -DiceBrowserTestWithSyncOptinScreen.SkipsHistorySyncScreenOnUnexpectedEntryPoint
 -DiceBrowsingDataRemoverBrowserTest.*
+-DiceEarlyHintsBrowserTest.*
 -DiceIframeBrowserTest.*
+-DiceIframeEnableSyncBrowserTest.*
 -DiceIframeSignoutBrowserTest.*
 -DiceLinkedAccountsBrowserTest.*
 -DiceManageAccountBrowserTest.*
@@ -1728,6 +1777,8 @@
 -SCTHashdanceBrowserTest.DoNotReportSCTFound
 -SCTHashdanceBrowserTest.HashdanceReportLimitReached
 -SCTReportingServiceBrowserTest.*
+-SafeBrowsingBlockingPageAsyncChecksTimingTestBase.CrossOriginLocationReplaceDoesNotShowPostCommitInterstitial
+-SafeBrowsingBlockingPageAsyncChecksTimingTestBase.PostCommitInterstitialAfterSameOriginLocationReplace
 -SafeBrowsingBlockingPageBackgroundHashRealTimeCheckNotSampledTest.*
 -SafeBrowsingBlockingPageBackgroundHashRealTimeCheckTest.*
 -SafeBrowsingBlockingPageHatsSurveyPlatformTestWithIsolationSetting/SafeBrowsingBlockingPageHatsSurveyPlatformTest.ReportSentToSbAndAttachedForHats/*
@@ -1751,8 +1802,6 @@
 -HttpsUpgradesAskBeforeHttpDelayTest.FallbackDelayFeatureParam_AskBeforeHttp
 -HttpsUpgradesBrowserTest.AllowlistEntryExpires/*
 -HttpsUpgradesBrowserTest.CancelTimeoutForFallbackNavigations/*
--HttpsUpgradesBrowserTest.EnterpriseAllowlistDisablesHttpsFirstModeForSiteEngagament/AllAutoHFM
--HttpsUpgradesBrowserTest.EnterpriseAllowlistDisablesHttpsFirstModeForSiteEngagament/HttpsFirstModeWithSiteEngagement
 -HttpsUpgradesBrowserTest.EnterpriseAllowlistDisablesUpgrades/*
 -HttpsUpgradesBrowserTest.FallbackAfterCrossOriginRedirectWithFragment_DoesNotCopyFragment/*
 -HttpsUpgradesBrowserTest.FallbackAfterSameHostRedirectWithFragment_DoesNotCopyFragment/*
@@ -1760,9 +1809,7 @@
 -HttpsUpgradesBrowserTest.HttpParentHttpSubframeNavigation_NotUpgraded/*
 -HttpsUpgradesBrowserTest.HttpsToHttpRedirect_ShouldUpgrade/*
 -HttpsUpgradesBrowserTest.HttpsUpgradeWithBrokenSSL_ShouldTriggerSSLInterstitial/*
--HttpsUpgradesBrowserTest.IncognitoInterstitialVariation/HttpsFirstModeIncognito
 -HttpsUpgradesBrowserTest.InterstitialBypassed_HttpFallbackLoaded/*
--HttpsUpgradesBrowserTest.InterstitialLearnMoreLink/HttpsFirstModeIsolatedMode
 -HttpsUpgradesBrowserTest.NetErrorOnUpgrade_ShouldInterstitial/*
 -HttpsUpgradesBrowserTest.NonDefaultPorts_NoWarnInBalancedMode/*
 -HttpsUpgradesBrowserTest.OriginalFragmentPreservedOnUpgradeAndFallback/*
@@ -1770,28 +1817,33 @@
 -HttpsUpgradesBrowserTest.RedirectLoop_ShouldInterstitial/*
 -HttpsUpgradesBrowserTest.RevisitingBumpsExpiration/*
 -HttpsUpgradesBrowserTest.SlowHttps_ShouldInterstitial/*
--HttpsUpgradesBrowserTest.TogglingSettingClearsAllowlist/AllFeatures
--HttpsUpgradesBrowserTest.TogglingSettingClearsAllowlist/HttpsFirstBalancedMode
--HttpsUpgradesBrowserTest.TypicallySecure_NonUniqueHostnameFallbackShouldNotDisableTypicallySecureHeuristic/*
--HttpsUpgradesBrowserTest.TypicallySecure_NonUniqueHostname_ShouldNotShowInterstitial/*
 -HttpsUpgradesBrowserTest.UKM_TimerFired/*
 -HttpsUpgradesBrowserTest.URLsAutocompletedWithHttpSchemeAreUpgraded/*
--HttpsUpgradesBrowserTest.URLsTypedWithHttpSchemeAllowlistOnlyInitialHost/*
 -HttpsUpgradesBrowserTest.URLsTypedWithHttpSchemeNoUpgrades/*
--HttpsUpgradesBrowserTest.URLsTypedWithHttpSchemeNoUpgradesAllowlist/*
 -HttpsUpgradesBrowserTest.UniqueSingleLabel_NoWarnInBalancedMode/*
 -HttpsUpgradesBrowserTest.UrlWithHttpScheme_BrokenSSL_ShouldInterstitial/*
--HttpsUpgradesBrowserTest.UrlWithHttpScheme_BrokenSSL_ShouldInterstitial_TypicallySecureUser/*
--HttpsUpgradesBrowserTest.UrlWithHttpScheme_BrokenSSL_SiteEngagementHeuristic_ShouldIgnoreUrlsWithNonDefaultPorts/*
--HttpsUpgradesBrowserTest.UrlWithHttpScheme_BrokenSSL_SiteEngagementHeuristic_ShouldInterstitial/*
 -HttpsUpgradesBrowserTest.UrlWithHttpScheme_ShouldUpgrade/*
 -HttpsUpgradesBrowserTest.crbug1431026/*
+-HttpsUpgradesFullHfmOrIncognitoBrowserTest.IncognitoInterstitialVariation/HttpsFirstModeIncognito
 -HttpsUpgradesHeuristicsWithoutBalancedModeBrowserTest.UrlWithHttpScheme_BrokenSSL_SiteEngagementHeuristicWithoutBalancedMode_ShouldIgnore/0
+-HttpsUpgradesInterstitialAcrossSitesBrowserTest.InterstitialLearnMoreLink/HttpsFirstModeIsolatedMode
+-HttpsUpgradesNoInterstitialAcrossSitesBrowserTest.URLsTypedWithHttpSchemeAllowlistOnlyInitialHost/*
+-HttpsUpgradesNoInterstitialAcrossSitesBrowserTest.URLsTypedWithHttpSchemeNoUpgradesAllowlist/*
+-HttpsUpgradesNonIncognitoBrowserTest.UrlWithHttpScheme_BrokenSSL_SiteEngagementHeuristic_ShouldInterstitial/*
+-HttpsUpgradesNonIncognitoNonAdvancedProtectionBrowserTest.TogglingSettingClearsAllowlist/AllFeatures
+-HttpsUpgradesNonIncognitoNonAdvancedProtectionBrowserTest.TogglingSettingClearsAllowlist/HttpsFirstBalancedMode
+-HttpsUpgradesNonIncognitoNonAdvancedProtectionBrowserTest.TypicallySecure_NonUniqueHostnameFallbackShouldNotDisableTypicallySecureHeuristic/*
+-HttpsUpgradesNonIncognitoNonAdvancedProtectionBrowserTest.TypicallySecure_NonUniqueHostname_ShouldNotShowInterstitial/*
+-HttpsUpgradesNonIncognitoNonAdvancedProtectionBrowserTest.UrlWithHttpScheme_BrokenSSL_ShouldInterstitial_TypicallySecureUser/*
+-HttpsUpgradesNonIncognitoNonAdvancedProtectionBrowserTest.UrlWithHttpScheme_BrokenSSL_SiteEngagementHeuristic_ShouldIgnoreUrlsWithNonDefaultPorts/*
 -HttpsUpgradesPrefsBrowserTest.PrefStatesRecorded
 -HttpsUpgradesSecureOriginAllowlistBrowserTest.HostNotInAllowlistShowWarning
+-HttpsUpgradesSiteEngagementBrowserTest.EnterpriseAllowlistDisablesHttpsFirstModeForSiteEngagament/AllAutoHFM
+-HttpsUpgradesSiteEngagementBrowserTest.EnterpriseAllowlistDisablesHttpsFirstModeForSiteEngagament/HttpsFirstModeWithSiteEngagement
 -HttpsUpgradesTypedSchemelessNavigationBalancedModeBrowserTest.*
 -HttpsUpgradesTypedSchemelessNavigationNoTimeoutFallbackBrowserTest.*
 -HttpsUpgradesTypedSchemelessNavigationWithFallbackBrowserTest.*
+-InsecureContentPolicyTest.DisablesHttpsUpgradesForAllowedOrigin
 
 # #https-upgrade-exceptions
 # These tests fail because in HttpsUpgradesInterceptor::MaybeCreateLoader we
@@ -1833,11 +1885,11 @@
 # #https-first-learn-more
 # These tests fail because we change the Learn More link in the HTTPS First
 # interstitial.
--HttpsUpgradesBrowserTest.InterstitialLearnMoreLink/AllFeatures
--HttpsUpgradesBrowserTest.InterstitialLearnMoreLink/HttpsFirstBalancedMode*
--HttpsUpgradesBrowserTest.InterstitialLearnMoreLink/HttpsFirstModeAdvancedProtection
--HttpsUpgradesBrowserTest.InterstitialLearnMoreLink/HttpsFirstModeIncognito
--HttpsUpgradesBrowserTest.InterstitialLearnMoreLink/HttpsFirstModeOnly
+-HttpsUpgradesInterstitialAcrossSitesBrowserTest.InterstitialLearnMoreLink/AllFeatures
+-HttpsUpgradesInterstitialAcrossSitesBrowserTest.InterstitialLearnMoreLink/HttpsFirstBalancedMode*
+-HttpsUpgradesInterstitialAcrossSitesBrowserTest.InterstitialLearnMoreLink/HttpsFirstModeAdvancedProtection
+-HttpsUpgradesInterstitialAcrossSitesBrowserTest.InterstitialLearnMoreLink/HttpsFirstModeIncognito
+-HttpsUpgradesInterstitialAcrossSitesBrowserTest.InterstitialLearnMoreLink/HttpsFirstModeOnly
 
 # #content-analysis-disabled
 # These tests crash because we disable
@@ -2030,6 +2082,7 @@
 -SearchJourneyCueBrowserTest.*
 -SearchJourneyHomeworkChipBrowserTest.*
 -SearchJourneyRestoreBrowserTest.*
+-SearchJourneySuppressWhenSearchTabClosedBrowserTest.*
 -SearchJourneyTabFeatureBrowserTest.*
 
 # #page-info-cookies-view
@@ -2173,6 +2226,7 @@
 -ExtensionApiTabsIwaMoveTest.*
 -ExtensionApiTabsIwaNavigateTest.*
 -ExtensionWindowCreateIwaTest.*
+-FetchManifestAndUpdateCommandIsolatedWebAppTest.*
 -FileHandlerLaunchDialogIwaTest.LaunchIwaShowsVersionLabel
 -FileHandlerLaunchDialogIwaTest.LaunchSubAppShowsParentAppNameLabel
 -GarbageCollectStoragePartitionsCommandBrowserTest.UninstalledAppsHaveStoragePartitionsCleanedUp
@@ -2437,15 +2491,15 @@
 # BLOCKED by default. This prevents reports from being sent.
 -All/CrashReportingBrowserTest.CrashReport*/*
 -All/CrashReportingBrowserTest.NoCrashReportFor*/*
--All/JSCallStackReportingBrowserTest.CorsCrossOriginExternalScriptStack/1
--All/JSCallStackReportingBrowserTest.CrossOriginRedirectToSameOriginExternalScriptStack/1
+-All/JSCallStackEnabledReportingBrowserTest.CorsCrossOriginExternalScriptStack/0
+-All/JSCallStackEnabledReportingBrowserTest.CrossOriginRedirectToSameOriginExternalScriptStack/0
+-All/JSCallStackEnabledReportingBrowserTest.NonCorsCrossOriginExternalScriptStack/0
+-All/JSCallStackEnabledReportingBrowserTest.RedirectedExternalScriptStack/0
+-All/JSCallStackEnabledReportingBrowserTest.SameOriginExternalScriptStack/0
 -All/JSCallStackReportingBrowserTest.IframeUnresponsiveWithJSCallStackNotOptedIn/*
 -All/JSCallStackReportingBrowserTest.IframeUnresponsiveWithJSCallStackOptedIn/*
 -All/JSCallStackReportingBrowserTest.MainPageNotOptedIn/*
 -All/JSCallStackReportingBrowserTest.MainPageOptedIn/*
--All/JSCallStackReportingBrowserTest.NonCorsCrossOriginExternalScriptStack/1
--All/JSCallStackReportingBrowserTest.RedirectedExternalScriptStack/1
--All/JSCallStackReportingBrowserTest.SameOriginExternalScriptStack/1
 -All/ReportingBrowserTestCrashReportingStorage.CrashStorageAPI*/*
 -All/ReportingBrowserTestMoreContextData.CrashReport*/*
 -All/ReportingBrowserTestSpecifyCrashEndpoint.SpecifyCrashEndpoint/*
@@ -2558,6 +2612,8 @@
 -All/OmniboxContextMenuControllerBrowserTestWithCommand.ExecuteCommand_AiModeOpen_ReopensOnCancel/*
 -ChromeAimEligibilityService*.*
 -OmniboxAimPopupAiModeButtonBrowserTest.*
+-OmniboxAimPopupOnDemandCreationBrowserTest.WebUIContextMenuActionCreatesAimAndRunsDeferred
+-OmniboxAimPopupOnDemandCreationBrowserTest.WebUIContextMenuActionRunsWithLoadedAim
 -OmniboxContextMenuControllerBrowserTest.AddRecentTabsToMenu
 -OmniboxContextMenuControllerBrowserTest.ExecuteCommand
 -OmniboxContextMenuControllerBrowserTest.RecentTabsCheckmarkToggle
@@ -2827,6 +2883,7 @@
 # #webui-location-bar-pending
 # Temporarily filtered while we add support for features::kWebUILocationBar and
 # related features (see https://github.com/brave/brave-browser/issues/54461)
+-All/InitialWebUIUnboundAdoptionTrackedElementsBrowserTest.*
 -All/WebUIAppMenuButtonStateTest.VerifyState/*
 -All/WebUIToolbarWebViewPermissionBrowserTest.PermissionChipE2E/*
 -IncognitoClearBrowsingDataDialogWebUIAvatarOverflowTest.*
@@ -2891,6 +2948,7 @@
 -SendTabToSelfAvatarPillOverflowBrowserTest.KeepsOverflowedAvatarVisibleAcrossNavigationAndReoverflowsOnTabSwitch/Views
 -SendTabToSelfAvatarPillOverflowBrowserTest.PopsOutOverflowedAvatarAndReoverflowsOnClose/Views
 -SendTabToSelfAvatarPillPromoBrowserTest.AnchorsPromoBubbleToAvatarPillAndResetsStateOnClose/*
+-SendTabToSelfAvatarPillPromoBrowserTest.ShowsPromoBubbleFromBackgroundTabContextMenu/*
 -SendTabToSelfBubbleParameterizedTest.BubbleTriggersCorrectlyWhenNotPinned/3
 -SendTabToSelfNoTargetDeviceQrBubbleWithAvatarAnchorBrowserTest.AuthErrorFallbackAnchorsToAvatarPillAndStaysOpenOnNavigation
 -SigninViewControllerBrowserTest.ShowAccountSwitchingBubble_PreemptsAndPreemptedByInterceptionBubble
@@ -3005,10 +3063,13 @@
 # These tests assume upstream's toolbar layout. Brave's toolbar adds ~200px of
 # widgets (Bookmark, Side Panel, Wallet, Leo, VPN) plus in-location-bar
 # decorations (Shields, Rewards), so the location bar, and the popup that tracks
-# its width, is ~590px instead of >= 800px at a 1000px window; and Brave's
-# bookmark button sits between the agent buttons and the location bar.
+# its width, is ~590px instead of >= 800px at a 1000px window; Brave's bookmark
+# button sits between the agent buttons and the location bar; and Brave moves
+# the avatar button right before the app menu, after the overflow button.
 -OmniboxPopupPermissionBrowserTest.DynamicWindowResizing
 -ToolbarViewAgentsTest.ShowsAgentButtonsLeftOfLocationBar
+-ToolbarViewAgentsTest.SwitchesEntryPointPositionViaPref
+-ToolbarViewAgentsWebUIToolbarTest.KeepsRightOfOmniboxControlsRightOfViewsLocationBar
 
 # #restore-last-session-webrequest
 # Persisted WebRequest listener fires during Brave session restore before the
@@ -3134,8 +3195,13 @@
 # These tests fail because Brave's horizontal tab layout and shape differ from
 # upstream's (see -TabTest.* in unit_tests.filter).
 # This test fails because padding expectation doesn't match
+-All/HorizontalNewSplitGroupLineBrowserTest.GroupLineUnchangedDuringNewSplitAnimation/*
 -All/HorizontalSplitTabViewPinnedStylingTest.ActivePinnedSplitTabPaintsTabSilhouette/*
 -All/SplitTabViewTest.AdjacentTabsTargetableInHorizontalOverlapRegion/Horizontal
+-HorizontalSplitTabViewBrowserTest.AddToNewSplitNonAdjacentInGroupDoesNotBridgeOrOverhangGroupLine
+-HorizontalSplitTabViewBrowserTest.CreatingSplitTabAnimatesFromInitialTabBounds
+-HorizontalSplitTabViewBrowserTest.NewSplitTabAnimatesNewTabFromExistingTabTrailingEdge
+-HorizontalTabGroupViewBrowserTest.GroupHeaderVerticalHitTestAndWindowCaption
 -HorizontalTabGroupViewBrowserTest.PaddingBetweenCollapsedHeadersMatchesLegacy
 -HorizontalTabGroupViewBrowserTest.SeparatorBetweenCollapsedTabGroups
 -HorizontalTabGroupViewBrowserTest.SeparatorFollowsMirroredHeaderInRTL
@@ -3148,6 +3214,7 @@
 -HorizontalTabViewTest.ExtraAlertPaddingNotShownOnSmallActiveTab
 -HorizontalTabViewTest.HitTest
 -HorizontalTabViewTest.LayoutAndVisibilityOfElements
+-HorizontalTabViewTest.PreferredSizeClampsWidthWhileLayoutUsesLiveWidth
 -TabStripBrowsertest.CollapsedGroupHeaderTrailingSeparator
 
 # #click-to-call-disabled
@@ -3275,6 +3342,8 @@
 # ScheduledRestartBubbleController::MaybeShowNTPNudge() is never called, and the
 # page never sets show-background-image on its body.
 -FocusModeThemeServiceBrowserTest.FocusModePreservesNewTabPageTheme
+-NewTabPageHandlerWidgetPresetsIphBrowserTest.ClosesAndRecordsUsageOnceWhenPresetSwitchedInCustomizeChrome
+-NewTabPageHandlerWidgetPresetsIphBrowserTest.ShowsAndClosesOnPresetChipClick
 -PersistentBackground/NTPInterceptionTest.ContentScript/0
 -ScheduledRestartBubbleControllerBrowserTest.AppMenuCommandReplacesPassiveBubbleWithoutDismissal
 -ScheduledRestartBubbleControllerBrowserTest.TriggerBubbleOnNTPCreation
@@ -3776,6 +3845,9 @@
 # These tests fail because we override SyncAuthManager::DetermineAccountToUse.
 -GpmBrowserAuthenticatorAllUsersBrowserTest.*
 -GpmBrowserAuthenticatorBrowserTest.*
+-GpmBrowserAuthenticatorP384AssertDisabledBrowserTest.*
+-GpmBrowserAuthenticatorP384BrowserTest.*
+-GpmBrowserAuthenticatorP384DisabledBrowserTest.*
 
 # #tab-view-outlives-detached-tab
 # This test frees a detached TabModel while the tab strip still animates the
@@ -3824,9 +3896,12 @@
 -HeadlessModeCommandBrowserTestWithHeldResponse.CommandHandlerRunsNeverCompositedAtForegroundPriority
 
 # #webui-omnibox-popup-disabled
-# This test fails because we disable features::kWebUIOmniboxPopup and
+# These tests fail because we disable features::kWebUIOmniboxPopup and
 # kWebUIOmniboxAimPopup, so chrome://omnibox-popup.top-chrome/ is not available.
+-All/OmniboxPopupShareFullHandlerBrowserTest.SharesFullPopupAcrossWindows/*
+-All/OmniboxPopupShareFullPopupAcrossWindowsBrowserTest.MovedPageRebuildsItsApp/*
 -InitialWebUISharedRendererKeepProcessAliveBrowserTest.SharedLockBetweenToolbarAndOmniboxPopupAcrossZeroWindows
+-OmniboxAimPopupShareAcrossWindowsBrowserTest.MovedPageRebuildsItsApp
 
 # #brave-scheme-display
 # These tests fail because Brave displays chrome:// origins as brave://.
@@ -3837,6 +3912,18 @@
 # which only knows upstream's location bar icons, while Brave shows its Shields
 # and tune icons on secure pages. Brave doesn't ship Webium.
 -WebUIBrowserTest.TabAndGroupAccessibility
+
+# #no-shields-observer
+# This test navigates a WebContents it creates without tab helpers, so no
+# BraveShieldsWebContentsObserver sends its renderer the Shields settings, and
+# BraveContentSettingsAgentImpl::GetBraveShieldsSettings() DCHECKs.
+-InsecureContentPolicyTest.AppliesInOffTheRecordProfile
+
+# #p3a-infobar-small-window
+# These tests fail because Brave's P3A consent infobar takes the remaining
+# height of a tiny window, leaving the web contents 0px tall, so the contents
+# and its tab-modal dialog are hidden.
+-SecurePaymentConfirmationWindowSizeTest.*
 
 # #undiagnosed
 # Tests below this point have not been diagnosed or had issues created yet.

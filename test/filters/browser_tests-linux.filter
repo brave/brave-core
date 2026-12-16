@@ -366,7 +366,8 @@
 # whose exclusion the test measures; it passes with openbox running. The
 # exclusive access tests wait for a fullscreen window to leave its restored
 # bounds, which X11 restores from the server's geometry when no WM resizes it;
-# they pass with openbox running.
+# they pass with openbox running. The maximized tab strip hit tests wait for the
+# window to maximize, which needs a WM; they pass with openbox running.
 -BrowserDesktopWindowTreeHostLinuxX11Test.MinimizePreservesFrameHints
 -ExclusiveAccessManagerTest.GetOriginForFullscreenBubble
 -ExclusiveAccessManagerTest.HandleKeyEvent_KeyboardLocked
@@ -392,6 +393,8 @@
 -FullscreenControllerTest.RepeatedEscEventsOutsideWindowDoesNotShowExitBubble
 -FullscreenControllerTest.RepeatedEscEventsWithinWindowReshowsExitBubble
 -FullscreenControllerTest.SlowKeyboardLockUnlockRelock
+-HorizontalTabGroupViewBrowserTest.GroupHeaderHitTestWhenMaximizedAndBetweenCollapsedGroups
+-HorizontalTabStripViewLayoutBrowserTest.ScrollButtonsTopEdgeHitTestFittsLaw
 -LinuxNativeBrowserFrameViewTest.CaptionButtonsFitTopAreaAndUpdateOnThemeChange
 -PointerLockControllerTest.FullscreenAfterSilentPointerLock
 -PointerLockControllerTest.PointerLockAfterKeyboardLock
@@ -435,6 +438,12 @@
 -All/TabSharingUIViewsTabDiscardBrowserTest.ReplaceSharedTabStopsSharing/*
 -AlternateNavInfoBarDelegateCentralizedInlineLinksTest.InvokeUi_CentralizedInlineLinks
 -AlternateNavInfoBarDelegateInlineLinksTest.InvokeUi_InlineLinks
+
+# #brave-tab-layout
+# These tests fail because Brave modifies tab and tab strip dimensions and the
+# tab group header layout (BraveTabGroupHeader::Layout()), which moves what
+# upstream hit-tests at the frame edge.
+-TabStripFocusModeLinuxBrowserTest.TabGroupHeaderIsFrameCondensedMatchesSystemTitlebar
 
 # #undiagnosed
 # Tests below this point have not been diagnosed or had issues created yet.
