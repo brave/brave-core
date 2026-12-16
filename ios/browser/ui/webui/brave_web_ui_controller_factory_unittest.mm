@@ -11,6 +11,7 @@
 #include "base/memory/raw_ptr.h"
 #include "base/test/scoped_feature_list.h"
 #include "brave/components/brave_recap/common/features.h"
+#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "ios/chrome/browser/shared/model/profile/test/test_profile_ios.h"
 #include "ios/chrome/browser/shared/model/profile/test/test_profile_manager_ios.h"
 #include "ios/chrome/test/ios_chrome_scoped_testing_local_state.h"
@@ -22,6 +23,10 @@
 #include "testing/gtest/include/gtest/gtest.h"
 #include "testing/platform_test.h"
 #include "url/gurl.h"
+
+#if BUILDFLAG(ENABLE_BRAVE_WALLET)
+#include "brave/components/brave_wallet/common/web_ui_constants.h"
+#endif
 
 namespace {
 
@@ -71,11 +76,12 @@ class BraveWebUIControllerFactoryBraveRecapTest : public PlatformTest {
   }
 
   std::unique_ptr<web::WebUIIOSController> CreateController(
-      ProfileIOS* profile) {
+      ProfileIOS* profile,
+      const GURL& url = GURL(kRecapUrl)) {
     web::FakeWebState web_state;
     web_state.SetBrowserState(profile);
     FakeWebUIIOS web_ui(&web_state);
-    return factory()->CreateWebUIIOSControllerForURL(&web_ui, GURL(kRecapUrl));
+    return factory()->CreateWebUIIOSControllerForURL(&web_ui, url);
   }
 
   web::WebTaskEnvironment task_environment_;
@@ -104,3 +110,15 @@ TEST_F(BraveWebUIControllerFactoryBraveRecapTest,
   feature_list.InitAndEnableFeature(brave_recap::features::kBraveRecap);
   EXPECT_FALSE(CreateController(profile_->GetOffTheRecordProfile()));
 }
+
+#if BUILDFLAG(ENABLE_BRAVE_WALLET)
+using BraveWebUIControllerFactoryWalletTest =
+    BraveWebUIControllerFactoryBraveRecapTest;
+
+// The wallet page is regular-profile only.
+TEST_F(BraveWebUIControllerFactoryWalletTest,
+       PageUnavailableInOffTheRecordProfile) {
+  EXPECT_FALSE(CreateController(profile_->GetOffTheRecordProfile(),
+                                GURL(kBraveUIWalletPageURL)));
+}
+#endif

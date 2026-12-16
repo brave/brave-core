@@ -92,13 +92,16 @@ extension BrowserViewController: TabManagerDelegate {
       scanAddressQRCodeHandler: { [weak self] completion in
         self?.scanAddressQRCode(completion: completion)
       },
-      openTabHandler: { [weak self] url in
-        guard let self else { return }
+      openTabHandler: { [weak self, weak tab] url in
+        guard let self, let tab else { return }
         self.tabManager.addTabAndSelect(
           URLRequest(url: url),
           afterTab: self.tabManager.selectedTab,
-          isPrivate: false  // wallet webui only in regular tab
+          isPrivate: tab.isPrivate
         )
+      },
+      openBlockExplorerHandler: { [weak self, weak tab] url in
+        self?.openBlockExplorer(url, from: tab)
       }
     )
     let braveShieldsHelper: BraveShieldsTabHelper = .init(

@@ -2015,7 +2015,12 @@ public class BrowserViewController: UIViewController {
   ///   - url: The url submitted
   ///   - isUserDefinedURLNavigation: Boolean for  determining if url navigation is done from user defined spot
   ///     user defined spot like Favourites or Bookmarks
-  func finishEditingAndSubmit(_ url: URL, isUserDefinedURLNavigation: Bool = false) {
+  ///   - request: Loaded instead of a request built from `url`, when set.
+  func finishEditingAndSubmit(
+    _ url: URL,
+    isUserDefinedURLNavigation: Bool = false,
+    request: URLRequest? = nil
+  ) {
     if url.isBookmarklet {
       dismissSearchInput()
 
@@ -2048,7 +2053,7 @@ public class BrowserViewController: UIViewController {
         return
       }
 
-      tab.loadRequest(URLRequest(url: url))
+      tab.loadRequest(request ?? URLRequest(url: url))
 
       // Donate Custom Intent Open Website
       if url.isSecureWebPage(), !tab.isPrivate {
