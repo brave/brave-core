@@ -1,5 +1,5 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiWindowUtils.java b/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiWindowUtils.java
-index 94de913349d6e293829f3e2b7349fcfda36e7771..5ba6771df80ea99d935b2dea4a90f4486408a9ff 100644
+index 94de913349d6e293829f3e2b7349fcfda36e7771..fd233adb4114ebee61e17b7a37c2da209ed66a5d 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiWindowUtils.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiWindowUtils.java
 @@ -257,6 +257,7 @@ public class MultiWindowUtils implements ActivityStateListener {
@@ -30,3 +30,13 @@ index 94de913349d6e293829f3e2b7349fcfda36e7771..5ba6771df80ea99d935b2dea4a90f448
          // Automotive is currently restricted to a single window.
          if (DeviceInfo.isAutomotive()) return false;
  
+@@ -658,6 +665,9 @@ public class MultiWindowUtils implements ActivityStateListener {
+         // Contrary to the documentation taskInfo.baseActivity for the .LauncherMain
+         // activity alias is the alias itself, and not the implementation. Filed b/66729258;
+         // for now translate the alias manually.
++        if (org.chromium.chrome.browser.app_icon.BraveAppIconManager.isBraveLauncherAlias(baseActivity)) {
++            baseActivity = ChromeTabbedActivity.class.getName();
++        }
+         if (TextUtils.equals(baseActivity, ChromeTabbedActivity.MAIN_LAUNCHER_ACTIVITY_NAME)) {
+             baseActivity = ChromeTabbedActivity.class.getName();
+         }

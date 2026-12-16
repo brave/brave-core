@@ -113,19 +113,8 @@ public class BraveAppIconManagerTest {
     }
 
     @Test
-    public void recognizesEveryLauncherEntry() {
-        // The upstream .Main alias and all of Brave's aliases.
-        for (AppIcon icon : AppIcon.values()) {
-            assertTrue(icon.name(), BraveAppIconManager.isLauncherEntry(icon.getAlias()));
-        }
-        assertFalse(BraveAppIconManager.isLauncherEntry(ChromeTabbedActivity.class.getName()));
-        assertFalse(BraveAppIconManager.isLauncherEntry("com.example.Other"));
-        assertFalse(BraveAppIconManager.isLauncherEntry(null));
-    }
-
-    @Test
     public void addsBraveLauncherAliasesToNames() {
-        Set<String> names = BraveAppIconManager.withBraveLauncherAliases(Set.of("a"));
+        Set<String> names = BraveAppIconManager.setOfWithBraveLauncherAliases("a");
 
         assertTrue(names.contains("a"));
         for (AppIcon icon : AppIcon.values()) {

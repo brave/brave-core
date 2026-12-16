@@ -23,6 +23,7 @@ import org.chromium.chrome.R;
 import org.chromium.chrome.browser.ChromeTabbedActivity;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -144,6 +145,11 @@ public class BraveAppIconManager {
         return Collections.unmodifiableSet(aliases);
     }
 
+    /**
+     * Returns the first Brave alias whose state is {@code COMPONENT_ENABLED_STATE_ENABLED}, or
+     * {@link AppIcon#DEFAULT} if there is none. This is DEFAULT even when .Main is disabled; use
+     * {@link #isApplied} to tell the two apart.
+     */
     public static AppIcon getIcon() {
         for (AppIcon icon : AppIcon.values()) {
             if (icon != AppIcon.DEFAULT
@@ -165,6 +171,12 @@ public class BraveAppIconManager {
                 || getState(icon.mAlias) != PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
     }
 
+    /**
+     * Switches the launcher entry to {@code icon} with {@code DONT_KILL_APP}. The change is atomic
+     * on API 33 and later. On older versions the new alias is enabled before the others are
+     * disabled, so there is always at least one launcher entry. Disabling the entry the app was
+     * launched through closes its window, so callers restart the app afterwards.
+     */
     public static void setIcon(AppIcon icon) {
         if (Build.VERSION.SDK_INT >= 33) {
             setIconApi33(icon);
@@ -222,25 +234,19 @@ public class BraveAppIconManager {
     /**
      * Returns whether {@code className} is a Brave launcher alias. Android reports a task's base
      * activity by the alias it was launched through, so upstream checks for the .Main alias must
-     * accept these too.
+     * accept these too. Plaster rewrites in {@code MultiWindowUtils} and {@code ActivityUtils} use
+     * this.
      */
     public static boolean isBraveLauncherAlias(@Nullable String className) {
         return className != null && LAUNCHER_ALIASES.contains(className);
     }
 
     /**
-     * Returns whether {@code className} is a launcher entry of the browser: the upstream .Main
-     * alias or one of Brave's. Upstream checks for the .Main alias use this instead, because
-     * Android reports a task's activity by the entry it was launched through.
+     * Returns an unmodifiable set of {@code names} plus Brave's launcher aliases. Unlike {@link
+     * Set#of(Object[])}, duplicate names are accepted.
      */
-    public static boolean isLauncherEntry(@Nullable String className) {
-        return ChromeTabbedActivity.MAIN_LAUNCHER_ACTIVITY_NAME.equals(className)
-                || isBraveLauncherAlias(className);
-    }
-
-    /** Returns {@code names} plus Brave's launcher aliases. */
-    public static Set<String> withBraveLauncherAliases(Set<String> names) {
-        Set<String> all = new HashSet<>(names);
+    public static Set<String> setOfWithBraveLauncherAliases(String... names) {
+        Set<String> all = new HashSet<>(Arrays.asList(names));
         all.addAll(LAUNCHER_ALIASES);
         return Collections.unmodifiableSet(all);
     }
