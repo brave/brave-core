@@ -86,6 +86,8 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
     private boolean mBottomToolbarEnabled;
     private boolean mToolbarShortcutEnabled;
     private @AdaptiveToolbarButtonVariant int mToolbarShortcut;
+    // The toolbar shortcut settings are profile prefs, so they are only read once native is up.
+    private boolean mToolbarShortcutLoaded;
 
     /** The menu item IDs the user switched on or off. */
     private final SparseBooleanArray mMenuItemVisibility = new SparseBooleanArray();
@@ -112,8 +114,6 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
         mBottomToolbarEnabled =
                 ChromeSharedPreferences.getInstance()
                         .readBoolean(BravePreferenceKeys.BRAVE_BOTTOM_TOOLBAR_ENABLED_KEY, true);
-        mToolbarShortcutEnabled = BraveAdaptiveToolbarPrefs.isCustomizationPreferenceEnabled();
-        mToolbarShortcut = BraveAdaptiveToolbarPrefs.getCustomizationSetting();
 
         // Restores the choices and the page after a configuration change such as a rotation.
         final Bundle savedState = getSavedInstanceState();
@@ -121,9 +121,11 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
             mAddressBarOnTop = savedState.getBoolean(KEY_ADDRESS_BAR_ON_TOP, mAddressBarOnTop);
             mBottomToolbarEnabled =
                     savedState.getBoolean(KEY_BOTTOM_TOOLBAR_ENABLED, mBottomToolbarEnabled);
-            mToolbarShortcutEnabled =
-                    savedState.getBoolean(KEY_TOOLBAR_SHORTCUT_ENABLED, mToolbarShortcutEnabled);
-            mToolbarShortcut = savedState.getInt(KEY_TOOLBAR_SHORTCUT, mToolbarShortcut);
+            if (savedState.containsKey(KEY_TOOLBAR_SHORTCUT)) {
+                mToolbarShortcutEnabled = savedState.getBoolean(KEY_TOOLBAR_SHORTCUT_ENABLED);
+                mToolbarShortcut = savedState.getInt(KEY_TOOLBAR_SHORTCUT);
+                mToolbarShortcutLoaded = true;
+            }
             final int[] menuItemIds = savedState.getIntArray(KEY_MENU_ITEM_IDS);
             final boolean[] menuItemVisibility =
                     savedState.getBooleanArray(KEY_MENU_ITEM_VISIBILITY);
@@ -171,6 +173,12 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
 
         final Profile profile =
                 assumeNonNull(getProfileProviderSupplier().get()).getOriginalProfile();
+        if (!mToolbarShortcutLoaded) {
+            mToolbarShortcutEnabled =
+                    BraveAdaptiveToolbarPrefs.isCustomizationPreferenceEnabled(profile);
+            mToolbarShortcut = BraveAdaptiveToolbarPrefs.getCustomizationSetting(profile);
+            mToolbarShortcutLoaded = true;
+        }
         // The toolbar shortcuts to hide, follow the same checks performed in
         // AdaptiveToolbarSettingsFragment class.
         final Set<Integer> unavailable = new HashSet<>();
@@ -267,12 +275,14 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
 
         // Like settings, save only on change, so an untouched step keeps the default shortcut,
         // which depends on the window size.
+        final Profile profile =
+                assumeNonNull(getProfileProviderSupplier().get()).getOriginalProfile();
         if (mToolbarShortcutEnabled
-                != BraveAdaptiveToolbarPrefs.isCustomizationPreferenceEnabled()) {
-            AdaptiveToolbarPrefs.saveToolbarSettingsToggleState(mToolbarShortcutEnabled);
+                != BraveAdaptiveToolbarPrefs.isCustomizationPreferenceEnabled(profile)) {
+            AdaptiveToolbarPrefs.saveToolbarSettingsToggleState(profile, mToolbarShortcutEnabled);
         }
-        if (mToolbarShortcut != BraveAdaptiveToolbarPrefs.getCustomizationSetting()) {
-            AdaptiveToolbarPrefs.saveToolbarButtonManualOverride(mToolbarShortcut);
+        if (mToolbarShortcut != BraveAdaptiveToolbarPrefs.getCustomizationSetting(profile)) {
+            AdaptiveToolbarPrefs.saveToolbarButtonManualOverride(profile, mToolbarShortcut);
         }
 
         // Saved only on change too, so the untouched items keep following their default.
@@ -295,8 +305,10 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
         outState.putInt(KEY_STEP, mSteps.get(pageIndex));
         outState.putBoolean(KEY_ADDRESS_BAR_ON_TOP, mAddressBarOnTop);
         outState.putBoolean(KEY_BOTTOM_TOOLBAR_ENABLED, mBottomToolbarEnabled);
-        outState.putBoolean(KEY_TOOLBAR_SHORTCUT_ENABLED, mToolbarShortcutEnabled);
-        outState.putInt(KEY_TOOLBAR_SHORTCUT, mToolbarShortcut);
+        if (mToolbarShortcutLoaded) {
+            outState.putBoolean(KEY_TOOLBAR_SHORTCUT_ENABLED, mToolbarShortcutEnabled);
+            outState.putInt(KEY_TOOLBAR_SHORTCUT, mToolbarShortcut);
+        }
         final int[] menuItemIds = new int[mMenuItemVisibility.size()];
         final boolean[] menuItemVisibility = new boolean[mMenuItemVisibility.size()];
         for (int i = 0; i < mMenuItemVisibility.size(); i++) {

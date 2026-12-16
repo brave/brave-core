@@ -5,11 +5,8 @@
 
 package org.chromium.chrome.browser.toolbar.adaptive.settings;
 
-import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.when;
 
-import static org.chromium.chrome.browser.preferences.ChromePreferenceKeys.ADAPTIVE_TOOLBAR_CUSTOMIZATION_ENABLED;
-import static org.chromium.chrome.browser.preferences.ChromePreferenceKeys.ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTINGS;
 import static org.chromium.chrome.browser.preferences.ChromePreferenceKeys.BOTTOM_BAR_ENABLED;
 
 import android.os.Bundle;
@@ -39,6 +36,7 @@ import org.chromium.chrome.browser.glic.GlicEnabling;
 import org.chromium.chrome.browser.glic.GlicEnablingJni;
 import org.chromium.chrome.browser.omnibox.voice.VoiceRecognitionUtil;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
+import org.chromium.chrome.browser.preferences.Pref;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.search_engines.TemplateUrlServiceFactory;
 import org.chromium.chrome.browser.settings.ProfileDependentSetting;
@@ -51,7 +49,7 @@ import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
 import org.chromium.components.browser_ui.widget.RadioButtonWithDescription;
 import org.chromium.components.prefs.PrefService;
 import org.chromium.components.search_engines.TemplateUrlService;
-import org.chromium.components.user_prefs.UserPrefsJni;
+import org.chromium.components.user_prefs.UserPrefs;
 
 import java.util.List;
 
@@ -62,23 +60,21 @@ public class BraveAdaptiveToolbarSettingsFragmentTest {
 
     @Rule public final MockitoRule mMockitoRule = MockitoJUnit.rule();
     @Mock Profile mProfile;
-    @Mock private UserPrefsJni mUserPrefsNatives;
-    @Mock private PrefService mPrefService;
     @Mock private TemplateUrlService mTemplateUrlService;
     @Mock private GlicEnabling.Natives mGlicEnablingNatives;
 
+    // Unset prefs read as unset, so Brave's defaults apply.
+    private final PrefService mPrefService = PrefService.createForTesting();
     private ChromeSwitchPreference mSwitchPreference;
     private RadioButtonGroupAdaptiveToolbarPreference mRadioPreference;
 
     @Before
     public void setUpTest() throws Exception {
-        UserPrefsJni.setInstanceForTesting(mUserPrefsNatives);
-        doReturn(mPrefService).when(mUserPrefsNatives).get(any());
+        UserPrefs.setPrefServiceForTesting(mProfile, mPrefService);
+        when(mProfile.getOriginalProfile()).thenReturn(mProfile);
 
         GlicEnablingJni.setInstanceForTesting(mGlicEnablingNatives);
 
-        ChromeSharedPreferences.getInstance().removeKey(ADAPTIVE_TOOLBAR_CUSTOMIZATION_ENABLED);
-        ChromeSharedPreferences.getInstance().removeKey(ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTINGS);
         AdaptiveToolbarStatePredictor.setSegmentationResultsForTesting(
                 new Pair<>(
                         false,
@@ -96,8 +92,6 @@ public class BraveAdaptiveToolbarSettingsFragmentTest {
     @After
     public void tearDownTest() throws Exception {
         AdaptiveToolbarStatePredictor.setSegmentationResultsForTesting(null);
-        ChromeSharedPreferences.getInstance().removeKey(ADAPTIVE_TOOLBAR_CUSTOMIZATION_ENABLED);
-        ChromeSharedPreferences.getInstance().removeKey(ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTINGS);
         ChromeSharedPreferences.getInstance().removeKey(BOTTOM_BAR_ENABLED);
         BraveRadioButtonGroupAdaptiveToolbarPreference.setWalletDisabledByPolicy(false);
     }
@@ -125,12 +119,9 @@ public class BraveAdaptiveToolbarSettingsFragmentTest {
     @EnableFeatures(ChromeFeatureList.ANDROID_BOTTOM_BAR)
     public void testNewTabAvailableWithBottomBar() {
         ChromeSharedPreferences.getInstance().writeBoolean(BOTTOM_BAR_ENABLED, true);
-        ChromeSharedPreferences.getInstance()
-                .writeBoolean(ADAPTIVE_TOOLBAR_CUSTOMIZATION_ENABLED, true);
-        ChromeSharedPreferences.getInstance()
-                .writeInt(
-                        ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTINGS,
-                        AdaptiveToolbarButtonVariant.NEW_TAB);
+        mPrefService.setBoolean(Pref.ADAPTIVE_TOOLBAR_CUSTOMIZATION_ENABLED, true);
+        mPrefService.setInteger(
+                Pref.ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTING, AdaptiveToolbarButtonVariant.NEW_TAB);
 
         FragmentScenario<AdaptiveToolbarSettingsFragment> scenario = buildFragmentScenario();
         scenario.onFragment(
@@ -167,25 +158,21 @@ public class BraveAdaptiveToolbarSettingsFragmentTest {
                                                     .PREF_ADAPTIVE_RADIO_GROUP);
 
                     Assert.assertFalse(
-                            ChromeSharedPreferences.getInstance()
-                                    .contains(ADAPTIVE_TOOLBAR_CUSTOMIZATION_ENABLED));
+                            mPrefService.hasPrefPath(Pref.ADAPTIVE_TOOLBAR_CUSTOMIZATION_ENABLED));
                     Assert.assertFalse(
-                            BraveAdaptiveToolbarPrefs.isCustomizationPreferenceEnabled());
+                            BraveAdaptiveToolbarPrefs.isCustomizationPreferenceEnabled(mProfile));
 
                     mSwitchPreference.performClick();
-                    Assert.assertTrue(BraveAdaptiveToolbarPrefs.isCustomizationPreferenceEnabled());
                     Assert.assertTrue(
-                            ChromeSharedPreferences.getInstance()
-                                    .contains(ADAPTIVE_TOOLBAR_CUSTOMIZATION_ENABLED));
+                            BraveAdaptiveToolbarPrefs.isCustomizationPreferenceEnabled(mProfile));
                     Assert.assertTrue(
-                            ChromeSharedPreferences.getInstance()
-                                    .readBoolean(ADAPTIVE_TOOLBAR_CUSTOMIZATION_ENABLED, false));
+                            mPrefService.getBoolean(Pref.ADAPTIVE_TOOLBAR_CUSTOMIZATION_ENABLED));
 
                     int expectedDefaultShortcut = AdaptiveToolbarButtonVariant.NEW_TAB;
                     Assert.assertEquals(
                             "Incorrect default setting.",
                             expectedDefaultShortcut,
-                            BraveAdaptiveToolbarPrefs.getCustomizationSetting());
+                            BraveAdaptiveToolbarPrefs.getCustomizationSetting(mProfile));
                     assertButtonCheckedCorrectly("Based on your usage", expectedDefaultShortcut);
 
                     // Check that Auto button is not visible.
@@ -205,8 +192,7 @@ public class BraveAdaptiveToolbarSettingsFragmentTest {
                             AdaptiveToolbarButtonVariant.NEW_TAB, mRadioPreference.getSelection());
                     Assert.assertEquals(
                             AdaptiveToolbarButtonVariant.NEW_TAB,
-                            ChromeSharedPreferences.getInstance()
-                                    .readInt(ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTINGS));
+                            mPrefService.getInteger(Pref.ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTING));
 
                     // Select Share
                     Assert.assertEquals(
@@ -218,8 +204,7 @@ public class BraveAdaptiveToolbarSettingsFragmentTest {
                             AdaptiveToolbarButtonVariant.SHARE, mRadioPreference.getSelection());
                     Assert.assertEquals(
                             AdaptiveToolbarButtonVariant.SHARE,
-                            ChromeSharedPreferences.getInstance()
-                                    .readInt(ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTINGS));
+                            mPrefService.getInteger(Pref.ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTING));
 
                     // Select Voice search
                     Assert.assertEquals(
@@ -232,11 +217,10 @@ public class BraveAdaptiveToolbarSettingsFragmentTest {
                             AdaptiveToolbarButtonVariant.VOICE, mRadioPreference.getSelection());
                     Assert.assertEquals(
                             AdaptiveToolbarButtonVariant.VOICE,
-                            ChromeSharedPreferences.getInstance()
-                                    .readInt(ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTINGS));
+                            mPrefService.getInteger(Pref.ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTING));
 
-                    // All toolbar variants (upstream and Brave) are persisted to SharedPreferences
-                    // as integers. Upstream guards against shifts by using explicit numeric
+                    // All toolbar variants (upstream and Brave) are persisted to prefs as
+                    // integers. Upstream guards against shifts by using explicit numeric
                     // assignments in the header. Brave values must do the same — if they are
                     // defined implicitly and upstream inserts a new entry above them, the whole
                     // range shifts and users lose their saved setting.
@@ -266,8 +250,7 @@ public class BraveAdaptiveToolbarSettingsFragmentTest {
                             mRadioPreference.getSelection());
                     Assert.assertEquals(
                             AdaptiveToolbarButtonVariant.BOOKMARKS,
-                            ChromeSharedPreferences.getInstance()
-                                    .readInt(ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTINGS));
+                            mPrefService.getInteger(Pref.ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTING));
 
                     // Test History button
                     Assert.assertEquals(
@@ -279,8 +262,7 @@ public class BraveAdaptiveToolbarSettingsFragmentTest {
                             AdaptiveToolbarButtonVariant.HISTORY, mRadioPreference.getSelection());
                     Assert.assertEquals(
                             AdaptiveToolbarButtonVariant.HISTORY,
-                            ChromeSharedPreferences.getInstance()
-                                    .readInt(ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTINGS));
+                            mPrefService.getInteger(Pref.ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTING));
 
                     // Test Downloads button
                     Assert.assertEquals(
@@ -294,8 +276,7 @@ public class BraveAdaptiveToolbarSettingsFragmentTest {
                             mRadioPreference.getSelection());
                     Assert.assertEquals(
                             AdaptiveToolbarButtonVariant.DOWNLOADS,
-                            ChromeSharedPreferences.getInstance()
-                                    .readInt(ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTINGS));
+                            mPrefService.getInteger(Pref.ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTING));
 
                     // Test Leo AI button
                     Assert.assertEquals(
@@ -307,8 +288,7 @@ public class BraveAdaptiveToolbarSettingsFragmentTest {
                             AdaptiveToolbarButtonVariant.LEO, mRadioPreference.getSelection());
                     Assert.assertEquals(
                             AdaptiveToolbarButtonVariant.LEO,
-                            ChromeSharedPreferences.getInstance()
-                                    .readInt(ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTINGS));
+                            mPrefService.getInteger(Pref.ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTING));
 
                     // Test Wallet button
                     Assert.assertEquals(
@@ -321,8 +301,7 @@ public class BraveAdaptiveToolbarSettingsFragmentTest {
                             AdaptiveToolbarButtonVariant.WALLET, mRadioPreference.getSelection());
                     Assert.assertEquals(
                             AdaptiveToolbarButtonVariant.WALLET,
-                            ChromeSharedPreferences.getInstance()
-                                    .readInt(ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTINGS));
+                            mPrefService.getInteger(Pref.ADAPTIVE_TOOLBAR_CUSTOMIZATION_SETTING));
                 });
     }
 
