@@ -342,10 +342,6 @@ function CollapsibleHeader(props: CollapsibleHeaderProps) {
       data-testid={props.testId}
       onClick={props.onToggle}
     >
-      <Icon
-        className={styles.collapseIcon}
-        name={props.isExpanded ? 'carat-down' : 'carat-right'}
-      />
       {props.children}
     </button>
   )
@@ -387,6 +383,10 @@ function CollapsibleSection(props: CollapsibleSectionProps) {
           testId={`${props.testId}-toggle`}
         >
           {props.title}
+          <Icon
+            className={styles.collapseIcon}
+            name={isExpanded ? 'carat-up' : 'carat-down'}
+          />
         </CollapsibleHeader>
       )}
       {(isExpanded || !props.title) && <ol id={listId}>{props.children}</ol>}
@@ -422,6 +422,10 @@ function WorkspaceItem(props: WorkspaceItemProps) {
           controlsId={listId}
           testId='workspace-toggle'
         >
+          <Icon
+            className={styles.collapseIcon}
+            name={isExpanded ? 'carat-down' : 'carat-right'}
+          />
           <Icon
             className={styles.workspaceIcon}
             name={isExpanded ? 'folder-open' : 'folder'}

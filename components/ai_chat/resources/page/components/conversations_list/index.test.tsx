@@ -147,6 +147,12 @@ function CaptureApi({ apiRef }: { apiRef: ApiRef }) {
   return null
 }
 
+function getIconNames(container: HTMLElement) {
+  return [...container.querySelectorAll('leo-icon')].map(
+    (icon) => 'name' in icon && icon.name,
+  )
+}
+
 function getTitles(container: HTMLElement) {
   return within(container)
     .getAllByTestId('conversation-title')
@@ -544,16 +550,22 @@ describe('ConversationsList', () => {
         'recent-workspaces-toggle',
       )
       expect(sectionToggle).toHaveAttribute('aria-expanded', 'true')
+      expect(getIconNames(sectionToggle)).toEqual(['carat-up'])
       const workspaceA = screen.getAllByTestId('workspace-item')[0]
       const workspaceToggle = within(workspaceA).getByTestId('workspace-toggle')
 
       // Workspaces start collapsed, and expand to show their conversations.
       expect(workspaceToggle).toHaveAttribute('aria-expanded', 'false')
+      expect(getIconNames(workspaceToggle)).toEqual(['carat-right', 'folder'])
       expect(
         within(workspaceA).queryAllByTestId('conversation-title'),
       ).toHaveLength(0)
       act(() => workspaceToggle.click())
       expect(workspaceToggle).toHaveAttribute('aria-expanded', 'true')
+      expect(getIconNames(workspaceToggle)).toEqual([
+        'carat-down',
+        'folder-open',
+      ])
       expect(
         within(workspaceA)
           .getAllByTestId('conversation-title')
@@ -562,6 +574,7 @@ describe('ConversationsList', () => {
 
       act(() => sectionToggle.click())
       expect(sectionToggle).toHaveAttribute('aria-expanded', 'false')
+      expect(getIconNames(sectionToggle)).toEqual(['carat-down'])
       expect(screen.queryByTestId('workspace-item')).not.toBeInTheDocument()
     })
 

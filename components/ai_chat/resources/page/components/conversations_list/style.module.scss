@@ -138,6 +138,7 @@
 .section {
   display: flex;
   flex-direction: column;
+  gap: var(--leo-spacing-m);
 }
 
 .recentWorkspaces {
@@ -166,10 +167,14 @@
 }
 
 .sectionHeader {
-  font: var(--leo-font-components-label);
+  font: var(--leo-font-small-semibold);
   color: var(--leo-color-text-tertiary);
-  text-transform: uppercase;
-  padding: var(--leo-spacing-m) var(--leo-spacing-l);
+  justify-content: space-between;
+  padding: var(--leo-spacing-m);
+
+  .collapseIcon {
+    color: var(--leo-color-icon-secondary);
+  }
 }
 
 .workspaceHeader {
