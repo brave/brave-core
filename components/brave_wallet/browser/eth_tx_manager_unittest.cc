@@ -1459,36 +1459,28 @@ TEST_F(EthTxManagerUnitTest, GetNonceForHardwareTransaction) {
   TestTxServiceObserver observer("", "", "", "", "", std::vector<uint8_t>(),
                                  mojom::TransactionStatus::Unapproved);
   tx_service_->AddObserver(observer.GetReceiver());
-  callback_called = false;
-  eth_tx_manager()->GetNonceForHardwareTransaction(
-      tx_meta_id,
-      base::BindLambdaForTesting([&](const std::optional<std::string>& nonce) {
-        ASSERT_TRUE(nonce);
-        EXPECT_FALSE(nonce->empty());
-        auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-        ASSERT_TRUE(tx_meta);
-        EXPECT_EQ(tx_meta->status(), mojom::TransactionStatus::Unapproved);
-        ASSERT_TRUE(tx_meta->tx()->nonce().has_value());
-        EXPECT_EQ(Uint256ValueToHex(tx_meta->tx()->nonce().value()), nonce);
-        callback_called = true;
-      }));
-  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
+  base::test::TestFuture<const std::optional<std::string>&> nonce_future;
+  eth_tx_manager()->GetNonceForHardwareTransaction(tx_meta_id,
+                                                   nonce_future.GetCallback());
+  const std::optional<std::string>& nonce = nonce_future.Get();
+  ASSERT_TRUE(nonce);
+  EXPECT_FALSE(nonce->empty());
+  auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
+  ASSERT_TRUE(tx_meta);
+  EXPECT_EQ(tx_meta->status(), mojom::TransactionStatus::Unapproved);
+  ASSERT_TRUE(tx_meta->tx()->nonce().has_value());
+  EXPECT_EQ(Uint256ValueToHex(tx_meta->tx()->nonce().value()), nonce);
 
-  callback_called = false;
+  base::test::TestFuture<const std::optional<std::string>&> message_future;
   eth_tx_manager()->GetEthTransactionMessageToSign(
-      tx_meta_id,
-      base::BindLambdaForTesting(
-          [&](const std::optional<std::string>& hex_message) {
-            ASSERT_TRUE(hex_message);
-            EXPECT_EQ(
-                *hex_message,
-                "f871018517fcf1832182960494be862ad9abfe6f22bcb087716c7d89a260"
-                "51f74c88016345785d8a0000b844095ea7b3000000000000000000000000bf"
-                "b30a082f650c2a15d0632f0e87be4f8e64460f000000000000000000000000"
-                "0000000000000000000000003fffffffffffffff018080");
-            callback_called = true;
-          }));
-  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
+      tx_meta_id, message_future.GetCallback());
+  const std::optional<std::string>& hex_message = message_future.Get();
+  ASSERT_TRUE(hex_message);
+  EXPECT_EQ(*hex_message,
+            "f871018517fcf1832182960494be862ad9abfe6f22bcb087716c7d89a260"
+            "51f74c88016345785d8a0000b844095ea7b3000000000000000000000000bf"
+            "b30a082f650c2a15d0632f0e87be4f8e64460f000000000000000000000000"
+            "0000000000000000000000003fffffffffffffff018080");
   ASSERT_TRUE(base::test::RunUntil([&] { return observer.TxStatusChanged(); }));
 }
 
@@ -1511,33 +1503,25 @@ TEST_F(EthTxManagerUnitTest, GetNonceForHardwareTransaction1559) {
   TestTxServiceObserver observer("0x0", "", "", "", "", std::vector<uint8_t>(),
                                  mojom::TransactionStatus::Unapproved);
   tx_service_->AddObserver(observer.GetReceiver());
-  callback_called = false;
-  eth_tx_manager()->GetNonceForHardwareTransaction(
-      tx_meta_id,
-      base::BindLambdaForTesting([&](const std::optional<std::string>& nonce) {
-        ASSERT_TRUE(nonce);
-        EXPECT_FALSE(nonce->empty());
-        auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
-        ASSERT_TRUE(tx_meta);
-        EXPECT_EQ(tx_meta->status(), mojom::TransactionStatus::Unapproved);
-        ASSERT_TRUE(tx_meta->tx()->nonce().has_value());
-        EXPECT_EQ(Uint256ValueToHex(tx_meta->tx()->nonce().value()), nonce);
-        callback_called = true;
-      }));
-  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
+  base::test::TestFuture<const std::optional<std::string>&> nonce_future;
+  eth_tx_manager()->GetNonceForHardwareTransaction(tx_meta_id,
+                                                   nonce_future.GetCallback());
+  const std::optional<std::string>& nonce = nonce_future.Get();
+  ASSERT_TRUE(nonce);
+  EXPECT_FALSE(nonce->empty());
+  auto tx_meta = eth_tx_manager()->GetTxForTesting(tx_meta_id);
+  ASSERT_TRUE(tx_meta);
+  EXPECT_EQ(tx_meta->status(), mojom::TransactionStatus::Unapproved);
+  ASSERT_TRUE(tx_meta->tx()->nonce().has_value());
+  EXPECT_EQ(Uint256ValueToHex(tx_meta->tx()->nonce().value()), nonce);
 
-  callback_called = false;
+  base::test::TestFuture<const std::optional<std::string>&> message_future;
   eth_tx_manager()->GetEthTransactionMessageToSign(
-      tx_meta_id,
-      base::BindLambdaForTesting([&](const std::optional<std::string>&
-                                         hex_message) {
-        ASSERT_TRUE(hex_message);
-        EXPECT_EQ(
-            *hex_message,
+      tx_meta_id, message_future.GetCallback());
+  const std::optional<std::string>& hex_message = message_future.Get();
+  ASSERT_TRUE(hex_message);
+  EXPECT_EQ(*hex_message,
             "02dd04800101019401010101010101010101010101010101010101018080c0");
-        callback_called = true;
-      }));
-  ASSERT_TRUE(base::test::RunUntil([&] { return callback_called; }));
   ASSERT_TRUE(base::test::RunUntil([&] { return observer.TxStatusChanged(); }));
 }
 

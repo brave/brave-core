@@ -4331,11 +4331,11 @@ TEST_F(KeyringServiceUnitTest, ImportFilecoinAccounts) {
   EXPECT_EQ(account_infos[0]->name, imported_mainnet_accounts[0].name);
   EXPECT_EQ(account_infos[0]->account_id->kind, mojom::AccountKind::kImported);
 
-  EXPECT_EQ(
-      service.GetKeyring<FilecoinKeyring>(mojom::KeyringId::kFilecoinTestnet)
-          ->GetImportedAccountsForTesting()
-          .size(),
-      imported_testnet_accounts.size() - 1);
+  filecoin_testnet_keyring =
+      service.GetKeyring<FilecoinKeyring>(mojom::KeyringId::kFilecoinTestnet);
+  ASSERT_TRUE(filecoin_testnet_keyring);
+  EXPECT_EQ(filecoin_testnet_keyring->GetImportedAccountsForTesting().size(),
+            imported_testnet_accounts.size() - 1);
   auto payload = EncodePrivateKeyForExport(
       &service,
       MakeAccountId(mojom::CoinType::FIL, mojom::KeyringId::kFilecoinTestnet,
@@ -4349,11 +4349,11 @@ TEST_F(KeyringServiceUnitTest, ImportFilecoinAccounts) {
   ASSERT_TRUE(default_keyring);
   // Imported accounts should also be restored in filecoin keyring
   EXPECT_EQ(default_keyring->GetImportedAccountsForTesting().size(), 0u);
-  EXPECT_EQ(
-      service.GetKeyring<FilecoinKeyring>(mojom::KeyringId::kFilecoinTestnet)
-          ->GetImportedAccountsForTesting()
-          .size(),
-      imported_testnet_accounts.size() - 1);
+  filecoin_testnet_keyring =
+      service.GetKeyring<FilecoinKeyring>(mojom::KeyringId::kFilecoinTestnet);
+  ASSERT_TRUE(filecoin_testnet_keyring);
+  EXPECT_EQ(filecoin_testnet_keyring->GetImportedAccountsForTesting().size(),
+            imported_testnet_accounts.size() - 1);
 }
 
 TEST_F(KeyringServiceUnitTest, ImportBitcoinAccount) {
@@ -5290,14 +5290,14 @@ TEST_F(KeyringServiceAccountDiscoveryUnitTest, RestoreWalletTwice) {
 
   std::vector<std::string> requested_addresses;
   bool first_restore = true;
-  base::RunLoop run_loop;
+  TestFuture<void> fifth_address_requested;
   set_eth_transaction_count_callback(base::BindLambdaForTesting(
       [&, this](const std::string& address) -> std::string {
         requested_addresses.push_back(address);
 
         // Run RestoreWallet again after processing 5th address.
         if (first_restore && address == saved_addresses()[5]) {
-          run_loop.Quit();
+          fifth_address_requested.SetValue();
         }
 
         // 3rd and 10th have transactions.
@@ -5310,7 +5310,7 @@ TEST_F(KeyringServiceAccountDiscoveryUnitTest, RestoreWalletTwice) {
       }));
 
   EXPECT_TRUE(RestoreWallet(&service, saved_mnemonic(), "brave1", false));
-  run_loop.Run();
+  ASSERT_TRUE(fifth_address_requested.Wait());
   // First restore: 5 attempts.
   EXPECT_THAT(requested_addresses, ElementsAreArray(&saved_addresses()[1], 5));
   requested_addresses.clear();
