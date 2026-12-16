@@ -10,6 +10,7 @@
 #include <utility>
 #include <vector>
 
+#include "base/base_paths.h"
 #include "base/check.h"
 #include "base/files/file_util.h"
 #include "base/functional/bind.h"
@@ -20,7 +21,6 @@
 #include "base/threading/thread_restrictions.h"
 #include "base/time/time.h"
 #include "brave/browser/ai_chat/file_text_extractor.h"
-#include "brave/components/constants/brave_paths.h"
 #include "build/build_config.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/test/base/chrome_test_utils.h"
@@ -67,8 +67,8 @@ class PdfTextExtractorBrowserTest : public PlatformBrowserTest {
 
   static base::FilePath GetTestPdfPath(std::string_view filename) {
     base::ScopedAllowBlockingForTesting allow_blocking;
-    return base::PathService::CheckedGet(brave::DIR_TEST_DATA)
-        .AppendASCII("leo")
+    return base::PathService::CheckedGet(base::DIR_SRC_TEST_DATA_ROOT)
+        .AppendASCII("brave/test/data/leo")
         .AppendASCII(filename);
   }
 
