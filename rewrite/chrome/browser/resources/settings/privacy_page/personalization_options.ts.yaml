@@ -119,7 +119,7 @@ substitutions:
       replace: 'private \1'
 
   - description: |-
-      Exempt the handlers only Google Chrome's template binds from the lint.
+      Exempt the members only Google Chrome's template binds from the lint.
 
       Brave builds them, but the template binds them in Google Chrome builds
       only, so `@webui-eslint/lit-member-visibility` rejects them. Making them
@@ -128,7 +128,8 @@ substitutions:
     regex:
       re_pattern:
         '^( *)(protected
-        (?:onMetricsReportingChange_|showSearchSuggestToggle_|onSignoutDialogClose_|onRestartClick_)\()'
+        (?:(?:onMetricsReportingChange_|onSignoutDialogClose_|onRestartClick_)\(|readonly
+        showSearchSuggestToggle_:))'
       re_flags: [MULTILINE]
       replace:
         '\1// eslint-disable-next-line @webui-eslint/lit-member-visibility\n\1\2'

@@ -32,7 +32,7 @@ declare module '../privacy_page/privacy_page_index.js' {
 function showBraveTorView() {
   let show = false
   // <if expr="enable_tor">
-  show = pageVisibility.braveTor
+  show = pageVisibility.braveTor ?? false
   // </if>
   return show
 }

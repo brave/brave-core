@@ -22,7 +22,7 @@ const view = (
   element: string,
   className = '',
 ) =>
-  `\${this.showPage_(this.pageVisibility_?.${visibilityKey}) ? html\`
+  `\${this.pageVisibility_.${visibilityKey} ? html\`
     <div slot="view" id="${id}">
       \${this.renderPlugin_(this.routes_.${route}) ? html\`
         <${element}${className ? ` class="${className}"` : ''} ?in-search-mode="\${this.inSearchMode_}"></${element}>
@@ -58,7 +58,7 @@ mangle((root) => {
 
   // Extensions has no route of its own to wait for, so it always renders.
   switcher.insertAdjacentHTML('beforeend',
-    `\${this.showPage_(this.pageVisibility_?.extensions) ? html\`
+    `\${this.pageVisibility_.extensions ? html\`
       <div slot="view" id="extensions">
         <settings-brave-extensions-page-index
             ?in-search-mode="\${this.inSearchMode_}">

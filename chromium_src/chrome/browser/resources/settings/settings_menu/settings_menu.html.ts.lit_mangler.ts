@@ -23,8 +23,7 @@ const menuItem = (
   visibilityKey: string = id,
 ) =>
   `<a role="menuitem" id="${id}" href="${href}" class="cr-nav-menu-item"
-      ?hidden="\${this.shouldHideMenuItem_(
-          this.pageVisibility_?.${visibilityKey})}">
+      ?hidden="\${!this.pageVisibility_.${visibilityKey}}">
     <cr-icon icon="${icon}"></cr-icon>
     <span class="menu-label">$i18n{${title}}</span>
     <cr-ripple></cr-ripple>
