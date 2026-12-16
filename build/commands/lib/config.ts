@@ -1110,11 +1110,7 @@ export class Config {
       )
       env = this.addPathToEnv(env, crossCompilePath, true)
     }
-    const pythonPaths = [
-      ['brave', 'script'],
-      ['brave', 'vendor', 'requests'],
-      ['build'],
-    ]
+    const pythonPaths = [['brave', 'script']]
     pythonPaths.forEach((p) => {
       env = this.addPythonPathToEnv(env, path.join(this.srcDir, ...p))
     })
