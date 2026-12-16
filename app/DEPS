@@ -91,6 +91,8 @@ specific_include_rules = {
     "+components/password_manager/core/common/remote_actor/remote_actor_features.h",
     "+components/personal_context/core/personal_context_features.h",
     "+components/private_insights/private_insights_features.h",
+    "+components/search_engines/search_engine_choice/search_engine_choice_switches.h",
+    "+components/search_engines/search_engines_switches.h",
     "+components/site_token_provider/features.h",
     "+components/skills/features.h",
     "+components/stream_transport/internal/features.h",
