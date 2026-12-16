@@ -124,9 +124,9 @@ public class TabFaviconStaleIconTest {
         assertEquals(OLD_PAGE_COLOR, colorOf(mTabFavicon.getFavicon()));
     }
 
-    /** An icon that arrives after the visible URL moved on still belongs to the displayed page. */
+    /** An icon that arrives after the tab's URL moved on still belongs to the page on screen. */
     @Test
-    public void lateIconIsServedForTheDisplayedPageAndNotTheNewOne() {
+    public void lateIconBelongsToThePageOnScreenNotTheNewOne() {
         setUrls(OLD_PAGE, NEW_PAGE);
         deliverFromNative(makeBitmap(IDEAL_SIZE, OLD_PAGE_COLOR), OLD_PAGE);
         assertEquals(OLD_PAGE_COLOR, colorOf(mTabFavicon.getFavicon()));
@@ -152,7 +152,7 @@ public class TabFaviconStaleIconTest {
         assertEquals(NEW_PAGE_COLOR, colorOf(mTabFavicon.getFavicon()));
     }
 
-    /** A database result for the displayed page is accepted while another page is loading. */
+    /** A database result for the page on screen is accepted while another page is loading. */
     @Test
     public void databaseFallbackResultIsAcceptedWhileNavigationIsPending() {
         setUrls(OLD_PAGE, NEW_PAGE);

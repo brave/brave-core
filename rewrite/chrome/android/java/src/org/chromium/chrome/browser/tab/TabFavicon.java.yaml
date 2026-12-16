@@ -5,33 +5,36 @@
 
 substitutions:
   - description: |-
-      Key the favicon on the displayed page instead of the visible URL
+      Identify a favicon by its own page's URL, not the tab's URL
 
-      Tab#getUrl() is the visible URL, which is already the URL of a pending
-      browser-initiated navigation, while the favicon the native side reports
-      and the page on screen are still the last committed page's. An icon for
-      the page being left was cached as the icon of the page being opened.
-      Every read of the tab URL that identifies a favicon now goes through
-      getDisplayedPageUrl(). This must run before the helper is added so the
-      helper's own read of the visible URL is kept.
+      As soon as a navigation starts, Tab#getUrl() is the URL of the page
+      being opened. A favicon still belongs to the page on screen. So the old
+      page's icon was stored under the new page's address, and the new page
+      showed it.
+
+      This replaces each read of Tab#getUrl() that identifies a favicon with
+      getFaviconPageUrl(). The count of 8 makes a Chromium change to the
+      number of reads fail the rewrite. It must run before the helper is added,
+      so that the helper keeps its own read of Tab#getUrl().
     count: 8
     regex:
       pattern: 'mTab.getUrl()'
-      replace: 'getDisplayedPageUrl()'
+      replace: 'getFaviconPageUrl()'
 
   - description: |-
       Add the URL of the page a favicon belongs to
 
-      This is the last committed page's URL, which is the page on screen while
-      a navigation to another page is pending. Tab#getUrl() is already the
-      pending page's URL by then. The two are the same when nothing is pending.
+      That is the last committed page: the page on screen while another page
+      is loading. Tab#getUrl() is already the page being opened by then, so the
+      two differ. With nothing pending they are the same. It falls back to
+      Tab#getUrl() when nothing has committed yet or the tab has not loaded.
     add_after_line:
       line: 'public class TabFavicon extends TabWebContentsUserData {'
       code: |4
-              private GURL getDisplayedPageUrl() {
-                  GURL visibleUrl = mTab.getUrl();
+              private GURL getFaviconPageUrl() {
+                  GURL tabUrl = mTab.getUrl();
                   WebContents webContents = mTab.getWebContents();
-                  if (webContents == null || mTab.getPendingLoadParams() != null) return visibleUrl;
+                  if (webContents == null || mTab.getPendingLoadParams() != null) return tabUrl;
                   GURL committedUrl = webContents.getLastCommittedUrl();
-                  return committedUrl == null || committedUrl.isEmpty() ? visibleUrl : committedUrl;
+                  return committedUrl == null || committedUrl.isEmpty() ? tabUrl : committedUrl;
               }
