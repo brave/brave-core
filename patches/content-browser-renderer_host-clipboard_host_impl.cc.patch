@@ -1,8 +1,8 @@
 diff --git a/content/browser/renderer_host/clipboard_host_impl.cc b/content/browser/renderer_host/clipboard_host_impl.cc
-index 4846ba5fba50d0a270d824571d265eaba7e6d391..145e79ae205ca4f94e4c64fbeb3be1a742c456af 100644
+index db2d017951db09236a52f37ae95520e1947a2447..3fe6a61b660487e41c8b555fa0ff61b42ff23e2f 100644
 --- a/content/browser/renderer_host/clipboard_host_impl.cc
 +++ b/content/browser/renderer_host/clipboard_host_impl.cc
-@@ -146,6 +146,8 @@ class FrameClipboardContext : public ClipboardHostImpl::Context {
+@@ -142,6 +142,8 @@ class FrameClipboardContext : public ClipboardHostImpl::Context {
    }
  #endif
  
@@ -11,7 +11,7 @@ index 4846ba5fba50d0a270d824571d265eaba7e6d391..145e79ae205ca4f94e4c64fbeb3be1a7
   private:
    // The DocumentService that owns the host dies with the document.
    const raw_ref<RenderFrameHostImpl> render_frame_host_;
-@@ -346,6 +348,10 @@ class ClipboardHostDocumentHelper
+@@ -342,6 +344,10 @@ class ClipboardHostDocumentHelper
    }
  #endif
  
@@ -22,7 +22,7 @@ index 4846ba5fba50d0a270d824571d265eaba7e6d391..145e79ae205ca4f94e4c64fbeb3be1a7
   private:
    ~ClipboardHostDocumentHelper() override = default;
  
-@@ -896,6 +902,8 @@ void ClipboardHostImpl::WriteText(const std::u16string& text) {
+@@ -892,6 +898,8 @@ void ClipboardHostImpl::WriteText(const std::u16string& text) {
    ClipboardPasteData data;
    data.text = text;
    ++pending_writes_;

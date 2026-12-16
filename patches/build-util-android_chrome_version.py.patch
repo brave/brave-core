@@ -1,5 +1,5 @@
 diff --git a/build/util/android_chrome_version.py b/build/util/android_chrome_version.py
-index 45026ec4138d50a0b152968ad417579f0a5ff34b..7ee5ed3443f72c0f16f98b964a4e0a3142f9401b 100644
+index 45026ec4138d50a0b152968ad417579f0a5ff34b..7ee5ed3443f72c0f16f98b964a4e0a3142f9401b 100755
 --- a/build/util/android_chrome_version.py
 +++ b/build/util/android_chrome_version.py
 @@ -241,6 +241,7 @@ def _GetAbisToDigitMask(build_number, patch_number):

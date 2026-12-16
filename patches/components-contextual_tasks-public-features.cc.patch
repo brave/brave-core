@@ -1,5 +1,5 @@
 diff --git a/components/contextual_tasks/public/features.cc b/components/contextual_tasks/public/features.cc
-index 0791cf94087f9b78cf81b49bb4bd1ed0cbbfaa6c..67e964b563d0c1c05a336cd4bdc37a0f6f1c8c86 100644
+index c5d48229f9d11e11070e9f2852685937a5f3cf46..a9e9e7687eb17383fe0300a72f41776c97a3d947 100644
 --- a/components/contextual_tasks/public/features.cc
 +++ b/components/contextual_tasks/public/features.cc
 @@ -88,7 +88,7 @@ std::optional<bool> g_sticky_conversation_enabled_override;

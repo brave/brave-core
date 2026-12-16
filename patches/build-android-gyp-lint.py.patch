@@ -1,5 +1,5 @@
 diff --git a/build/android/gyp/lint.py b/build/android/gyp/lint.py
-index f6b7116b24a481ddc294030bd6d363a294f4099c..b8e40f30329c713b25ba7ee0064efc53423bb05e 100644
+index f6b7116b24a481ddc294030bd6d363a294f4099c..b8e40f30329c713b25ba7ee0064efc53423bb05e 100755
 --- a/build/android/gyp/lint.py
 +++ b/build/android/gyp/lint.py
 @@ -998,5 +998,6 @@ def main():

@@ -1,5 +1,5 @@
 diff --git a/components/signin/public/base/signin_switches.cc b/components/signin/public/base/signin_switches.cc
-index 28ba1f1582e7b30e85e43f8e8ad3f3e4e3710c8d..d75c9ece72c779a5ff5bbb74a5edf5b770cb2f7c 100644
+index 3b3e943d1b54ca9bc52a6d387903877c2c77c7cd..dac43c42c1b512e0fbf046bccd69750a1d4bee39 100644
 --- a/components/signin/public/base/signin_switches.cc
 +++ b/components/signin/public/base/signin_switches.cc
 @@ -677,9 +677,9 @@ BASE_FEATURE(kFirstRunDesktopChoiceScreenRefresh,
@@ -14,7 +14,7 @@ index 28ba1f1582e7b30e85e43f8e8ad3f3e4e3710c8d..d75c9ece72c779a5ff5bbb74a5edf5b7
  #endif
  bool IsFirstRunDesktopRefreshEnabled(bool is_in_search_engine_choice_region) {
    if (is_in_search_engine_choice_region &&
-@@ -938,8 +938,8 @@ BASE_FEATURE(kSupportSigninInterceptionInPopups,
+@@ -946,8 +946,8 @@ BASE_FEATURE(kSupportSigninInterceptionInPopups,
  BASE_FEATURE(kSupportWebSigninAddSession, base::FEATURE_ENABLED_BY_DEFAULT);
  #endif  // BUILDFLAG(IS_ANDROID)
  

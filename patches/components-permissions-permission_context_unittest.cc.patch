@@ -1,8 +1,8 @@
 diff --git a/components/permissions/permission_context_unittest.cc b/components/permissions/permission_context_unittest.cc
-index 51ff4a01897e6b6634726028d24a72ddc14018f8..43cb5dc86bd2079f65093a4f225cfea197bef8c5 100644
+index 964be568e8f20d7a7fbd31a1ccc2fbeba7b69215..3cbdcea2cfafeb0b28fc9cd69adf30a369348e64 100644
 --- a/components/permissions/permission_context_unittest.cc
 +++ b/components/permissions/permission_context_unittest.cc
-@@ -263,7 +263,7 @@ class TestSecureOriginRestrictedPermissionContext
+@@ -272,7 +272,7 @@ class TestSecureOriginRestrictedPermissionContext
  
  class PermissionContextBaseTestClient : public TestPermissionsClient {
   public:
