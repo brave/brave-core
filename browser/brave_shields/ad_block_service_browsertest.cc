@@ -5,6 +5,7 @@
 
 #include "brave/browser/brave_shields/ad_block_service_browsertest.h"
 
+#include <atomic>
 #include <memory>
 #include <optional>
 #include <string>
@@ -62,11 +63,18 @@
 #include "components/prefs/pref_change_registrar.h"
 #include "components/prefs/pref_service.h"
 #include "content/common/features.h"
+#include "content/public/browser/web_contents.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
+#include "content/public/test/test_navigation_observer.h"
 #include "crypto/sha2.h"
+#include "net/base/features.h"
 #include "net/dns/mock_host_resolver.h"
+#include "net/http/http_status_code.h"
+#include "net/test/embedded_test_server/controllable_http_response.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
+#include "net/test/embedded_test_server/http_request.h"
+#include "net/test/embedded_test_server/http_response.h"
 #include "net/test/embedded_test_server/install_default_websocket_handlers.h"
 #include "net/test/test_data_directory.h"
 #include "services/network/host_resolver.h"
@@ -480,6 +488,90 @@ IN_PROC_BROWSER_TEST_F(AdBlockServiceSubresourceTaskQueueTest,
   EXPECT_NE(0,
             EvalJs(contents, "document.getElementById('logo').naturalWidth"));
   EXPECT_EQ(profile()->GetPrefs()->GetUint64(kAdsBlocked), 1ULL);
+}
+
+class AdBlockServiceEarlyHintsTest : public AdBlockServiceTest {
+ public:
+  AdBlockServiceEarlyHintsTest() {
+    feature_list_.InitAndEnableFeature(
+        net::features::kEnableEarlyHintsOnHttp11);
+  }
+
+ private:
+  base::test::ScopedFeatureList feature_list_;
+};
+
+IN_PROC_BROWSER_TEST_F(AdBlockServiceEarlyHintsTest,
+                       EarlyHintsDoNotStartPreloadsOrPreconnects) {
+  // The server is destroyed before the counter its handler accesses.
+  std::atomic<int> blocked_resource_requests{0};
+  net::EmbeddedTestServer server;
+  net::test_server::ControllableHttpResponse page_response(&server,
+                                                           "/early-hints.html");
+  server.RegisterRequestHandler(base::BindLambdaForTesting(
+      [&](const net::test_server::HttpRequest& request)
+          -> std::unique_ptr<net::test_server::HttpResponse> {
+        auto response = std::make_unique<net::test_server::BasicHttpResponse>();
+        if (request.relative_url == "/early-hints-blocked.js") {
+          ++blocked_resource_requests;
+          response->set_content_type("application/javascript");
+          response->set_content("/* blocked resource */");
+          response->AddCustomHeader("Cache-Control", "public, max-age=3600");
+          return response;
+        }
+        if (request.relative_url == "/normal.html") {
+          response->set_content_type("text/html");
+          response->set_content("<!doctype html><title>Control</title>");
+          return response;
+        }
+        return nullptr;
+      }));
+  ASSERT_TRUE(server.Start());
+  const GURL blocked_url = server.GetURL("b.test", "/early-hints-blocked.js");
+  // Match every resource type, including Early Hints generic subresources.
+  UpdateCustomAdBlockInstanceWithRules("|" + blocked_url.spec() +
+                                       "|$important");
+
+  ASSERT_TRUE(content::NavigateToURL(web_contents(),
+                                     server.GetURL("a.test", "/normal.html")));
+  const std::string fetch_resource = content::JsReplace(R"(
+    fetch($1, {mode: 'no-cors'}).then(() => 'loaded', () => 'blocked')
+  )",
+                                                        blocked_url);
+  ASSERT_EQ("blocked", EvalJs(web_contents(), fetch_resource,
+                              content::EXECUTE_SCRIPT_DEFAULT_OPTIONS,
+                              ISOLATED_WORLD_ID_BRAVE_INTERNAL));
+  ASSERT_EQ(0, blocked_resource_requests.load());
+  ASSERT_EQ(1ULL, profile()->GetPrefs()->GetUint64(kAdsBlocked));
+
+  content::TestNavigationObserver navigation(web_contents());
+  ASSERT_TRUE(content::BeginNavigateToURLFromRenderer(
+      web_contents(), server.GetURL("a.test", "/early-hints.html")));
+  page_response.WaitForRequest();
+  page_response.Send("HTTP/1.1 103 Early Hints\r\nLink: <" +
+                     blocked_url.spec() + ">; rel=preload; as=script\r\n" +
+                     "Link: <" + server.GetURL("b.test", "/").spec() +
+                     ">; rel=preconnect\r\n\r\n");
+  // Only the 103 response refers to the blocked resource.
+  page_response.Send(net::HTTP_OK, "text/html",
+                     "<!doctype html><title>Early Hints</title>");
+  page_response.Done();
+  navigation.Wait();
+  ASSERT_TRUE(navigation.last_navigation_succeeded());
+
+  // NavigationEarlyHintsTest.Basic checks these when hints are processed.
+  // They are recorded before commit, so zero samples verifies suppression
+  // without waiting for speculative requests to reach the server.
+  histogram_tester_.ExpectTotalCount(
+      "Navigation.EarlyHints.WillStartRequestToEarlyHintsTime", 0);
+  histogram_tester_.ExpectTotalCount(
+      "Navigation.EarlyHints.EarlyHintsToResponseStartTime", 0);
+  EXPECT_EQ(0, blocked_resource_requests.load());
+
+  EXPECT_EQ("blocked", EvalJs(web_contents(), fetch_resource,
+                              content::EXECUTE_SCRIPT_DEFAULT_OPTIONS,
+                              ISOLATED_WORLD_ID_BRAVE_INTERNAL));
+  EXPECT_EQ(0, blocked_resource_requests.load());
 }
 
 // Load a page with an image which is not an ad, and make sure it is NOT
