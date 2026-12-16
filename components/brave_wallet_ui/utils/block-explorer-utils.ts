@@ -11,7 +11,7 @@ import { getLocale } from '../../common/locale'
 import Amount from './amount'
 
 // Proxy
-import getWalletPageApiProxy from '../page/wallet_page_api_proxy'
+import getAPIProxy from '../common/async/bridge'
 
 export const buildExplorerUrl = (
   network: Pick<BraveWallet.NetworkInfo, 'chainId' | 'blockExplorerUrls'>,
@@ -148,18 +148,15 @@ export const openBlockExplorerURL = ({
       return
     }
 
-    const url = buildExplorerUrl(network, type, value, id)
-
-    if (!chrome.tabs) {
-      getWalletPageApiProxy().pageHandler.openTab({ url })
-    } else {
-      chrome.tabs.create({ url: url }, () => {
-        if (chrome.runtime.lastError) {
-          console.error(
-            'tabs.create failed: ' + chrome.runtime.lastError.message,
-          )
-        }
-      })
-    }
+    openBlockExplorerTab(buildExplorerUrl(network, type, value, id))
   }
+}
+
+// chrome.tabs has no web initiator (Sec-Fetch-Site: none, Strict cookies).
+// The wallet origin is cross-site to an https explorer. getAPIProxy returns
+// the handler bound for this WebUI.
+export const openBlockExplorerTab = (url: string) => {
+  const { panelHandler, pageHandler } = getAPIProxy()
+  const handler = panelHandler ?? pageHandler
+  handler?.openBlockExplorerUrl({ url })
 }

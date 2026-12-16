@@ -47,6 +47,7 @@ source_set("wallet_page") {
     sources += [ "wallet_page_handler_desktop.cc" ]
     deps += [
       "//brave/browser/ui/brave_wallet",
+      "//brave/browser/ui/webui/brave_wallet:wallet_tab_navigator",
       "//chrome/browser/ui/webui/sanitized_image:sanitized_image_source",
     ]
   }

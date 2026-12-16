@@ -8,6 +8,7 @@
 #include "base/notreached.h"
 #include "brave/browser/brave_wallet/brave_wallet_tab_helper.h"
 #include "brave/browser/ui/webui/brave_wallet/wallet_page/wallet_page_handler.h"
+#include "brave/browser/ui/webui/brave_wallet/wallet_tab_navigator.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/web_ui.h"
 #include "content/public/browser/web_ui_controller.h"
@@ -56,6 +57,11 @@ void WalletPageHandler::ScanQRCode(ScanQRCodeCallback callback) {
 void WalletPageHandler::OpenTab(const GURL& url) {
   // iOS/Mobile only, desktop uses chrome.tabs.
   NOTREACHED();
+}
+
+void WalletPageHandler::OpenBlockExplorerUrl(const GURL& url) {
+  OpenTabWithWalletInitiator(webui_controller_->web_ui()->GetWebContents(),
+                             url);
 }
 
 }  // namespace brave_wallet
