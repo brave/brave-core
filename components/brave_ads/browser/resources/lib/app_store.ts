@@ -53,21 +53,24 @@ export interface AdEvent {
 }
 
 // One campaign conversion that matched this tab's page for order
-// extraction, and what it asked extraction to do.
+// extraction, what it asked extraction to do, and what it produced.
 export interface MatchingCampaignConversion {
   'Campaign ID': string
   'Order ID': boolean
   'Order Value': boolean
+
+  // Omitted if this campaign never requested the field or extraction has not
+  // resolved for it, an empty string if it resolved without finding it.
+  'Extracted Order ID'?: string
+  'Extracted Order Value'?: string
+  'Extracted Order Currency'?: string
 }
 
-// Live per-tab order extraction state, cleared on tab close/navigation. A
-// field is omitted if never requested, an empty string if not yet found.
+// Live per-tab order extraction state, held per campaign and listing only
+// the campaigns matching the tab's current page.
 export interface OrderExtraction {
   'Tab ID': number
   'URL': string
-  'Order ID'?: string
-  'Order Value'?: string
-  'Order Currency'?: string
   'Matching Campaigns': MatchingCampaignConversion[]
 }
 

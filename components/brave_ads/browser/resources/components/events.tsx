@@ -71,6 +71,19 @@ const COLUMN_WIDTH_CLASSES: Partial<Record<keyof AdEvent, string>> = {
   'Has Order Value': 'narrow-value-column',
 }
 
+function cellClassName(header: keyof AdEvent) {
+  return [
+    TRUNCATED_COLUMNS.has(header) ? 'truncate-cell' : '',
+    COLUMN_WIDTH_CLASSES[header] ?? '',
+  ].join(' ').trim()
+}
+
+// Truncation is for the values, which have a copy tooltip to recover the full
+// text; a header has no tooltip and reads as "Creative Instance..." instead.
+function headerClassName(header: keyof AdEvent) {
+  return COLUMN_WIDTH_CLASSES[header] ?? ''
+}
+
 function buildPlacementEventsMap(rows: AdEvent[]) {
   const map = new Map<string, AdEvent[]>()
   for (const row of rows) {
@@ -149,13 +162,7 @@ export function AdEventTable(
       <thead>
         <tr>
           {columns.map((header) => (
-            <th
-              key={header}
-              className={[
-                TRUNCATED_COLUMNS.has(header) ? 'truncate-cell' : '',
-                COLUMN_WIDTH_CLASSES[header] ?? '',
-              ].join(' ').trim()}
-            >
+            <th key={header} className={headerClassName(header)}>
               {header}
             </th>
           ))}
@@ -166,10 +173,7 @@ export function AdEventTable(
         {data.map((row, index) => (
           <tr key={index}>
             {columns.map((header) => {
-              const className = [
-                TRUNCATED_COLUMNS.has(header) ? 'truncate-cell' : '',
-                COLUMN_WIDTH_CLASSES[header] ?? '',
-              ].join(' ').trim()
+              const className = cellClassName(header)
               if (BOOLEAN_COLUMNS.has(header)) {
                 const value = row[header]
                 return (
