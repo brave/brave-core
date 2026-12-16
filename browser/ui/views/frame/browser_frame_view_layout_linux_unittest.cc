@@ -99,10 +99,9 @@ using BrowserFrameViewLayoutLinuxHeaderBarTest = ChromeViewsTestBase;
 // Helper that returns NonClientTopHeight() for a window that shows its title.
 static int ComputeTopHeightWithTitle(
     testing::NiceMock<MockOpaqueLayoutDelegate>& mock) {
-  FakeNavButtonProvider nav_button_provider;
   FakeWindowFrameProvider frame_provider;
   auto layout = std::make_unique<TestBrowserFrameViewLayoutLinuxNative>(
-      &nav_button_provider,
+      std::make_unique<FakeNavButtonProvider>(),
       base::BindLambdaForTesting([&](bool, bool) -> ui::WindowFrameProvider* {
         return &frame_provider;
       }));
