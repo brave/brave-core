@@ -228,16 +228,7 @@ suite('BraveAppearanceToolbar', () => {
   // The toolbar reads the page visibility once, when it is created.
   async function createToolbarWithHomeButtonVisibility(visible: boolean) {
     const original = pageVisibility
-    resetPageVisibilityForTesting({
-      appearance: {
-        bookmarksBar: true,
-        homeButton: visible,
-        hoverCard: true,
-        pageZoom: true,
-        setTheme: true,
-        sidePanel: true,
-      },
-    })
+    resetPageVisibilityForTesting({...original, homeButton: visible})
     try {
       await createToolbar()
     } finally {
