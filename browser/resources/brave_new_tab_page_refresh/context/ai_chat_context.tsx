@@ -44,6 +44,7 @@ export default function AIChatContextsProvider(props: {
         <ConversationProvider
           {...conversationDetails}
           isNTPWidget
+          threadUuid={null}
         >
           {props.children}
         </ConversationProvider>

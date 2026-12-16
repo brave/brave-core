@@ -1451,12 +1451,23 @@ void ConversationHandler::RespondToVisionModelSwitch(
 }
 
 void ConversationHandler::ClearErrorAndGetFailedMessage(
+    const std::optional<std::string>& thread_uuid,
     ClearErrorAndGetFailedMessageCallback callback) {
-  DCHECK(!chat_history_.empty());
+  if (!MaybeCheckValidThread(thread_uuid)) {
+    std::move(callback).Run(nullptr);
+    return;
+  }
+
+  auto& history = GetMutableConversationHistory(thread_uuid);
+  if (history.empty()) {
+    std::move(callback).Run(nullptr);
+    return;
+  }
 
   SetAPIError(mojom::APIError::None);
-  mojom::ConversationTurnPtr turn = std::move(chat_history_.back());
-  chat_history_.pop_back();
+  mojom::ConversationTurnPtr turn = std::move(history.back());
+  history.pop_back();
+  MaybeHandleRemovedThreadEntries(thread_uuid, 1);
 
   OnConversationEntryRemoved(turn->uuid);
 

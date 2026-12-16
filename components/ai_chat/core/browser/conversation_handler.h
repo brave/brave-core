@@ -266,6 +266,7 @@ class ConversationHandler : public mojom::ConversationHandler,
   void GetAssociatedContentInfo(
       GetAssociatedContentInfoCallback callback) override;
   void ClearErrorAndGetFailedMessage(
+      const std::optional<std::string>& thread_uuid,
       ClearErrorAndGetFailedMessageCallback callback) override;
   void StopGenerationAndMaybeGetHumanEntry(
       StopGenerationAndMaybeGetHumanEntryCallback callback) override;
@@ -490,6 +491,8 @@ class ConversationHandler : public mojom::ConversationHandler,
   FRIEND_TEST_ALL_PREFIXES(ConversationHandlerUnitTest,
                            RegenerateAnswer_RemovesOriginatingThreads);
   FRIEND_TEST_ALL_PREFIXES(ConversationHandlerUnitTest, RateMessage_Thread);
+  FRIEND_TEST_ALL_PREFIXES(ConversationHandlerUnitTest,
+                           ClearErrorAndGetFailedMessage_Thread);
 
   struct ThreadContainer {
     explicit ThreadContainer(mojom::ThreadPtr thread);
