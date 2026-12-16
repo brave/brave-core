@@ -1,8 +1,8 @@
 diff --git a/components/system_media_controls/linux/system_media_controls_linux.cc b/components/system_media_controls/linux/system_media_controls_linux.cc
-index a4b772aa4936ff28785542d4c6daacfdb3f0f2d9..7a3f241c0f941a764f79423bc5a081efbbd484ce 100644
+index a31006d5ecf68d5dd73469eebb7913a9169dc767..97fca670918f1d573bcd6408540f1f85e934693e 100644
 --- a/components/system_media_controls/linux/system_media_controls_linux.cc
 +++ b/components/system_media_controls/linux/system_media_controls_linux.cc
-@@ -68,7 +68,7 @@ constexpr base::TimeDelta kUpdatePositionInterval = base::Milliseconds(100);
+@@ -73,7 +73,7 @@ constexpr base::TimeDelta kUpdatePositionInterval = base::Milliseconds(100);
  const char kMprisAPINoTrackPath[] = "/org/mpris/MediaPlayer2/TrackList/NoTrack";
  
  const char kMprisAPICurrentTrackPathFormatString[] =
@@ -11,12 +11,12 @@ index a4b772aa4936ff28785542d4c6daacfdb3f0f2d9..7a3f241c0f941a764f79423bc5a081ef
  
  // Writes `bitmap` to a new temporary PNG file and returns a a pair of the file
  // path and a managed base::ScopedTempFile bound to this sequence.  This should
-@@ -151,7 +151,7 @@ std::string GetDesktopEntry() {
- }  // namespace
+@@ -184,7 +184,7 @@ std::string GetMprisServiceName() {
+       }
+     }
+   }
+-  return base::StringPrintf(kMprisAPIServiceNameFormatString, "chromium", pid);
++  return base::StringPrintf(kMprisAPIServiceNameFormatString, "brave", pid);
+ }
  
- const char kMprisAPIServiceNameFormatString[] =
--    "org.mpris.MediaPlayer2.chromium.instance%i";
-+    "org.mpris.MediaPlayer2.brave.instance%i";
- const char kMprisAPIObjectPath[] = "/org/mpris/MediaPlayer2";
- const char kMprisAPIInterfaceName[] = "org.mpris.MediaPlayer2";
- const char kMprisAPIPlayerInterfaceName[] = "org.mpris.MediaPlayer2.Player";
+ }  // namespace
