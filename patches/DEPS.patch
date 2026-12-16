@@ -1,5 +1,5 @@
 diff --git a/DEPS b/DEPS
-index e049160ebeda07e82ac6743a0a6acc7ad400041d..897525fb8bae650127fe2d013980c4ea946b8753 100644
+index 1e6672c16efe3d03cd6eb00a68cdacce084e066b..bf4a51a28cdd7f96707f13cdc6aeba901c1df7cd 100644
 --- a/DEPS
 +++ b/DEPS
 @@ -4377,7 +4377,7 @@ hooks = [
