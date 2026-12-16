@@ -128,6 +128,7 @@ static_library("ai_chat") {
       "ai_chat_notification_helper.h",
     ]
     deps += [
+      "//brave/browser/ui/side_panel/ai_chat",
       "//brave/components/vector_icons",
       "//cc/paint",
       "//chrome/browser/notifications",

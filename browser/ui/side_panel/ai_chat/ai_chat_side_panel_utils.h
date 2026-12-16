@@ -7,6 +7,7 @@
 #define BRAVE_BROWSER_UI_SIDE_PANEL_AI_CHAT_AI_CHAT_SIDE_PANEL_UTILS_H_
 
 #include <string>
+#include <string_view>
 
 #include "content/public/browser/web_contents.h"
 #include "url/gurl.h"
@@ -55,6 +56,11 @@ bool ShouldSidePanelBeGlobal(Profile* profile);
 // Returns the live top-level `WebContents` of the side panel WebUI view
 // currently hosted in `browser`, or nullptr if the panel has no such view.
 content::WebContents* GetSidePanelWebContents(BrowserWindowInterface* browser);
+
+// Activates a matching tab, then tries open panels not covered by history.
+// Returns false if the caller needs to open the conversation.
+bool FocusOpenConversation(Profile* profile,
+                           std::string_view conversation_uuid);
 
 // Opens (or focuses) the global AI Chat side panel in the most recently active
 // normal browser window for `profile` and shows the conversation identified by
