@@ -8,8 +8,6 @@
 #include "base/path_service.h"
 #include "base/strings/string_util.h"
 #include "base/test/run_until.h"
-#include "base/test/scoped_feature_list.h"
-#include "brave/browser/brave_browser_features.h"
 #include "brave/browser/url_sanitizer/url_sanitizer_service_factory.h"
 #include "brave/components/constants/brave_paths.h"
 #include "brave/components/url_sanitizer/core/browser/url_sanitizer_service.h"
@@ -56,15 +54,9 @@ constexpr char kYoutubePermissions[] = R"json(
 
 }  // namespace
 
-class URLSanitizerTestBase : public InProcessBrowserTest {
+class URLSanitizerBrowserTest : public InProcessBrowserTest {
  public:
-  explicit URLSanitizerTestBase(bool enable_feature) {
-    if (enable_feature) {
-      feature_list_.InitAndEnableFeature(features::kBraveCopyCleanLinkFromJs);
-    } else {
-      feature_list_.InitAndDisableFeature(features::kBraveCopyCleanLinkFromJs);
-    }
-  }
+  URLSanitizerBrowserTest() = default;
 
   void SetUpOnMainThread() override {
     https_server_.ServeFilesFromDirectory(
@@ -138,94 +130,10 @@ class URLSanitizerTestBase : public InProcessBrowserTest {
     return text_from_clipboard;
   }
 
-  void Check() {
-    SetSanitizerRules(kYoutubeRules, kYoutubePermissions);
-    const GURL url("https://www.YoUtUbE.com/url_sanitizer/js_api.html");
-    ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
-
-    auto check = [this](const std::string& name, bool should_sanitize,
-                        const std::string& expected_text) {
-      {
-        ui::ScopedClipboardWriter clear_clipboard(
-            ui::ClipboardBuffer::kCopyPaste);
-        clear_clipboard.Reset();
-        clear_clipboard.WriteText(u"empty");
-      }
-      ASSERT_NO_FATAL_FAILURE(WaitClipboardEmpty());
-
-      auto* web_contents = browser()->tab_strip_model()->GetActiveWebContents();
-
-      static constexpr char kClickButton[] =
-          R"js(
-            (function() {
-              const button = document.getElementById('$1');
-              button.click();
-            })();
-        )js";
-      const auto script =
-          base::ReplaceStringPlaceholders(kClickButton, {name}, nullptr);
-      web_contents->Focus();
-      ASSERT_TRUE(content::ExecJs(web_contents, script));
-
-      const std::string text_from_clipboard = WaitClipboard();
-
-      EXPECT_EQ(expected_text, text_from_clipboard)
-          << name << " " << should_sanitize << " " << text_from_clipboard;
-    };
-
-    const bool should_sanitize =
-        base::FeatureList::IsEnabled(features::kBraveCopyCleanLinkFromJs);
-
-    const std::string sanitized = "https://youtu.be/B";
-    const std::string unsanitized = "hTtPs://Youtu.Be/B?si=oLb865I64uJlLRJX";
-    const std::string& expected = (should_sanitize) ? sanitized : unsanitized;
-
-    check("test_1", should_sanitize, expected);
-    check("test_2", should_sanitize, expected);
-    check("test_3", should_sanitize, expected);
-    check("test_4", should_sanitize, expected);
-    check("test_5", should_sanitize, expected);
-    // We cannot distinguish the context, so even if a password similar to the
-    // URL is copied, we will sanitize it.
-    check("test_sanitizable_password", should_sanitize, expected);
-    // Not sanitazable password should be copied as is.
-    check("test_not_sanitizable_password_1", should_sanitize, "Pa$$w0rd");
-    check("test_not_sanitizable_password_2", should_sanitize, "A:^C,D");
-    check("test_not_sanitizable_password_3", should_sanitize,
-          "Ftp://Example.Com/?si=12345");
-
-    const GURL no_permission_url(
-        "https://no_permission.com/url_sanitizer/js_api.html");
-    ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), no_permission_url));
-
-    check("test_1", false, unsanitized);
-    check("test_2", false, unsanitized);
-    check("test_3", false, unsanitized);
-    check("test_4", false, unsanitized);
-    check("test_5", false, unsanitized);
-    check("test_sanitizable_password", false, unsanitized);
-    check("test_not_sanitizable_password_1", false, "Pa$$w0rd");
-    check("test_not_sanitizable_password_2", false, "A:^C,D");
-    check("test_not_sanitizable_password_3", false,
-          "Ftp://Example.Com/?si=12345");
-  }
-
  protected:
-  base::test::ScopedFeatureList feature_list_;
   content::ContentMockCertVerifier mock_cert_verifier_;
   net::EmbeddedTestServer https_server_{net::EmbeddedTestServer::TYPE_HTTPS};
   content::BrowserTestClipboardScope clipboard_scope_;
-};
-
-class EnabledURLSanitizerTest : public URLSanitizerTestBase {
- public:
-  EnabledURLSanitizerTest() : URLSanitizerTestBase(true) {}
-};
-
-// Different name to prevent running in parallel.
-class DisabledURLSanitizerTest : public URLSanitizerTestBase {
- public:
-  DisabledURLSanitizerTest() : URLSanitizerTestBase(false) {}
 };
 
 // These tests require document focus, and waiting for focus is flaky on mac.
@@ -234,10 +142,69 @@ class DisabledURLSanitizerTest : public URLSanitizerTestBase {
 #else
 #define MAYBE_JSApi JSApi
 #endif
-IN_PROC_BROWSER_TEST_F(EnabledURLSanitizerTest, MAYBE_JSApi) {
-  Check();
-}
+IN_PROC_BROWSER_TEST_F(URLSanitizerBrowserTest, MAYBE_JSApi) {
+  SetSanitizerRules(kYoutubeRules, kYoutubePermissions);
+  const GURL url("https://www.YoUtUbE.com/url_sanitizer/js_api.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
 
-IN_PROC_BROWSER_TEST_F(DisabledURLSanitizerTest, MAYBE_JSApi) {
-  Check();
+  auto check = [this](const std::string& name, bool should_sanitize,
+                      const std::string& expected_text) {
+    {
+      ui::ScopedClipboardWriter clear_clipboard(
+          ui::ClipboardBuffer::kCopyPaste);
+      clear_clipboard.Reset();
+      clear_clipboard.WriteText(u"empty");
+    }
+    ASSERT_NO_FATAL_FAILURE(WaitClipboardEmpty());
+
+    auto* web_contents = browser()->tab_strip_model()->GetActiveWebContents();
+
+    static constexpr char kClickButton[] =
+        R"js(
+            (function() {
+              const button = document.getElementById('$1');
+              button.click();
+            })();
+        )js";
+    const auto script =
+        base::ReplaceStringPlaceholders(kClickButton, {name}, nullptr);
+    web_contents->Focus();
+    ASSERT_TRUE(content::ExecJs(web_contents, script));
+
+    const std::string text_from_clipboard = WaitClipboard();
+
+    EXPECT_EQ(expected_text, text_from_clipboard)
+        << name << " " << should_sanitize << " " << text_from_clipboard;
+  };
+
+  const std::string sanitized = "https://youtu.be/B";
+  const std::string unsanitized = "hTtPs://Youtu.Be/B?si=oLb865I64uJlLRJX";
+
+  check("test_1", true, sanitized);
+  check("test_2", true, sanitized);
+  check("test_3", true, sanitized);
+  check("test_4", true, sanitized);
+  check("test_5", true, sanitized);
+  // We cannot distinguish the context, so even if a password similar to the
+  // URL is copied, we will sanitize it.
+  check("test_sanitizable_password", true, sanitized);
+  // Not sanitazable password should be copied as is.
+  check("test_not_sanitizable_password_1", true, "Pa$$w0rd");
+  check("test_not_sanitizable_password_2", true, "A:^C,D");
+  check("test_not_sanitizable_password_3", true, "Ftp://Example.Com/?si=12345");
+
+  const GURL no_permission_url(
+      "https://no_permission.com/url_sanitizer/js_api.html");
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), no_permission_url));
+
+  check("test_1", false, unsanitized);
+  check("test_2", false, unsanitized);
+  check("test_3", false, unsanitized);
+  check("test_4", false, unsanitized);
+  check("test_5", false, unsanitized);
+  check("test_sanitizable_password", false, unsanitized);
+  check("test_not_sanitizable_password_1", false, "Pa$$w0rd");
+  check("test_not_sanitizable_password_2", false, "A:^C,D");
+  check("test_not_sanitizable_password_3", false,
+        "Ftp://Example.Com/?si=12345");
 }

@@ -8,15 +8,12 @@
 #include <vector>
 
 #include "base/command_line.h"
-#include "base/feature_list.h"
 #include "base/files/file_path.h"
 #include "base/functional/bind.h"
 #include "base/location.h"
 #include "base/path_service.h"
 #include "base/run_loop.h"
 #include "base/strings/string_util.h"
-#include "base/test/scoped_feature_list.h"
-#include "brave/browser/brave_browser_features.h"
 #include "brave/browser/url_sanitizer/url_sanitizer_service_factory.h"
 #include "brave/components/constants/brave_paths.h"
 #include "brave/components/url_sanitizer/core/browser/url_sanitizer_service.h"
@@ -82,15 +79,9 @@ constexpr char kShareScript[] = R"js(
 // share operation. `OnMacShare`, registered through
 // SharingServiceOperation::SetSharePickerCallbackForTesting, receives that
 // final URL so we can assert whether it was sanitized.
-class ShareServiceSanitizerBrowserTestBase : public InProcessBrowserTest {
+class ShareServiceSanitizerBrowserTest : public InProcessBrowserTest {
  public:
-  explicit ShareServiceSanitizerBrowserTestBase(bool enable_feature) {
-    if (enable_feature) {
-      feature_list_.InitAndEnableFeature(features::kBraveCopyCleanLinkFromJs);
-    } else {
-      feature_list_.InitAndDisableFeature(features::kBraveCopyCleanLinkFromJs);
-    }
-  }
+  ShareServiceSanitizerBrowserTest() = default;
 
   void SetUp() override {
     ASSERT_TRUE(https_server_.InitializeAndListen());
@@ -124,7 +115,7 @@ class ShareServiceSanitizerBrowserTestBase : public InProcessBrowserTest {
     mock_cert_verifier_.mock_cert_verifier()->set_default_result(net::OK);
 
     webshare::SharingServiceOperation::SetSharePickerCallbackForTesting(
-        base::BindRepeating(&ShareServiceSanitizerBrowserTestBase::OnMacShare,
+        base::BindRepeating(&ShareServiceSanitizerBrowserTest::OnMacShare,
                             base::Unretained(this)));
   }
 
@@ -162,29 +153,6 @@ class ShareServiceSanitizerBrowserTestBase : public InProcessBrowserTest {
     EXPECT_EQ(expected_url, last_shared_url_);
   }
 
-  void RunTest() {
-    SetSanitizerRules(kYoutubeRules, kYoutubePermissions);
-
-    const std::string tracking_url = "https://youtu.be/B?si=oLb865I64uJlLRJX";
-    const std::string sanitized_url = "https://youtu.be/B";
-    const bool should_sanitize =
-        base::FeatureList::IsEnabled(features::kBraveCopyCleanLinkFromJs);
-
-    // The page holds the URL-sanitizer JS permission, so the shared URL is
-    // cleaned when (and only when) the feature is enabled.
-    ASSERT_TRUE(ui_test_utils::NavigateToURL(
-        browser(), GURL("https://www.youtube.com/url_sanitizer/js_api.html")));
-    ShareAndExpectForwardedURL(tracking_url,
-                               should_sanitize ? sanitized_url : tracking_url);
-
-    // A page without the JS permission is never sanitized, regardless of the
-    // feature state.
-    ASSERT_TRUE(ui_test_utils::NavigateToURL(
-        browser(),
-        GURL("https://no_permission.com/url_sanitizer/js_api.html")));
-    ShareAndExpectForwardedURL(tracking_url, tracking_url);
-  }
-
  private:
   void OnMacShare(content::WebContents* web_contents,
                   const std::vector<base::FilePath>& file_paths,
@@ -196,32 +164,25 @@ class ShareServiceSanitizerBrowserTestBase : public InProcessBrowserTest {
     std::move(close_callback).Run(blink::mojom::ShareError::OK);
   }
 
-  base::test::ScopedFeatureList feature_list_;
   content::ContentMockCertVerifier mock_cert_verifier_;
   net::EmbeddedTestServer https_server_{net::EmbeddedTestServer::TYPE_HTTPS};
   std::string last_shared_url_;
 };
 
-// Separate fixtures with distinct names so the enabled/disabled variants never
-// run in parallel against the same profile-wide feature state.
-class EnabledShareServiceSanitizerBrowserTest
-    : public ShareServiceSanitizerBrowserTestBase {
- public:
-  EnabledShareServiceSanitizerBrowserTest()
-      : ShareServiceSanitizerBrowserTestBase(/*enable_feature=*/true) {}
-};
+IN_PROC_BROWSER_TEST_F(ShareServiceSanitizerBrowserTest, ShareUrl) {
+  SetSanitizerRules(kYoutubeRules, kYoutubePermissions);
 
-class DisabledShareServiceSanitizerBrowserTest
-    : public ShareServiceSanitizerBrowserTestBase {
- public:
-  DisabledShareServiceSanitizerBrowserTest()
-      : ShareServiceSanitizerBrowserTestBase(/*enable_feature=*/false) {}
-};
+  const std::string tracking_url = "https://youtu.be/B?si=oLb865I64uJlLRJX";
+  const std::string sanitized_url = "https://youtu.be/B";
 
-IN_PROC_BROWSER_TEST_F(EnabledShareServiceSanitizerBrowserTest, ShareUrl) {
-  RunTest();
-}
+  // The page holds the URL-sanitizer JS permission, so the shared URL is
+  // cleaned.
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), GURL("https://www.youtube.com/url_sanitizer/js_api.html")));
+  ShareAndExpectForwardedURL(tracking_url, sanitized_url);
 
-IN_PROC_BROWSER_TEST_F(DisabledShareServiceSanitizerBrowserTest, ShareUrl) {
-  RunTest();
+  // A page without the JS permission is never sanitized.
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(
+      browser(), GURL("https://no_permission.com/url_sanitizer/js_api.html")));
+  ShareAndExpectForwardedURL(tracking_url, tracking_url);
 }
