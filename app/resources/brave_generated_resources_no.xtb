@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Eller endre dette senere på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Finn ut mer om Widevine</translation>
-<translation id="3318169548229684688">laste ned en talegjenkjenningsmodell (<ph name="DOWNLOAD_SIZE"/>) for å behandle tale på denne enheten</translation>
+<translation id="1492721339708236137">laste ned en talegjenkjenningsmodell (omtrent 700 MB) for å behandle tale på denne enheten</translation>
+<translation id="3438207944895781728">erstatte den engelske talegjenkjenningsmodellen med en modell for engelsk og andre språk (omtrent 700 MB) for å behandle tale på denne enheten</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> ber deg om å</translation>
 <translation id="3218385319396786393">Autospill var blokkert på denne siden</translation>
 <translation id="4988333904713528597">Tillat alltid automatisk visning av <ph name="HOST"/></translation>
@@ -163,11 +164,12 @@ Eller endre dette senere på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="7404610376221341525">Brave Search</translation>
 <translation id="8184318863960255706">Mer informasjon</translation>
 <translation id="780301667611848630">Nei takk</translation>
-<translation id="1162706247109707219">Ved å klikke på OK godtar du at Brave-installasjonen IKKE kommer til å motta kritiske sikkerhetsoppdateringer frem til du oppdaterer til Windos 10 eller nyere. Denne advarselen vises IKKE igjen.</translation>
+<translation id="8676825130735205504">Ved å klikke på OK godtar du at Brave-installasjonen IKKE kommer til å motta kritiske sikkerhetsoppdateringer før du oppdaterer til Windows 10 versjon 1809 eller nyere. Denne advarselen vises IKKE igjen.</translation>
 <translation id="2971591422768125177">Ved å klikke på OK godtar du at Brave-installasjonen IKKE kommer til å motta kritiske sikkerhetsoppdateringer frem til du oppdaterer til macOS 13 eller nyere. Denne advarselen vises IKKE igjen.</translation>
 <translation id="6020553119523541665">Denne fanen er aktiv i et annet vindu</translation>
 <translation id="4987392683074136770">Hvis du klikker på denne fanen, hentes innholdet til dette vinduet</translation>
 <translation id="8355523213948477234">Split view-menyknapp</translation>
+<translation id="5676222075684431564">Forhåndsvisning av en lenke (Peek)</translation>
 <translation id="6040143037577758943">Lukk</translation>
 <translation id="6665472986740899785">Brave-varslingsannonse</translation>
 <translation id="5253166205743627564">Takk for at du støtter Brave Search ved å trykke på en privat annonse. I motsetning til Big Tech, måler vi resultatene av annonsene våre helt anonymt for å bevare personvernet ditt.</translation>
@@ -179,9 +181,17 @@ Eller endre dette senere på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="4375473250631001683">Skjul sidepanel-ikonet</translation>
 <translation id="2613033293035359003">Skjul sidefelt</translation>
 <translation id="4233010476457917696">Vis sidefelt</translation>
+<translation id="2366861772984716643">Vis mobilversjon</translation>
+<translation id="2605900499867742421">Vis skrivebordsversjon</translation>
+<translation id="5096629228858841636">Åpne i panel</translation>
+<translation id="6323406350879995440">Åpne i fane</translation>
 <translation id="7829322605042304637">Skjul sidepanel-ikonet</translation>
 <translation id="7349915168363514678">Skjul sidefelt</translation>
 <translation id="5404213409401164238">Vis sidestolpe</translation>
+<translation id="6132192266829502401">Vis mobilversjon</translation>
+<translation id="5216791116109025054">Vis skrivebordsversjon</translation>
+<translation id="7795485631246221742">Åpne i panel</translation>
+<translation id="7431031462514584914">Åpne i fane</translation>
 <translation id="9149866541089851383">Endre</translation>
 <translation id="1181037720776840403">Fjern</translation>
 <translation id="7513769021866698486">Rediger element</translation>
@@ -224,8 +234,14 @@ Eller endre dette senere på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="208311458690012764">Ingen arkivert versjon er tilgjengelig</translation>
 <translation id="4515057635283480525">Internet Archive lagrer tidligere versjoner av mange nettsider. Vil du lete etter denne siden i arkivet?</translation>
 <translation id="8252977752585110703">Beklager, vi sjekket Internet Archive, og det har ingen arkivert versjon av denne siden.</translation>
+<translation id="8760033542299950706">Internet Archive har en arkivert versjon av denne siden.</translation>
+<translation id="9058191570984399120">Gå til arkivert versjon</translation>
 <translation id="8748778103033196270">Se i arkivet</translation>
 <translation id="7369915833843501413">Ser i arkivet</translation>
+<translation id="7624590129416334752">Denne siden mangler, men en arkivert versjon er tilgjengelig</translation>
+<translation id="8866449065844831005">Tar deg til den arkiverte versjonen fra <ph name="DATE"/> (<ph name="TIME_AGO"/>).</translation>
+<translation id="5752586510244325098">Tar deg til den arkiverte versjonen.</translation>
+<translation id="5705005007579711853">Omdirigerer om <ph name="SECONDS"/>…</translation>
 <translation id="191143826155037518">Brave gjøres tilgjengelig for deg under <ph name="BEGIN_LINK_MPL"/>Mozilla Public License 2.0<ph name="END_LINK_MPL"/> (MPL) og inneholder <ph name="BEGIN_LINK_OSS"/>programvare med åpen kildekode<ph name="END_LINK_OSS"/> under en rekke andre lisenser.
         Du kan lese <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>hvordan du laster ned <ph name="END_LINK_BUILD_INSTRUCTIONS"/> den spesifikke <ph name="BEGIN_LINK_SOURCE_CODE"/>kildekoden som ble brukt til å lage dette eksemplaret<ph name="END_LINK_SOURCE_CODE"/>, og bygge den selv.</translation>
 <translation id="4474155171896946103">Bokmerk alle fanene</translation>
@@ -300,6 +316,8 @@ Eller endre dette senere på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="480565261566115689">Minimer faner</translation>
 <translation id="7194343495483122559">Utvid faner</translation>
 <translation id="1199054713803577378">Minimer faner</translation>
+<translation id="620063008506210600">Utvid fanetre</translation>
+<translation id="4208654390747064450">Skjul fanetre</translation>
 <translation id="1337946268962884806">Egendefinert rekkefølge</translation>
 <translation id="8373664339577369248">egedefinert rekkefølge</translation>
 <translation id="8120600068258956006">Legg til i spilleliste</translation>
@@ -379,6 +397,7 @@ Eller endre dette senere på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="7103144720752576727">Når denne åpnes, sendes titlene og opprinnelsen til alle ikke-private faner automatisk til Leo for å klassifisere dem. Hvis du også slår på sending av sideinnhold, sendes korte utdrag av teksten i hver fane også.</translation>
 <translation id="3435896845095436175">Slå på</translation>
 <translation id="9031526219709160683">Brave kan hjelpe deg med å optimalisere personverninnstillingene for dette nettstedet. Vil du gjennomgå Brave sine forslag?</translation>
+<translation id="8460673600067363558">Brave kan automatisk justere personverninnstillinger på kompatible nettsteder for maksimal beskyttelse.</translation>
 <translation id="5739953050957336013">Gjennomgå forslag</translation>
 <translation id="515462386448976244">Verktøy for forslag til personverninnstillinger</translation>
 <translation id="6911328085206170823">Ikke vis for dette nettstedet</translation>
@@ -388,6 +407,8 @@ Eller endre dette senere på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6501807887341963552">Tema og farger</translation>
 <translation id="6724227215236550330">Lagrede passord vises her. Hvis du vil importere passord for <ph name="BRAND"/> på denne enheten, <ph name="BEGIN_LINK"/> velger du en CSV-fil<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">Hvis du vil importere passord til <ph name="BRAND"/> på denne enheten, velger du en CSV-fil</translation>
+<translation id="6818157257618475668">Fyll ut passord automatisk med Brave</translation>
+<translation id="7501197127389963009">Slå av dette for å hindre Brave i å fylle ut og lagre passord (for eksempel når du bruker en passordbehandler fra tredjepart).</translation>
 <translation id="8570228839666486945">AI på enheten</translation>
 <translation id="7447041379556102185">Talegjenkjenning på enheten</translation>
 <translation id="3456536577668402695">Søkene dine og sideinnhold behandles på denne enheten. Ingenting sendes til Brave eller sees av menneskelige korrekturlesere.</translation>
@@ -397,6 +418,7 @@ Eller endre dette senere på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="4250680216510889253">Nei</translation>
 <translation id="2356070529366658676">Spør</translation>
 <translation id="4472575034687746823">Kom i gang</translation>
+<translation id="142389341645668510">Tilpass Brave</translation>
 <translation id="8081858229109418493">Profilnavn og -ikon</translation>
 <translation id="6786747875388722282">Utvidelser</translation>
 <translation id="984275831282074731">Betalingsmåter</translation>
@@ -409,6 +431,8 @@ Eller endre dette senere på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="1336940801687497203">Samme som Windows</translation>
 <translation id="8721331068159819483">Samme som macOS</translation>
 <translation id="4171684937791228083">Vis alltid verktøyraden i fullskjerm</translation>
+<translation id="3623948252408240879">Nattmodus</translation>
+<translation id="391604213407228713">Tving mørk modus for nettinnhold når du bruker mørk modus i nettleseren</translation>
 <translation id="5840822070878669614">Åpne nettmarked</translation>
 <translation id="1692470335103807198">Hent flere temaer</translation>
 <translation id="2906510232093002459">Standardbilder for Brave</translation>
@@ -469,7 +493,8 @@ Eller endre dette senere på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="4209092469652827314">Stor</translation>
 <translation id="2658845370685508484">Full bredde</translation>
 <translation id="1215972473274650670">Bruk rullefelt for fanelinje</translation>
-<translation id="5219886318310413094">Vis festede faner i alle vinduer</translation>
+<translation id="5405586650297060187">Delte festede faner</translation>
+<translation id="3728057095856923016">Festede faner deles på tvers av alle vinduer i samme profil</translation>
 <translation id="2396127686705429331">Vis bokmerke-knappen</translation>
 <translation id="443318149139185498">Bruk konturlogi på hovedmenyknappen</translation>
 <translation id="2814998458708016836">Bruk vid adresselinje</translation>
@@ -605,7 +630,7 @@ Eller endre dette senere på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="863171915776379000">Tillat Facebook-innlogginger og innebygde innlegg</translation>
 <translation id="7791141927430186653">Tillat innebygde tweets fra X (tidligere Twitter)</translation>
 <translation id="958971637207126733">Tillat LinkedIn-innebygde innlegg</translation>
-<translation id="1244912498725894944">Enkelte innstillinger for informasjonskapsler kontrolleres av Brave Shields. Du finner en liste over dem &lt;a href="/content/braveShields"&gt;her&lt;/a&gt;.</translation>
+<translation id="4429850881451192838">Enkelte innstillinger for informasjonskapsler kontrolleres av Brave Shields. Du finner en liste over dem &lt;a href="chrome://settings/content/braveShields"&gt;her&lt;/a&gt;.</translation>
 <translation id="5352519841984162795">Denne innstillingen styres av Brave Shields.</translation>
 <translation id="352287031024189516">Denne innstillingen styres av Google.</translation>
 <translation id="8792121506918889955">WebRTCs IP-håndteringspolicy</translation>
@@ -617,7 +642,9 @@ Eller endre dette senere på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="2224032129673914306">Semantisk historikksøk</translation>
 <translation id="6045998903985162478">Indekser sider du besøker, slik at du enkelt kan finne dem i historikken, i åpne faner og i Leo.</translation>
 <translation id="3962946446120925966">Talegjenkjenning på enheten</translation>
-<translation id="6408242130028978631">Last ned en talegjenkjenningsmodell (<ph name="DOWNLOAD_SIZE"/>) slik at nettsteder kan behandle tale på denne enheten. Slå av dette for å fjerne modellen.</translation>
+<translation id="1496673868427056940">Last ned en talegjenkjenningsmodell (omtrent 700 MB) slik at nettsteder kan behandle tale på denne enheten. Velg «Av» for å fjerne modellen.</translation>
+<translation id="8666678546361132282">Engelsk</translation>
+<translation id="8740605753151105820">Engelsk og andre språk</translation>
 <translation id="5813105074916486721">Lokal lagring av historikk</translation>
 <translation id="5671611745062206644">Hvor lenge Brave lagrer nettleserhistorikken din lokalt</translation>
 <translation id="7184510058087008090">1 dag</translation>
@@ -669,6 +696,7 @@ Eller endre dette senere på <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="814018970995616154">Kontrollerer nettadresser mot en liste i Brave over utrygge nettsteder.</translation>
 <translation id="1144810021918451336">Beskytter deg ikke mot farlige nettsteder, nedlastinger eller utvidelser.</translation>
 <translation id="4905744245455598930">Beskytter mot nettsteder, nedlastinger og utvidelser som er kjent for å være farlige.</translation>
+<translation id="2662389865993375281">Blokkerer også utvidelser som Socket har flagget som skadelig programvare.</translation>
 <translation id="5570470519803062774">Innstillinger for nettstedet og Shields</translation>
 <translation id="410351446219883937">Autospill</translation>
 <translation id="3512883292907992390">Tillat automatisk avspilling av videoer</translation>

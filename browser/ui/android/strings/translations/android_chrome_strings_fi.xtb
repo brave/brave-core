@@ -1,6 +1,7 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="fi">
+<translation id="1003917207516838287">Viimeaikainen lataushistoria</translation>
 <translation id="1010283278930414892">Ei tallennettuja salasanoja tällä laitteella</translation>
 <translation id="1011749477052068769">Siirrä tähän</translation>
 <translation id="1014083013111769343">Lukutilan asetukset kokonaan avattuna</translation>
@@ -55,13 +56,13 @@
 <translation id="4606796610935634842">Vahvista henkilöllisyytesi, jotta voit aina käyttää Brave-tilisi salasanoja</translation>
 <translation id="1187810343066461819">Poista myös kirjanmerkit, historia ja muuta dataa autosta</translation>
 <translation id="1191987227666124897">Pyyntö olla käyttämättä dataa</translation>
+<translation id="119220636935771414">Ei-aktiiviset välilehdet, ryhmät muilta laitteilta</translation>
 <translation id="1193729455103054076">Käytetäänkö vahvaa salasanaa?</translation>
 <translation id="11947597112837849">sähköpostiosoitteesi</translation>
 <translation id="1197267115302279827">Siirrä kirjanmerkkejä</translation>
 <translation id="1197761954713363183">Avainkoodin vahvistussivu suljettu</translation>
 <translation id="1197933394627598677">Näytä lukutila</translation>
 <translation id="1197935538609051549">Poista käytöstä</translation>
-<translation id="119944043368869598">Tyhjennä kaikki</translation>
 <translation id="1201402288615127009">Seuraava</translation>
 <translation id="1202892408424955784">Seuratut tuotteet</translation>
 <translation id="1204037785786432551">Lataa linkin kohde</translation>
@@ -112,6 +113,7 @@
 Siirry <ph name="BEGIN_LINK2"/>Braven palveluihin<ph name="END_LINK2"/>, jos haluat nähdä lisää asetuksia, jotka käyttävät dataa Braven käyttökokemuksen parantamiseen.</translation>
 <translation id="1407069428457324124">Tumma teema</translation>
 <translation id="1407135791313364759">Avaa kaikki</translation>
+<translation id="1408135466133328510">Oletuszoomaus, tekstitykset</translation>
 <translation id="1409879593029778104">Tiedoston <ph name="FILE_NAME"/> lataus estettiin, koska tiedosto on jo olemassa.</translation>
 <translation id="3219606989239049572">Tallenna dataa Brave-tilillesi</translation>
 <translation id="1414919006379339073">Sulje nykyinen ikkuna</translation>
@@ -146,7 +148,6 @@ Siirry <ph name="BEGIN_LINK2"/>Braven palveluihin<ph name="END_LINK2"/>, jos hal
 <translation id="1543035591122163372">Kirjaudu sisään, niin voit käyttää esimerkiksi salasanoja laitteelta (<ph name="DEVICE_TYPE"/>)</translation>
 <translation id="3748360913454941567">Maksutapoja ja osoitteita ei salata. Braven selaushistoriaa ei synkronoida.
 Salattua dataa voi lukea vain tunnuslauseen avulla. Tunnuslausetta ei lähetetä Bravelle eikä Brave tallenna sitä. Jos unohdat tunnuslauseen tai haluat muuttaa asetusta, <ph name="BEGIN_LINK"/>tyhjennä tilin Brave-data<ph name="END_LINK"/>.</translation>
-<translation id="8090895580117672212">Voit ylläpitää Brave-tiliäsi napauttamalla Ylläpidä tiliä ‑painiketta</translation>
 <translation id="1549000191223877751">Siirrä toiseen ikkunaan</translation>
 <translation id="1705567146636171298">Päivitä Brave</translation>
 <translation id="1554352084785952638"><ph name="SEARCH_ENGINE"/> haulle "<ph name="SEARCH_TERMS"/>"</translation>
@@ -163,7 +164,6 @@ Salattua dataa voi lukea vain tunnuslauseen avulla. Tunnuslausetta ei lähetetä
 <translation id="1600756129506222718"><ph name="TAB_TITLE"/>, välilehti, jonka sisältöä jaetaan</translation>
 <translation id="1601378265092360672">Selausdata sisältää selaushistorian, evästeet ja muun sivustodatan, välimuistissa olevat kuvat ja tiedostot sekä avoimet välilehdet</translation>
 <translation id="1851107663393500801">Kun tämä on päällä, voit tallentaa dataa Brave-tilille ja käyttää sitä. Kun asetus on pois päältä, data tallennetaan vain tälle laitteelle.</translation>
-<translation id="7206159703314941733">Tervetuloa Braveen, maailman turvallisimpaan selaimeen</translation>
 <translation id="1628019612362412531">{NUM_SELECTED,plural, =1{Poista 1 valittu kohde}other{Poista # valittua kohdetta}}</translation>
 <translation id="1639239467298939599">Ladataan</translation>
 <translation id="1641113438599504367">Selaussuoja</translation>
@@ -175,6 +175,7 @@ Salattua dataa voi lukea vain tunnuslauseen avulla. Tunnuslausetta ei lähetetä
 <translation id="1672586136351118594">Älä näytä uudelleen</translation>
 <translation id="1683774088349393383">\u0020ja suljetaan <ph name="MONTHS_ARCHIVED"/> kuukauden päästä</translation>
 <translation id="1689333818294560261">Lempinimi</translation>
+<translation id="1692712537475336402">Selausdata, turvatarkistus</translation>
 <translation id="1696555181932908973">Voit kokeilla muita tapoja jatkaa tämän käyttöä: <ph name="SITE_ETLD_PLUS_ONE"/>.</translation>
 <translation id="1702543251015153180">Muutetaanko tumman teeman asetuksia?</translation>
 <translation id="1702907158640575240">Hallinnoitu selain</translation>
@@ -205,6 +206,7 @@ Salattua dataa voi lukea vain tunnuslauseen avulla. Tunnuslausetta ei lähetetä
 <translation id="1820408774134375111">Kirjautumisen alapaneeli</translation>
 <translation id="1824902652744048041">Valitse Poista selausdata</translation>
 <translation id="1829244130665387512">Haku sivulta</translation>
+<translation id="1831587114257679402">Suunniteltu turvalliseksi, jotta voit selata luottavaisin mielin</translation>
 <translation id="1832459821645506983">Kyllä</translation>
 <translation id="4544426875066706571">Datasi suojaamiseksi salli Braven poistaa luvat sivustoilta, joilla et ole käynyt viime aikoina</translation>
 <translation id="1851551847729706116"><ph name="TAB_NAME"/> jaetaan tälle välilehdelle</translation>
@@ -273,6 +275,7 @@ Salattua dataa voi lukea vain tunnuslauseen avulla. Tunnuslausetta ei lähetetä
 <translation id="2122601567107267586">Sovelluksen avaaminen epäonnistui</translation>
 <translation id="2128579426409352593"><ph name="TAB_TITLE"/>, monivalittu kiinnitetty välilehti, jolla jaetaan sisältöä</translation>
 <translation id="213279576345780926"><ph name="TAB_TITLE"/> suljettiin</translation>
+<translation id="2133857665503360653">Yritä uudelleen: <ph name="FILE_NAME"/></translation>
 <translation id="2138283760993967204">Hallitse-kuvake</translation>
 <translation id="2138632817776076519"><ph name="TAB_TITLE"/>, valittu välilehti, jolla tallennetaan mediaa</translation>
 <translation id="2141396931810938595">Perustuu käyttöösi</translation>
@@ -372,6 +375,7 @@ Salattua dataa voi lukea vain tunnuslauseen avulla. Tunnuslausetta ei lähetetä
 <translation id="2496180316473517155">Selaushistoria</translation>
 <translation id="7229462727772664332">Näet kirjautumisen tilan, selausdatan ja sivustodatan (<ph name="SITE_NAME"/>) Bravessa</translation>
 <translation id="2501278716633472235">Takaisin</translation>
+<translation id="2505742559092758182">{COUNT,plural, =1{# lataus käynnissä}other{# latausta käynnissä}}</translation>
 <translation id="2510106555128151389">Asennetaan sovellusta <ph name="WEBAPK_NAME"/>…</translation>
 <translation id="2512234228327349533">Hae ostovaihtoehtoja</translation>
 <translation id="7222718784508482526">Näet lisää yksityisyyteen, tietoturvaan ja datankeruuseen liittyviä asetuksia <ph name="BEGIN_LINK"/>Synkronointi ja Brave-palvelut<ph name="END_LINK"/> ‑kohdassa.</translation>
@@ -433,6 +437,7 @@ Salattua dataa voi lukea vain tunnuslauseen avulla. Tunnuslausetta ei lähetetä
 <translation id="2762000892062317888">äsken</translation>
 <translation id="276378135349383280">Näytä Gemini alapalkissa</translation>
 <translation id="276969039800130567">Kirjautunut osoitteella <ph name="USER_EMAIL_ADDRESS"/>.</translation>
+<translation id="2770082596325051055">Keskeytä <ph name="FILE_NAME"/></translation>
 <translation id="2777555524387840389"><ph name="SECONDS"/> sekuntia jäljellä</translation>
 <translation id="2779651927720337254">epäonnistui</translation>
 <translation id="2781151931089541271">1 sekunti jäljellä</translation>
@@ -509,6 +514,7 @@ Salattua dataa voi lukea vain tunnuslauseen avulla. Tunnuslausetta ei lähetetä
 <translation id="3036750288708366620"><ph name="BEGIN_LINK"/>Tutustu ohjeisiin<ph name="END_LINK"/></translation>
 <translation id="3037177537145227281">Hintaa seurataan</translation>
 <translation id="3251012123600267109">Näytä kehotteet kirjautua Braveen</translation>
+<translation id="3038505649933066250">Suodata päivämäärän mukaan</translation>
 <translation id="3044436568790455247">"Valitse laite" avattu koko näytön kokoisena.</translation>
 <translation id="3057938290530993634">Kiinnitä useimmin avaamasi verkkosivustot koskettamalla pitkään, niin löydät ne helposti seuraavalla kerralla</translation>
 <translation id="3060635849835183725">{BOOKMARKS_COUNT,plural, =1{<ph name="BOOKMARKS_COUNT_ONE"/> kirjanmerkki}other{<ph name="BOOKMARKS_COUNT_MANY"/> kirjanmerkkiä}}</translation>
@@ -553,6 +559,7 @@ Salattua dataa voi lukea vain tunnuslauseen avulla. Tunnuslausetta ei lähetetä
 <translation id="3243650379537999343">Piirrä</translation>
 <translation id="3244271242291266297">KK</translation>
 <translation id="7402642357351265733">Jos jaat myös Braven käyttöraportteja, avaamasi URL-osoitteet näkyvät niissä</translation>
+<translation id="3248185426436836442">Odottaa</translation>
 <translation id="3250563604907490871">Kuvaselityksiä jatketaan, kun muodostat Wi-Fi-yhteyden</translation>
 <translation id="3254409185687681395">Luo kirjanmerkki tälle sivulle</translation>
 <translation id="3265093782546847662">Kaikki sivut, joiden verkkotunnus on <ph name="DOMAIN"/></translation>
@@ -669,6 +676,7 @@ Salattua dataa voi lukea vain tunnuslauseen avulla. Tunnuslausetta ei lähetetä
 <translation id="3740290940447881599">Varmista, että tämä sivusto on luotettava</translation>
 <translation id="3740525748616366977">Puhehaku ei ole käytettävissä tällä laitteella</translation>
 <translation id="3749289110408117711">Tiedostonimi</translation>
+<translation id="3751708358601675711">Muokkaa hintaseurantaa</translation>
 <translation id="3756823472711156529">Palauta ryhmä</translation>
 <translation id="3759306015475526475">Muuta käyttö- ja kaatumisdata-asetuksia</translation>
 <translation id="3763110477555836428">Virtuaalikortin numero täytetään, kun maksat tällä kortilla, jotta todelliset tietosi pysyvät turvassa. Muokkaa Google Walletissa. <ph name="BEGIN_LINK1"/>Lue lisää virtuaalisista korteista<ph name="END_LINK1"/></translation>
@@ -755,6 +763,7 @@ Salattua dataa voi lukea vain tunnuslauseen avulla. Tunnuslausetta ei lähetetä
 <translation id="4116038641877404294">Lataa sivuja offline-käyttöä varten</translation>
 <translation id="37459938731864814">Sinun ei tarvitse muistaa tätä salasanaa. Se tallennetaan Brave Salasanoihin sähköpostiosoitteella <ph name="USERNAME"/>.</translation>
 <translation id="4132137475637520539">Kaikki linkin saaneet voivat liittyä</translation>
+<translation id="4132969033912447558">Jatka: <ph name="FILE_NAME"/></translation>
 <translation id="4136632885151622181"><ph name="TAB_TITLE"/>, monivalittu kiinnitetty välilehti, jolla tallennetaan mediaa</translation>
 <translation id="4137746084635924146">Laitteen kieli</translation>
 <translation id="414128724510021958">Oletusarvoiset tietokonesivustot</translation>
@@ -826,7 +835,6 @@ Salattua dataa voi lukea vain tunnuslauseen avulla. Tunnuslausetta ei lähetetä
 <translation id="4374192654218566997">\n\nVoit myös poistaa tämän datan tältä laitteelta:</translation>
 <translation id="4378154925671717803">Puhelin</translation>
 <translation id="4380055775103003110">Jos ongelma jatkuu, voit kokeilla muita tapoja jatkaa tämän käyttöä: <ph name="SITE_ETLD_PLUS_ONE"/>.</translation>
-<translation id="4381351546374507910">Kirjaudu sisään, niin voit käyttää kirjanmerkkejä, salasanoja ja automaattisen täytön tietoja kaikilla laitteilla.</translation>
 <translation id="4384468725000734951">Hakukoneena käytetään Sogouta.</translation>
 <translation id="4387647248986092471">Luo auton profiililukko</translation>
 <translation id="4387817230000841154">Avaa lataukset</translation>
@@ -879,6 +887,7 @@ Brave-tililläsi voi olla muita selaushistoriatietoja, kuten hakuja ja toimintaa
 <translation id="4585793705637313973">Muokkaa sivua</translation>
 <translation id="4587589328781138893">Sivustot</translation>
 <translation id="248909535888660225">Bravessa on uusi, kätevä alapalkki. Voit vaihtaa takaisin milloin tahansa <ph name="BEGIN_LINK"/>asetuksista<ph name="END_LINK"/>.</translation>
+<translation id="1653778465074725875">Kysy Bravelta tästä kuvasta</translation>
 <translation id="4594952190837476234">Offline-sivu vastaa tilannetta <ph name="CREATION_TIME"/> ja saattaa poiketa nykyisestä verkkoversiosta.</translation>
 <translation id="4595237294768457124">Avaa Uusi välilehti ‑sivu</translation>
 <translation id="4595276580892809760">Liitä kuvia galleriasta</translation>
@@ -936,7 +945,6 @@ Brave-tililläsi voi olla muita selaushistoriatietoja, kuten hakuja ja toimintaa
 <translation id="4777866634702576038">Poistetaanko välilehtiryhmä?</translation>
 <translation id="4778653490315793244">Ei vielä näytettävää</translation>
 <translation id="4782929588435725897"><ph name="SEARCH_ENGINE"/> on oletushakukoneesi</translation>
-<translation id="4784349455504343791"><ph name="WEBSITE_ORIGIN"/> haluaa käyttää henkilökohtaisia tietoja digitaalisesta lompakostasi.</translation>
 <translation id="4787736314074622408">Poistetaanko <ph name="ITEM_TITLE"/>?</translation>
 <translation id="4194619960643453552">Katso, miten Brave pitää sinut turvassa</translation>
 <translation id="4794291718671962615">(<ph name="MEGABYTES"/>) <ph name="URL"/></translation>
@@ -972,6 +980,7 @@ Brave-tililläsi voi olla muita selaushistoriatietoja, kuten hakuja ja toimintaa
 <translation id="4925120120285606924">Kuvakaappaus <ph name="CURRENT_DATE_ISO"/></translation>
 <translation id="4926901776383726965">Voit tallentaa kuvia ja tiedostoja, jotta voit katsella niitä ilman verkkoyhteyttä ja jakaa niitä muissa sovelluksissa</translation>
 <translation id="627813071783441186">{BOOKMARKS_COUNT,plural, =1{1 kirjanmerkki ja muita kohteita tallennetaan vain tälle laitteelle. Jos haluat käyttää niitä muilla laitteilla, tallenna ne Brave-tilillesi.}other{# kirjanmerkkiä ja muita kohteita tallennetaan vain tälle laitteelle. Jos haluat käyttää niitä muilla laitteilla, tallenna ne Brave-tilillesi.}}</translation>
+<translation id="4932733599132424254">Päiväys</translation>
 <translation id="4943703118917034429">Virtuaalitodellisuus</translation>
 <translation id="4943872375798546930">Ei tuloksia</translation>
 <translation id="4957722034734105353">Lisätietoja...</translation>
@@ -1025,6 +1034,7 @@ Brave-tililläsi voi olla muita selaushistoriatietoja, kuten hakuja ja toimintaa
 <translation id="5142281402488957685">Päivitä sisältö vetämällä alas, niin näet uusia juttuja</translation>
 <translation id="8164849572238219995">Jotkin avaamistasi sivuista ovat esiladattuja. Sivut on mahdollisesti esiladattu Braven palvelimien kautta, kun niihin on linkitetty Braven sivustolta tai sovelluksesta.</translation>
 <translation id="5152843274749979095">Ei asennettuja tuettuja sovelluksia</translation>
+<translation id="5153907427821264830"><ph name="STATUS"/> • <ph name="MESSAGE"/></translation>
 <translation id="5161254044473106830">Nimike vaaditaan</translation>
 <translation id="5161262286013276579">Avainkoodin vahvistussivu avattu</translation>
 <translation id="5163361352003913350">Tällä hetkellä valittuna <ph name="NAME"/>. Valitse tili.</translation>
@@ -1053,6 +1063,7 @@ Brave-tililläsi voi olla muita selaushistoriatietoja, kuten hakuja ja toimintaa
 <translation id="5257142004843671642">Muuta sivupaneelin kokoa</translation>
 <translation id="5264813352784073502">24 viime tuntia</translation>
 <translation id="5267572070504076962">Suojaudu haitallisilta sivustoilta laittamalla Selaussuoja päälle</translation>
+<translation id="526760395289305534">Laajenna tai tiivistä pystysuuntaiset välilehdet</translation>
 <translation id="5273031377282080577">Järjestelmänvalvoja ylläpitää tätä asetusta.</translation>
 <translation id="5284295735376057059">Asiakirjan ominaisuudet</translation>
 <translation id="5286907366254680517">Tunnistettu</translation>
@@ -1074,7 +1085,6 @@ Brave-tililläsi voi olla muita selaushistoriatietoja, kuten hakuja ja toimintaa
 <translation id="5355191726083956201">Parannettu suojaus on päällä</translation>
 <translation id="5375374982898812658">Menetät välittömästi pääsyn välilehtiryhmään "<ph name="GROUP_NAME"/>", ja se poistetaan kaikilta laitteiltasi</translation>
 <translation id="537865165090710757">Tallenna ja jaa</translation>
-<translation id="5390367025924544771"><ph name="WEBSITE_ORIGIN"/> haluaa käyttää henkilökohtaisia tietoja digitaalisesta lompakostasi. Jatka vain, jos luotat tähän sivustoon. Vaaralliset sivustot voivat huijata sinua paljastamaan esimerkiksi virallisen nimesi tai henkilötunnuksesi.</translation>
 <translation id="4799771635362945886">Varmista, että voit aina käyttää Brave-dataa Brave-tilillä</translation>
 <translation id="5397794290049113714">Sinä</translation>
 <translation id="539881862970320163">Vahvaa salasanaa ehdotettu. Näppäimistö piilotettu.</translation>
@@ -1086,6 +1096,7 @@ Brave-tililläsi voi olla muita selaushistoriatietoja, kuten hakuja ja toimintaa
 <translation id="5415871492522952905">Historia ja välilehdet näkyvät kaikilla laitteilla, joten voit jatkaa siitä, mihin jäit</translation>
 <translation id="542073632571549028"><ph name="MEMBER_FULL_NAME"/> (<ph name="EMAIL"/>) menettää heti pääsyn välilehtiryhmään "<ph name="GROUP_NAME"/>"</translation>
 <translation id="5424588387303617268"><ph name="GIGABYTES"/> Gt käytettävissä</translation>
+<translation id="5430861625274552852">Kysy sivun sisällöstä tai vertaile välilehtiä</translation>
 <translation id="5436928407363358055">Jatka helposti siitä, mihin jäit, synkronoimalla historia ja välilehdet</translation>
 <translation id="5438292632479953702">Lataa uudelleen</translation>
 <translation id="2766925507720001104">Varoittaa vaarallisista sivustoista, myös niistä, joista Brave ei ole tiennyt aiemmin, analysoimalla enemmän dataa sivustoilta kuin Perustason suojaus. Voit ohittaa Braven varoitukset.</translation>
@@ -1104,6 +1115,7 @@ Brave-tililläsi voi olla muita selaushistoriatietoja, kuten hakuja ja toimintaa
 <translation id="5494920125229734069">Valitse kaikki</translation>
 <translation id="549660026907543296">Liity nimellä <ph name="MEMBER_FULL_NAME"/></translation>
 <translation id="5517326820028369152">Viimeaikaiset tapahtumat ‑alapaneeli</translation>
+<translation id="5519516356611866228">Muutosten kanssa</translation>
 <translation id="5526281268548144413">Ei voi sulkea useista ikkunoista</translation>
 <translation id="5532536403031755365">Lisäsuojaus verkkouhkia vastaan</translation>
 <translation id="5540127996007641535">{NUM_BOOKMARKS,plural, =1{Avaa kirjanmerkki}other{Avaa kaikki (#)}}</translation>
@@ -1120,6 +1132,7 @@ Brave-tililläsi voi olla muita selaushistoriatietoja, kuten hakuja ja toimintaa
 <translation id="557018954714092179">Luo uusi kansio</translation>
 <translation id="5578795271662203820">Etsi tätä kuvaa palvelusta <ph name="SEARCH_ENGINE"/></translation>
 <translation id="558563010977877295">Avaa tietty sivu tai sivujoukko</translation>
+<translation id="5594132774273121146">Käyttäjä ja tili</translation>
 <translation id="5596627076506792578">Lisäasetukset</translation>
 <translation id="6894318537270274409">Siirry <ph name="BEGIN_LINK"/>Braven palveluihin<ph name="END_LINK"/>, jos haluat nähdä lisää asetuksia, jotka käyttävät dataa Braven käyttökokemuksen parantamiseen.</translation>
 <translation id="5601924940067278327">Käytä välilehtiä ja muita tietoja kaikilla laitteilla</translation>
@@ -1174,6 +1187,7 @@ Brave-tililläsi voi olla muita selaushistoriatietoja, kuten hakuja ja toimintaa
 <translation id="583281660410589416">Tuntematon</translation>
 <translation id="5833984609253377421">Jaa linkki</translation>
 <translation id="2225291765389142805">Braven Dino</translation>
+<translation id="5839059463554891940">Turvallisuus ja suojaus</translation>
 <translation id="5841444063256914865">Ladataanko "<ph name="FILE_NAME"/>" silti?</translation>
 <translation id="4783542788057285695">Brave on estänyt haitallisia ja käyttämättömiä sivustoja lähettämästä ilmoituksia</translation>
 <translation id="5848257610304005265">Avataanko PDF sovelluksella <ph name="APP_NAME"/>?</translation>
@@ -1286,7 +1300,6 @@ Jotkin verkkosivustot voivat vastata tähän pyyntöön esimerkiksi näyttämäl
 <translation id="6259107733340311168">Yrityssignaalien vastuuvapauslausekkeen alapaneeli on avattu koko näytön kokoisena</translation>
 <translation id="6260260490042862943">Sivuston asetukset</translation>
 <translation id="6264376385120300461">Lataa silti</translation>
-<translation id="6264485186158353794">Takaisin suojaukseen</translation>
 <translation id="1239706734048905478">Ilmoitukset <ph name="SEPARATOR"/> Brave on poistanut nämä luvat roskasisällön tai vilpillisen sisällön vuoksi</translation>
 <translation id="6276708887952587684">Näytä sivun lähdekoodi</translation>
 <translation id="62768169905160414">Kopioi videon yksittäiskuva</translation>
@@ -1357,6 +1370,7 @@ Jotkin verkkosivustot voivat vastata tähän pyyntöön esimerkiksi näyttämäl
 <translation id="6482749332252372425">Tiedoston <ph name="FILE_NAME"/> lataus epäonnistui, koska tallennustila ei riitä.</translation>
 <translation id="6486420406192123355">PDF-tiedosto on peräisin sivustolta, joka käyttää suojaamatonta yhteyttä</translation>
 <translation id="650224091954855786">{FILE_COUNT,plural, =1{Tiedosto ladattu}other{# latausta valmiina}}</translation>
+<translation id="6502991525169604759">Ilman muutoksia</translation>
 <translation id="3960299545138990065">Käynnistä Brave uudelleen.</translation>
 <translation id="6513924416597632811">Kopioi linkki hakutulossivulle: <ph name="SEARCH_QUERY"/>. Lähde: <ph name="PAGE_URL"/></translation>
 <translation id="6518133107902771759">Vahvista</translation>
@@ -1379,8 +1393,8 @@ Jotkin verkkosivustot voivat vastata tähän pyyntöön esimerkiksi näyttämäl
 <translation id="6573096386450695060">Salli aina</translation>
 <translation id="1571495184426713852">Uusi Brave-versio on saatavilla.</translation>
 <translation id="658099107946526506">Suojaa yksityistä selaamista PIN-koodilla, jotta muut eivät pääse siihen</translation>
-<translation id="65829135876155327">Aikaväli</translation>
 <translation id="6583199322650523874">Lisää nykyinen sivu kirjanmerkkeihin</translation>
+<translation id="6583902294974160967">Tuki</translation>
 <translation id="6588043302623806746">Käytä suojattua DNS:ää</translation>
 <translation id="6590471736817333463">Käytä jopa 60 % vähemmän dataa</translation>
 <translation id="6593061639179217415">Tietokonesivusto</translation>
@@ -1399,7 +1413,6 @@ Jotkin verkkosivustot voivat vastata tähän pyyntöön esimerkiksi näyttämäl
 <translation id="6659594942844771486">Sarkain</translation>
 <translation id="666731172850799929">Avaa sovelluksessa <ph name="APP_NAME"/></translation>
 <translation id="6669390930482049506">Ilmoita minulle</translation>
-<translation id="6670742294143102726">Valitse vähintään yksi välilehti, jonka haluat lisätä hakuun</translation>
 <translation id="6671495933530132209">Kopioi kuva</translation>
 <translation id="6672697278890207089">Kirjoita tunnuslauseesi</translation>
 <translation id="6675622031235530028">Lopeta painamalla Ctrl + Q</translation>
@@ -1631,7 +1644,6 @@ Jos haluat muuttaa tätä asetusta, <ph name="BEGIN_LINK"/>poista tilin Brave-da
 <translation id="7493994139787901920"><ph name="VERSION"/> (päivitettiin <ph name="TIME_SINCE_UPDATE"/>)</translation>
 <translation id="7498271377022651285">Odota…</translation>
 <translation id="7499065150275272675"><ph name="TAB_TITLE"/>, kiinnitetty mykistetty välilehti</translation>
-<translation id="7500851014030446046">Ladataan PDF-tiedostoa</translation>
 <translation id="7501135638693251872">Kaikki kirjanmerkit</translation>
 <translation id="7504076214066136798">Muokkauksia ei voi tallentaa</translation>
 <translation id="7507207699631365376">Katso tämän palveluntarjoajan <ph name="BEGIN_LINK"/>tietosuojakäytäntö<ph name="END_LINK"/></translation>
@@ -1656,6 +1668,7 @@ Jos haluat muuttaa tätä asetusta, <ph name="BEGIN_LINK"/>poista tilin Brave-da
 <translation id="7597601275223325603">{NUMBER_OF_TABS,plural, =1{<ph name="TABS_COUNT_ONE"/> tavallinen välilehti}other{<ph name="TABS_COUNT_MANY"/> tavallista välilehteä}}</translation>
 <translation id="7603168929588204083">Virheellinen päivämäärä</translation>
 <translation id="7605594153474022051">Synkronointi ei toimi</translation>
+<translation id="7607002721634913082">Keskeytetty</translation>
 <translation id="3521275212779698128">Brave Finds ‑käyttöönotto avattu kokonaan</translation>
 <translation id="649070405679044769">Olet kirjautunut Braveen käyttäjänä</translation>
 <translation id="7612989789287281429">Kirjaudutaan sisään…</translation>
@@ -1672,6 +1685,7 @@ Jos haluat muuttaa tätä asetusta, <ph name="BEGIN_LINK"/>poista tilin Brave-da
 <translation id="7656721520530864426">Ei sivustoja</translation>
 <translation id="7658239707568436148">Peru</translation>
 <translation id="7663320421139257046">Jos jatkat, <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> jakaa tietoja (<ph name="FIELDS_STRING"/>) tälle sivustolle. Tutustu sivuston <ph name="BEGIN_LINK1"/>tietosuojakäytäntöön<ph name="END_LINK1"/>.</translation>
+<translation id="7665445336029073980">Koko lataushistoria</translation>
 <translation id="766587987807204883">Tässä näet artikkelit, jotka voit lukea myös offline-tilassa</translation>
 <translation id="7666185984446444960"><ph name="TAB_GROUPS_AND_TABS_PART"/> suljettu</translation>
 <translation id="4561249691379785743">Kirjaudu tälle sivustolle ja Braveen, niin voit käyttää salasanoja ja muita tietoja kaikilla laitteilla</translation>
@@ -1761,14 +1775,15 @@ Jos haluat muuttaa tätä asetusta, <ph name="BEGIN_LINK"/>poista tilin Brave-da
 <translation id="800155843932969169">Luo ja tallenna salasanoja turvallisesti, kirjaudu sisään nopeammin ja tunnista salasanojen tietoturvaongelmat, jotta pysyt turvassa</translation>
 <translation id="8004582292198964060">Selain</translation>
 <translation id="8006630792898017994">Välilyönti tai sarkain</translation>
+<translation id="802154636333426148">Lataus epäonnistui.</translation>
 <translation id="8025972204417227828">Lisää uusi</translation>
 <translation id="8027863900915310177">Valitse latauspaikka</translation>
 <translation id="8030852056903932865">Hyväksy</translation>
 <translation id="8032569120109842252">Seurataan</translation>
 <translation id="637056629897848211">Jotkin laajennukset voivat lisätä Braveen hakukoneita.</translation>
+<translation id="803703704549420287">Tyhjennä suodattimet</translation>
 <translation id="8037750541064988519"><ph name="DAYS"/> päivää jäljellä</translation>
 <translation id="8037801708772278989">Tarkistettu juuri äsken</translation>
-<translation id="8038975372993801438">Suodata aikavälin mukaan</translation>
 <translation id="804335162455518893">SD-korttia ei löydy</translation>
 <translation id="8051695050440594747"><ph name="MEGABYTES"/> Mt käytettävissä</translation>
 <translation id="2317945146070194624">Avaa, uusi Brave-välilehti</translation>
@@ -1806,6 +1821,7 @@ Jos haluat muuttaa tätä asetusta, <ph name="BEGIN_LINK"/>poista tilin Brave-da
 <translation id="8152331954420209374">Siirry Lensiin</translation>
 <translation id="8153206878708357851">Näppäimistöselaaminen päälle/pois</translation>
 <translation id="8154784523622173959">Personoi tämän sivun taustaa</translation>
+<translation id="8161480780962562636">Varmista, että salasanasi ovat turvassa ja selvitä, ovatko ne vaarantuneet. Saat myös ohjeita itsesi suojaamiseen verkossa</translation>
 <translation id="6779735068647643024">Salasanojen käyttö ja tallennus Brave-tilillä edellyttää, että vahvistat henkilöllisyytesi</translation>
 <translation id="8174047975335711832">Laitteen tiedot</translation>
 <translation id="8175940240143658258">{ARCHIVED_TAB_COUNT,plural, =1{(1) ei-aktiivinen kohde}other{(#) ei-aktiivista kohdetta}}</translation>
@@ -1820,7 +1836,6 @@ Jos haluat muuttaa tätä asetusta, <ph name="BEGIN_LINK"/>poista tilin Brave-da
 <translation id="8210770465353466621">Näet välilehtesi täällä</translation>
 <translation id="8212799748012101103">Avaa välilehtihaku</translation>
 <translation id="8215740705341534369">Sivupaneeli</translation>
-<translation id="8218622182176210845">Ylläpidä tiliäsi</translation>
 <translation id="8221985041778490865">Selausdataa poistetaan</translation>
 <translation id="8223642481677794647">Fiidikottien valikko</translation>
 <translation id="82296173028782770">Muokkaa hakulauseketta: <ph name="SEARCH_QUERY"/></translation>
@@ -1946,6 +1961,7 @@ Jos haluat muuttaa tätä asetusta, <ph name="BEGIN_LINK"/>poista tilin Brave-da
 <translation id="8676789164135894283">Sisäänkirjautumisen todennukset</translation>
 <translation id="867914734596684889">Näytä tai piilota kirjanmerkkipalkki</translation>
 <translation id="8683039184091909753">kuva</translation>
+<translation id="8687103160920393343">Peru <ph name="FILE_NAME"/></translation>
 <translation id="8688183792442786085"><ph name="TAB_TITLE"/>, valittu välilehti</translation>
 <translation id="8694622119922491927"><ph name="APP_NAME"/> tarvitsee pääsyn HID-laitteisiin tällä sivustolla. Voit muuttaa asetusta myöhemmin valitsemalla Asetukset &gt; Sovellukset &gt; Sovellusten erikoiskäyttö.</translation>
 <translation id="8696297579102085705">Lähetä laitteellesi</translation>
@@ -1957,6 +1973,7 @@ Jos haluat muuttaa tätä asetusta, <ph name="BEGIN_LINK"/>poista tilin Brave-da
 <translation id="8725066075913043281">Yritä uudelleen</translation>
 <translation id="6614332522102257453">Näin saat kaiken irti Bravesta</translation>
 <translation id="8728810647305130936">Avaa uusia välilehtiä</translation>
+<translation id="8730621377337864115">Valmis</translation>
 <translation id="8731268612289859741">Turvakoodi</translation>
 <translation id="8738163682604285902">Näytetäänkö lukutila?</translation>
 <translation id="8746155870861185046">Jaa kohta</translation>
@@ -1990,8 +2007,10 @@ Jos haluat muuttaa tätä asetusta, <ph name="BEGIN_LINK"/>poista tilin Brave-da
 <translation id="8863714995118816041">Luvat sallittu uudelleen: <ph name="SITE_NAME"/></translation>
 <translation id="8864055848767439877"><ph name="TAB_NAME"/> jaetaan, vastaanottaja: <ph name="APP_NAME"/></translation>
 <translation id="7261356974224431851">Tilisi Brave-data</translation>
+<translation id="8866771569205959287">Ensisijaiset kielet, käännökset</translation>
 <translation id="886968456388055613">Suodata selaajan mukaan</translation>
 <translation id="8872506776304248286">Avaa sovelluksessa</translation>
+<translation id="8876112961028111440">Kirjaudu sisään, niin voit käyttää esimerkiksi kirjanmerkkejä, salasanoja ja automaattisen täytön tietoja kaikilla laitteilla.</translation>
 <translation id="8880275451109933094">Kahden sivun näkymä</translation>
 <translation id="8892234476517513962">Olet jo kirjautunut sisään</translation>
 <translation id="1984646864943401749">Lähettää Bravelle joidenkin vierailemiesi sivujen URL-osoitteita, rajallisia järjestelmätietoja ja osia sivujen sisällöstä auttaakseen löytämään uusia uhkia ja suojaamaan kaikkia verkon käyttäjiä.</translation>
@@ -2057,6 +2076,7 @@ Jos haluat muuttaa tätä asetusta, <ph name="BEGIN_LINK"/>poista tilin Brave-da
 <translation id="9106148373857059373">Kirjanmerkin tallennusvaiheet suljettu</translation>
 <translation id="9108808586816295166">Suojattu DNS ei välttämättä ole koko ajan käytettävissä</translation>
 <translation id="9112483451228487295">Poista selausdataa nopeasti</translation>
+<translation id="9114157328827328761">Teema, etusivu, yläpalkin pikanäppäin</translation>
 <translation id="9124978074365039456">Tee ostoksia, käännä ja tunnista näkemiäsi asioita kameran ja kuvagallerian avulla</translation>
 <translation id="9130135798965366513">Jos jatkat, <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> jakaa <ph name="FIELDS_STRING"/> tälle sivustolle. Tutustu sivuston <ph name="BEGIN_LINK1"/>tietosuojakäytäntöön<ph name="END_LINK1"/> ja <ph name="BEGIN_LINK2"/>käyttöehtoihin<ph name="END_LINK2"/>.</translation>
 <translation id="9133397713400217035">Tutki offline-tilassa</translation>
@@ -2066,7 +2086,6 @@ Jos haluat muuttaa tätä asetusta, <ph name="BEGIN_LINK"/>poista tilin Brave-da
 <translation id="9153056436992761257">Valitse haluamasi sijainti</translation>
 <translation id="9157212632995922070">Valitse tili jatkaaksesi (<ph name="SITE_ETLD_PLUS_ONE"/>)</translation>
 <translation id="9158770349521403363">Jaa vain sisältö</translation>
-<translation id="9161172953291434881">Luotatko datasi tämän sivuston käsiteltäväksi?</translation>
 <translation id="916607977885256133">Kuva kuvassa</translation>
 <translation id="9168847423516963845">Siirrä osoitepalkki alareunaan</translation>
 <translation id="9169507124922466868">Navigointihistoria on puoliksi auki</translation>

@@ -183,6 +183,11 @@
 <translation id="3559735673608367395">Kad lietotne tiek aizvērta</translation>
 <translation id="9140049656798805345">Iznīcināt vietnes datus tūlīt</translation>
 <translation id="1680858055899097121">Nesaglabāt cilnes pārlūkošanas sesiju starplaikos</translation>
+<translation id="3640032588085310280">Pārlūka bloķēšana</translation>
+<translation id="6801669043381499140">Inkognito cilnes ir bloķētas</translation>
+<translation id="3923670775625289769">Atbloķēt inkognito cilnes</translation>
+<translation id="1898641817963032998">Atvērt parastās cilnes</translation>
+<translation id="7948624720465979899">Bloķējiet inkognito cilnes vai visu Brave lietotni ar savas ierīces ekrāna bloķēšanu</translation>
 <translation id="7142548388914389999">Atļaut privātuma nodrošināšanas produktu analīzi (P3A)</translation>
 <translation id="5254037869598726291">Anonimizēta P3A informācija palīdz Brave noteikt vispārējo lietošanas apmēru un ļauj uzlabot populāras funkcijas.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -238,6 +243,13 @@
 <translation id="6277590914988156928">Pielāgojiet pārlūku pēc saviem ieskatiem: motīvu, adreses joslas novietojumu, saīsnes un citas iespējas.</translation>
 <translation id="7180865173735832675">Pielāgot</translation>
 <translation id="4485415417734000333">Izmantot noklusējumus</translation>
+<translation id="142389341645668510">Pielāgot Brave</translation>
+<translation id="157768355422369573">Tālāk: rīkjoslas saīsne</translation>
+<translation id="3267408532523306551">Tālāk: izvēlnes pielāgošana</translation>
+<translation id="7192842096576108479">Tālāk: motīvs</translation>
+<translation id="2453860139492968684">Pabeigt</translation>
+<translation id="4869146460927742717">Adreses joslas novietojums</translation>
+<translation id="8595331512840078460">Rādīt apakšējo rīkjoslu</translation>
 <translation id="7818938154803162778">Protams, es palīdzēšu</translation>
 <translation id="5298784657468199167">Sūtīt avārijas ziņojumus</translation>
 <translation id="6188781052835527980">Sūtiet diagnostikas ziņojumus, ja programma avarē vai sastingst.</translation>
@@ -387,8 +399,8 @@ Vai tiešām vēlaties to darīt?</translation>
 <translation id="3974348661685061050">Izmēģiniet 7 dienas bez maksas</translation>
 <translation id="5789441016350810005">Nosūtītās Brave reklāmas, kamēr pārlūkprogramma darbojas fonā</translation>
 <translation id="7781069478569868053">Jaunas cilnes lapa</translation>
-<translation id="5927196110206824867">Sponsorētie fona attēli veicina Brave apņemšanos izveidot neatkarīgu, uz lietotāju orientētu tīmekli. Atšķirībā no lielajiem tehnoloģiju uzņēmumiem mēs reklāmas snieguma datus mērām anonimizēti, lai saglabātu jūsu konfidencialitāti.</translation>
-<translation id="6165508094623778733">Uzzinināt vairāk</translation>
+<translation id="1368293912421988271">Sponsorēts</translation>
+<translation id="4087245663782762873">Palīdziet atbalstīt Brave misiju veidot neatkarīgu, lietotājiem prioritāru tīmekli, izmantojot sponsorētās reklāmas. Mēs reklāmu veiktspēju mērām privāti, neidentificējot jūs. <ph name="BEGIN_LINK"/>Uzzināt vairāk/atteikšanās iespējas<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">Fona attēli</translation>
 <translation id="8522669544471808198">Rādīt fona attēlus</translation>
 <translation id="6258554626602400736">Rādīt reklāmas Jaunas cilnes lapā</translation>
@@ -486,7 +498,6 @@ Vai tiešām vēlaties to darīt?</translation>
 <translation id="8903462729414407077">Saņemiet iknedēļas jaunumus</translation>
 <translation id="7450323860390658083">Uzziniet, kuras no jūsu apmeklētajām vietnēm visvairāk apdraud privātumu.\n\nVienīgi jūs redzat privātuma statistiku. Personīgie dati un pārlūkošanas vēsture nekad nepametīs Brave pārlūku tavā ierīcē.</translation>
 <translation id="6170159749517116894">Ieslēgt privātuma ziņojumus</translation>
-<translation id="1669047024429367828">Redzamība</translation>
 <translation id="5966707198760109579">Nedēļa</translation>
 <translation id="8987927404178983737">Mēnesis</translation>
 <translation id="4302754476737420523">3 mēneši</translation>
@@ -523,9 +534,16 @@ Vai tiešām vēlaties to darīt?</translation>
 <translation id="8710601165725654801">Dinamiskas krāsas</translation>
 <translation id="7865194971711852999">Lietotnes motīvs atbilst fona attēla krāsām</translation>
 <translation id="1383876407941801731">Meklēt</translation>
+<translation id="6165508094623778733">Uzziniet vairāk</translation>
 <translation id="13296465911709339">Jūsu teksts ir iekopēts starpliktuvē.</translation>
 <translation id="2735834606413553397">Publiskā adrese ir iekopēta starpliktuvē.</translation>
 <translation id="2977461003134694205">Konfidencialitātes statistika</translation>
+<translation id="5596627076506792578">Vairāk opciju</translation>
+<translation id="3679710115586761518">Privātuma ziņojums</translation>
+<translation id="1339885674700561397">Palaist Brave kopsavilkumu</translation>
+<translation id="8967142489858814610">Paslēpt privātuma statistiku</translation>
+<translation id="2600529277811550000">Jūsu Vairogu kopsavilkums ir gatavs</translation>
+<translation id="8429031532928230614">Brave ir bijis aizņemts, bloķējot nevēlamo jūsu vietā! <ph name="BEGIN_LINK"/>Skatīt kopsavilkumu<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">Privātuma politika</translation>
 <translation id="5705882733397021510">Doties atpakaļ</translation>
 <translation id="8450375131309292971">Velciet, lai atsvaidzinātu</translation>
@@ -800,9 +818,6 @@ Ja šo pieprasījumu nepieņemsiet, savienojums ar VPN netiks atkārtoti izveido
 <translation id="4945690646623486292">Atlasīt tīklu</translation>
 <translation id="8006088103295786154">Piekļūt Brave makam</translation>
 <translation id="5308380583665731573">Pievienošana</translation>
-<translation id="8030169304546394654">Atvienots</translation>
-<translation id="3423275441470187644">Uzticība</translation>
-<translation id="2391762656119864333">Atsaukt</translation>
 <translation id="3432029672560911238">Lietotāja konts</translation>
 <translation id="5753378322046059140">Pārslēgt kontu</translation>
 <translation id="3897092660631435901">Izvēlne</translation>
@@ -926,6 +941,7 @@ Ja šo pieprasījumu nepieņemsiet, savienojums ar VPN netiks atkārtoti izveido
 <translation id="616021855350068202">Inicializēt kaltuvi</translation>
 <translation id="4377316227435786423">Inicializēt kontu</translation>
 <translation id="7474306790151660826">Inicializēt vairākus parakstītājus</translation>
+<translation id="2391762656119864333">Atsaukt</translation>
 <translation id="363258595406850968">Iestatīt iestādi</translation>
 <translation id="2091563464450586155">Monētu kaltuve kam:</translation>
 <translation id="1252941298291625577">Iznīcināt</translation>
@@ -958,7 +974,7 @@ Ja šo pieprasījumu nepieņemsiet, savienojums ar VPN netiks atkārtoti izveido
 <translation id="7751715172931488388">Pievienot logrīku</translation>
 <translation id="7285167584112910782">Brave ātrā meklēšana</translation>
 <translation id="2326703104633309781">Izmanto Brave tulkotāju</translation>
-<translation id="5802752138057422257">Pamanīti ne-ASCII simboli!</translation>
+<translation id="6980520267116175375">Pamanīti negaidīti simboli</translation>
 <translation id="442709594176931966">Aplūkot ziņojuma oriģinālu</translation>
 <translation id="2239252396088484499">Aplūkot ziņojumu ASCII kodā</translation>
 <translation id="4530494379350999373">Avots</translation>
@@ -1127,11 +1143,18 @@ Ja šo pieprasījumu nepieņemsiet, savienojums ar VPN netiks atkārtoti izveido
 <translation id="1336494649091412226">Vai tiešām vēlaties aizvērt Brave?</translation>
 <translation id="6061635824229591714">Iznīcināt vietnes datus?</translation>
 <translation id="1265051174491933207">Iznīcināšana izdzēsīs vietnes datus un aizvērs visas '<ph name="SITE_NAME"/>' cilnes. Šo darbību nevar atsaukt.</translation>
+<translation id="6723018374385654082">Paplašinājumi nav pieejami iekšējās lapās</translation>
+<translation id="7139930474949607640">Instalētie paplašinājumi</translation>
+<translation id="5734827796031203983">Paplašinājumu iestatījumi</translation>
+<translation id="4477067049793511066">Paplašinājuma iestatījumi</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> nevar darboties šajā lapā</translation>
+<translation id="2695943520968279338">Atklāt paplašinājumus</translation>
+<translation id="5600670687554041027">Paplašinājumu atbalsts joprojām ir eksperimentāls. Daži paplašinājumi nav veidoti mobilajām ierīcēm, tāpēc tie var nedarboties, kā paredzēts.</translation>
+<translation id="8429928917752180743">Vairāk opciju paplašinājumam <ph name="EXTENSION_NAME"/></translation>
+<translation id="4350065043422286972">Piesprausts</translation>
 <translation id="4426990318287827331">Iznīcināt datus</translation>
 <translation id="7942415993090181327">Tērzēšanas vēsture</translation>
 <translation id="6859935199732075666">Rādīt drošās pārlūkošanas kļūdas</translation>
-<translation id="2735247450315842119">Atļaut ekrānuzņēmumu veikšanu inkognito cilnēs</translation>
-<translation id="8420414929552321089">Šī funkcija nodrošina, ka privātās cilnes ir redzamas pat tad, ja ir atvērtas vairākas citas lietotnes.</translation>
 <translation id="7956713633345437162">Mobilo ierīču grāmatzīmes</translation>
 <translation id="7984508421152399880">Pirkt tūlīt</translation>
 <translation id="6261139507111008244">Atbalstiet mūsu misiju &amp; atvērtā koda darbu</translation>

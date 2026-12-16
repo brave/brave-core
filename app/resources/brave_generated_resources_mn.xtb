@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Дараа нь <ph name="SETTINGS_EXTENIONS_LINK"/>-т өөрчилж болно.</translation>
 <translation id="6229752134959014186">Widevine-ийн талаар дэлгэрэнгүй</translation>
-<translation id="3318169548229684688">Энэ төхөөрөмж дээр яриаг боловсруулахын тулд яриа танилтын загварыг (<ph name="DOWNLOAD_SIZE"/>) татаж авах</translation>
+<translation id="1492721339708236137">энэ төхөөрөмж дээр яриаг боловсруулахын тулд яриа танилтын загвар (ойролцоогоор 700 МБ) татаж авах</translation>
+<translation id="3438207944895781728">энэ төхөөрөмж дээр яриаг боловсруулахын тулд англи хэлний яриа танилтын загварыг англи болон бусад хэлний загвараар (ойролцоогоор 700 МБ) солих</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> таныг</translation>
 <translation id="3218385319396786393">Энэ хуудсан дээр autoplay хориглогдсон</translation>
 <translation id="4988333904713528597"><ph name="HOST"/> дээр үргэлж autoplay-г зөвшөөрөх</translation>
@@ -163,11 +164,12 @@
 <translation id="7404610376221341525">Brave хайлтын систем</translation>
 <translation id="8184318863960255706">Нэмэлт мэдээлэл</translation>
 <translation id="780301667611848630">Үгүй баярлалаа</translation>
-<translation id="1162706247109707219">OK дарснаар, арай хуучин Windows хувилбар дээр чухал аюулгүй байдлын засварууд авахгүй гэдгийг хүлээн зөвшөөрнө. Энэ анхааруулга дахин харагдахгүй.</translation>
+<translation id="8676825130735205504">OK товчийг дарснаар та Windows 10 хувилбар 1809 эсвэл түүнээс хойших хувилбар руу шинэчлэх хүртэл таны Brave-д аюулгүй байдлын чухал засваруудыг хүлээн авахГҮЙ болохыг хүлээн зөвшөөрч байна. Энэхүү анхааруулга дахин харагдахГҮЙ.</translation>
 <translation id="2971591422768125177">OK товчийг дарснаар та macOS 13 эсвэл түүнээс хойших хувилбар руу шинэчлэх хүртэл таны Brave-д аюулгүй байдлын чухал засваруудыг хүлээн авахГҮЙ болохыг хүлээн зөвшөөрч байна. Энэхүү анхааруулга дахин харагдахГҮЙ.</translation>
 <translation id="6020553119523541665">Энэ таб нь өөр цонхонд идэвхтэй байна</translation>
 <translation id="4987392683074136770">Энэ табыг дарснаар агуулгыг энэ цонхонд шилжүүлнэ гэж тайлбарлана</translation>
 <translation id="8355523213948477234">Хуваасан харах цэс товч</translation>
+<translation id="5676222075684431564">Холбоосын урьдчилсан харалт (Peek)</translation>
 <translation id="6040143037577758943">Хаах</translation>
 <translation id="6665472986740899785">Brave Notification Ad</translation>
 <translation id="5253166205743627564">Томоохон технологийн компаниудтай адилгүйгээр, бид таны нууцлалыг хадгалах үүднээс зар сурталчилгааны гүйцэтгэлийг нэргүй хэмждэг тул Brave-н хайлтыг дэмжиж хувийн зар сурталчилгааг дарсанд баярлалаа.</translation>
@@ -179,9 +181,17 @@
 <translation id="4375473250631001683">Хажуугийн самбарын дүрсийг нуух</translation>
 <translation id="2613033293035359003">Хажуугийн самбарыг нуух</translation>
 <translation id="4233010476457917696">Хажуугийн самбарыг харуулах</translation>
+<translation id="2366861772984716643">Мобайл хувилбарыг харуулах</translation>
+<translation id="2605900499867742421">Компьютерийн хувилбарыг харуулах</translation>
+<translation id="5096629228858841636">Самбарт нээх</translation>
+<translation id="6323406350879995440">Таб дээр нээх</translation>
 <translation id="7829322605042304637">Хажуугийн самбарын дүрсийг нуух</translation>
 <translation id="7349915168363514678">Хажуугийн самбарыг нуух</translation>
 <translation id="5404213409401164238">Хажуугийн самбар харуулах</translation>
+<translation id="6132192266829502401">Мобайл хувилбарыг харуулах</translation>
+<translation id="5216791116109025054">Компьютерийн хувилбарыг харуулах</translation>
+<translation id="7795485631246221742">Самбарт нээх</translation>
+<translation id="7431031462514584914">Таб дээр нээх</translation>
 <translation id="9149866541089851383">Засварлах...</translation>
 <translation id="1181037720776840403">Устгах</translation>
 <translation id="7513769021866698486">Зүйл засах</translation>
@@ -224,8 +234,14 @@
 <translation id="208311458690012764">Архивласан хувилбар байхгүй байна</translation>
 <translation id="4515057635283480525">Internet Archive нь олон вэб хуудасны өмнөх хувилбаруудыг хадгалдаг. Та энэ хуудсыг архиваас хайхыг хүсэж байна уу?</translation>
 <translation id="8252977752585110703">Уучлаарай, бид Internet Archive-ыг шалгасан бөгөөд энэ хуудасны архивласан хувилбар байхгүй байна.</translation>
+<translation id="8760033542299950706">Internet Archive-д энэ хуудасны архивласан хувилбар байна.</translation>
+<translation id="9058191570984399120">Архивласан хувилбар руу очих</translation>
 <translation id="8748778103033196270">Архиваас хайх</translation>
 <translation id="7369915833843501413">Архиваас хайж байна</translation>
+<translation id="7624590129416334752">Энэ хуудас олдсонгүй, гэхдээ архивласан хувилбар нь байна</translation>
+<translation id="8866449065844831005">Таныг <ph name="DATE"/> (<ph name="TIME_AGO"/>)-ийн архивласан хувилбар руу аваачиж байна.</translation>
+<translation id="5752586510244325098">Таныг архивласан хувилбар руу аваачиж байна.</translation>
+<translation id="5705005007579711853"><ph name="SECONDS"/> секундын дараа шилжүүлнэ…</translation>
 <translation id="191143826155037518">Brave танд <ph name="BEGIN_LINK_MPL"/>Mozilla Public License 2.0<ph name="END_LINK_MPL"/> (MPL) лицензээр болон бусад олон төрлийн <ph name="BEGIN_LINK_OSS"/>нээлттэй эхийн программ хангамжийн<ph name="END_LINK_OSS"/> лицензүүдийн дагуу ашиглах боломжтой. Эндээс <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>татаж авч хэрхэн өөрөө байгуулах талаар мэдээг<ph name="END_LINK_BUILD_INSTRUCTIONS"/> уншиж болно <ph name="BEGIN_LINK_SOURCE_CODE"/>эх кодын <ph name="END_LINK_SOURCE_CODE"/>.</translation>
 <translation id="4474155171896946103">Бүх табуудыг хадгалах...</translation>
 <translation id="3987546108749866209">Босоо табуудыг ашиглах</translation>
@@ -299,6 +315,8 @@
 <translation id="480565261566115689">Табуудыг багасгах</translation>
 <translation id="7194343495483122559">Табуудыг дэлгэх</translation>
 <translation id="1199054713803577378">Табуудыг багасгах</translation>
+<translation id="620063008506210600">Табын модыг дэлгэх</translation>
+<translation id="4208654390747064450">Табын модыг хураах</translation>
 <translation id="1337946268962884806">Өөрчлөн захиалга</translation>
 <translation id="8373664339577369248">өөрчлөн захиалга</translation>
 <translation id="8120600068258956006">Playlist-д нэмэх</translation>
@@ -378,6 +396,7 @@
 <translation id="7103144720752576727">Нээгдсэн үед энэ нь бүх хувийн бус табуудын гарчиг болон origin-ийг Leo-д автоматаар илгээж ангилах болно. Хэрэв та хуудасны агуулга илгээхийг мөн асаавал, таб бүрийн текстийн богино хэсгүүдийг мөн илгээнэ.</translation>
 <translation id="3435896845095436175">Идэвхжүүлэх</translation>
 <translation id="9031526219709160683">Brave төхөөрөмж дээрх энэ сайтын нууцлалын тохиргоог оновчтой болгоход туслах боломжтой. Та Brave-ын санал хүсэлтүүдийг үзэх сонирхолтой юу?</translation>
+<translation id="8460673600067363558">Brave нь дээд хамгаалалтын тулд нийцтэй сайтууд дээрх нууцлалын тохиргоог автоматаар тохируулж чадна.</translation>
 <translation id="5739953050957336013">Санал хүсэлтүүдийг үзэх</translation>
 <translation id="515462386448976244">Нууцлалын тохиргооны санал болголтын хэрэгсэл</translation>
 <translation id="6911328085206170823">Энэ сайтад бүү үзүүл</translation>
@@ -387,6 +406,8 @@
 <translation id="6501807887341963552">Загвар болон өнгө</translation>
 <translation id="6724227215236550330">Сохраненные нууц үгс энд харагдана. Энэ төхөөрөмж дээр <ph name="BRAND"/> нууц үг импортлохын тулд, <ph name="BEGIN_LINK"/> CSV файл сонгоно уу<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">Энэ төхөөрөмж дээр <ph name="BRAND"/> нууц үг импортлохын тулд CSV файл сонгоно уу</translation>
+<translation id="6818157257618475668">Brave ашиглан нууц үгийг автоматаар бөглөх</translation>
+<translation id="7501197127389963009">Brave нууц үг бөглөх болон хадгалахыг зогсоохын тулд үүнийг унтраана уу (жишээлбэл, гуравдагч талын нууц үгийн менежер ашиглаж байгаа үед).</translation>
 <translation id="8570228839666486945">Төхөөрөмжид суурилсан AI</translation>
 <translation id="7447041379556102185">Төхөөрөмж дээрх ярианы таних</translation>
 <translation id="3456536577668402695">Таны хайлт болон хуудасны агуулгыг энэ төхөөрөмж дээр боловсруулна. Brave-д юу ч илгээгдэхгүй, мөн хүний шалгагч нар үзэхгүй.</translation>
@@ -396,6 +417,7 @@
 <translation id="4250680216510889253">Үгүй</translation>
 <translation id="2356070529366658676">Асуух</translation>
 <translation id="4472575034687746823">Эхлүүлэх</translation>
+<translation id="142389341645668510">Brave-г тохируулах</translation>
 <translation id="8081858229109418493">Профайлын нэр болон дүрс</translation>
 <translation id="6786747875388722282">Өргөтгөлүүд</translation>
 <translation id="984275831282074731">Төлбөр төлөх аргууд</translation>
@@ -408,6 +430,8 @@
 <translation id="1336940801687497203">Windows шиг</translation>
 <translation id="8721331068159819483">macOS шиг</translation>
 <translation id="4171684937791228083">Бүтэн дэлгэц дээр баарыг үргэлж харуулах</translation>
+<translation id="3623948252408240879">Шөнийн горим</translation>
+<translation id="391604213407228713">Хөтөч дээр харанхуй горим ашиглаж байх үед вэб контентийг харанхуй горимд албадах</translation>
 <translation id="5840822070878669614">Вэб Дэлгүүр Нээх</translation>
 <translation id="1692470335103807198">Илүү олон сэдэв олох</translation>
 <translation id="2906510232093002459">Brave үндсэн зургууд</translation>
@@ -468,7 +492,8 @@
 <translation id="4209092469652827314">Том</translation>
 <translation id="2658845370685508484">Бүтэн өргөн</translation>
 <translation id="1215972473274650670">Гүйлгэх чадвартай таб судал ашигла</translation>
-<translation id="5219886318310413094">Бүх цонхонд хадагдсан табыг харуулах</translation>
+<translation id="5405586650297060187">Хуваалцсан зүүсэн табууд</translation>
+<translation id="3728057095856923016">Зүүсэн табууд нь нэг профайл доторх бүх цонхонд хуваалцагдана</translation>
 <translation id="2396127686705429331">Хадгалсан хуудасны товчийг харуулах</translation>
 <translation id="443318149139185498">Үндсэн цэсийн товчлуурт контурын логог ашигла</translation>
 <translation id="2814998458708016836">Өргөн цар хүрээтэй хаягийн бараар ашиглах</translation>
@@ -604,7 +629,7 @@
 <translation id="863171915776379000">Facebook нэвтрэлт болон оруулсан постуудыг зөвшөөрөх</translation>
 <translation id="7791141927430186653">X (өмнө нь Twitter) хувилбаруудыг оруулахыг зөвшөөрнө үү</translation>
 <translation id="958971637207126733">LinkedIn оруулсан постуудыг зөвшөөрөх</translation>
-<translation id="1244912498725894944">Зарим күүкийн тохиргоонуудыг Brave Бамбай хамгаалалт удирддаг. Та эдгээрийг &lt;a href="/content/braveShields"&gt;энд&lt;/a&gt; үзэх боломжтой.</translation>
+<translation id="4429850881451192838">Зарим күүкийн тохиргоонуудыг Brave Бамбай хамгаалалт удирддаг. Та эдгээрийг &lt;a href="chrome://settings/content/braveShields"&gt;энд&lt;/a&gt; үзэх боломжтой.</translation>
 <translation id="5352519841984162795">Энэхүү тохиргоог Brave Бамбай хамгаалалт удирддаг.</translation>
 <translation id="352287031024189516">Энэхүү тохиргоог Google Нэвтрэх удирддаг.</translation>
 <translation id="8792121506918889955">WebRTC IP зохицуулах бодлого</translation>
@@ -616,7 +641,9 @@
 <translation id="2224032129673914306">Утга санааны түүхийн хайлт</translation>
 <translation id="6045998903985162478">Зочилсон хуудсуудаа индексжүүлснээр түүх, нээлттэй табууд болон Leo-гоос амархан олох боломжтой.</translation>
 <translation id="3962946446120925966">Төхөөрөмж дээрх ярианы таних</translation>
-<translation id="6408242130028978631">Сайтууд энэ төхөөрөмж дээр яриаг боловсруулах боломжтой болохын тулд ярианы таних загварыг (<ph name="DOWNLOAD_SIZE"/>) татаж авна уу. Загварыг устгахын тулд үүнийг унтраана уу.</translation>
+<translation id="1496673868427056940">Сайтууд энэ төхөөрөмж дээр яриаг боловсруулах боломжтой болохын тулд яриа танилтын загвар (ойролцоогоор 700 МБ) татаж авна уу. Загварыг устгахын тулд "Унтраах"-ыг сонгоно уу.</translation>
+<translation id="8666678546361132282">Англи</translation>
+<translation id="8740605753151105820">Англи болон бусад хэл</translation>
 <translation id="5813105074916486721">Локал түүх хадгалах хугацаа</translation>
 <translation id="5671611745062206644">Brave таны browsing history-г локал байдлаар хэр удаан хадгалах</translation>
 <translation id="7184510058087008090">1 өдөр</translation>
@@ -668,6 +695,7 @@
 <translation id="814018970995616154">Brave-д хадгалагдсан аюулгүй бус сайтын жагсаалттай URL-үүдийг шалгана.</translation>
 <translation id="1144810021918451336">Таныг аюултай сайт, татсан файл, өргөтгөлүүдээс хамгаалахгүй.</translation>
 <translation id="4905744245455598930">Аюултай сайтууд, татаж авалтууд болон өргөтгөлүүдээс хамгаална.</translation>
+<translation id="2662389865993375281">Мөн Socket-ийн хортой программ гэж тэмдэглэсэн өргөтгөлүүдийг блоклоно.</translation>
 <translation id="5570470519803062774">Сайт болон Бамбай хамгаалалтын тохиргоо</translation>
 <translation id="410351446219883937">Автомат тоглолт</translation>
 <translation id="3512883292907992390">Сайтууд автоматаар видео нэвтрүүлэхийг зөвшөөрөх</translation>

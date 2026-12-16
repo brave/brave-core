@@ -185,6 +185,11 @@
 <translation id="3559735673608367395">Кога апликацијата излегува</translation>
 <translation id="9140049656798805345">Уништи ги податоците од веб-локацијата сега</translation>
 <translation id="1680858055899097121">Не задржува картички помеѓу сесии за прелистување</translation>
+<translation id="3640032588085310280">Заклучување на прелистувачот</translation>
+<translation id="6801669043381499140">Приватните јазичиња се заклучени</translation>
+<translation id="3923670775625289769">Отклучи приватни јазичиња</translation>
+<translation id="1898641817963032998">Отвори нормални јазичиња</translation>
+<translation id="7948624720465979899">Заклучете ги приватните јазичиња или целата апликација Brave со заклучувањето на екранот на вашиот уред</translation>
 <translation id="7142548388914389999">Дозволи анализи на производи што ја зачувуваат приватноста (P3A)</translation>
 <translation id="5254037869598726291">Анонимизираните информации за P3A му помагаат на Brave да процени општата употреба и да осигура дека ги подобруваме популарните карактеристики.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -240,6 +245,13 @@
 <translation id="6277590914988156928">Прилагодете го прелистувачот според вашите желби: тема, положба на адресната лента, кратенки и многу повеќе.</translation>
 <translation id="7180865173735832675">Приспособи</translation>
 <translation id="4485415417734000333">Користи стандардни поставки</translation>
+<translation id="142389341645668510">Прилагоди Brave</translation>
+<translation id="157768355422369573">Следно: Кратенка на алатникот</translation>
+<translation id="3267408532523306551">Следно: Прилагоди мени</translation>
+<translation id="7192842096576108479">Следно: Тема</translation>
+<translation id="2453860139492968684">Заврши</translation>
+<translation id="4869146460927742717">Позиција на лентата за адреса</translation>
+<translation id="8595331512840078460">Покажи долен алатник</translation>
 <translation id="7818938154803162778">Да, ќе помогнам</translation>
 <translation id="5298784657468199167">Испрати извештаи за пад</translation>
 <translation id="6188781052835527980">Испраќај анонимни дијагностички извештаи при пад или закочување.</translation>
@@ -392,8 +404,8 @@
 <translation id="3974348661685061050">Пробајте бесплатно 7 дена</translation>
 <translation id="5789441016350810005">Brave реклами испратени кога пребарувачот е во позадина</translation>
 <translation id="7781069478569868053">Страница на нова картичка</translation>
-<translation id="5927196110206824867">Спонзорираните слики за заднина ја поддржуваат мисијата на Brave да изгради независен интернет каде корисниците се на прво место. За разлика од големите технолошки компании, ние го мериме учинокот на рекламите анонимно за да ја зачуваме вашата приватност.</translation>
-<translation id="6165508094623778733">Дознајте повеќе</translation>
+<translation id="1368293912421988271">Спонзорирано</translation>
+<translation id="4087245663782762873">Помогнете да ја поддржите мисијата на Brave да изгради независен, кориснички ориентиран веб со спонзорирани реклами. Ја мериме успешноста на рекламите приватно, без да ве идентификуваме. <ph name="BEGIN_LINK"/>Дознајте повеќе/Опции за откажување<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">Слики за заднина</translation>
 <translation id="8522669544471808198">Прикажи слики за заднина</translation>
 <translation id="6258554626602400736">Прикажувај реклами на нова картичка</translation>
@@ -488,7 +500,6 @@
 <translation id="8903462729414407077">Добивајте седмични извештаи</translation>
 <translation id="7450323860390658083">Бидете информирани за тоа кои веб-страници што ги посетувате се најинвазивни во однос на приватноста.\n\nСамо вие може да ги видите овие статистики за приватност. Личните податоци и историјата на прегледување не се испраќаат надвор од прегледувачот Brave на вашиот уред.</translation>
 <translation id="6170159749517116894">Вклучи извештаи за приватност</translation>
-<translation id="1669047024429367828">Видливост</translation>
 <translation id="5966707198760109579">Недела</translation>
 <translation id="8987927404178983737">Месец</translation>
 <translation id="4302754476737420523">3 месеци</translation>
@@ -524,9 +535,16 @@
 <translation id="8710601165725654801">Динамични бои</translation>
 <translation id="7865194971711852999">Темата на апликацијата се совпаѓа со боите на позадината</translation>
 <translation id="1383876407941801731">Пребарај</translation>
+<translation id="6165508094623778733">Дознајте повеќе</translation>
 <translation id="13296465911709339">Вашиот текст е копиран во табелата со исечоци.</translation>
 <translation id="2735834606413553397">Јавната адреса е копирана во табелата со исечоци.</translation>
 <translation id="2977461003134694205">Статистика за приватност</translation>
+<translation id="5596627076506792578">Повеќе опции</translation>
+<translation id="3679710115586761518">Извештај за приватност</translation>
+<translation id="1339885674700561397">Отвори го прегледот на Brave</translation>
+<translation id="8967142489858814610">Сокриј статистика за приватност</translation>
+<translation id="2600529277811550000">Вашиот преглед на Штитовите е подготвен</translation>
+<translation id="8429031532928230614">Brave напорно работеше да ги блокира лошите работи за вас! <ph name="BEGIN_LINK"/>Погледнете го прегледот<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">Политика за приватност</translation>
 <translation id="5705882733397021510">Врати се назад</translation>
 <translation id="8450375131309292971">Повлечете за освежување</translation>
@@ -807,9 +825,6 @@
 <translation id="4945690646623486292">Избери мрежа</translation>
 <translation id="8006088103295786154">Пристап до Паричник Brave</translation>
 <translation id="5308380583665731573">Поврзи</translation>
-<translation id="8030169304546394654">Исклучено</translation>
-<translation id="3423275441470187644">Доверба</translation>
-<translation id="2391762656119864333">Отповикај</translation>
 <translation id="3432029672560911238">Корисничка сметка</translation>
 <translation id="5753378322046059140">Смени сметка</translation>
 <translation id="3897092660631435901">Мени</translation>
@@ -937,6 +952,7 @@
 <translation id="616021855350068202">Иницијализирај mint</translation>
 <translation id="4377316227435786423">Иницијализирај сметка</translation>
 <translation id="7474306790151660826">Иницијализирај мултисиг</translation>
+<translation id="2391762656119864333">Отповикај</translation>
 <translation id="363258595406850968">Постави авторитет</translation>
 <translation id="2091563464450586155">Mint to</translation>
 <translation id="1252941298291625577">Гори</translation>
@@ -969,7 +985,7 @@
 <translation id="7751715172931488388">Додај виџет</translation>
 <translation id="7285167584112910782">Brave брзо дејствување пребарување</translation>
 <translation id="2326703104633309781">Користи Brave превод</translation>
-<translation id="5802752138057422257">Откриени се НЕ-ASCII карактери!</translation>
+<translation id="6980520267116175375">Откриени се неочекувани карактери</translation>
 <translation id="442709594176931966">Прегледај оригинална порака</translation>
 <translation id="2239252396088484499">Прегледај порака во ASCII кодирање</translation>
 <translation id="4530494379350999373">Потекло</translation>
@@ -1138,11 +1154,18 @@
 <translation id="1336494649091412226">Дали сте сигурни дека сакате да го напуштите Brave?</translation>
 <translation id="6061635824229591714">Да се уништат податоците од веб-локацијата?</translation>
 <translation id="1265051174491933207">Уништувањето ќе ги избрише податоците од веб-локацијата и ќе ги затвори сите јазичиња од „<ph name="SITE_NAME"/>“. Ова не може да се врати.</translation>
+<translation id="6723018374385654082">Проширувањата не се достапни на внатрешни страници</translation>
+<translation id="7139930474949607640">Инсталирани проширувања</translation>
+<translation id="5734827796031203983">Поставки за проширувања</translation>
+<translation id="4477067049793511066">Поставки за проширувањето</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> не може да работи на оваа страница</translation>
+<translation id="2695943520968279338">Откриј проширувања</translation>
+<translation id="5600670687554041027">Поддршката за проширувања сè уште е експериментална. Некои проширувања не се направени за мобилни уреди, па може да не работат како што се очекува.</translation>
+<translation id="8429928917752180743">Повеќе опции за <ph name="EXTENSION_NAME"/></translation>
+<translation id="4350065043422286972">Прикачено</translation>
 <translation id="4426990318287827331">Уништи податоци</translation>
 <translation id="7942415993090181327">Историја на разговори</translation>
 <translation id="6859935199732075666">Покажи грешки на Безбедно Пребарување</translation>
-<translation id="2735247450315842119">Дозволи слики од екранот во приватни картички</translation>
-<translation id="8420414929552321089">Ако е дозволено, приватните картички ќе бидат видливи и кога се отворени повеќе апликации.</translation>
 <translation id="7956713633345437162">Обележувачи за мобилни уреди</translation>
 <translation id="7984508421152399880">Купи сега</translation>
 <translation id="6261139507111008244">Поддржете ја нашата мисија и open-source работата</translation>

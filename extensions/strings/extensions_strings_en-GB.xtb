@@ -6,6 +6,7 @@
 
 <ph name="EXTENSION_NAME"/></translation>
 <translation id="1076698951459398590">Enable Theme</translation>
+<translation id="1085064499066015002">Always on all sites</translation>
 <translation id="1135328998467923690">Package is invalid: '<ph name="ERROR_CODE"/>'.</translation>
 <translation id="1140871961407805696">Environment-facing</translation>
 <translation id="7813580490378477695"><ph name="PARTNER_NAME"/> has added an extension that may change the way that Brave works.
@@ -33,6 +34,7 @@
 <translation id="2150661552845026580">Add '<ph name="EXTENSION_NAME"/>'?</translation>
 <translation id="2159915644201199628">Could not decode image: '<ph name="IMAGE_NAME"/>'</translation>
 <translation id="2193567467390483943">Your parent didn't approve this extension</translation>
+<translation id="2207866393056347613">Grants permanent access to your data on all sites</translation>
 <translation id="23030561267973084">"<ph name="EXTENSION_NAME"/>" has requested additional permissions.</translation>
 <translation id="2327492829706409234">Enable app</translation>
 <translation id="2350172092385603347">Localisation used, but default_locale wasn't specified in the manifest.</translation>
@@ -40,6 +42,7 @@
 <translation id="2678063897982469759">Re-enable</translation>
 <translation id="2743583586211388067">Access to this extension is blocked under your organisation's extension risk policy.</translation>
 <translation id="2766161002040448006">Ask a parent</translation>
+<translation id="2775557057525247505">Show all sites</translation>
 <translation id="2785530881066938471">Could not load file '<ph name="RELATIVE_PATH"/>' for content script. It isn't UTF-8 encoded.</translation>
 <translation id="2850541429955027218">Add theme</translation>
 <translation id="2883143988769190738">This extension requests the following permissions:</translation>
@@ -55,6 +58,7 @@
 <translation id="3393440416772303020"><ph name="PRODUCT_NAME"/> (serial number <ph name="SERIAL_NUMBER"/>)</translation>
 <translation id="3466070586188012397"><ph name="PRODUCT_NAME"/> from vendor <ph name="VENDOR_ID"/> (serial number <ph name="SERIAL_NUMBER"/>)</translation>
 <translation id="3561217442734750519">Input value for private key must be a valid path.</translation>
+<translation id="3769470010314114481">Grants temporary access to your data on the site</translation>
 <translation id="3788401245189148511">It could:</translation>
 <translation id="3834775135533257713">Could not add application "<ph name="TO_INSTALL_APP_NAME"/>" because it conflicts with "<ph name="INSTALLED_APP_NAME"/>".</translation>
 <translation id="388442998277590542">Could not load options page '<ph name="OPTIONS_PAGE"/>'.</translation>
@@ -62,17 +66,20 @@
 <translation id="3908501907586732282">Enable extension</translation>
 <translation id="3927932062596804919">Deny</translation>
 <translation id="3984413272403535372">Error while signing extension.</translation>
+<translation id="3990894032742690314">Always on the listed sites</translation>
 <translation id="4014432863917027322">Repair "<ph name="EXTENSION_NAME"/>"?</translation>
 <translation id="4094452115117798451">Access to this extension category is blocked by your organisation.</translation>
 <translation id="4233778200880751280">Could not load about page '<ph name="ABOUT_PAGE"/>'.</translation>
 <translation id="424963718355121712">Apps must be served from the host they affect</translation>
 <translation id="4306119971288449206">Apps must be served with content-type '<ph name="CONTENT_TYPE"/>'</translation>
+<translation id="4307774243840254737">Grants permanent access to your data on the sites listed below</translation>
 <translation id="4349181963619779233">Extensions and apps cannot be added from this website</translation>
 <translation id="4625078469366263107">Enable App</translation>
 <translation id="4633003931260532286">Extension requires '<ph name="IMPORT_NAME"/>' with a minimum version '<ph name="IMPORT_VERSION"/>', but only version '<ph name="INSTALLED_VERSION"/>' is installed</translation>
 <translation id="4660476621274971848">Expected version '<ph name="EXPECTED_VERSION"/>', but version was '<ph name="NEW_ID"/>'</translation>
 <translation id="471800408830181311">Failed to output private key.</translation>
 <translation id="5792597703870189834">Could not install package because a utility process crashed. Try restarting Brave and trying again.</translation>
+<translation id="4883436287898674711">All <ph name="WEBSITE_1"/> sites</translation>
 <translation id="4988792151665380515">Failed to export public key.</translation>
 <translation id="501057610015570208">App with 'kiosk_only' manifest attribute must be installed in Chrome OS Flex kiosk mode</translation>
 <translation id="5026754133087629784">Webview: <ph name="WEBVIEW_TAG_NAME"/></translation>
@@ -83,6 +90,7 @@
 <translation id="5185386675596372454">The newest version of "<ph name="EXTENSION_NAME"/>" has been disabled because it requires more permissions.</translation>
 <translation id="5242724311594467048">Enable "<ph name="EXTENSION_NAME"/>"?</translation>
 <translation id="5356315618422219272">Appview: <ph name="APPVIEW_TAG_NAME"/></translation>
+<translation id="5397410123303080884">Only when you click the extension</translation>
 <translation id="5267531627648004734">Remove from Brave</translation>
 <translation id="5456409301717116725">This extension includes the key file '<ph name="KEY_PATH"/>'. You probably don't want to do that.</translation>
 <translation id="5485102783864353244">Add app</translation>
@@ -107,6 +115,7 @@
 <translation id="677806580227005219">Mimehandler: <ph name="MIMEHANDLERVIEW_TAG_NAME"/></translation>
 <translation id="6840444547062817500">This extension reloaded itself too frequently.</translation>
 <translation id="7003844668372540529">Unknown product <ph name="PRODUCT_ID"/> from <ph name="VENDOR_NAME"/></translation>
+<translation id="7017635639223148413">Listed sites</translation>
 <translation id="7068383018033524534">Manifest file is invalid</translation>
 <translation id="7217838517480956708">The administrator of this machine requires <ph name="EXTENSION_NAME"/> to be installed. It cannot be removed or modified.</translation>
 <translation id="7287143125007575591">Access denied</translation>
@@ -121,6 +130,7 @@
 <translation id="8035920974645200807">User-facing</translation>
 <translation id="8047248493720652249">This extension failed to name the download "<ph name="ATTEMPTED_FILENAME"/>" because another extension (<ph name="EXTENSION_NAME"/>) determined a different filename "<ph name="ACTUAL_FILENAME"/>".</translation>
 <translation id="3009487527589249344">Brave has flagged '<ph name="EXTENSION_NAME"/>' as malicious, and installation has been prevented</translation>
+<translation id="823691536304079791">Read and change your data</translation>
 <translation id="8284835137979141223"><ph name="PRODUCT_NAME"/> from <ph name="VENDOR_NAME"/></translation>
 <translation id="8353683614194668312">It can:</translation>
 <translation id="8517576857589387417">Manifest file is missing or unreadable</translation>

@@ -1,6 +1,7 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="be">
+<translation id="1003917207516838287">Нядаўняя гісторыя спампоўвання</translation>
 <translation id="5572558661069030949">Для прагляду адкрытых вокнаў у рэжыме інкогніта трэба будзе скарыстаць сродак разблакіроўкі экрана</translation>
 <translation id="1010283278930414892">На прыладзе няма захаваных пароляў</translation>
 <translation id="1011749477052068769">Перамясціць сюды</translation>
@@ -58,13 +59,13 @@
 <translation id="4606796610935634842">Каб заўсёды мець магчымасць выкарыстоўваць паролі, захаваныя ва Уліковым запісе Brave, пацвердзіце сваю асобу</translation>
 <translation id="1187810343066461819">Таксама выдаліць закладкі, гісторыю і іншыя даныя, захаваныя для гэтага аўтамабіля</translation>
 <translation id="1191987227666124897">Запыт на адмову</translation>
+<translation id="119220636935771414">Неактыўныя ўкладкі, групы з іншых прылад</translation>
 <translation id="1193729455103054076">Выкарыстаць надзейны пароль?</translation>
 <translation id="11947597112837849">адрас электроннай пошты</translation>
 <translation id="1197267115302279827">Перамясціць закладкі</translation>
 <translation id="1197761954713363183">Аркуш з просьбай пацвердзіць стварэнне ключа доступу закрыты</translation>
 <translation id="1197933394627598677">Паказаць у рэжыме чытання</translation>
 <translation id="1197935538609051549">Выключыць</translation>
-<translation id="119944043368869598">Выдаліць усё</translation>
 <translation id="1201402288615127009">Далей</translation>
 <translation id="1202892408424955784">Адсочванне тавараў</translation>
 <translation id="1204037785786432551">Спампаваць па спасылцы</translation>
@@ -115,6 +116,7 @@
 Каб паглядзець іншыя налады, якія выкарыстоўваюць даныя для паляпшэння работы Brave, перайдзіце на старонку <ph name="BEGIN_LINK2"/>сэрвісаў Brave<ph name="END_LINK2"/>.</translation>
 <translation id="1407069428457324124">Цёмная тэма</translation>
 <translation id="1407135791313364759">Адкрыць усе</translation>
+<translation id="1408135466133328510">Стандартны маштаб, субцітры</translation>
 <translation id="1409879593029778104">Спампоўка файла "<ph name="FILE_NAME"/>" скасавана, паколькі такі файл ужо існуе.</translation>
 <translation id="3219606989239049572">Захоўвайце даныя ва Уліковым запісе Brave</translation>
 <translation id="1414919006379339073">Закрыць бягучае акно</translation>
@@ -150,7 +152,6 @@
 <translation id="1543035591122163372">Увайдзіце ва ўліковы запіс, каб карыстацца паролямі і іншым змесцівам з <ph name="DEVICE_TYPE"/></translation>
 <translation id="3748360913454941567">Спосабы аплаты і адрасы не будуць шыфравацца. Гісторыя прагляду сайтаў у Brave не будзе сінхранізавацца.
 Прачытаць вашы зашыфраваныя даныя змогуць толькі карыстальнікі, якія ведаюць фразу-пароль. Brave не атрымлівае і не захоўвае фразу-пароль. Калі вы забудзеце фразу-пароль або захочаце змяніць гэту наладу, <ph name="BEGIN_LINK"/>выдаліце даныя Brave з уліковага запісу<ph name="END_LINK"/>.</translation>
-<translation id="8090895580117672212">Каб змяніць налады вашага ўліковага запісу Brave, націсніце кнопку "Кіраваць уліковым запісам"</translation>
 <translation id="1549000191223877751">Перамясціць у іншае акно</translation>
 <translation id="1705567146636171298">Абнавіць Brave</translation>
 <translation id="1554352084785952638"><ph name="SEARCH_ENGINE"/>: "<ph name="SEARCH_TERMS"/>"</translation>
@@ -167,7 +168,6 @@
 <translation id="1600756129506222718"><ph name="TAB_TITLE"/>, укладка, змесціва якой абагульваецца</translation>
 <translation id="1601378265092360672">Даныя пра работу ў браўзеры ўключаюць гісторыю прагляду сайтаў, файлы cookie і іншыя даныя сайтаў, кэшаваныя відарысы і файлы, а таксама адкрытыя ўкладкі</translation>
 <translation id="1851107663393500801">Калі параметр уключаны, даныя можна выкарыстоўваць і захоўваць ва Уліковым запісе Brave. Калі выключаны – даныя захоўваюцца толькі на гэтай прыладзе.</translation>
-<translation id="7206159703314941733">Вітаем у Brave – самым бяспечным браўзеры ў свеце</translation>
 <translation id="1628019612362412531">{NUM_SELECTED,plural, =1{Выдаліць 1 выбраны элемент}one{Выдаліць # выбраны элемент}few{Выдаліць # выбраныя элементы}many{Выдаліць # выбраных элементаў}other{Выдаліць # выбранага элемента}}</translation>
 <translation id="1639239467298939599">Ідзе загрузка</translation>
 <translation id="1641113438599504367">Бяспечны прагляд</translation>
@@ -179,6 +179,7 @@
 <translation id="1672586136351118594">Больш не паказваць</translation>
 <translation id="1683774088349393383">\u0020і закрыты праз <ph name="MONTHS_ARCHIVED"/> мес</translation>
 <translation id="1689333818294560261">Псеўданім</translation>
+<translation id="1692712537475336402">Даныя пра работу ў браўзеры, праверка бяспекі</translation>
 <translation id="1696555181932908973">Каб працягнуць работу на сайце <ph name="SITE_ETLD_PLUS_ONE"/>, паспрабуйце іншыя спосабы ўваходу.</translation>
 <translation id="1702543251015153180">Змяніць налады цёмнай тэмы?</translation>
 <translation id="1702907158640575240">Браўзер пад кіраваннем</translation>
@@ -212,6 +213,7 @@
 <translation id="1820408774134375111">Ніжні аркуш са спісам даступных для выбару ўліковых запісаў</translation>
 <translation id="1824902652744048041">Націсніце "Выдаліць даныя пра работу ў браўзеры".</translation>
 <translation id="1829244130665387512">Пошук на старонцы</translation>
+<translation id="1831587114257679402">Праглядайце змесціва ў інтэрнэце бяспечна і ўпэўнена</translation>
 <translation id="1832459821645506983">Так, згаджаюся</translation>
 <translation id="4544426875066706571">Каб абараніць свае даныя, дазвольце Brave адклікаць дазволы ў сайтаў, якія вы не наведвалі ў апошні час</translation>
 <translation id="1851551847729706116">Укладка <ph name="TAB_NAME"/> абагулена на гэтай укладцы</translation>
@@ -283,6 +285,7 @@
 <translation id="2122601567107267586">Не ўдалося адкрыць праграму</translation>
 <translation id="2128579426409352593"><ph name="TAB_TITLE"/>, замацаваная ўкладка, змесціва якой абагульваецца, выбраная разам з іншымі ўкладкамі</translation>
 <translation id="213279576345780926">Закрыта ўкладка <ph name="TAB_TITLE"/></translation>
+<translation id="2133857665503360653">Паўтарыць спробу спампаваць файл "<ph name="FILE_NAME"/>"</translation>
 <translation id="2138283760993967204">Значок "Кіраваць"</translation>
 <translation id="2138632817776076519"><ph name="TAB_TITLE"/>, выбраная ўкладка, на якой ідзе запіс</translation>
 <translation id="2141396931810938595">На падставе выкарыстання</translation>
@@ -386,6 +389,7 @@
 <translation id="2496180316473517155">Гісторыя прагляду сайтаў</translation>
 <translation id="7229462727772664332">Вы ўбачыце, ці выкананы ўваход на сайт <ph name="SITE_NAME"/>, гісторыю праглядаў і даныя сайтаў у Brave</translation>
 <translation id="2501278716633472235">Назад</translation>
+<translation id="2505742559092758182">{COUNT,plural, =1{Ідзе спампоўванне # файла}one{Ідзе спампоўванне # файла}few{Ідзе спампоўванне # файлаў}many{Ідзе спампоўванне # файлаў}other{Ідзе спампоўванне # файла}}</translation>
 <translation id="2510106555128151389">Ідзе ўсталяванне праграмы "<ph name="WEBAPK_NAME"/>"...</translation>
 <translation id="2512234228327349533">Пошук варыянтаў куплі</translation>
 <translation id="7222718784508482526">Дадатковыя налады прыватнасці, бяспекі і збору даных глядзіце ў раздзеле <ph name="BEGIN_LINK"/>Сінхранізацыя і сэрвісы Brave<ph name="END_LINK"/></translation>
@@ -449,6 +453,7 @@
 <translation id="2762000892062317888">толькі што</translation>
 <translation id="276378135349383280">Паказваць Gemini на ніжн. панэлі</translation>
 <translation id="276969039800130567">Вы ўвайшлі як <ph name="USER_EMAIL_ADDRESS"/>.</translation>
+<translation id="2770082596325051055">Прыпыніць спампоўванне файла "<ph name="FILE_NAME"/>"</translation>
 <translation id="2777555524387840389">Засталося <ph name="SECONDS"/> с</translation>
 <translation id="2779651927720337254">не выканана</translation>
 <translation id="2781151931089541271">Засталася 1 секунда</translation>
@@ -530,6 +535,7 @@
 <translation id="3036750288708366620"><ph name="BEGIN_LINK"/>Даведка<ph name="END_LINK"/></translation>
 <translation id="3037177537145227281">Цана адсочваецца</translation>
 <translation id="3251012123600267109">Будуць паказвацца запыты ўваходу ў Brave</translation>
+<translation id="3038505649933066250">Фільтр па даце</translation>
 <translation id="3044436568790455247">Аркуш "Выберыце прыладу" адкрыты на ўсю вышыню.</translation>
 <translation id="3057938290530993634">Націсніце і ўтрымлівайце, каб замацаваць вэб-сайты, якія вы наведваеце часцей за ўсё, для лёгкага доступу да іх пазней</translation>
 <translation id="3060635849835183725">{BOOKMARKS_COUNT,plural, =1{<ph name="BOOKMARKS_COUNT_ONE"/> закладка}one{<ph name="BOOKMARKS_COUNT_MANY"/> закладка}few{<ph name="BOOKMARKS_COUNT_MANY"/> закладкі}many{<ph name="BOOKMARKS_COUNT_MANY"/> закладак}other{<ph name="BOOKMARKS_COUNT_MANY"/> закладкі}}</translation>
@@ -576,6 +582,7 @@
 <translation id="3243650379537999343">Рысаваць</translation>
 <translation id="3244271242291266297">ММ</translation>
 <translation id="7402642357351265733">Калі вы абагульваеце справаздачы пра выкарыстанне браўзера Brave, у іх уключаюцца URL-адрасы наведаных вамі старонак.</translation>
+<translation id="3248185426436836442">У чаканні</translation>
 <translation id="3250563604907490871">Апісанні відарысаў стануць даступнымі пры падключэнні да Wi-Fi</translation>
 <translation id="3254409185687681395">Дадаць гэту старонку ў закладкі</translation>
 <translation id="3265093782546847662">Усе старонкі дамена <ph name="DOMAIN"/></translation>
@@ -695,6 +702,7 @@
 <translation id="3740290940447881599">Упэўніцеся, што гэтаму сайту можна давяраць</translation>
 <translation id="3740525748616366977">Галасавы пошук недаступны на гэтай прыладзе</translation>
 <translation id="3749289110408117711">Назва файла</translation>
+<translation id="3751708358601675711">Змяніць адсочванне цэн</translation>
 <translation id="3756823472711156529">Аднавіць групу</translation>
 <translation id="3759306015475526475">Кіраваць наладамі даных пра выкарыстанне і збоі</translation>
 <translation id="3763110477555836428">Пры аплаце гэтай карткай будзе ўказвацца нумар віртуальнай карткі, каб абараніць вашы рэальныя даныя. Кіраваць гэтай наладай можна ў Brave Кашальку. <ph name="BEGIN_LINK1"/>Даведацца больш пра віртуальныя карткі<ph name="END_LINK1"/></translation>
@@ -787,6 +795,7 @@
 <translation id="37459938731864814">Вам не трэба запамінаць гэты пароль. Ён будзе захаваны ў Менеджары пароляў Brave для ўліковага запісу <ph name="USERNAME"/>.</translation>
 <translation id="8224394968561330811">Блакіруйце ўкладкі ў рэжыме інкогніта</translation>
 <translation id="4132137475637520539">Дазволіць далучацца ўсім, у каго ёсць спасылка</translation>
+<translation id="4132969033912447558">Узнавіць спампоўванне файла "<ph name="FILE_NAME"/>"</translation>
 <translation id="4136632885151622181"><ph name="TAB_TITLE"/>, замацаваная ўкладка, на якой ідзе запіс, выбраная разам з іншымі ўкладкамі</translation>
 <translation id="4137746084635924146">Бягучая мова прылады</translation>
 <translation id="414128724510021958">Стандартна запытваюцца сайты для камп’ютараў</translation>
@@ -862,7 +871,6 @@
 <translation id="4374192654218566997">\n\nВы таксама можаце выдаліць наступныя даныя з гэтай прылады:</translation>
 <translation id="4378154925671717803">Тэлефон</translation>
 <translation id="4380055775103003110">Калі праблема не знікае, паспрабуйце іншыя спосабы ўваходу, каб працягнуць работу на сайце <ph name="SITE_ETLD_PLUS_ONE"/>.</translation>
-<translation id="4381351546374507910">Увайдзіце, каб атрымаць доступ да закладак, пароляў і інфармацыі для аўтазапаўнення на ўсіх сваіх прыладах.</translation>
 <translation id="4384468725000734951">Выкарыстоўваецца пошукавая сістэма Sogou</translation>
 <translation id="4387647248986092471">Стварыць блакіроўку профілю для аўтамабіля</translation>
 <translation id="4387817230000841154">Адкрыць спампоўкі</translation>
@@ -917,6 +925,7 @@
 <translation id="4585793705637313973">Рэдагаванне старонкі</translation>
 <translation id="4587589328781138893">Сайты</translation>
 <translation id="248909535888660225">У Brave з’явілася новая, больш зручная панэль інструментаў унізе. Вы можаце ў любы час вярнуцца да папярэдняга варыянта ў <ph name="BEGIN_LINK"/>наладах<ph name="END_LINK"/>.</translation>
+<translation id="1653778465074725875">Спытацца ў Brave пра гэты відарыс</translation>
 <translation id="4594952190837476234">Гэта пазасеткавая старонка створана <ph name="CREATION_TIME"/> і можа адрознівацца ад сваёй інтэрнэт-версіі.</translation>
 <translation id="4595237294768457124">Адкрыйце старонку з новай укладкай.</translation>
 <translation id="4595276580892809760">Далучыць відарысы з галерэі</translation>
@@ -976,7 +985,6 @@
 <translation id="4777866634702576038">Выдаліць групу ўкладак?</translation>
 <translation id="4778653490315793244">Няма даступнага для прагляду змесціва</translation>
 <translation id="4782929588435725897"><ph name="SEARCH_ENGINE"/> – ваша стандартная пошукавая сістэма</translation>
-<translation id="4784349455504343791"><ph name="WEBSITE_ORIGIN"/> запытвае магчымасць выкарыстоўваць вашу асабістую інфармацыю з лічбавага кашалька.</translation>
 <translation id="4787736314074622408">Выдаліць файл "<ph name="ITEM_TITLE"/>"?</translation>
 <translation id="4194619960643453552">Даведайцеся, як Brave абараняе вас</translation>
 <translation id="4794291718671962615">(<ph name="MEGABYTES"/>) <ph name="URL"/></translation>
@@ -1014,6 +1022,7 @@
 <translation id="4925120120285606924">Здымак экрана <ph name="CURRENT_DATE_ISO"/></translation>
 <translation id="4926901776383726965">Вы можаце захоўваць відарысы і файлы для прагляду па-за сеткай ці абагульваць іх з іншымі праграмамі</translation>
 <translation id="627813071783441186">{BOOKMARKS_COUNT,plural, =1{1 закладка і іншыя элементы захаваны толькі на гэтай прыладзе. Каб выкарыстоўваць іх на іншых прыладах, захавайце гэту закладку і элементы ва Уліковым запісе Brave.}one{# закладка і іншыя элементы захаваны толькі на гэтай прыладзе. Каб выкарыстоўваць іх на іншых прыладах, захавайце гэтыя закладкі і элементы ва Уліковым запісе Brave.}few{# закладкі і іншыя элементы захаваны толькі на гэтай прыладзе. Каб выкарыстоўваць іх на іншых прыладах, захавайце гэтыя закладкі і элементы ва Уліковым запісе Brave.}many{# закладак і іншыя элементы захаваны толькі на гэтай прыладзе. Каб выкарыстоўваць іх на іншых прыладах, захавайце гэтыя закладкі і элементы ва Уліковым запісе Brave.}other{# закладкі і іншыя элементы захаваны толькі на гэтай прыладзе. Каб выкарыстоўваць іх на іншых прыладах, захавайце гэтыя закладкі і элементы ва Уліковым запісе Brave.}}</translation>
+<translation id="4932733599132424254">Дата</translation>
 <translation id="4943703118917034429">Віртуальная рэальнасць</translation>
 <translation id="4943872375798546930">Няма вынікаў</translation>
 <translation id="4957722034734105353">Даведацца больш...</translation>
@@ -1068,6 +1077,7 @@
 <translation id="5142281402488957685">Каб праверыць, ці з’явіліся новыя артыкулы, пацягніце ўніз</translation>
 <translation id="8164849572238219995">Некаторыя са старонак, якія вы наведваеце, перадзагружаюцца. Калі пераход на іх ажыццяўляецца з сайта ці праграмы Brave, перадзагрузка можа ажыццяўляцца праз серверы Brave.</translation>
 <translation id="5152843274749979095">Праграм, якія падтрымліваюцца, не ўсталявана</translation>
+<translation id="5153907427821264830"><ph name="STATUS"/> • <ph name="MESSAGE"/></translation>
 <translation id="5161254044473106830">Патрабуецца назва</translation>
 <translation id="5161262286013276579">Аркуш з просьбай пацвердзіць стварэнне ключа доступу адкрыты</translation>
 <translation id="5163361352003913350">Зараз выбрана: <ph name="NAME"/>. Выберыце ўліковы запіс.</translation>
@@ -1097,6 +1107,7 @@
 <translation id="5257142004843671642">Змяніць памер бакавой панэлі</translation>
 <translation id="5264813352784073502">апошнія 24 гадзіны</translation>
 <translation id="5267572070504076962">Каб абараніцца ад небяспечных сайтаў, уключыце Бяспечны прагляд</translation>
+<translation id="526760395289305534">Разгарнуць або згарнуць вертыкальныя ўкладкі</translation>
 <translation id="5273031377282080577">Гэтай наладай кіруе адміністратар.</translation>
 <translation id="5284295735376057059">Параметры дакумента</translation>
 <translation id="5286907366254680517">Выяўлена</translation>
@@ -1120,7 +1131,6 @@
 <translation id="7586033733961176770"><ph name="TAB_TITLE"/>, замацаваная ўкладка ў рэжыме інкогніта, змесціва якой абагульваецца</translation>
 <translation id="5375374982898812658">Вы адразу страціце доступ да групы ўкладак "<ph name="GROUP_NAME"/>", і яна будзе выдалена з усіх вашых прылад</translation>
 <translation id="537865165090710757">Захаваць і абагуліць</translation>
-<translation id="5390367025924544771"><ph name="WEBSITE_ORIGIN"/> запытвае магчымасць выкарыстоўваць вашу асабістую інфармацыю з лічбавага кашалька. Працягвайце, толькі калі давяраеце гэтаму сайту. З дапамогай шкодных сайтаў зламыснікі могуць падманам прымусіць вас раскрыць свае даныя, такія як поўнае імя і нумар пасведчання асобы.</translation>
 <translation id="4799771635362945886">Падбайце аб тым, каб заўсёды мець доступ да даных Brave ва Уліковым запісе Brave</translation>
 <translation id="5397794290049113714">Вы</translation>
 <translation id="539881862970320163">Прапанаваны надзейны пароль. Клавіятура схавана.</translation>
@@ -1132,6 +1142,7 @@
 <translation id="5415871492522952905">Гісторыя і ўкладкі будуць захоўвацца на ўсіх вашых прыладах, каб вы заўжды маглі працягнуць рабіць на любой з гэтых прылад тое, што перад гэтым рабілі на іншай</translation>
 <translation id="542073632571549028"><ph name="MEMBER_FULL_NAME"/> (<ph name="EMAIL"/>) адразу страціць доступ да групы ўкладак "<ph name="GROUP_NAME"/>"</translation>
 <translation id="5424588387303617268">Даступна <ph name="GIGABYTES"/> ГБ</translation>
+<translation id="5430861625274552852">Задавайце пытанні пра змесціва старонкі або параўноўвайце ўкладкі</translation>
 <translation id="9155597906448699781"><ph name="TAB_TITLE"/>, укладка "Відарыс у відарысе" ў рэжыме інкогніта, выбраная разам з іншымі ўкладкамі</translation>
 <translation id="5436928407363358055">Каб лёгка знаходзіць месца, дзе вы спыніліся, сінхранізуйце гісторыю і ўкладкі</translation>
 <translation id="5438292632479953702">Спампаваць яшчэ раз</translation>
@@ -1151,6 +1162,7 @@
 <translation id="5494920125229734069">Выбраць усё</translation>
 <translation id="549660026907543296">Далучыцца як <ph name="MEMBER_FULL_NAME"/></translation>
 <translation id="5517326820028369152">Ніжні аркуш з нядаўнімі дзеяннямі</translation>
+<translation id="5519516356611866228">З унесенымі вамі змяненнямі</translation>
 <translation id="5526281268548144413">Нельга закрыць у некалькіх вокнах</translation>
 <translation id="5532536403031755365">Задайце дадатковы ўзровень аховы ад пагроз у інтэрнэце, уключыўшы палепшаную абарону</translation>
 <translation id="5540127996007641535">{NUM_BOOKMARKS,plural, =1{Адкрыць закладку}one{Адкрыць усе (#)}few{Адкрыць усе (#)}many{Адкрыць усе (#)}other{Адкрыць усе (#)}}</translation>
@@ -1167,6 +1179,7 @@
 <translation id="557018954714092179">Стварыць новую папку</translation>
 <translation id="5578795271662203820">Шукаць гэты відарыс праз <ph name="SEARCH_ENGINE"/></translation>
 <translation id="558563010977877295">Адкрыць пэўную старонку або набор старонак</translation>
+<translation id="5594132774273121146">Карыстальнік і ўліковы запіс</translation>
 <translation id="5596627076506792578">Дадатковыя параметры</translation>
 <translation id="4968908871398201967">Рэжым інкогніта</translation>
 <translation id="6894318537270274409">Каб паглядзець дадатковыя налады, якія выкарыстоўваюць даныя для паляпшэння работы Brave, перайдзіце на старонку з <ph name="BEGIN_LINK"/>параметрамі сэрвісаў Brave<ph name="END_LINK"/>.</translation>
@@ -1224,6 +1237,7 @@
 <translation id="583281660410589416">Невядома</translation>
 <translation id="5833984609253377421">Абагуліць спасылку</translation>
 <translation id="2225291765389142805">Дыназаўр у Brave</translation>
+<translation id="5839059463554891940">Бяспека і абарона</translation>
 <translation id="5841444063256914865">Усё роўна спампаваць файл "<ph name="FILE_NAME"/>"?</translation>
 <translation id="4783542788057285695">Браўзер Brave забараніў сайтам, якія парушаюць правілы і якія вы не наведваеце, адпраўляць апавяшчэнні</translation>
 <translation id="5848257610304005265">Адкрываць PDF у праграме "<ph name="APP_NAME"/>"?</translation>
@@ -1340,7 +1354,6 @@
 <translation id="6259107733340311168">Ніжні аркуш "Адмова ад адказнасці за сігналы арганізацыі" адкрыты на ўсю вышыню</translation>
 <translation id="6260260490042862943">Налады сайтаў</translation>
 <translation id="6264376385120300461">Усё роўна спампаваць</translation>
-<translation id="6264485186158353794">Назад да бяспечнага карыстання</translation>
 <translation id="1239706734048905478">Апавяшчэнні <ph name="SEPARATOR"/> Браўзер Brave адклікаў гэтыя дазволы з прычыны спама або падманнага змесціва</translation>
 <translation id="6276708887952587684">Прагледзець зыходны тэкст старонкі</translation>
 <translation id="62768169905160414">Скапіраваць кадр відэа</translation>
@@ -1415,6 +1428,7 @@
 <translation id="6482749332252372425">Не ўдалося спампаваць файл <ph name="FILE_NAME"/> з-за недахопу месца ў сховішчы.</translation>
 <translation id="6486420406192123355">Гэты файл PDF атрыманы з сайта, які выкарыстоўвае неабароненае падключэнне</translation>
 <translation id="650224091954855786">{FILE_COUNT,plural, =1{Файл спампаваны}one{Завершана # спампоўка}few{Завершана # спампоўкі}many{Завершана # спамповак}other{Завершана # спампоўкі}}</translation>
+<translation id="6502991525169604759">Без унесеных вамі змяненняў</translation>
 <translation id="3960299545138990065">Перазапусціце Brave</translation>
 <translation id="6513924416597632811">Скапіраваць спасылку на старонку з вынікамі пошуку па запыце: <ph name="SEARCH_QUERY"/>. Крыніца: <ph name="PAGE_URL"/>.</translation>
 <translation id="6518133107902771759">Спраўдзіць</translation>
@@ -1437,8 +1451,8 @@
 <translation id="6573096386450695060">Заўсёды дазваляць</translation>
 <translation id="1571495184426713852">Выйшла новая версія Brave</translation>
 <translation id="658099107946526506">Абараніце прыватны прагляд з дапамогай PIN-кода, каб прадухіліць непажаданы доступ</translation>
-<translation id="65829135876155327">Перыяд часу</translation>
 <translation id="6583199322650523874">Дадаць бягучую старонку ў закладкі</translation>
+<translation id="6583902294974160967">Падтрымка</translation>
 <translation id="6588043302623806746">Выкарыстоўваць абароненую DNS</translation>
 <translation id="6590471736817333463">Эканомце да 60% трафіка</translation>
 <translation id="6593061639179217415">Версія для ПК</translation>
@@ -1458,7 +1472,6 @@
 <translation id="6659594942844771486">Укладка</translation>
 <translation id="666731172850799929">Адкрыць у праграме <ph name="APP_NAME"/></translation>
 <translation id="6669390930482049506">Апавяшчаць мяне</translation>
-<translation id="6670742294143102726">Выберыце адну або некалькі ўкладак, каб дадаць іх у пошукавы запыт</translation>
 <translation id="6671495933530132209">Скапіраваць відарыс</translation>
 <translation id="6672697278890207089">Увядзіце фразу-пароль</translation>
 <translation id="6675622031235530028">Каб выйсці, націсніце і ўтрымлівайце спалучэнне клавіш Ctrl + Q</translation>
@@ -1699,7 +1712,6 @@
 <translation id="7493994139787901920"><ph name="VERSION"/> (абноўлена <ph name="TIME_SINCE_UPDATE"/>)</translation>
 <translation id="7498271377022651285">Пачакайце…</translation>
 <translation id="7499065150275272675"><ph name="TAB_TITLE"/>, замацаваная ўкладка з выключаным гукам</translation>
-<translation id="7500851014030446046">Ідзе спампоўванне PDF</translation>
 <translation id="7501135638693251872">Усе закладкі</translation>
 <translation id="7504076214066136798">Не ўдалося захаваць змяненні</translation>
 <translation id="7507207699631365376">Азнаёміцца з <ph name="BEGIN_LINK"/>палітыкай прыватнасці<ph name="END_LINK"/> гэтага пастаўшчыка</translation>
@@ -1725,6 +1737,7 @@
 <translation id="7597601275223325603">{NUMBER_OF_TABS,plural, =1{<ph name="TABS_COUNT_ONE"/> стандартная ўкладка}one{<ph name="TABS_COUNT_MANY"/> стандартная ўкладка}few{<ph name="TABS_COUNT_MANY"/> стандартныя ўкладкі}many{<ph name="TABS_COUNT_MANY"/> стандартных укладак}other{<ph name="TABS_COUNT_MANY"/> стандартнай укладкі}}</translation>
 <translation id="7603168929588204083">Няправільная дата</translation>
 <translation id="7605594153474022051">Сінхранізацыя не працуе</translation>
+<translation id="7607002721634913082">Прыпынена</translation>
 <translation id="3521275212779698128">Прапанова ўключыць Brave Finds адкрыта на ўсю вышыню</translation>
 <translation id="649070405679044769">Уваход у Brave выкананы ад імя</translation>
 <translation id="7612989789287281429">Выконваецца ўваход…</translation>
@@ -1742,6 +1755,7 @@
 <translation id="5278260521317049275">Уключыць блакіроўку ўкладак у рэжыме інкогніта</translation>
 <translation id="7658239707568436148">Скасаваць</translation>
 <translation id="7663320421139257046">Каб працягнуць, <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> абагуліць з гэтым сайтам наступныя даныя: <ph name="FIELDS_STRING"/>. Азнаёмцеся з <ph name="BEGIN_LINK1"/>палітыкай прыватнасці<ph name="END_LINK1"/> сайта.</translation>
+<translation id="7665445336029073980">Поўная гісторыя спампоўвання</translation>
 <translation id="766587987807204883">Тут паказваюцца артыкулы, якія можна чытаць нават па-за сеткай</translation>
 <translation id="7666185984446444960">Закрыта: <ph name="TAB_GROUPS_AND_TABS_PART"/></translation>
 <translation id="4561249691379785743">Увайдзіце на сайт і ў Brave, каб карыстацца паролямі і іншым змесцівам на ўсіх сваіх прыладах</translation>
@@ -1832,6 +1846,7 @@
 <translation id="800155843932969169">Стварайце і надзейна захоўвайце паролі, хутчэй уваходзьце на сайты і выяўляйце праблемы з бяспекай пароляў</translation>
 <translation id="8004582292198964060">Браўзер</translation>
 <translation id="8006630792898017994">Прабел або Tab</translation>
+<translation id="802154636333426148">Збой спампоўкі</translation>
 <translation id="6860042518876405074"><ph name="TAB_TITLE"/>, замацаваная ўкладка ў рэжыме інкогніта, змесціва якой абагульваецца, выбраная разам з іншымі ўкладкамі</translation>
 <translation id="8025972204417227828">Дадаць новае</translation>
 <translation id="8027863900915310177">Выберыце, куды спампаваць файл</translation>
@@ -1839,9 +1854,9 @@
 <translation id="8032569120109842252">Вы падпісаны</translation>
 <translation id="4396052189379130746"><ph name="TAB_TITLE"/>, выбраная ўкладка ў рэжыме інкогніта з выключаным гукам</translation>
 <translation id="637056629897848211">Некаторыя пашырэнні могуць дадаваць пошукавыя сістэмы ў Brave.</translation>
+<translation id="803703704549420287">Ачысціць фільтры</translation>
 <translation id="8037750541064988519">Засталося дзён: <ph name="DAYS"/></translation>
 <translation id="8037801708772278989">Праверка праводзілася толькі што</translation>
-<translation id="8038975372993801438">Фільтраваць па перыядзе часу</translation>
 <translation id="804335162455518893">SD-карта не знойдзена</translation>
 <translation id="5048396920203761159">{TAB_COUNT,plural, =1{<ph name="TAB_COUNT_ONE"/> укладка ў рэжыме інкогніта}one{<ph name="TAB_COUNT_NORMAL"/> укладка ў рэжыме інкогніта}few{<ph name="TAB_COUNT_NORMAL"/> укладкі ў рэжыме інкогніта}many{<ph name="TAB_COUNT_NORMAL"/> укладак у рэжыме інкогніта}other{<ph name="TAB_COUNT_NORMAL"/> укладкі ў рэжыме інкогніта}}</translation>
 <translation id="8051695050440594747">Даступна <ph name="MEGABYTES"/> МБ</translation>
@@ -1881,6 +1896,7 @@
 <translation id="8152331954420209374">Адкрыць Аб’ектыў</translation>
 <translation id="8153206878708357851">Уключыць або выключыць навігацыю клавішамі</translation>
 <translation id="8154784523622173959">Персаналізуйце фон гэтай старонкі</translation>
+<translation id="8161480780962562636">Захоўвайце свае паролі ў бяспецы, будзьце ў курсе ў выпадку іх раскрыцця і атрымлівайце парады, якія дапамогуць вам абараніць сябе ў інтэрнэце</translation>
 <translation id="6779735068647643024">Каб захоўваць паролі ва Уліковым запісе Brave і выкарыстоўваць іх, пацвердзіце сваю асобу</translation>
 <translation id="8174047975335711832">Інфармацыя аб прыладзе</translation>
 <translation id="8175940240143658258">{ARCHIVED_TAB_COUNT,plural, =1{(1) неактыўны элемент}one{(#) неактыўны элемент}few{(#) неактыўныя элементы}many{(#) неактыўных элементаў}other{(#) неактыўнага элемента}}</translation>
@@ -1895,7 +1911,6 @@
 <translation id="8210770465353466621">Вашы ўкладкі знаходзяцца тут</translation>
 <translation id="8212799748012101103">Адкрыць пошук па ўкладках</translation>
 <translation id="8215740705341534369">Бакавая панэль</translation>
-<translation id="8218622182176210845">Кіраваць уліковым запісам</translation>
 <translation id="8221985041778490865">Ідзе выдаленне даных пра работу ў браўзеры</translation>
 <translation id="8223642481677794647">Меню карткі стужкі</translation>
 <translation id="82296173028782770">Рэдагаваць пошукавы запыт: <ph name="SEARCH_QUERY"/></translation>
@@ -2026,6 +2041,7 @@
 <translation id="8676789164135894283">Спраўджанне ўваходу</translation>
 <translation id="867914734596684889">Паказаць або схаваць панэль закладак</translation>
 <translation id="8683039184091909753">відарыс</translation>
+<translation id="8687103160920393343">Скасаваць спампоўванне файла "<ph name="FILE_NAME"/>"</translation>
 <translation id="8688183792442786085"><ph name="TAB_TITLE"/>, выбраная ўкладка</translation>
 <translation id="8694622119922491927">Праграма "<ph name="APP_NAME"/>" запытвае дазвол на доступ да чалавека-машыннага інтэрфейсу для гэтага сайта. Гэту наладу можна змяніць пазней у раздзеле "Налады &gt; Праграмы &gt; Спецыяльны доступ для праграм".</translation>
 <translation id="8696297579102085705">Адправіць на прыладу</translation>
@@ -2037,6 +2053,7 @@
 <translation id="8725066075913043281">Паўтарыць спробу</translation>
 <translation id="6614332522102257453">Карыстайцеся ўсімі магчымасцямі Brave</translation>
 <translation id="8728810647305130936">Адкрыць новыя ўкладкі</translation>
+<translation id="8730621377337864115">Гатова</translation>
 <translation id="8731268612289859741">Код бяспекі</translation>
 <translation id="8738163682604285902">Уключыць прагляд у рэжыме чытання?</translation>
 <translation id="8746155870861185046">Абагуліць вылучанае змесціва</translation>
@@ -2071,8 +2088,10 @@
 <translation id="8863714995118816041">Вэб-сайту <ph name="SITE_NAME"/> зноў дадзены дазволы</translation>
 <translation id="8864055848767439877">Укладка "<ph name="TAB_NAME"/>" абагульваецца з <ph name="APP_NAME"/></translation>
 <translation id="7261356974224431851">Даныя Brave у вашым уліковым запісе</translation>
+<translation id="8866771569205959287">Прыярытэтныя мовы, пераклады</translation>
 <translation id="886968456388055613">Фільтр па карыстальніку, які праглядаў старонкі</translation>
 <translation id="8872506776304248286">Адкрыць у праграме</translation>
+<translation id="8876112961028111440">Увайдзіце, каб атрымаць доступ да закладак, пароляў, інфармацыі для аўтазапаўнення і іншых даных на ўсіх сваіх прыладах.</translation>
 <translation id="8880275451109933094">Двухстаронкавы выгляд</translation>
 <translation id="4325212706000356062">Шукайце па ўкладках у рэжыме інкогніта</translation>
 <translation id="8892234476517513962">Вы ўжо ўвайшлі</translation>
@@ -2144,6 +2163,7 @@
 <translation id="9106148373857059373">Укладка захоўвання закладкі закрыта</translation>
 <translation id="9108808586816295166">Абароненая DNS можа не быць даступнай пастаянна</translation>
 <translation id="9112483451228487295">Хуткае выдаленне даных пра работу ў браўзеры</translation>
+<translation id="9114157328827328761">Тэма, галоўная старонка, ярлык на панэлі інструментаў</translation>
 <translation id="9124978074365039456">Знаходзьце тавары, перакладайце тэксты і распазнавайце навакольныя аб’екты з дапамогай камеры і фотагалерэі</translation>
 <translation id="9130135798965366513">Каб працягнуць, <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> абагуліць з гэтым сайтам наступныя даныя: <ph name="FIELDS_STRING"/>. Азнаёмцеся з <ph name="BEGIN_LINK1"/>палітыкай прыватнасці<ph name="END_LINK1"/> і <ph name="BEGIN_LINK2"/>ўмовамі выкарыстання<ph name="END_LINK2"/> сайта.</translation>
 <translation id="9133397713400217035">Агляд па-за сеткай</translation>
@@ -2153,7 +2173,6 @@
 <translation id="9153056436992761257">Выберыце патрэбнае месца.</translation>
 <translation id="9157212632995922070">Выберыце ўліковы запіс, каб працягнуць на <ph name="SITE_ETLD_PLUS_ONE"/></translation>
 <translation id="9158770349521403363">Абагуліць толькі змесціва</translation>
-<translation id="9161172953291434881">Ці давяраеце вы гэтаму сайту свае даныя?</translation>
 <translation id="916607977885256133">Відарыс у відарысе</translation>
 <translation id="9168847423516963845">Перамясціць адрасны радок уніз</translation>
 <translation id="9169507124922466868">Гісторыя навігацыі адкрыта напалову</translation>

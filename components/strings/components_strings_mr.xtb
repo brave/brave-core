@@ -62,7 +62,6 @@
 <translation id="1095093219235104018">Gemini वापरून शोधा आणि भरा</translation>
 <translation id="1096545575934602868">या भागात <ph name="MAX_ITEMS_LIMIT"/> पेक्षा जास्त नोंदी असू शकत नाहीत. उरलेल्या सर्व नोंदी काढून टाकल्या जातील.</translation>
 <translation id="1099928364755383720">ऑटोमॅटिक चित्रात-चित्र</translation>
-<translation id="7584468665743195331">तुमचा प्रवास पुन्हा सुरू करा बटण, तुमचा प्रवास पुन्हा सुरू करण्यासाठी आणि Brave इतिहासामध्ये संबंधित अ‍ॅक्टिव्हिटी पाहण्यासाठी एंटर प्रेस करा</translation>
 <translation id="1101672080107056897">कृतीमध्ये एरर</translation>
 <translation id="1104409666019087579">भरणे आवश्यक असलेली फील्ड रिकामी आहेत. सेव्ह करण्याआधी ती भरा.</translation>
 <translation id="8424280348953443220">पासवर्ड व्यवस्थापित करा बटण, Brave सेटिंग्जमध्ये तुमचे पासवर्ड पाहण्यासाठी आणि व्यवस्थापित करण्यासाठी अ‍ॅक्टिव्हेट करा</translation>
@@ -71,7 +70,6 @@
 <translation id="1110994991967754504"><ph name="PERMISSION_NAME"/> ची परवानगी निवडा</translation>
 <translation id="1113000785583998331">IBAN सेव्ह करायचा आहे का?</translation>
 <translation id="1113869188872983271">&amp;पुनर्क्रमित करा पूर्ववत करा</translation>
-<translation id="111897705806685148">दुसऱ्या डिव्हाइसमधील पासकी वापरा</translation>
 <translation id="1375173438929018886"><ph name="MANAGE_SYNC_FOCUSED_FRIENDLY_MATCH_TEXT"/>, तुम्ही तुमच्या Brave खाते मध्ये कोणती Brave माहिती सेव्ह करता हे व्यवस्थापित करण्यासाठी टॅब प्रेस करा आणि त्यानंतर एंटर प्रेस करा</translation>
 <translation id="1121990216147052230">माझ्यासाठी कामांची सूची तयार कर</translation>
 <translation id="1123753900084781868">आता लाइव्ह कॅप्शन उपलब्ध नाही</translation>
@@ -79,6 +77,9 @@
 <translation id="112840717907525620">धोरण कॅशे  ठीक</translation>
 <translation id="1131264053432022307">तुम्ही कॉपी केलेली इमेज</translation>
 <translation id="1132735979845538847"><ph name="ORIGIN"/> – फुल स्क्रीनमधून बाहेर पडण्यासाठी, वरून ड्रॅग करा आणि मागे जा बटणाला स्पर्श करा</translation>
+<translation id="1132789342529761192">अपलोड करण्याची शिफारस केलेली नाही</translation>
+<translation id="1136582904187541177"><ph name="ITEM_LABEL"/>, निवडलेला, मेनू आयटम. शेअरिंग बंद करण्यासाठी निवडा</translation>
+<translation id="11370190534773372">कार्डचे तपशील भरले आहेत</translation>
 <translation id="1138458427267715730">संपूर्ण वेबवरील कोणत्याही साइटवर किंमत कमी झाल्यावर सूचना मिळवा</translation>
 <translation id="1142713751288681188">पेपर टाइप</translation>
 <translation id="1142965388643537393">प्रवासाशी संबंधित माहिती</translation>
@@ -118,7 +119,6 @@
 <translation id="1195558154361252544">तुम्ही अनुमती दिलेली साइट वगळता सर्व साइटसाठी सूचना आपोआप ब्लॉक केल्या आहेत</translation>
 <translation id="1197088940767939838">नारिंगी</translation>
 <translation id="1198412233443148072"><ph name="MEMBER_FIRST_NAME"/> यांनी “<ph name="WEBSITE_TITLE"/>” हा टॅब काढून टाकला आहे</translation>
-<translation id="119944043368869598">सर्व साफ करा</translation>
 <translation id="1201402288615127009">पुढील</translation>
 <translation id="1201895884277373915">या साइटकडून अधिक</translation>
 <translation id="1204184165594298176">{0,plural, =1{फाइल कॉपी करण्यापासून ब्लॉक केली आहे}other{<ph name="FILE_COUNT"/> फाइल कॉपी करण्यापासून ब्लॉक केल्या आहेत}}</translation>
@@ -287,12 +287,12 @@
 <translation id="1462951478840426066">तुमच्या कॉंप्युटरवरील फॉंट वापरा जेणेकरून, तुम्ही उच्च फायडेलिटी आशय तयार करू शकाल</translation>
 <translation id="4855177403643365941">तुमच्या Brave खाते वर IBAN सेव्ह केला गेला</translation>
 <translation id="1467432559032391204">डावे</translation>
+<translation id="1468664791493211953">ऑफर</translation>
 <translation id="1472675084647422956">अधिक दर्शवा</translation>
 <translation id="1473183651233018052">JIS B10</translation>
 <translation id="1473495410389165587">लेखनाशी संबंधित मदत मिळवण्यासाठी ३ किंवा आणखी शब्द एंटर करा</translation>
 <translation id="147358896496811705">2A0</translation>
 <translation id="1476595624592550506">तुमचा पासवर्ड बदला</translation>
-<translation id="1481450969185702334">शोधा आणि भरा</translation>
 <translation id="1482372785911828880">जास्त बारीक</translation>
 <translation id="1483493594462132177">पाठवा</translation>
 <translation id="1484449009683144042">ही AI ची लेखनाशी संबंधित प्रायोगिक मदत आहे आणि ती नेहमीच बरोबर असेल असे नाही.
@@ -374,6 +374,7 @@
 <translation id="1619648179761984213"><ph name="USER_DISPLAY_NAME"/> यांनी टॅब काढून टाकला आहे</translation>
 <translation id="1620510694547887537">कॅमेरा</translation>
 <translation id="1623104350909869708">या पृष्ठास अतिरिक्त संवाद तयार करण्यापासून प्रतिबंधित करा</translation>
+<translation id="1624535934412288769">स्तंभ</translation>
 <translation id="1629390138158333592">वेबवर शोधा</translation>
 <translation id="1633137413609266904">{0,plural, =1{ही फाइल उघडणे अ‍ॅडमिनिस्ट्रेटर धोरणाद्वारे ब्लॉक केले आहे}other{# फाइल उघडणे अ‍ॅडमिनिस्ट्रेटर धोरणाद्वारे ब्लॉक केले आहे}}</translation>
 <translation id="1634828734222219955">एकूण</translation>
@@ -583,6 +584,7 @@
 <translation id="1988881251331415125">शब्दलेखन योग्य असल्यास, <ph name="BEGIN_LINK"/>कनेक्टिव्हिटी निदान रन करून पहा<ph name="END_LINK"/>.</translation>
 <translation id="1991370806334788445">तृतीय पक्ष कुकीना अनुमती देऊन पहा, ज्यामुळे ब्राउझिंगसंबंधित संरक्षण कमी होईल, पण साइटची वैशिष्ट्ये अपेक्षेनुसार काम करण्याची शक्यता वाढेल.</translation>
 <translation id="1992331125980284532">JIS B3</translation>
+<translation id="1995173078718234136">आशय स्कॅन करत आहे...</translation>
 <translation id="1996557034791506430">परवानगी काढून टाकायची का?</translation>
 <translation id="1997484222658892567"><ph name="URL"/> ला तुमच्या स्थानिक काँप्युटरवर मोठ्या प्रमाणावर डेटा कायमचा स्टोअर करायचा आहे</translation>
 <translation id="1997774360448418989">पेपर (लाइटवेट)</translation>
@@ -602,6 +604,7 @@
 <translation id="2025891858974379949">असुरक्षित आशय</translation>
 <translation id="2027465737841872819">प्लॅस्टिक</translation>
 <translation id="2027707238798802149">कार्ड उपलब्ध नाही</translation>
+<translation id="2028329426302356196">डाउनलोड करण्याची शिफारस केलेली नाही</translation>
 <translation id="2032962459168915086"><ph name="BEGIN_LINK"/>प्रॉक्सी आणि फायरवॉल तपासणे<ph name="END_LINK"/></translation>
 <translation id="1211671941710012208">Brave चा हा इंस्टन्स मॅन्युअली सेट केलेल्या कमांड लाइन फ्लॅगसह रन होत आहे. लक्षात ठेवा, की कमांड लाइन फ्लॅग कधीही बदलू शकतात आणि त्यांना सपोर्ट नाही.</translation>
 <translation id="2033900728810589426">शॉर्टकट हा <ph name="DEFAULT_SEARCH_PROVIDER_KEYWORD_POLICY_NAME"/> द्वारे परिभाषित केलेल्या शोध पुरवठादाराच्या डीफॉल्ट कीवर्डसारखा असू शकत नाही: <ph name="SHORTCUT_NAME"/></translation>
@@ -666,7 +669,6 @@
 <translation id="2126374524350484896">पीडीएफ निर्माता:</translation>
 <translation id="2127090458081644412">पासवर्ड या डिव्हाइसवर सेव्ह केला आहे</translation>
 <translation id="2127747486437921899">तिरपे</translation>
-<translation id="2129163794581571479">पर्सनल इंटेलिजन्स सह Gemini द्वारे सक्षम केलेले. वर्धित ऑटोफिलमध्ये सुधारणा करण्यासाठी तुमच्या विनंत्या, पेजची शीर्षके आणि URLs यांचे पुनरावलोकन केले जाऊ शकते. <ph name="BEGIN_LINK"/>सेटिंग्ज व्यवस्थापित करणे<ph name="END_LINK"/></translation>
 <translation id="2130448033692577677">DnsOverHttpsMode धोरण सेट केले नसल्यामुळे तुम्ही नमूद केलेली टेम्पलेट कदाचित लागू केली जाऊ शकत नाहीत.</translation>
 <translation id="2130699163006053678">A3x7</translation>
 <translation id="2131006834960167560">पेमेंट ऑटोफिल सुरू करा हे पूर्ण उंचीवर उघडले आहे.</translation>
@@ -689,7 +691,6 @@
 <translation id="2155260325161282517">५ x ७ इं</translation>
 <translation id="8044375818484186220">तुम्ही संपूर्ण Brave उत्पादनांवर सेव्ह केलेले पत्ते वापरू शकता. यामुळे तुमचा ऑफिसचा सद्य पत्ता बदलणार नाही. तो तुमच्या <ph name="ACCOUNT"/> Brave खाते मध्ये सेव्ह केला जाईल</translation>
 <translation id="2157640075051554492">किमतीचा माग ठेवण्यासंबंधी सूचना</translation>
-<translation id="2158964559178498011">ऑटोफिल आणखी ठिकाणी काम करते — माहिती शोधण्यासाठी आणि भरण्यासाठी दोनदा Ctrl प्रेस करा</translation>
 <translation id="2161656808144014275">मजकूर</translation>
 <translation id="2162435186600002085">प्राथमिक हेडर लोगो</translation>
 <translation id="2162535140284745414">AI वापरून ब्राउझ करण्याचे नवीन मार्ग शोधण्यात तुम्हाला मदत करू शकणाऱ्या रीअल-टाइम सूचना मिळवा.</translation>
@@ -725,7 +726,6 @@
 <translation id="22081806969704220">ट्रे ३</translation>
 <translation id="2210794033760923560">अहवाल अपलोड करा</translation>
 <translation id="2212735316055980242">धोरण आढळले नाही</translation>
-<translation id="2213606439339815911">एंट्री आणत आहे...</translation>
 <translation id="2213612003795704869">पेज प्रिंट केले आहे</translation>
 <translation id="4680299265942129298">तुमचे शेअर केलेले टॅब गट वापरणे पुढे सुरू ठेवण्यासाठी Brave अपडेट करा</translation>
 <translation id="2214453882118345682">तुमचा कॅमेरा वापरून, तुम्ही जे पाहता ते खरेदी करा, त्याचे भाषांतर करा आणि ते ओळखा.</translation>
@@ -926,6 +926,7 @@
 <translation id="2526062290525841862">हे अ‍ॅप रन करण्यासाठी, आयसोलेटेड वेब ॲप विकसक मोड पुन्हा सुरू करा</translation>
 <translation id="5151177152796946073">तुम्ही संपूर्ण Brave उत्पादनांवर सेव्ह केलेले पत्ते वापरू शकता. हा पत्ता तुमच्या Brave खाते <ph name="ACCOUNT"/> मध्ये सेव्ह केला जाईल.</translation>
 <translation id="2527451058878391043">तुमचा CVC हा तुमच्या कार्डच्या समोरील बाजूस असतो. तुमच्या कार्ड नंबरच्या सर्वात वरती हा चार अंकी कोड आहे.</translation>
+<translation id="2527614414460013324"><ph name="ITEM_LABEL"/>, निवडलेला</translation>
 <translation id="2529899080962247600">या भागात <ph name="MAX_ITEMS_LIMIT"/> पेक्षा जास्त नोंदी असू शकत नाहीत. उरलेल्या सर्व नोंदी दुर्लक्षित केल्या जातील.</translation>
 <translation id="2530042584066815841">माउस लॉक आणि वापर</translation>
 <translation id="2535659140340599600">{COUNT,plural, =1{आणि आणखी एक}other{आणि आणखी #}}</translation>
@@ -1006,6 +1007,7 @@
 <translation id="2666092431469916601">शीर्ष</translation>
 <translation id="2666117266261740852">इतर टॅब किंवा ॲप्स बंद करा</translation>
 <translation id="266935134738038806">साइटवर भेट द्या</translation>
+<translation id="2670682833829583790"><ph name="ITEM_LABEL"/>, मेनू आयटम. शेअरिंग सुरू करण्यासाठी निवडा</translation>
 <translation id="2672201172023654893">तुमचे ब्राउझर व्यवस्थापित केलेले नाही.</translation>
 <translation id="2674170444375937751">तुमची खात्री आहे की तुम्ही ही पेज आपल्‍या इतिहासातून हटवू इच्छिता?</translation>
 <translation id="2675716371350192683">तुमचा आशय AI मध्ये सुधारणा करण्यासाठी वापरला जाणार नाही. तुमची संस्था ही सेटिंग्ज कधीही बदलू शकते.</translation>
@@ -1077,6 +1079,7 @@
 <translation id="2803320044666896137">वापरकर्ता संलग्न नसल्यामुळे या धोरणाच्या मूल्याकडे दुर्लक्ष केले जाते.</translation>
 <translation id="2807052079800581569">इमेज Y स्थिती</translation>
 <translation id="2808278141522721006">तुम्ही <ph name="SETTINGS"/> मध्ये Windows Hello सुरू किंवा बंद करू शकता</translation>
+<translation id="2820159698793041599">प्रॉक्सी सर्व्हरला सुरक्षित कनेक्शन स्थापित करता आले नाही.</translation>
 <translation id="2820957248982571256">स्कॅन होत आहे...</translation>
 <translation id="282457273878278063">संपर्क माहिती व्यवस्थापित करा</translation>
 <translation id="2824775600643448204">पत्ता आणि शोध बार</translation>
@@ -1206,7 +1209,6 @@
 <translation id="3041584414879052436">आता विकत घेऊन, नंतर पैसे देण्याची सुविधा देणाऱ्या जारीकर्त्यांची सूची बंद केली आहे.</translation>
 <translation id="3041612393474885105">सर्टिफिकेट माहिती</translation>
 <translation id="5109572183258601052">Brave आता फॉर्मची स्मार्ट समज वापरून आणखी फॉर्म डिटेक्ट करू शकते आणि भरू शकते. हे करण्यासाठी, पेजचा आशय आणि URLs वर क्लाउडमधील खाजगी स्पेसमध्ये प्रक्रिया केली जाऊ शकते. सेटिंग्जमधून व्यवस्थापित करा.</translation>
-<translation id="9014065296419901407">तुमची माहिती <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE_1"/> मध्ये सेव्ह करा आणि सर्व Brave उत्पादनांवर फॉर्म भरणे यासारखी कामे अधिक जलद पूर्ण करा. तुम्ही <ph name="ACCOUNT"/> साठी <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE_2"/> मध्ये <ph name="BEGIN_LINK"/>तुमची माहिती व्यवस्थापित करणे<ph name="END_LINK"/> हे करू शकता</translation>
 <translation id="8418829431154568330">टाइमस्टॅंप, होस्ट आणि क्लायंट सेशन आयडी यांच्या समावेशासह Brave रिमोट डेस्कटॉप इतिहास</translation>
 <translation id="2396578282884469363">तुम्ही सामान्यपणे साइटशी सुरक्षितरीत्या कनेक्ट करता, पण Brave ला या वेळी सुरक्षित कनेक्शन वापरता आले नाही. हल्लेखोर हा तुमच्या नेटवर्क कनेक्शनवरील माहिती चोरण्याचा किंवा त्यामध्ये फेरबदल करण्याचा प्रयत्न करत असू शकतो. <ph name="BEGIN_LEARN_MORE_LINK"/>या चेतावणीबद्दल अधिक जाणून घ्या<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="3052964831964880138"><ph name="PRODUCT_NAME"/> पासून किमतीमध्ये <ph name="PRICE_DROP"/> घसरण</translation>
@@ -1255,6 +1257,7 @@
 <translation id="3120807611504813890">एन्व्हलप (लाइटवेट)</translation>
 <translation id="3121994479408824897"><ph name="DOMAIN"/> वर जा</translation>
 <translation id="3126023634486644099">लेबल (पर्मनंट)</translation>
+<translation id="3128081114752791872">प्रॉक्सी सर्व्हरचे सुरक्षा सर्टिफिकेट अवैध आहे.</translation>
 <translation id="3131746543143948171">ही साइट फिशिंग, मालवेअर आणि घोटाळ्यांशी संबंधित इतर साइटसारखी दिसते. <ph name="BEGIN_LEARN_MORE_LINK"/>अधिक जाणून घ्या<ph name="END_LEARN_MORE_LINK"/></translation>
 <translation id="3132345256151444894">निवारणाचा क्रमांक सेव्ह करा</translation>
 <translation id="3133565499688974786"><ph name="SEARCH_ENGINE_NAME"/> हे आता तुमचे डीफॉल्ट शोध इंजीन आहे</translation>
@@ -1266,7 +1269,6 @@
 <translation id="3141337053413339205">या टॅबवर स्विच करा.</translation>
 <translation id="3144458715650412431">चाचणी धोरणे लागू केली आहेत. chrome://policy/test येथे त्यांचे पुनरावलोकन करा आणि रीसेट करा. ॲडमिन धोरणे लागू केली जाणार नाहीत.</translation>
 <translation id="3145945101586104090">प्रतिसाद डीकोड करण्यात अयशस्वी</translation>
-<translation id="479428530563775053">तुमची माहिती <ph name="GOOGLE_WALLET_TITLE"/> मध्ये सेव्ह करा आणि सर्व Brave उत्पादनांवर फॉर्म भरणे यासारखी कामे अधिक जलद पूर्ण करा. तुम्ही <ph name="ACCOUNT"/> साठी तुमच्या खाजगी पास सेटिंग्जमध्ये <ph name="HOW_INFO_IS_USED_LINK"/> नियंत्रित करू शकता. <ph name="PRIVACY_POLICY_LINK"/></translation>
 <translation id="3150653042067488994">तात्पुरती सर्व्हर एरर</translation>
 <translation id="6312561205154152917">शीट तयार करा बटण, नवीन Brave शीट झटपट तयार करण्यासाठी अ‍ॅक्टिव्हेट करा</translation>
 <translation id="3154506275960390542">या पेजवर एक फॉर्म आहे जो कदाचित सुरक्षितपणे सबमिट होणार नाही. तुम्ही पाठविलेला डेटा प्रवासादरम्यान इतर पाहू शकतात किंवा सर्व्हर प्राप्त करत असलेल्या आक्रमणकर्त्याद्वारे सुधारित केले जाऊ शकते.</translation>
@@ -1299,6 +1301,7 @@
 <translation id="3196374699162453920">बुकिंग कोड</translation>
 <translation id="3196902089458890316">आणखी चांगल्या प्रतिसादांसाठी नेहमी सुसंबद्ध टॅब शेअर करायचे का?</translation>
 <translation id="3197136577151645743">तुम्ही हे डिव्हाइस सक्रियपणे कधी वापरता त्याबद्दल जाणून घेण्याची विनंती करू शकते</translation>
+<translation id="3201749168732432347">ऑफर आणि लॉयल्‍टी कार्ड</translation>
 <translation id="6629751330289763215"><ph name="MANAGE_SYNC_FOCUSED_FRIENDLY_MATCH_TEXT"/>, Brave सेटिंग्जमध्ये तुम्ही कोणती माहिती सिंक करता ते व्यवस्थापित करण्यासाठी टॅब आणि त्यानंतर एंटर प्रेस करा</translation>
 <translation id="3203025201812691413">URL रिकामी असू शकत नाही</translation>
 <translation id="320323717674993345">पेमेंट रद्द करा</translation>
@@ -1446,6 +1449,7 @@
 <translation id="3443504041532578451">ऑप्टिकल डिस्क (सॅटिन)</translation>
 <translation id="3447661539832366887">या डिव्हाइसच्या मालकाने डायनासोर गेम बंद केला आहे.</translation>
 <translation id="3447884698081792621">सर्टिफिकेट दाखवा (<ph name="ISSUER"/> ने जारी केलेले)</translation>
+<translation id="3449239216441121005">प्रिंट करण्याची शिफारस केलेली नाही</translation>
 <translation id="3450323514459570273">तुमची MIDI डिव्हाइस नियंत्रित आणि रीप्रोग्राम करण्यास सांगू शकते</translation>
 <translation id="3452404311384756672">मध्यंतर मिळवा:</translation>
 <translation id="345268527248907593">या साइटवर पोहचू शकत नाही</translation>
@@ -1485,6 +1489,7 @@
 <translation id="3525435918300186947">MIDI डिव्हाइस नियंत्रित आणि रीप्रोग्राम करायची आहेत का?</translation>
 <translation id="3527624163937328588">अटॅचमेंट काढून टाका</translation>
 <translation id="3528171143076753409">सर्व्हरचे सर्टिफिकेट विश्वसनीय नाही.</translation>
+<translation id="3530523231174451299">प्रोमो कोड आणि लॉयल्‍टी कार्ड यांसारख्या माहितीचा समावेश आहे</translation>
 <translation id="3530944546672790857">{COUNT,plural, =0{ सिंक केलेल्या डिव्हाइसवर किमान 1 आयटम}=1{1 आयटम (सिंक केलेल्या डिव्‍हाइसवर आणखी काही)}other{# आयटम (सिंक केलेल्या डिव्‍हाइसवर आणि आणखी काही)}}</translation>
 <translation id="3531366304259615706">स्क्रीन लॉक वापरा</translation>
 <translation id="3531780078352352885">जॉब पत्रके</translation>
@@ -1509,7 +1514,6 @@
 <translation id="3558335486599406178">IBAN Google Wallet मध्ये सेव्ह केला आहे</translation>
 <translation id="3558573058928565255">दिवसापर्यंत</translation>
 <translation id="3559897352860026926">तुमच्या अ‍ॅडमिनिस्ट्रेटरला त्यांच्या <ph name="CLOUD_PROVIDER"/> कॉन्फिगरेशन सेटिंग्जची पडताळणी करण्यास सांगा.</translation>
-<translation id="3560824484345057728">संबंधित साइट पहा</translation>
 <translation id="3566021033012934673">तुमचे कनेक्शन खाजगी नाही</translation>
 <translation id="3566336457819493938">२१५ x ३१५ मिमी</translation>
 <translation id="3566681680543111735">व्हेरिएशनची स्ट्रिंग कॉपी करा</translation>
@@ -1546,7 +1550,6 @@
 <translation id="3274500070896023877"><ph name="RUN_CHROME_SAFETY_CHECK_FOCUSED_FRIENDLY_MATCH_TEXT"/>, Brave सेटिंग्जमध्ये सुरक्षितता तपासणी रन करण्यासाठी टॅब आणि त्यानंतर एंटर प्रेस करा</translation>
 <translation id="3615354126333642335"><ph name="TEXT"/>, <ph name="SUBTEXT"/></translation>
 <translation id="1705437522221127648">Google Wallet मध्ये हा IBAN सेव्ह करता आला नाही. त्याऐवजी तो या डिव्हाइसवरील Brave मध्ये सेव्ह केला आहे. तुम्ही पुढील वेळी हा IBAN वापराल, तेव्हा Brave तुम्हाला पुन्हा विचारेल.</translation>
-<translation id="3621401353678567613">तुम्ही माग ठेवत असलेल्या उत्पादनांसाठी किमतीतील घट याच्याशी संबंधित सूचना मिळवण्याकरिता, सेटिंग्जमध्ये नोटिफिकेशन सुरू करा.</translation>
 <translation id="362276910939193118">पूर्ण इतिहास दर्शवा</translation>
 <translation id="5043591794632164789">तुमचा कॅमेरा वापरण्यासाठी, Brave ला <ph name="LINK"/> मध्ये अ‍ॅक्सेस द्या.</translation>
 <translation id="3624292976554877583">लेबल (मॅट)</translation>
@@ -1574,7 +1577,6 @@
 <translation id="3655670868607891010">तुम्ही हे वारंवार पहात असल्यास, हे वापरून पहा <ph name="HELP_LINK"/>.</translation>
 <translation id="3658742229777143148">पुनरावृत्ती</translation>
 <translation id="3659521826520353662">अ‍ॅडमिनिस्ट्रेटरने परिभाषित केलेल्या कोणत्या वेबसाइटना भेट दिली आहे आणि कधी: <ph name="ALLOWLISTED_WEBSITES"/></translation>
-<translation id="3663760610864720538">पर्सनल इंटेलिजन्स सह Gemini द्वारे सक्षम केलेले. <ph name="BEGIN_LINK"/>सेटिंग्ज व्यवस्थापित करणे<ph name="END_LINK"/></translation>
 <translation id="3664479564786885722">या उत्पादनाची विक्री करणाऱ्या इतर स्टोअरवरून खरेदीचे आणखी पर्याय शोधा.</translation>
 <translation id="3664782872746246217">कीवर्ड:</translation>
 <translation id="3670030362669914947">नंबर</translation>
@@ -1625,7 +1627,6 @@
 <translation id="8077319455765501118">macOS Keychain सह Brave Password Manager वापरण्यासाठी, Brave पुन्हा लाँच करा आणि Keychain च्या अ‍ॅक्सेसची अनुमती द्या. पुन्हा लाँच केल्यानंतर तुमचे टॅब पुन्हा उघडतील.</translation>
 <translation id="2967969024210491578">पासवर्ड ऑटोफिल करण्यासाठी Brave ब्राउझरला यापुढे तुमच्या फिंगरप्रिंटची आवश्यकता असणार नाही</translation>
 <translation id="3729811201279509483">मॅन्युअली टॅब जोडा</translation>
-<translation id="3732370487905329239">डिलिव्हरीची अंदाजे तारीख</translation>
 <translation id="8656776619448807468">Brave ब्राउझर हा <ph name="APP_NAME"/> वर तुमची संवेदनशील माहिती भरण्याचा प्रयत्न करत आहे.</translation>
 <translation id="3738166223076830879">तुमचा ब्राउझर तुमच्या अ‍ॅडमिनिस्ट्रेटरद्वारे व्यवस्थापित केला जातो.</translation>
 <translation id="3739842843727261045">थंब्स अपवर क्लिक केल्यावर तुम्हाला हे परिणाम आवडले आहेत असा फीडबॅक सबमिट केला जातो</translation>
@@ -1670,7 +1671,6 @@
 <translation id="3800436529451849929"><ph name="SITE"/> साइटवरून</translation>
 <translation id="3801297763951514916">तुम्ही अनेकदा भेट देता</translation>
 <translation id="380329542618494757">नाव</translation>
-<translation id="3309359684969494714">तुम्ही Brave मध्ये खरेदी करता, तेव्हा पर्याय म्हणून ईवॉलेट पहा</translation>
 <translation id="3803801106042434208">ही शोध इंजीन तुमच्या प्रदेशामध्ये लोकप्रिय आहेत</translation>
 <translation id="3804112825000113857">ऑटोफिल सेटिंग्ज पहा</translation>
 <translation id="9139904989334087578">Brave मध्ये केलेल्या खरेदीसाठी पेमेंट पद्धत ऑटोफिल करण्याकरिता ती तुमच्या Brave खाते मध्ये सेव्ह करा</translation>
@@ -1848,11 +1848,9 @@
 <translation id="4107047499377819067">VPN बॅकग्राउंड सेवांचे इंस्टॉलेशन सुरू झाले आहे, यासाठी काही मिनिटे लागू शकतात.</translation>
 <translation id="4110642094637545339">Google Pay, AfterPay लोगो</translation>
 <translation id="4110652170750985508">तुमचे पेमेंट पुन्हा एकदा तपासा</translation>
-<translation id="411071007970303441">सर्व घटक</translation>
 <translation id="4112140312785995938">मागे शोधा</translation>
 <translation id="270198531912208609">तुम्हाला हे कार्ड तुमच्या Brave खाते मध्ये आणि या डिव्हाइसवर सेव्ह करायचे आहे का?</translation>
 <translation id="4114146879518089587">साइटवर पुढे सुरू ठेवा</translation>
-<translation id="4115378294792113321">किरमिजी</translation>
 <translation id="4116701314593212016">JIS B7</translation>
 <translation id="4116798170070772848">RA2</translation>
 <translation id="4117700440116928470">धोरण कक्षा याला सपोर्ट नाही.</translation>
@@ -1963,6 +1961,7 @@
 <translation id="4297502707443874121"><ph name="THUMBNAIL_PAGE"/> पेजची थंबनेल</translation>
 <translation id="4297937944457164390"><ph name="ATTRIBUTE_NAME"/> अपडेट केला आहे</translation>
 <translation id="4298148761711700950">QR अपलोड न करता झटपट पेमेंट करा</translation>
+<translation id="4298297436255194165"><ph name="WEEKDAY"/> • <ph name="DATE"/></translation>
 <translation id="4298925811540301889">या साइटसाठीच्या कुकी तुमच्या ChromeOS डिव्हाइसवर सिंक केल्या जातात. तुम्ही काय सिंक करता हे व्यवस्थापित करण्यासाठी, <ph name="SYNC_SETTINGS"/> वर जा.</translation>
 <translation id="4299360487321267760"><ph name="APP_NAME"/> स्रोत <ph name="SOURCE_INDEX"/></translation>
 <translation id="4299919199185766032">शॉर्टकटचे नाव अनुमती असलेल्या <ph name="MAX_LENGTH"/> वर्ण इतक्या कमाल लांबीपेक्षा मोठे आहे.</translation>
@@ -2060,7 +2059,6 @@
 <translation id="3741072729587003870">तुमच्या <ph name="DEVICE_NAME"/> वरील Brave वर आधीच पाठवला आहे</translation>
 <translation id="7615139038297294584">साइट सेटिंग्ज व्यवस्थापित करा बटण, Brave सेटिंग्जमध्ये परवानग्या आणि सर्व साइटवर स्टोअर केलेला डेटा व्यवस्थापित करण्यासाठी अ‍ॅक्टिव्हेट करा</translation>
 <translation id="4451135742916150903">HID डिव्हाइसशी कनेक्ट करण्याची विनंती करू शकते</translation>
-<translation id="8416018650396907203">तुम्ही नुकताच वापरलेला पासवर्ड डेटा भंगामध्ये आढळला होता. तुमची खाती सुरक्षित करण्यासाठ, Brave पासवर्ड व्यवस्थापक तुमचे सेव्ह केलेले पासवर्ड तपासण्याची शिफारस करतो.</translation>
 <translation id="4454620051637646665">बॅनर डिसमिस करा</translation>
 <translation id="4458013283022578512">प्रश्न एंटर करा</translation>
 <translation id="4458516738555515761">धोरण फेच करा</translation>
@@ -2072,6 +2070,7 @@
 <translation id="447665707681730621"><ph name="BUBBLE_MESSAGE"/>. <ph name="LEARN_MORE_TEXT"/></translation>
 <translation id="4477350412780666475">पुढील ट्रॅक</translation>
 <translation id="4480760608050410381">MP4 व्हिडिओ</translation>
+<translation id="4487815908577379452">ऑफर आणि लॉयल्टी कार्ड भरा</translation>
 <translation id="4489023393592172404">एन्व्हलप काकू ४</translation>
 <translation id="4489977488133295402">पेमेंट पद्धती ऑटोफिल करण्यासाठी हे तुम्हीच आहात याची पडताळणी करा</translation>
 <translation id="4490717597759821841">A7</translation>
@@ -2132,10 +2131,10 @@
 <translation id="4603727370377253901">फ्लाइटची आरक्षणे</translation>
 <translation id="8338928872956435647">Brave शी संबंधित टिपा पहा</translation>
 <translation id="460848736049414407">अ‍ॅडमिनने ब्लॉक केलेली</translation>
-<translation id="4610279718074907952">ही साइट <ph name="SET_OWNER"/> द्वारे परिभाषित केलेल्या गटामध्ये आहे, जी तुमच्या अ‍ॅक्टिव्हिटी पाहू शकते</translation>
 <translation id="4612631413844865947"><ph name="PAYMENT_APP_ORIGIN"/> द्वारे <ph name="MERCHANT_ORIGIN"/> वर तुमच्या ऑर्डरवर प्रक्रिया करताना एरर आली.</translation>
 <translation id="4612904677925722054">या साइटमध्ये प्रौढ आशय असू शकतो. तुम्ही या वेबसाइटला भेट देऊ शकता अशी आई-वडिलांनी किंवा पालकांनी मंजुरी देणे आवश्यक आहे.</translation>
 <translation id="4613873770449493819">URL ने <ph name="GEMINI_ENTERPRISE_PRODUCT_NAME"/> डोमेनकडे निर्देशित करणे आवश्यक आहे.</translation>
+<translation id="4615154194248230658">हा पॅटर्न वैध ईमेल अ‍ॅड्रेस डोमेनशी जुळत नाही असे दिसते. वापरकर्त्यांना कदाचित साइन इन करता येणार नाही किंवा सद्य प्रोफाइल काढून टाकल्या जाऊ शकतात.</translation>
 <translation id="4619564267100705184">हे तुम्हीच असल्याची पडताळणी करा</translation>
 <translation id="4619669610757527494">Google Wallet मध्ये ड्रायव्हरचा परवाना सेव्ह करा</translation>
 <translation id="4622292761762557753">तरीही ट्रान्सफर करा</translation>
@@ -2172,8 +2171,8 @@
 <translation id="4678379207584374453"><ph name="BEGIN_LINK"/>अधिक जाणून घ्‍या<ph name="END_LINK"/></translation>
 <translation id="4682496302933121474">पेजचे भाषांतर करायचे आहे का?</translation>
 <translation id="468314109939257734">तुमचा व्हर्च्युअल कार्ड नंबर पहा</translation>
-<translation id="4684818564800397688">ऑटोफिल आणखी ठिकाणी काम करते — माहिती शोधण्यासाठी आणि भरण्यासाठी ⌘ दोनदा प्रेस करा</translation>
 <translation id="4686942373615810936">आता तयार केला आहे</translation>
+<translation id="468826602575103388">शेअरिंग बंद करण्यासाठी निवडा</translation>
 <translation id="4690205240253392065">नंतर पेमेंट करण्याची सेवा देणारा पुरवठादार निवडा</translation>
 <translation id="4692623383562244444">शोध इंजिने</translation>
 <translation id="4695702626068620848"><ph name="KEYWORD"/> - <ph name="KEYWORD_SHORT_NAME"/> ला विचारा</translation>
@@ -2238,6 +2237,7 @@
 <translation id="4775456404799771098">तुम्ही फाइल कायमची गमवाल</translation>
 <translation id="477945296921629067">{NUM_POPUPS,plural, =1{पॉप-अप ब्लॉक केला}other{# पॉप-अप ब्लॉक केले}}</translation>
 <translation id="4780366598804516005">मेलबॉक्स १</translation>
+<translation id="4784349455504343791"><ph name="WEBSITE_ORIGIN"/> ला तुमच्या डिजिटल वॉलेटमधून वैयक्तिक माहिती वापरायची आहे.</translation>
 <translation id="4785273477715803444">लॉग फिल्टर करा</translation>
 <translation id="752757955979594126">Brave खाते व्यवस्थापित करा</translation>
 <translation id="4785689107224900852">या टॅबवर स्विच करा</translation>
@@ -2279,6 +2279,7 @@
 <translation id="4850886885716139402">पहा</translation>
 <translation id="3418609161696289726">Brave Keep मध्ये नवीन टीप झटपट तयार करा</translation>
 <translation id="4855395119669662878">तुमचा ॲडमिनिस्ट्रेटर तुमच्या फाइल <ph name="CLOUD_PROVIDER"/> मध्ये अपलोड करण्यास <ph name="DATE_TIME"/> रोजी सुरुवात करेल. तुमचा फाइल अपलोड पूर्ण होईपर्यंत तुमचे डिव्हाइस कनेक्ट केलेले ठेवा. अपलोडदरम्यान, तुम्ही फक्त स्थानिक फाइल रीड करू शकाल.</translation>
+<translation id="3197352265731042725">तुमची माहिती <ph name="GOOGLE_WALLET_TITLE"/> मध्ये सेव्ह करा आणि सर्व Brave उत्पादनांवर फॉर्म भरणे यासारखी कामे अधिक जलद पूर्ण करा. तुम्ही <ph name="ACCOUNT"/> साठी तुमच्या खाजगी पास सेटिंग्जमध्ये <ph name="HOW_INFO_IS_USED_LINK"/> नियंत्रित करू शकता.</translation>
 <translation id="485902285759009870">कोडची पडताळणी करत आहे...</translation>
 <translation id="4860260582253463350">YouTube वर पुढे सुरू ठेवण्यासाठी, आम्हाला हे तुम्हीच असल्याची खात्री करायची आहे. तुमच्या आई-वडिलांनी किंवा पालकांनी Family Link मध्ये सेट केलेली सेटिंग्ज तुम्हाला मिळतील.</translation>
 <translation id="4861514638281352187">रिड्रेस नंबर सुरक्षितपणे जोडा</translation>
@@ -2641,7 +2642,6 @@
 <translation id="5447235695608032700"><ph name="SITE"/> ला त्यांनी तुमच्याबद्दल सेव्ह केलेली माहिती वापरण्याची अनुमती द्या</translation>
 <translation id="5447973833955560753">रिकव्हरी पासवर्ड</translation>
 <translation id="5452270690849572955">हे <ph name="HOST_NAME"/> पेज सापडत नाही</translation>
-<translation id="5452923259299906094">ईवॉलेट आणि Pix वापरून पेमेंट करा</translation>
 <translation id="5455374756549232013">खराब धोरण टाइमस्टँप</translation>
 <translation id="5456428544444655325">कधीही दर्शवू नका</translation>
 <translation id="5457082343331641453">तुमच्या शोधामध्ये जोडा</translation>
@@ -2701,7 +2701,6 @@
 <translation id="5540224163453853">विनंती केलेला लेख शोधू शकलो नाही.</translation>
 <translation id="5541086400771735334">मेलबॉक्स ७</translation>
 <translation id="5541546772353173584">ईमेल जोडा</translation>
-<translation id="5541735141423273733">आगमनाची तारीख</translation>
 <translation id="1985854928719036429">तुमचा मजकूर आणि आशय व तुम्ही ज्या पेजवर लिहीत आहात त्याची URL या गोष्टी Brave ला पाठवल्या जातील. तुमचा आशय मानवी परीक्षणकर्ते AI मध्ये सुधारणा करण्यासाठी वापरणार नाहीत. तुमची संस्था ही सेटिंग्ज कधीही बदलू शकते.</translation>
 <translation id="5543722831081909240">१८० अंश</translation>
 <translation id="5546252337258681768">डिव्हाइस अनलॉक केले आहे</translation>
@@ -2755,7 +2754,6 @@
 <translation id="5619721953841297650">प्रीसेट</translation>
 <translation id="5624120631404540903">पासवर्ड व्यवस्थापित करा</translation>
 <translation id="5627344039351500898">बदलून अचूक असा करा</translation>
-<translation id="5109810772708173100">सर्व Brave उत्पादनांवर कामे अधिक जलद पूर्ण करण्यासाठी तुमची माहिती सेव्ह करा. तुमची माहिती <ph name="ACCOUNT"/> साठीच्या <ph name="IDS_AUTOFILL_GOOGLE_WALLET_TITLE"/> मध्ये सेव्ह केली आहे.</translation>
 <translation id="5629630648637658800">धोरण सेटिंग्ज लोड करण्यात अयशस्वी</translation>
 <translation id="3863024219771184526">या पेजविषयी Brave ला विचारा बटण, या पेजविषयी Brave ला विचारण्यासाठी अ‍ॅक्टिव्हेट करा</translation>
 <translation id="5631439013527180824">चुकीचे डिव्हाइस व्यवस्थापन टोकन</translation>
@@ -2792,7 +2790,6 @@
 <translation id="569000877158168851">DnsOverHttpsMode धोरण <ph name="SECURE_DNS_MODE_AUTOMATIC"/> किंवा <ph name="SECURE_DNS_MODE_SECURE"/> वर सेट करेपर्यंत DnsOverHttpsTemplates मूल्य योग्य नाही आणि ते वापरले जाणार नाही.</translation>
 <translation id="5691848789297492617">सेव्ह कार्ड पूर्ण उंचीवर उघडले.</translation>
 <translation id="5701381305118179107">मध्यभागी</translation>
-<translation id="5707154300732650394">तुमचा प्रवास पुन्हा सुरू करा</translation>
 <translation id="57094364128775171">क्लिष्ट पासवर्ड सुचवा…</translation>
 <translation id="570953204696852961">लाल ३</translation>
 <translation id="5072319759819261375">त्याऐवजी Brave मधील Gemini ला विचारा</translation>
@@ -2804,7 +2801,6 @@
 <translation id="5718326209176373202">मजकूर भाष्ये जोडा</translation>
 <translation id="5718601519531438273">पासपोर्ट आणि ड्रायव्हरचा परवाना यांसारख्या माहितीचा समावेश आहे</translation>
 <translation id="5720705177508910913">वर्तमान वापरकर्ता</translation>
-<translation id="5721147290164931316">तुमचा फोन वापरून साइन इन करण्यासाठी स्कॅन करा</translation>
 <translation id="5721367770070844253">{count,plural, =1{{website_1}}=2{{website_1}, {website_2}}=3{{website_1}, {website_2} आणि आणखी १}other{{website_1}, {website_2} आणि आणखी {more_count}}}</translation>
 <translation id="5722778418591961221">माझी ध्येये साध्य करण्यात मदत होईल असा घरच्या घरी व्यायामाचा एक दिनक्रम तयार करा</translation>
 <translation id="572328651809341494">अलीकडील टॅब</translation>
@@ -2820,7 +2816,6 @@
 <translation id="573974402615125334">टॅब गटांमध्ये शेअर करण्यासाठी, सामील होण्यासाठी आणि सहयोग करण्यासाठी, तुमचा इतिहास व टॅब सिंक करा</translation>
 <translation id="5740911612628596808">एन्व्हलप सी९</translation>
 <translation id="574392208103952083">मध्यम</translation>
-<translation id="5744350700955456407">वर्धित ऑटोफिल आता Gmail आणि Photos यांसारख्या ॲप्समधून ऑर्डर नंबर व फ्लाइट कन्फर्मेशन कोड यांसारखी माहिती शोधू शकते आणि भरू शकते</translation>
 <translation id="932970570458196494">Brave हे क्लाउडमध्ये पेजची शीर्षके आणि URLs वर प्रक्रिया करते</translation>
 <translation id="5745733273847572235">तुमच्या स्थानाची विनंती करू शकते</translation>
 <translation id="5750869797196646528">हँड ट्रॅकिंग</translation>
@@ -2848,7 +2843,6 @@
 <translation id="5787146423283493983">की करार</translation>
 <translation id="5789643057113097023">.</translation>
 <translation id="5793317771769868848">या डिव्हाइसवरून ही पेमेंट पद्धत हटवली जाईल</translation>
-<translation id="5794065675298686371">किमतीचा माग ठेवण्यासंबंधी नोटिफिकेशन सुरू करा</translation>
 <translation id="5794093550048860249">ट्रॅकिंग क्रमांक</translation>
 <translation id="7504725958983465699">“<ph name="BEGIN_LINK"/>इतर Brave उत्पादनांमधील स्मार्ट वैशिष्ट्ये<ph name="LINK_END"/>” सुरू करा</translation>
 <translation id="5797916798049571144">हे तुमच्या कार्ड माहितीसह सेव्ह केले आहे, त्यामुळे चेकआउट करताना ते आपोआप भरले जाईल</translation>
@@ -2878,6 +2872,7 @@
 <translation id="5851548754964597211">टॅब सूची</translation>
 <translation id="5851868085455377790">जारीकर्ता</translation>
 <translation id="5852909432155870672">RA4</translation>
+<translation id="5857470404774131196">कॉपी करण्याची शिफारस केलेली नाही</translation>
 <translation id="5860491529813859533">सुरू करा</translation>
 <translation id="5862579898803147654">स्टॅकर ८</translation>
 <translation id="5863515189965725638">IBAN संपादित करा</translation>
@@ -3129,7 +3124,6 @@
 <translation id="6264636978858465832">पासवर्ड व्यवस्थापकाला आणखी अ‍ॅक्सेस हवा आहे</translation>
 <translation id="6265794661083428563"><ph name="POLICY_NAME"/> धोरणाचे मूल्य कॉपी करा</translation>
 <translation id="6271264012613848937">तुमच्या संस्थेच्या धोरणांमुळे तुम्हाला <ph name="URL"/> ला भेट देण्यापासून ब्लॉक केले होते. ते अनपेक्षित असल्यास, तुमच्या अ‍ॅडमिनिस्ट्रेटरशी संपर्क साधा.</translation>
-<translation id="1300170712564922349">तुमच्या Brave इतिहासामध्ये संबंधित अ‍ॅक्टिव्हिटी पाहण्यासाठी तुमचा प्रवास पुन्हा सुरू करा</translation>
 <translation id="9136010393039243713">Brave Update</translation>
 <translation id="6278015583149890680">Google Drive आणि OneDrive</translation>
 <translation id="6279228081537458128">नंतर पेमेंट करा</translation>
@@ -3153,7 +3147,6 @@
 <translation id="6311410654831092784">कार्ड स्टॉक</translation>
 <translation id="6311642842034740437">नाव दिलेली स्थाने</translation>
 <translation id="6312113039770857350">वेबपेज उपलब्ध नाही</translation>
-<translation id="6313189007657889655">ऑर्डर आयडी</translation>
 <translation id="6316110367871394043"><ph name="CLOUD_PROVIDER"/> वर फाइल अपलोड थांबवले गेले आहे</translation>
 <translation id="63172326633386613">अ‍ॅक्सेसिबिलिटी सेटिंग्ज व्यवस्थापित करा</translation>
 <translation id="7867333304076398451">तुम्ही Brave च्या Advanced Protection Program अंतर्गत असल्यामुळे ही साइट ब्लॉक केलेली राहील. <ph name="BEGIN_LEARN_MORE_LINK"/>या चेतावणीबद्दल अधिक जाणून घ्या<ph name="END_LEARN_MORE_LINK"/></translation>
@@ -3286,6 +3279,7 @@
 <translation id="6520509611422418552"><ph name="MEMBER_FIRST_NAME"/> "<ph name="GROUP_NAME"/>" या टॅब गटामध्ये सामील झाले आहेत</translation>
 <translation id="6521745193039995384">सुरू नाही</translation>
 <translation id="7379829935006425840">अ‍ॅक्सेसिबिलिटी सेटिंग्ज व्यवस्थापित करा बटण, Brave सेटिंग्जमध्ये तुमची अ‍ॅक्सेसिबिलिटी टूल पर्सनलाइझ करण्यासाठी ॲक्टिव्हेट करा</translation>
+<translation id="652643331002043144">ही साइट फिशिंग, मालवेअर आणि घोटाळ्यांशी संबंधित इतर साइटसारखी दिसते.</translation>
 <translation id="6529173248185917884">सातवा रोल</translation>
 <translation id="6529602333819889595">&amp;पुन्हा करा हटवा</translation>
 <translation id="6532101170117367231">Brave ड्राइव्ह मध्ये सेव्ह करा</translation>
@@ -3398,6 +3392,7 @@
 <translation id="6727094998759448074">SRA4</translation>
 <translation id="672853333773293432">खाते वापरून साइन इन केले आहे</translation>
 <translation id="6732087373923685049">कॅमेरा</translation>
+<translation id="6736243959894955139">पत्ता</translation>
 <translation id="6738516213925468394">तुमचा डेटा तुमच्या <ph name="BEGIN_LINK"/>सिंक पासफ्रेज<ph name="END_LINK"/> ने <ph name="TIME"/> वाजता एंक्रिप्ट केला गेला होता. सिंक सुरू करण्यासाठी तो एंटर करा.</translation>
 <translation id="6740851646645036700">तुम्ही सध्या तुमच्या लिहिण्याची मर्यादा गाठली आहे. नंतर पुन्हा प्रयत्न करा.</translation>
 <translation id="674375294223700098">अज्ञात सर्व्हर सर्टिफिकेट एरर.</translation>
@@ -3498,7 +3493,6 @@
 <translation id="691046363691324218">निवारणाचा क्रमांक</translation>
 <translation id="6915804003454593391">वापरकर्ता:</translation>
 <translation id="6916193791494646625">डाउनलोड करण्याचे कारण द्या (आवश्यक)</translation>
-<translation id="6917795328362592458">तुम्ही नुकताच वापरलेला पासवर्ड डेटा भंगामध्ये आढळला होता. तुमची खाती सुरक्षित करण्यासाठी, पासवर्ड व्यवस्थापक तुमचे सेव्ह केलेले पासवर्ड तपासण्याची शिफारस करतो.</translation>
 <translation id="8995127535539248248">टॅब गटांमध्ये शेअर करण्यासाठी, सामील होण्यासाठी आणि सहयोग करण्यासाठी, सेटिंग्ज उघडा व Brave मध्ये साइन-इन करण्याची अनुमती द्या</translation>
 <translation id="6921197121276419421">वेब अ‍ॅप्स इंस्टॉल करण्याची अनुमती दिली आहे</translation>
 <translation id="6922905531092220751">इमेज अटॅचमेंट काढून टाका</translation>
@@ -3656,7 +3650,6 @@
 <translation id="7173338713290252554">संपूर्ण वेबवरील किमतीचा इतिहास</translation>
 <translation id="7174545416324379297">मर्ज केले</translation>
 <translation id="7175401108899573750">{SHIPPING_OPTIONS,plural, =0{<ph name="SHIPPING_OPTION_PREVIEW"/>}=1{<ph name="SHIPPING_OPTION_PREVIEW"/> आणि <ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/> आणखी}other{<ph name="SHIPPING_OPTION_PREVIEW"/> आणि <ph name="NUMBER_OF_ADDITIONAL_SHIPPING_OPTIONS"/> आणखी}}</translation>
-<translation id="7180611975245234373">रिफ्रेश करा</translation>
 <translation id="7182878459783632708">कोणतीही धोरणे सेट नाहीत</translation>
 <translation id="7186833457841277072">एन्व्हलप (इंकजेट)</translation>
 <translation id="7186840261985974511">एन्व्हलप #१२</translation>
@@ -3841,7 +3834,6 @@
 <translation id="7489919936111034362">तुमचे Google Drive स्टोरेज पूर्ण भरले आहे</translation>
 <translation id="7490622939531327327">फॉर्म आणखी चांगल्या प्रकारे समजून घेणे</translation>
 <translation id="7495528107193238112">हा आशय ब्लॉक केला गेला आहे. समस्येचे निराकरण करण्यासाठी साइटच्या मालकाशी संपर्क साधा.</translation>
-<translation id="1314010941893038514">तुम्ही Brave मध्ये खरेदी करता, तेव्हा पर्याय म्हणून ईवॉलेट आणि Pix पहा</translation>
 <translation id="7499684925421947861"><ph name="ACTOR_NAME"/> ला तुमच्यासाठी <ph name="DOMAIN"/> मध्ये साइन इन करण्याची अनुमती द्यायची आहे का?</translation>
 <translation id="7501663406926337752">पुढील लाइट तुमच्या संस्थेद्वारे फ्लॅग केलेली आहे</translation>
 <translation id="7502044688973049724">तुमची माहिती व्यवस्थापित करा</translation>
@@ -3964,7 +3956,6 @@
 <translation id="7676840398262504532">तुमची संस्था कॉपी करण्यावर लक्ष ठेवते</translation>
 <translation id="767806704757698045">फक्त सपोर्ट असलेल्या साइटवर काम करते</translation>
 <translation id="7678730592635586336">व्हिडिओ पुन्हा घ्या</translation>
-<translation id="7679287273775285018">ईवॉलेट वापरून पेमेंट करा</translation>
 <translation id="4628681623692678085">Brave सेटिंग्जमध्ये तुमचा ब्राउझिंग इतिहास पहा आणि व्‍यवस्‍थापित करा</translation>
 <translation id="7680990533995586733"><ph name="CARD_NETWORK_NAME"/>, <ph name="CARD_LAST_FOUR_DIGITS"/>, एक्स्पायर होईल <ph name="CARD_EXPIRATION"/></translation>
 <translation id="7682287625158474539">शिपिंग</translation>
@@ -4039,7 +4030,6 @@
 <translation id="7791543448312431591">जोडा</translation>
 <translation id="7798389633136518089">धोरण क्लाउड स्रोतावरून सेट केलेले नसल्यामुळे दुर्लक्षित केले.</translation>
 <translation id="7800304661137206267">मेसेज ऑथेंटिकेशनसाठी <ph name="MAC"/>  आणि की विनिमय तंत्र महणून <ph name="KX"/> सह <ph name="CIPHER"/> वापरून कनेक्शन कूटबद्ध केले आहे.</translation>
-<translation id="780228007282527248">तुमचा शोध वर्धित करण्यासाठी टॅब किंवा इमेज जोडा</translation>
 <translation id="7802523362929240268">साइट कायदेशीर आहे</translation>
 <translation id="7802989406998618639"><ph name="SIDE_OF_CARD"/> बाजूस असलेला <ph name="NUMBER_OF_DIGITS"/>-अंकी सुरक्षा कोड एंटर करा, जेणेकरून तुमची बॅक हे तुम्ही असल्याची पडताळणी करू शकेल</translation>
 <translation id="780301667611848630">नाही, नको</translation>
@@ -4064,7 +4054,6 @@
 <translation id="7844689747373518809">{COUNT,plural, =0{काहीही नाही}=1{एक अ‍ॅप <ph name="EXAMPLE_APP_1"/>}=2{२ अ‍ॅप्स <ph name="EXAMPLE_APP_1"/>, <ph name="EXAMPLE_APP_2"/>}other{# अ‍ॅप्स <ph name="EXAMPLE_APP_1"/>, <ph name="EXAMPLE_APP_2"/>, <ph name="AND_MORE"/>}}</translation>
 <translation id="7846161022626028328">एरर आली. पुन्हा प्रयत्न करा.</translation>
 <translation id="784623644169604270">कोणतीही अलीकडील अ‍ॅक्टिव्हिटी नाही</translation>
-<translation id="7848926355794727168">ऑटोमॅटिक ब्राउझिंग</translation>
 <translation id="7851768487828137624">Canary</translation>
 <translation id="7853222852810008596">या चलनामध्ये नंतर पेमेंट करा उपलब्ध नाही</translation>
 <translation id="7855695075675558090"><ph name="TOTAL_LABEL"/> <ph name="CURRENCY_CODE"/> <ph name="FORMATTED_TOTAL_AMOUNT"/></translation>
@@ -4103,6 +4092,7 @@
 <translation id="7916162853251942238">फ्लेक्सो बेस</translation>
 <translation id="7916802424606434188">नवीन विंडोमध्ये विंडो <ph name="WINDOW_INDEX"/> (<ph name="NUM_TABS"/> टॅब) उघडा</translation>
 <translation id="791698251820376781">तुमची संस्था तुम्हाला साइन इन करण्याची अनुमती देत नाही</translation>
+<translation id="7918936720558783139">ऑटोफिल वापरून चेकआउट करताना तुमची सेव्ह केलेली ऑफर उपलब्ध असेल. <ph name="BEGIN_LINK"/>ऑफर व्यवस्थापित करा<ph name="END_LINK"/></translation>
 <translation id="4734500727862452300">तुम्ही पाहत असलेल्या पेजवरील तिकिटे, इव्हेंट आणि इतर माहिती सेव्ह करा — फक्त तुम्ही भरत असलेले फॉर्म नव्हे. त्यानंतर इव्हेंटची तिकिटे आणि लॉयल्टी कार्ड यांसारखे तुमचे पास झटपट अ‍ॅक्सेस करा. तुमची सेव्ह केलेली माहिती तुमच्या डिव्हाइसवर आणि सर्व Brave उत्पादनांमध्ये दिसू शकते.</translation>
 <translation id="7930282586031445870">आता विकत घ्या, नंतर पैसे द्या यासंबंधित सेवा अटींची स्क्रीन बंद केली आहे.</translation>
 <translation id="7932035970207573919">ऑफिसचा पत्ता, <ph name="ADDRESS"/></translation>
@@ -4110,7 +4100,6 @@
 <translation id="7932579305932748336">कोट</translation>
 <translation id="79338296614623784">वैध फोन नंबर एंटर करा</translation>
 <translation id="8329449853370113380"><ph name="URL"/> ला संरक्षित आशय सुरू करायचा आहे. तुमच्या डिव्हाइसची ओळख Brave द्वारे पडताळली जाईल</translation>
-<translation id="7935318582918952113">DOM डिस्टिलर</translation>
 <translation id="7935520077478121175">मोशन सेन्सरना अनुमती आहे</translation>
 <translation id="7937163678541954811">या कार्डचा CVC एन्क्रिप्ट केला जाईल आणि जलद चेकआउट करण्यासाठी तुमच्या डिव्हाइसवर सेव्ह केला जाईल</translation>
 <translation id="7937554595067888181"><ph name="EXPIRATION_DATE_ABBR"/> रोजी एक्स्पायर होईल</translation>
@@ -4119,6 +4108,7 @@
 <translation id="7942349550061667556">लाल</translation>
 <translation id="7943397946612013052">डाउनलोड करणे ब्लॉक केले आहे</translation>
 <translation id="7943893128817522649">एकाहून अधिक फाइल आपोआप डाउनलोड करण्याची विनंती करू शकते</translation>
+<translation id="7947144323420971076">शेअरिंग सुरू करण्यासाठी निवडा</translation>
 <translation id="7947285636476623132">तुमचे कालबाह्यता वर्ष तपासा आणि पुन्हा प्रयत्न करा</translation>
 <translation id="3227327027957060968"><ph name="SEE_CHROME_TIPS_FOCUSED_FRIENDLY_MATCH_TEXT"/>, Brave च्या वैशिष्‍ट्यांविषयी जाणून घेण्यासाठी टॅब आणि त्यानंतर एंटर प्रेस करा</translation>
 <translation id="7947964969544524438">नोन ट्रॅव्हलर नंबर सुरक्षितपणे सेव्ह करा</translation>
@@ -4156,7 +4146,6 @@
 <translation id="7997855386298213183">शेअर केलेले टॅब</translation>
 <translation id="7999482381722829925">सामान्यतः दुर्लक्ष होणाऱ्या जागांकडे लक्ष देणारी, खोलीनुसार प्राधान्य दिलेली, सखोल साफसफाईची चेकलिस्ट तयार करा</translation>
 <translation id="800218591365569300">मेमरी मोकळी करण्‍यासाठी अन्य टॅब किंवा प्रोग्राम बंद करून पहा.</translation>
-<translation id="8002230960325005199">नवीन टॅबमध्ये संबंधित साइट पहा</translation>
 <translation id="8003046808285812021">“<ph name="SEARCH_TERMS"/>”</translation>
 <translation id="8004582292198964060">ब्राउझर</translation>
 <translation id="8009225694047762179">पासवर्ड व्यवस्थापित करा</translation>
@@ -4172,6 +4161,7 @@
 <translation id="8029829038322015001">लाल १</translation>
 <translation id="8032546467100845887">ट्रान्स्परसी</translation>
 <translation id="8035152190676905274">पेन</translation>
+<translation id="803703704549420287">फिल्टर साफ करा</translation>
 <translation id="8037117624646282037">डिव्हाइस अलीकडे कोणी वापरले</translation>
 <translation id="803771048473350947">फाइल</translation>
 <translation id="8038182528865038593">लाल २</translation>
@@ -4196,7 +4186,6 @@
 <translation id="8079976827192572403">धोकादायक साइट</translation>
 <translation id="8086971161893892807">मसुदा</translation>
 <translation id="8087558780672230449"><ph name="MERCHANT_ORIGIN"/> वर तुमचे पेमेंट हाताळण्यासाठी <ph name="APP_ORIGIN"/> लोड करत आहे.</translation>
-<translation id="8088680233425245692">लेख पाहण्यात अयशस्वी.</translation>
 <translation id="808894953321890993">पासवर्ड बदला</translation>
 <translation id="8091372947890762290">सक्रियकरण सर्व्हरवर प्रलंबित आहे</translation>
 <translation id="8092254339843485299">६ x ८ इं</translation>
@@ -4244,6 +4233,7 @@
 <translation id="8172809706700703589">माझ्या प्रवासासाठी पॅकिंग सूची तयार कर</translation>
 <translation id="8174047975335711832">डिव्हाइस माहिती</translation>
 <translation id="8175053171643471349">लॉयल्‍टी कार्ड व्यवस्थापित करा</translation>
+<translation id="817536628389054635">संपर्क माहिती भरली आहे: <ph name="FILLED_TYPES"/></translation>
 <translation id="4351627595884993315">तुम्ही साइन इन केले असल्यामुळे Brave तुमच्या Brave खात्यामध्ये तुमची कार्डे सेव्ह करत आहे. तुम्‍ही हे वर्तन सेटिंग्‍जमध्‍ये बदलू शकता.</translation>
 <translation id="8176440868214972690">या डिव्हाइसच्या अ‍ॅडमिनिस्ट्रेटरने खालील वेबसाइटना सेटिंग्ज किंवा धोरणे यांसारखी काही माहिती पाठवली आहे.</translation>
 <translation id="818254048113802060">{0,plural, =1{आशयामुळे <ph name="FILE_NAME"/> फाइल ब्लॉक केली गेली}other{आशयामुळे <ph name="FILE_COUNT"/> फाइल ब्लॉक केल्या गेल्या}}</translation>
@@ -4357,6 +4347,7 @@
 <translation id="8363502534493474904">विमान मोड बंद करा</translation>
 <translation id="8363929499301563123">वेबसाइट कुकी (अलीकडे भेट दिलेल्या वेबसाइटवरील साइन-इनची स्थिती कायम ठेवली जाईल)</translation>
 <translation id="8364627913115013041">सेट केलेले नाही.</translation>
+<translation id="8364664414979300296">तुमचा शोध वर्धित करण्यासाठी टॅब, फोटो आणि आणखी बरेच काही जोडा</translation>
 <translation id="836616551641291797">तुमचा ब्राउझर कसा व्यवस्थापित केला जातो याबद्दल अधिक जाणून घ्या</translation>
 <translation id="8367705492654390392">काहीही विचारा</translation>
 <translation id="8368001212524806591">किंमत ट्रॅक करणे</translation>
@@ -4479,6 +4470,7 @@
 <translation id="8577348305244205642">व्हर्च्युअल कार्ड उपलब्ध नाही</translation>
 <translation id="8579000896558714521">कीबोर्ड ओव्हरराइड करणे</translation>
 <translation id="531351359448899534">Password Manager सारखी Brave सेवा वापरून साइन इन केले आहे</translation>
+<translation id="8580478010934016252">पेमेंट पद्धतींवर जा</translation>
 <translation id="8581064022803799721">हे पेज <ph name="LAST_BOOKMARKS_FOLDER"/> मध्ये सेव्ह केले आहे.</translation>
 <translation id="858637041960032120">फोन नंबर जोडा</translation>
 <translation id="8587100480629037893">हँड ट्रॅकिंगला अनुमती नाही</translation>
@@ -4513,6 +4505,7 @@
 <translation id="8663226718884576429">ऑर्डर सारांश, <ph name="TOTAL_LABEL"/>, आणखी तपशील</translation>
 <translation id="8663909737634214500">ऑप्टिकल डिस्क</translation>
 <translation id="8664326323360157684">ब्राउझिंग डेटा हटवा...</translation>
+<translation id="8671317591140346153">सर्व ब्राउझिंग</translation>
 <translation id="8671519637524426245"><ph name="SECURE_DNS_SALT"/> मूल्य आकार आवश्यकता पूर्ण करत नाही.</translation>
 <translation id="867224526087042813">स्वाक्षरी</translation>
 <translation id="8675446170353411473">तुमच्या फाइल <ph name="CLOUD_PROVIDER"/> वर अपलोड केल्या जात आहेत</translation>
@@ -4683,6 +4676,7 @@
 <translation id="8975263830901772334">तुम्ही प्रिंट करत असलेल्या फायलींची नावे</translation>
 <translation id="8982884016487650216">PDF लोड करणे पूर्ण झाले</translation>
 <translation id="8983369100812962543">तुम्ही आता अ‍ॅपचा आकार बदलू शकता</translation>
+<translation id="8984453891367472218">गटानुसार क्रमाने लावा</translation>
 <translation id="8984785270737450103">शेअरिंग सध्या बंद केलेले आहे</translation>
 <translation id="8985112471026018799">जलद चेकआउट करण्यासाठी कार्ड सेव्ह करा</translation>
 <translation id="447219378802101672"><ph name="VIEW_CHROME_HISTORY_FOCUSED_FRIENDLY_MATCH_TEXT"/>, Brave मधील तुमचा ब्राउझिंग इतिहास पाहण्यासाठी, टॅब प्रेस करून एंटर प्रेस करा</translation>
@@ -4760,7 +4754,6 @@
 <translation id="91108059142052966">गोपनीय आशय दृश्यमान असेल तेव्हा अ‍ॅडमिनिस्ट्रेटर धोरण हे <ph name="APPLICATION_TITLE"/> सोबत स्क्रीन शेअरिंग बंद करते</translation>
 <translation id="9114101423898634479">ओळखीच्या प्रवाशाचा नंबर जोडा</translation>
 <translation id="9114524666733003316">कार्डची निश्चिती करत आहे...</translation>
-<translation id="2628864952962474930"><ph name="HISTORY_CLUSTERS_SEARCH_FOCUSED_FRIENDLY_MATCH_TEXT"/>, तुमच्या Brave इतिहासामध्ये संबंधित अ‍ॅक्टिव्हिटी पाहण्यासाठी आणि शोध पुन्हा सुरू करण्यासाठी टॅब आणि त्यानंतर एंटर प्रेस करा</translation>
 <translation id="9119042192571987207">अपलोड केला</translation>
 <translation id="9119764377203471454">अटॅचमेंट जोडता आल्या नाहीत</translation>
 <translation id="9120593907434185157">पत्ता सेव्ह करा</translation>
@@ -4786,6 +4779,7 @@
 <translation id="9155211586651734179">ऑडिओ उपकरणे कनेक्ट केली</translation>
 <translation id="9157595877708044936">सेट अप करीत आहे...</translation>
 <translation id="9158491153040481956">सार्वजनिक डेटा भंगामध्ये आढळलेला पासवर्ड तुम्ही अलीकडे बदलला आहे. समस्या आल्यास, Password Manager तुम्हाला साइन इन करण्यात मदत करू शकते.</translation>
+<translation id="9161172953291434881">तुमच्या डेटाबाबत या साइटवर तुमचा विश्वास आहे का?</translation>
 <translation id="9161794544616754735">{0,plural, =1{<ph name="FILE_NAME"/> यामध्ये संवेदनशील आशय असू शकतो}other{<ph name="FILE_COUNT"/> या फाइलमध्ये संवेदनशील आशय असू शकतो}}</translation>
 <translation id="9162097962559874470"><ph name="ORIGIN"/> – फुल स्क्रीनमधून बाहेर पडण्यासाठी, |<ph name="ACCELERATOR"/>| प्रेस करा</translation>
 <translation id="9163287596625611517">Slack मेसेज</translation>
@@ -4814,12 +4808,10 @@
 <translation id="9192361865877479444">मेटल (मॅट)</translation>
 <translation id="9193018794001479794">सविस्तरपणे सांग</translation>
 <translation id="9194783551575429711"><ph name="AI_ENGINE_NAME"/> ला विचारा</translation>
-<translation id="6436745840109002184">तुमची संस्था ही तुमच्या Brave खाते मध्ये सेव्ह करणे मर्यादित करते, तेव्हा तुम्ही टॅब गट शेअर करू शकत नाही किंवा त्यामध्ये सामील होऊ शकत नाही</translation>
 <translation id="1909245870069628406">तुमच्या Brave खाते मध्ये, <ph name="BEGIN_LINK_GMA"/>myactivity.google.com<ph name="END_LINK_GMA"/> येथे इतर स्वरूपांमधील ब्राउझिंग इतिहास असू शकतो</translation>
 <translation id="9199905725844810519">प्रिंट करणे ब्लॉक केले</translation>
 <translation id="9204089334327209740">अपलोड पूर्ण झाल्यावर, तुम्ही <ph name="CLOUD_PROVIDER"/> मध्ये तुमच्या फाइलमध्ये फेरबदल करू शकता. ट्रॅश मधील कोणत्याही फाइलसह स्थानिक स्टोरेज आपोआप काढून टाकले जाईल.</translation>
 <translation id="9205078245616868884">तुमचा डेटा तुमच्या सिंक सांकेतिक पासफ्रेझासह एंक्रिप्ट केलेला केला जातो. सिंक सुरू करण्यासाठी तो एंटर करा.</translation>
-<translation id="9207861905230894330">लेख जोडण्यात अयशस्वी.</translation>
 <translation id="9209339767782560829">तुमचे लॉगिन सर्टिफिकेट वापरताना समस्या आली.</translation>
 <translation id="9210152531668884481">मी तयार आहे</translation>
 <translation id="9213433120051936369">स्वरूप कस्टमाइझ करा</translation>

@@ -183,6 +183,11 @@
 <translation id="3559735673608367395">När appen avslutas</translation>
 <translation id="9140049656798805345">Ta bort webbplatsdata nu</translation>
 <translation id="1680858055899097121">Behåll inte flikarna mellan surfsessioner</translation>
+<translation id="3640032588085310280">Webbläsarlås</translation>
+<translation id="6801669043381499140">Privata flikar låsta</translation>
+<translation id="3923670775625289769">Lås upp privata flikar</translation>
+<translation id="1898641817963032998">Öppna vanliga flikar</translation>
+<translation id="7948624720465979899">Lås privata flikar eller hela Brave-appen med enhetens skärmlås</translation>
 <translation id="7142548388914389999">Tillåt integritetsbevarande produktanalys (P3A)</translation>
 <translation id="5254037869598726291">Anonymiserad P3A-info hjälper Brave att uppskatta den totala användningen och se till att vi förbättrar populära funktioner.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -238,6 +243,13 @@
 <translation id="6277590914988156928">Anpassa webbläsaren efter dina önskemål: tema, adressfältets placering, genvägar med mera.</translation>
 <translation id="7180865173735832675">Anpassa</translation>
 <translation id="4485415417734000333">Använd standardinställningar</translation>
+<translation id="142389341645668510">Anpassa Brave</translation>
+<translation id="157768355422369573">Nästa: Genväg i verktygsfältet</translation>
+<translation id="3267408532523306551">Nästa: Anpassa meny</translation>
+<translation id="7192842096576108479">Nästa: Tema</translation>
+<translation id="2453860139492968684">Slutför</translation>
+<translation id="4869146460927742717">Adressfältets position</translation>
+<translation id="8595331512840078460">Visa nedre verktygsfältet</translation>
 <translation id="7818938154803162778">Ok, jag hjälper till.</translation>
 <translation id="5298784657468199167">Skicka kraschrapporter</translation>
 <translation id="6188781052835527980">Skicka anonyma diagnostikrapporter om du upplever en krasch eller frysning.</translation>
@@ -387,8 +399,8 @@ Dubbelkolla att dessa kodord genererades av en enhet som du äger.
 <translation id="3974348661685061050">Testa gratis i 7 dagar</translation>
 <translation id="5789441016350810005">Brave Ads skickas när webbläsaren är i bakgrunden</translation>
 <translation id="7781069478569868053">Ny flik</translation>
-<translation id="5927196110206824867">Sponsrade bakgrundsbilder stöder Braves uppdrag att bygga en oberoende, användarvänlig webb. Och till skillnad från de stora teknikföretagen mäter vi annonsprestanda anonymt för att bevara din integritet.</translation>
-<translation id="6165508094623778733">Lär dig mer</translation>
+<translation id="1368293912421988271">Sponsrad</translation>
+<translation id="4087245663782762873">Hjälp till att stödja Braves uppdrag att bygga en oberoende, användarfokuserad webb med sponsrade annonser. Vi mäter annonsprestanda privat, utan att identifiera dig. <ph name="BEGIN_LINK"/>Läs mer/Alternativ för att välja bort<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">Bakgrundsbilder</translation>
 <translation id="8522669544471808198">Visa bakgrundsbilder</translation>
 <translation id="6258554626602400736">Visa annonser på sidan Ny flik</translation>
@@ -483,7 +495,6 @@ Dubbelkolla att dessa kodord genererades av en enhet som du äger.
 <translation id="8903462729414407077">Få uppdateringar varje vecka</translation>
 <translation id="7450323860390658083">Bli informerad om vilka webbplatser du besöker som inkräktar mest på integriteten.\n\nEndast du kan se denna integritetsstatistik. Ingen personlig information eller surfhistorik lämnar någonsin Brave-webbläsaren på din enhet.</translation>
 <translation id="6170159749517116894">Aktivera integritetsrapporter</translation>
-<translation id="1669047024429367828">Synlighet</translation>
 <translation id="5966707198760109579">Vecka</translation>
 <translation id="8987927404178983737">Månad</translation>
 <translation id="4302754476737420523">3 månader</translation>
@@ -519,9 +530,16 @@ Dubbelkolla att dessa kodord genererades av en enhet som du äger.
 <translation id="8710601165725654801">Dynamiska färger</translation>
 <translation id="7865194971711852999">Apptemat matchar bakgrundsbildens färger</translation>
 <translation id="1383876407941801731">Sök</translation>
+<translation id="6165508094623778733">Lär dig mer</translation>
 <translation id="13296465911709339">Din text har kopierats till urklipp.</translation>
 <translation id="2735834606413553397">Den offentliga adressen har kopierats till urklipp.</translation>
 <translation id="2977461003134694205">Sekretessstatistik</translation>
+<translation id="5596627076506792578">Fler alternativ</translation>
+<translation id="3679710115586761518">Integritetsrapport</translation>
+<translation id="1339885674700561397">Starta Brave-sammanfattning</translation>
+<translation id="8967142489858814610">Dölj integritetsstatistik</translation>
+<translation id="2600529277811550000">Din sammanfattning av Skydd är klar</translation>
+<translation id="8429031532928230614">Brave har haft fullt upp med att blockera det dåliga åt dig! <ph name="BEGIN_LINK"/>Se din sammanfattning<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">Integritetspolicy</translation>
 <translation id="5705882733397021510">Gå tillbaka</translation>
 <translation id="8450375131309292971">Dra för att uppdatera</translation>
@@ -796,9 +814,6 @@ Om du inte accepterar denna begäran kommer VPN inte att ansluta igen och din in
 <translation id="4945690646623486292">Välj nätverk</translation>
 <translation id="8006088103295786154">Åtkomst till Brave Wallet</translation>
 <translation id="5308380583665731573">Anslut</translation>
-<translation id="8030169304546394654">Frånkopplad</translation>
-<translation id="3423275441470187644">Lita på</translation>
-<translation id="2391762656119864333">Återkalla</translation>
 <translation id="3432029672560911238">Användarkonto</translation>
 <translation id="5753378322046059140">Byt konto</translation>
 <translation id="3897092660631435901">Meny</translation>
@@ -922,6 +937,7 @@ Om du inte accepterar denna begäran kommer VPN inte att ansluta igen och din in
 <translation id="616021855350068202">Initiera mint</translation>
 <translation id="4377316227435786423">Initiera konto</translation>
 <translation id="7474306790151660826">Initiera multisignatur</translation>
+<translation id="2391762656119864333">Återkalla</translation>
 <translation id="363258595406850968">Ange auktoritet</translation>
 <translation id="2091563464450586155">Mint till</translation>
 <translation id="1252941298291625577">Bränna</translation>
@@ -954,7 +970,7 @@ Om du inte accepterar denna begäran kommer VPN inte att ansluta igen och din in
 <translation id="7751715172931488388">Lägg till widget</translation>
 <translation id="7285167584112910782">Brave-snabbsökning</translation>
 <translation id="2326703104633309781">Använd Brave Translate</translation>
-<translation id="5802752138057422257">Icke-ASCII-tecken upptäckta!</translation>
+<translation id="6980520267116175375">Oväntade tecken upptäckta</translation>
 <translation id="442709594176931966">Visa originalmeddelande</translation>
 <translation id="2239252396088484499">Visa meddelande i ASCII-kodning</translation>
 <translation id="4530494379350999373">Ursprung</translation>
@@ -1123,11 +1139,18 @@ Om du inte accepterar denna begäran kommer VPN inte att ansluta igen och din in
 <translation id="1336494649091412226">Är du säker på att du vill lämna Brave?</translation>
 <translation id="6061635824229591714">Vill du ta bort webbplatsdata?</translation>
 <translation id="1265051174491933207">Borttagning stänger alla flikar och tar bort alla webbplatsdata för '<ph name="SITE_NAME"/>'. Detta kan inte ångras.</translation>
+<translation id="6723018374385654082">Tillägg är inte tillgängliga på interna sidor</translation>
+<translation id="7139930474949607640">Installerade tillägg</translation>
+<translation id="5734827796031203983">Tilläggsinställningar</translation>
+<translation id="4477067049793511066">Tilläggsinställningar</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> kan inte köras på den här sidan</translation>
+<translation id="2695943520968279338">Upptäck tillägg</translation>
+<translation id="5600670687554041027">Stödet för tillägg är fortfarande experimentellt. Vissa tillägg är inte byggda för mobil, så de kanske inte fungerar som förväntat.</translation>
+<translation id="8429928917752180743">Fler alternativ för <ph name="EXTENSION_NAME"/></translation>
+<translation id="4350065043422286972">Fäst</translation>
 <translation id="4426990318287827331">Ta bort data</translation>
 <translation id="7942415993090181327">Chatthistorik</translation>
 <translation id="6859935199732075666">Visa fel i Säker surfning</translation>
-<translation id="2735247450315842119">Tillåt skärmdumpar i privata flikar</translation>
-<translation id="8420414929552321089">Om det är tillåtet kommer privata flikar även att vara synliga när flera appar är öppna.</translation>
 <translation id="7956713633345437162">Mobilbokmärken</translation>
 <translation id="7984508421152399880">Köp nu</translation>
 <translation id="6261139507111008244">Stödja vårt uppdrag &amp; arbete med öppen källkod</translation>

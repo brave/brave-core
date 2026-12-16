@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/> 
 Később is módosíthatja a következő helyen: <ph name="SETTINGS_EXTENIONS_LINK"/></translation>
 <translation id="6229752134959014186">További tudnivalók a Widevine-ról</translation>
-<translation id="3318169548229684688">beszédfelismerő modell letöltése (<ph name="DOWNLOAD_SIZE"/>) a beszéd ezen az eszközön történő feldolgozásához</translation>
+<translation id="1492721339708236137">letölt egy beszédfelismerő modellt (kb. 700 MB) a beszéd ezen az eszközön történő feldolgozásához</translation>
+<translation id="3438207944895781728">lecseréli az angol beszédfelismerő modellt egy angol és más nyelveket is támogató modellre (kb. 700 MB) a beszéd ezen az eszközön történő feldolgozásához</translation>
 <translation id="6061083111980694767">A(z) <ph name="SITE_NAME"/> a következő(k)re kéri Önt:</translation>
 <translation id="3218385319396786393">Ezen az oldalon blokkolták az automatikus lejátszást.</translation>
 <translation id="4988333904713528597">Automatikus lejátszás általános engedélyezése itt: <ph name="HOST"/></translation>
@@ -163,11 +164,12 @@ Később is módosíthatja a következő helyen: <ph name="SETTINGS_EXTENIONS_LI
 <translation id="7404610376221341525">Brave kereső</translation>
 <translation id="8184318863960255706">További információ</translation>
 <translation id="780301667611848630">Köszönöm, nem</translation>
-<translation id="1162706247109707219">Az OK gombra kattintva Ön tudomásul veszi, hogy az Ön Brave-példánya NEM fogad további kritikus biztonsági javításokat, amíg Ön nem frissít Windows 10 vagy újabb verziójú operációs rendszerre. Ez a figyelmeztetés NEM jelenik meg többet.</translation>
+<translation id="8676825130735205504">Az OK gombra kattintva Ön tudomásul veszi, hogy az Ön Brave-példánya NEM fogad további kritikus biztonsági javításokat, amíg Ön nem frissít Windows 10 1809-es vagy újabb verziójú operációs rendszerre. Ez a figyelmeztetés NEM jelenik meg többet.</translation>
 <translation id="2971591422768125177">Az OK gombra kattintva Ön tudomásul veszi, hogy az Ön Brave-példánya NEM fogad további kritikus biztonsági javításokat, amíg Ön nem frissít macOS 13 vagy újabb verziójú operációs rendszerre. Ez a figyelmeztetés NEM jelenik meg többet.</translation>
 <translation id="6020553119523541665">Ez a lap aktív egy másik ablakban</translation>
 <translation id="4987392683074136770">Erre a lapra kattintva a lap tartalma megjelenik ebben az ablakban</translation>
 <translation id="8355523213948477234">Osztott nézet menügomb</translation>
+<translation id="5676222075684431564">Hivatkozás előnézete (Peek)</translation>
 <translation id="6040143037577758943">Bezárás</translation>
 <translation id="6665472986740899785">Brave értesítés hirdetés</translation>
 <translation id="5253166205743627564">Köszönjük, hogy támogatja a Brave keresőmotort azzal, hogy rákattint egy privát hirdetésre. A nagy techcégekkel ellentétben mi anonim módon mérjük a hirdetések teljesítményét, hogy megőrizzük az Ön adatainak biztonságát.</translation>
@@ -179,9 +181,17 @@ Később is módosíthatja a következő helyen: <ph name="SETTINGS_EXTENIONS_LI
 <translation id="4375473250631001683">Oldalsáv ikon elrejtése</translation>
 <translation id="2613033293035359003">Oldalsáv elrejtése</translation>
 <translation id="4233010476457917696">Oldalsáv mutatása</translation>
+<translation id="2366861772984716643">Mobilverzió megjelenítése</translation>
+<translation id="2605900499867742421">Asztali verzió megjelenítése</translation>
+<translation id="5096629228858841636">Megnyitás panelen</translation>
+<translation id="6323406350879995440">Megnyitás lapon</translation>
 <translation id="7829322605042304637">Oldalsáv ikon elrejtése</translation>
 <translation id="7349915168363514678">Oldalsáv elrejtése</translation>
 <translation id="5404213409401164238">Oldalsáv mutatása</translation>
+<translation id="6132192266829502401">Mobilverzió megjelenítése</translation>
+<translation id="5216791116109025054">Asztali verzió megjelenítése</translation>
+<translation id="7795485631246221742">Megnyitás panelen</translation>
+<translation id="7431031462514584914">Megnyitás lapon</translation>
 <translation id="9149866541089851383">Szerkesztés...</translation>
 <translation id="1181037720776840403">Eltávolítás</translation>
 <translation id="7513769021866698486">Elem szerkesztése</translation>
@@ -224,8 +234,14 @@ Később is módosíthatja a következő helyen: <ph name="SETTINGS_EXTENIONS_LI
 <translation id="208311458690012764">Nem érhető el archivált verzió</translation>
 <translation id="4515057635283480525">Az Internet Archive számos weboldal korábbi verzióit menti el. Szeretné megkeresni ezt az oldalt az Archívumban?</translation>
 <translation id="8252977752585110703">Sajnáljuk, ellenőriztük az Internet Archive-ot, és nincs benne archivált verziója ennek az oldalnak.</translation>
+<translation id="8760033542299950706">Az Internet Archive rendelkezik az oldal archivált verziójával.</translation>
+<translation id="9058191570984399120">Ugrás az archivált verzióra</translation>
 <translation id="8748778103033196270">Keresés az Archívumban</translation>
 <translation id="7369915833843501413">Keresés az Archívumban</translation>
+<translation id="7624590129416334752">Ez az oldal nem található, de elérhető egy archivált verziója</translation>
+<translation id="8866449065844831005">Átirányítjuk a(z) <ph name="DATE"/> napi archivált verzióra (<ph name="TIME_AGO"/>).</translation>
+<translation id="5752586510244325098">Átirányítjuk az archivált verzióra.</translation>
+<translation id="5705005007579711853">Átirányítás <ph name="SECONDS"/> másodperc múlva…</translation>
 <translation id="191143826155037518">A Brave-et a <ph name="BEGIN_LINK_MPL"/>Mozilla nyilvános licenc 2.0 értelmében használhatja<ph name="END_LINK_MPL"/> (MPL) és tartalmazza a <ph name="BEGIN_LINK_OSS"/>nyílt forráskódú szoftvert<ph name="END_LINK_OSS"/> különböző más licencek alatt.
  Elolvashatja a <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>útmutatót a letöltéshez és a saját építéshez<ph name="END_LINK_BUILD_INSTRUCTIONS"/> the specific <ph name="BEGIN_LINK_SOURCE_CODE"/>ennek a példánynak a készítéséhez használt forráskód<ph name="END_LINK_SOURCE_CODE"/>.</translation>
 <translation id="4474155171896946103">Összes lap hozzáadása a könyvjelzőkhöz...</translation>
@@ -300,6 +316,8 @@ Később is módosíthatja a következő helyen: <ph name="SETTINGS_EXTENIONS_LI
 <translation id="480565261566115689">Lapok minimalizálása</translation>
 <translation id="7194343495483122559">Lapok kibontása</translation>
 <translation id="1199054713803577378">Lapok minimalizálása</translation>
+<translation id="620063008506210600">Lapfa kibontása</translation>
+<translation id="4208654390747064450">Lapfa összecsukása</translation>
 <translation id="1337946268962884806">Egyedi megrendelés</translation>
 <translation id="8373664339577369248">egyedi megrendelés</translation>
 <translation id="8120600068258956006">Hozzáadás lejátszási listához</translation>
@@ -379,6 +397,7 @@ Később is módosíthatja a következő helyen: <ph name="SETTINGS_EXTENIONS_LI
 <translation id="7103144720752576727">Megnyitáskor ez automatikusan elküldi az összes nem privát lap címét és origináját a Leónak, hogy osztályozza azokat. Ha az oldaltartalom küldését is bekapcsolja, akkor az egyes lapok szövegének rövid kivonatai is elküldésre kerülnek.</translation>
 <translation id="3435896845095436175">Engedélyezés</translation>
 <translation id="9031526219709160683">A Brave segítségével optimalizálhatja a weboldal adatvédelmi beállításait. Szeretné áttekinteni a Brave javaslatait?</translation>
+<translation id="8460673600067363558">A Brave a maximális védelem érdekében automatikusan módosíthatja az adatvédelmi beállításokat a kompatibilis webhelyeken.</translation>
 <translation id="5739953050957336013">Keresési javaslatok</translation>
 <translation id="515462386448976244">Adatvédelmi beállítási javaslati eszköz</translation>
 <translation id="6911328085206170823">Ne jelenjen meg ezen az oldalon</translation>
@@ -388,6 +407,8 @@ Később is módosíthatja a következő helyen: <ph name="SETTINGS_EXTENIONS_LI
 <translation id="6501807887341963552">Téma és színek</translation>
 <translation id="6724227215236550330">A mentett jelszavak itt jelennek meg. Jelszavak importálásához a <ph name="BRAND"/> ezen az eszközön, <ph name="BEGIN_LINK"/> válasszon egy CSV fájlt<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">Jelszavak importálásához a <ph name="BRAND"/> webhelyre ezen az eszközön, válasszon ki egy CSV-fájlt</translation>
+<translation id="6818157257618475668">Jelszavak automatikus kitöltése a Brave segítségével</translation>
+<translation id="7501197127389963009">Kapcsolja ki, hogy a Brave ne töltsön ki és ne mentsen jelszavakat (például ha külső jelszókezelőt használ).</translation>
 <translation id="8570228839666486945">Eszközön futó AI</translation>
 <translation id="7447041379556102185">Eszközön történő beszédfelismerés</translation>
 <translation id="3456536577668402695">A keresései és az oldalak tartalma ezen az eszközön kerülnek feldolgozásra. Semmi sem kerül elküldésre a Brave részére, és emberi ellenőrzők sem látják.</translation>
@@ -397,6 +418,7 @@ Később is módosíthatja a következő helyen: <ph name="SETTINGS_EXTENIONS_LI
 <translation id="4250680216510889253">Nem</translation>
 <translation id="2356070529366658676">Kérés</translation>
 <translation id="4472575034687746823">Kezdő lépések</translation>
+<translation id="142389341645668510">A Brave testreszabása</translation>
 <translation id="8081858229109418493">Profilnév és ikon</translation>
 <translation id="6786747875388722282">Kiterjesztések</translation>
 <translation id="984275831282074731">Fizetési módok</translation>
@@ -409,6 +431,8 @@ Később is módosíthatja a következő helyen: <ph name="SETTINGS_EXTENIONS_LI
 <translation id="1336940801687497203">Olyan, mint a Windows</translation>
 <translation id="8721331068159819483">Ugyanaz, mint macOS-en</translation>
 <translation id="4171684937791228083">Mindig jelenjen meg az eszköztár teljes képernyős módban</translation>
+<translation id="3623948252408240879">Éjszakai mód</translation>
+<translation id="391604213407228713">Sötét mód kényszerítése a webes tartalmakon, ha a böngészőben sötét módot használ</translation>
 <translation id="5840822070878669614">Webáruház megnyitása</translation>
 <translation id="1692470335103807198">Több téma beszerzése</translation>
 <translation id="2906510232093002459">Brave alapértelmezett képek</translation>
@@ -469,7 +493,8 @@ Később is módosíthatja a következő helyen: <ph name="SETTINGS_EXTENIONS_LI
 <translation id="4209092469652827314">Nagy</translation>
 <translation id="2658845370685508484">Teljes szélesség</translation>
 <translation id="1215972473274650670">Görgethetõ fülcsík használata</translation>
-<translation id="5219886318310413094">Rögzített lapok megjelenítése minden ablakban</translation>
+<translation id="5405586650297060187">Megosztott rögzített lapok</translation>
+<translation id="3728057095856923016">A rögzített lapok ugyanazon profil összes ablakában meg lesznek osztva</translation>
 <translation id="2396127686705429331">Könyvjelzők gomb megjelenítése</translation>
 <translation id="443318149139185498">Vázlat logó használata a főmenü gombban</translation>
 <translation id="2814998458708016836">Használj széles címsort</translation>
@@ -605,7 +630,7 @@ Később is módosíthatja a következő helyen: <ph name="SETTINGS_EXTENIONS_LI
 <translation id="863171915776379000">Facebook belépés és beágyazott bejegyzések engedélyezése</translation>
 <translation id="7791141927430186653">X (korábban: Twitter) beágyazott tweetek engedélyezése</translation>
 <translation id="958971637207126733">LinkedIn beágyazott posztok engedélyezése</translation>
-<translation id="1244912498725894944">Egyes cookie-beállításokat a Brave Shields vezérli. Ezeket a &lt;a href="/content/braveShields"&gt;itt láthatja&lt;/a&gt;.</translation>
+<translation id="4429850881451192838">Egyes cookie-beállításokat a Brave Shields vezérli. Ezeket &lt;a href="chrome://settings/content/braveShields"&gt;itt láthatja&lt;/a&gt;.</translation>
 <translation id="5352519841984162795">Ezt a beállítást a Brave Shields vezérli.</translation>
 <translation id="352287031024189516">Ezt a beállítást a Google Bejelentkezés vezérli.</translation>
 <translation id="8792121506918889955">WebRTC IP kezelési szabályzat</translation>
@@ -617,7 +642,9 @@ Később is módosíthatja a következő helyen: <ph name="SETTINGS_EXTENIONS_LI
 <translation id="2224032129673914306">Szemantikus előzménykeresés</translation>
 <translation id="6045998903985162478">Indexelje a meglátogatott oldalakat, hogy könnyen megtalálja őket az előzményekben, a megnyitott lapokon és a Leóban.</translation>
 <translation id="3962946446120925966">Eszközön történő beszédfelismerés</translation>
-<translation id="6408242130028978631">Töltsön le egy beszédfelismerési modellt (<ph name="DOWNLOAD_SIZE"/>), hogy a webhelyek ezen az eszközön dolgozhassák fel a beszédet. A modell eltávolításához kapcsolja ki ezt a beállítást.</translation>
+<translation id="1496673868427056940">Töltsön le egy beszédfelismerési modellt (kb. 700 MB), hogy a webhelyek feldolgozhassák a beszédet ezen az eszközön. A modell eltávolításához válassza a „Ki” lehetőséget.</translation>
+<translation id="8666678546361132282">Angol</translation>
+<translation id="8740605753151105820">Angol és más nyelvek</translation>
 <translation id="5813105074916486721">Helyi előzménymegőrzés</translation>
 <translation id="5671611745062206644">Mennyi ideig tárolja a Brave a böngészési előzményeit helyben</translation>
 <translation id="7184510058087008090">1 nap</translation>
@@ -669,6 +696,7 @@ Később is módosíthatja a következő helyen: <ph name="SETTINGS_EXTENIONS_LI
 <translation id="814018970995616154">Ellenőrizze az URL-eket a Brave-ben tárolt nem biztonságos webhelyek listájával.</translation>
 <translation id="1144810021918451336">Nem védi meg a veszélyes webhelyek, letöltések és bővítmények ellen.</translation>
 <translation id="4905744245455598930">Védelmet nyújt a veszélyes webhelyek, letöltések és bővítmények ellen.</translation>
+<translation id="2662389865993375281">A Socket által kártevőként megjelölt bővítményeket is blokkolja.</translation>
 <translation id="5570470519803062774">Webhely és pajzsok beállításai</translation>
 <translation id="410351446219883937">Automatikus lejátszás</translation>
 <translation id="3512883292907992390">A webhelyek automatikusan lejátszhatnak videókat</translation>

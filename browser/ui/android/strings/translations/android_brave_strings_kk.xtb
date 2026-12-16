@@ -185,6 +185,11 @@
 <translation id="3559735673608367395">Қолданба жабылғанда</translation>
 <translation id="9140049656798805345">Сайттың деректерін қазір жою</translation>
 <translation id="1680858055899097121">Браузер сеанстары арасында беттерді сақтамаңыз</translation>
+<translation id="3640032588085310280">Браузерді құлыптау</translation>
+<translation id="6801669043381499140">Жеке беттер құлыпталған</translation>
+<translation id="3923670775625289769">Жеке беттердің құлпын ашу</translation>
+<translation id="1898641817963032998">Қалыпты беттерді ашу</translation>
+<translation id="7948624720465979899">Жеке беттерді немесе бүкіл Brave қолданбасын құрылғының экран құлпымен құлыптаңыз</translation>
 <translation id="7142548388914389999">Құпиялықты сақтайтын өнім аналитикасына (P3A) рұқсат беру</translation>
 <translation id="5254037869598726291">Анонимдендірілген P3A ақпараты Brave-ге жалпы пайдалануды бағалауға және танымал мүмкіндіктерді жақсартуға көмектеседі.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -240,6 +245,13 @@
 <translation id="6277590914988156928">Браузерді өз қалауыңызша теңшеңіз: тақырып, мекенжай жолағының орны, жылдам қолжетімділік белгілері және т.б.</translation>
 <translation id="7180865173735832675">Жеке бейімдеу</translation>
 <translation id="4485415417734000333">Әдепкі мәндерді пайдалану</translation>
+<translation id="142389341645668510">Brave-ті теңшеу</translation>
+<translation id="157768355422369573">Келесі: Құралдар тақтасының жарлығы</translation>
+<translation id="3267408532523306551">Келесі: Мәзірді баптау</translation>
+<translation id="7192842096576108479">Келесі: Тақырып</translation>
+<translation id="2453860139492968684">Аяқтау</translation>
+<translation id="4869146460927742717">Мекенжай жолағының орны</translation>
+<translation id="8595331512840078460">Төменгі құралдар тақтасын көрсету</translation>
 <translation id="7818938154803162778">Әрине, көмектесемін.</translation>
 <translation id="5298784657468199167">Қатта есептерді жіберу</translation>
 <translation id="6188781052835527980">Егер бағдарлама істен шықса немесе қатып қалса, диагностикалық есептерді жіберіңіз.</translation>
@@ -396,8 +408,8 @@
 <translation id="3974348661685061050">7 күн бойы тегін пайдаланып көр</translation>
 <translation id="5789441016350810005">Браузер фонда болған кезде Brave Ads деректерін жібереді</translation>
 <translation id="7781069478569868053">Жаңа бет</translation>
-<translation id="5927196110206824867">Жарнамалық фонда көрсетілетін суреттер Brave's тәуелсіз, қолданушыға басымдық беретін Интернетті құру миссиясын қолдайды. Үлкен Технология сияқты емес, біз жарнама өнімділігін құпияңыздың сақталуын қамтамасыз ету үшін анонимді түрде өлшейміз.</translation>
-<translation id="6165508094623778733">Толығырақ білу</translation>
+<translation id="1368293912421988271">Демеушілік</translation>
+<translation id="4087245663782762873">Демеушілік жарнамалар арқылы тәуелсіз, пайдаланушыға бағытталған интернетті құру бойынша Brave миссиясын қолдауға көмектесіңіз. Біз жарнама тиімділігін сізді анықтамай, құпия түрде өлшейміз. <ph name="BEGIN_LINK"/>Толығырақ/Бас тарту нұсқалары<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">Фондық суреттер</translation>
 <translation id="8522669544471808198">Фондық суреттерді көрсету</translation>
 <translation id="6258554626602400736">Жаңа қойынды бетінің жарнамаларын көрсету</translation>
@@ -492,7 +504,6 @@
 <translation id="8903462729414407077">Апта сайын жаңартулар</translation>
 <translation id="7450323860390658083">Қандай веб-сайттардың құпиялылығыңызға көбірек қауіп төндіретінін біліңіз.\n\nБұл құпиялылық статистикасын тек сіз ғана көре аласыз. Жеке деректеріңіз бен шолу тарихыңыз ешқашан құрылғыңыздағы Brave браузерінен шықпайды.</translation>
 <translation id="6170159749517116894">Құпиялылық есептерін қосу</translation>
-<translation id="1669047024429367828">Көрінушілік</translation>
 <translation id="5966707198760109579">Апта</translation>
 <translation id="8987927404178983737">Ай</translation>
 <translation id="4302754476737420523">3 ай</translation>
@@ -528,9 +539,16 @@
 <translation id="8710601165725654801">Динамикалық түстер</translation>
 <translation id="7865194971711852999">Қолданба тақырыбы тұсқағаз түстеріне сәйкес келеді</translation>
 <translation id="1383876407941801731">Іздеу</translation>
+<translation id="6165508094623778733">Толығырақ білу</translation>
 <translation id="13296465911709339">Сіздің мәтініңіз таңдауға көшірілді.</translation>
 <translation id="2735834606413553397">Қоғамдық мекенжай таңдауға көшірілді.</translation>
 <translation id="2977461003134694205">Құпиялылық статистикасы</translation>
+<translation id="5596627076506792578">Қосымша опциялар</translation>
+<translation id="3679710115586761518">Құпиялылық есебі</translation>
+<translation id="1339885674700561397">Brave қорытындысын ашу</translation>
+<translation id="8967142489858814610">Құпиялылық статистикасын жасыру</translation>
+<translation id="2600529277811550000">Shields қорытындыңыз дайын</translation>
+<translation id="8429031532928230614">Brave сіз үшін зиянды нәрселерді бұғаттаумен әлек болды! <ph name="BEGIN_LINK"/>Қорытындыңызды көру<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">Құпиялылық саясаты</translation>
 <translation id="5705882733397021510">Артқа қайту</translation>
 <translation id="8450375131309292971">Жаңарту үшін тарту</translation>
@@ -799,9 +817,6 @@
 <translation id="4945690646623486292">Желіні таңдау</translation>
 <translation id="8006088103295786154">Brave Әмиянға қол жеткізу</translation>
 <translation id="5308380583665731573">Қосу</translation>
-<translation id="8030169304546394654">Ажыраған</translation>
-<translation id="3423275441470187644">Сенім</translation>
-<translation id="2391762656119864333">Бас тарту</translation>
 <translation id="3432029672560911238">Пайдаланушы тіркелгісі</translation>
 <translation id="5753378322046059140">Тіркелгіні ауыстыру</translation>
 <translation id="3897092660631435901">Мәзір</translation>
@@ -929,6 +944,7 @@
 <translation id="616021855350068202">Монетаны инициалдау</translation>
 <translation id="4377316227435786423">Тіркелгіні инициалдау</translation>
 <translation id="7474306790151660826">Multisig инициалдау</translation>
+<translation id="2391762656119864333">Күшін жою</translation>
 <translation id="363258595406850968">Өкілеттікті орнату</translation>
 <translation id="2091563464450586155">Монета жасау</translation>
 <translation id="1252941298291625577">Жою</translation>
@@ -961,7 +977,7 @@
 <translation id="7751715172931488388">Виджет қосу</translation>
 <translation id="7285167584112910782">Жылдам әрекет іздеуі</translation>
 <translation id="2326703104633309781">Brave Аудармашыны пайдаланыңыз</translation>
-<translation id="5802752138057422257">ASCII емес таңбалар анықталды!</translation>
+<translation id="6980520267116175375">Күтпеген таңбалар анықталды</translation>
 <translation id="442709594176931966">Түпнұсқа хабарламаны көру</translation>
 <translation id="2239252396088484499">Хабарламаны ASCII кодировкасында көру</translation>
 <translation id="4530494379350999373">Шығу көзі</translation>
@@ -1130,11 +1146,18 @@
 <translation id="1336494649091412226">Brave браузерінен шығуды қалайсыз ба?</translation>
 <translation id="6061635824229591714">Сайт деректерін жою керек пе?</translation>
 <translation id="1265051174491933207">Шрединг сайт деректерін жояды және барлық '<ph name="SITE_NAME"/>' қойындыларын жабады. Бұл әрекетті болдырмау мүмкін емес.</translation>
+<translation id="6723018374385654082">Кеңейтімдер ішкі беттерде қолжетімді емес</translation>
+<translation id="7139930474949607640">Орнатылған кеңейтімдер</translation>
+<translation id="5734827796031203983">Кеңейтімдер баптаулары</translation>
+<translation id="4477067049793511066">Кеңейтім баптаулары</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> бұл бетте жұмыс істей алмайды</translation>
+<translation id="2695943520968279338">Кеңейтімдерді табу</translation>
+<translation id="5600670687554041027">Кеңейтімдерді қолдау әлі де эксперименттік. Кейбір кеңейтімдер мобильді құрылғыларға арналмаған, сондықтан олар күткендей жұмыс істемеуі мүмкін.</translation>
+<translation id="8429928917752180743"><ph name="EXTENSION_NAME"/> үшін қосымша опциялар</translation>
+<translation id="4350065043422286972">Бекітілген</translation>
 <translation id="4426990318287827331">Деректерді жою</translation>
 <translation id="7942415993090181327">Сөйлесу тарихы</translation>
 <translation id="6859935199732075666">Қауіпсіз шолу қателерін көрсету</translation>
-<translation id="2735247450315842119">Жеке қойындыларда скриншоттарға рұқсат беру</translation>
-<translation id="8420414929552321089">Рұқсат етілген болса, жеке қойындылар бірнеше қолданбалар ашық болғанда да көрінеді.</translation>
 <translation id="7956713633345437162">Мобильді бетбелгілер</translation>
 <translation id="7984508421152399880">Қазір сатып алу</translation>
 <translation id="6261139507111008244">Миссиямыз бен ашық бастапқы код жұмыстарын қолдаңыз</translation>

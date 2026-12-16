@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>。
 或稍後在 <ph name="SETTINGS_EXTENIONS_LINK"/> 變更。</translation>
 <translation id="6229752134959014186">深入瞭解 Widevine</translation>
-<translation id="3318169548229684688">下載語音辨識模型 (<ph name="DOWNLOAD_SIZE"/>),以便在此裝置上處理語音</translation>
+<translation id="1492721339708236137">下載語音辨識模型（約 700 MB），以便在此裝置上處理語音</translation>
+<translation id="3438207944895781728">將英文語音辨識模型替換為支援英文及其他語言的模型（約 700 MB），以便在此裝置上處理語音</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> 正要求您</translation>
 <translation id="3218385319396786393">此頁面已禁止自動播放</translation>
 <translation id="4988333904713528597">永遠允許自動播放 <ph name="HOST"/></translation>
@@ -163,11 +164,12 @@
 <translation id="7404610376221341525">Brave 搜尋</translation>
 <translation id="8184318863960255706">更多資訊</translation>
 <translation id="780301667611848630">不用了，謝謝</translation>
-<translation id="1162706247109707219">按一下「確定」，即表示您瞭解在更新到 Windows 10 以上版本之前，您安裝的 Brave 不會收到重要的安全性修正。此警告不會再次顯示。</translation>
+<translation id="8676825130735205504">按一下「確定」，即表示您瞭解在更新到 Windows 10 1809 版或以上版本之前，您安裝的 Brave 不會收到重要的安全性修正。此警告不會再次顯示。</translation>
 <translation id="2971591422768125177">按一下「確定」，即表示您瞭解在更新到 macOS 13 以上版本之前，您安裝的 Brave 將不會收到重大安全性更新。此警告不會再次顯示。</translation>
 <translation id="6020553119523541665">此分頁在另一個視窗中使用中</translation>
 <translation id="4987392683074136770">點擊此分頁會將其內容帶到此窗口</translation>
 <translation id="8355523213948477234">分割畫面功能表按鈕</translation>
+<translation id="5676222075684431564">連結的 Peek 預覽</translation>
 <translation id="6040143037577758943">關閉</translation>
 <translation id="6665472986740899785">Brave 通知廣告</translation>
 <translation id="5253166205743627564">感謝您點擊私人廣告來支持 Brave Search。與大型科技公司不同，我們以匿名方式衡量廣告效能，以維護您的隱私。</translation>
@@ -179,9 +181,17 @@
 <translation id="4375473250631001683">隱藏側邊欄圖示</translation>
 <translation id="2613033293035359003">隱藏側邊欄</translation>
 <translation id="4233010476457917696">顯示側邊欄</translation>
+<translation id="2366861772984716643">顯示行動版</translation>
+<translation id="2605900499867742421">顯示桌面版</translation>
+<translation id="5096629228858841636">在面板中開啟</translation>
+<translation id="6323406350879995440">在分頁中開啟</translation>
 <translation id="7829322605042304637">隱藏側邊欄圖示</translation>
 <translation id="7349915168363514678">隱藏側邊欄</translation>
 <translation id="5404213409401164238">顯示側邊欄</translation>
+<translation id="6132192266829502401">顯示行動版</translation>
+<translation id="5216791116109025054">顯示桌面版</translation>
+<translation id="7795485631246221742">在面板中開啟</translation>
+<translation id="7431031462514584914">在分頁中開啟</translation>
 <translation id="9149866541089851383">編輯...</translation>
 <translation id="1181037720776840403">移除</translation>
 <translation id="7513769021866698486">編輯項目</translation>
@@ -224,8 +234,14 @@
 <translation id="208311458690012764">沒有可用的封存版本</translation>
 <translation id="4515057635283480525">Internet Archive 儲存了許多網頁的過往版本。您想在 Archive 中尋找此頁面嗎？</translation>
 <translation id="8252977752585110703">抱歉，我們檢查了 Internet Archive，但沒有此頁面的封存版本。</translation>
+<translation id="8760033542299950706">Internet Archive 有此頁面的封存版本。</translation>
+<translation id="9058191570984399120">前往封存版本</translation>
 <translation id="8748778103033196270">在 Archive 中尋找</translation>
 <translation id="7369915833843501413">正在 Archive 中尋找</translation>
+<translation id="7624590129416334752">找不到此頁面，但有可用的封存版本</translation>
+<translation id="8866449065844831005">正在帶您前往 <ph name="DATE"/>（<ph name="TIME_AGO"/>）的封存版本。</translation>
+<translation id="5752586510244325098">正在帶您前往封存版本。</translation>
+<translation id="5705005007579711853">將在 <ph name="SECONDS"/> 後重新導向…</translation>
 <translation id="191143826155037518">Brave 是以 <ph name="BEGIN_LINK_MPL"/>Mozilla 公眾授權條款 2.0<ph name="END_LINK_MPL"/> (MPL) 提供，其包含了其他多種授權條款的 <ph name="BEGIN_LINK_OSS"/>開放原始碼軟體<ph name="END_LINK_OSS"/>。
         您可以閱讀 <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>如何下載並自行建構<ph name="END_LINK_BUILD_INSTRUCTIONS"/> 特定 <ph name="BEGIN_LINK_SOURCE_CODE"/>原始碼來建立此副本<ph name="END_LINK_SOURCE_CODE"/> 的說明。</translation>
 <translation id="4474155171896946103">將所有分頁加入書籤...</translation>
@@ -300,6 +316,8 @@
 <translation id="480565261566115689">最小化分頁</translation>
 <translation id="7194343495483122559">展開分頁</translation>
 <translation id="1199054713803577378">最小化分頁</translation>
+<translation id="620063008506210600">展開分頁樹</translation>
+<translation id="4208654390747064450">收合分頁樹</translation>
 <translation id="1337946268962884806">自訂順序</translation>
 <translation id="8373664339577369248">自訂順序</translation>
 <translation id="8120600068258956006">新增至播放清單</translation>
@@ -379,6 +397,7 @@
 <translation id="7103144720752576727">開啟時，這會自動將所有非隱私分頁的標題和來源傳送給 Leo 進行分類。若您同時開啟傳送頁面內容，每個分頁文字的簡短摘錄也會一併傳送。</translation>
 <translation id="3435896845095436175">啟用</translation>
 <translation id="9031526219709160683">Brave 可以幫助您優化此網站的隱私設定。您想要檢閱 Brave 的建議嗎?</translation>
+<translation id="8460673600067363558">Brave 可在相容的網站上自動調整隱私設定，以提供最大程度的保護。</translation>
 <translation id="5739953050957336013">檢閱建議</translation>
 <translation id="515462386448976244">隱私設定建議工具</translation>
 <translation id="6911328085206170823">不針對此網站顯示</translation>
@@ -388,6 +407,8 @@
 <translation id="6501807887341963552">主題與顏色</translation>
 <translation id="6724227215236550330">已儲存的密碼將顯示於此處。若要將密碼匯入本裝置上的 <ph name="BRAND"/>，<ph name="BEGIN_LINK"/> 請點選 CSV 檔案<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">若要將密碼匯入本裝置上的 <ph name="BRAND"/>，請選擇 CSV 檔案</translation>
+<translation id="6818157257618475668">使用 Brave 自動填入密碼</translation>
+<translation id="7501197127389963009">關閉此選項後，Brave 將不再填入和儲存密碼（例如當您使用第三方密碼管理員時）。</translation>
 <translation id="8570228839666486945">裝置內AI</translation>
 <translation id="7447041379556102185">裝置端語音辨識</translation>
 <translation id="3456536577668402695">您的搜尋和頁面內容會在此裝置上處理。不會傳送至 Brave 或被人工審查員看到。</translation>
@@ -397,6 +418,7 @@
 <translation id="4250680216510889253">否</translation>
 <translation id="2356070529366658676">詢問</translation>
 <translation id="4472575034687746823">開始使用</translation>
+<translation id="142389341645668510">自訂 Brave</translation>
 <translation id="8081858229109418493">設定檔名稱和圖示</translation>
 <translation id="6786747875388722282">擴充功能</translation>
 <translation id="984275831282074731">付款方式</translation>
@@ -409,6 +431,8 @@
 <translation id="1336940801687497203">與 Windows 相同</translation>
 <translation id="8721331068159819483">與 macOS 相同</translation>
 <translation id="4171684937791228083">總是在全螢幕中顯示工具列</translation>
+<translation id="3623948252408240879">深色模式</translation>
+<translation id="391604213407228713">當您在瀏覽器中使用深色模式時，強制網頁內容也使用深色模式</translation>
 <translation id="5840822070878669614">開啟 Brave 線上應用程式商店</translation>
 <translation id="1692470335103807198">取得更多主題</translation>
 <translation id="2906510232093002459">Brave 預設圖像</translation>
@@ -469,7 +493,8 @@
 <translation id="4209092469652827314">大</translation>
 <translation id="2658845370685508484">全寬</translation>
 <translation id="1215972473274650670">使用可捲動標籤列</translation>
-<translation id="5219886318310413094">在所有視窗中顯示已釘選的分頁</translation>
+<translation id="5405586650297060187">共用釘選分頁</translation>
+<translation id="3728057095856923016">釘選分頁將在同一個設定檔的所有視窗之間共用</translation>
 <translation id="2396127686705429331">顯示書籤按鈕</translation>
 <translation id="443318149139185498">在主菜單按鈕上使用輪廓標誌</translation>
 <translation id="2814998458708016836">使用寬網址列</translation>
@@ -605,7 +630,7 @@
 <translation id="863171915776379000">允許 Facebook 登入與嵌入貼文</translation>
 <translation id="7791141927430186653">允許 X (原為 Twitter) 嵌入的推文</translation>
 <translation id="958971637207126733">允許 Linkedin 嵌入貼文</translation>
-<translation id="1244912498725894944">某些 Cookie 設定由 Brave 盾牌控制。您可以在此處查看 &lt;a href="/content/braveShields"&gt;&lt;/a&gt;。</translation>
+<translation id="4429850881451192838">某些 Cookie 設定由 Brave 盾牌控制。您可以在&lt;a href="chrome://settings/content/braveShields"&gt;此處&lt;/a&gt;查看。</translation>
 <translation id="5352519841984162795">此設定由 Brave 盾牌控制。</translation>
 <translation id="352287031024189516">此設定由 Google 登入控制。</translation>
 <translation id="8792121506918889955">WebRTC IP 處理政策</translation>
@@ -617,7 +642,9 @@
 <translation id="2224032129673914306">語意式歷史記錄搜尋</translation>
 <translation id="6045998903985162478">為您造訪的頁面建立索引，讓您可以在歷史記錄、開啟的分頁和 Leo 中輕鬆找到它們。</translation>
 <translation id="3962946446120925966">裝置端語音辨識</translation>
-<translation id="6408242130028978631">下載語音辨識模型 (<ph name="DOWNLOAD_SIZE"/>)，讓網站可以在此裝置上處理語音。關閉此選項即可移除該模型。</translation>
+<translation id="1496673868427056940">下載語音辨識模型（約 700 MB），讓網站可以在此裝置上處理語音。選擇「關閉」即可移除模型。</translation>
+<translation id="8666678546361132282">英文</translation>
+<translation id="8740605753151105820">英文及其他語言</translation>
 <translation id="5813105074916486721">本機記錄保留期限</translation>
 <translation id="5671611745062206644">Brave 在本機儲存您的瀏覽記錄的時間長度</translation>
 <translation id="7184510058087008090">1 天</translation>
@@ -669,6 +696,7 @@
 <translation id="814018970995616154">以 Brave 中儲存的不安全網站清單檢查 URL。</translation>
 <translation id="1144810021918451336">無法協助您防護危險網站、下載和延伸套件。</translation>
 <translation id="4905744245455598930">防止已知不安全的網站、下載和延伸功能。</translation>
+<translation id="2662389865993375281">同時封鎖遭 Socket 標記為惡意軟體的擴充功能。</translation>
 <translation id="5570470519803062774">網站與 Shields 設定</translation>
 <translation id="410351446219883937">自動播放</translation>
 <translation id="3512883292907992390">允許網站自動播放影片</translation>
