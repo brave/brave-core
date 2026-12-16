@@ -15,14 +15,18 @@
 #include <cstdint>
 #include <cstring>
 #include <limits>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <tuple>
+#include <utility>
 #include <vector>
 
 #include "base/check.h"
 #include "base/compiler_specific.h"
+#include "base/containers/adapters.h"
 #include "base/containers/span.h"
 #include "base/logging.h"
 #include "base/memory/ptr_util.h"
@@ -335,9 +339,37 @@ class Markup {
       }
     }
 
+    // Empty elements and voids stay in their source parent, before the first
+    // piece that follows them in the source, or at the end of the parent.
+    // Reversed, so that an element's body is ready when it is placed.
+    std::map<std::pair<size_t, size_t>, std::string> inserts;
+    std::vector<std::string> bodies(elements_.size());
+    for (const Item& item : base::Reversed(items_)) {
+      std::string tag;
+      if (item.element == kNone) {
+        tag = base::StrCat({"<", base::NumberToString(item.number), "/>"});
+      } else if (spans[item.element].first == kNone) {
+        tag =
+            base::StrCat({"<", Number(item.element), ">", bodies[item.element],
+                          "</", Number(item.element), ">"});
+      } else {
+        continue;
+      }
+      if (item.parent != kNone && spans[item.parent].first == kNone) {
+        bodies[item.parent].insert(0, tag);
+      } else {
+        inserts[{item.parent, Slot(item, spans, pieces)}].insert(0, tag);
+      }
+    }
+    const auto insert = [&](std::string& out, size_t parent, size_t slot) {
+      if (const auto it = inserts.find({parent, slot}); it != inserts.end()) {
+        out += it->second;
+        inserts.erase(it);
+      }
+    };
+
     std::string out;
     std::vector<size_t> open;
-    size_t next_void = 0;
     for (size_t i = 0; i <= pieces.size(); ++i) {
       // Elements around piece i, outermost first: parents come first.
       std::vector<size_t> wanted;
@@ -349,9 +381,11 @@ class Markup {
       const size_t common =
           std::ranges::mismatch(open, wanted).in1 - open.begin();
       for (; open.size() > common; open.pop_back()) {
+        insert(out, open.back(), i);
         base::StrAppend(&out, {"</", Number(open.back()), ">"});
       }
       if (i == pieces.size()) {
+        insert(out, kNone, i);
         break;
       }
       // Leading whitespace stays out of the elements that open here.
@@ -359,28 +393,17 @@ class Markup {
       const size_t space =
           std::min(text.find_first_not_of(base::kWhitespaceASCII), text.size());
       out.append(text.substr(0, space));
-      for (; next_void < voids_.size() &&
-             voids_[next_void].first <= pieces[i].source;
-           ++next_void) {
-        base::StrAppend(
-            &out, {"<", base::NumberToString(voids_[next_void].second), "/>"});
-      }
+      insert(out, open.empty() ? kNone : open.back(), i);
       for (size_t k = common; k < wanted.size(); ++k) {
         open.push_back(wanted[k]);
         base::StrAppend(&out, {"<", Number(wanted[k]), ">"});
+        insert(out, wanted[k], i);
       }
       out.append(text.substr(space));
     }
-    for (; next_void < voids_.size(); ++next_void) {
-      base::StrAppend(
-          &out, {"<", base::NumberToString(voids_[next_void].second), "/>"});
-    }
-    // Elements without text stay, empty.
-    for (size_t element = 0; element < elements_.size(); ++element) {
-      if (spans[element].first == kNone) {
-        base::StrAppend(&out,
-                        {"<", Number(element), "></", Number(element), ">"});
-      }
+    // Nothing may be dropped.
+    if (!inserts.empty()) {
+      return std::nullopt;
     }
     return out;
   }
@@ -392,7 +415,51 @@ class Markup {
     bool has_text;
   };
 
+  // An element or a void in the source order, with where it is in `text_`.
+  struct Item {
+    size_t parent;
+    size_t offset;
+    // The index in `elements_`, or kNone for <number/>.
+    size_t element;
+    int number;
+  };
+
   Markup() = default;
+
+  // The piece before which `item` goes among the pieces of its parent
+  // (pieces.size() for the top level): the first one from the source offset
+  // on, else the end of the parent. Not inside a child of the parent.
+  size_t Slot(const Item& item,
+              const std::vector<std::pair<size_t, size_t>>& spans,
+              const std::vector<Piece>& pieces) const {
+    size_t begin = 0;
+    size_t end = pieces.size();
+    if (item.parent != kNone) {
+      std::tie(begin, end) = spans[item.parent];
+    }
+    size_t slot = end;
+    for (size_t i = begin; i < end; ++i) {
+      if (IsSpace(pieces[i].text)) {
+        continue;
+      }
+      // The source may point at the whitespace before the word.
+      const size_t source = std::min(
+          text_.find_first_not_of(base::kWhitespaceASCII, pieces[i].source),
+          text_.size());
+      if (source >= item.offset) {
+        slot = i;
+        break;
+      }
+    }
+    for (size_t child = 0; child < elements_.size(); ++child) {
+      const auto [child_begin, child_end] = spans[child];
+      if (elements_[child].parent == item.parent && child_begin != kNone &&
+          child_begin < slot && slot < child_end) {
+        slot = child_begin;
+      }
+    }
+    return slot;
+  }
 
   std::string Number(size_t element) const {
     return base::NumberToString(elements_[element].number);
@@ -446,12 +513,15 @@ class Markup {
       }
       i += tag->length;
       if (tag->empty) {
-        voids_.emplace_back(text_.size(), tag->number);
+        items_.push_back({path.empty() ? kNone : path.back(), text_.size(),
+                          kNone, tag->number});
         continue;
       }
       if (!tag->closing) {
         elements_.push_back(
             {tag->number, path.empty() ? kNone : path.back(), false});
+        items_.push_back({elements_.back().parent, text_.size(),
+                          elements_.size() - 1, tag->number});
         path.push_back(elements_.size() - 1);
       } else if (!path.empty() &&
                  elements_[path.back()].number == tag->number) {
@@ -470,8 +540,8 @@ class Markup {
   std::vector<std::vector<size_t>> paths_ = {{}};
   // <N>, in order.
   std::vector<Element> elements_;
-  // <N/>: where in `text_`, and N.
-  std::vector<std::pair<size_t, int>> voids_;
+  // <N> and <N/>, in order.
+  std::vector<Item> items_;
 };
 
 // Translates one direction of a language pack: greedy decoding, one
