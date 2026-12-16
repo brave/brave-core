@@ -1,8 +1,8 @@
 diff --git a/components/permissions/request_type.h b/components/permissions/request_type.h
-index 98904720c0fac083c02737b1f36ee0e49fe40985..3b5719bdc67f265b98455c8c56d37b2f42471975 100644
+index 98904720c0fac083c02737b1f36ee0e49fe40985..94905fd8c7c760b55fde0c697da0651f87660e3d 100644
 --- a/components/permissions/request_type.h
 +++ b/components/permissions/request_type.h
-@@ -74,7 +74,17 @@ enum class RequestType {
+@@ -74,7 +74,18 @@ enum class RequestType {
    kWebPrinting,
  #endif
    kWindowManagement,
@@ -15,9 +15,10 @@ index 98904720c0fac083c02737b1f36ee0e49fe40985..3b5719bdc67f265b98455c8c56d37b2f
 +  kBraveGoogleSignInPermission,
 +  kBraveCardano,
 +  kBravePolkadot,
++  kBraveWalletAccount,
 +  kBraveMinValue = kWidevine,
-+  kBraveMaxValue = kBravePolkadot,
-+  kMaxValue = kBravePolkadot
++  kBraveMaxValue = kBraveWalletAccount,
++  kMaxValue = kBraveWalletAccount
  };
  
  #if BUILDFLAG(IS_ANDROID)

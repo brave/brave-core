@@ -36,8 +36,10 @@ source_set("unit_tests") {
   }
 
   if (enable_brave_wallet) {
-    sources +=
-        [ "contexts/brave_wallet_account_permission_context_unittest.cc" ]
+    sources += [
+      "contexts/brave_wallet_account_permission_context_unittest.cc",
+      "contexts/brave_wallet_permission_request_unittest.cc",
+    ]
     deps += [
       "//brave/components/brave_wallet/browser",
       "//brave/components/brave_wallet/browser:test_support",
@@ -74,9 +76,13 @@ source_set("content_unit_tests") {
   if (enable_brave_wallet) {
     sources += [ "contexts/brave_wallet_permission_context_unittest.cc" ]
     deps += [
+      "//brave/components/brave_wallet/browser",
       "//brave/components/brave_wallet/browser:permission_utils",
+      "//brave/components/brave_wallet/browser:test_support",
       "//brave/components/brave_wallet/common",
       "//brave/components/brave_wallet/common:mojom",
+      "//components/sync_preferences:test_support",
+      "//services/network:test_support",
     ]
   }
 }

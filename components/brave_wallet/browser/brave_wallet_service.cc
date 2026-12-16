@@ -1325,7 +1325,8 @@ void BraveWalletService::OnContentSettingChanged(
   if (!content_type_set.Contains(ContentSettingsType::BRAVE_ETHEREUM) &&
       !content_type_set.Contains(ContentSettingsType::BRAVE_SOLANA) &&
       !content_type_set.Contains(ContentSettingsType::BRAVE_CARDANO) &&
-      !content_type_set.Contains(ContentSettingsType::BRAVE_POLKADOT)) {
+      !content_type_set.Contains(ContentSettingsType::BRAVE_POLKADOT) &&
+      !content_type_set.Contains(ContentSettingsType::BRAVE_WALLET_ACCOUNTS)) {
     return;
   }
   tx_service_->RejectUnapprovedTransactionsWithoutPermission();

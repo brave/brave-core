@@ -22,6 +22,7 @@ substitutions:
           kBraveGoogleSignInPermission,
           kBraveCardano,
           kBravePolkadot,
+          kBraveWalletAccount,
           kBraveMinValue = kWidevine,
-          kBraveMaxValue = kBravePolkadot,
-          kMaxValue = kBravePolkadot
+          kBraveMaxValue = kBraveWalletAccount,
+          kMaxValue = kBraveWalletAccount

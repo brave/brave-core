@@ -6,11 +6,13 @@
 #include "brave/browser/permissions/brave_wallet_permission_prompt_android.h"
 
 #include <memory>
+#include <optional>
 #include <utility>
 
 #include "brave/browser/permissions/brave_dapp_permission_prompt_dialog_controller_android.h"
 #include "brave/components/brave_wallet/browser/permission_utils.h"
 #include "brave/components/permissions/contexts/brave_wallet_permission_context.h"
+#include "brave/components/permissions/contexts/brave_wallet_permission_request.h"
 #include "components/permissions/android/permission_prompt/permission_prompt_android.h"
 #include "components/permissions/permission_request.h"
 #include "components/permissions/request_type.h"
@@ -36,6 +38,27 @@ url::Origin GetRequestingOrigin(const permissions::PermissionRequest& request) {
   return origin;
 }
 
+// The coin `request` is for, or null when it is not a Brave Wallet request.
+std::optional<brave_wallet::mojom::CoinType> GetWalletCoin(
+    const permissions::PermissionRequest& request) {
+  switch (request.request_type()) {
+    case permissions::RequestType::kBraveEthereum:
+      return brave_wallet::mojom::CoinType::ETH;
+    case permissions::RequestType::kBraveSolana:
+      return brave_wallet::mojom::CoinType::SOL;
+    case permissions::RequestType::kBraveCardano:
+      return brave_wallet::mojom::CoinType::ADA;
+    case permissions::RequestType::kBravePolkadot:
+      return brave_wallet::mojom::CoinType::DOT;
+    case permissions::RequestType::kBraveWalletAccount:
+      return static_cast<const permissions::BraveWalletPermissionRequest&>(
+                 request)
+          .coin();
+    default:
+      return std::nullopt;
+  }
+}
+
 }  // namespace
 
 // static
@@ -48,28 +71,16 @@ BraveWalletPermissionPrompt::MaybeCreate(
     return nullptr;
   }
 
-  permissions::RequestType request_type = requests[0]->request_type();
-  if (request_type == permissions::RequestType::kBraveEthereum ||
-      request_type == permissions::RequestType::kBraveSolana ||
-      request_type == permissions::RequestType::kBraveCardano ||
-      request_type == permissions::RequestType::kBravePolkadot) {
-    auto coin_type = brave_wallet::mojom::CoinType::ETH;
-    if (request_type == permissions::RequestType::kBraveSolana) {
-      coin_type = brave_wallet::mojom::CoinType::SOL;
-    }
-    if (request_type == permissions::RequestType::kBraveCardano) {
-      coin_type = brave_wallet::mojom::CoinType::ADA;
-    }
-    if (request_type == permissions::RequestType::kBravePolkadot) {
-      coin_type = brave_wallet::mojom::CoinType::DOT;
-    }
-    auto delegate =
-        std::make_unique<BraveWalletPermissionPrompt::Delegate>(prompt);
-    return std::make_unique<BraveWalletPermissionPrompt>(
-        web_contents, std::move(delegate), coin_type, *requests[0]);
+  const std::optional<brave_wallet::mojom::CoinType> coin_type =
+      GetWalletCoin(*requests[0]);
+  if (!coin_type) {
+    return nullptr;
   }
 
-  return nullptr;
+  auto delegate =
+      std::make_unique<BraveWalletPermissionPrompt::Delegate>(prompt);
+  return std::make_unique<BraveWalletPermissionPrompt>(
+      web_contents, std::move(delegate), *coin_type, *requests[0]);
 }
 
 BraveWalletPermissionPrompt::BraveWalletPermissionPrompt(

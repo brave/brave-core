@@ -1,6 +1,7 @@
 include_rules = [
   "+brave/components/brave_wallet/browser/permission_utils.h",
   "+brave/components/brave_wallet/common/buildflags",
+  "+brave/components/brave_wallet/common/features.h",
   "+brave/components/containers/buildflags",
   "+brave/components/containers/content/browser",
   "+brave/components/containers/core/common",
