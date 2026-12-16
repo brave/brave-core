@@ -1,0 +1,26 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Skip the capturing-only Intent Picker handling while
+      kPwaNavigationCapturing is off.
+
+      Upstream inlined the flag as launched, leaving only the display mode check
+      on this branch.
+    regex:
+      pattern: |-
+        if (WebAppRegistrar::IsSupportedDisplayModeForNavigationCapture(
+                  display_mode)) {
+      replace: |-
+        if (base::FeatureList::IsEnabled(::features::kPwaNavigationCapturing) &&
+              WebAppRegistrar::IsSupportedDisplayModeForNavigationCapture(
+                  display_mode)) {
+
+  - description: Make kPwaNavigationCapturing available.
+    add_include:
+      header:
+        - base/feature_list.h
+        - content/public/common/content_features.h

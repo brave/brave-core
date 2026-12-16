@@ -1704,6 +1704,7 @@ test("brave_browser_tests") {
       "//brave/browser/ui/page_info",
       "//brave/browser/ui/tabs:tab_strip",
       "//brave/browser/ui/views/download/bubble:browser_tests",
+      "//brave/browser/ui/web_applications:browser_tests",
       "//brave/browser/ui/webui/brave_new_tab_page_refresh:browser_tests",
       "//brave/browser/ui/webui/side_panel/customize_chrome:browser_tests",
       "//brave/browser/ui/whats_new:browser_test",
