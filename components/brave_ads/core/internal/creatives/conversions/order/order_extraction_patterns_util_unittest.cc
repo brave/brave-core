@@ -51,8 +51,10 @@ TEST(BraveAdsOrderExtractionPatternsUtilTest,
   const std::vector<std::string> site_candidates = {"checkout.fred.example",
                                                     "fred.example"};
 
-  // Act & Assert: `checkout.fred.example` is only overridden in the value
-  // component, but selection must consider both, not just one being built.
+  // Act & Assert
+
+  // `checkout.fred.example` is only overridden in the value component, but
+  // selection must consider both components, not just the one being built.
   EXPECT_EQ("checkout.fred.example",
             ResolveSiteForCandidates(component_order_id_extraction_patterns,
                                      component_order_value_extraction_patterns,

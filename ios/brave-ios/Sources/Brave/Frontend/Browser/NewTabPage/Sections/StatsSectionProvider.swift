@@ -15,6 +15,7 @@ import UIKit
 
 class StatsSectionProvider: NSObject, NTPSectionProvider {
   private let isPrivateBrowsing: Bool
+  private let prefs: any PrefService
   private let shieldStats: BraveGlobalShieldStats
   var openPrivacyHubPressed: () -> Void
   var hidePrivacyHubPressed: () -> Void
@@ -22,33 +23,61 @@ class StatsSectionProvider: NSObject, NTPSectionProvider {
 
   init(
     isPrivateBrowsing: Bool,
+    prefs: any PrefService,
     shieldStats: BraveGlobalShieldStats,
     openPrivacyHubPressed: @escaping () -> Void,
     hidePrivacyHubPressed: @escaping () -> Void,
     openBraveRecapPressed: @escaping () -> Void
   ) {
     self.isPrivateBrowsing = isPrivateBrowsing
+    self.prefs = prefs
     self.shieldStats = shieldStats
     self.openPrivacyHubPressed = openPrivacyHubPressed
     self.hidePrivacyHubPressed = hidePrivacyHubPressed
     self.openBraveRecapPressed = openBraveRecapPressed
   }
 
+  private var showsRecapBanner: Bool {
+    FeatureList.kBraveRecap.enabled && !isPrivateBrowsing
+      && prefs.integer(forPath: kNewTabPageRecapPromoDismissedVersionPrefName)
+        < kCurrentRecapPromoVersion
+      && shieldStats.adsAndTrackersBlocked >= kMinBlockedForRecapPromo
+  }
+
+  private func dismissRecapBanner() {
+    prefs.set(kCurrentRecapPromoVersion, forPath: kNewTabPageRecapPromoDismissedVersionPrefName)
+  }
+
   func collectionView(
     _ collectionView: UICollectionView,
     numberOfItemsInSection section: Int
   ) -> Int {
-    return Preferences.NewTabPage.showNewTabPrivacyHub.value ? 1 : 0
+    return showsRecapBanner || Preferences.NewTabPage.showNewTabPrivacyHub.value ? 1 : 0
   }
 
   func registerCells(to collectionView: UICollectionView) {
     collectionView.register(StatsNTPWidgetCell.self)
+    collectionView.register(RecapNTPBannerCell.self)
   }
 
   func collectionView(
     _ collectionView: UICollectionView,
     cellForItemAt indexPath: IndexPath
   ) -> UICollectionViewCell {
+    if showsRecapBanner {
+      let cell = collectionView.dequeueReusableCell(for: indexPath) as RecapNTPBannerCell
+      cell.contentConfiguration = UIHostingConfiguration {
+        RecapNTPBanner { [weak self] in
+          self?.openBraveRecapPressed()
+        } dismissPressed: { [weak self] in
+          self?.dismissRecapBanner()
+        }
+        .frame(maxWidth: 640)
+        .fixedSize(horizontal: false, vertical: true)
+      }
+      .margins(.all, 0)
+      return cell
+    }
     let cell = collectionView.dequeueReusableCell(for: indexPath) as StatsNTPWidgetCell
     cell.contentConfiguration = UIHostingConfiguration {
       StatsNTPWidget(
@@ -89,6 +118,8 @@ class StatsSectionProvider: NSObject, NTPSectionProvider {
   }
 }
 
+class RecapNTPBannerCell: StatsNTPWidgetCell {}
+
 class StatsNTPWidgetCell: UICollectionViewCell, CollectionViewReusable {
   override func preferredLayoutAttributesFitting(
     _ layoutAttributes: UICollectionViewLayoutAttributes
@@ -125,26 +156,6 @@ struct StatsNTPWidget: View {
       }
       .frame(maxWidth: .infinity)
       .multilineTextAlignment(.center)
-    }
-  }
-
-  private struct StatsButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-      configuration.label
-        .osAvailabilityModifiers { content in
-          if #available(iOS 26.0, *) {
-            content
-              .glassEffect(.regular.interactive(isEnabled), in: .rect(cornerRadius: 16))
-          } else {
-            content
-              .background(.thinMaterial, in: .rect(cornerRadius: 16))
-              .animation(.spring(response: 0.3, dampingFraction: 0.8)) { content in
-                content.scaleEffect(configuration.isPressed ? 0.95 : 1)
-              }
-          }
-        }
     }
   }
 

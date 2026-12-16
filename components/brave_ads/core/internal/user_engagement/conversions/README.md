@@ -9,25 +9,66 @@ When launching campaigns, advertisers select specific actions. When a user trigg
 
 ## Architecture
 
-This diagram shows how a page visit becomes an attributed conversion, including reading the order ID and order value from the checkout or thank you page when a campaign's own conversion settings ask for it.
+This diagram shows how a page visit becomes an attributed conversion,
+including reading the order ID and order value from the checkout or thank
+you page when a campaign's own conversion settings ask for it.
 
 `CampaignConversionInfo`, `AdEventInfo`, the confirmation queue, and the
-last successfully validated conversion patterns are persisted and survive
-a browser restart. The `TabInfo` order ID/value cache below is in-memory
-only and does not survive a browser restart or tab close, but that is not data
-loss, since revisiting a matching page before converting re-extracts it,
-including when a restored tab reopens the same page on browser launch.
+last successfully validated conversion patterns are persisted and survive a
+browser restart. The `TabInfo` per-campaign order ID/value cache is
+in-memory only and does not survive a browser restart or tab close, but that
+is not data loss, since revisiting a matching page before converting
+re-extracts it, including when a restored tab reopens the same page on
+browser launch. The pending order extraction cache is also in-memory only,
+and a conversion still held back at shutdown is dropped rather than
+converted.
 
-A conversion whose campaign requests order extraction is held back in an
-in-memory, unpersisted cache until that tab's order ID/value resolves. If
-the tab navigates away or closes first, the held-back conversion still
-reports, but with whatever order data resolved by then, since extraction
-for the page it was waiting on can never resolve afterward.
+The conversion check (`Conversions::MaybeConvert`) and order extraction
+(`Conversions::MaybeGetOrderPatterns`) each fetch campaign conversions and
+ad events independently; neither reuses the other's fetch, and a navigation
+revisiting the same URL before an earlier fetch resolves does not confuse
+the two, since each fetch carries its own closure state rather than being
+keyed by URL.
+
+The conversion check partitions matching campaign conversions by campaign,
+not by page (`Conversions::GetCampaignConversionsAndAdEventsForConversionCheckCallback`).
+A campaign not requiring order extraction converts immediately. A campaign
+that does becomes a `PendingConversionInfo`, keyed by tab, held back until
+its order extraction resolves (`Conversions::OnTabExtractedOrder` resuming
+`Conversions::FinishOrderExtraction`). If the tab navigates away or closes
+first, the held-back campaigns still convert, but with whatever order
+details resolved by then, since extraction for the page they were waiting
+on can never resolve afterward.
+
+A restored tab never reaches the conversion check, since `TabManager` does
+not notify a restored tab's navigation, but its own order extraction
+request still runs, scoped to extraction only.
+
+Each campaign keeps its own entry in the tab's extracted order cache
+(`TabInfo::extracted_orders_by_campaign_id`), so a value extracted on the
+checkout page stays available for a conversion decided on the thank you
+page, even when the thank you page's own extraction finds nothing
+(`TabManager::OnNotifyOrderExtractionHasResolved` never clears a previously
+resolved field just because a later page lacks it). A campaign's entry is
+deliberately left in place once that campaign's conversion succeeds
+(`Conversions::RecordAdEventCallback`), rather than cleared, since a later
+conversion attempt for a different campaign on the same tab still needs to
+read it. No conversion, or a failed one, leaves it untouched for the next
+attempt to use the same way. An order extracted for a campaign that never
+converts, e.g. an abandoned checkout, is not actively cleaned up; it is
+overwritten by that campaign's next real extraction, or cleared by a
+domain change or tab close.
+
+`AdsTabHelper` retains a pending order extraction's resolved fields across
+a navigation or tab close that would otherwise discard them unreported
+(`AdsTabHelper::MaybeNotifyOrderExtractionHasResolved`), and reports
+whatever resolved so far instead.
 
 A solid arrow is a direct dependency or control flow step. A dashed arrow
 is a secondary, asynchronous, or optional relationship, such as config
-delivery or a cache write that is not itself the main flow. A double-headed
-arrow is a synchronous round trip, such as a mojo call and its reply.
+delivery or a cache read/write that is not itself the main flow. A
+double-headed arrow is a synchronous round trip, such as a mojo call and
+its reply.
 
 ```mermaid
 %%{init: {"flowchart": {"nodeSpacing": 60, "rankSpacing": 90, "curve": "basis"}}}%%
@@ -46,17 +87,23 @@ flowchart TB
   subgraph Browser["browser/brave_ads/"]
     TabHelper["AdsTabHelper"]
     CreditCardObserver["CreditCardFieldFocusObserver"]
+    Flush["MaybeNotifyOrderExtractionHasResolved reports whatever order details resolved so far"]
   end
 
   subgraph ConversionsCore["core/internal/user_engagement/conversions/"]
     Conversions["Conversions"]
+    PendingCache[("Pending conversions, held back per tab awaiting order extraction (in-memory, not persisted)")]
     UrlPatternMatch{"Does the page's URL match a campaign's thank you URL pattern?"}
+    PartitionBuckets["Partition matching campaigns into buckets, by campaign, not by page"]
+    RequiresExtraction{"Does this campaign's bucket require order extraction?"}
     Matched{"Matched ad event within the observation window?"}
+    CampaignGate{"Was an order extracted for this ad event's own campaign?"}
+    FieldGate{"Did this campaign request the order ID, the order value, or both?"}
     RecordAdEvent["Record the conversion ad event"]
-    BuildConversion["Build the ConversionInfo, attaching the cached order ID/value"]
+    RecordSucceeded{"Did recording the ad event succeed?"}
+    BuildConversion["Build the ConversionInfo, attaching whichever extracted order fields this campaign requested"]
     NoMatch(["Not a conversion"])
-    Pending{"Order extraction still pending for this tab?"}
-    DeferredCache["Deferred conversions (in-memory, not persisted)"]
+    NotConverted(["Not converted, ad event kept for the next attempt to retry"])
   end
 
   subgraph OrderExtractionGroup["core/internal/creatives/conversions/order/"]
@@ -80,7 +127,7 @@ flowchart TB
 
   subgraph Tabs["core/internal/tabs/"]
     TabManagerNode["TabManager"]
-    TabInfoCache["TabInfo order ID/value cache (in-memory, not persisted)"]
+    TabInfoCache[("TabInfo order ID/value cache, per campaign (in-memory, not persisted)")]
   end
 
   subgraph AdUnits["core/internal/ad_units/"]
@@ -99,8 +146,8 @@ flowchart TB
   User -.-> CreditCardObserver
   CreditCardObserver --> TabHelper
 
-  %% Order extraction only runs on a page matching a campaign's own
-  %% checkout or thank you URL pattern; every other page stops at the gate.
+  %% Order extraction request, fetching campaign conversions and ad events
+  %% for itself, independent of the conversion check below.
   TabHelper --> Conversions
   Conversions --> CampaignConversions
   CampaignConversions --> AdEvents
@@ -117,23 +164,31 @@ flowchart TB
   Fetcher --> TabHelper
   TabHelper --> TabManagerNode
   TabManagerNode -.-> TabInfoCache
+  TabHelper --> Flush
+  Flush --> TabManagerNode
 
-  %% Conversion recording, on the tab's own navigation notification,
-  %% independent of the extraction gate above.
+  %% Conversion checking, on the tab's own navigation notification, fetches
+  %% campaign conversions and ad events for itself, independent of any
+  %% extraction request above.
   TabManagerNode --> Conversions
   CampaignConversions --> UrlPatternMatch
   UrlPatternMatch -->|No| NoMatch
-  UrlPatternMatch -->|Yes| Matched
+  UrlPatternMatch -->|Yes| PartitionBuckets
+  PartitionBuckets --> RequiresExtraction
+  RequiresExtraction -->|No| Matched
+  RequiresExtraction -->|Yes| PendingCache
   AdEvents --> Matched
   Matched -->|No| NoMatch
-  Matched -->|Yes| Pending
-  Pending -->|No| RecordAdEvent
-  Pending -->|Yes| DeferredCache
-  RecordAdEvent --> BuildConversion
-  TabInfoCache --> BuildConversion
+  Matched -->|Yes| CampaignGate
+  TabInfoCache --> CampaignGate
+  CampaignGate -->|No| RecordAdEvent
+  CampaignGate -->|Yes| FieldGate
+  FieldGate --> RecordAdEvent
+  RecordAdEvent --> RecordSucceeded
+  RecordSucceeded -->|No| NotConverted
+  RecordSucceeded -->|Yes| BuildConversion
   BuildConversion --> AdHandlerNode
-  DeferredCache --> RecordAdEvent
-  TabManagerNode -.-> DeferredCache
+  PendingCache -.->|Order extraction resolved, or interrupted by the next navigation or close| Matched
   AdHandlerNode --> Account
   Account --> Queued
 ```

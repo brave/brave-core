@@ -13,14 +13,13 @@
 
 namespace brave_ads {
 
-bool IsSameDomain(const TabInfo& tab, const GURL& extracted_for_url) {
+bool IsSameDomainOrHost(const TabInfo& tab, const GURL& extracted_for_url) {
   return !tab.redirect_chain.empty() &&
          SameDomainOrHost(extracted_for_url, tab.redirect_chain.back());
 }
 
-bool HasExtractedOrder(const TabInfo& tab) {
-  return tab.extracted_order.id.has_value() ||
-         tab.extracted_order.value.has_value();
+bool HasOrderExtractionActivity(const TabInfo& tab) {
+  return !tab.extracted_orders_by_campaign_id.empty();
 }
 
 bool ShouldClearExtractedOrder(bool does_exist,

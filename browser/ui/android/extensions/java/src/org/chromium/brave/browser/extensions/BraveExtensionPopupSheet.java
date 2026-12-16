@@ -69,6 +69,7 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
     private final ThinWebView mThinWebView;
     private final PopupSheetView mSheetView;
     private final View mHeader;
+    private final ImageView mIconView;
     private final ViewGroup mPopupContainer;
     private final int mBackgroundColor;
     private final Runnable mOnDestroyed;
@@ -124,10 +125,8 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
 
         TextView title = mSheetView.findViewById(R.id.extensions_popup_title);
         title.setText(name);
-        ImageView iconView = mSheetView.findViewById(R.id.extensions_popup_icon);
-        if (icon != null) {
-            iconView.setImageBitmap(icon);
-        }
+        mIconView = mSheetView.findViewById(R.id.extensions_popup_icon);
+        setIcon(icon);
         mSheetView
                 .findViewById(R.id.extensions_popup_settings)
                 .setOnClickListener(v -> onSettingsClicked.run());
@@ -175,6 +174,11 @@ class BraveExtensionPopupSheet implements BottomSheetContent {
                 View.MeasureSpec.makeMeasureSpec(
                         mBottomSheetController.getMaxSheetHeight(), View.MeasureSpec.AT_MOST));
         updateBounds();
+    }
+
+    /** Keeps the current icon if {@code icon} is null, e.g. not loaded yet. */
+    void setIcon(@Nullable Bitmap icon) {
+        if (icon != null) mIconView.setImageBitmap(icon);
     }
 
     /** Loads the popup. The sheet shows once it has loaded. */

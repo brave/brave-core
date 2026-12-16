@@ -14,10 +14,15 @@
 #include "base/threading/thread.h"
 #include "brave/components/brave_vpn/app/v2/helper/agent_registry.h"
 #include "brave/components/brave_vpn/app/v2/shared/helper_utils.h"
+#include "build/build_config.h"
 #include "mojo/core/embedder/configuration.h"
 #include "mojo/core/embedder/embedder.h"
 #include "mojo/core/embedder/scoped_ipc_support.h"
 #include "mojo/public/cpp/platform/named_platform_channel.h"
+
+#if BUILDFLAG(IS_WIN)
+#include "brave/components/brave_vpn/app/v2/helper/win/process_access_win.h"
+#endif  // BUILDFLAG(IS_WIN)
 
 namespace brave_vpn::v2 {
 namespace {
@@ -29,6 +34,13 @@ HelperApp::HelperApp() : AppBase(base::MessagePumpType::IO) {}
 HelperApp::~HelperApp() = default;
 
 int HelperApp::RunMainLoop(base::OnceClosure run_until_shutdown) {
+#if BUILDFLAG(IS_WIN)
+  // Agents cannot verify the helper without it, so there is no point serving.
+  if (!AllowAgentsToQueryHelperProcess()) {
+    return 1;  // Reason already logged.
+  }
+#endif  // BUILDFLAG(IS_WIN)
+
   const mojo::NamedPlatformChannel::ServerName server_name =
       GetHelperServerName();
 

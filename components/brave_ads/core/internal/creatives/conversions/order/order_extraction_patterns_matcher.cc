@@ -5,6 +5,7 @@
 
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/order_extraction_patterns_matcher.h"
 
+#include <algorithm>
 #include <optional>
 
 #include "brave/components/brave_ads/core/internal/creatives/conversions/order/order_extraction_patterns_matcher_util.h"
@@ -12,6 +13,33 @@
 #include "url/gurl.h"
 
 namespace brave_ads {
+
+namespace {
+
+// Returns the page type `campaign_conversion` is eligible to extract from
+// `url`, ignoring `GetOrderExtraction`'s own precedence; `std::nullopt` if not.
+std::optional<OrderExtractionPageType> MaybeGetEligibleMatchPageType(
+    const CampaignConversionInfo& campaign_conversion,
+    const GURL& url,
+    const AdEventList& ad_events) {
+  if (!IsOrderExtractionEnabled(campaign_conversion)) {
+    return std::nullopt;
+  }
+
+  const std::optional<OrderExtractionPageType> matched_page_type =
+      MatchesUrl(campaign_conversion, url);
+  if (!matched_page_type) {
+    return std::nullopt;
+  }
+
+  if (!HasAdEventWithinObservationWindow(campaign_conversion, ad_events)) {
+    return std::nullopt;
+  }
+
+  return matched_page_type;
+}
+
+}  // namespace
 
 OrderExtractionInfo GetOrderExtraction(
     const CampaignConversionList& campaign_conversions,
@@ -25,19 +53,28 @@ OrderExtractionInfo GetOrderExtraction(
     return order_extraction;
   }
 
+  // Determined only over otherwise-eligible matches, so an ineligible
+  // campaign's incidental match can never suppress an eligible one's own.
+  const bool page_matched_thank_you = std::ranges::any_of(
+      campaign_conversions,
+      [&url, &ad_events](const CampaignConversionInfo& campaign_conversion) {
+        return MaybeGetEligibleMatchPageType(campaign_conversion, url,
+                                             ad_events) ==
+               OrderExtractionPageType::kThankYou;
+      });
+
   for (const CampaignConversionInfo& campaign_conversion :
        campaign_conversions) {
-    if (!IsOrderExtractionEnabled(campaign_conversion)) {
-      continue;
-    }
-
-    std::optional<OrderExtractionPageType> matched_page_type =
-        MatchesUrl(campaign_conversion, url);
+    const std::optional<OrderExtractionPageType> matched_page_type =
+        MaybeGetEligibleMatchPageType(campaign_conversion, url, ad_events);
     if (!matched_page_type) {
       continue;
     }
 
-    if (!HasAdEventWithinObservationWindow(campaign_conversion, ad_events)) {
+    // A page is never genuinely both checkout and thank you, so prefer
+    // thank you here and discard a checkout-only match for it.
+    if (page_matched_thank_you &&
+        *matched_page_type == OrderExtractionPageType::kCheckout) {
       continue;
     }
 

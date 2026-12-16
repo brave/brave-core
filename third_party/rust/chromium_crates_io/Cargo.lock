@@ -277,6 +277,7 @@ dependencies = [
  "curve25519-dalek",
  "cxx",
  "memchr",
+ "orchard",
  "parity-scale-codec",
  "schnorrkel",
 ]

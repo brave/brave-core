@@ -27,8 +27,8 @@ bool HasAdEventWithinObservationWindow(
 bool IsOrderExtractionEnabled(
     const CampaignConversionInfo& campaign_conversion);
 
-// Returns the page type `url` matches against the checkout or thank-you URL
-// pattern, or `std::nullopt` if neither does.
+// Returns the page type `url` matches, thank you checked first since a
+// page is never genuinely both; `std::nullopt` if `url` matches neither.
 std::optional<OrderExtractionPageType> MatchesUrl(
     const CampaignConversionInfo& campaign_conversion,
     const GURL& url);

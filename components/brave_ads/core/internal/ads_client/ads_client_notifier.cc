@@ -209,33 +209,30 @@ void AdsClientNotifier::NotifyDidCloseTab(int32_t tab_id) {
   observers_.Notify(&AdsClientNotifierObserver::OnNotifyDidCloseTab, tab_id);
 }
 
-void AdsClientNotifier::NotifyOrderIdResolved(int32_t tab_id,
-                                              const GURL& extracted_for_url,
-                                              std::optional<std::string> id) {
-  if (task_queue_->should_queue()) {
-    return task_queue_->Add(base::BindOnce(
-        &AdsClientNotifier::NotifyOrderIdResolved, weak_factory_.GetWeakPtr(),
-        tab_id, extracted_for_url, std::move(id)));
-  }
-
-  observers_.Notify(&AdsClientNotifierObserver::OnNotifyOrderIdResolved, tab_id,
-                    extracted_for_url, id);
-}
-
-void AdsClientNotifier::NotifyOrderValueResolved(
+void AdsClientNotifier::NotifyOrderExtractionHasResolved(
     int32_t tab_id,
     const GURL& extracted_for_url,
+    std::vector<std::string> id_extraction_campaign_ids,
+    std::vector<std::string> value_extraction_campaign_ids,
+    bool id_requested,
+    std::optional<std::string> id,
+    bool value_requested,
     std::optional<std::string> value,
     std::optional<std::string> currency) {
   if (task_queue_->should_queue()) {
-    return task_queue_->Add(
-        base::BindOnce(&AdsClientNotifier::NotifyOrderValueResolved,
-                       weak_factory_.GetWeakPtr(), tab_id, extracted_for_url,
-                       std::move(value), std::move(currency)));
+    return task_queue_->Add(base::BindOnce(
+        &AdsClientNotifier::NotifyOrderExtractionHasResolved,
+        weak_factory_.GetWeakPtr(), tab_id, extracted_for_url,
+        std::move(id_extraction_campaign_ids),
+        std::move(value_extraction_campaign_ids), id_requested, std::move(id),
+        value_requested, std::move(value), std::move(currency)));
   }
 
-  observers_.Notify(&AdsClientNotifierObserver::OnNotifyOrderValueResolved,
-                    tab_id, extracted_for_url, value, currency);
+  observers_.Notify(
+      &AdsClientNotifierObserver::OnNotifyOrderExtractionHasResolved, tab_id,
+      extracted_for_url, id_extraction_campaign_ids,
+      value_extraction_campaign_ids, id_requested, id, value_requested, value,
+      currency);
 }
 
 void AdsClientNotifier::NotifyOrderExtractionWillNotResolve(int32_t tab_id) {

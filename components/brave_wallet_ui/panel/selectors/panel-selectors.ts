@@ -16,14 +16,6 @@ export const hasInitialized = ({ panel }: State) => panel.hasInitialized
 export const selectedPanel = ({ panel }: State) => panel.selectedPanel
 
 // memoized selectors (safe for objects and arrays)
-export const connectToSiteOrigin = createSelector(
-  [selectPanelState],
-  (panel) => panel.connectToSiteOrigin,
-)
-export const connectingAccounts = createSelector(
-  [selectPanelState],
-  (panel) => panel.connectingAccounts,
-)
 export const hardwareWalletCode = createSelector(
   [selectPanelState],
   (panel) => panel.hardwareWalletCode,

@@ -57,6 +57,8 @@ robolectric_library("junit") {
     ":java",
     ":java_resources",
     "//chrome/android/junit:chrome_junit_tests_helper",
+    "//components/thin_webview:factory_java",
+    "//components/thin_webview:java",
   ]
 }
 

@@ -30,6 +30,7 @@ namespace brave_wallet {
 namespace {
 
 constexpr std::string_view kAddress = "address";
+constexpr std::string_view kAssetId = "assetId";
 constexpr std::string_view kGenesisHash = "genesisHash";
 constexpr std::string_view kSpecVersion = "specVersion";
 
@@ -159,6 +160,16 @@ void PolkadotApiImpl::SignPayload(const std::string& payload_json,
   // If we were given an unknown genesis hash, we can safely reject the
   // transaction.
   if (!chain_id.has_value()) {
+    std::move(callback).Run(nullptr, InternalError());
+    return;
+  }
+
+  // An `assetId` tells ChargeAssetTxPayment to settle the fee, and the tip
+  // folded into it, by swapping the native total for that asset. We currently
+  // don't support this so fail the transaction instead of letting it go
+  // through.
+  if (const auto* asset_id = payload->Find(kAssetId);
+      asset_id && !asset_id->is_none()) {
     std::move(callback).Run(nullptr, InternalError());
     return;
   }

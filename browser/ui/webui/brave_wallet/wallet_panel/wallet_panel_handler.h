@@ -51,6 +51,8 @@ class WalletPanelHandler : public brave_wallet::mojom::PanelHandler,
       std::vector<brave_wallet::mojom::AccountIdPtr> accounts,
       brave_wallet::mojom::PermissionLifetimeOption option) override;
   void CancelConnectToSite() override;
+  void GetPendingPermissionRequest(
+      GetPendingPermissionRequestCallback callback) override;
   void Focus() override;
   void RequestPermission(brave_wallet::mojom::AccountIdPtr account_id,
                          RequestPermissionCallback callback) override;
@@ -78,6 +80,7 @@ class WalletPanelHandler : public brave_wallet::mojom::PanelHandler,
 
   void OnPolkadotFeeEstimated(
       std::string as_human,
+      brave_wallet::mojom::uint128Ptr tip,
       GetPolkadotSignRequestDetailsCallback callback,
       base::expected<brave_wallet::uint128_t, std::string> partial_fee);
 

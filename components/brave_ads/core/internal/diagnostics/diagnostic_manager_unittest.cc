@@ -115,7 +115,7 @@ TEST_F(BraveAdsDiagnosticManagerTest, GetDiagnostics) {
             "storageEntries": [
               {
                 "name": "Schema version",
-                "value": "65"
+                "value": "66"
               },
               {
                 "name": "Last migration failure reason",

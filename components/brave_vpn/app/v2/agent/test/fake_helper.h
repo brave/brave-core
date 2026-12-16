@@ -44,7 +44,7 @@ class FakeAgentHost : public mojom::AgentHost {
 // instead of connecting a channel and accepting an invitation, so the transport
 // and the real verification of the helper are the parts this does not cover.
 // The caller should construct this on the sequence the client will live on and
-// call everything from there, except the knob marked as read off-sequence.
+// call everything from there, except the knobs marked as read off-sequence.
 class FakeHelper : public mojom::AgentHostProvider {
  public:
   FakeHelper();
@@ -56,6 +56,10 @@ class FakeHelper : public mojom::AgentHostProvider {
   // Callbacks to pass to HelperClient::CreateForTesting().
   HelperClient::ServerNameProvider GetServerNameProvider();
   HelperClient::Connector GetConnector();
+
+  // Whether establishing the transport fails; "true" models a helper that is
+  // not running. Read off-sequence.
+  void set_transport_fails(bool fails) { transport_fails_.store(fails); }
 
   // What the client's verification of this helper answers. Defaults to
   // kAccepted. Read off-sequence.
@@ -79,7 +83,7 @@ class FakeHelper : public mojom::AgentHostProvider {
 
  private:
   // Runs on a blocking sequence, like the production connector, so it touches
-  // only the atomic and what it creates.
+  // only the atomics and what it creates.
   std::optional<HelperClient::Transport> Connect(
       scoped_refptr<base::SequencedTaskRunner> helper_task_runner,
       const mojo::NamedPlatformChannel::ServerName& server_name);
@@ -95,6 +99,7 @@ class FakeHelper : public mojom::AgentHostProvider {
                      mojo::PendingReceiver<mojom::AgentHost> host,
                      BindAgentHostCallback callback) override;
 
+  std::atomic<bool> transport_fails_{false};
   std::atomic<ServerProcessIdentity::VerificationResult> identity_result_{
       ServerProcessIdentity::VerificationResult::kAccepted};
 

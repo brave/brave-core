@@ -18,14 +18,11 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import android.os.Bundle;
-import android.widget.RadioButton;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentFactory;
 import androidx.fragment.app.testing.FragmentScenario;
-
-import com.google.android.material.materialswitch.MaterialSwitch;
 
 import org.junit.Before;
 import org.junit.Rule;
@@ -46,9 +43,10 @@ import org.chromium.chrome.browser.incognito.reauth.IncognitoReauthManager;
 import org.chromium.chrome.browser.incognito.reauth.IncognitoReauthSettingUtils;
 import org.chromium.chrome.browser.preferences.Pref;
 import org.chromium.chrome.browser.privacy.BraveBrowserLockManager;
-import org.chromium.chrome.browser.privacy.R;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.settings.ProfileDependentSetting;
+import org.chromium.components.browser_ui.settings.ChromeSwitchPreference;
+import org.chromium.components.browser_ui.widget.RadioButtonWithDescription;
 import org.chromium.components.prefs.PrefService;
 import org.chromium.components.user_prefs.UserPrefs;
 
@@ -62,8 +60,8 @@ import org.chromium.components.user_prefs.UserPrefs;
  * on.
  *
  * <p>Also covers the "Screen capture" 3-way radio choice: it must work independently of the two
- * lock toggles, require authentication to change (except re-selecting the current option, which
- * must be a no-op), and revert on a failed/impossible reauth.
+ * lock toggles, require authentication to change (except re-selecting the current option, which is
+ * a native RadioGroup no-op), and revert on a failed/impossible reauth.
  */
 @RunWith(BaseRobolectricTestRunner.class)
 @Config(manifest = Config.NONE)
@@ -124,8 +122,9 @@ public class BraveBrowserLockSettingsFragmentTest {
         buildFragmentScenario()
                 .onFragment(
                         fragment -> {
-                            MaterialSwitch switchPrivateTabs =
-                                    fragment.requireView().findViewById(R.id.switch_private_tabs);
+                            ChromeSwitchPreference switchPrivateTabs =
+                                    (ChromeSwitchPreference)
+                                            fragment.findPreference("browser_lock_private_tabs");
                             switchPrivateTabs.performClick();
 
                             verify(mPrefService)
@@ -143,8 +142,9 @@ public class BraveBrowserLockSettingsFragmentTest {
         buildFragmentScenario()
                 .onFragment(
                         fragment -> {
-                            MaterialSwitch switchPrivateTabs =
-                                    fragment.requireView().findViewById(R.id.switch_private_tabs);
+                            ChromeSwitchPreference switchPrivateTabs =
+                                    (ChromeSwitchPreference)
+                                            fragment.findPreference("browser_lock_private_tabs");
                             switchPrivateTabs.performClick();
 
                             assertFalse(switchPrivateTabs.isChecked());
@@ -163,25 +163,28 @@ public class BraveBrowserLockSettingsFragmentTest {
         buildFragmentScenario()
                 .onFragment(
                         fragment -> {
-                            RadioButton radio =
-                                    fragment.requireView()
-                                            .findViewById(R.id.radio_screenshot_private_tabs_only);
-                            assertTrue(radio.isChecked());
+                            RadioButtonWithDescription button =
+                                    getScreenshotPreference(fragment)
+                                            .getButton(
+                                                    BravePreferenceKeys
+                                                            .BRAVE_BROWSER_LOCK_SCREENSHOT_MODE_PRIVATE_TABS_ONLY);
+                            assertTrue(button.isChecked());
                         });
     }
 
     @Test
     public void screenshotModeRadio_tappingAlreadySelected_doesNothing() {
         // Regression coverage for the explicit requirement: re-selecting the current option must
-        // not go through authentication at all. The radio indicator itself is non-clickable (it
-        // sits at the end of the row, matching the design), so the row's own click listener must
-        // guard against re-selecting the current mode.
+        // not go through authentication at all — a native RadioGroup leaves an already-checked
+        // button's state unchanged on tap, so this never reaches the preference's change listener.
         buildFragmentScenario()
                 .onFragment(
                         fragment -> {
-                            fragment.requireView()
-                                    .findViewById(R.id.row_screenshot_private_tabs_only)
-                                    .performClick();
+                            getScreenshotPreference(fragment)
+                                    .getButton(
+                                            BravePreferenceKeys
+                                                    .BRAVE_BROWSER_LOCK_SCREENSHOT_MODE_PRIVATE_TABS_ONLY)
+                                    .onClick(null);
 
                             verify(mReauthenticatorBridge, never()).reauthenticate(any());
                             assertEquals(
@@ -198,9 +201,11 @@ public class BraveBrowserLockSettingsFragmentTest {
         buildFragmentScenario()
                 .onFragment(
                         fragment -> {
-                            fragment.requireView()
-                                    .findViewById(R.id.row_screenshot_everything)
-                                    .performClick();
+                            getScreenshotPreference(fragment)
+                                    .getButton(
+                                            BravePreferenceKeys
+                                                    .BRAVE_BROWSER_LOCK_SCREENSHOT_MODE_EVERYTHING)
+                                    .onClick(null);
 
                             assertEquals(
                                     BravePreferenceKeys
@@ -208,10 +213,12 @@ public class BraveBrowserLockSettingsFragmentTest {
                                     BraveBrowserLockManager.getScreenshotMode());
                             assertTrue(BraveBrowserLockManager.shouldForceSecureWindow());
 
-                            RadioButton radio =
-                                    fragment.requireView()
-                                            .findViewById(R.id.radio_screenshot_everything);
-                            assertTrue(radio.isChecked());
+                            RadioButtonWithDescription button =
+                                    getScreenshotPreference(fragment)
+                                            .getButton(
+                                                    BravePreferenceKeys
+                                                            .BRAVE_BROWSER_LOCK_SCREENSHOT_MODE_EVERYTHING);
+                            assertTrue(button.isChecked());
                         });
     }
 
@@ -226,9 +233,11 @@ public class BraveBrowserLockSettingsFragmentTest {
                         fragment -> {
                             assertFalse(BraveBrowserLockManager.isBrowserLockEnabled());
 
-                            fragment.requireView()
-                                    .findViewById(R.id.row_screenshot_allow)
-                                    .performClick();
+                            getScreenshotPreference(fragment)
+                                    .getButton(
+                                            BravePreferenceKeys
+                                                    .BRAVE_BROWSER_LOCK_SCREENSHOT_MODE_ALLOW)
+                                    .onClick(null);
 
                             assertEquals(
                                     BravePreferenceKeys.BRAVE_BROWSER_LOCK_SCREENSHOT_MODE_ALLOW,
@@ -243,14 +252,18 @@ public class BraveBrowserLockSettingsFragmentTest {
         buildFragmentScenario()
                 .onFragment(
                         fragment -> {
-                            fragment.requireView()
-                                    .findViewById(R.id.row_screenshot_allow)
-                                    .performClick();
+                            getScreenshotPreference(fragment)
+                                    .getButton(
+                                            BravePreferenceKeys
+                                                    .BRAVE_BROWSER_LOCK_SCREENSHOT_MODE_ALLOW)
+                                    .onClick(null);
 
-                            RadioButton radio =
-                                    fragment.requireView()
-                                            .findViewById(R.id.radio_screenshot_private_tabs_only);
-                            assertTrue(radio.isChecked());
+                            RadioButtonWithDescription button =
+                                    getScreenshotPreference(fragment)
+                                            .getButton(
+                                                    BravePreferenceKeys
+                                                            .BRAVE_BROWSER_LOCK_SCREENSHOT_MODE_PRIVATE_TABS_ONLY);
+                            assertTrue(button.isChecked());
                             assertEquals(
                                     BravePreferenceKeys
                                             .BRAVE_BROWSER_LOCK_SCREENSHOT_MODE_PRIVATE_TABS_ONLY,
@@ -269,14 +282,18 @@ public class BraveBrowserLockSettingsFragmentTest {
         buildFragmentScenario()
                 .onFragment(
                         fragment -> {
-                            fragment.requireView()
-                                    .findViewById(R.id.row_screenshot_everything)
-                                    .performClick();
+                            getScreenshotPreference(fragment)
+                                    .getButton(
+                                            BravePreferenceKeys
+                                                    .BRAVE_BROWSER_LOCK_SCREENSHOT_MODE_EVERYTHING)
+                                    .onClick(null);
 
-                            RadioButton radio =
-                                    fragment.requireView()
-                                            .findViewById(R.id.radio_screenshot_private_tabs_only);
-                            assertTrue(radio.isChecked());
+                            RadioButtonWithDescription button =
+                                    getScreenshotPreference(fragment)
+                                            .getButton(
+                                                    BravePreferenceKeys
+                                                            .BRAVE_BROWSER_LOCK_SCREENSHOT_MODE_PRIVATE_TABS_ONLY);
+                            assertTrue(button.isChecked());
                             assertFalse(BraveBrowserLockManager.shouldForceSecureWindow());
                         });
     }
@@ -289,14 +306,18 @@ public class BraveBrowserLockSettingsFragmentTest {
         buildFragmentScenario()
                 .onFragment(
                         fragment -> {
-                            fragment.requireView()
-                                    .findViewById(R.id.row_screenshot_everything)
-                                    .performClick();
+                            getScreenshotPreference(fragment)
+                                    .getButton(
+                                            BravePreferenceKeys
+                                                    .BRAVE_BROWSER_LOCK_SCREENSHOT_MODE_EVERYTHING)
+                                    .onClick(null);
 
-                            RadioButton radio =
-                                    fragment.requireView()
-                                            .findViewById(R.id.radio_screenshot_private_tabs_only);
-                            assertTrue(radio.isChecked());
+                            RadioButtonWithDescription button =
+                                    getScreenshotPreference(fragment)
+                                            .getButton(
+                                                    BravePreferenceKeys
+                                                            .BRAVE_BROWSER_LOCK_SCREENSHOT_MODE_PRIVATE_TABS_ONLY);
+                            assertTrue(button.isChecked());
                             assertEquals(
                                     BravePreferenceKeys
                                             .BRAVE_BROWSER_LOCK_SCREENSHOT_MODE_PRIVATE_TABS_ONLY,
@@ -313,11 +334,13 @@ public class BraveBrowserLockSettingsFragmentTest {
         buildFragmentScenario()
                 .onFragment(
                         fragment -> {
-                            MaterialSwitch switchEntireApp =
-                                    fragment.requireView()
-                                            .findViewById(R.id.switch_entire_application);
-                            MaterialSwitch switchPrivateTabs =
-                                    fragment.requireView().findViewById(R.id.switch_private_tabs);
+                            ChromeSwitchPreference switchEntireApp =
+                                    (ChromeSwitchPreference)
+                                            fragment.findPreference(
+                                                    "browser_lock_entire_application");
+                            ChromeSwitchPreference switchPrivateTabs =
+                                    (ChromeSwitchPreference)
+                                            fragment.findPreference("browser_lock_private_tabs");
 
                             switchEntireApp.performClick();
                             switchPrivateTabs.performClick();
@@ -336,14 +359,17 @@ public class BraveBrowserLockSettingsFragmentTest {
         buildFragmentScenario()
                 .onFragment(
                         fragment -> {
-                            MaterialSwitch switchEntireApp =
-                                    fragment.requireView()
-                                            .findViewById(R.id.switch_entire_application);
+                            ChromeSwitchPreference switchEntireApp =
+                                    (ChromeSwitchPreference)
+                                            fragment.findPreference(
+                                                    "browser_lock_entire_application");
 
                             switchEntireApp.performClick();
-                            fragment.requireView()
-                                    .findViewById(R.id.row_screenshot_everything)
-                                    .performClick();
+                            getScreenshotPreference(fragment)
+                                    .getButton(
+                                            BravePreferenceKeys
+                                                    .BRAVE_BROWSER_LOCK_SCREENSHOT_MODE_EVERYTHING)
+                                    .onClick(null);
 
                             verify(mReauthenticatorBridge, times(1)).reauthenticate(any());
                             assertEquals(
@@ -351,6 +377,12 @@ public class BraveBrowserLockSettingsFragmentTest {
                                             .BRAVE_BROWSER_LOCK_SCREENSHOT_MODE_PRIVATE_TABS_ONLY,
                                     BraveBrowserLockManager.getScreenshotMode());
                         });
+    }
+
+    private static BraveRadioButtonGroupScreenshotModePreference getScreenshotPreference(
+            BraveBrowserLockSettingsFragment fragment) {
+        return (BraveRadioButtonGroupScreenshotModePreference)
+                fragment.findPreference("browser_lock_screenshot_mode");
     }
 
     private FragmentScenario<BraveBrowserLockSettingsFragment> buildFragmentScenario() {

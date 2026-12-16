@@ -19,6 +19,11 @@ substitutions:
       class_name: BrowserFrameViewWin
       method_name: FrameTopBorderThickness
 
+  - description: 'Make GetFrameHeight virtual'
+    make_virtual:
+      class_name: BrowserFrameViewWin
+      method_name: GetFrameHeight
+
   - description: 'Friend BraveBrowserFrameViewWin'
     add_friend:
       class_name: BrowserFrameViewWin

@@ -94,6 +94,10 @@ class AdHandler final : public ConversionsObserver, SiteVisitObserver {
     return conversions_.GetOrderExtractionPatternsResource();
   }
 
+  // Returns the real `Conversions` instance, since a second standalone
+  // one would also react to `TabManager` notifications and race it.
+  Conversions& GetConversionsForTesting() { return conversions_; }
+
  private:
   // ConversionsObserver:
   void OnDidConvertAd(const ConversionInfo& conversion) override;

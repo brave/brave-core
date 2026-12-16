@@ -5,17 +5,22 @@
 
 #include "brave/browser/ui/webui/brave_wallet/wallet_panel/wallet_panel_handler.h"
 
+#include <algorithm>
+#include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
 #include "base/check.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback.h"
+#include "base/strings/string_util.h"
 #include "brave/browser/brave_wallet/brave_wallet_service_factory.h"
 #include "brave/browser/brave_wallet/brave_wallet_tab_helper.h"
 #include "brave/browser/ui/webui/brave_wallet/wallet_panel/wallet_panel_ui.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_service.h"
 #include "brave/components/brave_wallet/browser/brave_wallet_utils.h"
+#include "brave/components/brave_wallet/browser/keyring_service.h"
 #include "brave/components/brave_wallet/browser/permission_utils.h"
 #include "brave/components/brave_wallet/browser/polkadot/polkadot_dapp_utils.h"
 #include "brave/components/brave_wallet/browser/polkadot/polkadot_substrate_rpc.h"
@@ -27,6 +32,8 @@
 #include "chrome/browser/ui/side_panel/side_panel_entry_id.h"
 #include "chrome/browser/ui/side_panel/side_panel_ui.h"
 #include "chrome/browser/ui/webui/webui_embedding_context.h"
+#include "components/permissions/permission_request.h"
+#include "components/permissions/permission_request_manager.h"
 #include "components/permissions/request_type.h"
 #include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/page.h"
@@ -44,6 +51,66 @@ void OnRequestPermission(
     std::vector<brave_wallet::mojom::AccountIdPtr> allowed_accounts) {
   std::move(callback).Run(allowed_accounts.size() == 1 &&
                           allowed_accounts.front() == account_id);
+}
+
+// Returns the wallet account that has the permission identifier `identifier`,
+// or null if there is none.
+brave_wallet::mojom::AccountIdPtr FindAccountId(
+    brave_wallet::KeyringService* keyring_service,
+    std::string_view identifier) {
+  const auto& account_infos = keyring_service->GetAllAccountInfos();
+  auto it = std::ranges::find_if(account_infos, [&](const auto& account_info) {
+    return base::EqualsCaseInsensitiveASCII(
+        brave_wallet::GetAccountPermissionIdentifier(account_info->account_id),
+        identifier);
+  });
+  if (it == account_infos.end()) {
+    return nullptr;
+  }
+  return (*it)->account_id.Clone();
+}
+
+// Describes the dApp connection request pending on `web_contents`, or null if
+// there is none.
+brave_wallet::mojom::PendingPermissionRequestPtr MakePendingPermissionRequest(
+    content::WebContents* web_contents) {
+  auto* manager =
+      permissions::PermissionRequestManager::FromWebContents(web_contents);
+  auto* wallet_service =
+      brave_wallet::BraveWalletServiceFactory::GetServiceForContext(
+          web_contents->GetBrowserContext());
+  if (!manager || !wallet_service) {
+    return nullptr;
+  }
+
+  // The request of each account is a sub-request of the same origin. Requests
+  // of other types and of accounts the wallet doesn't have are skipped.
+  url::Origin requesting_origin;
+  std::vector<brave_wallet::mojom::AccountIdPtr> accounts;
+  for (const auto& request : manager->Requests()) {
+    const auto content_settings_type =
+        permissions::RequestTypeToContentSettingsType(request->request_type());
+    std::string identifier;
+    if (!content_settings_type ||
+        !brave_wallet::ParseRequestingOriginFromSubRequest(
+            *content_settings_type,
+            url::Origin::Create(request->requesting_origin()),
+            &requesting_origin, &identifier)) {
+      continue;
+    }
+    auto account_id =
+        FindAccountId(wallet_service->keyring_service(), identifier);
+    if (account_id && brave_wallet::CoinTypeToContentSettingsType(
+                          account_id->coin) == content_settings_type) {
+      accounts.push_back(std::move(account_id));
+    }
+  }
+  if (accounts.empty()) {
+    return nullptr;
+  }
+
+  return brave_wallet::mojom::PendingPermissionRequest::New(
+      brave_wallet::MakeOriginInfo(requesting_origin), std::move(accounts));
 }
 
 }  // namespace
@@ -135,6 +202,16 @@ void WalletPanelHandler::CancelConnectToSite() {
   }
 
   permissions::BraveWalletPermissionContext::Cancel(web_contents());
+}
+
+void WalletPanelHandler::GetPendingPermissionRequest(
+    GetPendingPermissionRequestCallback callback) {
+  if (!web_contents()) {
+    std::move(callback).Run(nullptr);
+    return;
+  }
+
+  std::move(callback).Run(MakePendingPermissionRequest(web_contents()));
 }
 
 void WalletPanelHandler::Focus() {
@@ -278,19 +355,22 @@ void WalletPanelHandler::OnPolkadotPayloadDecoded(
       request_id, std::move(decoded->signature_payload));
 
   auto as_human = std::move(decoded->as_human);
+  auto tip = std::move(decoded->tip);
   polkadot_service->GetPolkadotRpc()->GetPaymentInfo(
       request->chain_id->chain_id, decoded->mock_signed_extrinsic,
       base::BindOnce(&WalletPanelHandler::OnPolkadotFeeEstimated,
                      weak_ptr_factory_.GetWeakPtr(), std::move(as_human),
-                     std::move(callback)));
+                     std::move(tip), std::move(callback)));
 }
 
 void WalletPanelHandler::OnPolkadotFeeEstimated(
     std::string as_human,
+    brave_wallet::mojom::uint128Ptr tip,
     GetPolkadotSignRequestDetailsCallback callback,
     base::expected<brave_wallet::uint128_t, std::string> partial_fee) {
   auto details = brave_wallet::mojom::PolkadotSignRequestDetails::New();
   details->as_human = std::move(as_human);
+  details->tip = std::move(tip);
   if (partial_fee.has_value()) {
     details->fee = brave_wallet::mojom::PolkadotFeeEstimate::New(
         brave_wallet::Uint128ToMojom(partial_fee.value()));

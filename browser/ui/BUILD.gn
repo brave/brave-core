@@ -1307,23 +1307,6 @@ source_set("ui") {
     sources += [
       "views/page_action/playlist_page_action_controller.cc",
       "views/page_action/playlist_page_action_controller.h",
-      "views/playlist/playlist_action_dialogs.cc",
-      "views/playlist/playlist_action_dialogs.h",
-      "views/playlist/playlist_add_bubble_view.cc",
-      "views/playlist/playlist_add_bubble_view.h",
-      "views/playlist/playlist_browser_finder_views.cc",
-      "views/playlist/playlist_bubble_view.cc",
-      "views/playlist/playlist_bubble_view.h",
-      "views/playlist/playlist_bubbles_controller.cc",
-      "views/playlist/playlist_bubbles_controller.h",
-      "views/playlist/playlist_edit_bubble_view.cc",
-      "views/playlist/playlist_edit_bubble_view.h",
-      "views/playlist/selectable_list_view.cc",
-      "views/playlist/selectable_list_view.h",
-      "views/playlist/thumbnail_provider.cc",
-      "views/playlist/thumbnail_provider.h",
-      "views/playlist/thumbnail_view.cc",
-      "views/playlist/thumbnail_view.h",
       "webui/playlist_active_tab_tracker.cc",
       "webui/playlist_active_tab_tracker.h",
       "webui/playlist_ui.cc",
@@ -1331,6 +1314,8 @@ source_set("ui") {
     deps += [
       "//brave/browser/ui/playlist",
       "//brave/browser/ui/tabs:tabs_public",
+      "//brave/browser/ui/views/playlist",
+      "//brave/browser/ui/views/playlist:impl",
       "//brave/browser/ui/views/side_panel/playlist",
       "//brave/browser/ui/webui:playlist_ui",
       "//brave/components/playlist/content/browser",
@@ -1387,6 +1372,7 @@ source_set("ui") {
       "//brave/browser/ui/webui/email_aliases",
       "//brave/components/email_aliases:features",
       "//brave/components/email_aliases:mojom",
+      "//brave/components/email_aliases/resources:email_aliases_popups_generated_resources",
     ]
 
     if (!is_android) {

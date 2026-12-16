@@ -44,6 +44,7 @@ std::vector<ElementTextRangeInfo> CollectElementTextRanges(
     const blink::WebElement& web_element,
     size_t max_combined_text_length_to_search,
     size_t number_of_descendant_levels_to_search,
+    bool include_aria_hidden_elements,
     std::string& buffer) {
   std::vector<ElementTextRangeInfo> ranges;
   std::vector<ElementTextWalkFrame> element_frames;
@@ -105,13 +106,9 @@ std::vector<ElementTextRangeInfo> CollectElementTextRanges(
       continue;
     }
 
-    // Excluded for the same reason `CollectTextNodes` excludes it:
-    // `aria-hidden="true"` hides this from the accessibility tree, not
-    // necessarily from the page itself, so it can mark a decorative or
-    // alternate rendering of the real content rather than the text other
-    // markup actually exposes to assistive technology.
-    if (child_element.GetAttribute(blink::WebString::FromUtf8("aria-hidden"))
-            .Utf8() == "true") {
+    // Excluded by default for the same reason `CollectTextNodes` excludes it,
+    // since an `aria-hidden` element can mark a decorative duplicate.
+    if (!include_aria_hidden_elements && IsAriaHiddenElement(child_element)) {
       continue;
     }
 
@@ -210,16 +207,18 @@ std::optional<std::string> MaybeFindCapturedIdUsingRegexes(
     base::span<const std::string> id_regexes,
     size_t max_combined_text_length_to_search,
     size_t number_of_descendant_levels_to_search,
-    base::optional_ref<const std::string> validation_pattern) {
+    base::optional_ref<const std::string> validation_pattern,
+    bool include_aria_hidden_elements) {
   // Walked once, regardless of how many `id_regexes` there are, instead of
   // once per regex.
   std::string buffer;
   std::vector<ElementTextRangeInfo> ranges;
   const blink::WebElement document_element = web_document.DocumentElement();
   if (!document_element.IsNull()) {
-    ranges = CollectElementTextRanges(
-        document_element, max_combined_text_length_to_search,
-        number_of_descendant_levels_to_search, buffer);
+    ranges = CollectElementTextRanges(document_element,
+                                      max_combined_text_length_to_search,
+                                      number_of_descendant_levels_to_search,
+                                      include_aria_hidden_elements, buffer);
   }
 
   for (const std::string& id_regex : id_regexes) {
@@ -250,7 +249,8 @@ std::optional<std::string> MaybeFindCapturedIdUsingRegexes(
 std::optional<std::string> MaybeExtractOrderId(
     const blink::WebDocument& web_document,
     base::span<const blink::WebNode> text_nodes,
-    const mojom::OrderPatternsInfo& mojom_order_patterns) {
+    const mojom::OrderPatternsInfo& mojom_order_patterns,
+    bool include_aria_hidden_elements) {
   // Try to resolve the order ID using the provided ID selectors first.
   if (std::optional<std::string> resolved_id = MaybeResolveIdSelector(
           web_document, mojom_order_patterns.id_selectors,
@@ -264,7 +264,7 @@ std::optional<std::string> MaybeExtractOrderId(
       web_document, text_nodes, mojom_order_patterns.id_regexes,
       mojom_order_patterns.id_max_combined_text_length_to_search,
       mojom_order_patterns.id_number_of_descendant_levels_to_search,
-      mojom_order_patterns.id_validation_pattern);
+      mojom_order_patterns.id_validation_pattern, include_aria_hidden_elements);
 }
 
 }  // namespace brave_ads

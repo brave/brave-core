@@ -1932,6 +1932,7 @@ if (is_android) {
       "//chrome/browser/glic/android:java",
       "//chrome/browser/hub:java",
       "//chrome/browser/incognito:incognito_utils_java",
+      "//chrome/browser/incognito:java",
       "//chrome/browser/keyboard_accessory/android/java",
       "//chrome/browser/language/android:java",
       "//chrome/browser/open_in_app/android:java",

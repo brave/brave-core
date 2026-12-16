@@ -82,7 +82,15 @@ mod ffi {
         fn bls_sign_message(private_key: &[u8], message_cid: &[u8]) -> Vec<u8>;
 
         fn validate_byron_address(bytes: &[u8]) -> bool;
+        fn validate_orchard_receiver(bytes: &[u8]) -> bool;
     }
+}
+
+fn validate_orchard_receiver(bytes: &[u8]) -> bool {
+    let Ok(bytes) = <&[u8; 43]>::try_from(bytes) else {
+        return false;
+    };
+    bool::from(orchard::Address::from_raw_address_bytes(bytes).is_some())
 }
 
 #[derive(Debug)]

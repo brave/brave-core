@@ -33,9 +33,10 @@ matching as checkout can't pull in a selector meant for a value-only
 campaign matching the same page as thank you.
 
 `should_extract_id`/`should_extract_value` both false, or no match, means no
-DOM walk happens at all
-(`Conversions::MaybeGetOrderPatternsForCampaignConversionsCallback` and
-`Conversions::MaybeGetOrderPatternsForAdEventsCallback` short-circuit).
+DOM walk happens at all.
+`Conversions::GetCampaignConversionsAndAdEventsForPatternsCallback` short-circuits
+before patterns are even sent, and `AdsTabHelper::MaybeGetOrderPatternsCallback`
+returns early too, so no renderer round trip happens either way.
 
 ## Where does the configuration come from?
 
@@ -124,7 +125,11 @@ the entry point, called once per `AdsTabHelper`-triggered request.
 `OrderFetcher::FetchOrder` (`content/browser/order_fetcher.h`) owns this
 round trip; a call while an earlier one is still in flight replaces its
 `OrderFetchHelper`, abandoning that earlier fetch so its callback never
-runs. For each of ID and value, independently:
+runs. This is separate from, and in addition to, `AdsTabHelper`'s own
+`order_extraction_patterns_request_id_` guard against a superseded
+patterns request: that one invalidates a stale response before a fetch is
+even started; this one cancels a fetch already underway. For each of ID
+and value, independently:
 
 - **ID** (`order_id_extractor_util.cc`): try each configured selector first
   (`MaybeResolveIdSelector`); a selector only narrows *which* text counts as
@@ -176,12 +181,41 @@ same-site enforcement for `checkout_url_pattern`/`thank_you_url_pattern` is.
 
 ## What happens to the result?
 
-A validated ID/value/currency is cached on the tab
-(`TabInfo::extracted_order`, `AdsTabHelper::FetchOrderCallback` →
-`AdsService::NotifyOrderIdResolved`/`NotifyOrderValueResolved`). It's keyed
+A validated ID/value/currency is cached per campaign, keyed by campaign ID
+(`TabInfo::extracted_orders_by_campaign_id`, `AdsTabHelper::FetchOrderCallback`
+→ `AdsService::NotifyOrderExtractionHasResolved` →
+`TabManager::OnNotifyOrderExtractionHasResolved`), one call per concluded fetch
+attempt carrying every campaign ID that requested extraction, whether each
+field was requested, and the field itself (null if requested but not
+found). A missing field does not clear a previously resolved one for that
+campaign, since a later page in the same checkout flow, e.g. the thank you page,
+may simply lack the matching selector; the checkout page's own value stays
+available for the eventual conversion.
+
+Before any of that, `AdsTabHelper` itself guards against misattributing a
+value resolved before a campaign ever requested it: if the patterns
+response for this page adds a campaign ID to `id_extraction_campaign_ids_`
+or `value_extraction_campaign_ids_` that wasn't there before
+(`HasNewRequestingCampaigns`), the matching retained
+`extracted_order_id_`/`extracted_order_value_`/`extracted_order_currency_`
+is discarded, since it was extracted while that campaign wasn't yet
+eligible. Only what's left after that discard gets reported to
+`TabManager`, and keeps its own entry there too, so a campaign newly
+matching the page can never inherit another campaign's order ID/value
+(`TabManager::OnNotifyOrderExtractionHasResolved`). The whole map is keyed
 implicitly to the tab's current domain: `TabManager` clears it whenever the
-tab navigates to a different domain or closes
-(`tabs/tab_util.h`'s `IsSameDomain`/`HasExtractedOrder`/
-`ShouldClearExtractedOrder`), and clears it only *after* notifying
-observers of the navigation, so a conversion flushed by that same
-navigation still sees the order that was there before the domain changed.
+tab navigates to a different domain or closes (`tabs/tab_util.h`'s
+`IsSameDomainOrHost`/`ShouldClearExtractedOrder`).
+`TabManager::ClearExtractedOrdersForTab` notifies observers through
+`NotifyTabWillClearExtractedOrder` before it clears, so a conversion held
+back for the page being left is finished while its order can still be read.
+
+A campaign's own entry is deliberately left in place once that campaign's
+conversion succeeds (`Conversions::RecordAdEventCallback`), rather than
+cleared, since a later conversion attempt for a different campaign on the
+same tab still needs to read it, and a failed `RecordAdEvent` call still
+leaves the entry there for that campaign's own retry to read too. An order
+extracted for a campaign that never converts, e.g. an abandoned checkout,
+is not actively cleaned up either; it is overwritten by that campaign's
+next real extraction, or cleared by the domain change or tab close above,
+whichever comes first.

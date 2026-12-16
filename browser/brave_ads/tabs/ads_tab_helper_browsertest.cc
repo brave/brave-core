@@ -5,11 +5,14 @@
 
 #include "brave/browser/brave_ads/tabs/ads_tab_helper.h"
 
+#include <algorithm>
 #include <cstdint>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "base/callback_list.h"
 #include "base/check.h"
@@ -70,6 +73,7 @@
 #include "content/public/browser/browser_context.h"
 #include "content/public/browser/media_player_id.h"
 #include "content/public/browser/navigation_controller.h"
+#include "content/public/browser/navigation_handle.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "content/public/test/browser_test.h"
@@ -130,6 +134,9 @@ constexpr char kVideoJavascriptDocumentQuerySelector[] = "video";
 constexpr char kCreditCardFieldFocusWebpage[] =
     "/brave_ads/credit_card_field_focus.html";
 constexpr char kCreditCardFieldFocusElementId[] = "cc-number";
+
+constexpr char kOrderConfirmationWebpage[] =
+    "/brave_ads/order_confirmation.html";
 
 MATCHER_P(FileName, filename, "") {
   return arg.ExtractFileName() == filename;
@@ -281,9 +288,8 @@ base::FilePath GetTestDataDir() {
 
 }  // namespace
 
-// We expect `is_visible=true` if both the browser and tab are active, and
-// `is_visible=false` if either the browser or tab is inactive. To avoid flaky
-// tests caused by the browser becoming inactive, we match on `::testing::_`.
+// Tests match `is_visible` on `::testing::_` rather than a specific value, to
+// avoid flakiness from the browser itself becoming inactive.
 
 class BraveAdsTabHelperTest : public PlatformBrowserTest {
  public:
@@ -1039,8 +1045,7 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
   EXPECT_TRUE(WaitForActiveWebContentsToLoad());
 }
 
-IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
-                       RequestsOrderExtractionPatternsOnPageLoad) {
+IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest, MaybeGetOrderPatterns) {
   // Unlike `NotifyTabTextContentDidChange`, order extraction is not gated
   // behind Brave Rewards or notification ads, so no prefs are set here.
   EXPECT_CALL(
@@ -1059,16 +1064,17 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
   // Arrange
   MaybeGetOrderPatternsCallback maybe_get_order_patterns_callback;
   EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
-      .WillOnce(
-          ::testing::WithArg<3>([&maybe_get_order_patterns_callback](
-                                    MaybeGetOrderPatternsCallback callback) {
-            maybe_get_order_patterns_callback = std::move(callback);
-          }));
+      .WillOnce([&maybe_get_order_patterns_callback](
+                    /*tab_id=*/int32_t, /*url=*/const GURL&,
+                    /*detected_language=*/std::optional<std::string>,
+                    MaybeGetOrderPatternsCallback callback) {
+        maybe_get_order_patterns_callback = std::move(callback);
+      });
   NavigateToRelativeURL(kMultiPageApplicationWebpage,
                         /*has_user_gesture=*/true);
   ASSERT_TRUE(maybe_get_order_patterns_callback);
 
-  // Bound against the page's now-settled render frame, so the interception
+  // Bound only after `NavigateToRelativeURL` has committed, so the interception
   // covers whichever frame `FetchOrderCallback` would actually reach.
   test::MockOrderExtractor& order_extractor = BindMockOrderExtractor();
   EXPECT_CALL(order_extractor, ExtractOrder).Times(0);
@@ -1080,7 +1086,58 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
 
 IN_PROC_BROWSER_TEST_F(
     BraveAdsTabHelperTest,
-    DoesNotDispatchFetchForOrderExtractionPatternsResolvedAfterNavigation) {
+    NotifiesOrderExtractionHasResolvedWhenNoRequestingCampaignHasUsablePatterns) {
+  // Arrange
+  MaybeGetOrderPatternsCallback maybe_get_order_patterns_callback;
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .WillOnce([&maybe_get_order_patterns_callback](
+                    /*tab_id=*/int32_t, /*url=*/const GURL&,
+                    /*detected_language=*/std::optional<std::string>,
+                    MaybeGetOrderPatternsCallback callback) {
+        maybe_get_order_patterns_callback = std::move(callback);
+      });
+  NavigateToRelativeURL(kMultiPageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  ASSERT_TRUE(maybe_get_order_patterns_callback);
+
+  // Bound only after `NavigateToRelativeURL` has committed, so the interception
+  // covers whichever frame a fetch would actually reach.
+  test::MockOrderExtractor& order_extractor = BindMockOrderExtractor();
+  EXPECT_CALL(order_extractor, ExtractOrder).Times(0);
+
+  // Act & Assert
+  // A campaign requested extraction, but `should_extract` is false because
+  // its patterns turned out unusable; the campaign still must not be left
+  // waiting on a fetch that will now never be attempted.
+  base::test::TestFuture<void> notified_test_future;
+  EXPECT_CALL(
+      GetAdsServiceMock(),
+      NotifyOrderExtractionHasResolved(
+          TabId(),
+          RedirectChainExpectation(kMultiPageApplicationWebpage).back(),
+          /*id_extraction_campaign_ids=*/
+          std::vector<std::string>({"a9f33f29-7c1e-4b3f-9f0e-2e6a7b8c9d0e"}),
+          /*value_extraction_campaign_ids=*/std::vector<std::string>(),
+          /*id_requested=*/false,
+          /*id=*/std::optional<std::string>(std::nullopt),
+          /*value_requested=*/false,
+          /*value=*/std::optional<std::string>(std::nullopt),
+          /*currency=*/std::optional<std::string>(std::nullopt)))
+      .WillOnce([&notified_test_future] { notified_test_future.SetValue(); });
+
+  mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->should_extract_id = false;
+  mojom_order_extraction_patterns->id_extraction_campaign_ids = {
+      "a9f33f29-7c1e-4b3f-9f0e-2e6a7b8c9d0e"};
+  std::move(maybe_get_order_patterns_callback)
+      .Run(std::move(mojom_order_extraction_patterns));
+  EXPECT_TRUE(notified_test_future.Wait());
+}
+
+IN_PROC_BROWSER_TEST_F(
+    BraveAdsTabHelperTest,
+    DoesNotDispatchFetchForOrderPatternsResolvedAfterNavigation) {
   // Arrange
   MaybeGetOrderPatternsCallback first_page_callback;
   EXPECT_CALL(
@@ -1089,10 +1146,12 @@ IN_PROC_BROWSER_TEST_F(
           TabId(),
           RedirectChainExpectation(kMultiPageApplicationWebpage).back(),
           /*detected_language=*/::testing::_, /*callback=*/::testing::_))
-      .WillOnce(::testing::WithArg<3>(
-          [&first_page_callback](MaybeGetOrderPatternsCallback callback) {
-            first_page_callback = std::move(callback);
-          }));
+      .WillOnce([&first_page_callback](
+                    /*tab_id=*/int32_t, /*url=*/const GURL&,
+                    /*detected_language=*/std::optional<std::string>,
+                    MaybeGetOrderPatternsCallback callback) {
+        first_page_callback = std::move(callback);
+      });
   NavigateToRelativeURL(kMultiPageApplicationWebpage,
                         /*has_user_gesture=*/true);
   ASSERT_TRUE(first_page_callback);
@@ -1103,8 +1162,7 @@ IN_PROC_BROWSER_TEST_F(
                         /*has_user_gesture=*/true);
 
   // Act & Assert
-  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderIdResolved).Times(0);
-  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderValueResolved).Times(0);
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionHasResolved).Times(0);
   mojom::OrderExtractionPatternsInfoPtr mojom_order_patterns =
       mojom::OrderExtractionPatternsInfo::New();
   mojom_order_patterns->should_extract_id = true;
@@ -1122,9 +1180,10 @@ IN_PROC_BROWSER_TEST_F(
 
 IN_PROC_BROWSER_TEST_F(
     BraveAdsTabHelperTest,
-    DoesNotDispatchFetchForOrderExtractionPatternsResolvedAfterReload) {
-  // Arrange: a reload keeps the same URL, so this exercises the request ID
-  // guard, not the check for navigating to a different page.
+    DoesNotDispatchFetchForOrderPatternsResolvedAfterReload) {
+  // Arrange
+  // A reload keeps the same URL, so this exercises the request ID guard
+  // rather than the separate check for a navigation to a different page.
   MaybeGetOrderPatternsCallback first_page_callback;
   EXPECT_CALL(
       GetAdsServiceMock(),
@@ -1132,10 +1191,12 @@ IN_PROC_BROWSER_TEST_F(
           TabId(),
           RedirectChainExpectation(kMultiPageApplicationWebpage).back(),
           /*detected_language=*/::testing::_, /*callback=*/::testing::_))
-      .WillOnce(::testing::WithArg<3>(
-          [&first_page_callback](MaybeGetOrderPatternsCallback callback) {
-            first_page_callback = std::move(callback);
-          }));
+      .WillOnce([&first_page_callback](
+                    /*tab_id=*/int32_t, /*url=*/const GURL&,
+                    /*detected_language=*/std::optional<std::string>,
+                    MaybeGetOrderPatternsCallback callback) {
+        first_page_callback = std::move(callback);
+      });
   NavigateToRelativeURL(kMultiPageApplicationWebpage,
                         /*has_user_gesture=*/true);
   ASSERT_TRUE(first_page_callback);
@@ -1146,32 +1207,111 @@ IN_PROC_BROWSER_TEST_F(
   Reload();
   EXPECT_TRUE(WaitForActiveWebContentsToLoad());
 
-  // Act & Assert: the reload bumped the request ID, so the first page's
-  // stale callback resolving late must be discarded, not acted on.
-  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderIdResolved).Times(0);
-  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderValueResolved).Times(0);
-  mojom::OrderExtractionPatternsInfoPtr mojom_order_patterns =
+  // Act & Assert
+  // The reload bumped the request ID, so the first page's now-stale callback
+  // resolving late must be discarded rather than acted on.
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionHasResolved).Times(0);
+  mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns =
       mojom::OrderExtractionPatternsInfo::New();
-  mojom_order_patterns->should_extract_id = true;
-  std::move(first_page_callback).Run(std::move(mojom_order_patterns));
+  mojom_order_extraction_patterns->should_extract_id = true;
+  std::move(first_page_callback)
+      .Run(std::move(mojom_order_extraction_patterns));
 }
 
-IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
-                       NotifiesOrderExtractionWillNotResolveOnReload) {
-  // Arrange
+// A renderer-internal synchronous commit can trigger a second, benign firing
+// of this signal per real navigation; its handler is an idempotent erase.
+IN_PROC_BROWSER_TEST_F(
+    BraveAdsTabHelperTest,
+    NotifiesOrderExtractionWillNotResolveWhenNavigatingAwayBeforePatternsReceived) {
+  // Arrange: the patterns response never arrives for this page.
+  MaybeGetOrderPatternsCallback first_page_callback;
+  EXPECT_CALL(
+      GetAdsServiceMock(),
+      MaybeGetOrderPatterns(
+          TabId(),
+          RedirectChainExpectation(kMultiPageApplicationWebpage).back(),
+          /*detected_language=*/::testing::_, /*callback=*/::testing::_))
+      .WillOnce([&first_page_callback](
+                    /*tab_id=*/int32_t, /*url=*/const GURL&,
+                    /*detected_language=*/std::optional<std::string>,
+                    MaybeGetOrderPatternsCallback callback) {
+        first_page_callback = std::move(callback);
+      });
   NavigateToRelativeURL(kMultiPageApplicationWebpage,
                         /*has_user_gesture=*/true);
+  ASSERT_TRUE(first_page_callback);
 
-  // Act & Assert
-
-  // A reload abandons any outstanding extraction for the page being left,
-  // the same page it is reloading, so the pending conversion must stop
-  // waiting on it rather than hang forever.
-  base::RunLoop run_loop;
+  // Act & Assert: nothing has resolved to flush, so the invalidation signal
+  // fires instead.
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionHasResolved).Times(0);
+  base::test::TestFuture<void> notified_test_future;
   EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionWillNotResolve(TabId()))
-      .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
-  Reload();
-  run_loop.Run();
+      .Times(::testing::AtLeast(1))
+      .WillRepeatedly([&notified_test_future] {
+        if (!notified_test_future.IsReady()) {
+          notified_test_future.SetValue();
+        }
+      });
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .Times(::testing::AnyNumber());
+  NavigateToRelativeURL(kSinglePageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  EXPECT_TRUE(notified_test_future.Wait());
+}
+
+// The synthetic self-commit must not erase the sequence number the target
+// page's own conversion check just allocated for itself.
+IN_PROC_BROWSER_TEST_F(
+    BraveAdsTabHelperTest,
+    DoesNotNotifyOrderExtractionWillNotResolveOnTheSyntheticSelfCommit) {
+  // Arrange: the patterns response never arrives for this page.
+  MaybeGetOrderPatternsCallback first_page_callback;
+  EXPECT_CALL(
+      GetAdsServiceMock(),
+      MaybeGetOrderPatterns(
+          TabId(),
+          RedirectChainExpectation(kMultiPageApplicationWebpage).back(),
+          /*detected_language=*/::testing::_, /*callback=*/::testing::_))
+      .WillOnce([&first_page_callback](
+                    /*tab_id=*/int32_t, /*url=*/const GURL&,
+                    /*detected_language=*/std::optional<std::string>,
+                    MaybeGetOrderPatternsCallback callback) {
+        first_page_callback = std::move(callback);
+      });
+  NavigateToRelativeURL(kMultiPageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  ASSERT_TRUE(first_page_callback);
+
+  // Act
+  // `true` for each `NotifyOrderExtractionWillNotResolve` call, in the
+  // literal order the mock observed them relative to `NotifyTabDidChange`.
+  std::vector<bool> call_order;
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionWillNotResolve(TabId()))
+      .WillOnce([&call_order] {
+        call_order.push_back(/*is_will_not_resolve=*/true);
+      });
+  EXPECT_CALL(
+      GetAdsServiceMock(),
+      NotifyTabDidChange(
+          TabId(), RedirectChainExpectation(kSinglePageApplicationWebpage),
+          /*is_new_navigation=*/true, /*is_restoring=*/false,
+          /*is_visible=*/::testing::_))
+      .Times(::testing::AtLeast(1))
+      .WillRepeatedly([&call_order] {
+        call_order.push_back(/*is_will_not_resolve=*/false);
+      });
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .Times(::testing::AnyNumber());
+  NavigateToRelativeURL(kSinglePageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  EXPECT_TRUE(WaitForActiveWebContentsToLoad());
+
+  // Assert
+  // No `WillNotResolve` after the first `TabDidChange` erases the
+  // conversion check it just started.
+  EXPECT_THAT(call_order, ::testing::ElementsAre(true, false, false))
+      << "observed order: " << testing::PrintToString(call_order);
+  ::testing::Mock::VerifyAndClearExpectations(&GetAdsServiceMock());
 }
 
 IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
@@ -1182,11 +1322,8 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
   NavigateToRelativeURL(kSinglePageApplicationWebpage,
                         /*has_user_gesture=*/true);
 
-  // Act & Assert
-
-  // A back navigation abandons any outstanding extraction for the page
-  // being left the same way a forward cross-page navigation does;
-  // `MaybeNotifyTabDidChange` never fires for either.
+  // Act & Assert: a back navigation leaves the page, so it abandons any
+  // outstanding extraction for it, the same as a forward cross-page one.
   base::RunLoop run_loop;
   EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionWillNotResolve(TabId()))
       .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
@@ -1198,8 +1335,8 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
                        NotifiesOrderExtractionWillNotResolveOnForward) {
   // Arrange
 
-  // The back navigation settled, and any call it caused cleared, before
-  // `GoForward`, so only its own call is being asserted on.
+  // The back navigation settles, and any call it caused is cleared, before
+  // `GoForward`, so only its own call is asserted on.
   NavigateToRelativeURL(kMultiPageApplicationWebpage,
                         /*has_user_gesture=*/true);
   NavigateToRelativeURL(kSinglePageApplicationWebpage,
@@ -1208,11 +1345,8 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
   EXPECT_TRUE(WaitForActiveWebContentsToLoad());
   ::testing::Mock::VerifyAndClearExpectations(&GetAdsServiceMock());
 
-  // Act & Assert
-
-  // A forward navigation abandons any outstanding extraction for the page
-  // being left the same way a back cross-page navigation does;
-  // `MaybeNotifyTabDidChange` never fires for either.
+  // Act & Assert: a forward navigation leaves the page, so it abandons any
+  // outstanding extraction for it, the same as a back cross-page one.
   base::RunLoop run_loop;
   EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionWillNotResolve(TabId()))
       .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
@@ -1247,11 +1381,8 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
 
 IN_PROC_BROWSER_TEST_F(
     BraveAdsTabHelperTest,
-    DoesNotNotifyOrderResolvedForFetchStillInFlightAfterNavigation) {
+    DoesNotNotifyOrderExtractionWillNotResolveWhenTheExistingFlushFiresOnNavigatingAway) {
   // Arrange
-
-  // Matches real text on the first page, so the patterns below dispatch a
-  // genuine extraction request to the renderer rather than retrying.
   mojom::OrderExtractionSelectorInfoPtr mojom_selector =
       mojom::OrderExtractionSelectorInfo::New();
   mojom_selector->selector = "h1";
@@ -1262,32 +1393,210 @@ IN_PROC_BROWSER_TEST_F(
           TabId(),
           RedirectChainExpectation(kMultiPageApplicationWebpage).back(),
           /*detected_language=*/::testing::_, /*callback=*/::testing::_))
-      .WillOnce(::testing::WithArg<3>(
-          [&first_page_callback](MaybeGetOrderPatternsCallback callback) {
-            first_page_callback = std::move(callback);
-          }));
+      .WillOnce([&first_page_callback](
+                    /*tab_id=*/int32_t, /*url=*/const GURL&,
+                    /*detected_language=*/std::optional<std::string>,
+                    MaybeGetOrderPatternsCallback callback) {
+        first_page_callback = std::move(callback);
+      });
+  NavigateToRelativeURL(kMultiPageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  ASSERT_TRUE(first_page_callback);
+
+  // Act & Assert: the fetch is in flight for this page, so the existing
+  // flush reports it, not the new signal.
+  base::test::TestFuture<void> flushed_test_future;
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionHasResolved)
+      .WillOnce([&flushed_test_future] { flushed_test_future.SetValue(); });
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionWillNotResolve)
+      .Times(::testing::AtMost(1));
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .Times(::testing::AnyNumber());
+
+  mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->should_extract_id = true;
+  mojom_order_extraction_patterns->id =
+      mojom::OrderIdExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->id->selectors.push_back(
+      std::move(mojom_selector));
+  std::move(first_page_callback)
+      .Run(std::move(mojom_order_extraction_patterns));
+  NavigateToRelativeURL(kSinglePageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  EXPECT_TRUE(flushed_test_future.Wait());
+}
+
+IN_PROC_BROWSER_TEST_F(
+    BraveAdsTabHelperTest,
+    DoesNotNotifyOrderExtractionWillNotResolveWhenExtractionAlreadyResolved) {
+  // Arrange: resolves immediately, since the requesting campaign's own
+  // patterns turned out unusable.
+  MaybeGetOrderPatternsCallback maybe_get_order_patterns_callback;
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .WillOnce([&maybe_get_order_patterns_callback](
+                    /*tab_id=*/int32_t, /*url=*/const GURL&,
+                    /*detected_language=*/std::optional<std::string>,
+                    MaybeGetOrderPatternsCallback callback) {
+        maybe_get_order_patterns_callback = std::move(callback);
+      });
+  NavigateToRelativeURL(kMultiPageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  ASSERT_TRUE(maybe_get_order_patterns_callback);
+
+  base::test::TestFuture<void> resolved_test_future;
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionHasResolved)
+      .WillOnce([&resolved_test_future] { resolved_test_future.SetValue(); });
+  mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->should_extract_id = false;
+  mojom_order_extraction_patterns->id_extraction_campaign_ids = {
+      "a9f33f29-7c1e-4b3f-9f0e-2e6a7b8c9d0e"};
+  std::move(maybe_get_order_patterns_callback)
+      .Run(std::move(mojom_order_extraction_patterns));
+  EXPECT_TRUE(resolved_test_future.Wait());
+  ::testing::Mock::VerifyAndClearExpectations(&GetAdsServiceMock());
+
+  // Act & Assert: this page's extraction already resolved, so navigating
+  // away has nothing left to flush.
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionHasResolved).Times(0);
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionWillNotResolve)
+      .Times(::testing::AtMost(1));
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .Times(::testing::AnyNumber());
+  NavigateToRelativeURL(kSinglePageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+}
+
+IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
+                       NotifiesOrderExtractionWillNotResolveOnReload) {
+  // Arrange: the patterns response never arrives for the first load.
+  MaybeGetOrderPatternsCallback first_page_callback;
+  EXPECT_CALL(
+      GetAdsServiceMock(),
+      MaybeGetOrderPatterns(
+          TabId(),
+          RedirectChainExpectation(kMultiPageApplicationWebpage).back(),
+          /*detected_language=*/::testing::_, /*callback=*/::testing::_))
+      .WillOnce([&first_page_callback](
+                    /*tab_id=*/int32_t, /*url=*/const GURL&,
+                    /*detected_language=*/std::optional<std::string>,
+                    MaybeGetOrderPatternsCallback callback) {
+        first_page_callback = std::move(callback);
+      });
+  NavigateToRelativeURL(kMultiPageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  ASSERT_TRUE(first_page_callback);
+
+  // Act & Assert: an identical URL does not guarantee an identical order, so
+  // a reload before this page's own extraction resolves invalidates it.
+  base::test::TestFuture<void> notified_test_future;
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionWillNotResolve(TabId()))
+      .WillOnce([&notified_test_future] { notified_test_future.SetValue(); });
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .Times(::testing::AnyNumber());
+  Reload();
+  EXPECT_TRUE(notified_test_future.Wait());
+  EXPECT_TRUE(WaitForActiveWebContentsToLoad());
+}
+
+IN_PROC_BROWSER_TEST_F(
+    BraveAdsTabHelperTest,
+    NotifiesOrderExtractionWillNotResolveOnSameDocumentNavigation) {
+  // Arrange: the patterns response never arrives for the first load.
+  MaybeGetOrderPatternsCallback first_page_callback;
+  EXPECT_CALL(
+      GetAdsServiceMock(),
+      MaybeGetOrderPatterns(
+          TabId(),
+          RedirectChainExpectation(kSinglePageApplicationWebpage).back(),
+          /*detected_language=*/::testing::_, /*callback=*/::testing::_))
+      .WillOnce([&first_page_callback](
+                    /*tab_id=*/int32_t, /*url=*/const GURL&,
+                    /*detected_language=*/std::optional<std::string>,
+                    MaybeGetOrderPatternsCallback callback) {
+        first_page_callback = std::move(callback);
+      });
+  NavigateToRelativeURL(kSinglePageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  ASSERT_TRUE(first_page_callback);
+
+  // Act & Assert: a same-document navigation that commits a different URL
+  // leaves this page, so it invalidates the same as any other navigation.
+  base::test::TestFuture<void> notified_test_future;
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionWillNotResolve(TabId()))
+      .WillOnce([&notified_test_future] { notified_test_future.SetValue(); });
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .Times(::testing::AnyNumber());
+  SimulateClick(kSinglePageApplicationClickSelector,
+                /*has_user_gesture=*/true);
+  EXPECT_TRUE(notified_test_future.Wait());
+  EXPECT_TRUE(WaitForActiveWebContentsToLoad());
+}
+
+IN_PROC_BROWSER_TEST_F(
+    BraveAdsTabHelperTest,
+    NotifiesOrderExtractionHasResolvedWithWhateverFoundWhenNavigatingAwayWhileFetchInFlight) {
+  // Arrange
+  // Matches real text on the first page, so these patterns dispatch a genuine
+  // extraction request to the renderer rather than retrying.
+  mojom::OrderExtractionSelectorInfoPtr mojom_selector =
+      mojom::OrderExtractionSelectorInfo::New();
+  mojom_selector->selector = "h1";
+  MaybeGetOrderPatternsCallback first_page_callback;
+  EXPECT_CALL(
+      GetAdsServiceMock(),
+      MaybeGetOrderPatterns(
+          TabId(),
+          RedirectChainExpectation(kMultiPageApplicationWebpage).back(),
+          /*detected_language=*/::testing::_, /*callback=*/::testing::_))
+      .WillOnce([&first_page_callback](
+                    /*tab_id=*/int32_t, /*url=*/const GURL&,
+                    /*detected_language=*/std::optional<std::string>,
+                    MaybeGetOrderPatternsCallback callback) {
+        first_page_callback = std::move(callback);
+      });
   NavigateToRelativeURL(kMultiPageApplicationWebpage,
                         /*has_user_gesture=*/true);
   ASSERT_TRUE(first_page_callback);
 
   // Act & Assert
-  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderIdResolved).Times(0);
-  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderValueResolved).Times(0);
+  // Navigating away before the fetch's reply arrives flushes the attempt
+  // with whatever it found, rather than discarding it unreported.
+  base::test::TestFuture<void> flushed_test_future;
+  EXPECT_CALL(GetAdsServiceMock(),
+              NotifyOrderExtractionHasResolved(
+                  TabId(),
+                  RedirectChainExpectation(kMultiPageApplicationWebpage).back(),
+                  /*id_extraction_campaign_ids=*/std::vector<std::string>(),
+                  /*value_extraction_campaign_ids=*/std::vector<std::string>(),
+                  /*id_requested=*/true,
+                  /*id=*/std::optional<std::string>(std::nullopt),
+                  /*value_requested=*/false,
+                  /*value=*/std::optional<std::string>(std::nullopt),
+                  /*currency=*/std::optional<std::string>(std::nullopt)))
+      .WillOnce([&flushed_test_future] { flushed_test_future.SetValue(); });
   EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
       .Times(::testing::AnyNumber());
 
-  mojom::OrderExtractionPatternsInfoPtr mojom_order_patterns =
+  mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns =
       mojom::OrderExtractionPatternsInfo::New();
-  mojom_order_patterns->should_extract_id = true;
-  mojom_order_patterns->id = mojom::OrderIdExtractionPatternsInfo::New();
-  mojom_order_patterns->id->selectors.push_back(std::move(mojom_selector));
-  // Resolves the patterns, dispatching a real fetch to the renderer for the
-  // first page, then immediately navigates away before that fetch's reply
-  // can arrive, so the navigation's own abandonment of the fetch, not a
-  // message loop turn in between, is what this test exercises.
-  std::move(first_page_callback).Run(std::move(mojom_order_patterns));
+  mojom_order_extraction_patterns->should_extract_id = true;
+  mojom_order_extraction_patterns->id =
+      mojom::OrderIdExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->id->selectors.push_back(
+      std::move(mojom_selector));
+  // Navigates away immediately, before the dispatched fetch's reply can
+  // arrive, so it is the navigation itself abandoning the fetch under test.
+  std::move(first_page_callback)
+      .Run(std::move(mojom_order_extraction_patterns));
   NavigateToRelativeURL(kSinglePageApplicationWebpage,
                         /*has_user_gesture=*/true);
+  EXPECT_TRUE(flushed_test_future.Wait());
+
+  // The abandoned fetch's own late reply must not notify a second time.
+  ::testing::Mock::VerifyAndClearExpectations(&GetAdsServiceMock());
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionHasResolved).Times(0);
 
   // Confirms the task runner has pumped enough for the abandoned fetch to
   // have resolved and replied, had it not been dropped on navigation.
@@ -1299,8 +1608,195 @@ IN_PROC_BROWSER_TEST_F(
   run_loop.Run();
 }
 
+IN_PROC_BROWSER_TEST_F(
+    BraveAdsTabHelperTest,
+    DoesNotNotifyOrderExtractionHasResolvedOnASelfCommitWhileFetchInFlight) {
+  // Arrange: a selector matching real text on the page dispatches a genuine
+  // extraction request to the renderer rather than retrying.
+  mojom::OrderExtractionSelectorInfoPtr mojom_selector =
+      mojom::OrderExtractionSelectorInfo::New();
+  mojom_selector->selector = "h1";
+  MaybeGetOrderPatternsCallback first_page_callback;
+  EXPECT_CALL(
+      GetAdsServiceMock(),
+      MaybeGetOrderPatterns(
+          TabId(),
+          RedirectChainExpectation(kMultiPageApplicationWebpage).back(),
+          /*detected_language=*/::testing::_, /*callback=*/::testing::_))
+      .WillOnce([&first_page_callback](
+                    /*tab_id=*/int32_t, /*url=*/const GURL&,
+                    /*detected_language=*/std::optional<std::string>,
+                    MaybeGetOrderPatternsCallback callback) {
+        first_page_callback = std::move(callback);
+      });
+  NavigateToRelativeURL(kMultiPageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  ASSERT_TRUE(first_page_callback);
+
+  // Act
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionHasResolved).Times(0);
+
+  // The re-request the self-commit triggers is the sync point, and it runs
+  // after the notifications, so a premature flush would already have fired.
+  base::test::TestFuture<void> requested_test_future;
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .WillOnce([&requested_test_future] { requested_test_future.SetValue(); });
+
+  mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->should_extract_id = true;
+  mojom_order_extraction_patterns->id =
+      mojom::OrderIdExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->id->selectors.push_back(
+      std::move(mojom_selector));
+  // Rewrites the URL immediately, before the dispatched fetch's reply can
+  // arrive, so it is the self-commit itself under test.
+  std::move(first_page_callback)
+      .Run(std::move(mojom_order_extraction_patterns));
+  ASSERT_TRUE(ExecuteJavaScript("history.replaceState({}, '', location.href);",
+                                /*has_user_gesture=*/true));
+
+  // Assert
+  EXPECT_TRUE(requested_test_future.Wait());
+  ::testing::Mock::VerifyAndClearExpectations(&GetAdsServiceMock());
+}
+
+IN_PROC_BROWSER_TEST_F(
+    BraveAdsTabHelperTest,
+    NotifiesOrderExtractionHasResolvedWithWhateverFoundWhenNavigatingBackWhileFetchInFlight) {
+  // Arrange
+  // Reach a second, distinct page first, so going back from it is a genuine
+  // back/forward navigation rather than a no-op on a single-page history.
+  NavigateToRelativeURL(kMultiPageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+
+  mojom::OrderExtractionSelectorInfoPtr mojom_selector =
+      mojom::OrderExtractionSelectorInfo::New();
+  mojom_selector->selector = "h1";
+  MaybeGetOrderPatternsCallback second_page_callback;
+  EXPECT_CALL(
+      GetAdsServiceMock(),
+      MaybeGetOrderPatterns(
+          TabId(),
+          RedirectChainExpectation(kSinglePageApplicationWebpage).back(),
+          /*detected_language=*/::testing::_, /*callback=*/::testing::_))
+      .WillOnce([&second_page_callback](
+                    /*tab_id=*/int32_t, /*url=*/const GURL&,
+                    /*detected_language=*/std::optional<std::string>,
+                    MaybeGetOrderPatternsCallback callback) {
+        second_page_callback = std::move(callback);
+      });
+  NavigateToRelativeURL(kSinglePageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  ASSERT_TRUE(second_page_callback);
+
+  // Act & Assert
+  // Going back before the fetch's reply arrives flushes the attempt with
+  // whatever it found, the same as a genuine forward navigation or a tab
+  // close does, even though back/forward is not itself a new navigation.
+  base::test::TestFuture<void> flushed_test_future;
+  EXPECT_CALL(
+      GetAdsServiceMock(),
+      NotifyOrderExtractionHasResolved(
+          TabId(),
+          RedirectChainExpectation(kSinglePageApplicationWebpage).back(),
+          /*id_extraction_campaign_ids=*/std::vector<std::string>(),
+          /*value_extraction_campaign_ids=*/std::vector<std::string>(),
+          /*id_requested=*/true,
+          /*id=*/std::optional<std::string>(std::nullopt),
+          /*value_requested=*/false,
+          /*value=*/std::optional<std::string>(std::nullopt),
+          /*currency=*/std::optional<std::string>(std::nullopt)))
+      .WillOnce([&flushed_test_future] { flushed_test_future.SetValue(); });
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .Times(::testing::AnyNumber());
+
+  mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->should_extract_id = true;
+  mojom_order_extraction_patterns->id =
+      mojom::OrderIdExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->id->selectors.push_back(
+      std::move(mojom_selector));
+  // Goes back immediately, before the dispatched fetch's reply can arrive,
+  // so it is the back navigation itself abandoning the fetch under test.
+  std::move(second_page_callback)
+      .Run(std::move(mojom_order_extraction_patterns));
+  GoBack();
+  EXPECT_TRUE(WaitForActiveWebContentsToLoad());
+  EXPECT_TRUE(flushed_test_future.Wait());
+
+  // The abandoned fetch's own late reply must not notify a second time.
+  ::testing::Mock::VerifyAndClearExpectations(&GetAdsServiceMock());
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionHasResolved).Times(0);
+
+  // Confirms the task runner has pumped enough for the abandoned fetch to
+  // have resolved and replied, had it not been dropped on navigation. A
+  // genuine navigation is required to re-trigger extraction at all; the
+  // browser's own forward button is session-history navigation, same as
+  // back, and would not call `MaybeGetOrderPatterns` to confirm against.
+  base::test::TestFuture<void> test_future;
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .WillOnce([&test_future] { test_future.SetValue(); });
+  NavigateToRelativeURL(kSinglePageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  EXPECT_TRUE(test_future.Wait());
+}
+
+IN_PROC_BROWSER_TEST_F(
+    BraveAdsTabHelperTest,
+    NotifiesOrderExtractionHasResolvedWithWhateverFoundWhenTabClosesWhileFetchInFlight) {
+  // Arrange
+  mojom::OrderExtractionSelectorInfoPtr mojom_selector =
+      mojom::OrderExtractionSelectorInfo::New();
+  mojom_selector->selector = "h1";
+  MaybeGetOrderPatternsCallback first_page_callback;
+  EXPECT_CALL(
+      GetAdsServiceMock(),
+      MaybeGetOrderPatterns(
+          TabId(),
+          RedirectChainExpectation(kMultiPageApplicationWebpage).back(),
+          /*detected_language=*/::testing::_, /*callback=*/::testing::_))
+      .WillOnce([&first_page_callback](
+                    /*tab_id=*/int32_t, /*url=*/const GURL&,
+                    /*detected_language=*/std::optional<std::string>,
+                    MaybeGetOrderPatternsCallback callback) {
+        first_page_callback = std::move(callback);
+      });
+  NavigateToRelativeURL(kMultiPageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  ASSERT_TRUE(first_page_callback);
+
+  mojom::OrderExtractionPatternsInfoPtr mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->should_extract_id = true;
+  mojom_order_extraction_patterns->id =
+      mojom::OrderIdExtractionPatternsInfo::New();
+  mojom_order_extraction_patterns->id->selectors.push_back(
+      std::move(mojom_selector));
+  std::move(first_page_callback)
+      .Run(std::move(mojom_order_extraction_patterns));
+
+  // Act & Assert
+  // Closing the tab before the fetch's reply arrives flushes the attempt
+  // with whatever it found, rather than discarding it unreported.
+  EXPECT_CALL(GetAdsServiceMock(),
+              NotifyOrderExtractionHasResolved(
+                  TabId(),
+                  RedirectChainExpectation(kMultiPageApplicationWebpage).back(),
+                  /*id_extraction_campaign_ids=*/std::vector<std::string>(),
+                  /*value_extraction_campaign_ids=*/std::vector<std::string>(),
+                  /*id_requested=*/true,
+                  /*id=*/std::optional<std::string>(std::nullopt),
+                  /*value_requested=*/false,
+                  /*value=*/std::optional<std::string>(std::nullopt),
+                  /*currency=*/std::optional<std::string>(std::nullopt)));
+  EXPECT_CALL(GetAdsServiceMock(), NotifyDidCloseTab);
+  CloseActiveWebContents();
+}
+
 IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
-                       RequestsOrderExtractionPatternsAfterTabRestore) {
+                       CallMaybeGetOrderPatternsIfTabWasRestored) {
   EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
       .Times(::testing::AnyNumber());
   NavigateToRelativeURL(kMultiPageApplicationWebpage,
@@ -1324,8 +1820,8 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
       .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
   RestoreBrowser(profile);
 
-  // A restored tab is lazy, navigation commits immediately but the page
-  // loads later, so `run_loop.Run()` below must come after the load wait.
+  // A restored tab is lazy, navigation commits immediately but the page loads
+  // later, so `run_loop.Run()` must follow the load wait.
   EXPECT_TRUE(WaitForActiveWebContentsToLoad());
 
   run_loop.Run();
@@ -1333,14 +1829,14 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
 
 IN_PROC_BROWSER_TEST_F(
     BraveAdsTabHelperTest,
-    DoesNotRequestOrderExtractionPatternsForHttpErrorResponsePage) {
+    DoesNotCallMaybeGetOrderPatternsForHttpErrorResponsePage) {
   EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns).Times(0);
   SimulateHttpStatusCodePage(net::HTTP_NOT_FOUND);
 }
 
 IN_PROC_BROWSER_TEST_F(
     BraveAdsTabHelperTest,
-    DoesNotRequestOrderExtractionPatternsForNonCryptographicPage) {
+    DoesNotCallMaybeGetOrderPatternsForNonCryptographicPage) {
   EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns).Times(0);
   NavigateToRelativeHttpURL(kMultiPageApplicationWebpage);
 }
@@ -1348,40 +1844,40 @@ IN_PROC_BROWSER_TEST_F(
 IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
                        NotifyOrderIdAndValueExtractedForRequestedFieldsOnly) {
   // Arrange
-  base::RunLoop run_loop;
-
-  // Act & Assert
-  // No `value.selectors`, so every attempt finds nothing until retries
-  // exhaust and the tab gives up.
+  // Act & Assert: no `value.selectors`, so every attempt finds nothing.
   EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
       .Times(static_cast<int>(kOrderFetchMaxRetries.Get()) + 1)
-      .WillRepeatedly(
-          ::testing::WithArg<3>([](MaybeGetOrderPatternsCallback callback) {
-            auto mojom_order_patterns =
-                mojom::OrderExtractionPatternsInfo::New();
-            mojom_order_patterns->value =
-                mojom::OrderValueExtractionPatternsInfo::New();
-            mojom_order_patterns->should_extract_value = true;
-            std::move(callback).Run(std::move(mojom_order_patterns));
-          }));
-  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderIdResolved).Times(0);
-  EXPECT_CALL(
-      GetAdsServiceMock(),
-      NotifyOrderValueResolved(
-          TabId(),
-          RedirectChainExpectation(kMultiPageApplicationWebpage).front(),
-          /*value=*/std::optional<std::string>(std::nullopt),
-          /*currency=*/std::optional<std::string>(std::nullopt)))
-      .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
+      .WillRepeatedly([](/*tab_id=*/int32_t, /*url=*/const GURL&,
+                         /*detected_language=*/std::optional<std::string>,
+                         MaybeGetOrderPatternsCallback callback) {
+        auto mojom_order_extraction_patterns =
+            mojom::OrderExtractionPatternsInfo::New();
+        mojom_order_extraction_patterns->value =
+            mojom::OrderValueExtractionPatternsInfo::New();
+        mojom_order_extraction_patterns->should_extract_value = true;
+        std::move(callback).Run(std::move(mojom_order_extraction_patterns));
+      });
+  base::test::TestFuture<void> test_future;
+  EXPECT_CALL(GetAdsServiceMock(),
+              NotifyOrderExtractionHasResolved(
+                  TabId(),
+                  RedirectChainExpectation(kMultiPageApplicationWebpage).back(),
+                  /*id_extraction_campaign_ids=*/std::vector<std::string>(),
+                  /*value_extraction_campaign_ids=*/std::vector<std::string>(),
+                  /*id_requested=*/false,
+                  /*id=*/std::optional<std::string>(std::nullopt),
+                  /*value_requested=*/true,
+                  /*value=*/std::optional<std::string>(std::nullopt),
+                  /*currency=*/std::optional<std::string>(std::nullopt)))
+      .WillOnce([&test_future] { test_future.SetValue(); });
   NavigateToRelativeURL(kMultiPageApplicationWebpage,
                         /*has_user_gesture=*/true);
-  run_loop.Run();
+  EXPECT_TRUE(test_future.Wait());
 }
 
 IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
-                       RetriesOrderExtractionUntilAnIdIsFound) {
+                       RetriesOrderPatternsExtractionUntilFound) {
   // Arrange
-
   // No `id.selectors`, so the first attempt finds nothing on this fixture
   // page, which has no matching text either.
   mojom::OrderExtractionPatternsInfoPtr first_mojom_order_patterns =
@@ -1391,15 +1887,14 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
   mojom::OrderExtractionSelectorInfoPtr mojom_selector =
       mojom::OrderExtractionSelectorInfo::New();
   mojom_selector->selector = "h1";
-  mojom::OrderExtractionPatternsInfoPtr second_mojom_order_patterns =
+  mojom::OrderExtractionPatternsInfoPtr second_mojom_order_extraction_patterns =
       mojom::OrderExtractionPatternsInfo::New();
-  second_mojom_order_patterns->should_extract_id = true;
-  second_mojom_order_patterns->id = mojom::OrderIdExtractionPatternsInfo::New();
-  second_mojom_order_patterns->id->validation_pattern = R"RE2(^[\w\s]+$)RE2";
-  second_mojom_order_patterns->id->selectors.push_back(
+  second_mojom_order_extraction_patterns->should_extract_id = true;
+  second_mojom_order_extraction_patterns->id =
+      mojom::OrderIdExtractionPatternsInfo::New();
+  second_mojom_order_extraction_patterns->id->validation_pattern = "^ORD-\\d+$";
+  second_mojom_order_extraction_patterns->id->selectors.push_back(
       std::move(mojom_selector));
-
-  base::RunLoop run_loop;
 
   // Act & Assert
   ::testing::InSequence in_sequence;
@@ -1408,119 +1903,464 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
           std::move(first_mojom_order_patterns)));
   EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
       .WillOnce(base::test::RunOnceCallback<3>(
-          std::move(second_mojom_order_patterns)));
+          std::move(second_mojom_order_extraction_patterns)));
+  base::test::TestFuture<void> test_future;
   EXPECT_CALL(
       GetAdsServiceMock(),
-      NotifyOrderIdResolved(
-          TabId(),
-          RedirectChainExpectation(kMultiPageApplicationWebpage).front(),
-          /*id=*/std::optional<std::string>("Welcome to Your Adventure")))
-      .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
-  NavigateToRelativeURL(kMultiPageApplicationWebpage,
+      NotifyOrderExtractionHasResolved(
+          TabId(), RedirectChainExpectation(kOrderConfirmationWebpage).back(),
+          /*id_extraction_campaign_ids=*/std::vector<std::string>(),
+          /*value_extraction_campaign_ids=*/std::vector<std::string>(),
+          /*id_requested=*/true,
+          /*id=*/std::optional<std::string>("ORD-48219"),
+          /*value_requested=*/false,
+          /*value=*/std::optional<std::string>(std::nullopt),
+          /*currency=*/std::optional<std::string>(std::nullopt)))
+      .WillOnce([&test_future] { test_future.SetValue(); });
+  NavigateToRelativeURL(kOrderConfirmationWebpage,
                         /*has_user_gesture=*/true);
-  run_loop.Run();
+  EXPECT_TRUE(test_future.Wait());
 }
 
 IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
-                       GivesUpOnOrderExtractionAfterMaxRetries) {
+                       GivesUpOrderPatternsExtractionAfterMaxRetries) {
   // Arrange
-
   // Returns patterns with no selectors/regexes on every call, so extraction
   // never finds anything on this fixture page.
-  base::RunLoop run_loop;
   EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
       // The initial attempt plus every retry the real production default
       // allows before giving up.
       .Times(static_cast<int>(kOrderFetchMaxRetries.Get()) + 1)
-      .WillRepeatedly(
-          ::testing::WithArg<3>([](MaybeGetOrderPatternsCallback callback) {
-            auto mojom_order_patterns =
-                mojom::OrderExtractionPatternsInfo::New();
-            mojom_order_patterns->should_extract_id = true;
-            mojom_order_patterns->should_extract_value = true;
-            std::move(callback).Run(std::move(mojom_order_patterns));
-          }));
+      .WillRepeatedly([](/*tab_id=*/int32_t, /*url=*/const GURL&,
+                         /*detected_language=*/std::optional<std::string>,
+                         MaybeGetOrderPatternsCallback callback) {
+        auto mojom_order_extraction_patterns =
+            mojom::OrderExtractionPatternsInfo::New();
+        mojom_order_extraction_patterns->should_extract_id = true;
+        mojom_order_extraction_patterns->should_extract_value = true;
+        std::move(callback).Run(std::move(mojom_order_extraction_patterns));
+      });
+
+  base::test::TestFuture<void> test_future;
 
   // Act & Assert
-  EXPECT_CALL(
-      GetAdsServiceMock(),
-      NotifyOrderIdResolved(
-          TabId(),
-          RedirectChainExpectation(kMultiPageApplicationWebpage).front(),
-          /*id=*/std::optional<std::string>(std::nullopt)));
-  EXPECT_CALL(
-      GetAdsServiceMock(),
-      NotifyOrderValueResolved(
-          TabId(),
-          RedirectChainExpectation(kMultiPageApplicationWebpage).front(),
-          /*value=*/std::optional<std::string>(std::nullopt),
-          /*currency=*/std::optional<std::string>(std::nullopt)))
-      .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
+  EXPECT_CALL(GetAdsServiceMock(),
+              NotifyOrderExtractionHasResolved(
+                  TabId(),
+                  RedirectChainExpectation(kMultiPageApplicationWebpage).back(),
+                  /*id_extraction_campaign_ids=*/std::vector<std::string>(),
+                  /*value_extraction_campaign_ids=*/std::vector<std::string>(),
+                  /*id_requested=*/true,
+                  /*id=*/std::optional<std::string>(std::nullopt),
+                  /*value_requested=*/true,
+                  /*value=*/std::optional<std::string>(std::nullopt),
+                  /*currency=*/std::optional<std::string>(std::nullopt)))
+      .WillOnce([&test_future] { test_future.SetValue(); });
   NavigateToRelativeURL(kMultiPageApplicationWebpage,
                         /*has_user_gesture=*/true);
-  run_loop.Run();
+  EXPECT_TRUE(test_future.Wait());
 }
 
 IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperTest,
-                       RetainsOrderIdResolvedOnAnEarlierRetry) {
+                       DoesNotDowngradeOrderIdResolvedOnAnEarlierRetry) {
   // Arrange
-
   // The first attempt finds the order ID but not the value, so it retries.
   mojom::OrderExtractionSelectorInfoPtr mojom_selector =
       mojom::OrderExtractionSelectorInfo::New();
   mojom_selector->selector = "h1";
-  mojom::OrderExtractionPatternsInfoPtr first_mojom_order_patterns =
+  mojom::OrderExtractionPatternsInfoPtr first_mojom_order_extraction_patterns =
       mojom::OrderExtractionPatternsInfo::New();
-  first_mojom_order_patterns->should_extract_id = true;
-  first_mojom_order_patterns->should_extract_value = true;
-  first_mojom_order_patterns->id = mojom::OrderIdExtractionPatternsInfo::New();
-  first_mojom_order_patterns->id->validation_pattern = R"RE2(^[\w\s]+$)RE2";
-  first_mojom_order_patterns->id->selectors.push_back(
+  first_mojom_order_extraction_patterns->should_extract_id = true;
+  first_mojom_order_extraction_patterns->should_extract_value = true;
+  first_mojom_order_extraction_patterns->id =
+      mojom::OrderIdExtractionPatternsInfo::New();
+  first_mojom_order_extraction_patterns->id->validation_pattern =
+      "^Welcome to Your Adventure$";
+  first_mojom_order_extraction_patterns->id->selectors.push_back(
       std::move(mojom_selector));
-
-  base::RunLoop run_loop;
 
   // Act & Assert
   ::testing::InSequence in_sequence;
   EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
       .WillOnce(base::test::RunOnceCallback<3>(
-          std::move(first_mojom_order_patterns)));
+          std::move(first_mojom_order_extraction_patterns)));
   // Every retry has no `id.selectors`, simulating a page that no longer
   // exposes the ID element, and still finds no value.
   EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
       .Times(static_cast<int>(kOrderFetchMaxRetries.Get()))
-      .WillRepeatedly(
-          ::testing::WithArg<3>([](MaybeGetOrderPatternsCallback callback) {
-            auto mojom_order_patterns =
-                mojom::OrderExtractionPatternsInfo::New();
-            mojom_order_patterns->should_extract_id = true;
-            mojom_order_patterns->should_extract_value = true;
-            std::move(callback).Run(std::move(mojom_order_patterns));
-          }));
+      .WillRepeatedly([](/*tab_id=*/int32_t, /*url=*/const GURL&,
+                         /*detected_language=*/std::optional<std::string>,
+                         MaybeGetOrderPatternsCallback callback) {
+        auto mojom_order_extraction_patterns =
+            mojom::OrderExtractionPatternsInfo::New();
+        mojom_order_extraction_patterns->should_extract_id = true;
+        mojom_order_extraction_patterns->should_extract_value = true;
+        std::move(callback).Run(std::move(mojom_order_extraction_patterns));
+      });
+  base::test::TestFuture<void> test_future;
   EXPECT_CALL(
       GetAdsServiceMock(),
-      NotifyOrderIdResolved(
+      NotifyOrderExtractionHasResolved(
           TabId(),
-          RedirectChainExpectation(kMultiPageApplicationWebpage).front(),
-          /*id=*/std::optional<std::string>("Welcome to Your Adventure")));
-  EXPECT_CALL(
-      GetAdsServiceMock(),
-      NotifyOrderValueResolved(
-          TabId(),
-          RedirectChainExpectation(kMultiPageApplicationWebpage).front(),
+          RedirectChainExpectation(kMultiPageApplicationWebpage).back(),
+          /*id_extraction_campaign_ids=*/std::vector<std::string>(),
+          /*value_extraction_campaign_ids=*/std::vector<std::string>(),
+          /*id_requested=*/true,
+          /*id=*/std::optional<std::string>("Welcome to Your Adventure"),
+          /*value_requested=*/true,
           /*value=*/std::optional<std::string>(std::nullopt),
           /*currency=*/std::optional<std::string>(std::nullopt)))
-      .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
+      .WillOnce([&test_future] { test_future.SetValue(); });
   NavigateToRelativeURL(kMultiPageApplicationWebpage,
                         /*has_user_gesture=*/true);
-  run_loop.Run();
+  EXPECT_TRUE(test_future.Wait());
+}
+
+IN_PROC_BROWSER_TEST_F(
+    BraveAdsTabHelperTest,
+    DiscardsRetainedIdWhenANewCampaignJoinsWhileValueIsStillUnresolved) {
+  // Arrange
+  // The first attempt resolves and validates an ID for `campaign-a`; a
+  // value is also requested but never found, so every attempt retries.
+  mojom::OrderExtractionPatternsInfoPtr first_mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  first_mojom_order_extraction_patterns->should_extract_id = true;
+  first_mojom_order_extraction_patterns->id =
+      mojom::OrderIdExtractionPatternsInfo::New();
+  first_mojom_order_extraction_patterns->id->validation_pattern = "^ORD-\\d+$";
+  first_mojom_order_extraction_patterns->should_extract_value = true;
+  first_mojom_order_extraction_patterns->id_extraction_campaign_ids = {
+      "campaign-a"};
+
+  // The automatic load-time request fires during navigation itself, so it is
+  // only captured here, not answered yet, to defer the resulting extraction
+  // attempt until that navigation has committed.
+  MaybeGetOrderPatternsCallback maybe_get_order_patterns_callback;
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .WillOnce([&maybe_get_order_patterns_callback](
+                    /*tab_id=*/int32_t, /*url=*/const GURL&,
+                    /*detected_language=*/std::optional<std::string>,
+                    MaybeGetOrderPatternsCallback callback) {
+        maybe_get_order_patterns_callback = std::move(callback);
+      });
+  NavigateToRelativeURL(kMultiPageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  ASSERT_TRUE(maybe_get_order_patterns_callback);
+
+  // Bound only after `NavigateToRelativeURL` has committed, so the interception
+  // covers whichever frame `FetchOrderCallback` would actually reach.
+  //
+  // `campaign-b` newly joins on every retry; none finds anything new, so
+  // the retained ID must not carry over to it.
+  test::MockOrderExtractor& order_extractor = BindMockOrderExtractor();
+  EXPECT_CALL(order_extractor, ExtractOrder)
+      .WillOnce([](mojom::OrderPatternsInfoPtr /*mojom_order_patterns*/,
+                   mojom::OrderExtractor::ExtractOrderCallback callback) {
+        mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+            mojom::ExtractedOrderInfo::New();
+        mojom_extracted_order->id = "ORD-48219";
+        std::move(callback).Run(std::move(mojom_extracted_order));
+      })
+      .WillRepeatedly([](mojom::OrderPatternsInfoPtr /*mojom_order_patterns*/,
+                         mojom::OrderExtractor::ExtractOrderCallback callback) {
+        std::move(callback).Run(mojom::ExtractedOrderInfo::New());
+      });
+
+  // Act & Assert
+  ::testing::InSequence in_sequence;
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .Times(static_cast<int>(kOrderFetchMaxRetries.Get()))
+      .WillRepeatedly([](/*tab_id=*/int32_t, /*url=*/const GURL&,
+                         /*detected_language=*/std::optional<std::string>,
+                         MaybeGetOrderPatternsCallback callback) {
+        auto mojom_order_extraction_patterns =
+            mojom::OrderExtractionPatternsInfo::New();
+        mojom_order_extraction_patterns->should_extract_id = true;
+        mojom_order_extraction_patterns->should_extract_value = true;
+        mojom_order_extraction_patterns->id_extraction_campaign_ids = {
+            "campaign-a", "campaign-b"};
+        std::move(callback).Run(std::move(mojom_order_extraction_patterns));
+      });
+  base::test::TestFuture<void> test_future;
+  EXPECT_CALL(GetAdsServiceMock(),
+              NotifyOrderExtractionHasResolved(
+                  TabId(),
+                  RedirectChainExpectation(kMultiPageApplicationWebpage).back(),
+                  /*id_extraction_campaign_ids=*/
+                  std::vector<std::string>{"campaign-a", "campaign-b"},
+                  /*value_extraction_campaign_ids=*/std::vector<std::string>(),
+                  /*id_requested=*/true,
+                  /*id=*/std::optional<std::string>(std::nullopt),
+                  /*value_requested=*/true,
+                  /*value=*/std::optional<std::string>(std::nullopt),
+                  /*currency=*/std::optional<std::string>(std::nullopt)))
+      .WillOnce([&test_future] { test_future.SetValue(); });
+  std::move(maybe_get_order_patterns_callback)
+      .Run(std::move(first_mojom_order_extraction_patterns));
+  EXPECT_TRUE(test_future.Wait());
+}
+
+IN_PROC_BROWSER_TEST_F(
+    BraveAdsTabHelperTest,
+    DiscardsRetainedValueAndCurrencyWhenANewCampaignJoinsWhileIdIsStillUnresolved) {
+  // Arrange
+  // The first attempt resolves a value and currency for `campaign-a`; an ID
+  // is also requested but never found, so every attempt retries.
+  mojom::OrderExtractionPatternsInfoPtr first_mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  first_mojom_order_extraction_patterns->should_extract_id = true;
+  first_mojom_order_extraction_patterns->should_extract_value = true;
+  first_mojom_order_extraction_patterns->value =
+      mojom::OrderValueExtractionPatternsInfo::New();
+  first_mojom_order_extraction_patterns->value_extraction_campaign_ids = {
+      "campaign-a"};
+
+  // The automatic load-time request fires during navigation itself, so it is
+  // only captured here, not answered yet, to defer the resulting extraction
+  // attempt until that navigation has committed.
+  MaybeGetOrderPatternsCallback maybe_get_order_patterns_callback;
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .WillOnce([&maybe_get_order_patterns_callback](
+                    /*tab_id=*/int32_t, /*url=*/const GURL&,
+                    /*detected_language=*/std::optional<std::string>,
+                    MaybeGetOrderPatternsCallback callback) {
+        maybe_get_order_patterns_callback = std::move(callback);
+      });
+  NavigateToRelativeURL(kMultiPageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  ASSERT_TRUE(maybe_get_order_patterns_callback);
+
+  // Bound only after `NavigateToRelativeURL` has committed, so the interception
+  // covers whichever frame `FetchOrderCallback` would actually reach.
+  //
+  // `campaign-b` newly joins on every retry; none finds anything new, so
+  // the retained value and currency must not carry over to it.
+  test::MockOrderExtractor& order_extractor = BindMockOrderExtractor();
+  EXPECT_CALL(order_extractor, ExtractOrder)
+      .WillOnce([](mojom::OrderPatternsInfoPtr /*mojom_order_patterns*/,
+                   mojom::OrderExtractor::ExtractOrderCallback callback) {
+        mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+            mojom::ExtractedOrderInfo::New();
+        mojom_extracted_order->value = "29.99";
+        mojom_extracted_order->currency = "USD";
+        std::move(callback).Run(std::move(mojom_extracted_order));
+      })
+      .WillRepeatedly([](mojom::OrderPatternsInfoPtr /*mojom_order_patterns*/,
+                         mojom::OrderExtractor::ExtractOrderCallback callback) {
+        std::move(callback).Run(mojom::ExtractedOrderInfo::New());
+      });
+
+  // Act & Assert
+  ::testing::InSequence in_sequence;
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .Times(static_cast<int>(kOrderFetchMaxRetries.Get()))
+      .WillRepeatedly([](/*tab_id=*/int32_t, /*url=*/const GURL&,
+                         /*detected_language=*/std::optional<std::string>,
+                         MaybeGetOrderPatternsCallback callback) {
+        auto mojom_order_extraction_patterns =
+            mojom::OrderExtractionPatternsInfo::New();
+        mojom_order_extraction_patterns->should_extract_id = true;
+        mojom_order_extraction_patterns->should_extract_value = true;
+        mojom_order_extraction_patterns->value_extraction_campaign_ids = {
+            "campaign-a", "campaign-b"};
+        std::move(callback).Run(std::move(mojom_order_extraction_patterns));
+      });
+  base::test::TestFuture<void> test_future;
+  EXPECT_CALL(GetAdsServiceMock(),
+              NotifyOrderExtractionHasResolved(
+                  TabId(),
+                  RedirectChainExpectation(kMultiPageApplicationWebpage).back(),
+                  /*id_extraction_campaign_ids=*/std::vector<std::string>(),
+                  /*value_extraction_campaign_ids=*/
+                  std::vector<std::string>{"campaign-a", "campaign-b"},
+                  /*id_requested=*/true,
+                  /*id=*/std::optional<std::string>(std::nullopt),
+                  /*value_requested=*/true,
+                  /*value=*/std::optional<std::string>(std::nullopt),
+                  /*currency=*/std::optional<std::string>(std::nullopt)))
+      .WillOnce([&test_future] { test_future.SetValue(); });
+  std::move(maybe_get_order_patterns_callback)
+      .Run(std::move(first_mojom_order_extraction_patterns));
+  EXPECT_TRUE(test_future.Wait());
+}
+
+IN_PROC_BROWSER_TEST_F(
+    BraveAdsTabHelperTest,
+    RetainsResolvedIdWhenTheRequestingCampaignSetOnlyNarrows) {
+  // Arrange
+  // The first attempt resolves and validates an ID requested by two
+  // campaigns; a value is also requested but never found, so every attempt
+  // retries.
+  mojom::OrderExtractionPatternsInfoPtr first_mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  first_mojom_order_extraction_patterns->should_extract_id = true;
+  first_mojom_order_extraction_patterns->id =
+      mojom::OrderIdExtractionPatternsInfo::New();
+  first_mojom_order_extraction_patterns->id->validation_pattern = "^ORD-\\d+$";
+  first_mojom_order_extraction_patterns->should_extract_value = true;
+  first_mojom_order_extraction_patterns->id_extraction_campaign_ids = {
+      "campaign-a", "campaign-b"};
+
+  // The automatic load-time request fires during navigation itself, so it is
+  // only captured here, not answered yet, to defer the resulting extraction
+  // attempt until that navigation has committed.
+  MaybeGetOrderPatternsCallback maybe_get_order_patterns_callback;
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .WillOnce([&maybe_get_order_patterns_callback](
+                    /*tab_id=*/int32_t, /*url=*/const GURL&,
+                    /*detected_language=*/std::optional<std::string>,
+                    MaybeGetOrderPatternsCallback callback) {
+        maybe_get_order_patterns_callback = std::move(callback);
+      });
+  NavigateToRelativeURL(kMultiPageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  ASSERT_TRUE(maybe_get_order_patterns_callback);
+
+  // Bound only after `NavigateToRelativeURL` has committed, so the interception
+  // covers whichever frame `FetchOrderCallback` would actually reach.
+  //
+  // No new campaign joins on any retry; `campaign-b` merely stops
+  // requesting, so the already-resolved ID stays valid for `campaign-a`.
+  test::MockOrderExtractor& order_extractor = BindMockOrderExtractor();
+  EXPECT_CALL(order_extractor, ExtractOrder)
+      .WillOnce([](mojom::OrderPatternsInfoPtr /*mojom_order_patterns*/,
+                   mojom::OrderExtractor::ExtractOrderCallback callback) {
+        mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+            mojom::ExtractedOrderInfo::New();
+        mojom_extracted_order->id = "ORD-48219";
+        std::move(callback).Run(std::move(mojom_extracted_order));
+      })
+      .WillRepeatedly([](mojom::OrderPatternsInfoPtr /*mojom_order_patterns*/,
+                         mojom::OrderExtractor::ExtractOrderCallback callback) {
+        std::move(callback).Run(mojom::ExtractedOrderInfo::New());
+      });
+
+  // Act & Assert
+  ::testing::InSequence in_sequence;
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .Times(static_cast<int>(kOrderFetchMaxRetries.Get()))
+      .WillRepeatedly([](/*tab_id=*/int32_t, /*url=*/const GURL&,
+                         /*detected_language=*/std::optional<std::string>,
+                         MaybeGetOrderPatternsCallback callback) {
+        auto mojom_order_extraction_patterns =
+            mojom::OrderExtractionPatternsInfo::New();
+        mojom_order_extraction_patterns->should_extract_id = true;
+        mojom_order_extraction_patterns->should_extract_value = true;
+        mojom_order_extraction_patterns->id_extraction_campaign_ids = {
+            "campaign-a"};
+        std::move(callback).Run(std::move(mojom_order_extraction_patterns));
+      });
+  base::test::TestFuture<void> test_future;
+  EXPECT_CALL(
+      GetAdsServiceMock(),
+      NotifyOrderExtractionHasResolved(
+          TabId(),
+          RedirectChainExpectation(kMultiPageApplicationWebpage).back(),
+          /*id_extraction_campaign_ids=*/std::vector<std::string>{"campaign-a"},
+          /*value_extraction_campaign_ids=*/std::vector<std::string>(),
+          /*id_requested=*/true,
+          /*id=*/std::optional<std::string>("ORD-48219"),
+          /*value_requested=*/true,
+          /*value=*/std::optional<std::string>(std::nullopt),
+          /*currency=*/std::optional<std::string>(std::nullopt)))
+      .WillOnce([&test_future] { test_future.SetValue(); });
+  std::move(maybe_get_order_patterns_callback)
+      .Run(std::move(first_mojom_order_extraction_patterns));
+  EXPECT_TRUE(test_future.Wait());
+}
+
+IN_PROC_BROWSER_TEST_F(
+    BraveAdsTabHelperTest,
+    RetainsResolvedValueAndCurrencyWhenTheRequestingCampaignSetOnlyNarrows) {
+  // Arrange
+  // The first attempt resolves a value and currency requested by two
+  // campaigns; an ID is also requested but never found, so every attempt
+  // retries.
+  mojom::OrderExtractionPatternsInfoPtr first_mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  first_mojom_order_extraction_patterns->should_extract_id = true;
+  first_mojom_order_extraction_patterns->should_extract_value = true;
+  first_mojom_order_extraction_patterns->value =
+      mojom::OrderValueExtractionPatternsInfo::New();
+  first_mojom_order_extraction_patterns->value_extraction_campaign_ids = {
+      "campaign-a", "campaign-b"};
+
+  // The automatic load-time request fires during navigation itself, so it is
+  // only captured here, not answered yet, to defer the resulting extraction
+  // attempt until that navigation has committed.
+  MaybeGetOrderPatternsCallback maybe_get_order_patterns_callback;
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .WillOnce([&maybe_get_order_patterns_callback](
+                    /*tab_id=*/int32_t, /*url=*/const GURL&,
+                    /*detected_language=*/std::optional<std::string>,
+                    MaybeGetOrderPatternsCallback callback) {
+        maybe_get_order_patterns_callback = std::move(callback);
+      });
+  NavigateToRelativeURL(kMultiPageApplicationWebpage,
+                        /*has_user_gesture=*/true);
+  ASSERT_TRUE(maybe_get_order_patterns_callback);
+
+  // Bound only after `NavigateToRelativeURL` has committed, so the interception
+  // covers whichever frame `FetchOrderCallback` would actually reach.
+  //
+  // No new campaign joins on any retry; `campaign-b` merely stops
+  // requesting, so the already-resolved value and currency stay valid for
+  // `campaign-a`.
+  test::MockOrderExtractor& order_extractor = BindMockOrderExtractor();
+  EXPECT_CALL(order_extractor, ExtractOrder)
+      .WillOnce([](mojom::OrderPatternsInfoPtr /*mojom_order_patterns*/,
+                   mojom::OrderExtractor::ExtractOrderCallback callback) {
+        mojom::ExtractedOrderInfoPtr mojom_extracted_order =
+            mojom::ExtractedOrderInfo::New();
+        mojom_extracted_order->value = "29.99";
+        mojom_extracted_order->currency = "USD";
+        std::move(callback).Run(std::move(mojom_extracted_order));
+      })
+      .WillRepeatedly([](mojom::OrderPatternsInfoPtr /*mojom_order_patterns*/,
+                         mojom::OrderExtractor::ExtractOrderCallback callback) {
+        std::move(callback).Run(mojom::ExtractedOrderInfo::New());
+      });
+
+  // Act & Assert
+  ::testing::InSequence in_sequence;
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .Times(static_cast<int>(kOrderFetchMaxRetries.Get()))
+      .WillRepeatedly([](/*tab_id=*/int32_t, /*url=*/const GURL&,
+                         /*detected_language=*/std::optional<std::string>,
+                         MaybeGetOrderPatternsCallback callback) {
+        auto mojom_order_extraction_patterns =
+            mojom::OrderExtractionPatternsInfo::New();
+        mojom_order_extraction_patterns->should_extract_id = true;
+        mojom_order_extraction_patterns->should_extract_value = true;
+        mojom_order_extraction_patterns->value_extraction_campaign_ids = {
+            "campaign-a"};
+        std::move(callback).Run(std::move(mojom_order_extraction_patterns));
+      });
+  base::test::TestFuture<void> test_future;
+  EXPECT_CALL(GetAdsServiceMock(),
+              NotifyOrderExtractionHasResolved(
+                  TabId(),
+                  RedirectChainExpectation(kMultiPageApplicationWebpage).back(),
+                  /*id_extraction_campaign_ids=*/std::vector<std::string>(),
+                  /*value_extraction_campaign_ids=*/
+                  std::vector<std::string>{"campaign-a"},
+                  /*id_requested=*/true,
+                  /*id=*/std::optional<std::string>(std::nullopt),
+                  /*value_requested=*/true,
+                  /*value=*/std::optional<std::string>("29.99"),
+                  /*currency=*/std::optional<std::string>("USD")))
+      .WillOnce([&test_future] { test_future.SetValue(); });
+  std::move(maybe_get_order_patterns_callback)
+      .Run(std::move(first_mojom_order_extraction_patterns));
+  EXPECT_TRUE(test_future.Wait());
 }
 
 IN_PROC_BROWSER_TEST_F(
     BraveAdsTabHelperTest,
     RetriggersOrderPatternsExtractionOnCreditCardFieldFocus) {
-  // Arrange: the load-time attempt already sets the per-page guard
-  // synchronously, before the credit card field focus is simulated.
+  // Arrange
+  // The load-time attempt already sets the per-page guard synchronously, so it
+  // is in place before the simulated credit card field focus.
   EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
       .Times(::testing::AnyNumber());
   NavigateToRelativeURL(kCreditCardFieldFocusWebpage,
@@ -1541,7 +2381,7 @@ IN_PROC_BROWSER_TEST_F(
     BraveAdsTabHelperTest,
     RetriesOrderExtractionOnCreditCardFieldFocusAfterLoadTimeRetriesExhausted) {
   // Arrange: exhaust the load-time round's retry budget on a page with no
-  // matching selectors, so the focus round below can prove it has its own.
+  // matching selectors, so the focus round can prove it has its own.
   base::test::TestFuture<void> load_round_test_future;
   EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
       .Times(static_cast<int>(kOrderFetchMaxRetries.Get()) + 1)
@@ -1554,10 +2394,16 @@ IN_PROC_BROWSER_TEST_F(
           }));
   EXPECT_CALL(
       GetAdsServiceMock(),
-      NotifyOrderIdResolved(
+      NotifyOrderExtractionHasResolved(
           TabId(),
           RedirectChainExpectation(kCreditCardFieldFocusWebpage).front(),
-          /*id=*/std::optional<std::string>(std::nullopt)))
+          /*id_extraction_campaign_ids=*/std::vector<std::string>(),
+          /*value_extraction_campaign_ids=*/std::vector<std::string>(),
+          /*id_requested=*/true,
+          /*id=*/std::optional<std::string>(std::nullopt),
+          /*value_requested=*/false,
+          /*value=*/std::optional<std::string>(std::nullopt),
+          /*currency=*/std::optional<std::string>(std::nullopt)))
       .WillOnce(
           base::test::RunOnceClosure(load_round_test_future.GetCallback()));
   NavigateToRelativeURL(kCreditCardFieldFocusWebpage,
@@ -1581,10 +2427,16 @@ IN_PROC_BROWSER_TEST_F(
           }));
   EXPECT_CALL(
       GetAdsServiceMock(),
-      NotifyOrderIdResolved(
+      NotifyOrderExtractionHasResolved(
           TabId(),
           RedirectChainExpectation(kCreditCardFieldFocusWebpage).front(),
-          /*id=*/std::optional<std::string>(std::nullopt)))
+          /*id_extraction_campaign_ids=*/std::vector<std::string>(),
+          /*value_extraction_campaign_ids=*/std::vector<std::string>(),
+          /*id_requested=*/true,
+          /*id=*/std::optional<std::string>(std::nullopt),
+          /*value_requested=*/false,
+          /*value=*/std::optional<std::string>(std::nullopt),
+          /*currency=*/std::optional<std::string>(std::nullopt)))
       .WillOnce(
           base::test::RunOnceClosure(focus_round_test_future.GetCallback()));
   content::SimulateMouseClickOrTapElementWithId(GetActiveWebContents(),
@@ -1654,6 +2506,178 @@ IN_PROC_BROWSER_TEST_F(BraveAdsTabHelperPinnedRetryDelayTest,
 
 IN_PROC_BROWSER_TEST_F(
     BraveAdsTabHelperTest,
+    DoesNotNotifyOrderExtractionHasResolvedTwiceWhenCreditCardFieldFocusRetryStillHasNoUsablePatterns) {
+  // Arrange
+  MaybeGetOrderPatternsCallback load_time_callback;
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .WillOnce([&load_time_callback](
+                    /*tab_id=*/int32_t, /*url=*/const GURL&,
+                    /*detected_language=*/std::optional<std::string>,
+                    MaybeGetOrderPatternsCallback callback) {
+        load_time_callback = std::move(callback);
+      });
+  NavigateToRelativeURL(kCreditCardFieldFocusWebpage,
+                        /*has_user_gesture=*/true);
+  GetAutofillManager()->WaitForFormsSeen();
+  ASSERT_TRUE(load_time_callback);
+  ::testing::Mock::VerifyAndClearExpectations(&GetAdsServiceMock());
+
+  // The load-time attempt resolves with a requesting campaign whose patterns
+  // are unusable; this notifies resolved once, immediately.
+  EXPECT_CALL(
+      GetAdsServiceMock(),
+      NotifyOrderExtractionHasResolved(
+          TabId(),
+          RedirectChainExpectation(kCreditCardFieldFocusWebpage).back(),
+          /*id_extraction_campaign_ids=*/
+          std::vector<std::string>({"a9f33f29-7c1e-4b3f-9f0e-2e6a7b8c9d0e"}),
+          /*value_extraction_campaign_ids=*/std::vector<std::string>(),
+          /*id_requested=*/false,
+          /*id=*/std::optional<std::string>(std::nullopt),
+          /*value_requested=*/false,
+          /*value=*/std::optional<std::string>(std::nullopt),
+          /*currency=*/std::optional<std::string>(std::nullopt)))
+      .Times(1);
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .Times(::testing::AnyNumber());
+
+  mojom::OrderExtractionPatternsInfoPtr first_mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  first_mojom_order_extraction_patterns->should_extract_id = false;
+  first_mojom_order_extraction_patterns->id_extraction_campaign_ids = {
+      "a9f33f29-7c1e-4b3f-9f0e-2e6a7b8c9d0e"};
+  std::move(load_time_callback)
+      .Run(std::move(first_mojom_order_extraction_patterns));
+  ::testing::Mock::VerifyAndClearExpectations(&GetAdsServiceMock());
+
+  // Act & Assert
+  // A credit card field focus retry finds the same campaign's patterns
+  // still unusable; the earlier notify already resolved this page, so it
+  // must not fire again.
+  MaybeGetOrderPatternsCallback retry_callback;
+  base::test::TestFuture<void> retry_requested_test_future;
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .WillOnce([&retry_callback, &retry_requested_test_future](
+                    /*tab_id=*/int32_t, /*url=*/const GURL&,
+                    /*detected_language=*/std::optional<std::string>,
+                    MaybeGetOrderPatternsCallback callback) {
+        retry_callback = std::move(callback);
+        retry_requested_test_future.SetValue();
+      });
+  content::SimulateMouseClickOrTapElementWithId(GetActiveWebContents(),
+                                                kCreditCardFieldFocusElementId);
+  ASSERT_TRUE(retry_requested_test_future.Wait());
+  ASSERT_TRUE(retry_callback);
+
+  EXPECT_CALL(GetAdsServiceMock(), NotifyOrderExtractionHasResolved).Times(0);
+
+  mojom::OrderExtractionPatternsInfoPtr retry_mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  retry_mojom_order_extraction_patterns->should_extract_id = false;
+  retry_mojom_order_extraction_patterns->id_extraction_campaign_ids = {
+      "a9f33f29-7c1e-4b3f-9f0e-2e6a7b8c9d0e"};
+  std::move(retry_callback)
+      .Run(std::move(retry_mojom_order_extraction_patterns));
+}
+
+IN_PROC_BROWSER_TEST_F(
+    BraveAdsTabHelperTest,
+    NotifiesOrderExtractionHasResolvedAgainWhenANewlyEligibleCampaignHasNoUsablePatterns) {
+  // Arrange
+  MaybeGetOrderPatternsCallback load_time_callback;
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .WillOnce([&load_time_callback](
+                    /*tab_id=*/int32_t, /*url=*/const GURL&,
+                    /*detected_language=*/std::optional<std::string>,
+                    MaybeGetOrderPatternsCallback callback) {
+        load_time_callback = std::move(callback);
+      });
+  NavigateToRelativeURL(kCreditCardFieldFocusWebpage,
+                        /*has_user_gesture=*/true);
+  GetAutofillManager()->WaitForFormsSeen();
+  ASSERT_TRUE(load_time_callback);
+  ::testing::Mock::VerifyAndClearExpectations(&GetAdsServiceMock());
+
+  // The load-time attempt resolves with one requesting campaign whose
+  // patterns are unusable; this notifies resolved once, immediately.
+  EXPECT_CALL(
+      GetAdsServiceMock(),
+      NotifyOrderExtractionHasResolved(
+          TabId(),
+          RedirectChainExpectation(kCreditCardFieldFocusWebpage).back(),
+          /*id_extraction_campaign_ids=*/
+          std::vector<std::string>({"a9f33f29-7c1e-4b3f-9f0e-2e6a7b8c9d0e"}),
+          /*value_extraction_campaign_ids=*/std::vector<std::string>(),
+          /*id_requested=*/false,
+          /*id=*/std::optional<std::string>(std::nullopt),
+          /*value_requested=*/false,
+          /*value=*/std::optional<std::string>(std::nullopt),
+          /*currency=*/std::optional<std::string>(std::nullopt)))
+      .Times(1);
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .Times(::testing::AnyNumber());
+
+  mojom::OrderExtractionPatternsInfoPtr first_mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  first_mojom_order_extraction_patterns->should_extract_id = false;
+  first_mojom_order_extraction_patterns->id_extraction_campaign_ids = {
+      "a9f33f29-7c1e-4b3f-9f0e-2e6a7b8c9d0e"};
+  std::move(load_time_callback)
+      .Run(std::move(first_mojom_order_extraction_patterns));
+  ::testing::Mock::VerifyAndClearExpectations(&GetAdsServiceMock());
+
+  // Act & Assert
+  // A credit card field focus retry finds a second, newly eligible campaign
+  // also has no usable patterns; this page already resolved once, but the
+  // newly eligible campaign must still be notified rather than folded into
+  // the earlier, narrower resolution.
+  MaybeGetOrderPatternsCallback retry_callback;
+  base::test::TestFuture<void> retry_requested_test_future;
+  EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
+      .WillOnce([&retry_callback, &retry_requested_test_future](
+                    /*tab_id=*/int32_t, /*url=*/const GURL&,
+                    /*detected_language=*/std::optional<std::string>,
+                    MaybeGetOrderPatternsCallback callback) {
+        retry_callback = std::move(callback);
+        retry_requested_test_future.SetValue();
+      });
+  content::SimulateMouseClickOrTapElementWithId(GetActiveWebContents(),
+                                                kCreditCardFieldFocusElementId);
+  ASSERT_TRUE(retry_requested_test_future.Wait());
+  ASSERT_TRUE(retry_callback);
+
+  base::test::TestFuture<void> second_notify_test_future;
+  EXPECT_CALL(
+      GetAdsServiceMock(),
+      NotifyOrderExtractionHasResolved(
+          TabId(),
+          RedirectChainExpectation(kCreditCardFieldFocusWebpage).back(),
+          /*id_extraction_campaign_ids=*/
+          std::vector<std::string>({"a9f33f29-7c1e-4b3f-9f0e-2e6a7b8c9d0e",
+                                    "f1e2d3c4-5b6a-4978-8c7d-9e0f1a2b3c4d"}),
+          /*value_extraction_campaign_ids=*/std::vector<std::string>(),
+          /*id_requested=*/false,
+          /*id=*/std::optional<std::string>(std::nullopt),
+          /*value_requested=*/false,
+          /*value=*/std::optional<std::string>(std::nullopt),
+          /*currency=*/std::optional<std::string>(std::nullopt)))
+      .WillOnce([&second_notify_test_future] {
+        second_notify_test_future.SetValue();
+      });
+
+  mojom::OrderExtractionPatternsInfoPtr retry_mojom_order_extraction_patterns =
+      mojom::OrderExtractionPatternsInfo::New();
+  retry_mojom_order_extraction_patterns->should_extract_id = false;
+  retry_mojom_order_extraction_patterns->id_extraction_campaign_ids = {
+      "a9f33f29-7c1e-4b3f-9f0e-2e6a7b8c9d0e",
+      "f1e2d3c4-5b6a-4978-8c7d-9e0f1a2b3c4d"};
+  std::move(retry_callback)
+      .Run(std::move(retry_mojom_order_extraction_patterns));
+  EXPECT_TRUE(second_notify_test_future.Wait());
+}
+
+IN_PROC_BROWSER_TEST_F(
+    BraveAdsTabHelperTest,
     RetriggersOrderPatternsExtractionOnCreditCardFieldFocusAfterRestore) {
   // Arrange
   EXPECT_CALL(GetAdsServiceMock(), MaybeGetOrderPatterns)
@@ -1681,6 +2705,10 @@ IN_PROC_BROWSER_TEST_F(
   ::testing::Mock::VerifyAndClearExpectations(&ads_service_mock);
 
   GetAutofillManager()->WaitForFormsSeen();
+
+  // Unlike a plain navigation, restoring a browser does not clear paint holding
+  // on its own, so the simulated click could otherwise be dropped.
+  content::SimulateEndOfPaintHoldingOnPrimaryMainFrame(GetActiveWebContents());
 
   // Act & Assert: credit card field focus still triggers order extraction
   // after `was_restored_` is cleared, since `is_order_extraction_allowed_`

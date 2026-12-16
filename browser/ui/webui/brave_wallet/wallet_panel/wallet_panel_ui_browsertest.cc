@@ -14,6 +14,7 @@
 
 #include "base/check.h"
 #include "base/functional/callback_helpers.h"
+#include "base/json/json_writer.h"
 #include "base/location.h"
 #include "base/memory/raw_ptr.h"
 #include "base/memory/scoped_refptr.h"
@@ -242,6 +243,21 @@ constexpr std::string_view kAssetHubSignaturePayloadHex =
 // The `partial_fee` in the `RuntimeDispatchInfo` PolkadotMockRpc answers
 // `TransactionPaymentApi_query_info` with.
 constexpr brave_wallet::uint128_t kExpectedPartialFee{15937408476};
+
+// The tip `kAssetHubPayloadJson` carries, which is none, as most requests do.
+constexpr brave_wallet::uint128_t kAssetHubTip{0};
+
+// A tip far larger than `kExpectedPartialFee`. Big-endian hex padded to 16
+// bytes, which is how a dApp spells `tip`.
+constexpr brave_wallet::uint128_t kLargeTip{500000000000};
+constexpr std::string_view kLargeTipHex = "0x0000000000000000000000746a528800";
+
+// `kAssetHubPayloadJson` with `tip` swapped out.
+std::string AssetHubPayloadWithTip(std::string_view tip_hex) {
+  auto payload = base::test::ParseJsonDict(kAssetHubPayloadJson);
+  payload.Set("tip", tip_hex);
+  return base::WriteJson(payload).value();
+}
 
 std::vector<uint8_t> AssetHubSignaturePayload() {
   std::vector<uint8_t> bytes;
@@ -817,6 +833,7 @@ class PolkadotSignRequestWalletPanelUIBrowserTest
         R"({"section":"polkadotXcm","method":"execute","args":{}})";
     decoded->mock_signed_extrinsic = MockSignedExtrinsic();
     decoded->signature_payload = AssetHubSignaturePayload();
+    decoded->tip = Uint128ToMojom(kAssetHubTip);
     return decoded;
   }
 
@@ -890,6 +907,7 @@ class PolkadotSignRequestWalletPanelUIBrowserTest
 
     ASSERT_TRUE(details->fee);
     EXPECT_EQ(details->fee->partial_fee, Uint128ToMojom(kExpectedPartialFee));
+    EXPECT_EQ(details->tip, Uint128ToMojom(kAssetHubTip));
 
     auto as_human = base::test::ParseJsonDict(details->as_human);
 
@@ -900,16 +918,25 @@ class PolkadotSignRequestWalletPanelUIBrowserTest
     EXPECT_TRUE(as_human.Find("args"));
   }
 
-  void ExpectStoredSignaturePayload(
+  std::string StoredSignaturePayloadHex(
       uint32_t request_id,
       base::Location location = base::Location::Current()) {
     SCOPED_TRACE(location.ToString());
     auto pending =
         polkadot_wallet_service()->GetPendingSignPolkadotTransactionRequest(
             request_id);
-    ASSERT_TRUE(pending);
-    ASSERT_TRUE(pending->signature_payload);
-    EXPECT_EQ(base::HexEncodeLower(*pending->signature_payload),
+    if (!pending || !pending->signature_payload) {
+      ADD_FAILURE() << "no signature payload stored for request " << request_id;
+      return {};
+    }
+    return base::HexEncodeLower(*pending->signature_payload);
+  }
+
+  void ExpectStoredSignaturePayload(
+      uint32_t request_id,
+      base::Location location = base::Location::Current()) {
+    SCOPED_TRACE(location.ToString());
+    EXPECT_EQ(StoredSignaturePayloadHex(request_id),
               kAssetHubSignaturePayloadHex);
   }
 
@@ -1101,19 +1128,42 @@ IN_PROC_BROWSER_TEST_F(PolkadotSignRequestWalletPanelUIBrowserTest,
 IN_PROC_BROWSER_TEST_F(PolkadotSignRequestWalletPanelUIBrowserTest,
                        SignRequestDetailsWithoutFee) {
   // If we fail to grab the estimated execution fee, still pass along the
-  // .asHuman() output.
+  // .asHuman() output and the tip.
 
   ASSERT_TRUE(WaitForPolkadotBridgeBound());
   auto* mock_rpc = InstallMockRpc();
   mock_rpc->RejectPaymentInfoRequest();
   mock_rpc->FinalizeSetup();
 
-  const int32_t request_id = AddSignRequest(kAssetHubPayloadJson);
+  const int32_t request_id =
+      AddSignRequest(AssetHubPayloadWithTip(kLargeTipHex));
   auto details = GetSignRequestDetails(request_id);
   ASSERT_TRUE(details);
   EXPECT_FALSE(details->fee);
+  EXPECT_EQ(details->tip, Uint128ToMojom(kLargeTip));
   std::ignore = base::test::ParseJsonDict(details->as_human);
-  ExpectStoredSignaturePayload(request_id);
+  EXPECT_FALSE(StoredSignaturePayloadHex(request_id).empty());
+}
+
+IN_PROC_BROWSER_TEST_F(PolkadotSignRequestWalletPanelUIBrowserTest,
+                       SignRequestDetailsCarriesTip) {
+  // Prove that we handle a non-empty tip when supplied by a dapp. This should
+  // change the generated signature payload.
+
+  ASSERT_TRUE(WaitForPolkadotBridgeBound());
+  InstallMockRpc()->FinalizeSetup();
+
+  const int32_t request_id =
+      AddSignRequest(AssetHubPayloadWithTip(kLargeTipHex));
+  auto details = GetSignRequestDetails(request_id);
+  ASSERT_TRUE(details);
+  EXPECT_EQ(details->tip, Uint128ToMojom(kLargeTip));
+
+  ASSERT_TRUE(details->fee);
+  EXPECT_EQ(details->fee->partial_fee, Uint128ToMojom(kExpectedPartialFee));
+
+  EXPECT_NE(StoredSignaturePayloadHex(request_id),
+            kAssetHubSignaturePayloadHex);
 }
 
 IN_PROC_BROWSER_TEST_F(PolkadotSignRequestWalletPanelUIBrowserTest,

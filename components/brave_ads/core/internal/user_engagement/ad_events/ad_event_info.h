@@ -42,6 +42,11 @@ struct AdEventInfo final {
   std::string segment;
   GURL target_url;
   std::optional<base::Time> created_at;
+
+  // Only meaningful on a `kConversion` event; whether an order ID/value was
+  // actually attached to it.
+  bool has_order_id = false;
+  bool has_order_value = false;
 };
 
 using AdEventList = std::vector<AdEventInfo>;
