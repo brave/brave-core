@@ -345,7 +345,7 @@
 
 # #prerender2-disabled
 # Brave ships blink::features::kPrerender2 disabled.
--All/AdsPageLoadMetricsObserverPrerenderTest.*
+-AdsPageLoadMetricsObserverPrerenderTest.*
 -ContentAutofillDriverTest.LoadCustomFormControlScript_InactiveFrame
 -ContentAutofillDriverTest_Prerender.BadMessageIfPrerendering
 -ContentAutofillDriverTest_Prerender.ObserveFieldVisibilityDisconnectsIfInactive
@@ -405,9 +405,11 @@
 
 # #empty-cookie-jar-accounts
 # These tests fail because we override IdentityManager::GetAccountsInCookieJar
-# to return an empty list, so GetOrderedAccountsForDisplay(), which orders the
-# cookie jar's accounts, returns none.
+# to return an empty list, so code that reads the cookie jar's accounts finds
+# none.
 -AccountPreviewOrderedAccountsTest.*
+-ContentAreaUserProviderTest.GetActiveContentAreaAccount_SingleAccount
+-ContentAreaUserProviderTest.GetActiveContentAreaAccount_UrlIndex
 -CrossDeviceTabsServiceImplTest.GetSnapshotWebPromoHandlesNullOptionalDependencies
 -CrossDeviceTabsServiceImplTest.GetSnapshotWebPromoSelectsFirstCookieOrPreferredAccount
 
@@ -435,6 +437,12 @@
 # These tests fail because we don't show the history sync promo
 -EntryPointDisplayReasonTest.ShouldEvaluateEligibilityWithoutUrlWhenUrlOmitted
 -EntryPointDisplayReasonTest.ShouldReturnSignedOutAndReauthReasonsWithoutUrl
+
+# #sync-session-metrics-stubbed
+# These tests fail because we stub out SyncSessionDurationsMetricsRecorder, so
+# it records no session histograms and always reports kSignedOut.
+-All/SyncSessionDurationsMetricsRecorderRefreshTokensTest.*
+-SyncSessionDurationsMetricsRecorderTest.*
 
 # #undiagnosed
 # Tests below this point have not been diagnosed or had issues created yet.
@@ -557,7 +565,6 @@
 -SyncServiceImplStartupTest.WebSignoutAfterInitialization
 -SyncServiceImplTest.*
 -SyncServiceUtilsTest.UploadToGoogleDisabledIfCustomPassphraseInUse
--SyncSessionDurationsMetricsRecorderTest.*
 -SyncUIUtilTestAbout.ConstructAboutInformationWithTrustedSpecifiedVaultAutoUpgradeExperiment
 -SyncUIUtilTestAbout.ConstructAboutInformationWithTrustedUnspecifiedVaultAutoUpgradeExperiment
 -SyncUIUtilTestAbout.ConstructAboutInformationWithUnrecoverableErrorTest
