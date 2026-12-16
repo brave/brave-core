@@ -50,7 +50,7 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 "===================================================================
 --- ../chrome/browser/resources/extensions/detail_view.html.ts
 +++ gen/chrome/browser/resources/extensions/preprocessed/detail_view.html.ts
-@@ -365,27 +365,17 @@
+@@ -364,27 +364,17 @@
              <span>$i18n{itemPinToToolbar}</span>
            </extensions-toggle-row>
          \` : ''}
@@ -89,7 +89,7 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 "===================================================================
 --- ../chrome/browser/resources/extensions/item.html.ts
 +++ gen/chrome/browser/resources/extensions/preprocessed/item.html.ts
-@@ -13,10 +13,9 @@
+@@ -12,10 +12,9 @@
  </div>
  <div id="card" class="\${this.computeClasses_()}">
    <div id="main">
@@ -101,7 +101,7 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
          <div id="source-indicator">
            <div class="source-icon-wrapper" role="img"
                aria-describedby="a11yAssociation"
-@@ -39,55 +38,46 @@
+@@ -38,55 +37,46 @@
        <!--Note: We wrap inspect-views in a div so that the outer div
            doesn't shrink (because it's not display: flex).-->
        <div>
@@ -172,7 +172,7 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
            </span>
          </div>
        \` : ''}
-@@ -140,28 +130,22 @@
+@@ -139,28 +129,22 @@
              </div>
            </div>
          \` : ''}
@@ -226,8 +226,8 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 +    <cr-toggle id="enableToggle" aria-label="\${this.getEnableToggleAriaLabel_()}" aria-describedby="a11yAssociation" ?checked="\${this.isEnabled_()}" @change="\${this.onEnableToggleChange_}" ?disabled="\${!this.isEnableToggleEnabled_()}" ?hidden="\${!this.showEnableToggle_()}">
      </cr-toggle>
    </div>
- </div>
- <!--_html_template_end_-->\`;
+ </div>\`;
+ }
 "
 `;
 
@@ -235,11 +235,11 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 "===================================================================
 --- ../chrome/browser/resources/history/app.html.ts
 +++ gen/chrome/browser/resources/history/preprocessed/app.html.ts
-@@ -5,42 +5,19 @@
+@@ -4,42 +4,19 @@
+ import type {HistoryAppElement} from './app.js';
  
  export function getHtml(this: HistoryAppElement) {
-   // clang-format off
-   return html\`<!--_html_template_start_-->
+   return html\`
 -<history-query-manager .queryResult="\${this.queryResult_}"
 -    .timePeriodOptions="\${this.timePeriodOptions_}"
 -    @query-finished="\${this.onQueryFinished_}"
@@ -284,7 +284,7 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
        \${this.showTabs_ ? html\`
          <div id="tabs">
            <cr-tabs .tabNames="\${this.tabsNames_}" .tabIcons="\${this.tabsIcons_}"
-@@ -77,34 +54,27 @@
+@@ -76,34 +53,27 @@
          </div>
        \` : ''}
        <div id="tabsScrollContainer" class="cr-scrollable">
@@ -330,7 +330,7 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
            \${this.historyClustersSelected_() ? html\`
              <history-clusters id="history-clusters"
                  ?is-active="\${this.getShowResultsByGroup_()}"
-@@ -126,10 +96,9 @@
+@@ -125,10 +95,9 @@
      \` : ''}
    </cr-page-selector>
  </div>
@@ -1625,7 +1625,7 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
      </settings-section>
    \` : ''}
  
--  \${this.shouldShowPage_(this.pageVisibility_.safetyHub) ? html\`
+-  \${this.pageVisibility_.safetyHub ? html\`
 -    \${this.shouldRenderView_(this.routes_.PRIVACY) ? html\`
 -      <settings-safety-hub-entry-point slot="view" id="safetyHubEntryPoint">
 -      </settings-safety-hub-entry-point>
@@ -1733,7 +1733,7 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 +        </site-settings-cardano>
 +      \` : ''}
 +
-+      \${this.shouldShowPage_(this.pageVisibility_.safetyHub) ? html\`
++      \${this.pageVisibility_.safetyHub ? html\`
 +    \${this.shouldRenderView_(this.routes_.PRIVACY) ? html\`
 +      <settings-safety-hub-entry-point slot="view" id="safetyHubEntryPoint">
 +      </settings-safety-hub-entry-point>
@@ -2079,11 +2079,11 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 "===================================================================
 --- ../chrome/browser/resources/settings/settings_main/settings_main.html.ts
 +++ gen/chrome/browser/resources/settings/preprocessed/settings_main/settings_main.html.ts
-@@ -58,15 +58,9 @@
+@@ -54,15 +54,9 @@
      </div>
    \` : ''}
  
-   \${this.showPage_(this.pageVisibility_?.performance) ? html\`
+   \${this.pageVisibility_.performance ? html\`
 -    <div slot="view" id="performance">
 -      \${this.renderPlugin_(this.routes_.PERFORMANCE) ? html\`
 -        <settings-performance-page-index
@@ -2094,20 +2094,19 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 +    
    \` : ''}
  
-   \${this.showAiPage_(this.pageVisibility_?.ai) ? html\`
+   \${this.showAiPage_ ? html\`
      <div slot="view" id="ai">
-@@ -92,9 +86,9 @@
+@@ -88,19 +82,19 @@
        </settings-search-page-index>
      \` : ''}
    </div>
  
 -<if expr="not is_chromeos">
 +
-   \${!this.settingsRefresh2026Enabled_ &&
-           this.showPage_(this.pageVisibility_?.defaultBrowser) ?
+   \${!this.settingsRefresh2026Enabled_ && this.pageVisibility_.defaultBrowser ?
        html\`
      <div slot="view" id="defaultBrowser">
-@@ -102,10 +96,10 @@
+       \${this.renderPlugin_(this.routes_.DEFAULT_BROWSER) ? html\`
          <settings-default-browser-page></settings-default-browser-page>
        \` : ''}
      </div>
@@ -2115,13 +2114,13 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 -</if>
  
 +
-   \${!this.settingsRefresh2026Enabled_ &&
-           this.showPage_(this.pageVisibility_?.onStartup) ?
+   \${!this.settingsRefresh2026Enabled_ && this.pageVisibility_.onStartup ?
        html\`
      <div slot="view" id="onStartup">
-@@ -117,16 +111,13 @@
+       \${this.renderPlugin_(this.routes_.ON_STARTUP) ? html\`
+@@ -111,16 +105,13 @@
  
-   \${this.showPage_(this.pageVisibility_?.languages) ? html\`
+   \${this.pageVisibility_.languages ? html\`
      <div slot="view" id="languages">
        \${this.renderPlugin_(this.routes_.LANGUAGES) ? html\`
 -<if expr="is_chromeos">
@@ -2139,16 +2138,14 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
      </div>
    \` : ''}
  
-@@ -159,20 +150,20 @@
+@@ -150,18 +141,18 @@
        \` : ''}
      </div>
    \` : ''}
  
 -<if expr="not is_chromeos">
 +
-   \${!this.settingsRefresh2026Enabled_ &&
-           this.showPage_(this.pageVisibility_?.system) ?
-       html\`
+   \${!this.settingsRefresh2026Enabled_ && this.pageVisibility_.system ? html\`
      <div slot="view" id="system">
        \${this.renderPlugin_(this.routes_.SYSTEM) ? html\`
 -        <settings-system-page></settings-system-page>
@@ -2159,59 +2156,59 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 -</if>
  
 +
-   \${!this.settingsRefresh2026Enabled_ &&
-           this.showPage_(this.pageVisibility_?.reset) ?
-       html\`
+   \${!this.settingsRefresh2026Enabled_ && this.pageVisibility_.reset ? html\`
      <div slot="view" id="reset">
-@@ -187,7 +178,54 @@
+       \${this.renderPlugin_(this.routes_.RESET) ? html\`
+         <settings-reset-page></settings-reset-page>
+@@ -174,7 +165,54 @@
        <settings-about-page role="main" class="cr-centered-card-container">
        </settings-about-page>
      \` : ''}
    </div>
 -</cr-view-manager>
-+\${this.showPage_(this.pageVisibility_?.getStarted) ? html\`
++\${this.pageVisibility_.getStarted ? html\`
 +    <div slot="view" id="getStarted">
 +      \${this.renderPlugin_(this.routes_.GET_STARTED) ? html\`
 +        <settings-getting-started-page-index ?in-search-mode="\${this.inSearchMode_}"></settings-getting-started-page-index>
 +      \` : ''}
 +    </div>
-+  \` : ''}\${this.showPage_(this.pageVisibility_?.origin) ? html\`
++  \` : ''}\${this.pageVisibility_.origin ? html\`
 +    <div slot="view" id="origin">
 +      \${this.renderPlugin_(this.routes_.ORIGIN) ? html\`
 +        <settings-brave-origin-page class="cr-centered-card-container" ?in-search-mode="\${this.inSearchMode_}"></settings-brave-origin-page>
 +      \` : ''}
 +    </div>
-+  \` : ''}\${this.showPage_(this.pageVisibility_?.content) ? html\`
++  \` : ''}\${this.pageVisibility_.content ? html\`
 +    <div slot="view" id="content">
 +      \${this.renderPlugin_(this.routes_.BRAVE_CONTENT) ? html\`
 +        <settings-brave-content-page-index ?in-search-mode="\${this.inSearchMode_}"></settings-brave-content-page-index>
 +      \` : ''}
 +    </div>
-+  \` : ''}\${this.showPage_(this.pageVisibility_?.shields) ? html\`
++  \` : ''}\${this.pageVisibility_.shields ? html\`
 +    <div slot="view" id="shields">
 +      \${this.renderPlugin_(this.routes_.SHIELDS) ? html\`
 +        <settings-shields-page-index ?in-search-mode="\${this.inSearchMode_}"></settings-shields-page-index>
 +      \` : ''}
 +    </div>
-+  \` : ''}\${this.showPage_(this.pageVisibility_?.braveWallet) ? html\`
++  \` : ''}\${this.pageVisibility_.braveWallet ? html\`
 +    <div slot="view" id="web3">
 +      \${this.renderPlugin_(this.routes_.BRAVE_WEB3) ? html\`
 +        <settings-wallet-page-index ?in-search-mode="\${this.inSearchMode_}"></settings-wallet-page-index>
 +      \` : ''}
 +    </div>
-+  \` : ''}\${this.showPage_(this.pageVisibility_?.leoAssistant) ? html\`
++  \` : ''}\${this.pageVisibility_.leoAssistant ? html\`
 +    <div slot="view" id="leoAssistant">
 +      \${this.renderPlugin_(this.routes_.BRAVE_LEO_ASSISTANT) ? html\`
 +        <settings-brave-leo-assistant-page-index ?in-search-mode="\${this.inSearchMode_}"></settings-brave-leo-assistant-page-index>
 +      \` : ''}
 +    </div>
-+  \` : ''}\${this.showPage_(this.pageVisibility_?.braveSync) ? html\`
++  \` : ''}\${this.pageVisibility_.braveSync ? html\`
 +    <div slot="view" id="braveSync">
 +      \${this.renderPlugin_(this.routes_.BRAVE_SYNC) ? html\`
 +        <settings-brave-sync-page-index ?in-search-mode="\${this.inSearchMode_}"></settings-brave-sync-page-index>
 +      \` : ''}
 +    </div>
-+  \` : ''}\${this.showPage_(this.pageVisibility_?.extensions) ? html\`
++  \` : ''}\${this.pageVisibility_.extensions ? html\`
 +      <div slot="view" id="extensions">
 +        <settings-brave-extensions-page-index ?in-search-mode="\${this.inSearchMode_}">
 +        </settings-brave-extensions-page-index>
@@ -2226,7 +2223,7 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 "===================================================================
 --- ../chrome/browser/resources/settings/settings_menu/settings_menu.html.ts
 +++ gen/chrome/browser/resources/settings/preprocessed/settings_menu/settings_menu.html.ts
-@@ -6,12 +6,61 @@
+@@ -6,12 +6,53 @@
  
  export function getHtml(this: SettingsMenuElement) {
    return html\`<!--_html_template_start_-->
@@ -2235,46 +2232,39 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 -      selectable="a:not(#extensionsLink):not(#managementIcon)"
 -      attr-for-selected="href" @iron-activate="\${this.onIronActivate_}"
 -      @click="\${this.onLinkClick_}" selected-attribute="selected">
-+  <cr-menu-selector id="menu" selectable="a:not(#extensionsLink):not(#managementIcon)" attr-for-selected="href" @iron-activate="\${this.onIronActivate_}" @click="\${this.onLinkClick_}" selected-attribute="selected"><a role="menuitem" id="getStarted" href="/getStarted" class="cr-nav-menu-item" ?hidden="\${this.shouldHideMenuItem_(
-+          this.pageVisibility_?.getStarted)}">
++  <cr-menu-selector id="menu" selectable="a:not(#extensionsLink):not(#managementIcon)" attr-for-selected="href" @iron-activate="\${this.onIronActivate_}" @click="\${this.onLinkClick_}" selected-attribute="selected"><a role="menuitem" id="getStarted" href="/getStarted" class="cr-nav-menu-item" ?hidden="\${!this.pageVisibility_.getStarted}">
 +    <cr-icon icon="rocket"></cr-icon>
 +    <span class="menu-label">$i18n{braveGetStartedTitle}</span>
 +    <cr-ripple></cr-ripple>
-+  </a><a role="menuitem" id="origin" href="/origin" class="cr-nav-menu-item" ?hidden="\${this.shouldHideMenuItem_(
-+          this.pageVisibility_?.origin)}">
++  </a><a role="menuitem" id="origin" href="/origin" class="cr-nav-menu-item" ?hidden="\${!this.pageVisibility_.origin}">
 +    <cr-icon icon="product-origin"></cr-icon>
 +    <span class="menu-label">$i18n{braveOriginTitle}</span>
 +    <cr-ripple></cr-ripple>
-+  </a><a role="menuitem" id="appearance" href="/appearance" ?hidden="\${this.shouldHideMenuItem_(this.pageVisibility_?.appearance)}" class="cr-nav-menu-item menu-item">
++  </a><a role="menuitem" id="appearance" href="/appearance" ?hidden="\${!this.pageVisibility_.appearance}" class="cr-nav-menu-item menu-item">
 +      <cr-icon icon="\${this.getRouteIcon_(routes.APPEARANCE)}"></cr-icon>
 +      <span class="menu-label">$i18n{appearancePageTitle}</span>
 +      <cr-ripple></cr-ripple>
-+    </a><a role="menuitem" id="content" href="/braveContent" class="cr-nav-menu-item" ?hidden="\${this.shouldHideMenuItem_(
-+          this.pageVisibility_?.content)}">
++    </a><a role="menuitem" id="content" href="/braveContent" class="cr-nav-menu-item" ?hidden="\${!this.pageVisibility_.content}">
 +    <cr-icon icon="window-content"></cr-icon>
 +    <span class="menu-label">$i18n{contentSettingsContentSection}</span>
 +    <cr-ripple></cr-ripple>
-+  </a><a role="menuitem" id="shields" href="/shields" class="cr-nav-menu-item" ?hidden="\${this.shouldHideMenuItem_(
-+          this.pageVisibility_?.shields)}">
++  </a><a role="menuitem" id="shields" href="/shields" class="cr-nav-menu-item" ?hidden="\${!this.pageVisibility_.shields}">
 +    <cr-icon icon="shield-done"></cr-icon>
 +    <span class="menu-label">$i18n{braveShieldsTitle}</span>
 +    <cr-ripple></cr-ripple>
-+  </a><a role="menuitem" id="privacy" href="/privacy" ?hidden="\${this.shouldHideMenuItem_(this.pageVisibility_?.privacy)}" class="cr-nav-menu-item menu-item">
++  </a><a role="menuitem" id="privacy" href="/privacy" ?hidden="\${!this.pageVisibility_.privacy}" class="cr-nav-menu-item menu-item">
 +      <cr-icon icon="\${this.getRouteIcon_(routes.PRIVACY)}"></cr-icon>
 +      <span class="menu-label">$i18n{privacyPageTitle}</span>
 +      <cr-ripple></cr-ripple>
-+    </a><a role="menuitem" id="braveWallet" href="/web3" class="cr-nav-menu-item" ?hidden="\${this.shouldHideMenuItem_(
-+          this.pageVisibility_?.braveWallet)}">
++    </a><a role="menuitem" id="braveWallet" href="/web3" class="cr-nav-menu-item" ?hidden="\${!this.pageVisibility_.braveWallet}">
 +    <cr-icon icon="product-brave-wallet"></cr-icon>
 +    <span class="menu-label">$i18n{braveWeb3}</span>
 +    <cr-ripple></cr-ripple>
-+  </a><a role="menuitem" id="leoAssistant" href="/leo-ai" class="cr-nav-menu-item" ?hidden="\${this.shouldHideMenuItem_(
-+          this.pageVisibility_?.leoAssistant)}">
++  </a><a role="menuitem" id="leoAssistant" href="/leo-ai" class="cr-nav-menu-item" ?hidden="\${!this.pageVisibility_.leoAssistant}">
 +    <cr-icon icon="product-brave-leo"></cr-icon>
 +    <span class="menu-label">$i18n{leoAssistant}</span>
 +    <cr-ripple></cr-ripple>
-+  </a><a role="menuitem" id="braveSync" href="/braveSync" class="cr-nav-menu-item" ?hidden="\${this.shouldHideMenuItem_(
-+          this.pageVisibility_?.braveSync)}">
++  </a><a role="menuitem" id="braveSync" href="/braveSync" class="cr-nav-menu-item" ?hidden="\${!this.pageVisibility_.braveSync}">
 +    <cr-icon icon="product-sync"></cr-icon>
 +    <span class="menu-label">$i18n{braveSync}</span>
 +    <cr-ripple></cr-ripple>
@@ -2282,56 +2272,53 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 +      <cr-icon icon="settings:search"></cr-icon>
 +      <span class="menu-label">$i18n{searchPageTitle}</span>
 +      <cr-ripple></cr-ripple>
-+    </a><a role="menuitem" id="extensions" href="/extensions" class="cr-nav-menu-item" ?hidden="\${this.shouldHideMenuItem_(
-+          this.pageVisibility_?.extensions)}">
++    </a><a role="menuitem" id="extensions" href="/extensions" class="cr-nav-menu-item" ?hidden="\${!this.pageVisibility_.extensions}">
 +    <cr-icon icon="browser-extensions"></cr-icon>
 +    <span class="menu-label">$i18n{braveDefaultExtensions}</span>
 +    <cr-ripple></cr-ripple>
 +  </a>
      \${this.settingsRefresh2026Enabled_ ? html\`
        <a role="menuitem" id="home" href="/"
-           ?hidden="\${this.shouldHideMenuItem_(this.pageVisibility_?.home)}"
+           ?hidden="\${!this.pageVisibility_.home}"
            class="cr-nav-menu-item menu-item">
-@@ -27,72 +76,41 @@
+@@ -27,70 +68,38 @@
          <span class="menu-label">$i18n{peoplePageTitle}</span>
          <cr-ripple></cr-ripple>
        </a>
      \`}
 -    <a role="menuitem" id="autofill" href="/autofill"
 -        @click="\${this.onAutofillClick_}" class="cr-nav-menu-item menu-item"
--        ?hidden="\${
--            this.shouldHideMenuItem_(this.pageVisibility_?.yourSavedInfo)}">
+-        ?hidden="\${!this.pageVisibility_.yourSavedInfo}">
 -      <cr-icon icon="\${this.getRouteIcon_(routes.AUTOFILL)}"></cr-icon>
 -      <span class="menu-label">$i18n{autofillPageTitle}</span>
 -      <cr-ripple></cr-ripple>
 -    </a>
 -    <a role="menuitem" id="privacy" href="/privacy"
--        ?hidden="\${this.shouldHideMenuItem_(this.pageVisibility_?.privacy)}"
+-        ?hidden="\${!this.pageVisibility_.privacy}"
 -        class="cr-nav-menu-item menu-item">
 -      <cr-icon icon="\${this.getRouteIcon_(routes.PRIVACY)}"></cr-icon>
 -      <span class="menu-label">$i18n{privacyPageTitle}</span>
 -      <cr-ripple></cr-ripple>
 -    </a>
 -    <a role="menuitem" id="performance" href="/performance"
--        class="cr-nav-menu-item menu-item" ?hidden="\${
--            this.shouldHideMenuItem_(this.pageVisibility_?.performance)}">
+-        class="cr-nav-menu-item menu-item"
+-        ?hidden="\${!this.pageVisibility_.performance}">
 -      <cr-icon icon="\${this.getRouteIcon_(routes.PERFORMANCE)}"></cr-icon>
 -      <span class="menu-label">$i18n{performancePageTitle}</span>
 -      <cr-ripple></cr-ripple>
 -    </a>
--    <a role="menuitem" id="ai" href="/ai"
--        ?hidden="\${!this.showAiPageMenuItem_()}"
+-    <a role="menuitem" id="ai" href="/ai" ?hidden="\${!this.showAiPageMenuItem_}"
 -        class="cr-nav-menu-item menu-item">
 +    
 +    
 +    
-+    <a role="menuitem" id="ai" href="/ai" ?hidden="\${!this.showAiPageMenuItem_()}" class="cr-nav-menu-item menu-item">
++    <a role="menuitem" id="ai" href="/ai" ?hidden="\${!this.showAiPageMenuItem_}" class="cr-nav-menu-item menu-item">
        <cr-icon icon="\${this.getRouteIcon_(routes.AI)}"></cr-icon>
        <span class="menu-label">$i18n{aiPageTitle}</span>
        <cr-ripple></cr-ripple>
      </a>
 -    <a role="menuitem" id="appearance" href="/appearance"
--        ?hidden="\${this.shouldHideMenuItem_(this.pageVisibility_?.appearance)}"
+-        ?hidden="\${!this.pageVisibility_.appearance}"
 -        class="cr-nav-menu-item menu-item">
 -      <cr-icon icon="\${this.getRouteIcon_(routes.APPEARANCE)}"></cr-icon>
 -      <span class="menu-label">$i18n{appearancePageTitle}</span>
@@ -2347,21 +2334,21 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 -      </a>
 -<if expr="not is_chromeos">
 -      <a role="menuitem" id="defaultBrowser" class="cr-nav-menu-item menu-item"
--          href="/defaultBrowser" ?hidden="\${
+-          href="/defaultBrowser"
+-          ?hidden="\${!this.pageVisibility_.defaultBrowser}">
 +      
 +
-+      <a role="menuitem" id="defaultBrowser" class="cr-nav-menu-item menu-item" href="/defaultBrowser" ?hidden="\${
-               this.shouldHideMenuItem_(this.pageVisibility_?.defaultBrowser)}">
++      <a role="menuitem" id="defaultBrowser" class="cr-nav-menu-item menu-item" href="/defaultBrowser" ?hidden="\${!this.pageVisibility_.defaultBrowser}">
          <cr-icon icon="\${this.getRouteIcon_(routes.DEFAULT_BROWSER)}"></cr-icon>
          <span class="menu-label">$i18n{defaultBrowser}</span>
          <cr-ripple></cr-ripple>
        </a>
 -</if>
 -      <a role="menuitem" id="onStartup" href="/onStartup"
--          class="cr-nav-menu-item menu-item" ?hidden="\${
+-          class="cr-nav-menu-item menu-item"
+-          ?hidden="\${!this.pageVisibility_.onStartup}">
 +
-+      <a role="menuitem" id="onStartup" href="/onStartup" class="cr-nav-menu-item menu-item" ?hidden="\${
-               this.shouldHideMenuItem_(this.pageVisibility_?.onStartup)}">
++      <a role="menuitem" id="onStartup" href="/onStartup" class="cr-nav-menu-item menu-item" ?hidden="\${!this.pageVisibility_.onStartup}">
          <cr-icon icon="\${this.getRouteIcon_(routes.ON_STARTUP)}"></cr-icon>
          <span class="menu-label">$i18n{onStartup}</span>
          <cr-ripple></cr-ripple>
@@ -2370,26 +2357,25 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
      \` : ''}
 -    <a role="menuitem" id="languages" href="/languages"
 -        class="cr-nav-menu-item menu-item"
--        ?hidden="\${this.shouldHideMenuItem_(this.pageVisibility_?.languages)}">
-+    <a role="menuitem" id="autofill" href="/autofill" @click="\${this.onAutofillClick_}" class="cr-nav-menu-item menu-item" ?hidden="\${
-+            this.shouldHideMenuItem_(this.pageVisibility_?.yourSavedInfo)}">
+-        ?hidden="\${!this.pageVisibility_.languages}">
++    <a role="menuitem" id="autofill" href="/autofill" @click="\${this.onAutofillClick_}" class="cr-nav-menu-item menu-item" ?hidden="\${!this.pageVisibility_.yourSavedInfo}">
 +      <cr-icon icon="\${this.getRouteIcon_(routes.AUTOFILL)}"></cr-icon>
 +      <span class="menu-label">$i18n{autofillPageTitle}</span>
 +      <cr-ripple></cr-ripple>
-+    </a><a role="menuitem" id="languages" href="/languages" class="cr-nav-menu-item menu-item" ?hidden="\${this.shouldHideMenuItem_(this.pageVisibility_?.languages)}">
++    </a><a role="menuitem" id="languages" href="/languages" class="cr-nav-menu-item menu-item" ?hidden="\${!this.pageVisibility_.languages}">
        <cr-icon icon="\${this.getRouteIcon_(routes.LANGUAGES)}"></cr-icon>
        <span class="menu-label">$i18n{languagesPageTitle}</span>
        <cr-ripple></cr-ripple>
      </a>
-@@ -104,39 +122,30 @@
+@@ -102,39 +111,30 @@
          <span class="menu-label">$i18n{downloadsPageTitle}</span>
          <cr-ripple></cr-ripple>
        </a>
      \` : ''}
 -    <a role="menuitem" id="accessibility" href="/accessibility"
 -        class="cr-nav-menu-item menu-item"
--        ?hidden="\${this.shouldHideMenuItem_(this.pageVisibility_?.a11y)}">
-+    <a role="menuitem" id="accessibility" href="/accessibility" class="cr-nav-menu-item menu-item" ?hidden="\${this.shouldHideMenuItem_(this.pageVisibility_?.a11y)}">
+-        ?hidden="\${!this.pageVisibility_.a11y}">
++    <a role="menuitem" id="accessibility" href="/accessibility" class="cr-nav-menu-item menu-item" ?hidden="\${!this.pageVisibility_.a11y}">
        <cr-icon icon="\${this.getRouteIcon_(routes.ACCESSIBILITY)}"></cr-icon>
        <span class="menu-label">$i18n{a11yPageTitle}</span>
        <cr-ripple></cr-ripple>
@@ -2403,9 +2389,9 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 -      </a>
 -      <a role="menuitem" id="general" href="/general"
 -          class="cr-nav-menu-item menu-item"
--          ?hidden="\${this.shouldHideMenuItem_(this.pageVisibility_?.general)}">
+-          ?hidden="\${!this.pageVisibility_.general}">
 +      
-+      <a role="menuitem" id="general" href="/general" class="cr-nav-menu-item menu-item" ?hidden="\${this.shouldHideMenuItem_(this.pageVisibility_?.general)}">
++      <a role="menuitem" id="general" href="/general" class="cr-nav-menu-item menu-item" ?hidden="\${!this.pageVisibility_.general}">
          <cr-icon icon="\${this.getRouteIcon_(routes.GENERAL)}"></cr-icon>
          <span class="menu-label">$i18n{generalPageTitle}</span>
          <cr-ripple></cr-ripple>
@@ -2415,7 +2401,7 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 +
        <a role="menuitem" id="system" href="/system"
            class="cr-nav-menu-item menu-item"
-           ?hidden="\${this.shouldHideMenuItem_(this.pageVisibility_?.system)}">
+           ?hidden="\${!this.pageVisibility_.system}">
          <cr-icon icon="\${this.getRouteIcon_(routes.SYSTEM)}"></cr-icon>
          <span class="menu-label">$i18n{systemPageTitle}</span>
          <cr-ripple></cr-ripple>
@@ -2423,17 +2409,17 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 -</if>
 +
        <a role="menuitem" id="reset" href="/reset"
-           ?hidden="\${this.shouldHideMenuItem_(this.pageVisibility_?.reset)}"
+           ?hidden="\${!this.pageVisibility_.reset}"
            class="cr-nav-menu-item menu-item">
          <cr-icon icon="\${this.getRouteIcon_(routes.RESET)}"></cr-icon>
-@@ -145,24 +154,21 @@
+@@ -143,24 +143,21 @@
        </a>
      \`}
      <div ?hidden="\${this.hideBottomMenuSeparator_()}" class="menu-separator">
      </div>
 -    <a role="menuitem" id="extensionsLink" class="cr-nav-menu-item menu-item"
 -        href="chrome://extensions" target="_blank"
--        ?hidden="\${this.shouldHideMenuItem_(this.pageVisibility_?.extensions)}"
+-        ?hidden="\${!this.pageVisibility_.extensions}"
 -        @click="\${this.onExtensionsLinkClick_}"
 -        title="$i18n{extensionsLinkTooltip}">
 -      <cr-icon icon="settings:chrome-extension"></cr-icon>
@@ -2895,7 +2881,7 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 +        <cr-icon icon="window-edit" slot="prefix-icon"></cr-icon>
        </cr-button>
      \` : ''}
-     \${this.isSourceTabFirstPartyNtp_() ? html\`
+     \${this.agentsCustomizationEnabled_ ? html\`
        <hr class="sp-cards-separator">
 "
 `;
