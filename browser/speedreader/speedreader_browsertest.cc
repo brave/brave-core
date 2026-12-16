@@ -1246,6 +1246,9 @@ class SpeedReaderContentSpoofBrowserTest : public SpeedReaderBrowserTest {
   static constexpr char kVictimPage[] = "/simple.html";
   // The title of kVictimPage, it must stay the title of the shown document.
   static constexpr char kVictimPageTitle[] = "OK";
+  // In the scope of kTestPageReadable.
+  static constexpr char kRedirectingServiceWorker[] =
+      "/speedreader/article/redirecting_sw.js";
 
   SpeedReaderContentSpoofBrowserTest() = default;
   ~SpeedReaderContentSpoofBrowserTest() override = default;
@@ -1303,6 +1306,16 @@ class SpeedReaderContentSpoofBrowserTest : public SpeedReaderBrowserTest {
  private:
   std::unique_ptr<net::test_server::HttpResponse> HandleReload(
       const net::test_server::HttpRequest& request) {
+    if (request.GetURL().path() == kRedirectingServiceWorker) {
+      // Redirects every navigation it controls to the victim page.
+      auto response = std::make_unique<net::test_server::BasicHttpResponse>();
+      response->set_content_type("text/javascript");
+      response->set_content(content::JsReplace(
+          "self.onfetch = e => { if (e.request.mode === 'navigate') "
+          "e.respondWith(Response.redirect($1)); };",
+          victim_url()));
+      return response;
+    }
     if (request.GetURL().path() != kTestPageReadable ||
         ++requests_count_ == 1) {
       // Let the readable page itself be served from the disk.
@@ -1442,6 +1455,57 @@ IN_PROC_BROWSER_TEST_F(
   ASSERT_TRUE(content::WaitForLoadStop(ActiveWebContents()));
 
   ExpectVictimPageIsIntact();
+}
+
+// A reload of the page (e.g. after a back/forward cache eviction) is already in
+// flight when the distilled content is stored, so Speedreader doesn't start its
+// own reload. The page's service worker then redirects the reload to another
+// origin, which restarts its loader at the victim's url. The content must not
+// be sent to this reload.
+IN_PROC_BROWSER_TEST_F(SpeedReaderContentSpoofBrowserTest,
+                       DistilledContentIsNotSentToReloadStartedBeforeIt) {
+  ASSERT_NO_FATAL_FAILURE(NavigateToReadablePage(""));
+  const GURL readable_url = ActiveWebContents()->GetLastCommittedURL();
+  ASSERT_TRUE(content::ExecJs(
+      ActiveWebContents(),
+      content::JsReplace(
+          "navigator.serviceWorker.register($1).then("
+          "() => navigator.serviceWorker.ready)",
+          readable_url.Resolve(kRedirectingServiceWorker))));
+
+  tab_helper()->DelayNextPageDistillationForTesting();
+  TurnOnReaderMode();
+  ASSERT_TRUE(base::test::RunUntil([this]() {
+    return tab_helper()->CanResumePageDistillationForTesting();
+  }));
+
+  content::TestNavigationManager reload_manager(ActiveWebContents(),
+                                                readable_url);
+  ActiveWebContents()->GetController().Reload(content::ReloadType::NORMAL,
+                                              false);
+  ASSERT_TRUE(reload_manager.WaitForRequestRedirected());
+
+  // The reload in flight keeps Speedreader in the distilling state, so storing
+  // the content doesn't trigger another reload.
+  tab_helper()->SetDistillStateForTesting(
+      speedreader::Distilling(speedreader::Distilling::Reason::kManual));
+  tab_helper()->ResumePageDistillationForTesting();
+
+  ASSERT_TRUE(reload_manager.WaitForNavigationFinished());
+  ASSERT_TRUE(content::WaitForLoadStop(ActiveWebContents()));
+
+  EXPECT_EQ(victim_url(), ActiveWebContents()->GetLastCommittedURL());
+  EXPECT_EQ(kVictimPageTitle,
+            content::EvalJs(ActiveWebContents(), "document.title",
+                            content::EXECUTE_SCRIPT_DEFAULT_OPTIONS,
+                            ISOLATED_WORLD_ID_BRAVE_INTERNAL)
+                .ExtractString());
+  EXPECT_FALSE(
+      content::EvalJs(ActiveWebContents(),
+                      "!!document.getElementById('brave_speedreader_style')",
+                      content::EXECUTE_SCRIPT_DEFAULT_OPTIONS,
+                      ISOLATED_WORLD_ID_BRAVE_INTERNAL)
+          .ExtractBool());
 }
 
 class SpeedReaderWithSplitViewBrowserTest : public SpeedReaderBrowserTest {

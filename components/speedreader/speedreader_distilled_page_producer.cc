@@ -43,8 +43,10 @@ SpeedreaderDistilledPageProducer::~SpeedreaderDistilledPageProducer() {
 std::unique_ptr<SpeedreaderDistilledPageProducer>
 SpeedreaderDistilledPageProducer::MaybeCreate(
     const GURL& request_url,
+    std::optional<int64_t> navigation_id,
     base::WeakPtr<SpeedreaderDelegate> speedreader_delegate) {
-  if (!speedreader_delegate || !speedreader_delegate->IsPageContentPresent()) {
+  if (!speedreader_delegate || !navigation_id ||
+      !speedreader_delegate->IsPageContentFor(*navigation_id, request_url)) {
     return nullptr;
   }
   return base::WrapUnique(new SpeedreaderDistilledPageProducer(
