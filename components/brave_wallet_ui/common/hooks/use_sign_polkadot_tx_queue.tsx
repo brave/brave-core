@@ -6,14 +6,14 @@
 import * as React from 'react'
 
 // types
-import { BraveWallet } from '../../constants/types'
+import { BraveWallet } from '$wallet/constants/types'
 
 // hooks
 import {
   useGetPendingSignPolkadotTransactionRequestsQuery,
   useProcessSignPolkadotTransactionRequestMutation,
-} from '../slices/api.slice'
-import { useAccountQuery } from '../slices/api.slice.extra'
+} from '$wallet/common/slices/api.slice'
+import { useAccountQuery } from '$wallet/common/slices/api.slice.extra'
 
 export interface UseProcessPolkadotTxProps {
   request: BraveWallet.SignPolkadotTransactionRequest

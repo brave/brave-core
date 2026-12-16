@@ -67,7 +67,7 @@ import {
 } from '../components/extension/pending_sign_cardano_tx_requests_panel/pending_sign_cardano_tx_requests_panel'
 import {
   PendingSignPolkadotTransactionRequestsPanel, //
-} from '../components/extension/pending_sign_polkadot_tx_requests_panel/pending_sign_polkadot_tx_requests_panel'
+} from '$wallet/components/extension/pending_sign_polkadot_tx_requests_panel/pending_sign_polkadot_tx_requests_panel'
 
 // Allow BigInts to be stringified
 ;(BigInt.prototype as any).toJSON = function () {
