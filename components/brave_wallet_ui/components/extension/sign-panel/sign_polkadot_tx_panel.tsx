@@ -232,8 +232,7 @@ export const SignPolkadotTxPanel = ({
           textColor='tertiary'
           variant='small.regular'
         >
-          {' '}
-          {network.chainName}{' '}
+          {network.chainName}
         </Text>
         <TransactionQueueSteps
           queueNextTransaction={queueNextSignTransaction}
