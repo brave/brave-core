@@ -35,7 +35,6 @@
 #include "net/traffic_annotation/network_traffic_annotation.h"
 #include "services/data_decoder/public/cpp/decode_image.h"
 #include "services/data_decoder/public/mojom/image_decoder.mojom.h"
-#include "services/network/public/cpp/ip_address_space_util.h"
 #include "services/network/public/cpp/resource_request.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
 #include "services/network/public/cpp/simple_url_loader.h"
@@ -208,15 +207,6 @@ void SanitizedImageSource::StartDataRequest(
 
   if (image_url.SchemeIs(url::kHttpScheme)) {
     // Disallow any HTTP requests, treat them as a failure instead.
-    std::move(callback).Run(nullptr);
-    return;
-  }
-
-  std::optional<network::mojom::IPAddressSpace> address_space =
-      network::GetAddressSpaceFromUrl(image_url);
-  if (address_space &&
-      (*address_space == network::mojom::IPAddressSpace::kLoopback ||
-       *address_space == network::mojom::IPAddressSpace::kLocal)) {
     std::move(callback).Run(nullptr);
     return;
   }

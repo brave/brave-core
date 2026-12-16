@@ -12,7 +12,6 @@
 #include "brave/ios/browser/svg/svg_image.h"
 #include "ios/chrome/browser/shared/model/profile/profile_ios.h"
 #include "net/base/apple/url_conversions.h"
-#include "services/network/public/cpp/ip_address_space_util.h"
 #include "services/network/public/cpp/shared_url_loader_factory.h"
 #include "skia/ext/skia_utils_ios.h"
 #include "third_party/skia/include/core/SkBitmap.h"
@@ -58,14 +57,6 @@ static const float animated_image_frame_delay = 2.0;
                                 NSURL* url))completion {
   GURL url_ = net::GURLWithNSURL(url);
   if (!url_.is_valid() || url_.is_empty()) {
-    completion(nullptr, -1, nullptr);
-    return;
-  }
-
-  auto address_space = network::GetAddressSpaceFromUrl(url_);
-  if (address_space &&
-      (*address_space == network::mojom::IPAddressSpace::kLoopback ||
-       *address_space == network::mojom::IPAddressSpace::kLocal)) {
     completion(nullptr, -1, nullptr);
     return;
   }

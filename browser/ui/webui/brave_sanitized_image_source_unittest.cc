@@ -10,6 +10,7 @@
 #include <utility>
 
 #include "base/files/file_util.h"
+#include "base/functional/callback_helpers.h"
 #include "base/memory/ref_counted_memory.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/path_service.h"
@@ -101,14 +102,22 @@ class BraveSanitizedImageSourceTest : public testing::Test {
     return future.Take();
   }
 
-  void ExpectRejected(const std::string& image_url_spec) {
-    base::test::TestFuture<scoped_refptr<base::RefCountedMemory>> future;
+  void ExpectBlockLocalRequest(const std::string& image_url_spec) {
+    const GURL image_url(image_url_spec);
     source_.StartDataRequest(
         GURL("chrome://brave-image/?url=" + EncodeQuery(image_url_spec)),
-        content::WebContents::Getter(), future.GetCallback());
-    ASSERT_TRUE(future.Wait());
-    EXPECT_FALSE(future.Get());
-    EXPECT_EQ(0, test_url_loader_factory_.NumPending());
+        content::WebContents::Getter(), base::DoNothing());
+    test_url_loader_factory_.WaitForRequest(image_url);
+    bool block_local_requested = false;
+    for (const auto& pending_request :
+         *test_url_loader_factory_.pending_requests()) {
+      if (pending_request.request.url == image_url) {
+        block_local_requested =
+            (pending_request.options &
+             network::mojom::kURLLoadOptionBlockLocalRequest) != 0;
+      }
+    }
+    EXPECT_TRUE(block_local_requested);
   }
 
  private:
@@ -182,6 +191,21 @@ TEST_F(BraveSanitizedImageSourceTest, DotPadOnNonBraveCDNButValidIsDecoded) {
   EXPECT_TRUE(Decode(url, kValidImage));
 }
 
+TEST_F(BraveSanitizedImageSourceTest,
+       LocalAndLoopbackUrlsBlockLocalRequest) {
+  const char* kBlockedUrls[] = {
+      "https://127.0.0.1:8377/icon.png",
+      "https://[::ffff:127.0.0.1]:8377/icon.png",
+      "https://192.168.1.10/icon.png",
+      "https://localhost:8377/icon.png",
+      "https://menu.local/icon.png",
+  };
+  for (const auto* image_url : kBlockedUrls) {
+    SCOPED_TRACE(image_url);
+    ExpectBlockLocalRequest(image_url);
+  }
+}
+
 TEST(BraveSanitizedImageSourceAccessControlTest, AllowsBraveNewsWhenUntrusted) {
   content::BrowserTaskEnvironment task_environment;
   network::TestURLLoaderFactory test_url_loader_factory;
@@ -205,16 +229,4 @@ TEST(BraveSanitizedImageSourceAccessControlTest, AllowsBraveNewsWhenUntrusted) {
             "");
 }
 
-TEST_F(BraveSanitizedImageSourceTest, LocalAndLoopbackUrlsRejected) {
-  const char* kRejectedUrls[] = {
-      "https://127.0.0.1:8377/icon.png",
-      "https://[::ffff:127.0.0.1]:8377/icon.png",
-      "https://192.168.1.10/icon.png",
-      "https://localhost:8377/icon.png",
-      "https://menu.local/icon.png",
-  };
-  for (const auto* image_url : kRejectedUrls) {
-    SCOPED_TRACE(image_url);
-    ExpectRejected(image_url);
-  }
-}
+

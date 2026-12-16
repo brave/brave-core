@@ -29,7 +29,7 @@ WebImageDownloader* MakeDownloader(network::TestURLLoaderFactory* factory) {
 
 class WebImageDownloaderTest : public PlatformTest {};
 
-TEST_F(WebImageDownloaderTest, LocalNetworkUrlsNotFetched) {
+TEST_F(WebImageDownloaderTest, LocalNetworkUrlsBlockLocalRequest) {
   base::test::TaskEnvironment task_environment;
 
   NSArray<NSString*>* local_urls = @[
@@ -44,22 +44,21 @@ TEST_F(WebImageDownloaderTest, LocalNetworkUrlsNotFetched) {
     network::TestURLLoaderFactory test_factory;
     WebImageDownloader* downloader = MakeDownloader(&test_factory);
 
-    base::RunLoop run_loop;
-    base::RunLoop* run_loop_ptr = &run_loop;
-    __block BOOL called = NO;
-    __block UIImage* image = nil;
     [downloader downloadImage:[NSURL URLWithString:url_string]
                    completion:^(UIImage* result, NSInteger http_response_code,
-                                NSURL* response_url) {
-                     called = YES;
-                     image = result;
-                     run_loop_ptr->Quit();
-                   }];
-    run_loop.Run();
+                                NSURL* response_url){}];
 
-    EXPECT_TRUE(called) << url_string.UTF8String;
-    EXPECT_EQ(nil, image) << url_string.UTF8String;
-    EXPECT_EQ(0, test_factory.NumPending()) << url_string.UTF8String;
+    const GURL url(url_string.UTF8String);
+    test_factory.WaitForRequest(url);
+    bool block_local_requested = false;
+    for (const auto& pending_request : *test_factory.pending_requests()) {
+      if (pending_request.request.url == url) {
+        block_local_requested =
+            (pending_request.options &
+             network::mojom::kURLLoadOptionBlockLocalRequest) != 0;
+      }
+    }
+    EXPECT_TRUE(block_local_requested) << url_string.UTF8String;
   }
 }
 

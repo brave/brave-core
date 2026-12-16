@@ -1,19 +1,8 @@
 diff --git a/chrome/browser/ui/webui/sanitized_image/sanitized_image_source.cc b/chrome/browser/ui/webui/sanitized_image/sanitized_image_source.cc
-index 6165b0adb1df3f6b8aefc6e5eaaf7d3603fb5368..283af81219e31a32f21e275db532a1fbb51317bb 100644
+index 6165b0adb1df3f6b8aefc6e5eaaf7d3603fb5368..12f3c60cacee8df460b2f56538cafe850aa8e47f 100644
 --- a/chrome/browser/ui/webui/sanitized_image/sanitized_image_source.cc
 +++ b/chrome/browser/ui/webui/sanitized_image/sanitized_image_source.cc
-@@ -247,6 +247,10 @@ SanitizedImageSource::RequestAttributes::~RequestAttributes() = default;
- void SanitizedImageSource::StartImageDownload(
-     RequestAttributes request_attributes,
-     content::URLDataSource::GotDataCallback callback) {
-+  if (ShouldRejectLocalImageRequest(request_attributes.image_url)) {
-+    std::move(callback).Run(nullptr);
-+    return;
-+  }
-   auto request = std::make_unique<network::ResourceRequest>();
-   request->url = request_attributes.image_url;
-   if (request_attributes.image_url.host() == "drive.google.com") {
-@@ -314,6 +318,7 @@ void SanitizedImageSource::StartImageDownload(
+@@ -314,6 +314,7 @@ void SanitizedImageSource::StartImageDownload(
    // Take the factory before `request_attributes` is moved into the callback.
    scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory =
        request_attributes.url_loader_factory;
