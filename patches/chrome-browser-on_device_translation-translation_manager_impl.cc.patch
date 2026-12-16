@@ -1,0 +1,23 @@
+diff --git a/chrome/browser/on_device_translation/translation_manager_impl.cc b/chrome/browser/on_device_translation/translation_manager_impl.cc
+index f0cbe58c102d7ee01aa8040dbddf8cea10814742..ed1aab5385ea41dd3092e7fd6d5259c2936ac813 100644
+--- a/chrome/browser/on_device_translation/translation_manager_impl.cc
++++ b/chrome/browser/on_device_translation/translation_manager_impl.cc
+@@ -16,6 +16,7 @@
+ #include "base/metrics/histogram_functions.h"
+ #include "base/numerics/safe_conversions.h"
+ #include "base/trace_event/trace_event.h"
++#include "brave/browser/translate/page_translation_state.h"
+ #include "build/build_config.h"
+ #include "chrome/browser/on_device_translation/service_controller_manager_factory.h"
+ #include "components/component_updater/component_updater_service.h"
+@@ -622,7 +623,9 @@ void TranslationManagerImpl::TranslationAvailable(
+ 
+   bool mask_readily_result =
+       !HasInitializedTranslator(source_language, target_language) &&
+-      !are_source_and_target_accept_or_english;
++      !are_source_and_target_accept_or_english &&
++      !brave_translate::IsPageTranslationPending(
++          process_host_, origin_, source_language, target_language);
+ 
+   GetServiceManager().CanTranslate(
+       origin_, std::move(source_language), std::move(target_language),
