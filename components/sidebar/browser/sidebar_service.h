@@ -37,11 +37,14 @@ struct SidebarItemUpdate {
 // This manages per-context persisted sidebar items list.
 class SidebarService : public KeyedService {
  public:
+  // Persisted as an int in the kSidebarShowOption pref. A new option can be
+  // added with the next unused value, but never renumber or reuse an existing
+  // one - a profile may still have the old value stored. 2 is retired (a
+  // deprecated show-on-click option).
   enum class ShowSidebarOption {
     kShowAlways = 0,
-    kShowOnMouseOver,
-    kShowOnClick,  // Don't use. Deprecated.
-    kShowNever,
+    kShowOnMouseOver = 1,
+    kShowNever = 3,
   };
 
   class Observer : public base::CheckedObserver {
@@ -109,21 +112,54 @@ class SidebarService : public KeyedService {
                            ItemAddedBubbleAnchorViewTest);
   FRIEND_TEST_ALL_PREFIXES(SidebarBrowserTestV1AndV2, ItemAddedScrollTest);
 
-  static bool IsDisabledItemForGuest(SidebarItem::BuiltInItemType type);
-
+  // Builds items_ once, at construction.
   void LoadSidebarItems();
+
+  // The three steps of LoadSidebarItems(), which must run in this order.
+  //
+  // They share `pending_defaults`, seeded with every built-in item this
+  // version offers (see GetDefaultSidebarItems()). Each step removes the ones
+  // it has accounted for, so what survives to the last step is exactly the set
+  // this profile has neither been shown nor chosen to hide - that is, items
+  // added by a Brave upgrade - and those get added for the first time.
+
+  // Appends what the kSidebarItems pref holds: custom items in full, and
+  // built-in items by type only, since the pref stores them purely to preserve
+  // the user's ordering. A built-in item is taken from `pending_defaults`
+  // rather than from the pref, so it always picks up its current title, url
+  // and panel type. Entries that are malformed, or whose built-in type this
+  // version no longer offers, are dropped - prefs outlive the enum.
+  void LoadStoredItems(std::vector<SidebarItem>& pending_defaults);
+
+  // Drops the built-in items listed in the kSidebarHiddenBuiltInItems pref, so
+  // a default the user removed isn't handed back to them on the next launch.
+  // Only items still in `pending_defaults` can be hidden; anything the pref
+  // names that LoadStoredItems() already placed means the two prefs disagree.
+  void RemoveUserHiddenDefaults(std::vector<SidebarItem>& pending_defaults);
+
+  // Inserts whatever is left, each at its index in `default_builtin_items_` so
+  // a newly shipped item lands where it was meant to sit rather than at the
+  // end. A profile that reordered or removed items may not have that index
+  // free, in which case the item goes as close to it as items_ allows.
+  void InsertUnseenDefaults(std::vector<SidebarItem>& pending_defaults);
+
   void UpdateSidebarItemsToPrefStore();
   std::vector<SidebarItem> GetDefaultSidebarItems() const;
-  SidebarItem GetBuiltInItemForType(SidebarItem::BuiltInItemType type) const;
+
+  // Whether `type` may be offered right now, per policy, feature flag and
+  // opt-in state.
+  bool IsBuiltInItemAvailable(SidebarItem::BuiltInItemType type) const;
+  // The presentation properties of `type`. Only valid for an available type.
+  SidebarItem MakeBuiltInItem(SidebarItem::BuiltInItemType type) const;
+  // std::nullopt when `type` isn't available.
+  std::optional<SidebarItem> GetBuiltInItemForType(
+      SidebarItem::BuiltInItemType type) const;
+
   std::vector<SidebarItem::BuiltInItemType> GetCurrentlyPresentBuiltInTypes()
       const;
-  void OnBuiltInItemPolicyChanged(const std::string& pref_name);
-  void OnPreferenceChanged(const std::string& pref_name);
-  void MigrateSidebarShowOptions();
-  void MigratePrefSidebarBuiltInItemsToHidden();
+  void OnBuiltInItemAvailabilityChanged();
+  void OnShowSidebarOptionChanged();
 
-  SidebarItem::BuiltInItemType GetPrevBuiltInItemFor(
-      const SidebarItem::BuiltInItemType& item) const;
   size_t GetBuiltInItemIndexToInsert(const std::vector<SidebarItem>& items,
                                      const SidebarItem& item) const;
 
