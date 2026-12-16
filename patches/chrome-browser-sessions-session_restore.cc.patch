@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/sessions/session_restore.cc b/chrome/browser/sessions/session_restore.cc
-index 110c6d720222226d061517cf3d4eb0068c645dce..30ca2444dc12927298a03ae6e32ba02e206112d6 100644
+index 6f516e4622053dc548904859dd09f99fc7330bc3..d3b75d994daf02c61e99f32019a31999209fc15f 100644
 --- a/chrome/browser/sessions/session_restore.cc
 +++ b/chrome/browser/sessions/session_restore.cc
-@@ -1475,7 +1475,7 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
+@@ -1517,7 +1517,7 @@ class SessionRestoreImpl : public BrowserCollectionObserver {
                         : ui::mojom::WindowOpenDisposition::kNewBackgroundTab;
        params.tabstrip_add_types = add_types;
        is_first_tab = false;

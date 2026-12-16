@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/startup/startup_browser_creator_impl.cc b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
-index 6baa759f6c464957bdf4f7ead510b90e0ea826cb..e2e1bccb7a8e15888c03239c4c5739b600ce61e2 100644
+index 4d611bbdd2697c452f2c9d26bda820e183c05699..514fd5e4f74708976f8baa310536b64411d0c58d 100644
 --- a/chrome/browser/ui/startup/startup_browser_creator_impl.cc
 +++ b/chrome/browser/ui/startup/startup_browser_creator_impl.cc
-@@ -444,7 +444,7 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
+@@ -443,7 +443,7 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
        params.disposition = ui::mojom::WindowOpenDisposition::kCurrentTab;
        params.tabstrip_add_types = ADD_NONE;
        first_tab = false;
@@ -11,7 +11,7 @@ index 6baa759f6c464957bdf4f7ead510b90e0ea826cb..e2e1bccb7a8e15888c03239c4c5739b6
        continue;
      }
  
-@@ -479,7 +479,7 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
+@@ -478,7 +478,7 @@ BrowserWindowInterface* StartupBrowserCreatorImpl::OpenTabsInBrowser(
      }
  #endif  // BUILDFLAG(ENABLE_RLZ)
  
@@ -20,7 +20,7 @@ index 6baa759f6c464957bdf4f7ead510b90e0ea826cb..e2e1bccb7a8e15888c03239c4c5739b6
      first_tab = false;
    }
    if (!browser->GetTabStripModel()->GetActiveWebContents() &&
-@@ -558,7 +558,7 @@ void StartupBrowserCreatorImpl::DetermineURLsAndLaunch(
+@@ -557,7 +557,7 @@ void StartupBrowserCreatorImpl::DetermineURLsAndLaunch(
        whats_new::ShouldShowForState(local_state, promotions_enabled);
  
    auto result = DetermineStartupTabs(
@@ -29,7 +29,7 @@ index 6baa759f6c464957bdf4f7ead510b90e0ea826cb..e2e1bccb7a8e15888c03239c4c5739b6
        is_post_crash_launch, promotions_enabled, whats_new_enabled);
    StartupTabs tabs = std::move(result.tabs);
  
-@@ -893,6 +893,7 @@ StartupBrowserCreatorImpl::DetermineSynchronousRestoreOptions(
+@@ -892,6 +892,7 @@ StartupBrowserCreatorImpl::DetermineSynchronousRestoreOptions(
  void StartupBrowserCreatorImpl::MaybeShowNonMilestoneUpdateToast(
      BrowserWindowInterface* browser,
      std::string_view current_version_string) {

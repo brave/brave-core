@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/browser_commands.cc b/chrome/browser/ui/browser_commands.cc
-index 44639845cae74e400e5d0ce6bb4c673e7a526878..1f5d62f7b12e0eeb64a7bd25bcc2fd6b60d64740 100644
+index 9e0dbcd7d31e66b839edfae505feccdaaaf29630..5587c10b73af6d75b074da1a4ce69a30509b8276 100644
 --- a/chrome/browser/ui/browser_commands.cc
 +++ b/chrome/browser/ui/browser_commands.cc
 @@ -409,7 +409,7 @@ content::WebContents* DuplicateTabAt(BrowserWindowInterface* browser,
@@ -11,7 +11,7 @@ index 44639845cae74e400e5d0ce6bb4c673e7a526878..1f5d62f7b12e0eeb64a7bd25bcc2fd6b
                                           add_types, old_group);
    } else {
      CreateAndShowNewWindowWithContents(std::move(contents_dupe), browser);
-@@ -541,7 +541,12 @@ void MoveTabsToWindowImpl(
+@@ -529,7 +529,12 @@ void MoveTabsToWindowImpl(
      } else if (auto collection =
                     std::get_if<std::unique_ptr<DetachedTabCollection>>(
                         &tab_or_collection)) {
@@ -25,7 +25,7 @@ index 44639845cae74e400e5d0ce6bb4c673e7a526878..1f5d62f7b12e0eeb64a7bd25bcc2fd6b
                collection->get()->collection_)) {
          // Groups cannot nest, and flattening a whole group here would bypass
          // saved-group deletion confirmation. Append this and later tabs to keep
-@@ -781,6 +786,11 @@ void ReloadInternal(BrowserWindowInterface* browser,
+@@ -769,6 +774,11 @@ void ReloadInternal(BrowserWindowInterface* browser,
    bool multiple_ui_tabs_selected =
        active_tab && tab_strip_model->selection_model().size() >
                          (active_tab->IsSplit() ? 2 : 1);
@@ -37,7 +37,7 @@ index 44639845cae74e400e5d0ce6bb4c673e7a526878..1f5d62f7b12e0eeb64a7bd25bcc2fd6b
  
    if (multiple_ui_tabs_selected) {
      // Reloading a tab may change the selection (see crbug.com/339061099), so
-@@ -1219,6 +1229,7 @@ void Reload(BrowserWindowInterface* browser,
+@@ -1208,6 +1218,7 @@ void Reload(BrowserWindowInterface* browser,
  
  void ReloadBypassingCache(BrowserWindowInterface* browser,
                            ui::mojom::WindowOpenDisposition disposition) {
@@ -45,7 +45,7 @@ index 44639845cae74e400e5d0ce6bb4c673e7a526878..1f5d62f7b12e0eeb64a7bd25bcc2fd6b
    base::RecordAction(UserMetricsAction("ReloadBypassingCache"));
    ReloadInternal(browser, disposition, true);
  }
-@@ -1530,7 +1541,9 @@ void CloseTab(BrowserWindowInterface* browser) {
+@@ -1519,7 +1530,9 @@ void CloseTab(BrowserWindowInterface* browser) {
        active_tab->IsSplit() &&
        browser->GetTabStripModel()->selection_model().size() == 2;
  
@@ -53,18 +53,18 @@ index 44639845cae74e400e5d0ce6bb4c673e7a526878..1f5d62f7b12e0eeb64a7bd25bcc2fd6b
 +  if (only_active_split_tab_selected ||
 +      static_cast<BraveTabStripModel*>(browser->GetTabStripModel())
 +          ->IsOnlyActiveTabAndTreeDescendantsSelected()) {
-     RecordTabCloseCount(1);
      active_tab->GetContents()->Close();
      return;
-@@ -1550,6 +1563,7 @@ void CloseTab(BrowserWindowInterface* browser) {
+   }
+@@ -1538,6 +1551,7 @@ void CloseTab(BrowserWindowInterface* browser) {
  #endif
  
    ToastController* toast_controller = ToastController::From(browser);
 +  toast_controller = nullptr;
    if (!toast_controller) {
-     CloseSelectedTabAndRecordTabCountMetric(browser);
+     browser->GetTabStripModel()->CloseSelectedTabs();
      return;
-@@ -1863,6 +1877,7 @@ void GroupTab(BrowserWindowInterface* browser) {
+@@ -1851,6 +1865,7 @@ void GroupTab(BrowserWindowInterface* browser) {
  void NewSplitTab(BrowserWindowInterface* browser,
                   split_tabs::SplitTabLayout layout,
                   split_tabs::SplitTabCreatedSource source) {
@@ -72,7 +72,7 @@ index 44639845cae74e400e5d0ce6bb4c673e7a526878..1f5d62f7b12e0eeb64a7bd25bcc2fd6b
    TabStripModel* const tab_strip_model = browser->GetTabStripModel();
    const int active_index = tab_strip_model->active_index();
    // In Incognito or Enterprise Isolated modes, we can't show the regular Split
-@@ -1870,8 +1885,14 @@ void NewSplitTab(BrowserWindowInterface* browser,
+@@ -1858,8 +1873,14 @@ void NewSplitTab(BrowserWindowInterface* browser,
    const GURL new_tab_url =
        !browser->GetProfile()->IsPrimaryOTRProfileWithRegularParent() &&
                tab_strip_model->count() > 1

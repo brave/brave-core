@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/chrome_content_browser_client.cc b/chrome/browser/chrome_content_browser_client.cc
-index 866936130dc4fa17637294fd9e30b1fbc119b5f0..58628b39f9d11faa1573b14912b6268b4b94b876 100644
+index 5e809ce7a24360bac3600436802be6bf270e179d..15a4d29a9e3b01db82f63a6e5a5eb3f9b02f58b4 100644
 --- a/chrome/browser/chrome_content_browser_client.cc
 +++ b/chrome/browser/chrome_content_browser_client.cc
-@@ -1123,24 +1123,7 @@ blink::mojom::AutoplayPolicy DetermineWebContentsAutoplayPolicy(
+@@ -1124,24 +1124,7 @@ blink::mojom::AutoplayPolicy DetermineWebContentsAutoplayPolicy(
      return blink::mojom::AutoplayPolicy::kNoUserGestureRequired;
    }
  
@@ -28,7 +28,7 @@ index 866936130dc4fa17637294fd9e30b1fbc119b5f0..58628b39f9d11faa1573b14912b6268b
  
  #if BUILDFLAG(IS_ANDROID)
    // TWAs don't require a user gesture for unmuted autoplay.
-@@ -7019,6 +7002,9 @@ void ChromeContentBrowserClient::AddChromeSchemeFactories(
+@@ -7043,6 +7026,9 @@ void ChromeContentBrowserClient::AddChromeSchemeFactories(
      ChromeContentBrowserClient::NonNetworkURLLoaderFactoryMap* factories) {
    Profile* profile =
        Profile::FromBrowserContext(web_contents->GetBrowserContext());
@@ -38,7 +38,7 @@ index 866936130dc4fa17637294fd9e30b1fbc119b5f0..58628b39f9d11faa1573b14912b6268b
  #if BUILDFLAG(ENABLE_WEBUI_NTP)
    InstantService* instant_service =
        InstantServiceFactory::GetForProfile(profile);
-@@ -9559,6 +9545,7 @@ base::FilePath ChromeContentBrowserClient::GetChildProcessPath(
+@@ -9577,6 +9563,7 @@ base::FilePath ChromeContentBrowserClient::GetChildProcessPath(
  
  bool ChromeContentBrowserClient::ShouldUseFirstPartyStorageKey(
      const url::Origin& origin) {

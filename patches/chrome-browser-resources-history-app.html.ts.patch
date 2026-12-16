@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/history/app.html.ts b/chrome/browser/resources/history/app.html.ts
-index cf1ce9c4501bdcbf7579becec3f2bfc5fa86aab2..18ca17bc62ebaa27a72a331add6803c64f2a36cd 100644
+index 0c383e65c77bc54aaa05a8dec3b0e651955e6dea..617c4819983df0e59772be0d9cb4722e1be6f3e0 100644
 --- a/chrome/browser/resources/history/app.html.ts
 +++ b/chrome/browser/resources/history/app.html.ts
 @@ -2,6 +2,7 @@
@@ -7,6 +7,6 @@ index cf1ce9c4501bdcbf7579becec3f2bfc5fa86aab2..18ca17bc62ebaa27a72a331add6803c6
  // found in the LICENSE file.
  
 +import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
- import {html} from '//resources/lit/v3_0/lit.rollup.js';
+ import {html} from '//resources/cr_elements/i18n_html.js';
  
  import type {HistoryAppElement} from './app.js';

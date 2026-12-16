@@ -1,12 +1,12 @@
 diff --git a/chrome/browser/ui/webui/settings/BUILD.gn b/chrome/browser/ui/webui/settings/BUILD.gn
-index a1a4e7b21c2c9797dc65a71520f704edae824c5a..ad26cb32d8aa18fea12f904bb5d779284c0c65ca 100644
+index 1e698762c50f5ef7e869d7b95771cf2242169149..852792a406509249896f66c5ddd17fd8e0a1fd60 100644
 --- a/chrome/browser/ui/webui/settings/BUILD.gn
 +++ b/chrome/browser/ui/webui/settings/BUILD.gn
-@@ -207,6 +207,7 @@ source_set("impl") {
+@@ -208,6 +208,7 @@ source_set("impl") {
  
    deps = [
      ":settings",
 +    "//brave/browser/profile_resetter",
+     "//chrome/app:branded_strings",
      "//chrome/app:command_ids",
      "//chrome/app:generated_resources",
-     "//chrome/app/vector_icons",

@@ -1,5 +1,5 @@
 diff --git a/BUILD.gn b/BUILD.gn
-index c0959939f7283e7c7d21cf3c85fbb44ef290219e..712498d6692fa8d901f4b8f22eaaa3faf65cef5a 100644
+index 889b1efb7a1b9961ffe8d25f53e4c4e3297487b9..e634320813db1ed3df0ec5b756a8011fb0d6d747 100644
 --- a/BUILD.gn
 +++ b/BUILD.gn
 @@ -4,6 +4,8 @@
@@ -11,7 +11,7 @@ index c0959939f7283e7c7d21cf3c85fbb44ef290219e..712498d6692fa8d901f4b8f22eaaa3fa
  import("//build/config/android/config.gni")
  import("//build/config/arm.gni")
  import("//build/config/c++/c++.gni")
-@@ -1013,6 +1015,9 @@ config("internal_config_base") {
+@@ -1027,6 +1029,9 @@ config("internal_config_base") {
      "$target_gen_dir",
      "$target_gen_dir/include",
    ]
@@ -21,15 +21,15 @@ index c0959939f7283e7c7d21cf3c85fbb44ef290219e..712498d6692fa8d901f4b8f22eaaa3fa
  }
  
  config("internal_config") {
-@@ -2589,6 +2594,7 @@ if (v8_use_metagen) {
-     # define must re-run metagen even though the action command is
-     # unchanged.
-     deps = [ ":v8_dump_build_config" ]
-+    deps += brave_v8_headers_public_deps
+@@ -2638,6 +2643,7 @@ if (v8_use_metagen) {
+       # define must re-run metagen even though the action command is
+       # unchanged.
+       deps = [ ":v8_dump_build_config" ]
++      deps += brave_v8_headers_public_deps
  
-     if (v8_generate_external_defines_header) {
-       # v8config.h includes the generated v8-gn.h in this configuration.
-@@ -4114,6 +4120,7 @@ v8_header_set("v8_headers") {
+       if (v8_generate_external_defines_header) {
+         # v8config.h includes the generated v8-gn.h in this configuration.
+@@ -4164,6 +4170,7 @@ v8_header_set("v8_headers") {
      "include/v8-weak-callback-info.h",
      "include/v8.h",
    ]
@@ -37,7 +37,7 @@ index c0959939f7283e7c7d21cf3c85fbb44ef290219e..712498d6692fa8d901f4b8f22eaaa3fa
  
    sources += [
      # The following headers cannot be platform-specific. The include validation
-@@ -4124,6 +4131,7 @@ v8_header_set("v8_headers") {
+@@ -4174,6 +4181,7 @@ v8_header_set("v8_headers") {
    ]
  
    public_deps = [ ":v8_config_headers" ]
@@ -45,7 +45,7 @@ index c0959939f7283e7c7d21cf3c85fbb44ef290219e..712498d6692fa8d901f4b8f22eaaa3fa
  
    deps = [
      ":cppgc_headers",
-@@ -9037,6 +9045,9 @@ if (is_component_build) {
+@@ -9091,6 +9099,9 @@ if (is_component_build) {
        ":v8_libplatform",
        "src/inspector:inspector_headers",
      ]
@@ -55,7 +55,7 @@ index c0959939f7283e7c7d21cf3c85fbb44ef290219e..712498d6692fa8d901f4b8f22eaaa3fa
  
      configs = [ ":internal_config" ]
      v8_add_configs += [ "//build/config/compiler:thinlto_optimize_max" ]
-@@ -9118,6 +9129,9 @@ if (is_component_build) {
+@@ -9172,6 +9183,9 @@ if (is_component_build) {
        ":v8_libplatform",
        "src/inspector:inspector_headers",
      ]

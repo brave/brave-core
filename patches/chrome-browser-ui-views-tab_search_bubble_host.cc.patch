@@ -1,11 +1,11 @@
 diff --git a/chrome/browser/ui/views/tab_search_bubble_host.cc b/chrome/browser/ui/views/tab_search_bubble_host.cc
-index 885a751fefbc6474c055b1772c4a0dd7a4e06d2f..55ed0b4b3717b9d90107de8d78df9393742aa098 100644
+index 987058f2c7ead09cc0bffe634fb245bfee521e0d..5b80573ebad1d22d74c614d784d264a860d4c2e9 100644
 --- a/chrome/browser/ui/views/tab_search_bubble_host.cc
 +++ b/chrome/browser/ui/views/tab_search_bubble_host.cc
-@@ -208,7 +208,7 @@ bool TabSearchBubbleHost::ShowTabSearchBubble(
+@@ -241,7 +241,7 @@ bool TabSearchBubbleHost::ShowTabSearchBubble(
        tabs::GetTabSearchPosition(browser_window_interface_);
    webui_bubble_manager_->ShowBubble(
-       button_,
+       *anchor,
 -      (position == tabs::TabSearchPosition::kLeadingHorizontalTabstrip ||
 +      (use_brave_vertical_tab_ ||
         position == tabs::TabSearchPosition::kVerticalTabstrip)

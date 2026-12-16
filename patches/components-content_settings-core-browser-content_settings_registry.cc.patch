@@ -1,5 +1,5 @@
 diff --git a/components/content_settings/core/browser/content_settings_registry.cc b/components/content_settings/core/browser/content_settings_registry.cc
-index e3110b7d64c70ce7bad49c5cd2f3aa2c79460461..d46c5c7cd720b9ba9948197fc6264eaf36d22752 100644
+index 656b940686ebbde009c6e9a3915b799d5ce330ad..be37cd8a0bd987012e7bdb0d3c0f137981f7d1f7 100644
 --- a/components/content_settings/core/browser/content_settings_registry.cc
 +++ b/components/content_settings/core/browser/content_settings_registry.cc
 @@ -123,6 +123,7 @@ void ContentSettingsRegistry::Init() {
@@ -10,10 +10,10 @@ index e3110b7d64c70ce7bad49c5cd2f3aa2c79460461..d46c5c7cd720b9ba9948197fc6264eaf
  #if BUILDFLAG(USE_BLINK)
                 | WebsiteSettingsRegistry::PLATFORM_IOS
  #endif
-@@ -844,6 +845,7 @@ void ContentSettingsRegistry::Init() {
+@@ -856,6 +857,7 @@ void ContentSettingsRegistry::Init() {
             WebsiteSettingsRegistry::DESKTOP,
             ContentSettingsInfo::INHERIT_IF_LESS_PERMISSIVE,
-            PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_ORIGINS_ONLY);
+            PermissionSettingsInfo::EXCEPTIONS_ON_SECURE_AND_INSECURE_ORIGINS);
 +  BraveInit();
  }
  

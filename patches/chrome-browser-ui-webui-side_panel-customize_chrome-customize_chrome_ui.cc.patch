@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.cc b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.cc
-index 850c1ef855a6375efe926bf536d24c211cca3530..7aeb2eea16072aa6d6e6c47899256abf6c355af9 100644
+index cd4179bded5568f26c7a35b6c614e4aaa9775493..3efa2d959803e4e3e3752f6abf70db8ed27c065a 100644
 --- a/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.cc
 +++ b/chrome/browser/ui/webui/side_panel/customize_chrome/customize_chrome_ui.cc
 @@ -91,6 +91,7 @@ CustomizeChromeUI::CustomizeChromeUI(content::WebUI* web_ui)
@@ -19,7 +19,7 @@ index 850c1ef855a6375efe926bf536d24c211cca3530..7aeb2eea16072aa6d6e6c47899256abf
        {"cardsHeader", IDS_NTP_CUSTOMIZE_MENU_MODULES_LABEL},
        {"categoriesHeader", IDS_NTP_CUSTOMIZE_THEMES_HEADER},
        {"footerHeader", IDS_NTP_CUSTOMIZE_FOOTER_HEADER},
-@@ -290,7 +291,7 @@ CustomizeChromeUI::CustomizeChromeUI(content::WebUI* web_ui)
+@@ -325,7 +326,7 @@ CustomizeChromeUI::CustomizeChromeUI(content::WebUI* web_ui)
    source->AddBoolean("widgetPlatformEnabled",
                       ntp::IsWidgetPlatformEnabled(profile_->GetPrefs()));
  
@@ -28,7 +28,7 @@ index 850c1ef855a6375efe926bf536d24c211cca3530..7aeb2eea16072aa6d6e6c47899256abf
    bool show_device_theme_toggle = true;
  #elif BUILDFLAG(IS_ANDROID)
    std::optional<SkColor> os_user_color =
-@@ -360,6 +361,8 @@ CustomizeChromeUI::CustomizeChromeUI(content::WebUI* web_ui)
+@@ -398,6 +399,8 @@ CustomizeChromeUI::CustomizeChromeUI(content::WebUI* web_ui)
                  CustomizeChromeUI::kChromeThemeCollectionElementId,
                  CustomizeChromeUI::kChromeThemeElementId,
                  CustomizeChromeUI::kChromeThemeBackElementId});
@@ -37,9 +37,9 @@ index 850c1ef855a6375efe926bf536d24c211cca3530..7aeb2eea16072aa6d6e6c47899256abf
  }
  
  CustomizeChromeUI::~CustomizeChromeUI() = default;
-@@ -500,6 +503,9 @@ void CustomizeChromeUI::CreatePageHandler(
-         is_theme_editable_.value());
-     is_theme_editable_.reset();
+@@ -538,6 +541,9 @@ void CustomizeChromeUI::CreatePageHandler(
+     customize_chrome_page_handler_->ScrollToSection(*section_);
+     section_.reset();
    }
 +  CHECK(customize_chrome_page_handler_);
 +  customize_chrome_page_handler_->set_customize_chrome_ui(

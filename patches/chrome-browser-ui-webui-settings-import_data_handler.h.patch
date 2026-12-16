@@ -1,13 +1,20 @@
 diff --git a/chrome/browser/ui/webui/settings/import_data_handler.h b/chrome/browser/ui/webui/settings/import_data_handler.h
-index 89cd5efda8587ca522e7d1b96c7b219654d20865..fc536970a5282ff04897c22b0dfe1fa33c6bd057 100644
+index cbd2720b78e6ccd7efd341dac1efab5a344f71b0..5e18c3b551cf83a080ecdd05b291f13670ce6c22 100644
 --- a/chrome/browser/ui/webui/settings/import_data_handler.h
 +++ b/chrome/browser/ui/webui/settings/import_data_handler.h
-@@ -38,7 +38,8 @@ class ImportDataHandler : public SettingsPageUIHandler,
-   void OnJavascriptDisallowed() override;
+@@ -65,6 +65,7 @@ class ImportDataHandler : public SettingsPageUIHandler,
+ #endif  // BUILDFLAG(IS_MAC)
  
   private:
--  void StartImport(const user_data_importer::SourceProfile& source_profile,
 +  friend class BraveImportDataHandler;
+   // What the file being selected in `select_file_dialog_` is used for.
+   enum class FileDialogPurpose {
+     // Importing bookmarks from an HTML file.
+@@ -75,7 +76,7 @@ class ImportDataHandler : public SettingsPageUIHandler,
+     kSafariFolder,
+   };
+ 
+-  void StartImport(const user_data_importer::SourceProfile& source_profile,
 +  virtual void StartImport(const user_data_importer::SourceProfile& source_profile,
                     uint16_t imported_items);
  
