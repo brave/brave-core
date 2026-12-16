@@ -1,0 +1,21 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Migrate the adaptive toolbar values that match upstream's defaults.
+
+      Brave's toolbar shortcut is off, and set to New tab (Share on tablets),
+      which `BraveAdaptiveToolbarPrefs` returns while the prefs hold no user
+      value. Upstream registers `true` and `kAuto` as the defaults and skips
+      migrating a SharedPreferences value equal to them, which for Brave means
+      dropping the value of a user who turned the shortcut on.
+    count: 2
+    regex:
+      re_pattern: |-
+        (\{"Chrome\.AdaptiveToolbarCustomization\.\w+",[^}]+)\}
+      replace: |-
+        \1,
+               /*copy_default_value=*/true}
