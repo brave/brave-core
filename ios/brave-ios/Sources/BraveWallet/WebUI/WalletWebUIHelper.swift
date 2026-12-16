@@ -15,6 +15,7 @@ public class WalletWebUIHelper: NSObject, TabObserver, WalletPageHandler {
   private var openWalletHomeHandler: (() -> Void)?
   private var scanAddressQRCodeHandler: ((@escaping (String) -> Void) -> Void)?
   private var openTabHandler: ((URL) -> Void)?
+  private var openBlockExplorerHandler: ((URL) -> Void)?
 
   public init?(
     tab: some TabState,
@@ -24,7 +25,8 @@ public class WalletWebUIHelper: NSObject, TabObserver, WalletPageHandler {
     showOnboardingHandler: ((Bool) -> Void)?,
     openWalletHomeHandler: (() -> Void)?,
     scanAddressQRCodeHandler: ((@escaping (String) -> Void) -> Void)?,
-    openTabHandler: ((URL) -> Void)?
+    openTabHandler: ((URL) -> Void)?,
+    openBlockExplorerHandler: ((URL) -> Void)?
   ) {
     if !tab.isChromiumTab {
       return nil
@@ -37,6 +39,7 @@ public class WalletWebUIHelper: NSObject, TabObserver, WalletPageHandler {
     self.openWalletHomeHandler = openWalletHomeHandler
     self.scanAddressQRCodeHandler = scanAddressQRCodeHandler
     self.openTabHandler = openTabHandler
+    self.openBlockExplorerHandler = openBlockExplorerHandler
     super.init()
     tab.addObserver(self)
   }
@@ -82,6 +85,10 @@ public class WalletWebUIHelper: NSObject, TabObserver, WalletPageHandler {
 
   public func openTab(_ url: URL) {
     openTabHandler?(url)
+  }
+
+  public func openBlockExplorerURL(_ url: URL) {
+    openBlockExplorerHandler?(url)
   }
 }
 

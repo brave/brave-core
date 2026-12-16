@@ -339,6 +339,7 @@ public struct InternalURL {
     case blocked
     case httpBlocked = "http-blocked"
     case basicAuth = "basic-auth"
+    case walletRedirect = "wallet-redirect"
 
     func matches(_ string: String) -> Bool {
       return string.range(
@@ -406,6 +407,10 @@ public struct InternalURL {
     return InternalURL.Path.basicAuth.matches(url.path)
   }
 
+  public var isWalletRedirectPage: Bool {
+    return InternalURL.Path.walletRedirect.matches(url.path)
+  }
+
   public var extractedUrlParam: URL? {
     if let nestedUrl = url.getQuery()[InternalURL.Param.url.rawValue]?.removingPercentEncoding {
       return URL(string: nestedUrl)
@@ -431,7 +436,7 @@ public struct InternalURL {
   }
 
   public var displayURL: URL? {
-    if isReaderModePage {
+    if isReaderModePage || isWalletRedirectPage {
       return extractedUrlParam
     }
     return nil

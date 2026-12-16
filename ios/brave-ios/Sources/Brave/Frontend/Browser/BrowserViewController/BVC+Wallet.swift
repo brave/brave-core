@@ -127,6 +127,16 @@ extension BrowserViewController {
 
 extension WalletPanelHostingController: PopoverContentComponent {}
 
+/// A request that opens an http(s) `url` via the wallet redirect page, so the
+/// load is cross-site to the target and SameSite=Strict cookies are withheld.
+/// Nil for any other scheme.
+func walletBlockExplorerRequest(for url: URL) -> URLRequest? {
+  guard let redirectURL = WalletRedirectHandler.redirectURL(for: url) else {
+    return nil
+  }
+  return PrivilegedRequest(url: redirectURL) as URLRequest
+}
+
 extension BrowserViewController: BraveWalletDelegate {
   public func requestAppReview() {
     // wait for any dismissals, ex after adding an account/sending crypto/swapping crypto
@@ -146,21 +156,34 @@ extension BrowserViewController: BraveWalletDelegate {
       // dismiss to show the new tab
       self.dismiss(animated: true)
     }
+    // Wallet-originated web links are cross-site to their target.
+    let request =
+      walletBlockExplorerRequest(for: destinationURL) ?? URLRequest(url: destinationURL)
     if let url = tabManager.selectedTab?.lastCommittedURL {
       if InternalURL.isValid(url: url) {
-        select(url: destinationURL, isUserDefinedURLNavigation: false)
+        finishEditingAndSubmit(destinationURL, request: request)
+        updateURLBarWalletButton()
       } else {
         tabManager.addTabAndSelect(
-          URLRequest(url: destinationURL),
+          request,
           isPrivate: privateBrowsingManager.isPrivateBrowsing
         )
       }
     } else {
       _ = tabManager.addTabAndSelect(
-        URLRequest(url: destinationURL),
+        request,
         isPrivate: privateBrowsingManager.isPrivateBrowsing
       )
     }
+  }
+
+  /// Opens a block explorer link from the Wallet WebUI in `sourceTab` in a new
+  /// tab next to it, in the same private mode as `sourceTab`.
+  func openBlockExplorer(_ url: URL, from sourceTab: (any TabState)?) {
+    guard let sourceTab, let request = walletBlockExplorerRequest(for: url) else {
+      return
+    }
+    tabManager.addTabAndSelect(request, afterTab: sourceTab, isPrivate: sourceTab.isPrivate)
   }
 
   public func walletPanel(
