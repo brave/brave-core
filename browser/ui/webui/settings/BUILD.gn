@@ -9,6 +9,41 @@ import("//brave/components/brave_wallet/common/buildflags/buildflags.gni")
 import("//brave/components/email_aliases/buildflags/buildflags.gni")
 import("//brave/ui/webui/custom_profile_image/buildflags/buildflags.gni")
 
+if (!is_android) {
+  # brave_settings_localized_strings_provider.cc is compiled into
+  # //brave/browser/ui:ui.
+  source_set("localized_strings_provider") {
+    sources = [ "brave_settings_localized_strings_provider.h" ]
+  }
+
+  # The .cc files are compiled into //brave/browser/ui:ui.
+  source_set("import_data_handler") {
+    sources = [
+      "brave_import_bulk_data_handler.h",
+      "brave_import_data_handler.h",
+    ]
+
+    public_deps = [
+      ":importer_observer",
+      "//base",
+      "//chrome/browser/ui/webui/settings",
+      "//content/public/browser",
+    ]
+  }
+
+  source_set("importer_observer") {
+    sources = [
+      "brave_importer_observer.cc",
+      "brave_importer_observer.h",
+    ]
+
+    public_deps = [
+      "//base",
+      "//chrome/browser/importer",
+    ]
+  }
+}
+
 source_set("unit_tests") {
   if (!is_android) {
     testonly = true
@@ -22,6 +57,7 @@ source_set("unit_tests") {
     ]
 
     deps = [
+      ":importer_observer",
       "//base/test:test_support",
       "//brave/browser/ui",
       "//brave/components/brave_shields/core/common",
