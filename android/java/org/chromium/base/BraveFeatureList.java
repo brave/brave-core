@@ -31,7 +31,6 @@ public abstract class BraveFeatureList {
     public static final String AI_CHAT_HISTORY = "AIChatHistory";
     public static final String BRAVE_SHOW_STRICT_FINGERPRINTING_MODE =
             "BraveShowStrictFingerprintingMode";
-    public static final String BRAVE_DAY_ZERO_EXPERIMENT = "BraveDayZeroExperiment";
     public static final String BRAVE_FRESH_NTP_AFTER_IDLE_EXPERIMENT =
             "BraveFreshNtpAfterIdleExperiment";
     public static final String BRAVE_FALLBACK_DOH_PROVIDER = "BraveFallbackDoHProvider";
@@ -52,4 +51,8 @@ public abstract class BraveFeatureList {
             "BraveAndroidMergeInstallPwaAndCreateShortcut";
     public static final String BRAVE_ANDROID_EXTENSIONS = "BraveAndroidExtensions";
     public static final String BRAVE_RECAP = "BraveRecap";
+    public static final String QUICK_SEARCH_LITE = "QuickSearchLite";
+    public static final String QUICK_SEARCH_CONTROL_PARAM = "QuickSearchControlParam";
+    public static final String ONBOARDING_CUSTOMIZE_STEP_LEFT = "OnboardingCustomizeStepLeft";
+    public static final String ONBOARDING_CUSTOMIZE_STEP_RIGHT = "OnboardingCustomizeStepRight";
 }

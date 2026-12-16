@@ -4,9 +4,6 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 package org.chromium.chrome.browser.firstrun;
 
-import static org.chromium.chrome.browser.day_zero.DayZeroHelper.DAY_ZERO_VARIANT_Y;
-import static org.chromium.chrome.browser.day_zero.DayZeroHelper.DAY_ZERO_VARIANT_Z;
-
 import android.text.SpannableString;
 import android.text.method.LinkMovementMethod;
 import android.view.LayoutInflater;
@@ -15,6 +12,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
 
+import androidx.annotation.IntDef;
 import androidx.annotation.LayoutRes;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -24,6 +22,8 @@ import com.google.android.material.checkbox.MaterialCheckBox;
 import org.chromium.brave.browser.firstrun.R;
 import org.chromium.build.annotations.NullMarked;
 
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,6 +34,19 @@ import java.util.List;
 @NullMarked
 public class OnboardingStepAdapter
         extends RecyclerView.Adapter<OnboardingStepAdapter.OnboardingBaseViewHolder> {
+
+    /** Where the Customize button is shown. NONE hides the Customize step. */
+    @IntDef({
+        CustomizeButtonPosition.NONE,
+        CustomizeButtonPosition.LEFT,
+        CustomizeButtonPosition.RIGHT
+    })
+    @Retention(RetentionPolicy.SOURCE)
+    public @interface CustomizeButtonPosition {
+        int NONE = 0;
+        int LEFT = 1;
+        int RIGHT = 2;
+    }
 
     /**
      * Listener used by onboarding step views to dismiss the onboarding, to open the appearance
@@ -57,7 +70,7 @@ public class OnboardingStepAdapter
     private final List<Integer> mSteps = new ArrayList<>();
 
     private final SpannableString mWdpLearnMore;
-    private final String mDayZeroVariant;
+    private final @CustomizeButtonPosition int mCustomizeButtonPosition;
     private final PageBounceAnimator mPageBounceAnimator;
     private final OnboardingNavigationListener mListener;
 
@@ -68,19 +81,18 @@ public class OnboardingStepAdapter
 
     public OnboardingStepAdapter(
             final SpannableString wdpLearnMore,
-            final String dayZeroVariant,
+            final @CustomizeButtonPosition int customizeButtonPosition,
             final boolean skipMakeBraveBetter,
             final PageBounceAnimator pageBounceAnimator,
             final OnboardingNavigationListener listener) {
         mWdpLearnMore = wdpLearnMore;
-        mDayZeroVariant = dayZeroVariant;
+        mCustomizeButtonPosition = customizeButtonPosition;
         mPageBounceAnimator = pageBounceAnimator;
         mListener = listener;
 
         mSteps.add(R.layout.help_brave_search);
         mSteps.add(R.layout.block_interruptions);
-        if (DAY_ZERO_VARIANT_Y.equals(dayZeroVariant)
-                || DAY_ZERO_VARIANT_Z.equals(dayZeroVariant)) {
+        if (customizeButtonPosition != CustomizeButtonPosition.NONE) {
             mSteps.add(R.layout.customize_brave);
         }
         if (!skipMakeBraveBetter) {
@@ -107,7 +119,7 @@ public class OnboardingStepAdapter
         if (viewType == R.layout.customize_brave) {
             return new CustomizeBraveViewHolder(
                     view,
-                    mDayZeroVariant,
+                    mCustomizeButtonPosition,
                     getNextPosition(viewType),
                     mPageBounceAnimator,
                     mListener);
@@ -280,7 +292,7 @@ public class OnboardingStepAdapter
 
         private CustomizeBraveViewHolder(
                 final View itemView,
-                final String dayZeroVariant,
+                final @CustomizeButtonPosition int customizeButtonPosition,
                 final int nextOnboardingPosition,
                 final PageBounceAnimator pageBounceAnimator,
                 final OnboardingNavigationListener listener) {
@@ -288,14 +300,13 @@ public class OnboardingStepAdapter
             final Button leftButton = itemView.findViewById(R.id.onboarding_left_button);
             final Button rightButton = itemView.findViewById(R.id.onboarding_right_button);
 
-            // Variant Z shows Customize on the left, variant Y shows it on the right.
             final Button customize;
             final Button useDefaults;
-            if (DAY_ZERO_VARIANT_Z.equals(dayZeroVariant)) {
+            if (customizeButtonPosition == CustomizeButtonPosition.LEFT) {
                 customize = leftButton;
                 useDefaults = rightButton;
             } else {
-                assert DAY_ZERO_VARIANT_Y.equals(dayZeroVariant);
+                assert customizeButtonPosition == CustomizeButtonPosition.RIGHT;
                 customize = rightButton;
                 useDefaults = leftButton;
             }

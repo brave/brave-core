@@ -5,9 +5,6 @@
 package org.chromium.chrome.browser.firstrun;
 
 import static org.chromium.build.NullUtil.assumeNonNull;
-import static org.chromium.chrome.browser.day_zero.DayZeroHelper.DAY_ZERO_VARIANT_X;
-import static org.chromium.chrome.browser.day_zero.DayZeroHelper.DAY_ZERO_VARIANT_Y;
-import static org.chromium.chrome.browser.day_zero.DayZeroHelper.DAY_ZERO_VARIANT_Z;
 import static org.chromium.chrome.browser.set_default_browser.BraveSetDefaultBrowserUtils.isBraveSetAsDefaultBrowser;
 import static org.chromium.chrome.browser.set_default_browser.BraveSetDefaultBrowserUtils.setDefaultBrowser;
 
@@ -41,6 +38,7 @@ import com.android.installreferrer.api.ReferrerDetails;
 import org.chromium.base.ActivityState;
 import org.chromium.base.ApplicationStatus;
 import org.chromium.base.ApplicationStatus.ActivityStateListener;
+import org.chromium.base.BraveFeatureList;
 import org.chromium.base.BravePreferenceKeys;
 import org.chromium.base.Log;
 import org.chromium.brave.browser.customize_menu.CustomizeBraveMenu;
@@ -52,9 +50,10 @@ import org.chromium.chrome.browser.BraveConstants;
 import org.chromium.chrome.browser.BraveLocalState;
 import org.chromium.chrome.browser.brave_origin.BraveOriginDeepLinkHandler;
 import org.chromium.chrome.browser.customtabs.CustomTabActivity;
-import org.chromium.chrome.browser.day_zero.DayZeroHelper;
+import org.chromium.chrome.browser.firstrun.OnboardingStepAdapter.CustomizeButtonPosition;
 import org.chromium.chrome.browser.metrics.ChangeMetricsReportingStateCalledFrom;
 import org.chromium.chrome.browser.metrics.UmaSessionStats;
+import org.chromium.chrome.browser.new_user_features.NewUserFeaturesHelper;
 import org.chromium.chrome.browser.onboarding.OnboardingPrefManager;
 import org.chromium.chrome.browser.preferences.BravePref;
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
@@ -320,7 +319,7 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
 
     @Override
     public void finishNativeInitialization() {
-        final String dayZeroVariant = getDayZeroVariant();
+        final @CustomizeButtonPosition int customizeButtonPosition = getCustomizeButtonPosition();
 
         mIsP3aManaged = BraveLocalState.get().isManagedPreference(BravePref.P3A_ENABLED);
         mIsCrashReportingManaged =
@@ -332,7 +331,7 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
         final OnboardingStepAdapter stepAdapter =
                 new OnboardingStepAdapter(
                         mWdpLearnMore,
-                        dayZeroVariant,
+                        customizeButtonPosition,
                         skipMakeBraveBetter,
                         mPageBounceAnimator,
                         this);
@@ -398,20 +397,16 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
         mHasRestoredState = true;
     }
 
-    /**
-     * Returns the active Day Zero experiment variant, or {@link
-     * DayZeroHelper#DAY_ZERO_DEFAULT_VARIANT} when the stored one is unset or unknown to this
-     * build.
-     */
-    private String getDayZeroVariant() {
-        final String variant = DayZeroHelper.getDayZeroVariant();
-        // Filter out day zero variants different from X, Y, and Z.
-        if (DAY_ZERO_VARIANT_X.equals(variant)
-                || DAY_ZERO_VARIANT_Y.equals(variant)
-                || DAY_ZERO_VARIANT_Z.equals(variant)) {
-            return variant;
+    private @CustomizeButtonPosition int getCustomizeButtonPosition() {
+        if (NewUserFeaturesHelper.isFeatureEnabled(
+                BraveFeatureList.ONBOARDING_CUSTOMIZE_STEP_LEFT)) {
+            return CustomizeButtonPosition.LEFT;
         }
-        return DayZeroHelper.DAY_ZERO_DEFAULT_VARIANT;
+        if (NewUserFeaturesHelper.isFeatureEnabled(
+                BraveFeatureList.ONBOARDING_CUSTOMIZE_STEP_RIGHT)) {
+            return CustomizeButtonPosition.RIGHT;
+        }
+        return CustomizeButtonPosition.NONE;
     }
 
     private void playAnimatedVectorDrawable() {

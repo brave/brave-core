@@ -72,10 +72,6 @@
 #include "brave/components/brave_ads/core/public/prefs/pref_registry.h"
 #endif
 
-#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_ANDROID)
-#include "brave/browser/day_zero_browser_ui_expt/day_zero_browser_ui_expt_manager.h"
-#endif
-
 #if BUILDFLAG(ENABLE_LOCAL_AI)
 #include "brave/components/local_ai/core/pref_names.h"
 #endif
@@ -142,6 +138,11 @@ void RegisterLocalStatePrefsForMigration(PrefRegistrySimple* registry) {
 
   // Added 10/2025
   dark_mode::RegisterBraveDarkModeLocalStatePrefs(registry);
+#endif
+
+#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_ANDROID)
+  // Added 12/2026
+  registry->RegisterBooleanPref(kDayZeroExperimentTargetInstall, false);
 #endif
 
   misc_metrics::UptimeMonitorImpl::RegisterPrefsForMigration(registry);
@@ -265,10 +266,6 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
 #endif
 
   skus::RegisterLocalStatePrefs(registry);
-
-#if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_ANDROID)
-  DayZeroBrowserUIExptManager::RegisterLocalStatePrefs(registry);
-#endif
 
   registry->RegisterStringPref(::prefs::kBraveVpnDnsConfig, std::string());
 

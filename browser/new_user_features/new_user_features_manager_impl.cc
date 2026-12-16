@@ -14,6 +14,7 @@
 #include "base/memory/raw_ref.h"
 #include "base/metrics/field_trial_params.h"
 #include "base/no_destructor.h"
+#include "brave/browser/brave_browser_features.h"
 #include "brave/browser/brave_stats/first_run_util.h"
 #include "brave/browser/new_user_features/features.h"
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
@@ -47,6 +48,19 @@ const NewUserFeatureMap& GetNewUserFeatures() {
           {ai_chat::features::kShowAIChatInputOnNewTabPage.name,
            {raw_ref(ai_chat::features::kShowAIChatInputOnNewTabPage),
             &ai_chat::features::kShowAIChatInputOnNewTabPageDayZero}},
+#endif
+#if BUILDFLAG(IS_ANDROID)
+          {::features::kQuickSearchLite.name,
+           {raw_ref(::features::kQuickSearchLite),
+            &::features::kQuickSearchLiteNewUserOnly}},
+          {::features::kQuickSearchControlParam.name,
+           {raw_ref(::features::kQuickSearchControlParam), nullptr}},
+          {::features::kOnboardingCustomizeStepLeft.name,
+           {raw_ref(::features::kOnboardingCustomizeStepLeft),
+            &::features::kOnboardingCustomizeStepLeftNewUserOnly}},
+          {::features::kOnboardingCustomizeStepRight.name,
+           {raw_ref(::features::kOnboardingCustomizeStepRight),
+            &::features::kOnboardingCustomizeStepRightNewUserOnly}},
 #endif
       });
   return *kNewUserFeatures;

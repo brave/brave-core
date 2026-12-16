@@ -89,6 +89,18 @@ BASE_FEATURE(kBraveAndroidMergeInstallPwaAndCreateShortcut,
 
 // Enable browser extensions on Android.
 BASE_FEATURE(kBraveAndroidExtensions, base::FEATURE_DISABLED_BY_DEFAULT);
+
+// Shows a quick search engine selection during first run, and tags quick
+// searches as the test group.
+BASE_FEATURE(kQuickSearchLite, base::FEATURE_DISABLED_BY_DEFAULT);
+
+// Tags quick searches as the control group of the quick search engines study.
+BASE_FEATURE(kQuickSearchControlParam, base::FEATURE_DISABLED_BY_DEFAULT);
+
+// Adds a Customize step to onboarding, with the Customize button on the left
+// or the right.
+BASE_FEATURE(kOnboardingCustomizeStepLeft, base::FEATURE_DISABLED_BY_DEFAULT);
+BASE_FEATURE(kOnboardingCustomizeStepRight, base::FEATURE_DISABLED_BY_DEFAULT);
 #endif  // BUILDFLAG(IS_ANDROID)
 
 // The variant of the "day zero" experiment. i.e. A, B, C, D, etc.
@@ -104,6 +116,13 @@ const base::FeatureParam<std::string> kBraveFreshNtpAfterIdleExperimentVariant{
     &kBraveFreshNtpAfterIdleExperiment,
     /*name=*/"variant",
     /*default_value=*/"B"};
+
+const base::FeatureParam<bool> kQuickSearchLiteNewUserOnly{
+    &kQuickSearchLite, "new_user_only", true};
+const base::FeatureParam<bool> kOnboardingCustomizeStepLeftNewUserOnly{
+    &kOnboardingCustomizeStepLeft, "new_user_only", true};
+const base::FeatureParam<bool> kOnboardingCustomizeStepRightNewUserOnly{
+    &kOnboardingCustomizeStepRight, "new_user_only", true};
 #endif  // BUILDFLAG(IS_ANDROID)
 
 }  // namespace features
