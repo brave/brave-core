@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui/sanitized_image/sanitized_image_source.cc b/chrome/browser/ui/webui/sanitized_image/sanitized_image_source.cc
-index 6165b0adb1df3f6b8aefc6e5eaaf7d3603fb5368..bb279788b3292e6e39950d660db2d57a6c6865e4 100644
+index 6165b0adb1df3f6b8aefc6e5eaaf7d3603fb5368..283af81219e31a32f21e275db532a1fbb51317bb 100644
 --- a/chrome/browser/ui/webui/sanitized_image/sanitized_image_source.cc
 +++ b/chrome/browser/ui/webui/sanitized_image/sanitized_image_source.cc
 @@ -247,6 +247,10 @@ SanitizedImageSource::RequestAttributes::~RequestAttributes() = default;
@@ -13,12 +13,11 @@ index 6165b0adb1df3f6b8aefc6e5eaaf7d3603fb5368..bb279788b3292e6e39950d660db2d57a
    auto request = std::make_unique<network::ResourceRequest>();
    request->url = request_attributes.image_url;
    if (request_attributes.image_url.host() == "drive.google.com") {
-@@ -314,6 +318,8 @@ void SanitizedImageSource::StartImageDownload(
+@@ -314,6 +318,7 @@ void SanitizedImageSource::StartImageDownload(
    // Take the factory before `request_attributes` is moved into the callback.
    scoped_refptr<network::SharedURLLoaderFactory> url_loader_factory =
        request_attributes.url_loader_factory;
-+  SetSanitizedImageLoaderOptions(loader_ptr,
-+      request_attributes.image_url);
++  SetSanitizedImageLoaderOptions(loader_ptr);
    loader_ptr->DownloadToString(
        url_loader_factory.get(),
        base::BindOnce(&SanitizedImageSource::OnImageLoaded,

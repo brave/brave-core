@@ -24,15 +24,12 @@ substitutions:
         }
 
   - description: |
-      Apply local-network and cookie blocking to the image download.
+      Apply local-network blocking to the image download.
 
       The network service checks the resolved endpoint on every redirect hop
-      when kURLLoadOptionBlockLocalRequest is set. Cookies are only blocked on
-      the non-Drive branch: the Drive path intentionally authenticates with
-      cookies (see its traffic annotation).
+      when kURLLoadOptionBlockLocalRequest is set.
     regex:
       pattern: 'loader_ptr->DownloadToString('
       replace: |-
-        SetSanitizedImageLoaderOptions(loader_ptr,
-              request_attributes.image_url);
+        SetSanitizedImageLoaderOptions(loader_ptr);
           loader_ptr->DownloadToString(

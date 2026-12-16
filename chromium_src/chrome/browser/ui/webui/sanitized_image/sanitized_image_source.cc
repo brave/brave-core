@@ -20,13 +20,9 @@ bool ShouldRejectLocalImageRequest(const GURL& image_url) {
           *address_space == network::mojom::IPAddressSpace::kLocal);
 }
 
-void SetSanitizedImageLoaderOptions(network::SimpleURLLoader* loader,
-                                    const GURL& image_url) {
+void SetSanitizedImageLoaderOptions(network::SimpleURLLoader* loader) {
   loader->SetURLLoaderFactoryOptions(
-      network::mojom::kURLLoadOptionBlockLocalRequest |
-      (image_url.host() == "drive.google.com"
-           ? 0u
-           : network::mojom::kURLLoadOptionBlockAllCookies));
+      network::mojom::kURLLoadOptionBlockLocalRequest);
 }
 
 }  // namespace

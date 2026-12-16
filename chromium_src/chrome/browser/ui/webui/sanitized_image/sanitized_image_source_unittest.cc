@@ -4,6 +4,7 @@
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
 #include "base/test/test_future.h"
+#include "services/network/public/mojom/fetch_api.mojom.h"
 
 #include <chrome/browser/ui/webui/sanitized_image/sanitized_image_source_unittest.cc>
 
@@ -54,15 +55,19 @@ TEST_F(BraveSanitizedImageSourceNetworkTest, BraveLoaderOptionsApplied) {
 
   test_url_loader_factory_.WaitForRequest(GURL(kImageUrl));
   bool block_local_requested = false;
+  bool cookies_omitted = false;
   for (const auto& pending_request :
        *test_url_loader_factory_.pending_requests()) {
     if (pending_request.request.url.spec() == kImageUrl) {
       block_local_requested =
           (pending_request.options &
            network::mojom::kURLLoadOptionBlockLocalRequest) != 0;
+      cookies_omitted = pending_request.request.credentials_mode ==
+                        network::mojom::CredentialsMode::kOmit;
     }
   }
   EXPECT_TRUE(block_local_requested);
+  EXPECT_TRUE(cookies_omitted);
 
   test_url_loader_factory_.AddResponse(kImageUrl, "abc");
   ASSERT_TRUE(future.Wait());
