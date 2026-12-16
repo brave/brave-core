@@ -32,12 +32,14 @@
 
 namespace {
 void BraveUpdateContextMenu(ui::SimpleMenuModel* menu_contents, GURL url) {
-  if (!url.SchemeIsHTTPOrHTTPS())
+  if (!url.SchemeIsHTTPOrHTTPS()) {
     return;
+  }
   std::optional<size_t> copy_position = menu_contents->GetIndexOfCommandId(
       std::to_underlying(ui::TouchEditable::MenuCommands::kCopy));
-  if (!copy_position)
+  if (!copy_position) {
     return;
+  }
   menu_contents->InsertItemWithStringIdAt(
       copy_position.value() + 1, IDC_COPY_CLEAN_LINK, IDS_COPY_CLEAN_LINK);
 }
@@ -129,6 +131,16 @@ void BraveOmniboxViewViews::ExecuteTextEditCommand(
 #endif  // BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_MAC)
 
 void BraveOmniboxViewViews::ExecuteCommand(int command_id, int event_flags) {
+  // Context-menu "Copy Clean Link" must use the omnibox selection, not the
+  // tab's visible URL (BraveBrowserCommandController falls back to that).
+  if (command_id == IDC_COPY_CLEAN_LINK) {
+    auto url_to_copy = GetURLToCopy();
+    if (url_to_copy.has_value()) {
+      CopySanitizedURL(url_to_copy.value());
+      return;
+    }
+  }
+
   // Do paste and search here instead of delegating to
   // OmniboxEditModel::PasteAndGo(). In OmniboxEditModel, only normal
   // profile's search provider is used because same AutocompleteClassifier is
