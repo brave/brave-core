@@ -1,16 +1,16 @@
 diff --git a/chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc b/chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc
-index 2131cd7475cb95cd7cb081cca36d6347161b436f..a02e308f07a6475ea1a633cd8f27014af2d8ef46 100644
+index 1d43776f0dfcbb5d6fa4f8fb87bc0118e2c75afd..d6e87101f15dcd462242675b43eb51020345fded 100644
 --- a/chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc
 +++ b/chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc
-@@ -224,6 +224,7 @@ SkPath HorizontalTabStyleViews::GetPath(TabStyle::PathType path_type,
+@@ -254,6 +254,7 @@ SkPath HorizontalTabStyleViews::GetTabPath(const gfx::Rect& bounds,
      extension_corner_radius -= 0.5f * stroke_adjustment;
    }
  
 +  extension_corner_radius = 0;
    float left_extension_corner_radius = extension_corner_radius;
-   if (delegate_->IsLeftSplitTab()) {
+   if (is_left_split_tab) {
      top_right_corner_radius = 0;
-@@ -886,7 +887,10 @@ void HorizontalTabStyleViews::PaintSeparators(
+@@ -906,7 +907,10 @@ void HorizontalTabStyleViews::PaintSeparators(
    const float scale = canvas->UndoDeviceScaleFactor();
  
    TabStyle::SeparatorBounds separator_bounds =
@@ -22,7 +22,7 @@ index 2131cd7475cb95cd7cb081cca36d6347161b436f..a02e308f07a6475ea1a633cd8f27014a
  
    const SkColor separator_base_color = GetTabSeparatorColor(view);
    const auto separator_color = [separator_base_color](float opacity) {
-@@ -895,18 +899,22 @@ void HorizontalTabStyleViews::PaintSeparators(
+@@ -915,18 +919,22 @@ void HorizontalTabStyleViews::PaintSeparators(
                                                     SK_AlphaOPAQUE));
    };
  

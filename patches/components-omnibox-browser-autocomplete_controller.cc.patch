@@ -1,8 +1,8 @@
 diff --git a/components/omnibox/browser/autocomplete_controller.cc b/components/omnibox/browser/autocomplete_controller.cc
-index aa1cd2a4bd13974b6a3b3bb0c5022ba31d9fc8ab..2d2443a02a50f63ed91661c1b7ee81a3609ce6de 100644
+index 9af6c3ce320dda4b366c0a31541014dc1614db55..86b3a39582b9f1a2994e159c4cd61ce439e74b36 100644
 --- a/components/omnibox/browser/autocomplete_controller.cc
 +++ b/components/omnibox/browser/autocomplete_controller.cc
-@@ -918,7 +918,8 @@ void AutocompleteController::OnProviderUpdate(
+@@ -920,7 +920,8 @@ void AutocompleteController::OnProviderUpdate(
    //   fired.
    bool allow_post_done_updates =
        provider &&
@@ -12,7 +12,7 @@ index aa1cd2a4bd13974b6a3b3bb0c5022ba31d9fc8ab..2d2443a02a50f63ed91661c1b7ee81a3
         provider->type() == AutocompleteProvider::Type::kContextualSearch ||
         provider->type() ==
             AutocompleteProvider::Type::kEnterpriseSearchAggregator);
-@@ -1176,6 +1177,10 @@ std::u16string AutocompleteController::GetSuggestionGroupHeaderText(
+@@ -1178,6 +1179,10 @@ std::u16string AutocompleteController::GetSuggestionGroupHeaderText(
  
  bool AutocompleteController::ShouldRunProvider(
      const AutocompleteProvider* provider) const {
@@ -23,7 +23,7 @@ index aa1cd2a4bd13974b6a3b3bb0c5022ba31d9fc8ab..2d2443a02a50f63ed91661c1b7ee81a3
    if (!provider) {
      return false;
    }
-@@ -1385,6 +1390,7 @@ void AutocompleteController::InitializeAsyncProviders(int provider_types) {
+@@ -1387,6 +1392,7 @@ void AutocompleteController::InitializeAsyncProviders(int provider_types) {
          base::MakeRefCounted<SearchProvider>(provider_client_.get(), this);
      search_provider_ = search_provider.get();
      providers_.push_back(std::move(search_provider));
@@ -31,11 +31,11 @@ index aa1cd2a4bd13974b6a3b3bb0c5022ba31d9fc8ab..2d2443a02a50f63ed91661c1b7ee81a3
    }
    // Providers run in the order they're added.  Add `HistoryURLProvider` after
    // `SearchProvider` because:
-@@ -1688,6 +1694,7 @@ void AutocompleteController::UpdateResult(UpdateType update_type,
+@@ -1684,6 +1690,7 @@ void AutocompleteController::UpdateResult(UpdateType update_type,
      StartStopTimer();
    }
  
 +  BRAVE_AUTOCOMPLETE_CONTROLLER_UPDATE_RESULT
    PostProcessMatches();
-   // Allows the omnibox popup to show without matches until the result is
-   // cleared, while the AI Mode popup feature is enabled. The popup decides
+   // Lets the popup show without matches for AskG chips or the "+" button.
+   // The "Show AI Mode button" setting also controls the "+" button. Cleared

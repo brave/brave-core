@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/omnibox/omnibox_next_features.cc b/chrome/browser/ui/omnibox/omnibox_next_features.cc
-index 9080570668b2a29de6e935b471eddffe171bf2bd..a367ad5c1aec5322ecb2e6103fb5a3d66b525306 100644
+index d4d5afc04f7427a24361d83204ed63e804030fab..c6ceb4c386e91bfb397f198f1cecbb72398add57 100644
 --- a/chrome/browser/ui/omnibox/omnibox_next_features.cc
 +++ b/chrome/browser/ui/omnibox/omnibox_next_features.cc
 @@ -46,11 +46,11 @@ namespace omnibox {
@@ -14,5 +14,5 @@ index 9080570668b2a29de6e935b471eddffe171bf2bd..a367ad5c1aec5322ecb2e6103fb5a3d6
 -BASE_FEATURE(kWebUIOmniboxAimPopup, ENABLED);
 +BASE_OVERRIDDEN_FEATURE(kWebUIOmniboxAimPopup, DISABLED);
  
- // If enabled, the Omnibox Popup will enable a different UI state when on a
- // webpage.
+ // WARNING: This feature has launched and the old code paths are in the process
+ // of being removed. Disabling it is unsupported.

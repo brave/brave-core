@@ -1,16 +1,16 @@
 diff --git a/services/network/restricted_cookie_manager.cc b/services/network/restricted_cookie_manager.cc
-index 6fdd4f1722c7d1b471b8c3d886def8504311a3b8..bb61e9f538a591225ade1804bcb058e0739704cd 100644
+index d3fa7900542d94c6f926c5bd7925869a29ce3142..246bd707a6ebd4d1873253075c04b43930585ba8 100644
 --- a/services/network/restricted_cookie_manager.cc
 +++ b/services/network/restricted_cookie_manager.cc
-@@ -31,6 +31,7 @@
+@@ -32,6 +32,7 @@
  #include "mojo/public/cpp/base/shared_memory_version.h"
  #include "mojo/public/cpp/bindings/message.h"
  #include "mojo/public/cpp/bindings/remote.h"
 +#include "net/base/features.h"
  #include "net/base/isolation_info.h"
  #include "net/base/registry_controlled_domains/registry_controlled_domain.h"
- #include "net/cookies/canonical_cookie.h"
-@@ -272,7 +273,7 @@ class RestrictedCookieManager::Listener
+ #include "net/base/request_priority.h"
+@@ -275,7 +276,7 @@ class RestrictedCookieManager::Listener
          mojo_listener_(std::move(mojo_listener)) {
      // TODO(pwnall): add a constructor w/options to net::CookieChangeDispatcher.
      cookie_store_subscription_ =
@@ -19,7 +19,7 @@ index 6fdd4f1722c7d1b471b8c3d886def8504311a3b8..bb61e9f538a591225ade1804bcb058e0
              url, cookie_partition_key,
              base::BindRepeating(
                  &Listener::OnCookieChange,
-@@ -323,7 +324,7 @@ class RestrictedCookieManager::Listener
+@@ -326,7 +327,7 @@ class RestrictedCookieManager::Listener
      // site from observing their cookies being deleted at a later time, which
      // can happen due to eviction or due to the user explicitly deleting all
      // cookies.
@@ -28,7 +28,7 @@ index 6fdd4f1722c7d1b471b8c3d886def8504311a3b8..bb61e9f538a591225ade1804bcb058e0
              change.cookie, url_, site_for_cookies_, top_frame_origin_,
              restricted_cookie_manager_->GetCookieSettingOverrides(
                  storage_access_api_status_, /*is_ad_tagged=*/false,
-@@ -552,7 +553,7 @@ void RestrictedCookieManager::CookieListToGetAllForUrlCallback(
+@@ -555,7 +556,7 @@ void RestrictedCookieManager::CookieListToGetAllForUrlCallback(
  
    net::CookieAccessResultList maybe_included_cookies = cookie_list;
    net::CookieAccessResultList excluded_cookies = excluded_list;
@@ -37,7 +37,7 @@ index 6fdd4f1722c7d1b471b8c3d886def8504311a3b8..bb61e9f538a591225ade1804bcb058e0
        url, site_for_cookies, &top_frame_origin, cookie_setting_overrides,
        maybe_included_cookies, excluded_cookies);
  
-@@ -767,7 +768,7 @@ void RestrictedCookieManager::SetCanonicalCookie(
+@@ -770,7 +771,7 @@ void RestrictedCookieManager::SetCanonicalCookie(
                                  /*force_disable_third_party_cookies=*/false);
    // Check cookie accessibility with cookie_settings.
    // TODO(morlovich): Try to validate site_for_cookies as well.
@@ -46,7 +46,7 @@ index 6fdd4f1722c7d1b471b8c3d886def8504311a3b8..bb61e9f538a591225ade1804bcb058e0
        cookie, url, site_for_cookies, top_frame_origin, cookie_setting_overrides,
        &status);
  
-@@ -1043,6 +1044,26 @@ void RestrictedCookieManager::GetCookiesString(
+@@ -1046,6 +1047,26 @@ void RestrictedCookieManager::GetCookiesString(
      bool apply_devtools_overrides,
      bool force_disable_third_party_cookies,
      GetCookiesStringCallback callback) {
@@ -73,7 +73,7 @@ index 6fdd4f1722c7d1b471b8c3d886def8504311a3b8..bb61e9f538a591225ade1804bcb058e0
    TRACE_EVENT("net", "RestrictedCookieManager::GetCookiesString");
    DCHECK_CALLED_ON_VALID_SEQUENCE(sequence_checker_);
  
-@@ -1110,7 +1131,7 @@ void RestrictedCookieManager::CookiesEnabledFor(
+@@ -1113,7 +1134,7 @@ void RestrictedCookieManager::CookiesEnabledFor(
      return;
    }
  

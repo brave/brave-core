@@ -1,5 +1,5 @@
 diff --git a/components/omnibox/common/omnibox_features.cc b/components/omnibox/common/omnibox_features.cc
-index f58be5f7cd896fc1ce6fc88142689113dc7f9fe1..2efbd4fa7a38fe5f249aece9ee1b198eae933d35 100644
+index d9a3d83cde0fb4e3c5493ab92fe72d0a29e047d0..eb8c35c9cb3d016ccae18729b0462abffae9ac45 100644
 --- a/components/omnibox/common/omnibox_features.cc
 +++ b/components/omnibox/common/omnibox_features.cc
 @@ -183,7 +183,7 @@ BASE_FEATURE(kMostVisitedTilesHorizontalRenderGroup,
@@ -29,8 +29,8 @@ index f58be5f7cd896fc1ce6fc88142689113dc7f9fe1..2efbd4fa7a38fe5f249aece9ee1b198e
  
  // Enables an informational IPH message at the bottom of the Omnibox directing
  // users to certain starter pack engines.
-@@ -460,7 +460,7 @@ BASE_FEATURE(kStarterPackIPH, DISABLED);
- BASE_FEATURE(kAiModeStartPack, DISABLED);
+@@ -464,7 +464,7 @@ BASE_FEATURE(kAiModeStartPack, DISABLED);
+ BASE_FEATURE(kFeaturedAgentExtensionSearch, DISABLED);
  
  // If enabled, |SearchProvider| will not function in Zero Suggest.
 -BASE_FEATURE(kAblateSearchProviderWarmup, DISABLED);
@@ -38,7 +38,7 @@ index f58be5f7cd896fc1ce6fc88142689113dc7f9fe1..2efbd4fa7a38fe5f249aece9ee1b198e
  
  // If enabled, hl= is reported in search requests (applicable to iOS only).
  BASE_FEATURE(kReportApplicationLanguageInSearchRequest, ENABLED);
-@@ -491,7 +491,13 @@ BASE_FEATURE(kOmniboxMobileParityUpdate, ENABLED);
+@@ -495,7 +495,13 @@ BASE_FEATURE(kOmniboxMobileParityUpdate, ENABLED);
  
  // Updates various NTP/Omnibox assets and descriptions for visual alignment on
  // Android and iOS, V2.
@@ -53,7 +53,7 @@ index f58be5f7cd896fc1ce6fc88142689113dc7f9fe1..2efbd4fa7a38fe5f249aece9ee1b198e
  
  // Kill switch. If enabled, BaseSearchProvider::SetDeletionURL() validates that
  // the deletion URL is valid, uses HTTP or HTTPS, and is same-origin with the
-@@ -762,7 +768,7 @@ static int64_t JNI_OmniboxFeatureMap_GetNativeMap(JNIEnv* env) {
+@@ -772,7 +778,7 @@ static int64_t JNI_OmniboxFeatureMap_GetNativeMap(JNIEnv* env) {
  // If enabled, X-Geo headers are sent using the platform-agnostic C++
  // implementation. On Android, enabling this flag will disable the legacy Java
  // implementation.
