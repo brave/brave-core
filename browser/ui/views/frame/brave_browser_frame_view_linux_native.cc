@@ -42,12 +42,8 @@ ui::NavButtonProvider::ButtonState CustomButtonStateToNavButtonProviderState(
 BraveBrowserFrameViewLinuxNative::BraveBrowserFrameViewLinuxNative(
     BrowserWidget* frame,
     BrowserView* browser_view,
-    BrowserFrameViewLayoutLinuxNative* layout,
-    std::unique_ptr<ui::NavButtonProvider> nav_button_provider)
-    : BrowserFrameViewLinuxNative(frame,
-                                  browser_view,
-                                  layout,
-                                  std::move(nav_button_provider)) {}
+    BrowserFrameViewLayoutLinuxNative* layout)
+    : BrowserFrameViewLinuxNative(frame, browser_view, layout) {}
 
 BraveBrowserFrameViewLinuxNative::~BraveBrowserFrameViewLinuxNative() = default;
 
@@ -106,8 +102,9 @@ void BraveBrowserFrameViewLinuxNative::MaybeUpdateCachedFrameButtonImages() {
   }
 
   cache_ = params;
-  nav_button_provider_->RedrawImages(cache_->top_area_height, cache_->maximized,
-                                     cache_->active);
+  ui::NavButtonProvider* nav_button_provider = layout_->nav_button_provider();
+  nav_button_provider->RedrawImages(cache_->top_area_height, cache_->maximized,
+                                    cache_->active);
 
   for (auto type : {
            ui::NavButtonProvider::FrameButtonDisplayType::kMinimize,
@@ -124,7 +121,7 @@ void BraveBrowserFrameViewLinuxNative::MaybeUpdateCachedFrameButtonImages() {
                 button->GetClassName());
       static_cast<views::ImageButton*>(button)->SetImageModel(
           button_state,
-          ui::ImageModel::FromImageSkia(nav_button_provider_->GetImage(
+          ui::ImageModel::FromImageSkia(nav_button_provider->GetImage(
               type, CustomButtonStateToNavButtonProviderState(button_state))));
     }
   }
