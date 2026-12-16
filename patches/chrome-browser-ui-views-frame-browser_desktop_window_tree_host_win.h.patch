@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/browser_desktop_window_tree_host_win.h b/chrome/browser/ui/views/frame/browser_desktop_window_tree_host_win.h
-index 2f5e7d43e3c42ea3fea86305d316850a99b6f275..38ebc25bb0188eb0c2baf8c8aae8332f850fe295 100644
+index 3f4a02bf45e8e0958afc637126c237f62df4b4f0..51c20b63616ce20f600511962ff7572f54fbbb30 100644
 --- a/chrome/browser/ui/views/frame/browser_desktop_window_tree_host_win.h
 +++ b/chrome/browser/ui/views/frame/browser_desktop_window_tree_host_win.h
 @@ -32,23 +32,24 @@ class DesktopNativeWidgetAura;
@@ -33,8 +33,8 @@ index 2f5e7d43e3c42ea3fea86305d316850a99b6f275..38ebc25bb0188eb0c2baf8c8aae8332f
    views::NativeMenuWin* GetSystemMenu();
  
    // Overridden from BrowserDesktopWindowTreeHost:
-@@ -115,7 +116,7 @@ class BrowserDesktopWindowTreeHostWin
-   // This will be null pre Win10.
+@@ -114,7 +115,7 @@ class BrowserDesktopWindowTreeHostWin
+ 
    scoped_refptr<VirtualDesktopHelper> virtual_desktop_helper_;
  
 -  base::WeakPtrFactory<BrowserDesktopWindowTreeHostWin> weak_factory_{this};

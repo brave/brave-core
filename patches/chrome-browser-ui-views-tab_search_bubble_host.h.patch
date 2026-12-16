@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tab_search_bubble_host.h b/chrome/browser/ui/views/tab_search_bubble_host.h
-index 3340182eb061ad857fc3e408a3ce1e0e69bece34..3b4c6ae43bb440274cb54ab616cc0da891ebacc6 100644
+index a38627096d9545e7caa6648cfa24c0e448396316..55ccb8b51d94eec5fd8fe1c26ad813f75ffc73f8 100644
 --- a/chrome/browser/ui/views/tab_search_bubble_host.h
 +++ b/chrome/browser/ui/views/tab_search_bubble_host.h
-@@ -66,6 +66,16 @@ class TabSearchBubbleHost : public views::WidgetObserver,
+@@ -75,6 +75,16 @@ class TabSearchBubbleHost : public views::WidgetObserver,
      return bubble_created_time_;
    }
  
@@ -17,5 +17,5 @@ index 3340182eb061ad857fc3e408a3ce1e0e69bece34..3b4c6ae43bb440274cb54ab616cc0da8
 +  bool use_brave_vertical_tab_ = false;
 +
   private:
-   void ButtonPressed(const ui::Event& event);
- 
+   TabSearchBubbleHost(views::Button* button,
+                       BrowserWindowInterface* browser_window_interface,

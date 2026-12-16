@@ -1,5 +1,5 @@
 diff --git a/components/permissions/BUILD.gn b/components/permissions/BUILD.gn
-index 3e364221a3043cedc86aa67ea00da5b625580f87..0e28bea87fc39b9d75508bac6c2506c6d3479186 100644
+index c21464100ca2f9f1fb6f9d9da0a8785cfc217d0a..e84ac4e89225c3d23b97032947f3ba69ca5ebf06 100644
 --- a/components/permissions/BUILD.gn
 +++ b/components/permissions/BUILD.gn
 @@ -2,11 +2,12 @@
@@ -32,9 +32,9 @@ index 3e364221a3043cedc86aa67ea00da5b625580f87..0e28bea87fc39b9d75508bac6c2506c6
    if (enable_vr) {
      deps += [ "//device/vr/public/cpp" ]
    }
-@@ -278,6 +281,7 @@ source_set("permissions") {
-     "//components/permissions/prediction_service",
+@@ -279,6 +282,7 @@ source_set("permissions") {
      "//ui/base/unowned_user_data",
+     "//ui/gfx/geometry",
    ]
 +  public_deps += brave_components_permissions_public_deps
  }

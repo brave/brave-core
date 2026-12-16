@@ -1,12 +1,12 @@
 diff --git a/chrome/browser/ui/side_panel/side_panel_entry_id.h b/chrome/browser/ui/side_panel/side_panel_entry_id.h
-index 047ef8658705e296bea70de8fe70d0d5066d126c..a3d75ab7b410c70674efd8afe5d54d368eb8a8e4 100644
+index e8a7c327bc93dd0e6d9826b5ff6370ac0a7c7a26..0be5a12ca22c613c11e94edd78f263cf38dea157 100644
 --- a/chrome/browser/ui/side_panel/side_panel_entry_id.h
 +++ b/chrome/browser/ui/side_panel/side_panel_entry_id.h
-@@ -33,6 +33,7 @@
+@@ -34,6 +34,7 @@
    V(kSideSearch, kActionSidePanelShowSideSearch, "SideSearch")                \
    V(kLens, kActionSidePanelShowLens, "Lens")                                  \
    V(kAssistant, kActionSidePanelShowAssistant, "Assistant")                   \
 +  V(kPlaylist, kActionSidePanelShowPlaylist, "Playlist") V(kChatUI, kActionSidePanelShowChatUI, "ChatUI") V(kBraveNews, kActionSidePanelShowBraveNews, "BraveNews") V(kWallet, kActionSidePanelShowWallet, "Wallet") \
    V(kAboutThisSite, kActionSidePanelShowAboutThisSite, "AboutThisSite")       \
    V(kCustomizeChrome, kActionSidePanelShowCustomizeChrome, "CustomizeChrome") \
-   V(kSearchCompanion, kActionSidePanelShowSearchCompanion, "Companion")       \
+   V(kSearchCompanion, std::nullopt, "Companion")                              \

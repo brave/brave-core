@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/autofill/BUILD.gn b/chrome/browser/ui/autofill/BUILD.gn
-index ec89a5c38a65a58ab25ed230bb00909eb68044f5..ca3f2695d23848a25f1ef1f5cf57ad246c837bd1 100644
+index 6e0ddca3e8aacc1d3315f6b1d9f801eee8edd005..224f9a225a9dcb93e472b0c76463c7c197984fb2 100644
 --- a/chrome/browser/ui/autofill/BUILD.gn
 +++ b/chrome/browser/ui/autofill/BUILD.gn
 @@ -2,6 +2,8 @@
@@ -19,9 +19,9 @@ index ec89a5c38a65a58ab25ed230bb00909eb68044f5..ca3f2695d23848a25f1ef1f5cf57ad24
  
    if (safe_browsing_mode != 0) {
      deps += [ "//components/safe_browsing/content/browser/password_protection" ]
-@@ -234,6 +237,7 @@ source_set("impl") {
-       "//components/android_autofill/browser:android",
+@@ -235,6 +238,7 @@ source_set("impl") {
        "//components/messages/android:feature_flags",
+       "//ui/android",
      ]
 +    deps += brave_chrome_browser_ui_autofill_deps
    } else {
