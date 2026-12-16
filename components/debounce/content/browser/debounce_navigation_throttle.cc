@@ -148,6 +148,19 @@ DebounceNavigationThrottle::MaybeRedirect() {
       content::OpenURLParams::FromNavigationHandle(navigation_handle());
   params.url = debounced_url;
   params.transition = ui::PAGE_TRANSITION_CLIENT_REDIRECT;
+  // A history traversal has no initiator and is browser-initiated, but the
+  // debounced URL may come from a server redirect. Make it renderer-initiated
+  // so the pending entry never reaches the omnibox (address bar spoofing).
+  // Other browser-initiated loads (e.g. typed URLs) stay browser-initiated.
+  if (!params.is_renderer_initiated &&
+      (navigation_handle()->GetPageTransition() &
+       ui::PAGE_TRANSITION_FORWARD_BACK)) {
+    params.is_renderer_initiated = true;
+  }
+  if (params.is_renderer_initiated && !params.initiator_origin) {
+    // A renderer-initiated navigation must carry an initiator origin.
+    params.initiator_origin = url::Origin::Create(original_url);
+  }
   // We get a DCHECK here if we don't clear the redirect chain because
   // technically this is a new navigation
   params.redirect_chain.clear();
