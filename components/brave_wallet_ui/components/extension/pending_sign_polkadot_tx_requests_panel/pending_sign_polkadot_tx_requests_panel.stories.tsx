@@ -6,7 +6,7 @@
 import * as React from 'react'
 
 // types
-import { BraveWallet } from '../../../constants/types'
+import { BraveWallet } from '$wallet/constants/types'
 
 // mocks
 import {
@@ -18,14 +18,14 @@ import {
   mockSignPolkadotTransactionRequestWithTip,
   mockUndescribablePolkadotSignRequestDetails,
   mockUndescribableSignPolkadotTransactionRequest,
-} from '../../../common/constants/mocks'
-import { mockNetworks } from '../../../stories/mock-data/mock-networks'
+} from '$wallet/common/constants/mocks'
+import { mockNetworks } from '$wallet/stories/mock-data/mock-networks'
 
 // components
 import {
   WalletPanelStory, //
   WalletPanelStoryProps,
-} from '../../../stories/wrappers/wallet-panel-story-wrapper'
+} from '$wallet/stories/wrappers/wallet-panel-story-wrapper'
 
 import PendingSignPolkadotTransactionRequestsPanel from './pending_sign_polkadot_tx_requests_panel'
 

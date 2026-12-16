@@ -15,7 +15,7 @@ import {
 import type { TokenBalancesRegistry } from '../slices/entities/token-balance.entity'
 
 // utils
-import { bigIntToUint128 } from '../../utils/polkadot-utils'
+import { bigIntToUint128 } from '$wallet/utils/polkadot-utils'
 
 // images
 import {

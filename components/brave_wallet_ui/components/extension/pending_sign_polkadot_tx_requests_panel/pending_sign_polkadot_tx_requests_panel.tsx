@@ -9,19 +9,19 @@ import { skipToken } from '@reduxjs/toolkit/query/react'
 // Hooks
 import {
   useSignPolkadotTransactionsQueue, //
-} from '../../../common/hooks/use_sign_polkadot_tx_queue'
+} from '$wallet/common/hooks/use_sign_polkadot_tx_queue'
 import {
   useGetNetworkQuery,
   useGetPolkadotSignRequestDetailsQuery,
   useProcessSignPolkadotTransactionRequestMutation,
-} from '../../../common/slices/api.slice'
+} from '$wallet/common/slices/api.slice'
 
 // Components
-import SignPolkadotTxPanel from '../sign-panel/sign_polkadot_tx_panel'
-import { LoadingPanel } from '../loading_panel/loading_panel'
+import SignPolkadotTxPanel from '$wallet/components/extension/sign-panel/sign_polkadot_tx_panel'
+import { LoadingPanel } from '$wallet/components/extension/loading_panel/loading_panel'
 
 // Style
-import { LongWrapper } from '../../../stories/style'
+import { LongWrapper } from '$wallet/stories/style'
 
 export const PendingSignPolkadotTransactionRequestsPanel: React.FC = () => {
   // custom hooks

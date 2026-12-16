@@ -6,27 +6,27 @@
 import * as React from 'react'
 
 // Types
-import { BraveWallet, SignDataSteps } from '../../../constants/types'
+import { BraveWallet, SignDataSteps } from '$wallet/constants/types'
 
 // Utils
-import { getLocale } from '../../../../common/locale'
-import Amount from '../../../utils/amount'
-import { Uint128ToBigInt } from '../../../utils/polkadot-utils'
+import { getLocale } from '$web-common/locale'
+import Amount from '$wallet/utils/amount'
+import { Uint128ToBigInt } from '$wallet/utils/polkadot-utils'
 
 // Hooks
-import { useAccountOrb } from '../../../common/hooks/use-orb'
-import { useDisabledDelay } from '../../../common/hooks/use_disabled_delay'
+import { useAccountOrb } from '$wallet/common/hooks/use-orb'
+import { useDisabledDelay } from '$wallet/common/hooks/use_disabled_delay'
 import {
   useProcessSignPolkadotTransaction, //
-} from '../../../common/hooks/use_sign_polkadot_tx_queue'
+} from '$wallet/common/hooks/use_sign_polkadot_tx_queue'
 
 // Components
-import NavButton from '../buttons/nav-button/index'
-import CreateSiteOrigin from '../../shared/create-site-origin/index'
-import { TransactionQueueSteps } from '../confirm-transaction-panel/common/queue'
+import NavButton from '$wallet/components/extension/buttons/nav-button/index'
+import CreateSiteOrigin from '$wallet/components/shared/create-site-origin/index'
+import { TransactionQueueSteps } from '$wallet/components/extension/confirm-transaction-panel/common/queue'
 import {
   DetailText, //
-} from '../pending_transaction_details/pending_transaction_details.styles'
+} from '$wallet/components/extension/pending_transaction_details/pending_transaction_details.styles'
 
 // Styled Components
 import {
@@ -52,11 +52,11 @@ import {
   LearnMoreButton,
   URLText,
   WarningIcon,
-} from '../shared-panel-styles'
+} from '$wallet/components/extension/shared-panel-styles'
 
-import { Tooltip } from '../../shared/tooltip/index'
-import LoadingSkeleton from '../../shared/loading-skeleton'
-import { Column, Row, Text } from '../../shared/style'
+import { Tooltip } from '$wallet/components/shared/tooltip/index'
+import LoadingSkeleton from '$wallet/components/shared/loading-skeleton'
+import { Column, Row, Text } from '$wallet/components/shared/style'
 
 interface Props {
   selectedRequest: BraveWallet.SignPolkadotTransactionRequest

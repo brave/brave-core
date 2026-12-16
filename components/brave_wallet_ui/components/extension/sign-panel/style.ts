@@ -8,7 +8,11 @@ import Collapse from '@brave/nala/react/collapse'
 import { WarningBoxTitleRow } from '../shared-panel-styles'
 
 // Shared Styles
-import { Column, Text, styledScrollbarMixin } from '../../shared/style'
+import {
+  Column,
+  Text,
+  styledScrollbarMixin,
+} from '$wallet/components/shared/style'
 
 interface StyleProps {
   orb: string
