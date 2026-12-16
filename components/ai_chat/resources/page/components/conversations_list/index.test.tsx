@@ -6,7 +6,14 @@
 import '$test-utils/disable_custom_elements'
 
 import * as React from 'react'
-import { render, screen, act, waitFor, within } from '@testing-library/react'
+import {
+  render,
+  screen,
+  act,
+  fireEvent,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { MockContext } from '../../state/mock_context'
 import { ActiveChatContext } from '../../state/active_chat_context'
 import { useAIChat } from '../../state/ai_chat_context'
@@ -125,6 +132,19 @@ function renderWithConversations(
       {list}
     </MockContext>,
   )
+}
+
+interface ApiRef {
+  current?: ReturnType<typeof useAIChat>['api']
+}
+
+// Gives a test the api, to update the list as the service would.
+function CaptureApi({ apiRef }: { apiRef: ApiRef }) {
+  const { api } = useAIChat()
+  React.useEffect(() => {
+    apiRef.current = api
+  }, [api])
+  return null
 }
 
 function getTitles(container: HTMLElement) {
@@ -847,19 +867,12 @@ describe('ConversationsList', () => {
     )
 
     it('moves a row between sections when the list changes, keeping its indicator', async () => {
-      const apiRef: { current?: ReturnType<typeof useAIChat>['api'] } = {}
-      function CaptureApi() {
-        const { api } = useAIChat()
-        React.useEffect(() => {
-          apiRef.current = api
-        }, [api])
-        return null
-      }
+      const apiRef: ApiRef = {}
       await renderWithConversations(pinningConversations, true, {
         generationStates: { 'c-2': CG.kGenerating },
         list: (
           <>
-            <CaptureApi />
+            <CaptureApi apiRef={apiRef} />
             <ConversationsList />
           </>
         ),
@@ -893,6 +906,100 @@ describe('ConversationsList', () => {
         within(pinned).getByTestId('generating-indicator'),
       ).toBeInTheDocument()
       expect(screen.getAllByTestId('generating-indicator')).toHaveLength(1)
+    })
+
+    // With history storage off, a conversation leaves the list when it unloads.
+    it.each([
+      ['the only pinned', 1],
+      ['an unpinned', undefined],
+    ])(
+      'keeps a title being edited when %s conversation leaves the list',
+      async (_, pinnedTime) => {
+        const edited = makeConversation('edited', 'Saved title')
+        const apiRef: ApiRef = {}
+        await renderWithConversations(
+          [makeConversation('gone', 'Gone', [], pinnedTime), edited],
+          true,
+          {
+            list: (
+              <>
+                <CaptureApi apiRef={apiRef} />
+                <ConversationsList />
+              </>
+            ),
+          },
+        )
+        const row = () => screen.getByTestId('conversation-item-edited')
+        const rename = () => {
+          const item = within(row())
+            .getByText('CHAT_UI_MENU_RENAME_CONVERSATION')
+            .closest('leo-menu-item') as HTMLElement
+          act(() => item.click())
+          return within(row()).getByRole('textbox')
+        }
+        await screen.findByTestId('conversation-item-gone')
+        expect(screen.queryAllByTestId('pinned-conversations')).toHaveLength(
+          pinnedTime ? 1 : 0,
+        )
+
+        fireEvent.change(rename(), { target: { value: 'Draft' } })
+        act(() => apiRef.current!.getConversations.update([edited]))
+        await waitFor(() => {
+          expect(
+            screen.queryByTestId('conversation-item-gone'),
+          ).not.toBeInTheDocument()
+        })
+
+        const editor = within(row()).getByRole('textbox')
+        expect(editor).toHaveValue('Draft')
+        expect(editor).toHaveFocus()
+
+        fireEvent.keyDown(editor, { key: 'Escape' })
+        expect(within(row()).queryByRole('textbox')).not.toBeInTheDocument()
+        const reopened = rename()
+        expect(reopened).toHaveValue('Saved title')
+        fireEvent.blur(reopened)
+        expect(within(row()).queryByRole('textbox')).not.toBeInTheDocument()
+      },
+    )
+
+    it('shows every row when the last pin goes while Recents is collapsed', async () => {
+      const apiRef: ApiRef = {}
+      const pinned = makeConversation('c-1', 'Pinned', [], 1)
+      const recent = makeConversation('c-2', 'Recent')
+      const { container } = await renderWithConversations(
+        [pinned, recent],
+        true,
+        {
+          list: (
+            <>
+              <CaptureApi apiRef={apiRef} />
+              <ConversationsList />
+            </>
+          ),
+        },
+      )
+      await screen.findByTestId('pinned-conversations')
+      act(() => screen.getByTestId('recent-conversations-toggle').click())
+      expect(getTitles(container)).toEqual(['Pinned'])
+
+      act(() =>
+        apiRef.current!.getConversations.update([
+          { ...pinned, pinnedTime: undefined },
+          recent,
+        ]),
+      )
+      await waitFor(() => {
+        expect(getTitles(container)).toEqual(['Pinned', 'Recent'])
+      })
+      expect(
+        screen.queryByTestId('recent-conversations-toggle'),
+      ).not.toBeInTheDocument()
+
+      act(() => apiRef.current!.getConversations.update([pinned, recent]))
+      expect(
+        await screen.findByTestId('recent-conversations-toggle'),
+      ).toHaveAttribute('aria-expanded', 'true')
     })
   })
 

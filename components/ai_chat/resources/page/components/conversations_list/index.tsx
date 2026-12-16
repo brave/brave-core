@@ -353,7 +353,8 @@ function CollapsibleHeader(props: CollapsibleHeaderProps) {
 
 interface CollapsibleSectionProps {
   className?: string
-  title: string
+  // Without a title the section is a plain list that can't collapse.
+  title?: string
   testId: string
   // Expands the section when it becomes true, so its item's title editor shows.
   containsEditedItem?: boolean
@@ -367,26 +368,28 @@ function CollapsibleSection(props: CollapsibleSectionProps) {
   const listId = React.useId()
 
   React.useEffect(() => {
-    if (props.containsEditedItem) {
+    if (props.containsEditedItem || !props.title) {
       setIsExpanded(true)
     }
-  }, [props.containsEditedItem])
+  }, [props.containsEditedItem, props.title])
 
   return (
     <section
       className={classnames(styles.section, props.className)}
-      data-testid={props.testId}
+      data-testid={props.title && props.testId}
     >
-      <CollapsibleHeader
-        className={styles.sectionHeader}
-        isExpanded={isExpanded}
-        onToggle={() => setIsExpanded((expanded) => !expanded)}
-        controlsId={listId}
-        testId={`${props.testId}-toggle`}
-      >
-        {props.title}
-      </CollapsibleHeader>
-      {isExpanded && <ol id={listId}>{props.children}</ol>}
+      {props.title && (
+        <CollapsibleHeader
+          className={styles.sectionHeader}
+          isExpanded={isExpanded}
+          onToggle={() => setIsExpanded((expanded) => !expanded)}
+          controlsId={listId}
+          testId={`${props.testId}-toggle`}
+        >
+          {props.title}
+        </CollapsibleHeader>
+      )}
+      {(isExpanded || !props.title) && <ol id={listId}>{props.children}</ol>}
     </section>
   )
 }
@@ -531,8 +534,8 @@ export default function ConversationsList(props: ConversationsListProps) {
   const pinnedConversations = filterText
     ? []
     : getPinnedConversations(startedNonTemporaryConversations)
-  const unpinnedConversations = startedNonTemporaryConversations.filter(
-    (c) => !c.pinnedTime,
+  const otherConversations = filteredConversations.filter(
+    (c) => !pinnedConversations.includes(c),
   )
 
   // Renaming from outside the list edits the main list's item.
@@ -651,29 +654,29 @@ export default function ConversationsList(props: ConversationsListProps) {
               </span>
             </div>
           )}
-          {pinnedConversations.length > 0 ? (
-            <>
-              <CollapsibleSection
-                title={getLocale(S.AI_CHAT_CONVERSATION_LIST_PINNED)}
-                testId='pinned-conversations'
-                containsEditedItem={containsEditedItem(pinnedConversations)}
-              >
-                {renderConversationItems(pinnedConversations)}
-              </CollapsibleSection>
-              {unpinnedConversations.length > 0 && (
-                <CollapsibleSection
-                  title={getLocale(S.AI_CHAT_CONVERSATION_LIST_RECENTS)}
-                  testId='recent-conversations'
-                  containsEditedItem={containsEditedItem(unpinnedConversations)}
-                >
-                  {renderConversationItems(unpinnedConversations)}
-                </CollapsibleSection>
-              )}
-            </>
-          ) : (
-            filteredConversations.length > 0 && (
-              <ol>{renderConversationItems(filteredConversations)}</ol>
-            )
+          {pinnedConversations.length > 0 && (
+            <CollapsibleSection
+              title={getLocale(S.AI_CHAT_CONVERSATION_LIST_PINNED)}
+              testId='pinned-conversations'
+              containsEditedItem={containsEditedItem(pinnedConversations)}
+            >
+              {renderConversationItems(pinnedConversations)}
+            </CollapsibleSection>
+          )}
+          {/* The same section with or without its heading, so that a title being
+              edited is kept when the last pinned conversation goes. */}
+          {otherConversations.length > 0 && (
+            <CollapsibleSection
+              title={
+                pinnedConversations.length > 0
+                  ? getLocale(S.AI_CHAT_CONVERSATION_LIST_RECENTS)
+                  : undefined
+              }
+              testId='recent-conversations'
+              containsEditedItem={containsEditedItem(otherConversations)}
+            >
+              {renderConversationItems(otherConversations)}
+            </CollapsibleSection>
           )}
         </nav>
       </div>
