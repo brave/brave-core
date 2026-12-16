@@ -41,6 +41,7 @@ jest.mock('../conversations_list', () => ({
 
 async function renderMain(isStandalone: boolean) {
   const reportConversationIsVisible = jest.fn()
+  const reportDisplayedConversation = jest.fn()
   const conversationUIObserverRef: {
     current?: Mojom.ConversationUIInterface
   } = {}
@@ -52,6 +53,7 @@ async function renderMain(isStandalone: boolean) {
           isStandalone,
           serviceState: { hasAcceptedAgreement: true },
         }}
+        uiHandler={{ reportDisplayedConversation }}
         conversationHandler={{ reportConversationIsVisible }}
         conversationUIObserverRef={conversationUIObserverRef}
       >
@@ -66,6 +68,7 @@ async function renderMain(isStandalone: boolean) {
   return {
     result: result!,
     reportConversationIsVisible,
+    reportDisplayedConversation,
     click,
     conversationUIObserverRef,
   }
@@ -101,6 +104,22 @@ describe('Main', () => {
     ])
   })
 
+  it('clears and restores the displayed chat when history covers it', async () => {
+    const { result, reportDisplayedConversation, click } =
+      await renderMain(false)
+    expect(reportDisplayedConversation).toHaveBeenLastCalledWith(
+      'test-conversation',
+    )
+    await click('open list')
+    expect(reportDisplayedConversation).toHaveBeenLastCalledWith(null)
+    await click('close list')
+    expect(reportDisplayedConversation).toHaveBeenLastCalledWith(
+      'test-conversation',
+    )
+    result.unmount()
+    expect(reportDisplayedConversation).toHaveBeenLastCalledWith(null)
+  })
+
   it('reports not visible while the page is hidden', async () => {
     let visibilityState: DocumentVisibilityState = 'visible'
     const visibility = jest
@@ -113,8 +132,12 @@ describe('Main', () => {
       })
     }
 
-    const { reportConversationIsVisible } = await renderMain(true)
+    const { reportConversationIsVisible, reportDisplayedConversation } =
+      await renderMain(true)
     setVisibility('hidden')
+    expect(reportDisplayedConversation).toHaveBeenLastCalledWith(
+      'test-conversation',
+    )
     setVisibility('visible')
     expect(reportConversationIsVisible.mock.calls).toEqual([
       [true],

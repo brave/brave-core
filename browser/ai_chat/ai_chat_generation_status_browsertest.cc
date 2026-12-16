@@ -22,6 +22,7 @@
 #include "base/test/test_timeouts.h"
 #include "base/types/expected.h"
 #include "brave/browser/ai_chat/ai_chat_conversation_ui_browsertest_base.h"
+#include "brave/browser/ai_chat/ai_chat_notification_handler.h"
 #include "brave/browser/ai_chat/ai_chat_notification_helper.h"
 #include "brave/browser/ui/side_panel/ai_chat/ai_chat_side_panel_utils.h"
 #include "brave/components/ai_chat/core/browser/conversation_handler.h"
@@ -34,12 +35,18 @@
 #include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
+#include "chrome/browser/browser_process.h"
 #include "chrome/browser/lifetime/application_lifetime_desktop.h"
 #include "chrome/browser/notifications/notification_display_service_tester.h"
 #include "chrome/browser/notifications/notification_handler.h"
 #include "chrome/browser/profiles/keep_alive/profile_keep_alive_types.h"
 #include "chrome/browser/profiles/keep_alive/scoped_profile_keep_alive.h"
 #include "chrome/browser/profiles/profile.h"
+#include "chrome/browser/profiles/profile_manager.h"
+#include "chrome/browser/profiles/profile_test_util.h"
+#include "chrome/browser/resource_coordinator/lifecycle_unit_state.mojom.h"
+#include "chrome/browser/resource_coordinator/tab_lifecycle_unit_external.h"
+#include "chrome/browser/resource_coordinator/tab_lifecycle_unit_source.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/browser_window/public/profile_browser_collection.h"
 #include "chrome/browser/ui/side_panel/side_panel_entry_id.h"
@@ -50,6 +57,7 @@
 #include "components/grit/brave_components_strings.h"
 #include "components/keep_alive_registry/keep_alive_types.h"
 #include "components/keep_alive_registry/scoped_keep_alive.h"
+#include "components/tabs/public/tab_interface.h"
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/visibility.h"
 #include "content/public/browser/web_contents.h"
@@ -58,6 +66,7 @@
 #include "content/public/test/browser_test_utils.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
+#include "ui/base/base_window.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/message_center/public/cpp/notification.h"
 
@@ -246,6 +255,40 @@ class AIChatGenerationStatusBrowserTest
         std::nullopt);
   }
 
+  std::string CurrentConversationUuid() {
+    auto* frame = GetConversationEntriesFrame();
+    return frame ? std::string(
+                       ConversationUUIDFromURL(frame->GetLastCommittedURL()))
+                 : std::string();
+  }
+
+  content::WebContents* OpenPanelOnConversation() {
+    const auto& uuid = conversation_handler_->get_conversation_uuid();
+    OpenConversationInSidePanel(browser()->GetProfile(), uuid);
+    auto* panel = GetSidePanelWebContents(browser());
+    if (!panel) {
+      return nullptr;
+    }
+    MarkShown(panel);
+    if (!base::test::RunUntil(
+            [&] { return conversation_handler_->IsAnyClientVisible(); })) {
+      return nullptr;
+    }
+    conversation_rfh_ = panel->GetPrimaryMainFrame();
+    return base::test::RunUntil(
+               [&] { return CurrentConversationUuid() == uuid; })
+               ? panel
+               : nullptr;
+  }
+
+  void ShowAndClickNotification(const std::string& uuid) {
+    AIChatNotificationHelper(browser()->GetProfile())
+        .ShowCompletionNotification(uuid, u"", /*needs_approval=*/false);
+    ASSERT_EQ(GetNotifications().size(), 1u);
+    ClickNotification(uuid);
+    EXPECT_TRUE(GetNotifications().empty());
+  }
+
   // Waits until a UI is connected to conversation |uuid|, which may have been
   // unloaded since it finished.
   bool WaitForClientConnected(std::string_view uuid) {
@@ -414,6 +457,212 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
   ASSERT_TRUE(ClickElement(base::StrCat({"conversation-item-", uuid}), page));
   EXPECT_TRUE(base::test::RunUntil([&] { return GetNotifications().empty(); }));
   EXPECT_EQ(notifications_shown_, 1);
+}
+
+IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
+                       ClickingNotificationSelectsMatchingTab) {
+  OpenFullPageOnNewChat();
+  const auto first_uuid = CurrentConversationUuid();
+  auto* target = OpenFullPageOnNewChat();
+  const auto uuid = CurrentConversationUuid();
+  ASSERT_NE(uuid, first_uuid);
+  auto* tabs = browser()->GetTabStripModel();
+  const int index = tabs->active_index();
+  tabs->ActivateTabAt(index - 1);
+  ASSERT_EQ(tabs->GetActiveWebContents()->GetLastCommittedURL(),
+            target->GetLastCommittedURL());
+
+  const int count = tabs->count();
+  ShowAndClickNotification(uuid);
+  EXPECT_EQ(tabs->count(), count);
+  EXPECT_EQ(tabs->GetActiveWebContents()->GetPrimaryMainFrame(), target);
+}
+
+IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
+                       ClickingNotificationKeepsActiveMatchingTab) {
+  auto response = StartBackgroundGeneration();
+  const auto uuid = conversation_handler_->get_conversation_uuid();
+  NavigateToConversationUI(uuid);
+  NavigateToConversationUI(uuid);
+  auto* tabs = browser()->GetTabStripModel();
+  auto* active = tabs->GetActiveWebContents();
+  const int count = tabs->count();
+
+  // A click may already be queued when the conversation becomes visible.
+  ShowAndClickNotification(uuid);
+  EXPECT_EQ(tabs->GetActiveWebContents(), active);
+  EXPECT_EQ(tabs->count(), count);
+
+  auto* other = CreateBrowser(browser()->GetProfile());
+  NavigateToConversationUI(uuid, other);
+  ui_test_utils::WaitUntilBrowserBecomeActive(other);
+  auto* other_tabs = other->GetTabStripModel();
+  auto* target = other_tabs->GetActiveWebContents();
+  const int other_count = other_tabs->count();
+  other_tabs->ActivateTabAt(0);
+  ShowAndClickNotification(uuid);
+  EXPECT_EQ(other_tabs->GetActiveWebContents(), target);
+  EXPECT_EQ(other_tabs->count(), other_count);
+  EXPECT_EQ(tabs->GetActiveWebContents(), active);
+  EXPECT_EQ(tabs->count(), count);
+  CompleteResponse(std::move(response));
+}
+
+IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
+                       ClickingNotificationIgnoresAnotherProfile) {
+  OpenFullPageOnNewChat();
+  const auto uuid = CurrentConversationUuid();
+  auto* tabs = browser()->GetTabStripModel();
+  tabs->ActivateTabAt(0);
+
+  auto* manager = g_browser_process->profile_manager();
+  auto& profile = profiles::testing::CreateProfileSync(
+      manager, manager->user_data_dir().AppendASCII("OtherProfile"));
+  auto* other = CreateBrowser(&profile);
+  auto* other_tabs = other->GetTabStripModel();
+  const int count = other_tabs->count();
+  base::test::TestFuture<void> completed;
+  AIChatNotificationHandler().OnClick(
+      &profile, GURL(), base::StrCat({kAIChatNotificationIdPrefix, uuid}),
+      std::nullopt, std::nullopt, completed.GetCallback());
+  EXPECT_TRUE(completed.IsReady());
+  EXPECT_EQ(tabs->active_index(), 0);
+  ASSERT_EQ(other_tabs->count(), count + 1);
+  EXPECT_EQ(other_tabs->GetActiveWebContents()->GetVisibleURL(),
+            ConversationUrl(uuid));
+}
+
+IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
+                       ClickingNotificationIgnoresStaleConversation) {
+  auto response = StartBackgroundGeneration();
+  const auto uuid = conversation_handler_->get_conversation_uuid();
+  NavigateToConversationUI(uuid);
+  // Change the route before the page has rebound its conversation.
+  ASSERT_TRUE(content::ExecJs(
+      conversation_rfh_,
+      "history.replaceState(null, '', '/11111111-1111-4111-8111-111111111111')",
+      eval_js_options_));
+  ASSERT_EQ(CurrentConversationUuid(), uuid);
+  auto* tabs = browser()->GetTabStripModel();
+  const int count = tabs->count();
+  ShowAndClickNotification(uuid);
+  EXPECT_EQ(tabs->count(), count + 1);
+  EXPECT_EQ(tabs->GetActiveWebContents()->GetVisibleURL(),
+            ConversationUrl(uuid));
+  CompleteResponse(std::move(response));
+}
+
+IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
+                       ClickingNotificationSkipsPanelCoveredByHistory) {
+  auto response = StartBackgroundGeneration();
+  auto* handler = conversation_handler_.get();
+  const auto uuid = handler->get_conversation_uuid();
+  ASSERT_TRUE(OpenPanelOnConversation());
+  ASSERT_TRUE(ClickElement("conversation-history-menu-item"));
+  ASSERT_TRUE(VerifyElementState("conversations-list"));
+  ASSERT_TRUE(
+      base::test::RunUntil([&] { return !handler->IsAnyClientVisible(); }));
+  CompleteResponse(std::move(response));
+  ASSERT_TRUE(
+      base::test::RunUntil([&] { return GetNotifications().size() == 1u; }));
+
+  auto* tabs = browser()->GetTabStripModel();
+  const int count = tabs->count();
+  ClickNotification(uuid);
+  ASSERT_EQ(tabs->count(), count + 1);
+  EXPECT_EQ(tabs->GetActiveWebContents()->GetVisibleURL(),
+            ConversationUrl(uuid));
+  EXPECT_TRUE(VerifyElementState("conversations-list"));
+  EXPECT_TRUE(GetNotifications().empty());
+}
+
+IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
+                       ClickingNotificationPrefersTabInAnotherWindow) {
+  MockGenerateCallbacks response = StartBackgroundGeneration();
+  const auto uuid = conversation_handler_->get_conversation_uuid();
+  auto* panel = OpenPanelOnConversation();
+  ASSERT_TRUE(panel);
+
+  auto* other = CreateBrowser(browser()->GetProfile());
+  NavigateToConversationUI(uuid, other);
+  auto* tabs = other->GetTabStripModel();
+  auto* target = tabs->GetActiveWebContents();
+  tabs->ActivateTabAt(0);
+  browser()->GetWindow()->Activate();
+  ui_test_utils::WaitUntilBrowserBecomeActive(browser());
+  const int count = browser()->GetTabStripModel()->count();
+  const int other_count = tabs->count();
+  ShowAndClickNotification(uuid);
+  EXPECT_EQ(browser()->GetTabStripModel()->count(), count);
+  EXPECT_EQ(tabs->count(), other_count);
+  EXPECT_EQ(tabs->GetActiveWebContents(), target);
+  EXPECT_EQ(GetSidePanelWebContents(browser()), panel);
+  EXPECT_TRUE(
+      base::test::RunUntil([&] { return other->GetWindow()->IsActive(); }));
+  CompleteResponse(std::move(response));
+}
+
+IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
+                       ClickingApprovalNotificationFocusesOpenPanel) {
+  MockGenerateCallbacks response = StartBackgroundGeneration();
+  auto* handler = conversation_handler_.get();
+  const auto uuid = handler->get_conversation_uuid();
+  EXPECT_CALL(*AddPermissionTool(), UseTool).Times(0);
+  auto* panel = OpenPanelOnConversation();
+  ASSERT_TRUE(panel);
+
+  auto* other = CreateBrowser(browser()->GetProfile());
+  ui_test_utils::WaitUntilBrowserBecomeActive(other);
+  panel->UpdateWebContentsVisibility(content::Visibility::HIDDEN);
+  ASSERT_TRUE(
+      base::test::RunUntil([&] { return !handler->IsAnyClientVisible(); }));
+  RequestPermissionToolUse(std::move(response));
+  ASSERT_TRUE(
+      base::test::RunUntil([&] { return GetNotifications().size() == 1u; }));
+
+  const int count = browser()->GetTabStripModel()->count();
+  const int other_count = other->GetTabStripModel()->count();
+  ClickNotification(uuid);
+  EXPECT_EQ(browser()->GetTabStripModel()->count(), count);
+  EXPECT_EQ(other->GetTabStripModel()->count(), other_count);
+  ASSERT_EQ(GetSidePanelWebContents(browser()), panel);
+  ASSERT_TRUE(
+      base::test::RunUntil([&] { return browser()->GetWindow()->IsActive(); }));
+  MarkShown(panel);
+  ASSERT_EQ(CurrentConversationUuid(), uuid);
+  EXPECT_TRUE(
+      VerifyConversationFrameElementState("permission-allow-once-button"));
+  EXPECT_TRUE(
+      base::test::RunUntil([&] { return handler->IsAnyClientVisible(); }));
+  EXPECT_TRUE(GetNotifications().empty());
+}
+
+IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
+                       ClickingNotificationRestoresDiscardedTab) {
+  MockGenerateCallbacks response = StartBackgroundGeneration();
+  const auto uuid = conversation_handler_->get_conversation_uuid();
+  NavigateToConversationUI(uuid);
+  auto* tabs = browser()->GetTabStripModel();
+  auto* target = tabs->GetActiveTab();
+  auto* page = OpenFullPageOnNewChat();
+  auto* lifecycle =
+      resource_coordinator::TabLifecycleUnitSource::GetTabLifecycleUnitExternal(
+          target->GetContents());
+  ASSERT_TRUE(lifecycle);
+  ASSERT_TRUE(
+      lifecycle->DiscardTab(::mojom::LifecycleUnitDiscardReason::URGENT));
+  ASSERT_TRUE(base::test::RunUntil(
+      [&] { return !conversation_handler_->IsAnyClientConnected(); }));
+  CompleteResponse(std::move(response));
+  ASSERT_TRUE(WaitForRowIndicator(page, uuid, kCompletedIndicator));
+  ASSERT_EQ(GetNotifications().size(), 1u);
+
+  const int count = tabs->count();
+  ClickNotification(uuid);
+  EXPECT_EQ(tabs->count(), count);
+  EXPECT_EQ(tabs->GetActiveTab(), target);
+  EXPECT_TRUE(WaitForRowIndicator(page, uuid, kNoIndicator));
+  EXPECT_TRUE(GetNotifications().empty());
 }
 
 // Clicking the notification opens the conversation in a new tab, which clears
@@ -709,7 +958,7 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
   content::WebContents* conversation_contents =
       content::WebContents::FromRenderFrameHost(conversation_rfh_);
   MarkShown(conversation_contents);
-  const int conversation_tab = browser()->GetTabStripModel()->active_index();
+  auto* tabs = browser()->GetTabStripModel();
   ASSERT_TRUE(
       base::test::RunUntil([&] { return handler->IsAnyClientVisible(); }));
 
@@ -729,7 +978,10 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
   ASSERT_EQ(notifications.size(), 1u);
   EXPECT_EQ(notifications[0].id(), base::StrCat({"ai_chat.", uuid}));
 
-  browser()->GetTabStripModel()->ActivateTabAt(conversation_tab);
+  const int count = tabs->count();
+  ClickNotification(uuid);
+  EXPECT_EQ(tabs->count(), count);
+  ASSERT_EQ(tabs->GetActiveWebContents(), conversation_contents);
   conversation_contents->UpdateWebContentsVisibility(
       content::Visibility::VISIBLE);
   EXPECT_TRUE(WaitForRowIndicator(other_page, uuid, kNoIndicator));

@@ -257,6 +257,11 @@ AIChatUIPageHandler::AIChatUIPageHandler(
         std::make_unique<ChatContextObserver>(chat_context_web_contents, *this);
   }
 #if !BUILDFLAG(IS_ANDROID)
+  if (receiver_.is_bound()) {
+    receiver_.set_disconnect_handler(
+        base::BindOnce(&AIChatUIPageHandler::ReportDisplayedConversation,
+                       weak_ptr_factory_.GetWeakPtr(), std::nullopt));
+  }
   if (!is_standalone && tab_strip_model &&
       features::IsAIChatGlobalSidePanelEverywhereEnabled()) {
     tab_strip_model->AddObserver(this);
@@ -522,6 +527,13 @@ void AIChatUIPageHandler::OpenConversationFullPage(
   ai_chat::ClosePanelIfChatActive(owner_web_contents_);
 #endif
 }
+
+#if !BUILDFLAG(IS_ANDROID)
+void AIChatUIPageHandler::ReportDisplayedConversation(
+    const std::optional<std::string>& conversation_uuid) {
+  displayed_conversation_ = conversation_uuid;
+}
+#endif  // !BUILDFLAG(IS_ANDROID)
 
 void AIChatUIPageHandler::OpenAIChatAgentProfile() {
   CHECK(ai_chat::features::IsAIChatAgentProfileEnabled());

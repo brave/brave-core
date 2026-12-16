@@ -88,6 +88,10 @@ class AIChatUIPageHandler : public mojom::AIChatUIHandler,
   void OpenAIChatSettings() override;
   void OpenMemorySettings() override;
   void OpenConversationFullPage(const std::string& conversation_uuid) override;
+#if !BUILDFLAG(IS_ANDROID)
+  void ReportDisplayedConversation(
+      const std::optional<std::string>& conversation_uuid) override;
+#endif
   void OpenAIChatAgentProfile() override;
   void OpenURL(const GURL& url) override;
   void OpenStorageSupportUrl() override;
@@ -134,6 +138,12 @@ class AIChatUIPageHandler : public mojom::AIChatUIHandler,
       mojo::PendingReceiver<mojom::ConversationHandler> receiver,
       mojo::PendingRemote<mojom::ConversationUI> conversation_ui_handler,
       const std::optional<GURL>& workspace_url) override;
+
+#if !BUILDFLAG(IS_ANDROID)
+  const std::optional<std::string>& displayed_conversation() const {
+    return displayed_conversation_;
+  }
+#endif  // !BUILDFLAG(IS_ANDROID)
 
   void BindParentUIFrameFromChildFrame(
       mojo::PendingReceiver<mojom::ParentUIFrame> receiver);
@@ -222,6 +232,9 @@ class AIChatUIPageHandler : public mojom::AIChatUIHandler,
   // Active native folder picker for the workspace tools, if any.
   std::unique_ptr<WorkspaceFolderChooser> workspace_folder_chooser_;
 
+#if !BUILDFLAG(IS_ANDROID)
+  std::optional<std::string> displayed_conversation_;
+#endif
   mojo::Receiver<ai_chat::mojom::AIChatUIHandler> receiver_;
   mojo::Remote<ai_chat::mojom::ChatUI> chat_ui_;
 
