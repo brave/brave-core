@@ -20,29 +20,18 @@
 #define IsDuplicateOf IsDuplicateOf_ChromiumImpl
 
 // `kWidevine` and `kBraveOnDeviceSpeechModel` are handled by an override in
-// their own `PermissionRequest` subclass and the Brave Ethereum/Solana
-// permission has its own permission request prompt.
-#if BUILDFLAG(IS_ANDROID)
+// their own `PermissionRequest` subclass and the Brave Wallet permissions have
+// their own permission request prompt.
 // CHROMIUM_SRC_INTERNAL_USE
 #define BRAVE_ENUM_ITEMS_FOR_SWITCH            \
   case RequestType::kBraveEthereum:            \
   case RequestType::kBraveSolana:              \
   case RequestType::kBraveCardano:             \
   case RequestType::kBravePolkadot:            \
+  case RequestType::kBraveWalletAccount:       \
   case RequestType::kWidevine:                 \
   case RequestType::kBraveOnDeviceSpeechModel: \
     NOTREACHED();
-#else
-// CHROMIUM_SRC_INTERNAL_USE
-#define BRAVE_ENUM_ITEMS_FOR_SWITCH            \
-  case RequestType::kBraveEthereum:            \
-  case RequestType::kBraveSolana:              \
-  case RequestType::kBraveCardano:             \
-  case RequestType::kBravePolkadot:            \
-  case RequestType::kWidevine:                 \
-  case RequestType::kBraveOnDeviceSpeechModel: \
-    NOTREACHED();
-#endif
 
 // For permission strings that we also need on Android, we need to use
 // a string that has a placeholder ($1) in it.

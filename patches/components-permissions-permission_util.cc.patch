@@ -1,5 +1,5 @@
 diff --git a/components/permissions/permission_util.cc b/components/permissions/permission_util.cc
-index 77b6f67b9507155dac9df0033f772a6373f1871b..c54a8e31d18908411aefd52f8644e8e0421e9cf8 100644
+index 77b6f67b9507155dac9df0033f772a6373f1871b..aceba6dc6a5f93da56e689a939a93df763408466 100644
 --- a/components/permissions/permission_util.cc
 +++ b/components/permissions/permission_util.cc
 @@ -107,6 +107,10 @@ bool ShouldUsePrecursorOrigin(content::RenderFrameHost* render_frame_host) {
@@ -13,7 +13,7 @@ index 77b6f67b9507155dac9df0033f772a6373f1871b..c54a8e31d18908411aefd52f8644e8e0
    if (
  #if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)
        first_request == RequestType::kCameraPanTiltZoom ||
-@@ -154,6 +158,15 @@ RequestTypeForUma PermissionUtil::GetUmaValueForRequestType(
+@@ -154,6 +158,16 @@ RequestTypeForUma PermissionUtil::GetUmaValueForRequestType(
      RequestType request_type,
      std::optional<GeolocationPromptType> geolocation_prompt_type) {
    switch (request_type) {
@@ -22,6 +22,7 @@ index 77b6f67b9507155dac9df0033f772a6373f1871b..c54a8e31d18908411aefd52f8644e8e0
 +    case RequestType::kBraveSolana:
 +    case RequestType::kBraveCardano:
 +    case RequestType::kBravePolkadot:
++    case RequestType::kBraveWalletAccount:
 +    case RequestType::kBraveGoogleSignInPermission:
 +    case RequestType::kBraveOnDeviceSpeechModel:
 +    case RequestType::kBraveOpenAIChat:
@@ -29,7 +30,7 @@ index 77b6f67b9507155dac9df0033f772a6373f1871b..c54a8e31d18908411aefd52f8644e8e0
  #if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_IOS)
      case RequestType::kAmbientLogin:
        return RequestTypeForUma::PERMISSION_AMBIENT_LOGIN;
-@@ -529,6 +542,42 @@ GURL PermissionUtil::GetLastCommittedOriginAsURL(
+@@ -529,6 +543,42 @@ GURL PermissionUtil::GetLastCommittedOriginAsURL(
  ContentSettingsType PermissionUtil::PermissionTypeToContentSettingsTypeSafe(
      PermissionType permission) {
    switch (permission) {

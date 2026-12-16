@@ -102,7 +102,8 @@ bool PermissionRequestManager::IsCurrentRequestBraveWalletInitiated() const {
   return request_type == RequestType::kBraveEthereum ||
          request_type == RequestType::kBraveSolana ||
          request_type == RequestType::kBraveCardano ||
-         request_type == RequestType::kBravePolkadot;
+         request_type == RequestType::kBravePolkadot ||
+         request_type == RequestType::kBraveWalletAccount;
 #else
   return false;
 #endif
