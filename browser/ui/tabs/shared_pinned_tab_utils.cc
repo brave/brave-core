@@ -11,6 +11,7 @@
 #include "base/memory/weak_ptr.h"
 #include "base/task/sequenced_task_runner.h"
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
+#include "brave/browser/ui/tabs/shared_pinned_tab_service.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
@@ -74,6 +75,11 @@ void MaybeCloseWindowWithOnlySharedPinnedTabs(BrowserWindowInterface* browser) {
                                       browser->GetWeakPtr()));
         return false;
       });
+}
+
+content::WebContents* GetSharedContentsForDummyContents(
+    const content::WebContents* contents) {
+  return SharedPinnedTabService::GetSharedContentsForDummyContents(contents);
 }
 
 }  // namespace brave_tabs
