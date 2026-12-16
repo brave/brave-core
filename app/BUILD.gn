@@ -201,6 +201,8 @@ source_set("unit_tests") {
     "//components/private_insights",
     "//components/safe_browsing/core/common",
     "//components/search",
+    "//components/search_engines:search_engines_switches",
+    "//components/search_engines/search_engine_choice:switches",
     "//components/segmentation_platform/public",
     "//components/shared_highlighting/core/common",
     "//components/signin/public/base:signin_buildflags",
