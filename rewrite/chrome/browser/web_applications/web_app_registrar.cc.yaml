@@ -1,0 +1,21 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Keep link capturing off while kPwaNavigationCapturing is off.
+
+      Upstream inlined the flag as launched, so CapturesLinksInScope() and
+      FindAppThatCapturesLinksInScope() would treat installed apps as capturing
+      on Windows, Mac and Linux, where Brave ships it off.
+    preempt_function_impl:
+      function_name: WebAppRegistrar::CanCaptureLinksInScope
+      return_if: '!base::FeatureList::IsEnabled(::features::kPwaNavigationCapturing)'
+      return_value: 'false'
+
+  - description: Make kPwaNavigationCapturing available.
+    add_include:
+      header:
+        - content/public/common/content_features.h

@@ -1,0 +1,30 @@
+diff --git a/chrome/browser/ui/web_applications/web_app_launch_utils.cc b/chrome/browser/ui/web_applications/web_app_launch_utils.cc
+index 4057a78f496bdb26506e2b1a3bc355e55ae4589c..a7bb921f09340fded859713f46f6dd4b4f226af4 100644
+--- a/chrome/browser/ui/web_applications/web_app_launch_utils.cc
++++ b/chrome/browser/ui/web_applications/web_app_launch_utils.cc
+@@ -14,6 +14,7 @@
+ #include "base/check_op.h"
+ #include "base/command_line.h"
+ #include "base/debug/dump_without_crashing.h"
++#include "base/feature_list.h"
+ #include "base/files/file_path.h"
+ #include "base/functional/bind.h"
+ #include "base/json/values_util.h"
+@@ -84,6 +85,7 @@
+ #include "content/public/browser/render_frame_host.h"
+ #include "content/public/browser/site_instance.h"
+ #include "content/public/browser/web_contents.h"
++#include "content/public/common/content_features.h"
+ #include "extensions/buildflags/buildflags.h"
+ #include "third_party/blink/public/common/renderer_preferences/renderer_preferences.h"
+ #include "third_party/blink/public/mojom/manifest/display_mode.mojom-shared.h"
+@@ -550,7 +552,8 @@ BrowserWindowInterface* ReparentWebContentsIntoAppBrowser(
+   blink::mojom::DisplayMode display_mode =
+       registrar.GetAppEffectiveDisplayMode(app_id);
+ 
+-  if (WebAppRegistrar::IsSupportedDisplayModeForNavigationCapture(
++  if (base::FeatureList::IsEnabled(::features::kPwaNavigationCapturing) &&
++      WebAppRegistrar::IsSupportedDisplayModeForNavigationCapture(
+           display_mode)) {
+     // The Intent Picker needs to respect kFocusExisting and kNavigateExisting,
+     // by focusing such apps in the background instead of re-parenting the
