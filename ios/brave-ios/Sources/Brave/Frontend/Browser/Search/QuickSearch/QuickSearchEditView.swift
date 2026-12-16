@@ -15,8 +15,9 @@ struct QuickSearchEditView: View {
   private var onUpdate: (() -> Void)?
   private var onClose: (() -> Void)?
 
+  @Environment(\.editMode) private var editMode
+
   @State private var items: [QuickSearchItem] = []
-  @State private var editMode: EditMode = .inactive
   @State private var isPresentingCustomEngine = false
 
   init(
@@ -38,6 +39,16 @@ struct QuickSearchEditView: View {
       }
       .onMove(perform: move)
       .onDelete(perform: delete)
+      Button(
+        action: {
+          isPresentingCustomEngine = true
+        },
+        label: {
+          Text(Strings.searchSettingAddCustomEngineCellTitle)
+            .padding(.vertical, 4)
+        }
+      )
+      .disabled(editMode?.wrappedValue.isEditing ?? false)
     }
     .listStyle(.insetGrouped)
     .contentMargins(.top, 8, for: .scrollContent)
@@ -47,7 +58,6 @@ struct QuickSearchEditView: View {
     .toolbar {
       toolbarContent
     }
-    .environment(\.editMode, $editMode)
     .sheet(isPresented: $isPresentingCustomEngine) {
       CustomEngineRepresentable(profile: profile) {
         reload()
@@ -70,37 +80,8 @@ struct QuickSearchEditView: View {
         .tint(Color(braveSystemName: .textInteractive))
       }
     }
-    ToolbarItemGroup(placement: .topBarTrailing) {
-      Button {
-        withAnimation {
-          editMode = editMode.isEditing ? .inactive : .active
-        }
-      } label: {
-        if editMode.isEditing {
-          Text(Strings.done)
-        } else {
-          Label(
-            Strings.editQuickSearchEnginesAccessibilityTitle,
-            braveSystemImage: "leo.tune"
-          )
-          .labelStyle(.iconOnly)
-        }
-      }
-      .accessibilityLabel(
-        editMode.isEditing ? Strings.done : Strings.editQuickSearchEnginesAccessibilityTitle
-      )
-
-      if !editMode.isEditing {
-        Button {
-          isPresentingCustomEngine = true
-        } label: {
-          Label(
-            Strings.CustomSearchEngine.addCustomSearchEngineAccessibilityTitle,
-            braveSystemImage: "leo.plus.add"
-          )
-          .labelStyle(.iconOnly)
-        }
-      }
+    ToolbarItemGroup(placement: .primaryAction) {
+      EditButton()
     }
   }
 
