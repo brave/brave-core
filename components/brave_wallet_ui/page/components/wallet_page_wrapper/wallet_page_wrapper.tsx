@@ -202,6 +202,7 @@ export const WalletPageWrapper = (props: Props) => {
               useFullHeight={useFullHeight}
               noBackground={isMobileOrPanel && (isPortfolio || isConnection)}
               usePanelCard={shouldUsePanelCard}
+              isSidePanel={isSidePanel}
             >
               {children}
             </ContainerCard>
@@ -210,12 +211,14 @@ export const WalletPageWrapper = (props: Props) => {
               <CardHeaderWrapper
                 ref={headerRef}
                 isMobileOrPanel={isMobileOrPanel}
+                isSidePanel={isSidePanel}
               >
                 <CardHeader
                   shadowOpacity={headerShadowOpacity}
                   isMobileOrPanel={isMobileOrPanel}
                   useDarkBackground={useDarkBackground || shouldUsePanelCard}
                   backgroundOpacity={headerBackgroundOpacity}
+                  isSidePanel={isSidePanel}
                 >
                   <CardHeaderContentWrapper>
                     {cardHeader}
