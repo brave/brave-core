@@ -14,7 +14,7 @@
 
 namespace ephemeral_storage {
 
-static jboolean JNI_EphemeralStorageAndroidUtils_IsScheduledForCleanup(
+static bool JNI_EphemeralStorageAndroidUtils_IsScheduledForCleanup(
     JNIEnv* env,
     const base::android::JavaRef<jobject>& j_profile,
     const base::android::JavaRef<jstring>& j_url) {
