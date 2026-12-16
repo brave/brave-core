@@ -1,5 +1,5 @@
 diff --git a/content/browser/renderer_host/render_frame_host_manager.cc b/content/browser/renderer_host/render_frame_host_manager.cc
-index 28e0b7b1387f99e240f8c5affe7d4cbf50eee61f..b4c1ab950a1f9eabe946ce667313868913abe422 100644
+index a0e3d3cac147ac8c7dc4d2333283f7f55a3f8817..287e9884a0f113826177ff684f1bbf3d78bdc3c3 100644
 --- a/content/browser/renderer_host/render_frame_host_manager.cc
 +++ b/content/browser/renderer_host/render_frame_host_manager.cc
 @@ -3154,7 +3154,9 @@ RenderFrameHostManager::GetSiteInstanceForNavigation(

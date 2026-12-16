@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/core/dom/events/event_dispatcher.cc b/third_party/blink/renderer/core/dom/events/event_dispatcher.cc
-index e35a7e9de7d0619214cdc9a4143fdb132ffe9286..afba22ae2bd363a45a32c5e5c7a595d9ba9de46f 100644
+index e3f1a2ddaacdbfe1a9c0d1d1044ebefcf8b31321..11f284c95a5aec67e42bab60373ee05b62b94917 100644
 --- a/third_party/blink/renderer/core/dom/events/event_dispatcher.cc
 +++ b/third_party/blink/renderer/core/dom/events/event_dispatcher.cc
-@@ -467,7 +467,7 @@ inline void EventDispatcher::DispatchEventPostProcess(
+@@ -471,7 +471,7 @@ inline void EventDispatcher::DispatchEventPostProcess(
    // Call default event handlers. While the DOM does have a concept of
    // preventing default handling, the detail of which handlers are called is an
    // internal implementation detail and not part of the DOM.

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/startup_data.cc b/chrome/browser/startup_data.cc
-index 64a85c7a5cd3f22b4983f0eda260b453db44510a..13f6819c5ce3f54f817d64abbc2c2e3aa0874003 100644
+index 2a0d1e21fc7b12800cfc1a5fe1d6aa90bc23367c..fee7dae757bbeeb5e2afc9aaceca6980df81ee2c 100644
 --- a/chrome/browser/startup_data.cc
 +++ b/chrome/browser/startup_data.cc
 @@ -58,7 +58,7 @@
@@ -11,7 +11,7 @@ index 64a85c7a5cd3f22b4983f0eda260b453db44510a..13f6819c5ce3f54f817d64abbc2c2e3a
  #include "chrome/browser/extensions/chrome_extensions_browser_client.h"
  #include "extensions/browser/extensions_browser_client.h"
  #endif
-@@ -224,7 +224,7 @@ StartupData::TakeProtoDatabaseProvider() {
+@@ -225,7 +225,7 @@ StartupData::TakeProtoDatabaseProvider() {
  void StartupData::PreProfilePrefServiceInit() {
    pref_registry_ = base::MakeRefCounted<user_prefs::PrefRegistrySyncable>();
  
@@ -20,7 +20,7 @@ index 64a85c7a5cd3f22b4983f0eda260b453db44510a..13f6819c5ce3f54f817d64abbc2c2e3a
    // On desktop Android the ExtensionsBrowserClient is created here because it
    // must be initialized before BrowserContextKeyedServiceFactories are built.
    // Some factories use ExtensionsBrowserClient::Get() in their DependsOn().
-@@ -311,7 +311,7 @@ void StartupData::SetProfilePathForTesting(const base::FilePath& profile_path) {
+@@ -312,7 +312,7 @@ void StartupData::SetProfilePathForTesting(const base::FilePath& profile_path) {
  }
  #endif
  

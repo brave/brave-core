@@ -1095,6 +1095,7 @@
 # This test fails because we default omnibox::kAIModeSettings to -1 (AI Mode
 # disallowed), and it asserts the upstream default.
 -RemoteActorCredentialSharingImplTest.SearchManagedProfileWithSparkDisabled_AllowedWhenAimAllowed
+-RemoteActorCredentialSharingImplTest.UserHasAlreadyConsented_FeatureEnabled_SingleCredentialSkipsDialog
 
 # These tests fail because of mismatch in location bar height (32 vs 34)
 -OmniboxPopupUITest.FullWebUIOmniboxLayoutHelperStandardMode
@@ -1107,6 +1108,12 @@
 
 # This test fails because we disable kSegmentationPlatformFeature
 -SegmentationPlatformServiceFactoryTest.TestTipsNotificationsRanker
+
+# #permission-prompt-retry
+# This test fails because Brave shows a queued permission prompt again when a
+# primary-frame navigation ends without committing, which upstream leaves
+# queued.
+-DownloadRequestLimiterTest.BrowserNavigationAbortedWhilePromptIsPending
 
 # Tests below this point have not been diagnosed or had issues created yet.
 -AboutFlagsHistogramTest.*
