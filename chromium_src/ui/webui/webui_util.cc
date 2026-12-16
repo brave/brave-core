@@ -5,13 +5,14 @@
 
 #include "ui/webui/webui_util.h"
 
+#include <string>
+
 #include "base/no_destructor.h"
 #include "base/strings/strcat.h"
+#include "content/public/browser/web_ui_data_source.h"
 #include "content/public/common/url_constants.h"
-
-#define SetupWebUIDataSource SetupWebUIDataSource_ChromiumImpl
-#include <ui/webui/webui_util.cc>
-#undef SetupWebUIDataSource
+#include "services/network/public/mojom/content_security_policy.mojom.h"
+#include "url/url_constants.h"
 
 namespace webui {
 
@@ -29,16 +30,16 @@ bool IsChromeUntrustedDataSource(content::WebUIDataSource* source) {
 constexpr char kBraveUntrustedCSP[] =
     "script-src chrome-untrusted://resources "
     "'self';";
-}  // namespace
 
-void SetupWebUIDataSource(content::WebUIDataSource* source,
-                          base::span<const webui::ResourcePath> resources,
-                          int default_resource) {
-  SetupWebUIDataSource_ChromiumImpl(source, resources, default_resource);
+void MaybeOverrideBraveUntrustedCSP(content::WebUIDataSource* source) {
   if (IsChromeUntrustedDataSource(source)) {
     source->OverrideContentSecurityPolicy(
         network::mojom::CSPDirectiveName::ScriptSrc, kBraveUntrustedCSP);
   }
 }
 
+}  // namespace
+
 }  // namespace webui
+
+#include <ui/webui/webui_util.cc>

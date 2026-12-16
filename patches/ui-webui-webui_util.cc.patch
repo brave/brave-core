@@ -1,0 +1,19 @@
+diff --git a/ui/webui/webui_util.cc b/ui/webui/webui_util.cc
+index 864efbcbe1e2e264d82ddddd536a752a4db34751..73d88ded29b66dbd965b5efce727484a681acc4d 100644
+--- a/ui/webui/webui_util.cc
++++ b/ui/webui/webui_util.cc
+@@ -112,11 +112,14 @@ void SetupWebUIDataSource(content::WebUIDataSource* source,
+                           base::span<const ResourcePath> resources,
+                           int default_resource,
+                           bool enable_replace_i18n_in_js) {
++  [&]() -> void {
+   SetJSModuleDefaults(source, enable_replace_i18n_in_js);
+   EnableTrustedTypesCSP(source);
+   EnableImportMapCSP(source, base::span_from_ref(default_resource));
+   source->AddResourcePaths(resources);
+   source->SetDefaultResource(default_resource);
++  }();
++  MaybeOverrideBraveUntrustedCSP(source);
+ }
+ 
+ // There is another method, ash::EnableTrustedTypesCSP, used by ash-only WebUIs.
