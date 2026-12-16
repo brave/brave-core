@@ -921,6 +921,10 @@ if (!is_android) {
       ]
     }
 
+    if (enable_ai_chat) {
+      deps += [ "//brave/browser/ai_chat:interactive_ui_tests" ]
+    }
+
     if (enable_brave_ads) {
       deps += [ "//brave/browser/brave_ads/creatives/search_result_ad:interactive_ui_tests" ]
     }
