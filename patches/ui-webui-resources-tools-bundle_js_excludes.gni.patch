@@ -1,15 +1,21 @@
 diff --git a/ui/webui/resources/tools/bundle_js_excludes.gni b/ui/webui/resources/tools/bundle_js_excludes.gni
-index 544a35127374b54700255f5902e881fc5fb89d7d..904acfd0d3aaf85b174a9b5ea047ca61e137bce5 100644
+index 919268a2ae4e5479e95890e08a16f4847791a9f1..a680d493454f744988c9c67fa096c6745a1f1e41 100644
 --- a/ui/webui/resources/tools/bundle_js_excludes.gni
 +++ b/ui/webui/resources/tools/bundle_js_excludes.gni
-@@ -3,7 +3,10 @@
+@@ -3,6 +3,8 @@
  # found in the LICENSE file.
  
  # URLs to be passed as `excludes` to most (but not all) bundle_js() invocations.
 +import("//brave/ui/webui/resources/tools/sources.gni")
 +
+ _excluded_files = [
+   "resources/mojo/mojo/public/js/bindings.js",
+   "resources/mojo/mojo/public/mojom/base/time.mojom-lite.js",
+@@ -19,6 +21,7 @@ if (is_chromeos) {
+ }
+ 
  BUNDLE_JS_EXCLUDES = []
 +BUNDLE_JS_EXCLUDES += brave_resource_tools_extra_excludes
- foreach(excluded_file,
-         [
-           "resources/mojo/mojo/public/js/bindings.js",
+ foreach(excluded_file, _excluded_files) {
+   # Exclude both the chrome://resources form and the scheme-relative form.
+   BUNDLE_JS_EXCLUDES += [

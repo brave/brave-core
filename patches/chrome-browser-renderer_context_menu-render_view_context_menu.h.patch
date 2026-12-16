@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/renderer_context_menu/render_view_context_menu.h b/chrome/browser/renderer_context_menu/render_view_context_menu.h
-index 8735b5129f2f6fa49578bc588db96ec5b4a3e032..97646156d860be2b454ae60e3e66cc7c70eb9bd1 100644
+index cf3b196945431c9f65e2e8ec79cdba982576ed1c..f23970f8c3818ffc54b3396ace82c014e302662b 100644
 --- a/chrome/browser/renderer_context_menu/render_view_context_menu.h
 +++ b/chrome/browser/renderer_context_menu/render_view_context_menu.h
-@@ -116,7 +116,7 @@ enum class SplitTabLayout;
+@@ -120,7 +120,7 @@ enum class SplitTabLayout;
  }
  #endif
  
@@ -11,7 +11,7 @@ index 8735b5129f2f6fa49578bc588db96ec5b4a3e032..97646156d860be2b454ae60e3e66cc7c
      : public RenderViewContextMenuBase,
        public custom_handlers::ProtocolHandlerRegistry::Observer {
   public:
-@@ -138,15 +138,15 @@ class RenderViewContextMenu
+@@ -142,15 +142,15 @@ class RenderViewContextMenu
        base::OnceCallback<void(content::RenderFrameHost*,
                                blink::mojom::PluginActionType)>;
  
@@ -31,7 +31,7 @@ index 8735b5129f2f6fa49578bc588db96ec5b4a3e032..97646156d860be2b454ae60e3e66cc7c
  
    void MenuClosed(ui::SimpleMenuModel* source) override;
  
-@@ -169,7 +169,7 @@ class RenderViewContextMenu
+@@ -173,7 +173,7 @@ class RenderViewContextMenu
    // Registers a one-time callback that will be called the next time a context
    // menu is shown.
    static void RegisterMenuShownCallbackForTesting(
@@ -40,7 +40,7 @@ index 8735b5129f2f6fa49578bc588db96ec5b4a3e032..97646156d860be2b454ae60e3e66cc7c
  
    // Register a one-time callback that will be called the next time a plugin
    // action is executed from a given render frame.
-@@ -275,6 +275,7 @@ class RenderViewContextMenu
+@@ -279,6 +279,7 @@ class RenderViewContextMenu
            navigation_handle_callback) override;
  
   private:
@@ -48,7 +48,7 @@ index 8735b5129f2f6fa49578bc588db96ec5b4a3e032..97646156d860be2b454ae60e3e66cc7c
    std::u16string GetElidedSelectionText(size_t max_length,
                                          gfx::BreakType break_type);
  
-@@ -337,7 +338,7 @@ class RenderViewContextMenu
+@@ -341,7 +342,7 @@ class RenderViewContextMenu
    bool IsInProgressiveWebApp() const;
    bool IsLinkToIsolatedWebApp() const;
  
@@ -57,7 +57,7 @@ index 8735b5129f2f6fa49578bc588db96ec5b4a3e032..97646156d860be2b454ae60e3e66cc7c
    void AppendDevtoolsForUnpackedExtensions();
    void AppendLinkItems();
    void AppendCopyLinkLocationItem();
-@@ -361,7 +362,7 @@ class RenderViewContextMenu
+@@ -365,7 +366,7 @@ class RenderViewContextMenu
    void AppendTranslateItem();
    void AppendTranslateOrPartialTranslateItem();
    void AppendMediaRouterItem();
@@ -66,9 +66,9 @@ index 8735b5129f2f6fa49578bc588db96ec5b4a3e032..97646156d860be2b454ae60e3e66cc7c
    void AppendSaveToMemoryBanksItem();
    void AppendBrowseMemoryBanksItem();
    bool CanSaveImageToMemoryBanks() const;
-@@ -692,7 +693,7 @@ class RenderViewContextMenu
-   // The document the menu was opened on. It can go away while the menu is open.
-   const content::WeakDocumentPtr source_document_at_menu_open_;
+@@ -707,7 +708,7 @@ class RenderViewContextMenu
+   const bool is_source_pdf_process_;
+ #endif
  
 -  base::WeakPtrFactory<RenderViewContextMenu> weak_pointer_factory_{this};
 +  base::WeakPtrFactory<RenderViewContextMenu_Chromium> weak_pointer_factory_{this};
