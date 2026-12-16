@@ -32,7 +32,6 @@ import android.widget.TextView;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.StringRes;
 import androidx.annotation.VisibleForTesting;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.core.hardware.fingerprint.FingerprintManagerCompat;
 
@@ -68,9 +67,11 @@ import org.chromium.chrome.browser.crypto_wallet.activities.BraveWalletBaseActiv
 import org.chromium.chrome.browser.preferences.ChromeSharedPreferences;
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.profiles.ProfileManager;
+import org.chromium.chrome.browser.tab.TabLaunchType;
 import org.chromium.chrome.browser.tabmodel.TabModelSelector;
 import org.chromium.chrome.browser.util.TabUtils;
 import org.chromium.components.embedder_support.util.UrlUtilities;
+import org.chromium.content_public.browser.LoadUrlParams;
 import org.chromium.ui.text.ChromeClickableSpan;
 import org.chromium.url.GURL;
 import org.chromium.url.Origin;
@@ -907,8 +908,7 @@ public class Utils {
                 .collect(Collectors.toList());
     }
 
-    public static void openAddress(
-            String toAppend, AppCompatActivity activity, int coinType, NetworkInfo networkInfo) {
+    public static void openAddress(String toAppend, int coinType, NetworkInfo networkInfo) {
         String blockExplorerUrl = Arrays.toString(networkInfo.blockExplorerUrls);
         if (blockExplorerUrl.length() > 2) {
             blockExplorerUrl = blockExplorerUrl.substring(1, blockExplorerUrl.length() - 1);
@@ -926,7 +926,23 @@ public class Utils {
                 blockExplorerUrl += toAppend;
             }
         }
-        TabUtils.openUrlInCustomTab(activity, blockExplorerUrl);
+
+        // Open the explorer as a cross-site navigation (opaque initiator) so SameSite=Strict
+        // cookies are withheld, matching the WebUI wallet handlers. A plain custom tab has no
+        // initiator and would send Strict cookies.
+        LoadUrlParams params = BlockExplorerUrlParams.create(blockExplorerUrl);
+        if (params == null) {
+            return;
+        }
+        try {
+            BraveActivity braveActivity = BraveActivity.getBraveActivity();
+            braveActivity
+                    .getTabCreator(/* incognito= */ false)
+                    .createNewTab(params, TabLaunchType.FROM_LINK, /* parent= */ null);
+            TabUtils.bringChromeTabbedActivityToTheTop(braveActivity);
+        } catch (BraveActivity.BraveActivityNotFoundException e) {
+            Log.e(TAG, "openAddress", e);
+        }
     }
 
     /**

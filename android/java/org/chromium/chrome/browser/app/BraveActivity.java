@@ -2007,7 +2007,7 @@ public abstract class BraveActivity extends ChromeActivity
 
     public void viewOnBlockExplorer(
             String address, @CoinType.EnumType int coinType, NetworkInfo networkInfo) {
-        Utils.openAddress("/address/" + address, this, coinType, networkInfo);
+        Utils.openAddress("/address/" + address, coinType, networkInfo);
     }
 
     public void openBraveWalletDAppsActivity(

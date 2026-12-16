@@ -118,7 +118,6 @@ public class AddTokenFragment extends BaseDAppsFragment {
                                                                 + mCurrentAddSuggestTokenRequest
                                                                         .token
                                                                         .contractAddress,
-                                                        (BraveWalletBaseActivity) activity,
                                                         mCurrentAddSuggestTokenRequest.token.coin,
                                                         selectedNetwork);
                                             }
