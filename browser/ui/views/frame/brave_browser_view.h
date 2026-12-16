@@ -33,6 +33,7 @@
 #include "chrome/browser/ui/views/frame/contents_web_view.h"
 #include "components/prefs/pref_member.h"
 #include "components/tabs/public/tab_interface.h"
+#include "extensions/buildflags/buildflags.h"
 #include "ui/base/accelerators/accelerator.h"
 #include "ui/base/metadata/metadata_header_macros.h"
 #include "ui/gfx/geometry/rounded_corners_f.h"

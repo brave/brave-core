@@ -26,6 +26,7 @@
 #include "mojo/public/cpp/bindings/pending_remote.h"
 
 #if BUILDFLAG(IS_ANDROID)
+#include "base/android/scoped_java_ref.h"
 #include "chrome/android/chrome_jni_headers/BraveLeoMojomHelper_jni.h"
 #include "content/public/browser/android/browser_context_handle.h"
 #endif

@@ -9,6 +9,7 @@
 #include "brave/browser/ui/views/tabs/brave_tab_strip_layout_helper.h"
 #include "brave/components/constants/pref_names.h"
 #include "chrome/browser/ui/layout_constants.h"
+#include "components/prefs/pref_service.h"
 
 #include <chrome/browser/ui/views/tabs/tab.cc>
 

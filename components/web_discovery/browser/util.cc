@@ -8,6 +8,7 @@
 #include <utility>
 
 #include "base/command_line.h"
+#include "base/strings/strcat.h"
 #include "brave/components/brave_domains/service_domains.h"
 #include "brave/components/web_discovery/common/features.h"
 #include "third_party/abseil-cpp/absl/strings/str_format.h"
