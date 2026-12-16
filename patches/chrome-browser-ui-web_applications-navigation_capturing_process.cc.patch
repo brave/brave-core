@@ -1,0 +1,20 @@
+diff --git a/chrome/browser/ui/web_applications/navigation_capturing_process.cc b/chrome/browser/ui/web_applications/navigation_capturing_process.cc
+index 4a4df3567689f99163dd3a11d8bb9e36be0d5e4e..cf14ae04b5a4bc76f1fbd1b3ac26ce804ebfee68 100644
+--- a/chrome/browser/ui/web_applications/navigation_capturing_process.cc
++++ b/chrome/browser/ui/web_applications/navigation_capturing_process.cc
+@@ -60,6 +60,7 @@
+ #include "content/public/browser/render_frame_host.h"
+ #include "content/public/browser/site_isolation_policy.h"
+ #include "content/public/browser/web_contents.h"
++#include "content/public/common/content_features.h"
+ #include "services/network/public/mojom/web_sandbox_flags.mojom-shared.h"
+ #include "third_party/blink/public/mojom/manifest/display_mode.mojom-shared.h"
+ #include "ui/base/mojom/window_open_disposition.mojom-shared.h"
+@@ -1656,6 +1657,7 @@ void NavigationCapturingProcess::OnAttachedToNavigationHandle() {
+ }
+ 
+ bool NavigationCapturingProcess::IsNavigationCapturingEnabledForDisplayMode() {
++  if (!base::FeatureList::IsEnabled(::features::kPwaNavigationCapturing)) return false;
+   return !first_navigation_app_display_mode_ ||
+          WebAppRegistrar::IsSupportedDisplayModeForNavigationCapture(
+              *first_navigation_app_display_mode_);
