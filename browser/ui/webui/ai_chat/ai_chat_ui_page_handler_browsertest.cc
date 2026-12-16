@@ -282,7 +282,7 @@ IN_PROC_BROWSER_TEST_F(AIChatUIPageHandlerBrowserTest, ProcessPdfFile) {
     EXPECT_FALSE(result->extracted_text.has_value());
     return;
   }
-#endif
+#endif  // BUILDFLAG(IS_ANDROID)
   ASSERT_TRUE(result->extracted_text.has_value());
   EXPECT_EQ(*result->extracted_text, kExpectedPdfText);
 }

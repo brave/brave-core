@@ -28,16 +28,16 @@ constexpr base::TimeDelta kExtractionTimeout = base::Seconds(30);
 
 }  // namespace
 
-// static
-bool PdfTextExtractorAndroid::IsSupported() {
-  return Java_PdfTextExtractorBridge_isSupported(
-      base::android::AttachCurrentThread());
-}
-
 PdfTextExtractorAndroid::PdfTextExtractorAndroid() = default;
 
 PdfTextExtractorAndroid::~PdfTextExtractorAndroid() {
   Cleanup();
+}
+
+// static
+bool PdfTextExtractorAndroid::IsSupported() {
+  return Java_PdfTextExtractorBridge_isSupported(
+      base::android::AttachCurrentThread());
 }
 
 void PdfTextExtractorAndroid::ExtractText(
