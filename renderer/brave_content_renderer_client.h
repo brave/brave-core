@@ -20,6 +20,10 @@ namespace blink {
 class WebServiceWorkerContextProxy;
 }
 
+namespace content {
+class KeySystemSupportClient;
+}
+
 class BraveContentRendererClient : public ChromeContentRendererClient {
  public:
   BraveContentRendererClient();
@@ -31,7 +35,7 @@ class BraveContentRendererClient : public ChromeContentRendererClient {
   void RenderThreadStarted() override;
   void SetRuntimeFeaturesDefaultsBeforeBlinkInitialization() override;
   void RenderFrameCreated(content::RenderFrame* render_frame) override;
-  std::unique_ptr<media::KeySystemSupportRegistration> GetSupportedKeySystems(
+  std::unique_ptr<content::KeySystemSupportClient> GetSupportedKeySystems(
       content::RenderFrame* render_frame,
       media::GetSupportedKeySystemsCB cb) override;
   void RunScriptsAtDocumentStart(content::RenderFrame* render_frame) override;
