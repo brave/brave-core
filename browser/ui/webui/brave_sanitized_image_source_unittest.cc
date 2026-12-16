@@ -191,8 +191,7 @@ TEST_F(BraveSanitizedImageSourceTest, DotPadOnNonBraveCDNButValidIsDecoded) {
   EXPECT_TRUE(Decode(url, kValidImage));
 }
 
-TEST_F(BraveSanitizedImageSourceTest,
-       LocalAndLoopbackUrlsBlockLocalRequest) {
+TEST_F(BraveSanitizedImageSourceTest, LocalAndLoopbackUrlsBlockLocalRequest) {
   const char* kBlockedUrls[] = {
       "https://127.0.0.1:8377/icon.png",
       "https://[::ffff:127.0.0.1]:8377/icon.png",
@@ -228,5 +227,3 @@ TEST(BraveSanitizedImageSourceAccessControlTest, AllowsBraveNewsWhenUntrusted) {
                 "chrome-untrusted://news"),
             "");
 }
-
-

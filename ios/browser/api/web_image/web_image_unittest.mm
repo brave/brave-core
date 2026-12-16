@@ -46,7 +46,8 @@ TEST_F(WebImageDownloaderTest, LocalNetworkUrlsBlockLocalRequest) {
 
     [downloader downloadImage:[NSURL URLWithString:url_string]
                    completion:^(UIImage* result, NSInteger http_response_code,
-                                NSURL* response_url){}];
+                                NSURL* response_url){
+                   }];
 
     const GURL url(url_string.UTF8String);
     test_factory.WaitForRequest(url);
