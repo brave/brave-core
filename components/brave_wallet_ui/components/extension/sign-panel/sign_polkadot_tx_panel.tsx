@@ -24,9 +24,7 @@ import {
 import NavButton from '$wallet/components/extension/buttons/nav-button/index'
 import CreateSiteOrigin from '$wallet/components/shared/create-site-origin/index'
 import { TransactionQueueSteps } from '$wallet/components/extension/confirm-transaction-panel/common/queue'
-import {
-  DetailText, //
-} from '$wallet/components/extension/pending_transaction_details/pending_transaction_details.styles'
+import { PolkadotDetailText } from './sign_polkadot_tx_panel.style'
 
 // Styled Components
 import {
@@ -359,9 +357,7 @@ export const SignPolkadotTxPanel = ({
       )}
       {!showSummary && signStep === SignDataSteps.SignData && (
         <MessageBox width='100%'>
-          <DetailText style={{ whiteSpace: 'pre-wrap' }}>
-            {rawPayload}
-          </DetailText>
+          <PolkadotDetailText>{rawPayload}</PolkadotDetailText>
         </MessageBox>
       )}
       <Column
