@@ -63,17 +63,29 @@ tests may use real storage. Keep simple value objects real.
 
 ## Test the API, Not Implementation
 
-**Focus on public interfaces:**
+**Unit tests MUST test only the public API of the code under test. A refactor
+that does not change observable behavior MUST NOT break any unit test.**
 
 - Allows internal implementation changes without breaking tests
 - Provides accurate usage examples for other developers
 - Makes tests more maintainable
+
+NEVER couple a test to how the behavior is implemented: private state, internal
+helper functions or classes, or symbols that are not declared in the public
+header (for example, forward-declaring a function from the `.cc` file in the
+test so it can be called directly). Drive the public entry points and assert
+only on observable results. Cover edge cases by varying the inputs to those
+entry points, not by testing each internal step separately.
 
 **BAD:**
 
 ```cpp
 // ❌ Testing internal implementation details
 EXPECT_EQ(object->private_state_, 42);
+
+// ❌ Calling an internal helper that is not part of the public header
+bool IsAllowed(const GURL& url);  // declared in the test, defined in the .cc
+EXPECT_TRUE(IsAllowed(url));
 ```
 
 **GOOD:**
@@ -82,7 +94,17 @@ EXPECT_EQ(object->private_state_, 42);
 // ✅ Testing public API behavior
 EXPECT_TRUE(object->IsReady());
 EXPECT_EQ(object->GetValue(), 42);
+
+// ✅ Exercising the same logic through the public entry point, with the
+// inputs set up via the public constructor/factory
+auto throttle = std::make_unique<MyThrottle>(&navigation_handle);
+EXPECT_EQ(throttle->WillRedirectRequest().action(),
+          content::NavigationThrottle::CANCEL);
 ```
+
+Before committing a test, ask: if I rename, split, or inline an internal
+function without changing behavior, does any test fail? If so, the test is
+coupled to the implementation.
 
 ---
 
