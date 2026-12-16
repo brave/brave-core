@@ -824,6 +824,46 @@ TEST_F(BraveAdsConversionsTest,
   second_run_loop.Run();
 }
 
+TEST_F(BraveAdsConversionsTest,
+       DoNotAttributeExtractedOrderToASupersededConversionCheck) {
+  // Arrange
+  const base::test::ScopedFeatureList scoped_feature_list(kConversionsFeature);
+
+  test::MockTokenGenerator(/*count=*/1);
+
+  const std::vector<GURL> redirect_chain = {GURL("https://foo.com/bar")};
+  ads_client_notifier_.NotifyTabDidChange(test::kTabId, redirect_chain,
+                                          /*is_new_navigation=*/true,
+                                          /*is_restoring=*/false,
+                                          /*is_visible=*/true);
+
+  const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
+                                  /*use_random_uuids=*/true);
+  CampaignConversionInfo campaign_conversion =
+      test::BuildCampaignConversion(ad.campaign_id, test::kMatchingUrlPattern,
+                                    /*observation_window=*/base::Days(30));
+  campaign_conversion.should_extract_id = true;
+  database::SaveCampaignConversions({campaign_conversion});
+  test::RecordAdEvents(ad, {mojom::ConfirmationType::kServedImpression,
+                            mojom::ConfirmationType::kClicked});
+  ads_client_notifier_.NotifyOrderIdResolved(test::kTabId,
+                                             redirect_chain.back(), "order-a");
+
+  // Act & Assert: a second conversion check for the same tab starts, and
+  // the tab's cached order changes, before the first check's own async
+  // chain resolves. The first check must not attach whatever order the
+  // tab happens to cache by the time it finally reads it, since that order
+  // could belong to the second, superseding check instead of its own.
+  base::RunLoop run_loop;
+  VerifyOnDidConvertAdExpectation(ad, ConversionActionType::kClickThrough,
+                                  run_loop.QuitClosure());
+  GetConversions().MaybeConvert(test::kTabId, redirect_chain);
+  ads_client_notifier_.NotifyOrderIdResolved(test::kTabId,
+                                             redirect_chain.back(), "order-b");
+  GetConversions().MaybeConvert(test::kTabId, redirect_chain);
+  run_loop.Run();
+}
+
 struct AttributeRequestedOrderFieldsOnlyParamInfo {
   bool should_extract_id;
   bool should_extract_value;
