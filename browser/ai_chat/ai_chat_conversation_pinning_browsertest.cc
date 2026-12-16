@@ -3,6 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
+#include <optional>
 #include <string>
 #include <string_view>
 #include <tuple>
@@ -199,15 +200,15 @@ class AIChatConversationPinningBrowserTest
 
   // Clicks the menu item with the string |message_id| in the row of
   // conversation |uuid|, or in the open conversation's own menu when |uuid| is
-  // empty, once |page| shows it.
+  // std::nullopt, once |page| shows it.
   testing::AssertionResult ClickMenuItem(
       content::RenderFrameHost* page,
-      std::string_view uuid,
+      std::optional<std::string_view> uuid,
       int message_id,
       base::Location location = base::Location::Current()) {
     const std::string click_function = content::JsReplace(
-        kClickMenuItemFunction, uuid, l10n_util::GetStringUTF8(message_id),
-        kClicked, kNoMenuItem);
+        kClickMenuItemFunction, uuid.value_or(""),
+        l10n_util::GetStringUTF8(message_id), kClicked, kNoMenuItem);
     // Clicks once, as soon as the item is rendered.
     return WaitForResult(page, click_function, kClicked,
                          /*side_effect_free=*/false, location);
@@ -243,7 +244,8 @@ IN_PROC_BROWSER_TEST_F(AIChatConversationPinningBrowserTest,
   content::RenderFrameHost* page = conversation_rfh_;
   ASSERT_TRUE(WaitForRowSection(page, uuid, kPinnedSection));
 
-  ASSERT_TRUE(ClickMenuItem(page, "", IDS_CHAT_UI_MENU_UNPIN_CONVERSATION));
+  ASSERT_TRUE(
+      ClickMenuItem(page, std::nullopt, IDS_CHAT_UI_MENU_UNPIN_CONVERSATION));
 
   EXPECT_TRUE(WaitForRowSection(page, uuid, kNoSection));
 }
@@ -269,7 +271,8 @@ IN_PROC_BROWSER_TEST_F(AIChatConversationPinningBrowserTest,
     }
     ASSERT_TRUE(WaitForRowSection(page, uuid, kNoRow));
 
-    ASSERT_TRUE(ClickMenuItem(page, "", IDS_CHAT_UI_MENU_RENAME_CONVERSATION));
+    ASSERT_TRUE(ClickMenuItem(page, std::nullopt,
+                              IDS_CHAT_UI_MENU_RENAME_CONVERSATION));
 
     EXPECT_TRUE(WaitForRowSection(page, uuid, section));
     EXPECT_TRUE(WaitForResult(
