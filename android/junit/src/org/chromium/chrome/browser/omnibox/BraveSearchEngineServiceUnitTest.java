@@ -34,8 +34,10 @@ import org.chromium.chrome.browser.omnibox.status.StatusProperties.StatusIconRes
 import org.chromium.chrome.browser.profiles.Profile;
 import org.chromium.chrome.browser.search_engines.SearchEngineType;
 import org.chromium.chrome.browser.search_engines.TemplateUrlServiceFactory;
+import org.chromium.chrome.browser.search_engines.settings.SearchEngineIconUtils;
 import org.chromium.chrome.browser.ui.favicon.FaviconHelper;
 import org.chromium.components.image_fetcher.ImageFetcher;
+import org.chromium.components.search_engines.SearchEngineAssets;
 import org.chromium.components.search_engines.TemplateUrl;
 import org.chromium.components.search_engines.TemplateUrlService;
 import org.chromium.url.GURL;
@@ -94,7 +96,14 @@ public class BraveSearchEngineServiceUnitTest {
         LocaleManager.getInstance().setDelegateForTest(mLocaleManagerDelegate);
 
         lenient().doReturn("other").when(mTemplateUrl).getKeyword();
-        mSearchEngineService = new SearchEngineService(mProfile, mFaviconHelper, mImageFetcher);
+        mSearchEngineService =
+                new SearchEngineService(
+                        mProfile,
+                        new SearchEngineAssets(
+                                SearchEngineIconUtils.createFaviconFetcher(
+                                        mProfile, mFaviconHelper),
+                                /* useStarterPackVectorIcons= */ true),
+                        mImageFetcher);
         mSearchEngineService.addIconObserver(mEngineIconObserver);
         // Construction looks up the icon of the initial engine; only later lookups are of interest.
         clearInvocations(mEngineIconObserver, mFaviconHelper);
