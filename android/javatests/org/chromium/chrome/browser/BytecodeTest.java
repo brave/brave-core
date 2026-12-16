@@ -1116,13 +1116,15 @@ public class BytecodeTest {
                         "org/chromium/chrome/browser/toolbar/adaptive/AdaptiveToolbarPrefs",
                         "getCustomizationSetting",
                         MethodModifier.STATIC,
-                        int.class));
+                        int.class,
+                        Profile.class));
         Assert.assertTrue(
                 methodExists(
                         "org/chromium/chrome/browser/toolbar/adaptive/AdaptiveToolbarPrefs",
                         "isCustomizationPreferenceEnabled",
                         MethodModifier.STATIC,
-                        boolean.class));
+                        boolean.class,
+                        Profile.class));
         Assert.assertTrue(
                 methodExists(
                         "org/chromium/chrome/browser/password_manager/PasswordManagerHelper",

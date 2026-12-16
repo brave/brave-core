@@ -673,6 +673,7 @@ test("brave_unit_tests") {
 
     deps += [
       "//brave:brave_pak_assets",
+      "//brave/browser/android/preferences:unit_tests",
       "//brave/browser/android/youtube_script_injector:unit_tests",
       "//brave/browser/password_manager/android:unit_tests",
       "//brave/browser/ui/webui/new_tab_takeover/android:unit_tests",
