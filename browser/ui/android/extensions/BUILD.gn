@@ -93,8 +93,11 @@ source_set("chromium_impl") {
   deps = [
     ":jni_headers",
     "//brave/browser/extensions",
+    "//chrome/browser:browser_process",
+    "//chrome/browser/notifications",
     "//chrome/browser/prefs",
     "//chrome/browser/profiles:profile",
+    "//chrome/browser/profiles:profile_manager",
     "//chrome/browser/ui/android/extensions:public",
     "//chrome/browser/ui/toolbar",
     "//content/public/browser",
