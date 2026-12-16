@@ -1,8 +1,8 @@
 diff --git a/components/signin/public/base/signin_switches.cc b/components/signin/public/base/signin_switches.cc
-index fc51eea2bfaf7df20b144e977bb2f24e67296105..cdd86774f0bcc1644c052bb89a40918063c30cca 100644
+index c5844ed5c423907daf9e3fbcafb340f4267de2e0..9501e939c21315159c4c586ef00e16b7739201cd 100644
 --- a/components/signin/public/base/signin_switches.cc
 +++ b/components/signin/public/base/signin_switches.cc
-@@ -691,9 +691,9 @@ BASE_FEATURE(kFirstRunDesktopChoiceScreenRefresh,
+@@ -714,9 +714,9 @@ BASE_FEATURE(kFirstRunDesktopChoiceScreenRefresh,
  
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX)
  #if BUILDFLAG(IS_WIN)
@@ -14,7 +14,7 @@ index fc51eea2bfaf7df20b144e977bb2f24e67296105..cdd86774f0bcc1644c052bb89a409180
  #endif
  bool IsFirstRunDesktopRefreshEnabled(bool is_in_search_engine_choice_region) {
    if (is_in_search_engine_choice_region &&
-@@ -982,8 +982,8 @@ BASE_FEATURE(kSupportSigninInterceptionInPopups,
+@@ -1002,8 +1002,8 @@ BASE_FEATURE(kSupportSigninInterceptionInPopups,
  BASE_FEATURE(kSupportWebSigninAddSession, base::FEATURE_ENABLED_BY_DEFAULT);
  #endif  // BUILDFLAG(IS_ANDROID)
  
@@ -23,5 +23,5 @@ index fc51eea2bfaf7df20b144e977bb2f24e67296105..cdd86774f0bcc1644c052bb89a409180
 +BASE_OVERRIDDEN_FEATURE(kSyncEnableBookmarksInTransportMode,
 +             base::FEATURE_DISABLED_BY_DEFAULT);
  
- #if BUILDFLAG(IS_CHROMEOS)
- BASE_FEATURE(kUndoChromeOsUseConsentLevelSignin,
+ #if BUILDFLAG(IS_IOS)
+ BASE_FEATURE(kTrackAllDeviceAccountsIos, base::FEATURE_DISABLED_BY_DEFAULT);

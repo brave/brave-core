@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/toolbar/toolbar_button.h b/chrome/browser/ui/views/toolbar/toolbar_button.h
-index d07788186e8f89111ae22ad8348ab9ca9da17008..87f95e8f9f6c9ad05a708e37d60847b588c3d2dd 100644
+index 560fdd5b047020441cef9c493cffa6ffa77df736..96c0b290a224d1f11b26f2eeb09b14eabca8b556 100644
 --- a/chrome/browser/ui/views/toolbar/toolbar_button.h
 +++ b/chrome/browser/ui/views/toolbar/toolbar_button.h
-@@ -48,9 +48,9 @@ class MenuRunner;
+@@ -47,9 +47,9 @@ class MenuRunner;
  
  // This class provides basic drawing and mouse-over behavior for buttons
  // appearing in the toolbar.
@@ -14,7 +14,7 @@ index d07788186e8f89111ae22ad8348ab9ca9da17008..87f95e8f9f6c9ad05a708e37d60847b5
  
   public:
    enum class Edge {
-@@ -64,27 +64,27 @@ class ToolbarButton : public views::LabelButton,
+@@ -63,27 +63,27 @@ class ToolbarButton : public views::LabelButton,
  
    // More convenient form of the ctor below, when |model| and |tab_strip_model|
    // are both nullptr.
@@ -48,7 +48,7 @@ index d07788186e8f89111ae22ad8348ab9ca9da17008..87f95e8f9f6c9ad05a708e37d60847b5
                      std::optional<SkColor> highlight_color);
  
    // Sets the leading margin when the browser is maximized and updates layout to
-@@ -118,7 +118,7 @@ class ToolbarButton : public views::LabelButton,
+@@ -117,7 +117,7 @@ class ToolbarButton : public views::LabelButton,
    virtual void UpdateIcon();
  
    // Returns the button's corner radius for `edge`.
@@ -57,7 +57,7 @@ index d07788186e8f89111ae22ad8348ab9ca9da17008..87f95e8f9f6c9ad05a708e37d60847b5
  
    // Gets/Sets |layout_insets_|, see comment there.
    std::optional<gfx::Insets> GetLayoutInsets() const;
-@@ -172,6 +172,11 @@ class ToolbarButton : public views::LabelButton,
+@@ -171,6 +171,11 @@ class ToolbarButton : public views::LabelButton,
  
    void SetInternalPadding(gfx::Insets insets);
  
@@ -69,7 +69,7 @@ index d07788186e8f89111ae22ad8348ab9ca9da17008..87f95e8f9f6c9ad05a708e37d60847b5
   protected:
    struct VectorIcons {
      // RAW_PTR_EXCLUSION: Never allocated by PartitionAlloc (always points to a
-@@ -260,7 +265,7 @@ class ToolbarButton : public views::LabelButton,
+@@ -259,7 +264,7 @@ class ToolbarButton : public views::LabelButton,
  
    class HighlightColorAnimation : gfx::AnimationDelegate {
     public:
@@ -78,7 +78,7 @@ index d07788186e8f89111ae22ad8348ab9ca9da17008..87f95e8f9f6c9ad05a708e37d60847b5
      HighlightColorAnimation(const HighlightColorAnimation&) = delete;
      HighlightColorAnimation& operator=(const HighlightColorAnimation&) = delete;
      ~HighlightColorAnimation() override;
-@@ -295,7 +300,7 @@ class ToolbarButton : public views::LabelButton,
+@@ -294,7 +299,7 @@ class ToolbarButton : public views::LabelButton,
  
      void ClearHighlightColor();
  
@@ -87,7 +87,7 @@ index d07788186e8f89111ae22ad8348ab9ca9da17008..87f95e8f9f6c9ad05a708e37d60847b5
  
      // A highlight color is used to signal special states. When set this color
      // is used as a base for background, text, border and ink drops. When not
-@@ -380,7 +385,7 @@ class ToolbarButton : public views::LabelButton,
+@@ -371,7 +376,7 @@ class ToolbarButton : public views::LabelButton,
  
    base::CallbackListSubscription subscription_ =
        ui::TouchUiController::Get()->RegisterCallback(
@@ -95,8 +95,8 @@ index d07788186e8f89111ae22ad8348ab9ca9da17008..87f95e8f9f6c9ad05a708e37d60847b5
 +          base::BindRepeating(&ToolbarButton_ChromiumImpl::TouchUiChanged,
                                base::Unretained(this)));
  
-   // Default background color
-@@ -390,26 +395,26 @@ class ToolbarButton : public views::LabelButton,
+   // Default background color id
+@@ -379,26 +384,26 @@ class ToolbarButton : public views::LabelButton,
        ChromeColorIds::kChromeColorsStart;
  
    // A factory for tasks that show the dropdown context menu for the button.

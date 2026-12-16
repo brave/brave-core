@@ -1,8 +1,8 @@
 diff --git a/components/sync_device_info/device_info.h b/components/sync_device_info/device_info.h
-index 818c822d728721746196637afad9a5c53c108f9e..72356c511428b625036e1d18e741de2dfb5d618c 100644
+index 6716b238b8aab922f71ced4c8da5f57f3340068c..f08045fb157a51c99c7137371aa71562ae9cc957 100644
 --- a/components/sync_device_info/device_info.h
 +++ b/components/sync_device_info/device_info.h
-@@ -254,7 +254,9 @@ class DeviceInfo {
+@@ -280,7 +280,9 @@ class DeviceInfo {
        base::flat_set<std::string> glic_experimental_triggering_capabilities,
        std::optional<std::string> android_os_build_fingerprint_prefix,
        std::optional<PersonalContextInfo> personal_context_info,
@@ -13,9 +13,9 @@ index 818c822d728721746196637afad9a5c53c108f9e..72356c511428b625036e1d18e741de2d
  
    DeviceInfo& operator=(const DeviceInfo&) = delete;
  
-@@ -403,6 +405,22 @@ class DeviceInfo {
+@@ -432,6 +434,22 @@ class DeviceInfo {
    void set_glic_experimental_triggering_capabilities(
-       const base::flat_set<std::string>& capabilities);
+       base::flat_set<std::string> capabilities);
  
 +  DeviceInfo(DeviceInfo&&);
 +
@@ -36,7 +36,7 @@ index 818c822d728721746196637afad9a5c53c108f9e..72356c511428b625036e1d18e741de2d
   private:
    // Used by DeepCopyForTesting().
    DeviceInfo(const DeviceInfo& other);
-@@ -487,6 +505,7 @@ class DeviceInfo {
+@@ -516,6 +534,7 @@ class DeviceInfo {
    // |IsStoredLocalDeviceInfoStillAccurate| in device_info_sync_bridge.cc or
    // else changes in that member might not trigger uploads of updated
    // DeviceInfos.

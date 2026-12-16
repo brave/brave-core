@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/android/context_menu_helper.cc b/chrome/browser/ui/android/context_menu_helper.cc
-index 20a943b722699f3655f0d7837f4eafbc686ffcef..a9cb674c1fd146542681c693b1f0a87344e21561 100644
+index 7b1c3027cceb9772f9b0d5d3fd871668d1ec8ceb..ef8f6deac15d9cfcb228308c0b24dbab6047a4ef 100644
 --- a/chrome/browser/ui/android/context_menu_helper.cc
 +++ b/chrome/browser/ui/android/context_menu_helper.cc
 @@ -24,10 +24,10 @@
@@ -25,7 +25,7 @@ index 20a943b722699f3655f0d7837f4eafbc686ffcef..a9cb674c1fd146542681c693b1f0a873
 -#endif  // BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
 +#endif  // BUILDFLAG(ENABLE_EXTENSIONS_CORE)
    JNIEnv* env = jni_zero::AttachCurrentThread();
-   Java_ContextMenuHelper_destroy(env, GetJavaObject(env));
+   GetJavaObject(env)->destroy(env);
  }
 @@ -58,7 +58,7 @@ void ContextMenuHelper::ShowContextMenu(
    context_menu_params_ = params;
@@ -43,5 +43,5 @@ index 20a943b722699f3655f0d7837f4eafbc686ffcef..a9cb674c1fd146542681c693b1f0a873
 -#endif  // BUILDFLAG(ENABLE_DESKTOP_ANDROID_EXTENSIONS)
 +#endif  // BUILDFLAG(ENABLE_EXTENSIONS_CORE)
  
-   const bool accepted = Java_ContextMenuHelper_showContextMenu(
-       env, GetJavaObject(env),
+   const bool accepted = GetJavaObject(env)->showContextMenu(
+       env,

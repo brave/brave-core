@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarCoordinator.java b/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarCoordinator.java
-index 6414f93e2f1d7ad40ff684709f12ee4d34395bf6..27228b17bdf6cd5c8d8ab9a3ba76ebb79b9ff920 100644
+index f5b93de404819256b78bcce5af4b96f18fbc1381..c888599767c6a6aad6492b38248a860cc8c0d53c 100644
 --- a/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarCoordinator.java
 +++ b/chrome/browser/ui/android/bottombar/java/src/org/chromium/chrome/browser/ui/bottombar/BottomBarCoordinator.java
 @@ -45,7 +45,7 @@ public class BottomBarCoordinator implements BottomBar, Destroyable {
@@ -18,7 +18,7 @@ index 6414f93e2f1d7ad40ff684709f12ee4d34395bf6..27228b17bdf6cd5c8d8ab9a3ba76ebb7
 -                new BottomBarButtonManager(configs, actionRegistry, mModel, ActionId.NEW_TAB);
 +                new BraveBottomBarButtonManager(configs, actionRegistry, mModel, ActionId.NEW_TAB);
  
-         if (BottomBarConfigUtils.isEducationEnabled()) {
+         if (BottomBarConfigUtils.isEducationEnabled(context)) {
              mEducationCoordinator =
 @@ -140,7 +140,7 @@ public class BottomBarCoordinator implements BottomBar, Destroyable {
          mMcp = PropertyModelChangeProcessor.create(mModel, mView, BottomBarViewBinder::bind);

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui/downloads/downloads_ui.cc b/chrome/browser/ui/webui/downloads/downloads_ui.cc
-index 3a8177373f660f024c99db5547c7f8f80b18a7c3..3ba952bea3430eec9aca83c241194aae23197fa1 100644
+index e648816a91f5744962a938ec5df656d38b462006..3b00d6549f871d64c9ff5f10df6be509dc7cc1df 100644
 --- a/chrome/browser/ui/webui/downloads/downloads_ui.cc
 +++ b/chrome/browser/ui/webui/downloads/downloads_ui.cc
 @@ -12,6 +12,7 @@
@@ -8,9 +8,9 @@ index 3a8177373f660f024c99db5547c7f8f80b18a7c3..3ba952bea3430eec9aca83c241194aae
  #include "base/values.h"
 +#include "brave/grit/brave_generated_resources.h"
  #include "build/branding_buildflags.h"
+ #include "build/build_config.h"
  #include "chrome/browser/browser_process.h"
- #include "chrome/browser/defaults.h"
-@@ -74,7 +75,7 @@ content::WebUIDataSource* CreateAndAddDownloadsUIHTMLSource(Profile* profile) {
+@@ -75,7 +76,7 @@ content::WebUIDataSource* CreateAndAddDownloadsUIHTMLSource(Profile* profile) {
    source->AddBoolean("requestsApVerdicts", requests_ap_verdicts);
  
    static constexpr webui::LocalizedString kStrings[] = {
