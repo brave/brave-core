@@ -30,6 +30,7 @@
 #include "brave/browser/ui/views/side_panel/ai_chat/ai_chat_movable_side_panel_web_view.h"
 #include "brave/browser/ui/views/side_panel/ai_chat/ai_chat_side_panel_web_view.h"
 #include "brave/browser/ui/webui/ai_chat/ai_chat_ui.h"
+#include "brave/browser/ui/webui/ai_chat/ai_chat_ui_page_handler.h"
 #include "brave/browser/ui/webui/ai_chat/ai_chat_untrusted_conversation_ui.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_service.h"
 #include "brave/components/ai_chat/core/browser/conversation_handler.h"
@@ -124,6 +125,20 @@ class AIChatGlobalSidePanelBrowserTest
     ASSERT_TRUE(side_panel_web_contents);
 
     content::WaitForLoadStop(side_panel_web_contents);
+  }
+
+  void OpenLinkFromChat(content::WebContents* chat, const GURL& url) {
+    ASSERT_TRUE(chat->GetWebUI());
+    auto* chat_ui = chat->GetWebUI()->GetController()->GetAs<AIChatUI>();
+    ASSERT_TRUE(chat_ui);
+    ASSERT_TRUE(base::test::RunUntil(
+        [&] { return chat_ui->page_handler() != nullptr; }));
+
+    content::TestNavigationObserver opened(url);
+    opened.StartWatchingNewWebContents();
+    chat_ui->page_handler()->OpenURL(url);
+    opened.Wait();
+    ASSERT_TRUE(opened.last_navigation_succeeded());
   }
 
   bool IsSidePanelOpen(BrowserWindowInterface* browser) {
@@ -498,6 +513,46 @@ IN_PROC_BROWSER_TEST_P(AIChatGlobalSidePanelBrowserTest,
             TabStripModel::kNoTab);
   EXPECT_EQ(tab_strip->count(), initial_tab_count);
   EXPECT_EQ(tab_strip->GetActiveWebContents()->GetVisibleURL(), link_url);
+}
+
+IN_PROC_BROWSER_TEST_P(AIChatGlobalSidePanelBrowserTest,
+                       OpenURLFromOnlyTabKeepsWindow) {
+  auto window = browser()->GetWeakPtr();
+  auto* tabs = window->GetTabStripModel();
+  ASSERT_EQ(tabs->count(), 1);
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL(kAIChatUIURL)));
+  auto* leo = tabs->GetActiveWebContents();
+  const GURL url("chrome://version/");
+  ASSERT_NO_FATAL_FAILURE(OpenLinkFromChat(leo, url));
+
+  ASSERT_TRUE(window);
+  EXPECT_EQ(tabs->GetActiveWebContents()->GetLastCommittedURL(), url);
+  if (IsMoveToSidePanelEnabled() && IsGlobalFlagEnabled()) {
+    EXPECT_EQ(tabs->count(), 1);
+    EXPECT_EQ(ai_chat::GetSidePanelWebContents(window.get()), leo);
+  } else {
+    ASSERT_EQ(tabs->count(), 2);
+    EXPECT_EQ(tabs->GetWebContentsAt(0), leo);
+  }
+}
+
+IN_PROC_BROWSER_TEST_P(AIChatGlobalSidePanelBrowserTest,
+                       OpenURLFromSidePanelOpensForegroundTab) {
+  SidePanelCoordinator::From(browser())->Show(SidePanelEntry::Id::kChatUI);
+  content::WebContents* panel = nullptr;
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    panel = ai_chat::GetSidePanelWebContents(browser());
+    return panel && panel->GetWebUI() && !panel->IsLoading();
+  }));
+
+  auto* tabs = browser()->tab_strip_model();
+  auto* original = tabs->GetActiveWebContents();
+  const GURL url("chrome://version/");
+  ASSERT_NO_FATAL_FAILURE(OpenLinkFromChat(panel, url));
+
+  ASSERT_EQ(tabs->count(), 2);
+  EXPECT_EQ(tabs->GetWebContentsAt(0), original);
+  EXPECT_EQ(tabs->GetActiveWebContents()->GetLastCommittedURL(), url);
 }
 
 // The forward move only applies to a full-page AI Chat. When AI Chat is already

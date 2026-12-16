@@ -468,16 +468,7 @@ void AIChatUIPageHandler::OpenWorkspaceFile(const GURL& workspace_url,
     return;
   }
 
-  // Detaching Leo before opening the file would close a single-tab window.
-  auto chat = owner_web_contents_->GetWeakPtr();
-  auto* file_contents =
-      chat->OpenURL({*file_url, content::Referrer(),
-                     ui::mojom::WindowOpenDisposition::kNewForegroundTab,
-                     ui::PAGE_TRANSITION_LINK, false},
-                    /*navigation_handle_callback=*/{});
-  if (file_contents && chat) {
-    ai_chat::MaybeMoveFullPageChatToSidePanel(chat.get());
-  }
+  OpenURLInNewTabAndMoveChat(*file_url);
 }
 
 void AIChatUIPageHandler::OpenAIChatSettings() {
@@ -541,30 +532,23 @@ void AIChatUIPageHandler::OpenURL(const GURL& url) {
     return;
   }
 
-  // A link in the AI Chat UI was clicked. If AI Chat is a full browser tab,
-  // move the live conversation into the side panel and open the link in a tab
-  // in its place. No-op unless the feature is enabled and AI Chat is a full
-  // tab. Neither the links AI Chat opens itself (`GoPremium` and friends, which
-  // use OpenURLInNewTab directly) nor the anchors a conversation renders (which
-  // the browser opens, and `AIChatFullPageLinkObserver` moves for) reach here.
-  ai_chat::MaybeMoveFullPageChatToSidePanel(owner_web_contents_);
-
-  OpenURLInNewTab(url);
+  OpenURLInNewTabAndMoveChat(url);
 }
 
-void AIChatUIPageHandler::OpenURLInNewTab(const GURL& url) {
-#if BUILDFLAG(IS_ANDROID)
-  owner_web_contents_->OpenURL(
+void AIChatUIPageHandler::OpenURLInNewTabAndMoveChat(const GURL& url) {
+  // Detaching Leo before opening the link would close a single-tab window.
+  auto chat = owner_web_contents_->GetWeakPtr();
+  if (OpenURLInNewTab(url) && chat) {
+    ai_chat::MaybeMoveFullPageChatToSidePanel(chat.get());
+  }
+}
+
+content::WebContents* AIChatUIPageHandler::OpenURLInNewTab(const GURL& url) {
+  return owner_web_contents_->OpenURL(
       {url, content::Referrer(),
        ui::mojom::WindowOpenDisposition::kNewForegroundTab,
        ui::PAGE_TRANSITION_LINK, false},
       /*navigation_handle_callback=*/{});
-#else
-  NavigateParams params(profile_, url, ui::PAGE_TRANSITION_LINK);
-  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
-  params.referrer = content::Referrer();
-  Navigate(&params);
-#endif  // !BUILDFLAG(IS_ANDROID)
 }
 
 void AIChatUIPageHandler::OpenStorageSupportUrl() {
