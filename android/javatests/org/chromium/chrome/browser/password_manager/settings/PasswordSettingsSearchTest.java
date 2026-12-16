@@ -19,7 +19,6 @@ import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.assertThat;
 import static androidx.test.espresso.matcher.ViewMatchers.isAssignableFrom;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
-import static androidx.test.espresso.matcher.ViewMatchers.isRoot;
 import static androidx.test.espresso.matcher.ViewMatchers.withContentDescription;
 import static androidx.test.espresso.matcher.ViewMatchers.withId;
 import static androidx.test.espresso.matcher.ViewMatchers.withParent;
@@ -45,13 +44,14 @@ import android.graphics.ColorFilter;
 import android.graphics.drawable.Drawable;
 import android.view.MenuItem;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.LinearLayout;
 
 import androidx.annotation.IdRes;
 import androidx.annotation.StringRes;
 import androidx.appcompat.view.menu.ActionMenuItemView;
 import androidx.core.graphics.drawable.DrawableCompat;
+import androidx.preference.PreferenceGroup;
+import androidx.preference.PreferenceScreen;
 import androidx.test.espresso.Espresso;
 import androidx.test.filters.SmallTest;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -201,7 +201,6 @@ public class PasswordSettingsSearchTest {
         onView(withSearchMenuIdOrText()).perform(click());
         onView(withId(R.id.search_src_text)).perform(click(), typeText("Zeu"), closeSoftKeyboard());
         waitForView(allOf(withText(ZEUS_ON_EARTH.getUserName()), isDisplayed()));
-        assertViewCount(withText(ZEUS_ON_EARTH.getUserName()), 1);
 
         // Simulate a spontaneous password-store update while the search is open. This re-fires
         // passwordListAvailable() (bypassing rebuildPasswordLists()), which is the path that used
@@ -213,10 +212,18 @@ public class PasswordSettingsSearchTest {
                                 .getPasswordManagerHandler()
                                 .updatePasswordLists());
 
-        // Still exactly one - no duplicate. assertViewCount() runs through Espresso's onView(),
-        // which loops the main thread until idle, so the posted preference/RecyclerView rebuild
-        // triggered by the update above has been applied by the time the count is checked.
-        assertViewCount(withText(ZEUS_ON_EARTH.getUserName()), 1);
+        // Loops the main thread until idle, applying the preference rebuild posted by the update
+        // above. Matching on the row instead would throw AmbiguousViewMatcherException once the
+        // duplicate exists, masking the count assertion below.
+        Espresso.onIdle();
+
+        PasswordSettings fragment = mSettingsActivityTestRule.getFragment();
+        ThreadUtils.runOnUiThreadBlocking(
+                () ->
+                        assertThat(
+                                "Filtered results on the preference screen",
+                                countPasswordEntries(fragment.getPreferenceScreen()),
+                                is(1)));
     }
 
     /** Check that the search filters the list by URL. */
@@ -450,7 +457,16 @@ public class PasswordSettingsSearchTest {
                 });
     }
 
-    /** Check that closing the search via back button brings back all non-password prefs. */
+    /**
+     * Regression test: in search mode the results are added straight to the preference screen, so
+     * they have to be cleared before the XML preferences are restored on the way out. Otherwise the
+     * restored list shows every matched entry twice.
+     *
+     * <p>This is asserted on the preference tree, not on the view hierarchy: the leftover rows get
+     * no explicit order, so they sort after every XML preference (order 8 at most) and end up below
+     * the fold on all but the tallest screens. Counting views therefore passes even when the bug is
+     * present.
+     */
     @Test
     @SmallTest
     @Feature({"Preferences"})
@@ -468,9 +484,31 @@ public class PasswordSettingsSearchTest {
         onView(withContentDescription(R.string.abc_action_bar_up_description)).perform(click());
         waitForView(allOf(withText(R.string.password_settings_save_passwords), isDisplayed()));
 
-        // Here at the test duplicates never appear, even without the original issue fix.
-        // TODO(https://github.com/brave/brave-browser/issues/50538): AlexeyBarabash
-        assertViewCount(withText(ZEUS_ON_EARTH.getUserName()), 1);
+        PasswordSettings fragment = mSettingsActivityTestRule.getFragment();
+        ThreadUtils.runOnUiThreadBlocking(
+                () -> {
+                    PreferenceScreen screen = fragment.getPreferenceScreen();
+                    assertThat(
+                            "Leftover search results directly on the preference screen",
+                            countPasswordEntries(screen),
+                            is(0));
+                    PreferenceGroup savedPasswords =
+                            screen.findPreference(
+                                    PasswordSettings.PREF_KEY_CATEGORY_SAVED_PASSWORDS);
+                    assertThat(
+                            "Entries in the saved passwords category",
+                            countPasswordEntries(savedPasswords),
+                            is(GREEK_GODS.length));
+                });
+    }
+
+    /** Counts the {@link PasswordEntryPreference} children directly inside {@code group}. */
+    private static int countPasswordEntries(PreferenceGroup group) {
+        int count = 0;
+        for (int i = 0; i < group.getPreferenceCount(); i++) {
+            if (group.getPreference(i) instanceof PasswordEntryPreference) count++;
+        }
+        return count;
     }
 
     /**
@@ -498,39 +536,5 @@ public class PasswordSettingsSearchTest {
                     InstrumentationRegistry.getInstrumentation().getTargetContext());
             return withText(actionLabel);
         }
-    }
-
-    /**
-     * Asserts that the number of views in the hierarchy matching the given matcher equals the
-     * expected count.
-     *
-     * <p>Example:
-     *
-     * <pre>
-     *   assertViewCount(withText("Hello"), 2);
-     * </pre>
-     */
-    public static void assertViewCount(Matcher<View> matcher, int expectedCount) {
-        onView(isRoot())
-                .check(
-                        (root, e) -> {
-                            if (e != null) throw e;
-                            int count = countMatches(root, matcher);
-                            assertThat(
-                                    "Number of views matching: " + matcher,
-                                    count,
-                                    is(expectedCount));
-                        });
-    }
-
-    private static int countMatches(View view, Matcher<View> matcher) {
-        int result = matcher.matches(view) ? 1 : 0;
-        if (view instanceof ViewGroup) {
-            ViewGroup group = (ViewGroup) view;
-            for (int i = 0; i < group.getChildCount(); i++) {
-                result += countMatches(group.getChildAt(i), matcher);
-            }
-        }
-        return result;
     }
 }

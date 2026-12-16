@@ -97,7 +97,7 @@ public class PasswordSettings extends ChromeBaseSettingsFragment
     public static final String PREF_IMPORT_PASSWORDS = "import_passwords";
     public static final String PREF_EXPORT_PASSWORDS = "export_passwords";
 
-    private static final String PREF_KEY_CATEGORY_SAVED_PASSWORDS = "saved_passwords";
+    static final String PREF_KEY_CATEGORY_SAVED_PASSWORDS = "saved_passwords";
     private static final String PREF_KEY_CATEGORY_EXCEPTIONS = "exceptions";
     private static final String PREF_KEY_SAVED_PASSWORDS_NO_TEXT = "saved_passwords_no_text";
 
