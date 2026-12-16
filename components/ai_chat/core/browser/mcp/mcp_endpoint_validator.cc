@@ -7,6 +7,7 @@
 
 #include "brave/components/ai_chat/core/common/features.h"
 #include "net/base/ip_address.h"
+#include "net/base/url_util.h"
 #include "url/gurl.h"
 #include "url/url_constants.h"
 
@@ -23,14 +24,16 @@ MCPEndpointValidationResult ValidateMCPEndpoint(const GURL& endpoint) {
     return MCPEndpointValidationResult::kEmbeddedCredentials;
   }
 
+  // Loopback addresses, and localhost names, which Chromium resolves to
+  // loopback itself rather than through DNS. Plain http to them never leaves
+  // this machine.
+  if (net::IsLocalhost(endpoint)) {
+    return MCPEndpointValidationResult::kValid;
+  }
+
   net::IPAddress address;
   const bool is_ip_literal =
       net::ParseURLHostnameToAddress(endpoint.host(), &address);
-  if (endpoint.host() == "localhost" ||
-      (is_ip_literal && (address == net::IPAddress::IPv4Localhost() ||
-                         address == net::IPAddress::IPv6Localhost()))) {
-    return MCPEndpointValidationResult::kValid;
-  }
 
   // Not a destination, though connecting to it reaches this machine. Checked
   // as IPv4 too, so that a mapped form can't slip through.

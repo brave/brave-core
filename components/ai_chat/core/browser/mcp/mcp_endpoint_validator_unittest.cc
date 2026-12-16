@@ -32,8 +32,10 @@ constexpr EndpointCase kCases[] = {
     {"http://localhost:3000/mcp", Result::kValid, Result::kValid},
     {"http://127.0.0.1:3000/mcp", Result::kValid, Result::kValid},
     {"http://[::1]:3000/mcp", Result::kValid, Result::kValid},
+    {"http://127.0.0.2/mcp", Result::kValid, Result::kValid},
+    {"http://sub.localhost/mcp", Result::kValid, Result::kValid},
+    {"http://localhost./mcp", Result::kValid, Result::kValid},
     // Other private and loopback addresses, over either scheme.
-    {"http://127.0.0.2/mcp", Result::kPrivateAddressNotAllowed, Result::kValid},
     {"http://[::ffff:127.0.0.1]/mcp", Result::kPrivateAddressNotAllowed,
      Result::kValid},
     {"http://192.168.1.10/mcp", Result::kPrivateAddressNotAllowed,
@@ -53,14 +55,11 @@ constexpr EndpointCase kCases[] = {
     {"http://mcp.example.com/mcp", Result::kInsecureScheme,
      Result::kInsecureScheme},
     {"http://8.8.8.8/mcp", Result::kInsecureScheme, Result::kInsecureScheme},
-    {"http://sub.localhost/mcp", Result::kInsecureScheme,
-     Result::kInsecureScheme},
     // Hosts that only look local.
     {"http://localhost.evil.com/mcp", Result::kInsecureScheme,
      Result::kInsecureScheme},
     {"http://127.0.0.1.nip.io/mcp", Result::kInsecureScheme,
      Result::kInsecureScheme},
-    {"http://localhost./mcp", Result::kInsecureScheme, Result::kInsecureScheme},
     {"https://localhost.evil.com/mcp", Result::kValid, Result::kValid},
     // Other spellings of IPv4 addresses are canonicalized first.
     {"http://2130706433/mcp", Result::kValid, Result::kValid},

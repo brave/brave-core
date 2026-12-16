@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "base/containers/flat_map.h"
+#include "base/functional/callback_helpers.h"
 #include "base/memory/scoped_refptr.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_number_conversions.h"
@@ -19,6 +20,7 @@
 #include "base/test/task_environment.h"
 #include "base/test/test_future.h"
 #include "base/test/values_test_util.h"
+#include "base/values.h"
 #include "brave/components/ai_chat/core/browser/mcp/mcp_http_test_base.h"
 #include "mojo/public/cpp/system/data_pipe.h"
 #include "mojo/public/cpp/system/data_pipe_utils.h"
@@ -284,6 +286,31 @@ TEST_F(MCPStreamableHttpTransportTest, CancelDropsCallbacks) {
   RunReadyTasks();
   EXPECT_FALSE(Pending(index).client.is_connected());
   task_environment_.FastForwardBy(kTimeout);
+}
+
+TEST_F(MCPStreamableHttpTransportTest, CancelUnsentMessageKeepsOtherRequests) {
+  // The first request gets the request helper's first ticket.
+  Call call;
+  const size_t index = Send(call);
+
+  // `base::WriteJson()` can't serialize a binary value, so no request starts.
+  base::DictValue unsendable = ParseJsonDict(kRequest);
+  unsendable.Set("params", base::Value(base::Value::BlobStorage{1, 2}));
+  base::test::TestFuture<TransportResult> unsent_result;
+  const MCPTransport::RequestId id = transport_->Send(
+      unsendable, {}, kTimeout, base::DoNothing(), unsent_result.GetCallback());
+  EXPECT_EQ(url_loader_factory_.pending_requests()->size(), 1u);
+  transport_->Cancel(id);
+
+  Respond(index, net::HTTP_OK, "application/json", kResponse);
+  RunReadyTasks();
+  EXPECT_FALSE(unsent_result.IsReady());
+  ASSERT_TRUE(call.result.IsReady());
+  TransportResult result = call.result.Take();
+  ASSERT_TRUE(result.has_value());
+  EXPECT_EQ(result->status_code, net::HTTP_OK);
+  ASSERT_EQ(call.messages.size(), 1u);
+  EXPECT_EQ(call.messages[0], ParseJsonDict(kResponse));
 }
 
 TEST_F(MCPStreamableHttpTransportTest, DestroyFromMessageCallback) {

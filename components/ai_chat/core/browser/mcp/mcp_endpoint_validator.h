@@ -18,15 +18,18 @@ enum class MCPEndpointValidationResult {
   kUnsupportedScheme,
   // The URL has a username or password.
   kEmbeddedCredentials,
-  // http to a host other than localhost, 127.0.0.1 or [::1].
+  // http to a host that isn't loopback: localhost, a *.localhost name, an
+  // address in 127.0.0.0/8 or [::1].
   kInsecureScheme,
-  // Another IP address that isn't publicly routable, such as a private or
-  // loopback one, while `features::kAllowPrivateIPs` is disabled.
+  // Another IP address that isn't publicly routable, such as a private one or
+  // an IPv4-mapped loopback one, while `features::kAllowPrivateIPs` is
+  // disabled.
   kPrivateAddressNotAllowed,
 };
 
 // Checks whether `endpoint` may be used as an MCP server. https is required,
-// except for http to localhost, 127.0.0.1 and [::1]. Other IP addresses that
+// except for http to a loopback host, as `net::IsLocalhost()` defines it:
+// localhost, *.localhost names, 127.0.0.0/8 and [::1]. Other IP addresses that
 // aren't publicly routable are only allowed, over http or https, when
 // `features::kAllowPrivateIPs` is enabled. Unspecified addresses, 0.0.0.0 and
 // [::], are never allowed.

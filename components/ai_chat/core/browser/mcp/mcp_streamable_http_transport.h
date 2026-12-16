@@ -60,7 +60,9 @@ class MCPStreamableHttpTransport : public MCPTransport {
     PendingRequest& operator=(PendingRequest&&) noexcept;
     ~PendingRequest();
 
-    api_request_helper::APIRequestHelper::Ticket ticket = 0;
+    // Unset when no HTTP request started, because the message couldn't be
+    // serialized.
+    std::optional<api_request_helper::APIRequestHelper::Ticket> ticket;
     MessageCallback on_message;
     CompleteCallback on_complete;
     std::string mime_type;

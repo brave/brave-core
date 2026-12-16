@@ -155,7 +155,9 @@ void MCPStreamableHttpTransport::Cancel(RequestId id) {
   if (it == requests_.end()) {
     return;
   }
-  api_request_helper_.Cancel(it->second.ticket);
+  if (it->second.ticket) {
+    api_request_helper_.Cancel(*it->second.ticket);
+  }
   requests_.erase(it);
 }
 
