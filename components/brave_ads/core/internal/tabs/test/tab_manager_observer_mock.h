@@ -34,6 +34,8 @@ class TabManagerObserverMock : public TabManagerObserver {
 
   MOCK_METHOD(void, OnTabDidChange, (const TabInfo&));
 
+  MOCK_METHOD(void, OnTabWillClearExtractedOrder, (const TabInfo&));
+
   MOCK_METHOD(void, OnTabExtractedOrder, (const TabInfo&));
 
   MOCK_METHOD(void,

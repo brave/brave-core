@@ -137,6 +137,7 @@ TEST_F(BraveAdsTabManagerTest, ChangeOccudedTabIfMismatchingRedirectChain) {
                   /*redirect_chain=*/{GURL("https://basicattentiontoken.org")},
                   /*is_playing_media=*/
                   false}));
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabWillClearExtractedOrder);
   ads_client_notifier_.NotifyTabDidChange(
       /*tab_id=*/1,
       /*redirect_chain=*/{GURL("https://basicattentiontoken.org")},
@@ -159,6 +160,7 @@ TEST_F(BraveAdsTabManagerTest, ChangeVisibleTabIfMismatchingRedirectChain) {
                   /*redirect_chain=*/{GURL("https://basicattentiontoken.org")},
                   /*is_playing_media=*/
                   false}));
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabWillClearExtractedOrder);
   ads_client_notifier_.NotifyTabDidChange(
       /*tab_id=*/1,
       /*redirect_chain=*/{GURL("https://basicattentiontoken.org")},
@@ -572,6 +574,7 @@ TEST_F(BraveAdsTabManagerTest, RejectsExtractedOrderIdFromPreviousDomain) {
       /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
 
   EXPECT_CALL(tab_manager_observer_mock_, OnTabDidChange);
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabWillClearExtractedOrder);
   ads_client_notifier_.NotifyTabDidChange(
       /*tab_id=*/1,
       /*redirect_chain=*/{GURL("https://basicattentiontoken.org")},
@@ -618,12 +621,97 @@ TEST_F(BraveAdsTabManagerTest,
             tab.extracted_orders_by_campaign_id.at(test::kCampaignId);
         EXPECT_EQ("336121537", extracted_order.id);
       });
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabWillClearExtractedOrder)
+      .WillOnce([](const TabInfo& tab) {
+        const ExtractedOrderInfo& extracted_order =
+            tab.extracted_orders_by_campaign_id.at(test::kCampaignId);
+        EXPECT_EQ("336121537", extracted_order.id);
+      });
   ads_client_notifier_.NotifyTabDidChange(
       /*tab_id=*/1,
       /*redirect_chain=*/{GURL("https://basicattentiontoken.org")},
       /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
 
   // Confirms the clear still happens, just after observers are notified.
+  std::optional<TabInfo> tab = TabManager::GetInstance().MaybeGetForId(1);
+  ASSERT_TRUE(tab);
+  EXPECT_THAT(tab->extracted_orders_by_campaign_id, ::testing::IsEmpty());
+}
+
+TEST_F(
+    BraveAdsTabManagerTest,
+    NotifiesObserversBeforeClearingExtractedOrderOnDomainChangeWithoutNewNavigation) {
+  // Arrange
+  EXPECT_CALL(tab_manager_observer_mock_, OnDidOpenNewTab);
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabDidChangeFocus);
+  ads_client_notifier_.NotifyTabDidChange(
+      /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com/checkout")},
+      /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
+
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabExtractedOrder(::testing::_));
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
+      /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com/checkout"),
+      /*id_extraction_campaign_ids=*/{test::kCampaignId},
+      /*value_extraction_campaign_ids=*/{}, /*id_requested=*/true,
+      /*id=*/"336121537", /*value_requested=*/false, /*value=*/std::nullopt,
+      /*currency=*/std::nullopt);
+
+  // Act & Assert
+  // A back/forward or reload navigation to a different domain is not a new
+  // navigation, so `OnTabDidChange` never fires for it, but the extracted
+  // order must still be notified before it clears.
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabDidChange).Times(0);
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabWillClearExtractedOrder)
+      .WillOnce([](const TabInfo& tab) {
+        const ExtractedOrderInfo& extracted_order =
+            tab.extracted_orders_by_campaign_id.at(test::kCampaignId);
+        EXPECT_EQ("336121537", extracted_order.id);
+      });
+  ads_client_notifier_.NotifyTabDidChange(
+      /*tab_id=*/1,
+      /*redirect_chain=*/{GURL("https://basicattentiontoken.org")},
+      /*is_new_navigation=*/false, /*is_restoring=*/false,
+      /*is_visible=*/true);
+
+  std::optional<TabInfo> tab = TabManager::GetInstance().MaybeGetForId(1);
+  ASSERT_TRUE(tab);
+  EXPECT_THAT(tab->extracted_orders_by_campaign_id, ::testing::IsEmpty());
+}
+
+TEST_F(BraveAdsTabManagerTest,
+       NotifiesObserversBeforeClearingExtractedOrderOnRestoredDomainChange) {
+  // Arrange
+  EXPECT_CALL(tab_manager_observer_mock_, OnDidOpenNewTab);
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabDidChangeFocus);
+  ads_client_notifier_.NotifyTabDidChange(
+      /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com/checkout")},
+      /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
+
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabExtractedOrder(::testing::_));
+  ads_client_notifier_.NotifyOrderExtractionHasResolved(
+      /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com/checkout"),
+      /*id_extraction_campaign_ids=*/{test::kCampaignId},
+      /*value_extraction_campaign_ids=*/{}, /*id_requested=*/true,
+      /*id=*/"336121537", /*value_requested=*/false, /*value=*/std::nullopt,
+      /*currency=*/std::nullopt);
+
+  // Act & Assert
+  // A restored tab is not notified of its navigation, so `OnTabDidChange`
+  // never fires for it, but the extracted order must still be notified
+  // before it clears.
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabDidChange).Times(0);
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabWillClearExtractedOrder)
+      .WillOnce([](const TabInfo& tab) {
+        const ExtractedOrderInfo& extracted_order =
+            tab.extracted_orders_by_campaign_id.at(test::kCampaignId);
+        EXPECT_EQ("336121537", extracted_order.id);
+      });
+  ads_client_notifier_.NotifyTabDidChange(
+      /*tab_id=*/1,
+      /*redirect_chain=*/{GURL("https://basicattentiontoken.org")},
+      /*is_new_navigation=*/true, /*is_restoring=*/true,
+      /*is_visible=*/true);
+
   std::optional<TabInfo> tab = TabManager::GetInstance().MaybeGetForId(1);
   ASSERT_TRUE(tab);
   EXPECT_THAT(tab->extracted_orders_by_campaign_id, ::testing::IsEmpty());

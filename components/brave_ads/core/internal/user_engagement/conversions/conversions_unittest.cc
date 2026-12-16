@@ -1703,6 +1703,55 @@ TEST_F(
   ASSERT_TRUE(base::test::RunUntil([this] { return !HasPendingTasks(); }));
 }
 
+TEST_F(
+    BraveAdsConversionsTest,
+    ConvertAdEventWhenExtractedOrderIsClearedWhileConversionCheckIsInFlight) {
+  // Arrange
+  test::MockTokenGenerator(/*count=*/1);
+
+  const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
+                                  /*use_random_uuids=*/true);
+  CampaignConversionInfo campaign_conversion =
+      test::BuildCampaignConversion(ad.campaign_id, test::kMatchingUrlPattern,
+                                    /*observation_window=*/base::Days(3));
+  campaign_conversion.should_extract_id = true;
+  database::SaveCampaignConversions({campaign_conversion});
+  test::RecordAdEvents(ad, {mojom::ConfirmationType::kServedImpression,
+                            mojom::ConfirmationType::kViewedImpression});
+
+  // Starts this page's conversion check, deliberately left in its database
+  // round-trips so the extracted order clears out from under it.
+  ads_client_notifier_.NotifyTabDidChange(
+      test::kTabId, /*redirect_chain=*/{GURL("https://foo.com/bar")},
+      /*is_new_navigation=*/true,
+      /*is_restoring=*/false,
+      /*is_visible=*/true);
+
+  // Act: a back/forward or reload navigation to a different domain clears the
+  // tab's extracted order, without `OnTabDidChange` ever firing for it.
+  base::test::TestFuture<ConversionInfo> did_convert_ad_test_future;
+  EXPECT_CALL(conversions_observer_mock_, OnDidConvertAd)
+      .WillOnce(
+          [&did_convert_ad_test_future](const ConversionInfo& conversion) {
+            did_convert_ad_test_future.SetValue(conversion);
+          });
+  ads_client_notifier_.NotifyTabDidChange(
+      test::kTabId, /*redirect_chain=*/{GURL("https://bar.com/qux")},
+      /*is_new_navigation=*/false,
+      /*is_restoring=*/false,
+      /*is_visible=*/true);
+
+  // Assert: the in-flight check must convert now, with no order ID, rather than
+  // hold back for an order the cleared slots can no longer provide.
+  ASSERT_TRUE(base::test::RunUntil([this] { return !HasPendingTasks(); }));
+  ASSERT_TRUE(did_convert_ad_test_future.IsReady());
+  EXPECT_THAT(did_convert_ad_test_future.Take(),
+              ::testing::FieldsAre(
+                  ad.type, ad.creative_instance_id, ad.creative_set_id,
+                  ad.campaign_id, ad.advertiser_id, ad.segment,
+                  ConversionActionType::kViewThrough, ExtractedOrderInfo()));
+}
+
 TEST_F(BraveAdsConversionsTest,
        DoesNotAttachAnEarlierCampaignsExtractedOrderToAnUnrelatedCampaign) {
   // Arrange

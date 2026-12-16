@@ -114,6 +114,8 @@ void TabManager::RemoveForId(int32_t tab_id) {
 }
 
 void TabManager::ClearExtractedOrdersForTab(TabInfo& tab) {
+  NotifyTabWillClearExtractedOrder(tab);
+
   tab.extracted_orders_by_campaign_id.clear();
 }
 
@@ -135,6 +137,10 @@ void TabManager::NotifyTabDidChangeFocus(int32_t tab_id) {
 
 void TabManager::NotifyTabDidChange(const TabInfo& tab) {
   observers_.Notify(&TabManagerObserver::OnTabDidChange, tab);
+}
+
+void TabManager::NotifyTabWillClearExtractedOrder(const TabInfo& tab) {
+  observers_.Notify(&TabManagerObserver::OnTabWillClearExtractedOrder, tab);
 }
 
 void TabManager::NotifyTabExtractedOrder(const TabInfo& tab) {
@@ -245,28 +251,25 @@ void TabManager::OnNotifyTabDidChange(int32_t tab_id,
   }
 
   if (is_restoring) {
-    if (should_clear_extracted_order) {
-      ClearExtractedOrdersForTab(tab);
+    BLOG(2, "Restored " << (is_visible ? "focused" : "occluded")
+                        << " tab with id " << tab_id);
+  } else {
+    // Notify observers.
+    if (!does_exist) {
+      BLOG(2, "Created tab with id " << tab_id);
+      NotifyDidOpenNewTab(tab);
     }
-    return BLOG(2, "Restored " << (is_visible ? "focused" : "occluded")
-                               << " tab with id " << tab_id);
-  }
 
-  // Notify observers.
-  if (!does_exist) {
-    BLOG(2, "Created tab with id " << tab_id);
-    NotifyDidOpenNewTab(tab);
-  }
+    if (did_change) {
+      BLOG(2, "Tab id " << tab_id << " did change");
+      NotifyTabDidChange(tab);
+    }
 
-  if (did_change) {
-    BLOG(2, "Tab id " << tab_id << " did change");
-    NotifyTabDidChange(tab);
-  }
-
-  if (did_change_focus) {
-    BLOG(2, "Tab id " << tab_id << " did become "
-                      << (is_visible ? "focused" : "occluded"));
-    NotifyTabDidChangeFocus(tab_id);
+    if (did_change_focus) {
+      BLOG(2, "Tab id " << tab_id << " did become "
+                        << (is_visible ? "focused" : "occluded"));
+      NotifyTabDidChangeFocus(tab_id);
+    }
   }
 
   if (should_clear_extracted_order) {

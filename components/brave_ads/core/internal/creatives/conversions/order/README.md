@@ -206,6 +206,9 @@ matching the page can never inherit another campaign's order ID/value
 implicitly to the tab's current domain: `TabManager` clears it whenever the
 tab navigates to a different domain or closes (`tabs/tab_util.h`'s
 `IsSameDomainOrHost`/`ShouldClearExtractedOrder`).
+`TabManager::ClearExtractedOrdersForTab` notifies observers through
+`NotifyTabWillClearExtractedOrder` before it clears, so a conversion held
+back for the page being left is finished while its order can still be read.
 
 A campaign's own entry is deliberately left in place once that campaign's
 conversion succeeds (`Conversions::RecordAdEventCallback`), rather than
