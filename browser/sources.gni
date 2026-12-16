@@ -5,7 +5,6 @@
 
 import("//brave/browser/brave_vpn/sources.gni")
 import("//brave/browser/cosmetic_filters/sources.gni")
-import("//brave/browser/net/sources.gni")
 import("//brave/browser/themes/sources.gni")
 import("//brave/browser/ui/config.gni")
 import("//brave/browser/updater/buildflags.gni")
@@ -118,7 +117,9 @@ brave_chrome_browser_deps = [
   "//brave/browser/metrics/buildflags",
   "//brave/browser/misc_metrics",
   "//brave/browser/misc_metrics:misc_metrics_impl",
+  "//brave/browser/net",
   "//brave/browser/net:features",
+  "//brave/browser/net:impl",
   "//brave/browser/ntp_background",
   "//brave/browser/perf",
   "//brave/browser/permissions",
@@ -244,7 +245,6 @@ brave_chrome_browser_deps = [
   "//brave/components/webcompat/content/browser",
   "//brave/components/webcompat/core/common",
   "//brave/components/webcompat_reporter/common",
-  "//brave/extensions:common",
   "//brave/services/network/public/cpp",
   "//brave/third_party/blink/renderer",
   "//brave/ui/webui/brave_color_change_listener",
@@ -806,12 +806,10 @@ if (is_mac) {
 
 brave_chrome_browser_sources += brave_browser_brave_vpn_sources
 brave_chrome_browser_sources += brave_browser_cosmetic_filters_sources
-brave_chrome_browser_sources += brave_browser_net_sources
 brave_chrome_browser_sources += brave_browser_themes_sources
 
 brave_chrome_browser_deps += brave_browser_brave_vpn_deps
 brave_chrome_browser_deps += brave_browser_cosmetic_filters_deps
-brave_chrome_browser_deps += brave_browser_net_deps
 brave_chrome_browser_deps += brave_browser_themes_deps
 brave_chrome_browser_deps += brave_chromium_src_chrome_browser_deps
 brave_chrome_browser_deps += brave_chromium_src_chrome_browser_prefs_deps
