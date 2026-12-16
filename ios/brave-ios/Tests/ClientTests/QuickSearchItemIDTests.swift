@@ -44,6 +44,7 @@ class QuickSearchItemIDTests: XCTestCase {
       .customEngine("news"),
       .aiChat,
       .braveVertical("news"),
+      .searchEngine("news"),
     ]
 
     let rawValues = ids.map(\.rawValue)
@@ -58,6 +59,7 @@ class QuickSearchItemIDTests: XCTestCase {
     )
     XCTAssertEqual(QuickSearchItemID.aiChat.rawValue, "ai-chat")
     XCTAssertEqual(QuickSearchItemID.braveVertical("images").rawValue, "vertical:images")
+    XCTAssertEqual(QuickSearchItemID.searchEngine("guid").rawValue, "searchEngine:guid")
   }
 
   func testBundledEngineUsesEngineID() {

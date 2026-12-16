@@ -65,7 +65,8 @@ class QuickSearchItemTests: XCTestCase {
       isPrivate: isPrivate,
       isAIChatAvailable: false,
       isPlaylistAvailable: false,
-      searchEngines: searchEngines
+      searchEngines: searchEngines,
+      templateURLService: nil
     )
   }
 
@@ -114,7 +115,8 @@ class QuickSearchItemTests: XCTestCase {
       isPrivate: false,
       isAIChatAvailable: true,
       isPlaylistAvailable: false,
-      searchEngines: nil
+      searchEngines: nil,
+      templateURLService: nil
     )
     XCTAssertTrue(dataSource.quickSearchItems.isEmpty)
     XCTAssertFalse(dataSource.hasQuickSearchEngines)

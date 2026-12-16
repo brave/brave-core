@@ -29,11 +29,27 @@ extension QuickSearchItem {
     from engines: [OpenSearchEngine],
     excludingDefault defaultEngine: OpenSearchEngine?
   ) -> [QuickSearchItem] {
-    let defaultEngineID = defaultEngine.map(QuickSearchItemID.init(engine:))
-    let engineItems =
-      engines
-      .filter { QuickSearchItemID(engine: $0) != defaultEngineID }
-      .map { QuickSearchItem(source: .engine($0)) }
+    quickSearchCatalog(
+      from: engines.map { QuickSearchItem(source: .engine($0)) },
+      excludingDefault: defaultEngine.map(QuickSearchItemID.init(engine:))
+    )
+  }
+
+  static func quickSearchCatalog(
+    from engines: [SearchEngine],
+    excludingDefault defaultEngine: SearchEngine?
+  ) -> [QuickSearchItem] {
+    quickSearchCatalog(
+      from: engines.map { QuickSearchItem(source: .searchEngine($0)) },
+      excludingDefault: defaultEngine.map(QuickSearchItemID.init(searchEngine:))
+    )
+  }
+
+  private static func quickSearchCatalog(
+    from engineItems: [QuickSearchItem],
+    excludingDefault defaultEngineID: QuickSearchItemID?
+  ) -> [QuickSearchItem] {
+    let engineItems = engineItems.filter { $0.id != defaultEngineID }
 
     guard includesBraveSearchVerticals else { return engineItems.applyingQuickSearchOrder() }
 
@@ -47,7 +63,7 @@ extension QuickSearchItem {
 
     // The verticals have never been placed, so introduce them directly behind Brave Search
     var items = engineItems.applyingQuickSearchOrder()
-    let braveSearchIndex = items.firstIndex { $0.id == .braveSearchEngine }
+    let braveSearchIndex = items.firstIndex(where: \.isBraveSearch)
     items.insert(contentsOf: verticals, at: braveSearchIndex.map { $0 + 1 } ?? 0)
     return items
   }

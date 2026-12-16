@@ -17,6 +17,20 @@
 
 const BravePrepopulatedEngineID BravePrepopulatedEngineIDBrave =
     TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_BRAVE;
+const BravePrepopulatedEngineID BravePrepopulatedEngineIDGoogle =
+    TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_GOOGLE;
+const BravePrepopulatedEngineID BravePrepopulatedEngineIDBing =
+    TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_BING;
+const BravePrepopulatedEngineID BravePrepopulatedEngineIDDuckDuckGo =
+    TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_DUCKDUCKGO;
+const BravePrepopulatedEngineID BravePrepopulatedEngineIDEcosia =
+    TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_ECOSIA;
+const BravePrepopulatedEngineID BravePrepopulatedEngineIDQwant =
+    TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_QWANT;
+const BravePrepopulatedEngineID BravePrepopulatedEngineIDStartpage =
+    TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_STARTPAGE;
+const BravePrepopulatedEngineID BravePrepopulatedEngineIDYoutube =
+    TemplateURLPrepopulateData::PREPOPULATED_ENGINE_ID_YOUTUBE;
 
 @implementation SearchTermsArgsBridge
 

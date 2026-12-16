@@ -364,6 +364,7 @@ extension BrowserViewController: TopToolbarDelegate, SearchContainerViewControll
       ),
       privateBrowsingManager: privateBrowsingManager,
       speechRecognizer: speechRecognizer,
+      templateURLService: searchTemplateURLService,
       isAIChatAvailable: !isPrivate && Preferences.AIChat.leoInQuickSearchBarEnabled.value
         && AIChatUtils.isAIChatEnabled(for: profileController.profile.prefs),
       isPlaylistAvailable: profileController.profile.prefs.isPlaylistAvailable,

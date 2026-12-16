@@ -2804,7 +2804,10 @@ extension BrowserViewController: SearchViewControllerDelegate {
   }
 
   func presentQuickSearchEnginesViewController() {
-    searchContainer?.presentQuickSearchEnginesViewController(profile: profile)
+    searchContainer?.presentQuickSearchEnginesViewController(
+      profile: profile,
+      templateURLService: searchTemplateURLService
+    )
   }
 
   func searchViewController(

@@ -3,7 +3,9 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import BraveCore
 import DesignSystem
+import Favicon
 import Shared
 import Strings
 import SwiftUI
@@ -12,6 +14,7 @@ import os.log
 struct QuickSearchEditView: View {
   private let profile: LegacyBrowserProfile
   private var searchEngines: SearchEngines
+  private let templateURLService: (any TemplateURLService)?
   private var onUpdate: (() -> Void)?
   private var onClose: (() -> Void)?
 
@@ -21,11 +24,13 @@ struct QuickSearchEditView: View {
 
   init(
     profile: LegacyBrowserProfile,
+    templateURLService: (any TemplateURLService)?,
     onUpdate: (() -> Void)? = nil,
     onClose: (() -> Void)? = nil
   ) {
     self.profile = profile
     self.searchEngines = profile.searchEngines
+    self.templateURLService = templateURLService
     self.onUpdate = onUpdate
     self.onClose = onClose
   }
@@ -105,11 +110,19 @@ struct QuickSearchEditView: View {
   }
 
   private func reload() {
-    items = QuickSearchItem.quickSearchCatalog(
-      from: searchEngines.orderedEngines,
-      excludingDefault: nil
-    )
-    .filter { $0.id != .aiChat }
+    if FeatureList.kUseChromiumSearchEngines.enabled,
+      let templateURLService
+    {
+      items = QuickSearchItem.quickSearchCatalog(
+        from: templateURLService.searchEngines,
+        excludingDefault: nil
+      )
+    } else {
+      items = QuickSearchItem.quickSearchCatalog(
+        from: searchEngines.orderedEngines,
+        excludingDefault: nil
+      )
+    }
   }
 
   private func move(from source: IndexSet, to destination: Int) {
@@ -176,17 +189,31 @@ private struct QuickSearchEditRow: View {
 
   @ViewBuilder
   private var icon: some View {
-    switch item.id {
-    case .braveVertical:
-      item.icon
-        .font(.title2)
-        .foregroundStyle(LinearGradient(braveSystemName: .hero))
-    default:
-      item.icon
+    switch item.source {
+    case .engine(let openSearchEngine):
+      Image(uiImage: openSearchEngine.image)
         .resizable()
         .scaledToFit()
         .frame(width: 26, height: 26)
         .clipShape(.rect(cornerRadius: 4, style: .continuous))
+    case .aiChat:
+      Image(uiImage: Favicon.defaultImage)
+        .frame(width: 26, height: 26)
+        .clipShape(.rect(cornerRadius: 4, style: .continuous))
+    case .braveVertical(let braveSearchVertical):
+      braveSearchVertical.icon
+        .font(.title2)
+        .foregroundStyle(LinearGradient(braveSystemName: .hero))
+    case .searchEngine(let searchEngine):
+      if let faviconPageURL = searchEngine.faviconPageURL {
+        FaviconImage(url: faviconPageURL, isPrivateBrowsing: false)
+          .frame(width: 26, height: 26)
+          .clipShape(.rect(cornerRadius: 4, style: .continuous))
+      } else {
+        Image(uiImage: Favicon.defaultImage)
+          .frame(width: 26, height: 26)
+          .clipShape(.rect(cornerRadius: 4, style: .continuous))
+      }
     }
   }
 }
