@@ -8,37 +8,27 @@
 #include <string>
 #include <string_view>
 #include <utility>
-#include <variant>
-#include <vector>
 
-#include "base/command_line.h"
 #include "base/location.h"
 #include "base/memory/weak_ptr.h"
 #include "base/strings/strcat.h"
-#include "base/test/bind.h"
 #include "base/test/run_until.h"
-#include "base/test/scoped_feature_list.h"
 #include "base/test/test_future.h"
 #include "base/test/test_timeouts.h"
-#include "base/types/expected.h"
-#include "brave/browser/ai_chat/ai_chat_conversation_ui_browsertest_base.h"
+#include "brave/browser/ai_chat/ai_chat_generation_status_browsertest_base.h"
 #include "brave/browser/ai_chat/ai_chat_notification_handler.h"
 #include "brave/browser/ai_chat/ai_chat_notification_helper.h"
 #include "brave/browser/ui/side_panel/ai_chat/ai_chat_side_panel_utils.h"
 #include "brave/components/ai_chat/core/browser/conversation_handler.h"
-#include "brave/components/ai_chat/core/browser/engine/engine_consumer.h"
 #include "brave/components/ai_chat/core/browser/tools/mock_tool.h"
 #include "brave/components/ai_chat/core/browser/tools/mock_tool_provider.h"
 #include "brave/components/ai_chat/core/browser/tools/tool.h"
 #include "brave/components/ai_chat/core/browser/tools/tool_utils.h"
 #include "brave/components/ai_chat/core/common/ai_chat_urls.h"
-#include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/ai_chat/core/common/mojom/ai_chat.mojom.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
 #include "chrome/browser/browser_process.h"
 #include "chrome/browser/lifetime/application_lifetime_desktop.h"
-#include "chrome/browser/notifications/notification_display_service_tester.h"
-#include "chrome/browser/notifications/notification_handler.h"
 #include "chrome/browser/profiles/keep_alive/profile_keep_alive_types.h"
 #include "chrome/browser/profiles/keep_alive/scoped_profile_keep_alive.h"
 #include "chrome/browser/profiles/profile.h"
@@ -61,12 +51,10 @@
 #include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/visibility.h"
 #include "content/public/browser/web_contents.h"
-#include "content/public/common/content_switches.h"
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
-#include "ui/base/base_window.h"
 #include "ui/base/l10n/l10n_util.h"
 #include "ui/message_center/public/cpp/notification.h"
 
@@ -83,8 +71,6 @@ constexpr std::string_view kGeneratingIndicator = "generating-indicator";
 constexpr std::string_view kCompletedIndicator = "completed-indicator";
 constexpr std::string_view kAwaitingUserInputIndicator =
     "awaiting-user-input-indicator";
-
-constexpr char kPermissionToolName[] = "permission_tool";
 
 // A JS function returning what the row of conversation $1 shows, with $2 for
 // kNoRow and $3 for kNoIndicator. JsReplace turns `$$` into `$`.
@@ -154,139 +140,15 @@ constexpr char kRecordRowIndicatorsScript[] = R"(
 }  // namespace
 
 // Tests what the full page's conversation list and the completion notification
-// show for a conversation that generates in the background, i.e. with no UI
-// connected to it. Its mock engine's responses stay in progress until the test
-// releases them.
+// show for a conversation that generates in the background.
 class AIChatGenerationStatusBrowserTest
-    : public AIChatConversationUIBrowserTestBase {
- public:
-  AIChatGenerationStatusBrowserTest() {
-    scoped_feature_list_.InitAndEnableFeature(
-        features::kAIChatCompletionNotifications);
-  }
-
-  void SetUpCommandLine(base::CommandLine* command_line) override {
-    AIChatConversationUIBrowserTestBase::SetUpCommandLine(command_line);
-    // The tests wait on pages in background tabs, whose renderers run at a
-    // lower priority. On Mac CI that timed those waits out.
-    command_line->AppendSwitch(switches::kDisableRendererBackgrounding);
-  }
-
-  void SetUpOnMainThread() override {
-    AIChatConversationUIBrowserTestBase::SetUpOnMainThread();
-    notification_tester_ = std::make_unique<NotificationDisplayServiceTester>(
-        browser()->GetProfile());
-    // Count each one shown, as showing one again replaces it.
-    notification_tester_->SetNotificationAddedClosure(
-        base::BindLambdaForTesting([this] { ++notifications_shown_; }));
-  }
-
-  void TearDownOnMainThread() override {
-    notification_tester_.reset();
-    AIChatConversationUIBrowserTestBase::TearDownOnMainThread();
-  }
-
+    : public AIChatGenerationStatusBrowserTestBase {
  protected:
-  std::vector<message_center::Notification> GetNotifications() {
-    return notification_tester_->GetDisplayedNotificationsForType(
-        NotificationHandler::Type::AI_CHAT);
-  }
-
   // Opens the full page on a new chat in a new foreground tab and returns its
   // frame. Every other conversation in its list is then a background one.
   content::RenderFrameHost* OpenFullPageOnNewChat() {
     NavigateToConversationUI("");
     return conversation_rfh_;
-  }
-
-  // Creates a conversation with a mock engine and, with no UI connected,
-  // submits a message to it. Returns the response the engine is asked for,
-  // which stays in progress until it is released.
-  MockGenerateCallbacks StartBackgroundGeneration() {
-    CreateConversationWithMockEngine();
-    auto future = SetupMockGenerateAssistantResponse();
-    conversation_handler_->SubmitHumanConversationEntry("Background question",
-                                                        std::nullopt);
-    MockGenerateCallbacks response = future->Take();
-    EXPECT_FALSE(conversation_handler_->IsAnyClientConnected());
-    return response;
-  }
-
-  // Adds a tool named kPermissionToolName to the background conversation,
-  // which asks for the user's permission until it is granted.
-  MockTool* AddPermissionTool() {
-    auto* tool_provider = conversation_handler_->AddToolProviderForTesting(
-        std::make_unique<testing::NiceMock<MockToolProvider>>());
-    auto* tool = tool_provider->AddToolForTesting(
-        std::make_unique<testing::NiceMock<MockTool>>(kPermissionToolName));
-    auto granted = std::make_shared<bool>(false);
-    ON_CALL(*tool, RequiresUserInteractionBeforeHandling)
-        .WillByDefault(
-            [granted](const mojom::ToolUseEvent&)
-                -> std::variant<bool, mojom::PermissionChallengePtr> {
-              if (*granted) {
-                return false;
-              }
-              return mojom::PermissionChallenge::New();
-            });
-    ON_CALL(*tool, UserPermissionGranted).WillByDefault([granted](auto&&...) {
-      *granted = true;
-    });
-    return tool;
-  }
-
-  void RequestPermissionToolUse(MockGenerateCallbacks response) {
-    ReleaseResponse(std::move(response),
-                    mojom::ConversationEntryEvent::NewToolUseEvent(
-                        CreateToolUseEvent(kPermissionToolName, "tool_use")));
-  }
-
-  // A WebContents ignores hidden updates until it has been shown, which may
-  // not happen on bots whose window is off screen. Call this while |contents|
-  // shows, and only hide contents that are out of the window.
-  static void MarkShown(content::WebContents* contents) {
-    contents->UpdateWebContentsVisibility(content::Visibility::VISIBLE);
-  }
-
-  void ClickNotification(std::string_view uuid) {
-    notification_tester_->SimulateClick(
-        NotificationHandler::Type::AI_CHAT,
-        base::StrCat({kAIChatNotificationIdPrefix, uuid}), std::nullopt,
-        std::nullopt);
-  }
-
-  std::string CurrentConversationUuid() {
-    auto* frame = GetConversationEntriesFrame();
-    return frame ? std::string(
-                       ConversationUUIDFromURL(frame->GetLastCommittedURL()))
-                 : std::string();
-  }
-
-  content::WebContents* OpenPanelOnConversation() {
-    const auto& uuid = conversation_handler_->get_conversation_uuid();
-    OpenConversationInSidePanel(browser()->GetProfile(), uuid);
-    auto* panel = GetSidePanelWebContents(browser());
-    if (!panel) {
-      return nullptr;
-    }
-    MarkShown(panel);
-    if (!base::test::RunUntil(
-            [&] { return conversation_handler_->IsAnyClientVisible(); })) {
-      return nullptr;
-    }
-    conversation_rfh_ = panel->GetPrimaryMainFrame();
-    return base::test::RunUntil(
-               [&] { return CurrentConversationUuid() == uuid; })
-               ? panel
-               : nullptr;
-  }
-
-  void ShowAndClickNotification(const std::string& uuid) {
-    AIChatNotificationHelper(browser()->GetProfile())
-        .ShowCompletionNotification(uuid, u"", /*needs_approval=*/false);
-    ASSERT_EQ(GetNotifications().size(), 1u);
-    ClickNotification(uuid);
-    EXPECT_TRUE(GetNotifications().empty());
   }
 
   // Waits until a UI is connected to conversation |uuid|, which may have been
@@ -308,36 +170,6 @@ class AIChatGenerationStatusBrowserTest
     tab_strip->CloseWebContentsAt(index, TabCloseTypes::CLOSE_NONE);
     ASSERT_TRUE(base::test::RunUntil(
         [&] { return !conversation_handler_->IsAnyClientConnected(); }));
-  }
-
-  // Streams |event| as part of a held response, without releasing it.
-  static void SendEvent(const MockGenerateCallbacks& response,
-                        mojom::ConversationEntryEventPtr event) {
-    response.data_callback.Run(
-        EngineConsumer::GenerationResultData(std::move(event), std::nullopt));
-  }
-
-  // Releases a held response with |event| as its last content. After a tool
-  // use event the conversation runs the tool and then asks the engine for the
-  // next response, so hold that one first with
-  // SetupMockGenerateAssistantResponse().
-  static void ReleaseResponse(MockGenerateCallbacks response,
-                              mojom::ConversationEntryEventPtr event) {
-    SendEvent(response, std::move(event));
-    std::move(response.completed_callback)
-        .Run(base::ok(
-            EngineConsumer::GenerationResultData(nullptr, std::nullopt)));
-  }
-
-  // Releases a held response with a text answer, which ends the turn. With no
-  // UI connected the service may then unload the conversation, so this drops
-  // the pointers to its handler and engine.
-  void CompleteResponse(MockGenerateCallbacks response) {
-    ReleaseResponse(std::move(response),
-                    mojom::ConversationEntryEvent::NewCompletionEvent(
-                        mojom::CompletionEvent::New("Background answer")));
-    conversation_handler_ = nullptr;
-    mock_engine_ = nullptr;
   }
 
   // Waits until the row of conversation |uuid| in |page|'s conversation list
@@ -364,10 +196,6 @@ class AIChatGenerationStatusBrowserTest
     }
     return testing::AssertionSuccess();
   }
-
-  base::test::ScopedFeatureList scoped_feature_list_;
-  std::unique_ptr<NotificationDisplayServiceTester> notification_tester_;
-  int notifications_shown_ = 0;
 };
 
 // A page open before a background conversation starts gets its generation
@@ -479,36 +307,6 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
 }
 
 IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
-                       ClickingNotificationKeepsActiveMatchingTab) {
-  auto response = StartBackgroundGeneration();
-  const auto uuid = conversation_handler_->get_conversation_uuid();
-  NavigateToConversationUI(uuid);
-  NavigateToConversationUI(uuid);
-  auto* tabs = browser()->GetTabStripModel();
-  auto* active = tabs->GetActiveWebContents();
-  const int count = tabs->count();
-
-  // A click may already be queued when the conversation becomes visible.
-  ShowAndClickNotification(uuid);
-  EXPECT_EQ(tabs->GetActiveWebContents(), active);
-  EXPECT_EQ(tabs->count(), count);
-
-  auto* other = CreateBrowser(browser()->GetProfile());
-  NavigateToConversationUI(uuid, other);
-  ui_test_utils::WaitUntilBrowserBecomeActive(other);
-  auto* other_tabs = other->GetTabStripModel();
-  auto* target = other_tabs->GetActiveWebContents();
-  const int other_count = other_tabs->count();
-  other_tabs->ActivateTabAt(0);
-  ShowAndClickNotification(uuid);
-  EXPECT_EQ(other_tabs->GetActiveWebContents(), target);
-  EXPECT_EQ(other_tabs->count(), other_count);
-  EXPECT_EQ(tabs->GetActiveWebContents(), active);
-  EXPECT_EQ(tabs->count(), count);
-  CompleteResponse(std::move(response));
-}
-
-IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
                        ClickingNotificationIgnoresAnotherProfile) {
   OpenFullPageOnNewChat();
   const auto uuid = CurrentConversationUuid();
@@ -573,67 +371,6 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
   EXPECT_EQ(tabs->GetActiveWebContents()->GetVisibleURL(),
             ConversationUrl(uuid));
   EXPECT_TRUE(VerifyElementState("conversations-list"));
-  EXPECT_TRUE(GetNotifications().empty());
-}
-
-IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
-                       ClickingNotificationPrefersTabInAnotherWindow) {
-  MockGenerateCallbacks response = StartBackgroundGeneration();
-  const auto uuid = conversation_handler_->get_conversation_uuid();
-  auto* panel = OpenPanelOnConversation();
-  ASSERT_TRUE(panel);
-
-  auto* other = CreateBrowser(browser()->GetProfile());
-  NavigateToConversationUI(uuid, other);
-  auto* tabs = other->GetTabStripModel();
-  auto* target = tabs->GetActiveWebContents();
-  tabs->ActivateTabAt(0);
-  browser()->GetWindow()->Activate();
-  ui_test_utils::WaitUntilBrowserBecomeActive(browser());
-  const int count = browser()->GetTabStripModel()->count();
-  const int other_count = tabs->count();
-  ShowAndClickNotification(uuid);
-  EXPECT_EQ(browser()->GetTabStripModel()->count(), count);
-  EXPECT_EQ(tabs->count(), other_count);
-  EXPECT_EQ(tabs->GetActiveWebContents(), target);
-  EXPECT_EQ(GetSidePanelWebContents(browser()), panel);
-  EXPECT_TRUE(
-      base::test::RunUntil([&] { return other->GetWindow()->IsActive(); }));
-  CompleteResponse(std::move(response));
-}
-
-IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
-                       ClickingApprovalNotificationFocusesOpenPanel) {
-  MockGenerateCallbacks response = StartBackgroundGeneration();
-  auto* handler = conversation_handler_.get();
-  const auto uuid = handler->get_conversation_uuid();
-  EXPECT_CALL(*AddPermissionTool(), UseTool).Times(0);
-  auto* panel = OpenPanelOnConversation();
-  ASSERT_TRUE(panel);
-
-  auto* other = CreateBrowser(browser()->GetProfile());
-  ui_test_utils::WaitUntilBrowserBecomeActive(other);
-  panel->UpdateWebContentsVisibility(content::Visibility::HIDDEN);
-  ASSERT_TRUE(
-      base::test::RunUntil([&] { return !handler->IsAnyClientVisible(); }));
-  RequestPermissionToolUse(std::move(response));
-  ASSERT_TRUE(
-      base::test::RunUntil([&] { return GetNotifications().size() == 1u; }));
-
-  const int count = browser()->GetTabStripModel()->count();
-  const int other_count = other->GetTabStripModel()->count();
-  ClickNotification(uuid);
-  EXPECT_EQ(browser()->GetTabStripModel()->count(), count);
-  EXPECT_EQ(other->GetTabStripModel()->count(), other_count);
-  ASSERT_EQ(GetSidePanelWebContents(browser()), panel);
-  ASSERT_TRUE(
-      base::test::RunUntil([&] { return browser()->GetWindow()->IsActive(); }));
-  MarkShown(panel);
-  ASSERT_EQ(CurrentConversationUuid(), uuid);
-  EXPECT_TRUE(
-      VerifyConversationFrameElementState("permission-allow-once-button"));
-  EXPECT_TRUE(
-      base::test::RunUntil([&] { return handler->IsAnyClientVisible(); }));
   EXPECT_TRUE(GetNotifications().empty());
 }
 

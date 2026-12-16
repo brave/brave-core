@@ -475,6 +475,66 @@ source_set("platform_browser_tests") {
   ]
 }
 
+if (!is_android) {
+  # Shared by browser_tests and interactive_ui_tests.
+  source_set("conversation_browser_test_support") {
+    testonly = true
+    defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+    sources = [
+      "ai_chat_conversation_ui_browsertest_base.cc",
+      "ai_chat_conversation_ui_browsertest_base.h",
+      "ai_chat_generation_status_browsertest_base.cc",
+      "ai_chat_generation_status_browsertest_base.h",
+    ]
+    public_deps = [
+      "//base",
+      "//base/test:test_support",
+      "//brave/components/ai_chat/core/browser",
+      "//brave/components/ai_chat/core/browser:test_support",
+      "//brave/components/ai_chat/core/common/mojom",
+      "//chrome/test/base:in_process_browser_test",
+      "//content/public/browser",
+      "//content/test:test_support",
+      "//ui/message_center/public/cpp",
+    ]
+    deps = [
+      ":ai_chat",
+      "//brave/browser/ui/side_panel/ai_chat",
+      "//brave/browser/ui/webui/ai_chat",
+      "//brave/components/ai_chat/core/common",
+      "//chrome/browser/notifications",
+      "//chrome/browser/notifications:test_support",
+      "//chrome/browser/profiles:profile",
+      "//chrome/browser/ui/browser_window",
+      "//chrome/test/base:ui_test_utils",
+      "//content/public/common",
+      "//testing/gmock",
+      "//testing/gtest",
+      "//ui/base/mojom",
+    ]
+  }
+
+  source_set("interactive_ui_tests") {
+    testonly = true
+    defines = [ "HAS_OUT_OF_PROC_TEST_RUNNER" ]
+    sources = [ "ai_chat_notification_interactive_uitest.cc" ]
+    deps = [
+      ":conversation_browser_test_support",
+      "//base/test:test_support",
+      "//brave/browser/ui/side_panel/ai_chat",
+      "//brave/components/ai_chat/core/browser",
+      "//chrome/browser/ui/browser_window",
+      "//chrome/browser/ui/tabs:tab_strip",
+      "//chrome/test/base:ui_test_utils",
+      "//content/public/browser",
+      "//content/test:test_support",
+      "//testing/gmock",
+      "//testing/gtest",
+      "//ui/base",
+    ]
+  }
+}
+
 source_set("browser_tests") {
   if (!is_android) {
     testonly = true
@@ -487,8 +547,6 @@ source_set("browser_tests") {
       "ai_chat_conversation_entries_browsertest.cc",
       "ai_chat_conversation_task_browsertest.cc",
       "ai_chat_conversation_ui_browsertest.cc",
-      "ai_chat_conversation_ui_browsertest_base.cc",
-      "ai_chat_conversation_ui_browsertest_base.h",
       "ai_chat_generation_status_browsertest.cc",
       "ai_chat_metrics_browsertest.cc",
       "ai_chat_policy_browsertest.cc",
@@ -507,6 +565,7 @@ source_set("browser_tests") {
       sources += [ "pdf_text_extractor_browsertest.cc" ]
     }
     deps = [
+      ":conversation_browser_test_support",
       ":workspace_browser_test_support",
       "//brave/app:generate_command_metadata",
       "//brave/browser/ai_chat",
