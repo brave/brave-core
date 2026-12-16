@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/search_engines/android/java/src/org/chromium/chrome/browser/search_engines/settings/SearchEngineAdapter.java b/chrome/browser/search_engines/android/java/src/org/chromium/chrome/browser/search_engines/settings/SearchEngineAdapter.java
-index 9e735ec5fe04017f122e8dee80121da325cb886f..32119eba804ed89ba81668901358f92336309f8b 100644
+index 0d6cbfa1916ca1b04e9f450fc0a63e2e435c2f5a..a2f8d0d67b64dc74d1eb0b19f0783b054f7a1f97 100644
 --- a/chrome/browser/search_engines/android/java/src/org/chromium/chrome/browser/search_engines/settings/SearchEngineAdapter.java
 +++ b/chrome/browser/search_engines/android/java/src/org/chromium/chrome/browser/search_engines/settings/SearchEngineAdapter.java
-@@ -69,7 +69,7 @@ public class SearchEngineAdapter extends BaseAdapter
+@@ -71,7 +71,7 @@ public class SearchEngineAdapter extends BaseAdapter
                  TemplateUrlService.TemplateUrlServiceObserver,
                  OnClickListener {
  
@@ -11,7 +11,7 @@ index 9e735ec5fe04017f122e8dee80121da325cb886f..32119eba804ed89ba81668901358f923
      @VisibleForTesting static final long MAX_DISPLAY_TIME_SPAN_MS = DateUtils.DAY_IN_MILLIS * 2;
      private static final Runnable NO_OP = CallbackUtils.emptyRunnable();
  
-@@ -94,7 +94,7 @@ public class SearchEngineAdapter extends BaseAdapter
+@@ -96,7 +96,7 @@ public class SearchEngineAdapter extends BaseAdapter
          TemplateUrlSourceType.RECENT
      })
      @Retention(RetentionPolicy.SOURCE)
@@ -20,7 +20,7 @@ index 9e735ec5fe04017f122e8dee80121da325cb886f..32119eba804ed89ba81668901358f923
          int DEFAULT = 0;
          int PREPOPULATED = 1;
          int RECENT = 2;
-@@ -342,7 +342,7 @@ public class SearchEngineAdapter extends BaseAdapter
+@@ -365,7 +365,7 @@ public class SearchEngineAdapter extends BaseAdapter
      }
  
      @VisibleForTesting
@@ -29,15 +29,14 @@ index 9e735ec5fe04017f122e8dee80121da325cb886f..32119eba804ed89ba81668901358f923
              List<TemplateUrl> templateUrls,
              @Nullable TemplateUrl defaultSearchEngine,
              boolean isEeaChoiceCountry) {
-@@ -599,6 +599,11 @@ public class SearchEngineAdapter extends BaseAdapter
-     }
- 
-     private void updateLogo(ImageView logoView, TemplateUrlSnapshot templateUrl, GURL faviconUrl) {
+@@ -628,6 +628,10 @@ public class SearchEngineAdapter extends BaseAdapter
+             GURL faviconUrl) {
+         Object requestTag = new Object();
+         logoView.setTag(requestTag);
 +        if ("search.brave.com".equals(faviconUrl.getHost())) {
 +            logoView.setImageResource(R.drawable.ic_brave);
 +            return;
 +        }
-+
-         SearchEngineIconUtils.updateIcon(
-                 mContext,
-                 logoView,
+ 
+         boolean canCache = !GURL.isEmptyOrInvalid(faviconUrl);
+         if (canCache) {
