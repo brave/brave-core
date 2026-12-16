@@ -5,6 +5,8 @@
 
 #include "brave/browser/android/cosmetic_filters/cosmetic_filters_utils.h"
 
+#include "base/android/jni_android.h"
+#include "base/android/scoped_java_ref.h"
 #include "brave/browser/cosmetic_filters/cosmetic_filters_tab_helper.h"
 #include "chrome/android/chrome_jni_headers/BraveCosmeticFiltersUtils_jni.h"
 #include "chrome/browser/android/tab_android.h"
