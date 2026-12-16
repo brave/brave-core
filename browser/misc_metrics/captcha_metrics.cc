@@ -110,6 +110,12 @@ constexpr auto kCaptchaProvidersToReport =
         },
     });
 
+// Whether the profile is supported to allow captcha metrics collection
+bool IsSupportedForProfile(Profile* profile) {
+  return profile &&
+         (profile->IsRegularProfile() || profile->IsIncognitoProfile());
+}
+
 }  // namespace
 
 class BraveCaptchaPageLoadMetricsObserver
@@ -208,7 +214,7 @@ CaptchaMetrics::CloudflareJsDetectionTabHelper::MaybeCreate(
 
   Profile* profile =
       Profile::FromBrowserContext(web_contents->GetBrowserContext());
-  if (!profile || !profile->IsRegularProfile()) {
+  if (!IsSupportedForProfile(profile)) {
     return nullptr;
   }
 
@@ -295,7 +301,7 @@ void CaptchaMetrics::RegisterPrefs(PrefRegistrySimple* registry) {
 // static
 std::unique_ptr<page_load_metrics::PageLoadMetricsObserverInterface>
 CaptchaMetrics::CreatePageLoadMetricsObserver(Profile* profile) {
-  if (!profile || !profile->IsRegularProfile()) {
+  if (!IsSupportedForProfile(profile)) {
     return nullptr;
   }
 
