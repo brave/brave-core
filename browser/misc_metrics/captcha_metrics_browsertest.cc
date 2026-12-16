@@ -236,19 +236,15 @@ IN_PROC_BROWSER_TEST_F(CaptchaMetricsBrowserTest, DoesNotReportUntilInterval) {
   histogram_tester_.ExpectTotalCount(kCaptchaHCaptchaCountHistogramName, 0);
 }
 
-IN_PROC_BROWSER_TEST_F(CaptchaMetricsBrowserTest, DoesNotRecordInIncognito) {
+IN_PROC_BROWSER_TEST_F(CaptchaMetricsBrowserTest, RecordsInIncognito) {
   auto incognito_contents = CreateIncognitoWebContents();
   ASSERT_TRUE(incognito_contents->GetBrowserContext()->IsOffTheRecord());
 
   NavigateAndWaitForLoad(GoogleCaptchaUrl(), incognito_contents.get());
-
-  EXPECT_TRUE(g_browser_process->local_state()
-                  ->GetDict(kMiscMetricsCaptchaDictionaryPref)
-                  .empty());
-
   ReportPendingCounts();
-  histogram_tester_.ExpectTotalCount(kCaptchaTotalCountHistogramName, 0);
-  histogram_tester_.ExpectTotalCount(kCaptchaGoogleCountHistogramName, 0);
+
+  histogram_tester_.ExpectUniqueSample(kCaptchaTotalCountHistogramName, 1, 1);
+  histogram_tester_.ExpectUniqueSample(kCaptchaGoogleCountHistogramName, 1, 1);
 }
 
 IN_PROC_BROWSER_TEST_F(CaptchaMetricsBrowserTest, RecordsMainFrameGoogle) {

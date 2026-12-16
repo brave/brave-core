@@ -295,7 +295,8 @@ void CaptchaMetrics::RegisterPrefs(PrefRegistrySimple* registry) {
 // static
 std::unique_ptr<page_load_metrics::PageLoadMetricsObserverInterface>
 CaptchaMetrics::CreatePageLoadMetricsObserver(Profile* profile) {
-  if (!profile || !profile->IsRegularProfile()) {
+  if (!profile ||
+      !(profile->IsRegularProfile() || profile->IsIncognitoProfile())) {
     return nullptr;
   }
 
