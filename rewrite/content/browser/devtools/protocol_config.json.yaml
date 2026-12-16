@@ -1,0 +1,15 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Generate the `Network.requestAdblockInfoReceived` event.
+
+      Brave's DevTools adblock info tab listens for it, and content only
+      generates the Network events listed here.
+    regex:
+      re_pattern: '("domain": "Network",.*?"include_events": \[)'
+      re_flags: [DOTALL]
+      replace: '\1"requestAdblockInfoReceived", '
