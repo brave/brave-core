@@ -10,9 +10,11 @@
 ## why the filter is required and create an associated tracking issue.
 ##
 
+# #ci-no-onedrive
 # `PathService.Get` fails in CI with `DIR_ONE_DRIVE`, as the Windows install
 # flavour in our infra does not produce this path.
 -PathServiceTest.Get
 
+# #ci-only-flake
 # Flaky on CI but passes locally
 -SecurityDescriptorTest.SetDaclEntryFromToken

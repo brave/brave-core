@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/BUILD.gn b/chrome/browser/ui/webui/BUILD.gn
-index c56b156d64f18081477e74b125b588b836665295..049b960756270efd1e97bd1dc0cdc571dd176a41 100644
+index 18acd1f5e577f151c167e20f968e49c72de33cbd..936af20c566193497b5110ac1dd4e1ee47ea43f5 100644
 --- a/chrome/browser/ui/webui/BUILD.gn
 +++ b/chrome/browser/ui/webui/BUILD.gn
-@@ -309,6 +309,8 @@ source_set("configs") {
+@@ -316,6 +316,8 @@ source_set("configs") {
    if (enable_webui_history) {
      deps += [ "//chrome/browser/ui/webui/history" ]
    }
@@ -11,7 +11,7 @@ index c56b156d64f18081477e74b125b588b836665295..049b960756270efd1e97bd1dc0cdc571
  }
  
  source_set("webui") {
-@@ -357,7 +359,7 @@ source_set("webui_util") {
+@@ -376,7 +378,7 @@ source_set("webui_url_utils") {
  # //ui/resources only defines under "not is_android or is_desktop_android or
  # enable_webui_ntp"; gate the target to where it was compiled inside :ui.
  if (enable_extensions_core || enable_webui_ntp ||

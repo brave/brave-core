@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/toolbar/app_menu_model.h b/chrome/browser/ui/toolbar/app_menu_model.h
-index 0b1b4fc9344c2263e4b2a066ed41161e61b16009..147eb9bde4c696890f0e4427e9ef39ccac96e93e 100644
+index 99e353b08b2b38e78dcdafb29a64c5d62aca1638..bb22ade53c5fb2659d08facf128111a82af9973c 100644
 --- a/chrome/browser/ui/toolbar/app_menu_model.h
 +++ b/chrome/browser/ui/toolbar/app_menu_model.h
 @@ -13,6 +13,7 @@
@@ -10,7 +10,7 @@ index 0b1b4fc9344c2263e4b2a066ed41161e61b16009..147eb9bde4c696890f0e4427e9ef39cc
  #include "components/prefs/pref_change_registrar.h"
  #include "components/user_education/common/menu/highlighting_simple_menu_model_delegate.h"
  #include "ui/base/accelerators/accelerator.h"
-@@ -356,6 +357,9 @@ class AppMenuModel : public ui::SimpleMenuModel,
+@@ -360,6 +361,9 @@ class AppMenuModel : public ui::SimpleMenuModel,
    }
  
   protected:

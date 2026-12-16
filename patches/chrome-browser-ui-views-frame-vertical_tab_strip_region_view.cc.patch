@@ -1,10 +1,29 @@
 diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
-index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc475af04d4 100644
+index 26693c7a06986cd45fac06a51a15de1d3d23ee4c..829d945d049db75444591746fdf70e3f8ec0edb7 100644
 --- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
 +++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
-@@ -118,10 +118,10 @@ constexpr base::TimeDelta kVerticalTabsExpandOnHoverVelocityHeuristicEdgeDelay =
+@@ -125,12 +125,12 @@ constexpr base::TimeDelta kVerticalTabsExpandOnHoverVelocityHeuristicEdgeDelay =
+ // Shift+Tab cycles within `VerticalTabStripRegionView` (excluding
+ // `content_area_view_` during the open animation) without relying on
+ // `AccessiblePaneView`'s pane-navigation-only `pane_has_focus_` state.
+-class VerticalTabStripRegionView::OrganizerPanelFocusTraversable
++class VerticalTabStripRegionView_ChromiumImpl::OrganizerPanelFocusTraversable
+     : public views::FocusTraversable,
+       public views::FocusSearch {
+  public:
+   explicit OrganizerPanelFocusTraversable(
+-      VerticalTabStripRegionView& region_view)
++      VerticalTabStripRegionView_ChromiumImpl& region_view)
+       : views::FocusSearch(&region_view,
+                            /*cycle=*/true,
+                            /*accessibility_mode=*/false),
+@@ -192,13 +192,13 @@ class VerticalTabStripRegionView::OrganizerPanelFocusTraversable
+   }
  
- }  // namespace
+  private:
+-  const raw_ref<VerticalTabStripRegionView> region_view_;
++  const raw_ref<VerticalTabStripRegionView_ChromiumImpl> region_view_;
+ };
  
 -DEFINE_CLASS_CUSTOM_ELEMENT_EVENT_TYPE(VerticalTabStripRegionView,
 +DEFINE_CLASS_CUSTOM_ELEMENT_EVENT_TYPE(VerticalTabStripRegionView_ChromiumImpl,
@@ -15,7 +34,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
      tabs::VerticalTabStripStateController* state_controller,
      actions::ActionItem* root_action_item,
      BrowserView* browser_view)
-@@ -177,7 +177,7 @@ VerticalTabStripRegionView::VerticalTabStripRegionView(
+@@ -254,7 +254,7 @@ VerticalTabStripRegionView::VerticalTabStripRegionView(
        std::make_unique<VerticalTabStripBottomContainer>(
            state_controller_, root_action_item, browser_view->browser(),
            base::BindRepeating(
@@ -24,7 +43,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
                base::Unretained(this))));
    bottom_button_container_->SetProperty(
        views::kFlexBehaviorKey,
-@@ -209,7 +209,7 @@ VerticalTabStripRegionView::VerticalTabStripRegionView(
+@@ -286,7 +286,7 @@ VerticalTabStripRegionView::VerticalTabStripRegionView(
    OnCollapseStateChanged(state_controller_->GetCollapseState());
    collapsed_state_changed_subscription_ =
        state_controller_->RegisterOnCollapseChanged(base::BindRepeating(
@@ -33,7 +52,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
            base::Unretained(this)));
  
    SetProperty(views::kElementIdentifierKey, kTabStripRegionElementId);
-@@ -231,7 +231,7 @@ VerticalTabStripRegionView::VerticalTabStripRegionView(
+@@ -308,7 +308,7 @@ VerticalTabStripRegionView::VerticalTabStripRegionView(
    SetNotifyEnterExitOnChild(true);
  }
  
@@ -42,7 +61,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
    for (const auto& lock : hover_locks_) {
      lock->ClearRegionViewOnDestruction();
    }
-@@ -241,12 +241,12 @@ VerticalTabStripRegionView::~VerticalTabStripRegionView() {
+@@ -318,12 +318,12 @@ VerticalTabStripRegionView::~VerticalTabStripRegionView() {
    state_controller_->SetDelegate(nullptr);
  }
  
@@ -57,7 +76,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
      const BrowserAnimationController* controller,
      BrowserAnimationUpdate status) {
    switch (status) {
-@@ -306,7 +306,7 @@ void VerticalTabStripRegionView::OnAnimationProgressed(
+@@ -383,7 +383,7 @@ void VerticalTabStripRegionView::OnAnimationProgressed(
    }
  }
  
@@ -66,7 +85,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
      const gfx::Point& point) {
    // Check the resize area first, it should always take precedence over other
    // children regardless of order.
-@@ -362,22 +362,22 @@ bool VerticalTabStripRegionView::IsPositionInWindowCaption(
+@@ -439,22 +439,22 @@ bool VerticalTabStripRegionView::IsPositionInWindowCaption(
    return true;
  }
  
@@ -93,7 +112,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
    if (views::LabelButton* label_button =
            top_button_container_->GetCollapseButton()) {
      auto* button = static_cast<TopContainerButton*>(label_button);
-@@ -393,23 +393,23 @@ void VerticalTabStripRegionView::SetTransitionButtonOpacity(float opacity) {
+@@ -470,23 +470,23 @@ void VerticalTabStripRegionView::SetTransitionButtonOpacity(float opacity) {
    }
  }
  
@@ -121,7 +140,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
    paint_as_active_timer_.Stop();
    paint_as_active_subscription_ = {};
    if (GetFocusManager()) {
-@@ -418,7 +418,7 @@ void VerticalTabStripRegionView::RemovedFromWidget() {
+@@ -495,7 +495,7 @@ void VerticalTabStripRegionView::RemovedFromWidget() {
    BaseTabStripRegionView::RemovedFromWidget();
  }
  
@@ -130,7 +149,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
      const views::SizeBounds& size_bounds) const {
    views::ProposedLayout layout;
  
-@@ -431,7 +431,7 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
+@@ -508,7 +508,7 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
    const bool blending_with_organizer_tray =
        !organizer_panel_view_ && organizer_panel_show_percent_ > 0.0;
    const int blend_target_width = state_controller_->IsCollapsed()
@@ -139,7 +158,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
                                       : state_controller_->GetUncollapsedWidth();
  
    views::SizeBounds button_available_size = size_bounds;
-@@ -504,7 +504,7 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
+@@ -581,7 +581,7 @@ views::ProposedLayout VerticalTabStripRegionView::CalculateProposedLayout(
    return layout;
  }
  
@@ -148,7 +167,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
    LayoutSuperclass<BaseTabStripRegionView>(this);
  
    // Manually position the resize area as it overlaps views handled by the flex
-@@ -522,15 +522,15 @@ void VerticalTabStripRegionView::Layout(PassKey) {
+@@ -599,15 +599,15 @@ void VerticalTabStripRegionView::Layout(PassKey) {
    }
  }
  
@@ -167,7 +186,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
      const views::SizeBounds& available_size) const {
    auto size = BaseTabStripRegionView::CalculatePreferredSize(available_size);
    const auto* controller =
-@@ -539,18 +539,18 @@ gfx::Size VerticalTabStripRegionView::CalculatePreferredSize(
+@@ -616,18 +616,18 @@ gfx::Size VerticalTabStripRegionView::CalculatePreferredSize(
        controller->GetCurrentMotion(TabStripAnimations::kVerticalTabStrip);
    const int expand_amount =
        std::max(0, target_collapse_state_.uncollapsed_width -
@@ -189,7 +208,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
    if (resize_area_->HasFocus()) {
      int resize_amount = 0;
  
-@@ -583,7 +583,7 @@ bool VerticalTabStripRegionView::OnKeyPressed(const ui::KeyEvent& event) {
+@@ -660,7 +660,7 @@ bool VerticalTabStripRegionView::OnKeyPressed(const ui::KeyEvent& event) {
    return BaseTabStripRegionView::OnKeyPressed(event);
  }
  
@@ -198,7 +217,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
    if (mouse_exit_timer_.IsRunning()) {
      mouse_exit_timer_.Stop();
      return;
-@@ -591,18 +591,18 @@ void VerticalTabStripRegionView::OnMouseEntered(const ui::MouseEvent& event) {
+@@ -668,18 +668,18 @@ void VerticalTabStripRegionView::OnMouseEntered(const ui::MouseEvent& event) {
    UpdateExpandOnHoverState(true);
  }
  
@@ -215,12 +234,38 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
    HandleMouseExited();
  }
  
+-views::FocusTraversable* VerticalTabStripRegionView::GetPaneFocusTraversable() {
++views::FocusTraversable* VerticalTabStripRegionView_ChromiumImpl::GetPaneFocusTraversable() {
+   if (ShouldTrapFocusForOrganizerPanel()) {
+     if (!organizer_focus_traversable_) {
+       organizer_focus_traversable_ =
+@@ -690,7 +690,7 @@ views::FocusTraversable* VerticalTabStripRegionView::GetPaneFocusTraversable() {
+   return BaseTabStripRegionView::GetPaneFocusTraversable();
+ }
+ 
+-bool VerticalTabStripRegionView::AcceleratorPressed(
++bool VerticalTabStripRegionView_ChromiumImpl::AcceleratorPressed(
+     const ui::Accelerator& accelerator) {
+   // `AccessiblePaneView` registers Escape and arrow/Home/End accelerators on
+   // pane entry. Ignore them while trapping focus for the organizer panel so
+@@ -702,14 +702,14 @@ bool VerticalTabStripRegionView::AcceleratorPressed(
+   return BaseTabStripRegionView::AcceleratorPressed(accelerator);
+ }
+ 
+-views::View* VerticalTabStripRegionView::GetDefaultFocusableChild() {
++views::View* VerticalTabStripRegionView_ChromiumImpl::GetDefaultFocusableChild() {
+   if (ShouldTrapFocusForOrganizerPanel()) {
+     return organizer_panel_view_;
+   }
+   return BaseTabStripRegionView::GetDefaultFocusableChild();
+ }
+ 
 -void VerticalTabStripRegionView::SetOrganizerPanelView(
 +void VerticalTabStripRegionView_ChromiumImpl::SetOrganizerPanelView(
      std::unique_ptr<views::View> panel_view) {
    CHECK(!organizer_panel_view_);
    panel_view->SetVisible(false);
-@@ -611,7 +611,7 @@ void VerticalTabStripRegionView::SetOrganizerPanelView(
+@@ -718,7 +718,7 @@ void VerticalTabStripRegionView::SetOrganizerPanelView(
  }
  
  std::unique_ptr<views::View>
@@ -229,13 +274,22 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
    CHECK(organizer_panel_view_);
    organizer_panel_show_percent_ = 0.0;
    // Since we mess with the opacity when animating the panel in/out, return it
-@@ -620,20 +620,20 @@ VerticalTabStripRegionView::TakeOrganizerPanelView() {
+@@ -727,11 +727,11 @@ VerticalTabStripRegionView::TakeOrganizerPanelView() {
    return RemoveChildViewT(std::exchange(organizer_panel_view_, nullptr));
  }
  
 -bool VerticalTabStripRegionView::HasOrganizerPanelView() const {
 +bool VerticalTabStripRegionView_ChromiumImpl::HasOrganizerPanelView() const {
    return organizer_panel_view_ != nullptr;
+ }
+ 
+-bool VerticalTabStripRegionView::ShouldTrapFocusForOrganizerPanel() const {
++bool VerticalTabStripRegionView_ChromiumImpl::ShouldTrapFocusForOrganizerPanel() const {
+   if (!organizer_panel_view_ || !organizer_panel_view_->GetVisible()) {
+     return false;
+   }
+@@ -740,16 +740,16 @@ bool VerticalTabStripRegionView::ShouldTrapFocusForOrganizerPanel() const {
+   return controller && controller->IsOrganizerPanelEmbeddedInVerticalTabStrip();
  }
  
 -void VerticalTabStripRegionView::HandleMouseExited() {
@@ -254,7 +308,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
                         base::Unretained(this)));
      return;
    }
-@@ -642,12 +642,12 @@ void VerticalTabStripRegionView::HandleMouseExited() {
+@@ -758,12 +758,12 @@ void VerticalTabStripRegionView::HandleMouseExited() {
  }
  
  std::unique_ptr<ExpandOnHoverLock>
@@ -269,7 +323,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
      const std::optional<BrowserRootView::DropIndex>& index) {
    SetLinkDropArrow(index);
    UpdateExpandOnHoverState(true);
-@@ -657,13 +657,13 @@ void VerticalTabStripRegionView::HandleDragUpdate(
+@@ -773,13 +773,13 @@ void VerticalTabStripRegionView::HandleDragUpdate(
    }
  }
  
@@ -285,7 +339,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
      const BrowserRootView::DropIndex& drop_index,
      DropArrow::Direction* direction) {
    int target_x = GetBoundsInScreen().x();
-@@ -731,7 +731,7 @@ gfx::Point VerticalTabStripRegionView::GetLinkDropArrowPosition(
+@@ -847,7 +847,7 @@ gfx::Point VerticalTabStripRegionView::GetLinkDropArrowPosition(
    return gfx::Point(target_x, target_y);
  }
  
@@ -294,7 +348,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
                                            bool done_resizing) {
    CHECK(tab_strip_view());
    tab_strip_view()->SetIsAnimatingSize(!done_resizing);
-@@ -781,7 +781,7 @@ void VerticalTabStripRegionView::OnResize(int resize_amount,
+@@ -897,7 +897,7 @@ void VerticalTabStripRegionView::OnResize(int resize_amount,
                              : "VerticalTabs_TabStrip_ResizeToUncollapsed"));
      base::UmaHistogramCounts1000("Tabs.VerticalTabs.TabStripSize",
                                   new_state.collapsed
@@ -303,7 +357,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
                                       : new_state.uncollapsed_width);
    }
  
-@@ -796,18 +796,18 @@ void VerticalTabStripRegionView::OnResize(int resize_amount,
+@@ -912,18 +912,18 @@ void VerticalTabStripRegionView::OnResize(int resize_amount,
    }
  }
  
@@ -325,7 +379,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
    target_collapse_state_.collapsed = collapse;
    if (collapse) {
      suppress_expand_on_hover_ = IsCollapseButtonHovered();
-@@ -829,7 +829,7 @@ void VerticalTabStripRegionView::RequestCollapse(bool collapse) {
+@@ -945,7 +945,7 @@ void VerticalTabStripRegionView::RequestCollapse(bool collapse) {
        ->Start(TabStripAnimations::kVerticalTabStrip, motion);
  }
  
@@ -334,7 +388,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
    if (organizer_panel_show_percent_ == percent) {
      return;
    }
-@@ -837,7 +837,7 @@ void VerticalTabStripRegionView::SetOrganizerPanelShowPercent(double percent) {
+@@ -953,7 +953,7 @@ void VerticalTabStripRegionView::SetOrganizerPanelShowPercent(double percent) {
    InvalidateLayout(/*avoid_propagate_during_layout=*/true);
  }
  
@@ -343,7 +397,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
    if (organizer_panel_view_) {
      auto* const bg = background()->AsA<CustomCornersBackground>();
      bg->ClipViewToBackground(organizer_panel_view_);
-@@ -846,11 +846,11 @@ void VerticalTabStripRegionView::UpdatePanelClipAndOpacity() {
+@@ -962,11 +962,11 @@ void VerticalTabStripRegionView::UpdatePanelClipAndOpacity() {
    content_area_view_->layer()->SetOpacity(1.0 - organizer_panel_show_percent_);
  }
  
@@ -358,7 +412,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
      views::View* focused_before,
      views::View* focused_now) {
    if ((focused_before && region_view_->Contains(focused_before)) ||
-@@ -859,7 +859,7 @@ void VerticalTabStripRegionView::RegionViewFocusListener::OnDidChangeFocus(
+@@ -975,7 +975,7 @@ void VerticalTabStripRegionView::RegionViewFocusListener::OnDidChangeFocus(
    }
  }
  
@@ -367,7 +421,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
      std::unique_ptr<views::View> view) {
    view->SetProperty(
        views::kFlexBehaviorKey,
-@@ -889,19 +889,19 @@ void VerticalTabStripRegionView::AddTabStripView(
+@@ -1005,19 +1005,19 @@ void VerticalTabStripRegionView::AddTabStripView(
  
    on_animation_update_subscription_ = animation_controller->Subscribe(
        TabStripAnimations::kVerticalTabStrip,
@@ -390,7 +444,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
      views::View* view) {
    on_animation_update_subscription_.reset();
    expand_on_hover_enabled_changed_subscription_.reset();
-@@ -911,7 +911,7 @@ std::unique_ptr<views::View> VerticalTabStripRegionView::RemoveTabStripView(
+@@ -1027,7 +1027,7 @@ std::unique_ptr<views::View> VerticalTabStripRegionView::RemoveTabStripView(
    return BaseTabStripRegionView::RemoveTabStripView(view);
  }
  
@@ -399,7 +453,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
      tabs::VerticalTabStripCollapseState state) {
    // Apply padding immediately at the start of the animation by including
    // the collapsing state.
-@@ -948,14 +948,14 @@ void VerticalTabStripRegionView::OnCollapseStateChanged(
+@@ -1064,14 +1064,14 @@ void VerticalTabStripRegionView::OnCollapseStateChanged(
    }
  }
  
@@ -416,7 +470,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
    // Tabs should be draggable from the top of the tab strip to the bottom of the
    // tab strip's max size, saving space for the bottom button container and
    // padding.
-@@ -969,7 +969,7 @@ gfx::Rect VerticalTabStripRegionView::GetTabStripDraggableBounds() const {
+@@ -1085,7 +1085,7 @@ gfx::Rect VerticalTabStripRegionView::GetTabStripDraggableBounds() const {
    return tab_strip_draggable_bounds;
  }
  
@@ -425,7 +479,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
    CHECK(state_controller_);
    CHECK(resize_area_);
    if (organizer_panel_show_percent_ > 0.0) {
-@@ -981,18 +981,18 @@ bool VerticalTabStripRegionView::ShouldShowResizeArea() const {
+@@ -1097,18 +1097,18 @@ bool VerticalTabStripRegionView::ShouldShowResizeArea() const {
           resize_area_->is_resizing();
  }
  
@@ -447,7 +501,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
                         base::Unretained(this), /*hovered=*/std::nullopt));
      return;
    }
-@@ -1001,7 +1001,7 @@ void VerticalTabStripRegionView::HandlePaintAsActiveChanged() {
+@@ -1117,7 +1117,7 @@ void VerticalTabStripRegionView::HandlePaintAsActiveChanged() {
    UpdateExpandOnHoverState(/*hovered=*/std::nullopt);
  }
  
@@ -456,7 +510,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
      std::optional<bool> hovered) {
    // If not collapsed, then we shouldn't be in or entering the expand on hover
    // state.
-@@ -1054,7 +1054,7 @@ void VerticalTabStripRegionView::UpdateExpandOnHoverState(
+@@ -1170,7 +1170,7 @@ void VerticalTabStripRegionView::UpdateExpandOnHoverState(
    const bool should_expand =
        !suppress_expand_on_hover_ &&
        state_controller_->IsExpandOnHoverEnabled() &&
@@ -465,7 +519,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
         (GetFocusManager() && Contains(GetFocusManager()->GetFocusedView())));
  
    if (!should_expand) {
-@@ -1079,10 +1079,10 @@ void VerticalTabStripRegionView::UpdateExpandOnHoverState(
+@@ -1195,10 +1195,10 @@ void VerticalTabStripRegionView::UpdateExpandOnHoverState(
    CalculateMouseVelocityForExpandOnHover();
  }
  
@@ -478,7 +532,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
         (GetFocusManager() && Contains(GetFocusManager()->GetFocusedView())));
  
    if (!should_expand || is_expanded_on_hover_) {
-@@ -1093,7 +1093,7 @@ void VerticalTabStripRegionView::OnMouseVelocityHeuristicInterval() {
+@@ -1209,7 +1209,7 @@ void VerticalTabStripRegionView::OnMouseVelocityHeuristicInterval() {
    CalculateMouseVelocityForExpandOnHover();
  }
  
@@ -487,7 +541,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
    gfx::Point current_point = display::Screen::Get()->GetCursorScreenPoint();
    ConvertPointFromScreen(this, &current_point);
  
-@@ -1105,7 +1105,7 @@ void VerticalTabStripRegionView::CalculateMouseVelocityForExpandOnHover() {
+@@ -1221,7 +1221,7 @@ void VerticalTabStripRegionView::CalculateMouseVelocityForExpandOnHover() {
      expand_on_hover_heuristic_timer_.Start(
          FROM_HERE, kVerticalTabsExpandOnHoverVelocityHeuristicInterval,
          base::BindRepeating(
@@ -496,7 +550,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
              base::Unretained(this)));
      return;
    }
-@@ -1147,7 +1147,7 @@ void VerticalTabStripRegionView::CalculateMouseVelocityForExpandOnHover() {
+@@ -1263,7 +1263,7 @@ void VerticalTabStripRegionView::CalculateMouseVelocityForExpandOnHover() {
    }
  }
  
@@ -505,7 +559,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
    hover_card_animation_lock_.reset();
  
    expand_on_hover_heuristic_timer_.Stop();
-@@ -1156,7 +1156,7 @@ void VerticalTabStripRegionView::ResetExpandOnHoverTimers() {
+@@ -1272,7 +1272,7 @@ void VerticalTabStripRegionView::ResetExpandOnHoverTimers() {
    expand_on_hover_heuristic_samples_ = 0;
  }
  
@@ -514,7 +568,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
    is_expanded_on_hover_ = expand;
    ResetExpandOnHoverTimers();
  
-@@ -1181,7 +1181,7 @@ void VerticalTabStripRegionView::AnimateExpandOnHover(bool expand) {
+@@ -1297,7 +1297,7 @@ void VerticalTabStripRegionView::AnimateExpandOnHover(bool expand) {
                       : TabStripAnimations::kCollapseOnHover);
  }
  
@@ -523,7 +577,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
      VerticalTabStripExpandOnHoverLock* lock) {
    hover_locks_.insert(lock);
    ExpandOnHoverLockType lock_type = lock->lock_type();
-@@ -1202,7 +1202,7 @@ void VerticalTabStripRegionView::RegisterExpandOnHoverLock(
+@@ -1318,7 +1318,7 @@ void VerticalTabStripRegionView::RegisterExpandOnHoverLock(
    UpdateExpandOnHoverState();
  }
  
@@ -532,7 +586,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
      VerticalTabStripExpandOnHoverLock* lock) {
    hover_locks_.erase(lock);
    ExpandOnHoverLockType lock_type = lock->lock_type();
-@@ -1234,7 +1234,7 @@ void VerticalTabStripRegionView::UnregisterExpandOnHoverLock(
+@@ -1350,7 +1350,7 @@ void VerticalTabStripRegionView::UnregisterExpandOnHoverLock(
    }
  }
  
@@ -541,7 +595,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
    if (is_open) {
      if (!omnibox_open_lock_) {
        omnibox_open_lock_ =
-@@ -1246,7 +1246,7 @@ void VerticalTabStripRegionView::OnOmniboxPopupVisibilityChanged(bool is_open) {
+@@ -1362,7 +1362,7 @@ void VerticalTabStripRegionView::OnOmniboxPopupVisibilityChanged(bool is_open) {
    }
  }
  
@@ -550,7 +604,7 @@ index 6aab2644ff83c3301010734cc6d2797d8fbf671b..301f19f954b14432c3ee1ec2cdb5cfc4
      const tabs::TabInterface* active_tab) {
    BaseTabStripRegionView::OnActiveTabChanged(active_tab);
    omnibox_tab_helper_observation_.Reset();
-@@ -1261,5 +1261,5 @@ void VerticalTabStripRegionView::OnActiveTabChanged(
+@@ -1377,5 +1377,5 @@ void VerticalTabStripRegionView::OnActiveTabChanged(
    }
  }
  

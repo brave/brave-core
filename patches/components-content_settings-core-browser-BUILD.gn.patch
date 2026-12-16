@@ -1,8 +1,8 @@
 diff --git a/components/content_settings/core/browser/BUILD.gn b/components/content_settings/core/browser/BUILD.gn
-index a04bf7fe605b5332940e87e16283de80d4514b41..3ce48da498e033de42fee5657230117c43104891 100644
+index 61fa8566e71b8410fe950e6c1e5cd068db21799d..7c9316f2d6bf193e631208fef0fbf92eeae2a5a2 100644
 --- a/components/content_settings/core/browser/BUILD.gn
 +++ b/components/content_settings/core/browser/BUILD.gn
-@@ -52,6 +52,7 @@ static_library("browser") {
+@@ -53,6 +53,7 @@ static_library("browser") {
      "website_settings_registry.cc",
      "website_settings_registry.h",
    ]
@@ -10,7 +10,7 @@ index a04bf7fe605b5332940e87e16283de80d4514b41..3ce48da498e033de42fee5657230117c
  
    public_deps = [
      "//base",
-@@ -72,6 +73,7 @@ static_library("browser") {
+@@ -73,6 +74,7 @@ static_library("browser") {
      "//services/preferences/public/cpp",
      "//services/tracing/public/cpp",
    ]

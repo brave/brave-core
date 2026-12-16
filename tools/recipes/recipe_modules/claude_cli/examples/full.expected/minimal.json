@@ -26,6 +26,8 @@
       "[WORKSPACE]/rc/claude",
       "--",
       "claude",
+      "--model",
+      "opus",
       "--print",
       "Say hello.",
       "--permission-mode",
@@ -35,6 +37,8 @@
       "--verbose",
       "--add-dir",
       "[WORKSPACE]/rc/tmp",
+      "--settings",
+      "{\"autoMode\": {\"environment\": [\"$defaults\", \"`[WORKSPACE]/rc/tmp`: directories this CI job created for the run and throws away after it. The run works on everything in them, repositories and upstream sources included.\"], \"allow\": [\"$defaults\", \"Creating, editing, moving or deleting any file under `[WORKSPACE]/rc/tmp`, untracked files and upstream sources included, with shell commands, wherever it is relative to the working directory.\"]}}",
       "--allowedTools",
       "Edit(/[WORKSPACE]/rc/tmp/**)",
       "Write(/[WORKSPACE]/rc/tmp/**)"

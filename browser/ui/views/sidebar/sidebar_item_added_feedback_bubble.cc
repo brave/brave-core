@@ -66,7 +66,7 @@ SidebarItemAddedFeedbackBubble::SidebarItemAddedFeedbackBubble(
   // This bubble uses same color for all themes.
   SetBackgroundColor(nala::kColorPrimitiveBrandsPrimaryFixed);
   set_margins(gfx::Insets());
-  set_title_margins(gfx::Insets());
+  set_frame_margins({.title = gfx::Insets()});
   SetButtons(static_cast<int>(ui::mojom::DialogButton::kNone));
 
   AddChildViews();

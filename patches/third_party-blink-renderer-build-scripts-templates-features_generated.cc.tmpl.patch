@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/build/scripts/templates/features_generated.cc.tmpl b/third_party/blink/renderer/build/scripts/templates/features_generated.cc.tmpl
-index b5c288333d85a9e0ffd31de223a6748fc5d9a5eb..db0ac70d6a9f1ec3acf8d6bc1f95a11628ab9f05 100644
+index 320088e2b11ea15bfdfaff664654a73f7f68da59..3b5a521f8cbbff03ba1fb6c4401c65a7e5bbcf3a 100644
 --- a/third_party/blink/renderer/build/scripts/templates/features_generated.cc.tmpl
 +++ b/third_party/blink/renderer/build/scripts/templates/features_generated.cc.tmpl
-@@ -10,7 +10,7 @@ namespace features {
+@@ -12,7 +12,7 @@ namespace features {
  
  {% for feature in features %}
  {% if feature.base_feature %}
@@ -11,7 +11,7 @@ index b5c288333d85a9e0ffd31de223a6748fc5d9a5eb..db0ac70d6a9f1ec3acf8d6bc1f95a116
  {% if feature.base_feature_status %}
      base::FEATURE_{{'ENABLED' if feature.base_feature_status == 'enabled' else 'DISABLED'}}_BY_DEFAULT
  {% else %}
-@@ -34,6 +34,8 @@ BASE_FEATURE(k{{feature.base_feature}},
+@@ -36,6 +36,8 @@ BASE_FEATURE(k{{feature.base_feature}},
  {% endif %}
  );
  
@@ -19,4 +19,4 @@ index b5c288333d85a9e0ffd31de223a6748fc5d9a5eb..db0ac70d6a9f1ec3acf8d6bc1f95a116
 +#error "{{feature.name}} is marked brave_base_feature_overridden but has no base::Feature"
  {% endif %}
  {% endfor %}
- 
+ base::span<const EnterprisePolicyFeatureEntry>

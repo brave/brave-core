@@ -40,6 +40,7 @@
 #include "components/component_updater/mock_component_updater_service.h"
 #include "components/crx_file/id_util.h"
 #include "components/prefs/testing_pref_service.h"
+#include "components/update_client/cancellation.h"
 #include "components/update_client/crx_update_item.h"
 #include "components/update_client/update_client.h"
 #include "components/update_client/update_client_errors.h"
@@ -103,7 +104,7 @@ class OnDeviceSpeechModelsComponentInstallerTestBase : public testing::Test {
     ExpectOtherModelRemovals();
     // Taking a registered model away cancels its update in flight, if there is
     // one. The tests about a download in flight expect the cancel.
-    EXPECT_CALL(*cus_, Cancel(testing::_))
+    EXPECT_CALL(*cus_, Cancel(testing::_, testing::_))
         .Times(testing::AnyNumber())
         .WillRepeatedly(testing::Return(false));
     local_state_ = std::make_unique<TestingPrefServiceSimple>();
@@ -986,7 +987,8 @@ TEST_P(OnDeviceSpeechModelsComponentInstallerUnitTest,
   EXPECT_CALL(*cus_, UnregisterComponent(ComponentId()))
       .Times(1)
       .WillOnce(testing::Return(true));
-  EXPECT_CALL(*cus_, Cancel(ComponentId()))
+  EXPECT_CALL(*cus_, Cancel(ComponentId(),
+                            update_client::CancelMode::kDeletePartialDownload))
       .Times(1)
       .WillOnce(testing::Return(true));
   StartWithADownloadRunning(/*requests=*/1);

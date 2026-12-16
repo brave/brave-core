@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/tabs/tab_strip_model.cc b/chrome/browser/ui/tabs/tab_strip_model.cc
-index 071f2205482f268cff433e7ba4174c140cdecaa4..ad48455ea103b2fef59bc19e74c027b2188b407f 100644
+index c8c2b057b154e7c31cb04b627750198084647c0c..9f5a6f932eac51c1cb94b3be984d317133126167 100644
 --- a/chrome/browser/ui/tabs/tab_strip_model.cc
 +++ b/chrome/browser/ui/tabs/tab_strip_model.cc
-@@ -197,6 +197,15 @@ void RecordToggleFocusGroupMetrics(bool is_unfocus,
+@@ -239,6 +239,15 @@ bool IsGroupFocusEntryPoint(TabGroupFocusEntryPoint entry_point) {
  bool ShouldActivateWindowForContextMenuCommand(
      TabStripModel::ContextMenuCommand command_id) {
    switch (command_id) {
@@ -18,7 +18,7 @@ index 071f2205482f268cff433e7ba4174c140cdecaa4..ad48455ea103b2fef59bc19e74c027b2
      case TabStripModel::CommandCloseTab:
      case TabStripModel::CommandCloseOtherTabs:
      case TabStripModel::CommandCloseTabsToRight:
-@@ -300,7 +309,7 @@ std::unique_ptr<TabGroupModel> TabGroupModelFactory::Create() {
+@@ -402,7 +411,7 @@ std::unique_ptr<TabGroupModel> TabGroupModelFactory::Create() {
  
  DetachedTabCollection::DetachedTabCollection(
      std::variant<std::unique_ptr<tabs::TabGroupTabCollection>,
@@ -27,22 +27,22 @@ index 071f2205482f268cff433e7ba4174c140cdecaa4..ad48455ea103b2fef59bc19e74c027b2
      std::optional<int> active_index,
      bool pinned)
      : collection_(std::move(collection)),
-@@ -580,6 +589,14 @@ TabStripModel::DetachTabsAndCollectionsForInsertion(
+@@ -726,6 +735,14 @@ TabStripModel::DetachTabsAndCollectionsForInsertion(
        owned_tabs_and_collections.emplace_back(
            DetachSplitTabForInsertion(tab_interface->GetSplit().value()));
      } else {
 +      if (tab_interface->GetParentCollection()->type() ==
 +          tabs::TabCollection::Type::TREE_NODE &&
-+      contents_data_->ShouldDetachAsTreeSubtreeRoot(GetTabAtIndex(index),
++      contents_data_->ShouldDetachAsTreeSubtreeRoot(tab_interface,
 +                                                    tab_interfaces)) {
 +        owned_tabs_and_collections.emplace_back(DetachTreeTabNodeForInsertion(
-+            GetTabAtIndex(index), tab_interfaces));
++            tab_interface, tab_interfaces));
 +        continue;
 +      }
        owned_tabs_and_collections.emplace_back(DetachTabWithReasonAt(
-           index, TabRemovedReason::kInsertedIntoOtherTabStrip,
-           tabs::TabInterface::DetachReason::kInsertIntoOtherWindow));
-@@ -1887,6 +1904,7 @@ void TabStripModel::AddTab(std::unique_ptr<tabs::TabModel> tab,
+           GetIndexOfTab(tab_interface),
+           TabRemovedReason::kInsertedIntoOtherTabStrip,
+@@ -2111,6 +2128,7 @@ void TabStripModel::AddTab(std::unique_ptr<tabs::TabModel> tab,
    if (ui::PageTransitionTypeIncludingQualifiersIs(transition,
                                                    ui::PAGE_TRANSITION_TYPED) &&
        index == count()) {
@@ -50,7 +50,7 @@ index 071f2205482f268cff433e7ba4174c140cdecaa4..ad48455ea103b2fef59bc19e74c027b2
      // Also, any tab opened at the end of the TabStrip with a "TYPED"
      // transition inherit opener as well. This covers the cases where the user
      // creates a New Tab (e.g. Ctrl+T, or clicks the New Tab button), or types
-@@ -2885,6 +2903,15 @@ bool TabStripModel::IsContextMenuCommandEnabled(
+@@ -3244,6 +3262,15 @@ bool TabStripModel::IsContextMenuCommandEnabled(
    }
  
    switch (command_id) {
@@ -66,7 +66,7 @@ index 071f2205482f268cff433e7ba4174c140cdecaa4..ad48455ea103b2fef59bc19e74c027b2
      case CommandNewTabToRight:
      case CommandCloseTab:
        return true;
-@@ -3068,6 +3095,15 @@ void TabStripModel::ExecuteContextMenuCommand(tabs::TabHandle context_tab,
+@@ -3441,6 +3468,15 @@ void TabStripModel::ExecuteContextMenuCommand(tabs::TabHandle context_tab,
      MaybeActivateBrowserWindow(delegate());
    }
    switch (command_id) {
@@ -82,7 +82,7 @@ index 071f2205482f268cff433e7ba4174c140cdecaa4..ad48455ea103b2fef59bc19e74c027b2
      case CommandNewTabToRight: {
        base::UmaHistogramCounts1000(
            "Tab.ContextMenu.NewTabToRight.SelectedTabsCount",
-@@ -4815,7 +4851,7 @@ void TabStripModel::MoveTabRelative(TabRelativeDirection direction) {
+@@ -5218,7 +5254,7 @@ void TabStripModel::MoveTabRelative(TabRelativeDirection direction) {
  
  std::pair<std::optional<int>, std::optional<int>>
  TabStripModel::GetAdjacentTabsAfterSelectedMove(
@@ -91,7 +91,7 @@ index 071f2205482f268cff433e7ba4174c140cdecaa4..ad48455ea103b2fef59bc19e74c027b2
      int destination_index) {
    const int pinned_tab_count = IndexOfFirstNonPinnedTab();
    const std::vector<int> pinned_selected_indices = GetSelectedPinnedTabs();
-@@ -5318,8 +5354,10 @@ void TabStripModel::InsertTabAtIndexImpl(
+@@ -5734,8 +5770,10 @@ void TabStripModel::InsertTabAtIndexImpl(
    }
  
    tabs::TabInterface* old_active_tab = GetActiveTab();
@@ -103,7 +103,7 @@ index 071f2205482f268cff433e7ba4174c140cdecaa4..ad48455ea103b2fef59bc19e74c027b2
    selection_model_.InvalidateListSelectionModel(base::PassKey<TabStripModel>());
  
    // Start computing selection change after updating the indices in
-@@ -6207,7 +6245,8 @@ void TabStripModel::GroupCloseStopped(const tab_groups::TabGroupId& group) {
+@@ -6625,7 +6663,8 @@ void TabStripModel::GroupCloseStopped(const tab_groups::TabGroupId& group) {
  
  std::optional<int> TabStripModel::DetermineNewSelectedIndex(
      std::variant<tabs::DanglingUntriagedTabInterface,
@@ -113,7 +113,7 @@ index 071f2205482f268cff433e7ba4174c140cdecaa4..ad48455ea103b2fef59bc19e74c027b2
      const {
    int start_index;
    int block_size;
-@@ -6244,7 +6283,7 @@ std::optional<int> TabStripModel::DetermineNewSelectedIndex(
+@@ -6662,7 +6701,7 @@ std::optional<int> TabStripModel::DetermineNewSelectedIndex(
    // is nullopt every tab outside the block is a candidate.
    auto find_candidate =
        [this, &block_tabs, start_index, block_size,
@@ -122,7 +122,7 @@ index 071f2205482f268cff433e7ba4174c140cdecaa4..ad48455ea103b2fef59bc19e74c027b2
        -> std::optional<int> {
      // Focus mode is the only restriction that applies to a tab which is
      // otherwise a legitimate selection, so it is kept separate from the
-@@ -6258,8 +6297,8 @@ std::optional<int> TabStripModel::DetermineNewSelectedIndex(
+@@ -6676,8 +6715,8 @@ std::optional<int> TabStripModel::DetermineNewSelectedIndex(
                   GetTabAtIndex(index), focused_group);
      };
  

@@ -15,6 +15,7 @@
 #include "base/check_is_test.h"
 #include "base/check_op.h"
 #include "base/containers/flat_map.h"
+#include "base/containers/map_util.h"
 #include "base/debug/stack_trace.h"
 #include "base/feature_list.h"
 #include "base/notimplemented.h"
@@ -365,7 +366,11 @@ std::vector<Tab*> BraveTabContainer::AddTabs(
   // Session restore inserts many background tabs back-to-back; scrolling to
   // each one forces an extra full strip relayout per insert. The active tab
   // is scrolled into view on activation anyway (see SetActiveTab).
-  if (GetScrollDirection() && !IsSessionRestoreInProgress()) {
+  if (GetScrollDirection() && !layout_locked_ &&
+      !IsSessionRestoreInProgress() && !added_tabs.empty()) {
+    // TabContainer::AddTabs() may only post its AnimateToIdealBounds() pass,
+    // so the new tabs have no ideal bounds to scroll to yet.
+    UpdateIdealBounds();
     for (Tab* const tab : added_tabs) {
       ScrollTabToBeVisible(tab);
     }
@@ -399,13 +404,13 @@ void BraveTabContainer::StartInsertTabAnimation(int model_index) {
                                            : tab_style_->GetStandardWidth(true);
   bounds.set_width(tab_width);
   bounds.set_x(-tab_width);
+  // TabContainer::AddTabs() animates to the ideal bounds once for all the tabs
+  // it inserts, so a tab inserted just before this one in the same batch has
+  // its starting bounds only, not ideal ones.
   bounds.set_y((model_index > 0)
-                   ? tabs_view_model_.ideal_bounds(model_index - 1).bottom()
+                   ? GetTabAtModelIndex(model_index - 1)->bounds().bottom()
                    : 0);
   GetTabAtModelIndex(model_index)->SetBoundsRect(bounds);
-
-  // Animate in to the full width.
-  AnimateToIdealBounds();
 }
 
 void BraveTabContainer::RemoveTab(int index, bool was_active) {
@@ -583,6 +588,14 @@ void BraveTabContainer::OnUnlockLayout() {
   InvalidateIdealBounds();
   PreferredSizeChanged();
   CompleteAnimationAndLayout();
+
+  // SetActiveTab() skipped scrolling while the layout was locked.
+  if (GetScrollDirection()) {
+    if (auto active_index = controller_->GetActiveIndex();
+        active_index && controller_->IsValidModelIndex(*active_index)) {
+      ScrollTabToBeVisible(GetTabAtModelIndex(*active_index));
+    }
+  }
 }
 
 void BraveTabContainer::CompleteAnimationAndLayout() {
@@ -1028,6 +1041,12 @@ bool BraveTabContainer::IsPointInTab(
 }
 
 void BraveTabContainer::AnimateToIdealBounds() {
+  // TabContainer::AddTabs() runs or posts this pass after its inserts. While
+  // locked, OnUnlockLayout() lays out the whole strip instead.
+  if (layout_locked_) {
+    return;
+  }
+
   if (GetScrollDirection() == views::LayoutOrientation::kVertical) {
     // Pre-compute ideal bounds so we can snap expanding tabs before the base
     // method sets up animations. When a collapsed group is expanded, its tabs
@@ -1133,7 +1152,9 @@ void BraveTabContainer::SetActiveTab(std::optional<size_t> prev_active_index,
   TabContainer::SetActiveTab(prev_active_index, new_active_index);
   // Scroll to make the active tab visible for both vertical and horizontal
   // scrollable tab strip. ScrollTabToBeVisible no-ops when not scrollable.
-  if (GetScrollDirection() && new_active_index.has_value()) {
+  // While the layout is locked (session restore) ideal bounds aren't computed
+  // yet. OnUnlockLayout() scrolls to the active tab once they are.
+  if (GetScrollDirection() && !layout_locked_ && new_active_index.has_value()) {
     ScrollTabToBeVisible(GetTabAtModelIndex(*new_active_index));
   }
 }
@@ -1654,8 +1675,12 @@ gfx::Rect BraveTabContainer::GetIdealBoundsOf(TabSlotView* slot_view) const {
     // Group header
     TabGroupHeader* group_header = static_cast<TabGroupHeader*>(slot_view);
     if (group_header->group().has_value()) {
-      return layout_helper_->group_header_ideal_bounds().at(
-          group_header->group().value());
+      // The bounds may not be computed yet, e.g. while the layout is locked.
+      if (const auto* bounds =
+              base::FindOrNull(layout_helper_->group_header_ideal_bounds(),
+                               group_header->group().value())) {
+        return *bounds;
+      }
     }
   }
   return gfx::Rect();

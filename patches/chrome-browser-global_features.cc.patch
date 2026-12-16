@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/global_features.cc b/chrome/browser/global_features.cc
-index 5287fe5c6f13198c8f9526fb83964d33ea6138a1..4fc4b64c8f23362dcf3574ccf85d0aa5c62bc230 100644
+index aad03374f70a72672bcc39762a919c305c78acc5..dc1873b7e01a566af0bda26f25b11e24d8892ef2 100644
 --- a/chrome/browser/global_features.cc
 +++ b/chrome/browser/global_features.cc
-@@ -277,6 +277,7 @@ void GlobalFeatures::PostBrowserProcessInitCore() {
+@@ -279,6 +279,7 @@ void GlobalFeatures::PostBrowserProcessInitCore() {
  }
  
  void GlobalFeatures::Init() {

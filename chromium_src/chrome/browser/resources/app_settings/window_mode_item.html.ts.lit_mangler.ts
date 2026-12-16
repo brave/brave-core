@@ -15,8 +15,8 @@ mangle((element) => {
       <div class="header-text">$i18n{appManagementOpenModeLabel}</div>
     </div>
     <div class="permission-list indented-permission-block">
-      \${this.windowModes.map(mode => html\`<leo-radiobutton class="subpermission-row" name="window-mode" @change=\${this.onChange} value="\${mode.value}" currentValue=\${this.app.windowMode}>
-        \${mode.label}
+      \${this.windowModes.map(item => html\`<leo-radiobutton class="subpermission-row" name="window-mode" @change=\${this.onChange} value="\${item.value}" currentValue=\${this.app.windowMode}>
+        \${item.label}
       </leo-radiobutton>\`)}
     </div>
   </div>`

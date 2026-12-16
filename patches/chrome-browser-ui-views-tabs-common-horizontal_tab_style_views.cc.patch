@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc b/chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc
-index eb4c423198c59c28f268c300344dbddab253f854..df721c02bf4734f9657b21f2063627aef4458e3b 100644
+index 9cff104454b65d1519b5e20a15c4f5969f522abe..89db927ddf8db668d6c4f88efe565d623b0b94c5 100644
 --- a/chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc
 +++ b/chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc
 @@ -224,6 +224,7 @@ SkPath HorizontalTabStyleViews::GetPath(TabStyle::PathType path_type,
@@ -10,7 +10,19 @@ index eb4c423198c59c28f268c300344dbddab253f854..df721c02bf4734f9657b21f2063627ae
    float left_extension_corner_radius = extension_corner_radius;
    if (delegate_->IsLeftSplitTab()) {
      top_right_corner_radius = 0;
-@@ -872,18 +873,22 @@ void HorizontalTabStyleViews::PaintSeparators(gfx::Canvas* canvas) const {
+@@ -886,7 +887,10 @@ void HorizontalTabStyleViews::PaintSeparators(
+   const float scale = canvas->UndoDeviceScaleFactor();
+ 
+   TabStyle::SeparatorBounds separator_bounds =
+-      GetSeparatorBounds(bounds, scale, stroke_thickness);
++      GetBraveSeparatorBounds(
++          view, bounds,
++          ScaleAndAlignBounds(bounds, scale, stroke_thickness), scale)
++          .value_or(GetSeparatorBounds(bounds, scale, stroke_thickness));
+ 
+   const SkColor separator_base_color = GetTabSeparatorColor(view);
+   const auto separator_color = [separator_base_color](float opacity) {
+@@ -895,18 +899,22 @@ void HorizontalTabStyleViews::PaintSeparators(
                                                     SK_AlphaOPAQUE));
    };
  
@@ -23,14 +35,14 @@ index eb4c423198c59c28f268c300344dbddab253f854..df721c02bf4734f9657b21f2063627ae
    if (separator_opacities.left > 0) {
      flags.setColor(separator_color(separator_opacities.left));
      canvas->DrawRoundRect(separator_bounds.leading,
--                          tab_style()->GetSeparatorCornerRadius() * scale,
+-                          TabStyle::Get()->GetSeparatorCornerRadius() * scale,
 +                          separator_radius,
                            flags);
    }
    if (separator_opacities.right > 0) {
      flags.setColor(separator_color(separator_opacities.right));
      canvas->DrawRoundRect(separator_bounds.trailing,
--                          tab_style()->GetSeparatorCornerRadius() * scale,
+-                          TabStyle::Get()->GetSeparatorCornerRadius() * scale,
 +                          separator_radius,
                            flags);
    }

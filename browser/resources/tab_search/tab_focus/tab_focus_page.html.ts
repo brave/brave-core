@@ -126,9 +126,9 @@ export function getHtml(this: TabFocusPageElement) {
                   </div>
                   ${this.isLoadingTopics
                     ? html`${[1, 2, 3, 4, 5].map(
-                        (key) => html`
+                        (item) => html`
                           <leo-button
-                            key=${key}
+                            key=${item}
                             class="topics-button"
                             size="small"
                             kind="outline"
@@ -146,7 +146,7 @@ export function getHtml(this: TabFocusPageElement) {
                         `,
                       )}`
                     : html`${this.topics_.map(
-                        (entry, index) => html`
+                        (item, index) => html`
                           <leo-button
                             id="${this.getTopicId_(index)}"
                             data-testid="${this.getTopicId_(index)}"
@@ -157,9 +157,9 @@ export function getHtml(this: TabFocusPageElement) {
                           >
                             <div class="topic-description">
                               <div class="emoji-wrapper">
-                                ${this.getTopicEmoji_(entry)}
+                                ${this.getTopicEmoji_(item)}
                               </div>
-                              ${this.getTopicWithoutEmoji_(entry)}
+                              ${this.getTopicWithoutEmoji_(item)}
                             </div>
                           </leo-button>
                         `,

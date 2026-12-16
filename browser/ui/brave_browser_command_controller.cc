@@ -201,10 +201,14 @@ void BraveBrowserCommandController::OnTabChangedAt(tabs::TabInterface* tab,
 }
 
 void BraveBrowserCommandController::OnTabPinnedStateChanged(
-    tabs::TabInterface* tab,
-    int index) {
-  BrowserCommandController::OnTabPinnedStateChanged(tab, index);
+    tabs::TabHandle tab) {
+  BrowserCommandController::OnTabPinnedStateChanged(tab);
   UpdateCommandsForPin();
+}
+
+void BraveBrowserCommandController::OnTabAudioChanged(tabs::TabInterface* tab) {
+  BrowserCommandController::OnTabAudioChanged(tab);
+  UpdateCommandsForAudio();
 }
 
 void BraveBrowserCommandController::OnTabStripModelChanged(
@@ -221,6 +225,7 @@ void BraveBrowserCommandController::OnTabStripModelChanged(
   UpdateCommandEnabled(IDC_CLOSE_ALL_DUPLICATE_TABS,
                        brave::HasAnyDuplicateTabs(&*browser_));
   UpdateCommandsForTabs();
+  UpdateCommandsForAudio();
   UpdateCommandsForSend();
   UpdateCommandsForPin();
   UpdateCommandForBlockElements();
@@ -282,7 +287,8 @@ bool BraveBrowserCommandController::ExecuteCommandWithDispositionAndContext(
 
   return IsBraveCommands(id) || IsBraveOverrideCommands(
                                     id, *browser_->GetProfile()->GetPrefs())
-             ? ExecuteBraveCommandWithDisposition(id, disposition, time_stamp)
+             ? ExecuteBraveCommandWithDisposition(
+                   id, disposition, std::move(context), time_stamp)
              : BrowserCommandController::
                    ExecuteCommandWithDispositionAndContext(
                        id, disposition, std::move(context), time_stamp);
@@ -448,6 +454,7 @@ void BraveBrowserCommandController::InitBraveCommandState() {
   UpdateCommandEnabled(IDC_BRAVE_SEND_TAB_TO_SELF, true);
 
   UpdateCommandsForTabs();
+  UpdateCommandsForAudio();
   UpdateCommandsForSend();
   UpdateCommandsForPin();
 
@@ -690,14 +697,16 @@ void BraveBrowserCommandController::ExecuteScreenshotCapture(int id) {
   }
 }
 
-void BraveBrowserCommandController::UpdateCommandsForTabs() {
+void BraveBrowserCommandController::UpdateCommandsForAudio() {
   UpdateCommandEnabled(IDC_WINDOW_MUTE_ALL_TABS,
                        brave::CanMuteAllTabs(&*browser_, false));
   UpdateCommandEnabled(IDC_WINDOW_MUTE_OTHER_TABS,
                        brave::CanMuteAllTabs(&*browser_, true));
   UpdateCommandEnabled(IDC_WINDOW_UNMUTE_ALL_TABS,
                        brave::CanUnmuteAllTabs(&*browser_));
+}
 
+void BraveBrowserCommandController::UpdateCommandsForTabs() {
   UpdateCommandEnabled(IDC_GROUP_TABS_ON_CURRENT_ORIGIN, true);
   UpdateCommandEnabled(IDC_MOVE_GROUP_TO_NEW_WINDOW, true);
 
@@ -776,6 +785,7 @@ void BraveBrowserCommandController::UpdateCommandForBraveWallet() {
 bool BraveBrowserCommandController::ExecuteBraveCommandWithDisposition(
     int id,
     ui::mojom::WindowOpenDisposition disposition,
+    std::optional<actions::ActionInvocationContext> context,
     base::TimeTicks time_stamp) {
   if (!SupportsCommand(id) || !IsCommandEnabled(id)) {
     return false;
@@ -792,8 +802,8 @@ bool BraveBrowserCommandController::ExecuteBraveCommandWithDisposition(
       // Use chromium's action for non-Tor profiles.
       if (!browser_->GetProfile()->IsTor()) {
         return BrowserCommandController::
-            ExecuteCommandWithDispositionAndContext(id, disposition,
-                                                    std::nullopt, time_stamp);
+            ExecuteCommandWithDispositionAndContext(
+                id, disposition, std::move(context), time_stamp);
       }
       NewEmptyWindow(browser_->GetProfile()->GetOriginalProfile());
       break;
@@ -801,8 +811,8 @@ bool BraveBrowserCommandController::ExecuteBraveCommandWithDisposition(
       // Use chromium's action for non-Tor profiles.
       if (!browser_->GetProfile()->IsTor()) {
         return BrowserCommandController::
-            ExecuteCommandWithDispositionAndContext(id, disposition,
-                                                    std::nullopt, time_stamp);
+            ExecuteCommandWithDispositionAndContext(
+                id, disposition, std::move(context), time_stamp);
       }
       NewIncognitoWindow(browser_->GetProfile()->GetOriginalProfile());
       break;

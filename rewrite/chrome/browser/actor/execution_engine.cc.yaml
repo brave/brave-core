@@ -1,0 +1,38 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Apply Brave's URL restrictions before the page action gating check.
+
+      The actor must not act on pages Brave blocks, such as the extension
+      store, whatever the origin gating checker decides.
+    regex:
+      re_pattern:
+        '(ExecutionEngine::SafetyChecksForExecutingTool\(\)\s*\{.*?\n\s*const
+        GURL url = GetEffectiveUrlForGating\(.*?\);)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+          if (BlockExtensionStorePageAction(
+                  *journal_, task_->id(), url,
+                  base::BindOnce(&ExecutionEngine::DidFinishAsyncSafetyChecks,
+                                 GetActSequenceWeakPtr(),
+                                 main_frame->GetLastCommittedOrigin()))) {
+            return;
+          }
+
+  - description: |-
+      Apply Brave's URL restrictions before the navigation gating check.
+
+      The actor must not navigate to pages Brave blocks, such as the extension
+      store, whatever the origin gating checker decides.
+    preempt_function_impl:
+      function_name: ExecutionEngine::IsAcceptableNavigationDestination
+      code: |-
+        if (BlockExtensionStoreNavigation(*journal_, task_->id(), url,
+                                          callback)) {
+          return;
+        }

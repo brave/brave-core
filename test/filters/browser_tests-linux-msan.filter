@@ -5,6 +5,7 @@
 ## why the filter is required and create an associated tracking issue.
 ##
 
+# #msan-devtools-recorder-timeout
 # Upstream Chromium test. Stable upstream (0.2% flake rate over 30 days per
 # LUCI Analysis). The recorder panel has heavy initialization (~20 module
 # imports, LitElement setup, extension system) that, combined with Brave's
@@ -14,6 +15,7 @@
 # https://github.com/brave/brave-browser/issues/53812
 -DevToolsTest.TestShowRecorderTab
 
+# #msan-devtools-eval-timeout
 # Upstream Chromium test. Stable upstream (0.9% flake rate over 30 days per
 # LUCI Analysis). The test performs 10 eval retries with exponentially
 # increasing timeouts (total ~10s wall-clock). Combined with Brave's DevTools
@@ -24,6 +26,7 @@
 # https://github.com/brave/brave-browser/issues/54053
 -DevToolsExtensionHostsPolicyTest.CantInspectBlockedHost
 
+# #msan-devtools-sourcemap-timeout
 # Upstream Chromium test. Stable upstream (0.3% flake rate over 30 days per
 # LUCI Analysis). The test evaluates a console expression with a
 # sourceMappingURL comment and waits for SourceMapWillAttach to fire within a
@@ -33,6 +36,7 @@
 # https://github.com/brave/brave-browser/issues/53990
 -DevToolsTest.SourceMapsFromDevtools
 
+# #msan-initial-webui-hang
 # Upstream Chromium test. Already disabled upstream on ChromeOS MSan
 # (crbug.com/491012584). Times out under MSan instrumentation because the
 # kInitialWebUI feature (WebUI toolbar) navigation hangs in Brave. Upstream
@@ -40,6 +44,7 @@
 # https://github.com/brave/brave-browser/issues/54030
 -InitialWebUIMetricsDropBrowserTest.WebiumRendererMetricsDroppedIfNoRule
 
+# #upstream-sw-dangling-ref
 # Upstream Chromium test. Stable upstream (0.3% flake rate over 30 days per
 # LUCI Analysis). Same dangling reference bug as the sibling test above: the
 # test captures a const reference to a ServiceWorkerRunningInfo map entry,
@@ -49,6 +54,7 @@
 # https://github.com/brave/brave-browser/issues/55396
 -ServiceWorkerStopTrackingBrowserTest.OnStoppedUpdatesBrowserAndRendererState_AfterRenderStopNotification
 
+# #webium-histogram-baseline
 # Upstream Chromium test. Has failed on every Brave Linux MSan nightly since
 # 2026-09-16, while Chromium's Linux MSan bots do not list it as flaky and its
 # overall upstream flake rate is below 1%, so the generated filters do not

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/common/tab_view.cc b/chrome/browser/ui/views/tabs/common/tab_view.cc
-index a8339eda7c09bd8932d03fa99cab06900d144795..3c1a3bdeb8e5d1c10ba48d7110c8246d6950b929 100644
+index 4ca301b87ed4379bc33ae5e06814dee826df6b95..3fedda8db097576ba08b33f179443fb7b8a84917 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_view.cc
 +++ b/chrome/browser/ui/views/tabs/common/tab_view.cc
-@@ -336,6 +336,7 @@ TabView::TabView(TabCollectionNode* collection_node)
+@@ -316,6 +316,7 @@ TabView::TabView(TabCollectionNode* collection_node)
                                    this,
                                    kGlowHoverAnimationDuration)
                              : nullptr) {
@@ -10,7 +10,7 @@ index a8339eda7c09bd8932d03fa99cab06900d144795..3c1a3bdeb8e5d1c10ba48d7110c8246d
    tabs::TabInterface* tab = const_cast<tabs::TabInterface*>(GetTabInterface());
    BrowserWindowInterface* browser_window = tab->GetBrowserWindowInterface();
  
-@@ -1309,6 +1310,7 @@ void TabView::UpdateBorder() {
+@@ -1292,6 +1293,7 @@ void TabView::UpdateBorder() {
  }
  
  void TabView::UpdateColors() {

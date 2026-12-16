@@ -280,12 +280,13 @@ const BraveMultiContentsView* SidebarWebPanelController::GetMultiContentsView()
       browser_view_->multi_contents_view());
 }
 
-void SidebarWebPanelController::OnTabWillBeRemoved(tabs::TabInterface* tab,
-                                                   int index) {
+void SidebarWebPanelController::OnTabWillBeRemoved(tabs::TabHandle tab_handle) {
   if (!HasPanelTab()) {
     return;
   }
 
+  tabs::TabInterface* tab = tab_handle.Get();
+  CHECK(tab);
   if (panel_contents_ == tab->GetContents()) {
     ClearPanelState();
     return;
@@ -332,6 +333,7 @@ void SidebarWebPanelController::OnTabWillBeRemoved(tabs::TabInterface* tab,
     // |tab_strip_model| still has |tab| in it, so indices at or after
     // |tab|'s current slot are still one higher than the returned value.
     const int post_removal_index = new_index.value();
+    const int index = tab_strip_model->GetIndexOfTab(tab);
     const int current_index = post_removal_index >= index
                                   ? post_removal_index + 1
                                   : post_removal_index;

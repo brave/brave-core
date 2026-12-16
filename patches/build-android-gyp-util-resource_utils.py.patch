@@ -1,5 +1,5 @@
 diff --git a/build/android/gyp/util/resource_utils.py b/build/android/gyp/util/resource_utils.py
-index dcf2a3a6a35117242a0dc43beb423c131b058cdf..082e7d072a0df255f477c9448237e447c1f5dc40 100644
+index e88736619e324635431c8de485b4a2d18a3be77c..fc733f684d5eca3c96093fd14fdb128472b7f45e 100644
 --- a/build/android/gyp/util/resource_utils.py
 +++ b/build/android/gyp/util/resource_utils.py
 @@ -330,6 +330,7 @@ class ResourceInfoFile:

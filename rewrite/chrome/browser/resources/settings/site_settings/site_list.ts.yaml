@@ -1,0 +1,25 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Group Brave's content settings types with those without an OS permission.
+
+      The switches on `this.category` assert every other type unreachable,
+      which doesn't type-check with Brave's extra `ContentSettingsTypes`
+      values. None of them has an OS-level permission.
+    count: 2 # The system permission warning and settings link switches.
+    regex:
+      re_pattern: '^(\s*)(case ContentSettingsTypes\.ZOOM_LEVELS:)$'
+      re_flags: [MULTILINE]
+      replace: |-
+        \1\2
+        \1case ContentSettingsTypes.AUTOPLAY:
+        \1case ContentSettingsTypes.BRAVE_OPEN_AI_CHAT:
+        \1case ContentSettingsTypes.BRAVE_SHIELDS:
+        \1case ContentSettingsTypes.CARDANO:
+        \1case ContentSettingsTypes.ETHEREUM:
+        \1case ContentSettingsTypes.GOOGLE_SIGN_IN:
+        \1case ContentSettingsTypes.SOLANA:
