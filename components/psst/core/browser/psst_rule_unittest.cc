@@ -197,4 +197,71 @@ TEST_F(PsstRuleUnitTest, ParseRulesInvalidContent) {
   EXPECT_EQ(PsstRule::ParseRules("fdsa"), std::nullopt);
 }
 
+TEST_F(PsstRuleUnitTest, RejectsPathTraversalInScriptPaths) {
+  constexpr char kTraversalInUserScript[] = R"([
+        {
+            "name": "a",
+            "include": [
+                "https://a.com/*"
+            ],
+            "version": 1,
+            "user_script": "../../../../../../../../etc/passwd",
+            "policy_script": "policy.js"
+        }
+    ])";
+  constexpr char kTraversalInPolicyScript[] = R"([
+        {
+            "name": "a",
+            "include": [
+                "https://a.com/*"
+            ],
+            "version": 1,
+            "user_script": "user.js",
+            "policy_script": "../../../../../../../../etc/passwd"
+        }
+    ])";
+  constexpr char kAbsoluteUserScript[] = R"([
+        {
+            "name": "a",
+            "include": [
+                "https://a.com/*"
+            ],
+            "version": 1,
+            "user_script": "/etc/passwd",
+            "policy_script": "policy.js"
+        }
+    ])";
+
+  // Rules with unsafe script paths fail to parse and are dropped.
+  auto rules = PsstRule::ParseRules(kTraversalInUserScript);
+  ASSERT_TRUE(rules.has_value());
+  EXPECT_TRUE(rules->empty());
+
+  rules = PsstRule::ParseRules(kTraversalInPolicyScript);
+  ASSERT_TRUE(rules.has_value());
+  EXPECT_TRUE(rules->empty());
+
+  rules = PsstRule::ParseRules(kAbsoluteUserScript);
+  ASSERT_TRUE(rules.has_value());
+  EXPECT_TRUE(rules->empty());
+}
+
+TEST_F(PsstRuleUnitTest, RejectsPathTraversalInName) {
+  constexpr char kTraversalInName[] = R"([
+        {
+            "name": "../../../../../../../../etc",
+            "include": [
+                "https://a.com/*"
+            ],
+            "version": 1,
+            "user_script": "user.js",
+            "policy_script": "policy.js"
+        }
+    ])";
+
+  auto rules = PsstRule::ParseRules(kTraversalInName);
+  ASSERT_TRUE(rules.has_value());
+  EXPECT_TRUE(rules->empty());
+}
+
 }  // namespace psst

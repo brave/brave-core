@@ -8,12 +8,17 @@
 #include <optional>
 
 #include "base/files/file_util.h"
+#include "base/files/safe_base_name.h"
 
 namespace psst {
 
 namespace {
 
 const base::FilePath::CharType kScriptsDir[] = FILE_PATH_LITERAL("scripts");
+
+bool IsSafePathComponent(const base::FilePath& path) {
+  return path == path.BaseName() && base::SafeBaseName::Create(path);
+}
 
 std::optional<std::string> ReadFile(const base::FilePath& file_path) {
   std::string contents;
@@ -24,6 +29,18 @@ std::optional<std::string> ReadFile(const base::FilePath& file_path) {
   return contents;
 }
 
+std::optional<std::string> ReadRuleScript(const base::FilePath& prefix,
+                                           const std::string& rule_name,
+                                           const base::FilePath& script_path) {
+  const base::FilePath rule_name_path = base::FilePath::FromASCII(rule_name);
+  if (!IsSafePathComponent(rule_name_path) ||
+      !IsSafePathComponent(script_path)) {
+    return std::nullopt;
+  }
+  return ReadFile(
+      base::FilePath(prefix).Append(rule_name_path).Append(script_path));
+}
+
 }  // namespace
 
 RuleDataReader::RuleDataReader(const base::FilePath& component_path)
@@ -32,15 +49,13 @@ RuleDataReader::RuleDataReader(const base::FilePath& component_path)
 std::optional<std::string> RuleDataReader::ReadUserScript(
     const std::string& rule_name,
     const base::FilePath& user_script_path) const {
-  return ReadFile(
-      base::FilePath(prefix_).AppendASCII(rule_name).Append(user_script_path));
+  return ReadRuleScript(prefix_, rule_name, user_script_path);
 }
 
 std::optional<std::string> RuleDataReader::ReadPolicyScript(
     const std::string& rule_name,
     const base::FilePath& policy_script_path) const {
-  return ReadFile(base::FilePath(prefix_).AppendASCII(rule_name).Append(
-      policy_script_path));
+  return ReadRuleScript(prefix_, rule_name, policy_script_path);
 }
 
 }  // namespace psst
