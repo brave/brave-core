@@ -604,7 +604,23 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
   EXPECT_EQ(u"Leo Workspace", web_contents->GetTitle());
 }
 
-IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
+// The folder a PRE_ test leaves for the restart has to be under the system temp
+// directory, which on Windows is inside one File System Access blocks, and it
+// checks that blocklist when it reads a stored handle back.
+class WorkspaceAssociatedContentRestoreBrowserTest
+    : public WorkspaceAssociatedContentBrowserTest {
+ public:
+  WorkspaceAssociatedContentRestoreBrowserTest() {
+    deserialize_blocklist_feature_list_.InitFromCommandLine(
+        /*enable_features=*/"",
+        /*disable_features=*/"FileSystemAccessDeserializeBlocklistCheck");
+  }
+
+ private:
+  base::test::ScopedFeatureList deserialize_blocklist_feature_list_;
+};
+
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentRestoreBrowserTest,
                        PRE_RestoredWorkspaceKeepsFolderAccess) {
   base::ScopedAllowBlockingForTesting allow_blocking;
   // The folder must outlive this test, so it can't be in |temp_dir_|, and File
@@ -622,7 +638,7 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
 
 // After a restart, the restored page reopens its folder from the handle it
 // saved, with the access it was granted when the workspace was created.
-IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentBrowserTest,
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentRestoreBrowserTest,
                        RestoredWorkspaceKeepsFolderAccess) {
   base::ScopedAllowBlockingForTesting allow_blocking;
   std::string workspace_url;
