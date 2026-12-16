@@ -30,18 +30,30 @@
 # invoke it from Skills, or set up a `GlicUnitTestEnvironment` (which crashes
 # signing in for Glic), fail.
 -*Glic*
+-AiSectionGeicTest.*
+-AiSectionSwitchableGeicTest.*
+-AiSectionSwitchableGeminiTest.*
 -SkillsUiTabControllerV2Test.SendPrompt_*
 -TabStripActionContainerActivityHubLegacyIconsTest.*
+-TabStripActionContainerAgentsTest.CalculateNormalPreferredWidthClampsToMinimumHeight
+-TabStripActionContainerAgentsTest.CalculateNormalPreferredWidthMatchesIconOnlyButton
+-TabStripActionContainerTabStripButtonTest.CalculateNormalPreferredWidthMatchesActualButtonAndContainer
+-TabStripActionContainerTabStripButtonTest.CalculateNormalPreferredWidthMatchesActualButtonInRtl
 -TabStripActionContainerTest.LegacySecondaryButtonDefaultIconAndTooltip
 -TabStripActionContainerTest.SplitButtonBordersWithoutActivityHub
 -TabStripActionContainerWayfindingTest.*
+-TabStripActionContainerWithSpacingDefaultParamTest.DefaultParamDoesNotReserveSpace
+-TabStripActionContainerWithSpacingNoSpaceTest.ToolbarButtonEnabledWithoutReservedSpace
 -TabUnderlineControllerTest.*
 
 # #personal-context-disabled
 # These tests fail because Brave never creates PersonalContextService or its
-# eligibility service, which LaunchpadService and the Autofill AI access manager
-# depend on.
+# eligibility service, which LaunchpadService, the Autofill AI access manager
+# and the Autofill personal context setting depend on.
 -AutofillAiPersonalContextAccessManagerFactoryTest.CreatesService
+-AutofillClientUtilTest.ShouldShowPersonalContextAutofillSetting
+-AutofillClientUtilTest.ShouldShowPersonalContextAutofillSettingUsesVariationCountryCode
+-AutofillSectionTest.EnhancedAutofillGatedByEligibility
 -LaunchpadServiceFactoryTest.CreatesServiceWithFlagEnabled
 -PersonalContextEligibilityServiceFactoryGeminiEnterpriseTest.GeminiEnterpriseProviderIsIneligible
 -PersonalContextEligibilityServiceFactoryTest.ConsumerProvider
@@ -60,6 +72,7 @@
 # code waiting for it never runs.
 -AccountSwitchingManagerStandaloneTest.ReturnsFalseWithoutPreviewService
 -ActionAppMenuManagerTest.OtherDeviceTabsSubmenu*
+-ActionAppMenuTest.OtherDeviceTabsSubmenuOpenMetrics
 -All/AppMenuModelSigninPromoTest.SignedIn/*
 -All/CanOfferSigninWithSigninToSyncFeatureTest.*
 -All/ContextualCueingHelperResponseCodeTest.Committed404Page/*
@@ -87,6 +100,7 @@
 -OrganizerPanelControllerTest.IncognitoSkipsRecentlyClosedAndCrossDeviceMetrics
 -ProfilePickerTest.ComputeFirstRunSkipReasonPrecedence
 -ProfilePickerTest.ComputeFirstRunSkipReasonProfileAlreadySetUp
+-RemoteTabsMenuUtilTest.*
 -SigninUiUtilTest.*
 -SkillsUiTabController*Test.*_CallsInvoke*
 -SkillsUiTabController*Test.InvokeSkill_*
@@ -202,11 +216,29 @@
 # Context Hub builds no search URLs for its references, and the search override
 # dialog tests expect Google as the previous engine and Google's prepopulated
 # engines. The Google Search prompt endpoint is only available with Google as
-# the default engine.
+# the default engine. The Google search host override only applies with Google
+# as the default engine.
+-ActionChipsEligibilityTest.GetActionChipsPrefetchParamsIncludesRecentTabOnlyWhenConsented
+-ActionChipsEligibilityTest.GetActionChipsPrefetchParamsIncludesToolsAndInputs
+-ActionChipsEligibilityTest.PrefetchCarryActionChipsRequiresActionChipsEligible
 -All/SearchOverriddenParamsProvidersOffTheRecordUnitTest.GetExtensionControllingSearch_MultipleSearchProvidingExtensions/*
 -All/SearchOverriddenParamsProvidersUnitTest.GetExtensionControllingSearch/*
+-ApplyGoogleSearchHostOverrideForProfileTest.OffTheRecord
+-ChromePermissionsClientTest.GetCanonicalOriginOverrideWithGoogleSearchHostOverrideOffTheRecord
 -ContextHubServiceTest.GenerateFirstPartyAutoTodos_SearchQueryReferences
 -ExtensionControllingSearchExplicitChoiceParamsUnitTest.*
+-GoogleSearchHostOverridePermissionsEnabledTest.CopiesDecisions
+-GoogleSearchHostOverridePermissionsEnabledTest.CopiesForNewHost
+-GoogleSearchHostOverridePermissionsEnabledTest.CopiesOnce
+-GoogleSearchHostOverridePermissionsEnabledTest.CopiesOverWiderRule
+-GoogleSearchHostOverridePermissionsEnabledTest.KeepsAbusiveNotificationRevocationOnOverrideHost
+-GoogleSearchHostOverridePermissionsEnabledTest.KeepsOverrideHostDecisions
+-GoogleSearchHostOverridePermissionsEnabledTest.KeepsUnusedSiteRevocationOnOverrideHost
+-GoogleSearchHostOverridePermissionsEnabledTest.PreservesSafetyHubAutoExpirationTracking
+-GoogleSearchHostOverridePermissionsEnabledTest.SkipsMediaUnderDevicePolicy
+-GoogleSearchHostOverridePermissionsEnabledTest.SkipsOffTheRecordProfileWithoutActivatingTrial
+-GoogleSearchHostOverridePermissionsGeolocationWithOptionsTest.CopiesGeolocationWithOptions
+-GoogleSearchHostOverridePermissionsLegacyGeolocationTest.CopiesGeolocation
 -GoogleSearchPromptEndpointWithProfileTest.IsAvailableChecksFeatureAndContextSharingSetting
 -ProfileResetterTest.ResetDefaultSearchEngineRemovesEditedEnginesFromOtherRegions
 
@@ -274,6 +306,7 @@
 -AIClassifierTest.*
 -AILanguageModel*Test.*
 -AILanguageModelTestWithLanguageParams.PromptWithEnabledLanguages/*
+-AIManagerLayaWithoutDecisionInterfaceTest.*
 -AIManagerTest.*
 -AIProofreaderTest.*
 -AIRewriterWithFeatureConfigTest.*
@@ -314,7 +347,8 @@
 -DictationHandlerTest.OnDeviceModelSupportedWhenAvailable
 -DictationHandlerTest.OnDeviceModelSupportedWhenDownloadable
 -DictationHandlerTest.OnDeviceModelUnsupportedWhenGpuBlocked
--DictationKeyedServiceOnDeviceDownloadTest.*
+-DictationHandlerTest.OnDeviceModelUsesPrimaryAcceptLanguage
+-DictationKeyedServiceOnDeviceTriggerTest.*
 -DictationPageEligibilityTest.EligibleHintAllowsPageContext
 -DictationPageEligibilityTest.HintWithoutMetadataBlocksPageContext
 -DictationPageEligibilityTest.IneligibleHintBlocksPageContext
@@ -344,6 +378,7 @@
 -LoginStateCheckerTest.*
 -ModelQualityLogsUploaderTest.TotalFlowTimeIsRecorded
 -NotificationContentDetectionServiceFactoryTest.DisabledForAndroidArmAndLowEndDevices
+-OnDeviceModelManagerTest.*
 -PersistentNotificationHandlerWithNotificationContentDetectionAndLoggingTest.ReportNotificationAsSafe
 -PersistentNotificationHandlerWithNotificationContentDetectionAndLoggingTest.ReportUnwarnedNotificationAsSpam
 -PersistentNotificationHandlerWithNotificationContentDetectionAndLoggingTest.ReportWarnedNotificationAsSpam
@@ -454,9 +489,11 @@
 # Expected: (host_id) != (RenderFrameHost::kNoFrameTreeNodeId), actual: -1 vs -1
 # kPrerender2 feature is disabled in Brave.
 -AgentContextPageLoadMetricsObserverTest.PrerenderedPageRecordedOnActivation
--All/HistoryTabHelperMPArchTest.DoNotAffectToLimitTitleUpdates/1
 -AuthenticatorRequestSchedulerPrerenderTest.SingleWebContents_OneRequestInPrerendering
+-CaptchaMetricsObserverTest.PageLoadSummaryPrerender
 -ContextualCueingPageDataPrerenderTest.NonPrimaryPageContentCallbackReturnsInterrupted
+-ConvertForMeActionProviderTest.ExecuteActionIgnoresInvalidPayloadAndInactiveFrame
+-HistoryTabHelperMPArchTest.DoNotAffectToLimitTitleUpdates
 -LcpCriticalPathPredictorPageLoadMetricsObserverTest.Prerender*
 -MediaEngagementContentsObserverPrerenderTest.EnsureDoNotCleanupAfterNavigation_AudioContextInPrerendering
 -PrerenderManagerBasicRequirementTest.*
@@ -472,6 +509,12 @@
 -WebAppDataRetrieverPrerenderTest.GetIcons_NonPrimaryPrerenderPage
 -WebAppIconDownloaderPrerenderTest.PrerenderedNonPrimaryPageFailsClosed
 -WebAppIconDownloaderPrerenderTest.PrerenderedPageNavigates
+
+# #prerender-manager-stubbed
+# These tests fail because our chromium_src PrerenderManager override never
+# prewarms the default search engine.
+-PrerenderManagerGoogleSearchHostOverrideTest.PrewarmWithNonGoogleDSEDoesNotActivateGoogleSearchHostOverride
+-PrerenderManagerGoogleSearchHostOverrideTest.PrewarmWithPolicyOrCustomGoogleDSEDoesNotActivateOverride
 
 # #no-client-data-header
 # These tests fail due to Brave's disabling of header variation (e.g overrides
@@ -720,9 +763,49 @@
 
 # #empty-cookie-jar-accounts
 # These fail because we override IdentityManager::GetAccountsInCookieJar
+-ContentAnalysisInfoAccountFeatureOffTest.AccountComputedOnEveryCall
+-ContentAnalysisInfoAccountFeatureOffTest.TagIgnored
+-ContentAnalysisInfoAccountTest.AccountComputedOncePerAction
+-ContentAnalysisInfoAccountTest.ComputedOncePerObject
+-ContentAnalysisInfoAccountTest.NoHelper
+-ContentAnalysisInfoAccountTest.NoWebContents
+-ContentAnalysisInfoAccountTest.TabShowsAnotherSite
+-ContentAnalysisInfoAccountTest.TagEmailUsesSignedInSpelling
+-ContentAnalysisInfoAccountTest.TagMatchesUrlHeuristic
+-ContentAnalysisInfoAccountTest.TagMissingAndUrlHeuristicGuesses
+-ContentAnalysisInfoAccountTest.TagOverridesDefaultAccount
+-ContentAnalysisInfoAccountTest.TagOverridesUrlIndex
+-ContentAnalysisInfoAccountTest.TagSameAsDefaultAccount
+-ContentAnalysisInfoAccountUnusableTagTest.UrlHeuristicUsed/TagAccountNotInCookieJar
+-ContentAnalysisInfoAccountUnusableTagTest.UrlHeuristicUsed/TagAccountSignedOut
+-ContentAnalysisInfoAccountUnusableTagTest.UrlHeuristicUsed/TagEmpty
+-ContentAnalysisInfoAccountUnusableTagTest.UrlHeuristicUsed/TagMissing
+-ContentAnalysisInfoAccountUnusableTagTest.UrlHeuristicUsed/TagNotAnEmail
+-ContentAnalysisInfoAccountUnusableTagTest.UrlHeuristicUsed/TagTooLong
+-ContextualTasksCookieSynchronizerTest.DoesNotSyncWhenPrimaryAccountSignedOutOfWeb
+-ContextualTasksSidePanelCoordinatorLegacyWebSignOutTest.ResetsPanelToZeroStateWhenCredentialsLostWhileSignedInToWeb
+-ContextualTasksSidePanelCoordinatorWebSignOutTest.ResetsPanelToZeroStateWhenCredentialsLostWhileSignedInToWeb
 -ContextualTasksUiTest.AccountInfo_WebSignedInWithFullName
 -ContextualTasksUiTest.GetContextualTasksLoadTimeData_IsSignedInReflectsCookieAndBrowserState
+-ContextualTasksUiTest.GetContextualTasksLoadTimeData_ZeroStateGreetingFollowsWebSignIn
 -ContextualTasksUiTest.SignedInAccountCount_MultipleWebAccounts
+-DownloadContentAreaAccountFeatureOffTest.NotCaptured
+-DownloadContentAreaAccountTest.CapturedAccountIsKept
+-DownloadContentAreaAccountTest.CapturedAccountOutlivesTab
+-DownloadContentAreaAccountTest.CapturedFromOpenerTab
+-DownloadContentAreaAccountTest.CapturedOnlyOnce
+-DownloadContentAreaAccountTest.CapturedWithReportingOnly
+-DownloadContentAreaAccountTest.CapturesAccountOfTag
+-DownloadContentAreaAccountTest.CapturesTagOfOpenerTab
+-DownloadContentAreaAccountTest.DownloadUrlSelectsAccount
+-DownloadContentAreaAccountTest.HistogramsRecordedAtCapture
+-DownloadContentAreaAccountTest.NotCapturedWithoutTab
+-DownloadContentAreaAccountTest.OpenerDoesNotOverrideOwnTabUrl
+-DownloadContentAreaAccountTest.OpenerTagWinsOverOwnTabUrl
+-DownloadContentAreaAccountTest.OpenerWithUnusableTagDoesNotOverride
+-DownloadContentAreaAccountTest.RestoredDownloadHasNoLivePage
+-FeaturesEnabled/DeepScanningRequestFeaturesEnabledTest.RequestComputesContentAreaAccountIfNoneCaptured/0
+-FeaturesEnabled/DeepScanningRequestFeaturesEnabledTest.RequestComputesContentAreaAccountIfNoneCaptured/1
 -NewTabPageModulesTest.MakeLegacyModuleIds_IgnoresWidgetPlatformWidgets
 -NewTabPageUtilTest.IsLaunchpadWidgetEnabled_EligibleConsumerAccount
 -NewTabPageUtilTest.RecordsHasCredentialsWithCookieAccount
@@ -794,12 +877,14 @@
 -PageInfoCookiesContentViewTest.*
 
 # #network-prediction-disabled
-# This test times out because we Disable "Use a prediction service to load
-# pages more quickly" (via prefetch::prefs::kNetworkPredictionOptions pref)
-# These tests fail because we disable network prediction (prefetch::prefs::
-# kNetworkPredictionOptions), so the search engine preconnector they exercise
-# never preconnects. Their browser test counterparts are filtered for the same
-# reason.
+# These tests fail or time out because we disable network prediction
+# (prefetch::prefs::kNetworkPredictionOptions): the search engine preconnector
+# never preconnects, and
+# ChromeContentBrowserClient::ShouldPreconnectNavigation() returns false before
+# it looks at extensions. The navigation predictor tests' browser test
+# counterparts are filtered for the same reason.
+-ChromeContentBrowserClientShouldPreconnectNavigationTest.BlockingWebRequestAndRuntimePermissionChanges
+-ChromeContentBrowserClientShouldPreconnectNavigationTest.PassiveWebRequestAllowsPreconnectWhenEnabled
 -NavigationPredictorPreconnectClientTest.*
 -NavigationPredictorUserInteractionsTest.MLModelMaxHoverTime
 -NavigationPredictorUserInteractionsTest.ProcessPointerEventUsingMLModel
@@ -977,6 +1062,7 @@
 # These tests fail because we disable one time permission functionality in
 # components/content_settings/core/browser/content_settings_utils.cc override.
 -All/OneTimePermissionProviderExpiryTest.RenewContentSetting_Noop/*
+-GoogleSearchHostOverridePermissionsEnabledTest.SkipsNonDurableGrants
 -HostContentSettingsMapTest.SetOneTimeAndPersistentGeolocationSetting
 -HostContentSettingsMapTest.SetOneTimeGeolocationGrantWithPersistentPermissionBlocked
 -OneTimePermissionProviderTest.*
@@ -1008,6 +1094,7 @@
 # We disable HATS
 -HatsHandlerTest.HandleSecurityPageHatsRequest_PassesArgumentsToHatsService
 -SafetyHubHatsServiceTest.GetOverallState_*
+-SurveyConfigTest.TrustSafetyV2SurveysAreShownByDefault
 
 # #profile-name-not-from-account
 # This test fails because we override FinalizeNewProfileSetup call in
@@ -1037,6 +1124,7 @@
 -OmniboxComposeboxHandlerTest.OpenLensSearch
 -OmniboxContextMenuControllerSingleTabItemTest.*
 -OmniboxContextMenuControllerTest.*
+-OmniboxContextMenuControllerWebUIMenuTest.*
 -OmniboxControllerTest.CheckDefaultAutocompleteProviders
 -OmniboxEditModelPopupTest.*
 -OmniboxEditModelPopupTest.AiModeButtonClick*
@@ -1112,9 +1200,11 @@
 # The following tests use Chromium's list of "starter pack engines", which
 # includes entries not supported by Brave (i.e. "@gemini").
 -OmniboxEditModelPopupTest.GetPopupAccessibilityLabelForCurrentSelection_KeywordMode
+-OmniboxViewTest.GetIcon_GeminiStarterPack
 -SearchIntegrityTest.CheckDuplicateKeywordReport_Comprehensive
 -SearchIntegrityTest.CheckDuplicateKeywordReport_StarterPackDuplicate
 -SearchIntegrityTest.Histograms_DuplicateKeyword
+-SelectedKeywordViewTest.GetKeywordIconForGeminiStarterPack
 
 # #page-content-extraction-off
 # This test fails because ContextualTasksContextService needs a
@@ -1191,6 +1281,7 @@
 # These tests fail because we disable installing the Captcha Provider and the
 # OptGuideOnDeviceModelsManifest components
 -CaptchaProviderComponentInstallerPolicyTest.ComponentRegistered
+-ManifestAssetManagerDelegateManifestReadyTest.NotifiesAfterInitialInstallFailure/*
 -ManifestProviderInstallationTest.VerifiesRequiredConfigFile/*
 
 # #extension-updater-destruction
@@ -1207,10 +1298,11 @@
 -PageActionViewTest.ChipStateUpdatesForegroundColor
 
 # #brave-colors-tab-buttons
-# This test fails because we give tab strip control buttons the transparent
+# These tests fail because we give tab strip control buttons the transparent
 # `kColorNewTabButtonCRBackgroundFrame*` backgrounds, so the scroll buttons
-# don't paint `kColorNewTabButtonBackgroundFrameInactive`.
+# paint neither `kColorNewTabButtonBackgroundFrameInactive` nor an opaque pill.
 -TabScrollButtonContainerTest.ScrollButtonsHaveExpectedColorsWhenActiveAndInactive
+-TabScrollButtonContainerTest.ScrollButtonsSpanTabStripHeightWithVerticalBorderInsets
 
 # #ai-writing-apis-disabled
 # These tests fail because we disable `blink::features::kAIRewriterAPI` and
@@ -1348,11 +1440,20 @@
 -All/SearchProviderDebouncingTest.*/*
 
 # #ai-mode-disallowed
-# This test fails because we default omnibox::kAIModeSettings to -1 (AI Mode
-# disallowed), and it asserts the upstream default.
+# These tests fail because we default omnibox::kAIModeSettings to -1 (AI Mode
+# disallowed), and they assert the upstream default.
 -RemoteActorCredentialSharingActorBrandingTest.PlumbsActorBrandingAndAgentParameters/SearchDefault
 -RemoteActorCredentialSharingActorBrandingTest.PlumbsActorBrandingAndAgentParameters/SearchWithFinchJsonOverrides
+-RemoteActorCredentialSharingImplMockTimeTest.SearchSubframe_AlreadyConsentedDisabledShowsDialog
+-RemoteActorCredentialSharingImplMockTimeTest.SearchSubframe_ChecksActivationChainsAndHonorsAlreadyConsented
+-RemoteActorCredentialSharingImplTest.ManualAuthentication_MapsIdentityReasonsAndSupportsSearch
+-RemoteActorCredentialSharingImplTest.ManualAuthentication_RecordsResultHistograms
 -RemoteActorCredentialSharingImplTest.SearchManagedProfileWithSparkDisabled_AllowedWhenAimAllowed
+-RemoteActorCredentialSharingImplTest.SearchSubframe_ManualAuthentication_AllowedConsumesActivationAndRecordsMetrics
+-RemoteActorCredentialSharingImplTest.SearchSubframe_ManualAuthentication_RejectsHiddenInactiveAndConcurrentFlows
+-RemoteActorCredentialSharingImplTest.SearchSubframe_NavigationDuringGetLoginsOrDialogAbortsFlow
+-RemoteActorCredentialSharingImplTest.SearchSubframe_RejectsHiddenWebContents
+-RemoteActorCredentialSharingImplTest.SearchSubframe_TabLevelConcurrencyBlocksSecondIframe
 -RemoteActorCredentialSharingImplTest.UserHasAlreadyConsented_FeatureEnabled_SingleCredentialSkipsDialog
 -RemoteActorCredentialSharingPolicyMatrixTest.EnforcesEnterprisePolicy/SearchManagedProfileWithSparkDisabled_AllowedWhenAimAllowed
 
@@ -1495,6 +1596,29 @@
 -OmniboxComposeboxHandlerTest.ProcessContextAndOpenUrl_OmniboxPageActionSetsEntryPoint206
 -OmniboxComposeboxHandlerTest.ProcessContextAndOpenUrl_SingleActiveTabHandoffToSidePanel
 -OmniboxComposeboxHandlerTest.StartContextualAimQueryInSidePanel_SignedOutUnificationOpensSidePanel
+
+# #brave-tab-no-group-color
+# These tests fail because BraveTab::GetGroupColor() always returns no colour:
+# unlike upstream, we don't give grouped tabs a border colour.
+-All/TabStripTest.AgentGroupUsesAgentColorAcrossTabStrip/*
+
+# #private-ntp-factory-order
+# These tests navigate an off-the-record profile to chrome://newtab. unit_tests
+# registers Brave's WebUI factory ahead of WebUIConfigMap's, which handles the
+# private new tab page, so Brave's factory gets the request and DCHECKs on the
+# private profile.
+-OmniboxSuggestionUsedMetricsObserverTest.CrossProcessUnloadEligibility_EligibleNewTabOrigin
+
+# #bookmarks-transport-mode-off
+# These tests fail because we disable
+# switches::kSyncEnableBookmarksInTransportMode
+-DinoBookmarkIphControllerTest.SavesBookmarkToAccountBookmarkBarWhenAvailable
+
+# #custom-profile-avatar
+# These tests fail because we override IsUsingGAIAPicture() to require a saved
+# custom avatar image.
+-SigninProfileAttributesUpdaterTest.EnablingSyncWithUPAAccountShouldNotResetProfileAttributes
+-SigninProfileAttributesUpdaterTest.SigninSignoutResetsProfileAttributes
 
 # #undiagnosed
 # Tests below this point have not been diagnosed or had issues created yet.
