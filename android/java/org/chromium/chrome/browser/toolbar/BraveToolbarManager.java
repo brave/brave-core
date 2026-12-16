@@ -116,7 +116,6 @@ import org.chromium.components.embedder_support.contextmenu.ContextMenuPopulator
 import org.chromium.components.embedder_support.util.UrlUtilities;
 import org.chromium.components.omnibox.AutocompleteInput;
 import org.chromium.components.tab_group_sync.TabGroupSyncService;
-import org.chromium.components.tab_groups.TabGroupId;
 import org.chromium.content_public.browser.selection.SelectionDropdownMenuDelegate;
 import org.chromium.misc_metrics.mojom.MiscAndroidMetrics;
 import org.chromium.ui.base.ActivityResultTracker;
@@ -469,8 +468,7 @@ public class BraveToolbarManager extends ToolbarManager
                                     GroupWindowChecker windowChecker =
                                             new GroupWindowChecker(
                                                     mActivity, syncService, tabModel);
-                                    return windowChecker.hasOtherGroups(
-                                            TabGroupId.toOptionalToken(currentTabGroupId));
+                                    return windowChecker.hasOtherGroups(currentTabGroupId);
                                 }),
                         mActivityTabProvider,
                         mToolbarTabController::openHomepage,
