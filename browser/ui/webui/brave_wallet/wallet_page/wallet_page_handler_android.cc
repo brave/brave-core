@@ -10,6 +10,7 @@
 #include "base/notreached.h"
 #include "brave/browser/brave_wallet/brave_wallet_provider_delegate_impl_helper.h"
 #include "content/public/browser/page_navigator.h"
+#include "content/public/browser/render_frame_host.h"
 #include "content/public/browser/web_contents.h"
 #include "content/public/browser/web_ui.h"
 #include "content/public/browser/web_ui_controller.h"
@@ -76,6 +77,30 @@ void WalletPageHandler::OpenTab(const GURL& url) {
                   ui::mojom::WindowOpenDisposition::kNewForegroundTab,
                   ui::PageTransition::PAGE_TRANSITION_LINK, false),
               /*navigation_handle_callback=*/{});
+}
+
+void WalletPageHandler::OpenBlockExplorerUrl(const GURL& url) {
+  if (!url.is_valid() || !url.SchemeIsHTTPOrHTTPS()) {
+    return;
+  }
+
+  auto* wc = webui_controller_->web_ui()->GetWebContents();
+  if (!wc) {
+    return;
+  }
+
+  // The wallet frame is the initiator, so an https explorer is cross-site
+  // (SameSite=Strict withheld, Sec-Fetch-Site: cross-site). The
+  // renderer-initiated constructor clears the user gesture; this is a tap.
+  content::OpenURLParams params(
+      url, content::Referrer(),
+      ui::mojom::WindowOpenDisposition::kNewForegroundTab,
+      ui::PageTransition::PAGE_TRANSITION_LINK,
+      /*is_renderer_initiated=*/true);
+  params.initiator_origin =
+      wc->GetPrimaryMainFrame()->GetLastCommittedOrigin();
+  params.user_gesture = true;
+  wc->OpenURL(params, /*navigation_handle_callback=*/{});
 }
 
 }  // namespace brave_wallet
