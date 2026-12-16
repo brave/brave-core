@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/translate/translate_bubble_view.cc b/chrome/browser/ui/views/translate/translate_bubble_view.cc
-index 32ed88865577555e53abe1d10d913f6a78c61677..872de14159b8a07be9a8a491ab87a614dbb4a32d 100644
+index 440f0eef6fa9b858f1b669f50d113605974eb193..d726ae9456c33ff4fa13ad209b711784097ff710 100644
 --- a/chrome/browser/ui/views/translate/translate_bubble_view.cc
 +++ b/chrome/browser/ui/views/translate/translate_bubble_view.cc
 @@ -155,7 +155,7 @@ void OpenLanguageSettings(TranslateBubbleModel* model_,
@@ -121,7 +121,7 @@ index 32ed88865577555e53abe1d10d913f6a78c61677..872de14159b8a07be9a8a491ab87a614
  
 -void TranslateBubbleView::WindowClosing() {
 +void TranslateBubbleView_ChromiumImpl::WindowClosing() {
-   if (GetBubbleFrameView()->GetWidget()->closed_reason() ==
+   if (GetWidget()->closed_reason() ==
        views::Widget::ClosedReason::kCloseButtonClicked) {
      model_->DeclineTranslation();
 @@ -349,7 +349,7 @@ void TranslateBubbleView::WindowClosing() {

@@ -1,16 +1,16 @@
 diff --git a/chrome/browser/ui/webui/customize_toolbar/customize_toolbar_handler.cc b/chrome/browser/ui/webui/customize_toolbar/customize_toolbar_handler.cc
-index e86abb84e932517981172b3647e260d822d0f309..5416caab67933119aad7aeacd090ce62079ab311 100644
+index f31f26ff46e504e2f508b3a6af1be386de8cc6d4..1d8959d68ed069f2c6ddf828a489f412229369c6 100644
 --- a/chrome/browser/ui/webui/customize_toolbar/customize_toolbar_handler.cc
 +++ b/chrome/browser/ui/webui/customize_toolbar/customize_toolbar_handler.cc
-@@ -246,6 +246,7 @@ CustomizeToolbarHandler::CustomizeToolbarHandler(
-       base::BindRepeating(&CustomizeToolbarHandler::OnActionPinnedChanged,
-                           base::Unretained(this), kActionSplitTab,
-                           prefs::kPinSplitTabButton));
+@@ -353,6 +353,7 @@ CustomizeToolbarHandler::CustomizeToolbarHandler(
+     pref_change_registrar_.Add(agents::prefs::kAgentsHoverDelayMs,
+                                on_agent_settings_changed);
+   }
 +  ObserveBraveActions(&client_, pref_change_registrar_);
  }
  
  CustomizeToolbarHandler::~CustomizeToolbarHandler() = default;
-@@ -429,7 +430,11 @@ void CustomizeToolbarHandler::ListActions(ListActionsCallback callback) {
+@@ -536,7 +537,11 @@ void CustomizeToolbarHandler::ListActions(ListActionsCallback callback) {
    add_action(kActionShowChromeLabs,
               side_panel::customize_chrome::mojom::CategoryId::kTools);
  
@@ -23,7 +23,7 @@ index e86abb84e932517981172b3647e260d822d0f309..5416caab67933119aad7aeacd090ce62
  }
  
  void CustomizeToolbarHandler::ListCategories(ListCategoriesCallback callback) {
-@@ -441,18 +446,24 @@ void CustomizeToolbarHandler::ListCategories(ListCategoriesCallback callback) {
+@@ -548,18 +553,24 @@ void CustomizeToolbarHandler::ListCategories(ListCategoriesCallback callback) {
    categories.push_back(side_panel::customize_chrome::mojom::Category::New(
        side_panel::customize_chrome::mojom::CategoryId::kYourChrome,
        l10n_util::GetStringUTF8(
@@ -50,7 +50,7 @@ index e86abb84e932517981172b3647e260d822d0f309..5416caab67933119aad7aeacd090ce62
    const std::optional<actions::ActionId> chrome_action =
        ChromeActionForMojoAction(action_id);
    if (!chrome_action.has_value()) {
-@@ -487,10 +498,15 @@ void CustomizeToolbarHandler::PinAction(
+@@ -594,10 +605,15 @@ void CustomizeToolbarHandler::PinAction(
  
  void CustomizeToolbarHandler::GetIsCustomized(
      GetIsCustomizedCallback callback) {

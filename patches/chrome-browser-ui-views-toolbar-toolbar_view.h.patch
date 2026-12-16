@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/toolbar/toolbar_view.h b/chrome/browser/ui/views/toolbar/toolbar_view.h
-index a161410c8ebef363f0ac91a6cd39a3c9bf16d252..a65f287afe9771895d285a76410a812bd9d05f58 100644
+index e4c1ecf01152af52b469e03281d8799d63f25186..5c1f04ef453ea83860c9f113c612f856c9d0667d 100644
 --- a/chrome/browser/ui/views/toolbar/toolbar_view.h
 +++ b/chrome/browser/ui/views/toolbar/toolbar_view.h
 @@ -132,13 +132,13 @@ class ToolbarView : public views::AccessiblePaneView,
@@ -27,9 +27,9 @@ index a161410c8ebef363f0ac91a6cd39a3c9bf16d252..a65f287afe9771895d285a76410a812b
  
    // Returns true if the view is a descendant of the ToolbarView and should be
    // treated as caption area for window dragging purposes.
-@@ -304,6 +304,10 @@ class ToolbarView : public views::AccessiblePaneView,
-   // exclusive and transfers active side-panel state when their location flips.
-   void UpdateAgentButtonsVisibility();
+@@ -300,6 +300,10 @@ class ToolbarView : public views::AccessiblePaneView,
+   // Updates glic button parenting after hiding glic secondary button.
+   void FinalizeHideGlicSecondaryButton();
  
 +  BrowserAppMenuButton* app_menu_button() const { return app_menu_button_; }
 +
@@ -38,7 +38,7 @@ index a161410c8ebef363f0ac91a6cd39a3c9bf16d252..a65f287afe9771895d285a76410a812b
   protected:
    // This controls Toolbar, LocationBar and CustomTabBar visibility.
    // If we don't set all three, tab navigation from the app menu breaks
-@@ -311,6 +315,9 @@ class ToolbarView : public views::AccessiblePaneView,
+@@ -307,6 +311,9 @@ class ToolbarView : public views::AccessiblePaneView,
    void SetToolbarVisibility(bool visible);
  
   private:
@@ -48,7 +48,7 @@ index a161410c8ebef363f0ac91a6cd39a3c9bf16d252..a65f287afe9771895d285a76410a812b
    // Forwards view overrides to this class.
    class ContainerView;
  
-@@ -369,7 +376,7 @@ class ToolbarView : public views::AccessiblePaneView,
+@@ -365,7 +372,7 @@ class ToolbarView : public views::AccessiblePaneView,
    void OnChromeLabsPrefChanged();
  
    // Loads the images for all the child views.

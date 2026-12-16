@@ -1,8 +1,8 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiInstanceManagerApi31.java b/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiInstanceManagerApi31.java
-index 3a11a1828292ac2150f47eb6c633b4278bd42c32..4827023a51e3efc18456e5de1c7d9e38963520b4 100644
+index 165d8a748e9dfdbc7329c10ce847b5456864bd1c..71884830511b061455b686211ecf39934e434807 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiInstanceManagerApi31.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/multiwindow/MultiInstanceManagerApi31.java
-@@ -669,7 +669,8 @@ class MultiInstanceManagerApi31 extends MultiInstanceManagerImpl
+@@ -678,7 +678,8 @@ class MultiInstanceManagerApi31 extends MultiInstanceManagerImpl
                                      TextUtils.equals(
                                                      activityName,
                                                      ChromeTabbedActivity.class.getName())

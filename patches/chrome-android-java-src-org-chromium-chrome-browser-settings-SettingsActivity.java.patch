@@ -1,16 +1,16 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java b/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java
-index 5d0f35fc2e7e4fe7dd2320967b48402a58fd85cb..31bf1ae7cbb68d88b6fde1176b78c309d6d5412c 100644
+index 2b83c141c6a98231c35098ae75a0948b14618bed..62a1659405580e96bbcffcc0973664d1fdd957c5 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/settings/SettingsActivity.java
-@@ -61,6 +61,7 @@ import org.chromium.chrome.browser.init.ChromeBrowserInitializer;
- import org.chromium.chrome.browser.profiles.Profile;
- import org.chromium.chrome.browser.profiles.ProfileManager;
+@@ -63,6 +63,7 @@ import org.chromium.chrome.browser.profiles.ProfileManager;
  import org.chromium.chrome.browser.profiles.ProfileManagerUtils;
+ import org.chromium.chrome.browser.profiles.ProfileTokenProvider;
+ import org.chromium.chrome.browser.profiles.proto.ProfileTokenProtos.ProfileToken;
 +import org.chromium.chrome.browser.settings.search.BraveSettingsSearchCoordinator;
  import org.chromium.chrome.browser.settings.search.SettingsSearchCoordinator;
  import org.chromium.chrome.browser.ui.desktop_windowing.AppHeaderCoordinator;
  import org.chromium.chrome.browser.ui.device_lock.MissingDeviceLockLauncher;
-@@ -315,7 +316,7 @@ public class SettingsActivity extends ChromeBaseAppCompatActivity
+@@ -318,7 +319,7 @@ public class SettingsActivity extends ChromeBaseAppCompatActivity
  
          mIntentRequestTracker = IntentRequestTracker.createFromActivity(this);
          mWindowAndroidSupplier.set(
@@ -19,7 +19,7 @@ index 5d0f35fc2e7e4fe7dd2320967b48402a58fd85cb..31bf1ae7cbb68d88b6fde1176b78c309
                          this,
                          /* listenToActivityState= */ true,
                          mIntentRequestTracker,
-@@ -459,7 +460,7 @@ public class SettingsActivity extends ChromeBaseAppCompatActivity
+@@ -462,7 +463,7 @@ public class SettingsActivity extends ChromeBaseAppCompatActivity
      private void createSearchCoordinator(@Nullable Bundle savedState) {
          Toolbar actionBar = findViewById(R.id.action_bar);
          mSearchCoordinator =

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/singleton_tabs.cc b/chrome/browser/ui/singleton_tabs.cc
-index b31e1ca35e64aa4bd28466b224b3c97588dbb7ce..63c644c208b9db519d8f6f65a3a71457ae6a22d5 100644
+index c7e009360419c7cb9c1050cfc2beb2d4f9440c39..8e29c61d2b72282775f6907b907beae876911eac 100644
 --- a/chrome/browser/ui/singleton_tabs.cc
 +++ b/chrome/browser/ui/singleton_tabs.cc
-@@ -18,14 +18,20 @@
+@@ -18,7 +18,10 @@
  #include "ui/base/mojom/window_open_disposition.mojom.h"
  #include "ui/base/page_transition_types.h"
  
@@ -11,9 +11,10 @@ index b31e1ca35e64aa4bd28466b224b3c97588dbb7ce..63c644c208b9db519d8f6f65a3a71457
 +  const GURL url = original_url.DomainIs("google.com")
 +                       ? GURL("https://community.brave.app/")
 +                       : original_url;
-   chrome::ScopedTabbedBrowserDisplayer displayer(profile);
-   if (auto* browser = displayer.browser_window_interface()) {
-     ShowSingletonTab(browser, url);
+   // Avoid restoring or showing an unlocked tabbed browser via
+   // `ScopedTabbedBrowserDisplayer` while a browser is locked.
+   if (IsAnyBrowserNavigationBlockedByLockedState()) {
+@@ -30,7 +33,10 @@ void ShowSingletonTab(Profile* profile, const GURL& url) {
    }
  }
  

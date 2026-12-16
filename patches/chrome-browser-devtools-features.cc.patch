@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/devtools/features.cc b/chrome/browser/devtools/features.cc
-index 110af26598c31a41e05de73e13f0cb90c65a2145..7cf3c48e4aa1f9ea8ab901d3e1f48686f209d4a3 100644
+index e88ae8ba6949b1e7acac9d438cbffa9baccccb36..e3411e687ea5c74666f98817df64e4a3bf29ee59 100644
 --- a/chrome/browser/devtools/features.cc
 +++ b/chrome/browser/devtools/features.cc
 @@ -12,7 +12,13 @@ namespace features {
@@ -44,9 +44,9 @@ index 110af26598c31a41e05de73e13f0cb90c65a2145..7cf3c48e4aa1f9ea8ab901d3e1f48686
  
  // Whether DevTools drawer can be toggled to vertical orientation.
  BASE_FEATURE(kDevToolsVerticalDrawer, base::FEATURE_ENABLED_BY_DEFAULT);
-@@ -209,8 +215,8 @@ BASE_FEATURE(kDevToolsAcceptDebuggingConnections,
+@@ -216,8 +222,8 @@ BASE_FEATURE(kDevToolsAcceptDebuggingConnections,
+ BASE_FEATURE(kDevToolsRemoteDebuggingAuthTokens,
               base::FEATURE_ENABLED_BY_DEFAULT);
- #endif  // BUILDFLAG(IS_CHROMEOS)
  
 -BASE_FEATURE(kDevToolsAiAssistanceContextSelectionAgent,
 -             base::FEATURE_ENABLED_BY_DEFAULT);
@@ -55,7 +55,7 @@ index 110af26598c31a41e05de73e13f0cb90c65a2145..7cf3c48e4aa1f9ea8ab901d3e1f48686
  
  // Whether Console Insights Teasers are enabled.
  BASE_FEATURE(kDevToolsConsoleInsightsTeasers,
-@@ -238,7 +244,7 @@ BASE_FEATURE(kDevToolsGeminiRebranding, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -245,7 +251,7 @@ BASE_FEATURE(kDevToolsGeminiRebranding, base::FEATURE_DISABLED_BY_DEFAULT);
  
  BASE_FEATURE(kDevToolsAiOriginTrialsApis, base::FEATURE_ENABLED_BY_DEFAULT);
  

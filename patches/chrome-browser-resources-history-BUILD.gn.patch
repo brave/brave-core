@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/history/BUILD.gn b/chrome/browser/resources/history/BUILD.gn
-index 376ee7bcd8e5f515d56a1077e093cb2dddedf0d0..d1fa93de9caa6f09a8b8a2106fbbfe22684eb0db 100644
+index 35ab8081c6a3d1935e29ed5e536b6221c5829deb..3e8f850b3fdcae61b54d5d39c274a9d4c4a8df6c 100644
 --- a/chrome/browser/resources/history/BUILD.gn
 +++ b/chrome/browser/resources/history/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -19,8 +19,8 @@ index 376ee7bcd8e5f515d56a1077e093cb2dddedf0d0..d1fa93de9caa6f09a8b8a2106fbbfe22
 +  exclude_ts_preprocess_files = brave_history_ts_files
    grd_prefix = "history"
  
-   static_files = [
-@@ -50,6 +54,7 @@ build_webui("build") {
+   entrypoint_html_files = [ "history.html" ]
+@@ -51,6 +55,7 @@ build_webui("build") {
      "synced_device_manager.html.ts",
      "synced_device_manager.ts",
    ]
@@ -28,7 +28,7 @@ index 376ee7bcd8e5f515d56a1077e093cb2dddedf0d0..d1fa93de9caa6f09a8b8a2106fbbfe22
    if (!is_chromeos) {
      ts_files += [
        "history_sync_promo.html.ts",
-@@ -77,6 +82,7 @@ build_webui("build") {
+@@ -78,6 +83,7 @@ build_webui("build") {
      "synced_device_card.css",
      "synced_device_manager.css",
    ]
@@ -36,7 +36,7 @@ index 376ee7bcd8e5f515d56a1077e093cb2dddedf0d0..d1fa93de9caa6f09a8b8a2106fbbfe22
    if (!is_chromeos) {
      css_files += [ "history_sync_promo.css" ]
    }
-@@ -85,6 +91,7 @@ build_webui("build") {
+@@ -86,6 +92,7 @@ build_webui("build") {
    }
  
    icons_html_files = [ "shared_icons.html" ]
@@ -44,10 +44,10 @@ index 376ee7bcd8e5f515d56a1077e093cb2dddedf0d0..d1fa93de9caa6f09a8b8a2106fbbfe22
  
    if (is_chrome_branded) {
      icons_html_files += [ "internal/icons.html" ]
-@@ -114,4 +121,9 @@ build_webui("build") {
-     optimize_webui_host = "history"
-     optimize_webui_in_files = [ "history.js" ]
-   }
+@@ -111,4 +118,9 @@ build_webui("build") {
+ 
+   optimize_webui_host = "history"
+   optimize_webui_in_files = [ "history.js" ]
 +  if (enable_local_ai) {
 +    mojo_files_deps = brave_history_mojo_files_deps
 +    mojo_files = brave_history_mojo_files

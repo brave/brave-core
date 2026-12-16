@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/android/extensions/extension_action_popup_contents.cc b/chrome/browser/ui/android/extensions/extension_action_popup_contents.cc
-index d26cb84ce48cc9aee3effd248d5a6a3745aa0d3a..19731d40ca642ccd2bf97749c29c5ec130fbcb45 100644
+index 9f83a9775e5b9127f272814f3c13d99a01af7839..7b1fb443542c9bbfe4e7775542e88e593cfe1060 100644
 --- a/chrome/browser/ui/android/extensions/extension_action_popup_contents.cc
 +++ b/chrome/browser/ui/android/extensions/extension_action_popup_contents.cc
 @@ -22,6 +22,11 @@
@@ -11,10 +11,10 @@ index d26cb84ce48cc9aee3effd248d5a6a3745aa0d3a..19731d40ca642ccd2bf97749c29c5ec1
 +    content::RenderFrameHost* render_frame_host);
 +}  // namespace extensions
 +
- using base::android::AttachCurrentThread;
- using base::android::JavaRef;
- using base::android::ScopedJavaLocalRef;
-@@ -153,7 +158,10 @@ void ExtensionActionPopupContents::LoadInitialPage() {
+ using content::RenderFrameHost;
+ using content::WebContents;
+ using jni_zero::AttachCurrentThread;
+@@ -152,7 +157,10 @@ void ExtensionActionPopupContents::LoadInitialPage() {
  
  void ExtensionActionPopupContents::SetUpNewMainFrame(
      RenderFrameHost* render_frame_host) {
