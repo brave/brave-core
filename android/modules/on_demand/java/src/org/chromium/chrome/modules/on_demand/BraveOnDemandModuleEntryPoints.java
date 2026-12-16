@@ -10,12 +10,8 @@ import android.content.Context;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.chrome.browser.ai_chat.PdfTextExtractor;
 
-/**
- * Brave entry points into the on_demand split. The interface lives in the chrome split; the
- * implementation, {@code BraveOnDemandModuleEntryPointsImpl}, lives in the on_demand split.
- */
+/** Chrome-split interface to Brave code in the on_demand split. */
 @NullMarked
 public interface BraveOnDemandModuleEntryPoints {
-    /** Creates a PDF text extractor for AI Chat file uploads. */
     PdfTextExtractor createPdfTextExtractor(Context context);
 }

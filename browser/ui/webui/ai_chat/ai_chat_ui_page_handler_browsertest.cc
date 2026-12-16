@@ -278,7 +278,6 @@ IN_PROC_BROWSER_TEST_F(AIChatUIPageHandlerBrowserTest, ProcessPdfFile) {
   EXPECT_EQ(result->data, pdf_bytes);
 #if BUILDFLAG(IS_ANDROID)
   if (!PdfTextExtractorAndroid::IsSupported()) {
-    // Without text, the PDF itself is sent to the model.
     EXPECT_FALSE(result->extracted_text.has_value());
     return;
   }

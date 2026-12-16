@@ -24,7 +24,6 @@ import org.chromium.chrome.modules.on_demand.BraveOnDemandModuleEntryPoints;
 
 import java.io.File;
 
-/** Native bridge for ai_chat::PdfTextExtractorAndroid. */
 @JNINamespace("ai_chat")
 @NullMarked
 class PdfTextExtractorBridge {
@@ -35,10 +34,7 @@ class PdfTextExtractorBridge {
         mNativePdfTextExtractorAndroid = nativePdfTextExtractorAndroid;
     }
 
-    /**
-     * Whether the platform PDF renderer can extract text: Android 15+, or Android 12+ with the S
-     * extension 13 update. Matches Chrome's PDF viewer requirement (PdfUtils).
-     */
+    // Same check as Chrome's PDF viewer (PdfUtils).
     @CalledByNative
     private static boolean isSupported() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) return true;

@@ -118,7 +118,6 @@ if (enable_brave_wallet) {
       [ "//brave/components/brave_wallet/common:mojom_java" ]
 }
 
-# Java deps of upstream's on_demand split. See BraveOnDemandModule.java.
 brave_on_demand_module_java_deps =
     [ "//brave/android/modules/on_demand:impl_java" ]
 

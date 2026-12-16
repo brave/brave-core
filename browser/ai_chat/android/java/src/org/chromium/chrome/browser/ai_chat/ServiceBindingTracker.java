@@ -18,12 +18,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Application context that records the service bindings made through it, so they can be released if
- * their owner fails to do so.
- *
- * <p>{@code SandboxedPdfLoader} binds a new isolated service process for every document it opens,
- * and unbinds it when the document is closed. If opening fails, there is no document to close and
- * the binding is never released, keeping the process alive.
+ * Context that tracks service bindings so leaked ones can be released. SandboxedPdfLoader never
+ * unbinds its isolated service when opening a document fails.
  */
 @NullMarked
 public final class ServiceBindingTracker extends ContextWrapper {
@@ -35,7 +31,7 @@ public final class ServiceBindingTracker extends ContextWrapper {
 
     @Override
     public Context getApplicationContext() {
-        // Callers such as SandboxedPdfLoader switch to the application context.
+        // SandboxedPdfLoader binds through the application context.
         return this;
     }
 
@@ -59,7 +55,6 @@ public final class ServiceBindingTracker extends ContextWrapper {
         super.unbindService(conn);
     }
 
-    /** Releases every binding that has not been released yet. */
     public void unbindAll() {
         List<ServiceConnection> connections;
         synchronized (mConnections) {

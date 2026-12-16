@@ -1818,8 +1818,7 @@ test("brave_browser_tests") {
       "//brave/browser/android/youtube_script_injector:browser_tests",
     ]
 
-    # AI Chat PDF text extraction. The app ships this in its on_demand split,
-    # which test APKs lack.
+    # Test APKs lack the on_demand split, where the app ships this.
     deps += [ "//brave/android/modules/on_demand:impl_java" ]
     deps -= android_test_exception_deps
     deps += android_only_test_deps

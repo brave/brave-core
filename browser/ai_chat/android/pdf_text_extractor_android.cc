@@ -70,7 +70,7 @@ void PdfTextExtractorAndroid::ExtractText(
 
 void PdfTextExtractorAndroid::OnTextExtracted(JNIEnv* env,
                                               std::optional<std::string> text) {
-  // The Java bridge is done and has dropped its pointer to us.
+  // Java has dropped its pointer, so skip destroy().
   java_bridge_.Reset();
   Finish(std::move(text));
 }
@@ -102,13 +102,13 @@ void PdfTextExtractorAndroid::Finish(std::optional<std::string> result) {
 void PdfTextExtractorAndroid::Cleanup() {
   weak_ptr_factory_.InvalidateWeakPtrs();
   if (java_bridge_) {
-    // Cancels the extraction; Java will not call back after this.
+    // Java won't call back after this.
     Java_PdfTextExtractorBridge_destroy(base::android::AttachCurrentThread(),
                                         java_bridge_);
     java_bridge_.Reset();
   }
   if (!temp_file_path_.empty()) {
-    // The file is a copy of the user's upload, so delete it even at shutdown.
+    // BLOCK_SHUTDOWN: don't leave a copy of the user's upload behind.
     base::ThreadPool::PostTask(
         FROM_HERE,
         {base::MayBlock(), base::TaskPriority::BEST_EFFORT,

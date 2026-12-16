@@ -42,8 +42,6 @@ constexpr char kDummyPdfText[] = "This is the way\nI have spoken";
 
 }  // namespace
 
-// Tests the platform's PDF text extractor: the PDF viewer on desktop, the
-// platform PDF renderer on Android.
 class PdfTextExtractorBrowserTest : public PlatformBrowserTest {
  public:
   void SetUpOnMainThread() override {
@@ -93,14 +91,13 @@ class PdfTextExtractorBrowserTest : public PlatformBrowserTest {
   }
 };
 
-// dummy.pdf has one line of text on each of its two pages.
 IN_PROC_BROWSER_TEST_F(PdfTextExtractorBrowserTest, ExtractsTextOfAllPages) {
   EXPECT_EQ(ExtractText(ReadTestPdf("dummy.pdf")), kDummyPdfText);
 }
 
 IN_PROC_BROWSER_TEST_F(PdfTextExtractorBrowserTest, EmptyPdf_ReturnsEmpty) {
   std::optional<std::string> result = ExtractText(ReadTestPdf("empty_pdf.pdf"));
-  // An empty PDF should either return empty string or nullopt.
+  // Empty PDF should either return empty string or nullopt.
   if (result.has_value()) {
     EXPECT_TRUE(result->empty());
   }
@@ -117,7 +114,6 @@ IN_PROC_BROWSER_TEST_F(PdfTextExtractorBrowserTest,
           &called));
   extractor.reset();
 
-  // Let any work that was in flight finish, then check nothing called back.
   base::RunLoop run_loop;
   base::SequencedTaskRunner::GetCurrentDefault()->PostDelayedTask(
       FROM_HERE, run_loop.QuitClosure(), base::Seconds(2));
@@ -126,9 +122,7 @@ IN_PROC_BROWSER_TEST_F(PdfTextExtractorBrowserTest,
 }
 
 #if BUILDFLAG(IS_ANDROID)
-// Unlike the desktop PDF viewer, the platform renderer has no OCR, so a PDF
-// whose text is only in an image yields no text, which makes AI Chat send the
-// PDF itself instead. This one has three pages, none with any text.
+// Unlike the desktop PDF viewer, the platform renderer has no OCR.
 IN_PROC_BROWSER_TEST_F(PdfTextExtractorBrowserTest, ImageOnlyPdf_ReturnsEmpty) {
   EXPECT_EQ(ExtractText(ReadTestPdf("hello-world-in-image-has-blank.pdf")), "");
 }
@@ -141,8 +135,7 @@ IN_PROC_BROWSER_TEST_F(PdfTextExtractorBrowserTest, CorruptPdf_ReturnsNullopt) {
       std::nullopt);
 }
 
-// Runs extractions back to back, so leaking the renderer's isolated process
-// on each would show up as a failure to start new ones.
+// Catches failed opens leaking the isolated process, which breaks later ones.
 IN_PROC_BROWSER_TEST_F(PdfTextExtractorBrowserTest,
                        RepeatedExtractions_Succeed) {
   constexpr std::string_view kCorruptPdf =
@@ -156,7 +149,6 @@ IN_PROC_BROWSER_TEST_F(PdfTextExtractorBrowserTest,
   }
 }
 #else
-// The desktop extractor can also read a file in place.
 IN_PROC_BROWSER_TEST_F(PdfTextExtractorBrowserTest, PathOverload_ExtractsText) {
   PdfTextExtractor extractor;
   base::test::TestFuture<std::optional<std::string>> future;

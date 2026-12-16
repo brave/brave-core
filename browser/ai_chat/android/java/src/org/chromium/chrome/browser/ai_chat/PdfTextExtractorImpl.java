@@ -19,12 +19,6 @@ import org.chromium.build.annotations.Nullable;
 
 import java.io.File;
 
-/**
- * {@link PdfTextExtractor} backed by androidx.pdf. With a {@code SandboxedPdfLoader}, the PDF is
- * parsed by the platform renderer inside an isolated process, never in the browser process.
- *
- * <p>Lives in the on_demand split alongside androidx.pdf; see {@code BraveOnDemandModule}.
- */
 @NullMarked
 public class PdfTextExtractorImpl implements PdfTextExtractor {
     private final PdfLoader mLoader;
@@ -36,9 +30,7 @@ public class PdfTextExtractorImpl implements PdfTextExtractor {
     private boolean mDone;
 
     /**
-     * @param loader Opens the PDF.
-     * @param releaseServiceBindings Releases any service bindings {@code loader} left behind, such
-     *     as when it fails to open a document. Run once extraction is over.
+     * @param releaseServiceBindings Releases bindings {@code loader} leaks when opening fails.
      */
     public PdfTextExtractorImpl(PdfLoader loader, Runnable releaseServiceBindings) {
         mLoader = loader;
@@ -68,7 +60,7 @@ public class PdfTextExtractorImpl implements PdfTextExtractor {
     private void onDocumentOpened(@Nullable PdfDocument document) {
         mOpening = false;
         if (mDone) {
-            // Cancelled while opening; release() left the cleanup to us.
+            // Cancelled mid-open; release() left cleanup to us.
             StreamUtil.closeQuietly(document);
             mReleaseServiceBindings.run();
             return;
@@ -84,8 +76,7 @@ public class PdfTextExtractorImpl implements PdfTextExtractor {
     private void readPage(PdfDocument document, int pageNum) {
         if (pageNum >= document.getPageCount()) {
             String text = mText.toString();
-            // Report a PDF with no text, e.g. a scan, as empty rather than as page separators,
-            // so that AI Chat falls back to sending the PDF itself.
+            // "" for text-less PDFs (e.g. scans), so AI Chat sends the PDF itself.
             finish(text.trim().isEmpty() ? "" : text);
             return;
         }
@@ -98,7 +89,7 @@ public class PdfTextExtractorImpl implements PdfTextExtractor {
     private void onPageContent(
             PdfDocument document, int pageNum, PdfDocument.@Nullable PdfPageContent content) {
         if (mDone) return;
-        // Match the desktop extractor, which joins pages with newlines.
+        // Newline-separated pages, as on desktop.
         if (pageNum > 0) mText.append('\n');
         if (content != null) {
             boolean first = true;
@@ -122,11 +113,10 @@ public class PdfTextExtractorImpl implements PdfTextExtractor {
         if (mDone) return;
         mDone = true;
         mCallback = null;
-        // Also cancels any in-flight page requests, and unbinds the isolated service.
+        // Also cancels pending page requests and unbinds the service.
         StreamUtil.closeQuietly(mDocument);
         mDocument = null;
-        // Unbinding mid-open would leave the loader waiting for a connection forever, so in that
-        // case onDocumentOpened() does it instead.
+        // Unbinding mid-open hangs the loader; onDocumentOpened() unbinds instead.
         if (!mOpening) mReleaseServiceBindings.run();
     }
 }

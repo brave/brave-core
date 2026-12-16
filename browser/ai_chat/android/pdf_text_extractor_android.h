@@ -18,9 +18,7 @@
 
 namespace ai_chat {
 
-// Extracts text from a PDF using the platform PDF renderer, which androidx.pdf
-// runs in an isolated (sandboxed) process. See PdfTextExtractorBridge.java.
-// Yields std::nullopt when the OS does not support PDF text extraction.
+// Extracts PDF text with androidx.pdf, which parses it in an isolated process.
 class PdfTextExtractorAndroid : public FileTextExtractor {
  public:
   PdfTextExtractorAndroid();
@@ -29,8 +27,7 @@ class PdfTextExtractorAndroid : public FileTextExtractor {
   PdfTextExtractorAndroid(const PdfTextExtractorAndroid&) = delete;
   PdfTextExtractorAndroid& operator=(const PdfTextExtractorAndroid&) = delete;
 
-  // Whether the OS can extract PDF text. When it cannot, ExtractText() always
-  // yields std::nullopt.
+  // When false, ExtractText() always yields std::nullopt.
   static bool IsSupported();
 
   // FileTextExtractor:
@@ -39,7 +36,7 @@ class PdfTextExtractorAndroid : public FileTextExtractor {
                    const base::FilePath::StringType& extension,
                    ExtractTextCallback callback) override;
 
-  // Called from Java with the extracted text, or std::nullopt on failure.
+  // Called from Java.
   void OnTextExtracted(JNIEnv* env, std::optional<std::string> text);
 
  private:

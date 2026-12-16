@@ -37,7 +37,7 @@ import java.util.concurrent.atomic.AtomicReference;
 public class PdfTextExtractorImplTest {
     private static final File PDF_FILE = new File("/tmp/test.pdf");
 
-    /** Answers a suspend call: returns its result, COROUTINE_SUSPENDED, or throws. */
+    /** Returns the result or COROUTINE_SUSPENDED, or throws. */
     private interface SuspendAnswer {
         Object answer(Object[] args) throws Exception;
     }
@@ -51,8 +51,7 @@ public class PdfTextExtractorImplTest {
     private SuspendAnswer mOpenAnswer;
     private SuspendAnswer mPageContentAnswer;
 
-    // Mockito strips the trailing Continuation of Kotlin suspend functions when matching, which
-    // makes stubbing them from Java awkward. Plain proxies are simpler.
+    // Proxies, as Mockito ignores suspend functions' trailing Continuation when matching.
     private final PdfDocument mDocument =
             (PdfDocument)
                     Proxy.newProxyInstance(

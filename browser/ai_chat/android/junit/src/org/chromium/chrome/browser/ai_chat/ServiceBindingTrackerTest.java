@@ -52,7 +52,6 @@ public class ServiceBindingTrackerTest {
 
     @Test
     public void testIsItsOwnApplicationContext() {
-        // So that callers switching to the application context keep going through the tracker.
         assertSame(mTracker, mTracker.getApplicationContext());
     }
 
@@ -77,7 +76,7 @@ public class ServiceBindingTrackerTest {
         assertTrue(mTracker.bindService(SERVICE_INTENT, connection, Context.BIND_AUTO_CREATE));
 
         mTracker.unbindAll();
-        // The owner releasing its binding late must not unbind twice, which would throw.
+        // A second unbind would throw.
         mTracker.unbindService(connection);
 
         assertEquals(List.of(connection), mShadowApplication.getUnboundServiceConnections());

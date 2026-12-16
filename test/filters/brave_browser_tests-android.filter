@@ -6,9 +6,8 @@
 ##
 
 # #pdf-text-api-35
-# These tests need Android 15 (API 35), or Android 12+ with S extension 13, for
-# PdfRenderer's text APIs. The API 33 CI emulator has neither, so they skip, and
-# skips are reported as failures on Android.
-# TODO(https://github.com/brave/brave-browser/issues/62918): Re-enable once
-# Android CI runs on an API 35+ emulator (planned for January).
+# These need API 35, or S extension 13, which the API 33 CI emulator lacks;
+# Android CI reports the skips as failures.
+# TODO(https://github.com/brave/brave-browser/issues/62918): Re-enable once CI
+# is on API 35+.
 -PdfTextExtractorBrowserTest.*

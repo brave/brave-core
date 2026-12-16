@@ -11,19 +11,15 @@ import org.chromium.build.annotations.Nullable;
 
 import java.io.File;
 
-/**
- * Extracts the text of a PDF. Lives in the chrome split so callers can use it without depending on
- * the on_demand split, where the implementation and androidx.pdf live.
- */
+/** Chrome-split interface; the androidx.pdf implementation is in the on_demand split. */
 @NullMarked
 public interface PdfTextExtractor {
     /**
-     * Starts extracting the text of the PDF at {@code file}. Must be called at most once, on the UI
-     * thread. {@code callback} runs asynchronously on the UI thread with the text, or null on
-     * failure, unless {@link #cancel()} is called first.
+     * Call at most once, on the UI thread. {@code callback} runs later with the text, or null on
+     * failure, unless {@link #cancel()} runs first.
      */
     void extract(File file, Callback<@Nullable String> callback);
 
-    /** Stops the extraction and releases its resources. The callback will not run. */
+    /** After this, the callback won't run. */
     void cancel();
 }

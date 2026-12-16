@@ -14,7 +14,7 @@ generate_jni("jni_headers") {
   sources = [ "$_java_src_dir/PdfTextExtractorBridge.java" ]
 }
 
-# chrome split: the native bridge.
+# chrome split.
 android_library("java") {
   sources = [ "$_java_src_dir/PdfTextExtractorBridge.java" ]
   srcjar_deps = [ ":jni_headers" ]
@@ -27,7 +27,7 @@ android_library("java") {
   ]
 }
 
-# chrome split: the interface the on_demand split implements.
+# chrome split.
 android_library("pdf_text_extractor_java") {
   sources = [ "$_java_src_dir/PdfTextExtractor.java" ]
   deps = [
@@ -36,7 +36,7 @@ android_library("pdf_text_extractor_java") {
   ]
 }
 
-# on_demand split: the androidx.pdf-backed implementation.
+# on_demand split.
 android_library("pdf_text_extractor_impl_java") {
   sources = [
     "$_java_src_dir/PdfTextExtractorImpl.java",

@@ -17,7 +17,6 @@ import org.chromium.chrome.browser.ai_chat.PdfTextExtractor;
 import org.chromium.chrome.browser.ai_chat.PdfTextExtractorImpl;
 import org.chromium.chrome.browser.ai_chat.ServiceBindingTracker;
 
-/** Implementation of {@link BraveOnDemandModuleEntryPoints}, in the on_demand split. */
 @NullMarked
 @ServiceImpl(OnDemandModuleInternalEntryPoints.class)
 public class BraveOnDemandModuleEntryPointsImpl
@@ -25,7 +24,7 @@ public class BraveOnDemandModuleEntryPointsImpl
     @Override
     public PdfTextExtractor createPdfTextExtractor(Context context) {
         ServiceBindingTracker bindingTracker = new ServiceBindingTracker(context);
-        // An empty coroutine context makes the loader use its default IO dispatcher.
+        // Empty context: the loader uses its default IO dispatcher.
         return new PdfTextExtractorImpl(
                 new SandboxedPdfLoader(bindingTracker, EmptyCoroutineContext.INSTANCE),
                 bindingTracker::unbindAll);

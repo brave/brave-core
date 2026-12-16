@@ -18,16 +18,13 @@ import org.chromium.build.annotations.NullMarked;
 import org.chromium.build.annotations.Nullable;
 
 /**
- * Calls Kotlin suspend functions from Java.
- *
- * <p>A suspend function compiles to a method taking a trailing {@link Continuation}. It either
- * returns its result directly, or returns {@code COROUTINE_SUSPENDED} and later delivers the result
- * through {@link Continuation#resumeWith}, on whatever thread it finished on. Failures are either
- * thrown synchronously or delivered as a {@link Result.Failure}.
+ * Calls Kotlin suspend functions from Java. These take a trailing {@link Continuation}, and either
+ * return the result or return {@code COROUTINE_SUSPENDED} and later call {@link
+ * Continuation#resumeWith} on any thread. Failures are thrown or passed as a {@link
+ * Result.Failure}.
  */
 @NullMarked
 final class SuspendCallAdapter {
-    /** Invokes a suspend function, passing {@code continuation} as its last argument. */
     interface SuspendCall<T extends @Nullable Object> {
         @Nullable Object invoke(Continuation<? super T> continuation) throws Exception;
     }
@@ -35,9 +32,8 @@ final class SuspendCallAdapter {
     private SuspendCallAdapter() {}
 
     /**
-     * Runs {@code call} and posts its outcome to the UI thread: the result to {@code onSuccess}, or
-     * the error to {@code onFailure}. Exactly one of them runs, never synchronously. Declare {@code
-     * T} nullable for functions that may return null: Kotlin's nullability is not checked.
+     * Posts the outcome to {@code onSuccess} or {@code onFailure} on the UI thread, never
+     * synchronously. Declare {@code T} nullable if the function can return null; it isn't checked.
      */
     static <T extends @Nullable Object> void call(
             SuspendCall<T> call, Callback<T> onSuccess, Callback<Throwable> onFailure) {
@@ -45,8 +41,8 @@ final class SuspendCallAdapter {
                 new Continuation<T>() {
                     @Override
                     public CoroutineContext getContext() {
-                        // No dispatcher, so resumeWith() runs on the callee's thread. A Job is
-                        // also omitted: cancellation is done by closing the PDF document instead.
+                        // No dispatcher, as deliver() posts to the UI thread. No Job, as callers
+                        // cancel by closing the document.
                         return EmptyCoroutineContext.INSTANCE;
                     }
 
@@ -60,7 +56,6 @@ final class SuspendCallAdapter {
         try {
             result = call.invoke(continuation);
         } catch (Exception e) {
-            // Kotlin does not declare checked exceptions, so anything may be thrown here.
             result = new Result.Failure(e);
         }
         if (result != IntrinsicsKt.getCOROUTINE_SUSPENDED()) {
@@ -68,7 +63,7 @@ final class SuspendCallAdapter {
         }
     }
 
-    // NullAway cannot express that the result is non-null only when T is @NonNull.
+    // NullAway can't tie the result's nullness to T's.
     @SuppressWarnings({"NullAway", "unchecked"})
     private static <T extends @Nullable Object> void deliver(
             @Nullable Object result, Callback<T> onSuccess, Callback<Throwable> onFailure) {

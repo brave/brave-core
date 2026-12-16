@@ -20,8 +20,7 @@ class BrowserContext;
 
 namespace ai_chat {
 
-// Extracts text from an uploaded file. The extractor must be kept alive until
-// the callback runs; destroying it earlier cancels the extraction.
+// Destroying the extractor before the callback runs cancels the extraction.
 class FileTextExtractor {
  public:
   using ExtractTextCallback =
@@ -29,15 +28,14 @@ class FileTextExtractor {
 
   virtual ~FileTextExtractor() = default;
 
-  // |extension| is the file extension (without leading dot), used for MIME
-  // type detection. Runs |callback| with std::nullopt on failure.
+  // |extension| (no leading dot) is used for MIME type detection.
   virtual void ExtractText(content::BrowserContext* browser_context,
                            std::vector<uint8_t> file_bytes,
                            const base::FilePath::StringType& extension,
                            ExtractTextCallback callback) = 0;
 };
 
-// Writes |file_bytes| to a new temp file ending in |extension|. Blocking.
+// Blocking.
 std::optional<base::FilePath> WriteBytesToTempFile(
     std::vector<uint8_t> file_bytes,
     base::FilePath::StringType extension);
