@@ -57,7 +57,10 @@ const kFileContentSecurityPolicy = [
   "img-src 'self' data: blob:",
   "media-src 'self' data: blob:",
   "font-src 'self' data:",
-  "connect-src 'none'",
+  // 'self' is the viewer origin, whose requests this service worker serves
+  // from the workspace, so a file can fetch() other workspace files (e.g. a
+  // data.json next to it) without reaching the network.
+  "connect-src 'self'",
   "frame-src 'none'",
   "worker-src 'none'",
   "object-src 'none'",
