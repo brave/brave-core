@@ -7,16 +7,16 @@ substitutions:
   - description: |
       Use the bundled icon for Brave Search
 
-      A favicon lookup can return another site's icon. The check goes first in
-      retrieveFaviconFromDefaultResources, ahead of the Google check, which is
-      the only other engine with a bundled icon. Brave Search is matched by its
-      search host: users can change the engine's keyword, and Sync can change
-      it from another device, but the URL of a prepopulated engine is locked.
-    add_before_line:
+      A favicon lookup can return another site's icon. The check goes ahead of
+      SearchEngineAssets, whose only bundled engine icon is Google's. Brave
+      Search is matched by its search host: users can change the engine's
+      keyword, and Sync can change it from another device, but the URL of a
+      prepopulated engine is locked.
+    add_after_line:
       line:
-        'if
-        (mTemplateUrlService.getSearchEngineTypeFromTemplateUrl(templateUrl.getKeyword())'
-      code: |2
+        'TemplateUrl templateUrl, Callback<@Nullable StatusIconResource>
+        callback) {'
+      code: |2-
                 if ("search.brave.com".equals(new GURL(templateUrl.getURL()).getHost())) {
                     callback.onResult(new StatusIconResource(R.drawable.ic_brave, Resources.ID_NULL));
                     return;
