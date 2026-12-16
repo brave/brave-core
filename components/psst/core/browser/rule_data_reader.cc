@@ -30,8 +30,8 @@ std::optional<std::string> ReadFile(const base::FilePath& file_path) {
 }
 
 std::optional<std::string> ReadRuleScript(const base::FilePath& prefix,
-                                           const std::string& rule_name,
-                                           const base::FilePath& script_path) {
+                                          const std::string& rule_name,
+                                          const base::FilePath& script_path) {
   const base::FilePath rule_name_path = base::FilePath::FromASCII(rule_name);
   if (!IsSafePathComponent(rule_name_path) ||
       !IsSafePathComponent(script_path)) {

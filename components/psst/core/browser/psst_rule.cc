@@ -146,7 +146,7 @@ void PsstRule::RegisterJSONConverter(
   converter->RegisterCustomValueField<std::vector<PsstUrlPattern>>(
       kExclude, &PsstRule::exclude_patterns_, GetUrlPatternsFromValue);
   converter->RegisterCustomValueField<std::string>(kName, &PsstRule::name_,
-                                                    GetRuleNameFromValue);
+                                                   GetRuleNameFromValue);
   converter->RegisterCustomValueField<base::FilePath>(
       kUserScript, &PsstRule::user_script_path_, GetFilePathFromValue);
   converter->RegisterCustomValueField<base::FilePath>(

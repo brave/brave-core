@@ -91,8 +91,8 @@ TEST_F(RuleDataReaderUnitTest, TryToLoadWrongWithComponentScriptPath) {
 TEST_F(RuleDataReaderUnitTest, RejectsPathTraversalInScriptPath) {
   RuleDataReader crr(GetBasePath());
 
-  const auto traversal_script = base::FilePath::FromUTF8Unsafe(
-      "../../../../../../../../etc/passwd");
+  const auto traversal_script =
+      base::FilePath::FromUTF8Unsafe("../../../../../../../../etc/passwd");
 
   EXPECT_FALSE(crr.ReadUserScript(kExistingRuleName, traversal_script));
   EXPECT_FALSE(crr.ReadPolicyScript(kExistingRuleName, traversal_script));
@@ -109,10 +109,9 @@ TEST_F(RuleDataReaderUnitTest, RejectsPathTraversalInRuleName) {
   const auto user_script = base::FilePath(kUserScriptPath);
   const auto policy_script = base::FilePath(kPolicyScriptPath);
 
-  EXPECT_FALSE(crr.ReadUserScript("../../../../../../../../etc",
-                                   user_script));
-  EXPECT_FALSE(crr.ReadPolicyScript("../../../../../../../../etc",
-                                     policy_script));
+  EXPECT_FALSE(crr.ReadUserScript("../../../../../../../../etc", user_script));
+  EXPECT_FALSE(
+      crr.ReadPolicyScript("../../../../../../../../etc", policy_script));
 }
 
 }  // namespace psst
