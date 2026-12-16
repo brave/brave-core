@@ -66,7 +66,7 @@ public class BraveNotificationPlatformBridgeTest {
     // E.g. the extension was uninstalled while its notification was pending.
     @Test
     public void testUnknownExtensionNotification_showsOrigin() {
-        when(mExtensionsJni.getExtensionName(EXTENSION_ORIGIN, PROFILE_ID)).thenReturn("");
+        when(mExtensionsJni.getExtensionName(EXTENSION_ORIGIN, PROFILE_ID)).thenReturn(null);
 
         assertEquals("formatted " + EXTENSION_ORIGIN, getOrigin(EXTENSION_ORIGIN, PROFILE_ID));
     }

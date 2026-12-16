@@ -28,18 +28,16 @@ public final class BraveAndroidExtensions {
      * {@code profileId}. Null if it's not an installed extension's origin.
      */
     public static @Nullable String getExtensionName(String origin, @Nullable String profileId) {
-        String name =
-                BraveAndroidExtensionsJni.get()
-                        .getExtensionName(origin, profileId != null ? profileId : "");
-        return name.isEmpty() ? null : name;
+        return BraveAndroidExtensionsJni.get()
+                .getExtensionName(origin, profileId != null ? profileId : "");
     }
 
     @NativeMethods
     public interface Natives {
         boolean areAllowed();
 
-        @JniType("std::string")
-        String getExtensionName(
+        @JniType("std::optional<std::string>")
+        @Nullable String getExtensionName(
                 @JniType("std::string") String origin, @JniType("std::string") String profileId);
     }
 }
