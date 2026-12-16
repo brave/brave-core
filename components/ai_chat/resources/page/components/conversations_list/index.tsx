@@ -60,14 +60,15 @@ function getRowState(
 // second state change restarts it rather than continuing the first.
 const BLOOM_CLASSES = [styles.bloomA, styles.bloomB]
 
-// Blooms the row when its conversation enters a tinted state while the row is
-// shown. Not on mount, on the first states the page receives, when the row is
-// deselected or when the user prefers reduced motion. Returns the class to
-// apply and a handler that clears it once the bloom ends.
+// Blooms the row when its conversation enters a tinted state while the row
+// shows its state. Not on mount, on the first states the page receives, when
+// the row starts showing its state again or when the user prefers reduced
+// motion. Returns the class to apply and a handler that clears it once the
+// bloom ends.
 function useRowStateBloom(
   rowState: RowState | undefined,
   hasGenerationStates: boolean,
-  isActive: boolean,
+  isStateShown: boolean,
 ) {
   const previous = React.useRef<RowState | undefined>(undefined)
   const hasBaseline = React.useRef(false)
@@ -83,14 +84,14 @@ function useRowStateBloom(
     previous.current = rowState
     if (
       !entered
-      || isActive
+      || !isStateShown
       || window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ) {
       setBloom(undefined)
       return
     }
     setBloom((current) => (current === 0 ? 1 : 0))
-  }, [rowState, hasGenerationStates, isActive])
+  }, [rowState, hasGenerationStates, isStateShown])
 
   const onAnimationEnd = (e: React.AnimationEvent) => {
     if (e.target === e.currentTarget) {
@@ -227,15 +228,15 @@ function ConversationItem(props: ConversationItemProps) {
 
   // The open conversation shows its own progress, so it gets no indicator
   // unless the list is covering it.
-  const shownGenerationState =
-    isActive && !itemState.coversConversation
-      ? undefined
-      : itemState.generationStates?.[uuid]
+  const isStateShown = !isActive || itemState.coversConversation
+  const shownGenerationState = isStateShown
+    ? itemState.generationStates?.[uuid]
+    : undefined
   const rowState = getRowState(shownGenerationState)
   const { bloomClass, onAnimationEnd } = useRowStateBloom(
     getRowState(itemState.generationStates?.[uuid]),
     itemState.generationStates !== undefined,
-    isActive,
+    isStateShown,
   )
 
   return (

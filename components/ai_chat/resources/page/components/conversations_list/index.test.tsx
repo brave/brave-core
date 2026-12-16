@@ -143,6 +143,7 @@ async function renderWithGeneration(
 interface BloomListProps {
   activeUuid?: string
   generationStates?: { [uuid: string]: Mojom.ConversationGenerationState }
+  coversConversation?: boolean
 }
 
 // The list as the page shows it once |generationStates| arrives; leave it
@@ -160,7 +161,7 @@ function BloomList(props: BloomListProps) {
         conversationGenerationState: props.generationStates,
       }}
     >
-      <ConversationsList />
+      <ConversationsList coversConversation={props.coversConversation} />
     </MockContext>
   )
 }
@@ -836,6 +837,22 @@ describe('ConversationsList', () => {
         })
       },
     )
+
+    it('tints the active row that needs permission while the list covers the conversation', async () => {
+      await renderWithGeneration(
+        'uuid-1',
+        { 'uuid-1': CG.kAwaitingPermission },
+        <ConversationsList coversConversation />,
+      )
+      const row = screen.getByTestId('conversation-item-uuid-1')
+      await waitFor(() => {
+        expect(row).toHaveClass('navItemActive')
+        expect(row).toHaveClass('isAwaitingPermission')
+        expect(
+          getIconName(within(row).getByTestId('row-state-indicator')),
+        ).toBe('warning-triangle-filled')
+      })
+    })
   })
 
   describe('Row state bloom', () => {
@@ -914,6 +931,20 @@ describe('ConversationsList', () => {
         'isAwaitingPermission',
       )
       expect(getBloom('uuid-1')).toBeUndefined()
+    })
+
+    it('blooms the active row while the list covers the conversation', async () => {
+      const update = await renderBloomList({
+        activeUuid: 'uuid-1',
+        generationStates: {},
+        coversConversation: true,
+      })
+      await update({
+        activeUuid: 'uuid-1',
+        generationStates: { 'uuid-1': CG.kAwaitingPermission },
+        coversConversation: true,
+      })
+      expect(getBloom('uuid-1')).toBe('bloomA')
     })
 
     it('does not bloom when the user prefers reduced motion', async () => {
