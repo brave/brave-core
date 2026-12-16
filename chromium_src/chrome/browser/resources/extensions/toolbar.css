@@ -1,0 +1,59 @@
+/* Copyright (c) 2026 The Brave Authors. All rights reserved.
+ * This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+/* #css_wrapper_metadata_start
+ * #type=style-lit
+ * #import=./toolbar-chromium.css.js
+ * #scheme=relative
+ * #include=toolbar-chromium
+ * #css_wrapper_metadata_end */
+
+/* <if expr="is_android"> */
+/* Phones can't fit "Developer mode" next to the title, so it gets its own row
+ * under the toolbar, and the dev buttons wrap. */
+@media (max-width: 480px) {
+  :host {
+    --brave-dev-mode-row-height: var(--leo-spacing-4xl);
+    display: block;
+    position: relative;
+  }
+
+  /* Reserves the row's space even when #devDrawer is display: none. */
+  cr-toolbar {
+    margin-bottom: var(--brave-dev-mode-row-height);
+  }
+
+  .more-actions {
+    box-sizing: border-box;
+    height: var(--brave-dev-mode-row-height);
+    inset-inline: 0;
+    padding-inline: var(--leo-spacing-xl);
+    position: absolute;
+    top: var(--cr-toolbar-height);
+  }
+
+  #devModeLabel {
+    margin-inline-end: auto;
+  }
+
+  #devDrawer[expanded] {
+    height: auto;
+  }
+
+  #buttonStrip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--leo-spacing-m);
+    margin-inline-start: 0;
+    padding-inline: var(--leo-spacing-xl);
+    position: static;
+    width: auto;
+  }
+
+  #buttonStrip cr-button {
+    margin-inline-end: 0;
+  }
+}
+/* </if> */
