@@ -35,6 +35,7 @@
 #include "brave/components/misc_metrics/page_metrics.h"
 #include "brave/components/misc_metrics/privacy_hub_metrics.h"
 #include "brave/components/misc_metrics/quick_search_metrics.h"
+#include "brave/components/new_user_features/pref_names.h"
 #include "brave/components/ntp_background_images/browser/ntp_background_images_service.h"
 #include "brave/components/ntp_background_images/common/view_counter_pref_registry.h"
 #include "brave/components/p3a/metric_log_store.h"
@@ -171,6 +172,10 @@ void RegisterLocalStatePrefsForMigration(PrefRegistrySimple* registry) {
   local_ai::prefs::RegisterLocalStatePrefsForMigration(registry);
 #endif
 
+#if BUILDFLAG(ENABLE_AI_CHAT)
+  ai_chat::prefs::RegisterLocalStatePrefsForMigration(registry);
+#endif
+
   ntp_background_images::NTPBackgroundImagesService::
       RegisterLocalStatePrefsForMigration(registry);
 }
@@ -244,6 +249,7 @@ void RegisterLocalStatePrefs(PrefRegistrySimple* registry) {
 
   RegisterLocalStatePrefsForMigration(registry);
 
+  new_user_features::prefs::RegisterLocalStatePrefs(registry);
   brave_search_conversion::p3a::RegisterLocalStatePrefs(registry);
   SearchEngineTrackerFactory::RegisterLocalStatePrefs(registry);
   registry->RegisterBooleanPref(

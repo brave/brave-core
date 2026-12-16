@@ -53,6 +53,9 @@ source_set("unit_tests") {
   ]
 
   if (enable_ai_chat) {
-    deps += [ "//brave/components/ai_chat/core/common" ]
+    deps += [
+      "//brave/components/ai_chat/core/common",
+      "//brave/components/new_user_features",
+    ]
   }
 }

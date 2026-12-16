@@ -14,6 +14,7 @@
 #include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
 #include "brave/components/ai_chat/core/common/constants.h"
 #include "brave/components/ai_chat/core/common/pref_names.h"
+#include "brave/components/new_user_features/new_user_features_manager.h"
 #include "build/build_config.h"
 #include "components/prefs/pref_service.h"
 
@@ -217,22 +218,9 @@ bool IsShowAIChatInputOnNewTabPageEnabled(PrefService* local_state,
     local_state->SetString(ai_chat::prefs::kNtpInputSourceSuffix,
                            is_first_run ? "c" : "b");
   }
-  // If feature was enabled via day zero experiment at install time, leave
-  // the feature enabled forever.
-  if (local_state->GetBoolean(ai_chat::prefs::kNtpInputDayZeroEnabled)) {
-    return true;
-  }
-  if (!base::FeatureList::IsEnabled(features::kShowAIChatInputOnNewTabPage)) {
-    return false;
-  }
-  if (kShowAIChatInputOnNewTabPageDayZero.Get()) {
-    if (!is_first_run) {
-      // Existing users are not included in the day zero study.
-      return false;
-    }
-    local_state->SetBoolean(ai_chat::prefs::kNtpInputDayZeroEnabled, true);
-  }
-  return true;
+  return new_user_features::NewUserFeaturesManager::IsFeatureEnabled(
+      local_state, kShowAIChatInputOnNewTabPage,
+      &kShowAIChatInputOnNewTabPageDayZero);
 }
 
 BASE_FEATURE(kAIChatDeepResearch, base::FEATURE_DISABLED_BY_DEFAULT);

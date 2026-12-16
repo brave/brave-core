@@ -128,6 +128,7 @@ include_rules += [
   "+brave/components/brave_drm",
   "+brave/components/brave_search_conversion",
   "+brave/components/misc_metrics",
+  "+brave/components/new_user_features",
   "+brave/components/brave_wayback_machine",
   "+brave/components/brave_adaptive_captcha",
   "+brave/components/brave_perf_predictor/browser",

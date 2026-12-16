@@ -1,0 +1,44 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//brave/components/ai_chat/core/common/buildflags/buildflags.gni")
+
+source_set("new_user_features") {
+  sources = [
+    "features.cc",
+    "features.h",
+    "new_user_features_manager_impl.cc",
+    "new_user_features_manager_impl.h",
+  ]
+
+  public_deps = [ "//brave/components/new_user_features" ]
+
+  deps = [
+    "//base",
+    "//brave/browser/brave_stats:first_run_util",
+    "//brave/components/ai_chat/core/common/buildflags",
+    "//components/prefs",
+  ]
+
+  if (enable_ai_chat) {
+    deps += [ "//brave/components/ai_chat/core/common" ]
+  }
+}
+
+source_set("unit_tests") {
+  testonly = true
+
+  sources = [ "new_user_features_manager_impl_unittest.cc" ]
+
+  deps = [
+    ":new_user_features",
+    "//base",
+    "//base/test:test_support",
+    "//brave/components/new_user_features",
+    "//components/prefs",
+    "//components/prefs:test_support",
+    "//testing/gtest",
+  ]
+}

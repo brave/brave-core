@@ -189,6 +189,11 @@ TestingBraveBrowserProcess::process_misc_metrics() {
   return nullptr;
 }
 
+new_user_features::NewUserFeaturesManager*
+TestingBraveBrowserProcess::new_user_features_manager() {
+  return nullptr;
+}
+
 void TestingBraveBrowserProcess::SetAdBlockService(
     std::unique_ptr<brave_shields::AdBlockService> service) {
   ad_block_service_ = std::move(service);
