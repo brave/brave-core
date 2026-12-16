@@ -16,6 +16,7 @@
 #include "base/memory/weak_ptr.h"
 #include "base/timer/timer.h"
 #include "brave/components/restricted_web_contents_delegate/restricted_web_contents_delegate.h"
+#include "build/build_config.h"
 #include "content/public/browser/web_contents_observer.h"
 #include "services/network/public/cpp/web_sandbox_flags.h"
 #include "url/gurl.h"
@@ -59,6 +60,16 @@ class FileTextExtractorBase : public RestrictedWebContentsDelegate,
                    std::vector<uint8_t> file_bytes,
                    const base::FilePath::StringType& extension,
                    ExtractTextCallback callback);
+
+  // Returns the directory the bytes overload writes temp files to.
+  static std::optional<base::FilePath> GetTempFileDir();
+
+#if BUILDFLAG(IS_ANDROID)
+  // Android blocks file:// access to the app's temp dir, so temp files go in a
+  // subdirectory that BraveContentBrowserClient allows. Returns true if |path|
+  // is in it.
+  static bool IsInTempFileDir(const base::FilePath& path);
+#endif  // BUILDFLAG(IS_ANDROID)
 
  protected:
   // Called when the document has loaded and is ready for text extraction.

@@ -17,12 +17,9 @@
 #include "base/scoped_observation.h"
 #include "base/task/cancelable_task_tracker.h"
 #include "brave/browser/ai_chat/file_text_extractor_base.h"
+#include "brave/browser/ai_chat/text_file_extractor.h"
 #include "build/build_config.h"
 #include "pdf/buildflags.h"
-
-#if !BUILDFLAG(IS_ANDROID)
-#include "brave/browser/ai_chat/text_file_extractor.h"
-#endif
 
 #if BUILDFLAG(ENABLE_PDF)
 #include "brave/browser/ai_chat/pdf_text_extractor.h"
