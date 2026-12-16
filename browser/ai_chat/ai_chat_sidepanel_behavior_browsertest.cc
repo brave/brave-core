@@ -16,6 +16,7 @@
 #include "base/functional/callback.h"
 #include "base/location.h"
 #include "base/memory/scoped_refptr.h"
+#include "base/memory/weak_ptr.h"
 #include "base/strings/strcat.h"
 #include "base/strings/string_split.h"
 #include "base/test/run_until.h"
@@ -33,12 +34,14 @@
 #include "brave/browser/ui/webui/ai_chat/ai_chat_ui_page_handler.h"
 #include "brave/browser/ui/webui/ai_chat/ai_chat_untrusted_conversation_ui.h"
 #include "brave/components/ai_chat/core/browser/ai_chat_service.h"
+#include "brave/components/ai_chat/core/browser/constants.h"
 #include "brave/components/ai_chat/core/browser/conversation_handler.h"
 #include "brave/components/ai_chat/core/browser/engine/engine_consumer.h"
 #include "brave/components/ai_chat/core/browser/utils.h"
 #include "brave/components/ai_chat/core/common/ai_chat_urls.h"
 #include "brave/components/ai_chat/core/common/features.h"
 #include "brave/components/ai_chat/core/common/mojom/common.mojom.h"
+#include "brave/components/ai_chat/core/common/mojom/untrusted_frame.mojom.h"
 #include "brave/components/constants/webui_url_constants.h"
 #include "chrome/browser/media/webrtc/media_capture_devices_dispatcher.h"
 #include "chrome/browser/profiles/profile.h"
@@ -66,6 +69,7 @@
 #include "content/public/test/browser_test.h"
 #include "content/public/test/browser_test_utils.h"
 #include "content/public/test/test_navigation_observer.h"
+#include "mojo/public/cpp/bindings/remote.h"
 #include "net/dns/mock_host_resolver.h"
 #include "net/test/embedded_test_server/embedded_test_server.h"
 #include "printing/buildflags/buildflags.h"
@@ -139,6 +143,42 @@ class AIChatGlobalSidePanelBrowserTest
     chat_ui->page_handler()->OpenURL(url);
     opened.Wait();
     ASSERT_TRUE(opened.last_navigation_succeeded());
+  }
+
+  // Opens a link through the conversation frame's own UI handler.
+  void OpenModelSupportFromConversation(content::WebContents* chat) {
+    conversation_rfh_ = chat->GetPrimaryMainFrame();
+    ASSERT_TRUE(base::test::RunUntil(
+        [&] { return GetConversationEntriesFrame() != nullptr; }));
+    auto* frame = GetConversationEntriesFrame();
+    // The handler ignores requests without a user gesture.
+    ASSERT_TRUE(content::ExecJs(frame, ""));
+
+    mojo::Remote<ai_chat::mojom::UntrustedUIHandler> handler;
+    frame->GetWebUI()
+        ->GetController()
+        ->GetAs<AIChatUntrustedConversationUI>()
+        ->BindInterface(handler.BindNewPipeAndPassReceiver());
+    const GURL url(ai_chat::kLeoModelSupportUrl);
+    content::TestNavigationObserver opened(url);
+    opened.StartWatchingNewWebContents();
+    handler->OpenModelSupportUrl();
+    opened.Wait();
+  }
+
+  void VerifyLinkOpenedFromOnlyTab(base::WeakPtr<BrowserWindowInterface> window,
+                                   content::WebContents* leo,
+                                   const GURL& url) {
+    ASSERT_TRUE(window);
+    auto* tabs = window->GetTabStripModel();
+    EXPECT_EQ(tabs->GetActiveWebContents()->GetLastCommittedURL(), url);
+    if (IsMoveToSidePanelEnabled() && IsGlobalFlagEnabled()) {
+      EXPECT_EQ(tabs->count(), 1);
+      EXPECT_EQ(ai_chat::GetSidePanelWebContents(window.get()), leo);
+    } else {
+      ASSERT_EQ(tabs->count(), 2);
+      EXPECT_EQ(tabs->GetWebContentsAt(0), leo);
+    }
   }
 
   bool IsSidePanelOpen(BrowserWindowInterface* browser) {
@@ -525,15 +565,7 @@ IN_PROC_BROWSER_TEST_P(AIChatGlobalSidePanelBrowserTest,
   const GURL url("chrome://version/");
   ASSERT_NO_FATAL_FAILURE(OpenLinkFromChat(leo, url));
 
-  ASSERT_TRUE(window);
-  EXPECT_EQ(tabs->GetActiveWebContents()->GetLastCommittedURL(), url);
-  if (IsMoveToSidePanelEnabled() && IsGlobalFlagEnabled()) {
-    EXPECT_EQ(tabs->count(), 1);
-    EXPECT_EQ(ai_chat::GetSidePanelWebContents(window.get()), leo);
-  } else {
-    ASSERT_EQ(tabs->count(), 2);
-    EXPECT_EQ(tabs->GetWebContentsAt(0), leo);
-  }
+  VerifyLinkOpenedFromOnlyTab(window, leo, url);
 }
 
 IN_PROC_BROWSER_TEST_P(AIChatGlobalSidePanelBrowserTest,
@@ -553,6 +585,34 @@ IN_PROC_BROWSER_TEST_P(AIChatGlobalSidePanelBrowserTest,
   ASSERT_EQ(tabs->count(), 2);
   EXPECT_EQ(tabs->GetWebContentsAt(0), original);
   EXPECT_EQ(tabs->GetActiveWebContents()->GetLastCommittedURL(), url);
+}
+
+IN_PROC_BROWSER_TEST_P(AIChatGlobalSidePanelBrowserTest,
+                       ConversationLinkFromOnlyTabKeepsWindow) {
+  auto window = browser()->GetWeakPtr();
+  auto* tabs = window->GetTabStripModel();
+  ASSERT_EQ(tabs->count(), 1);
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), GURL(kAIChatUIURL)));
+  auto* leo = tabs->GetActiveWebContents();
+  ASSERT_NO_FATAL_FAILURE(OpenModelSupportFromConversation(leo));
+
+  VerifyLinkOpenedFromOnlyTab(window, leo, GURL(ai_chat::kLeoModelSupportUrl));
+}
+
+IN_PROC_BROWSER_TEST_P(AIChatGlobalSidePanelBrowserTest,
+                       ConversationLinkFromSidePanelOpensForegroundTab) {
+  ASSERT_NO_FATAL_FAILURE(OpenSidePanelAndVerify(browser()));
+  auto* panel = ai_chat::GetSidePanelWebContents(browser());
+  ASSERT_TRUE(panel);
+
+  auto* tabs = browser()->tab_strip_model();
+  auto* original = tabs->GetActiveWebContents();
+  ASSERT_NO_FATAL_FAILURE(OpenModelSupportFromConversation(panel));
+
+  ASSERT_EQ(tabs->count(), 2);
+  EXPECT_EQ(tabs->GetWebContentsAt(0), original);
+  EXPECT_EQ(tabs->GetActiveWebContents()->GetLastCommittedURL(),
+            GURL(ai_chat::kLeoModelSupportUrl));
 }
 
 // The forward move only applies to a full-page AI Chat. When AI Chat is already
