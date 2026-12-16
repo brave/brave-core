@@ -157,20 +157,6 @@ void WalletPanelOcclusionDetector::Stop() {
   panel_view_ = nullptr;
 }
 
-bool WalletPanelOcclusionDetector::IsPanelShown() const {
-  if (!panel_widget_->IsVisible()) {
-    return false;
-  }
-  // A view that was moved to another widget is not on screen where it was.
-  return !panel_view_ ||
-         (panel_view_->GetWidget() == panel_widget_ && panel_view_->IsDrawn());
-}
-
-gfx::Rect WalletPanelOcclusionDetector::GetPanelBoundsInScreen() const {
-  return panel_view_ ? panel_view_->GetBoundsInScreen()
-                     : panel_widget_->GetWindowBoundsInScreen();
-}
-
 void WalletPanelOcclusionDetector::Refresh() {
   if (!panel_widget_) {
     return;
@@ -191,6 +177,20 @@ void WalletPanelOcclusionDetector::ObserveBrowserWidgets() {
         }
         return true;
       });
+}
+
+bool WalletPanelOcclusionDetector::IsPanelShown() const {
+  if (!panel_widget_->IsVisible()) {
+    return false;
+  }
+  // A view that was moved to another widget is not on screen where it was.
+  return !panel_view_ ||
+         (panel_view_->GetWidget() == panel_widget_ && panel_view_->IsDrawn());
+}
+
+gfx::Rect WalletPanelOcclusionDetector::GetPanelBoundsInScreen() const {
+  return panel_view_ ? panel_view_->GetBoundsInScreen()
+                     : panel_widget_->GetWindowBoundsInScreen();
 }
 
 bool WalletPanelOcclusionDetector::ComputeOccluded() const {
@@ -238,7 +238,7 @@ bool WalletPanelOcclusionDetector::IsOverPanel(
   // it, two overlapping browser windows would always count as covering each
   // other, even when the panel's window is the one in front.
   return activated_after_panel_window;
-#endif
+#endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC)
 }
 
 }  // namespace brave_wallet
