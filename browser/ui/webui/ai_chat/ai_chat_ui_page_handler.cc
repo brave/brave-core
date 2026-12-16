@@ -18,6 +18,7 @@
 #include "base/feature_list.h"
 #include "base/functional/bind.h"
 #include "base/functional/callback_forward.h"
+#include "base/strings/string_view_util.h"
 #include "base/strings/utf_string_conversions.h"
 #include "base/task/thread_pool.h"
 #include "brave/browser/ai_chat/ai_chat_service_factory.h"
@@ -78,6 +79,8 @@
 #include "chrome/browser/ui/navigator/browser_navigator.h"
 #include "chrome/browser/ui/tabs/tab_strip_model.h"
 #include "chrome/browser/ui/tabs/tab_strip_model_observer.h"
+#include "net/base/mime_sniffer.h"
+#include "url/gurl.h"
 #endif
 
 #if BUILDFLAG(ENABLE_BRAVE_AI_CHAT_AGENT_PROFILE)
@@ -164,6 +167,21 @@ content::WebContents* GetWebContentsFromTabId(int32_t tab_id) {
 #endif
   return contents;
 }
+
+#if !BUILDFLAG(IS_ANDROID)
+// Returns true if |file_data| looks like binary rather than text. Uses the same
+// heuristic Chromium applies when sniffing text/plain responses: a BOM means
+// text, while control bytes (other than common whitespace) mean binary.
+bool LooksLikeBinaryFile(base::span<const uint8_t> file_data) {
+  const auto sniff_data = file_data.first(
+      std::min(file_data.size(), static_cast<size_t>(net::kMaxBytesToSniff)));
+  std::string sniffed_mime_type;
+  net::SniffMimeType(base::as_string_view(sniff_data), GURL(), "text/plain",
+                     net::ForceSniffFileUrlsForHtml::kDisabled,
+                     &sniffed_mime_type);
+  return sniffed_mime_type != "text/plain";
+}
+#endif  // !BUILDFLAG(IS_ANDROID)
 
 void OnImageDecoded(
     base::OnceCallback<void(std::optional<std::vector<uint8_t>>)> callback,
@@ -304,11 +322,17 @@ void AIChatUIPageHandler::ProcessTextFile(const std::vector<uint8_t>& file_data,
                                           const std::string& filename,
                                           ProcessTextFileCallback callback) {
 #if !BUILDFLAG(IS_ANDROID)
-  const auto extension = base::FilePath::FromUTF8Unsafe(filename).Extension();
-  ExtractAndProcessFile(
-      std::make_unique<TextFileExtractor>(), file_data,
-      extension.size() > 1 ? extension.substr(1) : FILE_PATH_LITERAL("txt"),
-      filename, mojom::UploadedFileType::kText, std::move(callback));
+  // Decide whether the file is text by its content, not its extension.
+  if (LooksLikeBinaryFile(file_data)) {
+    std::move(callback).Run(nullptr);
+    return;
+  }
+  // Always load the file as .txt. With the original extension, the MIME type
+  // comes from it, and many text formats (e.g. .csv, .bat, .ps1, .ics) map to
+  // MIME types Chromium downloads instead of rendering, so extraction fails.
+  ExtractAndProcessFile(std::make_unique<TextFileExtractor>(), file_data,
+                        FILE_PATH_LITERAL("txt"), filename,
+                        mojom::UploadedFileType::kText, std::move(callback));
 #else
   // Android does not support background text extraction via view-source:.
   std::move(callback).Run(nullptr);
