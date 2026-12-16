@@ -34,7 +34,7 @@ campaign matching the same page as thank you.
 
 `should_extract_id`/`should_extract_value` both false, or no match, means no
 DOM walk happens at all.
-`Conversions::MaybeGetOrderPatternsForAdEventsCallback` short-circuits
+`Conversions::GetCampaignConversionsAndAdEventsForPatternsCallback` short-circuits
 before patterns are even sent, and `AdsTabHelper::MaybeGetOrderPatternsCallback`
 returns early too, so no renderer round trip happens either way.
 
@@ -208,7 +208,7 @@ tab navigates to a different domain or closes (`tabs/tab_util.h`'s
 `IsSameDomainOrHost`/`ShouldClearExtractedOrder`).
 
 A campaign's own entry is deliberately left in place once that campaign's
-conversion succeeds (`Conversions::ConvertCallback`), rather than
+conversion succeeds (`Conversions::RecordAdEventCallback`), rather than
 cleared, since a later conversion attempt for a different campaign on the
 same tab still needs to read it, and a failed `RecordAdEvent` call still
 leaves the entry there for that campaign's own retry to read too. An order

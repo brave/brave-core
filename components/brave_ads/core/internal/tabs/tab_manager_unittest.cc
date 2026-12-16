@@ -8,7 +8,6 @@
 #include "base/scoped_observation.h"
 #include "brave/components/brave_ads/core/internal/ad_units/test/ad_test_constants.h"
 #include "brave/components/brave_ads/core/internal/common/test/test_base.h"
-#include "brave/components/brave_ads/core/internal/tabs/extracted_order_field_type.h"
 #include "brave/components/brave_ads/core/internal/tabs/tab_manager_observer.h"
 #include "brave/components/brave_ads/core/internal/tabs/test/tab_manager_observer_mock.h"
 
@@ -344,8 +343,7 @@ TEST_F(BraveAdsTabManagerTest, SetOrderIdExtractedForTab) {
       /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
 
   // Act
-  EXPECT_CALL(tab_manager_observer_mock_,
-              OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kId));
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabExtractedOrder(::testing::_));
   ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
       /*id_extraction_campaign_ids=*/{test::kCampaignId},
@@ -370,9 +368,7 @@ TEST_F(BraveAdsTabManagerTest, SetOrderValueExtractedForTab) {
       /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
 
   // Act
-  EXPECT_CALL(
-      tab_manager_observer_mock_,
-      OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kValue));
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabExtractedOrder(::testing::_));
   ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
       /*id_extraction_campaign_ids=*/{},
@@ -399,8 +395,7 @@ TEST_F(BraveAdsTabManagerTest,
   ads_client_notifier_.NotifyTabDidChange(
       /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com")},
       /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
-  EXPECT_CALL(tab_manager_observer_mock_,
-              OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kId))
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabExtractedOrder(::testing::_))
       .Times(2);
   ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
@@ -433,8 +428,7 @@ TEST_F(BraveAdsTabManagerTest,
   ads_client_notifier_.NotifyTabDidChange(
       /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com")},
       /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
-  EXPECT_CALL(tab_manager_observer_mock_,
-              OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kId))
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabExtractedOrder(::testing::_))
       .Times(2);
   ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
@@ -467,9 +461,7 @@ TEST_F(BraveAdsTabManagerTest,
   ads_client_notifier_.NotifyTabDidChange(
       /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com")},
       /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
-  EXPECT_CALL(
-      tab_manager_observer_mock_,
-      OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kValue))
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabExtractedOrder(::testing::_))
       .Times(2);
   ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
@@ -506,9 +498,7 @@ TEST_F(BraveAdsTabManagerTest,
   ads_client_notifier_.NotifyTabDidChange(
       /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com")},
       /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
-  EXPECT_CALL(
-      tab_manager_observer_mock_,
-      OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kValue));
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabExtractedOrder(::testing::_));
   ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
       /*id_extraction_campaign_ids=*/{},
@@ -518,8 +508,7 @@ TEST_F(BraveAdsTabManagerTest,
       /*currency=*/"EUR");
 
   // Act
-  EXPECT_CALL(tab_manager_observer_mock_,
-              OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kId));
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabExtractedOrder(::testing::_));
   ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
       /*id_extraction_campaign_ids=*/{test::kCampaignId},
@@ -545,8 +534,7 @@ TEST_F(BraveAdsTabManagerTest,
   ads_client_notifier_.NotifyTabDidChange(
       /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com")},
       /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
-  EXPECT_CALL(tab_manager_observer_mock_,
-              OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kId));
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabExtractedOrder(::testing::_));
   ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
       /*id_extraction_campaign_ids=*/{test::kCampaignId},
@@ -556,9 +544,7 @@ TEST_F(BraveAdsTabManagerTest,
 
   // Act: `kAnotherCampaignId` joins alongside `kCampaignId`, but this
   // resolution does not request an id, so its own slot must not inherit one.
-  EXPECT_CALL(
-      tab_manager_observer_mock_,
-      OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kValue));
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabExtractedOrder(::testing::_));
   ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
       /*id_extraction_campaign_ids=*/{},
@@ -616,8 +602,7 @@ TEST_F(BraveAdsTabManagerTest,
       /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com/checkout")},
       /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
 
-  EXPECT_CALL(tab_manager_observer_mock_,
-              OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kId));
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabExtractedOrder(::testing::_));
   ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com/checkout"),
       /*id_extraction_campaign_ids=*/{test::kCampaignId},
@@ -659,8 +644,7 @@ TEST_F(BraveAdsTabManagerTest,
       /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
 
   // Act
-  EXPECT_CALL(tab_manager_observer_mock_,
-              OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kId));
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabExtractedOrder(::testing::_));
   ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com/checkout"),
       /*id_extraction_campaign_ids=*/{test::kCampaignId},
@@ -683,8 +667,7 @@ TEST_F(BraveAdsTabManagerTest, GetOrderExtractionsIncludesTabWithResolvedId) {
   ads_client_notifier_.NotifyTabDidChange(
       /*tab_id=*/1, /*redirect_chain=*/{GURL("https://brave.com")},
       /*is_new_navigation=*/true, /*is_restoring=*/false, /*is_visible=*/true);
-  EXPECT_CALL(tab_manager_observer_mock_,
-              OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kId));
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabExtractedOrder(::testing::_));
   ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
       /*id_extraction_campaign_ids=*/{test::kCampaignId},
@@ -711,11 +694,7 @@ TEST_F(BraveAdsTabManagerTest, GetOrderExtractionsIncludesTabThatFoundNothing) {
 
   // A concluded attempt tags the campaign even when it resolved nothing, so
   // extraction activity still shows before any conversion completes.
-  EXPECT_CALL(tab_manager_observer_mock_,
-              OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kId));
-  EXPECT_CALL(
-      tab_manager_observer_mock_,
-      OnTabExtractedOrder(::testing::_, ExtractedOrderFieldType::kValue));
+  EXPECT_CALL(tab_manager_observer_mock_, OnTabExtractedOrder(::testing::_));
   ads_client_notifier_.NotifyOrderExtractionHasResolved(
       /*tab_id=*/1, /*extracted_for_url=*/GURL("https://brave.com"),
       /*id_extraction_campaign_ids=*/{test::kCampaignId},

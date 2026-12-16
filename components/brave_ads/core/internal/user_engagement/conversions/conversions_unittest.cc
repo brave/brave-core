@@ -1174,7 +1174,8 @@ TEST_F(BraveAdsConversionsTest,
                   ->currency_regexes.empty());
 }
 
-TEST_F(BraveAdsConversionsTest, ResolveEmptyOrderPatternsIfResourceNotLoaded) {
+TEST_F(BraveAdsConversionsTest,
+       DoesNotRequestOrderExtractionIfResourceNotLoaded) {
   // Arrange
   const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
                                   /*use_random_uuids=*/false);
@@ -1205,17 +1206,18 @@ TEST_F(BraveAdsConversionsTest, ResolveEmptyOrderPatternsIfResourceNotLoaded) {
       test_future.Take();
 
   // Assert
-  // Extraction stays inert until a valid resource loads, even though the
-  // campaign itself requests both fields.
-  EXPECT_TRUE(order_id_extraction_request.should_extract);
+  // Extraction does nothing until a valid resource loads, even though the
+  // campaign itself requests both fields, so the renderer isn't asked to
+  // scrape a DOM with no usable selectors or regexes to find anything.
+  EXPECT_FALSE(order_id_extraction_request.should_extract);
   EXPECT_TRUE(order_id_extraction_request.extraction_patterns->regexes.empty());
-  EXPECT_TRUE(order_value_extraction_request.should_extract);
+  EXPECT_FALSE(order_value_extraction_request.should_extract);
   EXPECT_TRUE(order_value_extraction_request.extraction_patterns
                   ->currency_regexes.empty());
 }
 
 TEST_F(BraveAdsConversionsTest,
-       DefersConversionUntilOrderIdExtractionResolves) {
+       DeferConversionUntilPendingOrderIdExtractionResolves) {
   // Arrange
   test::MockTokenGenerator(/*count=*/1);
 
@@ -1245,9 +1247,9 @@ TEST_F(BraveAdsConversionsTest,
       order_extraction_patterns_test_future.GetCallback());
   const auto [order_id_extraction_request, _] =
       order_extraction_patterns_test_future.Take();
-  // Extraction stays inert until a valid resource loads, so the patterns
-  // are empty even though the campaign itself requests an id.
-  ASSERT_TRUE(order_id_extraction_request.should_extract);
+  // No resource is loaded, so there is nothing usable to ask the renderer to
+  // extract, since deferral follows the campaign's own `should_extract_id`.
+  ASSERT_FALSE(order_id_extraction_request.should_extract);
 
   // Act & Assert
   VerifyOnDidNotConvertAdExpectation();
@@ -1279,88 +1281,68 @@ TEST_F(BraveAdsConversionsTest,
 }
 
 TEST_F(BraveAdsConversionsTest,
-       ConvertsDeferredConversionAsSoonAsItsOwnRequestedFieldResolves) {
+       DoesNotRequestOrderExtractionWhenTheMostRecentAdEventAlreadyConverted) {
   // Arrange
   test::MockTokenGenerator(/*count=*/1);
 
-  const AdInfo ad_1 = test::BuildAd(mojom::AdType::kNotificationAd,
-                                    /*use_random_uuids=*/true);
-  CampaignConversionInfo campaign_conversion_1 =
-      test::BuildCampaignConversion(ad_1.campaign_id, test::kMatchingUrlPattern,
-                                    /*observation_window=*/base::Days(3));
-  campaign_conversion_1.should_extract_id = true;
-  database::SaveCampaignConversions({campaign_conversion_1});
-  test::RecordAdEvents(ad_1, {mojom::ConfirmationType::kServedImpression,
-                              mojom::ConfirmationType::kViewedImpression});
+  const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
+                                  /*use_random_uuids=*/true);
 
-  const AdInfo ad_2 = test::BuildAd(mojom::AdType::kNotificationAd,
-                                    /*use_random_uuids=*/true);
-  CampaignConversionInfo campaign_conversion_2 =
-      test::BuildCampaignConversion(ad_2.campaign_id, test::kMatchingUrlPattern,
-                                    /*observation_window=*/base::Days(3));
-  campaign_conversion_2.should_extract_value = true;
-  database::SaveCampaignConversions({campaign_conversion_2});
-  test::RecordAdEvents(ad_2, {mojom::ConfirmationType::kServedImpression,
-                              mojom::ConfirmationType::kViewedImpression});
+  // Converts immediately, without extraction, so the most recent click is
+  // already attempted before the extraction-requiring check.
+  test::BuildAndSaveCampaignConversion(ad.campaign_id,
+                                       test::kMatchingUrlPattern,
+                                       /*observation_window=*/base::Days(3));
 
-  // Unlike conversion matching, order extraction matches only the final
-  // URL, so this must be a single-hop chain, not a first-hop-only one.
-  const std::vector<GURL> redirect_chain = {GURL("https://foo.com/bar")};
+  // An earlier click, never attempted.
+  test::RecordAdEvents(ad, {mojom::ConfirmationType::kServedImpression,
+                            mojom::ConfirmationType::kClicked});
+
+  // A later click, about to be attempted.
+  AdvanceClockBy(base::Hours(1));
+  test::RecordAdEvent(ad, mojom::ConfirmationType::kClicked);
+
+  base::RunLoop run_loop;
+  VerifyOnDidConvertAdExpectation(ad, ConversionActionType::kClickThrough,
+                                  run_loop.QuitClosure());
+  GetConversions().MaybeConvert(test::kTabId,
+                                test::BuildDefaultConversionRedirectChain());
+  run_loop.Run();
+
+  // A second campaign conversion for the same campaign, requiring
+  // extraction, matched only on a different page.
+  CampaignConversionInfo campaign_conversion_requiring_extraction =
+      test::BuildCampaignConversion(ad.campaign_id,
+                                    test::kAnotherMatchingUrlPattern,
+                                    /*observation_window=*/base::Days(3));
+  campaign_conversion_requiring_extraction.should_extract_id = true;
+  database::SaveCampaignConversions({campaign_conversion_requiring_extraction});
+
+  const GURL url("https://qux.com/quux/corge");
+  const std::vector<GURL> redirect_chain = {url};
   ads_client_notifier_.NotifyTabDidChange(test::kTabId, redirect_chain,
                                           /*is_new_navigation=*/true,
                                           /*is_restoring=*/false,
                                           /*is_visible=*/true);
 
+  // Act
   base::test::TestFuture<OrderIdExtractionRequestInfo,
                          OrderValueExtractionRequestInfo>
       order_extraction_patterns_test_future;
   GetConversions().MaybeGetOrderPatterns(
-      test::kTabId, redirect_chain.back(), /*detected_language=*/std::nullopt,
+      test::kTabId, url, /*detected_language=*/std::nullopt,
       order_extraction_patterns_test_future.GetCallback());
-  const auto [order_id_extraction_request, order_value_extraction_request] =
+  const auto [order_id_extraction_request, _] =
       order_extraction_patterns_test_future.Take();
-  ASSERT_TRUE(order_id_extraction_request.should_extract);
-  ASSERT_TRUE(order_value_extraction_request.should_extract);
-
-  VerifyOnDidNotConvertAdExpectation();
-  GetConversions().MaybeConvert(test::kTabId, redirect_chain);
-  ASSERT_TRUE(base::test::RunUntil([this] { return !HasPendingTasks(); }));
-
-  // Act
-
-  // Only the order ID resolves; the order value stays pending for
-  // `ad_2`'s own deferred conversion.
-  base::RunLoop run_loop;
-  EXPECT_CALL(conversions_observer_mock_,
-              OnDidConvertAd(/*conversion=*/::testing::FieldsAre(
-                  ad_1.type, ad_1.creative_instance_id, ad_1.creative_set_id,
-                  ad_1.campaign_id, ad_1.advertiser_id, ad_1.segment,
-                  ConversionActionType::kViewThrough,
-                  ExtractedOrderInfo{.id = "order-id"})))
-      .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
-  ads_client_notifier_.NotifyOrderExtractionHasResolved(
-      test::kTabId, redirect_chain.back(),
-      /*id_extraction_campaign_ids=*/{ad_1.campaign_id},
-      /*value_extraction_campaign_ids=*/{}, /*id_requested=*/true,
-      /*id=*/"order-id", /*value_requested=*/false,
-      /*value=*/std::nullopt, /*currency=*/std::nullopt);
-  run_loop.Run();
 
   // Assert
 
-  // `ad_1` only ever asked for the order ID, so it must not wait on the
-  // still-pending order value that a different campaign requested.
-  base::test::TestFuture<bool, AdEventList> get_all_test_future;
-  test::GetAll(get_all_test_future.GetCallback<bool, const AdEventList&>());
-  const auto [success, ad_events] = get_all_test_future.Take();
-  ASSERT_TRUE(success);
-  EXPECT_EQ(1,
-            std::ranges::count(ad_events, mojom::ConfirmationType::kConversion,
-                               &AdEventInfo::confirmation_type));
-
-  VerifyConversionAdEventOrderFlagsExpectation(ad_1.campaign_id,
-                                               /*has_order_id=*/true,
-                                               /*has_order_value=*/false);
+  // The campaign's most recent qualifying click already converted; the
+  // earlier, unattempted click can never be reached by last-touch
+  // attribution, so this campaign could not convert again and must not be
+  // asked to extract for.
+  EXPECT_THAT(order_id_extraction_request.campaign_ids,
+              ::testing::Not(::testing::Contains(ad.campaign_id)));
 }
 
 TEST_F(BraveAdsConversionsTest,
@@ -1560,9 +1542,9 @@ TEST_F(BraveAdsConversionsTest,
       order_extraction_patterns_test_future.GetCallback());
   const auto [order_id_extraction_request, _] =
       order_extraction_patterns_test_future.Take();
-  // Extraction stays inert until a valid resource loads, so the patterns
-  // are empty even though the campaign itself requests an id.
-  ASSERT_TRUE(order_id_extraction_request.should_extract);
+  // No resource is loaded, so there is nothing usable to ask the renderer to
+  // extract, since deferral follows the campaign's own `should_extract_id`.
+  ASSERT_FALSE(order_id_extraction_request.should_extract);
 
   VerifyOnDidNotConvertAdExpectation();
 
@@ -1647,9 +1629,9 @@ TEST_F(BraveAdsConversionsTest,
       order_extraction_patterns_test_future.GetCallback());
   const auto [order_id_extraction_request, _] =
       order_extraction_patterns_test_future.Take();
-  // Extraction stays inert until a valid resource loads, so the patterns
-  // are empty even though the campaign itself requests an id.
-  ASSERT_TRUE(order_id_extraction_request.should_extract);
+  // No resource is loaded, so there is nothing usable to ask the renderer to
+  // extract, since deferral follows the campaign's own `should_extract_id`.
+  ASSERT_FALSE(order_id_extraction_request.should_extract);
 
   VerifyOnDidNotConvertAdExpectation();
 
@@ -1700,9 +1682,9 @@ TEST_F(
       order_extraction_patterns_test_future.GetCallback());
   const auto [order_id_extraction_request, _] =
       order_extraction_patterns_test_future.Take();
-  // Extraction stays inert until a valid resource loads, so the patterns
-  // are empty even though the campaign itself requests an id.
-  ASSERT_TRUE(order_id_extraction_request.should_extract);
+  // No resource is loaded, so there is nothing usable to ask the renderer to
+  // extract, since deferral follows the campaign's own `should_extract_id`.
+  ASSERT_FALSE(order_id_extraction_request.should_extract);
 
   VerifyOnDidNotConvertAdExpectation();
 
@@ -2009,6 +1991,56 @@ TEST_F(
 
 TEST_F(
     BraveAdsConversionsTest,
+    ConvertsImmediatelyWithNoOrderWhenAPreCloseCheckRequiringExtractionResolvesAfterTabCloseAndReopen) {
+  // Arrange
+
+  // This campaign requires extraction, so whether the pre-close check is
+  // recognized as stale is directly observable, unlike the dedup-only case.
+
+  test::MockTokenGenerator(/*count=*/1);
+
+  const AdInfo ad = test::BuildAd(mojom::AdType::kNotificationAd,
+                                  /*use_random_uuids=*/true);
+  CampaignConversionInfo campaign_conversion =
+      test::BuildCampaignConversion(ad.campaign_id, test::kMatchingUrlPattern,
+                                    /*observation_window=*/base::Days(3));
+  campaign_conversion.should_extract_id = true;
+  database::SaveCampaignConversions({campaign_conversion});
+  test::RecordAdEvents(ad, {mojom::ConfirmationType::kServedImpression,
+                            mojom::ConfirmationType::kViewedImpression});
+
+  const std::vector<GURL> redirect_chain = {GURL("https://foo.com/bar")};
+
+  // Act
+
+  // A tab discard reports the same tab ID as closed and immediately
+  // reopened; see `AdsTabHelper::OnDiscardContents`. The pre-close check's
+  // own fetch is still in flight when that happens, so it only resolves
+  // once the reopened tab already has its own, newer sequence number.
+  GetConversions().MaybeConvert(test::kTabId, redirect_chain);
+  ads_client_notifier_.NotifyDidCloseTab(test::kTabId);
+  ads_client_notifier_.NotifyTabDidChange(test::kTabId, redirect_chain,
+                                          /*is_new_navigation=*/true,
+                                          /*is_restoring=*/false,
+                                          /*is_visible=*/true);
+
+  // Assert
+
+  // A reused sequence number would instead let the pre-close check pass as
+  // current, holding it back pending extraction forever rather than
+  // resolving it here.
+  base::RunLoop run_loop;
+  EXPECT_CALL(conversions_observer_mock_,
+              OnDidConvertAd(/*conversion=*/::testing::FieldsAre(
+                  ad.type, ad.creative_instance_id, ad.creative_set_id,
+                  ad.campaign_id, ad.advertiser_id, ad.segment,
+                  ConversionActionType::kViewThrough, ExtractedOrderInfo())))
+      .WillOnce(base::test::RunOnceClosure(run_loop.QuitClosure()));
+  run_loop.Run();
+}
+
+TEST_F(
+    BraveAdsConversionsTest,
     ConvertsImmediatelyWhenExtractionAlreadyResolvedBeforeTheConversionCheckDecidesToHoldBack) {
   // Arrange
 
@@ -2165,9 +2197,9 @@ TEST_F(BraveAdsConversionsTest,
       order_extraction_patterns_test_future.GetCallback());
   const auto [order_id_extraction_request, _] =
       order_extraction_patterns_test_future.Take();
-  // Extraction does nothing until a valid resource loads, which this test's own
-  // subject does not depend on.
-  ASSERT_TRUE(order_id_extraction_request.should_extract);
+  // No resource is loaded, so there is nothing usable to ask the renderer to
+  // extract, which this test's own subject does not depend on.
+  ASSERT_FALSE(order_id_extraction_request.should_extract);
 
   // Assert
 

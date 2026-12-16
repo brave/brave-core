@@ -15,11 +15,13 @@ you page when a campaign's own conversion settings ask for it.
 
 `CampaignConversionInfo`, `AdEventInfo`, the confirmation queue, and the
 last successfully validated conversion patterns are persisted and survive a
-browser restart. The pending order extraction cache and the `TabInfo`
-per-campaign order ID/value cache below are in-memory only and do not
-survive a browser restart or tab close, but that is not data loss, since
-revisiting a matching page before converting re-extracts it, including when
-a restored tab reopens the same page on browser launch.
+browser restart. The `TabInfo` per-campaign order ID/value cache is
+in-memory only and does not survive a browser restart or tab close, but that
+is not data loss, since revisiting a matching page before converting
+re-extracts it, including when a restored tab reopens the same page on
+browser launch. The pending order extraction cache is also in-memory only,
+and a conversion still held back at shutdown is dropped rather than
+converted.
 
 The conversion check (`Conversions::MaybeConvert`) and order extraction
 (`Conversions::MaybeGetOrderPatterns`) each fetch campaign conversions and
@@ -29,15 +31,14 @@ the two, since each fetch carries its own closure state rather than being
 keyed by URL.
 
 The conversion check partitions matching campaign conversions by campaign,
-not by page (`Conversions::CheckForConversions` sorts them into per-campaign
-buckets). A campaign not requiring order extraction converts immediately. A
-campaign that does is deferred, keyed by tab, until its order extraction
-resolves (`Conversions::ShouldDeferConversionForOrderExtraction` marks it
-pending, `Conversions::OnTabExtractedOrder` resumes it). If the tab
-navigates away or closes first, the deferred conversions still convert, but
-with whatever order details resolved by then, since extraction for the page
-they were waiting on can never resolve afterward
-(`Conversions::FlushDeferredConversionsForTab`).
+not by page (`Conversions::GetCampaignConversionsAndAdEventsForConversionCheckCallback`).
+A campaign not requiring order extraction converts immediately. A campaign
+that does becomes a `PendingConversionInfo`, keyed by tab, held back until
+its order extraction resolves (`Conversions::OnTabExtractedOrder` resuming
+`Conversions::FinishOrderExtraction`). If the tab navigates away or closes
+first, the held-back campaigns still convert, but with whatever order
+details resolved by then, since extraction for the page they were waiting
+on can never resolve afterward.
 
 A restored tab never reaches the conversion check, since `TabManager` does
 not notify a restored tab's navigation, but its own order extraction
@@ -50,7 +51,7 @@ page, even when the thank you page's own extraction finds nothing
 (`TabManager::OnNotifyOrderExtractionHasResolved` never clears a previously
 resolved field just because a later page lacks it). A campaign's entry is
 deliberately left in place once that campaign's conversion succeeds
-(`Conversions::ConvertCallback`), rather than cleared, since a later
+(`Conversions::RecordAdEventCallback`), rather than cleared, since a later
 conversion attempt for a different campaign on the same tab still needs to
 read it. No conversion, or a failed one, leaves it untouched for the next
 attempt to use the same way. An order extracted for a campaign that never
