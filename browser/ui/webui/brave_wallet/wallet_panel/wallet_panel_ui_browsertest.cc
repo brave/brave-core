@@ -294,6 +294,30 @@ class FakePolkadotBridge : public brave_wallet::mojom::PolkadotBridge {
   mojo::Receiver<brave_wallet::mojom::PolkadotBridge> receiver_{this};
 };
 
+// Remembers what the panel told the WebUI about other windows covering it.
+class FakeOcclusionObserver : public brave_wallet::mojom::PanelHandlerObserver {
+ public:
+  mojo::PendingRemote<brave_wallet::mojom::PanelHandlerObserver>
+  BindNewPipeAndPassRemote() {
+    return receiver_.BindNewPipeAndPassRemote();
+  }
+
+  const std::vector<bool>& occluded_changes() const {
+    return occluded_changes_;
+  }
+
+  // brave_wallet::mojom::PanelHandlerObserver:
+  void OnActivePanelOriginChanged(
+      brave_wallet::mojom::OriginInfoPtr origin_info) override {}
+  void OnOccludedChanged(bool occluded) override {
+    occluded_changes_.push_back(occluded);
+  }
+
+ private:
+  std::vector<bool> occluded_changes_;
+  mojo::Receiver<brave_wallet::mojom::PanelHandlerObserver> receiver_{this};
+};
+
 }  // namespace
 
 namespace brave_wallet {
@@ -479,6 +503,54 @@ class WalletPanelUIBrowserTest : public InProcessBrowserTest {
 IN_PROC_BROWSER_TEST_F(WalletPanelUIBrowserTest, InitialUIRendered) {
   const std::string wallet_panel_js = "!!document.querySelector('#mountPoint')";
   ASSERT_TRUE(EvalJs(wallet(), wallet_panel_js).ExtractBool());
+}
+
+// What the WebUI is told first when it starts listening, through a handler over
+// the real panel: how things stand then, whichever way they are.
+IN_PROC_BROWSER_TEST_F(WalletPanelUIBrowserTest,
+                       AddObserver_StartsWithWhetherThePanelIsCovered) {
+  mojo::Remote<mojom::PanelHandler> panel_handler;
+  WalletPanelHandler handler(panel_handler.BindNewPipeAndPassReceiver(),
+                             GetWebUIController(), dapp());
+  auto first_told_when_added = [&] {
+    FakeOcclusionObserver observer;
+    handler.AddObserver(observer.BindNewPipeAndPassRemote());
+    EXPECT_TRUE(base::test::RunUntil(
+        [&] { return !observer.occluded_changes().empty(); }));
+    return observer.occluded_changes().front();
+  };
+
+  EXPECT_FALSE(GetWebUIController()->is_occluded());
+  EXPECT_FALSE(first_told_when_added());
+
+  GetWebUIController()->SetOccluded(true);
+  EXPECT_TRUE(GetWebUIController()->is_occluded());
+  EXPECT_TRUE(first_told_when_added());
+
+  GetWebUIController()->SetOccluded(false);
+  EXPECT_FALSE(GetWebUIController()->is_occluded());
+  EXPECT_FALSE(first_told_when_added());
+}
+
+// The whole way: the browser says the panel is covered, and the page puts its
+// screen out of reach. Nothing in the page names it, so it is found by what
+// makes it unreachable.
+IN_PROC_BROWSER_TEST_F(WalletPanelUIBrowserTest,
+                       CoveredPanelPutsItsScreenOutOfReach) {
+  auto count_unreachable = [&] {
+    return EvalJs(wallet(), "document.querySelectorAll('[inert]').length")
+        .ExtractInt();
+  };
+  ASSERT_TRUE(base::test::RunUntil([&] {
+    return EvalJs(wallet(), "!!document.querySelector('#mountPoint')")
+        .ExtractBool();
+  }));
+  const int unreachable_before = count_unreachable();
+
+  GetWebUIController()->SetOccluded(true);
+
+  EXPECT_TRUE(base::test::RunUntil(
+      [&] { return count_unreachable() > unreachable_before; }));
 }
 
 IN_PROC_BROWSER_TEST_F(WalletPanelUIBrowserTest, HideNetworkInSettings) {
