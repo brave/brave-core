@@ -536,7 +536,6 @@ void AIChatUIPageHandler::OpenURL(const GURL& url) {
 }
 
 void AIChatUIPageHandler::OpenURLInNewTabAndMoveChat(const GURL& url) {
-  // Detaching Leo before opening the link would close a single-tab window.
   auto chat = owner_web_contents_->GetWeakPtr();
   if (OpenURLInNewTab(url) && chat) {
     ai_chat::MaybeMoveFullPageChatToSidePanel(chat.get());

@@ -157,7 +157,10 @@ class AIChatUIPageHandler : public mojom::AIChatUIHandler,
 
   void HandleWebContentsDestroyed();
 
+  // Opens `url` before moving the chat so a single-tab window isn't closed.
   void OpenURLInNewTabAndMoveChat(const GURL& url);
+
+  // Returns null if `url` could not be opened immediately.
   content::WebContents* OpenURLInNewTab(const GURL& url);
 
   // AssociatedContentDelegate::Observer
