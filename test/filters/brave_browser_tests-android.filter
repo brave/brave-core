@@ -1,0 +1,14 @@
+##
+## Tests to disable on Android
+##
+## When adding a new filter to this list, please include a short description of
+## why the filter is required and create an associated tracking issue.
+##
+
+# #pdf-text-api-35
+# These tests need Android 15 (API 35), or Android 12+ with S extension 13, for
+# PdfRenderer's text APIs. The API 33 CI emulator has neither, so they skip, and
+# skips are reported as failures on Android.
+# TODO(https://github.com/brave/brave-browser/issues/62918): Re-enable once
+# Android CI runs on an API 35+ emulator (planned for January).
+-PdfTextExtractorBrowserTest.*
