@@ -48,7 +48,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.brave.playlist.util.ConstantUtils;
 import com.brave.playlist.util.PlaylistPreferenceUtils;
 import com.brave.playlist.util.PlaylistUtils;
-import com.google.android.gms.tasks.Task;
+import com.google.android.gms.tasks.OnSuccessListener;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.play.core.appupdate.AppUpdateInfo;
 import com.google.android.play.core.appupdate.AppUpdateManager;
@@ -77,6 +77,7 @@ import org.chromium.base.ThreadUtils;
 import org.chromium.base.supplier.MonotonicObservableSupplier;
 import org.chromium.base.supplier.SettableMonotonicObservableSupplier;
 import org.chromium.base.task.PostTask;
+import org.chromium.base.task.SequencedTaskRunner;
 import org.chromium.base.task.TaskTraits;
 import org.chromium.base.ui.KeyboardUtils;
 import org.chromium.brave.browser.customize_menu.CustomizeBraveMenu;
@@ -364,6 +365,11 @@ public abstract class BraveActivity extends ChromeActivity
     private NotificationPermissionController mNotificationPermissionController;
     private MiscAndroidMetricsConnectionErrorHandler mMiscAndroidMetricsConnectionErrorHandler;
     private AppUpdateManager mAppUpdateManager;
+    // Sequenced so that concurrent queries share one manager.
+    private final SequencedTaskRunner mAppUpdateTaskRunner =
+            PostTask.createSequencedTaskRunner(TaskTraits.USER_VISIBLE_MAY_BLOCK);
+    // Only accessed on mAppUpdateTaskRunner.
+    private @Nullable AppUpdateManager mBackgroundAppUpdateManager;
     private boolean mWalletBadgeVisible;
 
     // Owns YouTube Picture-in-Picture session state and lifecycle.
@@ -452,17 +458,12 @@ public abstract class BraveActivity extends ChromeActivity
         executeInitSafeBrowsing(0);
 
         if (!isUpstreamInAppUpdateFlowEnabled()) {
-            if (mAppUpdateManager == null) {
-                mAppUpdateManager = AppUpdateManagerFactory.create(BraveActivity.this);
-            }
-            mAppUpdateManager
-                    .getAppUpdateInfo()
-                    .addOnSuccessListener(
-                            appUpdateInfo -> {
-                                if (appUpdateInfo.installStatus() == InstallStatus.DOWNLOADED) {
-                                    completeUpdateSnackbar();
-                                }
-                            });
+            queryAppUpdateInfo(
+                    appUpdateInfo -> {
+                        if (appUpdateInfo.installStatus() == InstallStatus.DOWNLOADED) {
+                            completeUpdateSnackbar();
+                        }
+                    });
         }
         // Executes Leo voice prompt if it was triggered from quick search app widget
         maybeExecuteLeoVoicePrompt();
@@ -1781,14 +1782,31 @@ public abstract class BraveActivity extends ChromeActivity
                 }
             };
 
+    // Play Core's manager creation and first request block on binder calls, so both run off the
+    // UI thread. The result is delivered on the UI thread.
+    private void queryAppUpdateInfo(OnSuccessListener<AppUpdateInfo> onSuccess) {
+        Context appContext = ContextUtils.getApplicationContext();
+        mAppUpdateTaskRunner.postDelayedTask(
+                () -> {
+                    if (mBackgroundAppUpdateManager == null) {
+                        mBackgroundAppUpdateManager = AppUpdateManagerFactory.create(appContext);
+                    }
+                    AppUpdateManager manager = mBackgroundAppUpdateManager;
+                    manager.getAppUpdateInfo()
+                            .addOnSuccessListener(
+                                    appUpdateInfo -> {
+                                        if (isActivityFinishingOrDestroyed()) return;
+                                        mAppUpdateManager = manager;
+                                        onSuccess.onSuccess(appUpdateInfo);
+                                    });
+                },
+                0);
+    }
+
     private void checkAppUpdate() {
-        mAppUpdateManager = AppUpdateManagerFactory.create(BraveActivity.this);
-        mAppUpdateManager.registerListener(mInstallStateUpdatedListener);
-
-        Task<AppUpdateInfo> appUpdateInfoTask = mAppUpdateManager.getAppUpdateInfo();
-
-        appUpdateInfoTask.addOnSuccessListener(
+        queryAppUpdateInfo(
                 appUpdateInfo -> {
+                    mAppUpdateManager.registerListener(mInstallStateUpdatedListener);
                     if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
                         if (appUpdateInfo.updatePriority() >= 4 /* high priority */
                                 && appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)) {
@@ -1802,31 +1820,27 @@ public abstract class BraveActivity extends ChromeActivity
 
     // Flexible updates are handled by upstream's InAppUpdateController.
     private void checkAppUpdateForUpstreamFlow() {
-        mAppUpdateManager = AppUpdateManagerFactory.create(BraveActivity.this);
-        mAppUpdateManager
-                .getAppUpdateInfo()
-                .addOnSuccessListener(
-                        appUpdateInfo -> {
-                            int availability = appUpdateInfo.updateAvailability();
-                            if (availability == UpdateAvailability.UPDATE_NOT_AVAILABLE) {
-                                BraveUpdateStatusHelper.clearLatestVersion();
-                                return;
-                            }
-                            if (availability != UpdateAvailability.UPDATE_AVAILABLE) return;
+        queryAppUpdateInfo(
+                appUpdateInfo -> {
+                    int availability = appUpdateInfo.updateAvailability();
+                    if (availability == UpdateAvailability.UPDATE_NOT_AVAILABLE) {
+                        BraveUpdateStatusHelper.clearLatestVersion();
+                        return;
+                    }
+                    if (availability != UpdateAvailability.UPDATE_AVAILABLE) return;
 
-                            BraveUpdateStatusHelper.setLatestVersionCode(
-                                    appUpdateInfo.availableVersionCode());
-                            if (appUpdateInfo.updatePriority() >= 4 /* high priority */
-                                    && appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)
-                                    && System.currentTimeMillis()
-                                            > ChromeSharedPreferences.getInstance()
-                                                    .readLong(
-                                                            BravePreferenceKeys
-                                                                    .BRAVE_IN_APP_UPDATE_TIMING,
-                                                            0)) {
-                                startAppUpdateFlow(appUpdateInfo, AppUpdateType.IMMEDIATE);
-                            }
-                        });
+                    BraveUpdateStatusHelper.setLatestVersionCode(
+                            appUpdateInfo.availableVersionCode());
+                    if (appUpdateInfo.updatePriority() >= 4 /* high priority */
+                            && appUpdateInfo.isUpdateTypeAllowed(AppUpdateType.IMMEDIATE)
+                            && System.currentTimeMillis()
+                                    > ChromeSharedPreferences.getInstance()
+                                            .readLong(
+                                                    BravePreferenceKeys.BRAVE_IN_APP_UPDATE_TIMING,
+                                                    0)) {
+                        startAppUpdateFlow(appUpdateInfo, AppUpdateType.IMMEDIATE);
+                    }
+                });
     }
 
     private void startAppUpdateFlow(AppUpdateInfo appUpdateInfo, int appUpdateType) {
