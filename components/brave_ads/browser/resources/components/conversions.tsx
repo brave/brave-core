@@ -7,7 +7,12 @@ import * as React from 'react'
 import Icon from '@brave/nala/react/icon'
 
 import { useAppState, useAppActions } from '../lib/app_context'
-import { AdEvent, ConversionUrlPattern, OrderExtraction } from '../lib/app_store'
+import {
+  AdEvent,
+  ConversionUrlPattern,
+  MatchingCampaignConversion,
+  OrderExtraction,
+} from '../lib/app_store'
 import { CopyableSpan, renderCopyableText } from '../lib/copyable_text'
 import {
   formatRelativeDuration,
@@ -72,6 +77,15 @@ function widthClassName(header: ColumnKey) {
   ].join(' ').trim()
 }
 
+// Truncation is for the values, which have a copy tooltip to recover the full
+// text; a header has no tooltip and reads as "Campaign..." instead.
+function headerWidthClassName(header: ColumnKey) {
+  return [
+    NOWRAP_COLUMNS.has(header) ? 'nowrap-cell' : '',
+    COLUMN_WIDTH_CLASSES[header] ?? '',
+  ].join(' ').trim()
+}
+
 function formatObservationWindow(days: number) {
   return `${days} day${days === 1 ? '' : 's'}`
 }
@@ -85,7 +99,7 @@ function ConversionUrlPatternTable({ data }: { data: ConversionUrlPattern[] }) {
         <thead>
           <tr>
             {CONVERSION_URL_PATTERN_COLUMNS.map((header) => (
-              <th key={header} className={widthClassName(header)}>
+              <th key={header} className={headerWidthClassName(header)}>
                 {header}
               </th>
             ))}
@@ -134,102 +148,148 @@ function ConversionUrlPatternTable({ data }: { data: ConversionUrlPattern[] }) {
   )
 }
 
-const ORDER_EXTRACTION_COLUMNS: Array<keyof OrderExtraction> = [
+const ORDER_EXTRACTION_COLUMNS = [
   'Tab ID',
   'URL',
+  'Campaign ID',
   'Order ID',
   'Order Value',
   'Order Currency',
-  'Matching Campaigns',
-]
+] as const
+
+type OrderExtractionColumn = (typeof ORDER_EXTRACTION_COLUMNS)[number]
 
 // "URL" is a navigable link rather than click-to-copy, so it is truncated
-// but excluded from `ORDER_EXTRACTION_COPYABLE_COLUMNS` below.
+// without being copyable, whereas "Campaign ID" keeps its copy tooltip.
 const ORDER_EXTRACTION_TRUNCATED_COLUMNS =
-  new Set<keyof OrderExtraction>(['URL', 'Order ID'])
+  new Set<OrderExtractionColumn>(['URL', 'Campaign ID'])
 
-const ORDER_EXTRACTION_COPYABLE_COLUMNS =
-  new Set<keyof OrderExtraction>(
-    ['Tab ID', 'Order ID', 'Order Value', 'Order Currency'],
-  )
-
-// Tab ID/Order ID/Order Value/Order Currency are all short and fixed-width,
-// so URL (truncated with an ellipsis regardless) gets the freed-up room.
+// Explicit widths for every column so `table-layout: fixed` doesn't squeeze
+// unclassed columns into whatever sliver is left over; sums to 100%.
 const ORDER_EXTRACTION_WIDTH_CLASSES:
-  Partial<Record<keyof OrderExtraction, string>> = {
-    'Tab ID': 'narrow-value-column',
-    'URL': 'extra-wide-column',
-    'Order ID': 'narrow-value-column',
+  Record<OrderExtractionColumn, string> = {
+    'Tab ID': 'status-column',
+    'URL': 'rule-column',
+    'Campaign ID': 'narrow-value-column',
+    'Order ID': 'value-column',
     'Order Value': 'narrow-value-column',
-    'Order Currency': 'narrow-value-column',
-    'Matching Campaigns': 'value-column',
+    'Order Currency': 'status-column',
   }
 
-function orderExtractionClassName(header: keyof OrderExtraction) {
+function orderExtractionClassName(header: OrderExtractionColumn) {
   return [
     ORDER_EXTRACTION_TRUNCATED_COLUMNS.has(header) ? 'truncate-cell' : '',
-    ORDER_EXTRACTION_WIDTH_CLASSES[header] ?? '',
+    ORDER_EXTRACTION_WIDTH_CLASSES[header],
   ].join(' ').trim()
 }
 
-// `undefined` means the matching campaign never asked to extract this
-// field; an empty string means it asked but nothing was found yet.
-function renderOrderExtractionValue(
-  header: Exclude<keyof OrderExtraction, 'Matching Campaigns'>,
-  row: OrderExtraction,
+// Truncation is for the values, which have a copy tooltip to recover the full
+// text; a header has no tooltip and reads as "Order Curr..." instead.
+function orderExtractionHeaderClassName(header: OrderExtractionColumn) {
+  return ORDER_EXTRACTION_WIDTH_CLASSES[header]
+}
+
+// `value` is undefined until extraction resolves for the field, and empty
+// once it resolved without finding anything.
+interface ExtractedOrderField {
+  requested: boolean
+  value?: string
+}
+
+// One row per campaign, so each extracted field gets its own column.
+interface OrderExtractionRow {
+  'Tab ID': number
+  'URL': string
+  'Campaign ID': string
+  'Order ID': ExtractedOrderField
+  'Order Value': ExtractedOrderField
+  'Order Currency': ExtractedOrderField
+}
+
+function buildOrderExtractionRow(
+  orderExtraction: OrderExtraction,
+  matchingCampaign: MatchingCampaignConversion,
+): OrderExtractionRow {
+  return {
+    'Tab ID': orderExtraction['Tab ID'],
+    'URL': orderExtraction['URL'],
+    'Campaign ID': matchingCampaign['Campaign ID'],
+    'Order ID': {
+      requested: matchingCampaign['Order ID'],
+      value: matchingCampaign['Extracted Order ID'],
+    },
+    'Order Value': {
+      requested: matchingCampaign['Order Value'],
+      value: matchingCampaign['Extracted Order Value'],
+    },
+    'Order Currency': {
+      requested: matchingCampaign['Order Value'],
+      value: matchingCampaign['Extracted Order Currency'],
+    },
+  }
+}
+
+function buildOrderExtractionRows(data: OrderExtraction[]) {
+  return uniqueTableRows(data).flatMap((orderExtraction) =>
+    orderExtraction['Matching Campaigns'].map((matchingCampaign) =>
+      buildOrderExtractionRow(orderExtraction, matchingCampaign),
+    ),
+  )
+}
+
+function renderExtractedOrderField(
+  { requested, value }: ExtractedOrderField,
   copy: (text: string) => void,
 ) {
-  if (!ORDER_EXTRACTION_COPYABLE_COLUMNS.has(header)) {
-    return row[header]
+  if (!requested) {
+    return <span className='diagnostic-muted'>N/A</span>
   }
-  if (row[header] === undefined) {
-    return <span className='diagnostic-muted'>&mdash;</span>
+  if (value === undefined) {
+    return <span className='diagnostic-muted'>Unresolved</span>
   }
-  if (row[header] === '') {
+  if (value === '') {
     return <Icon className='icon-error' name='close-circle-filled' />
   }
-  return (
-    <CopyableSpan
-      value={String(row[header])}
-      className='copyable-text'
-      onCopy={copy}
-    />
-  )
+  return <CopyableSpan value={value} className='copyable-text' onCopy={copy} />
 }
 
-// Shows which of ID/Value each matching campaign asked for, so a reviewer
-// can see why a field was or was not requested without cross-referencing.
-function renderMatchingCampaigns(
-  row: OrderExtraction,
+function renderOrderExtractionCell(
+  header: OrderExtractionColumn,
+  row: OrderExtractionRow,
+  index: number,
   copy: (text: string) => void,
 ) {
-  const matchingCampaigns = row['Matching Campaigns']
-  if (matchingCampaigns.length === 0) {
-    return <span className='diagnostic-muted'>&mdash;</span>
+  switch (header) {
+    case 'Tab ID':
+      return (
+        <CopyableSpan
+          value={String(row[header])}
+          className='copyable-text'
+          onCopy={copy}
+        />
+      )
+    case 'URL':
+      return (
+        <a
+          href={row[header]}
+          target='_blank'
+          rel='noopener noreferrer'
+          className='text-link'
+          title={row[header]}
+        >
+          {row[header]}
+        </a>
+      )
+    case 'Campaign ID':
+      return renderCopyableText(row[header], `campaign-${index}`, copy)
+    case 'Order ID':
+    case 'Order Value':
+    case 'Order Currency':
+      return renderExtractedOrderField(row[header], copy)
   }
-  return (
-    <>
-      {matchingCampaigns.map((matchingCampaign, index) => (
-        <div key={matchingCampaign['Campaign ID']}>
-          {renderCopyableText(
-            matchingCampaign['Campaign ID'],
-            `matching-campaign-${index}`,
-            copy,
-          )}
-          {' '}
-          <span className='diagnostic-muted'>
-            ({[
-              matchingCampaign['Order ID'] ? 'ID' : '',
-              matchingCampaign['Order Value'] ? 'Value' : '',
-            ].filter(Boolean).join(', ')})
-          </span>
-        </div>
-      ))}
-    </>
-  )
 }
 
-function OrderExtractionTable({ data }: { data: OrderExtraction[] }) {
+function OrderExtractionTable({ rows }: { rows: OrderExtractionRow[] }) {
   const copy = useCopyToClipboard()
 
   return (
@@ -238,40 +298,29 @@ function OrderExtractionTable({ data }: { data: OrderExtraction[] }) {
         <thead>
           <tr>
             {ORDER_EXTRACTION_COLUMNS.map((header) => (
-              <th key={header} className={orderExtractionClassName(header)}>
+              <th
+                key={header}
+                className={orderExtractionHeaderClassName(header)}
+              >
                 {header}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {uniqueTableRows(data).map((row, index) => (
+          {rows.map((row, index) => (
             <tr key={index}>
               {ORDER_EXTRACTION_COLUMNS.map((header) => (
                 <td key={header} className={orderExtractionClassName(header)}>
-                  {header === 'URL'
-                    ? (
-                      <a
-                        href={row[header]}
-                        target='_blank'
-                        rel='noopener noreferrer'
-                        className='text-link'
-                        title={row[header]}
-                      >
-                        {row[header]}
-                      </a>
-                    )
-                    : header === 'Matching Campaigns'
-                      ? renderMatchingCampaigns(row, copy)
-                      : renderOrderExtractionValue(header, row, copy)}
+                  {renderOrderExtractionCell(header, row, index, copy)}
                 </td>
               ))}
             </tr>
           ))}
         </tbody>
       </table>
-      {data.length === 0 && (
-        <p>No orders have been extracted for any open tab.</p>
+      {rows.length === 0 && (
+        <p>No orders have been extracted for the current page of any tab.</p>
       )}
     </>
   )
@@ -345,6 +394,13 @@ export function Conversions() {
     (state) => state.adsInternalsVerboseModeEnabled,
   )
 
+  // Counted as rows rather than tabs, a tab contributing one row per matching
+  // campaign and none at all once no campaign matches its current page.
+  const orderExtractionRows = React.useMemo(
+    () => buildOrderExtractionRows(orderExtractions),
+    [orderExtractions],
+  )
+
   React.useEffect(() => {
     actions.loadAdsInternals()
   }, [])
@@ -385,25 +441,21 @@ export function Conversions() {
                   <span className='title'>
                     Extracted orders{' '}
                     <span className='diagnostic-muted'>
-                      ({orderExtractions.length})
+                      ({orderExtractionRows.length})
                     </span>
                   </span>
                 </h4>
                 <p>
-                  Order IDs, values, and currencies extracted from the current
-                  page of each tab that has any extracted order data.{' '}
-                  <span className='inline-icon-value'>
-                    <span className='diagnostic-muted'>&mdash;</span>
-                  </span>{' '}
-                  indicates an order ID, value, or currency not requested by
-                  the campaign, while{' '}
+                  Order IDs, values, and currencies extracted from each tab's
+                  current page, one row per campaign. Unresolved means
+                  extraction has not finished for that field,{' '}
                   <span className='inline-icon-value'>
                     <Icon className='icon-error' name='close-circle-filled' />
                   </span>{' '}
-                  indicates a requested order ID, value, or currency that has
-                  not been extracted.
+                  that it finished without finding it, and N/A that the
+                  campaign never asked for it.
                 </p>
-                <OrderExtractionTable data={orderExtractions} />
+                <OrderExtractionTable rows={orderExtractionRows} />
               </section>
             </div>
 
