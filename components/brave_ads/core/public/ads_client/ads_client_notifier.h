@@ -65,13 +65,16 @@ class AdsClientNotifier final {
   void NotifyTabDidLoad(int32_t tab_id, int http_status_code);
   void NotifyTabDidFailToLoad(int32_t tab_id);
   void NotifyDidCloseTab(int32_t tab_id);
-  void NotifyOrderIdResolved(int32_t tab_id,
-                             const GURL& extracted_for_url,
-                             std::optional<std::string> id);
-  void NotifyOrderValueResolved(int32_t tab_id,
-                                const GURL& extracted_for_url,
-                                std::optional<std::string> value,
-                                std::optional<std::string> currency);
+  void NotifyOrderExtractionHasResolved(
+      int32_t tab_id,
+      const GURL& extracted_for_url,
+      std::vector<std::string> id_extraction_campaign_ids,
+      std::vector<std::string> value_extraction_campaign_ids,
+      bool id_requested,
+      std::optional<std::string> id,
+      bool value_requested,
+      std::optional<std::string> value,
+      std::optional<std::string> currency);
   void NotifyOrderExtractionWillNotResolve(int32_t tab_id);
   void NotifyUserGestureEventTriggered(ui::PageTransition page_transition);
   void NotifyUserDidBecomeIdle();

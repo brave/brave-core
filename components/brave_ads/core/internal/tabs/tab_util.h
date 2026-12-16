@@ -14,9 +14,11 @@ namespace brave_ads {
 
 struct TabInfo;
 
-bool IsSameDomain(const TabInfo& tab, const GURL& extracted_for_url);
+bool IsSameDomainOrHost(const TabInfo& tab, const GURL& extracted_for_url);
 
-bool HasExtractedOrder(const TabInfo& tab);
+// Whether the tab retains order extraction results, including unsuccessful
+// extraction attempts.
+bool HasOrderExtractionActivity(const TabInfo& tab);
 
 bool ShouldClearExtractedOrder(bool does_exist,
                                const TabInfo& tab,
