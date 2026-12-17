@@ -153,11 +153,14 @@ public class BraveNewsPreferencesV2 extends BravePreferenceFragment
         mSwitchShowNews.setOnCheckedChangeListener((compoundButton, b) -> { onShowNewsToggle(b); });
 
         mTvSearch.setOnClickListener(
-                view -> { openBraveNewsPreferencesDetails(BraveNewsPreferencesType.Search); });
+                view -> {
+                    openBraveNewsPreferencesDetails(BraveNewsPreferencesType.Search);
+                });
 
-        mLayoutPopularSources.setOnClickListener(view -> {
-            openBraveNewsPreferencesDetails(BraveNewsPreferencesType.PopularSources);
-        });
+        mLayoutPopularSources.setOnClickListener(
+                view -> {
+                    openBraveNewsPreferencesDetails(BraveNewsPreferencesType.PopularSources);
+                });
 
         mLayoutChannels.setOnClickListener(
                 view -> {
