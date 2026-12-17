@@ -1,8 +1,8 @@
 diff --git a/android_webview/browser/BUILD.gn b/android_webview/browser/BUILD.gn
-index 0c593c1eedbe8ddd3468be352e6fa267b6900a4e..0b0be1cfa5e1bf0c76f6d6a5a846d60f031102de 100644
+index 33d2ac7875d7bcc963ab466070521e9f7370a7a9..2372b677c77031a35328c2b716d3d4192a79f4c2 100644
 --- a/android_webview/browser/BUILD.gn
 +++ b/android_webview/browser/BUILD.gn
-@@ -298,6 +298,7 @@ source_set("browser") {
+@@ -304,6 +304,7 @@ source_set("browser") {
      "//android_webview/common:mojom",
      "//android_webview/proto:aw_variations_seed_proto",
      "//base",

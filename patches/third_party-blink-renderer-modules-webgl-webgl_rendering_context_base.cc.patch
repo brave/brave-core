@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
-index 05d9b9a7473814dd3a03474c79b87e83d40444c3..b17fc685d452af6bcf1ed49b740551864308ebc8 100644
+index b3f911544ccd769bff6a4daa5a7b9edc3ec5d847..a22d37ac03fa03d4e4017f0736c9d58bfbf02dfb 100644
 --- a/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
 +++ b/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.cc
-@@ -3821,6 +3821,7 @@ WebGLActiveInfo* WebGLRenderingContextBase::getActiveAttrib(
+@@ -3837,6 +3837,7 @@ WebGLActiveInfo* WebGLRenderingContextBase::getActiveAttrib(
      GLuint index) {
    if (!ValidateWebGLProgramOrShader("getActiveAttrib", program))
      return nullptr;
@@ -10,7 +10,7 @@ index 05d9b9a7473814dd3a03474c79b87e83d40444c3..b17fc685d452af6bcf1ed49b74055186
    GLuint program_id = ObjectNonZero(program);
    GLint max_name_length = -1;
    ContextGL()->GetProgramiv(program_id, GL_ACTIVE_ATTRIBUTE_MAX_LENGTH,
-@@ -3852,6 +3853,7 @@ WebGLActiveInfo* WebGLRenderingContextBase::getActiveUniform(
+@@ -3868,6 +3869,7 @@ WebGLActiveInfo* WebGLRenderingContextBase::getActiveUniform(
      GLuint index) {
    if (!ValidateWebGLProgramOrShader("getActiveUniform", program))
      return nullptr;
@@ -18,7 +18,7 @@ index 05d9b9a7473814dd3a03474c79b87e83d40444c3..b17fc685d452af6bcf1ed49b74055186
    GLuint program_id = ObjectNonZero(program);
    GLint max_name_length = -1;
    ContextGL()->GetProgramiv(program_id, GL_ACTIVE_UNIFORM_MAX_LENGTH,
-@@ -3882,6 +3884,7 @@ std::optional<HeapVector<Member<WebGLShader>>>
+@@ -3898,6 +3900,7 @@ std::optional<HeapVector<Member<WebGLShader>>>
  WebGLRenderingContextBase::getAttachedShaders(WebGLProgram* program) {
    if (!ValidateWebGLProgramOrShader("getAttachedShaders", program))
      return std::nullopt;
@@ -26,7 +26,7 @@ index 05d9b9a7473814dd3a03474c79b87e83d40444c3..b17fc685d452af6bcf1ed49b74055186
  
    HeapVector<Member<WebGLShader>> shader_objects;
    for (GLenum shaderType : {GL_VERTEX_SHADER, GL_FRAGMENT_SHADER}) {
-@@ -3896,6 +3899,7 @@ GLint WebGLRenderingContextBase::getAttribLocation(WebGLProgram* program,
+@@ -3912,6 +3915,7 @@ GLint WebGLRenderingContextBase::getAttribLocation(WebGLProgram* program,
                                                     const String& name) {
    if (!ValidateWebGLProgramOrShader("getAttribLocation", program))
      return -1;
@@ -34,7 +34,7 @@ index 05d9b9a7473814dd3a03474c79b87e83d40444c3..b17fc685d452af6bcf1ed49b74055186
    if (!ValidateLocationLength("getAttribLocation", name))
      return -1;
    if (!ValidateString("getAttribLocation", name))
-@@ -3931,6 +3935,7 @@ ScriptValue WebGLRenderingContextBase::getBufferParameter(
+@@ -3947,6 +3951,7 @@ ScriptValue WebGLRenderingContextBase::getBufferParameter(
      GLenum pname) {
    if (isContextLost() || !ValidateBufferTarget("getBufferParameter", target))
      return ScriptValue::CreateNull(script_state->GetIsolate());
@@ -42,7 +42,7 @@ index 05d9b9a7473814dd3a03474c79b87e83d40444c3..b17fc685d452af6bcf1ed49b74055186
  
    switch (pname) {
      case GL_BUFFER_USAGE: {
-@@ -4070,6 +4075,7 @@ ScriptValue WebGLRenderingContextBase::getFramebufferAttachmentParameter(
+@@ -4086,6 +4091,7 @@ ScriptValue WebGLRenderingContextBase::getFramebufferAttachmentParameter(
      return ScriptValue::CreateNull(script_state->GetIsolate());
    }
  
@@ -50,7 +50,7 @@ index 05d9b9a7473814dd3a03474c79b87e83d40444c3..b17fc685d452af6bcf1ed49b74055186
    if (!framebuffer_binding_ || !framebuffer_binding_->Object()) {
      SynthesizeGLError(GL_INVALID_OPERATION, kFunctionName,
                        "no framebuffer bound");
-@@ -4367,6 +4373,7 @@ ScriptValue WebGLRenderingContextBase::getParameter(ScriptState* script_state,
+@@ -4383,6 +4389,7 @@ ScriptValue WebGLRenderingContextBase::getParameter(ScriptState* script_state,
            "invalid parameter name, OES_standard_derivatives not enabled");
        return ScriptValue::CreateNull(script_state->GetIsolate());
      case WebGLDebugRendererInfo::kUnmaskedRendererWebgl:
@@ -58,7 +58,7 @@ index 05d9b9a7473814dd3a03474c79b87e83d40444c3..b17fc685d452af6bcf1ed49b74055186
        if (ExtensionEnabled(kWebGLDebugRendererInfoName)) {
          return WebGLAny(script_state,
                          String(ContextGL()->GetString(GL_RENDERER)));
-@@ -4376,6 +4383,7 @@ ScriptValue WebGLRenderingContextBase::getParameter(ScriptState* script_state,
+@@ -4392,6 +4399,7 @@ ScriptValue WebGLRenderingContextBase::getParameter(ScriptState* script_state,
            "invalid parameter name, WEBGL_debug_renderer_info not enabled");
        return ScriptValue::CreateNull(script_state->GetIsolate());
      case WebGLDebugRendererInfo::kUnmaskedVendorWebgl:
@@ -66,7 +66,7 @@ index 05d9b9a7473814dd3a03474c79b87e83d40444c3..b17fc685d452af6bcf1ed49b74055186
        if (ExtensionEnabled(kWebGLDebugRendererInfoName)) {
          return WebGLAny(script_state,
                          String(ContextGL()->GetString(GL_VENDOR)));
-@@ -4505,6 +4513,7 @@ ScriptValue WebGLRenderingContextBase::getProgramParameter(
+@@ -4521,6 +4529,7 @@ ScriptValue WebGLRenderingContextBase::getProgramParameter(
    // intended to prevent applications from entering an infinite polling loop.
    if (isContextLost() && pname == GL_COMPLETION_STATUS_KHR)
      return WebGLAny(script_state, true);
@@ -74,7 +74,7 @@ index 05d9b9a7473814dd3a03474c79b87e83d40444c3..b17fc685d452af6bcf1ed49b74055186
    if (!ValidateWebGLProgramOrShader("getProgramParamter", program)) {
      return ScriptValue::CreateNull(script_state->GetIsolate());
    }
-@@ -4561,6 +4570,7 @@ String WebGLRenderingContextBase::getProgramInfoLog(WebGLProgram* program) {
+@@ -4577,6 +4586,7 @@ String WebGLRenderingContextBase::getProgramInfoLog(WebGLProgram* program) {
    TRACE_EVENT0("gpu", "WebGLRenderingContextBase::getProgramInfoLog");
    if (!ValidateWebGLProgramOrShader("getProgramInfoLog", program))
      return String();
@@ -82,7 +82,7 @@ index 05d9b9a7473814dd3a03474c79b87e83d40444c3..b17fc685d452af6bcf1ed49b74055186
    GLStringQuery query(ContextGL());
    return query.Run<GLStringQuery::ProgramInfoLog>(ObjectNonZero(program));
  }
-@@ -4571,6 +4581,7 @@ ScriptValue WebGLRenderingContextBase::getRenderbufferParameter(
+@@ -4587,6 +4597,7 @@ ScriptValue WebGLRenderingContextBase::getRenderbufferParameter(
      GLenum pname) {
    if (isContextLost())
      return ScriptValue::CreateNull(script_state->GetIsolate());
@@ -90,7 +90,7 @@ index 05d9b9a7473814dd3a03474c79b87e83d40444c3..b17fc685d452af6bcf1ed49b74055186
    if (target != GL_RENDERBUFFER) {
      SynthesizeGLError(GL_INVALID_ENUM, "getRenderbufferParameter",
                        "invalid target");
-@@ -4618,6 +4629,7 @@ ScriptValue WebGLRenderingContextBase::getShaderParameter(
+@@ -4634,6 +4645,7 @@ ScriptValue WebGLRenderingContextBase::getShaderParameter(
    // intended to prevent applications from entering an infinite polling loop.
    if (isContextLost() && pname == GL_COMPLETION_STATUS_KHR)
      return WebGLAny(script_state, true);
@@ -98,7 +98,7 @@ index 05d9b9a7473814dd3a03474c79b87e83d40444c3..b17fc685d452af6bcf1ed49b74055186
    if (!ValidateWebGLProgramOrShader("getShaderParameter", shader)) {
      return ScriptValue::CreateNull(script_state->GetIsolate());
    }
-@@ -4649,6 +4661,7 @@ ScriptValue WebGLRenderingContextBase::getShaderParameter(
+@@ -4665,6 +4677,7 @@ ScriptValue WebGLRenderingContextBase::getShaderParameter(
  String WebGLRenderingContextBase::getShaderInfoLog(WebGLShader* shader) {
    if (!ValidateWebGLProgramOrShader("getShaderInfoLog", shader))
      return String();
@@ -106,7 +106,7 @@ index 05d9b9a7473814dd3a03474c79b87e83d40444c3..b17fc685d452af6bcf1ed49b74055186
    GLStringQuery query(ContextGL());
    return query.Run<GLStringQuery::ShaderInfoLog>(ObjectNonZero(shader));
  }
-@@ -4679,6 +4692,7 @@ WebGLShaderPrecisionFormat* WebGLRenderingContextBase::getShaderPrecisionFormat(
+@@ -4695,6 +4708,7 @@ WebGLShaderPrecisionFormat* WebGLRenderingContextBase::getShaderPrecisionFormat(
    GLint precision = 0;
    ContextGL()->GetShaderPrecisionFormat(shader_type, precision_type, range,
                                          &precision);
@@ -114,7 +114,7 @@ index 05d9b9a7473814dd3a03474c79b87e83d40444c3..b17fc685d452af6bcf1ed49b74055186
    return MakeGarbageCollected<WebGLShaderPrecisionFormat>(range[0], range[1],
                                                            precision);
  }
-@@ -4687,6 +4701,7 @@ String WebGLRenderingContextBase::getShaderSource(WebGLShader* shader) {
+@@ -4703,6 +4717,7 @@ String WebGLRenderingContextBase::getShaderSource(WebGLShader* shader) {
    if (!ValidateWebGLProgramOrShader("getShaderSource", shader))
      return String();
    // A null String would become JS null, which WebGL reserves for errors.
@@ -122,7 +122,7 @@ index 05d9b9a7473814dd3a03474c79b87e83d40444c3..b17fc685d452af6bcf1ed49b74055186
    return shader->Source().IsNull() ? g_empty_string : shader->Source();
  }
  
-@@ -4712,6 +4727,7 @@ ScriptValue WebGLRenderingContextBase::getTexParameter(
+@@ -4728,6 +4743,7 @@ ScriptValue WebGLRenderingContextBase::getTexParameter(
      GLenum pname) {
    if (isContextLost())
      return ScriptValue::CreateNull(script_state->GetIsolate());
@@ -130,7 +130,7 @@ index 05d9b9a7473814dd3a03474c79b87e83d40444c3..b17fc685d452af6bcf1ed49b74055186
    if (!ValidateTextureBinding("getTexParameter", target))
      return ScriptValue::CreateNull(script_state->GetIsolate());
    switch (pname) {
-@@ -4746,6 +4762,7 @@ ScriptValue WebGLRenderingContextBase::getUniform(
+@@ -4762,6 +4778,7 @@ ScriptValue WebGLRenderingContextBase::getUniform(
      const WebGLUniformLocation* uniform_location) {
    if (!ValidateWebGLProgramOrShader("getUniform", program))
      return ScriptValue::CreateNull(script_state->GetIsolate());
@@ -138,7 +138,7 @@ index 05d9b9a7473814dd3a03474c79b87e83d40444c3..b17fc685d452af6bcf1ed49b74055186
    DCHECK(uniform_location);
    if (!ValidateUniformLocation("getUniform", uniform_location, program)) {
      return ScriptValue::CreateNull(script_state->GetIsolate());
-@@ -4999,6 +5016,7 @@ WebGLUniformLocation* WebGLRenderingContextBase::getUniformLocation(
+@@ -5015,6 +5032,7 @@ WebGLUniformLocation* WebGLRenderingContextBase::getUniformLocation(
      const String& name) {
    if (!ValidateWebGLProgramOrShader("getUniformLocation", program))
      return nullptr;
@@ -146,7 +146,7 @@ index 05d9b9a7473814dd3a03474c79b87e83d40444c3..b17fc685d452af6bcf1ed49b74055186
    if (!ValidateLocationLength("getUniformLocation", name))
      return nullptr;
    if (!ValidateString("getUniformLocation", name))
-@@ -5025,6 +5043,7 @@ ScriptValue WebGLRenderingContextBase::getVertexAttrib(
+@@ -5041,6 +5059,7 @@ ScriptValue WebGLRenderingContextBase::getVertexAttrib(
      GLenum pname) {
    if (isContextLost())
      return ScriptValue::CreateNull(script_state->GetIsolate());
@@ -154,7 +154,7 @@ index 05d9b9a7473814dd3a03474c79b87e83d40444c3..b17fc685d452af6bcf1ed49b74055186
    if (index >= max_vertex_attribs_) {
      SynthesizeGLError(GL_INVALID_VALUE, "getVertexAttrib",
                        "index out of range");
-@@ -5099,6 +5118,7 @@ int64_t WebGLRenderingContextBase::getVertexAttribOffset(GLuint index,
+@@ -5115,6 +5134,7 @@ int64_t WebGLRenderingContextBase::getVertexAttribOffset(GLuint index,
                                                           GLenum pname) {
    if (isContextLost())
      return 0;
@@ -162,7 +162,7 @@ index 05d9b9a7473814dd3a03474c79b87e83d40444c3..b17fc685d452af6bcf1ed49b74055186
    GLvoid* result = nullptr;
    // NOTE: If pname is ever a value that returns more than 1 element
    // this will corrupt memory.
-@@ -5457,6 +5477,7 @@ void WebGLRenderingContextBase::ReadPixelsHelper(GLint x,
+@@ -5473,6 +5493,7 @@ void WebGLRenderingContextBase::ReadPixelsHelper(GLint x,
                                                   int64_t offset) {
    if (isContextLost())
      return;

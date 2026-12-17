@@ -1,5 +1,5 @@
 diff --git a/components/policy/BUILD.gn b/components/policy/BUILD.gn
-index 43d0be1d8f6cd980d7c4b003511d7e5d266e1d15..1b4588e90c093ecf34a641f22fe1a07b79977720 100644
+index cd810f3825eac5b0495abd687f5d5f4504a1991c..8f108df89259def66a1808626c7d356d341741bb 100644
 --- a/components/policy/BUILD.gn
 +++ b/components/policy/BUILD.gn
 @@ -2,6 +2,7 @@

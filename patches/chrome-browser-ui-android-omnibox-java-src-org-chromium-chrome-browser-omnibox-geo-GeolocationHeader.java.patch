@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/geo/GeolocationHeader.java b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/geo/GeolocationHeader.java
-index f93ad07449301b239aff0532c48a2b3b0a3abe28..67bd73437c741212ccc06d7951784e5e4524cf5f 100644
+index 0394a3b8f73e116642a219089bdb873667ac8e2b..205f9be7aeec12135f7fec44ee6b3050c263dbd8 100644
 --- a/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/geo/GeolocationHeader.java
 +++ b/chrome/browser/ui/android/omnibox/java/src/org/chromium/chrome/browser/omnibox/geo/GeolocationHeader.java
 @@ -235,6 +235,7 @@ public class GeolocationHeader {

@@ -1,5 +1,5 @@
 diff --git a/ios/chrome/browser/settings/manage_sync/coordinator/manage_sync_settings_mediator.mm b/ios/chrome/browser/settings/manage_sync/coordinator/manage_sync_settings_mediator.mm
-index 51873c4d0dc6014740c9349656c5dd42b9e3038e..4bf55168b6204984a3753e73dfa42aed8ceea8d1 100644
+index 0d139e7c4449b300234d129ebc6b07d2bc30f642..70eafd2857d5fad541810bab41cd30a696d1ad5e 100644
 --- a/ios/chrome/browser/settings/manage_sync/coordinator/manage_sync_settings_mediator.mm
 +++ b/ios/chrome/browser/settings/manage_sync/coordinator/manage_sync_settings_mediator.mm
 @@ -838,6 +838,8 @@ constexpr CGFloat kBatchUploadSymbolPointSize = 22.;

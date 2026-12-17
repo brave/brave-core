@@ -1,5 +1,5 @@
 diff --git a/chrome/common/extensions/BUILD.gn b/chrome/common/extensions/BUILD.gn
-index 08e2c1a79b0132018fc9ccf4ed20cfd613acd796..9db30cadbeabf4d0d6574824c5227b5783374673 100644
+index dbcced36a808a0ef714b0d3431786f8df849b5bf..38a44acee474986c3ef341992fc11062a8b3fca5 100644
 --- a/chrome/common/extensions/BUILD.gn
 +++ b/chrome/common/extensions/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index 08e2c1a79b0132018fc9ccf4ed20cfd613acd796..9db30cadbeabf4d0d6574824c5227b57
  import("//components/bidi_mapper/buildflags.gni")
  import("//extensions/buildflags/buildflags.gni")
  import("//tools/json_schema_compiler/json_features.gni")
-@@ -31,6 +32,7 @@ source_set("extensions") {
+@@ -32,6 +33,7 @@ source_set("extensions") {
      "sync_helper.h",
      "webui_origin_access.h",
    ]
@@ -18,7 +18,7 @@ index 08e2c1a79b0132018fc9ccf4ed20cfd613acd796..9db30cadbeabf4d0d6574824c5227b57
  
    # Files that can only be included from here.
    sources = [
-@@ -59,6 +61,7 @@ source_set("extensions") {
+@@ -61,6 +63,7 @@ source_set("extensions") {
      "sync_helper.cc",
      "webui_origin_access.cc",
    ]
@@ -26,7 +26,7 @@ index 08e2c1a79b0132018fc9ccf4ed20cfd613acd796..9db30cadbeabf4d0d6574824c5227b57
  
    public_deps = [
      "//base",
-@@ -71,6 +74,7 @@ source_set("extensions") {
+@@ -73,6 +76,7 @@ source_set("extensions") {
      "//ui/gfx/geometry",
      "//url",
    ]
@@ -34,7 +34,7 @@ index 08e2c1a79b0132018fc9ccf4ed20cfd613acd796..9db30cadbeabf4d0d6574824c5227b57
  
    deps = [
      "//chrome/app:branded_strings",
-@@ -97,6 +101,7 @@ source_set("extensions") {
+@@ -99,6 +103,7 @@ source_set("extensions") {
      "//ui/message_center/public/cpp",
      "//url",
    ]

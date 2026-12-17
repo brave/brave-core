@@ -1,8 +1,8 @@
 diff --git a/net/cookies/canonical_cookie.cc b/net/cookies/canonical_cookie.cc
-index a01aff1c8dd8c35ed892def014e254ee182bad06..aebe02f2f72034dda9b8d29b24a833cc3e21ee6a 100644
+index 9a1103e09536d4ac6504caf4aa036939aa177516..251f783e47446aadff1225ea68cf79bc48e1455c 100644
 --- a/net/cookies/canonical_cookie.cc
 +++ b/net/cookies/canonical_cookie.cc
-@@ -296,6 +296,7 @@ base::Time CanonicalCookie::ValidateAndAdjustExpiryDate(
+@@ -286,6 +286,7 @@ base::Time CanonicalCookie::ValidateAndAdjustExpiryDate(
      // * network_handler.cc::MakeCookieFromProtocolValues
      fixed_creation_date = base::Time::Now();
    }

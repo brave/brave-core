@@ -1,5 +1,5 @@
 diff --git a/ui/accessibility/platform/ax_platform_node_cocoa.mm b/ui/accessibility/platform/ax_platform_node_cocoa.mm
-index 7aecf384b6d935c9032edf4022b825b3f4362098..2e58b24d811e95e8f42f2c3cf40fcb934256d610 100644
+index 0847e7b989c0d83ae28c4a53ec38047549623f31..316606a116daff2566817b5477e3e18e87bcecce 100644
 --- a/ui/accessibility/platform/ax_platform_node_cocoa.mm
 +++ b/ui/accessibility/platform/ax_platform_node_cocoa.mm
 @@ -3681,6 +3681,7 @@ const ui::CocoaActionList& GetCocoaActionListForTesting() {

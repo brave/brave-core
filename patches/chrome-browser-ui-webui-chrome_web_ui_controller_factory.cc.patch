@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc b/chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc
-index 07fcf83b08c4d5ceeec59a562d499396c15d7752..ba86cc6db36ecf4f637a301aebe80db2256878a3 100644
+index 1666749acc25860500fa95e32529e8b2bb780549..c75331604050f8eb426e5987de4e12d143a7328d 100644
 --- a/chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc
 +++ b/chrome/browser/ui/webui/chrome_web_ui_controller_factory.cc
-@@ -334,6 +334,9 @@ void ChromeWebUIControllerFactory::GetFaviconForURL(
+@@ -332,6 +332,9 @@ void ChromeWebUIControllerFactory::GetFaviconForURL(
  
  // static
  ChromeWebUIControllerFactory* ChromeWebUIControllerFactory::GetInstance() {

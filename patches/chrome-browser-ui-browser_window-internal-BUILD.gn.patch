@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/browser_window/internal/BUILD.gn b/chrome/browser/ui/browser_window/internal/BUILD.gn
-index 1168a108e283a53a2894c4203a71629fd01b75ee..f3d592b852d5a4dc133f39c78c2ee49d195e8736 100644
+index 1303ce9a4266ade8feb8b1334786399a685c9cce..701e1ffef44e9d3d3da77bfcb7eeb339b5d8e5da 100644
 --- a/chrome/browser/ui/browser_window/internal/BUILD.gn
 +++ b/chrome/browser/ui/browser_window/internal/BUILD.gn
 @@ -2,6 +2,7 @@

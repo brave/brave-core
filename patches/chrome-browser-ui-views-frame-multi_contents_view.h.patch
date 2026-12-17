@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/multi_contents_view.h b/chrome/browser/ui/views/frame/multi_contents_view.h
-index 68df9668f7827974712b5de5108ff32c72ad083d..44243cb687354fa87fcfcb81ebc9e98c941e8b8f 100644
+index b3237921cb5fe3a4109a55f4aec9049aeebc0991..f7b404fd12a2d0b1bca1e3164216368bcc1e3344 100644
 --- a/chrome/browser/ui/views/frame/multi_contents_view.h
 +++ b/chrome/browser/ui/views/frame/multi_contents_view.h
 @@ -65,7 +65,7 @@ class MultiContentsView
@@ -37,7 +37,7 @@ index 68df9668f7827974712b5de5108ff32c72ad083d..44243cb687354fa87fcfcb81ebc9e98c
        base::RepeatingCallback<void(ContentsWebView*)> callback);
  
    // If in a split view, swaps the positions of the two active tabs.
-@@ -221,7 +221,10 @@ class MultiContentsView
+@@ -225,7 +225,10 @@ class MultiContentsView
    const FocusableViewMap* GetFocusableViewsMapFor(
        const ContentsContainerView* container) const;
  
@@ -48,7 +48,7 @@ index 68df9668f7827974712b5de5108ff32c72ad083d..44243cb687354fa87fcfcb81ebc9e98c
    FRIEND_TEST_ALL_PREFIXES(MultiContentsViewBrowserTest, DropTargetLayout);
    FRIEND_TEST_ALL_PREFIXES(MultiContentsViewBrowserTest,
                             LeadingSeparatorLayout);
-@@ -269,7 +272,7 @@ class MultiContentsView
+@@ -273,7 +276,7 @@ class MultiContentsView
  
    int GetInactiveIndex() const;
  
@@ -57,7 +57,7 @@ index 68df9668f7827974712b5de5108ff32c72ad083d..44243cb687354fa87fcfcb81ebc9e98c
    void OnNtpFooterFocused(views::WebView*);
    void OnActorOverlayFocused(views::WebView*);
    void OnReadAnythingOverlayFocused(ContentsContainerView* container,
-@@ -286,7 +289,7 @@ class MultiContentsView
+@@ -290,7 +293,7 @@ class MultiContentsView
    // `MultiContentsView`. Returns 0 if not in a split view.
    int GetMinViewSize(gfx::Rect available_space) const;
  

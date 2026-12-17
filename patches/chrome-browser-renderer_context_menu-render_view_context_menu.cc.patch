@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/renderer_context_menu/render_view_context_menu.cc b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
-index 7065e6bdcf0b2f1dcc7d68c0f41e1eba2dccae12..524133e0dfcf39c556fa2709b977b3eaae80f616 100644
+index cae7939566db7f69b77dc4011557201cddd43871..1cd3e840c27c8fd5f6d754de6750ae5e4d5ebf44 100644
 --- a/chrome/browser/renderer_context_menu/render_view_context_menu.cc
 +++ b/chrome/browser/renderer_context_menu/render_view_context_menu.cc
 @@ -460,8 +460,8 @@ constexpr int kTabMenuIconSize = 16;
@@ -1689,7 +1689,7 @@ index 7065e6bdcf0b2f1dcc7d68c0f41e1eba2dccae12..524133e0dfcf39c556fa2709b977b3ea
    BrowserWindowInterface* const browser = GetBrowser();
    CHECK(browser);
    CHECK(browser->GetType() == BrowserWindowInterface::TYPE_NORMAL);
-@@ -6427,7 +6428,7 @@ void RenderViewContextMenu::OpenLinkInSplitView() {
+@@ -6438,7 +6439,7 @@ void RenderViewContextMenu::OpenLinkInSplitView() {
  }
  #endif  // !BUILDFLAG(IS_ANDROID)
  
@@ -1698,7 +1698,7 @@ index 7065e6bdcf0b2f1dcc7d68c0f41e1eba2dccae12..524133e0dfcf39c556fa2709b977b3ea
      int command,
      int string,
      const gfx::VectorIcon& icon) {
-@@ -6441,17 +6442,17 @@ void RenderViewContextMenu::AddItemWithOptionalIcon(
+@@ -6452,17 +6453,17 @@ void RenderViewContextMenu::AddItemWithOptionalIcon(
    }
  }
  
@@ -1719,7 +1719,7 @@ index 7065e6bdcf0b2f1dcc7d68c0f41e1eba2dccae12..524133e0dfcf39c556fa2709b977b3ea
    if (!IsRegionSearchEnabled()) {
      return false;
    }
-@@ -6467,7 +6468,7 @@ bool RenderViewContextMenu::CanAppendRegionSearchItem() const {
+@@ -6478,7 +6479,7 @@ bool RenderViewContextMenu::CanAppendRegionSearchItem() const {
    return GetImageSearchProvider() != nullptr;
  }
  
@@ -1728,7 +1728,7 @@ index 7065e6bdcf0b2f1dcc7d68c0f41e1eba2dccae12..524133e0dfcf39c556fa2709b977b3ea
    if (!params_.has_image_contents || !IsSearchAllowedByPolicy()) {
      return false;
    }
-@@ -6483,7 +6484,7 @@ bool RenderViewContextMenu::CanAppendSearchWebForImageItem() const {
+@@ -6494,7 +6495,7 @@ bool RenderViewContextMenu::CanAppendSearchWebForImageItem() const {
    return GetImageSearchProvider() != nullptr;
  }
  
@@ -1737,7 +1737,7 @@ index 7065e6bdcf0b2f1dcc7d68c0f41e1eba2dccae12..524133e0dfcf39c556fa2709b977b3ea
    if (!IsNormalBrowser() || glic_item_shown_ ||
        !params_.selection_text.empty()) {
      return false;
-@@ -6506,7 +6507,7 @@ bool RenderViewContextMenu::CanAppendGlicShareImageItem() const {
+@@ -6517,7 +6518,7 @@ bool RenderViewContextMenu::CanAppendGlicShareImageItem() const {
               optimization_guide::PageContextEligibilityStatus::kEligible;
  }
  
@@ -1746,7 +1746,7 @@ index 7065e6bdcf0b2f1dcc7d68c0f41e1eba2dccae12..524133e0dfcf39c556fa2709b977b3ea
    if (!base::FeatureList::IsEnabled(features::kIndigo) ||
        !base::FeatureList::IsEnabled(features::kIndigoContextMenu)) {
      return false;
-@@ -6522,7 +6523,7 @@ bool RenderViewContextMenu::CanAppendIndigoItem() const {
+@@ -6533,7 +6534,7 @@ bool RenderViewContextMenu::CanAppendIndigoItem() const {
    return controller && controller->IsPageEligible();
  }
  
@@ -1755,7 +1755,7 @@ index 7065e6bdcf0b2f1dcc7d68c0f41e1eba2dccae12..524133e0dfcf39c556fa2709b977b3ea
    if (!features::IsMenuSimplificationEnabled()) {
      return;
    }
-@@ -6568,7 +6569,7 @@ void RenderViewContextMenu::AppendLensGeminiSection() {
+@@ -6579,7 +6580,7 @@ void RenderViewContextMenu::AppendLensGeminiSection() {
    menu_model_.AddSeparator(ui::NORMAL_SEPARATOR);
  }
  
@@ -1764,7 +1764,7 @@ index 7065e6bdcf0b2f1dcc7d68c0f41e1eba2dccae12..524133e0dfcf39c556fa2709b977b3ea
    const bool glic_below_search =
        base::FeatureList::IsEnabled(features::kGlicContextMenuBelowSearch);
    if (!params_.link_url.is_empty()) {
-@@ -6621,7 +6622,7 @@ void RenderViewContextMenu::AppendRevisedTextSelectionSection() {
+@@ -6632,7 +6633,7 @@ void RenderViewContextMenu::AppendRevisedTextSelectionSection() {
  
  #if BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) || \
      BUILDFLAG(IS_CHROMEOS)
@@ -1773,7 +1773,7 @@ index 7065e6bdcf0b2f1dcc7d68c0f41e1eba2dccae12..524133e0dfcf39c556fa2709b977b3ea
    // Using `unfiltered_link_url`, because `link_url` is being replaced with
    // about:blank#blocked if the source is a normal site.
    return params_.unfiltered_link_url.has_scheme() &&
-@@ -6630,8 +6631,8 @@ bool RenderViewContextMenu::IsLinkToIsolatedWebApp() const {
+@@ -6641,8 +6642,8 @@ bool RenderViewContextMenu::IsLinkToIsolatedWebApp() const {
  #endif  // BUILDFLAG(IS_WIN) || BUILDFLAG(IS_MAC) || BUILDFLAG(IS_LINUX) ||
          // BUILDFLAG(IS_CHROMEOS)
  
@@ -1784,7 +1784,7 @@ index 7065e6bdcf0b2f1dcc7d68c0f41e1eba2dccae12..524133e0dfcf39c556fa2709b977b3ea
    if (!params_.image_replacement_frame_token.has_value()) {
      return std::nullopt;
    }
-@@ -6660,7 +6661,7 @@ RenderViewContextMenu::GetIndigoReplacementInfo() const {
+@@ -6671,7 +6672,7 @@ RenderViewContextMenu::GetIndigoReplacementInfo() const {
                                 replacement->GetReplacementImageURL()};
  }
  

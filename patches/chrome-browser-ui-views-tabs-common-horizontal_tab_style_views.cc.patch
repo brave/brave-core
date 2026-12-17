@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc b/chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc
-index 9cff104454b65d1519b5e20a15c4f5969f522abe..89db927ddf8db668d6c4f88efe565d623b0b94c5 100644
+index 2131cd7475cb95cd7cb081cca36d6347161b436f..a02e308f07a6475ea1a633cd8f27014af2d8ef46 100644
 --- a/chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc
 +++ b/chrome/browser/ui/views/tabs/common/horizontal_tab_style_views.cc
 @@ -224,6 +224,7 @@ SkPath HorizontalTabStyleViews::GetPath(TabStyle::PathType path_type,

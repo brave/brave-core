@@ -1,5 +1,5 @@
 diff --git a/components/cached_flags/BUILD.gn b/components/cached_flags/BUILD.gn
-index 2e17c3aa0752a7416b15421e68dc1213c1c29569..40fdc3831b7eadf0f763ec324535980d3758fbe9 100644
+index de4917c256c349d668cba28023dfcab8b0c7e669..0b8f971f65e447e25acf3496add1ba8bbce0dc9a 100644
 --- a/components/cached_flags/BUILD.gn
 +++ b/components/cached_flags/BUILD.gn
 @@ -29,6 +29,7 @@ android_library("java") {

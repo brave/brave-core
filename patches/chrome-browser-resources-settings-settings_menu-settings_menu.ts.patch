@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/settings/settings_menu/settings_menu.ts b/chrome/browser/resources/settings/settings_menu/settings_menu.ts
-index 1323457cd9314b62e9235633e628ac072b281a17..6a8acad04d853fb52874f766c9a58ccb2cc03342 100644
+index be7a951afeffd3376e6a6d20d68e36cbd8e680a9..3ed57ae57054cd4024e18bdfcd729e7ab18d09b8 100644
 --- a/chrome/browser/resources/settings/settings_menu/settings_menu.ts
 +++ b/chrome/browser/resources/settings/settings_menu/settings_menu.ts
 @@ -189,11 +189,6 @@ export class SettingsMenuElement extends SettingsMenuElementBase {

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/common/tab_collection_node.cc b/chrome/browser/ui/views/tabs/common/tab_collection_node.cc
-index e16263064e55968b2cbbfb0979280a53ad9be973..42b74f6b6d071c81e2562027b0d0161b43c1d01a 100644
+index 753368bca8f7c8a40c025fbd8ac5ce7d55373cfa..a55270d65641523ccca9b22e55194f672d3bf527 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_collection_node.cc
 +++ b/chrome/browser/ui/views/tabs/common/tab_collection_node.cc
 @@ -38,6 +38,8 @@ TabCollectionNode::Type GetTypeFromHandle(

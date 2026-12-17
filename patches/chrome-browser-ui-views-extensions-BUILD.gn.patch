@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/extensions/BUILD.gn b/chrome/browser/ui/views/extensions/BUILD.gn
-index 2d9928f35f3e3e1e6dc05a9fd1af8dbe6099b414..22e2de02712885c4edc7d043ef703a23e2431272 100644
+index 55ed30e16da3f96579b3cb021d5eb21d2da4a74c..7796f8436710e6bbb13b0b7f8bdea5a3ad807e73 100644
 --- a/chrome/browser/ui/views/extensions/BUILD.gn
 +++ b/chrome/browser/ui/views/extensions/BUILD.gn
 @@ -110,6 +110,7 @@ source_set("extensions_menu_entry_view") {

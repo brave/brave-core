@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/bookmarks/bookmark_menu_delegate.cc b/chrome/browser/ui/views/bookmarks/bookmark_menu_delegate.cc
-index 20023209d5e4a8544629b60aec330425a2a97617..30f4adcbbc3cc682794df01679d325c953832867 100644
+index 044a9a70dc8618421ff62064c964b736ee2c7d5c..76a56cfa708472916fc5b63205414be646a16148 100644
 --- a/chrome/browser/ui/views/bookmarks/bookmark_menu_delegate.cc
 +++ b/chrome/browser/ui/views/bookmarks/bookmark_menu_delegate.cc
 @@ -78,7 +78,7 @@ namespace {

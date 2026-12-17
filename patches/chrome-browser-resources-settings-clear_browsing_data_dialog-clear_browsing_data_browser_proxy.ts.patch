@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_browser_proxy.ts b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_browser_proxy.ts
-index dfc4a47f196c1eeee04e58d66907ce6633c868ae..ca5d1e1b82542362f8d2701441be78de8337bf2e 100644
+index 6fec36651cb6db72864f4f16b8381efb01176ef4..335f65fc622038db455234c7036ff12863378a52 100644
 --- a/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_browser_proxy.ts
 +++ b/chrome/browser/resources/settings/clear_browsing_data_dialog/clear_browsing_data_browser_proxy.ts
 @@ -44,6 +44,9 @@ export enum BrowsingDataType {

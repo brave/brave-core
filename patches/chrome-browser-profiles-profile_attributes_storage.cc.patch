@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/profiles/profile_attributes_storage.cc b/chrome/browser/profiles/profile_attributes_storage.cc
-index ede4fadc9f0189c4a49ecac7f74ef9fb8f6802ad..dc50987f82fc5cdc8ff3607a6f21bc740f6aa133 100644
+index 7b17e43b5553e32cc2bc607c9ca6a27837ea30e2..9aea206f4368924965d32e4f2fa312950cbfabec 100644
 --- a/chrome/browser/profiles/profile_attributes_storage.cc
 +++ b/chrome/browser/profiles/profile_attributes_storage.cc
-@@ -119,6 +119,9 @@ gfx::Image ReadBitmap(const base::FilePath& image_path) {
+@@ -121,6 +121,9 @@ gfx::Image ReadBitmap(const base::FilePath& image_path) {
      return gfx::Image();
    }
  

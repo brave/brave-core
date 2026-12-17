@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/resources/settings/settings.html b/chrome/browser/resources/settings/settings.html
-index 333ca8a1bdf7f774f8eda3bd6fa1ed909de6a0a9..28f64edbb0ba634c32da8cbbe3451d403df59f83 100644
+index af6c743fc72049a9ed83c90329c63ac0629a058b..671a83bf94ac62dd2659b17267317ec28428f336 100644
 --- a/chrome/browser/resources/settings/settings.html
 +++ b/chrome/browser/resources/settings/settings.html
-@@ -6,6 +6,7 @@
+@@ -7,6 +7,7 @@
    <meta name="color-scheme" content="light dark">
    <title>$i18n{settings}</title>
    <base href="chrome://settings">

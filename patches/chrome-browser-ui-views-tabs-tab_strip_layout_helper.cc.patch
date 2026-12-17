@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/tab_strip_layout_helper.cc b/chrome/browser/ui/views/tabs/tab_strip_layout_helper.cc
-index 79f3ac07f2f1831df5cadf3b9bf359d30703c684..04d0bc2b91d1ee5c0dc3f026a5be8961d30a4428 100644
+index ce0585490fa088b11aa91eb16e3e1ed42739af06..eab24868d8ccc6a60fe762de253cb7a0e1b79111 100644
 --- a/chrome/browser/ui/views/tabs/tab_strip_layout_helper.cc
 +++ b/chrome/browser/ui/views/tabs/tab_strip_layout_helper.cc
-@@ -280,6 +280,13 @@ TabStripLayoutHelper::CalculateIdealBounds(std::optional<int> available_width) {
+@@ -285,6 +285,13 @@ TabStripLayoutHelper::CalculateIdealBounds(std::optional<int> available_width) {
      tab_widths.emplace_back(state, size_info);
    }
  

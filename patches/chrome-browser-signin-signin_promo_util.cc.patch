@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/signin/signin_promo_util.cc b/chrome/browser/signin/signin_promo_util.cc
-index c0b1e601f20e65a43f466fe3fffb1a47130c8ba3..10baced31a54e5f323d8c52313bba316d9d69993 100644
+index 725f47cf9a556394ad0c0948bde3faa0a698d1f9..f32eaf144209dae4fc5aeccc230e73b4cb0310fd 100644
 --- a/chrome/browser/signin/signin_promo_util.cc
 +++ b/chrome/browser/signin/signin_promo_util.cc
-@@ -632,6 +632,7 @@ bool CanShowPromoForSyncableDataType(SignInPromoType type, Profile& profile) {
+@@ -629,6 +629,7 @@ bool CanShowPromoForSyncableDataType(SignInPromoType type, Profile& profile) {
  // Needs additional checks depending on the type of the promo.
  // `profile` is the profile of the tab the promo would be shown on.
  bool ShouldShowSignInPromoCommon(Profile& profile, SignInPromoType type) {
@@ -10,7 +10,7 @@ index c0b1e601f20e65a43f466fe3fffb1a47130c8ba3..10baced31a54e5f323d8c52313bba316
    if (profile.IsOffTheRecord()) {
      return false;
    }
-@@ -688,6 +689,7 @@ bool ShouldShowSignInPromoCommon(Profile& profile, SignInPromoType type) {
+@@ -680,6 +681,7 @@ bool ShouldShowSignInPromoCommon(Profile& profile, SignInPromoType type) {
  #if BUILDFLAG(ENABLE_EXTENSIONS)
  bool ShouldShowExtensionSignInPromo(Profile& profile,
                                      const extensions::Extension& extension) {
@@ -18,7 +18,7 @@ index c0b1e601f20e65a43f466fe3fffb1a47130c8ba3..10baced31a54e5f323d8c52313bba316
  #if BUILDFLAG(ENABLE_DICE_SUPPORT)
    if (!extensions::sync_util::ShouldSync(&profile, &extension)) {
      return false;
-@@ -979,6 +981,10 @@ void ComputeProfileMenuAvatarButtonPromoInfo(
+@@ -925,6 +927,10 @@ void ComputeProfileMenuAvatarButtonPromoInfo(
      Profile& profile,
      base::OnceCallback<void(ProfileMenuAvatarButtonPromoInfo)> result_callback,
      bool allow_batch_upload_promos) {

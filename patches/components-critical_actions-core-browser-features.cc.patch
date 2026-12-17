@@ -1,8 +1,8 @@
 diff --git a/components/critical_actions/core/browser/features.cc b/components/critical_actions/core/browser/features.cc
-index a28edd9255d487d5a28fece339e324e94f5caeb3..2e03b4224537bcdaa555544711cae8eb5f6b0bb9 100644
+index 34698c09d439a766aeba3cf3de2d0153ec420843..4d0a69478ec41e34b3a7e0d9ebfea6a4a40ca9fb 100644
 --- a/components/critical_actions/core/browser/features.cc
 +++ b/components/critical_actions/core/browser/features.cc
-@@ -8,7 +8,7 @@
+@@ -10,7 +10,7 @@
  
  namespace critical_actions::features {
  

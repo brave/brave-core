@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/profiles/profile_menu_view.cc b/chrome/browser/ui/views/profiles/profile_menu_view.cc
-index fe8ee0e09f1818c291bfc6ce31fd5ee77dd61719..fdf3ade676bb66a906fea87ca51b9a77a3c76048 100644
+index a0fd59840f1ba78f38e9a373fe8aa564fbfc1452..c427eb1b92af4b7de9c76627759e47d549963966 100644
 --- a/chrome/browser/ui/views/profiles/profile_menu_view.cc
 +++ b/chrome/browser/ui/views/profiles/profile_menu_view.cc
-@@ -637,7 +637,7 @@ void ProfileMenuView::BuildGuestIdentity() {
+@@ -650,7 +650,7 @@ void ProfileMenuView::BuildGuestIdentity() {
    params.title = menu_title_;
    params.profile_image_padding = std::nearbyint(kIdentityInfoImageSize * 0.25f);
    params.profile_image = profiles::GetGuestAvatar();
@@ -11,7 +11,7 @@ index fe8ee0e09f1818c291bfc6ce31fd5ee77dd61719..fdf3ade676bb66a906fea87ca51b9a77
  
    if (GetWidget()) {
      GetWidget()->UpdateAccessibleNameForRootView();
-@@ -943,7 +943,7 @@ void ProfileMenuView::BuildIdentityWithCallToAction() {
+@@ -956,7 +956,7 @@ void ProfileMenuView::BuildIdentityWithCallToAction() {
      return;
    }
  

@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/bubble/webui_bubble_dialog_view.cc b/chrome/browser/ui/views/bubble/webui_bubble_dialog_view.cc
-index b1bf9c7dca2cee960c64f9357b052579ac64a9ad..da7e5563187909986ab36ee15af2d9eceafce078 100644
+index e4bffbec16f265e076146be5221a2f0cbbcb55f3..47b896da76c8458c209b68555ef932b388a8f593 100644
 --- a/chrome/browser/ui/views/bubble/webui_bubble_dialog_view.cc
 +++ b/chrome/browser/ui/views/bubble/webui_bubble_dialog_view.cc
-@@ -89,6 +89,9 @@ WebUIBubbleDialogView::WebUIBubbleDialogView(
+@@ -90,6 +90,9 @@ WebUIBubbleDialogView::WebUIBubbleDialogView(
        web_view_(AddChildView(std::make_unique<WebUIBubbleView>(
            contents_wrapper_->web_contents()))),
        bubble_anchor_(anchor_rect) {

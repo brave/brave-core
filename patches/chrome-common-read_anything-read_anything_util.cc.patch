@@ -1,8 +1,8 @@
 diff --git a/chrome/common/read_anything/read_anything_util.cc b/chrome/common/read_anything/read_anything_util.cc
-index e014c949e88fc01e5754545b12a4248c34adeeea..e5ec5855d6f77f09424b2c975ede5b154a67cbb2 100644
+index f86b2260eaee9ddcf96de82ff08d5d71a693a3b0..65ce4e44f301f3505d06eb768fac17bab6d1a708 100644
 --- a/chrome/common/read_anything/read_anything_util.cc
 +++ b/chrome/common/read_anything/read_anything_util.cc
-@@ -30,6 +30,7 @@ int AsSteps(double font_scale) {
+@@ -31,6 +31,7 @@ int AsSteps(double font_scale) {
  }  // namespace
  
  std::vector<std::string> GetSupportedFonts(std::string_view language_code) {
@@ -10,7 +10,7 @@ index e014c949e88fc01e5754545b12a4248c34adeeea..e5ec5855d6f77f09424b2c975ede5b15
    // If you modify the set of fonts here, also change `LogFontName()` below.
    static constexpr auto kPoppinsLangs =
        base::MakeFixedFlatSet<std::string_view>(
-@@ -108,6 +109,9 @@ std::vector<std::string> GetSupportedFonts(std::string_view language_code) {
+@@ -109,6 +110,9 @@ std::vector<std::string> GetSupportedFonts(std::string_view language_code) {
    }
  
    return font_choices;

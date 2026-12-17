@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc b/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc
-index b16cbb3712621614d311ad56e3138ffbc8fde09b..3dcc82626753d0ff466daf67c40cf42307eae1e2 100644
+index a9d8b829f0fb1dc4e0bd5f015c10f08916823e99..c661a08acb3df692a2bda660fb1541fa342c938d 100644
 --- a/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc
 +++ b/chrome/browser/ui/views/frame/horizontal_tab_strip_region_view.cc
-@@ -156,13 +156,13 @@ void UpdateBorderInsetsIfNeeded(views::View* view,
+@@ -160,13 +160,13 @@ void UpdateBorderInsetsIfNeeded(views::View* view,
  std::unique_ptr<TabStrip> CreateTabStrip(
      TabStripRegionView* tab_strip_region_view,
      BrowserView* browser_view) {
@@ -20,7 +20,7 @@ index b16cbb3712621614d311ad56e3138ffbc8fde09b..3dcc82626753d0ff466daf67c40cf423
                                                std::move(hover_card_controller));
    return tab_strip;
  }
-@@ -224,7 +224,7 @@ HorizontalTabStripRegionViewOld::HorizontalTabStripRegionViewOld(
+@@ -228,7 +228,7 @@ HorizontalTabStripRegionViewOld::HorizontalTabStripRegionViewOld(
  
    if (ShouldShowNewTabButton(browser)) {
      std::unique_ptr<TabStripControlButton> tab_strip_control_button =
@@ -29,7 +29,7 @@ index b16cbb3712621614d311ad56e3138ffbc8fde09b..3dcc82626753d0ff466daf67c40cf423
              base::BindRepeating(&TabStrip::NewTabButtonPressed,
                                  base::Unretained(tab_strip_)),
              features::IsRoundedIconsEnabled()
-@@ -455,14 +455,14 @@ void HorizontalTabStripRegionViewOld::InitializeTabStrip() {
+@@ -459,14 +459,14 @@ void HorizontalTabStripRegionViewOld::InitializeTabStrip() {
    }
  
    tab_strip_->Initialize();
@@ -46,7 +46,7 @@ index b16cbb3712621614d311ad56e3138ffbc8fde09b..3dcc82626753d0ff466daf67c40cf423
    tab_strip_->Reset();
  }
  
-@@ -587,7 +587,7 @@ void HorizontalTabStripRegionViewOld::UpdateButtonBorders() {
+@@ -618,7 +618,7 @@ void HorizontalTabStripRegionViewOld::UpdateButtonBorders() {
    const int extra_vertical_space =
        GetLayoutConstant(LayoutConstant::kTabStripHeight) -
        GetLayoutConstant(LayoutConstant::kTabstripToolbarOverlap) -
@@ -55,7 +55,7 @@ index b16cbb3712621614d311ad56e3138ffbc8fde09b..3dcc82626753d0ff466daf67c40cf423
    const int top_inset = extra_vertical_space / 2;
    const int bottom_inset =
        extra_vertical_space - top_inset +
-@@ -1163,13 +1163,16 @@ void HorizontalTabStripRegionViewNew::OnGlassFrameEligibilityChanged(
+@@ -1201,13 +1201,16 @@ void HorizontalTabStripRegionViewNew::OnGlassFrameEligibilityChanged(
    }
  }
  

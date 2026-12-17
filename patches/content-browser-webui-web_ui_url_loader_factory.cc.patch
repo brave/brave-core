@@ -1,5 +1,5 @@
 diff --git a/content/browser/webui/web_ui_url_loader_factory.cc b/content/browser/webui/web_ui_url_loader_factory.cc
-index 0c024177d97dedc17479c6e46a83279bef408855..67b59aec8841387ecf645e866fd004a89cae8960 100644
+index 75b009d56a67a077bd2c6ee269156a1301a5f989..8564a9e15c33e5789491575d62619dbedc958644 100644
 --- a/content/browser/webui/web_ui_url_loader_factory.cc
 +++ b/content/browser/webui/web_ui_url_loader_factory.cc
 @@ -233,6 +233,17 @@ void StartURLLoader(

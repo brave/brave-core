@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/browser_frame_view_linux_native.h b/chrome/browser/ui/views/frame/browser_frame_view_linux_native.h
-index 08ebf82338857e8e931cbe2375432ebbe6d7fc7b..9dcbd8a597812c516c8de04dbc2b5e669d759d1c 100644
+index ba38e705c4e224f39015c070dc1bf844a148318c..aee1c1c42ea972dfb3f0ca9d8ed4448a9ab2b78a 100644
 --- a/chrome/browser/ui/views/frame/browser_frame_view_linux_native.h
 +++ b/chrome/browser/ui/views/frame/browser_frame_view_linux_native.h
 @@ -47,6 +47,7 @@ class BrowserFrameViewLinuxNative : public BrowserFrameViewLinux {

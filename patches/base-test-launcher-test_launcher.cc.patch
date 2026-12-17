@@ -1,8 +1,8 @@
 diff --git a/base/test/launcher/test_launcher.cc b/base/test/launcher/test_launcher.cc
-index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee141d2ced43 100644
+index 741e822981011fdcc43b7fa1ac60b590ed41a4b0..5a53faa2beb6193b475ec25b67132afd1bb00193 100644
 --- a/base/test/launcher/test_launcher.cc
 +++ b/base/test/launcher/test_launcher.cc
-@@ -501,7 +501,7 @@ int LaunchChildTestProcessWithOptions(const CommandLine& command_line,
+@@ -500,7 +500,7 @@ int LaunchChildTestProcessWithOptions(const CommandLine& command_line,
    DCHECK(!new_options.job_handle);
  
    win::ScopedHandle job_handle;
@@ -11,7 +11,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
      job_handle.Set(CreateJobObject(NULL, NULL));
      if (!job_handle.is_valid()) {
        LOG(ERROR) << "Could not create JobObject.";
-@@ -721,7 +721,7 @@ struct ChildProcessResults {
+@@ -720,7 +720,7 @@ struct ChildProcessResults {
  // dirs are not supported.
  FilePath CreateChildTempDirIfSupported(const FilePath& task_temp_dir,
                                         int child_index) {
@@ -20,7 +20,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
      return FilePath();
    }
    FilePath child_temp = task_temp_dir.AppendASCII(NumberToString(child_index));
-@@ -750,7 +750,7 @@ ChildProcessResults DoLaunchChildTestProcess(
+@@ -749,7 +749,7 @@ ChildProcessResults DoLaunchChildTestProcess(
      const FilePath& result_file,
      TimeDelta timeout_per_test,
      size_t num_tests,
@@ -29,7 +29,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
      bool redirect_stdio,
      TestLauncherDelegate* delegate) {
    TimeTicks start_time = TimeTicks::Now();
-@@ -868,7 +868,7 @@ std::vector<std::string> ExtractTestsFromFilter(const std::string& filter,
+@@ -867,7 +867,7 @@ std::vector<std::string> ExtractTestsFromFilter(const std::string& filter,
  // and control running pre tests in sequence.
  class TestRunner {
   public:
@@ -38,7 +38,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
                        size_t max_workers = 1u,
                        size_t batch_size = 1u)
        : launcher_(launcher),
-@@ -925,7 +925,7 @@ class TestRunner {
+@@ -924,7 +924,7 @@ class TestRunner {
  
    ThreadChecker thread_checker_;
  
@@ -47,7 +47,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
    JobHandle job_handle_;
    // Max number of workers to use.
    const size_t max_workers_;
-@@ -1076,7 +1076,7 @@ const char kIsolatedScriptRunDisabledTestsFlag[] =
+@@ -1075,7 +1075,7 @@ const char kIsolatedScriptRunDisabledTestsFlag[] =
  const char kIsolatedScriptTestFilterFlag[] = "isolated-script-test-filter";
  const char kIsolatedScriptTestRepeatFlag[] = "isolated-script-test-repeat";
  
@@ -56,7 +56,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
   public:
    TestInfo() = default;
    TestInfo(const TestInfo& other) = default;
-@@ -1116,7 +1116,7 @@ class TestLauncher::TestInfo {
+@@ -1115,7 +1115,7 @@ class TestLauncher::TestInfo {
    bool pre_test_;
  };
  
@@ -65,7 +65,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
      : test_case_name_(test_id.test_case_name),
        test_name_(test_id.test_name),
        file_(test_id.file),
-@@ -1125,7 +1125,7 @@ TestLauncher::TestInfo::TestInfo(const TestIdentifier& test_id)
+@@ -1124,7 +1124,7 @@ TestLauncher::TestInfo::TestInfo(const TestIdentifier& test_id)
                  test_name_.contains(kDisabledTestPrefix)),
        pre_test_(test_name_.contains(kPreTestPrefix)) {}
  
@@ -74,7 +74,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
    std::string test_name = GetFullName();
    if (disabled_) {
      ReplaceSubstringsAfterOffset(&test_name, 0, kDisabledTestPrefix,
-@@ -1134,11 +1134,11 @@ std::string TestLauncher::TestInfo::GetDisabledStrippedName() const {
+@@ -1133,11 +1133,11 @@ std::string TestLauncher::TestInfo::GetDisabledStrippedName() const {
    return test_name;
  }
  
@@ -88,7 +88,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
    std::string name = test_name_;
    if (disabled_) {
      ReplaceSubstringsAfterOffset(&name, 0, kDisabledTestPrefix,
-@@ -1152,7 +1152,7 @@ std::string TestLauncher::TestInfo::GetPreName() const {
+@@ -1151,7 +1151,7 @@ std::string TestLauncher::TestInfo::GetPreName() const {
    return FormatFullTestName(case_name, kPreTestPrefix + name);
  }
  
@@ -97,7 +97,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
    std::string test_name = GetDisabledStrippedName();
    if (pre_test_) {
      ReplaceSubstringsAfterOffset(&test_name, 0, kPreTestPrefix,
-@@ -1167,12 +1167,12 @@ bool TestLauncherDelegate::ShouldRunTest(const TestIdentifier& test) {
+@@ -1166,12 +1166,12 @@ bool TestLauncherDelegate::ShouldRunTest(const TestIdentifier& test) {
    return true;
  }
  
@@ -114,7 +114,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
                             size_t parallel_jobs,
                             size_t retry_limit)
      : launcher_delegate_(launcher_delegate),
-@@ -1191,11 +1191,11 @@ TestLauncher::TestLauncher(TestLauncherDelegate* launcher_delegate,
+@@ -1190,11 +1190,11 @@ TestLauncher::TestLauncher(TestLauncherDelegate* launcher_delegate,
        watchdog_timer_(FROM_HERE,
                        kOutputTimeout,
                        this,
@@ -128,7 +128,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
  #if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS)
    StopTestLauncherForkServer();
  #endif
-@@ -1209,7 +1209,7 @@ TestLauncher::~TestLauncher() {
+@@ -1208,7 +1208,7 @@ TestLauncher::~TestLauncher() {
    }
  }
  
@@ -137,7 +137,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
    base::PlatformThread::SetName("TestLauncherMain");
  
    if (!Init((command_line == nullptr) ? CommandLine::ForCurrentProcess()
-@@ -1231,7 +1231,7 @@ bool TestLauncher::Run(CommandLine* command_line) {
+@@ -1230,7 +1230,7 @@ bool TestLauncher::Run(CommandLine* command_line) {
  
    auto controller = base::FileDescriptorWatcher::WatchReadable(
        g_shutdown_pipe[0],
@@ -146,7 +146,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
                            Unretained(this)));
  #endif  // BUILDFLAG(IS_POSIX)
  
-@@ -1284,7 +1284,7 @@ bool TestLauncher::Run(CommandLine* command_line) {
+@@ -1283,7 +1283,7 @@ bool TestLauncher::Run(CommandLine* command_line) {
    return run_result;
  }
  
@@ -155,7 +155,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
      scoped_refptr<TaskRunner> task_runner,
      const std::vector<std::string>& test_names,
      const FilePath& task_temp_dir,
-@@ -1312,7 +1312,7 @@ void TestLauncher::LaunchChildGTestProcess(
+@@ -1311,7 +1311,7 @@ void TestLauncher::LaunchChildGTestProcess(
    // on a worker pool thread.
    task_runner->PostTask(
        FROM_HERE,
@@ -164,7 +164,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
                 result_file, process_results.output_file_contents,
                 process_results.elapsed_time, process_results.exit_code,
                 process_results.was_timeout, process_results.thread_id,
-@@ -1344,7 +1344,7 @@ TestResult::Status MissingResultStatus(size_t tests_to_run_count,
+@@ -1343,7 +1343,7 @@ TestResult::Status MissingResultStatus(size_t tests_to_run_count,
  }
  
  // Returns interpreted test results.
@@ -173,7 +173,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
      const std::vector<std::string>& test_names,
      const FilePath& result_file,
      const std::string& output,
-@@ -1453,7 +1453,7 @@ void TestLauncher::ProcessTestResults(
+@@ -1452,7 +1452,7 @@ void TestLauncher::ProcessTestResults(
    }
  }
  
@@ -182,7 +182,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
    ++test_finished_count_;
  
    TestResult result(original_result);
-@@ -1503,7 +1503,7 @@ void TestLauncher::OnTestFinished(const TestResult& original_result) {
+@@ -1502,7 +1502,7 @@ void TestLauncher::OnTestFinished(const TestResult& original_result) {
    // There are no results for this tests,
    // most likley due to another test failing in the same batch.
    if (result.status != TestResult::TEST_SKIPPED) {
@@ -191,7 +191,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
    }
  
    // TODO(phajdan.jr): Align counter (padding).
-@@ -1609,7 +1609,7 @@ bool LoadFilterFile(const FilePath& file_path,
+@@ -1607,7 +1607,7 @@ bool LoadFilterFile(const FilePath& file_path,
    return true;
  }
  
@@ -200,7 +200,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
      const CommandLine* command_line) const {
    if (command_line->HasSwitch(kGTestFilterFlag)) {
      LOG(ERROR) << "Found " << switches::kTestLauncherFilterFile;
-@@ -1628,7 +1628,7 @@ bool TestLauncher::IsOnlyExactPositiveFilterFromFile(
+@@ -1626,7 +1626,7 @@ bool TestLauncher::IsOnlyExactPositiveFilterFromFile(
    return true;
  }
  
@@ -209,7 +209,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
    // Initialize sharding. Command line takes precedence over legacy environment
    // variables.
    if (command_line->HasSwitch(switches::kTestLauncherTotalShards) &&
-@@ -1947,7 +1947,7 @@ bool TestLauncher::Init(CommandLine* command_line) {
+@@ -1949,7 +1949,7 @@ bool TestLauncher::Init(CommandLine* command_line) {
    return true;
  }
  
@@ -218,7 +218,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
    std::vector<TestIdentifier> tests;
    if (!launcher_delegate_->GetTests(&tests)) {
      LOG(ERROR) << "Failed to get list of tests.";
-@@ -2002,7 +2002,7 @@ bool TestLauncher::InitTests() {
+@@ -2004,7 +2004,7 @@ bool TestLauncher::InitTests() {
    return true;
  }
  
@@ -227,7 +227,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
    if (command_line->HasSwitch(kGTestShuffleFlag)) {
      uint32_t shuffle_seed;
      if (command_line->HasSwitch(kGTestRandomSeedFlag)) {
-@@ -2038,7 +2038,7 @@ bool TestLauncher::ShuffleTests(CommandLine* command_line) {
+@@ -2040,7 +2040,7 @@ bool TestLauncher::ShuffleTests(CommandLine* command_line) {
    return true;
  }
  
@@ -236,7 +236,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
    bool result = true;
    absl::flat_hash_set<std::string> disabled_tests;
    absl::flat_hash_map<std::string, TestInfo> pre_tests;
-@@ -2099,12 +2099,12 @@ bool TestLauncher::ProcessAndValidateTests() {
+@@ -2101,12 +2101,12 @@ bool TestLauncher::ProcessAndValidateTests() {
    return result;
  }
  
@@ -251,7 +251,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
      std::vector<std::string> filter_a,
      std::vector<std::string> filter_b) {
    has_at_least_one_positive_filter_ = !filter_a.empty() || !filter_b.empty();
-@@ -2135,7 +2135,7 @@ void TestLauncher::CombinePositiveTestFilters(
+@@ -2137,7 +2137,7 @@ void TestLauncher::CombinePositiveTestFilters(
    }
  }
  
@@ -260,7 +260,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
      std::string_view prefix_stripped_name) const {
    CHECK(!StartsWith(prefix_stripped_name, kPreTestPrefix));
    CHECK(!StartsWith(prefix_stripped_name, kDisabledTestPrefix));
-@@ -2143,7 +2143,7 @@ bool TestLauncher::ShouldRunInCurrentShard(
+@@ -2145,7 +2145,7 @@ bool TestLauncher::ShouldRunInCurrentShard(
           static_cast<uint32_t>(shard_index_);
  }
  
@@ -269,7 +269,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
    std::vector<std::string> test_names;
    // To support RTS(regression test selection), which may have 100,000 or
    // more exact gtest filter, we first split filter into exact filter
-@@ -2266,7 +2266,7 @@ std::vector<std::string> TestLauncher::CollectTests() {
+@@ -2270,7 +2270,7 @@ std::vector<std::string> TestLauncher::CollectTests() {
    return test_names;
  }
  
@@ -278,7 +278,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
    std::vector<std::string> original_test_names = CollectTests();
  
    std::vector<std::string> test_names;
-@@ -2307,7 +2307,7 @@ void TestLauncher::RunTests() {
+@@ -2311,7 +2311,7 @@ void TestLauncher::RunTests() {
    test_runner.Run(test_names);
  }
  
@@ -287,7 +287,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
    for (const auto& filter : positive_test_filter_) {
      if (filter.empty()) {
        continue;
-@@ -2334,7 +2334,7 @@ void TestLauncher::PrintFuzzyMatchingTestNames() {
+@@ -2338,7 +2338,7 @@ void TestLauncher::PrintFuzzyMatchingTestNames() {
    }
  }
  
@@ -296,7 +296,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
    while (!tests_to_retry_.empty() && retries_left_ > 0) {
      // Retry all tests that depend on a failing test.
      std::vector<std::string> test_names;
-@@ -2364,7 +2364,7 @@ bool TestLauncher::RunRetryTests() {
+@@ -2368,7 +2368,7 @@ bool TestLauncher::RunRetryTests() {
    return tests_to_retry_.empty();
  }
  
@@ -305,7 +305,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
    test_started_count_ = 0;
    test_finished_count_ = 0;
    test_success_count_ = 0;
-@@ -2376,7 +2376,7 @@ void TestLauncher::OnTestIterationStart() {
+@@ -2380,7 +2380,7 @@ void TestLauncher::OnTestIterationStart() {
  #if BUILDFLAG(IS_POSIX)
  // I/O watcher for the reading end of the self-pipe above.
  // Terminates any launched child processes and exits the process.
@@ -314,7 +314,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
    fprintf(stdout, "\nCaught signal. Killing spawned test processes...\n");
    fflush(stdout);
  
-@@ -2389,7 +2389,7 @@ void TestLauncher::OnShutdownPipeReadable() {
+@@ -2393,7 +2393,7 @@ void TestLauncher::OnShutdownPipeReadable() {
  }
  #endif  // BUILDFLAG(IS_POSIX)
  
@@ -323,7 +323,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
      const std::vector<std::string>& additional_tags) {
    if (!summary_path_.empty()) {
      if (!results_tracker_.SaveSummaryAsJSON(summary_path_, additional_tags)) {
-@@ -2403,7 +2403,7 @@ void TestLauncher::MaybeSaveSummaryAsJSON(
+@@ -2407,7 +2407,7 @@ void TestLauncher::MaybeSaveSummaryAsJSON(
    }
  }
  
@@ -332,7 +332,7 @@ index 19f9a9c5cb7951647e2ce1d5cc76176af8262ed0..6c32497bce81a53b3adcc2441ccfee14
    TestResultsTracker::TestStatusMap tests_by_status(
        results_tracker_.GetTestStatusMapForCurrentIteration());
    if (tests_by_status.contains(TestResult::TEST_UNKNOWN)) {
-@@ -2414,7 +2414,7 @@ void TestLauncher::OnTestIterationFinished() {
+@@ -2418,7 +2418,7 @@ void TestLauncher::OnTestIterationFinished() {
    results_tracker_.MaybePrintLeaks();
  }
  

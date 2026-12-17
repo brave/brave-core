@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/autocomplete/BUILD.gn b/chrome/browser/autocomplete/BUILD.gn
-index 41f81e178af3c8e5981dc835230fac1264d5c43e..2d051829c1a410d01d4635db6456a0f0bb700add 100644
+index 8b4114124e0d5067b33c78124a5dab3332a67b2a..862800aeda2782f34ab133e5d419c53fa626e457 100644
 --- a/chrome/browser/autocomplete/BUILD.gn
 +++ b/chrome/browser/autocomplete/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -18,7 +18,7 @@ index 41f81e178af3c8e5981dc835230fac1264d5c43e..2d051829c1a410d01d4635db6456a0f0
  
    if (is_android) {
      sources += [ "../android/autocomplete/tab_matcher_android.h" ]
-@@ -113,6 +115,7 @@ source_set("impl") {
+@@ -114,6 +116,7 @@ source_set("impl") {
      "//components/unified_consent",
      "//content/public/browser",
    ]

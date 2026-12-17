@@ -1,5 +1,5 @@
 diff --git a/components/autofill/core/browser/ui/autofill_external_delegate.cc b/components/autofill/core/browser/ui/autofill_external_delegate.cc
-index ef3fe52f1ce0e118daac70b9fcc6e84b6ab4dd6a..5dae15d223d2fb7e2cfbd09d798825a92d620d6d 100644
+index 1a74a58ccd087eb05f5f3ae4d3175f6db7b4a4e0..23290ff9a1b1a39570d8c7a74b8f79630b5184c1 100644
 --- a/components/autofill/core/browser/ui/autofill_external_delegate.cc
 +++ b/components/autofill/core/browser/ui/autofill_external_delegate.cc
 @@ -35,6 +35,7 @@
@@ -10,7 +10,7 @@ index ef3fe52f1ce0e118daac70b9fcc6e84b6ab4dd6a..5dae15d223d2fb7e2cfbd09d798825a9
  #if BUILDFLAG(IS_ANDROID)
  #include "base/android/device_info.h"
  #endif
-@@ -555,6 +556,13 @@ void AutofillExternalDelegate::AttemptToDisplayAutofillSuggestions(
+@@ -534,6 +535,13 @@ void AutofillExternalDelegate::AttemptToDisplayAutofillSuggestions(
    // updated to match.
    InsertDataListValues(last_query_.field_datalist_options, suggestions);
  
@@ -24,7 +24,7 @@ index ef3fe52f1ce0e118daac70b9fcc6e84b6ab4dd6a..5dae15d223d2fb7e2cfbd09d798825a9
    // TODO(crbug.com/362630793): Try to eliminate this state. The controller
    // should be the one that knows about what suggestions were shown and passes
    // it on, not AED.
-@@ -933,6 +941,9 @@ void AutofillExternalDelegate::DidAcceptSuggestion(
+@@ -900,6 +908,9 @@ void AutofillExternalDelegate::DidAcceptSuggestion(
      const SuggestionMetadata& metadata,
      const FormGlobalId& form_id,
      const FieldGlobalId& field_id) {

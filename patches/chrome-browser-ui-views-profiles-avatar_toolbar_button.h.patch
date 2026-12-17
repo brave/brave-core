@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/profiles/avatar_toolbar_button.h b/chrome/browser/ui/views/profiles/avatar_toolbar_button.h
-index 19282c45593653966fe58892e99c8fe3da63e4b0..1260715f085a3a36316bae33cd007a2c96f39f00 100644
+index bd6d55f9168ee7aa79d8a00aefc07801d0dfe079..071d50b66f5ad95c2d75b44a5890156a2bbbd58a 100644
 --- a/chrome/browser/ui/views/profiles/avatar_toolbar_button.h
 +++ b/chrome/browser/ui/views/profiles/avatar_toolbar_button.h
-@@ -87,6 +87,7 @@ class AvatarToolbarButton : public ToolbarButton,
+@@ -88,6 +88,7 @@ class AvatarToolbarButton : public ToolbarButton,
    void OnBoundsChanged(const gfx::Rect& previous_bounds) override;
  
   private:

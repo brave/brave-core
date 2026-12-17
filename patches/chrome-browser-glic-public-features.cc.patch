@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/glic/public/features.cc b/chrome/browser/glic/public/features.cc
-index 211f7a5151a12c6dc580fa80c80f7578b7eb4e9c..21114151693dc717b36f450f09ba6ba7662aa2ed 100644
+index f2a657f83a3666be7d43cdad67c4b950acf3173d..f452b2091f7f9a58daa63dcde2cbf7235dd9bc6a 100644
 --- a/chrome/browser/glic/public/features.cc
 +++ b/chrome/browser/glic/public/features.cc
-@@ -255,13 +255,8 @@ bool IsGlicNativeLoadingPlaceholderEnabled() {
+@@ -231,13 +231,8 @@ bool IsGlicNativeLoadingPlaceholderEnabled() {
           !base::FeatureList::IsEnabled(kGlicNoWebUiLoader);
  }
  

@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/common/BUILD.gn b/third_party/blink/common/BUILD.gn
-index 3551692dac97cb9b2ffcbdc79edc91d6bb93c8d3..cc73fa4ff6ffc21810e906366889f615cbc094f1 100644
+index dd6cb3e9db1d66796ce7761415af8e17d055bf19..38c5669d0fd3ece9025da0af5e012656feb43dc5 100644
 --- a/third_party/blink/common/BUILD.gn
 +++ b/third_party/blink/common/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index 3551692dac97cb9b2ffcbdc79edc91d6bb93c8d3..cc73fa4ff6ffc21810e906366889f615
  import("//build/config/features.gni")
  import("//build/config/rust.gni")
  import("//build/nocompile.gni")
-@@ -332,6 +333,7 @@ source_set("common") {
+@@ -333,6 +334,7 @@ source_set("common") {
      "//ui/events/mojom:event_latency_metadata_mojom",
      "//ui/latency/mojom:shared_mojom_traits",
    ]
@@ -18,7 +18,7 @@ index 3551692dac97cb9b2ffcbdc79edc91d6bb93c8d3..cc73fa4ff6ffc21810e906366889f615
  
    if (is_android) {
      sources += [
-@@ -467,6 +469,7 @@ source_set("common_unittests_sources") {
+@@ -469,6 +471,7 @@ source_set("common_unittests_sources") {
      "//v8",
      "//v8:v8_libplatform",
    ]

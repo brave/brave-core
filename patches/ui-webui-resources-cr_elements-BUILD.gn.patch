@@ -1,5 +1,5 @@
 diff --git a/ui/webui/resources/cr_elements/BUILD.gn b/ui/webui/resources/cr_elements/BUILD.gn
-index 3ed43e74ee61a646328f1a9a27046484d8171110..1022b16fdbfcf20111f2f9654673b79a2aa26ded 100644
+index e42be3edcc2054148671039df42d3b54681c4a45..ba29490195e51fee2220b8b124865d04aca530a8 100644
 --- a/ui/webui/resources/cr_elements/BUILD.gn
 +++ b/ui/webui/resources/cr_elements/BUILD.gn
 @@ -48,6 +48,9 @@ build_webui("build") {

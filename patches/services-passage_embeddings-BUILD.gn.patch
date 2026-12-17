@@ -1,5 +1,5 @@
 diff --git a/services/passage_embeddings/BUILD.gn b/services/passage_embeddings/BUILD.gn
-index bef9d3d17b844924caca58911961f2150dde52b6..c59af0f81b515507ad5c1dcd364ed56cf4a903fe 100644
+index e48503d6e277520060785b229e92494c44ff52b8..608d06a62e24e54d1ac1c39459f1598364766219 100644
 --- a/services/passage_embeddings/BUILD.gn
 +++ b/services/passage_embeddings/BUILD.gn
 @@ -53,6 +53,7 @@ source_set("tests") {

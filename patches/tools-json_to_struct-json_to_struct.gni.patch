@@ -1,8 +1,8 @@
 diff --git a/tools/json_to_struct/json_to_struct.gni b/tools/json_to_struct/json_to_struct.gni
-index 121f2bd1ffb26c01b950d929a06e487aeffe2079..adedce0155cd3f0d40e4a8b69683dca9106da9d3 100644
+index 16fb49e0fb496e7f0d7ee2e9beac5c94c92b2ba1..fe867fdd26b74fc30636730ec5b510aa0a7c7ca5 100644
 --- a/tools/json_to_struct/json_to_struct.gni
 +++ b/tools/json_to_struct/json_to_struct.gni
-@@ -70,6 +70,9 @@ template("json_to_struct") {
+@@ -72,6 +72,9 @@ template("json_to_struct") {
      }
  
      sources = get_target_outputs(":$action_name")

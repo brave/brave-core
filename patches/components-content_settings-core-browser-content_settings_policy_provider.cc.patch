@@ -1,8 +1,8 @@
 diff --git a/components/content_settings/core/browser/content_settings_policy_provider.cc b/components/content_settings/core/browser/content_settings_policy_provider.cc
-index 9f97b1987ff3741c883cfb775d5755055f3bd09d..09f9ce9f65ff470b218aeac1fe4615d3e1c94a49 100644
+index fd113d027513d2d51b7616d850f33e7c98ac3211..1bb700a2bbb9c25cfc2f50c7dea219750968862d 100644
 --- a/components/content_settings/core/browser/content_settings_policy_provider.cc
 +++ b/components/content_settings/core/browser/content_settings_policy_provider.cc
-@@ -19,6 +19,7 @@
+@@ -20,6 +20,7 @@
  #include "base/metrics/histogram_functions.h"
  #include "base/trace_event/trace_event.h"
  #include "base/values.h"
@@ -10,7 +10,7 @@ index 9f97b1987ff3741c883cfb775d5755055f3bd09d..09f9ce9f65ff470b218aeac1fe4615d3
  #include "components/content_settings/core/browser/content_settings_info.h"
  #include "components/content_settings/core/browser/content_settings_origin_value_map.h"
  #include "components/content_settings/core/browser/content_settings_registry.h"
-@@ -52,6 +53,10 @@ struct PrefsForManagedContentSettingsMapEntry {
+@@ -53,6 +54,10 @@ struct PrefsForManagedContentSettingsMapEntry {
  // verifies this invariant or documents any necessary deviation.
  constexpr PrefsForManagedContentSettingsMapEntry
      kPrefsForManagedContentSettingsMap[] = {
@@ -21,7 +21,7 @@ index 9f97b1987ff3741c883cfb775d5755055f3bd09d..09f9ce9f65ff470b218aeac1fe4615d3
          {prefs::kManagedAutomaticDownloadsAllowedForUrls,
           ContentSettingsType::AUTOMATIC_DOWNLOADS, CONTENT_SETTING_ALLOW},
          {prefs::kManagedAutomaticDownloadsBlockedForUrls,
-@@ -196,6 +201,8 @@ constexpr PrefsForManagedContentSettingsMapEntry
+@@ -197,6 +202,8 @@ constexpr PrefsForManagedContentSettingsMapEntry
  };
  
  constexpr const char* kManagedPrefs[] = {
@@ -30,7 +30,7 @@ index 9f97b1987ff3741c883cfb775d5755055f3bd09d..09f9ce9f65ff470b218aeac1fe4615d3
      prefs::kManagedAutomaticDownloadsAllowedForUrls,
      prefs::kManagedAutomaticDownloadsBlockedForUrls,
      prefs::kManagedAutomaticFullscreenAllowedForUrls,
-@@ -273,6 +280,11 @@ constexpr const char* kManagedPrefs[] = {
+@@ -274,6 +281,11 @@ constexpr const char* kManagedPrefs[] = {
  // the preference default content settings. If a default content settings type
  // is managed any user defined exceptions (patterns) for this type are ignored.
  constexpr const char* kManagedDefaultPrefs[] = {
@@ -42,7 +42,7 @@ index 9f97b1987ff3741c883cfb775d5755055f3bd09d..09f9ce9f65ff470b218aeac1fe4615d3
      prefs::kManagedDefaultAdsSetting,
      prefs::kManagedDefaultAutomaticDownloadsSetting,
      prefs::kManagedDefaultClipboardSetting,
-@@ -412,6 +424,16 @@ struct PolicyProvider::PrefsForManagedDefaultMapEntry {
+@@ -370,6 +382,16 @@ struct PolicyProvider::PrefsForManagedDefaultMapEntry {
  // static
  const PolicyProvider::PrefsForManagedDefaultMapEntry
      PolicyProvider::kPrefsForManagedDefault[] = {

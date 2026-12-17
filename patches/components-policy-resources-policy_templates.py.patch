@@ -1,8 +1,8 @@
 diff --git a/components/policy/resources/policy_templates.py b/components/policy/resources/policy_templates.py
-index 84b6587702556427598de34e5a62ce0560133316..6565172741d0d2f4f99ca161d9e08811240971e7 100755
+index 241aaa047ad5badc3008f97e0f8ac92b91c55d13..4be61629beb287e38d91f69139b723fcd8979ed8 100755
 --- a/components/policy/resources/policy_templates.py
 +++ b/components/policy/resources/policy_templates.py
-@@ -539,5 +539,7 @@ def main():
+@@ -623,5 +623,7 @@ def main():
          _WriteDepFile(args.deps_file, args.dest, files)
  
  

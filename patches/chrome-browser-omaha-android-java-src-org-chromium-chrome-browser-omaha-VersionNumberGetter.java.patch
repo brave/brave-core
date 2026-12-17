@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/VersionNumberGetter.java b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/VersionNumberGetter.java
-index 8e3f7d34d6291829c62db419247792ef69befedd..37d8a75b21c78b0759bf49365130c3a33a9368a4 100644
+index 2fbb243aa107a9d475c02c8988fc3821f3547467..a6a3cd8441cfd8c7c9ebee4b58127ae4d7c42682 100644
 --- a/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/VersionNumberGetter.java
 +++ b/chrome/browser/omaha/android/java/src/org/chromium/chrome/browser/omaha/VersionNumberGetter.java
-@@ -63,7 +63,7 @@ public class VersionNumberGetter {
+@@ -64,7 +64,7 @@ public class VersionNumberGetter {
       * @return The latest version if we retrieved one from the Omaha server, or "" if we haven't.
       */
      public String getCurrentlyUsedVersion() {

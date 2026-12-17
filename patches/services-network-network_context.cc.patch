@@ -1,5 +1,5 @@
 diff --git a/services/network/network_context.cc b/services/network/network_context.cc
-index fbccf89a6d251bee2a4b9c73ae333e67803fd09e..c569b20874f0174fea6b122c502105cf0add53b4 100644
+index c6e7b8e42d77ae4ef3c316a47d9fdfc4faae1620..208dbdec86f2130105a02c504ca9e622e93ac151 100644
 --- a/services/network/network_context.cc
 +++ b/services/network/network_context.cc
 @@ -894,6 +894,8 @@ NetworkContext::NetworkContext(
@@ -11,7 +11,7 @@ index fbccf89a6d251bee2a4b9c73ae333e67803fd09e..c569b20874f0174fea6b122c502105cf
  
    cookie_manager_ = std::make_unique<CookieManager>(
        url_request_context_, std::move(session_cleanup_cookie_store),
-@@ -3418,6 +3420,7 @@ WebTransport* NetworkContext::GetWebTransportForTesting() {
+@@ -3421,6 +3423,7 @@ WebTransport* NetworkContext::GetWebTransportForTesting() {
  void NetworkContext::OnHttpAuthDynamicParamsChanged(
      const mojom::HttpAuthDynamicParams*
          http_auth_dynamic_network_service_params) {
@@ -19,7 +19,7 @@ index fbccf89a6d251bee2a4b9c73ae333e67803fd09e..c569b20874f0174fea6b122c502105cf
    http_auth_merged_preferences_.SetServerAllowlist(
        http_auth_dynamic_network_service_params->server_allowlist);
    http_auth_merged_preferences_.SetDelegateAllowlist(
-@@ -3464,6 +3467,11 @@ void NetworkContext::OnHttpAuthDynamicParamsChanged(
+@@ -3467,6 +3470,11 @@ void NetworkContext::OnHttpAuthDynamicParamsChanged(
    http_auth_merged_preferences_.set_http_auth_scheme_filter(
        base::BindRepeating(&NetworkContext::IsAllowedToUseAllHttpAuthSchemes,
                            base::Unretained(this)));

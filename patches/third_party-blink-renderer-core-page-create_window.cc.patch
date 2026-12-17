@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/renderer/core/page/create_window.cc b/third_party/blink/renderer/core/page/create_window.cc
-index 1b7331209d5975560b512478e62f9cc4c61d47b1..ff3a93773d567067d76ae1f2c81eb0c3d5e9042e 100644
+index 17b600934496338b006286c05776f9e1fb0b2e66..3950477d85575d0d4f25f19e6781ba6a7ab77788 100644
 --- a/third_party/blink/renderer/core/page/create_window.cc
 +++ b/third_party/blink/renderer/core/page/create_window.cc
 @@ -308,12 +308,16 @@ WebWindowFeatures ParseWindowFeatures(const String& feature_string,

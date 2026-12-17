@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/location_bar/location_icon_view.cc b/chrome/browser/ui/views/location_bar/location_icon_view.cc
-index 035e8b5c14254c62a168f8d8309fa164d0b3e59f..e91ebde8a9bc8b293ac3f0bff4ee4caa19e5868c 100644
+index 623388b25c2066cf1d0fd8b5b4839e7ffd55a877..a077bbc9f12b1eec17112de50511d3c23fe1eee0 100644
 --- a/chrome/browser/ui/views/location_bar/location_icon_view.cc
 +++ b/chrome/browser/ui/views/location_bar/location_icon_view.cc
-@@ -345,6 +345,7 @@ void LocationIconView::UpdateBackground() {
+@@ -348,6 +348,7 @@ void LocationIconView::UpdateBackground() {
                              : kColorOmniboxIconBackground);
  
    SetBackgroundColor(GetColorProvider()->GetColor(id));

@@ -1,8 +1,8 @@
 diff --git a/front_end/core/protocol_client/InspectorBackend.ts b/front_end/core/protocol_client/InspectorBackend.ts
-index 0da1af998607c967a26c206705ad87b5b3d7f05a..92e63ffc7680eae5fd9e52646c38a8771ca2be98 100644
+index d199d257ebf73c0f78ba4de1869f67d20d53c603..cdc65cde4e3be8378d2024a181a1c17a77135aca 100644
 --- a/front_end/core/protocol_client/InspectorBackend.ts
 +++ b/front_end/core/protocol_client/InspectorBackend.ts
-@@ -78,6 +78,7 @@ export class InspectorBackend implements InspectorBackendCommands.InspectorBacke
+@@ -75,6 +75,7 @@ export class InspectorBackend implements InspectorBackendCommands.InspectorBacke
      globalThis.Protocol ||= {};
  
      InspectorBackendCommands.registerCommands(this);

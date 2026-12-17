@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/webui/bookmarks/BUILD.gn b/chrome/browser/ui/webui/bookmarks/BUILD.gn
-index 8ab85dc462243fe9bf628ac4f6ffcb3ce81c8a70..fcf0720fe33d6480448a62cc832ca33a292f899a 100644
+index 0544d7cf0bfb848ea3d5c355f98362117e8e9f5c..7d7f12942498b3abc94cc5b07fba9cc8dc839f65 100644
 --- a/chrome/browser/ui/webui/bookmarks/BUILD.gn
 +++ b/chrome/browser/ui/webui/bookmarks/BUILD.gn
 @@ -24,6 +24,7 @@ source_set("bookmarks") {

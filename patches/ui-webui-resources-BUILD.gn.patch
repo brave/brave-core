@@ -1,5 +1,5 @@
 diff --git a/ui/webui/resources/BUILD.gn b/ui/webui/resources/BUILD.gn
-index 6728b7d603461272d1f25336776606a0b87212f6..1ae59ceb18d8cab589696c2402b2660eb8fc1624 100644
+index d3b16fbc3fc03146d343872cfa1052dd280e16b3..c8cc5052f00bb9a69553d4bf50ecbac7d141cded 100644
 --- a/ui/webui/resources/BUILD.gn
 +++ b/ui/webui/resources/BUILD.gn
 @@ -2,6 +2,8 @@

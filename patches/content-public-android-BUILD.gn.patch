@@ -1,5 +1,5 @@
 diff --git a/content/public/android/BUILD.gn b/content/public/android/BUILD.gn
-index 2aa1604a97b51c49eb745f7b0eeba38b4f3e820c..43e68e9f692007d46c4b7adb10fd49712c8de80c 100644
+index 7c90d830a3c7ea658298fdc0a8f7ef86911013b5..1385ab4bb30dad0c4d70383ec622aca0f69ad564 100644
 --- a/content/public/android/BUILD.gn
 +++ b/content/public/android/BUILD.gn
 @@ -2,6 +2,7 @@

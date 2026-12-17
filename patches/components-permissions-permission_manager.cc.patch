@@ -1,5 +1,5 @@
 diff --git a/components/permissions/permission_manager.cc b/components/permissions/permission_manager.cc
-index 3d2346c0d561116ce5eda35ddfe9e9e862873592..5f6afd9d446a55136608aac30972cd7e2dc37deb 100644
+index 81df27bca9be64626dcaeb91f5b291533b1b713f..ae37d049053623df4a1387ba964e4e8065e5ba19 100644
 --- a/components/permissions/permission_manager.cc
 +++ b/components/permissions/permission_manager.cc
 @@ -292,7 +292,9 @@ void PermissionManager::RequestPermissionsInternal(
