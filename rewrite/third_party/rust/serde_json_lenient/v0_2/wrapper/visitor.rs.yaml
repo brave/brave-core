@@ -1,0 +1,57 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: 'Import the large-integer bridge handlers.'
+    add_after_line:
+      line: 'use crate::{ffi, Dict, List};'
+      code: 'use crate::large_integers::{handle_large_i64, handle_large_u64};'
+
+  - description: |-
+      Add the `allow_64bit_numbers` option to `ValueVisitor`.
+
+      When set, integers outside the 32-bit range go to C++ as 64-bit values
+      instead of being turned into lossy doubles.
+    add_after_line:
+      line: 'recursion_depth_check: RecursionDepthCheck,'
+      code: '    allow_64bit_numbers: bool,'
+
+  - description: 'Take `allow_64bit_numbers` in `ValueVisitor::new()`.'
+    regex:
+      re_pattern: '(pub fn new\(target: [^)]*, max_depth: usize)\)'
+      replace: '\1, allow_64bit_numbers: bool)'
+
+  - description: 'Store `allow_64bit_numbers` in `ValueVisitor::new()`.'
+    add_after_line:
+      line: 'recursion_depth_check: RecursionDepthCheck(max_depth - 1),'
+      code: '            allow_64bit_numbers: allow_64bit_numbers,'
+
+  - description: 'Hand large `i64` values to C++ when allowed.'
+    regex:
+      re_pattern: '(fn visit_i64\b.*?Err\(_\) => )(self\.visit_f64\([^\n]*\)),'
+      re_flags: [DOTALL]
+      replace: |-
+        \1if !self.allow_64bit_numbers {
+                        \2
+                    } else {
+                        handle_large_i64(self.aggregate, value)
+                    }
+
+  - description: 'Hand large `u64` values to C++ when allowed.'
+    regex:
+      re_pattern: '(fn visit_u64\b.*?Err\(_\) => )(self\.visit_f64\([^\n]*\)),'
+      re_flags: [DOTALL]
+      replace: |-
+        \1if !self.allow_64bit_numbers {
+                        \2
+                    } else {
+                        handle_large_u64(self.aggregate, value)
+                    }
+
+  - description: 'Pass `allow_64bit_numbers` down to nested values.'
+    count: 2
+    add_after_line:
+      line: 'recursion_depth_check,'
+      code: '                allow_64bit_numbers: self.allow_64bit_numbers,'
