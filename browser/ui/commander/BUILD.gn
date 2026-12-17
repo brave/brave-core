@@ -145,7 +145,6 @@ source_set("unit_tests") {
     ":fuzzy_finder",
     "//base",
     "//brave/browser/ui",
-    "//brave/browser/ui:brave_tab_prefs",
     "//brave/components/commander/browser",
     "//chrome/browser/ui/window_metadata",
     "//chrome/test:test_support",
