@@ -284,8 +284,6 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
     @Override
     public void triggerLayoutInflation() {
         super.triggerLayoutInflation();
-        // New users start with items such as Exit hidden, before the customizer can show them.
-        CustomizeBraveMenu.initDefaultInvisibleItems(getResources());
         setContentView(R.layout.activity_welcome_onboarding);
 
         mSplashGuideline = findViewById(R.id.splash_anchor);
@@ -321,6 +319,8 @@ public class WelcomeOnboardingActivity extends FirstRunActivityBase
 
     @Override
     public void finishNativeInitialization() {
+        // New users start with items such as Exit hidden, before the customizer can show them.
+        CustomizeBraveMenu.initDefaultInvisibleItems(getResources());
         final String dayZeroVariant = getDayZeroVariant();
 
         mIsP3aManaged = BraveLocalState.get().isManagedPreference(BravePref.P3A_ENABLED);
