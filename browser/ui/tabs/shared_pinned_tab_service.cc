@@ -310,11 +310,7 @@ void SharedPinnedTabService::OnBrowserActivated(
 
   auto* model = browser->GetTabStripModel();
   DVLOG(2) << __FUNCTION__ << " " << model->count();
-  if (model->empty()) {
-    // Nothing to synchronize yet. This happens in tests that activate a
-    // browser before adding tabs to it.
-    return;
-  }
+  DCHECK_LT(0, model->count()) << "We're assuming that browser has tabs";
 
   SynchronizeNewBrowser(browser);
 
@@ -379,10 +375,6 @@ bool SharedPinnedTabService::BrowserClosing(TabStripModel* tab_strip_model) {
 void SharedPinnedTabService::OnBrowserClosed(BrowserWindowInterface* browser) {
   DVLOG(2) << __FUNCTION__;
   closing_browsers_.erase(browser);
-  // BrowserClosing() isn't called when a browser is destroyed directly, e.g.
-  // in tests.
-  browsers_.erase(browser);
-  in_tab_dragging_browsers_.erase(browser);
 
   // On Mac, even after the last browser is closed, the app could be still alive
   // on background. We should clean up the data in this case.
