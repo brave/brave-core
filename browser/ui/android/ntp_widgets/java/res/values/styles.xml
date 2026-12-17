@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 The Brave Authors. All rights reserved.
+     This Source Code Form is subject to the terms of the Mozilla Public
+     License, v. 2.0. If a copy of the MPL was not distributed with this file,
+     You can obtain one at https://mozilla.org/MPL/2.0/. -->
+
+<resources>
+    <style name="BraveNtpSponsoredSiteAdDisclosureText">
+        <item name="android:textColor">@color/brave_ntp_sponsored_site_ad_disclosure_text</item>
+        <item name="android:textSize">@dimen/brave_ntp_sponsored_site_ad_disclosure_text_size</item>
+        <item name="android:letterSpacing">0.01</item>
+    </style>
+</resources>
