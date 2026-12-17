@@ -67,8 +67,7 @@ class BraveSavedTabGroupButtonBrowserTest : public InProcessBrowserTest {
 
     return BrowserView::GetBrowserViewForBrowser(browser())->AddChildView(
         std::make_unique<BraveSavedTabGroupButton>(
-            group, views::Button::PressedCallback(), browser(),
-            /*animations_enabled=*/false));
+            group, views::Button::PressedCallback(), browser()));
   }
 
   void SetBrowserColorScheme(ThemeService::BrowserColorScheme scheme) {
