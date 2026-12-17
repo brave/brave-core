@@ -1,5 +1,5 @@
 diff --git a/ios/web/public/test/BUILD.gn b/ios/web/public/test/BUILD.gn
-index 91560a2df4ecee7bc5a5f8eb87633e11f42159d7..4552a1d9325013424d375b6df1e89a8ec3c9325f 100644
+index a374842901af78898320a88725e69436dda968c5..3bb1d3d04185fcff5a3bfb13a1db97ebebcc2c55 100644
 --- a/ios/web/public/test/BUILD.gn
 +++ b/ios/web/public/test/BUILD.gn
 @@ -2,6 +2,8 @@

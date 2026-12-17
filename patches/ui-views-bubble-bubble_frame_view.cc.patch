@@ -1,8 +1,8 @@
 diff --git a/ui/views/bubble/bubble_frame_view.cc b/ui/views/bubble/bubble_frame_view.cc
-index 7e5893ca72c3360a4330f88f8d9b2958751d015d..9fd4e4a7111173a41d848b1a470e5395f594e19f 100644
+index 0c694bc860c053dc3222210807708a7ca68b2693..65e828afe414f7cd5478c4aa97d30e061cc144de 100644
 --- a/ui/views/bubble/bubble_frame_view.cc
 +++ b/ui/views/bubble/bubble_frame_view.cc
-@@ -1253,7 +1253,8 @@ int BubbleFrameView::GetFrameWidthForClientWidth(int client_width) const {
+@@ -1254,7 +1254,8 @@ int BubbleFrameView::GetFrameWidthForClientWidth(int client_width) const {
        GetWidget()->widget_delegate()->AsDialogDelegate();
    bool snapping =
        dialog_delegate && dialog_delegate->buttons() !=

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/hub/internal/android/res/layout/hub_toolbar_layout.xml b/chrome/browser/hub/internal/android/res/layout/hub_toolbar_layout.xml
-index 33601c27d4ba6096a012f4fdc758637454f9785b..d2a432d42795815f59000265c62018ee59b5ab46 100644
+index 6c8b7858d9a6042a21bfa90a4f2e280f40356864..d54bec3080963e0cd1d22a7cc85d7451877b5690 100644
 --- a/chrome/browser/hub/internal/android/res/layout/hub_toolbar_layout.xml
 +++ b/chrome/browser/hub/internal/android/res/layout/hub_toolbar_layout.xml
 @@ -21,7 +21,7 @@ found in the LICENSE file.
@@ -19,7 +19,7 @@ index 33601c27d4ba6096a012f4fdc758637454f9785b..d2a432d42795815f59000265c62018ee
          <include layout="@layout/menu_button" />
  
          <!-- On large form factor devices, a close button is shown. -->
-@@ -162,5 +163,5 @@ found in the LICENSE file.
+@@ -158,5 +159,5 @@ found in the LICENSE file.
          android:gravity="top"
          android:importantForAccessibility="no"
          android:visibility="gone"/>

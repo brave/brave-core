@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/tab_container.h b/chrome/browser/ui/views/tabs/tab_container.h
-index f4f02707288cb1fa6b2413ff421ed168d6154e4d..77a1b69e44d8334358214bb7ff1c81dd15591227 100644
+index b8259e2bfcf9eaf95043121768210caa32c5b109..a35956db52e2dcf8ef1b5077338bc204a7e6c8ec 100644
 --- a/chrome/browser/ui/views/tabs/tab_container.h
 +++ b/chrome/browser/ui/views/tabs/tab_container.h
-@@ -81,12 +81,12 @@ class TabContainer : public views::View,
+@@ -79,12 +79,12 @@ class TabContainer : public views::View,
        base::RepeatingCallback<int()> available_width_callback);
  
    // Handle model changes.
@@ -20,7 +20,7 @@ index f4f02707288cb1fa6b2413ff421ed168d6154e4d..77a1b69e44d8334358214bb7ff1c81dd
                      std::optional<size_t> new_active_index);
  
    // Removes the tab at `model_index` from the TabContainer's data structures so
-@@ -109,7 +109,7 @@ class TabContainer : public views::View,
+@@ -107,7 +107,7 @@ class TabContainer : public views::View,
    // action to create the `group`.
    void OnGroupEditorOpened(const tab_groups::TabGroupId& group);
    void OnGroupMoved(const tab_groups::TabGroupId& group);
@@ -29,7 +29,7 @@ index f4f02707288cb1fa6b2413ff421ed168d6154e4d..77a1b69e44d8334358214bb7ff1c81dd
    void OnGroupVisualsChanged(const tab_groups::TabGroupId& group,
                               const tab_groups::TabGroupVisualData* old_visuals,
                               const tab_groups::TabGroupVisualData* new_visuals);
-@@ -117,13 +117,13 @@ class TabContainer : public views::View,
+@@ -115,13 +115,13 @@ class TabContainer : public views::View,
                        bool is_collapsing,
                        ToggleTabGroupCollapsedStateOrigin origin);
    void OnGroupClosed(const tab_groups::TabGroupId& group);
@@ -47,7 +47,7 @@ index f4f02707288cb1fa6b2413ff421ed168d6154e4d..77a1b69e44d8334358214bb7ff1c81dd
  
    std::optional<int> GetModelIndexOf(const TabSlotView* slot_view) const;
    Tab* GetTabAtModelIndex(int index) const;
-@@ -148,21 +148,21 @@ class TabContainer : public views::View,
+@@ -143,21 +143,21 @@ class TabContainer : public views::View,
    // Animation stuff. Will be public until fully moved down into TabContainer.
  
    // Called whenever a tab or group header animation has progressed.
@@ -73,7 +73,7 @@ index f4f02707288cb1fa6b2413ff421ed168d6154e4d..77a1b69e44d8334358214bb7ff1c81dd
  
    // Returns true if any tabs are being animated by this TabContainer.
    bool IsAnimating() const;
-@@ -171,7 +171,7 @@ class TabContainer : public views::View,
+@@ -166,7 +166,7 @@ class TabContainer : public views::View,
    void CancelAnimation();
  
    // Stops any ongoing animations and forces a layout.
@@ -82,7 +82,7 @@ index f4f02707288cb1fa6b2413ff421ed168d6154e4d..77a1b69e44d8334358214bb7ff1c81dd
  
    // Returns the total width available for the TabContainer's use.
    int GetAvailableWidthForTabContainer() const;
-@@ -179,13 +179,13 @@ class TabContainer : public views::View,
+@@ -174,13 +174,13 @@ class TabContainer : public views::View,
    // See `in_tab_close_` for details on tab closing mode. `source` is the input
    // method used to enter tab closing mode, which determines how it is exited
    // due to user inactivity.
@@ -98,7 +98,7 @@ index f4f02707288cb1fa6b2413ff421ed168d6154e4d..77a1b69e44d8334358214bb7ff1c81dd
  
    bool InTabClose();
  
-@@ -245,6 +245,7 @@ class TabContainer : public views::View,
+@@ -240,6 +240,7 @@ class TabContainer : public views::View,
    void UpdateZOrderCacheForTesting();
  
   private:
@@ -106,7 +106,7 @@ index f4f02707288cb1fa6b2413ff421ed168d6154e4d..77a1b69e44d8334358214bb7ff1c81dd
    FRIEND_TEST_ALL_PREFIXES(TabContainerTest, GetChildIndexForSlotView);
    FRIEND_TEST_ALL_PREFIXES(TabContainerTest,
                             GetChildIndexForSlotViewWithGroups);
-@@ -267,7 +268,7 @@ class TabContainer : public views::View,
+@@ -262,7 +263,7 @@ class TabContainer : public views::View,
    // Generates and sets the ideal bounds for each of the tabs. Note: Does not
    // animate the tabs to those bounds so callers can use this information for
    // other purposes - see AnimateToIdealBounds.
@@ -115,7 +115,7 @@ index f4f02707288cb1fa6b2413ff421ed168d6154e4d..77a1b69e44d8334358214bb7ff1c81dd
  
    // Teleports the tabs to their ideal bounds.
    // NOTE: this does *not* invoke UpdateIdealBounds, it uses the bounds
-@@ -282,7 +283,7 @@ class TabContainer : public views::View,
+@@ -277,7 +278,7 @@ class TabContainer : public views::View,
    // Invoked from `AddTabs` after the newly created tab has been inserted. Sets
    // the bounds the tab animates in from; the animation itself is started by
    // AnimateToIdealBounds().
@@ -124,7 +124,7 @@ index f4f02707288cb1fa6b2413ff421ed168d6154e4d..77a1b69e44d8334358214bb7ff1c81dd
  
    // Starts AnimateToIdealBounds() from a posted task, unless one is already
    // pending, so that tabs inserted by separate model changes within one task
-@@ -305,7 +306,7 @@ class TabContainer : public views::View,
+@@ -300,7 +301,7 @@ class TabContainer : public views::View,
        int former_model_index) const;
  
    // Computes the bounds that `tab` should animate towards as it closes.
@@ -133,7 +133,7 @@ index f4f02707288cb1fa6b2413ff421ed168d6154e4d..77a1b69e44d8334358214bb7ff1c81dd
                                           int former_model_index) const;
  
    // Returns the largest x-value this TabContainer should contain, based on the
-@@ -323,7 +324,7 @@ class TabContainer : public views::View,
+@@ -318,7 +319,7 @@ class TabContainer : public views::View,
  
    // Updates `override_available_width_for_tabs_`, if necessary, to account for
    // the removal of the tab at `model_index`.
@@ -142,7 +142,7 @@ index f4f02707288cb1fa6b2413ff421ed168d6154e4d..77a1b69e44d8334358214bb7ff1c81dd
  
    // Returns whether `tab` is visible, accounting for tab group focusing and
    // collapsed groups.
-@@ -366,7 +367,7 @@ class TabContainer : public views::View,
+@@ -361,7 +362,7 @@ class TabContainer : public views::View,
  
    // Returns true if the specified point in TabStrip coords is within the
    // hit-test region of the specified Tab.
@@ -151,7 +151,7 @@ index f4f02707288cb1fa6b2413ff421ed168d6154e4d..77a1b69e44d8334358214bb7ff1c81dd
  
    // For a given point, finds a tab that is hit by the point. If the point hits
    // an area on which two tabs are overlapping, the tab is selected as follows:
-@@ -380,7 +381,7 @@ class TabContainer : public views::View,
+@@ -375,7 +376,7 @@ class TabContainer : public views::View,
    // (for example, if currently the strip has the last tab selected, and
    // changing that to the first tab would cause `tab` to be pushed over enough
    // to clip).

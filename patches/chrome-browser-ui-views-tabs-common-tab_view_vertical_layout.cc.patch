@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tabs/common/tab_view_vertical_layout.cc b/chrome/browser/ui/views/tabs/common/tab_view_vertical_layout.cc
-index c7ce1bb79b8f1eabdde3fc1691f80960a63663d2..7f364079d38dde67062a5155770463815535587d 100644
+index 8829da39a112d33eb1d456c57719a8da48035aa5..e379feb91ce1c4c6794afd4f6c670f9a4091619d 100644
 --- a/chrome/browser/ui/views/tabs/common/tab_view_vertical_layout.cc
 +++ b/chrome/browser/ui/views/tabs/common/tab_view_vertical_layout.cc
-@@ -27,6 +27,7 @@ TabViewVerticalLayout::TabViewVerticalLayout() = default;
+@@ -28,6 +28,7 @@ TabViewVerticalLayout::TabViewVerticalLayout() = default;
  TabViewVerticalLayout::~TabViewVerticalLayout() = default;
  
  void TabViewVerticalLayout::OnInstalled(views::View* host) {
@@ -10,7 +10,7 @@ index c7ce1bb79b8f1eabdde3fc1691f80960a63663d2..7f364079d38dde67062a515577046381
    TabView::LayoutManager::OnInstalled(host);
    tab_children_configs_ = {
        TabChildConfig(TabView().close_button_, kIconDesignWidth, kDefaultPadding,
-@@ -43,6 +44,14 @@ void TabViewVerticalLayout::OnInstalled(views::View* host) {
+@@ -44,6 +45,14 @@ void TabViewVerticalLayout::OnInstalled(views::View* host) {
        TabChildConfig(TabView().title_, kTitleMinWidth, kDefaultPadding,
                       /*align_leading=*/true,
                       /*expand=*/true)};
@@ -25,7 +25,7 @@ index c7ce1bb79b8f1eabdde3fc1691f80960a63663d2..7f364079d38dde67062a515577046381
  }
  
  gfx::Size TabViewVerticalLayout::GetPreferredSize(
-@@ -157,6 +166,13 @@ gfx::Rect TabViewVerticalLayout::GetChildBounds(const gfx::Rect& container,
+@@ -158,6 +167,13 @@ gfx::Rect TabViewVerticalLayout::GetChildBounds(const gfx::Rect& container,
  
  bool TabViewVerticalLayout::IsChildVisible(const views::View* child_view,
                                             const int width) const {

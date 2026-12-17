@@ -1,8 +1,8 @@
 diff --git a/components/sync/engine/data_type_worker.h b/components/sync/engine/data_type_worker.h
-index 73d8219c5822d4c4dda60c242baccea19d8bd4e6..20d247db358daecea8e047e795cc5922ade8d48d 100644
+index 7bc23b2839c251cd0fbec9256d8ed0d548bd71a8..1fec093f8d6b3ff63c1517ad1808bc6e46534f5e 100644
 --- a/components/sync/engine/data_type_worker.h
 +++ b/components/sync/engine/data_type_worker.h
-@@ -218,6 +218,11 @@ class DataTypeWorker : public UpdateHandler,
+@@ -225,6 +225,11 @@ class DataTypeWorker : public UpdateHandler,
    static constexpr size_t kMaxPendingInvalidations = 10u;
  
   private:
@@ -14,7 +14,7 @@ index 73d8219c5822d4c4dda60c242baccea19d8bd4e6..20d247db358daecea8e047e795cc5922
    struct UnknownEncryptionKeyInfo {
      // Not increased if the cryptographer knows it's in a pending state
      // (cf. Cryptographer::CanEncrypt()).
-@@ -289,7 +294,7 @@ class DataTypeWorker : public UpdateHandler,
+@@ -296,7 +301,7 @@ class DataTypeWorker : public UpdateHandler,
    void DeduplicatePendingUpdatesBasedOnOriginatorClientItemId();
  
    // Callback for when our contribution gets a response.

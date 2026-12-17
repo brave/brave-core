@@ -1,5 +1,5 @@
 diff --git a/front_end/panels/settings/SettingsScreen.ts b/front_end/panels/settings/SettingsScreen.ts
-index 2d845b0afcc7378b641ffb7f261d2578648e2860..fad9ab55c3a3e06726bfa7032d0c445a8b01dc80 100644
+index 5b4824d1b09bafb5f6e78486a0139c8339d23f52..ebfc706c782ed22cfdf2979ce26302240e2982b1 100644
 --- a/front_end/panels/settings/SettingsScreen.ts
 +++ b/front_end/panels/settings/SettingsScreen.ts
 @@ -2,6 +2,7 @@

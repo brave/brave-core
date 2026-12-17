@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.h b/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.h
-index c8bb41e23b9cde10ca3ac519d64252a45bd13cb1..f3829b8027ee2f1aec04bfbd06b18640f5f05859 100644
+index a84954816ae5c38b1eaef0d8c04be401d56183ac..d0b0e96590b3e7f7f7e0292495256b8884d83a99 100644
 --- a/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.h
 +++ b/chrome/browser/ui/views/permissions/permission_prompt_bubble_base_view.h
-@@ -90,6 +90,7 @@ class PermissionPromptBubbleBaseView : public PermissionPromptBaseView {
+@@ -93,6 +93,7 @@ class PermissionPromptBubbleBaseView : public PermissionPromptBaseView {
    std::u16string GetPermissionFragmentForTesting() const;
  
   protected:

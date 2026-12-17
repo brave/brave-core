@@ -1,8 +1,8 @@
 diff --git a/ios/chrome/browser/personal_context/model/ios_personal_context_eligibility_service_factory.mm b/ios/chrome/browser/personal_context/model/ios_personal_context_eligibility_service_factory.mm
-index 836eac3e1f2b373b0cc1c10aa08a6094d257503c..2de23ec2467b86bd4546533cebcc2a0cf17c0f44 100644
+index 0e92bfd7fccb6222417bf58750b8f3417f2c8d39..e89a077d61ba861c28e45ff51ad6ef8cf85ba6e8 100644
 --- a/ios/chrome/browser/personal_context/model/ios_personal_context_eligibility_service_factory.mm
 +++ b/ios/chrome/browser/personal_context/model/ios_personal_context_eligibility_service_factory.mm
-@@ -44,6 +44,7 @@ IOSPersonalContextEligibilityServiceFactory::
+@@ -46,6 +46,7 @@ IOSPersonalContextEligibilityServiceFactory::
  std::unique_ptr<KeyedService>
  IOSPersonalContextEligibilityServiceFactory::BuildServiceInstanceFor(
      ProfileIOS& profile) const {

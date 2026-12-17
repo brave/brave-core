@@ -1,8 +1,8 @@
 diff --git a/chrome/android/feed/core/java/src/org/chromium/chrome/browser/feed/FeedSurfaceMediator.java b/chrome/android/feed/core/java/src/org/chromium/chrome/browser/feed/FeedSurfaceMediator.java
-index 3961865acd329cd06e51089c76217cdfaa9c71e0..71bd7532ea2ba610b6087c581c6f5bfbe20c75d3 100644
+index b6bbc4dbe044aa5fe3cb94b6ffb88522b1d3b434..bbd9a881871fcaea5a6cdc4a51797bb2161c13c9 100644
 --- a/chrome/android/feed/core/java/src/org/chromium/chrome/browser/feed/FeedSurfaceMediator.java
 +++ b/chrome/android/feed/core/java/src/org/chromium/chrome/browser/feed/FeedSurfaceMediator.java
-@@ -176,7 +176,7 @@ public class FeedSurfaceMediator
+@@ -177,7 +177,7 @@ public class FeedSurfaceMediator
          // Start is showing, update the value of Pref.ENABLE_SNIPPETS_BY_DSE here. The
          // value should be updated before adding an observer to prevent an extra call of
          // updateContent().

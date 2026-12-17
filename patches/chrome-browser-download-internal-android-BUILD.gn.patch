@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/download/internal/android/BUILD.gn b/chrome/browser/download/internal/android/BUILD.gn
-index 51401b398b001c41db58de08cadfdceb6c942f88..20c518bdebc61c8b6ba85bfde28db24caf5dadd9 100644
+index cde7e4d77c2c5cf757cd9b0df0b484ad4ddca746..8289cb56bf4d0ae61c180dadf5b4c6200697293b 100644
 --- a/chrome/browser/download/internal/android/BUILD.gn
 +++ b/chrome/browser/download/internal/android/BUILD.gn
-@@ -216,6 +216,7 @@ android_resources("java_resources") {
+@@ -211,6 +211,7 @@ android_resources("java_resources") {
      "java/res/values/ids.xml",
      "java/res/values/styles.xml",
    ]

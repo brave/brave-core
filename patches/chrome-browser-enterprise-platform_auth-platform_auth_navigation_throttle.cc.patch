@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/enterprise/platform_auth/platform_auth_navigation_throttle.cc b/chrome/browser/enterprise/platform_auth/platform_auth_navigation_throttle.cc
-index a93ebb547af37a67cf4c013fa1f66768db2b9d8b..6fdadeccfbe24a0817c7980aca403afa9fd6d9da 100644
+index 3c0aad951f7afaeaae285fbc5544e94f353d0208..e22e0079484f197f4cddb9181325101d97a89456 100644
 --- a/chrome/browser/enterprise/platform_auth/platform_auth_navigation_throttle.cc
 +++ b/chrome/browser/enterprise/platform_auth/platform_auth_navigation_throttle.cc
 @@ -15,6 +15,7 @@ namespace enterprise_auth {

@@ -1,5 +1,5 @@
 diff --git a/components/sync/base/features.h b/components/sync/base/features.h
-index 4288ab7d37e66bb54325ee300c07527eb4a7589e..0138892791b0cd99e81833e908a668c343ac113b 100644
+index 660503ac3d3651faafd1ff2e23421c9121d50bdf..6fd40022178612f6cf0b23e91db59584d8b110c9 100644
 --- a/components/sync/base/features.h
 +++ b/components/sync/base/features.h
 @@ -55,7 +55,7 @@ BASE_DECLARE_FEATURE(kSyncNotebook);

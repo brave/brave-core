@@ -1,8 +1,8 @@
 diff --git a/base/BUILD.gn b/base/BUILD.gn
-index ce01ff2a30de7af43ca57c585c6f316668ff3cca..9158c42403ac0bd11eb01e85b4792995f4a27e7a 100644
+index e85780e14dfbbd28f7491937d01552fa61e2c851..e24271c056d18de8b275133566d4d785c5c62b97 100644
 --- a/base/BUILD.gn
 +++ b/base/BUILD.gn
-@@ -5405,6 +5405,7 @@ if (is_android) {
+@@ -5495,6 +5495,7 @@ if (is_android) {
        "android/java/src/org/chromium/base/UserDataHost.java",
        "android/java/src/org/chromium/base/ValueChangedCallback.java",
      ]
@@ -10,7 +10,7 @@ index ce01ff2a30de7af43ca57c585c6f316668ff3cca..9158c42403ac0bd11eb01e85b4792995
  
      resources_package = "org.chromium.base"
  
-@@ -6148,6 +6149,7 @@ if (is_android) {
+@@ -6241,6 +6242,7 @@ if (is_android) {
        "android/java/src/org/chromium/base/shared_preferences/SharedPreferencesManager.java",
        "android/java/src/org/chromium/base/shared_preferences/StrictPreferenceKeyChecker.java",
      ]
