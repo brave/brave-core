@@ -18,6 +18,7 @@ android_library("java") {
     "//base:base_java",
     "//brave/android/java/org/chromium/chrome/browser/day_zero:java",
     "//brave/android/nala:java_resources",
+    "//brave/browser/customize_menu/android:java",
     "//brave/build/android:android_brave_strings_grd",
     "//brave/components/browser_ui/widget/android:java",
     "//chrome/android:chrome_app_java_resources",

@@ -28,6 +28,8 @@ import androidx.annotation.LayoutRes;
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.chromium.brave.browser.customize_menu.CustomizeBraveMenu;
+import org.chromium.brave.browser.customize_menu.MenuItemData;
 import org.chromium.brave.browser.firstrun.R;
 import org.chromium.build.annotations.NullMarked;
 import org.chromium.chrome.browser.toolbar.adaptive.AdaptiveToolbarButtonVariant;
@@ -56,6 +58,8 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
 
         void onToolbarShortcutChanged(
                 final boolean enabled, final @AdaptiveToolbarButtonVariant int shortcut);
+
+        void onMenuItemVisibilityChanged(final @IdRes int menuItemId, final boolean visible);
     }
 
     /** Layouts of the visible steps, in display order. */
@@ -79,6 +83,11 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
     /** Shortcuts whose feature is off, hidden from the toolbar shortcut step. */
     private final Set<Integer> mUnavailableToolbarShortcuts;
 
+    /** The menu step items, the same ones as the Customize menu settings, with their switches. */
+    private final List<MenuItemData> mMainMenuItems;
+
+    private final List<MenuItemData> mPageActions;
+
     public AppearanceCustomizerAdapter(
             final List<Integer> steps,
             final boolean isTablet,
@@ -87,6 +96,8 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
             final boolean bottomToolbarEnabled,
             final boolean toolbarShortcutEnabled,
             final @AdaptiveToolbarButtonVariant int toolbarShortcut,
+            final List<MenuItemData> mainMenuItems,
+            final List<MenuItemData> pageActions,
             final AppearanceCustomizerListener listener) {
         mSteps = steps;
         mIsTablet = isTablet;
@@ -95,6 +106,8 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
         mBottomToolbarEnabled = bottomToolbarEnabled;
         mToolbarShortcutEnabled = toolbarShortcutEnabled;
         mToolbarShortcut = toolbarShortcut;
+        mMainMenuItems = mainMenuItems;
+        mPageActions = pageActions;
         mListener = listener;
     }
 
@@ -112,7 +125,7 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
         }
 
         if (viewType == R.layout.appearance_customizer_menu) {
-            return new MenuViewHolder(view);
+            return new MenuViewHolder(view, mListener);
         }
 
         if (viewType == R.layout.appearance_customizer_theme) {
@@ -130,6 +143,8 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
         } else if (holder instanceof ToolbarShortcutViewHolder toolbarShortcutViewHolder) {
             toolbarShortcutViewHolder.bind(
                     mToolbarShortcutEnabled, mToolbarShortcut, mUnavailableToolbarShortcuts);
+        } else if (holder instanceof MenuViewHolder menuViewHolder) {
+            menuViewHolder.bind(mMainMenuItems, mPageActions);
         }
     }
 
@@ -483,8 +498,51 @@ public class AppearanceCustomizerAdapter extends RecyclerView.Adapter<RecyclerVi
     }
 
     private static final class MenuViewHolder extends RecyclerView.ViewHolder {
-        private MenuViewHolder(final View itemView) {
+        private final ViewGroup mMainMenuItems;
+        private final ViewGroup mPageActions;
+        private final AppearanceCustomizerListener mListener;
+
+        private MenuViewHolder(final View itemView, final AppearanceCustomizerListener listener) {
             super(itemView);
+            mListener = listener;
+
+            itemView.findViewById(R.id.appearance_customizer_scroll).setClipToOutline(true);
+            mMainMenuItems = itemView.findViewById(R.id.appearance_customizer_main_menu_items);
+            mPageActions = itemView.findViewById(R.id.appearance_customizer_page_actions);
+        }
+
+        private void bind(
+                final List<MenuItemData> mainMenuItems, final List<MenuItemData> pageActions) {
+            addRows(mMainMenuItems, mainMenuItems);
+            addRows(mPageActions, pageActions);
+        }
+
+        /** Adds a row per item, made by icon, title and switch. */
+        private void addRows(final ViewGroup list, final List<MenuItemData> items) {
+            list.removeAllViews();
+            final Context context = list.getContext();
+            final LayoutInflater inflater = LayoutInflater.from(context);
+            for (final MenuItemData item : items) {
+                final View row =
+                        inflater.inflate(R.layout.appearance_customizer_menu_item, list, false);
+
+                final ImageView icon = row.findViewById(R.id.appearance_customizer_menu_item_icon);
+                icon.setImageResource(CustomizeBraveMenu.getDrawableResFromMenuItemId(item.id));
+                icon.setImageTintList(context.getColorStateList(R.color.icon_default));
+
+                final TextView title = row.findViewById(R.id.appearance_customizer_menu_item_title);
+                title.setText(item.title);
+
+                final CompoundButton toggle =
+                        row.findViewById(R.id.appearance_customizer_menu_item_switch);
+                toggle.setChecked(item.checked);
+                toggle.setOnCheckedChangeListener(
+                        (button, isChecked) ->
+                                mListener.onMenuItemVisibilityChanged(item.id, isChecked));
+                setUpSwitchRow(row, toggle);
+
+                list.addView(row);
+            }
         }
     }
 
