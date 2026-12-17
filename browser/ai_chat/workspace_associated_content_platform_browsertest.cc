@@ -38,6 +38,7 @@
 #include "content/public/test/permissions_test_utils.h"
 #include "mojo/public/cpp/base/big_buffer.h"
 #include "mojo/public/cpp/bindings/remote.h"
+#include "pdf/buildflags.h"
 #include "printing/buildflags/buildflags.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
@@ -464,5 +465,30 @@ IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
   EXPECT_FALSE(content::ChildFrameAt(web_contents->GetPrimaryMainFrame(), 0));
 }
 #endif  // BUILDFLAG(ENABLE_PRINTING)
+
+#if BUILDFLAG(ENABLE_PDF)
+// pdf_to_text has the browser read the text of a workspace PDF. Only PDFs are
+// read.
+IN_PROC_BROWSER_TEST_F(WorkspaceAssociatedContentPlatformBrowserTest,
+                       PdfToTextReadsAPdfsText) {
+  auto* content = CreateOpfsWorkspace();
+  CreateFile(content, "notes.pdf", "Not a PDF");
+  EXPECT_EQ(
+      "Error: could not extract the text of notes.pdf: The file is not a PDF",
+      RunTool(content, "pdf_to_text",
+              base::DictValue().Set("path", "notes.pdf")));
+
+#if BUILDFLAG(ENABLE_PRINTING)
+  // A PDF made by html_to_pdf has the text of the page it was made from.
+  CreateFile(content, "docs/my page.html", "<!doctype html><p>Hello, PDF</p>");
+  EXPECT_THAT(RunTool(content, "html_to_pdf",
+                      base::DictValue().Set("path", "docs/my page.html")),
+              ::testing::StartsWith("Created docs/my page.pdf ("));
+  EXPECT_EQ("Hello, PDF",
+            RunTool(content, "pdf_to_text",
+                    base::DictValue().Set("path", "docs/my page.pdf")));
+#endif  // BUILDFLAG(ENABLE_PRINTING)
+}
+#endif  // BUILDFLAG(ENABLE_PDF)
 
 }  // namespace ai_chat

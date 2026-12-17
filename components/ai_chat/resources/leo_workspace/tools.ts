@@ -15,11 +15,11 @@
 // helpers with no text-editor analog are registered as separate auxiliary
 // tools. All ops run against the
 // FileSystemDirectoryHandle in file_ops, which is resolved lazily on each call
-// (see registerTools). html_to_pdf also needs the browser, to print, which is
-// passed in (see pdf.ts).
+// (see registerTools). html_to_pdf and pdf_to_text also need the browser, to
+// print and to read PDFs, which is passed in (see pdf.ts).
 
 import * as ops from './file_ops'
-import type { PrintFileToPdf } from './pdf'
+import type { ExtractPdfText, PrintFileToPdf } from './pdf'
 
 interface ModelContextTool {
   name: string
@@ -95,10 +95,33 @@ async function htmlToPdf(
   return `${await ops.writeBinaryFile(root, output, pdf)} from ${source}`
 }
 
+// Returns the text of the workspace PDF at |path|.
+async function pdfToText(
+  root: FileSystemDirectoryHandle,
+  extractPdfText: ExtractPdfText,
+  path: string,
+): Promise<string> {
+  const source = ops.normalizePath(path)
+  const pdf = new Uint8Array(
+    await (await ops.readFile(root, source)).arrayBuffer(),
+  )
+  let text: string
+  try {
+    // Rejects with the browser's error message if it couldn't.
+    text = await extractPdfText(pdf)
+  } catch (error) {
+    throw new Error(`could not extract the text of ${source}: ${error}`)
+  }
+  return text || `(${source} has no text)`
+}
+
 export interface ToolOptions {
   // Prints a workspace file to PDF. html_to_pdf is only registered when this
   // is provided.
   printFileToPdf?: PrintFileToPdf
+  // Extracts the text of a PDF. pdf_to_text is only registered when this is
+  // provided.
+  extractPdfText?: ExtractPdfText
 }
 
 // |getRoot| is called each time a tool runs, rather than once up front, so the
@@ -106,7 +129,7 @@ export interface ToolOptions {
 // be chosen the first time one is actually needed.
 export async function registerTools(
   getRoot: () => Promise<FileSystemDirectoryHandle>,
-  { printFileToPdf }: ToolOptions = {},
+  { printFileToPdf, extractPdfText }: ToolOptions = {},
 ): Promise<void> {
   const mc = document.modelContext
   if (!mc) {
@@ -355,6 +378,23 @@ export async function registerTools(
           asString(i.output_path),
           i.landscape === true,
         ),
+    )
+  }
+
+  // Read-only, like `view`, which it is the PDF counterpart of.
+  if (extractPdfText) {
+    reg(
+      'pdf_to_text',
+      'Extract the text of a PDF file in the workspace. Returns the text of '
+        + 'its pages in order, separated by newlines. Layout, images and '
+        + 'formatting are not kept. Use `view` for files that are already text.',
+      schema(
+        {
+          path: str('The PDF file to read, relative to the workspace root.'),
+        },
+        ['path'],
+      ),
+      (root, i) => pdfToText(root, extractPdfText, asString(i.path)),
     )
   }
 
