@@ -57,6 +57,12 @@ bool IsActiveForURL(const PrefService& prefs,
 // WebUI, which has its own dark theme.
 bool ShouldDarkenPage(Profile& profile, const GURL& url, bool is_webui);
 
+// Toggles Night Mode for `url`'s host. If Night Mode is off, enables it and
+// clears the host's exclusion. Otherwise, toggles the host's exclusion.
+void ToggleForURL(PrefService& prefs,
+                  HostContentSettingsMap& map,
+                  const GURL& url);
+
 // Returns the excluded hosts, sorted.
 std::vector<std::string> GetExcludedHosts(const HostContentSettingsMap& map);
 
