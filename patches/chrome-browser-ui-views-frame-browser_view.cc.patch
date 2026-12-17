@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
-index 0dabb7764594611945a317120e64a8cfa50f2751..69651461622f7b9299c1a26df27d3ff23f078e29 100644
+index bac0151e6196b9606e0fd5ddd58e67f81aea6662..aa28ca67aa658e3951046205fcc175e51e899024 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
 @@ -778,6 +778,9 @@ class BrowserView::ExclusiveAccessContextImpl
@@ -57,7 +57,7 @@ index 0dabb7764594611945a317120e64a8cfa50f2751..69651461622f7b9299c1a26df27d3ff2
    // Update various elements that are interested in knowing the current
    // WebContents.
  
-@@ -5458,7 +5471,7 @@ bool BrowserView::MaybeShowBookmarkBar(WebContents* contents) {
+@@ -5464,7 +5477,7 @@ bool BrowserView::MaybeShowBookmarkBar(WebContents* contents) {
    }
  
    if (!bookmark_bar_view_) {
