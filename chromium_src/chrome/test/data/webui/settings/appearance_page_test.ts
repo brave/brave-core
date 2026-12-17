@@ -293,6 +293,13 @@ suite('BraveAppearanceToolbar', () => {
     assertFalse(!!getHistoryCheckbox())
   })
 
+  test('the home button toggle is visible', () => {
+    const toggle = toolbar.shadowRoot.querySelector<SettingsToggleButtonElement>(
+        'settings-toggle-button[pref-key="browser.show_home_button"]')
+    assertTrue(!!toggle)
+    assertFalse(toggle.hidden)
+  })
+
   test('the compact mode toggle follows the browser', async () => {
     // Resolves after the toolbar's own request, so its answer is applied.
     await sendWithPromise<boolean>('getIsCompactModeToggleEnabled')
