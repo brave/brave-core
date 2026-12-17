@@ -196,7 +196,6 @@
 -ContextualSearchSessionHandleTest.StartTabContextUploadFlow_RecordsAccountMatchesHistogram_Match
 -ContextualSearchSessionHandleTest.StartTabContextUploadFlow_RecordsAccountMatchesHistogram_NoUrlUsesAuthUserIndex
 -ContextualTasksServiceImplTest.CreateTaskFromUrl_MatchesPrimaryAccount
--IdentityUtilsTest.GetOrderedAccountsForDisplayCookieOrderOnDesktop
 -LensIdentityDelegationHelperTest.FetchIdentityDelegationHeaders_*
 -WebSigninTrackerTest.FreshCookiesWithSigninAccountShouldTriggerSuccessResult
 -WebSigninTrackerTest.KnownResultShouldNotBeTriggeredBeforeStart
@@ -359,16 +358,6 @@
 # This test asserts features::kSkillsEnabled's upstream default which we
 # override.
 -SkillsFeaturesTest.IsSkillsEnabled_Default_PrefOn
-
-# #refresh-tokens-not-loaded
-# These tests fail because of the following CHECK in identity_test_utils.cc:
-# identity_manager->AreRefreshTokensLoaded()
--AccountPreviewDataServiceTest.GetPreferredAccountForPromo
--AccountPreviewDataServiceTest.GetPreferredAccountForPromoRespectsDefaultAccountOrderCookieJar
--AccountPreviewDataServiceTest.GetPreferredAccountForPromoRespectsUsernamePatternPolicy
--AccountPreviewDataServiceTest.RateLimitOn429PeriodicRefresh
--AccountPreviewDataServiceTest.RemainingAccountsAllCachedDoesNotCrashAndRecomputes
--IdentityUtilsTest.GetOrderedAccountsForDisplayCookieOrderOnDesktop
 
 # #email-verification-disabled
 # This test fails because we disable kEmailVerificationProtocol feature.

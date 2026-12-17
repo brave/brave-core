@@ -500,8 +500,6 @@
 # kSigninAllowed is false in Brave, so ComputeFirstRunSkipReason always returns
 # kDisabled.
 # This test fails because we set prefs::kSigninAllowed to false.
--AccountPreviewDataServiceBrowserTest.LogMetrics
--AccountPreviewDataServiceBrowserTest.LogMetricsProfileOverflow
 -AddressBubblesControllerSignInPromoBrowserTest.*
 -All/UserPolicyOidcSigninServiceTest.InitializedStorePolicyRecovery/1
 -All/UserPolicyOidcSigninServiceTest.UninitializedStorePolicyRecovery/1
