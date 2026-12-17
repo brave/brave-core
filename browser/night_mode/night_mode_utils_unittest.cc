@@ -134,6 +134,33 @@ TEST_F(NightModeUtilsTest, PrivateProfileExclusions) {
             std::vector<std::string>{"example.com"});
 }
 
+TEST_F(NightModeUtilsTest, ToggleForURL) {
+  const GURL url("https://example.com/");
+  prefs().SetBoolean(prefs::kWebKitForceDarkModeEnabled, true);
+  EXPECT_TRUE(IsActiveForURL(prefs(), map(), url));
+
+  ToggleForURL(prefs(), map(), url);
+  EXPECT_TRUE(IsEnabled(prefs()));
+  EXPECT_TRUE(IsExcludedForURL(map(), url));
+  EXPECT_FALSE(IsActiveForURL(prefs(), map(), url));
+
+  ToggleForURL(prefs(), map(), url);
+  EXPECT_FALSE(IsExcludedForURL(map(), url));
+  EXPECT_TRUE(IsActiveForURL(prefs(), map(), url));
+}
+
+TEST_F(NightModeUtilsTest, ToggleForURLTurnsOnNightMode) {
+  const GURL url("https://example.com/");
+  prefs().SetBoolean(prefs::kWebKitForceDarkModeEnabled, false);
+  SetExcludedForURL(map(), url, true);
+  EXPECT_FALSE(IsActiveForURL(prefs(), map(), url));
+
+  ToggleForURL(prefs(), map(), url);
+  EXPECT_TRUE(IsEnabled(prefs()));
+  EXPECT_FALSE(IsExcludedForURL(map(), url));
+  EXPECT_TRUE(IsActiveForURL(prefs(), map(), url));
+}
+
 TEST_F(NightModeUtilsTest, ParseSiteInput) {
   std::optional<GURL> result = ParseSiteInput("example.com");
   ASSERT_TRUE(result.has_value());

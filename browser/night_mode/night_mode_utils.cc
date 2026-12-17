@@ -101,6 +101,17 @@ bool ShouldDarkenPage(Profile& profile, const GURL& url, bool is_webui) {
   return map && IsActiveForURL(*profile.GetPrefs(), *map, url);
 }
 
+void ToggleForURL(PrefService& prefs,
+                  HostContentSettingsMap& map,
+                  const GURL& url) {
+  if (!IsEnabled(prefs)) {
+    prefs.SetBoolean(prefs::kWebKitForceDarkModeEnabled, true);
+    SetExcludedForURL(map, url, false);
+    return;
+  }
+  SetExcludedForURL(map, url, !IsExcludedForURL(map, url));
+}
+
 std::vector<std::string> GetExcludedHosts(const HostContentSettingsMap& map) {
   std::vector<std::string> hosts;
   for (const auto& entry : map.GetSettingsForOneType(kContentSettingsType)) {
