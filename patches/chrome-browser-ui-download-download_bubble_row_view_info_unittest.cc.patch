@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/download/download_bubble_row_view_info_unittest.cc b/chrome/browser/ui/download/download_bubble_row_view_info_unittest.cc
-index f344f52d79ccf8c8b7ea9721cb286a410b186067..7e87ab87be0c75f1dabf7362dea632a128e9bafe 100644
+index daa7fc00d5c2d6aceaed1059f95e4b788f3b9d7b..45d0019560f0857eb421648bdaf6eb2f7ed60d2a 100644
 --- a/chrome/browser/ui/download/download_bubble_row_view_info_unittest.cc
 +++ b/chrome/browser/ui/download/download_bubble_row_view_info_unittest.cc
-@@ -204,7 +204,7 @@ TEST_F(DownloadBubbleRowViewInfoTest, InProgressOrCompletedInfo) {
+@@ -208,7 +208,7 @@ TEST_F(DownloadBubbleRowViewInfoTest, InProgressOrCompletedInfo) {
    EXPECT_THAT(
        quick_action_commands,
        UnorderedElementsAre(DownloadCommands::Command::SHOW_IN_FOLDER,

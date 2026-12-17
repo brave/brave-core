@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/toolbar/app_menu.h b/chrome/browser/ui/views/toolbar/app_menu.h
-index 4bb5fde952f900c0477ae2350d7b908d8e0cb49e..7f85b86d8e170a08371353011f76c0a7a7a7920d 100644
+index fbba40b9fb55990cbb35a358cb19518dd6410169..4cd01ec4077000f67cc9e8e087c366c479f23867 100644
 --- a/chrome/browser/ui/views/toolbar/app_menu.h
 +++ b/chrome/browser/ui/views/toolbar/app_menu.h
 @@ -35,7 +35,7 @@ class MenuRunner;

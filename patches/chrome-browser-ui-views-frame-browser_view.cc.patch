@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/browser_view.cc b/chrome/browser/ui/views/frame/browser_view.cc
-index 27d263869758b35bb1b47480f81f2086bd2975b6..928ebb5804220c11b09fd22e92be4a74623bcd2a 100644
+index 1ade9deef571cc44673fbcc15d23fd2d3e4eb01a..42d808e6f87fbc4c1c95619835b5cc1bf7027f3b 100644
 --- a/chrome/browser/ui/views/frame/browser_view.cc
 +++ b/chrome/browser/ui/views/frame/browser_view.cc
 @@ -726,15 +726,15 @@ BrowserView::BrowserView(BrowserWindowInterface* browser)
@@ -30,7 +30,7 @@ index 27d263869758b35bb1b47480f81f2086bd2975b6..928ebb5804220c11b09fd22e92be4a74
  
    // This frames some/all of the top container plus infobars, contents, and
    // contents-height side panel when the toolbar-height side panel is visible.
-@@ -1842,6 +1842,16 @@ void BrowserView::OnActiveTabChanged(content::WebContents* old_contents,
+@@ -1889,6 +1889,16 @@ void BrowserView::OnActiveTabChanged(content::WebContents* old_contents,
  #else
    will_restore_focus &= GetWidget()->IsActive();
  #endif
@@ -47,7 +47,7 @@ index 27d263869758b35bb1b47480f81f2086bd2975b6..928ebb5804220c11b09fd22e92be4a74
    // Update various elements that are interested in knowing the current
    // WebContents.
  
-@@ -5281,7 +5291,7 @@ bool BrowserView::MaybeShowBookmarkBar(WebContents* contents) {
+@@ -5443,7 +5453,7 @@ bool BrowserView::MaybeShowBookmarkBar(WebContents* contents) {
    }
  
    if (!bookmark_bar_view_) {

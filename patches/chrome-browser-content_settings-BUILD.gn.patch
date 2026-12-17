@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/content_settings/BUILD.gn b/chrome/browser/content_settings/BUILD.gn
-index 60c4aa015762149f6a8216b401b167fcefba2e65..762319bf78771c6fd5cf8352e45c81acc0ce4106 100644
+index c031db4b4ef53f63e80554d623f278bbdc08903d..e1e91ccef0bd8a040320986a94e3ed217983b4f8 100644
 --- a/chrome/browser/content_settings/BUILD.gn
 +++ b/chrome/browser/content_settings/BUILD.gn
 @@ -2,6 +2,7 @@
@@ -10,7 +10,7 @@ index 60c4aa015762149f6a8216b401b167fcefba2e65..762319bf78771c6fd5cf8352e45c81ac
  import("//chrome/common/features.gni")
  import("//components/guest_view/buildflags/buildflags.gni")
  import("//content/public/common/features.gni")
-@@ -99,6 +100,7 @@ source_set("impl") {
+@@ -98,6 +99,7 @@ source_set("impl") {
      "//services/metrics/public/cpp:ukm_builders",
      "//ui/webui",
    ]
@@ -18,7 +18,7 @@ index 60c4aa015762149f6a8216b401b167fcefba2e65..762319bf78771c6fd5cf8352e45c81ac
  
    if (is_android) {
      sources += [
-@@ -373,6 +375,7 @@ source_set("unit_tests") {
+@@ -372,6 +374,7 @@ source_set("unit_tests") {
        "//chrome/browser/flags:flags_android",
        "//services/metrics/public/cpp:ukm_builders",
      ]

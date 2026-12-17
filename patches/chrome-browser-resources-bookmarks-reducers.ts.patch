@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/resources/bookmarks/reducers.ts b/chrome/browser/resources/bookmarks/reducers.ts
-index 9d00c5a3f645483f6f53a6c7d193cdb2cc47be33..12d57315127f00e6407a2c168ea0b09eb144ed0a 100644
+index 4c926cb013b3b192d5922a2593dc049047e51979..1f5f2c83ef6080e26e075b68dc0bfef033c681a8 100644
 --- a/chrome/browser/resources/bookmarks/reducers.ts
 +++ b/chrome/browser/resources/bookmarks/reducers.ts
-@@ -264,6 +264,9 @@ function editBookmark(nodes: NodeMap, action: EditBookmarkAction): NodeMap {
+@@ -266,6 +266,9 @@ function editBookmark(nodes: NodeMap, action: EditBookmarkAction): NodeMap {
  function moveBookmark(nodes: NodeMap, action: MoveBookmarkAction): NodeMap {
    const nodeModifications: NodeMap = {};
    const id = action.id;
@@ -12,7 +12,7 @@ index 9d00c5a3f645483f6f53a6c7d193cdb2cc47be33..12d57315127f00e6407a2c168ea0b09e
  
    // Change node's parent.
    nodeModifications[id] =
-@@ -516,7 +519,7 @@ export function updateFolderOpenState(
+@@ -518,7 +521,7 @@ export function updateFolderOpenState(
            folderOpenState, nodes[(action as SelectFolderAction).id]!.parentId!,
            nodes);
      case 'move-bookmark':

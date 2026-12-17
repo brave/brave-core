@@ -1,8 +1,8 @@
 diff --git a/base/trace_event/memory_infra_background_allowlist.cc b/base/trace_event/memory_infra_background_allowlist.cc
-index b9a79d6733d3e35f4193326180f09c1b25e4ed31..6b52624fec4aee34703244acc2fb94dadcd899bd 100644
+index c1d7efb3ad8b52a0815f42acfa9d9f13b264ee02..df0aef1f035e30ac60853dd31e8b83a47e292276 100644
 --- a/base/trace_event/memory_infra_background_allowlist.cc
 +++ b/base/trace_event/memory_infra_background_allowlist.cc
-@@ -388,6 +388,9 @@ bool IsMemoryDumpProviderInAllowlist(const char* mdp_name) {
+@@ -382,6 +382,9 @@ bool IsMemoryDumpProviderInAllowlist(const char* mdp_name) {
  }
  
  bool IsMemoryAllocatorDumpNameInAllowlist(const std::string& name) {

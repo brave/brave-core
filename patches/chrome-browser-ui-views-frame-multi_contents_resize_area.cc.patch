@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/frame/multi_contents_resize_area.cc b/chrome/browser/ui/views/frame/multi_contents_resize_area.cc
-index 37a68df743470656997d8fc707ffa5b9055e2a1d..adb48860facc0ecc3ea124b163ceece37896beca 100644
+index 0068c9c7276783c6bec4b1dd50d35f14a3f62897..a60412409bfddc087f4059ebcf95093aa613a141 100644
 --- a/chrome/browser/ui/views/frame/multi_contents_resize_area.cc
 +++ b/chrome/browser/ui/views/frame/multi_contents_resize_area.cc
-@@ -103,7 +103,7 @@ void MultiContentsResizeArea::OnGestureEvent(ui::GestureEvent* event) {
+@@ -104,7 +104,7 @@ void MultiContentsResizeArea::OnGestureEvent(ui::GestureEvent* event) {
    // swap the contents views.
    if (!is_resizing() && event->type() == ui::EventType::kGestureTap &&
        event->details().tap_count() == 2) {
@@ -11,7 +11,7 @@ index 37a68df743470656997d8fc707ffa5b9055e2a1d..adb48860facc0ecc3ea124b163ceece3
    }
    ResizeArea::OnGestureEvent(event);
  }
-@@ -113,7 +113,7 @@ void MultiContentsResizeArea::OnMouseReleased(const ui::MouseEvent& event) {
+@@ -114,7 +114,7 @@ void MultiContentsResizeArea::OnMouseReleased(const ui::MouseEvent& event) {
    // event, swap the contents views.
    if (!is_resizing() && event.IsOnlyLeftMouseButton() &&
        event.GetClickCount() == 2) {

@@ -1,5 +1,5 @@
 diff --git a/services/network/network_service_network_delegate.cc b/services/network/network_service_network_delegate.cc
-index 20865a2081f7da8ac08de92726b3f867f3549e3e..cf88df365dadd575e3adbc95a3232beab4fa5288 100644
+index e53198505a76066532914b9e8b1fe96e429b90b5..2f841019a671661843567a9121b9a61dd103ad1d 100644
 --- a/services/network/network_service_network_delegate.cc
 +++ b/services/network/network_service_network_delegate.cc
 @@ -98,6 +98,8 @@ int NetworkServiceNetworkDelegate::OnBeforeURLRequest(

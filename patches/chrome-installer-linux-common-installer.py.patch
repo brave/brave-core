@@ -1,5 +1,5 @@
 diff --git a/chrome/installer/linux/common/installer.py b/chrome/installer/linux/common/installer.py
-index 3afdfee2a5f4bc40b81a1eeeac03ea8049ce154e..283c6c7597aa1d5933526e351f286c7c0b6ff253 100644
+index 120c541b9c43ce7f95905df3d0cad93ebb99572b..1d5c3f5f8e9c58d6e9f40d2778106000f0b804a5 100644
 --- a/chrome/installer/linux/common/installer.py
 +++ b/chrome/installer/linux/common/installer.py
 @@ -220,6 +220,8 @@ def gen_changelog(
@@ -19,7 +19,7 @@ index 3afdfee2a5f4bc40b81a1eeeac03ea8049ce154e..283c6c7597aa1d5933526e351f286c7c
  
      @classmethod
      def from_args(
-@@ -843,6 +846,7 @@ class InstallerConfig:
+@@ -836,6 +839,7 @@ class InstallerConfig:
                  icon_suffix = "_dev"
              elif self.channel == "canary":
                  icon_suffix = "_canary"
@@ -27,7 +27,7 @@ index 3afdfee2a5f4bc40b81a1eeeac03ea8049ce154e..283c6c7597aa1d5933526e351f286c7c
  
          icon_sizes = [16, 24, 32, 48, 64, 128, 256]
          logo_resources_png = []
-@@ -1454,3 +1458,5 @@ def compute_repo_package_hash_for_presubmit(
+@@ -1447,3 +1451,5 @@ def compute_repo_package_hash_for_presubmit(
              return hashlib.sha256(f.read()).hexdigest()
      finally:
          os.umask(old_umask)

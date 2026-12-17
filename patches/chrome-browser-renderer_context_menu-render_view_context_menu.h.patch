@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/renderer_context_menu/render_view_context_menu.h b/chrome/browser/renderer_context_menu/render_view_context_menu.h
-index b693216c11de3e2d154ca301cfc130efbcd8b9eb..b42575386e37d1d98d6fa7284ea3cab5a6a18e84 100644
+index 8735b5129f2f6fa49578bc588db96ec5b4a3e032..97646156d860be2b454ae60e3e66cc7c70eb9bd1 100644
 --- a/chrome/browser/renderer_context_menu/render_view_context_menu.h
 +++ b/chrome/browser/renderer_context_menu/render_view_context_menu.h
 @@ -116,7 +116,7 @@ enum class SplitTabLayout;
@@ -31,7 +31,7 @@ index b693216c11de3e2d154ca301cfc130efbcd8b9eb..b42575386e37d1d98d6fa7284ea3cab5
  
    void MenuClosed(ui::SimpleMenuModel* source) override;
  
-@@ -168,7 +168,7 @@ class RenderViewContextMenu
+@@ -169,7 +169,7 @@ class RenderViewContextMenu
    // Registers a one-time callback that will be called the next time a context
    // menu is shown.
    static void RegisterMenuShownCallbackForTesting(
@@ -40,7 +40,7 @@ index b693216c11de3e2d154ca301cfc130efbcd8b9eb..b42575386e37d1d98d6fa7284ea3cab5
  
    // Register a one-time callback that will be called the next time a plugin
    // action is executed from a given render frame.
-@@ -274,6 +274,7 @@ class RenderViewContextMenu
+@@ -275,6 +275,7 @@ class RenderViewContextMenu
            navigation_handle_callback) override;
  
   private:
@@ -48,7 +48,7 @@ index b693216c11de3e2d154ca301cfc130efbcd8b9eb..b42575386e37d1d98d6fa7284ea3cab5
    std::u16string GetElidedSelectionText(size_t max_length,
                                          gfx::BreakType break_type);
  
-@@ -336,7 +337,7 @@ class RenderViewContextMenu
+@@ -337,7 +338,7 @@ class RenderViewContextMenu
    bool IsInProgressiveWebApp() const;
    bool IsLinkToIsolatedWebApp() const;
  
@@ -57,7 +57,7 @@ index b693216c11de3e2d154ca301cfc130efbcd8b9eb..b42575386e37d1d98d6fa7284ea3cab5
    void AppendDevtoolsForUnpackedExtensions();
    void AppendLinkItems();
    void AppendCopyLinkLocationItem();
-@@ -360,7 +361,7 @@ class RenderViewContextMenu
+@@ -361,7 +362,7 @@ class RenderViewContextMenu
    void AppendTranslateItem();
    void AppendTranslateOrPartialTranslateItem();
    void AppendMediaRouterItem();
@@ -66,7 +66,7 @@ index b693216c11de3e2d154ca301cfc130efbcd8b9eb..b42575386e37d1d98d6fa7284ea3cab5
    void AppendSaveToMemoryBanksItem();
    void AppendBrowseMemoryBanksItem();
    bool CanSaveImageToMemoryBanks() const;
-@@ -683,7 +684,7 @@ class RenderViewContextMenu
+@@ -692,7 +693,7 @@ class RenderViewContextMenu
    // The document the menu was opened on. It can go away while the menu is open.
    const content::WeakDocumentPtr source_document_at_menu_open_;
  

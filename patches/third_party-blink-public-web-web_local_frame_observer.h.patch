@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/public/web/web_local_frame_observer.h b/third_party/blink/public/web/web_local_frame_observer.h
-index 6ce7e09f783f2cf7b8966af51b4c42796e45eb4c..d7f119c61d3524ce87abcbe71cd2bbf8b8607241 100644
+index 541ad24c3789d97468c56cd1ac9e43f1e0fb1373..1dab742ef32b46593134226d153b38b8b857f4bc 100644
 --- a/third_party/blink/public/web/web_local_frame_observer.h
 +++ b/third_party/blink/public/web/web_local_frame_observer.h
-@@ -77,6 +77,8 @@ class BLINK_EXPORT WebLocalFrameObserver : public base::CheckedObserver {
+@@ -84,6 +84,8 @@ class BLINK_EXPORT WebLocalFrameObserver : public base::CheckedObserver {
    // Retrieves the WebLocalFrame that is being observed. Can be null.
    WebLocalFrame* GetWebLocalFrame() const;
  

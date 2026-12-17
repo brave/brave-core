@@ -1,8 +1,8 @@
 diff --git a/components/sync/protocol/proto_value_conversions_unittest.cc b/components/sync/protocol/proto_value_conversions_unittest.cc
-index 7c9dd06554e45e7732b738d32a936a2d2e977c35..5589c6522c1cf4feb178ba80eb5dec9fbe830753 100644
+index a4272424e0a4373d6f49eb78fc4115bc3d1283d2..542eb919fdd7c14ff3539089ffd9655541775a17 100644
 --- a/components/sync/protocol/proto_value_conversions_unittest.cc
 +++ b/components/sync/protocol/proto_value_conversions_unittest.cc
-@@ -72,7 +72,7 @@ using ::testing::Pointee;
+@@ -75,7 +75,7 @@ using ::testing::Pointee;
  
  DEFINE_SPECIFICS_TO_VALUE_TEST(encrypted)
  
@@ -11,7 +11,7 @@ index 7c9dd06554e45e7732b738d32a936a2d2e977c35..5589c6522c1cf4feb178ba80eb5dec9f
                "When adding a new field, add a DEFINE_SPECIFICS_TO_VALUE_TEST "
                "for your field below, and optionally a test for the specific "
                "conversions.");
-@@ -142,6 +142,8 @@ DEFINE_SPECIFICS_TO_VALUE_TEST(web_app)
+@@ -145,6 +145,8 @@ DEFINE_SPECIFICS_TO_VALUE_TEST(web_app)
  DEFINE_SPECIFICS_TO_VALUE_TEST(webauthn_credential)
  DEFINE_SPECIFICS_TO_VALUE_TEST(wifi_configuration)
  DEFINE_SPECIFICS_TO_VALUE_TEST(workspace_desk)
