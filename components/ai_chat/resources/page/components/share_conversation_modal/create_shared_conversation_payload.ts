@@ -3,7 +3,10 @@
  * License, v. 2.0. If a copy of the MPL was not distributed with this file,
  * You can obtain one at https://mozilla.org/MPL/2.0/. */
 
-import { isWorkspaceContent } from '../../../common/conversation_history_utils'
+import {
+  isWorkspaceContent,
+  isMCPServerContent,
+} from '../../../common/conversation_history_utils'
 import { type ConversationData } from '../../../common/conversation_serialization'
 import * as Mojom from '../../../common/mojom'
 
@@ -97,7 +100,8 @@ export async function createSharedConversationPayload(
     (content) =>
       !!content.conversationTurnUuid
       && sharedTurnUuids.has(content.conversationTurnUuid)
-      && !isWorkspaceContent(content),
+      && !isWorkspaceContent(content)
+      && !isMCPServerContent(content),
   )
 
   const associatedContent = await Promise.all(

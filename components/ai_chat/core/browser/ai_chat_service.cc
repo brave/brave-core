@@ -301,6 +301,7 @@ ConversationHandler* AIChatService::CreateConversation() {
           /*tool_providers=*/std::vector<std::unique_ptr<ToolProvider>>());
   AddToolProvidersToConversation(conversation_handler.get());
   conversation_observations_.AddObservation(conversation_handler.get());
+  AttachAutoAttachMCPServers(*conversation_handler);
 
   // Own it
   conversation_handlers_.insert_or_assign(conversation_uuid,
@@ -422,6 +423,8 @@ void AIChatService::OnConversationDataReceived(
           std::move(data));
   AddToolProvidersToConversation(conversation_handler.get());
   conversation_observations_.AddObservation(conversation_handler.get());
+  // Attached servers aren't stored, so these are the only ones that return.
+  AttachAutoAttachMCPServers(*conversation_handler);
   conversation_handlers_.insert_or_assign(conversation_uuid,
                                           std::move(conversation_handler));
   std::move(callback).Run(GetConversation(conversation_uuid));
@@ -2055,6 +2058,39 @@ void AIChatService::AddToolProvidersToConversation(
       memory_tool_ ? memory_tool_->GetWeakPtr() : nullptr));
 
   conversation->AddToolProviders(std::move(tool_providers));
+}
+
+void AIChatService::AttachAutoAttachMCPServers(
+    ConversationHandler& conversation) {
+  if (!mcp_host_) {
+    return;
+  }
+  // There are no servers to list until tokens can be decrypted, so the
+  // conversation gets them once they can.
+  if (!mcp_host_->IsReady()) {
+    if (conversations_awaiting_mcp_host_.empty()) {
+      mcp_host_->RunWhenReady(base::BindOnce(&AIChatService::OnMCPHostReady,
+                                             weak_ptr_factory_.GetWeakPtr()));
+    }
+    conversations_awaiting_mcp_host_.insert(
+        conversation.get_conversation_uuid());
+    return;
+  }
+  for (const MCPHost::EnabledServer& enabled : mcp_host_->GetEnabledServers()) {
+    if (enabled.server->auto_attach) {
+      AttachMCPServer(conversation, *enabled.server);
+    }
+  }
+}
+
+void AIChatService::OnMCPHostReady() {
+  for (const std::string& conversation_uuid :
+       std::exchange(conversations_awaiting_mcp_host_, {})) {
+    if (ConversationHandler* conversation =
+            GetConversation(conversation_uuid)) {
+      AttachAutoAttachMCPServers(*conversation);
+    }
+  }
 }
 
 void AIChatService::AttachMCPServer(ConversationHandler& conversation,

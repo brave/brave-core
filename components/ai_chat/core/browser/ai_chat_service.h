@@ -546,6 +546,10 @@ class AIChatService : public KeyedService,
       std::optional<base::flat_set<GURL>> deleted_workspace_urls);
   void ShowCompletionNotification(const std::string& uuid, bool needs_approval);
 
+  // Attaches the enabled MCP servers that the user wants in every
+  // conversation.
+  void AttachAutoAttachMCPServers(ConversationHandler& conversation);
+  void OnMCPHostReady();
   // Attaches |server| to |conversation|, unless it's attached already.
   void AttachMCPServer(ConversationHandler& conversation,
                        const mojom::MCPServer& server);
@@ -588,6 +592,10 @@ class AIChatService : public KeyedService,
 
   // All conversation metadata. Mainly just titles and uuids.
   ConversationMap conversations_;
+
+  // Conversations created before the MCP host could list the user's servers,
+  // which get those to auto-attach once it can.
+  base::flat_set<std::string> conversations_awaiting_mcp_host_;
 
   // Used to restore a WorkspaceAssociatedContent from a url.
   base::RepeatingCallback<
