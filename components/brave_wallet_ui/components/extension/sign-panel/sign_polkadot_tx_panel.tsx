@@ -88,7 +88,7 @@ const formatJson = (json: string): string => {
 }
 
 interface DecodedCall {
-  // The call being made, as `method(section)`.
+  // The call being made, as `section.method`.
   name: string
   // The whole `toHuman()` tree, pretty-printed for the details pane.
   json: string
@@ -115,7 +115,7 @@ const parseDecodedCall = (asHuman: string): DecodedCall | undefined => {
     }
 
     return {
-      name: `${method}(${section})`,
+      name: `${section}.${method}`,
       json: JSON.stringify(parsed, null, 2),
     }
   } catch {
