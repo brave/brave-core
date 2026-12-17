@@ -412,7 +412,7 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 "===================================================================
 --- ../chrome/browser/resources/settings/appearance_page/appearance_page_index.html.ts
 +++ gen/chrome/browser/resources/settings/preprocessed/appearance_page/appearance_page_index.html.ts
-@@ -3,16 +3,16 @@
+@@ -3,16 +3,18 @@
  import type {SettingsAppearancePageIndexElement} from './appearance_page_index.js';
  
  export function getHtml(this: SettingsAppearancePageIndexElement) {
@@ -433,7 +433,9 @@ exports[`mangled files should have up to date snapshots ./chromium_src/chrome/br
 +<settings-brave-appearance-tabs id="tabs" slot="view">
 +     </settings-brave-appearance-tabs>
 +     <settings-brave-appearance-sidebar id="sidebar" slot="view">
-+     </settings-brave-appearance-sidebar></cr-view-manager>
++     </settings-brave-appearance-sidebar>
++     <settings-brave-night-mode-exclusions-page id="nightModeExclusions" slot="view" data-parent-view-id="parent" route-path="\${this.routes_.NIGHT_MODE_EXCLUSIONS.path}">
++     </settings-brave-night-mode-exclusions-page></cr-view-manager>
  <!--_html_template_end_-->\`;
  }
 "

@@ -7,7 +7,7 @@ import { mangle } from 'lit_mangler'
 
 // Removes rows Brave either doesn't want, or already shows elsewhere (its own
 // toolbar settings, side panel section, or the Tabs settings page), adds the
-// Night Mode toggle below the Theme row, and appends
+// Night Mode rows below the Theme row, and appends
 // <settings-brave-appearance-toolbar>, which holds the settings that used to
 // live inline here (e.g. "Use wide address bar").
 mangle((root) => {
@@ -86,7 +86,9 @@ mangle((root) => {
 
   removeElementWithId('splitViewDragAndDrop')
 
-  // Night Mode (force dark web content) sits right below the Theme row.
+  // Night Mode (force dark web content) sits right below the Theme row,
+  // followed by the row that opens its excluded sites, which hides itself
+  // while Night Mode is off.
   const themeRow = root.getElementById('themeRow')
   if (!themeRow) {
     throw new Error(`[Settings] Appearance page: couldn't find #themeRow`)
@@ -97,7 +99,10 @@ mangle((root) => {
         pref-key="webkit.webprefs.force_dark_mode_enabled"
         label="$i18n{forceDarkModeLabel}"
         sub-label="$i18n{forceDarkModeSubLabel}">
-     </settings-toggle-button>`)
+     </settings-toggle-button>
+     <settings-brave-night-mode-exclusions-row id="nightModeExclusionsRow"
+         class="hr">
+     </settings-brave-night-mode-exclusions-row>`)
 
   // Note: #customize-fonts-subpage-trigger is hidden via CSS instead of
   // removed here (see the companion appearance_page.ts override), since

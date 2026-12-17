@@ -1312,6 +1312,7 @@ void BraveAddCommonStrings(content::WebUIDataSource* html_source,
                              IDS_SETTINGS_RESOLVE_UNSTOPPABLE_DOMAINS_SUB_DESC,
                              kUnstoppableDomainsLearnMoreURL));
 
+  html_source->AddLocalizedStrings(webui::kNightModeStrings);
 #if BUILDFLAG(ENABLE_CONTAINERS)
   html_source->AddLocalizedStrings(webui::kContainersStrings);
   html_source->AddString("containersLearnMoreURL", kContainersLearnMoreURL);

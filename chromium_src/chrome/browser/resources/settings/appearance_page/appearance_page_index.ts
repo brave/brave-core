@@ -12,12 +12,14 @@ import {
   SettingsAppearancePageIndexElement as SettingsAppearancePageIndexElementChromium
 } from './appearance_page_index-chromium.js'
 
-// Registers <settings-brave-appearance-tabs> and
-// <settings-brave-appearance-sidebar>, which are woven into
+// Registers <settings-brave-appearance-tabs>,
+// <settings-brave-appearance-sidebar> and
+// <settings-brave-night-mode-exclusions-page>, which are woven into
 // settings-appearance-page-index's template by a lit_mangler override (see
 // appearance_page_index.html.ts.lit_mangler.ts).
 import '../brave_appearance_page/tabs.js'
 import '../brave_appearance_page/sidebar.js'
+import '../brave_appearance_page/night_mode_exclusions_page.js'
 
 // Brave's Tabs and Sidebar sections are additional top-level views appended
 // (via a lit_mangler override of appearance_page_index.html.ts) into the
@@ -61,6 +63,10 @@ class SettingsAppearancePageIndexElement extends
         case routes.FONTS:
           this.$.viewManager.switchView(
               'fonts', 'no-animation', 'no-animation')
+          break
+        case routes.NIGHT_MODE_EXCLUSIONS:
+          this.$.viewManager.switchView(
+              'nightModeExclusions', 'no-animation', 'no-animation')
           break
         default:
           // Nothing to do. Other parent elements are responsible for
