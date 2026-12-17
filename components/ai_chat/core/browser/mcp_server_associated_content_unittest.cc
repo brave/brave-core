@@ -1072,6 +1072,36 @@ TEST_F(MCPServerAssociatedContentTest, OnlyTheEndpointOriginIsShown) {
             GURL("https://mcp.example.com/"));
 }
 
+// The UI tells which of the user's servers each attached one is, as servers
+// can share an origin, and so a URL.
+TEST_F(MCPServerAssociatedContentTest, IdentifiedToTheUI) {
+  mojom::MCPServerPtr first =
+      AddServer("First", "https://mcp.example.com/first", {"search"});
+  mojom::MCPServerPtr second =
+      AddServer("Second", "https://mcp.example.com/second", {"search"});
+  ConversationHandler* conversation = ai_chat_service_->CreateConversation();
+  NiceMock<MockAssociatedContent> page;
+  Manager(conversation).AddContent(&page);
+  Attach(conversation, *first);
+  Attach(conversation, *second);
+
+  std::vector<mojom::AssociatedContentPtr> content =
+      Manager(conversation).GetAssociatedContent();
+  ASSERT_EQ(content.size(), 3u);
+  EXPECT_FALSE(content[0]->mcp_server);
+  ASSERT_TRUE(content[1]->mcp_server);
+  EXPECT_EQ(content[1]->mcp_server->server_id, first->id);
+  ASSERT_TRUE(content[2]->mcp_server);
+  EXPECT_EQ(content[2]->mcp_server->server_id, second->id);
+
+  Detach(conversation, "First");
+  content = Manager(conversation).GetAssociatedContent();
+  ASSERT_EQ(content.size(), 2u);
+  ASSERT_TRUE(content[1]->mcp_server);
+  EXPECT_EQ(content[1]->mcp_server->server_id, second->id);
+  Manager(conversation).RemoveContent(&page);
+}
+
 TEST_F(MCPServerAssociatedContentTest, ContentUsedPercentageIsThePages) {
   AddServer("Auto", "https://auto.example.com/mcp", {"search"},
             /*enabled=*/true, /*auto_attach=*/true);

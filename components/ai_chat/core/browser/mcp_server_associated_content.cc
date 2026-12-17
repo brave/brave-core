@@ -108,6 +108,11 @@ bool MCPServerAssociatedContent::IsAttachableToTurn() const {
   return false;
 }
 
+void MCPServerAssociatedContent::AddTypeSpecificFields(
+    mojom::AssociatedContent& content) const {
+  content.mcp_server = mojom::AssociatedMCPServer::New(server_id());
+}
+
 void MCPServerAssociatedContent::OnMCPClientsChanged() {
   mojom::MCPServerPtr server;
   base::WeakPtr<MCPClient> client;

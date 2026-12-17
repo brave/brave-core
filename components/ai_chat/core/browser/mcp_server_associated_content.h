@@ -64,6 +64,7 @@ class MCPServerAssociatedContent : public AssociatedContentDelegate,
   void GetContentTools(GetContentToolsCallback callback) override;
   url::Origin GetOrigin() const override;
   bool IsAttachableToTurn() const override;
+  void AddTypeSpecificFields(mojom::AssociatedContent& content) const override;
 
  private:
   using ToolsResult = base::expected<std::vector<MCPToolDefinition>, MCPError>;

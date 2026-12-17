@@ -110,6 +110,10 @@ class AssociatedContentDelegate {
   // page content is cleared.
   virtual bool IsAttachableToTurn() const;
 
+  // Adds the fields that only this type of content has to the
+  // `mojom::AssociatedContent` that describes it to the UI.
+  virtual void AddTypeSpecificFields(mojom::AssociatedContent& content) const {}
+
   base::WeakPtr<AssociatedContentDelegate> GetWeakPtr() {
     return weak_ptr_factory_.GetWeakPtr();
   }

@@ -615,6 +615,7 @@ AssociatedContentManager::BuildAssociatedContent(bool page_content_only) const {
     content->title = base::UTF16ToUTF8(delegate->title());
     content->content_type = cached_page_content.content_type;
     content->tools_attached = delegate->tools_attached();
+    delegate->AddTypeSpecificFields(*content);
 
     // Content that isn't attachable to a turn sends nothing, so takes nothing
     // from the budget.
