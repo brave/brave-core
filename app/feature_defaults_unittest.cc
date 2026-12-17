@@ -218,9 +218,6 @@ TEST(FeatureDefaultsTest, DisabledFeatures) {
       &features::kPrivacySandboxAdsAPIsOverride,
       &features::kPrivacySandboxAdsAPIsM1Override,
 #if !BUILDFLAG(IS_ANDROID)
-      &features::kPwaNavigationCapturing,
-#endif
-#if !BUILDFLAG(IS_ANDROID)
       &features::kReadAnythingOmniboxChip,
 #endif
       &features::kRoundedIcons,
