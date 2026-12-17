@@ -352,6 +352,11 @@ bool SharedPinnedTabService::BrowserClosing(TabStripModel* tab_strip_model) {
   } else {
     CHECK(!profile_will_be_destroyed_);
 
+    // OnWindowClosing() is only called again if detaching the shared contents
+    // below empties the tab strip, not if it was already empty, e.g. because
+    // all of its tabs were moved to another window.
+    const bool was_empty = tab_strip_model->empty();
+
     // Try caching shared contents from the closing browser.
     for (int i = tab_strip_model->IndexOfFirstNonPinnedTab() - 1; i >= 0; --i) {
       auto* web_contents = tab_strip_model->GetWebContentsAt(i);
@@ -368,7 +373,7 @@ bool SharedPinnedTabService::BrowserClosing(TabStripModel* tab_strip_model) {
         pinned_tab_data.contents_owner_model = nullptr;
       }
     }
-    return tab_strip_model->empty();
+    return !was_empty && tab_strip_model->empty();
   }
 }
 
@@ -747,7 +752,11 @@ void SharedPinnedTabService::OnTabUnpinned(
     pending_unpin_models_.erase(pending);
   }
 
-  DCHECK(contents);
+  if (!contents) {
+    // The tab was closed before this ran, and OnTabRemoved() already dropped
+    // it from |pinned_tab_data_|.
+    return;
+  }
 
   LOCK_REENTRANCE(tab_strip_model);
 
@@ -1233,6 +1242,12 @@ void SharedPinnedTabService::MoveSharedWebContentsToBrowser(
 }
 
 void SharedPinnedTabService::OnSharedPinnedTabPrefChanged() {
+  // Storing the value the pref already has, e.g. its default, still notifies.
+  if (*shared_pinned_tab_enabled_ ==
+      browser_collection_observation_.IsObserving()) {
+    return;
+  }
+
   if (*shared_pinned_tab_enabled_) {
     OnSharedPinnedTabEnabled();
   } else {
