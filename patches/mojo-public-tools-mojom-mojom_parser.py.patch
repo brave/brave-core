@@ -1,5 +1,5 @@
 diff --git a/mojo/public/tools/mojom/mojom_parser.py b/mojo/public/tools/mojom/mojom_parser.py
-index eb6c84ef475f06a03715b521be7b5a73abfa3050..ea9482f50c5b16f81b46e54fa05d370fef6c7082 100644
+index eb6c84ef475f06a03715b521be7b5a73abfa3050..ea9482f50c5b16f81b46e54fa05d370fef6c7082 100755
 --- a/mojo/public/tools/mojom/mojom_parser.py
 +++ b/mojo/public/tools/mojom/mojom_parser.py
 @@ -563,6 +563,7 @@ already present in the provided output root.""",

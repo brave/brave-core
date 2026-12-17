@@ -1,5 +1,5 @@
 diff --git a/buildtools/checkdeps/checkdeps.py b/buildtools/checkdeps/checkdeps.py
-index aa8537337be072e21e2e60d91b90c998a7b47168..80d7bb73ded0aa1a798523b9dcd4eb1f694997a6 100644
+index aa8537337be072e21e2e60d91b90c998a7b47168..80d7bb73ded0aa1a798523b9dcd4eb1f694997a6 100755
 --- a/buildtools/checkdeps/checkdeps.py
 +++ b/buildtools/checkdeps/checkdeps.py
 @@ -355,5 +355,6 @@ def main():

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/BUILD.gn b/chrome/browser/BUILD.gn
-index b2a20a729e8ccc1cb85e9fa0391d15e8dc605d47..31b1cc31ee6dd00962f401e60746cd2f09ef0bbf 100644
+index 24b6bb06717957bece5a2cb75d2d82106de43b9f..98d7f51244b9edb2e54ed6117555822a5517d87e 100644
 --- a/chrome/browser/BUILD.gn
 +++ b/chrome/browser/BUILD.gn
 @@ -1464,6 +1464,7 @@ source_set("core") {
@@ -10,7 +10,7 @@ index b2a20a729e8ccc1cb85e9fa0391d15e8dc605d47..31b1cc31ee6dd00962f401e60746cd2f
  
    if (enable_webui_ntp) {
      deps += [
-@@ -2239,6 +2240,7 @@ source_set("browser") {
+@@ -2240,6 +2241,7 @@ source_set("browser") {
      ":browser_features",
      ":buildflags",
      ":primitives",
@@ -18,7 +18,7 @@ index b2a20a729e8ccc1cb85e9fa0391d15e8dc605d47..31b1cc31ee6dd00962f401e60746cd2f
      "//chrome/browser/accessibility/accessibility_prefs",
      "//chrome/browser/browsing_data",
      "//chrome/browser/download",
-@@ -4148,7 +4150,7 @@ source_set("browser") {
+@@ -4149,7 +4151,7 @@ source_set("browser") {
  
    # TODO(https://crbug.com/356905053): Add more dependencies here and merge this
    # block with the `enable_extensions` block above.

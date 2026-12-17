@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/renderer/platform/BUILD.gn b/third_party/blink/renderer/platform/BUILD.gn
-index 3504824bddb2f154befc512bd51ec758d3586630..3f13d1f02b64abd45d14e883909346ae781f40de 100644
+index f8bd1d8d562de359a7d13a1edb705e155613cd07..14af035488b20c017041ee0ce9ffe99919613f79 100644
 --- a/third_party/blink/renderer/platform/BUILD.gn
 +++ b/third_party/blink/renderer/platform/BUILD.gn
 @@ -1756,6 +1756,7 @@ component("platform") {

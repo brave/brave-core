@@ -1,5 +1,5 @@
 diff --git a/tools/licenses/licenses.py b/tools/licenses/licenses.py
-index b11fc8ef8f4d814c265159c2201fd053069bc819..3c8be6e78af0f58c2b2f036e023084a57ab8fcfe 100644
+index b11fc8ef8f4d814c265159c2201fd053069bc819..3c8be6e78af0f58c2b2f036e023084a57ab8fcfe 100755
 --- a/tools/licenses/licenses.py
 +++ b/tools/licenses/licenses.py
 @@ -35,6 +35,7 @@ import find_depot_tools
