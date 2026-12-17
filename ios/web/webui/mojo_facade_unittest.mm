@@ -8,6 +8,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <string_view>
 #include <vector>
 
 #include "base/check_op.h"
@@ -21,9 +22,11 @@
 #include "ios/web/public/test/fakes/fake_web_state.h"
 #include "ios/web/public/test/web_test.h"
 #include "ios/web/test/mojo_test.test-mojom.h"
+#include "ios/web/test/test_url_constants.h"
 #include "testing/gtest_mac.h"
 #include "url/gurl.h"
 #include "url/origin.h"
+#include "url/url_util.h"
 
 using base::test::ios::kWaitForJSCompletionTimeout;
 using base::test::ios::WaitUntilConditionOrTimeout;
@@ -52,14 +55,22 @@ class FakeWebStateWithInterfaceBinder : public FakeWebState {
   InterfaceBinder interface_binder_{this};
 };
 
-// Origin and host of the fixture's child frame, standing in for AI Chat's
-// chrome-untrusted:// conversation-entries iframe.
-constexpr char kChildHost[] = "test-child";
+// A trusted WebUI URL on `host`, standing in for a chrome:// WebUI.
+// `FakeWebClient` registers `kTestWebUIScheme` and chrome-untrusted:// as
+// standard schemes, which MojoFacade needs for a non-opaque origin.
+GURL TrustedWebUIURL(std::string_view host) {
+  return GURL(std::string(kTestWebUIScheme) + "://" + std::string(host) + "/");
+}
+
+// Host of the fixture's main frame.
+constexpr char kMainHost[] = "test-main";
 // The poll loop's own JavaScript. Every facade re-arms on its frame, and a
 // retry can land at any point, so it is noise for tests that care about what
 // MojoFacade delivers to a frame.
 constexpr char16_t kPollScript[] =
     u"return await Mojo.internal.fetchNextMessageFromJS();";
+// Origin of the fixture's child frame, standing in for AI Chat's
+// chrome-untrusted:// conversation-entries iframe.
 constexpr char kChildOriginSpec[] = "chrome-untrusted://test-child";
 
 }  // namespace
@@ -69,7 +80,7 @@ enum class FrameType { kMainFrame, kChildFrame };
 
 // A test fixture for MojoFacade's per-host behaviour. Copies the helper
 // methods from //ios/web/webui/mojo_facade_unittest.mm, adding a child frame
-// alongside the main one and a facade bound to that frame's host, mirroring
+// alongside the main one and a facade bound to that frame's origin, mirroring
 // the second WebUIIOS Brave creates for a chrome-untrusted:// frame.
 class MojoFacadeTest : public WebTest {
  protected:
@@ -77,11 +88,12 @@ class MojoFacadeTest : public WebTest {
     auto web_frames_manager = std::make_unique<web::FakeWebFramesManager>();
     frames_manager_ = web_frames_manager.get();
     web_state_.SetWebFramesManager(std::move(web_frames_manager));
-    facade_ = std::make_unique<MojoFacade>(&web_state_);
+    const GURL main_url = TrustedWebUIURL(kMainHost);
+    facade_ = std::make_unique<MojoFacade>(&web_state_,
+                                           url::Origin::Create(main_url));
 
-    auto main_frame = FakeWebFrame::CreateMainWebFrame();
-    // ServesFrame() matches on the frame's security origin host, so the
-    // child needs one for its facade to find it.
+    // Each facade serves the frame of its own origin.
+    auto main_frame = FakeWebFrame::CreateMainWebFrame(main_url);
     auto child_frame =
         FakeWebFrame::CreateChildWebFrame(GURL(kChildOriginSpec));
 
@@ -90,7 +102,8 @@ class MojoFacadeTest : public WebTest {
     frames_manager_->AddWebFrame(std::move(main_frame));
     frames_manager_->AddWebFrame(std::move(child_frame));
 
-    child_facade_ = std::make_unique<MojoFacade>(&web_state_, kChildHost);
+    child_facade_ = std::make_unique<MojoFacade>(
+        &web_state_, url::Origin::Create(GURL(kChildOriginSpec)));
 
     main_frame_->ClearJavaScriptCallHistory();
     child_frame_->ClearJavaScriptCallHistory();
@@ -263,6 +276,7 @@ class MojoFacadeTest : public WebTest {
   }
 
  private:
+  url::ScopedSchemeRegistryForTests scoped_scheme_registry_;
   int next_handle_id_ = 1;
   FakeWebStateWithInterfaceBinder web_state_;
   raw_ptr<web::FakeWebFramesManager> frames_manager_;
@@ -456,9 +470,8 @@ TEST_F(MojoFacadeTest, WatchIsErasedWhenOwningFrameDisappears) {
       }));
 }
 
-// Tests that a facade bound to a host serves that host's frame and leaves
-// the main frame to the facade that has no host, rather than both polling the
-// main frame as they did when every WebUIIOS built a host-less facade.
+// Tests that each facade serves the frame of its own origin, rather than both
+// polling the main frame and splitting its message stream.
 TEST_F(MojoFacadeTest, EachFacadeServesItsOwnHostsFrame) {
   uint32_t main_handle0, main_handle1;
   CreateMessagePipeWithIds(facade(), 1, 2, &main_handle0, &main_handle1);
@@ -479,7 +492,7 @@ TEST_F(MojoFacadeTest, EachFacadeServesItsOwnHostsFrame) {
   WriteMessage(facade(), main_handle1, "QUJDRA==");         // "ABCD"
   WriteMessage(child_facade(), child_handle1, "RUZHSA==");  // "EFGH"
 
-  // Each notification is delivered to the frame whose host owns the pipe.
+  // Each notification is delivered to the frame whose facade owns the pipe.
   ExpectWatchCallback(WaitForLastJavaScriptCallOnFrame(main_frame()),
                       main_handle0, kMainCallbackId, {65, 66, 67, 68});
   ExpectWatchCallback(WaitForLastJavaScriptCallOnFrame(child_frame()),
@@ -496,14 +509,14 @@ TEST_F(MojoFacadeTest, EachFacadeServesItsOwnHostsFrame) {
 // brave/chromium_src/ios/web/public/web_state.h).
 class MojoFacadeBindInterfaceOriginTest : public MojoFacadeTest {
  protected:
-  // Adds a frame with the given origin and returns a facade bound to its
-  // host, as the WebUIIOS created for that host would own.
+  // Adds a frame with the given origin and returns a facade bound to it, as
+  // the WebUIIOS created for that origin would own.
   MojoFacade* AddFrameWithOrigin(const GURL& origin) {
     auto frame = FakeWebFrame::Create("originTestFrameId",
                                       /*is_main_frame=*/false, origin);
     frames_manager()->AddWebFrame(std::move(frame));
     origin_facade_ =
-        std::make_unique<MojoFacade>(&web_state(), origin.GetHost());
+        std::make_unique<MojoFacade>(&web_state(), url::Origin::Create(origin));
     return origin_facade_.get();
   }
 
@@ -575,10 +588,10 @@ TEST_F(MojoFacadeBindInterfaceOriginTest, BlockedForUnregisteredOrigin) {
 
 TEST_F(MojoFacadeBindInterfaceOriginTest, NotGatedForTrustedOrigin) {
   // Ordinary (non-origin-scoped) interfaces aren't subject to the
-  // chrome-untrusted:// allowlist; binding from a trusted chrome:// frame
-  // should go through even without any AddUntrustedInterface registration.
+  // chrome-untrusted:// allowlist; binding from a trusted WebUI frame should
+  // go through even without any AddUntrustedInterface registration.
   RegisterTrustedInterface();
-  MojoFacade* facade = AddFrameWithOrigin(GURL("chrome://test-host"));
+  MojoFacade* facade = AddFrameWithOrigin(TrustedWebUIURL("test-host"));
   ASSERT_NE(nullptr, facade);
 
   EXPECT_TRUE(TryBindInterface(facade, web::mojom::TestUIHandlerMojo::Name_));

@@ -5,28 +5,25 @@
 
 substitutions:
   - description: |-
-      Serve the frame belonging to this facade's WebUI host.
+      Serve the frame of this facade's origin, main frame or not.
 
-      Every use of main_frame_ in this file means "the frame this facade
-      talks to" rather than "the main frame of the WebState": the poll loop
-      it drives, the frame it compares against when a poll completes, the
-      frame it delivers watch callbacks to, and the frame whose
-      disappearance tears its state down. Pointing it at the frame matching
-      served_host_ is therefore all a facade for a chrome-untrusted:// WebUI
-      needs to stop competing with the main frame's facade. See the
-      mojo_facade.h plaster for why more than one facade exists at all.
+      Chromium keeps one WebUIIOS per WebState, so its facade can assume the
+      main frame. Brave keeps a map of them keyed by host (see the
+      web_state_impl_realized_web_state.h plaster) so a chrome-untrusted://
+      frame can have a WebUI of its own, which AI Chat's conversation-entries
+      iframe and Wallet's panels rely on. Each one owns a facade bound to its
+      WebUI's origin (see the web_ui_ios_impl.h plaster), and every use of
+      main_frame_ in this file means "the frame this facade talks to": the
+      poll loop it drives, the frame a completed poll is checked against, the
+      frame watch callbacks go to, and the frame whose disappearance tears its
+      state down. Matching on the origin alone is what keeps the facades from
+      all polling the main frame and splitting its single message stream.
     regex:
-      re_pattern:
-        'MojoFacade::MojoFacade\(WebState\* web_state\)\s*:
-        web_state_\(web_state\) \{'
-      re_flags: [DOTALL]
-      replace: |-
-        MojoFacade::MojoFacade(WebState* web_state, const std::string& webui_host)
-            : web_state_(web_state) {
-          served_host_ = webui_host;
+      re_pattern: 'if \(!frame \|\| !frame->IsMainFrame\(\)\) \{'
+      replace: 'if (!frame) {'
 
   - description: |-
-      Adopt the frame this facade's host names, rather than the main frame.
+      Adopt the frame of this facade's origin, rather than the main frame.
     regex:
       re_pattern: |-
         WebFrame\* main_frame =
@@ -35,30 +32,51 @@ substitutions:
         WebFrame* main_frame = nullptr;
           for (WebFrame* frame :
                web_state_->GetPageWorldWebFramesManager()->GetAllWebFrames()) {
-            if (ServesFrame(frame)) {
+            if (IsAllowedMainFrame(frame)) {
               main_frame = frame;
               break;
             }
           }
 
   - description: |-
-      Track the served frame, and start polling as soon as it turns up.
+      Track the served frame, whether it is the main frame or not.
+
+      Another origin's subframe belongs to another facade, so only a main
+      frame of another origin, which replaces the page, resets this one.
+    regex:
+      re_pattern: |-
+        if \(!web_frame \|\| !web_frame->IsMainFrame\(\)\) \{
+            return;
+          \}
+          if \(!IsAllowedMainFrame\(web_frame\)\) \{
+            ResetFrameState\(\);
+            return;
+          \}
+      replace: |-
+        if (!web_frame) {
+            return;
+          }
+          if (!IsAllowedMainFrame(web_frame)) {
+            if (web_frame->IsMainFrame()) {
+              ResetFrameState();
+            }
+            return;
+          }
+
+  - description: |-
+      Start polling as soon as the served frame turns up.
 
       A frame whose WebUI was created before it existed (the WebUI is built
       from the navigation, the frame registers later) would otherwise never
-      be polled: upstream's constructor no longer starts the loop, leaving
+      be polled: upstream's constructor doesn't start the loop, leaving
       PageLoaded, which fires when the main frame's document loads and can
       run before a subframe registers.
     regex:
-      re_pattern: |-
-        if \(web_frame && web_frame->IsMainFrame\(\)\) \{
-            main_frame_ = web_frame->AsWeakPtr\(\);
-          \}
+      re_pattern: 'main_frame_ = web_frame->AsWeakPtr\(\);\n\}'
       replace: |-
-        if (web_frame && ServesFrame(web_frame)) {
-            main_frame_ = web_frame->AsWeakPtr();
-            AwaitNextMessage();
-          }
+        main_frame_ = web_frame->AsWeakPtr();
+          AwaitNextMessage();
+        }
 
   - description: |-
       Keep polling a frame that hands back nothing.
@@ -91,16 +109,9 @@ substitutions:
   - description: |-
       A poll that delivered a message clears the consecutive-failure count.
     regex:
-      re_pattern: |-
-        return;
-          \}
-
-          const base::DictValue\* dict = value->GetIfDict\(\);
+      pattern: 'const base::DictValue* dict = value->GetIfDict();'
       replace: |-
-        return;
-          }
-          consecutive_poll_failures_ = 0;
-
+        consecutive_poll_failures_ = 0;
           const base::DictValue* dict = value->GetIfDict();
 
   - description: |-

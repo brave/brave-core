@@ -5,17 +5,18 @@
 
 substitutions:
   - description: |-
-      Create each WebUIIOS knowing its host.
+      Create each WebUIIOS knowing its origin.
 
       Brave stores these in a map keyed by host so a chrome-untrusted://
       frame can have a WebUI of its own (see the web_state_impl_realized_web_state.h
-      plaster). The host is what lets the MojoFacade each one owns find its
-      frame instead of every facade falling back to the main frame.
+      plaster). The origin is what lets the MojoFacade each one owns find its
+      frame instead of every facade serving the main frame.
     regex:
       re_pattern: 'std::make_unique<WebUIIOSImpl>\(owner_\)'
-      replace: 'std::make_unique<WebUIIOSImpl>(owner_, url.GetHost())'
+      replace:
+        'std::make_unique<WebUIIOSImpl>(owner_, url::Origin::Create(url))'
   - description: |-
-      Leave the main-frame Mojo capability with the binder alone.
+      Leave the main-frame Mojo capability with the binder and its origin.
 
       Each of Brave's per-host WebUIIOSImpls owns the MojoFacade serving its
       own frame (see the web_ui_ios_impl.h plaster). A facade here as well
@@ -26,32 +27,49 @@ substitutions:
         '// `interface_binder_` must be declared before
         `mojo_facade_`[^\n]*\n[^\n]*\n\s*(WebState::InterfaceBinder
         interface_binder_;)\s*MojoFacade mojo_facade_;'
-      replace: '\1'
+      replace: |-
+        \1
+          url::Origin allowed_origin_;
   - description: Build the capability without a facade; see above.
     regex:
-      re_pattern:
-        'interface_binder_\(web_state\), mojo_facade_\(web_state\) \{\}'
-      replace: 'interface_binder_(web_state) {}'
+      pattern: 'mojo_facade_(web_state, std::move(allowed_origin)) {}'
+      replace: 'allowed_origin_(std::move(allowed_origin)) {}'
+  - description: Read the origin the capability keeps; see above.
+    regex:
+      pattern: 'return mojo_facade_.allowed_origin();'
+      replace: 'return allowed_origin_;'
   - description: |
       Create a WebUI per host
 
       Don't recreate the WebUI for a host that has one. At the moment this is a
       required limitation, as there isn't the info to associate a WebUI with a
       specific frame like desktop and Android do. The first WebUI grants the
-      main-frame Mojo capability, whose binder every WebUI's facade binds
-      through; it is revoked with the WebUIs, or at once if the URL has none.
+      main-frame Mojo capability for its origin, whose binder every WebUI's
+      facade binds through; it is revoked with the WebUIs, or at once if the
+      URL has none. Like upstream, a URL that isn't app-specific or has no
+      valid origin clears them all.
     regex:
       re_pattern: |-
         (void WebStateImpl::RealizedWebState::CreateWebUI\(const GURL& url\) \{\n).*?(\n\}\n)
       re_flags: [DOTALL]
       replace: |-
-        \1  const std::string_view host = url.host();
+        \1  if (!web::GetWebClient()->IsAppSpecificURL(url)) {
+            ClearWebUI();
+            return;
+          }
+          url::Origin origin = url::Origin::Create(url);
+          if (!MojoFacade::IsValidAllowedOrigin(origin)) {
+            ClearWebUI();
+            return;
+          }
+          const std::string_view host = url.host();
           if (web_uis_.contains(host)) {
             return;
           }
-          const bool had_mojo_capability = HasMainFrameMojoCapability();
+          const bool had_mojo_capability = !!mojo_capability_;
           if (!had_mojo_capability) {
-            mojo_capability_ = std::make_unique<MainFrameMojoCapability>(owner_);
+            mojo_capability_ = std::make_unique<MainFrameMojoCapability>(
+                owner_, std::move(origin));
           }
           std::unique_ptr<WebUIIOS> web_ui = CreateWebUIIOS(url);
           if (web_ui) {
@@ -59,13 +77,6 @@ substitutions:
           } else if (!had_mojo_capability) {
             mojo_capability_.reset();
           }\2
-  - description: |
-      Clear the WebUIs only if there are any
-
-      They are kept in `web_uis_` instead of `web_ui_`.
-    regex:
-      re_pattern: 'if \(!web_ui_\) \{'
-      replace: 'if (!HasWebUI()) {'
   - description: |
       Clear every WebUI
 
@@ -94,10 +105,10 @@ substitutions:
             web_ui->second->ProcessWebUIIOSMessage(source_url, message, args);
           }
   - description: |
-      Clear the WebUIs on a failed or non-WebUI navigation
+      Clear the WebUIs on a failed, non-WebUI or cross-origin navigation
 
-      Upstream only checks `web_ui_`, which Brave doesn't use, so the WebUIs were
-      never cleared.
+      Upstream only checks `web_ui_`, which Brave doesn't use, so the WebUIs
+      would never be cleared.
     regex:
-      re_pattern: 'if \(web_ui_ && \('
-      replace: 'if (HasWebUI() && ('
+      pattern: 'if (web_ui_) {'
+      replace: 'if (HasWebUI()) {'

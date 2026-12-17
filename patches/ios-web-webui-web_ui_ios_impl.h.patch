@@ -1,9 +1,15 @@
 diff --git a/ios/web/webui/web_ui_ios_impl.h b/ios/web/webui/web_ui_ios_impl.h
-index 2aab1a3094a9873cc1a68dc4e7ce59da55ea8e0c..9c0616dd02a39751c86385c6883cef99b2bdece6 100644
+index 2aab1a3094a9873cc1a68dc4e7ce59da55ea8e0c..a5ec2a161670630f6efffc7814324b8036b3185c 100644
 --- a/ios/web/webui/web_ui_ios_impl.h
 +++ b/ios/web/webui/web_ui_ios_impl.h
-@@ -16,9 +16,12 @@
+@@ -14,11 +14,17 @@
+ #include "base/values.h"
+ #include "ios/web/public/webui/web_ui_ios.h"
  
++namespace url {
++class Origin;
++}  // namespace url
++
  namespace web {
  
 +class MojoFacade;
@@ -11,16 +17,15 @@ index 2aab1a3094a9873cc1a68dc4e7ce59da55ea8e0c..9c0616dd02a39751c86385c6883cef99
  class WebUIIOSImpl : public web::WebUIIOS {
   public:
 -  explicit WebUIIOSImpl(WebState* web_state);
-+  explicit WebUIIOSImpl(WebState* web_state,
-+                        const std::string& webui_host = std::string());
++  WebUIIOSImpl(WebState* web_state, const url::Origin& webui_origin);
  
    WebUIIOSImpl(const WebUIIOSImpl&) = delete;
    WebUIIOSImpl& operator=(const WebUIIOSImpl&) = delete;
-@@ -55,6 +58,9 @@ class WebUIIOSImpl : public web::WebUIIOS {
+@@ -55,6 +61,9 @@ class WebUIIOSImpl : public web::WebUIIOS {
    // Non-owning pointer to the WebState this WebUIIOS is associated with.
    raw_ptr<WebState> web_state_;
  
-+  // `MojoFacade` serving the frame of this WebUI's host.
++  // `MojoFacade` serving the frame of this WebUI's origin.
 +  std::unique_ptr<MojoFacade> mojo_facade_;
 +
    // A map of message name -> message handling callback.

@@ -1,17 +1,8 @@
 diff --git a/ios/web/webui/mojo_facade.mm b/ios/web/webui/mojo_facade.mm
-index 74140b97da257cdb3dab637959483ec26624f2a0..4b98bc7e000dbccee6673f5c661f1a3ae4d2e144 100644
+index a7eaf227fbbf2ae908e9e9a2c9cf834ef8324934..13e18492112dae5358d56a220b0feb0648e63129 100644
 --- a/ios/web/webui/mojo_facade.mm
 +++ b/ios/web/webui/mojo_facade.mm
-@@ -67,14 +67,22 @@ std::optional<int> FindIntOrDoubleAsInt(const base::DictValue& args,
-   return std::nullopt;
- }
- 
--MojoFacade::MojoFacade(WebState* web_state) : web_state_(web_state) {
-+MojoFacade::MojoFacade(WebState* web_state, const std::string& webui_host)
-+    : web_state_(web_state) {
-+  served_host_ = webui_host;
-   DCHECK_CURRENTLY_ON(WebThread::UI);
-   DCHECK(web_state_);
+@@ -88,8 +88,14 @@ MojoFacade::MojoFacade(WebState* web_state, url::Origin allowed_origin)
    web_state_->AddObserver(this);
    web_state_->GetPageWorldWebFramesManager()->AddObserver(this);
  
@@ -20,16 +11,25 @@ index 74140b97da257cdb3dab637959483ec26624f2a0..4b98bc7e000dbccee6673f5c661f1a3a
 +  WebFrame* main_frame = nullptr;
 +  for (WebFrame* frame :
 +       web_state_->GetPageWorldWebFramesManager()->GetAllWebFrames()) {
-+    if (ServesFrame(frame)) {
++    if (IsAllowedMainFrame(frame)) {
 +      main_frame = frame;
 +      break;
 +    }
 +  }
-   if (main_frame) {
+   if (IsAllowedMainFrame(main_frame)) {
      main_frame_ = main_frame->AsWeakPtr();
    }
-@@ -136,13 +144,16 @@ void MojoFacade::OnAwaitNextMessageCompleted(const std::string& web_frame_id,
-       !web_state_->IsBeingDestroyed() && GetMainFrameId() == web_frame_id;
+@@ -112,7 +118,7 @@ web::WebFrame* MojoFacade::GetMainWebFrame() const {
+ }
+ 
+ bool MojoFacade::IsAllowedMainFrame(const WebFrame* frame) const {
+-  if (!frame || !frame->IsMainFrame()) {
++  if (!frame) {
+     return false;
+   }
+ 
+@@ -171,10 +177,12 @@ void MojoFacade::OnAwaitNextMessageCompleted(const std::string& web_frame_id,
+                        main_frame->GetFrameId() == web_frame_id;
  
    if (error || !is_same_frame || !value) {
 -    if (error && is_same_frame) {
@@ -45,11 +45,15 @@ index 74140b97da257cdb3dab637959483ec26624f2a0..4b98bc7e000dbccee6673f5c661f1a3a
      }
      return;
    }
+@@ -184,6 +192,7 @@ void MojoFacade::OnAwaitNextMessageCompleted(const std::string& web_frame_id,
+   // a `BindInterface` callback removes or replaces the main frame). Guard
+   // `AwaitNextMessage()` so polling does not re-arm in those cases.
+   base::WeakPtr<MojoFacade> weak_facade = weak_ptr_factory_.GetWeakPtr();
 +  consecutive_poll_failures_ = 0;
- 
    const base::DictValue* dict = value->GetIfDict();
    if (dict) {
-@@ -221,6 +232,9 @@ void MojoFacade::HandleMojoMessage(
+     std::optional<int> message_id = FindIntOrDoubleAsInt(*dict, "message_id");
+@@ -263,6 +272,9 @@ void MojoFacade::HandleMojoMessage(
  }
  
  base::Value MojoFacade::HandleMojoBindInterface(const base::DictValue& args) {
@@ -59,7 +63,7 @@ index 74140b97da257cdb3dab637959483ec26624f2a0..4b98bc7e000dbccee6673f5c661f1a3a
    const std::string* interface_name = args.FindString("interfaceName");
    std::optional<int> pipe_id = FindIntOrDoubleAsInt(args, "requestHandle");
  
-@@ -284,6 +298,9 @@ base::Value MojoFacade::HandleMojoHandleWriteMessage(
+@@ -326,6 +338,9 @@ base::Value MojoFacade::HandleMojoHandleWriteMessage(
    }
  
    mojo::MessagePipeHandle pipe = GetPipeFromId(*pipe_id);
@@ -69,14 +73,26 @@ index 74140b97da257cdb3dab637959483ec26624f2a0..4b98bc7e000dbccee6673f5c661f1a3a
    std::optional<std::vector<uint8_t>> bytes = base::Base64Decode(*buffer);
    if (!pipe.is_valid() || !bytes.has_value()) {
      return base::Value(static_cast<int>(MOJO_RESULT_INVALID_ARGUMENT));
-@@ -462,8 +479,9 @@ mojo::ScopedMessagePipeHandle MojoFacade::TakePipeFromId(int id) {
+@@ -504,17 +519,20 @@ mojo::ScopedMessagePipeHandle MojoFacade::TakePipeFromId(int id) {
  void MojoFacade::WebFrameBecameAvailable(WebFramesManager* web_frames_manager,
                                           WebFrame* web_frame) {
    DCHECK_CURRENTLY_ON(WebThread::UI);
--  if (web_frame && web_frame->IsMainFrame()) {
-+  if (web_frame && ServesFrame(web_frame)) {
-     main_frame_ = web_frame->AsWeakPtr();
-+    AwaitNextMessage();
+-  if (!web_frame || !web_frame->IsMainFrame()) {
++  if (!web_frame) {
+     return;
    }
+   if (!IsAllowedMainFrame(web_frame)) {
+-    ResetFrameState();
++    if (web_frame->IsMainFrame()) {
++      ResetFrameState();
++    }
+     return;
+   }
+   if (main_frame_ && main_frame_.get() != web_frame) {
+     ResetFrameState();
+   }
+   main_frame_ = web_frame->AsWeakPtr();
++  AwaitNextMessage();
  }
  
+ void MojoFacade::WebFrameBecameUnavailable(WebFramesManager* web_frames_manager,
