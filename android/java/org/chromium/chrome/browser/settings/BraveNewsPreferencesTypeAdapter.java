@@ -95,7 +95,7 @@ public class BraveNewsPreferencesTypeAdapter extends RecyclerView.Adapter<Recycl
         } else if (holder instanceof NewsPreferencesViewHolder) {
             NewsPreferencesViewHolder viewHolder = (NewsPreferencesViewHolder) holder;
             if (mBraveNewsPreferencesType.equalsIgnoreCase(
-                        BraveNewsPreferencesType.PopularSources.toString())
+                            BraveNewsPreferencesType.PopularSources.toString())
                     && position < mPublisherList.size()) {
                 setSource(position, viewHolder, mPublisherList.get(position));
 
