@@ -1500,7 +1500,8 @@
 -DownloadRequestLimiterTest.BrowserNavigationAbortedWhilePromptIsPending
 
 # #pwa-nav-capturing-disabled
-# These tests fail because we disable features::kPwaNavigationCapturing
+# These tests fail because Brave keeps PWA navigation capturing off on Windows,
+# Mac and Linux
 -AppManagementPageHandlerTestBase.GetOverlappingPreferredAppsSingleAppOnly
 -AppManagementPageHandlerTestBase.GetOverlappingPreferredAppsTwice
 -AppManagementPageHandlerTestBase.GetPreferredAppDifferentScopesNotReset
