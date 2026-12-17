@@ -15,7 +15,12 @@ import { BlockedSlide, DataSlide, TimeSlide } from './stat_slide'
 import { ShareSlide, useShareCard } from './share_slide'
 import { useMediaQuery, usePageHidden } from './hooks'
 import cardPattern from '../images/card_pattern.webp'
-import { style } from './app.style'
+import {
+  LANDSCAPE_CARD_HEIGHT,
+  LANDSCAPE_CARD_WIDTH,
+  LANDSCAPE_QUERY,
+  style,
+} from './app.style'
 import '../strings'
 
 // Same-origin so they don't taint the share card canvas.
@@ -162,9 +167,55 @@ function Backgrounds(props: { active: Slide; paused?: boolean }) {
   )
 }
 
+// Zooms the wide card down to fit a viewport smaller than it, so it keeps its
+// layout when display scaling or page zoom leaves little room.
+function useCardFit() {
+  const landscape = useMediaQuery(LANDSCAPE_QUERY)
+  const [card, setCard] = React.useState<HTMLElement | null>(null)
+  const [zoom, setZoom] = React.useState(1)
+  React.useEffect(() => {
+    const stage = card?.parentElement
+    if (!landscape || !stage) {
+      setZoom(1)
+      return
+    }
+    const update = () => {
+      const padding = getComputedStyle(stage)
+      const px = (value: string) => parseFloat(value) || 0
+      const width =
+        document.documentElement.clientWidth
+        - px(padding.paddingLeft)
+        - px(padding.paddingRight)
+      const height =
+        document.documentElement.clientHeight
+        - px(padding.paddingTop)
+        - px(padding.paddingBottom)
+      setZoom(
+        Math.min(
+          1,
+          width / LANDSCAPE_CARD_WIDTH,
+          height / LANDSCAPE_CARD_HEIGHT,
+        ),
+      )
+    }
+    update()
+    window.addEventListener('resize', update)
+    return () => window.removeEventListener('resize', update)
+  }, [landscape, card])
+  return {
+    ref: setCard,
+    style: zoom < 1 ? { zoom } : undefined,
+  }
+}
+
 function EmptyState() {
+  const fit = useCardFit()
   return (
-    <main className='recap-card slide-empty'>
+    <main
+      className='recap-card slide-empty'
+      ref={fit.ref}
+      style={fit.style}
+    >
       <Backgrounds active='intro' />
       <EmptySlide />
     </main>
@@ -251,6 +302,7 @@ function Recap({
   const pressStart = React.useRef(0)
   const lastPressMs = React.useRef(0)
   const usingKeyboard = React.useRef(false)
+  const fit = useCardFit()
   const { index } = navigation
   const slide = SLIDES[index]
 
@@ -345,10 +397,12 @@ function Recap({
   return (
     <main
       className={`recap-card slide-${slide}`}
+      ref={fit.ref}
       data-holding={holdingContent || undefined}
       style={
         {
           '--recap-hold-delay': `${HOLD_MS}ms`,
+          ...fit.style,
         } as React.CSSProperties
       }
       onPointerDown={(e) => {
