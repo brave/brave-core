@@ -150,10 +150,9 @@ FeedV2Builder::UpdateRequest& FeedV2Builder::UpdateRequest::operator=(
     UpdateRequest&&) = default;
 bool FeedV2Builder::UpdateRequest::IsSufficient(
     const UpdateSettings& other_settings) {
-  return !(
-      (other_settings.feed && !settings.feed) ||
-      (other_settings.signals && !settings.signals) ||
-      (other_settings.topics && !settings.topics));
+  return !((other_settings.feed && !settings.feed) ||
+           (other_settings.signals && !settings.signals) ||
+           (other_settings.topics && !settings.topics));
 }
 
 void FeedV2Builder::UpdateRequest::AlsoUpdate(
@@ -344,9 +343,7 @@ void FeedV2Builder::GetLatestHash(const SubscriptionsSnapshot& subscriptions,
                                   HashCallback callback) {
   UpdateData(
       subscriptions,
-      {.signals = true,
-       .feed = refetch_data,
-       .topics = refetch_data},
+      {.signals = true, .feed = refetch_data, .topics = refetch_data},
       base::BindOnce(
           [](base::WeakPtr<FeedV2Builder> builder,
              const SubscriptionsSnapshot& subscriptions,
@@ -549,9 +546,9 @@ void FeedV2Builder::GenerateFeed(const SubscriptionsSnapshot& subscriptions,
             const auto& locale =
                 builder->publishers_controller_->GetLastLocale();
 
-            FeedGenerationInfo info(
-                subscriptions, locale, builder->raw_feed_items_, publishers,
-                builder->signals_, builder->topics_);
+            FeedGenerationInfo info(subscriptions, locale,
+                                    builder->raw_feed_items_, publishers,
+                                    builder->signals_, builder->topics_);
 
             auto feed = std::move(generate).Run(std::move(info));
             feed->construct_time = base::Time::Now();
