@@ -128,7 +128,7 @@ class SharedPinnedTabService : public KeyedService,
                      int raw_index);
 
   void SynchronizeNewPinnedTab(int canonical_index);
-  void SynchronizeDeletedPinnedTab(int canonical_index);
+  void SynchronizeDeletedPinnedTab(content::WebContents* shared_contents);
   void SynchronizeMovedPinnedTab(int canonical_from, int canonical_to);
   void SynchronizeNewBrowser(BrowserWindowInterface* browser);
 
@@ -159,6 +159,12 @@ class SharedPinnedTabService : public KeyedService,
   // Whether |contents| is |shared_contents| itself or a dummy for it.
   bool IsTrackedContentsFor(content::WebContents* contents,
                             content::WebContents* shared_contents) const;
+
+  // Raw index of |model|'s pinned tab that is |shared_contents| or a dummy for
+  // it, or std::nullopt if |model| has none.
+  std::optional<int> FindPinnedTabIndexFor(
+      TabStripModel* model,
+      content::WebContents* shared_contents) const;
 
   // Indices into |pinned_tab_data_| of the shared pinned tabs |model|'s window
   // is currently displaying. A window can display a pinned tab that isn't

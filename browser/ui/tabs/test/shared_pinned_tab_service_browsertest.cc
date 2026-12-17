@@ -7,7 +7,9 @@
 
 #include <algorithm>
 #include <memory>
+#include <set>
 #include <string>
+#include <vector>
 
 #include "base/functional/bind.h"
 #include "base/run_loop.h"
@@ -49,6 +51,7 @@
 #include "chrome/browser/ui/views/frame/contents_container_view.h"
 #include "chrome/browser/ui/views/frame/contents_web_view.h"
 #include "chrome/test/base/platform_browser_test.h"
+#include "chrome/test/base/ui_test_utils.h"
 #include "components/prefs/pref_service.h"
 #include "components/sessions/core/serialized_navigation_entry.h"
 #include "components/sessions/core/serialized_user_agent_override.h"
@@ -96,6 +99,25 @@ bool HasPlaceholderInPaneFor(BrowserWindowInterface* browser,
   auto* container = BrowserView::GetBrowserViewForBrowser(browser)
                         ->GetContentsContainerViewFor(contents);
   return container && HasPlaceholderInPane(container->contents_view());
+}
+
+// The shared contents behind each of |model|'s pinned tabs, or nullptr for a
+// pinned tab that isn't tracked.
+std::vector<content::WebContents*> SharedContentsOfPinnedTabs(
+    SharedPinnedTabService* service,
+    TabStripModel* model) {
+  std::vector<content::WebContents*> shared_contentses;
+  for (int i = 0; i < model->IndexOfFirstNonPinnedTab(); ++i) {
+    content::WebContents* contents = model->GetWebContentsAt(i);
+    if (service->IsDummyContents(contents)) {
+      contents =
+          SharedPinnedTabService::GetSharedContentsForDummyContents(contents);
+    } else if (!service->IsSharedContents(contents)) {
+      contents = nullptr;
+    }
+    shared_contentses.push_back(contents);
+  }
+  return shared_contentses;
 }
 
 }  // namespace
@@ -671,6 +693,111 @@ IN_PROC_BROWSER_TEST_F(SharedPinnedTabServiceBrowserTest,
   EXPECT_TRUE(service->IsDummyContents(model_2->GetWebContentsAt(1)));
   EXPECT_TRUE(service->IsDummyContents(model_1->GetWebContentsAt(0)));
   EXPECT_TRUE(service->IsSharedContents(model_1->GetWebContentsAt(1)));
+}
+
+// A duplicated pinned tab has the same URL as the pinned tab next to it, but
+// it's a new shared pinned tab, not a stand-in for the one next to it.
+IN_PROC_BROWSER_TEST_F(SharedPinnedTabServiceBrowserTest,
+                       DuplicatePinnedTab_AddsSharedPinnedTab) {
+  auto* service = GetForBrowser(browser());
+  auto* model_1 = browser()->tab_strip_model();
+  auto* model_2 = CreateNewBrowser()->GetTabStripModel();
+  ASSERT_TRUE(
+      content::NavigateToURL(model_1->GetActiveWebContents(),
+                             https_server()->GetURL("a.com", "/index.html")));
+  model_1->SetTabPinned(0, /* pinned= */ true);
+
+  ASSERT_TRUE(chrome::DuplicateTabAt(browser(), 0));
+  ASSERT_TRUE(chrome::DuplicateTabAt(browser(), 0));
+  ASSERT_EQ(3, model_1->IndexOfFirstNonPinnedTab());
+
+  const auto shared_contentses = SharedContentsOfPinnedTabs(service, model_1);
+  EXPECT_FALSE(std::ranges::contains(shared_contentses, nullptr));
+  EXPECT_EQ(
+      3u, std::set(shared_contentses.begin(), shared_contentses.end()).size());
+  EXPECT_EQ(shared_contentses, SharedContentsOfPinnedTabs(service, model_2));
+}
+
+// Moving a pinned tab to a new window must not touch the new window before it
+// has any tabs.
+IN_PROC_BROWSER_TEST_F(SharedPinnedTabServiceBrowserTest,
+                       MovePinnedTabToNewWindow) {
+  auto* service = GetForBrowser(browser());
+  auto* model_1 = browser()->tab_strip_model();
+  model_1->SetTabPinned(0, /* pinned= */ true);
+  auto* shared_contents = model_1->GetWebContentsAt(0);
+  chrome::AddTabAt(browser(), GURL(), /*index*/ -1, /*foreground*/ true);
+
+  ui_test_utils::BrowserCreatedObserver browser_created_observer;
+  chrome::MoveTabsToNewWindow(browser(), {0});
+  BrowserWindowInterface* browser_2 = browser_created_observer.Wait();
+  ASSERT_TRUE(browser_2);
+  TrackBrowser(browser_2);
+
+  auto* model_2 = browser_2->GetTabStripModel();
+  ASSERT_EQ(1, model_2->count());
+  EXPECT_TRUE(model_2->IsTabPinned(0));
+  EXPECT_EQ(shared_contents, model_2->GetWebContentsAt(0));
+  EXPECT_TRUE(service->IsSharedContents(shared_contents));
+  EXPECT_EQ(std::vector<content::WebContents*>{shared_contents},
+            SharedContentsOfPinnedTabs(service, model_1));
+}
+
+// A pinned tab moved to another window as an unpinned tab is no longer shared.
+IN_PROC_BROWSER_TEST_F(SharedPinnedTabServiceBrowserTest,
+                       MovePinnedTabToOtherWindowAsUnpinned) {
+  auto* service = GetForBrowser(browser());
+  auto* model_1 = browser()->tab_strip_model();
+  model_1->SetTabPinned(0, /* pinned= */ true);
+  auto* moved_contents = model_1->GetWebContentsAt(0);
+  chrome::AddTabAt(browser(), GURL(), /*index*/ -1, /*foreground*/ true);
+  auto* model_2 = CreateNewBrowser()->GetTabStripModel();
+  WaitUntil(base::BindLambdaForTesting(
+      [&]() { return model_2->IndexOfFirstNonPinnedTab() == 1; }));
+
+  model_2->InsertDetachedTabAt(model_2->count(),
+                               model_1->DetachTabAtForInsertion(0),
+                               AddTabTypes::ADD_NONE);
+
+  EXPECT_EQ(0, model_1->IndexOfFirstNonPinnedTab());
+  EXPECT_EQ(0, model_2->IndexOfFirstNonPinnedTab());
+  const int moved_index = model_2->GetIndexOfWebContents(moved_contents);
+  ASSERT_NE(TabStripModel::kNoTab, moved_index);
+  EXPECT_FALSE(service->IsSharedContents(moved_contents));
+
+  // Closing it must not look for it among the shared pinned tabs.
+  model_2->CloseWebContentsAt(moved_index, /* close_type */ 0);
+}
+
+// A window that hasn't been synchronized yet may lack shared pinned tabs that
+// other windows have. Changes to those tabs must not be mirrored into it.
+IN_PROC_BROWSER_TEST_F(SharedPinnedTabServiceBrowserTest,
+                       ChangePinnedTabMissingFromUnsynchronizedWindow) {
+  auto* service = GetForBrowser(browser());
+  auto* model_1 = browser()->tab_strip_model();
+  model_1->SetTabPinned(0, /* pinned= */ true);
+  auto* shared_contents = model_1->GetWebContentsAt(0);
+
+  // Like session restore, add tabs to a window before it's activated.
+  auto* browser_2 = CreateBrowserWindow(BrowserWindowCreateParams(
+      browser()->GetProfile(), /*from_user_gesture=*/true));
+  TrackBrowser(browser_2);
+  chrome::AddTabAt(browser_2, GURL(), /*index*/ -1, /*foreground*/ true);
+  auto* model_2 = browser_2->GetTabStripModel();
+  model_2->SetTabPinned(0, /* pinned= */ true);
+  ASSERT_EQ(1, model_2->count());
+  ASSERT_EQ(2, model_1->IndexOfFirstNonPinnedTab());
+  ASSERT_EQ(shared_contents, model_1->GetWebContentsAt(1));
+
+  model_1->SetTabBlocked(1, /* blocked= */ true);
+
+  service->OnBrowserActivated(browser_2);
+  ASSERT_EQ(2, model_2->IndexOfFirstNonPinnedTab());
+  auto* dummy_contents = model_2->GetWebContentsAt(1);
+  ASSERT_EQ(shared_contents,
+            SharedPinnedTabService::GetSharedContentsForDummyContents(
+                dummy_contents));
+  EXPECT_TRUE(service->GetTabDataForDummyContents(1, dummy_contents)->blocked);
 }
 
 #if !BUILDFLAG(IS_MAC)
