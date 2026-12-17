@@ -31,6 +31,7 @@
 <translation id="1321110954513621549">Povoleno • Přibližná</translation>
 <translation id="1323433172918577554">Zobrazit více</translation>
 <translation id="1333965224356556482">Nepovolovat webům přístup k poloze</translation>
+<translation id="1352358548984352201">Přidejte karty, obrázky a další položky jako kontext k vylepšení vyhledávání</translation>
 <translation id="1369915414381695676">Byl přidán web <ph name="SITE_NAME"/></translation>
 <translation id="1371239764779356792">Povolit webu ukládat data do zařízení</translation>
 <translation id="1383876407941801731">Vyhledávání</translation>
@@ -62,7 +63,6 @@
 <translation id="1615755956145364867">Weby mohou žádat o přehrání chráněného obsahu</translation>
 <translation id="1620510694547887537">Kamera</translation>
 <translation id="1621729191093924223">Funkce vyžadující mikrofon nebudou k dispozici</translation>
-<translation id="1633720957382884102">Související weby</translation>
 <translation id="1644574205037202324">Historie</translation>
 <translation id="1652197001188145583">Když je tato možnost zapnutá, weby mohou žádat o použití zařízení NFC. Když je vypnutá, weby zařízení NFC používat nemohou.</translation>
 <translation id="1660204651932907780">Povolit webům přehrávat zvuky (doporučeno)</translation>
@@ -76,6 +76,7 @@
 <translation id="1717996979683942279">Když je tato možnost zapnutá, mohou weby žádat o správu oken na všech vašich displejích. Když je vypnutá, weby okna na všech vašich displejích spravovat nemohou.</translation>
 <translation id="1738912554587725807">Spodní panel se sbírkami motivů pro vzhled stránky Nová karta</translation>
 <translation id="1743802530341753419">Pokud se web bude chtít připojit k zařízení, zobrazit dotaz (doporučeno)</translation>
+<translation id="2534291364429593865">Nechte si posílat oznámení s tipy pro Brave</translation>
 <translation id="1777815584158991902">Spodní panel Feed Objevit</translation>
 <translation id="1779089405699405702">Dekodér obrázků</translation>
 <translation id="1781533683087883868">Vypnout odkazy v režimu čtení</translation>
@@ -87,6 +88,7 @@
 <translation id="1848033246551405023">Bezpatkové písmo</translation>
 <translation id="1861244985839668297">Když je tato možnost zapnutá, weby mohou žádat o použití zařízení HID. Když je vypnutá, weby zařízení HID používat nemohou.</translation>
 <translation id="1861262398884155592">Tato složka je prázdná</translation>
+<translation id="1871213582159462941">Zeptejte se na stránku nebo fotku</translation>
 <translation id="1881806992065048905">Spodní panelu vzhledu stránky Nová karta</translation>
 <translation id="1887786770086287077">Přístup k poloze je v tomto zařízení vypnut. Zapnete jej v <ph name="BEGIN_LINK"/>Nastavení Android<ph name="END_LINK"/>.</translation>
 <translation id="1906181697255754968">Weby obvykle využívají přístup k souborům a složkám v zařízení k funkcím, jako je automatické ukládání práce</translation>
@@ -184,6 +186,7 @@
 <translation id="2750481671343847896">Weby mohou zobrazovat výzvy k přihlášení od služeb zjišťujících identitu</translation>
 <translation id="2789132527330338807">Weby můžou žádat o vytvoření 3D mapy okolí nebo sledování polohy kamery</translation>
 <translation id="2790501146643349491">Když je tato možnost zapnutá, nedávno zavřené weby mohou dokončit odesílání a přijímání dat. Když je vypnutá, nedávno zavřené weby nemohou dokončit odesílání nebo přijímání dat.</translation>
+<translation id="1708222144403389505">Zapněte si oznámení s užitečnými tipy, které vám pomůžou využít Brave na maximum</translation>
 <translation id="2795716239552913152">Weby obvykle používají polohu pro související funkce nebo informace, jako jsou místní zprávy nebo obchody v okolí</translation>
 <translation id="2800760947029405028">Nahrát obrázek</translation>
 <translation id="2802908157808345702">Nepovolovat webům zobrazovat vyskakovací okna ani používat přesměrování</translation>
@@ -211,7 +214,6 @@
 <translation id="3069226013421428034">Povolení přihlášení třetích stran na konkrétní web.</translation>
 <translation id="3084983642903364837">Domovskou stránku můžete později upravit pomocí nabídky se třemi tečkami.</translation>
 <translation id="310297983047869047">Předchozí snímek</translation>
-<translation id="3108122610701115301">Výchozí nastavení</translation>
 <translation id="310979712355504754">Smazat vše</translation>
 <translation id="311394601889664316">Nepovolovat webům upravovat soubory a složky v zařízení</translation>
 <translation id="3114012059975132928">Přehrávač videa</translation>
@@ -232,7 +234,6 @@
 <translation id="3232293466644486101">Vymazat údaje o prohlížení…</translation>
 <translation id="3242646949159196181">Když je tato možnost zapnutá, weby mohou přehrávat zvuk. Když je vypnutá, weby zvuk přehrávat nemohou.</translation>
 <translation id="3273479183583863618">Poklesy cen na kartách</translation>
-<translation id="3285500645985761267">Povolit souvisejícím webům sledovat vaši aktivitu ve skupině</translation>
 <translation id="3295019059349372795">Kapitola 11: Smaragdové město v zemi Oz</translation>
 <translation id="3295602654194328831">Skrýt informace</translation>
 <translation id="3333961966071413176">Všechny kontakty</translation>
@@ -261,7 +262,6 @@
 <translation id="363748948745453283">Používá se přibližná poloha</translation>
 <translation id="3641456520301071208">Weby se mohou dotázat na vaši polohu</translation>
 <translation id="3658847490588580244">Spodní panel výchozího prohlížeče</translation>
-<translation id="3669841141196828854">{COUNT,plural, =1{<ph name="RWS_MEMBERS_COUNT"/> web ve skupině webů vlastníka <ph name="RWS_OWNER"/>, které vidí vaši aktivitu ve skupině}few{<ph name="RWS_MEMBERS_COUNT"/> weby ve skupině webů vlastníka <ph name="RWS_OWNER"/>, které vidí vaši aktivitu ve skupině}many{<ph name="RWS_MEMBERS_COUNT"/> webu ve skupině webů vlastníka <ph name="RWS_OWNER"/>, které vidí vaši aktivitu ve skupině}other{<ph name="RWS_MEMBERS_COUNT"/> webů ve skupině webů vlastníka <ph name="RWS_OWNER"/>, které vidí vaši aktivitu ve skupině}}</translation>
 <translation id="3676777756440746804">Weby nemohou žádat o použití informací, které o vás uložily</translation>
 <translation id="3677897809642449131">Weby mohou žádat o použití senzorů pohybu</translation>
 <translation id="3678318839615834650">Spodní panel Karty na stránce Nová karta otevřený na celou výšku</translation>
@@ -343,6 +343,7 @@
 <translation id="443552056913301231">Touto akcí vymažete všechna místní data, včetně souborů cookie, a resetujete všechna oprávnění pro <ph name="ORIGIN"/></translation>
 <translation id="43076815069546662">Spodní panel barev Brave otevřený na celou výšku</translation>
 <translation id="4468959413250150279">Vypne zvuk na konkrétním webu.</translation>
+<translation id="4472575034687746823">Začít</translation>
 <translation id="4475912480633855319">{COOKIES,plural, =1{# soubor cookie}few{# soubory cookie}many{# soubory cookie}other{# souborů cookie}}</translation>
 <translation id="4478158430052450698">Usnadnit přizpůsobení velikosti zobrazení pro různé weby</translation>
 <translation id="4479647676395637221">Pokud web bude chtít použít vaši kameru, zobrazit dotaz (doporučeno)</translation>
@@ -535,16 +536,15 @@
 <translation id="656065428026159829">Zobrazit další</translation>
 <translation id="6561560012278703671">Použít méně rušivou zprávu (blokuje žádosti o zobrazení oznámení)</translation>
 <translation id="6593061639179217415">Stránky pro počítač</translation>
-<translation id="659938948789980540">{COUNT,plural, =1{Soubory cookie jsou povoleny pro <ph name="RWS_MEMBERS_COUNT"/> web <ph name="RWS_OWNER"/>}few{Soubory cookie jsou povoleny pro <ph name="RWS_MEMBERS_COUNT"/> weby <ph name="RWS_OWNER"/>}many{Soubory cookie jsou povoleny pro <ph name="RWS_MEMBERS_COUNT"/> webu <ph name="RWS_OWNER"/>}other{Soubory cookie jsou povoleny pro <ph name="RWS_MEMBERS_COUNT"/> webů <ph name="RWS_OWNER"/>}}</translation>
 <translation id="6608650720463149374"><ph name="GIGABYTES"/> GB</translation>
 <translation id="6612358246767739896">Chráněný obsah</translation>
 <translation id="6619015782482868078">Akvamarínový motiv</translation>
 <translation id="662080504995468778">Zůstat</translation>
 <translation id="6630443592285535486">Sem zadejte hexadecimální kód</translation>
 <translation id="6635327442719709864">Když je tato možnost zapnutá, mohou weby žádat o použití sériových portů. Když je vypnutá, weby sériové porty používat nemohou.</translation>
+<translation id="6669390930482049506">Chci dostávat oznámení</translation>
 <translation id="6678072580827808850">Provést bezpečnostní kontrolu</translation>
 <translation id="6682057173375416470">Nechte si na stránce Nová karta zobrazovat doporučené články</translation>
-<translation id="6683865262523156564">Tento web je ve skupině, která může sledovat vaši aktivitu. Skupinu definoval vlastník <ph name="RWS_OWNER"/></translation>
 <translation id="6689172468748959065">Profilové fotky</translation>
 <translation id="6697925417670533197">Aktivní stahování</translation>
 <translation id="6709432001666529933">Pokud weby budou chtít sledovat vaše ruce, zobrazit dotaz (doporučeno)</translation>

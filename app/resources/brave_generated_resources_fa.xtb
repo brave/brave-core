@@ -49,7 +49,8 @@
 <translation id="2200626478572277092">گاهی برای پخش رسانه در صفحه وب، به Widevine نیاز است. Widevine یک افزونه Google است که از سرورهای Google بارگذاری می‌شود و Brave نمی‌تواند آن را بررسی کند. نصب کردن آن به منزله موافقت شما با شرایط استفاده Google می‌باشد.</translation>
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>. یا بعداً در <ph name="SETTINGS_EXTENIONS_LINK"/> تغییر دهید.</translation>
 <translation id="6229752134959014186">درباره Widevine بیشتر بدانید</translation>
-<translation id="3318169548229684688">یک مدل تشخیص گفتار (<ph name="DOWNLOAD_SIZE"/>) دانلود کند تا گفتار روی این دستگاه پردازش شود</translation>
+<translation id="1492721339708236137">یک مدل تشخیص گفتار (حدود ۷۰۰ مگابایت) را برای پردازش گفتار در این دستگاه دانلود کند</translation>
+<translation id="3438207944895781728">مدل تشخیص گفتار انگلیسی را با مدلی برای انگلیسی و زبان‌های دیگر (حدود ۷۰۰ مگابایت) جایگزین کند تا گفتار در این دستگاه پردازش شود</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> از شما می‌خواهد که</translation>
 <translation id="3218385319396786393">پخش خودکار در این صفحه مسدود شد</translation>
 <translation id="4988333904713528597">همیشه در <ph name="HOST"/> به پخش خودکار اجازه داده شود</translation>
@@ -162,11 +163,12 @@
 <translation id="7404610376221341525">جستجوی Brave</translation>
 <translation id="8184318863960255706">اطلاعات بیشتر</translation>
 <translation id="780301667611848630">نه متشکرم</translation>
-<translation id="1162706247109707219">با کلیک کردن روی گزینه «تأیید»، شما می‌پذیرید که تا زمانی که به Windows 10 یا بعد از آن به روزرسانی انجام نداده‌اید، مرورگر Brave نصب‌شده شما قادر به دریافت اصلاحات امنیتی مهم نخواهد بود. این هشدار مجدداً نشان داده نمی‌شود.</translation>
+<translation id="8676825130735205504">با کلیک کردن روی گزینه «تأیید»، شما می‌پذیرید که تا زمانی که به Windows 10 نسخه 1809 یا بعد از آن به‌روزرسانی انجام نداده‌اید، مرورگر Brave نصب‌شده شما قادر به دریافت اصلاحات امنیتی مهم نخواهد بود. این هشدار مجدداً نشان داده نمی‌شود.</translation>
 <translation id="2971591422768125177">با کلیک کردن روی گزینه «تأیید»، شما می‌پذیرید که تا زمانی که به macOS 13 یا بعد از آن به روزرسانی انجام نداده‌اید، مرورگر Brave نصب‌شده شما قادر به دریافت اصلاحات امنیتی مهم نخواهد بود. این هشدار مجدداً نشان داده نمی‌شود.</translation>
 <translation id="6020553119523541665">این زبانه در پنجره دیگری فعال است</translation>
 <translation id="4987392683074136770">کلیک کردن روی این زبانه، محتواهایش را به این پنجره انتقال می‌دهد</translation>
 <translation id="8355523213948477234">دکمه منوی نمای تقسیم</translation>
+<translation id="5676222075684431564">پیش‌نمایش سریع یک پیوند</translation>
 <translation id="6040143037577758943">بستن</translation>
 <translation id="6665472986740899785">آگهی اعلان Brave</translation>
 <translation id="5253166205743627564">سپاسگزاریم که با کلیک روی تبلیغات خصوصی از مرورگر Brave پشتیبانی می‌کنید. برخلاف شرکت‌های بزرگ فناوری، ما عملکرد تبلیغات را به‌صورت ناشناس می‌سنجیم تا حریم خصوصی شما حفظ شود.</translation>
@@ -178,9 +180,17 @@
 <translation id="4375473250631001683">مخفی کردن نماد نوار کناری</translation>
 <translation id="2613033293035359003">مخفی کردن نوار کناری</translation>
 <translation id="4233010476457917696">نمایش نوار جانبی</translation>
+<translation id="2366861772984716643">نمایش نسخه موبایل</translation>
+<translation id="2605900499867742421">نمایش نسخه دسکتاپ</translation>
+<translation id="5096629228858841636">باز کردن در پنل</translation>
+<translation id="6323406350879995440">باز کردن در تب</translation>
 <translation id="7829322605042304637">مخفی کردن نماد نوار کناری</translation>
 <translation id="7349915168363514678">مخفی کردن نوار کناری</translation>
 <translation id="5404213409401164238">نمایش نوار جانبی</translation>
+<translation id="6132192266829502401">نمایش نسخه موبایل</translation>
+<translation id="5216791116109025054">نمایش نسخه دسکتاپ</translation>
+<translation id="7795485631246221742">باز کردن در پنل</translation>
+<translation id="7431031462514584914">باز کردن در تب</translation>
 <translation id="9149866541089851383">ویرایش...</translation>
 <translation id="1181037720776840403">حذف</translation>
 <translation id="7513769021866698486">ویرایش مورد</translation>
@@ -223,8 +233,14 @@
 <translation id="208311458690012764">هیچ نسخه آرشیوشده‌ای در دسترس نیست</translation>
 <translation id="4515057635283480525">آرشیو اینترنتی (Internet Archive) نسخه‌های قبلی بسیاری از صفحات وب را ذخیره می‌کند. آیا می‌خواهید این صفحه را در آرشیو جستجو کنید؟</translation>
 <translation id="8252977752585110703">متأسفیم، آرشیو اینترنتی را بررسی کردیم و نسخه آرشیوشده‌ای از این صفحه ندارد.</translation>
+<translation id="8760033542299950706">آرشیو اینترنتی نسخه آرشیوشده‌ای از این صفحه دارد.</translation>
+<translation id="9058191570984399120">رفتن به نسخه آرشیوشده</translation>
 <translation id="8748778103033196270">جستجو در آرشیو</translation>
 <translation id="7369915833843501413">جستجو در آرشیو</translation>
+<translation id="7624590129416334752">این صفحه وجود ندارد، اما نسخه آرشیوشده‌ای از آن در دسترس است</translation>
+<translation id="8866449065844831005">در حال انتقال شما به نسخه آرشیوشده از <ph name="DATE"/> (<ph name="TIME_AGO"/>).</translation>
+<translation id="5752586510244325098">در حال انتقال شما به نسخه آرشیوشده.</translation>
+<translation id="5705005007579711853">انتقال در <ph name="SECONDS"/>…</translation>
 <translation id="191143826155037518">Brave تحت <ph name="BEGIN_LINK_MPL"/>مجوزهای عمومی Mozilla نسخه 2.0<ph name="END_LINK_MPL"/> (MPL) در اختیار شما قرار داده می‌شود و شامل <ph name="BEGIN_LINK_OSS"/>نرم‌افزار متن‌باز<ph name="END_LINK_OSS"/> تحت مجموعه دیگری از مجوزها است.
 شما می‌توانید <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>دستورالعمل‌های مربوط به نحوه دانلود و ایجاد<ph name="END_LINK_BUILD_INSTRUCTIONS"/> کد منبع مشخص <ph name="BEGIN_LINK_SOURCE_CODE"/>استفاده‌شده برای ایجاد این نسخه را مطالعه کنید<ph name="END_LINK_SOURCE_CODE"/>.</translation>
 <translation id="4474155171896946103">نشانک‌گذاری همه برگه‌ها...</translation>
@@ -299,6 +315,8 @@
 <translation id="480565261566115689">تب‌ها را به حداقل برسانید</translation>
 <translation id="7194343495483122559">تب‌ها را گسترش دهید</translation>
 <translation id="1199054713803577378">تب‌ها را به حداقل برسانید</translation>
+<translation id="620063008506210600">گسترش درخت تب</translation>
+<translation id="4208654390747064450">جمع کردن درخت تب</translation>
 <translation id="1337946268962884806">سفارش دلخواه</translation>
 <translation id="8373664339577369248">سفارش دلخواه</translation>
 <translation id="8120600068258956006">به لیست پخش اضافه کنید</translation>
@@ -378,6 +396,7 @@
 <translation id="7103144720752576727">هنگام باز شدن، این کار به‌طور خودکار عنوان‌ها و مبدأ همهٔ زبانه‌های غیرخصوصی را برای طبقه‌بندی به Leo ارسال می‌کند. اگر ارسال محتوای صفحه را نیز روشن کنید، گزیده‌های کوتاهی از متن هر زبانه نیز ارسال می‌شود.</translation>
 <translation id="3435896845095436175">فعال کنید</translation>
 <translation id="9031526219709160683">Brave می‌تواند به شما کمک کند تا تنظیمات حریم خصوصی این سایت را بهینه کنید. آیا می‌خواهید پیشنهادهای Brave را بررسی کنید؟</translation>
+<translation id="8460673600067363558">Brave می‌تواند تنظیمات حریم خصوصی را در سایت‌های سازگار برای حداکثر محافظت به‌طور خودکار تنظیم کند.</translation>
 <translation id="5739953050957336013">بررسی پیشنهادها</translation>
 <translation id="515462386448976244">ابزار پیشنهاد تنظیمات حریم خصوصی</translation>
 <translation id="6911328085206170823">برای این سایت نشان داده نشود</translation>
@@ -387,6 +406,8 @@
 <translation id="6501807887341963552">پوسته و رنگ‌ها</translation>
 <translation id="6724227215236550330">گذرواژه‌های ذخیره‌شده در اینجا نمایش داده می‌شوند. برای وارد کردن گذرواژه‌ها به <ph name="BRAND"/> در این دستگاه، <ph name="BEGIN_LINK"/>یک فایل CSV انتخاب کنید<ph name="END_LINK"/>؛</translation>
 <translation id="3575561030014162610">برای وارد کردن گذرواژه‌ها به <ph name="BRAND"/> در این دستگاه، یک فایل CSV انتخاب کنید</translation>
+<translation id="6818157257618475668">تکمیل خودکار رمزهای عبور با Brave</translation>
+<translation id="7501197127389963009">این گزینه را خاموش کنید تا Brave رمزهای عبور را پر نکند و ذخیره نکند (برای مثال، وقتی از مدیر رمز عبور شخص ثالث استفاده می‌کنید).</translation>
 <translation id="8570228839666486945">AI روی دستگاه</translation>
 <translation id="7447041379556102185">تشخیص گفتار روی دستگاه</translation>
 <translation id="3456536577668402695">جست‌وجوها و محتوای صفحه‌های شما روی این دستگاه پردازش می‌شوند. هیچ چیزی به Brave ارسال نمی‌شود و هیچ بازبین انسانی آن را نمی‌بیند.</translation>
@@ -396,6 +417,7 @@
 <translation id="4250680216510889253">خیر</translation>
 <translation id="2356070529366658676">سؤال شود</translation>
 <translation id="4472575034687746823">شروع به کار</translation>
+<translation id="142389341645668510">سفارشی‌سازی Brave</translation>
 <translation id="8081858229109418493">نام و آیکون نمایه</translation>
 <translation id="6786747875388722282">افزونه‌ها</translation>
 <translation id="984275831282074731">روش‌های پرداخت</translation>
@@ -408,6 +430,8 @@
 <translation id="1336940801687497203">مشابه Windows</translation>
 <translation id="8721331068159819483">مشابه macOS</translation>
 <translation id="4171684937791228083">نوار ابزار همواره در حالت تمام صفحه نشان داده شود</translation>
+<translation id="3623948252408240879">حالت شب</translation>
+<translation id="391604213407228713">وقتی در مرورگر از حالت تاریک استفاده می‌کنید، محتوای وب را هم به‌اجبار در حالت تاریک نمایش دهید</translation>
 <translation id="5840822070878669614">باز کردن فروشگاه وب</translation>
 <translation id="1692470335103807198">دریافت طرح‌های زمینه بیشتر</translation>
 <translation id="2906510232093002459">تصاویر پیش‌فرض Brave</translation>
@@ -468,7 +492,8 @@
 <translation id="4209092469652827314">كبير</translation>
 <translation id="2658845370685508484">عرض كامل</translation>
 <translation id="1215972473274650670">استخدام شريط التبويب الأفقي القابل للتمرير</translation>
-<translation id="5219886318310413094">نمایش زبانه‌های پین‌شده در همه پنجره‌ها</translation>
+<translation id="5405586650297060187">تب‌های سنجاق‌شده مشترک</translation>
+<translation id="3728057095856923016">تب‌های سنجاق‌شده در همه پنجره‌های یک نمایه به اشتراک گذاشته می‌شوند</translation>
 <translation id="2396127686705429331">نمایش دکمه نشانک‌ها</translation>
 <translation id="443318149139185498">استفاده از لوگوی طرح‌ریزی شده در دکمه منو اصلی</translation>
 <translation id="2814998458708016836">استفاده از نوار نشانی عریض</translation>
@@ -604,7 +629,7 @@
 <translation id="863171915776379000">مجاز کردن ورود به سیستم‌ها و پست‌های جاسازی‌شده</translation>
 <translation id="7791141927430186653">مجاز کردن توییت‌های جاسازی‌شده X (‏Twitter سابق)</translation>
 <translation id="958971637207126733">مجاز کردن پست‌های جاسازی‌شده LinkedIn</translation>
-<translation id="1244912498725894944">برخی تنظیمات کوکی توسط سپرهای ایمنی Brave کنترل می‌شوند. می‌توانید آن‌ها را در &lt;a href="/content/braveShields"&gt;اینجا&lt;/a&gt; مشاهده کنید.</translation>
+<translation id="4429850881451192838">برخی تنظیمات کوکی توسط سپرهای Brave کنترل می‌شوند. می‌توانید آن‌ها را در &lt;a href="chrome://settings/content/braveShields"&gt;اینجا&lt;/a&gt; مشاهده کنید.</translation>
 <translation id="5352519841984162795">این تنظیمات توسط سپرهای ایمنی Brave کنترل می‌شود.</translation>
 <translation id="352287031024189516">این تنظیمات توسط «ورود به سیستم Google» کنترل می‌شود.</translation>
 <translation id="8792121506918889955">خط‌مشی مدیریت WebRTC IP</translation>
@@ -616,7 +641,9 @@
 <translation id="2224032129673914306">جستجوی معنایی تاریخچه</translation>
 <translation id="6045998903985162478">صفحاتی را که بازدید می‌کنید فهرست‌بندی کنید تا بتوانید به‌راحتی آن‌ها را در تاریخچه، زبانه‌های باز و Leo پیدا کنید.</translation>
 <translation id="3962946446120925966">تشخیص گفتار روی دستگاه</translation>
-<translation id="6408242130028978631">یک مدل تشخیص گفتار (<ph name="DOWNLOAD_SIZE"/>) دانلود کنید تا سایت‌ها بتوانند گفتار را روی این دستگاه پردازش کنند. برای حذف مدل، این گزینه را خاموش کنید.</translation>
+<translation id="1496673868427056940">یک مدل تشخیص گفتار (حدود ۷۰۰ مگابایت) دانلود کنید تا سایت‌ها بتوانند گفتار را روی این دستگاه پردازش کنند. برای حذف مدل، «خاموش» را انتخاب کنید.</translation>
+<translation id="8666678546361132282">انگلیسی</translation>
+<translation id="8740605753151105820">انگلیسی و زبان‌های دیگر</translation>
 <translation id="5813105074916486721">نگهداری تاریخچه محلی</translation>
 <translation id="5671611745062206644">مدت زمانی که Brave تاریخچه مرور شما را به صورت محلی ذخیره می‌کند</translation>
 <translation id="7184510058087008090">1 روز</translation>
@@ -668,6 +695,7 @@
 <translation id="814018970995616154">نشانی‌های وب حاوی فهرست سایت‌های ناامن ذخیره‌شده در Brave بررسی می‌کند.</translation>
 <translation id="1144810021918451336">از شما در برابر وب‌سایت‌ها، بارگیری‌ها، و افزونه‌های خطرناک محافظت نمی‌کند.</translation>
 <translation id="4905744245455598930">از شما در برابر سایت‌ها، دانلودها و افزونه‌هایی که خطرناک شناسایی شده‌اند محافظت می‌کند.</translation>
+<translation id="2662389865993375281">همچنین افزونه‌هایی را که Socket به‌عنوان بدافزار علامت‌گذاری کرده است مسدود می‌کند.</translation>
 <translation id="5570470519803062774">تنظیمات سایت و سپر ایمنی</translation>
 <translation id="410351446219883937">پخش خودکار</translation>
 <translation id="3512883292907992390">پخش خودکار ویدیوها در سایت‌ها مجاز شود</translation>

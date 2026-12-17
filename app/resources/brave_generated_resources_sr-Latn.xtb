@@ -48,7 +48,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Ili kasnije idite u <ph name="SETTINGS_EXTENIONS_LINK"/> da to promenite.</translation>
 <translation id="6229752134959014186">Saznajte više od dodatku Widevine</translation>
-<translation id="3318169548229684688">preuzme model za prepoznavanje govora (<ph name="DOWNLOAD_SIZE"/>) radi obrade govora na ovom uređaju</translation>
+<translation id="1492721339708236137">preuzme model za prepoznavanje govora (oko 700 MB) radi obrade govora na ovom uređaju</translation>
+<translation id="3438207944895781728">zameni model za prepoznavanje govora za engleski jezik modelom za engleski i druge jezike (oko 700 MB) radi obrade govora na ovom uređaju</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> traži od vas sledeće dozvole:</translation>
 <translation id="3218385319396786393">Automatsko puštanje je blokirano na ovoj stranici</translation>
 <translation id="4988333904713528597">Uvek dozvoli automatsko puštanje na: <ph name="HOST"/></translation>
@@ -161,11 +162,12 @@ Ili kasnije idite u <ph name="SETTINGS_EXTENIONS_LINK"/> da to promenite.</trans
 <translation id="7404610376221341525">Brave pretragu</translation>
 <translation id="8184318863960255706">Više informacija</translation>
 <translation id="780301667611848630">Ne, hvala</translation>
-<translation id="1162706247109707219">Klikom na „U redu“, potvrđujete da vaša instalacija Brave-a NEĆE primiti kritične bezbednosne ispravke grešaka dok ne ažurirate operativni sistem na Windows 10 ili noviji. Ovo upozorenje se NEĆE ponovo prikazati.</translation>
+<translation id="8676825130735205504">Klikom na „U redu“, potvrđujete da vaša instalacija Brave-a NEĆE primati kritične bezbednosne ispravke dok ne ažurirate operativni sistem na Windows 10 verzije 1809 ili noviju. Ovo upozorenje se NEĆE ponovo prikazati.</translation>
 <translation id="2971591422768125177">Klikom na „U redu“, potvrđujete da vaša instalacija Brave-a NEĆE primati kritične bezbednosne ispravke grešaka dok ne ažurirate operativni sistem na macOS 13 ili noviji. Ovo upozorenje se NEĆE ponovo prikazati.</translation>
 <translation id="6020553119523541665">Ova kartica je aktivna u drugom prozoru</translation>
 <translation id="4987392683074136770">Ako kliknete na ovu karticu, njen sadržaj će se pojaviti u ovom prozoru</translation>
 <translation id="8355523213948477234">Dugme menija za razdelu prikaza</translation>
+<translation id="5676222075684431564">Brzi pregled veze</translation>
 <translation id="6040143037577758943">Zatvori</translation>
 <translation id="6665472986740899785">Brave oglas u obavešenju</translation>
 <translation id="5253166205743627564">Hvala vam što ste kliknuli na privatni oglas i time podržali Brave pretragu. Za razliku od velikih tehnoloških kompanija, mi anonimno merimo učinak oglasa da bismo sačuvali vašu privatnost.</translation>
@@ -177,9 +179,17 @@ Ili kasnije idite u <ph name="SETTINGS_EXTENIONS_LINK"/> da to promenite.</trans
 <translation id="4375473250631001683">Sakrij ikonu bočne trake</translation>
 <translation id="2613033293035359003">Sakrij bočnu traku</translation>
 <translation id="4233010476457917696">Prikaži bočnu traku</translation>
+<translation id="2366861772984716643">Prikaži mobilnu verziju</translation>
+<translation id="2605900499867742421">Prikaži verziju za računar</translation>
+<translation id="5096629228858841636">Otvori u panelu</translation>
+<translation id="6323406350879995440">Otvori na kartici</translation>
 <translation id="7829322605042304637">Sakrij ikonu bočne trake</translation>
 <translation id="7349915168363514678">Sakrij bočnu traku</translation>
 <translation id="5404213409401164238">Prikaži bočnu traku</translation>
+<translation id="6132192266829502401">Prikaži mobilnu verziju</translation>
+<translation id="5216791116109025054">Prikaži verziju za računar</translation>
+<translation id="7795485631246221742">Otvori u panelu</translation>
+<translation id="7431031462514584914">Otvori na kartici</translation>
 <translation id="9149866541089851383">Izmeni…</translation>
 <translation id="1181037720776840403">Ukloni</translation>
 <translation id="7513769021866698486">Izmeni stavku</translation>
@@ -222,8 +232,14 @@ Ili kasnije idite u <ph name="SETTINGS_EXTENIONS_LINK"/> da to promenite.</trans
 <translation id="208311458690012764">Nema dostupne arhivirane verzije</translation>
 <translation id="4515057635283480525">„Internet Archive“ čuva ranije verzije mnogih veb-stranica. Da li želite da potražite ovu stranicu u arhivi?</translation>
 <translation id="8252977752585110703">Nažalost, proverili smo „Internet Archive“ i ne postoji arhivirana verzija ove stranice.</translation>
+<translation id="8760033542299950706">„Internet Archive“ ima arhiviranu verziju ove stranice.</translation>
+<translation id="9058191570984399120">Idi na arhiviranu verziju</translation>
 <translation id="8748778103033196270">Potraži u arhivi</translation>
 <translation id="7369915833843501413">Pretraživanje arhive</translation>
+<translation id="7624590129416334752">Ova stranica nedostaje, ali je dostupna arhivirana verzija</translation>
+<translation id="8866449065844831005">Prebacujemo vas na arhiviranu verziju od <ph name="DATE"/> (<ph name="TIME_AGO"/>).</translation>
+<translation id="5752586510244325098">Prebacujemo vas na arhiviranu verziju.</translation>
+<translation id="5705005007579711853">Preusmeravanje za <ph name="SECONDS"/>…</translation>
 <translation id="191143826155037518">Brave vam je dostupan pod <ph name="BEGIN_LINK_MPL"/>javnom licencom kompanije Mozilla 2.0<ph name="END_LINK_MPL"/> (engl. Mozilla Public License, MPL) i on obuhvata <ph name="BEGIN_LINK_OSS"/>softver otvorenog koda<ph name="END_LINK_OSS"/> pod različitim licencama.
         Možete pročitati <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>uputstva kako da preuzmete i sami izradite za sebe<ph name="END_LINK_BUILD_INSTRUCTIONS"/> konkretni <ph name="BEGIN_LINK_SOURCE_CODE"/>izvorni kod koji je korišćen za kreiranje ove kopije<ph name="END_LINK_SOURCE_CODE"/>.</translation>
 <translation id="4474155171896946103">Stavi sve kartice u obeleživače…</translation>
@@ -298,6 +314,8 @@ Ili kasnije idite u <ph name="SETTINGS_EXTENIONS_LINK"/> da to promenite.</trans
 <translation id="480565261566115689">Smanji kartice</translation>
 <translation id="7194343495483122559">Proširi kartice</translation>
 <translation id="1199054713803577378">Smanji kartice</translation>
+<translation id="620063008506210600">Proširi stablo kartica</translation>
+<translation id="4208654390747064450">Skupi stablo kartica</translation>
 <translation id="1337946268962884806">Prilagođeni redosled</translation>
 <translation id="8373664339577369248">prilagođeni redosled</translation>
 <translation id="8120600068258956006">Dodaj na plejlistu</translation>
@@ -377,6 +395,7 @@ Ili kasnije idite u <ph name="SETTINGS_EXTENIONS_LINK"/> da to promenite.</trans
 <translation id="7103144720752576727">Kada se otvori, ovo će automatski poslati naslove i origin svih kartica koje nisu privatne usluzi Leo radi njihove klasifikacije. Ako takođe uključite slanje sadržaja stranice, šalju se i kratki isečci teksta svake kartice.</translation>
 <translation id="3435896845095436175">Aktiviraj</translation>
 <translation id="9031526219709160683">Breivu može pomoći da optimizujete postavke privatnosti ovog sajta. Želite li da pregledate Brejvove predloge?</translation>
+<translation id="8460673600067363558">Brave može automatski da prilagodi podešavanja privatnosti na kompatibilnim sajtovima radi maksimalne zaštite.</translation>
 <translation id="5739953050957336013">Pregled predloga</translation>
 <translation id="515462386448976244">Alat za predlaganje postavki privatnosti</translation>
 <translation id="6911328085206170823">Ne prikazuj za ovaj sajt</translation>
@@ -386,6 +405,8 @@ Ili kasnije idite u <ph name="SETTINGS_EXTENIONS_LINK"/> da to promenite.</trans
 <translation id="6501807887341963552">Tema i boje</translation>
 <translation id="6724227215236550330">Sačuvane lozinke će se pojaviti ovde. Da biste uvezli lozinke u <ph name="BRAND"/> na ovom uređaju, <ph name="BEGIN_LINK"/> izaberite CSV fajl<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">Da biste uvezli lozinke u <ph name="BRAND"/> na ovom uređaju, izaberite CSV fajl</translation>
+<translation id="6818157257618475668">Automatski popunjavaj lozinke pomoću Brave-a</translation>
+<translation id="7501197127389963009">Isključite ovo da bi Brave prestao da popunjava i čuva lozinke (na primer, kada koristite menadžer lozinki treće strane).</translation>
 <translation id="8570228839666486945">AI na uređaju</translation>
 <translation id="7447041379556102185">Prepoznavanje govora na uređaju</translation>
 <translation id="3456536577668402695">Vaše pretrage i sadržaji stranica obrađuju se na ovom uređaju. Ništa se ne šalje Brave-u niti vide ljudski recenzenti.</translation>
@@ -395,6 +416,7 @@ Ili kasnije idite u <ph name="SETTINGS_EXTENIONS_LINK"/> da to promenite.</trans
 <translation id="4250680216510889253">Ne</translation>
 <translation id="2356070529366658676">Pitaj</translation>
 <translation id="4472575034687746823">Početak</translation>
+<translation id="142389341645668510">Prilagodi Brave</translation>
 <translation id="8081858229109418493">Profilno ime i ikona</translation>
 <translation id="6786747875388722282">Dodaci</translation>
 <translation id="984275831282074731">Načini plaćanja</translation>
@@ -407,6 +429,8 @@ Ili kasnije idite u <ph name="SETTINGS_EXTENIONS_LINK"/> da to promenite.</trans
 <translation id="1336940801687497203">Isto kao Windows</translation>
 <translation id="8721331068159819483">Isto kao macOS</translation>
 <translation id="4171684937791228083">Uvek prikazuj traku sa alatkama kada je prikaz na celom ekranu</translation>
+<translation id="3623948252408240879">Noćni režim</translation>
+<translation id="391604213407228713">Prisilno primeni tamni režim na veb sadržaj kada koristite tamni režim u pregledaču</translation>
 <translation id="5840822070878669614">Otvori veb-prodavnicu</translation>
 <translation id="1692470335103807198">Još tema</translation>
 <translation id="2906510232093002459">Podrazumevane slike za Brave</translation>
@@ -467,7 +491,8 @@ Ili kasnije idite u <ph name="SETTINGS_EXTENIONS_LINK"/> da to promenite.</trans
 <translation id="4209092469652827314">Veliko</translation>
 <translation id="2658845370685508484">Punaширina</translation>
 <translation id="1215972473274650670">Koristi skrolabilnu traku sa karticama</translation>
-<translation id="5219886318310413094">Prikaži zakačene kartice u svim prozorima</translation>
+<translation id="5405586650297060187">Deljene zakačene kartice</translation>
+<translation id="3728057095856923016">Zakačene kartice će se deliti između svih prozora u istom profilu</translation>
 <translation id="2396127686705429331">Prikaži dugme za obeleživače</translation>
 <translation id="443318149139185498">Koristi logo u obrisu na dugme glavnog menija</translation>
 <translation id="2814998458708016836">Prikaži široku traku za adresu</translation>
@@ -603,7 +628,7 @@ Ili kasnije idite u <ph name="SETTINGS_EXTENIONS_LINK"/> da to promenite.</trans
 <translation id="863171915776379000">Dozvoli prijavu preko Facebook-a i ugrađene objave sa Facebook-a</translation>
 <translation id="7791141927430186653">Dozvoli ugrađene tvitove sa X-a (bivšeg Twitter-a)</translation>
 <translation id="958971637207126733">Dozvoli ugrađene objave sa LinkedIn-a</translation>
-<translation id="1244912498725894944">Neka podešavanja kolačića kontrolišu Brave štitovi. Možete ih videti &lt;a href="/content/braveShields"&gt;vde&lt;/a&gt;.</translation>
+<translation id="4429850881451192838">Neka podešavanja kolačića kontrolišu Brave štitovi. Možete ih videti &lt;a href="chrome://settings/content/braveShields"&gt;ovde&lt;/a&gt;.</translation>
 <translation id="5352519841984162795">Ovimm podešavanjem upravljaju Brave štitovi.</translation>
 <translation id="352287031024189516">Ovim podešavanjem upravlja prijava preko Google-a.</translation>
 <translation id="8792121506918889955">Smernice za rukovanje WebRTC IP-om</translation>
@@ -615,7 +640,9 @@ Ili kasnije idite u <ph name="SETTINGS_EXTENIONS_LINK"/> da to promenite.</trans
 <translation id="2224032129673914306">Semantičko pretraživanje istorije</translation>
 <translation id="6045998903985162478">Indeksirajte stranice koje posećujete kako biste ih lako pronašli u istoriji, otvorenim karticama i Leo-u.</translation>
 <translation id="3962946446120925966">Prepoznavanje govora na uređaju</translation>
-<translation id="6408242130028978631">Preuzmite model za prepoznavanje govora (<ph name="DOWNLOAD_SIZE"/>) kako bi sajtovi mogli da obrađuju govor na ovom uređaju. Isključite ovo da biste uklonili model.</translation>
+<translation id="1496673868427056940">Preuzmite model za prepoznavanje govora (oko 700 MB) kako bi sajtovi mogli da obrađuju govor na ovom uređaju. Izaberite „Isključeno“ da biste uklonili model.</translation>
+<translation id="8666678546361132282">Engleski</translation>
+<translation id="8740605753151105820">Engleski i drugi jezici</translation>
 <translation id="5813105074916486721">Zadržavanje lokalne istorije</translation>
 <translation id="5671611745062206644">Koliko dugo Brave lokalno čuva vašu istoriju pregledanja</translation>
 <translation id="7184510058087008090">1 dan</translation>
@@ -667,6 +694,7 @@ Ili kasnije idite u <ph name="SETTINGS_EXTENIONS_LINK"/> da to promenite.</trans
 <translation id="814018970995616154">Proverava URL-ove na listi nebezbednih sajtova sačuvanoj u Brave-u.</translation>
 <translation id="1144810021918451336">Ne štiti vas od opasnih veb-sajtova, preuzimanja i dodataka.</translation>
 <translation id="4905744245455598930">Štiti od sajtova, preuzimanja i dodataka za koje se zna da su opasni.</translation>
+<translation id="2662389865993375281">Takođe blokira ekstenzije koje je Socket označio kao zlonamerne.</translation>
 <translation id="5570470519803062774">Podešavanja sajtova i štitova</translation>
 <translation id="410351446219883937">Automatsko puštanje</translation>
 <translation id="3512883292907992390">Dozvoli automatsko puštanje video sadržaja na sajtovima</translation>

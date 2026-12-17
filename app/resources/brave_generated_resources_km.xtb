@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">ស្វែង​យល់​បន្ថែម​អំពី Widevine</translation>
-<translation id="3318169548229684688">ទាញយកម៉ូដែលសម្គាល់សំឡេង (<ph name="DOWNLOAD_SIZE"/>) ដើម្បីដំណើរការសំឡេងនៅលើឧបករណ៍នេះ</translation>
+<translation id="1492721339708236137">ទាញយកគំរូសម្គាល់សំឡេងនិយាយ (ប្រហែល 700 MB) ដើម្បីដំណើរការសំឡេងនិយាយនៅលើឧបករណ៍នេះ</translation>
+<translation id="3438207944895781728">ជំនួសគំរូសម្គាល់សំឡេងនិយាយភាសាអង់គ្លេស ដោយគំរូសម្រាប់ភាសាអង់គ្លេស និងភាសាផ្សេងទៀត (ប្រហែល 700 MB) ដើម្បីដំណើរការសំឡេងនិយាយនៅលើឧបករណ៍នេះ</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> កំពុងស្នើរសុំអ្នក</translation>
 <translation id="3218385319396786393">Autoplay ត្រូវបានបិទនៅលើទំព័រនេះ</translation>
 <translation id="4988333904713528597">អនុញ្ញាតអោយ Autoplay នៅលើ <ph name="HOST"/></translation>
@@ -163,11 +164,12 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="7404610376221341525">Brave ស្វែងរក</translation>
 <translation id="8184318863960255706">ព័ត៌មានបន្ថែម</translation>
 <translation id="780301667611848630">ទេ អរគុណ</translation>
-<translation id="1162706247109707219">ដោយចុច OK, អ្នកស្គាល់ថាការដំឡើងរបស់អ្នកនៃ Brave នឹងមិនទទួលបានការជំពាក់សុវត្ថិភាពសំខាន់នោះទៀតរហូតអ្នកធ្វើបច្ចុប្បន្នភាពទៅ Windows 10 ឬច្រើនជាងនេះ។ ការព្រមាននេះនឹងមិនបង្ហាញម្ដងទៀតទេ។</translation>
+<translation id="8676825130735205504">ដោយចុច យល់ព្រម អ្នកទទួលស្គាល់ថា ការដំឡើង Brave របស់អ្នកនឹងមិនទទួលបានកំណែសុវត្ថិភាពសំខាន់ៗទេ រហូតដល់អ្នកធ្វើបច្ចុប្បន្នភាពទៅ Windows 10 កំណែ 1809 ឬក្រោយ។ ការព្រមាននេះនឹងមិនបង្ហាញម្តងទៀតទេ។</translation>
 <translation id="2971591422768125177">ដោយចុច យល់ព្រម អ្នកទទួលស្គាល់ថា ការដំឡើង Brave របស់អ្នកនឹងមិនទទួលបានកំណែសុវត្ថិភាពសំខាន់ៗទេ រហូតដល់អ្នកធ្វើបច្ចុប្បន្នភាពទៅ macOS 13 ឬក្រោយ។ ការព្រមាននេះនឹងមិនបង្ហាញម្តងទៀតទេ។</translation>
 <translation id="6020553119523541665">ផ្ទាំងនេះសកម្មនៅក្នុងផ្ទាំងមួយផ្សេងទៀត</translation>
 <translation id="4987392683074136770">ការចុចផ្ទាំងនេះនឹងនាំមាតិការបស់វាមកផ្ទាំងនេះ</translation>
 <translation id="8355523213948477234">ប៊ូតុងម៉ឺនុយបែងចែកការមើល</translation>
+<translation id="5676222075684431564">ការមើលជាមុនបន្ទាន់នៃតំណ</translation>
 <translation id="6040143037577758943">បិទ</translation>
 <translation id="6665472986740899785">ការផ្សាយពាណិជ្ជកម្មជូនដំណឹងរបស់ Brave</translation>
 <translation id="5253166205743627564">សូម​អរគុណ​សម្រាប់ការ​គាំទ្រ​​Brave ស្វែងរកដោយ​ការចុចលើការផ្សាយផ្ទាល់ខ្លួន។ ខុសពីបច្ចេកវិទ្យាយក្សធំៗយើងវាស់ស្ទង់ប្រសិទ្ធភាពនៃការផ្សាយពាណិជ្ជកម្មដោយមិនបង្ហាញអត្តសញ្ញាណរបស់អ្នកដើម្បីថែទាំឯកជនភាពរបស់អ្នក។</translation>
@@ -179,9 +181,17 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="4375473250631001683">លាក់រូបតំណាងរបារចំហៀង</translation>
 <translation id="2613033293035359003">លាក់របារចំហៀង</translation>
 <translation id="4233010476457917696">បង្ហាញរបារចំហៀង</translation>
+<translation id="2366861772984716643">បង្ហាញកំណែសម្រាប់ទូរសព្ទ</translation>
+<translation id="2605900499867742421">បង្ហាញកំណែសម្រាប់កុំព្យូទ័រ</translation>
+<translation id="5096629228858841636">បើកនៅក្នុងបន្ទះ</translation>
+<translation id="6323406350879995440">បើកនៅក្នុងផ្ទាំង</translation>
 <translation id="7829322605042304637">លាក់រូបតំណាងរបារចំហៀង</translation>
 <translation id="7349915168363514678">លាក់របារចំហៀង</translation>
 <translation id="5404213409401164238">បង្ហាញ​របារចំហៀង</translation>
+<translation id="6132192266829502401">បង្ហាញកំណែសម្រាប់ទូរសព្ទ</translation>
+<translation id="5216791116109025054">បង្ហាញកំណែសម្រាប់កុំព្យូទ័រ</translation>
+<translation id="7795485631246221742">បើកនៅក្នុងបន្ទះ</translation>
+<translation id="7431031462514584914">បើកនៅក្នុងផ្ទាំង</translation>
 <translation id="9149866541089851383">កែ...</translation>
 <translation id="1181037720776840403">ដកចេញ</translation>
 <translation id="7513769021866698486">កែវត្ថុ</translation>
@@ -224,8 +234,14 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="208311458690012764">គ្មានផ្តល់ជូនកំណែដែលបានទុកក្នុងប័ណ្ណសារឡើយ</translation>
 <translation id="4515057635283480525">Internet Archive រក្សាទុកកំណែពីមុននៃទំព័របណ្ដាញជាច្រើន។ តើអ្នកចង់ស្វែងរកទំព័រនេះនៅក្នុងប័ណ្ណសារឬទេ?</translation>
 <translation id="8252977752585110703">សូមទោស យើងបានពិនិត្យ Internet Archive ហើយវាគ្មានកំណែដែលបានទុកក្នុងប័ណ្ណសារនៃទំព័រនេះឡើយ។</translation>
+<translation id="8760033542299950706">Internet Archive មានកំណែដែលបានទុកក្នុងប័ណ្ណសារនៃទំព័រនេះ។</translation>
+<translation id="9058191570984399120">ទៅកាន់កំណែដែលបានទុកក្នុងប័ណ្ណសារ</translation>
 <translation id="8748778103033196270">រកមើលនៅក្នុងប័ណ្ណសារ</translation>
 <translation id="7369915833843501413">កំពុងរកមើលនៅក្នុងប័ណ្ណសារ</translation>
+<translation id="7624590129416334752">ទំព័រនេះបាត់ ប៉ុន្តែមានកំណែដែលបានទុកក្នុងប័ណ្ណសារ</translation>
+<translation id="8866449065844831005">កំពុងនាំអ្នកទៅកាន់កំណែដែលបានទុកក្នុងប័ណ្ណសារចាប់ពី <ph name="DATE"/> (<ph name="TIME_AGO"/>)។</translation>
+<translation id="5752586510244325098">កំពុងនាំអ្នកទៅកាន់កំណែដែលបានទុកក្នុងប័ណ្ណសារ។</translation>
+<translation id="5705005007579711853">កំពុងបញ្ជូនបន្តក្នុងរយៈពេល <ph name="SECONDS"/>…</translation>
 <translation id="191143826155037518">Brave ត្រូវបានផ្តល់ឱ្យអ្នកដោយប្រើ <ph name="BEGIN_LINK_MPL"/> អាជ្ញាប័ណ្ណសាធារណៈ Mozilla 2.0 <ph name="END_LINK_MPL"/> (MPL) ហើយបញ្ចូល <ph name="BEGIN_LINK_OSS"/> កម្មវិធីប្រភពបើកចំហរ <ph name="END_LINK_OSS"/> ក្នុងចំណោមអាជ្ញាប័ណ្ណផ្សេងៗ។ អ្នកអាចអាន <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/> សេចក្តីណែនាំពីរបៀបទាញយកនិងបង្កើតឱ្យខ្លួនឯង <ph name="END_LINK_BUILD_INSTRUCTIONS"/> កូដប្រភពជាក់លាក់ដែលបានប្រើដើម្បីបង្កើតច្បាប់ចម្លងនេះ <ph name="BEGIN_LINK_SOURCE_CODE"/> គូភាគរបស់កម្មវិធីនេះ <ph name="END_LINK_SOURCE_CODE"/>.</translation>
 <translation id="4474155171896946103">ចំណាំផ្ទាំងទាំងអស់...</translation>
 <translation id="3987546108749866209">ប្រើផ្ទាំងបញ្ឈរ</translation>
@@ -299,6 +315,8 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="480565261566115689">បង្រួមផ្ទាំង</translation>
 <translation id="7194343495483122559">ពង្រីកផ្ទាំង</translation>
 <translation id="1199054713803577378">បង្រួមផ្ទាំង</translation>
+<translation id="620063008506210600">ពង្រីកដើមឈើផ្ទាំង</translation>
+<translation id="4208654390747064450">បង្រួមដើមឈើផ្ទាំង</translation>
 <translation id="1337946268962884806">លំដាប់ផ្ទាល់ខ្លួន</translation>
 <translation id="8373664339577369248">លំដាប់ផ្ទាល់ខ្លួន</translation>
 <translation id="8120600068258956006">បន្ថែមក្នុង​បញ្ជីចាក់</translation>
@@ -378,6 +396,7 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="7103144720752576727">នៅពេលបើក វានឹងផ្ញើចំណងជើង និង Origin របស់ផ្ទាំងដែលមិនមែនជាផ្ទាំងឯកជនទាំងអស់ទៅកាន់ Leo ដោយស្វ័យប្រវត្តិ ដើម្បីចាត់ថ្នាក់ពួកវា។ ប្រសិនបើអ្នកក៏បានបើកការផ្ញើមាតិកាទំព័រផងដែរ ការដកស្រង់ខ្លីៗនៃអត្ថបទនៃផ្ទាំងនីមួយៗក៏ត្រូវបានផ្ញើផងដែរ។</translation>
 <translation id="3435896845095436175">ដំឡើង</translation>
 <translation id="9031526219709160683">Brave អាចជួយអ្នកដោះស្រាយកម្ម셜ិនការពារឯកជនតាមលក្ষណ៍នៃគេហទំព័ර។ តើអ្នកចង់ពិនិត្យមើលលក្ខណ៍ដែលបានណែនាំរបស់ Brave ដែរឬទេ?</translation>
+<translation id="8460673600067363558">Brave អាចកែតម្រូវការកំណត់ឯកជនភាពដោយស្វ័យប្រវត្តិនៅលើគេហទំព័រដែលត្រូវគ្នា ដើម្បីការពារបានអតិបរមា។</translation>
 <translation id="5739953050957336013">ពិនិត្យមើលលក្ខណ៍ដែលបានណែនាំ</translation>
 <translation id="515462386448976244">ឧបករណ៍ណែនាំការកំណត់ឯកជនភាព</translation>
 <translation id="6911328085206170823">កុំបង្ហាញសម្រាប់គេហទំព័រនេះ</translation>
@@ -387,6 +406,8 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6501807887341963552">ផ្នែក​និង​ពណ៌</translation>
 <translation id="6724227215236550330">ពាក្យសម្ងាត់ដែលបានរក្សាទុកនឹងបង្ហាញនៅទីនេះ។ ដើម្បីនាំចូលពាក្យសម្ងាត់ទៅ <ph name="BRAND"/> នៅលើឧបករណ៍នេះ <ph name="BEGIN_LINK"/> សូមជ្រើសរើសឯកសារ CSV<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">ដើម្បីនាំចូលពាក្យសម្ងាត់ទៅ <ph name="BRAND"/> នៅលើឧបករណ៍នេះ សូមជ្រើសរើសឯកសារ CSV</translation>
+<translation id="6818157257618475668">បំពេញពាក្យសម្ងាត់ដោយស្វ័យប្រវត្តិដោយប្រើ Brave</translation>
+<translation id="7501197127389963009">បិទវា ដើម្បីបញ្ឈប់ Brave មិនឱ្យបំពេញ និងរក្សាទុកពាក្យសម្ងាត់ (ឧទាហរណ៍ នៅពេលអ្នកប្រើកម្មវិធីគ្រប់គ្រងពាក្យសម្ងាត់ពីភាគីទីបី)។</translation>
 <translation id="8570228839666486945">AI នៅលើឧបករណ៍</translation>
 <translation id="7447041379556102185">ការស្គាល់សំឡេងនៅលើឧបករណ៍</translation>
 <translation id="3456536577668402695">ការ​ស្វែងរក​និង​មាតិកា​ទំព័រ​របស់​អ្នក​ត្រូវបាន​ដំណើរការ​នៅលើ​ឧបករណ៍​នេះ។ គ្មាន​អ្វី​ត្រូវ​បាន​ផ្ញើ​ទៅ Brave ឬ​មើល​ឃើញ​ដោយ​អ្នកត្រួត​ពិនិត្យ​ដែល​ជា​មនុស្ស​ឡើយ។</translation>
@@ -396,6 +417,7 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="4250680216510889253">ទេ</translation>
 <translation id="2356070529366658676">សួរ</translation>
 <translation id="4472575034687746823">ចាប់ផ្តើម</translation>
+<translation id="142389341645668510">ប្ដូរ Brave តាមបំណង</translation>
 <translation id="8081858229109418493">ឈ្មោះកម្រងអិនហ្វីជាមួយនិមិត្តសញ្ញា</translation>
 <translation id="6786747875388722282">កម្មវិធីបន្ថែម</translation>
 <translation id="984275831282074731">វិធី​បង់ប្រាក់</translation>
@@ -408,6 +430,8 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="1336940801687497203">ដូចជា Windows</translation>
 <translation id="8721331068159819483">ដូចជា macOS</translation>
 <translation id="4171684937791228083">បង្ហាញ​តាបប្រាងករបៀប​ពេញ​អេក្រង់</translation>
+<translation id="3623948252408240879">របៀបពេលយប់</translation>
+<translation id="391604213407228713">បង្ខំរបៀបងងឹតសម្រាប់មាតិកាគេហទំព័រ នៅពេលអ្នកកំពុងប្រើរបៀបងងឹតក្នុងកម្មវិធីរុករក</translation>
 <translation id="5840822070878669614">បើក Brave Web Store</translation>
 <translation id="1692470335103807198">ទទួលបានផ្ទាំងច្រើនទៀត</translation>
 <translation id="2906510232093002459">រូបភាពលំនាំដើម Brave</translation>
@@ -468,7 +492,8 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="4209092469652827314">ធំ</translation>
 <translation id="2658845370685508484">ទទឹងពេញលេញ</translation>
 <translation id="1215972473274650670">ប្រើឆានែលផ្ទាំងដែលអាចរំកិល</translation>
-<translation id="5219886318310413094">បង្ហាញផ្ទាំងរកណៃក្កៈគ្រប​មគរុ</translation>
+<translation id="5405586650297060187">ផ្ទាំងខ្ទាស់ដែលបានចែករំលែក</translation>
+<translation id="3728057095856923016">ផ្ទាំងដែលបានខ្ទាស់នឹងត្រូវបានចែករំលែកនៅគ្រប់បង្អួចក្នុងប្រវត្តិរូបតែមួយ</translation>
 <translation id="2396127686705429331">បង្ហាញប៊ូតុងតំណាំចំងូ</translation>
 <translation id="443318149139185498">استخدم شعار الخطوط العريضة على زر القائمة الرئيسية</translation>
 <translation id="2814998458708016836">ប្រើប៉ារាយអាសយដ្ឋានជាងទូលៃ</translation>
@@ -604,7 +629,7 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="863171915776379000">អនុញ្ញាតឱ្យចូលគណនីហ្វេសប៊ុក និងប្រកាសដែលបានបានបង្កប់</translation>
 <translation id="7791141927430186653">អនុញ្ញាតឱ្យកំណត់ធ្វីតនៃ (Twitter បានធ្លាប់ប្រើ )</translation>
 <translation id="958971637207126733">អនុញ្ញាតឱ្យបង្កប់ប្រកាស LinkIn</translation>
-<translation id="1244912498725894944">ការកំណត់cookie ឬត្រូវបានគ្រប់គ្រងដោយខែកស​ីដោះសោនៅរបារ Brave។ អ្នកអាចត្រួវមើលឬងអូលឬៈចូវទិន្នន័យដែលរបារៗនេះរារាំងផលិតបាននៅ&lt;a href="/content/braveShields"&gt;ទីនេះ&lt;/a&gt;.</translation>
+<translation id="4429850881451192838">ការកំណត់ខុកឃីមួយចំនួនត្រូវបានគ្រប់គ្រងដោយខែលការពារ Brave។ អ្នកអាចមើលពួកវាបាន &lt;a href="chrome://settings/content/braveShields"&gt;នៅទីនេះ&lt;/a&gt;។</translation>
 <translation id="5352519841984162795">ការកំណត់នេះត្រូវបានគ្រប់គ្រងដោយ უმ_lock_detected_in_30</translation>
 <translation id="352287031024189516">ការកំណត់នេះត្រូវបានគ្រប់គ្រងដោយgoogle sign-in.</translation>
 <translation id="8792121506918889955">គោលនយោបាយដោះស្រាយ IP WebRTC</translation>
@@ -616,7 +641,9 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="2224032129673914306">ការស្វែងរកប្រវត្តិតាមន័យ</translation>
 <translation id="6045998903985162478">ធ្វើលិបិក្រមទំព័រដែលអ្នកចូលមើល ដើម្បីឱ្យអ្នកអាចស្វែងរកវាបានយ៉ាងងាយស្រួលនៅក្នុងប្រវត្តិ ផ្ទាំងដែលបើក និង Leo។</translation>
 <translation id="3962946446120925966">ការស្គាល់សំឡេងនៅលើឧបករណ៍</translation>
-<translation id="6408242130028978631">ទាញយកម៉ូដែលស្គាល់សំឡេង (<ph name="DOWNLOAD_SIZE"/>) ដើម្បីឱ្យគេហទំព័រអាចដំណើរការសំឡេងនៅលើឧបករណ៍នេះ។ បិទការកំណត់នេះដើម្បីលុបម៉ូដែលចេញ។</translation>
+<translation id="1496673868427056940">ទាញយកម៉ូដែលស្គាល់សំឡេងនិយាយ (ប្រហែល 700 MB) ដើម្បីឱ្យគេហទំព័រអាចដំណើរការសំឡេងនិយាយនៅលើឧបករណ៍នេះ។ ជ្រើសរើស "បិទ" ដើម្បីលុបម៉ូដែល។</translation>
+<translation id="8666678546361132282">ភាសាអង់គ្លេស</translation>
+<translation id="8740605753151105820">ភាសាអង់គ្លេស និងភាសាផ្សេងទៀត</translation>
 <translation id="5813105074916486721">ការរក្សាទុកប្រវត្តិនៅមូលដ្ឋាន</translation>
 <translation id="5671611745062206644">រយៈពេលដែល Brave ផ្ទុកប្រវត្តិការរុករករបស់អ្នកនៅមូលដ្ឋាន</translation>
 <translation id="7184510058087008090">1 ថ្ងៃ</translation>
@@ -668,6 +695,7 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="814018970995616154">ពិនិត្យមើល URLs ជាមួយបញ្ជីនៃគេហទំព័រគ្មានសុវត្ថិភាពដែលបានរក្សាទុកនៅក្នុង Brave</translation>
 <translation id="1144810021918451336">មិនការពារអ្នកពីគេហទំព័រ ដែលគំរាមកំហែង ការទាញយក និងផ្នែកបន្ថែម។</translation>
 <translation id="4905744245455598930">ការការពារពីគេហទំព័រគឺ ជំនេស្ត៍មានប្រយោជន៍ ដែលគិតថាគួរទៅកាន់សំងាត់។</translation>
+<translation id="2662389865993375281">ក៏ទប់ស្កាត់ផ្នែកបន្ថែមដែលត្រូវបានដាក់ទង់ជាមេរោគដោយ Socket ផងដែរ។</translation>
 <translation id="5570470519803062774">ការកំណត់គេហទំព័រ និង ខែលការពារ</translation>
 <translation id="410351446219883937">ចាក់ស្វ័យប្រវត្តិ</translation>
 <translation id="3512883292907992390">អនុញ្ញាតឱ្យគេហទំព័រអាចហាក់ដូចជាវីដេអូដោយស្វ័យប្រវត្តិ</translation>

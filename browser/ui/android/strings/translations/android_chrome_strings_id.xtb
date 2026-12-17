@@ -1,6 +1,7 @@
 <?xml version="1.0" ?>
 <!DOCTYPE translationbundle>
 <translationbundle lang="id">
+<translation id="1003917207516838287">Histori download terbaru</translation>
 <translation id="1010283278930414892">Tidak ada sandi tersimpan di perangkat ini</translation>
 <translation id="1011749477052068769">Pindahkan ke sini</translation>
 <translation id="1014083013111769343">Preferensi Mode baca terbuka sepenuhnya</translation>
@@ -55,13 +56,13 @@
 <translation id="4606796610935634842">Untuk memastikan Anda selalu dapat menggunakan sandi yang tersimpan di Akun Brave Anda, verifikasi diri Anda</translation>
 <translation id="1187810343066461819">Hapus juga bookmark, histori, dan data lainnya dari mobil ini</translation>
 <translation id="1191987227666124897">Permintaan tidak bersedia</translation>
+<translation id="119220636935771414">Tab tidak aktif, grup dari perangkat lain</translation>
 <translation id="1193729455103054076">Gunakan sandi kuat?</translation>
 <translation id="11947597112837849">alamat email</translation>
 <translation id="1197267115302279827">Pindahkan bookmark</translation>
 <translation id="1197761954713363183">Sheet konfirmasi kunci sandi ditutup</translation>
 <translation id="1197933394627598677">Tampilkan Mode Baca</translation>
 <translation id="1197935538609051549">Nonaktifkan</translation>
-<translation id="119944043368869598">Hapus semua</translation>
 <translation id="1201402288615127009">Berikutnya</translation>
 <translation id="1202892408424955784">Produk yang dipantau</translation>
 <translation id="1204037785786432551">Download link</translation>
@@ -112,6 +113,7 @@
 Untuk setelan lainnya yang menggunakan data guna meningkatkan pengalaman Brave Anda, buka <ph name="BEGIN_LINK2"/>Layanan Brave<ph name="END_LINK2"/>.</translation>
 <translation id="1407069428457324124">Tema gelap</translation>
 <translation id="1407135791313364759">Buka semua</translation>
+<translation id="1408135466133328510">Zoom default, teks</translation>
 <translation id="1409879593029778104">Download <ph name="FILE_NAME"/> dicegah karena file sudah ada.</translation>
 <translation id="3219606989239049572">Simpan data di Akun Brave Anda</translation>
 <translation id="1414919006379339073">Tutup jendela saat ini</translation>
@@ -146,7 +148,6 @@ Untuk setelan lainnya yang menggunakan data guna meningkatkan pengalaman Brave A
 <translation id="1543035591122163372">Login untuk mendapatkan sandi dan data lainnya dari <ph name="DEVICE_TYPE"/></translation>
 <translation id="3748360913454941567">Metode pembayaran dan alamat tidak akan dienkripsi. Histori penjelajahan dari Brave tidak akan disinkronkan.
 Hanya orang yang memiliki frasa sandi Anda yang dapat membaca data terenkripsi Anda. Frasa sandi tidak dikirim ke atau disimpan oleh Brave. Jika lupa frasa sandi atau ingin mengubah setelan ini, <ph name="BEGIN_LINK"/>hapus data Brave di akun Anda<ph name="END_LINK"/>.</translation>
-<translation id="8090895580117672212">Untuk mengelola akun Brave Anda, ketuk tombol "Kelola akun"</translation>
 <translation id="1549000191223877751">Beralih ke jendela lain</translation>
 <translation id="1705567146636171298">Perbarui browser Brave</translation>
 <translation id="1554352084785952638"><ph name="SEARCH_ENGINE"/> untuk "<ph name="SEARCH_TERMS"/>"</translation>
@@ -163,7 +164,6 @@ Hanya orang yang memiliki frasa sandi Anda yang dapat membaca data terenkripsi A
 <translation id="1600756129506222718"><ph name="TAB_TITLE"/>, Tab yang Sedang Berbagi</translation>
 <translation id="1601378265092360672">Data penjelajahan mencakup histori penjelajahan, cookie dan data situs lainnya, gambar dan file dalam cache, serta tab terbuka</translation>
 <translation id="1851107663393500801">Jika diaktifkan, data akan digunakan dan disimpan di Akun Brave Anda. Jika dinonaktifkan, data hanya disimpan di perangkat ini.</translation>
-<translation id="7206159703314941733">Selamat datang di Brave, browser paling aman di dunia</translation>
 <translation id="1628019612362412531">{NUM_SELECTED,plural, =1{Hapus 1 item yang dipilih}other{Hapus # item yang dipilih}}</translation>
 <translation id="1639239467298939599">Memuat</translation>
 <translation id="1641113438599504367">Safe Browsing</translation>
@@ -175,6 +175,7 @@ Hanya orang yang memiliki frasa sandi Anda yang dapat membaca data terenkripsi A
 <translation id="1672586136351118594">Jangan tampilkan lagi</translation>
 <translation id="1683774088349393383">\u0020dan ditutup setelah <ph name="MONTHS_ARCHIVED"/> bulan</translation>
 <translation id="1689333818294560261">Nama panggilan</translation>
+<translation id="1692712537475336402">Data penjelajahan, pemeriksaan keamanan</translation>
 <translation id="1696555181932908973">Anda dapat mencoba cara lain untuk melanjutkan di <ph name="SITE_ETLD_PLUS_ONE"/>.</translation>
 <translation id="1702543251015153180">Ubah setelan tema gelap?</translation>
 <translation id="1702907158640575240">Browser terkelola</translation>
@@ -205,6 +206,7 @@ Hanya orang yang memiliki frasa sandi Anda yang dapat membaca data terenkripsi A
 <translation id="1820408774134375111">Panel bawah login</translation>
 <translation id="1824902652744048041">Ketuk Hapus data penjelajahan</translation>
 <translation id="1829244130665387512">Cari di halaman</translation>
+<translation id="1831587114257679402">Dibuat dengan mengutamakan keamanan agar Anda dapat menjelajah tanpa khawatir</translation>
 <translation id="1832459821645506983">Ya, saya setuju</translation>
 <translation id="4544426875066706571">Untuk melindungi data Anda, izinkan Brave menghapus izin dari situs yang tidak Anda kunjungi baru-baru ini</translation>
 <translation id="1851551847729706116">Membagikan <ph name="TAB_NAME"/> ke tab ini</translation>
@@ -273,6 +275,7 @@ Hanya orang yang memiliki frasa sandi Anda yang dapat membaca data terenkripsi A
 <translation id="2122601567107267586">Tidak dapat membuka aplikasi</translation>
 <translation id="2128579426409352593"><ph name="TAB_TITLE"/>, Beberapa Tab yang sedang Berbagi, Disematkan, dan Dipilih</translation>
 <translation id="213279576345780926">Menutup <ph name="TAB_TITLE"/></translation>
+<translation id="2133857665503360653">Coba download <ph name="FILE_NAME"/> lagi</translation>
 <translation id="2138283760993967204">Ikon Kelola</translation>
 <translation id="2138632817776076519"><ph name="TAB_TITLE"/>, Tab yang Sedang Merekam dan Dipilih</translation>
 <translation id="2141396931810938595">Berdasarkan penggunaan Anda</translation>
@@ -372,6 +375,7 @@ Hanya orang yang memiliki frasa sandi Anda yang dapat membaca data terenkripsi A
 <translation id="2496180316473517155">Histori penjelajahan</translation>
 <translation id="7229462727772664332">Di Brave, Anda akan melihat status login, data penjelajahan, dan data situs <ph name="SITE_NAME"/></translation>
 <translation id="2501278716633472235">Kembali</translation>
+<translation id="2505742559092758182">{COUNT,plural, =1{# download sedang berlangsung}other{# download sedang berlangsung}}</translation>
 <translation id="2510106555128151389">Menginstal <ph name="WEBAPK_NAME"/> ...</translation>
 <translation id="2512234228327349533">Telusuri opsi pembelian</translation>
 <translation id="7222718784508482526">Untuk setelan lainnya yang berkaitan dengan privasi, keamanan, dan pengumpulan data, lihat <ph name="BEGIN_LINK"/>Sinkronisasi dan layanan Brave<ph name="END_LINK"/></translation>
@@ -433,6 +437,7 @@ Hanya orang yang memiliki frasa sandi Anda yang dapat membaca data terenkripsi A
 <translation id="2762000892062317888">baru saja</translation>
 <translation id="276378135349383280">Tampilkan Gemini di toolbar bawah</translation>
 <translation id="276969039800130567">Login sebagai <ph name="USER_EMAIL_ADDRESS"/>.</translation>
+<translation id="2770082596325051055">Jeda <ph name="FILE_NAME"/></translation>
 <translation id="2777555524387840389"><ph name="SECONDS"/> detik lagi</translation>
 <translation id="2779651927720337254">gagal</translation>
 <translation id="2781151931089541271">1 detik lagi</translation>
@@ -509,6 +514,7 @@ Hanya orang yang memiliki frasa sandi Anda yang dapat membaca data terenkripsi A
 <translation id="3036750288708366620"><ph name="BEGIN_LINK"/>Dapatkan bantuan<ph name="END_LINK"/></translation>
 <translation id="3037177537145227281">Memantau harga</translation>
 <translation id="3251012123600267109">Menampilkan perintah untuk login ke Brave</translation>
+<translation id="3038505649933066250">Filter menurut tanggal</translation>
 <translation id="3044436568790455247">"Pilih perangkat" terbuka sepenuhnya.</translation>
 <translation id="3057938290530993634">Sentuh lama untuk menyematkan situs yang paling sering dikunjungi agar mudah diakses lain kali</translation>
 <translation id="3060635849835183725">{BOOKMARKS_COUNT,plural, =1{<ph name="BOOKMARKS_COUNT_ONE"/> bookmark}other{<ph name="BOOKMARKS_COUNT_MANY"/> bookmark}}</translation>
@@ -553,6 +559,7 @@ Hanya orang yang memiliki frasa sandi Anda yang dapat membaca data terenkripsi A
 <translation id="3243650379537999343">Gambar</translation>
 <translation id="3244271242291266297">MM</translation>
 <translation id="7402642357351265733">Jika Anda juga membagikan laporan penggunaan Brave, laporan tersebut akan menyertakan URL yang Anda buka</translation>
+<translation id="3248185426436836442">Tertunda</translation>
 <translation id="3250563604907490871">Deskripsi gambar akan dilanjutkan saat Anda terhubung ke Wi-Fi</translation>
 <translation id="3254409185687681395">Bookmark halaman ini</translation>
 <translation id="3265093782546847662">Semua halaman dari <ph name="DOMAIN"/></translation>
@@ -669,6 +676,7 @@ Hanya orang yang memiliki frasa sandi Anda yang dapat membaca data terenkripsi A
 <translation id="3740290940447881599">Pastikan Anda memercayai situs ini</translation>
 <translation id="3740525748616366977">Penelusuran suara tidak tersedia di perangkat ini</translation>
 <translation id="3749289110408117711">Nama file</translation>
+<translation id="3751708358601675711">Edit pemantauan harga</translation>
 <translation id="3756823472711156529">Pulihkan grup</translation>
 <translation id="3759306015475526475">Kelola setelan data penggunaan dan error</translation>
 <translation id="3763110477555836428">Nomor kartu virtual akan diisi saat Anda melakukan check out dengan kartu ini untuk melindungi detail kartu Anda yang sebenarnya. Kelola di Google Wallet. <ph name="BEGIN_LINK1"/>Pelajari lebih lanjut kartu virtual<ph name="END_LINK1"/></translation>
@@ -755,6 +763,7 @@ Hanya orang yang memiliki frasa sandi Anda yang dapat membaca data terenkripsi A
 <translation id="4116038641877404294">Download halaman untuk melihat secara offline</translation>
 <translation id="37459938731864814">Anda tidak perlu mengingat sandi ini. Sandi akan disimpan ke Pengelola Sandi Brave untuk <ph name="USERNAME"/>.</translation>
 <translation id="4132137475637520539">Izinkan siapa saja yang memiliki link ini untuk bergabung</translation>
+<translation id="4132969033912447558">Lanjutkan <ph name="FILE_NAME"/></translation>
 <translation id="4136632885151622181"><ph name="TAB_TITLE"/>, Beberapa Tab yang Sedang Merekam, Disematkan, dan Dipilih</translation>
 <translation id="4137746084635924146">Bahasa perangkat saat ini</translation>
 <translation id="414128724510021958">Situs desktop diminta secara default</translation>
@@ -826,7 +835,6 @@ Hanya orang yang memiliki frasa sandi Anda yang dapat membaca data terenkripsi A
 <translation id="4374192654218566997">\n\nAnda juga dapat menghapus data ini dari perangkat ini:</translation>
 <translation id="4378154925671717803">Ponsel</translation>
 <translation id="4380055775103003110">Jika masalah ini terus terjadi, Anda dapat mencoba cara lain untuk melanjutkan di <ph name="SITE_ETLD_PLUS_ONE"/>.</translation>
-<translation id="4381351546374507910">Login untuk mendapatkan bookmark, sandi, dan informasi Isi Otomatis di semua perangkat Anda.</translation>
 <translation id="4384468725000734951">Menggunakan Sogou untuk penelusuran</translation>
 <translation id="4387647248986092471">Buat kunci profil mobil</translation>
 <translation id="4387817230000841154">Buka Hasil Download</translation>
@@ -879,6 +887,7 @@ Akun Brave Anda mungkin memiliki bentuk histori penjelajahan lain seperti penelu
 <translation id="4585793705637313973">Edit halaman</translation>
 <translation id="4587589328781138893">Situs</translation>
 <translation id="248909535888660225">Brave kini memiliki toolbar bawah baru yang dirancang untuk kenyamanan. Anda dapat beralih kembali kapan saja di <ph name="BEGIN_LINK"/>setelan<ph name="END_LINK"/>.</translation>
+<translation id="1653778465074725875">Tanya Brave info tentang gambar ini</translation>
 <translation id="4594952190837476234">Halaman offline ini dibuat pada <ph name="CREATION_TIME"/> dan mungkin berbeda dengan versi onlinenya.</translation>
 <translation id="4595237294768457124">Buka halaman Tab baru</translation>
 <translation id="4595276580892809760">Lampirkan gambar dari galeri</translation>
@@ -936,7 +945,6 @@ Akun Brave Anda mungkin memiliki bentuk histori penjelajahan lain seperti penelu
 <translation id="4777866634702576038">Hapus grup tab?</translation>
 <translation id="4778653490315793244">Belum ada yang dapat ditampilkan</translation>
 <translation id="4782929588435725897"><ph name="SEARCH_ENGINE"/> adalah mesin telusur default Anda</translation>
-<translation id="4784349455504343791"><ph name="WEBSITE_ORIGIN"/> ingin menggunakan info pribadi dari dompet digital Anda.</translation>
 <translation id="4787736314074622408">Ingin menghapus <ph name="ITEM_TITLE"/>?</translation>
 <translation id="4194619960643453552">Pelajari cara Brave menjaga keamanan Anda</translation>
 <translation id="4794291718671962615">(<ph name="MEGABYTES"/>) <ph name="URL"/></translation>
@@ -972,6 +980,7 @@ Akun Brave Anda mungkin memiliki bentuk histori penjelajahan lain seperti penelu
 <translation id="4925120120285606924">Screenshot <ph name="CURRENT_DATE_ISO"/></translation>
 <translation id="4926901776383726965">Anda dapat menyimpan gambar dan file untuk dilihat secara offline atau membagikannya di aplikasi lain</translation>
 <translation id="627813071783441186">{BOOKMARKS_COUNT,plural, =1{1 bookmark dan item lainnya hanya disimpan ke perangkat ini. Untuk menggunakannya di perangkat lain, simpan data tersebut di Akun Brave Anda.}other{# bookmark dan item lainnya hanya disimpan ke perangkat ini. Untuk menggunakannya di perangkat lain, simpan data tersebut di Akun Brave Anda.}}</translation>
+<translation id="4932733599132424254">Tanggal</translation>
 <translation id="4943703118917034429">Virtual Reality</translation>
 <translation id="4943872375798546930">Tidak ada hasil</translation>
 <translation id="4957722034734105353">Pelajari selengkapnya...</translation>
@@ -1025,6 +1034,7 @@ Akun Brave Anda mungkin memiliki bentuk histori penjelajahan lain seperti penelu
 <translation id="5142281402488957685">Untuk melihat artikel baru, tarik ke bawah untuk memuat ulang</translation>
 <translation id="8164849572238219995">Beberapa halaman yang Anda buka akan dipramuat. Halaman mungkin dipramuat melalui server Brave saat ditautkan dari situs atau aplikasi Brave.</translation>
 <translation id="5152843274749979095">Aplikasi yang didukung tidak terinstal</translation>
+<translation id="5153907427821264830"><ph name="STATUS"/> • <ph name="MESSAGE"/></translation>
 <translation id="5161254044473106830">Perlu judul</translation>
 <translation id="5161262286013276579">Sheet konfirmasi kunci sandi dibuka</translation>
 <translation id="5163361352003913350">Saat ini <ph name="NAME"/> dipilih. Pilih akun.</translation>
@@ -1053,6 +1063,7 @@ Akun Brave Anda mungkin memiliki bentuk histori penjelajahan lain seperti penelu
 <translation id="5257142004843671642">Ubah ukuran panel samping</translation>
 <translation id="5264813352784073502">24 jam terakhir</translation>
 <translation id="5267572070504076962">Aktifkan Safe Browsing untuk mendapatkan perlindungan terhadap situs berbahaya</translation>
+<translation id="526760395289305534">Luaskan atau ciutkan tab vertikal</translation>
 <translation id="5273031377282080577">Administrator Anda mengelola setelan ini.</translation>
 <translation id="5284295735376057059">Properti dokumen</translation>
 <translation id="5286907366254680517">Terdeteksi</translation>
@@ -1074,7 +1085,6 @@ Akun Brave Anda mungkin memiliki bentuk histori penjelajahan lain seperti penelu
 <translation id="5355191726083956201">Perlindungan yang Ditingkatkan aktif</translation>
 <translation id="5375374982898812658">Anda akan segera kehilangan akses ke grup tab “<ph name="GROUP_NAME"/>”, dan grup tersebut akan dihapus dari semua perangkat Anda</translation>
 <translation id="537865165090710757">Simpan dan bagikan</translation>
-<translation id="5390367025924544771"><ph name="WEBSITE_ORIGIN"/> ingin menggunakan info pribadi dari dompet digital Anda. Lanjutkan hanya jika Anda memercayai situs ini. Situs berbahaya dapat mengelabui Anda agar mengungkapkan hal-hal seperti nama resmi atau nomor tanda pengenal Anda.</translation>
 <translation id="4799771635362945886">Pastikan Anda selalu dapat menggunakan data Brave di Akun Brave Anda</translation>
 <translation id="5397794290049113714">Anda</translation>
 <translation id="539881862970320163">Sandi kuat disarankan. Keyboard disembunyikan.</translation>
@@ -1086,6 +1096,7 @@ Akun Brave Anda mungkin memiliki bentuk histori penjelajahan lain seperti penelu
 <translation id="5415871492522952905">Histori dan tab Anda akan tersedia di semua perangkat Anda sehingga Anda dapat melanjutkan aktivitas Anda</translation>
 <translation id="542073632571549028"><ph name="MEMBER_FULL_NAME"/> (<ph name="EMAIL"/>) akan segera kehilangan akses ke grup tab “<ph name="GROUP_NAME"/>”</translation>
 <translation id="5424588387303617268"><ph name="GIGABYTES"/> GB tersedia</translation>
+<translation id="5430861625274552852">Tanyakan tentang konten halaman atau bandingkan antar-tab</translation>
 <translation id="5436928407363358055">Untuk melanjutkan dari bagian terakhir yang dibuka dengan mudah, sinkronkan histori dan tab Anda</translation>
 <translation id="5438292632479953702">Download lagi</translation>
 <translation id="2766925507720001104">Memperingatkan Anda tentang situs berbahaya, bahkan situs yang tidak diketahui Brave sebelumnya, dengan menganalisis lebih banyak data dari situs dibandingkan perlindungan standar. Anda dapat memilih untuk melewati peringatan Brave.</translation>
@@ -1104,6 +1115,7 @@ Akun Brave Anda mungkin memiliki bentuk histori penjelajahan lain seperti penelu
 <translation id="5494920125229734069">Pilih semua</translation>
 <translation id="549660026907543296">Gabung sebagai <ph name="MEMBER_FULL_NAME"/></translation>
 <translation id="5517326820028369152">Sheet bawah aktivitas terbaru</translation>
+<translation id="5519516356611866228">Dengan perubahan dari Anda</translation>
 <translation id="5526281268548144413">Tidak dapat ditutup di beberapa jendela</translation>
 <translation id="5532536403031755365">Tambahkan lapisan perlindungan ekstra terhadap ancaman online dengan perlindungan yang ditingkatkan</translation>
 <translation id="5540127996007641535">{NUM_BOOKMARKS,plural, =1{Buka bookmark}other{Buka semua (#)}}</translation>
@@ -1120,6 +1132,7 @@ Akun Brave Anda mungkin memiliki bentuk histori penjelajahan lain seperti penelu
 <translation id="557018954714092179">Buat folder baru</translation>
 <translation id="5578795271662203820">Telusuri <ph name="SEARCH_ENGINE"/> untuk gambar ini</translation>
 <translation id="558563010977877295">Buka halaman tertentu atau rangkaian halaman</translation>
+<translation id="5594132774273121146">Pengguna &amp; akun</translation>
 <translation id="5596627076506792578">Opsi lainnya</translation>
 <translation id="6894318537270274409">Untuk setelan lainnya yang menggunakan data guna meningkatkan pengalaman Brave Anda, buka <ph name="BEGIN_LINK"/>Layanan Brave<ph name="END_LINK"/>.</translation>
 <translation id="5601924940067278327">Dapatkan tab dan info Anda yang lain di semua perangkat Anda</translation>
@@ -1174,6 +1187,7 @@ Akun Brave Anda mungkin memiliki bentuk histori penjelajahan lain seperti penelu
 <translation id="583281660410589416">Tidak dikenal</translation>
 <translation id="5833984609253377421">Bagikan link</translation>
 <translation id="2225291765389142805">Brave Dino</translation>
+<translation id="5839059463554891940">Keamanan &amp; perlindungan</translation>
 <translation id="5841444063256914865">Ingin tetap mendownload "<ph name="FILE_NAME"/>"?</translation>
 <translation id="4783542788057285695">Brave menghentikan situs yang disalahgunakan dan tidak digunakan agar tidak mengirimkan notifikasi</translation>
 <translation id="5848257610304005265">Buka PDF dengan <ph name="APP_NAME"/>?</translation>
@@ -1286,7 +1300,6 @@ Misalnya, beberapa situs web mungkin menanggapi permintaan ini dengan menayangka
 <translation id="6259107733340311168">Panel bawah pernyataan penyangkalan sinyal perusahaan dibuka sepenuhnya</translation>
 <translation id="6260260490042862943">Kontrol situs</translation>
 <translation id="6264376385120300461">Tetap download</translation>
-<translation id="6264485186158353794">Kembali agar aman</translation>
 <translation id="1239706734048905478">Notifikasi <ph name="SEPARATOR"/> Brave menghapus izin ini karena spam atau konten tidak jujur</translation>
 <translation id="6276708887952587684">Lihat sumber halaman</translation>
 <translation id="62768169905160414">Salin frame video</translation>
@@ -1357,6 +1370,7 @@ Misalnya, beberapa situs web mungkin menanggapi permintaan ini dengan menayangka
 <translation id="6482749332252372425">Download <ph name="FILE_NAME"/> gagal karena ruang penyimpanan tidak cukup.</translation>
 <translation id="6486420406192123355">File PDF ini berasal dari situs yang menggunakan koneksi yang tidak aman</translation>
 <translation id="650224091954855786">{FILE_COUNT,plural, =1{File didownload}other{# download selesai}}</translation>
+<translation id="6502991525169604759">Tanpa perubahan dari Anda</translation>
 <translation id="3960299545138990065">Mulai ulang Brave</translation>
 <translation id="6513924416597632811">Salin link ke halaman hasil penelusuran untuk: <ph name="SEARCH_QUERY"/>. Sumber: <ph name="PAGE_URL"/></translation>
 <translation id="6518133107902771759">Verifikasi</translation>
@@ -1379,8 +1393,8 @@ Misalnya, beberapa situs web mungkin menanggapi permintaan ini dengan menayangka
 <translation id="6573096386450695060">Selalu izinkan</translation>
 <translation id="1571495184426713852">Versi baru Brave tersedia</translation>
 <translation id="658099107946526506">Lindungi penjelajahan rahasia Anda dengan PIN untuk mencegah akses yang tidak diinginkan</translation>
-<translation id="65829135876155327">Jangka waktu</translation>
 <translation id="6583199322650523874">Membookmark halaman saat ini</translation>
+<translation id="6583902294974160967">Dukungan</translation>
 <translation id="6588043302623806746">Gunakan DNS aman</translation>
 <translation id="6590471736817333463">Hemat data hingga 60%</translation>
 <translation id="6593061639179217415">Situs desktop</translation>
@@ -1399,7 +1413,6 @@ Misalnya, beberapa situs web mungkin menanggapi permintaan ini dengan menayangka
 <translation id="6659594942844771486">Tab</translation>
 <translation id="666731172850799929">Buka di <ph name="APP_NAME"/></translation>
 <translation id="6669390930482049506">Beri tahu saya</translation>
-<translation id="6670742294143102726">Pilih satu atau beberapa tab untuk ditambahkan ke penelusuran Anda</translation>
 <translation id="6671495933530132209">Salin gambar</translation>
 <translation id="6672697278890207089">Masukkan frasa sandi Anda</translation>
 <translation id="6675622031235530028">Tahan Ctrl+Q untuk keluar</translation>
@@ -1631,7 +1644,6 @@ Untuk mengubah setelan ini, <ph name="BEGIN_LINK"/>hapus data Brave di akun Anda
 <translation id="7493994139787901920"><ph name="VERSION"/> (Diperbarui <ph name="TIME_SINCE_UPDATE"/>)</translation>
 <translation id="7498271377022651285">Harap tunggu...</translation>
 <translation id="7499065150275272675"><ph name="TAB_TITLE"/>, Tab yang Dibisukan dan Disematkan</translation>
-<translation id="7500851014030446046">Mendownload PDF</translation>
 <translation id="7501135638693251872">Semua bookmark</translation>
 <translation id="7504076214066136798">Tidak dapat menyimpan hasil edit</translation>
 <translation id="7507207699631365376">Lihat <ph name="BEGIN_LINK"/>kebijakan privasi<ph name="END_LINK"/> penyedia ini</translation>
@@ -1656,6 +1668,7 @@ Untuk mengubah setelan ini, <ph name="BEGIN_LINK"/>hapus data Brave di akun Anda
 <translation id="7597601275223325603">{NUMBER_OF_TABS,plural, =1{<ph name="TABS_COUNT_ONE"/> tab standar}other{<ph name="TABS_COUNT_MANY"/> tab standar}}</translation>
 <translation id="7603168929588204083">Tanggal tidak valid</translation>
 <translation id="7605594153474022051">Sinkronisasi tidak berfungsi</translation>
+<translation id="7607002721634913082">Dijeda</translation>
 <translation id="3521275212779698128">Pilihan untuk mengaktifkan Brave Finds terbuka sepenuhnya</translation>
 <translation id="649070405679044769">Login ke Brave sebagai</translation>
 <translation id="7612989789287281429">Memproses login Anda…</translation>
@@ -1672,6 +1685,7 @@ Untuk mengubah setelan ini, <ph name="BEGIN_LINK"/>hapus data Brave di akun Anda
 <translation id="7656721520530864426">Tidak ada situs</translation>
 <translation id="7658239707568436148">Batal</translation>
 <translation id="7663320421139257046">Untuk melanjutkan, <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> akan membagikan <ph name="FIELDS_STRING"/> Anda ke situs ini. Lihat <ph name="BEGIN_LINK1"/>kebijakan privasi<ph name="END_LINK1"/> situs ini.</translation>
+<translation id="7665445336029073980">Histori download lengkap</translation>
 <translation id="766587987807204883">Artikel ditampilkan di sini, yang dapat Anda baca bahkan saat offline</translation>
 <translation id="7666185984446444960"><ph name="TAB_GROUPS_AND_TABS_PART"/> ditutup</translation>
 <translation id="4561249691379785743">Login ke situs ini dan Brave untuk mendapatkan sandi dan data lainnya di semua perangkat Anda</translation>
@@ -1761,14 +1775,15 @@ Untuk mengubah setelan ini, <ph name="BEGIN_LINK"/>hapus data Brave di akun Anda
 <translation id="800155843932969169">Buat dan simpan sandi dengan aman, login lebih cepat, dan identifikasi masalah keamanan sandi untuk menjaga keamanan Anda</translation>
 <translation id="8004582292198964060">Browser</translation>
 <translation id="8006630792898017994">Spasi atau Tab</translation>
+<translation id="802154636333426148">Download gagal</translation>
 <translation id="8025972204417227828">Tambahkan baru</translation>
 <translation id="8027863900915310177">Pilih lokasi untuk mendownload</translation>
 <translation id="8030852056903932865">Setujui</translation>
 <translation id="8032569120109842252">Mengikuti</translation>
 <translation id="637056629897848211">Beberapa ekstensi dapat menambahkan mesin telusur ke Brave.</translation>
+<translation id="803703704549420287">Hapus filter</translation>
 <translation id="8037750541064988519"><ph name="DAYS"/> hari lagi</translation>
 <translation id="8037801708772278989">Baru saja diperiksa</translation>
-<translation id="8038975372993801438">Filter menurut jangka waktu</translation>
 <translation id="804335162455518893">Kartu SD tidak ditemukan</translation>
 <translation id="8051695050440594747"><ph name="MEGABYTES"/> MB tersedia</translation>
 <translation id="2317945146070194624">Buka di tab Brave baru</translation>
@@ -1806,6 +1821,7 @@ Untuk mengubah setelan ini, <ph name="BEGIN_LINK"/>hapus data Brave di akun Anda
 <translation id="8152331954420209374">Buka Lens</translation>
 <translation id="8153206878708357851">Aktifkan/nonaktifkan penjelajahan dengan keyboard</translation>
 <translation id="8154784523622173959">Personalisasi latar belakang halaman ini</translation>
+<translation id="8161480780962562636">Pastikan keamanan sandi Anda, periksa apakah ada sandi yang dibobol, dan dapatkan tips untuk membantu melindungi diri Anda ketika online</translation>
 <translation id="6779735068647643024">Untuk menggunakan dan menyimpan sandi di Akun Brave Anda, verifikasi diri Anda</translation>
 <translation id="8174047975335711832">Informasi perangkat</translation>
 <translation id="8175940240143658258">{ARCHIVED_TAB_COUNT,plural, =1{(1) item tidak aktif}other{(#) item tidak aktif}}</translation>
@@ -1820,7 +1836,6 @@ Untuk mengubah setelan ini, <ph name="BEGIN_LINK"/>hapus data Brave di akun Anda
 <translation id="8210770465353466621">Tab Anda akan ditampilkan di sini</translation>
 <translation id="8212799748012101103">Buka penelusuran tab</translation>
 <translation id="8215740705341534369">Sheet samping</translation>
-<translation id="8218622182176210845">Kelola akun Anda</translation>
 <translation id="8221985041778490865">Menghapus data penjelajahan</translation>
 <translation id="8223642481677794647">Menu kartu feed</translation>
 <translation id="82296173028782770">Edit kueri penelusuran: <ph name="SEARCH_QUERY"/></translation>
@@ -1946,6 +1961,7 @@ Untuk mengubah setelan ini, <ph name="BEGIN_LINK"/>hapus data Brave di akun Anda
 <translation id="8676789164135894283">Verifikasi login</translation>
 <translation id="867914734596684889">Tampilkan atau sembunyikan kolom Bookmark</translation>
 <translation id="8683039184091909753">gambar</translation>
+<translation id="8687103160920393343">Batalkan <ph name="FILE_NAME"/></translation>
 <translation id="8688183792442786085"><ph name="TAB_TITLE"/>, Tab yang Dipilih</translation>
 <translation id="8694622119922491927"><ph name="APP_NAME"/> memerlukan izin guna mengakses perangkat antarmuka manusia (HID) untuk situs ini. Anda dapat mengubah setelan ini nanti di Setelan &gt; Aplikasi &gt; Akses aplikasi khusus.</translation>
 <translation id="8696297579102085705">Kirim ke perangkat Anda</translation>
@@ -1957,6 +1973,7 @@ Untuk mengubah setelan ini, <ph name="BEGIN_LINK"/>hapus data Brave di akun Anda
 <translation id="8725066075913043281">Coba lagi</translation>
 <translation id="6614332522102257453">Maksimalkan penggunaan Brave</translation>
 <translation id="8728810647305130936">Buka tab baru</translation>
+<translation id="8730621377337864115">Selesai</translation>
 <translation id="8731268612289859741">Kode keamanan</translation>
 <translation id="8738163682604285902">Lihat Mode Baca?</translation>
 <translation id="8746155870861185046">Bagikan sorotan</translation>
@@ -1990,8 +2007,10 @@ Untuk mengubah setelan ini, <ph name="BEGIN_LINK"/>hapus data Brave di akun Anda
 <translation id="8863714995118816041">Izin diberikan lagi untuk <ph name="SITE_NAME"/></translation>
 <translation id="8864055848767439877">Membagikan <ph name="TAB_NAME"/> ke <ph name="APP_NAME"/></translation>
 <translation id="7261356974224431851">Data Brave di akun Anda</translation>
+<translation id="8866771569205959287">Bahasa pilihan, terjemahan</translation>
 <translation id="886968456388055613">Filter menurut yang menjelajah</translation>
 <translation id="8872506776304248286">Buka di aplikasi</translation>
+<translation id="8876112961028111440">Login untuk mendapatkan bookmark, sandi, informasi Isi Otomatis, dan lainnya di semua perangkat Anda.</translation>
 <translation id="8880275451109933094">Tampilan dua halaman</translation>
 <translation id="8892234476517513962">Anda sudah login</translation>
 <translation id="1984646864943401749">Kirim URL beberapa halaman yang Anda kunjungi, informasi sistem terbatas, dan beberapa konten halaman ke Brave untuk membantu menemukan ancaman baru dan melindungi semua orang di web.</translation>
@@ -2057,6 +2076,7 @@ Untuk mengubah setelan ini, <ph name="BEGIN_LINK"/>hapus data Brave di akun Anda
 <translation id="9106148373857059373">Alur penyimpanan bookmark ditutup</translation>
 <translation id="9108808586816295166">DNS aman mungkin tidak tersedia sepanjang waktu</translation>
 <translation id="9112483451228487295">Hapus cepat data penjelajahan</translation>
+<translation id="9114157328827328761">Tema, halaman beranda, pintasan toolbar</translation>
 <translation id="9124978074365039456">Belanja, terjemahkan, dan identifikasi hal yang Anda lihat menggunakan kamera dan galeri foto</translation>
 <translation id="9130135798965366513">Untuk melanjutkan, <ph name="IDENTITY_PROVIDER_ETLD_PLUS_ONE"/> akan membagikan <ph name="FIELDS_STRING"/> Anda ke situs ini. Lihat <ph name="BEGIN_LINK1"/>kebijakan privasi<ph name="END_LINK1"/> dan <ph name="BEGIN_LINK2"/>persyaratan layanan<ph name="END_LINK2"/> situs ini.</translation>
 <translation id="9133397713400217035">Jelajahi Offline</translation>
@@ -2066,7 +2086,6 @@ Untuk mengubah setelan ini, <ph name="BEGIN_LINK"/>hapus data Brave di akun Anda
 <translation id="9153056436992761257">Pilih posisi yang Anda inginkan</translation>
 <translation id="9157212632995922070">Pilih akun untuk melanjutkan di <ph name="SITE_ETLD_PLUS_ONE"/></translation>
 <translation id="9158770349521403363">Hanya bagikan konten</translation>
-<translation id="9161172953291434881">Apakah Anda memercayai situs ini untuk menggunakan data Anda?</translation>
 <translation id="916607977885256133">Picture-in-Picture</translation>
 <translation id="9168847423516963845">Pindahkan kolom URL ke bawah</translation>
 <translation id="9169507124922466868">Histori navigasi terbuka setengah</translation>

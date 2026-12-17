@@ -50,7 +50,8 @@
 <translation id="4931114810905682683"><ph name="LEARN_MORE_ABOUT_WIDEVINE"/>.
 Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6229752134959014186">Learn more about Widevine</translation>
-<translation id="3318169548229684688">Download a speech recognition model (<ph name="DOWNLOAD_SIZE"/>) to process speech on this device</translation>
+<translation id="1492721339708236137">Download a speech recognition model (about 700 MB) to process speech on this device</translation>
+<translation id="3438207944895781728">Replace the English speech recognition model with a model for English and other languages (about 700 MB) to process speech on this device</translation>
 <translation id="6061083111980694767"><ph name="SITE_NAME"/> is asking you to</translation>
 <translation id="3218385319396786393">Autoplay was blocked on this page</translation>
 <translation id="4988333904713528597">Always allow autoplay on <ph name="HOST"/></translation>
@@ -163,11 +164,12 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="7404610376221341525">Brave Search</translation>
 <translation id="8184318863960255706">More info</translation>
 <translation id="780301667611848630">No, thanks</translation>
-<translation id="1162706247109707219">By clicking "OK", you acknowledge that your installation of Brave will NOT receive critical security fixes until you update to Windows 10 or later. This warning will NOT show again.</translation>
+<translation id="8676825130735205504">By clicking "OK", you acknowledge that your installation of Brave will NOT receive critical security fixes until you update to Windows 10 version 1809 or later. This warning will NOT show again.</translation>
 <translation id="2971591422768125177">By clicking "OK", you acknowledge that your installation of Brave will NOT receive critical security fixes until you update to macOS 13 or later. This warning will NOT show again.</translation>
 <translation id="6020553119523541665">This tab is active in another window</translation>
 <translation id="4987392683074136770">Clicking this tab will bring its contents to this window</translation>
 <translation id="8355523213948477234">Split view menu button</translation>
+<translation id="5676222075684431564">Peek preview of a Link</translation>
 <translation id="6040143037577758943">Close</translation>
 <translation id="6665472986740899785">Brave notification ad</translation>
 <translation id="5253166205743627564">Thanks for supporting Brave Search by clicking a private ad. Unlike Big Tech, we measure ad performance anonymously to preserve your privacy.</translation>
@@ -179,9 +181,17 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="4375473250631001683">Hide sidebar icon</translation>
 <translation id="2613033293035359003">Hide sidebar</translation>
 <translation id="4233010476457917696">Show sidebar</translation>
+<translation id="2366861772984716643">Show mobile version</translation>
+<translation id="2605900499867742421">Show desktop version</translation>
+<translation id="5096629228858841636">Open in panel</translation>
+<translation id="6323406350879995440">Open in tab</translation>
 <translation id="7829322605042304637">Hide sidebar icon</translation>
 <translation id="7349915168363514678">Hide sidebar</translation>
 <translation id="5404213409401164238">Show Sidebar</translation>
+<translation id="6132192266829502401">Show Mobile Version</translation>
+<translation id="5216791116109025054">Show Desktop Version</translation>
+<translation id="7795485631246221742">Open in Panel</translation>
+<translation id="7431031462514584914">Open in Tab</translation>
 <translation id="9149866541089851383">Edit...</translation>
 <translation id="1181037720776840403">Remove</translation>
 <translation id="7513769021866698486">Edit item</translation>
@@ -224,8 +234,14 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="208311458690012764">No archived version is available</translation>
 <translation id="4515057635283480525">The Internet Archive saves past versions of many web pages. Do you want to look for this page in the Archive?</translation>
 <translation id="8252977752585110703">Sorry, we checked the Internet Archive and it doesn't have an archived version of this page.</translation>
+<translation id="8760033542299950706">The Internet Archive has an archived version of this page.</translation>
+<translation id="9058191570984399120">Go to archived version</translation>
 <translation id="8748778103033196270">Look in the Archive</translation>
 <translation id="7369915833843501413">Looking in the Archive</translation>
+<translation id="7624590129416334752">This page is missing, but an archived version is available</translation>
+<translation id="8866449065844831005">Taking you to the archived version from <ph name="DATE"/> (<ph name="TIME_AGO"/>).</translation>
+<translation id="5752586510244325098">Taking you to the archived version.</translation>
+<translation id="5705005007579711853">Redirecting in <ph name="SECONDS"/>…</translation>
 <translation id="191143826155037518">Brave is made available to you under the <ph name="BEGIN_LINK_MPL"/>Mozilla Public License 2.0<ph name="END_LINK_MPL"/> (MPL) and includes <ph name="BEGIN_LINK_OSS"/>open source software<ph name="END_LINK_OSS"/> under a variety of other licenses.
         You can read <ph name="BEGIN_LINK_BUILD_INSTRUCTIONS"/>instructions on how to download and build for yourself<ph name="END_LINK_BUILD_INSTRUCTIONS"/> the specific <ph name="BEGIN_LINK_SOURCE_CODE"/>source code used to create this copy<ph name="END_LINK_SOURCE_CODE"/>.</translation>
 <translation id="4474155171896946103">Bookmark all tabs...</translation>
@@ -300,6 +316,8 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="480565261566115689">Minimise tabs</translation>
 <translation id="7194343495483122559">Expand tabs</translation>
 <translation id="1199054713803577378">Minimise tabs</translation>
+<translation id="620063008506210600">Expand tab tree</translation>
+<translation id="4208654390747064450">Collapse tab tree</translation>
 <translation id="1337946268962884806">Custom order</translation>
 <translation id="8373664339577369248">custom order</translation>
 <translation id="8120600068258956006">Add to playlist</translation>
@@ -379,6 +397,7 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="7103144720752576727">When opened, this will automatically send the titles and origin of all non-private tabs to Leo to classify them. If you also turn on sending page content, short excerpts of the text of each tab are sent too.</translation>
 <translation id="3435896845095436175">Enable</translation>
 <translation id="9031526219709160683">Brave can help you optimise this site's privacy settings. Would you like to review Brave's suggestions?</translation>
+<translation id="8460673600067363558">Brave can auto-adjust privacy settings on compatible sites for maximum protection.</translation>
 <translation id="5739953050957336013">Review Suggestions</translation>
 <translation id="515462386448976244">Privacy Settings Suggestion Tool</translation>
 <translation id="6911328085206170823">Don't show for this site</translation>
@@ -388,6 +407,8 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="6501807887341963552">Theme and colours</translation>
 <translation id="6724227215236550330">Saved passwords will appear here. To import passwords to <ph name="BRAND"/> on this device, <ph name="BEGIN_LINK"/> select a CSV file<ph name="END_LINK"/></translation>
 <translation id="3575561030014162610">To import passwords to <ph name="BRAND"/> on this device, select a CSV file</translation>
+<translation id="6818157257618475668">Autofill passwords using Brave</translation>
+<translation id="7501197127389963009">Turn this off to stop Brave from filling and saving passwords (for example, when you use a third-party password manager).</translation>
 <translation id="8570228839666486945">On-Device AI</translation>
 <translation id="7447041379556102185">On-Device Speech Recognition</translation>
 <translation id="3456536577668402695">Your searches and page contents are processed on this device. Nothing is sent to Brave or seen by human reviewers.</translation>
@@ -397,6 +418,7 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="4250680216510889253">No</translation>
 <translation id="2356070529366658676">Ask</translation>
 <translation id="4472575034687746823">Get started</translation>
+<translation id="142389341645668510">Customise Brave</translation>
 <translation id="8081858229109418493">Profile name and icon</translation>
 <translation id="6786747875388722282">Extensions</translation>
 <translation id="984275831282074731">Payment methods</translation>
@@ -409,6 +431,8 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="1336940801687497203">Same as Windows</translation>
 <translation id="8721331068159819483">Same as macOS</translation>
 <translation id="4171684937791228083">Always show toolbar in full screen</translation>
+<translation id="3623948252408240879">Night Mode</translation>
+<translation id="391604213407228713">Force dark mode for web content when you're using dark mode in the browser</translation>
 <translation id="5840822070878669614">Open Brave Web Store</translation>
 <translation id="1692470335103807198">Get more themes</translation>
 <translation id="2906510232093002459">Brave default images</translation>
@@ -469,7 +493,8 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="4209092469652827314">Large</translation>
 <translation id="2658845370685508484">Full width</translation>
 <translation id="1215972473274650670">Use scrollable tab strip</translation>
-<translation id="5219886318310413094">Show pinned tabs in all windows</translation>
+<translation id="5405586650297060187">Shared pinned tabs</translation>
+<translation id="3728057095856923016">Pinned tabs will be shared across all windows in the same profile</translation>
 <translation id="2396127686705429331">Show bookmarks button</translation>
 <translation id="443318149139185498">Use outline logo on main menu button</translation>
 <translation id="2814998458708016836">Use wide address bar</translation>
@@ -605,7 +630,7 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="863171915776379000">Allow Facebook logins and embedded posts</translation>
 <translation id="7791141927430186653">Allow X (previously Twitter) embedded tweets</translation>
 <translation id="958971637207126733">Allow LinkedIn embedded posts</translation>
-<translation id="1244912498725894944">Some cookie settings are controlled by Brave Shields. You can see them &lt;a href="/content/braveShields"&gt;here&lt;/a&gt;.</translation>
+<translation id="4429850881451192838">Some cookie settings are controlled by Brave Shields. You can see them &lt;a href="chrome://settings/content/braveShields"&gt;here&lt;/a&gt;.</translation>
 <translation id="5352519841984162795">This setting is controlled by Brave Shields.</translation>
 <translation id="352287031024189516">This setting is controlled by Google Sign-in.</translation>
 <translation id="8792121506918889955">WebRTC IP handling policy</translation>
@@ -617,7 +642,9 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="2224032129673914306">Semantic history search</translation>
 <translation id="6045998903985162478">Index pages you visit so you can find them easily in history, open tabs and Leo.</translation>
 <translation id="3962946446120925966">On-device speech recognition</translation>
-<translation id="6408242130028978631">Download a speech recognition model (<ph name="DOWNLOAD_SIZE"/>) so sites can process speech on this device. Turn this off to remove the model.</translation>
+<translation id="1496673868427056940">Download a speech recognition model (about 700 MB) so sites can process speech on this device. Choose "Off" to remove the model.</translation>
+<translation id="8666678546361132282">English</translation>
+<translation id="8740605753151105820">English and other languages</translation>
 <translation id="5813105074916486721">Local history retention</translation>
 <translation id="5671611745062206644">How long Brave stores your browsing history locally</translation>
 <translation id="7184510058087008090">1 day</translation>
@@ -669,6 +696,7 @@ Or change later at <ph name="SETTINGS_EXTENIONS_LINK"/>.</translation>
 <translation id="814018970995616154">Checks URLs with a list of unsafe sites stored in Brave.</translation>
 <translation id="1144810021918451336">Does not protect you against dangerous websites, downloads and extensions.</translation>
 <translation id="4905744245455598930">Protects against sites, downloads, and extensions that are known to be dangerous.</translation>
+<translation id="2662389865993375281">Also blocks extensions flagged as malware by Socket.</translation>
 <translation id="5570470519803062774">Site and shields settings</translation>
 <translation id="410351446219883937">Autoplay</translation>
 <translation id="3512883292907992390">Allow sites to autoplay videos</translation>

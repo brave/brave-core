@@ -185,6 +185,11 @@
 <translation id="3559735673608367395">აპლიკაციიდან გასვლისას</translation>
 <translation id="9140049656798805345">წაიშალოს საიტის მონაცემები ახლავე</translation>
 <translation id="1680858055899097121">რომლებსზე შეცვლის რეზერვზე განაცხადების გარეშე</translation>
+<translation id="3640032588085310280">ბრაუზერის ჩაკეტვა</translation>
+<translation id="6801669043381499140">პირადი ტაბები ჩაკეტილია</translation>
+<translation id="3923670775625289769">პირადი ტაბების განბლოკვა</translation>
+<translation id="1898641817963032998">ჩვეულებრივი ტაბების გახსნა</translation>
+<translation id="7948624720465979899">ჩაკეტეთ პირადი ტაბები ან მთელი Brave აპი თქვენი მოწყობილობის ეკრანის დაბლოკვით</translation>
 <translation id="7142548388914389999">კონფიდენციალურობის შემანარჩუნებელი ანალიტიკის (P3A) დაშვება</translation>
 <translation id="5254037869598726291">ანონიმური P3A ინფორმაცია ეხმარება Brave-ს დაიწერს სრულად მომხმარებლების გამოყენების დონიდან.</translation>
 <translation id="4174337572777167894">Web Discovery Project</translation>
@@ -240,6 +245,13 @@
 <translation id="6277590914988156928">მოარგეთ ბრაუზერი თქვენს გემოვნებას: თემა, მისამართების ზოლის მდებარეობა, მალსახმობები და სხვა.</translation>
 <translation id="7180865173735832675">დარეგულირება</translation>
 <translation id="4485415417734000333">ნაგულისხმევის გამოყენება</translation>
+<translation id="142389341645668510">Brave-ის მორგება</translation>
+<translation id="157768355422369573">შემდეგი: პანელის მალსახმობი</translation>
+<translation id="3267408532523306551">შემდეგი: მენიუს მორგება</translation>
+<translation id="7192842096576108479">შემდეგი: თემა</translation>
+<translation id="2453860139492968684">დასრულება</translation>
+<translation id="4869146460927742717">მისამართის ზოლის პოზიცია</translation>
+<translation id="8595331512840078460">ქვედა პანელის ჩვენება</translation>
 <translation id="7818938154803162778">რა თქმა უნდა</translation>
 <translation id="5298784657468199167">დიაგნოსტიკური რეპორტების გაგზავნა</translation>
 <translation id="6188781052835527980">დიაგნოსტიკური რეპორტების გაგზავნა რაიმე ხარვეზის წარმოშობის დროს.</translation>
@@ -396,8 +408,8 @@
 <translation id="3974348661685061050">სცადეთ უფასოდ 7 დღის განმავლობაში</translation>
 <translation id="5789441016350810005">Brave რეკლამები გეოგრაფილ სარქვლებში</translation>
 <translation id="7781069478569868053">ახალი ტაბის გვერდი</translation>
-<translation id="5927196110206824867">დაფინანსებული ფონური სურათები ეხმარება Brave-ს მისიის განხორციელებაში — მომხმარებელზე ორიენტირებული, უსაფრთხო ვების შექმნაში. ჩვენი რეკლამების შედეგებს ვზომავთ ანონიმურად, თქვენი კონფიდენციალობის სრული დაცვით, Big Tech-ისგან განსხვავებით.</translation>
-<translation id="6165508094623778733">გაიგეთ მეტი</translation>
+<translation id="1368293912421988271">სპონსორირებული</translation>
+<translation id="4087245663782762873">დაეხმარეთ Brave-ს დამოუკიდებელი, მომხმარებელზე ორიენტირებული ვების შექმნის მისიაში სპონსორული რეკლამებით. რეკლამის ეფექტურობას კონფიდენციალურად ვზომავთ, თქვენი იდენტიფიცირების გარეშე. <ph name="BEGIN_LINK"/>გაიგეთ მეტი/გამორთვის არჩევანი<ph name="END_LINK"/>.</translation>
 <translation id="3171669670217312786">ფონური სურათები</translation>
 <translation id="8522669544471808198">ფონური გამოსახულების ჩვენება</translation>
 <translation id="6258554626602400736">ახალი ტაბების გვერდის რეკლამების ჩვენება</translation>
@@ -492,7 +504,6 @@
 <translation id="8903462729414407077">მიიღეთ ყოველკვირეული განახლებები</translation>
 <translation id="7450323860390658083">გაიგეთ, რომელი საიტები შეიძლება არღვევდეს თქვენს კონფიდენციალურობას.\n\n ეს სტატისტიკა მხოლოდ თქვენთვის არის ხელმისაწვდომი. ყველა პერსონალური მონაცემი და დათვალიერების ისტორია ინახება მხოლოდ Brave-ში, თქვენს მოწყობილობაზე და არსად სხვაგან.</translation>
 <translation id="6170159749517116894">კონფიდენციალურობის გააქტიურება</translation>
-<translation id="1669047024429367828">ხილვადობა</translation>
 <translation id="5966707198760109579">კვირა</translation>
 <translation id="8987927404178983737">თვე</translation>
 <translation id="4302754476737420523">3 თვე</translation>
@@ -529,9 +540,16 @@
 <translation id="8710601165725654801">დინამიკური ფერები</translation>
 <translation id="7865194971711852999">აპლიკაციის თემა ემთხვევა ფონის ფერებს</translation>
 <translation id="1383876407941801731">ძიება</translation>
+<translation id="6165508094623778733">გაიგეთ მეტი</translation>
 <translation id="13296465911709339">თქვენი ტექსტი კლიპბორდზე დაკოპირებულია.</translation>
 <translation id="2735834606413553397">საჯარო მისამართი კლიპბორდზე დაკოპირებულია.</translation>
 <translation id="2977461003134694205">კონფიდენციალურობის სტატისტიკა</translation>
+<translation id="5596627076506792578">მეტი პარამეტრი</translation>
+<translation id="3679710115586761518">კონფიდენციალურობის რეპორტი</translation>
+<translation id="1339885674700561397">Brave-ის რეკაპის გახსნა</translation>
+<translation id="8967142489858814610">კონფიდენციალურობის სტატისტიკის დამალვა</translation>
+<translation id="2600529277811550000">თქვენი Shields-ის რეკაპი მზადაა</translation>
+<translation id="8429031532928230614">Brave თქვენთვის ცუდ კონტენტს ბლოკავდა! <ph name="BEGIN_LINK"/>იხილეთ თქვენი რეკაპი<ph name="END_LINK"/></translation>
 <translation id="8804164990146287819">კონფიდენციალურობის პოლიტიკა</translation>
 <translation id="5705882733397021510">დაბრუნება</translation>
 <translation id="8450375131309292971">განახლებისთვის ჩამოწიეთ</translation>
@@ -812,9 +830,6 @@
 <translation id="4945690646623486292">ქსელის შერჩევა</translation>
 <translation id="8006088103295786154">Brave საფულეს წვდომა</translation>
 <translation id="5308380583665731573">დაკავშირება</translation>
-<translation id="8030169304546394654">გათიშული</translation>
-<translation id="3423275441470187644">ნდობა</translation>
-<translation id="2391762656119864333">გაუქმება</translation>
 <translation id="3432029672560911238">მომხმარებლის ანგარიში</translation>
 <translation id="5753378322046059140">ანგარიშის გადართვა</translation>
 <translation id="3897092660631435901">მენიუ</translation>
@@ -941,6 +956,7 @@
 <translation id="616021855350068202">მინტის ინიცირება</translation>
 <translation id="4377316227435786423">ანგარიშის ინიცირება</translation>
 <translation id="7474306790151660826">მულტისიგის ინიცირება</translation>
+<translation id="2391762656119864333">გაუქმება</translation>
 <translation id="363258595406850968">უფლებამოსილების დაყენება</translation>
 <translation id="2091563464450586155">მინთისთვის</translation>
 <translation id="1252941298291625577">დაწვა</translation>
@@ -973,7 +989,7 @@
 <translation id="7751715172931488388">ვიჯეტის დამატება</translation>
 <translation id="7285167584112910782">Brave სწრაფი ქმედების ძიება</translation>
 <translation id="2326703104633309781">გამოიყენეთ Brave თარგმნა</translation>
-<translation id="5802752138057422257">НЕ-ASCII სიმბოლოები აღმოჩენილია!</translation>
+<translation id="6980520267116175375">აღმოჩენილია მოულოდნელი სიმბოლოები</translation>
 <translation id="442709594176931966">ორიგინალური გზავნილის ნახვა</translation>
 <translation id="2239252396088484499">დააკვირდით გზავნილს ASCII კოდირებით</translation>
 <translation id="4530494379350999373">წარმომავლობა</translation>
@@ -1142,11 +1158,18 @@
 <translation id="1336494649091412226">დარწმუნებული ხართ, რომ გსურთ Brave-ის დახურვა?</translation>
 <translation id="6061635824229591714">წაიშალოს საიტის მონაცემები?</translation>
 <translation id="1265051174491933207">გასუფთავება წაშლის საიტის მონაცემებს და დახურავს ყველა '<ph name="SITE_NAME"/>' ჩანართს. ეს დაუბრუნებელი ქმედებაა.</translation>
+<translation id="6723018374385654082">გაფართოებები შიდა გვერდებზე მიუწვდომელია</translation>
+<translation id="7139930474949607640">დაყენებული გაფართოებები</translation>
+<translation id="5734827796031203983">გაფართოებების პარამეტრები</translation>
+<translation id="4477067049793511066">გაფართოების პარამეტრები</translation>
+<translation id="1960449984448718843"><ph name="EXTENSION_NAME"/> ვერ მუშაობს ამ გვერდზე</translation>
+<translation id="2695943520968279338">გაფართოებების აღმოჩენა</translation>
+<translation id="5600670687554041027">გაფართოებების მხარდაჭერა ჯერ კიდევ ექსპერიმენტულია. ზოგი გაფართოება მობილურისთვის არ არის შექმნილი, ამიტომ შესაძლოა ისე არ იმუშაოს, როგორც მოსალოდნელია.</translation>
+<translation id="8429928917752180743">მეტი პარამეტრი: <ph name="EXTENSION_NAME"/></translation>
+<translation id="4350065043422286972">ჩამაგრებულია</translation>
 <translation id="4426990318287827331">მონაცემების გასუფთავება</translation>
 <translation id="7942415993090181327">ჩატის ისტორია</translation>
 <translation id="6859935199732075666">უსაფრთხო ბროუზინგის შეცდომების ჩვენება</translation>
-<translation id="2735247450315842119">სკრინშოტების დაშვება პირად ტაბებში</translation>
-<translation id="8420414929552321089">დაშვების შემთხვევაში, პირად ტაბები ჩანს, როდესაც რამდენიმე აპლიკაცია გახსნილია.</translation>
 <translation id="7956713633345437162">მობილური სანიშნები</translation>
 <translation id="7984508421152399880">ახლავე ყიდვა</translation>
 <translation id="6261139507111008244">მხარი დაუჭირეთ ჩვენს მისია და ღია კოდის მქონე მუშაობას</translation>
