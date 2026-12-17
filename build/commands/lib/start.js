@@ -5,7 +5,7 @@
 
 import assert from 'node:assert'
 import path from 'node:path'
-import fs from 'fs-extra'
+import fs from 'node:fs'
 import config from './config.ts'
 import util from './util.ts'
 

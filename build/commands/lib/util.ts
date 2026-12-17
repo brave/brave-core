@@ -14,8 +14,8 @@ import {
 import readline from 'node:readline'
 import os from 'node:os'
 import config from './config.ts'
-import fs from 'fs-extra'
-import { glob, writeFile } from 'node:fs/promises'
+import fs from 'node:fs'
+import fsAsync from 'node:fs/promises'
 import crypto from 'node:crypto'
 import * as Log from './log.ts'
 import * as GitPatcherLog from './gitPatcherLog.ts'
@@ -70,11 +70,13 @@ interface GitExclusions {
 process.setMaxListeners(0)
 
 async function generateInstrumentationFile(instrumentationFile: string) {
-  const files = await Array.fromAsync(glob(`**/*.{cc,c,h,cpp,hpp,m,mm}`))
+  const files = await Array.fromAsync(
+    fsAsync.glob(`**/*.{cc,c,h,cpp,hpp,m,mm}`),
+  )
 
   const paths = files.map((x) => `../../brave/${x}`)
-  await fs.mkdirp(path.dirname(instrumentationFile))
-  await writeFile(instrumentationFile, paths.join('\n'), 'utf-8')
+  await fsAsync.mkdir(path.dirname(instrumentationFile), { recursive: true })
+  await fsAsync.writeFile(instrumentationFile, paths.join('\n'), 'utf-8')
 }
 
 /**
@@ -578,10 +580,11 @@ const util = {
     // args.gn, even if the user has made modifications. This import statement
     // can also be commented out, allowing the user to fully ignore generated
     // arguments.
-    fs.ensureFileSync(argsGnFilePath)
-    const isArgsGnValid = fs
-      .readFileSync(argsGnFilePath, { encoding: 'utf-8' })
-      .includes(generatedArgsImportLine)
+    const isArgsGnValid =
+      fs.existsSync(argsGnFilePath)
+      && fs
+        .readFileSync(argsGnFilePath, { encoding: 'utf-8' })
+        .includes(generatedArgsImportLine)
 
     if (!isArgsGnValid) {
       const argsGnContent = [
@@ -763,8 +766,8 @@ const util = {
           line.startsWith('FAILED:'),
         )
         const startIndex = failedIndex !== -1 ? failedIndex : 0
-        for (let i = startIndex; i < lines.length; i++) {
-          Log.error(lines[i])
+        for (const line of lines.slice(startIndex)) {
+          Log.error(line)
         }
       }
       console.error(e.message)
@@ -913,14 +916,14 @@ const util = {
       return defaultValue
     }
     try {
-      return fs.readJSONSync(file)
+      return JSON.parse(fs.readFileSync(file, 'utf8'))
     } catch {
       return defaultValue
     }
   },
 
   writeJSON: (file: string, value: unknown) => {
-    return fs.writeJSONSync(file, value, { spaces: 2 })
+    fs.writeFileSync(file, JSON.stringify(value, null, 2) + '\n')
   },
 
   getGitDir: (repoDir: string) => {

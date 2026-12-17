@@ -9,7 +9,7 @@ import '../lib/checkEnvironment.js'
 import { Option } from 'commander'
 import { program } from '../lib/program.ts'
 import path from 'node:path'
-import fs from 'fs-extra'
+import fs from 'node:fs'
 import config from '../lib/config.ts'
 import util from '../lib/util.ts'
 import { buildFuzzer, runFuzzer } from '../lib/fuzzer.js'
@@ -119,7 +119,7 @@ program
       process.exit(1)
     }
 
-    fs.removeSync(currentLink)
+    fs.rmSync(currentLink, { recursive: true, force: true })
     fs.symlinkSync(config.outputDir, currentLink, 'junction')
     await util.generateNinjaFiles()
   })
