@@ -320,7 +320,8 @@ void AIChatUIPageHandler::ProcessTextFile(const std::vector<uint8_t>& file_data,
                                           const std::string& filename,
                                           ProcessTextFileCallback callback) {
   // Decide whether the file is text by its content, not its extension.
-  if (LooksLikeBinaryFile(file_data)) {
+  if (file_data.size() > mojom::MAX_TEXT_FILE_SIZE_BYTES ||
+      LooksLikeBinaryFile(file_data)) {
     std::move(callback).Run(nullptr);
     return;
   }

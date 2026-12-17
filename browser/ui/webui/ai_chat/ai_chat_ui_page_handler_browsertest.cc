@@ -397,6 +397,19 @@ IN_PROC_BROWSER_TEST_F(AIChatUIPageHandlerBrowserTest,
   }
 }
 
+// Text files over the size limit should be rejected.
+IN_PROC_BROWSER_TEST_F(AIChatUIPageHandlerBrowserTest,
+                       ProcessTextFileRejectsOversizedFile) {
+  auto* page_handler = GetPageHandler(web_contents());
+  ASSERT_TRUE(page_handler);
+
+  const std::vector<uint8_t> text_bytes(
+      ai_chat::mojom::MAX_TEXT_FILE_SIZE_BYTES + 1, 'a');
+  base::test::TestFuture<ai_chat::mojom::UploadedFilePtr> future;
+  page_handler->ProcessTextFile(text_bytes, "big.txt", future.GetCallback());
+  EXPECT_FALSE(future.Take());
+}
+
 #if !BUILDFLAG(IS_ANDROID)
 IN_PROC_BROWSER_TEST_F(AIChatUIPageHandlerBrowserTest,
                        DoesNotShareProcessWithTopChromeWebUI) {

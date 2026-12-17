@@ -540,6 +540,15 @@ export function useProvideConversationContext(props: ConversationContextProps) {
       try {
         const type = fileTypeToUploadedFileType(file)
 
+        // Any file can be picked, and unknown types are treated as text, so
+        // check the size before reading large files (e.g. videos) into memory.
+        if (
+          type === Mojom.UploadedFileType.kText
+          && file.size > Mojom.MAX_TEXT_FILE_SIZE_BYTES
+        ) {
+          return null
+        }
+
         const data = Array.from(new Uint8Array(await file.arrayBuffer()))
         let promise: Promise<Mojom.UploadedFile | null>
 

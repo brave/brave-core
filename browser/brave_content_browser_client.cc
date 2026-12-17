@@ -2039,7 +2039,7 @@ bool BraveContentBrowserClient::IsFileAccessAllowed(
   if (ai_chat::FileTextExtractorBase::IsInTempFileDir(path)) {
     return true;
   }
-#endif
+#endif  // BUILDFLAG(ENABLE_AI_CHAT)
   return ChromeContentBrowserClient::IsFileAccessAllowed(path, absolute_path,
                                                          profile_path);
 }
