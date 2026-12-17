@@ -107,12 +107,12 @@ public class BraveChildProcessConnectionTest {
                         /* context= */ null,
                         new ComponentName("org.chromium.test", "TestService"),
                         /* fallbackServiceName= */ null,
-                        /* bindToCaller= */ false,
                         /* bindAsExternalService= */ false,
                         /* serviceBundle= */ null,
                         mServiceConnectionFactory,
                         /* instanceName= */ null,
                         /* independentFallback= */ false,
+                        /* allowBindFailure= */ false,
                         /* isSandboxedForHistograms= */ false);
         connection.start(ChildBindingState.VISIBLE, mServiceCallback);
         ShadowLooper.idleMainLooper();
