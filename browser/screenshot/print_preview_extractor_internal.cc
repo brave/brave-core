@@ -48,9 +48,7 @@
 #include "ui/gfx/codec/png_codec.h"
 
 #if BUILDFLAG(ENABLE_PDF)
-#include "base/feature_list.h"
 #include "components/pdf/browser/pdf_frame_util.h"
-#include "pdf/pdf_features.h"
 #endif  // BUILDFLAG(ENABLE_PDF)
 
 static_assert(BUILDFLAG(ENABLE_PRINT_PREVIEW));
@@ -65,17 +63,13 @@ namespace {
 content::RenderFrameHost* GetRenderFrameHostToUse(
     content::WebContents* contents) {
 #if BUILDFLAG(ENABLE_PDF)
-  // Pick the plugin frame host if `contents` is a PDF viewer guest. If using
-  // OOPIF PDF viewer, pick the PDF extension frame host.
-  content::RenderFrameHost* full_page_pdf_embedder_host =
-      base::FeatureList::IsEnabled(chrome_pdf::features::kPdfOopif)
-          ? pdf_frame_util::FindFullPagePdfExtensionHost(contents)
-          : printing::GetFullPagePlugin(contents);
-  content::RenderFrameHost* pdf_rfh = pdf_frame_util::FindPdfChildFrame(
-      full_page_pdf_embedder_host ? full_page_pdf_embedder_host
-                                  : contents->GetPrimaryMainFrame());
-  if (pdf_rfh) {
-    return pdf_rfh;
+  // Pick the PDF plugin frame host if `contents` is a full-page PDF viewer.
+  if (content::RenderFrameHost* pdf_extension_host =
+          pdf_frame_util::FindFullPagePdfExtensionHost(contents)) {
+    if (content::RenderFrameHost* pdf_rfh =
+            pdf_frame_util::FindPdfChildFrame(pdf_extension_host)) {
+      return pdf_rfh;
+    }
   }
 #endif  // BUILDFLAG(ENABLE_PDF)
   return printing::GetFrameToPrint(contents);
