@@ -13,6 +13,7 @@
 #include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/public/web_panel_marker.h"
 #include "brave/browser/ui/tabs/shared_pinned_tab_service.h"
+#include "brave/browser/ui/tabs/shared_pinned_tab_service_factory.h"
 #include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_commands.h"
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
@@ -36,6 +37,11 @@ bool AreAllTabsSharedPinnedTabs(BrowserWindowInterface* browser) {
   }
 
   if (!browser->GetProfile()->GetPrefs()->GetBoolean(kSharedPinnedTab)) {
+    return false;
+  }
+
+  // Without the service, e.g. in unit tests, pinned tabs aren't shared.
+  if (!SharedPinnedTabServiceFactory::GetForProfile(browser->GetProfile())) {
     return false;
   }
 

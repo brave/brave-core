@@ -241,8 +241,8 @@ void BraveTabStrip::MaybeStartDrag(TabSlotView* source,
 
       auto* shared_pinned_tab_service =
           SharedPinnedTabServiceFactory::GetForProfile(browser->GetProfile());
-      DCHECK(shared_pinned_tab_service);
-      if (shared_pinned_tab_service->IsDummyContents(
+      if (shared_pinned_tab_service &&
+          shared_pinned_tab_service->IsDummyContents(
               browser->GetTabStripModel()->GetWebContentsAt(index))) {
         return;
       }
