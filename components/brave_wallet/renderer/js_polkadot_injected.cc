@@ -327,8 +327,7 @@ v8::Local<v8::Promise> JSPolkadotInjected::SignPayload(
   }
 
   v8::Local<v8::Promise::Resolver> resolver_local;
-  // If we can't create a resolver on our end, silently resolve the awaiting
-  // promise.
+  // Return undefined on Promise creation failure.
   if (!v8::Promise::Resolver::New(context).ToLocal(&resolver_local)) {
     return v8::Local<v8::Promise>();
   }
