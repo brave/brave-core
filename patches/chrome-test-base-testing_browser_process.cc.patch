@@ -1,8 +1,8 @@
 diff --git a/chrome/test/base/testing_browser_process.cc b/chrome/test/base/testing_browser_process.cc
-index b4e4fb5c8563ef02effc0bf6e7f306c3661e2c7c..e89db4c8c68a96c67026ff38f376074e47d1e025 100644
+index 860bf900004fa2f767f07e76e17d674f51ad04f5..c711c880bc596484b6fbf57e515a299ac6d316dd 100644
 --- a/chrome/test/base/testing_browser_process.cc
 +++ b/chrome/test/base/testing_browser_process.cc
-@@ -163,15 +163,18 @@ void TestingBrowserProcess::CreateInstance() {
+@@ -166,15 +166,18 @@ void TestingBrowserProcess::CreateInstance() {
          std::move(fake_geolocation_system_permission_manager));
    }
  #endif  // BUILDFLAG(OS_LEVEL_GEOLOCATION_PERMISSION_SUPPORTED)

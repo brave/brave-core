@@ -1,8 +1,8 @@
 diff --git a/chrome/android/java/src/org/chromium/chrome/browser/appearance/settings/AppearanceSettingsFragment.java b/chrome/android/java/src/org/chromium/chrome/browser/appearance/settings/AppearanceSettingsFragment.java
-index 32d47b979afa323b1e109a39c6b358c5049be9c9..4ac1aa15c63a42a770dc705ae7f8ffbf5a648ff2 100644
+index f4d927c98d4e303041b19f3c1d386fef8eca1939..efedc6fd566232e865245cec30d22711ddc27da5 100644
 --- a/chrome/android/java/src/org/chromium/chrome/browser/appearance/settings/AppearanceSettingsFragment.java
 +++ b/chrome/android/java/src/org/chromium/chrome/browser/appearance/settings/AppearanceSettingsFragment.java
-@@ -527,7 +527,7 @@ public class AppearanceSettingsFragment extends ChromeBaseSettingsFragment
+@@ -465,7 +465,7 @@ public class AppearanceSettingsFragment extends ChromeBaseSettingsFragment
          return mPrefObserver;
      }
  

@@ -1,5 +1,5 @@
 diff --git a/scripts/build/typescript/typescript.gni b/scripts/build/typescript/typescript.gni
-index 94bfbeeb14199e08dc86709201e499a46195f2e2..c2314db60b49b7148bc84378f2537d876e371343 100644
+index 74eab0a849312f359b16390da9cd54894f4b0eb2..f2be92329f95ad854bfc2859669dc3864862da81 100644
 --- a/scripts/build/typescript/typescript.gni
 +++ b/scripts/build/typescript/typescript.gni
 @@ -135,6 +135,26 @@ template("ts_library") {

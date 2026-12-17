@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/extensions/extensions_menu_view.cc b/chrome/browser/ui/views/extensions/extensions_menu_view.cc
-index 6dac2292ac8014b66fe00c1e0a15932484199ea1..45f674af8f68338d33e70cbfb1aebff301b81ceb 100644
+index 69921b3f1451d153f6a0c34752dba50208dde6e7..a612f2d9096720c02013947568779fbf981f3a81 100644
 --- a/chrome/browser/ui/views/extensions/extensions_menu_view.cc
 +++ b/chrome/browser/ui/views/extensions/extensions_menu_view.cc
-@@ -339,7 +339,7 @@ void ExtensionsMenuView::CreateAndInsertNewItem(
+@@ -394,7 +394,7 @@ void ExtensionsMenuView::CreateAndInsertNewItem(
  
    // The bare `new` is safe here, because InsertMenuItem is guaranteed to
    // be added to the view hierarchy, which takes ownership.

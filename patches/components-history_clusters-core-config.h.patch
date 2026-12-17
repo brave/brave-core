@@ -1,8 +1,8 @@
 diff --git a/components/history_clusters/core/config.h b/components/history_clusters/core/config.h
-index ea154a1545f5f6d49385b0d5e13c786e64eba941..84e92ccc8a29206ef8fffe4b82c31798b415f994 100644
+index 7bb31a32b334fdcae4ce96fadb85f51b3f800bc2..60e73eb84f05a8d25c89074bc36f40f278b47c3d 100644
 --- a/components/history_clusters/core/config.h
 +++ b/components/history_clusters/core/config.h
-@@ -28,7 +28,7 @@ struct Config {
+@@ -27,7 +27,7 @@ struct Config {
  
    // True if Journeys is enabled. Journeys is only enabled on desktop platforms.
    bool is_journeys_enabled_no_locale_check =

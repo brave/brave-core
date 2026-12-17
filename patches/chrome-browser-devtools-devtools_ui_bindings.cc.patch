@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/devtools/devtools_ui_bindings.cc b/chrome/browser/devtools/devtools_ui_bindings.cc
-index b4faa06d6b9667cbc3628d1e494592b8e87d9506..068ef29764656be714e4d3643b39e25e97d1d9e4 100644
+index f964eb5f24a7552115dac9df6b586dcdc8fd6042..f2bd58cb597b0d1534b5142024b56a2f65a4147b 100644
 --- a/chrome/browser/devtools/devtools_ui_bindings.cc
 +++ b/chrome/browser/devtools/devtools_ui_bindings.cc
 @@ -2438,6 +2438,12 @@ base::DictValue DevToolsUIBindings::GetHostConfigDictionary(Profile* profile) {

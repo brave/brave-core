@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/renderer/modules/BUILD.gn b/third_party/blink/renderer/modules/BUILD.gn
-index bb5cb0ab39a10211e4d05156ecfe555794cee507..c49957b23136b99fb8603890eb40c7bda2fc2bca 100644
+index ba0ee99f3b35f72b8a4b0294cd46485e2f6da528..fa95d5ba6b5da754a9bbc2da4558bc8590512a90 100644
 --- a/third_party/blink/renderer/modules/BUILD.gn
 +++ b/third_party/blink/renderer/modules/BUILD.gn
 @@ -21,6 +21,7 @@ if (is_ios) {

@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
-index b59c97547753d133e0392b613034b009ebadcab1..2ec7731ceb23d865cc5cb9d5a8ae8ff4ae08f520 100644
+index bf24064bafd43803f766ca85d109b8c39e07a4eb..0f59295d9752b9c8e8fa866094a996e90af80ffd 100644
 --- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
 +++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.h
 @@ -52,26 +52,26 @@ class View;

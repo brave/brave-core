@@ -1,8 +1,8 @@
 diff --git a/extensions/common/features/feature.cc b/extensions/common/features/feature.cc
-index d506fb6d19cfd541098a6e3f5172fd6eaf1fcf91..ea743359d483e15a1a8464a3da33b59ffba9189b 100644
+index 1689a7b1701eb7369e2ab252396923c4060b80d4..77f9f1e4af98bd7194753ad16ea166079719099d 100644
 --- a/extensions/common/features/feature.cc
 +++ b/extensions/common/features/feature.cc
-@@ -27,7 +27,7 @@ Feature::Platform Feature::GetCurrentPlatform() {
+@@ -26,7 +26,7 @@ Feature::Platform Feature::GetCurrentPlatform() {
    return MACOSX_PLATFORM;
  #elif BUILDFLAG(IS_WIN)
    return WIN_PLATFORM;

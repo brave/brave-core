@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/translate/translate_bubble_view.cc b/chrome/browser/ui/views/translate/translate_bubble_view.cc
-index f0ca2c210e67364d5d4469fa530fbbc8169c229e..b7894087f74a3c5e46181f946cce4f8dcf36ad81 100644
+index 32ed88865577555e53abe1d10d913f6a78c61677..872de14159b8a07be9a8a491ab87a614dbb4a32d 100644
 --- a/chrome/browser/ui/views/translate/translate_bubble_view.cc
 +++ b/chrome/browser/ui/views/translate/translate_bubble_view.cc
 @@ -155,7 +155,7 @@ void OpenLanguageSettings(TranslateBubbleModel* model_,

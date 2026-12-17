@@ -1,5 +1,5 @@
 diff --git a/ui/webui/resources/cr_components/managed_footnote/BUILD.gn b/ui/webui/resources/cr_components/managed_footnote/BUILD.gn
-index bbada5ab140c659659b0592ee2ce81093ed9b2ea..df91c0c8817c09f76db1c11c1f1be8e3470e0616 100644
+index e1ecf012afc5d6a7c768dc1ab1eef64bd9d708c8..34ec85446ada4c3fe4b8d3db00523e758fdd6490 100644
 --- a/ui/webui/resources/cr_components/managed_footnote/BUILD.gn
 +++ b/ui/webui/resources/cr_components/managed_footnote/BUILD.gn
 @@ -2,10 +2,11 @@

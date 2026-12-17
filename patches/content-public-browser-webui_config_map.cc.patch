@@ -1,8 +1,8 @@
 diff --git a/content/public/browser/webui_config_map.cc b/content/public/browser/webui_config_map.cc
-index ac1fc639527c752ce67986836d89418d720a002e..84793e11a0b5394d6ace07ba0dfc2c194147fd19 100644
+index c130c382f4a0fe6b23ce71cb1e1c3099517b4352..7d044d0f3009aff4f891e50176db3cc3d981dfd5 100644
 --- a/content/public/browser/webui_config_map.cc
 +++ b/content/public/browser/webui_config_map.cc
-@@ -139,6 +139,9 @@ WebUIConfig* WebUIConfigMap::GetRegisteredConfig(const GURL& url) const {
+@@ -161,6 +161,9 @@ WebUIConfig* WebUIConfigMap::GetRegisteredConfig(const GURL& url) const {
    }
  
    auto origin_and_config = configs_map_.find(url::Origin::Create(url));

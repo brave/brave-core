@@ -1,5 +1,5 @@
 diff --git a/net/dns/BUILD.gn b/net/dns/BUILD.gn
-index 5f416202e142225d8a4361ac47cb2288ee4c537f..6711bd99a2c345bec72f4dd4dd26779329a7abb3 100644
+index 1180abdec7f4f2fa8a63bf328de7f37fb89b29c3..2457d920549ee5304823623768ec2acf0b78f47e 100644
 --- a/net/dns/BUILD.gn
 +++ b/net/dns/BUILD.gn
 @@ -124,6 +124,7 @@ source_set("dns") {
@@ -10,7 +10,7 @@ index 5f416202e142225d8a4361ac47cb2288ee4c537f..6711bd99a2c345bec72f4dd4dd267793
  
    if (is_win) {
      sources += [
-@@ -205,6 +206,7 @@ source_set("dns") {
+@@ -212,6 +213,7 @@ source_set("dns") {
    }
  
    deps = [ "//net:net_deps" ]
@@ -18,7 +18,7 @@ index 5f416202e142225d8a4361ac47cb2288ee4c537f..6711bd99a2c345bec72f4dd4dd267793
  
    public_deps = [
      ":dns_client",
-@@ -474,6 +476,7 @@ source_set("tests") {
+@@ -481,6 +483,7 @@ source_set("tests") {
      "stale_host_resolver_unittest.cc",
      "system_dns_config_change_notifier_unittest.cc",
    ]
@@ -26,7 +26,7 @@ index 5f416202e142225d8a4361ac47cb2288ee4c537f..6711bd99a2c345bec72f4dd4dd267793
  
    if (is_win) {
      sources += [ "dns_config_service_win_unittest.cc" ]
-@@ -519,6 +522,7 @@ source_set("tests") {
+@@ -529,6 +532,7 @@ source_set("tests") {
      "//testing/gtest",
      "//third_party/fuzztest",
    ]

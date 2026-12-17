@@ -1,5 +1,5 @@
 diff --git a/components/tabs/public/tab_collection.h b/components/tabs/public/tab_collection.h
-index 96e44ea060e4db4943d4e3a4a29ba34cef11c8c3..e45b8e9870ab4727597ac75c330d4705bdbb06f9 100644
+index adb8726245509cc3659c14049ca34e9d31a40314..d92b268f4ef9518a70ba203d649dd37e4605fdd5 100644
 --- a/components/tabs/public/tab_collection.h
 +++ b/components/tabs/public/tab_collection.h
 @@ -264,7 +264,7 @@ class TabCollection : public SupportsHandles<TabCollectionHandleFactory> {

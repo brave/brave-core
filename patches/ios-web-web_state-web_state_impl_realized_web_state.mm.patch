@@ -1,5 +1,5 @@
 diff --git a/ios/web/web_state/web_state_impl_realized_web_state.mm b/ios/web/web_state/web_state_impl_realized_web_state.mm
-index 64cef76a7d425de256073744bf1377fb19db6827..fc9d0de307558e123e8a86de0cad9f1ce82aa99e 100644
+index a691c51e76675a1da4f4575fd0ca1634f06f1a54..8c8fd10984cce72a2714e25ed21d8f6dcd4320e2 100644
 --- a/ios/web/web_state/web_state_impl_realized_web_state.mm
 +++ b/ios/web/web_state/web_state_impl_realized_web_state.mm
 @@ -82,15 +82,12 @@ class WebStateImpl::RealizedWebState::MainFrameMojoCapability {
@@ -28,7 +28,7 @@ index 64cef76a7d425de256073744bf1377fb19db6827..fc9d0de307558e123e8a86de0cad9f1c
    mojo_capability_.reset();
  }
  
-@@ -386,7 +383,7 @@ void WebStateImpl::RealizedWebState::OnNavigationFinished(
+@@ -390,7 +387,7 @@ void WebStateImpl::RealizedWebState::OnNavigationFinished(
  
    // Clear provisional WebUI if the navigation was cancelled/failed, or if it
    // committed to a non-WebUI page.
@@ -37,7 +37,7 @@ index 64cef76a7d425de256073744bf1377fb19db6827..fc9d0de307558e123e8a86de0cad9f1c
                    !web::GetWebClient()->IsAppSpecificURL(context->GetUrl()))) {
      ClearWebUI();
    }
-@@ -472,36 +469,31 @@ void WebStateImpl::RealizedWebState::OnFaviconUrlUpdated(
+@@ -476,36 +473,31 @@ void WebStateImpl::RealizedWebState::OnFaviconUrlUpdated(
  }
  
  void WebStateImpl::RealizedWebState::CreateWebUI(const GURL& url) {
@@ -88,7 +88,7 @@ index 64cef76a7d425de256073744bf1377fb19db6827..fc9d0de307558e123e8a86de0cad9f1c
  }
  
  void WebStateImpl::RealizedWebState::HandleWebUIMessage(
-@@ -511,7 +503,10 @@ void WebStateImpl::RealizedWebState::HandleWebUIMessage(
+@@ -515,7 +507,10 @@ void WebStateImpl::RealizedWebState::HandleWebUIMessage(
    if (!HasWebUI()) {
      return;
    }
@@ -100,7 +100,7 @@ index 64cef76a7d425de256073744bf1377fb19db6827..fc9d0de307558e123e8a86de0cad9f1c
  }
  
  void WebStateImpl::RealizedWebState::SetContentsMimeType(
-@@ -1203,7 +1198,7 @@ std::unique_ptr<WebUIIOS> WebStateImpl::RealizedWebState::CreateWebUIIOS(
+@@ -1207,7 +1202,7 @@ std::unique_ptr<WebUIIOS> WebStateImpl::RealizedWebState::CreateWebUIIOS(
    if (!factory) {
      return nullptr;
    }

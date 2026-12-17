@@ -1,5 +1,5 @@
 diff --git a/base/test/launcher/test_launcher.h b/base/test/launcher/test_launcher.h
-index a2a94933489608751c9cb1d942e2cbe256075911..fac678f2c78e2172c0741e0b48c17ce81c81d25e 100644
+index 9d344a1892955229cb068f02e6b3320c4cac107c..592aceef6deac3ed37a8d31338255acfb00744c0 100644
 --- a/base/test/launcher/test_launcher.h
 +++ b/base/test/launcher/test_launcher.h
 @@ -90,7 +90,7 @@ class TestLauncherDelegate {

@@ -1,5 +1,5 @@
 diff --git a/third_party/blink/renderer/core/dom/events/event_dispatcher.cc b/third_party/blink/renderer/core/dom/events/event_dispatcher.cc
-index 95a2fedc8762cf0d051c52ff46d79bf8da196ccd..5562b776a9dbd5acae2e789e58f23dcf38db5641 100644
+index 0dbf4f9507baf3bb353335189d19c497c59874aa..b32563dd116e4d53f6e770f71959f8a4dc7cc3b4 100644
 --- a/third_party/blink/renderer/core/dom/events/event_dispatcher.cc
 +++ b/third_party/blink/renderer/core/dom/events/event_dispatcher.cc
 @@ -516,7 +516,7 @@ inline void EventDispatcher::DispatchEventPostProcess(

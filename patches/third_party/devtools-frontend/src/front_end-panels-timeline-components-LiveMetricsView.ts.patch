@@ -1,5 +1,5 @@
 diff --git a/front_end/panels/timeline/components/LiveMetricsView.ts b/front_end/panels/timeline/components/LiveMetricsView.ts
-index 54bb6250619192fc7e3329fc94ce011717cba501..a0d879be4e48c53952e3143a2534d20d3ffb2c77 100644
+index d1024b14c3386979138e5ef1f556fd21855e6975..c226daf6d3ff18381341606b61247bb10f5df183 100644
 --- a/front_end/panels/timeline/components/LiveMetricsView.ts
 +++ b/front_end/panels/timeline/components/LiveMetricsView.ts
 @@ -1043,7 +1043,7 @@ export const DEFAULT_VIEW: View = (input, output, target) => {
