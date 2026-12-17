@@ -134,6 +134,10 @@ void WalletPanelUI::BindPanelHandler(
   // PanelHandler Remote that is going to be replaced. Clear the callbacks and
   // stop the previous timer. This is because the wallet panel UI can make these
   // requests but for testing we wish to override the PanelHandler ourselves.
+  for (auto& waiter : polkadot_bridge_waiters_) {
+    auto w = std::move(waiter);
+    std::move(w).Run(false);
+  }
   polkadot_bridge_waiters_.clear();
   polkadot_bridge_bind_timer_.Stop();
 
