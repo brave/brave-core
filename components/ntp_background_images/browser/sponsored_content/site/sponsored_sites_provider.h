@@ -3,8 +3,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-#ifndef BRAVE_BROWSER_UI_WEBUI_BRAVE_NEW_TAB_PAGE_REFRESH_SPONSORED_SITES_FACADE_H_
-#define BRAVE_BROWSER_UI_WEBUI_BRAVE_NEW_TAB_PAGE_REFRESH_SPONSORED_SITES_FACADE_H_
+#ifndef BRAVE_COMPONENTS_NTP_BACKGROUND_IMAGES_BROWSER_SPONSORED_CONTENT_SITE_SPONSORED_SITES_PROVIDER_H_
+#define BRAVE_COMPONENTS_NTP_BACKGROUND_IMAGES_BROWSER_SPONSORED_CONTENT_SITE_SPONSORED_SITES_PROVIDER_H_
 
 #include <string>
 #include <vector>
@@ -16,7 +16,7 @@
 #include "base/memory/weak_ptr.h"
 #include "base/scoped_observation.h"
 #include "base/task/cancelable_task_tracker.h"
-#include "brave/browser/ui/webui/brave_new_tab_page_refresh/brave_new_tab_page.mojom.h"
+#include "brave/components/ntp_background_images/browser/mojom/ntp_background_images.mojom-forward.h"
 #include "brave/components/ntp_background_images/browser/ntp_background_images_service.h"
 
 class PrefService;
@@ -26,22 +26,19 @@ class HistoryService;
 struct HistoryLastVisitResult;
 }  // namespace history
 
-namespace brave_new_tab_page_refresh {
+namespace ntp_background_images {
 
-// Provides a simplified interface for accessing sponsored sites eligible for
-// display on the new tab page.
-class SponsoredSitesFacade
-    : public ntp_background_images::NTPBackgroundImagesService::Observer {
+// Provides the sponsored sites eligible for display on the new tab page.
+class SponsoredSitesProvider : public NTPBackgroundImagesService::Observer {
  public:
-  SponsoredSitesFacade(PrefService& pref_service,
-                       ntp_background_images::NTPBackgroundImagesService*
-                           background_images_service,
-                       history::HistoryService& history_service);
+  SponsoredSitesProvider(PrefService& pref_service,
+                         NTPBackgroundImagesService* background_images_service,
+                         history::HistoryService& history_service);
 
-  SponsoredSitesFacade(const SponsoredSitesFacade&) = delete;
-  SponsoredSitesFacade& operator=(const SponsoredSitesFacade&) = delete;
+  SponsoredSitesProvider(const SponsoredSitesProvider&) = delete;
+  SponsoredSitesProvider& operator=(const SponsoredSitesProvider&) = delete;
 
-  ~SponsoredSitesFacade() override;
+  ~SponsoredSitesProvider() override;
 
   using GetSitesCallback =
       base::OnceCallback<void(std::vector<mojom::SponsoredSitePtr>)>;
@@ -67,19 +64,17 @@ class SponsoredSitesFacade
                              history::HistoryLastVisitResult result);
 
   raw_ref<PrefService> pref_service_;
-  raw_ptr<ntp_background_images::NTPBackgroundImagesService>
-      background_images_service_;
+  raw_ptr<NTPBackgroundImagesService> background_images_service_;
   raw_ref<history::HistoryService> history_service_;
   base::CancelableTaskTracker history_task_tracker_;
   base::flat_set<std::string> genuine_visit_domains_;
   base::RepeatingClosure updated_callback_;
-  base::ScopedObservation<
-      ntp_background_images::NTPBackgroundImagesService,
-      ntp_background_images::NTPBackgroundImagesService::Observer>
+  base::ScopedObservation<NTPBackgroundImagesService,
+                          NTPBackgroundImagesService::Observer>
       ntp_background_images_service_observation_{this};
-  base::WeakPtrFactory<SponsoredSitesFacade> weak_factory_{this};
+  base::WeakPtrFactory<SponsoredSitesProvider> weak_factory_{this};
 };
 
-}  // namespace brave_new_tab_page_refresh
+}  // namespace ntp_background_images
 
-#endif  // BRAVE_BROWSER_UI_WEBUI_BRAVE_NEW_TAB_PAGE_REFRESH_SPONSORED_SITES_FACADE_H_
+#endif  // BRAVE_COMPONENTS_NTP_BACKGROUND_IMAGES_BROWSER_SPONSORED_CONTENT_SITE_SPONSORED_SITES_PROVIDER_H_

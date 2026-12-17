@@ -3,7 +3,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-#include "brave/browser/ui/webui/brave_new_tab_page_refresh/sponsored_sites_facade.h"
+#include "brave/components/ntp_background_images/browser/sponsored_content/site/sponsored_sites_provider.h"
 
 #include <utility>
 #include <vector>
@@ -14,6 +14,7 @@
 #include "base/time/time.h"
 #include "brave/components/brave_ads/buildflags/buildflags.h"
 #include "brave/components/brave_rewards/core/buildflags/buildflags.h"
+#include "brave/components/ntp_background_images/browser/mojom/ntp_background_images.mojom.h"
 #include "brave/components/ntp_background_images/browser/sponsored_content/site/ntp_sponsored_sites_data.h"
 #include "brave/components/ntp_background_images/common/pref_names.h"
 #include "components/history/core/browser/history_service.h"
@@ -29,12 +30,11 @@
 #include "brave/components/brave_rewards/core/pref_names.h"
 #endif  // BUILDFLAG(ENABLE_BRAVE_REWARDS)
 
-namespace brave_new_tab_page_refresh {
+namespace ntp_background_images {
 
 namespace {
 
-mojom::SponsoredSitePtr ToMojom(
-    const ntp_background_images::NTPSponsoredSite& ntp_site) {
+mojom::SponsoredSitePtr ToMojom(const NTPSponsoredSite& ntp_site) {
   mojom::SponsoredSitePtr mojom_site = mojom::SponsoredSite::New();
   mojom_site->relative_image_url = ntp_site.relative_image_url_spec;
   mojom_site->title = ntp_site.title;
@@ -44,7 +44,7 @@ mojom::SponsoredSitePtr ToMojom(
 }
 
 std::vector<mojom::SponsoredSitePtr> ToMojom(
-    const std::vector<ntp_background_images::NTPSponsoredSite>& ntp_sites) {
+    const std::vector<NTPSponsoredSite>& ntp_sites) {
   return base::ToVector(ntp_sites,
                         [](const auto& ntp_site) { return ToMojom(ntp_site); });
 }
@@ -67,10 +67,9 @@ std::vector<std::string> HostVariants(const std::string& domain) {
 
 }  // namespace
 
-SponsoredSitesFacade::SponsoredSitesFacade(
+SponsoredSitesProvider::SponsoredSitesProvider(
     PrefService& pref_service,
-    ntp_background_images::NTPBackgroundImagesService*
-        background_images_service,
+    NTPBackgroundImagesService* background_images_service,
     history::HistoryService& history_service)
     : pref_service_(pref_service),
       background_images_service_(background_images_service),
@@ -81,9 +80,9 @@ SponsoredSitesFacade::SponsoredSitesFacade(
   }
 }
 
-SponsoredSitesFacade::~SponsoredSitesFacade() = default;
+SponsoredSitesProvider::~SponsoredSitesProvider() = default;
 
-void SponsoredSitesFacade::GetSites(GetSitesCallback callback) {
+void SponsoredSitesProvider::GetSites(GetSitesCallback callback) {
   // Keep delivery consistently asynchronous across all branches below.
   callback = base::BindPostTaskToCurrentDefault(std::move(callback));
 
@@ -92,7 +91,7 @@ void SponsoredSitesFacade::GetSites(GetSitesCallback callback) {
     return;
   }
 
-  const ntp_background_images::NTPSponsoredSitesData* const sites_data =
+  const NTPSponsoredSitesData* const sites_data =
       background_images_service_->GetSponsoredSitesData();
   if (!sites_data || sites_data->sites.empty()) {
     std::move(callback).Run({});
@@ -109,22 +108,22 @@ void SponsoredSitesFacade::GetSites(GetSitesCallback callback) {
   std::move(callback).Run(std::move(sites));
 }
 
-void SponsoredSitesFacade::SetSitesUpdatedCallback(
+void SponsoredSitesProvider::SetSitesUpdatedCallback(
     base::RepeatingClosure callback) {
   updated_callback_ = std::move(callback);
 }
 
-void SponsoredSitesFacade::OnSponsoredSitesDataDidUpdate() {
+void SponsoredSitesProvider::OnSponsoredSitesDataDidUpdate() {
   if (updated_callback_) {
     updated_callback_.Run();
   }
 }
 
-bool SponsoredSitesFacade::IsEligible() const {
+bool SponsoredSitesProvider::IsEligible() const {
   return IsEnabled() && IsNewTabPageAdsEnabled() && !IsRewardsWalletConnected();
 }
 
-bool SponsoredSitesFacade::IsEnabled() const {
+bool SponsoredSitesProvider::IsEnabled() const {
 #if BUILDFLAG(ENABLE_BRAVE_ADS)
   return pref_service_->GetBoolean(brave_ads::prefs::kSponsoredEnabled);
 #else
@@ -132,13 +131,12 @@ bool SponsoredSitesFacade::IsEnabled() const {
 #endif  // BUILDFLAG(ENABLE_BRAVE_ADS)
 }
 
-bool SponsoredSitesFacade::IsNewTabPageAdsEnabled() const {
-  return pref_service_->GetBoolean(
-             ntp_background_images::prefs::kNewTabPageShowBackgroundImage) &&
+bool SponsoredSitesProvider::IsNewTabPageAdsEnabled() const {
+  return pref_service_->GetBoolean(prefs::kNewTabPageShowBackgroundImage) &&
          IsEnabled();
 }
 
-bool SponsoredSitesFacade::IsRewardsWalletConnected() const {
+bool SponsoredSitesProvider::IsRewardsWalletConnected() const {
 #if BUILDFLAG(ENABLE_BRAVE_REWARDS)
   return !pref_service_->GetString(brave_rewards::prefs::kExternalWalletType)
               .empty();
@@ -147,7 +145,7 @@ bool SponsoredSitesFacade::IsRewardsWalletConnected() const {
 #endif  // BUILDFLAG(ENABLE_BRAVE_REWARDS)
 }
 
-void SponsoredSitesFacade::QueryGenuineVisits(
+void SponsoredSitesProvider::QueryGenuineVisits(
     const std::vector<mojom::SponsoredSitePtr>& sites) {
   history_task_tracker_.TryCancelAll();
   for (auto& site : sites) {
@@ -166,14 +164,14 @@ void SponsoredSitesFacade::QueryGenuineVisits(
       history_service_->GetLastVisitToHost(
           host, base::Time(), base::Time::Max(),
           history::VisitQuery404sPolicy::kInclude404s,
-          base::BindOnce(&SponsoredSitesFacade::OnGenuineVisitQueried,
+          base::BindOnce(&SponsoredSitesProvider::OnGenuineVisitQueried,
                          weak_factory_.GetWeakPtr(), domain),
           &history_task_tracker_);
     }
   }
 }
 
-void SponsoredSitesFacade::OnGenuineVisitQueried(
+void SponsoredSitesProvider::OnGenuineVisitQueried(
     const std::string& advertiser_domain,
     history::HistoryLastVisitResult result) {
   // Never downgrades: a false result from one host variant doesn't rule
@@ -191,4 +189,4 @@ void SponsoredSitesFacade::OnGenuineVisitQueried(
   }
 }
 
-}  // namespace brave_new_tab_page_refresh
+}  // namespace ntp_background_images
