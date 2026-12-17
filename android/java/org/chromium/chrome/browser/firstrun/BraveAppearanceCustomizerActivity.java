@@ -190,8 +190,7 @@ public class BraveAppearanceCustomizerActivity extends AsyncInitializationActivi
         }
 
         // The same items as the Customize menu settings, as for a regular tab.
-        final BraveCustomizeMenuItems menuItems =
-                new BraveCustomizeMenuItems(this, profile, false);
+        final BraveCustomizeMenuItems menuItems = new BraveCustomizeMenuItems(this, profile, false);
 
         mPager.setAdapter(
                 new AppearanceCustomizerAdapter(
