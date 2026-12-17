@@ -47,10 +47,9 @@ substitutions:
 
       `chrome-untrusted://` bundles must not list `chrome://` URLs, so they take
       only the scheme-relative mapping, ahead of upstream's `//resources/`.
-    add_after_line:
-      line: 'external_paths += [ "//resources/polymer/v3_0/|$polymer_path" ]'
-      code: |2-
-            if (is_chrome_untrusted) {
-              external_paths +=
-                  brave_resource_tools_extra_external_paths_chrome_untrusted
-            }
+    regex:
+      re_pattern:
+        '\n( *)(external_paths \+= \[\s*"//resources/\|\$resources_path",)'
+      replace:
+        '\n\1if (is_chrome_untrusted) {\n\1  external_paths
+        +=\n\1      brave_resource_tools_extra_external_paths_chrome_untrusted\n\1}\n\1\2'
