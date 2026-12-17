@@ -14,7 +14,7 @@
 #include "chrome/browser/ui/extensions/extensions_container.h"
 #include "chrome/browser/ui/side_panel/side_panel_ui.h"
 #include "components/tabs/public/tab_interface.h"
-#endif
+#endif  // BUILDFLAG(IS_ANDROID)
 
 namespace extensions {
 namespace {
@@ -37,7 +37,7 @@ ExtensionActionViewModel* GetAction(BrowserWindowInterface& browser_window,
   return static_cast<ExtensionActionViewModel*>(
       container ? container->GetActionForId(extension_id) : nullptr);
 }
-#endif
+#endif  // BUILDFLAG(IS_ANDROID)
 
 // Shows the side panel in the popup sheet if it's for the active tab or
 // `web_contents` is null. Returns whether it was handled here.
@@ -60,7 +60,7 @@ bool MaybeShowSidePanelAsPopup(BrowserWindowInterface* browser_window,
           GetAction(*browser_window, extension_id)) {
     action->ShowSidePanelAsPopup();
   }
-#endif
+#endif  // BUILDFLAG(IS_ANDROID)
   return true;
 }
 
@@ -77,7 +77,7 @@ bool MaybeCloseSidePanelPopup(BrowserWindowInterface* browser_window,
           GetAction(*browser_window, extension_id)) {
     action->CloseSidePanelPopup(web_contents);
   }
-#endif
+#endif  // BUILDFLAG(IS_ANDROID)
   return true;
 }
 

@@ -12,5 +12,4 @@ substitutions:
     add_after_line:
       line: 'contents.setDelegate(new ContentsDelegate());'
       code: |2-
-                org.chromium.brave.browser.extensions.BraveSidePanelPopupFitter.maybeAttach(
-                        activity, webContents, mThinWebView.getView());
+                org.chromium.brave.browser.extensions.BraveSidePanelPopupFitter.maybeAttach(activity, webContents, mThinWebView.getView());

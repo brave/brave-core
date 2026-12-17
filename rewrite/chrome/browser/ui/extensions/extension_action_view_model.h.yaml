@@ -4,7 +4,8 @@
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
 substitutions:
-  - description: Include build_config.h for the IS_ANDROID guard below.
+  - description: |-
+      Include build_config.h for the IS_ANDROID guard on ShowSidePanelAsPopup().
     add_include:
       header:
         - build/build_config.h
@@ -24,4 +25,4 @@ substitutions:
         // Closes the side panel shown as a popup by ShowSidePanelAsPopup(), if
         // it's the one for `tab_contents`, or the global one if it's null.
         void CloseSidePanelPopup(content::WebContents* tab_contents);
-        #endif
+        #endif  // BUILDFLAG(IS_ANDROID)
