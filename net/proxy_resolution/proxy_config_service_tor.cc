@@ -118,7 +118,7 @@ bool IsTorProxyConfig(const ProxyConfigWithAnnotation& config) {
 }
 
 std::string SiteHost(const SchemefulSite& site) {
-  return std::string(GURL(site.Serialize()).host());
+  return site.GetURL().GetHost();
 }
 
 }  // namespace
@@ -279,9 +279,9 @@ void ProxyConfigServiceTor::SetProxyAuthorization(
   host_port_pair.set_password(map->Get(username));
 
   // Build the chain directly from the configured Tor SOCKS endpoint. Do not
-  // serialize it to a proxy-rules string and parse it back: |username| is a
-  // site host, and it can contain characters (',', ';', '=') that the
-  // proxy-rules grammar treats as separators. Only the credentials differ
+  // serialize it to a proxy-rules string and parse it back: |username| is
+  // usually a site host, and it can contain characters (',', ';', '=') that
+  // the proxy-rules grammar treats as separators. Only the credentials differ
   // from the configured server, so the result is always exactly one SOCKS5
   // chain to the Tor endpoint and never DIRECT.
   result->UseProxyChain(
