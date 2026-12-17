@@ -15,6 +15,8 @@
 
 #include "base/strings/utf_string_conversions.h"
 #include "brave/browser/ui/commander/command_source.h"
+#include "brave/browser/ui/tabs/brave_tab_prefs.h"
+#include "chrome/browser/profiles/profile.h"
 #include "chrome/browser/ui/browser_window/public/create_browser_window.h"
 #include "chrome/browser/ui/window_metadata/window_metadata_controller.h"
 #include "chrome/test/base/browser_with_test_window_test.h"
@@ -22,6 +24,7 @@
 #include "chrome/test/base/testing_profile.h"
 #include "chrome/test/base/testing_profile_manager.h"
 #include "chrome/test/base/ui_test_utils.h"
+#include "components/prefs/pref_service.h"
 
 namespace commander {
 
@@ -29,6 +32,7 @@ class CommanderEntityMatchTest : public BrowserWithTestWindowTest {
  public:
   void SetUp() override {
     BrowserWithTestWindowTest::SetUp();
+    DisableSharedPinnedTabs(profile());
     BrowserWindowCreateParams params(profile(), true);
     browser_ = CreateBrowserWithTestWindowForParams(std::move(params));
     ui_test_utils::DeprecatedFakeActivateBrowser(browser());
@@ -47,8 +51,11 @@ class CommanderEntityMatchTest : public BrowserWithTestWindowTest {
   std::unique_ptr<BrowserWindowInterface> CreateAndActivateBrowser(
       const std::string& title,
       Profile* browser_profile = nullptr) {
-    BrowserWindowCreateParams params(
-        browser_profile ? browser_profile : profile(), true);
+    if (!browser_profile) {
+      browser_profile = profile();
+    }
+    DisableSharedPinnedTabs(browser_profile);
+    BrowserWindowCreateParams params(browser_profile, true);
     auto browser = CreateBrowserWithTestWindowForParams(std::move(params));
     WindowMetadataController::From(browser.get())->SetWindowUserTitle(title);
     ui_test_utils::DeprecatedFakeActivateBrowser(browser.get());
@@ -56,6 +63,12 @@ class CommanderEntityMatchTest : public BrowserWithTestWindowTest {
   }
 
  private:
+  // These tests create and destroy browsers that have no tabs, which shared
+  // pinned tabs doesn't expect.
+  static void DisableSharedPinnedTabs(Profile* profile) {
+    profile->GetPrefs()->SetBoolean(brave_tabs::kSharedPinnedTab, false);
+  }
+
   std::unique_ptr<BrowserWindowInterface> browser_;
 };
 
