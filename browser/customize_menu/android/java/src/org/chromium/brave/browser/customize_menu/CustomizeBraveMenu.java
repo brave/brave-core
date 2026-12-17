@@ -136,6 +136,7 @@ public class CustomizeBraveMenu {
         MENU_ICON_MAP.put(R.id.brave_news_id, R.drawable.ic_product_brave_news);
         MENU_ICON_MAP.put(R.id.brave_leo_id, R.drawable.ic_product_brave_leo);
         MENU_ICON_MAP.put(R.id.request_brave_vpn_id, R.drawable.ic_product_vpn);
+        MENU_ICON_MAP.put(R.id.request_vpn_location_id, R.drawable.ic_location_on);
         MENU_ICON_MAP.put(R.id.brave_rewards_id, R.drawable.ic_product_bat_outline);
         MENU_ICON_MAP.put(R.id.default_browser_promo_menu_id, R.drawable.ic_set_as_default);
         MENU_ICON_MAP.put(R.id.exit_id, R.drawable.ic_outside);
