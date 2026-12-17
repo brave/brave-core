@@ -23,4 +23,12 @@ interface LeoWorkspaceHandler {
   // Returns the PDF, or a message describing why it couldn't be produced.
   PrintFileToPdf(string viewer_frame_name, bool landscape)
       => result<mojo_base.mojom.BigBuffer, string>;
+
+  // Extracts the text of a PDF, the contents of a workspace file. The browser
+  // loads it in the PDF viewer, out of sight, and reads the text of each of
+  // its pages, joined by newlines.
+  //
+  // Returns the text, which is empty for a PDF that has none, or a message
+  // describing why it couldn't be extracted.
+  ExtractPdfText(mojo_base.mojom.BigBuffer pdf) => result<string, string>;
 };

@@ -94,8 +94,25 @@ describe('registerTools', () => {
     ])
   })
 
+  it('registers pdf_to_text only when it can read PDFs', async () => {
+    await setUpWorkspace({}, { extractPdfText: jest.fn() })
+    expect([...registered.keys()]).toEqual([
+      kViewTool,
+      kEditTool,
+      'grep',
+      'glob',
+      'append_file',
+      'delete_file',
+      'pdf_to_text',
+    ])
+  })
+
   it('gives every tool a description and an object input schema', async () => {
-    await setUpWorkspace({}, { printFileToPdf: jest.fn() })
+    await setUpWorkspace(
+      {},
+      { printFileToPdf: jest.fn(), extractPdfText: jest.fn() },
+    )
+    expect(registered.size).toBe(8)
     for (const tool of registered.values()) {
       expect(tool.description).toBeTruthy()
       expect(tool.inputSchema?.type).toBe('object')
@@ -497,6 +514,69 @@ describe('html_to_pdf tool', () => {
       'Error: could not print a.html',
     )
     expect(snapshotFakeWorkspace(root)).toEqual({ 'a.html': '' })
+  })
+})
+
+describe('pdf_to_text tool', () => {
+  let extractPdfText: jest.Mock
+
+  beforeEach(() => {
+    extractPdfText = jest.fn(async () => 'Page one\nPage two')
+  })
+
+  const setUp = (layout: Record<string, string>) =>
+    setUpWorkspace(layout, { extractPdfText })
+
+  it('declares its arguments', async () => {
+    await setUp({})
+    const schema = registered.get('pdf_to_text')!.inputSchema!
+    expect(schema.required).toEqual(['path'])
+    expect(Object.keys(schema.properties)).toEqual(['path'])
+  })
+
+  it('returns the text the browser extracts from the file', async () => {
+    const root = await setUp({ 'docs/a.pdf': '%PDF-1.7' })
+    expect(await run('pdf_to_text', { path: './docs//a.pdf' })).toBe(
+      'Page one\nPage two',
+    )
+    expect(extractPdfText).toHaveBeenCalledWith(
+      new TextEncoder().encode('%PDF-1.7'),
+    )
+    // It only reads.
+    expect(snapshotFakeWorkspace(root)).toEqual({ 'docs/a.pdf': '%PDF-1.7' })
+  })
+
+  it('says so when the PDF has no text', async () => {
+    extractPdfText.mockResolvedValue('')
+    await setUp({ 'a.pdf': '%PDF-1.7' })
+    expect(await run('pdf_to_text', { path: 'a.pdf' })).toBe(
+      '(a.pdf has no text)',
+    )
+  })
+
+  it('does not ask the browser about a file that does not exist', async () => {
+    await setUp({})
+    expect(await run('pdf_to_text', { path: 'missing.pdf' })).toMatch(
+      /^Error: /,
+    )
+    expect(extractPdfText).not.toHaveBeenCalled()
+  })
+
+  it('refuses paths outside the workspace', async () => {
+    await setUp({ 'a.pdf': '%PDF-1.7' })
+    expect(await run('pdf_to_text', { path: '../a.pdf' })).toMatch(
+      /^Error: path escapes the workspace root/,
+    )
+    expect(extractPdfText).not.toHaveBeenCalled()
+  })
+
+  it('reports the browser failing to extract the text', async () => {
+    // The bindings reject with the browser's error message.
+    extractPdfText.mockRejectedValue('The file is not a PDF')
+    await setUp({ 'a.pdf': 'not a pdf' })
+    expect(await run('pdf_to_text', { path: 'a.pdf' })).toBe(
+      'Error: could not extract the text of a.pdf: The file is not a PDF',
+    )
   })
 })
 

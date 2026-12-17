@@ -13,6 +13,15 @@
 #include "brave/components/ai_chat/core/common/mojom/leo_workspace.mojom.h"
 #include "mojo/public/cpp/bindings/pending_receiver.h"
 #include "mojo/public/cpp/bindings/receiver.h"
+#include "pdf/buildflags.h"
+
+#if BUILDFLAG(ENABLE_PDF)
+#include <memory>
+#include <optional>
+#include <vector>
+
+#include "base/memory/weak_ptr.h"
+#endif  // BUILDFLAG(ENABLE_PDF)
 
 namespace content {
 class RenderFrameHost;
@@ -20,6 +29,10 @@ class WebUI;
 }  // namespace content
 
 namespace ai_chat {
+
+#if BUILDFLAG(ENABLE_PDF)
+class PdfTextExtractor;
+#endif  // BUILDFLAG(ENABLE_PDF)
 
 // Finds the frame displaying a workspace file for |workspace_frame|, the
 // chrome-untrusted://<uuid>.leo-workspace document. The workspace displays a
@@ -57,10 +70,24 @@ class LeoWorkspacePageHandler : public mojom::LeoWorkspaceHandler {
   void PrintFileToPdf(const std::string& viewer_frame_name,
                       bool landscape,
                       PrintFileToPdfCallback callback) override;
+  void ExtractPdfText(mojo_base::BigBuffer pdf,
+                      ExtractPdfTextCallback callback) override;
 
  private:
+#if BUILDFLAG(ENABLE_PDF)
+  void OnPdfTextExtracted(PdfTextExtractor* extractor,
+                          ExtractPdfTextCallback callback,
+                          std::optional<std::string> text);
+#endif  // BUILDFLAG(ENABLE_PDF)
+
   const raw_ptr<content::WebUI> web_ui_;
   mojo::Receiver<mojom::LeoWorkspaceHandler> receiver_;
+
+#if BUILDFLAG(ENABLE_PDF)
+  // Extractions in progress. Each is kept alive until it reports its text.
+  std::vector<std::unique_ptr<PdfTextExtractor>> pdf_text_extractors_;
+  base::WeakPtrFactory<LeoWorkspacePageHandler> weak_ptr_factory_{this};
+#endif  // BUILDFLAG(ENABLE_PDF)
 };
 
 }  // namespace ai_chat

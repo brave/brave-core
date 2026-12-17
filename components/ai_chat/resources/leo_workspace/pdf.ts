@@ -3,13 +3,17 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this file,
 // You can obtain one at https://mozilla.org/MPL/2.0/.
 
-// Prints workspace files to PDF. The page can't do that itself, so the browser
-// prints for it (LeoWorkspaceHandler.PrintFileToPdf), but the file is rendered
-// exactly as it is for display: the workspace frames its `view.` sibling
-// origin, which frames the file itself, served from the workspace folder by
-// the viewer's service worker (see leo_workspace_view.tsx). That keeps
-// relative stylesheets, images and fonts working, and keeps the file's content
-// out of the workspace origin, which holds the folder handle:
+// Prints workspace files to PDF, and reads the text of workspace PDFs. The page
+// can't do either itself, so the browser does them for it
+// (LeoWorkspaceHandler.PrintFileToPdf and ExtractPdfText).
+//
+// A PDF's text is extracted from its bytes alone. A file being printed,
+// though, is rendered exactly as it is for display: the workspace frames its
+// `view.` sibling origin, which frames the file itself, served from the
+// workspace folder by the viewer's service worker (see
+// leo_workspace_view.tsx). That keeps relative stylesheets, images and fonts
+// working, and keeps the file's content out of the workspace origin, which
+// holds the folder handle:
 //
 //   workspace   chrome-untrusted://<uuid>.leo-workspace/
 //   └ viewer    chrome-untrusted://view.<uuid>.leo-workspace/#file=<path>
@@ -31,7 +35,18 @@ import {
 
 // The Mojo JS API that WebUI bindings are given, which isn't in this bundle's
 // type declarations.
-declare const Mojo: { RESULT_OK: number }
+declare const Mojo: {
+  RESULT_OK: number
+  createSharedBuffer(numBytes: number): {
+    result: number
+    handle: {
+      mapBuffer(
+        offset: number,
+        numBytes: number,
+      ): { result: number; buffer: ArrayBuffer }
+    }
+  }
+}
 
 // How long to wait for the viewer to display the file before giving up.
 const kDisplayTimeoutMs = 30000
@@ -51,21 +66,50 @@ export type PrintFileToPdf = (
   options: PrintToPdfOptions,
 ) => Promise<Uint8Array<ArrayBuffer>>
 
-// The part of LeoWorkspaceHandlerRemote used here. PrintFileToPdf returns a
-// result<>, which the bindings unwrap: they resolve with the PDF or reject
+/** Returns the text of the PDF |pdf|, which is empty if it has none. */
+export type ExtractPdfText = (pdf: Uint8Array<ArrayBuffer>) => Promise<string>
+
+// The parts of LeoWorkspaceHandlerRemote used here. Their methods return a
+// result<>, which the bindings unwrap: they resolve with the value or reject
 // with the error. The .m.js JSDoc, which typescript reads, doesn't know that
-// and types the response as `{ result }`, so it is typed here instead.
+// and types the response as `{ result }`, so they are typed here instead.
 export interface PdfPrintingHandler {
   printFileToPdf(
     viewerFrameName: string,
     landscape: boolean,
   ): Promise<BigBuffer>
 }
+export interface PdfTextHandler {
+  extractPdfText(pdf: BigBuffer): Promise<string>
+}
 
 let handler: LeoWorkspaceHandlerRemote | undefined
-function getHandler(): PdfPrintingHandler {
+function getHandler(): PdfPrintingHandler & PdfTextHandler {
   handler ??= LeoWorkspaceHandler.getRemote()
-  return handler as unknown as PdfPrintingHandler
+  return handler as unknown as PdfPrintingHandler & PdfTextHandler
+}
+
+// The most a BigBuffer inlines in its message, as mojo_base::BigBuffer does.
+// Anything larger is put in shared memory.
+const kMaxInlineBytes = 64 * 1024
+
+// BigBuffer is a mojo union: either inlined bytes or shared memory to map.
+export function toBigBuffer(bytes: Uint8Array<ArrayBuffer>): BigBuffer {
+  if (bytes.byteLength <= kMaxInlineBytes) {
+    return { bytes: Array.from(bytes) } as BigBuffer
+  }
+  const { result, handle } = Mojo.createSharedBuffer(bytes.byteLength)
+  if (result !== Mojo.RESULT_OK) {
+    throw new Error('could not allocate memory to share the PDF')
+  }
+  const mapping = handle.mapBuffer(0, bytes.byteLength)
+  if (mapping.result !== Mojo.RESULT_OK) {
+    throw new Error('could not map memory to share the PDF')
+  }
+  new Uint8Array(mapping.buffer).set(bytes)
+  return {
+    sharedMemory: { bufferHandle: handle, size: bytes.byteLength },
+  } as unknown as BigBuffer
 }
 
 // BigBuffer is a mojo union: either inlined bytes or shared memory to map.
@@ -182,4 +226,12 @@ export function createPdfPrinter(
       iframe.remove()
     }
   }
+}
+
+/** Extracts the text of PDFs via the browser. */
+export function createPdfTextExtractor(
+  getRemote: () => PdfTextHandler = getHandler,
+): ExtractPdfText {
+  // Rejects with the browser's error message if it couldn't extract the text.
+  return async (pdf) => getRemote().extractPdfText(toBigBuffer(pdf))
 }

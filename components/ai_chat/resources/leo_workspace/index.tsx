@@ -26,7 +26,7 @@
 
 import { loadTimeData } from '$web-common/loadTimeData'
 import { installMessageHandler, viewOrigin } from './message_handler'
-import { createPdfPrinter } from './pdf'
+import { createPdfPrinter, createPdfTextExtractor } from './pdf'
 import { registerTools } from './tools'
 import { restoreDirectoryHandle, storeDirectoryHandle } from './storage'
 
@@ -184,10 +184,14 @@ function initialize() {
 
   // Register the tools up front: they resolve the folder when they run, so a
   // workspace that is never sent a folder still gets them (backed by OPFS).
-  // html_to_pdf is only offered where the browser can print.
+  // html_to_pdf is only offered where the browser can print, and pdf_to_text
+  // where it can read PDFs.
   void registerTools(getRoot, {
     printFileToPdf: loadTimeData.getBoolean('isPrintToPdfSupported')
       ? createPdfPrinter()
+      : undefined,
+    extractPdfText: loadTimeData.getBoolean('isPdfTextExtractionSupported')
+      ? createPdfTextExtractor()
       : undefined,
   })
 }
