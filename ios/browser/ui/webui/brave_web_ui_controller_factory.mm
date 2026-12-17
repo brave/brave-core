@@ -18,6 +18,7 @@
 #include "brave/components/brave_wallet/common/buildflags/buildflags.h"
 #include "brave/components/constants/pref_names.h"
 #include "brave/components/constants/url_constants.h"
+#include "brave/components/email_aliases/buildflags/buildflags.h"
 #include "brave/ios/browser/ui/webui/brave_account/brave_account_ui_ios.h"
 #include "brave/ios/browser/ui/webui/brave_recap/brave_recap_ui_ios.h"
 #include "brave/ios/browser/ui/webui/skus/skus_internals_ui.h"
@@ -33,6 +34,12 @@
 #if BUILDFLAG(ENABLE_BRAVE_ADS)
 #include "brave/components/brave_rewards/core/pref_names.h"
 #include "brave/ios/browser/ui/webui/ads/ads_internals_ui.h"
+#endif
+
+#if BUILDFLAG(ENABLE_EMAIL_ALIASES)
+#include "brave/components/email_aliases/constants.h"
+#include "brave/components/email_aliases/features.h"
+#include "brave/ios/browser/ui/webui/email_aliases/email_aliases_settings_ui_ios.h"
 #endif
 
 #if BUILDFLAG(ENABLE_AI_CHAT)
@@ -77,6 +84,21 @@ std::unique_ptr<WebUIIOSController> NewWebUIIOS<AdsInternalsUI>(
     return nullptr;
   }
   return std::make_unique<AdsInternalsUI>(web_ui, url);
+}
+#endif
+
+#if BUILDFLAG(ENABLE_EMAIL_ALIASES)
+template <>
+std::unique_ptr<WebUIIOSController> NewWebUIIOS<EmailAliasesSettingsUIIOS>(
+    WebUIIOS* web_ui,
+    const GURL& url) {
+  ProfileIOS* profile = ProfileIOS::FromWebUIIOS(web_ui);
+  if (profile->IsOffTheRecord() ||
+      !email_aliases::features::IsEmailAliasesEnabledForProfile(
+          *profile->GetPrefs())) {
+    return nullptr;
+  }
+  return std::make_unique<EmailAliasesSettingsUIIOS>(web_ui, url);
 }
 #endif
 
@@ -157,6 +179,14 @@ WebUIIOSFactoryFunction GetWebUIIOSFactoryFunction(const GURL& url) {
 #if BUILDFLAG(ENABLE_BRAVE_ADS)
   if (url_host == kAdsInternalsHost) {
     return &NewWebUIIOS<AdsInternalsUI>;
+  }
+#endif
+#if BUILDFLAG(ENABLE_EMAIL_ALIASES)
+  // Email Aliases is a Brave Account dependent service.
+  if (url_host == email_aliases::kEmailAliasesSettingsHost &&
+      brave_account::features::IsBraveAccountEnabled() &&
+      email_aliases::features::IsEmailAliasesEnabled()) {
+    return &NewWebUIIOS<EmailAliasesSettingsUIIOS>;
   }
 #endif
   if (url_host == kBraveAccountHost &&

@@ -3,6 +3,7 @@
 # License, v. 2.0. If a copy of the MPL was not distributed with this file,
 # You can obtain one at https://mozilla.org/MPL/2.0/.
 
+import("//brave/components/email_aliases/buildflags/buildflags.gni")
 import("//build/config/ios/rules.gni")
 import("//ios/build/config.gni")
 
@@ -22,10 +23,16 @@ source_set("keyed_service_factories") {
     "//brave/ios/browser/brave_shields",
     "//brave/ios/browser/brave_wallet",
     "//brave/ios/browser/debounce",
+    "//brave/ios/browser/email_aliases",
     "//brave/ios/browser/favicon",
     "//brave/ios/browser/misc_metrics",
     "//brave/ios/browser/serp_metrics",
     "//brave/ios/browser/skus",
     "//brave/ios/browser/url_sanitizer",
   ]
+
+  deps += [ "//brave/components/email_aliases/buildflags" ]
+  if (enable_email_aliases) {
+    deps += [ "//brave/components/email_aliases:features" ]
+  }
 }

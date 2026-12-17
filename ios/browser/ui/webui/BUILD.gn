@@ -7,6 +7,7 @@ import("//brave/build/config.gni")
 import("//brave/components/ai_chat/core/common/buildflags/buildflags.gni")
 import("//brave/components/brave_ads/buildflags/buildflags.gni")
 import("//brave/components/brave_wallet/common/buildflags/buildflags.gni")
+import("//brave/components/email_aliases/buildflags/buildflags.gni")
 import("//build/config/features.gni")
 import("//mojo/public/tools/bindings/mojom.gni")
 
@@ -24,6 +25,7 @@ source_set("webui") {
     "//brave/components/brave_recap/common",
     "//brave/components/brave_wallet/common/buildflags",
     "//brave/components/constants",
+    "//brave/components/email_aliases/buildflags",
     "//brave/components/webui",
     "//brave/ios/browser/ui/webui/brave_account",
     "//brave/ios/browser/ui/webui/brave_recap",
@@ -51,6 +53,13 @@ source_set("webui") {
 
   if (enable_brave_ads) {
     deps += [ "//brave/ios/browser/ui/webui/ads" ]
+  }
+
+  if (enable_email_aliases) {
+    deps += [
+      "//brave/components/email_aliases:features",
+      "//brave/ios/browser/ui/webui/email_aliases",
+    ]
   }
 
   if (enable_brave_wallet) {

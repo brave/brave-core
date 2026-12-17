@@ -1,0 +1,37 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+import("//brave/components/email_aliases/buildflags/buildflags.gni")
+
+assert(enable_email_aliases)
+
+source_set("email_aliases") {
+  sources = [
+    "email_aliases_settings_ui_ios.h",
+    "email_aliases_settings_ui_ios.mm",
+  ]
+
+  deps = [
+    "//base",
+    "//brave/components/brave_account",
+    "//brave/components/brave_account/mojom",
+    "//brave/components/brave_account/resources",
+    "//brave/components/email_aliases:features",
+    "//brave/components/email_aliases:mojom",
+    "//brave/components/email_aliases:service",
+    "//brave/components/resources:static_resources_grit",
+    "//brave/components/resources:strings_grit",
+    "//brave/ios/browser/brave_account",
+    "//brave/ios/browser/email_aliases",
+    "//brave/ios/web/webui",
+    "//ios/chrome/browser/shared/model/profile",
+    "//ios/web/public",
+    "//ios/web/public/webui",
+    "//mojo/public/cpp/bindings",
+    "//services/network/public/mojom",
+    "//ui/base",
+    "//url",
+  ]
+}

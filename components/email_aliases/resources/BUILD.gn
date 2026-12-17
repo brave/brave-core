@@ -16,7 +16,9 @@ transpile_web_ui("email_aliases_ui") {
         rebase_path("email_aliases.tsx"),
       ] ]
 
-  if (is_android) {
+  # On Android and iOS settings is native, so the settings page is a standalone
+  # WebUI page instead of being part of brave://settings.
+  if (is_android || is_ios) {
     entry_points += [ [
           "email_aliases_settings",
           rebase_path("email_aliases_settings.ts"),
