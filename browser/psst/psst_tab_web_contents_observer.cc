@@ -28,6 +28,7 @@
 #include "content/public/browser/page.h"
 #include "content/public/browser/web_contents.h"
 #include "third_party/blink/public/common/associated_interfaces/associated_interface_provider.h"
+#include "url/gurl.h"
 #include "url/url_constants.h"
 
 namespace psst {
@@ -106,6 +107,10 @@ void PrepareParametersForPolicyExecution(
   }
 
   user_script_result.Set(kUserScriptResultInitialExecutionPropName, is_initial);
+}
+
+bool IsPsstAllowedScheme(const GURL& url) {
+  return url.SchemeIs(url::kHttpsScheme) || url.SchemeIs(url::kHttpScheme);
 }
 
 }  // namespace
@@ -438,7 +443,7 @@ void PsstTabWebContentsObserver::OnPolicyScriptResult(
   // Follow to the next URL only if it is a valid https URL still covered by
   // the matched rule
   if (next_url.has_value() && next_url->is_valid() &&
-      next_url->SchemeIs(url::kHttpsScheme) &&
+      IsPsstAllowedScheme(next_url.value()) &&
       rule->ShouldInsertScript(next_url.value())) {
     Log(mojom::PsstLogLevel::kInfo,
         base::StrCat({"Following the policy script to the next step: ",
