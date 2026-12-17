@@ -380,25 +380,34 @@ void SpeedreaderTabHelper::ReadyToCommitNavigation(
   }
 }
 
-void SpeedreaderTabHelper::DidStartNavigation(
+void SpeedreaderTabHelper::MaybeDropSingleShowContent(
     content::NavigationHandle* navigation_handle) {
   // The stored content belongs only to the reload of the page it was distilled
   // from. Any other navigation which replaces the reload must not receive it.
-  if (!single_show_content_.empty() && navigation_handle->IsInMainFrame() &&
-      !navigation_handle->IsSameDocument() &&
-      (navigation_handle->GetReloadType() == content::ReloadType::NONE ||
-       navigation_handle->GetURL().GetWithoutRef() !=
-           single_show_content_url_.GetWithoutRef())) {
-    single_show_content_.clear();
-    if (IsDistilling(distill_state_)) {
-      TransitStateTo(ViewOriginal(), true);
-    }
+  if (single_show_content_.empty() || !navigation_handle->IsInMainFrame() ||
+      navigation_handle->IsSameDocument()) {
+    return;
   }
+  if (navigation_handle->GetReloadType() != content::ReloadType::NONE &&
+      navigation_handle->GetURL().GetWithoutRef() ==
+          single_show_content_url_.GetWithoutRef()) {
+    return;
+  }
+  single_show_content_.clear();
+  if (IsDistilling(distill_state_)) {
+    TransitStateTo(ViewOriginal(), true);
+  }
+}
+
+void SpeedreaderTabHelper::DidStartNavigation(
+    content::NavigationHandle* navigation_handle) {
+  MaybeDropSingleShowContent(navigation_handle);
   ProcessNavigation(navigation_handle);
 }
 
 void SpeedreaderTabHelper::DidRedirectNavigation(
     content::NavigationHandle* navigation_handle) {
+  MaybeDropSingleShowContent(navigation_handle);
   ProcessNavigation(navigation_handle);
 }
 

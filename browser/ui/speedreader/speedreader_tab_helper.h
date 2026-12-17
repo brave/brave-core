@@ -197,6 +197,8 @@ class SpeedreaderTabHelper : public tabs::ContentsObservingTabFeature,
 
   void OnGetDocumentSource(bool success, std::string html);
 
+  void MaybeDropSingleShowContent(content::NavigationHandle* navigation_handle);
+
   void TransitStateTo(const DistillState& desired_state,
                       bool no_reload = false);
 
