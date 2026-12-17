@@ -6,6 +6,7 @@
 #include "brave/browser/ui/webui/brave_wallet/wallet_panel/wallet_panel_ui.h"
 
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <tuple>
@@ -512,24 +513,28 @@ IN_PROC_BROWSER_TEST_F(WalletPanelUIBrowserTest,
   mojo::Remote<mojom::PanelHandler> panel_handler;
   WalletPanelHandler handler(panel_handler.BindNewPipeAndPassReceiver(),
                              GetWebUIController(), dapp());
-  auto first_told_when_added = [&] {
+  // Empty if the observer was not told anything.
+  auto first_told_when_added = [&]() -> std::optional<bool> {
     FakeOcclusionObserver observer;
     handler.AddObserver(observer.BindNewPipeAndPassRemote());
     EXPECT_TRUE(base::test::RunUntil(
         [&] { return !observer.occluded_changes().empty(); }));
+    if (observer.occluded_changes().empty()) {
+      return std::nullopt;
+    }
     return observer.occluded_changes().front();
   };
 
   EXPECT_FALSE(GetWebUIController()->is_occluded());
-  EXPECT_FALSE(first_told_when_added());
+  EXPECT_EQ(first_told_when_added(), false);
 
   GetWebUIController()->SetOccluded(true);
   EXPECT_TRUE(GetWebUIController()->is_occluded());
-  EXPECT_TRUE(first_told_when_added());
+  EXPECT_EQ(first_told_when_added(), true);
 
   GetWebUIController()->SetOccluded(false);
   EXPECT_FALSE(GetWebUIController()->is_occluded());
-  EXPECT_FALSE(first_told_when_added());
+  EXPECT_EQ(first_told_when_added(), false);
 }
 
 // The whole way: the browser says the panel is covered, and the page puts its
@@ -537,20 +542,38 @@ IN_PROC_BROWSER_TEST_F(WalletPanelUIBrowserTest,
 // makes it unreachable.
 IN_PROC_BROWSER_TEST_F(WalletPanelUIBrowserTest,
                        CoveredPanelPutsItsScreenOutOfReach) {
-  auto count_unreachable = [&] {
-    return EvalJs(wallet(), "document.querySelectorAll('[inert]').length")
-        .ExtractInt();
-  };
-  ASSERT_TRUE(base::test::RunUntil([&] {
-    return EvalJs(wallet(), "!!document.querySelector('#mountPoint')")
-        .ExtractBool();
-  }));
-  const int unreachable_before = count_unreachable();
+  const int unreachable_before =
+      EvalJs(wallet(), "document.querySelectorAll('[inert]').length")
+          .ExtractInt();
 
   GetWebUIController()->SetOccluded(true);
 
-  EXPECT_TRUE(base::test::RunUntil(
-      [&] { return count_unreachable() > unreachable_before; }));
+  // Waits in the page, so there is no polling from here. `childList` is
+  // watched too, for a screen that is added already out of reach.
+  EXPECT_TRUE(EvalJs(wallet(),
+                     content::JsReplace(
+                         R"(new Promise((resolve) => {
+                              const count = () =>
+                                  document.querySelectorAll('[inert]').length;
+                              if (count() > $1) {
+                                resolve(true);
+                                return;
+                              }
+                              const observer = new MutationObserver(() => {
+                                if (count() > $1) {
+                                  observer.disconnect();
+                                  resolve(true);
+                                }
+                              });
+                              observer.observe(document, {
+                                attributes: true,
+                                attributeFilter: ['inert'],
+                                childList: true,
+                                subtree: true,
+                              });
+                            }))",
+                         unreachable_before))
+                  .ExtractBool());
 }
 
 IN_PROC_BROWSER_TEST_F(WalletPanelUIBrowserTest, HideNetworkInSettings) {
