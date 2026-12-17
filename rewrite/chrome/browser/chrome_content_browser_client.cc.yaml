@@ -1,0 +1,50 @@
+# Copyright (c) 2026 The Brave Authors. All rights reserved.
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this file,
+# You can obtain one at https://mozilla.org/MPL/2.0/.
+
+substitutions:
+  - description: |-
+      Propagate container storage partition in ChromeContentBrowserClient::OpenURL.
+
+      Service worker clients.openWindow() calls ContentBrowserClient::OpenURL()
+      with the worker's SiteInstance, but OpenURLParams does not carry
+      source_site_instance. Without propagating the container
+      StoragePartitionConfig onto NavigateParams, opened tabs fall back to the
+      default storage partition and break container isolation.
+    add_after_line:
+      line: 'nav_params.FillNavigateParamsFromOpenURLParams(params);'
+      code: |-
+        #if BUILDFLAG(ENABLE_CONTAINERS)
+          containers::MaybeSetStoragePartitionConfig(site_instance, nav_params);
+        #endif  // BUILDFLAG(ENABLE_CONTAINERS)
+
+  - description: |-
+      Guard against a null profile in AddChromeSchemeFactories.
+
+      web_contents->GetBrowserContext() can resolve to a null Profile (for
+      example with extensions enabled on Android), so bail out before passing it
+      to factories that dereference it.
+    regex:
+      re_pattern:
+        '(void
+        ChromeContentBrowserClient::AddChromeSchemeFactories\(.*?\)\s*\{\s*Profile\*
+        profile
+        =\s*Profile::FromBrowserContext\(web_contents->GetBrowserContext\(\)\);)'
+      re_flags: [DOTALL]
+      replace: |-
+        \1
+          if (!profile) {
+            return;
+          }
+
+  - description: |-
+      Force first-party storage keys for Brave-specific origins.
+
+      Leo workspace origins must see the same storage (IndexedDB directory
+      handles and the viewer's service worker) whether loaded top-level or
+      embedded in an iframe.
+    preempt_function_impl:
+      function_name: ChromeContentBrowserClient::ShouldUseFirstPartyStorageKey
+      return_if: BraveShouldUseFirstPartyStorageKey(origin)
+      return_value: 'true'

@@ -56,6 +56,18 @@ bool BraveShouldUseFirstPartyStorageKey(const url::Origin& origin) {
 
 }  // namespace
 
+struct NavigateParams;
+
+namespace content {
+class SiteInstance;
+}  // namespace content
+
+namespace containers {
+// Implemented in brave/browser/containers/containers_navigator_utils.cc.
+void MaybeSetStoragePartitionConfig(content::SiteInstance* site_instance,
+                                    NavigateParams& nav_params);
+}  // namespace containers
+
 #include <chrome/browser/chrome_content_browser_client.cc>
 #undef HandleNewTabURLRewrite
 #undef HandleNewTabURLReverseRewrite
