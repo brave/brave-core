@@ -26,6 +26,14 @@ namespace {
 
 constexpr base::TimeDelta kExtractionTimeout = base::Seconds(30);
 
+void DeleteTempFile(const base::FilePath& path) {
+  // BLOCK_SHUTDOWN: don't leave a copy of the user's upload behind.
+  base::ThreadPool::PostTask(FROM_HERE,
+                             {base::MayBlock(), base::TaskPriority::BEST_EFFORT,
+                              base::TaskShutdownBehavior::BLOCK_SHUTDOWN},
+                             base::GetDeleteFileCallback(path));
+}
+
 }  // namespace
 
 PdfTextExtractorAndroid::PdfTextExtractorAndroid() = default;
@@ -64,7 +72,7 @@ void PdfTextExtractorAndroid::ExtractText(
       {base::MayBlock(), base::TaskPriority::USER_VISIBLE,
        base::TaskShutdownBehavior::SKIP_ON_SHUTDOWN},
       base::BindOnce(&WriteBytesToTempFile, std::move(file_bytes), extension),
-      base::BindOnce(&PdfTextExtractorAndroid::OnTempFileWritten,
+      base::BindOnce(&PdfTextExtractorAndroid::OnTempFileWrittenOrDelete,
                      weak_ptr_factory_.GetWeakPtr()));
 }
 
@@ -73,6 +81,17 @@ void PdfTextExtractorAndroid::OnTextExtracted(JNIEnv* env,
   // Java has dropped its pointer, so skip destroy().
   java_bridge_.Reset();
   Finish(std::move(text));
+}
+
+// static
+void PdfTextExtractorAndroid::OnTempFileWrittenOrDelete(
+    base::WeakPtr<PdfTextExtractorAndroid> extractor,
+    std::optional<base::FilePath> temp_path) {
+  if (extractor) {
+    extractor->OnTempFileWritten(std::move(temp_path));
+  } else if (temp_path) {
+    DeleteTempFile(*temp_path);
+  }
 }
 
 void PdfTextExtractorAndroid::OnTempFileWritten(
@@ -108,12 +127,7 @@ void PdfTextExtractorAndroid::Cleanup() {
     java_bridge_.Reset();
   }
   if (!temp_file_path_.empty()) {
-    // BLOCK_SHUTDOWN: don't leave a copy of the user's upload behind.
-    base::ThreadPool::PostTask(
-        FROM_HERE,
-        {base::MayBlock(), base::TaskPriority::BEST_EFFORT,
-         base::TaskShutdownBehavior::BLOCK_SHUTDOWN},
-        base::GetDeleteFileCallback(temp_file_path_));
+    DeleteTempFile(temp_file_path_);
     temp_file_path_.clear();
   }
 }

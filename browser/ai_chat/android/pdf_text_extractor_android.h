@@ -40,6 +40,10 @@ class PdfTextExtractorAndroid : public FileTextExtractor {
   void OnTextExtracted(JNIEnv* env, std::optional<std::string> text);
 
  private:
+  // Deletes the file if |extractor| is gone.
+  static void OnTempFileWrittenOrDelete(
+      base::WeakPtr<PdfTextExtractorAndroid> extractor,
+      std::optional<base::FilePath> temp_path);
   void OnTempFileWritten(std::optional<base::FilePath> temp_path);
   void Finish(std::optional<std::string> result);
   void Cleanup();

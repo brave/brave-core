@@ -29,6 +29,13 @@
 #include "testing/gtest/include/gtest/gtest.h"
 
 #if BUILDFLAG(IS_ANDROID)
+#include <set>
+
+#include "base/files/file_enumerator.h"
+#include "base/functional/callback_helpers.h"
+#include "base/task/bind_post_task.h"
+#include "base/task/thread_pool/thread_pool_instance.h"
+#include "base/test/run_until.h"
 #include "brave/browser/ai_chat/android/pdf_text_extractor_android.h"
 #else
 #include "brave/browser/ai_chat/pdf_text_extractor.h"
@@ -133,6 +140,34 @@ IN_PROC_BROWSER_TEST_F(PdfTextExtractorBrowserTest, CorruptPdf_ReturnsNullopt) {
   EXPECT_EQ(
       ExtractText(std::vector<uint8_t>(kCorruptPdf.begin(), kCorruptPdf.end())),
       std::nullopt);
+}
+
+IN_PROC_BROWSER_TEST_F(PdfTextExtractorBrowserTest,
+                       DestroyDuringTempFileWrite_DeletesTempFile) {
+  base::ScopedAllowBlockingForTesting allow_blocking;
+  base::FilePath temp_dir;
+  ASSERT_TRUE(base::GetTempDir(&temp_dir));
+  auto pdfs_in_temp_dir = [&] {
+    std::set<base::FilePath> pdfs;
+    base::FileEnumerator(temp_dir, /*recursive=*/false,
+                         base::FileEnumerator::FILES,
+                         FILE_PATH_LITERAL("*.pdf"))
+        .ForEach([&](const base::FilePath& path) { pdfs.insert(path); });
+    return pdfs;
+  };
+  const std::set<base::FilePath> pdfs_before = pdfs_in_temp_dir();
+
+  auto extractor = CreateExtractor();
+  extractor->ExtractText(browser_context(), ReadTestPdf("dummy.pdf"),
+                         FILE_PATH_LITERAL("pdf"), base::DoNothing());
+  extractor.reset();
+
+  base::test::TestFuture<void> written;
+  base::ThreadPoolInstance::Get()->FlushAsyncForTesting(
+      base::BindPostTaskToCurrentDefault(written.GetCallback()));
+  ASSERT_TRUE(written.Wait());
+  EXPECT_TRUE(
+      base::test::RunUntil([&] { return pdfs_in_temp_dir() == pdfs_before; }));
 }
 
 // Catches failed opens leaking the isolated process, which breaks later ones.
