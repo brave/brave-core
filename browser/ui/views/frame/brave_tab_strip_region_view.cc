@@ -43,6 +43,7 @@
 #include "ui/views/controls/button/button_controller.h"
 #include "ui/views/controls/label.h"
 #include "ui/views/layout/flex_layout_types.h"
+#include "ui/views/layout/layout_manager.h"
 #include "ui/views/repeat_controller.h"
 #include "ui/views/view_class_properties.h"
 #include "ui/views/view_utils.h"
@@ -230,6 +231,18 @@ ui::DropTargetEvent ConvertRootLocation(views::View* view,
   return converted_event;
 }
 #endif
+
+std::optional<gfx::Insets> GetInsetsProperty(
+    const views::View* view,
+    const ui::ClassProperty<gfx::Insets*>* key) {
+  if (!view) {
+    return std::nullopt;
+  }
+  if (const gfx::Insets* insets = view->GetProperty(key)) {
+    return *insets;
+  }
+  return std::nullopt;
+}
 
 }  // namespace
 
@@ -561,6 +574,14 @@ void BraveHorizontalTabStripRegionView::Layout(PassKey) {
 }
 
 void BraveHorizontalTabStripRegionView::UpdateTabStripMargin() {
+  // FlexLayout doesn't observe margin property changes and caches its layout
+  // per host size, so remember the current margins to tell below whether the
+  // cached flex allocation became stale.
+  const auto old_tab_strip_margins =
+      GetInsetsProperty(tab_strip_, views::kMarginsKey);
+  const auto old_scroll_button_margins =
+      GetInsetsProperty(tab_scroll_next_button_, views::kMarginsKey);
+
   HorizontalTabStripRegionView::UpdateTabStripMargin();
 
   BrowserWindowInterface* browser_window_interface =
@@ -611,6 +632,16 @@ void BraveHorizontalTabStripRegionView::UpdateTabStripMargin() {
   // visible. So this should be called after the right margin for tab strip is
   // set.
   UpdateTrailingScrollButtonMargin(vertical_tabs);
+
+  // Recompute flex allocations only when the margins actually changed. This
+  // only drops the layout manager's cache; it doesn't invalidate the containing
+  // window again during layout.
+  if (old_tab_strip_margins !=
+          GetInsetsProperty(tab_strip_, views::kMarginsKey) ||
+      old_scroll_button_margins !=
+          GetInsetsProperty(tab_scroll_next_button_, views::kMarginsKey)) {
+    GetLayoutManager()->InvalidateLayout();
+  }
 }
 
 void BraveHorizontalTabStripRegionView::UpdateTrailingScrollButtonMargin(
@@ -654,7 +685,7 @@ void BraveHorizontalTabStripRegionView::UpdateTrailingScrollButtonMargin(
     if (auto* current = tab_strip_->GetProperty(views::kMarginsKey)) {
       tab_strip_->SetProperty(views::kMarginsKey,
                               gfx::Insets::TLBR(0, current->left(), 0, 0));
-      tab_strip_->InvalidateLayout();
+      tab_strip_->InvalidateLayout(/*avoid_propagate_during_layout=*/true);
     }
   } else {
     tab_scroll_next_button_->ClearProperty(views::kMarginsKey);

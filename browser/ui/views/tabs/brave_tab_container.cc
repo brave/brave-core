@@ -218,6 +218,13 @@ gfx::Size BraveTabContainer::CalculatePreferredSize(
   }
 
   if (!ShouldShowVerticalTabs()) {
+    if (IsHorizontalScrollableTabStripEnabled()) {
+      // Scrolled tab bounds cannot determine the viewport's preferred width.
+      // In particular, animation bounds already include the scroll offset.
+      return gfx::Size(override_available_width_for_tabs_.value_or(
+                           layout_helper_->CalculatePreferredWidth()),
+                       GetLayoutConstant(LayoutConstant::kTabStripHeight));
+    }
     return TabContainer::CalculatePreferredSize(available_size);
   }
 
@@ -730,8 +737,13 @@ void BraveTabContainer::Layout(PassKey) {
     return;
   }
 
-  // If size hasn't changed since last layout, no need to relayout tabs.
-  if (last_layout_size_ == size()) {
+  // If size hasn't changed since last layout, no need to relayout tabs. This
+  // doesn't hold for the horizontal strip: tabs are sized for the width
+  // available to the tab strip, which can change while its size doesn't (e.g.
+  // scroll buttons are shown or hidden). TabStrip::Layout() relies on this
+  // layout to pick up such changes.
+  if (scroll_direction == views::LayoutOrientation::kVertical &&
+      last_layout_size_ == size()) {
     UpdateAccessibleTabIndicesIfNeeded();
     return;
   }
