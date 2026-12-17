@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/tab_search_bubble_host.h b/chrome/browser/ui/views/tab_search_bubble_host.h
-index a38627096d9545e7caa6648cfa24c0e448396316..55ccb8b51d94eec5fd8fe1c26ad813f75ffc73f8 100644
+index a38627096d9545e7caa6648cfa24c0e448396316..3e4ed57821ede67172dfef2147da4f57827a4801 100644
 --- a/chrome/browser/ui/views/tab_search_bubble_host.h
 +++ b/chrome/browser/ui/views/tab_search_bubble_host.h
-@@ -75,6 +75,16 @@ class TabSearchBubbleHost : public views::WidgetObserver,
+@@ -75,6 +75,18 @@ class TabSearchBubbleHost : public views::WidgetObserver,
      return bubble_created_time_;
    }
  
@@ -12,6 +12,8 @@ index a38627096d9545e7caa6648cfa24c0e448396316..55ccb8b51d94eec5fd8fe1c26ad813f7
 +  bool use_brave_vertical_tab() const {
 +    return use_brave_vertical_tab_;
 +  }
++
++  views::Button* button_for_testing() { return button_; }
 +
 + protected:
 +  bool use_brave_vertical_tab_ = false;
