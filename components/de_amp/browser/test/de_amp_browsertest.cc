@@ -353,6 +353,25 @@ IN_PROC_BROWSER_TEST_F(DeAmpBrowserTest,
             second);
 }
 
+IN_PROC_BROWSER_TEST_F(DeAmpBrowserTest, ReloadCanonicalDoesNotSpoofOmnibox) {
+  TogglePref(true);
+  SetAmpOnRefetchHandler(kTestAmpOnRefetchPage, kTestHungCanonicalPage);
+  SetHungRequestHandler(kTestHungCanonicalPage);
+  StartServer();
+
+  const GURL first = https_server_->GetURL(kTestHost, kTestAmpOnRefetchPage);
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), first));
+
+  const GURL hung_canonical_url(Location(kTestHungCanonicalPage));
+  content::TestNavigationManager canonical_manager(web_contents(),
+                                                   hung_canonical_url);
+  web_contents()->GetController().Reload(content::ReloadType::NORMAL, false);
+  ASSERT_TRUE(canonical_manager.WaitForRequestStart());
+
+  EXPECT_EQ(web_contents()->GetLastCommittedURL(), first);
+  EXPECT_EQ(web_contents()->GetController().GetVisibleEntry()->GetURL(), first);
+}
+
 IN_PROC_BROWSER_TEST_F(DeAmpBrowserTest, ContentDispositionAttachment) {
   TogglePref(true);
   // AMP page served with Content-Disposition: attachment should not be

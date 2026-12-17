@@ -299,6 +299,26 @@ IN_PROC_BROWSER_TEST_F(DebounceBrowserTest, BackDebouncedDoesNotSpoofOmnibox) {
             start_url);
 }
 
+IN_PROC_BROWSER_TEST_F(DebounceBrowserTest,
+                       ReloadDebouncedDoesNotSpoofOmnibox) {
+  ASSERT_TRUE(InstallMockExtension());
+  GURL base_url = embedded_test_server()->GetURL("simple.a.com", "/");
+  GURL landing_url = embedded_test_server()->GetURL("simple.b.com", "/");
+  GURL original_url = add_redirect_param(base_url, landing_url);
+
+  ToggleDebouncePref(false);
+  NavigateToURLAndWaitForRedirects(original_url, original_url);
+  ToggleDebouncePref(true);
+
+  content::TestNavigationManager landing_manager(web_contents(), landing_url);
+  web_contents()->GetController().Reload(content::ReloadType::NORMAL, false);
+  ASSERT_TRUE(landing_manager.WaitForRequestStart());
+
+  EXPECT_EQ(web_contents()->GetLastCommittedURL(), original_url);
+  EXPECT_EQ(web_contents()->GetController().GetVisibleEntry()->GetURL(),
+            original_url);
+}
+
 // Test base64-encoded redirection by query parameter.
 IN_PROC_BROWSER_TEST_F(DebounceBrowserTest, Base64Redirect) {
   ASSERT_TRUE(InstallMockExtension());
