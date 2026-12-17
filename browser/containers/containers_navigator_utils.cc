@@ -7,6 +7,7 @@
 
 #include <optional>
 
+#include "base/feature_list.h"
 #include "brave/browser/containers/container_specifier_utils.h"
 #include "brave/browser/containers/containers_service_factory.h"
 #include "brave/components/containers/content/browser/storage_partition_utils.h"
@@ -19,6 +20,7 @@
 #include "chrome/browser/ui/browser_window/public/browser_window_interface.h"
 #include "chrome/browser/ui/navigator/browser_navigator_params.h"
 #include "content/public/browser/security_principal.h"
+#include "content/public/browser/site_instance.h"
 #include "ui/base/mojom/window_open_disposition.mojom.h"
 #include "ui/base/page_transition_types.h"
 
@@ -85,6 +87,15 @@ GetStoragePartitionConfigToInherit(const NavigateParams& params) {
   }
 
   return GetNewTabTargetStoragePartitionConfig(params);
+}
+
+void MaybeSetStoragePartitionConfig(content::SiteInstance* site_instance,
+                                    NavigateParams& nav_params) {
+  if (base::FeatureList::IsEnabled(features::kContainers) && site_instance &&
+      !nav_params.storage_partition_config) {
+    nav_params.storage_partition_config = MaybeInheritStoragePartition(
+        site_instance->GetSecurityPrincipal().GetStoragePartitionConfig());
+  }
 }
 
 }  // namespace containers

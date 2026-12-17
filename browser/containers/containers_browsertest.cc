@@ -12,6 +12,7 @@
 #include "base/files/file_path.h"
 #include "base/files/file_util.h"
 #include "base/location.h"
+#include "base/scoped_observation.h"
 #include "base/strings/string_split.h"
 #include "base/test/run_until.h"
 #include "base/test/test_future.h"
@@ -33,6 +34,8 @@
 #include "brave/components/containers/core/common/switches.h"
 #include "brave/components/containers/core/mojom/containers.mojom.h"
 #include "brave/grit/brave_generated_resources.h"
+#include "chrome/browser/background_fetch/background_fetch_delegate_factory.h"
+#include "chrome/browser/background_fetch/background_fetch_delegate_impl.h"
 #include "chrome/browser/browsing_data/chrome_browsing_data_remover_constants.h"
 #include "chrome/browser/prefs/session_startup_pref.h"
 #include "chrome/browser/profiles/profile.h"
@@ -69,6 +72,10 @@
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/browsing_data/core/pref_names.h"
 #include "components/content_settings/core/browser/host_content_settings_map.h"
+#include "components/offline_items_collection/core/launch_location.h"
+#include "components/offline_items_collection/core/offline_content_provider.h"
+#include "components/offline_items_collection/core/offline_item.h"
+#include "components/offline_items_collection/core/open_params.h"
 #include "components/permissions/permission_request_manager.h"
 #include "components/permissions/request_type.h"
 #include "components/permissions/test/mock_permission_prompt_factory.h"
@@ -182,6 +189,37 @@ std::optional<std::string> GetContainerPartitionNameOfTabAt(
   }
   return config->partition_name();
 }
+
+class OfflineItemAddedWaiter
+    : public offline_items_collection::OfflineContentProvider::Observer {
+ public:
+  explicit OfflineItemAddedWaiter(
+      offline_items_collection::OfflineContentProvider* provider) {
+    observation_.Observe(provider);
+  }
+
+  offline_items_collection::ContentId Wait() { return item_id_.Take(); }
+
+  void OnItemsAdded(
+      const offline_items_collection::OfflineContentProvider::OfflineItemList&
+          items) override {
+    if (!item_id_.IsReady() && !items.empty()) {
+      item_id_.SetValue(items.front().id);
+    }
+  }
+  void OnItemRemoved(const offline_items_collection::ContentId& id) override {}
+  void OnItemUpdated(const offline_items_collection::OfflineItem& item,
+                     const std::optional<offline_items_collection::UpdateDelta>&
+                         update_delta) override {}
+  void OnContentProviderGoingDown() override { observation_.Reset(); }
+
+ private:
+  base::ScopedObservation<
+      offline_items_collection::OfflineContentProvider,
+      offline_items_collection::OfflineContentProvider::Observer>
+      observation_{this};
+  base::test::TestFuture<offline_items_collection::ContentId> item_id_;
+};
 
 }  // namespace
 
@@ -1030,6 +1068,103 @@ IN_PROC_BROWSER_TEST_F(ContainersBrowserTest, IsolateServiceWorkers) {
                             CheckServiceWorkerRegisteredJS(scope)));
   EXPECT_EQ(1, content::EvalJs(web_contents_container_b,
                                GetServiceWorkerRegistrationCountJS()));
+}
+
+IN_PROC_BROWSER_TEST_F(
+    ContainersBrowserTest,
+    BackgroundFetchClickOpenWindowInheritsContainerStoragePartition) {
+  const GURL url("https://a.test/containers/container_test.html");
+  const GURL worker_url("https://a.test/containers/container_worker.js");
+  const std::string scope = "https://a.test/containers/";
+  const GURL expected_opened_url(
+      "https://a.test/containers/container_test.html?from=bgfetch");
+
+  // Seed default storage partition with cookies and localStorage.
+  ASSERT_TRUE(ui_test_utils::NavigateToURL(browser(), url));
+  content::WebContents* default_contents =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  ASSERT_TRUE(default_contents);
+  ASSERT_TRUE(content::ExecJs(default_contents,
+                              SetCookieJS("default_cookie", "default_value")));
+  ASSERT_TRUE(content::ExecJs(
+      default_contents, SetLocalStorageJS("default_key", "default_value")));
+
+  // Open a tab in a container and seed its isolated storage.
+  NavigateParams params(browser(), url, ui::PAGE_TRANSITION_LINK);
+  params.disposition = ui::mojom::WindowOpenDisposition::kNewForegroundTab;
+  params.storage_partition_config = content::StoragePartitionConfig::Create(
+      browser()->GetProfile(), kContainersStoragePartitionDomain,
+      kTestContainerId, browser()->GetProfile()->IsOffTheRecord());
+  ui_test_utils::NavigateToURL(&params);
+
+  content::WebContents* container_contents =
+      browser()->tab_strip_model()->GetActiveWebContents();
+  ASSERT_TRUE(container_contents);
+  ASSERT_NE(container_contents, default_contents);
+  ASSERT_TRUE(content::ExecJs(
+      container_contents, SetCookieJS("container_cookie", "container_value")));
+  ASSERT_TRUE(
+      content::ExecJs(container_contents,
+                      SetLocalStorageJS("container_key", "container_value")));
+
+  // Register the service worker inside the container.
+  ASSERT_EQ("registered",
+            content::EvalJs(container_contents,
+                            RegisterServiceWorkerJS(worker_url.spec(), scope)));
+
+  BackgroundFetchDelegateImpl* delegate =
+      BackgroundFetchDelegateFactory::GetForProfile(browser()->GetProfile());
+  ASSERT_TRUE(delegate);
+  OfflineItemAddedWaiter item_waiter(delegate);
+
+  // Start a Background Fetch from the container's service worker registration.
+  ASSERT_EQ("container-bgfetch",
+            content::EvalJs(container_contents,
+                            "(async () => {"
+                            "  const reg = await navigator.serviceWorker.ready;"
+                            "  const bgFetch = await reg.backgroundFetch.fetch("
+                            "      'container-bgfetch',"
+                            "      ['/containers/container_test.html'],"
+                            "      {title: 'Container Fetch'});"
+                            "  return bgFetch.id;"
+                            "})()"));
+
+  offline_items_collection::ContentId item_id = item_waiter.Wait();
+
+  // Clicking the download card dispatches backgroundfetchclick, where the
+  // worker calls clients.openWindow().
+  content::WebContentsAddedObserver new_tab_observer;
+  delegate->OpenItem(
+      offline_items_collection::OpenParams(
+          offline_items_collection::LaunchLocation::DOWNLOAD_HOME),
+      item_id);
+
+  content::WebContents* opened_contents = new_tab_observer.GetWebContents();
+  ASSERT_TRUE(opened_contents);
+  ASSERT_TRUE(content::WaitForLoadStop(opened_contents));
+  EXPECT_EQ(expected_opened_url, opened_contents->GetLastCommittedURL());
+
+  // The opened tab must stay in the container's storage partition and must not
+  // see default-partition cookies or localStorage.
+  const content::StoragePartitionConfig opened_config =
+      opened_contents->GetPrimaryMainFrame()
+          ->GetStoragePartition()
+          ->GetConfig();
+  EXPECT_EQ(kContainersStoragePartitionDomain,
+            opened_config.partition_domain());
+  EXPECT_EQ(kTestContainerId, opened_config.partition_name());
+
+  const std::string opened_cookies =
+      content::EvalJs(opened_contents, GetCookiesJS()).ExtractString();
+  EXPECT_NE(std::string::npos,
+            opened_cookies.find("container_cookie=container_value"));
+  EXPECT_EQ(std::string::npos,
+            opened_cookies.find("default_cookie=default_value"));
+  EXPECT_EQ(
+      "container_value",
+      content::EvalJs(opened_contents, GetLocalStorageJS("container_key")));
+  EXPECT_EQ(base::Value(),
+            content::EvalJs(opened_contents, GetLocalStorageJS("default_key")));
 }
 
 IN_PROC_BROWSER_TEST_F(ContainersBrowserTest, OpenUrlInContainer) {
