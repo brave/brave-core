@@ -24,6 +24,17 @@ struct SignMessageRequestView: View {
   var action: (_ approved: Bool) -> Void
 
   @State private var isWarningShown: Bool = false
+
+  /// The request whose sign button has been visible long enough to accept a
+  /// tap. Nil until the delay elapses, and stale as soon as a new request is
+  /// shown, so a tap aimed elsewhere cannot approve a request that was just
+  /// drawn.
+  @State private var signEnabledRequestId: Int32?
+
+  private var isSignDelayed: Bool {
+    signEnabledRequestId != request.id
+  }
+
   @Environment(\.sizeCategory) private var sizeCategory
   @ScaledMetric private var blockieSize = 54
   private let maxBlockieSize: CGFloat = 108
@@ -126,6 +137,11 @@ struct SignMessageRequestView: View {
     .onAppear {
       isWarningShown = request.signData.isWarningsNeeded
     }
+    .task(id: request.id) {
+      try? await Task.sleep(for: WalletConstants.confirmationDisabledDelay)
+      guard !Task.isCancelled else { return }
+      signEnabledRequestId = request.id
+    }
   }
 
   /// Cancel & Sign button container
@@ -146,15 +162,18 @@ struct SignMessageRequestView: View {
     if isWarningShown {
       cancelButton
       Button {  // Continue
+        guard !isSignDelayed else { return }
         isWarningShown = false
       } label: {
         Text(Strings.Wallet.continueButtonTitle)
       }
       .buttonStyle(.filled)
       .controlSize(.large)
+      .disabled(isSignDelayed)
     } else {
       cancelButton
       Button {  // approve
+        guard !isSignDelayed else { return }
         action(true)
       } label: {
         Label(Strings.Wallet.sign, braveSystemImage: "leo.key")
@@ -162,7 +181,7 @@ struct SignMessageRequestView: View {
       }
       .buttonStyle(.filled)
       .controlSize(.large)
-      .disabled(requestIndex != 0)
+      .disabled(requestIndex != 0 || isSignDelayed)
     }
   }
 
