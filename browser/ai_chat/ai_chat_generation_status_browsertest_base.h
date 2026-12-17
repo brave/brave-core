@@ -11,6 +11,7 @@
 #include <string_view>
 #include <vector>
 
+#include "base/location.h"
 #include "base/test/scoped_feature_list.h"
 #include "brave/browser/ai_chat/ai_chat_conversation_ui_browsertest_base.h"
 #include "brave/components/ai_chat/core/browser/tools/mock_tool.h"
@@ -64,13 +65,18 @@ class AIChatGenerationStatusBrowserTestBase
 
   void ClickNotification(std::string_view uuid);
 
+  // Returns the entries frame's committed conversation UUID, or empty if none.
   std::string CurrentConversationUuid();
 
   // Shows the background conversation in browser()'s side panel. Returns the
   // panel's contents, or null if it didn't open.
   content::WebContents* OpenPanelOnConversation();
 
-  void ShowAndClickNotification(const std::string& uuid);
+  // Shows a completion notification for |uuid| in browser()'s profile, asserts
+  // it is the only one, clicks it, and checks that it dismisses.
+  void ShowAndClickNotification(
+      const std::string& uuid,
+      base::Location location = base::Location::Current());
 
   // Streams |event| as part of a held response, without releasing it.
   static void SendEvent(const MockGenerateCallbacks& response,
