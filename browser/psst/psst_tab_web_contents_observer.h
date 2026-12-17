@@ -131,7 +131,8 @@ class PsstTabWebContentsObserver : public tabs::ContentsObservingTabFeature {
       std::unique_ptr<MatchedRule> rule,
       base::Value user_script_result,
       const std::vector<std::string>& perform_for_uids);
-  void OnPolicyScriptResult(base::Value script_result);
+  void OnPolicyScriptResult(std::unique_ptr<MatchedRule> rule,
+                            base::Value script_result);
   void RunWithTimeout(const std::string& script,
                       bool is_async,
                       InsertScriptInPageCallback callback);
