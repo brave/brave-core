@@ -290,7 +290,14 @@ public class CustomizeBraveMenu {
         return bundle;
     }
 
-    private static void populateMenuItemData(
+    /**
+     * Converts menu items into parcelable data, with their saved visibility. Dividers are skipped.
+     *
+     * @param resources the resources used to access the entry name of a given menu item ID
+     * @param menuItemDataList the list to add the menu item data to
+     * @param menuItems the menu items to convert
+     */
+    public static void populateMenuItemData(
             final Resources resources,
             final List<MenuItemData> menuItemDataList,
             final MVCListAdapter.ModelList menuItems) {
@@ -327,6 +334,25 @@ public class CustomizeBraveMenu {
         }
         return ChromeSharedPreferences.getInstance()
                 .readBoolean(getFormattedSharedPreferenceMenuItemName(resourceName), true);
+    }
+
+    /**
+     * Saves whether a menu item is visible, as the Customize menu settings screen does.
+     *
+     * @param resources the resources used to access the entry name of a given menu item ID
+     * @param itemId the resource ID of the menu item
+     * @param visible whether the menu item is shown
+     */
+    public static void setVisible(final Resources resources, final int itemId, boolean visible) {
+        String resourceName;
+        try {
+            resourceName = resources.getResourceEntryName(itemId);
+        } catch (Resources.NotFoundException notFoundException) {
+            assert false : "Resource not found for item with ID " + itemId;
+            return;
+        }
+        ChromeSharedPreferences.getInstance()
+                .writeBoolean(getFormattedSharedPreferenceMenuItemName(resourceName), visible);
     }
 
     /**
