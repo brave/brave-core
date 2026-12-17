@@ -310,7 +310,11 @@ void SharedPinnedTabService::OnBrowserActivated(
 
   auto* model = browser->GetTabStripModel();
   DVLOG(2) << __FUNCTION__ << " " << model->count();
-  DCHECK_LT(0, model->count()) << "We're assuming that browser has tabs";
+  if (model->empty()) {
+    // A window can be activated before its first tab is added. It's
+    // synchronized the next time it's activated with tabs.
+    return;
+  }
 
   SynchronizeNewBrowser(browser);
 
