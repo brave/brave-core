@@ -124,6 +124,11 @@ class SidebarService : public KeyedService {
     size_t default_index = 0;
   };
 
+  // Locates the pending default of `type`. Returns an end iterator if absent.
+  static std::vector<PendingDefault>::iterator FindPendingDefault(
+      std::vector<PendingDefault>& pending_defaults,
+      SidebarItem::BuiltInItemType type);
+
   // Builds items_ once, at construction.
   void LoadSidebarItems();
 

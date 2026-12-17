@@ -50,16 +50,6 @@ auto FindBuiltInItem(Range& items, SidebarItem::BuiltInItemType type) {
   return std::ranges::find(items, type, &SidebarItem::built_in_item_type);
 }
 
-// Same, over a range of PendingDefault rather than of SidebarItem. A template
-// because PendingDefault is private to SidebarService.
-template <typename Range>
-auto FindPendingDefault(Range& pending_defaults,
-                        SidebarItem::BuiltInItemType type) {
-  return std::ranges::find_if(pending_defaults, [type](const auto& pending) {
-    return pending.item.built_in_item_type == type;
-  });
-}
-
 // Serializes `item` for the kSidebarItems pref. Built-in items are stored only
 // to preserve their order, so they need nothing but their type - the rest of
 // their properties come from the BuiltInItemProvider on load.
@@ -342,6 +332,16 @@ void SidebarService::LoadSidebarItems() {
   LoadStoredItems(pending_defaults);
   RemoveUserHiddenDefaults(pending_defaults);
   InsertUnseenDefaults(pending_defaults);
+}
+
+// static
+std::vector<SidebarService::PendingDefault>::iterator
+SidebarService::FindPendingDefault(
+    std::vector<PendingDefault>& pending_defaults,
+    SidebarItem::BuiltInItemType type) {
+  return std::ranges::find_if(pending_defaults, [type](const auto& pending) {
+    return pending.item.built_in_item_type == type;
+  });
 }
 
 void SidebarService::LoadStoredItems(
