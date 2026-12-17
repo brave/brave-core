@@ -8,6 +8,7 @@
 #include "base/command_line.h"
 #include "base/test/scoped_feature_list.h"
 #include "brave/browser/ui/tabs/brave_tab_menu_model.h"
+#include "brave/browser/ui/tabs/brave_tab_prefs.h"
 #include "brave/browser/ui/tabs/public/switches.h"
 #include "brave/browser/ui/views/tabs/brave_browser_tab_strip_controller.h"
 #include "brave/components/containers/buildflags/buildflags.h"
@@ -26,6 +27,7 @@
 #include "chrome/test/base/in_process_browser_test.h"
 #include "chrome/test/base/ui_test_utils.h"
 #include "components/grit/brave_components_strings.h"
+#include "components/prefs/pref_service.h"
 #include "content/public/test/browser_test.h"
 #include "testing/gmock/include/gmock/gmock.h"
 #include "ui/base/l10n/l10n_util.h"
@@ -159,6 +161,10 @@ IN_PROC_BROWSER_TEST_F(BraveTabMenuBrowserTest,
 
 IN_PROC_BROWSER_TEST_F(BraveTabMenuBrowserTest,
                        BringAllTabsToThisWindow_TabsInOrder) {
+  // Each window needs its own pinned tabs.
+  browser()->GetProfile()->GetPrefs()->SetBoolean(brave_tabs::kSharedPinnedTab,
+                                                  false);
+
   // Prepare a new browser with multiple tabs.
   auto* new_browser = CreateBrowser(/*incognito=*/false);
   constexpr auto kNewTabCount = 4;
