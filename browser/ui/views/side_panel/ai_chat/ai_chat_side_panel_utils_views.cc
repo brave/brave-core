@@ -77,6 +77,38 @@ bool ShowsConversation(content::WebContents* contents,
          chat->page_handler()->displayed_conversation() == uuid;
 }
 
+bool ActivateConversationTab(BrowserWindowInterface* browser,
+                             std::string_view uuid,
+                             const GURL& conversation_url) {
+  auto* tabs = TabListInterface::From(browser);
+  if (!tabs) {
+    return false;
+  }
+  const int count = tabs->GetTabCount();
+  const int start = std::max(0, tabs->GetActiveIndex());
+  for (int i = 0; i < count; ++i) {
+    auto* tab = tabs->GetTab((start + i) % count);
+    if (tab && ShowsConversation(tab->GetContents(), uuid, conversation_url)) {
+      tabs->ActivateTab(tab->GetHandle());
+      return true;
+    }
+  }
+  return false;
+}
+
+bool HasOpenConversationPanel(BrowserWindowInterface* browser,
+                              std::string_view uuid,
+                              const GURL& conversation_url) {
+  auto* panel = SidePanelUI::From(browser);
+  if (!panel || panel->GetCurrentEntryId() != SidePanelEntryId::kChatUI) {
+    return false;
+  }
+  auto* view = BrowserView::GetBrowserViewForBrowser(browser);
+  return view && !view->side_panel()->IsClosing() &&
+         ShowsConversation(GetSidePanelWebContents(browser), uuid,
+                           conversation_url);
+}
+
 }  // namespace
 
 BrowserWindowInterface* GetBrowserForWebContents(
@@ -266,29 +298,12 @@ bool FocusOpenConversation(Profile* profile,
         if (browser->IsDeleteScheduled()) {
           return true;
         }
-        if (auto* tabs = TabListInterface::From(browser)) {
-          const int count = tabs->GetTabCount();
-          const int start = std::max(0, tabs->GetActiveIndex());
-          for (int i = 0; i < count; ++i) {
-            auto* tab = tabs->GetTab((start + i) % count);
-            if (tab &&
-                ShowsConversation(tab->GetContents(), conversation_uuid, url)) {
-              match = browser;
-              tabs->ActivateTab(tab->GetHandle());
-              return false;
-            }
-          }
+        if (ActivateConversationTab(browser, conversation_uuid, url)) {
+          match = browser;
+          return false;
         }
-
-        auto* panel = SidePanelUI::From(browser);
-        if (match || !panel ||
-            panel->GetCurrentEntryId() != SidePanelEntryId::kChatUI) {
-          return true;
-        }
-        auto* view = BrowserView::GetBrowserViewForBrowser(browser);
-        if (view && !view->side_panel()->IsClosing() &&
-            ShowsConversation(GetSidePanelWebContents(browser),
-                              conversation_uuid, url)) {
+        if (!match &&
+            HasOpenConversationPanel(browser, conversation_uuid, url)) {
           match = browser;
         }
         return true;

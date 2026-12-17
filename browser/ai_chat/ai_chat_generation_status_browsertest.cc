@@ -326,8 +326,9 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
   EXPECT_TRUE(completed.IsReady());
   EXPECT_EQ(tabs->active_index(), 0);
   ASSERT_EQ(other_tabs->count(), count + 1);
-  EXPECT_EQ(other_tabs->GetActiveWebContents()->GetVisibleURL(),
-            ConversationUrl(uuid));
+  auto* contents = other_tabs->GetActiveWebContents();
+  EXPECT_TRUE(content::WaitForLoadStop(contents));
+  EXPECT_EQ(contents->GetLastCommittedURL(), ConversationUrl(uuid));
 }
 
 IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
@@ -344,9 +345,10 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
   auto* tabs = browser()->GetTabStripModel();
   const int count = tabs->count();
   ShowAndClickNotification(uuid);
-  EXPECT_EQ(tabs->count(), count + 1);
-  EXPECT_EQ(tabs->GetActiveWebContents()->GetVisibleURL(),
-            ConversationUrl(uuid));
+  ASSERT_EQ(tabs->count(), count + 1);
+  auto* contents = tabs->GetActiveWebContents();
+  EXPECT_TRUE(content::WaitForLoadStop(contents));
+  EXPECT_EQ(contents->GetLastCommittedURL(), ConversationUrl(uuid));
   CompleteResponse(std::move(response));
 }
 
@@ -368,8 +370,9 @@ IN_PROC_BROWSER_TEST_F(AIChatGenerationStatusBrowserTest,
   const int count = tabs->count();
   ClickNotification(uuid);
   ASSERT_EQ(tabs->count(), count + 1);
-  EXPECT_EQ(tabs->GetActiveWebContents()->GetVisibleURL(),
-            ConversationUrl(uuid));
+  auto* contents = tabs->GetActiveWebContents();
+  EXPECT_TRUE(content::WaitForLoadStop(contents));
+  EXPECT_EQ(contents->GetLastCommittedURL(), ConversationUrl(uuid));
   EXPECT_TRUE(VerifyElementState("conversations-list"));
   EXPECT_TRUE(GetNotifications().empty());
 }

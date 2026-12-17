@@ -10,6 +10,7 @@
 #include <variant>
 
 #include "base/command_line.h"
+#include "base/location.h"
 #include "base/strings/strcat.h"
 #include "base/test/bind.h"
 #include "base/test/run_until.h"
@@ -154,7 +155,9 @@ AIChatGenerationStatusBrowserTestBase::OpenPanelOnConversation() {
 }
 
 void AIChatGenerationStatusBrowserTestBase::ShowAndClickNotification(
-    const std::string& uuid) {
+    const std::string& uuid,
+    base::Location location) {
+  SCOPED_TRACE(location.ToString());
   AIChatNotificationHelper(browser()->GetProfile())
       .ShowCompletionNotification(uuid, u"", /*needs_approval=*/false);
   ASSERT_EQ(GetNotifications().size(), 1u);
