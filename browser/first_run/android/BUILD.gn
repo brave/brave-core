@@ -78,6 +78,8 @@ android_resources("java_resources") {
     "java/res/layout/appearance_customizer_address_bar.xml",
     "java/res/layout/appearance_customizer_address_bar_content.xml",
     "java/res/layout/appearance_customizer_menu.xml",
+    "java/res/layout/appearance_customizer_menu_content.xml",
+    "java/res/layout/appearance_customizer_menu_item.xml",
     "java/res/layout/appearance_customizer_theme.xml",
     "java/res/layout/appearance_customizer_toolbar_shortcut.xml",
     "java/res/layout/appearance_customizer_toolbar_shortcut_content.xml",
