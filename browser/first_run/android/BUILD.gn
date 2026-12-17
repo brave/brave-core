@@ -118,6 +118,7 @@ robolectric_library("junit") {
   deps = [
     ":java",
     "//brave/android/java/org/chromium/chrome/browser/day_zero:java",
+    "//brave/browser/customize_menu/android:java",
     "//chrome/android/junit:chrome_junit_tests_helper",
     "//chrome/browser/ui/android/toolbar:adaptive_features_java",
     "//components/browser_ui/widget/android:java",
