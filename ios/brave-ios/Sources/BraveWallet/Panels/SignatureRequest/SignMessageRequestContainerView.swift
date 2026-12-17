@@ -26,6 +26,7 @@ struct SignMessageRequestContainerView: View {
     Group {
       if let ethSiweData = store.currentRequest.request.signData.ethSiweData {
         SignInWithEthereumView(
+          requestId: store.currentRequest.request.id,
           account: store.currentRequest.account,
           dappOriginInfo: store.currentRequest.request.dappOriginInfo,
           message: ethSiweData,
