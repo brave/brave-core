@@ -155,11 +155,8 @@ FeedGenerationInfo::FeedGenerationInfo(
     const FeedItems& feed_items,
     const Publishers& publishers,
     const Signals& signals,
-    const std::vector<std::string>& suggested_publisher_ids,
     const TopicsResult& topics)
-    : subscriptions_(subscriptions),
-      locale_(locale),
-      suggested_publisher_ids_(suggested_publisher_ids) {
+    : subscriptions_(subscriptions), locale_(locale) {
   this->feed_items_.reserve(feed_items.size());
   for (const auto& item : feed_items) {
     this->feed_items_.push_back(item->Clone());

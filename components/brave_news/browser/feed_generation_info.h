@@ -29,7 +29,6 @@ class FeedGenerationInfo {
                      const FeedItems& feed_items,
                      const Publishers& publishers,
                      const Signals& signals,
-                     const std::vector<std::string>& suggested_publisher_ids,
                      const TopicsResult& topics);
 
   FeedGenerationInfo(const FeedGenerationInfo&) = delete;
@@ -53,11 +52,6 @@ class FeedGenerationInfo {
   // A modifiable span of the available topics.
   base::span<TopicAndArticles> topics() { return topics_; }
 
-  // A modifiable span
-  base::span<std::string> suggested_publisher_ids() {
-    return suggested_publisher_ids_;
-  }
-
  private:
   SubscriptionsSnapshot subscriptions_;
 
@@ -65,8 +59,6 @@ class FeedGenerationInfo {
   Publishers publishers_;
 
   FeedItems feed_items_;
-
-  std::vector<std::string> suggested_publisher_ids_;
 
   Signals signals_;
 

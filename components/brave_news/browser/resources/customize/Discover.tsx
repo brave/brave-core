@@ -10,14 +10,13 @@ import * as React from 'react'
 import styled from 'styled-components'
 import { font, spacing } from '@brave/nala/tokens/css/variables'
 import { ChannelsCachingWrapper } from '../shared/channelsCache'
-import { useBraveNews, useChannels } from '../shared/Context'
+import { useChannels } from '../shared/Context'
 import { PublishersCachingWrapper } from '../shared/publishersCache'
 import ChannelCard from './ChannelCard'
 import DiscoverSection from './DiscoverSection'
 import Loading from './Loading'
 import PublisherCard, { DirectPublisherCard } from '../shared/PublisherCard'
 import { PopularCarousel } from './Popular'
-import { SuggestionsCarousel } from './Suggestions'
 import useSearch from './useSearch'
 import Input from '@brave/nala/react/input'
 
@@ -41,23 +40,15 @@ export default function Discover () {
 
 function Home () {
   const channels = useChannels()
-  const { suggestedPublisherIds, updateSuggestedPublisherIds } = useBraveNews()
   const publishersLoaded = PublishersCachingWrapper.getInstance().connected
   const channelsLoaded = ChannelsCachingWrapper.getInstance().connected
-  const suggestionsLoading = suggestedPublisherIds.length === 0
 
   const channelNames = React.useMemo(() => channels.map(c => c.channelName),
     [channels])
 
-  // When we mount this component, update the suggested publisher ids.
-  React.useEffect(() => {
-    updateSuggestedPublisherIds()
-  }, [updateSuggestedPublisherIds])
-
   return (
     <>
       {publishersLoaded ? <PopularCarousel /> : <Loading />}
-      {suggestionsLoading ? <Loading /> : <SuggestionsCarousel />}
       {channelsLoaded ? (
         <DiscoverSection name={getLocale(S.BRAVE_NEWS_BROWSE_CHANNELS_HEADER)}>
           {channelNames.map(channelName =>
