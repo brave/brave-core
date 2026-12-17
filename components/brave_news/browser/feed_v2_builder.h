@@ -135,7 +135,6 @@ class FeedV2Builder {
   void CalculateSignals();
   void OnCalculatedSignals(Signals signals);
 
-
   void GetTopics();
   void OnGotTopics(TopicsResult topics);
 

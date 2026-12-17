@@ -176,8 +176,7 @@ FeedV2Builder* BraveNewsEngine::MaybeFeedV2Builder() {
 
   if (!feed_v2_builder_) {
     feed_v2_builder_ = std::make_unique<FeedV2Builder>(
-        *GetPublishersController(), *GetChannelsController(),
-        history_querier_,
+        *GetPublishersController(), *GetChannelsController(), history_querier_,
         GetSharedURLLoaderFactory(), direct_feed_fetcher_delegate_);
   }
 
