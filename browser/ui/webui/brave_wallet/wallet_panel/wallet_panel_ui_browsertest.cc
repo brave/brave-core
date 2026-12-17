@@ -550,9 +550,8 @@ IN_PROC_BROWSER_TEST_F(WalletPanelUIBrowserTest,
 
   // Waits in the page, so there is no polling from here. `childList` is
   // watched too, for a screen that is added already out of reach.
-  EXPECT_TRUE(EvalJs(wallet(),
-                     content::JsReplace(
-                         R"(new Promise((resolve) => {
+  EXPECT_TRUE(EvalJs(wallet(), content::JsReplace(R"(
+                            new Promise((resolve) => {
                               const count = () =>
                                   document.querySelectorAll('[inert]').length;
                               if (count() > $1) {
@@ -572,7 +571,7 @@ IN_PROC_BROWSER_TEST_F(WalletPanelUIBrowserTest,
                                 subtree: true,
                               });
                             }))",
-                         unreachable_before))
+                                                  unreachable_before))
                   .ExtractBool());
 }
 
