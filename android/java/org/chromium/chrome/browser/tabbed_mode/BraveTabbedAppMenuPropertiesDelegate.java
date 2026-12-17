@@ -133,12 +133,14 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
      *
      * <ul>
      *   <li>menuItemId: The resource ID of the menu item (e.g., R.id.brave_news_id)
-     *   <li>itemBuilder: Method reference to build the menu item (e.g., this::buildBraveNewsItem)
+     *   <li>title: The title shown in the Customize menu settings (e.g., R.string.brave_news_title)
      *   <li>isSupportedChecker: Lambda to check if feature is supported (e.g., () -> true)
      *   <li>isDisabledByPolicyChecker: Lambda to check policy state (e.g., () ->
      *       BraveNewsPolicy.isDisabledByPolicy(profile))
      *   <li>insertBeforeItemIds: List of menu item IDs to try inserting before
      * </ul>
+     *
+     * <p>Then build its app menu item in {@link #buildPolicyControlledItem}.
      *
      * <p>The item will automatically be hidden/shown in the app menu based on policy ({@link
      * #updateMenuItemsBasedOnPolicy}) and hidden/shown in the settings screen menu based on policy
@@ -146,19 +148,19 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
      */
     private static class PolicyControlledMenuItem {
         final int mMenuItemId;
-        final Supplier<MVCListAdapter.ListItem> mItemBuilder;
+        final @StringRes int mTitle;
         final Supplier<Boolean> mIsSupportedChecker;
         final Supplier<Boolean> mIsDisabledByPolicyChecker;
         final List<Integer> mInsertBeforeItemIds;
 
         PolicyControlledMenuItem(
                 int menuItemId,
-                Supplier<MVCListAdapter.ListItem> itemBuilder,
+                @StringRes int title,
                 Supplier<Boolean> isSupportedChecker,
                 Supplier<Boolean> isDisabledByPolicyChecker,
                 List<Integer> insertBeforeItemIds) {
             mMenuItemId = menuItemId;
-            mItemBuilder = itemBuilder;
+            mTitle = title;
             mIsSupportedChecker = isSupportedChecker;
             mIsDisabledByPolicyChecker = isDisabledByPolicyChecker;
             mInsertBeforeItemIds = insertBeforeItemIds;
@@ -173,7 +175,7 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
         return Arrays.asList(
                 new PolicyControlledMenuItem(
                         R.id.brave_wallet_id,
-                        this::buildBraveWalletItem,
+                        R.string.menu_brave_wallet,
                         () -> true,
                         () -> {
                             Tab tab = mActivityTabProvider.get();
@@ -183,7 +185,7 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
                         Arrays.asList(R.id.brave_leo_id, R.id.all_bookmarks_menu_id)),
                 new PolicyControlledMenuItem(
                         R.id.brave_leo_id,
-                        this::buildBraveLeoItem,
+                        R.string.menu_brave_leo,
                         () -> {
                             Tab tab = mActivityTabProvider.get();
                             return BraveLeoPrefUtils.isLeoEnabled()
@@ -201,7 +203,7 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
                                 R.id.default_browser_promo_menu_id)),
                 new PolicyControlledMenuItem(
                         R.id.brave_rewards_id,
-                        this::buildBraveRewardsItem,
+                        R.string.menu_brave_rewards,
                         () -> {
                             // Native methods are not available in unit tests (Robolectric)
                             if (mJunitIsTesting) {
@@ -222,7 +224,7 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
                                 R.id.exit_id)),
                 new PolicyControlledMenuItem(
                         R.id.brave_news_id,
-                        this::buildBraveNewsItem,
+                        R.string.brave_news_title,
                         () -> true,
                         () -> {
                             Tab tab = mActivityTabProvider.get();
@@ -233,7 +235,7 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
                 // VPN feature checks call native code, so assume supported in JUnit tests
                 new PolicyControlledMenuItem(
                         R.id.request_brave_vpn_id,
-                        this::buildBraveVpnItem,
+                        R.string.brave_vpn,
                         () -> mJunitIsTesting || BraveVpnUtils.isVpnFeatureSupported(mBraveContext),
                         () -> {
                             Tab tab = mActivityTabProvider.get();
@@ -244,7 +246,7 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
                 // VPN location requires actual subscription/region data, don't assume in tests
                 new PolicyControlledMenuItem(
                         R.id.request_vpn_location_id,
-                        this::buildBraveVpnLocationIconItem,
+                        R.string.change_location,
                         () ->
                                 !mJunitIsTesting
                                         && BraveVpnUtils.isVpnFeatureSupported(mBraveContext)
@@ -387,11 +389,36 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
                 if (!isMenuItemPresent(modelList, item.mMenuItemId)) {
                     if (item.mIsSupportedChecker.get()) {
                         insertMenuItemBefore(
-                                modelList, item.mItemBuilder.get(), item.mInsertBeforeItemIds);
+                                modelList,
+                                buildPolicyControlledItem(item.mMenuItemId),
+                                item.mInsertBeforeItemIds);
                     }
                 }
             }
         }
+    }
+
+    /** Builds the app menu item of a {@link PolicyControlledMenuItem}. */
+    private MVCListAdapter.ListItem buildPolicyControlledItem(int menuItemId) {
+        if (menuItemId == R.id.brave_wallet_id) {
+            return buildBraveWalletItem();
+        }
+        if (menuItemId == R.id.brave_leo_id) {
+            return buildBraveLeoItem();
+        }
+        if (menuItemId == R.id.brave_rewards_id) {
+            return buildBraveRewardsItem();
+        }
+        if (menuItemId == R.id.brave_news_id) {
+            return buildBraveNewsItem();
+        }
+        if (menuItemId == R.id.request_brave_vpn_id) {
+            return buildBraveVpnItem();
+        }
+        if (menuItemId == R.id.request_vpn_location_id) {
+            return buildBraveVpnLocationIconItem();
+        }
+        throw new IllegalArgumentException("No menu item for policy-controlled item " + menuItemId);
     }
 
     private void onFooterViewInflated(AppMenuHandler appMenuHandler, View view) {
@@ -708,7 +735,10 @@ public class BraveTabbedAppMenuPropertiesDelegate extends TabbedAppMenuPropertie
             // Check if item is disabled by policy (default to false/not disabled if not in map)
             boolean isDisabled = policyStates.getOrDefault(item.mMenuItemId, false);
             if (!isDisabled && item.mIsSupportedChecker.get()) {
-                insertMenuItemBefore(modelList, item.mItemBuilder.get(), item.mInsertBeforeItemIds);
+                insertMenuItemBefore(
+                        modelList,
+                        buildItem(item.mMenuItemId, mContext.getString(item.mTitle)),
+                        item.mInsertBeforeItemIds);
             }
         }
 
