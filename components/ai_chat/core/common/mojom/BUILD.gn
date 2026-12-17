@@ -22,6 +22,7 @@ mojom_component("mojom") {
     "dictation.mojom",
     "history.mojom",
     "leo_workspace.mojom",
+    "mcp.mojom",
     "ollama.mojom",
     "page_content_extractor.mojom",
     "settings_helper.mojom",
