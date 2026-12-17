@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/resources/settings_shared/prefs2/pref_service.ts b/chrome/browser/resources/settings_shared/prefs2/pref_service.ts
-index 32db16fd4cf41c3b861f762683e4d41b9532e20d..df99767e59b4ef3f8688206e1c60746e8f848b94 100644
+index 6646c96cbe7cc75e73f0894ec36b9ff5a39506bc..29f6db4133caee95931acb5d9a2e17d07765231c 100644
 --- a/chrome/browser/resources/settings_shared/prefs2/pref_service.ts
 +++ b/chrome/browser/resources/settings_shared/prefs2/pref_service.ts
 @@ -52,6 +52,12 @@ const CATEGORY_DEFAULT_SYNTHETIC_PREFS: string[] = [

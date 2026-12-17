@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/resources/tab_search/tab_search_item.ts b/chrome/browser/resources/tab_search/tab_search_item.ts
-index c0f09dcb55cbab4a3577a976513837cc85214143..1e1dc7b01c79d0e11411a1057c232ecdaa60e15b 100644
+index a89299e7a5ddd761e5eedab780dc60d8b0911924..efbabff6838bc3f14ccb49ea0a97dabd3fc6564b 100644
 --- a/chrome/browser/resources/tab_search/tab_search_item.ts
 +++ b/chrome/browser/resources/tab_search/tab_search_item.ts
-@@ -213,7 +213,7 @@ export class TabSearchItemElement extends TabSearchItemBase {
+@@ -203,7 +203,7 @@ export class TabSearchItemElement extends TabSearchItemBase {
  
      // Show chrome:// if it's a chrome internal url
      if (URL.parse(data.tab.url)?.protocol === 'chrome:') {

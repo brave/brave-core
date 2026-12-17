@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/page_action/page_action_icon_type.h b/chrome/browser/ui/page_action/page_action_icon_type.h
-index 9f10b8cec89d7bf629d5e1f4ed6abbc9f058acaa..68195188d77f1b21363593e3925f38cdf6d765f4 100644
+index 3531fd99970d3687c325c1c74223ca87a59d437b..316b475a06da650e71a3e3a58ecd1d829820c984 100644
 --- a/chrome/browser/ui/page_action/page_action_icon_type.h
 +++ b/chrome/browser/ui/page_action/page_action_icon_type.h
 @@ -69,7 +69,14 @@ enum class PageActionIconType {

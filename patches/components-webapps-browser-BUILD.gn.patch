@@ -1,5 +1,5 @@
 diff --git a/components/webapps/browser/BUILD.gn b/components/webapps/browser/BUILD.gn
-index fc2a65a024b002c896fd5624736c85e20cb6ce4c..4bfc22f8d4743efedb1e0de9557b164d299e3ccb 100644
+index 3ff7b0c847ca3a53b2f2e9e436bf1862a1601a2a..aeff401347e6efca8d564288205e9204f907f3e3 100644
 --- a/components/webapps/browser/BUILD.gn
 +++ b/components/webapps/browser/BUILD.gn
 @@ -2,6 +2,7 @@

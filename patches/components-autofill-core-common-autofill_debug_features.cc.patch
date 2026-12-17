@@ -1,8 +1,8 @@
 diff --git a/components/autofill/core/common/autofill_debug_features.cc b/components/autofill/core/common/autofill_debug_features.cc
-index 6acf5c60ef7d49907ab9101689f140c3da9eb8d9..b1e913903a7045d52510c331c6e1e8f06c60d48e 100644
+index 0bcccbb584143ba45d49b3c6fac04f63a725bb27..8e959188d6bb83ec0782ae8958958e365cdbb205 100644
 --- a/components/autofill/core/common/autofill_debug_features.cc
 +++ b/components/autofill/core/common/autofill_debug_features.cc
-@@ -140,7 +140,7 @@ BASE_FEATURE_PARAM(std::string,
+@@ -127,7 +127,7 @@ BASE_FEATURE_PARAM(std::string,
  // autofill server API url up to the parent "directory" of the "query" and
  // "upload" resources.
  // i.e., https://other.autofill.server:port/tbproxy/af/

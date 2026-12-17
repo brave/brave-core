@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tabs/browser_tab_strip_controller.h b/chrome/browser/ui/views/tabs/browser_tab_strip_controller.h
-index d1a46bc69b5ad2769ce7823b53b7834fcf4b4e54..a6c821d5d69684136508f48f9d5e7e7dfe251e35 100644
+index 8f8c53ed715d297d85c87cfcd80482fd464df3e0..1e8344d0113be9e0b519ded9c06d8263c53d80f4 100644
 --- a/chrome/browser/ui/views/tabs/browser_tab_strip_controller.h
 +++ b/chrome/browser/ui/views/tabs/browser_tab_strip_controller.h
 @@ -117,7 +117,17 @@ class BrowserTabStripController : public TabStripController,

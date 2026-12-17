@@ -1,5 +1,5 @@
 diff --git a/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.cc b/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.cc
-index 955d69e9242e95b8ed53f9506d067982d5036599..982d29b3a6e03eba0a0e9d8f9541f6ccf71e58ec 100644
+index 7366c9b597da05e1f24b89fbfc54e238b9accaa0..5cd0cd25efb003b01dac9559450adb7b0bb6acb8 100644
 --- a/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.cc
 +++ b/chrome/browser/ui/views/tab_contents/chrome_web_contents_view_delegate_views.cc
 @@ -88,7 +88,7 @@ ChromeWebContentsViewDelegateViews::BuildMenu(

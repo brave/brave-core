@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/views/bookmarks/saved_tab_groups/saved_tab_group_button.cc b/chrome/browser/ui/views/bookmarks/saved_tab_groups/saved_tab_group_button.cc
-index bf486a6e980aead5cf6dec209b320018c001996c..66aeda48da5447ce7c6d72b477f69ff6e692fb34 100644
+index c99ad1138cc5646e23d36fd6d3fc3f5418f3c612..f2f94545f598a9c7cf642a803eea02ec7fa8188b 100644
 --- a/chrome/browser/ui/views/bookmarks/saved_tab_groups/saved_tab_group_button.cc
 +++ b/chrome/browser/ui/views/bookmarks/saved_tab_groups/saved_tab_group_button.cc
-@@ -261,7 +261,7 @@ void SavedTabGroupButton::UpdateButtonLayout() {
+@@ -260,7 +260,7 @@ void SavedTabGroupButton::UpdateButtonLayout() {
                        features::IsRoundedIconsEnabled() ? kGroupCustomIcon
                                                          : kPeopleGroupOldIcon,
                        GetSavedTabGroupForegroundColorId(tab_group_color_id_),

@@ -1,5 +1,5 @@
 diff --git a/components/sync/base/features.cc b/components/sync/base/features.cc
-index eb570c736dd4e27272dabd8ee981b315b0cb3903..55e1e363056638359938379a1becc448b65e045e 100644
+index cadaf5dd489993a9b9111803d443377078e20b70..295044d40f0569df9bf984d6fa6514701402a9ec 100644
 --- a/components/sync/base/features.cc
 +++ b/components/sync/base/features.cc
 @@ -35,9 +35,7 @@ BASE_FEATURE(kSyncNotebook, base::FEATURE_DISABLED_BY_DEFAULT);
@@ -13,7 +13,7 @@ index eb570c736dd4e27272dabd8ee981b315b0cb3903..55e1e363056638359938379a1becc448
  
  #if BUILDFLAG(IS_CHROMEOS)
  BASE_FEATURE(kSyncEnableContactInfoDataTypeForCustomPassphraseUsers,
-@@ -80,7 +78,7 @@ DEFINE_SYNC_AUTOFILL_AI_FEATURE(kSyncAccountSettings);
+@@ -86,7 +84,7 @@ DEFINE_SYNC_AUTOFILL_AI_FEATURE(kSyncAccountSettings);
  DEFINE_SYNC_AUTOFILL_AI_FEATURE(kSyncAutofillValuable);
  #endif
  

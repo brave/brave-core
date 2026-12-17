@@ -1,8 +1,8 @@
 diff --git a/components/strings/BUILD.gn b/components/strings/BUILD.gn
-index b67a4eec0233ed5c709540c7a28213c09ba908a7..d3d677a1549e2a6f4dbb6eb572fd492a177e4ba3 100644
+index bae5e3fb5c0be7d576b64776b575be65827e211f..99ce90b477ad210b355a9386041a24dd5785b9a8 100644
 --- a/components/strings/BUILD.gn
 +++ b/components/strings/BUILD.gn
-@@ -116,7 +116,7 @@ grit_strings("components_branded_strings") {
+@@ -117,7 +117,7 @@ grit_strings("components_branded_strings") {
    source = "../components_${branding_path_product}_strings.grd"
    inputs = process_file_template(
            xtb_locales,
@@ -11,7 +11,7 @@ index b67a4eec0233ed5c709540c7a28213c09ba908a7..d3d677a1549e2a6f4dbb6eb572fd492a
    outputs = [ "grit/components_branded_strings.h" ]
  }
  
-@@ -129,6 +129,7 @@ grit_strings("components_locale_settings") {
+@@ -130,6 +130,7 @@ grit_strings("components_locale_settings") {
                     "en-XA",
                     "ur",
                   ]
@@ -19,7 +19,7 @@ index b67a4eec0233ed5c709540c7a28213c09ba908a7..d3d677a1549e2a6f4dbb6eb572fd492a
    if (is_android) {
      _xtb_locales -= [ "cy" ]
    }
-@@ -177,6 +178,7 @@ grit_strings("components_locale_settings") {
+@@ -178,6 +179,7 @@ grit_strings("components_locale_settings") {
    if (is_android) {
      create_android_resources = true
    }

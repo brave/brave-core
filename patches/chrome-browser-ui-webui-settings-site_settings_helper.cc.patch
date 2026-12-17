@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ui/webui/settings/site_settings_helper.cc b/chrome/browser/ui/webui/settings/site_settings_helper.cc
-index ff74a5500c6d0e23186e1451f645a7e66ba5551d..8b64d29c688d96209c8648d9ffcb94106163169d 100644
+index 0e25e18a41674a735681bfba4d1931164ed30639..0acf1992652e0023dbaf0549f3ad64edbc03a059 100644
 --- a/chrome/browser/ui/webui/settings/site_settings_helper.cc
 +++ b/chrome/browser/ui/webui/settings/site_settings_helper.cc
-@@ -257,6 +257,55 @@ constexpr auto kContentSettingsTypeGroupNames = std::to_array<
+@@ -252,6 +252,55 @@ constexpr auto kContentSettingsTypeGroupNames = std::to_array<
      {ContentSettingsType::WEBAUTHN_AMBIENT_SIGNIN_DATA, nullptr},
      {ContentSettingsType::PUBLIC_KEY_CREDENTIALS_REMOTE_CLIENT_DATA_JSON,
       nullptr},
@@ -58,7 +58,7 @@ index ff74a5500c6d0e23186e1451f645a7e66ba5551d..8b64d29c688d96209c8648d9ffcb9410
  });
  
  static_assert(
-@@ -519,8 +568,11 @@ const ChooserTypeNameEntry kChooserTypeGroupNames[] = {
+@@ -514,8 +563,11 @@ const ChooserTypeNameEntry kChooserTypeGroupNames[] = {
      {&GetHidChooserContext, kHidChooserDataGroupType},
      {&GetBluetoothChooserContext, kBluetoothChooserDataGroupType},
  #if BUILDFLAG(ENABLE_SMART_CARD)
@@ -71,7 +71,7 @@ index ff74a5500c6d0e23186e1451f645a7e66ba5551d..8b64d29c688d96209c8648d9ffcb9410
  };
  
  // These variables represent different formatting options for default (i.e. not
-@@ -540,7 +592,7 @@ constexpr UrlIdentity::TypeSet kUrlIdentityAllowedTypes = {
+@@ -535,7 +587,7 @@ constexpr UrlIdentity::TypeSet kUrlIdentityAllowedTypes = {
  
  }  // namespace
  
@@ -80,7 +80,7 @@ index ff74a5500c6d0e23186e1451f645a7e66ba5551d..8b64d29c688d96209c8648d9ffcb9410
    for (auto kContentSettingsTypeGroupName : kContentSettingsTypeGroupNames) {
      if (type == kContentSettingsTypeGroupName.type &&
          kContentSettingsTypeGroupName.name) {
-@@ -551,6 +603,9 @@ bool HasRegisteredGroupName(ContentSettingsType type) {
+@@ -546,6 +598,9 @@ bool HasRegisteredGroupName(ContentSettingsType type) {
  }
  
  ContentSettingsType ContentSettingsTypeFromGroupName(std::string_view name) {
@@ -90,7 +90,7 @@ index ff74a5500c6d0e23186e1451f645a7e66ba5551d..8b64d29c688d96209c8648d9ffcb9410
    for (const auto& entry : kContentSettingsTypeGroupNames) {
      // Content setting types that aren't represented in the settings UI
      // will have `nullptr` as their `name`. However, converting `nullptr`
-@@ -565,6 +620,9 @@ ContentSettingsType ContentSettingsTypeFromGroupName(std::string_view name) {
+@@ -560,6 +615,9 @@ ContentSettingsType ContentSettingsTypeFromGroupName(std::string_view name) {
  }
  
  std::string_view ContentSettingsTypeToGroupName(ContentSettingsType type) {
@@ -100,7 +100,7 @@ index ff74a5500c6d0e23186e1451f645a7e66ba5551d..8b64d29c688d96209c8648d9ffcb9410
    for (const auto& entry : kContentSettingsTypeGroupNames) {
      if (type == entry.type) {
        // Content setting types that aren't represented in the settings UI
-@@ -584,7 +642,7 @@ std::string_view ContentSettingsTypeToGroupName(ContentSettingsType type) {
+@@ -579,7 +637,7 @@ std::string_view ContentSettingsTypeToGroupName(ContentSettingsType type) {
                 << " is not a recognized content settings type.";
  }
  
@@ -109,7 +109,7 @@ index ff74a5500c6d0e23186e1451f645a7e66ba5551d..8b64d29c688d96209c8648d9ffcb9410
      const std::string& origin,
      Profile* profile) {
    // First build the list of permissions that will be shown regardless of
-@@ -725,6 +783,8 @@ std::string SiteSettingSourceToString(const SiteSettingSource source) {
+@@ -713,6 +771,8 @@ std::string SiteSettingSourceToString(const SiteSettingSource source) {
        return "policy";
      case SiteSettingSource::kPreference:
        return "preference";
@@ -118,7 +118,7 @@ index ff74a5500c6d0e23186e1451f645a7e66ba5551d..8b64d29c688d96209c8648d9ffcb9410
      case SiteSettingSource::kNumSources:
        NOTREACHED();
    }
-@@ -733,6 +793,8 @@ std::string SiteSettingSourceToString(const SiteSettingSource source) {
+@@ -721,6 +781,8 @@ std::string SiteSettingSourceToString(const SiteSettingSource source) {
  SiteSettingSource ProviderTypeToSiteSettingsSource(
      const ProviderType provider_type) {
    switch (provider_type) {
@@ -127,7 +127,7 @@ index ff74a5500c6d0e23186e1451f645a7e66ba5551d..8b64d29c688d96209c8648d9ffcb9410
      case ProviderType::kWebuiAllowlistProvider:
      case ProviderType::kComponentExtensionProvider:
        return SiteSettingSource::kAllowlist;
-@@ -762,6 +824,8 @@ SiteSettingSource ProviderTypeToSiteSettingsSource(
+@@ -750,6 +812,8 @@ SiteSettingSource ProviderTypeToSiteSettingsSource(
  std::string_view ProviderToDefaultSettingSourceString(
      const ProviderType provider) {
    switch (provider) {
@@ -136,7 +136,7 @@ index ff74a5500c6d0e23186e1451f645a7e66ba5551d..8b64d29c688d96209c8648d9ffcb9410
      case ProviderType::kPolicyProvider:
        return "policy";
      case ProviderType::kSupervisedProvider:
-@@ -853,7 +917,7 @@ std::u16string GetExpirationDescription(const base::Time& expiration) {
+@@ -841,7 +905,7 @@ std::u16string GetExpirationDescription(const base::Time& expiration) {
  
  // Create a base::DictValue that will act as a data source for a single row
  // in a HostContentSettingsMap-controlled exceptions table (e.g., cookies).

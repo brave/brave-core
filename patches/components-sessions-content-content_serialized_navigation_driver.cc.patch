@@ -1,8 +1,8 @@
 diff --git a/components/sessions/content/content_serialized_navigation_driver.cc b/components/sessions/content/content_serialized_navigation_driver.cc
-index ce99555b24e650bc9125362b11c078c5a1df2851..c82ff0f0e9d17ba2a2b11a4a610971eef8122f65 100644
+index 6944115002890f3e9726be7c8a5d725494857926..70d10edefb17231858e55e04f813633190fdd1ce 100644
 --- a/components/sessions/content/content_serialized_navigation_driver.cc
 +++ b/components/sessions/content/content_serialized_navigation_driver.cc
-@@ -57,16 +57,24 @@ int ContentSerializedNavigationDriver::GetDefaultReferrerPolicy() const {
+@@ -68,16 +68,24 @@ int ContentSerializedNavigationDriver::GetDefaultReferrerPolicy() const {
  std::string
  ContentSerializedNavigationDriver::GetSanitizedPageStateForPickle(
      const SerializedNavigationEntry* navigation) const {
