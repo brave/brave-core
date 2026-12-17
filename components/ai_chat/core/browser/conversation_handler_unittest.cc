@@ -1148,8 +1148,8 @@ TEST_F(ConversationHandlerUnitTest_NoAssociatedContent,
             0u);
 }
 
-// The conversation entries frame shows content by the turn it was sent with,
-// which content that isn't a page never is, so it isn't told about that.
+// The conversation entries frame shows content by the turn it was sent with, so
+// it isn't told about content that isn't attachable to a turn.
 TEST_F(ConversationHandlerUnitTest_NoAssociatedContent,
        UntrustedFrameIsToldOnlyOfPageContent) {
   auto uuids = [](const std::vector<mojom::AssociatedContentPtr>& content) {
@@ -1167,14 +1167,14 @@ TEST_F(ConversationHandlerUnitTest_NoAssociatedContent,
         told_before = uuids(content);
       });
 
-  NiceMock<MockAssociatedContent> not_page{};
-  not_page.SetContentId(1);
-  not_page.SetIsPageContent(false);
+  NiceMock<MockAssociatedContent> not_attachable{};
+  not_attachable.SetContentId(1);
+  not_attachable.SetIsAttachableToTurn(false);
   NiceMock<MockAssociatedContent> page{};
   page.SetContentId(2);
 
   auto* manager = conversation_handler_->associated_content_manager();
-  manager->AddContent(&not_page);
+  manager->AddContent(&not_attachable);
   manager->AddContent(&page);
   ASSERT_EQ(manager->GetAssociatedContent().size(), 2u);
 

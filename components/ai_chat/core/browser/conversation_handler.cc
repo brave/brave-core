@@ -421,9 +421,8 @@ void ConversationHandler::OnAssociatedContentUpdated() {
     client->OnAssociatedContentInfoChanged(clone_content());
   }
 
-  // The conversation entries UI shows content by the turn it was sent with,
-  // and content that isn't a page is never sent with a turn, so it isn't told
-  // about that.
+  // The conversation entries UI shows content by the turn it was sent with, so
+  // it isn't told about content that isn't attachable to a turn.
   const auto page_content =
       associated_content_manager_->GetAssociatedPageContent();
   for (const auto& client : untrusted_conversation_ui_handlers_) {
@@ -2841,9 +2840,10 @@ void ConversationHandler::OnConversationEntryAdded(
     return;
   }
   std::optional<PageContents> associated_content_value;
-  // Every content's text, including the empty text of content that isn't a
-  // page: AIChatDatabase::AddOrUpdateAssociatedContent() pairs the i-th text
-  // with the i-th entry of GetAssociatedContent(), which lists all content.
+  // Every content's text, including the empty text of content that isn't
+  // attachable to a turn: AIChatDatabase::AddOrUpdateAssociatedContent() pairs
+  // the i-th text with the i-th entry of GetAssociatedContent(), which lists
+  // all content.
   if (is_content_different_ &&
       associated_content_manager_->HasAssociatedContent()) {
     associated_content_value = associated_content_manager_->GetCachedContents();

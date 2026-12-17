@@ -31,8 +31,8 @@ url::Origin MockAssociatedContent::GetOrigin() const {
   return origin_ ? *origin_ : AssociatedContentDelegate::GetOrigin();
 }
 
-bool MockAssociatedContent::IsPageContent() const {
-  return is_page_content_;
+bool MockAssociatedContent::IsAttachableToTurn() const {
+  return is_attachable_to_turn_;
 }
 
 void MockAssociatedContent::GetContent(GetPageContentCallback callback) {

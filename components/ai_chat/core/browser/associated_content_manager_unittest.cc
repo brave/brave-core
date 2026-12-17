@@ -1875,7 +1875,7 @@ TEST_F(AssociatedContentManagerUnitTest,
        HasPageContent_NotForContentThatOnlyOffersTools) {
   auto* manager = conversation_handler_->associated_content_manager();
   NiceMock<MockAssociatedContent> tools_only;
-  tools_only.SetIsPageContent(false);
+  tools_only.SetIsAttachableToTurn(false);
   manager->AddContent(&tools_only);
   EXPECT_TRUE(manager->HasAssociatedContent());
   EXPECT_FALSE(manager->HasPageContent());
@@ -1896,10 +1896,10 @@ TEST_F(AssociatedContentManagerUnitTest,
 // what it's about, so it's kept when the page content is cleared, and it's
 // never sent with a turn, so never stored.
 TEST_F(AssociatedContentManagerUnitTest,
-       ClearContent_KeepsContentThatIsNotAPage) {
+       ClearContent_KeepsContentNotAttachableToTurn) {
   auto* manager = conversation_handler_->associated_content_manager();
   NiceMock<MockAssociatedContent> tools_only;
-  tools_only.SetIsPageContent(false);
+  tools_only.SetIsAttachableToTurn(false);
   NiceMock<MockAssociatedContent> page;
   manager->AddContent(&tools_only);
   manager->AddContent(&page);

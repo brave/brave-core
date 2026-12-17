@@ -104,10 +104,11 @@ class AssociatedContentDelegate {
   // conversation.
   virtual void OnAssociatedWithConversation() {}
 
-  // False for content that only offers tools to the conversation, such as an
-  // MCP server: it has nothing to send or summarize, isn't associated with a
-  // turn (so it's never stored), and stays when the page content is cleared.
-  virtual bool IsPageContent() const;
+  // Whether the content is sent with the turn it's attached to, as a page,
+  // video or workspace is. Content that isn't, such as an MCP server, which
+  // only offers tools, is never stored or sent as content, and stays when the
+  // page content is cleared.
+  virtual bool IsAttachableToTurn() const;
 
   base::WeakPtr<AssociatedContentDelegate> GetWeakPtr() {
     return weak_ptr_factory_.GetWeakPtr();

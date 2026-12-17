@@ -78,9 +78,9 @@ void AssociatedContentManager::LoadArchivedContent(
 
   // Remove all owned content - it should be reloaded from the DB. Workspaces
   // removed here are restored below, so their data mustn't be deleted.
-  // Content that isn't a page is never stored, so it stays.
+  // Content that isn't attachable to a turn is never stored, so it stays.
   for (int i = owned_content_.size() - 1; i >= 0; --i) {
-    if (!owned_content_[i]->IsPageContent()) {
+    if (!owned_content_[i]->IsAttachableToTurn()) {
       continue;
     }
     RemoveContentWithoutNotifying(owned_content_[i].get());
@@ -516,7 +516,7 @@ void AssociatedContentManager::AssociateUnsentContentWithTurn(
 
   for (const auto& content : content_delegates_) {
     if (content_uuid_to_conversation_turns_.contains(content->uuid()) ||
-        !content->IsPageContent()) {
+        !content->IsAttachableToTurn()) {
       continue;
     }
     content_uuid_to_conversation_turns_[content->uuid()] = {
@@ -531,7 +531,7 @@ bool AssociatedContentManager::AssociateContentWithTurn(
 
   auto it = std::ranges::find(content_delegates_, content_uuid,
                               [](const auto& ptr) { return ptr->uuid(); });
-  if (it == content_delegates_.end() || !(*it)->IsPageContent()) {
+  if (it == content_delegates_.end() || !(*it)->IsAttachableToTurn()) {
     return false;
   }
   const bool inserted =
@@ -604,7 +604,7 @@ AssociatedContentManager::BuildAssociatedContent(bool page_content_only) const {
 
   std::vector<mojom::AssociatedContentPtr> result;
   for (AssociatedContentDelegate* delegate : content_delegates_) {
-    if (page_content_only && !delegate->IsPageContent()) {
+    if (page_content_only && !delegate->IsAttachableToTurn()) {
       continue;
     }
     auto cached_page_content = delegate->cached_page_content();
@@ -616,9 +616,9 @@ AssociatedContentManager::BuildAssociatedContent(bool page_content_only) const {
     content->content_type = cached_page_content.content_type;
     content->tools_attached = delegate->tools_attached();
 
-    // Content that isn't a page sends nothing, so takes nothing from the
-    // budget.
-    if (!delegate->IsPageContent()) {
+    // Content that isn't attachable to a turn sends nothing, so takes nothing
+    // from the budget.
+    if (!delegate->IsAttachableToTurn()) {
       content->content_used_percentage = 100;
       result.push_back(std::move(content));
       continue;
@@ -878,7 +878,7 @@ bool AssociatedContentManager::HasAssociatedContent() const {
 
 bool AssociatedContentManager::HasPageContent() const {
   return std::ranges::any_of(content_delegates_, [](const auto& delegate) {
-    return delegate->IsPageContent();
+    return delegate->IsAttachableToTurn();
   });
 }
 
@@ -1118,7 +1118,7 @@ std::vector<AssociatedContentDelegate*>
 AssociatedContentManager::GetPageContentDelegates() const {
   std::vector<AssociatedContentDelegate*> page_content;
   for (AssociatedContentDelegate* delegate : content_delegates_) {
-    if (delegate->IsPageContent()) {
+    if (delegate->IsAttachableToTurn()) {
       page_content.push_back(delegate);
     }
   }

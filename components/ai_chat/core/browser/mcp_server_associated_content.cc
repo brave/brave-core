@@ -104,7 +104,7 @@ url::Origin MCPServerAssociatedContent::GetOrigin() const {
   return permission_origin_;
 }
 
-bool MCPServerAssociatedContent::IsPageContent() const {
+bool MCPServerAssociatedContent::IsAttachableToTurn() const {
   return false;
 }
 

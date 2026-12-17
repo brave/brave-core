@@ -75,7 +75,7 @@ void AssociatedContentDelegate::GetContentTools(
   std::move(callback).Run({});
 }
 
-bool AssociatedContentDelegate::IsPageContent() const {
+bool AssociatedContentDelegate::IsAttachableToTurn() const {
   return true;
 }
 

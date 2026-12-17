@@ -63,7 +63,7 @@ class MCPServerAssociatedContent : public AssociatedContentDelegate,
   // they arrive after callers stopped waiting.
   void GetContentTools(GetContentToolsCallback callback) override;
   url::Origin GetOrigin() const override;
-  bool IsPageContent() const override;
+  bool IsAttachableToTurn() const override;
 
  private:
   using ToolsResult = base::expected<std::vector<MCPToolDefinition>, MCPError>;

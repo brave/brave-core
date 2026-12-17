@@ -122,8 +122,9 @@ class AssociatedContentManager : public ToolProvider,
   void SetToolPermissionForModelToolName(std::string_view model_tool_name,
                                          mojom::ToolPermission permission);
 
-  // Clears all page content from the conversation. Content that isn't a page
-  // (see AssociatedContentDelegate::IsPageContent()) stays.
+  // Clears all page content (content whose
+  // AssociatedContentDelegate::IsAttachableToTurn() is true) from the
+  // conversation. Other content stays.
   void ClearContent();
 
   // Associates all page content which hasn't been associated with a turn with
@@ -174,8 +175,8 @@ class AssociatedContentManager : public ToolProvider,
   void GetStagedEntriesFromContent(GetStagedEntriesCallback callback);
 
   std::vector<mojom::AssociatedContentPtr> GetAssociatedContent() const;
-  // GetAssociatedContent() for page content only (see
-  // AssociatedContentDelegate::IsPageContent()).
+  // GetAssociatedContent() for page content only: content whose
+  // AssociatedContentDelegate::IsAttachableToTurn() is true.
   std::vector<mojom::AssociatedContentPtr> GetAssociatedPageContent() const;
 
   PageContents GetCachedContents() const;
@@ -189,9 +190,9 @@ class AssociatedContentManager : public ToolProvider,
   bool HasOpenAIChatPermission() const;
   bool HasLiveContent() const;
   bool HasAssociatedContent() const;
-  // Whether there's page content (see
-  // AssociatedContentDelegate::IsPageContent()), which is what's sent,
-  // summarized and shown in screenshots.
+  // Whether there's page content: content whose
+  // AssociatedContentDelegate::IsAttachableToTurn() is true, which is what's
+  // sent, summarized and shown in screenshots.
   bool HasPageContent() const;
 
   // Determines if the content for this conversation is a single video.
@@ -199,7 +200,8 @@ class AssociatedContentManager : public ToolProvider,
   // TODO(fallaciousreasoning): Remove this method.
   bool IsVideo() const;
 
-  // The number of page content delegates.
+  // The number of page content delegates: those whose
+  // AssociatedContentDelegate::IsAttachableToTurn() is true.
   size_t GetPageContentCount() const;
 
   // Runs |callback| once the tools of the content with |content_uuid| are in
@@ -243,6 +245,8 @@ class AssociatedContentManager : public ToolProvider,
   // The URLs of the workspaces in |content_delegates_|.
   base::flat_set<GURL> GetWorkspaceUrls() const;
 
+  // The delegates whose AssociatedContentDelegate::IsAttachableToTurn() is
+  // true.
   std::vector<AssociatedContentDelegate*> GetPageContentDelegates() const;
   std::vector<mojom::AssociatedContentPtr> BuildAssociatedContent(
       bool page_content_only) const;
