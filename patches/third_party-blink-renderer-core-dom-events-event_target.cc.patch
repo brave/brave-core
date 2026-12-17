@@ -1,8 +1,8 @@
 diff --git a/third_party/blink/renderer/core/dom/events/event_target.cc b/third_party/blink/renderer/core/dom/events/event_target.cc
-index 56aeef9c560adeb2f406d78e19af2ee98b71400d..4355658bf9d8695943e0e5c79e7ebb9f9a3e05b6 100644
+index db606d1318a18104a8ff9d9797f1a5995dbf7a58..f0a55e077850dde3f730a644f22357483eeb9439 100644
 --- a/third_party/blink/renderer/core/dom/events/event_target.cc
 +++ b/third_party/blink/renderer/core/dom/events/event_target.cc
-@@ -661,6 +661,7 @@ bool EventTarget::AddEventListenerInternal(
+@@ -695,6 +695,7 @@ bool EventTarget::AddEventListenerInternal(
        event_type, listener, options, &registered_listener);
    if (added) {
      CHECK(registered_listener);
@@ -10,7 +10,7 @@ index 56aeef9c560adeb2f406d78e19af2ee98b71400d..4355658bf9d8695943e0e5c79e7ebb9f
      if (options.HasSignal()) {
        // Capture only the boolean that removeEventListener uses instead of the
        // temporary options object.
-@@ -798,6 +799,7 @@ bool EventTarget::RemoveEventListenerInternal(
+@@ -832,6 +833,7 @@ bool EventTarget::RemoveEventListenerInternal(
                                      &registered_listener)) {
      return false;
    }

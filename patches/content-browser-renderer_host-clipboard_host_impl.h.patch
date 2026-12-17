@@ -1,10 +1,10 @@
 diff --git a/content/browser/renderer_host/clipboard_host_impl.h b/content/browser/renderer_host/clipboard_host_impl.h
-index 9a2f03ab8bc52c0f71ef049874d5807589aef674..d8ad1fad63079ed0869c17826e2e1538aac73425 100644
+index 393c8920a6cbfb967206a4ed580e0669239f8efb..266546079fa491277d67981fa013194800392dc0 100644
 --- a/content/browser/renderer_host/clipboard_host_impl.h
 +++ b/content/browser/renderer_host/clipboard_host_impl.h
-@@ -109,6 +109,7 @@ class CONTENT_EXPORT ClipboardHostImpl : public blink::mojom::ClipboardHost,
-     // web page gets only the file list.
-     virtual bool IncludeAllTypesWhenFilesPresent() = 0;
+@@ -110,6 +110,7 @@ class CONTENT_EXPORT ClipboardHostImpl : public blink::mojom::ClipboardHost,
+     // a web page gets only the file list.
+     virtual bool CanUseFileSystemCustomData() const = 0;
  #endif
 +    virtual std::optional<GURL> SanitizeURL(const GURL& url);
    };
