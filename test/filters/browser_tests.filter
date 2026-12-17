@@ -2331,6 +2331,14 @@
 -PinnedTabServiceBrowserTest.MultipleWindowsCloseLastPinnedTabViaAccelerator
 -TabGroupEditorBubbleViewCopyLinksBrowserTest.CopyLinks_FeatureEnabled_CopiesValidUrls
 
+# #shared-pinned-tabs
+# Shared pinned tabs are on by default, and SharedPinnedTabService crashes when
+# these tests duplicate pinned tabs or move them between windows.
+# https://github.com/brave/brave-browser/issues/62953
+-All/BaseTabStripFocusModeTest.MoveGroupAndPinnedTabsToNewWindowPreservesFocus/*
+-ExtensionTabsTest.TabsMovePinnedBoundaryAcrossWindows
+-TabStripModelBrowserTest.CommandDuplicateSelected
+
 # #restore-last-session-windows
 # This test fails because we default kRestoreOnStartup to "continue where you
 # left off", so opening a window after the last one has a pending close
