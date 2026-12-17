@@ -164,6 +164,7 @@ source_set("extensions") {
       "//brave/components/extension_malware_blocklist/browser",
       "//brave/components/local_ai/buildflags",
       "//brave/components/ntp_background_images/common",
+      "//brave/components/playlist/core/common/buildflags",
       "//brave/components/psst/buildflags",
       "//brave/components/request_otr/common",
       "//brave/components/speedreader/common/buildflags",

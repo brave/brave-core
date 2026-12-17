@@ -6,11 +6,8 @@
 #ifndef BRAVE_COMPONENTS_SIDEBAR_BROWSER_SIDEBAR_ITEM_H_
 #define BRAVE_COMPONENTS_SIDEBAR_BROWSER_SIDEBAR_ITEM_H_
 
-#include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
-#include "brave/components/brave_news/common/buildflags/buildflags.h"
-#include "brave/components/brave_talk/buildflags/buildflags.h"
-#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
-#include "brave/components/playlist/core/common/buildflags/buildflags.h"
+#include <string>
+
 #include "brave/components/sidebar/common/features.h"
 #include "url/gurl.h"
 
@@ -37,47 +34,30 @@ struct SidebarItem {
   // Underlying values are used as id of items, and are persisted in the
   // kSidebarItems pref. A new item can be added with the next unused value,
   // but never renumber or reuse an existing one - a profile may still have the
-  // old value stored. Values are explicit so that conditionally compiled items
-  // don't shift the ones after them. 5 is retired (was kHistory).
+  // old value stored. 5 is retired (was kHistory).
+  //
+  // Every id is listed unconditionally, including ones whose feature this
+  // build doesn't compile. An id is a persisted identity, so a pref - and, once
+  // sidebar items sync, a payload from another device - can carry one this
+  // build can't show, and dropping such an item is easier to get right when it
+  // can at least be named. Whether an item is available is a separate question,
+  // answered per profile by BuiltInItemProvider.
+  //
+  // Adding an item: give it the next unused value here, then add a row to
+  // kBuiltInItems in
+  // //brave/browser/ui/sidebar/profile_built_in_item_provider.cc
+  // - that row is where its title, url, panel type and availability live.
+  // Nothing else in this component needs to change.
   enum class BuiltInItemType {
     kNone = 0,
-#if BUILDFLAG(ENABLE_BRAVE_TALK)
     kBraveTalk = 1,
-#endif
-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
     kWallet = 2,
-#endif
     kBookmarks = 3,
     kReadingList = 4,
-#if BUILDFLAG(ENABLE_PLAYLIST)
     kPlaylist = 6,
-#endif
-#if BUILDFLAG(ENABLE_AI_CHAT)
     kChatUI = 7,
-#endif
-#if BUILDFLAG(ENABLE_BRAVE_NEWS)
     kBraveNews = 8,
-#endif
   };
-
-  // Count of built-in items based on enabled features.
-  static constexpr size_t kBuiltInItemsCount = 2  // kBookmarks, kReadingList
-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
-                                               + 1  // kWallet
-#endif
-#if BUILDFLAG(ENABLE_PLAYLIST)
-                                               + 1  // kPlaylist
-#endif
-#if BUILDFLAG(ENABLE_AI_CHAT)
-                                               + 1  // kChatUI
-#endif
-#if BUILDFLAG(ENABLE_BRAVE_NEWS)
-                                               + 1  // kBraveNews
-#endif
-#if BUILDFLAG(ENABLE_BRAVE_TALK)
-                                               + 1  // kBraveTalk
-#endif
-      ;
 
   // `url` is empty for built-in items that have no page of their own.
   static SidebarItem CreateBuiltInItem(BuiltInItemType built_in_item_type,

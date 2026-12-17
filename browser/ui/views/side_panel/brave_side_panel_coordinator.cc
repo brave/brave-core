@@ -56,7 +56,7 @@ namespace {
 
 std::optional<SidePanelEntry::Id> GetDefaultEntryId(Profile* profile) {
   auto* service = sidebar::SidebarServiceFactory::GetForProfile(profile);
-  auto panel_item = service->GetDefaultPanelItem();
+  auto panel_item = sidebar::GetDefaultPanelItem(service->items());
   if (panel_item.has_value()) {
     return SidePanelIdFromSideBarItem(panel_item.value());
   }

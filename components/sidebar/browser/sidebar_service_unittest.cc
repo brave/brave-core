@@ -8,19 +8,20 @@
 #include <algorithm>
 #include <memory>
 #include <optional>
+#include <string>
 #include <string_view>
 #include <utility>
 #include <vector>
 
 #include "base/check.h"
+#include "base/functional/callback.h"
+#include "base/memory/raw_ptr.h"
+#include "base/strings/strcat.h"
+#include "base/strings/string_number_conversions.h"
 #include "base/test/metrics/histogram_tester.h"
 #include "base/test/scoped_feature_list.h"
 #include "base/test/values_test_util.h"
-#include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
-#include "brave/components/brave_news/common/buildflags/buildflags.h"
-#include "brave/components/brave_talk/buildflags/buildflags.h"
-#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
-#include "brave/components/playlist/core/common/buildflags/buildflags.h"
+#include "brave/components/sidebar/browser/built_in_item_provider.h"
 #include "brave/components/sidebar/browser/constants.h"
 #include "brave/components/sidebar/browser/pref_names.h"
 #include "brave/components/sidebar/browser/sidebar_item.h"
@@ -31,24 +32,6 @@
 #include "testing/gmock/include/gmock/gmock.h"
 #include "testing/gtest/include/gtest/gtest.h"
 
-#if BUILDFLAG(ENABLE_BRAVE_TALK)
-#include "brave/components/brave_talk/pref_names.h"
-#endif
-
-#if BUILDFLAG(ENABLE_AI_CHAT)
-#include "brave/components/ai_chat/core/common/features.h"
-#endif
-
-#if BUILDFLAG(ENABLE_PLAYLIST)
-#include "brave/components/playlist/core/common/features.h"
-#include "brave/components/playlist/core/common/pref_names.h"
-#endif
-
-#if BUILDFLAG(ENABLE_BRAVE_NEWS)
-#include "brave/components/brave_news/common/features.h"
-#include "brave/components/brave_news/common/pref_names.h"
-#endif
-
 using ::testing::Eq;
 using ::testing::NiceMock;
 using ::testing::Optional;
@@ -56,33 +39,22 @@ using ::testing::Optional;
 namespace {
 
 // The default items and order these tests run against. Deliberately *not* the
-// production list in SidebarServiceFactory - ordering is browser-layer policy
-// and SidebarService takes it as a constructor argument, so exercising a
-// different order here is what shows the service doesn't assume production's.
-// (A components-layer test target can't depend on //brave/browser regardless.)
+// production catalog in ProfileBuiltInItemProvider: which items exist, in what
+// order, and whether each is available are the browser layer's answers, which
+// SidebarService only ever sees through an injected BuiltInItemProvider. Using
+// a different order here is what shows the service doesn't assume production's,
+// and a components-layer test target can't depend on //brave/browser anyway.
 //
-// So this list isn't meant to track the production one, and doesn't: kChatUI
-// sits later here, and kBraveNews is left out because it needs opt-in setup -
-// SidebarServiceTestWithBraveNews supplies its own list for that. Note nothing
-// forces this list to gain a newly shipped built-in item, unlike the
-// static_assert guarding the production one, so new items need a fixture here
-// (or a deliberate decision to leave them out, as with kBraveNews).
+// Unconditional, because BuiltInItemType is: these ids exist in every build, so
+// expectations here don't have to be adjusted per buildflag.
 constexpr sidebar::SidebarItem::BuiltInItemType
     kDefaultBuiltInItemTypesForTest[] = {
-#if BUILDFLAG(ENABLE_BRAVE_TALK)
         sidebar::SidebarItem::BuiltInItemType::kBraveTalk,
-#endif
-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
         sidebar::SidebarItem::BuiltInItemType::kWallet,
-#endif
-#if BUILDFLAG(ENABLE_AI_CHAT)
         sidebar::SidebarItem::BuiltInItemType::kChatUI,
-#endif
         sidebar::SidebarItem::BuiltInItemType::kBookmarks,
         sidebar::SidebarItem::BuiltInItemType::kReadingList,
-#if BUILDFLAG(ENABLE_PLAYLIST)
         sidebar::SidebarItem::BuiltInItemType::kPlaylist,
-#endif
 };
 
 constexpr char sidebar_all_builtin_visible_json[] = R"({
@@ -206,6 +178,64 @@ constexpr char sidebar_builtin_ai_chat_not_listed_json[] = R"({
 
 namespace sidebar {
 
+// Stands in for the browser layer's catalog. Tests declare which built-in items
+// exist and in what order, and can make one unavailable mid-test - which is the
+// only thing SidebarService ever learns about policy, opt-in or buildflag
+// state, so it is all these tests need to model.
+class FakeBuiltInItemProvider : public BuiltInItemProvider {
+ public:
+  explicit FakeBuiltInItemProvider(
+      std::vector<SidebarItem::BuiltInItemType> types)
+      : types_(std::move(types)) {}
+  ~FakeBuiltInItemProvider() override = default;
+
+  // Synthetic but stable, so expectations can be written against it without
+  // reaching for a real feature's title or url.
+  static SidebarItem MakeItem(SidebarItem::BuiltInItemType type) {
+    return SidebarItem::CreateBuiltInItem(type, u"built-in item",
+                                          SidebarItem::PanelType::kSidePanel,
+                                          UrlFor(type));
+  }
+
+  static GURL UrlFor(SidebarItem::BuiltInItemType type) {
+    return GURL(
+        base::StrCat({"https://item",
+                      base::NumberToString(static_cast<int>(type)), ".test/"}));
+  }
+
+  // BuiltInItemProvider:
+  std::vector<SidebarItem> GetAvailableItems() const override {
+    std::vector<SidebarItem> items;
+    for (const auto& type : types_) {
+      if (!std::ranges::contains(unavailable_, type)) {
+        items.push_back(MakeItem(type));
+      }
+    }
+    return items;
+  }
+
+  void SetItemsChangedCallback(base::RepeatingClosure callback) override {
+    items_changed_callback_ = std::move(callback);
+  }
+
+  // Mirrors a policy or opt-in pref flipping in production: the item stops
+  // being offered, and the service is told to re-evaluate.
+  void SetAvailable(SidebarItem::BuiltInItemType type, bool available) {
+    std::erase(unavailable_, type);
+    if (!available) {
+      unavailable_.push_back(type);
+    }
+    if (items_changed_callback_) {
+      items_changed_callback_.Run();
+    }
+  }
+
+ private:
+  const std::vector<SidebarItem::BuiltInItemType> types_;
+  std::vector<SidebarItem::BuiltInItemType> unavailable_;
+  base::RepeatingClosure items_changed_callback_;
+};
+
 class MockSidebarServiceObserver : public SidebarService::Observer {
  public:
   MockSidebarServiceObserver() = default;
@@ -235,54 +265,34 @@ class MockSidebarServiceObserver : public SidebarService::Observer {
 
 class SidebarServiceTest : public testing::Test {
  public:
-  SidebarServiceTest() {
-    // Pin the flags that gate built-in items so expectations don't depend on
-    // their compiled-in defaults.
-    std::vector<base::test::FeatureRef> enabled_features;
-#if BUILDFLAG(ENABLE_AI_CHAT)
-    enabled_features.push_back(ai_chat::features::kAIChat);
-#endif
-#if BUILDFLAG(ENABLE_PLAYLIST)
-    enabled_features.push_back(playlist::features::kPlaylist);
-#endif
-    feature_list_.InitWithFeatures(enabled_features, {});
-  }
-
+  SidebarServiceTest() = default;
   ~SidebarServiceTest() override = default;
 
   void SetUp() override {
     SidebarService::RegisterProfilePrefs(
         prefs_.registry(), SidebarService::ShowSidebarOption::kShowAlways);
-#if BUILDFLAG(ENABLE_BRAVE_TALK)
-    // Register the Brave Talk policy preference that SidebarService now checks
-    prefs_.registry()->RegisterBooleanPref(brave_talk::prefs::kDisabledByPolicy,
-                                           false);
-#endif
-#if BUILDFLAG(ENABLE_PLAYLIST)
-    // Register the Playlist pref that SidebarService observes for the
-    // BravePlaylistEnabled policy.
-    prefs_.registry()->RegisterBooleanPref(playlist::kPlaylistEnabledPref,
-                                           true);
-#endif
-#if BUILDFLAG(ENABLE_BRAVE_NEWS)
-    // Register the Brave News opt-in pref that SidebarService now observes to
-    // gate the Brave News item.
-    prefs_.registry()->RegisterBooleanPref(brave_news::prefs::kBraveNewsOptedIn,
-                                           false);
-#endif
   }
   void TearDown() override { ResetService(); }
 
-  void InitService() {
-    std::vector<SidebarItem::BuiltInItemType> default_item_types(
-        std::begin(kDefaultBuiltInItemTypesForTest),
-        std::end(kDefaultBuiltInItemTypesForTest));
-    service_ = std::make_unique<SidebarService>(&prefs_, default_item_types);
+  void InitService() { InitServiceWith(MakeDefaultProvider()); }
+
+  static std::unique_ptr<FakeBuiltInItemProvider> MakeDefaultProvider() {
+    return std::make_unique<FakeBuiltInItemProvider>(
+        std::vector(std::begin(kDefaultBuiltInItemTypesForTest),
+                    std::end(kDefaultBuiltInItemTypesForTest)));
+  }
+
+  // Takes the provider already built so a test can configure it - a different
+  // item list, or an item already unavailable - before the service loads.
+  void InitServiceWith(std::unique_ptr<FakeBuiltInItemProvider> provider) {
+    provider_ = provider.get();
+    service_ = std::make_unique<SidebarService>(&prefs_, std::move(provider));
     service_->AddObserver(&observer_);
   }
 
   void ResetService() {
     service_->RemoveObserver(&observer_);
+    provider_ = nullptr;
     service_.reset();
   }
 
@@ -292,10 +302,10 @@ class SidebarServiceTest : public testing::Test {
     return std::size(kDefaultBuiltInItemTypesForTest);
   }
 
-  base::test::ScopedFeatureList feature_list_;
   TestingPrefServiceSimple prefs_;
   NiceMock<MockSidebarServiceObserver> observer_;
   std::unique_ptr<SidebarService> service_;
+  raw_ptr<FakeBuiltInItemProvider> provider_ = nullptr;
   base::HistogramTester histogram_tester_;
 };
 
@@ -762,20 +772,21 @@ TEST_F(SidebarServiceTest, HidesBuiltInItemsViaService) {
                                      &SidebarItem::built_in_item_type));
 }
 
-#if BUILDFLAG(ENABLE_BRAVE_TALK)
-// A built-in item's stored url is ignored in favour of the current one, so a
-// stale url left in prefs doesn't stick.
+// A built-in item's stored url is ignored in favour of the one the provider
+// supplies now, so a stale url left in prefs doesn't stick.
 TEST_F(SidebarServiceTest, BuiltInItemUpdateTestWithBuiltInItemTypeKey) {
+  constexpr auto kStoredType = SidebarItem::BuiltInItemType::kBraveTalk;
+
   // Make prefs already have builtin items before service initialization.
   // And it has a stale url stored against the built-in item.
   {
     base::DictValue dict;
     dict.Set(sidebar::kSidebarItemURLKey, "https://deprecated.brave.com/");
-    dict.Set(sidebar::kSidebarItemTitleKey, "Brave together");
+    dict.Set(sidebar::kSidebarItemTitleKey, "Stale title");
     dict.Set(sidebar::kSidebarItemTypeKey,
              static_cast<int>(SidebarItem::Type::kTypeBuiltIn));
     dict.Set(sidebar::kSidebarItemBuiltInItemTypeKey,
-             static_cast<int>(SidebarItem::BuiltInItemType::kBraveTalk));
+             static_cast<int>(kStoredType));
     dict.Set(sidebar::kSidebarItemWebPanelKey, true);
     base::ListValue list;
     list.Append(std::move(dict));
@@ -786,7 +797,8 @@ TEST_F(SidebarServiceTest, BuiltInItemUpdateTestWithBuiltInItemTypeKey) {
 
   // Check service has updated built-in item. Previously url was deprecated.xxx.
   ASSERT_EQ(GetDefaultItemCount(), service_->items().size());
-  EXPECT_EQ(GURL(kBraveTalkURL), service_->items()[0].url);
+  EXPECT_EQ(FakeBuiltInItemProvider::UrlFor(kStoredType),
+            service_->items()[0].url);
 
   // Simulate re-launch and check service has still updated items.
   ResetService();
@@ -795,9 +807,40 @@ TEST_F(SidebarServiceTest, BuiltInItemUpdateTestWithBuiltInItemTypeKey) {
 
   // Check service has updated built-in item. Previously url was deprecated.xxx.
   ASSERT_EQ(GetDefaultItemCount(), service_->items().size());
-  EXPECT_EQ(GURL(kBraveTalkURL), service_->items()[0].url);
+  EXPECT_EQ(FakeBuiltInItemProvider::UrlFor(kStoredType),
+            service_->items()[0].url);
 }
-#endif  // BUILDFLAG(ENABLE_BRAVE_TALK)
+
+// A built-in item that stops being available mid-session is dropped from the
+// list. In production this is a policy change or an opt-out; the service only
+// sees the provider's notification.
+TEST_F(SidebarServiceTest, ItemRemovedWhenNoLongerAvailable) {
+  constexpr auto kType = SidebarItem::BuiltInItemType::kPlaylist;
+
+  InitService();
+  ASSERT_TRUE(std::ranges::contains(service_->items(), kType,
+                                    &SidebarItem::built_in_item_type));
+
+  provider_->SetAvailable(kType, false);
+  EXPECT_FALSE(std::ranges::contains(service_->items(), kType,
+                                     &SidebarItem::built_in_item_type));
+  // An unavailable item isn't offered back as a hideable default either.
+  EXPECT_FALSE(std::ranges::contains(service_->GetHiddenDefaultSidebarItems(),
+                                     kType, &SidebarItem::built_in_item_type));
+}
+
+// An item that is already unavailable at startup is never added.
+TEST_F(SidebarServiceTest, UnavailableItemNotAddedOnStartup) {
+  constexpr auto kType = SidebarItem::BuiltInItemType::kPlaylist;
+
+  auto provider = MakeDefaultProvider();
+  provider->SetAvailable(kType, false);
+  InitServiceWith(std::move(provider));
+
+  EXPECT_FALSE(std::ranges::contains(service_->items(), kType,
+                                     &SidebarItem::built_in_item_type));
+  EXPECT_EQ(GetDefaultItemCount() - 1, service_->items().size());
+}
 
 // A stored built-in item id this version doesn't offer. 5 is retired (was
 // kHistory), 0 is kNone, and the rest were never valid. Prefs outlive the
@@ -880,148 +923,6 @@ TEST_F(SidebarServiceTest, SidebarEnabledHistogram) {
   histogram_tester_.ExpectTotalCount(p3a::kSidebarEnabledHistogramName, 4);
 }
 
-#if BUILDFLAG(ENABLE_PLAYLIST)
-class SidebarServiceTestWithPlaylist : public SidebarServiceTest {
- public:
-  SidebarServiceTestWithPlaylist() {
-    scoped_feature_list_.InitAndEnableFeature(playlist::features::kPlaylist);
-  }
-  ~SidebarServiceTestWithPlaylist() override = default;
-
-  bool SidebarHasDefaultPanelItem() const {
-    const auto items = service_->items();
-    auto iter = std::ranges::find_if(items, [](const SidebarItem& item) {
-      return item.is_built_in_type() && item.opens_in_panel();
-    });
-    return iter != items.end();
-  }
-
-  void RemoveAnySidebarPanelItem() {
-    const auto items = service_->items();
-    auto iter = std::ranges::find_if(items, [](const SidebarItem& item) {
-      return item.is_built_in_type() && item.opens_in_panel();
-    });
-    if (iter == items.end()) {
-      return;
-    }
-
-    const int index = std::distance(items.begin(), iter);
-    service_->RemoveItemAt(index);
-  }
-
-  base::test::ScopedFeatureList scoped_feature_list_;
-};
-
-// Check GetDefaultPanelItem() returns valid panel item.
-TEST_F(SidebarServiceTestWithPlaylist, GetDefaultPanelItem) {
-  InitService();
-
-  while (SidebarHasDefaultPanelItem()) {
-    EXPECT_TRUE(service_->GetDefaultPanelItem());
-    RemoveAnySidebarPanelItem();
-  }
-
-  EXPECT_FALSE(service_->GetDefaultPanelItem());
-}
-
-namespace {
-
-bool HasPlaylistItem(const std::vector<SidebarItem>& items) {
-  return std::ranges::any_of(items, [](const SidebarItem& item) {
-    return item.built_in_item_type == SidebarItem::BuiltInItemType::kPlaylist;
-  });
-}
-
-}  // namespace
-
-// BravePlaylistEnabled policy set managed-false should hide the sidebar item
-// even when the Playlist feature flag is on. A non-managed user toggle must
-// not hide it.
-TEST_F(SidebarServiceTestWithPlaylist, PlaylistHiddenWhenPolicyDisabled) {
-  InitService();
-  EXPECT_TRUE(HasPlaylistItem(service_->items()));
-
-  // A user toggling the pref via settings is NOT a policy-managed state --
-  // the sidebar item must remain so the user can flip it back.
-  prefs_.SetUserPref(playlist::kPlaylistEnabledPref, base::Value(false));
-  EXPECT_TRUE(HasPlaylistItem(service_->items()));
-
-  // Admin policy forces the pref off -- the item should go away.
-  // RefreshBuiltInItems only removes items (matching existing AI Chat / Wallet
-  // behavior), so re-enabling mid-session requires a browser restart.
-  prefs_.SetManagedPref(playlist::kPlaylistEnabledPref, base::Value(false));
-  EXPECT_FALSE(HasPlaylistItem(service_->items()));
-}
-
-// If the BravePlaylistEnabled policy is already managed-false at startup, the
-// sidebar item should never be added.
-TEST_F(SidebarServiceTestWithPlaylist, PlaylistHiddenOnStartupWhenPolicyOff) {
-  prefs_.SetManagedPref(playlist::kPlaylistEnabledPref, base::Value(false));
-  InitService();
-  EXPECT_FALSE(HasPlaylistItem(service_->items()));
-}
-#endif  // BUILDFLAG(ENABLE_PLAYLIST)
-
-#if BUILDFLAG(ENABLE_BRAVE_NEWS)
-namespace {
-
-bool HasBraveNewsItem(const std::vector<SidebarItem>& items) {
-  return std::ranges::any_of(items, [](const SidebarItem& item) {
-    return item.built_in_item_type == SidebarItem::BuiltInItemType::kBraveNews;
-  });
-}
-
-}  // namespace
-
-class SidebarServiceTestWithBraveNews : public SidebarServiceTest {
- public:
-  SidebarServiceTestWithBraveNews() {
-    scoped_feature_list_.InitAndEnableFeature(
-        brave_news::features::kBraveNewsSidebar);
-  }
-  ~SidebarServiceTestWithBraveNews() override = default;
-
-  // The base fixture's default item list omits Brave News, so provide one that
-  // includes it in order to exercise the opt-in gating.
-  void InitServiceWithBraveNews() {
-    std::vector<SidebarItem::BuiltInItemType> default_item_types{
-        SidebarItem::BuiltInItemType::kBraveNews,
-        SidebarItem::BuiltInItemType::kBookmarks,
-    };
-    service_ = std::make_unique<SidebarService>(&prefs_, default_item_types);
-    service_->AddObserver(&observer_);
-  }
-
-  base::test::ScopedFeatureList scoped_feature_list_;
-};
-
-// Until the user opts in to Brave News, the sidebar item must not be shown even
-// when the kBraveNewsSidebar feature is enabled.
-TEST_F(SidebarServiceTestWithBraveNews, HiddenOnStartupWhenNotOptedIn) {
-  InitServiceWithBraveNews();
-  EXPECT_FALSE(HasBraveNewsItem(service_->items()));
-}
-
-// Once the user has opted in, the item is present on startup.
-TEST_F(SidebarServiceTestWithBraveNews, ShownOnStartupWhenOptedIn) {
-  prefs_.SetBoolean(brave_news::prefs::kBraveNewsOptedIn, true);
-  InitServiceWithBraveNews();
-  EXPECT_TRUE(HasBraveNewsItem(service_->items()));
-}
-
-// Opting out mid-session removes the item live (RefreshBuiltInItems only
-// removes items, matching the AI Chat / Wallet / Playlist behavior, so the
-// item reappears on the next startup once opted in again).
-TEST_F(SidebarServiceTestWithBraveNews, HiddenWhenOptedOut) {
-  prefs_.SetBoolean(brave_news::prefs::kBraveNewsOptedIn, true);
-  InitServiceWithBraveNews();
-  EXPECT_TRUE(HasBraveNewsItem(service_->items()));
-
-  prefs_.SetBoolean(brave_news::prefs::kBraveNewsOptedIn, false);
-  EXPECT_FALSE(HasBraveNewsItem(service_->items()));
-}
-#endif  // BUILDFLAG(ENABLE_BRAVE_NEWS)
-
 class SidebarServiceOrderingTest : public SidebarServiceTest {
  public:
   SidebarServiceOrderingTest() = default;
@@ -1083,20 +984,12 @@ TEST_F(SidebarServiceOrderingTest, BuiltInItemsDefaultOrder) {
   EXPECT_EQ(0UL, service_->GetHiddenDefaultSidebarItems().size());
 
   EXPECT_TRUE(ValidateBuiltInTypesOrdering({
-#if BUILDFLAG(ENABLE_BRAVE_TALK)
       SidebarItem::BuiltInItemType::kBraveTalk,
-#endif
-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
       SidebarItem::BuiltInItemType::kWallet,
-#endif
-#if BUILDFLAG(ENABLE_AI_CHAT)
       SidebarItem::BuiltInItemType::kChatUI,
-#endif
       SidebarItem::BuiltInItemType::kBookmarks,
       SidebarItem::BuiltInItemType::kReadingList,
-#if BUILDFLAG(ENABLE_PLAYLIST)
       SidebarItem::BuiltInItemType::kPlaylist,
-#endif
   }));
 }
 
@@ -1107,42 +1000,18 @@ TEST_F(SidebarServiceOrderingTest, LoadFromPrefsAllBuiltInVisible) {
   const auto* sidebar_items = sidebar.FindList("sidebar_items");
   CHECK(sidebar_items);
 
-  std::vector items = {
-#if BUILDFLAG(ENABLE_AI_CHAT)
+  const std::vector items = {
       SidebarItem::BuiltInItemType::kChatUI,
-#endif
-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
       SidebarItem::BuiltInItemType::kWallet,
-#endif
       SidebarItem::BuiltInItemType::kReadingList,
       SidebarItem::BuiltInItemType::kBookmarks,
-#if BUILDFLAG(ENABLE_BRAVE_TALK)
       SidebarItem::BuiltInItemType::kBraveTalk,
-#endif
+      // Not in the JSON, so it is added as an unseen default - at the end,
+      // since it is last in the fixture's default order.
+      SidebarItem::BuiltInItemType::kPlaylist,
   };
 
-  auto expected_count = sidebar_items->size();
-
-#if !BUILDFLAG(ENABLE_AI_CHAT)
-  // JSON includes kChatUI, but it won't be loaded when AI Chat is disabled
-  expected_count--;
-#endif
-
-#if !BUILDFLAG(ENABLE_BRAVE_WALLET)
-  // JSON includes kWallet, but it won't be loaded when Wallet is disabled
-  expected_count--;
-#endif
-
-#if !BUILDFLAG(ENABLE_BRAVE_TALK)
-  // JSON includes kBraveTalk, but it won't be loaded when Talk is disabled
-  expected_count--;
-#endif
-
-#if BUILDFLAG(ENABLE_PLAYLIST)
-  expected_count++;
-  items.push_back(SidebarItem::BuiltInItemType::kPlaylist);
-#endif  // BUILDFLAG(ENABLE_PLAYLIST)
-  LoadFromPrefsTest(std::move(sidebar), items, expected_count);
+  LoadFromPrefsTest(std::move(sidebar), items, sidebar_items->size() + 1);
 }
 
 TEST_F(SidebarServiceOrderingTest, LoadFromPrefsWalletBuiltInHidden) {
@@ -1152,39 +1021,17 @@ TEST_F(SidebarServiceOrderingTest, LoadFromPrefsWalletBuiltInHidden) {
   const auto* sidebar_items = sidebar.FindList("sidebar_items");
   CHECK(sidebar_items);
 
-  std::vector items = {
-#if BUILDFLAG(ENABLE_BRAVE_TALK)
+  const std::vector items = {
       SidebarItem::BuiltInItemType::kBraveTalk,
-#endif
       SidebarItem::BuiltInItemType::kBookmarks,
       SidebarItem::BuiltInItemType::kReadingList,
-#if BUILDFLAG(ENABLE_AI_CHAT)
       SidebarItem::BuiltInItemType::kChatUI,
-#endif
-#if BUILDFLAG(ENABLE_PLAYLIST)
+      // kWallet is in the JSON but the hidden-items pref hides it, so it is
+      // absent. kPlaylist is in neither, so it is added as an unseen default.
       SidebarItem::BuiltInItemType::kPlaylist,
-#endif
   };
 
-  auto expected_count = sidebar_items->size();
-
-#if !BUILDFLAG(ENABLE_AI_CHAT)
-  // JSON includes kChatUI, but it won't be loaded when AI Chat is disabled
-  expected_count--;
-#endif
-
-#if !BUILDFLAG(ENABLE_BRAVE_TALK)
-  // JSON includes kBraveTalk, but it won't be loaded when Talk is disabled
-  expected_count--;
-#endif
-
-#if BUILDFLAG(ENABLE_PLAYLIST)
-  // kPlaylist isn't in the JSON, so it's added as an unseen default. It is
-  // already last in `items`, so only the count needs adjusting.
-  expected_count++;
-#endif  // BUILDFLAG(ENABLE_PLAYLIST)
-
-  LoadFromPrefsTest(std::move(sidebar), items, expected_count);
+  LoadFromPrefsTest(std::move(sidebar), items, sidebar_items->size() + 1);
 }
 
 TEST_F(SidebarServiceOrderingTest, LoadFromPrefsAIChatBuiltInNotListed) {
@@ -1194,42 +1041,19 @@ TEST_F(SidebarServiceOrderingTest, LoadFromPrefsAIChatBuiltInNotListed) {
   const auto* sidebar_items = sidebar.FindList("sidebar_items");
   CHECK(sidebar_items);
 
-  std::vector items = {
-#if BUILDFLAG(ENABLE_BRAVE_TALK)
+  const std::vector items = {
       SidebarItem::BuiltInItemType::kBraveTalk,
-#endif
       SidebarItem::BuiltInItemType::kBookmarks,
-#if BUILDFLAG(ENABLE_AI_CHAT)
+      // Not listed in the JSON, so it is inserted at its default index, which
+      // puts it ahead of the stored items that follow.
       SidebarItem::BuiltInItemType::kChatUI,
-#endif
       SidebarItem::BuiltInItemType::kReadingList,
-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
       SidebarItem::BuiltInItemType::kWallet,
-#endif
+      // Also unlisted, and last in the fixture's default order.
+      SidebarItem::BuiltInItemType::kPlaylist,
   };
 
-  auto expected_count = sidebar_items->size();
-#if BUILDFLAG(ENABLE_AI_CHAT)
-  // AI Chat is not listed in JSON but will be added
-  expected_count++;
-#endif
-
-#if !BUILDFLAG(ENABLE_BRAVE_WALLET)
-  // JSON includes kWallet, but it won't be loaded when Wallet is disabled
-  expected_count--;
-#endif
-
-#if !BUILDFLAG(ENABLE_BRAVE_TALK)
-  // JSON includes kBraveTalk, but it won't be loaded when Talk is disabled
-  expected_count--;
-#endif
-
-#if BUILDFLAG(ENABLE_PLAYLIST)
-  expected_count++;
-  items.push_back(SidebarItem::BuiltInItemType::kPlaylist);
-#endif  // BUILDFLAG(ENABLE_PLAYLIST)
-
-  LoadFromPrefsTest(std::move(sidebar), items, expected_count);
+  LoadFromPrefsTest(std::move(sidebar), items, sidebar_items->size() + 2);
 }
 
 class SidebarServiceWithoutWebPanelTest : public SidebarServiceTest {
@@ -1274,24 +1098,6 @@ TEST_F(SidebarServiceWithoutWebPanelTest, WebPanelItemTest) {
             service_->items()[web_panel_type_item_index].panel_type);
 }
 
-#if BUILDFLAG(ENABLE_BRAVE_TALK)
-// Brave Talk is declared as a web panel item, but opens in a tab while the
-// feature is disabled.
-TEST_F(SidebarServiceWithoutWebPanelTest, BraveTalkPanelTypeTest) {
-  InitService();
-
-  const auto& items = service_->items();
-  auto talk_iter =
-      std::ranges::find(items, SidebarItem::BuiltInItemType::kBraveTalk,
-                        &SidebarItem::built_in_item_type);
-  ASSERT_NE(talk_iter, items.end());
-  EXPECT_EQ(SidebarItem::PanelType::kWebPanel, talk_iter->panel_type);
-  EXPECT_FALSE(talk_iter->is_side_panel_type());
-  EXPECT_FALSE(talk_iter->is_web_panel_type());
-  EXPECT_FALSE(talk_iter->opens_in_panel());
-}
-#endif  // BUILDFLAG(ENABLE_BRAVE_TALK)
-
 class SidebarServiceWithWebPanelTest : public SidebarServiceTest {
  public:
   SidebarServiceWithWebPanelTest() {
@@ -1327,22 +1133,5 @@ TEST_F(SidebarServiceWithWebPanelTest, WebPanelItemTest) {
   EXPECT_TRUE(service_->items()[web_type_item_index].is_web_type());
   EXPECT_TRUE(service_->items()[web_panel_type_item_index].is_web_panel_type());
 }
-
-#if BUILDFLAG(ENABLE_BRAVE_TALK)
-TEST_F(SidebarServiceWithWebPanelTest, BraveTalkPanelTypeTest) {
-  InitService();
-
-  const auto& items = service_->items();
-  auto talk_iter =
-      std::ranges::find(items, SidebarItem::BuiltInItemType::kBraveTalk,
-                        &SidebarItem::built_in_item_type);
-  ASSERT_NE(talk_iter, items.end());
-  EXPECT_EQ(SidebarItem::PanelType::kWebPanel, talk_iter->panel_type);
-  // It opens the web panel, not a side panel entry - it has no panel id.
-  EXPECT_FALSE(talk_iter->is_side_panel_type());
-  EXPECT_TRUE(talk_iter->is_web_panel_type());
-  EXPECT_TRUE(talk_iter->opens_in_panel());
-}
-#endif  // BUILDFLAG(ENABLE_BRAVE_TALK)
 
 }  // namespace sidebar

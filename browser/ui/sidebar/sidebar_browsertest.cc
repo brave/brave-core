@@ -1159,26 +1159,31 @@ IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, PrefsMigrationTest) {
 }
 
 IN_PROC_BROWSER_TEST_F(SidebarBrowserTest, DisabledItemsTest) {
+  using BuiltInItemType = SidebarItem::BuiltInItemType;
+
+  const auto has_item = [](BrowserWindowInterface* browser,
+                           BuiltInItemType type) {
+    const auto items = sidebar::SidebarController::From(browser)
+                           ->model()
+                           ->GetAllSidebarItems();
+    return std::ranges::contains(items, type, &SidebarItem::built_in_item_type);
+  };
+
+  // Ids a build doesn't ship are absent anyway, so no buildflags are needed.
   auto* guest_browser = CreateGuestBrowser();
-  auto* controller = sidebar::SidebarController::From(guest_browser);
-  auto* model = controller->model();
-  for (const auto& item : model->GetAllSidebarItems()) {
-    // Check disabled builtin items are not included in guest browser's items
-    // list.
-    if (item.is_built_in_type()) {
-      EXPECT_FALSE(IsDisabledItemForGuest(item.built_in_item_type));
-    }
+  for (const auto type :
+       {BuiltInItemType::kBookmarks, BuiltInItemType::kReadingList,
+        BuiltInItemType::kChatUI, BuiltInItemType::kPlaylist,
+        BuiltInItemType::kBraveNews}) {
+    EXPECT_FALSE(has_item(guest_browser, type))
+        << "guest window offers built-in item " << static_cast<int>(type);
   }
 
   auto* private_browser = CreateIncognitoBrowser(browser()->GetProfile());
-  controller = sidebar::SidebarController::From(private_browser);
-  model = controller->model();
-  for (const auto& item : model->GetAllSidebarItems()) {
-    // Check disabled builtin items are not included in private browser's items
-    // list.
-    if (item.is_built_in_type()) {
-      EXPECT_FALSE(IsDisabledItemForPrivate(item.built_in_item_type));
-    }
+  for (const auto type : {BuiltInItemType::kChatUI, BuiltInItemType::kPlaylist,
+                          BuiltInItemType::kBraveNews}) {
+    EXPECT_FALSE(has_item(private_browser, type))
+        << "private window offers built-in item " << static_cast<int>(type);
   }
 }
 

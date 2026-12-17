@@ -6,8 +6,6 @@
 #ifndef BRAVE_COMPONENTS_SIDEBAR_BROWSER_CONSTANTS_H_
 #define BRAVE_COMPONENTS_SIDEBAR_BROWSER_CONSTANTS_H_
 
-#include "brave/components/brave_talk/buildflags/buildflags.h"
-
 namespace sidebar {
 
 inline constexpr char kSidebarItemURLKey[] = "url";
@@ -21,12 +19,6 @@ inline constexpr char kSidebarItemWebPanelKey[] = "open_in_panel";
 // default desktop one. Meaningless for non-web-panel items.
 inline constexpr char kSidebarItemUseMobileUserAgentKey[] =
     "use_mobile_user_agent";
-
-#if BUILDFLAG(ENABLE_BRAVE_TALK)
-// list is provided from chrome layer.
-inline constexpr char kBraveTalkURL[] = "https://talk.brave.com/widget";
-inline constexpr char kBraveTalkHost[] = "talk.brave.com";
-#endif
 
 }  // namespace sidebar
 

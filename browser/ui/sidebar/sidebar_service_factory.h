@@ -6,16 +6,8 @@
 #ifndef BRAVE_BROWSER_UI_SIDEBAR_SIDEBAR_SERVICE_FACTORY_H_
 #define BRAVE_BROWSER_UI_SIDEBAR_SIDEBAR_SERVICE_FACTORY_H_
 
-#include <array>
 #include <memory>
-#include <vector>
 
-#include "brave/components/ai_chat/core/common/buildflags/buildflags.h"
-#include "brave/components/brave_news/common/buildflags/buildflags.h"
-#include "brave/components/brave_talk/buildflags/buildflags.h"
-#include "brave/components/brave_wallet/common/buildflags/buildflags.h"
-#include "brave/components/playlist/core/common/buildflags/buildflags.h"
-#include "brave/components/sidebar/browser/sidebar_item.h"
 #include "components/keyed_service/content/browser_context_keyed_service_factory.h"
 #include "components/keyed_service/core/keyed_service.h"
 
@@ -39,41 +31,11 @@ class SidebarServiceFactory : public BrowserContextKeyedServiceFactory {
   friend base::NoDestructor<SidebarServiceFactory>;
   friend class SidebarBrowserTest;
 
-  // This is the default display order
-  static constexpr auto kDefaultBuiltInItemTypes =
-      std::to_array<SidebarItem::BuiltInItemType>({
-#if BUILDFLAG(ENABLE_AI_CHAT)
-          SidebarItem::BuiltInItemType::kChatUI,
-#endif
-#if BUILDFLAG(ENABLE_BRAVE_TALK)
-          SidebarItem::BuiltInItemType::kBraveTalk,
-#endif
-#if BUILDFLAG(ENABLE_BRAVE_WALLET)
-          SidebarItem::BuiltInItemType::kWallet,
-#endif
-          SidebarItem::BuiltInItemType::kBookmarks,
-          SidebarItem::BuiltInItemType::kReadingList,
-#if BUILDFLAG(ENABLE_PLAYLIST)
-          SidebarItem::BuiltInItemType::kPlaylist,
-#endif
-#if BUILDFLAG(ENABLE_BRAVE_NEWS)
-          SidebarItem::BuiltInItemType::kBraveNews,
-#endif
-      });
-
-  static_assert(SidebarItem::kBuiltInItemsCount ==
-                    kDefaultBuiltInItemTypes.size(),
-                "A built-in item in kDefaultBuiltInItemTypes is missing or "
-                "SidebarItem::kBuiltInItemsCount needs updating.");
-
   SidebarServiceFactory();
   ~SidebarServiceFactory() override;
 
   SidebarServiceFactory(const SidebarServiceFactory&) = delete;
   SidebarServiceFactory& operator=(const SidebarServiceFactory&) = delete;
-
-  std::vector<SidebarItem::BuiltInItemType> GetBuiltInItemTypesForProfile(
-      Profile* profile) const;
 
   // BrowserContextKeyedServiceFactory overrides:
   std::unique_ptr<KeyedService> BuildServiceInstanceForBrowserContext(
